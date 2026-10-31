@@ -1,0 +1,27 @@
+package app.chesster.data
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class PlayerProfile(
+    val name: String = "Jogador",
+    val estimatedRating: Int = 1200,
+    val engineElo: Int = 1500,
+    val engineKind: String = "HUMAN_MAIA",
+    val gamesPlayed: Int = 0,
+    val wins: Int = 0,
+    val losses: Int = 0,
+    val draws: Int = 0,
+    val recurringMistakes: List<String> = emptyList(),
+)
+
+@Serializable
+data class GameRecord(
+    val id: String = "",
+    val playedAt: String = "",
+    val result: String = "",
+    val pgn: String = "",
+    val userColor: String = "white",
+    val engineElo: Int = 1500,
+    val analysisJson: String = "{}",
+)

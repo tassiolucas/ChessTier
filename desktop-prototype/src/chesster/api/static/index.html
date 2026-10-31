@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ChessTer</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chess.js@1.0.0/dist/chess.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>ChessTer</h1>
+    <p class="subtitle">Tabuleiro Chessnut · Stockfish · Coach LLM</p>
+  </header>
+
+  <main class="layout">
+    <section class="panel board-panel">
+      <div id="board" aria-label="Tabuleiro"></div>
+      <div class="controls">
+        <button id="btn-start-white" type="button">Jogar brancas</button>
+        <button id="btn-start-black" type="button">Jogar pretas</button>
+        <button id="btn-reset" type="button" class="secondary">Reiniciar</button>
+      </div>
+      <p id="phase" class="status">Conectando…</p>
+    </section>
+
+    <section class="panel side-panel">
+      <h2>Perfil</h2>
+      <dl id="profile" class="profile"></dl>
+
+      <h2>Simulador (modo mock)</h2>
+      <form id="sim-form">
+        <label for="uci">Lance UCI (ex.: e2e4)</label>
+        <input id="uci" name="uci" placeholder="e2e4" required pattern="[a-h][1-8][a-h][1-8][qrbn]?" />
+        <button type="submit">Enviar lance</button>
+      </form>
+      <p class="hint">No tabuleiro real, mova as peças fisicamente; no simulador, use UCI.</p>
+
+      <h2>Coach</h2>
+      <div class="coach-actions">
+        <button id="btn-lesson-opening" type="button">Aula: abertura</button>
+        <button id="btn-lesson-middlegame" type="button">Aula: meio-jogo</button>
+        <button id="btn-lesson-endgame" type="button">Aula: final</button>
+        <button id="btn-progress" type="button">Resumo de progresso</button>
+      </div>
+      <article id="coach-output" class="coach-output"></article>
+
+      <h2>Eventos</h2>
+      <ul id="events" class="events"></ul>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

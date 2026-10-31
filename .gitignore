@@ -1,0 +1,17 @@
+.gradle/
+.idea/
+*.iml
+.kotlin/
+local.properties
+*.jks
+*.keystore
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+/data/
+desktop-prototype/data/
+*.egg-info/
+dist/
+build/
