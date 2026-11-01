@@ -17,11 +17,11 @@ import app.chesster.data.ProgressRepository
 import app.chesster.engine.ChessEngine
 import app.chesster.engine.EngineAnalysis
 import app.chesster.engine.EngineKind
+import app.chesster.engine.EngineSettings
 import app.chesster.engine.FallbackHumanEngine
 import app.chesster.engine.OPPONENT_ELO_MAX
 import app.chesster.engine.PLAYER_ELO_MAX
 import app.chesster.engine.opponentFor
-import app.chesster.engine.opponentSettings
 import app.chesster.chess.BoardOrientation
 import app.chesster.chess.ChessGame
 import app.chesster.chess.describeMove
@@ -49,6 +49,13 @@ data class LiveMatch(
     val playing: Boolean = false,
 )
 
+enum class PrepPhase { Idle, Working, Ready, Failed }
+
+data class PrepStatus(
+    val phase: PrepPhase = PrepPhase.Idle,
+    val message: String = "",
+)
+
 class TrainingFacade(
     private val board: ChessnutBoard,
     private val engine: ChessEngine = FallbackHumanEngine(),
@@ -73,8 +80,18 @@ class TrainingFacade(
 
     private val _profile = MutableStateFlow(PlayerProfile())
     val profile: StateFlow<PlayerProfile> = _profile
+    private val _initialized = MutableStateFlow(false)
+    val initialized: StateFlow<Boolean> = _initialized
     private val _match = MutableStateFlow(LiveMatch())
     val match: StateFlow<LiveMatch> = _match
+    private val _activeEngine = MutableStateFlow<EngineSettings?>(null)
+    val activeEngine: StateFlow<EngineSettings?> = _activeEngine
+    private var prepareGeneration = 0
+    private val _prep = MutableStateFlow(
+        PrepStatus(phase = if (engine.preparesBinaries) PrepPhase.Idle else PrepPhase.Ready),
+    )
+    val prep: StateFlow<PrepStatus> = _prep
+    val downloadsEngine: Boolean get() = engine.preparesBinaries
 
     val link: StateFlow<BoardLink> get() = board.link
     val placement: StateFlow<String?> get() = board.lastPlacement
@@ -84,12 +101,11 @@ class TrainingFacade(
     suspend fun initialize() {
         val p = progress.getProfile()
         _profile.value = p
+        _initialized.value = true
         if (board.connectsOnInitialize) {
             board.connect()
         }
     }
-
-    private fun engineSettings() = opponentSettings(_profile.value.engineElo)
 
     suspend fun setPlayerElo(elo: Int) {
         val next = elo.coerceIn(0, PLAYER_ELO_MAX)
@@ -127,24 +143,55 @@ class TrainingFacade(
         board.disconnect()
     }
 
-    suspend fun startGame(userColor: PlayerColor) {
+    suspend fun prepareEngine(settings: EngineSettings) {
+        val generation = ++prepareGeneration
+        if (!engine.preparesBinaries) {
+            _prep.value = PrepStatus(PrepPhase.Ready, "")
+            return
+        }
+        _prep.value = PrepStatus(PrepPhase.Working, "Preparando o motor…")
+        engine.setStatusListener { message ->
+            if (generation == prepareGeneration) {
+                _prep.value = PrepStatus(PrepPhase.Working, message)
+            }
+        }
+        try {
+            engine.prepare(settings)
+            if (generation == prepareGeneration) {
+                val ready = _prep.value.message.ifBlank { "Motor pronto." }
+                _prep.value = PrepStatus(PrepPhase.Ready, ready)
+            }
+        } catch (error: Exception) {
+            if (generation == prepareGeneration) {
+                _prep.value = PrepStatus(
+                    PrepPhase.Failed,
+                    error.message ?: "Não foi possível baixar o motor.",
+                )
+            }
+        }
+    }
+
+    suspend fun startGame(userColor: PlayerColor, settings: EngineSettings): Boolean {
         _userColor.value = userColor
         _highlight.value = null
+        _activeEngine.value = settings
         board.lastPlacement.value?.let { detectStartingOrientation(it) }?.let {
             _orientation.value = it
         }
-        val spec = opponentFor(_profile.value.engineElo)
-        _prompt.value = if (spec.kind == EngineKind.HUMAN_MAIA) {
-            "Preparando a Maia ${spec.maiaBin}…"
-        } else {
-            "Preparando o Stockfish…"
+        val label = when (settings.kind) {
+            EngineKind.HUMAN_MAIA -> "a Maia ${settings.maiaRatingBin}"
+            EngineKind.STOCKFISH -> "o Stockfish ${settings.elo}"
         }
+        val updated = _profile.value.copy(engineElo = settings.maiaRatingBin, engineKind = settings.kind.name)
+        progress.saveProfile(updated)
+        _profile.value = updated
+        _prompt.value = "Preparando $label…"
         engine.setStatusListener { _prompt.value = it }
         try {
-            engine.start(engineSettings())
+            engine.start(settings)
         } catch (error: Exception) {
             _prompt.value = error.message ?: "Não foi possível iniciar o oponente."
-            return
+            return false
         }
         loop = GameLoop(board, engine, userColor).also { gl ->
             gl.onEvent { event -> handleEvent(event, gl, userColor) }
@@ -152,6 +199,7 @@ class TrainingFacade(
             _orientation.value = gl.orientation
             publishMatch(gl)
         }
+        return true
     }
 
     suspend fun endMatch() {

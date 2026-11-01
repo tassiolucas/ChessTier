@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesster.MoveHighlight
+import app.chesster.PrepPhase
 import app.chesster.TrainingFacade
 import app.chesster.board.BoardPhase
 import app.chesster.chess.BoardOrientation
@@ -61,12 +63,15 @@ import app.chesster.chess.detectStartingOrientation
 import app.chesster.chess.placementAfterPlies
 import app.chesster.chess.rotatePlacement180
 import app.chesster.engine.EngineKind
-import app.chesster.engine.OPPONENT_ELO_MAX
 import app.chesster.engine.PLAYER_ELO_MAX
-import app.chesster.engine.opponentFor
+import app.chesster.engine.STOCKFISH_ELO_MIN
+import app.chesster.engine.botMatchSettings
+import app.chesster.engine.engineDisplayName
+import app.chesster.engine.maiaBinFor
 import app.chesster.game.PlayerColor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.random.Random
 
 expect fun createDefaultFacade(): TrainingFacade
 
@@ -76,12 +81,48 @@ private val ClockBlue = Color(0xFF3B6FF5)
 private val BarButton = Color(0xFF1C212B)
 private val MoveGold = Color(0xFFF0C14A)
 private val Muted = Color(0xFFB7BDC9)
+private val ChipSelected = Color(0xFFA8B8F5)
+private val ChipIdle = Color(0xFF2A3142)
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+private enum class AppScreen { Home, BotSetup, Game }
+
+private enum class SetupEngine { Maia, Stockfish, Lc0 }
+
 @Composable
 fun ChessTerApp(
     facade: TrainingFacade,
     onConnectBoard: (() -> Unit)? = null,
+) {
+    var screen by remember { mutableStateOf(AppScreen.Home) }
+    val scope = rememberCoroutineScope()
+    MaterialTheme(colorScheme = darkColorScheme()) {
+        when (screen) {
+            AppScreen.Home -> HomeScreen(onPlayBot = { screen = AppScreen.BotSetup })
+            AppScreen.BotSetup -> BotSetupScreen(
+                facade = facade,
+                onBack = { screen = AppScreen.Home },
+                onGameStarted = { screen = AppScreen.Game },
+            )
+            AppScreen.Game -> GameScreen(
+                facade = facade,
+                onConnectBoard = onConnectBoard,
+                onLeave = {
+                    scope.launch {
+                        facade.endMatch()
+                        screen = AppScreen.BotSetup
+                    }
+                },
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun GameScreen(
+    facade: TrainingFacade,
+    onConnectBoard: (() -> Unit)?,
+    onLeave: () -> Unit,
 ) {
     val profile by facade.profile.collectAsState()
     val coach by facade.coachText.collectAsState()
@@ -92,6 +133,7 @@ fun ChessTerApp(
     val highlight by facade.highlight.collectAsState()
     val gameOrientation by facade.orientation.collectAsState()
     val match by facade.match.collectAsState()
+    val activeEngine by facade.activeEngine.collectAsState()
     val orientation = gameOrientation ?: placement?.let(::detectStartingOrientation)
     var reviewPly by remember { mutableIntStateOf(-1) }
     var whiteMs by remember { mutableLongStateOf(0L) }
@@ -142,23 +184,19 @@ fun ChessTerApp(
     val userIsBlack = userColor == PlayerColor.BLACK
     val topMillis = if (userIsBlack) whiteMs else blackMs
     val bottomMillis = if (userIsBlack) blackMs else whiteMs
-    val spec = opponentFor(profile.engineElo)
-    val opponentName = when (spec.kind) {
-        EngineKind.HUMAN_MAIA -> "Maia ${spec.maiaBin}"
-        EngineKind.STOCKFISH -> if (spec.elo < 1100) "Stockfish" else "Stockfish ${spec.elo}"
-    }
+    val opponentName = activeEngine?.let(::engineDisplayName) ?: "Oponente"
 
-    MaterialTheme(colorScheme = darkColorScheme()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(ScreenBg)
-                .safeDrawingPadding(),
-        ) {
-            TopBar(
-                connected = link.phase == BoardPhase.Connected,
-                onBack = { scope.launch { facade.endMatch() } },
-            )
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(ScreenBg)
+            .safeDrawingPadding(),
+    ) {
+        TopBar(
+            title = "Partida",
+            connected = link.phase == BoardPhase.Connected,
+            onBack = onLeave,
+        )
             PlayerStrip(
                 name = opponentName,
                 clock = formatClock(topMillis),
@@ -230,11 +268,340 @@ fun ChessTerApp(
                 )
             }
         }
+}
+
+@Composable
+private fun HomeScreen(onPlayBot: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(ScreenBg)
+            .safeDrawingPadding()
+            .padding(horizontal = 20.dp, vertical = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text("ChessTer", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Text("Escolha um modo", color = Muted, style = MaterialTheme.typography.bodyLarge)
+        Spacer(Modifier.height(8.dp))
+        ModeCard(
+            title = "Contra o bot",
+            subtitle = "Maia ou Stockfish, no tabuleiro ou no simulador.",
+            enabled = true,
+            onClick = onPlayBot,
+        )
+        ModeCard(
+            title = "Análise",
+            subtitle = "em breve",
+            enabled = false,
+            onClick = {},
+        )
+        ModeCard(
+            title = "Dois no tabuleiro",
+            subtitle = "em breve",
+            enabled = false,
+            onClick = {},
+        )
     }
 }
 
 @Composable
-private fun TopBar(connected: Boolean, onBack: () -> Unit) {
+private fun ModeCard(
+    title: String,
+    subtitle: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (enabled) PanelBg else Color(0xFF1A1D24))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            title,
+            color = if (enabled) Color.White else Muted,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 18.sp,
+        )
+        Text(subtitle, color = Muted, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BotSetupScreen(
+    facade: TrainingFacade,
+    onBack: () -> Unit,
+    onGameStarted: () -> Unit,
+) {
+    val profile by facade.profile.collectAsState()
+    val initialized by facade.initialized.collectAsState()
+    val prep by facade.prep.collectAsState()
+    val link by facade.link.collectAsState()
+    val scope = rememberCoroutineScope()
+    var engine by remember { mutableStateOf(SetupEngine.Maia) }
+    var level by remember { mutableIntStateOf(5) }
+    var touched by remember { mutableStateOf(false) }
+    var setupEpoch by remember { mutableIntStateOf(0) }
+    LaunchedEffect(initialized) {
+        if (!initialized) return@LaunchedEffect
+        if (!touched) {
+            engine = if (profile.engineKind == EngineKind.STOCKFISH.name) SetupEngine.Stockfish else SetupEngine.Maia
+            level = ((maiaBinFor(profile.engineElo) - 1100) / 100) + 1
+        }
+        setupEpoch += 1
+    }
+    var color by remember { mutableStateOf<PlayerColor?>(null) }
+    var depth by remember { mutableIntStateOf(12) }
+    var starting by remember { mutableStateOf(false) }
+    var startError by remember { mutableStateOf<String?>(null) }
+    val rating = 1000 + level.coerceIn(1, 9) * 100
+    val kind = when (engine) {
+        SetupEngine.Maia -> EngineKind.HUMAN_MAIA
+        SetupEngine.Stockfish -> EngineKind.STOCKFISH
+        SetupEngine.Lc0 -> null
+    }
+
+    LaunchedEffect(setupEpoch, engine, level) {
+        if (setupEpoch == 0) return@LaunchedEffect
+        val selected = kind ?: return@LaunchedEffect
+        startError = null
+        facade.prepareEngine(botMatchSettings(selected, rating, depth))
+    }
+
+    val filesReady = setupEpoch > 0 && (!facade.downloadsEngine || prep.phase == PrepPhase.Ready)
+    val canStart = kind != null && filesReady && !starting
+    val depthEnabled = engine == SetupEngine.Stockfish
+    val levelCaption = when (engine) {
+        SetupEngine.Maia -> "Maia $rating"
+        SetupEngine.Stockfish -> {
+            val limited = rating.coerceIn(STOCKFISH_ELO_MIN, 3190)
+            if (limited == rating) "Stockfish $rating" else "Stockfish limitado a $limited"
+        }
+        SetupEngine.Lc0 -> "Esta aba não inicia partida"
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(ScreenBg)
+            .safeDrawingPadding(),
+    ) {
+        TopBar(
+            title = "Contra o bot",
+            connected = link.phase == BoardPhase.Connected,
+            onBack = onBack,
+        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(Color(0xFF1A1D24))
+                    .padding(4.dp),
+            ) {
+                for (option in SetupEngine.entries) {
+                    val selected = engine == option
+                    val label = when (option) {
+                        SetupEngine.Maia -> "Maia"
+                        SetupEngine.Stockfish -> "Stockfish"
+                        SetupEngine.Lc0 -> "Lc0"
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(if (selected) ChipSelected else Color.Transparent)
+                            .clickable {
+                                touched = true
+                                engine = option
+                            }
+                            .padding(vertical = 10.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            label,
+                            color = if (selected) Color(0xFF101114) else Color(0xFFD5DCEC),
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
+            }
+            SetupSection(title = "Variante") {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ChoiceChip("Padrão", selected = true, onClick = {})
+                    ChoiceChip("Chess960", selected = false, enabled = false, onClick = {})
+                    ChoiceChip("Editor", selected = false, enabled = false, onClick = {})
+                }
+            }
+            SetupSection(title = "Cor") {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ChoiceChip("Aleatório", selected = color == null, onClick = { color = null })
+                    ChoiceChip("Brancas", selected = color == PlayerColor.WHITE, onClick = { color = PlayerColor.WHITE })
+                    ChoiceChip("Pretas", selected = color == PlayerColor.BLACK, onClick = { color = PlayerColor.BLACK })
+                }
+            }
+            SetupSection(title = "Nível") {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (index in 1..9) {
+                        ChoiceChip(
+                            label = index.toString(),
+                            selected = level == index,
+                            onClick = {
+                                touched = true
+                                level = index
+                            },
+                        )
+                    }
+                }
+                Text(levelCaption, color = Muted, style = MaterialTheme.typography.bodySmall)
+            }
+            SetupSection(title = "Tempo") {
+                ChoiceChip("Sem limite", selected = true, onClick = {})
+            }
+            SetupSection(title = "Profundidade de busca") {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        when (engine) {
+                            SetupEngine.Stockfish -> "O Stockfish busca até essa profundidade."
+                            SetupEngine.Maia -> "A Maia responde com um lance da rede, sem busca."
+                            SetupEngine.Lc0 -> "Sem busca nesta aba."
+                        },
+                        color = Muted,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        if (depthEnabled) depth.toString() else "—",
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (depthEnabled) Color.White else Muted,
+                    )
+                }
+                Slider(
+                    value = depth.toFloat(),
+                    onValueChange = { depth = it.toInt().coerceIn(1, 20) },
+                    valueRange = 1f..20f,
+                    steps = 18,
+                    enabled = depthEnabled,
+                )
+            }
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            when {
+                engine == SetupEngine.Lc0 -> {
+                    Text(
+                        "O Lc0 daqui só executa os pesos da Maia. Escolha a aba Maia para jogar nesse estilo.",
+                        color = Muted,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                starting -> {
+                    Text("Abrindo a partida…", color = Color.White, style = MaterialTheme.typography.bodyLarge)
+                }
+                !filesReady && engine != SetupEngine.Lc0 -> {
+                    Text(
+                        prep.message.ifBlank { "Preparando o motor…" },
+                        color = if (prep.phase == PrepPhase.Failed) Color(0xFFFFB4AB) else Color.White,
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    if (prep.phase == PrepPhase.Failed && kind != null) {
+                        FilledTonalButton(onClick = {
+                            val selected = kind
+                            scope.launch { facade.prepareEngine(botMatchSettings(selected, rating, depth)) }
+                        }) { Text("Tentar de novo") }
+                    }
+                }
+                else -> {
+                    Button(
+                        onClick = {
+                            val selected = kind ?: return@Button
+                            scope.launch {
+                                starting = true
+                                startError = null
+                                val userColor = color ?: if (Random.nextBoolean()) PlayerColor.WHITE else PlayerColor.BLACK
+                                val ok = facade.startGame(userColor, botMatchSettings(selected, rating, depth))
+                                starting = false
+                                if (ok) onGameStarted() else startError = facade.prompt.value
+                            }
+                        },
+                        enabled = canStart,
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        shape = RoundedCornerShape(26.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = ChipSelected,
+                            contentColor = Color(0xFF101114),
+                            disabledContainerColor = ChipIdle,
+                            disabledContentColor = Muted,
+                        ),
+                    ) {
+                        Text("Começar", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                    }
+                }
+            }
+            if (startError != null) {
+                Text(startError.orEmpty(), color = Color(0xFFFFB4AB), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SetupSection(title: String, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(title, color = Muted, style = MaterialTheme.typography.labelLarge)
+        content()
+    }
+}
+
+@Composable
+private fun ChoiceChip(
+    label: String,
+    selected: Boolean,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    val background = when {
+        !enabled -> Color(0xFF1A1D24)
+        selected -> ChipSelected
+        else -> ChipIdle
+    }
+    val foreground = when {
+        !enabled -> Color(0xFF6B7280)
+        selected -> Color(0xFF101114)
+        else -> Color(0xFFD5DCEC)
+    }
+    Text(
+        label,
+        color = foreground,
+        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+        modifier = Modifier
+            .clip(RoundedCornerShape(20.dp))
+            .background(background)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    )
+}
+
+@Composable
+private fun TopBar(title: String, connected: Boolean, onBack: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -243,7 +610,7 @@ private fun TopBar(connected: Boolean, onBack: () -> Unit) {
     ) {
         BarIconButton(onClick = onBack) { Chevron(left = true, color = Color.White) }
         Text(
-            "Partida",
+            title,
             modifier = Modifier.weight(1f),
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             style = MaterialTheme.typography.titleMedium,
@@ -391,21 +758,11 @@ private fun MatchMenu(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text("Partida", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = {
+        if (playing) {
+            FilledTonalButton(onClick = {
                 onClose()
-                scope.launch { facade.startGame(PlayerColor.WHITE) }
-            }) { Text("Brancas") }
-            Button(onClick = {
-                onClose()
-                scope.launch { facade.startGame(PlayerColor.BLACK) }
-            }) { Text("Pretas") }
-            if (playing) {
-                FilledTonalButton(onClick = {
-                    onClose()
-                    scope.launch { facade.endMatch() }
-                }) { Text("Desistir") }
-            }
+                scope.launch { facade.endMatch() }
+            }) { Text("Desistir") }
         }
         Text("Tabuleiro", style = MaterialTheme.typography.titleSmall)
         Text(link.message, color = Muted, style = MaterialTheme.typography.bodySmall)
@@ -425,14 +782,6 @@ private fun MatchMenu(
             min = 0,
             max = PLAYER_ELO_MAX,
             onCommit = { scope.launch { facade.setPlayerElo(it) } },
-        )
-        EloSlider(
-            label = "Oponente",
-            value = profile.engineElo,
-            min = 0,
-            max = OPPONENT_ELO_MAX,
-            captionFor = { opponentFor(it).caption },
-            onCommit = { scope.launch { facade.setOpponentElo(it) } },
         )
         if (facade.simulatorAvailable) {
             OutlinedTextField(

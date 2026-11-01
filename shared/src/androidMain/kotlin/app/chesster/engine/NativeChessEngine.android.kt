@@ -5,6 +5,8 @@ import android.os.Build
 import app.chesster.chess.ChessGame
 import app.chesster.chess.Move
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.BufferedReader
 import java.io.File
@@ -21,11 +23,12 @@ object Lc0Runtime {
 }
 
 /**
- * Baixa o Lc0 oficial e a rede Maia na primeira partida e fala UCI.
+ * Baixa o Lc0 oficial e a rede Maia antes da partida e fala UCI.
  * `go nodes 1` devolve o lance da rede, sem busca.
  */
 actual class NativeChessEngine actual constructor() : ChessEngine {
     private val context = Lc0Runtime.context ?: error("Contexto Android ausente para a Maia.")
+    private val gate = Mutex()
     private var statusListener: (String) -> Unit = {}
     private var process: Process? = null
     private var writer: OutputStreamWriter? = null
@@ -33,16 +36,43 @@ actual class NativeChessEngine actual constructor() : ChessEngine {
     private var loadedKey: String? = null
     private var activeSettings = EngineSettings()
 
+    override val preparesBinaries: Boolean = true
+
     override fun setStatusListener(listener: (String) -> Unit) {
         statusListener = listener
     }
 
+    override suspend fun prepare(settings: EngineSettings) = withContext(Dispatchers.IO) {
+        gate.withLock {
+            val pack = EnginePack(context, statusListener)
+            when (settings.kind) {
+                EngineKind.HUMAN_MAIA -> {
+                    val bin = maiaBinFor(settings.maiaRatingBin)
+                    statusListener("Baixando o Lc0…")
+                    pack.ensureLc0()
+                    statusListener("Baixando a Maia $bin…")
+                    pack.ensureMaia(bin)
+                    statusListener("Maia $bin pronta.")
+                }
+                EngineKind.STOCKFISH -> {
+                    statusListener("Baixando o Stockfish…")
+                    pack.ensureStockfish()
+                    statusListener("Stockfish pronto.")
+                }
+            }
+        }
+    }
+
     actual override suspend fun start(settings: EngineSettings) = withContext(Dispatchers.IO) {
+        gate.withLock { startLocked(settings) }
+    }
+
+    private fun startLocked(settings: EngineSettings) {
         activeSettings = settings
         val key = loadedName(settings)
         if (process?.isAlive == true && loadedKey == key) {
             statusListener("$key pronta.")
-            return@withContext
+            return
         }
         stopProcess()
         val pack = EnginePack(context, statusListener)
@@ -128,8 +158,11 @@ actual class NativeChessEngine actual constructor() : ChessEngine {
         }
     }
 
-    private fun goCommand(settings: EngineSettings, nodesOnly: Boolean): String =
-        if (nodesOnly) "go nodes 1" else "go movetime ${settings.movetimeMs}"
+    private fun goCommand(settings: EngineSettings, nodesOnly: Boolean): String = when {
+        nodesOnly -> "go nodes 1"
+        settings.depth != null -> "go depth ${settings.depth.coerceIn(1, 20)}"
+        else -> "go movetime ${settings.movetimeMs}"
+    }
 
     private fun loadedName(settings: EngineSettings): String = when (settings.kind) {
         EngineKind.HUMAN_MAIA -> "Maia ${maiaBinFor(settings.maiaRatingBin)}"

@@ -35,7 +35,7 @@ export LC0_PATH=/caminho/lc0
 export MAIA_WEIGHTS_PATH=/caminho/maia-1500.pb.gz
 ```
 
-No Android o app baixa **Lc0 + Maia (1100–1900)** ou **Stockfish** (iniciante ou Elo 1320–3190) na primeira partida daquela faixa.
+No Android o app baixa **Lc0 + a Maia do nível** ou **Stockfish** na tela de configuração, antes de começar a partida. A Maia usa as faixas 1100–1900. O Stockfish usa o mesmo número como Elo limitado (1320–3190) e a profundidade escolhida.
 
 ## Nuvem e APK
 

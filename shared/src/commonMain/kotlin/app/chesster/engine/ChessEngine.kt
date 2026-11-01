@@ -82,13 +82,47 @@ fun opponentSettings(elo: Int): EngineSettings {
     )
 }
 
+/** Configuração explícita da tela de bot. O nível 1–9 vira a faixa 1100–1900. */
+fun botMatchSettings(kind: EngineKind, rating: Int, depth: Int): EngineSettings {
+    val bin = maiaBinFor(rating)
+    return when (kind) {
+        EngineKind.HUMAN_MAIA -> EngineSettings(
+            kind = EngineKind.HUMAN_MAIA,
+            elo = bin,
+            maiaRatingBin = bin,
+            depth = null,
+            movetimeMs = 1,
+        )
+        EngineKind.STOCKFISH -> EngineSettings(
+            kind = EngineKind.STOCKFISH,
+            elo = bin.coerceIn(STOCKFISH_ELO_MIN, STOCKFISH_ELO_MAX),
+            skillLevel = 20,
+            maiaRatingBin = bin,
+            depth = depth.coerceIn(1, 20),
+            movetimeMs = 800,
+        )
+    }
+}
+
+fun engineDisplayName(settings: EngineSettings): String = when (settings.kind) {
+    EngineKind.HUMAN_MAIA -> "Maia ${maiaBinFor(settings.maiaRatingBin)}"
+    EngineKind.STOCKFISH -> "Stockfish ${settings.elo.coerceIn(STOCKFISH_ELO_MIN, STOCKFISH_ELO_MAX)}"
+}
+
 data class EngineAnalysis(
     val scoreCp: Int?,
     val pvUci: List<String>,
 )
 
 interface ChessEngine {
+    /** Verdadeiro só onde o app baixa Lc0, Maia ou Stockfish antes da partida. */
+    val preparesBinaries: Boolean get() = false
+
     fun setStatusListener(listener: (String) -> Unit) {}
+
+    /** Garante os arquivos do motor sem abrir o processo UCI. Não baixa de novo se já existem. */
+    suspend fun prepare(settings: EngineSettings) {}
+
     suspend fun start(settings: EngineSettings)
     suspend fun stop()
     suspend fun bestMove(game: ChessGame): Move
