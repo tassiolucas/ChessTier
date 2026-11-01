@@ -367,6 +367,54 @@ fun detectStartingOrientation(placement: String): BoardOrientation? = when (plac
     else -> null
 }
 
+/** Casa de onde a peça saiu e casa onde ela está agora, quando só uma peça mudou de lugar. */
+fun slippedPiece(before: String, after: String): Pair<String, String>? {
+    val previous = fenPlacementToMatrix(before)
+    val current = fenPlacementToMatrix(after)
+    if (previous.size != 8 || current.size != 8) return null
+    val vacated = mutableListOf<String>()
+    val arrived = mutableListOf<String>()
+    for (rank in 0 until 8) {
+        if (previous[rank].size != 8 || current[rank].size != 8) return null
+        for (file in 0 until 8) {
+            if (previous[rank][file] == current[rank][file]) continue
+            val name = squareName(file, rank)
+            if (previous[rank][file].isNotEmpty() && current[rank][file].isEmpty()) vacated += name
+            if (current[rank][file].isNotEmpty() && previous[rank][file] != current[rank][file]) {
+                arrived += name
+            }
+        }
+    }
+    if (vacated.size != 1 || arrived.size != 1) return null
+    val home = vacated[0]
+    val landed = arrived[0]
+    val homePiece = previous[squareRank(home)][squareFile(home)]
+    val landedPiece = current[squareRank(landed)][squareFile(landed)]
+    return if (homePiece == landedPiece) home to landed else null
+}
+
+fun changedSquares(before: String, after: String): Set<String> {
+    val previous = fenPlacementToMatrix(before)
+    val current = fenPlacementToMatrix(after)
+    if (previous.size != 8 || current.size != 8) return emptySet()
+    return buildSet {
+        for (rank in 0 until 8) {
+            if (previous[rank].size != 8 || current[rank].size != 8) return emptySet()
+            for (file in 0 until 8) {
+                if (previous[rank][file] != current[rank][file]) add(squareName(file, rank))
+            }
+        }
+    }
+}
+
+fun relocatePiece(placement: String, from: String, to: String): String {
+    val matrix = fenPlacementToMatrix(placement).map { it.toMutableList() }
+    val piece = matrix[squareRank(from)][squareFile(from)]
+    matrix[squareRank(from)][squareFile(from)] = ""
+    matrix[squareRank(to)][squareFile(to)] = piece
+    return matrixToPlacement(matrix)
+}
+
 fun isPieceInHand(before: String, after: String): Boolean {
     val previous = fenPlacementToMatrix(before)
     val current = fenPlacementToMatrix(after)

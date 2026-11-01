@@ -180,7 +180,16 @@ class TrainingFacade(
                 }
             }
             "placement_unrecognized" -> {
-                _prompt.value = event.detail["message"] ?: "Esse lance não é legal. Volte a peça."
+                val from = event.detail["from"]
+                val to = event.detail["to"]
+                if (from != null && to != null) {
+                    _highlight.value = MoveHighlight(from, to, awaitingBoard = true)
+                }
+                _prompt.value = event.detail["message"] ?: "Lance ilegal. Volte a peça para a casa acesa."
+            }
+            "position_restored" -> {
+                _highlight.value = null
+                _prompt.value = event.detail["message"] ?: "Peça no lugar. Pode jogar de novo."
             }
             "user_move" -> {
                 _highlight.value = event.detail["uci"]?.let(::highlightFromUci)

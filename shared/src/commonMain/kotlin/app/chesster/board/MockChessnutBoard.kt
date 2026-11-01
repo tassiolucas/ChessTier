@@ -61,6 +61,13 @@ class MockChessnutBoard : ChessnutBoard {
         notifyPlacement()
     }
 
+    suspend fun reportPlacement(placement: String) {
+        mutex.withLock {
+            lastPlacement.value = placement
+        }
+        notifyPlacement()
+    }
+
     suspend fun setPlacementQuiet(placement: String) = mutex.withLock {
         suppressNotifications = true
         lastPlacement.value = placement

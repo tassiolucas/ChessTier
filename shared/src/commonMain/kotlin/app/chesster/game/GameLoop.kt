@@ -5,9 +5,11 @@ import app.chesster.board.MockChessnutBoard
 import app.chesster.chess.BoardOrientation
 import app.chesster.chess.ChessGame
 import app.chesster.chess.Move
+import app.chesster.chess.changedSquares
 import app.chesster.chess.detectStartingOrientation
 import app.chesster.chess.isPieceInHand
 import app.chesster.chess.rotatePlacement180
+import app.chesster.chess.slippedPiece
 import app.chesster.chess.rotateSquare180
 import app.chesster.engine.ChessEngine
 import kotlinx.coroutines.sync.Mutex
@@ -43,6 +45,7 @@ class GameLoop(
     private val rotated: Boolean get() = orientation == BoardOrientation.Rotated
     private var pendingEngineMove: Move? = null
     private var pendingEnginePlacement: String? = null
+    private var awaitingCorrection = false
     private val movesSan = mutableListOf<String>()
     var result: String? = null
         private set
@@ -70,6 +73,7 @@ class GameLoop(
         lastPlacement = ChessGame.STARTING_PLACEMENT
         pendingEngineMove = null
         pendingEnginePlacement = null
+        awaitingCorrection = false
         movesSan.clear()
         result = null
         board.setPlacementListener { placement -> handlePlacement(toGame(placement)) }
@@ -118,16 +122,32 @@ class GameLoop(
             return
         }
 
-        val needsEngine = mutex.withLock {
-            if (phase == GamePhase.GAME_OVER) return@withLock false
-            if (placement == lastPlacement) return@withLock false
-            if (isPieceInHand(lastPlacement, placement)) return@withLock false
+        val outcome = mutex.withLock {
+            if (phase == GamePhase.GAME_OVER) return@withLock PlacementOutcome.Ignore
+            if (placement == lastPlacement) {
+                return@withLock if (awaitingCorrection) {
+                    awaitingCorrection = false
+                    PlacementOutcome.Restored
+                } else {
+                    PlacementOutcome.Ignore
+                }
+            }
+            if (isPieceInHand(lastPlacement, placement)) return@withLock PlacementOutcome.Ignore
 
             val before = snapshotGame()
             val move = ChessGame.inferMoveFromPlacements(before, placement)
             if (move == null) {
-                emit("placement_unrecognized", mapOf("message" to "Esse lance não é legal. Volte a peça."))
-                return@withLock false
+                awaitingCorrection = true
+                val slip = slippedPiece(lastPlacement, placement)
+                val squares = changedSquares(lastPlacement, placement)
+                val home = slip?.first
+                val landed = slip?.second
+                val message = if (home != null && landed != null) {
+                    "Lance ilegal. A peça em $landed tem que voltar para $home."
+                } else {
+                    "Posição incorreta. Reponha as peças nas casas acesas."
+                }
+                return@withLock PlacementOutcome.Illegal(squares, home, landed, message)
             }
 
             val userTurn = (userColor == PlayerColor.WHITE && before.sideToMove == 'w') ||
@@ -136,16 +156,39 @@ class GameLoop(
                 if (phase == GamePhase.WAITING_ENGINE) {
                     emit("wrong_turn", mapOf("message" to "Aguarde o lance do motor."))
                 }
-                return@withLock false
+                return@withLock PlacementOutcome.Ignore
             }
 
+            awaitingCorrection = false
             before.applyMove(move)
             game = before
             lastPlacement = placement
             movesSan += move.uci()
-            true
+            PlacementOutcome.Accepted
         }
-        if (!needsEngine) return
+        when (outcome) {
+            PlacementOutcome.Ignore -> return
+            PlacementOutcome.Restored -> {
+                board.clearLeds()
+                emit("position_restored", mapOf("message" to "Peça no lugar. Pode jogar de novo."))
+                return
+            }
+            is PlacementOutcome.Illegal -> {
+                if (outcome.squares.isNotEmpty()) {
+                    board.setLeds(outcome.squares.map(::toProtocol).toSet())
+                }
+                emit(
+                    "placement_unrecognized",
+                    buildMap {
+                        put("message", outcome.message)
+                        outcome.home?.let { put("from", it) }
+                        outcome.landed?.let { put("to", it) }
+                    },
+                )
+                return
+            }
+            PlacementOutcome.Accepted -> Unit
+        }
 
         emit(
             "user_move",
@@ -249,6 +292,18 @@ class GameLoop(
         userColor = userColor,
         orientation = orientation,
     )
+
+    private sealed interface PlacementOutcome {
+        data object Ignore : PlacementOutcome
+        data object Accepted : PlacementOutcome
+        data object Restored : PlacementOutcome
+        data class Illegal(
+            val squares: Set<String>,
+            val home: String?,
+            val landed: String?,
+            val message: String,
+        ) : PlacementOutcome
+    }
 
     private suspend fun emit(kind: String, detail: Map<String, String>) {
         val event = GameEvent(kind, detail)

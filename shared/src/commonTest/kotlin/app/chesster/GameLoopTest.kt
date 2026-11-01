@@ -4,7 +4,9 @@ import app.chesster.board.MockChessnutBoard
 import app.chesster.chess.BoardOrientation
 import app.chesster.chess.ChessGame
 import app.chesster.chess.Move
+import app.chesster.chess.relocatePiece
 import app.chesster.chess.rotatePlacement180
+import app.chesster.game.GamePhase
 import app.chesster.engine.FallbackHumanEngine
 import app.chesster.engine.EngineSettings
 import app.chesster.game.GameLoop
@@ -39,6 +41,42 @@ class GameLoopTest {
         board.applyUciMove("e2e4")
         assertTrue(events.contains("user_move"))
         assertTrue(events.contains("engine_move"))
+        engine.stop()
+        board.disconnect()
+    }
+
+    @Test
+    fun illegalMoveLightsReturnSquaresAndAcceptsPieceBack() = runTest {
+        val board = MockChessnutBoard()
+        board.connect()
+        val engine = FallbackHumanEngine()
+        engine.start(EngineSettings())
+        val events = mutableListOf<String>()
+        val loop = GameLoop(board, engine, PlayerColor.WHITE)
+        loop.onEvent { events += it.kind }
+        loop.start()
+
+        val illegal = relocatePiece(ChessGame.STARTING_PLACEMENT, "e2", "e5")
+        board.reportPlacement(illegal)
+        assertTrue(events.contains("placement_unrecognized"))
+        assertEquals(setOf("e2", "e5"), board.ledSquares)
+        assertEquals(GamePhase.WAITING_USER, loop.phase)
+
+        board.reportPlacement(ChessGame.STARTING_PLACEMENT)
+        assertTrue(events.contains("position_restored"))
+        assertTrue(board.ledSquares.isEmpty())
+
+        board.applyUciMove("d2d4")
+        assertTrue(events.contains("user_move"))
+
+        val legal = board.lastPlacement.value!!
+        val slipped = relocatePiece(legal, "b1", "b3")
+        board.reportPlacement(slipped)
+        assertEquals(setOf("b1", "b3"), board.ledSquares)
+        board.reportPlacement(legal)
+        assertTrue(board.ledSquares.isEmpty())
+        assertEquals(GamePhase.WAITING_USER, loop.phase)
+
         engine.stop()
         board.disconnect()
     }
