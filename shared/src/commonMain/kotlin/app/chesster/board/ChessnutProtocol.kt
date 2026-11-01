@@ -10,6 +10,9 @@ object ChessnutUuids {
     const val CMD_NOTIFY = "1b7e8273-2877-41c3-b46e-cf057c562023"
 }
 
+val CMD_ENABLE_FEN = byteArrayOf(0x21, 0x01, 0x00)
+val CMD_READ_BATTERY = byteArrayOf(0x29, 0x01, 0x00)
+
 private val PIECE_BY_NIBBLE = arrayOf(
     "", "q", "k", "b", "p", "n", "R", "P", "r", "B", "N", "Q", "K",
 )
@@ -72,6 +75,41 @@ fun encodeLedCommand(litSquares: Set<String>): ByteArray {
 
 fun highlightMove(fromSq: String, toSq: String): ByteArray =
     encodeLedCommand(setOf(fromSq, toSq))
+
+/** Junta notifies BLE até fechar um pacote de posição (0x01 0x24 + 34 bytes). */
+class FenPacketAssembler {
+    private var buffer = ByteArray(0)
+
+    fun push(chunk: ByteArray): List<ByteArray> {
+        if (chunk.isEmpty()) return emptyList()
+        buffer += chunk
+        val packets = mutableListOf<ByteArray>()
+        var index = 0
+        while (index < buffer.size) {
+            if (buffer[index] != HEADER_0) {
+                index++
+                continue
+            }
+            if (index + 1 >= buffer.size) break
+            if (buffer[index + 1] != HEADER_1) {
+                index++
+                continue
+            }
+            if (index + PACKET_SIZE > buffer.size) break
+            packets += buffer.copyOfRange(index, index + PACKET_SIZE)
+            index += PACKET_SIZE
+        }
+        buffer = if (index < buffer.size) buffer.copyOfRange(index, buffer.size) else ByteArray(0)
+        if (buffer.size > 4096) buffer = buffer.copyOfRange(buffer.size - PACKET_SIZE, buffer.size)
+        return packets
+    }
+
+    private companion object {
+        val HEADER_0 = 0x01.toByte()
+        val HEADER_1 = 0x24.toByte()
+        const val PACKET_SIZE = 36
+    }
+}
 
 fun encodeFenNotificationFromPlacement(placement: String): ByteArray {
     val board = placementToMatrix(placement)

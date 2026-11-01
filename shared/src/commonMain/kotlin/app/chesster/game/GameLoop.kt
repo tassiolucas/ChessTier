@@ -2,8 +2,13 @@ package app.chesster.game
 
 import app.chesster.board.ChessnutBoard
 import app.chesster.board.MockChessnutBoard
+import app.chesster.chess.BoardOrientation
 import app.chesster.chess.ChessGame
 import app.chesster.chess.Move
+import app.chesster.chess.detectStartingOrientation
+import app.chesster.chess.isPieceInHand
+import app.chesster.chess.rotatePlacement180
+import app.chesster.chess.rotateSquare180
 import app.chesster.engine.ChessEngine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -20,6 +25,7 @@ data class GameSnapshot(
     val movesSan: List<String>,
     val result: String?,
     val userColor: PlayerColor,
+    val orientation: BoardOrientation,
 )
 
 class GameLoop(
@@ -32,6 +38,11 @@ class GameLoop(
     var phase: GamePhase = GamePhase.WAITING_USER
         private set
     private var lastPlacement: String = game.placement
+    var orientation: BoardOrientation = BoardOrientation.Normal
+        private set
+    private val rotated: Boolean get() = orientation == BoardOrientation.Rotated
+    private var pendingEngineMove: Move? = null
+    private var pendingEnginePlacement: String? = null
     private val movesSan = mutableListOf<String>()
     var result: String? = null
         private set
@@ -43,16 +54,37 @@ class GameLoop(
     }
 
     suspend fun start() {
+        val raw = board.lastPlacement.value
+        if (raw == null) {
+            emit("setup_needed", mapOf("message" to "Ainda não chegou a posição do tabuleiro."))
+            return
+        }
+        val orientation = detectStartingOrientation(raw)
+        if (orientation == null) {
+            emit("setup_needed", mapOf("message" to "Monte a posição inicial no tabuleiro."))
+            return
+        }
+        this.orientation = orientation
         game = ChessGame()
         phase = GamePhase.WAITING_USER
-        lastPlacement = game.placement
+        lastPlacement = ChessGame.STARTING_PLACEMENT
+        pendingEngineMove = null
+        pendingEnginePlacement = null
         movesSan.clear()
         result = null
-        board.setPlacementListener { placement -> handlePlacement(placement) }
+        board.setPlacementListener { placement -> handlePlacement(toGame(placement)) }
         board.startPositionStream()
         if (userColor == PlayerColor.BLACK) {
             phase = GamePhase.WAITING_ENGINE
             engineReply()
+        } else {
+            emit(
+                "ready",
+                mapOf(
+                    "message" to "Sua vez. Mova uma peça.",
+                    "orientation" to this.orientation.name,
+                ),
+            )
         }
     }
 
@@ -64,14 +96,37 @@ class GameLoop(
     }
 
     private suspend fun handlePlacement(placement: String) {
+        val pendingPlacement = pendingEnginePlacement
+        val pendingMove = pendingEngineMove
+        if (pendingPlacement != null && pendingMove != null) {
+            if (placement != pendingPlacement) return
+            val finished = mutex.withLock {
+                game.applyMove(pendingMove)
+                lastPlacement = placement
+                movesSan += pendingMove.uci()
+                pendingEngineMove = null
+                pendingEnginePlacement = null
+                game.isCheckmate() || game.isStalemate() || game.isDrawByRule()
+            }
+            board.clearLeds()
+            if (finished) {
+                mutex.withLock { finishGame() }
+            } else {
+                phase = GamePhase.WAITING_USER
+                emit("your_turn", mapOf("message" to "Sua vez. Mova uma peça."))
+            }
+            return
+        }
+
         val needsEngine = mutex.withLock {
             if (phase == GamePhase.GAME_OVER) return@withLock false
             if (placement == lastPlacement) return@withLock false
+            if (isPieceInHand(lastPlacement, placement)) return@withLock false
 
             val before = snapshotGame()
             val move = ChessGame.inferMoveFromPlacements(before, placement)
             if (move == null) {
-                emit("placement_unrecognized", mapOf("placement" to placement))
+                emit("placement_unrecognized", mapOf("message" to "Esse lance não é legal. Volte a peça."))
                 return@withLock false
             }
 
@@ -106,33 +161,60 @@ class GameLoop(
     }
 
     private suspend fun engineReply() {
-        val move = engine.bestMove(game)
-        mutex.withLock {
-            game.applyMove(move)
-            lastPlacement = game.placement
-            movesSan += move.uci()
+        val move = try {
+            engine.bestMove(game)
+        } catch (error: Exception) {
+            phase = GamePhase.WAITING_USER
+            emit("engine_error", mapOf("message" to (error.message ?: "A rede não respondeu.")))
+            return
         }
-
-        val from = move.from
-        val to = move.to
+        val expected = snapshotGame().also { it.applyMove(move) }.placement
         if (board is MockChessnutBoard) {
+            mutex.withLock {
+                game.applyMove(move)
+                lastPlacement = game.placement
+                movesSan += move.uci()
+            }
             board.setPlacementQuiet(game.placement)
+            board.setLeds(setOf(move.from, move.to))
+            emit(
+                "engine_move",
+                mapOf(
+                    "uci" to move.uci(),
+                    "from" to move.from,
+                    "to" to move.to,
+                    "fen" to game.fen(),
+                    "message" to "Motor jogou ${move.uci()}.",
+                ),
+            )
+            mutex.withLock {
+                if (game.isCheckmate() || game.isStalemate() || game.isDrawByRule()) {
+                    finishGame()
+                } else {
+                    phase = GamePhase.WAITING_USER
+                }
+            }
+            return
         }
-        board.setLeds(setOf(from, to))
 
+        pendingEngineMove = move
+        pendingEnginePlacement = expected
+        phase = GamePhase.WAITING_ENGINE
+        board.setLeds(setOf(toProtocol(move.from), toProtocol(move.to)))
         emit(
             "engine_move",
-            mapOf("uci" to move.uci(), "from" to from, "to" to to, "fen" to game.fen()),
+            mapOf(
+                "uci" to move.uci(),
+                "from" to move.from,
+                "to" to move.to,
+                "message" to "Mova a peça de ${move.from} para ${move.to}.",
+            ),
         )
-
-        mutex.withLock {
-            if (game.isCheckmate() || game.isStalemate() || game.isDrawByRule()) {
-                finishGame()
-            } else {
-                phase = GamePhase.WAITING_USER
-            }
-        }
     }
+
+    private fun toGame(raw: String): String = if (rotated) rotatePlacement180(raw) else raw
+
+    private fun toProtocol(square: String): String = if (rotated) rotateSquare180(square) else square
 
     private suspend fun finishGame() {
         phase = GamePhase.GAME_OVER
@@ -165,6 +247,7 @@ class GameLoop(
         movesSan = movesSan.toList(),
         result = result,
         userColor = userColor,
+        orientation = orientation,
     )
 
     private suspend fun emit(kind: String, detail: Map<String, String>) {

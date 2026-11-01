@@ -47,22 +47,18 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)
-        }
-        iosMain.dependencies {
-            implementation(libs.ktor.client.darwin)
-        }
-        jvmMain.dependencies {
-            implementation(libs.ktor.client.okhttp)
-        }
-        val firebaseMain by creating {
-            dependsOn(commonMain.get())
-        }
-        androidMain.get().dependsOn(firebaseMain)
-        iosMain.get().dependsOn(firebaseMain)
-        firebaseMain.dependencies {
             implementation(libs.firebase.app)
             implementation(libs.firebase.auth)
             implementation(libs.firebase.firestore)
+        }
+        iosMain.dependencies {
+            implementation(libs.ktor.client.darwin)
+            implementation(libs.firebase.app)
+            implementation(libs.firebase.auth)
+            implementation(libs.firebase.firestore)
+        }
+        jvmMain.dependencies {
+            implementation(libs.ktor.client.okhttp)
         }
     }
 }

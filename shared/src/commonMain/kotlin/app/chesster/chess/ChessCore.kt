@@ -104,6 +104,7 @@ class ChessGame(initialPlacement: String = STARTING_PLACEMENT) {
     fun isCheckmate(): Boolean = isInCheck(sideToMove) && legalMoves().isEmpty()
     fun isStalemate(): Boolean = !isInCheck(sideToMove) && legalMoves().isEmpty()
     fun isDrawByRule(): Boolean = halfmoveClock >= 100
+    fun inCheck(): Boolean = isInCheck(sideToMove)
 
     private fun updateCastlingRights(move: Move, piece: String) {
         var c = castling
@@ -345,6 +346,42 @@ class ChessGame(initialPlacement: String = STARTING_PLACEMENT) {
             return null
         }
     }
+}
+
+enum class BoardOrientation { Normal, Rotated }
+
+fun rotateSquare180(square: String): String {
+    val file = 'a' + ('h'.code - square[0].code)
+    val rank = '1' + ('8'.code - square[1].code)
+    return "$file$rank"
+}
+
+fun rotatePlacement180(placement: String): String {
+    val rotated = fenPlacementToMatrix(placement).reversed().map { it.reversed() }
+    return matrixToPlacement(rotated)
+}
+
+fun detectStartingOrientation(placement: String): BoardOrientation? = when (placement) {
+    ChessGame.STARTING_PLACEMENT -> BoardOrientation.Normal
+    rotatePlacement180(ChessGame.STARTING_PLACEMENT) -> BoardOrientation.Rotated
+    else -> null
+}
+
+fun isPieceInHand(before: String, after: String): Boolean {
+    val previous = fenPlacementToMatrix(before)
+    val current = fenPlacementToMatrix(after)
+    if (previous.size != 8 || current.size != 8) return false
+    var removed = 0
+    var other = 0
+    for (rank in 0 until 8) {
+        if (previous[rank].size != 8 || current[rank].size != 8) return false
+        for (file in 0 until 8) {
+            if (previous[rank][file] == current[rank][file]) continue
+            if (previous[rank][file].isNotEmpty() && current[rank][file].isEmpty()) removed++
+            else other++
+        }
+    }
+    return removed == 1 && other == 0
 }
 
 private fun squareFile(square: String) = square[0].code - 'a'.code

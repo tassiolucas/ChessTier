@@ -19,12 +19,76 @@ data class EngineSettings(
     val movetimeMs: Long = 800,
 )
 
+val MAIA_BINS = listOf(1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900)
+const val PLAYER_ELO_MAX = 3200
+const val OPPONENT_ELO_MAX = 3190
+const val STOCKFISH_ELO_MIN = 1320
+const val STOCKFISH_ELO_MAX = 3190
+
+fun maiaBinFor(elo: Int): Int {
+    val rounded = ((elo + 50) / 100) * 100
+    return MAIA_BINS.minBy { kotlin.math.abs(it - rounded) }
+}
+
+data class OpponentSpec(
+    val kind: EngineKind,
+    val elo: Int,
+    val maiaBin: Int,
+    val skillLevel: Int,
+    val caption: String,
+)
+
+fun opponentFor(elo: Int): OpponentSpec {
+    val target = elo.coerceIn(0, OPPONENT_ELO_MAX)
+    return when {
+        target in 1100..1900 -> {
+            val bin = maiaBinFor(target)
+            OpponentSpec(
+                kind = EngineKind.HUMAN_MAIA,
+                elo = bin,
+                maiaBin = bin,
+                skillLevel = 8,
+                caption = "Maia $bin. Vale na próxima partida.",
+            )
+        }
+        target < 1100 -> {
+            val skill = ((target / 1099f) * 20).toInt().coerceIn(0, 20)
+            OpponentSpec(
+                kind = EngineKind.STOCKFISH,
+                elo = target,
+                maiaBin = 1100,
+                skillLevel = skill,
+                caption = "Stockfish iniciante (skill $skill). Vale na próxima partida.",
+            )
+        }
+        else -> OpponentSpec(
+            kind = EngineKind.STOCKFISH,
+            elo = target.coerceIn(STOCKFISH_ELO_MIN, STOCKFISH_ELO_MAX),
+            maiaBin = 1900,
+            skillLevel = 20,
+            caption = "Stockfish Elo ${target.coerceIn(STOCKFISH_ELO_MIN, STOCKFISH_ELO_MAX)}. Vale na próxima partida.",
+        )
+    }
+}
+
+fun opponentSettings(elo: Int): EngineSettings {
+    val spec = opponentFor(elo)
+    return EngineSettings(
+        kind = spec.kind,
+        elo = spec.elo,
+        skillLevel = spec.skillLevel,
+        maiaRatingBin = spec.maiaBin,
+        movetimeMs = if (spec.kind == EngineKind.STOCKFISH) 800 else 1,
+    )
+}
+
 data class EngineAnalysis(
     val scoreCp: Int?,
     val pvUci: List<String>,
 )
 
 interface ChessEngine {
+    fun setStatusListener(listener: (String) -> Unit) {}
     suspend fun start(settings: EngineSettings)
     suspend fun stop()
     suspend fun bestMove(game: ChessGame): Move

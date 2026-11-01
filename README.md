@@ -35,7 +35,18 @@ export LC0_PATH=/caminho/lc0
 export MAIA_WEIGHTS_PATH=/caminho/maia-1500.pb.gz
 ```
 
-No celular, o roadmap é embutir `lc0` + pesos Maia no app ou chamar um serviço (Firebase/Cloud Run).
+No Android o app baixa **Lc0 + Maia (1100–1900)** ou **Stockfish** (iniciante ou Elo 1320–3190) na primeira partida daquela faixa.
+
+## Nuvem e APK
+
+O repositório na GitHub é a cópia para continuar de qualquer máquina (clone SSH e abra no Android Studio / Cursor).
+
+Cada push na `main` (e o botão **Run workflow** em Actions) gera o APK:
+
+1. GitHub → **Actions** → **Android APK** → baixe o artefato `ChessTer-debug`
+2. Ou **Releases** → tag `apk-latest`
+
+No aparelho: permitir origem desconhecida, instalar o APK, fechar o app oficial do Chessnut e conectar o tabuleiro.
 
 ## Firebase (escala e segurança)
 
@@ -120,8 +131,9 @@ firebase/functions/  # Proxy LLM (roadmap)
 
 ## Roadmap
 
-- [ ] `BleChessnutBoard` Android (BluetoothGatt) + iOS (CoreBluetooth)
-- [ ] Empacotar Lc0 + pesos Maia no app; seletor Maia-2 por rating
+- [x] Chessnut Go no Android (BLE)
+- [x] Lc0 + Maia 1100–1900 e Stockfish no aparelho
+- [ ] iOS CoreBluetooth
 - [ ] Callable Function `coachChat` + regras Firestore
 - [ ] Sincronização offline-first (cache local + sync)
 - [ ] Revisão multiponto com Stockfish na Function

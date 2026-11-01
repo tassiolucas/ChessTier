@@ -1,0 +1,41 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v3
+      - name: Testes e APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :shared:jvmTest :composeApp:assembleDebug --no-daemon
+      - name: Publicar artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChessTer-debug
+          path: composeApp/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - name: Release apk-latest
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: ChessTer (APK)
+          prerelease: true
+          make_latest: true
+          files: composeApp/build/outputs/apk/debug/*.apk
+          body: |
+            APK de depuração gerado na main. Instale no aparelho (origem desconhecida).
+            Chessnut, Maia e Stockfish baixam na primeira partida.

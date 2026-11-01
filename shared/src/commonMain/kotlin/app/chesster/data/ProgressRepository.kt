@@ -49,13 +49,9 @@ class InMemoryProgressRepository : ProgressRepository {
                 else -> 0.5
             }
             val delta = ((score - 0.5) * 32).toInt()
-            val newRating = (profile.estimatedRating + delta).coerceIn(800, 2600)
-            var engine = profile.engineElo
-            if (newRating > engine + 80) engine = (engine + 50).coerceAtMost(newRating)
-            if (newRating < engine - 120) engine = (engine - 50).coerceAtLeast(1100)
+            val newRating = (profile.estimatedRating + delta).coerceIn(0, 3200)
             return profile.copy(
                 estimatedRating = newRating,
-                engineElo = engine,
                 gamesPlayed = profile.gamesPlayed + 1,
                 wins = w,
                 losses = l,

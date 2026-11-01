@@ -1,14 +1,17 @@
 package app.chesster
 
 import app.chesster.board.MockChessnutBoard
+import app.chesster.chess.BoardOrientation
 import app.chesster.chess.ChessGame
 import app.chesster.chess.Move
+import app.chesster.chess.rotatePlacement180
 import app.chesster.engine.FallbackHumanEngine
 import app.chesster.engine.EngineSettings
 import app.chesster.game.GameLoop
 import app.chesster.game.PlayerColor
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -40,7 +43,17 @@ class GameLoopTest {
         board.disconnect()
     }
 
-    private fun assertEquals(a: String, b: String?) {
-        kotlin.test.assertEquals(a, b)
+    @Test
+    fun rotatedStartIsRemembered() = runTest {
+        val board = MockChessnutBoard()
+        board.connect()
+        board.setPlacementQuiet(rotatePlacement180(ChessGame.STARTING_PLACEMENT))
+        val engine = FallbackHumanEngine()
+        engine.start(EngineSettings())
+        val loop = GameLoop(board, engine, PlayerColor.WHITE)
+        loop.start()
+        assertEquals(BoardOrientation.Rotated, loop.orientation)
+        engine.stop()
+        board.disconnect()
     }
 }

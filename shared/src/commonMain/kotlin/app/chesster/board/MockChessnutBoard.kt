@@ -10,18 +10,23 @@ class MockChessnutBoard : ChessnutBoard {
     private val mutex = Mutex()
     private var listener: (suspend (String) -> Unit)? = null
 
+    override val connectsOnInitialize = true
     override val connected = MutableStateFlow(false)
     override val lastPlacement = MutableStateFlow<String?>(ChessGame.STARTING_PLACEMENT)
+    override val link = MutableStateFlow(BoardLink(message = "Simulador"))
+    override val battery = MutableStateFlow<BatteryInfo?>(BatteryInfo(100, false))
 
     var ledSquares: Set<String> = emptySet()
         private set
 
     override suspend fun connect() {
         connected.value = true
+        link.value = BoardLink(BoardPhase.Connected, "Simulador", "Simulador")
     }
 
     override suspend fun disconnect() {
         connected.value = false
+        link.value = BoardLink(message = "Simulador desconectado")
     }
 
     override suspend fun startPositionStream() {
@@ -41,6 +46,10 @@ class MockChessnutBoard : ChessnutBoard {
     }
 
     override suspend fun readBattery(): BatteryInfo = BatteryInfo(100, false)
+
+    override fun markUnavailable(message: String) {
+        link.value = BoardLink(BoardPhase.Error, message)
+    }
 
     suspend fun applyUciMove(uci: String) {
         val game = ChessGame(lastPlacement.value ?: ChessGame.STARTING_PLACEMENT)

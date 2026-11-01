@@ -49,7 +49,11 @@ actual class NativeChessEngine actual constructor() : ChessEngine {
 
     actual override suspend fun bestMove(game: ChessGame): Move {
         send("position fen ${game.fen()}")
-        val go = settings.depth?.let { "go depth $it" } ?: "go movetime ${settings.movetimeMs}"
+        val go = when {
+            settings.kind == EngineKind.HUMAN_MAIA -> "go nodes 1"
+            settings.depth != null -> "go depth ${settings.depth}"
+            else -> "go movetime ${settings.movetimeMs}"
+        }
         send(go)
         val line = waitForMoveLine()
         val uci = line.substringAfter("bestmove ").substringBefore(' ')
@@ -90,10 +94,7 @@ actual class NativeChessEngine actual constructor() : ChessEngine {
                 send("setoption name UCI_Elo value ${settings.elo.coerceIn(1320, 3190)}")
                 send("setoption name Skill Level value ${settings.skillLevel.coerceIn(0, 20)}")
             }
-            EngineKind.HUMAN_MAIA -> {
-                send("setoption name UCI_LimitStrength value true")
-                send("setoption name UCI_Elo value ${settings.maiaRatingBin.coerceIn(1100, 1900)}")
-            }
+            EngineKind.HUMAN_MAIA -> {}
         }
     }
 
