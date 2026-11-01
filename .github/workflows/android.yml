@@ -1,8 +1,8 @@
 name: Android APK
 
+# Repositório privado no GitHub Free tem cota mensal de minutos.
+# O APK só é gerado quando alguém dispara este workflow à mão.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

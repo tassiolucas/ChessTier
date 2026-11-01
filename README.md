@@ -41,10 +41,12 @@ No Android o app baixa **Lc0 + Maia (1100–1900)** ou **Stockfish** (iniciante 
 
 O repositório na GitHub é a cópia para continuar de qualquer máquina (clone SSH e abra no Android Studio / Cursor).
 
-Cada push na `main` (e o botão **Run workflow** em Actions) gera o APK:
+O APK **não** é gerado a cada push. O ChessTer é privado e, no GitHub Free, Actions de repositório privado entram na cota de **2.000 minutos por mês**. Um APK leva cerca de 4 minutos.
 
-1. GitHub → **Actions** → **Android APK** → baixe o artefato `ChessTer-debug`
-2. Ou **Releases** → tag `apk-latest`
+Quando quiser uma build, peça no chat ou dispare à mão:
+
+1. GitHub → **Actions** → **Android APK** → **Run workflow**
+2. Baixe o artefato `ChessTer-debug`, ou a release `apk-latest`
 
 No aparelho: permitir origem desconhecida, instalar o APK, fechar o app oficial do Chessnut e conectar o tabuleiro.
 
