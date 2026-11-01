@@ -17,25 +17,30 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: android-actions/setup-android@v3
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          # O pacote legado "tools" não existe mais no sdkmanager e derrubava o job.
+          packages: platform-tools platforms;android-35 build-tools;35.0.0
       - name: Testes e APK
         run: |
           chmod +x gradlew
           ./gradlew :shared:jvmTest :composeApp:assembleDebug --no-daemon
+      - name: Preparar APK
+        run: cp composeApp/build/outputs/apk/debug/*.apk ChessTer-debug.apk
       - name: Publicar artefato
         uses: actions/upload-artifact@v4
         with:
           name: ChessTer-debug
-          path: composeApp/build/outputs/apk/debug/*.apk
+          path: ChessTer-debug.apk
           if-no-files-found: error
       - name: Release apk-latest
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: apk-latest
-          name: ChessTer (APK)
-          prerelease: true
-          make_latest: true
-          files: composeApp/build/outputs/apk/debug/*.apk
-          body: |
-            APK de depuração gerado na main. Instale no aparelho (origem desconhecida).
-            Chessnut, Maia e Stockfish baixam na primeira partida.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view apk-latest >/dev/null 2>&1 || \
+            gh release create apk-latest \
+              --prerelease \
+              --title "ChessTer (APK)" \
+              --notes "APK de depuração da main. Instale permitindo origem desconhecida. Chessnut, Maia e Stockfish baixam na primeira partida."
+          gh release upload apk-latest ChessTer-debug.apk --clobber
