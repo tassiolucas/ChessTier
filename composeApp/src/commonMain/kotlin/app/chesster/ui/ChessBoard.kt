@@ -37,7 +37,7 @@ fun ChessBoardView(
     userColor: PlayerColor?,
     orientation: BoardOrientation?,
     highlight: MoveHighlight?,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier.fillMaxWidth().aspectRatio(1f),
 ) {
     val textMeasurer = rememberTextMeasurer()
     val normalized = remember(placement, userColor, orientation) {
@@ -46,7 +46,7 @@ fun ChessBoardView(
     val flip = userColor == PlayerColor.BLACK
     val squares = remember(normalized) { normalized?.let(::parsePlacement) }
 
-    Canvas(modifier.fillMaxWidth().aspectRatio(1f)) {
+    Canvas(modifier) {
         val side = size.minDimension
         val cell = side / 8f
         val radius = side * 0.025f

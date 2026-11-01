@@ -24,9 +24,12 @@ import app.chesster.engine.opponentFor
 import app.chesster.engine.opponentSettings
 import app.chesster.chess.BoardOrientation
 import app.chesster.chess.ChessGame
+import app.chesster.chess.describeMove
 import app.chesster.chess.detectStartingOrientation
+import app.chesster.chess.rotateSquare180
 import app.chesster.game.GameEvent
 import app.chesster.game.GameLoop
+import app.chesster.game.GamePhase
 import app.chesster.game.PlayerColor
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,6 +41,12 @@ data class MoveHighlight(
     val from: String,
     val to: String,
     val awaitingBoard: Boolean,
+)
+
+data class LiveMatch(
+    val uciMoves: List<String> = emptyList(),
+    val sideToMove: Char = 'w',
+    val playing: Boolean = false,
 )
 
 class TrainingFacade(
@@ -64,6 +73,8 @@ class TrainingFacade(
 
     private val _profile = MutableStateFlow(PlayerProfile())
     val profile: StateFlow<PlayerProfile> = _profile
+    private val _match = MutableStateFlow(LiveMatch())
+    val match: StateFlow<LiveMatch> = _match
 
     val link: StateFlow<BoardLink> get() = board.link
     val placement: StateFlow<String?> get() = board.lastPlacement
@@ -139,7 +150,55 @@ class TrainingFacade(
             gl.onEvent { event -> handleEvent(event, gl, userColor) }
             gl.start()
             _orientation.value = gl.orientation
+            publishMatch(gl)
         }
+    }
+
+    suspend fun endMatch() {
+        loop?.endOnScreen()
+        _highlight.value = null
+        _prompt.value = "Partida encerrada."
+        _match.value = _match.value.copy(playing = false)
+    }
+
+    suspend fun requestHint(lightBoard: Boolean) {
+        val gl = loop
+        if (gl == null || ! _match.value.playing) {
+            _prompt.value = "Comece uma partida para pedir uma dica."
+            return
+        }
+        val snap = gl.snapshot()
+        if (snap.phase != GamePhase.WAITING_USER) {
+            _prompt.value = "A dica aparece na sua vez."
+            return
+        }
+        val game = ChessGame.fromFen(snap.fen)
+        val move = try {
+            engine.bestMove(game)
+        } catch (error: Exception) {
+            _prompt.value = error.message ?: "A rede não respondeu."
+            return
+        }
+        _highlight.value = MoveHighlight(move.from, move.to, awaitingBoard = lightBoard)
+        if (lightBoard) {
+            val from = if (snap.orientation == BoardOrientation.Rotated) rotateSquare180(move.from) else move.from
+            val to = if (snap.orientation == BoardOrientation.Rotated) rotateSquare180(move.to) else move.to
+            board.setLeds(setOf(from, to))
+        }
+        val san = describeMove(game, move)
+        val phase = PhaseDetector.detect(game, snap.movesSan.size)
+        val tip = coach.liveCommentary(
+            CoachRequest(
+                fen = snap.fen,
+                moveList = snap.movesSan + move.uci(),
+                userColor = snap.userColor.name.lowercase(),
+                phase = phase.name,
+                profileSummary = "rating=${_profile.value.estimatedRating}",
+            ),
+        )
+        _coachPhase.value = phase
+        _coachText.value = "Dica: $san. ${tip.text}"
+        _prompt.value = "Dica: $san"
     }
 
     suspend fun simulateUci(uci: String) {
@@ -147,8 +206,19 @@ class TrainingFacade(
         mock.applyUciMove(uci)
     }
 
+    private fun publishMatch(gl: GameLoop) {
+        val snap = gl.snapshot()
+        val side = snap.fen.split(' ').getOrNull(1)?.firstOrNull() ?: 'w'
+        _match.value = LiveMatch(
+            uciMoves = snap.movesSan,
+            sideToMove = side,
+            playing = snap.phase != GamePhase.GAME_OVER,
+        )
+    }
+
     private suspend fun handleEvent(event: GameEvent, gl: GameLoop, userColor: PlayerColor) {
         (events as MutableSharedFlow).emit(event)
+        publishMatch(gl)
         val snap = gl.snapshot()
         val phase = PhaseDetector.detect(
             ChessGame.fromFen(snap.fen),
@@ -204,6 +274,10 @@ class TrainingFacade(
                 }
                 _prompt.value = event.detail["message"] ?: "Mova a peça indicada."
                 applyCoach(coach.liveCommentary(request))
+            }
+            "match_ended" -> {
+                _highlight.value = null
+                _prompt.value = event.detail["message"] ?: "Partida encerrada."
             }
             "game_over" -> {
                 _highlight.value = _highlight.value?.copy(awaitingBoard = false)

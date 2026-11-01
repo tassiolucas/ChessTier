@@ -99,6 +99,21 @@ class GameLoop(
         }
     }
 
+    suspend fun endOnScreen() {
+        val alreadyOver = mutex.withLock {
+            if (phase == GamePhase.GAME_OVER) return@withLock true
+            phase = GamePhase.GAME_OVER
+            result = "*"
+            awaitingCorrection = false
+            pendingEngineMove = null
+            pendingEnginePlacement = null
+            false
+        }
+        if (alreadyOver) return
+        board.clearLeds()
+        emit("match_ended", mapOf("message" to "Partida encerrada."))
+    }
+
     private suspend fun handlePlacement(placement: String) {
         val pendingPlacement = pendingEnginePlacement
         val pendingMove = pendingEngineMove

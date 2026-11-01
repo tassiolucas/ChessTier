@@ -415,6 +415,107 @@ fun relocatePiece(placement: String, from: String, to: String): String {
     return matrixToPlacement(matrix)
 }
 
+data class AlgebraicToken(val ply: Int, val san: String)
+
+fun algebraicTokens(uciMoves: List<String>): List<AlgebraicToken> {
+    val game = ChessGame()
+    return uciMoves.mapIndexedNotNull { index, uci ->
+        if (uci.length < 4) return@mapIndexedNotNull null
+        val move = Move(
+            uci.substring(0, 2),
+            uci.substring(2, 4),
+            if (uci.length >= 5) uci[4] else null,
+        )
+        val san = describeMove(game, move)
+        game.applyMove(move)
+        AlgebraicToken(index + 1, san)
+    }
+}
+
+fun formatAlgebraic(uciMoves: List<String>): String = buildString {
+    algebraicTokens(uciMoves).forEach { token ->
+        if (token.ply % 2 == 1) {
+            if (isNotEmpty()) append(' ')
+            append("${token.ply / 2 + 1}. ")
+        } else {
+            append(' ')
+        }
+        append(token.san)
+    }
+}
+
+fun placementAfterPlies(uciMoves: List<String>, plies: Int): String {
+    val game = ChessGame()
+    uciMoves.take(plies).forEach { uci ->
+        if (uci.length < 4) return@forEach
+        game.applyMove(
+            Move(
+                uci.substring(0, 2),
+                uci.substring(2, 4),
+                if (uci.length >= 5) uci[4] else null,
+            ),
+        )
+    }
+    return game.placement
+}
+
+fun describeMove(before: ChessGame, move: Move): String {
+    val matrix = before.boardMatrix()
+    val piece = matrix[squareRank(move.from)][squareFile(move.from)]
+    val captured = matrix[squareRank(move.to)][squareFile(move.to)]
+    val castle = piece.equals("K", ignoreCase = true) &&
+        kotlin.math.abs(move.from[0] - move.to[0]) == 2
+    val core = when {
+        castle && move.to[0] == 'g' -> "O-O"
+        castle -> "O-O-O"
+        else -> {
+            val letter = pieceLetter(piece)
+            val enPassant = letter.isEmpty() && move.from[0] != move.to[0] && captured.isEmpty()
+            val capture = captured.isNotEmpty() || enPassant
+            buildString {
+                append(letter)
+                if (letter.isNotEmpty()) append(disambiguate(before, move, piece))
+                if (letter.isEmpty() && capture) append(move.from[0])
+                if (capture) append('x')
+                append(move.to)
+                move.promotion?.let { append('=').append(it.uppercaseChar()) }
+            }
+        }
+    }
+    val after = ChessGame.fromFen(before.fen())
+    after.applyMove(move)
+    val suffix = when {
+        after.isCheckmate() -> "#"
+        after.inCheck() -> "+"
+        else -> ""
+    }
+    return core + suffix
+}
+
+private fun pieceLetter(piece: String): String = when (piece.lowercase()) {
+    "n" -> "N"
+    "b" -> "B"
+    "r" -> "R"
+    "q" -> "Q"
+    "k" -> "K"
+    else -> ""
+}
+
+private fun disambiguate(before: ChessGame, move: Move, piece: String): String {
+    val rivals = before.legalMoves().filter { other ->
+        other.to == move.to && other.from != move.from &&
+            before.boardMatrix()[squareRank(other.from)][squareFile(other.from)].equals(piece, ignoreCase = true)
+    }
+    if (rivals.isEmpty()) return ""
+    val fileClash = rivals.any { it.from[0] == move.from[0] }
+    val rankClash = rivals.any { it.from[1] == move.from[1] }
+    return when {
+        !fileClash -> move.from[0].toString()
+        !rankClash -> move.from[1].toString()
+        else -> move.from
+    }
+}
+
 fun isPieceInHand(before: String, after: String): Boolean {
     val previous = fenPlacementToMatrix(before)
     val current = fenPlacementToMatrix(after)
