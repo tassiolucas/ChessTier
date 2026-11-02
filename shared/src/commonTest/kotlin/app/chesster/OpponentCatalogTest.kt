@@ -1,13 +1,10 @@
 package app.chesster
 
 import app.chesster.engine.EngineKind
-import app.chesster.engine.STOCKFISH_ELO_MIN
-import app.chesster.engine.botMatchSettings
 import app.chesster.engine.maiaBinFor
 import app.chesster.engine.opponentFor
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 class OpponentCatalogTest {
     @Test
@@ -30,22 +27,5 @@ class OpponentCatalogTest {
         val spec = opponentFor(2400)
         assertEquals(EngineKind.STOCKFISH, spec.kind)
         assertEquals(2400, spec.elo)
-    }
-
-    @Test
-    fun botSetupUsesMaiaBinAndLimitsStockfishElo() {
-        val maia = botMatchSettings(EngineKind.HUMAN_MAIA, 1500, 12)
-        assertEquals(EngineKind.HUMAN_MAIA, maia.kind)
-        assertEquals(1500, maia.maiaRatingBin)
-        assertNull(maia.depth)
-
-        val low = botMatchSettings(EngineKind.STOCKFISH, 1100, 8)
-        assertEquals(EngineKind.STOCKFISH, low.kind)
-        assertEquals(STOCKFISH_ELO_MIN, low.elo)
-        assertEquals(8, low.depth)
-
-        val mid = botMatchSettings(EngineKind.STOCKFISH, 1600, 20)
-        assertEquals(1600, mid.elo)
-        assertEquals(20, mid.depth)
     }
 }

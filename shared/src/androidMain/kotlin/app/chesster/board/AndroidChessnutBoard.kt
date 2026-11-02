@@ -20,6 +20,9 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -47,10 +50,27 @@ class AndroidChessnutBoard(
     override val battery: StateFlow<BatteryInfo?> = _battery
 
     private var listener: (suspend (String) -> Unit)? = null
-    private var session: GattSession? = null
+    @Volatile private var session: GattSession? = null
+    @Volatile private var lastDevice: BluetoothDevice? = null
+    @Volatile private var userDisconnected = false
+    private var reconnectJob: Job? = null
+
+    /** Posições chegam por aqui e são entregues em ordem, uma de cada vez. */
+    private val placements = Channel<String>(Channel.UNLIMITED)
+
+    init {
+        scope.launch {
+            for (placement in placements) {
+                val callback = listener ?: continue
+                runCatching { callback(placement) }
+            }
+        }
+    }
 
     override suspend fun connect() = connectMutex.withLock {
         if (_connected.value) return
+        userDisconnected = false
+        reconnectJob?.cancel()
         if (!hasRadioPermission()) {
             markUnavailable("Permissão de Bluetooth necessária para achar o Chessnut.")
             return
@@ -70,6 +90,7 @@ class AndroidChessnutBoard(
             markUnavailable(error.message ?: "Falha na varredura.")
             return
         }
+        lastDevice = device
         val name = device.name ?: "Chessnut"
         _link.value = BoardLink(BoardPhase.Searching, "Conectando a $name…", name)
         try {
@@ -84,6 +105,8 @@ class AndroidChessnutBoard(
     }
 
     override suspend fun disconnect() {
+        userDisconnected = true
+        reconnectJob?.cancel()
         disconnectQuiet()
         _connected.value = false
         _link.value = BoardLink(message = "Desconectado")
@@ -131,11 +154,6 @@ class AndroidChessnutBoard(
                 found.completeExceptionally(IllegalStateException("Varredura falhou ($errorCode)."))
             }
         }
-        found.invokeOnCompletion {
-            main.post {
-                runCatching { scanner.stopScan(callback) }
-            }
-        }
         main.post {
             scanner.startScan(
                 null,
@@ -143,7 +161,12 @@ class AndroidChessnutBoard(
                 callback,
             )
         }
-        return found.await()
+        try {
+            return found.await()
+        } finally {
+            // Também roda em timeout/cancelamento: a varredura nunca fica ligada.
+            main.post { runCatching { scanner.stopScan(callback) } }
+        }
     }
 
     @SuppressLint("MissingPermission")
@@ -183,9 +206,9 @@ class AndroidChessnutBoard(
     }
 
     private fun publishPlacement(placement: String) {
+        if (_lastPlacement.value == placement) return
         _lastPlacement.value = placement
-        val callback = listener ?: return
-        scope.launch { callback(placement) }
+        placements.trySend(placement)
     }
 
     private fun publishBattery(info: BatteryInfo) {
@@ -197,11 +220,41 @@ class AndroidChessnutBoard(
         _link.value = BoardLink(BoardPhase.Connected, "Conectado", name)
     }
 
-    private fun onLinkLost() {
+    private fun onLinkLost(lost: GattSession) {
+        if (session !== lost) return
+        val wasConnected = _connected.value
         _connected.value = false
-        if (_link.value.phase == BoardPhase.Connected) {
-            _link.value = BoardLink(message = "Chessnut desconectado")
+        session = null
+        if (userDisconnected || !wasConnected) return
+        val device = lastDevice ?: return
+        _link.value = BoardLink(BoardPhase.Searching, "Conexão perdida. Reconectando…", device.name)
+        reconnectJob?.cancel()
+        reconnectJob = scope.launch { reconnect(device) }
+    }
+
+    private suspend fun reconnect(device: BluetoothDevice) {
+        val name = device.name ?: "Chessnut"
+        for ((attempt, wait) in RECONNECT_DELAYS_MS.withIndex()) {
+            delay(wait)
+            if (userDisconnected) return
+            val done = connectMutex.withLock {
+                if (_connected.value) return@withLock true
+                _link.value = BoardLink(
+                    BoardPhase.Searching,
+                    "Reconectando (${attempt + 1}/${RECONNECT_DELAYS_MS.size})…",
+                    name,
+                )
+                try {
+                    withTimeout(15_000) { open(device, name) }
+                    true
+                } catch (_: Exception) {
+                    disconnectQuiet()
+                    false
+                }
+            }
+            if (done) return
         }
+        markUnavailable("Não consegui reconectar ao Chessnut. Toque em conectar.")
     }
 
     private inner class GattSession(
@@ -215,6 +268,7 @@ class AndroidChessnutBoard(
         private var afterDescriptor: (() -> Unit)? = null
         private val writes = ArrayDeque<ByteArray>()
         private var writeBusy = false
+        private var writeFailures = 0
         private val fenAssembler = FenPacketAssembler()
 
         fun attach(gatt: BluetoothGatt) {
@@ -250,7 +304,9 @@ class AndroidChessnutBoard(
                 return
             }
             if (newState == BluetoothProfile.STATE_DISCONNECTED) {
-                onLinkLost()
+                runCatching { gatt.close() }
+                if (this.gatt === gatt) this.gatt = null
+                onLinkLost(this)
                 if (!ready.isCompleted) {
                     ready.completeExceptionally(IllegalStateException("Conexão encerrada ($status)."))
                 }
@@ -358,8 +414,15 @@ class AndroidChessnutBoard(
             }
             main.postDelayed({
                 writeBusy = false
-                if (started) drain()
-            }, 80)
+                drain()
+            }, if (started) WRITE_GAP_MS else WRITE_RETRY_MS)
+            if (started) {
+                writeFailures = 0
+            } else if (++writeFailures < MAX_WRITE_RETRIES) {
+                writes.addFirst(next)
+            } else {
+                writeFailures = 0 // desiste deste comando para não travar a fila
+            }
         }
 
         private fun handleNotify(uuid: UUID, value: ByteArray) {
@@ -391,6 +454,10 @@ class AndroidChessnutBoard(
 
     private companion object {
         const val NAME_PREFIX = "Chessnut"
+        const val WRITE_GAP_MS = 80L
+        const val WRITE_RETRY_MS = 150L
+        const val MAX_WRITE_RETRIES = 5
+        val RECONNECT_DELAYS_MS = listOf(1_000L, 2_000L, 4_000L, 8_000L)
         const val MTU = 500
         val CCCD: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
         const val BATTERY_HEADER: Byte = 0x2A

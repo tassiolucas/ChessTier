@@ -1,5 +1,13 @@
 package app.chesster.data
 
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
+import kotlin.math.pow
+import kotlin.math.roundToInt
+
 interface ProgressRepository {
     suspend fun getProfile(): PlayerProfile
     suspend fun saveProfile(profile: PlayerProfile)
@@ -9,54 +17,81 @@ interface ProgressRepository {
     suspend fun recentNotes(limit: Int = 10): List<Pair<String, String>>
 }
 
-class InMemoryProgressRepository : ProgressRepository {
-    private var profile = PlayerProfile()
-    private val games = mutableListOf<GameRecord>()
-    private val notes = mutableListOf<Pair<String, String>>()
+@Serializable
+data class CoachNote(val kind: String, val content: String, val createdAt: String = "")
 
-    override suspend fun getProfile(): PlayerProfile = profile
+/** Repositório que grava perfil, partidas e notas em um [KeyValueStore] como JSON. */
+class LocalProgressRepository(
+    private val store: KeyValueStore,
+    private val maxGames: Int = 500,
+    private val maxNotes: Int = 200,
+) : ProgressRepository {
+    private val mutex = Mutex()
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
-    override suspend fun saveProfile(profile: PlayerProfile) {
+    private var profile: PlayerProfile = load(KEY_PROFILE, PlayerProfile.serializer()) ?: PlayerProfile()
+    private val games: MutableList<GameRecord> =
+        (load(KEY_GAMES, ListSerializer(GameRecord.serializer())) ?: emptyList()).toMutableList()
+    private val notes: MutableList<CoachNote> =
+        (load(KEY_NOTES, ListSerializer(CoachNote.serializer())) ?: emptyList()).toMutableList()
+
+    override suspend fun getProfile(): PlayerProfile = mutex.withLock { profile }
+
+    override suspend fun saveProfile(profile: PlayerProfile) = mutex.withLock {
         this.profile = profile
+        store.putString(KEY_PROFILE, json.encodeToString(PlayerProfile.serializer(), profile))
     }
 
-    override suspend fun addGame(record: GameRecord) {
+    override suspend fun addGame(record: GameRecord) = mutex.withLock {
         games.add(0, record)
+        while (games.size > maxGames) games.removeAt(games.lastIndex)
         profile = updateProfileAfterGame(profile, record)
+        store.putString(KEY_GAMES, json.encodeToString(ListSerializer(GameRecord.serializer()), games))
+        store.putString(KEY_PROFILE, json.encodeToString(PlayerProfile.serializer(), profile))
     }
 
-    override suspend fun recentGames(limit: Int): List<GameRecord> = games.take(limit)
+    override suspend fun recentGames(limit: Int): List<GameRecord> = mutex.withLock { games.take(limit) }
 
-    override suspend fun addCoachNote(kind: String, content: String) {
-        notes.add(0, kind to content)
+    override suspend fun addCoachNote(kind: String, content: String) = mutex.withLock {
+        notes.add(0, CoachNote(kind, content, app.chesster.platform.isoTimestamp()))
+        while (notes.size > maxNotes) notes.removeAt(notes.lastIndex)
+        store.putString(KEY_NOTES, json.encodeToString(ListSerializer(CoachNote.serializer()), notes))
     }
 
-    override suspend fun recentNotes(limit: Int): List<Pair<String, String>> = notes.take(limit)
+    override suspend fun recentNotes(limit: Int): List<Pair<String, String>> =
+        mutex.withLock { notes.take(limit).map { it.kind to it.content } }
 
-    companion object {
-        fun updateProfileAfterGame(profile: PlayerProfile, record: GameRecord): PlayerProfile {
-            var w = profile.wins
-            var l = profile.losses
-            var d = profile.draws
-            when (record.result) {
-                "1-0" -> if (record.userColor == "white") w++ else l++
-                "0-1" -> if (record.userColor == "white") l++ else w++
-                else -> d++
-            }
-            val score = when (record.result) {
-                "1-0" -> if (record.userColor == "white") 1.0 else 0.0
-                "0-1" -> if (record.userColor == "white") 0.0 else 1.0
-                else -> 0.5
-            }
-            val delta = ((score - 0.5) * 32).toInt()
-            val newRating = (profile.estimatedRating + delta).coerceIn(0, 3200)
-            return profile.copy(
-                estimatedRating = newRating,
-                gamesPlayed = profile.gamesPlayed + 1,
-                wins = w,
-                losses = l,
-                draws = d,
-            )
-        }
+    private fun <T> load(key: String, serializer: kotlinx.serialization.KSerializer<T>): T? =
+        store.getString(key)?.let { raw -> runCatching { json.decodeFromString(serializer, raw) }.getOrNull() }
+
+    private companion object {
+        const val KEY_PROFILE = "profile.v1"
+        const val KEY_GAMES = "games.v1"
+        const val KEY_NOTES = "notes.v1"
     }
+}
+
+class InMemoryProgressRepository : ProgressRepository by LocalProgressRepository(InMemoryKeyValueStore())
+
+/** Pontuação do jogador (1, 0,5 ou 0) a partir do resultado PGN. */
+fun playerScore(result: String, userColor: String): Double? = when (result) {
+    "1-0" -> if (userColor == "white") 1.0 else 0.0
+    "0-1" -> if (userColor == "white") 0.0 else 1.0
+    "1/2-1/2" -> 0.5
+    else -> null
+}
+
+/** Atualização Elo clássica: K=40 nas 30 primeiras partidas, depois 20. */
+fun updateProfileAfterGame(profile: PlayerProfile, record: GameRecord): PlayerProfile {
+    val score = playerScore(record.result, record.userColor) ?: return profile
+    val expected = 1.0 / (1.0 + 10.0.pow((record.engineElo - profile.estimatedRating) / 400.0))
+    val k = if (profile.gamesPlayed < 30) 40 else 20
+    val delta = (k * (score - expected)).roundToInt()
+    return profile.copy(
+        estimatedRating = (profile.estimatedRating + delta).coerceIn(100, 3200),
+        gamesPlayed = profile.gamesPlayed + 1,
+        wins = profile.wins + if (score == 1.0) 1 else 0,
+        losses = profile.losses + if (score == 0.0) 1 else 0,
+        draws = profile.draws + if (score == 0.5) 1 else 0,
+    )
 }

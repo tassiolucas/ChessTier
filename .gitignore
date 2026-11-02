@@ -15,3 +15,4 @@ desktop-prototype/data/
 *.egg-info/
 dist/
 build/
+.adb-loop/

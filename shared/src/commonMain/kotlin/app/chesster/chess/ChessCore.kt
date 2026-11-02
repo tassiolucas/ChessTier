@@ -2,20 +2,35 @@ package app.chesster.chess
 
 /**
  * Núcleo de xadrez em Kotlin puro (commonMain) para iOS/Android.
- * Focado em validação de lances a partir de placement FEN (tabuleiro físico).
+ *
+ * Representação interna: 64 casas, índice = linha * 8 + coluna, linha 0 = 8ª fileira
+ * (mesma ordem do placement FEN), coluna 0 = coluna "a". Casa vazia = ' '.
  */
 
 data class Move(val from: String, val to: String, val promotion: Char? = null) {
     fun uci(): String = buildString {
         append(from)
         append(to)
-        promotion?.let { append(it) }
+        promotion?.let { append(it.lowercaseChar()) }
+    }
+
+    companion object {
+        fun fromUci(uci: String): Move? {
+            if (uci.length !in 4..5) return null
+            val from = uci.substring(0, 2)
+            val to = uci.substring(2, 4)
+            if (!isSquare(from) || !isSquare(to)) return null
+            val promo = if (uci.length == 5) uci[4].lowercaseChar() else null
+            if (promo != null && promo !in "qrbn") return null
+            return Move(from, to, promo)
+        }
     }
 }
 
-class ChessGame(initialPlacement: String = STARTING_PLACEMENT) {
-    var placement: String = initialPlacement
-        private set
+class ChessGame private constructor(private val board: CharArray) {
+    constructor(initialPlacement: String = STARTING_PLACEMENT) : this(parsePlacement(initialPlacement))
+
+    val placement: String get() = boardToPlacement(board)
     var sideToMove: Char = 'w'
         internal set
     var fullmoveNumber: Int = 1
@@ -30,109 +45,16 @@ class ChessGame(initialPlacement: String = STARTING_PLACEMENT) {
     fun fen(): String =
         "$placement $sideToMove $castling $enPassant $halfmoveClock $fullmoveNumber"
 
-    fun boardMatrix(): List<List<String>> = fenPlacementToMatrix(placement)
+    /** Chave para repetição de posição (sem relógios). */
+    fun positionKey(): String = "$placement $sideToMove $castling ${effectiveEnPassant()}"
 
-    fun legalMoves(): List<Move> {
-        val matrix = boardMatrix()
-        val moves = mutableListOf<Move>()
-        for (rank in 0 until 8) {
-            for (file in 0 until 8) {
-                val piece = matrix[rank][file]
-                if (piece.isEmpty()) continue
-                val isWhite = piece[0].isUpperCase()
-                if (isWhite != (sideToMove == 'w')) continue
-                val from = squareName(file, rank)
-                generateForPiece(matrix, rank, file, piece, from, moves)
-            }
-        }
-        return moves.filter { wouldBeLegal(it) }
-    }
+    fun boardMatrix(): List<List<String>> =
+        List(8) { r -> List(8) { f -> board[r * 8 + f].let { if (it == EMPTY) "" else it.toString() } } }
 
-    fun applyMove(move: Move): Boolean {
-        if (!wouldBeLegal(move)) return false
-        applyMoveInternal(move)
-        return true
-    }
+    fun pieceAt(square: String): Char? = board[squareIndex(square)].takeIf { it != EMPTY }
 
-    private fun wouldBeLegal(move: Move): Boolean {
-        val copy = copyGame()
-        copy.applyMoveInternal(move)
-        val mover = if (copy.sideToMove == 'w') 'b' else 'w'
-        return !copy.isInCheck(mover)
-    }
-
-    private fun applyMoveInternal(move: Move) {
-        val matrix = boardMatrix().map { it.toMutableList() }.toMutableList()
-        val piece = matrix[squareRank(move.from)][squareFile(move.from)]
-        val captured = matrix[squareRank(move.to)][squareFile(move.to)]
-        val movingWhite = piece[0].isUpperCase()
-
-        matrix[squareRank(move.to)][squareFile(move.to)] = piece
-        matrix[squareRank(move.from)][squareFile(move.from)] = ""
-
-        if (piece.equals("K", ignoreCase = true) && kotlin.math.abs(squareFile(move.from) - squareFile(move.to)) == 2) {
-            val rookFromFile = if (squareFile(move.to) > squareFile(move.from)) 7 else 0
-            val rookToFile = if (squareFile(move.to) > squareFile(move.from)) 5 else 3
-            matrix[squareRank(move.from)][rookToFile] = matrix[squareRank(move.from)][rookFromFile]
-            matrix[squareRank(move.from)][rookFromFile] = ""
-        }
-
-        if (piece.equals("P", ignoreCase = true) && move.from[0] != move.to[0] && captured.isEmpty()) {
-            val epRank = squareRank(move.from)
-            val epFile = squareFile(move.to)
-            matrix[epRank][epFile] = ""
-        }
-
-        if (move.promotion != null) {
-            matrix[squareRank(move.to)][squareFile(move.to)] =
-                if (movingWhite) move.promotion.uppercaseChar().toString()
-                else move.promotion.lowercaseChar().toString()
-        }
-
-        placement = matrixToPlacement(matrix)
-        sideToMove = if (sideToMove == 'w') 'b' else 'w'
-        if (sideToMove == 'w') fullmoveNumber++
-        halfmoveClock = if (piece.equals("P", ignoreCase = true) || captured.isNotEmpty()) 0 else halfmoveClock + 1
-        updateCastlingRights(move, piece)
-        enPassant = "-"
-        if (piece.equals("P", ignoreCase = true) && kotlin.math.abs(squareRank(move.from) - squareRank(move.to)) == 2) {
-            val epRank = (squareRank(move.from) + squareRank(move.to)) / 2
-            enPassant = squareName(squareFile(move.from), epRank)
-        }
-    }
-
-    fun isCheckmate(): Boolean = isInCheck(sideToMove) && legalMoves().isEmpty()
-    fun isStalemate(): Boolean = !isInCheck(sideToMove) && legalMoves().isEmpty()
-    fun isDrawByRule(): Boolean = halfmoveClock >= 100
-    fun inCheck(): Boolean = isInCheck(sideToMove)
-
-    private fun updateCastlingRights(move: Move, piece: String) {
-        var c = castling
-        fun remove(ch: Char) {
-            c = c.replace(ch.toString(), "")
-        }
-        if (piece.equals("K", ignoreCase = true)) {
-            if (movingWhite(piece)) {
-                remove('K'); remove('Q')
-            } else {
-                remove('k'); remove('q')
-            }
-        }
-        if (piece.equals("R", ignoreCase = true)) {
-            when (move.from) {
-                "a1" -> remove('Q')
-                "h1" -> remove('K')
-                "a8" -> remove('q')
-                "h8" -> remove('k')
-            }
-        }
-        castling = c.ifEmpty { "-" }
-    }
-
-    private fun movingWhite(piece: String) = piece[0].isUpperCase()
-
-    private fun copyGame(): ChessGame {
-        val g = ChessGame(placement)
+    fun copy(): ChessGame {
+        val g = ChessGame(board.copyOf())
         g.sideToMove = sideToMove
         g.fullmoveNumber = fullmoveNumber
         g.halfmoveClock = halfmoveClock
@@ -141,187 +63,339 @@ class ChessGame(initialPlacement: String = STARTING_PLACEMENT) {
         return g
     }
 
-    private fun isInCheck(forWhite: Char): Boolean {
-        val matrix = boardMatrix()
-        val kingSquare = findKing(matrix, forWhite == 'w') ?: return false
-        val attacker = if (forWhite == 'w') 'b' else 'w'
-        return squareAttacked(matrix, kingSquare, attacker)
+    fun legalMoves(): List<Move> {
+        val white = sideToMove == 'w'
+        val pseudo = ArrayList<Move>(48)
+        for (i in 0 until 64) {
+            val p = board[i]
+            if (p == EMPTY || p.isUpperCase() != white) continue
+            generatePseudo(i, p, pseudo)
+        }
+        return pseudo.filter { wouldBeLegal(it) }
     }
 
-    private fun findKing(matrix: List<List<String>>, white: Boolean): Pair<Int, Int>? {
-        val target = if (white) "K" else "k"
-        for (r in 0 until 8) {
-            for (f in 0 until 8) {
-                if (matrix[r][f] == target) return r to f
+    fun isLegal(move: Move): Boolean {
+        val normalized = normalizePromotion(move) ?: return false
+        return legalMoves().any { it == normalized }
+    }
+
+    /** Aplica o lance se for legal. Retorna false (sem alterar nada) se for ilegal. */
+    fun applyMove(move: Move): Boolean {
+        val normalized = normalizePromotion(move) ?: return false
+        if (legalMoves().none { it == normalized }) return false
+        applyUnchecked(normalized)
+        return true
+    }
+
+    /** Placement resultante de um lance legal, sem alterar este jogo. */
+    fun placementAfter(move: Move): String = copy().also { it.applyUnchecked(move) }.placement
+
+    fun isCheckmate(): Boolean = inCheck() && legalMoves().isEmpty()
+    fun isStalemate(): Boolean = !inCheck() && legalMoves().isEmpty()
+    fun isDrawByRule(): Boolean = halfmoveClock >= 100 || isInsufficientMaterial()
+    fun inCheck(): Boolean = isKingAttacked(sideToMove == 'w')
+
+    /** Rei contra rei, rei + peça menor contra rei, ou só bispos da mesma cor. */
+    fun isInsufficientMaterial(): Boolean {
+        val minors = mutableListOf<Pair<Char, Int>>()
+        for (i in 0 until 64) {
+            val p = board[i]
+            if (p == EMPTY) continue
+            when (p.lowercaseChar()) {
+                'k' -> {}
+                'b', 'n' -> minors += p to i
+                else -> return false
             }
         }
-        return null
-    }
-
-    private fun squareAttacked(matrix: List<List<String>>, square: Pair<Int, Int>, bySide: Char): Boolean {
-        val (tr, tf) = square
-        for (rank in 0 until 8) {
-            for (file in 0 until 8) {
-                val p = matrix[rank][file]
-                if (p.isEmpty()) continue
-                val white = p[0].isUpperCase()
-                if (white != (bySide == 'w')) continue
-                val from = squareName(file, rank)
-                val to = squareName(tf, tr)
-                val tmp = mutableListOf<Move>()
-                generateForPiece(matrix, rank, file, p, from, tmp)
-                if (tmp.any { it.to == to }) return true
-            }
+        if (minors.size <= 1) return true
+        if (minors.all { it.first.lowercaseChar() == 'b' }) {
+            val colors = minors.map { (it.second / 8 + it.second % 8) % 2 }.toSet()
+            return colors.size == 1
         }
         return false
     }
 
-    private fun generateForPiece(
-        matrix: List<List<String>>,
-        rank: Int,
-        file: Int,
-        piece: String,
-        from: String,
-        out: MutableList<Move>,
-    ) {
-        when (piece.lowercase()) {
-            "p" -> generatePawn(matrix, rank, file, piece[0].isUpperCase(), from, out)
-            "n" -> generateKnight(rank, file, from, out)
-            "b" -> generateSlider(matrix, rank, file, from, out, listOf(-1 to -1, -1 to 1, 1 to -1, 1 to 1))
-            "r" -> generateSlider(matrix, rank, file, from, out, listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1))
-            "q" -> generateSlider(
-                matrix, rank, file, from, out,
-                listOf(-1 to -1, -1 to 1, 1 to -1, 1 to 1, -1 to 0, 1 to 0, 0 to -1, 0 to 1),
-            )
-            "k" -> {
-                for (dr in -1..1) {
-                    for (df in -1..1) {
-                        if (dr == 0 && df == 0) continue
-                        addIfEmptyOrCapture(matrix, rank + dr, file + df, from, out)
+    /** Notação algébrica padrão (SAN) de um lance legal nesta posição. */
+    fun san(move: Move): String {
+        val from = squareIndex(move.from)
+        val to = squareIndex(move.to)
+        val piece = board[from]
+        val kind = piece.lowercaseChar()
+        val base = when {
+            kind == 'k' && kotlin.math.abs(from % 8 - to % 8) == 2 ->
+                if (to % 8 == 6) "O-O" else "O-O-O"
+            kind == 'p' -> buildString {
+                val capture = from % 8 != to % 8
+                if (capture) append(move.from[0]).append('x')
+                append(move.to)
+                move.promotion?.let { append('=').append(it.uppercaseChar()) }
+            }
+            else -> buildString {
+                append(kind.uppercaseChar())
+                val rivals = legalMoves().filter {
+                    it.to == move.to && it.from != move.from && board[squareIndex(it.from)] == piece
+                }
+                if (rivals.isNotEmpty()) {
+                    val sameFile = rivals.any { it.from[0] == move.from[0] }
+                    val sameRank = rivals.any { it.from[1] == move.from[1] }
+                    when {
+                        !sameFile -> append(move.from[0])
+                        !sameRank -> append(move.from[1])
+                        else -> append(move.from)
                     }
                 }
-                generateCastling(matrix, rank, file, piece[0].isUpperCase(), from, out)
+                if (board[to] != EMPTY) append('x')
+                append(move.to)
             }
+        }
+        val after = copy().also { it.applyUnchecked(move) }
+        val suffix = when {
+            after.isCheckmate() -> "#"
+            after.inCheck() -> "+"
+            else -> ""
+        }
+        return base + suffix
+    }
+
+    /** Converte SAN ("Nf3", "exd5", "O-O", "e8=Q+") ou UCI em lance legal. */
+    fun parseMove(text: String): Move? {
+        val clean = text.trim().trimEnd('+', '#', '!', '?').replace("0-0-0", "O-O-O").replace("0-0", "O-O")
+        if (clean.isEmpty()) return null
+        val legal = legalMoves()
+        Move.fromUci(clean)?.let { uci -> legal.firstOrNull { it == uci }?.let { return it } }
+        return legal.firstOrNull { san(it).trimEnd('+', '#') == clean }
+    }
+
+    // ---------------------------------------------------------------- internos
+
+    private fun normalizePromotion(move: Move): Move? {
+        val from = indexOfOrNull(move.from) ?: return null
+        indexOfOrNull(move.to) ?: return null
+        val p = board[from]
+        val reachesLastRank = p.lowercaseChar() == 'p' && (move.to[1] == '8' || move.to[1] == '1')
+        val promo = move.promotion?.lowercaseChar()
+        return when {
+            reachesLastRank && promo == null -> null
+            reachesLastRank -> move.copy(promotion = promo)
+            promo != null -> null
+            else -> move
         }
     }
 
-    private fun generateCastling(
-        matrix: List<List<String>>,
-        rank: Int,
-        file: Int,
-        white: Boolean,
-        from: String,
-        out: MutableList<Move>,
-    ) {
-        val homeRank = if (white) 7 else 0
-        if (rank != homeRank || file != 4) return
-        val row = matrix[homeRank]
-        if (white && castling.contains('K') && row[5].isEmpty() && row[6].isEmpty() && row[7] == "R") {
-            out += Move(from, squareName(6, homeRank))
+    private fun effectiveEnPassant(): String {
+        if (enPassant == "-") return "-"
+        val target = indexOfOrNull(enPassant) ?: return "-"
+        val white = sideToMove == 'w'
+        val pawn = if (white) 'P' else 'p'
+        val fromRow = target / 8 + if (white) 1 else -1
+        val canCapture = listOf(-1, 1).any { df ->
+            val f = target % 8 + df
+            f in 0..7 && fromRow in 0..7 && board[fromRow * 8 + f] == pawn &&
+                wouldBeLegal(Move(squareName(fromRow * 8 + f), enPassant))
         }
-        if (white && castling.contains('Q') && row[1].isEmpty() && row[2].isEmpty() && row[3].isEmpty() && row[0] == "R") {
-            out += Move(from, squareName(2, homeRank))
-        }
-        if (!white && castling.contains('k') && row[5].isEmpty() && row[6].isEmpty() && row[7] == "r") {
-            out += Move(from, squareName(6, homeRank))
-        }
-        if (!white && castling.contains('q') && row[1].isEmpty() && row[2].isEmpty() && row[3].isEmpty() && row[0] == "r") {
-            out += Move(from, squareName(2, homeRank))
-        }
+        return if (canCapture) enPassant else "-"
     }
 
-    private fun generatePawn(
-        matrix: List<List<String>>,
-        rank: Int,
-        file: Int,
-        white: Boolean,
-        from: String,
-        out: MutableList<Move>,
-    ) {
-        val dir = if (white) -1 else 1
-        val startRank = if (white) 6 else 1
-        val promoRank = if (white) 0 else 7
-        val nr = rank + dir
-        if (nr in 0 until 8 && matrix[nr][file].isEmpty()) {
-            if (nr == promoRank) {
-                for (p in listOf('q', 'r', 'b', 'n')) out += Move(from, squareName(file, nr), p)
-            } else {
-                out += Move(from, squareName(file, nr))
-            }
-            if (rank == startRank) {
-                val nr2 = rank + 2 * dir
-                if (matrix[nr2][file].isEmpty()) out += Move(from, squareName(file, nr2))
+    private fun wouldBeLegal(move: Move): Boolean {
+        val copy = copy()
+        val moverWhite = sideToMove == 'w'
+        copy.applyUnchecked(move)
+        return !copy.isKingAttacked(moverWhite)
+    }
+
+    internal fun applyUnchecked(move: Move) {
+        val from = squareIndex(move.from)
+        val to = squareIndex(move.to)
+        val piece = board[from]
+        val captured = board[to]
+        val white = piece.isUpperCase()
+        val kind = piece.lowercaseChar()
+        var isCapture = captured != EMPTY
+
+        board[to] = piece
+        board[from] = EMPTY
+
+        if (kind == 'k' && kotlin.math.abs(from % 8 - to % 8) == 2) {
+            val row = from / 8
+            val kingSide = to % 8 > from % 8
+            val rookFrom = row * 8 + if (kingSide) 7 else 0
+            val rookTo = row * 8 + if (kingSide) 5 else 3
+            board[rookTo] = board[rookFrom]
+            board[rookFrom] = EMPTY
+        }
+
+        if (kind == 'p' && from % 8 != to % 8 && captured == EMPTY) {
+            board[(from / 8) * 8 + to % 8] = EMPTY
+            isCapture = true
+        }
+
+        move.promotion?.let { board[to] = if (white) it.uppercaseChar() else it.lowercaseChar() }
+
+        var rights = castling
+        fun drop(c: Char) { rights = rights.replace(c.toString(), "") }
+        if (kind == 'k') {
+            if (white) { drop('K'); drop('Q') } else { drop('k'); drop('q') }
+        }
+        for (sq in listOf(from, to)) {
+            when (sq) {
+                63 -> drop('K') // h1
+                56 -> drop('Q') // a1
+                7 -> drop('k')  // h8
+                0 -> drop('q')  // a8
             }
         }
-        for (df in listOf(-1, 1)) {
-            val nf = file + df
-            if (nf !in 0 until 8 || nr !in 0 until 8) continue
-            val target = matrix[nr][nf]
-            if (target.isNotEmpty() && target[0].isUpperCase() != white) {
-                if (nr == promoRank) {
-                    for (p in listOf('q', 'r', 'b', 'n')) out += Move(from, squareName(nf, nr), p)
-                } else {
-                    out += Move(from, squareName(nf, nr))
+        castling = rights.ifEmpty { "-" }
+
+        enPassant = if (kind == 'p' && kotlin.math.abs(from / 8 - to / 8) == 2) {
+            squareName(((from / 8 + to / 8) / 2) * 8 + from % 8)
+        } else {
+            "-"
+        }
+        halfmoveClock = if (kind == 'p' || isCapture) 0 else halfmoveClock + 1
+        if (!white) fullmoveNumber++
+        sideToMove = if (white) 'b' else 'w'
+    }
+
+    private fun generatePseudo(i: Int, p: Char, out: MutableList<Move>) {
+        val white = p.isUpperCase()
+        val r = i / 8
+        val f = i % 8
+        val from = squareName(i)
+        when (p.lowercaseChar()) {
+            'p' -> {
+                val dir = if (white) -1 else 1
+                val startRow = if (white) 6 else 1
+                val promoRow = if (white) 0 else 7
+                val nr = r + dir
+                fun add(target: Int) {
+                    if (target / 8 == promoRow) {
+                        for (pr in PROMOTIONS) out += Move(from, squareName(target), pr)
+                    } else {
+                        out += Move(from, squareName(target))
+                    }
                 }
-            } else if (enPassant == squareName(nf, nr)) {
-                out += Move(from, squareName(nf, nr))
+                if (nr in 0..7 && board[nr * 8 + f] == EMPTY) {
+                    add(nr * 8 + f)
+                    val nr2 = r + 2 * dir
+                    if (r == startRow && board[nr2 * 8 + f] == EMPTY) out += Move(from, squareName(nr2 * 8 + f))
+                }
+                for (df in intArrayOf(-1, 1)) {
+                    val nf = f + df
+                    if (nf !in 0..7 || nr !in 0..7) continue
+                    val t = nr * 8 + nf
+                    val target = board[t]
+                    if (target != EMPTY && target.isUpperCase() != white) add(t)
+                    else if (target == EMPTY && enPassant == squareName(t)) out += Move(from, squareName(t))
+                }
+            }
+            'n' -> for ((dr, df) in KNIGHT) addStep(r + dr, f + df, white, from, out)
+            'b' -> slide(r, f, white, from, DIAGONALS, out)
+            'r' -> slide(r, f, white, from, ORTHOGONALS, out)
+            'q' -> { slide(r, f, white, from, DIAGONALS, out); slide(r, f, white, from, ORTHOGONALS, out) }
+            'k' -> {
+                for ((dr, df) in KING) addStep(r + dr, f + df, white, from, out)
+                generateCastling(i, white, out)
             }
         }
     }
 
-    private fun generateKnight(rank: Int, file: Int, from: String, out: MutableList<Move>) {
-        for ((dr, df) in listOf(-2 to -1, -2 to 1, -1 to -2, -1 to 2, 1 to -2, 1 to 2, 2 to -1, 2 to 1)) {
-            addIfEmptyOrCapture(boardMatrix(), rank + dr, file + df, from, out)
+    private fun generateCastling(i: Int, white: Boolean, out: MutableList<Move>) {
+        val row = if (white) 7 else 0
+        if (i != row * 8 + 4) return
+        val enemyWhite = !white
+        if (isAttacked(i, enemyWhite)) return
+        val kingRight = if (white) 'K' else 'k'
+        val queenRight = if (white) 'Q' else 'q'
+        val rook = if (white) 'R' else 'r'
+        val b = row * 8
+        if (kingRight in castling && board[b + 7] == rook && board[b + 5] == EMPTY && board[b + 6] == EMPTY &&
+            !isAttacked(b + 5, enemyWhite) && !isAttacked(b + 6, enemyWhite)
+        ) {
+            out += Move(squareName(i), squareName(b + 6))
+        }
+        if (queenRight in castling && board[b] == rook && board[b + 1] == EMPTY && board[b + 2] == EMPTY &&
+            board[b + 3] == EMPTY && !isAttacked(b + 3, enemyWhite) && !isAttacked(b + 2, enemyWhite)
+        ) {
+            out += Move(squareName(i), squareName(b + 2))
         }
     }
 
-    private fun generateSlider(
-        matrix: List<List<String>>,
-        rank: Int,
-        file: Int,
-        from: String,
-        out: MutableList<Move>,
-        directions: List<Pair<Int, Int>>,
-    ) {
-        val white = matrix[rank][file][0].isUpperCase()
-        for ((dr, df) in directions) {
-            var r = rank + dr
-            var f = file + df
-            while (r in 0 until 8 && f in 0 until 8) {
-                val target = matrix[r][f]
-                if (target.isEmpty()) {
-                    out += Move(from, squareName(f, r))
+    private fun addStep(r: Int, f: Int, white: Boolean, from: String, out: MutableList<Move>) {
+        if (r !in 0..7 || f !in 0..7) return
+        val t = board[r * 8 + f]
+        if (t == EMPTY || t.isUpperCase() != white) out += Move(from, squareName(r * 8 + f))
+    }
+
+    private fun slide(r: Int, f: Int, white: Boolean, from: String, dirs: Array<IntArray>, out: MutableList<Move>) {
+        for (d in dirs) {
+            var nr = r + d[0]
+            var nf = f + d[1]
+            while (nr in 0..7 && nf in 0..7) {
+                val t = board[nr * 8 + nf]
+                if (t == EMPTY) {
+                    out += Move(from, squareName(nr * 8 + nf))
                 } else {
-                    if (target[0].isUpperCase() != white) out += Move(from, squareName(f, r))
+                    if (t.isUpperCase() != white) out += Move(from, squareName(nr * 8 + nf))
                     break
                 }
-                r += dr
-                f += df
+                nr += d[0]
+                nf += d[1]
             }
         }
     }
 
-    private fun addIfEmptyOrCapture(
-        matrix: List<List<String>>,
-        rank: Int,
-        file: Int,
-        from: String,
-        out: MutableList<Move>,
-    ) {
-        if (rank !in 0 until 8 || file !in 0 until 8) return
-        val target = matrix[rank][file]
-        if (target.isEmpty()) out += Move(from, squareName(file, rank))
-        else {
-            val movingWhite = matrix[squareRank(from)][squareFile(from)][0].isUpperCase()
-            if (target[0].isUpperCase() != movingWhite) out += Move(from, squareName(file, rank))
+    private fun isKingAttacked(white: Boolean): Boolean {
+        val king = if (white) 'K' else 'k'
+        val idx = board.indexOf(king)
+        if (idx < 0) return false
+        return isAttacked(idx, !white)
+    }
+
+    /** A casa é atacada por alguma peça do lado [byWhite]? (sem gerar lances) */
+    private fun isAttacked(square: Int, byWhite: Boolean): Boolean {
+        val r = square / 8
+        val f = square % 8
+        fun at(rr: Int, ff: Int): Char = if (rr in 0..7 && ff in 0..7) board[rr * 8 + ff] else EMPTY
+        fun mine(c: Char, kind: Char) = c != EMPTY && c.isUpperCase() == byWhite && c.lowercaseChar() == kind
+
+        val pawnRow = if (byWhite) r + 1 else r - 1
+        if (mine(at(pawnRow, f - 1), 'p') || mine(at(pawnRow, f + 1), 'p')) return true
+        for ((dr, df) in KNIGHT) if (mine(at(r + dr, f + df), 'n')) return true
+        for ((dr, df) in KING) if (mine(at(r + dr, f + df), 'k')) return true
+        for (d in DIAGONALS) if (rayHits(r, f, d, byWhite, 'b')) return true
+        for (d in ORTHOGONALS) if (rayHits(r, f, d, byWhite, 'r')) return true
+        return false
+    }
+
+    private fun rayHits(r: Int, f: Int, d: IntArray, byWhite: Boolean, slider: Char): Boolean {
+        var nr = r + d[0]
+        var nf = f + d[1]
+        while (nr in 0..7 && nf in 0..7) {
+            val c = board[nr * 8 + nf]
+            if (c != EMPTY) {
+                if (c.isUpperCase() != byWhite) return false
+                val k = c.lowercaseChar()
+                return k == slider || k == 'q'
+            }
+            nr += d[0]
+            nf += d[1]
         }
+        return false
     }
 
     companion object {
         const val STARTING_PLACEMENT = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"
+        const val STARTING_FEN = "$STARTING_PLACEMENT w KQkq - 0 1"
+
+        private const val EMPTY = ' '
+        private val PROMOTIONS = charArrayOf('q', 'r', 'b', 'n')
+        private val KNIGHT = listOf(-2 to -1, -2 to 1, -1 to -2, -1 to 2, 1 to -2, 1 to 2, 2 to -1, 2 to 1)
+        private val KING = listOf(-1 to -1, -1 to 0, -1 to 1, 0 to -1, 0 to 1, 1 to -1, 1 to 0, 1 to 1)
+        private val DIAGONALS = arrayOf(intArrayOf(-1, -1), intArrayOf(-1, 1), intArrayOf(1, -1), intArrayOf(1, 1))
+        private val ORTHOGONALS = arrayOf(intArrayOf(-1, 0), intArrayOf(1, 0), intArrayOf(0, -1), intArrayOf(0, 1))
 
         fun fromFen(fen: String): ChessGame {
-            val parts = fen.split(' ')
+            val parts = fen.trim().split(Regex("\\s+"))
             val g = ChessGame(parts[0])
             if (parts.size > 1 && parts[1].isNotEmpty()) g.sideToMove = parts[1][0]
             if (parts.size > 2) g.castling = parts[2]
@@ -331,22 +405,63 @@ class ChessGame(initialPlacement: String = STARTING_PLACEMENT) {
             return g
         }
 
+        /** Único lance legal que leva [before] exatamente a [newPlacement], se existir. */
         fun inferMoveFromPlacements(before: ChessGame, newPlacement: String): Move? {
             if (before.placement == newPlacement) return null
-            for (move in before.legalMoves()) {
-                val copy = ChessGame(before.placement)
-                copy.sideToMove = before.sideToMove
-                copy.castling = before.castling
-                copy.enPassant = before.enPassant
-                copy.halfmoveClock = before.halfmoveClock
-                copy.fullmoveNumber = before.fullmoveNumber
-                copy.applyMove(move)
-                if (copy.placement == newPlacement) return move
+            return before.legalMoves().firstOrNull { before.placementAfter(it) == newPlacement }
+        }
+
+        private fun indexOfOrNull(square: String): Int? {
+            if (!isSquare(square)) return null
+            return (8 - square[1].digitToInt()) * 8 + (square[0] - 'a')
+        }
+
+        private fun squareIndex(square: String): Int =
+            indexOfOrNull(square) ?: throw IllegalArgumentException("Casa inválida: $square")
+
+        private fun squareName(i: Int): String = "${'a' + i % 8}${8 - i / 8}"
+
+        private fun parsePlacement(placement: String): CharArray {
+            val rows = placement.split('/')
+            require(rows.size == 8) { "Placement FEN inválido: $placement" }
+            val out = CharArray(64) { EMPTY }
+            for ((r, row) in rows.withIndex()) {
+                var f = 0
+                for (ch in row) {
+                    if (ch.isDigit()) {
+                        f += ch.digitToInt()
+                    } else {
+                        require(ch.lowercaseChar() in "pnbrqk") { "Peça inválida: $ch" }
+                        require(f < 8) { "Linha FEN longa demais: $row" }
+                        out[r * 8 + f] = ch
+                        f++
+                    }
+                }
+                require(f == 8) { "Linha FEN com $f casas: $row" }
             }
-            return null
+            return out
+        }
+
+        private fun boardToPlacement(board: CharArray): String = buildString {
+            for (r in 0 until 8) {
+                if (r > 0) append('/')
+                var empty = 0
+                for (f in 0 until 8) {
+                    val c = board[r * 8 + f]
+                    if (c == EMPTY) {
+                        empty++
+                    } else {
+                        if (empty > 0) { append(empty); empty = 0 }
+                        append(c)
+                    }
+                }
+                if (empty > 0) append(empty)
+            }
         }
     }
 }
+
+private fun isSquare(s: String): Boolean = s.length == 2 && s[0] in 'a'..'h' && s[1] in '1'..'8'
 
 enum class BoardOrientation { Normal, Rotated }
 
@@ -367,177 +482,55 @@ fun detectStartingOrientation(placement: String): BoardOrientation? = when (plac
     else -> null
 }
 
-/** Casa de onde a peça saiu e casa onde ela está agora, quando só uma peça mudou de lugar. */
-fun slippedPiece(before: String, after: String): Pair<String, String>? {
-    val previous = fenPlacementToMatrix(before)
-    val current = fenPlacementToMatrix(after)
-    if (previous.size != 8 || current.size != 8) return null
-    val vacated = mutableListOf<String>()
-    val arrived = mutableListOf<String>()
-    for (rank in 0 until 8) {
-        if (previous[rank].size != 8 || current[rank].size != 8) return null
-        for (file in 0 until 8) {
-            if (previous[rank][file] == current[rank][file]) continue
-            val name = squareName(file, rank)
-            if (previous[rank][file].isNotEmpty() && current[rank][file].isEmpty()) vacated += name
-            if (current[rank][file].isNotEmpty() && previous[rank][file] != current[rank][file]) {
-                arrived += name
-            }
-        }
-    }
-    if (vacated.size != 1 || arrived.size != 1) return null
-    val home = vacated[0]
-    val landed = arrived[0]
-    val homePiece = previous[squareRank(home)][squareFile(home)]
-    val landedPiece = current[squareRank(landed)][squareFile(landed)]
-    return if (homePiece == landedPiece) home to landed else null
-}
-
-fun changedSquares(before: String, after: String): Set<String> {
-    val previous = fenPlacementToMatrix(before)
-    val current = fenPlacementToMatrix(after)
-    if (previous.size != 8 || current.size != 8) return emptySet()
-    return buildSet {
-        for (rank in 0 until 8) {
-            if (previous[rank].size != 8 || current[rank].size != 8) return emptySet()
-            for (file in 0 until 8) {
-                if (previous[rank][file] != current[rank][file]) add(squareName(file, rank))
-            }
-        }
-    }
-}
-
-fun relocatePiece(placement: String, from: String, to: String): String {
-    val matrix = fenPlacementToMatrix(placement).map { it.toMutableList() }
-    val piece = matrix[squareRank(from)][squareFile(from)]
-    matrix[squareRank(from)][squareFile(from)] = ""
-    matrix[squareRank(to)][squareFile(to)] = piece
-    return matrixToPlacement(matrix)
-}
-
-data class AlgebraicToken(val ply: Int, val san: String)
-
-fun algebraicTokens(uciMoves: List<String>): List<AlgebraicToken> {
-    val game = ChessGame()
-    return uciMoves.mapIndexedNotNull { index, uci ->
-        if (uci.length < 4) return@mapIndexedNotNull null
-        val move = Move(
-            uci.substring(0, 2),
-            uci.substring(2, 4),
-            if (uci.length >= 5) uci[4] else null,
-        )
-        val san = describeMove(game, move)
-        game.applyMove(move)
-        AlgebraicToken(index + 1, san)
-    }
-}
-
-fun formatAlgebraic(uciMoves: List<String>): String = buildString {
-    algebraicTokens(uciMoves).forEach { token ->
-        if (token.ply % 2 == 1) {
-            if (isNotEmpty()) append(' ')
-            append("${token.ply / 2 + 1}. ")
-        } else {
-            append(' ')
-        }
-        append(token.san)
-    }
-}
-
-fun placementAfterPlies(uciMoves: List<String>, plies: Int): String {
-    val game = ChessGame()
-    uciMoves.take(plies).forEach { uci ->
-        if (uci.length < 4) return@forEach
-        game.applyMove(
-            Move(
-                uci.substring(0, 2),
-                uci.substring(2, 4),
-                if (uci.length >= 5) uci[4] else null,
-            ),
-        )
-    }
-    return game.placement
-}
-
-fun describeMove(before: ChessGame, move: Move): String {
-    val matrix = before.boardMatrix()
-    val piece = matrix[squareRank(move.from)][squareFile(move.from)]
-    val captured = matrix[squareRank(move.to)][squareFile(move.to)]
-    val castle = piece.equals("K", ignoreCase = true) &&
-        kotlin.math.abs(move.from[0] - move.to[0]) == 2
-    val core = when {
-        castle && move.to[0] == 'g' -> "O-O"
-        castle -> "O-O-O"
-        else -> {
-            val letter = pieceLetter(piece)
-            val enPassant = letter.isEmpty() && move.from[0] != move.to[0] && captured.isEmpty()
-            val capture = captured.isNotEmpty() || enPassant
-            buildString {
-                append(letter)
-                if (letter.isNotEmpty()) append(disambiguate(before, move, piece))
-                if (letter.isEmpty() && capture) append(move.from[0])
-                if (capture) append('x')
-                append(move.to)
-                move.promotion?.let { append('=').append(it.uppercaseChar()) }
-            }
-        }
-    }
-    val after = ChessGame.fromFen(before.fen())
-    after.applyMove(move)
-    val suffix = when {
-        after.isCheckmate() -> "#"
-        after.inCheck() -> "+"
-        else -> ""
-    }
-    return core + suffix
-}
-
-private fun pieceLetter(piece: String): String = when (piece.lowercase()) {
-    "n" -> "N"
-    "b" -> "B"
-    "r" -> "R"
-    "q" -> "Q"
-    "k" -> "K"
-    else -> ""
-}
-
-private fun disambiguate(before: ChessGame, move: Move, piece: String): String {
-    val rivals = before.legalMoves().filter { other ->
-        other.to == move.to && other.from != move.from &&
-            before.boardMatrix()[squareRank(other.from)][squareFile(other.from)].equals(piece, ignoreCase = true)
-    }
-    if (rivals.isEmpty()) return ""
-    val fileClash = rivals.any { it.from[0] == move.from[0] }
-    val rankClash = rivals.any { it.from[1] == move.from[1] }
-    return when {
-        !fileClash -> move.from[0].toString()
-        !rankClash -> move.from[1].toString()
-        else -> move.from
-    }
-}
-
+/** Exatamente uma peça foi levantada e nada mais mudou. */
 fun isPieceInHand(before: String, after: String): Boolean {
-    val previous = fenPlacementToMatrix(before)
-    val current = fenPlacementToMatrix(after)
-    if (previous.size != 8 || current.size != 8) return false
-    var removed = 0
-    var other = 0
-    for (rank in 0 until 8) {
-        if (previous[rank].size != 8 || current[rank].size != 8) return false
-        for (file in 0 until 8) {
-            if (previous[rank][file] == current[rank][file]) continue
-            if (previous[rank][file].isNotEmpty() && current[rank][file].isEmpty()) removed++
-            else other++
-        }
-    }
-    return removed == 1 && other == 0
+    val diff = placementDiff(before, after) ?: return false
+    return diff.size == 1 && diff.single().second == ""
 }
 
-private fun squareFile(square: String) = square[0].code - 'a'.code
-private fun squareRank(square: String) = 8 - square[1].digitToInt()
-private fun squareName(file: Int, rank: Int) = "${'a' + file}${8 - rank}"
+/**
+ * [current] é um estado intermediário a caminho de [target], partindo de [before]?
+ * Toda casa que mudou precisa ser uma casa que o lance completo também muda, e estar
+ * vazia (peça levantada) ou já com a peça final. Cobre capturas, roque e en passant
+ * feitos em etapas no tabuleiro físico.
+ */
+fun isPartialTransition(before: String, current: String, target: String): Boolean {
+    if (current == target) return false
+    val b = fenPlacementToMatrix(before)
+    val c = fenPlacementToMatrix(current)
+    val t = fenPlacementToMatrix(target)
+    if (!validMatrix(b) || !validMatrix(c) || !validMatrix(t)) return false
+    for (r in 0 until 8) {
+        for (f in 0 until 8) {
+            val now = c[r][f]
+            if (now == b[r][f]) continue
+            if (t[r][f] == b[r][f]) return false
+            if (now != "" && now != t[r][f]) return false
+        }
+    }
+    return true
+}
 
-private fun fenPlacementToMatrix(placement: String): List<List<String>> =
+/** Só peças foram levantadas (nenhuma colocada ou trocada). */
+fun isOnlyLifted(before: String, current: String): Boolean {
+    val diff = placementDiff(before, current) ?: return false
+    return diff.isNotEmpty() && diff.all { it.second == "" }
+}
+
+private fun placementDiff(before: String, after: String): List<Pair<String, String>>? {
+    val previous = fenPlacementToMatrix(before)
+    val current = fenPlacementToMatrix(after)
+    if (!validMatrix(previous) || !validMatrix(current)) return null
+    val out = mutableListOf<Pair<String, String>>()
+    for (r in 0 until 8) for (f in 0 until 8) {
+        if (previous[r][f] != current[r][f]) out += previous[r][f] to current[r][f]
+    }
+    return out
+}
+
+private fun validMatrix(m: List<List<String>>) = m.size == 8 && m.all { it.size == 8 }
+
+internal fun fenPlacementToMatrix(placement: String): List<List<String>> =
     placement.split("/").map { row ->
         buildList {
             for (ch in row) {
@@ -547,7 +540,7 @@ private fun fenPlacementToMatrix(placement: String): List<List<String>> =
         }
     }
 
-private fun matrixToPlacement(matrix: List<List<String>>): String =
+internal fun matrixToPlacement(matrix: List<List<String>>): String =
     matrix.joinToString("/") { row ->
         buildString {
             var empty = 0

@@ -35,15 +35,15 @@ export LC0_PATH=/caminho/lc0
 export MAIA_WEIGHTS_PATH=/caminho/maia-1500.pb.gz
 ```
 
-No Android o app baixa **Lc0 + a Maia do nível** ou **Stockfish** na tela de configuração, antes de começar a partida. A Maia usa as faixas 1100–1900. O Stockfish usa o mesmo número como Elo limitado (1320–3190) e a profundidade escolhida.
+No Android, **Lc0 + Maia (1100–1900)** e **Stockfish 16.1** vêm **dentro do APK** (só arm64). A tarefa Gradle `prepareEngines` baixa tudo uma vez no build (cache em `~/.gradle/chesster-engines`) e empacota os binários como bibliotecas nativas — o único lugar de onde o Android permite executar.
 
 ## Nuvem e APK
 
 O repositório na GitHub é a cópia para continuar de qualquer máquina (clone SSH e abra no Android Studio / Cursor).
 
-O repositório é público, então o GitHub Actions não gasta a cota mensal. Cada push na `main` gera o APK:
+Cada push na `main` (e o botão **Run workflow** em Actions) gera o APK:
 
-1. GitHub → **Actions** → **Android APK** → artefato `ChessTer-debug`
+1. GitHub → **Actions** → **Android APK** → baixe o artefato `ChessTer-debug`
 2. Ou **Releases** → tag `apk-latest`
 
 No aparelho: permitir origem desconhecida, instalar o APK, fechar o app oficial do Chessnut e conectar o tabuleiro.
@@ -100,6 +100,15 @@ git clone <url-ssh-do-repositorio> ChessTer
 - **Android**: run configuration `composeApp` → emulador/dispositivo
 - **iOS**: `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` e target Xcode (ou Run no Android Studio em Mac)
 
+### Versão de PC (simulador) e capturas de tela
+
+```bash
+./gradlew :composeApp:run           # abre o app no PC com o tabuleiro simulado
+./gradlew :composeApp:desktopTest   # gera PNGs das telas em composeApp/build/screenshots
+```
+
+Créditos de peças e fonte: [`CREDITS.md`](CREDITS.md).
+
 ### Testes (sem SDK Android)
 
 ```bash
@@ -107,7 +116,7 @@ chmod +x gradlew
 ./gradlew :shared:jvmTest
 ```
 
-Cobrem protocolo FEN Chessnut e loop de jogo no simulador.
+Cobrem: regras (perft de referência, roque, en passant, promoção, SAN/PGN), protocolo FEN Chessnut, tabuleiro físico em etapas (capturas, roque com torre ou rei primeiro, lance errado do motor, tabuleiro girado), fim de partida (mate, afogamento, repetição tripla, material insuficiente), persistência local e Elo.
 
 ## Coach LLM
 

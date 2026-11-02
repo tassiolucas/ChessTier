@@ -1,262 +1,502 @@
-﻿package app.chesster.ui
+package app.chesster.ui
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PointMode
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.chesster.MoveHighlight
+import app.chesster.chess.BoardOrientation
+import app.chesster.chess.rotatePlacement180
 import app.chesster.game.PlayerColor
-import kotlin.math.hypot
+import app.chesster.resources.Res
+import app.chesster.resources.piece_bb
+import app.chesster.resources.piece_bk
+import app.chesster.resources.piece_bn
+import app.chesster.resources.piece_bp
+import app.chesster.resources.piece_bq
+import app.chesster.resources.piece_br
+import app.chesster.resources.piece_wb
+import app.chesster.resources.piece_wk
+import app.chesster.resources.piece_wn
+import app.chesster.resources.piece_wp
+import app.chesster.resources.piece_wq
+import app.chesster.resources.piece_wr
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.painterResource
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
 
-private val LightSquare = Color(0xFFF4E7D2)
-private val DarkPaper = Color(0xFFE7D7C3)
-private val Stripe = Color(0xFFC9B79A)
-private val LastLight = Color(0xFFF6E3A8)
-private val AwaitLight = Color(0xFFF0D090)
-private val LastWash = Color(0x66C4A15A)
-private val AwaitWash = Color(0x66C47A3A)
-private val LabelInk = Color(0xCC2A241C)
-private val BoardInk = Color(0xFF2A241C)
-private val TargetDot = Color(0x998C3A32)
-private val SelectedSquare = Color(0x448C3A32)
+/** Peças Cburnett (Colin M.L. Burnett, licença livre — ver CREDITS.md). */
+@Composable
+fun piecePainters(): Map<Char, Painter> = mapOf(
+    'K' to painterResource(Res.drawable.piece_wk),
+    'Q' to painterResource(Res.drawable.piece_wq),
+    'R' to painterResource(Res.drawable.piece_wr),
+    'B' to painterResource(Res.drawable.piece_wb),
+    'N' to painterResource(Res.drawable.piece_wn),
+    'P' to painterResource(Res.drawable.piece_wp),
+    'k' to painterResource(Res.drawable.piece_bk),
+    'q' to painterResource(Res.drawable.piece_bq),
+    'r' to painterResource(Res.drawable.piece_br),
+    'b' to painterResource(Res.drawable.piece_bb),
+    'n' to painterResource(Res.drawable.piece_bn),
+    'p' to painterResource(Res.drawable.piece_bp),
+)
 
+/**
+ * Como o jogador mexe as peças na tela (modo sem Chessnut).
+ * @param canPick a peça nesta casa pode ser pega agora?
+ * @param targetsFrom destinos legais a partir de uma casa
+ * @param onMove lance escolhido (de, para)
+ */
+class BoardInteraction(
+    val canPick: (String) -> Boolean,
+    val targetsFrom: (String) -> Set<String>,
+    val onMove: (from: String, to: String) -> Unit,
+)
+
+private data class Drag(val from: String, val piece: Char, val pos: Offset, val moved: Boolean = false)
+private data class Slide(val piece: Char, val from: String, val to: String)
+private data class Fade(val piece: Char, val square: String)
+private class Ref<T>(var value: T)
+
+private const val SLIDE_MS = 260
+private const val LIFT_SCALE = 0.42f
+private const val LIFT_UP = 0.62f
+
+/**
+ * Tabuleiro "papel impresso" com movimento suave:
+ * - segurar e arrastar: a peça levanta, cresce e fica acima do dedo, com halo sob o dedo;
+ * - soltar fora de um destino legal: volta para a origem com mola;
+ * - lances que chegam de fora (oponente, toque, Chessnut): a peça desliza até o destino;
+ * - capturas somem com fade; destaques entram com fade.
+ */
 @Composable
 fun ChessBoardView(
     placement: String?,
     userColor: PlayerColor?,
+    orientation: BoardOrientation?,
     highlight: MoveHighlight?,
-    modifier: Modifier = Modifier.fillMaxWidth().aspectRatio(1f),
-    interactive: Boolean = false,
-    selectedSquare: String? = null,
-    targetSquares: Set<String> = emptySet(),
-    onTapSquare: (String) -> Unit = {},
-    onDrop: (from: String, to: String) -> Unit = { _, _ -> },
+    modifier: Modifier = Modifier,
+    checkSquare: String? = null,
+    hintArrow: Pair<String, String>? = null,
+    interaction: BoardInteraction? = null,
 ) {
-    val textMeasurer = rememberTextMeasurer()
+    val painters = piecePainters()
+    // Instâncias separadas para a peça no dedo: o VectorPainter guarda UMA imagem em cache por
+    // instância; desenhá-la num tamanho maior faria todas as peças iguais exibirem a versão grande.
+    val liftedPainters = piecePainters()
+    val gamePlacement = remember(placement, orientation) {
+        placement?.let { if (orientation == BoardOrientation.Rotated) rotatePlacement180(it) else it }
+    }
+    val grid = remember(gamePlacement) { gamePlacement?.let(::parseGrid) }
     val flip = userColor == PlayerColor.BLACK
-    val squares = remember(placement) { placement?.let(::parsePlacement) }
-    var draggingFrom by remember { mutableStateOf<String?>(null) }
-    var draggingAt by remember { mutableStateOf<Offset?>(null) }
+    val coordStyle = MaterialTheme.typography.labelMedium.copy(color = Paper.InkSoft, fontSize = 13.sp)
+    val scope = rememberCoroutineScope()
 
-    Canvas(
-        modifier.pointerInput(interactive, flip, placement) {
-            if (!interactive) return@pointerInput
-            awaitEachGesture {
-                val down = awaitFirstDown()
-                val cell = minOf(size.width, size.height).toFloat() / 8f
-                val origin = squareAt(down.position, cell, flip) ?: return@awaitEachGesture
-                val slop = viewConfiguration.touchSlop
-                var dragged = false
-                var position = down.position
-                while (true) {
-                    val event = awaitPointerEvent()
-                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                    if (!change.pressed) {
-                        if (dragged) {
-                            val target = squareAt(position, cell, flip)
-                            draggingFrom = null
-                            draggingAt = null
-                            if (target != null) onDrop(origin, target)
-                        } else {
-                            onTapSquare(origin)
+    // --- Estado de interação e animação -------------------------------------------------
+    var selected by remember { mutableStateOf<String?>(null) }
+    var drag by remember { mutableStateOf<Drag?>(null) }
+    val lift = remember { Animatable(0f) }
+    var returning by remember { mutableStateOf<Pair<Char, String>?>(null) }
+    val returnPos = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
+    val slideProgress = remember { Animatable(1f) }
+    var slides by remember { mutableStateOf<List<Slide>>(emptyList()) }
+    var fades by remember { mutableStateOf<List<Fade>>(emptyList()) }
+    val previousGrid = remember { Ref<List<List<Char?>>?>(null) }
+    val suppressSlide = remember { Ref<Pair<String, String>?>(null) }
+    val highlightAlpha = remember { Animatable(0f) }
+
+    val currentGrid by rememberUpdatedState(grid)
+    val currentInteraction by rememberUpdatedState(interaction)
+
+    fun pieceAt(g: List<List<Char?>>?, sq: String): Char? =
+        g?.getOrNull(8 - sq[1].digitToInt())?.getOrNull(sq[0] - 'a')
+
+    // Nova posição: descobre quais peças andaram e anima o deslize.
+    LaunchedEffect(gamePlacement) {
+        selected = null
+        val before = previousGrid.value
+        val after = grid
+        previousGrid.value = after
+        if (before == null || after == null) return@LaunchedEffect
+        val (moved, captured) = diffMoves(before, after)
+        val skip = suppressSlide.value
+        suppressSlide.value = null
+        val toAnimate = moved.filterNot { skip != null && it.from == skip.first && it.to == skip.second }
+        if (toAnimate.isEmpty() && captured.isEmpty()) return@LaunchedEffect
+        slides = toAnimate
+        fades = captured
+        slideProgress.snapTo(0f)
+        slideProgress.animateTo(1f, tween(SLIDE_MS, easing = FastOutSlowInEasing))
+        slides = emptyList()
+        fades = emptyList()
+    }
+    LaunchedEffect(highlight) {
+        highlightAlpha.snapTo(0f)
+        highlightAlpha.animateTo(1f, tween(220))
+    }
+
+    fun squareAt(col: Int, row: Int): String {
+        val file = if (flip) 7 - col else col
+        val rank = if (flip) row + 1 else 8 - row
+        return "${'a' + file}$rank"
+    }
+
+    val targets: Set<String> = remember(selected, grid, interaction) {
+        val from = selected ?: return@remember emptySet()
+        interaction?.targetsFrom?.invoke(from) ?: emptySet()
+    }
+
+    BoxWithConstraints(modifier) {
+        val gutter = 18.dp
+        val side = maxWidth - gutter
+        Column {
+            Row {
+                Column(Modifier.width(gutter).height(side)) {
+                    for (row in 0 until 8) {
+                        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            Text((if (flip) row + 1 else 8 - row).toString(), style = coordStyle)
                         }
-                        break
-                    }
-                    val distance = hypot(
-                        (change.position.x - down.position.x).toDouble(),
-                        (change.position.y - down.position.y).toDouble(),
-                    )
-                    if (!dragged && distance > slop) {
-                        dragged = true
-                        draggingFrom = origin
-                    }
-                    if (dragged) {
-                        position = change.position
-                        draggingAt = position
-                        change.consume()
                     }
                 }
-            }
-        },
-    ) {
-        val side = size.minDimension
-        val cell = side / 8f
-        val radius = side * 0.025f
-        val boardPath = Path().apply {
-            addRoundRect(
-                RoundRect(
-                    rect = Rect(0f, 0f, side, side),
-                    cornerRadius = CornerRadius(radius, radius),
-                ),
-            )
-        }
-        clipPath(boardPath) {
-            for (row in 0 until 8) {
-                for (col in 0 until 8) {
-                    val file = if (flip) 7 - col else col
-                    val rank = if (flip) row + 1 else 8 - row
-                    val square = "${'a' + file}$rank"
-                    val light = (file + rank) % 2 == 0
-                    val mark = highlight
-                    val marked = mark != null && (square == mark.from || square == mark.to)
-                    val origin = Offset(col * cell, row * cell)
-                    val awaiting = mark?.awaitingBoard == true
-                    if (light) {
-                        val color = when {
-                            marked && awaiting -> AwaitLight
-                            marked -> LastLight
-                            else -> LightSquare
+                Canvas(
+                    Modifier
+                        .size(side)
+                        .border(1.dp, Paper.InkSoft)
+                        // Fundo (casas + pontilhado) desenhado uma vez e reaproveitado a cada quadro.
+                        .drawWithCache {
+                            val cell = size.width / 8f
+                            val dots = ArrayList<Offset>()
+                            val step = cell / 7f
+                            for (r in 0 until 8) for (c in 0 until 8) {
+                                if ((r + c) % 2 == 0) continue
+                                for (i in 0 until 7) for (j in 0 until 7) {
+                                    val dx = if (j % 2 == 0) step / 2 else step
+                                    val x = c * cell + dx + i * step
+                                    if (x > (c + 1) * cell - 1f) continue
+                                    dots += Offset(x, r * cell + step / 2 + j * step)
+                                }
+                            }
+                            onDrawBehind {
+                                for (r in 0 until 8) for (c in 0 until 8) {
+                                    drawRect(
+                                        if ((r + c) % 2 == 0) Paper.SquareLight else Paper.SquareDark,
+                                        Offset(c * cell, r * cell),
+                                        Size(cell, cell),
+                                    )
+                                }
+                                drawPoints(
+                                    dots,
+                                    PointMode.Points,
+                                    Paper.Stipple.copy(alpha = 0.33f),
+                                    strokeWidth = cell * 0.056f,
+                                    cap = StrokeCap.Round,
+                                )
+                            }
                         }
-                        drawRect(color, origin, Size(cell, cell))
-                    } else {
-                        drawStripedSquare(origin, cell)
-                        if (marked) {
-                            drawRect(if (awaiting) AwaitWash else LastWash, origin, Size(cell, cell))
-                        }
-                    }
-                    if (square == selectedSquare) {
-                        drawRect(SelectedSquare, origin, Size(cell, cell))
-                    }
-                    if (square in targetSquares) {
-                        drawCircle(TargetDot, radius = cell * 0.16f, center = Offset(col * cell + cell / 2f, row * cell + cell / 2f))
-                    }
-                }
-            }
-            val labelSize = (cell * 0.18f).toSp()
-            for (row in 0 until 8) {
-                val file = if (flip) 7 else 0
-                val rank = if (flip) row + 1 else 8 - row
-                val style = TextStyle(
-                    color = LabelInk,
-                    fontSize = labelSize,
-                )
-                val rankText = rank.toString()
-                val measured = textMeasurer.measure(rankText, style)
-                drawText(
-                    measured,
-                    topLeft = Offset(cell * 0.06f, row * cell + cell * 0.04f),
-                )
-            }
-            for (col in 0 until 8) {
-                val file = if (flip) 7 - col else col
-                val style = TextStyle(
-                    color = LabelInk,
-                    fontSize = labelSize,
-                )
-                val fileText = ('a' + file).toString()
-                val measured = textMeasurer.measure(fileText, style)
-                drawText(
-                    measured,
-                    topLeft = Offset(
-                        col * cell + cell - measured.size.width - cell * 0.08f,
-                        7 * cell + cell - measured.size.height - cell * 0.02f,
-                    ),
-                )
-            }
-            val grid = squares ?: return@clipPath
-            val held = draggingFrom
-            for (rankRow in 0 until 8) {
-                val rowCells = grid.getOrNull(rankRow) ?: continue
-                for (file in 0 until 8) {
-                    val piece = rowCells.getOrNull(file) ?: continue
-                    val square = "${'a' + file}${8 - rankRow}"
-                    if (square == held) continue
-                    val screenCol = if (flip) 7 - file else file
-                    val screenRow = if (flip) 7 - rankRow else rankRow
-                    drawStaunton(
-                        piece,
-                        Rect(
-                            screenCol * cell,
-                            screenRow * cell,
-                            (screenCol + 1) * cell,
-                            (screenRow + 1) * cell,
+                        .then(
+                            if (interaction == null) {
+                                Modifier
+                            } else {
+                                Modifier.pointerInput(flip) {
+                                    awaitEachGesture {
+                                        val down = awaitFirstDown()
+                                        val cell = size.width / 8f
+                                        fun sqAt(p: Offset) = squareAt(
+                                            (p.x / cell).toInt().coerceIn(0, 7),
+                                            (p.y / cell).toInt().coerceIn(0, 7),
+                                        )
+                                        val ia = currentInteraction ?: return@awaitEachGesture
+                                        val sq = sqAt(down.position)
+                                        val piece = pieceAt(currentGrid, sq)
+                                        val wasSelected = selected
+
+                                        if (piece == null || !ia.canPick(sq)) {
+                                            // Toque num destino com uma peça já selecionada.
+                                            val up = waitForUpOrCancellationCompat()
+                                            val from = wasSelected
+                                            if (up && from != null && sq in ia.targetsFrom(from)) {
+                                                selected = null
+                                                ia.onMove(from, sq)
+                                            } else {
+                                                selected = null
+                                            }
+                                            return@awaitEachGesture
+                                        }
+
+                                        // Pegou uma peça: levanta na hora.
+                                        down.consume()
+                                        selected = sq
+                                        drag = Drag(sq, piece, down.position)
+                                        scope.launch {
+                                            lift.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow))
+                                        }
+                                        val slop = viewConfiguration.touchSlop
+                                        while (true) {
+                                            val event = awaitPointerEvent()
+                                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                            if (!change.pressed) break
+                                            val moved = drag?.moved == true ||
+                                                (change.position - down.position).getDistance() > slop
+                                            drag = drag?.copy(pos = change.position, moved = moved)
+                                            change.consume()
+                                        }
+                                        val d = drag ?: return@awaitEachGesture
+                                        val dropSq = sqAt(d.pos)
+                                        val legal = ia.targetsFrom(sq)
+                                        when {
+                                            d.moved && dropSq in legal -> {
+                                                // Soltou num destino legal: fica onde caiu (sem deslize).
+                                                suppressSlide.value = sq to dropSq
+                                                drag = null
+                                                selected = null
+                                                ia.onMove(sq, dropSq)
+                                            }
+                                            d.moved -> {
+                                                // Soltou fora: volta para a origem com mola.
+                                                drag = null
+                                                selected = null
+                                                returning = d.piece to sq
+                                                scope.launch {
+                                                    val (col, row) = screenOf(sq, flip)
+                                                    val home = Offset(col * cell + cell / 2, row * cell + cell / 2)
+                                                    returnPos.snapTo(d.pos - Offset(0f, cell * LIFT_UP))
+                                                    returnPos.animateTo(home, spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMedium))
+                                                    returning = null
+                                                }
+                                            }
+                                            else -> {
+                                                // Só tocou: mantém selecionada (toque-e-toque), ou desmarca no 2º toque.
+                                                drag = null
+                                                if (wasSelected == sq) selected = null
+                                            }
+                                        }
+                                        scope.launch { lift.animateTo(0f, tween(120)) }
+                                    }
+                                }
+                            },
                         ),
-                        faceRight = screenCol < 4,
+                ) {
+                    val cell = size.width / 8f
+                    fun center(sq: String): Offset {
+                        val (c, r) = screenOf(sq, flip)
+                        return Offset(c * cell + cell / 2, r * cell + cell / 2)
+                    }
+                    fun tint(sq: String, color: Color) {
+                        val (c, r) = screenOf(sq, flip)
+                        drawRect(color, Offset(c * cell, r * cell), Size(cell, cell))
+                    }
+
+                    // Destaques
+                    highlight?.let { h ->
+                        val color = if (h.awaitingBoard) Paper.Awaiting else Paper.LastMove
+                        val a = highlightAlpha.value
+                        tint(h.from, color.copy(alpha = color.alpha * a))
+                        tint(h.to, color.copy(alpha = color.alpha * a))
+                    }
+                    checkSquare?.let { sq ->
+                        val c = center(sq)
+                        drawCircle(
+                            Brush.radialGradient(listOf(Paper.Check, Color.Transparent), center = c, radius = cell * 0.72f),
+                            radius = cell * 0.72f,
+                            center = c,
+                        )
+                    }
+                    val dragging = drag
+                    val origin = dragging?.from ?: selected
+                    origin?.let { tint(it, Paper.Selected) }
+                    if (dragging != null && dragging.moved) {
+                        val (c, r) = (dragging.pos.x / cell).toInt().coerceIn(0, 7) to (dragging.pos.y / cell).toInt().coerceIn(0, 7)
+                        val hover = squareAt(c, r)
+                        if (hover in targets && hover != dragging.from) tint(hover, Paper.Hover)
+                        // Halo sob o dedo
+                        drawCircle(Paper.Halo, radius = cell * 1.15f, center = dragging.pos)
+                    }
+
+                    // Peças paradas
+                    val pieces = grid
+                    val hidden = buildSet {
+                        dragging?.let { add(it.from) }
+                        returning?.let { add(it.second) }
+                        slides.forEach { add(it.to) }
+                    }
+                    if (pieces != null) {
+                        for (row in 0 until 8) for (col in 0 until 8) {
+                            val sq = squareAt(col, row)
+                            if (sq in hidden) continue
+                            val piece = pieceAt(pieces, sq) ?: continue
+                            drawPiece(painters[piece], Offset(col * cell + cell / 2, row * cell + cell / 2), cell)
+                        }
+                    }
+
+                    // Capturadas somem; peças em movimento deslizam.
+                    val t = slideProgress.value
+                    for (f in fades) drawPiece(painters[f.piece], center(f.square), cell, alpha = 1f - t)
+                    for (s in slides) {
+                        val a = center(s.from)
+                        val b = center(s.to)
+                        drawPiece(painters[s.piece], Offset(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t), cell)
+                    }
+
+                    // Destinos legais: círculos vazados discretos
+                    for (tg in targets) {
+                        val occupied = pieceAt(pieces, tg) != null
+                        drawCircle(
+                            Paper.TargetDot,
+                            radius = if (occupied) cell * 0.44f else cell * 0.13f,
+                            center = center(tg),
+                            style = Stroke(cell * if (occupied) 0.06f else 0.045f),
+                        )
+                    }
+
+                    hintArrow?.let { (from, to) -> arrow(center(from), center(to), cell) }
+
+                    // Peça voltando para a origem
+                    returning?.let { (piece, _) -> drawPiece(painters[piece], returnPos.value, cell) }
+
+                    // Peça no dedo: maior e acima do dedo
+                    if (dragging != null) {
+                        val l = lift.value
+                        val pos = dragging.pos - Offset(0f, cell * LIFT_UP * l)
+                        drawPiece(liftedPainters[dragging.piece], pos, cell, scale = 1f + LIFT_SCALE * l)
+                    }
+                }
+            }
+            Row(Modifier.padding(start = gutter, top = 4.dp).width(side)) {
+                for (col in 0 until 8) {
+                    Text(
+                        squareAt(col, 7)[0].toString(),
+                        style = coordStyle,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.weight(1f),
                     )
                 }
             }
-            val finger = draggingAt
-            val moving = held?.let { pieceOnGrid(grid, it) }
-            if (moving != null && finger != null) {
-                drawStaunton(
-                    moving,
-                    Rect(
-                        finger.x - cell / 2f,
-                        finger.y - cell / 2f,
-                        finger.x + cell / 2f,
-                        finger.y + cell / 2f,
-                    ),
-                    faceRight = true,
-                )
-            }
-        }
-        drawPath(boardPath, BoardInk, style = Stroke(width = side * 0.012f))
-    }
-}
-
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStripedSquare(origin: Offset, cell: Float) {
-    drawRect(DarkPaper, origin, Size(cell, cell))
-    clipRect(origin.x, origin.y, origin.x + cell, origin.y + cell) {
-        val gap = cell / 5.5f
-        val stroke = cell * 0.07f
-        var start = -cell
-        while (start < cell * 2f) {
-            drawLine(
-                Stripe,
-                Offset(origin.x + start, origin.y),
-                Offset(origin.x + start - cell, origin.y + cell),
-                strokeWidth = stroke,
-            )
-            start += gap
         }
     }
 }
 
-private fun squareAt(offset: Offset, cell: Float, flip: Boolean): String? {
-    if (cell <= 0f) return null
-    val col = (offset.x / cell).toInt()
-    val row = (offset.y / cell).toInt()
-    if (col !in 0..7 || row !in 0..7) return null
-    val file = if (flip) 7 - col else col
-    val rank = if (flip) row + 1 else 8 - row
-    return "${'a' + file}$rank"
+/** Espera o dedo subir; true se foi um toque (não cancelado). */
+private suspend fun androidx.compose.ui.input.pointer.AwaitPointerEventScope.waitForUpOrCancellationCompat(): Boolean =
+    waitForUpOrCancellation() != null
+
+private fun DrawScope.drawPiece(
+    painter: Painter?,
+    center: Offset,
+    cell: Float,
+    scale: Float = 1f,
+    alpha: Float = 1f,
+) {
+    painter ?: return
+    val s = (cell * 0.92f) * scale
+    translate(center.x - s / 2, center.y - s / 2) {
+        with(painter) { draw(Size(s, s), alpha = alpha) }
+    }
 }
 
-private fun pieceOnGrid(grid: List<List<Char?>>, square: String): Char? {
-    if (square.length < 2) return null
+/**
+ * Compara duas posições e deduz quais peças andaram (inclui roque e en passant) e quais
+ * foram capturadas. Muitas mudanças (nova partida, posição montada) = sem animação.
+ */
+private fun diffMoves(before: List<List<Char?>>, after: List<List<Char?>>): Pair<List<Slide>, List<Fade>> {
+    val removed = mutableListOf<Pair<String, Char>>()
+    val added = mutableListOf<Pair<String, Char>>()
+    for (r in 0 until 8) for (f in 0 until 8) {
+        val a = before.getOrNull(r)?.getOrNull(f)
+        val b = after.getOrNull(r)?.getOrNull(f)
+        if (a == b) continue
+        val sq = "${'a' + f}${8 - r}"
+        if (a != null) removed += sq to a
+        if (b != null) added += sq to b
+    }
+    if (added.isEmpty() || added.size > 2 || removed.size > 4) return emptyList<Slide>() to emptyList()
+    val slides = mutableListOf<Slide>()
+    val pool = removed.toMutableList()
+    for ((to, piece) in added) {
+        // Mesma peça; senão (promoção) um peão da mesma cor.
+        val match = pool.filter { it.second == piece && it.first != to }.minByOrNull { dist(it.first, to) }
+            ?: pool.filter {
+                it.second.lowercaseChar() == 'p' && it.second.isUpperCase() == piece.isUpperCase() && it.first != to
+            }.minByOrNull { dist(it.first, to) }
+            ?: continue
+        pool.remove(match)
+        slides += Slide(piece, match.first, to)
+    }
+    // O que sobrou de "removido" e não andou foi capturado (inclui en passant e a peça que estava no destino).
+    val fades = pool.map { Fade(it.second, it.first) }
+    return slides to fades
+}
+
+private fun dist(a: String, b: String) = abs(a[0] - b[0]) + abs(a[1] - b[1])
+
+private fun screenOf(square: String, flip: Boolean): Pair<Int, Int> {
     val file = square[0] - 'a'
-    val rankRow = 8 - (square[1] - '0')
-    if (file !in 0..7 || rankRow !in 0..7) return null
-    return grid.getOrNull(rankRow)?.getOrNull(file)
+    val rank = square[1].digitToInt()
+    return if (flip) (7 - file) to (rank - 1) else file to (8 - rank)
 }
 
-private fun parsePlacement(placement: String): List<List<Char?>> =
+private fun DrawScope.arrow(a: Offset, b: Offset, cell: Float) {
+    val angle = atan2(b.y - a.y, b.x - a.x)
+    val head = cell * 0.32f
+    val shaftEnd = Offset(b.x - cos(angle) * head * 0.8f, b.y - sin(angle) * head * 0.8f)
+    drawLine(Paper.Hint, a, shaftEnd, strokeWidth = cell * 0.13f, cap = StrokeCap.Round)
+    val left = Offset(b.x - cos(angle - 0.5f) * head, b.y - sin(angle - 0.5f) * head)
+    val right = Offset(b.x - cos(angle + 0.5f) * head, b.y - sin(angle + 0.5f) * head)
+    drawPath(Path().apply { moveTo(b.x, b.y); lineTo(left.x, left.y); lineTo(right.x, right.y); close() }, Paper.Hint)
+}
+
+private fun parseGrid(placement: String): List<List<Char?>> =
     placement.split("/").map { rank ->
         buildList {
             for (symbol in rank) {
-                if (symbol.isDigit()) repeat(symbol.digitToInt()) { add(null) }
-                else add(symbol)
+                if (symbol.isDigit()) repeat(symbol.digitToInt()) { add(null) } else add(symbol)
             }
         }
     }

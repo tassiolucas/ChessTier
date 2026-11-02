@@ -10,6 +10,8 @@ private val facade = createDefaultFacade()
 private val scope = MainScope()
 
 fun MainViewController() = ComposeUIViewController {
-    scope.launch { facade.initialize() }
     ChessTerApp(facade = facade)
+}.also {
+    // Fora do composable: roda uma vez, não a cada recomposição.
+    scope.launch { facade.initialize() }
 }

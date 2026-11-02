@@ -18,7 +18,7 @@ class LessonCoach : CoachProvider {
     }
 
     override suspend fun postGameReview(pgn: String, analysisJson: String, profileJson: String): String {
-        val game = replay(uciMovesFromPgn(pgn))
+        val game = replayPgn(pgn)
         return when {
             game.isCheckmate() && game.sideToMove == 'w' ->
                 "Xeque-mate. As pretas ganharam porque o rei branco não tem fuga. No final, o rei precisa de espaço e as peças precisam trabalhar juntas."
@@ -62,7 +62,7 @@ class LessonCoach : CoachProvider {
         val target = pieceAt(matrix, to)
         val whiteMove = before.sideToMove == 'w'
         val yours = (userColor == "white" && whiteMove) || (userColor == "black" && !whiteMove)
-        val speaker = if (yours) "Você" else "A Maia"
+        val speaker = if (yours) "Você" else "O adversário"
         val move = Move(from, to, if (uci.length >= 5) uci[4] else null)
         val after = replay(moves)
         val castle = piece.equals("K", ignoreCase = true) && kotlin.math.abs(from[0] - to[0]) == 2
@@ -111,7 +111,8 @@ class LessonCoach : CoachProvider {
             "g1f3" to "Reti. O cavalo controla o centro primeiro; os peões vêm depois.",
             "e2e4" to "Peão-rei. A ideia clássica: ocupar o centro e abrir linhas para o bispo e a dama.",
         )
-        return table.firstOrNull { line.startsWith(it.first) }?.second
+        // Só comenta o nome da abertura no lance que a completa (não repete a cada lance).
+        return table.firstOrNull { line == it.first }?.second
     }
 
     private fun middlegameIdea(game: ChessGame): String {
@@ -206,8 +207,21 @@ class LessonCoach : CoachProvider {
         return game
     }
 
-    private fun uciMovesFromPgn(pgn: String): List<String> {
-        val body = pgn.substringAfter("\n\n", pgn)
-        return body.split(Regex("\\s+")).filter { it.length in 4..5 && it[0].isLetter() && it[1].isDigit() }
+    /** Reproduz um PGN (SAN, com ou sem cabeçalhos/numeração). Também aceita lances UCI. */
+    private fun replayPgn(pgn: String): ChessGame {
+        val body = pgn.lines().filterNot { it.trimStart().startsWith("[") }.joinToString(" ")
+            .replace(Regex("\\{[^}]*\\}"), " ")
+        val game = ChessGame()
+        for (token in body.split(Regex("\\s+"))) {
+            val t = token.replace(Regex("^\\d+\\.+"), "")
+            if (t.isEmpty() || t in RESULTS) continue
+            val move = game.parseMove(t) ?: break
+            game.applyMove(move)
+        }
+        return game
+    }
+
+    private companion object {
+        val RESULTS = setOf("1-0", "0-1", "1/2-1/2", "*")
     }
 }

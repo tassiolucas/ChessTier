@@ -12,7 +12,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import app.chesster.ui.AndroidBoardRegistry
 import app.chesster.ui.ChessTerApp
-import app.chesster.ui.createDefaultFacade
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -32,7 +33,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         AndroidBoardRegistry.context = applicationContext
-        facade = createDefaultFacade()
+        facade = AndroidBoardRegistry.facade()
         lifecycleScope.launch { facade.initialize() }
         setContent {
             ChessTerApp(
@@ -43,8 +44,12 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        if (this::facade.isInitialized) {
-            lifecycleScope.launch { facade.shutdown() }
+        // Só encerra motor e Bluetooth quando o app fecha de verdade (não em rotação/recriação).
+        // lifecycleScope já está cancelado aqui, então usamos um escopo próprio.
+        if (isFinishing && !isChangingConfigurations) {
+            AndroidBoardRegistry.release()?.let { closing ->
+                CoroutineScope(Dispatchers.Default).launch { runCatching { closing.shutdown() } }
+            }
         }
         super.onDestroy()
     }
