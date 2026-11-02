@@ -18,7 +18,9 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -27,16 +29,17 @@ import app.chesster.MoveHighlight
 import app.chesster.game.PlayerColor
 import kotlin.math.hypot
 
-private val LightSquare = Color(0xFFEEEED2)
-private val DarkSquare = Color(0xFF769656)
-private val LastLight = Color(0xFFF6F669)
-private val LastDark = Color(0xFFBBCB2B)
-private val AwaitLight = Color(0xFFF0C14A)
-private val AwaitDark = Color(0xFFD4A017)
-private val LabelOnDark = Color(0xFFEEEED2)
-private val LabelOnLight = Color(0xFF769656)
-private val TargetDot = Color(0x993B6FF5)
-private val SelectedSquare = Color(0x553B6FF5)
+private val LightSquare = Color(0xFFF4E7D2)
+private val DarkPaper = Color(0xFFE7D7C3)
+private val Stripe = Color(0xFFC9B79A)
+private val LastLight = Color(0xFFF6E3A8)
+private val AwaitLight = Color(0xFFF0D090)
+private val LastWash = Color(0x66C4A15A)
+private val AwaitWash = Color(0x66C47A3A)
+private val LabelInk = Color(0xCC2A241C)
+private val BoardInk = Color(0xFF2A241C)
+private val TargetDot = Color(0x998C3A32)
+private val SelectedSquare = Color(0x448C3A32)
 
 @Composable
 fun ChessBoardView(
@@ -116,22 +119,24 @@ fun ChessBoardView(
                     val square = "${'a' + file}$rank"
                     val light = (file + rank) % 2 == 0
                     val mark = highlight
-                    val color = if (mark != null && (square == mark.from || square == mark.to)) {
-                        when {
-                            mark.awaitingBoard && light -> AwaitLight
-                            mark.awaitingBoard -> AwaitDark
-                            light -> LastLight
-                            else -> LastDark
+                    val marked = mark != null && (square == mark.from || square == mark.to)
+                    val origin = Offset(col * cell, row * cell)
+                    val awaiting = mark?.awaitingBoard == true
+                    if (light) {
+                        val color = when {
+                            marked && awaiting -> AwaitLight
+                            marked -> LastLight
+                            else -> LightSquare
                         }
-                    } else if (light) {
-                        LightSquare
+                        drawRect(color, origin, Size(cell, cell))
                     } else {
-                        DarkSquare
+                        drawStripedSquare(origin, cell)
+                        if (marked) {
+                            drawRect(if (awaiting) AwaitWash else LastWash, origin, Size(cell, cell))
+                        }
                     }
-                    val tinted = if (square == selectedSquare) SelectedSquare else null
-                    drawRect(color, Offset(col * cell, row * cell), Size(cell, cell))
-                    if (tinted != null) {
-                        drawRect(tinted, Offset(col * cell, row * cell), Size(cell, cell))
+                    if (square == selectedSquare) {
+                        drawRect(SelectedSquare, origin, Size(cell, cell))
                     }
                     if (square in targetSquares) {
                         drawCircle(TargetDot, radius = cell * 0.16f, center = Offset(col * cell + cell / 2f, row * cell + cell / 2f))
@@ -142,9 +147,8 @@ fun ChessBoardView(
             for (row in 0 until 8) {
                 val file = if (flip) 7 else 0
                 val rank = if (flip) row + 1 else 8 - row
-                val light = (file + rank) % 2 == 0
                 val style = TextStyle(
-                    color = if (light) LabelOnLight else LabelOnDark,
+                    color = LabelInk,
                     fontSize = labelSize,
                 )
                 val rankText = rank.toString()
@@ -156,10 +160,8 @@ fun ChessBoardView(
             }
             for (col in 0 until 8) {
                 val file = if (flip) 7 - col else col
-                val rank = if (flip) 8 else 1
-                val light = (file + rank) % 2 == 0
                 val style = TextStyle(
-                    color = if (light) LabelOnLight else LabelOnDark,
+                    color = LabelInk,
                     fontSize = labelSize,
                 )
                 val fileText = ('a' + file).toString()
@@ -208,6 +210,25 @@ fun ChessBoardView(
                     faceRight = true,
                 )
             }
+        }
+        drawPath(boardPath, BoardInk, style = Stroke(width = side * 0.012f))
+    }
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStripedSquare(origin: Offset, cell: Float) {
+    drawRect(DarkPaper, origin, Size(cell, cell))
+    clipRect(origin.x, origin.y, origin.x + cell, origin.y + cell) {
+        val gap = cell / 5.5f
+        val stroke = cell * 0.07f
+        var start = -cell
+        while (start < cell * 2f) {
+            drawLine(
+                Stripe,
+                Offset(origin.x + start, origin.y),
+                Offset(origin.x + start - cell, origin.y + cell),
+                strokeWidth = stroke,
+            )
+            start += gap
         }
     }
 }

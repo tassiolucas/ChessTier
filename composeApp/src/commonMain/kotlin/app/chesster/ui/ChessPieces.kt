@@ -11,14 +11,14 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 
-private val WhiteFill = Color(0xFFFFFDF8)
-private val Ink = Color(0xFF1A1A1A)
-private val BlackFill = Color(0xFF111111)
-private val Cut = Color(0xFFF7F7F7)
+private val WhiteFill = Color.Transparent
+private val Ink = Color(0xFF2A241C)
+private val BlackFill = Color(0xFF2A241C)
+private val Cut = Color(0xFFF3E6D0)
 
 /**
- * Peças no desenho clássico de ícone: branca em contorno, preta cheia com os
- * cortes claros. O cavalo da metade esquerda olha para a direita.
+ * Peças em traço de tinta sobre o papel: branca só no contorno, preta cheia
+ * com os cortes claros. O cavalo da metade esquerda olha para a direita.
  */
 internal fun DrawScope.drawStaunton(piece: Char, cell: Rect, faceRight: Boolean = true) {
     val white = piece.isUpperCase()

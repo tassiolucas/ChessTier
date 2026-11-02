@@ -1,7 +1,9 @@
 package app.chesster.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,10 +34,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.Typography
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -52,9 +56,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.chesster.resources.Res
+import app.chesster.resources.coach
+import org.jetbrains.compose.resources.painterResource
 import app.chesster.MoveHighlight
 import app.chesster.PrepPhase
 import app.chesster.TrainingFacade
@@ -75,14 +84,36 @@ import kotlin.random.Random
 
 expect fun createDefaultFacade(): TrainingFacade
 
-private val ScreenBg = Color(0xFF101114)
-private val PanelBg = Color(0xFF2C3344)
-private val ClockBlue = Color(0xFF3B6FF5)
-private val BarButton = Color(0xFF1C212B)
-private val MoveGold = Color(0xFFF0C14A)
-private val Muted = Color(0xFFB7BDC9)
-private val ChipSelected = Color(0xFFA8B8F5)
-private val ChipIdle = Color(0xFF2A3142)
+private val Paper = Color(0xFFE9DCC8)
+private val Ink = Color(0xFF2A241C)
+private val Card = Color(0xFFF7F1E6)
+private val Edge = Color(0xFFCDBBA3)
+private val Accent = Color(0xFF8C3A32)
+private val Muted = Color(0xFF7A6A58)
+
+private val PaperColors = lightColorScheme(
+    primary = Accent,
+    onPrimary = Card,
+    secondary = Ink,
+    onSecondary = Card,
+    background = Paper,
+    onBackground = Ink,
+    surface = Card,
+    onSurface = Ink,
+    surfaceVariant = Paper,
+    onSurfaceVariant = Muted,
+    outline = Edge,
+    error = Accent,
+    onError = Card,
+)
+
+private val PaperTypography: Typography = Typography().let { base ->
+    base.copy(
+        headlineMedium = base.headlineMedium.copy(fontFamily = FontFamily.Serif, fontWeight = FontWeight.Normal),
+        titleLarge = base.titleLarge.copy(fontFamily = FontFamily.Serif, fontWeight = FontWeight.Normal),
+        titleMedium = base.titleMedium.copy(fontFamily = FontFamily.Serif, fontWeight = FontWeight.Normal),
+    )
+}
 
 private enum class AppScreen { Home, BotSetup, Game }
 
@@ -95,7 +126,8 @@ fun ChessTerApp(
 ) {
     var screen by remember { mutableStateOf(AppScreen.Home) }
     val scope = rememberCoroutineScope()
-    MaterialTheme(colorScheme = darkColorScheme()) {
+    MaterialTheme(colorScheme = PaperColors, typography = PaperTypography) {
+        Surface(modifier = Modifier.fillMaxSize(), color = Paper, contentColor = Ink) {
         when (screen) {
             AppScreen.Home -> HomeScreen(onPlayBot = { screen = AppScreen.BotSetup })
             AppScreen.BotSetup -> BotSetupScreen(
@@ -113,6 +145,7 @@ fun ChessTerApp(
                     }
                 },
             )
+        }
         }
     }
 }
@@ -237,7 +270,7 @@ private fun GameScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(ScreenBg)
+            .background(Paper)
             .safeDrawingPadding(),
     ) {
         TopBar(
@@ -245,90 +278,93 @@ private fun GameScreen(
             connected = link.phase == BoardPhase.Connected,
             onBack = onLeave,
         )
-            PlayerStrip(
-                name = opponentName,
-                clock = formatClock(topMillis),
-                avatar = Color(0xFF5C6570),
-                label = "M",
-            )
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                contentAlignment = Alignment.Center,
-            ) {
-                ChessBoardView(
-                    placement = shownPlacement,
-                    userColor = userColor,
-                    highlight = shownHighlight,
-                    interactive = userTurn && promotionFromTo == null,
-                    selectedSquare = if (userTurn) selectedSquare else null,
-                    targetSquares = if (userTurn) targetSquares else emptySet(),
-                    onTapSquare = { square ->
-                        val selected = selectedSquare
-                        when {
-                            selected == null -> if (ownPiece(square)) selectedSquare = square
-                            selected == square -> selectedSquare = null
-                            square in targetSquares -> tryScreenMove(selected, square)
-                            else -> selectedSquare = if (ownPiece(square)) square else null
-                        }
-                    },
-                    onDrop = { from, to ->
-                        if (to == from) {
-                            selectedSquare = if (selectedSquare == from) null else from
-                        } else {
-                            tryScreenMove(from, to)
-                        }
-                    },
-                    modifier = Modifier.fillMaxHeight().aspectRatio(1f),
-                )
-            }
-            PlayerStrip(
-                name = profile.name,
-                clock = formatClock(bottomMillis),
-                avatar = Color(0xFF3A3F48),
-                label = profile.name.take(1).uppercase(),
-            )
-            HistoryPanel(
-                prompt = prompt,
-                coach = coach,
-                tokens = tokens,
-                shownPly = shownPly,
-                reviewing = !followingLive,
-                onSelect = { ply -> reviewPly = if (ply == liveCount) -1 else ply },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(148.dp)
-                    .padding(horizontal = 12.dp),
-            )
-            BottomBar(
-                canBack = shownPly > 0,
-                canForward = !followingLive,
-                hintOnBoard = lightHintOnBoard,
-                onBack = {
-                    val current = if (reviewPly < 0) liveCount else reviewPly
-                    reviewPly = (current - 1).coerceAtLeast(0)
+        CoachRow(
+            prompt = prompt,
+            coach = coach,
+            canReviewBack = shownPly > 0,
+            onHint = {
+                reviewPly = -1
+                scope.launch { facade.requestHint(lightHintOnBoard) }
+            },
+            onReviewBack = {
+                val current = if (reviewPly < 0) liveCount else reviewPly
+                reviewPly = (current - 1).coerceAtLeast(0)
+            },
+            onMenu = { menuOpen = true },
+        )
+        PlayerStrip(
+            name = opponentName,
+            clock = formatClock(topMillis),
+            avatar = Accent,
+            label = "M",
+        )
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            contentAlignment = Alignment.Center,
+        ) {
+            ChessBoardView(
+                placement = shownPlacement,
+                userColor = userColor,
+                highlight = shownHighlight,
+                interactive = userTurn && promotionFromTo == null,
+                selectedSquare = if (userTurn) selectedSquare else null,
+                targetSquares = if (userTurn) targetSquares else emptySet(),
+                onTapSquare = { square ->
+                    val selected = selectedSquare
+                    when {
+                        selected == null -> if (ownPiece(square)) selectedSquare = square
+                        selected == square -> selectedSquare = null
+                        square in targetSquares -> tryScreenMove(selected, square)
+                        else -> selectedSquare = if (ownPiece(square)) square else null
+                    }
                 },
-                onForward = {
-                    val current = if (reviewPly < 0) liveCount else reviewPly
-                    reviewPly = if (current + 1 >= liveCount) -1 else current + 1
+                onDrop = { from, to ->
+                    if (to == from) {
+                        selectedSquare = if (selectedSquare == from) null else from
+                    } else {
+                        tryScreenMove(from, to)
+                    }
                 },
-                onToggleHintLeds = { lightHintOnBoard = it },
-                onHint = {
-                    reviewPly = -1
-                    scope.launch { facade.requestHint(lightHintOnBoard) }
-                },
-                onMenu = { menuOpen = true },
+                modifier = Modifier.fillMaxHeight().aspectRatio(1f),
             )
+        }
+        PlayerStrip(
+            name = profile.name,
+            clock = formatClock(bottomMillis),
+            avatar = Ink,
+            label = profile.name.take(1).uppercase(),
+        )
+        HistoryPanel(
+            tokens = tokens,
+            shownPly = shownPly,
+            reviewing = !followingLive,
+            canForward = !followingLive,
+            onSelect = { ply -> reviewPly = if (ply == liveCount) -1 else ply },
+            onForward = {
+                val current = if (reviewPly < 0) liveCount else reviewPly
+                reviewPly = if (current + 1 >= liveCount) -1 else current + 1
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(112.dp)
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+        )
         }
 
         if (menuOpen) {
-            ModalBottomSheet(onDismissRequest = { menuOpen = false }) {
+            ModalBottomSheet(
+                onDismissRequest = { menuOpen = false },
+                containerColor = Card,
+            ) {
                 MatchMenu(
                     facade = facade,
                     playing = match.playing,
                     uci = uci,
                     onUci = { uci = it },
+                    hintOnBoard = lightHintOnBoard,
+                    onToggleHintLeds = { lightHintOnBoard = it },
                     onConnectBoard = onConnectBoard,
                     onClose = { menuOpen = false },
                 )
@@ -360,12 +396,12 @@ private fun HomeScreen(onPlayBot: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(ScreenBg)
+            .background(Paper)
             .safeDrawingPadding()
             .padding(horizontal = 20.dp, vertical = 28.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("ChessTer", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Text("ChessTer", color = Ink, style = MaterialTheme.typography.headlineMedium)
         Text("Escolha um modo", color = Muted, style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.height(8.dp))
         ModeCard(
@@ -400,14 +436,15 @@ private fun ModeCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(if (enabled) PanelBg else Color(0xFF1A1D24))
+            .border(1.dp, if (enabled) Ink else Edge, RoundedCornerShape(16.dp))
+            .background(if (enabled) Card else Paper)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(
             title,
-            color = if (enabled) Color.White else Muted,
+            color = if (enabled) Ink else Muted,
             fontWeight = FontWeight.SemiBold,
             fontSize = 18.sp,
         )
@@ -472,7 +509,7 @@ private fun BotSetupScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(ScreenBg)
+            .background(Paper)
             .safeDrawingPadding(),
     ) {
         TopBar(
@@ -491,7 +528,8 @@ private fun BotSetupScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(24.dp))
-                    .background(Color(0xFF1A1D24))
+                    .border(1.dp, Edge, RoundedCornerShape(24.dp))
+                    .background(Card)
                     .padding(4.dp),
             ) {
                 for (option in SetupEngine.entries) {
@@ -505,7 +543,7 @@ private fun BotSetupScreen(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(20.dp))
-                            .background(if (selected) ChipSelected else Color.Transparent)
+                            .background(if (selected) Accent else Color.Transparent)
                             .clickable {
                                 touched = true
                                 engine = option
@@ -515,7 +553,7 @@ private fun BotSetupScreen(
                     ) {
                         Text(
                             label,
-                            color = if (selected) Color(0xFF101114) else Color(0xFFD5DCEC),
+                            color = if (selected) Card else Ink,
                             fontWeight = FontWeight.SemiBold,
                         )
                     }
@@ -572,7 +610,7 @@ private fun BotSetupScreen(
                     Text(
                         if (depthEnabled) depth.toString() else "—",
                         fontWeight = FontWeight.SemiBold,
-                        color = if (depthEnabled) Color.White else Muted,
+                        color = if (depthEnabled) Ink else Muted,
                     )
                 }
                 Slider(
@@ -599,12 +637,12 @@ private fun BotSetupScreen(
                     )
                 }
                 starting -> {
-                    Text("Abrindo a partida…", color = Color.White, style = MaterialTheme.typography.bodyLarge)
+                    Text("Abrindo a partida…", color = Ink, style = MaterialTheme.typography.bodyLarge)
                 }
                 !filesReady && engine != SetupEngine.Lc0 -> {
                     Text(
                         prep.message.ifBlank { "Preparando o motor…" },
-                        color = if (prep.phase == PrepPhase.Failed) Color(0xFFFFB4AB) else Color.White,
+                        color = if (prep.phase == PrepPhase.Failed) Accent else Ink,
                         style = MaterialTheme.typography.bodyLarge,
                     )
                     if (prep.phase == PrepPhase.Failed && kind != null) {
@@ -631,9 +669,9 @@ private fun BotSetupScreen(
                         modifier = Modifier.fillMaxWidth().height(52.dp),
                         shape = RoundedCornerShape(26.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = ChipSelected,
-                            contentColor = Color(0xFF101114),
-                            disabledContainerColor = ChipIdle,
+                            containerColor = Accent,
+                            contentColor = Card,
+                            disabledContainerColor = Edge,
                             disabledContentColor = Muted,
                         ),
                     ) {
@@ -642,7 +680,7 @@ private fun BotSetupScreen(
                 }
             }
             if (startError != null) {
-                Text(startError.orEmpty(), color = Color(0xFFFFB4AB), style = MaterialTheme.typography.bodySmall)
+                Text(startError.orEmpty(), color = Accent, style = MaterialTheme.typography.bodySmall)
             }
         }
     }
@@ -664,21 +702,23 @@ private fun ChoiceChip(
     onClick: () -> Unit,
 ) {
     val background = when {
-        !enabled -> Color(0xFF1A1D24)
-        selected -> ChipSelected
-        else -> ChipIdle
+        !enabled -> Paper
+        selected -> Accent
+        else -> Card
     }
     val foreground = when {
-        !enabled -> Color(0xFF6B7280)
-        selected -> Color(0xFF101114)
-        else -> Color(0xFFD5DCEC)
+        !enabled -> Muted
+        selected -> Card
+        else -> Ink
     }
+    val shape = RoundedCornerShape(20.dp)
     Text(
         label,
         color = foreground,
         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
         modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
+            .clip(shape)
+            .border(1.dp, if (selected) Accent else Edge, shape)
             .background(background)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
@@ -693,13 +733,13 @@ private fun TopBar(title: String, connected: Boolean, onBack: () -> Unit) {
             .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BarIconButton(onClick = onBack) { Chevron(left = true, color = Color.White) }
+        BarIconButton(onClick = onBack) { Chevron(left = true, color = Ink) }
         Text(
             title,
+            color = Ink,
             modifier = Modifier.weight(1f),
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
         )
         Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
             BluetoothMark(connected)
@@ -722,17 +762,18 @@ private fun PlayerStrip(name: String, clock: String, avatar: Color, label: Strin
                 .background(avatar),
             contentAlignment = Alignment.Center,
         ) {
-            Text(label, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Text(label, color = Card, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         }
         Spacer(Modifier.width(10.dp))
-        Text(name, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+        Text(name, color = Ink, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
         Text(
             clock,
-            color = Color.White,
+            color = Ink,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier
-                .clip(RoundedCornerShape(20.dp))
-                .background(ClockBlue)
+                .clip(RoundedCornerShape(8.dp))
+                .border(1.dp, Edge, RoundedCornerShape(8.dp))
+                .background(Card)
                 .padding(horizontal = 12.dp, vertical = 6.dp),
         )
     }
@@ -741,34 +782,44 @@ private fun PlayerStrip(name: String, clock: String, avatar: Color, label: Strin
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HistoryPanel(
-    prompt: String,
-    coach: String,
     tokens: List<app.chesster.chess.AlgebraicToken>,
     shownPly: Int,
     reviewing: Boolean,
+    canForward: Boolean,
     onSelect: (Int) -> Unit,
+    onForward: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scroll = rememberScrollState()
+    val shape = RoundedCornerShape(12.dp)
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(PanelBg)
+            .clip(shape)
+            .border(1.dp, Edge, shape)
+            .background(Card)
             .verticalScroll(scroll)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (prompt.isNotBlank()) {
-            Text(prompt, color = Color.White, style = MaterialTheme.typography.bodyMedium)
-        }
-        if (coach.isNotBlank()) {
-            Text(coach, color = Muted, style = MaterialTheme.typography.bodySmall)
-        }
         if (reviewing) {
-            Text("Revendo o lance na tela. O tabuleiro físico não muda.", color = MoveGold, fontSize = 12.sp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "Revendo o lance na tela. O tabuleiro físico não muda.",
+                    color = Accent,
+                    fontSize = 12.sp,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = onForward, enabled = canForward) {
+                    Text("Avançar", color = if (canForward) Accent else Muted)
+                }
+            }
         }
         if (tokens.isEmpty()) {
-            Spacer(Modifier.height(8.dp))
+            Text("Os lances aparecem aqui.", color = Muted, style = MaterialTheme.typography.bodySmall)
         } else {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -780,7 +831,7 @@ private fun HistoryPanel(
                     }
                     Text(
                         token.san,
-                        color = if (token.ply == shownPly) MoveGold else Color.White,
+                        color = if (token.ply == shownPly) Accent else Ink,
                         fontWeight = if (token.ply == shownPly) FontWeight.Bold else FontWeight.Normal,
                         modifier = Modifier
                             .clip(RoundedCornerShape(6.dp))
@@ -794,33 +845,63 @@ private fun HistoryPanel(
 }
 
 @Composable
-private fun BottomBar(
-    canBack: Boolean,
-    canForward: Boolean,
-    hintOnBoard: Boolean,
-    onBack: () -> Unit,
-    onForward: () -> Unit,
-    onToggleHintLeds: (Boolean) -> Unit,
+private fun CoachRow(
+    prompt: String,
+    coach: String,
+    canReviewBack: Boolean,
     onHint: () -> Unit,
+    onReviewBack: () -> Unit,
     onMenu: () -> Unit,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 18.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        BarIconButton(onClick = onBack, enabled = canBack) {
-            Chevron(left = true, color = if (canBack) Color.White else Muted)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Image(
+                painter = painterResource(Res.drawable.coach),
+                contentDescription = "Treinador",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(92.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .border(1.dp, Ink, RoundedCornerShape(8.dp)),
+            )
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                BarIconButton(onClick = onHint) { Lightbulb(Ink) }
+                BarIconButton(onClick = onReviewBack, enabled = canReviewBack) {
+                    Chevron(left = true, color = if (canReviewBack) Ink else Muted)
+                }
+                BarIconButton(onClick = onMenu) { MenuMark(Ink) }
+            }
         }
-        BarIconButton(onClick = onForward, enabled = canForward) {
-            Chevron(left = false, color = if (canForward) Color.White else Muted)
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SpeechBubble(prompt.ifBlank { "Quando a partida andar, comento o lance." })
+            if (coach.isNotBlank()) SpeechBubble(coach)
         }
-        Switch(checked = hintOnBoard, onCheckedChange = onToggleHintLeds)
-        BarIconButton(onClick = onHint) { Lightbulb() }
-        BarIconButton(onClick = onMenu) { MenuMark() }
     }
+}
+
+@Composable
+private fun SpeechBubble(text: String) {
+    val shape = RoundedCornerShape(16.dp)
+    Text(
+        text,
+        color = Ink,
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .border(1.dp, Ink, shape)
+            .background(Card)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    )
 }
 
 @Composable
@@ -829,6 +910,8 @@ private fun MatchMenu(
     playing: Boolean,
     uci: String,
     onUci: (String) -> Unit,
+    hintOnBoard: Boolean,
+    onToggleHintLeds: (Boolean) -> Unit,
     onConnectBoard: (() -> Unit)?,
     onClose: () -> Unit,
 ) {
@@ -842,7 +925,15 @@ private fun MatchMenu(
             .padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Partida", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text("Partida", color = Ink, style = MaterialTheme.typography.titleMedium)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text("Acender a dica no tabuleiro", color = Ink, modifier = Modifier.weight(1f))
+            Switch(checked = hintOnBoard, onCheckedChange = onToggleHintLeds)
+        }
         if (playing) {
             FilledTonalButton(onClick = {
                 onClose()
@@ -891,9 +982,10 @@ private fun BarIconButton(
 ) {
     Box(
         modifier = Modifier
-            .size(46.dp)
+            .size(36.dp)
             .clip(CircleShape)
-            .background(BarButton)
+            .border(1.dp, if (enabled) Ink else Edge, CircleShape)
+            .background(Card)
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -918,29 +1010,30 @@ private fun Chevron(left: Boolean, color: Color) {
 }
 
 @Composable
-private fun Lightbulb() {
-    Canvas(Modifier.size(18.dp)) {
+private fun Lightbulb(color: Color) {
+    Canvas(Modifier.size(16.dp)) {
         val s = size.minDimension
-        drawCircle(Color.White, radius = s * 0.28f, center = Offset(s / 2f, s * 0.38f))
-        drawLine(Color.White, Offset(s * 0.38f, s * 0.72f), Offset(s * 0.62f, s * 0.72f), s * 0.08f, StrokeCap.Round)
-        drawLine(Color.White, Offset(s * 0.42f, s * 0.84f), Offset(s * 0.58f, s * 0.84f), s * 0.08f, StrokeCap.Round)
+        drawCircle(color, radius = s * 0.22f, center = Offset(s / 2f, s * 0.36f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = s * 0.08f))
+        drawLine(color, Offset(s / 2f, s * 0.16f), Offset(s / 2f, s * 0.28f), s * 0.08f, StrokeCap.Round)
+        drawLine(color, Offset(s * 0.38f, s * 0.70f), Offset(s * 0.62f, s * 0.70f), s * 0.08f, StrokeCap.Round)
+        drawLine(color, Offset(s * 0.42f, s * 0.84f), Offset(s * 0.58f, s * 0.84f), s * 0.08f, StrokeCap.Round)
     }
 }
 
 @Composable
-private fun MenuMark() {
-    Canvas(Modifier.size(18.dp)) {
+private fun MenuMark(color: Color) {
+    Canvas(Modifier.size(16.dp)) {
         val s = size.minDimension
         val stroke = s * 0.1f
         listOf(0.28f, 0.5f, 0.72f).forEach { y ->
-            drawLine(Color.White, Offset(s * 0.18f, s * y), Offset(s * 0.82f, s * y), stroke, StrokeCap.Round)
+            drawLine(color, Offset(s * 0.18f, s * y), Offset(s * 0.82f, s * y), stroke, StrokeCap.Round)
         }
     }
 }
 
 @Composable
 private fun BluetoothMark(connected: Boolean) {
-    val color = if (connected) ClockBlue else Muted
+    val color = if (connected) Accent else Muted
     Canvas(Modifier.size(20.dp)) {
         val s = size.minDimension
         val stroke = s * 0.08f

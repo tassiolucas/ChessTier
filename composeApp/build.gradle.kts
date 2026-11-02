@@ -46,6 +46,11 @@ kotlin {
     }
 }
 
+compose.resources {
+    publicResClass = true
+    packageOfResClass = "app.chesster.resources"
+}
+
 android {
     namespace = "app.chesster"
     compileSdk = 35
