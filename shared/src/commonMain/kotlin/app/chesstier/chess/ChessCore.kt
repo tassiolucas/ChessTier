@@ -485,7 +485,7 @@ fun detectStartingOrientation(placement: String): BoardOrientation? = when (plac
 /** Exatamente uma peça foi levantada e nada mais mudou. */
 fun isPieceInHand(before: String, after: String): Boolean {
     val diff = placementDiff(before, after) ?: return false
-    return diff.size == 1 && diff.single().second == ""
+    return diff.size == 1 && diff.single().after == ""
 }
 
 /**
@@ -514,18 +514,37 @@ fun isPartialTransition(before: String, current: String, target: String): Boolea
 /** Só peças foram levantadas (nenhuma colocada ou trocada). */
 fun isOnlyLifted(before: String, current: String): Boolean {
     val diff = placementDiff(before, current) ?: return false
-    return diff.isNotEmpty() && diff.all { it.second == "" }
+    return diff.isNotEmpty() && diff.all { it.after == "" }
 }
 
-private fun placementDiff(before: String, after: String): List<Pair<String, String>>? {
+/** Uma casa que mudou: a peça antes e depois ("" = vazia). */
+private data class SquareChange(val square: String, val before: String, val after: String)
+
+private fun placementDiff(before: String, after: String): List<SquareChange>? {
     val previous = fenPlacementToMatrix(before)
     val current = fenPlacementToMatrix(after)
     if (!validMatrix(previous) || !validMatrix(current)) return null
-    val out = mutableListOf<Pair<String, String>>()
+    val out = mutableListOf<SquareChange>()
     for (r in 0 until 8) for (f in 0 until 8) {
-        if (previous[r][f] != current[r][f]) out += previous[r][f] to current[r][f]
+        if (previous[r][f] != current[r][f]) out += SquareChange("${'a' + f}${8 - r}", previous[r][f], current[r][f])
     }
     return out
+}
+
+/** Casas em que [current] difere de [target] (peça faltando, sobrando ou trocada); null se alguma posição for inválida. */
+fun differingSquares(current: String, target: String): Set<String>? =
+    placementDiff(current, target)?.mapTo(mutableSetOf()) { it.square }
+
+/**
+ * A posição inicial que o jogador está montando: normal (brancas na fileira 1) ou girada (pretas na fileira 1),
+ * a que estiver mais perto de [current]. Empate fica com a normal.
+ */
+fun nearestStartingPlacement(current: String): String {
+    val normal = ChessGame.STARTING_PLACEMENT
+    val rotated = rotatePlacement180(normal)
+    val toNormal = differingSquares(current, normal)?.size ?: Int.MAX_VALUE
+    val toRotated = differingSquares(current, rotated)?.size ?: Int.MAX_VALUE
+    return if (toRotated < toNormal) rotated else normal
 }
 
 private fun validMatrix(m: List<List<String>>) = m.size == 8 && m.all { it.size == 8 }
