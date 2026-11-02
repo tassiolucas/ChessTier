@@ -65,7 +65,9 @@ jobs:
               return;
             }
 
-            const gql = getOctokit(token).graphql;
+            // REST usa o GITHUB_TOKEN padrão (github.rest); o GraphQL de Projects usa o PROJECT_TOKEN.
+            const gql = (query, vars = {}) =>
+              github.graphql(query, { ...vars, headers: { authorization: `token ${token}` } });
 
             const COLUMN_BY_LABEL = {
               'status:doing': 'Doing',
@@ -102,7 +104,8 @@ jobs:
               }
               throw new Error(
                 `Projeto #${number} de "${owner}" não encontrado. Confira PROJECT_NUMBER e ` +
-                'se o PROJECT_TOKEN tem acesso a Projects.'
+                'se o PROJECT_TOKEN tem acesso a Projects. PROJECT_NUMBER é o número do PROJETO ' +
+                '(final da URL do board, ex.: .../projects/3), não o ID do repositório.'
               );
             }
 
