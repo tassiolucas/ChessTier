@@ -1,0 +1,181 @@
+# Sincroniza as labels status:* das issues com a coluna (campo "Status") do
+# GitHub Projects (v2). As labels são a fonte da verdade; o board só reflete.
+#
+#   status:todo    -> To do
+#   status:doing   -> Doing
+#   status:blocked -> Blocked
+#   status:review  -> Review
+#   issue fechada  -> Done
+#   aberta sem label status:* -> To do
+#
+# Configuração única (Settings > Secrets and variables > Actions do repositório):
+#   - Secret   PROJECT_TOKEN   : token pessoal com acesso de leitura/escrita a Projects
+#                                (classic: escopo "project"; fine-grained: permissão
+#                                de conta "Projects: Read and write"). O GITHUB_TOKEN
+#                                padrão NÃO consegue editar projetos de usuário.
+#   - Variable PROJECT_NUMBER  : número do projeto (o número no final da URL
+#                                github.com/users/<dono>/projects/<N>).
+#   - Variable PROJECT_OWNER   : opcional; padrão = dono do repositório.
+# O campo "Status" do projeto precisa ter as opções: To do, Doing, Blocked, Review, Done.
+#
+# Para alinhar issues já existentes: Actions > "Sincronizar board com labels" >
+# Run workflow (deixe o número vazio para sincronizar todas).
+
+name: Sincronizar board com labels
+
+on:
+  issues:
+    types: [opened, reopened, closed, labeled, unlabeled]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: "Número da issue (vazio = todas)"
+        required: false
+
+permissions:
+  contents: read
+  issues: read
+
+# Uma execução por vez por issue, para a última troca de label sempre vencer.
+concurrency:
+  group: board-sync-${{ github.event.issue.number || 'manual' }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          PROJECT_NUMBER: ${{ vars.PROJECT_NUMBER }}
+          PROJECT_OWNER: ${{ vars.PROJECT_OWNER || github.repository_owner }}
+          INPUT_ISSUE: ${{ github.event.inputs.issue_number }}
+        with:
+          script: |
+            const token = process.env.PROJECT_TOKEN;
+            const number = parseInt(process.env.PROJECT_NUMBER, 10);
+            const owner = process.env.PROJECT_OWNER;
+
+            if (!token || !number) {
+              core.setFailed(
+                'Configure o secret PROJECT_TOKEN e a variável PROJECT_NUMBER ' +
+                '(veja o cabeçalho de .github/workflows/sync-board.yml).'
+              );
+              return;
+            }
+
+            const gql = getOctokit(token).graphql;
+
+            const COLUMN_BY_LABEL = {
+              'status:doing': 'Doing',
+              'status:review': 'Review',
+              'status:blocked': 'Blocked',
+              'status:todo': 'To do',
+            };
+            // Se por engano houver mais de uma label status:*, vale a mais avançada.
+            const PRIORITY = ['status:doing', 'status:review', 'status:blocked', 'status:todo'];
+            const norm = (s) => String(s).toLowerCase().replace(/[^a-z]/g, '');
+
+            async function loadProject() {
+              const body = `
+                id
+                title
+                fields(first: 50) {
+                  nodes {
+                    ... on ProjectV2SingleSelectField { id name options { id name } }
+                  }
+                }`;
+              for (const type of ['user', 'organization']) {
+                try {
+                  const r = await gql(
+                    `query($login: String!, $n: Int!) {
+                       ${type}(login: $login) { projectV2(number: $n) { ${body} } }
+                     }`,
+                    { login: owner, n: number }
+                  );
+                  const p = r[type] && r[type].projectV2;
+                  if (p) return p;
+                } catch (e) {
+                  core.info(`Busca como ${type} falhou: ${e.message}`);
+                }
+              }
+              throw new Error(
+                `Projeto #${number} de "${owner}" não encontrado. Confira PROJECT_NUMBER e ` +
+                'se o PROJECT_TOKEN tem acesso a Projects.'
+              );
+            }
+
+            const project = await loadProject();
+            const statusField = project.fields.nodes.find(
+              (f) => f && f.name === 'Status' && Array.isArray(f.options)
+            );
+            if (!statusField) {
+              core.setFailed(`O projeto "${project.title}" não tem um campo "Status" (single select).`);
+              return;
+            }
+
+            function optionFor(columnName) {
+              return statusField.options.find((o) => norm(o.name) === norm(columnName));
+            }
+
+            async function syncIssue(issue) {
+              if (issue.pull_request) return;
+
+              const labels = issue.labels.map((l) => (typeof l === 'string' ? l : l.name));
+              let column;
+              if (issue.state === 'closed') {
+                column = 'Done';
+              } else {
+                const hit = PRIORITY.find((l) => labels.includes(l));
+                column = hit ? COLUMN_BY_LABEL[hit] : 'To do';
+              }
+
+              const option = optionFor(column);
+              if (!option) {
+                const have = statusField.options.map((o) => o.name).join(', ');
+                core.setFailed(`Coluna "${column}" não existe no campo Status. Opções atuais: ${have}`);
+                return;
+              }
+
+              // addProjectV2ItemById é idempotente: se a issue já está no projeto, devolve o item existente.
+              const added = await gql(
+                `mutation($p: ID!, $c: ID!) {
+                   addProjectV2ItemById(input: { projectId: $p, contentId: $c }) { item { id } }
+                 }`,
+                { p: project.id, c: issue.node_id }
+              );
+              const itemId = added.addProjectV2ItemById.item.id;
+
+              await gql(
+                `mutation($p: ID!, $i: ID!, $f: ID!, $o: String!) {
+                   updateProjectV2ItemFieldValue(input: {
+                     projectId: $p, itemId: $i, fieldId: $f,
+                     value: { singleSelectOptionId: $o }
+                   }) { projectV2Item { id } }
+                 }`,
+                { p: project.id, i: itemId, f: statusField.id, o: option.id }
+              );
+
+              core.info(`#${issue.number} "${issue.title}" -> ${column}`);
+            }
+
+            const { owner: repoOwner, repo } = context.repo;
+
+            if (context.eventName === 'issues') {
+              // Relê a issue na API: se duas trocas de label chegarem juntas, vale o estado atual.
+              const { data } = await github.rest.issues.get({
+                owner: repoOwner, repo, issue_number: context.payload.issue.number,
+              });
+              await syncIssue(data);
+            } else if (process.env.INPUT_ISSUE) {
+              const { data } = await github.rest.issues.get({
+                owner: repoOwner, repo, issue_number: parseInt(process.env.INPUT_ISSUE, 10),
+              });
+              await syncIssue(data);
+            } else {
+              const all = await github.paginate(github.rest.issues.listForRepo, {
+                owner: repoOwner, repo, state: 'all', per_page: 100,
+              });
+              for (const issue of all) await syncIssue(issue);
+            }
