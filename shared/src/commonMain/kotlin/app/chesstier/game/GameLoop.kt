@@ -82,6 +82,9 @@ class GameLoop(
     /** Depois de desfazer no tabuleiro físico: posição que as peças precisam voltar a ter. */
     private var syncTarget: String? = null
     private var lastWarnedPlacement: String? = null
+
+    /** LEDs mostrando o que corrigir depois de um lance errado no tabuleiro físico. */
+    private var correcting = false
     private var settleJob: Job? = null
     private var closed = false
     var result: String? = null
@@ -120,6 +123,7 @@ class GameLoop(
             history.clear()
             syncTarget = null
             lastWarnedPlacement = null
+            correcting = false
             result = null
             resultReason = null
         }
@@ -177,6 +181,7 @@ class GameLoop(
             pendingEngineMove = null
             pendingEnginePlacement = null
             lastWarnedPlacement = null
+            correcting = false
             this.result = null
             this.resultReason = null
             val ended = result != null || checkGameEnd()
@@ -275,6 +280,8 @@ class GameLoop(
         val warnings = mutableListOf<Pair<String, String>>()
 
         var syncDone = false
+        /** Casas (no referencial do jogo) para acender; vazio apaga; null não mexe. */
+        var leds: Set<String>? = null
         mutex.withLock {
             val target = syncTarget
             if (target != null) {
@@ -292,6 +299,7 @@ class GameLoop(
             if (pendingMove != null && pendingPlacement != null) {
                 when {
                     placement == pendingPlacement -> {
+                        correcting = false
                         history += game.copy()
                         game.applyMove(pendingMove)
                         lastPlacement = placement
@@ -301,10 +309,20 @@ class GameLoop(
                         finished = checkGameEnd()
                         engineDone = true
                     }
-                    placement == lastPlacement || isPartialTransition(lastPlacement, placement, pendingPlacement) -> {}
-                    else -> if (warnOnce(placement)) {
-                        warnings += "engine_move_mismatch" to
-                            "Posição diferente da esperada. Mova ${pendingMove.from} para ${pendingMove.to}."
+                    placement == lastPlacement || isPartialTransition(lastPlacement, placement, pendingPlacement) -> {
+                        if (correcting) {
+                            // Desfez o erro: volta a mostrar o lance pedido.
+                            leds = differingSquares(lastPlacement, pendingPlacement).orEmpty()
+                            correcting = false
+                        }
+                    }
+                    else -> {
+                        leds = differingSquares(placement, pendingPlacement).orEmpty()
+                        correcting = true
+                        if (warnOnce(placement)) {
+                            warnings += "engine_move_mismatch" to
+                                "Posição diferente da esperada. Mova ${pendingMove.from} para ${pendingMove.to}."
+                        }
                     }
                 }
                 return@withLock
@@ -312,6 +330,10 @@ class GameLoop(
 
             if (placement == lastPlacement) {
                 lastWarnedPlacement = null
+                if (correcting) {
+                    leds = emptySet()
+                    correcting = false
+                }
                 return@withLock
             }
 
@@ -332,6 +354,10 @@ class GameLoop(
                     schedule(ambiguityGraceMs) { process(placement, graceElapsed = true) }
                 }
                 exact != null -> {
+                    if (correcting) {
+                        leds = emptySet()
+                        correcting = false
+                    }
                     recordMove(exact)
                     lastPlacement = placement
                     lastWarnedPlacement = null
@@ -339,13 +365,24 @@ class GameLoop(
                     finished = checkGameEnd()
                     if (!finished) phase = GamePhase.WAITING_ENGINE
                 }
-                partialOfOther || isOnlyLifted(lastPlacement, placement) -> {}
-                warnOnce(placement) -> {
-                    warnings += "placement_unrecognized" to "Esse lance não é legal. Volte a peça."
+                partialOfOther || isOnlyLifted(lastPlacement, placement) -> {
+                    // Peça errada levantada: fica acesa só a casa para onde ela volta.
+                    if (correcting) leds = differingSquares(placement, lastPlacement).orEmpty()
+                }
+                else -> {
+                    // Casa errada e casa de onde a peça saiu, como no app do Chessnut.
+                    leds = differingSquares(placement, lastPlacement).orEmpty()
+                    correcting = true
+                    if (warnOnce(placement)) {
+                        warnings += "placement_unrecognized" to "Esse lance não é legal. Volte a peça para a casa acesa."
+                    }
                 }
             }
         }
 
+        leds?.let { squares ->
+            if (squares.isEmpty()) board.clearLeds() else board.setLeds(squares.mapTo(mutableSetOf(), ::toProtocol))
+        }
         if (syncDone) {
             board.clearLeds()
             val engineTurn = mutex.withLock { phase == GamePhase.WAITING_ENGINE && !isUserTurn(game) }
@@ -471,6 +508,7 @@ class GameLoop(
             if (!undoneUserMove) return false
             lastPlacement = game.placement
             lastWarnedPlacement = null
+            correcting = false
             phase = GamePhase.WAITING_USER
             result = null
             resultReason = null
