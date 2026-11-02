@@ -4,6 +4,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -15,6 +17,12 @@ interface ProgressRepository {
     suspend fun recentGames(limit: Int = 10): List<GameRecord>
     suspend fun addCoachNote(kind: String, content: String)
     suspend fun recentNotes(limit: Int = 10): List<Pair<String, String>>
+
+    /** Quantas vezes o jogador executou cada conceito (id do conceito -> usos); base dos selos (#10) e da #11. */
+    suspend fun conceptUses(): Map<String, Int> = emptyMap()
+
+    /** Conta mais um uso do conceito e devolve o total depois de contar (1 = primeira vez). */
+    suspend fun recordConceptUse(conceptId: String): Int = 1
 }
 
 @Serializable
@@ -34,6 +42,8 @@ class LocalProgressRepository(
         (load(KEY_GAMES, ListSerializer(GameRecord.serializer())) ?: emptyList()).toMutableList()
     private val notes: MutableList<CoachNote> =
         (load(KEY_NOTES, ListSerializer(CoachNote.serializer())) ?: emptyList()).toMutableList()
+    private val uses: MutableMap<String, Int> =
+        (load(KEY_CONCEPTS, MapSerializer(String.serializer(), Int.serializer())) ?: emptyMap()).toMutableMap()
 
     override suspend fun getProfile(): PlayerProfile = mutex.withLock { profile }
 
@@ -61,6 +71,15 @@ class LocalProgressRepository(
     override suspend fun recentNotes(limit: Int): List<Pair<String, String>> =
         mutex.withLock { notes.take(limit).map { it.kind to it.content } }
 
+    override suspend fun conceptUses(): Map<String, Int> = mutex.withLock { uses.toMap() }
+
+    override suspend fun recordConceptUse(conceptId: String): Int = mutex.withLock {
+        val total = (uses[conceptId] ?: 0) + 1
+        uses[conceptId] = total
+        store.putString(KEY_CONCEPTS, json.encodeToString(MapSerializer(String.serializer(), Int.serializer()), uses))
+        total
+    }
+
     private fun <T> load(key: String, serializer: kotlinx.serialization.KSerializer<T>): T? =
         store.getString(key)?.let { raw -> runCatching { json.decodeFromString(serializer, raw) }.getOrNull() }
 
@@ -68,6 +87,7 @@ class LocalProgressRepository(
         const val KEY_PROFILE = "profile.v1"
         const val KEY_GAMES = "games.v1"
         const val KEY_NOTES = "notes.v1"
+        const val KEY_CONCEPTS = "concepts.v1"
     }
 }
 

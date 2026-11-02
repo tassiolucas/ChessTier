@@ -5,6 +5,8 @@ import app.chesstier.analysis.AnalysisQueue
 import app.chesstier.analysis.MaterialAnalysisEngine
 import app.chesstier.analysis.MoveAnalysis
 import app.chesstier.analysis.platformAnalysisEngine
+import app.chesstier.badge.BadgeEvent
+import app.chesstier.badge.BadgePolicy
 import app.chesstier.insight.InsightBuilder
 import app.chesstier.coach.CoachPersonas
 import app.chesstier.coach.director.BasicCoachWriter
@@ -121,6 +123,9 @@ class TrainingFacade(
     /** Cada [MoveInsight] novo, assim que fica pronto (o diretor de fala consome isto). */
     val moveInsight: SharedFlow<MoveInsight> = MutableSharedFlow(extraBufferCapacity = 16)
 
+    /** Selo do jogador por lance (no máximo um): conceito premiável executado num lance que não é erro. */
+    val badges: SharedFlow<BadgeEvent> = MutableSharedFlow(extraBufferCapacity = 16)
+
     /** Nome do motor de análise em uso (para log/diagnóstico). */
     val analysisEngineName: String get() = analysis.engineName
 
@@ -148,8 +153,17 @@ class TrainingFacade(
                 (if (insight.missed.isNotEmpty()) " | faltou: ${insight.missed.joinToString { it.concept.id }}" else ""))
             (moveInsight as MutableSharedFlow).emit(insight)
             if (_moves.value.size < insight.ply) return
+            awardBadge(insight)
             speak(director.onMove(insight))
         }
+    }
+
+    private suspend fun awardBadge(insight: MoveInsight) {
+        val hit = BadgePolicy.pick(insight) ?: return
+        runCatching {
+            val total = progress.recordConceptUse(hit.concept.id)
+            (badges as MutableSharedFlow).emit(BadgeEvent(hit.concept.id, insight.to, firstTime = total <= 1, ply = insight.ply))
+        }.onFailure { logError("Falha ao registrar o selo", it) }
     }
 
     private fun resetAnalyses(keepPlies: Int = 0) {

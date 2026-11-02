@@ -3,6 +3,7 @@ package app.chesstier.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,6 +36,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.chesstier.TrainingFacade
+import app.chesstier.badge.BadgeEvent
+import app.chesstier.glossary.Glossary
 import app.chesstier.board.BoardPhase
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
@@ -51,6 +54,8 @@ fun PlayScreen(
     onConnectBoard: () -> Unit,
     showIntro: Boolean,
     onIntroDismissed: () -> Unit,
+    /** "Ver aula" no glossário: leva à aba Aulas (recebe o id da aula relacionada). */
+    onOpenLesson: (lessonId: String) -> Unit = {},
 ) {
     val feed by facade.coachFeed.collectAsState()
     val prompt by facade.prompt.collectAsState()
@@ -68,6 +73,9 @@ fun PlayScreen(
     val scope = rememberCoroutineScope()
 
     var menuOpen by remember { mutableStateOf(false) }
+    var glossaryTerm by remember { mutableStateOf<String?>(null) }
+    var badge by remember { mutableStateOf<BadgeEvent?>(null) }
+    LaunchedEffect(facade) { facade.badges.collect { badge = it } }
 
     // Abre Jogar com a última partida (ou a posição inicial, nunca vazio).
     LaunchedEffect(Unit) { facade.restoreLastSession() }
@@ -132,22 +140,40 @@ fun PlayScreen(
                         onClick = { if (link.phase != BoardPhase.Connected) onConnectBoard() },
                     )
                 }
-                CoachFeed(feed, Modifier.weight(1f).fillMaxHeight())
+                CoachFeed(feed, Modifier.weight(1f).fillMaxHeight(), onTermClick = { glossaryTerm = it })
             }
             Spacer(Modifier.height(10.dp))
-            ChessBoardView(
-                placement = placement,
-                userColor = userColor,
-                orientation = orientation,
-                highlight = highlight,
-                checkSquare = checkSquare,
-                interaction = interaction,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            Box(Modifier.fillMaxWidth()) {
+                ChessBoardView(
+                    placement = placement,
+                    userColor = userColor,
+                    orientation = orientation,
+                    highlight = highlight,
+                    checkSquare = checkSquare,
+                    interaction = interaction,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                // Selo de conceito por cima do tabuleiro; não captura toques.
+                ConceptBadgeOverlay(
+                    event = badge,
+                    flip = userColor == PlayerColor.BLACK,
+                    modifier = Modifier.matchParentSize(),
+                    onFinished = { badge = null },
+                )
+            }
             Spacer(Modifier.height(6.dp))
         }
     }
 
+    glossaryTerm?.let { term ->
+        Glossary.find(term)?.let { entry ->
+            GlossaryCard(
+                entry = entry,
+                onDismiss = { glossaryTerm = null },
+                onOpenLesson = { glossaryTerm = null; onOpenLesson(it) },
+            )
+        }
+    }
     if (menuOpen) {
         GameMenu(
             facade = facade,

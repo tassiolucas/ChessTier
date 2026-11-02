@@ -1,0 +1,137 @@
+package app.chesstier.glossary
+
+import app.chesstier.insight.Concept
+
+/**
+ * Verbete do glossário. [term] é a forma de busca (minúscula); as falas do coach marcam
+ * `[[termo]]` e a UI abre o verbete com [Glossary.find].
+ */
+data class GlossaryEntry(
+    val term: String,
+    /** Título do cartão (com maiúscula inicial). */
+    val title: String,
+    /** Definição curta, em pt-BR, de no máximo três frases. */
+    val definition: String,
+    /** Conceito relacionado (selos e árvore de conhecimentos). */
+    val concept: Concept? = null,
+    /** Outras formas em que o termo aparece nas falas. */
+    val aliases: List<String> = emptyList(),
+) {
+    /** Id da aula relacionada (vazio quando não há). */
+    val lessonId: String get() = concept?.lesson.orEmpty()
+}
+
+/** Glossário offline, em código: cada termo do banco de frases e de [Concept.term] tem verbete. */
+object Glossary {
+    val entries: List<GlossaryEntry> = listOf(
+        GlossaryEntry(
+            "centro", "Centro",
+            "As quatro casas do meio do tabuleiro: d4, e4, d5 e e5. Peças e peões ali controlam mais casas e chegam depressa a qualquer lado.",
+            Concept.CONTROLS_CENTER,
+        ),
+        GlossaryEntry(
+            "desenvolver", "Desenvolver",
+            "Tirar cavalos e bispos da fila de trás e levá-los a casas ativas. Quanto antes as peças menores entram em jogo, melhor.",
+            Concept.DEVELOPS_MINOR,
+        ),
+        GlossaryEntry(
+            "roque", "Roque",
+            "Lance especial que põe o rei em segurança e a torre em jogo de uma vez. Só vale se nem o rei nem a torre se mexeram e não há peças entre eles.",
+            Concept.CASTLES,
+        ),
+        GlossaryEntry(
+            "dama cedo", "Dama cedo",
+            "Sair com a dama logo no começo costuma custar tempo: o adversário a ataca com peças menores enquanto desenvolve. Primeiro cavalos e bispos.",
+            Concept.EARLY_QUEEN,
+        ),
+        GlossaryEntry(
+            "tempo", "Tempo",
+            "Cada lance é um tempo. Mexer a mesma peça duas vezes na abertura, sem motivo, deixa as outras atrasadas e dá vantagem ao adversário.",
+            Concept.SAME_PIECE_TWICE,
+        ),
+        GlossaryEntry(
+            "teoria", "Teoria",
+            "Sequências de lances testadas por séculos de partidas. Seguir a teoria na abertura leva a posições equilibradas e conhecidas.",
+            Concept.BOOK_OPENING,
+        ),
+        GlossaryEntry(
+            "peça solta", "Peça solta",
+            "Peça sem nenhuma defesa: se for atacada, pode ser capturada de graça. Antes de cada lance, confira se alguma peça, sua ou do adversário, está solta.",
+            Concept.CAPTURES_HANGING,
+            aliases = listOf("peças soltas", "peça pendurada"),
+        ),
+        GlossaryEntry(
+            "garfo", "Garfo",
+            "Um único lance que ataca duas ou mais peças ao mesmo tempo. O adversário só consegue salvar uma. Os cavalos são ótimos nisso.",
+            Concept.FORK,
+        ),
+        GlossaryEntry(
+            "cravada", "Cravada",
+            "Uma peça não pode sair do lugar porque deixaria outra, mais valiosa, exposta atrás dela. Se a de trás é o rei, a cravada é absoluta.",
+            Concept.PIN,
+        ),
+        GlossaryEntry(
+            "espeto", "Espeto",
+            "O contrário da cravada: a peça valiosa é atacada primeiro e, quando sai do caminho, deixa outra atrás dela cair.",
+            Concept.SKEWER,
+        ),
+        GlossaryEntry(
+            "ataque descoberto", "Ataque descoberto",
+            "Mover uma peça para abrir a linha de outra, que passa a atacar. Se a peça que andou também ameaça algo, são dois ataques num lance só.",
+            Concept.DISCOVERED_ATTACK,
+        ),
+        GlossaryEntry(
+            "xeque", "Xeque",
+            "Ataque direto ao rei. É preciso sair dele no mesmo lance: mover o rei, capturar quem dá o xeque ou pôr uma peça no meio.",
+            Concept.CHECK,
+        ),
+        GlossaryEntry(
+            "xeque-mate", "Xeque-mate",
+            "Xeque sem defesa possível: o rei não escapa, ninguém captura o atacante e nenhuma peça se interpõe. A partida termina.",
+            Concept.CHECKMATE,
+            aliases = listOf("mate"),
+        ),
+        GlossaryEntry(
+            "ameaça de mate", "Ameaça de mate",
+            "Lance que, se não for respondido, dá xeque-mate no próximo. Quem sofre a ameaça precisa se defender na hora.",
+            Concept.MATE_THREAT,
+        ),
+        GlossaryEntry(
+            "peões dobrados", "Peões dobrados",
+            "Dois peões do mesmo lado na mesma coluna. Costumam ser fracos: um não protege o outro e a estrutura perde mobilidade.",
+            Concept.DOUBLED_PAWN_CREATED,
+            aliases = listOf("dobrados", "peão dobrado"),
+        ),
+        GlossaryEntry(
+            "peão passado", "Peão passado",
+            "Peão sem peões adversários à frente, na sua coluna e nas vizinhas. Nenhum peão o para, por isso ele vale ouro nos finais.",
+            Concept.PASSED_PAWN_PUSH,
+        ),
+        GlossaryEntry(
+            "rei ativo", "Rei ativo",
+            "No final, com poucas peças, o rei deixa de correr perigo e vira peça de ataque. Leve-o ao centro e perto dos peões.",
+            Concept.KING_ACTIVATION,
+        ),
+        GlossaryEntry(
+            "coluna aberta", "Coluna aberta",
+            "Coluna sem nenhum peão. As torres adoram: dali chegam ao campo adversário e criam pressão.",
+            Concept.ROOK_OPEN_FILE,
+        ),
+        GlossaryEntry(
+            "trocar peças", "Trocar peças",
+            "Quando você está na frente em material, trocar peças ajuda: com menos peças, a vantagem pesa mais e o adversário tem menos recursos.",
+            Concept.TRADES_WHEN_AHEAD,
+        ),
+    )
+
+    private val index: Map<String, GlossaryEntry> =
+        entries.flatMap { e -> (listOf(e.term) + e.aliases).map { normalize(it) to e } }.toMap()
+
+    fun normalize(term: String): String = term.trim().lowercase()
+
+    /** Verbete de um termo como aparece na fala (qualquer caixa), ou null. */
+    fun find(term: String): GlossaryEntry? = index[normalize(term)]
+
+    /** Verbete do conceito (pelo [Concept.term]). */
+    fun forConcept(concept: Concept): GlossaryEntry? = find(concept.term)
+}
