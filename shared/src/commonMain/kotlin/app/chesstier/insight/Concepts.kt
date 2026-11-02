@@ -1,0 +1,82 @@
+package app.chesstier.insight
+
+import app.chesstier.analysis.MoveQuality
+import app.chesstier.analysis.Side
+import app.chesstier.coach.CoachPhase
+
+/**
+ * Catálogo de conceitos. O [id] é estável: vai para o Firestore, para os selos (#10)
+ * e para a árvore de conhecimentos (#11). Não renomeie ids já publicados.
+ */
+enum class Concept(
+    val id: String,
+    val displayName: String,
+    /** Termo do glossário (sublinhado nas falas, #10). */
+    val term: String,
+    /** Aula relacionada (id da aula; vazio enquanto as Aulas não existem). */
+    val lesson: String,
+    val category: Category,
+    /** Peso base para ordenar a relevância. */
+    val weight: Int,
+) {
+    DEVELOPS_MINOR("develops_minor", "Desenvolver peças menores", "desenvolver", "abertura-desenvolvimento", Category.OPENING, 35),
+    CONTROLS_CENTER("controls_center", "Controlar o centro", "centro", "abertura-centro", Category.OPENING, 30),
+    CASTLES("castles", "Rocar", "roque", "abertura-roque", Category.OPENING, 40),
+    EARLY_QUEEN("early_queen", "Dama cedo demais", "dama cedo", "abertura-dama-cedo", Category.OPENING, 25),
+    SAME_PIECE_TWICE("same_piece_twice", "Mesma peça duas vezes", "tempo", "abertura-tempo", Category.OPENING, 25),
+    BOOK_OPENING("book_opening", "Lance de teoria", "teoria", "abertura-teoria", Category.OPENING, 20),
+
+    CAPTURES_HANGING("captures_hanging", "Capturar peça solta", "peça solta", "tatica-pecas-soltas", Category.TACTIC, 80),
+    HANGS_PIECE("hangs_piece", "Deixar peça solta", "peça solta", "tatica-pecas-soltas", Category.TACTIC, 90),
+    MISSED_HANGING("missed_hanging", "Peça solta não capturada", "peça solta", "tatica-pecas-soltas", Category.TACTIC, 70),
+    FORK("fork", "Garfo", "garfo", "tatica-garfo", Category.TACTIC, 75),
+    PIN("pin", "Cravada", "cravada", "tatica-cravada", Category.TACTIC, 60),
+    SKEWER("skewer", "Espeto", "espeto", "tatica-espeto", Category.TACTIC, 65),
+    DISCOVERED_ATTACK("discovered_attack", "Ataque descoberto", "ataque descoberto", "tatica-descoberto", Category.TACTIC, 60),
+    CHECK("check", "Xeque", "xeque", "regras-xeque", Category.TACTIC, 30),
+    MATE_THREAT("mate_threat", "Ameaça de mate", "ameaça de mate", "tatica-mate", Category.TACTIC, 70),
+    CHECKMATE("checkmate", "Xeque-mate", "xeque-mate", "tatica-mate", Category.TACTIC, 100),
+
+    DOUBLED_PAWN_CREATED("doubled_pawn_created", "Peões dobrados", "peões dobrados", "estrutura-peoes", Category.STRUCTURE, 20),
+    PASSED_PAWN_PUSH("passed_pawn_push", "Avançar peão passado", "peão passado", "final-peao-passado", Category.ENDGAME, 40),
+    KING_ACTIVATION("king_activation", "Ativar o rei no final", "rei ativo", "final-rei-ativo", Category.ENDGAME, 35),
+    ROOK_OPEN_FILE("rook_open_file", "Torre na coluna aberta", "coluna aberta", "meio-coluna-aberta", Category.STRUCTURE, 35),
+    TRADES_WHEN_AHEAD("trades_when_ahead", "Trocar quando está na frente", "trocar peças", "final-trocas", Category.STRUCTURE, 30),
+    ;
+
+    enum class Category { OPENING, TACTIC, STRUCTURE, ENDGAME }
+
+    companion object {
+        fun byId(id: String): Concept? = entries.firstOrNull { it.id == id }
+    }
+}
+
+data class ConceptHit(
+    val concept: Concept,
+    val squares: List<String> = emptyList(),
+    val pieces: List<PieceType> = emptyList(),
+    val weight: Int = concept.weight,
+    /** Detalhe factual opcional (ex.: nome da abertura). Nunca uma frase do coach. */
+    val detail: String? = null,
+)
+
+/** Fatos de um lance, sem texto: o redator (#6) transforma isto em fala. */
+data class MoveInsight(
+    val ply: Int,
+    val mover: Side,
+    val isPlayer: Boolean,
+    val piece: PieceType,
+    val from: String,
+    val to: String,
+    val san: String,
+    val quality: MoveQuality,
+    /** Ordenados por relevância (maior peso primeiro). */
+    val concepts: List<ConceptHit>,
+    /** O que existia e não foi feito (ex.: peça solta não capturada). */
+    val missed: List<ConceptHit>,
+    /** Linha que pune o lance (UCI), para a seta do momento de ensino (#7). */
+    val refutation: List<String>?,
+    val phase: CoachPhase,
+) {
+    fun has(concept: Concept): Boolean = concepts.any { it.concept == concept }
+}

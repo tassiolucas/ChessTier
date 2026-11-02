@@ -5,6 +5,8 @@ import app.chesstier.analysis.AnalysisQueue
 import app.chesstier.analysis.MaterialAnalysisEngine
 import app.chesstier.analysis.MoveAnalysis
 import app.chesstier.analysis.platformAnalysisEngine
+import app.chesstier.insight.InsightBuilder
+import app.chesstier.insight.MoveInsight
 import app.chesstier.board.BatteryInfo
 import app.chesstier.board.BoardLink
 import app.chesstier.board.ChessnutBoard
@@ -76,6 +78,13 @@ class TrainingFacade(
     /** Cada análise nova, assim que fica pronta (o coach consome isto). */
     val moveAnalysis: SharedFlow<MoveAnalysis> = MutableSharedFlow(extraBufferCapacity = 16)
 
+    /** Fatos de cada lance (conceitos, o que faltou, refutação), na ordem dos lances. */
+    private val _insights = MutableStateFlow<List<MoveInsight>>(emptyList())
+    val insights: StateFlow<List<MoveInsight>> = _insights
+
+    /** Cada [MoveInsight] novo, assim que fica pronto (o diretor de fala consome isto). */
+    val moveInsight: SharedFlow<MoveInsight> = MutableSharedFlow(extraBufferCapacity = 16)
+
     /** Nome do motor de análise em uso (para log/diagnóstico). */
     val analysisEngineName: String get() = analysis.engineName
 
@@ -90,12 +99,21 @@ class TrainingFacade(
             _analyses.update { current -> (current.filter { it.ply != result.ply } + result).sortedBy { it.ply } }
             logInfo("Análise [${analysis.engineName}] ${result.summary()}")
             (moveAnalysis as MutableSharedFlow).emit(result)
+            val isPlayer = _userColor.value?.let { (it == PlayerColor.WHITE) == (result.mover == app.chesstier.analysis.Side.WHITE) } ?: true
+            val insight = runCatching { InsightBuilder.build(result, isPlayer, moves.take(result.ply)) }
+                .onFailure { logError("Falha nos detectores", it) }
+                .getOrNull() ?: return@launch
+            _insights.update { current -> (current.filter { it.ply != insight.ply } + insight).sortedBy { it.ply } }
+            logInfo("Conceitos ${insight.ply}. ${insight.san}: ${insight.concepts.joinToString { it.concept.id }}" +
+                (if (insight.missed.isNotEmpty()) " | faltou: ${insight.missed.joinToString { it.concept.id }}" else ""))
+            (moveInsight as MutableSharedFlow).emit(insight)
         }
     }
 
     private fun resetAnalyses(keepPlies: Int = 0) {
         analysis.invalidate()
         _analyses.value = _analyses.value.filter { it.ply <= keepPlies }
+        _insights.value = _insights.value.filter { it.ply <= keepPlies }
     }
 
     private var loop: GameLoop? = null
