@@ -27,14 +27,20 @@ import app.chesstier.engine.opponentSettings
 import app.chesstier.chess.BoardOrientation
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.detectStartingOrientation
+import app.chesstier.chess.differingSquares
+import app.chesstier.chess.nearestStartingPlacement
 import app.chesstier.game.GameEvent
 import app.chesstier.game.GameLoop
 import app.chesstier.game.GameOutcome
+import app.chesstier.game.GamePhase
 import app.chesstier.game.PlayerColor
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import app.chesstier.platform.currentTimeMillis
 import app.chesstier.platform.isoTimestamp
 import app.chesstier.platform.pgnDate
@@ -138,8 +144,35 @@ class TrainingFacade(
         }
     }
 
+    /** Chessnut conectado e já mandando a posição. */
+    private val physicalReady: Boolean
+        get() = board !is MockChessnutBoard && board.connected.value && board.lastPlacement.value != null
+
+    /** Uma troca de tabuleiro por vez: abrir Jogar, nova partida, Chessnut conectando ou caindo. */
+    private val boardSwitch = Mutex()
+
+    /** Último estado visto do Chessnut; a observação só reage a mudanças. Escrito só pelo coletor. */
+    private var boardWasReady = physicalReady
+
+    /** Sem partida em andamento, os LEDs mostram o que falta para a posição inicial. */
+    private var guidingSetup = false
+    private var setupIncomplete = false
+
+    /** O Chessnut conectou com o motor pensando na tela: a partida passa para o tabuleiro quando a vez voltar. */
+    private var pendingBoardSwitch = false
+
     init {
         useBoard(board)
+        if (board !is MockChessnutBoard) {
+            scope.launch {
+                combine(board.connected, board.lastPlacement) { connected, raw -> connected && raw != null }
+                    .collect { ready ->
+                        if (ready == boardWasReady) return@collect
+                        boardWasReady = ready
+                        if (ready) onBoardReady() else onBoardLost()
+                    }
+            }
+        }
     }
 
     private var initialized = false
@@ -160,41 +193,33 @@ class TrainingFacade(
      * Retoma a última partida salva (chamado ao abrir Jogar; idempotente).
      * Sem sessão ou com sessão ilegível, deixa a posição inicial desenhada.
      */
-    suspend fun restoreLastSession() {
-        if (restoreAttempted || loop != null) return
+    suspend fun restoreLastSession() = boardSwitch.withLock {
+        if (restoreAttempted || loop != null) return@withLock
         restoreAttempted = true
         val session = sessions.load()
         if (session == null) {
             sessions.clear()
-            return
+            if (physicalReady) guideToStartingPosition()
+            return@withLock
         }
         val color = PlayerColor.valueOf(session.userColor)
         val orientation = runCatching { BoardOrientation.valueOf(session.orientation) }.getOrDefault(BoardOrientation.Normal)
-        val game = SessionRepository.replay(session) ?: return
+        val game = SessionRepository.replay(session) ?: return@withLock
         _userColor.value = color
         _orientation.value = orientation
         _fen.value = game.fen()
         _highlight.value = session.movesUci.lastOrNull()?.let(::highlightFromUci)
         currentOpponentElo = session.engineElo
-        val physicalReady = board !is MockChessnutBoard && board.connected.value && board.lastPlacement.value != null
         if (session.finished) {
-            screenBoard.connect()
-            useBoard(if (physicalReady) board else screenBoard)
-            screenBoard.setPlacementQuiet(displayPlacementFromFen())
-            _placement.value = displayPlacementFromFen()
+            // A posição final fica na tela mesmo com o Chessnut conectado; o tabuleiro físico vai para a próxima.
+            showOnScreen()
             _moves.value = sanList(session.movesUci)
             _gameActive.value = false
             _gameOver.value = GameOutcome(session.result ?: "*", session.resultReason)
             _prompt.value = "Última partida terminada (${session.result ?: "*"}). Escolha a cor e começamos outra."
             say(_prompt.value)
-            return
-        }
-        if (physicalReady) {
-            useBoard(board)
-        } else {
-            screenBoard.connect()
-            screenBoard.clearLeds()
-            useBoard(screenBoard)
+            if (physicalReady) guideToStartingPosition()
+            return@withLock
         }
         engine.setStatusListener { _prompt.value = it }
         try {
@@ -202,11 +227,27 @@ class TrainingFacade(
         } catch (error: Exception) {
             logError("Falha ao iniciar oponente na retomada", error)
             _prompt.value = error.message ?: "Não foi possível iniciar o oponente."
-            return
+            return@withLock
         }
         _gameActive.value = true
         say("Vamos continuar de onde paramos.")
-        loop = GameLoop(activeBoard, engine, color, opponentName = session.opponentName).also { gl ->
+        resumeOn(if (physicalReady) board else screenBoard, session, color, orientation)
+    }
+
+    /** Retoma a partida salva em [target] (Chessnut, que pede a arrumação pelos LEDs, ou a tela). */
+    private suspend fun resumeOn(
+        target: ChessnutBoard,
+        session: ActiveGameSession,
+        color: PlayerColor,
+        orientation: BoardOrientation,
+    ) {
+        guidingSetup = false
+        if (target === screenBoard) {
+            screenBoard.connect()
+            screenBoard.clearLeds()
+        }
+        useBoard(target)
+        loop = GameLoop(target, engine, color, opponentName = session.opponentName).also { gl ->
             gl.onEvent { event -> handleEvent(event, gl, color) }
             if (!gl.resume(session.movesUci, orientation)) {
                 gl.close()
@@ -215,6 +256,76 @@ class TrainingFacade(
                 _gameActive.value = false
             }
         }
+    }
+
+    /** Mostra a posição da partida (ou a inicial) no tabuleiro da tela. */
+    private suspend fun showOnScreen() {
+        screenBoard.connect()
+        useBoard(screenBoard)
+        screenBoard.setPlacementQuiet(displayPlacementFromFen())
+        _placement.value = displayPlacementFromFen()
+    }
+
+    private suspend fun onBoardReady() = boardSwitch.withLock {
+        val gl = loop
+        if (gl == null || gl.phase == GamePhase.GAME_OVER) {
+            guideToStartingPosition()
+            return@withLock
+        }
+        if (activeBoard === board) return@withLock
+        if (gl.phase == GamePhase.WAITING_ENGINE) {
+            pendingBoardSwitch = true
+            return@withLock
+        }
+        moveGameTo(board)
+    }
+
+    private suspend fun onBoardLost() = boardSwitch.withLock {
+        guidingSetup = false
+        pendingBoardSwitch = false
+        if (activeBoard !== board) return@withLock
+        val gl = loop
+        if (gl != null && gl.phase != GamePhase.GAME_OVER) {
+            say("O tabuleiro desconectou. Seguimos na tela: toque na peça e depois na casa.")
+            moveGameTo(screenBoard)
+        } else {
+            showOnScreen()
+        }
+    }
+
+    /** Passa a partida em andamento para [target], retomando do que está salvo (salvo a cada lance). */
+    private suspend fun moveGameTo(target: ChessnutBoard) {
+        val session = sessions.load()?.takeIf { !it.finished } ?: return
+        val orientation = runCatching { BoardOrientation.valueOf(session.orientation) }.getOrDefault(BoardOrientation.Normal)
+        loop?.close()
+        loop = null
+        resumeOn(target, session, PlayerColor.valueOf(session.userColor), orientation)
+    }
+
+    /**
+     * Sem partida em andamento e com o Chessnut conectado: acende as casas que faltam para a posição inicial
+     * (normal ou girada, a que o jogador estiver montando) e apaga conforme ele arruma.
+     */
+    private suspend fun guideToStartingPosition(intro: String = "Tabuleiro conectado.") {
+        val raw = board.lastPlacement.value ?: return
+        guidingSetup = true
+        setupIncomplete = false
+        board.setPlacementListener { placement -> updateSetupLeds(placement) }
+        board.startPositionStream()
+        val ready = detectStartingOrientation(raw) != null
+        say(
+            if (ready) "$intro Já está na posição inicial: escolha a cor e começamos."
+            else "$intro Arrume a posição inicial nas casas acesas e escolha a cor.",
+        )
+        updateSetupLeds(raw)
+    }
+
+    private suspend fun updateSetupLeds(raw: String) {
+        if (!guidingSetup) return
+        val missing = differingSquares(raw, nearestStartingPlacement(raw)).orEmpty()
+        if (missing.isEmpty()) board.clearLeds() else board.setLeds(missing)
+        if (missing.isEmpty() && setupIncomplete) say("Tudo pronto. Escolha a cor e começamos.")
+        setupIncomplete = missing.isNotEmpty()
     }
 
     private fun sanList(movesUci: List<String>): List<String> {
@@ -317,11 +428,18 @@ class TrainingFacade(
         board.disconnect()
     }
 
-    suspend fun startGame(userColor: PlayerColor) {
+    suspend fun startGame(userColor: PlayerColor) = boardSwitch.withLock {
+        val raw = board.lastPlacement.value
+        if (physicalReady && raw != null && detectStartingOrientation(raw) == null) {
+            // Com o Chessnut fora da posição inicial a partida não começa: os LEDs mostram o que arrumar.
+            guideToStartingPosition(intro = "Antes de começar,")
+            return@withLock
+        }
+        guidingSetup = false
+        pendingBoardSwitch = false
         _gameOver.value = null
         _userColor.value = userColor
         _highlight.value = null
-        val physicalReady = board !is MockChessnutBoard && board.connected.value && board.lastPlacement.value != null
         if (physicalReady) {
             logInfo("Partida no Chessnut (posição=${board.lastPlacement.value})")
             useBoard(board)
@@ -354,7 +472,7 @@ class TrainingFacade(
             logError("Falha ao iniciar oponente", error)
             _prompt.value = error.message ?: "Não foi possível iniciar o oponente."
             _gameActive.value = false
-            return
+            return@withLock
         }
         currentOpponentElo = spec.elo
         val opponentName = if (spec.kind == EngineKind.HUMAN_MAIA) "Maia ${spec.maiaBin}" else "Stockfish ${spec.elo}"
@@ -424,6 +542,10 @@ class TrainingFacade(
         val snap = gl.snapshot()
         _moves.value = snap.movesSan
         _fen.value = snap.fen
+        if (pendingBoardSwitch && snap.phase != GamePhase.WAITING_ENGINE) {
+            pendingBoardSwitch = false
+            scope.launch { onBoardReady() }
+        }
         if (event.kind in SAVE_EVENTS && snap.phase != app.chesstier.game.GamePhase.GAME_OVER) saveSession(gl)
         val phase = PhaseDetector.detect(
             ChessGame.fromFen(snap.fen),

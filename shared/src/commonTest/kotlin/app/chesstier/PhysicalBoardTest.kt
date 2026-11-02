@@ -28,7 +28,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** Tabuleiro "físico" de teste: a gente decide cada posição intermediária que ele envia. */
-private class FakePhysicalBoard : ChessnutBoard {
+internal class FakePhysicalBoard : ChessnutBoard {
     private var listener: (suspend (String) -> Unit)? = null
     override val connectsOnInitialize = false
     override val connected = MutableStateFlow(true)
