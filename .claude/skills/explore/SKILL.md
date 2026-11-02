@@ -13,6 +13,7 @@ O Tássio descreve um ou mais problemas (bug, sensação ruim de animação, fal
 ## Passos
 1. **Entender**: releia o relato. Se faltar algo que muda a solução (ex.: em que tela, o que esperava), pergunte antes de criar — no máximo 1 a 3 perguntas objetivas. Se ele não estiver presente, crie a issue com `status:blocked` e liste as dúvidas.
 2. **Investigar o código** (sem alterar nada): localizar os arquivos/classes envolvidos (`shared/`, `composeApp/`, `desktop-prototype/`), como o comportamento funciona hoje e a causa provável. Consultar `claude/referencia-dr-wolf.md` no projeto quando o assunto for sensação/animação/fala do coach.
+   **Se o problema envolver dados** (partidas PGN, logs de avaliação do motor, base de aberturas, frases do coach em JSON/CSV, telemetria do tabuleiro), faça também um perfil rápido deles com a skill `data:explore-data` (quando disponível; senão, perfile com um script curto): tamanho, campos, nulos, duplicatas, valores suspeitos e distribuição. Resuma só o que sustenta a análise na seção "Análise" da issue (ex.: "12% das partidas sem avaliação"). Se o problema for só de código ou interface, **pule este passo**.
 3. **Checar duplicadas**: `gh api "repos/tassiolucas/chesster/issues?state=open&labels=origem:explore" --jq '.[] | "#\(.number) \(.title)"'`. Se já existir, comente na existente em vez de criar outra.
 4. **Redigir a issue** no modelo abaixo.
 5. **Criar** com labels `origem:explore` e `status:todo` (ou `status:blocked` se houver dúvida aberta que impeça o plano):
