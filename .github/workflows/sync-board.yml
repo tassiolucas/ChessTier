@@ -102,6 +102,18 @@ jobs:
                   core.info(`Busca como ${type} falhou: ${e.message}`);
                 }
               }
+              // Diagnóstico: mostra quem é o dono do token e quais projetos ele consegue ver.
+              try {
+                const v = await gql(
+                  `query { viewer { login projectsV2(first: 20) { nodes { number title closed } } } }`
+                );
+                const list = v.viewer.projectsV2.nodes
+                  .map((n) => `#${n.number} "${n.title}"${n.closed ? ' (fechado)' : ''}`)
+                  .join('; ');
+                core.info(`Token autenticado como "${v.viewer.login}". Projetos visíveis: ${list || 'nenhum'}`);
+              } catch (e) {
+                core.info(`Não foi possível listar projetos do token: ${e.message}`);
+              }
               throw new Error(
                 `Projeto #${number} de "${owner}" não encontrado. Confira PROJECT_NUMBER e ` +
                 'se o PROJECT_TOKEN tem acesso a Projects. PROJECT_NUMBER é o número do PROJETO ' +
