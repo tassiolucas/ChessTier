@@ -33,6 +33,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import app.chesstier.platform.currentTimeMillis
+import app.chesstier.speech.SpeechPriority
+import app.chesstier.speech.SpeechQueue
+import app.chesstier.speech.VoiceSpec
 import app.chesstier.platform.isoTimestamp
 import app.chesstier.platform.pgnDate
 import app.chesstier.platform.logError
@@ -55,6 +58,8 @@ class TrainingFacade(
     private val engine: ChessEngine = FallbackHumanEngine(),
     private val coach: CoachProvider = LessonCoach(),
     private val progress: ProgressRepository = InMemoryProgressRepository(),
+    /** Voz do coach; o padrão (motor mudo) não fala nada. */
+    private val speech: SpeechQueue = SpeechQueue(),
 ) {
     private var loop: GameLoop? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -105,10 +110,30 @@ class TrainingFacade(
     private val _fen = MutableStateFlow<String?>(null)
     val fen: StateFlow<String?> = _fen
 
-    private fun say(text: String) {
+    /** true = coach sem voz (preferência salva no perfil). */
+    val voiceMuted: StateFlow<Boolean> get() = speech.muted
+
+    /** true enquanto o coach está falando em voz alta. */
+    val speaking: StateFlow<Boolean> get() = speech.speaking
+
+    private fun say(text: String, priority: Int = SpeechPriority.NORMAL) {
         if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
         _coachText.value = text
         _coachFeed.value = (listOf(text) + _coachFeed.value).take(MAX_FEED)
+        speech.speak(text, priority)
+    }
+
+    /** Jeito de falar da personagem atual (velocidade e tom). */
+    fun setVoice(spec: VoiceSpec) {
+        speech.setVoice(spec)
+    }
+
+    /** Liga/desliga a voz do coach e guarda a escolha no perfil. */
+    suspend fun setMuted(muted: Boolean) {
+        speech.setMuted(muted)
+        val updated = _profile.value.copy(voiceMuted = muted)
+        progress.saveProfile(updated)
+        _profile.value = updated
     }
 
     val link: StateFlow<BoardLink> get() = board.link
@@ -137,6 +162,7 @@ class TrainingFacade(
         initialized = true
         val p = progress.getProfile()
         _profile.value = p
+        speech.setMuted(p.voiceMuted)
         _recentGames.value = progress.recentGames(20)
         say(
             if (p.gamesPlayed == 0) {
@@ -198,6 +224,7 @@ class TrainingFacade(
     suspend fun shutdown() {
         loop?.close()
         loop = null
+        speech.stop()
         engine.stop()
         board.disconnect()
     }
@@ -367,7 +394,7 @@ class TrainingFacade(
                 val result = event.detail["result"].orEmpty()
                 val reason = event.detail["reason"].orEmpty()
                 _prompt.value = "Fim de partida: $result${if (reason.isNotEmpty()) " ($reason)" else ""}."
-                say(_prompt.value)
+                say(_prompt.value, SpeechPriority.HIGH)
                 val analysis = runCatching { engine.analyse(ChessGame.fromFen(snap.fen)) }
                     .getOrElse { EngineAnalysis(null, emptyList()) }
                 val review = coach.postGameReview(

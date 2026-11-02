@@ -4,6 +4,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import app.chesstier.resources.Res
 import app.chesstier.resources.coach_lia
+import app.chesstier.speech.VoiceSpec
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
@@ -48,6 +49,15 @@ data class CoachVoice(
     val humor: Float = 0.4f,
     /** 0 = deixa passar, 1 = aponta cada imprecisão. */
     val strictness: Float = 0.5f,
+)
+
+/**
+ * Velocidade e tom da fala a partir da personalidade: mais calor = mais calma e tom um pouco mais agudo;
+ * mais exigência = fala um pouco mais ligeira; mais humor = tom mais vivo.
+ */
+fun CoachVoice.toVoiceSpec(): VoiceSpec = VoiceSpec(
+    rate = (1.05f - 0.15f * warmth + 0.1f * strictness).coerceIn(0.8f, 1.2f),
+    pitch = (0.95f + 0.1f * warmth + 0.05f * humor).coerceIn(0.8f, 1.2f),
 )
 
 object CoachCharacters {

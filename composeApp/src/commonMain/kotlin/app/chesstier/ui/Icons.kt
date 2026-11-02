@@ -14,7 +14,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-enum class LineIconKind { Home, Play, Train, Lessons, Hint, Undo, Menu, Board, Back }
+enum class LineIconKind { Home, Play, Train, Lessons, Hint, Undo, Menu, Board, Back, Speaker }
 
 /** Ícones em traço fino, desenhados em código (sem dependência de biblioteca de ícones). */
 @Composable
@@ -101,6 +101,16 @@ fun LineIcon(kind: LineIconKind, color: Color, modifier: Modifier = Modifier, si
             LineIconKind.Back -> drawPath(
                 Path().apply {
                     moveTo(0.62f * w, 0.18f * w); lineTo(0.3f * w, 0.5f * w); lineTo(0.62f * w, 0.82f * w)
+                },
+                color, style = s,
+            )
+            LineIconKind.Speaker -> drawPath(
+                Path().apply {
+                    // Corpo do alto-falante e duas ondas.
+                    moveTo(0.16f * w, 0.4f * w); lineTo(0.32f * w, 0.4f * w); lineTo(0.5f * w, 0.24f * w)
+                    lineTo(0.5f * w, 0.76f * w); lineTo(0.32f * w, 0.6f * w); lineTo(0.16f * w, 0.6f * w); close()
+                    moveTo(0.64f * w, 0.38f * w); lineTo(0.7f * w, 0.5f * w); lineTo(0.64f * w, 0.62f * w)
+                    moveTo(0.76f * w, 0.28f * w); lineTo(0.86f * w, 0.5f * w); lineTo(0.76f * w, 0.72f * w)
                 },
                 color, style = s,
             )

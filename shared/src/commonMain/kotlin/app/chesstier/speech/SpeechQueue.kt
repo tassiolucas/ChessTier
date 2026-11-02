@@ -1,0 +1,189 @@
+package app.chesstier.speech
+
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+
+/** Prioridades de fala. Maior interrompe menor. */
+object SpeechPriority {
+    /** Comentário de rotina. */
+    const val LOW = 0
+    const val NORMAL = 1
+
+    /** Momento importante (fim de partida, erro grave). */
+    const val HIGH = 2
+}
+
+/**
+ * Fila de falas do coach, comum às plataformas.
+ *
+ * - Fala de prioridade maior interrompe a atual; a menor espera a vez.
+ * - A fila é curta ([MAX_PENDING]): falas antigas de rotina são descartadas quando o jogo andou.
+ * - O texto é limpo antes de falar (marcadores de termo, markdown simples, emojis).
+ *
+ * Todos os comandos entram num canal e são processados por uma única corrotina,
+ * então pode ser chamada de qualquer thread (inclusive dos callbacks do motor).
+ */
+class SpeechQueue(
+    private val engine: SpeechEngine = NoopSpeechEngine,
+    scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+) {
+    private sealed interface Command {
+        class Speak(val text: String, val priority: Int) : Command
+        class Done(val token: Int) : Command
+        class Mute(val muted: Boolean) : Command
+        class Voice(val spec: VoiceSpec) : Command
+        object Stop : Command
+    }
+
+    private class Pending(val text: String, val priority: Int)
+
+    private val commands = Channel<Command>(Channel.UNLIMITED)
+
+    private val _muted = MutableStateFlow(false)
+
+    /** true = sem voz. */
+    val muted: StateFlow<Boolean> = _muted
+
+    private val _speaking = MutableStateFlow(false)
+
+    /** true enquanto uma fala está sendo dita. */
+    val speaking: StateFlow<Boolean> = _speaking
+
+    // Estado interno: só a corrotina do canal mexe aqui.
+    private var voice = VoiceSpec()
+    private var mutedNow = false
+    private var currentPriority = -1
+    private var currentToken = 0
+    private val pending = mutableListOf<Pending>()
+
+    init {
+        scope.launch {
+            for (command in commands) {
+                runCatching { handle(command) }
+            }
+        }
+    }
+
+    /** Enfileira [text] para ser falado. Não bloqueia. */
+    fun speak(text: String, priority: Int = SpeechPriority.NORMAL) {
+        val clean = cleanForSpeech(text)
+        if (clean.isEmpty()) return
+        commands.trySend(Command.Speak(clean, priority))
+    }
+
+    /** Liga/desliga a voz. Ao silenciar, corta a fala atual e esvazia a fila. */
+    fun setMuted(muted: Boolean) {
+        _muted.value = muted
+        commands.trySend(Command.Mute(muted))
+    }
+
+    /** Muda o jeito de falar das próximas falas. */
+    fun setVoice(spec: VoiceSpec) {
+        commands.trySend(Command.Voice(spec))
+    }
+
+    /** Corta a fala atual e descarta o que estava esperando. */
+    fun stop() {
+        commands.trySend(Command.Stop)
+    }
+
+    private fun handle(command: Command) {
+        when (command) {
+            is Command.Speak -> onSpeak(command)
+            is Command.Done -> if (command.token == currentToken && _speaking.value) {
+                _speaking.value = false
+                currentPriority = -1
+                playNext()
+            }
+            is Command.Mute -> {
+                mutedNow = command.muted
+                if (command.muted) silence()
+            }
+            is Command.Voice -> voice = command.spec
+            Command.Stop -> silence()
+        }
+    }
+
+    private fun onSpeak(command: Command.Speak) {
+        if (mutedNow || !engine.available) return
+        // O jogo andou: o que esperava com prioridade menor ficou obsoleto.
+        pending.removeAll { it.priority < command.priority }
+        val interrupts = _speaking.value && command.priority > currentPriority
+        if (interrupts || (!_speaking.value && pending.isEmpty())) {
+            startNow(command.text, command.priority)
+            return
+        }
+        pending += Pending(command.text, command.priority)
+        // Fila curta: descarta a mais antiga entre as de menor prioridade.
+        while (pending.size > MAX_PENDING) {
+            val lowest = pending.minOf { it.priority }
+            pending.remove(pending.first { it.priority == lowest })
+        }
+    }
+
+    private fun playNext() {
+        // Maior prioridade primeiro; empate = a mais antiga.
+        val top = pending.maxOfOrNull { it.priority } ?: return
+        val next = pending.first { it.priority == top }
+        pending.remove(next)
+        startNow(next.text, next.priority)
+    }
+
+    private fun startNow(text: String, priority: Int) {
+        val token = ++currentToken
+        currentPriority = priority
+        _speaking.value = true
+        engine.speak(text, voice) { commands.trySend(Command.Done(token)) }
+    }
+
+    private fun silence() {
+        pending.clear()
+        currentToken++ // o aviso de fim da fala cortada fica obsoleto
+        currentPriority = -1
+        if (_speaking.value) {
+            _speaking.value = false
+            engine.stop()
+        }
+    }
+
+    companion object {
+        /** Máximo de falas esperando a vez. */
+        const val MAX_PENDING = 2
+    }
+}
+
+private val TERM_MARKER = Regex("""\[\[([^\]|]*)(?:\|[^\]]*)?]]""")
+private val MARKDOWN = Regex("""[*_`#~]+""")
+private val SPACES = Regex("""\s+""")
+
+/**
+ * Prepara o texto do balão para ser lido:
+ * `[[centro]]` vira "centro"; tira `**`, `_`, emojis simples; mantém acentos e pontuação.
+ */
+fun cleanForSpeech(text: String): String {
+    val unmarked = MARKDOWN.replace(TERM_MARKER.replace(text) { it.groupValues[1] }, "")
+    val out = StringBuilder()
+    var i = 0
+    while (i < unmarked.length) {
+        val c = unmarked[i]
+        when {
+            // Par substituto = plano suplementar (emojis); descarta.
+            c.isHighSurrogate() -> i++
+            !isDecorative(c) -> out.append(c)
+        }
+        i++
+    }
+    return SPACES.replace(out, " ").trim()
+}
+
+/** Símbolos BMP que os leitores falariam por extenso ("estrela preta"): setas, dingbats, símbolos diversos. */
+private fun isDecorative(c: Char): Boolean = c.code in 0x2190..0x21FF ||
+    c.code in 0x2600..0x27BF ||
+    c.code in 0x2B00..0x2BFF ||
+    c.code in 0xFE00..0xFE0F ||
+    c.code == 0x200D
