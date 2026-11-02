@@ -4,10 +4,10 @@ import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
 
 /**
- * Avaliação simples sem binário: material com busca de 2 meios-lances (lance + melhor resposta)
+ * Avaliação simples sem binário: material com busca de 1 meio-lance
  * e extensão de capturas. Basta para testes e para o simulador perceberem peça entregue.
  */
-class MaterialAnalysisEngine(private val depth: Int = 2) : AnalysisEngine {
+class MaterialAnalysisEngine(private val depth: Int = 1) : AnalysisEngine {
     override val name = "material"
 
     override suspend fun analyse(fen: String, multiPv: Int, movetimeMs: Long): PositionAnalysis {
@@ -29,7 +29,7 @@ class MaterialAnalysisEngine(private val depth: Int = 2) : AnalysisEngine {
     private fun search(game: ChessGame, plies: Int): Pair<Int, Move?> {
         val moves = game.legalMoves()
         if (moves.isEmpty()) return (if (game.inCheck()) -MATE else 0) to null
-        if (plies <= 0) return quiesce(game, 4) to null
+        if (plies <= 0) return quiesce(game, 3) to null
         var best = Int.MIN_VALUE
         var bestMove: Move? = null
         for (m in moves) {

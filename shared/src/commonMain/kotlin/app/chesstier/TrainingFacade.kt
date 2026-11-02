@@ -6,6 +6,13 @@ import app.chesstier.analysis.MaterialAnalysisEngine
 import app.chesstier.analysis.MoveAnalysis
 import app.chesstier.analysis.platformAnalysisEngine
 import app.chesstier.insight.InsightBuilder
+import app.chesstier.coach.CoachPersonas
+import app.chesstier.coach.director.BasicCoachWriter
+import app.chesstier.coach.director.CoachDirector
+import app.chesstier.coach.director.CoachWriter
+import app.chesstier.coach.director.UtteranceSpec
+import app.chesstier.coach.director.WriterContext
+import kotlinx.coroutines.channels.Channel
 import app.chesstier.insight.MoveInsight
 import app.chesstier.board.BatteryInfo
 import app.chesstier.board.BoardLink
@@ -68,7 +75,36 @@ class TrainingFacade(
     private val sessions: SessionRepository = SessionRepository(),
     /** Motor só de análise; null = Stockfish da plataforma ou, sem binário, material. */
     analyst: AnalysisEngine? = null,
+    /** Redator das falas (templates offline por padrão; LLM na #16). */
+    private val writer: CoachWriter = BasicCoachWriter(),
 ) {
+    private var director = CoachDirector(CoachPersonas.Lia.voice)
+
+    /** Cada fala decidida pelo diretor (para voz, momento de ensino e testes). */
+    val utterances: SharedFlow<UtteranceSpec> = MutableSharedFlow(extraBufferCapacity = 16)
+
+    private fun newDirector() {
+        director = CoachDirector(CoachPersonas.byId(_profile.value.coachId).voice)
+    }
+
+    private suspend fun speak(spec: UtteranceSpec?) {
+        spec ?: return
+        (utterances as MutableSharedFlow).emit(spec)
+        val ctx = WriterContext(
+            playerName = _profile.value.name,
+            coach = CoachPersonas.byId(_profile.value.coachId),
+            recent = _coachFeed.value.take(10),
+        )
+        val text = runCatching { writer.write(spec, ctx) }.onFailure { logError("Falha no redator", it) }.getOrNull()
+        if (!text.isNullOrBlank()) say(text)
+    }
+
+    /** Lances esperando análise, processados em ordem (análise → conceitos → fala). */
+    private val moveChannel = Channel<List<String>>(Channel.UNLIMITED)
+    private val pipeline by lazy {
+        scope.launch { for (moves in moveChannel) processMove(moves) }
+    }
+
     private val analysis = AnalysisQueue(analyst ?: platformAnalysisEngine() ?: MaterialAnalysisEngine())
 
     /** Análise de cada lance da partida atual, na ordem dos lances (índice = ply - 1). */
@@ -89,24 +125,30 @@ class TrainingFacade(
     val analysisEngineName: String get() = analysis.engineName
 
     private fun analyseLastMove(movesUci: List<String>) {
-        val moves = movesUci.toList()
-        scope.launch {
+        pipeline
+        moveChannel.trySend(movesUci.toList())
+    }
+
+    private suspend fun processMove(moves: List<String>) {
+        run {
             val result = runCatching { analysis.analyseLastMove(moves) }
                 .onFailure { logError("Falha na análise", it) }
-                .getOrNull() ?: return@launch
+                .getOrNull() ?: return
             // Só publica se a partida ainda tem esse lance (takeback/nova partida descartam).
-            if (_moves.value.size < result.ply) return@launch
+            if (_moves.value.size < result.ply) return
             _analyses.update { current -> (current.filter { it.ply != result.ply } + result).sortedBy { it.ply } }
             logInfo("Análise [${analysis.engineName}] ${result.summary()}")
             (moveAnalysis as MutableSharedFlow).emit(result)
             val isPlayer = _userColor.value?.let { (it == PlayerColor.WHITE) == (result.mover == app.chesstier.analysis.Side.WHITE) } ?: true
             val insight = runCatching { InsightBuilder.build(result, isPlayer, moves.take(result.ply)) }
                 .onFailure { logError("Falha nos detectores", it) }
-                .getOrNull() ?: return@launch
+                .getOrNull() ?: return
             _insights.update { current -> (current.filter { it.ply != insight.ply } + insight).sortedBy { it.ply } }
             logInfo("Conceitos ${insight.ply}. ${insight.san}: ${insight.concepts.joinToString { it.concept.id }}" +
                 (if (insight.missed.isNotEmpty()) " | faltou: ${insight.missed.joinToString { it.concept.id }}" else ""))
             (moveInsight as MutableSharedFlow).emit(insight)
+            if (_moves.value.size < insight.ply) return
+            speak(director.onMove(insight))
         }
     }
 
@@ -256,7 +298,8 @@ class TrainingFacade(
             return
         }
         _gameActive.value = true
-        say("Vamos continuar de onde paramos.")
+        newDirector()
+        speak(director.onGameStart(resumed = true))
         loop = GameLoop(activeBoard, engine, color, opponentName = session.opponentName).also { gl ->
             gl.onEvent { event -> handleEvent(event, gl, color) }
             if (!gl.resume(session.movesUci, orientation)) {
@@ -515,9 +558,9 @@ class TrainingFacade(
                 _highlight.value = _highlight.value?.copy(awaitingBoard = false)
                 _prompt.value = event.detail["message"] ?: "Sua vez."
                 if (event.kind == "ready") {
-                    val start = coach.liveCommentary(request)
-                    _coachPhase.value = CoachPhase.valueOf(start.phase)
-                    say(start.text)
+                    _coachPhase.value = phase
+                    newDirector()
+                    speak(director.onGameStart(resumed = false))
                 }
             }
             "takeback" -> {
@@ -526,7 +569,7 @@ class TrainingFacade(
                 _gameActive.value = true
                 _prompt.value = event.detail["message"] ?: "Lance desfeito."
                 say(_prompt.value)
-                say("Tudo bem voltar. Pense de novo: o que o seu lance deixava desprotegido?")
+                speak(director.onTakeback())
             }
             "placement_unrecognized", "wrong_turn", "engine_move_mismatch" -> {
                 _prompt.value = event.detail["message"] ?: "Confira a posição no tabuleiro."
@@ -536,7 +579,7 @@ class TrainingFacade(
                 analyseLastMove(snap.movesUci)
                 _highlight.value = event.detail["uci"]?.let(::highlightFromUci)
                 _prompt.value = "Lance ${event.detail["san"] ?: event.detail["uci"]} recebido. O oponente está pensando."
-                applyCoach(coach.liveCommentary(request))
+                _coachPhase.value = phase
             }
             "engine_move" -> {
                 analyseLastMove(snap.movesUci)
@@ -546,7 +589,7 @@ class TrainingFacade(
                     _highlight.value = MoveHighlight(from, to, awaitingBoard = !_screenMode.value)
                 }
                 _prompt.value = event.detail["message"] ?: "Mova a peça indicada."
-                applyCoach(coach.liveCommentary(request))
+                _coachPhase.value = phase
                 if (!_screenMode.value) say(_prompt.value)
             }
             "game_over" -> {
@@ -557,6 +600,7 @@ class TrainingFacade(
                 val reason = event.detail["reason"].orEmpty()
                 _prompt.value = "Fim de partida: $result${if (reason.isNotEmpty()) " ($reason)" else ""}."
                 say(_prompt.value)
+                speak(director.onGameOver(app.chesstier.data.playerScore(result, userColor.name.lowercase()), reason))
                 // Reaproveita as análises dos lances (motor de análise, não o oponente).
                 val gameAnalysis = _analyses.value.joinToString("\n") { it.summary() }
                 val review = coach.postGameReview(

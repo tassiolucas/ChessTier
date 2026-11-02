@@ -1,0 +1,207 @@
+package app.chesstier.coach.director
+
+import app.chesstier.analysis.MoveQuality
+import app.chesstier.coach.CoachVoice
+import app.chesstier.insight.Concept
+import app.chesstier.insight.ConceptHit
+import app.chesstier.insight.MoveInsight
+import kotlin.random.Random
+
+/** O que o coach quer dizer (sem o texto final, que é papel do redator). */
+enum class Intent {
+    // Lance do jogador
+    PRAISE, EXPLAIN_CONCEPT, NAME_OPENING, WARN, MISSED, TEACH, BANTER,
+    // Lance do oponente (o coach é o oponente, como no Dr. Wolf)
+    OPPONENT_INTENT, OPPONENT_THREAT, OPPONENT_SLIP,
+    // Momentos fora do lance
+    START, RESUME, TAKEBACK, GAME_OVER,
+}
+
+enum class Tone { WARM, NEUTRAL, PLAYFUL, STERN }
+
+data class UtteranceSpec(
+    val intent: Intent,
+    val insight: MoveInsight? = null,
+    /** O conceito escolhido para falar (null em falas gerais). */
+    val focus: ConceptHit? = null,
+    val tone: Tone = Tone.NEUTRAL,
+    val addressByName: Boolean = false,
+    /** 0–100. Usado pela fila de voz (fala alta interrompe a baixa). */
+    val priority: Int = 50,
+    /** Detalhe factual para o redator (ex.: resultado da partida). */
+    val detail: String? = null,
+)
+
+/** Regras ajustáveis do diretor. */
+data class DirectorRules(
+    /** Mesmo conceito não volta antes deste número de meios-lances. */
+    val conceptCooldownPlies: Int = 4,
+    /** Elogio genérico no máximo uma vez a cada N meios-lances do jogador (3 lances = 6 meios-lances). */
+    val genericPraiseCooldownPlies: Int = 6,
+    /** Momento de ensino no máximo uma vez a cada N meios-lances (~6 lances). */
+    val teachCooldownPlies: Int = 12,
+    /** Depois de explicar um conceito este número de vezes na partida, só fala dele se for tático. */
+    val maxExplanationsPerConcept: Int = 2,
+)
+
+/**
+ * Decide o que dizer a cada lance: zero ou uma fala, ou um momento de ensino.
+ *
+ * Prioridade: blunder/mate > tática executada ou perdida > conceito ainda não visto >
+ * elogio/comentário de rotina > silêncio. Puro e determinístico com o [random] injetado.
+ */
+class CoachDirector(
+    private val voice: CoachVoice = CoachVoice(),
+    private val rules: DirectorRules = DirectorRules(),
+    private val random: Random = Random.Default,
+) {
+    private val lastConceptPly = mutableMapOf<Concept, Int>()
+    private val explained = mutableMapOf<Concept, Int>()
+    private var lastGenericPraisePly = -100
+    private var lastTeachPly = -100
+    private var lastSpoken: Pair<Intent, Concept?>? = null
+    private var spokenSinceName = 0
+    private var openingNamed: String? = null
+
+    /** Uma fala a cada [nameEvery] no máximo usa o nome (mais acolhedora = um pouco mais vezes). */
+    private val nameEvery: Int get() = if (voice.warmth >= 0.7f) 5 else 7
+
+    fun reset() {
+        lastConceptPly.clear()
+        explained.clear()
+        lastGenericPraisePly = -100
+        lastTeachPly = -100
+        lastSpoken = null
+        spokenSinceName = 0
+        openingNamed = null
+    }
+
+    fun onGameStart(resumed: Boolean): UtteranceSpec {
+        if (!resumed) reset()
+        return remember(UtteranceSpec(if (resumed) Intent.RESUME else Intent.START, tone = Tone.WARM, priority = 40))
+    }
+
+    fun onTakeback(): UtteranceSpec =
+        remember(UtteranceSpec(Intent.TAKEBACK, tone = if (voice.warmth >= 0.5f) Tone.WARM else Tone.NEUTRAL, priority = 60))
+
+    /** [playerScore] = 1, 0,5 ou 0 para o jogador; null se a partida foi abandonada. */
+    fun onGameOver(playerScore: Double?, reason: String): UtteranceSpec {
+        val detail = when (playerScore) {
+            1.0 -> "vitoria"
+            0.0 -> "derrota"
+            0.5 -> "empate"
+            else -> "fim"
+        }
+        return remember(UtteranceSpec(Intent.GAME_OVER, tone = Tone.WARM, priority = 90, detail = "$detail:$reason"))
+    }
+
+    /** A fala para um lance, ou null para ficar em silêncio. */
+    fun onMove(insight: MoveInsight): UtteranceSpec? {
+        val spec = if (insight.isPlayer) playerMove(insight) else opponentMove(insight)
+        return spec?.let(::remember)
+    }
+
+    // ---------- Lance do jogador ----------
+
+    private fun playerMove(i: MoveInsight): UtteranceSpec? {
+        val ply = i.ply
+        i.concepts.firstOrNull { it.concept == Concept.CHECKMATE }?.let {
+            return spec(Intent.PRAISE, i, it, Tone.WARM, 100)
+        }
+        // Erro grave: sempre fala, ignorando cooldowns.
+        if (i.quality == MoveQuality.BLUNDER || i.quality == MoveQuality.MISTAKE) {
+            val focus = i.concepts.firstOrNull { it.concept == Concept.HANGS_PIECE } ?: i.missed.firstOrNull()
+            val canTeach = i.refutation != null && ply - lastTeachPly >= rules.teachCooldownPlies &&
+                (i.quality == MoveQuality.BLUNDER || voice.strictness >= 0.5f)
+            if (canTeach) {
+                lastTeachPly = ply
+                return spec(Intent.TEACH, i, focus, warnTone(), 100)
+            }
+            val intent = if (focus?.concept == Concept.MISSED_HANGING || (focus != null && focus in i.missed)) Intent.MISSED else Intent.WARN
+            return spec(intent, i, focus, warnTone(), if (i.quality == MoveQuality.BLUNDER) 95 else 85)
+        }
+        if (i.quality == MoveQuality.INACCURACY) {
+            // Exigência decide se imprecisão vira fala: 0 nunca, 1 sempre.
+            if (random.nextFloat() < voice.strictness) {
+                val focus = i.missed.firstOrNull() ?: i.concepts.firstOrNull { it.concept == Concept.HANGS_PIECE }
+                return spec(if (focus != null && focus in i.missed) Intent.MISSED else Intent.WARN, i, focus, warnTone(), 70)
+            }
+        }
+        // Tática executada.
+        tactical(i)?.let { return spec(Intent.PRAISE, i, it, praiseTone(), 80) }
+        // Nome da abertura, uma vez por abertura.
+        i.concepts.firstOrNull { it.concept == Concept.BOOK_OPENING && it.detail != null && it.detail != openingNamed }?.let {
+            openingNamed = it.detail
+            return spec(Intent.NAME_OPENING, i, it, Tone.NEUTRAL, 60)
+        }
+        // Conceito ainda pouco explicado.
+        explainable(i)?.let { return spec(Intent.EXPLAIN_CONCEPT, i, it, Tone.NEUTRAL, 50) }
+        // Rotina: às vezes um elogio genérico, às vezes uma frase de personalidade, às vezes nada.
+        val good = i.quality in setOf(MoveQuality.BEST, MoveQuality.EXCELLENT, MoveQuality.ONLY_MOVE, MoveQuality.BOOK)
+        if (good && ply - lastGenericPraisePly >= rules.genericPraiseCooldownPlies && random.nextFloat() < 0.5f + voice.warmth / 2) {
+            lastGenericPraisePly = ply
+            return fresh(spec(Intent.PRAISE, i, null, praiseTone(), 30))
+        }
+        if (random.nextFloat() < voice.humor / 3) return fresh(spec(Intent.BANTER, i, null, Tone.PLAYFUL, 20))
+        return null
+    }
+
+    // ---------- Lance do oponente ----------
+
+    private fun opponentMove(i: MoveInsight): UtteranceSpec? {
+        if (i.quality == MoveQuality.BLUNDER || i.quality == MoveQuality.MISTAKE) {
+            val focus = i.concepts.firstOrNull { it.concept == Concept.HANGS_PIECE }
+            return fresh(spec(Intent.OPPONENT_SLIP, i, focus, if (voice.humor >= 0.4f) Tone.PLAYFUL else Tone.NEUTRAL, 70))
+        }
+        tactical(i)?.let { return spec(Intent.OPPONENT_THREAT, i, it, Tone.PLAYFUL, 75) }
+        explainable(i, includeExplained = true)?.let { return spec(Intent.OPPONENT_INTENT, i, it, Tone.NEUTRAL, 40) }
+        if (random.nextFloat() < voice.humor / 4) return fresh(spec(Intent.BANTER, i, null, Tone.PLAYFUL, 20))
+        return null
+    }
+
+    // ---------- Apoio ----------
+
+    private fun tactical(i: MoveInsight): ConceptHit? = i.concepts.firstOrNull {
+        it.concept.category == Concept.Category.TACTIC && it.concept != Concept.HANGS_PIECE && available(it.concept, i.ply)
+    }
+
+    private fun explainable(i: MoveInsight, includeExplained: Boolean = false): ConceptHit? = i.concepts
+        .filter { it.concept != Concept.BOOK_OPENING && it.concept != Concept.HANGS_PIECE && available(it.concept, i.ply) }
+        .filter { includeExplained || (explained[it.concept] ?: 0) < rules.maxExplanationsPerConcept }
+        .sortedWith(compareBy<ConceptHit> { explained[it.concept] ?: 0 }.thenByDescending { it.weight })
+        .firstOrNull { lastSpoken != (Intent.EXPLAIN_CONCEPT to it.concept) }
+
+    private fun available(concept: Concept, ply: Int): Boolean {
+        val last = lastConceptPly[concept] ?: return true
+        return ply - last >= rules.conceptCooldownPlies
+    }
+
+    /** Evita repetir intenção+conceito da fala anterior (exceto nos erros graves). */
+    private fun fresh(spec: UtteranceSpec): UtteranceSpec? =
+        if (lastSpoken == spec.intent to spec.focus?.concept) null else spec
+
+    private fun spec(intent: Intent, i: MoveInsight, focus: ConceptHit?, tone: Tone, priority: Int) =
+        UtteranceSpec(intent, i, focus, tone, addressByName = false, priority = priority)
+
+    private fun warnTone(): Tone = when {
+        voice.warmth >= 0.5f -> Tone.WARM
+        voice.strictness >= 0.7f -> Tone.STERN
+        else -> Tone.NEUTRAL
+    }
+
+    private fun praiseTone(): Tone = if (random.nextFloat() < voice.humor / 2) Tone.PLAYFUL else Tone.WARM
+
+    /** Registra o que foi dito: cooldowns, contagem de explicações e uso do nome. */
+    private fun remember(spec: UtteranceSpec): UtteranceSpec {
+        val ply = spec.insight?.ply
+        spec.focus?.concept?.let { c ->
+            if (ply != null) lastConceptPly[c] = ply
+            explained[c] = (explained[c] ?: 0) + 1
+        }
+        lastSpoken = spec.intent to spec.focus?.concept
+        spokenSinceName++
+        val useName = spokenSinceName >= nameEvery && random.nextFloat() < 0.6f
+        if (useName) spokenSinceName = 0
+        return spec.copy(addressByName = useName)
+    }
+}
