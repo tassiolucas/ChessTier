@@ -135,6 +135,94 @@ class GameLoop(
         }
     }
 
+    /**
+     * Retoma uma partida salva reproduzindo [movesUci] a partir da posição inicial.
+     *
+     * Simulador: coloca as peças na posição e segue. Tabuleiro físico: entra em
+     * arrumação (`sync_needed`), acendendo os LEDs das casas que diferem; nenhum lance
+     * é aceito e o oponente não joga até a posição bater. Partida terminada: só mostra
+     * a posição final. Retorna false se algum lance salvo for ilegal.
+     */
+    suspend fun resume(
+        movesUci: List<String>,
+        orientation: BoardOrientation,
+        result: String? = null,
+        resultReason: String? = null,
+    ): Boolean {
+        val target = mutex.withLock {
+            val replay = ChessGame()
+            val replayHistory = mutableListOf<ChessGame>()
+            val replaySan = mutableListOf<String>()
+            val replayReps = mutableMapOf(replay.positionKey() to 1)
+            for (uci in movesUci) {
+                val move = Move.fromUci(uci)
+                if (move == null || !replay.isLegal(move)) return false
+                replayHistory += replay.copy()
+                replaySan += replay.san(move)
+                replay.applyMove(move)
+                val key = replay.positionKey()
+                replayReps[key] = (replayReps[key] ?: 0) + 1
+            }
+            this.orientation = orientation
+            game = replay
+            history.clear(); history += replayHistory
+            movesSan.clear(); movesSan += replaySan
+            this.movesUci.clear(); this.movesUci += movesUci
+            repetitions.clear(); repetitions += replayReps
+            lastPlacement = game.placement
+            pendingEngineMove = null
+            pendingEnginePlacement = null
+            lastWarnedPlacement = null
+            this.result = null
+            this.resultReason = null
+            val ended = result != null || checkGameEnd()
+            if (ended) {
+                phase = GamePhase.GAME_OVER
+                this.result = result ?: this.result
+                this.resultReason = resultReason ?: this.resultReason
+            } else {
+                phase = if (isUserTurn(game)) GamePhase.WAITING_USER else GamePhase.WAITING_ENGINE
+            }
+            syncTarget = if (board !is MockChessnutBoard && !ended) game.placement else null
+            game.placement
+        }
+        board.setPlacementListener { placement -> onBoardPlacement(placement) }
+
+        if (phase == GamePhase.GAME_OVER) {
+            if (board is MockChessnutBoard) board.setPlacementQuiet(toProtocolPlacement(target))
+            board.clearLeds()
+            emit("resumed_finished", mapOf("message" to "Partida terminada. Comece uma nova pelo menu.", "fen" to game.fen()))
+            return true
+        }
+
+        if (board is MockChessnutBoard) {
+            board.setPlacementQuiet(toProtocolPlacement(target))
+            board.clearLeds()
+            board.startPositionStream()
+            emit("resumed", mapOf("message" to "Partida retomada.", "fen" to game.fen()))
+            if (phase == GamePhase.WAITING_ENGINE) {
+                engineReply()
+            } else {
+                emit("your_turn", mapOf("message" to "Sua vez. Mova uma peça."))
+            }
+            return true
+        }
+
+        emit("resumed", mapOf("message" to "Partida retomada.", "fen" to game.fen()))
+        val current = board.lastPlacement.value
+        if (current != null && toGame(current) == target) {
+            process(target, graceElapsed = true)
+        } else {
+            emit("sync_needed", mapOf("message" to "Coloque as peças nas casas acesas para continuarmos."))
+            current?.let { ledsForSync(toGame(it)) }
+        }
+        board.startPositionStream()
+        return true
+    }
+
+    /** true enquanto o tabuleiro físico está sendo arrumado (takeback ou retomada). */
+    val syncing: Boolean get() = syncTarget != null
+
     suspend fun reset() {
         settleJob?.cancel()
         board.clearLeds()
@@ -256,7 +344,13 @@ class GameLoop(
 
         if (syncDone) {
             board.clearLeds()
-            emit("your_turn", mapOf("message" to "Posição restaurada. Sua vez."))
+            val engineTurn = mutex.withLock { phase == GamePhase.WAITING_ENGINE && !isUserTurn(game) }
+            emit("sync_done", mapOf("message" to "Posição conferida."))
+            if (engineTurn) {
+                engineReply()
+            } else {
+                emit("your_turn", mapOf("message" to "Posição restaurada. Sua vez."))
+            }
             return
         }
         if (syncTarget != null) {

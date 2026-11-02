@@ -69,6 +69,9 @@ fun PlayScreen(
 
     var menuOpen by remember { mutableStateOf(false) }
 
+    // Abre Jogar com a última partida (ou a posição inicial, nunca vazio).
+    LaunchedEffect(Unit) { facade.restoreLastSession() }
+
     val game = remember(fen) { fen?.let { runCatching { ChessGame.fromFen(it) }.getOrNull() } }
     val checkSquare = remember(game) {
         game?.takeIf { it.inCheck() }?.let { g ->

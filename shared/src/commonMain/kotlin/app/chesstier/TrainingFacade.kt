@@ -14,6 +14,8 @@ import app.chesstier.data.GameRecord
 import app.chesstier.data.InMemoryProgressRepository
 import app.chesstier.data.PlayerProfile
 import app.chesstier.data.ProgressRepository
+import app.chesstier.data.ActiveGameSession
+import app.chesstier.data.SessionRepository
 import app.chesstier.engine.ChessEngine
 import app.chesstier.engine.EngineAnalysis
 import app.chesstier.engine.EngineKind
@@ -55,6 +57,7 @@ class TrainingFacade(
     private val engine: ChessEngine = FallbackHumanEngine(),
     private val coach: CoachProvider = LessonCoach(),
     private val progress: ProgressRepository = InMemoryProgressRepository(),
+    private val sessions: SessionRepository = SessionRepository(),
 ) {
     private var loop: GameLoop? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -63,7 +66,7 @@ class TrainingFacade(
     private val screenBoard: MockChessnutBoard = (board as? MockChessnutBoard) ?: MockChessnutBoard()
     private var activeBoard: ChessnutBoard = board
     private var mirrorJob: Job? = null
-    private val _placement = MutableStateFlow(board.lastPlacement.value)
+    private val _placement = MutableStateFlow(board.lastPlacement.value ?: ChessGame.STARTING_PLACEMENT)
 
     /** true = a partida é jogada tocando na tela (simulador ou Chessnut desconectado). */
     private val _screenMode = MutableStateFlow(board is MockChessnutBoard)
@@ -101,8 +104,8 @@ class TrainingFacade(
     private val _moves = MutableStateFlow<List<String>>(emptyList())
     val moves: StateFlow<List<String>> = _moves
 
-    /** FEN completo da partida atual (null fora de partida). */
-    private val _fen = MutableStateFlow<String?>(null)
+    /** FEN completo da partida atual; a posição inicial quando não há partida (nunca vazio). */
+    private val _fen = MutableStateFlow<String?>(ChessGame.STARTING_FEN)
     val fen: StateFlow<String?> = _fen
 
     private fun say(text: String) {
@@ -122,7 +125,12 @@ class TrainingFacade(
         activeBoard = target
         _screenMode.value = target is MockChessnutBoard
         mirrorJob?.cancel()
-        mirrorJob = scope.launch { target.lastPlacement.collect { _placement.value = it } }
+        mirrorJob = scope.launch {
+            target.lastPlacement.collect { raw ->
+                // Sem leitura do tabuleiro (ex.: Chessnut ainda conectando), mostra a posição da partida.
+                _placement.value = raw ?: displayPlacementFromFen()
+            }
+        }
     }
 
     init {
@@ -130,6 +138,107 @@ class TrainingFacade(
     }
 
     private var initialized = false
+    private var restoreAttempted = false
+
+    /** Posição da partida no referencial do tabuleiro (girada quando o usuário joga de pretas no físico). */
+    private fun displayPlacementFromFen(): String {
+        val placement = _fen.value?.let { runCatching { ChessGame.fromFen(it).placement }.getOrNull() }
+            ?: ChessGame.STARTING_PLACEMENT
+        return if (_orientation.value == BoardOrientation.Rotated) {
+            app.chesstier.chess.rotatePlacement180(placement)
+        } else {
+            placement
+        }
+    }
+
+    /**
+     * Retoma a última partida salva (chamado ao abrir Jogar; idempotente).
+     * Sem sessão ou com sessão ilegível, deixa a posição inicial desenhada.
+     */
+    suspend fun restoreLastSession() {
+        if (restoreAttempted || loop != null) return
+        restoreAttempted = true
+        val session = sessions.load()
+        if (session == null) {
+            sessions.clear()
+            return
+        }
+        val color = PlayerColor.valueOf(session.userColor)
+        val orientation = runCatching { BoardOrientation.valueOf(session.orientation) }.getOrDefault(BoardOrientation.Normal)
+        val game = SessionRepository.replay(session) ?: return
+        _userColor.value = color
+        _orientation.value = orientation
+        _fen.value = game.fen()
+        _highlight.value = session.movesUci.lastOrNull()?.let(::highlightFromUci)
+        currentOpponentElo = session.engineElo
+        val physicalReady = board !is MockChessnutBoard && board.connected.value && board.lastPlacement.value != null
+        if (session.finished) {
+            screenBoard.connect()
+            useBoard(if (physicalReady) board else screenBoard)
+            screenBoard.setPlacementQuiet(displayPlacementFromFen())
+            _placement.value = displayPlacementFromFen()
+            _moves.value = sanList(session.movesUci)
+            _gameActive.value = false
+            _prompt.value = "Última partida terminada (${session.result ?: "*"}). Comece uma nova pelo menu."
+            say(_prompt.value)
+            return
+        }
+        if (physicalReady) {
+            useBoard(board)
+        } else {
+            screenBoard.connect()
+            screenBoard.clearLeds()
+            useBoard(screenBoard)
+        }
+        engine.setStatusListener { _prompt.value = it }
+        try {
+            engine.start(engineSettings())
+        } catch (error: Exception) {
+            logError("Falha ao iniciar oponente na retomada", error)
+            _prompt.value = error.message ?: "Não foi possível iniciar o oponente."
+            return
+        }
+        _gameActive.value = true
+        say("Vamos continuar de onde paramos.")
+        loop = GameLoop(activeBoard, engine, color, opponentName = session.opponentName).also { gl ->
+            gl.onEvent { event -> handleEvent(event, gl, color) }
+            if (!gl.resume(session.movesUci, orientation)) {
+                gl.close()
+                loop = null
+                sessions.clear()
+                _gameActive.value = false
+            }
+        }
+    }
+
+    private fun sanList(movesUci: List<String>): List<String> {
+        val g = ChessGame()
+        return movesUci.mapNotNull { uci ->
+            app.chesstier.chess.Move.fromUci(uci)?.let { m -> g.san(m).also { g.applyMove(m) } }
+        }
+    }
+
+    private var currentOpponentName: String = "Oponente"
+
+    private fun saveSession(gl: GameLoop, finished: Boolean = false) {
+        val snap = gl.snapshot()
+        runCatching {
+            sessions.save(
+                ActiveGameSession(
+                    movesUci = snap.movesUci,
+                    userColor = snap.userColor.name,
+                    orientation = snap.orientation.name,
+                    engineElo = currentOpponentElo,
+                    opponentName = currentOpponentName,
+                    coachId = _profile.value.coachId,
+                    finished = finished,
+                    result = if (finished) gl.result else null,
+                    resultReason = if (finished) gl.resultReason else null,
+                    savedAt = currentTimeMillis(),
+                ),
+            )
+        }.onFailure { logError("Falha ao salvar a sessão", it) }
+    }
 
     /** Idempotente: pode ser chamado a cada criação de tela. */
     suspend fun initialize() {
@@ -227,6 +336,8 @@ class TrainingFacade(
         }
         loop?.close()
         loop = null
+        restoreAttempted = true
+        sessions.clear()
         engine.setStatusListener { _prompt.value = it }
         try {
             logInfo("Iniciando oponente: ${spec.kind} elo=${spec.elo} maia=${spec.maiaBin}")
@@ -240,6 +351,7 @@ class TrainingFacade(
         }
         currentOpponentElo = spec.elo
         val opponentName = if (spec.kind == EngineKind.HUMAN_MAIA) "Maia ${spec.maiaBin}" else "Stockfish ${spec.elo}"
+        currentOpponentName = opponentName
         _moves.value = emptyList()
         _gameActive.value = true
         if (_screenMode.value && !simulatorOnly) {
@@ -305,6 +417,7 @@ class TrainingFacade(
         val snap = gl.snapshot()
         _moves.value = snap.movesSan
         _fen.value = snap.fen
+        if (event.kind in SAVE_EVENTS && snap.phase != app.chesstier.game.GamePhase.GAME_OVER) saveSession(gl)
         val phase = PhaseDetector.detect(
             ChessGame.fromFen(snap.fen),
             snap.movesSan.size,
@@ -322,6 +435,20 @@ class TrainingFacade(
             profileSummary = "rating=${profile.estimatedRating}, erros=${profile.recurringMistakes}",
         )
         when (event.kind) {
+            "resumed" -> {
+                _moves.value = snap.movesSan
+            }
+            "resumed_finished" -> {
+                _gameActive.value = false
+                _prompt.value = event.detail["message"] ?: _prompt.value
+            }
+            "sync_needed" -> {
+                _prompt.value = "Arrumando o tabuleiro: coloque as peças nas casas acesas."
+                say("Coloque as peças nas casas acesas e a gente continua.")
+            }
+            "sync_done" -> {
+                _prompt.value = event.detail["message"] ?: "Posição conferida."
+            }
             "setup_needed", "engine_error" -> {
                 _prompt.value = event.detail["message"] ?: _prompt.value
                 say(_prompt.value)
@@ -362,6 +489,7 @@ class TrainingFacade(
                 if (!_screenMode.value) say(_prompt.value)
             }
             "game_over" -> {
+                saveSession(gl, finished = true)
                 _highlight.value = _highlight.value?.copy(awaitingBoard = false)
                 val pgn = gl.exportPgn(pgnDate())
                 val result = event.detail["result"].orEmpty()
@@ -403,6 +531,7 @@ class TrainingFacade(
 
     private companion object {
         const val MAX_FEED = 100
+        val SAVE_EVENTS = setOf("ready", "your_turn", "user_move", "engine_move", "takeback", "resumed")
     }
 
     private fun highlightFromUci(uci: String): MoveHighlight? {

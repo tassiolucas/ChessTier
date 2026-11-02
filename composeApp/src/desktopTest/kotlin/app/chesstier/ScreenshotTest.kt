@@ -10,6 +10,7 @@ import kotlinx.coroutines.runBlocking
 import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /**
  * Gera capturas das telas em build/screenshots (rodar: ./gradlew :composeApp:desktopTest).
@@ -40,6 +41,15 @@ class ScreenshotTest {
     }
 
     @Test
+    fun playTabWithoutGameShowsStartingPieces() {
+        // A tela Jogar desenha o que vem em facade.placement; sem tabuleiro físico,
+        // nem partida, isso precisa ser a posição inicial (nunca vazio).
+        val facade = TrainingFacade(board = app.chesstier.board.AndroidLikeEmptyBoard())
+        runBlocking { facade.restoreLastSession() }
+        assertEquals(app.chesstier.chess.ChessGame.STARTING_PLACEMENT, facade.placement.value)
+    }
+
+    @Test
     fun screens() {
         shoot("1-jogar-inicio", AppTab.Play, intro = true)
         shoot("2-jogar-partida", AppTab.Play) { f ->
@@ -56,6 +66,8 @@ class ScreenshotTest {
                 f.simulateUci("g1f3")
             }
         }
+        // Sem partida salva e sem tabuleiro: as peças aparecem na posição inicial.
+        shoot("2-jogar-sem-partida", AppTab.Play)
         shoot("3-inicio", AppTab.Home)
         shoot("4-treinar", AppTab.Train)
         shoot("5-aulas", AppTab.Lessons)

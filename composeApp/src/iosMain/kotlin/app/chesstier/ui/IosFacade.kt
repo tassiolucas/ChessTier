@@ -1,5 +1,6 @@
 package app.chesstier.ui
 
+import app.chesstier.data.SessionRepository
 import app.chesstier.TrainingFacade
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.data.LocalProgressRepository
@@ -9,4 +10,5 @@ actual fun createDefaultFacade(): TrainingFacade =
     TrainingFacade(
         board = MockChessnutBoard(),
         progress = LocalProgressRepository(UserDefaultsStore()),
+        sessions = SessionRepository(UserDefaultsStore()),
     )

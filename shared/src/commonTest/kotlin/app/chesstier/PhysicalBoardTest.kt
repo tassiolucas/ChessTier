@@ -241,4 +241,63 @@ class PhysicalBoardTest {
         play(board, "d2" to "", "d4" to "P")
         assertEquals("d4", events.last { it.kind == "user_move" }.detail["san"])
     }
+
+    @Test
+    fun resumeOnPhysicalBoardLightsDifferencesAndIgnoresMovesUntilSynced() = runTest {
+        val board = FakePhysicalBoard() // peças na posição inicial
+        val loop = newLoop(board, ScriptedEngine("g8f6"))
+        val events = loop.record()
+        assertTrue(loop.resume(listOf("e2e4", "e7e5"), app.chesstier.chess.BoardOrientation.Normal))
+        assertTrue(loop.syncing)
+        assertTrue(events.any { it.kind == "sync_needed" })
+        assertEquals(setOf("e2", "e4", "e7", "e5"), board.leds)
+        // Um lance qualquer durante a arrumação é ignorado.
+        play(board, "d2" to "", "d4" to "P")
+        assertFalse(events.any { it.kind == "user_move" })
+        assertEquals(setOf("e2", "e4", "e7", "e5", "d2", "d4"), board.leds)
+        play(board, "d4" to "", "d2" to "P")
+        play(board, "e2" to "", "e4" to "P")
+        assertEquals(setOf("e7", "e5"), board.leds)
+        play(board, "e7" to "", "e5" to "p")
+        assertFalse(loop.syncing)
+        assertEquals(emptySet(), board.leds)
+        assertEquals("your_turn", events.last().kind)
+        play(board, "g1" to "", "f3" to "N")
+        assertEquals("Nf3", events.last { it.kind == "user_move" }.detail["san"])
+    }
+
+    @Test
+    fun resumeOnPhysicalBoardWithEngineToMovePlaysAfterSync() = runTest {
+        val board = FakePhysicalBoard()
+        val loop = newLoop(board, ScriptedEngine("e7e5"))
+        val events = loop.record()
+        loop.resume(listOf("e2e4"), app.chesstier.chess.BoardOrientation.Normal)
+        assertFalse(events.any { it.kind == "engine_move" }, "o oponente espera a arrumação")
+        play(board, "e2" to "", "e4" to "P")
+        assertTrue(events.any { it.kind == "sync_done" })
+        assertEquals("e5", events.last { it.kind == "engine_move" }.detail["san"])
+        assertEquals(setOf("e7", "e5"), board.leds)
+    }
+
+    @Test
+    fun resumeOnPhysicalBoardAlreadyInPlaceContinuesImmediately() = runTest {
+        val board = FakePhysicalBoard()
+        board.edit("e2" to "", "e4" to "P", "e7" to "", "e5" to "p")
+        val loop = newLoop(board, ScriptedEngine("b8c6"))
+        val events = loop.record()
+        loop.resume(listOf("e2e4", "e7e5"), app.chesstier.chess.BoardOrientation.Normal)
+        assertFalse(loop.syncing)
+        assertFalse(events.any { it.kind == "sync_needed" })
+        assertEquals("your_turn", events.last().kind)
+    }
+
+    @Test
+    fun resumeOnRotatedBoardTranslatesSyncLeds() = runTest {
+        val board = FakePhysicalBoard()
+        board.send(app.chesstier.chess.rotatePlacement180(ChessGame.STARTING_PLACEMENT))
+        val loop = newLoop(board, ScriptedEngine("d2d4"), PlayerColor.BLACK)
+        loop.resume(listOf("e2e4", "e7e5"), app.chesstier.chess.BoardOrientation.Rotated)
+        // e2/e4/e7/e5 do jogo aparecem como d7/d5/d2/d4 no protocolo.
+        assertEquals(setOf("d7", "d5", "d2", "d4"), board.leds)
+    }
 }
