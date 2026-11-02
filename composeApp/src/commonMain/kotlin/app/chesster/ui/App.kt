@@ -23,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -33,6 +34,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -57,11 +59,9 @@ import app.chesster.MoveHighlight
 import app.chesster.PrepPhase
 import app.chesster.TrainingFacade
 import app.chesster.board.BoardPhase
-import app.chesster.chess.BoardOrientation
+import app.chesster.chess.ChessGame
 import app.chesster.chess.algebraicTokens
-import app.chesster.chess.detectStartingOrientation
 import app.chesster.chess.placementAfterPlies
-import app.chesster.chess.rotatePlacement180
 import app.chesster.engine.EngineKind
 import app.chesster.engine.PLAYER_ELO_MAX
 import app.chesster.engine.STOCKFISH_ELO_MIN
@@ -128,14 +128,13 @@ private fun GameScreen(
     val coach by facade.coachText.collectAsState()
     val prompt by facade.prompt.collectAsState()
     val link by facade.link.collectAsState()
-    val placement by facade.placement.collectAsState()
     val userColor by facade.userColor.collectAsState()
     val highlight by facade.highlight.collectAsState()
-    val gameOrientation by facade.orientation.collectAsState()
     val match by facade.match.collectAsState()
     val activeEngine by facade.activeEngine.collectAsState()
-    val orientation = gameOrientation ?: placement?.let(::detectStartingOrientation)
     var reviewPly by remember { mutableIntStateOf(-1) }
+    var selectedSquare by remember { mutableStateOf<String?>(null) }
+    var promotionFromTo by remember { mutableStateOf<Pair<String, String>?>(null) }
     var whiteMs by remember { mutableLongStateOf(0L) }
     var blackMs by remember { mutableLongStateOf(0L) }
     var lightHintOnBoard by remember { mutableStateOf(false) }
@@ -151,10 +150,57 @@ private fun GameScreen(
     val followingLive = shownPly == liveCount
     val tokens = remember(match.uciMoves) { algebraicTokens(match.uciMoves) }
     val shownPlacement = if (followingLive) {
-        placement
+        match.fen.substringBefore(' ')
     } else {
-        val gameSpace = placementAfterPlies(match.uciMoves, shownPly)
-        if (orientation == BoardOrientation.Rotated) rotatePlacement180(gameSpace) else gameSpace
+        placementAfterPlies(match.uciMoves, shownPly)
+    }
+    val userTurn = match.playing && followingLive && when (userColor) {
+        PlayerColor.WHITE -> match.sideToMove == 'w'
+        PlayerColor.BLACK -> match.sideToMove == 'b'
+        null -> false
+    }
+    val legalMoves = remember(match.fen) {
+        runCatching { ChessGame.fromFen(match.fen).legalMoves() }.getOrDefault(emptyList())
+    }
+    val targetSquares = selectedSquare?.let { from ->
+        legalMoves.filter { it.from == from }.map { it.to }.toSet()
+    } ?: emptySet()
+    fun pieceAt(square: String): Char? {
+        if (square.length < 2) return null
+        val file = square[0] - 'a'
+        val rankRow = 8 - (square[1] - '0')
+        val rows = shownPlacement.split("/")
+        val row = rows.getOrNull(rankRow) ?: return null
+        var cursor = 0
+        for (symbol in row) {
+            if (symbol.isDigit()) {
+                cursor += symbol.digitToInt()
+            } else {
+                if (cursor == file) return symbol
+                cursor++
+            }
+        }
+        return null
+    }
+    fun ownPiece(square: String): Boolean {
+        val piece = pieceAt(square) ?: return false
+        return if (match.sideToMove == 'w') piece.isUpperCase() else piece.isLowerCase()
+    }
+    fun playChoice(from: String, to: String, promotion: Char?) {
+        val move = legalMoves.firstOrNull { it.from == from && it.to == to && it.promotion == promotion }
+            ?: legalMoves.firstOrNull { it.from == from && it.to == to }
+            ?: return
+        selectedSquare = null
+        promotionFromTo = null
+        scope.launch { facade.playOnScreen(move) }
+    }
+    fun tryScreenMove(from: String, to: String) {
+        val options = legalMoves.filter { it.from == from && it.to == to }
+        when {
+            options.isEmpty() -> selectedSquare = if (ownPiece(from)) from else null
+            options.mapNotNull { it.promotion }.distinct().size > 1 -> promotionFromTo = from to to
+            else -> playChoice(from, to, options.first().promotion)
+        }
     }
     val shownHighlight = if (!followingLive && shownPly > 0) {
         val uciMove = match.uciMoves[shownPly - 1]
@@ -179,6 +225,8 @@ private fun GameScreen(
     }
     LaunchedEffect(liveCount) {
         if (reviewPly > liveCount) reviewPly = -1
+        selectedSquare = null
+        promotionFromTo = null
     }
 
     val userIsBlack = userColor == PlayerColor.BLACK
@@ -212,8 +260,26 @@ private fun GameScreen(
                 ChessBoardView(
                     placement = shownPlacement,
                     userColor = userColor,
-                    orientation = orientation,
                     highlight = shownHighlight,
+                    interactive = userTurn && promotionFromTo == null,
+                    selectedSquare = if (userTurn) selectedSquare else null,
+                    targetSquares = if (userTurn) targetSquares else emptySet(),
+                    onTapSquare = { square ->
+                        val selected = selectedSquare
+                        when {
+                            selected == null -> if (ownPiece(square)) selectedSquare = square
+                            selected == square -> selectedSquare = null
+                            square in targetSquares -> tryScreenMove(selected, square)
+                            else -> selectedSquare = if (ownPiece(square)) square else null
+                        }
+                    },
+                    onDrop = { from, to ->
+                        if (to == from) {
+                            selectedSquare = if (selectedSquare == from) null else from
+                        } else {
+                            tryScreenMove(from, to)
+                        }
+                    },
                     modifier = Modifier.fillMaxHeight().aspectRatio(1f),
                 )
             }
@@ -267,6 +333,25 @@ private fun GameScreen(
                     onClose = { menuOpen = false },
                 )
             }
+        }
+        promotionFromTo?.let { (from, to) ->
+            AlertDialog(
+                onDismissRequest = { promotionFromTo = null },
+                title = { Text("Promoção") },
+                text = {
+                    Text("O peão chegou na última fileira. Escolha a peça.")
+                },
+                confirmButton = {
+                    TextButton(onClick = { playChoice(from, to, 'q') }) { Text("Dama") }
+                },
+                dismissButton = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        TextButton(onClick = { playChoice(from, to, 'r') }) { Text("Torre") }
+                        TextButton(onClick = { playChoice(from, to, 'b') }) { Text("Bispo") }
+                        TextButton(onClick = { playChoice(from, to, 'n') }) { Text("Cavalo") }
+                    }
+                },
+            )
         }
 }
 

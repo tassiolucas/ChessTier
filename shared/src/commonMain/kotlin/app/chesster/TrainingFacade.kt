@@ -24,6 +24,7 @@ import app.chesster.engine.PLAYER_ELO_MAX
 import app.chesster.engine.opponentFor
 import app.chesster.chess.BoardOrientation
 import app.chesster.chess.ChessGame
+import app.chesster.chess.Move
 import app.chesster.chess.describeMove
 import app.chesster.chess.detectStartingOrientation
 import app.chesster.chess.rotateSquare180
@@ -47,6 +48,7 @@ data class LiveMatch(
     val uciMoves: List<String> = emptyList(),
     val sideToMove: Char = 'w',
     val playing: Boolean = false,
+    val fen: String = ChessGame().fen(),
 )
 
 enum class PrepPhase { Idle, Working, Ready, Failed }
@@ -202,6 +204,10 @@ class TrainingFacade(
         return true
     }
 
+    suspend fun playOnScreen(move: Move) {
+        loop?.playMove(move)
+    }
+
     suspend fun endMatch() {
         loop?.endOnScreen()
         _highlight.value = null
@@ -261,6 +267,7 @@ class TrainingFacade(
             uciMoves = snap.movesSan,
             sideToMove = side,
             playing = snap.phase != GamePhase.GAME_OVER,
+            fen = snap.fen,
         )
     }
 

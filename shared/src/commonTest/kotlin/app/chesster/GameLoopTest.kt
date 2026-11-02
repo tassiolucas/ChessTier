@@ -82,6 +82,48 @@ class GameLoopTest {
     }
 
     @Test
+    fun screenMoveWorksWithoutPhysicalPosition() = runTest {
+        val board = MockChessnutBoard()
+        board.lastPlacement.value = null
+        val engine = FallbackHumanEngine()
+        engine.start(EngineSettings())
+        val events = mutableListOf<String>()
+        val loop = GameLoop(board, engine, PlayerColor.WHITE)
+        loop.onEvent { events += it.kind }
+        loop.start()
+        assertEquals(ChessGame.STARTING_PLACEMENT, loop.snapshot().fen.substringBefore(' '))
+        assertTrue(loop.playMove(Move("e2", "e4")))
+        assertTrue(events.contains("user_move"))
+        assertTrue(events.contains("engine_move"))
+        assertTrue(loop.snapshot().fen.substringBefore(' ') != ChessGame.STARTING_PLACEMENT)
+        engine.stop()
+    }
+
+    @Test
+    fun physicalMoveWaitsForFullPosition() = runTest {
+        val board = MockChessnutBoard()
+        board.connect()
+        board.lastPlacement.value = "8/8/8/8/8/8/8/8"
+        val engine = FallbackHumanEngine()
+        engine.start(EngineSettings())
+        val events = mutableListOf<String>()
+        val loop = GameLoop(board, engine, PlayerColor.WHITE)
+        loop.onEvent { events += it.kind }
+        loop.start()
+        assertTrue(events.contains("setup_needed"))
+        assertTrue(events.none { it == "user_move" })
+        assertTrue(board.ledSquares.isNotEmpty())
+
+        board.reportPlacement(ChessGame.STARTING_PLACEMENT)
+        assertTrue(board.ledSquares.isEmpty())
+        board.applyUciMove("e2e4")
+        assertTrue(events.contains("user_move"))
+
+        engine.stop()
+        board.disconnect()
+    }
+
+    @Test
     fun rotatedStartIsRemembered() = runTest {
         val board = MockChessnutBoard()
         board.connect()
