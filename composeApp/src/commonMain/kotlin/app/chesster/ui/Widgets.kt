@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -42,45 +43,31 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import app.chesster.resources.Res
-import app.chesster.resources.piece_bn
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
 import org.jetbrains.compose.resources.painterResource
 
-const val COACH_NAME = "Caíssa"
-
 /**
- * Retrato da coach: um emblema original (cavalo em relevo sobre fundo ardósia,
- * moldura em ferrugem e plaquinha com o nome). Troque por uma ilustração própria
- * quando tiver uma.
+ * Retrato da coach atual ([LocalCoach]): a ilustração recortada no espaço,
+ * com moldura fina e plaquinha com o nome, como foto colada no jornal.
  */
 @Composable
-fun CoachPortrait(modifier: Modifier = Modifier) {
-    val knight = painterResource(Res.drawable.piece_bn)
+fun CoachPortrait(modifier: Modifier = Modifier, coach: CoachCharacter = LocalCoach.current) {
     Box(
         modifier
             .shadow(3.dp)
-            .background(Brush.linearGradient(listOf(Color(0xFF6B6F72), Color(0xFF3D4246), Color(0xFF2F3337))))
+            .background(Paper.Deep)
             .border(2.dp, Paper.Rust),
     ) {
+        Image(
+            painter = painterResource(coach.portrait),
+            contentDescription = "Retrato de ${coach.name}",
+            contentScale = ContentScale.Crop,
+            alignment = coach.portraitFocus,
+            modifier = Modifier.fillMaxSize().padding(2.dp),
+        )
         Canvas(Modifier.fillMaxSize()) {
-            // Linhas finas em leque, como uma gravura.
-            val c = Offset(size.width * 0.5f, size.height * 0.42f)
-            for (i in 0 until 48) {
-                val a = i / 48f * 6.2832f
-                drawLine(
-                    Color.White.copy(alpha = 0.05f),
-                    c,
-                    Offset(c.x + kotlin.math.cos(a) * size.height, c.y + kotlin.math.sin(a) * size.height),
-                    strokeWidth = 1.2f,
-                )
-            }
-            drawCircle(Paper.Light.copy(alpha = 0.10f), radius = size.width * 0.36f, center = c)
-            drawCircle(Paper.Light.copy(alpha = 0.35f), radius = size.width * 0.36f, center = c, style = Stroke(2f))
-            val side = size.width * 0.62f
-            translate(c.x - side / 2, c.y - side / 2) {
-                with(knight) { draw(Size(side, side), colorFilter = ColorFilter.tint(Paper.Light)) }
-            }
-            drawRect(Paper.Rust.copy(alpha = 0.6f), Offset(6f, 6f), Size(size.width - 12f, size.height - 12f), style = Stroke(1.5f))
+            drawRect(Paper.Light.copy(alpha = 0.55f), Offset(6f, 6f), Size(size.width - 12f, size.height - 12f), style = Stroke(1.5f))
         }
         Box(
             Modifier
@@ -90,7 +77,7 @@ fun CoachPortrait(modifier: Modifier = Modifier) {
                 .border(1.dp, Paper.Rust)
                 .padding(horizontal = 12.dp, vertical = 2.dp),
         ) {
-            Text(COACH_NAME, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold))
+            Text(coach.name, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold))
         }
     }
 }
@@ -112,47 +99,47 @@ fun SpeechBubble(text: String, modifier: Modifier = Modifier, emphasis: Float = 
 }
 
 /**
- * Pilha de falas: a mais recente em cima, as anteriores logo abaixo (um pouco mais claras).
- * Sem cortar texto: se faltar altura, as falas mais antigas é que ficam de fora.
+ * Conversa com a coach em ordem de chegada: a fala mais nova fica embaixo e as anteriores
+ * acima. É rolável para reler o que ficou para trás; ao chegar fala nova, rola até ela.
+ *
+ * @param lines falas com a mais recente primeiro (como o facade fornece)
  */
 @Composable
 fun CoachFeed(lines: List<String>, modifier: Modifier = Modifier) {
-    val gap = 6.dp
-    // Layout próprio: empilha as falas de cima para baixo e só mostra as que cabem inteiras.
-    androidx.compose.ui.layout.Layout(
-        modifier = modifier.clipToBounds(),
-        content = {
-            lines.take(4).forEachIndexed { i, line ->
-                key(line) {
-                    // Começa invisível e entra com fade + expansão (como um bilhete chegando).
-                    val state = remember { androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true } }
-                    AnimatedVisibility(
-                        visibleState = state,
-                        enter = fadeIn(androidx.compose.animation.core.tween(380)) +
-                            expandVertically(androidx.compose.animation.core.tween(320)),
-                    ) {
-                        SpeechBubble(line, Modifier.fillMaxWidth(), emphasis = if (i == 0) 1f else 0.82f)
-                    }
-                }
+    val chronological = lines.asReversed()
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    // Rola até a fala nova sempre que chega uma (o 1º item da lista do facade é a mais nova).
+    androidx.compose.runtime.LaunchedEffect(lines.size, lines.firstOrNull()) {
+        if (chronological.isEmpty()) return@LaunchedEffect
+        // scrollOffset grande = encostar no fim da última fala (a lista limita sozinha).
+        listState.animateScrollToItem(chronological.lastIndex, scrollOffset = 100_000)
+    }
+    androidx.compose.foundation.lazy.LazyColumn(
+        modifier = modifier,
+        state = listState,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        items(
+            count = chronological.size,
+            // Chave estável: posição contada a partir da fala mais antiga ainda guardada.
+            key = { i -> "${lines.size - i}:${chronological[i].hashCode()}" },
+        ) { i ->
+            val isNewest = i == chronological.lastIndex
+            // Entrada: fade + leve subida. O balão já nasce com a altura final,
+            // então a rolagem até o fim acerta de primeira.
+            val appear = remember { androidx.compose.animation.core.Animatable(if (isNewest) 0f else 1f) }
+            androidx.compose.runtime.LaunchedEffect(Unit) {
+                appear.animateTo(1f, androidx.compose.animation.core.tween(380))
             }
-        },
-    ) { measurables, constraints ->
-        val gapPx = gap.roundToPx()
-        val childConstraints = constraints.copy(minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity)
-        val placeables = measurables.map { it.measure(childConstraints) }
-        val maxH = if (constraints.hasBoundedHeight) constraints.maxHeight else Int.MAX_VALUE
-        var y = 0
-        val visible = mutableListOf<Pair<androidx.compose.ui.layout.Placeable, Int>>()
-        for ((i, p) in placeables.withIndex()) {
-            val top = if (i == 0) 0 else y + gapPx
-            // A fala mais nova sempre aparece; as antigas só se couberem inteiras.
-            if (i > 0 && top + p.height > maxH) break
-            visible += p to top
-            y = top + p.height
-        }
-        val height = if (constraints.hasBoundedHeight) constraints.maxHeight else y
-        layout(constraints.maxWidth, height) {
-            visible.forEach { (p, top) -> p.placeRelative(0, top) }
+            SpeechBubble(
+                chronological[i],
+                Modifier
+                    .fillMaxWidth()
+                    .graphicsLayer {
+                        alpha = appear.value
+                        translationY = (1f - appear.value) * 10.dp.toPx()
+                    },
+            )
         }
     }
 }

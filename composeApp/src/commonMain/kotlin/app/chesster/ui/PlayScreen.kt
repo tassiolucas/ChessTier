@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -96,49 +97,41 @@ fun PlayScreen(
         }
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
-        val portraitWidth = (maxWidth * 0.38f).coerceAtMost(190.dp)
+    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 10.dp)) {
+        val portraitWidth = (maxWidth * 0.40f).coerceAtMost(200.dp)
         Column(Modifier.fillMaxSize()) {
-            Spacer(Modifier.height(10.dp))
-            BoardStatus(
-                connected = link.phase == BoardPhase.Connected,
-                text = when {
-                    facade.simulatorOnly -> "Simulador"
-                    link.phase == BoardPhase.Connected -> listOfNotNull(
-                        link.deviceName ?: "Chessnut Go",
-                        battery?.let { "${it.percent}%" },
-                    ).joinToString(" · ")
-                    else -> link.message
-                },
-                onClick = { if (link.phase != BoardPhase.Connected) onConnectBoard() },
-            )
-            Spacer(Modifier.height(10.dp))
-            // Área do coach ocupa o que sobra; o tabuleiro embaixo nunca é cortado.
+            Spacer(Modifier.height(14.dp))
+            // Área da coach: retrato + botões à esquerda, até 4 falas à direita.
+            // Ocupa todo o espaço acima do tabuleiro, que fica colado embaixo.
             Row(
                 Modifier.weight(1f).fillMaxWidth().clipToBounds(),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Column(Modifier.width(portraitWidth), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    CoachPortrait(Modifier.fillMaxWidth().aspectRatio(0.84f))
+                Column(Modifier.width(portraitWidth), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CoachPortrait(Modifier.fillMaxWidth().aspectRatio(0.8f))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        val btn = (portraitWidth - 16.dp) / 3
+                        val btn = (portraitWidth - 12.dp) / 3
                         SquareIconButton(LineIconKind.Hint, "Dica", { scope.launch { facade.requestHint() } }, size = btn)
                         SquareIconButton(LineIconKind.Undo, "Voltar lance", { scope.launch { facade.takeBack() } }, size = btn)
                         SquareIconButton(LineIconKind.Menu, "Menu", { menuOpen = true }, size = btn)
                     }
+                    BoardStatus(
+                        connected = link.phase == BoardPhase.Connected,
+                        text = when {
+                            facade.simulatorOnly -> "Simulador"
+                            link.phase == BoardPhase.Connected -> listOfNotNull(
+                                link.deviceName ?: "Chessnut Go",
+                                battery?.let { "${it.percent}%" },
+                            ).joinToString(" · ")
+                            screenMode -> "Jogando na tela"
+                            else -> link.message
+                        },
+                        onClick = { if (link.phase != BoardPhase.Connected) onConnectBoard() },
+                    )
                 }
-                CoachFeed(feed, Modifier.weight(1f))
+                CoachFeed(feed, Modifier.weight(1f).fillMaxHeight())
             }
-            Spacer(Modifier.height(8.dp))
-            Text(
-                prompt,
-                style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic, color = Paper.InkSoft),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
-            )
-            MoveStrip(moves)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(10.dp))
             ChessBoardView(
                 placement = placement,
                 userColor = userColor,
@@ -148,7 +141,7 @@ fun PlayScreen(
                 interaction = interaction,
                 modifier = Modifier.fillMaxWidth(),
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(6.dp))
         }
     }
 
@@ -163,7 +156,7 @@ fun PlayScreen(
     if (showIntro) {
         PaperDialog(title = "Primeira partida", onDismiss = onIntroDismissed) {
             Text(
-                "A $COACH_NAME comenta cada lance enquanto você joga no Chessnut Go.",
+                "${LocalCoach.current.withArticleCap} comenta cada lance enquanto você joga no Chessnut Go.",
                 style = MaterialTheme.typography.bodyLarge,
             )
             Text(
@@ -181,7 +174,6 @@ fun PlayScreen(
 private fun BoardStatus(connected: Boolean, text: String, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.End,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         StatusDot(if (connected) Paper.Sage else Paper.RustSoft)
@@ -238,6 +230,17 @@ private fun GameMenu(
         }
         EloSlider("Oponente", profile.engineElo, 0, OPPONENT_ELO_MAX, captionFor = { opponentFor(it).caption }) {
             scope.launch { facade.setOpponentElo(it) }
+        }
+        Text("Estilo do tabuleiro", style = MaterialTheme.typography.titleMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (st in ChessStyles.all) {
+                PaperButton(
+                    st.name,
+                    { scope.launch { facade.setBoardStyle(st.id) } },
+                    Modifier.weight(1f),
+                    primary = st.id == profile.boardStyle,
+                )
+            }
         }
         if (!facade.simulatorOnly) {
             if (link.phase == BoardPhase.Connected) {

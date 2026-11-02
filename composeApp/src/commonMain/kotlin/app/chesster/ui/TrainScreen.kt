@@ -30,7 +30,7 @@ fun TrainScreen(facade: TrainingFacade) {
         ScreenTitle("Treinar", "Exercícios tirados das suas próprias partidas")
         TrainCard(
             "Revise seus erros",
-            "Volte às posições em que você errou e encontre o lance certo, com a $COACH_NAME explicando a ideia.",
+            "Volte às posições em que você errou e encontre o lance certo, com ${LocalCoach.current.withArticle} explicando a ideia.",
             if (games.isEmpty()) "Jogue uma partida para começar" else "${games.size} partidas guardadas",
         )
         TrainCard(

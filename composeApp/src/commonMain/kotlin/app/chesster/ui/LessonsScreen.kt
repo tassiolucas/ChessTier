@@ -53,7 +53,6 @@ private val CURRICULUM = listOf(
 
 @Composable
 fun LessonsScreen() {
-    val pieces = piecePainters()
     val total = CURRICULUM.sumOf { it.second.size }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
@@ -67,7 +66,7 @@ fun LessonsScreen() {
             lessons.chunked(2).forEach { pair ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.Top) {
                     pair.forEachIndexed { i, lesson ->
-                        LessonNode(lesson, pieces[lesson.piece], Modifier.weight(1f))
+                        LessonNode(lesson, Modifier.weight(1f))
                         if (i == 0) {
                             // Trilha pontilhada ligando as aulas.
                             Canvas(Modifier.size(width = 36.dp, height = 70.dp)) {
@@ -89,14 +88,10 @@ fun LessonsScreen() {
 }
 
 @Composable
-private fun LessonNode(lesson: Lesson, painter: androidx.compose.ui.graphics.painter.Painter?, modifier: Modifier) {
+private fun LessonNode(lesson: Lesson, modifier: Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(Modifier.size(70.dp), contentAlignment = Alignment.Center) {
-            if (painter != null) {
-                Canvas(Modifier.size(64.dp)) {
-                    with(painter) { draw(size, alpha = 0.55f) }
-                }
-            }
+            PieceGlyph(lesson.piece, Modifier.size(64.dp), alpha = 0.6f)
         }
         Tag("EM BREVE", Paper.InkFaint)
         Text(lesson.title, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)

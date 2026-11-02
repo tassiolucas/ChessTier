@@ -91,7 +91,7 @@ fun HomeScreen(facade: TrainingFacade, onPlay: () -> Unit, onConnectBoard: () ->
         Text("Últimas partidas", style = MaterialTheme.typography.titleLarge)
         if (games.isEmpty()) {
             Text(
-                "Nenhuma partida ainda. A primeira fica guardada aqui, com o PGN e a revisão da $COACH_NAME.",
+                "Nenhuma partida ainda. A primeira fica guardada aqui, com o PGN e a revisão ${if (LocalCoach.current.feminine) "da" else "do"} ${LocalCoach.current.name}.",
                 style = MaterialTheme.typography.bodyMedium.copy(color = Paper.InkSoft),
             )
         } else {

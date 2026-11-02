@@ -43,18 +43,6 @@ object Paper {
     val BubbleBorder = Color(0xFFCCB894)
     val Shadow = Color(0x33000000)
 
-    // Tabuleiro
-    val SquareLight = Color(0xFFF3E7CF)
-    val SquareDark = Color(0xFFD8C19B)
-    val Stipple = Color(0xFF9E8159)
-    val LastMove = Color(0x8CC9C46A)
-    val Awaiting = Color(0x99E3A44B)
-    val Selected = Color(0x80A5533A)
-    val Check = Color(0xCCB8432F)
-    val Hint = Color(0xCCA5533A)
-    val Halo = Color(0x40C0605A)
-    val Hover = Color(0x55C0605A)
-    val TargetDot = Color(0x99A5533A)
 }
 
 @Composable

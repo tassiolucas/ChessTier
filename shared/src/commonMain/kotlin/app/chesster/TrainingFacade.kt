@@ -87,7 +87,7 @@ class TrainingFacade(
     private val _profile = MutableStateFlow(PlayerProfile())
     val profile: StateFlow<PlayerProfile> = _profile
 
-    /** Últimas falas do coach, a mais recente primeiro. */
+    /** Histórico de falas da coach (até 100), a mais recente primeiro. */
     private val _coachFeed = MutableStateFlow(listOf(_coachText.value))
     val coachFeed: StateFlow<List<String>> = _coachFeed
 
@@ -155,6 +155,18 @@ class TrainingFacade(
     suspend fun setPlayerElo(elo: Int) {
         val next = elo.coerceIn(0, PLAYER_ELO_MAX)
         val updated = _profile.value.copy(estimatedRating = next)
+        progress.saveProfile(updated)
+        _profile.value = updated
+    }
+
+    suspend fun setBoardStyle(id: String) {
+        val updated = _profile.value.copy(boardStyle = id)
+        progress.saveProfile(updated)
+        _profile.value = updated
+    }
+
+    suspend fun setCoach(id: String) {
+        val updated = _profile.value.copy(coachId = id)
         progress.saveProfile(updated)
         _profile.value = updated
     }
@@ -312,6 +324,7 @@ class TrainingFacade(
         when (event.kind) {
             "setup_needed", "engine_error" -> {
                 _prompt.value = event.detail["message"] ?: _prompt.value
+                say(_prompt.value)
             }
             "ready", "your_turn" -> {
                 _highlight.value = _highlight.value?.copy(awaitingBoard = false)
@@ -326,10 +339,12 @@ class TrainingFacade(
                 _highlight.value = null
                 _gameActive.value = true
                 _prompt.value = event.detail["message"] ?: "Lance desfeito."
+                say(_prompt.value)
                 say("Tudo bem voltar. Pense de novo: o que o seu lance deixava desprotegido?")
             }
             "placement_unrecognized", "wrong_turn", "engine_move_mismatch" -> {
                 _prompt.value = event.detail["message"] ?: "Confira a posição no tabuleiro."
+                say(_prompt.value)
             }
             "user_move" -> {
                 _highlight.value = event.detail["uci"]?.let(::highlightFromUci)
@@ -344,6 +359,7 @@ class TrainingFacade(
                 }
                 _prompt.value = event.detail["message"] ?: "Mova a peça indicada."
                 applyCoach(coach.liveCommentary(request))
+                if (!_screenMode.value) say(_prompt.value)
             }
             "game_over" -> {
                 _highlight.value = _highlight.value?.copy(awaitingBoard = false)
@@ -351,6 +367,7 @@ class TrainingFacade(
                 val result = event.detail["result"].orEmpty()
                 val reason = event.detail["reason"].orEmpty()
                 _prompt.value = "Fim de partida: $result${if (reason.isNotEmpty()) " ($reason)" else ""}."
+                say(_prompt.value)
                 val analysis = runCatching { engine.analyse(ChessGame.fromFen(snap.fen)) }
                     .getOrElse { EngineAnalysis(null, emptyList()) }
                 val review = coach.postGameReview(
@@ -385,7 +402,7 @@ class TrainingFacade(
     }
 
     private companion object {
-        const val MAX_FEED = 4
+        const val MAX_FEED = 100
     }
 
     private fun highlightFromUci(uci: String): MoveHighlight? {

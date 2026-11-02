@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.chesster.TrainingFacade
 
 expect fun createDefaultFacade(): TrainingFacade
@@ -47,9 +50,13 @@ fun ChessTerApp(
     val connect: () -> Unit = onConnectBoard ?: { }
 
     ChessTerTheme {
+      androidx.compose.runtime.CompositionLocalProvider(
+        LocalChessStyle provides ChessStyles.byId(profile.boardStyle),
+        LocalCoach provides CoachCharacters.byId(profile.coachId),
+      ) {
         PaperBackground {
             Column(Modifier.fillMaxSize()) {
-                Box(Modifier.weight(1f).fillMaxWidth().statusBarsPadding()) {
+                Box(Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(WindowInsets.displayCutout)) {
                     when (tab) {
                         AppTab.Home -> HomeScreen(facade, onPlay = { tab = AppTab.Play }, onConnectBoard = connect)
                         AppTab.Play -> PlayScreen(
@@ -65,6 +72,7 @@ fun ChessTerApp(
                 BottomTabs(tab) { tab = it }
             }
         }
+      }
     }
 }
 
@@ -73,17 +81,17 @@ private fun BottomTabs(current: AppTab, onSelect: (AppTab) -> Unit) {
     Column(Modifier.fillMaxWidth().background(Paper.Deep)) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(Paper.Edge))
         Row(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(vertical = 8.dp),
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(top = 5.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.SpaceAround,
         ) {
             for (t in AppTab.entries) {
                 val color = if (t == current) Paper.Rust else Paper.Ink
                 Column(
-                    Modifier.weight(1f).clickable { onSelect(t) }.padding(vertical = 4.dp),
+                    Modifier.weight(1f).clickable { onSelect(t) }.padding(vertical = 2.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    LineIcon(t.icon, color)
-                    Text(t.label, style = MaterialTheme.typography.titleMedium.copy(color = color))
+                    LineIcon(t.icon, color, size = 20.dp)
+                    Text(t.label, style = MaterialTheme.typography.labelMedium.copy(color = color, fontSize = 13.sp))
                 }
             }
         }

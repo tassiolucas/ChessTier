@@ -48,6 +48,14 @@ class ScreenshotTest {
             f.simulateUci("g1f3")
             f.simulateUci("f1c4")
         }
+        for (style in listOf("classico", "ardosia")) {
+            shoot("2-jogar-$style", AppTab.Play) { f ->
+                f.setBoardStyle(style)
+                f.startGame(PlayerColor.WHITE)
+                f.simulateUci("e2e4")
+                f.simulateUci("g1f3")
+            }
+        }
         shoot("3-inicio", AppTab.Home)
         shoot("4-treinar", AppTab.Train)
         shoot("5-aulas", AppTab.Lessons)

@@ -13,6 +13,10 @@ data class PlayerProfile(
     val losses: Int = 0,
     val draws: Int = 0,
     val recurringMistakes: List<String> = emptyList(),
+    /** Estilo visual do tabuleiro/peças (id de ChessStyles no app). */
+    val boardStyle: String = "jornal",
+    /** Personagem que treina o jogador (id de CoachCharacters no app). */
+    val coachId: String = "lia",
 )
 
 @Serializable

@@ -1,9 +1,8 @@
 # Créditos
 
-## Peças — Cburnett
-Conjunto de peças de **Colin M.L. Burnett** ([Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces)),
-disponibilizado sob licença tripla GFDL / BSD / GPL (usado aqui sob BSD). Convertido de SVG para vector drawable
-em `composeApp/src/commonMain/composeResources/drawable/piece_*.xml`, sem alterar o desenho.
+## Peças
+Desenho original do ChessTer (`composeApp/src/commonMain/kotlin/app/chesster/ui/PieceArt.kt`), em estilo de
+ilustração de jornal: silhuetas vetoriais com traço de nanquim e contorno de papel.
 
 ## Fonte — Spectral
 **Spectral**, da Production Type, sob a SIL Open Font License 1.1 — ver [`licenses/Spectral-OFL.txt`](licenses/Spectral-OFL.txt).
