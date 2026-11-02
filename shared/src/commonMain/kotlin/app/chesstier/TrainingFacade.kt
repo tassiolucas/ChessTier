@@ -1,5 +1,10 @@
 package app.chesstier
 
+import app.chesstier.analysis.AnalysisEngine
+import app.chesstier.analysis.AnalysisQueue
+import app.chesstier.analysis.MaterialAnalysisEngine
+import app.chesstier.analysis.MoveAnalysis
+import app.chesstier.analysis.platformAnalysisEngine
 import app.chesstier.board.BatteryInfo
 import app.chesstier.board.BoardLink
 import app.chesstier.board.ChessnutBoard
@@ -34,6 +39,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import app.chesstier.platform.currentTimeMillis
 import app.chesstier.platform.isoTimestamp
 import app.chesstier.platform.pgnDate
@@ -58,7 +64,40 @@ class TrainingFacade(
     private val coach: CoachProvider = LessonCoach(),
     private val progress: ProgressRepository = InMemoryProgressRepository(),
     private val sessions: SessionRepository = SessionRepository(),
+    /** Motor só de análise; null = Stockfish da plataforma ou, sem binário, material. */
+    analyst: AnalysisEngine? = null,
 ) {
+    private val analysis = AnalysisQueue(analyst ?: platformAnalysisEngine() ?: MaterialAnalysisEngine())
+
+    /** Análise de cada lance da partida atual, na ordem dos lances (índice = ply - 1). */
+    private val _analyses = MutableStateFlow<List<MoveAnalysis>>(emptyList())
+    val analyses: StateFlow<List<MoveAnalysis>> = _analyses
+
+    /** Cada análise nova, assim que fica pronta (o coach consome isto). */
+    val moveAnalysis: SharedFlow<MoveAnalysis> = MutableSharedFlow(extraBufferCapacity = 16)
+
+    /** Nome do motor de análise em uso (para log/diagnóstico). */
+    val analysisEngineName: String get() = analysis.engineName
+
+    private fun analyseLastMove(movesUci: List<String>) {
+        val moves = movesUci.toList()
+        scope.launch {
+            val result = runCatching { analysis.analyseLastMove(moves) }
+                .onFailure { logError("Falha na análise", it) }
+                .getOrNull() ?: return@launch
+            // Só publica se a partida ainda tem esse lance (takeback/nova partida descartam).
+            if (_moves.value.size < result.ply) return@launch
+            _analyses.update { current -> (current.filter { it.ply != result.ply } + result).sortedBy { it.ply } }
+            logInfo("Análise [${analysis.engineName}] ${result.summary()}")
+            (moveAnalysis as MutableSharedFlow).emit(result)
+        }
+    }
+
+    private fun resetAnalyses(keepPlies: Int = 0) {
+        analysis.invalidate()
+        _analyses.value = _analyses.value.filter { it.ply <= keepPlies }
+    }
+
     private var loop: GameLoop? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -338,6 +377,7 @@ class TrainingFacade(
         loop = null
         restoreAttempted = true
         sessions.clear()
+        resetAnalyses()
         engine.setStatusListener { _prompt.value = it }
         try {
             logInfo("Iniciando oponente: ${spec.kind} elo=${spec.elo} maia=${spec.maiaBin}")
@@ -463,6 +503,7 @@ class TrainingFacade(
                 }
             }
             "takeback" -> {
+                resetAnalyses(keepPlies = snap.movesUci.size)
                 _highlight.value = null
                 _gameActive.value = true
                 _prompt.value = event.detail["message"] ?: "Lance desfeito."
@@ -474,11 +515,13 @@ class TrainingFacade(
                 say(_prompt.value)
             }
             "user_move" -> {
+                analyseLastMove(snap.movesUci)
                 _highlight.value = event.detail["uci"]?.let(::highlightFromUci)
                 _prompt.value = "Lance ${event.detail["san"] ?: event.detail["uci"]} recebido. O oponente está pensando."
                 applyCoach(coach.liveCommentary(request))
             }
             "engine_move" -> {
+                analyseLastMove(snap.movesUci)
                 val from = event.detail["from"]
                 val to = event.detail["to"]
                 if (from != null && to != null) {
@@ -496,11 +539,11 @@ class TrainingFacade(
                 val reason = event.detail["reason"].orEmpty()
                 _prompt.value = "Fim de partida: $result${if (reason.isNotEmpty()) " ($reason)" else ""}."
                 say(_prompt.value)
-                val analysis = runCatching { engine.analyse(ChessGame.fromFen(snap.fen)) }
-                    .getOrElse { EngineAnalysis(null, emptyList()) }
+                // Reaproveita as análises dos lances (motor de análise, não o oponente).
+                val gameAnalysis = _analyses.value.joinToString("\n") { it.summary() }
                 val review = coach.postGameReview(
                     pgn,
-                    analysis.toString(),
+                    gameAnalysis,
                     profile.toString(),
                 )
                 _coachPhase.value = CoachPhase.POST_GAME
@@ -514,7 +557,7 @@ class TrainingFacade(
                         pgn = pgn,
                         userColor = userColor.name.lowercase(),
                         engineElo = currentOpponentElo,
-                        analysisJson = analysis.toString(),
+                        analysisJson = gameAnalysis,
                     ),
                 )
                 progress.addCoachNote("post_game", review)
