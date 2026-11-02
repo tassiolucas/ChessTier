@@ -16,3 +16,6 @@ desktop-prototype/data/
 dist/
 build/
 .adb-loop/
+
+# Worktrees temporárias de agentes
+.claude/worktrees/
