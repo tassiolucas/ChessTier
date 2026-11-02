@@ -11,6 +11,15 @@ import app.chesstier.coach.director.BasicCoachWriter
 import app.chesstier.coach.director.CoachDirector
 import app.chesstier.coach.director.CoachWriter
 import app.chesstier.coach.director.UtteranceSpec
+import app.chesstier.coach.director.Intent
+import app.chesstier.coach.director.TeachMode
+import app.chesstier.coach.director.TeachingChoice
+import app.chesstier.coach.director.TeachingMoment
+import app.chesstier.coach.director.TeachingMoments
+import app.chesstier.analysis.MoveQuality
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import app.chesstier.coach.director.WriterContext
 import kotlinx.coroutines.channels.Channel
 import app.chesstier.insight.MoveInsight
@@ -99,6 +108,60 @@ class TrainingFacade(
         if (!text.isNullOrBlank()) say(text)
     }
 
+    /** Momento de ensino aberto (null = nenhum). O oponente espera enquanto ele existe. */
+    private val _teaching = MutableStateFlow<TeachingMoment?>(null)
+    val teaching: StateFlow<TeachingMoment?> = _teaching
+    private var teachingAnswer: CompletableDeferred<TeachingChoice>? = null
+
+    /** Último meio-lance já decidido pelo diretor e a fala escolhida (null = silêncio). */
+    private val decided = MutableStateFlow<Pair<Int, UtteranceSpec?>>(0 to null)
+
+    /** Resposta do jogador ao momento de ensino (botões "Seguir jogando" / "Voltar meu lance"). */
+    fun resolveTeaching(choice: TeachingChoice) {
+        teachingAnswer?.complete(choice)
+    }
+
+    suspend fun setTeachMode(mode: TeachMode) {
+        val updated = _profile.value.copy(teachMode = mode.id)
+        progress.saveProfile(updated)
+        _profile.value = updated
+    }
+
+    private fun teachAllowed(spec: UtteranceSpec): Boolean = when (TeachMode.byId(_profile.value.teachMode)) {
+        TeachMode.ALWAYS -> true
+        TeachMode.BLUNDERS -> spec.insight?.quality == MoveQuality.BLUNDER
+        TeachMode.NEVER -> false
+    }
+
+    /**
+     * Antes de o oponente responder: espera o diretor decidir o lance do jogador e,
+     * se for momento de ensino, segura o oponente até a resposta. false = voltar o lance.
+     */
+    private suspend fun gateEngineReply(gl: GameLoop, moves: List<String>): Boolean {
+        if (TeachMode.byId(_profile.value.teachMode) == TeachMode.NEVER) return true
+        val ply = moves.size
+        val decision = withTimeoutOrNull(DECISION_TIMEOUT_MS) { decided.first { it.first >= ply } } ?: return true
+        val spec = decision.second?.takeIf { decision.first == ply && it.intent == Intent.TEACH } ?: return true
+        val insight = spec.insight ?: return true
+        val fenAfter = runCatching {
+            ChessGame().also { g -> moves.forEach { g.applyMove(app.chesstier.chess.Move.fromUci(it)!!) } }.fen()
+        }.getOrNull() ?: return true
+        val moment = TeachingMoments.build(insight, fenAfter, question = _coachFeed.value.firstOrNull() ?: "") ?: return true
+        val answer = CompletableDeferred<TeachingChoice>()
+        teachingAnswer = answer
+        _teaching.value = moment
+        _prompt.value = "Escolha: seguir jogando ou voltar o lance."
+        say(moment.explanation)
+        gl.showSquares(moment.arrows.take(1).flatMap { listOf(it.from, it.to) }.toSet())
+        val choice = try {
+            answer.await()
+        } finally {
+            _teaching.value = null
+            teachingAnswer = null
+        }
+        return choice == TeachingChoice.CONTINUE
+    }
+
     /** Lances esperando análise, processados em ordem (análise → conceitos → fala). */
     private val moveChannel = Channel<List<String>>(Channel.UNLIMITED)
     private val pipeline by lazy {
@@ -130,7 +193,8 @@ class TrainingFacade(
     }
 
     private suspend fun processMove(moves: List<String>) {
-        run {
+        var spoken: UtteranceSpec? = null
+        try {
             val result = runCatching { analysis.analyseLastMove(moves) }
                 .onFailure { logError("Falha na análise", it) }
                 .getOrNull() ?: return
@@ -148,12 +212,18 @@ class TrainingFacade(
                 (if (insight.missed.isNotEmpty()) " | faltou: ${insight.missed.joinToString { it.concept.id }}" else ""))
             (moveInsight as MutableSharedFlow).emit(insight)
             if (_moves.value.size < insight.ply) return
-            speak(director.onMove(insight))
+            var spec = director.onMove(insight)
+            if (spec?.intent == Intent.TEACH && !teachAllowed(spec)) spec = spec.copy(intent = Intent.WARN)
+            spoken = spec
+            speak(spec)
+        } finally {
+            decided.value = moves.size to spoken
         }
     }
 
     private fun resetAnalyses(keepPlies: Int = 0) {
         analysis.invalidate()
+        decided.value = keepPlies to null
         _analyses.value = _analyses.value.filter { it.ply <= keepPlies }
         _insights.value = _insights.value.filter { it.ply <= keepPlies }
     }
@@ -302,6 +372,7 @@ class TrainingFacade(
         speak(director.onGameStart(resumed = true))
         loop = GameLoop(activeBoard, engine, color, opponentName = session.opponentName).also { gl ->
             gl.onEvent { event -> handleEvent(event, gl, color) }
+            gl.beforeEngineReply = { moves -> gateEngineReply(gl, moves) }
             if (!gl.resume(session.movesUci, orientation)) {
                 gl.close()
                 loop = null
@@ -405,6 +476,7 @@ class TrainingFacade(
     }
 
     suspend fun shutdown() {
+        teachingAnswer?.complete(TeachingChoice.CONTINUE)
         loop?.close()
         loop = null
         engine.stop()
@@ -434,6 +506,7 @@ class TrainingFacade(
         } else {
             "Preparando o Stockfish…"
         }
+        teachingAnswer?.complete(TeachingChoice.CONTINUE)
         loop?.close()
         loop = null
         restoreAttempted = true
@@ -460,6 +533,7 @@ class TrainingFacade(
         }
         loop = GameLoop(activeBoard, engine, userColor, opponentName = opponentName).also { gl ->
             gl.onEvent { event -> handleEvent(event, gl, userColor) }
+            gl.beforeEngineReply = { moves -> gateEngineReply(gl, moves) }
             gl.start()
             _orientation.value = gl.orientation
         }
@@ -636,6 +710,7 @@ class TrainingFacade(
 
     private companion object {
         const val MAX_FEED = 100
+        const val DECISION_TIMEOUT_MS = 3_000L
         val SAVE_EVENTS = setOf("ready", "your_turn", "user_move", "engine_move", "takeback", "resumed")
     }
 
