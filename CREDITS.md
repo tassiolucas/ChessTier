@@ -13,5 +13,7 @@ A coach **Caíssa** (retrato em emblema com o cavalo) e o restante do visual —
 ícones — são originais do ChessTier, desenhados em código.
 
 ## ub-mode
-A skill `.claude/skills/ub-mode/` é o [ub-mode](https://github.com/unclebob/ub-mode) de Robert C. Martin (Uncle Bob), licença MIT
-(cópia em `.claude/skills/ub-mode/LICENSE`), usada sem alterações.
+A skill `.claude/skills/ub-mode/` é derivada do [ub-mode](https://github.com/unclebob/ub-mode) de Robert C. Martin (Uncle Bob),
+licença MIT (cópia em `.claude/skills/ub-mode/LICENSE`). Os princípios são dele; o texto foi **adaptado** ao ChessTier —
+exemplos de Kotlin Multiplatform e Compose, regras de `commonMain`/`expect`-`actual`, onde cada teste vive, e os portões de
+qualidade aplicados à mão no lugar das ferramentas `crapper`/`dryer`/`mutator`, que não leem Kotlin.

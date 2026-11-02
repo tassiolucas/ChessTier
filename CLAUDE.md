@@ -1,35 +1,21 @@
 # ChessTier — rotina de desenvolvimento
 
-App de xadrez coach (Kotlin Multiplatform + Compose Multiplatform). Módulos: `shared` (regras, jogo, coach, análise) e `composeApp` (UI Android/iOS/desktop).
+App de xadrez coach (Kotlin Multiplatform + Compose Multiplatform). Módulos: `shared` (regras, jogo, coach, análise, dados) e `composeApp` (UI Android/iOS/desktop).
 
-## Rotina de toda mudança de código: `/ub-mode`
+## Toda mudança de código segue o `/ub-mode`
 
-Toda issue implementada (por mim, pelo Claude ou por subagentes) segue a skill **ub-mode** do Uncle Bob
-(`.claude/skills/ub-mode/SKILL.md`, MIT, [unclebob/ub-mode](https://github.com/unclebob/ub-mode)):
-**1. Fazer funcionar → 2. Fazer certo → 3. Prática.** Carregue a skill antes de começar a codar.
-Subagentes recebem a instrução de carregá-la também.
+**Antes de codar, carregue a skill `ub-mode`** (`.claude/skills/ub-mode/SKILL.md`): disciplina de engenharia do
+Uncle Bob adaptada a este projeto — **fazer funcionar → arquitetura KMP → fazer certo → prática**.
+Ela é a referência para TDD, fronteiras, tipos, estado compartilhado, portões de qualidade, commits e PR.
+Vale para mim, para o Claude e para subagentes (que recebem a instrução de carregá-la também).
 
-### Como ela se encaixa no nosso fluxo
+Resumo do que ela cobre, para você saber quando abri-la:
 
-| ub-mode | No ChessTier |
-|---|---|
-| TDD: teste que falha antes | `shared/src/commonTest` e `jvmTest` (lógica), `composeApp/src/desktopTest` (screenshots). Vermelho primeiro, depois verde. |
-| Boundary / Type System Discipline | Validar na entrada (`SessionRepository.load`, parsers UCI/PGN/JSON do coach) e deixar o domínio puro em `shared/commonMain`. |
-| Model the Domain + glossário | Termos do domínio (lance, fase, tier, conceito, intenção do coach) ficam em `shared`; não duplicar conceito em duas camadas. |
-| Sequence Work / Commit and Push | Commits pequenos e ordenados, cada um com por quê / o quê / como provei. **Um PR por issue**, empilhado quando depender de outra. |
-| Keep a Log | O log de ações e motivos vai no corpo do PR (seção "Log"). |
-| Guard the Context Window | Trabalho volumoso e simples vai para subagente Sonnet; a thread principal fica só com o resumo. |
-| Worktree Cleanup | Limpar `.claude/worktrees/` e branches de agente ao fim do ciclo; trabalho não commitado espera decisão minha. |
-| Push na main | **Não aplicável**: aqui nada vai direto para a `main`. Push da branch da issue + PR; eu reviso e aceito. |
-
-### Portões de qualidade (Crapper / Dryer / Mutator)
-
-As ferramentas do ub-mode (`crapper`, `dryer`, `mutator`) **não suportam Kotlin** (só Clojure, Java, Go, TS, Rust e Python).
-Até existir o equivalente para Kotlin (issue de acompanhamento), aplique os limites **manualmente**, na revisão do próprio diff:
-
-- função com complexidade alta e pouco coberta → dividir e/ou testar (alvo CRAP < 10);
-- duplicação estrutural (similaridade ≥ 0,8) → extrair;
-- código morto e ramos não cobertos → apagar ou cobrir; teste que passaria com a função retornando nada → jogar fora.
+- domínio puro em `shared/commonMain` (sem Compose, BLE, arquivo ou rede), `expect`/`actual` fino, `composeApp` → `shared` e nunca o contrário;
+- validar na fronteira (tabuleiro Chessnut, UCI, JSON salvo, banco de frases, Remote Config) e confiar por dentro;
+- teste que falha primeiro, em `commonTest` / `jvmTest` / `desktopTest` (screenshot);
+- portões de complexidade, duplicação, mutação e código morto aplicados à mão (automatizar: issue #33);
+- commits pequenos com por quê / o quê / como provei, e o log de ações na seção "Log" do PR.
 
 ## Build e testes
 
@@ -43,4 +29,5 @@ Build, instalação e teste no aparelho são feitos por mim; o Claude trabalha n
 ## Fluxo de issues
 
 Board: `status:todo` → `status:doing` → `status:review` (ou `status:blocked` com comentário do motivo) → Done só quando 100% resolvido e testado.
-Issues novas nascem pelo `/explore`. Use `gh api` (REST); GraphQL não funciona nas sessões do Claude Code.
+Uma branch e um PR por issue, empilhado quando depender de outra. Issues novas nascem pelo `/explore`.
+Use `gh api` (REST); GraphQL não funciona nas sessões do Claude Code.
