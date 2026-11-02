@@ -29,6 +29,7 @@ import app.chesstier.chess.ChessGame
 import app.chesstier.chess.detectStartingOrientation
 import app.chesstier.game.GameEvent
 import app.chesstier.game.GameLoop
+import app.chesstier.game.GameOutcome
 import app.chesstier.game.PlayerColor
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -99,6 +100,10 @@ class TrainingFacade(
 
     private val _gameActive = MutableStateFlow(false)
     val gameActive: StateFlow<Boolean> = _gameActive
+
+    /** Partida encerrada à mostra (ao vivo ou retomada); null durante uma partida ou antes da primeira. */
+    private val _gameOver = MutableStateFlow<GameOutcome?>(null)
+    val gameOver: StateFlow<GameOutcome?> = _gameOver
 
     /** Lances da partida atual em SAN, para a lista de lances. */
     private val _moves = MutableStateFlow<List<String>>(emptyList())
@@ -179,7 +184,8 @@ class TrainingFacade(
             _placement.value = displayPlacementFromFen()
             _moves.value = sanList(session.movesUci)
             _gameActive.value = false
-            _prompt.value = "Última partida terminada (${session.result ?: "*"}). Comece uma nova pelo menu."
+            _gameOver.value = GameOutcome(session.result ?: "*", session.resultReason)
+            _prompt.value = "Última partida terminada (${session.result ?: "*"}). Escolha a cor e começamos outra."
             say(_prompt.value)
             return
         }
@@ -312,6 +318,7 @@ class TrainingFacade(
     }
 
     suspend fun startGame(userColor: PlayerColor) {
+        _gameOver.value = null
         _userColor.value = userColor
         _highlight.value = null
         val physicalReady = board !is MockChessnutBoard && board.connected.value && board.lastPlacement.value != null
@@ -440,6 +447,7 @@ class TrainingFacade(
             }
             "resumed_finished" -> {
                 _gameActive.value = false
+                _gameOver.value = GameOutcome(gl.result ?: "*", gl.resultReason)
                 _prompt.value = event.detail["message"] ?: _prompt.value
             }
             "sync_needed" -> {
@@ -494,6 +502,7 @@ class TrainingFacade(
                 val pgn = gl.exportPgn(pgnDate())
                 val result = event.detail["result"].orEmpty()
                 val reason = event.detail["reason"].orEmpty()
+                _gameOver.value = GameOutcome(result.ifEmpty { "*" }, reason.ifEmpty { null })
                 _prompt.value = "Fim de partida: $result${if (reason.isNotEmpty()) " ($reason)" else ""}."
                 say(_prompt.value)
                 val analysis = runCatching { engine.analyse(ChessGame.fromFen(snap.fen)) }

@@ -25,6 +25,9 @@ import kotlinx.coroutines.withContext
 
 enum class GamePhase { WAITING_USER, WAITING_ENGINE, GAME_OVER }
 
+/** Como terminou a partida que está à mostra: resultado em PGN ("1-0", "0-1", "1/2-1/2") e o motivo, se houver. */
+data class GameOutcome(val result: String, val reason: String? = null)
+
 enum class PlayerColor { WHITE, BLACK }
 
 data class GameEvent(val kind: String, val detail: Map<String, String> = emptyMap())
@@ -191,7 +194,7 @@ class GameLoop(
         if (phase == GamePhase.GAME_OVER) {
             if (board is MockChessnutBoard) board.setPlacementQuiet(toProtocolPlacement(target))
             board.clearLeds()
-            emit("resumed_finished", mapOf("message" to "Partida terminada. Comece uma nova pelo menu.", "fen" to game.fen()))
+            emit("resumed_finished", mapOf("message" to "Partida terminada.", "fen" to game.fen()))
             return true
         }
 
