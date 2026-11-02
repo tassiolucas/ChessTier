@@ -43,7 +43,9 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -57,6 +59,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.random.Random
 
 data class MoveHighlight(
@@ -86,27 +89,77 @@ class TrainingFacade(
     /** Nome do motor de análise em uso (para log/diagnóstico). */
     val analysisEngineName: String get() = analysis.engineName
 
-    private fun analyseLastMove(movesUci: List<String>) {
-        val moves = movesUci.toList()
+    private var loop: GameLoop? = null
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    // --- Análise dos lances: um trabalhador só, que preenche o que falta (lance novo, takeback, retomada, falha) ---
+
+    /** Lances da partida atual em UCI, atualizados a cada evento do jogo antes de pedir análise. */
+    private val movesUci = MutableStateFlow<List<String>>(emptyList())
+    private val analysisTrigger = Channel<Unit>(Channel.CONFLATED)
+    private val analysisRequested = MutableStateFlow(0)
+    private val analysisCompleted = MutableStateFlow(0)
+
+    init {
         scope.launch {
-            val result = runCatching { analysis.analyseLastMove(moves) }
-                .onFailure { logError("Falha na análise", it) }
-                .getOrNull() ?: return@launch
-            // Só publica se a partida ainda tem esse lance (takeback/nova partida descartam).
-            if (_moves.value.size < result.ply) return@launch
-            _analyses.update { current -> (current.filter { it.ply != result.ply } + result).sortedBy { it.ply } }
-            logInfo("Análise [${analysis.engineName}] ${result.summary()}")
-            (moveAnalysis as MutableSharedFlow).emit(result)
+            for (ignored in analysisTrigger) {
+                val ticket = analysisRequested.value
+                catchUpAnalyses()
+                analysisCompleted.value = ticket
+            }
         }
     }
 
+    /** Pede ao trabalhador que complete as análises que faltam para os lances atuais. */
+    private fun syncAnalyses() {
+        analysisRequested.update { it + 1 }
+        analysisTrigger.trySend(Unit)
+    }
+
+    /** Descarta análises em andamento e as dos lances depois de [keepPlies] (takeback, nova partida). */
     private fun resetAnalyses(keepPlies: Int = 0) {
         analysis.invalidate()
         _analyses.value = _analyses.value.filter { it.ply <= keepPlies }
     }
 
-    private var loop: GameLoop? = null
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    /**
+     * Do lance mais novo para o mais velho (o coach precisa primeiro do que acabou de ser jogado),
+     * analisa cada lance que ainda não tem análise. Falha do motor é tentada de novo.
+     * Se a partida mudar no meio, desiste: já há outra passada pedida.
+     */
+    private suspend fun catchUpAnalyses() {
+        val moves = movesUci.value
+        for (ply in moves.size downTo 1) {
+            if (_analyses.value.any { it.ply == ply && it.isFor(moves) }) continue
+            for (attempt in 1..ANALYSIS_ATTEMPTS) {
+                if (movesUci.value != moves) return
+                val result = analysis.analyseLastMove(moves.take(ply))
+                if (result != null) {
+                    publishAnalysis(result)
+                    break
+                }
+                logInfo("Análise do lance $ply não saiu (tentativa $attempt de $ANALYSIS_ATTEMPTS)")
+            }
+        }
+    }
+
+    private suspend fun publishAnalysis(result: MoveAnalysis) {
+        // Só vale se a partida ainda tem exatamente esse lance nessa posição (takeback troca lances).
+        if (!result.isFor(movesUci.value)) return
+        _analyses.update { current -> (current.filter { it.ply != result.ply } + result).sortedBy { it.ply } }
+        logInfo("Análise [${analysis.engineName}] ${result.summary()}")
+        (moveAnalysis as MutableSharedFlow).emit(result)
+    }
+
+    /** Espera as análises de todos os lances atuais, ou o trabalhador ficar ocioso (motor quebrado), ou o tempo. */
+    private suspend fun awaitAnalyses(timeoutMs: Long) {
+        val moves = movesUci.value
+        withTimeoutOrNull(timeoutMs) {
+            combine(_analyses, analysisRequested, analysisCompleted) { list, requested, completed ->
+                moves.indices.all { i -> list.any { it.ply == i + 1 && it.isFor(moves) } } || completed >= requested
+            }.first { it }
+        }
+    }
 
     /** Tabuleiro na tela, usado quando o Chessnut não está conectado. */
     private val screenBoard: MockChessnutBoard = (board as? MockChessnutBoard) ?: MockChessnutBoard()
@@ -465,6 +518,7 @@ class TrainingFacade(
         loop?.close()
         loop = null
         engine.stop()
+        analysis.stop()
         board.disconnect()
     }
 
@@ -504,6 +558,7 @@ class TrainingFacade(
         restoreAttempted = true
         sessions.clear()
         resetAnalyses()
+        movesUci.value = emptyList()
         engine.setStatusListener { _prompt.value = it }
         try {
             logInfo("Iniciando oponente: ${spec.kind} elo=${spec.elo} maia=${spec.maiaBin}")
@@ -583,6 +638,8 @@ class TrainingFacade(
         val snap = gl.snapshot()
         _moves.value = snap.movesSan
         _fen.value = snap.fen
+        movesUci.value = snap.movesUci
+        if (event.kind in ANALYSIS_EVENTS) syncAnalyses()
         if (event.kind in SAVE_EVENTS && snap.phase != app.chesstier.game.GamePhase.GAME_OVER) saveSession(gl)
         // Depois de salvar: a troca para o Chessnut retoma da sessão, que já tem o lance do motor.
         if (pendingBoardSwitch && snap.phase != GamePhase.WAITING_ENGINE) {
@@ -647,13 +704,11 @@ class TrainingFacade(
                 say(_prompt.value)
             }
             "user_move" -> {
-                analyseLastMove(snap.movesUci)
                 _highlight.value = event.detail["uci"]?.let(::highlightFromUci)
                 _prompt.value = "Lance ${event.detail["san"] ?: event.detail["uci"]} recebido. O oponente está pensando."
                 applyCoach(coach.liveCommentary(request))
             }
             "engine_move" -> {
-                analyseLastMove(snap.movesUci)
                 val from = event.detail["from"]
                 val to = event.detail["to"]
                 if (from != null && to != null) {
@@ -672,7 +727,9 @@ class TrainingFacade(
                 _gameOver.value = GameOutcome(result.ifEmpty { "*" }, reason.ifEmpty { null })
                 _prompt.value = "Fim de partida: $result${if (reason.isNotEmpty()) " ($reason)" else ""}."
                 say(_prompt.value)
-                // Reaproveita as análises dos lances (motor de análise, não o oponente).
+                _gameActive.value = false
+                // A análise é assíncrona: espera as dos lances da partida antes de gravar e comentar.
+                awaitAnalyses(GAME_OVER_ANALYSIS_TIMEOUT_MS)
                 val gameAnalysis = _analyses.value.joinToString("\n") { it.summary() }
                 val review = coach.postGameReview(
                     pgn,
@@ -681,7 +738,6 @@ class TrainingFacade(
                 )
                 _coachPhase.value = CoachPhase.POST_GAME
                 say(review)
-                _gameActive.value = false
                 progress.addGame(
                     GameRecord(
                         id = "${currentTimeMillis()}-${Random.nextInt(0, 1_000_000)}",
@@ -708,6 +764,15 @@ class TrainingFacade(
     private companion object {
         const val MAX_FEED = 100
         val SAVE_EVENTS = setOf("ready", "your_turn", "user_move", "engine_move", "takeback", "resumed")
+
+        /** Eventos que mudam a lista de lances e pedem análise do que falta. */
+        val ANALYSIS_EVENTS = setOf("user_move", "engine_move", "takeback", "resumed")
+
+        /** Tentativas por lance quando o motor de análise falha. */
+        const val ANALYSIS_ATTEMPTS = 2
+
+        /** Quanto o fim de partida espera as análises antes de gravar o que houver. */
+        const val GAME_OVER_ANALYSIS_TIMEOUT_MS = 8_000L
     }
 
     private fun highlightFromUci(uci: String): MoveHighlight? {
