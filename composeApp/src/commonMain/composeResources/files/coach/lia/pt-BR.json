@@ -73,7 +73,6 @@
         "A coisa vai esquentar por aqui."
       ]
     },
-
     "PRAISE": {
       "_": [
         "Muito bem, {nome}. Lance sólido.",
@@ -139,7 +138,6 @@
         "Você ameaça mate no próximo lance. Respeito."
       ]
     },
-
     "EXPLAIN_CONCEPT": {
       "_": [
         "{seu_peca} em {casa}. Faz sentido.",
@@ -262,7 +260,6 @@
         "Troca certa: sobra menos jogo para eu reagir."
       ]
     },
-
     "NAME_OPENING": {
       "_": [
         "Esse começo é conhecido. Isso é teoria de abertura.",
@@ -276,7 +273,6 @@
         "Esse caminho se chama {abertura}. Vale estudar a [[teoria]]."
       ]
     },
-
     "WARN": {
       "_": [
         "Não foi seu melhor lance, {nome}. Mas não vou guardar rancor.",
@@ -297,7 +293,6 @@
         "@stern Atenção. {seu_peca} está sem proteção. Confira antes de mover."
       ]
     },
-
     "MISSED": {
       "_": [
         "Havia algo melhor nessa posição.",
@@ -318,7 +313,6 @@
         "Olhe de novo: {peca_art} podia atacar {alvos} ao mesmo tempo."
       ]
     },
-
     "TEACH": {
       "_": [
         "Posso te mostrar uma coisa? Esse lance tem uma resposta forte.",
@@ -344,7 +338,6 @@
         "Quer ver um [[garfo]] que passou despercebido?"
       ]
     },
-
     "OPPONENT_INTENT": {
       "_": [
         "Vou jogar {meu_peca} para {casa}. Quero ver sua resposta.",
@@ -454,7 +447,6 @@
         "Troca de peças, {nome}. Menos peças, menos riscos para mim."
       ]
     },
-
     "OPPONENT_THREAT": {
       "_": [
         "Cuidado, tem coisa vindo aí.",
@@ -510,7 +502,6 @@
         "Mate. Vamos analisar onde ela virou?"
       ]
     },
-
     "OPPONENT_SLIP": {
       "_": [
         "Ops. Esse lance não foi dos melhores.",
@@ -526,6 +517,103 @@
         "Distração minha. {meu_peca} em {casa} ficou sem defesa.",
         "Pode pegar {meu_peca}, se quiser. Foi um deslize, {nome}.",
         "Aí eu errei. {meu_peca} ficou sem proteção."
+      ]
+    },
+    "RECURRING_MISTAKE": {
+      "HANGS_PIECE": [
+        "@warm De novo uma [[peça solta]], {nome}. Antes de jogar, confira quem defende cada peça.",
+        "Olha a [[peça solta]] outra vez. Esse já virou nosso velho conhecido.",
+        "@funny Mais uma [[peça solta]]? Já sei qual vai ser nossa lição de casa.",
+        "@warm Peça sem defesa de novo. Vamos criar o hábito de olhar antes de soltar."
+      ],
+      "MISSED_HANGING": [
+        "@warm Outra [[peça solta]] passou sem você ver. Olhe sempre o que está desprotegido.",
+        "De novo: havia [[peça solta]] para capturar. Treine esse olhar a cada lance.",
+        "@funny Eu deixei peça de graça de novo e você não viu. Estou começando a gostar."
+      ],
+      "EARLY_QUEEN": [
+        "@warm A [[dama cedo]] de novo, {nome}. Deixe ela descansar mais um pouco.",
+        "Dama saindo cedo outra vez. Primeiro as peças menores.",
+        "@funny Sua dama adora sair de casa cedo. Ela vai virar alvo."
+      ],
+      "SAME_PIECE_TWICE": [
+        "@warm Mexendo a mesma peça de novo na abertura. Cada lance conta como [[tempo]].",
+        "De novo a mesma peça duas vezes. Desenvolva as outras primeiro.",
+        "@funny Essa peça já está cansada de andar. Chame as colegas para jogar."
+      ],
+      "DOUBLED_PAWN_CREATED": [
+        "@warm Peões dobrados de novo. Pense na estrutura antes de capturar.",
+        "Outra vez peões dobrados. Eles costumam virar alvo no final.",
+        "@dry Peões dobrados de novo. Vale olhar outra captura nesses casos."
+      ],
+      "_": [
+        "@warm Esse erro já apareceu antes. Vamos prestar atenção nele.",
+        "De novo o mesmo tropeço. Respire e confira antes de jogar.",
+        "@funny Esse erro já tem até lugar marcado nas nossas partidas."
+      ]
+    },
+    "IMPROVEMENT": {
+      "HANGS_PIECE": [
+        "@warm Mais uma partida sem deixar [[peça solta]]. Isso é evolução de verdade!",
+        "Você parou de deixar peças soltas. Dá para ver a diferença, {nome}.",
+        "@funny Nenhuma [[peça solta]] de novo! Assim fica difícil eu ganhar."
+      ],
+      "MISSED_HANGING": [
+        "@warm Você está enxergando as peças soltas. Nenhuma passou dessa vez!",
+        "Mais uma partida sem perder captura de graça. Ótimo olhar.",
+        "@funny Não deixei nada de graça que você não pegasse. Fiquei sem truques."
+      ],
+      "EARLY_QUEEN": [
+        "@warm Sua dama esperou a hora certa de novo. Abertura muito mais sólida.",
+        "Mais uma partida sem [[dama cedo]]. Bom desenvolvimento.",
+        "@funny Sua dama aprendeu a ter paciência. Estou impressionada."
+      ],
+      "SAME_PIECE_TWICE": [
+        "@warm Você vem desenvolvendo peças novas a cada lance. Ótimo uso do [[tempo]].",
+        "Mais uma abertura sem mexer a mesma peça à toa. Evolução!",
+        "@funny Todas as peças entraram no jogo. Nenhuma ficou de castigo."
+      ],
+      "DOUBLED_PAWN_CREATED": [
+        "@warm Estrutura de peões limpa de novo. Você está pensando no final.",
+        "Mais uma partida sem [[peões dobrados]]. Boa estrutura.",
+        "@dry Peões sem dobrar há algumas partidas. Bom sinal."
+      ],
+      "_": [
+        "@warm Você melhorou num ponto que errava sempre. Parabéns!",
+        "Aquele erro antigo sumiu. Evolução de verdade.",
+        "@funny Você está ficando forte demais para os meus truques."
+      ]
+    },
+    "SESSION_FOCUS": {
+      "HANGS_PIECE": [
+        "@warm Hoje vamos prestar atenção nas peças soltas. Confira cada peça antes de jogar.",
+        "Foco de hoje: não deixar [[peça solta]]. Eu vou te ajudar a ver.",
+        "@funny Desafio de hoje: zero peças soltas. Topa, {nome}?"
+      ],
+      "MISSED_HANGING": [
+        "@warm Hoje o foco é caçar peças soltas. Olhe o que eu deixo sem defesa.",
+        "Foco de hoje: ver as capturas de graça. Fique de olho nas minhas peças.",
+        "@funny Hoje vou deixar algumas iscas. Vamos ver se você pega."
+      ],
+      "EARLY_QUEEN": [
+        "@warm Foco de hoje: desenvolver as peças menores antes da dama.",
+        "Hoje a dama espera. Cavalos e bispos primeiro.",
+        "@funny Hoje a dama fica de folga até o roque."
+      ],
+      "SAME_PIECE_TWICE": [
+        "@warm Foco de hoje: uma peça nova a cada lance da abertura.",
+        "Hoje vamos cuidar do [[tempo]]: nada de mexer a mesma peça duas vezes.",
+        "@funny Regra de hoje: cada peça só sai de casa uma vez na abertura."
+      ],
+      "DOUBLED_PAWN_CREATED": [
+        "@warm Foco de hoje: cuidar da estrutura de peões.",
+        "Hoje vamos evitar [[peões dobrados]]. Pense antes de capturar com peão.",
+        "@dry Foco de hoje: estrutura. Peões dobrados só se valer a pena."
+      ],
+      "_": [
+        "@warm Hoje vamos jogar com calma e conferir cada lance.",
+        "Foco de hoje: pensar antes de mover.",
+        "@funny Hoje o desafio é simples: jogar melhor que da última vez."
       ]
     }
   }

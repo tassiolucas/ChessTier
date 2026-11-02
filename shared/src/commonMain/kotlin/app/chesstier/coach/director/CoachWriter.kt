@@ -50,6 +50,9 @@ class BasicCoachWriter : CoachWriter {
             Intent.OPPONENT_INTENT -> concept?.let { "Meu lance: ${it.displayName.lowercase()}." }
             Intent.OPPONENT_THREAT -> concept?.let { "Atenção: ${it.term}." }
             Intent.OPPONENT_SLIP -> "Opa, esse lance meu não foi dos melhores."
+            Intent.RECURRING_MISTAKE -> "De novo: ${concept?.displayName?.lowercase() ?: "o mesmo erro"}. Vamos prestar atenção nisso."
+            Intent.IMPROVEMENT -> "${spec.detail ?: "Algumas"} partidas seguidas sem esse erro: ${concept?.displayName?.lowercase()}. Evolução!"
+            Intent.SESSION_FOCUS -> "Hoje o foco é: ${concept?.displayName?.lowercase() ?: "jogar com calma"}."
         } ?: return null
         return name + if (name.isNotEmpty()) text.replaceFirstChar { it.lowercase() } else text
     }
