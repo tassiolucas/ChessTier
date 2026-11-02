@@ -246,16 +246,17 @@ class TrainingFacade(
             screenBoard.connect()
             screenBoard.clearLeds()
         }
-        useBoard(target)
-        loop = GameLoop(target, engine, color, opponentName = session.opponentName).also { gl ->
-            gl.onEvent { event -> handleEvent(event, gl, color) }
-            if (!gl.resume(session.movesUci, orientation)) {
-                gl.close()
-                loop = null
-                sessions.clear()
-                _gameActive.value = false
-            }
+        val gl = GameLoop(target, engine, color, opponentName = session.opponentName)
+        gl.onEvent { event -> handleEvent(event, gl, color) }
+        loop = gl
+        if (!gl.resume(session.movesUci, orientation)) {
+            gl.close()
+            loop = null
+            sessions.clear()
+            _gameActive.value = false
         }
+        // Só agora a tela troca de tabuleiro: o laço novo já está ouvindo, nenhum toque se perde no meio.
+        useBoard(target)
     }
 
     /** Mostra a posição da partida (ou a inicial) no tabuleiro da tela. */
@@ -542,11 +543,12 @@ class TrainingFacade(
         val snap = gl.snapshot()
         _moves.value = snap.movesSan
         _fen.value = snap.fen
+        if (event.kind in SAVE_EVENTS && snap.phase != app.chesstier.game.GamePhase.GAME_OVER) saveSession(gl)
+        // Depois de salvar: a troca para o Chessnut retoma da sessão, que já tem o lance do motor.
         if (pendingBoardSwitch && snap.phase != GamePhase.WAITING_ENGINE) {
             pendingBoardSwitch = false
             scope.launch { onBoardReady() }
         }
-        if (event.kind in SAVE_EVENTS && snap.phase != app.chesstier.game.GamePhase.GAME_OVER) saveSession(gl)
         val phase = PhaseDetector.detect(
             ChessGame.fromFen(snap.fen),
             snap.movesSan.size,
