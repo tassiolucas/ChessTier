@@ -463,6 +463,27 @@ class ChessGame private constructor(private val board: CharArray) {
 
 private fun isSquare(s: String): Boolean = s.length == 2 && s[0] in 'a'..'h' && s[1] in '1'..'8'
 
+/** Uma lista de lances reproduzida: a posição final, as posições anteriores (uma por lance) e o SAN de cada lance. */
+class Replay(val game: ChessGame, val history: List<ChessGame>, val san: List<String>)
+
+/**
+ * Reproduz [movesUci] a partir de [startFen]. null se o FEN for inválido ou algum lance for ilegal:
+ * é o único lugar que repete lances (sessão salva, retomada no GameLoop e fila de análise).
+ */
+fun replayMoves(movesUci: List<String>, startFen: String = ChessGame.STARTING_FEN): Replay? {
+    val game = runCatching { ChessGame.fromFen(startFen) }.getOrNull() ?: return null
+    val history = mutableListOf<ChessGame>()
+    val san = mutableListOf<String>()
+    for (uci in movesUci) {
+        val move = Move.fromUci(uci) ?: return null
+        if (!game.isLegal(move)) return null
+        history += game.copy()
+        san += game.san(move)
+        game.applyMove(move)
+    }
+    return Replay(game, history, san)
+}
+
 enum class BoardOrientation { Normal, Rotated }
 
 fun rotateSquare180(square: String): String {
