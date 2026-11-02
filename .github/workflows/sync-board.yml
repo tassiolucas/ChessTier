@@ -1,12 +1,12 @@
 # Sincroniza as labels status:* das issues com a coluna (campo "Status") do
 # GitHub Projects (v2). As labels são a fonte da verdade; o board só reflete.
 #
-#   status:todo    -> To do
-#   status:doing   -> Doing
+#   status:todo    -> Ready (ou To do)
+#   status:doing   -> In progress (ou Doing)
 #   status:blocked -> Blocked
-#   status:review  -> Review
+#   status:review  -> In review (ou Review)
 #   issue fechada  -> Done
-#   aberta sem label status:* -> To do
+#   aberta sem label status:* -> Backlog
 #
 # Configuração única (Settings > Secrets and variables > Actions do repositório):
 #   - Secret   PROJECT_TOKEN   : token pessoal com acesso de leitura/escrita a Projects
@@ -16,7 +16,7 @@
 #   - Variable PROJECT_NUMBER  : número do projeto (o número no final da URL
 #                                github.com/users/<dono>/projects/<N>).
 #   - Variable PROJECT_OWNER   : opcional; padrão = dono do repositório.
-# O campo "Status" do projeto precisa ter as opções: To do, Doing, Blocked, Review, Done.
+# O campo "Status" precisa ter uma das opções de cada estado (veja COLUMN_BY_LABEL).
 #
 # Para alinhar issues já existentes: Actions > "Sincronizar board com labels" >
 # Run workflow (deixe o número vazio para sincronizar todas).
@@ -85,12 +85,16 @@ jobs:
               return json.data;
             }
 
+            // Cada estado aceita vários nomes de coluna; usa o primeiro que existir no board
+            // (o board atual usa Backlog, Ready, Blocked, In progress, In review, Done).
             const COLUMN_BY_LABEL = {
-              'status:doing': 'Doing',
-              'status:review': 'Review',
-              'status:blocked': 'Blocked',
-              'status:todo': 'To do',
+              'status:doing': ['In progress', 'Doing'],
+              'status:review': ['In review', 'Review'],
+              'status:blocked': ['Blocked'],
+              'status:todo': ['Ready', 'To do', 'Todo'],
             };
+            const NO_LABEL = ['Backlog', 'To do', 'Todo', 'Ready'];
+            const CLOSED = ['Done'];
             // Se por engano houver mais de uma label status:*, vale a mais avançada.
             const PRIORITY = ['status:doing', 'status:review', 'status:blocked', 'status:todo'];
             const norm = (s) => String(s).toLowerCase().replace(/[^a-z]/g, '');
@@ -146,8 +150,12 @@ jobs:
               return;
             }
 
-            function optionFor(columnName) {
-              return statusField.options.find((o) => norm(o.name) === norm(columnName));
+            function optionFor(names) {
+              for (const name of names) {
+                const o = statusField.options.find((opt) => norm(opt.name) === norm(name));
+                if (o) return o;
+              }
+              return undefined;
             }
 
             async function syncIssue(issue) {
@@ -156,16 +164,16 @@ jobs:
               const labels = issue.labels.map((l) => (typeof l === 'string' ? l : l.name));
               let column;
               if (issue.state === 'closed') {
-                column = 'Done';
+                column = CLOSED;
               } else {
                 const hit = PRIORITY.find((l) => labels.includes(l));
-                column = hit ? COLUMN_BY_LABEL[hit] : 'To do';
+                column = hit ? COLUMN_BY_LABEL[hit] : NO_LABEL;
               }
 
               const option = optionFor(column);
               if (!option) {
                 const have = statusField.options.map((o) => o.name).join(', ');
-                core.setFailed(`Coluna "${column}" não existe no campo Status. Opções atuais: ${have}`);
+                core.setFailed(`Nenhuma das colunas "${column.join(" / ")}" existe no campo Status. Opções atuais: ${have}`);
                 return;
               }
 
@@ -188,7 +196,7 @@ jobs:
                 { p: project.id, i: itemId, f: statusField.id, o: option.id }
               );
 
-              core.info(`#${issue.number} "${issue.title}" -> ${column}`);
+              core.info(`#${issue.number} "${issue.title}" -> ${option.name}`);
             }
 
             const { owner: repoOwner, repo } = context.repo;
