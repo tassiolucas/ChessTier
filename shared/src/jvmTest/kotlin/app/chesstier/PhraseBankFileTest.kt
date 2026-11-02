@@ -74,7 +74,12 @@ private fun hit(c: Concept) = ConceptHit(c, listOf("f3", "d5", "e7"), piecesFor(
 private fun specFor(intent: Intent, key: String, tone: Tone, name: Boolean): UtteranceSpec {
     val concept = Concept.entries.firstOrNull { it.name == key }
     val focus = concept?.let(::hit)
-    val detail = if (intent == Intent.GAME_OVER) "$key:xeque-mate" else null
+    val detail = when (intent) {
+        Intent.GAME_OVER -> "$key:xeque-mate"
+        Intent.INTRODUCE_KNOWLEDGE, Intent.KNOWLEDGE_MASTERED -> "Peças soltas"
+        Intent.TIER_UP -> "Cavalo"
+        else -> null
+    }
     return UtteranceSpec(
         intent = intent,
         insight = insightWith(9, intent !in setOf(Intent.OPPONENT_INTENT, Intent.OPPONENT_THREAT, Intent.OPPONENT_SLIP), MoveQuality.GOOD, listOfNotNull(focus)),

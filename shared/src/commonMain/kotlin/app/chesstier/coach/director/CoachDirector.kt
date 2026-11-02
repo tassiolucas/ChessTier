@@ -17,6 +17,8 @@ enum class Intent {
     START, RESUME, TAKEBACK, GAME_OVER,
     // Memória entre partidas (#12)
     RECURRING_MISTAKE, IMPROVEMENT, SESSION_FOCUS,
+    // Árvore de conhecimentos (#11)
+    INTRODUCE_KNOWLEDGE, KNOWLEDGE_MASTERED, TIER_UP,
 }
 
 enum class Tone { WARM, NEUTRAL, PLAYFUL, STERN }
@@ -92,11 +94,23 @@ class CoachDirector(
         if (!resumed && focus != null) {
             return remember(UtteranceSpec(Intent.SESSION_FOCUS, focus = ConceptHit(focus), tone = Tone.WARM, priority = 45))
         }
+        val intro = memory.introduce
+        if (!resumed && intro != null) {
+            return remember(UtteranceSpec(Intent.INTRODUCE_KNOWLEDGE, focus = ConceptHit(intro.second), tone = Tone.WARM, priority = 45, detail = intro.first))
+        }
         return remember(UtteranceSpec(if (resumed) Intent.RESUME else Intent.START, tone = Tone.WARM, priority = 40))
     }
 
     fun onTakeback(): UtteranceSpec =
         remember(UtteranceSpec(Intent.TAKEBACK, tone = if (voice.warmth >= 0.5f) Tone.WARM else Tone.NEUTRAL, priority = 60))
+
+    /** Conhecimento dominado ([title] = nome do conhecimento). */
+    fun onMastered(lead: Concept, title: String): UtteranceSpec =
+        remember(UtteranceSpec(Intent.KNOWLEDGE_MASTERED, focus = ConceptHit(lead), tone = Tone.WARM, priority = 85, detail = title))
+
+    /** Tier novo ([title] = nome do tier). */
+    fun onTierUp(title: String): UtteranceSpec =
+        remember(UtteranceSpec(Intent.TIER_UP, tone = Tone.WARM, priority = 90, detail = title))
 
     /** Evolução: um erro recorrente sumiu por [games] partidas seguidas. */
     fun onImprovement(concept: Concept, games: Int): UtteranceSpec =

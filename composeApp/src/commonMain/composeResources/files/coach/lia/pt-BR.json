@@ -615,6 +615,158 @@
         "Foco de hoje: pensar antes de mover.",
         "@funny Hoje o desafio é simples: jogar melhor que da última vez."
       ]
+    },
+    "INTRODUCE_KNOWLEDGE": {
+      "DEVELOPS_MINOR": [
+        "@warm Assunto de hoje: {titulo}. Cavalos e bispos primeiro, combinado?",
+        "Vamos começar pelo básico: {titulo}. Tire as peças menores de casa.",
+        "@funny Hoje todo mundo sai de casa. Tema: {titulo}."
+      ],
+      "CASTLES": [
+        "@warm Agora que você desenvolve bem, vamos falar de [[roque]]: {titulo}.",
+        "Novo assunto: {titulo}. Rei escondido, partida tranquila.",
+        "@funny Hoje seu rei ganha uma casa nova. Tema: {titulo}."
+      ],
+      "SAME_PIECE_TWICE": [
+        "@warm Próximo passo: {titulo}. Cada lance da abertura vale ouro.",
+        "Novo assunto: {titulo}. Uma peça nova a cada lance.",
+        "@funny Hoje vamos economizar lances. Tema: {titulo}."
+      ],
+      "CAPTURES_HANGING": [
+        "@warm Assunto novo: {titulo}. Olhe o que está sem defesa, dos dois lados.",
+        "Hoje vamos treinar {titulo}. Antes de jogar, confira o que está desprotegido.",
+        "@funny Hoje vou deixar umas iscas. Tema: {titulo}."
+      ],
+      "CHECK": [
+        "@warm Vamos falar de {titulo}. Todo xeque merece um olhar.",
+        "Novo assunto: {titulo}. Procure xeques, capturas e ameaças.",
+        "@funny Hoje o tema é {titulo}. Meu rei já está nervoso."
+      ],
+      "FORK": [
+        "@warm Agora que você vê peças soltas, vamos ao [[garfo]]: {titulo}.",
+        "Novo assunto: {titulo}. Uma peça atacando duas de uma vez.",
+        "@funny Hoje o cavalo vai virar talher. Tema: {titulo}."
+      ],
+      "PIN": [
+        "@warm Próximo tema: {titulo}. Peças em linha são alvos.",
+        "Novo assunto: {titulo}. Repare quando minhas peças se alinham.",
+        "@funny Hoje vamos prender peças no lugar. Tema: {titulo}."
+      ],
+      "DISCOVERED_ATTACK": [
+        "@warm Tema avançado: {titulo}. Uma peça sai e outra ataca.",
+        "Novo assunto: {titulo}. Olhe as peças atrás das suas.",
+        "@funny Hoje tem surpresa escondida. Tema: {titulo}."
+      ],
+      "ROOK_OPEN_FILE": [
+        "@warm Agora que seu rei está seguro: {titulo}.",
+        "Novo assunto: {titulo}. Torre gosta de coluna livre.",
+        "@funny Hoje as torres saem do canto. Tema: {titulo}."
+      ],
+      "DOUBLED_PAWN_CREATED": [
+        "@warm Assunto de hoje: {titulo}. Peões fortes ganham finais.",
+        "Novo tema: {titulo}. Pense duas vezes antes de dobrar peões.",
+        "@dry Tema de hoje: {titulo}. Estrutura importa."
+      ],
+      "TRADES_WHEN_AHEAD": [
+        "@warm Novo tema: {titulo}. Na frente no material, simplifique.",
+        "Assunto de hoje: {titulo}. Menos peças, vantagem mais clara.",
+        "@funny Hoje vamos trocar figurinhas. Tema: {titulo}."
+      ],
+      "KING_ACTIVATION": [
+        "@warm Vamos aos finais: {titulo}. No final, o rei vira lutador.",
+        "Novo assunto: {titulo}. Traga o rei para o centro no final.",
+        "@funny Hoje o rei sai do sofá. Tema: {titulo}."
+      ],
+      "PASSED_PAWN_PUSH": [
+        "@warm Próximo tema de final: {titulo}. Peão livre quer virar dama.",
+        "Novo assunto: {titulo}. Empurre o peão que ninguém segura.",
+        "@funny Hoje um peão vai sonhar alto. Tema: {titulo}."
+      ],
+      "_": [
+        "@warm Assunto novo para hoje: {titulo}.",
+        "Vamos aprender uma coisa nova: {titulo}.",
+        "@funny Tema do dia: {titulo}. Pegue papel e caneta!"
+      ]
+    },
+    "KNOWLEDGE_MASTERED": {
+      "DEVELOPS_MINOR": [
+        "@warm Você dominou: {titulo}! Agora suas peças menores saem cedo.",
+        "{titulo}: dominado. Dá para ver: suas peças menores saem cedo.",
+        "@funny Pronto, suas peças menores saem cedo. Que pena para mim!"
+      ],
+      "CASTLES": [
+        "@warm Você dominou: {titulo}! Agora seu rei vive protegido.",
+        "{titulo}: dominado. Dá para ver: seu rei vive protegido.",
+        "@funny Pronto, seu rei vive protegido. Que pena para mim!"
+      ],
+      "SAME_PIECE_TWICE": [
+        "@warm Você dominou: {titulo}! Agora sua abertura não perde lances.",
+        "{titulo}: dominado. Dá para ver: sua abertura não perde lances.",
+        "@funny Pronto, sua abertura não perde lances. Que pena para mim!"
+      ],
+      "CAPTURES_HANGING": [
+        "@warm Você dominou: {titulo}! Agora nenhuma peça solta escapa.",
+        "{titulo}: dominado. Dá para ver: nenhuma peça solta escapa.",
+        "@funny Pronto, nenhuma peça solta escapa. Que pena para mim!"
+      ],
+      "CHECK": [
+        "@warm Você dominou: {titulo}! Agora você confere xeques e ameaças.",
+        "{titulo}: dominado. Dá para ver: você confere xeques e ameaças.",
+        "@funny Pronto, você confere xeques e ameaças. Que pena para mim!"
+      ],
+      "FORK": [
+        "@warm Você dominou: {titulo}! Agora seus garfos saem naturais.",
+        "{titulo}: dominado. Dá para ver: seus garfos saem naturais.",
+        "@funny Pronto, seus garfos saem naturais. Que pena para mim!"
+      ],
+      "PIN": [
+        "@warm Você dominou: {titulo}! Agora você enxerga as peças alinhadas.",
+        "{titulo}: dominado. Dá para ver: você enxerga as peças alinhadas.",
+        "@funny Pronto, você enxerga as peças alinhadas. Que pena para mim!"
+      ],
+      "DISCOVERED_ATTACK": [
+        "@warm Você dominou: {titulo}! Agora você usa as peças escondidas.",
+        "{titulo}: dominado. Dá para ver: você usa as peças escondidas.",
+        "@funny Pronto, você usa as peças escondidas. Que pena para mim!"
+      ],
+      "ROOK_OPEN_FILE": [
+        "@warm Você dominou: {titulo}! Agora suas torres acham colunas livres.",
+        "{titulo}: dominado. Dá para ver: suas torres acham colunas livres.",
+        "@funny Pronto, suas torres acham colunas livres. Que pena para mim!"
+      ],
+      "DOUBLED_PAWN_CREATED": [
+        "@warm Você dominou: {titulo}! Agora sua estrutura de peões ficou firme.",
+        "{titulo}: dominado. Dá para ver: sua estrutura de peões ficou firme.",
+        "@funny Pronto, sua estrutura de peões ficou firme. Que pena para mim!"
+      ],
+      "TRADES_WHEN_AHEAD": [
+        "@warm Você dominou: {titulo}! Agora você simplifica quando está na frente.",
+        "{titulo}: dominado. Dá para ver: você simplifica quando está na frente.",
+        "@funny Pronto, você simplifica quando está na frente. Que pena para mim!"
+      ],
+      "KING_ACTIVATION": [
+        "@warm Você dominou: {titulo}! Agora seu rei luta nos finais.",
+        "{titulo}: dominado. Dá para ver: seu rei luta nos finais.",
+        "@funny Pronto, seu rei luta nos finais. Que pena para mim!"
+      ],
+      "PASSED_PAWN_PUSH": [
+        "@warm Você dominou: {titulo}! Agora seus peões passados avançam.",
+        "{titulo}: dominado. Dá para ver: seus peões passados avançam.",
+        "@funny Pronto, seus peões passados avançam. Que pena para mim!"
+      ],
+      "_": [
+        "@warm Conhecimento dominado: {titulo}! Você joga isso sem pensar.",
+        "Pronto: {titulo} já é seu. Parabéns, {nome}!",
+        "@funny {titulo}: dominado. Vou ter que estudar mais."
+      ]
+    },
+    "TIER_UP": {
+      "_": [
+        "@warm Você subiu de nível: agora é {titulo}! Merecido.",
+        "Novo nível: {titulo}. Seu xadrez está crescendo.",
+        "@funny Agora você é {titulo}. Respeito, {nome}!",
+        "@warm Promoção! Agora seu nível é {titulo}."
+      ]
     }
   }
 }

@@ -1,0 +1,196 @@
+package app.chesstier.knowledge
+
+import app.chesstier.analysis.MoveQuality
+import app.chesstier.insight.Concept
+import app.chesstier.insight.MoveInsight
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+enum class Track(val title: String) { OPENING("Abertura"), TACTICS("Tática"), STRATEGY("Estratégia"), ENDGAME("Finais") }
+
+enum class KnowledgeState { LOCKED, PRESENTED, PRACTICING, MASTERED }
+
+/**
+ * Regra de domínio. Conhecimento "positivo" (tem [KnowledgeNode.conceptIds]): usar bem em
+ * [gamesToMaster] partidas **diferentes**, sem cometer nenhum dos [opposites] nessas partidas.
+ * Conhecimento "de evitar" (só opostos): [gamesToMaster] partidas seguidas sem o erro.
+ */
+@Serializable
+data class MasteryRule(
+    val gamesToMaster: Int = 3,
+    val opposites: List<String> = emptyList(),
+)
+
+@Serializable
+data class KnowledgeNode(
+    val id: String,
+    val track: Track,
+    val title: String,
+    /** Conceitos que demonstram o conhecimento (ids de Concept). */
+    val conceptIds: List<String> = emptyList(),
+    val prerequisites: List<String> = emptyList(),
+    val introLessonId: String = "",
+    val masteryRule: MasteryRule = MasteryRule(),
+) {
+    val concepts: List<Concept> get() = conceptIds.mapNotNull { Concept.byId(it) }
+    val oppositeConcepts: List<Concept> get() = masteryRule.opposites.mapNotNull { Concept.byId(it) }
+    /** Conceito que representa o nó nas falas do coach. */
+    val lead: Concept? get() = concepts.firstOrNull() ?: oppositeConcepts.firstOrNull()
+}
+
+@Serializable
+data class KnowledgeTreeData(val version: Int, val nodes: List<KnowledgeNode>)
+
+/** Árvore versionada (JSON). Mudou a estrutura? Suba [KnowledgeTree.VERSION]. */
+object KnowledgeTree {
+    const val VERSION = 1
+
+    private val JSON = """
+    {"version": 1, "nodes": [
+      {"id": "desenvolvimento", "track": "OPENING", "title": "Desenvolver as peças", "conceptIds": ["develops_minor", "controls_center"], "introLessonId": "abertura-desenvolvimento"},
+      {"id": "roque", "track": "OPENING", "title": "Rei seguro com o roque", "conceptIds": ["castles"], "prerequisites": ["desenvolvimento"], "introLessonId": "abertura-roque"},
+      {"id": "tempo", "track": "OPENING", "title": "Não perder tempo na abertura", "prerequisites": ["desenvolvimento"], "introLessonId": "abertura-tempo",
+       "masteryRule": {"gamesToMaster": 3, "opposites": ["same_piece_twice", "early_queen"]}},
+      {"id": "pecas-soltas", "track": "TACTICS", "title": "Peças soltas", "conceptIds": ["captures_hanging"], "introLessonId": "tatica-pecas-soltas",
+       "masteryRule": {"gamesToMaster": 3, "opposites": ["hangs_piece", "missed_hanging"]}},
+      {"id": "xeque-e-mate", "track": "TACTICS", "title": "Xeque e ameaça de mate", "conceptIds": ["check", "mate_threat", "checkmate"], "introLessonId": "tatica-mate"},
+      {"id": "garfo", "track": "TACTICS", "title": "Garfo", "conceptIds": ["fork"], "prerequisites": ["pecas-soltas"], "introLessonId": "tatica-garfo",
+       "masteryRule": {"gamesToMaster": 2}},
+      {"id": "cravada-espeto", "track": "TACTICS", "title": "Cravada e espeto", "conceptIds": ["pin", "skewer"], "prerequisites": ["garfo"], "introLessonId": "tatica-cravada",
+       "masteryRule": {"gamesToMaster": 2}},
+      {"id": "descoberto", "track": "TACTICS", "title": "Ataque descoberto", "conceptIds": ["discovered_attack"], "prerequisites": ["cravada-espeto"], "introLessonId": "tatica-descoberto",
+       "masteryRule": {"gamesToMaster": 2}},
+      {"id": "coluna-aberta", "track": "STRATEGY", "title": "Torres nas colunas abertas", "conceptIds": ["rook_open_file"], "prerequisites": ["roque"], "introLessonId": "meio-coluna-aberta"},
+      {"id": "estrutura", "track": "STRATEGY", "title": "Estrutura de peões", "prerequisites": ["desenvolvimento"], "introLessonId": "estrutura-peoes",
+       "masteryRule": {"gamesToMaster": 3, "opposites": ["doubled_pawn_created"]}},
+      {"id": "trocas", "track": "STRATEGY", "title": "Trocar quando está na frente", "conceptIds": ["trades_when_ahead"], "prerequisites": ["pecas-soltas"], "introLessonId": "final-trocas",
+       "masteryRule": {"gamesToMaster": 2}},
+      {"id": "rei-ativo", "track": "ENDGAME", "title": "Rei ativo no final", "conceptIds": ["king_activation"], "introLessonId": "final-rei-ativo"},
+      {"id": "peao-passado", "track": "ENDGAME", "title": "Peão passado", "conceptIds": ["passed_pawn_push"], "prerequisites": ["rei-ativo"], "introLessonId": "final-peao-passado"}
+    ]}
+    """.trimIndent()
+
+    val data: KnowledgeTreeData by lazy { Json { ignoreUnknownKeys = true }.decodeFromString(KnowledgeTreeData.serializer(), JSON) }
+    val nodes: List<KnowledgeNode> get() = data.nodes
+    fun byId(id: String): KnowledgeNode? = nodes.firstOrNull { it.id == id }
+}
+
+@Serializable
+data class KnowledgeProgress(
+    val nodeId: String,
+    val state: KnowledgeState = KnowledgeState.LOCKED,
+    /** Usos bons (todas as partidas). */
+    val uses: Int = 0,
+    /** Partidas diferentes em que contou para o domínio. */
+    val gamesUsed: Int = 0,
+    val misses: Int = 0,
+    val lastSeenAt: String = "",
+)
+
+@Serializable
+data class KnowledgeBook(
+    val version: Int = KnowledgeTree.VERSION,
+    val progress: Map<String, KnowledgeProgress> = emptyMap(),
+) {
+    fun of(id: String): KnowledgeProgress = progress[id] ?: KnowledgeProgress(id)
+    fun state(id: String): KnowledgeState = of(id).state
+    val mastered: List<KnowledgeNode> get() = KnowledgeTree.nodes.filter { state(it.id) == KnowledgeState.MASTERED }
+}
+
+/** Tiers do jogador: sobem com conhecimentos dominados (e variedade de trilhas), não com pontos. */
+enum class Tier(val title: String, val minMastered: Int, val minTracks: Int) {
+    PAWN("Peão", 0, 0),
+    KNIGHT("Cavalo", 2, 1),
+    BISHOP("Bispo", 4, 2),
+    ROOK("Torre", 6, 3),
+    QUEEN("Dama", 9, 4),
+    KING("Rei", 13, 4);
+
+    companion object {
+        fun of(book: KnowledgeBook): Tier {
+            val mastered = book.mastered
+            val tracks = mastered.map { it.track }.distinct().size
+            return entries.last { mastered.size >= it.minMastered && tracks >= it.minTracks }
+        }
+    }
+}
+
+sealed interface KnowledgeEvent {
+    data class Presented(val node: KnowledgeNode) : KnowledgeEvent
+    data class Mastered(val node: KnowledgeNode) : KnowledgeEvent
+    data class TierUp(val from: Tier, val to: Tier) : KnowledgeEvent
+}
+
+data class MasteryResult(val book: KnowledgeBook, val events: List<KnowledgeEvent>) {
+    val tier: Tier get() = Tier.of(book)
+}
+
+/** Puro: aplica uma partida terminada no livro de conhecimentos. */
+object MasteryEngine {
+    private val BAD = setOf(MoveQuality.INACCURACY, MoveQuality.MISTAKE, MoveQuality.BLUNDER)
+
+    private fun prerequisitesMet(book: KnowledgeBook, node: KnowledgeNode) =
+        node.prerequisites.all { book.state(it) == KnowledgeState.MASTERED }
+
+    /** Próximo conhecimento a apresentar: pré-requisitos dominados e ainda bloqueado. */
+    fun nextToPresent(book: KnowledgeBook): KnowledgeNode? =
+        KnowledgeTree.nodes.firstOrNull { book.state(it.id) == KnowledgeState.LOCKED && prerequisitesMet(book, it) }
+
+    /** Marca como apresentado (o coach explicou). */
+    fun present(book: KnowledgeBook, nodeId: String, now: String = ""): KnowledgeBook {
+        val p = book.of(nodeId)
+        if (p.state != KnowledgeState.LOCKED) return book
+        return book.copy(progress = book.progress + (nodeId to p.copy(state = KnowledgeState.PRESENTED, lastSeenAt = now)))
+    }
+
+    /** [insights] da partida inteira; só os lances do jogador contam. [presentedIds]: apresentados nesta partida. */
+    fun applyGame(book: KnowledgeBook, insights: List<MoveInsight>, presentedIds: Set<String> = emptySet(), now: String = ""): MasteryResult {
+        val tierBefore = Tier.of(book)
+        val events = mutableListOf<KnowledgeEvent>()
+        var current = book
+        for (id in presentedIds) {
+            val before = current.state(id)
+            current = present(current, id, now)
+            if (before == KnowledgeState.LOCKED && current.state(id) == KnowledgeState.PRESENTED) {
+                KnowledgeTree.byId(id)?.let { events += KnowledgeEvent.Presented(it) }
+            }
+        }
+        val player = insights.filter { it.isPlayer }
+        val goodHits = player.filter { it.quality !in BAD }.flatMap { i -> i.concepts.map { it.concept } }
+        val misses = player.flatMap { i -> (i.concepts + i.missed).map { it.concept } }
+        val openingPlayed = player.any { it.ply <= 20 }
+
+        for (node in KnowledgeTree.nodes) {
+            var p = current.of(node.id)
+            if (p.state == KnowledgeState.MASTERED) continue
+            val used = goodHits.count { it in node.concepts }
+            val missed = misses.count { it in node.oppositeConcepts }
+            val avoidance = node.concepts.isEmpty()
+            // Um bom uso já "apresenta" o conhecimento, mesmo antes da fala do coach,
+            // desde que os pré-requisitos estejam dominados.
+            if (p.state == KnowledgeState.LOCKED && (used > 0 || (avoidance && openingPlayed)) && prerequisitesMet(current, node)) {
+                p = p.copy(state = KnowledgeState.PRESENTED)
+                events += KnowledgeEvent.Presented(node)
+            }
+            if (p.state == KnowledgeState.LOCKED) continue
+            // Repetir o truque na mesma partida conta uma partida só (anti-farm).
+            val countsThisGame = if (avoidance) openingPlayed && missed == 0 else used > 0 && missed == 0
+            val gamesUsed = when {
+                countsThisGame -> p.gamesUsed + 1
+                avoidance && missed > 0 -> 0 // evitar = partidas seguidas sem o erro
+                else -> p.gamesUsed
+            }
+            var state = when {
+                gamesUsed >= node.masteryRule.gamesToMaster -> KnowledgeState.MASTERED
+                gamesUsed > 0 || p.uses + used > 0 -> KnowledgeState.PRACTICING
+                else -> p.state
+            }
+            if (state == KnowledgeState.MASTERED) events += KnowledgeEvent.Mastered(node)
+            p = p.copy(state = state, uses = p.uses + used, gamesUsed = gamesUsed, misses = p.misses + missed, lastSeenAt = now)
+            current = current.copy(progress = current.progress + (node.id to p))
+        }
+        val tierAfter = Tier.of(current)
+        if (tierAfter.ordinal > tierBefore.ordinal) events += KnowledgeEvent.TierUp(tierBefore, tierAfter)
+        return MasteryResult(current, events)
+    }
+}

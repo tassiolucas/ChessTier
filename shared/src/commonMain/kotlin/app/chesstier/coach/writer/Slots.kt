@@ -26,7 +26,7 @@ internal object SlotSyntax {
     /** Grupos: 1 e 2 = feminino|masculino de `{g:…}`; 3 = nome do espaço. */
     val TOKEN = Regex("""\{(?:g:([^{}|]*)\|([^{}]*)|([a-z_0-9]+))}""")
     private val PIECE = Regex("""^(seu_|meu_)?peca([23])?(_art)?$""")
-    private val FIXED = setOf("nome", "alvos", "seus_alvos", "meus_alvos", "casa", "casa2", "abertura", "lado", "coluna")
+    private val FIXED = setOf("nome", "alvos", "seus_alvos", "meus_alvos", "casa", "casa2", "abertura", "lado", "coluna", "titulo")
 
     fun isKnown(name: String): Boolean = name in FIXED || PIECE.matches(name)
 
@@ -35,11 +35,18 @@ internal object SlotSyntax {
         name == "nome" || name == "casa" || name == "casa2" || name == "lado" -> 1
         name == "alvos" || name == "seus_alvos" || name == "meus_alvos" -> 5
         name == "abertura" || name == "coluna" -> 2
+        name == "titulo" -> 4
         else -> if (name.endsWith("_art") || name.startsWith("seu_") || name.startsWith("meu_")) 2 else 1
     }
 
     fun slotsIn(text: String): List<String> = TOKEN.findAll(text).mapNotNull { it.groups[3]?.value }.toList()
 }
+
+private val TITLE_INTENTS = setOf(
+    app.chesstier.coach.director.Intent.INTRODUCE_KNOWLEDGE,
+    app.chesstier.coach.director.Intent.KNOWLEDGE_MASTERED,
+    app.chesstier.coach.director.Intent.TIER_UP,
+)
 
 internal class SlotValues(private val spec: UtteranceSpec, private val ctx: WriterContext) {
     private val hit get() = spec.focus
@@ -77,6 +84,8 @@ internal class SlotValues(private val spec: UtteranceSpec, private val ctx: Writ
         "abertura" -> hit?.detail?.takeIf { hit?.concept == Concept.BOOK_OPENING }
         "lado" -> hit?.detail?.takeIf { hit?.concept == Concept.CASTLES }
         "coluna" -> hit?.detail?.takeIf { hit?.concept == Concept.ROOK_OPEN_FILE }
+        // Nome do conhecimento ou do tier (#11), vindo do detalhe da fala.
+        "titulo" -> spec.detail?.takeIf { spec.intent in TITLE_INTENTS }
         else -> piece(name)
     }
 
