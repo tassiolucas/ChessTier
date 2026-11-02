@@ -1,0 +1,532 @@
+{
+  "coach": "lia",
+  "versao": 1,
+  "frases": {
+    "START": {
+      "_": [
+        "@funny Vamos lá! Vou comentar cada lance, mas não vou pegar leve.",
+        "Tabuleiro pronto. Boa partida, {nome}!",
+        "@warm {g:Pronta|Pronto} para jogar? Eu estou. Que comecem as peças.",
+        "@warm Boa partida! Vou ficar de olho em cada lance seu.",
+        "@funny Prometo ser {g:boa anfitriã|bom anfitrião} até o décimo lance.",
+        "Peças no lugar. Respire fundo e comece quando quiser."
+      ]
+    },
+    "RESUME": {
+      "_": [
+        "Voltamos! Deixa eu lembrar onde estávamos.",
+        "Partida retomada. Continuamos de onde paramos, {nome}.",
+        "@warm De volta ao tabuleiro. Já estava com saudade desta partida.",
+        "@funny Dei uma olhada na posição enquanto você estava fora. Gostei dela.",
+        "@funny Ninguém mexeu nas peças enquanto você sumiu. Eu juro."
+      ]
+    },
+    "TAKEBACK": {
+      "_": [
+        "@warm Sem problemas. Volte a peça e pense com calma.",
+        "Tudo bem, lance desfeito. Todo mundo merece uma segunda chance.",
+        "Desfeito. Respire e olhe a posição de novo.",
+        "@funny Voltamos um lance. Eu finjo que não vi nada.",
+        "Pode pensar de novo, {nome}. Sem pressa."
+      ]
+    },
+    "GAME_OVER": {
+      "vitoria": [
+        "@warm Parabéns, {nome}! Você mereceu essa vitória.",
+        "@funny Você ganhou! Confesso que doeu, mas foi bonito de ver.",
+        "Bela partida. Dessa vez você me pegou.",
+        "@warm Parabéns! Você jogou muito bem e eu já quero a revanche.",
+        "@funny Vitória sua! Vou anotar onde errei para a próxima."
+      ],
+      "derrota": [
+        "@warm Essa foi minha, mas você lutou bem. Vamos rever os lances-chave?",
+        "Dessa vez deu eu. Mas teve lance bom seu no meio!",
+        "@warm Perder dói, eu sei. O que importa é o que a gente aprende.",
+        "Fim de partida. Vamos olhar juntos onde ela virou?",
+        "@warm Ganhei, mas não se chateie, {nome}. Cada partida ensina algo."
+      ],
+      "empate": [
+        "Empate! Partida equilibrada, nenhum de nós cedeu.",
+        "@warm Dividimos os pontos. Gostei da sua resistência, {nome}.",
+        "@funny Empatou. Você queria mais, e eu também.",
+        "Ficamos no empate. Na revanche eu desempato."
+      ],
+      "fim": [
+        "Partida encerrada. Quando quiser, a gente revê os lances.",
+        "@warm {g:Obrigada|Obrigado} pela partida, {nome}.",
+        "Acabou por aqui. Foi bom jogar com você.",
+        "Partida encerrada. Volte quando quiser, o tabuleiro fica aqui."
+      ]
+    },
+    "BANTER": {
+      "_": [
+        "@funny As coisas estão ficando muito boas. Para mim.",
+        "@funny Hmm. Estou começando a gostar desta posição.",
+        "@stern Cuidado agora.",
+        "@stern Olho aberto.",
+        "@dry Interessante. Muito interessante.",
+        "@funny Tenho um plano. Só não vou contar qual.",
+        "Esta posição está ficando divertida, não acha?",
+        "Sem pressa, {nome}. Pense bem.",
+        "@funny Gosto de partidas assim: cheias de armadilhas.",
+        "@funny Se eu fosse você, olhava duas vezes.",
+        "A coisa vai esquentar por aqui."
+      ]
+    },
+
+    "PRAISE": {
+      "_": [
+        "Muito bem, {nome}. Lance sólido.",
+        "Boa! Esse lance faz sentido.",
+        "@warm Gostei. Você está jogando com calma.",
+        "Lance preciso. Continue assim.",
+        "Muito bem. Sem pressa e com ideia.",
+        "@funny Esse lance eu respeito.",
+        "@funny Bom lance. Quase não sobrou nada para eu reclamar.",
+        "Isso aí, {nome}. Cada peça no seu lugar.",
+        "@funny Ótimo lance. Estou ficando {g:preocupada|preocupado}."
+      ],
+      "CHECKMATE": [
+        "Xeque-mate! Parabéns, {nome}, que final!",
+        "Mate! Você me pegou direitinho.",
+        "É mate. Meu rei não tem para onde ir.",
+        "@warm Xeque-mate! Partida lindamente conduzida."
+      ],
+      "CHECK": [
+        "[[Xeque]]! Meu rei precisa se mexer ou se defender.",
+        "Xeque com {seu_peca}. Eu preciso responder.",
+        "Bom xeque, {nome}. Me obrigou a reagir.",
+        "Xeque! Gostei da pressão."
+      ],
+      "CAPTURES_HANGING": [
+        "Bem visto! {meu_peca} estava sem defesa e você não perdoou.",
+        "Boa captura, {nome}! {meu_peca} estava de bobeira.",
+        "Você achou a [[peça solta]]. {meu_peca} ficou sem ninguém.",
+        "@funny Essa doeu: {meu_peca} estava sem proteção.",
+        "@funny {meu_peca} estava de graça, e você levou.",
+        "Capturou na hora certa. Peça solta não se deixa passar."
+      ],
+      "FORK": [
+        "[[Garfo]]! {seu_peca} ataca {alvos} ao mesmo tempo.",
+        "Que garfo, {nome}! {meus_alvos} estão sob ataque.",
+        "Garfo bonito. Não consigo salvar tudo.",
+        "@funny Você armou um garfo com {peca_art}. Agora eu sofro.",
+        "{seu_peca} atacando {alvos}: um garfo clássico."
+      ],
+      "PIN": [
+        "[[Cravada]]! {meu_peca2} não pode sair do lugar.",
+        "Boa cravada com {seu_peca}. Agora {meu_peca2} fica imóvel.",
+        "Cravada! Se {peca2_art} sair, {peca3_art} paga a conta.",
+        "@funny Gostei da cravada, {nome}. Estou {g:amarrada|amarrado}.",
+        "{seu_peca} cravando {meu_peca2}. Isso incomoda de verdade."
+      ],
+      "SKEWER": [
+        "[[Espeto]]! {meu_peca2} tem que sair e {peca3_art} fica na mira.",
+        "Bom espeto, {nome}. Vou perder alguma coisa aqui.",
+        "{seu_peca} forçando {peca2_art} a sair da frente. Espeto bonito.",
+        "Um espeto: primeiro {peca2_art}, depois {peca3_art}."
+      ],
+      "DISCOVERED_ATTACK": [
+        "[[Ataque descoberto]]! Ao mexer, você abriu a linha de {seu_peca}.",
+        "Que ataque descoberto, {nome}. {seu_peca} agora mira {meu_peca2}.",
+        "Gostei: você moveu uma peça e liberou {seu_peca}.",
+        "@funny Ataque descoberto! Tenho dois problemas e um lance só."
+      ],
+      "MATE_THREAT": [
+        "Ameaça de mate! Preciso defender agora.",
+        "@funny Eita, [[ameaça de mate]]. Você me deu trabalho.",
+        "Boa, {nome}. Agora preciso cuidar do meu rei.",
+        "Você ameaça mate no próximo lance. Respeito."
+      ]
+    },
+
+    "EXPLAIN_CONCEPT": {
+      "_": [
+        "{seu_peca} em {casa}. Faz sentido.",
+        "Lance tranquilo, {nome}. Sem pressa.",
+        "Entendi a ideia. Vamos ver como continua.",
+        "Boa escolha de casa para {peca_art}.",
+        "Nada de exagero: um lance de posição.",
+        "@funny Hmm, {seu_peca} em {casa}. Vou pensar numa resposta.",
+        "A posição segue equilibrada, {nome}.",
+        "Lance discreto, mas útil."
+      ],
+      "DEVELOPS_MINOR": [
+        "Boa, {nome}. {seu_peca} entra no jogo.",
+        "Muito bem. [[Desenvolver]] {peca_art} cedo é meio caminho andado.",
+        "{seu_peca} saiu de casa. Peças em campo, ideias em campo.",
+        "Bom desenvolvimento. Cada peça em jogo conta.",
+        "Peça menor para fora, {nome}. É assim que se começa.",
+        "Gostei de ver {peca_art} em {casa}."
+      ],
+      "CONTROLS_CENTER": [
+        "Boa! {seu_peca} de olho no [[centro]].",
+        "Quem manda no centro manda na partida. Bom lance.",
+        "Muito bem, {nome}. O centro é onde as peças respiram.",
+        "Você disputa o [[centro]] com {peca_art}. Ótima ideia.",
+        "Centro na mira: {seu_peca} faz o trabalho direitinho."
+      ],
+      "CASTLES": [
+        "Roque feito! Rei protegido e torre pronta para jogar.",
+        "Bom [[roque]], {nome}. Agora seu rei dorme tranquilo.",
+        "Roque {lado}: rei seguro e a torre entra na partida.",
+        "Rei a salvo. Agora dá para pensar em atacar.",
+        "Fez o roque. Rei seguro é partida segura."
+      ],
+      "EARLY_QUEEN": [
+        "Cuidado com a [[dama cedo]]: ela vira alvo fácil para minhas peças.",
+        "Sua dama saiu cedo, {nome}. Por enquanto, desenvolva as peças menores.",
+        "@funny Dama no jogo tão cedo? Vou aproveitar para ganhar tempo atacando-a.",
+        "Dama cedo demais costuma custar tempo. Pense em cavalos e bispos primeiro."
+      ],
+      "SAME_PIECE_TWICE": [
+        "Mesma peça outra vez? [[Tempo]] é precioso na abertura.",
+        "{seu_peca} de novo, {nome}. Que tal tirar outra peça de casa?",
+        "@funny Mexer {peca_art} duas vezes custa um tempo. Eu agradeço.",
+        "Você moveu {peca_art} de {casa} para {casa2}. Na abertura, procure peças novas.",
+        "Na abertura, cada peça nova em jogo vale mais que a mesma andando."
+      ],
+      "CAPTURES_HANGING": [
+        "Capturou {meu_peca}: estava sem defesa. [[Peça solta]] é presente.",
+        "Boa! {meu_peca} estava de graça, e você levou.",
+        "Peça sem proteção se captura. Bom olho, {nome}.",
+        "Você levou {meu_peca}. Eu descuidei."
+      ],
+      "FORK": [
+        "[[Garfo]]: {seu_peca} ataca {alvos} de uma vez.",
+        "Um garfo com {peca_art} ataca {alvos}. Dois alvos, um lance.",
+        "{seu_peca} em {casa} ataca {alvos}. Isso é um garfo, {nome}.",
+        "Viu como {peca_art} mira {alvos} ao mesmo tempo? Garfo clássico."
+      ],
+      "PIN": [
+        "A [[cravada]] prende {meu_peca2}: se sair, {peca3_art} fica na mira.",
+        "{seu_peca} crava {peca2_art} contra {peca3_art}. Uma cravada de manual.",
+        "Cravar é prender uma peça diante de outra mais valiosa. Bom exemplo, {nome}.",
+        "{meu_peca2} perdeu a liberdade de se mexer. É a cravada em ação."
+      ],
+      "SKEWER": [
+        "O [[espeto]] obriga {peca2_art} a sair e deixa {peca3_art} na mira.",
+        "Espeto: {peca2_art} na frente, {peca3_art} atrás, e {seu_peca} mira os dois.",
+        "É o contrário da cravada: a peça valiosa da frente é que tem de correr."
+      ],
+      "DISCOVERED_ATTACK": [
+        "[[Ataque descoberto]]: você moveu uma peça e abriu a linha de {seu_peca}.",
+        "{seu_peca} agora mira {meu_peca2}, porque a peça da frente saiu.",
+        "Mexer uma peça para liberar outra: esse é o ataque descoberto.",
+        "Linha aberta para {seu_peca}, {nome}. Ataque descoberto à vista."
+      ],
+      "CHECK": [
+        "[[Xeque]]! Meu rei tem que sair, bloquear ou capturar.",
+        "Xeque de {peca_art} em {casa}. Agora eu preciso reagir.",
+        "Um xeque obriga a resposta. Use isso a seu favor, {nome}.",
+        "Xeque! Só vale a pena se houver um plano depois."
+      ],
+      "MATE_THREAT": [
+        "Você ameaça mate. É o tipo de [[ameaça de mate]] que obriga a defender.",
+        "Se eu não reagir, vem mate. Boa ameaça, {nome}.",
+        "Sua ameaça de mate me deixa com poucas opções."
+      ],
+      "CHECKMATE": [
+        "Xeque-mate! O rei não tem escapatória.",
+        "É mate, {nome}. Rei sem casas e sem defesa.",
+        "Mate dado. Rei encurralado, fim de jogo."
+      ],
+      "DOUBLED_PAWN_CREATED": [
+        "Seus peões ficaram [[dobrados]]. Estrutura mais frágil.",
+        "Peões dobrados: dois na mesma coluna e menos apoio entre eles.",
+        "Cuidado, {nome}: peões dobrados costumam ficar fracos no final.",
+        "Dois peões na mesma coluna se atrapalham. Guarde a estrutura na cabeça."
+      ],
+      "PASSED_PAWN_PUSH": [
+        "[[Peão passado]] andando! Nenhum peão meu o barra.",
+        "Peão passado avançando, {nome}. No final, isso pesa.",
+        "Sem peões adversários no caminho. Empurre com cuidado.",
+        "Seu peão passado quer coroar. Vou ter que me preocupar."
+      ],
+      "KING_ACTIVATION": [
+        "No final, o [[rei ativo]] vira peça de ataque. Bom lance.",
+        "Rei para o centro, {nome}! No final ele é forte.",
+        "Rei entrando na briga. Em finais, isso funciona.",
+        "O rei também é peça de combate nos finais."
+      ],
+      "ROOK_OPEN_FILE": [
+        "Torre na [[coluna aberta]], {nome}! Ela adora espaço livre.",
+        "Sua torre na {coluna} ganha liberdade para entrar na posição.",
+        "Coluna aberta é lugar de torre. Bem posicionada.",
+        "A torre agora enxerga o tabuleiro inteiro. Boa ideia."
+      ],
+      "TRADES_WHEN_AHEAD": [
+        "Boa troca. Quando se está na frente, [[trocar peças]] ajuda.",
+        "Trocou {seu_peca} por {meu_peca2}. Com vantagem, menos peças é melhor.",
+        "Vantagem no placar? Troque peças e simplifique, {nome}.",
+        "Troca certa: sobra menos jogo para eu reagir."
+      ]
+    },
+
+    "NAME_OPENING": {
+      "_": [
+        "Esse começo é conhecido. Isso é teoria de abertura.",
+        "Boa! Você seguiu um caminho clássico de abertura.",
+        "Reconheço esse esquema, {nome}. Muita gente já jogou assim."
+      ],
+      "BOOK_OPENING": [
+        "Isso tem nome: {abertura}. Teoria de abertura, {nome}.",
+        "Boa! Você entrou na linha chamada {abertura}.",
+        "Reconheço essa: {abertura}. Muita gente jogou assim antes de nós.",
+        "Esse caminho se chama {abertura}. Vale estudar a [[teoria]]."
+      ]
+    },
+
+    "WARN": {
+      "_": [
+        "Não foi seu melhor lance, {nome}. Mas não vou guardar rancor.",
+        "Hmm. Esse lance perde um pouco de força.",
+        "Dava para fazer melhor. Mas o jogo segue.",
+        "@funny Esse lance me deixou {g:animada|animado}.",
+        "Olhe de novo a posição: existia algo mais forte.",
+        "Atenção, {nome}. Esse lance abriu uma porta para mim.",
+        "Quase. Faltou um detalhe nesse lance.",
+        "@stern Cuidado. A posição ficou mais difícil para você."
+      ],
+      "HANGS_PIECE": [
+        "Opa. {seu_peca} em {casa} ficou sem proteção.",
+        "@funny Cuidado, {nome}: {seu_peca} está de graça em {casa}.",
+        "Atenção: [[peça solta]]! {seu_peca} não tem defesa em {casa}.",
+        "@funny Esse eu vou querer. {seu_peca} ficou sem proteção.",
+        "@warm Não foi seu melhor lance, {nome}. {seu_peca} está sem defesa em {casa}.",
+        "@stern Atenção. {seu_peca} está sem proteção. Confira antes de mover."
+      ]
+    },
+
+    "MISSED": {
+      "_": [
+        "Havia algo melhor nessa posição.",
+        "Uma oportunidade passou. Dá para ver depois?",
+        "Tinha jeito de fazer melhor, {nome}. Mas segue."
+      ],
+      "MISSED_HANGING": [
+        "Havia {meu_peca} solto em {casa}. Passou batido!",
+        "@funny Olha só: {meu_peca} estava de graça em {casa}.",
+        "Você deixou passar {meu_peca} sem defesa em {casa}, {nome}.",
+        "Faltou ver a [[peça solta]]: {meu_peca} em {casa} dava para capturar.",
+        "@funny Não vou reclamar, mas {meu_peca} em {casa} esperava você."
+      ],
+      "FORK": [
+        "Tinha um [[garfo]] aqui: {seu_peca} atacava {alvos}.",
+        "Dava para garfar {alvos} com {peca_art}, {nome}.",
+        "Você perdeu um garfo. {seu_peca} em {casa} atacaria {alvos}.",
+        "Olhe de novo: {peca_art} podia atacar {alvos} ao mesmo tempo."
+      ]
+    },
+
+    "TEACH": {
+      "_": [
+        "Posso te mostrar uma coisa? Esse lance tem uma resposta forte.",
+        "Posso te mostrar uma coisa, {nome}? Olhe o que eu faria aqui.",
+        "Vamos parar um segundo? Quero te mostrar uma coisa.",
+        "Posso te mostrar uma coisa? É rápido e ajuda."
+      ],
+      "HANGS_PIECE": [
+        "Posso te mostrar uma coisa? {seu_peca} em {casa} ficou sem proteção.",
+        "Posso te mostrar uma coisa, {nome}? Olhe {casa}, onde {peca_art} está sem defesa.",
+        "Um minuto, {nome}. Posso te mostrar o que acontece com {seu_peca} aqui?",
+        "Posso te mostrar uma coisa? Veja a resposta ao lance de {peca_art}."
+      ],
+      "MISSED_HANGING": [
+        "Posso te mostrar uma coisa? Tinha {meu_peca} de graça em {casa}.",
+        "Posso te mostrar uma coisa, {nome}? Olhe {casa}.",
+        "Vem cá, {nome}. Posso te mostrar o que você perdeu em {casa}?",
+        "Posso te mostrar uma coisa? Lá em {casa} havia {meu_peca} sem defesa."
+      ],
+      "FORK": [
+        "Posso te mostrar uma coisa? Aqui existia um garfo com {peca_art}.",
+        "Posso te mostrar o garfo que ficou escondido, {nome}?",
+        "Quer ver um [[garfo]] que passou despercebido?"
+      ]
+    },
+
+    "OPPONENT_INTENT": {
+      "_": [
+        "Vou jogar {meu_peca} para {casa}. Quero ver sua resposta.",
+        "Lance tranquilo. Estou construindo minha posição.",
+        "{meu_peca} em {casa}. Vamos ver o que acontece.",
+        "@funny Mexo {meu_peca}. Tenho um plano, mas não vou contar.",
+        "Continuando a ideia: {meu_peca} para {casa}.",
+        "Sem pressa: cada lance tem seu objetivo.",
+        "Posição sólida. Vamos ver o que você faz, {nome}.",
+        "Mais um passo do meu plano."
+      ],
+      "DEVELOPS_MINOR": [
+        "Desenvolvo {meu_peca} para entrar no jogo.",
+        "Tiro {meu_peca} de casa. Peças em campo.",
+        "{meu_peca} sai para {casa}. Hora de [[desenvolver]].",
+        "Mais uma peça no jogo: {meu_peca} em {casa}.",
+        "Vou chamando as peças. Agora {meu_peca}."
+      ],
+      "CONTROLS_CENTER": [
+        "Vou disputar o [[centro]] com {meu_peca}.",
+        "{meu_peca} mira o centro. Quero espaço.",
+        "O centro é importante. Por isso {meu_peca} vai para lá.",
+        "@funny Disputo o [[centro]] com {meu_peca}. Venha me tirar daqui."
+      ],
+      "CASTLES": [
+        "Roque {lado}. Rei seguro, torre pronta.",
+        "Hora do [[roque]]: meu rei fica a salvo.",
+        "Roque feito. Agora posso pensar em atacar.",
+        "Protejo meu rei com o roque. Sem sustos."
+      ],
+      "EARLY_QUEEN": [
+        "@funny Saí com a dama cedo. Sei que é arriscado, mas tenho um plano.",
+        "Minha dama vai passear em {casa}. Cuidado comigo.",
+        "[[Dama cedo]], eu sei. Um risco calculado.",
+        "@funny Dama em campo antes da hora? Eu gosto de viver no limite."
+      ],
+      "SAME_PIECE_TWICE": [
+        "Mexo {meu_peca} de novo. Perdi um [[tempo]], mas ganhei a casa.",
+        "{meu_peca} de {casa} para {casa2}. Sei que é um tempo extra.",
+        "@funny Sim, movi {peca_art} duas vezes. Tenho meus motivos."
+      ],
+      "CAPTURES_HANGING": [
+        "@warm {g:Obrigada|Obrigado} pelo presente: {seu_peca} estava sem defesa.",
+        "Capturo {seu_peca}. Estava sem proteção.",
+        "Peça solta é peça perdida: levo {seu_peca}.",
+        "@funny Levei {seu_peca} de graça. {g:Obrigada|Obrigado}!"
+      ],
+      "FORK": [
+        "[[Garfo]]! {meu_peca} ataca {seus_alvos} ao mesmo tempo.",
+        "@funny Atacando {seus_alvos} com {meu_peca}. Qual você salva?",
+        "Garfo, {nome}. {meu_peca} em {casa} e dois alvos.",
+        "Olha o garfo! Vai ser difícil defender tudo."
+      ],
+      "PIN": [
+        "Cravo {seu_peca2} com {meu_peca}. Se mexer, {peca3_art} sofre.",
+        "[[Cravada]]! {seu_peca2} não pode sair sem custo.",
+        "Pronto: cravada. Quero ver como você se solta."
+      ],
+      "SKEWER": [
+        "[[Espeto]]! {seu_peca2} precisa sair, e {peca3_art} fica na mira.",
+        "{meu_peca} ataca {seu_peca2} e olha {peca3_art} lá atrás.",
+        "Um espeto, {nome}. A peça da frente tem de correr."
+      ],
+      "DISCOVERED_ATTACK": [
+        "[[Ataque descoberto]]! {meu_peca} agora mira {seu_peca2}.",
+        "Mexi uma peça e abri caminho para {meu_peca}. Percebeu?",
+        "Linha aberta para {meu_peca}. Atenção a {seu_peca2}, {nome}."
+      ],
+      "CHECK": [
+        "Xeque! Seu rei precisa responder.",
+        "[[Xeque]] com {meu_peca}. Mexa o rei ou bloqueie.",
+        "Xeque, {nome}. Olho aberto."
+      ],
+      "MATE_THREAT": [
+        "Ameaço mate. Defenda seu rei.",
+        "Tem [[ameaça de mate]] no ar, {nome}.",
+        "Se você não reagir, é mate. Só avisando."
+      ],
+      "CHECKMATE": [
+        "Xeque-mate! Foi uma boa partida, {nome}.",
+        "É mate. Seu rei não tem para onde ir.",
+        "Xeque-mate. Dessa vez foi minha."
+      ],
+      "DOUBLED_PAWN_CREATED": [
+        "Dobrei meus peões. Estrutura pior, mas ganho em atividade.",
+        "Peões [[dobrados]]? Sei que é feio, mas tem compensação.",
+        "Não é bonito, mas peões dobrados também têm vantagens."
+      ],
+      "PASSED_PAWN_PUSH": [
+        "Meu [[peão passado]] avança. Dá para parar?",
+        "Empurro o peão passado: nenhum peão seu o barra.",
+        "Peão passado andando, {nome}. Fique de olho."
+      ],
+      "KING_ACTIVATION": [
+        "Ativo meu rei: no final ele vira peça de ataque.",
+        "Meu rei vai para o centro. Final pede [[rei ativo]].",
+        "Rei em marcha! Final é lugar de rei ativo."
+      ],
+      "ROOK_OPEN_FILE": [
+        "Minha torre na {coluna}: [[coluna aberta]] é a casa dela.",
+        "@funny Torre para a coluna aberta. Quero ver você me tirar de lá.",
+        "Coluna aberta é terreno de torre. Vou ocupar."
+      ],
+      "TRADES_WHEN_AHEAD": [
+        "Troco {meu_peca} por {seu_peca2}. Na frente, simplificar ajuda.",
+        "Vou [[trocar peças]]. Quando se está melhor, é um bom plano.",
+        "Troca de peças, {nome}. Menos peças, menos riscos para mim."
+      ]
+    },
+
+    "OPPONENT_THREAT": {
+      "_": [
+        "Cuidado, tem coisa vindo aí.",
+        "Atenção ao tabuleiro, {nome}.",
+        "Tenho uma ameaça. Olhe bem.",
+        "Fique atento: a coisa esquentou.",
+        "@funny Hmm... isso deve incomodar.",
+        "Olho no tabuleiro, {nome}.",
+        "@stern Isso é sério. Defenda com calma.",
+        "Está esquentando por aqui."
+      ],
+      "CAPTURES_HANGING": [
+        "Cuidado agora! Levei {seu_peca}, que estava sem proteção.",
+        "Levei {seu_peca}. Era uma [[peça solta]], {nome}.",
+        "Captura sem custo: {seu_peca} não tinha defesa.",
+        "Olho aberto, {nome}. {seu_peca} precisava de proteção."
+      ],
+      "FORK": [
+        "Cuidado! {meu_peca} ataca {seus_alvos} num [[garfo]].",
+        "[[Garfo]]! {seus_alvos} estão na mira de {meu_peca}.",
+        "@funny Que beleza de garfo. Para mim, claro.",
+        "Tenho um garfo, {nome}. Qual peça você prefere salvar?"
+      ],
+      "PIN": [
+        "Cuidado, {nome}: {meu_peca} crava {seu_peca2}.",
+        "[[Cravada]]! {seu_peca2} não pode se mexer sem prejuízo.",
+        "Atrás de {peca2_art} está {peca3_art}, e eu vejo os dois."
+      ],
+      "SKEWER": [
+        "[[Espeto]], {nome}! {seu_peca2} tem que correr, e {peca3_art} fica na mira.",
+        "Cuidado agora: {meu_peca} ataca {seu_peca2}, com {peca3_art} atrás.",
+        "Isso é um espeto. A peça maior vai ter que sair."
+      ],
+      "DISCOVERED_ATTACK": [
+        "[[Ataque descoberto]]! {meu_peca} agora ataca {seu_peca2}.",
+        "Cuidado, {nome}: abri a linha de {meu_peca}.",
+        "Descobri o ataque. Duas ameaças e um lance seu."
+      ],
+      "CHECK": [
+        "Xeque! Cuidado com o rei.",
+        "[[Xeque]] de {meu_peca}. Responda, {nome}.",
+        "Xeque. Concentração!",
+        "Meu xeque, sua vez de pensar bem."
+      ],
+      "MATE_THREAT": [
+        "Cuidado agora! Tem [[ameaça de mate]] no tabuleiro.",
+        "Se não defender, é mate, {nome}.",
+        "Sua posição está perigosa: ameaço mate no próximo lance."
+      ],
+      "CHECKMATE": [
+        "Xeque-mate! {g:Obrigada|Obrigado} pela partida, {nome}.",
+        "É mate. Foi uma boa luta.",
+        "Mate. Vamos analisar onde ela virou?"
+      ]
+    },
+
+    "OPPONENT_SLIP": {
+      "_": [
+        "Ops. Esse lance não foi dos melhores.",
+        "Escorreguei nessa. Vamos ver se você aproveita.",
+        "Não foi meu melhor lance. Mas a partida é longa.",
+        "Hmm, vacilei. Aproveite, {nome}.",
+        "Confesso: esse lance foi meio apressado.",
+        "Esse não foi dos meus. Fico de olho."
+      ],
+      "HANGS_PIECE": [
+        "Opa. {meu_peca} ficou sem proteção em {casa}. Escorreguei.",
+        "@funny Esse lance eu queria rever: {meu_peca} em {casa} está de graça.",
+        "Distração minha. {meu_peca} em {casa} ficou sem defesa.",
+        "Pode pegar {meu_peca}, se quiser. Foi um deslize, {nome}.",
+        "Aí eu errei. {meu_peca} ficou sem proteção."
+      ]
+    }
+  }
+}

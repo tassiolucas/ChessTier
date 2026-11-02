@@ -11,4 +11,5 @@ actual fun createDefaultFacade(): TrainingFacade =
         board = MockChessnutBoard(),
         progress = LocalProgressRepository(UserDefaultsStore()),
         sessions = SessionRepository(UserDefaultsStore()),
+        writer = createDefaultCoachWriter(),
     )

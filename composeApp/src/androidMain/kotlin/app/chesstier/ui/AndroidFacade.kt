@@ -36,5 +36,6 @@ actual fun createDefaultFacade(): TrainingFacade {
         engine = NativeChessEngine(),
         progress = LocalProgressRepository(SharedPreferencesStore(app)),
         sessions = SessionRepository(SharedPreferencesStore(app)),
+        writer = createDefaultCoachWriter(),
     )
 }

@@ -1,5 +1,6 @@
 package app.chesstier.ui
 
+import app.chesstier.coach.writer.stripTermMarks
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -94,7 +95,8 @@ fun SpeechBubble(text: String, modifier: Modifier = Modifier, emphasis: Float = 
             .padding(horizontal = 11.dp, vertical = 7.dp),
     ) {
         // Tamanho de leitura calma, como num bilhete: menor que o corpo do app.
-        Text(text, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp, lineHeight = 20.sp))
+        // [[termo]] ganha sublinhado na #10; até lá, mostra sem os colchetes.
+        Text(stripTermMarks(text), style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp, lineHeight = 20.sp))
     }
 }
 
