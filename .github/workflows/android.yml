@@ -44,4 +44,6 @@ jobs:
               --prerelease \
               --title "ChessTier (APK)" \
               --notes "APK de depuração da main. Instale permitindo origem desconhecida. Chessnut, Maia e Stockfish baixam na primeira partida."
+          # Mantém o título atualizado mesmo se a release já existia com o nome antigo.
+          gh release edit apk-latest --title "ChessTier (APK)"
           gh release upload apk-latest ChessTier-debug.apk --clobber
