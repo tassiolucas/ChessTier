@@ -2,6 +2,7 @@ package app.chesstier.game
 
 import app.chesstier.board.ChessnutBoard
 import app.chesstier.board.MockChessnutBoard
+import app.chesstier.chess.differingSquares
 import app.chesstier.chess.BoardOrientation
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
@@ -493,13 +494,7 @@ class GameLoop(
     /** Acende as casas em que o tabuleiro físico difere da posição esperada. */
     private suspend fun ledsForSync(current: String) {
         val target = syncTarget ?: return
-        val a = app.chesstier.chess.fenPlacementToMatrix(current)
-        val b = app.chesstier.chess.fenPlacementToMatrix(target)
-        val diff = mutableSetOf<String>()
-        for (r in 0 until 8) for (f in 0 until 8) {
-            if (a.getOrNull(r)?.getOrNull(f) != b[r][f]) diff += toProtocol("${'a' + f}${8 - r}")
-        }
-        board.setLeds(diff)
+        board.setLeds(differingSquares(current, target).orEmpty().mapTo(mutableSetOf(), ::toProtocol))
     }
 
     /** Precisa estar dentro do mutex. */
