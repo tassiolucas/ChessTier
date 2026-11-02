@@ -65,9 +65,25 @@ jobs:
               return;
             }
 
-            // REST usa o GITHUB_TOKEN padrão (github.rest); o GraphQL de Projects usa o PROJECT_TOKEN.
-            const gql = (query, vars = {}) =>
-              github.graphql(query, { ...vars, headers: { authorization: `token ${token}` } });
+            // REST usa o GITHUB_TOKEN padrão (github.rest). O GraphQL de Projects vai direto com o
+            // PROJECT_TOKEN via fetch, porque o cliente do github-script sobrescreve o Authorization.
+            async function gql(query, variables = {}) {
+              const res = await fetch('https://api.github.com/graphql', {
+                method: 'POST',
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  'Content-Type': 'application/json',
+                  'User-Agent': 'chesster-sync-board',
+                },
+                body: JSON.stringify({ query, variables }),
+              });
+              const json = await res.json().catch(() => ({}));
+              if (!res.ok || json.errors) {
+                const msg = json.errors ? json.errors.map((e) => e.message).join('; ') : `${res.status} ${res.statusText} ${json.message || ''}`;
+                throw new Error(msg);
+              }
+              return json.data;
+            }
 
             const COLUMN_BY_LABEL = {
               'status:doing': 'Doing',
