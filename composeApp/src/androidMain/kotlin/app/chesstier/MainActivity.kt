@@ -41,6 +41,9 @@ class MainActivity : ComponentActivity() {
         }
         hideSystemBars()
         AndroidBoardRegistry.context = applicationContext
+        if (app.chesstier.config.FirebaseBootstrap.init(applicationContext)) {
+            lifecycleScope.launch { app.chesstier.config.platformAppConfig().refresh() }
+        }
         facade = AndroidBoardRegistry.facade()
         lifecycleScope.launch { facade.initialize() }
         setContent {

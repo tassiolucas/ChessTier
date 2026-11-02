@@ -7,6 +7,14 @@ plugins {
     alias(libs.plugins.composeCompiler)
 }
 
+// Firebase (#13): o plugin só entra quando composeApp/google-services.json existe
+// (local ou decodificado do secret GOOGLE_SERVICES_JSON no CI). Sem ele, o app roda local.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+} else {
+    logger.lifecycle("ChessTier: google-services.json ausente, build sem Firebase.")
+}
+
 kotlin {
     androidTarget {
         compilations.all {
@@ -151,5 +159,11 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+        // Exigido pelo Remote Config (GitLive firebase-config).
+        isCoreLibraryDesugaringEnabled = true
     }
+}
+
+dependencies {
+    "coreLibraryDesugaring"("com.android.tools:desugar_jdk_libs:2.1.3")
 }
