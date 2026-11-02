@@ -1,7 +1,7 @@
 # Créditos
 
 ## Peças
-Desenho original do ChessTer (`composeApp/src/commonMain/kotlin/app/chesster/ui/PieceArt.kt`), em estilo de
+Desenho original do ChessTier (`composeApp/src/commonMain/kotlin/app/chesstier/ui/PieceArt.kt`), em estilo de
 ilustração de jornal: silhuetas vetoriais com traço de nanquim e contorno de papel.
 
 ## Fonte — Spectral
@@ -10,4 +10,4 @@ Arquivos em `composeApp/src/commonMain/composeResources/font/`.
 
 ## Coach
 A coach **Caíssa** (retrato em emblema com o cavalo) e o restante do visual — paleta de papel, tabuleiro pontilhado,
-ícones — são originais do ChessTer, desenhados em código.
+ícones — são originais do ChessTier, desenhados em código.

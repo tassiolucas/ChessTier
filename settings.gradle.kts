@@ -1,4 +1,4 @@
-rootProject.name = "ChessTer"
+rootProject.name = "ChessTier"
 
 pluginManagement {
     repositories {

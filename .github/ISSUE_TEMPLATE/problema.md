@@ -1,6 +1,6 @@
 ---
 name: Problema / melhoria
-about: Problema ou ideia para o ChessTer (normalmente criada pela skill /explore)
+about: Problema ou ideia para o ChessTier (normalmente criada pela skill /explore)
 labels: status:todo
 ---
 

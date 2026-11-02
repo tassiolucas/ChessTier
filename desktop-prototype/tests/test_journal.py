@@ -1,6 +1,6 @@
 """Testes do diário de progresso."""
 
-from chesster.coach.journal import ProgressJournal
+from chesstier.coach.journal import ProgressJournal
 
 
 def test_record_game_updates_profile(tmp_path) -> None:

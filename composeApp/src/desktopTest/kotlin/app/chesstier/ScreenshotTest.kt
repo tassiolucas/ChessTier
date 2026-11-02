@@ -1,0 +1,63 @@
+package app.chesstier
+
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.unit.Density
+import app.chesstier.board.MockChessnutBoard
+import app.chesstier.game.PlayerColor
+import app.chesstier.ui.AppTab
+import app.chesstier.ui.ChessTierApp
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.skia.EncodedImageFormat
+import java.io.File
+import kotlin.test.Test
+
+/**
+ * Gera capturas das telas em build/screenshots (rodar: ./gradlew :composeApp:desktopTest).
+ * Não compara pixels: serve para revisar o visual sem emulador.
+ */
+class ScreenshotTest {
+    private val out = File("build/screenshots").apply { mkdirs() }
+
+    private fun shoot(name: String, tab: AppTab, intro: Boolean = false, setup: suspend (TrainingFacade) -> Unit = {}) {
+        val facade = TrainingFacade(board = MockChessnutBoard())
+        runBlocking {
+            facade.initialize()
+            setup(facade)
+        }
+        val density = 2.5f
+        val scene = ImageComposeScene(width = (412 * density).toInt(), height = (892 * density).toInt(), density = Density(density)) {
+            ChessTierApp(facade, initialTab = tab, introEnabled = intro)
+        }
+        var image = scene.render(0)
+        // Fontes e vetores carregam de forma assíncrona: renderiza alguns quadros.
+        for (frame in 1..40) {
+            Thread.sleep(50)
+            image = scene.render(frame * 50_000_000L)
+        }
+        val data = image.encodeToData(EncodedImageFormat.PNG) ?: error("PNG vazio")
+        File(out, "$name.png").writeBytes(data.bytes)
+        scene.close()
+    }
+
+    @Test
+    fun screens() {
+        shoot("1-jogar-inicio", AppTab.Play, intro = true)
+        shoot("2-jogar-partida", AppTab.Play) { f ->
+            f.startGame(PlayerColor.WHITE)
+            f.simulateUci("e2e4")
+            f.simulateUci("g1f3")
+            f.simulateUci("f1c4")
+        }
+        for (style in listOf("classico", "ardosia")) {
+            shoot("2-jogar-$style", AppTab.Play) { f ->
+                f.setBoardStyle(style)
+                f.startGame(PlayerColor.WHITE)
+                f.simulateUci("e2e4")
+                f.simulateUci("g1f3")
+            }
+        }
+        shoot("3-inicio", AppTab.Home)
+        shoot("4-treinar", AppTab.Train)
+        shoot("5-aulas", AppTab.Lessons)
+    }
+}

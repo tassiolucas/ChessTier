@@ -61,22 +61,22 @@ kotlin {
 }
 
 compose.resources {
-    packageOfResClass = "app.chesster.resources"
+    packageOfResClass = "app.chesstier.resources"
     generateResClass = always
 }
 
 compose.desktop {
     application {
-        mainClass = "app.chesster.MainKt"
+        mainClass = "app.chesstier.MainKt"
     }
 }
 
 // ---------------------------------------------------------------------------
 // Motores embutidos no APK (Stockfish, Lc0 e pesos Maia 1100–1900).
-// Baixados uma vez no build (cache em ~/.gradle/chesster-engines) e empacotados como
+// Baixados uma vez no build (cache em ~/.gradle/chesstier-engines) e empacotados como
 // bibliotecas nativas: o Android só permite executar binários a partir da pasta de libs do app.
 // ---------------------------------------------------------------------------
-val engineCache = File(gradle.gradleUserHomeDir, "chesster-engines")
+val engineCache = File(gradle.gradleUserHomeDir, "chesstier-engines")
 val engineOut = layout.buildDirectory.dir("engines")
 val maiaBins = (1100..1900 step 100).toList()
 
@@ -136,11 +136,11 @@ android {
 }
 
 android {
-    namespace = "app.chesster"
+    namespace = "app.chesstier"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "app.chesster"
+        applicationId = "app.chesstier"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

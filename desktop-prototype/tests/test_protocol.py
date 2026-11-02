@@ -2,7 +2,7 @@
 
 import chess
 
-from chesster.board.protocol import (
+from chesstier.board.protocol import (
     decode_fen_notification,
     encode_fen_notification_from_placement,
     encode_led_command,

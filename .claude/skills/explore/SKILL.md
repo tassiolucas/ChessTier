@@ -1,11 +1,11 @@
 ---
 name: explore
-description: Levanta um problema relatado pelo Tássio sobre o ChessTer, investiga o código e abre uma issue bem estruturada no GitHub (label status:todo) com plano de resolução e critérios de aceite testáveis. Use quando ele disser /explore ou descrever um problema/ideia para entrar no board.
+description: Levanta um problema relatado pelo Tássio sobre o ChessTier, investiga o código e abre uma issue bem estruturada no GitHub (label status:todo) com plano de resolução e critérios de aceite testáveis. Use quando ele disser /explore ou descrever um problema/ideia para entrar no board.
 ---
 
 # /explore — do problema à issue pronta para resolver
 
-Repositório: `tassiolucas/chesster` (privado). Use `gh api repos/tassiolucas/chesster/...` (REST). GraphQL não funciona nas sessões do Claude Code.
+Repositório: `tassiolucas/chesstier` (privado). Use `gh api repos/tassiolucas/chesstier/...` (REST). GraphQL não funciona nas sessões do Claude Code.
 
 ## Quando usar
 O Tássio descreve um ou mais problemas (bug, sensação ruim de animação, fala do coach, etc.) e quer que virem issues planejadas. Cada problema vira **uma issue**. Se a mensagem trouxer vários problemas, separe-os em issues distintas.
@@ -14,10 +14,10 @@ O Tássio descreve um ou mais problemas (bug, sensação ruim de animação, fal
 1. **Entender**: releia o relato. Se faltar algo que muda a solução (ex.: em que tela, o que esperava), pergunte antes de criar — no máximo 1 a 3 perguntas objetivas. Se ele não estiver presente, crie a issue com `status:blocked` e liste as dúvidas.
 2. **Investigar o código** (sem alterar nada): localizar os arquivos/classes envolvidos (`shared/`, `composeApp/`, `desktop-prototype/`), como o comportamento funciona hoje e a causa provável. Consultar `claude/referencia-dr-wolf.md` no projeto quando o assunto for sensação/animação/fala do coach.
    **Se o problema envolver dados** (partidas PGN, logs de avaliação do motor, base de aberturas, frases do coach em JSON/CSV, telemetria do tabuleiro), faça também um perfil rápido deles com a skill `data:explore-data` (quando disponível; senão, perfile com um script curto): tamanho, campos, nulos, duplicatas, valores suspeitos e distribuição. Resuma só o que sustenta a análise na seção "Análise" da issue (ex.: "12% das partidas sem avaliação"). Se o problema for só de código ou interface, **pule este passo**.
-3. **Checar duplicadas**: `gh api "repos/tassiolucas/chesster/issues?state=open&labels=origem:explore" --jq '.[] | "#\(.number) \(.title)"'`. Se já existir, comente na existente em vez de criar outra.
+3. **Checar duplicadas**: `gh api "repos/tassiolucas/chesstier/issues?state=open&labels=origem:explore" --jq '.[] | "#\(.number) \(.title)"'`. Se já existir, comente na existente em vez de criar outra.
 4. **Redigir a issue** no modelo abaixo.
 5. **Criar** com labels `origem:explore` e `status:todo` (ou `status:blocked` se houver dúvida aberta que impeça o plano):
-   `gh api repos/tassiolucas/chesster/issues -f title="..." -f body="$(cat corpo.md)" -f "labels[]=origem:explore" -f "labels[]=status:todo"`
+   `gh api repos/tassiolucas/chesstier/issues -f title="..." -f body="$(cat corpo.md)" -f "labels[]=origem:explore" -f "labels[]=status:todo"`
    Acrescente `bug` ou `enhancement` conforme o caso.
 6. **Responder** ao Tássio com a lista de issues criadas (número, título, link) e as dúvidas, se houver. Nada além disso.
 
@@ -64,4 +64,4 @@ Regras:
 - Ao puxar uma issue, trocar `status:todo` por `status:doing` (sempre remover a label anterior).
 - Uma issue **nunca** vai para `status:review` sem que todos os critérios de aceite estejam atendidos e os testes automáticos passando. Qualquer incerteza → `status:blocked` com a pergunta explícita.
 - O Tássio roda builds e testes no aparelho dele; o Claude não deve controlar o computador/celular para isso. Em `status:review`, deixar em comentário o que mudou (PR/commit) e o roteiro de teste.
-- Troca de label: `gh api -X DELETE repos/tassiolucas/chesster/issues/N/labels/status:todo` e `gh api repos/tassiolucas/chesster/issues/N/labels -f "labels[]=status:doing"`.
+- Troca de label: `gh api -X DELETE repos/tassiolucas/chesstier/issues/N/labels/status:todo` e `gh api repos/tassiolucas/chesstier/issues/N/labels -f "labels[]=status:doing"`.

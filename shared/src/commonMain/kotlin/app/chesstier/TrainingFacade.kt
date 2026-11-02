@@ -1,0 +1,412 @@
+package app.chesstier
+
+import app.chesstier.board.BatteryInfo
+import app.chesstier.board.BoardLink
+import app.chesstier.board.ChessnutBoard
+import app.chesstier.board.MockChessnutBoard
+import app.chesstier.coach.CoachMessage
+import app.chesstier.coach.CoachPhase
+import app.chesstier.coach.CoachProvider
+import app.chesstier.coach.CoachRequest
+import app.chesstier.coach.LessonCoach
+import app.chesstier.coach.PhaseDetector
+import app.chesstier.data.GameRecord
+import app.chesstier.data.InMemoryProgressRepository
+import app.chesstier.data.PlayerProfile
+import app.chesstier.data.ProgressRepository
+import app.chesstier.engine.ChessEngine
+import app.chesstier.engine.EngineAnalysis
+import app.chesstier.engine.EngineKind
+import app.chesstier.engine.FallbackHumanEngine
+import app.chesstier.engine.OPPONENT_ELO_MAX
+import app.chesstier.engine.PLAYER_ELO_MAX
+import app.chesstier.engine.opponentFor
+import app.chesstier.engine.opponentSettings
+import app.chesstier.chess.BoardOrientation
+import app.chesstier.chess.ChessGame
+import app.chesstier.chess.detectStartingOrientation
+import app.chesstier.game.GameEvent
+import app.chesstier.game.GameLoop
+import app.chesstier.game.PlayerColor
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import app.chesstier.platform.currentTimeMillis
+import app.chesstier.platform.isoTimestamp
+import app.chesstier.platform.pgnDate
+import app.chesstier.platform.logError
+import app.chesstier.platform.logInfo
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlin.random.Random
+
+data class MoveHighlight(
+    val from: String,
+    val to: String,
+    val awaitingBoard: Boolean,
+)
+
+class TrainingFacade(
+    private val board: ChessnutBoard,
+    private val engine: ChessEngine = FallbackHumanEngine(),
+    private val coach: CoachProvider = LessonCoach(),
+    private val progress: ProgressRepository = InMemoryProgressRepository(),
+) {
+    private var loop: GameLoop? = null
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** Tabuleiro na tela, usado quando o Chessnut não está conectado. */
+    private val screenBoard: MockChessnutBoard = (board as? MockChessnutBoard) ?: MockChessnutBoard()
+    private var activeBoard: ChessnutBoard = board
+    private var mirrorJob: Job? = null
+    private val _placement = MutableStateFlow(board.lastPlacement.value)
+
+    /** true = a partida é jogada tocando na tela (simulador ou Chessnut desconectado). */
+    private val _screenMode = MutableStateFlow(board is MockChessnutBoard)
+    val screenMode: StateFlow<Boolean> = _screenMode
+    private var currentOpponentElo: Int = 1500
+
+    val events: SharedFlow<GameEvent> = MutableSharedFlow(extraBufferCapacity = 32)
+    private val _coachText = MutableStateFlow("Conecte o tabuleiro. Eu comento cada lance e a ideia da posição.")
+    val coachText: StateFlow<String> = _coachText
+    private val _coachPhase = MutableStateFlow(CoachPhase.OPENING)
+    val coachPhase: StateFlow<CoachPhase> = _coachPhase
+    private val _prompt = MutableStateFlow("Conecte o tabuleiro e escolha a cor.")
+    val prompt: StateFlow<String> = _prompt
+    private val _userColor = MutableStateFlow<PlayerColor?>(null)
+    val userColor: StateFlow<PlayerColor?> = _userColor
+    private val _highlight = MutableStateFlow<MoveHighlight?>(null)
+    val highlight: StateFlow<MoveHighlight?> = _highlight
+    private val _orientation = MutableStateFlow<BoardOrientation?>(null)
+    val orientation: StateFlow<BoardOrientation?> = _orientation
+
+    private val _profile = MutableStateFlow(PlayerProfile())
+    val profile: StateFlow<PlayerProfile> = _profile
+
+    /** Histórico de falas da coach (até 100), a mais recente primeiro. */
+    private val _coachFeed = MutableStateFlow(listOf(_coachText.value))
+    val coachFeed: StateFlow<List<String>> = _coachFeed
+
+    private val _recentGames = MutableStateFlow<List<GameRecord>>(emptyList())
+    val recentGames: StateFlow<List<GameRecord>> = _recentGames
+
+    private val _gameActive = MutableStateFlow(false)
+    val gameActive: StateFlow<Boolean> = _gameActive
+
+    /** Lances da partida atual em SAN, para a lista de lances. */
+    private val _moves = MutableStateFlow<List<String>>(emptyList())
+    val moves: StateFlow<List<String>> = _moves
+
+    /** FEN completo da partida atual (null fora de partida). */
+    private val _fen = MutableStateFlow<String?>(null)
+    val fen: StateFlow<String?> = _fen
+
+    private fun say(text: String) {
+        if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
+        _coachText.value = text
+        _coachFeed.value = (listOf(text) + _coachFeed.value).take(MAX_FEED)
+    }
+
+    val link: StateFlow<BoardLink> get() = board.link
+    val placement: StateFlow<String?> = _placement
+    val battery: StateFlow<BatteryInfo?> get() = board.battery
+
+    /** Só simulador (sem Bluetooth): desktop, iOS por enquanto e testes. */
+    val simulatorOnly: Boolean get() = board is MockChessnutBoard
+
+    private fun useBoard(target: ChessnutBoard) {
+        activeBoard = target
+        _screenMode.value = target is MockChessnutBoard
+        mirrorJob?.cancel()
+        mirrorJob = scope.launch { target.lastPlacement.collect { _placement.value = it } }
+    }
+
+    init {
+        useBoard(board)
+    }
+
+    private var initialized = false
+
+    /** Idempotente: pode ser chamado a cada criação de tela. */
+    suspend fun initialize() {
+        if (initialized) return
+        initialized = true
+        val p = progress.getProfile()
+        _profile.value = p
+        _recentGames.value = progress.recentGames(20)
+        say(
+            if (p.gamesPlayed == 0) {
+                "Prazer em te conhecer. Faça qualquer lance e eu vou ensinando no caminho."
+            } else {
+                "Bom te ver de volta. Pronto para mais uma?"
+            },
+        )
+        if (board.connectsOnInitialize) {
+            board.connect()
+        }
+    }
+
+    private fun engineSettings() = opponentSettings(_profile.value.engineElo)
+
+    suspend fun setPlayerElo(elo: Int) {
+        val next = elo.coerceIn(0, PLAYER_ELO_MAX)
+        val updated = _profile.value.copy(estimatedRating = next)
+        progress.saveProfile(updated)
+        _profile.value = updated
+    }
+
+    suspend fun setBoardStyle(id: String) {
+        val updated = _profile.value.copy(boardStyle = id)
+        progress.saveProfile(updated)
+        _profile.value = updated
+    }
+
+    suspend fun setCoach(id: String) {
+        val updated = _profile.value.copy(coachId = id)
+        progress.saveProfile(updated)
+        _profile.value = updated
+    }
+
+    suspend fun setOpponentElo(elo: Int) {
+        val next = elo.coerceIn(0, OPPONENT_ELO_MAX)
+        val spec = opponentFor(next)
+        val updated = _profile.value.copy(
+            engineElo = next,
+            engineKind = spec.kind.name,
+        )
+        progress.saveProfile(updated)
+        _profile.value = updated
+        engine.stop()
+    }
+
+    suspend fun connectBoard() {
+        board.connect()
+    }
+
+    suspend fun disconnectBoard() {
+        board.disconnect()
+    }
+
+    fun markBoardUnavailable(message: String) {
+        board.markUnavailable(message)
+    }
+
+    suspend fun shutdown() {
+        loop?.close()
+        loop = null
+        engine.stop()
+        board.disconnect()
+    }
+
+    suspend fun startGame(userColor: PlayerColor) {
+        _userColor.value = userColor
+        _highlight.value = null
+        val physicalReady = board !is MockChessnutBoard && board.connected.value && board.lastPlacement.value != null
+        if (physicalReady) {
+            logInfo("Partida no Chessnut (posição=${board.lastPlacement.value})")
+            useBoard(board)
+        } else {
+            logInfo("Chessnut não conectado: partida na tela")
+            screenBoard.connect()
+            screenBoard.clearLeds()
+            screenBoard.setPlacementQuiet(ChessGame.STARTING_PLACEMENT)
+            useBoard(screenBoard)
+        }
+        activeBoard.lastPlacement.value?.let { detectStartingOrientation(it) }?.let {
+            _orientation.value = it
+        }
+        val spec = opponentFor(_profile.value.engineElo)
+        _prompt.value = if (spec.kind == EngineKind.HUMAN_MAIA) {
+            "Preparando a Maia ${spec.maiaBin}…"
+        } else {
+            "Preparando o Stockfish…"
+        }
+        loop?.close()
+        loop = null
+        engine.setStatusListener { _prompt.value = it }
+        try {
+            logInfo("Iniciando oponente: ${spec.kind} elo=${spec.elo} maia=${spec.maiaBin}")
+            engine.start(engineSettings())
+            logInfo("Oponente pronto")
+        } catch (error: Exception) {
+            logError("Falha ao iniciar oponente", error)
+            _prompt.value = error.message ?: "Não foi possível iniciar o oponente."
+            _gameActive.value = false
+            return
+        }
+        currentOpponentElo = spec.elo
+        val opponentName = if (spec.kind == EngineKind.HUMAN_MAIA) "Maia ${spec.maiaBin}" else "Stockfish ${spec.elo}"
+        _moves.value = emptyList()
+        _gameActive.value = true
+        if (_screenMode.value && !simulatorOnly) {
+            say("O tabuleiro não está conectado, então vamos jogar na tela: toque na peça e depois na casa.")
+        }
+        loop = GameLoop(activeBoard, engine, userColor, opponentName = opponentName).also { gl ->
+            gl.onEvent { event -> handleEvent(event, gl, userColor) }
+            gl.start()
+            _orientation.value = gl.orientation
+        }
+    }
+
+    suspend fun simulateUci(uci: String) {
+        val mock = activeBoard as? MockChessnutBoard ?: return
+        val gl = loop
+        if (gl == null) {
+            _prompt.value = "Escolha brancas ou pretas para começar."
+            return
+        }
+        val clean = uci.trim().lowercase()
+        if (!gl.canUserPlay(clean)) {
+            _prompt.value = "Lance $clean não é legal agora."
+            return
+        }
+        mock.applyUciMove(clean)
+    }
+
+    /** Dica do coach para a fase atual (botão "?"). */
+    suspend fun requestHint() {
+        val gl = loop
+        if (gl == null) {
+            say("Comece uma partida pelo menu e eu te dou dicas a cada lance.")
+            return
+        }
+        val snap = gl.snapshot()
+        val phase = PhaseDetector.detect(ChessGame.fromFen(snap.fen), snap.movesUci.size)
+        val request = CoachRequest(
+            fen = snap.fen,
+            moveList = snap.movesUci,
+            userColor = snap.userColor.name.lowercase(),
+            phase = phase.name,
+            profileSummary = "rating=${_profile.value.estimatedRating}",
+        )
+        val tip = when (phase) {
+            CoachPhase.OPENING -> coach.openingTip(request)
+            CoachPhase.MIDDLEGAME -> coach.middlegameTip(request)
+            else -> coach.endgameTip(request)
+        }
+        applyCoach(tip)
+    }
+
+    /** Desfaz o seu último lance e a resposta do oponente (botão de voltar). */
+    suspend fun takeBack() {
+        val gl = loop
+        if (gl == null || !gl.takeBack()) {
+            say("Agora não dá para voltar. Espere a sua vez ou o oponente terminar o lance.")
+        }
+    }
+
+    private suspend fun handleEvent(event: GameEvent, gl: GameLoop, userColor: PlayerColor) {
+        logInfo("Evento ${event.kind} ${event.detail.filterKeys { it != "pgn" }}")
+        (events as MutableSharedFlow).emit(event)
+        val snap = gl.snapshot()
+        _moves.value = snap.movesSan
+        _fen.value = snap.fen
+        val phase = PhaseDetector.detect(
+            ChessGame.fromFen(snap.fen),
+            snap.movesSan.size,
+        )
+        val profile = progress.getProfile()
+        val moves = snap.movesUci.toMutableList()
+        event.detail["uci"]?.let { uci ->
+            if (moves.lastOrNull() != uci) moves += uci
+        }
+        val request = CoachRequest(
+            fen = snap.fen,
+            moveList = moves,
+            userColor = userColor.name.lowercase(),
+            phase = phase.name,
+            profileSummary = "rating=${profile.estimatedRating}, erros=${profile.recurringMistakes}",
+        )
+        when (event.kind) {
+            "setup_needed", "engine_error" -> {
+                _prompt.value = event.detail["message"] ?: _prompt.value
+                say(_prompt.value)
+            }
+            "ready", "your_turn" -> {
+                _highlight.value = _highlight.value?.copy(awaitingBoard = false)
+                _prompt.value = event.detail["message"] ?: "Sua vez."
+                if (event.kind == "ready") {
+                    val start = coach.liveCommentary(request)
+                    _coachPhase.value = CoachPhase.valueOf(start.phase)
+                    say(start.text)
+                }
+            }
+            "takeback" -> {
+                _highlight.value = null
+                _gameActive.value = true
+                _prompt.value = event.detail["message"] ?: "Lance desfeito."
+                say(_prompt.value)
+                say("Tudo bem voltar. Pense de novo: o que o seu lance deixava desprotegido?")
+            }
+            "placement_unrecognized", "wrong_turn", "engine_move_mismatch" -> {
+                _prompt.value = event.detail["message"] ?: "Confira a posição no tabuleiro."
+                say(_prompt.value)
+            }
+            "user_move" -> {
+                _highlight.value = event.detail["uci"]?.let(::highlightFromUci)
+                _prompt.value = "Lance ${event.detail["san"] ?: event.detail["uci"]} recebido. O oponente está pensando."
+                applyCoach(coach.liveCommentary(request))
+            }
+            "engine_move" -> {
+                val from = event.detail["from"]
+                val to = event.detail["to"]
+                if (from != null && to != null) {
+                    _highlight.value = MoveHighlight(from, to, awaitingBoard = !_screenMode.value)
+                }
+                _prompt.value = event.detail["message"] ?: "Mova a peça indicada."
+                applyCoach(coach.liveCommentary(request))
+                if (!_screenMode.value) say(_prompt.value)
+            }
+            "game_over" -> {
+                _highlight.value = _highlight.value?.copy(awaitingBoard = false)
+                val pgn = gl.exportPgn(pgnDate())
+                val result = event.detail["result"].orEmpty()
+                val reason = event.detail["reason"].orEmpty()
+                _prompt.value = "Fim de partida: $result${if (reason.isNotEmpty()) " ($reason)" else ""}."
+                say(_prompt.value)
+                val analysis = runCatching { engine.analyse(ChessGame.fromFen(snap.fen)) }
+                    .getOrElse { EngineAnalysis(null, emptyList()) }
+                val review = coach.postGameReview(
+                    pgn,
+                    analysis.toString(),
+                    profile.toString(),
+                )
+                _coachPhase.value = CoachPhase.POST_GAME
+                say(review)
+                _gameActive.value = false
+                progress.addGame(
+                    GameRecord(
+                        id = "${currentTimeMillis()}-${Random.nextInt(0, 1_000_000)}",
+                        playedAt = isoTimestamp(),
+                        result = result,
+                        pgn = pgn,
+                        userColor = userColor.name.lowercase(),
+                        engineElo = currentOpponentElo,
+                        analysisJson = analysis.toString(),
+                    ),
+                )
+                progress.addCoachNote("post_game", review)
+                _profile.value = progress.getProfile()
+                _recentGames.value = progress.recentGames(20)
+            }
+        }
+    }
+
+    private fun applyCoach(message: CoachMessage) {
+        _coachPhase.value = runCatching { CoachPhase.valueOf(message.phase) }.getOrDefault(CoachPhase.OPENING)
+        say(message.text)
+    }
+
+    private companion object {
+        const val MAX_FEED = 100
+    }
+
+    private fun highlightFromUci(uci: String): MoveHighlight? {
+        if (uci.length < 4) return null
+        return MoveHighlight(uci.substring(0, 2), uci.substring(2, 4), awaitingBoard = false)
+    }
+}

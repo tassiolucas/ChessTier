@@ -64,7 +64,7 @@ kotlin {
 }
 
 android {
-    namespace = "app.chesster.shared"
+    namespace = "app.chesstier.shared"
     compileSdk = 35
     defaultConfig {
         minSdk = 26

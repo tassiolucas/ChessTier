@@ -5,9 +5,9 @@ import asyncio
 import chess
 import pytest
 
-from chesster.board.mock_board import MockChessnutBoard
-from chesster.engine.stockfish_engine import EngineSettings, StockfishEngine
-from chesster.game.loop import GameLoop, Side, infer_move_from_placements
+from chesstier.board.mock_board import MockChessnutBoard
+from chesstier.engine.stockfish_engine import EngineSettings, StockfishEngine
+from chesstier.game.loop import GameLoop, Side, infer_move_from_placements
 
 
 @pytest.mark.asyncio

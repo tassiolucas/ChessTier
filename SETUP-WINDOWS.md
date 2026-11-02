@@ -1,6 +1,6 @@
-# Setup no Windows — ChessTer
+# Setup no Windows — ChessTier
 
-Clone o repositório ChessTer na sua máquina.
+Clone o repositório ChessTier na sua máquina.
 
 ## 1. Pré-requisitos
 
@@ -16,9 +16,9 @@ Abra **PowerShell** ou **Terminal**:
 New-Item -ItemType Directory -Force -Path "D:\Projetos"
 Set-Location "D:\Projetos"
 
-git clone <url-ssh-do-repositorio> ChessTer
+git clone <url-ssh-do-repositorio> ChessTier
 
-Set-Location ".\ChessTer"
+Set-Location ".\ChessTier"
 ```
 
 A autenticação usa a chave SSH já configurada para `github.com`.
@@ -26,7 +26,7 @@ A autenticação usa a chave SSH já configurada para `github.com`.
 ## 3. Abrir no Android Studio
 
 1. **File → Open**
-2. Selecione a pasta **`ChessTer`** (a que contém `settings.gradle.kts`)
+2. Selecione a pasta **`ChessTier`** (a que contém `settings.gradle.kts`)
 3. Aguarde o **Gradle Sync**
 4. Run configuration **`composeApp`** → emulador ou celular USB
 
@@ -44,11 +44,11 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
 copy .env.example .env
-python -m chesster
+python -m chesstier
 ```
 
 Navegador: http://127.0.0.1:8765
 
 ## 6. Trabalhar com o Cursor nesta pasta
 
-Depois do clone, no Cursor: **File → Open Folder** → a pasta `ChessTer` e continue pedindo alterações no chat (modo Agent).
+Depois do clone, no Cursor: **File → Open Folder** → a pasta `ChessTier` e continue pedindo alterações no chat (modo Agent).

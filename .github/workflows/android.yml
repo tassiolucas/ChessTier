@@ -28,12 +28,12 @@ jobs:
           chmod +x gradlew
           ./gradlew :shared:jvmTest :composeApp:assembleDebug --no-daemon
       - name: Preparar APK
-        run: cp composeApp/build/outputs/apk/debug/*.apk ChessTer-debug.apk
+        run: cp composeApp/build/outputs/apk/debug/*.apk ChessTier-debug.apk
       - name: Publicar artefato
         uses: actions/upload-artifact@v4
         with:
-          name: ChessTer-debug
-          path: ChessTer-debug.apk
+          name: ChessTier-debug
+          path: ChessTier-debug.apk
           if-no-files-found: error
       - name: Release apk-latest
         env:
@@ -42,6 +42,6 @@ jobs:
           gh release view apk-latest >/dev/null 2>&1 || \
             gh release create apk-latest \
               --prerelease \
-              --title "ChessTer (APK)" \
+              --title "ChessTier (APK)" \
               --notes "APK de depuração da main. Instale permitindo origem desconhecida. Chessnut, Maia e Stockfish baixam na primeira partida."
-          gh release upload apk-latest ChessTer-debug.apk --clobber
+          gh release upload apk-latest ChessTier-debug.apk --clobber

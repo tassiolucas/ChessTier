@@ -73,7 +73,7 @@ jobs:
                 headers: {
                   Authorization: `Bearer ${token}`,
                   'Content-Type': 'application/json',
-                  'User-Agent': 'chesster-sync-board',
+                  'User-Agent': 'chesstier-sync-board',
                 },
                 body: JSON.stringify({ query, variables }),
               });

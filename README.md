@@ -1,4 +1,4 @@
-# ChessTer
+# ChessTier
 
 Aplicativo **iOS + Android** (Kotlin Multiplatform) para treinar xadrez com:
 
@@ -35,7 +35,7 @@ export LC0_PATH=/caminho/lc0
 export MAIA_WEIGHTS_PATH=/caminho/maia-1500.pb.gz
 ```
 
-No Android, **Lc0 + Maia (1100–1900)** e **Stockfish 16.1** vêm **dentro do APK** (só arm64). A tarefa Gradle `prepareEngines` baixa tudo uma vez no build (cache em `~/.gradle/chesster-engines`) e empacota os binários como bibliotecas nativas — o único lugar de onde o Android permite executar.
+No Android, **Lc0 + Maia (1100–1900)** e **Stockfish 16.1** vêm **dentro do APK** (só arm64). A tarefa Gradle `prepareEngines` baixa tudo uma vez no build (cache em `~/.gradle/chesstier-engines`) e empacota os binários como bibliotecas nativas — o único lugar de onde o Android permite executar.
 
 ## Nuvem e APK
 
@@ -43,7 +43,7 @@ O repositório na GitHub é a cópia para continuar de qualquer máquina (clone 
 
 Cada push na `main` (e o botão **Run workflow** em Actions) gera o APK:
 
-1. GitHub → **Actions** → **Android APK** → baixe o artefato `ChessTer-debug`
+1. GitHub → **Actions** → **Android APK** → baixe o artefato `ChessTier-debug`
 2. Ou **Releases** → tag `apk-latest`
 
 No aparelho: permitir origem desconhecida, instalar o APK, fechar o app oficial do Chessnut e conectar o tabuleiro.
@@ -85,7 +85,7 @@ Simulador: `MockChessnutBoard`
 Passo a passo no Windows: [`SETUP-WINDOWS.md`](SETUP-WINDOWS.md).
 
 ```powershell
-git clone <url-ssh-do-repositorio> ChessTer
+git clone <url-ssh-do-repositorio> ChessTier
 ```
 
 ## Como abrir o projeto
