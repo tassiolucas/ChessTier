@@ -2,6 +2,9 @@ package app.chesstier.analysis
 
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
+import app.chesstier.chess.replayMoves
+import app.chesstier.platform.logError
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -31,6 +34,12 @@ class AnalysisQueue(
         generation++
     }
 
+    /** Para o motor (processo nativo); a próxima análise o inicia de novo. */
+    suspend fun stop() {
+        invalidate()
+        engine.stop()
+    }
+
     /**
      * Analisa o último lance de [movesUci] (a partir da posição inicial).
      * null se a fila foi invalidada no meio ou se os lances são inválidos.
@@ -38,12 +47,7 @@ class AnalysisQueue(
     suspend fun analyseLastMove(movesUci: List<String>): MoveAnalysis? {
         if (movesUci.isEmpty()) return null
         val myGeneration = generation
-        val game = ChessGame()
-        for (uci in movesUci.dropLast(1)) {
-            val m = Move.fromUci(uci) ?: return null
-            if (!game.isLegal(m)) return null
-            game.applyMove(m)
-        }
+        val game = replayMoves(movesUci.dropLast(1))?.game ?: return null
         val last = Move.fromUci(movesUci.last()) ?: return null
         if (!game.isLegal(last)) return null
         val fenBefore = game.fen()
@@ -68,13 +72,24 @@ class AnalysisQueue(
         val game = ChessGame.fromFen(fen)
         if (game.legalMoves().isEmpty()) return PositionAnalysis(fen, emptyList(), 0)
         return engineLock.withLock {
-            cache[key(fen)] ?: runCatching { engine.analyse(fen, multiPv, movetimeMs) }.getOrNull()
+            cache[key(fen)] ?: analyseOrNull(fen)
                 ?.also {
                     analysedPositions++
                     cache[key(fen)] = it
                 }
         }
     }
+
+    /** Falha do motor vira null (quem chama decide tentar de novo); cancelar a coroutine continua cancelando. */
+    private suspend fun analyseOrNull(fen: String): PositionAnalysis? =
+        try {
+            engine.analyse(fen, multiPv, movetimeMs)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logError("O motor de análise falhou", e)
+            null
+        }
 
     /** Relógios de lance não mudam a posição: a chave ignora os dois últimos campos do FEN. */
     private fun key(fen: String): String = fen.split(' ').take(4).joinToString(" ")
