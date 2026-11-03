@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +49,8 @@ fun ChessTierApp(
     var introDismissed by rememberSaveable { mutableStateOf(!introEnabled) }
     val profile by facade.profile.collectAsState()
     val connect: () -> Unit = onConnectBoard ?: { }
+    val coach = CoachCharacters.byId(profile.coachId)
+    LaunchedEffect(coach.id) { facade.setVoice(coach.voice.toVoiceSpec()) }
 
     ChessTierTheme {
       androidx.compose.runtime.CompositionLocalProvider(

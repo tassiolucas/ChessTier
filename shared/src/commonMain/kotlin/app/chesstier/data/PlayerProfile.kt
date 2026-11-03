@@ -17,6 +17,8 @@ data class PlayerProfile(
     val boardStyle: String = "jornal",
     /** Personagem que treina o jogador (id de CoachCharacters no app). */
     val coachId: String = "lia",
+    /** true = coach sem voz (botão de mudo no menu). */
+    val voiceMuted: Boolean = false,
     /** Momento de ensino após erro: "always", "blunders" ou "never" (TeachMode). */
     val teachMode: String = "always",
 )

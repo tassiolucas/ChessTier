@@ -1,5 +1,7 @@
 package app.chesstier.ui
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +32,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -71,6 +74,7 @@ fun PlayScreen(
     val gameActive by facade.gameActive.collectAsState()
     val gameOver by facade.gameOver.collectAsState()
     val screenMode by facade.screenMode.collectAsState()
+    val speaking by facade.speaking.collectAsState()
     val teaching by facade.teaching.collectAsState()
     val review by facade.review.collectAsState()
     val lastReview by facade.lastReview.collectAsState()
@@ -124,7 +128,23 @@ fun PlayScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Column(Modifier.width(portraitWidth), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CoachPortrait(Modifier.fillMaxWidth().aspectRatio(0.8f))
+                    Box(Modifier.fillMaxWidth().aspectRatio(0.8f)) {
+                        CoachPortrait(Modifier.fillMaxSize())
+                        // Alto-falante sutil enquanto a coach fala (aparece e some com fade).
+                        val speakerAlpha by animateFloatAsState(if (speaking) 1f else 0f)
+                        if (speakerAlpha > 0f) {
+                            Box(
+                                Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(8.dp)
+                                    .alpha(speakerAlpha)
+                                    .background(Paper.Light.copy(alpha = 0.8f))
+                                    .padding(4.dp),
+                            ) {
+                                LineIcon(LineIconKind.Speaker, Paper.Rust, size = 18.dp)
+                            }
+                        }
+                    }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         val btn = (portraitWidth - 12.dp) / 3
                         // Durante o momento de ensino, os controles ficam esmaecidos.
@@ -352,6 +372,14 @@ private fun GameMenu(
                 )
             }
         }
+        Spacer(Modifier.height(8.dp))
+        Text("Voz do coach", style = MaterialTheme.typography.titleMedium)
+        PaperButton(
+            if (profile.voiceMuted) "Voz desligada: ligar" else "Voz ligada: desligar",
+            { scope.launch { facade.setMuted(!profile.voiceMuted) } },
+            Modifier.fillMaxWidth(),
+            primary = !profile.voiceMuted,
+        )
         Text("Estilo do tabuleiro", style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (st in ChessStyles.all) {

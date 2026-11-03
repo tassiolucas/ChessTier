@@ -76,6 +76,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import app.chesstier.platform.currentTimeMillis
+import app.chesstier.speech.SpeechPriority
+import app.chesstier.speech.SpeechQueue
+import app.chesstier.speech.VoiceSpec
 import app.chesstier.platform.isoTimestamp
 import app.chesstier.platform.pgnDate
 import app.chesstier.platform.logError
@@ -104,6 +107,8 @@ class TrainingFacade(
     analyst: AnalysisEngine? = null,
     /** Redator das falas (templates offline por padrão; LLM na #16). */
     private val writer: CoachWriter = BasicCoachWriter(),
+    /** Voz do coach; o padrão (motor mudo) não fala nada. */
+    private val speech: SpeechQueue = SpeechQueue(),
 ) {
     private var director = CoachDirector(CoachPersonas.Lia.voice)
 
@@ -146,7 +151,8 @@ class TrainingFacade(
             recent = _coachFeed.value.take(10),
         )
         val text = runCatching { writer.write(spec, ctx) }.onFailure { logError("Falha no redator", it) }.getOrNull()
-        if (!text.isNullOrBlank()) say(text)
+        // Erro grave e momentos de ensino (prioridade alta do diretor) interrompem a fala de rotina (#8).
+        if (!text.isNullOrBlank()) say(text, if (spec.priority >= HIGH_SPEECH_FROM) SpeechPriority.HIGH else SpeechPriority.NORMAL)
     }
 
     /** Revisão da última partida terminada nesta sessão (para o botão "Rever com a coach"). */
@@ -440,10 +446,30 @@ class TrainingFacade(
     private val _fen = MutableStateFlow<String?>(ChessGame.STARTING_FEN)
     val fen: StateFlow<String?> = _fen
 
-    private fun say(text: String) {
+    /** true = coach sem voz (preferência salva no perfil). */
+    val voiceMuted: StateFlow<Boolean> get() = speech.muted
+
+    /** true enquanto o coach está falando em voz alta. */
+    val speaking: StateFlow<Boolean> get() = speech.speaking
+
+    private fun say(text: String, priority: Int = SpeechPriority.NORMAL) {
         if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
         _coachText.value = text
         _coachFeed.value = (listOf(text) + _coachFeed.value).take(MAX_FEED)
+        speech.speak(text, priority)
+    }
+
+    /** Jeito de falar da personagem atual (velocidade e tom). */
+    fun setVoice(spec: VoiceSpec) {
+        speech.setVoice(spec)
+    }
+
+    /** Liga/desliga a voz do coach e guarda a escolha no perfil. */
+    suspend fun setMuted(muted: Boolean) {
+        speech.setMuted(muted)
+        val updated = _profile.value.copy(voiceMuted = muted)
+        progress.saveProfile(updated)
+        _profile.value = updated
     }
 
     val link: StateFlow<BoardLink> get() = board.link
@@ -687,6 +713,7 @@ class TrainingFacade(
         initialized = true
         val p = progress.getProfile()
         _profile.value = p
+        speech.setMuted(p.voiceMuted)
         _knowledge.value = progress.getKnowledge()
         memory = buildMemory(progress.getStats())
         _recentGames.value = progress.recentGames(20)
@@ -751,6 +778,7 @@ class TrainingFacade(
         teachingAnswer?.complete(TeachingChoice.CONTINUE)
         loop?.close()
         loop = null
+        speech.stop()
         engine.stop()
         analysis.stop()
         board.disconnect()
@@ -964,7 +992,7 @@ class TrainingFacade(
                 val reason = event.detail["reason"].orEmpty()
                 _gameOver.value = GameOutcome(result.ifEmpty { "*" }, reason.ifEmpty { null })
                 _prompt.value = "Fim de partida: $result${if (reason.isNotEmpty()) " ($reason)" else ""}."
-                say(_prompt.value)
+                say(_prompt.value, SpeechPriority.HIGH)
                 speak(director.onGameOver(app.chesstier.data.playerScore(result, userColor.name.lowercase()), reason))
                 _gameActive.value = false
                 // A análise é assíncrona: espera as dos lances da partida antes de gravar e revisar.
@@ -1036,6 +1064,8 @@ class TrainingFacade(
 
     private companion object {
         const val MAX_FEED = 100
+        /** Prioridade do diretor a partir da qual a fala interrompe a de rotina (blunder = 95). */
+        const val HIGH_SPEECH_FROM = 90
         const val DECISION_TIMEOUT_MS = 3_000L
         /** Quanto o fim de partida espera as análises antes de gravar o que houver. */
         const val GAME_OVER_ANALYSIS_TIMEOUT_MS = 8_000L

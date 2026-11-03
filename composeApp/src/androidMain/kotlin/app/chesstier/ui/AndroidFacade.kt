@@ -8,6 +8,8 @@ import app.chesstier.data.LocalProgressRepository
 import app.chesstier.data.SharedPreferencesStore
 import app.chesstier.engine.Lc0Runtime
 import app.chesstier.engine.NativeChessEngine
+import app.chesstier.speech.AndroidSpeechEngine
+import app.chesstier.speech.SpeechQueue
 
 object AndroidBoardRegistry {
     var context: Context? = null
@@ -35,6 +37,7 @@ actual fun createDefaultFacade(): TrainingFacade {
         board = AndroidChessnutBoard(app),
         engine = NativeChessEngine(),
         progress = LocalProgressRepository(SharedPreferencesStore(app)),
+        speech = SpeechQueue(AndroidSpeechEngine(app)),
         sessions = SessionRepository(SharedPreferencesStore(app)),
         writer = createDefaultCoachWriter(),
     )
