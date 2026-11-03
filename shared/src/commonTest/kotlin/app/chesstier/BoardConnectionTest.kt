@@ -24,7 +24,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.test.fail
 
-private class ReplyEngine(vararg replies: String) : ChessEngine {
+private class ConnectionReplyEngine(vararg replies: String) : ChessEngine {
     private val queue = ArrayDeque(replies.toList())
     override suspend fun start(settings: EngineSettings) {}
     override suspend fun stop() {}
@@ -84,7 +84,7 @@ class BoardConnectionTest {
     @Test
     fun finishedGameThenBoardConnectsGuidesToStartingPosition() = runTest {
         val board = physicalBoard(connected = false, placement = foolsMate)
-        val facade = TrainingFacade(board = board, engine = ReplyEngine(), sessions = finishedSession())
+        val facade = TrainingFacade(board = board, engine = ConnectionReplyEngine(), sessions = finishedSession())
         facade.restoreLastSession()
         assertNotNull(facade.gameOver.value)
         assertEquals(foolsMate, facade.placement.value)
@@ -110,7 +110,7 @@ class BoardConnectionTest {
     fun boardAlreadyConnectedWithFinishedGameKeepsFinalPositionOnScreen() = runTest {
         // As peças no tabuleiro não estão na posição final da partida salva.
         val board = physicalBoard(connected = true, placement = afterE4E5)
-        val facade = TrainingFacade(board = board, engine = ReplyEngine(), sessions = finishedSession())
+        val facade = TrainingFacade(board = board, engine = ConnectionReplyEngine(), sessions = finishedSession())
         facade.restoreLastSession()
         assertEquals(foolsMate, facade.placement.value, "a tela mostra a posição final, não a do tabuleiro")
         eventually("LEDs guiando para a posição inicial") { board.leds == setOf("e2", "e4", "e7", "e5") }
@@ -121,7 +121,7 @@ class BoardConnectionTest {
         val rotatedStart = app.chesstier.chess.rotatePlacement180(start)
         val missingPawn = rotatedStart.replaceFirst("PPPPPPPP", "PPPPPPP1")
         val board = physicalBoard(connected = false, placement = missingPawn)
-        val facade = TrainingFacade(board = board, engine = ReplyEngine(), sessions = finishedSession())
+        val facade = TrainingFacade(board = board, engine = ConnectionReplyEngine(), sessions = finishedSession())
         facade.restoreLastSession()
         board.plugIn()
         eventually("só a casa do peão faltando acesa") { board.leds == setOf("h7") }
@@ -130,7 +130,7 @@ class BoardConnectionTest {
     @Test
     fun newGameWithMisplacedBoardKeepsGuidingInsteadOfStarting() = runTest {
         val board = physicalBoard(connected = true, placement = foolsMate)
-        val facade = TrainingFacade(board = board, engine = ReplyEngine(), sessions = finishedSession())
+        val facade = TrainingFacade(board = board, engine = ConnectionReplyEngine(), sessions = finishedSession())
         facade.restoreLastSession()
         facade.startGame(PlayerColor.WHITE)
         assertFalse(facade.gameActive.value)
@@ -142,7 +142,7 @@ class BoardConnectionTest {
     @Test
     fun gameInProgressMovesToTheBoardWhenItConnects() = runTest {
         val board = physicalBoard(connected = false, placement = start)
-        val facade = TrainingFacade(board = board, engine = ReplyEngine("b8c6"), sessions = inProgressSession())
+        val facade = TrainingFacade(board = board, engine = ConnectionReplyEngine("b8c6"), sessions = inProgressSession())
         facade.restoreLastSession()
         assertTrue(facade.gameActive.value)
         assertTrue(facade.screenMode.value)
@@ -160,7 +160,7 @@ class BoardConnectionTest {
     @Test
     fun boardDroppingDuringSyncFallsBackToScreen() = runTest {
         val board = physicalBoard(connected = true, placement = start)
-        val facade = TrainingFacade(board = board, engine = ReplyEngine("b8c6"), sessions = inProgressSession())
+        val facade = TrainingFacade(board = board, engine = ConnectionReplyEngine("b8c6"), sessions = inProgressSession())
         facade.restoreLastSession()
         eventually("arrumando o tabuleiro") { board.leds == setOf("e2", "e4", "e7", "e5") }
         assertFalse(facade.screenMode.value)

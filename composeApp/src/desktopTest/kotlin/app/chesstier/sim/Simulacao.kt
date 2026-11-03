@@ -1,6 +1,8 @@
 package app.chesstier.sim
 
 import app.chesstier.TrainingFacade
+import app.chesstier.analysis.AnalysisEngine
+import app.chesstier.analysis.MoveAnalysis
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.board.SimulatedChessnutBoard
 import app.chesstier.chess.ChessGame
@@ -50,6 +52,8 @@ fun simular(
     sessaoSalva: ActiveGameSession? = null,
     oponente: List<String> = emptyList(),
     defeitoConhecido: String? = null,
+    /** Motor de análise; null = o da plataforma (no desktop, o de material). */
+    analista: AnalysisEngine? = null,
     roteiro: suspend Simulacao.() -> Unit,
 ): Unit = runBlocking {
     val pasta = File("build/simulador/$nome").apply {
@@ -62,6 +66,7 @@ fun simular(
         engine = OponenteRoteirizado(oponente),
         progress = InMemoryProgressRepository(),
         sessions = sessions,
+        analyst = analista,
     )
     val sim = Simulacao(nome, chessnut, facade, pasta)
     sim.observar()
@@ -108,6 +113,8 @@ class Simulacao internal constructor(
     val leds: Set<String> get() = chessnutSimulado?.leds.orEmpty()
     val naTela: Boolean get() = facade.screenMode.value
     val partidaAtiva: Boolean get() = facade.gameActive.value
+    /** Análise de cada lance da partida, na ordem (índice = lance - 1). */
+    val analises: List<MoveAnalysis> get() = facade.analyses.value
 
     /** Tipos de evento da partida, na ordem em que chegaram. */
     private val tiposDeEvento = ConcurrentLinkedQueue<String>()
@@ -231,6 +238,13 @@ class Simulacao internal constructor(
         observarEstado(f.moves) { registrar("lances", if (it.isEmpty()) "(nenhum)" else numerar(it)) }
         observarEstado(f.screenMode) { registrar("tabuleiro", if (it) "na tela" else "no Chessnut") }
         observarEstado(f.gameActive) { registrar("partida", if (it) "em andamento" else "parada") }
+        observadores.launch(start = CoroutineStart.UNDISPATCHED) {
+            var vistas = emptySet<String>()
+            f.analyses.collect { lista ->
+                lista.map { it.summary() }.filter { it !in vistas }.forEach { registrar("análise", it) }
+                vistas = lista.mapTo(mutableSetOf()) { it.summary() }
+            }
+        }
         observarEstado(f.gameOver) { fim -> fim?.let { registrar("fim", listOfNotNull(it.result, it.reason).joinToString(" · ")) } }
         chessnutSimulado?.let { board ->
             observarEstado(board.connected) { registrar("conexão", if (it) "Chessnut conectado" else "Chessnut desconectado") }

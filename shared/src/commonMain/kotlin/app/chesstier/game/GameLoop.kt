@@ -3,6 +3,7 @@ package app.chesstier.game
 import app.chesstier.board.ChessnutBoard
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.chess.differingSquares
+import app.chesstier.chess.replayMoves
 import app.chesstier.chess.BoardOrientation
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
@@ -158,25 +159,18 @@ class GameLoop(
         resultReason: String? = null,
     ): Boolean {
         val target = mutex.withLock {
-            val replay = ChessGame()
-            val replayHistory = mutableListOf<ChessGame>()
-            val replaySan = mutableListOf<String>()
-            val replayReps = mutableMapOf(replay.positionKey() to 1)
-            for (uci in movesUci) {
-                val move = Move.fromUci(uci)
-                if (move == null || !replay.isLegal(move)) return false
-                replayHistory += replay.copy()
-                replaySan += replay.san(move)
-                replay.applyMove(move)
-                val key = replay.positionKey()
-                replayReps[key] = (replayReps[key] ?: 0) + 1
-            }
+            val replay = replayMoves(movesUci) ?: return false
             this.orientation = orientation
-            game = replay
-            history.clear(); history += replayHistory
-            movesSan.clear(); movesSan += replaySan
+            game = replay.game
+            history.clear(); history += replay.history
+            movesSan.clear(); movesSan += replay.san
             this.movesUci.clear(); this.movesUci += movesUci
-            repetitions.clear(); repetitions += replayReps
+            repetitions.clear()
+            // Cada posição da partida (as anteriores e a atual) conta uma vez.
+            for (position in replay.history + replay.game) {
+                val key = position.positionKey()
+                repetitions[key] = (repetitions[key] ?: 0) + 1
+            }
             lastPlacement = game.placement
             pendingEngineMove = null
             pendingEnginePlacement = null
