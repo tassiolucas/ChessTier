@@ -108,8 +108,11 @@ class TrainingFacade(
     /** Cada fala decidida pelo diretor (para voz, momento de ensino e testes). */
     val utterances: SharedFlow<UtteranceSpec> = MutableSharedFlow(extraBufferCapacity = 16)
 
+    /** O que o coach lembra do jogador entre partidas (#12). */
+    private var memory = app.chesstier.memory.CoachMemory()
+
     private fun newDirector() {
-        director = CoachDirector(CoachPersonas.byId(_profile.value.coachId).voice)
+        director = CoachDirector(CoachPersonas.byId(_profile.value.coachId).voice).also { it.setMemory(memory) }
     }
 
     private suspend fun speak(spec: UtteranceSpec?) {
@@ -342,8 +345,12 @@ class TrainingFacade(
     private suspend fun awaitAnalyses(timeoutMs: Long) {
         val moves = movesUci.value
         withTimeoutOrNull(timeoutMs) {
-            combine(_analyses, analysisRequested, analysisCompleted) { list, requested, completed ->
-                moves.indices.all { i -> list.any { it.ply == i + 1 && it.isFor(moves) } } || completed >= requested
+            // Os conceitos saem logo depois de cada análise: espera os dois, senão a memória (#12) perde o último lance.
+            combine(_analyses, _insights, analysisRequested, analysisCompleted) { list, insights, requested, completed ->
+                val all = moves.indices.all { i ->
+                    list.any { it.ply == i + 1 && it.isFor(moves) } && insights.any { it.ply == i + 1 }
+                }
+                all || completed >= requested
             }.first { it }
         }
     }
@@ -645,6 +652,7 @@ class TrainingFacade(
         initialized = true
         val p = progress.getProfile()
         _profile.value = p
+        memory = app.chesstier.memory.CoachMemory.from(progress.getStats())
         _recentGames.value = progress.recentGames(20)
         say(
             if (p.gamesPlayed == 0) {
@@ -953,6 +961,19 @@ class TrainingFacade(
                     ),
                 )
                 progress.addCoachNote("post_game", review)
+                // Memória do coach: estatísticas por conceito, erros recorrentes e evolução.
+                val update = app.chesstier.memory.StatsUpdater.apply(
+                    progress.getStats(), _insights.value, app.chesstier.analysis.OpeningBook.name(snap.movesUci),
+                    app.chesstier.data.playerScore(result, userColor.name.lowercase()), isoTimestamp(),
+                )
+                progress.saveStats(update.stats)
+                memory = app.chesstier.memory.CoachMemory.from(update.stats)
+                progress.saveProfile(
+                    progress.getProfile().copy(recurringMistakes = app.chesstier.memory.StatsUpdater.recurring(update.stats).map { it.id }),
+                )
+                update.events.filterIsInstance<app.chesstier.memory.MemoryEvent.Improvement>().firstOrNull()?.let {
+                    speak(director.onImprovement(it.concept, it.games))
+                }
                 _profile.value = progress.getProfile()
                 _recentGames.value = progress.recentGames(20)
             }
