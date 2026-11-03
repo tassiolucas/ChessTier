@@ -40,12 +40,16 @@ import java.util.concurrent.atomic.AtomicLong
  * - `NN-<nome>.png`: prints da UI real nos momentos marcados com [Simulacao.print].
  *
  * Rodar: `./gradlew :composeApp:desktopTest --tests 'app.chesstier.sim.*'`
+ *
+ * [defeitoConhecido] (ex.: "#40") marca um cenário que hoje falha por um defeito já registrado: a falha vira
+ * "⚠️ defeito conhecido" e não derruba a suíte; se o cenário passar, ele falha pedindo para tirar a marca.
  */
 fun simular(
     nome: String,
     chessnut: SimulatedChessnutBoard? = null,
     sessaoSalva: ActiveGameSession? = null,
     oponente: List<String> = emptyList(),
+    defeitoConhecido: String? = null,
     roteiro: suspend Simulacao.() -> Unit,
 ): Unit = runBlocking {
     val pasta = File("build/simulador/$nome").apply {
@@ -69,10 +73,14 @@ fun simular(
         sim.registrar("falhou", falha.message ?: falha.toString())
     } finally {
         delay(150) // deixa os últimos efeitos chegarem ao log
-        sim.gravar(erro)
+        sim.gravar(erro, defeitoConhecido)
         sim.encerrar()
+        runCatching { facade.shutdown() }
     }
-    if (erro != null) throw erro
+    when {
+        defeitoConhecido == null -> if (erro != null) throw erro
+        erro == null -> throw AssertionError("[$nome] passou: o defeito $defeitoConhecido parece resolvido, tire a marca")
+    }
 }
 
 /** Um registro da linha do tempo: quando (ms desde o início), de que tipo e o quê. */
@@ -101,6 +109,15 @@ class Simulacao internal constructor(
     val naTela: Boolean get() = facade.screenMode.value
     val partidaAtiva: Boolean get() = facade.gameActive.value
 
+    /** Tipos de evento da partida, na ordem em que chegaram. */
+    private val tiposDeEvento = ConcurrentLinkedQueue<String>()
+
+    /** Quantas vezes chegou um evento deste tipo (ex.: "user_move", "placement_unrecognized"). */
+    fun eventos(tipo: String): Int = tiposDeEvento.count { it == tipo }
+
+    /** A posição das peças no Chessnut agora. */
+    val posicaoNoChessnut: String? get() = chessnutSimulado?.lastPlacement?.value
+
     /** Alguma fala da coach contém [trecho]. */
     fun disse(trecho: String): Boolean = facade.coachFeed.value.any { trecho in it }
 
@@ -128,6 +145,25 @@ class Simulacao internal constructor(
         passo("no Chessnut: $descricao")
         chessnut.edit(*mudancas)
         delay(ASSENTAR_MS)
+    }
+
+    /**
+     * Mexe nas peças como uma mão faz, uma casa por vez, com [intervaloMs] entre cada toque
+     * (abaixo do tempo de assentar = gesto contínuo; acima = a mão parou ali). Espera assentar no fim.
+     */
+    suspend fun gestos(descricao: String, vararg passos: Pair<String, String>, intervaloMs: Long = 120) {
+        passo("no Chessnut: $descricao")
+        passos.forEachIndexed { i, mudanca ->
+            if (i > 0) delay(intervaloMs)
+            chessnut.edit(mudanca)
+        }
+        delay(ASSENTAR_MS)
+    }
+
+    /** Espera parado, como quem pensa (deixa o tempo real correr). */
+    suspend fun pausa(ms: Long) {
+        registrar("nota", "pausa de $ms ms")
+        delay(ms)
     }
 
     /** Coloca o Chessnut inteiro numa posição (arrumar tudo de uma vez). */
@@ -174,7 +210,7 @@ class Simulacao internal constructor(
     fun print(nome: String, aba: AppTab = AppTab.Play) {
         prints++
         val arquivo = "%02d-%s.png".format(prints, nome)
-        renderApp(facade, aba, File(pasta, arquivo))
+        renderApp(facade, aba, File(pasta, arquivo), chessnut = chessnutSimulado)
         registrar("print", arquivo)
     }
 
@@ -202,6 +238,7 @@ class Simulacao internal constructor(
         }
         observadores.launch(start = CoroutineStart.UNDISPATCHED) {
             f.events.collect { e ->
+                tiposDeEvento += e.kind
                 val detalhe = e.detail.filterKeys { it in DETALHES }.entries.joinToString(" ") { "${it.key}=${it.value}" }
                 registrar("evento", listOf(e.kind, detalhe).filter { it.isNotBlank() }.joinToString(" "))
             }
@@ -223,14 +260,19 @@ class Simulacao internal constructor(
         }
     }
 
-    internal fun gravar(erro: Throwable?) {
+    internal fun gravar(erro: Throwable?, defeitoConhecido: String? = null) {
         val linhas = registros.sortedWith(compareBy({ it.ms }, { it.ordem }))
         File(pasta, "log.jsonl").writeText(
             linhas.joinToString("\n", postfix = "\n") { r ->
                 """{"ms":${r.ms},"tipo":${json(r.tipo)},"texto":${json(r.texto)}}"""
             },
         )
-        val resultado = if (erro == null) "✅ passou" else "❌ falhou — ${erro.message}"
+        val resultado = when {
+            erro == null && defeitoConhecido == null -> "✅ passou"
+            erro == null -> "❌ passou, mas está marcado com o defeito $defeitoConhecido: tire a marca"
+            defeitoConhecido != null -> "⚠️ defeito conhecido $defeitoConhecido — ${erro.message}"
+            else -> "❌ falhou — ${erro.message}"
+        }
         val md = buildString {
             appendLine("# Cenário: $nome")
             appendLine()
