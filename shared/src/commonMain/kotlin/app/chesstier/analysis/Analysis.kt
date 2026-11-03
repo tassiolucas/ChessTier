@@ -57,6 +57,9 @@ data class MoveAnalysis(
     /** Pontos percentuais de chance de vitória perdidos com o lance (≥ 0). */
     val winPctLoss: Double get() = (winPctBefore - winPctAfter).coerceAtLeast(0.0)
 
+    /** Esta análise é do lance que [movesUci] tem nessa posição (takeback pode ter trocado o lance). */
+    fun isFor(movesUci: List<String>): Boolean = movesUci.getOrNull(ply - 1) == uci
+
     /** Resumo de uma linha para log e para o histórico da partida. */
     fun summary(): String =
         "$ply. $san ${quality.name} eval=${after.best?.eval?.let { e -> e.mate?.let { "#$it" } ?: "${e.cp}" } ?: "?"}" +
