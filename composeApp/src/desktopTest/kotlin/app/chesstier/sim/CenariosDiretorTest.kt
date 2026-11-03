@@ -10,6 +10,7 @@ class CenariosDiretorTest {
     @Test
     fun blunderDoJogadorSempreFala() = simular(
         "diretor-blunder-sempre-fala",
+        momentoDeEnsino = true,
         oponente = listOf("e7e6", "a7a6", "h8h7"),
     ) {
         abrirJogar()

@@ -264,6 +264,24 @@ class PhysicalBoardTest {
         assertEquals(setOf("d7", "d5", "d2", "d4"), board.leds)
     }
 
+    @Test
+    fun teachingTakebackOnPhysicalBoardUsesLeds() = runTest {
+        val board = SimulatedChessnutBoard()
+        val engine = ScriptedEngine("e7e5")
+        val loop = newLoop(board, engine)
+        val events = loop.record()
+        loop.start()
+        loop.beforeEngineReply = { false } // jogador escolheu "Voltar meu lance"
+        play(board, "e2" to "", "e4" to "P")
+        assertEquals("takeback", events.last().kind)
+        assertEquals(setOf("e2", "e4"), board.leds)
+        assertTrue(loop.syncing)
+        play(board, "e4" to "", "e2" to "P")
+        assertFalse(loop.syncing)
+        assertEquals("your_turn", events.last().kind)
+        assertEquals(GamePhase.WAITING_USER, loop.phase)
+    }
+
     // --- Lance errado no tabuleiro: LEDs na casa errada e na casa de onde a peça saiu (como o app do Chessnut) ---
 
     @Test

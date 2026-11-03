@@ -66,6 +66,7 @@ fun PlayScreen(
     val gameActive by facade.gameActive.collectAsState()
     val gameOver by facade.gameOver.collectAsState()
     val screenMode by facade.screenMode.collectAsState()
+    val teaching by facade.teaching.collectAsState()
     val orientation = gameOrientation ?: placement?.let(::detectStartingOrientation)
     val scope = rememberCoroutineScope()
 
@@ -116,9 +117,11 @@ fun PlayScreen(
                     CoachPortrait(Modifier.fillMaxWidth().aspectRatio(0.8f))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         val btn = (portraitWidth - 12.dp) / 3
-                        SquareIconButton(LineIconKind.Hint, "Dica", { scope.launch { facade.requestHint() } }, size = btn)
-                        SquareIconButton(LineIconKind.Undo, "Voltar lance", { scope.launch { facade.takeBack() } }, size = btn)
-                        SquareIconButton(LineIconKind.Menu, "Menu", { menuOpen = true }, size = btn)
+                        // Durante o momento de ensino, os controles ficam esmaecidos.
+                        val idle = teaching == null
+                        SquareIconButton(LineIconKind.Hint, "Dica", { scope.launch { facade.requestHint() } }, size = btn, enabled = idle)
+                        SquareIconButton(LineIconKind.Undo, "Voltar lance", { scope.launch { facade.takeBack() } }, size = btn, enabled = idle)
+                        SquareIconButton(LineIconKind.Menu, "Menu", { menuOpen = true }, size = btn, enabled = idle)
                     }
                     BoardStatus(
                         connected = link.phase == BoardPhase.Connected,
@@ -138,6 +141,19 @@ fun PlayScreen(
                 CoachFeed(feed, Modifier.weight(1f).fillMaxHeight())
             }
             Spacer(Modifier.height(10.dp))
+            teaching?.let { moment ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    for ((choice, label) in moment.options) {
+                        PaperButton(
+                            label,
+                            { facade.resolveTeaching(choice) },
+                            Modifier.weight(1f),
+                            primary = choice == app.chesstier.coach.director.TeachingChoice.CONTINUE,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+            }
             gameOver?.let { outcome ->
                 GameOverBar(outcome, onNewGame = { color -> scope.launch { facade.startGame(color) } })
                 Spacer(Modifier.height(10.dp))
@@ -148,7 +164,8 @@ fun PlayScreen(
                 orientation = orientation,
                 highlight = highlight,
                 checkSquare = checkSquare,
-                interaction = interaction,
+                interaction = if (teaching == null) interaction else null,
+                arrows = teaching?.arrows.orEmpty(),
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(6.dp))
@@ -271,6 +288,17 @@ private fun GameMenu(
         }
         EloSlider("Oponente", profile.engineElo, 0, OPPONENT_ELO_MAX, captionFor = { opponentFor(it).caption }) {
             scope.launch { facade.setOpponentElo(it) }
+        }
+        Text("Me mostre meus erros na hora", style = MaterialTheme.typography.titleMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (mode in app.chesstier.coach.director.TeachMode.entries) {
+                PaperButton(
+                    mode.label,
+                    { scope.launch { facade.setTeachMode(mode) } },
+                    Modifier.weight(1f),
+                    primary = mode.id == profile.teachMode,
+                )
+            }
         }
         Text("Estilo do tabuleiro", style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
