@@ -1,6 +1,16 @@
 package app.chesstier.ui
 
-import app.chesstier.coach.writer.stripTermMarks
+import app.chesstier.coach.writer.parseTermMarks
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.withStyle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -85,7 +95,13 @@ fun CoachPortrait(modifier: Modifier = Modifier, coach: CoachCharacter = LocalCo
 
 /** Balão de fala retangular, como um bilhete de papel. */
 @Composable
-fun SpeechBubble(text: String, modifier: Modifier = Modifier, emphasis: Float = 1f) {
+fun SpeechBubble(
+    text: String,
+    modifier: Modifier = Modifier,
+    emphasis: Float = 1f,
+    /** Chamado com o termo (como escrito na fala) quando o jogador toca num `[[termo]]` sublinhado. */
+    onTermClick: ((String) -> Unit)? = null,
+) {
     Box(
         modifier
             .alpha(emphasis)
@@ -95,8 +111,40 @@ fun SpeechBubble(text: String, modifier: Modifier = Modifier, emphasis: Float = 
             .padding(horizontal = 11.dp, vertical = 7.dp),
     ) {
         // Tamanho de leitura calma, como num bilhete: menor que o corpo do app.
-        // [[termo]] ganha sublinhado na #10; até lá, mostra sem os colchetes.
-        Text(stripTermMarks(text), style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp, lineHeight = 20.sp))
+        Text(
+            speechWithTerms(text, onTermClick),
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp, lineHeight = 20.sp),
+        )
+    }
+}
+
+/**
+ * Fala com os `[[termos]]` sublinhados em tinta ferrugem. Com [onTermClick], cada termo vira link
+ * (toque abre o glossário); sem ele, só aparece sublinhado.
+ */
+@Composable
+fun speechWithTerms(text: String, onTermClick: ((String) -> Unit)?): AnnotatedString {
+    val parsed = remember(text) { parseTermMarks(text) }
+    val handler by rememberUpdatedState(onTermClick)
+    val linkStyle = TextLinkStyles(
+        SpanStyle(color = Paper.Rust, textDecoration = TextDecoration.Underline, fontWeight = FontWeight.Medium),
+    )
+    return remember(parsed, onTermClick != null) {
+        buildAnnotatedString {
+            var cursor = 0
+            for (span in parsed.spans) {
+                append(parsed.plain.substring(cursor, span.start))
+                if (onTermClick != null) {
+                    withLink(LinkAnnotation.Clickable(span.term, linkStyle) { handler?.invoke(span.term) }) {
+                        append(span.term)
+                    }
+                } else {
+                    withStyle(linkStyle.style!!) { append(span.term) }
+                }
+                cursor = span.end
+            }
+            append(parsed.plain.substring(cursor))
+        }
     }
 }
 
@@ -107,7 +155,7 @@ fun SpeechBubble(text: String, modifier: Modifier = Modifier, emphasis: Float = 
  * @param lines falas com a mais recente primeiro (como o facade fornece)
  */
 @Composable
-fun CoachFeed(lines: List<String>, modifier: Modifier = Modifier) {
+fun CoachFeed(lines: List<String>, modifier: Modifier = Modifier, onTermClick: ((String) -> Unit)? = null) {
     val chronological = lines.asReversed()
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     // Rola até a fala nova sempre que chega uma (o 1º item da lista do facade é a mais nova).
@@ -135,7 +183,8 @@ fun CoachFeed(lines: List<String>, modifier: Modifier = Modifier) {
             }
             SpeechBubble(
                 chronological[i],
-                Modifier
+                onTermClick = onTermClick,
+                modifier = Modifier
                     .fillMaxWidth()
                     .graphicsLayer {
                         alpha = appear.value

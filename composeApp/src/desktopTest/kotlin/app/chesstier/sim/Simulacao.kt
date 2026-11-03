@@ -136,6 +136,10 @@ class Simulacao internal constructor(
     private val _falas = ConcurrentLinkedQueue<UtteranceSpec>()
     val falas: List<UtteranceSpec> get() = _falas.toList()
 
+    /** Selos de conceito mostrados sobre o tabuleiro (#10), na ordem. */
+    private val _selos = ConcurrentLinkedQueue<app.chesstier.badge.BadgeEvent>()
+    val selos: List<app.chesstier.badge.BadgeEvent> get() = _selos.toList()
+
     /** Tipos de evento da partida, na ordem em que chegaram. */
     private val tiposDeEvento = ConcurrentLinkedQueue<String>()
 
@@ -273,6 +277,12 @@ class Simulacao internal constructor(
                 _falas += u
                 val lance = u.insight?.let { "${it.ply}. ${it.san} " }.orEmpty()
                 registrar("diretor", "$lance${u.intent}${u.focus?.let { " · ${it.concept.id}" }.orEmpty()}${if (u.addressByName) " · pelo nome" else ""}")
+            }
+        }
+        observadores.launch(start = CoroutineStart.UNDISPATCHED) {
+            f.badges.collect { b ->
+                _selos += b
+                registrar("selo", "${b.ply}. ${b.conceptId} em ${b.square}${if (b.firstTime) " (primeira vez)" else ""}")
             }
         }
         observarEstado(f.gameOver) { fim -> fim?.let { registrar("fim", listOfNotNull(it.result, it.reason).joinToString(" · ")) } }

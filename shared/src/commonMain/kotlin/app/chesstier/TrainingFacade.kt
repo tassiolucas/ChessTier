@@ -5,6 +5,8 @@ import app.chesstier.analysis.AnalysisQueue
 import app.chesstier.analysis.MaterialAnalysisEngine
 import app.chesstier.analysis.MoveAnalysis
 import app.chesstier.analysis.platformAnalysisEngine
+import app.chesstier.badge.BadgeEvent
+import app.chesstier.badge.BadgePolicy
 import app.chesstier.insight.InsightBuilder
 import app.chesstier.coach.CoachPersonas
 import app.chesstier.coach.director.BasicCoachWriter
@@ -270,11 +272,22 @@ class TrainingFacade(
     /** Cada [MoveInsight] novo, assim que fica pronto (o diretor de fala consome isto). */
     val moveInsight: SharedFlow<MoveInsight> = MutableSharedFlow(extraBufferCapacity = 16)
 
+    /** Selo do jogador por lance (no máximo um): conceito premiável executado num lance que não é erro. */
+    val badges: SharedFlow<BadgeEvent> = MutableSharedFlow(extraBufferCapacity = 16)
+
     /** Nome do motor de análise em uso (para log/diagnóstico). */
     val analysisEngineName: String get() = analysis.engineName
 
     private var loop: GameLoop? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    private suspend fun awardBadge(insight: MoveInsight) {
+        val hit = BadgePolicy.pick(insight) ?: return
+        runCatching {
+            val total = progress.recordConceptUse(hit.concept.id)
+            (badges as MutableSharedFlow).emit(BadgeEvent(hit.concept.id, insight.to, firstTime = total <= 1, ply = insight.ply))
+        }.onFailure { logError("Falha ao registrar o selo", it) }
+    }
 
     // --- Análise dos lances: um trabalhador só, que preenche o que falta (lance novo, takeback, retomada, falha) ---
 
@@ -357,6 +370,8 @@ class TrainingFacade(
         // O diretor fala do lance mais novo; análises que chegam atrasadas (retomada, fila) não viram fala fora de ordem.
         if (insight.ply <= lastSpokenPly || !result.isFor(movesUci.value)) return
         lastSpokenPly = insight.ply
+        // Selo só para lance novo: a análise de lances antigos (retomada) não conta uso de conceito de novo.
+        awardBadge(insight)
         var spec = director.onMove(insight)
         if (spec?.intent == Intent.TEACH && !teachAllowed(spec)) spec = spec.copy(intent = Intent.WARN)
         try {

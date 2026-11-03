@@ -39,6 +39,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.chesstier.TrainingFacade
+import app.chesstier.badge.BadgeEvent
+import app.chesstier.glossary.Glossary
 import app.chesstier.board.BoardPhase
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
@@ -56,6 +58,8 @@ fun PlayScreen(
     onConnectBoard: () -> Unit,
     showIntro: Boolean,
     onIntroDismissed: () -> Unit,
+    /** "Ver aula" no glossário: leva à aba Aulas (recebe o id da aula relacionada). */
+    onOpenLesson: (lessonId: String) -> Unit = {},
 ) {
     val feed by facade.coachFeed.collectAsState()
     val prompt by facade.prompt.collectAsState()
@@ -78,6 +82,9 @@ fun PlayScreen(
     val scope = rememberCoroutineScope()
 
     var menuOpen by remember { mutableStateOf(false) }
+    var glossaryTerm by remember { mutableStateOf<String?>(null) }
+    var badge by remember { mutableStateOf<BadgeEvent?>(null) }
+    LaunchedEffect(facade) { facade.badges.collect { badge = it } }
 
     // Abre Jogar com a última partida (ou a posição inicial, nunca vazio).
     LaunchedEffect(Unit) { facade.restoreLastSession() }
@@ -161,7 +168,7 @@ fun PlayScreen(
                         onClick = { if (link.phase != BoardPhase.Connected) onConnectBoard() },
                     )
                 }
-                CoachFeed(feed, Modifier.weight(1f).fillMaxHeight())
+                CoachFeed(feed, Modifier.weight(1f).fillMaxHeight(), onTermClick = { glossaryTerm = it })
             }
             Spacer(Modifier.height(10.dp))
             val rv = review
@@ -203,18 +210,27 @@ fun PlayScreen(
                 GameOverBar(outcome, onNewGame = { color -> scope.launch { facade.startGame(color) } })
                 Spacer(Modifier.height(10.dp))
             }
-            ChessBoardView(
-                placement = rv?.placement?.let { p ->
-                    if (orientation == app.chesstier.chess.BoardOrientation.Rotated) app.chesstier.chess.rotatePlacement180(p) else p
-                } ?: placement,
-                userColor = rv?.userColor ?: userColor,
-                orientation = orientation,
-                highlight = if (rv != null) null else highlight,
-                checkSquare = checkSquare,
-                interaction = if (teaching == null && rv == null) interaction else null,
-                arrows = rv?.arrows ?: teaching?.arrows.orEmpty(),
-                modifier = Modifier.fillMaxWidth(),
-            )
+            Box(Modifier.fillMaxWidth()) {
+                ChessBoardView(
+                    placement = rv?.placement?.let { p ->
+                        if (orientation == app.chesstier.chess.BoardOrientation.Rotated) app.chesstier.chess.rotatePlacement180(p) else p
+                    } ?: placement,
+                    userColor = rv?.userColor ?: userColor,
+                    orientation = orientation,
+                    highlight = if (rv != null) null else highlight,
+                    checkSquare = checkSquare,
+                    interaction = if (teaching == null && rv == null) interaction else null,
+                    arrows = rv?.arrows ?: teaching?.arrows.orEmpty(),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                // Selo de conceito por cima do tabuleiro; não captura toques.
+                ConceptBadgeOverlay(
+                    event = badge,
+                    flip = userColor == PlayerColor.BLACK,
+                    modifier = Modifier.matchParentSize(),
+                    onFinished = { badge = null },
+                )
+            }
             Spacer(Modifier.height(6.dp))
         }
     }
@@ -232,6 +248,15 @@ fun PlayScreen(
         }
     }
 
+    glossaryTerm?.let { term ->
+        Glossary.find(term)?.let { entry ->
+            GlossaryCard(
+                entry = entry,
+                onDismiss = { glossaryTerm = null },
+                onOpenLesson = { glossaryTerm = null; onOpenLesson(it) },
+            )
+        }
+    }
     if (menuOpen) {
         GameMenu(
             facade = facade,

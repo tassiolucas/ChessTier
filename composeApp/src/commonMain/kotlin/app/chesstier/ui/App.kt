@@ -67,6 +67,7 @@ fun ChessTierApp(
                             onConnectBoard = connect,
                             showIntro = !introDismissed && profile.gamesPlayed == 0,
                             onIntroDismissed = { introDismissed = true },
+                            onOpenLesson = { tab = AppTab.Lessons },
                         )
                         AppTab.Train -> TrainScreen(facade)
                         AppTab.Lessons -> LessonsScreen()
