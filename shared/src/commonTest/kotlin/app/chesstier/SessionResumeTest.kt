@@ -11,6 +11,7 @@ import app.chesstier.engine.ChessEngine
 import app.chesstier.engine.EngineAnalysis
 import app.chesstier.engine.EngineSettings
 import app.chesstier.game.GameLoop
+import app.chesstier.game.GameOutcome
 import app.chesstier.game.GamePhase
 import app.chesstier.game.PlayerColor
 import kotlinx.coroutines.test.runTest
@@ -166,13 +167,45 @@ class FacadeSessionTest {
     fun finishedGameShowsFinalPositionAndIsNotResumed() = runTest {
         val store = InMemoryKeyValueStore()
         SessionRepository(store).save(
-            ActiveGameSession(movesUci = listOf("f2f3", "e7e5", "g2g4", "d8h4"), finished = true, result = "0-1"),
+            ActiveGameSession(movesUci = listOf("f2f3", "e7e5", "g2g4", "d8h4"), finished = true, result = "0-1", resultReason = "xeque-mate"),
         )
         val facade = TrainingFacade(board = MockChessnutBoard(), engine = QueueEngine(), sessions = SessionRepository(store))
         facade.restoreLastSession()
         assertFalse(facade.gameActive.value)
         assertEquals(4, facade.moves.value.size)
         assertEquals(ChessGame.fromFen(facade.fen.value!!).placement, facade.placement.value)
+        // A tela precisa saber que há uma partida encerrada à mostra, para oferecer a nova partida.
+        assertEquals(GameOutcome("0-1", "xeque-mate"), facade.gameOver.value)
+    }
+
+    @Test
+    fun liveGameOverIsExposedAndNewGameClearsIt() = runTest {
+        val facade = TrainingFacade(board = MockChessnutBoard(), engine = QueueEngine("e7e5", "d8h4"))
+        facade.startGame(PlayerColor.WHITE)
+        assertNull(facade.gameOver.value)
+        facade.simulateUci("f2f3")
+        facade.simulateUci("g2g4")
+        assertFalse(facade.gameActive.value)
+        assertEquals("0-1", facade.gameOver.value?.result)
+
+        facade.startGame(PlayerColor.BLACK)
+        assertNull(facade.gameOver.value)
+        assertTrue(facade.gameActive.value)
+    }
+
+    @Test
+    fun newGameFromRestoredFinishedGameStartsFresh() = runTest {
+        val store = InMemoryKeyValueStore()
+        SessionRepository(store).save(
+            ActiveGameSession(movesUci = listOf("f2f3", "e7e5", "g2g4", "d8h4"), finished = true, result = "0-1"),
+        )
+        val facade = TrainingFacade(board = MockChessnutBoard(), engine = QueueEngine("e7e5"), sessions = SessionRepository(store))
+        facade.restoreLastSession()
+        facade.startGame(PlayerColor.WHITE)
+        assertNull(facade.gameOver.value)
+        assertEquals(ChessGame.STARTING_FEN, facade.fen.value)
+        facade.simulateUci("e2e4")
+        assertEquals(listOf("e4", "e5"), facade.moves.value)
     }
 
     @Test
