@@ -1,13 +1,33 @@
 package app.chesstier
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import app.chesstier.badge.BadgeEvent
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.data.ActiveGameSession
 import app.chesstier.data.InMemoryKeyValueStore
 import app.chesstier.data.SessionRepository
 import app.chesstier.game.PlayerColor
+import app.chesstier.glossary.Glossary
 import app.chesstier.ui.AppTab
+import app.chesstier.ui.ChessBoardView
+import app.chesstier.ui.ChessTierApp
+import app.chesstier.ui.ChessTierTheme
+import app.chesstier.ui.ConceptBadgeOverlay
+import app.chesstier.ui.GlossaryCard
+import app.chesstier.ui.PaperBackground
+import app.chesstier.ui.SpeechBubble
+import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import java.io.File
+import org.jetbrains.skia.EncodedImageFormat
 import kotlin.test.Test
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -33,6 +53,50 @@ class ScreenshotTest {
             setup(facade)
         }
         renderApp(facade, tab, File(out, "$name.png"), intro)
+    }
+
+    /** Renderiza só [content] no tema do app, com [frames] quadros de 50 ms (o selo precisa estar na tela). */
+    private fun shootContent(name: String, frames: Int = 16, content: @Composable () -> Unit): ByteArray {
+        val density = 2.5f
+        val scene = ImageComposeScene(width = (412 * density).toInt(), height = (700 * density).toInt(), density = Density(density)) {
+            ChessTierTheme { PaperBackground { content() } }
+        }
+        var image = scene.render(0)
+        for (frame in 1..frames) {
+            Thread.sleep(50)
+            image = scene.render(frame * 50_000_000L)
+        }
+        val data = image.encodeToData(EncodedImageFormat.PNG) ?: error("PNG vazio")
+        File(out, "$name.png").writeBytes(data.bytes)
+        scene.close()
+        return data.bytes
+    }
+
+    @Test
+    fun badgesAndGlossaryCard() {
+        fun board(event: BadgeEvent, flip: Boolean) = @Composable {
+            Column(Modifier.padding(horizontal = 10.dp, vertical = 14.dp)) {
+                SpeechBubble("Boa! Uma [[peça solta]] não se perdoa. Cuide do [[centro]] também.", onTermClick = {})
+                Box(Modifier.padding(top = 16.dp).fillMaxWidth()) {
+                    ChessBoardView(
+                        placement = app.chesstier.chess.ChessGame.STARTING_PLACEMENT,
+                        userColor = if (flip) PlayerColor.BLACK else PlayerColor.WHITE,
+                        orientation = null,
+                        highlight = null,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    ConceptBadgeOverlay(event, flip, Modifier.matchParentSize(), holdMs = 600_000)
+                }
+            }
+        }
+        val common = shootContent("6-selo-comum", content = board(BadgeEvent("captures_hanging", "e4", firstTime = false, ply = 3), flip = false))
+        val first = shootContent("6-selo-primeira-vez", content = board(BadgeEvent("fork", "f6", firstTime = true, ply = 5), flip = false))
+        shootContent("6-selo-tabuleiro-virado", content = board(BadgeEvent("castles", "g8", firstTime = false, ply = 9), flip = true))
+        // O selo de primeira vez é visualmente diferente do comum.
+        assertTrue(!common.contentEquals(first))
+        shootContent("7-glossario") {
+            GlossaryCard(Glossary.find("peça solta")!!, onDismiss = {}, onOpenLesson = {})
+        }
     }
 
     @Test

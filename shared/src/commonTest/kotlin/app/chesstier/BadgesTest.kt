@@ -1,0 +1,232 @@
+package app.chesstier
+
+import app.chesstier.analysis.MaterialAnalysisEngine
+import app.chesstier.analysis.MoveQuality
+import app.chesstier.analysis.Side
+import app.chesstier.badge.BadgeEvent
+import app.chesstier.badge.BadgePolicy
+import app.chesstier.badge.ConceptCatalog
+import app.chesstier.board.MockChessnutBoard
+import app.chesstier.chess.ChessGame
+import app.chesstier.chess.Move
+import app.chesstier.coach.CoachPhase
+import app.chesstier.coach.writer.parseTermMarks
+import app.chesstier.coach.writer.stripTermMarks
+import app.chesstier.data.InMemoryKeyValueStore
+import app.chesstier.data.InMemoryProgressRepository
+import app.chesstier.data.LocalProgressRepository
+import app.chesstier.engine.ChessEngine
+import app.chesstier.engine.EngineAnalysis
+import app.chesstier.engine.EngineSettings
+import app.chesstier.game.PlayerColor
+import app.chesstier.glossary.Glossary
+import app.chesstier.insight.Concept
+import app.chesstier.insight.ConceptHit
+import app.chesstier.insight.MoveInsight
+import app.chesstier.insight.PieceType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+private fun badgeInsight(
+    concepts: List<Concept>,
+    isPlayer: Boolean = true,
+    quality: MoveQuality = MoveQuality.GOOD,
+    to: String = "f5",
+) = MoveInsight(
+    ply = 3,
+    mover = Side.WHITE,
+    isPlayer = isPlayer,
+    piece = PieceType.PAWN,
+    from = "e4",
+    to = to,
+    san = "exf5",
+    quality = quality,
+    concepts = concepts.map { ConceptHit(it, listOf(to)) }.sortedByDescending { it.weight },
+    missed = emptyList(),
+    refutation = null,
+    phase = CoachPhase.OPENING,
+)
+
+class BadgePolicyTest {
+    @Test
+    fun playerGoodMoveWithRewardableConceptGetsBadge() {
+        assertEquals(Concept.CAPTURES_HANGING, BadgePolicy.pick(badgeInsight(listOf(Concept.CAPTURES_HANGING)))?.concept)
+    }
+
+    @Test
+    fun opponentMoveNeverGetsBadge() {
+        assertNull(BadgePolicy.pick(badgeInsight(listOf(Concept.CAPTURES_HANGING), isPlayer = false)))
+    }
+
+    @Test
+    fun badMovesNeverGetBadge() {
+        for (q in listOf(MoveQuality.INACCURACY, MoveQuality.MISTAKE, MoveQuality.BLUNDER)) {
+            assertNull(BadgePolicy.pick(badgeInsight(listOf(Concept.CAPTURES_HANGING), quality = q)), "$q")
+        }
+        for (q in listOf(MoveQuality.BOOK, MoveQuality.ONLY_MOVE, MoveQuality.BEST, MoveQuality.EXCELLENT, MoveQuality.GOOD)) {
+            assertNotNull(BadgePolicy.pick(badgeInsight(listOf(Concept.FORK), quality = q)), "$q")
+        }
+    }
+
+    @Test
+    fun mistakesAndHabitsAreNeverRewarded() {
+        val never = listOf(
+            Concept.HANGS_PIECE, Concept.EARLY_QUEEN, Concept.SAME_PIECE_TWICE,
+            Concept.DOUBLED_PAWN_CREATED, Concept.MISSED_HANGING, Concept.CHECK,
+        )
+        for (c in never) assertNull(BadgePolicy.pick(badgeInsight(listOf(c))), c.id)
+    }
+
+    @Test
+    fun heaviestRewardableConceptWinsAndIsTheOnlyBadge() {
+        val hit = BadgePolicy.pick(badgeInsight(listOf(Concept.CONTROLS_CENTER, Concept.FORK, Concept.CAPTURES_HANGING, Concept.HANGS_PIECE)))
+        assertEquals(Concept.CAPTURES_HANGING, hit?.concept)
+    }
+
+    @Test
+    fun everyRewardableConceptHasAPortugueseLabel() {
+        for (c in ConceptCatalog.rewardable) assertTrue(ConceptCatalog.badgeLabel(c).isNotBlank())
+        assertEquals("Capturando peças soltas", ConceptCatalog.badgeLabel("captures_hanging"))
+    }
+}
+
+class TermMarksParserTest {
+    @Test
+    fun plainTextHasNoSpans() {
+        val parsed = parseTermMarks("Bom lance.")
+        assertEquals("Bom lance.", parsed.plain)
+        assertTrue(parsed.spans.isEmpty())
+    }
+
+    @Test
+    fun spansPointIntoTheCleanText() {
+        val text = "Controle o [[centro]] e faça o [[roque]] logo."
+        val parsed = parseTermMarks(text)
+        assertEquals(stripTermMarks(text), parsed.plain)
+        assertEquals(listOf("centro", "roque"), parsed.spans.map { it.term })
+        for (s in parsed.spans) assertEquals(s.term, parsed.plain.substring(s.start, s.end))
+    }
+
+    @Test
+    fun termAtTheStartAndEnd() {
+        val parsed = parseTermMarks("[[Garfo]]! Que [[cravada]]")
+        assertEquals("Garfo! Que cravada", parsed.plain)
+        assertEquals(0, parsed.spans[0].start)
+        assertEquals(parsed.plain.length, parsed.spans[1].end)
+    }
+
+    @Test
+    fun unpairedBracketsDisappearWithoutBecomingTerms() {
+        val parsed = parseTermMarks("Olha [[isso e [[centro]] ali]]")
+        assertEquals(stripTermMarks("Olha [[isso e [[centro]] ali]]"), parsed.plain)
+        for (s in parsed.spans) assertEquals(s.term, parsed.plain.substring(s.start, s.end))
+    }
+
+    @Test
+    fun glossaryFindsTermsInAnyCaseAndByAlias() {
+        assertEquals("Garfo", Glossary.find("Garfo")?.title)
+        assertEquals(Glossary.find("peça solta"), Glossary.find("Peça Solta"))
+        assertEquals(Glossary.find("peões dobrados"), Glossary.find("dobrados"))
+        assertNull(Glossary.find("inexistente"))
+    }
+
+    @Test
+    fun everyConceptTermHasAnEntryWithDefinitionAndLesson() {
+        for (c in Concept.entries) {
+            val entry = assertNotNull(Glossary.find(c.term), "sem verbete para '${c.term}' (${c.id})")
+            assertTrue(entry.definition.length in 30..260, "definição de '${c.term}'")
+        }
+        for (e in Glossary.entries) assertTrue(e.lessonId.isNotBlank(), "verbete '${e.term}' sem aula")
+    }
+}
+
+class ConceptUsesTest {
+    @Test
+    fun usesAreCountedAndPersistedInTheStore() = runTest {
+        val store = InMemoryKeyValueStore()
+        val repo = LocalProgressRepository(store)
+        assertTrue(repo.conceptUses().isEmpty())
+        assertEquals(1, repo.recordConceptUse("fork"))
+        assertEquals(2, repo.recordConceptUse("fork"))
+        assertEquals(1, repo.recordConceptUse("castles"))
+        val reopened = LocalProgressRepository(store)
+        assertEquals(mapOf("fork" to 2, "castles" to 1), reopened.conceptUses())
+        assertEquals(3, reopened.recordConceptUse("fork"))
+    }
+}
+
+private class ScriptedReplies(vararg moves: String) : ChessEngine {
+    private val q = ArrayDeque(moves.toList())
+    override suspend fun start(settings: EngineSettings) {}
+    override suspend fun stop() {}
+    override suspend fun bestMove(game: ChessGame): Move = Move.fromUci(q.removeFirst())!!
+    override suspend fun analyse(game: ChessGame, depth: Int) = EngineAnalysis(null, emptyList())
+}
+
+class FacadeBadgeTest {
+    // 1. e4 f5 (o peão f5 fica solto) 2. exf5: capturar peça solta.
+    private fun newFacade(replies: ScriptedReplies, progress: InMemoryProgressRepository = InMemoryProgressRepository()) =
+        TrainingFacade(board = MockChessnutBoard(), engine = replies, progress = progress, analyst = MaterialAnalysisEngine(1))
+
+    @Test
+    fun capturingAHangingPieceEmitsABadgeOnTheRightSquareAndOnlyFirstTimeOnce() = runTest {
+        val facade = newFacade(ScriptedReplies("f7f5", "e7e6", "f7f5", "e7e6"))
+        val badges = mutableListOf<BadgeEvent>()
+        val job = async(Dispatchers.Default) { facade.badges.collect { badges += it } }
+        withContext(Dispatchers.Default) { delay(100) }
+
+        suspend fun playGame() {
+            facade.startGame(PlayerColor.WHITE)
+            facade.simulateUci("e2e4")
+            withContext(Dispatchers.Default) { withTimeout(15_000) { facade.insights.first { it.size == 2 } } }
+            facade.simulateUci("e4f5")
+            withContext(Dispatchers.Default) { withTimeout(15_000) { facade.insights.first { it.size == 4 } } }
+            withContext(Dispatchers.Default) { delay(200) }
+        }
+
+        playGame()
+        val first = badges.single { it.conceptId == "captures_hanging" }
+        assertEquals("f5", first.square)
+        assertEquals(3, first.ply)
+        assertTrue(first.firstTime)
+
+        // Nova partida, mesmo progresso: o selo vem de novo, mas já não é o primeiro.
+        playGame()
+        val captures = badges.filter { it.conceptId == "captures_hanging" }
+        assertEquals(2, captures.size)
+        assertTrue(!captures[1].firstTime)
+        // Nenhum selo para os lances do oponente (plies pares).
+        assertTrue(badges.all { it.ply % 2 == 1 }, "selos: $badges")
+        job.cancel()
+    }
+
+    @Test
+    fun conceptAlreadyEarnedIsNotFirstTime() = runTest {
+        val progress = InMemoryProgressRepository()
+        progress.recordConceptUse("captures_hanging")
+        val facade = newFacade(ScriptedReplies("f7f5", "e7e6"), progress)
+        val badges = mutableListOf<BadgeEvent>()
+        val job = async(Dispatchers.Default) { facade.badges.collect { badges += it } }
+        withContext(Dispatchers.Default) { delay(100) }
+        facade.startGame(PlayerColor.WHITE)
+        facade.simulateUci("e2e4")
+        withContext(Dispatchers.Default) { withTimeout(15_000) { facade.insights.first { it.size == 2 } } }
+        facade.simulateUci("e4f5")
+        withContext(Dispatchers.Default) { withTimeout(15_000) { facade.insights.first { it.size == 4 } } }
+        withContext(Dispatchers.Default) { delay(200) }
+        job.cancel()
+        val b = badges.single { it.conceptId == "captures_hanging" }
+        assertTrue(!b.firstTime)
+        assertEquals(2, progress.conceptUses()["captures_hanging"])
+    }
+}
