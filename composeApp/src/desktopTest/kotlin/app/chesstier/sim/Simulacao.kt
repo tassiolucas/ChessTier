@@ -71,6 +71,8 @@ fun simular(
         progress = InMemoryProgressRepository(),
         sessions = sessions,
         analyst = analista,
+        // O redator do app (bancos de frases dos recursos), como no Android e no desktop.
+        writer = app.chesstier.ui.createDefaultCoachWriter(),
     )
     if (!momentoDeEnsino) facade.setTeachMode(TeachMode.NEVER)
     val sim = Simulacao(nome, chessnut, facade, pasta)

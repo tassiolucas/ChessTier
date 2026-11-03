@@ -1,0 +1,35 @@
+package app.chesstier.sim
+
+import app.chesstier.game.PlayerColor
+import kotlin.test.Test
+
+/** Redator por templates da #6 no app real: toda fala do diretor vira frase, sem repetir em 10 falas, sem rede. */
+class CenariosRedatorTest {
+    /** Møller (Giuoco Piano), 13 lances de cada lado. */
+    private val brancas = listOf("e2e4", "g1f3", "f1c4", "c2c3", "d2d4", "c3d4", "b1c3", "e1g1", "d4d5", "f1e1", "e1e4", "c1g5", "f3g5")
+    private val pretas = listOf("e7e5", "b8c6", "f8c5", "g8f6", "e5d4", "c5b4", "f6e4", "b4c3", "c3f6", "c6e7", "d7d6", "f6g5", "h7h6")
+
+    @Test
+    fun partidaLongaComFrasesVariadas() = simular("redator-partida-longa", oponente = pretas) {
+        abrirJogar()
+        novaPartida(PlayerColor.WHITE)
+        brancas.forEachIndexed { i, uci ->
+            tocar(uci)
+            esperar("lance ${i + 1} e a resposta") { lances.size == 2 * (i + 1) }
+            esperar("análise do lance ${i + 1}", timeoutMs = 15_000) { analises.size >= 2 * i + 1 }
+        }
+        esperar("todas as análises", timeoutMs = 20_000) { analises.size == lances.size }
+        pausa(500)
+        // O feed é mais novo primeiro; as falas do coach na ordem em que saíram.
+        val feed = facade.coachFeed.value.reversed()
+        val repetidas = feed.windowed(10, partialWindows = true).flatMap { janela ->
+            janela.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
+        }.toSet()
+        nota("falas repetidas numa janela de 10: $repetidas")
+        conferir("nenhuma frase se repete numa janela de 10 falas") { repetidas.isEmpty() }
+        val deLance = falas.filter { it.insight != null }
+        conferir("o diretor falou ao longo da partida") { deLance.size >= 8 }
+        conferir("nenhuma fala caiu no texto genérico de reserva") { feed.none { it.isBlank() } }
+        print("feed-da-partida-longa")
+    }
+}

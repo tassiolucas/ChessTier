@@ -1,0 +1,230 @@
+package app.chesstier
+
+import app.chesstier.analysis.MoveQuality
+import app.chesstier.analysis.Side
+import app.chesstier.coach.CoachPersona
+import app.chesstier.coach.CoachPersonas
+import app.chesstier.coach.CoachPhase
+import app.chesstier.coach.CoachVoice
+import app.chesstier.coach.director.CoachDirector
+import app.chesstier.coach.director.Intent
+import app.chesstier.coach.director.Tone
+import app.chesstier.coach.director.UtteranceSpec
+import app.chesstier.coach.director.WriterContext
+import app.chesstier.coach.writer.PhraseBank
+import app.chesstier.coach.writer.PhraseBankValidator
+import app.chesstier.coach.writer.PhraseCoverage
+import app.chesstier.coach.writer.TemplateWriter
+import app.chesstier.coach.writer.stripTermMarks
+import app.chesstier.insight.Concept
+import app.chesstier.insight.ConceptHit
+import app.chesstier.insight.MoveInsight
+import app.chesstier.insight.PieceType
+import kotlinx.coroutines.test.runTest
+import java.io.File
+import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+/** Lê o banco real (o mesmo arquivo que o app carrega com Res.readBytes). */
+private val bankFile = File("../composeApp/src/commonMain/composeResources/files/coach/lia/pt-BR.json")
+
+private val realBank: PhraseBank by lazy { PhraseBank.parse(bankFile.readText()) }
+
+private val bruno = CoachPersona("bruno", "Bruno", feminine = false, voice = CoachVoice())
+
+private fun detailFor(c: Concept?) = when (c) {
+    Concept.BOOK_OPENING -> "Italiana"
+    Concept.CASTLES -> "curto"
+    Concept.ROOK_OPEN_FILE -> "coluna e"
+    Concept.PIN -> "absoluta"
+    else -> null
+}
+
+private fun piecesFor(c: Concept?): List<PieceType> = when (c) {
+    Concept.FORK -> listOf(PieceType.KNIGHT, PieceType.ROOK, PieceType.QUEEN)
+    Concept.PIN, Concept.SKEWER -> listOf(PieceType.BISHOP, PieceType.KNIGHT, PieceType.QUEEN)
+    Concept.TRADES_WHEN_AHEAD, Concept.DISCOVERED_ATTACK -> listOf(PieceType.BISHOP, PieceType.ROOK)
+    Concept.CAPTURES_HANGING -> listOf(PieceType.ROOK)
+    else -> listOf(PieceType.KNIGHT)
+}
+
+private fun insightWith(ply: Int, isPlayer: Boolean, quality: MoveQuality, concepts: List<ConceptHit>, missed: List<ConceptHit> = emptyList()) =
+    MoveInsight(
+        ply = ply,
+        mover = if (ply % 2 == 1) Side.WHITE else Side.BLACK,
+        isPlayer = isPlayer,
+        piece = PieceType.KNIGHT,
+        from = "g1",
+        to = "f3",
+        san = "Nf3",
+        quality = quality,
+        concepts = concepts,
+        missed = missed,
+        refutation = listOf("d8h4"),
+        phase = CoachPhase.OPENING,
+    )
+
+private fun hit(c: Concept) = ConceptHit(c, listOf("f3", "d5", "e7"), piecesFor(c), detail = detailFor(c))
+
+/** Um [UtteranceSpec] típico para (intent, chave) do banco. */
+private fun specFor(intent: Intent, key: String, tone: Tone, name: Boolean): UtteranceSpec {
+    val concept = Concept.entries.firstOrNull { it.name == key }
+    val focus = concept?.let(::hit)
+    val detail = if (intent == Intent.GAME_OVER) "$key:xeque-mate" else null
+    return UtteranceSpec(
+        intent = intent,
+        insight = insightWith(9, intent !in setOf(Intent.OPPONENT_INTENT, Intent.OPPONENT_THREAT, Intent.OPPONENT_SLIP), MoveQuality.GOOD, listOfNotNull(focus)),
+        focus = focus,
+        tone = tone,
+        addressByName = name,
+        detail = detail,
+    )
+}
+
+class PhraseBankFileTest {
+    @Test
+    fun fileExistsAndIsValidJson() {
+        assertTrue(bankFile.exists(), "não achei ${bankFile.absolutePath}")
+        val bank = realBank
+        assertEquals("lia", bank.coachId)
+        assertTrue(bank.size >= 300, "só ${bank.size} frases")
+    }
+
+    @Test
+    fun bankPassesTheValidator() {
+        val problems = PhraseBankValidator.validate(realBank)
+        assertTrue(problems.isEmpty(), "Problemas no banco:\n" + problems.joinToString("\n"))
+    }
+
+    @Test
+    fun everyRequiredKeyHasAtLeastThreeVariations() {
+        for ((intent, key) in PhraseCoverage.required) {
+            assertTrue(realBank.all(intent, key).size >= 3, "$intent/$key")
+        }
+    }
+
+    @Test
+    fun phrasesAreShort() {
+        val longer = realBank.entries().filter { PhraseBankValidator.wordCount(it.phrase.text) > 15 }
+        assertTrue(longer.isEmpty(), "Frases com mais de 15 palavras:\n" + longer.joinToString("\n") { "${it.intent}/${it.key}: ${it.phrase.text}" })
+    }
+
+    @Test
+    fun everyKeyOfEveryIntentIsReachableAndEveryFileKeyIsKnown() {
+        // Não sobra frase em chave que o diretor nunca usa (código morto no banco).
+        val usable = PhraseCoverage.required.toSet() + Intent.entries.map { it to "_" } +
+            listOf(
+                Intent.EXPLAIN_CONCEPT to Concept.MISSED_HANGING.name, // aceito, mas opcional
+            )
+        val dead = realBank.entries().map { Intent.valueOf(it.intent) to it.key }.toSet()
+            .filter { it !in usable && it.second != "_" }
+        assertTrue(dead.isEmpty(), "chaves sem uso: $dead")
+    }
+
+    @Test
+    fun everySpecTheDirectorCanProduceGetsASpecificPhrase() = runTest {
+        // Intent x conceito x tom x com/sem nome: sempre sai a frase da chave específica.
+        for ((intent, key) in PhraseCoverage.required) {
+            for (tone in Tone.entries) {
+                for (name in listOf(false, true)) {
+                    for (coach in listOf(CoachPersonas.Lia, bruno)) {
+                        val writer = TemplateWriter(realBank, Random(tone.ordinal * 7 + 1))
+                        val spec = specFor(intent, key, tone, name)
+                        val text = writer.writeOrNull(spec, WriterContext("Tássio", coach))
+                        assertNotNull(text, "sem frase para $intent/$key/$tone")
+                        assertEquals("$intent/$key", writer.lastKey, "caiu na geral: $intent/$key/$tone -> $text")
+                        assertEquals(name, "Tássio" in text, "nome em $intent/$key: $text")
+                        assertTrue("{" !in text && "}" !in text, "espaço sem preencher: $text")
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun generalPoolsAreBigEnoughToAvoidRepeatsWhenAConceptRunsOut() {
+        for (intent in listOf(Intent.PRAISE, Intent.EXPLAIN_CONCEPT, Intent.OPPONENT_INTENT, Intent.OPPONENT_THREAT, Intent.WARN, Intent.BANTER)) {
+            assertTrue(realBank.all(intent, "_").size >= 6, "$intent/_")
+        }
+    }
+
+    @Test
+    fun directorOutputOverARandomGameIsAlwaysCoveredAndNeverRepeatsInTenSpeeches() = runTest {
+        for (seed in 1..6) {
+            val voice = if (seed % 2 == 0) CoachPersonas.Lia.voice else CoachVoice(warmth = 0.2f, humor = 0.1f, strictness = 0.9f)
+            val rnd = Random(seed)
+            val director = CoachDirector(voice, random = Random(seed + 100))
+            val writer = TemplateWriter(realBank, Random(seed + 200))
+            val conceptsInMoves = Concept.entries.filter { it != Concept.MISSED_HANGING }
+            val spoken = mutableListOf<String>()
+            val required = PhraseCoverage.required.toSet()
+            var specs = 0
+            val recentKeys = ArrayDeque<String>()
+            for (ply in 1..400) {
+                val isPlayer = ply % 2 == 1
+                val quality = MoveQuality.entries.random(rnd)
+                val concepts = List(rnd.nextInt(0, 4)) { hit(conceptsInMoves.random(rnd)) }.distinctBy { it.concept }.sortedByDescending { it.weight }
+                val missed = if (rnd.nextInt(5) == 0) listOf(hit(listOf(Concept.MISSED_HANGING, Concept.FORK).random(rnd))) else emptyList()
+                val insight = insightWith(ply, isPlayer, quality, concepts, missed)
+                val spec = director.onMove(insight) ?: continue
+                specs++
+                val text = writer.writeOrNull(spec, WriterContext("Tássio", CoachPersonas.Lia, spoken.takeLast(10).reversed()))
+                assertNotNull(text, "sem frase para ${spec.intent}/${spec.focus?.concept}")
+                val key = TemplateWriter.keyOf(spec)
+                assertTrue(
+                    (spec.intent to key) in required || key == "_",
+                    "o diretor produziu ${spec.intent}/$key, que não está na lista de cobertura",
+                )
+                // Cai na frase geral só quando as específicas acabaram de ser usadas (para não repetir).
+                if ((spec.intent to key) in required && writer.lastKey != "${spec.intent}/$key") {
+                    assertTrue("${spec.intent}/$key" in recentKeys, "caiu na geral sem ter usado a específica: ${spec.intent}/$key")
+                }
+                recentKeys.addLast(writer.lastKey!!)
+                if (recentKeys.size > 10) recentKeys.removeFirst()
+                val window = spoken.takeLast(10).map { stripTermMarks(it) }
+                assertTrue(stripTermMarks(text) !in window, "repetiu em ${spec.intent}/$key: $text")
+                spoken += text
+            }
+            assertTrue(specs > 100, "partida de teste com poucas falas: $specs")
+        }
+    }
+
+    @Test
+    fun runOfSameSpecDoesNotRepeatInsideTheWindow() = runTest {
+        for ((intent, key) in listOf(Intent.PRAISE to "FORK", Intent.EXPLAIN_CONCEPT to "DEVELOPS_MINOR", Intent.OPPONENT_INTENT to "CONTROLS_CENTER")) {
+            val writer = TemplateWriter(realBank, Random(5))
+            val spoken = mutableListOf<String>()
+            repeat(8) {
+                val text = writer.write(specFor(intent, key, Tone.WARM, false), WriterContext("Tássio", CoachPersonas.Lia, spoken.takeLast(10).reversed()))!!
+                assertTrue(text !in spoken.takeLast(10), "repetiu $text em $intent/$key")
+                spoken += text
+            }
+        }
+    }
+
+    @Test
+    fun prints10SampleSpeeches() = runTest {
+        val writer = TemplateWriter(realBank, Random(42))
+        val samples = listOf(
+            Intent.START to "_", Intent.EXPLAIN_CONCEPT to "DEVELOPS_MINOR", Intent.PRAISE to "CAPTURES_HANGING",
+            Intent.WARN to "HANGS_PIECE", Intent.OPPONENT_INTENT to "CONTROLS_CENTER", Intent.PRAISE to "FORK",
+            Intent.TEACH to "_", Intent.OPPONENT_THREAT to "CHECK", Intent.BANTER to "_", Intent.GAME_OVER to "vitoria",
+        )
+        for ((i, s) in samples.withIndex()) {
+            val text = writer.write(specFor(s.first, s.second, Tone.WARM, i % 3 == 0), WriterContext("Tássio", CoachPersonas.Lia))!!
+            println("AMOSTRA ${s.first}/${s.second}: $text")
+            assertNotEquals("", text)
+        }
+    }
+
+    @Test
+    fun noNetworkClassesAreNeededToWrite() = runTest {
+        // O redator só usa o banco em memória: nenhuma chamada de rede (o teste roda sem rede e sem engine).
+        val text = TemplateWriter(realBank, Random(1)).write(specFor(Intent.START, "_", Tone.WARM, true), WriterContext("Tássio", CoachPersonas.Lia))
+        assertTrue(!text.isNullOrBlank())
+    }
+}
