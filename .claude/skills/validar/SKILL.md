@@ -15,6 +15,10 @@ O objetivo é que o Tássio só teste no aparelho o que **só** o aparelho prova
 - **Simulador de partidas** — `composeApp/src/desktopTest/kotlin/app/chesstier/sim/`. Roteiros contra a `TrainingFacade` real,
   com o Chessnut simulado (`SimulatedChessnutBoard`) ou só a tela. Cada cenário grava em `composeApp/build/simulador/<cenário>/`:
   `linha-do-tempo.md` (legível), `log.jsonl` e prints `NN-nome.png` da UI real em tamanho de celular. Grava mesmo quando falha.
+  Com Chessnut simulado, o print tem à direita o tabuleiro físico: peças como estão na mesa, LEDs e conexão.
+- Catálogo atual (`Cenarios*Test.kt`): Jogar (#1), Conexão, Arrumação (inclui bagunças aleatórias com semente),
+  Lances (roques, en passant, capturas, promoção), Manuseio, Oponente, Fim e Voltar lance. Antes de escrever cenário novo,
+  veja se um parecido já existe e estenda.
 - Rodar só o simulador: `./gradlew :composeApp:desktopTest --tests 'app.chesstier.sim.*'`
 - No CI, a pasta sobe como artefato `simulador` em todo PR:
   `gh api repos/tassiolucas/ChessTier/actions/runs/<id>/artifacts` e baixe o zip pelo `archive_download_url`.
@@ -34,7 +38,10 @@ fun nomeDoCenario() = simular(
     novaPartida(PlayerColor.WHITE)
     tocar("g1f3")                         // lance na tela
     conectar(); desconectar()             // Chessnut liga / cai
-    mover("Cf3", "g1" to "", "f3" to "N") // mexe peças no Chessnut e espera assentar
+    mover("Cf3", "g1" to "", "f3" to "N") // mexe peças no Chessnut de uma vez e espera assentar
+    gestos("roque", "e1" to "", "g1" to "K", "h1" to "", "f1" to "R", intervaloMs = 120) // uma casa por vez, como a mão
+    jogar("e2e4"); executarOponente("e7e5") // atalhos (Roteiros.kt); comecarNoChessnut() abre e começa no tabuleiro
+    pausa(1_000)                          // deixa o tempo real correr
     arrumar("posição inicial", inicial)   // coloca uma posição inteira
     voltarLance()
     esperar("o que deve acontecer") { leds == setOf("b8", "c6") } // tempo real, falha com mensagem
@@ -43,7 +50,11 @@ fun nomeDoCenario() = simular(
     nota("observação livre")
 }
 ```
-Leitura: `lances`, `leds`, `naTela`, `partidaAtiva`, `disse("trecho")`, `facade` (qualquer estado da facade).
+Leitura: `lances`, `leds`, `naTela`, `partidaAtiva`, `disse("trecho")`, `eventos("tipo")`, `posicaoNoChessnut`,
+`facade` (qualquer estado da facade). Posições: `Posicoes.apos(...)`, `girar`, `diferencas`, `bagunca(tipo, semente)`.
+
+Defeito achado e ainda não corrigido: abra a issue e marque o cenário com `defeitoConhecido = "#n"`. Ele roda, grava
+"⚠️ defeito conhecido" e não derruba a suíte; quando o defeito for corrigido, o cenário passa e falha pedindo para tirar a marca.
 
 ## Passos
 
