@@ -35,14 +35,21 @@ fun renderApp(facade: TrainingFacade, tab: AppTab, file: File, intro: Boolean = 
     }
     try {
         var image = scene.render(0)
-        // Fontes e vetores carregam de forma assíncrona: renderiza alguns quadros.
+        // Fontes e vetores carregam de forma assíncrona: renderiza alguns quadros. Cada quadro é memória nativa
+        // (Skia, fora do heap): fecha o anterior, senão o processo de teste cresce ~16 MB por quadro.
         for (frame in 1..40) {
             Thread.sleep(50)
-            image = scene.render(frame * 50_000_000L)
+            val next = scene.render(frame * 50_000_000L)
+            image.close()
+            image = next
         }
-        val data = image.encodeToData(EncodedImageFormat.PNG) ?: error("PNG vazio")
-        file.parentFile?.mkdirs()
-        file.writeBytes(data.bytes)
+        try {
+            val data = image.encodeToData(EncodedImageFormat.PNG) ?: error("PNG vazio")
+            file.parentFile?.mkdirs()
+            file.writeBytes(data.bytes)
+        } finally {
+            image.close()
+        }
     } finally {
         scene.close()
     }
