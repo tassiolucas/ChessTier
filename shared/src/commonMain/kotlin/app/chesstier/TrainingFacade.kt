@@ -11,6 +11,13 @@ import app.chesstier.coach.director.BasicCoachWriter
 import app.chesstier.coach.director.CoachDirector
 import app.chesstier.coach.director.CoachWriter
 import app.chesstier.coach.director.UtteranceSpec
+import app.chesstier.coach.director.ArrowStyle
+import app.chesstier.coach.director.BoardArrow
+import app.chesstier.review.GameReview
+import app.chesstier.review.KeyMoment
+import app.chesstier.review.KeyMomentPicker
+import app.chesstier.review.MoveSummary
+import app.chesstier.review.PostGameSummary
 import app.chesstier.coach.director.Intent
 import app.chesstier.coach.director.TeachMode
 import app.chesstier.coach.director.TeachingChoice
@@ -138,6 +145,53 @@ class TrainingFacade(
         )
         val text = runCatching { writer.write(spec, ctx) }.onFailure { logError("Falha no redator", it) }.getOrNull()
         if (!text.isNullOrBlank()) say(text)
+    }
+
+    /** Revisão da última partida terminada nesta sessão (para o botão "Rever com a coach"). */
+    private val _lastReview = MutableStateFlow<GameReview?>(null)
+    val lastReview: StateFlow<GameReview?> = _lastReview
+
+    /** Revisão aberta: lances-chave e o índice do momento mostrado. */
+    data class ReviewState(val review: GameReview, val index: Int, val userColor: PlayerColor) {
+        val moment: KeyMoment get() = review.moments[index]
+        val hasPrevious: Boolean get() = index > 0
+        val hasNext: Boolean get() = index < review.moments.lastIndex
+
+        /** Posição antes do lance, com o lance jogado e o melhor lance como setas. */
+        val placement: String get() = ChessGame.fromFen(moment.fenBefore).placement
+        val arrows: List<BoardArrow>
+            get() {
+                val played = BoardArrow(moment.uci.substring(0, 2), moment.uci.substring(2, 4), if (moment.delta < 0) ArrowStyle.THREAT else ArrowStyle.IDEA)
+                val best = moment.bestUci?.takeIf { it.take(4) != moment.uci.take(4) }
+                    ?.let { BoardArrow(it.substring(0, 2), it.substring(2, 4), ArrowStyle.HINT) }
+                return listOfNotNull(played, best)
+            }
+    }
+
+    private val _review = MutableStateFlow<ReviewState?>(null)
+    val review: StateFlow<ReviewState?> = _review
+
+    /** Abre a revisão da última partida ou de uma partida do histórico. false se não houver lances-chave. */
+    fun openReview(record: GameRecord? = null): Boolean {
+        val review = record?.let { GameReview(it.summary, it.keyMoments) } ?: _lastReview.value
+        if (review == null || review.moments.isEmpty() || _gameActive.value) return false
+        val color = record?.let { if (it.userColor == "black") PlayerColor.BLACK else PlayerColor.WHITE }
+            ?: _userColor.value ?: PlayerColor.WHITE
+        _review.value = ReviewState(review, 0, color)
+        say(review.moments.first().line)
+        return true
+    }
+
+    fun reviewStep(delta: Int) {
+        val current = _review.value ?: return
+        val next = (current.index + delta).coerceIn(0, current.review.moments.lastIndex)
+        if (next == current.index) return
+        _review.value = current.copy(index = next)
+        say(current.review.moments[next].line)
+    }
+
+    fun closeReview() {
+        _review.value = null
     }
 
     /** Momento de ensino aberto (null = nenhum). O oponente espera enquanto ele existe. */
@@ -698,6 +752,7 @@ class TrainingFacade(
         pendingBoardSwitch = false
         _gameOver.value = null
         presentedThisGame.clear()
+        _review.value = null
         _userColor.value = userColor
         _highlight.value = null
         if (physicalReady) {
@@ -897,14 +952,21 @@ class TrainingFacade(
                 say(_prompt.value)
                 speak(director.onGameOver(app.chesstier.data.playerScore(result, userColor.name.lowercase()), reason))
                 _gameActive.value = false
-                // A análise é assíncrona: espera as dos lances da partida antes de gravar e comentar.
+                // A análise é assíncrona: espera as dos lances da partida antes de gravar e revisar.
                 awaitAnalyses(GAME_OVER_ANALYSIS_TIMEOUT_MS)
-                val gameAnalysis = _analyses.value.joinToString("\n") { it.summary() }
-                val review = coach.postGameReview(
-                    pgn,
-                    gameAnalysis,
-                    profile.toString(),
-                )
+                val analyses = _analyses.value
+                val insights = _insights.value
+                val playerSide = if (userColor == PlayerColor.WHITE) app.chesstier.analysis.Side.WHITE else app.chesstier.analysis.Side.BLACK
+                val moments = KeyMomentPicker.pick(analyses, insights, playerSide)
+                val score = app.chesstier.data.playerScore(result, userColor.name.lowercase())
+                val review = PostGameSummary.write(score, reason, moments, insights)
+                _lastReview.value = GameReview(review, moments)
+                val gameAnalysis = runCatching {
+                    kotlinx.serialization.json.Json.encodeToString(
+                        kotlinx.serialization.builtins.ListSerializer(MoveSummary.serializer()),
+                        analyses.map { MoveSummary(it.ply, it.san, it.quality.name, it.after.best?.eval?.asCp(), it.bestSan, it.winPctLoss) },
+                    )
+                }.getOrDefault("[]")
                 _coachPhase.value = CoachPhase.POST_GAME
                 say(review)
                 progress.addGame(
@@ -916,6 +978,8 @@ class TrainingFacade(
                         userColor = userColor.name.lowercase(),
                         engineElo = currentOpponentElo,
                         analysisJson = gameAnalysis,
+                        summary = review,
+                        keyMoments = moments,
                     ),
                 )
                 progress.addCoachNote("post_game", review)
@@ -958,6 +1022,8 @@ class TrainingFacade(
     private companion object {
         const val MAX_FEED = 100
         const val DECISION_TIMEOUT_MS = 3_000L
+        /** Quanto o fim de partida espera as análises antes de gravar o que houver. */
+        const val GAME_OVER_ANALYSIS_TIMEOUT_MS = 8_000L
         val SAVE_EVENTS = setOf("ready", "your_turn", "user_move", "engine_move", "takeback", "resumed")
 
         /** Eventos que mudam a lista de lances e pedem análise do que falta. */
@@ -965,9 +1031,6 @@ class TrainingFacade(
 
         /** Tentativas por lance quando o motor de análise falha. */
         const val ANALYSIS_ATTEMPTS = 2
-
-        /** Quanto o fim de partida espera as análises antes de gravar o que houver. */
-        const val GAME_OVER_ANALYSIS_TIMEOUT_MS = 8_000L
     }
 
     private fun highlightFromUci(uci: String): MoveHighlight? {

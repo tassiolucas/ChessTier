@@ -98,7 +98,7 @@ class AnalysisLifecycleTest {
         awaitUntil("partida salva no histórico") { progress.recentGames(20).isNotEmpty() }
 
         val record = progress.recentGames(20).single()
-        assertEquals(4, record.analysisJson.lines().count { it.isNotBlank() }, "uma análise por lance: ${record.analysisJson}")
+        assertEquals(4, Regex("\"ply\":").findAll(record.analysisJson).count(), "uma análise por lance: ${record.analysisJson}")
         assertEquals(listOf(1, 2, 3, 4), plies(facade))
     }
 
@@ -117,7 +117,7 @@ class AnalysisLifecycleTest {
             facade.simulateUci("g2g4")
         }
         awaitUntil("partida salva mesmo sem análise", timeoutMs = 5_000) { progress.recentGames(20).isNotEmpty() }
-        assertEquals("", progress.recentGames(20).single().analysisJson.trim())
+        assertEquals("[]", progress.recentGames(20).single().analysisJson.trim())
     }
 
     @Test
