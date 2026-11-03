@@ -153,6 +153,7 @@ fun PlayScreen(
                     }
                 }
                 Spacer(Modifier.height(8.dp))
+            }
             gameOver?.let { outcome ->
                 GameOverBar(outcome, onNewGame = { color -> scope.launch { facade.startGame(color) } })
                 Spacer(Modifier.height(10.dp))

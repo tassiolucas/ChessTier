@@ -149,7 +149,10 @@ class Simulacao internal constructor(
     /** Lance tocando na tela (sem Chessnut ou com ele desconectado). */
     suspend fun tocar(uci: String) {
         passo("toca na tela: $uci")
-        facade.simulateUci(uci)
+        // Como a tela: o toque roda à parte. Ele pode ficar suspenso (o oponente esperando o momento de ensino),
+        // então o roteiro segue depois de o lance ser processado ou de um tempo curto.
+        val toque = observadores.launch { facade.simulateUci(uci) }
+        withTimeoutOrNull(TOQUE_MS) { toque.join() }
     }
 
     /** Mexe nas peças do Chessnut e espera o tabuleiro assentar ("e2" to "" levanta, "e4" to "P" coloca). */
@@ -323,6 +326,8 @@ class Simulacao internal constructor(
     private companion object {
         /** O GameLoop só aceita a posição do Chessnut depois de ela ficar parada; um pouco de folga. */
         const val ASSENTAR_MS = GameLoop.DEFAULT_SETTLE_MS + 250
+        /** Quanto o roteiro espera um toque na tela terminar antes de seguir (o toque continua à parte). */
+        const val TOQUE_MS = 3_000L
         val DETALHES = setOf("san", "uci", "from", "to", "result", "reason", "message")
 
         fun numerar(lances: List<String>) = lances.chunked(2).mapIndexed { i, par -> "${i + 1}. ${par.joinToString(" ")}" }.joinToString(" ")
