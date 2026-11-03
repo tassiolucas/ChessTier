@@ -174,7 +174,7 @@ class Simulacao internal constructor(
     fun print(nome: String, aba: AppTab = AppTab.Play) {
         prints++
         val arquivo = "%02d-%s.png".format(prints, nome)
-        renderApp(facade, aba, File(pasta, arquivo))
+        renderApp(facade, aba, File(pasta, arquivo), chessnut = chessnutSimulado)
         registrar("print", arquivo)
     }
 
