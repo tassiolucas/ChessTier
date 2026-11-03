@@ -79,7 +79,11 @@ fun simular(
         writer = app.chesstier.ui.createDefaultCoachWriter(),
         speech = voz?.let { app.chesstier.speech.SpeechQueue(it) } ?: app.chesstier.speech.SpeechQueue(),
     )
-    if (!momentoDeEnsino) facade.setTeachMode(TeachMode.NEVER)
+    if (!momentoDeEnsino) {
+        // Carrega o perfil salvo antes: mudar o modo antes de abrir sobrescreveria o perfil com o padrão.
+        facade.initialize()
+        facade.setTeachMode(TeachMode.NEVER)
+    }
     val sim = Simulacao(nome, chessnut, facade, pasta)
     sim.observar()
     var erro: Throwable? = null

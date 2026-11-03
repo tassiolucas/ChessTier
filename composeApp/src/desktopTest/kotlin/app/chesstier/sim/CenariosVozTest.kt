@@ -20,14 +20,20 @@ class VozSimulada(private val duracaoMs: Long = 1_200) : SpeechEngine {
     @Volatile private var atual: Int = 0
     private val relogio = Timer(true)
 
+    @Volatile private var falando = false
+
+    /** Como o TTS de verdade: falar com outra fala em andamento corta a anterior. */
     override fun speak(text: String, voice: VoiceSpec, onDone: () -> Unit) {
+        if (falando) cortes++
         ditas += text
+        falando = true
         val minha = ++atual
-        relogio.schedule(duracaoMs) { if (atual == minha) onDone() }
+        relogio.schedule(duracaoMs) { if (atual == minha) { falando = false; onDone() } }
     }
 
     override fun stop() {
-        cortes++
+        if (falando) cortes++
+        falando = false
         atual++
     }
 }
@@ -48,9 +54,9 @@ class CenariosVozTest {
             esperar("o diretor avisa do blunder", timeoutMs = 15_000) { falas.any { it.insight?.ply == 5 && it.priority >= 90 } }
             esperar("a fala de rotina em andamento é cortada pela do erro grave") { voz.cortes >= 1 }
             pausa(500)
-            nota("faladas: ${voz.ditas.joinToString(" | ")}")
+            nota("faladas: ${voz.ditas.joinToString(" | ")} · perfil mudo=${facade.profile.value.voiceMuted} · fila muda=${facade.voiceMuted.value}")
             conferir("nenhum marcador [[ ]] é pronunciado") { voz.ditas.none { "[[" in it || "]]" in it } }
-            conferir("a coach falou em voz") { voz.ditas.size >= 3 }
+            conferir("a fala do erro grave foi dita") { voz.ditas.any { "dama" in it } }
         }
     }
 
@@ -64,11 +70,14 @@ class CenariosVozTest {
         }
         val voz = VozSimulada()
         simular("voz-mudo-persiste", oponente = listOf("e7e5"), voz = voz, progresso = progresso) {
+            nota("perfil salvo antes de abrir: mudo=${progresso.getProfile().voiceMuted}")
             abrirJogar()
+            nota("depois de abrir: mudo=${facade.profile.value.voiceMuted}")
             novaPartida(PlayerColor.WHITE)
             tocar("e2e4")
             esperar("e5") { lances.size == 2 }
             pausa(800)
+            nota("faladas: ${voz.ditas.joinToString(" | ")} · perfil mudo=${facade.profile.value.voiceMuted} · fila muda=${facade.voiceMuted.value}")
             conferir("reaberto, o app continua mudo: as falas vão para a tela, não para a voz") {
                 facade.coachFeed.value.isNotEmpty() && voz.ditas.isEmpty()
             }
