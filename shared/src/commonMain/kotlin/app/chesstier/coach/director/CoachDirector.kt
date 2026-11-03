@@ -15,6 +15,8 @@ enum class Intent {
     OPPONENT_INTENT, OPPONENT_THREAT, OPPONENT_SLIP,
     // Momentos fora do lance
     START, RESUME, TAKEBACK, GAME_OVER,
+    // Memória entre partidas (#12)
+    RECURRING_MISTAKE, IMPROVEMENT, SESSION_FOCUS,
 }
 
 enum class Tone { WARM, NEUTRAL, PLAYFUL, STERN }
@@ -62,6 +64,13 @@ class CoachDirector(
     private var lastSpoken: Pair<Intent, Concept?>? = null
     private var spokenSinceName = 0
     private var openingNamed: String? = null
+    private var memory = app.chesstier.memory.CoachMemory()
+    private var recurringSaid = false
+
+    /** O que o coach lembra do jogador (erros recorrentes, foco). */
+    fun setMemory(memory: app.chesstier.memory.CoachMemory) {
+        this.memory = memory
+    }
 
     /** Uma fala a cada [nameEvery] no máximo usa o nome (mais acolhedora = um pouco mais vezes). */
     private val nameEvery: Int get() = if (voice.warmth >= 0.7f) 5 else 7
@@ -74,15 +83,24 @@ class CoachDirector(
         lastSpoken = null
         spokenSinceName = 0
         openingNamed = null
+        recurringSaid = false
     }
 
     fun onGameStart(resumed: Boolean): UtteranceSpec {
         if (!resumed) reset()
+        val focus = memory.focus
+        if (!resumed && focus != null) {
+            return remember(UtteranceSpec(Intent.SESSION_FOCUS, focus = ConceptHit(focus), tone = Tone.WARM, priority = 45))
+        }
         return remember(UtteranceSpec(if (resumed) Intent.RESUME else Intent.START, tone = Tone.WARM, priority = 40))
     }
 
     fun onTakeback(): UtteranceSpec =
         remember(UtteranceSpec(Intent.TAKEBACK, tone = if (voice.warmth >= 0.5f) Tone.WARM else Tone.NEUTRAL, priority = 60))
+
+    /** Evolução: um erro recorrente sumiu por [games] partidas seguidas. */
+    fun onImprovement(concept: Concept, games: Int): UtteranceSpec =
+        remember(UtteranceSpec(Intent.IMPROVEMENT, focus = ConceptHit(concept), tone = Tone.WARM, priority = 80, detail = games.toString()))
 
     /** [playerScore] = 1, 0,5 ou 0 para o jogador; null se a partida foi abandonada. */
     fun onGameOver(playerScore: Double?, reason: String): UtteranceSpec {
@@ -116,6 +134,11 @@ class CoachDirector(
             if (canTeach) {
                 lastTeachPly = ply
                 return spec(Intent.TEACH, i, focus, warnTone(), 100)
+            }
+            // Erro que já é recorrente: puxão de orelha carinhoso, uma vez por partida.
+            if (focus != null && focus.concept in memory.recurring && !recurringSaid) {
+                recurringSaid = true
+                return spec(Intent.RECURRING_MISTAKE, i, focus, Tone.WARM, 95)
             }
             val intent = if (focus?.concept == Concept.MISSED_HANGING || (focus != null && focus in i.missed)) Intent.MISSED else Intent.WARN
             return spec(intent, i, focus, warnTone(), if (i.quality == MoveQuality.BLUNDER) 95 else 85)

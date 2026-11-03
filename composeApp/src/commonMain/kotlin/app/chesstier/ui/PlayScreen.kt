@@ -72,6 +72,8 @@ fun PlayScreen(
     val gameOver by facade.gameOver.collectAsState()
     val screenMode by facade.screenMode.collectAsState()
     val teaching by facade.teaching.collectAsState()
+    val review by facade.review.collectAsState()
+    val lastReview by facade.lastReview.collectAsState()
     val orientation = gameOrientation ?: placement?.let(::detectStartingOrientation)
     val scope = rememberCoroutineScope()
 
@@ -149,6 +151,28 @@ fun PlayScreen(
                 CoachFeed(feed, Modifier.weight(1f).fillMaxHeight(), onTermClick = { glossaryTerm = it })
             }
             Spacer(Modifier.height(10.dp))
+            val rv = review
+            if (rv != null) {
+                // Revisão: navega pelos lances-chave (somente leitura).
+                Text(
+                    "Lance-chave ${rv.index + 1} de ${rv.review.moments.size}: ${rv.moment.moveNumber} ${rv.moment.san}",
+                    style = MaterialTheme.typography.labelMedium.copy(color = Paper.InkSoft),
+                )
+                Spacer(Modifier.height(6.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PaperButton("Anterior", { facade.reviewStep(-1) }, Modifier.weight(1f), enabled = rv.hasPrevious)
+                    PaperButton("Próximo", { facade.reviewStep(1) }, Modifier.weight(1f), primary = true, enabled = rv.hasNext)
+                    PaperButton("Fechar", { facade.closeReview() }, Modifier.weight(1f))
+                }
+                Spacer(Modifier.height(8.dp))
+            } else if (!gameActive && teaching == null && lastReview?.moments?.isNotEmpty() == true) {
+                PaperButton(
+                    "Rever com ${LocalCoach.current.withArticle}",
+                    { facade.openReview() },
+                    Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(8.dp))
+            }
             teaching?.let { moment ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for ((choice, label) in moment.options) {
@@ -168,13 +192,15 @@ fun PlayScreen(
             }
             Box(Modifier.fillMaxWidth()) {
                 ChessBoardView(
-                    placement = placement,
-                    userColor = userColor,
+                    placement = rv?.placement?.let { p ->
+                        if (orientation == app.chesstier.chess.BoardOrientation.Rotated) app.chesstier.chess.rotatePlacement180(p) else p
+                    } ?: placement,
+                    userColor = rv?.userColor ?: userColor,
                     orientation = orientation,
-                    highlight = highlight,
+                    highlight = if (rv != null) null else highlight,
                     checkSquare = checkSquare,
-                    interaction = if (teaching == null) interaction else null,
-                    arrows = teaching?.arrows.orEmpty(),
+                    interaction = if (teaching == null && rv == null) interaction else null,
+                    arrows = rv?.arrows ?: teaching?.arrows.orEmpty(),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 // Selo de conceito por cima do tabuleiro; não captura toques.

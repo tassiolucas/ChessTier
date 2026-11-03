@@ -39,6 +39,11 @@ object PhraseCoverage {
             Intent.START, Intent.RESUME, Intent.TAKEBACK,
         )) add(i to PhraseBank.GENERIC)
         for (r in TemplateWriter.GAME_RESULTS) add(Intent.GAME_OVER to r)
+        // Memória entre partidas (#12): erros recorrentes, evolução e foco da sessão.
+        for (i in listOf(Intent.RECURRING_MISTAKE, Intent.IMPROVEMENT, Intent.SESSION_FOCUS)) {
+            for (c in app.chesstier.memory.NEGATIVE_CONCEPTS) add(i to c.name)
+            add(i to PhraseBank.GENERIC)
+        }
     }
 }
 

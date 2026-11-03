@@ -23,6 +23,10 @@ interface ProgressRepository {
 
     /** Conta mais um uso do conceito e devolve o total depois de contar (1 = primeira vez). */
     suspend fun recordConceptUse(conceptId: String): Int = 1
+
+    /** Estatísticas por conceito/abertura entre partidas (#12). */
+    suspend fun getStats(): app.chesstier.memory.PlayerStats = app.chesstier.memory.PlayerStats()
+    suspend fun saveStats(stats: app.chesstier.memory.PlayerStats) {}
 }
 
 @Serializable
@@ -80,6 +84,16 @@ class LocalProgressRepository(
         total
     }
 
+    private var stats: app.chesstier.memory.PlayerStats =
+        load(KEY_STATS, app.chesstier.memory.PlayerStats.serializer()) ?: app.chesstier.memory.PlayerStats()
+
+    override suspend fun getStats(): app.chesstier.memory.PlayerStats = mutex.withLock { stats }
+
+    override suspend fun saveStats(stats: app.chesstier.memory.PlayerStats) = mutex.withLock {
+        this.stats = stats
+        store.putString(KEY_STATS, json.encodeToString(app.chesstier.memory.PlayerStats.serializer(), stats))
+    }
+
     private fun <T> load(key: String, serializer: kotlinx.serialization.KSerializer<T>): T? =
         store.getString(key)?.let { raw -> runCatching { json.decodeFromString(serializer, raw) }.getOrNull() }
 
@@ -88,6 +102,7 @@ class LocalProgressRepository(
         const val KEY_GAMES = "games.v1"
         const val KEY_NOTES = "notes.v1"
         const val KEY_CONCEPTS = "concepts.v1"
+        const val KEY_STATS = "stats.v1"
     }
 }
 
