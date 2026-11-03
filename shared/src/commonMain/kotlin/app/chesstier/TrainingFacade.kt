@@ -34,14 +34,23 @@ import app.chesstier.engine.opponentSettings
 import app.chesstier.chess.BoardOrientation
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.detectStartingOrientation
+import app.chesstier.chess.differingSquares
+import app.chesstier.chess.nearestStartingPlacement
 import app.chesstier.game.GameEvent
 import app.chesstier.game.GameLoop
+import app.chesstier.game.GameOutcome
+import app.chesstier.game.GamePhase
 import app.chesstier.game.PlayerColor
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import app.chesstier.platform.currentTimeMillis
 import app.chesstier.platform.isoTimestamp
 import app.chesstier.platform.pgnDate
@@ -52,6 +61,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.random.Random
 
 data class MoveHighlight(
@@ -88,36 +98,91 @@ class TrainingFacade(
     /** Nome do motor de análise em uso (para log/diagnóstico). */
     val analysisEngineName: String get() = analysis.engineName
 
-    private fun analyseLastMove(movesUci: List<String>) {
-        val moves = movesUci.toList()
+    private var loop: GameLoop? = null
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    // --- Análise dos lances: um trabalhador só, que preenche o que falta (lance novo, takeback, retomada, falha) ---
+
+    /** Lances da partida atual em UCI, atualizados a cada evento do jogo antes de pedir análise. */
+    private val movesUci = MutableStateFlow<List<String>>(emptyList())
+    private val analysisTrigger = Channel<Unit>(Channel.CONFLATED)
+    private val analysisRequested = MutableStateFlow(0)
+    private val analysisCompleted = MutableStateFlow(0)
+
+    init {
         scope.launch {
-            val result = runCatching { analysis.analyseLastMove(moves) }
-                .onFailure { logError("Falha na análise", it) }
-                .getOrNull() ?: return@launch
-            // Só publica se a partida ainda tem esse lance (takeback/nova partida descartam).
-            if (_moves.value.size < result.ply) return@launch
-            _analyses.update { current -> (current.filter { it.ply != result.ply } + result).sortedBy { it.ply } }
-            logInfo("Análise [${analysis.engineName}] ${result.summary()}")
-            (moveAnalysis as MutableSharedFlow).emit(result)
-            val isPlayer = _userColor.value?.let { (it == PlayerColor.WHITE) == (result.mover == app.chesstier.analysis.Side.WHITE) } ?: true
-            val insight = runCatching { InsightBuilder.build(result, isPlayer, moves.take(result.ply)) }
-                .onFailure { logError("Falha nos detectores", it) }
-                .getOrNull() ?: return@launch
-            _insights.update { current -> (current.filter { it.ply != insight.ply } + insight).sortedBy { it.ply } }
-            logInfo("Conceitos ${insight.ply}. ${insight.san}: ${insight.concepts.joinToString { it.concept.id }}" +
-                (if (insight.missed.isNotEmpty()) " | faltou: ${insight.missed.joinToString { it.concept.id }}" else ""))
-            (moveInsight as MutableSharedFlow).emit(insight)
+            for (ignored in analysisTrigger) {
+                val ticket = analysisRequested.value
+                catchUpAnalyses()
+                analysisCompleted.value = ticket
+            }
         }
     }
 
+    /** Pede ao trabalhador que complete as análises que faltam para os lances atuais. */
+    private fun syncAnalyses() {
+        analysisRequested.update { it + 1 }
+        analysisTrigger.trySend(Unit)
+    }
+
+    /** Descarta análises em andamento e as dos lances depois de [keepPlies] (takeback, nova partida). */
     private fun resetAnalyses(keepPlies: Int = 0) {
         analysis.invalidate()
         _analyses.value = _analyses.value.filter { it.ply <= keepPlies }
         _insights.value = _insights.value.filter { it.ply <= keepPlies }
     }
 
-    private var loop: GameLoop? = null
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    /**
+     * Do lance mais novo para o mais velho (o coach precisa primeiro do que acabou de ser jogado),
+     * analisa cada lance que ainda não tem análise. Falha do motor é tentada de novo.
+     * Se a partida mudar no meio, desiste: já há outra passada pedida.
+     */
+    private suspend fun catchUpAnalyses() {
+        val moves = movesUci.value
+        for (ply in moves.size downTo 1) {
+            if (_analyses.value.any { it.ply == ply && it.isFor(moves) }) continue
+            for (attempt in 1..ANALYSIS_ATTEMPTS) {
+                if (movesUci.value != moves) return
+                val result = analysis.analyseLastMove(moves.take(ply))
+                if (result != null) {
+                    publishAnalysis(result)
+                    break
+                }
+                logInfo("Análise do lance $ply não saiu (tentativa $attempt de $ANALYSIS_ATTEMPTS)")
+            }
+        }
+    }
+
+    private suspend fun publishAnalysis(result: MoveAnalysis) {
+        // Só vale se a partida ainda tem exatamente esse lance nessa posição (takeback troca lances).
+        if (!result.isFor(movesUci.value)) return
+        _analyses.update { current -> (current.filter { it.ply != result.ply } + result).sortedBy { it.ply } }
+        logInfo("Análise [${analysis.engineName}] ${result.summary()}")
+        (moveAnalysis as MutableSharedFlow).emit(result)
+        publishInsight(result)
+    }
+
+    /** Conceitos do lance (#4), a partir da análise já publicada. */
+    private suspend fun publishInsight(result: MoveAnalysis) {
+        val isPlayer = _userColor.value?.let { (it == PlayerColor.WHITE) == (result.mover == app.chesstier.analysis.Side.WHITE) } ?: true
+        val insight = runCatching { InsightBuilder.build(result, isPlayer, movesUci.value.take(result.ply)) }
+            .onFailure { logError("Falha nos detectores", it) }
+            .getOrNull() ?: return
+        _insights.update { current -> (current.filter { it.ply != insight.ply } + insight).sortedBy { it.ply } }
+        logInfo("Conceitos ${insight.ply}. ${insight.san}: ${insight.concepts.joinToString { it.concept.id }}" +
+            (if (insight.missed.isNotEmpty()) " | faltou: ${insight.missed.joinToString { it.concept.id }}" else ""))
+        (moveInsight as MutableSharedFlow).emit(insight)
+    }
+
+    /** Espera as análises de todos os lances atuais, ou o trabalhador ficar ocioso (motor quebrado), ou o tempo. */
+    private suspend fun awaitAnalyses(timeoutMs: Long) {
+        val moves = movesUci.value
+        withTimeoutOrNull(timeoutMs) {
+            combine(_analyses, analysisRequested, analysisCompleted) { list, requested, completed ->
+                moves.indices.all { i -> list.any { it.ply == i + 1 && it.isFor(moves) } } || completed >= requested
+            }.first { it }
+        }
+    }
 
     /** Tabuleiro na tela, usado quando o Chessnut não está conectado. */
     private val screenBoard: MockChessnutBoard = (board as? MockChessnutBoard) ?: MockChessnutBoard()
@@ -157,6 +222,10 @@ class TrainingFacade(
     private val _gameActive = MutableStateFlow(false)
     val gameActive: StateFlow<Boolean> = _gameActive
 
+    /** Partida encerrada à mostra (ao vivo ou retomada); null durante uma partida ou antes da primeira. */
+    private val _gameOver = MutableStateFlow<GameOutcome?>(null)
+    val gameOver: StateFlow<GameOutcome?> = _gameOver
+
     /** Lances da partida atual em SAN, para a lista de lances. */
     private val _moves = MutableStateFlow<List<String>>(emptyList())
     val moves: StateFlow<List<String>> = _moves
@@ -190,8 +259,35 @@ class TrainingFacade(
         }
     }
 
+    /** Chessnut conectado e já mandando a posição. */
+    private val physicalReady: Boolean
+        get() = board !is MockChessnutBoard && board.connected.value && board.lastPlacement.value != null
+
+    /** Uma troca de tabuleiro por vez: abrir Jogar, nova partida, Chessnut conectando ou caindo. */
+    private val boardSwitch = Mutex()
+
+    /** Último estado visto do Chessnut; a observação só reage a mudanças. Escrito só pelo coletor. */
+    private var boardWasReady = physicalReady
+
+    /** Sem partida em andamento, os LEDs mostram o que falta para a posição inicial. */
+    private var guidingSetup = false
+    private var setupIncomplete = false
+
+    /** O Chessnut conectou com o motor pensando na tela: a partida passa para o tabuleiro quando a vez voltar. */
+    private var pendingBoardSwitch = false
+
     init {
         useBoard(board)
+        if (board !is MockChessnutBoard) {
+            scope.launch {
+                combine(board.connected, board.lastPlacement) { connected, raw -> connected && raw != null }
+                    .collect { ready ->
+                        if (ready == boardWasReady) return@collect
+                        boardWasReady = ready
+                        if (ready) onBoardReady() else onBoardLost()
+                    }
+            }
+        }
     }
 
     private var initialized = false
@@ -212,40 +308,33 @@ class TrainingFacade(
      * Retoma a última partida salva (chamado ao abrir Jogar; idempotente).
      * Sem sessão ou com sessão ilegível, deixa a posição inicial desenhada.
      */
-    suspend fun restoreLastSession() {
-        if (restoreAttempted || loop != null) return
+    suspend fun restoreLastSession() = boardSwitch.withLock {
+        if (restoreAttempted || loop != null) return@withLock
         restoreAttempted = true
         val session = sessions.load()
         if (session == null) {
             sessions.clear()
-            return
+            if (physicalReady) guideToStartingPosition()
+            return@withLock
         }
         val color = PlayerColor.valueOf(session.userColor)
         val orientation = runCatching { BoardOrientation.valueOf(session.orientation) }.getOrDefault(BoardOrientation.Normal)
-        val game = SessionRepository.replay(session) ?: return
+        val game = SessionRepository.replay(session) ?: return@withLock
         _userColor.value = color
         _orientation.value = orientation
         _fen.value = game.fen()
         _highlight.value = session.movesUci.lastOrNull()?.let(::highlightFromUci)
         currentOpponentElo = session.engineElo
-        val physicalReady = board !is MockChessnutBoard && board.connected.value && board.lastPlacement.value != null
         if (session.finished) {
-            screenBoard.connect()
-            useBoard(if (physicalReady) board else screenBoard)
-            screenBoard.setPlacementQuiet(displayPlacementFromFen())
-            _placement.value = displayPlacementFromFen()
+            // A posição final fica na tela mesmo com o Chessnut conectado; o tabuleiro físico vai para a próxima.
+            showOnScreen()
             _moves.value = sanList(session.movesUci)
             _gameActive.value = false
-            _prompt.value = "Última partida terminada (${session.result ?: "*"}). Comece uma nova pelo menu."
+            _gameOver.value = GameOutcome(session.result ?: "*", session.resultReason)
+            _prompt.value = "Última partida terminada (${session.result ?: "*"}). Escolha a cor e começamos outra."
             say(_prompt.value)
-            return
-        }
-        if (physicalReady) {
-            useBoard(board)
-        } else {
-            screenBoard.connect()
-            screenBoard.clearLeds()
-            useBoard(screenBoard)
+            if (physicalReady) guideToStartingPosition()
+            return@withLock
         }
         engine.setStatusListener { _prompt.value = it }
         try {
@@ -253,19 +342,106 @@ class TrainingFacade(
         } catch (error: Exception) {
             logError("Falha ao iniciar oponente na retomada", error)
             _prompt.value = error.message ?: "Não foi possível iniciar o oponente."
-            return
+            return@withLock
         }
         _gameActive.value = true
         say("Vamos continuar de onde paramos.")
-        loop = GameLoop(activeBoard, engine, color, opponentName = session.opponentName).also { gl ->
-            gl.onEvent { event -> handleEvent(event, gl, color) }
-            if (!gl.resume(session.movesUci, orientation)) {
-                gl.close()
-                loop = null
-                sessions.clear()
-                _gameActive.value = false
-            }
+        resumeOn(if (physicalReady) board else screenBoard, session, color, orientation)
+    }
+
+    /** Retoma a partida salva em [target] (Chessnut, que pede a arrumação pelos LEDs, ou a tela). */
+    private suspend fun resumeOn(
+        target: ChessnutBoard,
+        session: ActiveGameSession,
+        color: PlayerColor,
+        orientation: BoardOrientation,
+    ) {
+        guidingSetup = false
+        if (target === screenBoard) {
+            screenBoard.connect()
+            screenBoard.clearLeds()
         }
+        val gl = GameLoop(target, engine, color, opponentName = session.opponentName)
+        gl.onEvent { event -> handleEvent(event, gl, color) }
+        loop = gl
+        if (!gl.resume(session.movesUci, orientation)) {
+            gl.close()
+            loop = null
+            sessions.clear()
+            _gameActive.value = false
+        }
+        // Só agora a tela troca de tabuleiro: o laço novo já está ouvindo, nenhum toque se perde no meio.
+        useBoard(target)
+    }
+
+    /** Mostra a posição da partida (ou a inicial) no tabuleiro da tela. */
+    private suspend fun showOnScreen() {
+        screenBoard.connect()
+        useBoard(screenBoard)
+        screenBoard.setPlacementQuiet(displayPlacementFromFen())
+        _placement.value = displayPlacementFromFen()
+    }
+
+    private suspend fun onBoardReady() = boardSwitch.withLock {
+        val gl = loop
+        if (gl == null || gl.phase == GamePhase.GAME_OVER) {
+            guideToStartingPosition()
+            return@withLock
+        }
+        if (activeBoard === board) return@withLock
+        if (gl.phase == GamePhase.WAITING_ENGINE) {
+            pendingBoardSwitch = true
+            return@withLock
+        }
+        moveGameTo(board)
+    }
+
+    private suspend fun onBoardLost() = boardSwitch.withLock {
+        guidingSetup = false
+        pendingBoardSwitch = false
+        if (activeBoard !== board) return@withLock
+        val gl = loop
+        if (gl != null && gl.phase != GamePhase.GAME_OVER) {
+            say("O tabuleiro desconectou. Seguimos na tela: toque na peça e depois na casa.")
+            moveGameTo(screenBoard)
+        } else {
+            showOnScreen()
+        }
+    }
+
+    /** Passa a partida em andamento para [target], retomando do que está salvo (salvo a cada lance). */
+    private suspend fun moveGameTo(target: ChessnutBoard) {
+        val session = sessions.load()?.takeIf { !it.finished } ?: return
+        val orientation = runCatching { BoardOrientation.valueOf(session.orientation) }.getOrDefault(BoardOrientation.Normal)
+        loop?.close()
+        loop = null
+        resumeOn(target, session, PlayerColor.valueOf(session.userColor), orientation)
+    }
+
+    /**
+     * Sem partida em andamento e com o Chessnut conectado: acende as casas que faltam para a posição inicial
+     * (normal ou girada, a que o jogador estiver montando) e apaga conforme ele arruma.
+     */
+    private suspend fun guideToStartingPosition(intro: String = "Tabuleiro conectado.") {
+        val raw = board.lastPlacement.value ?: return
+        guidingSetup = true
+        setupIncomplete = false
+        board.setPlacementListener { placement -> updateSetupLeds(placement) }
+        board.startPositionStream()
+        val ready = detectStartingOrientation(raw) != null
+        say(
+            if (ready) "$intro Já está na posição inicial: escolha a cor e começamos."
+            else "$intro Arrume a posição inicial nas casas acesas e escolha a cor.",
+        )
+        updateSetupLeds(raw)
+    }
+
+    private suspend fun updateSetupLeds(raw: String) {
+        if (!guidingSetup) return
+        val missing = differingSquares(raw, nearestStartingPlacement(raw)).orEmpty()
+        if (missing.isEmpty()) board.clearLeds() else board.setLeds(missing)
+        if (missing.isEmpty() && setupIncomplete) say("Tudo pronto. Escolha a cor e começamos.")
+        setupIncomplete = missing.isNotEmpty()
     }
 
     private fun sanList(movesUci: List<String>): List<String> {
@@ -365,13 +541,22 @@ class TrainingFacade(
         loop?.close()
         loop = null
         engine.stop()
+        analysis.stop()
         board.disconnect()
     }
 
-    suspend fun startGame(userColor: PlayerColor) {
+    suspend fun startGame(userColor: PlayerColor) = boardSwitch.withLock {
+        val raw = board.lastPlacement.value
+        if (physicalReady && raw != null && detectStartingOrientation(raw) == null) {
+            // Com o Chessnut fora da posição inicial a partida não começa: os LEDs mostram o que arrumar.
+            guideToStartingPosition(intro = "Antes de começar,")
+            return@withLock
+        }
+        guidingSetup = false
+        pendingBoardSwitch = false
+        _gameOver.value = null
         _userColor.value = userColor
         _highlight.value = null
-        val physicalReady = board !is MockChessnutBoard && board.connected.value && board.lastPlacement.value != null
         if (physicalReady) {
             logInfo("Partida no Chessnut (posição=${board.lastPlacement.value})")
             useBoard(board)
@@ -396,6 +581,7 @@ class TrainingFacade(
         restoreAttempted = true
         sessions.clear()
         resetAnalyses()
+        movesUci.value = emptyList()
         engine.setStatusListener { _prompt.value = it }
         try {
             logInfo("Iniciando oponente: ${spec.kind} elo=${spec.elo} maia=${spec.maiaBin}")
@@ -405,7 +591,7 @@ class TrainingFacade(
             logError("Falha ao iniciar oponente", error)
             _prompt.value = error.message ?: "Não foi possível iniciar o oponente."
             _gameActive.value = false
-            return
+            return@withLock
         }
         currentOpponentElo = spec.elo
         val opponentName = if (spec.kind == EngineKind.HUMAN_MAIA) "Maia ${spec.maiaBin}" else "Stockfish ${spec.elo}"
@@ -475,7 +661,14 @@ class TrainingFacade(
         val snap = gl.snapshot()
         _moves.value = snap.movesSan
         _fen.value = snap.fen
+        movesUci.value = snap.movesUci
+        if (event.kind in ANALYSIS_EVENTS) syncAnalyses()
         if (event.kind in SAVE_EVENTS && snap.phase != app.chesstier.game.GamePhase.GAME_OVER) saveSession(gl)
+        // Depois de salvar: a troca para o Chessnut retoma da sessão, que já tem o lance do motor.
+        if (pendingBoardSwitch && snap.phase != GamePhase.WAITING_ENGINE) {
+            pendingBoardSwitch = false
+            scope.launch { onBoardReady() }
+        }
         val phase = PhaseDetector.detect(
             ChessGame.fromFen(snap.fen),
             snap.movesSan.size,
@@ -498,6 +691,7 @@ class TrainingFacade(
             }
             "resumed_finished" -> {
                 _gameActive.value = false
+                _gameOver.value = GameOutcome(gl.result ?: "*", gl.resultReason)
                 _prompt.value = event.detail["message"] ?: _prompt.value
             }
             "sync_needed" -> {
@@ -533,13 +727,11 @@ class TrainingFacade(
                 say(_prompt.value)
             }
             "user_move" -> {
-                analyseLastMove(snap.movesUci)
                 _highlight.value = event.detail["uci"]?.let(::highlightFromUci)
                 _prompt.value = "Lance ${event.detail["san"] ?: event.detail["uci"]} recebido. O oponente está pensando."
                 applyCoach(coach.liveCommentary(request))
             }
             "engine_move" -> {
-                analyseLastMove(snap.movesUci)
                 val from = event.detail["from"]
                 val to = event.detail["to"]
                 if (from != null && to != null) {
@@ -555,9 +747,12 @@ class TrainingFacade(
                 val pgn = gl.exportPgn(pgnDate())
                 val result = event.detail["result"].orEmpty()
                 val reason = event.detail["reason"].orEmpty()
+                _gameOver.value = GameOutcome(result.ifEmpty { "*" }, reason.ifEmpty { null })
                 _prompt.value = "Fim de partida: $result${if (reason.isNotEmpty()) " ($reason)" else ""}."
                 say(_prompt.value)
-                // Reaproveita as análises dos lances (motor de análise, não o oponente).
+                _gameActive.value = false
+                // A análise é assíncrona: espera as dos lances da partida antes de gravar e comentar.
+                awaitAnalyses(GAME_OVER_ANALYSIS_TIMEOUT_MS)
                 val gameAnalysis = _analyses.value.joinToString("\n") { it.summary() }
                 val review = coach.postGameReview(
                     pgn,
@@ -566,7 +761,6 @@ class TrainingFacade(
                 )
                 _coachPhase.value = CoachPhase.POST_GAME
                 say(review)
-                _gameActive.value = false
                 progress.addGame(
                     GameRecord(
                         id = "${currentTimeMillis()}-${Random.nextInt(0, 1_000_000)}",
@@ -593,6 +787,15 @@ class TrainingFacade(
     private companion object {
         const val MAX_FEED = 100
         val SAVE_EVENTS = setOf("ready", "your_turn", "user_move", "engine_move", "takeback", "resumed")
+
+        /** Eventos que mudam a lista de lances e pedem análise do que falta. */
+        val ANALYSIS_EVENTS = setOf("user_move", "engine_move", "takeback", "resumed")
+
+        /** Tentativas por lance quando o motor de análise falha. */
+        const val ANALYSIS_ATTEMPTS = 2
+
+        /** Quanto o fim de partida espera as análises antes de gravar o que houver. */
+        const val GAME_OVER_ANALYSIS_TIMEOUT_MS = 8_000L
     }
 
     private fun highlightFromUci(uci: String): MoveHighlight? {
