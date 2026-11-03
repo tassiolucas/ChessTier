@@ -42,6 +42,7 @@ import app.chesstier.chess.detectStartingOrientation
 import app.chesstier.engine.OPPONENT_ELO_MAX
 import app.chesstier.engine.PLAYER_ELO_MAX
 import app.chesstier.engine.opponentFor
+import app.chesstier.game.GameOutcome
 import app.chesstier.game.PlayerColor
 import kotlinx.coroutines.launch
 
@@ -63,6 +64,7 @@ fun PlayScreen(
     val link by facade.link.collectAsState()
     val battery by facade.battery.collectAsState()
     val gameActive by facade.gameActive.collectAsState()
+    val gameOver by facade.gameOver.collectAsState()
     val screenMode by facade.screenMode.collectAsState()
     val teaching by facade.teaching.collectAsState()
     val review by facade.review.collectAsState()
@@ -131,6 +133,7 @@ fun PlayScreen(
                                 link.deviceName ?: "Chessnut Go",
                                 battery?.let { "${it.percent}%" },
                             ).joinToString(" · ")
+                            gameOver != null -> "Partida encerrada"
                             screenMode -> "Jogando na tela"
                             else -> link.message
                         },
@@ -175,6 +178,10 @@ fun PlayScreen(
                 }
                 Spacer(Modifier.height(8.dp))
             }
+            gameOver?.let { outcome ->
+                GameOverBar(outcome, onNewGame = { color -> scope.launch { facade.startGame(color) } })
+                Spacer(Modifier.height(10.dp))
+            }
             ChessBoardView(
                 placement = rv?.placement?.let { p ->
                     if (orientation == app.chesstier.chess.BoardOrientation.Rotated) app.chesstier.chess.rotatePlacement180(p) else p
@@ -213,6 +220,31 @@ fun PlayScreen(
             Text("Bom jogo.", style = MaterialTheme.typography.bodyLarge)
             PaperButton("Começar", onIntroDismissed, Modifier.fillMaxWidth(), primary = true)
         }
+    }
+}
+
+/** Fim de partida à mostra: o resultado e a escolha de cor para a próxima, logo acima do tabuleiro. */
+@Composable
+private fun GameOverBar(outcome: GameOutcome, onNewGame: (PlayerColor) -> Unit) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            listOfNotNull("Partida encerrada", outcome.result, outcome.reason).joinToString(" · "),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        NewGameButtons("Nova de brancas", "Nova de pretas", onNewGame)
+    }
+}
+
+/** "De brancas" / "De pretas": a mesma escolha no menu e no fim de partida. */
+@Composable
+private fun NewGameButtons(
+    whiteLabel: String = "De brancas",
+    blackLabel: String = "De pretas",
+    onNewGame: (PlayerColor) -> Unit,
+) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        PaperButton(whiteLabel, { onNewGame(PlayerColor.WHITE) }, Modifier.weight(1f), primary = true)
+        PaperButton(blackLabel, { onNewGame(PlayerColor.BLACK) }, Modifier.weight(1f), primary = true)
     }
 }
 
@@ -263,14 +295,7 @@ private fun GameMenu(
     val link by facade.link.collectAsState()
     PaperDialog(title = "Menu", onDismiss = onDismiss) {
         Text("Nova partida", style = MaterialTheme.typography.titleMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            PaperButton("De brancas", {
-                onDismiss(); scope.launch { facade.startGame(PlayerColor.WHITE) }
-            }, Modifier.weight(1f), primary = true)
-            PaperButton("De pretas", {
-                onDismiss(); scope.launch { facade.startGame(PlayerColor.BLACK) }
-            }, Modifier.weight(1f), primary = true)
-        }
+        NewGameButtons { color -> onDismiss(); scope.launch { facade.startGame(color) } }
         EloSlider("Seu Elo", profile.estimatedRating, 0, PLAYER_ELO_MAX) {
             scope.launch { facade.setPlayerElo(it) }
         }
