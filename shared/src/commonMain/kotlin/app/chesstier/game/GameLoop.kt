@@ -95,6 +95,13 @@ class GameLoop(
 
     private val handlers = mutableListOf<suspend (GameEvent) -> Unit>()
 
+    /**
+     * Chamado antes de o oponente responder a um lance do jogador, com os lances até ali.
+     * Pode suspender (momento de ensino aberto). Retornar false desfaz o lance do jogador
+     * em vez de deixar o oponente jogar.
+     */
+    var beforeEngineReply: (suspend (List<String>) -> Boolean)? = null
+
     fun onEvent(handler: suspend (GameEvent) -> Unit) {
         handlers.add(handler)
     }
@@ -414,7 +421,33 @@ class GameLoop(
             announceGameOver()
             return
         }
+        replyAfterUserMove()
+    }
+
+    private suspend fun replyAfterUserMove() {
+        val gate = beforeEngineReply
+        if (gate != null) {
+            val moves = mutex.withLock { movesUci.toList() }
+            val proceed = try {
+                gate(moves)
+            } catch (error: kotlinx.coroutines.CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                true
+            }
+            if (closed) return
+            if (!proceed) {
+                undo(force = true)
+                return
+            }
+        }
         engineReply()
+    }
+
+    /** Acende casas (coordenadas do jogo) no tabuleiro físico, para mostrar uma ideia. */
+    suspend fun showSquares(squares: Set<String>) {
+        if (board is MockChessnutBoard) return
+        board.setLeds(squares.map(::toProtocol).toSet())
     }
 
     private suspend fun engineReply() {
@@ -483,10 +516,14 @@ class GameLoop(
      * Volta o último lance seu (e a resposta do oponente). No tabuleiro físico, os LEDs
      * mostram as casas a corrigir e a partida continua quando as peças voltarem.
      */
-    suspend fun takeBack(): Boolean {
+    suspend fun takeBack(): Boolean = undo(force = false)
+
+    /** [force]: desfaz mesmo esperando o oponente (momento de ensino antes da resposta). */
+    private suspend fun undo(force: Boolean): Boolean {
         val restored = mutex.withLock {
             val canUndo = phase == GamePhase.GAME_OVER ||
-                (phase == GamePhase.WAITING_USER && pendingEngineMove == null)
+                (phase == GamePhase.WAITING_USER && pendingEngineMove == null) ||
+                (force && pendingEngineMove == null)
             if (!canUndo || syncTarget != null) return false
             var undoneUserMove = false
             while (history.isNotEmpty()) {

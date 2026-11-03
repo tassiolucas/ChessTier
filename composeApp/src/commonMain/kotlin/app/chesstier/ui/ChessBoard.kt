@@ -97,6 +97,8 @@ fun ChessBoardView(
     checkSquare: String? = null,
     hintArrow: Pair<String, String>? = null,
     interaction: BoardInteraction? = null,
+    /** Setas de ensino (ameaça em vermelho, ideia/dica mais suaves), com entrada em fade. */
+    arrows: List<app.chesstier.coach.director.BoardArrow> = emptyList(),
 ) {
     val gamePlacement = remember(placement, orientation) {
         placement?.let { if (orientation == BoardOrientation.Rotated) rotatePlacement180(it) else it }
@@ -121,6 +123,11 @@ fun ChessBoardView(
     val previousGrid = remember { Ref<List<List<Char?>>?>(null) }
     val suppressSlide = remember { Ref<Pair<String, String>?>(null) }
     val highlightAlpha = remember { Animatable(0f) }
+    val arrowsProgress = remember { Animatable(0f) }
+    LaunchedEffect(arrows) {
+        arrowsProgress.snapTo(0f)
+        if (arrows.isNotEmpty()) arrowsProgress.animateTo(1f, tween(450))
+    }
 
     val currentGrid by rememberUpdatedState(grid)
     val currentInteraction by rememberUpdatedState(interaction)
@@ -372,6 +379,21 @@ fun ChessBoardView(
                     }
 
                     hintArrow?.let { (from, to) -> arrow(center(from), center(to), cell, theme.hint) }
+                    arrows.forEachIndexed { index, ar ->
+                        // Desenho progressivo: cada seta cresce da origem ao destino, uma depois da outra.
+                        val p = ((arrowsProgress.value * arrows.size) - index).coerceIn(0f, 1f)
+                        if (p > 0f) {
+                            val a = center(ar.from)
+                            val b = center(ar.to)
+                            val tip = Offset(a.x + (b.x - a.x) * p, a.y + (b.y - a.y) * p)
+                            val color = when (ar.style) {
+                                app.chesstier.coach.director.ArrowStyle.THREAT -> THREAT_ARROW
+                                app.chesstier.coach.director.ArrowStyle.HINT -> theme.hint
+                                app.chesstier.coach.director.ArrowStyle.IDEA -> IDEA_ARROW
+                            }
+                            arrow(a, tip, cell, color.copy(alpha = color.alpha * p))
+                        }
+                    }
 
                     // Peça voltando para a origem
                     returning?.let { (piece, _) -> drawPiece(pieceSet, piece, returnPos.value, cell) }
@@ -478,6 +500,9 @@ private fun screenOf(square: String, flip: Boolean): Pair<Int, Int> {
     val rank = square[1].digitToInt()
     return if (flip) (7 - file) to (rank - 1) else file to (8 - rank)
 }
+
+private val THREAT_ARROW = Color(0xD9B23A2E)
+private val IDEA_ARROW = Color(0x996B5B45)
 
 private fun DrawScope.arrow(a: Offset, b: Offset, cell: Float, color: Color) {
     val angle = atan2(b.y - a.y, b.x - a.x)
