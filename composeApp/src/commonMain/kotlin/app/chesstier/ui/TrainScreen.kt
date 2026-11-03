@@ -23,11 +23,13 @@ import app.chesstier.TrainingFacade
 @Composable
 fun TrainScreen(facade: TrainingFacade) {
     val games by facade.recentGames.collectAsState()
+    val book by facade.knowledge.collectAsState()
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         ScreenTitle("Treinar", "Exercícios tirados das suas próprias partidas")
+        KnowledgeCard(book)
         TrainCard(
             "Revise seus erros",
             "Volte às posições em que você errou e encontre o lance certo, com ${LocalCoach.current.withArticle} explicando a ideia.",
@@ -61,5 +63,48 @@ private fun TrainCard(title: String, body: String, status: String?) {
         }
         Text(body, style = MaterialTheme.typography.bodyMedium)
         status?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+    }
+}
+
+/** "Meu xadrez": tier atual e as trilhas de conhecimentos (#11). */
+@Composable
+private fun KnowledgeCard(book: app.chesstier.knowledge.KnowledgeBook) {
+    val tier = app.chesstier.knowledge.Tier.of(book)
+    val next = app.chesstier.knowledge.Tier.entries.getOrNull(tier.ordinal + 1)
+    PaperCard(Modifier.fillMaxWidth()) {
+        Text("MEU XADREZ", style = MaterialTheme.typography.labelSmall.copy(color = Paper.InkSoft))
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(tier.title, style = MaterialTheme.typography.displaySmall)
+            Spacer(Modifier.width(12.dp))
+            Text(
+                "${book.mastered.size} conhecimentos dominados" + (next?.let { " · próximo nível: ${it.title}" } ?: ""),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+        }
+        for (track in app.chesstier.knowledge.Track.entries) {
+            Text(track.title.uppercase(), style = MaterialTheme.typography.labelMedium.copy(color = Paper.Rust), modifier = Modifier.padding(top = 8.dp))
+            for (node in app.chesstier.knowledge.KnowledgeTree.nodes.filter { it.track == track }) {
+                val p = book.of(node.id)
+                val (label, color) = when (p.state) {
+                    app.chesstier.knowledge.KnowledgeState.LOCKED -> "bloqueado" to Paper.InkFaint
+                    app.chesstier.knowledge.KnowledgeState.PRESENTED -> "apresentado" to Paper.InkSoft
+                    app.chesstier.knowledge.KnowledgeState.PRACTICING -> "praticando ${p.gamesUsed}/${node.masteryRule.gamesToMaster}" to Paper.RustSoft
+                    app.chesstier.knowledge.KnowledgeState.MASTERED -> "dominado" to Paper.Sage
+                }
+                Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    StatusDot(color)
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        node.title,
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            color = if (p.state == app.chesstier.knowledge.KnowledgeState.LOCKED) Paper.InkFaint else Paper.Ink,
+                        ),
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(label, style = MaterialTheme.typography.labelSmall.copy(color = color))
+                }
+            }
+        }
     }
 }

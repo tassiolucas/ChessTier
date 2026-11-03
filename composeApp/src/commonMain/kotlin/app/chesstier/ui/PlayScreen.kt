@@ -215,6 +215,19 @@ fun PlayScreen(
         }
     }
 
+    val tierUp by facade.tierUp.collectAsState()
+    tierUp?.let { tier ->
+        // Comemoração do tier novo no fim da partida.
+        PaperDialog(title = "Novo nível!", onDismiss = { facade.dismissTierUp() }) {
+            Text(tier.title, style = MaterialTheme.typography.displaySmall.copy(color = Paper.Rust))
+            Text(
+                "Seus conhecimentos dominados levaram você ao nível ${tier.title}. Veja a árvore em Treinar.",
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            PaperButton("Continuar", { facade.dismissTierUp() }, Modifier.fillMaxWidth(), primary = true)
+        }
+    }
+
     glossaryTerm?.let { term ->
         Glossary.find(term)?.let { entry ->
             GlossaryCard(

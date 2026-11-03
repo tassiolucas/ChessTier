@@ -115,6 +115,8 @@ object StatsUpdater {
 data class CoachMemory(
     val recurring: List<Concept> = emptyList(),
     val gamesCounted: Int = 0,
+    /** Próximo conhecimento a apresentar: (título, conceito que o representa). */
+    val introduce: Pair<String, Concept>? = null,
 ) {
     /** Dado suficiente para escolher um foco de sessão. */
     val focus: Concept? get() = recurring.firstOrNull()?.takeIf { gamesCounted >= 3 }
