@@ -3,6 +3,7 @@ package app.chesstier.sim
 import app.chesstier.TrainingFacade
 import app.chesstier.analysis.AnalysisEngine
 import app.chesstier.analysis.MoveAnalysis
+import app.chesstier.coach.director.UtteranceSpec
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.board.SimulatedChessnutBoard
 import app.chesstier.chess.ChessGame
@@ -115,6 +116,10 @@ class Simulacao internal constructor(
     val partidaAtiva: Boolean get() = facade.gameActive.value
     /** Análise de cada lance da partida, na ordem (índice = lance - 1). */
     val analises: List<MoveAnalysis> get() = facade.analyses.value
+
+    /** Falas decididas pelo diretor (#5), na ordem. */
+    private val _falas = ConcurrentLinkedQueue<UtteranceSpec>()
+    val falas: List<UtteranceSpec> get() = _falas.toList()
 
     /** Tipos de evento da partida, na ordem em que chegaram. */
     private val tiposDeEvento = ConcurrentLinkedQueue<String>()
@@ -243,6 +248,13 @@ class Simulacao internal constructor(
             f.analyses.collect { lista ->
                 lista.map { it.summary() }.filter { it !in vistas }.forEach { registrar("análise", it) }
                 vistas = lista.mapTo(mutableSetOf()) { it.summary() }
+            }
+        }
+        observadores.launch(start = CoroutineStart.UNDISPATCHED) {
+            f.utterances.collect { u ->
+                _falas += u
+                val lance = u.insight?.let { "${it.ply}. ${it.san} " }.orEmpty()
+                registrar("diretor", "$lance${u.intent}${u.focus?.let { " · ${it.concept.id}" }.orEmpty()}${if (u.addressByName) " · pelo nome" else ""}")
             }
         }
         observarEstado(f.gameOver) { fim -> fim?.let { registrar("fim", listOfNotNull(it.result, it.reason).joinToString(" · ")) } }

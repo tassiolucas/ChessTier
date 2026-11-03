@@ -6,6 +6,13 @@ import app.chesstier.analysis.MaterialAnalysisEngine
 import app.chesstier.analysis.MoveAnalysis
 import app.chesstier.analysis.platformAnalysisEngine
 import app.chesstier.insight.InsightBuilder
+import app.chesstier.coach.CoachPersonas
+import app.chesstier.coach.director.BasicCoachWriter
+import app.chesstier.coach.director.CoachDirector
+import app.chesstier.coach.director.CoachWriter
+import app.chesstier.coach.director.UtteranceSpec
+import app.chesstier.coach.director.WriterContext
+import kotlinx.coroutines.channels.Channel
 import app.chesstier.insight.MoveInsight
 import app.chesstier.board.BatteryInfo
 import app.chesstier.board.BoardLink
@@ -45,7 +52,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -78,7 +84,30 @@ class TrainingFacade(
     private val sessions: SessionRepository = SessionRepository(),
     /** Motor só de análise; null = Stockfish da plataforma ou, sem binário, material. */
     analyst: AnalysisEngine? = null,
+    /** Redator das falas (templates offline por padrão; LLM na #16). */
+    private val writer: CoachWriter = BasicCoachWriter(),
 ) {
+    private var director = CoachDirector(CoachPersonas.Lia.voice)
+
+    /** Cada fala decidida pelo diretor (para voz, momento de ensino e testes). */
+    val utterances: SharedFlow<UtteranceSpec> = MutableSharedFlow(extraBufferCapacity = 16)
+
+    private fun newDirector() {
+        director = CoachDirector(CoachPersonas.byId(_profile.value.coachId).voice)
+    }
+
+    private suspend fun speak(spec: UtteranceSpec?) {
+        spec ?: return
+        (utterances as MutableSharedFlow).emit(spec)
+        val ctx = WriterContext(
+            playerName = _profile.value.name,
+            coach = CoachPersonas.byId(_profile.value.coachId),
+            recent = _coachFeed.value.take(10),
+        )
+        val text = runCatching { writer.write(spec, ctx) }.onFailure { logError("Falha no redator", it) }.getOrNull()
+        if (!text.isNullOrBlank()) say(text)
+    }
+
     private val analysis = AnalysisQueue(analyst ?: platformAnalysisEngine() ?: MaterialAnalysisEngine())
 
     /** Análise de cada lance da partida atual, na ordem dos lances (índice = ply - 1). */
@@ -109,6 +138,9 @@ class TrainingFacade(
     private val analysisRequested = MutableStateFlow(0)
     private val analysisCompleted = MutableStateFlow(0)
 
+    /** Último lance comentado pelo diretor de fala (#5); só lances mais novos viram fala. */
+    @Volatile private var lastSpokenPly = 0
+
     init {
         scope.launch {
             for (ignored in analysisTrigger) {
@@ -128,18 +160,21 @@ class TrainingFacade(
     /** Descarta análises em andamento e as dos lances depois de [keepPlies] (takeback, nova partida). */
     private fun resetAnalyses(keepPlies: Int = 0) {
         analysis.invalidate()
+        lastSpokenPly = minOf(lastSpokenPly, keepPlies)
         _analyses.value = _analyses.value.filter { it.ply <= keepPlies }
         _insights.value = _insights.value.filter { it.ply <= keepPlies }
     }
 
     /**
-     * Do lance mais novo para o mais velho (o coach precisa primeiro do que acabou de ser jogado),
-     * analisa cada lance que ainda não tem análise. Falha do motor é tentada de novo.
+     * Analisa cada lance que ainda não tem análise, começando pelos dois mais novos (o coach precisa deles primeiro). Falha do motor é tentada de novo.
      * Se a partida mudar no meio, desiste: já há outra passada pedida.
      */
     private suspend fun catchUpAnalyses() {
         val moves = movesUci.value
-        for (ply in moves.size downTo 1) {
+        // Os dois lances mais novos (o seu e a resposta) em ordem, para o coach comentar na ordem do jogo;
+        // depois os mais velhos, do mais novo para o mais antigo (retomada, takeback).
+        val recent = listOf(moves.size - 1, moves.size).filter { it >= 1 }
+        for (ply in recent + (moves.size - 2 downTo 1)) {
             if (_analyses.value.any { it.ply == ply && it.isFor(moves) }) continue
             for (attempt in 1..ANALYSIS_ATTEMPTS) {
                 if (movesUci.value != moves) return
@@ -172,6 +207,10 @@ class TrainingFacade(
         logInfo("Conceitos ${insight.ply}. ${insight.san}: ${insight.concepts.joinToString { it.concept.id }}" +
             (if (insight.missed.isNotEmpty()) " | faltou: ${insight.missed.joinToString { it.concept.id }}" else ""))
         (moveInsight as MutableSharedFlow).emit(insight)
+        // O diretor fala do lance mais novo; análises que chegam atrasadas (retomada, fila) não viram fala fora de ordem.
+        if (insight.ply <= lastSpokenPly || !result.isFor(movesUci.value)) return
+        lastSpokenPly = insight.ply
+        speak(director.onMove(insight))
     }
 
     /** Espera as análises de todos os lances atuais, ou o trabalhador ficar ocioso (motor quebrado), ou o tempo. */
@@ -345,7 +384,8 @@ class TrainingFacade(
             return@withLock
         }
         _gameActive.value = true
-        say("Vamos continuar de onde paramos.")
+        newDirector()
+        speak(director.onGameStart(resumed = true))
         resumeOn(if (physicalReady) board else screenBoard, session, color, orientation)
     }
 
@@ -709,9 +749,9 @@ class TrainingFacade(
                 _highlight.value = _highlight.value?.copy(awaitingBoard = false)
                 _prompt.value = event.detail["message"] ?: "Sua vez."
                 if (event.kind == "ready") {
-                    val start = coach.liveCommentary(request)
-                    _coachPhase.value = CoachPhase.valueOf(start.phase)
-                    say(start.text)
+                    _coachPhase.value = phase
+                    newDirector()
+                    speak(director.onGameStart(resumed = false))
                 }
             }
             "takeback" -> {
@@ -720,7 +760,7 @@ class TrainingFacade(
                 _gameActive.value = true
                 _prompt.value = event.detail["message"] ?: "Lance desfeito."
                 say(_prompt.value)
-                say("Tudo bem voltar. Pense de novo: o que o seu lance deixava desprotegido?")
+                speak(director.onTakeback())
             }
             "placement_unrecognized", "wrong_turn", "engine_move_mismatch" -> {
                 _prompt.value = event.detail["message"] ?: "Confira a posição no tabuleiro."
@@ -729,7 +769,7 @@ class TrainingFacade(
             "user_move" -> {
                 _highlight.value = event.detail["uci"]?.let(::highlightFromUci)
                 _prompt.value = "Lance ${event.detail["san"] ?: event.detail["uci"]} recebido. O oponente está pensando."
-                applyCoach(coach.liveCommentary(request))
+                _coachPhase.value = phase
             }
             "engine_move" -> {
                 val from = event.detail["from"]
@@ -738,7 +778,7 @@ class TrainingFacade(
                     _highlight.value = MoveHighlight(from, to, awaitingBoard = !_screenMode.value)
                 }
                 _prompt.value = event.detail["message"] ?: "Mova a peça indicada."
-                applyCoach(coach.liveCommentary(request))
+                _coachPhase.value = phase
                 if (!_screenMode.value) say(_prompt.value)
             }
             "game_over" -> {
@@ -750,6 +790,7 @@ class TrainingFacade(
                 _gameOver.value = GameOutcome(result.ifEmpty { "*" }, reason.ifEmpty { null })
                 _prompt.value = "Fim de partida: $result${if (reason.isNotEmpty()) " ($reason)" else ""}."
                 say(_prompt.value)
+                speak(director.onGameOver(app.chesstier.data.playerScore(result, userColor.name.lowercase()), reason))
                 _gameActive.value = false
                 // A análise é assíncrona: espera as dos lances da partida antes de gravar e comentar.
                 awaitAnalyses(GAME_OVER_ANALYSIS_TIMEOUT_MS)
