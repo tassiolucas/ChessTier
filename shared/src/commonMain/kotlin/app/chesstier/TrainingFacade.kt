@@ -220,8 +220,12 @@ class TrainingFacade(
     private suspend fun awaitAnalyses(timeoutMs: Long) {
         val moves = movesUci.value
         withTimeoutOrNull(timeoutMs) {
-            combine(_analyses, analysisRequested, analysisCompleted) { list, requested, completed ->
-                moves.indices.all { i -> list.any { it.ply == i + 1 && it.isFor(moves) } } || completed >= requested
+            // Os conceitos saem logo depois de cada análise: espera os dois, senão a memória (#12) perde o último lance.
+            combine(_analyses, _insights, analysisRequested, analysisCompleted) { list, insights, requested, completed ->
+                val all = moves.indices.all { i ->
+                    list.any { it.ply == i + 1 && it.isFor(moves) } && insights.any { it.ply == i + 1 }
+                }
+                all || completed >= requested
             }.first { it }
         }
     }
