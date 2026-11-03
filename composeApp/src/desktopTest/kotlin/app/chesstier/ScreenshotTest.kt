@@ -27,6 +27,7 @@ import app.chesstier.ui.SpeechBubble
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import java.io.File
+import org.jetbrains.skia.EncodedImageFormat
 import kotlin.test.Test
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
