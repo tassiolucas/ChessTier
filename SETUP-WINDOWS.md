@@ -52,3 +52,12 @@ Navegador: http://127.0.0.1:8765
 ## 6. Trabalhar com o Cursor nesta pasta
 
 Depois do clone, no Cursor: **File → Open Folder** → a pasta `ChessTier` e continue pedindo alterações no chat (modo Agent).
+
+## Firebase (issue #13)
+
+O app roda sem Firebase. Para ligar:
+
+1. No console do Firebase, crie o projeto **ChessTier** (plano Spark) e registre o app Android `app.chesstier` com o SHA-1/SHA-256 de debug (`./gradlew :composeApp:signingReport`).
+2. Baixe o `google-services.json` e coloque em `composeApp/google-services.json` (fica fora do Git).
+3. CI: crie o secret `GOOGLE_SERVICES_JSON` com o arquivo em base64 (`[Convert]::ToBase64String([IO.File]::ReadAllBytes("composeApp\google-services.json"))` no PowerShell). Os workflows decodificam o secret antes do build.
+4. Remote Config: crie o parâmetro `config_test` com qualquer valor; o log mostra `Remote Config: config_test=…` ao abrir o app.

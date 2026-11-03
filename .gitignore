@@ -17,5 +17,8 @@ dist/
 build/
 .adb-loop/
 
+# Firebase: configs do projeto ficam fora do Git (CI usa secrets)
+composeApp/google-services.json
+iosApp/**/GoogleService-Info.plist
 # Worktrees temporárias de agentes
 .claude/worktrees/
