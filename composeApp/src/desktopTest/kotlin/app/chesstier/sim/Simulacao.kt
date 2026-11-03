@@ -52,6 +52,8 @@ fun simular(
     sessaoSalva: ActiveGameSession? = null,
     oponente: List<String> = emptyList(),
     defeitoConhecido: String? = null,
+    /** Motor de análise; null = o da plataforma (no desktop, o de material). */
+    analista: AnalysisEngine? = null,
     roteiro: suspend Simulacao.() -> Unit,
 ): Unit = runBlocking {
     val pasta = File("build/simulador/$nome").apply {
