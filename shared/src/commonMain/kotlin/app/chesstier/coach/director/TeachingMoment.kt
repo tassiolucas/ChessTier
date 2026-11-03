@@ -1,0 +1,80 @@
+package app.chesstier.coach.director
+
+import app.chesstier.chess.ChessGame
+import app.chesstier.chess.Move
+import app.chesstier.insight.Concept
+import app.chesstier.insight.MoveInsight
+import app.chesstier.insight.PieceType
+
+enum class ArrowStyle { THREAT, HINT, IDEA }
+
+data class BoardArrow(val from: String, val to: String, val style: ArrowStyle)
+
+enum class TeachingChoice { CONTINUE, TAKEBACK }
+
+/** Quando mostrar o momento de ensino (configuração do jogador). */
+enum class TeachMode(val id: String, val label: String) {
+    ALWAYS("always", "Sempre"),
+    BLUNDERS("blunders", "Só erros graves"),
+    NEVER("never", "Nunca");
+
+    companion object {
+        fun byId(id: String?): TeachMode = entries.firstOrNull { it.id == id } ?: ALWAYS
+    }
+}
+
+/** Pausa depois de um erro: pergunta, seta da punição, explicação e duas escolhas. */
+data class TeachingMoment(
+    val ply: Int,
+    val question: String,
+    val explanation: String,
+    val arrows: List<BoardArrow>,
+    val options: List<Pair<TeachingChoice, String>> = listOf(
+        TeachingChoice.CONTINUE to "Seguir jogando",
+        TeachingChoice.TAKEBACK to "Voltar meu lance",
+    ),
+)
+
+object TeachingMoments {
+    /**
+     * Monta o momento a partir do lance errado. [fenAfter] é a posição depois do erro
+     * (vez do oponente), de onde sai a refutação. null se não houver refutação jogável.
+     */
+    fun build(insight: MoveInsight, fenAfter: String, question: String): TeachingMoment? {
+        val line = insight.refutation?.takeIf { it.isNotEmpty() } ?: return null
+        val game = runCatching { ChessGame.fromFen(fenAfter) }.getOrNull() ?: return null
+        val arrows = mutableListOf<BoardArrow>()
+        val sans = mutableListOf<String>()
+        val replay = game.copy()
+        for ((i, uci) in line.take(2).withIndex()) {
+            val move = Move.fromUci(uci) ?: break
+            if (!replay.isLegal(move)) break
+            sans += replay.san(move)
+            arrows += BoardArrow(move.from, move.to, if (i == 0) ArrowStyle.THREAT else ArrowStyle.IDEA)
+            replay.applyMove(move)
+        }
+        if (arrows.isEmpty()) return null
+        val first = Move.fromUci(line.first())!!
+        val captured = game.pieceAt(first.to)?.let { PieceType.of(it) }
+        val hangs = insight.concepts.firstOrNull { it.concept == Concept.HANGS_PIECE }
+        val explanation = when {
+            captured != null && hangs != null && hangs.squares.firstOrNull() == first.to ->
+                "Com ${sans[0]}, eu capturo ${article(captured)} que ficou sem defesa em ${first.to}."
+            captured != null -> "Com ${sans[0]}, eu ganho ${article(captured)} em ${first.to}."
+            game.copy().also { it.applyMove(first) }.isCheckmate() ->
+                "Com ${sans[0]}, é xeque-mate."
+            sans.size > 1 -> "Eu respondo ${sans[0]} e depois ${sans[1]}, e sua posição fica difícil."
+            else -> "Eu respondo ${sans[0]} e sua posição fica difícil."
+        }
+        return TeachingMoment(insight.ply, question, explanation, arrows)
+    }
+
+    private fun article(p: PieceType): String = when (p) {
+        PieceType.PAWN -> "o peão"
+        PieceType.KNIGHT -> "o cavalo"
+        PieceType.BISHOP -> "o bispo"
+        PieceType.ROOK -> "a torre"
+        PieceType.QUEEN -> "a dama"
+        PieceType.KING -> "o rei"
+    }
+}
