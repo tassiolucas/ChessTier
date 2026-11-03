@@ -1,0 +1,44 @@
+package app.chesstier.sim
+
+import app.chesstier.game.PlayerColor
+import kotlin.test.Test
+
+/** Revisão pós-partida da #17: resumo cita o lance decisivo, navegação pelos momentos e partida antiga revista. */
+class CenariosRevisaoTest {
+
+    @Test
+    fun revisaoDoMateDoLouco() = simular(
+        "revisao-mate-do-louco",
+        oponente = listOf("e7e5", "d8h4"),
+    ) {
+        abrirJogar()
+        novaPartida(PlayerColor.WHITE)
+        tocar("f2f3")
+        esperar("e5") { lances.size == 2 }
+        tocar("g2g4")
+        esperar("mate") { facade.gameOver.value?.result == "0-1" }
+        esperar("revisão pronta", timeoutMs = 15_000) { facade.lastReview.value != null }
+        val revisao = facade.lastReview.value!!
+        nota("resumo: ${revisao.summary}")
+        nota("momentos: ${revisao.moments.joinToString { "${it.ply}. ${it.san} ${it.quality}" }}")
+        conferir("o lance decisivo (g4??) está entre os momentos-chave") { revisao.moments.any { it.san == "g4" && it.byPlayer } }
+        conferir("o resumo cita g4") { "g4" in revisao.summary }
+        print("fim-com-resumo")
+        conferir("abre a revisão") { facade.openReview() }
+        esperar("revisão no primeiro momento") { facade.review.value?.index == 0 }
+        print("revisao-momento-1")
+        if (revisao.moments.size > 1) {
+            facade.reviewStep(+1)
+            esperar("avança para o próximo momento") { facade.review.value?.index == 1 }
+            facade.reviewStep(-1)
+            esperar("volta") { facade.review.value?.index == 0 }
+        }
+        facade.closeReview()
+        esperar("fecha a revisão") { facade.review.value == null }
+
+        val antiga = facade.recentGames.value.first()
+        conferir("a partida do histórico também abre a revisão") { facade.openReview(antiga) }
+        esperar("revisão da partida antiga") { facade.review.value?.review?.moments?.any { it.san == "g4" } == true }
+        print("revisao-do-historico")
+    }
+}
