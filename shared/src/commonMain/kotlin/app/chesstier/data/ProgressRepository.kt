@@ -19,6 +19,10 @@ interface ProgressRepository {
     /** Estatísticas por conceito/abertura entre partidas (#12). */
     suspend fun getStats(): app.chesstier.memory.PlayerStats = app.chesstier.memory.PlayerStats()
     suspend fun saveStats(stats: app.chesstier.memory.PlayerStats) {}
+
+    /** Estado de cada conhecimento da árvore (#11). */
+    suspend fun getKnowledge(): app.chesstier.knowledge.KnowledgeBook = app.chesstier.knowledge.KnowledgeBook()
+    suspend fun saveKnowledge(book: app.chesstier.knowledge.KnowledgeBook) {}
 }
 
 @Serializable
@@ -70,6 +74,16 @@ class LocalProgressRepository(
 
     override suspend fun getStats(): app.chesstier.memory.PlayerStats = mutex.withLock { stats }
 
+    private var knowledge: app.chesstier.knowledge.KnowledgeBook =
+        load(KEY_KNOWLEDGE, app.chesstier.knowledge.KnowledgeBook.serializer()) ?: app.chesstier.knowledge.KnowledgeBook()
+
+    override suspend fun getKnowledge(): app.chesstier.knowledge.KnowledgeBook = mutex.withLock { knowledge }
+
+    override suspend fun saveKnowledge(book: app.chesstier.knowledge.KnowledgeBook) = mutex.withLock {
+        knowledge = book
+        store.putString(KEY_KNOWLEDGE, json.encodeToString(app.chesstier.knowledge.KnowledgeBook.serializer(), book))
+    }
+
     override suspend fun saveStats(stats: app.chesstier.memory.PlayerStats) = mutex.withLock {
         this.stats = stats
         store.putString(KEY_STATS, json.encodeToString(app.chesstier.memory.PlayerStats.serializer(), stats))
@@ -83,6 +97,7 @@ class LocalProgressRepository(
         const val KEY_GAMES = "games.v1"
         const val KEY_NOTES = "notes.v1"
         const val KEY_STATS = "stats.v1"
+        const val KEY_KNOWLEDGE = "knowledge.v1"
     }
 }
 

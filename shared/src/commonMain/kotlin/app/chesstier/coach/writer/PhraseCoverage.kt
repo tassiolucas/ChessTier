@@ -39,6 +39,14 @@ object PhraseCoverage {
             Intent.START, Intent.RESUME, Intent.TAKEBACK,
         )) add(i to PhraseBank.GENERIC)
         for (r in TemplateWriter.GAME_RESULTS) add(Intent.GAME_OVER to r)
+        // Árvore de conhecimentos (#11): cada conceito que representa um nó.
+        for (lead in app.chesstier.knowledge.KnowledgeTree.nodes.mapNotNull { it.lead }.distinct()) {
+            add(Intent.INTRODUCE_KNOWLEDGE to lead.name)
+            add(Intent.KNOWLEDGE_MASTERED to lead.name)
+        }
+        add(Intent.INTRODUCE_KNOWLEDGE to PhraseBank.GENERIC)
+        add(Intent.KNOWLEDGE_MASTERED to PhraseBank.GENERIC)
+        add(Intent.TIER_UP to PhraseBank.GENERIC)
         // Memória entre partidas (#12): erros recorrentes, evolução e foco da sessão.
         for (i in listOf(Intent.RECURRING_MISTAKE, Intent.IMPROVEMENT, Intent.SESSION_FOCUS)) {
             for (c in app.chesstier.memory.NEGATIVE_CONCEPTS) add(i to c.name)

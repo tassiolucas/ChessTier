@@ -53,6 +53,9 @@ class BasicCoachWriter : CoachWriter {
             Intent.RECURRING_MISTAKE -> "De novo: ${concept?.displayName?.lowercase() ?: "o mesmo erro"}. Vamos prestar atenção nisso."
             Intent.IMPROVEMENT -> "${spec.detail ?: "Algumas"} partidas seguidas sem esse erro: ${concept?.displayName?.lowercase()}. Evolução!"
             Intent.SESSION_FOCUS -> "Hoje o foco é: ${concept?.displayName?.lowercase() ?: "jogar com calma"}."
+            Intent.INTRODUCE_KNOWLEDGE -> "Assunto novo para hoje: ${spec.detail ?: concept?.displayName?.lowercase()}."
+            Intent.KNOWLEDGE_MASTERED -> "Conhecimento dominado: ${spec.detail ?: concept?.displayName?.lowercase()}!"
+            Intent.TIER_UP -> "Você subiu de nível: agora é ${spec.detail}!"
         } ?: return null
         return name + if (name.isNotEmpty()) text.replaceFirstChar { it.lowercase() } else text
     }

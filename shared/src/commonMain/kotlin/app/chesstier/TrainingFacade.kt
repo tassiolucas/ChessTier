@@ -111,6 +111,23 @@ class TrainingFacade(
     /** O que o coach lembra do jogador entre partidas (#12). */
     private var memory = app.chesstier.memory.CoachMemory()
 
+    /** Árvore de conhecimentos do jogador e tier atual (#11). */
+    private val _knowledge = MutableStateFlow(app.chesstier.knowledge.KnowledgeBook())
+    val knowledge: StateFlow<app.chesstier.knowledge.KnowledgeBook> = _knowledge
+
+    /** Tier novo conquistado na última partida (a UI comemora e limpa com [dismissTierUp]). */
+    private val _tierUp = MutableStateFlow<app.chesstier.knowledge.Tier?>(null)
+    val tierUp: StateFlow<app.chesstier.knowledge.Tier?> = _tierUp
+    fun dismissTierUp() { _tierUp.value = null }
+
+    /** Conhecimentos apresentados pelo coach nesta partida. */
+    private val presentedThisGame = mutableSetOf<String>()
+
+    private fun buildMemory(stats: app.chesstier.memory.PlayerStats): app.chesstier.memory.CoachMemory {
+        val next = app.chesstier.knowledge.MasteryEngine.nextToPresent(_knowledge.value)
+        return app.chesstier.memory.CoachMemory.from(stats).copy(introduce = next?.lead?.let { next.title to it })
+    }
+
     private fun newDirector() {
         director = CoachDirector(CoachPersonas.byId(_profile.value.coachId).voice).also { it.setMemory(memory) }
     }
@@ -118,6 +135,9 @@ class TrainingFacade(
     private suspend fun speak(spec: UtteranceSpec?) {
         spec ?: return
         (utterances as MutableSharedFlow).emit(spec)
+        if (spec.intent == app.chesstier.coach.director.Intent.INTRODUCE_KNOWLEDGE) {
+            app.chesstier.knowledge.KnowledgeTree.nodes.firstOrNull { it.title == spec.detail }?.let { presentedThisGame += it.id }
+        }
         val ctx = WriterContext(
             playerName = _profile.value.name,
             coach = CoachPersonas.byId(_profile.value.coachId),
@@ -652,7 +672,8 @@ class TrainingFacade(
         initialized = true
         val p = progress.getProfile()
         _profile.value = p
-        memory = app.chesstier.memory.CoachMemory.from(progress.getStats())
+        _knowledge.value = progress.getKnowledge()
+        memory = buildMemory(progress.getStats())
         _recentGames.value = progress.recentGames(20)
         say(
             if (p.gamesPlayed == 0) {
@@ -730,6 +751,7 @@ class TrainingFacade(
         guidingSetup = false
         pendingBoardSwitch = false
         _gameOver.value = null
+        presentedThisGame.clear()
         _review.value = null
         _userColor.value = userColor
         _highlight.value = null
@@ -967,7 +989,19 @@ class TrainingFacade(
                     app.chesstier.data.playerScore(result, userColor.name.lowercase()), isoTimestamp(),
                 )
                 progress.saveStats(update.stats)
-                memory = app.chesstier.memory.CoachMemory.from(update.stats)
+                // Árvore de conhecimentos: domínio, apresentados nesta partida e tier.
+                val mastery = app.chesstier.knowledge.MasteryEngine.applyGame(_knowledge.value, _insights.value, presentedThisGame.toSet(), isoTimestamp())
+                presentedThisGame.clear()
+                _knowledge.value = mastery.book
+                progress.saveKnowledge(mastery.book)
+                memory = buildMemory(update.stats)
+                mastery.events.filterIsInstance<app.chesstier.knowledge.KnowledgeEvent.Mastered>().firstOrNull()?.let { ev ->
+                    ev.node.lead?.let { speak(director.onMastered(it, ev.node.title)) }
+                }
+                mastery.events.filterIsInstance<app.chesstier.knowledge.KnowledgeEvent.TierUp>().lastOrNull()?.let {
+                    _tierUp.value = it.to
+                    speak(director.onTierUp(it.to.title))
+                }
                 progress.saveProfile(
                     progress.getProfile().copy(recurringMistakes = app.chesstier.memory.StatsUpdater.recurring(update.stats).map { it.id }),
                 )
