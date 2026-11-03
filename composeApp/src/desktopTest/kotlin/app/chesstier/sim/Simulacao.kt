@@ -3,6 +3,7 @@ package app.chesstier.sim
 import app.chesstier.TrainingFacade
 import app.chesstier.analysis.AnalysisEngine
 import app.chesstier.analysis.MoveAnalysis
+import app.chesstier.coach.director.TeachMode
 import app.chesstier.coach.director.UtteranceSpec
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.board.SimulatedChessnutBoard
@@ -55,6 +56,8 @@ fun simular(
     defeitoConhecido: String? = null,
     /** Motor de análise; null = o da plataforma (no desktop, o de material). */
     analista: AnalysisEngine? = null,
+    /** Liga o momento de ensino (#7). Desligado por padrão: com ele, um erro grave segura o oponente até a escolha. */
+    momentoDeEnsino: Boolean = false,
     roteiro: suspend Simulacao.() -> Unit,
 ): Unit = runBlocking {
     val pasta = File("build/simulador/$nome").apply {
@@ -69,6 +72,7 @@ fun simular(
         sessions = sessions,
         analyst = analista,
     )
+    if (!momentoDeEnsino) facade.setTeachMode(TeachMode.NEVER)
     val sim = Simulacao(nome, chessnut, facade, pasta)
     sim.observar()
     var erro: Throwable? = null

@@ -25,7 +25,7 @@ class CenariosEnsinoTest {
     }
 
     @Test
-    fun voltarMeuLance() = simular("ensino-voltar-meu-lance", oponente = ateOErro + listOf("b7b6")) {
+    fun voltarMeuLance() = simular("ensino-voltar-meu-lance", momentoDeEnsino = true, oponente = ateOErro + listOf("b7b6")) {
         jogarAteOErroNaTela()
         esperar("abre o momento de ensino", timeoutMs = 10_000) { facade.teaching.value != null }
         val momento = facade.teaching.value!!
@@ -42,7 +42,7 @@ class CenariosEnsinoTest {
     }
 
     @Test
-    fun seguirJogando() = simular("ensino-seguir-jogando", oponente = ateOErro + listOf("h8h7")) {
+    fun seguirJogando() = simular("ensino-seguir-jogando", momentoDeEnsino = true, oponente = ateOErro + listOf("h8h7")) {
         jogarAteOErroNaTela()
         esperar("abre o momento de ensino", timeoutMs = 10_000) { facade.teaching.value != null }
         facade.resolveTeaching(TeachingChoice.CONTINUE)
@@ -52,6 +52,7 @@ class CenariosEnsinoTest {
     @Test
     fun voltarMeuLanceNoChessnut() = simular(
         "ensino-voltar-no-chessnut",
+        momentoDeEnsino = true,
         chessnut = SimulatedChessnutBoard(placement = INICIAL),
         oponente = ateOErro + listOf("b7b6"),
     ) {
@@ -74,7 +75,7 @@ class CenariosEnsinoTest {
     }
 
     @Test
-    fun modoNuncaDesliga() = simular("ensino-modo-nunca", oponente = ateOErro + listOf("h8h7")) {
+    fun modoNuncaDesliga() = simular("ensino-modo-nunca", momentoDeEnsino = true, oponente = ateOErro + listOf("h8h7")) {
         facade.setTeachMode(TeachMode.NEVER)
         jogarAteOErroNaTela()
         esperar("o oponente responde direto") { lances.lastOrNull() == "Rxh7" }
