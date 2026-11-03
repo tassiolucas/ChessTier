@@ -22,7 +22,7 @@ class CenariosRedatorTest {
         pausa(500)
         // O feed é mais novo primeiro; as falas do coach na ordem em que saíram.
         val feed = facade.coachFeed.value.reversed()
-        val repetidas = feed.windowed(10, partial = true).flatMap { janela ->
+        val repetidas = feed.windowed(10, partialWindows = true).flatMap { janela ->
             janela.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
         }.toSet()
         nota("falas repetidas numa janela de 10: $repetidas")
