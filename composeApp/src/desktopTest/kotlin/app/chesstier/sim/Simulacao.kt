@@ -58,6 +58,10 @@ fun simular(
     analista: AnalysisEngine? = null,
     /** Liga o momento de ensino (#7). Desligado por padrão: com ele, um erro grave segura o oponente até a escolha. */
     momentoDeEnsino: Boolean = false,
+    /** Motor de voz (#8); null = sem voz. */
+    voz: app.chesstier.speech.SpeechEngine? = null,
+    /** Progresso do jogador; passe o mesmo em dois cenários para simular fechar e abrir o app. */
+    progresso: app.chesstier.data.ProgressRepository = InMemoryProgressRepository(),
     roteiro: suspend Simulacao.() -> Unit,
 ): Unit = runBlocking {
     val pasta = File("build/simulador/$nome").apply {
@@ -68,11 +72,12 @@ fun simular(
     val facade = TrainingFacade(
         board = chessnut ?: MockChessnutBoard(),
         engine = OponenteRoteirizado(oponente),
-        progress = InMemoryProgressRepository(),
+        progress = progresso,
         sessions = sessions,
         analyst = analista,
         // O redator do app (bancos de frases dos recursos), como no Android e no desktop.
         writer = app.chesstier.ui.createDefaultCoachWriter(),
+        speech = voz?.let { app.chesstier.speech.SpeechQueue(it) } ?: app.chesstier.speech.SpeechQueue(),
     )
     if (!momentoDeEnsino) facade.setTeachMode(TeachMode.NEVER)
     val sim = Simulacao(nome, chessnut, facade, pasta)
