@@ -52,7 +52,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -167,13 +166,15 @@ class TrainingFacade(
     }
 
     /**
-     * Do lance mais novo para o mais velho (o coach precisa primeiro do que acabou de ser jogado),
-     * analisa cada lance que ainda não tem análise. Falha do motor é tentada de novo.
+     * Analisa cada lance que ainda não tem análise, começando pelos dois mais novos (o coach precisa deles primeiro). Falha do motor é tentada de novo.
      * Se a partida mudar no meio, desiste: já há outra passada pedida.
      */
     private suspend fun catchUpAnalyses() {
         val moves = movesUci.value
-        for (ply in moves.size downTo 1) {
+        // Os dois lances mais novos (o seu e a resposta) em ordem, para o coach comentar na ordem do jogo;
+        // depois os mais velhos, do mais novo para o mais antigo (retomada, takeback).
+        val recent = listOf(moves.size - 1, moves.size).filter { it >= 1 }
+        for (ply in recent + (moves.size - 2 downTo 1)) {
             if (_analyses.value.any { it.ply == ply && it.isFor(moves) }) continue
             for (attempt in 1..ANALYSIS_ATTEMPTS) {
                 if (movesUci.value != moves) return
