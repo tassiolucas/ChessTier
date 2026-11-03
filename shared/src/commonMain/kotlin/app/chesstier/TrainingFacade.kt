@@ -977,7 +977,6 @@ class TrainingFacade(
         const val ANALYSIS_ATTEMPTS = 2
 
         /** Quanto o fim de partida espera as análises antes de gravar o que houver. */
-        const val GAME_OVER_ANALYSIS_TIMEOUT_MS = 8_000L
     }
 
     private fun highlightFromUci(uci: String): MoveHighlight? {
