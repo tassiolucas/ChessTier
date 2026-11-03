@@ -77,3 +77,11 @@ jobs:
             **/build/test-results/
             composeApp/build/screenshots/
           if-no-files-found: ignore
+
+      - name: Simulador (linha do tempo, log e prints)
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: simulador
+          path: composeApp/build/simulador/
+          if-no-files-found: ignore

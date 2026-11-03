@@ -1,6 +1,7 @@
 package app.chesstier.data
 
 import app.chesstier.chess.ChessGame
+import app.chesstier.chess.replayMoves
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -59,14 +60,6 @@ class SessionRepository(private val store: KeyValueStore = InMemoryKeyValueStore
         const val KEY = "activeGame.v1"
 
         /** Reproduz os lances da sessão. null se algum lance for ilegal. */
-        fun replay(session: ActiveGameSession): ChessGame? = runCatching {
-            val game = ChessGame.fromFen(session.startFen)
-            for (uci in session.movesUci) {
-                val move = app.chesstier.chess.Move.fromUci(uci) ?: return null
-                if (!game.isLegal(move)) return null
-                game.applyMove(move)
-            }
-            game
-        }.getOrNull()
+        fun replay(session: ActiveGameSession): ChessGame? = replayMoves(session.movesUci, session.startFen)?.game
     }
 }

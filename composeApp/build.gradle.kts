@@ -153,3 +153,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 }
+
+// Heap limitado: o container e o runner do CI têm pouca memória e o Skia dos prints usa memória nativa à parte.
+tasks.matching { it.name == "desktopTest" }.configureEach {
+    (this as Test).maxHeapSize = "1g"
+}
