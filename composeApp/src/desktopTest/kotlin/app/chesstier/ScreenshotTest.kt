@@ -1,16 +1,12 @@
 package app.chesstier
 
-import androidx.compose.ui.ImageComposeScene
-import androidx.compose.ui.unit.Density
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.data.ActiveGameSession
 import app.chesstier.data.InMemoryKeyValueStore
 import app.chesstier.data.SessionRepository
 import app.chesstier.game.PlayerColor
 import app.chesstier.ui.AppTab
-import app.chesstier.ui.ChessTierApp
 import kotlinx.coroutines.runBlocking
-import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,19 +30,7 @@ class ScreenshotTest {
             facade.initialize()
             setup(facade)
         }
-        val density = 2.5f
-        val scene = ImageComposeScene(width = (412 * density).toInt(), height = (892 * density).toInt(), density = Density(density)) {
-            ChessTierApp(facade, initialTab = tab, introEnabled = intro)
-        }
-        var image = scene.render(0)
-        // Fontes e vetores carregam de forma assíncrona: renderiza alguns quadros.
-        for (frame in 1..40) {
-            Thread.sleep(50)
-            image = scene.render(frame * 50_000_000L)
-        }
-        val data = image.encodeToData(EncodedImageFormat.PNG) ?: error("PNG vazio")
-        File(out, "$name.png").writeBytes(data.bytes)
-        scene.close()
+        renderApp(facade, tab, File(out, "$name.png"), intro)
     }
 
     @Test

@@ -1,5 +1,6 @@
 package app.chesstier
 
+import app.chesstier.board.SimulatedChessnutBoard
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
 import app.chesstier.data.ActiveGameSession
@@ -67,10 +68,8 @@ class BoardConnectionTest {
         save(ActiveGameSession(movesUci = listOf("e2e4", "e7e5")))
     }
 
-    private fun physicalBoard(connected: Boolean, placement: String) = FakePhysicalBoard().apply {
-        this.connected.value = connected
-        lastPlacement.value = placement
-    }
+    private fun physicalBoard(connected: Boolean, placement: String) =
+        SimulatedChessnutBoard(placement = placement, connected = connected)
 
     private suspend fun eventually(what: String, timeoutMs: Long = 6_000, condition: () -> Boolean) {
         try {
@@ -90,7 +89,7 @@ class BoardConnectionTest {
         assertNotNull(facade.gameOver.value)
         assertEquals(foolsMate, facade.placement.value)
 
-        board.connected.value = true
+        board.plugIn()
         eventually("LEDs nas casas fora da posição inicial") { board.leds == foolsMateDiff }
         assertTrue(facade.said("Tabuleiro conectado"), "feed: ${facade.coachFeed.value}")
         assertEquals(foolsMate, facade.placement.value, "a tela continua na posição final")
@@ -124,7 +123,7 @@ class BoardConnectionTest {
         val board = physicalBoard(connected = false, placement = missingPawn)
         val facade = TrainingFacade(board = board, engine = ConnectionReplyEngine(), sessions = finishedSession())
         facade.restoreLastSession()
-        board.connected.value = true
+        board.plugIn()
         eventually("só a casa do peão faltando acesa") { board.leds == setOf("h7") }
     }
 
@@ -148,7 +147,7 @@ class BoardConnectionTest {
         assertTrue(facade.gameActive.value)
         assertTrue(facade.screenMode.value)
 
-        board.connected.value = true
+        board.plugIn()
         eventually("partida passa para o tabuleiro") { !facade.screenMode.value }
         eventually("LEDs nas casas da partida salva") { board.leds == setOf("e2", "e4", "e7", "e5") }
 
@@ -166,7 +165,7 @@ class BoardConnectionTest {
         eventually("arrumando o tabuleiro") { board.leds == setOf("e2", "e4", "e7", "e5") }
         assertFalse(facade.screenMode.value)
 
-        board.connected.value = false
+        board.unplug()
         eventually("partida volta para a tela") { facade.screenMode.value }
         assertTrue(facade.gameActive.value)
         assertEquals(listOf("e4", "e5"), facade.moves.value)
@@ -181,7 +180,7 @@ class BoardConnectionTest {
         facade.restoreLastSession()
         val move = launch(Dispatchers.Default) { facade.simulateUci("g1f3") }
         withContext(Dispatchers.Default) { delay(300) } // o motor está pensando
-        board.connected.value = true
+        board.plugIn()
         withContext(Dispatchers.Default) { delay(300) }
         assertTrue(facade.screenMode.value, "não troca no meio do pensamento do motor")
 
