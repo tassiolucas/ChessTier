@@ -1,0 +1,16 @@
+package app.chesstier.analysis
+
+/**
+ * Motor só de análise, separado do oponente (o oponente pode ser a Maia, que não avalia).
+ * Implementações: Stockfish em processo próprio (Android) e [MaterialAnalysisEngine] (fallback).
+ */
+interface AnalysisEngine {
+    val name: String
+    suspend fun start() {}
+    suspend fun stop() {}
+    /** Analisa [fen] com [multiPv] linhas por cerca de [movetimeMs]. */
+    suspend fun analyse(fen: String, multiPv: Int = 3, movetimeMs: Long = 250): PositionAnalysis
+}
+
+/** Fábrica por plataforma: null quando não há binário (desktop sem STOCKFISH_PATH, iOS, testes). */
+expect fun platformAnalysisEngine(): AnalysisEngine?

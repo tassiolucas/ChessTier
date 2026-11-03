@@ -1,0 +1,147 @@
+package app.chesstier
+
+import app.chesstier.analysis.MaterialAnalysisEngine
+import app.chesstier.analysis.MoveQuality
+import app.chesstier.board.MockChessnutBoard
+import app.chesstier.chess.ChessGame
+import app.chesstier.chess.Move
+import app.chesstier.coach.director.ArrowStyle
+import app.chesstier.coach.director.BoardArrow
+import app.chesstier.coach.director.TeachMode
+import app.chesstier.coach.director.TeachingChoice
+import app.chesstier.coach.director.TeachingMoments
+import app.chesstier.engine.ChessEngine
+import app.chesstier.engine.EngineAnalysis
+import app.chesstier.engine.EngineSettings
+import app.chesstier.game.GameLoop
+import app.chesstier.game.GamePhase
+import app.chesstier.game.PlayerColor
+import app.chesstier.insight.InsightBuilder
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+private class TeachEngine(vararg replies: String) : ChessEngine {
+    private val q = ArrayDeque(replies.toList())
+    var calls = 0
+    override suspend fun start(settings: EngineSettings) {}
+    override suspend fun stop() {}
+    override suspend fun bestMove(game: ChessGame): Move { calls++; return Move.fromUci(q.removeFirst())!! }
+    override suspend fun analyse(game: ChessGame, depth: Int) = EngineAnalysis(null, emptyList())
+}
+
+class EngineGateTest {
+    @Test
+    fun gateFalseUndoesExactlyTheUserMove() = runTest {
+        val board = MockChessnutBoard().also { it.connect() }
+        val engine = TeachEngine("d7d5", "c8g4")
+        val loop = GameLoop(board, engine, PlayerColor.WHITE)
+        val events = mutableListOf<String>().also { list -> loop.onEvent { list += it.kind } }
+        loop.start()
+        board.applyUciMove("e2e4") // gate ainda não instalado: oponente responde d5
+        loop.beforeEngineReply = { false }
+        board.applyUciMove("d1g4")
+        assertEquals(listOf("e4", "d5"), loop.snapshot().movesSan)
+        assertEquals(1, engine.calls, "o oponente não pode jogar")
+        assertEquals(GamePhase.WAITING_USER, loop.phase)
+        assertEquals("takeback", events.last())
+        assertEquals(ChessGame.fromFen(loop.snapshot().fen).placement, board.lastPlacement.value)
+    }
+
+    @Test
+    fun suspendedGateHoldsTheEngineUntilReleased() = runTest {
+        val board = MockChessnutBoard().also { it.connect() }
+        val engine = TeachEngine("e7e5")
+        val loop = GameLoop(board, engine, PlayerColor.WHITE)
+        loop.start()
+        val release = CompletableDeferred<Boolean>()
+        loop.beforeEngineReply = { release.await() }
+        val move = async { board.applyUciMove("e2e4") }
+        testScheduler.runCurrent()
+        assertEquals(0, engine.calls)
+        assertEquals(GamePhase.WAITING_ENGINE, loop.phase)
+        release.complete(true)
+        move.await()
+        assertEquals(1, engine.calls)
+        assertEquals(listOf("e4", "e5"), loop.snapshot().movesSan)
+    }
+}
+
+class TeachingMomentsTest {
+    @Test
+    fun hangingQueenMomentHasThreatArrowAndExplanation() {
+        val before = "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 2"
+        val insight = InsightBuilder.build(before, "d1g4", quality = MoveQuality.BLUNDER, refutation = listOf("c8g4", "e4d5"))
+        val after = ChessGame.fromFen(before).also { it.applyMove(Move("d1", "g4")) }.fen()
+        val moment = assertNotNull(TeachingMoments.build(insight, after, "Posso te mostrar uma coisa?"))
+        assertEquals(BoardArrow("c8", "g4", ArrowStyle.THREAT), moment.arrows.first())
+        assertEquals(ArrowStyle.IDEA, moment.arrows[1].style)
+        assertTrue(moment.explanation.contains("a dama"), moment.explanation)
+        assertEquals(listOf(TeachingChoice.CONTINUE, TeachingChoice.TAKEBACK), moment.options.map { it.first })
+    }
+
+    @Test
+    fun noRefutationNoMoment() {
+        val insight = InsightBuilder.build(ChessGame.STARTING_FEN, "e2e4", quality = MoveQuality.BLUNDER)
+        assertNull(TeachingMoments.build(insight, ChessGame.STARTING_FEN, "?"))
+    }
+}
+
+class FacadeTeachingTest {
+    private suspend fun <T> real(block: suspend () -> T): T = withContext(Dispatchers.Default) { withTimeout(15_000) { block() } }
+
+    private suspend fun blunderPosition(facade: TrainingFacade) {
+        facade.startGame(PlayerColor.WHITE)
+        facade.simulateUci("e2e4") // oponente responde d5
+    }
+
+    @Test
+    fun blunderOpensMomentAndTakebackUndoesIt() = runTest {
+        val engine = TeachEngine("d7d5", "c8g4")
+        val facade = TrainingFacade(board = MockChessnutBoard(), engine = engine, analyst = MaterialAnalysisEngine())
+        blunderPosition(facade)
+        val play = async(Dispatchers.Default) { facade.simulateUci("d1g4") }
+        val moment = real { facade.teaching.first { it != null } }!!
+        assertEquals("g4", moment.arrows.first().to)
+        assertEquals(1, engine.calls, "o oponente espera durante o momento de ensino")
+        facade.resolveTeaching(TeachingChoice.TAKEBACK)
+        real { play.await() }
+        assertEquals(listOf("e4", "d5"), facade.moves.value)
+        assertNull(facade.teaching.value)
+        assertEquals(1, engine.calls)
+    }
+
+    @Test
+    fun continueLetsTheOpponentPunish() = runTest {
+        val engine = TeachEngine("d7d5", "c8g4")
+        val facade = TrainingFacade(board = MockChessnutBoard(), engine = engine, analyst = MaterialAnalysisEngine())
+        blunderPosition(facade)
+        val play = async(Dispatchers.Default) { facade.simulateUci("d1g4") }
+        real { facade.teaching.first { it != null } }
+        facade.resolveTeaching(TeachingChoice.CONTINUE)
+        real { play.await() }
+        assertEquals(listOf("e4", "d5", "Qg4", "Bxg4"), facade.moves.value)
+    }
+
+    @Test
+    fun neverModeSkipsTheMoment() = runTest {
+        val engine = TeachEngine("d7d5", "c8g4")
+        val facade = TrainingFacade(board = MockChessnutBoard(), engine = engine, analyst = MaterialAnalysisEngine())
+        facade.setTeachMode(TeachMode.NEVER)
+        blunderPosition(facade)
+        real { facade.simulateUci("d1g4") }
+        assertNull(facade.teaching.value)
+        assertEquals(4, facade.moves.value.size)
+        assertFalse(facade.coachFeed.value.any { it.startsWith("Posso te mostrar") })
+    }
+}

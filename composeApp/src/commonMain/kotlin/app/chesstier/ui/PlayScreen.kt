@@ -42,6 +42,7 @@ import app.chesstier.chess.detectStartingOrientation
 import app.chesstier.engine.OPPONENT_ELO_MAX
 import app.chesstier.engine.PLAYER_ELO_MAX
 import app.chesstier.engine.opponentFor
+import app.chesstier.game.GameOutcome
 import app.chesstier.game.PlayerColor
 import kotlinx.coroutines.launch
 
@@ -63,11 +64,18 @@ fun PlayScreen(
     val link by facade.link.collectAsState()
     val battery by facade.battery.collectAsState()
     val gameActive by facade.gameActive.collectAsState()
+    val gameOver by facade.gameOver.collectAsState()
     val screenMode by facade.screenMode.collectAsState()
+    val teaching by facade.teaching.collectAsState()
+    val review by facade.review.collectAsState()
+    val lastReview by facade.lastReview.collectAsState()
     val orientation = gameOrientation ?: placement?.let(::detectStartingOrientation)
     val scope = rememberCoroutineScope()
 
     var menuOpen by remember { mutableStateOf(false) }
+
+    // Abre Jogar com a última partida (ou a posição inicial, nunca vazio).
+    LaunchedEffect(Unit) { facade.restoreLastSession() }
 
     val game = remember(fen) { fen?.let { runCatching { ChessGame.fromFen(it) }.getOrNull() } }
     val checkSquare = remember(game) {
@@ -111,9 +119,11 @@ fun PlayScreen(
                     CoachPortrait(Modifier.fillMaxWidth().aspectRatio(0.8f))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         val btn = (portraitWidth - 12.dp) / 3
-                        SquareIconButton(LineIconKind.Hint, "Dica", { scope.launch { facade.requestHint() } }, size = btn)
-                        SquareIconButton(LineIconKind.Undo, "Voltar lance", { scope.launch { facade.takeBack() } }, size = btn)
-                        SquareIconButton(LineIconKind.Menu, "Menu", { menuOpen = true }, size = btn)
+                        // Durante o momento de ensino, os controles ficam esmaecidos.
+                        val idle = teaching == null
+                        SquareIconButton(LineIconKind.Hint, "Dica", { scope.launch { facade.requestHint() } }, size = btn, enabled = idle)
+                        SquareIconButton(LineIconKind.Undo, "Voltar lance", { scope.launch { facade.takeBack() } }, size = btn, enabled = idle)
+                        SquareIconButton(LineIconKind.Menu, "Menu", { menuOpen = true }, size = btn, enabled = idle)
                     }
                     BoardStatus(
                         connected = link.phase == BoardPhase.Connected,
@@ -123,6 +133,7 @@ fun PlayScreen(
                                 link.deviceName ?: "Chessnut Go",
                                 battery?.let { "${it.percent}%" },
                             ).joinToString(" · ")
+                            gameOver != null -> "Partida encerrada"
                             screenMode -> "Jogando na tela"
                             else -> link.message
                         },
@@ -132,13 +143,55 @@ fun PlayScreen(
                 CoachFeed(feed, Modifier.weight(1f).fillMaxHeight())
             }
             Spacer(Modifier.height(10.dp))
+            val rv = review
+            if (rv != null) {
+                // Revisão: navega pelos lances-chave (somente leitura).
+                Text(
+                    "Lance-chave ${rv.index + 1} de ${rv.review.moments.size}: ${rv.moment.moveNumber} ${rv.moment.san}",
+                    style = MaterialTheme.typography.labelMedium.copy(color = Paper.InkSoft),
+                )
+                Spacer(Modifier.height(6.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PaperButton("Anterior", { facade.reviewStep(-1) }, Modifier.weight(1f), enabled = rv.hasPrevious)
+                    PaperButton("Próximo", { facade.reviewStep(1) }, Modifier.weight(1f), primary = true, enabled = rv.hasNext)
+                    PaperButton("Fechar", { facade.closeReview() }, Modifier.weight(1f))
+                }
+                Spacer(Modifier.height(8.dp))
+            } else if (!gameActive && teaching == null && lastReview?.moments?.isNotEmpty() == true) {
+                PaperButton(
+                    "Rever com ${LocalCoach.current.withArticle}",
+                    { facade.openReview() },
+                    Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(8.dp))
+            }
+            teaching?.let { moment ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    for ((choice, label) in moment.options) {
+                        PaperButton(
+                            label,
+                            { facade.resolveTeaching(choice) },
+                            Modifier.weight(1f),
+                            primary = choice == app.chesstier.coach.director.TeachingChoice.CONTINUE,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+            gameOver?.let { outcome ->
+                GameOverBar(outcome, onNewGame = { color -> scope.launch { facade.startGame(color) } })
+                Spacer(Modifier.height(10.dp))
+            }
             ChessBoardView(
-                placement = placement,
-                userColor = userColor,
+                placement = rv?.placement?.let { p ->
+                    if (orientation == app.chesstier.chess.BoardOrientation.Rotated) app.chesstier.chess.rotatePlacement180(p) else p
+                } ?: placement,
+                userColor = rv?.userColor ?: userColor,
                 orientation = orientation,
-                highlight = highlight,
+                highlight = if (rv != null) null else highlight,
                 checkSquare = checkSquare,
-                interaction = interaction,
+                interaction = if (teaching == null && rv == null) interaction else null,
+                arrows = rv?.arrows ?: teaching?.arrows.orEmpty(),
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(6.dp))
@@ -167,6 +220,31 @@ fun PlayScreen(
             Text("Bom jogo.", style = MaterialTheme.typography.bodyLarge)
             PaperButton("Começar", onIntroDismissed, Modifier.fillMaxWidth(), primary = true)
         }
+    }
+}
+
+/** Fim de partida à mostra: o resultado e a escolha de cor para a próxima, logo acima do tabuleiro. */
+@Composable
+private fun GameOverBar(outcome: GameOutcome, onNewGame: (PlayerColor) -> Unit) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            listOfNotNull("Partida encerrada", outcome.result, outcome.reason).joinToString(" · "),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        NewGameButtons("Nova de brancas", "Nova de pretas", onNewGame)
+    }
+}
+
+/** "De brancas" / "De pretas": a mesma escolha no menu e no fim de partida. */
+@Composable
+private fun NewGameButtons(
+    whiteLabel: String = "De brancas",
+    blackLabel: String = "De pretas",
+    onNewGame: (PlayerColor) -> Unit,
+) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        PaperButton(whiteLabel, { onNewGame(PlayerColor.WHITE) }, Modifier.weight(1f), primary = true)
+        PaperButton(blackLabel, { onNewGame(PlayerColor.BLACK) }, Modifier.weight(1f), primary = true)
     }
 }
 
@@ -217,19 +295,23 @@ private fun GameMenu(
     val link by facade.link.collectAsState()
     PaperDialog(title = "Menu", onDismiss = onDismiss) {
         Text("Nova partida", style = MaterialTheme.typography.titleMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            PaperButton("De brancas", {
-                onDismiss(); scope.launch { facade.startGame(PlayerColor.WHITE) }
-            }, Modifier.weight(1f), primary = true)
-            PaperButton("De pretas", {
-                onDismiss(); scope.launch { facade.startGame(PlayerColor.BLACK) }
-            }, Modifier.weight(1f), primary = true)
-        }
+        NewGameButtons { color -> onDismiss(); scope.launch { facade.startGame(color) } }
         EloSlider("Seu Elo", profile.estimatedRating, 0, PLAYER_ELO_MAX) {
             scope.launch { facade.setPlayerElo(it) }
         }
         EloSlider("Oponente", profile.engineElo, 0, OPPONENT_ELO_MAX, captionFor = { opponentFor(it).caption }) {
             scope.launch { facade.setOpponentElo(it) }
+        }
+        Text("Me mostre meus erros na hora", style = MaterialTheme.typography.titleMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (mode in app.chesstier.coach.director.TeachMode.entries) {
+                PaperButton(
+                    mode.label,
+                    { scope.launch { facade.setTeachMode(mode) } },
+                    Modifier.weight(1f),
+                    primary = mode.id == profile.teachMode,
+                )
+            }
         }
         Text("Estilo do tabuleiro", style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

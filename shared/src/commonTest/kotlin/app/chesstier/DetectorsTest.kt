@@ -1,0 +1,232 @@
+package app.chesstier
+
+import app.chesstier.analysis.MoveQuality
+import app.chesstier.chess.ChessGame
+import app.chesstier.chess.Move
+import app.chesstier.insight.Concept
+import app.chesstier.insight.Concept.*
+import app.chesstier.insight.InsightBuilder
+import app.chesstier.insight.hangingCapture
+import app.chesstier.insight.see
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.measureTime
+
+class SeeTest {
+    @Test
+    fun pawnTakesPawnDefendedByQueenIsEven() {
+        val g = ChessGame.fromFen("rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 2")
+        assertEquals(0, see(g, Move("e4", "d5")))
+    }
+
+    @Test
+    fun undefendedKnightWinsItsValue() {
+        val g = ChessGame.fromFen("rnbqkb1r/pppppppp/8/8/4n3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 0 3")
+        assertEquals(300, see(g, Move("c3", "e4")))
+    }
+
+    @Test
+    fun queenTakingDefendedPawnLosesTheQueen() {
+        val g = ChessGame.fromFen("4k3/8/2p5/3p4/8/8/8/3QK3 w - - 0 1")
+        assertEquals(100 - 900, see(g, Move("d1", "d5")))
+    }
+
+    @Test
+    fun xrayRecaptureIsCounted() {
+        // Torres dobradas na coluna d contra peão defendido por uma torre: ganha o peão.
+        val g = ChessGame.fromFen("3rk3/8/8/3p4/8/8/3R4/3RK3 w - - 0 1")
+        assertEquals(100, see(g, Move("d2", "d5")))
+    }
+
+    @Test
+    fun hangingCaptureFindsTheLoosePiece() {
+        val g = ChessGame.fromFen("rnbqkbnr/ppp1pppp/8/3p4/4P1Q1/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2")
+        assertEquals(Move("c8", "g4"), hangingCapture(g, "g4"))
+        assertNull(hangingCapture(g, "e4"))
+    }
+}
+
+class DetectorsTest {
+    private fun hits(
+        fen: String,
+        uci: String,
+        quality: MoveQuality = MoveQuality.GOOD,
+        moves: List<String>? = null,
+    ): Set<Concept> = InsightBuilder.build(fen, uci, quality = quality, movesUci = moves).concepts.map { it.concept }.toSet()
+
+    private fun yes(concept: Concept, fen: String, uci: String, quality: MoveQuality = MoveQuality.GOOD, moves: List<String>? = null) {
+        val found = hits(fen, uci, quality, moves)
+        assertTrue(concept in found, "$concept esperado em $uci ($fen); veio $found")
+    }
+
+    private fun no(concept: Concept, fen: String, uci: String, quality: MoveQuality = MoveQuality.GOOD, moves: List<String>? = null) {
+        val found = hits(fen, uci, quality, moves)
+        assertFalse(concept in found, "$concept não esperado em $uci ($fen); veio $found")
+    }
+
+    private val start = ChessGame.STARTING_FEN
+    private val afterE4E5 = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+    private val afterE4D5 = "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 2"
+    private val queenOnG4 = "rnbqkbnr/ppp1pppp/8/3p4/4P1Q1/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2"
+    private val looseKnight = "rnbqkb1r/pppppppp/8/8/4n3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 0 3"
+
+    @Test fun developsMinor() {
+        yes(DEVELOPS_MINOR, start, "g1f3")
+        yes(DEVELOPS_MINOR, afterE4E5, "f1c4")
+        no(DEVELOPS_MINOR, start, "a2a3")
+    }
+
+    @Test fun controlsCenter() {
+        yes(CONTROLS_CENTER, start, "e2e4")
+        yes(CONTROLS_CENTER, start, "g1f3")
+        no(CONTROLS_CENTER, start, "h2h3")
+    }
+
+    @Test fun castles() {
+        val fen = "r3k2r/pppqbppp/2np1n2/4p3/2B1P3/2NP1N2/PPPQ1PPP/R3K2R w KQkq - 0 8"
+        yes(CASTLES, fen, "e1g1")
+        yes(CASTLES, fen, "e1c1")
+        yes(CASTLES, fen.replace(" w ", " b "), "e8g8")
+        no(CASTLES, fen, "e1f1")
+    }
+
+    @Test fun earlyQueen() {
+        yes(EARLY_QUEEN, afterE4E5, "d1h5")
+        yes(EARLY_QUEEN, "rnbqkbnr/pppp1ppp/4p3/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2", "d8g5")
+        no(EARLY_QUEEN, afterE4E5.replace(" 0 2", " 0 10"), "d1h5")
+    }
+
+    @Test fun samePieceTwice() {
+        yes(SAME_PIECE_TWICE, "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", "f3g5",
+            moves = listOf("e2e4", "e7e5", "g1f3", "b8c6", "f3g5"))
+        yes(SAME_PIECE_TWICE, "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR w KQkq - 2 3", "f4g5",
+            moves = listOf("d2d4", "d7d5", "c1f4", "g8f6", "f4g5"))
+        no(SAME_PIECE_TWICE, "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", "b1c3",
+            moves = listOf("e2e4", "e7e5", "g1f3", "b8c6", "b1c3"))
+    }
+
+    @Test fun bookOpening() {
+        yes(BOOK_OPENING, start, "e2e4", moves = listOf("e2e4"))
+        val italian = listOf("e2e4", "e7e5", "g1f3", "b8c6", "f1c4")
+        val insight = InsightBuilder.build("r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", "f1c4", movesUci = italian)
+        assertEquals("Italiana", insight.concepts.first { it.concept == BOOK_OPENING }.detail)
+        no(BOOK_OPENING, start, "a2a3", moves = listOf("a2a3"))
+    }
+
+    @Test fun capturesHanging() {
+        yes(CAPTURES_HANGING, looseKnight, "c3e4")
+        yes(CAPTURES_HANGING, queenOnG4, "c8g4")
+        no(CAPTURES_HANGING, afterE4D5, "e4d5") // peão defendido pela dama
+    }
+
+    @Test fun hangsPiece() {
+        yes(HANGS_PIECE, afterE4D5, "d1g4", MoveQuality.BLUNDER)
+        yes(HANGS_PIECE, "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", "f3d4", MoveQuality.MISTAKE)
+        no(HANGS_PIECE, afterE4D5, "d1g4", MoveQuality.GOOD) // só com o motor confirmando
+        no(HANGS_PIECE, start, "g1f3", MoveQuality.INACCURACY)
+    }
+
+    @Test fun missedHanging() {
+        val missed1 = InsightBuilder.build(queenOnG4, "a7a6", quality = MoveQuality.BLUNDER, bestUci = "c8g4").missed
+        assertTrue(missed1.any { it.concept == MISSED_HANGING })
+        val missed2 = InsightBuilder.build(looseKnight, "a2a3", quality = MoveQuality.MISTAKE, bestUci = "c3e4").missed
+        assertTrue(missed2.any { it.concept == MISSED_HANGING && it.squares == listOf("c3", "e4") })
+        assertTrue(InsightBuilder.build(queenOnG4, "c8g4", quality = MoveQuality.BEST, bestUci = "c8g4").missed.isEmpty())
+    }
+
+    @Test fun fork() {
+        yes(FORK, "r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1", "b5c7")
+        yes(FORK, "4k3/8/3n1b2/8/3PP3/8/8/4K3 w - - 0 1", "e4e5")
+        no(FORK, "r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1", "b5d6")
+        no(FORK, "4k3/8/3n1b2/8/4P3/8/8/4K3 w - - 0 1", "e4e5") // o peão que garfa cai de graça
+    }
+
+    @Test fun pin() {
+        yes(PIN, "4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1", "f1b5")
+        yes(PIN, "3qk3/8/5n2/8/8/8/8/2B1K3 w - - 0 1", "c1g5")
+        yes(PIN, "4k3/4q3/8/8/8/8/8/R4K2 w - - 0 1", "a1e1")
+        no(PIN, "4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1", "f1d3")
+    }
+
+    @Test fun skewer() {
+        yes(SKEWER, "4q3/8/8/4k3/8/8/8/R6K w - - 0 1", "a1e1")
+        yes(SKEWER, "r6k/8/8/3q4/8/8/4B1P1/1K6 w - - 0 1", "e2f3")
+        no(SKEWER, "r6k/8/8/3q4/8/8/4B3/1K6 w - - 0 1", "e2f3") // a dama toma o bispo
+        no(SKEWER, "4q3/8/8/4k3/8/8/8/R6K w - - 0 1", "a1a2")
+    }
+
+    @Test fun discoveredAttack() {
+        yes(DISCOVERED_ATTACK, "4k3/6q1/8/8/3N4/8/1B6/4K3 w - - 0 1", "d4b5")
+        yes(DISCOVERED_ATTACK, "4k3/8/8/8/8/3p4/4P3/4R1K1 w - - 0 1", "e2d3")
+        no(DISCOVERED_ATTACK, "4k3/6q1/8/8/3N4/8/1B6/4K3 w - - 0 1", "e1d1")
+    }
+
+    @Test fun checkAndMate() {
+        yes(CHECK, "4k3/8/8/8/8/8/8/R3K3 w - - 0 1", "a1a8")
+        yes(CHECK, "r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1", "b5c7")
+        no(CHECK, "4k3/8/8/8/8/8/8/R3K3 w - - 0 1", "a1a2")
+        yes(CHECKMATE, "rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2", "d8h4")
+        yes(CHECKMATE, "rnbqkbnr/ppppp2p/5p2/6p1/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 3", "d1h5")
+        no(CHECKMATE, "4k3/8/8/8/8/8/8/R3K3 w - - 0 1", "a1a8")
+    }
+
+    @Test fun mateThreat() {
+        yes(MATE_THREAT, "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR w KQkq - 2 3", "d1h5")
+        yes(MATE_THREAT, "6k1/5ppp/8/B7/8/8/5PPP/R5K1 w - - 0 1", "a5d2")
+        no(MATE_THREAT, start, "e2e4")
+    }
+
+    @Test fun doubledPawn() {
+        yes(DOUBLED_PAWN_CREATED, "r1bqkbnr/pppp1ppp/2B5/4p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 4", "d7c6")
+        yes(DOUBLED_PAWN_CREATED, "4k3/8/8/8/3p4/4P3/3P4/4K3 w - - 0 1", "e3d4")
+        no(DOUBLED_PAWN_CREATED, start, "e2e4")
+    }
+
+    @Test fun passedPawnPush() {
+        yes(PASSED_PAWN_PUSH, "4k3/8/8/3P4/8/8/8/4K3 w - - 0 20", "d5d6")
+        yes(PASSED_PAWN_PUSH, "4k3/8/8/8/2p5/8/8/4K3 b - - 0 20", "c4c3")
+        no(PASSED_PAWN_PUSH, "4k3/4p3/8/3P4/8/8/8/4K3 w - - 0 20", "d5d6")
+    }
+
+    @Test fun kingActivation() {
+        yes(KING_ACTIVATION, "8/8/8/8/8/8/8/K6k w - - 0 30", "a1b2")
+        yes(KING_ACTIVATION, "8/8/8/8/8/8/6k1/K7 b - - 0 30", "g2f3")
+        no(KING_ACTIVATION, "8/8/8/8/8/8/8/K6k w - - 0 30", "a1a2")
+    }
+
+    @Test fun rookOpenFile() {
+        yes(ROOK_OPEN_FILE, "4k3/pp4pp/8/8/8/8/PP4PP/R3K3 w - - 0 20", "a1d1")
+        yes(ROOK_OPEN_FILE, "r3k3/pp4pp/8/8/8/8/PP4PP/4K3 b - - 0 20", "a8c8")
+        no(ROOK_OPEN_FILE, "4k3/pp4pp/8/8/8/8/PP4PP/R3K3 w - - 0 20", "a1b1")
+    }
+
+    @Test fun tradesWhenAhead() {
+        yes(TRADES_WHEN_AHEAD, "8/8/4k3/3n4/8/2N5/8/R3K3 w - - 0 1", "c3d5")
+        yes(TRADES_WHEN_AHEAD, "8/8/4k3/3b4/8/8/6B1/R3K3 w - - 0 1", "g2d5")
+        no(TRADES_WHEN_AHEAD, "8/8/4k3/3n4/8/2N5/8/4K3 w - - 0 1", "c3d5")
+    }
+
+    @Test fun refutationOnlyForBadMovesAndConceptsAreSorted() {
+        val insight = InsightBuilder.build(afterE4D5, "d1g4", quality = MoveQuality.BLUNDER, refutation = listOf("c8g4"))
+        assertEquals(listOf("c8g4"), insight.refutation)
+        assertEquals(HANGS_PIECE, insight.concepts.first().concept)
+        assertEquals(insight.concepts.sortedByDescending { it.weight }, insight.concepts)
+    }
+
+    @Test fun conceptIdsAreUniqueAndStable() {
+        assertEquals(Concept.entries.size, Concept.entries.map { it.id }.toSet().size)
+        assertEquals(CAPTURES_HANGING, Concept.byId("captures_hanging"))
+    }
+
+    @Test fun insightIsFast() {
+        val fen = "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 4 5"
+        InsightBuilder.build(fen, "c1g5") // aquece
+        val elapsed = measureTime { repeat(10) { InsightBuilder.build(fen, "c1g5", quality = MoveQuality.INACCURACY, bestUci = "e1g1") } }
+        assertTrue(elapsed.inWholeMilliseconds / 10 < 20, "média ${elapsed.inWholeMilliseconds / 10} ms")
+        assertNotNull(InsightBuilder.build(fen, "e1g1").concepts.firstOrNull { it.concept == CASTLES })
+    }
+}

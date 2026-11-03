@@ -17,6 +17,8 @@ data class PlayerProfile(
     val boardStyle: String = "jornal",
     /** Personagem que treina o jogador (id de CoachCharacters no app). */
     val coachId: String = "lia",
+    /** Momento de ensino após erro: "always", "blunders" ou "never" (TeachMode). */
+    val teachMode: String = "always",
 )
 
 @Serializable
@@ -28,4 +30,8 @@ data class GameRecord(
     val userColor: String = "white",
     val engineElo: Int = 1500,
     val analysisJson: String = "{}",
+    /** Resumo do coach no fim da partida (#17). */
+    val summary: String = "",
+    /** Lances-chave para rever a partida (#17). */
+    val keyMoments: List<app.chesstier.review.KeyMoment> = emptyList(),
 )

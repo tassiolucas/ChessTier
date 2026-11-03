@@ -15,6 +15,10 @@ interface ProgressRepository {
     suspend fun recentGames(limit: Int = 10): List<GameRecord>
     suspend fun addCoachNote(kind: String, content: String)
     suspend fun recentNotes(limit: Int = 10): List<Pair<String, String>>
+
+    /** Estatísticas por conceito/abertura entre partidas (#12). */
+    suspend fun getStats(): app.chesstier.memory.PlayerStats = app.chesstier.memory.PlayerStats()
+    suspend fun saveStats(stats: app.chesstier.memory.PlayerStats) {}
 }
 
 @Serializable
@@ -61,6 +65,16 @@ class LocalProgressRepository(
     override suspend fun recentNotes(limit: Int): List<Pair<String, String>> =
         mutex.withLock { notes.take(limit).map { it.kind to it.content } }
 
+    private var stats: app.chesstier.memory.PlayerStats =
+        load(KEY_STATS, app.chesstier.memory.PlayerStats.serializer()) ?: app.chesstier.memory.PlayerStats()
+
+    override suspend fun getStats(): app.chesstier.memory.PlayerStats = mutex.withLock { stats }
+
+    override suspend fun saveStats(stats: app.chesstier.memory.PlayerStats) = mutex.withLock {
+        this.stats = stats
+        store.putString(KEY_STATS, json.encodeToString(app.chesstier.memory.PlayerStats.serializer(), stats))
+    }
+
     private fun <T> load(key: String, serializer: kotlinx.serialization.KSerializer<T>): T? =
         store.getString(key)?.let { raw -> runCatching { json.decodeFromString(serializer, raw) }.getOrNull() }
 
@@ -68,6 +82,7 @@ class LocalProgressRepository(
         const val KEY_PROFILE = "profile.v1"
         const val KEY_GAMES = "games.v1"
         const val KEY_NOTES = "notes.v1"
+        const val KEY_STATS = "stats.v1"
     }
 }
 
