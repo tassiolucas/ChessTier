@@ -120,11 +120,11 @@ class CenariosAnalistaTest {
         tocar("g2g4")
         esperar("mate do louco") { facade.gameOver.value?.result == "0-1" }
         esperar("a partida gravada tem uma análise por lance", timeoutMs = 15_000) {
-            facade.recentGames.value.firstOrNull()?.analysisJson?.lines()?.size == 4
+            facade.recentGames.value.firstOrNull()?.analysisJson?.let { Regex("\"ply\":").findAll(it).count() } == 4
         }
         val gravada = facade.recentGames.value.first().analysisJson
         nota("análise gravada:\n$gravada")
-        conferir("g4 aparece como BLUNDER") { gravada.lines()[2].contains("BLUNDER") }
+        conferir("g4 aparece como BLUNDER") { Regex("\"san\":\"g4\",\"quality\":\"BLUNDER\"").containsMatchIn(gravada) }
         print("fim-com-revisao")
     }
 }

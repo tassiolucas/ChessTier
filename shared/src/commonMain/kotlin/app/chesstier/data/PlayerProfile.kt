@@ -30,4 +30,8 @@ data class GameRecord(
     val userColor: String = "white",
     val engineElo: Int = 1500,
     val analysisJson: String = "{}",
+    /** Resumo do coach no fim da partida (#17). */
+    val summary: String = "",
+    /** Lances-chave para rever a partida (#17). */
+    val keyMoments: List<app.chesstier.review.KeyMoment> = emptyList(),
 )

@@ -42,10 +42,12 @@ class MaterialAnalysisEngine(private val depth: Int = 1) : AnalysisEngine {
 
     /** Só capturas, para não parar a conta no meio de uma troca. */
     private fun quiesce(game: ChessGame, plies: Int): Int {
+        val moves = game.legalMoves()
+        if (moves.isEmpty()) return if (game.inCheck()) -MATE else 0
         val stand = material(game)
         if (plies <= 0) return stand
         var best = stand
-        for (m in game.legalMoves()) {
+        for (m in moves) {
             if (game.pieceAt(m.to) == null) continue
             val next = game.copy().also { it.applyMove(m) }
             val v = -quiesce(next, plies - 1)

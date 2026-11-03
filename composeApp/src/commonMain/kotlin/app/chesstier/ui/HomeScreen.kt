@@ -1,5 +1,6 @@
 package app.chesstier.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -95,7 +96,9 @@ fun HomeScreen(facade: TrainingFacade, onPlay: () -> Unit, onConnectBoard: () ->
                 style = MaterialTheme.typography.bodyMedium.copy(color = Paper.InkSoft),
             )
         } else {
-            games.take(8).forEach { GameRow(it) }
+            games.take(8).forEach { game ->
+                GameRow(game, onReview = if (game.keyMoments.isNotEmpty()) ({ if (facade.openReview(game)) onPlay() }) else null)
+            }
         }
     }
 }
@@ -112,7 +115,7 @@ private fun StatBox(label: String, value: Int, color: androidx.compose.ui.graphi
 }
 
 @Composable
-private fun GameRow(game: GameRecord) {
+private fun GameRow(game: GameRecord, onReview: (() -> Unit)? = null) {
     val score = playerScore(game.result, game.userColor)
     val (label, color) = when (score) {
         1.0 -> "V" to Paper.Sage
@@ -136,6 +139,15 @@ private fun GameRow(game: GameRecord) {
             )
             Text("${game.playedAt.take(10)} · ${(moves + 1) / 2} lances", style = MaterialTheme.typography.bodySmall)
         }
-        Text(game.result, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.End)
+        Column(horizontalAlignment = Alignment.End) {
+            Text(game.result, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.End)
+            onReview?.let {
+                Text(
+                    "Rever",
+                    style = MaterialTheme.typography.labelMedium.copy(color = Paper.Rust, fontWeight = FontWeight.SemiBold),
+                    modifier = Modifier.clickable(onClick = it).padding(top = 4.dp),
+                )
+            }
+        }
     }
 }
