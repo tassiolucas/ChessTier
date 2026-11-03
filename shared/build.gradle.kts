@@ -50,6 +50,7 @@ kotlin {
             implementation(libs.firebase.app)
             implementation(libs.firebase.auth)
             implementation(libs.firebase.firestore)
+            implementation(libs.firebase.config)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
