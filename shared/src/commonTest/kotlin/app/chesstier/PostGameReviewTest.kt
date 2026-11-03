@@ -17,7 +17,9 @@ import app.chesstier.engine.EngineSettings
 import app.chesstier.game.PlayerColor
 import app.chesstier.review.KeyMomentPicker
 import app.chesstier.review.PostGameSummary
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -81,6 +83,11 @@ private class Mater : ChessEngine {
 class FacadeReviewTest {
     @Test
     fun finishedGameIsSummarizedSavedAndReviewable() = runTest {
+        // Tempo real: o fim de partida espera as análises com timeout, que o tempo virtual pularia.
+        withContext(Dispatchers.Default) { finishedGameScenario() }
+    }
+
+    private suspend fun finishedGameScenario() {
         val facade = TrainingFacade(board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine())
         facade.setTeachMode(TeachMode.NEVER)
         facade.startGame(PlayerColor.WHITE)

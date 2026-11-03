@@ -967,6 +967,7 @@ class TrainingFacade(
     private companion object {
         const val MAX_FEED = 100
         const val DECISION_TIMEOUT_MS = 3_000L
+        /** Quanto o fim de partida espera as análises antes de gravar o que houver. */
         const val GAME_OVER_ANALYSIS_TIMEOUT_MS = 8_000L
         val SAVE_EVENTS = setOf("ready", "your_turn", "user_move", "engine_move", "takeback", "resumed")
 
@@ -975,8 +976,6 @@ class TrainingFacade(
 
         /** Tentativas por lance quando o motor de análise falha. */
         const val ANALYSIS_ATTEMPTS = 2
-
-        /** Quanto o fim de partida espera as análises antes de gravar o que houver. */
     }
 
     private fun highlightFromUci(uci: String): MoveHighlight? {
