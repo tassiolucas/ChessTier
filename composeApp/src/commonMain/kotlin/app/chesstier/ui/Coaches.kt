@@ -2,6 +2,7 @@ package app.chesstier.ui
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
+import app.chesstier.coach.CoachVoice
 import app.chesstier.resources.Res
 import app.chesstier.resources.coach_lia
 import app.chesstier.speech.VoiceSpec
@@ -29,10 +30,7 @@ data class CoachCharacter(
     val feminine: Boolean = true,
     /** Uma linha de apresentação, para a escolha de personagem. */
     val tagline: String = "",
-    /**
-     * Traços de personalidade para o motor de falas (calor, humor, exigência...).
-     * Por enquanto descritivos; a evolução das falas vai ler daqui.
-     */
+    /** Traços de personalidade lidos pelo diretor e pelo redator de falas (em `shared`). */
     val voice: CoachVoice = CoachVoice(),
 ) {
     /** "a Lia" / "o Bruno". */
@@ -41,15 +39,6 @@ data class CoachCharacter(
     /** "A Lia" / "O Bruno". */
     val withArticleCap: String get() = withArticle.replaceFirstChar { it.uppercase() }
 }
-
-data class CoachVoice(
-    /** 0 = seca e técnica, 1 = muito acolhedora. */
-    val warmth: Float = 0.7f,
-    /** 0 = sem piadas, 1 = brinca o tempo todo. */
-    val humor: Float = 0.4f,
-    /** 0 = deixa passar, 1 = aponta cada imprecisão. */
-    val strictness: Float = 0.5f,
-)
 
 /**
  * Velocidade e tom da fala a partir da personalidade: mais calor = mais calma e tom um pouco mais agudo;
@@ -66,7 +55,7 @@ object CoachCharacters {
         name = "Lia",
         portrait = Res.drawable.coach_lia,
         tagline = "Calma, direta e bem-humorada. Explica o porquê de cada lance.",
-        voice = CoachVoice(warmth = 0.75f, humor = 0.45f, strictness = 0.5f),
+        voice = app.chesstier.coach.CoachPersonas.Lia.voice,
     )
 
     val all: List<CoachCharacter> = listOf(Lia)

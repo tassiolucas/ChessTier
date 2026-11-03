@@ -1,5 +1,6 @@
 package app.chesstier.ui
 
+import app.chesstier.data.SessionRepository
 import android.content.Context
 import app.chesstier.TrainingFacade
 import app.chesstier.board.AndroidChessnutBoard
@@ -37,5 +38,7 @@ actual fun createDefaultFacade(): TrainingFacade {
         engine = NativeChessEngine(),
         progress = LocalProgressRepository(SharedPreferencesStore(app)),
         speech = SpeechQueue(AndroidSpeechEngine(app)),
+        sessions = SessionRepository(SharedPreferencesStore(app)),
+        writer = createDefaultCoachWriter(),
     )
 }

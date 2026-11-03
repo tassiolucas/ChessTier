@@ -1,0 +1,94 @@
+package app.chesstier.coach.writer
+
+import app.chesstier.coach.director.UtteranceSpec
+import app.chesstier.coach.director.WriterContext
+import app.chesstier.insight.Concept
+import app.chesstier.insight.PieceType
+
+/**
+ * Os espaços que uma frase pode ter. Escrevem-se entre chaves:
+ *
+ * - `{nome}`: nome do jogador.
+ * - `{peca}` "bispo", `{peca_art}` "o bispo", `{seu_peca}` "seu bispo", `{meu_peca}` "meu bispo".
+ *   Com `2` ou `3` no fim da palavra-base (`{peca2_art}`, `{seu_peca3}`) vêm a 2ª e a 3ª peça do conceito.
+ * - `{alvos}` "a torre e a dama", `{seus_alvos}`, `{meus_alvos}`: as peças atacadas (garfo, cravada, espeto…).
+ * - `{casa}`, `{casa2}`: casas do conceito (a do lance, se o conceito não trouxer).
+ * - `{abertura}`, `{lado}` (roque curto/longo), `{coluna}` ("coluna e").
+ * - `{g:feminino|masculino}`: concordância com o gênero da coach ("Obrigad{g:a|o}").
+ *
+ * Qual peça ocupa cada posição depende do conceito:
+ * captura de peça solta e peça solta: 1ª = a peça solta (na captura, a 2ª é quem capturou);
+ * garfo: 1ª = quem ataca, 2ª e 3ª = alvos; cravada e espeto: 1ª = quem crava, 2ª = a da frente, 3ª = a de trás;
+ * ataque descoberto: 1ª = quem foi liberada, 2ª = o alvo; troca: 1ª = quem captura, 2ª = a capturada;
+ * demais: 1ª = a peça do conceito ou, sem conceito, a que se moveu.
+ */
+internal object SlotSyntax {
+    /** Grupos: 1 e 2 = feminino|masculino de `{g:…}`; 3 = nome do espaço. */
+    val TOKEN = Regex("""\{(?:g:([^{}|]*)\|([^{}]*)|([a-z_0-9]+))}""")
+    private val PIECE = Regex("""^(seu_|meu_)?peca([23])?(_art)?$""")
+    private val FIXED = setOf("nome", "alvos", "seus_alvos", "meus_alvos", "casa", "casa2", "abertura", "lado", "coluna")
+
+    fun isKnown(name: String): Boolean = name in FIXED || PIECE.matches(name)
+
+    /** Estimativa de palavras que o espaço ocupa, para o limite de tamanho. */
+    fun words(name: String): Int = when {
+        name == "nome" || name == "casa" || name == "casa2" || name == "lado" -> 1
+        name == "alvos" || name == "seus_alvos" || name == "meus_alvos" -> 5
+        name == "abertura" || name == "coluna" -> 2
+        else -> if (name.endsWith("_art") || name.startsWith("seu_") || name.startsWith("meu_")) 2 else 1
+    }
+
+    fun slotsIn(text: String): List<String> = TOKEN.findAll(text).mapNotNull { it.groups[3]?.value }.toList()
+}
+
+internal class SlotValues(private val spec: UtteranceSpec, private val ctx: WriterContext) {
+    private val hit get() = spec.focus
+    private val insight get() = spec.insight
+    private val squares get() = hit?.squares.orEmpty()
+
+    /** [1ª, 2ª, 3ª] peças e os alvos, conforme o conceito. */
+    private val pieces: Pair<List<PieceType?>, List<PieceType>> by lazy {
+        val ps = hit?.pieces.orEmpty()
+        val mover = insight?.piece
+        when (hit?.concept) {
+            Concept.CAPTURES_HANGING -> listOf(ps.getOrNull(0), mover, null) to emptyList()
+            Concept.FORK -> listOf(ps.getOrNull(0), ps.getOrNull(1), ps.getOrNull(2)) to ps.drop(1)
+            Concept.PIN, Concept.SKEWER -> listOf(ps.getOrNull(0), ps.getOrNull(1), ps.getOrNull(2)) to ps.drop(1)
+            Concept.DISCOVERED_ATTACK -> listOf(ps.getOrNull(0), ps.getOrNull(1), null) to ps.drop(1)
+            Concept.TRADES_WHEN_AHEAD -> listOf(ps.getOrNull(0), ps.getOrNull(1), null) to emptyList()
+            null -> listOf(mover, null, null) to emptyList()
+            else -> listOf(ps.firstOrNull() ?: mover, ps.getOrNull(1), null) to emptyList()
+        }
+    }
+
+    fun value(name: String): String? = when (name) {
+        "nome" -> ctx.playerName.trim().ifEmpty { null }
+        "alvos" -> pieces.second.takeIf { it.isNotEmpty() }?.let { Pecas.lista(it) }
+        "seus_alvos" -> pieces.second.takeIf { it.isNotEmpty() }?.let { Pecas.lista(it, Pecas.Forma.SEU) }
+        "meus_alvos" -> pieces.second.takeIf { it.isNotEmpty() }?.let { Pecas.lista(it, Pecas.Forma.MEU) }
+        "casa" -> when (hit?.concept) {
+            Concept.MISSED_HANGING -> squares.lastOrNull()
+            else -> squares.firstOrNull()
+        } ?: insight?.to
+        "casa2" -> when (hit?.concept) {
+            Concept.MISSED_HANGING -> squares.firstOrNull()
+            else -> squares.getOrNull(1)
+        }
+        "abertura" -> hit?.detail?.takeIf { hit?.concept == Concept.BOOK_OPENING }
+        "lado" -> hit?.detail?.takeIf { hit?.concept == Concept.CASTLES }
+        "coluna" -> hit?.detail?.takeIf { hit?.concept == Concept.ROOK_OPEN_FILE }
+        else -> piece(name)
+    }
+
+    private fun piece(name: String): String? {
+        val m = Regex("""^(seu_|meu_)?peca([23])?(_art)?$""").matchEntire(name) ?: return null
+        val index = (m.groupValues[2].ifEmpty { "1" }).toInt() - 1
+        val p = pieces.first.getOrNull(index) ?: return null
+        return when {
+            m.groupValues[1] == "seu_" -> Pecas.seu(p)
+            m.groupValues[1] == "meu_" -> Pecas.meu(p)
+            m.groupValues[3].isNotEmpty() -> Pecas.artigo(p)
+            else -> Pecas.nome(p)
+        }
+    }
+}

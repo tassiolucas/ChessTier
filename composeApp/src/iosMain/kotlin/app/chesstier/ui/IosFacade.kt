@@ -1,5 +1,6 @@
 package app.chesstier.ui
 
+import app.chesstier.data.SessionRepository
 import app.chesstier.TrainingFacade
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.data.LocalProgressRepository
@@ -12,4 +13,6 @@ actual fun createDefaultFacade(): TrainingFacade =
         board = MockChessnutBoard(),
         progress = LocalProgressRepository(UserDefaultsStore()),
         speech = SpeechQueue(IosSpeechEngine()),
+        sessions = SessionRepository(UserDefaultsStore()),
+        writer = createDefaultCoachWriter(),
     )

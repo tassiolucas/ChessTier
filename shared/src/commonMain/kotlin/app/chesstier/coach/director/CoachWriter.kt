@@ -1,0 +1,69 @@
+package app.chesstier.coach.director
+
+import app.chesstier.coach.CoachPersona
+import app.chesstier.insight.Concept
+import app.chesstier.insight.PieceType
+
+/** O que o redator sabe além da [UtteranceSpec]. */
+data class WriterContext(
+    val playerName: String,
+    val coach: CoachPersona,
+    /** Últimas falas (a mais recente primeiro), para não repetir. */
+    val recent: List<String> = emptyList(),
+)
+
+/** Transforma a intenção em texto. Implementações: templates offline (#6), LLM (#16). */
+fun interface CoachWriter {
+    suspend fun write(spec: UtteranceSpec, ctx: WriterContext): String?
+}
+
+/**
+ * Redator mínimo e neutro, só para o fluxo funcionar até o banco de frases (#6).
+ * Uma frase por intenção, com o conceito em foco.
+ */
+class BasicCoachWriter : CoachWriter {
+    override suspend fun write(spec: UtteranceSpec, ctx: WriterContext): String? {
+        val i = spec.insight
+        val concept = spec.focus?.concept
+        val name = if (spec.addressByName) "${ctx.playerName}, " else ""
+        val text = when (spec.intent) {
+            Intent.START -> "Vamos lá. Eu comento cada lance e a ideia da posição."
+            Intent.RESUME -> "Vamos continuar de onde paramos."
+            Intent.TAKEBACK -> "Sem problemas. Pense de novo com calma."
+            Intent.GAME_OVER -> when (spec.detail?.substringBefore(':')) {
+                "vitoria" -> "Bela vitória."
+                "derrota" -> "Dessa vez foi minha. Vamos rever os lances-chave."
+                "empate" -> "Empate. Partida equilibrada."
+                else -> "Fim de partida."
+            }
+            Intent.PRAISE -> if (concept != null) "Boa: ${concept.term}." else "Bom lance."
+            Intent.EXPLAIN_CONCEPT -> concept?.let { "${i?.san}: ${it.displayName.lowercase()}." }
+            Intent.NAME_OPENING -> spec.focus?.detail?.let { "Isso é a $it." }
+            Intent.WARN -> if (concept == Concept.HANGS_PIECE) {
+                "Cuidado: ${pieceName(spec.focus?.pieces?.firstOrNull())} em ${spec.focus?.squares?.firstOrNull()} ficou sem defesa."
+            } else {
+                "Esse lance perde força."
+            }
+            Intent.MISSED -> "Havia uma ${concept?.term ?: "oportunidade"} para aproveitar${spec.focus?.squares?.lastOrNull()?.let { " em $it" } ?: ""}."
+            Intent.TEACH -> "Posso te mostrar uma coisa? Esse lance tem uma resposta forte."
+            Intent.BANTER -> "Hmm, deixa eu pensar nessa."
+            Intent.OPPONENT_INTENT -> concept?.let { "Meu lance: ${it.displayName.lowercase()}." }
+            Intent.OPPONENT_THREAT -> concept?.let { "Atenção: ${it.term}." }
+            Intent.OPPONENT_SLIP -> "Opa, esse lance meu não foi dos melhores."
+            Intent.RECURRING_MISTAKE -> "De novo: ${concept?.displayName?.lowercase() ?: "o mesmo erro"}. Vamos prestar atenção nisso."
+            Intent.IMPROVEMENT -> "${spec.detail ?: "Algumas"} partidas seguidas sem esse erro: ${concept?.displayName?.lowercase()}. Evolução!"
+            Intent.SESSION_FOCUS -> "Hoje o foco é: ${concept?.displayName?.lowercase() ?: "jogar com calma"}."
+        } ?: return null
+        return name + if (name.isNotEmpty()) text.replaceFirstChar { it.lowercase() } else text
+    }
+
+    private fun pieceName(p: PieceType?): String = when (p) {
+        PieceType.PAWN -> "o peão"
+        PieceType.KNIGHT -> "o cavalo"
+        PieceType.BISHOP -> "o bispo"
+        PieceType.ROOK -> "a torre"
+        PieceType.QUEEN -> "a dama"
+        PieceType.KING -> "o rei"
+        null -> "uma peça"
+    }
+}

@@ -1,0 +1,25 @@
+package app.chesstier.coach
+
+/** Jeito de falar da personagem. Fica em `shared` porque o diretor e o redator de falas leem daqui. */
+data class CoachVoice(
+    /** 0 = seca e técnica, 1 = muito acolhedora. */
+    val warmth: Float = 0.7f,
+    /** 0 = sem piadas, 1 = brinca o tempo todo. */
+    val humor: Float = 0.4f,
+    /** 0 = deixa passar, 1 = aponta cada imprecisão. */
+    val strictness: Float = 0.5f,
+)
+
+/** Dados não visuais da personagem (o retrato fica no app). */
+data class CoachPersona(
+    val id: String,
+    val name: String,
+    val feminine: Boolean = true,
+    val voice: CoachVoice = CoachVoice(),
+)
+
+object CoachPersonas {
+    val Lia = CoachPersona("lia", "Lia", feminine = true, voice = CoachVoice(warmth = 0.75f, humor = 0.45f, strictness = 0.5f))
+    val all = listOf(Lia)
+    fun byId(id: String?): CoachPersona = all.firstOrNull { it.id == id } ?: Lia
+}

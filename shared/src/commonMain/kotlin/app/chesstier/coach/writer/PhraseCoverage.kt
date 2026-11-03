@@ -1,0 +1,111 @@
+package app.chesstier.coach.writer
+
+import app.chesstier.coach.director.Intent
+import app.chesstier.insight.Concept
+
+/**
+ * Chaves (intent, conceito) que o [app.chesstier.coach.director.CoachDirector] pode produzir
+ * e que, portanto, o banco precisa cobrir com frases específicas.
+ *
+ * `MISSED_HANGING` nunca aparece em `MoveInsight.concepts` (só em `missed`), por isso só entra
+ * nas intenções de "o que faltou". `BOOK_OPENING` só vira NAME_OPENING e `HANGS_PIECE` só
+ * vira aviso/ensino (jogador) ou escorregão (coach).
+ */
+object PhraseCoverage {
+    private val tactics = listOf(
+        Concept.CAPTURES_HANGING, Concept.FORK, Concept.PIN, Concept.SKEWER,
+        Concept.DISCOVERED_ATTACK, Concept.CHECK, Concept.MATE_THREAT, Concept.CHECKMATE,
+    )
+
+    /** Conceitos que o diretor explica (EXPLAIN_CONCEPT/OPPONENT_INTENT): todos os que podem estar no lance. */
+    private val explainable = Concept.entries.filter {
+        it != Concept.BOOK_OPENING && it != Concept.HANGS_PIECE && it != Concept.MISSED_HANGING
+    }
+
+    val required: List<Pair<Intent, String>> = buildList {
+        for (c in tactics) add(Intent.PRAISE to c.name)
+        for (c in explainable) add(Intent.EXPLAIN_CONCEPT to c.name)
+        for (c in explainable) add(Intent.OPPONENT_INTENT to c.name)
+        for (c in tactics) add(Intent.OPPONENT_THREAT to c.name)
+        add(Intent.NAME_OPENING to Concept.BOOK_OPENING.name)
+        add(Intent.WARN to Concept.HANGS_PIECE.name)
+        for (c in listOf(Concept.MISSED_HANGING, Concept.FORK)) add(Intent.MISSED to c.name)
+        for (c in listOf(Concept.HANGS_PIECE, Concept.MISSED_HANGING, Concept.FORK)) add(Intent.TEACH to c.name)
+        add(Intent.OPPONENT_SLIP to Concept.HANGS_PIECE.name)
+        // Intenções gerais (sem conceito).
+        for (i in listOf(
+            Intent.PRAISE, Intent.EXPLAIN_CONCEPT, Intent.NAME_OPENING, Intent.WARN, Intent.MISSED, Intent.TEACH,
+            Intent.BANTER, Intent.OPPONENT_INTENT, Intent.OPPONENT_THREAT, Intent.OPPONENT_SLIP,
+            Intent.START, Intent.RESUME, Intent.TAKEBACK,
+        )) add(i to PhraseBank.GENERIC)
+        for (r in TemplateWriter.GAME_RESULTS) add(Intent.GAME_OVER to r)
+        // Memória entre partidas (#12): erros recorrentes, evolução e foco da sessão.
+        for (i in listOf(Intent.RECURRING_MISTAKE, Intent.IMPROVEMENT, Intent.SESSION_FOCUS)) {
+            for (c in app.chesstier.memory.NEGATIVE_CONCEPTS) add(i to c.name)
+            add(i to PhraseBank.GENERIC)
+        }
+    }
+}
+
+/** Confere a estrutura de um [PhraseBank]. Devolve a lista de problemas (vazia = banco válido). */
+object PhraseBankValidator {
+    /** Limite rígido de palavras por frase (a meta de escrita é 15). */
+    const val MAX_WORDS = 18
+    const val MIN_VARIATIONS = 3
+    /** Variações sem {nome}, para as falas em que o diretor não chama o jogador pelo nome. */
+    const val MIN_NAMELESS = 2
+
+    fun validate(bank: PhraseBank, required: List<Pair<Intent, String>> = PhraseCoverage.required): List<String> {
+        val problems = mutableListOf<String>()
+        val intents = Intent.entries.map { it.name }.toSet()
+        val keys = Concept.entries.map { it.name }.toSet() + PhraseBank.GENERIC + TemplateWriter.GAME_RESULTS
+        val tones = app.chesstier.coach.director.Tone.entries.map { it.name }.toSet() + PhraseBank.GENERIC
+        val seen = mutableMapOf<String, String>()
+
+        for (e in bank.entries()) {
+            val where = "${e.intent}/${e.key}/${e.tone}: \"${e.phrase.text}\""
+            if (e.intent !in intents) problems += "intent desconhecida: ${e.intent}"
+            if (e.key !in keys) problems += "chave desconhecida: ${e.intent}/${e.key}"
+            if (e.tone !in tones) problems += "tom desconhecido: ${e.intent}/${e.key}/${e.tone}"
+            val text = e.phrase.text
+            if (text.isBlank()) { problems += "frase vazia em ${e.intent}/${e.key}"; continue }
+            for (slot in SlotSyntax.slotsIn(text)) {
+                if (!SlotSyntax.isKnown(slot)) problems += "espaço inexistente {$slot} em $where"
+            }
+            val stripped = SlotSyntax.TOKEN.replace(text) { "" }
+            if ('{' in stripped || '}' in stripped) problems += "chaves mal formadas em $where"
+            val opens = Regex("""\[\[""").findAll(text).count()
+            val closes = Regex("""]]""").findAll(text).count()
+            if (opens != closes || stripTermMarks(text).any { it == '[' || it == ']' } || Regex("""\[\[\s*]]""").containsMatchIn(text)) {
+                problems += "marcação [[ ]] desbalanceada em $where"
+            }
+            val words = wordCount(text)
+            if (words > MAX_WORDS) problems += "$words palavras (máx. $MAX_WORDS) em $where"
+            if (text.last() !in ".!?") problems += "sem pontuação final em $where"
+            if (text.contains("  ")) problems += "espaço duplo em $where"
+            val norm = TemplateWriter.normalize(text)
+            seen[norm]?.let { problems += "frase repetida no banco: $where (também em $it)" }
+            seen[norm] = "${e.intent}/${e.key}"
+        }
+
+        for ((intent, key) in required) {
+            val all = bank.all(intent, key)
+            if (all.size < MIN_VARIATIONS) problems += "$intent/$key tem ${all.size} variações (mín. $MIN_VARIATIONS)"
+            val nameless = all.count { "nome" !in SlotSyntax.slotsIn(it.text) }
+            if (nameless < MIN_NAMELESS) problems += "$intent/$key tem $nameless variações sem {nome} (mín. $MIN_NAMELESS)"
+        }
+        return problems
+    }
+
+    /** Palavras da frase como o jogador a lê (espaços contam pelo que costumam ocupar). */
+    fun wordCount(text: String): Int {
+        var total = 0
+        var rest = text
+        SlotSyntax.TOKEN.findAll(text).forEach { m ->
+            total += m.groups[1]?.value?.trim()?.split(' ')?.size ?: SlotSyntax.words(m.groups[3]!!.value)
+            rest = rest.replace(m.value, " ")
+        }
+        total += stripTermMarks(rest).split(Regex("""\s+""")).count { w -> w.any { it.isLetterOrDigit() } }
+        return total
+    }
+}
