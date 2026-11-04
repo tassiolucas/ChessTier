@@ -27,6 +27,9 @@ class TacticalBoard(private val cells: MutableMap<String, Char>) {
     fun squares(): Set<String> = cells.keys
     fun isWhite(square: String): Boolean? = cells[square]?.isUpperCase()
 
+    /** Cópia do tabuleiro sem a peça em [square]. */
+    fun without(square: String): TacticalBoard = TacticalBoard(cells.toMutableMap().also { it.remove(square) })
+
     fun move(from: String, to: String) {
         val p = cells.remove(from) ?: return
         cells[to] = p

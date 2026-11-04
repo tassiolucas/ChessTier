@@ -238,7 +238,7 @@ class TrainingFacade(
         val spec = decision.second?.takeIf { decision.first == ply && it.intent == Intent.TEACH } ?: return true
         val insight = spec.insight ?: return true
         val fenAfter = runCatching {
-            ChessGame().also { g -> moves.forEach { g.applyMove(app.chesstier.chess.Move.fromUci(it)!!) } }.fen()
+            ChessGame().also { g -> moves.forEach { g.applyMove(app.chesstier.chess.Move.fromUci(it) ?: error("Lance inválido: $it")) } }.fen()
         }.getOrNull() ?: return true
         val moment = TeachingMoments.build(insight, fenAfter, question = _coachFeed.value.firstOrNull() ?: "") ?: return true
         val answer = CompletableDeferred<TeachingChoice>()
