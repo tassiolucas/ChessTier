@@ -33,7 +33,7 @@ class MoveClassifier(private val thresholds: ClassifierThresholds = ClassifierTh
         val loss = if (playedBest) 0.0 else (winBefore - winAfter).coerceAtLeast(0.0)
 
         val second = before.lines.getOrNull(1)
-        val onlyMove = playedBest && legalCount > 1 && second != null && bestLine != null &&
+        val onlyMove = playedBest && legalCount > 1 && second != null &&
             winPercent(bestLine.eval.forSide(mover).asCp()) - winPercent(second.eval.forSide(mover).asCp()) >= thresholds.onlyMove
 
         val quality = when {
