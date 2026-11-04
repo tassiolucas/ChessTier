@@ -159,7 +159,7 @@ class TemplateWriter(
                 val masc = m.groups[2]
                 when {
                     fem != null && masc != null -> if (feminine) fem.value else masc.value
-                    else -> slots.value(m.groups[3]!!.value) ?: run { missing = true; "" }
+                    else -> m.groups[3]?.value?.let { slots.value(it) } ?: run { missing = true; "" }
                 }
             }
             if (missing) return null

@@ -54,7 +54,7 @@ object TeachingMoments {
             replay.applyMove(move)
         }
         if (arrows.isEmpty()) return null
-        val first = Move.fromUci(line.first())!!
+        val first = Move.fromUci(line.first()) ?: return null
         val captured = game.pieceAt(first.to)?.let { PieceType.of(it) }
         val hangs = insight.concepts.firstOrNull { it.concept == Concept.HANGS_PIECE }
         val explanation = when {

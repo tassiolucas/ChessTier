@@ -110,7 +110,7 @@ object PhraseBankValidator {
         var total = 0
         var rest = text
         SlotSyntax.TOKEN.findAll(text).forEach { m ->
-            total += m.groups[1]?.value?.trim()?.split(' ')?.size ?: SlotSyntax.words(m.groups[3]!!.value)
+            total += m.groups[1]?.value?.trim()?.split(' ')?.size ?: m.groups[3]?.value?.let { SlotSyntax.words(it) } ?: 0
             rest = rest.replace(m.value, " ")
         }
         total += stripTermMarks(rest).split(Regex("""\s+""")).count { w -> w.any { it.isLetterOrDigit() } }
