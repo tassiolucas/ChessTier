@@ -2,6 +2,10 @@
 
 App de xadrez coach (Kotlin Multiplatform + Compose Multiplatform). Módulos: `shared` (regras, jogo, coach, análise, dados) e `composeApp` (UI Android/iOS/desktop).
 
+## Regras gerais de sessão
+
+Siga também o `AGENTS.md` na raiz (economia de contexto, respostas curtas, diff em vez de arquivo).
+
 ## Toda mudança de código segue o `/ub-mode`
 
 **Antes de codar, carregue a skill `ub-mode`** (`.claude/skills/ub-mode/SKILL.md`): disciplina de engenharia do
