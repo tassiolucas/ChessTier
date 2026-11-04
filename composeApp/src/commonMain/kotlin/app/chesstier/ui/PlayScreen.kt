@@ -74,6 +74,7 @@ fun PlayScreen(
     val gameActive by facade.gameActive.collectAsState()
     val gameOver by facade.gameOver.collectAsState()
     val screenMode by facade.screenMode.collectAsState()
+    val arrangeMarks by facade.arrangeMarks.collectAsState()
     val speaking by facade.speaking.collectAsState()
     val teaching by facade.teaching.collectAsState()
     val review by facade.review.collectAsState()
@@ -221,6 +222,7 @@ fun PlayScreen(
                     checkSquare = checkSquare,
                     interaction = if (teaching == null && rv == null) interaction else null,
                     arrows = rv?.arrows ?: teaching?.arrows.orEmpty(),
+                    arrangeMarks = if (rv == null) arrangeMarks else emptySet(),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 // Selo de conceito por cima do tabuleiro; não captura toques.

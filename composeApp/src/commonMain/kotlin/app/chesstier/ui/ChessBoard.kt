@@ -99,6 +99,8 @@ fun ChessBoardView(
     interaction: BoardInteraction? = null,
     /** Setas de ensino (ameaça em vermelho, ideia/dica mais suaves), com entrada em fade. */
     arrows: List<app.chesstier.coach.director.BoardArrow> = emptyList(),
+    /** Casas a corrigir no Chessnut durante a arrumação (referencial do jogo), marcadas como os LEDs. */
+    arrangeMarks: Set<String> = emptySet(),
 ) {
     val gamePlacement = remember(placement, orientation) {
         placement?.let { if (orientation == BoardOrientation.Rotated) rotatePlacement180(it) else it }
@@ -322,6 +324,17 @@ fun ChessBoardView(
                         val a = highlightAlpha.value
                         tint(h.from, color.copy(alpha = color.alpha * a))
                         tint(h.to, color.copy(alpha = color.alpha * a))
+                    }
+                    for (sq in arrangeMarks) {
+                        tint(sq, theme.awaiting)
+                        val (c, r) = screenOf(sq, flip)
+                        val inset = cell * 0.06f
+                        drawRect(
+                            theme.check.copy(alpha = 0.9f),
+                            Offset(c * cell + inset, r * cell + inset),
+                            Size(cell - 2 * inset, cell - 2 * inset),
+                            style = Stroke(width = cell * 0.07f),
+                        )
                     }
                     checkSquare?.let { sq ->
                         val c = center(sq)
