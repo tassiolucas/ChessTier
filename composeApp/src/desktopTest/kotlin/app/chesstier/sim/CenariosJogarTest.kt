@@ -130,4 +130,24 @@ class CenariosJogarTest {
         novaPartida(PlayerColor.WHITE)
         esperar("a partida começa no Chessnut") { partidaAtiva && !naTela }
     }
+
+    @Test
+    fun semPartidaSalvaSaudaComoDePrimeiraVez() = simular("saudacao-sem-partida-salva", oponente = emptyList()) {
+        abrirJogar()
+        conferir("sem partida salva, a Lia dá as boas-vindas") { disse("Prazer em te conhecer") }
+        conferir("e não fala de retomada") { falas.none { it.intent == app.chesstier.coach.director.Intent.RESUME } }
+        conferir("a linha do tempo começa na tela") { primeiroRegistro("tabuleiro") == "na tela" }
+        print("saudacao-primeira-vez")
+    }
+
+    @Test
+    fun partidaTerminadaNaoRetomaESaudaNormalmente() = simular(
+        "saudacao-partida-terminada",
+        sessaoSalva = ActiveGameSession(movesUci = listOf("f2f3", "e7e5", "g2g4", "d8h4"), finished = true, result = "0-1"),
+    ) {
+        abrirJogar()
+        conferir("partida já terminada: a saudação normal sai") { disse("Prazer em te conhecer") }
+        conferir("não retoma a partida terminada") { falas.none { it.intent == app.chesstier.coach.director.Intent.RESUME } && !partidaAtiva }
+        print("saudacao-partida-terminada")
+    }
 }
