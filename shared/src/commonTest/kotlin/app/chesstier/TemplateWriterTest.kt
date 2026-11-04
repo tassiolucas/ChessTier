@@ -6,6 +6,7 @@ import app.chesstier.coach.CoachPersona
 import app.chesstier.coach.CoachPersonas
 import app.chesstier.coach.CoachPhase
 import app.chesstier.coach.CoachVoice
+import app.chesstier.coach.director.BasicCoachWriter
 import app.chesstier.coach.director.Intent
 import app.chesstier.coach.director.Tone
 import app.chesstier.coach.director.UtteranceSpec
@@ -283,3 +284,72 @@ class TemplateWriterTest {
         assertNotNull(w.write(UtteranceSpec(Intent.START), ctx()))
     }
 }
+
+class NamelessPlayerTest {
+    private val vocativeBank = bank(
+        """{"coach":"x","frases":{"PRAISE":{"PIN":["@funny Gostei da cravada, {nome}. Estou {g:amarrada|amarrado}."],
+          "FORK":["Que garfo, {nome}!","Parabéns, {nome}, que final!"],
+          "_":["{nome}, boa jogada.","Lance seguro."]}}}""",
+    )
+
+    private suspend fun say(name: String, concept: Concept?, bank: PhraseBank = vocativeBank, seed: Int = 1): String? =
+        TemplateWriter(bank, Random(seed)).writeOrNull(spec(Intent.PRAISE, concept, name = true), WriterContext(name, lia))
+
+    @Test
+    fun blankOrDefaultNameMeansNoVocativeAndCorrectPunctuation() = runTest {
+        for (name in listOf("", "   ", "Jogador", " jogador ")) {
+            assertEquals("Gostei da cravada. Estou amarrada.", say(name, Concept.PIN), "nome='$name'")
+            assertEquals("Que garfo!", say(name, Concept.FORK, bank(
+                """{"coach":"x","frases":{"PRAISE":{"FORK":["Que garfo, {nome}!"]}}}""",
+            )), "nome='$name'")
+            assertEquals("Parabéns, que final!", say(name, Concept.FORK, bank(
+                """{"coach":"x","frases":{"PRAISE":{"FORK":["Parabéns, {nome}, que final!"]}}}""",
+            )), "nome='$name'")
+            assertEquals("Boa jogada.", say(name, Concept.CHECK, bank(
+                """{"coach":"x","frases":{"PRAISE":{"_":["{nome}, boa jogada."]}}}""",
+            )), "nome='$name'")
+        }
+    }
+
+    @Test
+    fun aPhraseThatCannotLoseTheNameWithoutBreakingIsSkipped() = runTest {
+        val b = bank("""{"coach":"x","frases":{"PRAISE":{"_":["{nome} sabe jogar.","Lance seguro."]}}}""")
+        repeat(5) { assertEquals("Lance seguro.", say("", null, b, seed = it)) }
+    }
+
+    @Test
+    fun aRegisteredNameIsStillUsed() = runTest {
+        val b = bank("""{"coach":"x","frases":{"PRAISE":{"PIN":["Gostei da cravada, {nome}."]}}}""")
+        assertEquals("Gostei da cravada, Tássio.", say("Tássio", Concept.PIN, b))
+    }
+
+    @Test
+    fun basicWriterDoesNotStartWithAComma() = runTest {
+        val basic = BasicCoachWriter()
+        val s = UtteranceSpec(Intent.TAKEBACK, addressByName = true)
+        for (name in listOf("", "Jogador")) {
+            assertEquals("Sem problemas. Pense de novo com calma.", basic.write(s, WriterContext(name, lia)))
+        }
+        assertEquals("Tássio, sem problemas. Pense de novo com calma.", basic.write(s, WriterContext("Tássio", lia)))
+    }
+
+    @Test
+    fun bankLoadingWriterWarnsOnceWhenACoachHasNoBank() = runTest {
+        val warnings = mutableListOf<String>()
+        val w = BankLoadingWriter(Random(1), warn = { warnings += it }) { id -> if (id == "lia") vocativeBank else null }
+        w.write(UtteranceSpec(Intent.PRAISE), WriterContext("", lia))
+        assertTrue(warnings.isEmpty(), "lia tem banco: $warnings")
+        repeat(3) { assertNotNull(w.write(UtteranceSpec(Intent.TAKEBACK), WriterContext("", bruno))) }
+        assertEquals(1, warnings.size, warnings.toString())
+        assertTrue("bruno" in warnings.single(), warnings.single())
+    }
+
+    @Test
+    fun bankLoadingWriterWarnsWhenTheBankFailsToLoad() = runTest {
+        val warnings = mutableListOf<String>()
+        val w = BankLoadingWriter(Random(1), warn = { warnings += it }) { error("sem recurso") }
+        assertNotNull(w.write(UtteranceSpec(Intent.START), WriterContext("", lia)))
+        assertEquals(1, warnings.size, warnings.toString())
+    }
+}
+

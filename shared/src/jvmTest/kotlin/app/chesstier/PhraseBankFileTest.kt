@@ -151,6 +151,49 @@ class PhraseBankFileTest {
     }
 
     @Test
+    fun noPhraseOfTheBankSaysJogadorOrBreaksPunctuationWhenThereIsNoName() = runTest {
+        // Cada frase do banco, sozinha, para cada tom e coach, sem nome cadastrado (vazio, só espaços ou o "Jogador" antigo).
+        var rendered = 0
+        for (e in realBank.entries()) {
+            val single = PhraseBank(
+                "lia",
+                mapOf(e.intent to mapOf(e.key to mapOf(e.tone to listOf(e.phrase)))),
+            )
+            val tones = if (e.tone == PhraseBank.GENERIC) Tone.entries else listOf(Tone.valueOf(e.tone))
+            for (tone in tones) {
+                for (name in listOf("", "   ", "Jogador")) {
+                    for (coach in listOf(CoachPersonas.Lia, bruno)) {
+                        val spec = specFor(Intent.valueOf(e.intent), e.key, tone, name = true)
+                        val text = TemplateWriter(single, Random(1)).writeOrNull(spec, WriterContext(name, coach)) ?: continue
+                        rendered++
+                        val where = "${e.intent}/${e.key}/$tone nome='$name': \"$text\" <- \"${e.phrase.text}\""
+                        assertTrue("jogador" !in text.lowercase(), where)
+                        assertTrue("{" !in text && "}" !in text, where)
+                        assertTrue(!Regex("""(^|\s)[,;:.!?]|,\s*[.!?]|,\s*,""").containsMatchIn(stripTermMarks(text)), "pontuação: $where")
+                        assertTrue(text.first().isUpperCase() || !text.first().isLetter(), "maiúscula: $where")
+                    }
+                }
+            }
+        }
+        assertTrue(rendered > 300, "só $rendered frases renderizadas")
+    }
+
+    @Test
+    fun everySpecGetsASpecificPhraseWithoutNameAndNeverSaysJogador() = runTest {
+        for ((intent, key) in PhraseCoverage.required) {
+            for (tone in Tone.entries) {
+                for (name in listOf("", "Jogador")) {
+                    val writer = TemplateWriter(realBank, Random(tone.ordinal + 3))
+                    val text = writer.writeOrNull(specFor(intent, key, tone, name = true), WriterContext(name, CoachPersonas.Lia))
+                    assertNotNull(text, "sem frase para $intent/$key/$tone")
+                    assertEquals("$intent/$key", writer.lastKey, "caiu na geral: $intent/$key/$tone -> $text")
+                    assertTrue("Jogador" !in text, "$intent/$key: $text")
+                }
+            }
+        }
+    }
+
+    @Test
     fun generalPoolsAreBigEnoughToAvoidRepeatsWhenAConceptRunsOut() {
         for (intent in listOf(Intent.PRAISE, Intent.EXPLAIN_CONCEPT, Intent.OPPONENT_INTENT, Intent.OPPONENT_THREAT, Intent.WARN, Intent.BANTER)) {
             assertTrue(realBank.all(intent, "_").size >= 6, "$intent/_")
