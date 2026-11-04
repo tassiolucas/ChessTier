@@ -83,4 +83,14 @@ class OpeningBookTest {
         assertEquals("Aberta", OpeningBook.name("e2e4 e7e5 g1f3 b8c6 a2a3".uci()))
         assertNull(OpeningBook.name("a2a3 a7a6".uci()))
     }
+
+    @Test
+    fun onlyTheFamilyNameAbertaIsGeneric() {
+        assertTrue(requireNotNull(OpeningBook.mostSpecificName("e2e4 e7e5".uci())).isGeneric)
+        // Sair do livro com um lance qualquer não promove a Aberta a um nome específico.
+        assertTrue(requireNotNull(OpeningBook.mostSpecificName("e2e4 e7e5 g1f3 b8c6 a2a3".uci())).isGeneric)
+        for (line in listOf("e2e4 e7e5 g1f3 b8c6 f1c4", "e2e4 c7c5", "e2e4 e7e6", "d2d4 d7d5 c2c4", "c2c4", "g1f3")) {
+            assertFalse(requireNotNull(OpeningBook.mostSpecificName(line.uci())).isGeneric, line)
+        }
+    }
 }

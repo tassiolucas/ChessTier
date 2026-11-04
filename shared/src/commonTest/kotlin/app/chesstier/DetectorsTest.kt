@@ -89,6 +89,7 @@ class DetectorsTest {
     }
 
     private val start = ChessGame.STARTING_FEN
+    private val afterE4 = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
     private val afterE4E5 = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
     private val afterE4D5 = "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 2"
     private val queenOnG4 = "rnbqkbnr/ppp1pppp/8/3p4/4P1Q1/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2"
@@ -135,6 +136,17 @@ class DetectorsTest {
         val insight = InsightBuilder.build("r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", "f1c4", movesUci = italian)
         assertEquals("Italiana", insight.concepts.first { it.concept == BOOK_OPENING }.detail)
         no(BOOK_OPENING, start, "a2a3", moves = listOf("a2a3"))
+    }
+
+    @Test fun genericOpeningNameIsNotSpokenYet() {
+        // 1.e4 e5: ainda é só "Aberta" — está no livro, mas sem nome para anunciar.
+        val open = InsightBuilder.build(afterE4, "e7e5", movesUci = listOf("e2e4", "e7e5")).concepts.first { it.concept == BOOK_OPENING }
+        assertNull(open.detail)
+        // A mesma coisa quando a linha sai do livro ainda dentro da Aberta.
+        val offBook = InsightBuilder.build(after("e2e4 e7e5 g1f3 b8c6"), "a2a3", movesUci = "e2e4 e7e5 g1f3 b8c6 a2a3".split(' '))
+        assertNull(offBook.concepts.firstOrNull { it.concept == BOOK_OPENING }?.detail)
+        // Assim que a linha se define, o nome específico aparece.
+        hit(BOOK_OPENING, after("e2e4 e7e5 g1f3 b8c6"), "f1b5", listOf("b5"), emptyList(), detail = "Espanhola", moves = "e2e4 e7e5 g1f3 b8c6 f1b5".split(' '))
     }
 
     @Test fun capturesHanging() {
