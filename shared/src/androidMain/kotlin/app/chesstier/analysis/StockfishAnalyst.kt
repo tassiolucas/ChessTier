@@ -26,10 +26,6 @@ class StockfishAnalyst(private val context: android.content.Context) : AnalysisE
     private var reader: BufferedReader? = null
     private var multiPvSet = 0
 
-    override suspend fun start() {
-        withContext(Dispatchers.IO) { ensureStarted() }
-    }
-
     override suspend fun stop() {
         withContext(Dispatchers.IO) {
             runCatching { send("quit") }
