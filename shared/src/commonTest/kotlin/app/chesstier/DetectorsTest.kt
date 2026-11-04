@@ -6,6 +6,7 @@ import app.chesstier.chess.Move
 import app.chesstier.insight.Concept
 import app.chesstier.insight.Concept.*
 import app.chesstier.insight.InsightBuilder
+import app.chesstier.insight.PieceType
 import app.chesstier.insight.hangingCapture
 import app.chesstier.insight.see
 import kotlin.test.Test
@@ -68,6 +69,24 @@ class DetectorsTest {
         assertFalse(concept in found, "$concept não esperado em $uci ($fen); veio $found")
     }
 
+    /** O conceito aparece com exatamente estas casas e peças (e detalhe, quando informado). */
+    private fun hit(
+        concept: Concept,
+        fen: String,
+        uci: String,
+        squares: List<String>,
+        pieces: List<PieceType>,
+        detail: String? = null,
+        quality: MoveQuality = MoveQuality.GOOD,
+        moves: List<String>? = null,
+    ) {
+        val found = InsightBuilder.build(fen, uci, quality = quality, movesUci = moves).concepts.filter { it.concept == concept }
+        assertEquals(1, found.size, "$concept esperado uma vez em $uci ($fen); veio $found")
+        assertEquals(squares, found.single().squares, "casas de $concept em $uci")
+        assertEquals(pieces, found.single().pieces, "peças de $concept em $uci")
+        if (detail != null) assertEquals(detail, found.single().detail, "detalhe de $concept em $uci")
+    }
+
     private val start = ChessGame.STARTING_FEN
     private val afterE4E5 = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
     private val afterE4D5 = "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 2"
@@ -75,42 +94,42 @@ class DetectorsTest {
     private val looseKnight = "rnbqkb1r/pppppppp/8/8/4n3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 0 3"
 
     @Test fun developsMinor() {
-        yes(DEVELOPS_MINOR, start, "g1f3")
-        yes(DEVELOPS_MINOR, afterE4E5, "f1c4")
+        hit(DEVELOPS_MINOR, start, "g1f3", listOf("f3"), listOf(PieceType.KNIGHT))
+        hit(DEVELOPS_MINOR, afterE4E5, "f1c4", listOf("c4"), listOf(PieceType.BISHOP))
         no(DEVELOPS_MINOR, start, "a2a3")
     }
 
     @Test fun controlsCenter() {
-        yes(CONTROLS_CENTER, start, "e2e4")
-        yes(CONTROLS_CENTER, start, "g1f3")
+        hit(CONTROLS_CENTER, start, "e2e4", listOf("e4", "d5"), listOf(PieceType.PAWN))
+        hit(CONTROLS_CENTER, start, "g1f3", listOf("d4", "e5"), listOf(PieceType.KNIGHT))
         no(CONTROLS_CENTER, start, "h2h3")
     }
 
     @Test fun castles() {
         val fen = "r3k2r/pppqbppp/2np1n2/4p3/2B1P3/2NP1N2/PPPQ1PPP/R3K2R w KQkq - 0 8"
-        yes(CASTLES, fen, "e1g1")
-        yes(CASTLES, fen, "e1c1")
-        yes(CASTLES, fen.replace(" w ", " b "), "e8g8")
+        hit(CASTLES, fen, "e1g1", listOf("g1"), listOf(PieceType.KING), detail = "curto")
+        hit(CASTLES, fen, "e1c1", listOf("c1"), listOf(PieceType.KING), detail = "longo")
+        hit(CASTLES, fen.replace(" w ", " b "), "e8g8", listOf("g8"), listOf(PieceType.KING), detail = "curto")
         no(CASTLES, fen, "e1f1")
     }
 
     @Test fun earlyQueen() {
-        yes(EARLY_QUEEN, afterE4E5, "d1h5")
+        hit(EARLY_QUEEN, afterE4E5, "d1h5", listOf("h5"), listOf(PieceType.QUEEN))
         yes(EARLY_QUEEN, "rnbqkbnr/pppp1ppp/4p3/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2", "d8g5")
         no(EARLY_QUEEN, afterE4E5.replace(" 0 2", " 0 10"), "d1h5")
     }
 
     @Test fun samePieceTwice() {
-        yes(SAME_PIECE_TWICE, "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", "f3g5",
+        hit(SAME_PIECE_TWICE, "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", "f3g5", listOf("f3", "g5"), listOf(PieceType.KNIGHT),
             moves = listOf("e2e4", "e7e5", "g1f3", "b8c6", "f3g5"))
-        yes(SAME_PIECE_TWICE, "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR w KQkq - 2 3", "f4g5",
+        hit(SAME_PIECE_TWICE, "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR w KQkq - 2 3", "f4g5", listOf("f4", "g5"), listOf(PieceType.BISHOP),
             moves = listOf("d2d4", "d7d5", "c1f4", "g8f6", "f4g5"))
         no(SAME_PIECE_TWICE, "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", "b1c3",
             moves = listOf("e2e4", "e7e5", "g1f3", "b8c6", "b1c3"))
     }
 
     @Test fun bookOpening() {
-        yes(BOOK_OPENING, start, "e2e4", moves = listOf("e2e4"))
+        hit(BOOK_OPENING, start, "e2e4", listOf("e4"), emptyList(), moves = listOf("e2e4"))
         val italian = listOf("e2e4", "e7e5", "g1f3", "b8c6", "f1c4")
         val insight = InsightBuilder.build("r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", "f1c4", movesUci = italian)
         assertEquals("Italiana", insight.concepts.first { it.concept == BOOK_OPENING }.detail)
@@ -118,14 +137,14 @@ class DetectorsTest {
     }
 
     @Test fun capturesHanging() {
-        yes(CAPTURES_HANGING, looseKnight, "c3e4")
-        yes(CAPTURES_HANGING, queenOnG4, "c8g4")
+        hit(CAPTURES_HANGING, looseKnight, "c3e4", listOf("e4"), listOf(PieceType.KNIGHT))
+        hit(CAPTURES_HANGING, queenOnG4, "c8g4", listOf("g4"), listOf(PieceType.QUEEN))
         no(CAPTURES_HANGING, afterE4D5, "e4d5") // peão defendido pela dama
     }
 
     @Test fun hangsPiece() {
-        yes(HANGS_PIECE, afterE4D5, "d1g4", MoveQuality.BLUNDER)
-        yes(HANGS_PIECE, "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", "f3d4", MoveQuality.MISTAKE)
+        hit(HANGS_PIECE, afterE4D5, "d1g4", listOf("g4"), listOf(PieceType.QUEEN), quality = MoveQuality.BLUNDER)
+        hit(HANGS_PIECE, "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", "f3d4", listOf("d4"), listOf(PieceType.KNIGHT), quality = MoveQuality.MISTAKE)
         no(HANGS_PIECE, afterE4D5, "d1g4", MoveQuality.GOOD) // só com o motor confirmando
         no(HANGS_PIECE, start, "g1f3", MoveQuality.INACCURACY)
     }
@@ -139,74 +158,74 @@ class DetectorsTest {
     }
 
     @Test fun fork() {
-        yes(FORK, "r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1", "b5c7")
-        yes(FORK, "4k3/8/3n1b2/8/3PP3/8/8/4K3 w - - 0 1", "e4e5")
+        hit(FORK, "r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1", "b5c7", listOf("c7", "a8", "e8"), listOf(PieceType.KNIGHT, PieceType.ROOK, PieceType.KING))
+        hit(FORK, "4k3/8/3n1b2/8/3PP3/8/8/4K3 w - - 0 1", "e4e5", listOf("e5", "d6", "f6"), listOf(PieceType.PAWN, PieceType.KNIGHT, PieceType.BISHOP))
         no(FORK, "r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1", "b5d6")
         no(FORK, "4k3/8/3n1b2/8/4P3/8/8/4K3 w - - 0 1", "e4e5") // o peão que garfa cai de graça
     }
 
     @Test fun pin() {
-        yes(PIN, "4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1", "f1b5")
-        yes(PIN, "3qk3/8/5n2/8/8/8/8/2B1K3 w - - 0 1", "c1g5")
-        yes(PIN, "4k3/4q3/8/8/8/8/8/R4K2 w - - 0 1", "a1e1")
+        hit(PIN, "4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1", "f1b5", listOf("b5", "c6", "e8"), listOf(PieceType.BISHOP, PieceType.KNIGHT, PieceType.KING), detail = "absoluta")
+        hit(PIN, "3qk3/8/5n2/8/8/8/8/2B1K3 w - - 0 1", "c1g5", listOf("g5", "f6", "d8"), listOf(PieceType.BISHOP, PieceType.KNIGHT, PieceType.QUEEN), detail = "relativa")
+        hit(PIN, "4k3/4q3/8/8/8/8/8/R4K2 w - - 0 1", "a1e1", listOf("e1", "e7", "e8"), listOf(PieceType.ROOK, PieceType.QUEEN, PieceType.KING), detail = "absoluta")
         no(PIN, "4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1", "f1d3")
     }
 
     @Test fun skewer() {
-        yes(SKEWER, "4q3/8/8/4k3/8/8/8/R6K w - - 0 1", "a1e1")
-        yes(SKEWER, "r6k/8/8/3q4/8/8/4B1P1/1K6 w - - 0 1", "e2f3")
+        hit(SKEWER, "4q3/8/8/4k3/8/8/8/R6K w - - 0 1", "a1e1", listOf("e1", "e5", "e8"), listOf(PieceType.ROOK, PieceType.KING, PieceType.QUEEN))
+        hit(SKEWER, "r6k/8/8/3q4/8/8/4B1P1/1K6 w - - 0 1", "e2f3", listOf("f3", "d5", "a8"), listOf(PieceType.BISHOP, PieceType.QUEEN, PieceType.ROOK))
         no(SKEWER, "r6k/8/8/3q4/8/8/4B3/1K6 w - - 0 1", "e2f3") // a dama toma o bispo
         no(SKEWER, "4q3/8/8/4k3/8/8/8/R6K w - - 0 1", "a1a2")
     }
 
     @Test fun discoveredAttack() {
-        yes(DISCOVERED_ATTACK, "4k3/6q1/8/8/3N4/8/1B6/4K3 w - - 0 1", "d4b5")
-        yes(DISCOVERED_ATTACK, "4k3/8/8/8/8/3p4/4P3/4R1K1 w - - 0 1", "e2d3")
+        hit(DISCOVERED_ATTACK, "4k3/6q1/8/8/3N4/8/1B6/4K3 w - - 0 1", "d4b5", listOf("b2", "g7"), listOf(PieceType.BISHOP, PieceType.QUEEN))
+        hit(DISCOVERED_ATTACK, "4k3/8/8/8/8/3p4/4P3/4R1K1 w - - 0 1", "e2d3", listOf("e1", "e8"), listOf(PieceType.ROOK, PieceType.KING))
         no(DISCOVERED_ATTACK, "4k3/6q1/8/8/3N4/8/1B6/4K3 w - - 0 1", "e1d1")
     }
 
     @Test fun checkAndMate() {
-        yes(CHECK, "4k3/8/8/8/8/8/8/R3K3 w - - 0 1", "a1a8")
-        yes(CHECK, "r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1", "b5c7")
+        hit(CHECK, "4k3/8/8/8/8/8/8/R3K3 w - - 0 1", "a1a8", listOf("a8"), listOf(PieceType.ROOK))
+        hit(CHECK, "r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1", "b5c7", listOf("c7"), listOf(PieceType.KNIGHT))
         no(CHECK, "4k3/8/8/8/8/8/8/R3K3 w - - 0 1", "a1a2")
-        yes(CHECKMATE, "rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2", "d8h4")
-        yes(CHECKMATE, "rnbqkbnr/ppppp2p/5p2/6p1/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 3", "d1h5")
+        hit(CHECKMATE, "rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2", "d8h4", listOf("h4"), listOf(PieceType.QUEEN))
+        hit(CHECKMATE, "rnbqkbnr/ppppp2p/5p2/6p1/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 3", "d1h5", listOf("h5"), listOf(PieceType.QUEEN))
         no(CHECKMATE, "4k3/8/8/8/8/8/8/R3K3 w - - 0 1", "a1a8")
     }
 
     @Test fun mateThreat() {
-        yes(MATE_THREAT, "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR w KQkq - 2 3", "d1h5")
-        yes(MATE_THREAT, "6k1/5ppp/8/B7/8/8/5PPP/R5K1 w - - 0 1", "a5d2")
+        hit(MATE_THREAT, "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR w KQkq - 2 3", "d1h5", listOf("h5", "f7"), listOf(PieceType.QUEEN))
+        hit(MATE_THREAT, "6k1/5ppp/8/B7/8/8/5PPP/R5K1 w - - 0 1", "a5d2", listOf("a1", "a8"), listOf(PieceType.ROOK))
         no(MATE_THREAT, start, "e2e4")
     }
 
     @Test fun doubledPawn() {
-        yes(DOUBLED_PAWN_CREATED, "r1bqkbnr/pppp1ppp/2B5/4p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 4", "d7c6")
-        yes(DOUBLED_PAWN_CREATED, "4k3/8/8/8/3p4/4P3/3P4/4K3 w - - 0 1", "e3d4")
+        hit(DOUBLED_PAWN_CREATED, "r1bqkbnr/pppp1ppp/2B5/4p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 4", "d7c6", listOf("c6", "c7"), listOf(PieceType.PAWN))
+        hit(DOUBLED_PAWN_CREATED, "4k3/8/8/8/3p4/4P3/3P4/4K3 w - - 0 1", "e3d4", listOf("d2", "d4"), listOf(PieceType.PAWN))
         no(DOUBLED_PAWN_CREATED, start, "e2e4")
     }
 
     @Test fun passedPawnPush() {
-        yes(PASSED_PAWN_PUSH, "4k3/8/8/3P4/8/8/8/4K3 w - - 0 20", "d5d6")
-        yes(PASSED_PAWN_PUSH, "4k3/8/8/8/2p5/8/8/4K3 b - - 0 20", "c4c3")
+        hit(PASSED_PAWN_PUSH, "4k3/8/8/3P4/8/8/8/4K3 w - - 0 20", "d5d6", listOf("d6"), listOf(PieceType.PAWN))
+        hit(PASSED_PAWN_PUSH, "4k3/8/8/8/2p5/8/8/4K3 b - - 0 20", "c4c3", listOf("c3"), listOf(PieceType.PAWN))
         no(PASSED_PAWN_PUSH, "4k3/4p3/8/3P4/8/8/8/4K3 w - - 0 20", "d5d6")
     }
 
     @Test fun kingActivation() {
-        yes(KING_ACTIVATION, "8/8/8/8/8/8/8/K6k w - - 0 30", "a1b2")
-        yes(KING_ACTIVATION, "8/8/8/8/8/8/6k1/K7 b - - 0 30", "g2f3")
+        hit(KING_ACTIVATION, "8/8/8/8/8/8/8/K6k w - - 0 30", "a1b2", listOf("b2"), listOf(PieceType.KING))
+        hit(KING_ACTIVATION, "8/8/8/8/8/8/6k1/K7 b - - 0 30", "g2f3", listOf("f3"), listOf(PieceType.KING))
         no(KING_ACTIVATION, "8/8/8/8/8/8/8/K6k w - - 0 30", "a1a2")
     }
 
     @Test fun rookOpenFile() {
-        yes(ROOK_OPEN_FILE, "4k3/pp4pp/8/8/8/8/PP4PP/R3K3 w - - 0 20", "a1d1")
-        yes(ROOK_OPEN_FILE, "r3k3/pp4pp/8/8/8/8/PP4PP/4K3 b - - 0 20", "a8c8")
+        hit(ROOK_OPEN_FILE, "4k3/pp4pp/8/8/8/8/PP4PP/R3K3 w - - 0 20", "a1d1", listOf("d1"), listOf(PieceType.ROOK), detail = "coluna d")
+        hit(ROOK_OPEN_FILE, "r3k3/pp4pp/8/8/8/8/PP4PP/4K3 b - - 0 20", "a8c8", listOf("c8"), listOf(PieceType.ROOK), detail = "coluna c")
         no(ROOK_OPEN_FILE, "4k3/pp4pp/8/8/8/8/PP4PP/R3K3 w - - 0 20", "a1b1")
     }
 
     @Test fun tradesWhenAhead() {
-        yes(TRADES_WHEN_AHEAD, "8/8/4k3/3n4/8/2N5/8/R3K3 w - - 0 1", "c3d5")
-        yes(TRADES_WHEN_AHEAD, "8/8/4k3/3b4/8/8/6B1/R3K3 w - - 0 1", "g2d5")
+        hit(TRADES_WHEN_AHEAD, "8/8/4k3/3n4/8/2N5/8/R3K3 w - - 0 1", "c3d5", listOf("d5"), listOf(PieceType.KNIGHT, PieceType.KNIGHT))
+        hit(TRADES_WHEN_AHEAD, "8/8/4k3/3b4/8/8/6B1/R3K3 w - - 0 1", "g2d5", listOf("d5"), listOf(PieceType.BISHOP, PieceType.BISHOP))
         no(TRADES_WHEN_AHEAD, "8/8/4k3/3n4/8/2N5/8/4K3 w - - 0 1", "c3d5")
     }
 
