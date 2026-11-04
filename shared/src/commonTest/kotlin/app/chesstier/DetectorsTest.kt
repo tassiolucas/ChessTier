@@ -200,6 +200,22 @@ class DetectorsTest {
         no(PIN, "4k3/1p6/2n5/8/8/8/8/4KB2 w - - 0 1", "f1b5")
     }
 
+    @Test fun pinIsNotFlaggedWhenTakingTheBackPieceGainsNothing() {
+        // Torre crava o cavalo d7 contra a torre d8, mas Txd8 Rxd8 (ou Kxd8) é troca igual: saldo 0.
+        no(PIN, "3rk3/3n4/8/8/8/8/8/R5K1 w - - 0 1", "a1d1")
+        // Dama crava o cavalo d7 contra uma torre defendida: Dxd8 perderia a dama.
+        no(PIN, "3rk3/3n4/8/8/8/8/8/Q5K1 w - - 0 1", "a1d1")
+    }
+
+    @Test fun pinIsFlaggedInClassicOpeningPositions() {
+        // Gambito da Dama Recusado: Bg5 crava o Cf6 contra a dama d8 (peão já em e6).
+        hit(PIN, "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4", "c1g5", listOf("g5", "f6", "d8"), listOf(PieceType.BISHOP, PieceType.KNIGHT, PieceType.QUEEN), detail = "relativa")
+        // Filidor: ...Bg4 crava o Cf3 contra a dama d1 (e2 vazio).
+        hit(PIN, "rnbqkbnr/ppp2ppp/3p4/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq d3 0 3", "c8g4", listOf("g4", "f3", "d1"), listOf(PieceType.BISHOP, PieceType.KNIGHT, PieceType.QUEEN), detail = "relativa")
+        // Najdorf: Bg5 com o peão ainda em e7 não crava nada.
+        no(PIN, "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6", "c1g5")
+    }
+
     @Test fun skewer() {
         hit(SKEWER, "4q3/8/8/4k3/8/8/8/R6K w - - 0 1", "a1e1", listOf("e1", "e5", "e8"), listOf(PieceType.ROOK, PieceType.KING, PieceType.QUEEN))
         hit(SKEWER, "r6k/8/8/3q4/8/8/4B1P1/1K6 w - - 0 1", "e2f3", listOf("f3", "d5", "a8"), listOf(PieceType.BISHOP, PieceType.QUEEN, PieceType.ROOK))
