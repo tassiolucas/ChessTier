@@ -38,15 +38,21 @@ class CenariosJogarTest {
         oponente = listOf("b8c6"),
     ) {
         abrirJogar()
+        conferir("a linha do tempo começa na tela (Chessnut desconectado)") { primeiroRegistro("tabuleiro") == "na tela" }
+        conferir("retomar a primeira partida não dá boas-vindas de primeira vez") { !disse("Prazer em te conhecer") }
         esperar("retoma a partida na tela") { naTela && lances == listOf("e4", "e5") }
+        conferir("a fala de abertura é a de retomada") { falas.any { it.intent == app.chesstier.coach.director.Intent.RESUME } && falas.none { it.intent == app.chesstier.coach.director.Intent.START } }
         print("retomada-na-tela")
 
         conectar()
         esperar("a partida passa para o Chessnut") { !naTela }
         esperar("LEDs nas casas a arrumar") { leds == setOf("e2", "e4", "e7", "e5") }
+        conferir("a tela mostra a posição esperada, não a do Chessnut") { posicaoNaTela == depoisDeE4E5 }
+        conferir("a tela marca as mesmas casas dos LEDs") { casasMarcadas == leds }
         print("arrumando-o-tabuleiro")
         arrumar("coloca as peças na posição da partida", depoisDeE4E5)
         esperar("LEDs apagam com a posição certa") { leds.isEmpty() }
+        conferir("a marcação some junto com os LEDs") { casasMarcadas.isEmpty() }
 
         mover("dama d1 para d4, atravessando o peão (ilegal)", "d1" to "", "d4" to "Q")
         esperar("LEDs na casa errada e na de origem") { leds == setOf("d1", "d4") }
