@@ -2,6 +2,7 @@ package app.chesstier.insight
 
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
+import app.chesstier.chess.replayMoves
 
 enum class PieceType(val letter: Char, val value: Int) {
     PAWN('p', 100), KNIGHT('n', 300), BISHOP('b', 320), ROOK('r', 500), QUEEN('q', 900), KING('k', 10_000);
@@ -148,6 +149,39 @@ fun see(board: TacticalBoard, move: Move): Int {
 }
 
 fun see(game: ChessGame, move: Move): Int = see(TacticalBoard(game), move)
+
+/** Ganho líquido mínimo (em centipeões) para chamar uma captura de "peça solta" quando ela segue outras capturas na casa. */
+const val FREE_PIECE_NET = 200
+
+/**
+ * Saldo das capturas seguidas em [square] que vieram antes, do ponto de vista de quem vai capturar ali agora:
+ * o que ele já levou menos o que perdeu naquela casa. [movesUci] são os lances já jogados (sem o que vai ser
+ * avaliado); a cadeia termina no primeiro lance que não capturou em [square]. Sem lances válidos, 0.
+ *
+ * Serve para não tratar uma recaptura como peça solta: Bxg5 Cxg5 deixa o bispo "sem defesa", mas ele acabou de
+ * levar um cavalo; o saldo da troca é o que importa (en passant e promoção são aproximados).
+ */
+fun priorExchangeBalance(movesUci: List<String>, square: String): Int {
+    val replay = replayMoves(movesUci) ?: return 0
+    var balance = 0
+    var sign = -1
+    for (i in movesUci.indices.reversed()) {
+        if (movesUci[i].substring(2, 4) != square) break
+        val taken = value(replay.history[i].pieceAt(square))
+        if (taken == 0) break
+        balance += sign * taken
+        sign = -sign
+    }
+    return balance
+}
+
+/**
+ * A captura de [target] ganha o bastante para ser "peça solta": o SEE leva a peça inteira e, somado ao saldo das
+ * capturas anteriores na casa ([prior], de [priorExchangeBalance]), o ganho líquido passa de [FREE_PIECE_NET]
+ * (ou do valor do alvo, se menor). Troca equilibrada (recaptura) não passa.
+ */
+fun winsPieceFree(seeGain: Int, target: Int, prior: Int): Boolean =
+    seeGain >= target && seeGain + prior >= minOf(target, FREE_PIECE_NET)
 
 /**
  * A peça em [square] está pendurada para o adversário: existe captura cujo SEE ganha

@@ -26,6 +26,18 @@ class MoveContext(
     val boardAfter by lazy { TacticalBoard(after) }
     val phase: CoachPhase by lazy { PhaseDetector.detect(after, ply) }
 
+    /**
+     * Saldo das capturas seguidas em [square] antes deste lance, para quem joga [move] (veja [priorExchangeBalance]).
+     * 0 sem histórico.
+     */
+    fun priorBalanceAt(square: String): Int = playedMoves()?.let { priorExchangeBalance(it.dropLast(1), square) } ?: 0
+
+    /** O mesmo saldo logo depois deste lance, para quem responde (o adversário de quem jogou). */
+    fun priorBalanceAfterAt(square: String): Int = playedMoves()?.let { priorExchangeBalance(it, square) } ?: 0
+
+    /** [movesUci] só vale quando termina neste lance. */
+    private fun playedMoves(): List<String>? = movesUci?.takeIf { it.lastOrNull() == move.uci() }
+
     /** Lance ruim segundo o motor: táticas "boas" não são marcadas (evita falso positivo). */
     val badMove: Boolean get() = quality == MoveQuality.MISTAKE || quality == MoveQuality.BLUNDER
 
