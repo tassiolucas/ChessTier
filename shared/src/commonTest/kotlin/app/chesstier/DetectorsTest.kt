@@ -171,6 +171,35 @@ class DetectorsTest {
         no(PIN, "4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1", "f1d3")
     }
 
+    @Test fun pinIsNotFlaggedForOpeningAlignments() {
+        // Bc4 mira f7 (peão defendido pelo rei, cavalo atrás): Bxg8 Txg8 não ganha nada.
+        no(PIN, afterE4E5, "f1c4")
+        no(PIN, "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", "f1c4")
+        no(PIN, "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 4 3", "f1c4")
+        // Dh5 com e4/e5: o f7 está cravado ao rei, mas o rei o defende e nada é ganho;
+        // e o h7 diante da torre h8 é defendido por ela, então também não vale apontar.
+        no(PIN, afterE4E5, "d1h5")
+        no(PIN, "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", "d1h5")
+    }
+
+    @Test fun pinStillFlaggedWhenPinnedPieceIsUnderRealPressure() {
+        // Cravada absoluta com a peça da frente solta.
+        hit(PIN, "4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1", "f1b5", listOf("b5", "c6", "e8"), listOf(PieceType.BISHOP, PieceType.KNIGHT, PieceType.KING), detail = "absoluta")
+        // Cravada absoluta atacada duas vezes (Bb5 e Nd4) e defendida uma (peão b7).
+        hit(PIN, "4k3/1p6/2n5/8/3N4/8/8/4KB2 w - - 0 1", "f1b5", listOf("b5", "c6", "e8"), listOf(PieceType.BISHOP, PieceType.KNIGHT, PieceType.KING), detail = "absoluta")
+        // Cravada relativa: se o cavalo sair, Bxd8 ganha a dama.
+        hit(PIN, "3qk3/8/5n2/8/8/8/8/2B1K3 w - - 0 1", "c1g5", listOf("g5", "f6", "d8"), listOf(PieceType.BISHOP, PieceType.KNIGHT, PieceType.QUEEN), detail = "relativa")
+        // Cravada relativa de peão solto: o peão g6 cai e, se sair, Bxh7+ ganha a torre.
+        hit(PIN, "6k1/7r/6p1/8/8/8/8/4K2B w - - 0 1", "h1e4", listOf("e4", "g6", "h7"), listOf(PieceType.BISHOP, PieceType.PAWN, PieceType.ROOK), detail = "relativa")
+        // Torre crava dama defendida só pelo rei: a dama vale mais que a torre.
+        hit(PIN, "4k3/4q3/8/8/8/8/8/R4K2 w - - 0 1", "a1e1", listOf("e1", "e7", "e8"), listOf(PieceType.ROOK, PieceType.QUEEN, PieceType.KING), detail = "absoluta")
+    }
+
+    @Test fun pinIsNotFlaggedWhenPinnedPieceCanLeaveWithoutLoss() {
+        // Cavalo defendido pelo peão b7, bispo não ganha nada: Bxc6 bxc6 é troca igual.
+        no(PIN, "4k3/1p6/2n5/8/8/8/8/4KB2 w - - 0 1", "f1b5")
+    }
+
     @Test fun skewer() {
         hit(SKEWER, "4q3/8/8/4k3/8/8/8/R6K w - - 0 1", "a1e1", listOf("e1", "e5", "e8"), listOf(PieceType.ROOK, PieceType.KING, PieceType.QUEEN))
         hit(SKEWER, "r6k/8/8/3q4/8/8/4B1P1/1K6 w - - 0 1", "e2f3", listOf("f3", "d5", "a8"), listOf(PieceType.BISHOP, PieceType.QUEEN, PieceType.ROOK))
