@@ -2,9 +2,13 @@ package app.chesstier.data
 
 import kotlinx.serialization.Serializable
 
+/** Nome que o perfil usava antes de existir "sem nome": perfis salvos ainda o trazem e valem como sem nome. */
+const val LEGACY_DEFAULT_NAME = "Jogador"
+
 @Serializable
 data class PlayerProfile(
-    val name: String = "Jogador",
+    /** Vazio = sem nome cadastrado (o coach não usa vocativo). */
+    val name: String = "",
     val estimatedRating: Int = 1200,
     val engineElo: Int = 1500,
     val engineKind: String = "HUMAN_MAIA",

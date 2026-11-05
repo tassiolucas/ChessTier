@@ -1,16 +1,21 @@
 package app.chesstier.coach.director
 
 import app.chesstier.coach.CoachPersona
+import app.chesstier.data.LEGACY_DEFAULT_NAME
 import app.chesstier.insight.Concept
 import app.chesstier.insight.PieceType
 
 /** O que o redator sabe além da [UtteranceSpec]. */
 data class WriterContext(
+    /** Nome cadastrado no perfil; vazio (ou o "Jogador" antigo) = sem nome. */
     val playerName: String,
     val coach: CoachPersona,
     /** Últimas falas (a mais recente primeiro), para não repetir. */
     val recent: List<String> = emptyList(),
-)
+) {
+    /** O nome para o vocativo, ou null quando não há nome cadastrado: nesse caso nenhuma fala chama ninguém pelo nome. */
+    val addressName: String? = playerName.trim().takeUnless { it.isEmpty() || it.equals(LEGACY_DEFAULT_NAME, ignoreCase = true) }
+}
 
 /** Transforma a intenção em texto. Implementações: templates offline (#6), LLM (#16). */
 fun interface CoachWriter {
@@ -25,7 +30,7 @@ class BasicCoachWriter : CoachWriter {
     override suspend fun write(spec: UtteranceSpec, ctx: WriterContext): String? {
         val i = spec.insight
         val concept = spec.focus?.concept
-        val name = if (spec.addressByName) "${ctx.playerName}, " else ""
+        val name = if (spec.addressByName) ctx.addressName?.let { "$it, " }.orEmpty() else ""
         val text = when (spec.intent) {
             Intent.START -> "Vamos lá. Eu comento cada lance e a ideia da posição."
             Intent.RESUME -> "Vamos continuar de onde paramos."

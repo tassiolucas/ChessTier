@@ -59,6 +59,8 @@ internal object OpeningDetectors {
     private fun bookOpening(c: MoveContext): List<ConceptHit> {
         val moves = c.movesUci ?: return emptyList()
         if (!OpeningBook.isBook(moves)) return emptyList()
-        return listOf(ConceptHit(Concept.BOOK_OPENING, listOf(c.move.to), detail = OpeningBook.name(moves)))
+        // Nome genérico ("Aberta") não é anunciado: sem detalhe o coach espera a linha se definir.
+        val name = OpeningBook.mostSpecificName(moves)?.takeUnless { it.isGeneric }?.name
+        return listOf(ConceptHit(Concept.BOOK_OPENING, listOf(c.move.to), detail = name))
     }
 }

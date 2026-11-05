@@ -69,7 +69,7 @@ internal class SlotValues(private val spec: UtteranceSpec, private val ctx: Writ
     }
 
     fun value(name: String): String? = when (name) {
-        "nome" -> ctx.playerName.trim().ifEmpty { null }
+        "nome" -> ctx.addressName
         "alvos" -> pieces.second.takeIf { it.isNotEmpty() }?.let { Pecas.lista(it) }
         "seus_alvos" -> pieces.second.takeIf { it.isNotEmpty() }?.let { Pecas.lista(it, Pecas.Forma.SEU) }
         "meus_alvos" -> pieces.second.takeIf { it.isNotEmpty() }?.let { Pecas.lista(it, Pecas.Forma.MEU) }

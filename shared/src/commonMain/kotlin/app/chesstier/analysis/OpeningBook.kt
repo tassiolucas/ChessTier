@@ -49,7 +49,12 @@ object OpeningBook {
     private val index: Index by lazy { buildIndex() }
 
     /** Nome da abertura e o tamanho (em meios-lances) da sequência que o define; maior = mais específico. */
-    data class OpeningName(val name: String, val plies: Int)
+    data class OpeningName(val name: String, val plies: Int) {
+        /** Nome de família, que ainda não diz qual abertura é ("Aberta" = 1.e4 e5): não vale a pena anunciar. */
+        val isGeneric: Boolean get() = name in GENERIC_NAMES
+    }
+
+    private val GENERIC_NAMES = setOf("Aberta")
 
     private class Index(val bookKeys: Set<String>, val named: Map<String, OpeningName>)
 

@@ -7,6 +7,7 @@ import app.chesstier.insight.Concept
 import app.chesstier.insight.Concept.*
 import app.chesstier.insight.InsightBuilder
 import app.chesstier.insight.PieceType
+import app.chesstier.chess.replayMoves
 import app.chesstier.insight.hangingCapture
 import app.chesstier.insight.see
 import kotlin.test.Test
@@ -88,6 +89,7 @@ class DetectorsTest {
     }
 
     private val start = ChessGame.STARTING_FEN
+    private val afterE4 = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
     private val afterE4E5 = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
     private val afterE4D5 = "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 2"
     private val queenOnG4 = "rnbqkbnr/ppp1pppp/8/3p4/4P1Q1/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2"
@@ -136,10 +138,65 @@ class DetectorsTest {
         no(BOOK_OPENING, start, "a2a3", moves = listOf("a2a3"))
     }
 
+    @Test fun genericOpeningNameIsNotSpokenYet() {
+        // 1.e4 e5: ainda é só "Aberta" — está no livro, mas sem nome para anunciar.
+        val open = InsightBuilder.build(afterE4, "e7e5", movesUci = listOf("e2e4", "e7e5")).concepts.first { it.concept == BOOK_OPENING }
+        assertNull(open.detail)
+        // A mesma coisa quando a linha sai do livro ainda dentro da Aberta.
+        val offBook = InsightBuilder.build(after("e2e4 e7e5 g1f3 b8c6"), "a2a3", movesUci = "e2e4 e7e5 g1f3 b8c6 a2a3".split(' '))
+        assertNull(offBook.concepts.firstOrNull { it.concept == BOOK_OPENING }?.detail)
+        // Assim que a linha se define, o nome específico aparece.
+        hit(BOOK_OPENING, after("e2e4 e7e5 g1f3 b8c6"), "f1b5", listOf("b5"), emptyList(), detail = "Espanhola", moves = "e2e4 e7e5 g1f3 b8c6 f1b5".split(' '))
+    }
+
     @Test fun capturesHanging() {
         hit(CAPTURES_HANGING, looseKnight, "c3e4", listOf("e4"), listOf(PieceType.KNIGHT))
         hit(CAPTURES_HANGING, queenOnG4, "c8g4", listOf("g4"), listOf(PieceType.QUEEN))
         no(CAPTURES_HANGING, afterE4D5, "e4d5") // peão defendido pela dama
+    }
+
+    /** Posição (FEN) depois de [line] (lances em UCI, separados por espaço), a partir da inicial. */
+    private fun after(line: String): String = requireNotNull(replayMoves(line.split(' '))) { "linha ilegal: $line" }.game.fen()
+
+    /** O lance final de [line] é jogado na posição anterior, com o histórico completo. */
+    private fun playLast(line: String, quality: MoveQuality = MoveQuality.GOOD): Set<Concept> {
+        val moves = line.split(' ')
+        return hits(after(moves.dropLast(1).joinToString(" ")), moves.last(), quality, moves)
+    }
+
+    @Test fun recaptureIsATradeNotAHangingPiece() {
+        // Jogador de pretas: 1.e4 d5 2.exd5 Qxd5 (peão por peão).
+        assertFalse(CAPTURES_HANGING in playLast("e2e4 d7d5 e4d5 d8d5"))
+        // Jogador de brancas: 1.e4 c5 2.d4 cxd4 3.Qxd4 (peão por peão).
+        assertFalse(CAPTURES_HANGING in playLast("e2e4 c7c5 d2d4 c5d4 d1d4"))
+        // Peça por peça: 4.Nc3 Nxc3 5.dxc3 (o cavalo em c3 está sem defesa, mas acabou de capturar).
+        assertFalse(CAPTURES_HANGING in playLast("e2e4 e7e5 g1f3 g8f6 f3e5 f6e4 b1c3 e4c3 d2c3"))
+        // Cadeia longa: 3.d4 exd4 4.Nxd4 Nxd4 5.Qxd4 (tudo igual no fim).
+        assertFalse(CAPTURES_HANGING in playLast("e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 c6d4 d1d4"))
+    }
+
+    @Test fun recaptureStillCountsWhenThePieceWasGivenAwayForLittle() {
+        // 2.dxe5 Bb4+ 3.c3 Bxc3+ 4.Nxc3: o bispo levou só um peão e foi capturado de graça.
+        assertTrue(CAPTURES_HANGING in playLast("d2d4 e7e5 d4e5 f8b4 c2c3 b4c3 b1c3"))
+    }
+
+    @Test fun looseCaptureIsStillDetectedWithHistory() {
+        // 1.e4 d5 2.Qg4?? Bxg4: a dama estava solta e ninguém tinha capturado ali.
+        assertTrue(CAPTURES_HANGING in playLast("e2e4 d7d5 d1g4 c8g4"))
+        // Capturas antes em outras casas não contam: 2.exd5 Qxd5 3.Qg4?? Bxg4.
+        assertTrue(CAPTURES_HANGING in playLast("e2e4 d7d5 e4d5 d8d5 d1g4 c8g4"))
+    }
+
+    @Test fun tradingRecapturedPieceIsNotHangsPiece() {
+        // Brancas: 4.Bg5 Be7 5.Bxf6 Bxf6: o bispo em f6 pode ser tomado, mas levou um cavalo.
+        assertFalse(HANGS_PIECE in playLast("d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7 g5f6", MoveQuality.MISTAKE))
+        // Pretas: 3.d4 exd4 4.Nxd4 Nxd4 5.Qxd4: o cavalo em d4 pode ser tomado, mas levou um cavalo.
+        assertFalse(HANGS_PIECE in playLast("e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 c6d4", MoveQuality.MISTAKE))
+    }
+
+    @Test fun hangingAfterCapturingLittleIsStillHangsPiece() {
+        // 2.dxe5 Bb4+ 3.c3 Bxc3+: o bispo levou um peão e fica de graça.
+        assertTrue(HANGS_PIECE in playLast("d2d4 e7e5 d4e5 f8b4 c2c3 b4c3", MoveQuality.MISTAKE))
     }
 
     @Test fun hangsPiece() {

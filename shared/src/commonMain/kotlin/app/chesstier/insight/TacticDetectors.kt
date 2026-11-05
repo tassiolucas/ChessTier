@@ -13,7 +13,7 @@ internal object TacticDetectors {
 
     private fun capturesHanging(c: MoveContext): List<ConceptHit> {
         val target = c.captured ?: return emptyList()
-        if (see(c.boardBefore, c.move) < value(target)) return emptyList()
+        if (!winsPieceFree(see(c.boardBefore, c.move), value(target), c.priorBalanceAt(c.move.to))) return emptyList()
         return listOf(ConceptHit(Concept.CAPTURES_HANGING, listOf(c.move.to), listOf(PieceType.of(target))))
     }
 
@@ -24,10 +24,16 @@ internal object TacticDetectors {
         val (square, piece) = board.squares()
             .mapNotNull { sq -> board[sq]?.let { sq to it } }
             .filter { (sq, p) -> c.isMine(p) && p.lowercaseChar() != 'k' && (sq == c.move.to || value(p) >= 300) }
-            .filter { (sq, _) -> hangingCapture(c.after, sq) != null }
+            .filter { (sq, p) -> hangsFree(c, sq, p) }
             .maxByOrNull { (_, p) -> value(p) }
             ?: return emptyList()
         return listOf(ConceptHit(Concept.HANGS_PIECE, listOf(square), listOf(PieceType.of(piece))))
+    }
+
+    /** [piece] em [square] pode ser tomada de graça pelo adversário, contando as capturas seguidas na casa. */
+    private fun hangsFree(c: MoveContext, square: String, piece: Char): Boolean {
+        val capture = hangingCapture(c.after, square) ?: return false
+        return winsPieceFree(see(c.boardAfter, capture), value(piece), c.priorBalanceAfterAt(square))
     }
 
     /** Peças inimigas atacadas por quem acabou de jogar que valem o garfo (rei, mais valiosas ou soltas). */

@@ -70,17 +70,19 @@ class TemplateWriter(
     private fun keysFor(spec: UtteranceSpec): List<String> = listOf(keyOf(spec), PhraseBank.GENERIC).distinct()
 
     private fun candidatesFor(spec: UtteranceSpec, ctx: WriterContext, slots: SlotValues, key: String): List<Candidate> {
-        val addressing = spec.addressByName && ctx.playerName.isNotBlank()
+        val addressing = spec.addressByName && ctx.addressName != null
         return bank.variations(spec.intent, key, spec.tone).mapNotNull { phrase ->
             val hasName = "nome" in SlotSyntax.slotsIn(phrase.text)
-            if (hasName && !addressing) return@mapNotNull null
-            val text = render(phrase.text, slots, ctx.coach.feminine) ?: return@mapNotNull null
+            if (hasName && !addressing && ctx.addressName != null) return@mapNotNull null
+            // Sem nome cadastrado a frase perde o vocativo; se não dá para tirá-lo sem quebrar, não serve.
+            val template = if (hasName && ctx.addressName == null) withoutVocative(phrase.text) ?: return@mapNotNull null else phrase.text
+            val text = render(template, slots, ctx.coach.feminine) ?: return@mapNotNull null
             Candidate("${spec.intent}/$key", phrase, text, hasName)
         }
     }
 
     private fun choose(spec: UtteranceSpec, ctx: WriterContext, fresh: List<Candidate>): Candidate {
-        val addressing = spec.addressByName && ctx.playerName.isNotBlank()
+        val addressing = spec.addressByName && ctx.addressName != null
         val history = usedByKey[fresh.first().key].orEmpty()
         val avoidLast = history.takeLast(minOf(fresh.size / 2, 4)).toSet()
         val weights = fresh.map { c ->
@@ -96,7 +98,7 @@ class TemplateWriter(
             if (roll <= 0) { picked = c; break }
         }
         return if (addressing && !picked.hasName) {
-            Candidate(picked.key, picked.phrase, withNamePrefix(picked.text, ctx.playerName.trim()), false)
+            Candidate(picked.key, picked.phrase, withNamePrefix(picked.text, ctx.addressName.orEmpty()), false)
         } else {
             picked
         }
@@ -185,6 +187,13 @@ class TemplateWriter(
             return out.toString()
         }
 
+        private val TRAILING_VOCATIVE = Regex("""\s*,\s*\{nome}""")
+        private val LEADING_VOCATIVE = Regex("""\{nome}\s*,\s*""")
+
+        /** A frase sem o vocativo (", {nome}" ou "{nome}, "); null se o nome fizer parte da frase. */
+        internal fun withoutVocative(template: String): String? =
+            template.replace(TRAILING_VOCATIVE, "").replace(LEADING_VOCATIVE, "").takeIf { "{nome}" !in it }
+
         /** "Tássio, " + frase com a 1ª letra minúscula (sem mexer em marcações de termo). */
         internal fun withNamePrefix(text: String, name: String): String {
             val i = text.indexOfFirst { it.isLetter() }
@@ -201,6 +210,7 @@ class TemplateWriter(
 class BankLoadingWriter(
     private val random: Random = Random.Default,
     private val fallback: CoachWriter = BasicCoachWriter(),
+    private val warn: (String) -> Unit = { logError(it) },
     private val loadBank: suspend (coachId: String) -> PhraseBank?,
 ) : CoachWriter {
     private val mutex = Mutex()
@@ -220,6 +230,8 @@ class BankLoadingWriter(
                     logError("Banco de frases '$id' indisponível", e)
                     null
                 }
+                // Uma vez por coach: quem não tem banco fala com o redator básico, e isso não pode passar em silêncio.
+                if (bank == null) warn("AVISO: sem banco de frases para a coach '$id'; usando o redator básico (falas genéricas)")
                 bank?.let { TemplateWriter(it, random, fallback) }.also { writers[id] = it }
             }
         }
