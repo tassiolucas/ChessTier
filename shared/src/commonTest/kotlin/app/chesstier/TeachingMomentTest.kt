@@ -9,6 +9,9 @@ import app.chesstier.chess.Move
 import app.chesstier.coach.director.ArrowStyle
 import app.chesstier.coach.director.BoardArrow
 import app.chesstier.coach.director.TeachMode
+import app.chesstier.coach.director.BasicCoachWriter
+import app.chesstier.coach.director.CoachWriter
+import app.chesstier.coach.director.Intent
 import app.chesstier.coach.director.TeachingChoice
 import app.chesstier.coach.director.TeachingMoments
 import app.chesstier.engine.ChessEngine
@@ -21,6 +24,7 @@ import app.chesstier.insight.InsightBuilder
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -144,5 +148,64 @@ class FacadeTeachingTest {
         assertNull(facade.teaching.value)
         assertEquals(4, facade.moves.value.size)
         assertFalse(facade.coachFeed.value.any { it.startsWith("Posso te mostrar") })
+    }
+
+    private fun facadeWith(engine: TeachEngine, writer: CoachWriter, timeoutMs: Long = 3_000L) = TrainingFacade(
+        random = Random(1), board = MockChessnutBoard(), engine = engine, analyst = MaterialAnalysisEngine(),
+        writer = writer, decisionTimeoutMs = timeoutMs,
+    )
+
+    @Test
+    fun questionComesFromTheDirectorDecision() = runTest {
+        val basic = BasicCoachWriter()
+        val writer = CoachWriter { spec, ctx -> if (spec.intent == Intent.TEACH) "Pergunta do diretor" else basic.write(spec, ctx) }
+        val facade = facadeWith(TeachEngine("d7d5", "c8g4"), writer)
+        blunderPosition(facade)
+        val play = async(Dispatchers.Default) { facade.simulateUci("d1g4") }
+        val moment = real { facade.teaching.first { it != null } }!!
+        assertEquals("Pergunta do diretor", moment.question)
+        facade.resolveTeaching(TeachingChoice.CONTINUE)
+        real { play.await() }
+    }
+
+    @Test
+    fun silentDecisionGivesNoQuestionInsteadOfAStaleFeedLine() = runTest {
+        val basic = BasicCoachWriter()
+        val writer = CoachWriter { spec, ctx -> if (spec.intent == Intent.TEACH) null else basic.write(spec, ctx) }
+        val facade = facadeWith(TeachEngine("d7d5", "c8g4"), writer)
+        blunderPosition(facade)
+        assertTrue(facade.coachFeed.value.any { it.isNotBlank() }, "o feed tem falas anteriores")
+        val play = async(Dispatchers.Default) { facade.simulateUci("d1g4") }
+        val moment = real { facade.teaching.first { it != null } }!!
+        assertEquals("", moment.question)
+        facade.resolveTeaching(TeachingChoice.CONTINUE)
+        real { play.await() }
+    }
+
+    @Test
+    fun decisionTimeoutReleasesTheOpponentWithoutTeaching() = runTest {
+        val basic = BasicCoachWriter()
+        var hang = false
+        val writer = CoachWriter { spec, ctx -> if (hang) awaitCancellation() else basic.write(spec, ctx) }
+        val facade = facadeWith(TeachEngine("d7d5", "c8g4"), writer, timeoutMs = 100)
+        blunderPosition(facade)
+        hang = true // the director never decides the blunder
+        facade.simulateUci("d1g4") // virtual time: returns only if the gate times out and the opponent replies
+        assertNull(facade.teaching.value)
+        assertEquals(listOf("e4", "d5", "Qg4", "Bxg4"), facade.moves.value)
+    }
+
+    @Test
+    fun blundersModeStillTeachesOnABlunder() = runTest {
+        val engine = TeachEngine("d7d5", "c8g4")
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = engine, analyst = MaterialAnalysisEngine())
+        facade.setTeachMode(TeachMode.BLUNDERS)
+        blunderPosition(facade)
+        val play = async(Dispatchers.Default) { facade.simulateUci("d1g4") }
+        val moment = real { facade.teaching.first { it != null } }!!
+        assertEquals("g4", moment.arrows.first().to)
+        facade.resolveTeaching(TeachingChoice.TAKEBACK)
+        real { play.await() }
+        assertEquals(listOf("e4", "d5"), facade.moves.value)
     }
 }
