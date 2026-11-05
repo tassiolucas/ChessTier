@@ -899,7 +899,7 @@
       ],
       "opp_slip": [
         "Eu errei em {lance} e você ganhou terreno.",
-        "@funny {lance}? Foi um escorregão meu. Você aproveitou.",
+        "@funny Escorreguei em {lance}. Você aproveitou, e fez bem.",
         "Devia ter jogado {melhor} em {lance}. Você agradece.",
         "@warm Aqui eu vacilei, em {lance}. Boa chance sua."
       ],
