@@ -94,14 +94,14 @@ class DirectorMemoryTest {
         val start = d.onGameStart(resumed = false)
         assertEquals(Intent.SESSION_FOCUS, start.intent)
         assertEquals(Concept.HANGS_PIECE, start.focus?.concept)
-        val fresh = CoachDirector(CoachVoice()).also { it.setMemory(memory.copy(gamesCounted = 1)) }
+        val fresh = CoachDirector(CoachVoice(), random = Random(1)).also { it.setMemory(memory.copy(gamesCounted = 1)) }
         assertEquals(Intent.START, fresh.onGameStart(resumed = false).intent)
         assertEquals(Intent.RESUME, d.onGameStart(resumed = true).intent)
     }
 
     @Test
     fun improvementSpec() {
-        val spec = CoachDirector().onImprovement(Concept.HANGS_PIECE, 3)
+        val spec = CoachDirector(random = Random(1)).onImprovement(Concept.HANGS_PIECE, 3)
         assertEquals(Intent.IMPROVEMENT, spec.intent)
         assertEquals("3", spec.detail)
     }

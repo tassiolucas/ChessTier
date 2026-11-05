@@ -1,5 +1,6 @@
 package app.chesstier
 
+import kotlin.random.Random
 import app.chesstier.analysis.MoveQuality
 import app.chesstier.analysis.Side
 import app.chesstier.coach.CoachPhase
@@ -133,7 +134,7 @@ class MasteryEngineTest {
 
     @Test
     fun coachIntroducesTheNextKnowledgeAtStart() {
-        val d = CoachDirector(CoachVoice()).also {
+        val d = CoachDirector(CoachVoice(), random = Random(1)).also {
             it.setMemory(CoachMemory(introduce = "Garfo" to Concept.FORK))
         }
         val spec = d.onGameStart(resumed = false)

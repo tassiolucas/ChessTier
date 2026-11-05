@@ -1,5 +1,6 @@
 package app.chesstier.ui
 
+import kotlin.random.Random
 import app.chesstier.data.SessionRepository
 import android.content.Context
 import app.chesstier.TrainingFacade
@@ -39,6 +40,7 @@ actual fun createDefaultFacade(): TrainingFacade {
         progress = LocalProgressRepository(SharedPreferencesStore(app)),
         speech = SpeechQueue(AndroidSpeechEngine(app)),
         sessions = SessionRepository(SharedPreferencesStore(app)),
-        writer = createDefaultCoachWriter(),
+        writer = createDefaultCoachWriter(Random.Default),
+        random = Random.Default,
     )
 }

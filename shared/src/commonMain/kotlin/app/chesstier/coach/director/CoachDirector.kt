@@ -57,7 +57,7 @@ data class DirectorRules(
 class CoachDirector(
     private val voice: CoachVoice = CoachVoice(),
     private val rules: DirectorRules = DirectorRules(),
-    private val random: Random = Random.Default,
+    private val random: Random,
 ) {
     private val lastConceptPly = mutableMapOf<Concept, Int>()
     private val explained = mutableMapOf<Concept, Int>()

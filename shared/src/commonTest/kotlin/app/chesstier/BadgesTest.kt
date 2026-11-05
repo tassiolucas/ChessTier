@@ -1,5 +1,6 @@
 package app.chesstier
 
+import kotlin.random.Random
 import app.chesstier.analysis.MaterialAnalysisEngine
 import app.chesstier.analysis.MoveQuality
 import app.chesstier.analysis.Side
@@ -176,7 +177,7 @@ private class ScriptedReplies(vararg moves: String) : ChessEngine {
 class FacadeBadgeTest {
     // 1. e4 f5 (o peão f5 fica solto) 2. exf5: capturar peça solta.
     private fun newFacade(replies: ScriptedReplies, progress: InMemoryProgressRepository = InMemoryProgressRepository()) =
-        TrainingFacade(board = MockChessnutBoard(), engine = replies, progress = progress, analyst = MaterialAnalysisEngine(1))
+        TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = replies, progress = progress, analyst = MaterialAnalysisEngine(1))
 
     @Test
     fun capturingAHangingPieceEmitsABadgeOnTheRightSquareAndOnlyFirstTimeOnce() = runTest {

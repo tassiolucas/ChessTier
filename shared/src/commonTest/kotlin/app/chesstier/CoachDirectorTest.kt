@@ -199,7 +199,7 @@ private class Replies(vararg moves: String) : ChessEngine {
 class FacadeDirectorTest {
     @Test
     fun movesFlowThroughDirectorIntoTheFeedInOrder() = runTest {
-        val facade = TrainingFacade(board = MockChessnutBoard(), engine = Replies("e7e5", "b8c6"), analyst = MaterialAnalysisEngine(1))
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = Replies("e7e5", "b8c6"), analyst = MaterialAnalysisEngine(1))
         val collected = mutableListOf<UtteranceSpec>()
         val job = async(Dispatchers.Default) { facade.utterances.collect { collected += it } }
         withContext(Dispatchers.Default) { kotlinx.coroutines.delay(100) }

@@ -1,5 +1,6 @@
 package app.chesstier
 
+import kotlin.random.Random
 import app.chesstier.analysis.Eval
 import app.chesstier.analysis.Line
 import app.chesstier.analysis.MaterialAnalysisEngine
@@ -88,7 +89,7 @@ class FacadeReviewTest {
     }
 
     private suspend fun finishedGameScenario() {
-        val facade = TrainingFacade(board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine())
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine())
         facade.setTeachMode(TeachMode.NEVER)
         facade.startGame(PlayerColor.WHITE)
         facade.simulateUci("f2f3")

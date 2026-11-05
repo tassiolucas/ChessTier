@@ -1,5 +1,6 @@
 package app.chesstier.ui
 
+import kotlin.random.Random
 import app.chesstier.data.SessionRepository
 import app.chesstier.TrainingFacade
 import app.chesstier.board.MockChessnutBoard
@@ -14,5 +15,6 @@ actual fun createDefaultFacade(): TrainingFacade =
         progress = LocalProgressRepository(UserDefaultsStore()),
         speech = SpeechQueue(IosSpeechEngine()),
         sessions = SessionRepository(UserDefaultsStore()),
-        writer = createDefaultCoachWriter(),
+        writer = createDefaultCoachWriter(Random.Default),
+        random = Random.Default,
     )

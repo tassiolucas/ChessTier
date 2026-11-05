@@ -1,5 +1,6 @@
 package app.chesstier.sim
 
+import kotlin.random.Random
 import app.chesstier.TrainingFacade
 import app.chesstier.analysis.AnalysisEngine
 import app.chesstier.analysis.MoveAnalysis
@@ -58,6 +59,8 @@ fun simular(
     analista: AnalysisEngine? = null,
     /** Liga o momento de ensino (#7). Desligado por padrão: com ele, um erro grave segura o oponente até a escolha. */
     momentoDeEnsino: Boolean = false,
+    /** Semente do sorteio do diretor e do redator: a mesma semente repete as mesmas falas. */
+    semente: Int = 1,
     /** Motor de voz (#8); null = sem voz. */
     voz: app.chesstier.speech.SpeechEngine? = null,
     /** Progresso do jogador; passe o mesmo em dois cenários para simular fechar e abrir o app. */
@@ -70,13 +73,14 @@ fun simular(
     }
     val sessions = SessionRepository(InMemoryKeyValueStore()).also { repo -> sessaoSalva?.let(repo::save) }
     val facade = TrainingFacade(
+        random = Random(1),
         board = chessnut ?: MockChessnutBoard(),
         engine = OponenteRoteirizado(oponente),
         progress = progresso,
         sessions = sessions,
         analyst = analista,
         // O redator do app (bancos de frases dos recursos), como no Android e no desktop.
-        writer = app.chesstier.ui.createDefaultCoachWriter(),
+        writer = app.chesstier.ui.createDefaultCoachWriter(Random(semente + 1000)),
         speech = voz?.let { app.chesstier.speech.SpeechQueue(it) } ?: app.chesstier.speech.SpeechQueue(),
     )
     if (!momentoDeEnsino) {

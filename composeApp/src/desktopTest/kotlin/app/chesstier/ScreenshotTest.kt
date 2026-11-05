@@ -1,5 +1,6 @@
 package app.chesstier
 
+import kotlin.random.Random
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,7 +46,7 @@ class ScreenshotTest {
         tab: AppTab,
         intro: Boolean = false,
         sessions: SessionRepository = SessionRepository(),
-        facade: TrainingFacade = TrainingFacade(board = MockChessnutBoard(), sessions = sessions),
+        facade: TrainingFacade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), sessions = sessions),
         setup: suspend (TrainingFacade) -> Unit = {},
     ) {
         runBlocking {
@@ -103,7 +104,7 @@ class ScreenshotTest {
     fun playTabWithoutGameShowsStartingPieces() {
         // A tela Jogar desenha o que vem em facade.placement; sem tabuleiro físico,
         // nem partida, isso precisa ser a posição inicial (nunca vazio).
-        val facade = TrainingFacade(board = app.chesstier.board.AndroidLikeEmptyBoard())
+        val facade = TrainingFacade(random = Random(1), board = app.chesstier.board.AndroidLikeEmptyBoard())
         runBlocking { facade.restoreLastSession() }
         assertEquals(app.chesstier.chess.ChessGame.STARTING_PLACEMENT, facade.placement.value)
     }
@@ -128,7 +129,7 @@ class ScreenshotTest {
         // Sem partida salva e sem tabuleiro: as peças aparecem na posição inicial.
         shoot("2-jogar-sem-partida", AppTab.Play)
         // Momento de ensino: 1. e4 d5 2. Dg4?? (a dama fica solta para o bispo de c8).
-        shoot("2-jogar-momento-de-ensino", AppTab.Play, facade = TrainingFacade(board = MockChessnutBoard(), engine = ScriptedReplies("d7d5", "c8g4"))) { f ->
+        shoot("2-jogar-momento-de-ensino", AppTab.Play, facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = ScriptedReplies("d7d5", "c8g4"))) { f ->
             f.startGame(PlayerColor.WHITE)
             f.simulateUci("e2e4")
             kotlinx.coroutines.GlobalScope.launch { f.simulateUci("d1g4") }
