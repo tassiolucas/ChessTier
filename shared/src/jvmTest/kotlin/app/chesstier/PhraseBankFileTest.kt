@@ -78,6 +78,7 @@ private fun specFor(intent: Intent, key: String, tone: Tone, name: Boolean): Utt
         Intent.GAME_OVER -> "$key:xeque-mate"
         Intent.INTRODUCE_KNOWLEDGE, Intent.KNOWLEDGE_MASTERED -> "Peças soltas"
         Intent.TIER_UP -> "Cavalo"
+        Intent.PHASE_TIP, Intent.PLAIN_COMMENT -> key.takeIf { it != "_" }
         else -> null
     }
     return UtteranceSpec(

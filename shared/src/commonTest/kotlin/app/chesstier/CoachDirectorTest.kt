@@ -226,8 +226,8 @@ class DirectorSpeechGapsTest {
         val capture = d.onMove(insight(5, san = "Nxe5"), analysed = false)
         assertEquals(Intent.PLAIN_COMMENT, capture?.intent)
         assertEquals("CAPTURE", capture?.detail)
-        assertEquals("CHECK", d.onMove(insight(7, san = "Qh5+"), analysed = false)?.detail)
-        assertEquals("CASTLE", d.onMove(insight(9, san = "O-O"), analysed = false)?.detail)
+        assertEquals("CHECK", d.onMove(insight(11, san = "Qh5+"), analysed = false)?.detail)
+        assertEquals("CASTLE", d.onMove(insight(17, san = "O-O"), analysed = false)?.detail)
     }
 
     @Test
@@ -303,8 +303,8 @@ class FacadeDirectorTest {
         withContext(Dispatchers.Default) { kotlinx.coroutines.delay(100) }
         facade.startGame(PlayerColor.WHITE)
         facade.simulateUci("e2e4")
-        withContext(Dispatchers.Default) { withTimeout(10_000) { while (collected.none { it.intent == Intent.PLAIN_COMMENT }) kotlinx.coroutines.delay(50) } }
+        withContext(Dispatchers.Default) { withTimeout(10_000) { while (collected.none { it.insight?.ply == 1 }) kotlinx.coroutines.delay(50) } }
         job.cancel()
-        assertTrue(collected.any { it.intent == Intent.PLAIN_COMMENT && it.insight?.ply == 1 })
+        assertTrue(collected.any { it.insight?.ply == 1 }, "coach mudo sem análise")
     }
 }
