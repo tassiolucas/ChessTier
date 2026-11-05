@@ -75,12 +75,12 @@
     },
     "PRAISE": {
       "_": [
-        "Muito bem, {nome}. Lance sólido.",
-        "Boa! Esse lance faz sentido.",
+        "Muito bem, {nome}. Você fechou as brechas e manteve o plano.",
+        "Boa! Cada lance seu tem um propósito.",
         "@warm Gostei. Você está jogando com calma.",
-        "Lance preciso. Continue assim.",
+        "Preciso: sua peça ficou mais ativa. Continue assim.",
         "Muito bem. Sem pressa e com ideia.",
-        "@funny Esse lance eu respeito.",
+        "@funny Esse lance eu respeito: tem plano por trás.",
         "@funny Bom lance. Quase não sobrou nada para eu reclamar.",
         "Isso aí, {nome}. Cada peça no seu lugar.",
         "@funny Ótimo lance. Estou ficando {g:preocupada|preocupado}."
@@ -140,14 +140,14 @@
     },
     "EXPLAIN_CONCEPT": {
       "_": [
-        "{seu_peca} em {casa}. Faz sentido.",
-        "Lance tranquilo, {nome}. Sem pressa.",
-        "Entendi a ideia. Vamos ver como continua.",
-        "Boa escolha de casa para {peca_art}.",
-        "Nada de exagero: um lance de posição.",
-        "@funny Hmm, {seu_peca} em {casa}. Vou pensar numa resposta.",
-        "A posição segue equilibrada, {nome}.",
-        "Lance discreto, mas útil."
+        "Melhorando a posição antes de atacar. Boa ideia.",
+        "Você arruma as peças para o próximo passo, {nome}.",
+        "Entendi a ideia: você quer coordenar as peças. Vamos ver.",
+        "Boa escolha para {peca_art}: fica mais útil e mais perto do jogo.",
+        "Sem pressa: você prepara o terreno para o que vem depois.",
+        "@funny Hmm, esse lance com cara de plano. Vou pensar numa resposta.",
+        "Você segura o equilíbrio e prepara o próximo passo, {nome}.",
+        "Discreto, mas útil: suas peças ficam mais coordenadas."
       ],
       "DEVELOPS_MINOR": [
         "Boa, {nome}. {seu_peca} entra no jogo.",
@@ -155,7 +155,7 @@
         "{seu_peca} saiu de casa. Peças em campo, ideias em campo.",
         "Bom desenvolvimento. Cada peça em jogo conta.",
         "Peça menor para fora, {nome}. É assim que se começa.",
-        "Gostei de ver {peca_art} em {casa}."
+        "Gostei de ver {peca_art} entrando no jogo, {nome}."
       ],
       "CONTROLS_CENTER": [
         "Boa! {seu_peca} de olho no [[centro]].",
@@ -181,7 +181,7 @@
         "Mesma peça outra vez? [[Tempo]] é precioso na abertura.",
         "{seu_peca} de novo, {nome}. Que tal tirar outra peça de casa?",
         "@funny Mexer {peca_art} duas vezes custa um tempo. Eu agradeço.",
-        "Você moveu {peca_art} de {casa} para {casa2}. Na abertura, procure peças novas.",
+        "Foi {peca_art} outra vez. Na abertura, vale mais tirar uma peça nova de casa.",
         "Na abertura, cada peça nova em jogo vale mais que a mesma andando."
       ],
       "CAPTURES_HANGING": [
@@ -193,7 +193,7 @@
       "FORK": [
         "[[Garfo]]: {seu_peca} ataca {alvos} de uma vez.",
         "Um garfo com {peca_art} ataca {alvos}. Dois alvos, um lance.",
-        "{seu_peca} em {casa} ataca {alvos}. Isso é um garfo, {nome}.",
+        "Duas ameaças num lance: {seu_peca} ataca {alvos}. Garfo, {nome}.",
         "Viu como {peca_art} mira {alvos} ao mesmo tempo? Garfo clássico."
       ],
       "PIN": [
@@ -215,7 +215,7 @@
       ],
       "CHECK": [
         "[[Xeque]]! Meu rei tem que sair, bloquear ou capturar.",
-        "Xeque de {peca_art} em {casa}. Agora eu preciso reagir.",
+        "Seu xeque com {peca_art} me força a reagir. Você ganhou a iniciativa.",
         "Um xeque obriga a resposta. Use isso a seu favor, {nome}.",
         "Xeque! Só vale a pena se houver um plano depois."
       ],
@@ -316,38 +316,38 @@
     "TEACH": {
       "_": [
         "Posso te mostrar uma coisa? Esse lance tem uma resposta forte.",
-        "Posso te mostrar uma coisa, {nome}? Olhe o que eu faria aqui.",
+        "Calma, {nome}. Deixa eu te mostrar o que eu faria aqui.",
         "Vamos parar um segundo? Quero te mostrar uma coisa.",
-        "Posso te mostrar uma coisa? É rápido e ajuda."
+        "É rápido, prometo. Olha só a ideia que eu vi nessa posição."
       ],
       "HANGS_PIECE": [
-        "Posso te mostrar uma coisa? {seu_peca} em {casa} ficou sem proteção.",
-        "Posso te mostrar uma coisa, {nome}? Olhe {casa}, onde {peca_art} está sem defesa.",
-        "Um minuto, {nome}. Posso te mostrar o que acontece com {seu_peca} aqui?",
-        "Posso te mostrar uma coisa? Veja a resposta ao lance de {peca_art}."
+        "Posso te mostrar uma coisa? {seu_peca} ficou sem proteção e eu posso levar.",
+        "Olhe {casa}, {nome}: {peca_art} está sem defesa e vira alvo.",
+        "Um minuto, {nome}. Quer ver o que acontece com {seu_peca} aqui?",
+        "Veja como eu castigo esse lance de {peca_art}. A ideia é simples."
       ],
       "MISSED_HANGING": [
         "Posso te mostrar uma coisa? Tinha {meu_peca} de graça em {casa}.",
-        "Posso te mostrar uma coisa, {nome}? Olhe {casa}.",
-        "Vem cá, {nome}. Posso te mostrar o que você perdeu em {casa}?",
-        "Posso te mostrar uma coisa? Lá em {casa} havia {meu_peca} sem defesa."
+        "Tinha um presente na mesa, {nome}: {meu_peca} em {casa}. Vem ver.",
+        "Vem cá, {nome}. Quer ver o que você perdeu em {casa}?",
+        "Dava para ganhar material: {meu_peca} em {casa} estava sem defesa."
       ],
       "FORK": [
         "Posso te mostrar uma coisa? Aqui existia um garfo com {peca_art}.",
-        "Posso te mostrar o garfo que ficou escondido, {nome}?",
+        "O garfo estava escondido aqui, {nome}. Quer ver?",
         "Quer ver um [[garfo]] que passou despercebido?"
       ]
     },
     "OPPONENT_INTENT": {
       "_": [
-        "Vou jogar {meu_peca} para {casa}. Quero ver sua resposta.",
-        "Lance tranquilo. Estou construindo minha posição.",
-        "{meu_peca} em {casa}. Vamos ver o que acontece.",
+        "Mexo {meu_peca} de olho no plano. Quero ver sua resposta.",
+        "Melhoro minha posição antes de atacar. Paciência também é arma.",
+        "Reorganizo minhas peças para o plano. Vamos ver.",
         "@funny Mexo {meu_peca}. Tenho um plano, mas não vou contar.",
-        "Continuando a ideia: {meu_peca} para {casa}.",
+        "Sigo o plano: {meu_peca} vai ajudar o resto das peças.",
         "Sem pressa: cada lance tem seu objetivo.",
-        "Posição sólida. Vamos ver o que você faz, {nome}.",
-        "Mais um passo do meu plano."
+        "Fecho as brechas para atacar depois. Sua vez, {nome}.",
+        "Mais um passo para coordenar minhas peças."
       ],
       "DEVELOPS_MINOR": [
         "Desenvolvo {meu_peca} para entrar no jogo.",
@@ -370,13 +370,13 @@
       ],
       "EARLY_QUEEN": [
         "@funny Saí com a dama cedo. Sei que é arriscado, mas tenho um plano.",
-        "Minha dama vai passear em {casa}. Cuidado comigo.",
+        "Minha dama sai cedo para pressionar. Risco calculado.",
         "[[Dama cedo]], eu sei. Um risco calculado.",
         "@funny Dama em campo antes da hora? Eu gosto de viver no limite."
       ],
       "SAME_PIECE_TWICE": [
         "Mexo {meu_peca} de novo. Perdi um [[tempo]], mas ganhei a casa.",
-        "{meu_peca} de {casa} para {casa2}. Sei que é um tempo extra.",
+        "Mexo {meu_peca} outra vez. Custa um tempo, mas essa casa compensa.",
         "@funny Sim, movi {peca_art} duas vezes. Tenho meus motivos."
       ],
       "CAPTURES_HANGING": [

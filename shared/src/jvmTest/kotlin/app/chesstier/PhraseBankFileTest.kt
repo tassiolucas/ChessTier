@@ -275,4 +275,66 @@ class PhraseBankFileTest {
         val text = TemplateWriter(realBank, Random(1)).write(specFor(Intent.START, "_", Tone.WARM, true), WriterContext("Tássio", CoachPersonas.Lia))
         assertTrue(!text.isNullOrBlank())
     }
+
+    // --- #76: o banco comunica a intenção do lance, não narra a posição ---
+
+    // Espaços de conteúdo; `{g:a|o}` é só concordância e conta como texto falado.
+    private val slotToken = Regex("""\{(?!g:)[^{}]*}""")
+    private val fillerWords = setOf("em", "de", "para", "a", "o", "e", "no", "na", "olhe", "veja")
+    private val forbiddenPhrasing = listOf(
+        Regex("""^\{[a-z0-9_]+} em \{casa2?}\."""),
+        Regex("""de \{casa} para \{casa2}"""),
+        Regex("""^Xeque de \{peca_art} em \{casa}"""),
+        Regex("""^Você moveu""", RegexOption.IGNORE_CASE),
+        Regex("""faz sentido""", RegexOption.IGNORE_CASE),
+        Regex("""lance tranquilo""", RegexOption.IGNORE_CASE),
+        // Só avaliam, sem dizer para que o lance serve.
+        Regex("""lance sólido""", RegexOption.IGNORE_CASE),
+        Regex("""lance preciso""", RegexOption.IGNORE_CASE),
+        Regex("""^Esse lance eu respeito\.$"""),
+        Regex("""posição segue equilibrada""", RegexOption.IGNORE_CASE),
+        Regex("""^Entendi a ideia\. Vamos ver como continua\.$"""),
+        Regex("""^Posição sólida\."""),
+        Regex("""^Mais um passo do meu plano\.$"""),
+        Regex("""vai passear""", RegexOption.IGNORE_CASE),
+    )
+
+    private fun sentences(text: String) = stripTermMarks(text).split(Regex("""(?<=[.!?])\s+""")).filter { it.isNotBlank() }
+
+    @Test
+    fun noPhraseOnlyNarratesWherePieceWent() {
+        val offenders = realBank.entries().flatMap { e ->
+            val text = e.phrase.text
+            val byPattern = forbiddenPhrasing.filter { it.containsMatchIn(text) }.map { "${e.intent}/${e.key}: $text" }
+            val byPositionOnlySentence = sentences(text).filter { sentence ->
+                val words = slotToken.replace(sentence, " ").lowercase().split(Regex("""[^\p{L}]+""")).filter { it.isNotBlank() }
+                sentence.contains(slotToken) && words.all { it in fillerWords }
+            }.map { "${e.intent}/${e.key}: só posição em \"$it\"" }
+            byPattern + byPositionOnlySentence
+        }
+        assertTrue(offenders.isEmpty(), "Frases descritivas:\n" + offenders.joinToString("\n"))
+    }
+
+    @Test
+    fun openingsAreVariedWithinEachKey() {
+        val problems = realBank.entries().groupBy { it.intent to it.key }.flatMap { (id, list) ->
+            list.groupBy { e ->
+                stripTermMarks(e.phrase.text).lowercase().split(Regex("""[^\p{L}{}_0-9]+""")).filter { it.isNotBlank() }.take(3).joinToString(" ")
+            }.filter { it.value.size > 2 }.map { "${id.first}/${id.second}: \"${it.key}\" x${it.value.size}" }
+        }
+        assertTrue(problems.isEmpty(), "Aberturas repetidas (máx. 2 por chave):\n" + problems.joinToString("\n"))
+    }
+
+    @Test
+    fun noRawAlgebraicNotationOutsideSlots() {
+        val raw = listOf(
+            Regex("""\b[a-h][1-8]\b"""), Regex("""\b[KQRBN][a-h]?x?[a-h][1-8]\b"""),
+            Regex("""\bO-O(-O)?\b"""), Regex("""\b[a-h]x[a-h]\b"""), Regex("""[()]"""), Regex("""\b[A-Z]{3,}\b"""),
+        )
+        val offenders = realBank.entries().mapNotNull { e ->
+            val outside = slotToken.replace(stripTermMarks(e.phrase.text), " ")
+            if (raw.any { it.containsMatchIn(outside) }) "${e.intent}/${e.key}: ${e.phrase.text}" else null
+        }
+        assertTrue(offenders.isEmpty(), "Notação crua ou sigla:\n" + offenders.joinToString("\n"))
+    }
 }
