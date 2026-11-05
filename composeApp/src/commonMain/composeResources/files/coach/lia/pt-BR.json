@@ -810,6 +810,40 @@
         "@warm Siga assim, {nome}. Um lance de cada vez."
       ]
     },
+    "EXPLAIN_WHY": {
+      "REPLY_CAPTURE": [
+        "Isso deixa {reply} pegar {target} em {target_casa}.",
+        "Agora {reply} leva {target} em {target_casa}.",
+        "Olha só: {reply} captura {target} em {target_casa}.",
+        "@funny Obrigad{g:a|o} pelo presente: {reply} leva {target} em {target_casa}.",
+        "Com esse lance, {nome}, {reply} pode levar {target} em {target_casa}."
+      ],
+      "REPLY_CHECKMATE": [
+        "Isso permite que {reply} dê mate em {reply_casa}.",
+        "Agora {reply} vai a {reply_casa} e é xeque-mate.",
+        "Olha o perigo: {reply} em {reply_casa} dá mate.",
+        "@stern Cuidado, {nome}: {reply} em {reply_casa} acaba o jogo."
+      ],
+      "REPLY_FORK": [
+        "Esse lance deixa {reply} ir a {reply_casa} e atacar duas peças.",
+        "Agora {reply} vai para {reply_casa} e faz um [[garfo]].",
+        "Olha o [[garfo]]: {reply} em {reply_casa} ataca duas peças suas.",
+        "@funny Vou te garfar, {nome}: {reply} vai a {reply_casa}."
+      ],
+      "BETTER": [
+        "O melhor era {best} em {best_casa}, porque {reason}.",
+        "Tinha coisa melhor: {best} em {best_casa}, que {reason}.",
+        "Eu preferia {best} em {best_casa}, que {reason}.",
+        "@warm Quase, {nome}. {best} em {best_casa} {reason}.",
+        "Compare: {best} em {best_casa} {reason}; o seu lance não."
+      ],
+      "_": [
+        "Esse lance dá ao adversário uma resposta forte.",
+        "Tinha uma ideia melhor nessa posição, {nome}.",
+        "Isso abre uma brecha para eu aproveitar.",
+        "Olha a resposta do adversário: ela pune esse lance."
+      ]
+    },
     "TIER_UP": {
       "_": [
         "@warm Você subiu de nível: agora é {titulo}! Merecido.",

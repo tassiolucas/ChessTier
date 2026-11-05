@@ -144,6 +144,8 @@ class TemplateWriter(
         fun keyOf(spec: UtteranceSpec): String =
             if (spec.intent == Intent.GAME_OVER) {
                 spec.detail?.substringBefore(':')?.takeIf { it in GAME_RESULTS } ?: "fim"
+            } else if (spec.intent == Intent.EXPLAIN_WHY) {
+                spec.why?.key ?: PhraseBank.GENERIC
             } else if (spec.intent == Intent.PHASE_TIP || spec.intent == Intent.PLAIN_COMMENT) {
                 spec.detail ?: PhraseBank.GENERIC
             } else {
@@ -153,6 +155,9 @@ class TemplateWriter(
         /** Chaves de PHASE_TIP (fase do lance) e PLAIN_COMMENT (tipo do lance), vindas de `UtteranceSpec.detail`. */
         val PHASE_KEYS = listOf("OPENING", "MIDDLEGAME", "ENDGAME")
         val PLAIN_KEYS = listOf("CAPTURE", "CHECK", "CASTLE")
+
+        /** Chaves de EXPLAIN_WHY: uma por tipo de razão (#61). */
+        val WHY_KEYS = app.chesstier.coach.explain.MoveExplanation.KEYS
 
         val GAME_RESULTS = setOf("vitoria", "derrota", "empate", "fim")
 

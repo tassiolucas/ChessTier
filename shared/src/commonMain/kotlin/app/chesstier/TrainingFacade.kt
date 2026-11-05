@@ -400,7 +400,7 @@ class TrainingFacade(
 
     private suspend fun direct(insight: MoveInsight, analysed: Boolean) {
         var spec = director.onMove(insight, analysed)
-        if (spec?.intent == Intent.TEACH && !teachAllowed(spec)) spec = spec.copy(intent = Intent.WARN)
+        if (spec?.intent == Intent.TEACH && !teachAllowed(spec)) spec = spec.copy(intent = if (spec.why != null) Intent.EXPLAIN_WHY else Intent.WARN)
         try {
             speak(spec)
         } finally {
