@@ -35,3 +35,18 @@ Build, instalação e teste no aparelho são feitos por mim; o Claude trabalha n
 Board: `status:todo` → `status:doing` → `status:review` (ou `status:blocked` com comentário do motivo) → Done só quando 100% resolvido e testado.
 Uma branch e um PR por issue, empilhado quando depender de outra. Issues novas nascem pelo `/explore`.
 Use `gh api` (REST); GraphQL não funciona nas sessões do Claude Code.
+
+## Agentes e travas de gasto
+
+O gestor (sessão principal) planeja, delega, revisa relatórios e mergeia; não escreve código. Devs e QAs são subagentes, um por issue/PR.
+
+Todo prompt de subagente leva estas travas:
+
+- **Orçamento**: ~40 chamadas de ferramenta por tarefa. Chegou nisso sem terminar: para e reporta o estado e o que falta.
+- **Tentativas**: no máximo 3 para o mesmo problema (mesmo teste, mesmo erro). Na 3ª sem sucesso: para e reporta a causa provável.
+- **Logs**: sempre filtrados (`grep`/`tail`), nunca inteiros.
+- **Espera**: Gradle e CI esperados num único comando longo (loop com `sleep`), não em checagens de 1 em 1.
+
+O gestor confere a cada 30 minutos sinais externos de cada agente em execução (commits na branch, arquivos alterados na worktree, Gradle rodando, CI). Sem progresso desde a última checagem: encerra o agente e avisa o Tássio.
+
+Merge: PR aprovado pelo QA com CI verde no head atualizado com a `main` é mergeado pelo gestor; o Tássio testa no aparelho só o que só o aparelho prova.
