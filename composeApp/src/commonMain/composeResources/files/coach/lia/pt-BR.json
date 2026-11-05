@@ -760,6 +760,56 @@
         "@funny {titulo}: dominado. Vou ter que estudar mais."
       ]
     },
+    "PHASE_TIP": {
+      "OPENING": [
+        "Abertura: tire as peças menores antes de mexer a dama de novo.",
+        "Abertura é desenvolver. Cavalos e bispos primeiro, depois o roque.",
+        "@warm Abertura, {nome}: centro, peças menores e rei seguro. Nessa ordem.",
+        "@stern Abertura: não mova a mesma peça duas vezes sem motivo."
+      ],
+      "MIDDLEGAME": [
+        "Meio-jogo: antes de lançar o ataque, ache o plano.",
+        "Meio-jogo pede plano. Qual peça sua está pior? Melhore ela.",
+        "@warm Meio-jogo, {nome}: coloque as torres em colunas abertas.",
+        "@dry Meio-jogo: toda peça precisa de uma tarefa. Qual é a dela?"
+      ],
+      "ENDGAME": [
+        "Final: o rei vira peça de ataque. Traga ele para o jogo.",
+        "Final: peão passado é ouro. Empurre quando a via estiver livre.",
+        "@warm Final, {nome}: conte os tempos antes de correr com o peão.",
+        "@stern Final: um tempo perdido decide a partida. Calcule."
+      ],
+      "_": [
+        "Pense na fase da partida antes de escolher o plano.",
+        "Antes de jogar, pergunte: o que esta posição pede?",
+        "@warm Respire, {nome}. Escolha o plano e só depois o lance."
+      ]
+    },
+    "PLAIN_COMMENT": {
+      "CAPTURE": [
+        "Capturou. Confira se a peça ficou protegida.",
+        "Troca feita. Veja o que mudou na posição.",
+        "@warm Boa, {nome}. Depois de capturar, olhe as respostas dele.",
+        "Capturar é fácil. Difícil é não deixar nada solto."
+      ],
+      "CHECK": [
+        "Xeque! Mas pense no que vem depois dele.",
+        "Xeque dá iniciativa, não vitória. Tenha um plano.",
+        "@funny O rei adversário não gostou dessa.",
+        "@warm Xeque, {nome}! Só cuide para não gastar a ideia à toa."
+      ],
+      "CASTLE": [
+        "Roque feito. Rei seguro e torre no jogo.",
+        "Rei a salvo. Agora as torres entram no jogo.",
+        "@warm Roque, {nome}. Rei seguro joga com mais calma.",
+        "Roque na hora certa vale meio tempo de vantagem."
+      ],
+      "_": [
+        "Lance anotado. Continue com calma.",
+        "Vamos ver como ele responde a isso.",
+        "@warm Siga assim, {nome}. Um lance de cada vez."
+      ]
+    },
     "TIER_UP": {
       "_": [
         "@warm Você subiu de nível: agora é {titulo}! Merecido.",

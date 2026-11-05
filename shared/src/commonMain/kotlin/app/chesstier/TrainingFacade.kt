@@ -339,15 +339,19 @@ class TrainingFacade(
         val recent = listOf(moves.size - 1, moves.size).filter { it >= 1 }
         for (ply in recent + (moves.size - 2 downTo 1)) {
             if (_analyses.value.any { it.ply == ply && it.isFor(moves) }) continue
+            var analysed = false
             for (attempt in 1..ANALYSIS_ATTEMPTS) {
                 if (movesUci.value != moves) return
                 val result = analysis.analyseLastMove(moves.take(ply))
                 if (result != null) {
                     publishAnalysis(result)
+                    analysed = true
                     break
                 }
                 logInfo("Análise do lance $ply não saiu (tentativa $attempt de $ANALYSIS_ATTEMPTS)")
             }
+            // Sem análise, o coach não fica mudo: comenta o lance recente de forma simples (#44).
+            if (!analysed && ply in recent && movesUci.value == moves) speakWithoutAnalysis(moves, ply)
         }
     }
 
@@ -375,7 +379,26 @@ class TrainingFacade(
         lastSpokenPly = insight.ply
         // Selo só para lance novo: a análise de lances antigos (retomada) não conta uso de conceito de novo.
         awardBadge(insight)
-        var spec = director.onMove(insight)
+        direct(insight, analysed = true)
+    }
+
+    /** Motor sem resposta: os detectores de conceito não dependem dele, então o lance ainda vira insight para o diretor. */
+    private suspend fun speakWithoutAnalysis(moves: List<String>, ply: Int) {
+        if (ply <= lastSpokenPly) return
+        val isPlayer = _userColor.value?.let { (it == PlayerColor.WHITE) == (ply % 2 == 1) } ?: true
+        val fenBefore = runCatching {
+            ChessGame().also { g -> moves.take(ply - 1).forEach { g.applyMove(app.chesstier.chess.Move.fromUci(it) ?: error("Lance inválido: $it")) } }.fen()
+        }.getOrNull() ?: return
+        val insight = runCatching { InsightBuilder.build(fenBefore, moves[ply - 1], isPlayer, movesUci = moves.take(ply), ply = ply) }
+            .onFailure { logError("Falha no lance sem análise", it) }
+            .getOrNull() ?: return
+        lastSpokenPly = ply
+        logInfo("Sem análise do lance $ply. ${insight.san}: coach comenta só pelo lance")
+        direct(insight, analysed = false)
+    }
+
+    private suspend fun direct(insight: MoveInsight, analysed: Boolean) {
+        var spec = director.onMove(insight, analysed)
         if (spec?.intent == Intent.TEACH && !teachAllowed(spec)) spec = spec.copy(intent = Intent.WARN)
         try {
             speak(spec)

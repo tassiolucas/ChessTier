@@ -45,6 +45,8 @@ private fun insight(
     isPlayer: Boolean = true,
     missed: List<Concept> = emptyList(),
     refutation: List<String>? = null,
+    phase: CoachPhase = CoachPhase.OPENING,
+    san: String = "Nf3",
 ) = MoveInsight(
     ply = ply,
     mover = if (ply % 2 == 1) Side.WHITE else Side.BLACK,
@@ -52,12 +54,12 @@ private fun insight(
     piece = PieceType.KNIGHT,
     from = "g1",
     to = "f3",
-    san = "Nf3",
+    san = san,
     quality = quality,
     concepts = concepts.map { ConceptHit(it, listOf("f3")) }.sortedByDescending { it.weight },
     missed = missed.map { ConceptHit(it, listOf("c3", "e4")) },
     refutation = refutation,
-    phase = CoachPhase.OPENING,
+    phase = phase,
 )
 
 class CoachDirectorTest {
@@ -169,6 +171,79 @@ class CoachDirectorTest {
     }
 }
 
+class DirectorSpeechGapsTest {
+    private fun director(seed: Int, voice: CoachVoice = CoachVoice(strictness = 0.5f)) = CoachDirector(voice, random = Random(seed))
+
+    @Test
+    fun hangingPieceAlwaysSpeaksWhateverTheQuality() {
+        for (quality in MoveQuality.entries) for (seed in 1..30) {
+            val spec = director(seed).onMove(insight(5, Concept.HANGS_PIECE, quality = quality))
+            assertNotNull(spec, "calou com $quality e semente $seed")
+            assertTrue(spec.intent == Intent.WARN || spec.intent == Intent.TEACH, "${spec.intent}")
+            assertTrue(spec.priority >= 85)
+        }
+    }
+
+    @Test
+    fun hangingPieceOfTheOpponentIsNotAPlayerWarning() {
+        val spec = director(1).onMove(insight(6, Concept.HANGS_PIECE, quality = MoveQuality.INACCURACY, isPlayer = false))
+        assertTrue(spec == null || spec.intent == Intent.OPPONENT_SLIP)
+    }
+
+    @Test
+    fun quietPlayerMoveEventuallyGetsALowPriorityPhaseTip() {
+        val d = director(1, CoachVoice(humor = 0f, warmth = 0f))
+        val tip = (1..40 step 2).firstNotNullOfOrNull { d.onMove(insight(it, phase = CoachPhase.MIDDLEGAME)) }
+        assertNotNull(tip)
+        assertEquals(Intent.PHASE_TIP, tip.intent)
+        assertEquals(CoachPhase.MIDDLEGAME.name, tip.detail)
+        assertTrue(tip.priority < 30)
+    }
+
+    @Test
+    fun phaseTipRespectsCooldownAndYieldsToMoreImportantSpeech() {
+        val d = director(1, CoachVoice(humor = 0f, warmth = 0f))
+        val first = (1..40 step 2).first { d.onMove(insight(it)) ?.intent == Intent.PHASE_TIP }
+        val next = (first + 2..first + 8 step 2).mapNotNull { d.onMove(insight(it)) }
+        assertTrue(next.none { it.intent == Intent.PHASE_TIP }, "tip dentro do cooldown")
+        val busy = director(1, CoachVoice(humor = 0f, warmth = 0f))
+        val spoken = (1..40 step 2).mapNotNull { busy.onMove(insight(it, Concept.FORK, quality = MoveQuality.BLUNDER)) }
+        assertTrue(spoken.none { it.intent == Intent.PHASE_TIP })
+    }
+
+    @Test
+    fun resetBetweenGamesBringsBackTheTipAndTheCooldowns() {
+        val d = director(1, CoachVoice(humor = 0f, warmth = 0f))
+        val before = (1..40 step 2).first { d.onMove(insight(it))?.intent == Intent.PHASE_TIP }
+        d.reset()
+        val after = (1..40 step 2).first { d.onMove(insight(it))?.intent == Intent.PHASE_TIP }
+        assertEquals(before, after)
+    }
+
+    @Test
+    fun withoutAnalysisThePlayerMoveGetsASimpleComment() {
+        val d = director(1, CoachVoice(humor = 0f, warmth = 0f))
+        val capture = d.onMove(insight(5, san = "Nxe5"), analysed = false)
+        assertEquals(Intent.PLAIN_COMMENT, capture?.intent)
+        assertEquals("CAPTURE", capture?.detail)
+        assertEquals("CHECK", d.onMove(insight(7, san = "Qh5+"), analysed = false)?.detail)
+        assertEquals("CASTLE", d.onMove(insight(9, san = "O-O"), analysed = false)?.detail)
+    }
+
+    @Test
+    fun withoutAnalysisAHangingPieceStillGetsTheWarning() {
+        val spec = director(1).onMove(insight(5, Concept.HANGS_PIECE), analysed = false)
+        assertEquals(Intent.WARN, spec?.intent)
+    }
+
+    @Test
+    fun opponentExplanationsRepeatEvenAfterTheLimit() {
+        val d = director(1, CoachVoice(humor = 0f))
+        val intents = (2..16 step 4).map { d.onMove(insight(it, Concept.CONTROLS_CENTER, isPlayer = false))?.intent }
+        assertTrue(intents.all { it == Intent.OPPONENT_INTENT }, "$intents")
+    }
+}
+
 class BasicCoachWriterTest {
     @Test
     fun everyIntentHasText() = runTest {
@@ -213,5 +288,23 @@ class FacadeDirectorTest {
         val plies = collected.mapNotNull { it.insight?.ply }
         assertEquals(plies.sorted(), plies, "falas fora de ordem: $plies")
         assertTrue(facade.coachFeed.value.isNotEmpty())
+    }
+
+    @Test
+    fun coachStillCommentsTheMoveWhenAnalysisFails() = runTest {
+        val broken = object : app.chesstier.analysis.AnalysisEngine {
+            override val name = "quebrado"
+            override suspend fun analyse(fen: String, multiPv: Int, movetimeMs: Long): app.chesstier.analysis.PositionAnalysis =
+                error("motor fora do ar")
+        }
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = Replies("e7e5"), analyst = broken)
+        val collected = mutableListOf<UtteranceSpec>()
+        val job = async(Dispatchers.Default) { facade.utterances.collect { collected += it } }
+        withContext(Dispatchers.Default) { kotlinx.coroutines.delay(100) }
+        facade.startGame(PlayerColor.WHITE)
+        facade.simulateUci("e2e4")
+        withContext(Dispatchers.Default) { withTimeout(10_000) { while (collected.none { it.intent == Intent.PLAIN_COMMENT }) kotlinx.coroutines.delay(50) } }
+        job.cancel()
+        assertTrue(collected.any { it.intent == Intent.PLAIN_COMMENT && it.insight?.ply == 1 })
     }
 }

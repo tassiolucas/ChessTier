@@ -11,6 +11,10 @@ import kotlin.random.Random
 enum class Intent {
     // Lance do jogador
     PRAISE, EXPLAIN_CONCEPT, NAME_OPENING, WARN, MISSED, TEACH, BANTER,
+    // Dica da fase da partida (abertura/meio/final), fala de baixa prioridade
+    PHASE_TIP,
+    // Comentário simples quando a análise não saiu (detail: CAPTURE, CHECK, CASTLE ou nada)
+    PLAIN_COMMENT,
     // Lance do oponente (o coach é o oponente, como no Dr. Wolf)
     OPPONENT_INTENT, OPPONENT_THREAT, OPPONENT_SLIP,
     // Momentos fora do lance
@@ -46,6 +50,10 @@ data class DirectorRules(
     val teachCooldownPlies: Int = 12,
     /** Depois de explicar um conceito este número de vezes na partida, só fala dele se for tático. */
     val maxExplanationsPerConcept: Int = 2,
+    /** Dica de fase no máximo uma vez a cada N meios-lances (~8 lances), e só se não há nada mais importante. */
+    val phaseTipCooldownPlies: Int = 16,
+    /** Comentário simples (sem análise) no máximo uma vez a cada N meios-lances. */
+    val plainCommentCooldownPlies: Int = 4,
 )
 
 /**
@@ -63,6 +71,8 @@ class CoachDirector(
     private val explained = mutableMapOf<Concept, Int>()
     private var lastGenericPraisePly = -100
     private var lastTeachPly = -100
+    private var lastPhaseTipPly = -100
+    private var lastPlainCommentPly = -100
     private var lastSpoken: Pair<Intent, Concept?>? = null
     private var spokenSinceName = 0
     private var openingNamed: String? = null
@@ -82,6 +92,8 @@ class CoachDirector(
         explained.clear()
         lastGenericPraisePly = -100
         lastTeachPly = -100
+        lastPhaseTipPly = -100
+        lastPlainCommentPly = -100
         lastSpoken = null
         spokenSinceName = 0
         openingNamed = null
@@ -128,23 +140,24 @@ class CoachDirector(
     }
 
     /** A fala para um lance, ou null para ficar em silêncio. */
-    fun onMove(insight: MoveInsight): UtteranceSpec? {
-        val spec = if (insight.isPlayer) playerMove(insight) else opponentMove(insight)
+    fun onMove(insight: MoveInsight, analysed: Boolean = true): UtteranceSpec? {
+        val spec = if (insight.isPlayer) playerMove(insight, analysed) else opponentMove(insight)
         return spec?.let(::remember)
     }
 
     // ---------- Lance do jogador ----------
 
-    private fun playerMove(i: MoveInsight): UtteranceSpec? {
+    private fun playerMove(i: MoveInsight, analysed: Boolean): UtteranceSpec? {
         val ply = i.ply
         i.concepts.firstOrNull { it.concept == Concept.CHECKMATE }?.let {
             return spec(Intent.PRAISE, i, it, Tone.WARM, 100)
         }
-        // Erro grave: sempre fala, ignorando cooldowns.
-        if (i.quality == MoveQuality.BLUNDER || i.quality == MoveQuality.MISTAKE) {
+        // Erro grave: sempre fala, ignorando cooldowns. Peça solta conta como grave, seja qual for a qualidade.
+        val hangs = i.concepts.any { it.concept == Concept.HANGS_PIECE }
+        if (hangs || i.quality == MoveQuality.BLUNDER || i.quality == MoveQuality.MISTAKE) {
             val focus = i.concepts.firstOrNull { it.concept == Concept.HANGS_PIECE } ?: i.missed.firstOrNull()
             val canTeach = i.refutation != null && ply - lastTeachPly >= rules.teachCooldownPlies &&
-                (i.quality == MoveQuality.BLUNDER || voice.strictness >= 0.5f)
+                (i.quality == MoveQuality.BLUNDER || hangs || voice.strictness >= 0.5f)
             if (canTeach) {
                 lastTeachPly = ply
                 return spec(Intent.TEACH, i, focus, warnTone(), 100)
@@ -179,8 +192,30 @@ class CoachDirector(
             lastGenericPraisePly = ply
             return fresh(spec(Intent.PRAISE, i, null, praiseTone(), 30))
         }
+        if (!analysed) plainComment(i)?.let { return it }
+        phaseTip(i)?.let { return it }
         if (random.nextFloat() < voice.humor / 3) return fresh(spec(Intent.BANTER, i, null, Tone.PLAYFUL, 20))
         return null
+    }
+
+    /** Dica da fase do jogo: só quando não há nada mais importante e fora do cooldown. */
+    private fun phaseTip(i: MoveInsight): UtteranceSpec? {
+        if (i.ply - lastPhaseTipPly < rules.phaseTipCooldownPlies) return null
+        lastPhaseTipPly = i.ply
+        return spec(Intent.PHASE_TIP, i, null, Tone.NEUTRAL, 15).copy(detail = i.phase.name)
+    }
+
+    /** Sem análise do motor, o coach ainda diz algo simples sobre o lance (captura, xeque, roque). */
+    private fun plainComment(i: MoveInsight): UtteranceSpec? {
+        if (i.ply - lastPlainCommentPly < rules.plainCommentCooldownPlies) return null
+        lastPlainCommentPly = i.ply
+        val kind = when {
+            i.san.startsWith("O-O") -> "CASTLE"
+            i.san.endsWith("+") || i.san.endsWith("#") -> "CHECK"
+            'x' in i.san -> "CAPTURE"
+            else -> null
+        }
+        return spec(Intent.PLAIN_COMMENT, i, null, Tone.NEUTRAL, 25).copy(detail = kind)
     }
 
     // ---------- Lance do oponente ----------
