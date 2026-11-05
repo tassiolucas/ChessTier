@@ -2,7 +2,11 @@ package app.chesstier
 
 import kotlin.random.Random
 import app.chesstier.analysis.MaterialAnalysisEngine
+import app.chesstier.analysis.AnalysisEngine
+import app.chesstier.analysis.Eval
+import app.chesstier.analysis.Line
 import app.chesstier.analysis.MoveQuality
+import app.chesstier.analysis.PositionAnalysis
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
@@ -150,6 +154,8 @@ class FacadeTeachingTest {
         assertFalse(facade.coachFeed.value.any { it.startsWith("Posso te mostrar") })
     }
 
+    @Volatile private var hang = false
+
     private fun facadeWith(engine: TeachEngine, writer: CoachWriter, timeoutMs: Long = 3_000L) = TrainingFacade(
         random = Random(1), board = MockChessnutBoard(), engine = engine, analyst = MaterialAnalysisEngine(),
         writer = writer, decisionTimeoutMs = timeoutMs,
@@ -185,7 +191,6 @@ class FacadeTeachingTest {
     @Test
     fun decisionTimeoutReleasesTheOpponentWithoutTeaching() = runTest {
         val basic = BasicCoachWriter()
-        var hang = false
         val writer = CoachWriter { spec, ctx -> if (hang) awaitCancellation() else basic.write(spec, ctx) }
         val facade = facadeWith(TeachEngine("d7d5", "c8g4"), writer, timeoutMs = 100)
         blunderPosition(facade)
@@ -207,5 +212,41 @@ class FacadeTeachingTest {
         facade.resolveTeaching(TeachingChoice.TAKEBACK)
         real { play.await() }
         assertEquals(listOf("e4", "d5"), facade.moves.value)
+    }
+
+    /** Scripted analyst: after 1.e4 d5, the quiet 2.a3 costs the mover about 21 win points (a MISTAKE) and hangs nothing. */
+    private val quietMistakeAnalyst = object : AnalysisEngine {
+        override val name = "quiet-mistake"
+        override suspend fun analyse(fen: String, multiPv: Int, movetimeMs: Long): PositionAnalysis {
+            val whiteToMove = fen.split(" ")[1] == "w"
+            val line = if (whiteToMove) Line(Eval(cp = 0), listOf("e4d5")) else Line(Eval(cp = -250), listOf("c8g4"))
+            return PositionAnalysis(fen, listOf(line), depth = 1)
+        }
+    }
+
+    private suspend fun quietMistakeFacade(mode: TeachMode, engine: TeachEngine) = TrainingFacade(
+        random = Random(1), board = MockChessnutBoard(), engine = engine, analyst = quietMistakeAnalyst,
+        decisionTimeoutMs = 60_000, // a missing decision would hit the 15 s guard in real() instead of passing by timeout
+    ).also { it.setTeachMode(mode) }
+
+    @Test
+    fun quietMistakeOpensAMomentInAlwaysMode() = runTest {
+        val facade = quietMistakeFacade(TeachMode.ALWAYS, TeachEngine("d7d5", "c8g4"))
+        blunderPosition(facade)
+        val play = async(Dispatchers.Default) { facade.simulateUci("a2a3") }
+        real { facade.teaching.first { it != null } } // control: this setup does teach when the mode allows it
+        facade.resolveTeaching(TeachingChoice.CONTINUE)
+        real { play.await() }
+    }
+
+    @Test
+    fun blundersModeSkipsTheMomentForANonBlunder() = runTest {
+        val engine = TeachEngine("d7d5", "c8g4")
+        val facade = quietMistakeFacade(TeachMode.BLUNDERS, engine)
+        blunderPosition(facade)
+        real { facade.simulateUci("a2a3") }
+        assertNull(facade.teaching.value)
+        assertEquals(listOf("e4", "d5", "a3", "Bg4"), facade.moves.value)
+        assertEquals(2, engine.calls, "o oponente respondeu sem esperar")
     }
 }
