@@ -77,7 +77,7 @@ class CoachDirector(
     private var spokenSinceName = 0
     private var openingNamed: String? = null
     private var memory = app.chesstier.memory.CoachMemory()
-    private var recurringSaid = false
+    private val recurringSaid = mutableSetOf<Concept>()
 
     /** O que o coach lembra do jogador (erros recorrentes, foco). */
     fun setMemory(memory: app.chesstier.memory.CoachMemory) {
@@ -97,7 +97,7 @@ class CoachDirector(
         lastSpoken = null
         spokenSinceName = 0
         openingNamed = null
-        recurringSaid = false
+        recurringSaid.clear()
     }
 
     fun onGameStart(resumed: Boolean): UtteranceSpec {
@@ -152,20 +152,23 @@ class CoachDirector(
         i.concepts.firstOrNull { it.concept == Concept.CHECKMATE }?.let {
             return spec(Intent.PRAISE, i, it, Tone.WARM, 100)
         }
-        // Erro grave: sempre fala, ignorando cooldowns. Peça solta conta como grave, seja qual for a qualidade.
+        // Peça solta conta como grave, seja qual for a qualidade.
         val hangs = i.concepts.any { it.concept == Concept.HANGS_PIECE }
-        if (hangs || i.quality == MoveQuality.BLUNDER || i.quality == MoveQuality.MISTAKE) {
-            val focus = i.concepts.firstOrNull { it.concept == Concept.HANGS_PIECE } ?: i.missed.firstOrNull()
+        val isBad = hangs || i.quality == MoveQuality.BLUNDER || i.quality == MoveQuality.MISTAKE
+        val badFocus = if (isBad) i.concepts.firstOrNull { it.concept == Concept.HANGS_PIECE } ?: i.missed.firstOrNull() else null
+        // Erro recorrente presente no lance (mesmo que o motor ache o lance bom): lembra antes do ensino, uma vez por partida e conceito.
+        val carried = (listOfNotNull(badFocus) + i.concepts).firstOrNull { it.concept in memory.recurring }
+        if (carried != null && recurringSaid.add(carried.concept)) {
+            return spec(Intent.RECURRING_MISTAKE, i, carried, Tone.WARM, 95)
+        }
+        // Erro grave: sempre fala, ignorando cooldowns.
+        if (isBad) {
+            val focus = badFocus
             val canTeach = i.refutation != null && ply - lastTeachPly >= rules.teachCooldownPlies &&
                 (i.quality == MoveQuality.BLUNDER || hangs || voice.strictness >= 0.5f)
             if (canTeach) {
                 lastTeachPly = ply
                 return spec(Intent.TEACH, i, focus, warnTone(), 100)
-            }
-            // Erro que já é recorrente: puxão de orelha carinhoso, uma vez por partida.
-            if (focus != null && focus.concept in memory.recurring && !recurringSaid) {
-                recurringSaid = true
-                return spec(Intent.RECURRING_MISTAKE, i, focus, Tone.WARM, 95)
             }
             val intent = if (focus?.concept == Concept.MISSED_HANGING || (focus != null && focus in i.missed)) Intent.MISSED else Intent.WARN
             return spec(intent, i, focus, warnTone(), if (i.quality == MoveQuality.BLUNDER) 95 else 85)
@@ -178,7 +181,8 @@ class CoachDirector(
             }
         }
         // Tática executada.
-        tactical(i)?.let { return spec(Intent.PRAISE, i, it, praiseTone(), 80) }
+        // Lance que carrega erro recorrente nunca é elogiado.
+        if (carried == null) tactical(i)?.let { return spec(Intent.PRAISE, i, it, praiseTone(), 80) }
         // Sem análise o coach fala simples: comentário do lance em vez de abertura/conceito (a qualidade não é confiável).
         if (!analysed) plainComment(i)?.let { return it }
         // Nome da abertura, uma vez por abertura.
@@ -190,7 +194,7 @@ class CoachDirector(
         explainable(i)?.let { return spec(Intent.EXPLAIN_CONCEPT, i, it, Tone.NEUTRAL, 50) }
         // Rotina: às vezes um elogio genérico, às vezes uma frase de personalidade, às vezes nada.
         val good = i.quality in setOf(MoveQuality.BEST, MoveQuality.EXCELLENT, MoveQuality.ONLY_MOVE, MoveQuality.BOOK)
-        if (good && ply - lastGenericPraisePly >= rules.genericPraiseCooldownPlies && random.nextFloat() < 0.5f + voice.warmth / 2) {
+        if (carried == null && good && ply - lastGenericPraisePly >= rules.genericPraiseCooldownPlies && random.nextFloat() < 0.5f + voice.warmth / 2) {
             lastGenericPraisePly = ply
             return fresh(spec(Intent.PRAISE, i, null, praiseTone(), 30))
         }

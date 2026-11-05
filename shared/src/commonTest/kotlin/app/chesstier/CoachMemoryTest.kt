@@ -88,6 +88,48 @@ class DirectorMemoryTest {
         assertEquals(Intent.RECURRING_MISTAKE, d.onMove(mi(5, MoveQuality.MISTAKE, listOf(Concept.HANGS_PIECE)))?.intent)
     }
 
+    private val earlyQueen = CoachMemory(recurring = listOf(Concept.EARLY_QUEEN), gamesCounted = 5)
+
+    private fun directorWith(m: CoachMemory) =
+        CoachDirector(CoachVoice(), random = Random(3)).also { it.setMemory(m); it.onGameStart(resumed = false) }
+
+    @Test
+    fun excellentMoveCarryingRecurringConceptRemindsInsteadOfPraising() {
+        val d = directorWith(earlyQueen)
+        val spec = d.onMove(mi(3, MoveQuality.EXCELLENT, listOf(Concept.PIN, Concept.EARLY_QUEEN)))
+        assertEquals(Intent.RECURRING_MISTAKE, spec?.intent)
+        assertEquals(Concept.EARLY_QUEEN, spec?.focus?.concept)
+    }
+
+    @Test
+    fun recurringConceptIsSaidOncePerGameAndNeverPraisedOnThatMove() {
+        val d = directorWith(earlyQueen)
+        d.onMove(mi(3, MoveQuality.EXCELLENT, listOf(Concept.PIN, Concept.EARLY_QUEEN)))
+        val again = d.onMove(mi(9, MoveQuality.EXCELLENT, listOf(Concept.PIN, Concept.EARLY_QUEEN)))
+        assertTrue(again?.intent != Intent.PRAISE, "elogiou o lance com erro recorrente: $again")
+        d.onGameStart(resumed = false) // nova partida: lembra de novo
+        assertEquals(Intent.RECURRING_MISTAKE, d.onMove(mi(3, MoveQuality.EXCELLENT, listOf(Concept.EARLY_QUEEN)))?.intent)
+    }
+
+    @Test
+    fun recurringMistakeBeatsPlainCommentWhenThereIsNoAnalysis() {
+        val d = directorWith(earlyQueen)
+        val spec = d.onMove(mi(3, MoveQuality.GOOD, listOf(Concept.EARLY_QUEEN)), analysed = false)
+        assertEquals(Intent.RECURRING_MISTAKE, spec?.intent)
+        // Já lembrado nesta partida: cai no comentário simples, nunca em elogio.
+        val next = d.onMove(mi(9, MoveQuality.GOOD, listOf(Concept.EARLY_QUEEN)), analysed = false)
+        assertTrue(next?.intent != Intent.PRAISE, "$next")
+    }
+
+    @Test
+    fun recurringMistakeComesBeforeTeachOnABadMove() {
+        val d = directorWith(memory)
+        val bad = mi(5, MoveQuality.BLUNDER, listOf(Concept.HANGS_PIECE)).copy(refutation = listOf("d8h4"))
+        assertEquals(Intent.RECURRING_MISTAKE, d.onMove(bad)?.intent)
+        // Sem lembrança pendente, o momento de ensino volta a valer.
+        assertEquals(Intent.TEACH, d.onMove(bad.copy(ply = 21))?.intent)
+    }
+
     @Test
     fun sessionFocusOnlyWithEnoughData() {
         val d = CoachDirector(CoachVoice(), random = Random(1)).also { it.setMemory(memory) }

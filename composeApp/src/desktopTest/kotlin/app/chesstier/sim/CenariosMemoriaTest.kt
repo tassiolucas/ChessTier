@@ -49,7 +49,6 @@ class CenariosMemoriaTest {
     fun erroRecorrenteLembradoNoLance() = simular(
         "memoria-recorrente-no-lance",
         oponente = List(3) { pastorPretas }.flatten(),
-        defeitoConhecido = "#45",
     ) {
         abrirJogar()
         mateDoPastor(1)
