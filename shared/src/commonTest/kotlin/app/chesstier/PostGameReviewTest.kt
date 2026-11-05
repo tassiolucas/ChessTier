@@ -166,6 +166,11 @@ class FacadeGameOverMemoryTest {
             facade.startGame(PlayerColor.WHITE)
             facade.simulateUci("f2f3")
             facade.simulateUci("g2g4") // ...Qh4#
+            // O coletor roda em outra thread: espera a fala chegar (até 3 s) antes de cancelar.
+            var waited = 0
+            while (spoken.none { it.intent == app.chesstier.coach.director.Intent.IMPROVEMENT } && waited < 3000) {
+                kotlinx.coroutines.delay(50); waited += 50
+            }
             job.cancel()
             val improvement = spoken.firstOrNull { it.intent == app.chesstier.coach.director.Intent.IMPROVEMENT }
             assertEquals(app.chesstier.insight.Concept.EARLY_QUEEN, improvement?.focus?.concept, "falas: ${spoken.map { it.intent }}")
