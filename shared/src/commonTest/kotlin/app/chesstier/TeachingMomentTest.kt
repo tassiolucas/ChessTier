@@ -218,8 +218,10 @@ class FacadeTeachingTest {
     private val quietMistakeAnalyst = object : AnalysisEngine {
         override val name = "quiet-mistake"
         override suspend fun analyse(fen: String, multiPv: Int, movetimeMs: Long): PositionAnalysis {
-            val whiteToMove = fen.split(" ")[1] == "w"
-            val line = if (whiteToMove) Line(Eval(cp = 0), listOf("e4d5")) else Line(Eval(cp = -250), listOf("c8g4"))
+            // Only the position right after 2.a3 (pawn on a3, black to move) is bad for White; the earlier plies stay even,
+            // so the director's teach cooldown is not spent before the move under test.
+            val afterA3 = fen.split(" ")[0].split("/")[5] == "P7" && fen.split(" ")[1] == "b"
+            val line = if (afterA3) Line(Eval(cp = -250), listOf("c8g4")) else Line(Eval(cp = 0), listOf("e4d5"))
             return PositionAnalysis(fen, listOf(line), depth = 1)
         }
     }
