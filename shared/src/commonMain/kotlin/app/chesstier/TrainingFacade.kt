@@ -392,6 +392,7 @@ class TrainingFacade(
         val insight = runCatching { InsightBuilder.build(fenBefore, moves[ply - 1], isPlayer, movesUci = moves.take(ply), ply = ply) }
             .onFailure { logError("Falha no lance sem análise", it) }
             .getOrNull() ?: return
+        // De propósito: uma análise que chegar depois deste comentário não gera nova fala nem selo (lastSpokenPly já cobre o lance).
         lastSpokenPly = ply
         logInfo("Sem análise do lance $ply. ${insight.san}: coach comenta só pelo lance")
         direct(insight, analysed = false)

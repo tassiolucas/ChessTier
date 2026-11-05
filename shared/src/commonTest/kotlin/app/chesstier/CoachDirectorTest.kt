@@ -298,13 +298,15 @@ class FacadeDirectorTest {
                 error("motor fora do ar")
         }
         val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = Replies("e7e5"), analyst = broken)
-        val collected = mutableListOf<UtteranceSpec>()
-        val job = async(Dispatchers.Default) { facade.utterances.collect { collected += it } }
-        withContext(Dispatchers.Default) { kotlinx.coroutines.delay(100) }
-        facade.startGame(PlayerColor.WHITE)
-        facade.simulateUci("e2e4")
-        withContext(Dispatchers.Default) { withTimeout(10_000) { while (collected.none { it.insight?.ply == 1 }) kotlinx.coroutines.delay(50) } }
-        job.cancel()
-        assertTrue(collected.any { it.insight?.ply == 1 }, "coach mudo sem análise")
+        withContext(Dispatchers.Default) {
+            // UNDISPATCHED: o coletor já está assinado quando o lance é jogado (sem delay, sem lista compartilhada).
+            val comment = async(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+                withTimeout(10_000) { facade.utterances.first { it.insight?.ply == 1 } }
+            }
+            facade.startGame(PlayerColor.WHITE)
+            facade.simulateUci("e2e4")
+            val spec = comment.await()
+            assertEquals(Intent.PLAIN_COMMENT, spec.intent, "coach mudo ou fala errada sem análise")
+        }
     }
 }

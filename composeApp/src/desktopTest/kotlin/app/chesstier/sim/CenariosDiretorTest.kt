@@ -1,5 +1,7 @@
 package app.chesstier.sim
 
+import app.chesstier.analysis.AnalysisEngine
+import app.chesstier.analysis.PositionAnalysis
 import app.chesstier.coach.director.Intent
 import app.chesstier.game.PlayerColor
 import kotlin.test.Test
@@ -24,6 +26,27 @@ class CenariosDiretorTest {
             falas.any { it.insight?.ply == 5 && it.intent in setOf(Intent.WARN, Intent.TEACH, Intent.MISSED) }
         }
         print("fala-do-blunder")
+    }
+
+    private class AnalistaQuebrado : AnalysisEngine {
+        override val name = "quebrado"
+        override suspend fun analyse(fen: String, multiPv: Int, movetimeMs: Long): PositionAnalysis = error("motor fora do ar")
+    }
+
+    @Test
+    fun comMotorQuebradoOCoachAindaComentaOLance() = simular(
+        "diretor-motor-quebrado-comenta",
+        oponente = listOf("e7e5"),
+        analista = AnalistaQuebrado(),
+    ) {
+        abrirJogar()
+        novaPartida(PlayerColor.WHITE)
+        tocar("e2e4")
+        esperar("comentário simples do lance 1 sem análise", timeoutMs = 15_000) {
+            falas.any { it.insight?.ply == 1 && it.intent == Intent.PLAIN_COMMENT }
+        }
+        conferir("nenhuma análise saiu, e mesmo assim o coach falou") { analises.isEmpty() }
+        print("motor-quebrado-comenta")
     }
 
     /** Møller (Giuoco Piano), 13 lances de cada lado. */
