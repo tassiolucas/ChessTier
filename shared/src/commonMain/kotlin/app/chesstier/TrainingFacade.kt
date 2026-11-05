@@ -148,14 +148,19 @@ class TrainingFacade(
         if (spec.intent == app.chesstier.coach.director.Intent.INTRODUCE_KNOWLEDGE) {
             app.chesstier.knowledge.KnowledgeTree.nodes.firstOrNull { it.title == spec.detail }?.let { presentedThisGame += it.id }
         }
+        val text = writeText(spec) ?: return
+        // Erro grave e momentos de ensino (prioridade alta do diretor) interrompem a fala de rotina (#8).
+        say(text, if (spec.priority >= HIGH_SPEECH_FROM) SpeechPriority.HIGH else SpeechPriority.NORMAL)
+    }
+
+    /** O texto que o redator escreve para a intenção; null se falhar ou vier vazio. */
+    private suspend fun writeText(spec: UtteranceSpec): String? {
         val ctx = WriterContext(
             playerName = _profile.value.name,
             coach = CoachPersonas.byId(_profile.value.coachId),
             recent = _coachFeed.value.take(10),
         )
-        val text = runCatching { writer.write(spec, ctx) }.onFailure { logError("Falha no redator", it) }.getOrNull()
-        // Erro grave e momentos de ensino (prioridade alta do diretor) interrompem a fala de rotina (#8).
-        if (!text.isNullOrBlank()) say(text, if (spec.priority >= HIGH_SPEECH_FROM) SpeechPriority.HIGH else SpeechPriority.NORMAL)
+        return runCatching { writer.write(spec, ctx) }.onFailure { logError("Falha no redator", it) }.getOrNull()?.takeIf { it.isNotBlank() }
     }
 
     /** Revisão da última partida terminada nesta sessão (para o botão "Rever com a coach"). */
@@ -172,9 +177,9 @@ class TrainingFacade(
         val placement: String get() = ChessGame.fromFen(moment.fenBefore).placement
         val arrows: List<BoardArrow>
             get() {
-                val played = BoardArrow(moment.uci.substring(0, 2), moment.uci.substring(2, 4), if (moment.delta < 0) ArrowStyle.THREAT else ArrowStyle.IDEA)
+                val played = BoardArrow(moment.uci.substring(0, 2), moment.uci.substring(2, 4), ArrowStyle.PLAYED)
                 val best = moment.bestUci?.takeIf { it.take(4) != moment.uci.take(4) }
-                    ?.let { BoardArrow(it.substring(0, 2), it.substring(2, 4), ArrowStyle.HINT) }
+                    ?.let { BoardArrow(it.substring(0, 2), it.substring(2, 4), ArrowStyle.BEST) }
                 return listOfNotNull(played, best)
             }
     }
@@ -189,8 +194,21 @@ class TrainingFacade(
         val color = record?.let { if (it.userColor == "black") PlayerColor.BLACK else PlayerColor.WHITE }
             ?: _userColor.value ?: PlayerColor.WHITE
         _review.value = ReviewState(review, 0, color)
-        say(review.moments.first().line)
+        // Partida do histórico: o feed começa limpo, sem as falas da sessão misturadas à revisão.
+        if (record != null) {
+            _coachFeed.value = emptyList()
+            _coachText.value = ""
+        }
+        speakReview(review.moments.first())
         return true
+    }
+
+    private var reviewJob: Job? = null
+
+    /** A fala do momento sai pelo redator; uma fala nova substitui a que ainda estava sendo escrita. */
+    private fun speakReview(moment: KeyMoment) {
+        reviewJob?.cancel()
+        reviewJob = scope.launch { speak(KeyMomentPicker.specFor(moment)) }
     }
 
     fun reviewStep(delta: Int) {
@@ -198,10 +216,11 @@ class TrainingFacade(
         val next = (current.index + delta).coerceIn(0, current.review.moments.lastIndex)
         if (next == current.index) return
         _review.value = current.copy(index = next)
-        say(current.review.moments[next].line)
+        speakReview(current.review.moments[next])
     }
 
     fun closeReview() {
+        reviewJob?.cancel()
         _review.value = null
     }
 
@@ -1053,7 +1072,7 @@ class TrainingFacade(
                 val playerSide = if (userColor == PlayerColor.WHITE) app.chesstier.analysis.Side.WHITE else app.chesstier.analysis.Side.BLACK
                 val moments = KeyMomentPicker.pick(analyses, insights, playerSide)
                 val score = app.chesstier.data.playerScore(result, userColor.name.lowercase())
-                val review = PostGameSummary.write(score, reason, moments, insights)
+                val review = PostGameSummary.specs(score, reason, moments, insights).mapNotNull { writeText(it) }.joinToString(" ")
                 _lastReview.value = GameReview(review, moments)
                 val gameAnalysis = runCatching {
                     kotlinx.serialization.json.Json.encodeToString(

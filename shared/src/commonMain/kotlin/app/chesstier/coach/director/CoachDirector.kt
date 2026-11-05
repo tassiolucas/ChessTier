@@ -23,6 +23,8 @@ enum class Intent {
     RECURRING_MISTAKE, IMPROVEMENT, SESSION_FOCUS,
     // Árvore de conhecimentos (#11)
     INTRODUCE_KNOWLEDGE, KNOWLEDGE_MASTERED, TIER_UP,
+    // Revisão pós-partida (#48): resumo (resultado, melhor momento, virada, foco) e um lance-chave
+    REVIEW_RESULT, REVIEW_BEST, REVIEW_TURNING, REVIEW_FOCUS, REVIEW_MOMENT,
 }
 
 enum class Tone { WARM, NEUTRAL, PLAYFUL, STERN }
@@ -38,6 +40,8 @@ data class UtteranceSpec(
     val priority: Int = 50,
     /** Detalhe factual para o redator (ex.: resultado da partida). */
     val detail: String? = null,
+    /** Fatos da revisão para os espaços `{lance}`, `{melhor}`, `{conceito}` e `{motivo}`. */
+    val facts: Map<String, String> = emptyMap(),
 )
 
 /** Regras ajustáveis do diretor. */

@@ -79,7 +79,13 @@ private fun specFor(intent: Intent, key: String, tone: Tone, name: Boolean): Utt
         Intent.INTRODUCE_KNOWLEDGE, Intent.KNOWLEDGE_MASTERED -> "Peças soltas"
         Intent.TIER_UP -> "Cavalo"
         Intent.PHASE_TIP, Intent.PLAIN_COMMENT -> key.takeIf { it != "_" }
+        in TemplateWriter.REVIEW_INTENTS -> key.takeIf { it != "_" }
         else -> null
+    }
+    val facts = if (intent in TemplateWriter.REVIEW_INTENTS) {
+        mapOf("lance" to "5. Qg4", "melhor" to "Nf3", "conceito" to "garfo", "motivo" to "por xeque-mate")
+    } else {
+        emptyMap()
     }
     return UtteranceSpec(
         intent = intent,
@@ -88,6 +94,7 @@ private fun specFor(intent: Intent, key: String, tone: Tone, name: Boolean): Utt
         tone = tone,
         addressByName = name,
         detail = detail,
+        facts = facts,
     )
 }
 
@@ -324,6 +331,30 @@ class PhraseBankFileTest {
             }.filter { it.value.size > 2 }.map { "${id.first}/${id.second}: \"${it.key}\" x${it.value.size}" }
         }
         assertTrue(problems.isEmpty(), "Aberturas repetidas (máx. 2 por chave):\n" + problems.joinToString("\n"))
+    }
+
+    @Test
+    fun reviewSpeechesComeFromTheBankInLiaTone() = runTest {
+        val writer = TemplateWriter(realBank, Random(3))
+        val ctx = WriterContext("", CoachPersonas.Lia)
+        val missed = UtteranceSpec(Intent.REVIEW_MOMENT, detail = "player_missed", facts = mapOf("lance" to "5. e4", "melhor" to "Nf3", "conceito" to "garfo"))
+        val text = assertNotNull(writer.writeOrNull(missed, ctx))
+        assertEquals("REVIEW_MOMENT/player_missed", writer.lastKey)
+        assertTrue("5. e4" in text && "Nf3" in text && "garfo" in text, text)
+        assertTrue(text.split(Regex("""[.!?]""")).filter { it.isNotBlank() }.size <= 3 && PhraseBankValidator.wordCount(text) <= 15 + 6, text)
+
+        // Sem melhor lance nem conceito, as frases que precisam deles saem de cena e a chave segue válida.
+        val slip = UtteranceSpec(Intent.REVIEW_MOMENT, detail = "opp_slip", facts = mapOf("lance" to "3. g4"))
+        repeat(10) {
+            val t = assertNotNull(TemplateWriter(realBank, Random(it)).writeOrNull(slip, ctx))
+            assertTrue("Nf3" !in t && "{" !in t, t)
+        }
+
+        // Sem motivo, nenhuma fala de resultado diz "por" solto.
+        repeat(10) {
+            val t = assertNotNull(TemplateWriter(realBank, Random(it)).writeOrNull(UtteranceSpec(Intent.REVIEW_RESULT, detail = "empate"), ctx))
+            assertTrue("{" !in t && "  " !in t, t)
+        }
     }
 
     @Test

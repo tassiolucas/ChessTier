@@ -41,6 +41,11 @@ object PhraseCoverage {
             Intent.START, Intent.RESUME, Intent.TAKEBACK, Intent.PHASE_TIP, Intent.PLAIN_COMMENT,
         )) add(i to PhraseBank.GENERIC)
         for (r in TemplateWriter.GAME_RESULTS) add(Intent.GAME_OVER to r)
+        // Revisão pós-partida (#48).
+        for (r in TemplateWriter.GAME_RESULTS) add(Intent.REVIEW_RESULT to r)
+        for (k in TemplateWriter.REVIEW_MOMENT_KEYS) add(Intent.REVIEW_MOMENT to k)
+        for (k in TemplateWriter.REVIEW_TURNING_KEYS) add(Intent.REVIEW_TURNING to k)
+        for (i in listOf(Intent.REVIEW_MOMENT, Intent.REVIEW_BEST, Intent.REVIEW_FOCUS)) add(i to PhraseBank.GENERIC)
         // Árvore de conhecimentos (#11): cada conceito que representa um nó.
         for (lead in app.chesstier.knowledge.KnowledgeTree.nodes.mapNotNull { it.lead }.distinct()) {
             add(Intent.INTRODUCE_KNOWLEDGE to lead.name)
@@ -69,7 +74,7 @@ object PhraseBankValidator {
         val problems = mutableListOf<String>()
         val intents = Intent.entries.map { it.name }.toSet()
         val keys = Concept.entries.map { it.name }.toSet() + PhraseBank.GENERIC + TemplateWriter.GAME_RESULTS +
-            TemplateWriter.PHASE_KEYS + TemplateWriter.PLAIN_KEYS
+            TemplateWriter.PHASE_KEYS + TemplateWriter.PLAIN_KEYS + TemplateWriter.REVIEW_MOMENT_KEYS + TemplateWriter.REVIEW_TURNING_KEYS
         val tones = app.chesstier.coach.director.Tone.entries.map { it.name }.toSet() + PhraseBank.GENERIC
         val seen = mutableMapOf<String, String>()
 

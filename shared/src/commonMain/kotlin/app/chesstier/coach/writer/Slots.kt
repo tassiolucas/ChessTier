@@ -26,7 +26,7 @@ internal object SlotSyntax {
     /** Grupos: 1 e 2 = feminino|masculino de `{g:…}`; 3 = nome do espaço. */
     val TOKEN = Regex("""\{(?:g:([^{}|]*)\|([^{}]*)|([a-z_0-9]+))}""")
     private val PIECE = Regex("""^(seu_|meu_)?peca([23])?(_art)?$""")
-    private val FIXED = setOf("nome", "alvos", "seus_alvos", "meus_alvos", "casa", "casa2", "abertura", "lado", "coluna", "titulo")
+    private val FIXED = setOf("nome", "alvos", "seus_alvos", "meus_alvos", "casa", "casa2", "abertura", "lado", "coluna", "titulo", "lance", "melhor", "conceito", "motivo")
 
     fun isKnown(name: String): Boolean = name in FIXED || PIECE.matches(name)
 
@@ -36,6 +36,7 @@ internal object SlotSyntax {
         name == "alvos" || name == "seus_alvos" || name == "meus_alvos" -> 5
         name == "abertura" || name == "coluna" -> 2
         name == "titulo" -> 4
+        name == "lance" || name == "conceito" || name == "motivo" -> 2
         else -> if (name.endsWith("_art") || name.startsWith("seu_") || name.startsWith("meu_")) 2 else 1
     }
 
@@ -86,6 +87,8 @@ internal class SlotValues(private val spec: UtteranceSpec, private val ctx: Writ
         "coluna" -> hit?.detail?.takeIf { hit?.concept == Concept.ROOK_OPEN_FILE }
         // Nome do conhecimento ou do tier (#11), vindo do detalhe da fala.
         "titulo" -> spec.detail?.takeIf { spec.intent in TITLE_INTENTS }
+        // Fatos da revisão pós-partida (#48).
+        "lance", "melhor", "conceito", "motivo" -> spec.facts[name]
         else -> piece(name)
     }
 
