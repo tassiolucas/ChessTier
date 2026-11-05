@@ -376,7 +376,7 @@
       ],
       "SAME_PIECE_TWICE": [
         "Mexo {meu_peca} de novo. Perdi um [[tempo]], mas ganhei a casa.",
-        "Mexo {meu_peca} outra vez. Sei que custa um tempo, mas essa casa vale o tempo.",
+        "Mexo {meu_peca} outra vez. Custa um tempo, mas essa casa compensa.",
         "@funny Sim, movi {peca_art} duas vezes. Tenho meus motivos."
       ],
       "CAPTURES_HANGING": [
