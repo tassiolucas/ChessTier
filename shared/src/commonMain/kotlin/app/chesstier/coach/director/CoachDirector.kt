@@ -179,6 +179,8 @@ class CoachDirector(
         }
         // Tática executada.
         tactical(i)?.let { return spec(Intent.PRAISE, i, it, praiseTone(), 80) }
+        // Sem análise o coach fala simples: comentário do lance em vez de abertura/conceito (a qualidade não é confiável).
+        if (!analysed) plainComment(i)?.let { return it }
         // Nome da abertura, uma vez por abertura.
         i.concepts.firstOrNull { it.concept == Concept.BOOK_OPENING && it.detail != null && it.detail != openingNamed }?.let {
             openingNamed = it.detail
@@ -192,7 +194,6 @@ class CoachDirector(
             lastGenericPraisePly = ply
             return fresh(spec(Intent.PRAISE, i, null, praiseTone(), 30))
         }
-        if (!analysed) plainComment(i)?.let { return it }
         phaseTip(i)?.let { return it }
         if (random.nextFloat() < voice.humor / 3) return fresh(spec(Intent.BANTER, i, null, Tone.PLAYFUL, 20))
         return null
