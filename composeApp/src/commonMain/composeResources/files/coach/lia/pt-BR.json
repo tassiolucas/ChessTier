@@ -834,7 +834,7 @@
         "O melhor era {best} em {best_casa}, porque {reason}.",
         "Tinha coisa melhor: {best} em {best_casa}, que {reason}.",
         "Eu preferia {best} em {best_casa}, que {reason}.",
-        "@warm Quase, {nome}. {best} em {best_casa} {reason}.",
+        "@warm Quase, {nome}. Aqui {best} em {best_casa} {reason}.",
         "Compare: {best} em {best_casa} {reason}; o seu lance não."
       ],
       "_": [
