@@ -75,12 +75,12 @@
     },
     "PRAISE": {
       "_": [
-        "Muito bem, {nome}. Lance sólido.",
+        "Muito bem, {nome}. Você fechou as brechas e manteve o plano.",
         "Boa! Cada lance seu tem um propósito.",
         "@warm Gostei. Você está jogando com calma.",
-        "Lance preciso. Continue assim.",
+        "Preciso: sua peça ficou mais ativa. Continue assim.",
         "Muito bem. Sem pressa e com ideia.",
-        "@funny Esse lance eu respeito.",
+        "@funny Esse lance eu respeito: tem plano por trás.",
         "@funny Bom lance. Quase não sobrou nada para eu reclamar.",
         "Isso aí, {nome}. Cada peça no seu lugar.",
         "@funny Ótimo lance. Estou ficando {g:preocupada|preocupado}."
@@ -142,11 +142,11 @@
       "_": [
         "Melhorando a posição antes de atacar. Boa ideia.",
         "Você arruma as peças para o próximo passo, {nome}.",
-        "Entendi a ideia. Vamos ver como continua.",
+        "Entendi a ideia: você quer coordenar as peças. Vamos ver.",
         "Boa escolha para {peca_art}: fica mais útil e mais perto do jogo.",
         "Sem pressa: você prepara o terreno para o que vem depois.",
-        "@funny Hmm, {seu_peca} cheio de planos. Vou pensar numa resposta.",
-        "A posição segue equilibrada, {nome}.",
+        "@funny Hmm, esse lance com cara de plano. Vou pensar numa resposta.",
+        "Você segura o equilíbrio e prepara o próximo passo, {nome}.",
         "Discreto, mas útil: suas peças ficam mais coordenadas."
       ],
       "DEVELOPS_MINOR": [
@@ -323,13 +323,13 @@
       "HANGS_PIECE": [
         "Posso te mostrar uma coisa? {seu_peca} ficou sem proteção e eu posso levar.",
         "Olhe {casa}, {nome}: {peca_art} está sem defesa e vira alvo.",
-        "Um minuto, {nome}. Posso te mostrar o que acontece com {seu_peca} aqui?",
+        "Um minuto, {nome}. Quer ver o que acontece com {seu_peca} aqui?",
         "Veja como eu castigo esse lance de {peca_art}. A ideia é simples."
       ],
       "MISSED_HANGING": [
         "Posso te mostrar uma coisa? Tinha {meu_peca} de graça em {casa}.",
-        "Tinha presente na mesa, {nome}: {meu_peca} em {casa}. Vem ver.",
-        "Vem cá, {nome}. Posso te mostrar o que você perdeu em {casa}?",
+        "Tinha um presente na mesa, {nome}: {meu_peca} em {casa}. Vem ver.",
+        "Vem cá, {nome}. Quer ver o que você perdeu em {casa}?",
         "Dava para ganhar material: {meu_peca} em {casa} estava sem defesa."
       ],
       "FORK": [
@@ -340,14 +340,14 @@
     },
     "OPPONENT_INTENT": {
       "_": [
-        "Vou ajeitando {meu_peca} para brigar por espaço. Quero ver sua resposta.",
+        "Mexo {meu_peca} de olho no plano. Quero ver sua resposta.",
         "Melhoro minha posição antes de atacar. Paciência também é arma.",
-        "Levo {meu_peca} para {casa}, mais perto da ação. Vamos ver.",
+        "Reorganizo minhas peças para o plano. Vamos ver.",
         "@funny Mexo {meu_peca}. Tenho um plano, mas não vou contar.",
         "Sigo o plano: {meu_peca} vai ajudar o resto das peças.",
         "Sem pressa: cada lance tem seu objetivo.",
-        "Posição sólida. Vamos ver o que você faz, {nome}.",
-        "Mais um passo do meu plano."
+        "Fecho as brechas para atacar depois. Sua vez, {nome}.",
+        "Mais um passo para coordenar minhas peças."
       ],
       "DEVELOPS_MINOR": [
         "Desenvolvo {meu_peca} para entrar no jogo.",
@@ -370,13 +370,13 @@
       ],
       "EARLY_QUEEN": [
         "@funny Saí com a dama cedo. Sei que é arriscado, mas tenho um plano.",
-        "Minha dama vai passear em {casa}. Cuidado comigo.",
+        "Minha dama sai cedo para pressionar. Risco calculado.",
         "[[Dama cedo]], eu sei. Um risco calculado.",
         "@funny Dama em campo antes da hora? Eu gosto de viver no limite."
       ],
       "SAME_PIECE_TWICE": [
         "Mexo {meu_peca} de novo. Perdi um [[tempo]], mas ganhei a casa.",
-        "Mexo {meu_peca} outra vez. Sei que custa um tempo, mas vale a casa.",
+        "Mexo {meu_peca} outra vez. Sei que custa um tempo, mas essa casa vale o tempo.",
         "@funny Sim, movi {peca_art} duas vezes. Tenho meus motivos."
       ],
       "CAPTURES_HANGING": [

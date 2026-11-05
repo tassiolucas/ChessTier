@@ -288,6 +288,15 @@ class PhraseBankFileTest {
         Regex("""^Você moveu""", RegexOption.IGNORE_CASE),
         Regex("""faz sentido""", RegexOption.IGNORE_CASE),
         Regex("""lance tranquilo""", RegexOption.IGNORE_CASE),
+        // Só avaliam, sem dizer para que o lance serve.
+        Regex("""lance sólido""", RegexOption.IGNORE_CASE),
+        Regex("""lance preciso""", RegexOption.IGNORE_CASE),
+        Regex("""^Esse lance eu respeito\.$"""),
+        Regex("""posição segue equilibrada""", RegexOption.IGNORE_CASE),
+        Regex("""^Entendi a ideia\. Vamos ver como continua\.$"""),
+        Regex("""^Posição sólida\."""),
+        Regex("""^Mais um passo do meu plano\.$"""),
+        Regex("""vai passear""", RegexOption.IGNORE_CASE),
     )
 
     private fun sentences(text: String) = stripTermMarks(text).split(Regex("""(?<=[.!?])\s+""")).filter { it.isNotBlank() }
