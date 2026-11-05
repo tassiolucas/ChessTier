@@ -159,21 +159,23 @@ class FacadeGameOverMemoryTest {
             repo.saveStats(stats)
             val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine(), progress = repo)
             facade.setTeachMode(TeachMode.NEVER)
-            val spoken = mutableListOf<app.chesstier.coach.director.UtteranceSpec>()
+            val spoken = kotlinx.coroutines.channels.Channel<app.chesstier.coach.director.UtteranceSpec>(kotlinx.coroutines.channels.Channel.UNLIMITED)
+            // UNDISPATCHED: a inscrição no fluxo já está ativa antes de qualquer lance ou game_over.
             val job = kotlinx.coroutines.CoroutineScope(Dispatchers.Default).launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
-                facade.utterances.collect { spoken += it }
+                facade.utterances.collect { spoken.trySend(it) }
             }
             facade.startGame(PlayerColor.WHITE)
             facade.simulateUci("f2f3")
             facade.simulateUci("g2g4") // ...Qh4#
-            // O coletor roda em outra thread: espera a fala chegar (até 3 s) antes de cancelar.
-            var waited = 0
-            while (spoken.none { it.intent == app.chesstier.coach.director.Intent.IMPROVEMENT } && waited < 3000) {
-                kotlinx.coroutines.delay(50); waited += 50
+            var improvement: app.chesstier.coach.director.UtteranceSpec? = null
+            kotlinx.coroutines.withTimeout(10_000) {
+                while (true) {
+                    val next = spoken.receive()
+                    if (next.intent == app.chesstier.coach.director.Intent.IMPROVEMENT) { improvement = next; break }
+                }
             }
             job.cancel()
-            val improvement = spoken.firstOrNull { it.intent == app.chesstier.coach.director.Intent.IMPROVEMENT }
-            assertEquals(app.chesstier.insight.Concept.EARLY_QUEEN, improvement?.focus?.concept, "falas: ${spoken.map { it.intent }}")
+            assertEquals(app.chesstier.insight.Concept.EARLY_QUEEN, improvement?.focus?.concept)
         }
     }
 }
