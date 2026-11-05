@@ -7,6 +7,7 @@ import app.chesstier.chess.Move
 import app.chesstier.insight.Concept
 import app.chesstier.insight.InsightBuilder
 import app.chesstier.insight.PieceType
+import app.chesstier.insight.see
 
 /**
  * Liga causa e consequência de um lance fraco: aplica os detectores à melhor resposta do adversário
@@ -37,6 +38,8 @@ object ExplanationBuilder {
             .concepts.map { it.concept }
         val reason = listOf(Concept.CHECKMATE, Concept.FORK).firstOrNull { it in concepts }
         if (captured == null && reason == null) return null
+        // Captura só pune com ganho real: troca igual (ou pior) não é refutação.
+        if (reason == null && see(game, move) <= 0) return null
         return MoveExplanation.AllowsReply(MoveRef(piece, move.from, move.to), captured.takeIf { reason != Concept.CHECKMATE }, reason)
     }
 
@@ -45,8 +48,11 @@ object ExplanationBuilder {
         val game = ChessGame.fromFen(a.fenBefore)
         val move = Move.fromUci(uci)?.takeIf { game.isLegal(it) } ?: return null
         val piece = game.pieceAt(move.from)?.let(PieceType::of) ?: return null
+        // O que o lance jogado já faz não distingue o melhor dele.
+        val played = InsightBuilder.build(a.fenBefore, a.uci, isPlayer = true, quality = MoveQuality.GOOD, ply = a.ply)
+            .concepts.map { it.concept }.toSet()
         val reason = InsightBuilder.build(a.fenBefore, uci, isPlayer = true, quality = MoveQuality.BEST, ply = a.ply)
-            .concepts.firstOrNull { it.concept in MoveExplanation.BETTER_REASONS }?.concept ?: return null
+            .concepts.firstOrNull { it.concept in MoveExplanation.BETTER_REASONS && it.concept !in played }?.concept ?: return null
         return MoveExplanation.BetterWas(MoveRef(piece, move.from, move.to), reason)
     }
 }

@@ -13,7 +13,7 @@ internal object BetterReasons {
         Concept.SKEWER to "espetava uma peça valiosa",
         Concept.DISCOVERED_ATTACK to "abria um ataque descoberto",
         Concept.DEVELOPS_MINOR to "desenvolvia uma peça",
-        Concept.CONTROLS_CENTER to "ocupava o centro",
+        Concept.CONTROLS_CENTER to "brigava pelo centro",
         Concept.CASTLES to "protegia seu rei",
         Concept.ROOK_OPEN_FILE to "punha a torre na coluna aberta",
         Concept.PASSED_PAWN_PUSH to "empurrava o peão passado",

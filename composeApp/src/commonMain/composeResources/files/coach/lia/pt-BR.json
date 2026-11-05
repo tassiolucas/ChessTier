@@ -828,14 +828,14 @@
         "Esse lance deixa {reply} ir a {reply_casa} e atacar duas peças.",
         "Agora {reply} vai para {reply_casa} e faz um [[garfo]].",
         "Olha o [[garfo]]: {reply} em {reply_casa} ataca duas peças suas.",
-        "@funny Vou te garfar, {nome}: {reply} vai a {reply_casa}."
+        "@funny Olha o garfo, {nome}: {reply} vai a {reply_casa} e ataca duas peças."
       ],
       "BETTER": [
-        "O melhor era {best} em {best_casa}, porque {reason}.",
-        "Tinha coisa melhor: {best} em {best_casa}, que {reason}.",
-        "Eu preferia {best} em {best_casa}, que {reason}.",
-        "@warm Quase, {nome}. Aqui {best} em {best_casa} {reason}.",
-        "Compare: {best} em {best_casa} {reason}; o seu lance não."
+        "O melhor era {best} para {best_casa}, porque {reason}.",
+        "Tinha coisa melhor: {best} para {best_casa}, que {reason}.",
+        "Eu preferia {best} para {best_casa}, que {reason}.",
+        "@warm Calma, {nome}. Aqui {best} para {best_casa} {reason}.",
+        "Compare: {best} para {best_casa} {reason}; o seu lance não."
       ],
       "_": [
         "Esse lance dá ao adversário uma resposta forte.",

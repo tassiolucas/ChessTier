@@ -90,6 +90,20 @@ class ExplanationBuilderTest {
     }
 
     @Test
+    fun trocaIgualNaoEPunicao() {
+        // Dxe5 dxe5: recaptura de troca igual, sem ganho.
+        val fen = "4k3/8/3p4/4p3/3P4/8/8/4K3 b - - 0 1"
+        assertTrue(ExplanationBuilder.build(analysis(fen, "e8d7", "d4e5")).isEmpty())
+    }
+
+    @Test
+    fun melhorQueFazOMesmoQueOJogadoNaoEExplicacao() {
+        // Cf6 e Cc6 desenvolvem: "desenvolvia" não distingue um do outro.
+        val list = ExplanationBuilder.build(analysis(ABERTURA, "g8f6", null, MoveQuality.MISTAKE, best = "b8c6"))
+        assertTrue(list.none { it is MoveExplanation.BetterWas && it.reason == Concept.DEVELOPS_MINOR }, "$list")
+    }
+
+    @Test
     fun taticaVemAntesDaComparacao() {
         val list = ExplanationBuilder.build(analysis(PECA_SOLTA, "e5e4", "b1e4", best = "e8d7"))
         assertEquals("REPLY_CAPTURE", list.first().key)

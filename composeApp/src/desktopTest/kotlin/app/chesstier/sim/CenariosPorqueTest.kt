@@ -22,7 +22,7 @@ class CenariosPorqueTest {
         esperar("análise do erro", timeoutMs = 15_000) { analises.size >= 5 }
         esperar("a fala do porquê", timeoutMs = 10_000) { falas.any { it.intent == Intent.EXPLAIN_WHY } }
         val fala = falas.first { it.intent == Intent.EXPLAIN_WHY }
-        nota("razão: ${fala.why} | fala: ${facade.coachFeed.value.firstOrNull()}")
+        nota("razão: ${fala.why} | fala: ${facade.coachFeed.value.firstOrNull { "h7" in it }}")
         conferir("a razão é a captura que pune") { fala.why?.key == "REPLY_CAPTURE" }
         conferir("a fala cita a peça e a casa da resposta") {
             facade.coachFeed.value.any { "h7" in it && ("torre" in it || "dama" in it) }
