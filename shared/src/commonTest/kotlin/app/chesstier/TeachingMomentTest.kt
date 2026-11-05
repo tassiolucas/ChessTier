@@ -1,5 +1,6 @@
 package app.chesstier
 
+import kotlin.random.Random
 import app.chesstier.analysis.MaterialAnalysisEngine
 import app.chesstier.analysis.MoveQuality
 import app.chesstier.board.MockChessnutBoard
@@ -108,7 +109,7 @@ class FacadeTeachingTest {
     @Test
     fun blunderOpensMomentAndTakebackUndoesIt() = runTest {
         val engine = TeachEngine("d7d5", "c8g4")
-        val facade = TrainingFacade(board = MockChessnutBoard(), engine = engine, analyst = MaterialAnalysisEngine())
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = engine, analyst = MaterialAnalysisEngine())
         blunderPosition(facade)
         val play = async(Dispatchers.Default) { facade.simulateUci("d1g4") }
         val moment = real { facade.teaching.first { it != null } }!!
@@ -124,7 +125,7 @@ class FacadeTeachingTest {
     @Test
     fun continueLetsTheOpponentPunish() = runTest {
         val engine = TeachEngine("d7d5", "c8g4")
-        val facade = TrainingFacade(board = MockChessnutBoard(), engine = engine, analyst = MaterialAnalysisEngine())
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = engine, analyst = MaterialAnalysisEngine())
         blunderPosition(facade)
         val play = async(Dispatchers.Default) { facade.simulateUci("d1g4") }
         real { facade.teaching.first { it != null } }
@@ -136,7 +137,7 @@ class FacadeTeachingTest {
     @Test
     fun neverModeSkipsTheMoment() = runTest {
         val engine = TeachEngine("d7d5", "c8g4")
-        val facade = TrainingFacade(board = MockChessnutBoard(), engine = engine, analyst = MaterialAnalysisEngine())
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = engine, analyst = MaterialAnalysisEngine())
         facade.setTeachMode(TeachMode.NEVER)
         blunderPosition(facade)
         real { facade.simulateUci("d1g4") }

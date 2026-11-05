@@ -1,5 +1,6 @@
 package app.chesstier
 
+import kotlin.random.Random
 import app.chesstier.analysis.AnalysisEngine
 import app.chesstier.analysis.AnalysisQueue
 import app.chesstier.analysis.Eval
@@ -84,6 +85,7 @@ class AnalysisLifecycleTest {
     fun gameOverWaitsForTheAnalysesBeforeSavingTheRecord() = runTest {
         val progress = InMemoryProgressRepository()
         val facade = TrainingFacade(
+        random = Random(1),
             board = MockChessnutBoard(),
             engine = LifecycleReplyEngine("e7e5", "d8h4"),
             progress = progress,
@@ -106,6 +108,7 @@ class AnalysisLifecycleTest {
     fun gameOverDoesNotHangWhenTheAnalystIsBroken() = runTest {
         val progress = InMemoryProgressRepository()
         val facade = TrainingFacade(
+        random = Random(1),
             board = MockChessnutBoard(),
             engine = LifecycleReplyEngine("e7e5", "d8h4"),
             progress = progress,
@@ -123,7 +126,7 @@ class AnalysisLifecycleTest {
     @Test
     fun shutdownStopsTheAnalyst() = runTest {
         val analyst = LifecycleAnalyst()
-        val facade = TrainingFacade(board = MockChessnutBoard(), engine = LifecycleReplyEngine(), analyst = analyst)
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = LifecycleReplyEngine(), analyst = analyst)
         facade.shutdown()
         assertEquals(1, analyst.stops)
     }
@@ -131,6 +134,7 @@ class AnalysisLifecycleTest {
     @Test
     fun takeBackRebuildsTheAnalysesOfTheKeptMoves() = runTest {
         val facade = TrainingFacade(
+        random = Random(1),
             board = MockChessnutBoard(),
             engine = LifecycleReplyEngine("e7e5", "b8c6"),
             analyst = LifecycleAnalyst(delayMs = 150),
@@ -148,6 +152,7 @@ class AnalysisLifecycleTest {
     @Test
     fun takeBackThenADifferentMoveNeverKeepsTheStaleAnalysis() = runTest {
         val facade = TrainingFacade(
+        random = Random(1),
             board = MockChessnutBoard(),
             engine = LifecycleReplyEngine("e7e5", "b8c6", "g8f6"),
             analyst = LifecycleAnalyst(delayMs = 150),
@@ -166,6 +171,7 @@ class AnalysisLifecycleTest {
         val store = InMemoryKeyValueStore()
         SessionRepository(store).save(ActiveGameSession(movesUci = listOf("e2e4", "e7e5", "g1f3", "b8c6")))
         val facade = TrainingFacade(
+        random = Random(1),
             board = MockChessnutBoard(),
             engine = LifecycleReplyEngine(),
             sessions = SessionRepository(store),
@@ -178,6 +184,7 @@ class AnalysisLifecycleTest {
     @Test
     fun aFailedAnalysisIsRetried() = runTest {
         val facade = TrainingFacade(
+        random = Random(1),
             board = MockChessnutBoard(),
             engine = LifecycleReplyEngine("e7e5"),
             analyst = LifecycleAnalyst(failFirst = 1),

@@ -29,7 +29,7 @@ class PhraseBankResourceTest {
 
     @Test
     fun defaultWriterReadsTheResourceLazily() = runBlocking {
-        val writer = createDefaultCoachWriter()
+        val writer = createDefaultCoachWriter(kotlin.random.Random(1))
         val text = writer.write(UtteranceSpec(Intent.TAKEBACK), WriterContext("Tássio", CoachPersonas.Lia))
         assertNotNull(text)
         assertTrue(text.isNotBlank())

@@ -1,5 +1,6 @@
 package app.chesstier
 
+import kotlin.random.Random
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.chess.BoardOrientation
 import app.chesstier.chess.ChessGame
@@ -127,7 +128,7 @@ class GameLoopResumeTest {
 class FacadeSessionTest {
     @Test
     fun boardIsNeverEmptyWithoutSession() = runTest {
-        val facade = TrainingFacade(board = MockChessnutBoard(), engine = QueueEngine())
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = QueueEngine())
         facade.restoreLastSession()
         assertEquals(ChessGame.STARTING_FEN, facade.fen.value)
         assertEquals(ChessGame.STARTING_PLACEMENT, facade.placement.value)
@@ -137,14 +138,14 @@ class FacadeSessionTest {
     @Test
     fun gameIsSavedAndRestoredInANewFacade() = runTest {
         val store = InMemoryKeyValueStore()
-        val first = TrainingFacade(board = MockChessnutBoard(), engine = QueueEngine("e7e5"), sessions = SessionRepository(store))
+        val first = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = QueueEngine("e7e5"), sessions = SessionRepository(store))
         first.startGame(PlayerColor.WHITE)
         first.simulateUci("e2e4")
         val saved = assertNotNull(SessionRepository(store).load())
         assertEquals(listOf("e2e4", "e7e5"), saved.movesUci)
         assertFalse(saved.finished)
 
-        val second = TrainingFacade(board = MockChessnutBoard(), engine = QueueEngine("b8c6"), sessions = SessionRepository(store))
+        val second = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = QueueEngine("b8c6"), sessions = SessionRepository(store))
         second.restoreLastSession()
         assertTrue(second.gameActive.value)
         assertEquals(listOf("e4", "e5"), second.moves.value)
@@ -156,7 +157,7 @@ class FacadeSessionTest {
     @Test
     fun newGameDiscardsTheSavedSession() = runTest {
         val store = InMemoryKeyValueStore()
-        val facade = TrainingFacade(board = MockChessnutBoard(), engine = QueueEngine("e7e5"), sessions = SessionRepository(store))
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = QueueEngine("e7e5"), sessions = SessionRepository(store))
         facade.startGame(PlayerColor.WHITE)
         facade.simulateUci("e2e4")
         facade.startGame(PlayerColor.WHITE)
@@ -169,7 +170,7 @@ class FacadeSessionTest {
         SessionRepository(store).save(
             ActiveGameSession(movesUci = listOf("f2f3", "e7e5", "g2g4", "d8h4"), finished = true, result = "0-1", resultReason = "xeque-mate"),
         )
-        val facade = TrainingFacade(board = MockChessnutBoard(), engine = QueueEngine(), sessions = SessionRepository(store))
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = QueueEngine(), sessions = SessionRepository(store))
         facade.restoreLastSession()
         assertFalse(facade.gameActive.value)
         assertEquals(4, facade.moves.value.size)
@@ -180,7 +181,7 @@ class FacadeSessionTest {
 
     @Test
     fun liveGameOverIsExposedAndNewGameClearsIt() = runTest {
-        val facade = TrainingFacade(board = MockChessnutBoard(), engine = QueueEngine("e7e5", "d8h4"))
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = QueueEngine("e7e5", "d8h4"))
         facade.startGame(PlayerColor.WHITE)
         assertNull(facade.gameOver.value)
         facade.simulateUci("f2f3")
@@ -199,7 +200,7 @@ class FacadeSessionTest {
         SessionRepository(store).save(
             ActiveGameSession(movesUci = listOf("f2f3", "e7e5", "g2g4", "d8h4"), finished = true, result = "0-1"),
         )
-        val facade = TrainingFacade(board = MockChessnutBoard(), engine = QueueEngine("e7e5"), sessions = SessionRepository(store))
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = QueueEngine("e7e5"), sessions = SessionRepository(store))
         facade.restoreLastSession()
         facade.startGame(PlayerColor.WHITE)
         assertNull(facade.gameOver.value)
@@ -211,7 +212,7 @@ class FacadeSessionTest {
     @Test
     fun corruptedSessionFallsBackToStartingPosition() = runTest {
         val store = InMemoryKeyValueStore().also { it.putString(SessionRepository.KEY, "lixo") }
-        val facade = TrainingFacade(board = MockChessnutBoard(), engine = QueueEngine(), sessions = SessionRepository(store))
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = QueueEngine(), sessions = SessionRepository(store))
         facade.restoreLastSession()
         assertEquals(ChessGame.STARTING_FEN, facade.fen.value)
         assertFalse(facade.gameActive.value)

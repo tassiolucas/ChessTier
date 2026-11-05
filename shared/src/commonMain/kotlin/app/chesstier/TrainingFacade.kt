@@ -110,8 +110,10 @@ class TrainingFacade(
     private val writer: CoachWriter = BasicCoachWriter(),
     /** Voz do coach; o padrão (motor mudo) não fala nada. */
     private val speech: SpeechQueue = SpeechQueue(),
+    /** Fonte de sorteio do diretor e dos ids; `Random.Default` só na composição do app, testes passam semente fixa. */
+    private val random: Random,
 ) {
-    private var director = CoachDirector(CoachPersonas.Lia.voice)
+    private var director = CoachDirector(CoachPersonas.Lia.voice, random = random)
 
     /** Cada fala decidida pelo diretor (para voz, momento de ensino e testes). */
     val utterances: SharedFlow<UtteranceSpec> = MutableSharedFlow(extraBufferCapacity = 16)
@@ -137,7 +139,7 @@ class TrainingFacade(
     }
 
     private fun newDirector() {
-        director = CoachDirector(CoachPersonas.byId(_profile.value.coachId).voice).also { it.setMemory(memory) }
+        director = CoachDirector(CoachPersonas.byId(_profile.value.coachId).voice, random = random).also { it.setMemory(memory) }
     }
 
     private suspend fun speak(spec: UtteranceSpec?) {
@@ -1039,7 +1041,7 @@ class TrainingFacade(
                 say(review)
                 progress.addGame(
                     GameRecord(
-                        id = "${currentTimeMillis()}-${Random.nextInt(0, 1_000_000)}",
+                        id = "${currentTimeMillis()}-${random.nextInt(0, 1_000_000)}",
                         playedAt = isoTimestamp(),
                         result = result,
                         pgn = pgn,

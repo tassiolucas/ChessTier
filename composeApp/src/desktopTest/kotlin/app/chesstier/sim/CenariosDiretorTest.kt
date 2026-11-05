@@ -31,9 +31,18 @@ class CenariosDiretorTest {
     private val pretas = listOf("e7e5", "b8c6", "f8c5", "g8f6", "e5d4", "c5b4", "f6e4", "b4c3", "c3f6", "c6e7", "d7d6", "f6g5", "h7h6")
 
     @Test
-    fun partidaInteiraSemRepeticao() = simular(
-        "diretor-partida-sem-repeticao",
+    fun partidaInteiraSemRepeticao() = partidaSemRepeticao(semente = 1, nome = "diretor-partida-sem-repeticao")
+
+    /** O sorteio do diretor e do redator não pode furar a regra: 20 sementes, a mesma partida (#55). */
+    @Test
+    fun partidaInteiraSemRepeticaoComVariasSementes() {
+        (1..20).forEach { semente -> partidaSemRepeticao(semente, "diretor-partida-sem-repeticao-semente-$semente") }
+    }
+
+    private fun partidaSemRepeticao(semente: Int, nome: String) = simular(
+        nome,
         oponente = pretas,
+        semente = semente,
     ) {
         abrirJogar()
         novaPartida(PlayerColor.WHITE)

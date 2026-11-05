@@ -25,7 +25,7 @@ import kotlin.random.Random
  */
 class TemplateWriter(
     private val bank: PhraseBank,
-    private val random: Random = Random.Default,
+    private val random: Random,
     private val fallback: CoachWriter = BasicCoachWriter(),
     private val window: Int = 10,
 ) : CoachWriter {
@@ -208,7 +208,7 @@ class TemplateWriter(
  * Sem banco para a coach (ou com erro de leitura), usa o [fallback].
  */
 class BankLoadingWriter(
-    private val random: Random = Random.Default,
+    private val random: Random,
     private val fallback: CoachWriter = BasicCoachWriter(),
     private val warn: (String) -> Unit = { logError(it) },
     private val loadBank: suspend (coachId: String) -> PhraseBank?,

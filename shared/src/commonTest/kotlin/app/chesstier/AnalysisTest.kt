@@ -1,5 +1,6 @@
 package app.chesstier
 
+import kotlin.random.Random
 import app.chesstier.analysis.AnalysisEngine
 import app.chesstier.analysis.AnalysisQueue
 import app.chesstier.analysis.Eval
@@ -216,7 +217,7 @@ private class ReplyEngine(vararg replies: String) : ChessEngine {
 class FacadeAnalysisTest {
     @Test
     fun everyMoveOfTheGameGetsAnAnalysis() = runTest {
-        val facade = TrainingFacade(board = MockChessnutBoard(), engine = ReplyEngine("e7e5", "b8c6"), analyst = CountingEngine())
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = ReplyEngine("e7e5", "b8c6"), analyst = CountingEngine())
         facade.startGame(PlayerColor.WHITE)
         facade.simulateUci("e2e4")
         facade.simulateUci("g1f3")
