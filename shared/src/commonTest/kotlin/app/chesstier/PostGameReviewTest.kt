@@ -19,6 +19,7 @@ import app.chesstier.game.PlayerColor
 import app.chesstier.review.KeyMomentPicker
 import app.chesstier.review.PostGameSummary
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlin.test.Test
@@ -111,5 +112,63 @@ class FacadeReviewTest {
         facade.reviewStep(+1)
         facade.closeReview()
         assertEquals(null, facade.review.value)
+    }
+}
+
+private class Pastor : ChessEngine {
+    private val q = ArrayDeque(listOf("e7e5", "b8c6", "g8f6"))
+    override suspend fun start(settings: EngineSettings) {}
+    override suspend fun stop() {}
+    override suspend fun bestMove(game: ChessGame): Move = Move.fromUci(q.removeFirst())!!
+    override suspend fun analyse(game: ChessGame, depth: Int) = EngineAnalysis(null, emptyList())
+}
+
+class FacadeGameOverMemoryTest {
+    private suspend fun playPastor(facade: TrainingFacade) {
+        facade.startGame(PlayerColor.WHITE)
+        listOf("e2e4", "d1h5", "f1c4", "h5f7").forEach { facade.simulateUci(it) }
+    }
+
+    @Test
+    fun gameOverFeedsStatsAndProfileWithTheRecurringMistake() = runTest {
+        withContext(Dispatchers.Default) {
+            val repo = app.chesstier.data.LocalProgressRepository(app.chesstier.data.InMemoryKeyValueStore())
+            repeat(2) {
+                val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = Pastor(), analyst = MaterialAnalysisEngine(), progress = repo)
+                facade.setTeachMode(TeachMode.NEVER)
+                playPastor(facade)
+                assertFalse(facade.gameActive.value)
+            }
+            val stats = repo.getStats()
+            assertEquals(2, stats.conceptStats["early_queen"]?.totalMisses)
+            assertTrue("early_queen" in repo.getProfile().recurringMistakes, "perfil: ${repo.getProfile().recurringMistakes}")
+        }
+    }
+
+    @Test
+    fun gameOverSpeaksTheImprovementWhenTheMistakeStaysAway() = runTest {
+        withContext(Dispatchers.Default) {
+            val repo = app.chesstier.data.LocalProgressRepository(app.chesstier.data.InMemoryKeyValueStore())
+            fun hit(c: app.chesstier.insight.Concept) = app.chesstier.insight.MoveInsight(
+                3, Side.WHITE, true, app.chesstier.insight.PieceType.QUEEN, "d1", "h5", "Qh5", MoveQuality.GOOD,
+                listOf(app.chesstier.insight.ConceptHit(c, listOf("h5"))), emptyList(), null, app.chesstier.coach.CoachPhase.OPENING,
+            )
+            var stats = app.chesstier.memory.PlayerStats()
+            repeat(2) { stats = app.chesstier.memory.StatsUpdater.apply(stats, listOf(hit(app.chesstier.insight.Concept.EARLY_QUEEN)), null, 0.0).stats }
+            repeat(2) { stats = app.chesstier.memory.StatsUpdater.apply(stats, listOf(hit(app.chesstier.insight.Concept.CASTLES)), null, 0.0).stats }
+            repo.saveStats(stats)
+            val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine(), progress = repo)
+            facade.setTeachMode(TeachMode.NEVER)
+            val spoken = mutableListOf<app.chesstier.coach.director.UtteranceSpec>()
+            val job = kotlinx.coroutines.CoroutineScope(Dispatchers.Default).launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+                facade.utterances.collect { spoken += it }
+            }
+            facade.startGame(PlayerColor.WHITE)
+            facade.simulateUci("f2f3")
+            facade.simulateUci("g2g4") // ...Qh4#
+            job.cancel()
+            val improvement = spoken.firstOrNull { it.intent == app.chesstier.coach.director.Intent.IMPROVEMENT }
+            assertEquals(app.chesstier.insight.Concept.EARLY_QUEEN, improvement?.focus?.concept, "falas: ${spoken.map { it.intent }}")
+        }
     }
 }
