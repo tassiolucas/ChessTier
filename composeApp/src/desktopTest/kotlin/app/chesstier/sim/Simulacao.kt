@@ -73,7 +73,7 @@ fun simular(
     }
     val sessions = SessionRepository(InMemoryKeyValueStore()).also { repo -> sessaoSalva?.let(repo::save) }
     val facade = TrainingFacade(
-        random = Random(1),
+        random = Random(semente),
         board = chessnut ?: MockChessnutBoard(),
         engine = OponenteRoteirizado(oponente),
         progress = progresso,
