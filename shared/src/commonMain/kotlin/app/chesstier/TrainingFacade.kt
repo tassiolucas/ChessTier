@@ -60,6 +60,7 @@ import app.chesstier.chess.BoardOrientation
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.detectStartingOrientation
 import app.chesstier.chess.differingSquares
+import app.chesstier.chess.squaresToArrange
 import app.chesstier.chess.nearestStartingPlacement
 import app.chesstier.game.GameEvent
 import app.chesstier.game.GameLoop
@@ -403,7 +404,7 @@ class TrainingFacade(
     private val _placement = MutableStateFlow(board.lastPlacement.value ?: ChessGame.STARTING_PLACEMENT)
 
     /** true = a partida é jogada tocando na tela (simulador ou Chessnut desconectado). */
-    private val _screenMode = MutableStateFlow(board is MockChessnutBoard)
+    private val _screenMode = MutableStateFlow(board is MockChessnutBoard || !physicalReady)
     val screenMode: StateFlow<Boolean> = _screenMode
     private var currentOpponentElo: Int = 1500
 
@@ -479,14 +480,31 @@ class TrainingFacade(
     /** Só simulador (sem Bluetooth): desktop, iOS por enquanto e testes. */
     val simulatorOnly: Boolean get() = board is MockChessnutBoard
 
+    /** Posição esperada (referencial do jogo) enquanto o Chessnut está sendo arrumado; null fora da arrumação. */
+    private val arrangingTo = MutableStateFlow<String?>(null)
+
+    private val _arrangeMarks = MutableStateFlow<Set<String>>(emptySet())
+
+    /** Casas (referencial do jogo) que a tela marca durante a arrumação, como os LEDs do Chessnut. */
+    val arrangeMarks: StateFlow<Set<String>> = _arrangeMarks
+
     private fun useBoard(target: ChessnutBoard) {
         activeBoard = target
-        _screenMode.value = target is MockChessnutBoard
+        // Chessnut desconectado também é tela: o tipo do tabuleiro não basta, vale a conexão.
+        _screenMode.value = target is MockChessnutBoard || !physicalReady
+        if (target is MockChessnutBoard) arrangingTo.value = null
         mirrorJob?.cancel()
         mirrorJob = scope.launch {
-            target.lastPlacement.collect { raw ->
-                // Sem leitura do tabuleiro (ex.: Chessnut ainda conectando), mostra a posição da partida.
-                _placement.value = raw ?: displayPlacementFromFen()
+            combine(target.lastPlacement, arrangingTo) { raw, expected -> raw to expected }.collect { (raw, expected) ->
+                if (expected != null) {
+                    // Arrumando: a tela mostra a posição esperada e marca o que difere do Chessnut.
+                    _placement.value = displayPlacementFromFen()
+                    _arrangeMarks.value = squaresToArrange(raw, expected, _orientation.value)
+                } else {
+                    // Sem leitura do tabuleiro (ex.: Chessnut ainda conectando), mostra a posição da partida.
+                    _placement.value = raw ?: displayPlacementFromFen()
+                    _arrangeMarks.value = emptySet()
+                }
             }
         }
     }
@@ -717,17 +735,23 @@ class TrainingFacade(
         _knowledge.value = progress.getKnowledge()
         memory = buildMemory(progress.getStats())
         _recentGames.value = progress.recentGames(20)
-        say(
-            if (p.gamesPlayed == 0) {
-                "Prazer em te conhecer. Faça qualquer lance e eu vou ensinando no caminho."
-            } else {
-                "Bom te ver de volta. Pronto para mais uma?"
-            },
-        )
+        // Com partida salva para retomar, a fala de abertura é a de retomada; a saudação brigaria com ela.
+        if (!hasGameToResume()) {
+            say(
+                if (p.gamesPlayed == 0) {
+                    "Prazer em te conhecer. Faça qualquer lance e eu vou ensinando no caminho."
+                } else {
+                    "Bom te ver de volta. Pronto para mais uma?"
+                },
+            )
+        }
         if (board.connectsOnInitialize) {
             board.connect()
         }
     }
+
+    private suspend fun hasGameToResume(): Boolean =
+        runCatching { sessions.load() }.getOrNull()?.let { !it.finished } == true
 
     private fun engineSettings() = opponentSettings(_profile.value.engineElo)
 
@@ -904,6 +928,7 @@ class TrainingFacade(
         val snap = gl.snapshot()
         _moves.value = snap.movesSan
         _fen.value = snap.fen
+        arrangingTo.value = if (gl.syncing) ChessGame.fromFen(snap.fen).placement else null
         movesUci.value = snap.movesUci
         if (event.kind in ANALYSIS_EVENTS) syncAnalyses()
         if (event.kind in SAVE_EVENTS && snap.phase != app.chesstier.game.GamePhase.GAME_OVER) saveSession(gl)

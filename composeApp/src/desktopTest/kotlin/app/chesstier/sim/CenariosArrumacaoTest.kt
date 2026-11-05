@@ -1,6 +1,7 @@
 package app.chesstier.sim
 
 import app.chesstier.board.SimulatedChessnutBoard
+import app.chesstier.data.ActiveGameSession
 import app.chesstier.game.PlayerColor
 import app.chesstier.sim.Posicoes.Bagunca
 import app.chesstier.sim.Posicoes.INICIAL
@@ -108,4 +109,30 @@ class CenariosArrumacaoTest {
         arrumar("joga e7→e5 (d2→d4 no Chessnut)", Posicoes.girar(Posicoes.apos("e2e4", "e7e5")))
         esperar("o lance entra") { lances.take(2) == listOf("e4", "e5") }
     }
+
+    @Test
+    fun retomadaDePretasMarcaAsCasasNoReferencialDoJogo() = simular(
+        "arrumacao-retomada-girada-marca-casas",
+        chessnut = SimulatedChessnutBoard(placement = INICIAL_GIRADA, connected = false),
+        sessaoSalva = ActiveGameSession(movesUci = listOf("e2e4"), userColor = "BLACK", orientation = "Rotated"),
+    ) {
+        abrirJogar()
+        esperar("retoma a partida na tela") { naTela && lances == listOf("e4") }
+        conectar()
+        esperar("a partida passa para o Chessnut") { !naTela }
+        // O Chessnut está girado: os LEDs acendem nas casas físicas (d7 d5); a tela, no referencial do jogo.
+        esperar("LEDs nas casas físicas a arrumar") { leds == setOf("d7", "d5") }
+        esperar("a tela marca e2 e4, as casas do jogo") { casasMarcadas == setOf("e2", "e4") }
+        conferir("cada marca é a casa girada de um LED") { casasMarcadas == leds.map(::casaGirada).toSet() }
+        // A facade expõe a posição no referencial do tabuleiro (girada); a ChessBoardView desgira para desenhar.
+        conferir("a tela desenha a posição esperada, não a do Chessnut") { posicaoNaTela == Posicoes.girar(Posicoes.apos("e2e4")) }
+        print("arrumando-girado-de-pretas")
+        arrumar("arruma e2→e4 nas casas físicas", Posicoes.girar(Posicoes.apos("e2e4")))
+        esperar("LEDs apagam com a posição certa") { leds.isEmpty() }
+        conferir("a marcação some") { casasMarcadas.isEmpty() }
+        print("girado-arrumado")
+    }
+
+    /** A mesma casa vista do outro lado do tabuleiro (gira 180 graus): e2 <-> d7. */
+    private fun casaGirada(casa: String) = "${'a' + ('h' - casa[0])}${9 - casa[1].digitToInt()}"
 }

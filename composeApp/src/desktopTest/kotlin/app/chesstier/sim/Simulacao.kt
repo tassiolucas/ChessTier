@@ -129,6 +129,14 @@ class Simulacao internal constructor(
     val leds: Set<String> get() = chessnutSimulado?.leds.orEmpty()
     val naTela: Boolean get() = facade.screenMode.value
     val partidaAtiva: Boolean get() = facade.gameActive.value
+    /** Casas que a tela marca como erradas durante a arrumação. */
+    val casasMarcadas: Set<String> get() = facade.arrangeMarks.value
+    /** A posição que a tela desenha agora. */
+    val posicaoNaTela: String? get() = facade.placement.value
+
+    /** O primeiro registro da linha do tempo deste [tipo] (ex.: "tabuleiro"), na ordem em que apareceu. */
+    fun primeiroRegistro(tipo: String): String? =
+        registros.sortedWith(compareBy({ it.ms }, { it.ordem })).firstOrNull { it.tipo == tipo }?.texto
     /** Análise de cada lance da partida, na ordem (índice = lance - 1). */
     val analises: List<MoveAnalysis> get() = facade.analyses.value
 
@@ -264,6 +272,7 @@ class Simulacao internal constructor(
         observarEstado(f.prompt) { registrar("aviso", it) }
         observarEstado(f.moves) { registrar("lances", if (it.isEmpty()) "(nenhum)" else numerar(it)) }
         observarEstado(f.screenMode) { registrar("tabuleiro", if (it) "na tela" else "no Chessnut") }
+        observarEstado(f.arrangeMarks) { if (it.isNotEmpty()) registrar("marcas", "casas marcadas na tela: ${it.sorted().joinToString(" ")}") }
         observarEstado(f.gameActive) { registrar("partida", if (it) "em andamento" else "parada") }
         observadores.launch(start = CoroutineStart.UNDISPATCHED) {
             var vistas = emptySet<String>()
