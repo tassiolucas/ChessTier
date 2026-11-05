@@ -597,3 +597,14 @@ internal fun matrixToPlacement(matrix: List<List<String>>): String =
             if (empty > 0) append(empty)
         }
     }
+
+/**
+ * Casas a corrigir durante a arrumação: onde a leitura do Chessnut ([chessnut], no referencial do tabuleiro)
+ * difere da posição esperada ([expected], no referencial do jogo). Sem leitura, ou com leitura inválida, não marca nada.
+ * Saem no referencial do jogo, o mesmo em que a tela desenha as casas.
+ */
+fun squaresToArrange(chessnut: String?, expected: String, orientation: BoardOrientation?): Set<String> {
+    chessnut ?: return emptySet()
+    val current = if (orientation == BoardOrientation.Rotated) rotatePlacement180(chessnut) else chessnut
+    return differingSquares(current, expected).orEmpty()
+}

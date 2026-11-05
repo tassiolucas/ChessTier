@@ -38,15 +38,21 @@ class CenariosJogarTest {
         oponente = listOf("b8c6"),
     ) {
         abrirJogar()
+        conferir("a linha do tempo começa na tela (Chessnut desconectado)") { primeiroRegistro("tabuleiro") == "na tela" }
+        conferir("retomar a primeira partida não dá boas-vindas de primeira vez") { !disse("Prazer em te conhecer") }
         esperar("retoma a partida na tela") { naTela && lances == listOf("e4", "e5") }
+        conferir("a fala de abertura é a de retomada") { falas.any { it.intent == app.chesstier.coach.director.Intent.RESUME } && falas.none { it.intent == app.chesstier.coach.director.Intent.START } }
         print("retomada-na-tela")
 
         conectar()
         esperar("a partida passa para o Chessnut") { !naTela }
         esperar("LEDs nas casas a arrumar") { leds == setOf("e2", "e4", "e7", "e5") }
+        conferir("a tela mostra a posição esperada, não a do Chessnut") { posicaoNaTela == depoisDeE4E5 }
+        conferir("a tela marca as mesmas casas dos LEDs") { casasMarcadas == leds }
         print("arrumando-o-tabuleiro")
         arrumar("coloca as peças na posição da partida", depoisDeE4E5)
         esperar("LEDs apagam com a posição certa") { leds.isEmpty() }
+        conferir("a marcação some junto com os LEDs") { casasMarcadas.isEmpty() }
 
         mover("dama d1 para d4, atravessando o peão (ilegal)", "d1" to "", "d4" to "Q")
         esperar("LEDs na casa errada e na de origem") { leds == setOf("d1", "d4") }
@@ -123,5 +129,25 @@ class CenariosJogarTest {
         esperar("tudo pronto") { leds.isEmpty() && disse("Tudo pronto") }
         novaPartida(PlayerColor.WHITE)
         esperar("a partida começa no Chessnut") { partidaAtiva && !naTela }
+    }
+
+    @Test
+    fun semPartidaSalvaSaudaComoDePrimeiraVez() = simular("saudacao-sem-partida-salva", oponente = emptyList()) {
+        abrirJogar()
+        conferir("sem partida salva, a Lia dá as boas-vindas") { disse("Prazer em te conhecer") }
+        conferir("e não fala de retomada") { falas.none { it.intent == app.chesstier.coach.director.Intent.RESUME } }
+        conferir("a linha do tempo começa na tela") { primeiroRegistro("tabuleiro") == "na tela" }
+        print("saudacao-primeira-vez")
+    }
+
+    @Test
+    fun partidaTerminadaNaoRetomaESaudaNormalmente() = simular(
+        "saudacao-partida-terminada",
+        sessaoSalva = ActiveGameSession(movesUci = listOf("f2f3", "e7e5", "g2g4", "d8h4"), finished = true, result = "0-1"),
+    ) {
+        abrirJogar()
+        conferir("partida já terminada: a saudação normal sai") { disse("Prazer em te conhecer") }
+        conferir("não retoma a partida terminada") { falas.none { it.intent == app.chesstier.coach.director.Intent.RESUME } && !partidaAtiva }
+        print("saudacao-partida-terminada")
     }
 }

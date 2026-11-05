@@ -34,7 +34,6 @@ class CenariosConexaoTest {
     fun desligadoMostraOTabuleiroNaTela() = simular(
         "conexao-desligado-mostra-a-tela",
         chessnut = SimulatedChessnutBoard(placement = INICIAL, connected = false),
-        defeitoConhecido = "#37",
     ) {
         abrirJogar()
         esperar("com o Chessnut desligado, o tabuleiro é o da tela", timeoutMs = 1_500) { naTela }
