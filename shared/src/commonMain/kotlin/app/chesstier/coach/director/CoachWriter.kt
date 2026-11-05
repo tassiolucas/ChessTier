@@ -51,6 +51,17 @@ class BasicCoachWriter : CoachWriter {
             }
             Intent.MISSED -> "Havia uma ${concept?.term ?: "oportunidade"} para aproveitar${spec.focus?.squares?.lastOrNull()?.let { " em $it" } ?: ""}."
             Intent.TEACH -> "Posso te mostrar uma coisa? Esse lance tem uma resposta forte."
+            Intent.PHASE_TIP -> when (spec.detail) {
+                "OPENING" -> "Abertura: peças menores primeiro, depois o roque."
+                "ENDGAME" -> "Final: ative o rei e empurre o peão passado."
+                else -> "Meio-jogo: ache o plano antes de mexer."
+            }
+            Intent.PLAIN_COMMENT -> when (spec.detail) {
+                "CAPTURE" -> "Captura feita. Confira se não deixou nada solto."
+                "CHECK" -> "Xeque! Veja o que ele tem como resposta."
+                "CASTLE" -> "Roque feito. Rei mais seguro."
+                else -> "Lance anotado."
+            }
             Intent.BANTER -> "Hmm, deixa eu pensar nessa."
             Intent.OPPONENT_INTENT -> concept?.let { "Meu lance: ${it.displayName.lowercase()}." }
             Intent.OPPONENT_THREAT -> concept?.let { "Atenção: ${it.term}." }

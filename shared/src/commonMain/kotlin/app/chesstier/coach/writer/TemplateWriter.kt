@@ -144,9 +144,15 @@ class TemplateWriter(
         fun keyOf(spec: UtteranceSpec): String =
             if (spec.intent == Intent.GAME_OVER) {
                 spec.detail?.substringBefore(':')?.takeIf { it in GAME_RESULTS } ?: "fim"
+            } else if (spec.intent == Intent.PHASE_TIP || spec.intent == Intent.PLAIN_COMMENT) {
+                spec.detail ?: PhraseBank.GENERIC
             } else {
                 spec.focus?.concept?.name ?: PhraseBank.GENERIC
             }
+
+        /** Chaves de PHASE_TIP (fase do lance) e PLAIN_COMMENT (tipo do lance), vindas de `UtteranceSpec.detail`. */
+        val PHASE_KEYS = listOf("OPENING", "MIDDLEGAME", "ENDGAME")
+        val PLAIN_KEYS = listOf("CAPTURE", "CHECK", "CASTLE")
 
         val GAME_RESULTS = setOf("vitoria", "derrota", "empate", "fim")
 
