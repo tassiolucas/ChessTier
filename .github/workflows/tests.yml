@@ -79,6 +79,7 @@ jobs:
 
       - name: Relatórios de teste
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v6
         with:
           name: relatorios-de-teste
@@ -87,11 +88,14 @@ jobs:
             **/build/test-results/
             composeApp/build/screenshots/
           if-no-files-found: ignore
+          retention-days: 3
 
       - name: Simulador (linha do tempo, log e prints)
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v6
         with:
           name: simulador
           path: composeApp/build/simulador/
           if-no-files-found: ignore
+          retention-days: 3
