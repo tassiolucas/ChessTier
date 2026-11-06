@@ -5,6 +5,7 @@ import app.chesstier.board.MockChessnutBoard
 import app.chesstier.chess.BoardOrientation
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
+import app.chesstier.coach.director.TeachMode
 import app.chesstier.data.ActiveGameSession
 import app.chesstier.data.InMemoryKeyValueStore
 import app.chesstier.data.SessionRepository
@@ -182,6 +183,9 @@ class FacadeSessionTest {
     @Test
     fun liveGameOverIsExposedAndNewGameClearsIt() = runTest {
         val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = QueueEngine("e7e5", "d8h4"))
+        // Teaching off: g2g4 is a blunder, and a teaching moment holds the engine reply until the player answers.
+        // Whether it opens depends on a race with the analysis worker, so the test would hang intermittently.
+        facade.setTeachMode(TeachMode.NEVER)
         facade.startGame(PlayerColor.WHITE)
         assertNull(facade.gameOver.value)
         facade.simulateUci("f2f3")
