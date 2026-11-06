@@ -42,6 +42,7 @@ jobs:
           name: ChessTier-debug
           path: ChessTier-debug.apk
           if-no-files-found: error
+          retention-days: 14
       - name: Release apk-latest
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

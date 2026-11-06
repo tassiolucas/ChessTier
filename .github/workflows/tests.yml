@@ -87,6 +87,7 @@ jobs:
             **/build/test-results/
             composeApp/build/screenshots/
           if-no-files-found: ignore
+          retention-days: 3
 
       - name: Simulador (linha do tempo, log e prints)
         if: always()
@@ -95,3 +96,4 @@ jobs:
           name: simulador
           path: composeApp/build/simulador/
           if-no-files-found: ignore
+          retention-days: 3
