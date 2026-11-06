@@ -112,6 +112,8 @@ class TrainingFacade(
     private val speech: SpeechQueue = SpeechQueue(),
     /** Fonte de sorteio do diretor e dos ids; `Random.Default` só na composição do app, testes passam semente fixa. */
     private val random: Random,
+    /** Quanto o oponente espera a decisão do diretor antes de responder sem ensinar; testes passam um valor curto. */
+    private val decisionTimeoutMs: Long = DECISION_TIMEOUT_MS,
 ) {
     private var director = CoachDirector(CoachPersonas.Lia.voice, random = random)
 
@@ -142,8 +144,9 @@ class TrainingFacade(
         director = CoachDirector(CoachPersonas.byId(_profile.value.coachId).voice, random = random).also { it.setMemory(memory) }
     }
 
-    private suspend fun speak(spec: UtteranceSpec?) {
-        spec ?: return
+    /** Fala a decisão e devolve o texto dito (null = silêncio ou redator sem texto). */
+    private suspend fun speak(spec: UtteranceSpec?): String? {
+        spec ?: return null
         (utterances as MutableSharedFlow).emit(spec)
         if (spec.intent == app.chesstier.coach.director.Intent.INTRODUCE_KNOWLEDGE) {
             app.chesstier.knowledge.KnowledgeTree.nodes.firstOrNull { it.title == spec.detail }?.let { presentedThisGame += it.id }
@@ -156,6 +159,7 @@ class TrainingFacade(
         val text = runCatching { writer.write(spec, ctx) }.onFailure { logError("Falha no redator", it) }.getOrNull()
         // Erro grave e momentos de ensino (prioridade alta do diretor) interrompem a fala de rotina (#8).
         if (!text.isNullOrBlank()) say(text, if (spec.priority >= HIGH_SPEECH_FROM) SpeechPriority.HIGH else SpeechPriority.NORMAL)
+        return text
     }
 
     /** Revisão da última partida terminada nesta sessão (para o botão "Rever com a coach"). */
@@ -211,7 +215,9 @@ class TrainingFacade(
     private var teachingAnswer: CompletableDeferred<TeachingChoice>? = null
 
     /** Último meio-lance já decidido pelo diretor e a fala escolhida (null = silêncio). */
-    private val decided = MutableStateFlow<Pair<Int, UtteranceSpec?>>(0 to null)
+    private class Decision(val ply: Int, val spec: UtteranceSpec?, val text: String?)
+
+    private val decided = MutableStateFlow(Decision(0, null, null))
 
     /** Resposta do jogador ao momento de ensino (botões "Seguir jogando" / "Voltar meu lance"). */
     fun resolveTeaching(choice: TeachingChoice) {
@@ -237,13 +243,13 @@ class TrainingFacade(
     private suspend fun gateEngineReply(gl: GameLoop, moves: List<String>): Boolean {
         if (TeachMode.byId(_profile.value.teachMode) == TeachMode.NEVER) return true
         val ply = moves.size
-        val decision = withTimeoutOrNull(DECISION_TIMEOUT_MS) { decided.first { it.first >= ply } } ?: return true
-        val spec = decision.second?.takeIf { decision.first == ply && it.intent == Intent.TEACH } ?: return true
+        val decision = withTimeoutOrNull(decisionTimeoutMs) { decided.first { it.ply >= ply } } ?: return true
+        val spec = decision.spec?.takeIf { decision.ply == ply && it.intent == Intent.TEACH } ?: return true
         val insight = spec.insight ?: return true
         val fenAfter = runCatching {
             ChessGame().also { g -> moves.forEach { g.applyMove(app.chesstier.chess.Move.fromUci(it) ?: error("Lance inválido: $it")) } }.fen()
         }.getOrNull() ?: return true
-        val moment = TeachingMoments.build(insight, fenAfter, question = _coachFeed.value.firstOrNull() ?: "") ?: return true
+        val moment = TeachingMoments.build(insight, fenAfter, question = decision.text.orEmpty()) ?: return true
         val answer = CompletableDeferred<TeachingChoice>()
         teachingAnswer = answer
         _teaching.value = moment
@@ -322,7 +328,7 @@ class TrainingFacade(
     /** Descarta análises em andamento e as dos lances depois de [keepPlies] (takeback, nova partida). */
     private fun resetAnalyses(keepPlies: Int = 0) {
         analysis.invalidate()
-        decided.value = keepPlies to null
+        decided.value = Decision(keepPlies, null, null)
         lastSpokenPly = minOf(lastSpokenPly, keepPlies)
         _analyses.value = _analyses.value.filter { it.ply <= keepPlies }
         _insights.value = _insights.value.filter { it.ply <= keepPlies }
@@ -401,11 +407,12 @@ class TrainingFacade(
     private suspend fun direct(insight: MoveInsight, analysed: Boolean) {
         var spec = director.onMove(insight, analysed)
         if (spec?.intent == Intent.TEACH && !teachAllowed(spec)) spec = spec.copy(intent = if (spec.why != null) Intent.EXPLAIN_WHY else Intent.WARN)
+        var text: String? = null
         try {
-            speak(spec)
+            text = speak(spec)
         } finally {
-            // O oponente espera esta decisão para saber se abre o momento de ensino (#7).
-            decided.value = insight.ply to spec
+            // O oponente espera esta decisão (e a pergunta dela) para saber se abre o momento de ensino (#7).
+            decided.value = Decision(insight.ply, spec, text)
         }
     }
 
