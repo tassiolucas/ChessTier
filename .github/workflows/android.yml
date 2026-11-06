@@ -37,11 +37,13 @@ jobs:
       - name: Preparar APK
         run: cp composeApp/build/outputs/apk/debug/*.apk ChessTier-debug.apk
       - name: Publicar artefato
+        continue-on-error: true
         uses: actions/upload-artifact@v6
         with:
           name: ChessTier-debug
           path: ChessTier-debug.apk
           if-no-files-found: error
+          retention-days: 14
       - name: Release apk-latest
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
