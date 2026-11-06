@@ -37,6 +37,7 @@ jobs:
       - name: Preparar APK
         run: cp composeApp/build/outputs/apk/debug/*.apk ChessTier-debug.apk
       - name: Publicar artefato
+        continue-on-error: true
         uses: actions/upload-artifact@v6
         with:
           name: ChessTier-debug
