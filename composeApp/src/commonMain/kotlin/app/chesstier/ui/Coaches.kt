@@ -70,7 +70,7 @@ object CoachCharacters {
 
     val all: List<CoachCharacter> = listOf(Phael, Lia)
 
-    fun byId(id: String?): CoachCharacter = all.firstOrNull { it.id == id } ?: Phael
+    fun byId(id: String?): CoachCharacter = all.firstOrNull { it.id == id } ?: Lia
 }
 
 /** Personagem atual (fornecida pelo App a partir do perfil do jogador). */

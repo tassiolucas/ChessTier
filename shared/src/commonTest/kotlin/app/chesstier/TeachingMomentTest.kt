@@ -229,7 +229,7 @@ class FacadeTeachingTest {
     private suspend fun quietMistakeFacade(mode: TeachMode, engine: TeachEngine) = TrainingFacade(
         random = Random(1), board = MockChessnutBoard(), engine = engine, analyst = quietMistakeAnalyst,
         decisionTimeoutMs = 60_000, // a missing decision would hit the 15 s guard in real() instead of passing by timeout
-    ).also { it.setCoach("lia"); it.setTeachMode(mode) } // Lia (strictness 0.5) teaches after a non-blunder mistake; Phael (0.4) does not
+    ).also { it.setTeachMode(mode) }
 
     @Test
     fun quietMistakeOpensAMomentInAlwaysMode() = runTest {
