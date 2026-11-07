@@ -7,6 +7,9 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
@@ -45,7 +48,7 @@ class LocalProgressRepository(
     private val mutex = Mutex()
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
-    private var profile: PlayerProfile = load(KEY_PROFILE, PlayerProfile.serializer()) ?: PlayerProfile()
+    private var profile: PlayerProfile = loadProfile() ?: PlayerProfile()
     private val games: MutableList<GameRecord> =
         (load(KEY_GAMES, ListSerializer(GameRecord.serializer())) ?: emptyList()).toMutableList()
     private val notes: MutableList<CoachNote> =
@@ -106,6 +109,15 @@ class LocalProgressRepository(
     override suspend fun saveStats(stats: app.chesstier.memory.PlayerStats) = mutex.withLock {
         this.stats = stats
         store.putString(KEY_STATS, json.encodeToString(app.chesstier.memory.PlayerStats.serializer(), stats))
+    }
+
+    /** Perfil salvo sem `coachId` pertence a quem jogou antes do Phael: fica com a Lia, não com o padrão de perfil novo. */
+    private fun loadProfile(): PlayerProfile? = store.getString(KEY_PROFILE)?.let { raw ->
+        runCatching {
+            val obj = json.parseToJsonElement(raw).jsonObject
+            val withCoach = if ("coachId" in obj) obj else JsonObject(obj + ("coachId" to JsonPrimitive(LEGACY_COACH_ID)))
+            json.decodeFromJsonElement(PlayerProfile.serializer(), withCoach)
+        }.getOrNull()
     }
 
     private fun <T> load(key: String, serializer: kotlinx.serialization.KSerializer<T>): T? =

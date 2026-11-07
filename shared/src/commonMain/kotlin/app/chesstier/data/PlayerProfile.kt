@@ -5,6 +5,12 @@ import kotlinx.serialization.Serializable
 /** Nome que o perfil usava antes de existir "sem nome": perfis salvos ainda o trazem e valem como sem nome. */
 const val LEGACY_DEFAULT_NAME = "Jogador"
 
+/** Coach de quem cria o perfil agora. */
+const val NEW_PROFILE_COACH_ID = "phael"
+
+/** Coach de perfis salvos antes de o campo existir (a única que havia então): leitura nunca troca o coach de quem já joga. */
+const val LEGACY_COACH_ID = "lia"
+
 @Serializable
 data class PlayerProfile(
     /** Vazio = sem nome cadastrado (o coach não usa vocativo). */
@@ -19,8 +25,8 @@ data class PlayerProfile(
     val recurringMistakes: List<String> = emptyList(),
     /** Estilo visual do tabuleiro/peças (id de ChessStyles no app). */
     val boardStyle: String = "jornal",
-    /** Personagem que treina o jogador (id de CoachCharacters no app). */
-    val coachId: String = "lia",
+    /** Personagem que treina o jogador (id de CoachCharacters no app). Perfil novo começa no [NEW_PROFILE_COACH_ID]. */
+    val coachId: String = NEW_PROFILE_COACH_ID,
     /** true = coach sem voz (botão de mudo no menu). */
     val voiceMuted: Boolean = false,
     /** Momento de ensino após erro: "always", "blunders" ou "never" (TeachMode). */
