@@ -56,6 +56,14 @@ class SpikeError(Exception):
     """Expected failure with a message that is safe to show to the user."""
 
 
+class ApiError(SpikeError):
+    """HTTP failure from the API; [status] is None for network errors."""
+
+    def __init__(self, message: str, status: Optional[int] = None):
+        super().__init__(message)
+        self.status = status
+
+
 # ---------------------------------------------------------------- pure logic
 
 def normalize_text(raw: str) -> str:
@@ -181,16 +189,18 @@ class ElevenLabsClient:
                 return resp.read()
         except urllib.error.HTTPError as error:
             detail = redact(error.read().decode("utf-8", "replace")[:300], self._key)
-            raise SpikeError(f"A API do ElevenLabs respondeu {error.code} em {path}: {detail}") from None
+            raise ApiError(f"A API do ElevenLabs respondeu {error.code} em {path}: {detail}", error.code) from None
         except urllib.error.URLError as error:
-            raise SpikeError(f"Falha de rede ao chamar a API do ElevenLabs: {error.reason}") from None
+            raise ApiError(f"Falha de rede ao chamar a API do ElevenLabs: {error.reason}") from None
 
     def _json(self, *args, **kwargs) -> dict:
         return json.loads(self._request(*args, **kwargs))
 
-    def tts(self, voice_id: str, model_id: str, text: str) -> bytes:
-        return self._request("POST", f"/v1/text-to-speech/{voice_id}",
-                             {"text": text, "model_id": model_id}, {"output_format": OUTPUT_FORMAT})
+    def tts(self, voice_id: str, model_id: str, text: str, voice_settings: Optional[dict] = None) -> bytes:
+        body = {"text": text, "model_id": model_id}
+        if voice_settings:
+            body["voice_settings"] = voice_settings
+        return self._request("POST", f"/v1/text-to-speech/{voice_id}", body, {"output_format": OUTPUT_FORMAT})
 
     def design_voice(self, description: str) -> str:
         data = self._json("POST", "/v1/text-to-voice/design",
