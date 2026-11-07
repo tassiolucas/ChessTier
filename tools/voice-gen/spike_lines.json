@@ -1,0 +1,52 @@
+[
+  {
+    "id": "inicio",
+    "source": "START/_",
+    "text": "Tabuleiro pronto, Tássio. Boa partida, e bora jogar bonito."
+  },
+  {
+    "id": "derrota",
+    "source": "GAME_OVER/derrota",
+    "text": "Dessa vez deu eu, Tássio. Mas o que importa é o que a gente aprende olhando a partida de novo."
+  },
+  {
+    "id": "humor",
+    "source": "BANTER/_",
+    "text": "Tenho um plano. Só não vou contar qual, que senão perde a graça."
+  },
+  {
+    "id": "garfo",
+    "source": "PRAISE/FORK",
+    "text": "Esse é o motivo do garfo, Tássio: uma peça só ameaça duas, e o outro lado só mexe uma por vez."
+  },
+  {
+    "id": "dama_cedo",
+    "source": "EXPLAIN_CONCEPT/EARLY_QUEEN",
+    "text": "A dama cedo vira alvo, Tássio: o adversário ataca ela com peça menor e ganha tempo. Cavalo e bispo primeiro."
+  },
+  {
+    "id": "peca_solta",
+    "source": "SESSION_FOCUS/HANGS_PIECE",
+    "text": "Hoje o foco é peça solta. Confere cada peça antes de jogar, Tássio."
+  },
+  {
+    "id": "final",
+    "source": "PHASE_TIP/ENDGAME",
+    "text": "Final: peão passado é ouro. Empurra quando a via estiver livre, Tássio."
+  },
+  {
+    "id": "roque",
+    "source": "EXPLAIN_CONCEPT/CASTLES",
+    "text": "Bom roque, Tássio. Dois ganhos num lance só: rei seguro e torre pronta pra jogar."
+  },
+  {
+    "id": "erro_recorrente",
+    "source": "RECURRING_MISTAKE/HANGS_PIECE",
+    "text": "Peça solta aparece de novo, Tássio. Não é falta de talento, é falta de rotina de checagem. Vamo montar uma."
+  },
+  {
+    "id": "abertura",
+    "source": "NAME_OPENING/_",
+    "text": "Esse começo é conhecido, Tássio. Isso é teoria de abertura, que existe porque muita gente já jogou assim."
+  }
+]

@@ -65,6 +65,8 @@ fun simular(
     voz: app.chesstier.speech.SpeechEngine? = null,
     /** Progresso do jogador; passe o mesmo em dois cenários para simular fechar e abrir o app. */
     progresso: app.chesstier.data.ProgressRepository = InMemoryProgressRepository(),
+    /** Coach do cenário. Os roteiros foram escritos para a Lia (exigência 0,5); perfil novo começa no Phael. */
+    coach: String = "lia",
     roteiro: suspend Simulacao.() -> Unit,
 ): Unit = runBlocking {
     val pasta = File("build/simulador/$nome").apply {
@@ -83,11 +85,10 @@ fun simular(
         writer = app.chesstier.ui.createDefaultCoachWriter(Random(semente + 1000)),
         speech = voz?.let { app.chesstier.speech.SpeechQueue(it) } ?: app.chesstier.speech.SpeechQueue(),
     )
-    if (!momentoDeEnsino) {
-        // Carrega o perfil salvo antes: mudar o modo antes de abrir sobrescreveria o perfil com o padrão.
-        facade.initialize()
-        facade.setTeachMode(TeachMode.NEVER)
-    }
+    // Carrega o perfil salvo antes: mudar o modo antes de abrir sobrescreveria o perfil com o padrão.
+    facade.initialize()
+    facade.setCoach(coach)
+    if (!momentoDeEnsino) facade.setTeachMode(TeachMode.NEVER)
     val sim = Simulacao(nome, chessnut, facade, pasta)
     sim.observar()
     var erro: Throwable? = null

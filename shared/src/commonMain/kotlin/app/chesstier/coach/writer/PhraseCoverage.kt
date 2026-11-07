@@ -64,8 +64,8 @@ object PhraseCoverage {
 
 /** Confere a estrutura de um [PhraseBank]. Devolve a lista de problemas (vazia = banco válido). */
 object PhraseBankValidator {
-    /** Limite rígido de palavras por frase (a meta de escrita é 15). */
-    const val MAX_WORDS = 18
+    /** Limite de sanidade, só contra fala absurda: não há meta de tamanho, a ideia dita o comprimento. */
+    const val SANITY_MAX_WORDS = 45
     const val MIN_VARIATIONS = 3
     /** Variações sem {nome}, para as falas em que o diretor não chama o jogador pelo nome. */
     const val MIN_NAMELESS = 2
@@ -96,7 +96,7 @@ object PhraseBankValidator {
                 problems += "marcação [[ ]] desbalanceada em $where"
             }
             val words = wordCount(text)
-            if (words > MAX_WORDS) problems += "$words palavras (máx. $MAX_WORDS) em $where"
+            if (words > SANITY_MAX_WORDS) problems += "$words palavras (máx. $SANITY_MAX_WORDS) em $where"
             if (text.last() !in ".!?") problems += "sem pontuação final em $where"
             if (text.contains("  ")) problems += "espaço duplo em $where"
             val norm = TemplateWriter.normalize(text)
