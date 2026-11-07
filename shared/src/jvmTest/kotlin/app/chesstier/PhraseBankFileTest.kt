@@ -374,9 +374,7 @@ abstract class PhraseBankContract(private val persona: CoachPersona) {
             others.any { Regex("""\b$it\b""", RegexOption.IGNORE_CASE).containsMatchIn(e.phrase.text) } ||
                 (!persona.feminine && Regex("""\b(sozinha|cansada|animada|preparada|nervosa|obrigada|orgulhosa)\b""", RegexOption.IGNORE_CASE).containsMatchIn(e.phrase.text))
         }.map { "${it.intent}/${it.key}: ${it.phrase.text}" }
-        assertTrue(offenders.isEmpty(), "Falas que citam outro coach ou usam outro gênero:
-" + offenders.joinToString("
-"))
+        assertTrue(offenders.isEmpty(), "Falas que citam outro coach ou usam outro gênero:\n" + offenders.joinToString("\n"))
     }
 
     @Test
