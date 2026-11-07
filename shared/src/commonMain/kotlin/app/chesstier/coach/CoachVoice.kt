@@ -20,6 +20,7 @@ data class CoachPersona(
 
 object CoachPersonas {
     val Lia = CoachPersona("lia", "Lia", feminine = true, voice = CoachVoice(warmth = 0.75f, humor = 0.45f, strictness = 0.5f))
-    val all = listOf(Lia)
-    fun byId(id: String?): CoachPersona = all.firstOrNull { it.id == id } ?: Lia
+    val Phael = CoachPersona("phael", "Phael", feminine = false, voice = CoachVoice(warmth = 0.70f, humor = 0.55f, strictness = 0.40f))
+    val all = listOf(Phael, Lia)
+    fun byId(id: String?): CoachPersona = all.firstOrNull { it.id == id } ?: Phael
 }

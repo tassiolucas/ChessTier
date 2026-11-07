@@ -1,0 +1,60 @@
+package app.chesstier
+
+import app.chesstier.coach.CoachPersonas
+import app.chesstier.data.InMemoryKeyValueStore
+import app.chesstier.data.LocalProgressRepository
+import app.chesstier.data.PlayerProfile
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class CoachProfileTest {
+    @Test
+    fun registeredCoachesHaveUniqueIdsAndIncludePhaelAndLia() {
+        val ids = CoachPersonas.all.map { it.id }
+        assertEquals(ids.size, ids.toSet().size)
+        assertEquals(setOf("lia", "phael"), ids.toSet())
+    }
+
+    @Test
+    fun phaelIsMasculineAndLiaIsFeminine() {
+        assertFalse(CoachPersonas.Phael.feminine)
+        assertTrue(CoachPersonas.Lia.feminine)
+        assertEquals(CoachPersonas.Phael, CoachPersonas.byId("phael"))
+    }
+
+    @Test
+    fun newProfileStartsWithPhael() = runTest {
+        assertEquals("phael", PlayerProfile().coachId)
+        assertEquals("phael", LocalProgressRepository(InMemoryKeyValueStore()).getProfile().coachId)
+    }
+
+    @Test
+    fun savedProfileWithLiaKeepsLia() = runTest {
+        val store = InMemoryKeyValueStore()
+        LocalProgressRepository(store).saveProfile(PlayerProfile(coachId = "lia"))
+        assertEquals("lia", LocalProgressRepository(store).getProfile().coachId)
+    }
+
+    @Test
+    fun savedProfileWithoutCoachFieldKeepsLia() = runTest {
+        val store = InMemoryKeyValueStore()
+        store.putString("profile.v1", """{"name":"Tássio","gamesPlayed":3}""")
+        val profile = LocalProgressRepository(store).getProfile()
+        assertEquals("lia", profile.coachId)
+        assertEquals(3, profile.gamesPlayed)
+    }
+
+    @Test
+    fun switchingCoachPersistsAcrossRestart() = runTest {
+        val store = InMemoryKeyValueStore()
+        val repo = LocalProgressRepository(store)
+        repo.saveProfile(repo.getProfile().copy(coachId = "lia"))
+        assertEquals("lia", LocalProgressRepository(store).getProfile().coachId)
+        val again = LocalProgressRepository(store)
+        again.saveProfile(again.getProfile().copy(coachId = "phael"))
+        assertEquals("phael", LocalProgressRepository(store).getProfile().coachId)
+    }
+}
