@@ -1,0 +1,15 @@
+# Read-only Worker that serves the coach voice pack from R2. No secrets here: the bucket is a binding,
+# and the account is picked by `wrangler login`. Deploy: see ../README.md.
+name = "chesstier-voice"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# Serve on https://chesstier-voice.<your-subdomain>.workers.dev (never the r2.dev public URL).
+workers_dev = true
+
+# Custom domain instead (optional): set workers_dev = false and uncomment, with your own zone.
+# routes = [{ pattern = "voice.example.com", custom_domain = true }]
+
+[[r2_buckets]]
+binding = "VOICE_BUCKET"
+bucket_name = "chesstier-voice"   # change to the bucket you created in the Cloudflare dashboard
