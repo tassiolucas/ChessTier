@@ -1,4 +1,4 @@
-﻿package app.chesstier.ui
+package app.chesstier.ui
 
 import kotlin.random.Random
 import app.chesstier.data.SessionRepository
@@ -13,10 +13,10 @@ import app.chesstier.speech.AndroidSpeechEngine
 import app.chesstier.speech.SpeechQueue
 import app.chesstier.speech.pack.AndroidAudioPlayer
 import app.chesstier.speech.pack.FileVoicePackStore
-import app.chesstier.speech.pack.defaultVoicePackSource
 import app.chesstier.speech.pack.PackSpeechEngine
 import app.chesstier.speech.pack.VoicePackConfig
 import app.chesstier.speech.pack.VoicePackRepository
+import app.chesstier.speech.pack.defaultVoicePackSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,12 +28,12 @@ object AndroidBoardRegistry {
     @Volatile
     private var facade: TrainingFacade? = null
 
-    /** Um Ãºnico facade por processo: sobrevive Ã  recriaÃ§Ã£o da Activity (tema, idiomaâ€¦). */
+    /** Um único facade por processo: sobrevive à recriação da Activity (tema, idioma…). */
     fun facade(): TrainingFacade = facade ?: synchronized(this) {
         facade ?: createDefaultFacade().also { facade = it }
     }
 
-    /** Solta o facade atual (chamado quando o app Ã© realmente fechado). */
+    /** Solta o facade atual (chamado quando o app é realmente fechado). */
     fun release(): TrainingFacade? = synchronized(this) {
         facade.also { facade = null }
     }
@@ -44,7 +44,7 @@ actual fun createDefaultFacade(): TrainingFacade {
         ?: error("Contexto Android ausente")
     val app = context.applicationContext
     Lc0Runtime.context = app
-    // baseUrl vazio atÃ© a #93 publicar o pacote: nada muda, o coach fala sÃ³ pelo TTS.
+    // baseUrl vazio até a #93 publicar o pacote: nada muda, o coach fala só pelo TTS.
     val voicePack = VoicePackRepository(
         config = VoicePackConfig(),
         source = defaultVoicePackSource(),

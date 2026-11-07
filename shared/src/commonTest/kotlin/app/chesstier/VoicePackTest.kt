@@ -1,4 +1,4 @@
-﻿package app.chesstier
+package app.chesstier
 
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.game.PlayerColor
@@ -123,7 +123,7 @@ class VoicePackHashTest {
         val ok = manifestJson("phael", 1, "Oi.")
         assertNotNull(VoicePackManifest.parse(ok, "phael", 1))
         assertNull(VoicePackManifest.parse(ok, "lia", 1), "coach diferente")
-        assertNull(VoicePackManifest.parse(ok, "phael", 2), "versÃ£o diferente")
+        assertNull(VoicePackManifest.parse(ok, "phael", 2), "versão diferente")
         assertNull(VoicePackManifest.parse(manifestJson("phael", 1, "Oi.", schema = 2), "phael", 1), "schema desconhecido")
         assertNull(VoicePackManifest.parse("{not json", "phael", 1))
         assertNull(VoicePackManifest.parse("", "phael", 1))
@@ -158,7 +158,7 @@ class VoicePackRepositoryTest {
         val second = repo(offline, store)
         second.prepare("phael")
         assertNotNull(second.lookup(text))
-        assertEquals(1, offline.requests.size, "sÃ³ tentou o manifest; os MP3 jÃ¡ estavam em disco")
+        assertEquals(1, offline.requests.size, "só tentou o manifest; os MP3 já estavam em disco")
     }
 
     @Test
@@ -252,7 +252,7 @@ class PackSpeechEngineTest {
         engine.speak(text, VoiceSpec()) { done++ }
         assertEquals(listOf(text), tts.spoken)
         assertEquals(1, done)
-        // O arquivo ruim saiu do cache: a prÃ³xima vez vai direto ao TTS.
+        // O arquivo ruim saiu do cache: a próxima vez vai direto ao TTS.
         engine.speak(text, VoiceSpec()) { }
         assertEquals(1, player.played.size)
         assertEquals(2, tts.spoken.size)
@@ -276,7 +276,7 @@ class PackSpeechEngineTest {
     }
 }
 
-/** Fase 1 da #95: com a voz do pacote ativa, o balÃ£o mostra exatamente o texto cuja chave de Ã¡udio Ã© consultada. */
+/** Fase 1 da #95: com a voz do pacote ativa, o balão mostra exatamente o texto cuja chave de áudio é consultada. */
 class VoicePackBalloonTest {
     private val spoken = "Boa partida!"
 
@@ -287,14 +287,15 @@ class VoicePackBalloonTest {
 
     private suspend fun <T> real(block: suspend () -> T): T = withContext(Dispatchers.Default) { withTimeout(15_000) { block() } }
 
-    private suspend fun play(coachId: String, muted: Boolean, withPack: Boolean): Pair<List<String>, FakePlayer> {
+    private val tts = FakeTts()
+
+    private suspend fun play(coachId: String, muted: Boolean, withPack: Boolean, online: Boolean = true): Pair<List<String>, FakePlayer> {
         val progress = LocalProgressRepository(InMemoryKeyValueStore())
         progress.saveProfile(PlayerProfile(name = "Ana", coachId = coachId, voiceMuted = muted))
-        val tts = FakeTts()
         val player = FakePlayer()
         val repo = VoicePackRepository(
             VoicePackConfig(if (withPack) "https://cdn.test" else ""),
-            FakeSource(manifestJson(coachId, 1, spoken), mutableMapOf(mp3Of(coachId, 1, spoken))),
+            FakeSource(manifestJson(coachId, 1, spoken), mutableMapOf(mp3Of(coachId, 1, spoken))).also { it.online = online },
             FakeStore(),
             CoroutineScope(Dispatchers.Unconfined),
         )
@@ -311,7 +312,7 @@ class VoicePackBalloonTest {
         facade.startGame(PlayerColor.WHITE)
         real {
             while (facade.coachFeed.value.none { it.startsWith("Boa partida") }) delay(20)
-            if (!muted && withPack) while (player.played.isEmpty()) delay(20)
+            if (!muted && withPack && online) while (player.played.isEmpty()) delay(20)
         }
         return facade.coachFeed.value to player
     }
@@ -319,7 +320,7 @@ class VoicePackBalloonTest {
     @Test
     fun balloonTextIsTheTextWhoseAudioKeyIsLookedUp() = runTest {
         val (feed, player) = play("phael", muted = false, withPack = true)
-        assertTrue(spoken in feed, "o balÃ£o nÃ£o leva o nome: $feed")
+        assertTrue(spoken in feed, "o balão não leva o nome: $feed")
         assertEquals(1, player.played.count { it.path.endsWith(voiceLineHash("phael", 1, spoken) + ".mp3") })
     }
 
@@ -334,5 +335,17 @@ class VoicePackBalloonTest {
     fun coachWithoutPackKeepsTheName() = runTest {
         val (feed, _) = play("lia", muted = false, withPack = false)
         assertTrue("Boa partida, Ana!" in feed, "$feed")
+    }
+
+    @Test
+    fun packConfiguredButManifestNotLoadedKeepsTheNameAndSpeaksWithTts() = runTest {
+        val (feed, player) = play("phael", muted = false, withPack = true, online = false)
+        assertTrue("Boa partida, Ana!" in feed, "$feed")
+        assertTrue(player.played.isEmpty())
+        val heard = real {
+            repeat(100) { if (tts.spoken.none { it == "Boa partida, Ana!" }) delay(20) }
+            tts.spoken.toList()
+        }
+        assertTrue("Boa partida, Ana!" in heard, "TTS ouviu: $heard")
     }
 }

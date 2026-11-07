@@ -20,7 +20,12 @@ class IosVoicePackStore(
 ) : VoicePackStore {
     private val files = NSFileManager.defaultManager
 
-    private fun pathFor(name: String): String? = if (name.contains("..")) null else "$root/$name"
+    // Só nomes que o repositório gera: <coach>/<versão>/(manifest.json | <sha256>.mp3). Nada de ".." ou "/" soltos.
+    private companion object {
+        val SAFE_NAME = Regex("""[a-z0-9_-]+/[0-9]+/(manifest\.json|[0-9a-f]{64}\.mp3)""")
+    }
+
+    private fun pathFor(name: String): String? = if (SAFE_NAME.matches(name)) "$root/$name" else null
 
     override fun read(name: String): ByteArray? {
         val path = pathFor(name) ?: return null
