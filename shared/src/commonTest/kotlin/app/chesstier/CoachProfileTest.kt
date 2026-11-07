@@ -26,6 +26,17 @@ class CoachProfileTest {
     }
 
     @Test
+    fun unknownOrMissingCoachIdFallsBackToLia() {
+        assertEquals(CoachPersonas.Lia, CoachPersonas.byId("nobody"))
+        assertEquals(CoachPersonas.Lia, CoachPersonas.byId(null))
+    }
+
+    @Test
+    fun phaelIsStrictEnoughToTeachAfterANonBlunderMistake() {
+        assertTrue(CoachPersonas.Phael.voice.strictness >= 0.5f)
+    }
+
+    @Test
     fun newProfileStartsWithPhael() = runTest {
         assertEquals("phael", PlayerProfile().coachId)
         assertEquals("phael", LocalProgressRepository(InMemoryKeyValueStore()).getProfile().coachId)
