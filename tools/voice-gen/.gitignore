@@ -1,0 +1,7 @@
+out_*/
+refs/*.wav
+refs/*.mp3
+amostras/
+smoke/
+__pycache__/
+.env*
