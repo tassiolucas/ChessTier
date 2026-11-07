@@ -1,0 +1,44 @@
+name: Runner smoke
+
+# Manual check of the self-hosted ChessTier runner: toolchain, disk and caches.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: [self-hosted, chesstier]
+    timeout-minutes: 10
+    steps:
+      - name: JDK 21
+        run: |
+          java -version 2>&1 | tee /dev/stderr | grep -q 'version "21'
+
+      - name: Android SDK
+        run: |
+          sdkmanager --version
+          sdkmanager --list_installed 2>/dev/null | grep -E 'platforms;android-35|build-tools;35.0.0'
+
+      - name: Disk space (at least 20 GiB free on the work volume)
+        run: |
+          df -h "$RUNNER_WORKSPACE" "$CI_ARTIFACTS_DIR"
+          free_gb=$(df -BG --output=avail "$RUNNER_WORKSPACE" | tail -1 | tr -dc '0-9')
+          test "$free_gb" -ge 20
+
+      - name: Gradle cache volume is writable and persistent
+        run: |
+          test -d "$GRADLE_USER_HOME" && test -w "$GRADLE_USER_HOME"
+          touch "$GRADLE_USER_HOME/.smoke-ok"
+          du -sh "$GRADLE_USER_HOME" || true
+
+      - name: Artifacts volume is writable
+        run: |
+          test -w "$CI_ARTIFACTS_DIR"
+          touch "$CI_ARTIFACTS_DIR/.smoke-ok"
+
+      - name: Headless rendering libs
+        run: |
+          fc-list | grep -qi dejavu
+          ldconfig -p | grep -q libGL.so.1
