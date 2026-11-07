@@ -58,6 +58,105 @@
         "Fim de jogo. Bora de novo quando você quiser, que eu tô sempre a fim."
       ]
     },
+    "REVIEW_RESULT": {
+      "vitoria": [
+        "@warm Vitória sua {motivo}, {nome}. Mereceu. Bora ver os lances que decidiram, que é onde se aprende.",
+        "@funny Você ganhou {motivo} e eu ainda tô processando. Vamo rever pra eu entender onde errei.",
+        "Vitória sua. Antes de comemorar, vale ver qual plano funcionou pra repetir na próxima.",
+        "@warm Parabéns de verdade. Vamo olhar os momentos que pesaram nessa partida."
+      ],
+      "derrota": [
+        "Essa ficou comigo {motivo}. Bora ver onde a partida virou, que é aí que mora o aprendizado.",
+        "@warm Ganhei {motivo}, mas teve lance bom seu no meio. Vamo achar qual foi.",
+        "Fim de jogo, e foi minha. Dá uma olhada comigo nos lances-chave, sem pressa.",
+        "@warm Perder faz parte, {nome}. O que importa é entender o que decidiu a partida."
+      ],
+      "empate": [
+        "Empate {motivo}. Ninguém deu vantagem fácil, e isso já diz muito do seu jogo.",
+        "@warm Dividimos o ponto, {nome}. Vamo ver se dava pra apertar mais em algum momento.",
+        "Empatou. Bora rever os lances que seguraram a posição de lado a lado.",
+        "@funny Empate, e nenhum de nós cedeu. Na revanche eu desempato."
+      ],
+      "fim": [
+        "Partida encerrada. Bora rever o que realmente importou nela.",
+        "Terminou por aqui. Vamo olhar os lances principais com calma.",
+        "@warm Pronto, acabou. Vamo ver o que aconteceu de mais importante, {nome}."
+      ]
+    },
+    "REVIEW_BEST": {
+      "_": [
+        "Seu melhor momento foi {lance}. Esse lance mostra que você enxergou o plano.",
+        "@warm O que mais gostei foi {lance}. Foi uma boa decisão, anota ela.",
+        "@funny {lance} foi lance de gente que estudou, {nome}. Fiquei até com inveja.",
+        "Guarda {lance} na memória. Foi seu melhor lance, e deu pra ver o raciocínio por trás."
+      ]
+    },
+    "REVIEW_TURNING": {
+      "player": [
+        "O lance que mudou a partida foi {lance}. Vale estudar o que mudou ali.",
+        "@warm A virada contra você veio em {lance}. Acontece, o importante é entender o porquê.",
+        "Tudo mudou em {lance}, {nome}. Bora ver qual era a alternativa.",
+        "Foi em {lance} que a partida escapou. Olha ali com calma, que tem lição."
+      ],
+      "opponent": [
+        "A partida mudou com o meu {lance}. Repara no que ele criou na posição.",
+        "@funny Meu {lance} decidiu tudo. Cuidado comigo nesse padrão.",
+        "Foi meu {lance} que virou o jogo. Dá pra evitar se ver a ideia antes.",
+        "@warm Meu {lance} te apertou, {nome}. Da próxima você já sabe o que olhar."
+      ]
+    },
+    "REVIEW_FOCUS": {
+      "_": [
+        "Pra próxima, foco em {conceito}. É o que mais vai render pra você agora.",
+        "@warm Na próxima partida, presta atenção em {conceito}. Um lance de cada vez.",
+        "Tarefa de casa: {conceito}. Pensa nisso a cada lance que for fazer.",
+        "Treina o olhar pra {conceito}, {nome}. Com o tempo vira automático."
+      ]
+    },
+    "REVIEW_MOMENT": {
+      "player_gain": [
+        "@warm Em {lance} você acertou em cheio. Foi aí que a partida virou pro seu lado.",
+        "Olha {lance}: foi aqui que você tomou a frente, e deu pra ver o plano.",
+        "@funny Você me surpreendeu em {lance}, {nome}. Doeu, mas foi bonito.",
+        "Aqui, em {lance}, você achou {conceito}. Foi a virada."
+      ],
+      "player_missed": [
+        "Em {lance} faltou ver {conceito}. O certo era {melhor}.",
+        "Passou batido em {lance}: {conceito}. {melhor} teria funcionado.",
+        "@warm Calma, {lance} engana mesmo. Faltou {conceito}; jogando {melhor} dava.",
+        "Tinha {conceito} na mesa em {lance}, {nome}. {melhor} resolvia."
+      ],
+      "player_costly": [
+        "Em {lance} o lance custou caro. {melhor} era bem melhor.",
+        "@warm Esse {lance} pesou. Com {melhor} você segurava a posição.",
+        "Foi em {lance} que a coisa complicou. Da próxima, tenta {melhor}.",
+        "{lance} custou caro, {nome}. {melhor} resolvia o problema."
+      ],
+      "player_worse": [
+        "Em {lance} a posição piorou bastante pra você.",
+        "@warm {lance} te deixou pior. Acontece, vamo aprender com ele.",
+        "Aqui, em {lance}, a balança pendeu pro meu lado. Repara por quê.",
+        "@funny {lance} me deixou bem feliz. Vamo ver por quê, {nome}."
+      ],
+      "opp_slip": [
+        "Eu errei em {lance} e você ganhou terreno.",
+        "@funny Escorreguei em {lance}. Você aproveitou, e fez bem.",
+        "Devia ter jogado {melhor} em {lance}. Você agradece.",
+        "@warm Aqui eu vacilei, em {lance}. Boa chance sua, {nome}."
+      ],
+      "opp_strong": [
+        "Em {lance} eu achei {conceito}. Foi um lance forte.",
+        "@funny Confesso: {lance} foi um lance bonito meu.",
+        "Aqui, em {lance}, eu te apertei. Repara no que mudou na posição.",
+        "@warm {lance} foi meu melhor, {nome}. Fica de olho nesse padrão."
+      ],
+      "_": [
+        "O lance {lance} mudou a partida. Vamo olhar com calma.",
+        "@warm Bora ver {lance} juntos, sem pressa.",
+        "Olha esse lance, {lance}. Foi aqui que virou.",
+        "@funny Lembra de {lance}? Eu lembro bem."
+      ]
+    },
     "BANTER": {
       "_": [
         "@funny As coisas estão ficando interessantes por aqui. Pra quem gosta de xadrez, claro.",
