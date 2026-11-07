@@ -1,8 +1,10 @@
 # ChessTier CI runner: GitHub Actions runner + JDK 21 + Android SDK + headless desktop deps.
 # Versions mirror .github/workflows/tests.yml (Temurin 21, android-35, build-tools 35.0.0).
-FROM ubuntu:24.04
+FROM ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852
 
 ARG DEBIAN_FRONTEND=noninteractive
+ARG TEMURIN_VERSION=21.0.13.0.0+9-1
+ARG ADOPTIUM_GPG_FPR=3B04D753C9050D9A5D343F39843C48A565F8F04B
 ARG RUNNER_VERSION=2.338.2
 ARG RUNNER_SHA256=baebf204307bac6193480852732f0aba2ae97b6c5597c244f4d5558390147c40
 ARG CMDLINE_TOOLS_BUILD=11076708
@@ -24,9 +26,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Temurin 21 (same distribution as actions/setup-java in tests.yml).
-RUN curl -fsSL https://packages.adoptium.net/artifactory/api/gpg/key/public | gpg --dearmor -o /usr/share/keyrings/adoptium.gpg \
+RUN curl -fsSL -o /tmp/adoptium.asc https://packages.adoptium.net/artifactory/api/gpg/key/public \
+    && gpg --show-keys --with-colons /tmp/adoptium.asc | grep -q "^fpr:::::::::${ADOPTIUM_GPG_FPR}:" \
+    && gpg --dearmor -o /usr/share/keyrings/adoptium.gpg /tmp/adoptium.asc && rm /tmp/adoptium.asc \
     && echo "deb [signed-by=/usr/share/keyrings/adoptium.gpg] https://packages.adoptium.net/artifactory/deb noble main" > /etc/apt/sources.list.d/adoptium.list \
-    && apt-get update && apt-get install -y --no-install-recommends temurin-21-jdk \
+    && apt-get update && apt-get install -y --no-install-recommends "temurin-21-jdk=${TEMURIN_VERSION}" \
     && rm -rf /var/lib/apt/lists/*
 ENV JAVA_HOME=/usr/lib/jvm/temurin-21-jdk-amd64
 
@@ -67,12 +71,13 @@ RUN java -version \
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY hooks/job-completed.sh /opt/runner-hooks/job-completed.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh /opt/runner-hooks/job-completed.sh \
-    && mkdir -p /home/runner/_work /home/runner/.gradle /artifacts \
+    && mkdir -p /home/runner/_work /home/runner/.gradle /home/runner/runner-config /artifacts \
     && chown -R ${RUNNER_UID}:${RUNNER_GID} /home/runner /artifacts
 
 ENV RUNNER_WORKDIR=/home/runner/_work \
     GRADLE_USER_HOME=/home/runner/.gradle \
     CI_ARTIFACTS_DIR=/artifacts \
+    RUNNER_CONFIG_DIR=/home/runner/runner-config \
     ACTIONS_RUNNER_HOOK_JOB_COMPLETED=/opt/runner-hooks/job-completed.sh \
     DISPLAY=:99
 

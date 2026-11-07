@@ -13,7 +13,7 @@
   <Category>Tools:</Category>
   <WebUI/>
   <Icon>https://raw.githubusercontent.com/actions/runner/main/docs/res/github-graph.png</Icon>
-  <ExtraParams>--restart=unless-stopped --init --cpus=16 --cpu-shares=512 --memory=24g --memory-swap=24g --pids-limit=4096</ExtraParams>
+  <ExtraParams>--restart=unless-stopped --cpus=16 --cpu-shares=512 --memory=24g --memory-swap=24g --pids-limit=4096</ExtraParams>
   <PostArgs/>
   <CPUset/>
   <DateInstalled/>
@@ -21,6 +21,7 @@
   <DonateLink/>
   <Requires/>
   <Config Name="Work (checkout)" Target="/home/runner/_work" Default="/mnt/cache/appdata/chesstier-runner/work" Mode="rw" Description="Job workspaces; wiped after every job by the runner hook" Type="Path" Display="advanced" Required="true" Mask="false">/mnt/cache/appdata/chesstier-runner/work</Config>
+  <Config Name="Runner config" Target="/home/runner/runner-config" Default="/mnt/cache/appdata/chesstier-runner/config" Mode="rw" Description="Runner registration and credentials (.runner, .credentials). Persisting it lets the container be recreated without a new token. Treat as secret." Type="Path" Display="advanced" Required="true" Mask="false">/mnt/cache/appdata/chesstier-runner/config</Config>
   <Config Name="Gradle cache" Target="/home/runner/.gradle" Default="/mnt/cache/appdata/chesstier-runner/gradle" Mode="rw" Description="GRADLE_USER_HOME: dependencies, wrapper and chesstier-engines survive between jobs" Type="Path" Display="advanced" Required="true" Mask="false">/mnt/cache/appdata/chesstier-runner/gradle</Config>
   <Config Name="Artifacts" Target="/artifacts" Default="/mnt/cache/appdata/chesstier-runner/artifacts" Mode="rw" Description="Test reports, screenshots and simulator output per run; pruned by cleanup-artifacts.sh" Type="Path" Display="advanced" Required="true" Mask="false">/mnt/cache/appdata/chesstier-runner/artifacts</Config>
   <Config Name="Repository URL" Target="RUNNER_REPO_URL" Default="https://github.com/tassiolucas/ChessTier" Mode="" Description="Repository the runner serves" Type="Variable" Display="always" Required="true" Mask="false">https://github.com/tassiolucas/ChessTier</Config>

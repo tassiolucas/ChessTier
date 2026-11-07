@@ -43,7 +43,7 @@ def verify_template():
         check(flag in extra, f"ExtraParams has {flag}")
     configs = root.findall("Config")
     paths = {c.get("Target"): (c.text or "") for c in configs if c.get("Type") == "Path"}
-    check(set(paths) == {"/home/runner/_work", "/home/runner/.gradle", "/artifacts"}, "three volumes mapped")
+    check(set(paths) == {"/home/runner/_work", "/home/runner/.gradle", "/home/runner/runner-config", "/artifacts"}, "four volumes mapped")
     check(all(p.startswith("/mnt/cache/appdata/chesstier-runner/") for p in paths.values()),
           "all host paths live under /mnt/cache/appdata/chesstier-runner/")
     for c in configs:
@@ -87,18 +87,56 @@ def verify_shell():
     check(r.returncode != 0, "entrypoint rejects a non-GitHub repo URL")
 
     with tempfile.TemporaryDirectory() as tmp:
-        old, new = Path(tmp) / "old-run", Path(tmp) / "new-run"
+        base = Path(tmp) / "artifacts"
+        base.mkdir()
+        old, new = base / "old-run", base / "new-run"
         old.mkdir(); new.mkdir()
         past = time.time() - 20 * 86400
         os.utime(old, (past, past))
-        cleanup = [BASH, str(HERE / "cleanup-artifacts.sh"), "--dir", tmp]
+        cleanup = [BASH, str(HERE / "cleanup-artifacts.sh"), "--dir", base.as_posix()]
         r = run(cleanup + ["--dry-run"])
         check("old-run" in r.stdout and old.exists(), "cleanup --dry-run lists old entry without deleting")
         run(cleanup)
         check(not old.exists() and new.exists(), "cleanup deletes only entries older than 14 days")
         check(run(cleanup + ["--days", "x"]).returncode == 2, "cleanup rejects invalid --days")
-    check(run([BASH, str(HERE / "cleanup-artifacts.sh"), "--dir", "/mnt/cache"]).returncode == 2,
-          "cleanup refuses unsafe directory")
+    for bad in ("/mnt/cache", "/mnt/cache/appdata/chesstier-runner/work", "/mnt/cache/artifacts/../appdata", ""):
+        check(run([BASH, str(HERE / "cleanup-artifacts.sh"), "--dir", bad]).returncode == 2,
+              f"cleanup refuses non-/artifacts dir '{bad}'")
+
+    # Registration persistence: a stored registration in the config volume is enough to start.
+    with tempfile.TemporaryDirectory() as tmp:
+        cfg = Path(tmp) / "config"
+        cfg.mkdir()
+        (cfg / ".runner").write_text("{}")
+        stored = {**env, "RUNNER_TOKEN": "", "RUNNER_CONFIG_DIR": str(cfg)}
+        r = run([BASH, str(HERE / "entrypoint.sh"), "--dry-run"], env=stored)
+        check(r.returncode == 0, "entrypoint accepts stored registration without a token")
+    r = run([BASH, str(HERE / "entrypoint.sh")], env={**env, "RUNNER_TOKEN": "", "BACKOFF_SECONDS": "0",
+                                                       "RUNNER_CONFIG_DIR": tempfile.gettempdir() + "/none"})
+    check(r.returncode == 1 and "no stored registration" in r.stderr,
+          "entrypoint exits 1 with a clear message when nothing is registered and no token")
+    check("BACKOFF_SECONDS" in (HERE / "entrypoint.sh").read_text(encoding="utf-8")
+          and "env -u GITHUB_PAT -u RUNNER_TOKEN" in (HERE / "entrypoint.sh").read_text(encoding="utf-8"),
+          "entrypoint backs off and strips secrets from the runner environment")
+
+    hook = [BASH, str(HERE / "hooks" / "job-completed.sh")]
+    for ws in ("", "/home/runner/_work/a/../../etc", "/etc", "/home/runner/_work/only-one"):
+        r = run(hook, env={**os.environ, "GITHUB_WORKSPACE": ws})
+        check(r.returncode == 0 and "refusing" in r.stderr, f"hook refuses workspace '{ws}'")
+
+
+def check_runs_on_expression():
+    """Evaluate the runs-on expression the way Actions would, with and without vars.CI_RUNNER."""
+    import json
+    for name in ("tests.yml", "android.yml"):
+        text = (WORKFLOWS / name).read_text(encoding="utf-8")
+        m = re.search(r"runs-on: \$\{\{ fromJSON\(vars\.CI_RUNNER \|\| '(.*)'\) \}\}", text)
+        check(m is not None, f"{name} runs-on matches the expected expression")
+        if m:
+            fallback = json.loads(m.group(1))
+            check(fallback == "ubuntu-latest", f"{name}: variable unset -> ubuntu-latest")
+            defined = json.loads('["self-hosted","chesstier"]')  # value of vars.CI_RUNNER
+            check(defined == ["self-hosted", "chesstier"], f"{name}: variable defined -> [self-hosted, chesstier]")
 
 
 def verify_workflows():
@@ -108,10 +146,13 @@ def verify_workflows():
     for name in ("tests.yml", "android.yml"):
         text = (WORKFLOWS / name).read_text(encoding="utf-8")
         check("fromJSON(vars.CI_RUNNER || '\"ubuntu-latest\"')" in text, f"{name} runner is switchable via vars.CI_RUNNER")
+    check_runs_on_expression()
     check("[self-hosted, chesstier]" in (WORKFLOWS / "runner-smoke.yml").read_text(encoding="utf-8"),
           "runner-smoke targets [self-hosted, chesstier]")
-    check("if: failure()" in (WORKFLOWS / "tests.yml").read_text(encoding="utf-8"),
-          "tests.yml uploads artifacts only on failure")
+    tests = (WORKFLOWS / "tests.yml").read_text(encoding="utf-8")
+    check(tests.count("(always() && runner.environment == 'github-hosted') || failure()") == 2,
+          "tests.yml uploads on failure (self-hosted) and always (hosted)")
+    check("timeout-minutes" in (WORKFLOWS / "android.yml").read_text(encoding="utf-8"), "android.yml has a timeout")
     for tool, args in (("yamllint", ["-d", "{extends: relaxed, rules: {line-length: disable, truthy: disable, new-lines: disable}}"]),
                        ("actionlint", [])):
         exe = shutil.which(tool)

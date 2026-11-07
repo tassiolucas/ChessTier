@@ -9,10 +9,16 @@
 #   RUNNER_LABELS       default: chesstier
 #   UNREGISTER_ON_STOP  true|false; default true when GITHUB_PAT is set, else false
 #                       (a one-hour token is usually expired by the time the container stops)
+#   RUNNER_CONFIG_DIR   volume where .runner/.credentials are kept so a recreated container
+#                       reuses its registration (default /home/runner/runner-config)
+#   BACKOFF_SECONDS    sleep before exiting on a missing registration (default 300; avoids a restart loop)
 # Flags: --dry-run  print what would happen (token masked) and exit without touching anything.
 set -euo pipefail
 
 RUNNER_DIR="${RUNNER_DIR:-/home/runner/actions-runner}"
+RUNNER_CONFIG_DIR="${RUNNER_CONFIG_DIR:-/home/runner/runner-config}"
+BACKOFF_SECONDS="${BACKOFF_SECONDS:-300}"
+PERSISTED_FILES=(.runner .credentials .credentials_rsaparams)
 RUNNER_NAME="${RUNNER_NAME:-chesstier-runner}"
 RUNNER_LABELS="${RUNNER_LABELS:-chesstier}"
 RUNNER_REPO_URL="${RUNNER_REPO_URL:-}"
@@ -30,11 +36,33 @@ repo_slug() { # https://github.com/owner/repo -> owner/repo
   echo "${slug%/}"
 }
 
+is_registered() { [ -f "$RUNNER_DIR/.runner" ] || [ -f "$RUNNER_CONFIG_DIR/.runner" ]; }
+
+restore_config() { # volume -> runner dir (after a container recreate)
+  [ -f "$RUNNER_CONFIG_DIR/.runner" ] || return 0
+  for f in "${PERSISTED_FILES[@]}"; do
+    [ -f "$RUNNER_CONFIG_DIR/$f" ] && cp -p "$RUNNER_CONFIG_DIR/$f" "$RUNNER_DIR/$f"
+  done
+  log "restored stored registration from $RUNNER_CONFIG_DIR"
+}
+
+persist_config() { # runner dir -> volume
+  mkdir -p "$RUNNER_CONFIG_DIR"
+  for f in "${PERSISTED_FILES[@]}"; do
+    [ -f "$RUNNER_DIR/$f" ] && cp -p "$RUNNER_DIR/$f" "$RUNNER_CONFIG_DIR/$f"
+  done
+  chmod 600 "$RUNNER_CONFIG_DIR"/.[cr]* 2>/dev/null || true
+}
+
 validate() {
   [ -n "$RUNNER_REPO_URL" ] || die "RUNNER_REPO_URL is required"
   case "$RUNNER_REPO_URL" in https://github.com/*/*) ;; *) die "RUNNER_REPO_URL must look like https://github.com/owner/repo" ;; esac
-  if [ ! -f "$RUNNER_DIR/.runner" ] && [ -z "$RUNNER_TOKEN" ] && [ -z "$GITHUB_PAT" ]; then
-    die "not registered yet: set RUNNER_TOKEN (registration token) or GITHUB_PAT"
+  if ! is_registered && [ -z "$RUNNER_TOKEN" ] && [ -z "$GITHUB_PAT" ]; then
+    if $DRY_RUN; then die "not registered and no RUNNER_TOKEN/GITHUB_PAT"; fi
+    echo "[entrypoint] ERROR: no stored registration in $RUNNER_CONFIG_DIR and no RUNNER_TOKEN/GITHUB_PAT set." >&2
+    echo "[entrypoint] Generate a registration token (Settings > Actions > Runners > New self-hosted runner), put it in the template and Apply. Sleeping ${BACKOFF_SECONDS}s before exit to avoid a restart loop." >&2
+    sleep "$BACKOFF_SECONDS"
+    exit 1
   fi
   if [ -z "$UNREGISTER_ON_STOP" ]; then
     if [ -n "$GITHUB_PAT" ]; then UNREGISTER_ON_STOP=true; else UNREGISTER_ON_STOP=false; fi
@@ -42,31 +70,50 @@ validate() {
 }
 
 fresh_token() { # $1 = registration-token | remove-token
-  if [ -n "$GITHUB_PAT" ]; then
-    curl -fsS -X POST -H "Authorization: Bearer $GITHUB_PAT" -H "Accept: application/vnd.github+json" \
-      "https://api.github.com/repos/$(repo_slug)/actions/runners/$1" | jq -r .token
-  else
+  if [ -z "$GITHUB_PAT" ]; then
     echo "$RUNNER_TOKEN"
+    return
   fi
+  local response token
+  response=$(curl -fsS -X POST -H "Authorization: Bearer $GITHUB_PAT" -H "Accept: application/vnd.github+json"     "https://api.github.com/repos/$(repo_slug)/actions/runners/$1")     || { echo "[entrypoint] ERROR: could not fetch a $1 from GitHub (check GITHUB_PAT scope and network)" >&2; return 1; }
+  token=$(jq -r '.token // empty' <<<"$response")
+  [ -n "$token" ] || { echo "[entrypoint] ERROR: GitHub returned no $1" >&2; return 1; }
+  echo "$token"
 }
 
 register() {
+  restore_config
   if [ -f "$RUNNER_DIR/.runner" ]; then
-    log "already registered (restart): skipping config"
+    log "already registered: skipping config"
     return
   fi
   log "registering '$RUNNER_NAME' with labels '$RUNNER_LABELS' on $RUNNER_REPO_URL"
-  "$RUNNER_DIR/config.sh" --unattended --replace --url "$RUNNER_REPO_URL" \
-    --token "$(fresh_token registration-token)" --name "$RUNNER_NAME" \
-    --labels "$RUNNER_LABELS" --work "${RUNNER_WORKDIR:-/home/runner/_work}"
+  local token
+  token=$(fresh_token registration-token) || exit 1
+  "$RUNNER_DIR/config.sh" --unattended --replace --url "$RUNNER_REPO_URL"     --token "$token" --name "$RUNNER_NAME"     --labels "$RUNNER_LABELS" --work "${RUNNER_WORKDIR:-/home/runner/_work}"
+  persist_config
 }
 
 unregister() {
   [ "$UNREGISTER_ON_STOP" = "true" ] || { log "keeping registration (UNREGISTER_ON_STOP=false)"; return 0; }
   [ -f "$RUNNER_DIR/.runner" ] || return 0
   log "removing runner registration"
-  "$RUNNER_DIR/config.sh" remove --token "$(fresh_token remove-token)" \
-    || log "WARN: unregister failed; remove it in Settings > Actions > Runners"
+  local token
+  if token=$(fresh_token remove-token) && "$RUNNER_DIR/config.sh" remove --token "$token"; then
+    rm -f "${PERSISTED_FILES[@]/#/$RUNNER_CONFIG_DIR/}"
+  else
+    log "WARN: unregister failed; remove it in Settings > Actions > Runners"
+  fi
+}
+
+start_display() { # Xvfb for desktopTest; clear stale locks left by a docker restart
+  rm -f /tmp/.X99-lock /tmp/.X11-unix/X99
+  Xvfb :99 -screen 0 1280x1024x24 >/dev/null 2>&1 &
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    [ -S /tmp/.X11-unix/X99 ] && { log "Xvfb up on :99"; return; }
+    sleep 0.5
+  done
+  die "Xvfb did not start on :99"
 }
 
 validate
@@ -81,10 +128,10 @@ fi
 mkdir -p "${RUNNER_WORKDIR:-/home/runner/_work}" "${CI_ARTIFACTS_DIR:-/artifacts}"
 register
 
-# Headless display for desktopTest (Skia/AWT).
-Xvfb :99 -screen 0 1280x1024x24 >/dev/null 2>&1 &
+start_display
 
-"$RUNNER_DIR/run.sh" &
+# Jobs must not see the registration token or PAT: drop them from the runner's environment.
+env -u GITHUB_PAT -u RUNNER_TOKEN "$RUNNER_DIR/run.sh" &
 child=$!
 trap 'kill -TERM "$child" 2>/dev/null || true; wait "$child" 2>/dev/null || true; unregister; exit 0' TERM INT
 status=0

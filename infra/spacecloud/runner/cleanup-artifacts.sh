@@ -11,7 +11,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) DRY_RUN=true ;;
     --days) DAYS="${2:?--days needs a value}"; shift ;;
-    --dir) DIR="${2:?--dir needs a value}"; shift ;;
+    --dir) DIR="${2-}"; shift ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
   shift
@@ -19,7 +19,11 @@ done
 
 case "$DAYS" in ''|*[!0-9]*) echo "--days must be a positive integer" >&2; exit 2 ;; esac
 [ "$DAYS" -ge 1 ] || { echo "--days must be >= 1" >&2; exit 2; }
-case "$DIR" in /|/mnt|/mnt/cache|/mnt/user|/mnt/cache/appdata) echo "refusing unsafe dir: $DIR" >&2; exit 2 ;; esac
+case "$DIR" in
+  *..*) echo "refusing dir with '..': $DIR" >&2; exit 2 ;;
+  */artifacts) ;;
+  *) echo "refusing dir not ending in /artifacts: $DIR" >&2; exit 2 ;;
+esac
 [ -d "$DIR" ] || { echo "artifacts dir not found: $DIR (nothing to do)"; exit 0; }
 
 count=0

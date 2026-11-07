@@ -1,6 +1,6 @@
 name: Android APK
 
-# Repositório público: Actions não consome a cota do GitHub Free.
+# Roda no runner self-hosted (vars.CI_RUNNER) ou, sem a variável, no GitHub-hosted.
 on:
   push:
     branches: [main]
@@ -14,6 +14,7 @@ jobs:
     # Runner: repository variable CI_RUNNER, e.g. ["self-hosted","chesstier"].
     # Unset or deleted = GitHub-hosted (rollback without a commit).
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
