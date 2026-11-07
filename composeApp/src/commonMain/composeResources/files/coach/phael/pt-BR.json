@@ -810,6 +810,40 @@
         "@warm Segue assim, {nome}. Um lance de cada vez, sempre com plano."
       ]
     },
+    "EXPLAIN_WHY": {
+      "REPLY_CAPTURE": [
+        "Esse lance deixa {reply} pegar {target} em {target_casa}.",
+        "Agora {reply} leva {target} em {target_casa}. Antes de mover, vale perguntar o que fica sem defesa.",
+        "Olha só: {reply} captura {target} em {target_casa}. Peça solta é convite.",
+        "@funny Presente aceito: {reply} leva {target} em {target_casa}.",
+        "Com esse lance, {nome}, {reply} pode levar {target} em {target_casa}."
+      ],
+      "REPLY_CHECKMATE": [
+        "Isso deixa {reply} dar mate em {reply_casa}.",
+        "Agora {reply} vai a {reply_casa} e é xeque-mate. Rei seguro vem antes de qualquer plano.",
+        "Olha o perigo: {reply} em {reply_casa} dá mate.",
+        "@warm Cuidado, {nome}: {reply} em {reply_casa} acaba o jogo."
+      ],
+      "REPLY_FORK": [
+        "Esse lance deixa {reply} ir a {reply_casa} e atacar duas peças de uma vez.",
+        "Agora {reply} vai para {reply_casa} e faz um [[garfo]]. Uma peça só não defende duas.",
+        "Olha o [[garfo]]: {reply} em {reply_casa} ataca duas peças suas.",
+        "@funny Garfo à vista, {nome}: {reply} vai a {reply_casa} e ataca duas peças."
+      ],
+      "BETTER": [
+        "O melhor era {best} para {best_casa}, porque {reason}.",
+        "Tinha coisa melhor: {best} para {best_casa}, que {reason}.",
+        "Eu preferia {best} para {best_casa}, que {reason}.",
+        "@warm Calma, {nome}. Aqui {best} para {best_casa} {reason}.",
+        "Compara: {best} para {best_casa} {reason}; o seu lance não faz isso."
+      ],
+      "_": [
+        "Esse lance dá ao adversário uma resposta forte.",
+        "Tinha uma ideia melhor nessa posição, {nome}.",
+        "Isso abre uma brecha pra o adversário aproveitar.",
+        "Olha a resposta do adversário: ela pune esse lance."
+      ]
+    },
     "TIER_UP": {
       "_": [
         "@warm Você subiu de nível: agora é {titulo}! Merecido, o jeito de jogar mudou.",
