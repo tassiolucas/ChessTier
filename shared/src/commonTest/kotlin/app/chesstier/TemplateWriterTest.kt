@@ -118,7 +118,7 @@ class PhraseBankParseTest {
     @Test
     fun validatorCatchesUnknownSlotsAndLongPhrases() {
         val b = bank(
-            """{"coach":"x","frases":{"BANTER":{"_":["Oi {inexistente}.","Uma frase muito mais comprida do que o limite permite para uma fala curta do coach no tabuleiro agora.","Marca [[aberta."]}}}""",
+            """{"coach":"x","frases":{"BANTER":{"_":["Oi {inexistente}.","palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra.", "Uma fala instrutiva de vinte palavras ou mais, que explica o porquê do lance, o plano por trás dele e o que isso lembra num final clássico.","Marca [[aberta."]}}}""",
         )
         val problems = PhraseBankValidator.validate(b, required = listOf(Intent.BANTER to "_", Intent.TAKEBACK to "_"))
         assertTrue(problems.any { "inexistente" in it }, problems.toString())
