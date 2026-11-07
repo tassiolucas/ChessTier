@@ -52,6 +52,44 @@ python tools/voice-gen/choose_voice.py 5
 Isso grava `tools/voice-gen/phael-voice.json` (voice id, modelo, parâmetros, data; sem segredo).
 Comente a escolha também na issue #91.
 
+## Pipeline do pacote de falas (`generate_pack.py`, issue #92)
+
+Gera o áudio das falas de uma coach, só o que falta, com custo conhecido antes de gastar.
+
+```powershell
+python tools/voice-gen/generate_pack.py phael --dry-run              # conta falas e caracteres (sem chave, sem API)
+python tools/voice-gen/generate_pack.py phael --yes --limit 10       # gera 10 de verdade (precisa de ELEVENLABS_API_KEY)
+python tools/voice-gen/generate_pack.py phael --yes                  # gera o que falta
+```
+
+Opções: `--only INTENT` (ex.: `START`), `--limit N`, `--voice-version N` (padrão 1), `--out DIR`,
+`--voice-id` e `--model` (sobrescrevem o `phael-voice.json`; obrigatórios no modo real se o arquivo ainda não existir).
+
+**O que entra no pacote** (fase 1 da #95): (a) falas sem nenhum slot; (b) falas cujo único slot é `{nome}` como
+vocativo, na versão renderizada sem nome. Falas com peça, casa, título, `{g:A|B}` ou com o nome no meio da frase
+ficam fora (viram TTS da plataforma).
+
+**Texto falado = texto do app sem nome cadastrado.** Port fiel do Kotlin (`voice_text.py`):
+1. tira as marcas `@warm`/`@dry`/`@funny`/`@stern`;
+2. vocativo: remove `\s*,\s*{nome}` (fim) e `{nome}\s*,\s*` (começo); se ainda sobrar `{nome}`, a fala sai do pacote;
+3. `render`: colapsa espaços, `trim` e maiúscula no início e após `.`, `!`, `?`, `…` (`capitalizeSentences`);
+4. `cleanForSpeech`: `[[termo]]`/`[[termo|alt]]` vira `termo`, remove markdown (`* _ # ~` e crase), emoji e
+   símbolos decorativos (setas, dingbats etc.) e colapsa espaços.
+
+Se `TemplateWriter`/`cleanForSpeech` mudarem, atualize `voice_text.py` e os vetores de `tests/test_voice_text.py`.
+
+**Saída** em `out_pack/<coachId>/<voiceVersion>/` (ignorada pelo git):
+- `<hash>.mp3`, com `hash = sha256("<coachId>|<voiceVersion>|<texto limpo>")`; mono, 24 kHz, 96 kbps, filtro do projeto;
+- `manifest.json` (schema 1): cabeçalho `schema`, `coachId`, `voiceVersion`, `generatedAt` e `lines` por hash
+  (`text`, `intent`, `key`, `kind` = `no_slot`/`vocative_free`, `durationMs`, `bytes`, `model`, `createdAt`).
+
+**Garantias**: gera só o que não está no manifest com MP3 íntegro (mesmo tamanho); mudar uma fala regera só ela;
+mudar `--voice-version` regera tudo numa pasta nova (trocar voz ou modelo também exige subir a versão). O manifest
+é gravado de forma atômica a cada fala: uma interrupção não perde nem corrompe o que já existe, e rodar de novo
+continua de onde parou. Falhas de rede e HTTP 5xx têm até 3 tentativas com espera; HTTP 401/402/429 (chave, créditos
+ou limite) param a execução com mensagem clara (código de saída 3). Falas removidas do banco continuam no manifest
+(ele só cresce); apague a pasta da versão para limpar. A chave nunca é impressa nem gravada.
+
 ## Testes
 
 ```powershell
