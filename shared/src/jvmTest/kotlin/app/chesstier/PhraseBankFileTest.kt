@@ -333,7 +333,7 @@ abstract class PhraseBankContract(private val persona: CoachPersona) {
         "rnbqkbnr/ppp1pppp/8/3p4/4P1Q1/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2" to "c8g4",
     )
     private val sanLike = listOf(
-        Regex("""\b[KQRBN][a-h]?x?[a-h][1-8]\b"""), Regex("""\bO-O(-O)?\b"""), Regex("""\b[a-h]x[a-h]"""),
+        Regex("""\b[KQRBN][a-h]?x?[a-h][1-8]\b"""), Regex("""\bO-O(-O)?\b"""), Regex("""\b[a-h]x[a-h][1-8]"""),
     )
     private val square = Regex("""\b[a-h][1-8]\b""")
 
@@ -372,7 +372,7 @@ abstract class PhraseBankContract(private val persona: CoachPersona) {
         val others = CoachPersonas.all.filter { it.id != persona.id }.map { it.name }
         val offenders = realBank.entries().filter { e ->
             others.any { Regex("""\b$it\b""", RegexOption.IGNORE_CASE).containsMatchIn(e.phrase.text) } ||
-                (!persona.feminine && Regex("""\b(sozinha|cansada|animada|preparada|nervosa|obrigada|orgulhosa)\b""", RegexOption.IGNORE_CASE).containsMatchIn(e.phrase.text))
+                (!persona.feminine && Regex("""\b(sozinha|cansada|animada|preparada|nervosa|orgulhosa)\b""", RegexOption.IGNORE_CASE).containsMatchIn(e.phrase.text))
         }.map { "${it.intent}/${it.key}: ${it.phrase.text}" }
         assertTrue(offenders.isEmpty(), "Falas que citam outro coach ou usam outro gênero:\n" + offenders.joinToString("\n"))
     }

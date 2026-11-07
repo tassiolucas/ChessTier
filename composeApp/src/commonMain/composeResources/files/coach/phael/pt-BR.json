@@ -147,7 +147,7 @@
         "Peça mal colocada é o problema mais comum. Quando uma delas tá pior, a gente melhora ela.",
         "Calma, e olha o conjunto. Quem joga com plano usa as peças juntas, não uma de cada vez.",
         "Esse lance prepara outro. Pensar duas jogadas à frente muda o nível da partida.",
-        "@warm Gostei da ideia, {nome}. Lance tranquilo, só que bem pensado."
+        "@warm Gostei da ideia, {nome}. Jogada tranquila, só que bem pensada."
       ],
       "DEVELOPS_MINOR": [
         "Boa, {nome}. {seu_peca} entra no jogo. Peça menor em campo cedo é meio caminho andado.",
@@ -347,7 +347,7 @@
         "Lance de posição. A ideia é preparar o próximo, não ganhar nada agora.",
         "Quero uma peça mais ativa, {nome}. Peça parada não faz nada por ninguém.",
         "Esse lance cuida de um ponto fraco meu. Sempre bom arrumar antes de o outro lado achar.",
-        "@funny Parece tranquilo, né? Cuidado com lance tranquilo."
+        "@funny Parece tranquilo, né? Cuidado com jogada tranquila."
       ],
       "DEVELOPS_MINOR": [
         "Desenvolvo {meu_peca} pra entrar no jogo. Peça menor em campo cedo dá opções.",
