@@ -120,6 +120,23 @@ class DryRunTest(unittest.TestCase):
         self.assertNotIn("Traceback", err.getvalue())
 
 
+class CoachIdRuleTest(unittest.TestCase):
+    def reject(self, coach_id):
+        out, err = io.StringIO(), io.StringIO()
+        code = gp.main([coach_id, "--dry-run"], env={}, out=out, err=err)
+        self.assertEqual(code, 2, coach_id)
+        self.assertIn("coachId inválido", err.getvalue())
+        self.assertNotIn("Traceback", err.getvalue())
+
+    def test_rejects_ids_outside_lowercase_alnum_dash(self):
+        for bad in ["Lia", "a_b", "a/b", "..", "a b", "lía", "a.b", "x*", "lia\n"]:
+            self.reject(bad)
+
+    def test_accepts_valid_ids(self):
+        for good in ["lia", "phael", "coach-2", "a1"]:
+            self.assertTrue(gp.COACH_ID_PATTERN.fullmatch(good), good)
+
+
 class GenerationTest(unittest.TestCase):
     def test_generates_files_and_manifest(self):
         env, client = Env(self), FakeClient()
