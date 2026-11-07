@@ -20,9 +20,12 @@ class CenariosRevisaoTest {
         esperar("revisão pronta", timeoutMs = 15_000) { facade.lastReview.value != null }
         val revisao = facade.lastReview.value!!
         nota("resumo: ${revisao.summary}")
-        nota("momentos: ${revisao.moments.joinToString { "${it.ply}. ${it.san} ${it.quality}" }}")
+        nota("momentos: ${revisao.moments.joinToString { "${it.label} ${it.quality}" }}")
         conferir("o lance decisivo (g4??) está entre os momentos-chave") { revisao.moments.any { it.san == "g4" && it.byPlayer } }
         conferir("o resumo cita g4") { "g4" in revisao.summary }
+        conferir("a revisão numera o g4 como 2. g4 (o diretor e a linha do tempo usam o mesmo formatador)") {
+            revisao.moments.first { it.san == "g4" }.label == "2. g4"
+        }
         print("fim-com-resumo")
         conferir("abre a revisão") { facade.openReview() }
         esperar("revisão no primeiro momento") { facade.review.value?.index == 0 }

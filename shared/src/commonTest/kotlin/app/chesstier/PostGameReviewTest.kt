@@ -109,6 +109,12 @@ class KeyMomentPickerTest {
         assertTrue(moments.any { it.byPlayer }, "falta lance do jogador: ${moments.map { it.ply }}")
         assertTrue(moments.any { !it.byPlayer }, "falta lance do oponente: ${moments.map { it.ply }}")
         assertEquals(listOf(3, 4), moments.map { it.ply }, "o maior lance de cada lado, em ordem de jogo")
+        // Mesmo formatador do diretor e da linha do tempo: número do lance, não do meio-lance.
+        assertEquals(listOf("2. g4", "2...Qh4#"), moments.map { it.label })
+        assertEquals("2. g4", KeyMomentPicker.specFor(moments[0]).facts["lance"])
+        assertEquals("2...Qh4#", KeyMomentPicker.specFor(moments[1]).facts["lance"])
+        assertTrue(short[2].summary().startsWith("2. g4 "), short[2].summary())
+        assertTrue(short[3].summary().startsWith("2...Qh4# "), short[3].summary())
     }
 
     @Test

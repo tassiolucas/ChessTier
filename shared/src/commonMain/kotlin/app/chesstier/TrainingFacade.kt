@@ -396,7 +396,7 @@ class TrainingFacade(
             .onFailure { logError("Falha nos detectores", it) }
             .getOrNull() ?: return
         _insights.update { current -> (current.filter { it.ply != insight.ply } + insight).sortedBy { it.ply } }
-        logInfo("Conceitos ${insight.ply}. ${insight.san}: ${insight.concepts.joinToString { it.concept.id }}" +
+        logInfo("Conceitos ${app.chesstier.chess.MoveNotation.label(insight.ply, insight.san)}: ${insight.concepts.joinToString { it.concept.id }}" +
             (if (insight.missed.isNotEmpty()) " | faltou: ${insight.missed.joinToString { it.concept.id }}" else ""))
         (moveInsight as MutableSharedFlow).emit(insight)
         // O diretor fala do lance mais novo; análises que chegam atrasadas (retomada, fila) não viram fala fora de ordem.
@@ -419,7 +419,7 @@ class TrainingFacade(
             .getOrNull() ?: return
         // De propósito: uma análise que chegar depois deste comentário não gera nova fala nem selo (lastSpokenPly já cobre o lance).
         lastSpokenPly = ply
-        logInfo("Sem análise do lance $ply. ${insight.san}: coach comenta só pelo lance")
+        logInfo("Sem análise do lance ${app.chesstier.chess.MoveNotation.label(ply, insight.san)}: coach comenta só pelo lance")
         direct(insight, analysed = false)
     }
 

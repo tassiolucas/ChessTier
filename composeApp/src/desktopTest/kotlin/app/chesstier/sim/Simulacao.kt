@@ -289,14 +289,14 @@ class Simulacao internal constructor(
         observadores.launch(start = CoroutineStart.UNDISPATCHED) {
             f.utterances.collect { u ->
                 _falas += u
-                val lance = u.insight?.let { "${it.ply}. ${it.san} " }.orEmpty()
+                val lance = u.insight?.let { "${app.chesstier.chess.MoveNotation.label(it.ply, it.san)} " }.orEmpty()
                 registrar("diretor", "$lance${u.intent}${u.focus?.let { " · ${it.concept.id}" }.orEmpty()}${if (u.addressByName) " · pelo nome" else ""}")
             }
         }
         observadores.launch(start = CoroutineStart.UNDISPATCHED) {
             f.badges.collect { b ->
                 _selos += b
-                registrar("selo", "${b.ply}. ${b.conceptId} em ${b.square}${if (b.firstTime) " (primeira vez)" else ""}")
+                registrar("selo", "${app.chesstier.chess.MoveNotation.prefix(b.ply)}${b.conceptId} em ${b.square}${if (b.firstTime) " (primeira vez)" else ""}")
             }
         }
         observarEstado(f.gameOver) { fim -> fim?.let { registrar("fim", listOfNotNull(it.result, it.reason).joinToString(" · ")) } }
