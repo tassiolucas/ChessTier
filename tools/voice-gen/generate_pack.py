@@ -15,6 +15,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -294,13 +295,17 @@ def default_bank_path(coach_id: str) -> Path:
     return REPO_ROOT / "composeApp/src/commonMain/composeResources/files/coach" / coach_id / "pt-BR.json"
 
 
+COACH_ID_PATTERN = re.compile(r"[a-z0-9-]+")
+
+
 def validate_args(args: argparse.Namespace) -> None:
     if args.limit is not None and args.limit < 1:
         raise SpikeError("--limit precisa ser maior que zero.")
     if args.voice_version < 1:
         raise SpikeError("--voice-version precisa ser maior que zero.")
-    if not args.coach_id.replace("-", "").replace("_", "").isalnum():
-        raise SpikeError("coachId inválido (use letras, números, '-' ou '_').")
+    if not COACH_ID_PATTERN.fullmatch(args.coach_id):
+        raise SpikeError(f"coachId inválido: '{args.coach_id}'. Use só letras minúsculas, números e '-' "
+                         "(mesma regra do Worker e do publish_pack.py).")
 
 
 def main(argv: Optional[list[str]] = None, env: Optional[dict] = None,

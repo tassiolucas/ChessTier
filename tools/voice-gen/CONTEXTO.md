@@ -15,6 +15,7 @@ Regra do Tássio: tudo que for pesado de processamento roda aqui no PC local, n�
 - Formato final: **MP3 mono, 24 kHz, 96 kbps** (64 kbps gerava estridência), com tratamento suave:
   `highpass=f=70,equalizer=f=3500:t=q:w=1.2:g=-3,deesser=i=0.4,highshelf=f=7000:g=-5,lowpass=f=10000,loudnorm=I=-19:TP=-3:LRA=11`
 - Nome do arquivo = hash do conteúdo (coachId|voiceVersion|texto) + `manifest.json` versionado (ver issues).
+- `coachId` só aceita `^[a-z0-9-]+$` (mesma regra do Worker e do `publish_pack.py`; `generate_pack.py` rejeita o resto).
 - **Voz desejada**: garoto de ~19 anos, **masculino**, mineiro de BH, confiante, simpático, calmo e paciente,
   casual como amigo, voz clara com leve rouquidão, **não pode soar robótica nem estridente, nem sotaque de Portugal**.
 - Texto **coloquial** ajuda muito ("Ih, Tássio...", "tá", "pra", "né", "pô").
