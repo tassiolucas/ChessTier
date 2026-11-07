@@ -66,6 +66,18 @@ private fun insightWith(ply: Int, isPlayer: Boolean, quality: MoveQuality, conce
 
 private fun hit(c: Concept) = ConceptHit(c, listOf("f3", "d5", "e7"), piecesFor(c), detail = detailFor(c))
 
+/** Uma razão típica para cada chave de EXPLAIN_WHY (a chave "_" não tem razão). */
+private fun whyFor(key: String): app.chesstier.coach.explain.MoveExplanation? {
+    val ref = { p: PieceType, from: String, to: String -> app.chesstier.coach.explain.MoveRef(p, from, to) }
+    return when (key) {
+        "REPLY_CAPTURE" -> app.chesstier.coach.explain.MoveExplanation.AllowsReply(ref(PieceType.BISHOP, "b1", "e4"), PieceType.PAWN, null)
+        "REPLY_CHECKMATE" -> app.chesstier.coach.explain.MoveExplanation.AllowsReply(ref(PieceType.QUEEN, "h5", "f7"), null, Concept.CHECKMATE)
+        "REPLY_FORK" -> app.chesstier.coach.explain.MoveExplanation.AllowsReply(ref(PieceType.KNIGHT, "b5", "c7"), null, Concept.FORK)
+        "BETTER" -> app.chesstier.coach.explain.MoveExplanation.BetterWas(ref(PieceType.KNIGHT, "b1", "c3"), Concept.DEVELOPS_MINOR)
+        else -> null
+    }
+}
+
 /** Um [UtteranceSpec] típico para (intent, chave) do banco. */
 private fun specFor(intent: Intent, key: String, tone: Tone, name: Boolean): UtteranceSpec {
     val concept = Concept.entries.firstOrNull { it.name == key }
@@ -84,6 +96,7 @@ private fun specFor(intent: Intent, key: String, tone: Tone, name: Boolean): Utt
         emptyMap()
     }
     return UtteranceSpec(
+        why = if (intent == Intent.EXPLAIN_WHY) whyFor(key) else null,
         intent = intent,
         insight = insightWith(9, intent !in setOf(Intent.OPPONENT_INTENT, Intent.OPPONENT_THREAT, Intent.OPPONENT_SLIP), MoveQuality.GOOD, listOfNotNull(focus)),
         focus = focus,

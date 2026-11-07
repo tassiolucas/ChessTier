@@ -242,6 +242,23 @@ class FacadeTeachingTest {
     }
 
     @Test
+    fun teachDowngradedByNeverModeFallsBackToExplainWhy() = runTest {
+        val basic = BasicCoachWriter()
+        val intents = mutableListOf<Pair<Intent, Boolean>>()
+        val writer = CoachWriter { spec, ctx -> intents += spec.intent to (spec.why != null); basic.write(spec, ctx) }
+        val facade = TrainingFacade(
+            random = Random(1), board = MockChessnutBoard(), engine = TeachEngine("d7d5", "c8g4"), analyst = quietMistakeAnalyst,
+            writer = writer, decisionTimeoutMs = 60_000,
+        )
+        facade.setTeachMode(TeachMode.BLUNDERS) // not a blunder: the director still picks TEACH, the facade downgrades it
+        blunderPosition(facade)
+        real { facade.simulateUci("a2a3") }
+        assertNull(facade.teaching.value)
+        assertFalse(intents.any { it.first == Intent.TEACH }, "teaching is off: $intents")
+        assertTrue(intents.any { it.first == Intent.EXPLAIN_WHY && it.second }, "downgrade keeps the reason: $intents")
+    }
+
+    @Test
     fun blundersModeSkipsTheMomentForANonBlunder() = runTest {
         val engine = TeachEngine("d7d5", "c8g4")
         val facade = quietMistakeFacade(TeachMode.BLUNDERS, engine)

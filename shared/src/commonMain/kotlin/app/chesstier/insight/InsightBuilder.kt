@@ -17,7 +17,7 @@ object InsightBuilder {
         } else {
             null
         }
-        return build(
+        val insight = build(
             fenBefore = analysis.fenBefore,
             uci = analysis.uci,
             isPlayer = isPlayer,
@@ -27,6 +27,7 @@ object InsightBuilder {
             ply = analysis.ply,
             refutation = refutation,
         )
+        return insight.copy(explanations = app.chesstier.coach.explain.ExplanationBuilder.build(analysis))
     }
 
     fun build(
