@@ -851,6 +851,104 @@
         "@funny Agora você é {titulo}. Respeito, {nome}!",
         "@warm Promoção! Agora seu nível é {titulo}."
       ]
+    },
+    "REVIEW_RESULT": {
+      "vitoria": [
+        "Vitória sua {motivo}. Parabéns!",
+        "@warm Você venceu, {nome}. Foi merecido.",
+        "@funny Eu perdi {motivo}. Ainda estou processando.",
+        "Você ganhou. Vamos ver os lances que decidiram."
+      ],
+      "derrota": [
+        "Dessa vez a partida foi minha {motivo}.",
+        "@warm Eu ganhei {motivo}, mas teve lance bom seu.",
+        "Fim de jogo, eu venci. Vamos ver onde virou.",
+        "@warm Perder ensina, {nome}. Veja o que decidiu."
+      ],
+      "empate": [
+        "Empate {motivo}.",
+        "@warm Dividimos o ponto, {nome}. Foi uma partida dura.",
+        "Ninguém cedeu, empate. Vamos ver os lances decisivos."
+      ],
+      "fim": [
+        "Partida encerrada. Vamos rever o que importa.",
+        "Terminou. Vamos ver os lances principais.",
+        "@warm Pronto, acabou. Veja o que aconteceu."
+      ]
+    },
+    "REVIEW_BEST": {
+      "_": [
+        "Seu melhor momento foi {lance}.",
+        "@warm O que mais gostei foi {lance}. Bela virada.",
+        "@funny {lance} foi lance de craque, {nome}.",
+        "Guarde {lance}. Foi seu melhor lance."
+      ]
+    },
+    "REVIEW_TURNING": {
+      "player": [
+        "O lance que mudou a partida foi {lance}.",
+        "@warm A virada contra você veio em {lance}. Vale estudar.",
+        "Tudo mudou em {lance}, {nome}.",
+        "Foi em {lance} que a partida escapou."
+      ],
+      "opponent": [
+        "A partida mudou com o meu {lance}.",
+        "@funny Meu {lance} decidiu tudo. Cuidado comigo.",
+        "Foi meu {lance} que virou o jogo.",
+        "@warm Meu {lance} apertou você. Dá para evitar."
+      ]
+    },
+    "REVIEW_FOCUS": {
+      "_": [
+        "Para a próxima, foco em {conceito}.",
+        "@warm Na próxima, preste atenção em {conceito}.",
+        "Tarefa de casa: {conceito}. Pense nisso a cada lance.",
+        "Treine o olhar para {conceito}, {nome}."
+      ]
+    },
+    "REVIEW_MOMENT": {
+      "player_gain": [
+        "@warm Em {lance} você acertou em cheio. Daí a partida virou.",
+        "Olha {lance}: foi aqui que você tomou a frente.",
+        "@funny Você me surpreendeu em {lance}, {nome}. Doeu, mas foi bonito.",
+        "Aqui, {lance}, você achou: {conceito}. Foi a virada."
+      ],
+      "player_missed": [
+        "Em {lance} faltou ver: {conceito}. O certo era {melhor}.",
+        "Passou batido em {lance}: {conceito}. Teria ido de {melhor}.",
+        "@warm Calma, {lance} engana. Faltou {conceito}; jogue {melhor}.",
+        "@stern Havia {conceito} na mesa, em {lance}. {melhor} resolvia."
+      ],
+      "player_costly": [
+        "Em {lance} o lance custou caro. {melhor} era melhor.",
+        "@warm Esse {lance} pesou. Com {melhor} você segurava a posição.",
+        "Foi em {lance} que a coisa complicou. Da próxima, {melhor}.",
+        "@stern {lance} custou caro, {nome}. {melhor} resolvia."
+      ],
+      "player_worse": [
+        "Em {lance} a posição piorou bastante.",
+        "@warm {lance} deixou você pior. Acontece, vamos aprender com ele.",
+        "Aqui, em {lance}, a balança pendeu para o meu lado.",
+        "@funny {lance} me deixou muito feliz. Vamos ver por quê, {nome}."
+      ],
+      "opp_slip": [
+        "Eu errei em {lance} e você ganhou terreno.",
+        "@funny Escorreguei em {lance}. Você aproveitou, e fez bem.",
+        "Devia ter jogado {melhor} em {lance}. Você agradece.",
+        "@warm Aqui eu vacilei, em {lance}. Boa chance sua."
+      ],
+      "opp_strong": [
+        "Em {lance} eu achei {conceito}. Foi forte.",
+        "@funny Confesso: {lance} foi um lance bonito meu.",
+        "Aqui, {lance}, eu apertei você. Veja o que mudou.",
+        "@warm {lance} foi meu melhor, {nome}. Fique de olho nesse padrão."
+      ],
+      "_": [
+        "O lance {lance} mudou a partida.",
+        "@warm Vamos ver {lance} com calma.",
+        "Olhe este lance, {lance}. Foi aqui que virou.",
+        "@funny Lembra de {lance}? Eu lembro."
+      ]
     }
   }
 }

@@ -73,6 +73,11 @@ class BasicCoachWriter : CoachWriter {
             Intent.INTRODUCE_KNOWLEDGE -> "Assunto novo para hoje: ${spec.detail ?: concept?.displayName?.lowercase()}."
             Intent.KNOWLEDGE_MASTERED -> "Conhecimento dominado: ${spec.detail ?: concept?.displayName?.lowercase()}!"
             Intent.TIER_UP -> "Você subiu de nível: agora é ${spec.detail}!"
+            Intent.REVIEW_RESULT -> "Partida encerrada."
+            Intent.REVIEW_BEST -> "Seu melhor momento foi ${spec.facts["lance"] ?: "um dos lances-chave"}."
+            Intent.REVIEW_TURNING -> "A partida mudou em ${spec.facts["lance"] ?: "um dos lances-chave"}."
+            Intent.REVIEW_FOCUS -> "Para a próxima, foco em ${spec.facts["conceito"] ?: "jogar com calma"}."
+            Intent.REVIEW_MOMENT -> "Olhe o lance ${spec.facts["lance"] ?: "seguinte"}."
         } ?: return null
         return name + if (name.isNotEmpty()) text.replaceFirstChar { it.lowercase() } else text
     }

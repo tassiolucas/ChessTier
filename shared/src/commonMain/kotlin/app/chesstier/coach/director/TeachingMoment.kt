@@ -6,7 +6,8 @@ import app.chesstier.insight.Concept
 import app.chesstier.insight.MoveInsight
 import app.chesstier.insight.PieceType
 
-enum class ArrowStyle { THREAT, HINT, IDEA }
+/** PLAYED (âmbar) e BEST (verde) são da revisão pós-partida: lance jogado x melhor lance, nunca ambos vermelhos. */
+enum class ArrowStyle { THREAT, HINT, IDEA, PLAYED, BEST }
 
 data class BoardArrow(val from: String, val to: String, val style: ArrowStyle)
 

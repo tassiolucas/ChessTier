@@ -146,7 +146,7 @@ class TemplateWriter(
                 spec.detail?.substringBefore(':')?.takeIf { it in GAME_RESULTS } ?: "fim"
             } else if (spec.intent == Intent.EXPLAIN_WHY) {
                 spec.why?.key ?: PhraseBank.GENERIC
-            } else if (spec.intent == Intent.PHASE_TIP || spec.intent == Intent.PLAIN_COMMENT) {
+            } else if (spec.intent == Intent.PHASE_TIP || spec.intent == Intent.PLAIN_COMMENT || spec.intent in REVIEW_INTENTS) {
                 spec.detail ?: PhraseBank.GENERIC
             } else {
                 spec.focus?.concept?.name ?: PhraseBank.GENERIC
@@ -155,6 +155,11 @@ class TemplateWriter(
         /** Chaves de PHASE_TIP (fase do lance) e PLAIN_COMMENT (tipo do lance), vindas de `UtteranceSpec.detail`. */
         val PHASE_KEYS = listOf("OPENING", "MIDDLEGAME", "ENDGAME")
         val PLAIN_KEYS = listOf("CAPTURE", "CHECK", "CASTLE")
+
+        /** Revisão pós-partida: a chave vem de `UtteranceSpec.detail` (REVIEW_RESULT usa [GAME_RESULTS]). */
+        val REVIEW_INTENTS = setOf(Intent.REVIEW_RESULT, Intent.REVIEW_BEST, Intent.REVIEW_TURNING, Intent.REVIEW_FOCUS, Intent.REVIEW_MOMENT)
+        val REVIEW_MOMENT_KEYS = listOf("player_gain", "player_missed", "player_costly", "player_worse", "opp_slip", "opp_strong")
+        val REVIEW_TURNING_KEYS = listOf("player", "opponent")
 
         /** Chaves de EXPLAIN_WHY: uma por tipo de razão (#61). */
         val WHY_KEYS = app.chesstier.coach.explain.MoveExplanation.KEYS
@@ -179,13 +184,17 @@ class TemplateWriter(
             return capitalizeSentences(filled.replace(Regex("""\s+"""), " ").trim())
         }
 
-        /** Maiúscula no começo do texto e depois de ponto final, exclamação e interrogação. */
+        /**
+         * Maiúscula no começo do texto e depois de ponto final, exclamação e interrogação.
+         * Ponto depois de dígito é número de lance ("5. e4"), não fim de frase: o SAN fica como está.
+         */
         internal fun capitalizeSentences(text: String): String {
             val out = StringBuilder(text.length)
             var start = true
             var prev = ' '
+            var beforePrev = ' '
             for (ch in text) {
-                if (ch == ' ' && prev in ".!?…") start = true
+                if (ch == ' ' && prev in ".!?…" && !beforePrev.isDigit()) start = true
                 if (start && ch.isLetter()) {
                     out.append(ch.uppercaseChar())
                     start = false
@@ -193,6 +202,7 @@ class TemplateWriter(
                     out.append(ch)
                     if (start && ch.isDigit()) start = false
                 }
+                beforePrev = prev
                 prev = ch
             }
             return out.toString()

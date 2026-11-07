@@ -403,6 +403,8 @@ fun ChessBoardView(
                                 app.chesstier.coach.director.ArrowStyle.THREAT -> THREAT_ARROW
                                 app.chesstier.coach.director.ArrowStyle.HINT -> theme.hint
                                 app.chesstier.coach.director.ArrowStyle.IDEA -> IDEA_ARROW
+                                app.chesstier.coach.director.ArrowStyle.PLAYED -> PLAYED_ARROW
+                                app.chesstier.coach.director.ArrowStyle.BEST -> BEST_ARROW
                             }
                             arrow(a, tip, cell, color.copy(alpha = color.alpha * p))
                         }
@@ -516,6 +518,8 @@ private fun screenOf(square: String, flip: Boolean): Pair<Int, Int> {
 
 private val THREAT_ARROW = Color(0xD9B23A2E)
 private val IDEA_ARROW = Color(0x996B5B45)
+private val PLAYED_ARROW = Color(0xD9D98E1F)
+private val BEST_ARROW = Color(0xD92E8B57)
 
 private fun DrawScope.arrow(a: Offset, b: Offset, cell: Float, color: Color) {
     val angle = atan2(b.y - a.y, b.x - a.x)

@@ -30,6 +30,7 @@ internal object SlotSyntax {
     private val PIECE = Regex("""^(seu_|meu_)?peca([23])?(_art)?$""")
     private val FIXED = setOf(
         "nome", "alvos", "seus_alvos", "meus_alvos", "casa", "casa2", "abertura", "lado", "coluna", "titulo",
+        "lance", "melhor", "conceito", "motivo",
         "reply", "reply_casa", "target", "target_casa", "best", "best_casa", "reason",
     )
 
@@ -41,6 +42,7 @@ internal object SlotSyntax {
         name == "alvos" || name == "seus_alvos" || name == "meus_alvos" -> 5
         name == "abertura" || name == "coluna" -> 2
         name == "titulo" -> 4
+        name == "lance" || name == "conceito" || name == "motivo" -> 2
         name == "reply" || name == "target" || name == "best" -> 2
         name == "reply_casa" || name == "target_casa" || name == "best_casa" -> 1
         name == "reason" -> 5
@@ -94,6 +96,8 @@ internal class SlotValues(private val spec: UtteranceSpec, private val ctx: Writ
         "coluna" -> hit?.detail?.takeIf { hit?.concept == Concept.ROOK_OPEN_FILE }
         // Nome do conhecimento ou do tier (#11), vindo do detalhe da fala.
         "titulo" -> spec.detail?.takeIf { spec.intent in TITLE_INTENTS }
+        // Fatos da revisão pós-partida (#48).
+        "lance", "melhor", "conceito", "motivo" -> spec.facts[name]
         // O porquê do lance (#61): quem responde é a coach ("meu bispo"), o alvo é do jogador ("seu peão").
         "reply" -> reply()?.let { Pecas.meu(it.piece) }
         "reply_casa" -> reply()?.to

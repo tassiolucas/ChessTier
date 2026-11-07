@@ -3,6 +3,8 @@ package app.chesstier.review
 import app.chesstier.analysis.MoveAnalysis
 import app.chesstier.analysis.MoveQuality
 import app.chesstier.analysis.Side
+import app.chesstier.coach.director.Intent
+import app.chesstier.coach.director.UtteranceSpec
 import app.chesstier.insight.Concept
 import app.chesstier.insight.MoveInsight
 import kotlinx.serialization.Serializable
@@ -26,8 +28,6 @@ data class KeyMoment(
     val playerWinAfter: Double,
     val conceptIds: List<String> = emptyList(),
     val missedIds: List<String> = emptyList(),
-    /** Fala do coach para este momento. */
-    val line: String = "",
 ) {
     val delta: Double get() = playerWinAfter - playerWinBefore
     val moveNumber: String get() = "${(ply + 1) / 2}${if (ply % 2 == 1) "." else "…"}"
@@ -50,7 +50,9 @@ object KeyMomentPicker {
 
     /**
      * Os [n] lances com maior variação da chance de vitória do jogador (positiva ou
-     * negativa), sem dois lances seguidos, em ordem de jogo.
+     * negativa), sem dois lances seguidos, em ordem de jogo. Partida curta nunca fica de fora de
+     * um lado: o lance de maior variação de cada lado (a partir de [minGuaranteedSwing]) entra
+     * sempre, mesmo abaixo de [minSwing] ou ao lado de outro momento.
      */
     fun pick(
         analyses: List<MoveAnalysis>,
@@ -58,6 +60,7 @@ object KeyMomentPicker {
         playerSide: Side,
         n: Int = 5,
         minSwing: Double = 8.0,
+        minGuaranteedSwing: Double = 1.0,
     ): List<KeyMoment> {
         val byPly = insights.associateBy { it.ply }
         val candidates = analyses.map { a ->
@@ -77,16 +80,42 @@ object KeyMomentPicker {
                 conceptIds = ins?.concepts?.map { it.concept.id }.orEmpty(),
                 missedIds = ins?.missed?.map { it.concept.id }.orEmpty(),
             )
-        }.filter { abs(it.delta) >= minSwing }
-            .sortedByDescending { abs(it.delta) }
+        }.sortedByDescending { abs(it.delta) }
+        // Os lances decisivos dos dois lados, mesmo em partida curta.
         val chosen = mutableListOf<KeyMoment>()
+        for (byPlayer in listOf(true, false)) {
+            candidates.firstOrNull { it.byPlayer == byPlayer && abs(it.delta) >= minGuaranteedSwing }?.let { chosen += it }
+        }
         for (c in candidates) {
             if (chosen.size >= n) break
-            if (chosen.any { abs(it.ply - c.ply) <= 1 }) continue
+            if (abs(c.delta) < minSwing || chosen.any { abs(it.ply - c.ply) <= 1 }) continue
             chosen += c
         }
-        return chosen.sortedBy { it.ply }.map { it.copy(line = lineFor(it)) }
+        return chosen.sortedBy { it.ply }
     }
+
+    /** A fala do momento é intenção + fatos; quem escreve o texto é o redator (banco de frases da coach). */
+    fun specFor(m: KeyMoment): UtteranceSpec {
+        val concept = m.conceptIds.firstNotNullOfOrNull { Concept.byId(it) }
+        val missed = m.missedIds.firstNotNullOfOrNull { Concept.byId(it) }
+        val best = m.bestSan?.takeIf { it != m.san }
+        val (key, slotConcept) = when {
+            m.byPlayer && m.delta > 0 -> "player_gain" to concept
+            m.byPlayer && missed != null && best != null -> "player_missed" to missed
+            m.byPlayer && best != null -> "player_costly" to null
+            m.byPlayer -> "player_worse" to null
+            m.delta > 0 -> "opp_slip" to null
+            else -> "opp_strong" to concept
+        }
+        val facts = buildMap {
+            put("lance", lance(m))
+            best?.let { put("melhor", it) }
+            slotConcept?.let { put("conceito", it.displayName.lowercase()) }
+        }
+        return UtteranceSpec(Intent.REVIEW_MOMENT, detail = key, facts = facts)
+    }
+
+    internal fun lance(m: KeyMoment) = "${m.moveNumber} ${m.san.trimEnd('!', '?')}"
 
     /** O lance que mais derrubou a chance do jogador (o "lance que mudou a partida"). */
     fun turningPoint(moments: List<KeyMoment>): KeyMoment? = moments.minByOrNull { it.delta }?.takeIf { it.delta < 0 }
@@ -95,43 +124,25 @@ object KeyMomentPicker {
     fun bestPlayerMoment(moments: List<KeyMoment>): KeyMoment? =
         moments.filter { it.byPlayer }.maxByOrNull { it.delta }?.takeIf { it.delta > 0 }
 
-    fun lineFor(m: KeyMoment): String {
-        val move = "${m.moveNumber} ${m.san}"
-        val concept = m.conceptIds.firstNotNullOfOrNull { Concept.byId(it) }
-        val missed = m.missedIds.firstNotNullOfOrNull { Concept.byId(it) }
-        val best = m.bestSan?.takeIf { it != m.san }
-        return when {
-            m.byPlayer && m.delta > 0 -> "Em $move você ${concept?.let { "achou: ${it.displayName.lowercase()}" } ?: "acertou o lance"}. Aí a partida virou a seu favor."
-            m.byPlayer && missed != null && best != null -> "Em $move faltou ver: ${missed.displayName.lowercase()}. O certo era $best."
-            m.byPlayer && best != null -> "Em $move o lance custou caro. Melhor era $best."
-            m.byPlayer -> "Em $move a posição piorou bastante."
-            m.delta > 0 -> "Em $move eu errei e você ganhou terreno${best?.let { " (eu devia ter jogado $it)" } ?: ""}."
-            else -> "Em $move eu achei ${concept?.displayName?.lowercase() ?: "um lance forte"}."
-        }
-    }
-
     private fun round1(x: Double) = (x * 10).roundToInt() / 10.0
 }
 
 object PostGameSummary {
-    /**
-     * 2–4 frases: resultado, o melhor momento do jogador, o lance que mudou a partida e o
-     * foco para a próxima.
-     */
-    fun write(playerScore: Double?, reason: String, moments: List<KeyMoment>, insights: List<MoveInsight>): String {
-        val result = when (playerScore) {
-            1.0 -> "Vitória sua${reason.takeIf { it.isNotBlank() }?.let { " por $it" } ?: ""}."
-            0.0 -> "Dessa vez a partida foi minha${reason.takeIf { it.isNotBlank() }?.let { " por $it" } ?: ""}."
-            0.5 -> "Empate${reason.takeIf { it.isNotBlank() }?.let { " por $it" } ?: ""}."
-            else -> "Partida encerrada."
+    /** As frases do resumo (resultado, melhor momento, virada, foco), como intenções para o redator. */
+    fun specs(playerScore: Double?, reason: String, moments: List<KeyMoment>, insights: List<MoveInsight>): List<UtteranceSpec> {
+        val result = UtteranceSpec(
+            Intent.REVIEW_RESULT,
+            detail = when (playerScore) { 1.0 -> "vitoria"; 0.0 -> "derrota"; 0.5 -> "empate"; else -> "fim" },
+            facts = reason.takeIf { it.isNotBlank() }?.let { mapOf("motivo" to "por $it") }.orEmpty(),
+        )
+        val best = KeyMomentPicker.bestPlayerMoment(moments)?.let {
+            UtteranceSpec(Intent.REVIEW_BEST, facts = mapOf("lance" to KeyMomentPicker.lance(it)))
         }
-        val best = KeyMomentPicker.bestPlayerMoment(moments)?.let { "Seu melhor momento foi ${it.moveNumber} ${it.san}." }
-        val turning = KeyMomentPicker.turningPoint(moments)?.let { m ->
-            if (m.byPlayer) "O lance que mudou a partida foi ${m.moveNumber} ${m.san}${m.bestSan?.takeIf { it != m.san }?.let { "; $it era melhor" } ?: ""}."
-            else "A partida mudou com o meu ${m.moveNumber} ${m.san}."
+        val turning = KeyMomentPicker.turningPoint(moments)?.let {
+            UtteranceSpec(Intent.REVIEW_TURNING, detail = if (it.byPlayer) "player" else "opponent", facts = mapOf("lance" to KeyMomentPicker.lance(it)))
         }
-        val focus = focusFor(insights)?.let { "Para a próxima, foco em ${it.displayName.lowercase()}." }
-        return listOfNotNull(result, best, turning, focus).take(4).joinToString(" ")
+        val focus = focusFor(insights)?.let { UtteranceSpec(Intent.REVIEW_FOCUS, facts = mapOf("conceito" to it.displayName.lowercase())) }
+        return listOfNotNull(result, best, turning, focus)
     }
 
     /** Conceito negativo mais frequente nos lances ruins do jogador. */
