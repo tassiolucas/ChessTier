@@ -51,6 +51,7 @@ class BasicCoachWriter : CoachWriter {
             }
             Intent.MISSED -> "Havia uma ${concept?.term ?: "oportunidade"} para aproveitar${spec.focus?.squares?.lastOrNull()?.let { " em $it" } ?: ""}."
             Intent.TEACH -> "Posso te mostrar uma coisa? Esse lance tem uma resposta forte."
+            Intent.EXPLAIN_WHY -> "Esse lance dá ao adversário uma resposta forte."
             Intent.PHASE_TIP -> when (spec.detail) {
                 "OPENING" -> "Abertura: peças menores primeiro, depois o roque."
                 "ENDGAME" -> "Final: ative o rei e empurre o peão passado."

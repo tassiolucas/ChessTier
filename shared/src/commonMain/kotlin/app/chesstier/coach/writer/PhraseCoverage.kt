@@ -32,11 +32,12 @@ object PhraseCoverage {
         for (c in listOf(Concept.MISSED_HANGING, Concept.FORK)) add(Intent.MISSED to c.name)
         for (c in listOf(Concept.HANGS_PIECE, Concept.MISSED_HANGING, Concept.FORK)) add(Intent.TEACH to c.name)
         add(Intent.OPPONENT_SLIP to Concept.HANGS_PIECE.name)
+        for (k in TemplateWriter.WHY_KEYS) add(Intent.EXPLAIN_WHY to k)
         for (k in TemplateWriter.PHASE_KEYS) add(Intent.PHASE_TIP to k)
         for (k in TemplateWriter.PLAIN_KEYS) add(Intent.PLAIN_COMMENT to k)
         // Intenções gerais (sem conceito).
         for (i in listOf(
-            Intent.PRAISE, Intent.EXPLAIN_CONCEPT, Intent.NAME_OPENING, Intent.WARN, Intent.MISSED, Intent.TEACH,
+            Intent.PRAISE, Intent.EXPLAIN_CONCEPT, Intent.NAME_OPENING, Intent.WARN, Intent.MISSED, Intent.TEACH, Intent.EXPLAIN_WHY,
             Intent.BANTER, Intent.OPPONENT_INTENT, Intent.OPPONENT_THREAT, Intent.OPPONENT_SLIP,
             Intent.START, Intent.RESUME, Intent.TAKEBACK, Intent.PHASE_TIP, Intent.PLAIN_COMMENT,
         )) add(i to PhraseBank.GENERIC)
@@ -69,7 +70,7 @@ object PhraseBankValidator {
         val problems = mutableListOf<String>()
         val intents = Intent.entries.map { it.name }.toSet()
         val keys = Concept.entries.map { it.name }.toSet() + PhraseBank.GENERIC + TemplateWriter.GAME_RESULTS +
-            TemplateWriter.PHASE_KEYS + TemplateWriter.PLAIN_KEYS
+            TemplateWriter.PHASE_KEYS + TemplateWriter.PLAIN_KEYS + TemplateWriter.WHY_KEYS
         val tones = app.chesstier.coach.director.Tone.entries.map { it.name }.toSet() + PhraseBank.GENERIC
         val seen = mutableMapOf<String, String>()
 

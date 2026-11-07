@@ -77,6 +77,8 @@ data class MoveInsight(
     /** Linha que pune o lance (UCI), para a seta do momento de ensino (#7). */
     val refutation: List<String>?,
     val phase: CoachPhase,
+    /** O porquê do lance (#61), da mais importante para a menos; vazio sem análise do motor ou sem razão clara. */
+    val explanations: List<app.chesstier.coach.explain.MoveExplanation> = emptyList(),
 ) {
     fun has(concept: Concept): Boolean = concepts.any { it.concept == concept }
 }

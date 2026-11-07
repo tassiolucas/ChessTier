@@ -11,6 +11,8 @@ import kotlin.random.Random
 enum class Intent {
     // Lance do jogador
     PRAISE, EXPLAIN_CONCEPT, NAME_OPENING, WARN, MISSED, TEACH, BANTER,
+    // O porquê de um lance fraco (#61): a resposta que pune ou o que o melhor lance fazia
+    EXPLAIN_WHY,
     // Dica da fase da partida (abertura/meio/final), fala de baixa prioridade
     PHASE_TIP,
     // Comentário simples quando a análise não saiu (detail: CAPTURE, CHECK, CASTLE ou nada)
@@ -38,6 +40,8 @@ data class UtteranceSpec(
     val priority: Int = 50,
     /** Detalhe factual para o redator (ex.: resultado da partida). */
     val detail: String? = null,
+    /** A razão escolhida para falar (#61); preenche `{reply}`, `{target}`, `{best}` e `{reason}`. */
+    val why: app.chesstier.coach.explain.MoveExplanation? = null,
 )
 
 /** Regras ajustáveis do diretor. */
@@ -168,7 +172,10 @@ class CoachDirector(
                 (i.quality == MoveQuality.BLUNDER || hangs || voice.strictness >= 0.5f)
             if (canTeach) {
                 lastTeachPly = ply
-                return spec(Intent.TEACH, i, focus, warnTone(), 100)
+                return spec(Intent.TEACH, i, focus, warnTone(), 100).copy(why = i.explanations.firstOrNull())
+            }
+            i.explanations.firstOrNull()?.let {
+                return spec(Intent.EXPLAIN_WHY, i, focus, warnTone(), if (i.quality == MoveQuality.BLUNDER) 95 else 85).copy(why = it)
             }
             val intent = if (focus?.concept == Concept.MISSED_HANGING || (focus != null && focus in i.missed)) Intent.MISSED else Intent.WARN
             return spec(intent, i, focus, warnTone(), if (i.quality == MoveQuality.BLUNDER) 95 else 85)
@@ -177,6 +184,7 @@ class CoachDirector(
             // Exigência decide se imprecisão vira fala: 0 nunca, 1 sempre.
             if (random.nextFloat() < voice.strictness) {
                 val focus = i.missed.firstOrNull() ?: i.concepts.firstOrNull { it.concept == Concept.HANGS_PIECE }
+                i.explanations.firstOrNull()?.let { return spec(Intent.EXPLAIN_WHY, i, focus, warnTone(), 70).copy(why = it) }
                 return spec(if (focus != null && focus in i.missed) Intent.MISSED else Intent.WARN, i, focus, warnTone(), 70)
             }
         }
