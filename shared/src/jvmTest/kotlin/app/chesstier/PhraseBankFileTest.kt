@@ -93,6 +93,16 @@ private fun specFor(intent: Intent, key: String, tone: Tone, name: Boolean): Utt
 
 class PhraseBankFileTest {
     @Test
+    fun everyRegisteredCoachHasABankFileNamedAfterIt() {
+        for (coach in CoachPersonas.all) {
+            val file = File("../composeApp/src/commonMain/composeResources/files/coach/${coach.id}/pt-BR.json")
+            assertTrue(file.exists(), "sem banco de frases para '${coach.id}': ${file.absolutePath}")
+            assertEquals(coach.id, PhraseBank.parse(file.readText()).coachId)
+            assertTrue(PhraseBankValidator.validate(PhraseBank.parse(file.readText())).isEmpty(), "banco inválido: ${coach.id}")
+        }
+    }
+
+    @Test
     fun fileExistsAndIsValidJson() {
         assertTrue(bankFile.exists(), "não achei ${bankFile.absolutePath}")
         val bank = realBank
@@ -137,7 +147,7 @@ class PhraseBankFileTest {
         for ((intent, key) in PhraseCoverage.required) {
             for (tone in Tone.entries) {
                 for (name in listOf(false, true)) {
-                    for (coach in listOf(CoachPersonas.Lia, bruno)) {
+                    for (coach in CoachPersonas.all + bruno) {
                         val writer = TemplateWriter(realBank, Random(tone.ordinal * 7 + 1))
                         val spec = specFor(intent, key, tone, name)
                         val text = writer.writeOrNull(spec, WriterContext("Tássio", coach))
@@ -163,7 +173,7 @@ class PhraseBankFileTest {
             val tones = if (e.tone == PhraseBank.GENERIC) Tone.entries else listOf(Tone.valueOf(e.tone))
             for (tone in tones) {
                 for (name in listOf("", "   ", "Jogador")) {
-                    for (coach in listOf(CoachPersonas.Lia, bruno)) {
+                    for (coach in CoachPersonas.all + bruno) {
                         val spec = specFor(Intent.valueOf(e.intent), e.key, tone, name = true)
                         val text = TemplateWriter(single, Random(1)).writeOrNull(spec, WriterContext(name, coach)) ?: continue
                         rendered++

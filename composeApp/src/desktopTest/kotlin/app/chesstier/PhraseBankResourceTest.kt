@@ -20,20 +20,24 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalResourceApi::class)
 class PhraseBankResourceTest {
     @Test
-    fun bundledBankLoadsAndIsValid() = runBlocking {
-        val bank = PhraseBank.parse(Res.readBytes(phraseBankPath("lia")).decodeToString())
-        assertEquals("lia", bank.coachId)
-        val problems = PhraseBankValidator.validate(bank)
-        assertTrue(problems.isEmpty(), problems.joinToString("\n"))
+    fun bundledBankLoadsAndIsValidForEveryRegisteredCoach() = runBlocking {
+        for (coach in CoachPersonas.all) {
+            val bank = PhraseBank.parse(Res.readBytes(phraseBankPath(coach.id)).decodeToString())
+            assertEquals(coach.id, bank.coachId)
+            val problems = PhraseBankValidator.validate(bank)
+            assertTrue(problems.isEmpty(), problems.joinToString("\n"))
+        }
     }
 
     @Test
     fun defaultWriterReadsTheResourceLazily() = runBlocking {
         val writer = createDefaultCoachWriter(kotlin.random.Random(1))
-        val text = writer.write(UtteranceSpec(Intent.TAKEBACK), WriterContext("Tássio", CoachPersonas.Lia))
-        assertNotNull(text)
-        assertTrue(text.isNotBlank())
-        // Veio do banco (a frase provisória do BasicCoachWriter é outra).
-        assertTrue(text != "Sem problemas. Pense de novo com calma.")
+        for (coach in CoachPersonas.all) {
+            val text = writer.write(UtteranceSpec(Intent.TAKEBACK), WriterContext("Tássio", coach))
+            assertNotNull(text)
+            assertTrue(text.isNotBlank())
+            // Veio do banco (a frase provisória do BasicCoachWriter é outra).
+            assertTrue(text != "Sem problemas. Pense de novo com calma.")
+        }
     }
 }

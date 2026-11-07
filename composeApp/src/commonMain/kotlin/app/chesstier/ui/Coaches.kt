@@ -5,6 +5,7 @@ import androidx.compose.ui.Alignment
 import app.chesstier.coach.CoachVoice
 import app.chesstier.resources.Res
 import app.chesstier.resources.coach_lia
+import app.chesstier.resources.coach_phael
 import app.chesstier.speech.VoiceSpec
 import org.jetbrains.compose.resources.DrawableResource
 
@@ -58,9 +59,18 @@ object CoachCharacters {
         voice = app.chesstier.coach.CoachPersonas.Lia.voice,
     )
 
-    val all: List<CoachCharacter> = listOf(Lia)
+    val Phael = CoachCharacter(
+        id = "phael",
+        name = "Phael",
+        portrait = Res.drawable.coach_phael,
+        feminine = false,
+        tagline = "Seu amigo da faculdade, viciado em xadrez como você. Joga bem e explica sem pesar.",
+        voice = app.chesstier.coach.CoachPersonas.Phael.voice,
+    )
 
-    fun byId(id: String?): CoachCharacter = all.firstOrNull { it.id == id } ?: Lia
+    val all: List<CoachCharacter> = listOf(Phael, Lia)
+
+    fun byId(id: String?): CoachCharacter = all.firstOrNull { it.id == id } ?: Phael
 }
 
 /** Personagem atual (fornecida pelo App a partir do perfil do jogador). */
