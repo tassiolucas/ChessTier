@@ -34,7 +34,7 @@ Imagem local `chesstier-runner:2.338.2` (Ubuntu 24.04, runner 2.338.2, Temurin 2
 
 ## Instalação (passo a passo para o Tássio)
 
-Nada disto foi feito ainda. Depois de aprovar o template:
+Passos 1 a 4 foram executados no servidor em 2026-11-07 (ver linha do tempo no domínio). Passo 5 em diante depende do Tássio.
 
 1. **Pasta do appdata** (no servidor, como root):
    ```
@@ -48,19 +48,24 @@ Nada disto foi feito ainda. Depois de aprovar o template:
    ```
    O build falha sozinho se faltar JDK 21, SDK ou libs de render (verificação embutida no Dockerfile). Leva alguns minutos; a imagem tem ~2,6 GB.
 3. **Template**: copie `my-chesstier-runner.xml` para `/boot/config/plugins/dockerMan/templates-user/`.
-4. **Token de registro**: GitHub → repo ChessTier → Settings → Actions → Runners → New self-hosted runner → copie o token da linha `./config.sh --token ...`. Vale por 1 hora; não cole em chat nem em arquivo do repositório.
-5. **Docker → Add Container** → no menu *Template* escolha `chesstier-runner` (seção *User templates*). Cole o token em **Registration token**. Confira os 3 caminhos, os limites e a rede `spacecloud-net` → **Apply**.
-6. Veja o log do container: deve aparecer `registering 'chesstier-runner'` e `Listening for Jobs`. Em Settings → Actions → Runners ele aparece **Idle** com o label `chesstier`.
+4. **Container pelo DockerMan, sem token**: Docker → Add Container → *Template* `chesstier-runner` (User templates) → confira caminhos, limites e rede `spacecloud-net` → **Apply**, deixando *Registration token* vazio. O container sobe, avisa no log qual arquivo falta e fica aguardando (confere a cada 30 s, por 5 min; depois sai e o `unless-stopped` o reinicia).
+5. **Token de registro (método padrão: arquivo)**: o token nunca passa por campo de template, chat ou arquivo do repositório. No PC (Git Bash), um comando gera o token e grava direto no servidor sem exibi-lo:
+   ```
+   gh api -X POST repos/tassiolucas/ChessTier/actions/runners/registration-token --jq .token | ssh spacecloud 'umask 077; cat > /mnt/cache/appdata/chesstier-runner/config/.registration-token; chown 99:100 /mnt/cache/appdata/chesstier-runner/config/.registration-token'
+   ```
+   O entrypoint lê o arquivo, **apaga-o antes de usar**, registra o runner e grava `.runner`/`.credentials` no volume `config`. Não precisa reiniciar. O token vale 1 hora; se o arquivo for lido e o registro falhar, gere outro com o mesmo comando.
+   *Alternativa*: colar o token no campo **Registration token** do template e Apply (o valor fica visível em `docker inspect` e no XML do template; prefira o arquivo).
+6. Veja o log do container: deve aparecer `registration token read from ... (file deleted)`, `registering 'chesstier-runner'` e `Listening for Jobs`. Em Settings → Actions → Runners ele aparece **Idle** com o label `chesstier`.
 7. Crie a variável de repositório `CI_RUNNER` = `["self-hosted","chesstier"]`.
 8. Rode **Actions → Runner smoke → Run workflow** e confirme verde.
 9. **Limpeza de artefatos**: plugin User Scripts → novo script, agenda diária, conteúdo = `cleanup-artifacts.sh` (primeiro rode com `--dry-run`).
-10. Depois do primeiro registro, o runner grava `.runner` e `.credentials` no volume `config`. Daí em diante o token **não é mais necessário**: pode esvaziar o campo *Registration token* (Edit → Apply); o container recriado reaproveita o registro guardado. Se não houver registro guardado nem token/PAT, o container loga `no stored registration ... and no RUNNER_TOKEN/GITHUB_PAT`, espera 5 minutos e sai (sem loop apertado).
+10. Depois do primeiro registro, o runner grava `.runner` e `.credentials` no volume `config`. Daí em diante o token **não é mais necessário**; o container recriado reaproveita o registro guardado. Sem registro guardado, sem arquivo e sem token/PAT, o container loga `no stored registration ... Create the file <caminho>`, confere o arquivo a cada 30 s por 5 minutos e sai (sem loop apertado).
 
 ## Operação
 
 - **Reiniciar**: `restart` normal mantém o registro (o entrypoint pula o `config.sh` se já registrado).
-- **Atualizar a imagem / versão do runner**: altere `RUNNER_VERSION` e `RUNNER_SHA256` no Dockerfile (hash está nas release notes de `actions/runner`), reconstrua com a nova tag, atualize `<Repository>` no template e faça *Edit → Apply*. Como o container é recriado, o registro antigo some: gere um token novo (ou use o PAT) antes.
-- **Recriar** (mudar limite, tag, volume): Edit → Apply recria o container e reaproveita o registro do volume `config`; não precisa de token novo. Só gere token novo se apagar `/mnt/cache/appdata/chesstier-runner/config` ou o runner tiver sido removido no GitHub. Os volumes de cache e artefatos são preservados.
+- **Atualizar a imagem / versão do runner**: altere `RUNNER_VERSION` e `RUNNER_SHA256` no Dockerfile (hash está nas release notes de `actions/runner`), reconstrua com a nova tag, atualize `<Repository>` no template e faça *Edit → Apply*. Como o container é recriado, o registro antigo some: gere um token novo (passo 5) ou use o PAT.
+- **Recriar** (mudar limite, tag, volume): Edit → Apply recria o container e reaproveita o registro do volume `config`; não precisa de token novo. Só rode o comando do passo 5 de novo se apagar `/mnt/cache/appdata/chesstier-runner/config` ou o runner tiver sido removido no GitHub. Os volumes de cache e artefatos são preservados.
 - **PAT opcional** (`GITHUB_PAT`, fine-grained, repo Administration: write): o container busca tokens novos sozinho, recria sem intervenção e remove o registro ao parar. Sem PAT, o registro **não** é removido ao parar (o token de 1 h já expirou); um runner órfão aparece Offline e pode ser apagado na UI.
 - **Modo de limpeza**: não é efêmero (o token de 1 h impediria o auto-restart sem PAT). O hook `job-completed.sh` apaga o workspace de cada job; o cache Gradle fica.
 - **Artefatos**: `tests.yml` copia relatórios, prints e simulador para `/artifacts/tests-<run>-<attempt>-<sha8>/`; `android.yml` guarda o APK em `/artifacts/apk-<run>-<sha8>/`. O GitHub só recebe artefato quando o teste falha.
@@ -76,8 +81,8 @@ Valida o XML (bem formado, sem segredo, caminhos em `/mnt/cache/appdata`, limite
 
 - **Container aparece como "3rd Party"**: foi criado fora do template. Corrija com Docker → Edit → Apply (nunca `docker run`).
 - **Update check do DockerMan mostra "not available"**: a imagem é local, sem registry. Esperado; atualizar é reconstruir a imagem.
-- **Runner Offline após recriar**: o volume `config` foi apagado ou o runner foi removido no GitHub. Gere um token de registro novo, preencha, Apply.
-- **Container para com `no stored registration`**: ver passo 10; preencha o token e aplique.
+- **Runner Offline após recriar**: o volume `config` foi apagado ou o runner foi removido no GitHub. Rode de novo o comando do passo 5.
+- **Container sai com `no stored registration`**: crie o arquivo do passo 5 (ou preencha o campo do template e Apply).
 - **Permission denied nos volumes**: `chown -R 99:100 /mnt/cache/appdata/chesstier-runner`.
 - **Job morto por memória (exit 137)**: bateu nos 24 GiB; reduza paralelismo do Gradle ou suba o limite no template.
 - **Primeiro run lento**: o cache Gradle começa vazio; o segundo run do mesmo commit deve ser bem mais rápido.

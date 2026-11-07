@@ -65,6 +65,56 @@ def verify_no_secrets():
     check(not hits, f"no secret-looking strings in {len(files)} files {hits}")
 
 
+def verify_token_file(env):
+    """Token handover through <config>/.registration-token: read once, deleted before use."""
+    entry = str(HERE / "entrypoint.sh")
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        cfg, runner = tmp / "config", tmp / "runner"
+        cfg.mkdir()
+        runner.mkdir()
+        token_file = cfg / ".registration-token"
+        token_file.write_text("FILE-TOKEN-123\n")
+        base = {**env, "RUNNER_TOKEN": "", "RUNNER_CONFIG_DIR": str(cfg), "RUNNER_DIR": str(runner),
+                "RUNNER_WORKDIR": str(tmp / "work"), "CI_ARTIFACTS_DIR": str(tmp / "art")}
+        r = run([BASH, entry, "--dry-run"], env=base)
+        check(r.returncode == 0 and token_file.exists() and "FILE-TOKEN-123" not in r.stdout + r.stderr,
+              "dry-run accepts the token file, keeps it and never prints it")
+        # config.sh stub: records the token it received and whether the file was already gone, then fails
+        # so the script stops before Xvfb/run.sh.
+        stub = runner / "config.sh"
+        stub.write_text(
+            "#!/usr/bin/env bash\n"
+            'while [ $# -gt 0 ]; do [ "$1" = --token ] && t="$2"; shift; done\n'
+            f'echo "$t" > "{tmp.as_posix()}/seen"\n'
+            f'[ -e "{token_file.as_posix()}" ] && echo present > "{tmp.as_posix()}/file-state"'
+            f' || echo gone > "{tmp.as_posix()}/file-state"\n'
+            "exit 1\n")
+        stub.chmod(0o755)
+        run([BASH, entry], env=base)
+        seen = (tmp / "seen").read_text().strip() if (tmp / "seen").exists() else ""
+        check(seen == "FILE-TOKEN-123", "token from the file reaches config.sh")
+        state = (tmp / "file-state").read_text().strip() if (tmp / "file-state").exists() else ""
+        check(state == "gone" and not token_file.exists(), "token file is deleted before config.sh runs")
+        # no file: waits, then exits 1 naming the exact file to create
+        empty = tmp / "empty"
+        empty.mkdir()
+        r = run([BASH, entry], env={**base, "RUNNER_CONFIG_DIR": str(empty), "BACKOFF_SECONDS": "1", "POLL_SECONDS": "1"})
+        check(r.returncode == 1 and f"{empty.as_posix()}/.registration-token" in r.stderr.replace("\\", "/"),
+              "without the file, exits 1 and the log names the file to create")
+        # file appears while waiting: picked up by the poll loop, no restart needed
+        late = tmp / "late"
+        late.mkdir()
+        proc = subprocess.Popen([BASH, entry], env={**base, "RUNNER_CONFIG_DIR": str(late), "BACKOFF_SECONDS": "20",
+                                                      "POLL_SECONDS": "1"},
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        time.sleep(2)
+        (late / ".registration-token").write_text("LATE-TOKEN\n")
+        out, _ = proc.communicate(timeout=30)
+        check("registration token read" in out and not (late / ".registration-token").exists(),
+              "token file created while waiting is picked up without a restart")
+
+
 def verify_shell():
     if not BASH:
         print("skip shell checks: bash not found")
@@ -115,6 +165,7 @@ def verify_shell():
                                                        "RUNNER_CONFIG_DIR": tempfile.gettempdir() + "/none"})
     check(r.returncode == 1 and "no stored registration" in r.stderr,
           "entrypoint exits 1 with a clear message when nothing is registered and no token")
+    verify_token_file(env)
     check("BACKOFF_SECONDS" in (HERE / "entrypoint.sh").read_text(encoding="utf-8")
           and "env -u GITHUB_PAT -u RUNNER_TOKEN" in (HERE / "entrypoint.sh").read_text(encoding="utf-8"),
           "entrypoint backs off and strips secrets from the runner environment")

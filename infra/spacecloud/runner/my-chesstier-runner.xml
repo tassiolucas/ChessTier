@@ -9,7 +9,7 @@
   <Privileged>false</Privileged>
   <Support>https://github.com/tassiolucas/ChessTier/issues/108</Support>
   <Project>https://github.com/tassiolucas/ChessTier/tree/main/infra/spacecloud/runner</Project>
-  <Overview>Self-hosted GitHub Actions runner for the ChessTier CI (JDK 21, Android SDK 35, headless desktop tests). Image is built locally from infra/spacecloud/runner/Dockerfile. Fill the registration token before the first start; see EXECUTION.md.</Overview>
+  <Overview>Self-hosted GitHub Actions runner for the ChessTier CI (JDK 21, Android SDK 35, headless desktop tests). Image is built locally from infra/spacecloud/runner/Dockerfile. Leave the token field empty: the registration token is handed over as a file in the config volume (see EXECUTION.md).</Overview>
   <Category>Tools:</Category>
   <WebUI/>
   <Icon>https://raw.githubusercontent.com/actions/runner/main/docs/res/github-graph.png</Icon>
@@ -25,7 +25,7 @@
   <Config Name="Gradle cache" Target="/home/runner/.gradle" Default="/mnt/cache/appdata/chesstier-runner/gradle" Mode="rw" Description="GRADLE_USER_HOME: dependencies, wrapper and chesstier-engines survive between jobs" Type="Path" Display="advanced" Required="true" Mask="false">/mnt/cache/appdata/chesstier-runner/gradle</Config>
   <Config Name="Artifacts" Target="/artifacts" Default="/mnt/cache/appdata/chesstier-runner/artifacts" Mode="rw" Description="Test reports, screenshots and simulator output per run; pruned by cleanup-artifacts.sh" Type="Path" Display="advanced" Required="true" Mask="false">/mnt/cache/appdata/chesstier-runner/artifacts</Config>
   <Config Name="Repository URL" Target="RUNNER_REPO_URL" Default="https://github.com/tassiolucas/ChessTier" Mode="" Description="Repository the runner serves" Type="Variable" Display="always" Required="true" Mask="false">https://github.com/tassiolucas/ChessTier</Config>
-  <Config Name="Registration token" Target="RUNNER_TOKEN" Default="" Mode="" Description="Settings > Actions > Runners > New self-hosted runner. Valid for ~1 hour; only needed on first start (or after recreating the container)." Type="Variable" Display="always" Required="false" Mask="true"/>
+  <Config Name="Registration token" Target="RUNNER_TOKEN" Default="" Mode="" Description="Leave empty: preferred method is the file config/.registration-token (see EXECUTION.md). Alternative only: a registration token valid for ~1 hour." Type="Variable" Display="always" Required="false" Mask="true"/>
   <Config Name="GitHub PAT (optional)" Target="GITHUB_PAT" Default="" Mode="" Description="Optional fine-grained token (repo Administration: write). Lets the container fetch fresh tokens and unregister itself on stop. Leave empty to use the registration token." Type="Variable" Display="advanced" Required="false" Mask="true"/>
   <Config Name="Runner name" Target="RUNNER_NAME" Default="chesstier-runner" Mode="" Description="Name shown in GitHub" Type="Variable" Display="advanced" Required="false" Mask="false">chesstier-runner</Config>
   <Config Name="Runner labels" Target="RUNNER_LABELS" Default="chesstier" Mode="" Description="Extra labels (comma separated); workflows use [self-hosted, chesstier]" Type="Variable" Display="advanced" Required="false" Mask="false">chesstier</Config>

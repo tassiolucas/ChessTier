@@ -3,7 +3,7 @@
 #
 # Env:
 #   RUNNER_REPO_URL     required  e.g. https://github.com/tassiolucas/ChessTier
-#   RUNNER_TOKEN        registration token (valid ~1h), or
+#   RUNNER_TOKEN        registration token (valid ~1h; the .registration-token file is preferred), or
 #   GITHUB_PAT          PAT with repo admin scope: used to fetch fresh tokens (also lets us unregister on stop)
 #   RUNNER_NAME         default: chesstier-runner
 #   RUNNER_LABELS       default: chesstier
@@ -18,6 +18,8 @@ set -euo pipefail
 RUNNER_DIR="${RUNNER_DIR:-/home/runner/actions-runner}"
 RUNNER_CONFIG_DIR="${RUNNER_CONFIG_DIR:-/home/runner/runner-config}"
 BACKOFF_SECONDS="${BACKOFF_SECONDS:-300}"
+POLL_SECONDS="${POLL_SECONDS:-30}"
+TOKEN_FILE="${TOKEN_FILE:-$RUNNER_CONFIG_DIR/.registration-token}"
 PERSISTED_FILES=(.runner .credentials .credentials_rsaparams)
 RUNNER_NAME="${RUNNER_NAME:-chesstier-runner}"
 RUNNER_LABELS="${RUNNER_LABELS:-chesstier}"
@@ -54,15 +56,40 @@ persist_config() { # runner dir -> volume
   chmod 600 "$RUNNER_CONFIG_DIR"/.[cr]* 2>/dev/null || true
 }
 
+# Preferred way to hand over the registration token: a root-owned-then-chowned file on the config volume,
+# so the token never passes through a template field, the container environment or a chat.
+consume_token_file() { # reads the token and deletes the file BEFORE it is used
+  [ -s "$TOKEN_FILE" ] || return 1
+  RUNNER_TOKEN=$(tr -d '[:space:]' < "$TOKEN_FILE")
+  rm -f "$TOKEN_FILE"
+  [ -n "$RUNNER_TOKEN" ] || return 1
+  log "registration token read from $TOKEN_FILE (file deleted)"
+}
+
+wait_for_token_file() { # poll until the file appears; give up after BACKOFF_SECONDS (avoids a restart loop)
+  local waited=0
+  echo "[entrypoint] ERROR: no stored registration in $RUNNER_CONFIG_DIR and no RUNNER_TOKEN/GITHUB_PAT set." >&2
+  echo "[entrypoint] Create the file $TOKEN_FILE (container path) with the registration token; it is checked every ${POLL_SECONDS}s for ${BACKOFF_SECONDS}s. See EXECUTION.md." >&2
+  while [ "$waited" -lt "$BACKOFF_SECONDS" ]; do
+    consume_token_file && return 0
+    sleep "$POLL_SECONDS"
+    waited=$((waited + POLL_SECONDS))
+  done
+  consume_token_file && return 0
+  echo "[entrypoint] ERROR: $TOKEN_FILE did not appear within ${BACKOFF_SECONDS}s; exiting (restart policy will retry)." >&2
+  exit 1
+}
+
 validate() {
   [ -n "$RUNNER_REPO_URL" ] || die "RUNNER_REPO_URL is required"
   case "$RUNNER_REPO_URL" in https://github.com/*/*) ;; *) die "RUNNER_REPO_URL must look like https://github.com/owner/repo" ;; esac
   if ! is_registered && [ -z "$RUNNER_TOKEN" ] && [ -z "$GITHUB_PAT" ]; then
-    if $DRY_RUN; then die "not registered and no RUNNER_TOKEN/GITHUB_PAT"; fi
-    echo "[entrypoint] ERROR: no stored registration in $RUNNER_CONFIG_DIR and no RUNNER_TOKEN/GITHUB_PAT set." >&2
-    echo "[entrypoint] Generate a registration token (Settings > Actions > Runners > New self-hosted runner), put it in the template and Apply. Sleeping ${BACKOFF_SECONDS}s before exit to avoid a restart loop." >&2
-    sleep "$BACKOFF_SECONDS"
-    exit 1
+    if $DRY_RUN; then
+      [ -s "$TOKEN_FILE" ] || die "not registered and no RUNNER_TOKEN/GITHUB_PAT/$TOKEN_FILE"
+      log "dry-run: would read the registration token from $TOKEN_FILE"
+    else
+      wait_for_token_file
+    fi
   fi
   if [ -z "$UNREGISTER_ON_STOP" ]; then
     if [ -n "$GITHUB_PAT" ]; then UNREGISTER_ON_STOP=true; else UNREGISTER_ON_STOP=false; fi
