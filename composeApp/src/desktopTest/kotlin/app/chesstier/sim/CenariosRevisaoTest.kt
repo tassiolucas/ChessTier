@@ -26,6 +26,14 @@ class CenariosRevisaoTest {
         conferir("a revisão numera o g4 como 2. g4 (o diretor e a linha do tempo usam o mesmo formatador)") {
             revisao.moments.first { it.san == "g4" }.label == "2. g4"
         }
+        esperar("análise do g4 na linha do tempo") { analises.any { it.san == "g4" } }
+        conferir("a linha do tempo (summary da análise) numera o g4 como 2. g4, igual à revisão") {
+            analises.first { it.san == "g4" }.summary().startsWith("2. g4 ")
+        }
+        conferir("nenhuma fala do diretor sobre g4 usa outra numeração") {
+            falas.mapNotNull { it.insight }.filter { it.san == "g4" }
+                .all { app.chesstier.chess.MoveNotation.label(it.ply, it.san) == "2. g4" }
+        }
         print("fim-com-resumo")
         conferir("abre a revisão") { facade.openReview() }
         esperar("revisão no primeiro momento") { facade.review.value?.index == 0 }
