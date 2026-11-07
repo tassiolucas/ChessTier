@@ -351,5 +351,17 @@ class NamelessPlayerTest {
         assertNotNull(w.write(UtteranceSpec(Intent.START), WriterContext("", lia)))
         assertEquals(1, warnings.size, warnings.toString())
     }
+
+    @Test
+    fun capitalizeSentencesCapitalizesWordsButNeverASquareAtTheStart() {
+        assertEquals("O cavalo vai. Torre para e1!", TemplateWriter.capitalizeSentences("o cavalo vai. torre para e1!"))
+        // "A3 resolvia." seria lido como outra coisa: casa no começo da frase fica como está.
+        assertEquals("a3 resolvia.", TemplateWriter.capitalizeSentences("a3 resolvia."))
+        assertEquals("Foi bom. e5 era melhor. Depois, c3.", TemplateWriter.capitalizeSentences("foi bom. e5 era melhor. depois, c3."))
+        assertEquals("a3", TemplateWriter.capitalizeSentences("a3"))
+        // Palavra que só começa como casa continua capitalizada.
+        assertEquals("A3x vem. Dama ataca.", TemplateWriter.capitalizeSentences("a3x vem. dama ataca."))
+        assertEquals("Abriu o jogo.", TemplateWriter.capitalizeSentences("abriu o jogo."))
+    }
 }
 
