@@ -90,9 +90,60 @@ continua de onde parou. Falhas de rede e HTTP 5xx têm até 3 tentativas com esp
 ou limite) param a execução com mensagem clara (código de saída 3). Falas removidas do banco continuam no manifest
 (ele só cresce); apague a pasta da versão para limpar. A chave nunca é impressa nem gravada.
 
+## Publicação no Cloudflare R2 (`publish_pack.py` + `worker/`, issue #93)
+
+O pacote vai para um bucket do R2 (grátis até 10 GB) e o app o lê por um **Worker** somente leitura
+(`tools/voice-gen/worker/`), nunca pela URL `r2.dev`. Peso esperado: ~18 MB por coach.
+
+### 1. Token do R2 (permissões mínimas)
+No painel da Cloudflare: **R2 > Manage R2 API Tokens > Create API token**.
+- Permissão: **Object Read & Write**; escopo: **só o bucket do ChessTier** (não "todos os buckets").
+- Anote `Account ID`, `Access Key ID` e `Secret Access Key` (o segredo aparece uma vez).
+
+### 2. Variáveis de ambiente (Windows, como a chave do ElevenLabs)
+```powershell
+setx R2_ACCOUNT_ID "cole-o-account-id"
+setx R2_ACCESS_KEY_ID "cole-o-access-key-id"
+setx R2_SECRET_ACCESS_KEY "cole-o-segredo"
+setx R2_BUCKET "nome-do-bucket"
+```
+Feche e abra o terminal depois. Nada disso entra no repositório; o script nunca imprime nem grava os valores.
+
+### 3. Publicar
+```powershell
+python tools/voice-gen/publish_pack.py phael --dry-run   # confere o pacote local; não toca a rede
+python tools/voice-gen/publish_pack.py phael --yes       # publica (--voice-version N, padrão 1)
+```
+Compara com o `manifest.json` já publicado, envia só os MP3 que faltam e o manifest **por último**; se algo falhar no
+meio, o manifest antigo continua valendo e uma nova execução termina o serviço. Publicar duas vezes seguidas não envia
+nada. Falas removidas do pacote local não são apagadas do bucket (limpe pelo painel se precisar). Sem dependências:
+a assinatura SigV4 do cliente S3 do R2 está no próprio script (só biblioteca padrão).
+
+### 4. Deploy do Worker (uma vez)
+```powershell
+cd tools/voice-gen/worker
+npx wrangler login
+# em wrangler.toml, confira bucket_name (o bucket criado no painel)
+npx wrangler deploy
+```
+O Worker responde `GET`/`HEAD` em `/<coachId>/<voiceVersion>/manifest.json` (cache de 5 min) e
+`/<coachId>/<voiceVersion>/<sha256>.mp3` (cache de 1 ano, `immutable`), com `ETag`/`If-None-Match` e `Range`.
+Todo o resto é 404; o bucket não é listado. Domínio próprio: veja o comentário `routes` no `wrangler.toml`.
+Testes do Worker: `cd tools/voice-gen/worker; npm test` (Node 20+, sem dependências).
+
+### 5. URL para o app
+O deploy imprime `https://chesstier-voice.<seu-subdomínio>.workers.dev`. Essa é a `baseUrl` do
+`VoicePackConfig(baseUrl)` (#101), **sem barra final**. Teste: abra `<baseUrl>/phael/1/manifest.json` no navegador
+e baixe um `<hash>.mp3` listado nele.
+
+### 6. Alerta de uso
+No painel: **Notifications > Add > Usage-based notifications** (R2), produto **R2 Storage**, limite de **~9 GB**
+(90% do free tier), e-mail do Tássio. Confira também o gráfico em R2 > Metrics.
+
 ## Testes
 
 ```powershell
 cd tools/voice-gen
 python -m unittest discover -s tests
+cd worker; npm test
 ```
