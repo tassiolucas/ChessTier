@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>chesstier-runner</Name>
-  <Repository>chesstier-runner:2.338.2</Repository>
+  <Repository>chesstier-runner:2.338.2-1</Repository>
   <Registry/>
   <Network>spacecloud-net</Network>
   <MyIP/>

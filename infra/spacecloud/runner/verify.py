@@ -57,6 +57,16 @@ SECRET_PATTERNS = [
 ]
 
 
+def verify_image_definition():
+    dockerfile = (HERE / "Dockerfile").read_text(encoding="utf-8")
+    check("cli.github.com/packages" in dockerfile and "signed-by=" in dockerfile
+          and "install -y --no-install-recommends gh" in dockerfile,
+          "Dockerfile installs gh from the official signed apt repo")
+    check(re.search(r"^\s*&& gh --version", dockerfile, re.M) is not None, "Dockerfile self-check runs gh --version")
+    tag = ET.parse(HERE / "my-chesstier-runner.xml").getroot().findtext("Repository")
+    check(tag == "chesstier-runner:2.338.2-1", f"template image tag is the gh-enabled build ({tag})")
+
+
 def verify_no_secrets():
     files = [p for p in HERE.rglob("*") if p.is_file() and p.name != "verify.py"]
     files += [WORKFLOWS / n for n in ("tests.yml", "android.yml", "runner-smoke.yml")]
@@ -217,6 +227,7 @@ def verify_workflows():
 
 if __name__ == "__main__":
     verify_template()
+    verify_image_definition()
     verify_no_secrets()
     verify_shell()
     verify_workflows()

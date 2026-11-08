@@ -5,7 +5,7 @@ Rascunho versionado do documento do domínio. Cópia final vai para `/mnt/user/d
 ## O que é
 
 Runner self-hosted do GitHub Actions para `tassiolucas/ChessTier`, em container Docker no SpaceCloud, label `chesstier`.
-Imagem local `chesstier-runner:2.338.2` (Ubuntu 24.04, runner 2.338.2, Temurin 21, Android SDK android-35 / build-tools 35.0.0, libs de render headless, Xvfb). Roda como usuário `runner` (uid 99, gid 100 = nobody:users do Unraid), nunca root.
+Imagem local `chesstier-runner:2.338.2-1` (Ubuntu 24.04, runner 2.338.2, Temurin 21, GitHub CLI (`gh`), Android SDK android-35 / build-tools 35.0.0, libs de render headless, Xvfb). Roda como usuário `runner` (uid 99, gid 100 = nobody:users do Unraid), nunca root.
 
 | Item | Valor |
 |---|---|
@@ -44,7 +44,7 @@ Passos 1 a 4 foram executados no servidor em 2026-11-07 (ver linha do tempo no d
 2. **Construir a imagem** (imagem local, não é container). Copie a pasta `infra/spacecloud/runner/` do repositório para o servidor (ou clone o repo) e:
    ```
    cd <pasta>/infra/spacecloud/runner
-   docker build -t chesstier-runner:2.338.2 .
+   docker build -t chesstier-runner:2.338.2-1 .
    ```
    O build falha sozinho se faltar JDK 21, SDK ou libs de render (verificação embutida no Dockerfile). Leva alguns minutos; a imagem tem ~2,6 GB.
 3. **Template**: copie `my-chesstier-runner.xml` para `/boot/config/plugins/dockerMan/templates-user/`.
