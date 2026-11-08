@@ -30,7 +30,7 @@ data class KeyMoment(
     val missedIds: List<String> = emptyList(),
 ) {
     val delta: Double get() = playerWinAfter - playerWinBefore
-    val moveNumber: String get() = "${(ply + 1) / 2}${if (ply % 2 == 1) "." else "…"}"
+    val label: String get() = app.chesstier.chess.MoveNotation.label(ply, san)
 }
 
 /** Resumo salvo da análise de cada lance (vai para GameRecord.analysisJson). */
@@ -115,7 +115,7 @@ object KeyMomentPicker {
         return UtteranceSpec(Intent.REVIEW_MOMENT, detail = key, facts = facts)
     }
 
-    internal fun lance(m: KeyMoment) = "${m.moveNumber} ${m.san.trimEnd('!', '?')}"
+    internal fun lance(m: KeyMoment) = app.chesstier.chess.MoveNotation.label(m.ply, m.san.trimEnd('!', '?'))
 
     /** O lance que mais derrubou a chance do jogador (o "lance que mudou a partida"). */
     fun turningPoint(moments: List<KeyMoment>): KeyMoment? = moments.minByOrNull { it.delta }?.takeIf { it.delta < 0 }

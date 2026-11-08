@@ -632,7 +632,7 @@ class GameLoop(
         val res = result ?: "*"
         val body = buildString {
             movesSan.forEachIndexed { i, san ->
-                if (i % 2 == 0) append("${i / 2 + 1}. ")
+                if (i % 2 == 0) append(app.chesstier.chess.MoveNotation.prefix(i + 1))
                 append(san).append(' ')
             }
             append(res)
