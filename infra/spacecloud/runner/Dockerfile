@@ -34,6 +34,15 @@ RUN curl -fsSL -o /tmp/adoptium.asc https://packages.adoptium.net/artifactory/ap
     && rm -rf /var/lib/apt/lists/*
 ENV JAVA_HOME=/usr/lib/jvm/temurin-21-jdk-amd64
 
+# GitHub CLI from the official apt repo (signed keyring); GitHub-hosted runners ship it and workflows (apk-latest release) call it.
+RUN mkdir -p -m 755 /etc/apt/keyrings \
+    && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o /etc/apt/keyrings/githubcli-archive-keyring.gpg \
+    && chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
+    && echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" > /etc/apt/sources.list.d/github-cli.list \
+    && apt-get update && apt-get install -y --no-install-recommends gh \
+    && rm -rf /var/lib/apt/lists/* \
+    && gh --version
+
 # Non-root user (the base image's default uid-1000 user is not needed).
 RUN (getent group ${RUNNER_GID} >/dev/null || groupadd -g ${RUNNER_GID} runner) \
     && (getent passwd ${RUNNER_UID} >/dev/null && userdel -r "$(getent passwd ${RUNNER_UID} | cut -d: -f1)" || true) \
@@ -62,6 +71,7 @@ RUN curl -fsSL -o runner.tgz https://github.com/actions/runner/releases/download
 
 # Build-time self-check: fails the build if the toolchain is incomplete.
 RUN java -version \
+    && gh --version \
     && sdkmanager --list_installed | grep -E 'platforms;android-35|build-tools;35.0.0' \
     && fc-list | grep -qi dejavu \
     && ldconfig -p | grep -q libGL.so.1 \
