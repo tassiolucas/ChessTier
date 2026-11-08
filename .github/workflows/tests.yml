@@ -19,20 +19,26 @@ concurrency:
 
 jobs:
   testes:
-    runs-on: ubuntu-latest
+    # Runner: repository variable CI_RUNNER, e.g. ["self-hosted","chesstier"].
+    # Unset or deleted = GitHub-hosted (rollback without a commit).
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
 
+      # JDK, SDK and caches are baked into / mounted on the self-hosted image.
       - uses: actions/setup-java@v5
+        if: runner.environment == 'github-hosted'
         with:
           distribution: temurin
           java-version: "21"
 
       - name: Gradle (cache)
+        if: runner.environment == 'github-hosted'
         uses: gradle/actions/setup-gradle@v5
 
       - name: Motores (cache)
+        if: runner.environment == 'github-hosted'
         uses: actions/cache@v4
         with:
           path: ~/.gradle/chesstier-engines
@@ -40,6 +46,7 @@ jobs:
           restore-keys: engines-
 
       - name: Android SDK
+        if: runner.environment == 'github-hosted'
         uses: android-actions/setup-android@v4
         with:
           packages: platform-tools platforms;android-35 build-tools;35.0.0
@@ -77,8 +84,24 @@ jobs:
               print("\n".join(rows))
           PY
 
+      # Self-hosted: keep reports on the server volume (pruned by cleanup-artifacts.sh).
+      - name: Artefatos locais (servidor)
+        if: always() && runner.environment == 'self-hosted'
+        continue-on-error: true
+        run: |
+          dest="$CI_ARTIFACTS_DIR/tests-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${GITHUB_SHA::8}"
+          mkdir -p "$dest"
+          find . -path '*/build/reports/tests' -o -path '*/build/test-results' | while read -r d; do
+            mkdir -p "$dest/$d" && cp -r "$d/." "$dest/$d/"
+          done
+          for d in composeApp/build/screenshots composeApp/build/simulador; do
+            [ -d "$d" ] && mkdir -p "$dest/$d" && cp -r "$d/." "$dest/$d/"
+          done
+          echo "Artefatos em $dest" >> "$GITHUB_STEP_SUMMARY"
+
+      # Self-hosted: GitHub only receives artifacts on failure. Hosted keeps always().
       - name: Relatórios de teste
-        if: always()
+        if: (always() && runner.environment == 'github-hosted') || failure()
         continue-on-error: true
         uses: actions/upload-artifact@v6
         with:
@@ -91,7 +114,7 @@ jobs:
           retention-days: 3
 
       - name: Simulador (linha do tempo, log e prints)
-        if: always()
+        if: (always() && runner.environment == 'github-hosted') || failure()
         continue-on-error: true
         uses: actions/upload-artifact@v6
         with:

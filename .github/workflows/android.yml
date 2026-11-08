@@ -1,6 +1,6 @@
 name: Android APK
 
-# Repositório público: Actions não consome a cota do GitHub Free.
+# Roda no runner self-hosted (vars.CI_RUNNER) ou, sem a variável, no GitHub-hosted.
 on:
   push:
     branches: [main]
@@ -11,14 +11,19 @@ permissions:
 
 jobs:
   apk:
-    runs-on: ubuntu-latest
+    # Runner: repository variable CI_RUNNER, e.g. ["self-hosted","chesstier"].
+    # Unset or deleted = GitHub-hosted (rollback without a commit).
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
+        if: runner.environment == 'github-hosted'
         with:
           distribution: temurin
           java-version: "21"
       - name: Android SDK
+        if: runner.environment == 'github-hosted'
         uses: android-actions/setup-android@v4
         with:
           # O pacote legado "tools" não existe mais no sdkmanager e derrubava o job.
@@ -36,7 +41,16 @@ jobs:
           ./gradlew :shared:jvmTest :composeApp:assembleDebug --no-daemon
       - name: Preparar APK
         run: cp composeApp/build/outputs/apk/debug/*.apk ChessTier-debug.apk
+      - name: Guardar APK no servidor
+        if: runner.environment == 'self-hosted'
+        continue-on-error: true
+        run: |
+          dest="$CI_ARTIFACTS_DIR/apk-${GITHUB_RUN_ID}-${GITHUB_SHA::8}"
+          mkdir -p "$dest" && cp ChessTier-debug.apk "$dest/"
+      # The APK is also published to the apk-latest release below, so the
+      # GitHub artifact is only kept on hosted runners.
       - name: Publicar artefato
+        if: runner.environment == 'github-hosted'
         continue-on-error: true
         uses: actions/upload-artifact@v6
         with:
