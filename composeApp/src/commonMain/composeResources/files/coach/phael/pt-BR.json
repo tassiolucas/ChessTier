@@ -94,15 +94,15 @@
     "REVIEW_TURNING": {
       "player": [
         "O lance que mudou a partida foi {lance}. Vale estudar o que mudou ali.",
-        "@warm A virada contra você veio em {lance}. Acontece, o importante é entender o porquê.",
-        "Tudo mudou em {lance}, {nome}. Bora ver qual era a alternativa.",
-        "Foi em {lance} que a partida escapou. Olha ali com calma, que tem lição."
+        "@warm A virada contra você veio {no_lance}. Acontece, o importante é entender o porquê.",
+        "Tudo mudou {numero}, {nome}. Bora ver qual era a alternativa.",
+        "Foi {no_lance} que a partida escapou. Olha ali com calma, que tem lição."
       ],
       "opponent": [
-        "A partida mudou com o meu {lance}. Repara no que ele criou na posição.",
-        "@funny Meu {lance} decidiu tudo. Cuidado comigo nesse padrão.",
-        "Foi meu {lance} que virou o jogo. Dá pra evitar se ver a ideia antes.",
-        "@warm Meu {lance} te apertou, {nome}. Da próxima você já sabe o que olhar."
+        "A partida mudou com {lance}, que foi meu. Repara no que ele criou na posição.",
+        "@funny {lance}, o meu, decidiu tudo. Cuidado comigo nesse padrão.",
+        "Foi {numero} que virei o jogo. Dá pra evitar se ver a ideia antes.",
+        "@warm {lance}, o meu, te apertou, {nome}. Da próxima você já sabe o que olhar."
       ]
     },
     "REVIEW_FOCUS": {
@@ -115,46 +115,46 @@
     },
     "REVIEW_MOMENT": {
       "player_gain": [
-        "@warm Em {lance} você acertou em cheio. Foi aí que a partida virou pro seu lado.",
+        "@warm {no_lance} você acertou em cheio. Foi aí que a partida virou pro seu lado.",
         "Olha {lance}: foi aqui que você tomou a frente, e deu pra ver o plano.",
-        "@funny Você me surpreendeu em {lance}, {nome}. Doeu, mas foi bonito.",
-        "Aqui, em {lance}, você achou {conceito}. Foi a virada."
+        "@funny Você me surpreendeu {no_lance}, {nome}. Doeu, mas foi bonito.",
+        "Aqui, {no_lance}, você achou {conceito}. Foi a virada."
       ],
       "player_missed": [
-        "Em {lance} faltou ver {conceito}. O certo era {melhor}.",
-        "Passou batido em {lance}: {conceito}. {melhor} teria funcionado.",
+        "{no_lance} faltou ver {conceito}. O certo era {melhor}.",
+        "Passou batido {no_lance}: {conceito}. {melhor} teria funcionado.",
         "@warm Calma, {lance} engana mesmo. Faltou {conceito}; jogando {melhor} dava.",
-        "Tinha {conceito} na mesa em {lance}, {nome}. {melhor} resolvia."
+        "Tinha {conceito} na mesa {no_lance}, {nome}. {melhor} resolvia."
       ],
       "player_costly": [
-        "Em {lance} o lance custou caro. {melhor} era bem melhor.",
-        "@warm Esse {lance} pesou. Com {melhor} você segurava a posição.",
-        "Foi em {lance} que a coisa complicou. Da próxima, tenta {melhor}.",
+        "{no_lance} o preço foi alto. {melhor} era bem melhor.",
+        "@warm {lance} pesou. Com {melhor} você segurava a posição.",
+        "Foi {no_lance} que a coisa complicou. Da próxima, tenta {melhor}.",
         "{lance} custou caro, {nome}. {melhor} resolvia o problema."
       ],
       "player_worse": [
-        "Em {lance} a posição piorou bastante pra você.",
+        "{no_lance} a posição piorou bastante pra você.",
         "@warm {lance} te deixou pior. Acontece, vamo aprender com ele.",
-        "Aqui, em {lance}, a balança pendeu pro meu lado. Repara por quê.",
+        "Aqui, {no_lance}, a balança pendeu pro meu lado. Repara por quê.",
         "@funny {lance} me deixou bem feliz. Vamo ver por quê, {nome}."
       ],
       "opp_slip": [
-        "Eu errei em {lance} e você ganhou terreno.",
-        "@funny Escorreguei em {lance}. Você aproveitou, e fez bem.",
-        "Devia ter jogado {melhor} em {lance}. Você agradece.",
-        "@warm Aqui eu vacilei, em {lance}. Boa chance sua, {nome}."
+        "Eu errei {no_lance} e você ganhou terreno.",
+        "@funny Escorreguei {no_lance}. Você aproveitou, e fez bem.",
+        "Devia ter jogado {melhor} {no_lance}. Você agradece.",
+        "@warm Aqui eu vacilei, {no_lance}. Boa chance sua, {nome}."
       ],
       "opp_strong": [
-        "Em {lance} eu achei {conceito}. Foi um lance forte.",
+        "{no_lance} eu achei {conceito}. Foi um lance forte.",
         "@funny Confesso: {lance} foi um lance bonito meu.",
-        "Aqui, em {lance}, eu te apertei. Repara no que mudou na posição.",
+        "Aqui, {no_lance}, eu te apertei. Repara no que mudou na posição.",
         "@warm {lance} foi meu melhor, {nome}. Fica de olho nesse padrão."
       ],
       "_": [
-        "O lance {lance} mudou a partida. Vamo olhar com calma.",
+        "{lance} mudou a partida. Vamo olhar com calma.",
         "@warm Bora ver {lance} juntos, sem pressa.",
-        "Olha esse lance, {lance}. Foi aqui que virou.",
-        "@funny Lembra de {lance}? Eu lembro bem."
+        "Olha só, {lance}. Foi aqui que virou.",
+        "@funny {lance}, lembra? Eu lembro bem."
       ]
     },
     "BANTER": {

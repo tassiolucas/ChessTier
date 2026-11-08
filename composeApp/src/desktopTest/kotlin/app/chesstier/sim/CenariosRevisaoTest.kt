@@ -22,7 +22,10 @@ class CenariosRevisaoTest {
         nota("resumo: ${revisao.summary}")
         nota("momentos: ${revisao.moments.joinToString { "${it.label} ${it.quality}" }}")
         conferir("o lance decisivo (g4??) está entre os momentos-chave") { revisao.moments.any { it.san == "g4" && it.byPlayer } }
-        conferir("o resumo cita g4") { "g4" in revisao.summary }
+        conferir("o resumo cita o g4 (casa ou número falado do lance)") { "g4" in revisao.summary || "segundo lance" in revisao.summary }
+        conferir("o resumo não traz número de lance nem símbolos") {
+            !Regex("""\d+\.|[+#]|\?\?""").containsMatchIn(revisao.summary)
+        }
         conferir("a revisão numera o g4 como 2. g4 (o diretor e a linha do tempo usam o mesmo formatador)") {
             revisao.moments.first { it.san == "g4" }.label == "2. g4"
         }
