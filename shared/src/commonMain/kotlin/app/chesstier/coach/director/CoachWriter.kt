@@ -1,6 +1,7 @@
 package app.chesstier.coach.director
 
 import app.chesstier.coach.CoachPersona
+import app.chesstier.coach.writer.Pecas
 import app.chesstier.data.LEGACY_DEFAULT_NAME
 import app.chesstier.insight.Concept
 import app.chesstier.insight.PieceType
@@ -42,7 +43,7 @@ class BasicCoachWriter : CoachWriter {
                 else -> "Fim de partida."
             }
             Intent.PRAISE -> if (concept != null) "Boa: ${concept.term}." else "Bom lance."
-            Intent.EXPLAIN_CONCEPT -> concept?.let { "${i?.san}: ${it.displayName.lowercase()}." }
+            Intent.EXPLAIN_CONCEPT -> concept?.let { "${i?.let { m -> "${Pecas.nome(m.piece)} para ${m.to}: " }.orEmpty()}${it.displayName.lowercase()}." }
             Intent.NAME_OPENING -> spec.focus?.detail?.let { "Isso é a $it." }
             Intent.WARN -> if (concept == Concept.HANGS_PIECE) {
                 "Cuidado: ${pieceName(spec.focus?.pieces?.firstOrNull())} em ${spec.focus?.squares?.firstOrNull()} ficou sem defesa."
@@ -75,9 +76,9 @@ class BasicCoachWriter : CoachWriter {
             Intent.TIER_UP -> "Você subiu de nível: agora é ${spec.detail}!"
             Intent.REVIEW_RESULT -> "Partida encerrada."
             Intent.REVIEW_BEST -> "Seu melhor momento foi ${spec.facts["lance"] ?: "um dos lances-chave"}."
-            Intent.REVIEW_TURNING -> "A partida mudou em ${spec.facts["lance"] ?: "um dos lances-chave"}."
+            Intent.REVIEW_TURNING -> "A partida mudou ${spec.facts["no_lance"] ?: "em um dos lances-chave"}."
             Intent.REVIEW_FOCUS -> "Para a próxima, foco em ${spec.facts["conceito"] ?: "jogar com calma"}."
-            Intent.REVIEW_MOMENT -> "Olhe o lance ${spec.facts["lance"] ?: "seguinte"}."
+            Intent.REVIEW_MOMENT -> "Olhe ${spec.facts["lance"] ?: "o lance seguinte"}."
         } ?: return null
         return name + if (name.isNotEmpty()) text.replaceFirstChar { it.lowercase() } else text
     }

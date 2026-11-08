@@ -35,16 +35,23 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /** Análise sintética: só importam ply, quem jogou e as chances de vitória. */
-private fun ma(ply: Int, san: String, winBefore: Double, winAfter: Double, best: String? = null): MoveAnalysis {
+private fun ma(
+    ply: Int, san: String, winBefore: Double, winAfter: Double, best: String? = null,
+    fen: String = ChessGame.STARTING_FEN, uci: String = "e2e4", bestUci: String = "d2d4",
+): MoveAnalysis {
     val pa = PositionAnalysis(ChessGame.STARTING_FEN, listOf(Line(Eval(cp = 0), listOf("e2e4"))), 10)
     return MoveAnalysis(
-        ply = ply, fenBefore = ChessGame.STARTING_FEN, fenAfter = ChessGame.STARTING_FEN, uci = "e2e4", san = san,
+        ply = ply, fenBefore = fen, fenAfter = fen, uci = uci, san = san,
         mover = if (ply % 2 == 1) Side.WHITE else Side.BLACK, before = pa, after = pa,
         winPctBefore = winBefore, winPctAfter = winAfter,
         quality = if (winBefore - winAfter >= 30) MoveQuality.BLUNDER else MoveQuality.GOOD,
-        bestUci = best?.let { "d2d4" }, bestSan = best,
+        bestUci = best?.let { bestUci }, bestSan = best,
     )
 }
+
+private const val AFTER_E3_E5 = "rnbqkbnr/pppp1ppp/8/4p3/8/4P3/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+private const val AFTER_F3_E5 = "rnbqkbnr/pppp1ppp/8/4p3/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2"
+private const val AFTER_G4 = "rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2"
 
 class KeyMomentPickerTest {
     private val game = listOf(
@@ -56,7 +63,7 @@ class KeyMomentPickerTest {
         ma(6, "Nf6??", 48.0, 5.0),   // oponente (pretas) erra: jogador sobe ~43
         ma(7, "Qxf7#", 95.0, 100.0),
         ma(8, "a6", 50.0, 50.0),
-        ma(9, "Qg4??", 80.0, 30.0, best = "Nf3"), // jogador erra: cai 50
+        ma(9, "Qg4??", 80.0, 30.0, best = "Nf3", fen = AFTER_E3_E5, uci = "d1g4", bestUci = "g1f3"), // jogador erra: cai 50
         ma(10, "Bxg4", 70.0, 72.0),
     )
 
@@ -78,16 +85,17 @@ class KeyMomentPickerTest {
         assertEquals("derrota", specs[0].detail)
         assertEquals("por xeque-mate", specs[0].facts["motivo"])
         assertEquals("player", specs[1].detail)
-        assertEquals("5. Qg4", specs[1].facts["lance"], "sem a marca ?? falada")
+        assertEquals("o lance da dama para g4", specs[1].facts["lance"], "sem a marca ?? e sem o número falado como dígito")
+        assertEquals("no seu quinto lance", specs[1].facts["numero"])
         val moment = KeyMomentPicker.specFor(moments.first { it.ply == 9 })
         assertEquals("player_costly", moment.detail)
-        assertEquals("Nf3", moment.facts["melhor"])
+        assertEquals("cavalo para f3", moment.facts["melhor"])
     }
 
     @Test
     fun momentSpecPicksTheKeyBySituation() {
         fun km(byPlayer: Boolean, before: Double, after: Double, best: String? = null, missed: List<String> = emptyList(), concepts: List<String> = emptyList()) =
-            KeyMoment(3, "Qh5", "d1h5", byPlayer, ChessGame.STARTING_FEN, bestSan = best, quality = "GOOD", playerWinBefore = before, playerWinAfter = after, conceptIds = concepts, missedIds = missed)
+            KeyMoment(3, "Qh5", "d1h5", byPlayer, ChessGame.STARTING_FEN, bestUci = best?.let { "g1f3" }, bestSan = best, quality = "GOOD", playerWinBefore = before, playerWinAfter = after, conceptIds = concepts, missedIds = missed)
         assertEquals("player_gain", KeyMomentPicker.specFor(km(true, 50.0, 70.0)).detail)
         assertEquals("player_missed", KeyMomentPicker.specFor(km(true, 50.0, 20.0, "Nf3", missed = listOf("fork"))).detail)
         assertEquals("player_costly", KeyMomentPicker.specFor(km(true, 50.0, 20.0, "Nf3")).detail)
@@ -102,13 +110,21 @@ class KeyMomentPickerTest {
         val short = listOf(
             ma(1, "f3", 50.0, 47.0),
             ma(2, "e5", 53.0, 51.0),
-            ma(3, "g4", 49.0, 44.0),
-            ma(4, "Qh4#", 56.0, 100.0),
+            ma(3, "g4", 49.0, 44.0, fen = AFTER_F3_E5, uci = "g2g4"),
+            ma(4, "Qh4#", 56.0, 100.0, fen = AFTER_G4, uci = "d8h4"),
         )
         val moments = KeyMomentPicker.pick(short, emptyList(), Side.WHITE)
         assertTrue(moments.any { it.byPlayer }, "falta lance do jogador: ${moments.map { it.ply }}")
         assertTrue(moments.any { !it.byPlayer }, "falta lance do oponente: ${moments.map { it.ply }}")
         assertEquals(listOf(3, 4), moments.map { it.ply }, "o maior lance de cada lado, em ordem de jogo")
+        // Mesmo formatador do diretor e da linha do tempo: número do lance, não do meio-lance.
+        assertEquals(listOf("2. g4", "2...Qh4#"), moments.map { it.label })
+        assertEquals("o lance do peão para g4", KeyMomentPicker.specFor(moments[0]).facts["lance"])
+        assertEquals("no seu segundo lance", KeyMomentPicker.specFor(moments[0]).facts["numero"])
+        assertEquals("o lance da dama para h4", KeyMomentPicker.specFor(moments[1]).facts["lance"])
+        assertEquals("no meu segundo lance", KeyMomentPicker.specFor(moments[1]).facts["numero"])
+        assertTrue(short[2].summary().startsWith("2. g4 "), short[2].summary())
+        assertTrue(short[3].summary().startsWith("2...Qh4# "), short[3].summary())
     }
 
     @Test
@@ -119,7 +135,7 @@ class KeyMomentPickerTest {
 
     @Test
     fun reviewArrowsUseDistinctColorsForPlayedAndBestMove() {
-        val moment = KeyMoment(9, "Qg4", "d1g4", true, ChessGame.STARTING_FEN, bestUci = "g1f3", bestSan = "Nf3", quality = "BLUNDER", playerWinBefore = 80.0, playerWinAfter = 30.0)
+        val moment = KeyMoment(9, "Qg4", "d1g4", true, AFTER_E3_E5, bestUci = "g1f3", bestSan = "Nf3", quality = "BLUNDER", playerWinBefore = 80.0, playerWinAfter = 30.0)
         val arrows = TrainingFacade.ReviewState(GameReview("", listOf(moment)), 0, PlayerColor.WHITE).arrows
         assertEquals(listOf(ArrowStyle.PLAYED, ArrowStyle.BEST), arrows.map { it.style })
         // O lance bom do jogador também é "jogado": nunca a cor do melhor lance.
@@ -175,11 +191,11 @@ class FacadeReviewTest {
             val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine())
             val before = facade.coachFeed.value
             assertTrue(before.isNotEmpty())
-            val moment = KeyMoment(9, "Qg4", "d1g4", true, ChessGame.STARTING_FEN, bestUci = "g1f3", bestSan = "Nf3", quality = "BLUNDER", playerWinBefore = 80.0, playerWinAfter = 30.0)
+            val moment = KeyMoment(9, "Qg4", "d1g4", true, AFTER_E3_E5, bestUci = "g1f3", bestSan = "Nf3", quality = "BLUNDER", playerWinBefore = 80.0, playerWinAfter = 30.0)
             val record = app.chesstier.data.GameRecord(id = "g", result = "0-1", keyMoments = listOf(moment))
             assertTrue(facade.openReview(record))
             val feed = withTimeout(10_000) { facade.coachFeed.first { it.size == 1 && it.single() !in before } }
-            assertTrue("5. Qg4" in feed.single(), feed.single())
+            assertTrue("dama para g4" in feed.single() && "5." !in feed.single(), feed.single())
         }
     }
 

@@ -7,6 +7,8 @@ import app.chesstier.coach.director.Intent
 import app.chesstier.coach.director.UtteranceSpec
 import app.chesstier.insight.Concept
 import app.chesstier.insight.MoveInsight
+import app.chesstier.coach.writer.SpokenMove
+import app.chesstier.coach.writer.SpokenNumber
 import kotlinx.serialization.Serializable
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -30,7 +32,7 @@ data class KeyMoment(
     val missedIds: List<String> = emptyList(),
 ) {
     val delta: Double get() = playerWinAfter - playerWinBefore
-    val moveNumber: String get() = "${(ply + 1) / 2}${if (ply % 2 == 1) "." else "…"}"
+    val label: String get() = app.chesstier.chess.MoveNotation.label(ply, san)
 }
 
 /** Resumo salvo da análise de cada lance (vai para GameRecord.analysisJson). */
@@ -98,7 +100,7 @@ object KeyMomentPicker {
     fun specFor(m: KeyMoment): UtteranceSpec {
         val concept = m.conceptIds.firstNotNullOfOrNull { Concept.byId(it) }
         val missed = m.missedIds.firstNotNullOfOrNull { Concept.byId(it) }
-        val best = m.bestSan?.takeIf { it != m.san }
+        val best = m.bestUci?.takeIf { it.take(4) != m.uci.take(4) }?.let { SpokenMove.parse(m.fenBefore, it) }
         val (key, slotConcept) = when {
             m.byPlayer && m.delta > 0 -> "player_gain" to concept
             m.byPlayer && missed != null && best != null -> "player_missed" to missed
@@ -108,14 +110,21 @@ object KeyMomentPicker {
             else -> "opp_strong" to concept
         }
         val facts = buildMap {
-            put("lance", lance(m))
-            best?.let { put("melhor", it) }
+            putAll(spokenFacts(m))
+            best?.let { put("melhor", it.melhor()) }
             slotConcept?.let { put("conceito", it.displayName.lowercase()) }
         }
         return UtteranceSpec(Intent.REVIEW_MOMENT, detail = key, facts = facts)
     }
 
-    internal fun lance(m: KeyMoment) = "${m.moveNumber} ${m.san.trimEnd('!', '?')}"
+    /** `{lance}`, `{no_lance}` and `{numero}` of the moment, said by piece and square (never SAN). */
+    internal fun spokenFacts(m: KeyMoment): Map<String, String> = buildMap {
+        SpokenMove.parse(m.fenBefore, m.uci)?.let {
+            put("lance", it.lance())
+            put("no_lance", it.noLance())
+        }
+        put("numero", SpokenNumber.of(m.ply, m.byPlayer))
+    }
 
     /** O lance que mais derrubou a chance do jogador (o "lance que mudou a partida"). */
     fun turningPoint(moments: List<KeyMoment>): KeyMoment? = moments.minByOrNull { it.delta }?.takeIf { it.delta < 0 }
@@ -136,10 +145,10 @@ object PostGameSummary {
             facts = reason.takeIf { it.isNotBlank() }?.let { mapOf("motivo" to "por $it") }.orEmpty(),
         )
         val best = KeyMomentPicker.bestPlayerMoment(moments)?.let {
-            UtteranceSpec(Intent.REVIEW_BEST, facts = mapOf("lance" to KeyMomentPicker.lance(it)))
+            UtteranceSpec(Intent.REVIEW_BEST, facts = KeyMomentPicker.spokenFacts(it))
         }
         val turning = KeyMomentPicker.turningPoint(moments)?.let {
-            UtteranceSpec(Intent.REVIEW_TURNING, detail = if (it.byPlayer) "player" else "opponent", facts = mapOf("lance" to KeyMomentPicker.lance(it)))
+            UtteranceSpec(Intent.REVIEW_TURNING, detail = if (it.byPlayer) "player" else "opponent", facts = KeyMomentPicker.spokenFacts(it))
         }
         val focus = focusFor(insights)?.let { UtteranceSpec(Intent.REVIEW_FOCUS, facts = mapOf("conceito" to it.displayName.lowercase())) }
         return listOfNotNull(result, best, turning, focus)
