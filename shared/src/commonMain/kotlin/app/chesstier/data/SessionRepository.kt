@@ -27,6 +27,9 @@ data class ActiveGameSession(
     val result: String? = null,
     val resultReason: String? = null,
     val savedAt: Long = 0,
+    /** Tempo restante em ms de cada lado; null em partidas salvas antes do relogio. */
+    val clockWhiteMs: Long? = null,
+    val clockBlackMs: Long? = null,
 ) {
     companion object {
         const val VERSION = 1
@@ -49,7 +52,11 @@ class SessionRepository(private val store: KeyValueStore = InMemoryKeyValueStore
         if (session.version != ActiveGameSession.VERSION) return null
         if (session.userColor !in setOf("WHITE", "BLACK")) return null
         if (replay(session) == null) return null
-        return session
+        // Tempo salvo invalido (negativo) vira "sem tempo" em vez de derrubar a retomada.
+        return session.copy(
+            clockWhiteMs = session.clockWhiteMs?.takeIf { it >= 0 },
+            clockBlackMs = session.clockBlackMs?.takeIf { it >= 0 },
+        )
     }
 
     fun clear() {

@@ -668,7 +668,13 @@ class TrainingFacade(
         gl.onEvent { event -> handleEvent(event, gl, color) }
         gl.beforeEngineReply = { moves -> gateEngineReply(gl, moves) }
         loop = gl
-        if (!gl.resume(session.movesUci, orientation)) {
+        if (!gl.resume(
+                session.movesUci,
+                orientation,
+                whiteMs = session.clockWhiteMs,
+                blackMs = session.clockBlackMs,
+            )
+        ) {
             gl.close()
             loop = null
             sessions.clear()
@@ -772,6 +778,8 @@ class TrainingFacade(
                     result = if (finished) gl.result else null,
                     resultReason = if (finished) gl.resultReason else null,
                     savedAt = currentTimeMillis(),
+                    clockWhiteMs = snap.whiteMs,
+                    clockBlackMs = snap.blackMs,
                 ),
             )
         }.onFailure { logError("Falha ao salvar a sessão", it) }

@@ -3,6 +3,15 @@ package app.chesstier.platform
 /** Milissegundos desde 1970-01-01 UTC. */
 expect fun currentTimeMillis(): Long
 
+/** Fonte de tempo injetável: produção usa [SystemTimeSource]; testes usam um relógio falso. */
+fun interface TimeSource {
+    fun nowMs(): Long
+}
+
+object SystemTimeSource : TimeSource {
+    override fun nowMs(): Long = currentTimeMillis()
+}
+
 /** Data no formato PGN (AAAA.MM.DD), em UTC. */
 fun pgnDate(epochMillis: Long = currentTimeMillis()): String {
     val (y, m, d) = civilFromDays(floorDivLong(epochMillis, 86_400_000L))
