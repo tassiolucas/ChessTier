@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>chesstier-runner</Name>
+  <Repository>chesstier-runner:2.338.2-1</Repository>
+  <Registry/>
+  <Network>spacecloud-net</Network>
+  <MyIP/>
+  <Shell>bash</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/tassiolucas/ChessTier/issues/108</Support>
+  <Project>https://github.com/tassiolucas/ChessTier/tree/main/infra/spacecloud/runner</Project>
+  <Overview>Self-hosted GitHub Actions runner for the ChessTier CI (JDK 21, Android SDK 35, headless desktop tests). Image is built locally from infra/spacecloud/runner/Dockerfile. Leave the token field empty: the registration token is handed over as a file in the config volume (see EXECUTION.md).</Overview>
+  <Category>Tools:</Category>
+  <WebUI/>
+  <Icon>https://raw.githubusercontent.com/actions/runner/main/docs/res/github-graph.png</Icon>
+  <ExtraParams>--restart=unless-stopped --cpus=16 --cpu-shares=512 --memory=24g --memory-swap=24g --pids-limit=4096</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires/>
+  <Config Name="Work (checkout)" Target="/home/runner/_work" Default="/mnt/cache/appdata/chesstier-runner/work" Mode="rw" Description="Job workspaces; wiped after every job by the runner hook" Type="Path" Display="advanced" Required="true" Mask="false">/mnt/cache/appdata/chesstier-runner/work</Config>
+  <Config Name="Runner config" Target="/home/runner/runner-config" Default="/mnt/cache/appdata/chesstier-runner/config" Mode="rw" Description="Runner registration and credentials (.runner, .credentials). Persisting it lets the container be recreated without a new token. Treat as secret." Type="Path" Display="advanced" Required="true" Mask="false">/mnt/cache/appdata/chesstier-runner/config</Config>
+  <Config Name="Gradle cache" Target="/home/runner/.gradle" Default="/mnt/cache/appdata/chesstier-runner/gradle" Mode="rw" Description="GRADLE_USER_HOME: dependencies, wrapper and chesstier-engines survive between jobs" Type="Path" Display="advanced" Required="true" Mask="false">/mnt/cache/appdata/chesstier-runner/gradle</Config>
+  <Config Name="Artifacts" Target="/artifacts" Default="/mnt/cache/appdata/chesstier-runner/artifacts" Mode="rw" Description="Test reports, screenshots and simulator output per run; pruned by cleanup-artifacts.sh" Type="Path" Display="advanced" Required="true" Mask="false">/mnt/cache/appdata/chesstier-runner/artifacts</Config>
+  <Config Name="Repository URL" Target="RUNNER_REPO_URL" Default="https://github.com/tassiolucas/ChessTier" Mode="" Description="Repository the runner serves" Type="Variable" Display="always" Required="true" Mask="false">https://github.com/tassiolucas/ChessTier</Config>
+  <Config Name="Registration token" Target="RUNNER_TOKEN" Default="" Mode="" Description="Leave empty: preferred method is the file config/.registration-token (see EXECUTION.md). Alternative only: a registration token valid for ~1 hour." Type="Variable" Display="always" Required="false" Mask="true"/>
+  <Config Name="GitHub PAT (optional)" Target="GITHUB_PAT" Default="" Mode="" Description="Optional fine-grained token (repo Administration: write). Lets the container fetch fresh tokens and unregister itself on stop. Leave empty to use the registration token." Type="Variable" Display="advanced" Required="false" Mask="true"/>
+  <Config Name="Runner name" Target="RUNNER_NAME" Default="chesstier-runner" Mode="" Description="Name shown in GitHub" Type="Variable" Display="advanced" Required="false" Mask="false">chesstier-runner</Config>
+  <Config Name="Runner labels" Target="RUNNER_LABELS" Default="chesstier" Mode="" Description="Extra labels (comma separated); workflows use [self-hosted, chesstier]" Type="Variable" Display="advanced" Required="false" Mask="false">chesstier</Config>
+  <Config Name="Unregister on stop" Target="UNREGISTER_ON_STOP" Default="" Mode="" Description="true/false. Empty = true only when a PAT is set" Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Gradle JVM options" Target="GRADLE_OPTS" Default="-Xmx8g" Mode="" Description="Heap for the Gradle client/daemon, inside the 24 GiB container limit" Type="Variable" Display="advanced" Required="false" Mask="false">-Xmx8g</Config>
+</Container>

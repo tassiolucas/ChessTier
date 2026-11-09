@@ -145,7 +145,7 @@ fun PlayScreen(
             if (rv != null) {
                 // Revisão: navega pelos lances-chave (somente leitura).
                 Text(
-                    "Lance-chave ${rv.index + 1} de ${rv.review.moments.size}: ${rv.moment.moveNumber} ${rv.moment.san}",
+                    "Lance-chave ${rv.index + 1} de ${rv.review.moments.size}: ${rv.moment.label}",
                     style = MaterialTheme.typography.labelMedium.copy(color = Paper.InkSoft),
                 )
                 Spacer(Modifier.height(6.dp))

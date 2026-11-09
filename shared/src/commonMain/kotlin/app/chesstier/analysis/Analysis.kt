@@ -62,7 +62,7 @@ data class MoveAnalysis(
 
     /** Resumo de uma linha para log e para o histórico da partida. */
     fun summary(): String =
-        "$ply. $san ${quality.name} eval=${after.best?.eval?.let { e -> e.mate?.let { "#$it" } ?: "${e.cp}" } ?: "?"}" +
+        "${app.chesstier.chess.MoveNotation.label(ply, san)} ${quality.name} eval=${after.best?.eval?.let { e -> e.mate?.let { "#$it" } ?: "${e.cp}" } ?: "?"}" +
             " melhor=${bestSan ?: "?"} perda=${(winPctLoss * 10).toInt() / 10.0}"
 }
 

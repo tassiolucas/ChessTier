@@ -14,6 +14,8 @@ import app.chesstier.coach.director.WriterContext
 import app.chesstier.coach.writer.PhraseBank
 import app.chesstier.coach.writer.PhraseBankValidator
 import app.chesstier.coach.writer.PhraseCoverage
+import app.chesstier.coach.writer.SpokenMove
+import app.chesstier.coach.writer.SpokenNumber
 import app.chesstier.coach.writer.TemplateWriter
 import app.chesstier.coach.writer.stripTermMarks
 import app.chesstier.insight.Concept
@@ -28,6 +30,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 private val bruno = CoachPersona("bruno", "Bruno", feminine = false, voice = CoachVoice())
@@ -91,7 +94,7 @@ private fun specFor(intent: Intent, key: String, tone: Tone, name: Boolean): Utt
         else -> null
     }
     val facts = if (intent in TemplateWriter.REVIEW_INTENTS) {
-        mapOf("lance" to "5. Qg4", "melhor" to "Nf3", "conceito" to "garfo", "motivo" to "por xeque-mate")
+        spokenFacts(SPOKEN_SAMPLES.first()) + mapOf("conceito" to "garfo", "motivo" to "por xeque-mate")
     } else {
         emptyMap()
     }
@@ -106,6 +109,35 @@ private fun specFor(intent: Intent, key: String, tone: Tone, name: Boolean): Utt
         facts = facts,
     )
 }
+
+/** Lance real (posição antes, UCI, meio-lance, de quem) que alimenta os espaços falados. */
+private data class SpokenSample(val fen: String, val uci: String, val ply: Int, val byPlayer: Boolean, val bestUci: String)
+
+private val SPOKEN_SAMPLES = listOf(
+    SpokenSample("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "g1f3", 1, true, "e2e4"),
+    SpokenSample("rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", "e4d5", 3, true, "b1c3"),
+    SpokenSample("r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 6 5", "e1g1", 23, false, "d2d3"),
+    SpokenSample("r3kbnr/pppqpppp/2n5/3p1b2/3P1B2/2N5/PPPQPPPP/R3KBNR w KQkq - 6 5", "e1c1", 24, true, "e1c1"),
+    SpokenSample("8/4P3/8/8/8/k7/8/4K3 w - - 0 1", "e7e8q", 80, true, "e1d1"),
+    SpokenSample("6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1", "a1a8", 41, false, "e1d1"),
+    SpokenSample("rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2", "d8h4", 4, false, "b8c6"),
+)
+
+private fun spokenFacts(sample: SpokenSample): Map<String, String> {
+    val move = SpokenMove.parse(sample.fen, sample.uci)!!
+    val best = SpokenMove.parse(sample.fen, sample.bestUci)!!
+    return mapOf(
+        "lance" to move.lance(),
+        "no_lance" to move.noLance(),
+        "melhor" to best.melhor(),
+        "numero" to SpokenNumber.of(sample.ply, sample.byPlayer),
+    )
+}
+
+/** SAN crua, número de lance ("12." / "12..."), símbolos de xeque, mate, captura, roque e anotação. */
+private val RAW_NOTATION = Regex(
+    """\b\d+\.{1,3}|O-O|[+#]|\b[KQRBN][a-h]?[1-8]?x?[a-h][1-8]\b|\b[a-h]x[a-h][1-8]\b|\?\?|!\?|\?!|\bx\b""",
+)
 
 /** Lê o banco real do coach (o mesmo arquivo que o app carrega com Res.readBytes). */
 abstract class PhraseBankContract(private val persona: CoachPersona) {
@@ -163,6 +195,31 @@ abstract class PhraseBankContract(private val persona: CoachPersona) {
                 }
             }
         }
+    }
+
+    @Test
+    fun noSlotValueNorPhraseSpeaksRawNotation() = runTest {
+        for (sample in SPOKEN_SAMPLES) {
+            for ((slot, value) in spokenFacts(sample)) {
+                assertNull(RAW_NOTATION.find(value), "valor de {$slot} com notação crua: \"$value\"")
+            }
+        }
+        var rendered = 0
+        for (e in realBank.entries()) {
+            val raw = stripTermMarks(e.phrase.text)
+            assertNull(RAW_NOTATION.find(raw), "frase do banco com notação crua: ${e.intent}/${e.key}: \"$raw\"")
+            val single = PhraseBank(persona.id, mapOf(e.intent to mapOf(e.key to mapOf(e.tone to listOf(e.phrase)))))
+            val tone = if (e.tone == PhraseBank.GENERIC) Tone.WARM else Tone.valueOf(e.tone)
+            for (sample in SPOKEN_SAMPLES) {
+                val base = specFor(Intent.valueOf(e.intent), e.key, tone, name = true)
+                val spec = base.copy(facts = base.facts + (if (base.facts.isEmpty()) emptyMap() else spokenFacts(sample)))
+                val text = TemplateWriter(single, Random(1)).writeOrNull(spec, WriterContext("Tássio", persona)) ?: continue
+                rendered++
+                assertNull(RAW_NOTATION.find(text), "fala com notação crua: ${e.intent}/${e.key}: \"$text\"")
+                assertTrue(!Regex("""(^|[.!?]\s)[a-h][1-8]\b""").containsMatchIn(text), "frase começa por casa: \"$text\"")
+            }
+        }
+        assertTrue(rendered > 500, "só $rendered falas renderizadas")
     }
 
     @Test
@@ -401,17 +458,17 @@ abstract class PhraseBankContract(private val persona: CoachPersona) {
     fun reviewSpeechesComeFromTheBankInLiaTone() = runTest {
         val writer = TemplateWriter(realBank, Random(3))
         val ctx = WriterContext("", CoachPersonas.Lia)
-        val missed = UtteranceSpec(Intent.REVIEW_MOMENT, detail = "player_missed", facts = mapOf("lance" to "5. e4", "melhor" to "Nf3", "conceito" to "garfo"))
+        val missed = UtteranceSpec(Intent.REVIEW_MOMENT, detail = "player_missed", facts = mapOf("lance" to "o lance do peão para e4", "no_lance" to "no lance do peão para e4", "melhor" to "cavalo para f3", "conceito" to "garfo"))
         val text = assertNotNull(writer.writeOrNull(missed, ctx))
         assertEquals("REVIEW_MOMENT/player_missed", writer.lastKey)
-        assertTrue("5. e4" in text && "Nf3" in text && "garfo" in text, text)
+        assertTrue("peão para e4" in text && "cavalo para f3" in text && "garfo" in text, text)
         assertTrue(text.split(Regex("""[.!?]""")).filter { it.isNotBlank() }.size <= 3 && PhraseBankValidator.wordCount(text) <= 15 + 6, text)
 
         // Sem melhor lance nem conceito, as frases que precisam deles saem de cena e a chave segue válida.
-        val slip = UtteranceSpec(Intent.REVIEW_MOMENT, detail = "opp_slip", facts = mapOf("lance" to "3. g4"))
+        val slip = UtteranceSpec(Intent.REVIEW_MOMENT, detail = "opp_slip", facts = mapOf("lance" to "o lance do peão para g4", "no_lance" to "no lance do peão para g4"))
         repeat(10) {
             val t = assertNotNull(TemplateWriter(realBank, Random(it)).writeOrNull(slip, ctx))
-            assertTrue("Nf3" !in t && "{" !in t, t)
+            assertTrue("cavalo para f3" !in t && "{" !in t, t)
         }
 
         // Sem motivo, nenhuma fala de resultado diz "por" solto.

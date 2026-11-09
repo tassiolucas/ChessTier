@@ -184,25 +184,26 @@ class TemplateWriter(
             return capitalizeSentences(filled.replace(Regex("""\s+"""), " ").trim())
         }
 
+        private val SQUARE_AT_START = Regex("""^[a-h][1-8](?![\p{L}\p{N}])""")
+
         /**
          * Maiúscula no começo do texto e depois de ponto final, exclamação e interrogação.
-         * Ponto depois de dígito é número de lance ("5. e4"), não fim de frase: o SAN fica como está.
+         * Casa de xadrez ("a3") no começo da frase fica minúscula: "A3 resolvia" seria lido como outra coisa.
          */
         internal fun capitalizeSentences(text: String): String {
             val out = StringBuilder(text.length)
             var start = true
             var prev = ' '
-            var beforePrev = ' '
-            for (ch in text) {
-                if (ch == ' ' && prev in ".!?…" && !beforePrev.isDigit()) start = true
+            for ((i, ch) in text.withIndex()) {
+                if (ch == ' ' && prev in ".!?…") start = true
                 if (start && ch.isLetter()) {
-                    out.append(ch.uppercaseChar())
+                    val isSquare = SQUARE_AT_START.containsMatchIn(text.substring(i, minOf(text.length, i + 3)))
+                    out.append(if (isSquare) ch else ch.uppercaseChar())
                     start = false
                 } else {
                     out.append(ch)
                     if (start && ch.isDigit()) start = false
                 }
-                beforePrev = prev
                 prev = ch
             }
             return out.toString()

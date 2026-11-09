@@ -15,6 +15,8 @@ import app.chesstier.insight.PieceType
  *   Com `2` ou `3` no fim da palavra-base (`{peca2_art}`, `{seu_peca3}`) vêm a 2ª e a 3ª peça do conceito.
  * - `{alvos}` "a torre e a dama", `{seus_alvos}`, `{meus_alvos}`: as peças atacadas (garfo, cravada, espeto…).
  * - `{casa}`, `{casa2}`: casas do conceito (a do lance, se o conceito não trouxer).
+ * - `{lance}` "o lance do cavalo para e5", `{no_lance}` "no lance do cavalo para e5", `{melhor}` "cavalo para c3" (sem artigo)
+ *   e `{numero}` "no seu décimo segundo lance": o lance falado por peça e casa (ver [SpokenMove]), nunca em SAN.
  * - `{abertura}`, `{lado}` (roque curto/longo), `{coluna}` ("coluna e").
  * - `{g:feminino|masculino}`: concordância com o gênero da coach ("Obrigad{g:a|o}").
  *
@@ -30,7 +32,7 @@ internal object SlotSyntax {
     private val PIECE = Regex("""^(seu_|meu_)?peca([23])?(_art)?$""")
     private val FIXED = setOf(
         "nome", "alvos", "seus_alvos", "meus_alvos", "casa", "casa2", "abertura", "lado", "coluna", "titulo",
-        "lance", "melhor", "conceito", "motivo",
+        "lance", "no_lance", "melhor", "numero", "conceito", "motivo",
         "reply", "reply_casa", "target", "target_casa", "best", "best_casa", "reason",
     )
 
@@ -42,7 +44,10 @@ internal object SlotSyntax {
         name == "alvos" || name == "seus_alvos" || name == "meus_alvos" -> 5
         name == "abertura" || name == "coluna" -> 2
         name == "titulo" -> 4
-        name == "lance" || name == "conceito" || name == "motivo" -> 2
+        name == "lance" || name == "no_lance" -> 7
+        name == "melhor" -> 5
+        name == "numero" -> 6
+        name == "conceito" || name == "motivo" -> 2
         name == "reply" || name == "target" || name == "best" -> 2
         name == "reply_casa" || name == "target_casa" || name == "best_casa" -> 1
         name == "reason" -> 5
@@ -97,7 +102,7 @@ internal class SlotValues(private val spec: UtteranceSpec, private val ctx: Writ
         // Nome do conhecimento ou do tier (#11), vindo do detalhe da fala.
         "titulo" -> spec.detail?.takeIf { spec.intent in TITLE_INTENTS }
         // Fatos da revisão pós-partida (#48).
-        "lance", "melhor", "conceito", "motivo" -> spec.facts[name]
+        "lance", "no_lance", "melhor", "numero", "conceito", "motivo" -> spec.facts[name]
         // O porquê do lance (#61): quem responde é a coach ("meu bispo"), o alvo é do jogador ("seu peão").
         "reply" -> reply()?.let { Pecas.meu(it.piece) }
         "reply_casa" -> reply()?.to
