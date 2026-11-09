@@ -34,6 +34,10 @@ interface ProgressRepository {
     /** Estado de cada conhecimento da árvore (#11). */
     suspend fun getKnowledge(): app.chesstier.knowledge.KnowledgeBook = app.chesstier.knowledge.KnowledgeBook()
     suspend fun saveKnowledge(book: app.chesstier.knowledge.KnowledgeBook) {}
+
+    /** Progresso por andar da jornada dos 12 adversários (#116). */
+    suspend fun getJourney(): app.chesstier.journey.JourneyProgress = app.chesstier.journey.JourneyProgress()
+    suspend fun saveJourney(journey: app.chesstier.journey.JourneyProgress) {}
 }
 
 @Serializable
@@ -106,6 +110,17 @@ class LocalProgressRepository(
         store.putString(KEY_KNOWLEDGE, json.encodeToString(app.chesstier.knowledge.KnowledgeBook.serializer(), book))
     }
 
+    /** Perfil salvo antigo (ou corrompido/inválido) não tem jornada: começa no andar 1, sem tocar no Elo estimado. */
+    private var journey: app.chesstier.journey.JourneyProgress =
+        load(KEY_JOURNEY, app.chesstier.journey.JourneyProgress.serializer()) ?: app.chesstier.journey.JourneyProgress()
+
+    override suspend fun getJourney(): app.chesstier.journey.JourneyProgress = mutex.withLock { journey }
+
+    override suspend fun saveJourney(journey: app.chesstier.journey.JourneyProgress) = mutex.withLock {
+        this.journey = journey
+        store.putString(KEY_JOURNEY, json.encodeToString(app.chesstier.journey.JourneyProgress.serializer(), journey))
+    }
+
     override suspend fun saveStats(stats: app.chesstier.memory.PlayerStats) = mutex.withLock {
         this.stats = stats
         store.putString(KEY_STATS, json.encodeToString(app.chesstier.memory.PlayerStats.serializer(), stats))
@@ -130,6 +145,7 @@ class LocalProgressRepository(
         const val KEY_CONCEPTS = "concepts.v1"
         const val KEY_STATS = "stats.v1"
         const val KEY_KNOWLEDGE = "knowledge.v1"
+        const val KEY_JOURNEY = "journey.v1"
     }
 }
 
