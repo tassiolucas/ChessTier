@@ -87,17 +87,17 @@ fun ChessTierApp(
 
 @Composable
 private fun BottomTabs(current: AppTab, onSelect: (AppTab) -> Unit) {
-    Column(Modifier.fillMaxWidth().background(Paper.Light)) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Paper.Edge))
+    Column(Modifier.fillMaxWidth().background(ChessTier.colors.bubble)) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(ChessTier.colors.line))
         Row(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.SpaceAround,
         ) {
             for (t in AppTab.entries) {
-                val color = if (t == current) Paper.Rust else Paper.Ink
+                val color = if (t == current) ChessTier.colors.accent else ChessTier.colors.ink
                 Column(
                     Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
-                        .background(if (t == current) Paper.Deep else Paper.Light)
+                        .background(if (t == current) ChessTier.colors.bubble else ChessTier.colors.bubble)
                         .selectable(selected = t == current, role = Role.Tab, onClick = { onSelect(t) })
                         .padding(vertical = 9.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,

@@ -146,7 +146,7 @@ fun PlayScreen(
                 // Revisão: navega pelos lances-chave (somente leitura).
                 Text(
                     "Lance-chave ${rv.index + 1} de ${rv.review.moments.size}: ${rv.moment.label}",
-                    style = MaterialTheme.typography.labelMedium.copy(color = Paper.InkSoft),
+                    style = MaterialTheme.typography.labelMedium.copy(color = ChessTier.colors.support),
                 )
                 Spacer(Modifier.height(6.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -210,7 +210,7 @@ fun PlayScreen(
             }
             Spacer(Modifier.height(14.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("COM ${LocalCoach.current.name.uppercase()}", style = MaterialTheme.typography.labelSmall.copy(color = Paper.Rust))
+                Text("COM ${LocalCoach.current.name.uppercase()}", style = MaterialTheme.typography.labelSmall.copy(color = ChessTier.colors.accent))
                 if (speaking) Text("Falando", style = MaterialTheme.typography.labelSmall)
             }
             CoachFeed(feed, Modifier.fillMaxWidth().height(160.dp), onTermClick = { glossaryTerm = it })
@@ -222,7 +222,7 @@ fun PlayScreen(
     tierUp?.let { tier ->
         // Comemoração do tier novo no fim da partida.
         PaperDialog(title = "Novo nível!", onDismiss = { facade.dismissTierUp() }) {
-            Text(tier.title, style = MaterialTheme.typography.displaySmall.copy(color = Paper.Rust))
+            Text(tier.title, style = MaterialTheme.typography.displaySmall.copy(color = ChessTier.colors.accent))
             Text(
                 "Seus conhecimentos dominados levaram você ao nível ${tier.title}. Veja a árvore em Treinar.",
                 style = MaterialTheme.typography.bodyLarge,
@@ -296,11 +296,11 @@ private fun BoardStatus(connected: Boolean, text: String, onClick: () -> Unit) {
         Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        StatusDot(if (connected) Paper.Sage else Paper.RustSoft)
+        StatusDot(if (connected) ChessTier.colors.accent else ChessTier.colors.accent)
         Spacer(Modifier.width(6.dp))
         Text(
             text,
-            style = MaterialTheme.typography.labelMedium.copy(color = Paper.InkSoft),
+            style = MaterialTheme.typography.labelMedium.copy(color = ChessTier.colors.support),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.then(
@@ -322,7 +322,7 @@ private fun MoveStrip(moves: List<String>) {
         }
     }.ifBlank { " " }
     Row(Modifier.fillMaxWidth().horizontalScroll(scroll)) {
-        Text(text, style = MaterialTheme.typography.labelMedium.copy(color = Paper.Ink), maxLines = 1)
+        Text(text, style = MaterialTheme.typography.labelMedium.copy(color = ChessTier.colors.ink), maxLines = 1)
     }
 }
 
@@ -421,9 +421,9 @@ private fun EloSlider(
             onValueChangeFinished = { onCommit(sliding.toInt()) },
             valueRange = min.toFloat()..max.toFloat(),
             colors = SliderDefaults.colors(
-                thumbColor = Paper.Rust,
-                activeTrackColor = Paper.Rust,
-                inactiveTrackColor = Paper.Edge,
+                thumbColor = ChessTier.colors.accent,
+                activeTrackColor = ChessTier.colors.accent,
+                inactiveTrackColor = ChessTier.colors.line,
             ),
         )
         captionFor?.let { Text(it(sliding.toInt()), style = MaterialTheme.typography.bodySmall) }

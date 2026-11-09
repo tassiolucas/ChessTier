@@ -69,11 +69,12 @@ import org.jetbrains.compose.resources.painterResource
  */
 @Composable
 fun CoachPortrait(modifier: Modifier = Modifier, coach: CoachCharacter = LocalCoach.current) {
+    val veil = ChessTier.colors.bubble.copy(alpha = 0.55f)
     Box(
         modifier
             .shadow(3.dp)
-            .background(Paper.Deep)
-            .border(2.dp, Paper.Rust),
+            .background(ChessTier.colors.bubble)
+            .border(2.dp, ChessTier.colors.accent),
     ) {
         Image(
             painter = painterResource(coach.portrait),
@@ -83,14 +84,14 @@ fun CoachPortrait(modifier: Modifier = Modifier, coach: CoachCharacter = LocalCo
             modifier = Modifier.fillMaxSize().padding(2.dp),
         )
         Canvas(Modifier.fillMaxSize()) {
-            drawRect(Paper.Light.copy(alpha = 0.55f), Offset(6f, 6f), Size(size.width - 12f, size.height - 12f), style = Stroke(1.5f))
+            drawRect(veil, Offset(6f, 6f), Size(size.width - 12f, size.height - 12f), style = Stroke(1.5f))
         }
         Box(
             Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 10.dp)
-                .background(Paper.Light)
-                .border(1.dp, Paper.Rust)
+                .background(ChessTier.colors.bubble)
+                .border(1.dp, ChessTier.colors.accent)
                 .padding(horizontal = 12.dp, vertical = 2.dp),
         ) {
             Text(coach.name, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold))
@@ -111,8 +112,8 @@ fun SpeechBubble(
         modifier
             .alpha(emphasis)
             .shadow(1.dp)
-            .background(Paper.Bubble)
-            .border(1.dp, Paper.BubbleBorder)
+            .background(ChessTier.colors.bubble)
+            .border(1.dp, ChessTier.colors.line)
             .padding(horizontal = 11.dp, vertical = 7.dp),
     ) {
         // Tamanho de leitura calma, como num bilhete: menor que o corpo do app.
@@ -132,7 +133,7 @@ fun speechWithTerms(text: String, onTermClick: ((String) -> Unit)?): AnnotatedSt
     val parsed = remember(text) { parseTermMarks(text) }
     val handler by rememberUpdatedState(onTermClick)
     val linkStyle = TextLinkStyles(
-        SpanStyle(color = Paper.Rust, textDecoration = TextDecoration.Underline, fontWeight = FontWeight.Medium),
+        SpanStyle(color = ChessTier.colors.accent, textDecoration = TextDecoration.Underline, fontWeight = FontWeight.Medium),
     )
     return remember(parsed, onTermClick != null) {
         buildAnnotatedString {
@@ -214,11 +215,11 @@ fun SquareIconButton(
             .size(size)
             .alpha(if (enabled) 1f else 0.35f)
             .clip(RoundedCornerShape(14.dp))
-            .background(Paper.Deep)
+            .background(ChessTier.colors.bubble)
             .clickable(role = Role.Button, enabled = enabled, onClickLabel = contentDescription, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        LineIcon(kind, Paper.Ink, size = size * 0.5f)
+        LineIcon(kind, ChessTier.colors.ink, size = size * 0.5f)
     }
 }
 
@@ -229,8 +230,8 @@ fun PaperCard(
 ) {
     Column(
         modifier
-            .background(Paper.Light, RoundedCornerShape(20.dp))
-            .border(1.dp, Paper.BubbleBorder, RoundedCornerShape(20.dp))
+            .background(ChessTier.colors.bubble, RoundedCornerShape(20.dp))
+            .border(1.dp, ChessTier.colors.line, RoundedCornerShape(20.dp))
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
         content = content,
@@ -246,15 +247,15 @@ fun PaperButton(
     primary: Boolean = false,
     enabled: Boolean = true,
 ) {
-    val bg = if (primary) Paper.Rust else Paper.Light
-    val fg = if (primary) Paper.Light else Paper.Ink
+    val bg = if (primary) ChessTier.colors.accent else ChessTier.colors.bubble
+    val fg = if (primary) ChessTier.colors.bubble else ChessTier.colors.ink
     Box(
         modifier
             .alpha(if (enabled) 1f else 0.45f)
             .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(bg)
-            .border(1.dp, if (primary) Paper.Rust else Paper.InkFaint, RoundedCornerShape(14.dp))
+            .border(1.dp, if (primary) ChessTier.colors.accent else ChessTier.colors.support, RoundedCornerShape(14.dp))
             .clickable(role = Role.Button, enabled = enabled, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
@@ -269,16 +270,16 @@ fun ScreenTitle(title: String, subtitle: String? = null) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(title, style = MaterialTheme.typography.headlineMedium)
         if (subtitle != null) {
-            Text(subtitle, style = MaterialTheme.typography.bodyMedium.copy(color = Paper.InkSoft))
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium.copy(color = ChessTier.colors.support))
         }
     }
 }
 
 /** Selo pequeno (ex.: "Em breve", "Dominada"). */
 @Composable
-fun Tag(text: String, color: Color = Paper.Rust) {
+fun Tag(text: String, color: Color = ChessTier.colors.accent) {
     Box(Modifier.background(color, RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 4.dp)) {
-        Text(text, style = MaterialTheme.typography.labelSmall.copy(color = Paper.Light, letterSpacing = 0.4.sp))
+        Text(text, style = MaterialTheme.typography.labelSmall.copy(color = ChessTier.colors.bubble, letterSpacing = 0.4.sp))
     }
 }
 
@@ -295,7 +296,7 @@ fun PaperDialog(
                 .fillMaxWidth()
                 .heightIn(max = 680.dp)
                 .shadow(12.dp, RoundedCornerShape(18.dp))
-                .background(Paper.Light, RoundedCornerShape(18.dp))
+                .background(ChessTier.colors.bubble, RoundedCornerShape(18.dp))
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -319,7 +320,7 @@ fun StatusDot(color: Color) {
 @Composable
 fun LabeledRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = MaterialTheme.typography.bodyMedium.copy(color = Paper.InkSoft))
+        Text(label, style = MaterialTheme.typography.bodyMedium.copy(color = ChessTier.colors.support))
         Text(value, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
     }
 }

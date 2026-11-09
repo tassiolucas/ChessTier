@@ -32,7 +32,7 @@ import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessStyles
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.LocalChessStyle
-import app.chesstier.ui.Paper
+import app.chesstier.ui.ChessTier
 
 /** Largura do painel do Chessnut nos prints do simulador. */
 val LARGURA_PAINEL_CHESSNUT = 340.dp
@@ -55,15 +55,15 @@ fun PainelChessnut(chessnut: SimulatedChessnutBoard, modifier: Modifier = Modifi
                 modifier.fillMaxHeight().background(Color(0xFF3B342E)).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text("Chessnut Go simulado", color = Paper.Light, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Text("o tabuleiro físico, na mesa", color = Paper.Edge, fontSize = 14.sp)
+                Text("Chessnut Go simulado", color = ChessTier.colors.bubble, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text("o tabuleiro físico, na mesa", color = ChessTier.colors.line, fontSize = 14.sp)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(12.dp).background(if (conectado) Color(0xFF66BB6A) else Color(0xFF9E9E9E), CircleShape))
                     Spacer(Modifier.width(8.dp))
-                    Text(if (conectado) "conectado" else "desconectado", color = Paper.Light, fontSize = 16.sp)
+                    Text(if (conectado) "conectado" else "desconectado", color = ChessTier.colors.bubble, fontSize = 16.sp)
                 }
-                Box(Modifier.fillMaxWidth().border(2.dp, if (conectado) Paper.Edge else Color(0xFF6E6E6E))) {
-                    Box(Modifier.background(Paper.Light).padding(6.dp)) {
+                Box(Modifier.fillMaxWidth().border(2.dp, if (conectado) ChessTier.colors.line else Color(0xFF6E6E6E))) {
+                    Box(Modifier.background(ChessTier.colors.bubble).padding(6.dp)) {
                         ChessBoardView(
                             placement = chessnut.lastPlacement.value,
                             userColor = PlayerColor.WHITE,
@@ -81,12 +81,12 @@ fun PainelChessnut(chessnut: SimulatedChessnutBoard, modifier: Modifier = Modifi
                 }
                 Text(
                     "LEDs: " + if (leds.isEmpty()) "apagados" else leds.sorted().joinToString(" "),
-                    color = if (leds.isEmpty()) Paper.Edge else Color(0xFFFF8A80),
+                    color = if (leds.isEmpty()) ChessTier.colors.line else Color(0xFFFF8A80),
                     fontSize = 16.sp,
                 )
                 Spacer(Modifier.height(4.dp))
-                Text("posição física:", color = Paper.Edge, fontSize = 13.sp)
-                Text(chessnut.lastPlacement.value ?: "(nenhuma)", color = Paper.Light, fontSize = 12.sp)
+                Text("posição física:", color = ChessTier.colors.line, fontSize = 13.sp)
+                Text(chessnut.lastPlacement.value ?: "(nenhuma)", color = ChessTier.colors.bubble, fontSize = 12.sp)
             }
         }
     }

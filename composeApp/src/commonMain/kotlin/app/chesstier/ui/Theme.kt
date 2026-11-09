@@ -1,93 +1,202 @@
 package app.chesstier.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.resources.Res
-import app.chesstier.resources.spectral_italic
-import app.chesstier.resources.spectral_medium
-import app.chesstier.resources.spectral_regular
-import app.chesstier.resources.spectral_semibold
+import app.chesstier.resources.archivo_condensed
+import app.chesstier.resources.archivo_semibold
+import app.chesstier.resources.newsreader_regular
+import app.chesstier.resources.newsreader_regular_italic
+import app.chesstier.resources.newsreader_semibold
 import org.jetbrains.compose.resources.Font
-import kotlin.random.Random
 
-/** Paleta "papel e tinta" do ChessTier. */
-object Paper {
-    val Base = Color(0xFFF4F3EE)
-    val Light = Color(0xFFFFFEFA)
-    val Deep = Color(0xFFE8ECE9)
-    val Edge = Color(0xFFCCD5D3)
-    val Ink = Color(0xFF202E32)
-    val InkSoft = Color(0xFF526368)
-    val InkFaint = Color(0xFF66777A)
-    val Rust = Color(0xFF176A73)
-    val RustSoft = Color(0xFF3B7D85)
-    val Sage = Color(0xFF337158)
-    val Bubble = Color(0xFFEBF1EF)
-    val BubbleBorder = Color(0xFFD9E1DD)
-    val Shadow = Color(0x33000000)
+/** Semantic colour tokens of the "one screen" redesign. The interface never uses a character colour. */
+@Immutable
+class ChessTierColors(
+    /** Screen background. */
+    val background: Color,
+    /** Speech bubble and card surface. */
+    val bubble: Color,
+    /** Primary text ("ink" by day, "chalk" by night). */
+    val ink: Color,
+    /** Secondary text. */
+    val support: Color,
+    /** Highlight, the single accent. */
+    val accent: Color,
+) {
+    /** Hairline and divider colour, derived from [support]. */
+    val line: Color get() = support.copy(alpha = LINE_ALPHA)
 
+    private companion object {
+        const val LINE_ALPHA = 0.35f
+    }
 }
 
+val DayColors = ChessTierColors(
+    background = Color(0xFFF4EFE4),
+    bubble = Color(0xFFFBF8F1),
+    ink = Color(0xFF1E2230),
+    support = Color(0xFF4A4F5C),
+    accent = Color(0xFFD9661F),
+)
+
+val NightColors = ChessTierColors(
+    background = Color(0xFF161A23),
+    bubble = Color(0xFF1F2430),
+    ink = Color(0xFFECE5D6),
+    support = Color(0xFFA9A496),
+    accent = Color(0xFFF09A4E),
+)
+
+/** Named text styles: Newsreader for voice, Archivo for the interface. */
+@Immutable
+class ChessTierType(
+    val characterName: TextStyle,
+    val speech: TextStyle,
+    val plate: TextStyle,
+    val action: TextStyle,
+)
+
+private val LocalChessTierColors = compositionLocalOf { DayColors }
+private val LocalChessTierType = compositionLocalOf {
+    ChessTierType(TextStyle.Default, TextStyle.Default, TextStyle.Default, TextStyle.Default)
+}
+
+/** Entry point to the design tokens: `ChessTier.colors.ink`, `ChessTier.type.speech`. */
+object ChessTier {
+    val colors: ChessTierColors @Composable @ReadOnlyComposable get() = LocalChessTierColors.current
+    val type: ChessTierType @Composable @ReadOnlyComposable get() = LocalChessTierType.current
+}
+
+
 @Composable
-fun spectralFamily(): FontFamily = FontFamily(
-    Font(Res.font.spectral_regular, FontWeight.Normal),
-    Font(Res.font.spectral_medium, FontWeight.Medium),
-    Font(Res.font.spectral_semibold, FontWeight.SemiBold),
-    Font(Res.font.spectral_italic, FontWeight.Normal, FontStyle.Italic),
+private fun newsreaderFamily(): FontFamily = FontFamily(
+    Font(Res.font.newsreader_regular, FontWeight.Normal, FontStyle.Normal),
+    Font(Res.font.newsreader_regular_italic, FontWeight.Normal, FontStyle.Italic),
+    Font(Res.font.newsreader_semibold, FontWeight.SemiBold, FontStyle.Normal),
 )
 
 @Composable
-fun ChessTierTheme(content: @Composable () -> Unit) {
-    val serif = FontFamily.SansSerif
-    val base = Typography()
-    fun TextStyle.serif() = copy(fontFamily = serif, color = Paper.Ink)
-    val typography = Typography(
-        displaySmall = base.displaySmall.serif().copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp),
-        headlineMedium = base.headlineMedium.serif().copy(fontWeight = FontWeight.SemiBold),
-        headlineSmall = base.headlineSmall.serif().copy(fontWeight = FontWeight.SemiBold),
-        titleLarge = base.titleLarge.serif().copy(fontWeight = FontWeight.SemiBold, fontSize = 24.sp),
-        titleMedium = base.titleMedium.serif().copy(fontWeight = FontWeight.Medium, fontSize = 18.sp),
-        bodyLarge = base.bodyLarge.serif().copy(fontSize = 17.sp, lineHeight = 25.sp),
-        bodyMedium = base.bodyMedium.serif().copy(fontSize = 16.sp, lineHeight = 22.sp),
-        bodySmall = base.bodySmall.serif().copy(fontSize = 14.sp, color = Paper.InkSoft),
-        labelLarge = base.labelLarge.serif().copy(fontSize = 15.sp, fontWeight = FontWeight.Medium),
-        labelMedium = base.labelMedium.serif().copy(fontSize = 14.sp),
-        labelSmall = base.labelSmall.serif().copy(fontSize = 12.sp, letterSpacing = 0.5.sp),
-    )
-    val colors = lightColorScheme(
-        primary = Paper.Rust,
-        onPrimary = Paper.Light,
-        secondary = Paper.Sage,
-        background = Paper.Base,
-        onBackground = Paper.Ink,
-        surface = Paper.Light,
-        onSurface = Paper.Ink,
-        surfaceVariant = Paper.Deep,
-        onSurfaceVariant = Paper.InkSoft,
-        outline = Paper.Edge,
-    )
-    MaterialTheme(colorScheme = colors, typography = typography, content = content)
+private fun archivoFamily(): FontFamily = FontFamily(Font(Res.font.archivo_semibold, FontWeight.SemiBold))
+
+/** Archivo at 75% width, used by the plate. */
+@Composable
+private fun archivoCondensedFamily(): FontFamily = FontFamily(Font(Res.font.archivo_condensed, FontWeight.Medium))
+
+@Composable
+private fun rememberChessTierType(): ChessTierType {
+    val serif = newsreaderFamily()
+    val sans = archivoFamily()
+    val condensed = archivoCondensedFamily()
+    return remember(serif, sans, condensed) {
+        ChessTierType(
+            characterName = TextStyle(fontFamily = serif, fontWeight = FontWeight.SemiBold, fontSize = 54.sp, lineHeight = 56.sp),
+            speech = TextStyle(fontFamily = serif, fontWeight = FontWeight.Normal, fontSize = 18.sp, lineHeight = 26.sp),
+            plate = TextStyle(
+                fontFamily = condensed,
+                fontWeight = FontWeight.Medium,
+                fontSize = 12.sp,
+                letterSpacing = 1.8.sp,
+            ),
+            action = TextStyle(fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 16.sp),
+        )
+    }
 }
 
-/** Flat mineral surface; board and feedback carry the visual emphasis. */
+private fun materialTypography(type: ChessTierType, colors: ChessTierColors): Typography {
+    val base = Typography()
+    fun TextStyle.voice() = type.speech.copy(fontSize = fontSize, lineHeight = lineHeight, color = colors.ink)
+    return Typography(
+        displaySmall = base.displaySmall.voice().copy(fontWeight = FontWeight.SemiBold),
+        headlineMedium = base.headlineMedium.voice().copy(fontWeight = FontWeight.SemiBold),
+        headlineSmall = base.headlineSmall.voice().copy(fontWeight = FontWeight.SemiBold),
+        titleLarge = base.titleLarge.voice().copy(fontWeight = FontWeight.SemiBold, fontSize = 24.sp),
+        titleMedium = base.titleMedium.voice().copy(fontWeight = FontWeight.Medium, fontSize = 18.sp),
+        bodyLarge = base.bodyLarge.voice().copy(fontSize = 17.sp, lineHeight = 25.sp),
+        bodyMedium = base.bodyMedium.voice().copy(fontSize = 16.sp, lineHeight = 22.sp),
+        bodySmall = base.bodySmall.voice().copy(fontSize = 14.sp, color = colors.support),
+        labelLarge = type.action.copy(color = colors.ink),
+        labelMedium = type.action.copy(fontSize = 14.sp, color = colors.ink),
+        labelSmall = type.plate.copy(color = colors.support),
+    )
+}
+
+private fun materialColors(c: ChessTierColors, night: Boolean): ColorScheme =
+    if (night) {
+        darkColorScheme(
+            primary = c.accent, onPrimary = c.background, secondary = c.accent,
+            background = c.background, onBackground = c.ink, surface = c.bubble, onSurface = c.ink,
+            surfaceVariant = c.bubble, onSurfaceVariant = c.support, outline = c.line,
+        )
+    } else {
+        lightColorScheme(
+            primary = c.accent, onPrimary = c.bubble, secondary = c.accent,
+            background = c.background, onBackground = c.ink, surface = c.bubble, onSurface = c.ink,
+            surfaceVariant = c.bubble, onSurfaceVariant = c.support, outline = c.line,
+        )
+    }
+
+private val SquareCorner = RoundedCornerShape(0.dp)
+private val SquareShapes = Shapes(extraSmall = SquareCorner, small = SquareCorner, medium = SquareCorner, large = SquareCorner, extraLarge = SquareCorner)
+
+/** Theme root. Night follows the system theme unless [night] is given. */
+@Composable
+fun ChessTierTheme(night: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+    val colors = if (night) NightColors else DayColors
+    val type = rememberChessTierType()
+    val typography = remember(type, colors) { materialTypography(type, colors) }
+    CompositionLocalProvider(LocalChessTierColors provides colors, LocalChessTierType provides type) {
+        MaterialTheme(
+            colorScheme = materialColors(colors, night),
+            typography = typography,
+            shapes = SquareShapes,
+            content = content,
+        )
+    }
+}
+
+val HAIRLINE_WIDTH = 2.dp
+
+/** Square corners with a 2dp line: the only border of the interface. */
+fun Modifier.hairline(color: Color, width: Dp = HAIRLINE_WIDTH): Modifier = border(width, color, RectangleShape)
+
+/** Hard, un-blurred shadow offset down-right. Reserved for achievement moments. */
+fun Modifier.flatShadow(color: Color, offset: Dp = 4.dp): Modifier = drawBehind {
+    val o = offset.toPx()
+    drawRect(color, topLeft = Offset(o, o), size = size)
+}
+
+/** Flat screen background that follows the active theme. */
 @Composable
 fun PaperBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
-    Box(modifier.fillMaxSize().background(Paper.Base), content = content)
+    Box(modifier.fillMaxSize().background(ChessTier.colors.background), content = content)
 }
