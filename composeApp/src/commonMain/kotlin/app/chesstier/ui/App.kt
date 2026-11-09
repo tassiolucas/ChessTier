@@ -1,5 +1,9 @@
 package app.chesstier.ui
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,10 +36,10 @@ import app.chesstier.TrainingFacade
 expect fun createDefaultFacade(): TrainingFacade
 
 enum class AppTab(val label: String, val icon: LineIconKind) {
-    Home("Início", LineIconKind.Home),
+    Home("Hoje", LineIconKind.Home),
     Play("Jogar", LineIconKind.Play),
-    Train("Treinar", LineIconKind.Train),
-    Lessons("Aulas", LineIconKind.Lessons),
+    Train("Evolução", LineIconKind.Train),
+    Lessons("Biblioteca", LineIconKind.Lessons),
 }
 
 @Composable
@@ -48,13 +52,14 @@ fun ChessTierApp(
     var tab by rememberSaveable { mutableStateOf(initialTab) }
     var introDismissed by rememberSaveable { mutableStateOf(!introEnabled) }
     val profile by facade.profile.collectAsState()
+    val atelierPieces = rememberAtelierPieces()
     val connect: () -> Unit = onConnectBoard ?: { }
     val coach = CoachCharacters.byId(profile.coachId)
     LaunchedEffect(coach.id) { facade.setVoice(coach.voice.toVoiceSpec()) }
 
     ChessTierTheme {
       androidx.compose.runtime.CompositionLocalProvider(
-        LocalChessStyle provides ChessStyles.byId(profile.boardStyle),
+        LocalChessStyle provides ChessStyles.byId(profile.boardStyle).copy(pieces = atelierPieces),
         LocalCoach provides CoachCharacters.byId(profile.coachId),
       ) {
         PaperBackground {
@@ -82,16 +87,19 @@ fun ChessTierApp(
 
 @Composable
 private fun BottomTabs(current: AppTab, onSelect: (AppTab) -> Unit) {
-    Column(Modifier.fillMaxWidth().background(Paper.Deep)) {
+    Column(Modifier.fillMaxWidth().background(Paper.Light)) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(Paper.Edge))
         Row(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(top = 5.dp, bottom = 4.dp),
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.SpaceAround,
         ) {
             for (t in AppTab.entries) {
                 val color = if (t == current) Paper.Rust else Paper.Ink
                 Column(
-                    Modifier.weight(1f).clickable { onSelect(t) }.padding(vertical = 2.dp),
+                    Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
+                        .background(if (t == current) Paper.Deep else Paper.Light)
+                        .selectable(selected = t == current, role = Role.Tab, onClick = { onSelect(t) })
+                        .padding(vertical = 9.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     LineIcon(t.icon, color, size = 20.dp)

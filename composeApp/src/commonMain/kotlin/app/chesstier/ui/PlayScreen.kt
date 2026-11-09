@@ -1,6 +1,7 @@
 package app.chesstier.ui
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -118,59 +119,27 @@ fun PlayScreen(
         }
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 10.dp)) {
-        val portraitWidth = (maxWidth * 0.40f).coerceAtMost(200.dp)
-        Column(Modifier.fillMaxSize()) {
-            Spacer(Modifier.height(14.dp))
-            // Área da coach: retrato + botões à esquerda, até 4 falas à direita.
-            // Ocupa todo o espaço acima do tabuleiro, que fica colado embaixo.
-            Row(
-                Modifier.weight(1f).fillMaxWidth().clipToBounds(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Column(Modifier.width(portraitWidth), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.fillMaxWidth().aspectRatio(0.8f)) {
-                        CoachPortrait(Modifier.fillMaxSize())
-                        // Alto-falante sutil enquanto a coach fala (aparece e some com fade).
-                        val speakerAlpha by animateFloatAsState(if (speaking) 1f else 0f)
-                        if (speakerAlpha > 0f) {
-                            Box(
-                                Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(8.dp)
-                                    .alpha(speakerAlpha)
-                                    .background(Paper.Light.copy(alpha = 0.8f))
-                                    .padding(4.dp),
-                            ) {
-                                LineIcon(LineIconKind.Speaker, Paper.Rust, size = 18.dp)
-                            }
-                        }
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        val btn = (portraitWidth - 12.dp) / 3
-                        // Durante o momento de ensino, os controles ficam esmaecidos.
-                        val idle = teaching == null
-                        SquareIconButton(LineIconKind.Hint, "Dica", { scope.launch { facade.requestHint() } }, size = btn, enabled = idle)
-                        SquareIconButton(LineIconKind.Undo, "Voltar lance", { scope.launch { facade.takeBack() } }, size = btn, enabled = idle)
-                        SquareIconButton(LineIconKind.Menu, "Menu", { menuOpen = true }, size = btn, enabled = idle)
-                    }
-                    BoardStatus(
-                        connected = link.phase == BoardPhase.Connected,
-                        text = when {
-                            facade.simulatorOnly -> "Simulador"
-                            link.phase == BoardPhase.Connected -> listOfNotNull(
-                                link.deviceName ?: "Chessnut Go",
-                                battery?.let { "${it.percent}%" },
-                            ).joinToString(" · ")
-                            gameOver != null -> "Partida encerrada"
-                            screenMode -> "Jogando na tela"
-                            else -> link.message
-                        },
-                        onClick = { if (link.phase != BoardPhase.Connected) onConnectBoard() },
-                    )
+    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Sua próxima ideia", style = MaterialTheme.typography.titleLarge)
+                    Text(if (gameActive) "Partida em andamento" else "Um lance de cada vez", style = MaterialTheme.typography.bodySmall)
                 }
-                CoachFeed(feed, Modifier.weight(1f).fillMaxHeight(), onTermClick = { glossaryTerm = it })
+                SquareIconButton(LineIconKind.Menu, "Opções da partida", { menuOpen = true }, size = 48.dp)
             }
+            BoardStatus(
+                connected = link.phase == BoardPhase.Connected,
+                text = when {
+                    facade.simulatorOnly -> "Tabuleiro na tela"
+                    link.phase == BoardPhase.Connected -> listOfNotNull(link.deviceName ?: "Chessnut Go", battery?.let { "${it.percent}%" }).joinToString(" · ")
+                    gameOver != null -> "Partida encerrada"
+                    screenMode -> "Jogando na tela"
+                    else -> link.message
+                },
+                onClick = { if (link.phase != BoardPhase.Connected) onConnectBoard() },
+            )
             Spacer(Modifier.height(10.dp))
             val rv = review
             if (rv != null) {
@@ -233,7 +202,19 @@ fun PlayScreen(
                     onFinished = { badge = null },
                 )
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PaperButton("Pedir dica", { scope.launch { facade.requestHint() } }, Modifier.weight(1f), enabled = teaching == null)
+                PaperButton("Voltar lance", { scope.launch { facade.takeBack() } }, Modifier.weight(1f), enabled = teaching == null)
+                SquareIconButton(LineIconKind.Play, "Nova partida", { menuOpen = true }, size = 48.dp, enabled = teaching == null)
+            }
+            Spacer(Modifier.height(14.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("COM ${LocalCoach.current.name.uppercase()}", style = MaterialTheme.typography.labelSmall.copy(color = Paper.Rust))
+                if (speaking) Text("Falando", style = MaterialTheme.typography.labelSmall)
+            }
+            CoachFeed(feed, Modifier.fillMaxWidth().height(160.dp), onTermClick = { glossaryTerm = it })
+            Spacer(Modifier.height(12.dp))
         }
     }
 
@@ -354,7 +335,14 @@ private fun GameMenu(
 ) {
     val profile by facade.profile.collectAsState()
     val link by facade.link.collectAsState()
-    PaperDialog(title = "Menu", onDismiss = onDismiss) {
+    var section by remember { mutableStateOf(0) }
+    PaperDialog(title = "Seu jogo", onDismiss = onDismiss) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("Partida", "Coach", "Visual").forEachIndexed { index, label ->
+                PaperButton(label, { section = index }, Modifier.weight(1f), primary = section == index)
+            }
+        }
+        if (section == 0) {
         Text("Nova partida", style = MaterialTheme.typography.titleMedium)
         NewGameButtons { color -> onDismiss(); scope.launch { facade.startGame(color) } }
         EloSlider("Seu Elo", profile.estimatedRating, 0, PLAYER_ELO_MAX) {
@@ -363,13 +351,15 @@ private fun GameMenu(
         EloSlider("Oponente", profile.engineElo, 0, OPPONENT_ELO_MAX, captionFor = { opponentFor(it).caption }) {
             scope.launch { facade.setOpponentElo(it) }
         }
-        Text("Me mostre meus erros na hora", style = MaterialTheme.typography.titleMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        }
+        if (section == 1) {
+        Text("Quando comentar meus erros", style = MaterialTheme.typography.titleMedium)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             for (mode in app.chesstier.coach.director.TeachMode.entries) {
                 PaperButton(
                     mode.label,
                     { scope.launch { facade.setTeachMode(mode) } },
-                    Modifier.weight(1f),
+                    Modifier.fillMaxWidth(),
                     primary = mode.id == profile.teachMode,
                 )
             }
@@ -382,18 +372,21 @@ private fun GameMenu(
             Modifier.fillMaxWidth(),
             primary = !profile.voiceMuted,
         )
-        Text("Estilo do tabuleiro", style = MaterialTheme.typography.titleMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        }
+        if (section == 2) {
+        Text("Tabuleiro e peças", style = MaterialTheme.typography.titleMedium)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             for (st in ChessStyles.all) {
                 PaperButton(
                     st.name,
                     { scope.launch { facade.setBoardStyle(st.id) } },
-                    Modifier.weight(1f),
+                    Modifier.fillMaxWidth(),
                     primary = st.id == profile.boardStyle,
                 )
             }
         }
-        if (!facade.simulatorOnly) {
+        }
+        if (section == 0 && !facade.simulatorOnly) {
             if (link.phase == BoardPhase.Connected) {
                 PaperButton("Desconectar tabuleiro", {
                     scope.launch { facade.disconnectBoard() }

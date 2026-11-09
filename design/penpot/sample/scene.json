@@ -1,0 +1,123 @@
+{
+ "page": "Teste migração",
+ "artboards": [
+  {
+   "id": "t1",
+   "label": "t1 · Amostra",
+   "section": "T · Teste",
+   "x": 0,
+   "y": 0,
+   "w": 700,
+   "h": 220,
+   "bg": "#F4EFE4",
+   "nodes": [
+    {
+     "type": "rect",
+     "name": "card",
+     "x": 20,
+     "y": 20,
+     "w": 300,
+     "h": 160,
+     "rotation": 0,
+     "opacity": 1,
+     "fill": "#FBF8F1",
+     "fillOpacity": 1,
+     "radius": 16,
+     "stroke": {
+      "color": "#1E2230",
+      "width": 2,
+      "style": "dashed"
+     }
+    },
+    {
+     "type": "rect",
+     "name": "diamond",
+     "x": 380,
+     "y": 40,
+     "w": 80,
+     "h": 80,
+     "rotation": 45,
+     "opacity": 1,
+     "fill": "#D9661F",
+     "fillOpacity": 1,
+     "radius": 0,
+     "stroke": null
+    },
+    {
+     "type": "text",
+     "x": 40,
+     "y": 40,
+     "w": 260,
+     "h": 24,
+     "rotation": 0,
+     "opacity": 1,
+     "text": "Desafiar",
+     "fontFamily": "Archivo",
+     "fontWeight": "600",
+     "fontStyle": "normal",
+     "fontSize": 16,
+     "lineHeight": 1.2,
+     "letterSpacing": 0,
+     "color": "#1E2230",
+     "align": "left"
+    },
+    {
+     "type": "text",
+     "x": 40,
+     "y": 80,
+     "w": 260,
+     "h": 24,
+     "rotation": 0,
+     "opacity": 1,
+     "text": "PLACA NARROW",
+     "fontFamily": "Archivo Narrow",
+     "fontWeight": "700",
+     "fontStyle": "normal",
+     "fontSize": 11,
+     "lineHeight": 1,
+     "letterSpacing": 1.98,
+     "color": "#4A4F5C",
+     "align": "left"
+    },
+    {
+     "type": "text",
+     "x": 40,
+     "y": 110,
+     "w": 260,
+     "h": 50,
+     "rotation": 0,
+     "opacity": 1,
+     "text": "Um lance elegante, sempre.",
+     "fontFamily": "Newsreader",
+     "fontWeight": "400",
+     "fontStyle": "italic",
+     "fontSize": 18,
+     "lineHeight": 1.38,
+     "letterSpacing": 0,
+     "color": "#1E2230",
+     "align": "center"
+    },
+    {
+     "type": "image",
+     "x": 500,
+     "y": 20,
+     "w": 96,
+     "h": 96,
+     "rotation": 0,
+     "opacity": 1,
+     "file": "img/badge.png"
+    },
+    {
+     "type": "svg",
+     "x": 620,
+     "y": 30,
+     "w": 40,
+     "h": 40,
+     "rotation": 0,
+     "opacity": 1,
+     "svg": "<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'><circle cx='11' cy='11' r='9' fill='#E8A838'/><path d='M6 11l4 4 6-8' stroke='#1E2230' stroke-width='2' fill='none'/></svg>"
+    }
+   ]
+  }
+ ]
+}

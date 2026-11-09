@@ -12,6 +12,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -28,28 +31,21 @@ fun TrainScreen(facade: TrainingFacade) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        ScreenTitle("Treinar", "Exercícios tirados das suas próprias partidas")
+        ScreenTitle("Sua evolução", "Conhecimento que nasce das suas partidas")
+        PaperCard(Modifier.fillMaxWidth()) {
+            Text("PRÓXIMO PASSO", style = MaterialTheme.typography.labelSmall.copy(color = Paper.Rust))
+            Text(if (games.isEmpty()) "Comece com uma partida" else "Observe uma ideia por partida", style = MaterialTheme.typography.titleLarge)
+            Text("Jogue com o coach para conhecer e praticar os conceitos abaixo. Sua evolução é registrada automaticamente.", style = MaterialTheme.typography.bodyMedium)
+        }
         KnowledgeCard(book)
-        TrainCard(
-            "Revise seus erros",
-            "Volte às posições em que você errou e encontre o lance certo, com ${LocalCoach.current.withArticle} explicando a ideia.",
-            if (games.isEmpty()) "Jogue uma partida para começar" else "${games.size} partidas guardadas",
-        )
-        TrainCard(
-            "Táticas do seu jogo",
-            "Garfos, cravadas e ataques duplos que apareceram (ou passaram batido) nas suas partidas.",
-            null,
-        )
-        TrainCard(
-            "Repertório de aberturas",
-            "As aberturas que você joga, lance a lance, até sair do livro sem pensar.",
-            null,
-        )
-        TrainCard(
-            "Finais essenciais",
-            "Rei e peão, Lucena, Philidor: jogue no Chessnut Go contra o motor até acertar.",
-            null,
-        )
+        var expanded by remember { mutableStateOf(false) }
+        PaperButton(if (expanded) "Ocultar próximos recursos" else "Em desenvolvimento · 4 recursos", { expanded = !expanded }, Modifier.fillMaxWidth())
+        if (expanded) {
+            TrainCard("Revisão guiada", "Exercícios a partir das posições das suas partidas.", "${games.size} partidas guardadas")
+            TrainCard("Táticas do seu jogo", "Reconheça garfos, cravadas e ataques duplos.", null)
+            TrainCard("Repertório de aberturas", "Construa e pratique suas escolhas.", null)
+            TrainCard("Finais essenciais", "Explore posições fundamentais no tabuleiro.", null)
+        }
     }
 }
 
@@ -82,12 +78,14 @@ private fun KnowledgeCard(book: app.chesstier.knowledge.KnowledgeBook) {
                 modifier = Modifier.padding(bottom = 8.dp),
             )
         }
-        for (track in app.chesstier.knowledge.Track.entries) {
+        var showAll by remember { mutableStateOf(false) }
+        PaperButton(if (showAll) "Recolher conhecimentos" else "Explorar conhecimentos", { showAll = !showAll }, Modifier.fillMaxWidth())
+        if (showAll) for (track in app.chesstier.knowledge.Track.entries) {
             Text(track.title.uppercase(), style = MaterialTheme.typography.labelMedium.copy(color = Paper.Rust), modifier = Modifier.padding(top = 8.dp))
             for (node in app.chesstier.knowledge.KnowledgeTree.nodes.filter { it.track == track }) {
                 val p = book.of(node.id)
                 val (label, color) = when (p.state) {
-                    app.chesstier.knowledge.KnowledgeState.LOCKED -> "bloqueado" to Paper.InkFaint
+                    app.chesstier.knowledge.KnowledgeState.LOCKED -> "a descobrir" to Paper.InkFaint
                     app.chesstier.knowledge.KnowledgeState.PRESENTED -> "apresentado" to Paper.InkSoft
                     app.chesstier.knowledge.KnowledgeState.PRACTICING -> "praticando ${p.gamesUsed}/${node.masteryRule.gamesToMaster}" to Paper.RustSoft
                     app.chesstier.knowledge.KnowledgeState.MASTERED -> "dominado" to Paper.Sage

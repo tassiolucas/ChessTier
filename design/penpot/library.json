@@ -1,0 +1,7 @@
+{"colors":[
+["Interface Dia","Fundo","#F4EFE4"],["Interface Dia","Balão","#FBF8F1"],["Interface Dia","Tinta","#1E2230"],["Interface Dia","Apoio","#4A4F5C"],["Interface Dia","Destaque","#D9661F"],["Interface Dia","Hover","#EFE8DA"],["Interface Dia","Bloqueado","#B9B1A0"],["Interface Dia","Tab inativa","#6B7080"],
+["Interface Noite","Fundo","#161A23"],["Interface Noite","Balão","#1F2430"],["Interface Noite","Giz","#ECE5D6"],["Interface Noite","Apoio","#A9A496"],["Interface Noite","Destaque","#F09A4E"],
+["Feedback","Último lance","#E8A838",0.55],["Feedback","Seleção","#D9661F"]],
+"characters":{"Sarah":["#F0ECE0","#B6C4B3","#ADBDB2","#8A9E94"],"Raffi":["#F4EBDF","#BECAD1","#B1BEC7","#899BA9"],"Carol":["#EDF1ED","#BACBD1","#B2C0C9","#899DA9"],"Roberto":["#FDF6E4","#0000FF","#777F8A","#07070C"],"Thiele":["#FFF8E5","#0F5C58","#3D5470","#001030"],"Igor":["#FFF6E3","#0B5A30","#60778F","#0B1A12"]},
+"variants":["Dia clara","Dia escura","Noite clara","Noite escura"],
+"typos":[["Nome","Newsreader","500",54,0.9,0],["Fala","Newsreader","400",18,1.38,0],["Placa","Archivo Narrow","700",11,1,0.18,true],["Ação","Archivo","600",16,1,0],["Título tela","Newsreader","400",34,1,0],["Corpo","Newsreader","400",15,1.35,0],["Label","Archivo","500",13,1,0]]}

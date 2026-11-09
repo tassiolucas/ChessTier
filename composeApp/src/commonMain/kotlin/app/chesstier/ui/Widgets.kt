@@ -14,6 +14,11 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -208,9 +213,9 @@ fun SquareIconButton(
         modifier
             .size(size)
             .alpha(if (enabled) 1f else 0.35f)
-            .border(1.dp, Paper.InkFaint)
-            .background(Paper.Light.copy(alpha = 0.35f))
-            .clickable(enabled = enabled, onClickLabel = contentDescription, onClick = onClick),
+            .clip(RoundedCornerShape(14.dp))
+            .background(Paper.Deep)
+            .clickable(role = Role.Button, enabled = enabled, onClickLabel = contentDescription, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         LineIcon(kind, Paper.Ink, size = size * 0.5f)
@@ -224,9 +229,8 @@ fun PaperCard(
 ) {
     Column(
         modifier
-            .shadow(3.dp, RoundedCornerShape(6.dp))
-            .background(Paper.Light, RoundedCornerShape(6.dp))
-            .border(1.dp, Paper.BubbleBorder, RoundedCornerShape(6.dp))
+            .background(Paper.Light, RoundedCornerShape(20.dp))
+            .border(1.dp, Paper.BubbleBorder, RoundedCornerShape(20.dp))
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
         content = content,
@@ -247,24 +251,25 @@ fun PaperButton(
     Box(
         modifier
             .alpha(if (enabled) 1f else 0.45f)
-            .background(bg, RoundedCornerShape(4.dp))
-            .border(1.dp, if (primary) Paper.Rust else Paper.InkFaint, RoundedCornerShape(4.dp))
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 11.dp),
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(bg)
+            .border(1.dp, if (primary) Paper.Rust else Paper.InkFaint, RoundedCornerShape(14.dp))
+            .clickable(role = Role.Button, enabled = enabled, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge.copy(color = fg))
+        Text(label, style = MaterialTheme.typography.labelLarge.copy(color = fg), textAlign = TextAlign.Center)
     }
 }
 
 /** Título de tela com o filete em ferrugem embaixo. */
 @Composable
 fun ScreenTitle(title: String, subtitle: String? = null) {
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(title, style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center)
-        Box(Modifier.padding(vertical = 10.dp).width(120.dp).height(2.dp).background(Paper.Rust))
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title, style = MaterialTheme.typography.headlineMedium)
         if (subtitle != null) {
-            Text(subtitle, style = MaterialTheme.typography.bodyMedium.copy(color = Paper.InkSoft), textAlign = TextAlign.Center)
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium.copy(color = Paper.InkSoft))
         }
     }
 }
@@ -272,7 +277,7 @@ fun ScreenTitle(title: String, subtitle: String? = null) {
 /** Selo pequeno (ex.: "Em breve", "Dominada"). */
 @Composable
 fun Tag(text: String, color: Color = Paper.Rust) {
-    Box(Modifier.background(color).padding(horizontal = 8.dp, vertical = 1.dp)) {
+    Box(Modifier.background(color, RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 4.dp)) {
         Text(text, style = MaterialTheme.typography.labelSmall.copy(color = Paper.Light, letterSpacing = 0.4.sp))
     }
 }
@@ -288,13 +293,15 @@ fun PaperDialog(
         Column(
             Modifier
                 .fillMaxWidth()
+                .heightIn(max = 680.dp)
                 .shadow(12.dp, RoundedCornerShape(18.dp))
                 .background(Paper.Light, RoundedCornerShape(18.dp))
-                .padding(horizontal = 26.dp, vertical = 24.dp),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
-                title.uppercase(),
+                title,
                 style = MaterialTheme.typography.headlineMedium,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),

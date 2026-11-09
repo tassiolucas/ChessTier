@@ -1,5 +1,6 @@
 package app.chesstier.ui
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -43,7 +44,13 @@ fun HomeScreen(facade: TrainingFacade, onPlay: () -> Unit, onConnectBoard: () ->
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        ScreenTitle("ChessTier", "Seu treinador de xadrez")
+        ScreenTitle("ChessTier", "Encontre a ideia por trás do lance.")
+        PaperCard(Modifier.fillMaxWidth()) {
+            Text("SEU MOMENTO DE XADREZ", style = MaterialTheme.typography.labelSmall.copy(color = Paper.Rust))
+            Text("Jogue. Observe. Evolua.", style = MaterialTheme.typography.headlineSmall)
+            Text("Uma partida com orientação no seu ritmo.", style = MaterialTheme.typography.bodyMedium)
+            PaperButton("Ir para o tabuleiro", onPlay, Modifier.fillMaxWidth(), primary = true)
+        }
 
         PaperCard(Modifier.fillMaxWidth()) {
             Text("SEU ELO", style = MaterialTheme.typography.labelSmall.copy(color = Paper.InkSoft))
@@ -87,7 +94,6 @@ fun HomeScreen(facade: TrainingFacade, onPlay: () -> Unit, onConnectBoard: () ->
             }
         }
 
-        PaperButton("Jogar agora", onPlay, Modifier.fillMaxWidth(), primary = true)
 
         Text("Últimas partidas", style = MaterialTheme.typography.titleLarge)
         if (games.isEmpty()) {
@@ -106,7 +112,7 @@ fun HomeScreen(facade: TrainingFacade, onPlay: () -> Unit, onConnectBoard: () ->
 @Composable
 private fun StatBox(label: String, value: Int, color: androidx.compose.ui.graphics.Color, modifier: Modifier) {
     Column(
-        modifier.border(1.dp, Paper.BubbleBorder).padding(vertical = 8.dp),
+        modifier.background(Paper.Base, RoundedCornerShape(12.dp)).padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(value.toString(), style = MaterialTheme.typography.titleLarge.copy(color = color))
@@ -125,10 +131,10 @@ private fun GameRow(game: GameRecord, onReview: (() -> Unit)? = null) {
     val moves = game.pgn.lines().lastOrNull { !it.startsWith("[") && it.isNotBlank() }
         ?.split(" ")?.count { it.isNotBlank() && !it.endsWith(".") && it !in setOf("1-0", "0-1", "1/2-1/2", "*") } ?: 0
     Row(
-        Modifier.fillMaxWidth().background(Paper.Light.copy(alpha = 0.6f)).border(1.dp, Paper.BubbleBorder).padding(12.dp),
+        Modifier.fillMaxWidth().background(Paper.Light, RoundedCornerShape(16.dp)).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(34.dp).background(color), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(34.dp).background(color, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
             Text(label, style = MaterialTheme.typography.titleMedium.copy(color = Paper.Light, fontWeight = FontWeight.SemiBold))
         }
         Spacer(Modifier.width(12.dp))

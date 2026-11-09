@@ -29,18 +29,18 @@ import kotlin.random.Random
 
 /** Paleta "papel e tinta" do ChessTier. */
 object Paper {
-    val Base = Color(0xFFEFE2CA)
-    val Light = Color(0xFFF7EEDD)
-    val Deep = Color(0xFFE3D2B4)
-    val Edge = Color(0xFFC9B48F)
-    val Ink = Color(0xFF2E2620)
-    val InkSoft = Color(0xFF5E5146)
-    val InkFaint = Color(0xFF8C7B69)
-    val Rust = Color(0xFFA5533A)
-    val RustSoft = Color(0xFFC77A5C)
-    val Sage = Color(0xFF5F7A63)
-    val Bubble = Color(0xFFF4EAD7)
-    val BubbleBorder = Color(0xFFCCB894)
+    val Base = Color(0xFFF4F3EE)
+    val Light = Color(0xFFFFFEFA)
+    val Deep = Color(0xFFE8ECE9)
+    val Edge = Color(0xFFCCD5D3)
+    val Ink = Color(0xFF202E32)
+    val InkSoft = Color(0xFF526368)
+    val InkFaint = Color(0xFF66777A)
+    val Rust = Color(0xFF176A73)
+    val RustSoft = Color(0xFF3B7D85)
+    val Sage = Color(0xFF337158)
+    val Bubble = Color(0xFFEBF1EF)
+    val BubbleBorder = Color(0xFFD9E1DD)
     val Shadow = Color(0x33000000)
 
 }
@@ -55,7 +55,7 @@ fun spectralFamily(): FontFamily = FontFamily(
 
 @Composable
 fun ChessTierTheme(content: @Composable () -> Unit) {
-    val serif = spectralFamily()
+    val serif = FontFamily.SansSerif
     val base = Typography()
     fun TextStyle.serif() = copy(fontFamily = serif, color = Paper.Ink)
     val typography = Typography(
@@ -63,13 +63,13 @@ fun ChessTierTheme(content: @Composable () -> Unit) {
         headlineMedium = base.headlineMedium.serif().copy(fontWeight = FontWeight.SemiBold),
         headlineSmall = base.headlineSmall.serif().copy(fontWeight = FontWeight.SemiBold),
         titleLarge = base.titleLarge.serif().copy(fontWeight = FontWeight.SemiBold, fontSize = 24.sp),
-        titleMedium = base.titleMedium.serif().copy(fontWeight = FontWeight.Medium, fontSize = 19.sp),
-        bodyLarge = base.bodyLarge.serif().copy(fontSize = 19.sp, lineHeight = 26.sp),
+        titleMedium = base.titleMedium.serif().copy(fontWeight = FontWeight.Medium, fontSize = 18.sp),
+        bodyLarge = base.bodyLarge.serif().copy(fontSize = 17.sp, lineHeight = 25.sp),
         bodyMedium = base.bodyMedium.serif().copy(fontSize = 16.sp, lineHeight = 22.sp),
         bodySmall = base.bodySmall.serif().copy(fontSize = 14.sp, color = Paper.InkSoft),
-        labelLarge = base.labelLarge.serif().copy(fontSize = 17.sp, fontWeight = FontWeight.Medium),
+        labelLarge = base.labelLarge.serif().copy(fontSize = 15.sp, fontWeight = FontWeight.Medium),
         labelMedium = base.labelMedium.serif().copy(fontSize = 14.sp),
-        labelSmall = base.labelSmall.serif().copy(fontSize = 12.sp, letterSpacing = 1.2.sp),
+        labelSmall = base.labelSmall.serif().copy(fontSize = 12.sp, letterSpacing = 0.5.sp),
     )
     val colors = lightColorScheme(
         primary = Paper.Rust,
@@ -86,27 +86,8 @@ fun ChessTierTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = colors, typography = typography, content = content)
 }
 
-/** Fundo de papel: degradê suave + grão fino gerado uma vez. */
+/** Flat mineral surface; board and feedback carry the visual emphasis. */
 @Composable
 fun PaperBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
-    val grain = remember {
-        val rnd = Random(7)
-        List(900) { Triple(rnd.nextFloat(), rnd.nextFloat(), rnd.nextFloat()) }
-    }
-    Box(
-        modifier
-            .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Paper.Light, Paper.Base, Paper.Deep))),
-    ) {
-        Canvas(Modifier.fillMaxSize()) {
-            for ((x, y, a) in grain) {
-                drawCircle(
-                    color = Paper.InkFaint.copy(alpha = 0.05f + a * 0.08f),
-                    radius = 0.6f + a * 1.1f,
-                    center = Offset(x * size.width, y * size.height),
-                )
-            }
-        }
-        content()
-    }
+    Box(modifier.fillMaxSize().background(Paper.Base), content = content)
 }

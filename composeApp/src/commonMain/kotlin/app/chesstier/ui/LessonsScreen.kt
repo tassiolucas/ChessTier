@@ -58,42 +58,24 @@ fun LessonsScreen() {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        ScreenTitle("Aulas", "Você concluiu 0 de $total aulas.")
+        ScreenTitle("Biblioteca", "$total temas para construir seu xadrez")
+        Text("As aulas estão em preparação. Durante a partida, os conceitos já aparecem nas orientações do coach.",
+            style = MaterialTheme.typography.bodyMedium.copy(color = Paper.InkSoft))
         for ((level, lessons) in CURRICULUM) {
-            Spacer(Modifier.height(12.dp))
-            Text(level.uppercase(), style = MaterialTheme.typography.labelSmall.copy(color = Paper.Ink))
-            Box(Modifier.fillMaxWidth().height(1.dp).background(Paper.Rust))
-            lessons.chunked(2).forEach { pair ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.Top) {
-                    pair.forEachIndexed { i, lesson ->
-                        LessonNode(lesson, Modifier.weight(1f))
-                        if (i == 0) {
-                            // Trilha pontilhada ligando as aulas.
-                            Canvas(Modifier.size(width = 36.dp, height = 70.dp)) {
-                                drawLine(
-                                    Paper.InkFaint,
-                                    Offset(0f, size.height / 2),
-                                    Offset(size.width, size.height / 2),
-                                    strokeWidth = 2f,
-                                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 6f)),
-                                )
-                            }
+            Spacer(Modifier.height(18.dp))
+            Text(level.uppercase(), style = MaterialTheme.typography.labelSmall.copy(color = Paper.Rust))
+            lessons.forEachIndexed { index, lesson ->
+                PaperCard(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("${index + 1}".padStart(2, '0'), style = MaterialTheme.typography.titleLarge.copy(color = Paper.InkFaint))
+                        Column(Modifier.weight(1f)) {
+                            Text(lesson.title, style = MaterialTheme.typography.titleMedium)
+                            Text("Em preparação", style = MaterialTheme.typography.bodySmall)
                         }
+                        PieceGlyph(lesson.piece, Modifier.size(44.dp))
                     }
-                    if (pair.size == 1) Spacer(Modifier.weight(1f).padding(start = 36.dp))
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun LessonNode(lesson: Lesson, modifier: Modifier) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.size(70.dp), contentAlignment = Alignment.Center) {
-            PieceGlyph(lesson.piece, Modifier.size(64.dp), alpha = 0.6f)
-        }
-        Tag("EM BREVE", Paper.InkFaint)
-        Text(lesson.title, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
     }
 }
