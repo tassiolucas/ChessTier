@@ -22,11 +22,18 @@ class JourneyTest {
         assertEquals((1..12).toList(), Roster.all.map { it.floor })
         assertEquals(Roster.all.map { it.eloMin }.drop(1), Roster.all.map { it.eloMax }.dropLast(1))
         assertEquals("Raphael", Roster.forFloor(11)?.name)
-        assertEquals("Engrenagem", Roster.forFloor(11)?.insignia?.name)
+        assertEquals("insignia_raphael_name", Roster.forFloor(11)?.insignia?.nameKey)
         assertEquals("Fabiano", Roster.byId("fabiano")?.name)
         assertEquals(12, Roster.all.map { it.insignia.id }.toSet().size)
         assertEquals(3000, Roster.forFloor(12)?.challengeEngineElo)
         assertNull(Roster.forFloor(13))
+    }
+
+    @Test fun everyRosterResourceKeyExistsInStringsXml() {
+        val xml = java.io.File("../composeApp/src/commonMain/composeResources/values/strings.xml").readText()
+        val declared = Regex("""<string name="(\w+)">""").findAll(xml).map { it.groupValues[1] }.toSet()
+        val needed = Roster.all.flatMap { listOf(it.resources.theme, it.resources.neighborhood, it.resources.subject, it.resources.insigniaName) }
+        assertEquals(emptyList(), needed.filterNot { it in declared })
     }
 
     @Test fun validTransitions() {
@@ -77,7 +84,7 @@ class JourneyTest {
         val out = assertNotNull(openChallenge().finishChallenge(1, 1.0, rating = 300))
         assertEquals(FloorProgress.Won, out.journey.floor(1))
         assertEquals(FloorProgress.Unlocked, out.journey.floor(2))
-        assertEquals(listOf("Pata"), out.journey.insignias.map { it.name })
+        assertEquals(listOf("insignia_sarah_name"), out.journey.insignias.map { it.nameKey })
         assertTrue(out.rating > 300)
         assertEquals(2, out.journey.currentFloor)
     }
