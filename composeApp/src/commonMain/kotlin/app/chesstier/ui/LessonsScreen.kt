@@ -60,14 +60,14 @@ fun LessonsScreen() {
     ) {
         ScreenTitle("Biblioteca", "$total temas para construir seu xadrez")
         Text("As aulas estão em preparação. Durante a partida, os conceitos já aparecem nas orientações do coach.",
-            style = MaterialTheme.typography.bodyMedium.copy(color = Paper.InkSoft))
+            style = MaterialTheme.typography.bodyMedium.copy(color = ChessTier.colors.support))
         for ((level, lessons) in CURRICULUM) {
             Spacer(Modifier.height(18.dp))
-            Text(level.uppercase(), style = MaterialTheme.typography.labelSmall.copy(color = Paper.Rust))
+            Text(level.uppercase(), style = MaterialTheme.typography.labelSmall.copy(color = ChessTier.colors.accent))
             lessons.forEachIndexed { index, lesson ->
                 PaperCard(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("${index + 1}".padStart(2, '0'), style = MaterialTheme.typography.titleLarge.copy(color = Paper.InkFaint))
+                        Text("${index + 1}".padStart(2, '0'), style = MaterialTheme.typography.titleLarge.copy(color = ChessTier.colors.support))
                         Column(Modifier.weight(1f)) {
                             Text(lesson.title, style = MaterialTheme.typography.titleMedium)
                             Text("Em preparação", style = MaterialTheme.typography.bodySmall)

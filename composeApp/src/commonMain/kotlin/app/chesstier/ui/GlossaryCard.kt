@@ -26,7 +26,7 @@ fun GlossaryCard(
 ) {
     PaperDialog(title = entry.title, onDismiss = onDismiss) {
         Box(Modifier.fillMaxWidth(), contentAlignment = androidx.compose.ui.Alignment.Center) {
-            Box(Modifier.width(80.dp).height(2.dp).background(Paper.Rust))
+            Box(Modifier.width(80.dp).height(2.dp).background(ChessTier.colors.accent))
         }
         Text(entry.definition, style = MaterialTheme.typography.bodyLarge)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -46,14 +46,14 @@ fun HomeScreen(facade: TrainingFacade, onPlay: () -> Unit, onConnectBoard: () ->
     ) {
         ScreenTitle("ChessTier", "Encontre a ideia por trás do lance.")
         PaperCard(Modifier.fillMaxWidth()) {
-            Text("SEU MOMENTO DE XADREZ", style = MaterialTheme.typography.labelSmall.copy(color = Paper.Rust))
+            Text("SEU MOMENTO DE XADREZ", style = MaterialTheme.typography.labelSmall.copy(color = ChessTier.colors.accent))
             Text("Jogue. Observe. Evolua.", style = MaterialTheme.typography.headlineSmall)
             Text("Uma partida com orientação no seu ritmo.", style = MaterialTheme.typography.bodyMedium)
             PaperButton("Ir para o tabuleiro", onPlay, Modifier.fillMaxWidth(), primary = true)
         }
 
         PaperCard(Modifier.fillMaxWidth()) {
-            Text("SEU ELO", style = MaterialTheme.typography.labelSmall.copy(color = Paper.InkSoft))
+            Text("SEU ELO", style = MaterialTheme.typography.labelSmall.copy(color = ChessTier.colors.support))
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     profile.estimatedRating.toString(),
@@ -62,20 +62,20 @@ fun HomeScreen(facade: TrainingFacade, onPlay: () -> Unit, onConnectBoard: () ->
                 Spacer(Modifier.width(12.dp))
                 Text(
                     "${profile.gamesPlayed} partidas",
-                    style = MaterialTheme.typography.bodyMedium.copy(color = Paper.InkSoft),
+                    style = MaterialTheme.typography.bodyMedium.copy(color = ChessTier.colors.support),
                     modifier = Modifier.padding(bottom = 10.dp),
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatBox("Vitórias", profile.wins, Paper.Sage, Modifier.weight(1f))
-                StatBox("Empates", profile.draws, Paper.InkFaint, Modifier.weight(1f))
-                StatBox("Derrotas", profile.losses, Paper.Rust, Modifier.weight(1f))
+                StatBox("Vitórias", profile.wins, ChessTier.colors.accent, Modifier.weight(1f))
+                StatBox("Empates", profile.draws, ChessTier.colors.support, Modifier.weight(1f))
+                StatBox("Derrotas", profile.losses, ChessTier.colors.accent, Modifier.weight(1f))
             }
         }
 
         PaperCard(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                LineIcon(LineIconKind.Board, Paper.Ink, size = 26.dp)
+                LineIcon(LineIconKind.Board, ChessTier.colors.ink, size = 26.dp)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Tabuleiro", style = MaterialTheme.typography.titleMedium)
@@ -87,7 +87,7 @@ fun HomeScreen(facade: TrainingFacade, onPlay: () -> Unit, onConnectBoard: () ->
                     }
                     Text(status, style = MaterialTheme.typography.bodySmall)
                 }
-                StatusDot(if (link.phase == BoardPhase.Connected) Paper.Sage else Paper.RustSoft)
+                StatusDot(if (link.phase == BoardPhase.Connected) ChessTier.colors.accent else ChessTier.colors.accent)
             }
             if (!facade.simulatorOnly && link.phase != BoardPhase.Connected) {
                 PaperButton("Conectar Chessnut Go", onConnectBoard, Modifier.fillMaxWidth())
@@ -99,7 +99,7 @@ fun HomeScreen(facade: TrainingFacade, onPlay: () -> Unit, onConnectBoard: () ->
         if (games.isEmpty()) {
             Text(
                 "Nenhuma partida ainda. A primeira fica guardada aqui, com o PGN e a revisão ${if (LocalCoach.current.feminine) "da" else "do"} ${LocalCoach.current.name}.",
-                style = MaterialTheme.typography.bodyMedium.copy(color = Paper.InkSoft),
+                style = MaterialTheme.typography.bodyMedium.copy(color = ChessTier.colors.support),
             )
         } else {
             games.take(8).forEach { game ->
@@ -112,7 +112,7 @@ fun HomeScreen(facade: TrainingFacade, onPlay: () -> Unit, onConnectBoard: () ->
 @Composable
 private fun StatBox(label: String, value: Int, color: androidx.compose.ui.graphics.Color, modifier: Modifier) {
     Column(
-        modifier.background(Paper.Base, RoundedCornerShape(12.dp)).padding(vertical = 8.dp),
+        modifier.background(ChessTier.colors.background, RoundedCornerShape(12.dp)).padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(value.toString(), style = MaterialTheme.typography.titleLarge.copy(color = color))
@@ -124,18 +124,18 @@ private fun StatBox(label: String, value: Int, color: androidx.compose.ui.graphi
 private fun GameRow(game: GameRecord, onReview: (() -> Unit)? = null) {
     val score = playerScore(game.result, game.userColor)
     val (label, color) = when (score) {
-        1.0 -> "V" to Paper.Sage
-        0.0 -> "D" to Paper.Rust
-        else -> "E" to Paper.InkFaint
+        1.0 -> "V" to ChessTier.colors.accent
+        0.0 -> "D" to ChessTier.colors.accent
+        else -> "E" to ChessTier.colors.support
     }
     val moves = game.pgn.lines().lastOrNull { !it.startsWith("[") && it.isNotBlank() }
         ?.split(" ")?.count { it.isNotBlank() && !it.endsWith(".") && it !in setOf("1-0", "0-1", "1/2-1/2", "*") } ?: 0
     Row(
-        Modifier.fillMaxWidth().background(Paper.Light, RoundedCornerShape(16.dp)).padding(12.dp),
+        Modifier.fillMaxWidth().background(ChessTier.colors.bubble, RoundedCornerShape(16.dp)).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(34.dp).background(color, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
-            Text(label, style = MaterialTheme.typography.titleMedium.copy(color = Paper.Light, fontWeight = FontWeight.SemiBold))
+            Text(label, style = MaterialTheme.typography.titleMedium.copy(color = ChessTier.colors.bubble, fontWeight = FontWeight.SemiBold))
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
@@ -150,7 +150,7 @@ private fun GameRow(game: GameRecord, onReview: (() -> Unit)? = null) {
             onReview?.let {
                 Text(
                     "Rever",
-                    style = MaterialTheme.typography.labelMedium.copy(color = Paper.Rust, fontWeight = FontWeight.SemiBold),
+                    style = MaterialTheme.typography.labelMedium.copy(color = ChessTier.colors.accent, fontWeight = FontWeight.SemiBold),
                     modifier = Modifier.clickable(onClick = it).padding(top = 4.dp),
                 )
             }

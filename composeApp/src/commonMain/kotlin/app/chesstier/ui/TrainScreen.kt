@@ -33,7 +33,7 @@ fun TrainScreen(facade: TrainingFacade) {
     ) {
         ScreenTitle("Sua evolução", "Conhecimento que nasce das suas partidas")
         PaperCard(Modifier.fillMaxWidth()) {
-            Text("PRÓXIMO PASSO", style = MaterialTheme.typography.labelSmall.copy(color = Paper.Rust))
+            Text("PRÓXIMO PASSO", style = MaterialTheme.typography.labelSmall.copy(color = ChessTier.colors.accent))
             Text(if (games.isEmpty()) "Comece com uma partida" else "Observe uma ideia por partida", style = MaterialTheme.typography.titleLarge)
             Text("Jogue com o coach para conhecer e praticar os conceitos abaixo. Sua evolução é registrada automaticamente.", style = MaterialTheme.typography.bodyMedium)
         }
@@ -55,7 +55,7 @@ private fun TrainCard(title: String, body: String, status: String?) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             Spacer(Modifier.width(8.dp))
-            Tag("EM BREVE", Paper.InkFaint)
+            Tag("EM BREVE", ChessTier.colors.support)
         }
         Text(body, style = MaterialTheme.typography.bodyMedium)
         status?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
@@ -68,7 +68,7 @@ private fun KnowledgeCard(book: app.chesstier.knowledge.KnowledgeBook) {
     val tier = app.chesstier.knowledge.Tier.of(book)
     val next = app.chesstier.knowledge.Tier.entries.getOrNull(tier.ordinal + 1)
     PaperCard(Modifier.fillMaxWidth()) {
-        Text("MEU XADREZ", style = MaterialTheme.typography.labelSmall.copy(color = Paper.InkSoft))
+        Text("MEU XADREZ", style = MaterialTheme.typography.labelSmall.copy(color = ChessTier.colors.support))
         Row(verticalAlignment = Alignment.Bottom) {
             Text(tier.title, style = MaterialTheme.typography.displaySmall)
             Spacer(Modifier.width(12.dp))
@@ -81,14 +81,14 @@ private fun KnowledgeCard(book: app.chesstier.knowledge.KnowledgeBook) {
         var showAll by remember { mutableStateOf(false) }
         PaperButton(if (showAll) "Recolher conhecimentos" else "Explorar conhecimentos", { showAll = !showAll }, Modifier.fillMaxWidth())
         if (showAll) for (track in app.chesstier.knowledge.Track.entries) {
-            Text(track.title.uppercase(), style = MaterialTheme.typography.labelMedium.copy(color = Paper.Rust), modifier = Modifier.padding(top = 8.dp))
+            Text(track.title.uppercase(), style = MaterialTheme.typography.labelMedium.copy(color = ChessTier.colors.accent), modifier = Modifier.padding(top = 8.dp))
             for (node in app.chesstier.knowledge.KnowledgeTree.nodes.filter { it.track == track }) {
                 val p = book.of(node.id)
                 val (label, color) = when (p.state) {
-                    app.chesstier.knowledge.KnowledgeState.LOCKED -> "a descobrir" to Paper.InkFaint
-                    app.chesstier.knowledge.KnowledgeState.PRESENTED -> "apresentado" to Paper.InkSoft
-                    app.chesstier.knowledge.KnowledgeState.PRACTICING -> "praticando ${p.gamesUsed}/${node.masteryRule.gamesToMaster}" to Paper.RustSoft
-                    app.chesstier.knowledge.KnowledgeState.MASTERED -> "dominado" to Paper.Sage
+                    app.chesstier.knowledge.KnowledgeState.LOCKED -> "a descobrir" to ChessTier.colors.support
+                    app.chesstier.knowledge.KnowledgeState.PRESENTED -> "apresentado" to ChessTier.colors.support
+                    app.chesstier.knowledge.KnowledgeState.PRACTICING -> "praticando ${p.gamesUsed}/${node.masteryRule.gamesToMaster}" to ChessTier.colors.accent
+                    app.chesstier.knowledge.KnowledgeState.MASTERED -> "dominado" to ChessTier.colors.accent
                 }
                 Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     StatusDot(color)
@@ -96,7 +96,7 @@ private fun KnowledgeCard(book: app.chesstier.knowledge.KnowledgeBook) {
                     Text(
                         node.title,
                         style = MaterialTheme.typography.bodyMedium.copy(
-                            color = if (p.state == app.chesstier.knowledge.KnowledgeState.LOCKED) Paper.InkFaint else Paper.Ink,
+                            color = if (p.state == app.chesstier.knowledge.KnowledgeState.LOCKED) ChessTier.colors.support else ChessTier.colors.ink,
                         ),
                         modifier = Modifier.weight(1f),
                     )

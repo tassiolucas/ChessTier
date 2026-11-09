@@ -100,6 +100,7 @@ private fun BadgeContent(event: BadgeEvent, flip: Boolean, modifier: Modifier, h
     val row = if (flip) rank - 1 else 8 - rank
     val gutterPx = with(LocalDensity.current) { BoardGutter.toPx() }
     val marginPx = with(LocalDensity.current) { 6.dp.toPx() }
+    val accent = ChessTier.colors.accent
 
     Box(modifier) {
         // Brilho e anel de tinta na casa, atrás do carimbo.
@@ -113,7 +114,7 @@ private fun BadgeContent(event: BadgeEvent, flip: Boolean, modifier: Modifier, h
             val pulse = sin(g * PI.toFloat())
             drawCircle(
                 Brush.radialGradient(
-                    listOf(Paper.RustSoft.copy(alpha = (0.2f + 0.5f * pulse) * a), Paper.RustSoft.copy(alpha = 0f)),
+                    listOf(accent.copy(alpha = (0.2f + 0.5f * pulse) * a), accent.copy(alpha = 0f)),
                     center = center,
                     radius = reach,
                 ),
@@ -122,7 +123,7 @@ private fun BadgeContent(event: BadgeEvent, flip: Boolean, modifier: Modifier, h
             )
             // Anel de tinta que se abre enquanto o selo está na tela.
             drawCircle(
-                Paper.Rust.copy(alpha = 0.75f * (1f - g * 0.6f) * a),
+                accent.copy(alpha = 0.75f * (1f - g * 0.6f) * a),
                 radius = cell * (0.38f + 0.2f * g),
                 center = center,
                 style = Stroke(width = cell * (if (event.firstTime) 0.07f else 0.045f)),
@@ -163,13 +164,13 @@ private fun BadgeContent(event: BadgeEvent, flip: Boolean, modifier: Modifier, h
 /** O carimbo em si: bilhete de papel com moldura dupla em tinta; o de primeira vez é cheio, em ferrugem. */
 @Composable
 fun BadgeStamp(label: String, firstTime: Boolean, modifier: Modifier = Modifier) {
-    val fill = if (firstTime) Paper.Rust else Paper.Light
-    val ink = if (firstTime) Paper.Light else Paper.Rust
+    val fill = if (firstTime) ChessTier.colors.accent else ChessTier.colors.bubble
+    val ink = if (firstTime) ChessTier.colors.bubble else ChessTier.colors.accent
     Box(
         modifier
             .shadow(if (firstTime) 8.dp else 4.dp)
             .background(fill.copy(alpha = 0.97f))
-            .border(2.dp, if (firstTime) Paper.Ink else Paper.Rust)
+            .border(2.dp, if (firstTime) ChessTier.colors.ink else ChessTier.colors.accent)
             .padding(3.dp)
             .border(1.dp, ink.copy(alpha = 0.8f))
             .padding(horizontal = if (firstTime) 16.dp else 12.dp, vertical = if (firstTime) 8.dp else 5.dp),
@@ -179,7 +180,7 @@ fun BadgeStamp(label: String, firstTime: Boolean, modifier: Modifier = Modifier)
             if (firstTime) {
                 Text(
                     "NOVO CONHECIMENTO!",
-                    style = MaterialTheme.typography.labelSmall.copy(color = Paper.Light, letterSpacing = 2.sp, fontWeight = FontWeight.SemiBold),
+                    style = MaterialTheme.typography.labelSmall.copy(color = ChessTier.colors.bubble, letterSpacing = 2.sp, fontWeight = FontWeight.SemiBold),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(bottom = 2.dp),
                 )
