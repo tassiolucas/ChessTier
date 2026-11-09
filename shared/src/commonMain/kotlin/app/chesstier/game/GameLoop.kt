@@ -13,6 +13,8 @@ import app.chesstier.chess.isPartialTransition
 import app.chesstier.chess.rotatePlacement180
 import app.chesstier.chess.rotateSquare180
 import app.chesstier.engine.ChessEngine
+import app.chesstier.platform.SystemTimeSource
+import app.chesstier.platform.TimeSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -44,6 +46,9 @@ data class GameSnapshot(
     val result: String?,
     val userColor: PlayerColor,
     val orientation: BoardOrientation,
+    /** Tempo restante de cada lado em ms. */
+    val whiteMs: Long? = null,
+    val blackMs: Long? = null,
 )
 
 /**
@@ -64,7 +69,10 @@ class GameLoop(
     private val ambiguityGraceMs: Long = if (board is MockChessnutBoard) 0 else DEFAULT_GRACE_MS,
     private val opponentName: String = "Oponente",
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+    private val timeControl: TimeControl = TimeControl.DEFAULT,
+    private val timeSource: TimeSource = SystemTimeSource,
 ) {
+    private var clock = GameClock(timeControl, timeSource)
     private val mutex = Mutex()
     private var game = ChessGame()
     var phase: GamePhase = GamePhase.WAITING_USER
@@ -134,6 +142,7 @@ class GameLoop(
             correcting = false
             result = null
             resultReason = null
+            clock = GameClock(timeControl, timeSource).also { it.start(PlayerColor.WHITE) }
         }
         board.setPlacementListener { placement -> onBoardPlacement(placement) }
         board.startPositionStream()
@@ -164,6 +173,8 @@ class GameLoop(
         orientation: BoardOrientation,
         result: String? = null,
         resultReason: String? = null,
+        whiteMs: Long? = null,
+        blackMs: Long? = null,
     ): Boolean {
         val target = mutex.withLock {
             val replay = replayMoves(movesUci) ?: return false
@@ -194,6 +205,13 @@ class GameLoop(
                 phase = if (isUserTurn(game)) GamePhase.WAITING_USER else GamePhase.WAITING_ENGINE
             }
             syncTarget = if (board !is MockChessnutBoard && !ended) game.placement else null
+            clock = GameClock(
+                timeControl,
+                timeSource,
+                whiteMs ?: timeControl.initialMs,
+                blackMs ?: timeControl.initialMs,
+            )
+            if (!ended && syncTarget == null) clock.start(sideToMoveColor())
             game.placement
         }
         board.setPlacementListener { placement -> onBoardPlacement(placement) }
@@ -274,7 +292,7 @@ class GameLoop(
     }
 
     private suspend fun process(placement: String, graceElapsed: Boolean) {
-        if (closed) return
+        if (closed || checkFlag()) return
         var userMove: Move? = null
         var finished = false
         var engineDone = false
@@ -290,6 +308,7 @@ class GameLoop(
                     syncTarget = null
                     lastWarnedPlacement = null
                     syncDone = true
+                    if (phase != GamePhase.GAME_OVER) clock.resume(sideToMoveColor())
                 }
                 return@withLock
             }
@@ -303,6 +322,7 @@ class GameLoop(
                         correcting = false
                         history += game.copy()
                         game.applyMove(pendingMove)
+                        clock.switch()
                         lastPlacement = placement
                         pendingEngineMove = null
                         pendingEnginePlacement = null
@@ -459,7 +479,7 @@ class GameLoop(
             emit("engine_error", mapOf("message" to (error.message ?: "O oponente não respondeu.")))
             return
         }
-        if (closed) return
+        if (closed || checkFlag()) return
         if (!position.isLegal(move)) {
             mutex.withLock { phase = GamePhase.WAITING_USER }
             emit("engine_error", mapOf("message" to "O oponente devolveu um lance ilegal (${move.uci()})."))
@@ -521,6 +541,7 @@ class GameLoop(
     /** [force]: desfaz mesmo esperando o oponente (momento de ensino antes da resposta). */
     private suspend fun undo(force: Boolean): Boolean {
         val restored = mutex.withLock {
+            if (resultReason?.startsWith(TIME_REASON) == true) return false
             val canUndo = phase == GamePhase.GAME_OVER ||
                 (phase == GamePhase.WAITING_USER && pendingEngineMove == null) ||
                 (force && pendingEngineMove == null)
@@ -544,6 +565,7 @@ class GameLoop(
             result = null
             resultReason = null
             if (board !is MockChessnutBoard) syncTarget = game.placement
+            if (syncTarget != null) clock.pause() else clock.start(sideToMoveColor())
             game.placement
         }
         if (board is MockChessnutBoard) {
@@ -572,6 +594,7 @@ class GameLoop(
         movesSan += game.san(move)
         movesUci += move.uci()
         game.applyMove(move)
+        clock.switch()
         val key = game.positionKey()
         repetitions[key] = (repetitions[key] ?: 0) + 1
     }
@@ -587,6 +610,7 @@ class GameLoop(
             else -> return false
         }
         phase = GamePhase.GAME_OVER
+        clock.pause()
         resultReason = reason
         result = if (game.isCheckmate()) {
             if (game.sideToMove == 'w') "0-1" else "1-0"
@@ -595,6 +619,45 @@ class GameLoop(
         }
         return true
     }
+
+    /**
+     * Se o tempo de algum lado acabou, encerra a partida: derrota por tempo, ou empate
+     * quando o adversário não tem material para dar mate. Retorna true se a partida acabou assim.
+     * Quem exibe o relógio chama isto a cada tique; o laço também chama antes de cada lance.
+     */
+    suspend fun checkFlag(): Boolean {
+        val ended = mutex.withLock {
+            if (closed || phase == GamePhase.GAME_OVER) return@withLock false
+            val loser = clock.flagged() ?: return@withLock false
+            val winner = loser.opposite()
+            clock.pause()
+            phase = GamePhase.GAME_OVER
+            if (game.hasMatingMaterial(white = winner == PlayerColor.WHITE)) {
+                result = if (winner == PlayerColor.WHITE) "1-0" else "0-1"
+                resultReason = TIME_REASON
+            } else {
+                result = "1/2-1/2"
+                resultReason = "$TIME_REASON, material insuficiente"
+            }
+            true
+        }
+        if (ended) announceGameOver()
+        return ended
+    }
+
+    /** Congela o relógio (app em segundo plano). Idempotente. */
+    suspend fun pauseClock() = mutex.withLock { clock.pause() }
+
+    /** Volta a correr o relógio de quem joga, exceto partida terminada ou tabuleiro em arrumação. */
+    suspend fun resumeClock() = mutex.withLock {
+        if (phase != GamePhase.GAME_OVER && syncTarget == null) clock.resume(sideToMoveColor())
+    }
+
+    /** Tempo restante em ms do lado [side]. */
+    fun remainingMs(side: PlayerColor): Long = clock.remainingMs(side)
+
+    private fun sideToMoveColor(): PlayerColor =
+        if (game.sideToMove == 'w') PlayerColor.WHITE else PlayerColor.BLACK
 
     private suspend fun announceGameOver() {
         board.clearLeds()
@@ -661,6 +724,8 @@ class GameLoop(
         result = result,
         userColor = userColor,
         orientation = orientation,
+        whiteMs = clock.remainingMs(PlayerColor.WHITE),
+        blackMs = clock.remainingMs(PlayerColor.BLACK),
     )
 
     private suspend fun emit(kind: String, detail: Map<String, String>) {
@@ -671,5 +736,6 @@ class GameLoop(
     companion object {
         const val DEFAULT_SETTLE_MS = 350L
         const val DEFAULT_GRACE_MS = 2500L
+        const val TIME_REASON = "tempo esgotado"
     }
 }

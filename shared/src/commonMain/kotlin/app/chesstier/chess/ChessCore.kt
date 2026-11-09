@@ -115,6 +115,23 @@ class ChessGame private constructor(private val board: CharArray) {
         return false
     }
 
+    /**
+     * O lado [white] tem material para dar mate (no mínimo com ajuda do adversário)?
+     * Só rei, ou rei + uma peça menor, não tem; qualquer peão/torre/dama ou duas menores tem.
+     */
+    fun hasMatingMaterial(white: Boolean): Boolean {
+        var minors = 0
+        for (p in board) {
+            if (p == EMPTY || p.isUpperCase() != white) continue
+            when (p.lowercaseChar()) {
+                'k' -> {}
+                'b', 'n' -> minors++
+                else -> return true
+            }
+        }
+        return minors >= 2
+    }
+
     /** Notação algébrica padrão (SAN) de um lance legal nesta posição. */
     fun san(move: Move): String {
         val from = squareIndex(move.from)
