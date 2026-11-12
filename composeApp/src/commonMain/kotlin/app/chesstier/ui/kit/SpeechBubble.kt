@@ -1,0 +1,93 @@
+package app.chesstier.ui.kit
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.dp
+import app.chesstier.ui.ChessTier
+import app.chesstier.ui.HAIRLINE_WIDTH
+import app.chesstier.ui.hairline
+
+/** Which side of the bubble the tail points to (where the portrait is). */
+enum class TailSide { Start, End }
+
+private val TAIL_WIDTH = 14.dp
+private val TAIL_HEIGHT = 12.dp
+private val TAIL_Y = 20.dp
+
+/** Stateless bubble: shows [text] as given. [hasMore] draws the "▼" marker. */
+@Composable
+fun SpeechBubble(
+    text: String,
+    hasMore: Boolean,
+    modifier: Modifier = Modifier,
+    tailSide: TailSide = TailSide.Start,
+    onTap: () -> Unit = {},
+) {
+    val colors = ChessTier.colors
+    val start = if (tailSide == TailSide.Start) TAIL_WIDTH else 0.dp
+    val end = if (tailSide == TailSide.End) TAIL_WIDTH else 0.dp
+    Box(modifier.fillMaxWidth().padding(start = start, end = end)) {
+        Canvas(Modifier.matchParentSize()) {
+            val tailW = TAIL_WIDTH.toPx()
+            val half = TAIL_HEIGHT.toPx() / 2
+            val line = HAIRLINE_WIDTH.toPx()
+            val y = TAIL_Y.toPx()
+            val edge = if (tailSide == TailSide.Start) 0f else size.width
+            val tip = if (tailSide == TailSide.Start) -tailW else size.width + tailW
+            val outline = Path().apply { moveTo(edge, y - half); lineTo(tip, y); lineTo(edge, y + half) }
+            drawPath(Path().apply { addPath(outline); close() }, colors.bubble)
+            drawPath(outline, colors.ink, style = Stroke(line))
+            // Hides the bubble border where the tail joins it.
+            drawLine(colors.bubble, Offset(edge, y - half + line), Offset(edge, y + half - line), strokeWidth = line * 1.5f)
+        }
+        Box(
+            Modifier.fillMaxWidth().background(colors.bubble).hairline(colors.ink)
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onTap)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        ) {
+            Text(text, style = ChessTier.type.speech, color = colors.ink, modifier = Modifier.padding(end = if (hasMore) 20.dp else 0.dp))
+            if (hasMore) {
+                Text("▼", style = ChessTier.type.speech, color = colors.ink, modifier = Modifier.align(Alignment.BottomEnd))
+            }
+        }
+    }
+}
+
+/** Bubble that types [pages] over time; tap completes the page, a second tap advances. */
+@Composable
+fun TypingSpeechBubble(
+    pages: List<String>,
+    modifier: Modifier = Modifier,
+    tailSide: TailSide = TailSide.Start,
+    charsPerSecond: Int = TypewriterState.DEFAULT_CHARS_PER_SECOND,
+) {
+    var state by remember(pages) { mutableStateOf(TypewriterState(pages)) }
+    LaunchedEffect(pages, charsPerSecond) {
+        var last = 0L
+        while (true) {
+            withFrameMillis { now ->
+                if (last != 0L) state = state.advance(now - last, charsPerSecond)
+                last = now
+            }
+        }
+    }
+    SpeechBubble(state.visibleText, state.hasMore, modifier, tailSide, onTap = { state = state.tap() })
+}

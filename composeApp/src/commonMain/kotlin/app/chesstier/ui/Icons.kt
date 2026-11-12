@@ -14,7 +14,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-enum class LineIconKind { Home, Play, Train, Lessons, Hint, Undo, Menu, Board, Back, Speaker }
+enum class LineIconKind { Home, Play, Train, Lessons, Hint, Undo, Menu, Board, Back, Speaker, First, Next, Last }
 
 /** Ícones em traço fino, desenhados em código (sem dependência de biblioteca de ícones). */
 @Composable
@@ -114,6 +114,20 @@ fun LineIcon(kind: LineIconKind, color: Color, modifier: Modifier = Modifier, si
                 },
                 color, style = s,
             )
+            LineIconKind.First -> {
+                drawLine(color, p(0.24f, 0.2f), p(0.24f, 0.8f), s.width, StrokeCap.Round)
+                drawPath(chevron(w, tipX = 0.4f, armX = 0.7f), color, style = s)
+            }
+            LineIconKind.Next -> drawPath(chevron(w, tipX = 0.64f, armX = 0.36f), color, style = s)
+            LineIconKind.Last -> {
+                drawLine(color, p(0.76f, 0.2f), p(0.76f, 0.8f), s.width, StrokeCap.Round)
+                drawPath(chevron(w, tipX = 0.6f, armX = 0.3f), color, style = s)
+            }
         }
     }
+}
+
+/** Open chevron with its tip at [tipX] and arms at [armX], in a square of side [w]. */
+private fun chevron(w: Float, tipX: Float, armX: Float): Path = Path().apply {
+    moveTo(armX * w, 0.2f * w); lineTo(tipX * w, 0.5f * w); lineTo(armX * w, 0.8f * w)
 }
