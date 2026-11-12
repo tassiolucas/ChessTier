@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import app.chesstier.TrainingFacade
 import app.chesstier.navigation.BackStack
 import app.chesstier.navigation.Destination
+import app.chesstier.ui.map.MapTab
 
 expect fun createDefaultFacade(): TrainingFacade
 
@@ -55,6 +56,11 @@ fun ChessTierApp(
                     // Each destination keeps its own saved state while it is off screen.
                     stateHolder.SaveableStateProvider(stack.current.key) {
                         when (val destination = stack.current) {
+                            Destination.Map -> MapTab(
+                                facade = facade,
+                                onTrain = { stack = stack.push(Destination.Lessons) },
+                                onChallenge = { stack = stack.push(Destination.Match(it)) },
+                            )
                             is Destination.Tab -> TabPlaceholder(
                                 destination,
                                 onPlayMatch = { stack = stack.push(Destination.Match()) },
