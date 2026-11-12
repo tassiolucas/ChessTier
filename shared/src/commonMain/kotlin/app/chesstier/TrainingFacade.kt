@@ -495,6 +495,10 @@ class TrainingFacade(
     private val _recentGames = MutableStateFlow<List<GameRecord>>(emptyList())
     val recentGames: StateFlow<List<GameRecord>> = _recentGames
 
+    /** Progress over the 12 floors, loaded on [initialize]. */
+    private val _journey = MutableStateFlow(app.chesstier.journey.JourneyProgress())
+    val journey: StateFlow<app.chesstier.journey.JourneyProgress> = _journey
+
     private val _gameActive = MutableStateFlow(false)
     val gameActive: StateFlow<Boolean> = _gameActive
 
@@ -807,6 +811,7 @@ class TrainingFacade(
         _knowledge.value = progress.getKnowledge()
         memory = buildMemory(progress.getStats())
         _recentGames.value = progress.recentGames(20)
+        _journey.value = progress.getJourney()
         // Com partida salva para retomar, a fala de abertura é a de retomada; a saudação brigaria com ela.
         if (!hasGameToResume()) {
             say(

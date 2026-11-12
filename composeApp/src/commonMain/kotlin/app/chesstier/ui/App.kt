@@ -20,6 +20,8 @@ import androidx.compose.ui.Modifier
 import app.chesstier.TrainingFacade
 import app.chesstier.navigation.BackStack
 import app.chesstier.navigation.Destination
+import app.chesstier.ui.home.HomeHubActions
+import app.chesstier.ui.home.HomeHubScreen
 
 expect fun createDefaultFacade(): TrainingFacade
 
@@ -38,6 +40,7 @@ fun ChessTierApp(
     var stack by rememberSaveable(stateSaver = BackStackSaver) { mutableStateOf(initialStack) }
     var introDismissed by rememberSaveable { mutableStateOf(!introEnabled) }
     val profile by facade.profile.collectAsState()
+    val recentGames by facade.recentGames.collectAsState()
     val connect: () -> Unit = onConnectBoard ?: { }
     val coach = CoachCharacters.byId(profile.coachId)
     LaunchedEffect(coach.id) { facade.setVoice(coach.voice.toVoiceSpec()) }
@@ -55,10 +58,19 @@ fun ChessTierApp(
                     // Each destination keeps its own saved state while it is off screen.
                     stateHolder.SaveableStateProvider(stack.current.key) {
                         when (val destination = stack.current) {
-                            is Destination.Tab -> TabPlaceholder(
-                                destination,
-                                onPlayMatch = { stack = stack.push(Destination.Match()) },
+                            Destination.Home -> HomeHubScreen(
+                                facade,
+                                HomeHubActions(
+                                    onMenu = { },
+                                    onContinueTraining = { stack = stack.push(Destination.Lessons) },
+                                    onChallenge = { stack = stack.push(Destination.Match()) },
+                                    onTrainings = { stack = stack.selectTab(Destination.Trainings) },
+                                    onReviewGames = {
+                                        if (facade.openReview(recentGames.firstOrNull())) stack = stack.push(Destination.Match())
+                                    },
+                                ),
                             )
+                            is Destination.Tab -> TabPlaceholder(destination)
                             is Destination.Match -> FullScreenFrame(onBack = { stack = stack.pop() }) {
                                 PlayScreen(
                                     facade = facade,
