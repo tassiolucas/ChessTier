@@ -1,0 +1,24 @@
+package app.chesstier.ui
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import app.chesstier.journey.Opponent
+import app.chesstier.journey.OpponentBoards
+import app.chesstier.journey.Roster
+
+/** Opponent of the floor being played; its board and pieces dress every board on screen. */
+val LocalOpponent = staticCompositionLocalOf<Opponent> { Roster.all.first() }
+
+/**
+ * Board style of [opponent]: pieces from its set, colors from its skin for day or night.
+ * Must be called inside the app theme, whose ink colors the board frame.
+ */
+@Composable
+fun rememberOpponentStyle(opponent: Opponent, night: Boolean = isSystemInDarkTheme()): ChessStyle {
+    val board = OpponentBoards.forOpponent(opponent)
+    val pieces = rememberPieceSet(board.pieces)
+    val ink = ChessTier.colors.ink
+    return remember(board, night, ink, pieces) { ChessStyles.forOpponent(board, night, ink, pieces) }
+}
