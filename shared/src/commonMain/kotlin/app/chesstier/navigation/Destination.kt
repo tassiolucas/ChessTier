@@ -30,6 +30,9 @@ sealed interface Destination {
     /** Provisional full screen for the existing lessons library, reachable from the match. */
     data object Lessons : FullScreen { override val key = "lessons" }
 
+    /** Conquest screen shown after the first win of a floor challenge; its state lives in the facade. */
+    data object BadgeEarned : FullScreen { override val key = "badge-earned" }
+
     companion object {
         val tabs: List<Tab> = listOf(Home, Map, Trainings, Badges)
 
@@ -39,6 +42,7 @@ sealed interface Destination {
             key.startsWith("match:") -> key.removePrefix("match:").takeIf { it.isNotBlank() }?.let(::Match)
             key.startsWith("training:") -> key.removePrefix("training:").takeIf { it.isNotBlank() }?.let(::Training)
             key == "lessons" -> Lessons
+            key == "badge-earned" -> BadgeEarned
             else -> tabs.firstOrNull { it.key == key }
         }
     }

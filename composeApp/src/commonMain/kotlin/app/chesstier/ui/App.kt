@@ -20,6 +20,8 @@ import androidx.compose.ui.Modifier
 import app.chesstier.TrainingFacade
 import app.chesstier.navigation.BackStack
 import app.chesstier.navigation.Destination
+import app.chesstier.journey.Roster
+import app.chesstier.ui.badge.BadgeEarnedScreen
 import app.chesstier.ui.home.HomeHubActions
 import app.chesstier.ui.home.HomeHubScreen
 import app.chesstier.ui.map.MapTab
@@ -45,12 +47,19 @@ fun ChessTierApp(
     var introDismissed by rememberSaveable { mutableStateOf(!introEnabled) }
     val profile by facade.profile.collectAsState()
     val recentGames by facade.recentGames.collectAsState()
+    val badgeEarned by facade.badgeEarned.collectAsState()
+    LaunchedEffect(badgeEarned) {
+        if (badgeEarned != null && stack.current != Destination.BadgeEarned) stack = stack.push(Destination.BadgeEarned)
+    }
     val journey by facade.journey.collectAsState()
     val connect: () -> Unit = onConnectBoard ?: { }
     val coach = CoachCharacters.byId(profile.coachId)
     LaunchedEffect(coach.id) { facade.setVoice(coach.voice.toVoiceSpec()) }
     val stateHolder = rememberSaveableStateHolder()
-    PlatformBackHandler(enabled = stack.canGoBack) { stack = stack.pop() }
+    PlatformBackHandler(enabled = stack.canGoBack) {
+        if (stack.current == Destination.BadgeEarned) facade.dismissBadgeEarned()
+        stack = stack.pop()
+    }
 
     ChessTierTheme {
       androidx.compose.runtime.CompositionLocalProvider(
@@ -68,7 +77,10 @@ fun ChessTierApp(
                                 HomeHubActions(
                                     onMenu = { },
                                     onContinueTraining = { stack = stack.push(Destination.Training(currentOpponentId(journey))) },
-                                    onChallenge = { stack = stack.push(Destination.Match()) },
+                                    onChallenge = {
+                                        facade.beginCurrentChallenge()
+                                        stack = stack.push(Destination.Match())
+                                    },
                                     onTrainings = { stack = stack.selectTab(Destination.Trainings) },
                                     onReviewGames = {
                                         if (facade.openReview(recentGames.firstOrNull())) stack = stack.push(Destination.Match())
@@ -78,7 +90,10 @@ fun ChessTierApp(
                             Destination.Map -> MapTab(
                                 facade = facade,
                                 onTrain = { stack = stack.push(Destination.Training(it)) },
-                                onChallenge = { stack = stack.push(Destination.Match(it)) },
+                                onChallenge = {
+                                    facade.beginChallenge(Roster.byId(it)?.floor)
+                                    stack = stack.push(Destination.Match(it))
+                                },
                             )
                             is Destination.Tab -> TabPlaceholder(destination)
                             is Destination.Match -> FullScreenFrame(onBack = { stack = stack.pop() }) {
@@ -90,6 +105,17 @@ fun ChessTierApp(
                                     onOpenLesson = { stack = stack.push(Destination.Lessons) },
                                 )
                             }
+                            Destination.BadgeEarned -> {
+                                val earned = badgeEarned
+                                if (earned == null) {
+                                    LaunchedEffect(Unit) { stack = stack.pop() }
+                                } else {
+                                    BadgeEarnedScreen(earned, onContinue = {
+                                        facade.dismissBadgeEarned()
+                                        stack = BackStack(tab = Destination.Map)
+                                    })
+                                }
+                            }
                             is Destination.Training -> TrainingScreen(
                                 facade,
                                 destination.opponentId,
@@ -97,7 +123,10 @@ fun ChessTierApp(
                                     onBack = { stack = stack.pop() },
                                     // Provisional until the lesson executor exists (it will call facade.completeLessonPosition).
                                     onStartLesson = { stack = stack.push(Destination.Lessons) },
-                                    onChallenge = { stack = stack.push(Destination.Match(destination.opponentId)) },
+                                    onChallenge = {
+                                        facade.beginChallenge(Roster.byId(destination.opponentId)?.floor)
+                                        stack = stack.push(Destination.Match(destination.opponentId))
+                                    },
                                 ),
                             )
                             Destination.Lessons -> FullScreenFrame(onBack = { stack = stack.pop() }) { LessonsScreen() }

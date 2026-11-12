@@ -72,4 +72,11 @@ class BackStackTest {
         assertEquals(BackStack(), BackStack.fromKeys(listOf("lessons")))
         assertEquals(BackStack(), BackStack.fromKeys(listOf("home", "match:")))
     }
+
+    @Test
+    fun badgeEarnedScreenSurvivesSavedState() {
+        val stack = BackStack().selectTab(Destination.Map).push(Destination.Match("sarah")).push(Destination.BadgeEarned)
+        assertEquals(stack, BackStack.fromKeys(stack.toKeys()))
+        assertEquals(false, stack.showsBottomBar)
+    }
 }
