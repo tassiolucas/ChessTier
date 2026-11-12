@@ -20,7 +20,8 @@ import app.chesstier.engine.EngineSettings
 import app.chesstier.game.GameLoop
 import app.chesstier.game.PlayerColor
 import app.chesstier.renderApp
-import app.chesstier.ui.AppTab
+import app.chesstier.MatchStack
+import app.chesstier.navigation.BackStack
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -254,10 +255,10 @@ class Simulacao internal constructor(
     }
 
     /** Print da UI real neste momento. */
-    fun print(nome: String, aba: AppTab = AppTab.Play) {
+    fun print(nome: String, tela: BackStack = MatchStack) {
         prints++
         val arquivo = "%02d-%s.png".format(prints, nome)
-        renderApp(facade, aba, File(pasta, arquivo), chessnut = chessnutSimulado)
+        renderApp(facade, tela, File(pasta, arquivo), chessnut = chessnutSimulado)
         registrar("print", arquivo)
     }
 

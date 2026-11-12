@@ -1,0 +1,38 @@
+package app.chesstier.navigation
+
+/** Where the user is in the app. Hub tabs show the bottom bar; full screens hide it. */
+sealed interface Destination {
+    /** Stable, saveable identity. */
+    val key: String
+
+    /** A hub tab: the root of the back stack, reached from the bottom bar. */
+    sealed interface Tab : Destination
+
+    /** A full screen pushed on top of the current tab, with a back button and no bottom bar. */
+    sealed interface FullScreen : Destination
+
+    data object Home : Tab { override val key = "home" }
+    data object Map : Tab { override val key = "map" }
+    data object Trainings : Tab { override val key = "trainings" }
+    data object Badges : Tab { override val key = "badges" }
+
+    /** The current match screen. Provisional entry point until the new intro/match screens land. */
+    data class Match(val opponentId: String? = null) : FullScreen {
+        override val key = if (opponentId == null) "match" else "match:$opponentId"
+    }
+
+    /** Provisional full screen for the existing lessons library, reachable from the match. */
+    data object Lessons : FullScreen { override val key = "lessons" }
+
+    companion object {
+        val tabs: List<Tab> = listOf(Home, Map, Trainings, Badges)
+
+        /** Inverse of [key]; null for anything unknown or malformed (saved state from another version). */
+        fun fromKey(key: String): Destination? = when {
+            key == "match" -> Match()
+            key.startsWith("match:") -> key.removePrefix("match:").takeIf { it.isNotBlank() }?.let(::Match)
+            key == "lessons" -> Lessons
+            else -> tabs.firstOrNull { it.key == key }
+        }
+    }
+}
