@@ -19,11 +19,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.chesstier.TrainingFacade
 import app.chesstier.navigation.BackStack
-import app.chesstier.navigation.Destination
+import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.Roster
+import app.chesstier.navigation.Destination
 import app.chesstier.ui.badge.BadgeEarnedScreen
 import app.chesstier.ui.home.HomeHubActions
 import app.chesstier.ui.home.HomeHubScreen
+import app.chesstier.ui.intro.IntroScreen
 import app.chesstier.ui.map.MapTab
 import app.chesstier.ui.training.TrainingActions
 import app.chesstier.ui.training.TrainingScreen
@@ -45,13 +47,21 @@ fun ChessTierApp(
 ) {
     var stack by rememberSaveable(stateSaver = BackStackSaver) { mutableStateOf(initialStack) }
     var introDismissed by rememberSaveable { mutableStateOf(!introEnabled) }
+    // Opponents whose intro already played this session (ids joined by ","): they reopen on the final frame.
+    var seenIntros by rememberSaveable { mutableStateOf("") }
+    val journey by facade.journey.collectAsState()
+    val openIntro: (String) -> Unit = { id ->
+        val beaten = Roster.byId(id)?.let { journey.floor(it.floor) } == FloorProgress.Won
+        val rematch = beaten || id in seenIntros.split(",")
+        seenIntros = (seenIntros.split(",") + id).filter { it.isNotBlank() }.distinct().joinToString(",")
+        stack = stack.push(Destination.Intro(id, rematch))
+    }
     val profile by facade.profile.collectAsState()
     val recentGames by facade.recentGames.collectAsState()
     val badgeEarned by facade.badgeEarned.collectAsState()
     LaunchedEffect(badgeEarned) {
         if (badgeEarned != null && stack.current != Destination.BadgeEarned) stack = stack.push(Destination.BadgeEarned)
     }
-    val journey by facade.journey.collectAsState()
     val connect: () -> Unit = onConnectBoard ?: { }
     val coach = CoachCharacters.byId(profile.coachId)
     LaunchedEffect(coach.id) { facade.setVoice(coach.voice.toVoiceSpec()) }
@@ -89,11 +99,8 @@ fun ChessTierApp(
                             )
                             Destination.Map -> MapTab(
                                 facade = facade,
-                                onTrain = { stack = stack.push(Destination.Training(it)) },
-                                onChallenge = {
-                                    facade.beginChallenge(Roster.byId(it)?.floor)
-                                    stack = stack.push(Destination.Match(it))
-                                },
+                                onTrain = openIntro,
+                                onChallenge = openIntro,
                             )
                             is Destination.Tab -> TabPlaceholder(destination)
                             is Destination.Match -> FullScreenFrame(onBack = { stack = stack.pop() }) {
@@ -103,6 +110,18 @@ fun ChessTierApp(
                                     showIntro = !introDismissed && profile.gamesPlayed == 0,
                                     onIntroDismissed = { introDismissed = true },
                                     onOpenLesson = { stack = stack.push(Destination.Lessons) },
+                                )
+                            }
+                            is Destination.Intro -> Roster.byId(destination.opponentId)?.let { opponent ->
+                                IntroScreen(
+                                    opponent = opponent,
+                                    rematch = destination.rematch,
+                                    onTrain = { stack = stack.replaceTop(Destination.Training(opponent.id)) },
+                                    onChallenge = {
+                                        // Marks the challenge so the match awards the insignia (the Map used to do it).
+                                        facade.beginChallenge(opponent.floor)
+                                        stack = stack.replaceTop(Destination.Match(opponent.id))
+                                    },
                                 )
                             }
                             Destination.BadgeEarned -> {

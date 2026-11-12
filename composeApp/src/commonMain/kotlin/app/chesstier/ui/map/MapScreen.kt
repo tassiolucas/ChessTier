@@ -78,7 +78,7 @@ private val TrailWidth = 48.dp
 
 /**
  * The city: one stop per opponent, floor 1 at the bottom. Opens scrolled to the current stop.
- * [onTrain] opens Training for that opponent; [onChallenge] is provisional until the Intro screen exists.
+ * [onTrain] and [onChallenge] receive the opponent id; App opens the opponent intro first, whose choices lead to Training and Match.
  * [onListState] exposes the scroll state to tests.
  */
 @Composable
@@ -229,7 +229,7 @@ private fun StopStatus.toKit() = when (this) {
 /** Opponent text lives in string resources keyed by the roster's resource names. */
 @OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
 @Composable
-private fun opponentString(key: String): String =
+internal fun opponentString(key: String): String =
     Res.allStringResources[key]?.let { stringResource(it) } ?: key
 
 /** Shows the map for the facade's journey; the screen is rebuilt when the journey loads so it starts scrolled to the current floor. */

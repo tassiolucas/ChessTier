@@ -22,6 +22,9 @@ data class BackStack(
     fun push(screen: Destination.FullScreen): BackStack =
         if (screens.lastOrNull() == screen) this else copy(screens = screens + screen)
 
+    /** Swaps the top full screen for [screen] (back skips the replaced one); at the root it just pushes. */
+    fun replaceTop(screen: Destination.FullScreen): BackStack = pop().push(screen)
+
     /** Pops the top full screen; at the root returns this unchanged (see [canGoBack]). */
     fun pop(): BackStack = if (screens.isEmpty()) this else copy(screens = screens.dropLast(1))
 
