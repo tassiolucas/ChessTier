@@ -18,6 +18,9 @@ data class Lesson(val id: String, val number: Int, val titleKey: String, val kin
         require(number in 1..LESSONS_PER_FLOOR) { "lesson number out of range: $number" }
     }
 
+    /** String resource key of the one-line instruction shown over the board. */
+    val promptKey: String get() = "lesson_${id}_prompt"
+
     /** Steps to finish: the positions, or the single game. */
     val size: Int
         get() = when (kind) {
