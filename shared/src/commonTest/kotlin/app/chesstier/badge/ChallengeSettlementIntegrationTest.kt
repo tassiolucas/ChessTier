@@ -16,7 +16,6 @@ import app.chesstier.journey.JourneyProgress
 import app.chesstier.journey.Roster
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -71,8 +70,6 @@ class ChallengeSettlementIntegrationTest {
         assertNull(facade.badgeEarned.value)
     }
 
-    /** Known defect (QA #145): addGame already moves the rating, then the challenge Elo is applied on top. */
-    @Ignore
     @Test
     fun badgeEloDeltaEqualsTheRealRatingChange() = runTest {
         val facade = facade(ScriptedEngine("f7f6", "g7g5"))
@@ -80,6 +77,23 @@ class ChallengeSettlementIntegrationTest {
         facade.playUserWin()
         val badge = assertNotNull(facade.badgeEarned.value)
         assertEquals(512 + badge.eloDelta, badge.newElo)
+    }
+
+    @Test
+    fun challengeStartedFromTheHomeShortcutIsSettled() = runTest {
+        val facade = facade(ScriptedEngine("f7f6", "g7g5"))
+        facade.beginCurrentChallenge()
+        facade.playUserWin()
+        assertEquals(1, assertNotNull(facade.badgeEarned.value).floor)
+        assertEquals(FloorProgress.Won, facade.journey.value.floor(1))
+    }
+
+    @Test
+    fun profileRatingEqualsTheBadgeRatingAfterAChallenge() = runTest {
+        val facade = facade(ScriptedEngine("f7f6", "g7g5"))
+        facade.beginChallenge(1)
+        facade.playUserWin()
+        assertEquals(assertNotNull(facade.badgeEarned.value).newElo, facade.profile.value.estimatedRating)
     }
 
     @Test

@@ -52,7 +52,10 @@ fun ChessTierApp(
     val coach = CoachCharacters.byId(profile.coachId)
     LaunchedEffect(coach.id) { facade.setVoice(coach.voice.toVoiceSpec()) }
     val stateHolder = rememberSaveableStateHolder()
-    PlatformBackHandler(enabled = stack.canGoBack) { stack = stack.pop() }
+    PlatformBackHandler(enabled = stack.canGoBack) {
+        if (stack.current == Destination.BadgeEarned) facade.dismissBadgeEarned()
+        stack = stack.pop()
+    }
 
     ChessTierTheme {
       androidx.compose.runtime.CompositionLocalProvider(
@@ -71,7 +74,7 @@ fun ChessTierApp(
                                     onMenu = { },
                                     onContinueTraining = { stack = stack.push(Destination.Lessons) },
                                     onChallenge = {
-                                        facade.beginChallenge(null)
+                                        facade.beginCurrentChallenge()
                                         stack = stack.push(Destination.Match())
                                     },
                                     onTrainings = { stack = stack.selectTab(Destination.Trainings) },

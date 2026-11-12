@@ -512,15 +512,18 @@ class TrainingFacade(
         challengeFloor = floor
     }
 
+    /** Challenge of the floor the player is on (Home shortcut). */
+    fun beginCurrentChallenge() = beginChallenge(_journey.value.currentFloor)
+
     fun dismissBadgeEarned() {
         _badgeEarned.value = null
     }
 
-    private suspend fun settleChallenge(score: Double?) {
+    private suspend fun settleChallenge(score: Double?, ratingBeforeGame: Int) {
         val floor = challengeFloor ?: return
         challengeFloor = null
         if (score == null) return
-        val resolution = app.chesstier.badge.resolveChallenge(_journey.value, floor, score, _profile.value.estimatedRating) ?: return
+        val resolution = app.chesstier.badge.resolveChallenge(_journey.value, floor, score, ratingBeforeGame) ?: return
         progress.saveJourney(resolution.journey)
         progress.saveProfile(progress.getProfile().copy(estimatedRating = resolution.rating))
         _journey.value = resolution.journey
@@ -1145,6 +1148,8 @@ class TrainingFacade(
                 }.getOrDefault("[]")
                 _coachPhase.value = CoachPhase.POST_GAME
                 say(review)
+                // A challenge replaces the regular Elo update: it is computed over the rating before this game.
+                val ratingBeforeGame = _profile.value.estimatedRating
                 progress.addGame(
                     GameRecord(
                         id = "${currentTimeMillis()}-${random.nextInt(0, 1_000_000)}",
@@ -1186,7 +1191,7 @@ class TrainingFacade(
                 }
                 _profile.value = progress.getProfile()
                 _recentGames.value = progress.recentGames(20)
-                settleChallenge(score)
+                settleChallenge(score, ratingBeforeGame)
             }
         }
     }
