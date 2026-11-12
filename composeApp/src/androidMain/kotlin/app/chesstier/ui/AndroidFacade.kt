@@ -11,6 +11,16 @@ import app.chesstier.engine.Lc0Runtime
 import app.chesstier.engine.NativeChessEngine
 import app.chesstier.speech.AndroidSpeechEngine
 import app.chesstier.speech.SpeechQueue
+import app.chesstier.speech.pack.AndroidAudioPlayer
+import app.chesstier.speech.pack.FileVoicePackStore
+import app.chesstier.speech.pack.PackSpeechEngine
+import app.chesstier.speech.pack.VoicePackConfig
+import app.chesstier.speech.pack.VoicePackRepository
+import app.chesstier.speech.pack.defaultVoicePackSource
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import java.io.File
 
 object AndroidBoardRegistry {
     var context: Context? = null
@@ -34,11 +44,19 @@ actual fun createDefaultFacade(): TrainingFacade {
         ?: error("Contexto Android ausente")
     val app = context.applicationContext
     Lc0Runtime.context = app
+    // baseUrl vazio até a #93 publicar o pacote: nada muda, o coach fala só pelo TTS.
+    val voicePack = VoicePackRepository(
+        config = VoicePackConfig(),
+        source = defaultVoicePackSource(),
+        store = FileVoicePackStore(File(app.filesDir, "voicepack")),
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+    )
     return TrainingFacade(
         board = AndroidChessnutBoard(app),
         engine = NativeChessEngine(),
         progress = LocalProgressRepository(SharedPreferencesStore(app)),
-        speech = SpeechQueue(AndroidSpeechEngine(app)),
+        speech = SpeechQueue(PackSpeechEngine(AndroidSpeechEngine(app), voicePack, AndroidAudioPlayer(app))),
+        voicePack = voicePack,
         sessions = SessionRepository(SharedPreferencesStore(app)),
         writer = createDefaultCoachWriter(Random.Default),
         random = Random.Default,

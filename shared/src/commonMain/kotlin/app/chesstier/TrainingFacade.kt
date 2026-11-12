@@ -110,6 +110,8 @@ class TrainingFacade(
     private val writer: CoachWriter = BasicCoachWriter(),
     /** Voz do coach; o padrão (motor mudo) não fala nada. */
     private val speech: SpeechQueue = SpeechQueue(),
+    /** Pacote de voz gravada do coach (#94); null = só TTS e o nome continua nas falas. */
+    private val voicePack: app.chesstier.speech.pack.VoicePackRepository? = null,
     /** Fonte de sorteio do diretor e dos ids; `Random.Default` só na composição do app, testes passam semente fixa. */
     private val random: Random,
     /** Quanto o oponente espera a decisão do diretor antes de responder sem ensinar; testes passam um valor curto. */
@@ -144,6 +146,15 @@ class TrainingFacade(
         director = CoachDirector(CoachPersonas.byId(_profile.value.coachId).voice, random = random).also { it.setMemory(memory) }
     }
 
+    /**
+     * Com a voz do pacote ligada o coach fala sem vocativo e o balão mostra o mesmo texto que o áudio (#95 fase 1).
+     * Voz desligada, coach sem pacote ou pacote ainda indisponível: o nome continua como sempre.
+     */
+    private fun nameForSpeech(): String {
+        val packVoice = voicePack?.isActive(_profile.value.coachId) == true && !speech.muted.value
+        return if (packVoice) "" else _profile.value.name
+    }
+
     /** Fala a decisão e devolve o texto dito (null = silêncio ou redator sem texto). */
     private suspend fun speak(spec: UtteranceSpec?): String? {
         spec ?: return null
@@ -160,7 +171,7 @@ class TrainingFacade(
     /** O texto que o redator escreve para a intenção; null se falhar ou vier vazio. */
     private suspend fun writeText(spec: UtteranceSpec): String? {
         val ctx = WriterContext(
-            playerName = _profile.value.name,
+            playerName = nameForSpeech(),
             coach = CoachPersonas.byId(_profile.value.coachId),
             recent = _coachFeed.value.take(10),
         )
@@ -792,6 +803,7 @@ class TrainingFacade(
         val p = progress.getProfile()
         _profile.value = p
         speech.setMuted(p.voiceMuted)
+        voicePack?.select(p.coachId)
         _knowledge.value = progress.getKnowledge()
         memory = buildMemory(progress.getStats())
         _recentGames.value = progress.recentGames(20)
@@ -832,6 +844,7 @@ class TrainingFacade(
         val updated = _profile.value.copy(coachId = id)
         progress.saveProfile(updated)
         _profile.value = updated
+        voicePack?.select(id)
     }
 
     suspend fun setOpponentElo(elo: Int) {
