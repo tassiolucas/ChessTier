@@ -52,14 +52,13 @@ fun ChessTierApp(
     var tab by rememberSaveable { mutableStateOf(initialTab) }
     var introDismissed by rememberSaveable { mutableStateOf(!introEnabled) }
     val profile by facade.profile.collectAsState()
-    val atelierPieces = rememberAtelierPieces()
     val connect: () -> Unit = onConnectBoard ?: { }
     val coach = CoachCharacters.byId(profile.coachId)
     LaunchedEffect(coach.id) { facade.setVoice(coach.voice.toVoiceSpec()) }
 
     ChessTierTheme {
       androidx.compose.runtime.CompositionLocalProvider(
-        LocalChessStyle provides ChessStyles.byId(profile.boardStyle).copy(pieces = atelierPieces),
+        LocalChessStyle provides rememberOpponentStyle(LocalOpponent.current),
         LocalCoach provides CoachCharacters.byId(profile.coachId),
       ) {
         PaperBackground {
