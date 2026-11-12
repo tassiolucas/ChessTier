@@ -4,6 +4,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import app.chesstier.journey.OpponentBoard
 
 /**
  * Estilo visual do tabuleiro e das peças, trocável em tempo de execução.
@@ -51,15 +52,8 @@ data class BoardTheme(
     val patternDensity: Int = 11,
     val frame: FrameStyle = FrameStyle.Single,
     val frameColor: Color = Color(0xFF2E2620),
-    val coordinates: Color = Color(0xFF5E5146),
-    val lastMove: Color = Color(0x8CC9C46A),
     val awaiting: Color = Color(0x99E3A44B),
-    val selected: Color = Color(0x80A5533A),
-    val hover: Color = Color(0x55C0605A),
-    val halo: Color = Color(0x40C0605A),
-    val targetDot: Color = Color(0x99A5533A),
     val check: Color = Color(0xCCB8432F),
-    val hint: Color = Color(0xCCA5533A),
 )
 
 /**
@@ -119,12 +113,22 @@ object ChessStyles {
             pattern = SquarePattern.Solid,
             frame = FrameStyle.Single,
             frameColor = Color(0xFF3D4246),
-            lastMove = Color(0x80D9C46A),
         ),
         pieces = InkPieceSet(paperOutline = Color(0xFFE9E6DD)),
     )
 
     val all: List<ChessStyle> = listOf(Jornal, Classico, Ardosia)
+
+    /** Style owned by an opponent: its four board colors (day or night) and its pieces; ink frame of 2dp. */
+    fun forOpponent(board: OpponentBoard, night: Boolean, ink: Color, pieces: PieceSet): ChessStyle {
+        val squares = board.skin.colors(night)
+        return ChessStyle(
+            id = "opponent_${board.pieces.name.lowercase()}_${if (night) "night" else "day"}",
+            name = board.pieces.name.lowercase().replaceFirstChar { it.uppercase() },
+            board = BoardTheme(light = Color(squares.light), dark = Color(squares.dark), frame = FrameStyle.Single, frameColor = ink),
+            pieces = pieces,
+        )
+    }
 
     fun byId(id: String?): ChessStyle = all.firstOrNull { it.id == id } ?: Jornal
 }
