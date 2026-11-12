@@ -117,4 +117,20 @@ class ChallengeSettlementIntegrationTest {
         assertNull(facade.badgeEarned.value, "floor already Won")
         assertEquals(FloorProgress.Won, facade.journey.value.floor(1))
     }
+
+    @Test
+    fun homeShortcutOnAFloorStillInTrainingGivesNoBadgeAndKeepsTheJourney() = runTest {
+        val training = JourneyProgress(
+            listOf<FloorProgress>(FloorProgress.Training(1)) + List(Roster.FLOORS - 1) { FloorProgress.Locked },
+        )
+        val repo = LocalProgressRepository(InMemoryKeyValueStore())
+        repo.saveJourney(training)
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = ScriptedEngine("f7f6", "g7g5"), progress = repo)
+        facade.setTeachMode(TeachMode.NEVER)
+        facade.initialize()
+        facade.beginCurrentChallenge()
+        facade.playUserWin()
+        assertNull(facade.badgeEarned.value)
+        assertEquals(training, facade.journey.value)
+    }
 }
