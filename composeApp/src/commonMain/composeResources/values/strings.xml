@@ -59,4 +59,19 @@
     <string name="opponent_fabiano_subject">ataque ao rei e sacrifícios</string>
     <string name="insignia_fabiano_name">Medalha</string>
     <string name="move_bar_empty">Sem lances ainda</string>
+
+    <!-- Map screen (Redesign 07) -->
+    <string name="map_plate">MAPA · 12 BAIRROS</string>
+    <string name="map_title_lead">Da Rua dos Gatos </string>
+    <string name="map_title_italic">ao Quartel.</string>
+    <string name="map_stop_caption">%1$s · %2$s</string>
+    <string name="map_elo_band">%1$d–%2$d</string>
+    <string name="map_here_lead">Você está aqui. %1$s ensina </string>
+    <string name="map_beaten_lead">Você venceu %1$s. Treine de novo ou peça revanche.</string>
+    <string name="map_train">Treinar</string>
+    <string name="map_challenge">Desafiar</string>
+    <string name="map_rematch">Revanche</string>
+    <string name="map_stop_beaten">Bairro %1$d, %2$s, vencido</string>
+    <string name="map_stop_current">Bairro %1$d, %2$s, atual</string>
+    <string name="map_stop_locked">Bairro %1$d, %2$s, bloqueado</string>
 </resources>

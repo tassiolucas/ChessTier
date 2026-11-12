@@ -796,6 +796,9 @@ class TrainingFacade(
         }.onFailure { logError("Falha ao salvar a sessão", it) }
     }
 
+    /** Read-only view of the journey for the map; nothing in the match flow writes it yet. */
+    suspend fun journey(): app.chesstier.journey.JourneyProgress = progress.getJourney()
+
     /** Idempotente: pode ser chamado a cada criação de tela. */
     suspend fun initialize() {
         if (initialized) return
