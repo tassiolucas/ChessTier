@@ -57,7 +57,6 @@ fun ChessTierApp(
     }
     val profile by facade.profile.collectAsState()
     val recentGames by facade.recentGames.collectAsState()
-    val journey by facade.journey.collectAsState()
     val connect: () -> Unit = onConnectBoard ?: { }
     val coach = CoachCharacters.byId(profile.coachId)
     LaunchedEffect(coach.id) { facade.setVoice(coach.voice.toVoiceSpec()) }
@@ -110,6 +109,16 @@ fun ChessTierApp(
                                     onChallenge = { stack = stack.replaceTop(Destination.Match(opponent.id)) },
                                 )
                             }
+                            is Destination.Training -> TrainingScreen(
+                                facade,
+                                destination.opponentId,
+                                TrainingActions(
+                                    onBack = { stack = stack.pop() },
+                                    // Provisional until the lesson executor exists (it will call facade.completeLessonPosition).
+                                    onStartLesson = { stack = stack.push(Destination.Lessons) },
+                                    onChallenge = { stack = stack.push(Destination.Match(destination.opponentId)) },
+                                ),
+                            )
                             Destination.Lessons -> FullScreenFrame(onBack = { stack = stack.pop() }) { LessonsScreen() }
                         }
                     }

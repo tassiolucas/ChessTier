@@ -234,7 +234,7 @@ internal fun opponentString(key: String): String =
 
 /** Shows the map for the facade's journey; the screen is rebuilt when the journey loads so it starts scrolled to the current floor. */
 @Composable
- * [onTrain] and [onChallenge] receive the opponent id; App opens the opponent intro first, whose choices lead to Training and Match.
+fun MapTab(facade: app.chesstier.TrainingFacade, onTrain: (opponentId: String) -> Unit, onChallenge: (String) -> Unit) {
     val journey by facade.journey.collectAsState()
     key(journey) { MapScreen(journey, onTrain, onChallenge) }
 }
