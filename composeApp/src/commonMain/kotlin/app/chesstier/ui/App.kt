@@ -23,6 +23,9 @@ import app.chesstier.navigation.Destination
 import app.chesstier.ui.home.HomeHubActions
 import app.chesstier.ui.home.HomeHubScreen
 import app.chesstier.ui.map.MapTab
+import app.chesstier.ui.training.TrainingActions
+import app.chesstier.ui.training.TrainingScreen
+import app.chesstier.ui.training.currentOpponentId
 
 expect fun createDefaultFacade(): TrainingFacade
 
@@ -42,6 +45,7 @@ fun ChessTierApp(
     var introDismissed by rememberSaveable { mutableStateOf(!introEnabled) }
     val profile by facade.profile.collectAsState()
     val recentGames by facade.recentGames.collectAsState()
+    val journey by facade.journey.collectAsState()
     val connect: () -> Unit = onConnectBoard ?: { }
     val coach = CoachCharacters.byId(profile.coachId)
     LaunchedEffect(coach.id) { facade.setVoice(coach.voice.toVoiceSpec()) }
@@ -63,7 +67,7 @@ fun ChessTierApp(
                                 facade,
                                 HomeHubActions(
                                     onMenu = { },
-                                    onContinueTraining = { stack = stack.push(Destination.Lessons) },
+                                    onContinueTraining = { stack = stack.push(Destination.Training(currentOpponentId(journey))) },
                                     onChallenge = { stack = stack.push(Destination.Match()) },
                                     onTrainings = { stack = stack.selectTab(Destination.Trainings) },
                                     onReviewGames = {
@@ -73,7 +77,7 @@ fun ChessTierApp(
                             )
                             Destination.Map -> MapTab(
                                 facade = facade,
-                                onTrain = { stack = stack.push(Destination.Lessons) },
+                                onTrain = { stack = stack.push(Destination.Training(it)) },
                                 onChallenge = { stack = stack.push(Destination.Match(it)) },
                             )
                             is Destination.Tab -> TabPlaceholder(destination)
@@ -86,6 +90,16 @@ fun ChessTierApp(
                                     onOpenLesson = { stack = stack.push(Destination.Lessons) },
                                 )
                             }
+                            is Destination.Training -> TrainingScreen(
+                                facade,
+                                destination.opponentId,
+                                TrainingActions(
+                                    onBack = { stack = stack.pop() },
+                                    // Provisional until the lesson executor exists (it will call facade.completeLessonPosition).
+                                    onStartLesson = { stack = stack.push(Destination.Lessons) },
+                                    onChallenge = { stack = stack.push(Destination.Match(destination.opponentId)) },
+                                ),
+                            )
                             Destination.Lessons -> FullScreenFrame(onBack = { stack = stack.pop() }) { LessonsScreen() }
                         }
                     }
