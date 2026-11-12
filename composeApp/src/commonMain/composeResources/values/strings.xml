@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="nav_home">Início</string>
+    <string name="nav_map">Mapa</string>
+    <string name="nav_trainings">Treinos</string>
+    <string name="nav_badges">Insígnias</string>
+    <string name="nav_back">Voltar</string>
+    <string name="nav_placeholder_home">Em breve: o hub de Início.</string>
+    <string name="nav_placeholder_map">Em breve: o mapa do bairro.</string>
+    <string name="nav_placeholder_trainings">Em breve: seus treinos.</string>
+    <string name="nav_placeholder_badges">Em breve: suas insígnias.</string>
+    <string name="nav_provisional_play">Jogar partida</string>
     <string name="opponent_sarah_theme">Gatos</string>
     <string name="opponent_sarah_neighborhood">Rua dos Gatos</string>
     <string name="opponent_sarah_subject">movimentos e regras</string>

@@ -1,0 +1,40 @@
+package app.chesstier.navigation
+
+/**
+ * Immutable navigation state: the selected hub [tab] plus the full screens pushed over it.
+ * Impossible states do not exist: there is always a tab, and screens can only be full screens.
+ */
+data class BackStack(
+    val tab: Destination.Tab = Destination.Home,
+    val screens: List<Destination.FullScreen> = emptyList(),
+) {
+    val current: Destination get() = screens.lastOrNull() ?: tab
+
+    /** The bottom bar shows only while no full screen is open. */
+    val showsBottomBar: Boolean get() = screens.isEmpty()
+
+    /** True when back is consumed by the app; false at a tab root, where the system handles it. */
+    val canGoBack: Boolean get() = screens.isNotEmpty()
+
+    /** Switches tab. Ignored while a full screen is open (the bar is hidden then). */
+    fun selectTab(target: Destination.Tab): BackStack = if (screens.isEmpty()) copy(tab = target) else this
+
+    fun push(screen: Destination.FullScreen): BackStack =
+        if (screens.lastOrNull() == screen) this else copy(screens = screens + screen)
+
+    /** Pops the top full screen; at the root returns this unchanged (see [canGoBack]). */
+    fun pop(): BackStack = if (screens.isEmpty()) this else copy(screens = screens.dropLast(1))
+
+    /** Compact form for saved instance state. */
+    fun toKeys(): List<String> = listOf(tab.key) + screens.map { it.key }
+
+    companion object {
+        /** Rebuilds from [toKeys]; anything unknown falls back to the default (Home, no screens). */
+        fun fromKeys(keys: List<String>): BackStack {
+            val destinations = keys.map { Destination.fromKey(it) ?: return BackStack() }
+            val tab = destinations.firstOrNull() as? Destination.Tab ?: return BackStack()
+            val screens = destinations.drop(1).map { it as? Destination.FullScreen ?: return BackStack() }
+            return BackStack(tab, screens)
+        }
+    }
+}
