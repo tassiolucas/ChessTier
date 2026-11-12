@@ -21,6 +21,12 @@ sealed interface Destination {
         override val key = if (opponentId == null) "match" else "match:$opponentId"
     }
 
+    /** Training with the floor character: five lessons that open the challenge. */
+    data class Training(val opponentId: String) : FullScreen {
+        init { require(opponentId.isNotBlank()) { "opponentId must not be blank" } }
+        override val key = "training:$opponentId"
+    }
+
     /** Provisional full screen for the existing lessons library, reachable from the match. */
     data object Lessons : FullScreen { override val key = "lessons" }
 
@@ -31,6 +37,7 @@ sealed interface Destination {
         fun fromKey(key: String): Destination? = when {
             key == "match" -> Match()
             key.startsWith("match:") -> key.removePrefix("match:").takeIf { it.isNotBlank() }?.let(::Match)
+            key.startsWith("training:") -> key.removePrefix("training:").takeIf { it.isNotBlank() }?.let(::Training)
             key == "lessons" -> Lessons
             else -> tabs.firstOrNull { it.key == key }
         }

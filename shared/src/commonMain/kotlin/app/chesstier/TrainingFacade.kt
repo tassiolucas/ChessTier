@@ -499,6 +499,26 @@ class TrainingFacade(
     private val _journey = MutableStateFlow(app.chesstier.journey.JourneyProgress())
     val journey: StateFlow<app.chesstier.journey.JourneyProgress> = _journey
 
+    private val _lessonPositions = MutableStateFlow(app.chesstier.training.LessonPositions())
+    val lessonPositions: StateFlow<app.chesstier.training.LessonPositions> = _lessonPositions
+
+    private val trainingLock = Mutex()
+
+    /**
+     * Port for the lesson executor: finishes one position of the current lesson of [opponentId]'s floor and persists
+     * journey and positions together. False when there is nothing to train. Never touches the rating.
+     */
+    suspend fun completeLessonPosition(opponentId: String): Boolean = trainingLock.withLock {
+        val opponent = app.chesstier.journey.Roster.byId(opponentId) ?: return@withLock false
+        val next = app.chesstier.training.TrainingProgress(_journey.value, _lessonPositions.value).completePosition(opponent)
+            ?: return@withLock false
+        progress.saveLessonPositions(next.positions)
+        progress.saveJourney(next.journey)
+        _lessonPositions.value = next.positions
+        _journey.value = next.journey
+        true
+    }
+
     private val _gameActive = MutableStateFlow(false)
     val gameActive: StateFlow<Boolean> = _gameActive
 
@@ -813,6 +833,7 @@ class TrainingFacade(
         memory = buildMemory(progress.getStats())
         _recentGames.value = progress.recentGames(20)
         _journey.value = progress.getJourney()
+        _lessonPositions.value = progress.getLessonPositions()
         // Com partida salva para retomar, a fala de abertura é a de retomada; a saudação brigaria com ela.
         if (!hasGameToResume()) {
             say(
