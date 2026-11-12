@@ -499,6 +499,38 @@ class TrainingFacade(
     private val _journey = MutableStateFlow(app.chesstier.journey.JourneyProgress())
     val journey: StateFlow<app.chesstier.journey.JourneyProgress> = _journey
 
+    /** Floor whose challenge the next finished game settles; null for free games and rematches of the UI's choosing. */
+    private var challengeFloor: Int? = null
+
+    private val _badgeEarned = MutableStateFlow<app.chesstier.badge.BadgeEarnedUiState?>(null)
+
+    /** Set when a game just conquered a floor for the first time; cleared by [dismissBadgeEarned]. */
+    val badgeEarned: StateFlow<app.chesstier.badge.BadgeEarnedUiState?> = _badgeEarned
+
+    /** Marks the next game as the challenge of [floor] (null: a regular game). Consumed when that game ends. */
+    fun beginChallenge(floor: Int?) {
+        challengeFloor = floor
+    }
+
+    /** Challenge of the floor the player is on (Home shortcut). */
+    fun beginCurrentChallenge() = beginChallenge(_journey.value.currentFloor)
+
+    fun dismissBadgeEarned() {
+        _badgeEarned.value = null
+    }
+
+    private suspend fun settleChallenge(score: Double?, ratingBeforeGame: Int) {
+        val floor = challengeFloor ?: return
+        challengeFloor = null
+        if (score == null) return
+        val resolution = app.chesstier.badge.resolveChallenge(_journey.value, floor, score, ratingBeforeGame) ?: return
+        progress.saveJourney(resolution.journey)
+        progress.saveProfile(progress.getProfile().copy(estimatedRating = resolution.rating))
+        _journey.value = resolution.journey
+        _profile.value = progress.getProfile()
+        _badgeEarned.value = resolution.badge
+    }
+
     private val _lessonPositions = MutableStateFlow(app.chesstier.training.LessonPositions())
     val lessonPositions: StateFlow<app.chesstier.training.LessonPositions> = _lessonPositions
 
@@ -1137,6 +1169,8 @@ class TrainingFacade(
                 }.getOrDefault("[]")
                 _coachPhase.value = CoachPhase.POST_GAME
                 say(review)
+                // A challenge replaces the regular Elo update: it is computed over the rating before this game.
+                val ratingBeforeGame = _profile.value.estimatedRating
                 progress.addGame(
                     GameRecord(
                         id = "${currentTimeMillis()}-${random.nextInt(0, 1_000_000)}",
@@ -1178,6 +1212,7 @@ class TrainingFacade(
                 }
                 _profile.value = progress.getProfile()
                 _recentGames.value = progress.recentGames(20)
+                settleChallenge(score, ratingBeforeGame)
             }
         }
     }

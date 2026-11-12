@@ -34,6 +34,8 @@ sealed interface Destination {
     data class Intro(val opponentId: String, val rematch: Boolean = false) : FullScreen {
         override val key = if (rematch) "intro:$opponentId:rematch" else "intro:$opponentId"
     }
+    /** Conquest screen shown after the first win of a floor challenge; its state lives in the facade. */
+    data object BadgeEarned : FullScreen { override val key = "badge-earned" }
 
     companion object {
         val tabs: List<Tab> = listOf(Home, Map, Trainings, Badges)
@@ -55,6 +57,7 @@ sealed interface Destination {
             key.startsWith("intro:") -> parseIntro(key)
             key.startsWith("training:") -> key.removePrefix("training:").takeIf { it.isNotBlank() }?.let(::Training)
             key == "lessons" -> Lessons
+            key == "badge-earned" -> BadgeEarned
             else -> tabs.firstOrNull { it.key == key }
         }
     }
