@@ -46,7 +46,9 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.MoveHighlight
@@ -110,7 +112,8 @@ fun ChessBoardView(
     val style = LocalChessStyle.current
     val theme = style.board
     val pieceSet = style.pieces
-    val coordStyle = MaterialTheme.typography.labelMedium.copy(color = theme.coordinates, fontSize = 13.sp)
+    val accent = ChessTier.colors.accent
+    val textMeasurer = rememberTextMeasurer()
     val scope = rememberCoroutineScope()
 
     // --- Estado de interação e animação -------------------------------------------------
@@ -173,263 +176,266 @@ fun ChessBoardView(
     }
 
     BoxWithConstraints(modifier) {
-        val gutter = 18.dp
-        val side = maxWidth - gutter
-        Column {
-            Row {
-                Column(Modifier.width(gutter).height(side)) {
-                    for (row in 0 until 8) {
-                        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            Text((if (flip) row + 1 else 8 - row).toString(), style = coordStyle)
+        val side = maxWidth
+        Canvas(
+            Modifier
+                .size(side)
+                // Fundo do tema (casas + padrão), calculado uma vez e reaproveitado a cada quadro.
+                .drawWithCache {
+                    val cell = size.width / 8f
+                    val dots = patternPoints(theme, cell)
+                    onDrawBehind {
+                        drawRect(theme.light)
+                        for (r in 0 until 8) for (c in 0 until 8) {
+                            if ((r + c) % 2 == 1) {
+                                drawRect(theme.dark, Offset(c * cell, r * cell), Size(cell, cell))
+                            }
+                        }
+                        if (dots.isNotEmpty()) {
+                            val dotSize = when (theme.pattern) {
+                                SquarePattern.Halftone -> cell * 0.55f / theme.patternDensity
+                                else -> cell * 0.32f / theme.patternDensity
+                            }
+                            drawPoints(dots, PointMode.Points, theme.patternInk, strokeWidth = dotSize, cap = StrokeCap.Round)
                         }
                     }
                 }
-                Canvas(
-                    Modifier
-                        .size(side)
-                        // Fundo do tema (casas + padrão), calculado uma vez e reaproveitado a cada quadro.
-                        .drawWithCache {
-                            val cell = size.width / 8f
-                            val dots = patternPoints(theme, cell)
-                            onDrawBehind {
-                                drawRect(theme.light)
-                                for (r in 0 until 8) for (c in 0 until 8) {
-                                    if ((r + c) % 2 == 1) {
-                                        drawRect(theme.dark, Offset(c * cell, r * cell), Size(cell, cell))
-                                    }
-                                }
-                                if (dots.isNotEmpty()) {
-                                    val dotSize = when (theme.pattern) {
-                                        SquarePattern.Halftone -> cell * 0.55f / theme.patternDensity
-                                        else -> cell * 0.32f / theme.patternDensity
-                                    }
-                                    drawPoints(dots, PointMode.Points, theme.patternInk, strokeWidth = dotSize, cap = StrokeCap.Round)
-                                }
-                            }
+                .drawWithContent {
+                    drawContent()
+                    val w = 1.dp.toPx()
+                    when (theme.frame) {
+                        FrameStyle.None -> {}
+                        FrameStyle.Single -> drawRect(
+                            theme.frameColor,
+                            topLeft = Offset(w, w),
+                            size = Size(size.width - 2 * w, size.height - 2 * w),
+                            style = Stroke(2 * w),
+                        )
+                        FrameStyle.DoubleRule -> {
+                            // Diagrama impresso: fio grosso junto às casas, fio fino por fora.
+                            drawRect(theme.frameColor, style = Stroke(w * 2.2f))
+                            drawRect(
+                                theme.frameColor,
+                                topLeft = Offset(-w * 4f, -w * 4f),
+                                size = Size(size.width + w * 8f, size.height + w * 8f),
+                                style = Stroke(w * 0.8f),
+                            )
                         }
-                        .drawWithContent {
-                            drawContent()
-                            val w = 1.dp.toPx()
-                            when (theme.frame) {
-                                FrameStyle.None -> {}
-                                FrameStyle.Single -> drawRect(theme.frameColor, style = Stroke(w * 1.5f))
-                                FrameStyle.DoubleRule -> {
-                                    // Diagrama impresso: fio grosso junto às casas, fio fino por fora.
-                                    drawRect(theme.frameColor, style = Stroke(w * 2.2f))
-                                    drawRect(
-                                        theme.frameColor,
-                                        topLeft = Offset(-w * 4f, -w * 4f),
-                                        size = Size(size.width + w * 8f, size.height + w * 8f),
-                                        style = Stroke(w * 0.8f),
-                                    )
+                    }
+                }
+                .then(
+                    if (interaction == null) {
+                        Modifier
+                    } else {
+                        Modifier.pointerInput(flip) {
+                            awaitEachGesture {
+                                val down = awaitFirstDown()
+                                val cell = size.width / 8f
+                                fun sqAt(p: Offset) = squareAt(
+                                    (p.x / cell).toInt().coerceIn(0, 7),
+                                    (p.y / cell).toInt().coerceIn(0, 7),
+                                )
+                                val ia = currentInteraction ?: return@awaitEachGesture
+                                val sq = sqAt(down.position)
+                                val piece = pieceAt(currentGrid, sq)
+                                val wasSelected = selected
+
+                                if (piece == null || !ia.canPick(sq)) {
+                                    // Toque num destino com uma peça já selecionada.
+                                    val up = waitForUpOrCancellationCompat()
+                                    val from = wasSelected
+                                    if (up && from != null && sq in ia.targetsFrom(from)) {
+                                        selected = null
+                                        ia.onMove(from, sq)
+                                    } else {
+                                        selected = null
+                                    }
+                                    return@awaitEachGesture
                                 }
-                            }
-                        }
-                        .then(
-                            if (interaction == null) {
-                                Modifier
-                            } else {
-                                Modifier.pointerInput(flip) {
-                                    awaitEachGesture {
-                                        val down = awaitFirstDown()
-                                        val cell = size.width / 8f
-                                        fun sqAt(p: Offset) = squareAt(
-                                            (p.x / cell).toInt().coerceIn(0, 7),
-                                            (p.y / cell).toInt().coerceIn(0, 7),
-                                        )
-                                        val ia = currentInteraction ?: return@awaitEachGesture
-                                        val sq = sqAt(down.position)
-                                        val piece = pieceAt(currentGrid, sq)
-                                        val wasSelected = selected
 
-                                        if (piece == null || !ia.canPick(sq)) {
-                                            // Toque num destino com uma peça já selecionada.
-                                            val up = waitForUpOrCancellationCompat()
-                                            val from = wasSelected
-                                            if (up && from != null && sq in ia.targetsFrom(from)) {
-                                                selected = null
-                                                ia.onMove(from, sq)
-                                            } else {
-                                                selected = null
-                                            }
-                                            return@awaitEachGesture
-                                        }
-
-                                        // Pegou uma peça: levanta na hora.
-                                        down.consume()
-                                        selected = sq
-                                        drag = Drag(sq, piece, down.position)
+                                // Pegou uma peça: levanta na hora.
+                                down.consume()
+                                selected = sq
+                                drag = Drag(sq, piece, down.position)
+                                scope.launch {
+                                    lift.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow))
+                                }
+                                val slop = viewConfiguration.touchSlop
+                                while (true) {
+                                    val event = awaitPointerEvent()
+                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                    if (!change.pressed) break
+                                    val moved = drag?.moved == true ||
+                                        (change.position - down.position).getDistance() > slop
+                                    drag = drag?.copy(pos = change.position, moved = moved)
+                                    change.consume()
+                                }
+                                val d = drag ?: return@awaitEachGesture
+                                val dropSq = sqAt(d.pos)
+                                val legal = ia.targetsFrom(sq)
+                                when {
+                                    d.moved && dropSq in legal -> {
+                                        // Soltou num destino legal: fica onde caiu (sem deslize).
+                                        suppressSlide.value = sq to dropSq
+                                        drag = null
+                                        selected = null
+                                        ia.onMove(sq, dropSq)
+                                    }
+                                    d.moved -> {
+                                        // Soltou fora: volta para a origem com mola.
+                                        drag = null
+                                        selected = null
+                                        returning = d.piece to sq
                                         scope.launch {
-                                            lift.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow))
+                                            val (col, row) = screenOf(sq, flip)
+                                            val home = Offset(col * cell + cell / 2, row * cell + cell / 2)
+                                            returnPos.snapTo(d.pos - Offset(0f, cell * LIFT_UP))
+                                            returnPos.animateTo(home, spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMedium))
+                                            returning = null
                                         }
-                                        val slop = viewConfiguration.touchSlop
-                                        while (true) {
-                                            val event = awaitPointerEvent()
-                                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                                            if (!change.pressed) break
-                                            val moved = drag?.moved == true ||
-                                                (change.position - down.position).getDistance() > slop
-                                            drag = drag?.copy(pos = change.position, moved = moved)
-                                            change.consume()
-                                        }
-                                        val d = drag ?: return@awaitEachGesture
-                                        val dropSq = sqAt(d.pos)
-                                        val legal = ia.targetsFrom(sq)
-                                        when {
-                                            d.moved && dropSq in legal -> {
-                                                // Soltou num destino legal: fica onde caiu (sem deslize).
-                                                suppressSlide.value = sq to dropSq
-                                                drag = null
-                                                selected = null
-                                                ia.onMove(sq, dropSq)
-                                            }
-                                            d.moved -> {
-                                                // Soltou fora: volta para a origem com mola.
-                                                drag = null
-                                                selected = null
-                                                returning = d.piece to sq
-                                                scope.launch {
-                                                    val (col, row) = screenOf(sq, flip)
-                                                    val home = Offset(col * cell + cell / 2, row * cell + cell / 2)
-                                                    returnPos.snapTo(d.pos - Offset(0f, cell * LIFT_UP))
-                                                    returnPos.animateTo(home, spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMedium))
-                                                    returning = null
-                                                }
-                                            }
-                                            else -> {
-                                                // Só tocou: mantém selecionada (toque-e-toque), ou desmarca no 2º toque.
-                                                drag = null
-                                                if (wasSelected == sq) selected = null
-                                            }
-                                        }
-                                        scope.launch { lift.animateTo(0f, tween(120)) }
+                                    }
+                                    else -> {
+                                        // Só tocou: mantém selecionada (toque-e-toque), ou desmarca no 2º toque.
+                                        drag = null
+                                        if (wasSelected == sq) selected = null
                                     }
                                 }
-                            },
-                        ),
-                ) {
-                    val cell = size.width / 8f
-                    fun center(sq: String): Offset {
-                        val (c, r) = screenOf(sq, flip)
-                        return Offset(c * cell + cell / 2, r * cell + cell / 2)
-                    }
-                    fun tint(sq: String, color: Color) {
-                        val (c, r) = screenOf(sq, flip)
-                        drawRect(color, Offset(c * cell, r * cell), Size(cell, cell))
-                    }
-
-                    // Destaques
-                    highlight?.let { h ->
-                        val color = if (h.awaitingBoard) theme.awaiting else theme.lastMove
-                        val a = highlightAlpha.value
-                        tint(h.from, color.copy(alpha = color.alpha * a))
-                        tint(h.to, color.copy(alpha = color.alpha * a))
-                    }
-                    for (sq in arrangeMarks) {
-                        tint(sq, theme.awaiting)
-                        val (c, r) = screenOf(sq, flip)
-                        val inset = cell * 0.06f
-                        drawRect(
-                            theme.check.copy(alpha = 0.9f),
-                            Offset(c * cell + inset, r * cell + inset),
-                            Size(cell - 2 * inset, cell - 2 * inset),
-                            style = Stroke(width = cell * 0.07f),
-                        )
-                    }
-                    checkSquare?.let { sq ->
-                        val c = center(sq)
-                        drawCircle(
-                            Brush.radialGradient(listOf(theme.check, Color.Transparent), center = c, radius = cell * 0.72f),
-                            radius = cell * 0.72f,
-                            center = c,
-                        )
-                    }
-                    val dragging = drag
-                    val origin = dragging?.from ?: selected
-                    origin?.let { tint(it, theme.selected) }
-                    if (dragging != null && dragging.moved) {
-                        val (c, r) = (dragging.pos.x / cell).toInt().coerceIn(0, 7) to (dragging.pos.y / cell).toInt().coerceIn(0, 7)
-                        val hover = squareAt(c, r)
-                        if (hover in targets && hover != dragging.from) tint(hover, theme.hover)
-                        // Halo sob o dedo
-                        drawCircle(theme.halo, radius = cell * 1.15f, center = dragging.pos)
-                    }
-
-                    // Peças paradas
-                    val pieces = grid
-                    val hidden = buildSet {
-                        dragging?.let { add(it.from) }
-                        returning?.let { add(it.second) }
-                        slides.forEach { add(it.to) }
-                    }
-                    if (pieces != null) {
-                        for (row in 0 until 8) for (col in 0 until 8) {
-                            val sq = squareAt(col, row)
-                            if (sq in hidden) continue
-                            val piece = pieceAt(pieces, sq) ?: continue
-                            drawPiece(pieceSet, piece, Offset(col * cell + cell / 2, row * cell + cell / 2), cell)
-                        }
-                    }
-
-                    // Capturadas somem; peças em movimento deslizam.
-                    val t = slideProgress.value
-                    for (f in fades) drawPiece(pieceSet, f.piece, center(f.square), cell, alpha = 1f - t)
-                    for (s in slides) {
-                        val a = center(s.from)
-                        val b = center(s.to)
-                        drawPiece(pieceSet, s.piece, Offset(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t), cell)
-                    }
-
-                    // Destinos legais: círculos vazados discretos
-                    for (tg in targets) {
-                        val occupied = pieceAt(pieces, tg) != null
-                        drawCircle(
-                            theme.targetDot,
-                            radius = if (occupied) cell * 0.44f else cell * 0.13f,
-                            center = center(tg),
-                            style = Stroke(cell * if (occupied) 0.06f else 0.045f),
-                        )
-                    }
-
-                    hintArrow?.let { (from, to) -> arrow(center(from), center(to), cell, theme.hint) }
-                    arrows.forEachIndexed { index, ar ->
-                        // Desenho progressivo: cada seta cresce da origem ao destino, uma depois da outra.
-                        val p = ((arrowsProgress.value * arrows.size) - index).coerceIn(0f, 1f)
-                        if (p > 0f) {
-                            val a = center(ar.from)
-                            val b = center(ar.to)
-                            val tip = Offset(a.x + (b.x - a.x) * p, a.y + (b.y - a.y) * p)
-                            val color = when (ar.style) {
-                                app.chesstier.coach.director.ArrowStyle.THREAT -> THREAT_ARROW
-                                app.chesstier.coach.director.ArrowStyle.HINT -> theme.hint
-                                app.chesstier.coach.director.ArrowStyle.IDEA -> IDEA_ARROW
-                                app.chesstier.coach.director.ArrowStyle.PLAYED -> PLAYED_ARROW
-                                app.chesstier.coach.director.ArrowStyle.BEST -> BEST_ARROW
+                                scope.launch { lift.animateTo(0f, tween(120)) }
                             }
-                            arrow(a, tip, cell, color.copy(alpha = color.alpha * p))
                         }
-                    }
+                    },
+                ),
+        ) {
+            val cell = size.width / 8f
+            fun center(sq: String): Offset {
+                val (c, r) = screenOf(sq, flip)
+                return Offset(c * cell + cell / 2, r * cell + cell / 2)
+            }
+            fun outline(sq: String, color: Color, dashed: Boolean = false) {
+                val (c, r) = screenOf(sq, flip)
+                outlineSquare(c, r, cell, color, dashed)
+            }
+            fun tint(sq: String, color: Color) {
+                val (c, r) = screenOf(sq, flip)
+                drawRect(color, Offset(c * cell, r * cell), Size(cell, cell))
+            }
 
-                    // Peça voltando para a origem
-                    returning?.let { (piece, _) -> drawPiece(pieceSet, piece, returnPos.value, cell) }
+            // Destaques
+            highlight?.let { h ->
+                val color = if (h.awaitingBoard) theme.awaiting else BoardFeedback.LastMove
+                val a = highlightAlpha.value
+                tint(h.from, color.copy(alpha = color.alpha * a))
+                tint(h.to, color.copy(alpha = color.alpha * a))
+            }
+            for (sq in arrangeMarks) {
+                tint(sq, theme.awaiting)
+                val (c, r) = screenOf(sq, flip)
+                val inset = cell * 0.06f
+                drawRect(
+                    theme.check.copy(alpha = 0.9f),
+                    Offset(c * cell + inset, r * cell + inset),
+                    Size(cell - 2 * inset, cell - 2 * inset),
+                    style = Stroke(width = cell * 0.07f),
+                )
+            }
+            checkSquare?.let { sq ->
+                val c = center(sq)
+                drawCircle(
+                    Brush.radialGradient(listOf(theme.check, Color.Transparent), center = c, radius = cell * 0.72f),
+                    radius = cell * 0.72f,
+                    center = c,
+                )
+            }
+            val dragging = drag
+            val origin = dragging?.from ?: selected
+            origin?.let { outline(it, accent) }
+            if (dragging != null && dragging.moved) {
+                val (c, r) = (dragging.pos.x / cell).toInt().coerceIn(0, 7) to (dragging.pos.y / cell).toInt().coerceIn(0, 7)
+                val hover = squareAt(c, r)
+                if (hover in targets && hover != dragging.from) outline(hover, accent)
+                // Halo sob o dedo
+                drawCircle(accent.copy(alpha = 0.22f), radius = cell * 1.15f, center = dragging.pos)
+            }
 
-                    // Peça no dedo: maior e acima do dedo
-                    if (dragging != null) {
-                        val l = lift.value
-                        val pos = dragging.pos - Offset(0f, cell * LIFT_UP * l)
-                        drawPiece(pieceSet, dragging.piece, pos, cell, scale = 1f + LIFT_SCALE * l)
-                    }
+            // Coordenadas nos cantos: fileira à esquerda no topo da casa, coluna à direita embaixo.
+            val coordSize = (cell * 0.2f).toSp()
+            fun inkOn(col: Int, row: Int) = BoardFeedback.coordinateInk(if ((row + col) % 2 == 1) theme.dark else theme.light)
+            for (row in 0 until 8) {
+                val number = squareAt(0, row).drop(1)
+                drawText(textMeasurer, number, Offset(cell * 0.06f, row * cell + cell * 0.03f), TextStyle(color = inkOn(0, row), fontSize = coordSize))
+            }
+            for (col in 0 until 8) {
+                val letter = squareAt(col, 7).take(1)
+                val label = textMeasurer.measure(letter, TextStyle(color = inkOn(col, 7), fontSize = coordSize))
+                drawText(label, topLeft = Offset((col + 1) * cell - label.size.width - cell * 0.06f, 8 * cell - label.size.height - cell * 0.03f))
+            }
+
+            // Peças paradas
+            val pieces = grid
+            val hidden = buildSet {
+                dragging?.let { add(it.from) }
+                returning?.let { add(it.second) }
+                slides.forEach { add(it.to) }
+            }
+            if (pieces != null) {
+                for (row in 0 until 8) for (col in 0 until 8) {
+                    val sq = squareAt(col, row)
+                    if (sq in hidden) continue
+                    val piece = pieceAt(pieces, sq) ?: continue
+                    drawPiece(pieceSet, piece, Offset(col * cell + cell / 2, row * cell + cell / 2), cell)
                 }
             }
-            Row(Modifier.padding(start = gutter, top = 4.dp).width(side)) {
-                for (col in 0 until 8) {
-                    Text(
-                        squareAt(col, 7)[0].toString(),
-                        style = coordStyle,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.weight(1f),
-                    )
+
+            // Capturadas somem; peças em movimento deslizam.
+            val t = slideProgress.value
+            for (f in fades) drawPiece(pieceSet, f.piece, center(f.square), cell, alpha = 1f - t)
+            for (s in slides) {
+                val a = center(s.from)
+                val b = center(s.to)
+                drawPiece(pieceSet, s.piece, Offset(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t), cell)
+            }
+
+            // Destinos legais: círculos vazados discretos
+            for (tg in targets) {
+                val occupied = pieceAt(pieces, tg) != null
+                drawCircle(
+                    accent.copy(alpha = 0.6f),
+                    radius = if (occupied) cell * 0.44f else cell * 0.13f,
+                    center = center(tg),
+                    style = Stroke(cell * if (occupied) 0.06f else 0.045f),
+                )
+            }
+
+            hintArrow?.let { (from, to) ->
+                outline(from, accent, dashed = true)
+                outline(to, accent, dashed = true)
+            }
+            arrows.forEachIndexed { index, ar ->
+                // Desenho progressivo: cada seta cresce da origem ao destino, uma depois da outra.
+                val p = ((arrowsProgress.value * arrows.size) - index).coerceIn(0f, 1f)
+                if (p > 0f) {
+                    val a = center(ar.from)
+                    val b = center(ar.to)
+                    val tip = Offset(a.x + (b.x - a.x) * p, a.y + (b.y - a.y) * p)
+                    val color = when (ar.style) {
+                        app.chesstier.coach.director.ArrowStyle.THREAT -> THREAT_ARROW
+                        app.chesstier.coach.director.ArrowStyle.HINT -> accent.copy(alpha = 0.8f)
+                        app.chesstier.coach.director.ArrowStyle.IDEA -> IDEA_ARROW
+                        app.chesstier.coach.director.ArrowStyle.PLAYED -> PLAYED_ARROW
+                        app.chesstier.coach.director.ArrowStyle.BEST -> BEST_ARROW
+                    }
+                    arrow(a, tip, cell, color.copy(alpha = color.alpha * p))
                 }
+            }
+
+            // Peça voltando para a origem
+            returning?.let { (piece, _) -> drawPiece(pieceSet, piece, returnPos.value, cell) }
+
+            // Peça no dedo: maior e acima do dedo
+            if (dragging != null) {
+                val l = lift.value
+                val pos = dragging.pos - Offset(0f, cell * LIFT_UP * l)
+                drawPiece(pieceSet, dragging.piece, pos, cell, scale = 1f + LIFT_SCALE * l)
             }
         }
     }
@@ -459,13 +465,13 @@ private fun patternPoints(theme: BoardTheme, cell: Float): List<Offset> {
     val rnd = kotlin.random.Random(42)
     val out = ArrayList<Offset>()
     for (r in 0 until 8) for (c in 0 until 8) {
-        if ((r + c) % 2 == 0) continue
-        for (j in 0 until n) for (i in 0 until n) {
-            val (x, y) = when (theme.pattern) {
-                SquarePattern.Halftone -> {
-                    val dx = if (j % 2 == 0) step / 2 else 0f
-                    (c * cell + dx + i * step + step / 4) to (r * cell + step / 2 + j * step)
-                }
+if ((r + c) % 2 == 0) continue
+for (j in 0 until n) for (i in 0 until n) {
+    val (x, y) = when (theme.pattern) {
+        SquarePattern.Halftone -> {
+            val dx = if (j % 2 == 0) step / 2 else 0f
+            (c * cell + dx + i * step + step / 4) to (r * cell + step / 2 + j * step)
+        }
                 else -> (c * cell + (i + rnd.nextFloat()) * step) to (r * cell + (j + rnd.nextFloat()) * step)
             }
             if (x > (c + 1) * cell - step / 4 || y > (r + 1) * cell - step / 4) continue

@@ -42,8 +42,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Largura da coluna de coordenadas à esquerda do tabuleiro (a mesma de [ChessBoardView]). */
-internal val BoardGutter = 18.dp
+/** Coluna de coordenadas à esquerda do tabuleiro: zero, as coordenadas ficam dentro das casas (redesign 04). */
+internal val BoardGutter = 0.dp
 
 /** Tempo que o selo comum fica na tela; o de primeira vez fica um pouco mais. */
 const val BADGE_HOLD_MS = 1500L
