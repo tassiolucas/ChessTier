@@ -24,13 +24,29 @@ sealed interface Destination {
     /** Provisional full screen for the existing lessons library, reachable from the match. */
     data object Lessons : FullScreen { override val key = "lessons" }
 
+    /** Animated opponent intro; [rematch] opens straight on the final frame. */
+    data class Intro(val opponentId: String, val rematch: Boolean = false) : FullScreen {
+        override val key = if (rematch) "intro:$opponentId:rematch" else "intro:$opponentId"
+    }
+
     companion object {
         val tabs: List<Tab> = listOf(Home, Map, Trainings, Badges)
+
+        private fun parseIntro(key: String): Intro? {
+            val parts = key.removePrefix("intro:").split(":")
+            val id = parts.first().takeIf { it.isNotBlank() } ?: return null
+            return when (parts.drop(1)) {
+                emptyList<String>() -> Intro(id)
+                listOf("rematch") -> Intro(id, rematch = true)
+                else -> null
+            }
+        }
 
         /** Inverse of [key]; null for anything unknown or malformed (saved state from another version). */
         fun fromKey(key: String): Destination? = when {
             key == "match" -> Match()
             key.startsWith("match:") -> key.removePrefix("match:").takeIf { it.isNotBlank() }?.let(::Match)
+            key.startsWith("intro:") -> parseIntro(key)
             key == "lessons" -> Lessons
             else -> tabs.firstOrNull { it.key == key }
         }
