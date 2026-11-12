@@ -48,4 +48,5 @@
     <string name="opponent_fabiano_neighborhood">Quartel</string>
     <string name="opponent_fabiano_subject">ataque ao rei e sacrifícios</string>
     <string name="insignia_fabiano_name">Medalha</string>
+    <string name="move_bar_empty">Sem lances ainda</string>
 </resources>
