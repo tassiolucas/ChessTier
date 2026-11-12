@@ -22,6 +22,7 @@ import app.chesstier.navigation.BackStack
 import app.chesstier.navigation.Destination
 import app.chesstier.ui.home.HomeHubActions
 import app.chesstier.ui.home.HomeHubScreen
+import app.chesstier.ui.map.MapTab
 
 expect fun createDefaultFacade(): TrainingFacade
 
@@ -69,6 +70,11 @@ fun ChessTierApp(
                                         if (facade.openReview(recentGames.firstOrNull())) stack = stack.push(Destination.Match())
                                     },
                                 ),
+                            )
+                            Destination.Map -> MapTab(
+                                facade = facade,
+                                onTrain = { stack = stack.push(Destination.Lessons) },
+                                onChallenge = { stack = stack.push(Destination.Match(it)) },
                             )
                             is Destination.Tab -> TabPlaceholder(destination)
                             is Destination.Match -> FullScreenFrame(onBack = { stack = stack.pop() }) {

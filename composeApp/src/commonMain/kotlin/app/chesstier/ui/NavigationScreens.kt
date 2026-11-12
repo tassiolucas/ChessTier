@@ -21,19 +21,17 @@ import app.chesstier.navigation.Destination
 import app.chesstier.resources.Res
 import app.chesstier.resources.nav_back
 import app.chesstier.resources.nav_placeholder_badges
-import app.chesstier.resources.nav_placeholder_map
 import app.chesstier.resources.nav_placeholder_trainings
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Hub tab content. Mapa, Treinos and Insígnias are placeholders until Redesigns 07 and 13;
- * Início has its own screen (HomeHubScreen) and never reaches here.
+ * Hub tab content. Treinos and Insígnias are placeholders until Redesigns 07 and 13;
+ * Início and Mapa have their own screens and never reach here.
  */
 @Composable
 fun TabPlaceholder(tab: Destination.Tab) {
     val message = when (tab) {
-        Destination.Home -> return
-        Destination.Map -> Res.string.nav_placeholder_map
+        Destination.Home, Destination.Map -> return
         Destination.Trainings -> Res.string.nav_placeholder_trainings
         Destination.Badges -> Res.string.nav_placeholder_badges
     }

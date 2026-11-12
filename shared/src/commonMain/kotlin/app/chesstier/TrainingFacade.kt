@@ -800,6 +800,7 @@ class TrainingFacade(
         }.onFailure { logError("Falha ao salvar a sessão", it) }
     }
 
+
     /** Idempotente: pode ser chamado a cada criação de tela. */
     suspend fun initialize() {
         if (initialized) return

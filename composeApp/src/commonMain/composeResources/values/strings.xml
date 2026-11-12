@@ -5,7 +5,6 @@
     <string name="nav_trainings">Treinos</string>
     <string name="nav_badges">Insígnias</string>
     <string name="nav_back">Voltar</string>
-    <string name="nav_placeholder_map">Em breve: o mapa do bairro.</string>
     <string name="nav_placeholder_trainings">Em breve: seus treinos.</string>
     <string name="nav_placeholder_badges">Em breve: suas insígnias.</string>
     <string name="opponent_sarah_theme">Gatos</string>
@@ -82,4 +81,19 @@
     <string name="home_outcome_draw">empate</string>
     <string name="home_outcome_loss">derrota</string>
     <string name="move_bar_empty">Sem lances ainda</string>
+
+    <!-- Map screen (Redesign 07) -->
+    <string name="map_plate">MAPA · 12 BAIRROS</string>
+    <string name="map_title_lead">Da Rua dos Gatos </string>
+    <string name="map_title_italic">ao Quartel.</string>
+    <string name="map_stop_caption">%1$s · %2$s</string>
+    <string name="map_elo_band">%1$d–%2$d</string>
+    <string name="map_here_lead">Você está aqui. %1$s ensina </string>
+    <string name="map_beaten_lead">Você venceu %1$s. Treine de novo ou peça revanche.</string>
+    <string name="map_train">Treinar</string>
+    <string name="map_challenge">Desafiar</string>
+    <string name="map_rematch">Revanche</string>
+    <string name="map_stop_beaten">Bairro %1$d, %2$s, vencido</string>
+    <string name="map_stop_current">Bairro %1$d, %2$s, atual</string>
+    <string name="map_stop_locked">Bairro %1$d, %2$s, bloqueado</string>
 </resources>
