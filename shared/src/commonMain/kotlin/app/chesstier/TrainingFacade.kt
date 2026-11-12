@@ -529,7 +529,8 @@ class TrainingFacade(
         _journey.value = resolution.journey
         _profile.value = progress.getProfile()
         _badgeEarned.value = resolution.badge
-=======
+    }
+
     private val _lessonPositions = MutableStateFlow(app.chesstier.training.LessonPositions())
     val lessonPositions: StateFlow<app.chesstier.training.LessonPositions> = _lessonPositions
 
