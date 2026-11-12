@@ -25,4 +25,17 @@ class IntroDestinationTest {
         assertEquals(stack, BackStack.fromKeys(stack.toKeys()))
         assertEquals(false, stack.showsBottomBar)
     }
+
+    @Test
+    fun trainFirstFromIntroReplacesItWithTrainingOfThatOpponent() {
+        val stack = BackStack().selectTab(Destination.Map).push(Destination.Intro("raffi")).replaceTop(Destination.Training("raffi"))
+        assertEquals(Destination.Training("raffi"), stack.current)
+        assertEquals(Destination.Map, stack.pop().current)
+    }
+
+    @Test
+    fun challengeFromIntroReplacesItWithTheMatch() {
+        val stack = BackStack().push(Destination.Intro("sarah")).replaceTop(Destination.Match("sarah"))
+        assertEquals(listOf("home", "match:sarah"), stack.toKeys())
+    }
 }

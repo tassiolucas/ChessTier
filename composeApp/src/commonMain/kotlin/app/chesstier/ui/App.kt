@@ -26,6 +26,9 @@ import app.chesstier.ui.home.HomeHubActions
 import app.chesstier.ui.home.HomeHubScreen
 import app.chesstier.ui.intro.IntroScreen
 import app.chesstier.ui.map.MapTab
+import app.chesstier.ui.training.TrainingActions
+import app.chesstier.ui.training.TrainingScreen
+import app.chesstier.ui.training.currentOpponentId
 
 expect fun createDefaultFacade(): TrainingFacade
 
@@ -54,6 +57,7 @@ fun ChessTierApp(
     }
     val profile by facade.profile.collectAsState()
     val recentGames by facade.recentGames.collectAsState()
+    val journey by facade.journey.collectAsState()
     val connect: () -> Unit = onConnectBoard ?: { }
     val coach = CoachCharacters.byId(profile.coachId)
     LaunchedEffect(coach.id) { facade.setVoice(coach.voice.toVoiceSpec()) }
@@ -75,7 +79,7 @@ fun ChessTierApp(
                                 facade,
                                 HomeHubActions(
                                     onMenu = { },
-                                    onContinueTraining = { stack = stack.push(Destination.Lessons) },
+                                    onContinueTraining = { stack = stack.push(Destination.Training(currentOpponentId(journey))) },
                                     onChallenge = { stack = stack.push(Destination.Match()) },
                                     onTrainings = { stack = stack.selectTab(Destination.Trainings) },
                                     onReviewGames = {
@@ -102,9 +106,8 @@ fun ChessTierApp(
                                 IntroScreen(
                                     opponent = opponent,
                                     rematch = destination.rematch,
-                                    // Training has no screen of its own yet: it goes where the Map used to.
-                                    onTrain = { stack = stack.pop().push(Destination.Lessons) },
-                                    onChallenge = { stack = stack.pop().push(Destination.Match(opponent.id)) },
+                                    onTrain = { stack = stack.replaceTop(Destination.Training(opponent.id)) },
+                                    onChallenge = { stack = stack.replaceTop(Destination.Match(opponent.id)) },
                                 )
                             }
                             Destination.Lessons -> FullScreenFrame(onBack = { stack = stack.pop() }) { LessonsScreen() }

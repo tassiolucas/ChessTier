@@ -78,7 +78,7 @@ private val TrailWidth = 48.dp
 
 /**
  * The city: one stop per opponent, floor 1 at the bottom. Opens scrolled to the current stop.
- * Both actions open the opponent intro first (see App); [onTrain] and [onChallenge] receive the opponent id.
+ * [onTrain] and [onChallenge] receive the opponent id; App opens the opponent intro first, whose choices lead to Training and Match.
  * [onListState] exposes the scroll state to tests.
  */
 @Composable
@@ -234,7 +234,7 @@ internal fun opponentString(key: String): String =
 
 /** Shows the map for the facade's journey; the screen is rebuilt when the journey loads so it starts scrolled to the current floor. */
 @Composable
-fun MapTab(facade: app.chesstier.TrainingFacade, onTrain: (String) -> Unit, onChallenge: (String) -> Unit) {
+ * [onTrain] and [onChallenge] receive the opponent id; App opens the opponent intro first, whose choices lead to Training and Match.
     val journey by facade.journey.collectAsState()
     key(journey) { MapScreen(journey, onTrain, onChallenge) }
 }
