@@ -78,13 +78,13 @@ private val TrailWidth = 48.dp
 
 /**
  * The city: one stop per opponent, floor 1 at the bottom. Opens scrolled to the current stop.
- * [onTrain] and [onChallenge] are provisional destinations until the Training and Intro screens exist.
+ * [onTrain] opens Training for that opponent; [onChallenge] is provisional until the Intro screen exists.
  * [onListState] exposes the scroll state to tests.
  */
 @Composable
 fun MapScreen(
     journey: JourneyProgress,
-    onTrain: () -> Unit,
+    onTrain: (opponentId: String) -> Unit,
     onChallenge: (opponentId: String) -> Unit,
     modifier: Modifier = Modifier,
     onListState: (LazyListState) -> Unit = {},
@@ -105,7 +105,7 @@ fun MapScreen(
                     isLast = stop.floor == state.stops.size,
                     expanded = stop.floor == state.selected.floor,
                     onTap = { selectedFloor = state.select(stop.floor).selectedFloor },
-                    onTrain = onTrain,
+                    onTrain = { onTrain(stop.opponent.id) },
                     onChallenge = { onChallenge(stop.opponent.id) },
                 )
             }
@@ -234,7 +234,7 @@ private fun opponentString(key: String): String =
 
 /** Shows the map for the facade's journey; the screen is rebuilt when the journey loads so it starts scrolled to the current floor. */
 @Composable
-fun MapTab(facade: app.chesstier.TrainingFacade, onTrain: () -> Unit, onChallenge: (String) -> Unit) {
+fun MapTab(facade: app.chesstier.TrainingFacade, onTrain: (opponentId: String) -> Unit, onChallenge: (String) -> Unit) {
     val journey by facade.journey.collectAsState()
     key(journey) { MapScreen(journey, onTrain, onChallenge) }
 }

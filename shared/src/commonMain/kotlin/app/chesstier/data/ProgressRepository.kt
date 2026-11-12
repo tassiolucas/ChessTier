@@ -38,6 +38,10 @@ interface ProgressRepository {
     /** Progresso por andar da jornada dos 12 adversários (#116). */
     suspend fun getJourney(): app.chesstier.journey.JourneyProgress = app.chesstier.journey.JourneyProgress()
     suspend fun saveJourney(journey: app.chesstier.journey.JourneyProgress) {}
+
+    /** Posições concluídas por lição do treino do andar (#122). */
+    suspend fun getLessonPositions(): app.chesstier.training.LessonPositions = app.chesstier.training.LessonPositions()
+    suspend fun saveLessonPositions(positions: app.chesstier.training.LessonPositions) {}
 }
 
 @Serializable
@@ -121,6 +125,16 @@ class LocalProgressRepository(
         store.putString(KEY_JOURNEY, json.encodeToString(app.chesstier.journey.JourneyProgress.serializer(), journey))
     }
 
+    private var lessonPositions: app.chesstier.training.LessonPositions =
+        load(KEY_LESSONS, app.chesstier.training.LessonPositions.serializer()) ?: app.chesstier.training.LessonPositions()
+
+    override suspend fun getLessonPositions(): app.chesstier.training.LessonPositions = mutex.withLock { lessonPositions }
+
+    override suspend fun saveLessonPositions(positions: app.chesstier.training.LessonPositions) = mutex.withLock {
+        lessonPositions = positions
+        store.putString(KEY_LESSONS, json.encodeToString(app.chesstier.training.LessonPositions.serializer(), positions))
+    }
+
     override suspend fun saveStats(stats: app.chesstier.memory.PlayerStats) = mutex.withLock {
         this.stats = stats
         store.putString(KEY_STATS, json.encodeToString(app.chesstier.memory.PlayerStats.serializer(), stats))
@@ -146,6 +160,7 @@ class LocalProgressRepository(
         const val KEY_STATS = "stats.v1"
         const val KEY_KNOWLEDGE = "knowledge.v1"
         const val KEY_JOURNEY = "journey.v1"
+        const val KEY_LESSONS = "lessons.v1"
     }
 }
 

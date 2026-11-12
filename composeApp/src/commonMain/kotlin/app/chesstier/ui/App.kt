@@ -25,6 +25,9 @@ import app.chesstier.ui.badge.BadgeEarnedScreen
 import app.chesstier.ui.home.HomeHubActions
 import app.chesstier.ui.home.HomeHubScreen
 import app.chesstier.ui.map.MapTab
+import app.chesstier.ui.training.TrainingActions
+import app.chesstier.ui.training.TrainingScreen
+import app.chesstier.ui.training.currentOpponentId
 
 expect fun createDefaultFacade(): TrainingFacade
 
@@ -48,6 +51,7 @@ fun ChessTierApp(
     LaunchedEffect(badgeEarned) {
         if (badgeEarned != null && stack.current != Destination.BadgeEarned) stack = stack.push(Destination.BadgeEarned)
     }
+    val journey by facade.journey.collectAsState()
     val connect: () -> Unit = onConnectBoard ?: { }
     val coach = CoachCharacters.byId(profile.coachId)
     LaunchedEffect(coach.id) { facade.setVoice(coach.voice.toVoiceSpec()) }
@@ -72,7 +76,7 @@ fun ChessTierApp(
                                 facade,
                                 HomeHubActions(
                                     onMenu = { },
-                                    onContinueTraining = { stack = stack.push(Destination.Lessons) },
+                                    onContinueTraining = { stack = stack.push(Destination.Training(currentOpponentId(journey))) },
                                     onChallenge = {
                                         facade.beginCurrentChallenge()
                                         stack = stack.push(Destination.Match())
@@ -85,7 +89,7 @@ fun ChessTierApp(
                             )
                             Destination.Map -> MapTab(
                                 facade = facade,
-                                onTrain = { stack = stack.push(Destination.Lessons) },
+                                onTrain = { stack = stack.push(Destination.Training(it)) },
                                 onChallenge = {
                                     facade.beginChallenge(Roster.byId(it)?.floor)
                                     stack = stack.push(Destination.Match(it))
@@ -112,6 +116,19 @@ fun ChessTierApp(
                                     })
                                 }
                             }
+                            is Destination.Training -> TrainingScreen(
+                                facade,
+                                destination.opponentId,
+                                TrainingActions(
+                                    onBack = { stack = stack.pop() },
+                                    // Provisional until the lesson executor exists (it will call facade.completeLessonPosition).
+                                    onStartLesson = { stack = stack.push(Destination.Lessons) },
+                                    onChallenge = {
+                                        facade.beginChallenge(Roster.byId(destination.opponentId)?.floor)
+                                        stack = stack.push(Destination.Match(destination.opponentId))
+                                    },
+                                ),
+                            )
                             Destination.Lessons -> FullScreenFrame(onBack = { stack = stack.pop() }) { LessonsScreen() }
                         }
                     }
