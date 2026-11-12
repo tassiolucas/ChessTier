@@ -1,0 +1,105 @@
+package app.chesstier.home
+
+import app.chesstier.data.GameRecord
+import app.chesstier.data.PlayerProfile
+import app.chesstier.data.playerScore
+import app.chesstier.journey.FloorProgress
+import app.chesstier.journey.JourneyProgress
+import app.chesstier.journey.LESSONS_PER_FLOOR
+import app.chesstier.journey.Opponent
+import app.chesstier.journey.Roster
+
+/** Chapter card: the opponent of the current floor and how far the training goes. */
+data class ChapterState(val opponent: Opponent, val lessonsDone: Int, val challengeOpen: Boolean) {
+    /** Lesson shown as "lição N de 5": the one in progress, capped at the last. */
+    val currentLesson: Int get() = (lessonsDone + 1).coerceAtMost(LESSONS_PER_FLOOR)
+}
+
+/** One of the 12 insignia slots, in floor order. */
+sealed interface BadgeSlot {
+    data class Earned(val opponentId: String) : BadgeSlot
+    data object InPlay : BadgeSlot
+    data object Locked : BadgeSlot
+}
+
+/** Floors whose lessons are open, and how many of them are under way. */
+data class TrainingsSummary(val opponentNames: List<String>, val inProgress: Int)
+
+enum class LastGameOutcome { Win, Draw, Loss }
+
+data class LastGame(val outcome: LastGameOutcome, val moves: Int)
+
+/** Everything the Início hub shows, derived without Compose. Missions are absent: the domain does not exist yet. */
+data class HomeUiState(
+    val playerName: String,
+    val elo: Int,
+    val chapter: ChapterState,
+    val badges: List<BadgeSlot>,
+    val trainings: TrainingsSummary,
+    val lastGame: LastGame?,
+) {
+    /** "Tier" is the number of the current floor. */
+    val tier: Int get() = chapter.opponent.floor
+    val earnedCount: Int get() = badges.count { it is BadgeSlot.Earned }
+
+    companion object {
+        fun from(profile: PlayerProfile, journey: JourneyProgress, lastGame: GameRecord?): HomeUiState {
+            val floor = journey.currentFloor
+            val opponent = checkNotNull(Roster.forFloor(floor)) { "no opponent for floor $floor" }
+            val progress = journey.floor(floor)
+            return HomeUiState(
+                playerName = profile.name.trim(),
+                elo = profile.estimatedRating,
+                chapter = ChapterState(opponent, progress.lessonsDone(), progress is FloorProgress.ChallengeOpen),
+                badges = badgeSlots(journey),
+                trainings = trainingsSummary(journey),
+                lastGame = lastGame?.let(::lastGameOf),
+            )
+        }
+
+        private fun FloorProgress?.lessonsDone(): Int = when (this) {
+            is FloorProgress.Training -> lessonsDone
+            is FloorProgress.ChallengeOpen -> lessonsDone
+            FloorProgress.Won -> LESSONS_PER_FLOOR
+            FloorProgress.Locked, FloorProgress.Unlocked, null -> 0
+        }
+
+        private fun badgeSlots(journey: JourneyProgress): List<BadgeSlot> = Roster.all.map { opponent ->
+            when {
+                journey.floor(opponent.floor) == FloorProgress.Won -> BadgeSlot.Earned(opponent.id)
+                opponent.floor == journey.currentFloor -> BadgeSlot.InPlay
+                else -> BadgeSlot.Locked
+            }
+        }
+
+        private fun trainingsSummary(journey: JourneyProgress): TrainingsSummary {
+            val open = Roster.all.filter { journey.floor(it.floor) != FloorProgress.Locked }
+            val underWay = open.count {
+                val progress = journey.floor(it.floor)
+                progress is FloorProgress.Training || progress is FloorProgress.ChallengeOpen
+            }
+            return TrainingsSummary(open.map { it.name }, underWay)
+        }
+
+        private fun lastGameOf(record: GameRecord): LastGame? {
+            val outcome = when (playerScore(record.result, record.userColor)) {
+                1.0 -> LastGameOutcome.Win
+                0.5 -> LastGameOutcome.Draw
+                0.0 -> LastGameOutcome.Loss
+                else -> return null
+            }
+            return LastGame(outcome, fullMoves(record.pgn))
+        }
+
+        /** Full moves of a PGN movetext: plies are the tokens that are neither move numbers nor the result. */
+        internal fun fullMoves(pgn: String): Int {
+            val movetext = pgn.substringAfterLast("]\n", pgn).trim()
+            val plies = movetext.split(Regex("\\s+")).count {
+                it.isNotEmpty() && !it.endsWith(".") && it !in RESULTS
+            }
+            return (plies + 1) / 2
+        }
+
+        private val RESULTS = setOf("1-0", "0-1", "1/2-1/2", "*")
+    }
+}

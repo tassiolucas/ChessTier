@@ -5,11 +5,8 @@
     <string name="nav_trainings">Treinos</string>
     <string name="nav_badges">Insígnias</string>
     <string name="nav_back">Voltar</string>
-    <string name="nav_placeholder_home">Em breve: o hub de Início.</string>
-    <string name="nav_placeholder_map">Em breve: o mapa do bairro.</string>
     <string name="nav_placeholder_trainings">Em breve: seus treinos.</string>
     <string name="nav_placeholder_badges">Em breve: suas insígnias.</string>
-    <string name="nav_provisional_play">Jogar partida</string>
     <string name="opponent_sarah_theme">Gatos</string>
     <string name="opponent_sarah_neighborhood">Rua dos Gatos</string>
     <string name="opponent_sarah_subject">movimentos e regras</string>
@@ -58,6 +55,31 @@
     <string name="opponent_fabiano_neighborhood">Quartel</string>
     <string name="opponent_fabiano_subject">ataque ao rei e sacrifícios</string>
     <string name="insignia_fabiano_name">Medalha</string>
+    <!-- Início hub (Redesign 06) -->
+    <string name="home_menu">Menu</string>
+    <string name="home_tier_elo">TIER %1$d · ELO %2$d</string>
+    <string name="home_greeting_named">Oi, %1$s.</string>
+    <string name="home_greeting_anonymous">Oi.</string>
+    <string name="home_chapter_plate">CAPÍTULO %1$d · %2$s</string>
+    <string name="home_lesson_progress">%1$s · lição %2$d de %3$d</string>
+    <string name="home_continue_training">Continuar treino</string>
+    <string name="home_challenge">Desafiar</string>
+    <string name="home_badges_title">INSÍGNIAS</string>
+    <string name="home_badges_count">%1$d de %2$d</string>
+    <string name="home_trainings_title">Treinos</string>
+    <string name="home_trainings_names">Lições de %1$s</string>
+    <string name="home_trainings_many">Lições de %1$d personagens</string>
+    <string name="home_trainings_pair">Lições de %1$s e %2$s</string>
+    <string name="home_in_progress_none">nenhuma em andamento</string>
+    <string name="home_in_progress_one">1 em andamento</string>
+    <string name="home_in_progress_many">%1$d em andamento</string>
+    <string name="home_review_title">Revisar partidas</string>
+    <string name="home_review_none">Nenhuma partida ainda</string>
+    <string name="home_review_last">Última: %1$s · %2$d lances</string>
+    <string name="home_review_last_one">Última: %1$s · 1 lance</string>
+    <string name="home_outcome_win">vitória</string>
+    <string name="home_outcome_draw">empate</string>
+    <string name="home_outcome_loss">derrota</string>
     <string name="move_bar_empty">Sem lances ainda</string>
 
     <!-- Map screen (Redesign 07) -->

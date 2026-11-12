@@ -21,23 +21,17 @@ import app.chesstier.navigation.Destination
 import app.chesstier.resources.Res
 import app.chesstier.resources.nav_back
 import app.chesstier.resources.nav_placeholder_badges
-import app.chesstier.resources.nav_placeholder_home
-import app.chesstier.resources.nav_placeholder_map
 import app.chesstier.resources.nav_placeholder_trainings
-import app.chesstier.resources.nav_provisional_play
-import app.chesstier.ui.kit.ButtonKind
-import app.chesstier.ui.kit.ChessButton
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Hub tab content. Início, Mapa, Treinos and Insígnias are placeholders until Redesigns 06, 07 and 13.
- * Início carries a provisional entry to the current match so it stays reachable.
+ * Hub tab content. Treinos and Insígnias are placeholders until Redesigns 07 and 13;
+ * Início and Mapa have their own screens and never reach here.
  */
 @Composable
-fun TabPlaceholder(tab: Destination.Tab, onPlayMatch: () -> Unit) {
+fun TabPlaceholder(tab: Destination.Tab) {
     val message = when (tab) {
-        Destination.Home -> Res.string.nav_placeholder_home
-        Destination.Map -> Res.string.nav_placeholder_map
+        Destination.Home, Destination.Map -> return
         Destination.Trainings -> Res.string.nav_placeholder_trainings
         Destination.Badges -> Res.string.nav_placeholder_badges
     }
@@ -47,11 +41,6 @@ fun TabPlaceholder(tab: Destination.Tab, onPlayMatch: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(stringResource(message), style = ChessTier.type.speech.copy(color = ChessTier.colors.support))
-        if (tab == Destination.Home) {
-            Box(Modifier.padding(top = 24.dp)) {
-                ChessButton(stringResource(Res.string.nav_provisional_play), ButtonKind.Primary, onPlayMatch)
-            }
-        }
     }
 }
 

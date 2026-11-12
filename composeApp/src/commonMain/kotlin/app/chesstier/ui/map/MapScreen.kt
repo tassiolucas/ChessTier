@@ -20,6 +20,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -230,10 +232,9 @@ private fun StopStatus.toKit() = when (this) {
 private fun opponentString(key: String): String =
     Res.allStringResources[key]?.let { stringResource(it) } ?: key
 
-/** Loads the journey from the facade and shows the map; waits for it so the first frame is already scrolled. */
+/** Shows the map for the facade's journey; the screen is rebuilt when the journey loads so it starts scrolled to the current floor. */
 @Composable
 fun MapTab(facade: app.chesstier.TrainingFacade, onTrain: () -> Unit, onChallenge: (String) -> Unit) {
-    var journey by remember { androidx.compose.runtime.mutableStateOf<JourneyProgress?>(null) }
-    LaunchedEffect(facade) { journey = facade.journey() }
-    journey?.let { MapScreen(it, onTrain, onChallenge) }
+    val journey by facade.journey.collectAsState()
+    key(journey) { MapScreen(journey, onTrain, onChallenge) }
 }
