@@ -96,4 +96,10 @@
     <string name="map_stop_beaten">Bairro %1$d, %2$s, vencido</string>
     <string name="map_stop_current">Bairro %1$d, %2$s, atual</string>
     <string name="map_stop_locked">Bairro %1$d, %2$s, bloqueado</string>
+    <string name="intro_skip">Pular</string>
+    <string name="intro_floor_elo">ANDAR %1$d · ELO %2$d–%3$d</string>
+    <string name="intro_train_first">Treinar primeiro</string>
+    <string name="intro_greeting_sarah">Oi! Eu sou a Sarah. Aqui a gente começa devagar, igual gato chegando em casa nova. Primeiro: como cada peça anda.</string>
+    <string name="intro_greeting_generic">Oi! Eu sou %1$s. Bem-vindo ao andar %2$d. Vamos ver o que você já sabe?</string>
+    <string name="intro_portrait_placeholder">Arte em breve</string>
 </resources>
