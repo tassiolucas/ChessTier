@@ -43,6 +43,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.journey.JourneyProgress
+import app.chesstier.journey.Opponent
+import app.chesstier.journey.OpponentBoards
 import app.chesstier.map.MapStopUi
 import app.chesstier.map.MapUiState
 import app.chesstier.map.StopStatus
@@ -62,19 +64,24 @@ import app.chesstier.resources.map_title_italic
 import app.chesstier.resources.map_title_lead
 import app.chesstier.resources.map_train
 import app.chesstier.ui.ChessTier
+import app.chesstier.ui.ChessTierColors
+import app.chesstier.ui.NightColors
 import app.chesstier.ui.HAIRLINE_WIDTH
 import app.chesstier.ui.hairline
 import app.chesstier.ui.kit.Badge
 import app.chesstier.ui.kit.BadgeState
-import app.chesstier.ui.kit.ButtonKind
-import app.chesstier.ui.kit.ChessButton
 import app.chesstier.ui.kit.MapStop
 import app.chesstier.ui.kit.MapStopState
 import org.jetbrains.compose.resources.stringResource
 
-/** Sage green of the insignia diamond until each opponent supplies its own board colour. */
-private val InsigniaFill = Color(0xFF8FA58B)
 private val TrailWidth = 48.dp
+
+/** Locked stops read lighter than the support grey: a dimmed [ChessTierColors.support], not a new colour. */
+private const val LOCKED_TEXT_ALPHA = 0.6f
+
+/** The won insignia is painted with the opponent's dark board square, so it follows the opponent and day/night. */
+internal fun insigniaColor(opponent: Opponent, night: Boolean): Color =
+    Color(OpponentBoards.forOpponent(opponent).skin.colors(night).dark)
 
 /**
  * The city: one stop per opponent, floor 1 at the bottom. Opens scrolled to the current stop.
@@ -102,7 +109,6 @@ fun MapScreen(
             items(state.stops, key = { it.floor }) { stop ->
                 StopRow(
                     stop = stop,
-                    isLast = stop.floor == state.stops.size,
                     expanded = stop.floor == state.selected.floor,
                     onTap = { selectedFloor = state.select(stop.floor).selectedFloor },
                     onTrain = { onTrain(stop.opponent.id) },
@@ -128,7 +134,6 @@ private fun MapHeader() {
 @Composable
 private fun StopRow(
     stop: MapStopUi,
-    isLast: Boolean,
     expanded: Boolean,
     onTap: () -> Unit,
     onTrain: () -> Unit,
@@ -148,7 +153,7 @@ private fun StopRow(
     val tap = if (stop.canOpen) Modifier.clickable(role = Role.Button, onClick = onTap) else Modifier
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).semantics(mergeDescendants = true) { contentDescription = stateLabel }) {
         Box(
-            Modifier.width(TrailWidth + 16.dp).fillMaxHeight().trail(colors.ink, isLast).padding(start = 16.dp, top = 12.dp),
+            Modifier.width(TrailWidth + 16.dp).fillMaxHeight().trail(colors.ink).padding(start = 16.dp, top = 12.dp),
             contentAlignment = Alignment.TopStart,
         ) {
             Box(Modifier.background(colors.background)) { MapStop(stop.floor, stop.status.toKit()) }
@@ -164,7 +169,9 @@ private fun StopRow(
 private fun StopHeader(stop: MapStopUi, neighborhood: String, tap: Modifier) {
     val colors = ChessTier.colors
     val locked = stop.status == StopStatus.Locked
-    val heading = if (locked) colors.support else colors.ink
+    val muted = colors.support.copy(alpha = LOCKED_TEXT_ALPHA)
+    val heading = if (locked) muted else colors.ink
+    val night = colors === NightColors
     val theme = opponentString("opponent_${stop.opponent.id}_theme")
     val caption = stringResource(Res.string.map_stop_caption, stop.opponent.name, theme)
     val elo = stringResource(Res.string.map_elo_band, stop.opponent.eloMin, stop.opponent.eloMax)
@@ -176,12 +183,12 @@ private fun StopHeader(stop: MapStopUi, neighborhood: String, tap: Modifier) {
                 color = heading,
                 modifier = Modifier.weight(1f),
             )
-            Text(elo, style = ChessTier.type.plate, color = if (locked) colors.support else colors.ink)
+            Text(elo, style = ChessTier.type.plate, color = heading)
             if (stop.status == StopStatus.Beaten) {
-                Box(Modifier.padding(start = 12.dp)) { Badge(BadgeState.Earned(InsigniaFill), size = 40.dp) }
+                Box(Modifier.padding(start = 12.dp)) { Badge(BadgeState.Earned(insigniaColor(stop.opponent, night)), size = 40.dp) }
             }
         }
-        Text(caption, style = ChessTier.type.action.copy(fontSize = 15.sp), color = if (locked) colors.support else colors.ink)
+        Text(caption, style = ChessTier.type.action.copy(fontSize = 15.sp), color = heading)
     }
 }
 
@@ -201,23 +208,43 @@ private fun StopCard(stop: MapStopUi, onTrain: () -> Unit, onChallenge: () -> Un
     }
     Column(Modifier.padding(top = 12.dp).fillMaxWidth().hairline(colors.ink).background(colors.bubble)) {
         Text(message, style = ChessTier.type.speech, color = colors.ink, modifier = Modifier.padding(16.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(0.dp)) {
-            ChessButton(stringResource(Res.string.map_train), ButtonKind.Primary, onTrain, Modifier.weight(1f))
-            ChessButton(
+        Box(Modifier.fillMaxWidth().height(HAIRLINE_WIDTH).background(colors.ink))
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+            CardAction(stringResource(Res.string.map_train), colors.background, colors.ink, onTrain, Modifier.weight(1f))
+            val challengeColor = if (actions.challengeEnabled) colors.ink else colors.support.copy(alpha = LOCKED_TEXT_ALPHA)
+            CardAction(
                 stringResource(if (actions.isRematch) Res.string.map_rematch else Res.string.map_challenge),
-                if (actions.challengeEnabled) ButtonKind.Secondary else ButtonKind.Locked,
+                challengeColor,
+                Color.Transparent,
                 onChallenge,
                 Modifier.weight(1f),
+                enabled = actions.challengeEnabled,
             )
         }
     }
 }
 
-/** Ink thread behind the stops; the ends stop at the first and last stop. */
-private fun Modifier.trail(color: Color, isLast: Boolean): Modifier = drawBehind {
+/** Card action: sits inside the card's own border, so it draws no frame; a locked one is flat, light and inert. */
+@Composable
+private fun CardAction(
+    label: String,
+    textColor: Color,
+    fill: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    Box(
+        modifier.fillMaxHeight().background(fill).clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 24.dp, vertical = 14.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(label, style = ChessTier.type.action, color = textColor) }
+}
+
+/** Continuous ink thread behind the stops; it runs up to the header above the last stop. */
+private fun Modifier.trail(color: Color): Modifier = drawBehind {
     val x = 16.dp.toPx() + 24.dp.toPx()
-    val top = if (isLast) 12.dp.toPx() + 24.dp.toPx() else 0f
-    drawLine(color, Offset(x, top), Offset(x, size.height), strokeWidth = HAIRLINE_WIDTH.toPx())
+    drawLine(color, Offset(x, 0f), Offset(x, size.height), strokeWidth = HAIRLINE_WIDTH.toPx())
 }
 
 private fun StopStatus.toKit() = when (this) {
