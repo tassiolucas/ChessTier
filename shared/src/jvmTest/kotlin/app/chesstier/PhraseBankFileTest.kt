@@ -38,7 +38,7 @@ private val bruno = CoachPersona("bruno", "Bruno", feminine = false, voice = Coa
 private fun detailFor(c: Concept?) = when (c) {
     Concept.BOOK_OPENING -> "Italiana"
     Concept.CASTLES -> "curto"
-    Concept.ROOK_OPEN_FILE -> "coluna e"
+    Concept.ROOK_OPEN_FILE, Concept.SEMI_OPEN_FILE -> "coluna e"
     Concept.PIN -> "absoluta"
     else -> null
 }
@@ -83,8 +83,9 @@ private fun whyFor(key: String): app.chesstier.coach.explain.MoveExplanation? {
 
 /** Um [UtteranceSpec] típico para (intent, chave) do banco. */
 private fun specFor(intent: Intent, key: String, tone: Tone, name: Boolean): UtteranceSpec {
-    val concept = Concept.entries.firstOrNull { it.name == key }
-    val focus = concept?.let(::hit)
+    val recognition = key == TemplateWriter.PIN_RECOGNITION_KEY
+    val concept = if (recognition) Concept.PIN else Concept.entries.firstOrNull { it.name == key }
+    val focus = concept?.let(::hit)?.let { if (recognition) it.copy(detail = app.chesstier.insight.PIN_RECOGNITION) else it }
     val detail = when (intent) {
         Intent.GAME_OVER -> "$key:xeque-mate"
         Intent.INTRODUCE_KNOWLEDGE, Intent.KNOWLEDGE_MASTERED -> "Peças soltas"
@@ -139,6 +140,13 @@ private val RAW_NOTATION = Regex(
     """\b\d+\.{1,3}|O-O|[+#]|\b[KQRBN][a-h]?[1-8]?x?[a-h][1-8]\b|\b[a-h]x[a-h][1-8]\b|\?\?|!\?|\?!|\bx\b""",
 )
 
+/** Termos falsos para cravada: a peça cravada pode andar pela linha (absoluta) ou sair com custo (relativa). */
+private val PIN_FORBIDDEN_TERMS = listOf(
+    "não pode se mexer", "não se mexe", "não sai do lugar", "não pode sair do lugar", "do lugar",
+    "imóvel", "fica onde está", "sem poder mexer", "fica no lugar", "perdeu a liberdade de se mexer",
+    "não sai da casa", "no lugar",
+)
+
 /** Lê o banco real do coach (o mesmo arquivo que o app carrega com Res.readBytes). */
 abstract class PhraseBankContract(private val persona: CoachPersona) {
     private val bankFile = File("../composeApp/src/commonMain/composeResources/files/coach/${persona.id}/pt-BR.json")
@@ -150,6 +158,16 @@ abstract class PhraseBankContract(private val persona: CoachPersona) {
         val bank = realBank
         assertEquals(persona.id, bank.coachId)
         assertTrue(bank.size >= 300, "só ${bank.size} frases")
+    }
+
+    @Test
+    fun pinPhrasesNeverClaimThePieceCannotMove() {
+        val forbidden = PIN_FORBIDDEN_TERMS
+        val offenders = realBank.entries()
+            .filter { it.key == "PIN" || it.key == TemplateWriter.PIN_RECOGNITION_KEY }
+            .filter { e -> forbidden.any { e.phrase.text.lowercase().contains(it) } }
+            .map { "${it.intent}/${it.key}/${it.tone}: ${it.phrase.text}" }
+        assertTrue(offenders.isEmpty(), "Frases de cravada com termos falsos:\n" + offenders.joinToString("\n"))
     }
 
     @Test

@@ -318,6 +318,9 @@ class TrainingFacade(
     val analysisEngineName: String get() = analysis.engineName
 
     private var loop: GameLoop? = null
+
+    /** Time left for [side] in the current game, or null when there is no game loop. Read-only, for the match clocks. */
+    fun remainingMs(side: PlayerColor): Long? = loop?.remainingMs(side)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private suspend fun awardBadge(insight: MoveInsight) {
@@ -510,6 +513,33 @@ class TrainingFacade(
     /** Marks the next game as the challenge of [floor] (null: a regular game). Consumed when that game ends. */
     fun beginChallenge(floor: Int?) {
         challengeFloor = floor
+        proofOpponentId = null
+    }
+
+    /** The player left the match screen: without a game in progress, a pending challenge or proof mark is dropped. */
+    fun leaveMatch() {
+        if (!_gameActive.value) beginChallenge(null)
+    }
+
+    /** Opponent whose proof (the fifth lesson) the next finished game completes; that game never rates the player. */
+    private var proofOpponentId: String? = null
+
+    /** Marks the next game as the training proof against [opponentId]: finishing it completes the lesson, Elo untouched. */
+    fun beginProof(opponentId: String) {
+        challengeFloor = null
+        proofOpponentId = opponentId
+    }
+
+    /** True while a challenge or proof is marked and its game has not been settled yet. */
+    val hasPendingMatchMark: Boolean get() = challengeFloor != null || proofOpponentId != null
+
+    /**
+     * Starts the game of a marked challenge or proof when the match screen opens, so the board is playable
+     * without the menu. Keeps the mark; does nothing without one or while a game is running.
+     */
+    suspend fun startMarkedGame(opponentId: String?, userColor: PlayerColor = PlayerColor.WHITE) {
+        if (!hasPendingMatchMark || _gameActive.value) return
+        startGame(userColor, opponentId)
     }
 
     /** Challenge of the floor the player is on (Home shortcut). */
@@ -519,9 +549,8 @@ class TrainingFacade(
         _badgeEarned.value = null
     }
 
-    private suspend fun settleChallenge(score: Double?, ratingBeforeGame: Int) {
-        val floor = challengeFloor ?: return
-        challengeFloor = null
+    private suspend fun settleChallenge(floor: Int?, score: Double?, ratingBeforeGame: Int) {
+        if (floor == null) return
         if (score == null) return
         val resolution = app.chesstier.badge.resolveChallenge(_journey.value, floor, score, ratingBeforeGame) ?: return
         progress.saveJourney(resolution.journey)
@@ -544,8 +573,7 @@ class TrainingFacade(
         val opponent = app.chesstier.journey.Roster.byId(opponentId) ?: return@withLock false
         val next = app.chesstier.training.TrainingProgress(_journey.value, _lessonPositions.value).completePosition(opponent)
             ?: return@withLock false
-        progress.saveLessonPositions(next.positions)
-        progress.saveJourney(next.journey)
+        progress.saveTrainingProgress(next)
         _lessonPositions.value = next.positions
         _journey.value = next.journey
         true
@@ -829,6 +857,7 @@ class TrainingFacade(
     }
 
     private var currentOpponentName: String = "Oponente"
+    private var currentOpponentId: String? = null
 
     private fun saveSession(gl: GameLoop, finished: Boolean = false) {
         val snap = gl.snapshot()
@@ -940,7 +969,8 @@ class TrainingFacade(
         board.disconnect()
     }
 
-    suspend fun startGame(userColor: PlayerColor) = boardSwitch.withLock {
+    /** [opponentId] is the journey opponent (Roster id) of this game; null or an unknown id means a free game. */
+    suspend fun startGame(userColor: PlayerColor, opponentId: String? = null) = boardSwitch.withLock {
         val raw = board.lastPlacement.value
         if (physicalReady && raw != null && detectStartingOrientation(raw) == null) {
             // Com o Chessnut fora da posição inicial a partida não começa: os LEDs mostram o que arrumar.
@@ -994,6 +1024,7 @@ class TrainingFacade(
         currentOpponentElo = spec.elo
         val opponentName = if (spec.kind == EngineKind.HUMAN_MAIA) "Maia ${spec.maiaBin}" else "Stockfish ${spec.elo}"
         currentOpponentName = opponentName
+        currentOpponentId = opponentId?.takeIf { app.chesstier.journey.Roster.byId(it) != null }
         _moves.value = emptyList()
         _gameActive.value = true
         if (_screenMode.value && !simulatorOnly) {
@@ -1151,6 +1182,11 @@ class TrainingFacade(
                 _prompt.value = "Fim de partida: $result${if (reason.isNotEmpty()) " ($reason)" else ""}."
                 say(_prompt.value, SpeechPriority.HIGH)
                 speak(director.onGameOver(app.chesstier.data.playerScore(result, userColor.name.lowercase()), reason))
+                // Marks are taken here, before any wait: leaving the screen while the analysis runs cannot drop them.
+                val settledFloor = challengeFloor
+                val proofOpponent = proofOpponentId
+                challengeFloor = null
+                proofOpponentId = null
                 _gameActive.value = false
                 // A análise é assíncrona: espera as dos lances da partida antes de gravar e revisar.
                 awaitAnalyses(GAME_OVER_ANALYSIS_TIMEOUT_MS)
@@ -1182,7 +1218,9 @@ class TrainingFacade(
                         analysisJson = gameAnalysis,
                         summary = review,
                         keyMoments = moments,
+                        opponentId = currentOpponentId,
                     ),
+                    countsForRating = proofOpponent == null,
                 )
                 progress.addCoachNote("post_game", review)
                 // Memória do coach: estatísticas por conceito, erros recorrentes e evolução.
@@ -1212,7 +1250,9 @@ class TrainingFacade(
                 }
                 _profile.value = progress.getProfile()
                 _recentGames.value = progress.recentGames(20)
-                settleChallenge(score, ratingBeforeGame)
+                settleChallenge(settledFloor, score, ratingBeforeGame)
+                // Any finished game completes the proof (a result, not a win, is what the lesson asks for).
+                if (proofOpponent != null && score != null) completeLessonPosition(proofOpponent)
             }
         }
     }

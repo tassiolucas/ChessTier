@@ -16,7 +16,8 @@ import kotlin.math.roundToInt
 interface ProgressRepository {
     suspend fun getProfile(): PlayerProfile
     suspend fun saveProfile(profile: PlayerProfile)
-    suspend fun addGame(record: GameRecord)
+    /** Stores the game; [countsForRating] false (training proof) keeps profile, rating and win/loss counts untouched. */
+    suspend fun addGame(record: GameRecord, countsForRating: Boolean = true)
     suspend fun recentGames(limit: Int = 10): List<GameRecord>
     suspend fun addCoachNote(kind: String, content: String)
     suspend fun recentNotes(limit: Int = 10): List<Pair<String, String>>
@@ -42,6 +43,16 @@ interface ProgressRepository {
     /** Posições concluídas por lição do treino do andar (#122). */
     suspend fun getLessonPositions(): app.chesstier.training.LessonPositions = app.chesstier.training.LessonPositions()
     suspend fun saveLessonPositions(positions: app.chesstier.training.LessonPositions) {}
+
+    /**
+     * Saves journey and lesson positions as one step. The journey goes first: a crash in between leaves the lesson
+     * completed with stale positions (harmless, positions only matter for the lesson in progress), never positions
+     * ahead of a journey that did not register the completion.
+     */
+    suspend fun saveTrainingProgress(progress: app.chesstier.training.TrainingProgress) {
+        saveJourney(progress.journey)
+        saveLessonPositions(progress.positions)
+    }
 }
 
 @Serializable
@@ -71,10 +82,10 @@ class LocalProgressRepository(
         store.putString(KEY_PROFILE, json.encodeToString(PlayerProfile.serializer(), profile))
     }
 
-    override suspend fun addGame(record: GameRecord) = mutex.withLock {
+    override suspend fun addGame(record: GameRecord, countsForRating: Boolean) = mutex.withLock {
         games.add(0, record)
         while (games.size > maxGames) games.removeAt(games.lastIndex)
-        profile = updateProfileAfterGame(profile, record)
+        if (countsForRating) profile = updateProfileAfterGame(profile, record)
         store.putString(KEY_GAMES, json.encodeToString(ListSerializer(GameRecord.serializer()), games))
         store.putString(KEY_PROFILE, json.encodeToString(PlayerProfile.serializer(), profile))
     }
@@ -133,6 +144,13 @@ class LocalProgressRepository(
     override suspend fun saveLessonPositions(positions: app.chesstier.training.LessonPositions) = mutex.withLock {
         lessonPositions = positions
         store.putString(KEY_LESSONS, json.encodeToString(app.chesstier.training.LessonPositions.serializer(), positions))
+    }
+
+    override suspend fun saveTrainingProgress(progress: app.chesstier.training.TrainingProgress) = mutex.withLock {
+        store.putString(KEY_JOURNEY, json.encodeToString(app.chesstier.journey.JourneyProgress.serializer(), progress.journey))
+        journey = progress.journey
+        store.putString(KEY_LESSONS, json.encodeToString(app.chesstier.training.LessonPositions.serializer(), progress.positions))
+        lessonPositions = progress.positions
     }
 
     override suspend fun saveStats(stats: app.chesstier.memory.PlayerStats) = mutex.withLock {

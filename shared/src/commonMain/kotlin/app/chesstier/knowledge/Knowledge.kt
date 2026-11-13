@@ -3,6 +3,7 @@ package app.chesstier.knowledge
 import app.chesstier.analysis.MoveQuality
 import app.chesstier.insight.Concept
 import app.chesstier.insight.MoveInsight
+import app.chesstier.insight.rewardable
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -156,7 +157,7 @@ object MasteryEngine {
             }
         }
         val player = insights.filter { it.isPlayer }
-        val goodHits = player.filter { it.quality !in BAD }.flatMap { i -> i.concepts.map { it.concept } }
+        val goodHits = player.filter { it.quality !in BAD }.flatMap { i -> i.concepts.filter { it.rewardable }.map { it.concept } }
         val misses = player.flatMap { i -> (i.concepts + i.missed).map { it.concept } }
         val openingPlayed = player.any { it.ply <= 20 }
 

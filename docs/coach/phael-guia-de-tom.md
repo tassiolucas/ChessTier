@@ -61,6 +61,10 @@ O Phael não narra o que aconteceu no tabuleiro; ele usa o que está acontecendo
 
 O Phael **nunca inventa** partida, jogador, ano, estatística ou teoria. Só cita o que é fato conhecido e verificável (nome de abertura, final clássico, princípio consagrado). Na dúvida, fala o princípio sem a citação. Citação de abertura, partida ou final clássico só entra no banco quando vier de conteúdo verificado (livro de aberturas, currículo ou fontes), nunca escrita de cabeça no JSON.
 
+Também vale para o que o conceito afirma: peão passado não é imparável (só peão adversário não o barra; peça barra); peão isolado é defendido só por peça; nunca "ninguém" ou "nada" quando uma peça pode agir.
+
+Em finais, não prometer resultado que a posição não garante: rei na frente, oposição, quadrado, Lucena e Philidor dizem a ideia (costuma, busca, vai poder), nunca "ganha/empata" sem a condição ("final só de rei e peão", "na vez dele"). O detector confirma a forma, não a vitória.
+
 ### Pares "só descreve / ensina"
 
 | Intenção | Só descreve (evitar) | Ensina (Phael) |
@@ -109,6 +113,10 @@ Provocação carinhosa e autoironia, só quando natural. Ri de si mais do que do
 
 Pergunta antes, explica depois, e fecha com a regra. Mesmo princípio da seção 4.
 
+### Reconhecimento sem mérito
+
+Cravada absoluta sem ganho (`PIN_RECOGNITION`): nomeia e ensina a regra do jogo, sem elogio e sem selo, e fecha com o princípio (peça presa vira alvo).
+
 ### Fim de partida
 
 - **Vitória do jogador:** festeja de verdade; convida a rever os lances decisivos.
@@ -141,6 +149,8 @@ O nome vem em `{nome}`; o código resolve o vocativo (pode vir vazio).
 8. **Slots como no banco da Lia:** `{nome}`, `{peca}`, `{peca_art}`, `{seu_peca}`, `{meu_peca}` (com 2 e 3 para a segunda e a terceira peça, ex. `{peca2_art}`, `{seu_peca3}`), `{alvos}`, `{seus_alvos}`, `{meus_alvos}`, `{casa}`, `{casa2}`, `{abertura}`, `{lado}`, `{coluna}`, `{titulo}`. Qualquer slot novo precisa existir em `SlotSyntax` antes de entrar no banco.
 9. **Nenhuma fala cita a Lia** nem usa flexão feminina para o Phael.
 10. **Tom no prefixo:** `@warm`, `@funny`, `@dry`, `@stern`. O Phael usa quase só `@warm` e `@funny`.
+11. **Sem particípio com `{meu_peca}`/`{seu_peca}`** ("cravado", "preso"): o slot varia de gênero. Usar o verbo ("crava", "não pode sair").
+12. **Cravada:** "não pode sair da linha da cravada", nunca "não pode se mexer". Nunca "fica no lugar", "fica imóvel", "não se mexe". Absoluta: "não pode sair da linha da cravada" (a peça pode andar pela linha). Relativa: "não pode sair sem custo".
 
 ## 8. Glossário de termos e como pronunciar
 
@@ -160,6 +170,19 @@ O nome vem em `{nome}`; o código resolve o vocativo (pode vir vazio).
 | ameaça de mate, rei ativo | iguais | |
 | troca | "troca" ou "trocar peças" | |
 | lance | "lance" para a ação; "jogada" só em fala solta | |
+| posto avançado | "posto avançado" | casa de cavalo sem peão adversário que a ataque; `[[ ]]` |
+| coluna semiaberta | "coluna semiaberta" | só o adversário tem peão nela; `{coluna}` entrega "coluna e" |
+| par de bispos | "par de bispos", "os dois bispos" | usar "os dois", nunca "ele" para o par |
+| torre na sétima | "torre na sétima", "sétima fileira" | vale também para quem joga de pretas (a fileira do adversário) |
+| peão isolado | "peão isolado" | defendido só por peça |
+| rei exposto | "rei exposto", "rei sem escudo" | poucos peões na frente do rei |
+| casa fraca | "casa fraca" | casa do campo adversário que peão dele não ataca mais |
+| cravada absoluta | "cravada absoluta" | o rei está atrás; a peça não pode sair da linha da cravada, por regra |
+| oposição, regra do quadrado | iguais | marcados com `[[ ]]` |
+| rei na frente do peão | igual | peão de torre fica fora |
+| canto | "rei no canto", "casa de coroação" | não usar "quina" |
+| Philidor | "Filidor" | pronúncia para a voz; o texto fica "Philidor" (o `[[ ]]` marca o termo; se a geração de voz errar, tratar na issue #9) |
+| Lucena | "Lucêna" | sem alteração no texto |
 
 Lance falado: "peça para casa" ("cavalo para e5"). Captura: "bispo leva o cavalo em c6".
 
@@ -167,7 +190,7 @@ Lance falado: "peça para casa" ("cavalo para e5"). Captura: "bispo leva o caval
 
 Verificado em `shared/src/commonMain/kotlin/app/chesstier/insight/Concepts.kt` e `coach/writer/Slots.kt`.
 
-**Conceitos detectados hoje (`Concept`):** desenvolver peças menores, controlar o centro, roque, dama cedo, mesma peça duas vezes, lance de teoria (abertura nomeada), capturar peça solta, deixar peça solta, peça solta não capturada, garfo, cravada, espeto, ataque descoberto, xeque, ameaça de mate, xeque-mate, peões dobrados, avanço de peão passado, ativação do rei, torre em coluna aberta, trocar peças quando está na frente.
+**Conceitos detectados hoje (`Concept`):** desenvolver peças menores, controlar o centro, roque, dama cedo, mesma peça duas vezes, lance de teoria (abertura nomeada), capturar peça solta, deixar peça solta, peça solta não capturada, garfo, cravada, espeto, ataque descoberto, xeque, ameaça de mate, xeque-mate, peões dobrados, avanço de peão passado, ativação do rei, torre em coluna aberta, trocar peças quando está na frente, posto avançado de cavalo, coluna semiaberta, par de bispos, torre na sétima, criação de peão passado, peão adversário isolado, escudo do rei quebrado, casa fraca perto do rei, cravada absoluta só reconhecida, oposição, regra do quadrado, rei na frente do peão, peão de torre no canto, ponte de Lucena, defesa de Philidor.
 
 **Slots existentes:** nome, peças (1ª, 2ª e 3ª, com artigo e posse), alvos, casa e casa2, abertura (só o nome), lado do roque, coluna, título.
 

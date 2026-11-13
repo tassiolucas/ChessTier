@@ -212,9 +212,9 @@
         "Esse é o motivo do [[garfo]], {nome}: uma peça só ameaça duas, e o outro lado só mexe uma por vez."
       ],
       "PIN": [
-        "[[Cravada]]! {meu_peca2} não pode sair do lugar, porque senão a peça de trás fica exposta.",
-        "Boa cravada com {seu_peca}. {meu_peca2} não sai do lugar, e isso limita tudo o que eu faço.",
-        "Cravada, {nome}. Peça cravada não se mexe, e peça que não se mexe vira alvo.",
+        "[[Cravada]]! {meu_peca2} não pode sair, porque senão a peça de trás fica exposta.",
+        "Boa cravada com {seu_peca}. {meu_peca2} não sai sem custo, e isso limita tudo o que eu faço.",
+        "Cravada, {nome}. Peça cravada não sai sem custo, e peça presa vira alvo.",
         "@funny Cravada. Agora {meu_peca2} não pode sair, e eu fico sem lance bom.",
         "Que cravada, {nome}. Alinhar {seu_peca} contra a peça de trás é a ideia clássica desse tema."
       ],
@@ -296,10 +296,16 @@
         "Cavalo faz garfo bem porque pula as outras peças e ataca de um jeito difícil de bloquear. Mas qualquer peça pode."
       ],
       "PIN": [
-        "A [[cravada]] prende {meu_peca2}: se sair, {peca3_art} fica na mira. Peça que não se mexe vira alvo.",
+        "A [[cravada]] prende {meu_peca2}: se sair, {peca3_art} fica na mira. Peça presa vira alvo.",
         "{seu_peca} crava {peca2_art} contra {peca3_art}. Uma cravada de manual: a peça da frente não pode sair sem perder a de trás.",
         "Boa cravada, {nome}. Quando duas peças ficam alinhadas com a sua, uma delas fica presa.",
         "Cravada: a peça da frente fica presa porque protege a de trás. Aproveita pra pressionar."
+      ],
+      "PIN_RECOGNITION": [
+        "{seu_peca} crava {meu_peca2} contra o rei. [[Cravada]] absoluta: essa peça não sai da linha da cravada.",
+        "Cravada absoluta, {nome}: se {peca2_art} sair da linha, o rei fica em xeque, e lance assim nem é permitido.",
+        "Olha só: {meu_peca2} não pode sair da linha da cravada, porque meu rei ficaria em xeque. Cravada absoluta.",
+        "Por ora a cravada só prende. Pra render, ataca a peça cravada de novo: peça presa vira alvo."
       ],
       "SKEWER": [
         "O [[espeto]] obriga {peca2_art} a sair e deixa {peca3_art} na mira. É o contrário da cravada.",
@@ -345,6 +351,79 @@
         "Rei pro centro, {nome}! No final ele é forte, e quem ativa o rei primeiro ganha vantagem.",
         "@warm Isso! No início o rei se esconde, mas no final ele vai lutar.",
         "Rei ativo no final: ele protege os peões e ataca os do adversário."
+      ],
+      "KNIGHT_OUTPOST": [
+        "Cavalo no [[posto avançado]] em {casa}, {nome}. Peão do outro lado não alcança ele ali, e um peão seu dá o apoio.",
+        "Seu cavalo em {casa} tá firme: peão protege, e nenhum peão adversário chega nele. Daí ele fica incomodando a partida toda.",
+        "Posto avançado é casa de cavalo. Peça que ninguém consegue expulsar vale mais que peça parada.",
+        "Cavalo bem colocado: nenhum peão tira ele de {casa}."
+      ],
+      "SEMI_OPEN_FILE": [
+        "Torre na {coluna}, {nome}. [[Coluna semiaberta]] aponta a torre direto pro peão adversário.",
+        "Sua torre na {coluna} pressiona o peão adversário daquela coluna, e isso dá trabalho pra defender.",
+        "Coluna semiaberta é boa pra torre: sem peão seu na frente, ela ataca o peão do outro lado.",
+        "A torre ganhou uma linha de ataque. Torre rende quando tem linha."
+      ],
+      "BISHOP_PAIR_GAINED": [
+        "Você ficou com o [[par de bispos]], {nome}. Em posição aberta, os dois pesam bastante.",
+        "Trocou e manteve os dois bispos. O adversário ficou só com um, e isso pesa.",
+        "Par de bispos é vantagem: os dois juntos cobrem as casas claras e as escuras.",
+        "Boa captura: seus dois bispos agora trabalham em equipe. Agora abre a posição, que bispo gosta de linha livre."
+      ],
+      "ROOK_ON_SEVENTH": [
+        "[[Torre na sétima]], {nome}. Dali ela ataca os peões que ficaram em casa.",
+        "Sua torre chegou na sétima fileira em {casa}. De lá ela incomoda o rei e os peões do adversário.",
+        "Torre na sétima é pressão constante: o adversário precisa defender tudo ao mesmo tempo."
+      ],
+      "OPPOSITION": [
+        "[[Oposição]], {nome}. Os reis ficaram de frente, com uma casa no meio. O rei que tiver que mover agora cede espaço, e o outro avança.",
+        "Cê tomou a oposição: reis de frente, uma casa entre eles. Quem tem que mover o rei é quem abre caminho pro outro.",
+        "Em final só de reis e peões, [[oposição]] pesa muito. Quem tem costuma fazer o outro rei recuar, e aí o seu entra."
+      ],
+      "SQUARE_RULE": [
+        "[[Regra do quadrado]], {nome}: só tem rei e peão, e o rei adversário tá longe demais pra entrar no quadrado. O peão corre até coroar.",
+        "Peão em {casa} e o rei adversário fora do quadrado. Ele não alcança o peão a tempo.",
+        "Quer saber se o rei alcança o peão? Imagina um quadrado do peão até a última fileira. Se, na vez dele, o rei não consegue entrar nesse quadrado, o peão passa."
+      ],
+      "KING_IN_FRONT_OF_PAWN": [
+        "[[Rei na frente do peão]], {nome}. É dali que ele abre caminho e atrapalha o rei do adversário.",
+        "Seu rei foi pra frente do peão. O peão vem atrás, e o rei escolhe por onde abrir caminho.",
+        "No final de rei e peão, o rei costuma ir primeiro e o peão depois. Rei na frente é o que ajuda o peão a andar."
+      ],
+      "ROOK_PAWN_DRAW": [
+        "Rei no canto, {nome}. Num final de rei e [[peão de torre]], se o rei de quem defende chega na casa de coroação do peão, a partida empata.",
+        "Peão de torre só tem um lado pra passar. Com seu rei no canto, o adversário não consegue te tirar de lá, e dá empate.",
+        "Empate que vale conhecer: rei contra peão de torre, com o rei de quem defende no canto, não ganha."
+      ],
+      "LUCENA_BRIDGE": [
+        "Essa é a ponte da [[posição de Lucena]], {nome}. Com a torre na quarta fileira, seu rei vai poder sair da frente do peão sem tomar xeque.",
+        "Posição de Lucena: peão na sétima, rei na frente dele e o rei adversário afastado. A torre na quarta fileira faz a ponte e serve de escudo pro rei.",
+        "Na Lucena, a vitória vem da ponte: a torre vai pra quarta fileira e protege o rei dos xeques."
+      ],
+      "PHILIDOR_DEFENSE": [
+        "[[Defesa de Philidor]], {nome}. Torre na terceira fileira e rei na última, na frente do peão: a torre impede o rei adversário de avançar, e é assim que se busca o empate.",
+        "Torre na terceira fileira, rei na última, na frente do peão. É a defesa de Philidor, a defesa clássica pra buscar o empate nesse final.",
+        "Boa defesa: enquanto a torre fica na terceira fileira, o rei adversário não passa dela."
+      ],
+      "PASSED_PAWN_CREATED": [
+        "Você criou um [[peão passado]] em {casa}, {nome}. Nenhum peão adversário consegue barrar ele.",
+        "Agora tem um peão passado em {casa}. Ele vira um problema difícil pro adversário, principalmente no final.",
+        "Peão passado criado. Protege ele e leva pra frente, passo a passo."
+      ],
+      "ISOLATES_ENEMY_PAWN": [
+        "Esse peão adversário ficou [[peão isolado]], {nome}: nenhum peão protege ele mais.",
+        "Boa captura: o peão em {casa} ficou sem nenhum peão amigo do lado. Agora é alvo.",
+        "Peão isolado só peça pode defender, e isso deixa o adversário amarrado à defesa dele."
+      ],
+      "KING_SHIELD_BROKEN": [
+        "O rei do adversário ficou [[rei exposto]], {nome}: perdeu peões de escudo. Vale pensar em atacar por ali.",
+        "Rei em {casa} com poucos peões na frente fica vulnerável. Sem escudo, as peças chegam perto.",
+        "Escudo quebrado: peça de ataque agora chega perto do rei adversário."
+      ],
+      "HOLE_NEAR_KING": [
+        "Sua peça ocupou uma [[casa fraca]] em {casa}, {nome}: nenhum peão adversário consegue expulsar ela.",
+        "Peça em {casa}, perto do rei adversário, e sem peão pra tirar ela dali. Isso é perigoso pra ele.",
+        "Casa fraca ocupada. Agora traz reforço pra perto do rei, que uma peça isolada raramente decide."
       ],
       "ROOK_OPEN_FILE": [
         "Torre na [[coluna aberta]], {nome}! Ela adora espaço livre, e de lá ataca o fundo do tabuleiro.",
@@ -495,6 +574,11 @@
         "[[Cravada]]! {seu_peca2} não pode sair sem custo, {nome}.",
         "Cravada: {meu_peca} alinha com {seu_peca2} e {peca3_art}. A peça da frente fica presa."
       ],
+      "PIN_RECOGNITION": [
+        "Cravo {seu_peca2} contra o seu rei. Essa peça não sai da linha da cravada.",
+        "[[Cravada]] absoluta: se {seu_peca2} sair da linha, seu rei leva xeque. Guarda essa ideia pra quando for sua vez.",
+        "Seu rei tá atrás de {seu_peca2}, então essa peça não pode sair da linha da cravada. Peça travada costuma virar alvo."
+      ],
       "SKEWER": [
         "[[Espeto]]! {seu_peca2} precisa sair, e {peca3_art} fica na mira.",
         "{meu_peca} ataca {seu_peca2} e olha {peca3_art} lá atrás. A peça da frente tem que correr.",
@@ -535,6 +619,76 @@
         "Meu rei vai pro centro, {nome}. Final pede [[rei ativo]].",
         "Com poucas peças, o rei pode lutar. Por isso eu aproximo ele."
       ],
+      "KNIGHT_OUTPOST": [
+        "Meu cavalo em {casa}: [[posto avançado]], sem peão seu pra expulsar ele.",
+        "@funny Cavalo instalado em {casa}. Pode tentar tirar, {nome}.",
+        "Posto avançado é casa de cavalo. Vou ficar aqui e incomodar."
+      ],
+      "SEMI_OPEN_FILE": [
+        "Minha torre na {coluna}: [[coluna semiaberta]], de olho no seu peão.",
+        "@funny Torre na coluna semiaberta. Seu peão que se cuide, {nome}.",
+        "Sem peão meu na frente, a torre ataca o seu daquela coluna."
+      ],
+      "BISHOP_PAIR_GAINED": [
+        "Fiquei com o [[par de bispos]]. Em posição aberta, os dois pesam.",
+        "@funny Dois bispos pra mim e um só pra você, {nome}.",
+        "Troca feita, par de bispos mantido. Gostei."
+      ],
+      "ROOK_ON_SEVENTH": [
+        "Minha [[torre na sétima]]: pressão em cima dos seus peões.",
+        "@funny Torre na sétima. Seus peões estão me olhando, {nome}.",
+        "Da sétima fileira, minha torre ataca tudo que ficou em casa."
+      ],
+      "OPPOSITION": [
+        "Tomei a [[oposição]]: reis de frente, uma casa no meio. Se seu rei tiver que mover, ele cede espaço.",
+        "Oposição, {nome}. Se seu rei tiver que se mexer agora, ele abre caminho pro meu.",
+        "Meu rei de frente pro seu, com uma casa no meio: [[oposição]]. Cuidado."
+      ],
+      "SQUARE_RULE": [
+        "Pela [[regra do quadrado]], seu rei não alcança meu peão. Ele coroa.",
+        "Meu peão em {casa} corre sozinho: seu rei ficou fora do quadrado.",
+        "@funny Seu rei tá fora do quadrado, {nome}. Meu peão agradece a corrida."
+      ],
+      "KING_IN_FRONT_OF_PAWN": [
+        "Meu rei foi pra frente do peão. Dali eu abro caminho.",
+        "[[Rei na frente do peão]]: é assim que eu empurro ele sem pressa, {nome}.",
+        "Rei na frente, peão atrás. Vou abrindo o caminho."
+      ],
+      "ROOK_PAWN_DRAW": [
+        "Meu rei no canto: contra [[peão de torre]], isso segura o empate.",
+        "Cheguei no canto. Peão de torre não me tira daqui.",
+        "@funny Moro aqui agora, {nome}. Contra peão de torre, rei no canto é casa de empate."
+      ],
+      "LUCENA_BRIDGE": [
+        "Torre na quarta fileira: [[posição de Lucena]]. É a ponte, e ela vai proteger meu rei dos seus xeques.",
+        "Montei a ponte da Lucena: peão na sétima, rei na frente e torre na quarta.",
+        "@funny Pode dar xeque à vontade, {nome}. A torre na quarta é meu escudo na [[posição de Lucena]]."
+      ],
+      "PHILIDOR_DEFENSE": [
+        "Minha torre na terceira fileira e meu rei na frente do peão: [[defesa de Philidor]]. Daqui eu busco o empate.",
+        "Defesa de Philidor montada: torre na terceira fileira, e seu rei não passa dela.",
+        "@funny Terceira fileira é minha, {nome}. [[Defesa de Philidor]]: difícil de furar."
+      ],
+      "PASSED_PAWN_CREATED": [
+        "Criei um [[peão passado]] em {casa}. Agora ele é meu trunfo.",
+        "@funny Peão passado em {casa}. Pode ir se preocupando, {nome}.",
+        "Sem peão seu pra barrar, meu peão passado pode avançar."
+      ],
+      "ISOLATES_ENEMY_PAWN": [
+        "Seu peão ficou [[peão isolado]]. Vou mirar nele.",
+        "@funny Peão isolado é peão sozinho, {nome}. Vou lá fazer uma visita.",
+        "Sem peão amigo por perto, esse peão seu só conta com as suas peças."
+      ],
+      "KING_SHIELD_BROKEN": [
+        "Quebrei o escudo do seu rei: [[rei exposto]] é convite pra atacar.",
+        "@funny Seu rei ficou sem escudo, {nome}. Vou fazer uma visita.",
+        "Poucos peões na frente do seu rei. Vou aproveitar."
+      ],
+      "HOLE_NEAR_KING": [
+        "Minha peça em {casa}: [[casa fraca]] perto do seu rei, sem peão pra me tirar.",
+        "@funny Instalado em {casa}. Pode tentar me expulsar, {nome}.",
+        "Casa fraca perto do rei é onde eu gosto de morar."
+      ],
       "ROOK_OPEN_FILE": [
         "Minha torre na {coluna}: [[coluna aberta]] é a casa dela.",
         "@funny Torre pra coluna aberta. Quero ver você me tirar de lá, {nome}.",
@@ -570,8 +724,8 @@
         "@funny {meu_peca} pegou {seus_alvos} de uma vez. Uma pena pra você."
       ],
       "PIN": [
-        "Cuidado, {nome}: {meu_peca} crava {seu_peca2}. Peça cravada não se mexe sem perder a de trás.",
-        "[[Cravada]]! {seu_peca2} não pode se mexer sem prejuízo.",
+        "Cuidado, {nome}: {meu_peca} crava {seu_peca2}. Peça cravada não sai sem perder a de trás.",
+        "[[Cravada]]! {seu_peca2} não pode sair sem prejuízo.",
         "Cravei {seu_peca2} com {meu_peca}. Quando uma peça está cravada, ela vira alvo."
       ],
       "SKEWER": [
@@ -603,6 +757,9 @@
     },
     "OPPONENT_SLIP": {
       "_": [
+        "Esse lance saiu mal. Olha com calma o que ele deixou na posição.",
+        "@funny Vacilei. Aproveita enquanto eu me recomponho, {nome}.",
+        "Lance fraco da minha parte. Procura a fraqueza que ele criou.",
         "Ops. Esse lance não foi dos melhores. Quem tá do outro lado também erra, {nome}.",
         "Escorreguei nessa. Vamos ver se você aproveita, que é assim que se aprende.",
         "@funny Eita, vacilei. Aproveita antes que eu conserte.",

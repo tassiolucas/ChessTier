@@ -42,6 +42,21 @@ enum class Concept(
     KING_ACTIVATION("king_activation", "Ativar o rei no final", "rei ativo", "final-rei-ativo", Category.ENDGAME, 35),
     ROOK_OPEN_FILE("rook_open_file", "Torre na coluna aberta", "coluna aberta", "meio-coluna-aberta", Category.STRUCTURE, 35),
     TRADES_WHEN_AHEAD("trades_when_ahead", "Trocar quando está na frente", "trocar peças", "final-trocas", Category.STRUCTURE, 30),
+    KNIGHT_OUTPOST("knight_outpost", "Cavalo no posto avançado", "posto avançado", "meio-posto-avancado", Category.STRUCTURE, 45),
+    SEMI_OPEN_FILE("semi_open_file", "Torre na coluna semiaberta", "coluna semiaberta", "meio-coluna-semiaberta", Category.STRUCTURE, 30),
+    BISHOP_PAIR_GAINED("bishop_pair_gained", "Ficar com o par de bispos", "par de bispos", "meio-par-de-bispos", Category.STRUCTURE, 35),
+    ROOK_ON_SEVENTH("rook_on_seventh", "Torre na sétima fileira", "torre na sétima", "meio-torre-setima", Category.STRUCTURE, 40),
+    PASSED_PAWN_CREATED("passed_pawn_created", "Criar um peão passado", "peão passado", "final-peao-passado", Category.STRUCTURE, 40),
+    ISOLATES_ENEMY_PAWN("isolates_enemy_pawn", "Isolar um peão adversário", "peão isolado", "meio-peao-isolado", Category.STRUCTURE, 35),
+    KING_SHIELD_BROKEN("king_shield_broken", "Quebrar o escudo do rei", "rei exposto", "meio-rei-exposto", Category.STRUCTURE, 45),
+    HOLE_NEAR_KING("hole_near_king", "Ocupar casa fraca perto do rei", "casa fraca", "meio-casa-fraca", Category.STRUCTURE, 45),
+
+    OPPOSITION("opposition", "Tomar a oposição", "oposição", "final-oposicao", Category.ENDGAME, 50),
+    SQUARE_RULE("square_rule", "Regra do quadrado", "regra do quadrado", "final-quadrado", Category.ENDGAME, 50),
+    KING_IN_FRONT_OF_PAWN("king_in_front_of_pawn", "Rei na frente do peão", "rei na frente do peão", "final-rei-frente-peao", Category.ENDGAME, 45),
+    ROOK_PAWN_DRAW("rook_pawn_draw", "Peão de torre: rei na quina", "peão de torre", "final-peao-de-torre", Category.ENDGAME, 50),
+    LUCENA_BRIDGE("lucena_bridge", "Ponte da posição de Lucena", "posição de Lucena", "final-lucena", Category.ENDGAME, 55),
+    PHILIDOR_DEFENSE("philidor_defense", "Defesa de Philidor", "defesa de Philidor", "final-philidor", Category.ENDGAME, 55),
     ;
 
     enum class Category { OPENING, TACTIC, STRUCTURE, ENDGAME }
@@ -59,6 +74,15 @@ data class ConceptHit(
     /** Detalhe factual opcional (ex.: nome da abertura). Nunca uma frase do coach. */
     val detail: String? = null,
 )
+
+/** Valores de [ConceptHit.detail] para [Concept.PIN]. */
+const val PIN_ABSOLUTE = "absoluta"
+const val PIN_RELATIVE = "relativa"
+/** Cravada absoluta sem ganho: o aluno aprende a reconhecê-la, mas não é mérito do lance. */
+const val PIN_RECOGNITION = "absoluta-sem-ganho"
+
+/** Verdadeiro se o acerto merece elogio e selo (cravada só de reconhecimento não merece). */
+val ConceptHit.rewardable: Boolean get() = !(concept == Concept.PIN && detail == PIN_RECOGNITION)
 
 /** Fatos de um lance, sem texto: o redator (#6) transforma isto em fala. */
 data class MoveInsight(

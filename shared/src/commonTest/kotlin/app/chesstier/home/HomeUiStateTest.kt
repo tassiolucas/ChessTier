@@ -71,9 +71,26 @@ class HomeUiStateTest {
     fun `last game maps result from the player's colour and counts full moves`() {
         val pgn = "[Event \"x\"]\n[Result \"0-1\"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 0-1"
         val win = GameRecord(result = "0-1", userColor = "black", pgn = pgn)
-        assertEquals(LastGame(LastGameOutcome.Win, 3), HomeUiState.from(profile, JourneyProgress(), win).lastGame)
+        assertEquals(LastGame(LastGameOutcome.Win, 3, null), HomeUiState.from(profile, JourneyProgress(), win).lastGame)
         assertEquals(LastGameOutcome.Loss, HomeUiState.from(profile, JourneyProgress(), win.copy(userColor = "white")).lastGame?.outcome)
         assertEquals(LastGameOutcome.Draw, HomeUiState.from(profile, JourneyProgress(), win.copy(result = "1/2-1/2")).lastGame?.outcome)
+    }
+
+    @Test
+    fun `last game names the journey opponent when the record has one`() {
+        val record = GameRecord(result = "1-0", userColor = "white", pgn = "1. e4 e5 1-0", opponentId = "raffi")
+        assertEquals("Raffi", HomeUiState.from(profile, JourneyProgress(), record).lastGame?.opponentName)
+        assertNull(HomeUiState.from(profile, JourneyProgress(), record.copy(opponentId = "nobody")).lastGame?.opponentName)
+        assertNull(HomeUiState.from(profile, JourneyProgress(), record.copy(opponentId = null)).lastGame?.opponentName)
+    }
+
+    @Test
+    fun `saved game without the opponent field still loads`() {
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; encodeDefaults = true }
+        val old = json.decodeFromString(GameRecord.serializer(), """{"id":"a","result":"1-0","userColor":"white","pgn":"1. e4 1-0"}""")
+        assertNull(old.opponentId)
+        val roundTrip = json.decodeFromString(GameRecord.serializer(), json.encodeToString(GameRecord.serializer(), old.copy(opponentId = "sarah")))
+        assertEquals("sarah", roundTrip.opponentId)
     }
 
     @Test

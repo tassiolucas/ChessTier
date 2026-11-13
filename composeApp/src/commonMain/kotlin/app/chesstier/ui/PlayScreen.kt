@@ -1,27 +1,13 @@
 package app.chesstier.ui
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,27 +17,75 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.chesstier.TrainingFacade
 import app.chesstier.badge.BadgeEvent
-import app.chesstier.glossary.Glossary
 import app.chesstier.board.BoardPhase
+import app.chesstier.chess.BoardOrientation
 import app.chesstier.chess.ChessGame
-import app.chesstier.chess.Move
 import app.chesstier.chess.detectStartingOrientation
-import app.chesstier.engine.OPPONENT_ELO_MAX
-import app.chesstier.engine.PLAYER_ELO_MAX
-import app.chesstier.engine.opponentFor
+import app.chesstier.chess.rotatePlacement180
+import app.chesstier.coach.director.TeachMode
+import app.chesstier.glossary.Glossary
 import app.chesstier.game.GameOutcome
 import app.chesstier.game.PlayerColor
+import app.chesstier.journey.Roster
+import app.chesstier.match.HistoryCursor
+import app.chesstier.match.MatchPose
+import app.chesstier.match.MatchUiState
+import app.chesstier.match.placementAtPly
+import app.chesstier.resources.Res
+import app.chesstier.resources.match_review_moment
+import app.chesstier.resources.match_review_previous
+import app.chesstier.resources.match_review_next
+import app.chesstier.resources.match_review_close
+import app.chesstier.resources.match_review_open
+import app.chesstier.resources.match_tier_up_title
+import app.chesstier.resources.match_tier_up_body
+import app.chesstier.resources.match_continue
+import app.chesstier.resources.match_intro_title
+import app.chesstier.resources.match_intro_coach_comments
+import app.chesstier.resources.match_intro_menu
+import app.chesstier.resources.match_intro_good_luck
+import app.chesstier.resources.match_intro_start
+import app.chesstier.resources.match_game_over_title
+import app.chesstier.resources.match_menu_tab_game
+import app.chesstier.resources.match_menu_tab_coach
+import app.chesstier.resources.match_menu_tab_visual
+import app.chesstier.resources.match_menu_new_game
+import app.chesstier.resources.match_menu_default_device
+import app.chesstier.resources.match_menu_teach_title
+import app.chesstier.resources.match_menu_board_title
+import app.chesstier.resources.match_menu_coach_lines
+import app.chesstier.resources.match_menu_lessons
+import app.chesstier.resources.match_coach_history_title
+import app.chesstier.resources.match_teach_always
+import app.chesstier.resources.match_teach_blunders
+import app.chesstier.resources.match_teach_never
+import app.chesstier.resources.match_bubble_idle
+import app.chesstier.resources.match_bubble_thinking
+import app.chesstier.resources.match_menu_board_screen
+import app.chesstier.resources.match_menu_close
+import app.chesstier.resources.match_menu_connect
+import app.chesstier.resources.match_menu_connect_note
+import app.chesstier.resources.match_menu_disconnect
+import app.chesstier.resources.match_menu_hint
+import app.chesstier.resources.match_menu_takeback
+import app.chesstier.resources.match_menu_title
+import app.chesstier.resources.match_menu_voice_off
+import app.chesstier.resources.match_menu_voice_on
+import app.chesstier.resources.match_new_black
+import app.chesstier.resources.match_new_white
+import app.chesstier.resources.match_viewing_history
+import app.chesstier.ui.match.MatchContent
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+
+private const val CLOCK_POLL_MS = 250L
+private const val DEFAULT_CLOCK_MS = 600_000L
 
 @Composable
 fun PlayScreen(
@@ -59,37 +93,56 @@ fun PlayScreen(
     onConnectBoard: () -> Unit,
     showIntro: Boolean,
     onIntroDismissed: () -> Unit,
-    /** "Ver aula" no glossário: leva à aba Aulas (recebe o id da aula relacionada). */
-    onOpenLesson: (lessonId: String) -> Unit = {},
+    onBack: () -> Unit,
+    /** Opens the lessons library ("Aulas" in the menu, "Ver aula" in a glossary card). */
+    onOpenLessons: () -> Unit = {},
+    /** Floor opponent of this match; null falls back to the opponent of the current journey floor. */
+    opponentId: String? = null,
 ) {
     val feed by facade.coachFeed.collectAsState()
-    val prompt by facade.prompt.collectAsState()
     val placement by facade.placement.collectAsState()
     val userColor by facade.userColor.collectAsState()
     val highlight by facade.highlight.collectAsState()
     val gameOrientation by facade.orientation.collectAsState()
     val moves by facade.moves.collectAsState()
     val fen by facade.fen.collectAsState()
-    val link by facade.link.collectAsState()
-    val battery by facade.battery.collectAsState()
     val gameActive by facade.gameActive.collectAsState()
     val gameOver by facade.gameOver.collectAsState()
     val screenMode by facade.screenMode.collectAsState()
     val arrangeMarks by facade.arrangeMarks.collectAsState()
-    val speaking by facade.speaking.collectAsState()
     val teaching by facade.teaching.collectAsState()
     val review by facade.review.collectAsState()
     val lastReview by facade.lastReview.collectAsState()
+    val journey by facade.journey.collectAsState()
     val orientation = gameOrientation ?: placement?.let(::detectStartingOrientation)
     val scope = rememberCoroutineScope()
 
     var menuOpen by remember { mutableStateOf(false) }
+    var historyOpen by remember { mutableStateOf(false) }
     var glossaryTerm by remember { mutableStateOf<String?>(null) }
     var badge by remember { mutableStateOf<BadgeEvent?>(null) }
+    var storedCursor by remember { mutableStateOf(HistoryCursor()) }
+    // Aligned with the move list in the same composition: the effect below runs one frame late, and a stale
+    // cursor over a shorter list (new game, take back) made the move bar throw.
+    val cursor = storedCursor.withMoveCount(moves.size)
+    var whiteMs by remember { mutableStateOf(DEFAULT_CLOCK_MS) }
+    var blackMs by remember { mutableStateOf(DEFAULT_CLOCK_MS) }
     LaunchedEffect(facade) { facade.badges.collect { badge = it } }
+    LaunchedEffect(moves.size) { storedCursor = cursor }
+    LaunchedEffect(facade) {
+        while (true) {
+            whiteMs = facade.remainingMs(PlayerColor.WHITE) ?: DEFAULT_CLOCK_MS
+            blackMs = facade.remainingMs(PlayerColor.BLACK) ?: DEFAULT_CLOCK_MS
+            delay(CLOCK_POLL_MS)
+        }
+    }
 
-    // Abre Jogar com a última partida (ou a posição inicial, nunca vazio).
-    LaunchedEffect(Unit) { facade.restoreLastSession() }
+    // Opens with the last game (or the start position, never empty).
+    LaunchedEffect(Unit) {
+        facade.restoreLastSession()
+        // A challenge or proof starts its own game: the board must be playable without the menu.
+        facade.startMarkedGame(opponentId)
+    }
 
     val game = remember(fen) { fen?.let { runCatching { ChessGame.fromFen(it) }.getOrNull() } }
     val checkSquare = remember(game) {
@@ -99,12 +152,12 @@ fun PlayScreen(
         }
     }
 
-    // Partida na tela: segurar e arrastar, ou tocar na peça e depois no destino.
-    val interaction = remember(game, screenMode, gameActive, userColor) {
+    // Board interaction: only on the live position, on the player's turn (drag, or tap piece then target).
+    val interaction = remember(game, screenMode, gameActive, userColor, cursor.isLive) {
         val g = game
         val myTurn = g != null && userColor != null &&
             (g.sideToMove == 'w') == (userColor == PlayerColor.WHITE)
-        if (!screenMode || !gameActive || g == null || !myTurn) {
+        if (!cursor.isLive || !screenMode || !gameActive || g == null || !myTurn) {
             null
         } else {
             val legal = g.legalMoves()
@@ -119,49 +172,49 @@ fun PlayScreen(
         }
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Sua próxima ideia", style = MaterialTheme.typography.titleLarge)
-                    Text(if (gameActive) "Partida em andamento" else "Um lance de cada vez", style = MaterialTheme.typography.bodySmall)
-                }
-                SquareIconButton(LineIconKind.Menu, "Opções da partida", { menuOpen = true }, size = 48.dp)
-            }
-            BoardStatus(
-                connected = link.phase == BoardPhase.Connected,
-                text = when {
-                    facade.simulatorOnly -> "Tabuleiro na tela"
-                    link.phase == BoardPhase.Connected -> listOfNotNull(link.deviceName ?: "Chessnut Go", battery?.let { "${it.percent}%" }).joinToString(" · ")
-                    gameOver != null -> "Partida encerrada"
-                    screenMode -> "Jogando na tela"
-                    else -> link.message
-                },
-                onClick = { if (link.phase != BoardPhase.Connected) onConnectBoard() },
-            )
-            Spacer(Modifier.height(10.dp))
-            val rv = review
+    val opponent = Roster.byId(opponentId.orEmpty())
+        ?: Roster.all.firstOrNull { it.floor == journey.currentFloor }
+        ?: Roster.all.first()
+    val color = userColor ?: PlayerColor.WHITE
+    val rv = review
+    val state = MatchUiState.of(opponent.floor, opponent.name, color, gameActive, fen, whiteMs, blackMs, moves, reviewing = rv != null)
+    val history = remember(moves, cursor.viewed) {
+        cursor.viewed?.let { ply -> placementAtPly(moves, ply) }
+            ?.let { if (orientation == BoardOrientation.Rotated) rotatePlacement180(it) else it }
+    }
+    // Marked terms ([[term]]) stay in the text: the bubble underlines them and opens the glossary.
+    val spoken = feed.firstOrNull()
+    val bubble = when {
+        !cursor.isLive -> stringResource(Res.string.match_viewing_history)
+        spoken != null -> spoken
+        state.pose == MatchPose.Thinking -> stringResource(Res.string.match_bubble_thinking)
+        else -> stringResource(Res.string.match_bubble_idle)
+    }
+
+    MatchContent(
+        state = state,
+        bubblePages = listOf(bubble),
+        cursor = cursor,
+        gameOver = gameOver != null,
+        onBack = onBack,
+        onMenu = { menuOpen = true },
+        onNavigate = { ply -> storedCursor = cursor.navigateTo(ply) },
+        onTermClick = { glossaryTerm = it },
+        onBubbleTap = { historyOpen = true },
+        aboveBoard = {
             if (rv != null) {
-                // Revisão: navega pelos lances-chave (somente leitura).
+                // Review: walks the key moments (read only).
                 Text(
-                    "Lance-chave ${rv.index + 1} de ${rv.review.moments.size}: ${rv.moment.label}",
+                    stringResource(Res.string.match_review_moment, rv.index + 1, rv.review.moments.size, rv.moment.label),
                     style = MaterialTheme.typography.labelMedium.copy(color = ChessTier.colors.support),
                 )
-                Spacer(Modifier.height(6.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PaperButton("Anterior", { facade.reviewStep(-1) }, Modifier.weight(1f), enabled = rv.hasPrevious)
-                    PaperButton("Próximo", { facade.reviewStep(1) }, Modifier.weight(1f), primary = true, enabled = rv.hasNext)
-                    PaperButton("Fechar", { facade.closeReview() }, Modifier.weight(1f))
+                    PaperButton(stringResource(Res.string.match_review_previous), { facade.reviewStep(-1) }, Modifier.weight(1f), enabled = rv.hasPrevious)
+                    PaperButton(stringResource(Res.string.match_review_next), { facade.reviewStep(1) }, Modifier.weight(1f), primary = true, enabled = rv.hasNext)
+                    PaperButton(stringResource(Res.string.match_review_close), { facade.closeReview() }, Modifier.weight(1f))
                 }
-                Spacer(Modifier.height(8.dp))
             } else if (!gameActive && teaching == null && lastReview?.moments?.isNotEmpty() == true) {
-                PaperButton(
-                    "Rever com ${LocalCoach.current.withArticle}",
-                    { facade.openReview() },
-                    Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(8.dp))
+                PaperButton(stringResource(Res.string.match_review_open, LocalCoach.current.withArticle), { facade.openReview() }, Modifier.fillMaxWidth())
             }
             teaching?.let { moment ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -174,258 +227,193 @@ fun PlayScreen(
                         )
                     }
                 }
-                Spacer(Modifier.height(8.dp))
             }
-            gameOver?.let { outcome ->
-                GameOverBar(outcome, onNewGame = { color -> scope.launch { facade.startGame(color) } })
-                Spacer(Modifier.height(10.dp))
-            }
-            Box(Modifier.fillMaxWidth()) {
-                ChessBoardView(
-                    placement = rv?.placement?.let { p ->
-                        if (orientation == app.chesstier.chess.BoardOrientation.Rotated) app.chesstier.chess.rotatePlacement180(p) else p
-                    } ?: placement,
-                    userColor = rv?.userColor ?: userColor,
-                    orientation = orientation,
-                    highlight = if (rv != null) null else highlight,
-                    checkSquare = checkSquare,
-                    interaction = if (teaching == null && rv == null) interaction else null,
-                    arrows = rv?.arrows ?: teaching?.arrows.orEmpty(),
-                    arrangeMarks = if (rv == null) arrangeMarks else emptySet(),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                // Selo de conceito por cima do tabuleiro; não captura toques.
-                ConceptBadgeOverlay(
-                    event = badge,
-                    flip = userColor == PlayerColor.BLACK,
-                    modifier = Modifier.matchParentSize(),
-                    onFinished = { badge = null },
-                )
-            }
-            Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PaperButton("Pedir dica", { scope.launch { facade.requestHint() } }, Modifier.weight(1f), enabled = teaching == null)
-                PaperButton("Voltar lance", { scope.launch { facade.takeBack() } }, Modifier.weight(1f), enabled = teaching == null)
-                SquareIconButton(LineIconKind.Play, "Nova partida", { menuOpen = true }, size = 48.dp, enabled = teaching == null)
-            }
-            Spacer(Modifier.height(14.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("COM ${LocalCoach.current.name.uppercase()}", style = MaterialTheme.typography.labelSmall.copy(color = ChessTier.colors.accent))
-                if (speaking) Text("Falando", style = MaterialTheme.typography.labelSmall)
-            }
-            CoachFeed(feed, Modifier.fillMaxWidth().height(160.dp), onTermClick = { glossaryTerm = it })
-            Spacer(Modifier.height(12.dp))
+            gameOver?.let { outcome -> GameOverBar(outcome, onNewGame = { c -> scope.launch { facade.startGame(c, opponentId) } }) }
+        },
+    ) {
+        Box(Modifier.fillMaxWidth()) {
+            ChessBoardView(
+                placement = rv?.placement?.let { p -> if (orientation == BoardOrientation.Rotated) rotatePlacement180(p) else p }
+                    ?: history ?: placement,
+                userColor = rv?.userColor ?: userColor,
+                orientation = orientation,
+                highlight = if (rv != null || !cursor.isLive) null else highlight,
+                checkSquare = if (cursor.isLive) checkSquare else null,
+                interaction = if (teaching == null && rv == null) interaction else null,
+                arrows = rv?.arrows ?: teaching?.arrows.orEmpty(),
+                arrangeMarks = if (rv == null) arrangeMarks else emptySet(),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            // Concept seal over the board; does not capture touches.
+            ConceptBadgeOverlay(
+                event = badge,
+                flip = userColor == PlayerColor.BLACK,
+                modifier = Modifier.matchParentSize(),
+                onFinished = { badge = null },
+            )
         }
     }
 
     val tierUp by facade.tierUp.collectAsState()
     tierUp?.let { tier ->
-        // Comemoração do tier novo no fim da partida.
-        PaperDialog(title = "Novo nível!", onDismiss = { facade.dismissTierUp() }) {
+        PaperDialog(title = stringResource(Res.string.match_tier_up_title), onDismiss = { facade.dismissTierUp() }) {
             Text(tier.title, style = MaterialTheme.typography.displaySmall.copy(color = ChessTier.colors.accent))
             Text(
-                "Seus conhecimentos dominados levaram você ao nível ${tier.title}. Veja a árvore em Treinar.",
+                stringResource(Res.string.match_tier_up_body, tier.title),
                 style = MaterialTheme.typography.bodyLarge,
             )
-            PaperButton("Continuar", { facade.dismissTierUp() }, Modifier.fillMaxWidth(), primary = true)
-        }
-    }
-
-    glossaryTerm?.let { term ->
-        Glossary.find(term)?.let { entry ->
-            GlossaryCard(
-                entry = entry,
-                onDismiss = { glossaryTerm = null },
-                onOpenLesson = { glossaryTerm = null; onOpenLesson(it) },
-            )
+            PaperButton(stringResource(Res.string.match_continue), { facade.dismissTierUp() }, Modifier.fillMaxWidth(), primary = true)
         }
     }
     if (menuOpen) {
         GameMenu(
             facade = facade,
             scope = scope,
+            inGame = gameActive && teaching == null,
             onConnectBoard = onConnectBoard,
+            opponentId = opponentId,
+            onCoachLines = { historyOpen = true },
+            onLessons = onOpenLessons,
             onDismiss = { menuOpen = false },
         )
     }
+    glossaryTerm?.let { term ->
+        Glossary.find(term)?.let { entry ->
+            GlossaryCard(
+                entry = entry,
+                onDismiss = { glossaryTerm = null },
+                onOpenLesson = { glossaryTerm = null; onOpenLessons() },
+            )
+        }
+    }
+    if (historyOpen) {
+        PaperDialog(title = stringResource(Res.string.match_coach_history_title), onDismiss = { historyOpen = false }) {
+            CoachFeed(feed, Modifier.fillMaxWidth().height(320.dp), onTermClick = { historyOpen = false; glossaryTerm = it })
+            PaperButton(stringResource(Res.string.match_menu_close), { historyOpen = false }, Modifier.fillMaxWidth())
+        }
+    }
     if (showIntro) {
-        PaperDialog(title = "Primeira partida", onDismiss = onIntroDismissed) {
+        PaperDialog(title = stringResource(Res.string.match_intro_title), onDismiss = onIntroDismissed) {
             Text(
-                "${LocalCoach.current.withArticleCap} comenta cada lance enquanto você joga no Chessnut Go.",
+                stringResource(Res.string.match_intro_coach_comments, LocalCoach.current.withArticleCap),
                 style = MaterialTheme.typography.bodyLarge,
             )
             Text(
-                "Embaixo do retrato ficam os botões de dica, voltar lance e menu. No menu você escolhe a cor, " +
-                    "o nível do oponente e conecta o tabuleiro. As abas embaixo levam ao Início, ao Treino e às Aulas.",
+                stringResource(Res.string.match_intro_menu),
                 style = MaterialTheme.typography.bodyLarge,
             )
-            Text("Bom jogo.", style = MaterialTheme.typography.bodyLarge)
-            PaperButton("Começar", onIntroDismissed, Modifier.fillMaxWidth(), primary = true)
+            Text(stringResource(Res.string.match_intro_good_luck), style = MaterialTheme.typography.bodyLarge)
+            PaperButton(stringResource(Res.string.match_intro_start), onIntroDismissed, Modifier.fillMaxWidth(), primary = true)
         }
     }
 }
 
-/** Fim de partida à mostra: o resultado e a escolha de cor para a próxima, logo acima do tabuleiro. */
+/** Game end on display: the result and the color choice for the next game, right above the board. */
 @Composable
 private fun GameOverBar(outcome: GameOutcome, onNewGame: (PlayerColor) -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
-            listOfNotNull("Partida encerrada", outcome.result, outcome.reason).joinToString(" · "),
+            listOfNotNull(stringResource(Res.string.match_game_over_title), outcome.result, outcome.reason).joinToString(" · "),
             style = MaterialTheme.typography.titleMedium,
         )
-        NewGameButtons("Nova de brancas", "Nova de pretas", onNewGame)
+        NewGameButtons(onNewGame)
     }
 }
 
-/** "De brancas" / "De pretas": a mesma escolha no menu e no fim de partida. */
 @Composable
-private fun NewGameButtons(
-    whiteLabel: String = "De brancas",
-    blackLabel: String = "De pretas",
-    onNewGame: (PlayerColor) -> Unit,
-) {
+private fun NewGameButtons(onNewGame: (PlayerColor) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        PaperButton(whiteLabel, { onNewGame(PlayerColor.WHITE) }, Modifier.weight(1f), primary = true)
-        PaperButton(blackLabel, { onNewGame(PlayerColor.BLACK) }, Modifier.weight(1f), primary = true)
+        PaperButton(stringResource(Res.string.match_new_white), { onNewGame(PlayerColor.WHITE) }, Modifier.weight(1f), primary = true)
+        PaperButton(stringResource(Res.string.match_new_black), { onNewGame(PlayerColor.BLACK) }, Modifier.weight(1f), primary = true)
     }
 }
 
-@Composable
-private fun BoardStatus(connected: Boolean, text: String, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        StatusDot(if (connected) ChessTier.colors.accent else ChessTier.colors.accent)
-        Spacer(Modifier.width(6.dp))
-        Text(
-            text,
-            style = MaterialTheme.typography.labelMedium.copy(color = ChessTier.colors.support),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.then(
-                if (!connected) Modifier.clickable(onClick = onClick) else Modifier,
-            ),
-        )
-    }
-}
-
-/** Lista de lances numa linha rolável: "1. e4 e5 2. Nf3 …". */
-@Composable
-private fun MoveStrip(moves: List<String>) {
-    val scroll = rememberScrollState()
-    LaunchedEffect(moves.size) { scroll.animateScrollTo(scroll.maxValue) }
-    val text = buildString {
-        moves.forEachIndexed { i, san ->
-            if (i % 2 == 0) append("${i / 2 + 1}. ")
-            append(san).append("  ")
-        }
-    }.ifBlank { " " }
-    Row(Modifier.fillMaxWidth().horizontalScroll(scroll)) {
-        Text(text, style = MaterialTheme.typography.labelMedium.copy(color = ChessTier.colors.ink), maxLines = 1)
-    }
-}
-
+/** The "⋯" menu: everything that left the match screen (new game, hint, take back, Chessnut, voice, coach, style). */
 @Composable
 private fun GameMenu(
     facade: TrainingFacade,
     scope: kotlinx.coroutines.CoroutineScope,
+    inGame: Boolean,
     onConnectBoard: () -> Unit,
+    opponentId: String?,
+    onCoachLines: () -> Unit,
+    onLessons: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val profile by facade.profile.collectAsState()
     val link by facade.link.collectAsState()
     var section by remember { mutableStateOf(0) }
-    PaperDialog(title = "Seu jogo", onDismiss = onDismiss) {
+    PaperDialog(title = stringResource(Res.string.match_menu_title), onDismiss = onDismiss) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("Partida", "Coach", "Visual").forEachIndexed { index, label ->
-                PaperButton(label, { section = index }, Modifier.weight(1f), primary = section == index)
+            listOf(Res.string.match_menu_tab_game, Res.string.match_menu_tab_coach, Res.string.match_menu_tab_visual).forEachIndexed { index, label ->
+                PaperButton(stringResource(label), { section = index }, Modifier.weight(1f), primary = section == index)
             }
         }
         if (section == 0) {
-        Text("Nova partida", style = MaterialTheme.typography.titleMedium)
-        NewGameButtons { color -> onDismiss(); scope.launch { facade.startGame(color) } }
-        EloSlider("Seu Elo", profile.estimatedRating, 0, PLAYER_ELO_MAX) {
-            scope.launch { facade.setPlayerElo(it) }
-        }
-        EloSlider("Oponente", profile.engineElo, 0, OPPONENT_ELO_MAX, captionFor = { opponentFor(it).caption }) {
-            scope.launch { facade.setOpponentElo(it) }
-        }
+            Text(stringResource(Res.string.match_menu_new_game), style = MaterialTheme.typography.titleMedium)
+            NewGameButtons { color -> onDismiss(); scope.launch { facade.startGame(color, opponentId) } }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PaperButton(stringResource(Res.string.match_menu_hint), { onDismiss(); scope.launch { facade.requestHint() } }, Modifier.weight(1f), enabled = inGame)
+                PaperButton(stringResource(Res.string.match_menu_takeback), { onDismiss(); scope.launch { facade.takeBack() } }, Modifier.weight(1f), enabled = inGame)
+            }
+            Text(
+                if (facade.simulatorOnly) stringResource(Res.string.match_menu_board_screen)
+                else listOfNotNull(link.deviceName ?: stringResource(Res.string.match_menu_default_device), link.message).joinToString(" · "),
+                style = MaterialTheme.typography.labelMedium.copy(color = ChessTier.colors.support),
+            )
+            if (!facade.simulatorOnly) {
+                if (link.phase == BoardPhase.Connected) {
+                    PaperButton(stringResource(Res.string.match_menu_disconnect), { scope.launch { facade.disconnectBoard() } }, Modifier.fillMaxWidth())
+                } else {
+                    PaperButton(stringResource(Res.string.match_menu_connect), { onDismiss(); onConnectBoard() }, Modifier.fillMaxWidth())
+                    Text(stringResource(Res.string.match_menu_connect_note), style = MaterialTheme.typography.bodySmall)
+                }
+            }
         }
         if (section == 1) {
-        Text("Quando comentar meus erros", style = MaterialTheme.typography.titleMedium)
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (mode in app.chesstier.coach.director.TeachMode.entries) {
-                PaperButton(
-                    mode.label,
-                    { scope.launch { facade.setTeachMode(mode) } },
-                    Modifier.fillMaxWidth(),
-                    primary = mode.id == profile.teachMode,
-                )
+            Text(stringResource(Res.string.match_menu_teach_title), style = MaterialTheme.typography.titleMedium)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (mode in TeachMode.entries) {
+                    PaperButton(
+                        stringResource(teachModeLabel(mode)),
+                        { scope.launch { facade.setTeachMode(mode) } },
+                        Modifier.fillMaxWidth(),
+                        primary = mode.id == profile.teachMode,
+                    )
+                }
             }
-        }
-        Spacer(Modifier.height(8.dp))
-        Text("Voz do coach", style = MaterialTheme.typography.titleMedium)
-        PaperButton(
-            if (profile.voiceMuted) "Voz desligada: ligar" else "Voz ligada: desligar",
-            { scope.launch { facade.setMuted(!profile.voiceMuted) } },
-            Modifier.fillMaxWidth(),
-            primary = !profile.voiceMuted,
-        )
+            Spacer(Modifier.height(8.dp))
+            PaperButton(
+                stringResource(if (profile.voiceMuted) Res.string.match_menu_voice_off else Res.string.match_menu_voice_on),
+                { scope.launch { facade.setMuted(!profile.voiceMuted) } },
+                Modifier.fillMaxWidth(),
+                primary = !profile.voiceMuted,
+            )
         }
         if (section == 2) {
-        Text("Tabuleiro e peças", style = MaterialTheme.typography.titleMedium)
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (st in ChessStyles.all) {
-                PaperButton(
-                    st.name,
-                    { scope.launch { facade.setBoardStyle(st.id) } },
-                    Modifier.fillMaxWidth(),
-                    primary = st.id == profile.boardStyle,
-                )
+            Text(stringResource(Res.string.match_menu_board_title), style = MaterialTheme.typography.titleMedium)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (st in ChessStyles.all) {
+                    PaperButton(
+                        st.name,
+                        { scope.launch { facade.setBoardStyle(st.id) } },
+                        Modifier.fillMaxWidth(),
+                        primary = st.id == profile.boardStyle,
+                    )
+                }
             }
         }
+        if (section == 1) {
+            PaperButton(stringResource(Res.string.match_menu_coach_lines), { onDismiss(); onCoachLines() }, Modifier.fillMaxWidth())
         }
-        if (section == 0 && !facade.simulatorOnly) {
-            if (link.phase == BoardPhase.Connected) {
-                PaperButton("Desconectar tabuleiro", {
-                    scope.launch { facade.disconnectBoard() }
-                }, Modifier.fillMaxWidth())
-            } else {
-                PaperButton("Conectar Chessnut Go", { onDismiss(); onConnectBoard() }, Modifier.fillMaxWidth())
-                Text("Feche o app oficial do Chessnut: o tabuleiro aceita uma conexão por vez.", style = MaterialTheme.typography.bodySmall)
-            }
-        }
-        PaperButton("Fechar", onDismiss, Modifier.fillMaxWidth())
+        PaperButton(stringResource(Res.string.match_menu_lessons), { onDismiss(); onLessons() }, Modifier.fillMaxWidth())
+        PaperButton(stringResource(Res.string.match_menu_close), onDismiss, Modifier.fillMaxWidth())
     }
 }
 
-@Composable
-private fun EloSlider(
-    label: String,
-    value: Int,
-    min: Int,
-    max: Int,
-    captionFor: ((Int) -> String)? = null,
-    onCommit: (Int) -> Unit,
-) {
-    var sliding by remember(value) { mutableStateOf(value.toFloat()) }
-    Column {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(label, style = MaterialTheme.typography.bodyMedium)
-            Text("${sliding.toInt()}", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
-        }
-        Slider(
-            value = sliding,
-            onValueChange = { sliding = it },
-            onValueChangeFinished = { onCommit(sliding.toInt()) },
-            valueRange = min.toFloat()..max.toFloat(),
-            colors = SliderDefaults.colors(
-                thumbColor = ChessTier.colors.accent,
-                activeTrackColor = ChessTier.colors.accent,
-                inactiveTrackColor = ChessTier.colors.line,
-            ),
-        )
-        captionFor?.let { Text(it(sliding.toInt()), style = MaterialTheme.typography.bodySmall) }
-    }
+/** Display label of a teach mode; the shared enum keeps only ids. */
+internal fun teachModeLabel(mode: TeachMode): StringResource = when (mode) {
+    TeachMode.ALWAYS -> Res.string.match_teach_always
+    TeachMode.BLUNDERS -> Res.string.match_teach_blunders
+    TeachMode.NEVER -> Res.string.match_teach_never
 }

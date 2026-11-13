@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -20,7 +19,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import app.chesstier.coach.writer.ParsedSpeech
+import app.chesstier.coach.writer.TermSpan
+import app.chesstier.coach.writer.parseTermMarks
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.HAIRLINE_WIDTH
 import app.chesstier.ui.hairline
@@ -36,6 +47,16 @@ private val TAIL_Y = 20.dp
 @Composable
 fun SpeechBubble(
     text: String,
+    hasMore: Boolean,
+    modifier: Modifier = Modifier,
+    tailSide: TailSide = TailSide.Start,
+    onTap: () -> Unit = {},
+) = SpeechBubble(AnnotatedString(text), hasMore, modifier, tailSide, onTap)
+
+/** Same bubble with styled text (clickable glossary terms). */
+@Composable
+fun SpeechBubble(
+    text: AnnotatedString,
     hasMore: Boolean,
     modifier: Modifier = Modifier,
     tailSide: TailSide = TailSide.Start,
@@ -71,15 +92,26 @@ fun SpeechBubble(
     }
 }
 
-/** Bubble that types [pages] over time; tap completes the page, a second tap advances. */
+/** The marked terms that are already (at least partly) typed after [revealed] characters, clipped to what is visible. */
+internal fun visibleTermSpans(parsed: ParsedSpeech, revealed: Int): List<TermSpan> =
+    parsed.spans.filter { it.start < revealed }.map { it.copy(end = minOf(it.end, revealed)) }
+
+/**
+ * Bubble that types [pages] over time; tap completes the page, a second tap advances.
+ * Pages may carry `[[term]]` marks: they are underlined and, with [onTermClick], open the glossary.
+ * Once everything is typed, a tap calls [onFinishedTap].
+ */
 @Composable
 fun TypingSpeechBubble(
     pages: List<String>,
     modifier: Modifier = Modifier,
     tailSide: TailSide = TailSide.Start,
     charsPerSecond: Int = TypewriterState.DEFAULT_CHARS_PER_SECOND,
+    onTermClick: ((String) -> Unit)? = null,
+    onFinishedTap: () -> Unit = {},
 ) {
-    var state by remember(pages) { mutableStateOf(TypewriterState(pages)) }
+    val parsed = remember(pages) { pages.map(::parseTermMarks) }
+    var state by remember(pages) { mutableStateOf(TypewriterState(parsed.map { it.plain })) }
     LaunchedEffect(pages, charsPerSecond) {
         var last = 0L
         while (true) {
@@ -89,5 +121,19 @@ fun TypingSpeechBubble(
             }
         }
     }
-    SpeechBubble(state.visibleText, state.hasMore, modifier, tailSide, onTap = { state = state.tap() })
+    val linkStyle = TextLinkStyles(
+        SpanStyle(color = ChessTier.colors.accent, textDecoration = TextDecoration.Underline, fontWeight = FontWeight.Medium),
+    )
+    val handler by rememberUpdatedState(onTermClick)
+    val text = buildAnnotatedString {
+        append(state.visibleText)
+        for (span in visibleTermSpans(parsed[state.page], state.revealedChars)) {
+            if (handler != null) {
+                addLink(LinkAnnotation.Clickable(span.term, linkStyle) { handler?.invoke(span.term) }, span.start, span.end)
+            } else {
+                addStyle(linkStyle.style!!, span.start, span.end)
+            }
+        }
+    }
+    SpeechBubble(text, state.hasMore, modifier, tailSide, onTap = { if (state.isFinished) onFinishedTap() else state = state.tap() })
 }
