@@ -537,9 +537,8 @@ class TrainingFacade(
         _badgeEarned.value = null
     }
 
-    private suspend fun settleChallenge(score: Double?, ratingBeforeGame: Int) {
-        val floor = challengeFloor ?: return
-        challengeFloor = null
+    private suspend fun settleChallenge(floor: Int?, score: Double?, ratingBeforeGame: Int) {
+        if (floor == null) return
         if (score == null) return
         val resolution = app.chesstier.badge.resolveChallenge(_journey.value, floor, score, ratingBeforeGame) ?: return
         progress.saveJourney(resolution.journey)
@@ -1168,6 +1167,11 @@ class TrainingFacade(
                 _prompt.value = "Fim de partida: $result${if (reason.isNotEmpty()) " ($reason)" else ""}."
                 say(_prompt.value, SpeechPriority.HIGH)
                 speak(director.onGameOver(app.chesstier.data.playerScore(result, userColor.name.lowercase()), reason))
+                // Marks are taken here, before any wait: leaving the screen while the analysis runs cannot drop them.
+                val settledFloor = challengeFloor
+                val proofOpponent = proofOpponentId
+                challengeFloor = null
+                proofOpponentId = null
                 _gameActive.value = false
                 // A análise é assíncrona: espera as dos lances da partida antes de gravar e revisar.
                 awaitAnalyses(GAME_OVER_ANALYSIS_TIMEOUT_MS)
@@ -1188,8 +1192,6 @@ class TrainingFacade(
                 say(review)
                 // A challenge replaces the regular Elo update: it is computed over the rating before this game.
                 val ratingBeforeGame = _profile.value.estimatedRating
-                val proofOpponent = proofOpponentId
-                proofOpponentId = null
                 progress.addGame(
                     GameRecord(
                         id = "${currentTimeMillis()}-${random.nextInt(0, 1_000_000)}",
@@ -1232,7 +1234,7 @@ class TrainingFacade(
                 }
                 _profile.value = progress.getProfile()
                 _recentGames.value = progress.recentGames(20)
-                settleChallenge(score, ratingBeforeGame)
+                settleChallenge(settledFloor, score, ratingBeforeGame)
                 // Any finished game completes the proof (a result, not a win, is what the lesson asks for).
                 if (proofOpponent != null && score != null) completeLessonPosition(proofOpponent)
             }

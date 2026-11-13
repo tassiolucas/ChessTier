@@ -26,6 +26,8 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 
 private class ScriptedEngine(vararg replies: String) : ChessEngine {
@@ -264,6 +266,20 @@ class LessonExecutorTest {
     }
 
     @Test
+    fun leavingTheMatchDuringTheGameOverAnalysisStillCompletesTheProofWithoutRating() = runTest {
+        val (facade, repo) = openFacade(512, SlowAnalysisEngine("f7f6", "g7g5"))
+        facade.beginProof("sarah")
+        val playing = launch { facade.playUserWin() }
+        runCurrent()
+        assertTrue(facade.gameOver.value != null, "game over reached, analysis still pending")
+        facade.leaveMatch()
+        playing.join()
+        assertEquals(FloorProgress.ChallengeOpen(5), facade.journey.value.floor(1))
+        assertEquals(512, repo.getProfile().estimatedRating)
+        assertEquals(0, repo.getProfile().gamesPlayed)
+    }
+
+    @Test
     fun trainingProgressIsSavedTogetherAndJourneyFirst() = runTest {
         val store = FailingOnKeyStore(InMemoryKeyValueStore())
         val repo = LocalProgressRepository(store)
@@ -301,4 +317,14 @@ private class FailingOnKeyStore(private val inner: KeyValueStore) : KeyValueStor
         if (failOn?.let { key.contains(it) } == true) error("disk full")
         inner.putString(key, value)
     }
+}
+
+/** Replies like the scripted engine but never finishes analysing: game_over keeps waiting for the analysis. */
+private class SlowAnalysisEngine(vararg replies: String) : ChessEngine {
+    private val queue = ArrayDeque(replies.toList())
+    override suspend fun start(settings: EngineSettings) {}
+    override suspend fun stop() {}
+    override suspend fun bestMove(game: ChessGame): Move =
+        queue.removeFirstOrNull()?.let { Move.fromUci(it) } ?: game.legalMoves().first()
+    override suspend fun analyse(game: ChessGame, depth: Int): EngineAnalysis = kotlinx.coroutines.awaitCancellation()
 }
