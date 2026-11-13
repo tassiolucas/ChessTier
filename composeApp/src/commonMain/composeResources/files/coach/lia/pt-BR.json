@@ -994,6 +994,27 @@
         "@warm Calma, {nome}. Aqui {best} para {best_casa} {reason}.",
         "Compare: {best} para {best_casa} {reason}; o seu lance não."
       ],
+      "PLAYER_ONE": [
+        "Esse lance {why}.",
+        "Gostei: ele {why}.",
+        "Bom lance, {nome}: ele {why}.",
+        "@warm Isso é xadrez com ideia: o lance {why}."
+      ],
+      "PLAYER_TWO": [
+        "Dois motivos para gostar: o lance {why}.",
+        "Esse lance faz duas coisas ao mesmo tempo: ele {why}.",
+        "Muito bem, {nome}: o lance {why}."
+      ],
+      "OPPONENT_ONE": [
+        "Repare no lance dele: ele {why}.",
+        "O adversário jogou com ideia: o lance dele {why}.",
+        "Repare, {nome}: o lance dele {why}."
+      ],
+      "OPPONENT_TWO": [
+        "O lance dele faz duas coisas: ele {why}.",
+        "Olha o que o adversário fez: o lance {why}.",
+        "Veja só, {nome}: o lance dele {why}."
+      ],
       "_": [
         "Esse lance dá ao adversário uma resposta forte.",
         "Tinha uma ideia melhor nessa posição, {nome}.",

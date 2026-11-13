@@ -47,6 +47,8 @@ data class UtteranceSpec(
     val facts: Map<String, String> = emptyMap(),
     /** A razão escolhida para falar (#61); preenche `{reply}`, `{target}`, `{best}` e `{reason}`. */
     val why: app.chesstier.coach.explain.MoveExplanation? = null,
+    /** A 2ª razão quando a fala leva duas que se completam (#83); preenche `{why}` junto com [why]. */
+    val extraWhy: app.chesstier.coach.explain.MoveExplanation.Positive? = null,
 )
 
 /** Regras ajustáveis do diretor. */
@@ -203,6 +205,8 @@ class CoachDirector(
             openingNamed = it.detail
             return spec(Intent.NAME_OPENING, i, it, Tone.NEUTRAL, 60)
         }
+        // O porquê do lance (#83) ocupa o lugar da explicação do conceito: diz o que o lance faz, não só como se chama.
+        reasonsSpec(i, explainable(i), 55)?.let { return it }
         // Conceito ainda pouco explicado.
         explainable(i)?.let { return spec(Intent.EXPLAIN_CONCEPT, i, it, Tone.NEUTRAL, 50) }
         // Rotina: às vezes um elogio genérico, às vezes uma frase de personalidade, às vezes nada.
@@ -244,12 +248,22 @@ class CoachDirector(
             return fresh(spec(Intent.OPPONENT_SLIP, i, focus, if (voice.humor >= 0.4f) Tone.PLAYFUL else Tone.NEUTRAL, 70))
         }
         tactical(i)?.let { return spec(Intent.OPPONENT_THREAT, i, it, Tone.PLAYFUL, 75) }
+        reasonsSpec(i, explainable(i, includeExplained = true), 45)?.let { return it }
         explainable(i, includeExplained = true)?.let { return spec(Intent.OPPONENT_INTENT, i, it, Tone.NEUTRAL, 40) }
         if (random.nextFloat() < voice.humor / 4) return fresh(spec(Intent.BANTER, i, null, Tone.PLAYFUL, 20))
         return null
     }
 
     // ---------- Apoio ----------
+
+    /** Fala com a razão do lance (1 ou 2 razões que se completam), ou null se o lance não tem razão para dizer. */
+    private fun reasonsSpec(i: MoveInsight, focus: ConceptHit?, priority: Int): UtteranceSpec? {
+        val reasons = i.explanations.filterIsInstance<app.chesstier.coach.explain.MoveExplanation.Positive>()
+        val first = reasons.firstOrNull() ?: return null
+        // Ameaça sempre merece fala; as demais razões só entram onde o diretor já explicaria o conceito.
+        if (focus == null && first !is app.chesstier.coach.explain.MoveExplanation.Threatens) return null
+        return spec(Intent.EXPLAIN_WHY, i, focus, Tone.NEUTRAL, priority).copy(why = first, extraWhy = reasons.getOrNull(1))
+    }
 
     private fun tactical(i: MoveInsight): ConceptHit? = i.concepts.firstOrNull {
         it.concept.category == Concept.Category.TACTIC && it.concept != Concept.HANGS_PIECE && it.rewardable && available(it.concept, i.ply)
