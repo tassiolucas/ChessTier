@@ -27,6 +27,12 @@ sealed interface Destination {
         override val key = "training:$opponentId"
     }
 
+    /** Plays the exercise positions of one lesson of [opponentId]'s floor. */
+    data class Lesson(val opponentId: String, val lessonId: String) : FullScreen {
+        init { require(opponentId.isNotBlank() && lessonId.isNotBlank()) { "ids must not be blank" } }
+        override val key = "lesson:$opponentId:$lessonId"
+    }
+
     /** Provisional full screen for the existing lessons library, reachable from the match. */
     data object Lessons : FullScreen { override val key = "lessons" }
 
@@ -50,12 +56,19 @@ sealed interface Destination {
             }
         }
 
+        private fun parseLesson(key: String): Lesson? {
+            val parts = key.removePrefix("lesson:").split(":")
+            if (parts.size != 2 || parts.any { it.isBlank() }) return null
+            return Lesson(parts[0], parts[1])
+        }
+
         /** Inverse of [key]; null for anything unknown or malformed (saved state from another version). */
         fun fromKey(key: String): Destination? = when {
             key == "match" -> Match()
             key.startsWith("match:") -> key.removePrefix("match:").takeIf { it.isNotBlank() }?.let(::Match)
             key.startsWith("intro:") -> parseIntro(key)
             key.startsWith("training:") -> key.removePrefix("training:").takeIf { it.isNotBlank() }?.let(::Training)
+            key.startsWith("lesson:") -> parseLesson(key)
             key == "lessons" -> Lessons
             key == "badge-earned" -> BadgeEarned
             else -> tabs.firstOrNull { it.key == key }
