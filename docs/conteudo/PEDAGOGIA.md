@@ -16,11 +16,11 @@ Issues: #59, #64.
 
 ## 4. Prática espaçada
 O que o aluno errou volta depois de 1 dia, 3 dias, 1 semana. Acertou: o intervalo cresce. Errou: volta ao começo.
-Issues: #65.
+Issues: #66 (sessões por tema com repetição espaçada).
 
 ## 5. Refazer o momento crítico
 Ao fim de uma partida, o tutor leva o aluno ao lance em que a avaliação virou e pede para jogar de novo daquela posição.
-Issues: #66.
+Issues: #64 ("sente no meu lugar").
 
 ## 6. Rotina de pensamento
 Antes de cada lance: **xeques, capturas, ameaças, e o que ele quer?** O tutor lembra a rotina, sem impor, e a usa nas perguntas do princípio 1.
