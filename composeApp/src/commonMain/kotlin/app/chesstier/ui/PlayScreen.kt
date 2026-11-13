@@ -152,6 +152,10 @@ fun PlayScreen(
         }
     }
 
+    val promotion = remember { PromotionFlow() }
+    // A new position (or a turn that is no longer ours) closes a stale picker.
+    LaunchedEffect(fen) { promotion.cancel() }
+
     // Board interaction: only on the live position, on the player's turn (drag, or tap piece then target).
     val interaction = remember(game, screenMode, gameActive, userColor, cursor.isLive) {
         val g = game
@@ -165,8 +169,13 @@ fun PlayScreen(
                 canPick = { sq -> legal.any { it.from == sq } },
                 targetsFrom = { sq -> legal.filter { it.from == sq }.map { it.to }.toSet() },
                 onMove = { from, to ->
-                    val move = legal.firstOrNull { it.from == from && it.to == to && (it.promotion == null || it.promotion == 'q') }
-                    if (move != null) scope.launch { facade.simulateUci(move.uci()) }
+                    val choices = g.promotionChoices(from, to)
+                    if (choices.isNotEmpty()) {
+                        promotion.begin(PromotionRequest(from, to, choices, white = g.sideToMove == 'w'))
+                    } else {
+                        legal.firstOrNull { it.from == from && it.to == to }
+                            ?.let { move -> scope.launch { facade.simulateUci(move.uci()) } }
+                    }
                 },
             )
         }
@@ -244,6 +253,15 @@ fun PlayScreen(
                 arrangeMarks = if (rv == null) arrangeMarks else emptySet(),
                 modifier = Modifier.fillMaxWidth(),
             )
+            promotion.pending?.let { request ->
+                // Matches the board's size: the scrim fills the Box that wraps it.
+                PromotionPicker(
+                    request,
+                    onPick = { piece -> promotion.pick(piece)?.let { m -> scope.launch { facade.simulateUci(m.uci()) } } },
+                    onCancel = promotion::cancel,
+                    modifier = Modifier.matchParentSize(),
+                )
+            }
             // Concept seal over the board; does not capture touches.
             ConceptBadgeOverlay(
                 event = badge,
