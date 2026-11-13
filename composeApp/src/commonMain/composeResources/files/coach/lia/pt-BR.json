@@ -447,7 +447,8 @@
       ],
       "PIN_RECOGNITION": [
         "Cravo {seu_peca2} contra o seu rei. Essa peça não pode sair do lugar.",
-        "[[Cravada]] absoluta: {seu_peca2} fica onde está, ou seu rei leva xeque."
+        "[[Cravada]] absoluta: {seu_peca2} fica onde está, ou seu rei leva xeque.",
+        "Seu rei fica atrás de {seu_peca2}: essa peça não pode se mexer, por regra."
       ],
       "SKEWER": [
         "[[Espeto]]! {seu_peca2} precisa sair, e {peca3_art} fica na mira.",

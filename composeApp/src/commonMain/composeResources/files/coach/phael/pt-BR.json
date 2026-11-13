@@ -393,7 +393,7 @@
       "HOLE_NEAR_KING": [
         "Sua peça ocupou uma [[casa fraca]] em {casa}, {nome}: nenhum peão adversário consegue expulsar ela.",
         "Peça em {casa}, perto do rei adversário, e sem peão pra tirar ela dali. Isso é perigoso pra ele.",
-        "Casa fraca ocupada. Agora traz reforço pra perto do rei, que peça sozinha raramente decide."
+        "Casa fraca ocupada. Agora traz reforço pra perto do rei, que uma peça isolada raramente decide."
       ],
       "ROOK_OPEN_FILE": [
         "Torre na [[coluna aberta]], {nome}! Ela adora espaço livre, e de lá ataca o fundo do tabuleiro.",
@@ -546,7 +546,8 @@
       ],
       "PIN_RECOGNITION": [
         "Cravo {seu_peca2} contra o seu rei. Essa peça não sai do lugar.",
-        "[[Cravada]] absoluta: se {seu_peca2} sair, seu rei leva xeque. Guarda essa ideia pra quando for sua vez."
+        "[[Cravada]] absoluta: se {seu_peca2} sair, seu rei leva xeque. Guarda essa ideia pra quando for sua vez.",
+        "Seu rei fica atrás de {seu_peca2}, então essa peça não pode se mexer. Peça travada vira alvo."
       ],
       "SKEWER": [
         "[[Espeto]]! {seu_peca2} precisa sair, e {peca3_art} fica na mira.",

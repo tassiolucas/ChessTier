@@ -27,6 +27,7 @@ object PhraseCoverage {
         for (c in explainable) add(Intent.EXPLAIN_CONCEPT to c.name)
         add(Intent.EXPLAIN_CONCEPT to TemplateWriter.PIN_RECOGNITION_KEY)
         for (c in explainable) add(Intent.OPPONENT_INTENT to c.name)
+        add(Intent.OPPONENT_INTENT to TemplateWriter.PIN_RECOGNITION_KEY)
         for (c in tactics) add(Intent.OPPONENT_THREAT to c.name)
         add(Intent.NAME_OPENING to Concept.BOOK_OPENING.name)
         add(Intent.WARN to Concept.HANGS_PIECE.name)

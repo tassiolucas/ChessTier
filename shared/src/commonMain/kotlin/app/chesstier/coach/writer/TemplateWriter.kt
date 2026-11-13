@@ -69,9 +69,12 @@ class TemplateWriter(
     /** [key] = "INTENT/chave", para lembrar o que já foi usado em cada chave. */
     private class Candidate(val key: String, val phrase: Phrase, val text: String, val hasName: Boolean)
 
-    /** Da chave mais específica à geral; a chave de reconhecimento cai na do conceito (PIN) se o banco não a tiver. */
-    private fun keysFor(spec: UtteranceSpec): List<String> =
-        listOf(keyOf(spec), spec.focus?.concept?.name, PhraseBank.GENERIC).filterNotNull().distinct()
+    /** Da chave mais específica à geral; a chave de reconhecimento só cai na do conceito (PIN) se o banco não a tiver. */
+    private fun keysFor(spec: UtteranceSpec): List<String> {
+        val key = keyOf(spec)
+        val conceptKey = spec.focus?.concept?.name?.takeIf { key == PIN_RECOGNITION_KEY && bank.all(spec.intent, key).isEmpty() }
+        return listOfNotNull(key, conceptKey, PhraseBank.GENERIC).distinct()
+    }
 
     private fun candidatesFor(spec: UtteranceSpec, ctx: WriterContext, slots: SlotValues, key: String): List<Candidate> {
         val addressing = spec.addressByName && ctx.addressName != null
