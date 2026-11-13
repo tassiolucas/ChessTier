@@ -23,6 +23,8 @@ import app.chesstier.insight.Concept
 import app.chesstier.insight.ConceptHit
 import app.chesstier.insight.InsightBuilder
 import app.chesstier.insight.MoveInsight
+import app.chesstier.insight.PIN_ABSOLUTE
+import app.chesstier.insight.PIN_RECOGNITION
 import app.chesstier.insight.PieceType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -63,6 +65,15 @@ private fun insight(
 )
 
 class CoachDirectorTest {
+    @Test
+    fun recognitionOnlyPinIsNeverPraised() {
+        val d = CoachDirector(CoachVoice(), random = Random(1))
+        val plain = insight(3, Concept.PIN).let { it.copy(concepts = listOf(ConceptHit(Concept.PIN, listOf("b5"), detail = PIN_RECOGNITION))) }
+        assertTrue(d.onMove(plain)?.intent != Intent.PRAISE)
+        val real = insight(5, Concept.PIN).let { it.copy(concepts = listOf(ConceptHit(Concept.PIN, listOf("b5"), detail = PIN_ABSOLUTE))) }
+        assertEquals(Intent.PRAISE, CoachDirector(CoachVoice(), random = Random(1)).onMove(real)?.intent)
+    }
+
     private fun director(voice: CoachVoice = CoachVoice(), seed: Int = 1) = CoachDirector(voice, random = Random(seed))
 
     @Test

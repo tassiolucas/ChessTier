@@ -510,6 +510,16 @@ class TrainingFacade(
     /** Marks the next game as the challenge of [floor] (null: a regular game). Consumed when that game ends. */
     fun beginChallenge(floor: Int?) {
         challengeFloor = floor
+        proofOpponentId = null
+    }
+
+    /** Opponent whose proof (the fifth lesson) the next finished game completes; that game never rates the player. */
+    private var proofOpponentId: String? = null
+
+    /** Marks the next game as the training proof against [opponentId]: finishing it completes the lesson, Elo untouched. */
+    fun beginProof(opponentId: String) {
+        challengeFloor = null
+        proofOpponentId = opponentId
     }
 
     /** Challenge of the floor the player is on (Home shortcut). */
@@ -829,6 +839,7 @@ class TrainingFacade(
     }
 
     private var currentOpponentName: String = "Oponente"
+    private var currentOpponentId: String? = null
 
     private fun saveSession(gl: GameLoop, finished: Boolean = false) {
         val snap = gl.snapshot()
@@ -940,7 +951,8 @@ class TrainingFacade(
         board.disconnect()
     }
 
-    suspend fun startGame(userColor: PlayerColor) = boardSwitch.withLock {
+    /** [opponentId] is the journey opponent (Roster id) of this game; null or an unknown id means a free game. */
+    suspend fun startGame(userColor: PlayerColor, opponentId: String? = null) = boardSwitch.withLock {
         val raw = board.lastPlacement.value
         if (physicalReady && raw != null && detectStartingOrientation(raw) == null) {
             // Com o Chessnut fora da posição inicial a partida não começa: os LEDs mostram o que arrumar.
@@ -994,6 +1006,7 @@ class TrainingFacade(
         currentOpponentElo = spec.elo
         val opponentName = if (spec.kind == EngineKind.HUMAN_MAIA) "Maia ${spec.maiaBin}" else "Stockfish ${spec.elo}"
         currentOpponentName = opponentName
+        currentOpponentId = opponentId?.takeIf { app.chesstier.journey.Roster.byId(it) != null }
         _moves.value = emptyList()
         _gameActive.value = true
         if (_screenMode.value && !simulatorOnly) {
@@ -1171,6 +1184,8 @@ class TrainingFacade(
                 say(review)
                 // A challenge replaces the regular Elo update: it is computed over the rating before this game.
                 val ratingBeforeGame = _profile.value.estimatedRating
+                val proofOpponent = proofOpponentId
+                proofOpponentId = null
                 progress.addGame(
                     GameRecord(
                         id = "${currentTimeMillis()}-${random.nextInt(0, 1_000_000)}",
@@ -1182,7 +1197,9 @@ class TrainingFacade(
                         analysisJson = gameAnalysis,
                         summary = review,
                         keyMoments = moments,
+                        opponentId = currentOpponentId,
                     ),
+                    countsForRating = proofOpponent == null,
                 )
                 progress.addCoachNote("post_game", review)
                 // Memória do coach: estatísticas por conceito, erros recorrentes e evolução.
@@ -1213,6 +1230,8 @@ class TrainingFacade(
                 _profile.value = progress.getProfile()
                 _recentGames.value = progress.recentGames(20)
                 settleChallenge(score, ratingBeforeGame)
+                // Any finished game completes the proof (a result, not a win, is what the lesson asks for).
+                if (proofOpponent != null && score != null) completeLessonPosition(proofOpponent)
             }
         }
     }

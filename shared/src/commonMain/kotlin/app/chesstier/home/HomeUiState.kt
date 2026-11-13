@@ -27,7 +27,8 @@ data class TrainingsSummary(val opponentNames: List<String>, val inProgress: Int
 
 enum class LastGameOutcome { Win, Draw, Loss }
 
-data class LastGame(val outcome: LastGameOutcome, val moves: Int)
+/** [opponentName] is null for games saved without a journey opponent. */
+data class LastGame(val outcome: LastGameOutcome, val moves: Int, val opponentName: String? = null)
 
 /** Everything the Início hub shows, derived without Compose. Missions are absent: the domain does not exist yet. */
 data class HomeUiState(
@@ -88,7 +89,7 @@ data class HomeUiState(
                 0.0 -> LastGameOutcome.Loss
                 else -> return null
             }
-            return LastGame(outcome, fullMoves(record.pgn))
+            return LastGame(outcome, fullMoves(record.pgn), record.opponentId?.let { Roster.byId(it)?.name })
         }
 
         /** Full moves of a PGN movetext: plies are the tokens that are neither move numbers nor the result. */
