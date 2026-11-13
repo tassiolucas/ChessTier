@@ -124,22 +124,22 @@ object Glossary {
         ),
         GlossaryEntry(
             "coluna semiaberta", "Coluna semiaberta",
-            "Coluna sem peão seu, mas com peão adversário. A torre ali pressiona esse peão e prepara o ataque.",
+            "Coluna onde você não tem peão, mas o adversário tem. Uma torre ali pressiona esse peão e prepara o ataque.",
             Concept.SEMI_OPEN_FILE,
         ),
         GlossaryEntry(
             "par de bispos", "Par de bispos",
-            "Ter os dois bispos, um de cada cor de casa. Em posições abertas eles cobrem o tabuleiro todo e valem mais que cavalos.",
+            "Ter os dois bispos, um de cada cor de casa. Em posições abertas eles cobrem o tabuleiro todo e costumam valer mais que um cavalo.",
             Concept.BISHOP_PAIR_GAINED,
         ),
         GlossaryEntry(
             "torre na sétima", "Torre na sétima",
-            "Torre na fileira 7 (a segunda do adversário). Ali ela ataca os peões que ainda estão em casa e prende o rei.",
+            "Torre na fileira onde os peões do adversário começam (a sétima, do seu ponto de vista). Ali ela ataca os peões que ainda estão em casa e prende o rei.",
             Concept.ROOK_ON_SEVENTH,
         ),
         GlossaryEntry(
             "peão isolado", "Peão isolado",
-            "Peão sem nenhum peão amigo nas colunas vizinhas. Nada o protege, então ele vira alvo fácil.",
+            "Peão sem nenhum peão amigo nas colunas vizinhas. Nenhum peão o protege; só as peças podem defendê-lo, então ele vira alvo.",
             Concept.ISOLATES_ENEMY_PAWN,
         ),
         GlossaryEntry(
@@ -149,7 +149,7 @@ object Glossary {
         ),
         GlossaryEntry(
             "casa fraca", "Casa fraca",
-            "Casa que nenhum peão seu consegue mais proteger ou atacar. Uma peça adversária ali, perto do rei, é perigo.",
+            "Casa do campo adversário que nenhum peão dele consegue mais atacar. Uma peça sua ali, perto do rei dele, vira perigo.",
             Concept.HOLE_NEAR_KING,
         ),
         GlossaryEntry(
