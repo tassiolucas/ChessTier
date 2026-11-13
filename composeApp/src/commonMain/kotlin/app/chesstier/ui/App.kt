@@ -95,7 +95,7 @@ fun ChessTierApp(
                                         facade.beginCurrentChallenge()
                                         stack = stack.push(Destination.Match())
                                     },
-                                    onTrainings = { stack = stack.selectTab(Destination.Trainings) },
+                                    onTrainings = { opponentId -> stack = stack.push(Destination.Training(opponentId)) },
                                     onReviewGames = {
                                         if (facade.openReview(recentGames.firstOrNull())) stack = stack.push(Destination.Match())
                                     },

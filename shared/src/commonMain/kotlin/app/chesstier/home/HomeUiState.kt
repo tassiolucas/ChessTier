@@ -8,6 +8,8 @@ import app.chesstier.journey.JourneyProgress
 import app.chesstier.journey.LESSONS_PER_FLOOR
 import app.chesstier.journey.Opponent
 import app.chesstier.journey.Roster
+import app.chesstier.training.LessonCatalog
+import app.chesstier.training.LessonPositions
 
 /** Chapter card: the opponent of the current floor and how far the training goes. */
 data class ChapterState(val opponent: Opponent, val lessonsDone: Int, val challengeOpen: Boolean) {
@@ -22,8 +24,11 @@ sealed interface BadgeSlot {
     data object Locked : BadgeSlot
 }
 
-/** Floors whose lessons are open, and how many of them are under way. */
-data class TrainingsSummary(val opponentNames: List<String>, val inProgress: Int)
+/**
+ * Floors whose lessons are open, how many have a lesson started and not finished, and the opponent whose Treino
+ * a tap opens: the one with a lesson under way, else the current one.
+ */
+data class TrainingsSummary(val opponentNames: List<String>, val inProgress: Int, val resumeOpponentId: String)
 
 enum class LastGameOutcome { Win, Draw, Loss }
 
@@ -44,7 +49,12 @@ data class HomeUiState(
     val earnedCount: Int get() = badges.count { it is BadgeSlot.Earned }
 
     companion object {
-        fun from(profile: PlayerProfile, journey: JourneyProgress, lastGame: GameRecord?): HomeUiState {
+        fun from(
+            profile: PlayerProfile,
+            journey: JourneyProgress,
+            lastGame: GameRecord?,
+            positions: LessonPositions = LessonPositions(),
+        ): HomeUiState {
             val floor = journey.currentFloor
             val opponent = checkNotNull(Roster.forFloor(floor)) { "no opponent for floor $floor" }
             val progress = journey.floor(floor)
@@ -53,7 +63,7 @@ data class HomeUiState(
                 elo = profile.estimatedRating,
                 chapter = ChapterState(opponent, progress.lessonsDone(), progress is FloorProgress.ChallengeOpen),
                 badges = badgeSlots(journey),
-                trainings = trainingsSummary(journey),
+                trainings = trainingsSummary(journey, positions),
                 lastGame = lastGame?.let(::lastGameOf),
             )
         }
@@ -73,13 +83,18 @@ data class HomeUiState(
             }
         }
 
-        private fun trainingsSummary(journey: JourneyProgress): TrainingsSummary {
+        private fun trainingsSummary(journey: JourneyProgress, positions: LessonPositions): TrainingsSummary {
             val open = Roster.all.filter { journey.floor(it.floor) != FloorProgress.Locked }
-            val underWay = open.count {
-                val progress = journey.floor(it.floor)
-                progress is FloorProgress.Training || progress is FloorProgress.ChallengeOpen
-            }
-            return TrainingsSummary(open.map { it.name }, underWay)
+            val underWay = open.filter { hasLessonUnderWay(it, journey, positions) }
+            val resume = underWay.lastOrNull() ?: checkNotNull(Roster.forFloor(journey.currentFloor)) { "no current opponent" }
+            return TrainingsSummary(open.map { it.name }, underWay.size, resume.id)
+        }
+
+        /** A lesson is under way when its current position count is above zero; finished lessons advance the floor. */
+        private fun hasLessonUnderWay(opponent: Opponent, journey: JourneyProgress, positions: LessonPositions): Boolean {
+            val done = journey.floor(opponent.floor).lessonsDone()
+            val lesson = LessonCatalog.forOpponent(opponent.id)?.getOrNull(done) ?: return false
+            return positions.of(lesson) > 0
         }
 
         private fun lastGameOf(record: GameRecord): LastGame? {
