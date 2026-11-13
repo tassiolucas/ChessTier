@@ -113,6 +113,18 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
 
+      # Gallery of the app tour (AppTourTest): index.html + PNGs, day and night. Always uploaded so QA and the PO
+      # can see the screens even when a step failed.
+      - name: Galeria do tour
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v6
+        with:
+          name: tour-screenshots
+          path: composeApp/build/tour/
+          if-no-files-found: ignore
+          retention-days: 3
+
       - name: Simulador (linha do tempo, log e prints)
         if: (always() && runner.environment == 'github-hosted') || failure()
         continue-on-error: true

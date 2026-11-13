@@ -12,7 +12,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
@@ -78,7 +79,7 @@ private class Driver(
         while (!condition()) {
             check(System.currentTimeMillis() < end) { "timed out waiting for a node" }
             Thread.sleep(50)
-            ui.mainClock.advanceTimeBy(100)
+            ui.mainClock.advanceTimeBy(32)
         }
     }
 
@@ -87,9 +88,9 @@ private class Driver(
      * (autoAdvance is off) because waitForIdle spins on the app's endless animations and renders every frame.
      */
     fun settle() {
-        ui.mainClock.advanceTimeBy(150)
+        ui.mainClock.advanceTimeBy(48)
         Thread.sleep(100)
-        ui.mainClock.advanceTimeBy(150)
+        ui.mainClock.advanceTimeBy(48)
     }
 
     private fun texts(text: String, substring: Boolean) = ui.onAllNodesWithText(text, substring = substring)
@@ -100,15 +101,23 @@ private class Driver(
         settle()
     }
 
+    /** Clicks the visible part of the node: some buttons sit a few pixels past the window edge, so their center is off-screen. */
+    private fun clickInside(node: SemanticsNodeInteraction) {
+        val bounds = node.fetchSemanticsNode().boundsInRoot
+        val rootHeight = ui.onRoot().fetchSemanticsNode().size.height
+        val y = minOf(bounds.center.y, rootHeight - 4f).coerceAtLeast(bounds.top + 1f)
+        node.performTouchInput { click(Offset(bounds.center.x - bounds.left, y - bounds.top)) }
+    }
+
     fun tap(text: String, substring: Boolean = false) {
         await(text, substring)
-        texts(text, substring).onFirst().performClick()
+        clickInside(texts(text, substring).onFirst())
         settle()
     }
 
     fun tapDescription(description: String) {
         until { ui.onAllNodes(hasContentDescription(description)).fetchSemanticsNodes().isNotEmpty() }
-        ui.onAllNodes(hasContentDescription(description)).onFirst().performClick()
+        clickInside(ui.onAllNodes(hasContentDescription(description)).onFirst())
         settle()
     }
 
@@ -194,7 +203,7 @@ class AppTourTest {
         }
         var aborted = false
         try {
-            runSkikoComposeUiTest(size = Size(412 * 2.5f, 892 * 2.5f), density = Density(2.5f)) {
+            runSkikoComposeUiTest(size = Size(412 * 1.5f, 1000 * 1.5f), density = Density(1.5f)) {
                 capture = { file -> file.writeBytes(png(this)) }
                 mainClock.autoAdvance = false
                 setContent { ChessTierApp(facade, initialStack = leg.stack, introEnabled = false, night = night) }

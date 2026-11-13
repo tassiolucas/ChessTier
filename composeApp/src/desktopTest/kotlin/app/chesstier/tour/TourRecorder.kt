@@ -44,6 +44,7 @@ class TourRecorder(
         }
         val step = TourStep(recorded.size + 1, slug, title, status, detail)
         recorded += step
+        println("TOUR step ${step.number} ${step.slug} ${step.status} ${step.detail}")
         runCatching { capture(File(dir, step.fileName)) }
         if (failure != null) throw LegAborted(step)
     }
