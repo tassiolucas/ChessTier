@@ -318,6 +318,9 @@ class TrainingFacade(
     val analysisEngineName: String get() = analysis.engineName
 
     private var loop: GameLoop? = null
+
+    /** Time left for [side] in the current game, or null when there is no game loop. Read-only, for the match clocks. */
+    fun remainingMs(side: PlayerColor): Long? = loop?.remainingMs(side)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private suspend fun awardBadge(insight: MoveInsight) {
@@ -513,6 +516,11 @@ class TrainingFacade(
         proofOpponentId = null
     }
 
+    /** The player left the match screen: without a game in progress, a pending challenge or proof mark is dropped. */
+    fun leaveMatch() {
+        if (!_gameActive.value) beginChallenge(null)
+    }
+
     /** Opponent whose proof (the fifth lesson) the next finished game completes; that game never rates the player. */
     private var proofOpponentId: String? = null
 
@@ -522,6 +530,18 @@ class TrainingFacade(
         proofOpponentId = opponentId
     }
 
+    /** True while a challenge or proof is marked and its game has not been settled yet. */
+    val hasPendingMatchMark: Boolean get() = challengeFloor != null || proofOpponentId != null
+
+    /**
+     * Starts the game of a marked challenge or proof when the match screen opens, so the board is playable
+     * without the menu. Keeps the mark; does nothing without one or while a game is running.
+     */
+    suspend fun startMarkedGame(opponentId: String?, userColor: PlayerColor = PlayerColor.WHITE) {
+        if (!hasPendingMatchMark || _gameActive.value) return
+        startGame(userColor, opponentId)
+    }
+
     /** Challenge of the floor the player is on (Home shortcut). */
     fun beginCurrentChallenge() = beginChallenge(_journey.value.currentFloor)
 
@@ -529,9 +549,8 @@ class TrainingFacade(
         _badgeEarned.value = null
     }
 
-    private suspend fun settleChallenge(score: Double?, ratingBeforeGame: Int) {
-        val floor = challengeFloor ?: return
-        challengeFloor = null
+    private suspend fun settleChallenge(floor: Int?, score: Double?, ratingBeforeGame: Int) {
+        if (floor == null) return
         if (score == null) return
         val resolution = app.chesstier.badge.resolveChallenge(_journey.value, floor, score, ratingBeforeGame) ?: return
         progress.saveJourney(resolution.journey)
@@ -554,8 +573,7 @@ class TrainingFacade(
         val opponent = app.chesstier.journey.Roster.byId(opponentId) ?: return@withLock false
         val next = app.chesstier.training.TrainingProgress(_journey.value, _lessonPositions.value).completePosition(opponent)
             ?: return@withLock false
-        progress.saveLessonPositions(next.positions)
-        progress.saveJourney(next.journey)
+        progress.saveTrainingProgress(next)
         _lessonPositions.value = next.positions
         _journey.value = next.journey
         true
@@ -1164,6 +1182,11 @@ class TrainingFacade(
                 _prompt.value = "Fim de partida: $result${if (reason.isNotEmpty()) " ($reason)" else ""}."
                 say(_prompt.value, SpeechPriority.HIGH)
                 speak(director.onGameOver(app.chesstier.data.playerScore(result, userColor.name.lowercase()), reason))
+                // Marks are taken here, before any wait: leaving the screen while the analysis runs cannot drop them.
+                val settledFloor = challengeFloor
+                val proofOpponent = proofOpponentId
+                challengeFloor = null
+                proofOpponentId = null
                 _gameActive.value = false
                 // A análise é assíncrona: espera as dos lances da partida antes de gravar e revisar.
                 awaitAnalyses(GAME_OVER_ANALYSIS_TIMEOUT_MS)
@@ -1184,8 +1207,6 @@ class TrainingFacade(
                 say(review)
                 // A challenge replaces the regular Elo update: it is computed over the rating before this game.
                 val ratingBeforeGame = _profile.value.estimatedRating
-                val proofOpponent = proofOpponentId
-                proofOpponentId = null
                 progress.addGame(
                     GameRecord(
                         id = "${currentTimeMillis()}-${random.nextInt(0, 1_000_000)}",
@@ -1229,7 +1250,7 @@ class TrainingFacade(
                 }
                 _profile.value = progress.getProfile()
                 _recentGames.value = progress.recentGames(20)
-                settleChallenge(score, ratingBeforeGame)
+                settleChallenge(settledFloor, score, ratingBeforeGame)
                 // Any finished game completes the proof (a result, not a win, is what the lesson asks for).
                 if (proofOpponent != null && score != null) completeLessonPosition(proofOpponent)
             }
