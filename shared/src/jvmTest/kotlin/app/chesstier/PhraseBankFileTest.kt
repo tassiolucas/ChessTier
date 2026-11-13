@@ -83,8 +83,9 @@ private fun whyFor(key: String): app.chesstier.coach.explain.MoveExplanation? {
 
 /** Um [UtteranceSpec] típico para (intent, chave) do banco. */
 private fun specFor(intent: Intent, key: String, tone: Tone, name: Boolean): UtteranceSpec {
-    val concept = Concept.entries.firstOrNull { it.name == key }
-    val focus = concept?.let(::hit)
+    val recognition = key == TemplateWriter.PIN_RECOGNITION_KEY
+    val concept = if (recognition) Concept.PIN else Concept.entries.firstOrNull { it.name == key }
+    val focus = concept?.let(::hit)?.let { if (recognition) it.copy(detail = app.chesstier.insight.PIN_RECOGNITION) else it }
     val detail = when (intent) {
         Intent.GAME_OVER -> "$key:xeque-mate"
         Intent.INTRODUCE_KNOWLEDGE, Intent.KNOWLEDGE_MASTERED -> "Peças soltas"

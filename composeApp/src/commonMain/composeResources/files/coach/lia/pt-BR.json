@@ -202,6 +202,12 @@
         "Cravar é prender uma peça diante de outra mais valiosa. Bom exemplo, {nome}.",
         "{meu_peca2} perdeu a liberdade de se mexer. É a cravada em ação."
       ],
+      "PIN_RECOGNITION": [
+        "{seu_peca} crava {meu_peca2} contra o rei. É uma [[cravada]] absoluta: essa peça não pode sair do lugar.",
+        "Cravada absoluta, {nome}: se {peca2_art} sair, o rei fica em xeque, e isso não vale.",
+        "Ali {meu_peca2} fica sem poder mexer, porque o rei ficaria em xeque.",
+        "Por ora a cravada só prende, {nome}. Para render, ataque a peça cravada de novo."
+      ],
       "SKEWER": [
         "O [[espeto]] obriga {peca2_art} a sair e deixa {peca3_art} na mira.",
         "Espeto: {peca2_art} na frente, {peca3_art} atrás, e {seu_peca} mira os dois.",
@@ -248,10 +254,10 @@
         "O rei também é peça de combate nos finais."
       ],
       "KNIGHT_OUTPOST": [
-        "Cavalo no [[posto avançado]] em {casa}, {nome}! Nenhum peão adversário consegue expulsá-lo.",
-        "Seu cavalo em {casa} está firme: apoiado por peão e sem peão adversário para atacá-lo.",
-        "Posto avançado é casa de cavalo. Ali ele incomoda a posição inteira.",
-        "Cavalo bem colocado: ninguém o tira de {casa} com um peão."
+        "Cavalo no [[posto avançado]] em {casa}, {nome}! Nenhum peão adversário consegue expulsá-lo dali.",
+        "Seu cavalo em {casa} está firme: um peão seu o protege e nenhum peão adversário pode atacá-lo.",
+        "Posto avançado é casa de cavalo. Dali ele incomoda a posição inteira.",
+        "Cavalo bem colocado: nenhum peão consegue tirá-lo de {casa}."
       ],
       "SEMI_OPEN_FILE": [
         "Torre na {coluna}, {nome}: uma [[coluna semiaberta]] aponta direto para o peão adversário.",
@@ -260,9 +266,9 @@
         "A torre ganhou uma linha de ataque. Boa escolha."
       ],
       "BISHOP_PAIR_GAINED": [
-        "Você ficou com o [[par de bispos]], {nome}! Em posições abertas ele vale muito.",
+        "Você ficou com o [[par de bispos]], {nome}! Em posições abertas, os dois valem muito.",
         "Trocou e manteve os dois bispos. O adversário ficou só com um.",
-        "Par de bispos é vantagem: eles cobrem casas claras e escuras juntos.",
+        "Par de bispos é vantagem: juntos, eles cobrem as casas claras e as escuras.",
         "Boa captura: seus dois bispos agora trabalham em equipe."
       ],
       "ROOK_ON_SEVENTH": [
@@ -271,18 +277,18 @@
         "Torre na sétima é pressão constante: o adversário precisa defender tudo ao mesmo tempo."
       ],
       "PASSED_PAWN_CREATED": [
-        "Você criou um [[peão passado]] em {casa}, {nome}! Nenhum peão adversário consegue pará-lo.",
-        "Agora há um peão passado em {casa}. Ele vira um problema permanente para o adversário.",
+        "Você criou um [[peão passado]] em {casa}, {nome}! Nenhum peão adversário consegue barrá-lo.",
+        "Agora há um peão passado em {casa}. Ele vira um problema difícil para o adversário.",
         "Peão passado criado. Proteja-o e leve-o em frente."
       ],
       "ISOLATES_ENEMY_PAWN": [
-        "Esse peão adversário ficou [[peão isolado]], {nome}: nada o protege mais.",
+        "Esse peão adversário ficou [[peão isolado]], {nome}: nenhum peão o protege mais.",
         "Boa captura: o peão em {casa} ficou sem peões amigos por perto. Agora é alvo.",
-        "Peão isolado só pode ser defendido por peças. Isso prende o adversário."
+        "Peão isolado só pode ser defendido por peças. Isso amarra o adversário à defesa dele."
       ],
       "KING_SHIELD_BROKEN": [
-        "O [[rei exposto]] do adversário perdeu peões de escudo, {nome}. Fique atento a ataques por ali.",
-        "Você quebrou o escudo do rei em {casa}. Rei com poucos peões na frente fica vulnerável.",
+        "O rei do adversário ficou [[rei exposto]], {nome}: perdeu peões de escudo. Procure atacar por ali.",
+        "Rei em {casa} com poucos peões na frente fica vulnerável.",
         "Escudo quebrado: as peças podem chegar perto do rei adversário."
       ],
       "HOLE_NEAR_KING": [
@@ -439,6 +445,11 @@
         "[[Cravada]]! {seu_peca2} não pode sair sem custo.",
         "Pronto: cravada. Quero ver como você se solta."
       ],
+      "PIN_RECOGNITION": [
+        "Cravo {seu_peca2} contra o seu rei. Essa peça não pode sair do lugar.",
+        "[[Cravada]] absoluta: {seu_peca2} fica onde está, ou seu rei leva xeque.",
+        "Seu rei fica atrás de {seu_peca2}: essa peça não pode se mexer, por regra."
+      ],
       "SKEWER": [
         "[[Espeto]]! {seu_peca2} precisa sair, e {peca3_art} fica na mira.",
         "{meu_peca} ataca {seu_peca2} e olha {peca3_art} lá atrás.",
@@ -495,19 +506,19 @@
         "Troca feita, par de bispos mantido. Isso me agrada."
       ],
       "ROOK_ON_SEVENTH": [
-        "Minha torre na sétima: [[torre na sétima]] é pressão sobre seus peões.",
+        "Minha [[torre na sétima]] pressiona seus peões.",
         "@funny Torre na sétima. Seus peões estão me olhando, {nome}.",
         "Da sétima fileira, minha torre ataca tudo que ficou em casa."
       ],
       "PASSED_PAWN_CREATED": [
         "Criei um [[peão passado]] em {casa}. Agora ele é meu trunfo.",
         "@funny Peão passado em {casa}. Vá se preocupando, {nome}.",
-        "Sem peão seu para barrar, meu peão passado vai avançar."
+        "Sem peão seu para barrar, meu peão passado pode avançar."
       ],
       "ISOLATES_ENEMY_PAWN": [
         "Seu peão ficou [[peão isolado]]. Vou mirar nele.",
-        "@funny Peão isolado é peão sozinho, {nome}. Vou fazer companhia a ele.",
-        "Sem peões amigos por perto, esse peão seu depende só das suas peças."
+        "@funny Peão isolado é peão sozinho, {nome}. Vou lhe fazer uma visita.",
+        "Sem peões amigos por perto, esse peão seu só conta com as suas peças."
       ],
       "KING_SHIELD_BROKEN": [
         "Quebrei o escudo do seu rei: [[rei exposto]] é convite para atacar.",
@@ -587,8 +598,8 @@
     },
     "OPPONENT_SLIP": {
       "_": [
-        "Essa saiu mal. Olhe com calma o que ela deixou na posição.",
-        "@funny Vacilei de novo. Aproveite enquanto eu me recomponho, {nome}.",
+        "Esse lance saiu mal. Olhe com calma o que ele deixou na posição.",
+        "@funny Vacilei. Aproveite enquanto eu me recomponho, {nome}.",
         "Lance fraco da minha parte. Procure a fraqueza que ele criou.",
         "Ops. Esse lance não foi dos melhores.",
         "Escorreguei nessa. Vamos ver se você aproveita.",

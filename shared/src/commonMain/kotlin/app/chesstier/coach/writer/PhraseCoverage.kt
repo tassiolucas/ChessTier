@@ -25,7 +25,9 @@ object PhraseCoverage {
     val required: List<Pair<Intent, String>> = buildList {
         for (c in tactics) add(Intent.PRAISE to c.name)
         for (c in explainable) add(Intent.EXPLAIN_CONCEPT to c.name)
+        add(Intent.EXPLAIN_CONCEPT to TemplateWriter.PIN_RECOGNITION_KEY)
         for (c in explainable) add(Intent.OPPONENT_INTENT to c.name)
+        add(Intent.OPPONENT_INTENT to TemplateWriter.PIN_RECOGNITION_KEY)
         for (c in tactics) add(Intent.OPPONENT_THREAT to c.name)
         add(Intent.NAME_OPENING to Concept.BOOK_OPENING.name)
         add(Intent.WARN to Concept.HANGS_PIECE.name)
@@ -76,7 +78,7 @@ object PhraseBankValidator {
         val intents = Intent.entries.map { it.name }.toSet()
         val keys = Concept.entries.map { it.name }.toSet() + PhraseBank.GENERIC + TemplateWriter.GAME_RESULTS +
             TemplateWriter.PHASE_KEYS + TemplateWriter.PLAIN_KEYS + TemplateWriter.REVIEW_MOMENT_KEYS + TemplateWriter.REVIEW_TURNING_KEYS +
-            TemplateWriter.WHY_KEYS
+            TemplateWriter.WHY_KEYS + TemplateWriter.PIN_RECOGNITION_KEY
         val tones = app.chesstier.coach.director.Tone.entries.map { it.name }.toSet() + PhraseBank.GENERIC
         val seen = mutableMapOf<String, String>()
 
