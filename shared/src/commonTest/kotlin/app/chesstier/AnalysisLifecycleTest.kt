@@ -105,6 +105,30 @@ class AnalysisLifecycleTest {
     }
 
     @Test
+    fun savedGameKeepsTheJourneyOpponentAndDropsUnknownIds() = runTest {
+        suspend fun playFools(opponentId: String?): String? {
+            val progress = InMemoryProgressRepository()
+            val facade = TrainingFacade(
+                random = Random(1),
+                board = MockChessnutBoard(),
+                engine = LifecycleReplyEngine("e7e5", "d8h4"),
+                progress = progress,
+                analyst = LifecycleAnalyst(),
+            )
+            withContext(Dispatchers.Default) {
+                facade.startGame(PlayerColor.WHITE, opponentId)
+                facade.simulateUci("f2f3")
+                facade.simulateUci("g2g4")
+            }
+            awaitUntil("partida salva no histórico") { progress.recentGames(20).isNotEmpty() }
+            return progress.recentGames(20).single().opponentId
+        }
+        assertEquals("sarah", playFools("sarah"))
+        assertEquals(null, playFools("nobody"))
+        assertEquals(null, playFools(null))
+    }
+
+    @Test
     fun gameOverDoesNotHangWhenTheAnalystIsBroken() = runTest {
         val progress = InMemoryProgressRepository()
         val facade = TrainingFacade(

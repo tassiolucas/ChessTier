@@ -34,7 +34,7 @@ class HomeHubScreenshotTest {
     private val sample = HomeUiState.from(
         PlayerProfile(name = "Tássio", estimatedRating = 512),
         JourneyProgress(listOf(FloorProgress.Won, FloorProgress.Training(2)) + List(10) { FloorProgress.Locked }),
-        app.chesstier.data.GameRecord(result = "1-0", userColor = "white", pgn = "1. e4 e5 2. Nf3 Nc6 1-0"),
+        app.chesstier.data.GameRecord(result = "1-0", userColor = "white", pgn = "1. e4 e5 2. Nf3 Nc6 1-0", opponentId = "sarah"),
     )
 
     private fun renderBytes(scene: ImageComposeScene): ByteArray {

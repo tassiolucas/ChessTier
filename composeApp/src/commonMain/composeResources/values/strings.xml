@@ -77,6 +77,8 @@
     <string name="home_review_none">Nenhuma partida ainda</string>
     <string name="home_review_last">Última: %1$s · %2$d lances</string>
     <string name="home_review_last_one">Última: %1$s · 1 lance</string>
+    <string name="home_review_last_vs">Última: %1$s contra %2$s · %3$d lances</string>
+    <string name="home_review_last_vs_one">Última: %1$s contra %2$s · 1 lance</string>
     <string name="home_outcome_win">vitória</string>
     <string name="home_outcome_draw">empate</string>
     <string name="home_outcome_loss">derrota</string>
