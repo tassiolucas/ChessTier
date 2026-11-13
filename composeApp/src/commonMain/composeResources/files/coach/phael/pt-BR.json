@@ -1093,6 +1093,27 @@
         "@warm Calma, {nome}. Aqui {best} para {best_casa} {reason}.",
         "Compara: {best} para {best_casa} {reason}; o seu lance não faz isso."
       ],
+      "PLAYER_ONE": [
+        "Gostei, esse lance {why}.",
+        "Esse lance {why}. Cada lance com um motivo, é isso.",
+        "Boa, {nome}: o lance {why}.",
+        "@funny Olha só, {nome}: o lance {why}. Tá jogando com ideia."
+      ],
+      "PLAYER_TWO": [
+        "Dois em um: o lance {why}.",
+        "Esse lance faz duas coisas: ele {why}.",
+        "Boa, {nome}: o lance {why}. Dois motivos num lance só."
+      ],
+      "OPPONENT_ONE": [
+        "O lance dele {why}.",
+        "Repara: ele {why}.",
+        "Fica de olho, {nome}: o lance dele {why}."
+      ],
+      "OPPONENT_TWO": [
+        "Ele jogou com ideia: o lance dele {why}.",
+        "Repara nele: o lance {why}.",
+        "Fica de olho nele, {nome}: o lance {why}."
+      ],
       "_": [
         "Esse lance dá ao adversário uma resposta forte.",
         "Tinha uma ideia melhor nessa posição, {nome}.",

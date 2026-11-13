@@ -27,7 +27,7 @@ object InsightBuilder {
             ply = analysis.ply,
             refutation = refutation,
         )
-        return insight.copy(explanations = app.chesstier.coach.explain.ExplanationBuilder.build(analysis))
+        return insight.copy(explanations = app.chesstier.coach.explain.ExplanationBuilder.build(analysis, isPlayer))
     }
 
     fun build(
