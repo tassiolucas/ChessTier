@@ -105,16 +105,15 @@ fun ChessTierApp(
                                 onChallenge = openIntro,
                             )
                             is Destination.Tab -> TabPlaceholder(destination)
-                            is Destination.Match -> FullScreenFrame(onBack = { stack = stack.pop() }) {
-                                PlayScreen(
-                                    facade = facade,
-                                    onConnectBoard = connect,
-                                    showIntro = !introDismissed && profile.gamesPlayed == 0,
-                                    onIntroDismissed = { introDismissed = true },
-                                    onOpenLesson = { stack = stack.push(Destination.Lessons) },
-                                    opponentId = destination.opponentId,
-                                )
-                            }
+                            is Destination.Match -> PlayScreen(
+                                facade = facade,
+                                onConnectBoard = connect,
+                                showIntro = !introDismissed && profile.gamesPlayed == 0,
+                                onIntroDismissed = { introDismissed = true },
+                                onBack = { stack = stack.pop() },
+                                onOpenLessons = { stack = stack.push(Destination.Lessons) },
+                                opponentId = destination.opponentId,
+                            )
                             is Destination.Intro -> Roster.byId(destination.opponentId)?.let { opponent ->
                                 IntroScreen(
                                     opponent = opponent,

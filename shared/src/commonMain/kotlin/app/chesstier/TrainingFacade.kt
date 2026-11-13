@@ -318,6 +318,9 @@ class TrainingFacade(
     val analysisEngineName: String get() = analysis.engineName
 
     private var loop: GameLoop? = null
+
+    /** Time left for [side] in the current game, or null when there is no game loop. Read-only, for the match clocks. */
+    fun remainingMs(side: PlayerColor): Long? = loop?.remainingMs(side)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private suspend fun awardBadge(insight: MoveInsight) {
@@ -520,6 +523,18 @@ class TrainingFacade(
     fun beginProof(opponentId: String) {
         challengeFloor = null
         proofOpponentId = opponentId
+    }
+
+    /** True while a challenge or proof is marked and its game has not been settled yet. */
+    val hasPendingMatchMark: Boolean get() = challengeFloor != null || proofOpponentId != null
+
+    /**
+     * Starts the game of a marked challenge or proof when the match screen opens, so the board is playable
+     * without the menu. Keeps the mark; does nothing without one or while a game is running.
+     */
+    suspend fun startMarkedGame(opponentId: String?, userColor: PlayerColor = PlayerColor.WHITE) {
+        if (!hasPendingMatchMark || _gameActive.value) return
+        startGame(userColor, opponentId)
     }
 
     /** Challenge of the floor the player is on (Home shortcut). */
