@@ -111,7 +111,8 @@ class ExplanationBuilderTest {
 
     @Test
     fun lanceBomNaoTemExplicacao() {
-        assertTrue(ExplanationBuilder.build(analysis(PASTOR, "g8f6", "h5f7", MoveQuality.GOOD)).isEmpty())
+        // Lance bom não tem razão de erro (resposta que pune, melhor lance); só razões positivas (#83).
+        assertTrue(ExplanationBuilder.build(analysis(PASTOR, "g8f6", "h5f7", MoveQuality.GOOD)).all { it is MoveExplanation.Positive })
     }
 
     @Test
