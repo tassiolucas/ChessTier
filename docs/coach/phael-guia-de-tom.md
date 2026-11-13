@@ -115,7 +115,7 @@ Pergunta antes, explica depois, e fecha com a regra. Mesmo princípio da seção
 
 ### Reconhecimento sem mérito
 
-Cravada absoluta sem ganho (`PIN_RECOGNITION`): nomeia e ensina a regra do jogo, sem elogio e sem selo, e fecha com o princípio (peça que não se mexe vira alvo).
+Cravada absoluta sem ganho (`PIN_RECOGNITION`): nomeia e ensina a regra do jogo, sem elogio e sem selo, e fecha com o princípio (peça presa vira alvo).
 
 ### Fim de partida
 
@@ -150,7 +150,7 @@ O nome vem em `{nome}`; o código resolve o vocativo (pode vir vazio).
 9. **Nenhuma fala cita a Lia** nem usa flexão feminina para o Phael.
 10. **Tom no prefixo:** `@warm`, `@funny`, `@dry`, `@stern`. O Phael usa quase só `@warm` e `@funny`.
 11. **Sem particípio com `{meu_peca}`/`{seu_peca}`** ("cravado", "preso"): o slot varia de gênero. Usar o verbo ("crava", "não pode sair").
-12. **Cravada:** "não pode sair da linha da cravada", nunca "não pode se mexer".
+12. **Cravada:** "não pode sair da linha da cravada", nunca "não pode se mexer". Nunca "fica no lugar", "fica imóvel", "não se mexe". Absoluta: "não pode sair da linha da cravada" (a peça pode andar pela linha). Relativa: "não pode sair sem custo".
 
 ## 8. Glossário de termos e como pronunciar
 
@@ -177,7 +177,7 @@ O nome vem em `{nome}`; o código resolve o vocativo (pode vir vazio).
 | peão isolado | "peão isolado" | defendido só por peça |
 | rei exposto | "rei exposto", "rei sem escudo" | poucos peões na frente do rei |
 | casa fraca | "casa fraca" | casa do campo adversário que peão dele não ataca mais |
-| cravada absoluta | "cravada absoluta" | o rei está atrás; a peça não pode sair por regra |
+| cravada absoluta | "cravada absoluta" | o rei está atrás; a peça não pode sair da linha da cravada, por regra |
 | oposição, regra do quadrado | iguais | marcados com `[[ ]]` |
 | rei na frente do peão | igual | peão de torre fica fora |
 | canto | "rei no canto", "casa de coroação" | não usar "quina" |

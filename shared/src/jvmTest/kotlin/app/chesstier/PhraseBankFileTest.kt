@@ -140,6 +140,13 @@ private val RAW_NOTATION = Regex(
     """\b\d+\.{1,3}|O-O|[+#]|\b[KQRBN][a-h]?[1-8]?x?[a-h][1-8]\b|\b[a-h]x[a-h][1-8]\b|\?\?|!\?|\?!|\bx\b""",
 )
 
+/** Termos falsos para cravada: a peça cravada pode andar pela linha (absoluta) ou sair com custo (relativa). */
+private val PIN_FORBIDDEN_TERMS = listOf(
+    "não pode se mexer", "não se mexe", "não sai do lugar", "não pode sair do lugar", "do lugar",
+    "imóvel", "fica onde está", "sem poder mexer", "fica no lugar", "perdeu a liberdade de se mexer",
+    "não sai da casa", "no lugar",
+)
+
 /** Lê o banco real do coach (o mesmo arquivo que o app carrega com Res.readBytes). */
 abstract class PhraseBankContract(private val persona: CoachPersona) {
     private val bankFile = File("../composeApp/src/commonMain/composeResources/files/coach/${persona.id}/pt-BR.json")
@@ -151,6 +158,16 @@ abstract class PhraseBankContract(private val persona: CoachPersona) {
         val bank = realBank
         assertEquals(persona.id, bank.coachId)
         assertTrue(bank.size >= 300, "só ${bank.size} frases")
+    }
+
+    @Test
+    fun pinPhrasesNeverClaimThePieceCannotMove() {
+        val forbidden = PIN_FORBIDDEN_TERMS
+        val offenders = realBank.entries()
+            .filter { it.key == "PIN" || it.key == TemplateWriter.PIN_RECOGNITION_KEY }
+            .filter { e -> forbidden.any { e.phrase.text.lowercase().contains(it) } }
+            .map { "${it.intent}/${it.key}/${it.tone}: ${it.phrase.text}" }
+        assertTrue(offenders.isEmpty(), "Frases de cravada com termos falsos:\n" + offenders.joinToString("\n"))
     }
 
     @Test
