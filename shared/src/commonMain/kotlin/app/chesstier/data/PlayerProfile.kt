@@ -46,4 +46,6 @@ data class GameRecord(
     val summary: String = "",
     /** Lances-chave para rever a partida (#17). */
     val keyMoments: List<app.chesstier.review.KeyMoment> = emptyList(),
+    /** Journey opponent (Roster id) of the game; null in games saved before #143 or played outside the journey. */
+    val opponentId: String? = null,
 )
