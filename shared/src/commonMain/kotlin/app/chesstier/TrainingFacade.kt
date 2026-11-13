@@ -516,6 +516,11 @@ class TrainingFacade(
         proofOpponentId = null
     }
 
+    /** The player left the match screen: without a game in progress, a pending challenge or proof mark is dropped. */
+    fun leaveMatch() {
+        if (!_gameActive.value) beginChallenge(null)
+    }
+
     /** Opponent whose proof (the fifth lesson) the next finished game completes; that game never rates the player. */
     private var proofOpponentId: String? = null
 
@@ -557,8 +562,7 @@ class TrainingFacade(
         val opponent = app.chesstier.journey.Roster.byId(opponentId) ?: return@withLock false
         val next = app.chesstier.training.TrainingProgress(_journey.value, _lessonPositions.value).completePosition(opponent)
             ?: return@withLock false
-        progress.saveLessonPositions(next.positions)
-        progress.saveJourney(next.journey)
+        progress.saveTrainingProgress(next)
         _lessonPositions.value = next.positions
         _journey.value = next.journey
         true

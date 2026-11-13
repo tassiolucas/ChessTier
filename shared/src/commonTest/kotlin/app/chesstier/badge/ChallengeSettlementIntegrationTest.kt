@@ -133,4 +133,26 @@ class ChallengeSettlementIntegrationTest {
         assertNull(facade.badgeEarned.value)
         assertEquals(training, facade.journey.value)
     }
+
+    @Test
+    fun leavingTheMatchWithoutPlayingDropsTheChallengeMark() = runTest {
+        val facade = facade(ScriptedEngine("f7f6", "g7g5"))
+        facade.beginChallenge(1)
+        facade.leaveMatch()
+        facade.playUserWin()
+        assertNull(facade.badgeEarned.value, "a later free game must not settle the abandoned challenge")
+        assertEquals(openFloor1, facade.journey.value)
+    }
+
+    @Test
+    fun leavingTheMatchWhileAGameRunsKeepsTheChallengeMark() = runTest {
+        val facade = facade(ScriptedEngine("f7f6", "g7g5"))
+        facade.beginChallenge(1)
+        facade.startGame(PlayerColor.WHITE)
+        facade.leaveMatch()
+        facade.simulateUci("e2e4")
+        facade.simulateUci("d2d4")
+        facade.simulateUci("d1h5")
+        assertEquals(1, assertNotNull(facade.badgeEarned.value).floor)
+    }
 }

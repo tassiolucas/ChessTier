@@ -6,6 +6,7 @@ import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
 import app.chesstier.coach.director.TeachMode
 import app.chesstier.data.InMemoryKeyValueStore
+import app.chesstier.data.KeyValueStore
 import app.chesstier.data.LocalProgressRepository
 import app.chesstier.engine.ChessEngine
 import app.chesstier.engine.EngineAnalysis
@@ -19,6 +20,7 @@ import app.chesstier.navigation.Destination
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
@@ -251,6 +253,33 @@ class LessonExecutorTest {
         assertEquals(1, repo.getProfile().gamesPlayed)
     }
 
+    @Test
+    fun leavingTheMatchWithoutPlayingDropsTheProofMark() = runTest {
+        val (facade, repo) = openFacade(512, ScriptedEngine("f7f6", "g7g5"))
+        facade.beginProof("sarah")
+        facade.leaveMatch()
+        facade.playUserWin()
+        assertEquals(FloorProgress.ChallengeOpen(4), facade.journey.value.floor(1), "the abandoned proof must not complete")
+        assertEquals(1, repo.getProfile().gamesPlayed, "the game was free, so it rated normally")
+    }
+
+    @Test
+    fun trainingProgressIsSavedTogetherAndJourneyFirst() = runTest {
+        val store = FailingOnKeyStore(InMemoryKeyValueStore())
+        val repo = LocalProgressRepository(store)
+        repo.saveJourney(journeyOf(1, FloorProgress.Unlocked))
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), progress = repo)
+        facade.initialize()
+        assertTrue(facade.completeLessonPosition("sarah"))
+        assertEquals(facade.lessonPositions.value, repo.getLessonPositions())
+        assertEquals(facade.journey.value, repo.getJourney())
+
+        store.failOn = "lessons"
+        val before = facade.journey.value
+        assertFailsWith<IllegalStateException> { facade.completeLessonPosition("sarah") }
+        assertEquals(before, facade.journey.value, "memory state only moves after the save succeeded")
+    }
+
     // ---- navigation ----------------------------------------------------------------------------
 
     @Test
@@ -261,5 +290,15 @@ class LessonExecutorTest {
         assertNull(Destination.fromKey("lesson:sarah:"))
         assertNull(Destination.fromKey("lesson::sarah_1"))
         assertNull(Destination.fromKey("lesson:a:b:c"))
+    }
+}
+
+/** Fails writes to keys containing [failOn], to prove the order of a multi-key save. */
+private class FailingOnKeyStore(private val inner: KeyValueStore) : KeyValueStore {
+    var failOn: String? = null
+    override fun getString(key: String) = inner.getString(key)
+    override fun putString(key: String, value: String) {
+        if (failOn?.let { key.contains(it) } == true) error("disk full")
+        inner.putString(key, value)
     }
 }
