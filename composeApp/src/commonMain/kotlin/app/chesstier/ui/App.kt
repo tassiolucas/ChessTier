@@ -111,6 +111,7 @@ fun ChessTierApp(
                                 showIntro = !introDismissed && profile.gamesPlayed == 0,
                                 onIntroDismissed = { introDismissed = true },
                                 onBack = { stack = stack.pop() },
+                                onOpenLessons = { stack = stack.push(Destination.Lessons) },
                                 opponentId = destination.opponentId,
                             )
                             is Destination.Intro -> Roster.byId(destination.opponentId)?.let { opponent ->

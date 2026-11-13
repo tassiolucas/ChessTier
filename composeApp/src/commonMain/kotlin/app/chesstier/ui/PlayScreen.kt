@@ -26,7 +26,8 @@ import app.chesstier.chess.BoardOrientation
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.detectStartingOrientation
 import app.chesstier.chess.rotatePlacement180
-import app.chesstier.coach.writer.parseTermMarks
+import app.chesstier.coach.director.TeachMode
+import app.chesstier.glossary.Glossary
 import app.chesstier.game.GameOutcome
 import app.chesstier.game.PlayerColor
 import app.chesstier.journey.Roster
@@ -35,6 +36,33 @@ import app.chesstier.match.MatchPose
 import app.chesstier.match.MatchUiState
 import app.chesstier.match.placementAtPly
 import app.chesstier.resources.Res
+import app.chesstier.resources.match_review_moment
+import app.chesstier.resources.match_review_previous
+import app.chesstier.resources.match_review_next
+import app.chesstier.resources.match_review_close
+import app.chesstier.resources.match_review_open
+import app.chesstier.resources.match_tier_up_title
+import app.chesstier.resources.match_tier_up_body
+import app.chesstier.resources.match_continue
+import app.chesstier.resources.match_intro_title
+import app.chesstier.resources.match_intro_coach_comments
+import app.chesstier.resources.match_intro_menu
+import app.chesstier.resources.match_intro_good_luck
+import app.chesstier.resources.match_intro_start
+import app.chesstier.resources.match_game_over_title
+import app.chesstier.resources.match_menu_tab_game
+import app.chesstier.resources.match_menu_tab_coach
+import app.chesstier.resources.match_menu_tab_visual
+import app.chesstier.resources.match_menu_new_game
+import app.chesstier.resources.match_menu_default_device
+import app.chesstier.resources.match_menu_teach_title
+import app.chesstier.resources.match_menu_board_title
+import app.chesstier.resources.match_menu_coach_lines
+import app.chesstier.resources.match_menu_lessons
+import app.chesstier.resources.match_coach_history_title
+import app.chesstier.resources.match_teach_always
+import app.chesstier.resources.match_teach_blunders
+import app.chesstier.resources.match_teach_never
 import app.chesstier.resources.match_bubble_idle
 import app.chesstier.resources.match_bubble_thinking
 import app.chesstier.resources.match_menu_board_screen
@@ -53,6 +81,7 @@ import app.chesstier.resources.match_viewing_history
 import app.chesstier.ui.match.MatchContent
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val CLOCK_POLL_MS = 250L
@@ -65,6 +94,8 @@ fun PlayScreen(
     showIntro: Boolean,
     onIntroDismissed: () -> Unit,
     onBack: () -> Unit,
+    /** Opens the lessons library ("Aulas" in the menu, "Ver aula" in a glossary card). */
+    onOpenLessons: () -> Unit = {},
     /** Floor opponent of this match; null falls back to the opponent of the current journey floor. */
     opponentId: String? = null,
 ) {
@@ -87,6 +118,8 @@ fun PlayScreen(
     val scope = rememberCoroutineScope()
 
     var menuOpen by remember { mutableStateOf(false) }
+    var historyOpen by remember { mutableStateOf(false) }
+    var glossaryTerm by remember { mutableStateOf<String?>(null) }
     var badge by remember { mutableStateOf<BadgeEvent?>(null) }
     var cursor by remember { mutableStateOf(HistoryCursor()) }
     var whiteMs by remember { mutableStateOf(DEFAULT_CLOCK_MS) }
@@ -142,7 +175,8 @@ fun PlayScreen(
         cursor.viewed?.let { ply -> placementAtPly(moves, ply) }
             ?.let { if (orientation == BoardOrientation.Rotated) rotatePlacement180(it) else it }
     }
-    val spoken = feed.firstOrNull()?.let { parseTermMarks(it).plain }
+    // Marked terms ([[term]]) stay in the text: the bubble underlines them and opens the glossary.
+    val spoken = feed.firstOrNull()
     val bubble = when {
         !cursor.isLive -> stringResource(Res.string.match_viewing_history)
         spoken != null -> spoken
@@ -158,20 +192,22 @@ fun PlayScreen(
         onBack = onBack,
         onMenu = { menuOpen = true },
         onNavigate = { ply -> cursor = cursor.navigateTo(ply) },
+        onTermClick = { glossaryTerm = it },
+        onBubbleTap = { historyOpen = true },
         aboveBoard = {
             if (rv != null) {
                 // Review: walks the key moments (read only).
                 Text(
-                    "Lance-chave ${rv.index + 1} de ${rv.review.moments.size}: ${rv.moment.label}",
+                    stringResource(Res.string.match_review_moment, rv.index + 1, rv.review.moments.size, rv.moment.label),
                     style = MaterialTheme.typography.labelMedium.copy(color = ChessTier.colors.support),
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PaperButton("Anterior", { facade.reviewStep(-1) }, Modifier.weight(1f), enabled = rv.hasPrevious)
-                    PaperButton("Próximo", { facade.reviewStep(1) }, Modifier.weight(1f), primary = true, enabled = rv.hasNext)
-                    PaperButton("Fechar", { facade.closeReview() }, Modifier.weight(1f))
+                    PaperButton(stringResource(Res.string.match_review_previous), { facade.reviewStep(-1) }, Modifier.weight(1f), enabled = rv.hasPrevious)
+                    PaperButton(stringResource(Res.string.match_review_next), { facade.reviewStep(1) }, Modifier.weight(1f), primary = true, enabled = rv.hasNext)
+                    PaperButton(stringResource(Res.string.match_review_close), { facade.closeReview() }, Modifier.weight(1f))
                 }
             } else if (!gameActive && teaching == null && lastReview?.moments?.isNotEmpty() == true) {
-                PaperButton("Rever com ${LocalCoach.current.withArticle}", { facade.openReview() }, Modifier.fillMaxWidth())
+                PaperButton(stringResource(Res.string.match_review_open, LocalCoach.current.withArticle), { facade.openReview() }, Modifier.fillMaxWidth())
             }
             teaching?.let { moment ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -213,31 +249,53 @@ fun PlayScreen(
 
     val tierUp by facade.tierUp.collectAsState()
     tierUp?.let { tier ->
-        PaperDialog(title = "Novo nível!", onDismiss = { facade.dismissTierUp() }) {
+        PaperDialog(title = stringResource(Res.string.match_tier_up_title), onDismiss = { facade.dismissTierUp() }) {
             Text(tier.title, style = MaterialTheme.typography.displaySmall.copy(color = ChessTier.colors.accent))
             Text(
-                "Seus conhecimentos dominados levaram você ao nível ${tier.title}. Veja a árvore em Treinar.",
+                stringResource(Res.string.match_tier_up_body, tier.title),
                 style = MaterialTheme.typography.bodyLarge,
             )
-            PaperButton("Continuar", { facade.dismissTierUp() }, Modifier.fillMaxWidth(), primary = true)
+            PaperButton(stringResource(Res.string.match_continue), { facade.dismissTierUp() }, Modifier.fillMaxWidth(), primary = true)
         }
     }
     if (menuOpen) {
-        GameMenu(facade, scope, gameActive && teaching == null, onConnectBoard) { menuOpen = false }
+        GameMenu(
+            facade = facade,
+            scope = scope,
+            inGame = gameActive && teaching == null,
+            onConnectBoard = onConnectBoard,
+            onCoachLines = { historyOpen = true },
+            onLessons = onOpenLessons,
+            onDismiss = { menuOpen = false },
+        )
+    }
+    glossaryTerm?.let { term ->
+        Glossary.find(term)?.let { entry ->
+            GlossaryCard(
+                entry = entry,
+                onDismiss = { glossaryTerm = null },
+                onOpenLesson = { glossaryTerm = null; onOpenLessons() },
+            )
+        }
+    }
+    if (historyOpen) {
+        PaperDialog(title = stringResource(Res.string.match_coach_history_title), onDismiss = { historyOpen = false }) {
+            CoachFeed(feed, Modifier.fillMaxWidth().height(320.dp), onTermClick = { historyOpen = false; glossaryTerm = it })
+            PaperButton(stringResource(Res.string.match_menu_close), { historyOpen = false }, Modifier.fillMaxWidth())
+        }
     }
     if (showIntro) {
-        PaperDialog(title = "Primeira partida", onDismiss = onIntroDismissed) {
+        PaperDialog(title = stringResource(Res.string.match_intro_title), onDismiss = onIntroDismissed) {
             Text(
-                "${LocalCoach.current.withArticleCap} comenta cada lance enquanto você joga no Chessnut Go.",
+                stringResource(Res.string.match_intro_coach_comments, LocalCoach.current.withArticleCap),
                 style = MaterialTheme.typography.bodyLarge,
             )
             Text(
-                "No menu ⋯ ficam a dica, voltar lance, a cor da partida e a conexão do tabuleiro. " +
-                    "Na barra de lances você revê a partida sem mexer nela.",
+                stringResource(Res.string.match_intro_menu),
                 style = MaterialTheme.typography.bodyLarge,
             )
-            Text("Bom jogo.", style = MaterialTheme.typography.bodyLarge)
-            PaperButton("Começar", onIntroDismissed, Modifier.fillMaxWidth(), primary = true)
+            Text(stringResource(Res.string.match_intro_good_luck), style = MaterialTheme.typography.bodyLarge)
+            PaperButton(stringResource(Res.string.match_intro_start), onIntroDismissed, Modifier.fillMaxWidth(), primary = true)
         }
     }
 }
@@ -247,7 +305,7 @@ fun PlayScreen(
 private fun GameOverBar(outcome: GameOutcome, onNewGame: (PlayerColor) -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
-            listOfNotNull("Partida encerrada", outcome.result, outcome.reason).joinToString(" · "),
+            listOfNotNull(stringResource(Res.string.match_game_over_title), outcome.result, outcome.reason).joinToString(" · "),
             style = MaterialTheme.typography.titleMedium,
         )
         NewGameButtons(onNewGame)
@@ -269,6 +327,8 @@ private fun GameMenu(
     scope: kotlinx.coroutines.CoroutineScope,
     inGame: Boolean,
     onConnectBoard: () -> Unit,
+    onCoachLines: () -> Unit,
+    onLessons: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val profile by facade.profile.collectAsState()
@@ -276,12 +336,12 @@ private fun GameMenu(
     var section by remember { mutableStateOf(0) }
     PaperDialog(title = stringResource(Res.string.match_menu_title), onDismiss = onDismiss) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("Partida", "Coach", "Visual").forEachIndexed { index, label ->
-                PaperButton(label, { section = index }, Modifier.weight(1f), primary = section == index)
+            listOf(Res.string.match_menu_tab_game, Res.string.match_menu_tab_coach, Res.string.match_menu_tab_visual).forEachIndexed { index, label ->
+                PaperButton(stringResource(label), { section = index }, Modifier.weight(1f), primary = section == index)
             }
         }
         if (section == 0) {
-            Text("Nova partida", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(Res.string.match_menu_new_game), style = MaterialTheme.typography.titleMedium)
             NewGameButtons { color -> onDismiss(); scope.launch { facade.startGame(color) } }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PaperButton(stringResource(Res.string.match_menu_hint), { onDismiss(); scope.launch { facade.requestHint() } }, Modifier.weight(1f), enabled = inGame)
@@ -289,7 +349,7 @@ private fun GameMenu(
             }
             Text(
                 if (facade.simulatorOnly) stringResource(Res.string.match_menu_board_screen)
-                else listOfNotNull(link.deviceName ?: "Chessnut Go", link.message).joinToString(" · "),
+                else listOfNotNull(link.deviceName ?: stringResource(Res.string.match_menu_default_device), link.message).joinToString(" · "),
                 style = MaterialTheme.typography.labelMedium.copy(color = ChessTier.colors.support),
             )
             if (!facade.simulatorOnly) {
@@ -302,11 +362,11 @@ private fun GameMenu(
             }
         }
         if (section == 1) {
-            Text("Quando comentar meus erros", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(Res.string.match_menu_teach_title), style = MaterialTheme.typography.titleMedium)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (mode in app.chesstier.coach.director.TeachMode.entries) {
+                for (mode in TeachMode.entries) {
                     PaperButton(
-                        mode.label,
+                        stringResource(teachModeLabel(mode)),
                         { scope.launch { facade.setTeachMode(mode) } },
                         Modifier.fillMaxWidth(),
                         primary = mode.id == profile.teachMode,
@@ -322,7 +382,7 @@ private fun GameMenu(
             )
         }
         if (section == 2) {
-            Text("Tabuleiro e peças", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(Res.string.match_menu_board_title), style = MaterialTheme.typography.titleMedium)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (st in ChessStyles.all) {
                     PaperButton(
@@ -334,6 +394,17 @@ private fun GameMenu(
                 }
             }
         }
+        if (section == 1) {
+            PaperButton(stringResource(Res.string.match_menu_coach_lines), { onDismiss(); onCoachLines() }, Modifier.fillMaxWidth())
+        }
+        PaperButton(stringResource(Res.string.match_menu_lessons), { onDismiss(); onLessons() }, Modifier.fillMaxWidth())
         PaperButton(stringResource(Res.string.match_menu_close), onDismiss, Modifier.fillMaxWidth())
     }
+}
+
+/** Display label of a teach mode; the shared enum keeps only ids. */
+internal fun teachModeLabel(mode: TeachMode): StringResource = when (mode) {
+    TeachMode.ALWAYS -> Res.string.match_teach_always
+    TeachMode.BLUNDERS -> Res.string.match_teach_blunders
+    TeachMode.NEVER -> Res.string.match_teach_never
 }

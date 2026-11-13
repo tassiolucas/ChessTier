@@ -69,6 +69,10 @@ fun MatchContent(
     onMenu: () -> Unit,
     onNavigate: (ply: Int) -> Unit,
     modifier: Modifier = Modifier,
+    /** Tap on a marked glossary term inside the bubble. */
+    onTermClick: ((String) -> Unit)? = null,
+    /** Tap on the bubble once it is fully typed: opens the coach history. */
+    onBubbleTap: () -> Unit = {},
     aboveBoard: @Composable ColumnScope.() -> Unit = {},
     board: @Composable () -> Unit,
 ) {
@@ -78,7 +82,7 @@ fun MatchContent(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            OpponentRow(state, bubblePages)
+            OpponentRow(state, bubblePages, onTermClick, onBubbleTap)
             aboveBoard()
             board()
             PlayerRow(state, gameOver)
@@ -116,7 +120,7 @@ private fun MatchHeader(floor: Int, name: String, onBack: () -> Unit, onMenu: ()
 }
 
 @Composable
-private fun OpponentRow(state: MatchUiState, bubblePages: List<String>) {
+private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermClick: ((String) -> Unit)?, onBubbleTap: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         Column(Modifier.width(PORTRAIT_WIDTH), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Portrait(state.opponentName, state.pose)
@@ -124,7 +128,7 @@ private fun OpponentRow(state: MatchUiState, bubblePages: List<String>) {
             GameClock(state.opponentClockSeconds, state.opponentClockRunning)
         }
         Box(Modifier.weight(1f).padding(start = 6.dp)) {
-            TypingSpeechBubble(bubblePages, tailSide = TailSide.Start)
+            TypingSpeechBubble(bubblePages, tailSide = TailSide.Start, onTermClick = onTermClick, onFinishedTap = onBubbleTap)
         }
     }
 }

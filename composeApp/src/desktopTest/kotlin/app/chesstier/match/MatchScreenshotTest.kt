@@ -35,7 +35,7 @@ class MatchScreenshotTest {
         night: Boolean,
         state: MatchUiState,
         cursor: HistoryCursor = HistoryCursor(moves.size),
-        pages: List<String> = listOf("Cuidado com os meus caranguejos."),
+        pages: List<String> = listOf("Cuidado com o [[centro]] do tabuleiro."),
         placement: String = ChessGame.fromFen(afterBb5).placement,
     ): ByteArray {
         val scene = ImageComposeScene((392 * density).toInt(), (846 * density).toInt(), Density(density)) {
