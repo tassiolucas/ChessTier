@@ -20,7 +20,12 @@ data class MatchUiState(
     val userClockSeconds: Int,
     val opponentClockSeconds: Int,
     val moves: List<String>,
+    /** Key-moment review on screen: the board shows a past position, so live game chrome (clocks, move bar) is hidden. */
+    val reviewing: Boolean = false,
 ) {
+    val showClocks: Boolean get() = !reviewing
+    val showMoveBar: Boolean get() = !reviewing
+
     val yourTurn: Boolean get() = runningSide == userColor
     val userClockRunning: Boolean get() = runningSide == userColor
     val opponentClockRunning: Boolean get() = runningSide == userColor.opposite()
@@ -46,6 +51,7 @@ data class MatchUiState(
             whiteMs: Long,
             blackMs: Long,
             moves: List<String>,
+            reviewing: Boolean = false,
         ): MatchUiState {
             val side = sideToMove(fen)
             val userMs = if (userColor == PlayerColor.WHITE) whiteMs else blackMs
@@ -59,6 +65,7 @@ data class MatchUiState(
                 userClockSeconds = secondsOf(userMs),
                 opponentClockSeconds = secondsOf(opponentMs),
                 moves = moves,
+                reviewing = reviewing,
             )
         }
 

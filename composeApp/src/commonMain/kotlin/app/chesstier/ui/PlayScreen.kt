@@ -121,11 +121,14 @@ fun PlayScreen(
     var historyOpen by remember { mutableStateOf(false) }
     var glossaryTerm by remember { mutableStateOf<String?>(null) }
     var badge by remember { mutableStateOf<BadgeEvent?>(null) }
-    var cursor by remember { mutableStateOf(HistoryCursor()) }
+    var storedCursor by remember { mutableStateOf(HistoryCursor()) }
+    // Aligned with the move list in the same composition: the effect below runs one frame late, and a stale
+    // cursor over a shorter list (new game, take back) made the move bar throw.
+    val cursor = storedCursor.withMoveCount(moves.size)
     var whiteMs by remember { mutableStateOf(DEFAULT_CLOCK_MS) }
     var blackMs by remember { mutableStateOf(DEFAULT_CLOCK_MS) }
     LaunchedEffect(facade) { facade.badges.collect { badge = it } }
-    LaunchedEffect(moves.size) { cursor = cursor.withMoveCount(moves.size) }
+    LaunchedEffect(moves.size) { storedCursor = cursor }
     LaunchedEffect(facade) {
         while (true) {
             whiteMs = facade.remainingMs(PlayerColor.WHITE) ?: DEFAULT_CLOCK_MS
@@ -169,8 +172,8 @@ fun PlayScreen(
         ?: Roster.all.firstOrNull { it.floor == journey.currentFloor }
         ?: Roster.all.first()
     val color = userColor ?: PlayerColor.WHITE
-    val state = MatchUiState.of(opponent.floor, opponent.name, color, gameActive, fen, whiteMs, blackMs, moves)
     val rv = review
+    val state = MatchUiState.of(opponent.floor, opponent.name, color, gameActive, fen, whiteMs, blackMs, moves, reviewing = rv != null)
     val history = remember(moves, cursor.viewed) {
         cursor.viewed?.let { ply -> placementAtPly(moves, ply) }
             ?.let { if (orientation == BoardOrientation.Rotated) rotatePlacement180(it) else it }
@@ -191,7 +194,7 @@ fun PlayScreen(
         gameOver = gameOver != null,
         onBack = onBack,
         onMenu = { menuOpen = true },
-        onNavigate = { ply -> cursor = cursor.navigateTo(ply) },
+        onNavigate = { ply -> storedCursor = cursor.navigateTo(ply) },
         onTermClick = { glossaryTerm = it },
         onBubbleTap = { historyOpen = true },
         aboveBoard = {

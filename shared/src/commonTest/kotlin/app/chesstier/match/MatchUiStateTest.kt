@@ -81,4 +81,12 @@ class MatchUiStateTest {
         assertEquals(placementAtPly(moves, 3), placementAtPly(moves, 99))
         assertNull(placementAtPly(listOf("e4", "zz"), 2))
     }
+
+    @Test fun reviewHidesLiveGameChrome() {
+        val live = MatchUiState.of(1, "Sarah", PlayerColor.WHITE, false, ChessGame.STARTING_FEN, 600_000, 600_000, emptyList())
+        assertTrue(live.showClocks && live.showMoveBar)
+        val review = MatchUiState.of(1, "Sarah", PlayerColor.WHITE, false, ChessGame.STARTING_FEN, 600_000, 600_000, emptyList(), reviewing = true)
+        assertFalse(review.showClocks)
+        assertFalse(review.showMoveBar)
+    }
 }
