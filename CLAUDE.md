@@ -50,3 +50,8 @@ Todo prompt de subagente leva estas travas:
 O gestor confere a cada 30 minutos sinais externos de cada agente em execução (commits na branch, arquivos alterados na worktree, Gradle rodando, CI). Sem progresso desde a última checagem: encerra o agente e avisa o Tássio.
 
 Merge: PR aprovado pelo QA com CI verde no head atualizado com a `main` é mergeado pelo gestor; o Tássio testa no aparelho só o que só o aparelho prova.
+
+## Conteúdo
+
+Fontes e licenças do material didático: `docs/conteudo/FONTES.md`. Princípios do tutor: `docs/conteudo/PEDAGOGIA.md`.
+Regra de ouro: lances, posições e partidas são fatos; texto e diagramas de livro são obra e não entram. Todo texto do app é nosso, em pt-BR.

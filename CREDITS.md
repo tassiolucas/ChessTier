@@ -18,3 +18,14 @@ A skill `.claude/skills/ub-mode/` é derivada do [ub-mode](https://github.com/un
 licença MIT (cópia em `.claude/skills/ub-mode/LICENSE`). Os princípios são dele; o texto foi **adaptado** ao ChessTier —
 exemplos de Kotlin Multiplatform e Compose, regras de `commonMain`/`expect`-`actual`, onde cada teste vive, e os portões de
 qualidade aplicados à mão no lugar das ferramentas `crapper`/`dryer`/`mutator`, que não leem Kotlin.
+
+## Dados de xadrez — Lichess
+Aberturas ([lichess-org/chess-openings](https://github.com/lichess-org/chess-openings)) e quebra-cabeças
+([Lichess/chess-puzzles](https://huggingface.co/datasets/Lichess/chess-puzzles)) do Lichess, ambos sob CC0 (domínio público).
+A atribuição não é exigida; fica aqui por cortesia.
+
+## Obras de domínio público consultadas
+Como referência de conceitos e posições clássicas, sem copiar texto: José Raúl Capablanca, *Chess Fundamentals*
+([Project Gutenberg #33870](https://www.gutenberg.org/ebooks/33870)); Aron Nimzowitsch, *Meu Sistema* (original, 1925);
+Emanuel Lasker, Wilhelm Steinitz, Howard Staunton e Philidor. Detalhes e política em
+[`docs/conteudo/FONTES.md`](docs/conteudo/FONTES.md).
