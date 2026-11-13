@@ -21,11 +21,15 @@ class CenariosEstrategiaTest {
         oponente = respostas,
     ) {
         abrirJogar()
-        for (uci in plano) {
+        val sans = listOf("Nd5", "Nxe7", "Qd2", "Rd1")
+        for ((n, uci) in plano.withIndex()) {
             val total = lances.size
             tocar(uci)
             esperar("lance $uci feito", timeoutMs = 10_000) { lances.size > total }
             if (uci != plano.last()) esperar("resposta ao lance $uci", timeoutMs = 10_000) { lances.size == total + 2 }
+            // Espaça os lances: o diretor só fala do lance cuja análise chegou, e o cooldown da #50 segue valendo.
+            esperar("análise de ${sans[n]}", timeoutMs = 15_000) { facade.insights.value.any { it.isPlayer && it.san == sans[n] } }
+            pausa(500)
         }
         esperar("insights dos quatro lances", timeoutMs = 15_000) { facade.insights.value.filter { it.isPlayer }.map { it.san }.containsAll(listOf("Nd5", "Nxe7", "Qd2", "Rd1")) }
         val insights = facade.insights.value
@@ -36,6 +40,13 @@ class CenariosEstrategiaTest {
         conferir("Cd5 é posto avançado") { seus[0].concepts.any { it.concept == Concept.KNIGHT_OUTPOST && it.squares == listOf("d5") } }
         conferir("Cxe7 ganha o par de bispos") { seus[1].concepts.any { it.concept == Concept.BISHOP_PAIR_GAINED } }
         conferir("Td1 é coluna semiaberta") { seus[3].concepts.any { it.concept == Concept.SEMI_OPEN_FILE && it.detail == "coluna d" } }
+        val positionais = setOf(Concept.KNIGHT_OUTPOST, Concept.BISHOP_PAIR_GAINED, Concept.SEMI_OPEN_FILE)
+        val faladas = falas.mapNotNull { it.focus?.concept }.filter { it in positionais }
+        nota("falas posicionais: $faladas")
+        conferir("o diretor fala 3 ideias posicionais distintas, uma por lance") { faladas.toSet() == positionais && faladas.size == 3 }
+        conferir("o limite da #50 segue valendo: nenhuma fala repetida em sequência") {
+            falas.zipWithNext().none { (a, b) -> a.intent == b.intent && a.focus?.concept != null && a.focus?.concept == b.focus?.concept }
+        }
         conferir("nenhum desses lances é tática") { seus.all { m -> m.concepts.none { it.concept.category == Concept.Category.TACTIC } } }
         print("fim")
     }

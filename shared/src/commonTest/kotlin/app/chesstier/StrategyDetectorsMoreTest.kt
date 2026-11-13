@@ -134,4 +134,18 @@ class StrategyDetectorsMoreTest {
 
     @Test fun rookNeverCountsAsAHolePiece() =
         assertNoHit(Concept.HOLE_NEAR_KING, "6k1/5p1p/6p1/8/8/8/8/4K2R w - - 0 1", "h1h6")
+
+    // ---------- Positive cases on full middlegame positions (both sides with all their pieces) ----------
+
+    @Test fun middlegameCaptureOfAShieldPawnBreaksTheCastledKingShield() =
+        assertHit(
+            Concept.KING_SHIELD_BROKEN, "r2q1rk1/pp4pp/2n3P1/3p4/8/2NQP3/PPP2P1P/2B1R1K1 w - - 0 1", "g6h7",
+            listOf("g8"), listOf(PieceType.KING),
+        )
+
+    @Test fun middlegameKnightOnTheHoleLeftByTheFianchettoPawn() =
+        assertHit(
+            Concept.HOLE_NEAR_KING, "r4rk1/2q2p1p/2n3p1/3p4/4N3/2P1P3/PP3PPP/R2Q1RK1 w - - 0 1", "e4f6",
+            listOf("f6"), listOf(PieceType.KNIGHT),
+        )
 }
