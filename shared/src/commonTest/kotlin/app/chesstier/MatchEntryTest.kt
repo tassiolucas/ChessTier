@@ -18,7 +18,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-private class ReplyEngine(vararg replies: String) : ChessEngine {
+private class MatchEntryEngine(vararg replies: String) : ChessEngine {
     private val queue = ArrayDeque(replies.toList())
     override suspend fun start(settings: EngineSettings) {}
     override suspend fun stop() {}
@@ -34,7 +34,7 @@ class MatchEntryTest {
         repo.saveJourney(
             JourneyProgress(listOf<FloorProgress>(FloorProgress.ChallengeOpen(4)) + List(Roster.FLOORS - 1) { FloorProgress.Locked }),
         )
-        return TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = ReplyEngine("f7f6", "g7g5"), progress = repo)
+        return TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = MatchEntryEngine("f7f6", "g7g5"), progress = repo)
             .also {
                 it.initialize()
                 it.setPlayerElo(512)
