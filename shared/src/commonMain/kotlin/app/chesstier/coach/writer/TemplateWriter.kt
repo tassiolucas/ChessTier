@@ -152,7 +152,7 @@ class TemplateWriter(
             if (spec.intent == Intent.GAME_OVER) {
                 spec.detail?.substringBefore(':')?.takeIf { it in GAME_RESULTS } ?: "fim"
             } else if (spec.intent == Intent.EXPLAIN_WHY) {
-                spec.why?.key ?: PhraseBank.GENERIC
+                reasonsKey(spec) ?: spec.why?.key ?: PhraseBank.GENERIC
             } else if (spec.intent == Intent.PHASE_TIP || spec.intent == Intent.PLAIN_COMMENT || spec.intent in REVIEW_INTENTS) {
                 spec.detail ?: PhraseBank.GENERIC
             } else if (spec.focus?.concept == Concept.PIN && spec.focus.detail == PIN_RECOGNITION) {
@@ -160,6 +160,13 @@ class TemplateWriter(
             } else {
                 spec.focus?.concept?.name ?: PhraseBank.GENERIC
             }
+
+        /** Chave da fala com as razões de um lance bom ou do adversário (#83): jogador/adversário x uma/duas razões. */
+        private fun reasonsKey(spec: UtteranceSpec): String? {
+            if (spec.why !is app.chesstier.coach.explain.MoveExplanation.Positive) return null
+            val who = if (spec.insight?.isPlayer == false) "OPPONENT" else "PLAYER"
+            return who + if (spec.extraWhy != null) "_TWO" else "_ONE"
+        }
 
         /** Chave do banco para a cravada absoluta só reconhecida (sem elogio); o banco pode omiti-la (cai em PIN). */
         const val PIN_RECOGNITION_KEY = "PIN_RECOGNITION"

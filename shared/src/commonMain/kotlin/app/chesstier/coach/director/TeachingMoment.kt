@@ -2,6 +2,8 @@ package app.chesstier.coach.director
 
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
+import app.chesstier.coach.explain.MoveExplanation
+import app.chesstier.coach.writer.BetterReasons
 import app.chesstier.insight.Concept
 import app.chesstier.insight.MoveInsight
 import app.chesstier.insight.PieceType
@@ -67,7 +69,14 @@ object TeachingMoments {
             sans.size > 1 -> "Eu respondo ${sans[0]} e depois ${sans[1]}, e sua posição fica difícil."
             else -> "Eu respondo ${sans[0]} e sua posição fica difícil."
         }
-        return TeachingMoment(insight.ply, question, explanation, arrows)
+        return TeachingMoment(insight.ply, question, withBetter(explanation, insight), arrows)
+    }
+
+    /** A razão (#83): o que o melhor lance fazia e o jogado não, em vez de só dizer que a posição piorou. */
+    private fun withBetter(explanation: String, insight: MoveInsight): String {
+        val better = insight.explanations.filterIsInstance<MoveExplanation.BetterWas>().firstOrNull() ?: return explanation
+        val reason = BetterReasons.text(better.reason) ?: return explanation
+        return "$explanation O melhor era ${article(better.best.piece)} para ${better.best.to}, que $reason."
     }
 
     private fun article(p: PieceType): String = when (p) {
