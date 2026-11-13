@@ -221,7 +221,7 @@ fun PlayScreen(
                     }
                 }
             }
-            gameOver?.let { outcome -> GameOverBar(outcome, onNewGame = { c -> scope.launch { facade.startGame(c) } }) }
+            gameOver?.let { outcome -> GameOverBar(outcome, onNewGame = { c -> scope.launch { facade.startGame(c, opponentId) } }) }
         },
     ) {
         Box(Modifier.fillMaxWidth()) {
@@ -264,6 +264,7 @@ fun PlayScreen(
             scope = scope,
             inGame = gameActive && teaching == null,
             onConnectBoard = onConnectBoard,
+            opponentId = opponentId,
             onCoachLines = { historyOpen = true },
             onLessons = onOpenLessons,
             onDismiss = { menuOpen = false },
@@ -327,6 +328,7 @@ private fun GameMenu(
     scope: kotlinx.coroutines.CoroutineScope,
     inGame: Boolean,
     onConnectBoard: () -> Unit,
+    opponentId: String?,
     onCoachLines: () -> Unit,
     onLessons: () -> Unit,
     onDismiss: () -> Unit,
@@ -342,7 +344,7 @@ private fun GameMenu(
         }
         if (section == 0) {
             Text(stringResource(Res.string.match_menu_new_game), style = MaterialTheme.typography.titleMedium)
-            NewGameButtons { color -> onDismiss(); scope.launch { facade.startGame(color) } }
+            NewGameButtons { color -> onDismiss(); scope.launch { facade.startGame(color, opponentId) } }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PaperButton(stringResource(Res.string.match_menu_hint), { onDismiss(); scope.launch { facade.requestHint() } }, Modifier.weight(1f), enabled = inGame)
                 PaperButton(stringResource(Res.string.match_menu_takeback), { onDismiss(); scope.launch { facade.takeBack() } }, Modifier.weight(1f), enabled = inGame)

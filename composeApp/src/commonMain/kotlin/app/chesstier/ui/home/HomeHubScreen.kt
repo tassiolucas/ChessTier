@@ -57,6 +57,8 @@ import app.chesstier.resources.home_outcome_loss
 import app.chesstier.resources.home_outcome_win
 import app.chesstier.resources.home_review_last
 import app.chesstier.resources.home_review_last_one
+import app.chesstier.resources.home_review_last_vs
+import app.chesstier.resources.home_review_last_vs_one
 import app.chesstier.resources.home_review_none
 import app.chesstier.resources.home_review_title
 import app.chesstier.resources.home_tier_elo
@@ -78,7 +80,7 @@ import app.chesstier.ui.kit.dashedBorder
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Screen actions of Início. Kept apart from the state so the content stays free of navigation. */
+/** Screen actions of Início. Kept apart from the state so the content stays free of navigation. `onMenu` has no destination until board #126. */
 class HomeHubActions(
     val onMenu: () -> Unit,
     val onContinueTraining: () -> Unit,
@@ -157,7 +159,7 @@ private fun ChapterCard(state: HomeUiState, actions: HomeHubActions) {
     val opponent = chapter.opponent
     Column(Modifier.fillMaxWidth().hairline(colors.ink)) {
         Row(Modifier.background(colors.bubble).padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            // Portrait art (pose "Perfil") is not in the repo yet: dashed placeholder with the character name.
+            // Pending #127: portrait art (pose "Perfil") is not in the repo yet: dashed placeholder with the character name.
             Box(Modifier.size(width = 100.dp, height = 124.dp).dashedBorder(colors.ink), contentAlignment = Alignment.Center) {
                 Text(opponent.name, style = ChessTier.type.plate.copy(color = colors.ink))
             }
@@ -166,7 +168,7 @@ private fun ChapterCard(state: HomeUiState, actions: HomeHubActions) {
                     stringResource(Res.string.home_chapter_plate, opponent.floor, neighborhood(opponent.id).let { stringResource(it) }.uppercase()),
                     style = ChessTier.type.plate.copy(color = colors.support),
                 )
-                Text(opponent.name, style = ChessTier.type.characterName.copy(fontSize = 34.sp, lineHeight = 38.sp, color = colors.ink))
+                Text(opponent.name, style = ChessTier.type.speech.copy(fontSize = 34.sp, lineHeight = 38.sp, color = colors.ink))
                 Text(
                     stringResource(Res.string.home_lesson_progress, stringResource(subject(opponent.id)), chapter.currentLesson, LESSONS_PER_FLOOR),
                     style = ChessTier.type.speech.copy(fontSize = 16.sp, lineHeight = 22.sp, color = colors.ink),
@@ -268,8 +270,13 @@ private fun reviewSubtitle(last: LastGame): String {
             LastGameOutcome.Loss -> Res.string.home_outcome_loss
         },
     )
-    return if (last.moves == 1) stringResource(Res.string.home_review_last_one, outcome)
-    else stringResource(Res.string.home_review_last, outcome, last.moves)
+    val rival = last.opponentName
+    return when {
+        rival != null && last.moves == 1 -> stringResource(Res.string.home_review_last_vs_one, outcome, rival)
+        rival != null -> stringResource(Res.string.home_review_last_vs, outcome, rival, last.moves)
+        last.moves == 1 -> stringResource(Res.string.home_review_last_one, outcome)
+        else -> stringResource(Res.string.home_review_last, outcome, last.moves)
+    }
 }
 
 @Composable
