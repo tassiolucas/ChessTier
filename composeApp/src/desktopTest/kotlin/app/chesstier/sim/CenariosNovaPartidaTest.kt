@@ -73,4 +73,38 @@ class CenariosNovaPartidaTest {
         }
         conferir("a composição não lançou exceção: ${erros.map { it.message }}") { erros.isEmpty() }
     }
+
+    /** Voltar lance encolhe a lista com a tela aberta: o cursor da barra não pode ficar além do último lance. */
+    @Test
+    fun telaSobreviveAVoltarLanceComLancesNaBarra() = simular(
+        "voltar-lance-tela-viva",
+        oponente = listOf("e7e5", "b8c6"),
+    ) {
+        abrirJogar()
+        facade.startGame(PlayerColor.WHITE, "sarah")
+        tocar("e2e4")
+        esperar("resposta") { lances.size == 2 }
+        tocar("g1f3")
+        esperar("segunda resposta") { lances.size == 4 }
+        val erros = java.util.concurrent.CopyOnWriteArrayList<Throwable>()
+        val anterior = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { _, erro -> erros += erro }
+        val density = 2.5f
+        val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density)) {
+            ChessTierApp(facade, initialStack = MatchStack, introEnabled = false)
+        }
+        try {
+            for (frame in 0..10) scene.render(frame * 50_000_000L).close()
+            facade.takeBack()
+            esperar("lances voltaram") { lances.size < 4 }
+            for (frame in 11..30) {
+                Thread.sleep(20)
+                scene.render(frame * 50_000_000L).close()
+            }
+        } finally {
+            scene.close()
+            Thread.setDefaultUncaughtExceptionHandler(anterior)
+        }
+        conferir("a composição não lançou exceção: ${erros.map { it.message }}") { erros.isEmpty() }
+    }
 }

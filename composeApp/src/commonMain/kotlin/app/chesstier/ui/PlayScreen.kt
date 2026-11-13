@@ -138,7 +138,11 @@ fun PlayScreen(
     }
 
     // Opens with the last game (or the start position, never empty).
-    LaunchedEffect(Unit) { facade.restoreLastSession() }
+    LaunchedEffect(Unit) {
+        facade.restoreLastSession()
+        // A challenge or proof starts its own game: the board must be playable without the menu.
+        facade.startMarkedGame(opponentId)
+    }
 
     val game = remember(fen) { fen?.let { runCatching { ChessGame.fromFen(it) }.getOrNull() } }
     val checkSquare = remember(game) {

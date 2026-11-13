@@ -530,6 +530,18 @@ class TrainingFacade(
         proofOpponentId = opponentId
     }
 
+    /** True while a challenge or proof is marked and its game has not been settled yet. */
+    val hasPendingMatchMark: Boolean get() = challengeFloor != null || proofOpponentId != null
+
+    /**
+     * Starts the game of a marked challenge or proof when the match screen opens, so the board is playable
+     * without the menu. Keeps the mark; does nothing without one or while a game is running.
+     */
+    suspend fun startMarkedGame(opponentId: String?, userColor: PlayerColor = PlayerColor.WHITE) {
+        if (!hasPendingMatchMark || _gameActive.value) return
+        startGame(userColor, opponentId)
+    }
+
     /** Challenge of the floor the player is on (Home shortcut). */
     fun beginCurrentChallenge() = beginChallenge(_journey.value.currentFloor)
 
