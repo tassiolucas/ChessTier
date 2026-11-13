@@ -61,6 +61,8 @@ fun PlayScreen(
     onIntroDismissed: () -> Unit,
     /** "Ver aula" no glossário: leva à aba Aulas (recebe o id da aula relacionada). */
     onOpenLesson: (lessonId: String) -> Unit = {},
+    /** Journey opponent of this match; every game started here is recorded against it. */
+    opponentId: String? = null,
 ) {
     val feed by facade.coachFeed.collectAsState()
     val prompt by facade.prompt.collectAsState()
@@ -177,7 +179,7 @@ fun PlayScreen(
                 Spacer(Modifier.height(8.dp))
             }
             gameOver?.let { outcome ->
-                GameOverBar(outcome, onNewGame = { color -> scope.launch { facade.startGame(color) } })
+                GameOverBar(outcome, onNewGame = { color -> scope.launch { facade.startGame(color, opponentId) } })
                 Spacer(Modifier.height(10.dp))
             }
             Box(Modifier.fillMaxWidth()) {
@@ -245,6 +247,7 @@ fun PlayScreen(
             facade = facade,
             scope = scope,
             onConnectBoard = onConnectBoard,
+            opponentId = opponentId,
             onDismiss = { menuOpen = false },
         )
     }
@@ -331,6 +334,7 @@ private fun GameMenu(
     facade: TrainingFacade,
     scope: kotlinx.coroutines.CoroutineScope,
     onConnectBoard: () -> Unit,
+    opponentId: String?,
     onDismiss: () -> Unit,
 ) {
     val profile by facade.profile.collectAsState()
@@ -344,7 +348,7 @@ private fun GameMenu(
         }
         if (section == 0) {
         Text("Nova partida", style = MaterialTheme.typography.titleMedium)
-        NewGameButtons { color -> onDismiss(); scope.launch { facade.startGame(color) } }
+        NewGameButtons { color -> onDismiss(); scope.launch { facade.startGame(color, opponentId) } }
         EloSlider("Seu Elo", profile.estimatedRating, 0, PLAYER_ELO_MAX) {
             scope.launch { facade.setPlayerElo(it) }
         }

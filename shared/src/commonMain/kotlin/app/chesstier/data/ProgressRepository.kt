@@ -16,7 +16,8 @@ import kotlin.math.roundToInt
 interface ProgressRepository {
     suspend fun getProfile(): PlayerProfile
     suspend fun saveProfile(profile: PlayerProfile)
-    suspend fun addGame(record: GameRecord)
+    /** Stores the game; [countsForRating] false (training proof) keeps profile, rating and win/loss counts untouched. */
+    suspend fun addGame(record: GameRecord, countsForRating: Boolean = true)
     suspend fun recentGames(limit: Int = 10): List<GameRecord>
     suspend fun addCoachNote(kind: String, content: String)
     suspend fun recentNotes(limit: Int = 10): List<Pair<String, String>>
@@ -71,10 +72,10 @@ class LocalProgressRepository(
         store.putString(KEY_PROFILE, json.encodeToString(PlayerProfile.serializer(), profile))
     }
 
-    override suspend fun addGame(record: GameRecord) = mutex.withLock {
+    override suspend fun addGame(record: GameRecord, countsForRating: Boolean) = mutex.withLock {
         games.add(0, record)
         while (games.size > maxGames) games.removeAt(games.lastIndex)
-        profile = updateProfileAfterGame(profile, record)
+        if (countsForRating) profile = updateProfileAfterGame(profile, record)
         store.putString(KEY_GAMES, json.encodeToString(ListSerializer(GameRecord.serializer()), games))
         store.putString(KEY_PROFILE, json.encodeToString(PlayerProfile.serializer(), profile))
     }

@@ -125,7 +125,7 @@ private fun TrainingSoon(opponent: Opponent, onBack: () -> Unit, modifier: Modif
 }
 
 @Composable
-private fun TopBar(name: String, onBack: () -> Unit) {
+internal fun TopBar(name: String, onBack: () -> Unit) {
     val back = stringResource(Res.string.training_back)
     Box(Modifier.fillMaxWidth().padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
         Box(
@@ -269,4 +269,4 @@ private fun opponentString(key: String): String = Res.allStringResources[key]?.l
 
 @OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
 @Composable
-private fun lessonString(key: String): String = Res.allStringResources[key]?.let { stringResource(it) } ?: key
+internal fun lessonString(key: String): String = Res.allStringResources[key]?.let { stringResource(it) } ?: key
