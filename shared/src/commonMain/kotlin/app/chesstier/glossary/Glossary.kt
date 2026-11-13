@@ -133,6 +133,26 @@ object Glossary {
             Concept.BISHOP_PAIR_GAINED,
         ),
         GlossaryEntry(
+            "torre na sétima", "Torre na sétima",
+            "Torre na fileira 7 (a segunda do adversário). Ali ela ataca os peões que ainda estão em casa e prende o rei.",
+            Concept.ROOK_ON_SEVENTH,
+        ),
+        GlossaryEntry(
+            "peão isolado", "Peão isolado",
+            "Peão sem nenhum peão amigo nas colunas vizinhas. Nada o protege, então ele vira alvo fácil.",
+            Concept.ISOLATES_ENEMY_PAWN,
+        ),
+        GlossaryEntry(
+            "rei exposto", "Rei exposto",
+            "Rei com poucos peões na frente. Sem esse escudo, as peças inimigas chegam perto dele com facilidade.",
+            Concept.KING_SHIELD_BROKEN,
+        ),
+        GlossaryEntry(
+            "casa fraca", "Casa fraca",
+            "Casa que nenhum peão seu consegue mais proteger ou atacar. Uma peça adversária ali, perto do rei, é perigo.",
+            Concept.HOLE_NEAR_KING,
+        ),
+        GlossaryEntry(
             "trocar peças", "Trocar peças",
             "Quando você está na frente em material, trocar peças ajuda: com menos peças, a vantagem pesa mais e o adversário tem menos recursos.",
             Concept.TRADES_WHEN_AHEAD,

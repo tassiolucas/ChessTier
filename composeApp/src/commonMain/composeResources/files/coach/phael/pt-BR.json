@@ -364,6 +364,31 @@
         "Par de bispos é vantagem: eles cobrem casas claras e escuras juntos.",
         "Boa captura: seus dois bispos agora trabalham em equipe."
       ],
+      "ROOK_ON_SEVENTH": [
+        "[[Torre na sétima]], {nome}! Dali ela ataca os peões que ficaram em casa.",
+        "Sua torre chegou à sétima fileira em {casa}. Ali ela incomoda o rei e os peões adversários.",
+        "Torre na sétima é pressão constante: o adversário precisa defender tudo ao mesmo tempo."
+      ],
+      "PASSED_PAWN_CREATED": [
+        "Você criou um [[peão passado]] em {casa}, {nome}! Nenhum peão adversário consegue pará-lo.",
+        "Agora há um peão passado em {casa}. Ele vira um problema permanente pra o adversário.",
+        "Peão passado criado. Proteja-o e leve-o em frente."
+      ],
+      "ISOLATES_ENEMY_PAWN": [
+        "Esse peão adversário ficou [[peão isolado]], {nome}: nada o protege mais.",
+        "Boa captura: o peão em {casa} ficou sem peões amigos por perto. Agora é alvo.",
+        "Peão isolado só pode ser defendido por peças. Isso prende o adversário."
+      ],
+      "KING_SHIELD_BROKEN": [
+        "O [[rei exposto]] do adversário perdeu peões de escudo, {nome}. Fique atento a ataques por ali.",
+        "Você quebrou o escudo do rei em {casa}. Rei com poucos peões na frente fica vulnerável.",
+        "Escudo quebrado: as peças podem chegar perto do rei adversário."
+      ],
+      "HOLE_NEAR_KING": [
+        "Sua peça ocupou uma [[casa fraca]] em {casa}, {nome}: nenhum peão adversário pode expulsá-la.",
+        "Peça em {casa}, perto do rei adversário, e sem peão pra tirá-la dali. Isso é perigoso pra ele.",
+        "Casa fraca ocupada. Agora procure trazer reforços pra perto do rei."
+      ],
       "ROOK_OPEN_FILE": [
         "Torre na [[coluna aberta]], {nome}! Ela adora espaço livre, e de lá ataca o fundo do tabuleiro.",
         "Sua torre na {coluna} ganha liberdade pra entrar na posição. Torre precisa de linha aberta pra render.",
@@ -567,6 +592,31 @@
         "Fiquei com o [[par de bispos]]. Em posição aberta, eles pesam.",
         "@funny Dois bispos pra mim e um só pra você, {nome}.",
         "Troca feita, par de bispos mantido. Isso me agrada."
+      ],
+      "ROOK_ON_SEVENTH": [
+        "Minha torre na sétima: [[torre na sétima]] é pressão sobre seus peões.",
+        "@funny Torre na sétima. Seus peões estão me olhando, {nome}.",
+        "Da sétima fileira, minha torre ataca tudo que ficou em casa."
+      ],
+      "PASSED_PAWN_CREATED": [
+        "Criei um [[peão passado]] em {casa}. Agora ele é meu trunfo.",
+        "@funny Peão passado em {casa}. Vá se preocupando, {nome}.",
+        "Sem peão seu pra barrar, meu peão passado vai avançar."
+      ],
+      "ISOLATES_ENEMY_PAWN": [
+        "Seu peão ficou [[peão isolado]]. Vou mirar nele.",
+        "@funny Peão isolado é peão sozinho, {nome}. Vou fazer companhia a ele.",
+        "Sem peões amigos por perto, esse peão seu depende só das suas peças."
+      ],
+      "KING_SHIELD_BROKEN": [
+        "Quebrei o escudo do seu rei: [[rei exposto]] é convite pra atacar.",
+        "@funny Seu rei ficou sem escudo, {nome}. Vou fazer uma visita.",
+        "Poucos peões na frente do seu rei. Vou aproveitar."
+      ],
+      "HOLE_NEAR_KING": [
+        "Minha peça em {casa}: [[casa fraca]] perto do seu rei, sem peão pra me tirar.",
+        "@funny Instalado em {casa}. Pode tentar me expulsar, {nome}.",
+        "Casa fraca perto do rei é onde eu gosto de morar."
       ],
       "ROOK_OPEN_FILE": [
         "Minha torre na {coluna}: [[coluna aberta]] é a casa dela.",

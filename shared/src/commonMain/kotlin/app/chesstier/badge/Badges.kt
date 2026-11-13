@@ -38,6 +38,11 @@ object ConceptCatalog {
         Concept.KNIGHT_OUTPOST to "Cavalo no posto avançado",
         Concept.SEMI_OPEN_FILE to "Torre na coluna semiaberta",
         Concept.BISHOP_PAIR_GAINED to "Par de bispos",
+        Concept.ROOK_ON_SEVENTH to "Torre na sétima",
+        Concept.PASSED_PAWN_CREATED to "Criando um peão passado",
+        Concept.ISOLATES_ENEMY_PAWN to "Isolando um peão",
+        Concept.KING_SHIELD_BROKEN to "Quebrando o escudo do rei",
+        Concept.HOLE_NEAR_KING to "Ocupando casa fraca",
     )
 
     /** Conceitos que merecem selo. Erros e maus hábitos (peça solta deixada, dama cedo...) ficam de fora. */
