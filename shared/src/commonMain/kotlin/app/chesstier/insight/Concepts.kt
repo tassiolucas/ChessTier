@@ -60,6 +60,15 @@ data class ConceptHit(
     val detail: String? = null,
 )
 
+/** Valores de [ConceptHit.detail] para [Concept.PIN]. */
+const val PIN_ABSOLUTE = "absoluta"
+const val PIN_RELATIVE = "relativa"
+/** Cravada absoluta sem ganho: o aluno aprende a reconhecê-la, mas não é mérito do lance. */
+const val PIN_RECOGNITION = "absoluta-sem-ganho"
+
+/** Verdadeiro se o acerto merece elogio e selo (cravada só de reconhecimento não merece). */
+val ConceptHit.rewardable: Boolean get() = !(concept == Concept.PIN && detail == PIN_RECOGNITION)
+
 /** Fatos de um lance, sem texto: o redator (#6) transforma isto em fala. */
 data class MoveInsight(
     val ply: Int,

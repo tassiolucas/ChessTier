@@ -4,6 +4,7 @@ import app.chesstier.analysis.MoveQuality
 import app.chesstier.insight.Concept
 import app.chesstier.insight.ConceptHit
 import app.chesstier.insight.MoveInsight
+import app.chesstier.insight.rewardable
 
 /**
  * Selo ganho pelo jogador num lance. [square] é a casa de destino do lance; [firstTime] é verdade
@@ -53,7 +54,7 @@ object BadgePolicy {
     fun pick(insight: MoveInsight): ConceptHit? {
         if (!insight.isPlayer || insight.quality in badQualities) return null
         return insight.concepts
-            .filter { ConceptCatalog.isRewardable(it.concept) }
+            .filter { ConceptCatalog.isRewardable(it.concept) && it.rewardable }
             .maxByOrNull { it.weight }
     }
 }

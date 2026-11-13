@@ -5,6 +5,7 @@ import app.chesstier.coach.CoachVoice
 import app.chesstier.insight.Concept
 import app.chesstier.insight.ConceptHit
 import app.chesstier.insight.MoveInsight
+import app.chesstier.insight.rewardable
 import kotlin.random.Random
 
 /** O que o coach quer dizer (sem o texto final, que é papel do redator). */
@@ -251,7 +252,7 @@ class CoachDirector(
     // ---------- Apoio ----------
 
     private fun tactical(i: MoveInsight): ConceptHit? = i.concepts.firstOrNull {
-        it.concept.category == Concept.Category.TACTIC && it.concept != Concept.HANGS_PIECE && available(it.concept, i.ply)
+        it.concept.category == Concept.Category.TACTIC && it.concept != Concept.HANGS_PIECE && it.rewardable && available(it.concept, i.ply)
     }
 
     private fun explainable(i: MoveInsight, includeExplained: Boolean = false): ConceptHit? = i.concepts
