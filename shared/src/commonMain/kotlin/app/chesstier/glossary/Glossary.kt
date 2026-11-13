@@ -118,6 +118,41 @@ object Glossary {
             Concept.ROOK_OPEN_FILE,
         ),
         GlossaryEntry(
+            "posto avançado", "Posto avançado",
+            "Casa no campo adversário que nenhum peão inimigo consegue atacar e que um peão seu protege. Um cavalo ali é difícil de tirar.",
+            Concept.KNIGHT_OUTPOST,
+        ),
+        GlossaryEntry(
+            "coluna semiaberta", "Coluna semiaberta",
+            "Coluna sem peão seu, mas com peão adversário. A torre ali pressiona esse peão e prepara o ataque.",
+            Concept.SEMI_OPEN_FILE,
+        ),
+        GlossaryEntry(
+            "par de bispos", "Par de bispos",
+            "Ter os dois bispos, um de cada cor de casa. Em posições abertas eles cobrem o tabuleiro todo e valem mais que cavalos.",
+            Concept.BISHOP_PAIR_GAINED,
+        ),
+        GlossaryEntry(
+            "torre na sétima", "Torre na sétima",
+            "Torre na fileira 7 (a segunda do adversário). Ali ela ataca os peões que ainda estão em casa e prende o rei.",
+            Concept.ROOK_ON_SEVENTH,
+        ),
+        GlossaryEntry(
+            "peão isolado", "Peão isolado",
+            "Peão sem nenhum peão amigo nas colunas vizinhas. Nada o protege, então ele vira alvo fácil.",
+            Concept.ISOLATES_ENEMY_PAWN,
+        ),
+        GlossaryEntry(
+            "rei exposto", "Rei exposto",
+            "Rei com poucos peões na frente. Sem esse escudo, as peças inimigas chegam perto dele com facilidade.",
+            Concept.KING_SHIELD_BROKEN,
+        ),
+        GlossaryEntry(
+            "casa fraca", "Casa fraca",
+            "Casa que nenhum peão seu consegue mais proteger ou atacar. Uma peça adversária ali, perto do rei, é perigo.",
+            Concept.HOLE_NEAR_KING,
+        ),
+        GlossaryEntry(
             "trocar peças", "Trocar peças",
             "Quando você está na frente em material, trocar peças ajuda: com menos peças, a vantagem pesa mais e o adversário tem menos recursos.",
             Concept.TRADES_WHEN_AHEAD,

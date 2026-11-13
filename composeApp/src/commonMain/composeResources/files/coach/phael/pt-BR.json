@@ -346,6 +346,49 @@
         "@warm Isso! No início o rei se esconde, mas no final ele vai lutar.",
         "Rei ativo no final: ele protege os peões e ataca os do adversário."
       ],
+      "KNIGHT_OUTPOST": [
+        "Cavalo no [[posto avançado]] em {casa}, {nome}! Peão adversário nenhum consegue atacá-lo ali, e o peão atrás o protege.",
+        "Seu cavalo em {casa} está firme, apoiado por peão e fora do alcance dos peões do adversário. Daí ele cria pressão.",
+        "Posto avançado é casa de cavalo, e essa é uma boa.",
+        "Cavalo bem colocado: ninguém tira ele de {casa} com um peão."
+      ],
+      "SEMI_OPEN_FILE": [
+        "Torre na {coluna}, {nome}: [[coluna semiaberta]] aponta direto pro peão adversário.",
+        "Sua torre na {coluna} pressiona o peão adversário daquela coluna, e isso dá trabalho pra defender.",
+        "Coluna semiaberta é boa pra torre: sem peão seu na frente, ela ataca o peão do outro lado.",
+        "A torre ganhou uma linha de ataque. Boa escolha."
+      ],
+      "BISHOP_PAIR_GAINED": [
+        "Você ficou com o [[par de bispos]], {nome}! Em posição aberta ele vale muito.",
+        "Trocou e manteve os dois bispos. O adversário ficou só com um, e isso pesa.",
+        "Par de bispos é vantagem: eles cobrem casas claras e escuras juntos.",
+        "Boa captura: seus dois bispos agora trabalham em equipe."
+      ],
+      "ROOK_ON_SEVENTH": [
+        "[[Torre na sétima]], {nome}! Dali ela ataca os peões que ficaram em casa.",
+        "Sua torre chegou à sétima fileira em {casa}. Ali ela incomoda o rei e os peões adversários.",
+        "Torre na sétima é pressão constante: o adversário precisa defender tudo ao mesmo tempo."
+      ],
+      "PASSED_PAWN_CREATED": [
+        "Você criou um [[peão passado]] em {casa}, {nome}! Nenhum peão adversário consegue pará-lo.",
+        "Agora há um peão passado em {casa}. Ele vira um problema permanente pra o adversário.",
+        "Peão passado criado. Proteja-o e leve-o em frente."
+      ],
+      "ISOLATES_ENEMY_PAWN": [
+        "Esse peão adversário ficou [[peão isolado]], {nome}: nada o protege mais.",
+        "Boa captura: o peão em {casa} ficou sem peões amigos por perto. Agora é alvo.",
+        "Peão isolado só pode ser defendido por peças. Isso prende o adversário."
+      ],
+      "KING_SHIELD_BROKEN": [
+        "O [[rei exposto]] do adversário perdeu peões de escudo, {nome}. Fique atento a ataques por ali.",
+        "Você quebrou o escudo do rei em {casa}. Rei com poucos peões na frente fica vulnerável.",
+        "Escudo quebrado: as peças podem chegar perto do rei adversário."
+      ],
+      "HOLE_NEAR_KING": [
+        "Sua peça ocupou uma [[casa fraca]] em {casa}, {nome}: nenhum peão adversário pode expulsá-la.",
+        "Peça em {casa}, perto do rei adversário, e sem peão pra tirá-la dali. Isso é perigoso pra ele.",
+        "Casa fraca ocupada. Agora procure trazer reforços pra perto do rei."
+      ],
       "ROOK_OPEN_FILE": [
         "Torre na [[coluna aberta]], {nome}! Ela adora espaço livre, e de lá ataca o fundo do tabuleiro.",
         "Sua torre na {coluna} ganha liberdade pra entrar na posição. Torre precisa de linha aberta pra render.",
@@ -535,6 +578,46 @@
         "Meu rei vai pro centro, {nome}. Final pede [[rei ativo]].",
         "Com poucas peças, o rei pode lutar. Por isso eu aproximo ele."
       ],
+      "KNIGHT_OUTPOST": [
+        "Meu cavalo em {casa}: [[posto avançado]], sem peão seu pra expulsar ele.",
+        "@funny Cavalo instalado em {casa}. Pode tentar tirar, {nome}.",
+        "Posto avançado é casa de cavalo. Vou ficar aqui e incomodar."
+      ],
+      "SEMI_OPEN_FILE": [
+        "Minha torre na {coluna}: [[coluna semiaberta]], de olho no seu peão.",
+        "@funny Torre na coluna semiaberta. Seu peão que se cuide, {nome}.",
+        "Sem peão meu na frente, a torre ataca o seu daquela coluna."
+      ],
+      "BISHOP_PAIR_GAINED": [
+        "Fiquei com o [[par de bispos]]. Em posição aberta, eles pesam.",
+        "@funny Dois bispos pra mim e um só pra você, {nome}.",
+        "Troca feita, par de bispos mantido. Isso me agrada."
+      ],
+      "ROOK_ON_SEVENTH": [
+        "Minha torre na sétima: [[torre na sétima]] é pressão sobre seus peões.",
+        "@funny Torre na sétima. Seus peões estão me olhando, {nome}.",
+        "Da sétima fileira, minha torre ataca tudo que ficou em casa."
+      ],
+      "PASSED_PAWN_CREATED": [
+        "Criei um [[peão passado]] em {casa}. Agora ele é meu trunfo.",
+        "@funny Peão passado em {casa}. Vá se preocupando, {nome}.",
+        "Sem peão seu pra barrar, meu peão passado vai avançar."
+      ],
+      "ISOLATES_ENEMY_PAWN": [
+        "Seu peão ficou [[peão isolado]]. Vou mirar nele.",
+        "@funny Peão isolado é peão sozinho, {nome}. Vou fazer companhia a ele.",
+        "Sem peões amigos por perto, esse peão seu depende só das suas peças."
+      ],
+      "KING_SHIELD_BROKEN": [
+        "Quebrei o escudo do seu rei: [[rei exposto]] é convite pra atacar.",
+        "@funny Seu rei ficou sem escudo, {nome}. Vou fazer uma visita.",
+        "Poucos peões na frente do seu rei. Vou aproveitar."
+      ],
+      "HOLE_NEAR_KING": [
+        "Minha peça em {casa}: [[casa fraca]] perto do seu rei, sem peão pra me tirar.",
+        "@funny Instalado em {casa}. Pode tentar me expulsar, {nome}.",
+        "Casa fraca perto do rei é onde eu gosto de morar."
+      ],
       "ROOK_OPEN_FILE": [
         "Minha torre na {coluna}: [[coluna aberta]] é a casa dela.",
         "@funny Torre pra coluna aberta. Quero ver você me tirar de lá, {nome}.",
@@ -603,6 +686,9 @@
     },
     "OPPONENT_SLIP": {
       "_": [
+        "Esse saiu mal. Olha com calma o que ele deixou na posição.",
+        "@funny Vacilei de novo. Aproveita enquanto eu me recomponho, {nome}.",
+        "Lance fraco da minha parte. Procura a fraqueza que ele criou.",
         "Ops. Esse lance não foi dos melhores. Quem tá do outro lado também erra, {nome}.",
         "Escorreguei nessa. Vamos ver se você aproveita, que é assim que se aprende.",
         "@funny Eita, vacilei. Aproveita antes que eu conserte.",

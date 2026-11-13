@@ -25,7 +25,7 @@ internal object StructureDetectors {
         return listOf(ConceptHit(Concept.DOUBLED_PAWN_CREATED, squares, listOf(PieceType.PAWN)))
     }
 
-    private fun isPassed(b: TacticalBoard, square: String, white: Boolean): Boolean {
+    internal fun isPassed(b: TacticalBoard, square: String, white: Boolean): Boolean {
         val enemyPawn = if (white) 'p' else 'P'
         val f = square[0]
         val r = square[1].digitToInt()
