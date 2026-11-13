@@ -17,9 +17,14 @@ class MaterialAnalysisEngine(private val depth: Int = 1) : AnalysisEngine {
             val next = game.copy().also { it.applyMove(move) }
             // negamax: valor para quem jogou = -(melhor valor do adversário)
             val (score, reply) = search(next, depth - 1)
-            Triple(move, -score, reply)
-        }.sortedByDescending { it.second }
-        val lines = scored.take(multiPv).map { (move, score, reply) ->
+            val positional = PositionalTiebreak.score(next, white = game.sideToMove == 'w')
+            Candidate(move, -score, reply, positional)
+        }.sortedWith(
+            compareByDescending<Candidate> { it.score }
+                .thenByDescending { it.positional }
+                .thenBy { it.move.uci() },
+        )
+        val lines = scored.take(multiPv).map { (move, score, reply, _) ->
             Line(toEval(score).forSide(side), listOfNotNull(move.uci(), reply?.uci()))
         }
         return PositionAnalysis(fen, lines, depth)
@@ -67,6 +72,8 @@ class MaterialAnalysisEngine(private val depth: Int = 1) : AnalysisEngine {
         }
         return if (game.sideToMove == 'w') total else -total
     }
+
+    private data class Candidate(val move: Move, val score: Int, val reply: Move?, val positional: Int)
 
     private fun toEval(score: Int): Eval =
         if (kotlin.math.abs(score) >= MATE - 100) Eval(mate = if (score > 0) 1 else -1) else Eval(cp = score)
