@@ -14,6 +14,8 @@ import app.chesstier.game.PlayerColor
 import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.JourneyProgress
 import app.chesstier.journey.Roster
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
 import kotlin.test.Test
@@ -29,6 +31,15 @@ private class ScriptedEngine(vararg replies: String) : ChessEngine {
     override suspend fun bestMove(game: ChessGame): Move =
         queue.removeFirstOrNull()?.let { Move.fromUci(it) } ?: game.legalMoves().first()
     override suspend fun analyse(game: ChessGame, depth: Int) = EngineAnalysis(null, emptyList())
+}
+
+/** Replies like [ScriptedEngine] but never finishes analysing: game_over keeps waiting for the analysis. */
+private class SlowAnalysisEngine(vararg replies: String) : ChessEngine {
+    private val scripted = ScriptedEngine(*replies)
+    override suspend fun start(settings: EngineSettings) {}
+    override suspend fun stop() {}
+    override suspend fun bestMove(game: ChessGame): Move = scripted.bestMove(game)
+    override suspend fun analyse(game: ChessGame, depth: Int): EngineAnalysis = kotlinx.coroutines.awaitCancellation()
 }
 
 /** End to end through the facade: game_over -> settleChallenge -> badgeEarned. */
@@ -132,5 +143,40 @@ class ChallengeSettlementIntegrationTest {
         facade.playUserWin()
         assertNull(facade.badgeEarned.value)
         assertEquals(training, facade.journey.value)
+    }
+
+    @Test
+    fun leavingTheMatchWithoutPlayingDropsTheChallengeMark() = runTest {
+        val facade = facade(ScriptedEngine("f7f6", "g7g5"))
+        facade.beginChallenge(1)
+        facade.leaveMatch()
+        facade.playUserWin()
+        assertNull(facade.badgeEarned.value, "a later free game must not settle the abandoned challenge")
+        assertEquals(openFloor1, facade.journey.value)
+    }
+
+    @Test
+    fun leavingTheMatchWhileAGameRunsKeepsTheChallengeMark() = runTest {
+        val facade = facade(ScriptedEngine("f7f6", "g7g5"))
+        facade.beginChallenge(1)
+        facade.startGame(PlayerColor.WHITE)
+        facade.leaveMatch()
+        facade.simulateUci("e2e4")
+        facade.simulateUci("d2d4")
+        facade.simulateUci("d1h5")
+        assertEquals(1, assertNotNull(facade.badgeEarned.value).floor)
+    }
+
+    @Test
+    fun leavingTheMatchDuringTheGameOverAnalysisStillSettlesTheChallenge() = runTest {
+        val facade = facade(SlowAnalysisEngine("f7f6", "g7g5"))
+        facade.beginChallenge(1)
+        val playing = launch { facade.playUserWin() }
+        runCurrent()
+        assertTrue(facade.gameOver.value != null, "game over reached, analysis still pending")
+        facade.leaveMatch()
+        playing.join()
+        assertEquals(1, assertNotNull(facade.badgeEarned.value).floor)
+        assertEquals(FloorProgress.Won, facade.journey.value.floor(1))
     }
 }
