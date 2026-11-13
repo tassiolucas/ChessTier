@@ -113,8 +113,8 @@
         "{seu_peca} atacando {alvos}: um garfo clássico."
       ],
       "PIN": [
-        "[[Cravada]]! {meu_peca2} não pode sair do lugar.",
-        "Boa cravada com {seu_peca}. Agora {meu_peca2} fica imóvel.",
+        "[[Cravada]]! {meu_peca2} não pode sair sem custo.",
+        "Boa cravada com {seu_peca}. Agora {meu_peca2} tem as saídas limitadas.",
         "Cravada! Se {peca2_art} sair, {peca3_art} paga a conta.",
         "@funny Gostei da cravada, {nome}. Estou {g:amarrada|amarrado}.",
         "{seu_peca} cravando {meu_peca2}. Isso incomoda de verdade."
@@ -200,12 +200,12 @@
         "A [[cravada]] prende {meu_peca2}: se sair, {peca3_art} fica na mira.",
         "{seu_peca} crava {peca2_art} contra {peca3_art}. Uma cravada de manual.",
         "Cravar é prender uma peça diante de outra mais valiosa. Bom exemplo, {nome}.",
-        "{meu_peca2} perdeu a liberdade de se mexer. É a cravada em ação."
+        "{meu_peca2} perdeu a liberdade de sair sem custo. É a cravada em ação."
       ],
       "PIN_RECOGNITION": [
-        "{seu_peca} crava {meu_peca2} contra o rei. É uma [[cravada]] absoluta: essa peça não pode sair do lugar.",
-        "Cravada absoluta, {nome}: se {peca2_art} sair, o rei fica em xeque, e isso não vale.",
-        "Ali {meu_peca2} fica sem poder mexer, porque o rei ficaria em xeque.",
+        "{seu_peca} crava {meu_peca2} contra o rei. É uma [[cravada]] absoluta: essa peça não pode sair da linha da cravada.",
+        "Cravada absoluta, {nome}: se {peca2_art} sair da linha, o rei fica em xeque, e esse lance não vale.",
+        "Ali {meu_peca2} só pode andar pela linha da cravada, porque fora dela o rei ficaria em xeque.",
         "Por ora a cravada só prende, {nome}. Para render, ataque a peça cravada de novo."
       ],
       "SKEWER": [
@@ -476,8 +476,8 @@
         "Pronto: cravada. Quero ver como você se solta."
       ],
       "PIN_RECOGNITION": [
-        "Cravo {seu_peca2} contra o seu rei. Essa peça não pode sair do lugar.",
-        "[[Cravada]] absoluta: {seu_peca2} fica onde está, ou seu rei leva xeque.",
+        "Cravo {seu_peca2} contra o seu rei. Essa peça não pode sair da linha da cravada.",
+        "[[Cravada]] absoluta: se {seu_peca2} sair da linha, seu rei leva xeque.",
         "Seu rei fica atrás de {seu_peca2}: por regra, essa peça não pode sair da linha da cravada."
       ],
       "SKEWER": [
@@ -626,7 +626,7 @@
       ],
       "PIN": [
         "Cuidado, {nome}: {meu_peca} crava {seu_peca2}.",
-        "[[Cravada]]! {seu_peca2} não pode se mexer sem prejuízo.",
+        "[[Cravada]]! {seu_peca2} não pode sair sem prejuízo.",
         "Atrás de {peca2_art} está {peca3_art}, e eu vejo os dois."
       ],
       "SKEWER": [
@@ -807,7 +807,7 @@
       "PIN": [
         "@warm Próximo tema: {titulo}. Peças em linha são alvos.",
         "Novo assunto: {titulo}. Repare quando minhas peças se alinham.",
-        "@funny Hoje vamos prender peças no lugar. Tema: {titulo}."
+        "@funny Hoje vamos prender peças uma contra a outra. Tema: {titulo}."
       ],
       "DISCOVERED_ATTACK": [
         "@warm Tema avançado: {titulo}. Uma peça sai e outra ataca.",

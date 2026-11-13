@@ -212,9 +212,9 @@
         "Esse é o motivo do [[garfo]], {nome}: uma peça só ameaça duas, e o outro lado só mexe uma por vez."
       ],
       "PIN": [
-        "[[Cravada]]! {meu_peca2} não pode sair do lugar, porque senão a peça de trás fica exposta.",
-        "Boa cravada com {seu_peca}. {meu_peca2} não sai do lugar, e isso limita tudo o que eu faço.",
-        "Cravada, {nome}. Peça cravada não se mexe, e peça que não se mexe vira alvo.",
+        "[[Cravada]]! {meu_peca2} não pode sair, porque senão a peça de trás fica exposta.",
+        "Boa cravada com {seu_peca}. {meu_peca2} não sai sem custo, e isso limita tudo o que eu faço.",
+        "Cravada, {nome}. Peça cravada não sai sem custo, e peça presa vira alvo.",
         "@funny Cravada. Agora {meu_peca2} não pode sair, e eu fico sem lance bom.",
         "Que cravada, {nome}. Alinhar {seu_peca} contra a peça de trás é a ideia clássica desse tema."
       ],
@@ -296,16 +296,16 @@
         "Cavalo faz garfo bem porque pula as outras peças e ataca de um jeito difícil de bloquear. Mas qualquer peça pode."
       ],
       "PIN": [
-        "A [[cravada]] prende {meu_peca2}: se sair, {peca3_art} fica na mira. Peça que não se mexe vira alvo.",
+        "A [[cravada]] prende {meu_peca2}: se sair, {peca3_art} fica na mira. Peça presa vira alvo.",
         "{seu_peca} crava {peca2_art} contra {peca3_art}. Uma cravada de manual: a peça da frente não pode sair sem perder a de trás.",
         "Boa cravada, {nome}. Quando duas peças ficam alinhadas com a sua, uma delas fica presa.",
         "Cravada: a peça da frente fica presa porque protege a de trás. Aproveita pra pressionar."
       ],
       "PIN_RECOGNITION": [
-        "{seu_peca} crava {meu_peca2} contra o rei. [[Cravada]] absoluta: essa peça não sai do lugar.",
-        "Cravada absoluta, {nome}: se {peca2_art} sair, o rei fica em xeque, e lance assim nem é permitido.",
-        "Olha só: {meu_peca2} não pode sair, que meu rei ficaria em xeque. Cravada absoluta.",
-        "Por ora a cravada só prende. Pra render, ataca a peça cravada de novo: peça que não se mexe vira alvo."
+        "{seu_peca} crava {meu_peca2} contra o rei. [[Cravada]] absoluta: essa peça não sai da linha da cravada.",
+        "Cravada absoluta, {nome}: se {peca2_art} sair da linha, o rei fica em xeque, e lance assim nem é permitido.",
+        "Olha só: {meu_peca2} não pode sair da linha da cravada, porque meu rei ficaria em xeque. Cravada absoluta.",
+        "Por ora a cravada só prende. Pra render, ataca a peça cravada de novo: peça presa vira alvo."
       ],
       "SKEWER": [
         "O [[espeto]] obriga {peca2_art} a sair e deixa {peca3_art} na mira. É o contrário da cravada.",
@@ -575,9 +575,9 @@
         "Cravada: {meu_peca} alinha com {seu_peca2} e {peca3_art}. A peça da frente fica presa."
       ],
       "PIN_RECOGNITION": [
-        "Cravo {seu_peca2} contra o seu rei. Essa peça não sai do lugar.",
-        "[[Cravada]] absoluta: se {seu_peca2} sair, seu rei leva xeque. Guarda essa ideia pra quando for sua vez.",
-        "Seu rei tá atrás de {seu_peca2}, então ela não pode sair da linha da cravada. Peça travada costuma virar alvo."
+        "Cravo {seu_peca2} contra o seu rei. Essa peça não sai da linha da cravada.",
+        "[[Cravada]] absoluta: se {seu_peca2} sair da linha, seu rei leva xeque. Guarda essa ideia pra quando for sua vez.",
+        "Seu rei tá atrás de {seu_peca2}, então essa peça não pode sair da linha da cravada. Peça travada costuma virar alvo."
       ],
       "SKEWER": [
         "[[Espeto]]! {seu_peca2} precisa sair, e {peca3_art} fica na mira.",
@@ -724,8 +724,8 @@
         "@funny {meu_peca} pegou {seus_alvos} de uma vez. Uma pena pra você."
       ],
       "PIN": [
-        "Cuidado, {nome}: {meu_peca} crava {seu_peca2}. Peça cravada não se mexe sem perder a de trás.",
-        "[[Cravada]]! {seu_peca2} não pode se mexer sem prejuízo.",
+        "Cuidado, {nome}: {meu_peca} crava {seu_peca2}. Peça cravada não sai sem perder a de trás.",
+        "[[Cravada]]! {seu_peca2} não pode sair sem prejuízo.",
         "Cravei {seu_peca2} com {meu_peca}. Quando uma peça está cravada, ela vira alvo."
       ],
       "SKEWER": [
