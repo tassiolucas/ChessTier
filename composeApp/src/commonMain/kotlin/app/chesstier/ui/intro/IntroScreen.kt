@@ -18,7 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -82,12 +81,14 @@ fun IntroScreen(
 ) {
     val timeline = remember(rematch) { IntroTimeline(rematch) }
     var skipped by rememberSaveable { mutableStateOf(false) }
-    var elapsedMs by remember { mutableLongStateOf(0L) }
+    // Saved so a rotation resumes where the intro was instead of replaying it.
+    var elapsedMs by rememberSaveable { mutableStateOf(0L) }
     val animated = !rematch && !skipped
     LaunchedEffect(animated) {
         if (!animated) return@LaunchedEffect
+        val resumeFrom = elapsedMs
         val start = withFrameMillisCompat()
-        while (elapsedMs < timeline.durationMs) elapsedMs = withFrameMillisCompat() - start
+        while (elapsedMs < timeline.durationMs) elapsedMs = resumeFrom + withFrameMillisCompat() - start
     }
     LaunchedEffect(animated) {
         if (!animated) return@LaunchedEffect
