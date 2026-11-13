@@ -157,4 +157,23 @@
     <string name="lesson_raffi_3_title">Peça pendurada</string>
     <string name="lesson_raffi_4_title">Capturar com xeque</string>
     <string name="lesson_raffi_5_title">Prova do Píer</string>
+    <string name="lesson_sarah_1_prompt">Capture a peça do adversário.</string>
+    <string name="lesson_sarah_2_prompt">Dê xeque-mate em um lance.</string>
+    <string name="lesson_sarah_3_prompt">Faça o lance especial: roque ou en passant.</string>
+    <string name="lesson_sarah_4_prompt">Promova o peão.</string>
+    <string name="lesson_raffi_1_prompt">Capture a peça mais valiosa.</string>
+    <string name="lesson_raffi_2_prompt">Capture uma peça que vale mais que a sua.</string>
+    <string name="lesson_raffi_3_prompt">Capture a peça pendurada, sem que ela possa ser recapturada.</string>
+    <string name="lesson_raffi_4_prompt">Capture dando xeque.</string>
+    <string name="lesson_position_counter">Posição %1$d de %2$d</string>
+    <string name="lesson_correct">Isso mesmo!</string>
+    <string name="lesson_wrong">Esse não. Tente outra vez.</string>
+    <string name="lesson_hint">Dica: a seta mostra o lance.</string>
+    <string name="lesson_next">Próxima posição</string>
+    <string name="lesson_finish">Concluir lição</string>
+    <string name="lesson_done_title">Lição concluída</string>
+    <string name="lesson_done_challenge_open">O desafio está liberado. Treinar não mexe no seu Elo.</string>
+    <string name="lesson_done_more">Boa. A próxima lição já está esperando.</string>
+    <string name="lesson_back_to_training">Voltar ao treino</string>
+    <string name="lesson_unavailable">Esta lição ainda não está disponível.</string>
 </resources>

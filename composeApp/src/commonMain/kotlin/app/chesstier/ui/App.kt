@@ -27,6 +27,8 @@ import app.chesstier.ui.home.HomeHubActions
 import app.chesstier.ui.home.HomeHubScreen
 import app.chesstier.ui.intro.IntroScreen
 import app.chesstier.ui.map.MapTab
+import app.chesstier.training.LessonKind
+import app.chesstier.ui.training.LessonScreen
 import app.chesstier.ui.training.TrainingActions
 import app.chesstier.ui.training.TrainingScreen
 import app.chesstier.ui.training.currentOpponentId
@@ -141,13 +143,28 @@ fun ChessTierApp(
                                 destination.opponentId,
                                 TrainingActions(
                                     onBack = { stack = stack.pop() },
-                                    // Provisional until the lesson executor exists (it will call facade.completeLessonPosition).
-                                    onStartLesson = { stack = stack.push(Destination.Lessons) },
+                                    onStartLesson = { lesson ->
+                                        when (lesson.kind) {
+                                            is LessonKind.Positions ->
+                                                stack = stack.push(Destination.Lesson(destination.opponentId, lesson.id))
+                                            // The proof is a game with the character; finishing it completes the lesson, Elo untouched.
+                                            LessonKind.ShortGame -> {
+                                                facade.beginProof(destination.opponentId)
+                                                stack = stack.push(Destination.Match(destination.opponentId))
+                                            }
+                                        }
+                                    },
                                     onChallenge = {
                                         facade.beginChallenge(Roster.byId(destination.opponentId)?.floor)
                                         stack = stack.push(Destination.Match(destination.opponentId))
                                     },
                                 ),
+                            )
+                            is Destination.Lesson -> LessonScreen(
+                                facade,
+                                destination.opponentId,
+                                destination.lessonId,
+                                onBack = { stack = stack.pop() },
                             )
                             Destination.Lessons -> FullScreenFrame(onBack = { stack = stack.pop() }) { LessonsScreen() }
                         }

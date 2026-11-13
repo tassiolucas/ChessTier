@@ -510,6 +510,16 @@ class TrainingFacade(
     /** Marks the next game as the challenge of [floor] (null: a regular game). Consumed when that game ends. */
     fun beginChallenge(floor: Int?) {
         challengeFloor = floor
+        proofOpponentId = null
+    }
+
+    /** Opponent whose proof (the fifth lesson) the next finished game completes; that game never rates the player. */
+    private var proofOpponentId: String? = null
+
+    /** Marks the next game as the training proof against [opponentId]: finishing it completes the lesson, Elo untouched. */
+    fun beginProof(opponentId: String) {
+        challengeFloor = null
+        proofOpponentId = opponentId
     }
 
     /** Challenge of the floor the player is on (Home shortcut). */
@@ -1174,6 +1184,8 @@ class TrainingFacade(
                 say(review)
                 // A challenge replaces the regular Elo update: it is computed over the rating before this game.
                 val ratingBeforeGame = _profile.value.estimatedRating
+                val proofOpponent = proofOpponentId
+                proofOpponentId = null
                 progress.addGame(
                     GameRecord(
                         id = "${currentTimeMillis()}-${random.nextInt(0, 1_000_000)}",
@@ -1187,6 +1199,7 @@ class TrainingFacade(
                         keyMoments = moments,
                         opponentId = currentOpponentId,
                     ),
+                    countsForRating = proofOpponent == null,
                 )
                 progress.addCoachNote("post_game", review)
                 // Memória do coach: estatísticas por conceito, erros recorrentes e evolução.
@@ -1217,6 +1230,8 @@ class TrainingFacade(
                 _profile.value = progress.getProfile()
                 _recentGames.value = progress.recentGames(20)
                 settleChallenge(score, ratingBeforeGame)
+                // Any finished game completes the proof (a result, not a win, is what the lesson asks for).
+                if (proofOpponent != null && score != null) completeLessonPosition(proofOpponent)
             }
         }
     }
