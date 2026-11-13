@@ -43,6 +43,12 @@ object ConceptCatalog {
         Concept.ISOLATES_ENEMY_PAWN to "Isolando um peão",
         Concept.KING_SHIELD_BROKEN to "Quebrando o escudo do rei",
         Concept.HOLE_NEAR_KING to "Ocupando casa fraca",
+        Concept.OPPOSITION to "Tomando a oposição",
+        Concept.SQUARE_RULE to "Peão fora do quadrado",
+        Concept.KING_IN_FRONT_OF_PAWN to "Rei na frente do peão",
+        Concept.ROOK_PAWN_DRAW to "Rei na quina do peão de torre",
+        Concept.LUCENA_BRIDGE to "Ponte da Lucena",
+        Concept.PHILIDOR_DEFENSE to "Defesa de Philidor",
     )
 
     /** Conceitos que merecem selo. Erros e maus hábitos (peça solta deixada, dama cedo...) ficam de fora. */

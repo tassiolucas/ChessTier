@@ -375,6 +375,36 @@
         "Sua torre chegou na sétima fileira em {casa}. De lá ela incomoda o rei e os peões do adversário.",
         "Torre na sétima é pressão constante: o adversário precisa defender tudo ao mesmo tempo."
       ],
+      "OPPOSITION": [
+        "[[Oposição]], {nome}. Os reis ficaram de frente, com uma casa no meio, e agora é o outro que tem que mover e ceder espaço.",
+        "Você tomou a oposição: reis frente a frente, uma casa entre eles. Quem tem a vez de jogar é quem precisa abrir caminho.",
+        "Em final de peões, [[oposição]] pesa muito. Quem tem obriga o outro rei a se afastar."
+      ],
+      "SQUARE_RULE": [
+        "[[Regra do quadrado]], {nome}: só tem rei e peão, e o rei dele tá longe demais pra entrar no quadrado. O peão corre até coroar.",
+        "Peão em {casa} e o rei adversário fora do quadrado. Ele não alcança o peão a tempo.",
+        "Quer saber se o rei alcança o peão? Imagina um quadrado do peão até a última fileira. Se o rei não consegue entrar nele, o peão passa."
+      ],
+      "KING_IN_FRONT_OF_PAWN": [
+        "[[Rei na frente do peão]], {nome}. É dali que ele abre caminho e atrapalha o rei do adversário.",
+        "Seu rei foi pra frente do peão. O peão vem atrás, e o rei escolhe por onde abrir caminho.",
+        "No final de rei e peão, o rei vai primeiro e o peão depois. Rei na frente é o que faz o peão andar."
+      ],
+      "ROOK_PAWN_DRAW": [
+        "Rei na quina, {nome}. Contra [[peão de torre]], se o rei de quem defende chega na casa de coroação dele, a partida empata.",
+        "Peão de torre só tem um lado pra passar. Com seu rei na quina, o adversário não consegue te expulsar, e dá empate.",
+        "Empate que vale conhecer: peão de torre contra rei na quina não ganha."
+      ],
+      "LUCENA_BRIDGE": [
+        "Essa é a ponte da [[posição de Lucena]], {nome}. Com a torre na quarta fileira, seu rei sai da frente do peão sem tomar xeque.",
+        "Posição de Lucena: peão na sétima, rei na frente dele. A torre na quarta fileira constrói a ponte e serve de escudo pro rei.",
+        "Lucena é técnica que ganha: a torre vai pra quarta fileira e protege o rei dos xeques."
+      ],
+      "PHILIDOR_DEFENSE": [
+        "[[Defesa de Philidor]], {nome}. Torre na terceira fileira e rei na frente do peão: a torre impede o rei adversário de avançar e segura o empate.",
+        "Torre na terceira fileira, rei na última, na frente do peão. É a defesa de Philidor: com ela, esse final de torre e peão é empate.",
+        "Boa defesa: enquanto a torre fica na terceira fileira, o rei adversário não passa dela."
+      ],
       "PASSED_PAWN_CREATED": [
         "Você criou um [[peão passado]] em {casa}, {nome}. Nenhum peão adversário consegue barrar ele.",
         "Agora tem um peão passado em {casa}. Ele vira um problema difícil pro adversário, principalmente no final.",
@@ -608,6 +638,36 @@
         "Minha [[torre na sétima]]: pressão em cima dos seus peões.",
         "@funny Torre na sétima. Seus peões estão me olhando, {nome}.",
         "Da sétima fileira, minha torre ataca tudo que ficou em casa."
+      ],
+      "OPPOSITION": [
+        "Tomei a [[oposição]]: reis de frente, uma casa no meio. Agora é você que precisa ceder espaço.",
+        "Oposição, {nome}. A vez é sua, e você vai ter que abrir caminho.",
+        "Meu rei de frente pro seu, com uma casa no meio: [[oposição]]. Cuidado."
+      ],
+      "SQUARE_RULE": [
+        "Pela [[regra do quadrado]], seu rei não alcança meu peão. Ele coroa.",
+        "Meu peão em {casa} corre sozinho: seu rei ficou fora do quadrado.",
+        "@funny Seu rei tá fora do quadrado, {nome}. Meu peão agradece a corrida."
+      ],
+      "KING_IN_FRONT_OF_PAWN": [
+        "Meu rei foi pra frente do peão. Dali eu abro caminho.",
+        "[[Rei na frente do peão]]: é assim que eu empurro ele sem pressa, {nome}.",
+        "Rei na frente, peão atrás. Vou abrindo o caminho."
+      ],
+      "ROOK_PAWN_DRAW": [
+        "Meu rei na quina: contra [[peão de torre]], isso segura o empate.",
+        "Cheguei na quina. Peão de torre não me tira daqui.",
+        "@funny Moro aqui agora, {nome}. Contra peão de torre, rei na quina é casa de empate."
+      ],
+      "LUCENA_BRIDGE": [
+        "Torre na quarta fileira: [[posição de Lucena]]. É a ponte, e ela protege meu rei dos seus xeques.",
+        "Montei a ponte da Lucena: peão na sétima, rei na frente e torre na quarta.",
+        "@funny Acabaram seus xeques, {nome}. A torre na quarta fileira é meu escudo na [[posição de Lucena]]."
+      ],
+      "PHILIDOR_DEFENSE": [
+        "Minha torre na terceira fileira e meu rei na frente do peão: [[defesa de Philidor]]. Aqui eu seguro o empate.",
+        "Defesa de Philidor montada: torre na terceira fileira, e seu rei não passa dela.",
+        "@funny Terceira fileira é minha, {nome}. [[Defesa de Philidor]]: difícil de furar."
       ],
       "PASSED_PAWN_CREATED": [
         "Criei um [[peão passado]] em {casa}. Agora ele é meu trunfo.",

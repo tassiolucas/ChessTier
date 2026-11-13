@@ -138,6 +138,36 @@ object Glossary {
             Concept.ROOK_ON_SEVENTH,
         ),
         GlossaryEntry(
+            "oposição", "Oposição",
+            "Os dois reis frente a frente, com uma casa no meio. Quem precisa mover é quem tem que dar espaço, por isso tomar a oposição decide muitos finais de peões.",
+            Concept.OPPOSITION,
+        ),
+        GlossaryEntry(
+            "regra do quadrado", "Regra do quadrado",
+            "Imagine um quadrado cujo lado vai do peão até a última fileira. Se o rei adversário não consegue entrar nele, o peão promove sozinho.",
+            Concept.SQUARE_RULE,
+        ),
+        GlossaryEntry(
+            "rei na frente do peão", "Rei na frente do peão",
+            "Rei à frente do próprio peão, na mesma coluna ou numa vizinha. Dali ele abre caminho e dificulta a vida do rei adversário.",
+            Concept.KING_IN_FRONT_OF_PAWN,
+        ),
+        GlossaryEntry(
+            "peão de torre", "Peão de torre",
+            "Peão da coluna a ou h. Se o rei de quem defende chega à casa de coroação, em um final só de reis e peão, a partida empata.",
+            Concept.ROOK_PAWN_DRAW,
+        ),
+        GlossaryEntry(
+            "posição de Lucena", "Posição de Lucena",
+            "Final de torre e peão clássico: peão na sétima, rei na frente dele e o rei adversário afastado. A técnica da ponte, com a torre na quarta fileira, ganha.",
+            Concept.LUCENA_BRIDGE,
+        ),
+        GlossaryEntry(
+            "defesa de Philidor", "Defesa de Philidor",
+            "Defesa clássica de torre contra torre e peão: a torre fica na terceira fileira de quem defende e o rei, na última, na frente do peão. Segura o empate.",
+            Concept.PHILIDOR_DEFENSE,
+        ),
+        GlossaryEntry(
             "peão isolado", "Peão isolado",
             "Peão sem nenhum peão amigo nas colunas vizinhas. Nenhum peão o protege; só as peças podem defendê-lo, então ele vira alvo.",
             Concept.ISOLATES_ENEMY_PAWN,
