@@ -11,9 +11,9 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.SemanticsNodeInteraction
-import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
@@ -104,7 +104,8 @@ private class Driver(
     /** Clicks the visible part of the node: some buttons sit a few pixels past the window edge, so their center is off-screen. */
     private fun clickInside(node: SemanticsNodeInteraction) {
         val bounds = node.fetchSemanticsNode().boundsInRoot
-        val rootHeight = ui.onRoot().fetchSemanticsNode().size.height
+        // A dialog adds a second root, so ask every root and use the tallest.
+        val rootHeight = ui.onAllNodes(isRoot()).fetchSemanticsNodes().maxOf { it.size.height }
         val y = minOf(bounds.center.y, rootHeight - 4f).coerceAtLeast(bounds.top + 1f)
         node.performTouchInput { click(Offset(bounds.center.x - bounds.left, y - bounds.top)) }
     }
@@ -226,7 +227,8 @@ class AppTourTest {
 
     private fun png(test: SkikoComposeUiTest): ByteArray {
         val out = ByteArrayOutputStream()
-        ImageIO.write(test.onRoot().captureToImage().toAwtImage(), "png", out)
+        // With a dialog open there are two roots; the last one is the dialog layer, drawn over the screen.
+        ImageIO.write(test.onAllNodes(isRoot()).onLast().captureToImage().toAwtImage(), "png", out)
         return out.toByteArray()
     }
 
@@ -246,7 +248,7 @@ class AppTourTest {
         step("badges", "Insígnias") { tap("INSÍGNIAS") }
         step("map-again", "Mapa, de volta") { tap("MAPA"); await("Treinar") }
         step("intro-from-train", "Mapa: Treinar abre a apresentação") { tap("Treinar") }
-        step("training", "Treino") { tap("Treinar primeiro"); await("Desafio valendo a insígnia") }
+        step("training", "Treino") { tap("Pular"); tap("Treinar primeiro"); await("Desafio valendo a insígnia") }
         step("lesson", "Lição: primeira posição") { tap(if (has("Começar")) "Começar" else "Continuar") }
         step("lesson-solved", "Lição: posição resolvida") { solveFirstSarahPosition() }
         step("training-again", "Lição: voltar ao treino") { tapDescription("Voltar"); await("Desafio valendo a insígnia") }
@@ -255,7 +257,9 @@ class AppTourTest {
         step("map-challenge-open", "Mapa: desafio liberado") { unlockChallenge(); await("Desafiar") }
         step("intro-from-challenge","Mapa: Desafiar abre a apresentação") { tap("Desafiar") }
         step("intro-skipped", "Apresentação: pular") { tap("Pular") }
-        step("match-start", "Partida: início") { tap("Desafiar"); awaitMyTurn() }
+        step("match-start", "Partida: início") { tap(if (has("Revanche")) "Revanche" else "Desafiar"); await("qualquer lance", substring = true) }
+        // The match screen opens without a running game: the player starts one from the menu.
+        step("match-new-game", "Partida: Nova de brancas") { openMenu(); tap("Nova de brancas"); awaitMyTurn() }
         step("match-move-1", "Partida: 1.e4") { move("e2", "e4"); awaitMyTurn() }
         step("match-move-2", "Partida: 2.d4") { move("d2", "d4"); awaitMyTurn() }
         step("menu-open", "Menu ⋯: aba Partida") { openMenu() }
@@ -264,14 +268,14 @@ class AppTourTest {
         step("menu-tab-game", "Menu ⋯: de volta à aba Partida") { tap("Partida") }
         step("menu-hint", "Menu ⋯: Pedir dica") { tap("Pedir dica") }
         step("menu-takeback", "Menu ⋯: Voltar lance") { openMenu(); tap("Voltar lance") }
-        step("menu-coach-lines", "Menu ⋯: Falas do coach") { openMenu(); tap("Falas do coach"); await("Fechar") }
+        step("menu-coach-lines", "Menu ⋯: Falas do coach") { openMenu(); tap("Coach"); tap("Falas do coach"); await("Fechar") }
         step("menu-coach-lines-closed", "Falas do coach: fechar") { tap("Fechar") }
         step("menu-lessons", "Menu ⋯: Aulas") { openMenu(); tap("Aulas") }
         step("menu-lessons-back", "Aulas: voltar à partida") { tapDescription("Voltar"); awaitMyTurn() }
         step("match-replay-move-2", "Partida: 2.d4 de novo") { opponent.script.addFirst("g7g5"); move("d2", "d4"); awaitMyTurn() }
         step("match-mate", "Partida: 3.Dh5 mate") { move("d1", "h5") }
         step("badge", "Insígnia conquistada") { await("Insígnia da Pata") }
-        step("badge-continue", "Insígnia: seguir") { tap("Voltar ao mapa"); await("Treinar") }
+        step("badge-continue", "Insígnia: seguir") { tap("Seguir para o Píer"); await("Treinar") }
     }
 
     private fun Driver.unlockChallenge() {
@@ -300,7 +304,7 @@ class AppTourTest {
         step("match-start-$slug", "Partida: início") { awaitMyTurn() }
         step("match-move-$slug", "Partida: 1.e4") { move("e2", "e4"); awaitMyTurn() }
         step("menu-open-$slug", "Menu ⋯ antes de $label") { openMenu() }
-        step("menu-new-$slug", "Menu ⋯: $label", knownDefect = "#151") { tap(label); awaitMyTurn() }
+        step("menu-new-$slug", "Menu ⋯: $label") { tap(label); awaitMyTurn() }
     }
 
     private fun Driver.lossAndReview() {
@@ -310,7 +314,7 @@ class AppTourTest {
         step("review-open", "Fim: Rever") { tap("Rever com", substring = true) }
         step("review-next", "Revisão: Próximo") { tap("Próximo") }
         step("review-close", "Revisão: Fechar") { tap("Fechar") }
-        step("game-over-new-white", "Fim: Nova de brancas", knownDefect = "#151") { tap("Nova de brancas"); awaitMyTurn() }
+        step("game-over-new-white", "Fim: Nova de brancas") { tap("Nova de brancas"); awaitMyTurn() }
     }
 }
 
