@@ -1,0 +1,102 @@
+package app.chesstier.match
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.unit.Density
+import app.chesstier.chess.ChessGame
+import app.chesstier.game.PlayerColor
+import app.chesstier.resources.Res
+import app.chesstier.resources.allStringResources
+import app.chesstier.ui.ChessBoardView
+import app.chesstier.ui.ChessTierTheme
+import app.chesstier.ui.PaperBackground
+import app.chesstier.ui.match.MatchContent
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+import org.jetbrains.skia.EncodedImageFormat
+
+/** Match screen (redesign 2f/2g): day, night, thinking pose, navigated history and the bubble "▼". */
+@OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
+class MatchScreenshotTest {
+    private val out = File("build/screenshots").apply { mkdirs() }
+    private val density = 2.5f
+    private val moves = listOf("e4", "e5", "Nf3", "Nc6", "Bb5")
+    private val afterBb5 = "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3"
+
+    private fun state(fen: String, active: Boolean = true) =
+        MatchUiState.of(2, "Raffi", PlayerColor.WHITE, active, fen, whiteMs = 582_000, blackMs = 541_000, moves = moves)
+
+    private fun shoot(
+        name: String,
+        night: Boolean,
+        state: MatchUiState,
+        cursor: HistoryCursor = HistoryCursor(moves.size),
+        pages: List<String> = listOf("Cuidado com o [[centro]] do tabuleiro."),
+        placement: String = ChessGame.fromFen(afterBb5).placement,
+    ): ByteArray {
+        val scene = ImageComposeScene((392 * density).toInt(), (846 * density).toInt(), Density(density)) {
+            ChessTierTheme(night = night) {
+                PaperBackground {
+                    MatchContent(state, pages, cursor, gameOver = false, onBack = {}, onMenu = {}, onNavigate = {}) {
+                        ChessBoardView(placement, PlayerColor.WHITE, null, null, Modifier.fillMaxWidth())
+                    }
+                }
+            }
+        }
+        val bytes = try {
+            var image = scene.render(0)
+            for (frame in 1..40) {
+                Thread.sleep(50)
+                image.close()
+                image = scene.render(frame * 50_000_000L)
+            }
+            (image.encodeToData(EncodedImageFormat.PNG) ?: error("empty PNG")).bytes.also { image.close() }
+        } finally {
+            scene.close()
+        }
+        File(out, "$name.png").writeBytes(bytes)
+        return bytes
+    }
+
+    @Test
+    fun dayAndNightDiffer() {
+        val day = shoot("match-day", false, state(afterBb5))
+        val night = shoot("match-night", true, state(afterBb5))
+        assertTrue(day.isNotEmpty() && night.isNotEmpty())
+        assertFalse(day.contentEquals(night))
+    }
+
+    @Test
+    fun thinkingPoseAndRunningClockChangeTheScreen() {
+        val myTurn = state("r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 3 3")
+        val thinking = state(afterBb5)
+        assertFalse(shoot("match-turn", false, myTurn).contentEquals(shoot("match-thinking", false, thinking)))
+    }
+
+    @Test
+    fun navigatedHistoryShowsAnotherPosition() {
+        val live = shoot("match-live", false, state(afterBb5))
+        val past = HistoryCursor(moves.size).navigateTo(2)
+        val back = shoot("match-history", false, state(afterBb5), past, listOf("Revendo."), placementAtPly(moves, 2)!!)
+        assertFalse(live.contentEquals(back))
+    }
+
+    @Test
+    fun bubbleShowsMoreMarkerWhenThereAreTwoPages() {
+        val one = shoot("match-bubble-one", false, state(afterBb5), pages = listOf("Primeira."))
+        val two = shoot("match-bubble-more", false, state(afterBb5), pages = listOf("Primeira.", "Segunda."))
+        assertFalse(one.contentEquals(two))
+    }
+
+    @Test
+    fun matchStringsExist() {
+        listOf(
+            "match_plate", "match_you", "match_turn_white", "match_turn_black", "match_waiting", "match_over",
+            "match_menu_hint", "match_menu_takeback", "match_menu_connect", "match_menu_disconnect",
+        ).forEach { assertNotNull(Res.allStringResources[it], "missing string resource $it") }
+    }
+}

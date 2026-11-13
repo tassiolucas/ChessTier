@@ -318,6 +318,9 @@ class TrainingFacade(
     val analysisEngineName: String get() = analysis.engineName
 
     private var loop: GameLoop? = null
+
+    /** Time left for [side] in the current game, or null when there is no game loop. Read-only, for the match clocks. */
+    fun remainingMs(side: PlayerColor): Long? = loop?.remainingMs(side)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private suspend fun awardBadge(insight: MoveInsight) {
