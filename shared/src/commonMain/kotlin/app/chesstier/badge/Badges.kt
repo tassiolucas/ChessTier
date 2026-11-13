@@ -4,6 +4,7 @@ import app.chesstier.analysis.MoveQuality
 import app.chesstier.insight.Concept
 import app.chesstier.insight.ConceptHit
 import app.chesstier.insight.MoveInsight
+import app.chesstier.insight.rewardable
 
 /**
  * Selo ganho pelo jogador num lance. [square] é a casa de destino do lance; [firstTime] é verdade
@@ -34,6 +35,20 @@ object ConceptCatalog {
         Concept.KING_ACTIVATION to "Ativando o rei",
         Concept.ROOK_OPEN_FILE to "Torre na coluna aberta",
         Concept.TRADES_WHEN_AHEAD to "Trocando quando à frente",
+        Concept.KNIGHT_OUTPOST to "Cavalo no posto avançado",
+        Concept.SEMI_OPEN_FILE to "Torre na coluna semiaberta",
+        Concept.BISHOP_PAIR_GAINED to "Par de bispos",
+        Concept.ROOK_ON_SEVENTH to "Torre na sétima",
+        Concept.PASSED_PAWN_CREATED to "Criando um peão passado",
+        Concept.ISOLATES_ENEMY_PAWN to "Isolando um peão",
+        Concept.KING_SHIELD_BROKEN to "Quebrando o escudo do rei",
+        Concept.HOLE_NEAR_KING to "Ocupando casa fraca",
+        Concept.OPPOSITION to "Tomando a oposição",
+        Concept.SQUARE_RULE to "Peão fora do quadrado",
+        Concept.KING_IN_FRONT_OF_PAWN to "Rei na frente do peão",
+        Concept.ROOK_PAWN_DRAW to "Rei na quina do peão de torre",
+        Concept.LUCENA_BRIDGE to "Ponte da Lucena",
+        Concept.PHILIDOR_DEFENSE to "Defesa de Philidor",
     )
 
     /** Conceitos que merecem selo. Erros e maus hábitos (peça solta deixada, dama cedo...) ficam de fora. */
@@ -53,7 +68,7 @@ object BadgePolicy {
     fun pick(insight: MoveInsight): ConceptHit? {
         if (!insight.isPlayer || insight.quality in badQualities) return null
         return insight.concepts
-            .filter { ConceptCatalog.isRewardable(it.concept) }
+            .filter { ConceptCatalog.isRewardable(it.concept) && it.rewardable }
             .maxByOrNull { it.weight }
     }
 }

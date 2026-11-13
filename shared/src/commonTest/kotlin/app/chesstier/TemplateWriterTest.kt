@@ -21,6 +21,8 @@ import app.chesstier.coach.writer.termMarks
 import app.chesstier.insight.Concept
 import app.chesstier.insight.ConceptHit
 import app.chesstier.insight.MoveInsight
+import app.chesstier.insight.PIN_ABSOLUTE
+import app.chesstier.insight.PIN_RECOGNITION
 import app.chesstier.insight.PieceType
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
@@ -365,3 +367,49 @@ class NamelessPlayerTest {
     }
 }
 
+
+class PinRecognitionPhraseTest {
+    private val full = bank(
+        """{"coach":"x","frases":{"EXPLAIN_CONCEPT":{
+          "PIN":["Cravada com ganho."],
+          "PIN_RECOGNITION":["Cravada absoluta, sem ganho."]}}}""",
+    )
+    private val withoutRecognition = bank("""{"coach":"x","frases":{"EXPLAIN_CONCEPT":{"PIN":["Cravada com ganho."]}}}""")
+
+    private fun pin(detail: String?) = spec(Intent.EXPLAIN_CONCEPT, Concept.PIN, detail = detail)
+
+    private suspend fun say(b: PhraseBank, detail: String?) = TemplateWriter(b, Random(1)).writeOrNull(pin(detail), ctx())
+
+    @Test
+    fun recognitionOnlyPinUsesTheDedicatedKey() = runTest {
+        assertEquals("PIN_RECOGNITION", TemplateWriter.keyOf(pin(PIN_RECOGNITION)))
+        assertEquals("Cravada absoluta, sem ganho.", say(full, PIN_RECOGNITION))
+    }
+
+    @Test
+    fun otherPinsKeepTheConceptKey() = runTest {
+        for (detail in listOf(null, PIN_ABSOLUTE, "relativa")) {
+            assertEquals("PIN", TemplateWriter.keyOf(pin(detail)))
+            assertEquals("Cravada com ganho.", say(full, detail))
+        }
+    }
+
+    @Test
+    fun fallsBackToPinWhenTheBankHasNoRecognitionKey() = runTest {
+        assertEquals("Cravada com ganho.", say(withoutRecognition, PIN_RECOGNITION))
+    }
+
+    @Test
+    fun repeatsTheDedicatedPhraseInsteadOfFallingToPinPraiseWhenAllWereSpokenRecently() = runTest {
+        val writer = TemplateWriter(full, Random(1))
+        repeat(5) { assertEquals("Cravada absoluta, sem ganho.", writer.writeOrNull(pin(PIN_RECOGNITION), ctx())) }
+    }
+
+    @Test
+    fun validatorAcceptsTheKeyAndRequiresItsVariations() {
+        val ok = PhraseBankValidator.validate(full, emptyList())
+        assertTrue(ok.none { "chave desconhecida" in it }, ok.toString())
+        val required = listOf(Intent.EXPLAIN_CONCEPT to "PIN_RECOGNITION")
+        assertTrue(PhraseBankValidator.validate(full, required).any { "PIN_RECOGNITION" in it })
+    }
+}

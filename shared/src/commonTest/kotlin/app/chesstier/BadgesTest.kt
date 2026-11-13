@@ -24,6 +24,7 @@ import app.chesstier.glossary.Glossary
 import app.chesstier.insight.Concept
 import app.chesstier.insight.ConceptHit
 import app.chesstier.insight.MoveInsight
+import app.chesstier.insight.PIN_RECOGNITION
 import app.chesstier.insight.PieceType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -59,6 +60,12 @@ private fun badgeInsight(
 )
 
 class BadgePolicyTest {
+    @Test
+    fun recognitionOnlyPinGivesNoBadge() {
+        val i = badgeInsight(listOf(Concept.PIN)).let { it.copy(concepts = listOf(ConceptHit(Concept.PIN, listOf("b5"), detail = PIN_RECOGNITION))) }
+        assertNull(BadgePolicy.pick(i))
+    }
+
     @Test
     fun playerGoodMoveWithRewardableConceptGetsBadge() {
         assertEquals(Concept.CAPTURES_HANGING, BadgePolicy.pick(badgeInsight(listOf(Concept.CAPTURES_HANGING)))?.concept)

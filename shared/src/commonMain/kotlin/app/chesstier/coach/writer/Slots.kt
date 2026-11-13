@@ -98,7 +98,7 @@ internal class SlotValues(private val spec: UtteranceSpec, private val ctx: Writ
         }
         "abertura" -> hit?.detail?.takeIf { hit?.concept == Concept.BOOK_OPENING }
         "lado" -> hit?.detail?.takeIf { hit?.concept == Concept.CASTLES }
-        "coluna" -> hit?.detail?.takeIf { hit?.concept == Concept.ROOK_OPEN_FILE }
+        "coluna" -> hit?.detail?.takeIf { hit?.concept in setOf(Concept.ROOK_OPEN_FILE, Concept.SEMI_OPEN_FILE) }
         // Nome do conhecimento ou do tier (#11), vindo do detalhe da fala.
         "titulo" -> spec.detail?.takeIf { spec.intent in TITLE_INTENTS }
         // Fatos da revisão pós-partida (#48).

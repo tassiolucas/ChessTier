@@ -86,7 +86,7 @@ fun MatchContent(
             aboveBoard()
             board()
             PlayerRow(state, gameOver)
-            MoveBar(state.moves, cursor.shownPly, onNavigate)
+            if (state.showMoveBar) MoveBar(state.moves, cursor.shownPly, onNavigate)
             Spacer(Modifier.height(8.dp))
         }
     }
@@ -125,7 +125,7 @@ private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermCl
         Column(Modifier.width(PORTRAIT_WIDTH), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Portrait(state.opponentName, state.pose)
             Text(state.opponentName, style = ChessTier.type.speech.copy(fontSize = 20.sp), color = ChessTier.colors.ink)
-            GameClock(state.opponentClockSeconds, state.opponentClockRunning)
+            if (state.showClocks) GameClock(state.opponentClockSeconds, state.opponentClockRunning)
         }
         Box(Modifier.weight(1f).padding(start = 6.dp)) {
             TypingSpeechBubble(bubblePages, tailSide = TailSide.Start, onTermClick = onTermClick, onFinishedTap = onBubbleTap)
@@ -162,6 +162,6 @@ private fun PlayerRow(state: MatchUiState, gameOver: Boolean) {
             Text(stringResource(Res.string.match_you), style = ChessTier.type.speech.copy(fontSize = 20.sp), color = colors.ink)
             Text(label, style = ChessTier.type.plate, color = colors.ink, modifier = Modifier.hairline(colors.ink).padding(horizontal = 8.dp, vertical = 4.dp))
         }
-        GameClock(state.userClockSeconds, state.userClockRunning)
+        if (state.showClocks) GameClock(state.userClockSeconds, state.userClockRunning)
     }
 }

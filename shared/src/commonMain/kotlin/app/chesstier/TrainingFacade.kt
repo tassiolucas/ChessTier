@@ -530,6 +530,18 @@ class TrainingFacade(
         proofOpponentId = opponentId
     }
 
+    /** True while a challenge or proof is marked and its game has not been settled yet. */
+    val hasPendingMatchMark: Boolean get() = challengeFloor != null || proofOpponentId != null
+
+    /**
+     * Starts the game of a marked challenge or proof when the match screen opens, so the board is playable
+     * without the menu. Keeps the mark; does nothing without one or while a game is running.
+     */
+    suspend fun startMarkedGame(opponentId: String?, userColor: PlayerColor = PlayerColor.WHITE) {
+        if (!hasPendingMatchMark || _gameActive.value) return
+        startGame(userColor, opponentId)
+    }
+
     /** Challenge of the floor the player is on (Home shortcut). */
     fun beginCurrentChallenge() = beginChallenge(_journey.value.currentFloor)
 
@@ -845,6 +857,7 @@ class TrainingFacade(
     }
 
     private var currentOpponentName: String = "Oponente"
+    private var currentOpponentId: String? = null
 
     private fun saveSession(gl: GameLoop, finished: Boolean = false) {
         val snap = gl.snapshot()
@@ -956,7 +969,8 @@ class TrainingFacade(
         board.disconnect()
     }
 
-    suspend fun startGame(userColor: PlayerColor) = boardSwitch.withLock {
+    /** [opponentId] is the journey opponent (Roster id) of this game; null or an unknown id means a free game. */
+    suspend fun startGame(userColor: PlayerColor, opponentId: String? = null) = boardSwitch.withLock {
         val raw = board.lastPlacement.value
         if (physicalReady && raw != null && detectStartingOrientation(raw) == null) {
             // Com o Chessnut fora da posição inicial a partida não começa: os LEDs mostram o que arrumar.
@@ -1010,6 +1024,7 @@ class TrainingFacade(
         currentOpponentElo = spec.elo
         val opponentName = if (spec.kind == EngineKind.HUMAN_MAIA) "Maia ${spec.maiaBin}" else "Stockfish ${spec.elo}"
         currentOpponentName = opponentName
+        currentOpponentId = opponentId?.takeIf { app.chesstier.journey.Roster.byId(it) != null }
         _moves.value = emptyList()
         _gameActive.value = true
         if (_screenMode.value && !simulatorOnly) {
@@ -1203,6 +1218,7 @@ class TrainingFacade(
                         analysisJson = gameAnalysis,
                         summary = review,
                         keyMoments = moments,
+                        opponentId = currentOpponentId,
                     ),
                     countsForRating = proofOpponent == null,
                 )

@@ -6,6 +6,7 @@ import app.chesstier.chess.Move
 import app.chesstier.insight.Concept
 import app.chesstier.insight.Concept.*
 import app.chesstier.insight.InsightBuilder
+import app.chesstier.insight.PIN_RECOGNITION
 import app.chesstier.insight.PieceType
 import app.chesstier.chess.replayMoves
 import app.chesstier.insight.hangingCapture
@@ -252,9 +253,19 @@ class DetectorsTest {
         hit(PIN, "4k3/4q3/8/8/8/8/8/R4K2 w - - 0 1", "a1e1", listOf("e1", "e7", "e8"), listOf(PieceType.ROOK, PieceType.QUEEN, PieceType.KING), detail = "absoluta")
     }
 
-    @Test fun pinIsNotFlaggedWhenPinnedPieceCanLeaveWithoutLoss() {
-        // Cavalo defendido pelo peão b7, bispo não ganha nada: Bxc6 bxc6 é troca igual.
-        no(PIN, "4k3/1p6/2n5/8/8/8/8/4KB2 w - - 0 1", "f1b5")
+    @Test fun classicAbsolutePinWithoutGainIsRecognised() {
+        // Nimzo-Índia: 1.d4 Cf6 2.c4 e6 3.Cc3 Bb4, Cc3 cravado no Re1 (defendido pelo peão b2).
+        hit(PIN, "rnbqkb1r/pppp1ppp/4pn2/8/2PP4/2N5/PP2PPPP/R1BQKBNR b KQkq - 3 3", "f8b4",
+            listOf("b4", "c3", "e1"), listOf(PieceType.BISHOP, PieceType.KNIGHT, PieceType.KING), detail = PIN_RECOGNITION)
+        // Espanhola com d7 vazio: 4.Bb5, Cc6 cravado no Re8 (defendido pelo peão b7).
+        hit(PIN, "r1bqkbnr/ppp2ppp/2np4/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 1 4", "f1b5",
+            listOf("b5", "c6", "e8"), listOf(PieceType.BISHOP, PieceType.KNIGHT, PieceType.KING), detail = PIN_RECOGNITION)
+    }
+
+    @Test fun absolutePinOfAPawnWithoutGainIsNotFlagged() {
+        // Bb5 contra o peão d7 diante do rei e8 (c6 vazio): peão cravado defendido, nada a ensinar.
+        no(PIN, "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", "f1b5")
+        no(PIN, "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 4 3", "f1c4")
     }
 
     @Test fun pinIsNotFlaggedWhenTakingTheBackPieceGainsNothing() {

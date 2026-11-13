@@ -121,11 +121,14 @@ fun PlayScreen(
     var historyOpen by remember { mutableStateOf(false) }
     var glossaryTerm by remember { mutableStateOf<String?>(null) }
     var badge by remember { mutableStateOf<BadgeEvent?>(null) }
-    var cursor by remember { mutableStateOf(HistoryCursor()) }
+    var storedCursor by remember { mutableStateOf(HistoryCursor()) }
+    // Aligned with the move list in the same composition: the effect below runs one frame late, and a stale
+    // cursor over a shorter list (new game, take back) made the move bar throw.
+    val cursor = storedCursor.withMoveCount(moves.size)
     var whiteMs by remember { mutableStateOf(DEFAULT_CLOCK_MS) }
     var blackMs by remember { mutableStateOf(DEFAULT_CLOCK_MS) }
     LaunchedEffect(facade) { facade.badges.collect { badge = it } }
-    LaunchedEffect(moves.size) { cursor = cursor.withMoveCount(moves.size) }
+    LaunchedEffect(moves.size) { storedCursor = cursor }
     LaunchedEffect(facade) {
         while (true) {
             whiteMs = facade.remainingMs(PlayerColor.WHITE) ?: DEFAULT_CLOCK_MS
@@ -135,7 +138,11 @@ fun PlayScreen(
     }
 
     // Opens with the last game (or the start position, never empty).
-    LaunchedEffect(Unit) { facade.restoreLastSession() }
+    LaunchedEffect(Unit) {
+        facade.restoreLastSession()
+        // A challenge or proof starts its own game: the board must be playable without the menu.
+        facade.startMarkedGame(opponentId)
+    }
 
     val game = remember(fen) { fen?.let { runCatching { ChessGame.fromFen(it) }.getOrNull() } }
     val checkSquare = remember(game) {
@@ -169,8 +176,8 @@ fun PlayScreen(
         ?: Roster.all.firstOrNull { it.floor == journey.currentFloor }
         ?: Roster.all.first()
     val color = userColor ?: PlayerColor.WHITE
-    val state = MatchUiState.of(opponent.floor, opponent.name, color, gameActive, fen, whiteMs, blackMs, moves)
     val rv = review
+    val state = MatchUiState.of(opponent.floor, opponent.name, color, gameActive, fen, whiteMs, blackMs, moves, reviewing = rv != null)
     val history = remember(moves, cursor.viewed) {
         cursor.viewed?.let { ply -> placementAtPly(moves, ply) }
             ?.let { if (orientation == BoardOrientation.Rotated) rotatePlacement180(it) else it }
@@ -191,7 +198,7 @@ fun PlayScreen(
         gameOver = gameOver != null,
         onBack = onBack,
         onMenu = { menuOpen = true },
-        onNavigate = { ply -> cursor = cursor.navigateTo(ply) },
+        onNavigate = { ply -> storedCursor = cursor.navigateTo(ply) },
         onTermClick = { glossaryTerm = it },
         onBubbleTap = { historyOpen = true },
         aboveBoard = {
@@ -221,7 +228,7 @@ fun PlayScreen(
                     }
                 }
             }
-            gameOver?.let { outcome -> GameOverBar(outcome, onNewGame = { c -> scope.launch { facade.startGame(c) } }) }
+            gameOver?.let { outcome -> GameOverBar(outcome, onNewGame = { c -> scope.launch { facade.startGame(c, opponentId) } }) }
         },
     ) {
         Box(Modifier.fillMaxWidth()) {
@@ -264,6 +271,7 @@ fun PlayScreen(
             scope = scope,
             inGame = gameActive && teaching == null,
             onConnectBoard = onConnectBoard,
+            opponentId = opponentId,
             onCoachLines = { historyOpen = true },
             onLessons = onOpenLessons,
             onDismiss = { menuOpen = false },
@@ -327,6 +335,7 @@ private fun GameMenu(
     scope: kotlinx.coroutines.CoroutineScope,
     inGame: Boolean,
     onConnectBoard: () -> Unit,
+    opponentId: String?,
     onCoachLines: () -> Unit,
     onLessons: () -> Unit,
     onDismiss: () -> Unit,
@@ -342,7 +351,7 @@ private fun GameMenu(
         }
         if (section == 0) {
             Text(stringResource(Res.string.match_menu_new_game), style = MaterialTheme.typography.titleMedium)
-            NewGameButtons { color -> onDismiss(); scope.launch { facade.startGame(color) } }
+            NewGameButtons { color -> onDismiss(); scope.launch { facade.startGame(color, opponentId) } }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PaperButton(stringResource(Res.string.match_menu_hint), { onDismiss(); scope.launch { facade.requestHint() } }, Modifier.weight(1f), enabled = inGame)
                 PaperButton(stringResource(Res.string.match_menu_takeback), { onDismiss(); scope.launch { facade.takeBack() } }, Modifier.weight(1f), enabled = inGame)
