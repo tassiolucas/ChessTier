@@ -107,25 +107,34 @@ class AnalysisLifecycleTest {
     @Test
     fun savedGameKeepsTheJourneyOpponentAndDropsUnknownIds() = runTest {
         suspend fun playFools(opponentId: String?): String? {
-            val progress = InMemoryProgressRepository()
-            val facade = TrainingFacade(
-                random = Random(1),
-                board = MockChessnutBoard(),
-                engine = LifecycleReplyEngine("e7e5", "d8h4"),
-                progress = progress,
-                analyst = LifecycleAnalyst(),
+            val record = playFoolsRecord(opponentId)
+            val home = app.chesstier.home.HomeUiState.from(
+                app.chesstier.data.PlayerProfile(), app.chesstier.journey.JourneyProgress(), record,
             )
-            withContext(Dispatchers.Default) {
-                facade.startGame(PlayerColor.WHITE, opponentId)
-                facade.simulateUci("f2f3")
-                facade.simulateUci("g2g4")
-            }
-            awaitUntil("partida salva no histórico") { progress.recentGames(20).isNotEmpty() }
-            return progress.recentGames(20).single().opponentId
+            assertEquals(record.opponentId?.let { app.chesstier.journey.Roster.byId(it)?.name }, home.lastGame?.opponentName)
+            return record.opponentId
         }
         assertEquals("sarah", playFools("sarah"))
         assertEquals(null, playFools("nobody"))
         assertEquals(null, playFools(null))
+    }
+
+    private suspend fun playFoolsRecord(opponentId: String?): app.chesstier.data.GameRecord {
+        val progress = InMemoryProgressRepository()
+        val facade = TrainingFacade(
+            random = Random(1),
+            board = MockChessnutBoard(),
+            engine = LifecycleReplyEngine("e7e5", "d8h4"),
+            progress = progress,
+            analyst = LifecycleAnalyst(),
+        )
+        withContext(Dispatchers.Default) {
+            facade.startGame(PlayerColor.WHITE, opponentId)
+            facade.simulateUci("f2f3")
+            facade.simulateUci("g2g4")
+        }
+        awaitUntil("partida salva no histórico") { progress.recentGames(20).isNotEmpty() }
+        return progress.recentGames(20).single()
     }
 
     @Test
