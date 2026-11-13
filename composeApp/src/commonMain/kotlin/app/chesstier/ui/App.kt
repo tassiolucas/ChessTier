@@ -46,6 +46,7 @@ fun ChessTierApp(
     onConnectBoard: (() -> Unit)? = null,
     initialStack: BackStack = BackStack(),
     introEnabled: Boolean = true,
+    night: Boolean = androidx.compose.foundation.isSystemInDarkTheme(),
 ) {
     var stack by rememberSaveable(stateSaver = BackStackSaver) { mutableStateOf(initialStack) }
     var introDismissed by rememberSaveable { mutableStateOf(!introEnabled) }
@@ -75,7 +76,7 @@ fun ChessTierApp(
     }
     PlatformBackHandler(enabled = stack.canGoBack, onBack = goBack)
 
-    ChessTierTheme {
+    ChessTierTheme(night = night) {
       androidx.compose.runtime.CompositionLocalProvider(
         LocalChessStyle provides rememberOpponentStyle(LocalOpponent.current),
         LocalCoach provides CoachCharacters.byId(profile.coachId),

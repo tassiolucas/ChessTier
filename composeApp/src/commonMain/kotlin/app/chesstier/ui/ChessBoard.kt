@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -175,7 +176,7 @@ fun ChessBoardView(
         interaction?.targetsFrom?.invoke(from) ?: emptySet()
     }
 
-    BoxWithConstraints(modifier) {
+    BoxWithConstraints(modifier.testTag("chess-board")) {
         val side = maxWidth
         Canvas(
             Modifier
