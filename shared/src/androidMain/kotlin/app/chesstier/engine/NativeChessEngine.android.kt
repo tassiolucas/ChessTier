@@ -30,6 +30,7 @@ actual class NativeChessEngine actual constructor() : ChessEngine {
     private var reader: BufferedReader? = null
     private var loadedKey: String? = null
     private var activeSettings = EngineSettings()
+    private val random = kotlin.random.Random.Default
 
     override fun setStatusListener(listener: (String) -> Unit) {
         statusListener = listener
@@ -91,7 +92,7 @@ actual class NativeChessEngine actual constructor() : ChessEngine {
         logInfo("Motor: $line")
         val uci = line.substringAfter("bestmove ").substringBefore(' ')
         if (uci.length < 4) error("O oponente não devolveu um lance.")
-        uciToMove(uci)
+        applyWeakPlay(game, uciToMove(uci), activeSettings.blunderRate, random)
     }
 
     actual override suspend fun analyse(game: ChessGame, depth: Int): EngineAnalysis = withContext(Dispatchers.IO) {
