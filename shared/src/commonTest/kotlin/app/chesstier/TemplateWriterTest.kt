@@ -400,6 +400,12 @@ class PinRecognitionPhraseTest {
     }
 
     @Test
+    fun repeatsTheDedicatedPhraseInsteadOfFallingToPinPraiseWhenAllWereSpokenRecently() = runTest {
+        val writer = TemplateWriter(full, Random(1))
+        repeat(5) { assertEquals("Cravada absoluta, sem ganho.", writer.writeOrNull(pin(PIN_RECOGNITION), ctx())) }
+    }
+
+    @Test
     fun validatorAcceptsTheKeyAndRequiresItsVariations() {
         val ok = PhraseBankValidator.validate(full, emptyList())
         assertTrue(ok.none { "chave desconhecida" in it }, ok.toString())
