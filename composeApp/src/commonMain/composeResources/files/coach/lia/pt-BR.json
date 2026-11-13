@@ -247,6 +247,24 @@
         "Rei entrando na briga. Em finais, isso funciona.",
         "O rei também é peça de combate nos finais."
       ],
+      "KNIGHT_OUTPOST": [
+        "Cavalo no [[posto avançado]] em {casa}, {nome}! Nenhum peão adversário consegue expulsá-lo.",
+        "Seu cavalo em {casa} está firme: apoiado por peão e sem peão adversário para atacá-lo.",
+        "Posto avançado é casa de cavalo. Ali ele incomoda a posição inteira.",
+        "Cavalo bem colocado: ninguém o tira de {casa} com um peão."
+      ],
+      "SEMI_OPEN_FILE": [
+        "Torre na {coluna}, {nome}: uma [[coluna semiaberta]] aponta direto para o peão adversário.",
+        "Sua torre na {coluna} pressiona o peão adversário daquela coluna.",
+        "Coluna semiaberta é boa para torre: sem peão seu na frente, ela ataca o peão adversário.",
+        "A torre ganhou uma linha de ataque. Boa escolha."
+      ],
+      "BISHOP_PAIR_GAINED": [
+        "Você ficou com o [[par de bispos]], {nome}! Em posições abertas ele vale muito.",
+        "Trocou e manteve os dois bispos. O adversário ficou só com um.",
+        "Par de bispos é vantagem: eles cobrem casas claras e escuras juntos.",
+        "Boa captura: seus dois bispos agora trabalham em equipe."
+      ],
       "ROOK_OPEN_FILE": [
         "Torre na [[coluna aberta]], {nome}! Ela adora espaço livre.",
         "Sua torre na {coluna} ganha liberdade para entrar na posição.",
@@ -436,6 +454,21 @@
         "Meu rei vai para o centro. Final pede [[rei ativo]].",
         "Rei em marcha! Final é lugar de rei ativo."
       ],
+      "KNIGHT_OUTPOST": [
+        "Meu cavalo em {casa}: [[posto avançado]], sem peão seu para expulsá-lo.",
+        "@funny Cavalo instalado em {casa}. Pode tentar tirar, {nome}.",
+        "Posto avançado é casa de cavalo. Vou ficar aqui."
+      ],
+      "SEMI_OPEN_FILE": [
+        "Minha torre na {coluna}: [[coluna semiaberta]], de olho no seu peão.",
+        "@funny Torre na coluna semiaberta. Seu peão que se cuide, {nome}.",
+        "Sem peão meu na frente, a torre ataca o seu daquela coluna."
+      ],
+      "BISHOP_PAIR_GAINED": [
+        "Fiquei com o [[par de bispos]]. Em posição aberta, eles pesam.",
+        "@funny Dois bispos para mim e um só para você, {nome}.",
+        "Troca feita, par de bispos mantido. Isso me agrada."
+      ],
       "ROOK_OPEN_FILE": [
         "Minha torre na {coluna}: [[coluna aberta]] é a casa dela.",
         "@funny Torre para a coluna aberta. Quero ver você me tirar de lá.",
@@ -504,6 +537,9 @@
     },
     "OPPONENT_SLIP": {
       "_": [
+        "Essa saiu mal. Olhe com calma o que ela deixou na posição.",
+        "@funny Vacilei de novo. Aproveite enquanto eu me recomponho, {nome}.",
+        "Lance fraco da minha parte. Procure a fraqueza que ele criou.",
         "Ops. Esse lance não foi dos melhores.",
         "Escorreguei nessa. Vamos ver se você aproveita.",
         "Não foi meu melhor lance. Mas a partida é longa.",

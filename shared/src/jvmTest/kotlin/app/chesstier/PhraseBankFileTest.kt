@@ -38,7 +38,7 @@ private val bruno = CoachPersona("bruno", "Bruno", feminine = false, voice = Coa
 private fun detailFor(c: Concept?) = when (c) {
     Concept.BOOK_OPENING -> "Italiana"
     Concept.CASTLES -> "curto"
-    Concept.ROOK_OPEN_FILE -> "coluna e"
+    Concept.ROOK_OPEN_FILE, Concept.SEMI_OPEN_FILE -> "coluna e"
     Concept.PIN -> "absoluta"
     else -> null
 }

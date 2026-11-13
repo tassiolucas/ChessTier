@@ -42,6 +42,9 @@ enum class Concept(
     KING_ACTIVATION("king_activation", "Ativar o rei no final", "rei ativo", "final-rei-ativo", Category.ENDGAME, 35),
     ROOK_OPEN_FILE("rook_open_file", "Torre na coluna aberta", "coluna aberta", "meio-coluna-aberta", Category.STRUCTURE, 35),
     TRADES_WHEN_AHEAD("trades_when_ahead", "Trocar quando está na frente", "trocar peças", "final-trocas", Category.STRUCTURE, 30),
+    KNIGHT_OUTPOST("knight_outpost", "Cavalo no posto avançado", "posto avançado", "meio-posto-avancado", Category.STRUCTURE, 45),
+    SEMI_OPEN_FILE("semi_open_file", "Torre na coluna semiaberta", "coluna semiaberta", "meio-coluna-semiaberta", Category.STRUCTURE, 30),
+    BISHOP_PAIR_GAINED("bishop_pair_gained", "Ficar com o par de bispos", "par de bispos", "meio-par-de-bispos", Category.STRUCTURE, 35),
     ;
 
     enum class Category { OPENING, TACTIC, STRUCTURE, ENDGAME }

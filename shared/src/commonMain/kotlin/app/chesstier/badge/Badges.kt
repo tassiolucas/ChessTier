@@ -35,6 +35,9 @@ object ConceptCatalog {
         Concept.KING_ACTIVATION to "Ativando o rei",
         Concept.ROOK_OPEN_FILE to "Torre na coluna aberta",
         Concept.TRADES_WHEN_AHEAD to "Trocando quando à frente",
+        Concept.KNIGHT_OUTPOST to "Cavalo no posto avançado",
+        Concept.SEMI_OPEN_FILE to "Torre na coluna semiaberta",
+        Concept.BISHOP_PAIR_GAINED to "Par de bispos",
     )
 
     /** Conceitos que merecem selo. Erros e maus hábitos (peça solta deixada, dama cedo...) ficam de fora. */

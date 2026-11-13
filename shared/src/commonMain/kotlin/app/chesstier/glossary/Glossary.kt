@@ -118,6 +118,21 @@ object Glossary {
             Concept.ROOK_OPEN_FILE,
         ),
         GlossaryEntry(
+            "posto avançado", "Posto avançado",
+            "Casa no campo adversário que nenhum peão inimigo consegue atacar e que um peão seu protege. Um cavalo ali é difícil de tirar.",
+            Concept.KNIGHT_OUTPOST,
+        ),
+        GlossaryEntry(
+            "coluna semiaberta", "Coluna semiaberta",
+            "Coluna sem peão seu, mas com peão adversário. A torre ali pressiona esse peão e prepara o ataque.",
+            Concept.SEMI_OPEN_FILE,
+        ),
+        GlossaryEntry(
+            "par de bispos", "Par de bispos",
+            "Ter os dois bispos, um de cada cor de casa. Em posições abertas eles cobrem o tabuleiro todo e valem mais que cavalos.",
+            Concept.BISHOP_PAIR_GAINED,
+        ),
+        GlossaryEntry(
             "trocar peças", "Trocar peças",
             "Quando você está na frente em material, trocar peças ajuda: com menos peças, a vantagem pesa mais e o adversário tem menos recursos.",
             Concept.TRADES_WHEN_AHEAD,
