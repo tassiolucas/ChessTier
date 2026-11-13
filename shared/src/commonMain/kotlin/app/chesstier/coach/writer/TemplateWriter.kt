@@ -7,6 +7,8 @@ import app.chesstier.coach.director.Intent
 import app.chesstier.coach.director.Tone
 import app.chesstier.coach.director.UtteranceSpec
 import app.chesstier.coach.director.WriterContext
+import app.chesstier.insight.Concept
+import app.chesstier.insight.PIN_RECOGNITION
 import app.chesstier.platform.logError
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -67,7 +69,12 @@ class TemplateWriter(
     /** [key] = "INTENT/chave", para lembrar o que já foi usado em cada chave. */
     private class Candidate(val key: String, val phrase: Phrase, val text: String, val hasName: Boolean)
 
-    private fun keysFor(spec: UtteranceSpec): List<String> = listOf(keyOf(spec), PhraseBank.GENERIC).distinct()
+    /** Da chave mais específica à geral; a chave de reconhecimento só cai na do conceito (PIN) se o banco não a tiver. */
+    private fun keysFor(spec: UtteranceSpec): List<String> {
+        val key = keyOf(spec)
+        val conceptKey = spec.focus?.concept?.name?.takeIf { key == PIN_RECOGNITION_KEY && bank.all(spec.intent, key).isEmpty() }
+        return listOfNotNull(key, conceptKey, PhraseBank.GENERIC).distinct()
+    }
 
     private fun candidatesFor(spec: UtteranceSpec, ctx: WriterContext, slots: SlotValues, key: String): List<Candidate> {
         val addressing = spec.addressByName && ctx.addressName != null
@@ -148,9 +155,14 @@ class TemplateWriter(
                 spec.why?.key ?: PhraseBank.GENERIC
             } else if (spec.intent == Intent.PHASE_TIP || spec.intent == Intent.PLAIN_COMMENT || spec.intent in REVIEW_INTENTS) {
                 spec.detail ?: PhraseBank.GENERIC
+            } else if (spec.focus?.concept == Concept.PIN && spec.focus.detail == PIN_RECOGNITION) {
+                PIN_RECOGNITION_KEY
             } else {
                 spec.focus?.concept?.name ?: PhraseBank.GENERIC
             }
+
+        /** Chave do banco para a cravada absoluta só reconhecida (sem elogio); o banco pode omiti-la (cai em PIN). */
+        const val PIN_RECOGNITION_KEY = "PIN_RECOGNITION"
 
         /** Chaves de PHASE_TIP (fase do lance) e PLAIN_COMMENT (tipo do lance), vindas de `UtteranceSpec.detail`. */
         val PHASE_KEYS = listOf("OPENING", "MIDDLEGAME", "ENDGAME")
