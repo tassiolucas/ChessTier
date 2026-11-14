@@ -996,9 +996,6 @@ class TrainingFacade(
         currentOpponentName = opponentName
         _moves.value = emptyList()
         _gameActive.value = true
-        if (_screenMode.value && !simulatorOnly) {
-            say("O tabuleiro não está conectado, então vamos jogar na tela: toque na peça e depois na casa.")
-        }
         loop = GameLoop(activeBoard, engine, userColor, opponentName = opponentName).also { gl ->
             gl.onEvent { event -> handleEvent(event, gl, userColor) }
             gl.beforeEngineReply = { moves -> gateEngineReply(gl, moves) }
