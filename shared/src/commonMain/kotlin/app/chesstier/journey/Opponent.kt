@@ -38,6 +38,8 @@ data class Opponent(
     val eloMin: Int,
     val eloMax: Int,
     val insignia: FloorInsignia,
+    /** Grammatical gender for texts ("a Sarah", "o Raffi"). */
+    val feminine: Boolean = true,
     val resources: OpponentResources = OpponentResources.forSlug(id),
 ) {
     init {
