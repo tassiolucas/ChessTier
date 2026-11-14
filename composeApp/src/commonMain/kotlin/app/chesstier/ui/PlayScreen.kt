@@ -73,6 +73,7 @@ import app.chesstier.resources.match_menu_takeback
 import app.chesstier.resources.match_menu_title
 import app.chesstier.resources.match_menu_voice_off
 import app.chesstier.resources.match_menu_voice_on
+import app.chesstier.resources.match_menu_voice_unavailable
 import app.chesstier.resources.match_new_black
 import app.chesstier.resources.match_new_white
 import app.chesstier.resources.match_viewing_history
@@ -406,10 +407,16 @@ private fun GameMenu(
             }
             Spacer(Modifier.height(8.dp))
             PaperButton(
-                stringResource(if (profile.voiceMuted) Res.string.match_menu_voice_off else Res.string.match_menu_voice_on),
+                stringResource(
+                    when {
+                        !facade.voiceAvailable -> Res.string.match_menu_voice_unavailable
+                        profile.voiceMuted -> Res.string.match_menu_voice_off
+                        else -> Res.string.match_menu_voice_on
+                    },
+                ),
                 { scope.launch { facade.setMuted(!profile.voiceMuted) } },
                 Modifier.fillMaxWidth(),
-                primary = !profile.voiceMuted,
+                primary = !profile.voiceMuted && facade.voiceAvailable,
             )
         }
         if (section == 1) {

@@ -915,6 +915,9 @@ class TrainingFacade(
     /** true = coach sem voz (preferência salva no perfil). */
     val voiceMuted: StateFlow<Boolean> get() = speech.muted
 
+    /** false se o aparelho não tem voz pt-BR (nem pacote de voz): o menu avisa em vez de dizer "Voz ligada". */
+    val voiceAvailable: Boolean get() = speech.available
+
     /** true enquanto o coach está falando em voz alta. */
     val speaking: StateFlow<Boolean> get() = speech.speaking
 

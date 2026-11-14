@@ -211,6 +211,7 @@
     <string name="match_menu_board_screen">Tabuleiro na tela</string>
     <string name="match_menu_voice_on">Voz ligada: desligar</string>
     <string name="match_menu_voice_off">Voz desligada: ligar</string>
+    <string name="match_menu_voice_unavailable">Sem voz em pt-BR neste aparelho</string>
     <string name="match_menu_close">Fechar</string>
     <string name="match_menu_new_game">Nova partida</string>
     <string name="match_menu_tab_game">Partida</string>
