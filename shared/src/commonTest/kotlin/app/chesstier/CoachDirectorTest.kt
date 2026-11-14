@@ -157,6 +157,15 @@ class CoachDirectorTest {
     }
 
     @Test
+    fun refinedOpeningNameIsNotAnnouncedRightAfterNamingIt() {
+        val d = director()
+        val hit = { ply: Int, name: String -> insight(ply).copy(concepts = listOf(ConceptHit(Concept.BOOK_OPENING, detail = name))) }
+        assertEquals(Intent.NAME_OPENING, d.onMove(hit(3, "Italiana"))?.intent)
+        // The full book renames the line on nearly every move; two NAME_OPENING in a row is a repeat.
+        assertNotEquals(Intent.NAME_OPENING, d.onMove(hit(5, "Italiana: Clássica"))?.intent)
+    }
+
+    @Test
     fun recordedGameHasNoConsecutiveRepeatOfIntentAndConcept() = runTest {
         // Partida Italiana de 36 meios-lances, analisada pelo motor material e pelos detectores.
         val moves = (
