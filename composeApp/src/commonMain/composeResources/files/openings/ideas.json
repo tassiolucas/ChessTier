@@ -1,1 +1,256 @@
-{"families":[]}
+{
+ "families": [
+  {
+   "family": "Italian Game",
+   "white": "Brancas: bispo em c4 mirando f7, depois c3 e d4 para ocupar o centro.",
+   "black": "Pretas: defender f7, trocar peões no centro e desenvolver sem pressa.",
+   "breaks": "Ruptura d4 apoiada por c3; as pretas respondem com d5 na hora certa.",
+   "mistakes": "Gastar tempo com lances de torre antes de desenvolver as peças menores."
+  },
+  {
+   "family": "Ruy Lopez",
+   "white": "Brancas: pressionar o cavalo de c6, que defende e5, e montar c3 e d4.",
+   "black": "Pretas: manter e5 firme, expulsar o bispo com a6 e b5 e equilibrar com d6.",
+   "breaks": "Ruptura d4 das brancas; ruptura d5 ou f5 das pretas.",
+   "mistakes": "Trocar o bispo em c6 cedo demais sem ter um plano para o peão de e5."
+  },
+  {
+   "family": "Sicilian Defense",
+   "white": "Brancas: ataque no rei com peões e peças, aproveitando o centro aberto.",
+   "black": "Pretas: trocar o peão de c por um peão central e jogar pela coluna c.",
+   "breaks": "Ruptura d5 das pretas; avanço de peões no flanco do rei das brancas.",
+   "mistakes": "Perder tempo movendo a mesma peça e deixar o rei no centro."
+  },
+  {
+   "family": "French Defense",
+   "white": "Brancas: ganhar espaço com e5 e atacar a base da cadeia de peões.",
+   "black": "Pretas: atacar com c5 e f6, resolvendo o bispo preso de c8.",
+   "breaks": "Rupturas c5 e f6 das pretas; f4 e c3 das brancas.",
+   "mistakes": "Deixar o bispo de c8 preso atrás da própria cadeia de peões."
+  },
+  {
+   "family": "Queen's Gambit Declined",
+   "white": "Brancas: pressão em c4 e d5, com cavalos e bispos bem postados e jogo de minoria.",
+   "black": "Pretas: manter d5 firme, desenvolver o bispo e resolver o bispo de c8.",
+   "breaks": "Ruptura c4 das brancas; ruptura e5 ou c5 das pretas.",
+   "mistakes": "Fechar o bispo de c8 e nunca achar uma ruptura para liberá-lo."
+  },
+  {
+   "family": "English Opening",
+   "white": "Brancas: controlar d5 com o peão de c4 e escolher a estrutura depois.",
+   "black": "Pretas: ocupar o centro com e5 ou d5 e desenvolver com calma.",
+   "breaks": "Ruptura d4 das brancas; ruptura d5 das pretas.",
+   "mistakes": "Ignorar o centro e deixar as pretas tomarem o espaço sem resposta."
+  },
+  {
+   "family": "King's Gambit Accepted",
+   "white": "Brancas: sacrificar um peão por ataque rápido na coluna f e no centro.",
+   "black": "Pretas: guardar o peão extra com cuidado e devolver na hora certa.",
+   "breaks": "Ruptura d4 das brancas; ruptura d5 das pretas.",
+   "mistakes": "Deixar o rei exposto sem ter peças desenvolvidas para atacar."
+  },
+  {
+   "family": "King's Indian Defense",
+   "white": "Brancas: ganhar espaço no centro e no flanco da dama.",
+   "black": "Pretas: deixar o centro avançar e atacar com e5 ou c5, depois com f5 no flanco do rei.",
+   "breaks": "Ruptura e5 e f5 das pretas; avanço c5 das brancas.",
+   "mistakes": "Atacar tarde demais no flanco do rei enquanto as brancas já atacam no outro lado."
+  },
+  {
+   "family": "Caro-Kann Defense",
+   "white": "Brancas: ocupar o centro com e5 e jogar pelo espaço.",
+   "black": "Pretas: base sólida com c6 e d5, tirando o bispo de c8 para fora da cadeia.",
+   "breaks": "Ruptura c5 das pretas; avanço de peões das brancas.",
+   "mistakes": "Deixar o bispo de c8 preso depois de jogar e6 cedo demais."
+  },
+  {
+   "family": "Nimzo-Indian Defense",
+   "white": "Brancas: construir um centro com e3 e c4 e conseguir o par de bispos.",
+   "black": "Pretas: cravar o cavalo em c3, controlar e4 e trocar o bispo pelo cavalo.",
+   "breaks": "Ruptura d5 das pretas; ruptura e4 das brancas.",
+   "mistakes": "Aceitar peões dobrados sem ganhar nada em troca."
+  },
+  {
+   "family": "Semi-Slav Defense",
+   "white": "Brancas: ocupar o centro e atacar a cadeia com e4.",
+   "black": "Pretas: base de c6, d5 e e6, e uma ruptura em c5 ou e5.",
+   "breaks": "Ruptura e4 das brancas; ruptura c5 ou e5 das pretas.",
+   "mistakes": "Deixar o bispo de c8 sem saída por muito tempo."
+  },
+  {
+   "family": "Dutch Defense",
+   "white": "Brancas: aproveitar a casa e4 e o enfraquecimento do rei adversário.",
+   "black": "Pretas: controlar e4 com f5 e atacar no flanco do rei.",
+   "breaks": "Ruptura e5 das pretas; avanço d5 das brancas.",
+   "mistakes": "Enfraquecer a diagonal do rei sem proteger as casas brancas."
+  },
+  {
+   "family": "Benoni Defense",
+   "white": "Brancas: centro grande com e4 e d5, e um ataque na coluna e.",
+   "black": "Pretas: jogo no flanco da dama, com ruptura em b5 e peças ativas.",
+   "breaks": "Ruptura b5 das pretas; ruptura e5 das brancas.",
+   "mistakes": "Perder o equilíbrio e deixar o centro das brancas avançar sem resposta."
+  },
+  {
+   "family": "Queen's Gambit Accepted",
+   "white": "Brancas: retomar o peão com e3 e Bxc4 e depois dominar o centro.",
+   "black": "Pretas: devolver o peão extra em troca de desenvolvimento rápido.",
+   "breaks": "Ruptura e4 das brancas; ruptura c5 das pretas.",
+   "mistakes": "Querer segurar o peão de c4 à força e atrasar as peças."
+  },
+  {
+   "family": "Grünfeld Defense",
+   "white": "Brancas: um centro enorme com peões em e4 e d4.",
+   "black": "Pretas: atacar o centro com cavalo e bispo e depois com c5.",
+   "breaks": "Ruptura c5 das pretas; avanço d5 das brancas.",
+   "mistakes": "Atacar o centro tarde demais, quando ele já está forte."
+  },
+  {
+   "family": "Queen's Indian Defense",
+   "white": "Brancas: ganhar espaço no centro com d4 e c4.",
+   "black": "Pretas: bispo em b7 mirando e4, jogo seguro e controle de e4.",
+   "breaks": "Ruptura c5 ou d5 das pretas; ruptura e4 das brancas.",
+   "mistakes": "Deixar o bispo de b7 trancado atrás de peões amigos."
+  },
+  {
+   "family": "Alekhine Defense",
+   "white": "Brancas: avançar os peões e ganhar espaço contra o cavalo em fuga.",
+   "black": "Pretas: provocar os peões para frente e depois minar o centro.",
+   "breaks": "Ruptura c5 ou d6 das pretas; avanço de peões das brancas.",
+   "mistakes": "Avançar demais e deixar os peões do centro sem apoio."
+  },
+  {
+   "family": "Scotch Game",
+   "white": "Brancas: abrir o centro com d4 e jogar com peças ativas.",
+   "black": "Pretas: trocar peões e desenvolver sem perder a casa e5.",
+   "breaks": "Ruptura d5 das pretas; avanço e5 das brancas.",
+   "mistakes": "Perder tempo com a dama logo depois da abertura do centro."
+  },
+  {
+   "family": "King's Gambit Declined",
+   "white": "Brancas: manter o centro aberto e a coluna f como linha de ataque.",
+   "black": "Pretas: recusar o peão e contra-atacar com d5.",
+   "breaks": "Ruptura d5 das pretas; ruptura d4 das brancas.",
+   "mistakes": "Deixar o rei sem proteção na diagonal aberta."
+  },
+  {
+   "family": "Slav Defense",
+   "white": "Brancas: pressão em c4 e d5 e peões bem coordenados.",
+   "black": "Pretas: base sólida com c6 e d5, bispo livre para c8.",
+   "breaks": "Ruptura c5 e e5 das pretas; ruptura e4 das brancas.",
+   "mistakes": "Desenvolver o bispo tarde demais e prender o cavalo."
+  },
+  {
+   "family": "Petrov's Defense",
+   "white": "Brancas: manter a iniciativa trocando peões e peças.",
+   "black": "Pretas: contra-atacar e5 e jogar simétrico, com solidez.",
+   "breaks": "Ruptura d4 das brancas; ruptura d5 das pretas.",
+   "mistakes": "Trocar tudo cedo demais e ficar sem um plano."
+  },
+  {
+   "family": "Four Knights Game",
+   "white": "Brancas: desenvolver os dois cavalos e depois jogar d4 ou Bb5.",
+   "black": "Pretas: responder com a mesma moeda e manter a posição simétrica.",
+   "breaks": "Ruptura d4 das brancas; ruptura d5 das pretas.",
+   "mistakes": "Achar que a posição é calma demais e deixar de pensar."
+  },
+  {
+   "family": "Zukertort Opening",
+   "white": "Brancas: abrir com o cavalo e escolher a estrutura depois.",
+   "black": "Pretas: ocupar o centro e responder com calma ao plano das brancas.",
+   "breaks": "Ruptura d4 ou c4 das brancas; ruptura d5 das pretas.",
+   "mistakes": "Deixar o centro para o adversário sem tomar o espaço."
+  },
+  {
+   "family": "Scandinavian Defense",
+   "white": "Brancas: ganhar tempo atacando a dama e ocupar o centro.",
+   "black": "Pretas: trazer a dama cedo e depois desenvolver peças sem fraquezas.",
+   "breaks": "Ruptura c6 ou e5 das pretas; avanço d4 das brancas.",
+   "mistakes": "Mover a dama várias vezes e ficar atrás no desenvolvimento."
+  },
+  {
+   "family": "Philidor Defense",
+   "white": "Brancas: ocupar o centro com d4 e ganhar espaço.",
+   "black": "Pretas: defesa firme em e5 e d6, esperando a hora de atacar.",
+   "breaks": "Ruptura d5 ou f5 das pretas; avanço d5 das brancas.",
+   "mistakes": "Ficar passivo demais e sem jogo para as peças."
+  },
+  {
+   "family": "Réti Opening",
+   "white": "Brancas: controlar o centro à distância, com bispo em g2 e cavalos.",
+   "black": "Pretas: ocupar o centro e desafiar as brancas depois.",
+   "breaks": "Ruptura d4 ou c4 das brancas; ruptura c5 das pretas.",
+   "mistakes": "Esperar demais e deixar as pretas tomarem o centro."
+  },
+  {
+   "family": "Vienna Game",
+   "white": "Brancas: cavalo em c3 e depois f4 para um ataque no flanco do rei.",
+   "black": "Pretas: responder com Cf6 ou com d5 e resolver o centro.",
+   "breaks": "Ruptura f4 das brancas; ruptura d5 das pretas.",
+   "mistakes": "Atacar rápido sem desenvolver as peças menores."
+  },
+  {
+   "family": "Bishop's Opening",
+   "white": "Brancas: bispo em c4 antes do cavalo, para guardar opções.",
+   "black": "Pretas: ocupar o centro e atacar o bispo com tempo.",
+   "breaks": "Ruptura d4 das brancas; ruptura d5 das pretas.",
+   "mistakes": "Deixar o bispo ser atacado e perder tempo para fugir."
+  },
+  {
+   "family": "Pirc Defense",
+   "white": "Brancas: centro grande com e4, d4 e f4 ou Be3.",
+   "black": "Pretas: esperar, desenvolver, e atacar o centro depois com e5 ou c5.",
+   "breaks": "Ruptura e5 ou c5 das pretas; avanço e5 das brancas.",
+   "mistakes": "Esperar demais e ficar sem espaço."
+  },
+  {
+   "family": "Catalan Opening",
+   "white": "Brancas: bispo em g2 pressionando a grande diagonal e c4.",
+   "black": "Pretas: manter a solidez, devolvendo o peão se for preciso.",
+   "breaks": "Ruptura e4 das brancas; ruptura c5 das pretas.",
+   "mistakes": "Deixar o bispo de g2 sem oposição e perder o peão sem compensação."
+  },
+  {
+   "family": "Bird Opening",
+   "white": "Brancas: controlar e5 com f4 e atacar no flanco do rei.",
+   "black": "Pretas: ocupar o centro e aproveitar a diagonal fraca do rei.",
+   "breaks": "Ruptura e4 das brancas; ruptura d5 das pretas.",
+   "mistakes": "Enfraquecer o rei sem ter ataque de verdade."
+  },
+  {
+   "family": "Tarrasch Defense",
+   "white": "Brancas: tirar vantagem do peão isolado das pretas.",
+   "black": "Pretas: jogo ativo em troca de um peão isolado em d5.",
+   "breaks": "Ruptura d5 das brancas; ruptura d4 das pretas.",
+   "mistakes": "Deixar o peão isolado ficar fraco sem ter peças ativas."
+  },
+  {
+   "family": "Trompowsky Attack",
+   "white": "Brancas: bispo em g5 atacando o cavalo e quebrando a estrutura.",
+   "black": "Pretas: responder com calma e manter a estrutura saudável.",
+   "breaks": "Ruptura e4 das brancas; ruptura c5 das pretas.",
+   "mistakes": "Aceitar peões dobrados sem compensação."
+  },
+  {
+   "family": "Torre Attack",
+   "white": "Brancas: bispo em g5 e peões d4 e e3, um esquema fácil de aprender.",
+   "black": "Pretas: ocupar o centro e responder com c5 ou d5.",
+   "breaks": "Ruptura c4 ou e4 das brancas; ruptura c5 das pretas.",
+   "mistakes": "Deixar o cavalo cravado sem uma resposta clara."
+  },
+  {
+   "family": "Ponziani Opening",
+   "white": "Brancas: c3 para depois jogar d4 e dominar o centro.",
+   "black": "Pretas: reagir com d5 ou Cf6, ocupando o centro.",
+   "breaks": "Ruptura d4 das brancas; ruptura d5 das pretas.",
+   "mistakes": "Jogar c3 e esquecer que o cavalo da dama perdeu sua casa natural."
+  },
+  {
+   "family": "Center Game",
+   "white": "Brancas: abrir o centro cedo e jogar com peças ativas.",
+   "black": "Pretas: desenvolver as peças e evitar a dama no centro.",
+   "breaks": "Ruptura c3 das brancas; ruptura d5 das pretas.",
+   "mistakes": "Deixar a dama sair cedo e perder tempo com ela."
+  }
+ ]
+}
