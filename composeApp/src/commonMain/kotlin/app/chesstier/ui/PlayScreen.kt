@@ -289,7 +289,7 @@ fun PlayScreen(
         }
     }
     if (historyOpen) {
-        PaperDialog(title = stringResource(Res.string.match_coach_history_title), onDismiss = { historyOpen = false }) {
+        PaperDialog(title = stringResource(Res.string.match_coach_history_title, LocalCoach.current.trainerOf), onDismiss = { historyOpen = false }) {
             CoachFeed(feed, Modifier.fillMaxWidth().height(320.dp), onTermClick = { historyOpen = false; glossaryTerm = it })
             PaperButton(stringResource(Res.string.match_menu_close), { historyOpen = false }, Modifier.fillMaxWidth())
         }
@@ -393,7 +393,7 @@ private fun GameMenu(
             )
         }
         if (section == 1) {
-            PaperButton(stringResource(Res.string.match_menu_coach_lines), { onDismiss(); onCoachLines() }, Modifier.fillMaxWidth())
+            PaperButton(stringResource(Res.string.match_menu_coach_lines, LocalCoach.current.trainerOf), { onDismiss(); onCoachLines() }, Modifier.fillMaxWidth())
         }
         PaperButton(stringResource(Res.string.match_menu_lessons), { onDismiss(); onLessons() }, Modifier.fillMaxWidth())
         PaperButton(stringResource(Res.string.match_menu_close), onDismiss, Modifier.fillMaxWidth())
