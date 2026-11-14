@@ -18,3 +18,8 @@ A skill `.claude/skills/ub-mode/` é derivada do [ub-mode](https://github.com/un
 licença MIT (cópia em `.claude/skills/ub-mode/LICENSE`). Os princípios são dele; o texto foi **adaptado** ao ChessTier —
 exemplos de Kotlin Multiplatform e Compose, regras de `commonMain`/`expect`-`actual`, onde cada teste vive, e os portões de
 qualidade aplicados à mão no lugar das ferramentas `crapper`/`dryer`/`mutator`, que não leem Kotlin.
+
+## Quebra-cabeças — Lichess
+Os quebra-cabeças do banco offline vêm do [Lichess puzzle database](https://database.lichess.org/#puzzles)
+(espelho: [Lichess/chess-puzzles](https://huggingface.co/datasets/Lichess/chess-puzzles)), dedicado ao domínio público
+(CC0 1.0). Obrigado ao Lichess e à comunidade que os cria e classifica.
