@@ -227,4 +227,9 @@
     <string name="match_intro_good_luck">Bom jogo.</string>
     <string name="match_intro_start">Começar</string>
     <string name="match_game_over_title">Partida encerrada</string>
+    <string name="board_picker_title">Tabuleiro</string>
+    <string name="board_picker_provisional">provisório</string>
+    <string name="board_picker_subtitle">Os 11 conjuntos comuns, usados nas trilhas, nos desafiantes e no treino livre. Nas partidas com personagem, o tabuleiro é sempre o dele.</string>
+    <string name="board_picker_use">Usar %1$s</string>
+    <string name="board_picker_selected">%1$s, selecionado</string>
 </resources>
