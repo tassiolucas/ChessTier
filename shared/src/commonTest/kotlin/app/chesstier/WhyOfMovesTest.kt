@@ -120,8 +120,8 @@ class ReasonsSpeechTest {
         val spec = director().onMove(insight)!!
         assertEquals(Intent.EXPLAIN_WHY, spec.intent)
         assertIs<MoveExplanation.Threatens>(spec.why)
-        assertEquals("Repare: o lance dele ameaça a dama em f4 e controla d4, os dois.", fala(spec))
-        assertEquals("Repare: o lance dele ameaça a dama em f4.", fala(spec.copy(extraWhy = null)))
+        assertEquals("Repare: o lance dele ameaça a dama na casa f4 e controla a casa d4, os dois.", fala(spec))
+        assertEquals("Repare: o lance dele ameaça a dama na casa f4.", fala(spec.copy(extraWhy = null)))
     }
 
     @Test
@@ -129,14 +129,14 @@ class ReasonsSpeechTest {
         val insight = InsightBuilder.build(analysisOf(E4_ATACADO, "b1c3"), isPlayer = true)
         val spec = director().onMove(insight)!!
         assertEquals(Intent.EXPLAIN_WHY, spec.intent)
-        assertEquals("O lance defende o peão em e4 e desenvolve o cavalo, nessa ordem.", fala(spec))
+        assertEquals("O lance defende o peão na casa e4 e põe o cavalo em jogo, nessa ordem.", fala(spec))
     }
 
     @Test
     fun oneReasonUsesTheSingleReasonKey() = runTest {
         val insight = InsightBuilder.build(analysisOf(DAMA_EM_F5, "d1e3"), isPlayer = true)
         val spec = director().onMove(insight)!!.copy(extraWhy = null)
-        assertEquals("Esse lance ameaça a dama em f5.", fala(spec))
+        assertEquals("Esse lance ameaça a dama na casa f5.", fala(spec))
     }
 
     @Test
@@ -144,7 +144,7 @@ class ReasonsSpeechTest {
         val insight = InsightBuilder.build(analysisOf(E4_ATACADO, "b1c3"), isPlayer = true)
         val spec = director().onMove(insight)!!
         val text = BasicCoachWriter().write(spec, ctx)!!
-        assertEquals("Esse lance defende o peão em e4 e desenvolve o cavalo.", text)
+        assertEquals("Esse lance defende o peão na casa e4 e põe o cavalo em jogo.", text)
     }
 }
 
