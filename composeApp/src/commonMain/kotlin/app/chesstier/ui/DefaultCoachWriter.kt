@@ -1,8 +1,10 @@
 package app.chesstier.ui
 
 import app.chesstier.analysis.OpeningBookLoader
+import app.chesstier.analysis.OpeningIdeasLoader
 import app.chesstier.coach.director.CoachWriter
 import app.chesstier.coach.writer.BankLoadingWriter
+import app.chesstier.coach.writer.OpeningIdeaWriter
 import app.chesstier.coach.writer.PhraseBank
 import app.chesstier.resources.Res
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +24,15 @@ private val openingBookLoader = OpeningBookLoader(
     dispatcher = Dispatchers.Default,
 )
 
+/** Ideias por família (`ideas.json`): também fora da Main; sem elas a coach diz só o nome da abertura. */
+const val OPENING_IDEAS_PATH = "files/openings/ideas.json"
+
+@OptIn(ExperimentalResourceApi::class)
+private val openingIdeasLoader = OpeningIdeasLoader(
+    read = { Res.readBytes(OPENING_IDEAS_PATH).decodeToString() },
+    dispatcher = Dispatchers.Default,
+)
+
 /** Dispara a carga do livro em segundo plano (idempotente). */
 fun installOpeningBook() = openingBookLoader.start()
 
@@ -32,7 +43,9 @@ fun installOpeningBook() = openingBookLoader.start()
 @OptIn(ExperimentalResourceApi::class)
 fun createDefaultCoachWriter(random: Random): CoachWriter {
     installOpeningBook()
-    return BankLoadingWriter(random) { coachId ->
+    openingIdeasLoader.start()
+    val bankWriter = BankLoadingWriter(random) { coachId ->
         PhraseBank.parse(Res.readBytes(phraseBankPath(coachId)).decodeToString())
     }
+    return OpeningIdeaWriter(bankWriter) { openingIdeasLoader.ideas }
 }
