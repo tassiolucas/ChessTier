@@ -157,6 +157,26 @@ class CoachDirectorTest {
     }
 
     @Test
+    fun refinedOpeningNameIsNotAnnouncedRightAfterNamingIt() {
+        val d = director()
+        val hit = { ply: Int, name: String -> insight(ply).copy(concepts = listOf(ConceptHit(Concept.BOOK_OPENING, detail = name))) }
+        assertEquals(Intent.NAME_OPENING, d.onMove(hit(3, "Italiana"))?.intent)
+        // The full book renames the line on nearly every move; two NAME_OPENING in a row is a repeat.
+        assertNotEquals(Intent.NAME_OPENING, d.onMove(hit(5, "Italiana: Clássica"))?.intent)
+    }
+
+    @Test
+    fun anotherOpeningFamilyIsNamedRightAfterNamingTheFirst() {
+        val d = director()
+        val hit = { ply: Int, name: String -> insight(ply).copy(concepts = listOf(ConceptHit(Concept.BOOK_OPENING, detail = name))) }
+        // 1.e4 e5 2.Cf3 Cc6 is the King's Knight Opening; 3.Bc4 turns it into the Italian Game: a new family, not a refinement.
+        assertEquals(Intent.NAME_OPENING, d.onMove(hit(4, "Abertura do Rei Cavalo"))?.intent)
+        val next = d.onMove(hit(5, "Abertura Italiana"))
+        assertEquals(Intent.NAME_OPENING, next?.intent)
+        assertEquals("Abertura Italiana", next?.focus?.detail)
+    }
+
+    @Test
     fun recordedGameHasNoConsecutiveRepeatOfIntentAndConcept() = runTest {
         // Partida Italiana de 36 meios-lances, analisada pelo motor material e pelos detectores.
         val moves = (
