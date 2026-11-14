@@ -52,11 +52,9 @@ import app.chesstier.resources.match_intro_start
 import app.chesstier.resources.match_game_over_title
 import app.chesstier.resources.match_menu_tab_game
 import app.chesstier.resources.match_menu_tab_coach
-import app.chesstier.resources.match_menu_tab_visual
 import app.chesstier.resources.match_menu_new_game
 import app.chesstier.resources.match_menu_default_device
 import app.chesstier.resources.match_menu_teach_title
-import app.chesstier.resources.match_menu_board_title
 import app.chesstier.resources.match_menu_coach_lines
 import app.chesstier.resources.match_menu_lessons
 import app.chesstier.resources.match_coach_history_title
@@ -328,7 +326,7 @@ private fun NewGameButtons(onNewGame: (PlayerColor) -> Unit) {
     }
 }
 
-/** The "⋯" menu: everything that left the match screen (new game, hint, take back, Chessnut, voice, coach, style). */
+/** The "⋯" menu: everything that left the match screen (new game, hint, take back, Chessnut, voice, coach). */
 @Composable
 private fun GameMenu(
     facade: TrainingFacade,
@@ -345,7 +343,7 @@ private fun GameMenu(
     var section by remember { mutableStateOf(0) }
     PaperDialog(title = stringResource(Res.string.match_menu_title), onDismiss = onDismiss) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf(Res.string.match_menu_tab_game, Res.string.match_menu_tab_coach, Res.string.match_menu_tab_visual).forEachIndexed { index, label ->
+            gameMenuTabs().forEachIndexed { index, label ->
                 PaperButton(stringResource(label), { section = index }, Modifier.weight(1f), primary = section == index)
             }
         }
@@ -390,19 +388,6 @@ private fun GameMenu(
                 primary = !profile.voiceMuted,
             )
         }
-        if (section == 2) {
-            Text(stringResource(Res.string.match_menu_board_title), style = MaterialTheme.typography.titleMedium)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (st in ChessStyles.all) {
-                    PaperButton(
-                        st.name,
-                        { scope.launch { facade.setBoardStyle(st.id) } },
-                        Modifier.fillMaxWidth(),
-                        primary = st.id == profile.boardStyle,
-                    )
-                }
-            }
-        }
         if (section == 1) {
             PaperButton(stringResource(Res.string.match_menu_coach_lines), { onDismiss(); onCoachLines() }, Modifier.fillMaxWidth())
         }
@@ -410,6 +395,9 @@ private fun GameMenu(
         PaperButton(stringResource(Res.string.match_menu_close), onDismiss, Modifier.fillMaxWidth())
     }
 }
+
+/** Tabs of the game menu. Board style is not listed: it has no effect until free training uses it (#126). */
+internal fun gameMenuTabs(): List<StringResource> = listOf(Res.string.match_menu_tab_game, Res.string.match_menu_tab_coach)
 
 /** Display label of a teach mode; the shared enum keeps only ids. */
 internal fun teachModeLabel(mode: TeachMode): StringResource = when (mode) {
