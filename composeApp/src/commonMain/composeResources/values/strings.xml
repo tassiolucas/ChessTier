@@ -187,6 +187,7 @@
     <string name="match_portrait_placeholder">%1$s</string>
     <string name="match_pose_thinking">pensando</string>
     <string name="match_bubble_idle">Sua vez.</string>
+    <string name="match_challenge_notice">Desafio contra %1$s · nível %2$d–%3$d · a força se ajusta conforme a partida. Vença para conquistar o andar.</string>
     <string name="match_bubble_thinking">Hmm…</string>
     <string name="match_viewing_history">Revendo a partida. Volte ao último lance para jogar.</string>
     <string name="match_new_white">Nova de brancas</string>
@@ -206,9 +207,9 @@
     <string name="match_menu_tab_coach">Coach</string>
     <string name="match_menu_teach_title">Quando comentar meus erros</string>
     <string name="match_menu_default_device">Chessnut Go</string>
-    <string name="match_menu_coach_lines">Falas do coach</string>
+    <string name="match_menu_coach_lines">Falas %1$s</string>
     <string name="match_menu_lessons">Aulas</string>
-    <string name="match_coach_history_title">Falas do coach</string>
+    <string name="match_coach_history_title">Falas %1$s</string>
     <string name="match_teach_always">Sempre</string>
     <string name="match_teach_blunders">Só erros graves</string>
     <string name="match_teach_never">Nunca</string>

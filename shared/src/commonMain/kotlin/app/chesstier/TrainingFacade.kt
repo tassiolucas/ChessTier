@@ -8,6 +8,8 @@ import app.chesstier.analysis.platformAnalysisEngine
 import app.chesstier.badge.BadgeEvent
 import app.chesstier.badge.BadgePolicy
 import app.chesstier.insight.InsightBuilder
+import app.chesstier.journey.AdaptiveStrength
+import app.chesstier.journey.Opponent
 import app.chesstier.coach.CoachPersonas
 import app.chesstier.coach.director.BasicCoachWriter
 import app.chesstier.coach.director.CoachDirector
@@ -414,6 +416,7 @@ class TrainingFacade(
             .onFailure { logError("Falha nos detectores", it) }
             .getOrNull() ?: return
         _insights.update { current -> (current.filter { it.ply != insight.ply } + insight).sortedBy { it.ply } }
+        adaptTo(insight)
         logInfo("Conceitos ${app.chesstier.chess.MoveNotation.label(insight.ply, insight.san)}: ${insight.concepts.joinToString { it.concept.id }}" +
             (if (insight.missed.isNotEmpty()) " | faltou: ${insight.missed.joinToString { it.concept.id }}" else ""))
         (moveInsight as MutableSharedFlow).emit(insight)
@@ -710,7 +713,8 @@ class TrainingFacade(
      * Sem sessão ou com sessão ilegível, deixa a posição inicial desenhada.
      */
     suspend fun restoreLastSession() = boardSwitch.withLock {
-        if (restoreAttempted || loop != null) return@withLock
+        // A challenge or proof is always a new game: the saved one stays untouched until that game replaces it.
+        if (restoreAttempted || loop != null || hasPendingMatchMark) return@withLock
         restoreAttempted = true
         val session = sessions.load()
         if (session == null) {
@@ -917,7 +921,28 @@ class TrainingFacade(
     private suspend fun hasGameToResume(): Boolean =
         runCatching { sessions.load() }.getOrNull()?.let { !it.finished } == true
 
-    private fun engineSettings() = opponentSettings(_profile.value.engineElo)
+    /** Floor opponent whose band the current challenge/proof game adapts inside; null in free games. */
+    private var adaptiveBand: Opponent? = null
+    private var adaptiveElo: Int = 0
+    private var appliedElo: Int = 0
+
+    private fun gameElo(): Int = if (adaptiveBand != null) adaptiveElo else _profile.value.engineElo
+
+    private fun engineSettings() = opponentSettings(gameElo())
+
+    /** Moves the engine to the strength the player's last moves earned, before it replies (never mid-search). */
+    private suspend fun applyAdaptiveStrength() {
+        if (adaptiveBand == null || adaptiveElo == appliedElo) return
+        appliedElo = adaptiveElo
+        currentOpponentElo = opponentFor(adaptiveElo).elo
+        runCatching { engine.start(engineSettings()) }.onFailure { logError("Falha ao ajustar a força", it) }
+    }
+
+    private fun adaptTo(insight: MoveInsight) {
+        val band = adaptiveBand ?: return
+        if (!insight.isPlayer) return
+        adaptiveElo = AdaptiveStrength.next(adaptiveElo, band, insight.quality)
+    }
 
     suspend fun setPlayerElo(elo: Int) {
         val next = elo.coerceIn(0, PLAYER_ELO_MAX)
@@ -1001,7 +1026,9 @@ class TrainingFacade(
         activeBoard.lastPlacement.value?.let { detectStartingOrientation(it) }?.let {
             _orientation.value = it
         }
-        val spec = opponentFor(_profile.value.engineElo)
+        adaptiveBand = if (hasPendingMatchMark) opponentId?.let(app.chesstier.journey.Roster::byId) else null
+        adaptiveBand?.let { adaptiveElo = AdaptiveStrength.start(it); appliedElo = adaptiveElo }
+        val spec = opponentFor(gameElo())
         _prompt.value = if (spec.kind == EngineKind.HUMAN_MAIA) {
             "Preparando a Maia ${spec.maiaBin}…"
         } else {
@@ -1036,7 +1063,7 @@ class TrainingFacade(
         }
         loop = GameLoop(activeBoard, engine, userColor, opponentName = opponentName).also { gl ->
             gl.onEvent { event -> handleEvent(event, gl, userColor) }
-            gl.beforeEngineReply = { moves -> gateEngineReply(gl, moves) }
+            gl.beforeEngineReply = { moves -> applyAdaptiveStrength(); gateEngineReply(gl, moves) }
             gl.start()
             _orientation.value = gl.orientation
         }

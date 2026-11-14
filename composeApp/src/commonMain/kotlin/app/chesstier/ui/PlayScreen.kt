@@ -76,6 +76,7 @@ import app.chesstier.resources.match_menu_voice_on
 import app.chesstier.resources.match_new_black
 import app.chesstier.resources.match_new_white
 import app.chesstier.resources.match_viewing_history
+import app.chesstier.resources.match_challenge_notice
 import app.chesstier.ui.match.MatchContent
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -184,6 +185,9 @@ fun PlayScreen(
     val spoken = feed.firstOrNull()
     val bubble = when {
         !cursor.isLive -> stringResource(Res.string.match_viewing_history)
+        // Before the first move of a challenge or proof game: who, which level, and that the strength adapts.
+        opponentId != null && gameActive && moves.isEmpty() ->
+            stringResource(Res.string.match_challenge_notice, opponent.name, opponent.eloMin, opponent.eloMax)
         spoken != null -> spoken
         state.pose == MatchPose.Thinking -> stringResource(Res.string.match_bubble_thinking)
         else -> stringResource(Res.string.match_bubble_idle)
@@ -285,7 +289,7 @@ fun PlayScreen(
         }
     }
     if (historyOpen) {
-        PaperDialog(title = stringResource(Res.string.match_coach_history_title), onDismiss = { historyOpen = false }) {
+        PaperDialog(title = stringResource(Res.string.match_coach_history_title, LocalCoach.current.trainerOf), onDismiss = { historyOpen = false }) {
             CoachFeed(feed, Modifier.fillMaxWidth().height(320.dp), onTermClick = { historyOpen = false; glossaryTerm = it })
             PaperButton(stringResource(Res.string.match_menu_close), { historyOpen = false }, Modifier.fillMaxWidth())
         }
@@ -389,7 +393,7 @@ private fun GameMenu(
             )
         }
         if (section == 1) {
-            PaperButton(stringResource(Res.string.match_menu_coach_lines), { onDismiss(); onCoachLines() }, Modifier.fillMaxWidth())
+            PaperButton(stringResource(Res.string.match_menu_coach_lines, LocalCoach.current.trainerOf), { onDismiss(); onCoachLines() }, Modifier.fillMaxWidth())
         }
         PaperButton(stringResource(Res.string.match_menu_lessons), { onDismiss(); onLessons() }, Modifier.fillMaxWidth())
         PaperButton(stringResource(Res.string.match_menu_close), onDismiss, Modifier.fillMaxWidth())
