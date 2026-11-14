@@ -4,6 +4,8 @@ import app.chesstier.chess.Move
 import app.chesstier.knowledge.KnowledgeBook
 import app.chesstier.knowledge.KnowledgeTree
 import app.chesstier.knowledge.MasteryEngine
+import app.chesstier.puzzle.PuzzleBank
+import app.chesstier.puzzle.PuzzleRating
 
 sealed interface AskResult {
     data object Correct : AskResult
@@ -34,6 +36,10 @@ class LessonRunner private constructor(val lesson: Lesson, val stepIndex: Int, p
         val node = KnowledgeTree.nodes.firstOrNull { it.introLessonId == lesson.id } ?: return book
         return MasteryEngine.present(book, node.id, now)
     }
+
+    /** Practice runner for the current step; null when the current step is not a practice. */
+    fun practice(bank: PuzzleBank, rating: PuzzleRating, solved: Set<String>): LessonPractice? =
+        (step as? LessonStep.Practice)?.let { LessonPractice(it, bank, rating, solved) }
 
     private fun advance() = LessonRunner(lesson, stepIndex + 1, 0)
 
