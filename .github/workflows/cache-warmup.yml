@@ -1,0 +1,31 @@
+name: Cache warm-up
+
+# Only writer of the Gradle remote build cache (chesstier-gradle-cache on SpaceCloud).
+# PR jobs read the cache anonymously; this job runs on main and is the only one that
+# declares the protected environment holding the cache credentials.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cache-warmup
+  cancel-in-progress: true
+
+jobs:
+  warmup:
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 45
+    environment: gradle-cache-writer
+    env:
+      GRADLE_CACHE_USER: ${{ vars.GRADLE_CACHE_USER }}
+      GRADLE_CACHE_PASSWORD: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-ci
+        with:
+          google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      - name: Warm the remote cache
+        run: ./gradlew :composeApp:assembleDebug :shared:jvmTest --no-daemon --continue
