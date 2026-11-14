@@ -20,6 +20,10 @@ enum class KnowledgeState { LOCKED, PRESENTED, PRACTICING, MASTERED }
 data class MasteryRule(
     val gamesToMaster: Int = 3,
     val opposites: List<String> = emptyList(),
+    /** Usos bons mínimos numa partida para ela contar (domínio por uso). */
+    val minUsesPerGame: Int = 1,
+    /** Lances do jogador na abertura (até o ply 20) para o erro ser possível (domínio por evitar). */
+    val minOpeningMoves: Int = 1,
 )
 
 @Serializable
