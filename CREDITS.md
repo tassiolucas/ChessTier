@@ -9,6 +9,13 @@ ilustração de jornal: silhuetas vetoriais com traço de nanquim e contorno de 
 [`licenses/Newsreader-OFL.txt`](licenses/Newsreader-OFL.txt) e [`licenses/Archivo-OFL.txt`](licenses/Archivo-OFL.txt).
 Fontes variáveis do repositório google/fonts, em `composeApp/src/commonMain/composeResources/font/`.
 
+## Livro de aberturas — Lichess chess-openings
+Nomes e linhas de abertura (ECO) do repositório [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings),
+dedicado ao domínio público (**CC0 1.0**), commit fixado `3ba6b20d31b2e6125cb0e6a2e792f400717d9d39`.
+Usamos o catálogo inteiro (colunas ECO, nome e lances em PGN; os nomes são traduzidos para pt-BR por `OpeningNames`),
+em `composeApp/src/commonMain/composeResources/files/openings/openings.tsv`.
+Gerado por `tools/openings/fetch.sh` (fonte e commit também no cabeçalho do TSV). CC0 não exige atribuição; registramos por transparência.
+
 ## Coach
 A coach **Caíssa** (retrato em emblema com o cavalo) e o restante do visual — paleta de papel, tabuleiro pontilhado,
 ícones — são originais do ChessTier, desenhados em código.
