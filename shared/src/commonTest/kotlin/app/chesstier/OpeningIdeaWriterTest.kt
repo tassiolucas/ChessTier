@@ -46,6 +46,13 @@ class OpeningIdeaWriterTest {
     }
 
     @Test
+    fun embeddedBookNameWithoutHeadWordStillMatchesTheFamily() = runTest {
+        // Enquanto o livro completo carrega, o nome vem do livro embutido: "Italiana", "Siciliana".
+        assertEquals("Isso é a Italiana. Brancas: bispo em c4 mirando f7.", writer().write(opening("Italiana"), ctx))
+        assertTrue(writer().write(opening("Siciliana", playerIsWhite = false), ctx)!!.endsWith("Pretas: jogo no flanco da dama."))
+    }
+
+    @Test
     fun variationOfAKnownFamilyAlsoMatchesAndBlackPlayerGetsTheBlackPlan() = runTest {
         val text = writer().write(opening("Defesa Siciliana, Variante Najdorf", playerIsWhite = false), ctx)
         assertTrue(text!!.endsWith("Pretas: jogo no flanco da dama."), text)

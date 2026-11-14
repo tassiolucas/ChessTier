@@ -20,6 +20,8 @@ class OpeningIdeaWriter(
     private val delegate: CoachWriter,
     private val ideas: () -> OpeningIdeas?,
 ) : CoachWriter {
+    private companion object { val HEADS = listOf("Abertura", "Defesa") }
+
     private val mutex = Mutex()
     private val told = mutableSetOf<String>()
 
@@ -39,11 +41,17 @@ class OpeningIdeaWriter(
         return mutex.withLock { if (told.add(idea.family)) "$text $sentence" else null }
     }
 
-    /** O nome é da família ou de uma variação dela ("Defesa Siciliana, Variante Najdorf"). */
+    /**
+     * O nome é da família ou de uma variação dela ("Defesa Siciliana, Variante Najdorf"). O livro embutido, que vale
+     * enquanto o completo carrega, diz só "Italiana" ou "Siciliana": a palavra-cabeça não conta na comparação.
+     */
     private fun matches(openingName: String, idea: OpeningIdea): Boolean {
-        val family = OpeningNames.translate(idea.family)
-        return openingName == family || openingName.startsWith("$family,")
+        val family = withoutHead(OpeningNames.translate(idea.family))
+        val name = withoutHead(openingName)
+        return name == family || name.startsWith("$family,")
     }
+
+    private fun withoutHead(name: String): String = HEADS.firstOrNull { name.startsWith("$it ") }?.let { name.removePrefix("$it ") } ?: name
 
     private fun ownPlan(idea: OpeningIdea, spec: UtteranceSpec): String? {
         val insight = spec.insight ?: return null
