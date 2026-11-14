@@ -38,6 +38,10 @@ interface ProgressRepository {
     suspend fun getPuzzleTraining(): app.chesstier.puzzle.PuzzleTraining = app.chesstier.puzzle.PuzzleTraining()
     suspend fun savePuzzleTraining(training: app.chesstier.puzzle.PuzzleTraining) {}
 
+    /** Progresso da trilha do bairro (#233); dado salvo antigo não tem e volta no início. */
+    suspend fun getTrail(): app.chesstier.trail.TrailProgress = app.chesstier.trail.TrailProgress()
+    suspend fun saveTrail(trail: app.chesstier.trail.TrailProgress) {}
+
     /** Estatísticas por conceito/abertura entre partidas (#12). */
     suspend fun getStats(): app.chesstier.memory.PlayerStats = app.chesstier.memory.PlayerStats()
     suspend fun saveStats(stats: app.chesstier.memory.PlayerStats) {}
