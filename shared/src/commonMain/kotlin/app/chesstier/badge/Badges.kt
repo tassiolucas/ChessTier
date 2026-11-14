@@ -80,10 +80,15 @@ object BadgePolicy {
 
 /**
  * Limita os selos comuns (não de primeira vez): no mínimo [minPlyGap] meios-lances desde o último selo comum.
- * Selo de primeira vez sempre passa. Um ply menor que o último visto indica partida nova e zera o intervalo.
+ * Selo de primeira vez sempre passa. Cada partida nova chama [reset]; um ply menor que o último visto também zera o intervalo.
  */
 class BadgeThrottle(private val minPlyGap: Int = DEFAULT_PLY_GAP) {
     private var lastCommonPly: Int? = null
+
+    /** Início de partida: o intervalo recomeça. */
+    fun reset() {
+        lastCommonPly = null
+    }
 
     fun allow(ply: Int, firstTime: Boolean): Boolean {
         if (firstTime) return true

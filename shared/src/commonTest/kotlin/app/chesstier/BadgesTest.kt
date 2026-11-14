@@ -162,6 +162,17 @@ class TermMarksParserTest {
         val known = app.chesstier.training.LessonCatalog.allIds()
         for (e in Glossary.entries) assertTrue(e.lessonId.isEmpty() || e.lessonId in known, "verbete '${e.term}' aponta para aula inexistente")
     }
+
+    @Test
+    fun lessonIdFilteringKeepsOnlyTheIdsOfTheGivenCatalog() {
+        val catalog = setOf(Concept.CONTROLS_CENTER.lesson)
+        val withLesson = Glossary.entries.filter { it.lessonIdIn(catalog).isNotEmpty() }
+        assertTrue(withLesson.isNotEmpty() && withLesson.all { it.concept == Concept.CONTROLS_CENTER }, "mantidos: ${withLesson.map { it.term }}")
+        assertTrue(withLesson.all { it.lessonIdIn(catalog) == Concept.CONTROLS_CENTER.lesson })
+        val others = Glossary.entries.filter { it.concept != null && it.concept != Concept.CONTROLS_CENTER }
+        assertTrue(others.isNotEmpty() && others.all { it.lessonIdIn(catalog).isEmpty() })
+        assertTrue(Glossary.entries.all { it.lessonIdIn(emptySet()).isEmpty() })
+    }
 }
 
 class ConceptUsesTest {

@@ -987,6 +987,7 @@ class TrainingFacade(
         pendingBoardSwitch = false
         _gameOver.value = null
         presentedThisGame.clear()
+        badgeThrottle.reset()
         _review.value = null
         _userColor.value = userColor
         _highlight.value = null

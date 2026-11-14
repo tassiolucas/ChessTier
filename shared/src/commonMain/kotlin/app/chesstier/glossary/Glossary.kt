@@ -19,7 +19,10 @@ data class GlossaryEntry(
     val aliases: List<String> = emptyList(),
 ) {
     /** Id da aula relacionada (vazio quando não há aula com esse id no catálogo). */
-    val lessonId: String get() = concept?.lesson?.takeIf { it in LessonCatalog.allIds() }.orEmpty()
+    val lessonId: String get() = lessonIdIn(LessonCatalog.allIds())
+
+    /** Como [lessonId], contra um catálogo dado: só o id que existe nele é mantido. */
+    fun lessonIdIn(knownLessonIds: Set<String>): String = concept?.lesson?.takeIf { it in knownLessonIds }.orEmpty()
 }
 
 /** Glossário offline, em código: cada termo do banco de frases e de [Concept.term] tem verbete. */

@@ -36,4 +36,14 @@ class BadgeThrottleTest {
         assertTrue(t.allow(ply = 21, firstTime = false))
         assertTrue(t.allow(ply = 1, firstTime = false))
     }
+
+    @Test
+    fun resetClearsTheGapEvenForAnEqualOrHigherPly() {
+        val t = BadgeThrottle(minPlyGap = 6)
+        assertTrue(t.allow(ply = 5, firstTime = false))
+        t.reset()
+        assertTrue(t.allow(ply = 5, firstTime = false))
+        t.reset()
+        assertTrue(t.allow(ply = 9, firstTime = false))
+    }
 }
