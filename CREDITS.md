@@ -30,3 +30,8 @@ qualidade aplicados à mão no lugar das ferramentas `crapper`/`dryer`/`mutator`
 Os quebra-cabeças do banco offline vêm do [Lichess puzzle database](https://database.lichess.org/#puzzles)
 (espelho: [Lichess/chess-puzzles](https://huggingface.co/datasets/Lichess/chess-puzzles)), dedicado ao domínio público
 (CC0 1.0). Obrigado ao Lichess e à comunidade que os cria e classifica.
+
+## Conjuntos de tabuleiro comuns (#236)
+O seletor lista 11 conjuntos: Clássico, Spatial, Papercut, Totoy, Firi, Celtic, RhosGFX, Fantasy, Kiwen, Formas e Tinteiro.
+**Pendente:** a arte dos 10 conjuntos além do Clássico ainda não está no repositório (o seletor mostra o Clássico como amostra), e as
+licenças de cada um precisam ser conferidas e registradas aqui e em `licenses/` quando a arte entrar. Planta fica fora até decidir a licença (AGPL).
