@@ -102,9 +102,9 @@ class TrailTest {
 
     @Test fun progressIsSavedAndReloaded() = runTest {
         val store = InMemoryKeyValueStore()
-        LocalProgressRepository(store).saveTrail(finish(TrailProgress(), 6).solvePosition(trail)!!)
+        LocalProgressRepository(store).saveTrail(finish(TrailProgress(), 5).solvePosition(trail)!!)
         val reloaded = LocalProgressRepository(store).getTrail()
-        assertEquals(TrailProgress(completed = 6, positionsSolved = 1), reloaded)
+        assertEquals(TrailProgress(completed = 5, positionsSolved = 1), reloaded)
     }
 
     @Test fun savedDataWithoutTrailLoadsAtTheStart() = runTest {
