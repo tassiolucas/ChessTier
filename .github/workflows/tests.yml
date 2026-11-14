@@ -1,8 +1,9 @@
 name: Testes
 
-# Roda em todo PR: regras/coach (jvmTest), screenshots desktop (desktopTest)
-# e a compilação do APK (assembleDebug). O check precisa estar verde antes
-# da revisão.
+# Roda em todo PR, em jobs paralelos: regras/coach (shared), testes de UI sem telas
+# (compose-unit) e compilação do APK (apk). O job agregador `testes` é o check exigido
+# no merge: depende dos três e falha se algum falhar.
+# Testes de tela (screenshots, tour, simulador) NÃO rodam aqui: ver regression.yml.
 on:
   pull_request:
   workflow_dispatch:
@@ -18,107 +19,63 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  testes:
+  shared:
     # Runner: repository variable CI_RUNNER, e.g. ["self-hosted","chesstier"].
     # Unset or deleted = GitHub-hosted (rollback without a commit).
+    # Jobs are independent: N runners pick them up in parallel.
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
-
-      # JDK, SDK and caches are baked into / mounted on the self-hosted image.
-      - uses: actions/setup-java@v5
-        if: runner.environment == 'github-hosted'
+      - uses: ./.github/actions/setup-ci
         with:
-          distribution: temurin
-          java-version: "21"
-
-      - name: Gradle (cache)
-        if: runner.environment == 'github-hosted'
-        uses: gradle/actions/setup-gradle@v5
-
-      - name: Motores (cache)
-        if: runner.environment == 'github-hosted'
-        uses: actions/cache@v4
-        with:
-          path: ~/.gradle/chesstier-engines
-          key: engines-${{ hashFiles('composeApp/build.gradle.kts') }}
-          restore-keys: engines-
-
-      - name: Android SDK
-        if: runner.environment == 'github-hosted'
-        uses: android-actions/setup-android@v4
-        with:
-          packages: platform-tools platforms;android-35 build-tools;35.0.0
-
-      - name: Firebase (opcional)
-        env:
-          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
-        run: |
-          # Secret com o google-services.json em base64. Sem ele, o build segue sem Firebase.
-          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
-            echo "$GOOGLE_SERVICES_JSON" | base64 -d > composeApp/google-services.json
-            echo "google-services.json configurado"
-          fi
-
-      - name: Testes e APK
-        run: |
-          chmod +x gradlew
-          ./gradlew :shared:jvmTest :composeApp:desktopTest :composeApp:assembleDebug --no-daemon --continue
-
-      - name: Resumo dos testes
+          google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      - name: shared jvmTest
+        run: ./gradlew :shared:jvmTest --no-daemon --continue
+      - uses: ./.github/actions/report
         if: always()
-        run: |
-          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          import glob, xml.etree.ElementTree as ET
-          rows, tot = [], [0, 0, 0]
-          for f in sorted(glob.glob('**/build/test-results/**/TEST-*.xml', recursive=True)):
-              r = ET.parse(f).getroot()
-              t, fl, e, s = (int(r.get(k, 0)) for k in ('tests', 'failures', 'errors', 'skipped'))
-              tot[0] += t; tot[1] += fl + e; tot[2] += s
-              if fl + e:
-                  rows.append(f"| ❌ `{r.get('name')}` | {fl + e} falha(s) |")
-          print(f"### Testes: {tot[0]} executados, {tot[1]} falharam, {tot[2]} ignorados\n")
-          if rows:
-              print("| Classe | Resultado |\n|---|---|")
-              print("\n".join(rows))
-          PY
-
-      # Self-hosted: keep reports on the server volume (pruned by cleanup-artifacts.sh).
-      - name: Artefatos locais (servidor)
-        if: always() && runner.environment == 'self-hosted'
-        continue-on-error: true
-        run: |
-          dest="$CI_ARTIFACTS_DIR/tests-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${GITHUB_SHA::8}"
-          mkdir -p "$dest"
-          find . -path '*/build/reports/tests' -o -path '*/build/test-results' | while read -r d; do
-            mkdir -p "$dest/$d" && cp -r "$d/." "$dest/$d/"
-          done
-          for d in composeApp/build/screenshots composeApp/build/simulador; do
-            [ -d "$d" ] && mkdir -p "$dest/$d" && cp -r "$d/." "$dest/$d/"
-          done
-          echo "Artefatos em $dest" >> "$GITHUB_STEP_SUMMARY"
-
-      # Self-hosted: GitHub only receives artifacts on failure. Hosted keeps always().
-      - name: Relatórios de teste
-        if: (always() && runner.environment == 'github-hosted') || failure()
-        continue-on-error: true
-        uses: actions/upload-artifact@v6
         with:
-          name: relatorios-de-teste
-          path: |
-            **/build/reports/tests/
-            **/build/test-results/
-            composeApp/build/screenshots/
-          if-no-files-found: ignore
-          retention-days: 3
+          name: shared
 
-      - name: Simulador (linha do tempo, log e prints)
-        if: (always() && runner.environment == 'github-hosted') || failure()
-        continue-on-error: true
-        uses: actions/upload-artifact@v6
+  compose-unit:
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-ci
         with:
-          name: simulador
-          path: composeApp/build/simulador/
-          if-no-files-found: ignore
-          retention-days: 3
+          google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      # -PscreenTests=exclude drops screenshots, tour and simulator scenarios (see composeApp/build.gradle.kts).
+      - name: desktopTest sem telas
+        run: ./gradlew :composeApp:desktopTest -PscreenTests=exclude --no-daemon --continue
+      - uses: ./.github/actions/report
+        if: always()
+        with:
+          name: compose-unit
+
+  apk:
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-ci
+        with:
+          google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      - name: assembleDebug
+        run: ./gradlew :composeApp:assembleDebug --no-daemon
+
+  # Required check used by the manager for merge. Keep the name `testes`.
+  testes:
+    if: always()
+    needs: [shared, compose-unit, apk]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verificar jobs
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Resultados: $RESULTS"
+          for r in $RESULTS; do
+            [ "$r" = "success" ] || { echo "Algum job não passou"; exit 1; }
+          done
