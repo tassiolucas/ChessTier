@@ -12,6 +12,16 @@ STOCKFISH_PATH=/path/to/stockfish python3 tools/puzzles/build_bank.py /work/tmp/
 - Filter: rating 600–2200, Popularity ≥ 80, NbPlays ≥ 500, RatingDeviation ≤ 100, at least one theme mapped to a `Concept`.
 - Balance: up to 700 puzzles per concept × 3 bands (600–1199, 1200–1699, 1700–2200); a puzzle can serve several concepts. Deterministic (hash of the id).
 - Needs `zstd` or the python `zstandard` module. Rows keep the Lichess layout (`moves[0]` is the opponent's).
-- Engine check (`engine_check.py`, Stockfish 19, depth 12, `PUZZLE_WORKERS` processes, default 8): after the whole solution the solver must be mating or at least +3.00; the rest are dropped and the next in the cell (hash order) fill in. Pinned dump: 14 042 verified, 921 dropped. ~4 min on 10 CPUs. Unit tests: `cd tools/puzzles && python3 -m unittest test_engine_check` (not in PR CI).
-- Result for the pinned dump: 11 929 puzzles, ~1.2 MB. `PuzzleBankAssetTest` guards size, validity and coverage.
+- Pinned engine: Stockfish 19, `stockfish-linux-x86-64-universal.tar.gz` (81388977 bytes) from
+  https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-linux-x86-64-universal.tar.gz,
+  archive SHA-256 `9defc0d4e55d49c65a6d042f3e571a39fcea499ade6dbe741b53b8c65e03611f`; extracted binary
+  `stockfish/stockfish-linux-x86-64-universal` SHA-256 `0f83d24cc46d2c66c60f16001af5444873bc112b7d028594513426894c12da19`.
+  The script checks the binary hash and aborts if it differs. The binary is never committed (keep it in /work/tmp).
+- Engine check (`engine_check.py`): depth 12, Threads=1, Hash=16, `ucinewgame` + `isready` before every position, so each score
+  depends only on that puzzle. After the whole solution the solver must be mating or at least +3.00; the rest are dropped and the
+  next in the cell (hash order) fill in. Pinned dump: 13 820 verified, 901 dropped. ~4 min on 32 workers (`PUZZLE_WORKERS`, default 8).
+- Reproducibility: same dump + same binary (+ same depth/hash/threads) = byte-identical asset, independent of row order and of
+  `PUZZLE_WORKERS` (generated twice with 32 and 16 workers, same SHA-256). Another binary or version may change scores near +3.00.
+- Tests: `cd tools/puzzles && STOCKFISH_PATH=... python3 -m unittest test_engine_check` (engine tests skip without it; not in PR CI).
+- Result for the pinned dump: 11 932 puzzles, ~1.2 MB. `PuzzleBankAssetTest` guards size, validity and coverage.
 - Themes without a `Concept` (deflection, attraction…) are dropped; new concepts are the owner's decision (issue #59).

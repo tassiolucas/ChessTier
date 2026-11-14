@@ -4,13 +4,15 @@
 Usage: STOCKFISH_PATH=/path/to/stockfish build_bank.py WORKDIR OUT_TSV
   WORKDIR  empty/scratch directory OUTSIDE the repo; the ~300 MB dump is downloaded and checked here.
   OUT_TSV  asset to write (rows: id<TAB>fen<TAB>moves<TAB>rating<TAB>themes).
-Every kept puzzle is checked with Stockfish (STOCKFISH_PATH, depth 12): after the full solution the solver must be
-mating or at least +3.00 (see engine_check.py); puzzles that are not are dropped and the next ones in the cell fill in.
+Every kept puzzle is checked with the pinned Stockfish 19 binary (STOCKFISH_PATH, SHA-256 checked, see engine_check.py):
+Threads=1, Hash=16, depth 12, `ucinewgame` + `isready` before each position. After the full solution the solver must
+be mating or at least +3.00; puzzles that are not are dropped and the next ones in the cell fill in.
 Needs the `zstd` CLI or the python `zstandard` module to read the dump.
 
 The dump is pinned by URL + size + SHA-256: if Lichess republishes the file the checksum fails and the
 pin must be updated on purpose (re-run, re-check the asset test, update README.md).
-Selection is deterministic (hash of the id), so the same dump gives the same asset.
+Guarantee: with the same dump and the same Stockfish binary the asset is byte-identical, whatever the order of the
+  rows or PUZZLE_WORKERS (each score depends only on that puzzle). Not guaranteed with another binary or depth.
 """
 import csv, hashlib, io, multiprocessing, os, shutil, subprocess, sys, urllib.request
 
@@ -84,7 +86,7 @@ def _verify(row):
     return engine_check.solution_is_decisive(_engine, row[1], row[2])
 
 
-def select(rows, stockfish):
+def select(rows, stockfish, workers=None):
     """Per cell, walks the rows in hash order and keeps the first PER_CELL the engine confirms."""
     cells = {}
     for row in rows:
@@ -93,7 +95,7 @@ def select(rows, stockfish):
         for concept in {THEMES[t] for t in row[4]}:
             cells.setdefault((concept, band), []).append(row)
     chosen, verdicts, dropped = {}, {}, 0
-    with multiprocessing.Pool(int(os.environ.get("PUZZLE_WORKERS", "8")), _init_worker, (stockfish,)) as pool:
+    with multiprocessing.Pool(workers or int(os.environ.get("PUZZLE_WORKERS", "8")), _init_worker, (stockfish,)) as pool:
         for cell in cells.values():
             cell.sort(key=lambda r: hashlib.sha1(r[0].encode()).hexdigest())
             kept = 0
@@ -116,7 +118,8 @@ def main():
         sys.exit(__doc__)
     workdir, out = sys.argv[1], sys.argv[2]
     os.makedirs(workdir, exist_ok=True)
-    stockfish = os.environ.get("STOCKFISH_PATH") or sys.exit("set STOCKFISH_PATH to a Stockfish binary")
+    stockfish = os.environ.get("STOCKFISH_PATH") or sys.exit("set STOCKFISH_PATH to the pinned Stockfish binary")
+    engine_check.require_pinned_binary(stockfish)
     rows = select(candidates(download(workdir)), stockfish)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="\n") as f:
