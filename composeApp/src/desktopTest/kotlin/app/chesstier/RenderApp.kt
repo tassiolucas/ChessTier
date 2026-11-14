@@ -21,15 +21,15 @@ import java.io.File
  * Usado pelas capturas de tela e pelo simulador de partidas. Com [chessnut], o print ganha à direita o painel
  * do Chessnut simulado (peças físicas, LEDs e conexão).
  */
-fun renderApp(facade: TrainingFacade, stack: BackStack, file: File, intro: Boolean = false, chessnut: SimulatedChessnutBoard? = null) {
+fun renderApp(facade: TrainingFacade, stack: BackStack, file: File, intro: Boolean = false, chessnut: SimulatedChessnutBoard? = null, selo: app.chesstier.badge.BadgeEvent? = null) {
     val density = 2.5f
     val largura = 412 + if (chessnut != null) LARGURA_PAINEL_CHESSNUT.value.toInt() else 0
     val scene = ImageComposeScene(width = (largura * density).toInt(), height = (892 * density).toInt(), density = Density(density)) {
         if (chessnut == null) {
-            ChessTierApp(facade, initialStack = stack, introEnabled = intro)
+            ChessTierApp(facade, initialStack = stack, introEnabled = intro, initialBadge = selo)
         } else {
             Row {
-                Box(Modifier.width(412.dp)) { ChessTierApp(facade, initialStack = stack, introEnabled = intro) }
+                Box(Modifier.width(412.dp)) { ChessTierApp(facade, initialStack = stack, introEnabled = intro, initialBadge = selo) }
                 PainelChessnut(chessnut, Modifier.width(LARGURA_PAINEL_CHESSNUT))
             }
         }
@@ -38,7 +38,9 @@ fun renderApp(facade: TrainingFacade, stack: BackStack, file: File, intro: Boole
         var image = scene.render(0)
         // Fontes e vetores carregam de forma assíncrona: renderiza alguns quadros. Cada quadro é memória nativa
         // (Skia, fora do heap): fecha o anterior, senão o processo de teste cresce ~16 MB por quadro.
-        for (frame in 1..40) {
+        // Com selo, menos quadros: o `delay` do selo corre em tempo real (1,8 s) e 40 quadros levam mais que isso,
+        // então o print pegava o selo já apagado.
+        for (frame in 1..(if (selo != null) QUADROS_COM_SELO else 40)) {
             Thread.sleep(50)
             val next = scene.render(frame * 50_000_000L)
             image.close()
@@ -55,6 +57,9 @@ fun renderApp(facade: TrainingFacade, stack: BackStack, file: File, intro: Boole
         scene.close()
     }
 }
+
+/** 16 quadros de 50 ms (~0,8 s reais): o selo de primeira vez fica 2,2 s e está opaco a partir de 0,14 s. */
+private const val QUADROS_COM_SELO = 16
 
 /** Stack with the current match open as a full screen (the provisional entry from Início). */
 val MatchStack: BackStack = BackStack().push(Destination.Match())

@@ -258,7 +258,9 @@ class Simulacao internal constructor(
     fun print(nome: String, tela: BackStack = MatchStack) {
         prints++
         val arquivo = "%02d-%s.png".format(prints, nome)
-        renderApp(facade, tela, File(pasta, arquivo), chessnut = chessnutSimulado)
+        // O selo é transitório: o print o mostra só quando é do último lance do jogador (ou do lance logo antes da resposta).
+        val selo = _selos.lastOrNull()?.takeIf { lances.size - it.ply in 0..1 }
+        renderApp(facade, tela, File(pasta, arquivo), chessnut = chessnutSimulado, selo = selo)
         registrar("print", arquivo)
     }
 
