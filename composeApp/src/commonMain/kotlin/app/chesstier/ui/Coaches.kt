@@ -37,6 +37,9 @@ data class CoachCharacter(
     /** "a Lia" / "o Bruno". */
     val withArticle: String get() = (if (feminine) "a " else "o ") + name
 
+    /** "da treinadora" / "do treinador", for titles. */
+    val trainerOf: String get() = if (feminine) "da treinadora" else "do treinador"
+
     /** "A Lia" / "O Bruno". */
     val withArticleCap: String get() = withArticle.replaceFirstChar { it.uppercase() }
 }

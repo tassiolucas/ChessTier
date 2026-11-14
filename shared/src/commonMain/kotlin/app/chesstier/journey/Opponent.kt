@@ -39,7 +39,7 @@ data class Opponent(
     val eloMax: Int,
     val insignia: FloorInsignia,
     /** Grammatical gender for texts ("a Sarah", "o Raffi"). */
-    val feminine: Boolean = true,
+    val feminine: Boolean,
     val resources: OpponentResources = OpponentResources.forSlug(id),
 ) {
     init {
@@ -55,24 +55,25 @@ data class Opponent(
 object Roster {
     const val FLOORS = 12
 
-    private fun o(floor: Int, id: String, name: String, min: Int, max: Int) = Opponent(
+    private fun o(floor: Int, id: String, name: String, min: Int, max: Int, feminine: Boolean) = Opponent(
         id, floor, name, min, max,
         FloorInsignia("insignia_$id", OpponentResources.forSlug(id).insigniaName),
+        feminine,
     )
 
     val all: List<Opponent> = listOf(
-        o(1, "sarah", "Sarah", 0, 400),
-        o(2, "raffi", "Raffi", 400, 800),
-        o(3, "carol", "Carol", 800, 1000),
-        o(4, "roberto", "Roberto", 1000, 1200),
-        o(5, "lygia", "Lygia", 1200, 1400),
-        o(6, "vitor", "Vitor", 1400, 1600),
-        o(7, "kamila", "Kamila", 1600, 1800),
-        o(8, "laura", "Laura", 1800, 2000),
-        o(9, "thiele", "Thiele", 2000, 2200),
-        o(10, "igor", "Igor", 2200, 2400),
-        o(11, "raphael", "Raphael", 2400, 2800),
-        o(12, "fabiano", "Fabiano", 2800, 3000),
+        o(1, "sarah", "Sarah", 0, 400, true),
+        o(2, "raffi", "Raffi", 400, 800, false),
+        o(3, "carol", "Carol", 800, 1000, true),
+        o(4, "roberto", "Roberto", 1000, 1200, false),
+        o(5, "lygia", "Lygia", 1200, 1400, true),
+        o(6, "vitor", "Vitor", 1400, 1600, false),
+        o(7, "kamila", "Kamila", 1600, 1800, true),
+        o(8, "laura", "Laura", 1800, 2000, true),
+        o(9, "thiele", "Thiele", 2000, 2200, true),
+        o(10, "igor", "Igor", 2200, 2400, false),
+        o(11, "raphael", "Raphael", 2400, 2800, false),
+        o(12, "fabiano", "Fabiano", 2800, 3000, false),
     )
 
     fun forFloor(floor: Int): Opponent? = all.getOrNull(floor - 1)
