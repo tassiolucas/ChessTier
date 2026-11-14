@@ -40,7 +40,7 @@ class NewGameOnPhysicalBoardTest {
 
     private suspend fun gameInProgress(board: SimulatedChessnutBoard): TrainingFacade {
         val facade = TrainingFacade(
-            random = Random(1), board = board, engine = NewGameReplyEngine("d7d5", "d5d4", "c7c6"),
+            random = Random(1), board = board, engine = NewGameReplyEngine("d7d5", "e7e5"),
             sessions = SessionRepository(InMemoryKeyValueStore()),
         )
         facade.setTeachMode(TeachMode.NEVER)
