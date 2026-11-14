@@ -31,6 +31,8 @@ data class PlayerProfile(
     val voiceMuted: Boolean = false,
     /** Momento de ensino após erro: "always", "blunders" ou "never" (TeachMode). */
     val teachMode: String = "always",
+    /** Frequência das falas do coach: "few", "normal" ou "many" (CoachFrequency). */
+    val coachFrequency: String = "normal",
 )
 
 @Serializable

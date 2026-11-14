@@ -92,6 +92,8 @@ class CoachDirector(
 
     /** Modo de ensino do jogador: define o orçamento de falas do porquê (#183). */
     var teachMode: TeachMode = TeachMode.ALWAYS
+    /** Frequência das falas (#241): escala a janela do porquê. */
+    var frequency: CoachFrequency = CoachFrequency.NORMAL
     private var lastWhyPly = -100
     private var lastWhyKind: kotlin.reflect.KClass<*>? = null
 

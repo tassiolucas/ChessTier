@@ -5,6 +5,7 @@ import app.chesstier.analysis.Side
 import app.chesstier.coach.CoachPhase
 import app.chesstier.coach.CoachVoice
 import app.chesstier.coach.director.CoachDirector
+import app.chesstier.coach.director.CoachFrequency
 import app.chesstier.coach.director.Intent
 import app.chesstier.coach.director.TeachMode
 import app.chesstier.coach.explain.MoveExplanation
@@ -35,11 +36,12 @@ class SpeechBudgetTest {
         phase = CoachPhase.OPENING, explanations = listOf(why),
     )
 
-    private fun director(mode: TeachMode) = CoachDirector(CoachVoice(), random = Random(3)).also { it.teachMode = mode }
+    private fun director(mode: TeachMode, frequency: CoachFrequency = CoachFrequency.NORMAL) =
+        CoachDirector(CoachVoice(), random = Random(3)).also { it.teachMode = mode; it.frequency = frequency }
 
     /** 10 lances do jogador (plies ímpares) com razões variadas e conceitos distintos; devolve as falas EXPLAIN_WHY. */
-    private fun whySpeeches(mode: TeachMode): List<Int> {
-        val d = director(mode)
+    private fun whySpeeches(mode: TeachMode, frequency: CoachFrequency = CoachFrequency.NORMAL): List<Int> {
+        val d = director(mode, frequency)
         val reasons = listOf(improves, defends, controls)
         val concepts = Concept.entries.filter { it.category == Concept.Category.OPENING && it != Concept.BOOK_OPENING }
         return (0 until 10).mapNotNull { n ->
@@ -54,6 +56,17 @@ class SpeechBudgetTest {
         assertTrue(spoken.isNotEmpty(), "ainda fala o porquê de vez em quando")
         assertTrue(spoken.size <= 4, "10 lances, no máximo 4 falas do porquê: $spoken")
         assertTrue(spoken.zipWithNext().all { (a, b) -> b - a >= 6 }, "janela de 3 lances: $spoken")
+    }
+
+    @Test
+    fun frequencyOptionScalesTheWhyWindow() {
+        val few = whySpeeches(TeachMode.ALWAYS, CoachFrequency.FEW)
+        val normal = whySpeeches(TeachMode.ALWAYS, CoachFrequency.NORMAL)
+        val many = whySpeeches(TeachMode.ALWAYS, CoachFrequency.MANY)
+        assertTrue(few.isNotEmpty())
+        assertTrue(few.zipWithNext().all { (a, b) -> b - a >= 12 }, "pouco: janela de 6 lances: $few")
+        assertTrue(many.zipWithNext().all { (a, b) -> b - a >= 3 }, "muito: janela de 2 lances: $many")
+        assertTrue(few.size < normal.size && normal.size < many.size, "pouco < normal < muito: $few / $normal / $many")
     }
 
     @Test
