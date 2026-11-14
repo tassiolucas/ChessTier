@@ -28,6 +28,12 @@ interface ProgressRepository {
     /** Conta mais um uso do conceito e devolve o total depois de contar (1 = primeira vez). */
     suspend fun recordConceptUse(conceptId: String): Int = 1
 
+    /** Quebra-cabeças que nasceram das partidas (#65), do mais antigo ao mais novo. */
+    suspend fun gamePuzzles(): List<app.chesstier.puzzle.GamePuzzle> = emptyList()
+
+    /** Guarda o quebra-cabeça da partida; false se a mesma posição e solução já estavam guardadas. */
+    suspend fun recordGamePuzzle(puzzle: app.chesstier.puzzle.GamePuzzle): Boolean = true
+
     /** Estatísticas por conceito/abertura entre partidas (#12). */
     suspend fun getStats(): app.chesstier.memory.PlayerStats = app.chesstier.memory.PlayerStats()
     suspend fun saveStats(stats: app.chesstier.memory.PlayerStats) {}

@@ -118,6 +118,8 @@ class TrainingFacade(
     private val random: Random,
     /** Quanto o oponente espera a decisão do diretor antes de responder sem ensinar; testes passam um valor curto. */
     private val decisionTimeoutMs: Long = DECISION_TIMEOUT_MS,
+    /** Banco de quebra-cabeças (#59), para contar o que o desbloqueio de um tema libera; vazio = sem contagem. */
+    private val puzzleBank: app.chesstier.puzzle.PuzzleBank = app.chesstier.puzzle.PuzzleBank(emptyList()),
 ) {
     private var director = CoachDirector(CoachPersonas.Lia.voice, random = random)
 
@@ -319,6 +321,12 @@ class TrainingFacade(
 
     /** Selo do jogador por lance (no máximo um): conceito premiável executado num lance que não é erro. */
     val badges: SharedFlow<BadgeEvent> = MutableSharedFlow(extraBufferCapacity = 16)
+
+    /** Quebra-cabeças da partida: achados, perdidos e temas desbloqueados (#65). */
+    val puzzleEvents: SharedFlow<app.chesstier.puzzle.PuzzleEvent> = MutableSharedFlow(extraBufferCapacity = 16)
+
+    /** Quebra-cabeças guardados das partidas, para o Treinar ler primeiro (#66). */
+    suspend fun gamePuzzles(): List<app.chesstier.puzzle.GamePuzzle> = progress.gamePuzzles()
 
     /** Nome do motor de análise em uso (para log/diagnóstico). */
     val analysisEngineName: String get() = analysis.engineName
