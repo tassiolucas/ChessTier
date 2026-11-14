@@ -73,9 +73,11 @@ import app.chesstier.resources.match_menu_takeback
 import app.chesstier.resources.match_menu_title
 import app.chesstier.resources.match_menu_voice_off
 import app.chesstier.resources.match_menu_voice_on
+import app.chesstier.resources.match_menu_voice_unavailable
 import app.chesstier.resources.match_new_black
 import app.chesstier.resources.match_new_white
 import app.chesstier.resources.match_viewing_history
+import app.chesstier.resources.match_challenge_notice
 import app.chesstier.ui.match.MatchContent
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -130,6 +132,7 @@ fun PlayScreen(
     LaunchedEffect(moves.size) { storedCursor = cursor }
     LaunchedEffect(facade) {
         while (true) {
+            facade.checkFlag()
             whiteMs = facade.remainingMs(PlayerColor.WHITE) ?: DEFAULT_CLOCK_MS
             blackMs = facade.remainingMs(PlayerColor.BLACK) ?: DEFAULT_CLOCK_MS
             delay(CLOCK_POLL_MS)
@@ -151,6 +154,10 @@ fun PlayScreen(
         }
     }
 
+    val promotion = remember { PromotionFlow() }
+    // A new position (or a turn that is no longer ours) closes a stale picker.
+    LaunchedEffect(fen) { promotion.cancel() }
+
     // Board interaction: only on the live position, on the player's turn (drag, or tap piece then target).
     val interaction = remember(game, screenMode, gameActive, userColor, cursor.isLive) {
         val g = game
@@ -164,8 +171,13 @@ fun PlayScreen(
                 canPick = { sq -> legal.any { it.from == sq } },
                 targetsFrom = { sq -> legal.filter { it.from == sq }.map { it.to }.toSet() },
                 onMove = { from, to ->
-                    val move = legal.firstOrNull { it.from == from && it.to == to && (it.promotion == null || it.promotion == 'q') }
-                    if (move != null) scope.launch { facade.simulateUci(move.uci()) }
+                    val choices = g.promotionChoices(from, to)
+                    if (choices.isNotEmpty()) {
+                        promotion.begin(PromotionRequest(from, to, choices, white = g.sideToMove == 'w'))
+                    } else {
+                        legal.firstOrNull { it.from == from && it.to == to }
+                            ?.let { move -> scope.launch { facade.simulateUci(move.uci()) } }
+                    }
                 },
             )
         }
@@ -185,6 +197,9 @@ fun PlayScreen(
     val spoken = feed.firstOrNull()
     val bubble = when {
         !cursor.isLive -> stringResource(Res.string.match_viewing_history)
+        // Before the first move of a challenge or proof game: who, which level, and that the strength adapts.
+        opponentId != null && gameActive && moves.isEmpty() ->
+            stringResource(Res.string.match_challenge_notice, opponent.name, opponent.eloMin, opponent.eloMax)
         spoken != null -> spoken
         state.pose == MatchPose.Thinking -> stringResource(Res.string.match_bubble_thinking)
         else -> stringResource(Res.string.match_bubble_idle)
@@ -243,6 +258,15 @@ fun PlayScreen(
                 arrangeMarks = if (rv == null) arrangeMarks else emptySet(),
                 modifier = Modifier.fillMaxWidth(),
             )
+            promotion.pending?.let { request ->
+                // Matches the board's size: the scrim fills the Box that wraps it.
+                PromotionPicker(
+                    request,
+                    onPick = { piece -> promotion.pick(piece)?.let { m -> scope.launch { facade.simulateUci(m.uci()) } } },
+                    onCancel = promotion::cancel,
+                    modifier = Modifier.matchParentSize(),
+                )
+            }
             // Concept seal over the board; does not capture touches.
             ConceptBadgeOverlay(
                 event = badge,
@@ -286,7 +310,7 @@ fun PlayScreen(
         }
     }
     if (historyOpen) {
-        PaperDialog(title = stringResource(Res.string.match_coach_history_title), onDismiss = { historyOpen = false }) {
+        PaperDialog(title = stringResource(Res.string.match_coach_history_title, LocalCoach.current.trainerOf), onDismiss = { historyOpen = false }) {
             CoachFeed(feed, Modifier.fillMaxWidth().height(320.dp), onTermClick = { historyOpen = false; glossaryTerm = it })
             PaperButton(stringResource(Res.string.match_menu_close), { historyOpen = false }, Modifier.fillMaxWidth())
         }
@@ -383,14 +407,20 @@ private fun GameMenu(
             }
             Spacer(Modifier.height(8.dp))
             PaperButton(
-                stringResource(if (profile.voiceMuted) Res.string.match_menu_voice_off else Res.string.match_menu_voice_on),
+                stringResource(
+                    when {
+                        !facade.voiceAvailable -> Res.string.match_menu_voice_unavailable
+                        profile.voiceMuted -> Res.string.match_menu_voice_off
+                        else -> Res.string.match_menu_voice_on
+                    },
+                ),
                 { scope.launch { facade.setMuted(!profile.voiceMuted) } },
                 Modifier.fillMaxWidth(),
-                primary = !profile.voiceMuted,
+                primary = !profile.voiceMuted && facade.voiceAvailable,
             )
         }
         if (section == 1) {
-            PaperButton(stringResource(Res.string.match_menu_coach_lines), { onDismiss(); onCoachLines() }, Modifier.fillMaxWidth())
+            PaperButton(stringResource(Res.string.match_menu_coach_lines, LocalCoach.current.trainerOf), { onDismiss(); onCoachLines() }, Modifier.fillMaxWidth())
         }
         PaperButton(stringResource(Res.string.match_menu_lessons), { onDismiss(); onLessons() }, Modifier.fillMaxWidth())
         PaperButton(stringResource(Res.string.match_menu_close), onDismiss, Modifier.fillMaxWidth())

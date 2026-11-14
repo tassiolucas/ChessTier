@@ -93,6 +93,16 @@ class MatchScreenshotTest {
     }
 
     @Test
+    fun challengeNoticeShowsLevelAndAdjustmentRule() {
+        val notice = "Desafio contra Sarah · nível 0–400 · a força se ajusta conforme a partida. Vença para conquistar o andar."
+        val empty = MatchUiState.of(1, "Sarah", PlayerColor.WHITE, true, ChessGame.STARTING_FEN, 600_000, 600_000, emptyList())
+        val plain = shoot("match-start-plain", false, empty, HistoryCursor(0), listOf("Sua vez."), ChessGame.STARTING_PLACEMENT)
+        val withNotice = shoot("match-challenge-notice", false, empty, HistoryCursor(0), listOf(notice), ChessGame.STARTING_PLACEMENT)
+        assertFalse(plain.contentEquals(withNotice))
+        assertNotNull(Res.allStringResources["match_challenge_notice"])
+    }
+
+    @Test
     fun matchStringsExist() {
         listOf(
             "match_plate", "match_you", "match_turn_white", "match_turn_black", "match_waiting", "match_over",

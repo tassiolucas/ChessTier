@@ -109,16 +109,24 @@ fun ChessTierApp(
                                 onChallenge = openIntro,
                             )
                             is Destination.Tab -> TabPlaceholder(destination)
-                            is Destination.Match -> PlayScreen(
-                                facade = facade,
-                                onConnectBoard = connect,
-                                showIntro = !introDismissed && profile.gamesPlayed == 0,
-                                onIntroDismissed = { introDismissed = true },
-                                onBack = goBack,
-                                onOpenLessons = { stack = stack.push(Destination.Lessons) },
-                                opponentId = destination.opponentId,
-                                initialBadge = initialBadge,
-                            )
+                            is Destination.Match -> {
+                                // Every match belongs to a journey floor; its character coaches here.
+                                val floorOpponent = Roster.byId(destination.opponentId.orEmpty()) ?: Roster.forFloor(journey.currentFloor)
+                                androidx.compose.runtime.CompositionLocalProvider(
+                                    LocalCoach provides momentCoach(coach, floorOpponent),
+                                ) {
+                                    PlayScreen(
+                                        facade = facade,
+                                        onConnectBoard = connect,
+                                        showIntro = !introDismissed && profile.gamesPlayed == 0,
+                                        onIntroDismissed = { introDismissed = true },
+                                        onBack = goBack,
+                                        onOpenLessons = { stack = stack.push(Destination.Lessons) },
+                                        opponentId = destination.opponentId,
+                                        initialBadge = initialBadge,
+                                    )
+                                }
+                            }
                             is Destination.Intro -> {
                                 val opponent = Roster.byId(destination.opponentId)
                                 if (opponent == null) {
