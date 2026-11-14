@@ -139,8 +139,12 @@ class TrainingFacade(
     /** Conhecimentos apresentados pelo coach nesta partida. */
     private val presentedThisGame = mutableSetOf<String>()
 
+    /** Id do conhecimento que o coach vai apresentar (a memória leva só o título para a fala). */
+    private var offeredNodeId: String? = null
+
     private fun buildMemory(stats: app.chesstier.memory.PlayerStats): app.chesstier.memory.CoachMemory {
         val next = app.chesstier.knowledge.MasteryEngine.nextToPresent(_knowledge.value)
+        offeredNodeId = next?.id
         return app.chesstier.memory.CoachMemory.from(stats).copy(introduce = next?.lead?.let { next.title to it })
     }
 
@@ -165,7 +169,7 @@ class TrainingFacade(
         spec ?: return null
         (utterances as MutableSharedFlow).emit(spec)
         if (spec.intent == app.chesstier.coach.director.Intent.INTRODUCE_KNOWLEDGE) {
-            app.chesstier.knowledge.KnowledgeTree.nodes.firstOrNull { it.title == spec.detail }?.let { presentedThisGame += it.id }
+            offeredNodeId?.let { presentedThisGame += it }
         }
         val text = writeText(spec) ?: return null
         // Erro grave e momentos de ensino (prioridade alta do diretor) interrompem a fala de rotina (#8).
