@@ -53,7 +53,7 @@ class OpeningCatalogTest {
         val viaTransposition = "g1f3 c7c5 e2e4 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6".uci()
         assertEquals("Defesa Siciliana, Variante Najdorf", index.name(viaTransposition))
         assertTrue(index.isBook(viaTransposition))
-        assertFalse(index.isBook("e2e4 e7e5 d1h5".uci()))
+        assertFalse(index.isBook("h2h3 h7h6 h3h4 h6h5 a2a3 a7a6 a3a4".uci()))
     }
 
     @Test
@@ -83,5 +83,19 @@ class OpeningCatalogTest {
             "Modern", "Exchange", "Closed", "Open", "Main", "Four", "Two", "Three", "Sicilian", "Indian", "English", "French",
             "Italian", "Spanish", "Dutch", "Fianchetto", "Reversed", "Accelerated", "Advance", "Formation", "with", "Deferred",
         )
+    }
+}
+
+class OpeningBookInstallTest {
+    @Test
+    fun installedCatalogDrivesTheFacadeNames() {
+        val before = app.chesstier.analysis.OpeningBook.name("e2e4 e7e5 g1f3 b8c6 f1c4".split(' '))
+        assertEquals("Italiana", before)
+        app.chesstier.analysis.OpeningBook.install(OpeningIndex(OpeningCatalog.parse(assetFile.readText())))
+        try {
+            assertEquals("Abertura Italiana", app.chesstier.analysis.OpeningBook.name("e2e4 e7e5 g1f3 b8c6 f1c4".split(' ')))
+        } finally {
+            app.chesstier.analysis.OpeningBook.uninstall()
+        }
     }
 }

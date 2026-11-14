@@ -54,9 +54,19 @@ object OpeningBook {
         val isGeneric: Boolean get() = name in GENERIC_NAMES
     }
 
-    private val GENERIC_NAMES = setOf("Aberta")
+    private val GENERIC_NAMES = setOf("Aberta", "Abertura do Peão do Rei", "Abertura do Peão da Dama", "Peão do Rei", "Peão da Dama")
 
     private class Index(val bookKeys: Set<String>, val named: Map<String, OpeningName>)
+
+    /** Livro completo (Lichess) quando o app o carregou; até lá valem as linhas embutidas acima. */
+    @Volatile
+    private var installed: OpeningIndex? = null
+
+    /** Troca o livro embutido pelo catálogo. Idempotente: instalar de novo só substitui. */
+    fun install(index: OpeningIndex) { installed = index }
+
+    /** Volta ao livro embutido (testes). */
+    internal fun uninstall() { installed = null }
 
     /** Nome do caminho: o mais específico conhecido (veja [mostSpecificName]). */
     fun name(movesUci: List<String>): String? = mostSpecificName(movesUci)?.name
@@ -67,11 +77,11 @@ object OpeningBook {
      * null se não há nome ou se algum lance é ilegal.
      */
     fun mostSpecificName(movesUci: List<String>): OpeningName? =
-        positionKeys(movesUci)?.mapNotNull { index.named[it] }?.lastOrNull()
+        installed?.mostSpecificName(movesUci) ?: positionKeys(movesUci)?.mapNotNull { index.named[it] }?.lastOrNull()
 
     /** O lance está no livro quando a posição (com o mesmo número de meios-lances) é de alguma linha conhecida. */
     fun isBook(movesUci: List<String>): Boolean =
-        movesUci.isNotEmpty() && positionKeys(movesUci)?.let { it.last() in index.bookKeys } == true
+        installed?.isBook(movesUci) ?: (movesUci.isNotEmpty() && positionKeys(movesUci)?.let { it.last() in index.bookKeys } == true)
 
     /** Chave de cada posição ao longo de [movesUci] (sem contadores de lance, com o ply); null se um lance for ilegal. */
     private fun positionKeys(movesUci: List<String>): List<String>? {
