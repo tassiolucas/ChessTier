@@ -52,10 +52,11 @@ object KnowledgeTree {
 
     private val JSON = """
     {"version": 1, "nodes": [
-      {"id": "desenvolvimento", "track": "OPENING", "title": "Desenvolver as peças", "conceptIds": ["develops_minor", "controls_center"], "introLessonId": "abertura-desenvolvimento"},
+      {"id": "desenvolvimento", "track": "OPENING", "title": "Desenvolver as peças", "conceptIds": ["develops_minor", "controls_center"], "introLessonId": "abertura-desenvolvimento",
+       "masteryRule": {"gamesToMaster": 3, "opposites": ["early_queen"], "minUsesPerGame": 3}},
       {"id": "roque", "track": "OPENING", "title": "Rei seguro com o roque", "conceptIds": ["castles"], "prerequisites": ["desenvolvimento"], "introLessonId": "abertura-roque"},
       {"id": "tempo", "track": "OPENING", "title": "Não perder tempo na abertura", "prerequisites": ["desenvolvimento"], "introLessonId": "abertura-tempo",
-       "masteryRule": {"gamesToMaster": 3, "opposites": ["same_piece_twice", "early_queen"]}},
+       "masteryRule": {"gamesToMaster": 3, "opposites": ["same_piece_twice", "early_queen"], "minOpeningMoves": 5}},
       {"id": "pecas-soltas", "track": "TACTICS", "title": "Peças soltas", "conceptIds": ["captures_hanging"], "introLessonId": "tatica-pecas-soltas",
        "masteryRule": {"gamesToMaster": 3, "opposites": ["hangs_piece", "missed_hanging"]}},
       {"id": "xeque-e-mate", "track": "TACTICS", "title": "Xeque e ameaça de mate", "conceptIds": ["check", "mate_threat", "checkmate"], "introLessonId": "tatica-mate"},
@@ -67,7 +68,7 @@ object KnowledgeTree {
        "masteryRule": {"gamesToMaster": 2}},
       {"id": "coluna-aberta", "track": "STRATEGY", "title": "Torres nas colunas abertas", "conceptIds": ["rook_open_file"], "prerequisites": ["roque"], "introLessonId": "meio-coluna-aberta"},
       {"id": "estrutura", "track": "STRATEGY", "title": "Estrutura de peões", "prerequisites": ["desenvolvimento"], "introLessonId": "estrutura-peoes",
-       "masteryRule": {"gamesToMaster": 3, "opposites": ["doubled_pawn_created"]}},
+       "masteryRule": {"gamesToMaster": 3, "opposites": ["doubled_pawn_created"], "minOpeningMoves": 5}},
       {"id": "trocas", "track": "STRATEGY", "title": "Trocar quando está na frente", "conceptIds": ["trades_when_ahead"], "prerequisites": ["pecas-soltas"], "introLessonId": "final-trocas",
        "masteryRule": {"gamesToMaster": 2}},
       {"id": "rei-ativo", "track": "ENDGAME", "title": "Rei ativo no final", "conceptIds": ["king_activation"], "introLessonId": "final-rei-ativo"},
@@ -163,7 +164,7 @@ object MasteryEngine {
         val player = insights.filter { it.isPlayer }
         val goodHits = player.filter { it.quality !in BAD }.flatMap { i -> i.concepts.filter { it.rewardable }.map { it.concept } }
         val misses = player.flatMap { i -> (i.concepts + i.missed).map { it.concept } }
-        val openingPlayed = player.any { it.ply <= 20 }
+        val openingMoves = player.count { it.ply <= 20 }
 
         for (node in KnowledgeTree.nodes) {
             var p = current.of(node.id)
@@ -173,13 +174,13 @@ object MasteryEngine {
             val avoidance = node.concepts.isEmpty()
             // Um bom uso já "apresenta" o conhecimento, mesmo antes da fala do coach,
             // desde que os pré-requisitos estejam dominados.
-            if (p.state == KnowledgeState.LOCKED && (used > 0 || (avoidance && openingPlayed)) && prerequisitesMet(current, node)) {
+            if (p.state == KnowledgeState.LOCKED && (used > 0 || (avoidance && openingMoves >= node.masteryRule.minOpeningMoves)) && prerequisitesMet(current, node)) {
                 p = p.copy(state = KnowledgeState.PRESENTED)
                 events += KnowledgeEvent.Presented(node)
             }
             if (p.state == KnowledgeState.LOCKED) continue
             // Repetir o truque na mesma partida conta uma partida só (anti-farm).
-            val countsThisGame = if (avoidance) openingPlayed && missed == 0 else used > 0 && missed == 0
+            val countsThisGame = if (avoidance) openingMoves >= node.masteryRule.minOpeningMoves && missed == 0 else used >= node.masteryRule.minUsesPerGame && missed == 0
             val gamesUsed = when {
                 countsThisGame -> p.gamesUsed + 1
                 avoidance && missed > 0 -> 0 // evitar = partidas seguidas sem o erro
