@@ -90,6 +90,9 @@ class CoachDirector(
     private var memory = app.chesstier.memory.CoachMemory()
     private val recurringSaid = mutableSetOf<Concept>()
 
+    /** Modo de ensino do jogador: define o orçamento de falas do porquê (#183). */
+    var teachMode: TeachMode = TeachMode.ALWAYS
+
     /** O que o coach lembra do jogador (erros recorrentes, foco). */
     fun setMemory(memory: app.chesstier.memory.CoachMemory) {
         this.memory = memory
