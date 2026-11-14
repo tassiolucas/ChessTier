@@ -106,7 +106,8 @@ fun ChessTierApp(
                                 onTrain = openIntro,
                                 onChallenge = openIntro,
                             )
-                            is Destination.Tab -> TabPlaceholder(destination)
+                            Destination.Trainings -> TrainingsTab(journey) { id -> stack = stack.push(Destination.Training(id)) }
+                            Destination.Badges -> BadgesTab(journey)
                             is Destination.Match -> PlayScreen(
                                 facade = facade,
                                 onConnectBoard = connect,
