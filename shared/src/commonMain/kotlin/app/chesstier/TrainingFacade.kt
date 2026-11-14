@@ -763,7 +763,8 @@ class TrainingFacade(
             screenBoard.connect()
             screenBoard.clearLeds()
         }
-        val floor = session.opponentId?.let { app.chesstier.journey.Roster.byId(it)?.floor }
+        currentOpponentId = session.opponentId?.takeIf { app.chesstier.journey.Roster.byId(it) != null }
+        val floor = currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.floor }
         val gl = GameLoop(target, engine, color, opponentName = session.opponentName, timeControl = ClockPolicy.timeControlFor(floor))
         gl.onEvent { event -> handleEvent(event, gl, color) }
         gl.beforeEngineReply = { moves -> gateEngineReply(gl, moves) }
