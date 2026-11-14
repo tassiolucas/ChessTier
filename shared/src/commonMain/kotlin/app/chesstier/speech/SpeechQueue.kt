@@ -50,7 +50,7 @@ class SpeechQueue(
     val muted: StateFlow<Boolean> = _muted
 
     /** false se a plataforma não consegue falar em pt-BR (sem voz instalada). */
-    val available: Boolean get() = true
+    val available: Boolean get() = engine.available
 
     private val _speaking = MutableStateFlow(false)
 
