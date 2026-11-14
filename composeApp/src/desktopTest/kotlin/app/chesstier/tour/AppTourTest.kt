@@ -257,8 +257,8 @@ class AppTourTest {
         step("map-challenge-open", "Mapa: desafio liberado") { unlockChallenge(); await("Desafiar") }
         step("intro-from-challenge","Mapa: Desafiar abre a apresentação") { tap("Desafiar") }
         step("intro-skipped", "Apresentação: pular") { tap("Pular") }
-        step("match-start", "Partida: início") { tap(if (has("Revanche")) "Revanche" else "Desafiar"); await("qualquer lance", substring = true) }
-        // The match screen opens without a running game: the player starts one from the menu.
+        step("match-start", "Partida: início") { tap(if (has("Revanche")) "Revanche" else "Desafiar"); awaitMyTurn() }
+        // Entering the match now starts the game (#124); the menu below restarts it as white.
         step("match-new-game", "Partida: Nova de brancas") { openMenu(); tap("Nova de brancas"); awaitMyTurn() }
         step("match-move-1", "Partida: 1.e4") { move("e2", "e4"); awaitMyTurn() }
         step("match-move-2", "Partida: 2.d4") { move("d2", "d4"); awaitMyTurn() }
