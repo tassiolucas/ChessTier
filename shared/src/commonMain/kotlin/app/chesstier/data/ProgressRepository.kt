@@ -28,6 +28,12 @@ interface ProgressRepository {
     /** Conta mais um uso do conceito e devolve o total depois de contar (1 = primeira vez). */
     suspend fun recordConceptUse(conceptId: String): Int = 1
 
+    /** Quebra-cabeças que nasceram das partidas (#65), do mais antigo ao mais novo. */
+    suspend fun gamePuzzles(): List<app.chesstier.puzzle.GamePuzzle> = emptyList()
+
+    /** Guarda o quebra-cabeça da partida; false se a mesma posição e solução já estavam guardadas (achar depois de perder atualiza). */
+    suspend fun recordGamePuzzle(puzzle: app.chesstier.puzzle.GamePuzzle): Boolean = true
+
     /** Estatísticas por conceito/abertura entre partidas (#12). */
     suspend fun getStats(): app.chesstier.memory.PlayerStats = app.chesstier.memory.PlayerStats()
     suspend fun saveStats(stats: app.chesstier.memory.PlayerStats) {}
@@ -110,6 +116,21 @@ class LocalProgressRepository(
         total
     }
 
+    private val puzzles: MutableList<app.chesstier.puzzle.GamePuzzle> =
+        (load(KEY_PUZZLES, ListSerializer(app.chesstier.puzzle.GamePuzzle.serializer())) ?: emptyList()).toMutableList()
+
+    override suspend fun gamePuzzles(): List<app.chesstier.puzzle.GamePuzzle> = mutex.withLock { puzzles.toList() }
+
+    override suspend fun recordGamePuzzle(puzzle: app.chesstier.puzzle.GamePuzzle): Boolean = mutex.withLock {
+        fun sameSpot(p: app.chesstier.puzzle.GamePuzzle) =
+            p.solutionUci == puzzle.solutionUci && p.fen.split(' ').take(4) == puzzle.fen.split(' ').take(4)
+        val at = puzzles.indexOfFirst(::sameSpot)
+        val changed = at < 0 || (puzzle.found && !puzzles[at].found)
+        if (at < 0) puzzles.add(puzzle) else if (changed) puzzles[at] = puzzle
+        if (changed) store.putString(KEY_PUZZLES, json.encodeToString(ListSerializer(app.chesstier.puzzle.GamePuzzle.serializer()), puzzles))
+        changed
+    }
+
     private var stats: app.chesstier.memory.PlayerStats =
         load(KEY_STATS, app.chesstier.memory.PlayerStats.serializer()) ?: app.chesstier.memory.PlayerStats()
 
@@ -175,6 +196,7 @@ class LocalProgressRepository(
         const val KEY_GAMES = "games.v1"
         const val KEY_NOTES = "notes.v1"
         const val KEY_CONCEPTS = "concepts.v1"
+        const val KEY_PUZZLES = "game-puzzles.v1"
         const val KEY_STATS = "stats.v1"
         const val KEY_KNOWLEDGE = "knowledge.v1"
         const val KEY_JOURNEY = "journey.v1"
