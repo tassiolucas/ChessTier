@@ -5,11 +5,15 @@ import app.chesstier.data.KeyValueStore
 /** Persisted board-set choice of the player (entry point of the Options menu, #235). */
 class BoardPreference(private val store: KeyValueStore) {
     var selected: CommonBoardSet
-        get() = CommonBoardSet.DEFAULT
-        private set(value) { }
+        get() = CommonBoardSet.fromId(store.getString(KEY))
+        private set(value) = store.putString(KEY, value.id)
 
     fun select(set: CommonBoardSet) {
         selected = set
+    }
+
+    private companion object {
+        const val KEY = "board_set"
     }
 }
 
@@ -22,5 +26,5 @@ sealed interface BoardLook {
 object BoardLooks {
     /** The boss challenge always uses the boss board; trails and residents use the player's choice. */
     fun resolve(opponent: Opponent, boss: Boolean, chosen: CommonBoardSet): BoardLook =
-        BoardLook.OfOpponent(OpponentBoards.forOpponent(opponent))
+        if (boss) BoardLook.OfOpponent(OpponentBoards.forOpponent(opponent)) else BoardLook.Common(chosen)
 }
