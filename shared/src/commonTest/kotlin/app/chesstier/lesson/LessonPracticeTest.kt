@@ -84,4 +84,31 @@ class LessonPracticeTest {
         val p = practice()
         assertIs<app.chesstier.puzzle.PuzzleHint.Theme>(p.hint())
     }
+
+    @Test fun `a hint makes the result not clean and updates the rating like a mistake`() {
+        val p = practice(count = 1)
+        assertIs<app.chesstier.puzzle.PuzzleHint.Theme>(p.hint())
+        p.attempt(mv("a1a8")); p.advance()
+        assertEquals(listOf(PracticeResult("m1", false)), p.results)
+        assertEquals(PuzzleRating().after(1500, solvedClean = false), p.rating)
+    }
+
+    private fun bankWith(unplayable: Puzzle) = PuzzleBank(listOf(unplayable, puzzle("ok", 1550, Concept.CHECKMATE)))
+    private fun practiceOn(b: PuzzleBank, count: Int) =
+        checkNotNull(LessonRunner.start(lesson("mate", count)).practice(b, PuzzleRating(), emptySet()))
+
+    @Test fun `an unplayable puzzle is skipped and the next one is served without counting`() {
+        val p = practiceOn(bankWith(Puzzle("bad", fen, listOf("zzzz"), 1500, setOf(Concept.CHECKMATE))), count = 1)
+        assertEquals("ok", p.session?.puzzle?.id)
+        p.attempt(mv("a1a8")); p.advance()
+        assertTrue(p.finished)
+        assertEquals(listOf(PracticeResult("ok", true)), p.results)
+    }
+
+    @Test fun `a bank with only unplayable puzzles finishes with no results`() {
+        val bad = Puzzle("bad", "not a fen", listOf("a1a8"), 1500, setOf(Concept.CHECKMATE))
+        val p = practiceOn(PuzzleBank(listOf(bad)), count = 2)
+        assertTrue(p.finished)
+        assertTrue(p.results.isEmpty())
+    }
 }
