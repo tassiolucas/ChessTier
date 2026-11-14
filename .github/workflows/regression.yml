@@ -61,6 +61,7 @@ jobs:
           name: regression-desktop-${{ matrix.shard }}
           always-upload: "true"
       - name: Screenshots
+        id: shots
         if: always()
         continue-on-error: true
         uses: actions/upload-artifact@v6
@@ -70,6 +71,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
       - name: Galeria do tour
+        id: tour
         if: always()
         continue-on-error: true
         uses: actions/upload-artifact@v6
@@ -79,6 +81,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
       - name: Simulador (linha do tempo, log e prints)
+        id: sim
         if: always()
         continue-on-error: true
         uses: actions/upload-artifact@v6
@@ -87,6 +90,11 @@ jobs:
           path: composeApp/build/simulador/
           if-no-files-found: ignore
           retention-days: 14
+      - uses: ./.github/actions/upload-warning
+        if: always()
+        with:
+          outcome: ${{ steps.shots.outcome == 'failure' && 'failure' || steps.tour.outcome == 'failure' && 'failure' || steps.sim.outcome }}
+          what: screenshots/tour/simulador (shard ${{ matrix.shard }})
 
   regressivo:
     if: always() && (github.event_name != 'schedule' || vars.REGRESSION_SCHEDULE == 'on')

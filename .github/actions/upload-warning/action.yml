@@ -1,0 +1,21 @@
+name: Upload warning
+description: Makes a failed actions/upload-artifact step visible (annotation + run summary), since uploads use continue-on-error.
+inputs:
+  outcome:
+    description: steps.<id>.outcome of the upload step
+    required: true
+  what:
+    description: Human name of what was being uploaded
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Aviso de upload
+      if: inputs.outcome == 'failure'
+      shell: bash
+      env:
+        WHAT: ${{ inputs.what }}
+      run: |
+        msg="Upload de '$WHAT' para o GitHub falhou (veja o passo de upload; cota de armazenamento de artefatos?). Os arquivos seguem no volume do runner."
+        echo "::warning title=Artefato não publicado::$msg"
+        echo "### ⚠️ $msg" >> "$GITHUB_STEP_SUMMARY"
