@@ -77,6 +77,7 @@ class GamePuzzleFacadeTest {
             analyst = MateSpotter(),
             random = Random(1),
             puzzleBank = bank,
+            decisionTimeoutMs = 200,
         )
         scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
             facade.puzzleEvents.collect { synchronized(events) { events += it } }
@@ -84,9 +85,12 @@ class GamePuzzleFacadeTest {
         return facade
     }
 
-    private suspend fun playUntilTheFourthMove(facade: TrainingFacade, fourth: String) = withContext(Dispatchers.Default) {
-        facade.startGame(PlayerColor.WHITE)
-        for (uci in listOf("e2e4", "d1h5", "f1c4", fourth)) facade.simulateUci(uci)
+    /** Plays the moves in the background: a blunder opens a teaching moment that holds simulateUci until answered. */
+    private fun playUntilTheFourthMove(facade: TrainingFacade, fourth: String) {
+        scope.launch {
+            facade.startGame(PlayerColor.WHITE)
+            for (uci in listOf("e2e4", "d1h5", "f1c4", fourth)) facade.simulateUci(uci)
+        }
     }
 
     private suspend fun awaitUntil(what: String, condition: suspend () -> Boolean) {

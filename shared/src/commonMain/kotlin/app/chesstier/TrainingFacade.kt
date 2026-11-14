@@ -380,6 +380,24 @@ class TrainingFacade(
         }.onFailure { logError("Falha ao registrar o selo", it) }
     }
 
+    /** Tática da posição do jogador (#65): guarda no progresso e avisa; só lance novo, como o selo. */
+    private suspend fun recordGamePuzzle(result: MoveAnalysis) {
+        val puzzle = app.chesstier.puzzle.OpportunityFinder.find(result) ?: return
+        runCatching {
+            val before = progress.gamePuzzles()
+            val firstFind = puzzle.found && before.none { it.found && it.concept == puzzle.concept }
+            val saved = progress.recordGamePuzzle(puzzle)
+            val out = puzzleEvents as MutableSharedFlow
+            if (puzzle.found) {
+                out.emit(app.chesstier.puzzle.PuzzleEvent.Found(puzzle.concept, firstTime = firstFind))
+                val count = puzzleBank.puzzles.count { puzzle.concept in it.concepts }
+                if (firstFind && count > 0) out.emit(app.chesstier.puzzle.PuzzleEvent.ThemeUnlocked(puzzle.concept, count))
+            } else if (saved) {
+                out.emit(app.chesstier.puzzle.PuzzleEvent.Missed(puzzle.concept))
+            }
+        }.onFailure { logError("Falha ao registrar o quebra-cabeça da partida", it) }
+    }
+
     // --- Análise dos lances: um trabalhador só, que preenche o que falta (lance novo, takeback, retomada, falha) ---
 
     /** Lances da partida atual em UCI, atualizados a cada evento do jogo antes de pedir análise. */
@@ -468,6 +486,7 @@ class TrainingFacade(
         lastSpokenPly = insight.ply
         // Selo só para lance novo: a análise de lances antigos (retomada) não conta uso de conceito de novo.
         awardBadge(insight)
+        if (insight.isPlayer) recordGamePuzzle(result)
         direct(insight, analysed = true)
     }
 
