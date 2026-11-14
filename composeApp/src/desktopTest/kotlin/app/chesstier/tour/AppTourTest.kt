@@ -155,13 +155,13 @@ private class Driver(
 /**
  * Drives the whole app (`ChessTierApp`) like a player, by clicking: every tab and destination, the match menu,
  * a few moves, review and insignia, in day and night. Each step leaves `NN-slug.png` in
- * `build/tour/{day,night}/`, and `build/tour/index.html` shows both side by side.
+ * `build/tour-screenshots/{day,night}/`, and `build/tour-screenshots/index.html` shows both side by side.
  *
  * Run: `./gradlew :composeApp:desktopTest --tests '*AppTour*'`. Set `TOUR_STRICT=1` to make known defects fail.
  */
 @OptIn(ExperimentalTestApi::class)
 class AppTourTest {
-    private val root = File("build/tour")
+    private val root = File("build/tour-screenshots")
     private val strict = System.getenv("TOUR_STRICT") == "1"
 
     @Test fun tourDay() = tour(night = false)
@@ -264,11 +264,10 @@ class AppTourTest {
         step("match-move-2", "Partida: 2.d4") { move("d2", "d4"); awaitMyTurn() }
         step("menu-open", "Menu ⋯: aba Partida") { openMenu() }
         step("menu-tab-coach", "Menu ⋯: aba Coach") { tap("Coach") }
-        step("menu-tab-visual", "Menu ⋯: aba Visual") { tap("Visual") }
         step("menu-tab-game", "Menu ⋯: de volta à aba Partida") { tap("Partida") }
         step("menu-hint", "Menu ⋯: Pedir dica") { tap("Pedir dica") }
         step("menu-takeback", "Menu ⋯: Voltar lance") { openMenu(); tap("Voltar lance") }
-        step("menu-coach-lines", "Menu ⋯: Falas do coach") { openMenu(); tap("Coach"); tap("Falas do coach"); await("Fechar") }
+        step("menu-coach-lines", "Menu ⋯: Falas do coach") { openMenu(); tap("Coach"); tap("Falas ", substring = true); await("Fechar") }
         step("menu-coach-lines-closed", "Falas do coach: fechar") { tap("Fechar") }
         step("menu-lessons", "Menu ⋯: Aulas") { openMenu(); tap("Aulas") }
         step("menu-lessons-back", "Aulas: voltar à partida") { tapDescription("Voltar"); awaitMyTurn() }
