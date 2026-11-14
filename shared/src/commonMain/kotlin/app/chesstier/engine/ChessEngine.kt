@@ -17,6 +17,8 @@ data class EngineSettings(
     val maiaRatingBin: Int = 1500,
     val depth: Int? = null,
     val movetimeMs: Long = 800,
+    /** Chance of a deliberate random legal move instead of the engine move (see [applyWeakPlay]). */
+    val blunderRate: Double = 0.0,
 )
 
 val MAIA_BINS = listOf(1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900)
@@ -79,6 +81,7 @@ fun opponentSettings(elo: Int): EngineSettings {
         skillLevel = spec.skillLevel,
         maiaRatingBin = spec.maiaBin,
         movetimeMs = if (spec.kind == EngineKind.STOCKFISH) 800 else 1,
+        blunderRate = blunderRateFor(spec.elo),
     )
 }
 

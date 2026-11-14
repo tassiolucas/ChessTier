@@ -16,6 +16,7 @@ actual class NativeChessEngine actual constructor() : ChessEngine {
     private var writer: OutputStreamWriter? = null
     private var reader: BufferedReader? = null
     private var settings = EngineSettings()
+    private val random = kotlin.random.Random.Default
 
     actual override suspend fun start(settings: EngineSettings) {
         stop()
@@ -57,7 +58,7 @@ actual class NativeChessEngine actual constructor() : ChessEngine {
         send(go)
         val line = waitForMoveLine()
         val uci = line.substringAfter("bestmove ").substringBefore(' ')
-        return uciToMove(uci)
+        return applyWeakPlay(game, uciToMove(uci), settings.blunderRate, random)
     }
 
     actual override suspend fun analyse(game: ChessGame, depth: Int): EngineAnalysis {
