@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
 """Builds composeResources/files/puzzles/puzzles.tsv from the Lichess puzzle dump (CC0).
 
-Usage: build_bank.py WORKDIR OUT_TSV
+Usage: STOCKFISH_PATH=/path/to/stockfish build_bank.py WORKDIR OUT_TSV
   WORKDIR  empty/scratch directory OUTSIDE the repo; the ~300 MB dump is downloaded and checked here.
   OUT_TSV  asset to write (rows: id<TAB>fen<TAB>moves<TAB>rating<TAB>themes).
+Every kept puzzle is checked with Stockfish (STOCKFISH_PATH, depth 12): after the full solution the solver must be
+mating or at least +3.00 (see engine_check.py); puzzles that are not are dropped and the next ones in the cell fill in.
 Needs the `zstd` CLI or the python `zstandard` module to read the dump.
 
 The dump is pinned by URL + size + SHA-256: if Lichess republishes the file the checksum fails and the
 pin must be updated on purpose (re-run, re-check the asset test, update README.md).
 Selection is deterministic (hash of the id), so the same dump gives the same asset.
 """
-import csv, hashlib, io, os, shutil, subprocess, sys, urllib.request
+import csv, hashlib, io, multiprocessing, os, shutil, subprocess, sys, urllib.request
+
+import engine_check
 
 DUMP_URL = "https://database.lichess.org/lichess_db_puzzle.csv.zst"
 DUMP_SHA256 = "7b0d235fa40cfd7fdb7df1fec56a96b3b6ee1496b32ed2eb05be90d0ebf94253"
@@ -68,18 +72,42 @@ def candidates(path):
                 yield r["PuzzleId"], r["FEN"], r["Moves"], rating, themes
 
 
-def select(rows):
+_engine = None
+
+
+def _init_worker(path):
+    global _engine
+    _engine = engine_check.Engine(path)
+
+
+def _verify(row):
+    return engine_check.solution_is_decisive(_engine, row[1], row[2])
+
+
+def select(rows, stockfish):
+    """Per cell, walks the rows in hash order and keeps the first PER_CELL the engine confirms."""
     cells = {}
     for row in rows:
         rating = row[3]
         band = next(i for i, (lo, hi) in enumerate(BANDS) if lo <= rating <= hi)
         for concept in {THEMES[t] for t in row[4]}:
             cells.setdefault((concept, band), []).append(row)
-    chosen = {}
-    for cell in cells.values():
-        cell.sort(key=lambda r: hashlib.sha1(r[0].encode()).hexdigest())
-        for row in cell[:PER_CELL]:
-            chosen[row[0]] = row
+    chosen, verdicts, dropped = {}, {}, 0
+    with multiprocessing.Pool(int(os.environ.get("PUZZLE_WORKERS", "8")), _init_worker, (stockfish,)) as pool:
+        for cell in cells.values():
+            cell.sort(key=lambda r: hashlib.sha1(r[0].encode()).hexdigest())
+            kept = 0
+            for start in range(0, len(cell), 256):
+                if kept >= PER_CELL:
+                    break
+                batch = [r for r in cell[start:start + 256] if r[0] not in verdicts]
+                verdicts.update(zip((r[0] for r in batch), pool.map(_verify, batch)))
+                for row in cell[start:start + 256]:
+                    if kept < PER_CELL and verdicts[row[0]]:
+                        chosen[row[0]] = row
+                        kept += 1
+    dropped = sum(1 for ok in verdicts.values() if not ok)
+    print(f"engine verified {len(verdicts)} puzzles, dropped {dropped}")
     return sorted(chosen.values(), key=lambda r: r[0])
 
 
@@ -88,7 +116,8 @@ def main():
         sys.exit(__doc__)
     workdir, out = sys.argv[1], sys.argv[2]
     os.makedirs(workdir, exist_ok=True)
-    rows = select(candidates(download(workdir)))
+    stockfish = os.environ.get("STOCKFISH_PATH") or sys.exit("set STOCKFISH_PATH to a Stockfish binary")
+    rows = select(candidates(download(workdir)), stockfish)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         for pid, fen, moves, rating, themes in rows:
