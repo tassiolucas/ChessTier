@@ -67,6 +67,7 @@ import app.chesstier.chess.differingSquares
 import app.chesstier.chess.squaresToArrange
 import app.chesstier.chess.nearestStartingPlacement
 import app.chesstier.game.GameEvent
+import app.chesstier.game.ClockPolicy
 import app.chesstier.game.GameLoop
 import app.chesstier.game.GameOutcome
 import app.chesstier.game.GamePhase
@@ -605,6 +606,9 @@ class TrainingFacade(
 
     /** Time left for [side] in the current game, or null when there is no game loop. Read-only, for the match clocks. */
     fun remainingMs(side: PlayerColor): Long? = loop?.remainingMs(side)
+
+    /** Ends the game on time the moment a clock runs out, without waiting for a move. Called on every clock tick. */
+    suspend fun checkFlag(): Boolean = loop?.checkFlag() ?: false
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private suspend fun awardBadge(insight: MoveInsight) {
@@ -1064,7 +1068,9 @@ class TrainingFacade(
             screenBoard.connect()
             screenBoard.clearLeds()
         }
-        val gl = GameLoop(target, engine, color, opponentName = session.opponentName)
+        currentOpponentId = session.opponentId?.takeIf { app.chesstier.journey.Roster.byId(it) != null }
+        val floor = currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.floor }
+        val gl = GameLoop(target, engine, color, opponentName = session.opponentName, timeControl = ClockPolicy.timeControlFor(floor))
         gl.onEvent { event -> handleEvent(event, gl, color) }
         gl.beforeEngineReply = { moves -> gateEngineReply(gl, moves) }
         loop = gl
@@ -1181,6 +1187,7 @@ class TrainingFacade(
                     savedAt = currentTimeMillis(),
                     clockWhiteMs = snap.whiteMs,
                     clockBlackMs = snap.blackMs,
+                    opponentId = currentOpponentId,
                 ),
             )
         }.onFailure { logError("Falha ao salvar a sessão", it) }
@@ -1360,7 +1367,10 @@ class TrainingFacade(
         if (_screenMode.value && !simulatorOnly) {
             say("O tabuleiro não está conectado, então vamos jogar na tela: toque na peça e depois na casa.")
         }
-        loop = GameLoop(activeBoard, engine, userColor, opponentName = opponentName).also { gl ->
+        loop = GameLoop(
+            activeBoard, engine, userColor, opponentName = opponentName,
+            timeControl = ClockPolicy.timeControlFor(currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.floor }),
+        ).also { gl ->
             gl.onEvent { event -> handleEvent(event, gl, userColor) }
             gl.beforeEngineReply = { moves -> applyAdaptiveStrength(); gateEngineReply(gl, moves) }
             gl.start()

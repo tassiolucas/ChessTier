@@ -69,7 +69,7 @@ class GameLoop(
     private val ambiguityGraceMs: Long = if (board is MockChessnutBoard) 0 else DEFAULT_GRACE_MS,
     private val opponentName: String = "Oponente",
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
-    private val timeControl: TimeControl = TimeControl.DEFAULT,
+    private val timeControl: TimeControl? = TimeControl.DEFAULT,
     private val timeSource: TimeSource = SystemTimeSource,
 ) {
     private var clock = GameClock(timeControl, timeSource)
@@ -208,8 +208,8 @@ class GameLoop(
             clock = GameClock(
                 timeControl,
                 timeSource,
-                whiteMs ?: timeControl.initialMs,
-                blackMs ?: timeControl.initialMs,
+                whiteMs ?: timeControl?.initialMs ?: 0L,
+                blackMs ?: timeControl?.initialMs ?: 0L,
             )
             if (!ended && syncTarget == null) clock.start(sideToMoveColor())
             game.placement
