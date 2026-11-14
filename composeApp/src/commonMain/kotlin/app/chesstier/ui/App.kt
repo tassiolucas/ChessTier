@@ -108,7 +108,6 @@ fun ChessTierApp(
                                 onTrain = openIntro,
                                 onChallenge = openIntro,
                             )
-                            is Destination.Tab -> TabPlaceholder(destination)
                             is Destination.Match -> {
                                 // Every match belongs to a journey floor; its character coaches here.
                                 val floorOpponent = Roster.byId(destination.opponentId.orEmpty()) ?: Roster.forFloor(journey.currentFloor)
@@ -127,6 +126,8 @@ fun ChessTierApp(
                                     )
                                 }
                             }
+                            Destination.Trainings -> TrainingsTab(journey) { id -> stack = stack.push(Destination.Training(id)) }
+                            Destination.Badges -> BadgesTab(journey)
                             is Destination.Intro -> {
                                 val opponent = Roster.byId(destination.opponentId)
                                 if (opponent == null) {

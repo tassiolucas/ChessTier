@@ -17,32 +17,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import app.chesstier.navigation.Destination
 import app.chesstier.resources.Res
 import app.chesstier.resources.nav_back
-import app.chesstier.resources.nav_placeholder_badges
-import app.chesstier.resources.nav_placeholder_trainings
 import org.jetbrains.compose.resources.stringResource
-
-/**
- * Hub tab content. Treinos and Insígnias are placeholders until Redesigns 07 and 13;
- * Início and Mapa have their own screens and never reach here.
- */
-@Composable
-fun TabPlaceholder(tab: Destination.Tab) {
-    val message = when (tab) {
-        Destination.Home, Destination.Map -> return
-        Destination.Trainings -> Res.string.nav_placeholder_trainings
-        Destination.Badges -> Res.string.nav_placeholder_badges
-    }
-    Column(
-        Modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(stringResource(message), style = ChessTier.type.speech.copy(color = ChessTier.colors.support))
-    }
-}
 
 /** Frame of a full screen: back chevron on top, no bottom bar. */
 @Composable
