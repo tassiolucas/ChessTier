@@ -94,6 +94,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.roundToInt
 import kotlin.random.Random
 
 data class MoveHighlight(
@@ -122,6 +123,9 @@ class TrainingFacade(
     private val decisionTimeoutMs: Long = DECISION_TIMEOUT_MS,
     /** Banco de quebra-cabeças (#59), para contar o que o desbloqueio de um tema libera; vazio = sem contagem. */
     private val puzzleBank: app.chesstier.puzzle.PuzzleBank = app.chesstier.puzzle.PuzzleBank(emptyList()),
+    /** Banco carregado em segundo plano pelo app (#66); enquanto não termina vale [puzzleBank]. */
+    private val puzzleBankLoader: app.chesstier.puzzle.PuzzleBankLoader? = null,
+    private val time: app.chesstier.platform.TimeSource = app.chesstier.platform.SystemTimeSource,
 ) {
     private var director = CoachDirector(CoachPersonas.Lia.voice, random = random)
 
@@ -362,6 +366,104 @@ class TrainingFacade(
 
     /** Quebra-cabeças guardados das partidas, para o Treinar ler primeiro (#66). */
     suspend fun gamePuzzles(): List<app.chesstier.puzzle.GamePuzzle> = progress.gamePuzzles()
+
+    /** Puzzle being solved (training mode, never during a game); null = none. */
+    data class PuzzleRun(
+        val puzzleId: String,
+        val fen: String,
+        val concepts: Set<app.chesstier.insight.Concept>,
+        /** Opponent's scripted answer to the last correct move, for the screen to animate. */
+        val reply: app.chesstier.chess.Move?,
+        val mistakes: Int,
+        val hintsUsed: Int,
+        val hint: app.chesstier.puzzle.PuzzleHint?,
+        val solved: Boolean,
+    )
+
+    private val _puzzleRun = MutableStateFlow<PuzzleRun?>(null)
+    val puzzleRun: StateFlow<PuzzleRun?> = _puzzleRun
+
+    private val _puzzleTraining = MutableStateFlow(app.chesstier.puzzle.PuzzleTraining())
+    val puzzleTraining: StateFlow<app.chesstier.puzzle.PuzzleTraining> = _puzzleTraining
+
+    private var puzzleSession: app.chesstier.puzzle.PuzzleSession? = null
+
+    private fun currentPuzzleBank() = puzzleBankLoader?.bank ?: puzzleBank
+
+    private fun publishPuzzle(
+        session: app.chesstier.puzzle.PuzzleSession,
+        reply: app.chesstier.chess.Move? = null,
+        hint: app.chesstier.puzzle.PuzzleHint? = null,
+    ) {
+        _puzzleRun.value = PuzzleRun(
+            puzzleId = session.puzzle.id,
+            fen = session.fen(),
+            concepts = session.puzzle.concepts,
+            reply = reply,
+            mistakes = session.mistakes,
+            hintsUsed = session.hintsUsed,
+            hint = hint,
+            solved = session.isSolved,
+        )
+    }
+
+    /**
+     * Starts the next puzzle of [concept]: a review that is due first, else the unsolved one closest to the rating.
+     * false = a game is on, or the bank (maybe still loading) has none. Puzzle calls come from one caller (the screen).
+     */
+    suspend fun startPuzzle(concept: app.chesstier.insight.Concept): Boolean {
+        if (_gameActive.value) return false
+        val bank = currentPuzzleBank()
+        val training = _puzzleTraining.value
+        val due = training.scheduler.due(time.nowMs()).firstNotNullOfOrNull { id ->
+            bank.puzzles.firstOrNull { it.id == id && concept in it.concepts }
+        }
+        val puzzle = due ?: bank.next(concept, training.rating.rating.roundToInt(), training.solved) ?: return false
+        val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
+        puzzleSession = session
+        publishPuzzle(session)
+        return true
+    }
+
+    /** Judges a move on the puzzle; null = no puzzle open. Solving it records rating and review right away. */
+    suspend fun puzzleMove(uci: String): app.chesstier.puzzle.PuzzleAttempt? {
+        val session = puzzleSession ?: return null
+        val move = app.chesstier.chess.Move.fromUci(uci) ?: return app.chesstier.puzzle.PuzzleAttempt.Illegal
+        val attempt = session.attempt(move)
+        val correct = attempt as? app.chesstier.puzzle.PuzzleAttempt.Correct
+        // A correct move resets the hint ladder; a wrong or illegal one keeps the hint on screen.
+        publishPuzzle(session, reply = correct?.reply, hint = if (correct == null) _puzzleRun.value?.hint else null)
+        if (correct?.solved == true) recordPuzzleResult(session, solved = true)
+        return attempt
+    }
+
+    /** Next step of help for the current move; null = no puzzle or nothing left to show. */
+    fun puzzleHint(): app.chesstier.puzzle.PuzzleHint? {
+        val session = puzzleSession ?: return null
+        val hint = session.hint() ?: return null
+        publishPuzzle(session, hint = hint)
+        return hint
+    }
+
+    /** Leaves the puzzle; one not yet solved counts as failed (rating down, back in the review queue). */
+    suspend fun endPuzzle() {
+        val session = puzzleSession ?: return
+        puzzleSession = null
+        _puzzleRun.value = null
+        if (!session.isSolved) recordPuzzleResult(session, solved = false)
+    }
+
+    private suspend fun recordPuzzleResult(session: app.chesstier.puzzle.PuzzleSession, solved: Boolean) {
+        val before = _puzzleTraining.value
+        val id = session.puzzle.id
+        val after = app.chesstier.puzzle.PuzzleTraining(
+            rating = before.rating.after(session.puzzle.rating, session.isClean && solved),
+            reviews = before.scheduler.record(id, session.isClean && solved, time.nowMs()).entries.values.toList(),
+            solved = if (solved) before.solved + id else before.solved,
+        )
+        _puzzleTraining.value = after
+        runCatching { progress.savePuzzleTraining(after) }.onFailure { logError("Falha ao salvar o treino de puzzles", it) }
+    }
 
     /** Nome do motor de análise em uso (para log/diagnóstico). */
     val analysisEngineName: String get() = analysis.engineName
@@ -965,6 +1067,8 @@ class TrainingFacade(
         _recentGames.value = progress.recentGames(20)
         _journey.value = progress.getJourney()
         _lessonPositions.value = progress.getLessonPositions()
+        _puzzleTraining.value = progress.getPuzzleTraining()
+        puzzleBankLoader?.start()
         // Com partida salva para retomar, a fala de abertura é a de retomada; a saudação brigaria com ela.
         if (!hasGameToResume()) {
             say(

@@ -1,10 +1,12 @@
 package app.chesstier.puzzle
 
+import kotlinx.serialization.Serializable
 import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.math.sqrt
 
 /** Training rating (simple Glicko-1 against a fixed-rating puzzle), separate from the match Elo. */
+@Serializable
 data class PuzzleRating(val rating: Double = 1500.0, val deviation: Double = 350.0) {
     /** One puzzle result; [solvedClean] means solved without a wrong move or hint. */
     fun after(puzzleRating: Int, solvedClean: Boolean): PuzzleRating {

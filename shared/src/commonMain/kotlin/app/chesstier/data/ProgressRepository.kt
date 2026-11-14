@@ -34,6 +34,10 @@ interface ProgressRepository {
     /** Guarda o quebra-cabeça da partida; false se a mesma posição e solução já estavam guardadas (achar depois de perder atualiza). */
     suspend fun recordGamePuzzle(puzzle: app.chesstier.puzzle.GamePuzzle): Boolean = true
 
+    /** Agenda de revisão, rating de treino e puzzles resolvidos (#66); dado salvo antigo não tem e volta vazio. */
+    suspend fun getPuzzleTraining(): app.chesstier.puzzle.PuzzleTraining = app.chesstier.puzzle.PuzzleTraining()
+    suspend fun savePuzzleTraining(training: app.chesstier.puzzle.PuzzleTraining) {}
+
     /** Estatísticas por conceito/abertura entre partidas (#12). */
     suspend fun getStats(): app.chesstier.memory.PlayerStats = app.chesstier.memory.PlayerStats()
     suspend fun saveStats(stats: app.chesstier.memory.PlayerStats) {}
@@ -131,6 +135,16 @@ class LocalProgressRepository(
         changed
     }
 
+    private var puzzleTraining: app.chesstier.puzzle.PuzzleTraining =
+        load(KEY_PUZZLE_TRAINING, app.chesstier.puzzle.PuzzleTraining.serializer()) ?: app.chesstier.puzzle.PuzzleTraining()
+
+    override suspend fun getPuzzleTraining(): app.chesstier.puzzle.PuzzleTraining = mutex.withLock { puzzleTraining }
+
+    override suspend fun savePuzzleTraining(training: app.chesstier.puzzle.PuzzleTraining) = mutex.withLock {
+        puzzleTraining = training
+        store.putString(KEY_PUZZLE_TRAINING, json.encodeToString(app.chesstier.puzzle.PuzzleTraining.serializer(), training))
+    }
+
     private var stats: app.chesstier.memory.PlayerStats =
         load(KEY_STATS, app.chesstier.memory.PlayerStats.serializer()) ?: app.chesstier.memory.PlayerStats()
 
@@ -197,6 +211,7 @@ class LocalProgressRepository(
         const val KEY_NOTES = "notes.v1"
         const val KEY_CONCEPTS = "concepts.v1"
         const val KEY_PUZZLES = "game-puzzles.v1"
+        const val KEY_PUZZLE_TRAINING = "puzzle-training.v1"
         const val KEY_STATS = "stats.v1"
         const val KEY_KNOWLEDGE = "knowledge.v1"
         const val KEY_JOURNEY = "journey.v1"
