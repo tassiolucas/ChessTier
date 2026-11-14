@@ -52,11 +52,9 @@ import app.chesstier.resources.match_intro_start
 import app.chesstier.resources.match_game_over_title
 import app.chesstier.resources.match_menu_tab_game
 import app.chesstier.resources.match_menu_tab_coach
-import app.chesstier.resources.match_menu_tab_visual
 import app.chesstier.resources.match_menu_new_game
 import app.chesstier.resources.match_menu_default_device
 import app.chesstier.resources.match_menu_teach_title
-import app.chesstier.resources.match_menu_board_title
 import app.chesstier.resources.match_menu_coach_lines
 import app.chesstier.resources.match_menu_lessons
 import app.chesstier.resources.match_coach_history_title
@@ -78,6 +76,7 @@ import app.chesstier.resources.match_menu_voice_on
 import app.chesstier.resources.match_new_black
 import app.chesstier.resources.match_new_white
 import app.chesstier.resources.match_viewing_history
+import app.chesstier.resources.match_challenge_notice
 import app.chesstier.ui.match.MatchContent
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -186,6 +185,9 @@ fun PlayScreen(
     val spoken = feed.firstOrNull()
     val bubble = when {
         !cursor.isLive -> stringResource(Res.string.match_viewing_history)
+        // Before the first move of a challenge or proof game: who, which level, and that the strength adapts.
+        opponentId != null && gameActive && moves.isEmpty() ->
+            stringResource(Res.string.match_challenge_notice, opponent.name, opponent.eloMin, opponent.eloMax)
         spoken != null -> spoken
         state.pose == MatchPose.Thinking -> stringResource(Res.string.match_bubble_thinking)
         else -> stringResource(Res.string.match_bubble_idle)
@@ -287,7 +289,7 @@ fun PlayScreen(
         }
     }
     if (historyOpen) {
-        PaperDialog(title = stringResource(Res.string.match_coach_history_title), onDismiss = { historyOpen = false }) {
+        PaperDialog(title = stringResource(Res.string.match_coach_history_title, LocalCoach.current.trainerOf), onDismiss = { historyOpen = false }) {
             CoachFeed(feed, Modifier.fillMaxWidth().height(320.dp), onTermClick = { historyOpen = false; glossaryTerm = it })
             PaperButton(stringResource(Res.string.match_menu_close), { historyOpen = false }, Modifier.fillMaxWidth())
         }
@@ -328,7 +330,7 @@ private fun NewGameButtons(onNewGame: (PlayerColor) -> Unit) {
     }
 }
 
-/** The "⋯" menu: everything that left the match screen (new game, hint, take back, Chessnut, voice, coach, style). */
+/** The "⋯" menu: everything that left the match screen (new game, hint, take back, Chessnut, voice, coach). */
 @Composable
 private fun GameMenu(
     facade: TrainingFacade,
@@ -345,7 +347,7 @@ private fun GameMenu(
     var section by remember { mutableStateOf(0) }
     PaperDialog(title = stringResource(Res.string.match_menu_title), onDismiss = onDismiss) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf(Res.string.match_menu_tab_game, Res.string.match_menu_tab_coach, Res.string.match_menu_tab_visual).forEachIndexed { index, label ->
+            gameMenuTabs().forEachIndexed { index, label ->
                 PaperButton(stringResource(label), { section = index }, Modifier.weight(1f), primary = section == index)
             }
         }
@@ -390,26 +392,16 @@ private fun GameMenu(
                 primary = !profile.voiceMuted,
             )
         }
-        if (section == 2) {
-            Text(stringResource(Res.string.match_menu_board_title), style = MaterialTheme.typography.titleMedium)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (st in ChessStyles.all) {
-                    PaperButton(
-                        st.name,
-                        { scope.launch { facade.setBoardStyle(st.id) } },
-                        Modifier.fillMaxWidth(),
-                        primary = st.id == profile.boardStyle,
-                    )
-                }
-            }
-        }
         if (section == 1) {
-            PaperButton(stringResource(Res.string.match_menu_coach_lines), { onDismiss(); onCoachLines() }, Modifier.fillMaxWidth())
+            PaperButton(stringResource(Res.string.match_menu_coach_lines, LocalCoach.current.trainerOf), { onDismiss(); onCoachLines() }, Modifier.fillMaxWidth())
         }
         PaperButton(stringResource(Res.string.match_menu_lessons), { onDismiss(); onLessons() }, Modifier.fillMaxWidth())
         PaperButton(stringResource(Res.string.match_menu_close), onDismiss, Modifier.fillMaxWidth())
     }
 }
+
+/** Tabs of the game menu. Board style is not listed: it has no effect until free training uses it (#126). */
+internal fun gameMenuTabs(): List<StringResource> = listOf(Res.string.match_menu_tab_game, Res.string.match_menu_tab_coach)
 
 /** Display label of a teach mode; the shared enum keeps only ids. */
 internal fun teachModeLabel(mode: TeachMode): StringResource = when (mode) {

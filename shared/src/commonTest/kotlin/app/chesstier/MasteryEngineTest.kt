@@ -100,14 +100,48 @@ class MasteryEngineTest {
     @Test
     fun avoidanceKnowledgeNeedsConsecutiveCleanGames() {
         val dev = KnowledgeBook(progress = mapOf("desenvolvimento" to KnowledgeProgress("desenvolvimento", KnowledgeState.MASTERED)))
-        val clean = listOf(move(5, Concept.DEVELOPS_MINOR))
-        val sloppy = listOf(move(5, Concept.SAME_PIECE_TWICE))
+        val clean = openingMoves(Concept.DEVELOPS_MINOR)
+        val sloppy = openingMoves(Concept.SAME_PIECE_TWICE)
         var book = MasteryEngine.applyGame(dev, clean).book
         book = MasteryEngine.applyGame(book, clean).book
         book = MasteryEngine.applyGame(book, sloppy).book
         assertEquals(0, book.of("tempo").gamesUsed, "o erro zera a sequência")
         repeat(3) { book = MasteryEngine.applyGame(book, clean).book }
         assertEquals(KnowledgeState.MASTERED, book.state("tempo"))
+    }
+
+    private fun openingMoves(vararg first: Concept) =
+        (1..5).map { i -> move(2 * i - 1, *(if (i == 1) first else emptyArray())) }
+
+    private fun developmentGame(vararg concepts: Concept) = concepts.mapIndexed { i, c -> move(2 * i + 1, c) }
+
+    private fun masteredAfterThree(game: List<MoveInsight>, node: String, from: KnowledgeBook = KnowledgeBook()): Boolean {
+        var book = from
+        repeat(3) { book = MasteryEngine.applyGame(book, game).book }
+        return book.state(node) == KnowledgeState.MASTERED
+    }
+
+    @Test
+    fun scholarsMateDoesNotMasterDevelopment() {
+        val scholars = developmentGame(Concept.CONTROLS_CENTER, Concept.DEVELOPS_MINOR, Concept.EARLY_QUEEN)
+        assertTrue(!masteredAfterThree(scholars, "desenvolvimento"), "dama cedo + só o bispo não é desenvolver")
+    }
+
+    @Test
+    fun oneDevelopedPieceIsNotEnoughButRealDevelopmentMasters() {
+        val thin = developmentGame(Concept.CONTROLS_CENTER, Concept.DEVELOPS_MINOR)
+        assertTrue(!masteredAfterThree(thin, "desenvolvimento"))
+        val real = developmentGame(Concept.CONTROLS_CENTER, Concept.DEVELOPS_MINOR, Concept.DEVELOPS_MINOR, Concept.DEVELOPS_MINOR)
+        assertTrue(masteredAfterThree(real, "desenvolvimento"))
+    }
+
+    @Test
+    fun avoidanceNeedsAGameWhereTheMistakeWasPossible() {
+        val dev = KnowledgeBook(progress = mapOf("desenvolvimento" to KnowledgeProgress("desenvolvimento", KnowledgeState.MASTERED)))
+        val shortGame = listOf(move(5, Concept.DEVELOPS_MINOR))
+        assertTrue(!masteredAfterThree(shortGame, "tempo", dev))
+        assertEquals(KnowledgeState.LOCKED, MasteryEngine.applyGame(dev, shortGame).book.state("tempo"))
+        assertTrue(masteredAfterThree(openingMoves(Concept.DEVELOPS_MINOR), "tempo", dev))
     }
 
     @Test

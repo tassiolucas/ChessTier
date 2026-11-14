@@ -1,0 +1,45 @@
+name: Report
+description: Test summary, local artifacts on the server (self-hosted) and GitHub artifacts.
+inputs:
+  name:
+    description: Suffix for artifact and folder names (e.g. shared, compose-unit, regression-1)
+    required: true
+  always-upload:
+    description: Upload artifacts even on success (regression workflow)
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - name: Resumo dos testes
+      if: always()
+      shell: bash
+      run: python3 .github/scripts/test-summary.py >> "$GITHUB_STEP_SUMMARY"
+
+    # Self-hosted: keep reports on the server volume (pruned by cleanup-artifacts.sh).
+    - name: Artefatos locais (servidor)
+      if: always() && runner.environment == 'self-hosted'
+      shell: bash
+      continue-on-error: true
+      run: |
+        dest="$CI_ARTIFACTS_DIR/${{ inputs.name }}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${GITHUB_SHA::8}"
+        mkdir -p "$dest"
+        find . -path '*/build/reports/tests' -o -path '*/build/test-results' | while read -r d; do
+          mkdir -p "$dest/$d" && cp -r "$d/." "$dest/$d/"
+        done
+        for d in composeApp/build/screenshots composeApp/build/tour-screenshots composeApp/build/simulador; do
+          [ -d "$d" ] && mkdir -p "$dest/$d" && cp -r "$d/." "$dest/$d/"
+        done
+        echo "Artefatos em $dest" >> "$GITHUB_STEP_SUMMARY"
+
+    # Hosted: always. Self-hosted: only on failure (or always-upload), the server keeps the rest.
+    - name: Relatórios de teste
+      if: (always() && (runner.environment == 'github-hosted' || inputs.always-upload == 'true')) || failure()
+      continue-on-error: true
+      uses: actions/upload-artifact@v6
+      with:
+        name: relatorios-${{ inputs.name }}
+        path: |
+          **/build/reports/tests/
+          **/build/test-results/
+        if-no-files-found: ignore
+        retention-days: 3

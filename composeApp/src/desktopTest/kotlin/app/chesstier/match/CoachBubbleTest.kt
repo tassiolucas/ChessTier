@@ -96,8 +96,8 @@ class CoachBubbleTest {
     fun menuAndCoachStringsExist() {
         listOf(
             "match_menu_lessons", "match_menu_coach_lines", "match_coach_history_title", "match_menu_new_game",
-            "match_menu_tab_game", "match_menu_tab_coach", "match_menu_tab_visual", "match_menu_teach_title",
-            "match_menu_board_title", "match_teach_always", "match_teach_blunders", "match_teach_never",
+            "match_menu_tab_game", "match_menu_tab_coach", "match_menu_teach_title",
+            "match_teach_always", "match_teach_blunders", "match_teach_never",
             "match_review_moment", "match_review_previous", "match_review_next", "match_review_close", "match_review_open",
             "match_tier_up_title", "match_tier_up_body", "match_continue", "match_intro_title", "match_intro_coach_comments",
             "match_intro_menu", "match_intro_good_luck", "match_intro_start", "match_game_over_title",

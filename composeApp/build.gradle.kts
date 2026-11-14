@@ -171,6 +171,34 @@ dependencies {
 }
 
 // Heap limitado: o container e o runner do CI têm pouca memória e o Skia dos prints usa memória nativa à parte.
+// Screen tests (screenshots, app tour, heavy simulator scenarios) are told apart by a stable naming convention:
+//   *ScreenshotTest, *TourTest, package app.chesstier.sim, plus the legacy classes listed below.
+// New screen tests must follow the convention (see CLAUDE.md, "Build e testes").
+// -PscreenTests=exclude  per-PR CI: logic tests only (default is "all", so a bare run keeps everything)
+// -PscreenTests=only     regression workflow: screen tests only
+val screenTestPatterns = listOf(
+    "*ScreenshotTest", "*TourTest", "app.chesstier.sim.*",
+    "app.chesstier.MapScreenTest", "app.chesstier.ThemeTokensTest",
+    "app.chesstier.kit.KitGalleryTest", "app.chesstier.match.CoachBubbleTest",
+    "app.chesstier.intro.IntroRestoredStateTest",
+)
+
 tasks.matching { it.name == "desktopTest" }.configureEach {
-    (this as Test).maxHeapSize = "1g"
+    val test = this as Test
+    test.maxHeapSize = "1g"
+    when (val mode = providers.gradleProperty("screenTests").getOrElse("all")) {
+        "exclude" -> screenTestPatterns.forEach { test.filter.excludeTestsMatching(it) }
+        "only" -> screenTestPatterns.forEach { test.filter.includeTestsMatching(it) }
+        "all" -> Unit
+        else -> error("screenTests must be all|only|exclude, got '$mode'")
+    }
+    // A shard of the suite: -PshardIndex=0 -PshardCount=3 (regression workflow), split by test class file.
+    val shardCount = providers.gradleProperty("shardCount").map(String::toInt).getOrElse(1)
+    val shardIndex = providers.gradleProperty("shardIndex").map(String::toInt).getOrElse(0)
+    if (shardCount > 1) {
+        test.filter.isFailOnNoMatchingTests = false
+        test.exclude { details ->
+            !details.isDirectory && Math.floorMod(details.path.hashCode(), shardCount) != shardIndex
+        }
+    }
 }
