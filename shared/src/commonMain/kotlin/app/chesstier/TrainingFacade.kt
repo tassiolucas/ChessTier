@@ -120,6 +120,8 @@ class TrainingFacade(
     private val random: Random,
     /** Quanto o oponente espera a decisão do diretor antes de responder sem ensinar; testes passam um valor curto. */
     private val decisionTimeoutMs: Long = DECISION_TIMEOUT_MS,
+    /** Banco de quebra-cabeças (#59), para contar o que o desbloqueio de um tema libera; vazio = sem contagem. */
+    private val puzzleBank: app.chesstier.puzzle.PuzzleBank = app.chesstier.puzzle.PuzzleBank(emptyList()),
 ) {
     private var director = CoachDirector(CoachPersonas.Lia.voice, random = random)
 
@@ -355,6 +357,12 @@ class TrainingFacade(
     /** Selo do jogador por lance (no máximo um): conceito premiável executado num lance que não é erro. */
     val badges: SharedFlow<BadgeEvent> = MutableSharedFlow(extraBufferCapacity = 16)
 
+    /** Quebra-cabeças da partida: achados, perdidos e temas desbloqueados (#65). */
+    val puzzleEvents: SharedFlow<app.chesstier.puzzle.PuzzleEvent> = MutableSharedFlow(extraBufferCapacity = 16)
+
+    /** Quebra-cabeças guardados das partidas, para o Treinar ler primeiro (#66). */
+    suspend fun gamePuzzles(): List<app.chesstier.puzzle.GamePuzzle> = progress.gamePuzzles()
+
     /** Nome do motor de análise em uso (para log/diagnóstico). */
     val analysisEngineName: String get() = analysis.engineName
 
@@ -370,6 +378,24 @@ class TrainingFacade(
             val total = progress.recordConceptUse(hit.concept.id)
             (badges as MutableSharedFlow).emit(BadgeEvent(hit.concept.id, insight.to, firstTime = total <= 1, ply = insight.ply))
         }.onFailure { logError("Falha ao registrar o selo", it) }
+    }
+
+    /** Tática da posição do jogador (#65): guarda no progresso e avisa; só lance novo, como o selo. */
+    private suspend fun recordGamePuzzle(result: MoveAnalysis) {
+        val puzzle = app.chesstier.puzzle.OpportunityFinder.find(result) ?: return
+        runCatching {
+            val before = progress.gamePuzzles()
+            val firstFind = puzzle.found && before.none { it.found && it.concept == puzzle.concept }
+            val saved = progress.recordGamePuzzle(puzzle)
+            val out = puzzleEvents as MutableSharedFlow
+            if (puzzle.found) {
+                out.emit(app.chesstier.puzzle.PuzzleEvent.Found(puzzle.concept, firstTime = firstFind))
+                val count = puzzleBank.puzzles.count { puzzle.concept in it.concepts }
+                if (firstFind && count > 0) out.emit(app.chesstier.puzzle.PuzzleEvent.ThemeUnlocked(puzzle.concept, count))
+            } else if (saved) {
+                out.emit(app.chesstier.puzzle.PuzzleEvent.Missed(puzzle.concept))
+            }
+        }.onFailure { logError("Falha ao registrar o quebra-cabeça da partida", it) }
     }
 
     // --- Análise dos lances: um trabalhador só, que preenche o que falta (lance novo, takeback, retomada, falha) ---
@@ -460,6 +486,7 @@ class TrainingFacade(
         lastSpokenPly = insight.ply
         // Selo só para lance novo: a análise de lances antigos (retomada) não conta uso de conceito de novo.
         awardBadge(insight)
+        if (insight.isPlayer) recordGamePuzzle(result)
         direct(insight, analysed = true)
     }
 
