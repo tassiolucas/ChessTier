@@ -1,8 +1,11 @@
 package app.chesstier.puzzle
 
+import kotlinx.serialization.Serializable
+
 private const val DAY_MS = 86_400_000L
 
 /** [stage] indexes [ReviewScheduler.INTERVAL_DAYS]: the wait that ends at [dueDay]. */
+@Serializable
 data class ReviewEntry(val puzzleId: String, val stage: Int, val dueDay: Long)
 
 /**

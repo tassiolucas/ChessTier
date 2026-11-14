@@ -122,6 +122,9 @@ class TrainingFacade(
     private val decisionTimeoutMs: Long = DECISION_TIMEOUT_MS,
     /** Banco de quebra-cabeças (#59), para contar o que o desbloqueio de um tema libera; vazio = sem contagem. */
     private val puzzleBank: app.chesstier.puzzle.PuzzleBank = app.chesstier.puzzle.PuzzleBank(emptyList()),
+    /** Banco carregado em segundo plano pelo app (#66); enquanto não termina vale [puzzleBank]. */
+    private val puzzleBankLoader: app.chesstier.puzzle.PuzzleBankLoader? = null,
+    private val time: app.chesstier.platform.TimeSource = app.chesstier.platform.SystemTimeSource,
 ) {
     private var director = CoachDirector(CoachPersonas.Lia.voice, random = random)
 
@@ -362,6 +365,37 @@ class TrainingFacade(
 
     /** Quebra-cabeças guardados das partidas, para o Treinar ler primeiro (#66). */
     suspend fun gamePuzzles(): List<app.chesstier.puzzle.GamePuzzle> = progress.gamePuzzles()
+
+    /** Puzzle being solved (training mode, never during a game); null = none. */
+    data class PuzzleRun(
+        val puzzleId: String,
+        val fen: String,
+        val concepts: Set<app.chesstier.insight.Concept>,
+        /** Opponent's scripted answer to the last correct move, for the screen to animate. */
+        val reply: app.chesstier.chess.Move?,
+        val mistakes: Int,
+        val hintsUsed: Int,
+        val hint: app.chesstier.puzzle.PuzzleHint?,
+        val solved: Boolean,
+    )
+
+    private val _puzzleRun = MutableStateFlow<PuzzleRun?>(null)
+    val puzzleRun: StateFlow<PuzzleRun?> = _puzzleRun
+
+    private val _puzzleTraining = MutableStateFlow(app.chesstier.puzzle.PuzzleTraining())
+    val puzzleTraining: StateFlow<app.chesstier.puzzle.PuzzleTraining> = _puzzleTraining
+
+    /** Starts the next puzzle of [concept] (a due review first). false = a game is on, or the bank has none left. */
+    suspend fun startPuzzle(concept: app.chesstier.insight.Concept): Boolean = false
+
+    /** Judges a move on the puzzle; null = no puzzle open. Solving it records rating and review right away. */
+    suspend fun puzzleMove(uci: String): app.chesstier.puzzle.PuzzleAttempt? = null
+
+    /** Next step of help for the current move; null = no puzzle or nothing left to show. */
+    fun puzzleHint(): app.chesstier.puzzle.PuzzleHint? = null
+
+    /** Leaves the puzzle; one not yet solved counts as failed (rating down, back in the review queue). */
+    suspend fun endPuzzle() {}
 
     /** Nome do motor de análise em uso (para log/diagnóstico). */
     val analysisEngineName: String get() = analysis.engineName

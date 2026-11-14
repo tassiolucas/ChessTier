@@ -34,6 +34,10 @@ interface ProgressRepository {
     /** Guarda o quebra-cabeça da partida; false se a mesma posição e solução já estavam guardadas (achar depois de perder atualiza). */
     suspend fun recordGamePuzzle(puzzle: app.chesstier.puzzle.GamePuzzle): Boolean = true
 
+    /** Agenda de revisão, rating de treino e puzzles resolvidos (#66); dado salvo antigo não tem e volta vazio. */
+    suspend fun getPuzzleTraining(): app.chesstier.puzzle.PuzzleTraining = app.chesstier.puzzle.PuzzleTraining()
+    suspend fun savePuzzleTraining(training: app.chesstier.puzzle.PuzzleTraining) {}
+
     /** Estatísticas por conceito/abertura entre partidas (#12). */
     suspend fun getStats(): app.chesstier.memory.PlayerStats = app.chesstier.memory.PlayerStats()
     suspend fun saveStats(stats: app.chesstier.memory.PlayerStats) {}
