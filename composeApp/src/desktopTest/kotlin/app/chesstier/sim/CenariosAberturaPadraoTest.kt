@@ -23,4 +23,19 @@ class CenariosAberturaPadraoTest {
         conferir("a coach nomeia a Italiana") { disse("Italiana") }
         conferir("a coach diz a ideia da abertura") { disse("bispo em c4") }
     }
+
+    /** Na integração (depende do #223): Rei Cavalo vem antes da Italiana e as duas são nomeadas. */
+    @Test
+    fun contraASarahNomeiaEDizAIdeiaDaItaliana() = simular("abertura-padrao-sarah", coach = "phael", momentoDeEnsino = true, oponente = oponente) {
+        abrirJogar()
+        facade.startGame(PlayerColor.WHITE, "sarah")
+        pausa(2_000)
+        tocar("e2e4"); esperar("e5") { lances.size == 2 }
+        tocar("g1f3"); esperar("Nc6") { lances.size == 4 }
+        tocar("f1c4"); esperar("Nf6") { lances.size == 6 }
+        pausa(1_500)
+        facade.coachFeed.value.reversed().forEach { nota("coach: $it") }
+        conferir("a coach nomeia a Italiana") { disse("Italiana") }
+        conferir("a coach diz a ideia da abertura") { disse("bispo em c4") }
+    }
 }
