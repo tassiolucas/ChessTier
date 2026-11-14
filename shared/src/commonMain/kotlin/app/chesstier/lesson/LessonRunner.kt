@@ -38,7 +38,8 @@ class LessonRunner private constructor(val lesson: Lesson, val stepIndex: Int, p
     }
 
     /** Practice runner for the current step; null when the current step is not a practice. */
-    fun practice(bank: PuzzleBank, rating: PuzzleRating, solved: Set<String>): LessonPractice? = TODO()
+    fun practice(bank: PuzzleBank, rating: PuzzleRating, solved: Set<String>): LessonPractice? =
+        (step as? LessonStep.Practice)?.let { LessonPractice(it, bank, rating, solved) }
 
     private fun advance() = LessonRunner(lesson, stepIndex + 1, 0)
 

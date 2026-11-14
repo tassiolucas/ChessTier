@@ -18,8 +18,8 @@ class LessonPracticeTest {
     private fun mv(uci: String) = checkNotNull(Move.fromUci(uci))
     private fun puzzle(id: String, rating: Int, vararg c: Concept) = Puzzle(id, fen, listOf("a1a8"), rating, c.toSet())
     private val bank = PuzzleBank(listOf(
-        puzzle("m1", 800, Concept.CHECKMATE), puzzle("m2", 900, Concept.CHECKMATE),
-        puzzle("m3", 1000, Concept.CHECKMATE), puzzle("f1", 800, Concept.FORK),
+        puzzle("m1", 1500, Concept.CHECKMATE), puzzle("m2", 1500, Concept.CHECKMATE),
+        puzzle("m3", 1500, Concept.CHECKMATE), puzzle("f1", 1500, Concept.FORK),
     ))
     private fun lesson(theme: String, count: Int) =
         Lesson("tatica-garfo", "Garfo", listOf(LessonStep.Practice(theme, count)))
