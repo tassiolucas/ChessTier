@@ -205,9 +205,7 @@
     <string name="match_menu_new_game">Nova partida</string>
     <string name="match_menu_tab_game">Partida</string>
     <string name="match_menu_tab_coach">Coach</string>
-    <string name="match_menu_tab_visual">Visual</string>
     <string name="match_menu_teach_title">Quando comentar meus erros</string>
-    <string name="match_menu_board_title">Tabuleiro e peças</string>
     <string name="match_menu_default_device">Chessnut Go</string>
     <string name="match_menu_coach_lines">Falas do coach</string>
     <string name="match_menu_lessons">Aulas</string>
