@@ -53,6 +53,23 @@ class OpeningIdeaWriterTest {
     }
 
     @Test
+    fun headWordNameOnlyMatchesTheFamilyWithTheSameHead() = runTest {
+        val w = OpeningIdeaWriter(base) {
+            OpeningIdeas.parse(
+                """{"families":[
+                {"family":"English Opening","white":"Brancas: c4 e flanco.","black":"Pretas: responder no centro.","breaks":"b","mistakes":"m"},
+                {"family":"Zukertort Opening","white":"Brancas: Cf3 flexível.","black":"Pretas: centro.","breaks":"b","mistakes":"m"}]}""",
+            )
+        }
+        // "Defesa" não é "Abertura": não casa, e não gasta a vez da família.
+        assertEquals("Isso é a Defesa Inglesa.", w.write(opening("Defesa Inglesa"), ctx))
+        assertEquals("Isso é a Defesa Zukertort.", w.write(opening("Defesa Zukertort"), ctx))
+        // Com a cabeça certa, ou sem cabeça, casa (e a vez ainda estava livre).
+        assertTrue(w.write(opening("Inglesa"), ctx)!!.contains("c4 e flanco"))
+        assertTrue(w.write(opening("Zukertort"), ctx)!!.contains("Cf3 flexível"))
+    }
+
+    @Test
     fun variationOfAKnownFamilyAlsoMatchesAndBlackPlayerGetsTheBlackPlan() = runTest {
         val text = writer().write(opening("Defesa Siciliana, Variante Najdorf", playerIsWhite = false), ctx)
         assertTrue(text!!.endsWith("Pretas: jogo no flanco da dama."), text)
