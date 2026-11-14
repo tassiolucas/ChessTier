@@ -70,6 +70,13 @@ class SpeechBudgetTest {
     }
 
     @Test
+    fun unknownFrequencyIdFallsBackToNormal() {
+        assertEquals(CoachFrequency.NORMAL, CoachFrequency.byId("zzz"))
+        assertEquals(CoachFrequency.NORMAL, CoachFrequency.byId(null))
+        assertEquals(CoachFrequency.MANY, CoachFrequency.byId("many"))
+    }
+
+    @Test
     fun blundersModeIsQuieterThanAlways() {
         val spoken = whySpeeches(TeachMode.BLUNDERS)
         assertTrue(spoken.isNotEmpty())

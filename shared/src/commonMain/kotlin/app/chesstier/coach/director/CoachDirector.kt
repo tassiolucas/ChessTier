@@ -274,7 +274,7 @@ class CoachDirector(
         // Ameaça do adversário sempre fala; o resto respeita a janela do modo e não repete a razão da fala anterior (#183).
         val opponentThreat = !i.isPlayer && first is app.chesstier.coach.explain.MoveExplanation.Threatens
         if (!opponentThreat) {
-            if (i.ply - lastWhyPly < teachMode.whyWindowPlies || first::class == lastWhyKind) return null
+            if (i.ply - lastWhyPly < teachMode.whyWindowPlies * frequency.percent / 100 || first::class == lastWhyKind) return null
             lastWhyPly = i.ply
             lastWhyKind = first::class
         }
