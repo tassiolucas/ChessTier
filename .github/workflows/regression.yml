@@ -1,0 +1,104 @@
+name: Regressivo
+
+# Suíte completa, incluindo testes de tela (screenshots), tour e cenários do simulador.
+# Disparo manual: Actions > Regressivo > Run workflow (ou `gh workflow run regression.yml`).
+# Agendado: só roda se a repository variable REGRESSION_SCHEDULE for "on".
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: "Number of parallel shards for the desktop suite (JSON array of indexes)"
+        default: "[0,1,2]"
+  schedule:
+    - cron: "0 5 * * 1" # Mondays 05:00 UTC
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regressivo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shared:
+    if: github.event_name != 'schedule' || vars.REGRESSION_SCHEDULE == 'on'
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-ci
+        with:
+          google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      - run: ./gradlew :shared:jvmTest --no-daemon --continue
+      - uses: ./.github/actions/report
+        if: always()
+        with:
+          name: regression-shared
+          always-upload: "true"
+
+  desktop:
+    if: github.event_name != 'schedule' || vars.REGRESSION_SCHEDULE == 'on'
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(inputs.shards || '[0,1,2]') }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-ci
+        with:
+          google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      # screenTests=all: logic + screens + tour + simulator, split in shards by test class.
+      - name: desktopTest completo (shard ${{ matrix.shard }})
+        run: >
+          ./gradlew :composeApp:desktopTest -PscreenTests=all
+          -PshardIndex=${{ matrix.shard }} -PshardCount=${{ strategy.job-total }}
+          --no-daemon --continue
+      - uses: ./.github/actions/report
+        if: always()
+        with:
+          name: regression-desktop-${{ matrix.shard }}
+          always-upload: "true"
+      - name: Screenshots
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v6
+        with:
+          name: screenshots-${{ matrix.shard }}
+          path: composeApp/build/screenshots/
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Galeria do tour
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v6
+        with:
+          name: tour-screenshots-${{ matrix.shard }}
+          path: composeApp/build/tour-screenshots/
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Simulador (linha do tempo, log e prints)
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v6
+        with:
+          name: simulador-${{ matrix.shard }}
+          path: composeApp/build/simulador/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  regressivo:
+    if: always() && (github.event_name != 'schedule' || vars.REGRESSION_SCHEDULE == 'on')
+    needs: [shared, desktop]
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 5
+    steps:
+      - name: Verificar jobs
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Resultados: $RESULTS"
+          for r in $RESULTS; do
+            [ "$r" = "success" ] || { echo "Algum job não passou"; exit 1; }
+          done

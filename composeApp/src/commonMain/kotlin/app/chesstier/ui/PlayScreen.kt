@@ -76,6 +76,7 @@ import app.chesstier.resources.match_menu_voice_on
 import app.chesstier.resources.match_new_black
 import app.chesstier.resources.match_new_white
 import app.chesstier.resources.match_viewing_history
+import app.chesstier.resources.match_challenge_notice
 import app.chesstier.ui.match.MatchContent
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -184,6 +185,9 @@ fun PlayScreen(
     val spoken = feed.firstOrNull()
     val bubble = when {
         !cursor.isLive -> stringResource(Res.string.match_viewing_history)
+        // Before the first move of a challenge or proof game: who, which level, and that the strength adapts.
+        opponentId != null && gameActive && moves.isEmpty() ->
+            stringResource(Res.string.match_challenge_notice, opponent.name, opponent.eloMin, opponent.eloMax)
         spoken != null -> spoken
         state.pose == MatchPose.Thinking -> stringResource(Res.string.match_bubble_thinking)
         else -> stringResource(Res.string.match_bubble_idle)
