@@ -126,6 +126,8 @@ class TrainingFacade(
     /** Banco carregado em segundo plano pelo app (#66); enquanto não termina vale [puzzleBank]. */
     private val puzzleBankLoader: app.chesstier.puzzle.PuzzleBankLoader? = null,
     private val time: app.chesstier.platform.TimeSource = app.chesstier.platform.SystemTimeSource,
+    /** Where lessons come from; tests inject their own. */
+    private val lessons: (String) -> app.chesstier.lesson.Lesson? = app.chesstier.lesson.LessonLibrary::find,
 ) {
     private var director = CoachDirector(CoachPersonas.Lia.voice, random = random)
 
@@ -464,6 +466,42 @@ class TrainingFacade(
         _puzzleTraining.value = after
         runCatching { progress.savePuzzleTraining(after) }.onFailure { logError("Falha ao salvar o treino de puzzles", it) }
     }
+
+    /** Lesson being played (training mode, never during a game); null = none. */
+    data class LessonState(
+        val lessonId: String,
+        val title: String,
+        val stepIndex: Int,
+        val stepCount: Int,
+        val step: app.chesstier.lesson.LessonStep?,
+        /** Hint for the wrong answer just given on an ask step; null = none yet. */
+        val hint: String?,
+        /** True once all hints were used: the expected move is now on screen. */
+        val revealed: Boolean,
+        val finished: Boolean,
+    )
+
+    private val _lesson = MutableStateFlow<LessonState?>(null)
+    val lesson: StateFlow<LessonState?> = _lesson
+
+    /** Puzzle of the current practice step; null when the step is not a practice. */
+    val lessonPuzzle: StateFlow<PuzzleRun?> = MutableStateFlow<PuzzleRun?>(null)
+
+    /** Starts lesson [id]. false = unknown id or a game is on. */
+    suspend fun startLesson(id: String): Boolean = false
+
+    /** Moves past an explain, show or practice step; an ask step waits for [lessonMove]. */
+    suspend fun lessonNext() {}
+
+    /** The player's answer on an ask step (screen or board, as UCI); null = not on an ask step. */
+    suspend fun lessonMove(uci: String): app.chesstier.lesson.AskResult? = null
+
+    suspend fun lessonPuzzleMove(uci: String): app.chesstier.puzzle.PuzzleAttempt? = null
+
+    fun lessonPuzzleHint(): app.chesstier.puzzle.PuzzleHint? = null
+
+    /** Leaves the lesson; an unfinished one marks nothing. */
+    fun endLesson() {}
 
     /** Nome do motor de análise em uso (para log/diagnóstico). */
     val analysisEngineName: String get() = analysis.engineName
