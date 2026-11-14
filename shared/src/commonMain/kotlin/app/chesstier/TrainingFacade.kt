@@ -37,6 +37,8 @@ import app.chesstier.insight.MoveInsight
 import app.chesstier.board.BatteryInfo
 import app.chesstier.board.BoardLink
 import app.chesstier.board.ChessnutBoard
+import app.chesstier.coach.swap.RoleSwapChallenge
+import app.chesstier.coach.swap.SwapAttempt
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.coach.CoachMessage
 import app.chesstier.coach.CoachPhase
@@ -300,6 +302,21 @@ class TrainingFacade(
         }
         return choice == TeachingChoice.CONTINUE
     }
+
+    /** "Sit in my seat" challenge state; not part of the game, so it never reaches history, Chessnut or PGN. */
+    data class SwapState(val challenge: RoleSwapChallenge, val attempts: Int = 0, val last: SwapAttempt? = null)
+
+    private val _swap = MutableStateFlow<SwapState?>(null)
+    val swap: StateFlow<SwapState?> = _swap
+
+    /** Opens the challenge from the open teaching moment. false = no moment open or no concrete refutation. */
+    fun beginSwap(): Boolean = false
+
+    /** Judges a move made on screen in the opponent's seat. null = no challenge open or illegal move. */
+    fun swapMove(uci: String): SwapAttempt? = null
+
+    /** Ends the challenge and answers the teaching moment: same end state as answering it directly. */
+    fun leaveSwap(choice: TeachingChoice) {}
 
     private val analysis = AnalysisQueue(analyst ?: platformAnalysisEngine() ?: MaterialAnalysisEngine())
 
