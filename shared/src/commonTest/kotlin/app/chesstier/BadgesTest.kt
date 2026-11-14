@@ -6,6 +6,7 @@ import app.chesstier.analysis.MoveQuality
 import app.chesstier.analysis.Side
 import app.chesstier.badge.BadgeEvent
 import app.chesstier.badge.BadgePolicy
+import app.chesstier.badge.BadgeThrottle
 import app.chesstier.badge.ConceptCatalog
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.chess.ChessGame
@@ -221,6 +222,74 @@ class FacadeBadgeTest {
         // Nenhum selo para os lances do oponente (plies pares).
         assertTrue(badges.all { it.ply % 2 == 1 }, "selos: $badges")
         job.cancel()
+    }
+
+    // Abertura de livro do jogador: e4 (ply 1), Cf3 (3), Bc4 (5), O-O (7). O oponente responde em ply par.
+    private val bookReplies = arrayOf("e7e5", "b8c6", "g8f6", "f8c5")
+    private val bookMoves = listOf("e2e4", "g1f3", "f1c4", "e1g1")
+
+    private suspend fun playBook(facade: TrainingFacade, count: Int) {
+        facade.startGame(PlayerColor.WHITE)
+        for (i in 0 until count) {
+            facade.simulateUci(bookMoves[i])
+            withContext(Dispatchers.Default) { withTimeout(15_000) { facade.insights.first { it.size == 2 * (i + 1) } } }
+        }
+        withContext(Dispatchers.Default) { delay(200) }
+    }
+
+    private fun routineIn(badges: List<BadgeEvent>) = badges.filter { ConceptCatalog.isRoutine(Concept.byId(it.conceptId)!!) }
+
+    @Test
+    fun routineSealsInTheBookOpeningRespectTheGapButFirstTimeAndTacticalOnesShow() = runTest {
+        val progress = InMemoryProgressRepository()
+        // Selos de rotina já ganhos: os comuns passam pelo limite; o de primeira vez (peça solta) segue livre.
+        ConceptCatalog.routine.forEach { progress.recordConceptUse(it.id) }
+        val facade = newFacade(ScriptedReplies(*bookReplies), progress)
+        val badges = mutableListOf<BadgeEvent>()
+        val job = async(Dispatchers.Default) { facade.badges.collect { badges += it } }
+        withContext(Dispatchers.Default) { delay(100) }
+        playBook(facade, 4)
+        job.cancel()
+        val routine = routineIn(badges)
+        assertTrue(routine.isNotEmpty(), "ao menos um selo de rotina: $badges")
+        assertTrue(routine.none { it.firstTime })
+        assertTrue(routine.zipWithNext().all { (a, b) -> b.ply - a.ply >= BadgeThrottle.DEFAULT_PLY_GAP }, "intervalo: $routine")
+        assertTrue(routine.size < 4, "o limite tem de suprimir algum selo: $routine")
+    }
+
+    @Test
+    fun routineSealFirstTimeAndTacticalSealAreNotThrottled() = runTest {
+        // Sem histórico: o 1º selo de cada rotina é "primeira vez" e passa mesmo colado nos outros.
+        val facade = newFacade(ScriptedReplies("f7f5", "e7e6"))
+        val badges = mutableListOf<BadgeEvent>()
+        val job = async(Dispatchers.Default) { facade.badges.collect { badges += it } }
+        withContext(Dispatchers.Default) { delay(100) }
+        facade.startGame(PlayerColor.WHITE)
+        facade.simulateUci("e2e4")
+        withContext(Dispatchers.Default) { withTimeout(15_000) { facade.insights.first { it.size == 2 } } }
+        facade.simulateUci("e4f5")
+        withContext(Dispatchers.Default) { withTimeout(15_000) { facade.insights.first { it.size == 4 } } }
+        withContext(Dispatchers.Default) { delay(200) }
+        job.cancel()
+        assertTrue(routineIn(badges).all { it.firstTime }, "selos: $badges")
+        assertTrue(routineIn(badges).isNotEmpty(), "selo de primeira vez de rotina: $badges")
+        assertTrue(badges.any { it.conceptId == "captures_hanging" }, "selo tático (peça solta): $badges")
+    }
+
+    @Test
+    fun aNewGameStartsWithAFreshGapEvenWhenItsFirstPlyIsNotBelowTheLastOne() = runTest {
+        val progress = InMemoryProgressRepository()
+        ConceptCatalog.routine.forEach { progress.recordConceptUse(it.id) }
+        val facade = newFacade(ScriptedReplies(*bookReplies, *bookReplies), progress)
+        val badges = mutableListOf<BadgeEvent>()
+        val job = async(Dispatchers.Default) { facade.badges.collect { badges += it } }
+        withContext(Dispatchers.Default) { delay(100) }
+        playBook(facade, 1) // termina com o último selo comum no ply 1
+        val firstGame = routineIn(badges).size
+        playBook(facade, 1) // partida nova: o selo no ply 1 não pode ser suprimido pelo ply 1 da anterior
+        job.cancel()
+        assertEquals(2 * firstGame, routineIn(badges).size, "selos: $badges")
+        assertTrue(firstGame >= 1)
     }
 
     @Test
