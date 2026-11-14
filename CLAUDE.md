@@ -37,6 +37,8 @@ Resumo do que ela cobre, para você saber quando abri-la:
 
 Build, instalação e teste no aparelho são feitos por mim; o Claude trabalha no código e eu devolvo logs/resultados.
 
+Processo da fábrica (fases, travas, QA, via rápida, regressivo por lote, aprovação do Tássio): ver a seção "Fábrica" do `AGENTS.md`.
+
 ## Fluxo de issues
 
 Board: `status:todo` → `status:doing` → `status:review` (ou `status:blocked` com comentário do motivo) → Done só quando 100% resolvido e testado.

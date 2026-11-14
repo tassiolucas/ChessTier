@@ -19,3 +19,17 @@
 
 - Dev roda só os testes da tarefa; a suíte completa é do CI (`testes` agrega `shared`, `compose-unit`, `apk`).
 - Testes de tela (`*ScreenshotTest`, `*TourTest`, pacote `sim`) saem do PR e rodam no workflow `regression.yml` (manual/agendado). Detalhes em `CLAUDE.md`.
+
+## Fábrica (processo aprovado pelo Tássio)
+
+1. Plano na issue com fases; cada fase declara modelo, esforço e arquivos que toca; uma fase por sessão; ~8 fases no máximo por entrega.
+2. Teste antes do código; em correção, reproduzir o defeito antes de consertar.
+3. Fase travada (3 commits vermelhos, ou a mesma falha em 2 seguidos): para; um ajudante resume os fatos e um modelo forte lê só o resumo e devolve causa e direção.
+4. QA não corrige: relata ✅/❌ e "o que atrapalhou"; teste novo cobre só o que falhou ou foi afetado; achado de baixa severidade vira issue e não volta ao teste; até 5 ciclos.
+5. Esforço alto por risco (dados, segurança, CI, permissões, publicação, mais de 5 fases), não por tamanho.
+6. Decisão de produto vira issue com pergunta de múltipla escolha, e a fila segue.
+7. Via rápida, sem fila: ajuste pequeno de processo ou doc (até 80 linhas).
+8. CI de PR: meta verde em até 10 min; falha de infraestrutura refaz sozinha até 3 vezes; execução parada há 15 min é travada.
+9. Medir pela mediana por tipo de sessão.
+10. Regressivo completo (com telas) a cada lote de ~20 tarefas, ajustado pela complexidade.
+11. PR que depende do Tássio traz a seção "Aprovação do Tássio (validação manual)" com checkbox próprio; o gestor só mergeia com ela marcada.
