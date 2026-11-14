@@ -46,6 +46,8 @@ fun ChessTierApp(
     onConnectBoard: (() -> Unit)? = null,
     initialStack: BackStack = BackStack(),
     introEnabled: Boolean = true,
+    /** Seal already showing when the match opens; only used to capture the seal in simulator prints. */
+    initialBadge: app.chesstier.badge.BadgeEvent? = null,
 ) {
     var stack by rememberSaveable(stateSaver = BackStackSaver) { mutableStateOf(initialStack) }
     var introDismissed by rememberSaveable { mutableStateOf(!introEnabled) }
@@ -115,6 +117,7 @@ fun ChessTierApp(
                                 onBack = goBack,
                                 onOpenLessons = { stack = stack.push(Destination.Lessons) },
                                 opponentId = destination.opponentId,
+                                initialBadge = initialBadge,
                             )
                             is Destination.Intro -> {
                                 val opponent = Roster.byId(destination.opponentId)

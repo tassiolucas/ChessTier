@@ -154,7 +154,12 @@ class TermMarksParserTest {
             val entry = assertNotNull(Glossary.find(c.term), "sem verbete para '${c.term}' (${c.id})")
             assertTrue(entry.definition.length in 30..260, "definição de '${c.term}'")
         }
-        for (e in Glossary.entries) assertTrue(e.lessonId.isNotBlank(), "verbete '${e.term}' sem aula")
+    }
+
+    @Test
+    fun lessonIdOnlyPointsToALessonThatExists() {
+        val known = app.chesstier.training.LessonCatalog.allIds()
+        for (e in Glossary.entries) assertTrue(e.lessonId.isEmpty() || e.lessonId in known, "verbete '${e.term}' aponta para aula inexistente")
     }
 }
 

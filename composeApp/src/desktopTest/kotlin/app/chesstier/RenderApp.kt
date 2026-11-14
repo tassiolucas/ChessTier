@@ -21,15 +21,15 @@ import java.io.File
  * Usado pelas capturas de tela e pelo simulador de partidas. Com [chessnut], o print ganha à direita o painel
  * do Chessnut simulado (peças físicas, LEDs e conexão).
  */
-fun renderApp(facade: TrainingFacade, stack: BackStack, file: File, intro: Boolean = false, chessnut: SimulatedChessnutBoard? = null) {
+fun renderApp(facade: TrainingFacade, stack: BackStack, file: File, intro: Boolean = false, chessnut: SimulatedChessnutBoard? = null, selo: app.chesstier.badge.BadgeEvent? = null) {
     val density = 2.5f
     val largura = 412 + if (chessnut != null) LARGURA_PAINEL_CHESSNUT.value.toInt() else 0
     val scene = ImageComposeScene(width = (largura * density).toInt(), height = (892 * density).toInt(), density = Density(density)) {
         if (chessnut == null) {
-            ChessTierApp(facade, initialStack = stack, introEnabled = intro)
+            ChessTierApp(facade, initialStack = stack, introEnabled = intro, initialBadge = selo)
         } else {
             Row {
-                Box(Modifier.width(412.dp)) { ChessTierApp(facade, initialStack = stack, introEnabled = intro) }
+                Box(Modifier.width(412.dp)) { ChessTierApp(facade, initialStack = stack, introEnabled = intro, initialBadge = selo) }
                 PainelChessnut(chessnut, Modifier.width(LARGURA_PAINEL_CHESSNUT))
             }
         }

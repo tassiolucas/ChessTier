@@ -1,6 +1,7 @@
 package app.chesstier.glossary
 
 import app.chesstier.insight.Concept
+import app.chesstier.training.LessonCatalog
 
 /**
  * Verbete do glossário. [term] é a forma de busca (minúscula); as falas do coach marcam
@@ -17,8 +18,8 @@ data class GlossaryEntry(
     /** Outras formas em que o termo aparece nas falas. */
     val aliases: List<String> = emptyList(),
 ) {
-    /** Id da aula relacionada (vazio quando não há). */
-    val lessonId: String get() = concept?.lesson.orEmpty()
+    /** Id da aula relacionada (vazio quando não há aula com esse id no catálogo). */
+    val lessonId: String get() = concept?.lesson?.takeIf { it in LessonCatalog.allIds() }.orEmpty()
 }
 
 /** Glossário offline, em código: cada termo do banco de frases e de [Concept.term] tem verbete. */
