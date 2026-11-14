@@ -131,6 +131,7 @@ fun PlayScreen(
     LaunchedEffect(moves.size) { storedCursor = cursor }
     LaunchedEffect(facade) {
         while (true) {
+            facade.checkFlag()
             whiteMs = facade.remainingMs(PlayerColor.WHITE) ?: DEFAULT_CLOCK_MS
             blackMs = facade.remainingMs(PlayerColor.BLACK) ?: DEFAULT_CLOCK_MS
             delay(CLOCK_POLL_MS)
