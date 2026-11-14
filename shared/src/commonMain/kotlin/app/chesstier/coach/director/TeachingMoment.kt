@@ -16,10 +16,11 @@ data class BoardArrow(val from: String, val to: String, val style: ArrowStyle)
 enum class TeachingChoice { CONTINUE, TAKEBACK }
 
 /** Quando mostrar o momento de ensino (configuração do jogador). */
-enum class TeachMode(val id: String, val label: String) {
-    ALWAYS("always", "Sempre"),
-    BLUNDERS("blunders", "Só erros graves"),
-    NEVER("never", "Nunca");
+enum class TeachMode(val id: String, val label: String, val whyWindowPlies: Int) {
+    // whyWindowPlies: meios-lances entre duas falas do porquê de lance bom (6 = 1 a cada 3 lances); erro e ameaça do adversário ignoram.
+    ALWAYS("always", "Sempre", 6),
+    BLUNDERS("blunders", "Só erros graves", 12),
+    NEVER("never", "Nunca", 12);
 
     companion object {
         fun byId(id: String?): TeachMode = entries.firstOrNull { it.id == id } ?: ALWAYS

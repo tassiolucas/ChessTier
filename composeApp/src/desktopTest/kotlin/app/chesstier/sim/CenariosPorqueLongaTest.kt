@@ -47,6 +47,13 @@ class CenariosPorqueLongaTest {
         conferir("nenhuma fala do porquê usa 'para <casa>' como descrição") {
             facade.coachFeed.value.none { Regex("""\blance d[oa]s? \w+ para [a-h][1-8]\b""").containsMatchIn(it) }
         }
+        conferir("teto de falas do porquê: no máximo 1 a cada 3 lances do jogador (#183)") {
+            falas.count { it.intent == Intent.EXPLAIN_WHY && it.insight?.isPlayer == true } <= meus.size / 3 + 1
+        }
+        conferir("a mesma razão não se repete em falas seguidas do porquê (#183)") {
+            falas.filter { it.intent == Intent.EXPLAIN_WHY && it.insight?.isPlayer == true }
+                .map { it.why?.let { w -> w::class } }.zipWithNext().none { (a, b) -> a != null && a == b }
+        }
         print("porque-partida-longa")
     }
 }

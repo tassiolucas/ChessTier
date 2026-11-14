@@ -143,7 +143,10 @@ class TrainingFacade(
     }
 
     private fun newDirector() {
-        director = CoachDirector(CoachPersonas.byId(_profile.value.coachId).voice, random = random).also { it.setMemory(memory) }
+        director = CoachDirector(CoachPersonas.byId(_profile.value.coachId).voice, random = random).also {
+            it.setMemory(memory)
+            it.teachMode = TeachMode.byId(_profile.value.teachMode)
+        }
     }
 
     /**
@@ -258,6 +261,7 @@ class TrainingFacade(
         val updated = _profile.value.copy(teachMode = mode.id)
         progress.saveProfile(updated)
         _profile.value = updated
+        director.teachMode = mode
     }
 
     private fun teachAllowed(spec: UtteranceSpec): Boolean = when (TeachMode.byId(_profile.value.teachMode)) {
