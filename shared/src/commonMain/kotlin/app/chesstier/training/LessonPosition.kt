@@ -21,7 +21,7 @@ data class LessonPosition(val fen: String, val answers: Set<Move>) {
 
 /**
  * A position being played. Immutable: [attempt] returns the next state. A wrong move leaves the board untouched and
- * counts; after [HINT_AFTER] wrong moves the answer is hinted. Promotions are always to a queen.
+ * counts; after [HINT_AFTER] wrong moves the answer is hinted. A promotion counts only as the exact piece chosen.
  */
 class PositionDrill private constructor(
     val position: LessonPosition,
@@ -45,10 +45,12 @@ class PositionDrill private constructor(
     fun targetsFrom(square: String): Set<String> =
         if (!canPick(square)) emptySet() else game.legalMoves().filter { it.from == square }.map { it.to }.toSet()
 
-    fun attempt(from: String, to: String): PositionDrill {
+    /** The pieces to choose from when from->to is a promotion; empty otherwise. */
+    fun promotionChoices(from: String, to: String): List<Char> = game.promotionChoices(from, to)
+
+    fun attempt(from: String, to: String, promotion: Char? = null): PositionDrill {
         if (solved) return this
-        val candidates = game.legalMoves().filter { it.from == from && it.to == to }
-        val move = candidates.firstOrNull { it.promotion == 'q' } ?: candidates.firstOrNull() ?: return this
+        val move = game.legalMoves().firstOrNull { it.from == from && it.to == to && it.promotion == promotion } ?: return this
         if (move !in position.answers) return PositionDrill(position, game, wrongAttempts + 1, solved = false)
         val after = game.copy().also { it.applyMove(move) }
         return PositionDrill(position, after, wrongAttempts, solved = true)
