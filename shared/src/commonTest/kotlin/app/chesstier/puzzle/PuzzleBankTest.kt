@@ -73,4 +73,11 @@ class PuzzleBankTest {
             }
         }
     }
+
+    @Test fun parseAcceptsCrlfAndTrailingBlankLines() {
+        val tsv = listOf(row("a", 1000, "fork"), row("b", 1100, "pin")).joinToString("\r\n") + "\r\n\r\n"
+        val bank = PuzzleBank.parse(tsv)
+        assertEquals(listOf("a", "b"), bank.puzzles.map { it.id })
+        assertEquals(setOf(Concept.PIN), bank.puzzles[1].concepts)
+    }
 }
