@@ -187,6 +187,7 @@
     <string name="match_portrait_placeholder">%1$s</string>
     <string name="match_pose_thinking">pensando</string>
     <string name="match_bubble_idle">Sua vez.</string>
+    <string name="match_challenge_notice">Desafio contra %1$s · nível %2$d–%3$d · a força se ajusta conforme a partida. Vença para conquistar o andar.</string>
     <string name="match_bubble_thinking">Hmm…</string>
     <string name="match_viewing_history">Revendo a partida. Volte ao último lance para jogar.</string>
     <string name="match_new_white">Nova de brancas</string>
