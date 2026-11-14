@@ -36,6 +36,6 @@ class ThreatFinderTest {
     }
 
     @Test fun defendedPieceIsNotAThreat() = runTest {
-        assertNull(finder.threatAfter("6k1/8/8/1p6/2R5/3B4/8/6K1 w - - 0 1"))
+        assertNull(finder.threatAfter("6k1/1b6/8/8/4P3/3B4/8/6K1 w - - 0 1"))
     }
 }
