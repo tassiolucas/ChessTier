@@ -135,6 +135,16 @@ class LocalProgressRepository(
         changed
     }
 
+    private var puzzleTraining: app.chesstier.puzzle.PuzzleTraining =
+        load(KEY_PUZZLE_TRAINING, app.chesstier.puzzle.PuzzleTraining.serializer()) ?: app.chesstier.puzzle.PuzzleTraining()
+
+    override suspend fun getPuzzleTraining(): app.chesstier.puzzle.PuzzleTraining = mutex.withLock { puzzleTraining }
+
+    override suspend fun savePuzzleTraining(training: app.chesstier.puzzle.PuzzleTraining) = mutex.withLock {
+        puzzleTraining = training
+        store.putString(KEY_PUZZLE_TRAINING, json.encodeToString(app.chesstier.puzzle.PuzzleTraining.serializer(), training))
+    }
+
     private var stats: app.chesstier.memory.PlayerStats =
         load(KEY_STATS, app.chesstier.memory.PlayerStats.serializer()) ?: app.chesstier.memory.PlayerStats()
 
@@ -201,6 +211,7 @@ class LocalProgressRepository(
         const val KEY_NOTES = "notes.v1"
         const val KEY_CONCEPTS = "concepts.v1"
         const val KEY_PUZZLES = "game-puzzles.v1"
+        const val KEY_PUZZLE_TRAINING = "puzzle-training.v1"
         const val KEY_STATS = "stats.v1"
         const val KEY_KNOWLEDGE = "knowledge.v1"
         const val KEY_JOURNEY = "journey.v1"
