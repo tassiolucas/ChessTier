@@ -206,9 +206,9 @@
     <string name="match_menu_tab_coach">Coach</string>
     <string name="match_menu_teach_title">Quando comentar meus erros</string>
     <string name="match_menu_default_device">Chessnut Go</string>
-    <string name="match_menu_coach_lines">Falas do coach</string>
+    <string name="match_menu_coach_lines">Falas %1$s</string>
     <string name="match_menu_lessons">Aulas</string>
-    <string name="match_coach_history_title">Falas do coach</string>
+    <string name="match_coach_history_title">Falas %1$s</string>
     <string name="match_teach_always">Sempre</string>
     <string name="match_teach_blunders">Só erros graves</string>
     <string name="match_teach_never">Nunca</string>
