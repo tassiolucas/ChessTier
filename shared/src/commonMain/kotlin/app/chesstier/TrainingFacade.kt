@@ -298,6 +298,7 @@ class TrainingFacade(
             answer.await()
         } finally {
             _teaching.value = null
+            _swap.value = null
             teachingAnswer = null
         }
         return choice == TeachingChoice.CONTINUE
@@ -309,14 +310,31 @@ class TrainingFacade(
     private val _swap = MutableStateFlow<SwapState?>(null)
     val swap: StateFlow<SwapState?> = _swap
 
-    /** Opens the challenge from the open teaching moment. false = no moment open or no concrete refutation. */
-    fun beginSwap(): Boolean = false
+    /**
+     * Opens the challenge from the open teaching moment. false = no moment open or no concrete refutation.
+     * The physical board is not touched beyond turning its LEDs off: the move is made on screen.
+     */
+    suspend fun beginSwap(): Boolean {
+        if (_teaching.value == null) return false
+        val ply = movesUci.value.size
+        val challenge = _analyses.value.lastOrNull { it.ply == ply }?.let { RoleSwapChallenge.from(it) } ?: return false
+        _swap.value = SwapState(challenge)
+        loop?.showSquares(emptySet())
+        return true
+    }
 
     /** Judges a move made on screen in the opponent's seat. null = no challenge open or illegal move. */
-    fun swapMove(uci: String): SwapAttempt? = null
+    fun swapMove(uci: String): SwapAttempt? {
+        val state = _swap.value ?: return null
+        val move = app.chesstier.chess.Move.fromUci(uci) ?: return null
+        if (!ChessGame.fromFen(state.challenge.fen).isLegal(move)) return null
+        val result = state.challenge.attempt(move)
+        _swap.value = state.copy(attempts = state.attempts + 1, last = result)
+        return result
+    }
 
     /** Ends the challenge and answers the teaching moment: same end state as answering it directly. */
-    fun leaveSwap(choice: TeachingChoice) {}
+    fun leaveSwap(choice: TeachingChoice) = resolveTeaching(choice)
 
     private val analysis = AnalysisQueue(analyst ?: platformAnalysisEngine() ?: MaterialAnalysisEngine())
 

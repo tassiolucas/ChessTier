@@ -138,4 +138,16 @@ class SwapChallengeFacadeTest {
             assertNull(rig.facade.swapMove("c8g4"))
         }
     }
+
+    @Test
+    fun answeringTheMomentDirectlyAlsoClosesTheChallenge() = runTest {
+        val rig = Rig()
+        kotlinx.coroutines.coroutineScope {
+            val play = openMoment(rig)
+            assertTrue(rig.facade.beginSwap())
+            rig.facade.resolveTeaching(TeachingChoice.CONTINUE)
+            real { play.await() }
+            assertNull(rig.facade.swap.value)
+        }
+    }
 }
