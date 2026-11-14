@@ -87,6 +87,8 @@ class SpeechBudgetTest {
         val d = director(TeachMode.BLUNDERS)
         d.onMove(insight(1, improves, concept = Concept.DEVELOPS_MINOR))
         val spec = d.onMove(insight(3, MoveExplanation.BetterWas(MoveRef(PieceType.KNIGHT, "g1", "f3"), Concept.DEVELOPS_MINOR), quality = MoveQuality.BLUNDER))
-        assertTrue(spec != null, "erro grave sempre fala")
+        assertEquals(3, spec?.insight?.ply, "a fala é sobre o erro do jogador: $spec")
+        assertEquals(Intent.EXPLAIN_WHY, spec?.intent)
+        assertEquals(MoveExplanation.BetterWas(MoveRef(PieceType.KNIGHT, "g1", "f3"), Concept.DEVELOPS_MINOR), spec?.why, "diz o que era melhor: $spec")
     }
 }
