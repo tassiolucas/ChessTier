@@ -85,7 +85,7 @@ class HomeHubActions(
     val onMenu: () -> Unit,
     val onContinueTraining: () -> Unit,
     val onChallenge: () -> Unit,
-    val onTrainings: () -> Unit,
+    val onTrainings: (opponentId: String) -> Unit,
     val onReviewGames: () -> Unit,
 )
 
@@ -95,7 +95,8 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
     val profile by facade.profile.collectAsState()
     val journey by facade.journey.collectAsState()
     val games by facade.recentGames.collectAsState()
-    val state = remember(profile, journey, games) { HomeUiState.from(profile, journey, games.firstOrNull()) }
+    val positions by facade.lessonPositions.collectAsState()
+    val state = remember(profile, journey, games, positions) { HomeUiState.from(profile, journey, games.firstOrNull(), positions) }
     HomeHubContent(state, actions, modifier)
 }
 
@@ -232,7 +233,7 @@ private fun LinkList(state: HomeUiState, actions: HomeHubActions) {
     val colors = ChessTier.colors
     Column {
         Box(Modifier.fillMaxWidth().height(HAIRLINE_WIDTH).background(colors.ink))
-        LinkRow(stringResource(Res.string.home_trainings_title), trainingsSubtitle(state), actions.onTrainings)
+        LinkRow(stringResource(Res.string.home_trainings_title), trainingsSubtitle(state)) { actions.onTrainings(state.trainings.resumeOpponentId) }
         state.lastGame.let { last ->
             LinkRow(
                 stringResource(Res.string.home_review_title),

@@ -4,6 +4,7 @@ import app.chesstier.data.GameRecord
 import app.chesstier.data.PlayerProfile
 import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.JourneyProgress
+import app.chesstier.training.LessonPositions
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -29,7 +30,7 @@ class HomeUiStateTest {
         assertEquals(0, state.earnedCount)
         assertEquals(BadgeSlot.InPlay, state.badges[0])
         assertTrue(state.badges.drop(1).all { it == BadgeSlot.Locked })
-        assertEquals(TrainingsSummary(listOf("Sarah"), inProgress = 0), state.trainings)
+        assertEquals(TrainingsSummary(listOf("Sarah"), inProgress = 0, resumeOpponentId = "sarah"), state.trainings)
     }
 
     @Test
@@ -46,7 +47,7 @@ class HomeUiStateTest {
         assertEquals(BadgeSlot.Earned("sarah"), state.badges[0])
         assertEquals(BadgeSlot.InPlay, state.badges[1])
         assertEquals(12, state.badges.size)
-        assertEquals(TrainingsSummary(listOf("Sarah", "Raffi"), inProgress = 1), state.trainings)
+        assertEquals(TrainingsSummary(listOf("Sarah", "Raffi"), inProgress = 0, resumeOpponentId = "raffi"), state.trainings)
     }
 
     @Test
@@ -104,5 +105,28 @@ class HomeUiStateTest {
         assertEquals(0, HomeUiState.fullMoves(""))
         assertEquals(0, HomeUiState.fullMoves("[Result \"*\"]\n\n*"))
         assertEquals(1, HomeUiState.fullMoves("1. e4 *"))
+    }
+
+    @Test
+    fun `lesson in progress only when a position was finished and the lesson is not done`() {
+        val none = HomeUiState.from(profile, floorTwoLesson3, null, LessonPositions())
+        assertEquals(0, none.trainings.inProgress)
+        val started = HomeUiState.from(profile, floorTwoLesson3, null, LessonPositions(mapOf("raffi_3" to 1)))
+        assertEquals(1, started.trainings.inProgress)
+        assertEquals("raffi", started.trainings.resumeOpponentId)
+    }
+
+    @Test
+    fun `positions of a finished lesson do not count as in progress`() {
+        val oldLesson = HomeUiState.from(profile, floorTwoLesson3, null, LessonPositions(mapOf("raffi_1" to 3, "sarah_2" to 2)))
+        assertEquals(0, oldLesson.trainings.inProgress)
+    }
+
+    @Test
+    fun `resume goes to the current floor opponent, with or without a lesson under way`() {
+        val j = journey(FloorProgress.Won, FloorProgress.Training(1))
+        assertEquals("raffi", HomeUiState.from(profile, j, null).trainings.resumeOpponentId)
+        val started = HomeUiState.from(profile, j, null, LessonPositions(mapOf("raffi_2" to 1)))
+        assertEquals("raffi", started.trainings.resumeOpponentId)
     }
 }
