@@ -38,7 +38,9 @@ fun renderApp(facade: TrainingFacade, stack: BackStack, file: File, intro: Boole
         var image = scene.render(0)
         // Fontes e vetores carregam de forma assíncrona: renderiza alguns quadros. Cada quadro é memória nativa
         // (Skia, fora do heap): fecha o anterior, senão o processo de teste cresce ~16 MB por quadro.
-        for (frame in 1..40) {
+        // Com selo, menos quadros: o `delay` do selo corre em tempo real (1,8 s) e 40 quadros levam mais que isso,
+        // então o print pegava o selo já apagado.
+        for (frame in 1..(if (selo != null) QUADROS_COM_SELO else 40)) {
             Thread.sleep(50)
             val next = scene.render(frame * 50_000_000L)
             image.close()
@@ -55,6 +57,9 @@ fun renderApp(facade: TrainingFacade, stack: BackStack, file: File, intro: Boole
         scene.close()
     }
 }
+
+/** 16 quadros de 50 ms (~0,8 s reais): o selo de primeira vez fica 2,2 s e está opaco a partir de 0,14 s. */
+private const val QUADROS_COM_SELO = 16
 
 /** Stack with the current match open as a full screen (the provisional entry from Início). */
 val MatchStack: BackStack = BackStack().push(Destination.Match())
