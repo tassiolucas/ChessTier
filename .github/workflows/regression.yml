@@ -91,7 +91,7 @@ jobs:
   regressivo:
     if: always() && (github.event_name != 'schedule' || vars.REGRESSION_SCHEDULE == 'on')
     needs: [shared, desktop]
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 5
     steps:
       - name: Verificar jobs
