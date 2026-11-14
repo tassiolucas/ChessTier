@@ -156,6 +156,27 @@ class FacadeSessionTest {
     }
 
     @Test
+    fun secondResumeKeepsTheOpponentSoTheFloorClockSurvives() = runTest {
+        val store = InMemoryKeyValueStore()
+        val first = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = QueueEngine("e7e5"), sessions = SessionRepository(store))
+        first.startGame(PlayerColor.WHITE, "sarah")
+        first.simulateUci("e2e4")
+        assertEquals("sarah", assertNotNull(SessionRepository(store).load()).opponentId)
+
+        val second = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = QueueEngine("b8c6"), sessions = SessionRepository(store))
+        second.restoreLastSession()
+        second.simulateUci("g1f3")
+        // andar 1: relogio crescente; a 2a retomada nao pode cair no 10+0 regressivo
+        assertEquals("sarah", assertNotNull(SessionRepository(store).load()).opponentId)
+
+        val third = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = QueueEngine("g8f6"), sessions = SessionRepository(store))
+        third.restoreLastSession()
+        assertTrue(third.gameActive.value)
+        third.simulateUci("f1c4")
+        assertEquals("sarah", assertNotNull(SessionRepository(store).load()).opponentId)
+    }
+
+    @Test
     fun newGameDiscardsTheSavedSession() = runTest {
         val store = InMemoryKeyValueStore()
         val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = QueueEngine("e7e5"), sessions = SessionRepository(store))
