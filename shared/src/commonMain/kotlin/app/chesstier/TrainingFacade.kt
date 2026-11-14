@@ -1317,11 +1317,26 @@ class TrainingFacade(
         board.disconnect()
     }
 
+    private suspend fun dropLiveGameFromScreen() {
+        val gl = loop ?: return
+        gl.close()
+        loop = null
+        teachingAnswer?.complete(TeachingChoice.CONTINUE)
+        _gameActive.value = false
+        _moves.value = emptyList()
+        movesUci.value = emptyList()
+        _highlight.value = null
+        _fen.value = ChessGame.STARTING_FEN
+    }
+
     /** [opponentId] is the journey opponent (Roster id) of this game; null or an unknown id means a free game. */
     suspend fun startGame(userColor: PlayerColor, opponentId: String? = null) = boardSwitch.withLock {
         val raw = board.lastPlacement.value
         if (physicalReady && raw != null && detectStartingOrientation(raw) == null) {
             // Com o Chessnut fora da posição inicial a partida não começa: os LEDs mostram o que arrumar.
+            // A guia toma o ouvinte do tabuleiro: a partida em andamento é encerrada na tela, não fica viva e surda.
+            // A sessão salva só é trocada quando a nova partida começa.
+            dropLiveGameFromScreen()
             guideToStartingPosition(intro = "Antes de começar,")
             return@withLock
         }
