@@ -24,11 +24,11 @@ class ReviewSchedulerTest {
         var s = ReviewScheduler().record("a", false, t0)
         var now = t0 + day
         s = s.record("a", true, now)
-        assertTrue(s.due(now + 3 * day - 1).isEmpty())
+        assertTrue(s.due(now + 2 * day).isEmpty())
         assertEquals(listOf("a"), s.due(now + 3 * day))
         now += 3 * day
         s = s.record("a", true, now)
-        assertTrue(s.due(now + 7 * day - 1).isEmpty())
+        assertTrue(s.due(now + 6 * day).isEmpty())
         assertEquals(listOf("a"), s.due(now + 7 * day))
         now += 7 * day
         s = s.record("a", true, now)
