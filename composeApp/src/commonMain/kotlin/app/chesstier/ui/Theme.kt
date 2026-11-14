@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.chesstier.resources.Res
 import app.chesstier.resources.archivo_condensed
@@ -103,6 +104,8 @@ private fun newsreaderFamily(): FontFamily = FontFamily(
     Font(Res.font.newsreader_regular, FontWeight.Normal, FontStyle.Normal),
     Font(Res.font.newsreader_regular_italic, FontWeight.Normal, FontStyle.Italic),
     Font(Res.font.newsreader_semibold, FontWeight.SemiBold, FontStyle.Normal),
+    // No Medium (500) file is bundled yet; the closest bundled face stands in until the asset lands.
+    Font(Res.font.newsreader_semibold, FontWeight.Medium, FontStyle.Normal),
 )
 
 @Composable
@@ -110,7 +113,7 @@ private fun archivoFamily(): FontFamily = FontFamily(Font(Res.font.archivo_semib
 
 /** Archivo at 75% width, used by the plate. */
 @Composable
-private fun archivoCondensedFamily(): FontFamily = FontFamily(Font(Res.font.archivo_condensed, FontWeight.Medium))
+private fun archivoCondensedFamily(): FontFamily = FontFamily(Font(Res.font.archivo_condensed, FontWeight.Bold))
 
 @Composable
 private fun rememberChessTierType(): ChessTierType {
@@ -119,13 +122,13 @@ private fun rememberChessTierType(): ChessTierType {
     val condensed = archivoCondensedFamily()
     return remember(serif, sans, condensed) {
         ChessTierType(
-            characterName = TextStyle(fontFamily = serif, fontWeight = FontWeight.SemiBold, fontSize = 54.sp, lineHeight = 56.sp),
+            characterName = TextStyle(fontFamily = serif, fontWeight = FontWeight.Medium, fontSize = 54.sp, lineHeight = (54 * 0.9f).sp),
             speech = TextStyle(fontFamily = serif, fontWeight = FontWeight.Normal, fontSize = 18.sp, lineHeight = 26.sp),
             plate = TextStyle(
                 fontFamily = condensed,
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.Bold,
                 fontSize = 12.sp,
-                letterSpacing = 1.8.sp,
+                letterSpacing = 0.18.em,
             ),
             action = TextStyle(fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 16.sp),
         )
@@ -190,7 +193,7 @@ val HAIRLINE_WIDTH = 2.dp
 fun Modifier.hairline(color: Color, width: Dp = HAIRLINE_WIDTH): Modifier = border(width, color, RectangleShape)
 
 /** Hard, un-blurred shadow offset down-right. Reserved for achievement moments. */
-fun Modifier.flatShadow(color: Color, offset: Dp = 4.dp): Modifier = drawBehind {
+fun Modifier.flatShadow(color: Color, offset: Dp = 5.dp): Modifier = drawBehind {
     val o = offset.toPx()
     drawRect(color, topLeft = Offset(o, o), size = size)
 }
