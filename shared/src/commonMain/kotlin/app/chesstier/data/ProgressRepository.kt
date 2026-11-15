@@ -149,7 +149,7 @@ class LocalProgressRepository(
         store.putString(KEY_PUZZLE_TRAINING, json.encodeToString(app.chesstier.puzzle.PuzzleTraining.serializer(), training))
     }
 
-    /** "lessons.v1" wins; a save with only the old "trail.v1" is migrated to Sarah's lessons; anything else starts fresh. */
+    /** "tutor-lessons.v1" wins ("lessons.v1" belongs to LessonPositions); a save with only the old "trail.v1" is migrated to Sarah's lessons; anything else starts fresh. */
     private var lessons: app.chesstier.lessons.LessonsProgress =
         app.chesstier.lessons.LessonsProgress.restore(store.getString(KEY_LESSONS_PROGRESS), store.getString(KEY_TRAIL))
 
@@ -232,7 +232,7 @@ class LocalProgressRepository(
         const val KEY_JOURNEY = "journey.v1"
         const val KEY_LESSONS = "lessons.v1"
         const val KEY_TRAIL = "trail.v1"
-        const val KEY_LESSONS_PROGRESS = "lessons.v1"
+        const val KEY_LESSONS_PROGRESS = "tutor-lessons.v1"
     }
 }
 

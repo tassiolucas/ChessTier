@@ -4,7 +4,7 @@ import app.chesstier.journey.Roster
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-/** Lesson progress of every tutor, keyed by tutor id (the saved shape of "lessons.v1"). */
+/** Lesson progress of every tutor, keyed by tutor id (the saved shape of "tutor-lessons.v1"). */
 @Serializable
 data class LessonsProgress(val byTutor: Map<String, LessonProgress> = emptyMap()) {
     fun of(tutorId: String): LessonProgress = byTutor[tutorId] ?: LessonProgress()
@@ -18,7 +18,7 @@ data class LessonsProgress(val byTutor: Map<String, LessonProgress> = emptyMap()
         /** Progress saved as "trail.v1" belonged to Sarah, the only tutor with a trail. */
         fun fromLegacy(legacy: LessonProgress): LessonsProgress = LessonsProgress().with(SARAH_ID, legacy)
 
-        /** Boundary: [current] ("lessons.v1") wins, else [legacy] ("trail.v1"); unreadable or invalid JSON starts fresh. */
+        /** Boundary: [current] ("tutor-lessons.v1") wins, else [legacy] ("trail.v1"); unreadable or invalid JSON starts fresh. */
         fun restore(current: String?, legacy: String?): LessonsProgress {
             current?.let { decode<LessonsProgress>(it) }?.takeIf { p -> p.byTutor.keys.all { id -> Roster.byId(id) != null } }?.let { return it }
             return legacy?.let { decode<LessonProgress>(it) }?.let(::fromLegacy) ?: LessonsProgress()
