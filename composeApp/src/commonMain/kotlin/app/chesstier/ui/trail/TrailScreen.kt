@@ -111,7 +111,7 @@ private fun SegmentBar(done: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun TrailHeader(trail: Trail, progress: TrailProgress, onBack: () -> Unit) {
+private fun TrailHeader(trail: Trail, progress: TrailProgress, onBack: () -> Unit, onOpenBoss: () -> Unit) {
     val colors = ChessTier.colors
     val section = (progress.completed.coerceAtMost(Trail.STOPS - 1)) / SECTION_SIZE + 1
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -128,11 +128,18 @@ private fun TrailHeader(trail: Trail, progress: TrailProgress, onBack: () -> Uni
             color = colors.support,
         )
         SegmentBar(progress.completed)
-        Row(Modifier.fillMaxWidth().dashedBorder(colors.support).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("?", style = ChessTier.type.characterName.copy(fontSize = 28.sp), color = colors.support)
-            Column {
-                Text(stringResource(Res.string.trail_boss_name), style = ChessTier.type.plate.copy(fontSize = 16.sp), color = colors.ink)
-                Text(stringResource(Res.string.trail_boss_hint), style = ChessTier.type.speech.copy(fontSize = 12.sp), color = colors.support)
+        if (progress.bossUnlocked(trail)) {
+            Column(Modifier.fillMaxWidth().dashedBorder(colors.ink).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(Res.string.trail_boss_ready, trail.bossName), style = ChessTier.type.plate.copy(fontSize = 16.sp), color = colors.ink)
+                ChessButton(stringResource(Res.string.trail_boss_challenge, trail.bossName), ButtonKind.Primary, onOpenBoss, Modifier.fillMaxWidth())
+            }
+        } else {
+            Row(Modifier.fillMaxWidth().dashedBorder(colors.support).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("?", style = ChessTier.type.characterName.copy(fontSize = 28.sp), color = colors.support)
+                Column {
+                    Text(stringResource(Res.string.trail_boss_name), style = ChessTier.type.plate.copy(fontSize = 16.sp), color = colors.ink)
+                    Text(stringResource(Res.string.trail_boss_hint), style = ChessTier.type.speech.copy(fontSize = 12.sp), color = colors.support)
+                }
             }
         }
     }
@@ -156,11 +163,11 @@ private fun SectionHeader(section: Int, progress: TrailProgress) {
 
 /** Neighbourhood trail screen (board 2i): stops 15 to 1 from the top, in three sections of five. */
 @Composable
-fun TrailContent(trail: Trail, progress: TrailProgress, onOpenStop: (TrailStop) -> Unit, onBack: () -> Unit) {
+fun TrailContent(trail: Trail, progress: TrailProgress, onOpenStop: (TrailStop) -> Unit, onBack: () -> Unit, onOpenBoss: () -> Unit = {}) {
     val colors = ChessTier.colors
     val play = stringResource(Res.string.trail_play)
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-        TrailHeader(trail, progress, onBack)
+        TrailHeader(trail, progress, onBack, onOpenBoss)
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             trail.stops.reversed().forEach { stop ->
                 if (stop.number % SECTION_SIZE == 0) SectionHeader(stop.number / SECTION_SIZE, progress)

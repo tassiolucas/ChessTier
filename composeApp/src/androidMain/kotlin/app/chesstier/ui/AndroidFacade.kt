@@ -61,5 +61,6 @@ actual fun createDefaultFacade(): TrainingFacade {
         writer = createDefaultCoachWriter(Random.Default),
         random = Random.Default,
         puzzleBankLoader = createPuzzleBankLoader(),
+        boardStore = SharedPreferencesStore(app),
     )
 }

@@ -49,6 +49,9 @@ sealed interface Destination {
         override val key = "trail-stop:$number"
     }
 
+    /** Board picker (design 2k), reached from the match options. */
+    data object BoardPicker : FullScreen { override val key = "board-picker" }
+
     /** Conquest screen shown after the first win of a floor challenge; its state lives in the facade. */
     data object BadgeEarned : FullScreen { override val key = "badge-earned" }
 
@@ -81,6 +84,7 @@ sealed interface Destination {
             key == "lessons" -> Lessons
             key == "badge-earned" -> BadgeEarned
             key == "trail" -> Trail
+            key == "board-picker" -> BoardPicker
             key.startsWith("trail-stop:") -> key.removePrefix("trail-stop:").toIntOrNull()?.takeIf { it > 0 }?.let(::TrailStop)
             else -> tabs.firstOrNull { it.key == key }
         }

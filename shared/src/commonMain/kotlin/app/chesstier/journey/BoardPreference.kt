@@ -28,3 +28,9 @@ object BoardLooks {
     fun resolve(opponent: Opponent, boss: Boolean, chosen: CommonBoardSet): BoardLook =
         if (boss) BoardLook.OfOpponent(OpponentBoards.forOpponent(opponent)) else BoardLook.Common(chosen)
 }
+
+/** The board that dresses the match for this look. Common sets share the generic pieces until their art arrives. */
+fun BoardLook.board(): OpponentBoard = when (this) {
+    is BoardLook.OfOpponent -> board
+    is BoardLook.Common -> CommonBoards.of(set)
+}

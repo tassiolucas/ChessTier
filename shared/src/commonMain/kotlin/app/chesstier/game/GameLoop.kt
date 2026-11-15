@@ -647,6 +647,20 @@ class GameLoop(
         return ended
     }
 
+    /** O jogador desiste: derrota para ele. Não faz nada sem partida em andamento ou já terminada. */
+    suspend fun resign(): Boolean {
+        val ended = mutex.withLock {
+            if (closed || phase == GamePhase.GAME_OVER) return@withLock false
+            clock.pause()
+            phase = GamePhase.GAME_OVER
+            result = if (userColor == PlayerColor.WHITE) "0-1" else "1-0"
+            resultReason = RESIGN_REASON
+            true
+        }
+        if (ended) announceGameOver()
+        return ended
+    }
+
     /** Congela o relógio (app em segundo plano). Idempotente. */
     suspend fun pauseClock() = mutex.withLock { clock.pause() }
 
@@ -739,5 +753,6 @@ class GameLoop(
         const val DEFAULT_SETTLE_MS = 350L
         const val DEFAULT_GRACE_MS = 2500L
         const val TIME_REASON = "tempo esgotado"
+        const val RESIGN_REASON = "desistência"
     }
 }

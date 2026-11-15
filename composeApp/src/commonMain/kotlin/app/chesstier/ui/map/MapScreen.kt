@@ -86,7 +86,7 @@ internal fun insigniaColor(opponent: Opponent, night: Boolean): Color =
 
 /**
  * The city: one stop per opponent, floor 1 at the bottom. Opens scrolled to the current stop.
- * [onTrain] and [onChallenge] receive the opponent id; App opens the opponent intro first, whose choices lead to Training and Match.
+ * The Map never opens an opponent intro: the stop card opens the trail, and only the finished trail reveals the boss (TrailProgress.bossIntro).
  * [onListState] exposes the scroll state to tests.
  */
 @Composable

@@ -190,6 +190,9 @@
     <string name="match_menu_title">Seu jogo</string>
     <string name="match_menu_hint">Pedir dica</string>
     <string name="match_menu_takeback">Voltar lance</string>
+    <string name="match_menu_resign">Desistir</string>
+    <string name="match_menu_resign_confirm">Toque de novo para desistir</string>
+    <string name="match_menu_board">Tabuleiro</string>
     <string name="match_menu_connect">Conectar Chessnut Go</string>
     <string name="match_menu_disconnect">Desconectar tabuleiro</string>
     <string name="match_menu_connect_note">Feche o app oficial do Chessnut: o tabuleiro aceita uma conexão por vez.</string>
@@ -241,6 +244,8 @@
     <string name="trail_provisional">provisório</string>
     <string name="trail_progress">%1$d de %2$d · trecho %3$d</string>
     <string name="trail_boss_name">???</string>
+    <string name="trail_boss_challenge">Desafiar %1$s</string>
+    <string name="trail_boss_ready">%1$s te espera no fim da rua.</string>
     <string name="trail_boss_hint">alguém te espera no fim da rua...</string>
     <string name="trail_section">TRECHO %1$d · %2$s</string>
     <string name="trail_section_1">A CALÇADA</string>

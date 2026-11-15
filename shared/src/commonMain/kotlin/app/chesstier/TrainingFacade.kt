@@ -133,7 +133,21 @@ class TrainingFacade(
     private val time: app.chesstier.platform.TimeSource = app.chesstier.platform.SystemTimeSource,
     /** Where lessons come from; tests inject their own. */
     private val lessons: (String) -> app.chesstier.lesson.Lesson? = app.chesstier.lesson.LessonLibrary::find,
+    /** Where the player's board choice is saved (Options, #255). */
+    boardStore: app.chesstier.data.KeyValueStore = app.chesstier.data.InMemoryKeyValueStore(),
 ) {
+    /** The player's chosen common board set. */
+    val boardPreference = app.chesstier.journey.BoardPreference(boardStore)
+
+    /** Board that dresses the next or current match against [opponent]: the boss keeps its own, everyone else follows the choice. */
+    fun boardLookFor(opponent: app.chesstier.journey.Opponent): app.chesstier.journey.BoardLook =
+        app.chesstier.journey.BoardLooks.resolve(opponent, boss = challengeFloor != null, chosen = boardPreference.selected)
+
+    /** Gives up the game in progress: a defeat for the player. Does nothing without a game running. */
+    suspend fun resign() {
+        loop?.resign()
+    }
+
     private var director = CoachDirector(CoachPersonas.Lia.voice, random = random)
 
     /** Cada fala decidida pelo diretor (para voz, momento de ensino e testes). */
