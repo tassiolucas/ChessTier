@@ -69,6 +69,7 @@ import app.chesstier.trail.Trail
 import app.chesstier.trail.TrailProgress
 import app.chesstier.ui.HAIRLINE_WIDTH
 import app.chesstier.ui.hairline
+import app.chesstier.ui.badge.InsigniaImages
 import app.chesstier.ui.kit.Badge
 import app.chesstier.ui.kit.BadgeState
 import app.chesstier.ui.kit.MapStop
@@ -186,7 +187,7 @@ private fun StopHeader(stop: MapStopUi, neighborhood: String, tap: Modifier) {
             )
             Text(elo, style = ChessTier.type.plate, color = heading)
             if (stop.status == StopStatus.Beaten) {
-                Box(Modifier.padding(start = 12.dp)) { Badge(BadgeState.Earned(insigniaColor(stop.opponent, night)), size = 40.dp) }
+                Box(Modifier.padding(start = 12.dp)) { Badge(BadgeState.Earned(insigniaColor(stop.opponent, night), InsigniaImages.small(stop.opponent.id)), size = 40.dp) }
             }
         }
         Text(caption, style = ChessTier.type.action.copy(fontSize = 15.sp), color = heading)

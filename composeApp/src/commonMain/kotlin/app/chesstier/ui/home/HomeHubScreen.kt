@@ -67,6 +67,7 @@ import app.chesstier.ui.LineIcon
 import app.chesstier.ui.NightColors
 import app.chesstier.ui.LineIconKind
 import app.chesstier.ui.hairline
+import app.chesstier.ui.badge.InsigniaImages
 import app.chesstier.ui.kit.Badge
 import app.chesstier.ui.kit.BadgeState
 import app.chesstier.ui.kit.dashedBorder
@@ -204,7 +205,7 @@ private fun BadgesStrip(state: HomeUiState) {
 private fun badgeState(slot: BadgeSlot, night: Boolean): BadgeState = when (slot) {
     is BadgeSlot.Earned -> {
         val opponent = checkNotNull(Roster.byId(slot.opponentId)) { "unknown opponent ${slot.opponentId}" }
-        BadgeState.Earned(Color(OpponentBoards.forOpponent(opponent).skin.colors(night).dark))
+        BadgeState.Earned(Color(OpponentBoards.forOpponent(opponent).skin.colors(night).dark), InsigniaImages.small(opponent.id))
     }
     BadgeSlot.InPlay -> BadgeState.InPlay
     BadgeSlot.Locked -> BadgeState.Locked

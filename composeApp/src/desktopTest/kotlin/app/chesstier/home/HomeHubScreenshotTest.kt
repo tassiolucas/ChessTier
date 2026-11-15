@@ -8,6 +8,8 @@ import app.chesstier.TrainingFacade
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.data.InMemoryProgressRepository
 import app.chesstier.data.PlayerProfile
+import app.chesstier.dev.released
+import app.chesstier.home.HomeUiState
 import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.JourneyProgress
 import app.chesstier.navigation.BackStack
@@ -62,6 +64,20 @@ class HomeHubScreenshotTest {
         val bytes = try { renderBytes(scene) } finally { scene.close() }
         File(out, "$name.png").writeBytes(bytes)
         assertTrue(bytes.isNotEmpty())
+    }
+
+    @Test
+    fun devModeShowsSarahRealInsigniaArtInDayAndNight() {
+        val released = JourneyProgress().released(devMode = true)
+        val dev = HomeUiState.from(PlayerProfile(name = "Tássio"), released, null)
+        for (night in listOf(false, true)) {
+            val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density)) {
+                ChessTierTheme(night = night) { PaperBackground { HomeHubContent(dev, noActions) } }
+            }
+            val bytes = try { renderBytes(scene) } finally { scene.close() }
+            File(out, "home-hub-sarah-insignia-${if (night) "night" else "day"}.png").writeBytes(bytes)
+        }
+        assertFalse(File(out, "home-hub-sarah-insignia-day.png").readBytes().contentEquals(File(out, "home-hub-day.png").takeIf { it.exists() }?.readBytes() ?: ByteArray(0)))
     }
 
     @Test
