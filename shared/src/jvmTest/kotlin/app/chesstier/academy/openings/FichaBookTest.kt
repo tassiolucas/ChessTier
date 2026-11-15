@@ -99,6 +99,18 @@ class FichaBookTest {
         assertEquals(setOf(1, 2, 3, 4), realBook.fichas.flatMap { it.levelMin..it.levelMax }.toSet())
     }
 
+    @Test fun realBookDescribesTheFiveEcoFamiliesAndEveryFichaBelongsToOne() {
+        assertEquals(listOf("A", "B", "C", "D", "E"), realBook.families.map { it.eco })
+        assertTrue(realBook.families.all { it.name.isNotBlank() && it.summary.length >= 20 })
+        assertTrue(realBook.fichas.all { f -> realBook.families.any { it.eco == f.eco.take(1) } })
+    }
+
+    @Test fun catalogFamilyRootIsTheNameBeforeTheFirstColon() {
+        assertEquals("Sicilian Defense", CatalogFamily.root("Sicilian Defense: Najdorf Variation, English Attack"))
+        assertEquals("Italian Game", CatalogFamily.root("Italian Game"))
+        assertTrue(catalog.entries.all { CatalogFamily.root(it.englishName).isNotBlank() })
+    }
+
     @Test fun catalogHasNoRepeatedEcoNameLine() {
         val entries = catalog.entries
         assertEquals(entries.size, entries.map { Triple(it.eco, it.englishName, it.movesUci) }.toSet().size)

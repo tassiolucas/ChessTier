@@ -18,6 +18,13 @@ Usamos o catálogo inteiro (colunas ECO, nome e lances em PGN; os nomes são tra
 em `composeApp/src/commonMain/composeResources/files/openings/openings.tsv`.
 Gerado por `tools/openings/fetch.sh` (fonte e commit também no cabeçalho do TSV). CC0 não exige atribuição; registramos por transparência.
 
+## Fichas da Academia (aberturas)
+As 47 fichas de `composeApp/src/commonMain/composeResources/files/academy/openings/fichas.json` (porquê, planos das Brancas e das Pretas,
+estrutura, armadilhas, nível N1–N4) são **texto original do ChessTier** em pt-BR: ideias e lances, sem trechos copiados de livros.
+Os códigos ECO e as linhas-base vêm do catálogo CC0 acima (cada linha da ficha é conferida contra ele pelo teste `FichaBookTest`).
+Leituras que orientaram a escolha das aberturas e dos planos (consulta, não cópia): van der Sterren, *Fundamental Chess Openings*;
+Watson, *Mastering the Chess Openings*; Chernev, *Logical Chess: Move by Move*; páginas de abertura do Lichess e da Wikipedia.
+
 ## Coach
 A coach **Caíssa** (retrato em emblema com o cavalo) e o restante do visual — paleta de papel, tabuleiro pontilhado,
 ícones — são originais do ChessTier, desenhados em código.

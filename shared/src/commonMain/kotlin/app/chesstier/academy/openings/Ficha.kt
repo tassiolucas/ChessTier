@@ -37,5 +37,9 @@ data class Ficha(
     val noTrapsNote: String? = null,
 )
 
+/** One ECO letter (A..E) with a pt-BR name and a one-line summary. */
 @Serializable
-data class FichaBook(val fichas: List<Ficha>)
+data class FichaFamily(val eco: String, val name: String, val summary: String)
+
+@Serializable
+data class FichaBook(val fichas: List<Ficha>, val families: List<FichaFamily> = emptyList())
