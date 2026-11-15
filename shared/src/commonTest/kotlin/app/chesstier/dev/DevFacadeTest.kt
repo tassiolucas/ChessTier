@@ -2,9 +2,16 @@ package app.chesstier.dev
 
 import app.chesstier.TrainingFacade
 import app.chesstier.board.MockChessnutBoard
-import app.chesstier.data.InMemoryProgressRepository
+import app.chesstier.data.InMemoryKeyValueStore
+import app.chesstier.data.LocalProgressRepository
+import app.chesstier.insight.Concept
 import app.chesstier.journey.FloorProgress
+import app.chesstier.journey.JourneyProgress
+import app.chesstier.puzzle.Puzzle
+import app.chesstier.puzzle.PuzzleBank
+import app.chesstier.trail.StopState
 import app.chesstier.trail.Trail
+import app.chesstier.trail.TrailProgress
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
 import kotlin.test.Test
@@ -12,37 +19,63 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class DevFacadeTest {
-    private fun facade(repo: InMemoryProgressRepository = InMemoryProgressRepository()) =
-        TrainingFacade(board = MockChessnutBoard(), progress = repo, random = Random(1))
+private const val FEN = "6k1/5ppp/8/8/8/8/1R6/R3K3 w - - 0 1"
 
-    @Test fun devModeIsOffUntilTheShake() {
+class DevFacadeTest {
+    private val trail = Trail.SARAH
+    private val lockedStop = trail.stops[7] // stop 8, locked while the real progress is at 2
+    private val bank = PuzzleBank((1..20).map { Puzzle("m$it", FEN, listOf("a1a8"), 800 + it, setOf(Concept.CHECKMATE)) })
+
+    private suspend fun facade(repo: LocalProgressRepository = LocalProgressRepository(InMemoryKeyValueStore())): TrainingFacade {
+        repo.saveTrail(TrailProgress(completed = 2))
+        return TrainingFacade(board = MockChessnutBoard(), progress = repo, random = Random(1), puzzleBank = bank).also { it.initialize() }
+    }
+
+    @Test fun shakeOnlyAsksAndConfirmationTurnsItOn() = runTest {
         val f = facade()
-        assertFalse(f.devMode.value)
         f.onDevShake()
-        assertTrue(f.devMode.value && f.devPanelOpen.value)
-        f.closeDevPanel()
-        assertTrue(f.devMode.value && !f.devPanelOpen.value)
+        assertTrue(f.devPrompt.value)
+        assertFalse(f.devMode.value)
+        f.declineDevMode()
+        assertFalse(f.devPrompt.value || f.devMode.value)
+        f.onDevShake()
+        f.confirmDevMode()
+        assertTrue(f.devMode.value)
+        assertFalse(f.devPrompt.value)
         f.disableDevMode()
         assertFalse(f.devMode.value)
     }
 
-    @Test fun trailShortcutsPersistAndReset() = runTest {
-        val repo = InMemoryProgressRepository()
-        val f = facade(repo)
-        f.devCompleteTrailUpTo(Trail.SARAH.stops.size)
-        assertTrue(f.trail.value.bossUnlocked(Trail.SARAH))
-        assertEquals(Trail.SARAH.stops.size, repo.getTrail().completed)
-        f.devResetTrail()
-        assertEquals(0, f.trail.value.completed)
-        assertEquals(0, repo.getTrail().completed)
+    @Test fun lockedStopIsClosedWithoutDevModeAndOpenWithIt() = runTest {
+        val f = facade()
+        assertFalse(f.startTrailPuzzle(lockedStop, trail))
+        f.onDevShake(); f.confirmDevMode()
+        assertEquals(StopState.DONE, f.trail.value.stateOf(trail, 8))
+        assertTrue(f.startTrailPuzzle(lockedStop, trail))
+        f.disableDevMode()
+        assertEquals(StopState.LOCKED, f.trail.value.stateOf(trail, 8))
     }
 
-    @Test fun unlockAllFloorsPersists() = runTest {
-        val repo = InMemoryProgressRepository()
-        val f = facade(repo)
-        f.devUnlockAllFloors()
+    @Test fun exposedProgressFollowsDevModeAndTheRealOneComesBack() = runTest {
+        val f = facade()
+        assertTrue(f.journey.value.floors.any { it == FloorProgress.Locked })
+        f.onDevShake(); f.confirmDevMode()
         assertTrue(f.journey.value.floors.none { it == FloorProgress.Locked })
-        assertTrue(repo.getJourney().floors.none { it == FloorProgress.Locked })
+        assertTrue(f.trail.value.bossUnlocked(trail))
+        f.disableDevMode()
+        assertEquals(JourneyProgress(), f.journey.value)
+        assertEquals(TrailProgress(completed = 2), f.trail.value)
+    }
+
+    @Test fun togglingAndPlayingInDevModeSavesNothing() = runTest {
+        val repo = LocalProgressRepository(InMemoryKeyValueStore())
+        val f = facade(repo)
+        f.onDevShake(); f.confirmDevMode()
+        assertTrue(f.startTrailPuzzle(lockedStop, trail))
+        f.puzzleMove("a1a8")
+        f.disableDevMode()
+        assertEquals(TrailProgress(completed = 2), repo.getTrail())
+        assertEquals(JourneyProgress(), repo.getJourney())
+        assertEquals(TrailProgress(completed = 2), f.trail.value)
     }
 }

@@ -291,12 +291,10 @@
     <string name="trail_puzzle_unavailable">Não há quebra-cabeças disponíveis agora. Tente de novo em instantes.</string>
     <string name="trail_puzzle_hint_theme">O tema é: %1$s.</string>
     <string name="trail_puzzle_hint_piece">Mova a peça da casa %1$s.</string>
-    <string name="dev_badge">DEV</string>
-    <string name="dev_title">Dev Mode</string>
-    <string name="dev_unlock_trail">Liberar a trilha (até a parada 14)</string>
-    <string name="dev_unlock_boss">Liberar a chefe (concluir as 15 paradas)</string>
-    <string name="dev_reset_trail">Resetar a trilha</string>
-    <string name="dev_unlock_floors">Liberar todos os oponentes do mapa</string>
-    <string name="dev_close">Fechar painel</string>
-    <string name="dev_off">Desligar Dev Mode</string>
+    <string name="dev_badge">DEV MODE</string>
+    <string name="dev_off">Desligar</string>
+    <string name="dev_confirm_title">Ligar o Dev Mode?</string>
+    <string name="dev_confirm_body">Libera todas as fases, paradas, chefes e oponentes para teste. Nada disso é gravado no progresso real.</string>
+    <string name="dev_confirm_yes">Ligar</string>
+    <string name="dev_confirm_no">Cancelar</string>
 </resources>

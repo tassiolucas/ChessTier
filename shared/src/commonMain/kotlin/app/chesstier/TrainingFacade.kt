@@ -1,7 +1,6 @@
 package app.chesstier
 
-import app.chesstier.dev.allUnlocked
-import app.chesstier.dev.completedUpTo
+import app.chesstier.dev.released
 import app.chesstier.analysis.AnalysisEngine
 import app.chesstier.analysis.AnalysisQueue
 import app.chesstier.analysis.MaterialAnalysisEngine
@@ -459,7 +458,7 @@ class TrainingFacade(
      */
     suspend fun startTrailPuzzle(stop: app.chesstier.trail.TrailStop, trail: app.chesstier.trail.Trail = app.chesstier.trail.Trail.SARAH): Boolean {
         val kind = stop.kind as? app.chesstier.trail.StopKind.Puzzles ?: return false
-        if (progress.getTrail().currentStop(trail) != stop) return false
+        if (!_devMode.value && progress.getTrail().currentStop(trail) != stop) return false
         val concept = kind.theme.concept
         val started = if (concept != null) startPuzzle(concept) else startAnyPuzzle()
         if (started) trailPuzzle = trail
@@ -480,9 +479,10 @@ class TrainingFacade(
     private var trailPuzzle: app.chesstier.trail.Trail? = null
 
     private suspend fun settleTrailPuzzle(trail: app.chesstier.trail.Trail) {
+        if (_devMode.value) return
         val next = progress.getTrail().solvePosition(trail) ?: return
         progress.saveTrail(next)
-        _trail.value = next
+        setTrail(next)
     }
 
     /** Judges a move on the puzzle; null = no puzzle open. Solving it records rating and review right away. */
@@ -867,8 +867,10 @@ class TrainingFacade(
     val recentGames: StateFlow<List<GameRecord>> = _recentGames
 
     /** Progress over the 12 floors, loaded on [initialize]. */
+    /** Real journey, the only one ever saved. [journey] is what the app shows (the Dev Mode release when it is on). */
     private val _journey = MutableStateFlow(app.chesstier.journey.JourneyProgress())
-    val journey: StateFlow<app.chesstier.journey.JourneyProgress> = _journey
+    private val _journeyShown = MutableStateFlow(app.chesstier.journey.JourneyProgress())
+    val journey: StateFlow<app.chesstier.journey.JourneyProgress> = _journeyShown
 
     /** Floor whose challenge the next finished game settles; null for free games and rematches of the UI's choosing. */
     private var challengeFloor: Int? = null
@@ -925,11 +927,11 @@ class TrainingFacade(
 
     /** Wins the current stop of the trail when it is still the one the player is on; a defeat changes nothing. */
     private suspend fun settleTrailMatch(match: Pair<app.chesstier.trail.Trail, app.chesstier.trail.TrailStop>, score: Double?) {
-        if (score != 1.0) return
+        if (score != 1.0 || _devMode.value) return
         val (trail, stop) = match
         val current = progress.getTrail()
         if (current.currentStop(trail) != stop) return
-        current.completeStop(trail)?.let { progress.saveTrail(it); _trail.value = it }
+        current.completeStop(trail)?.let { progress.saveTrail(it); setTrail(it) }
     }
 
     suspend fun trailProgress(): app.chesstier.trail.TrailProgress = progress.getTrail()
@@ -943,57 +945,61 @@ class TrainingFacade(
 
     private suspend fun settleChallenge(floor: Int?, score: Double?, ratingBeforeGame: Int) {
         if (floor == null) return
-        if (score == null) return
+        if (score == null || _devMode.value) return
         val resolution = app.chesstier.badge.resolveChallenge(_journey.value, floor, score, ratingBeforeGame) ?: return
         progress.saveJourney(resolution.journey)
         progress.saveProfile(progress.getProfile().copy(estimatedRating = resolution.rating))
-        _journey.value = resolution.journey
+        setJourney(resolution.journey)
         _profile.value = progress.getProfile()
         _badgeEarned.value = resolution.badge
     }
 
+    /** Real trail progress, the only one ever saved. [trail] is what the app shows (the Dev Mode release when it is on). */
     private val _trail = MutableStateFlow(app.chesstier.trail.TrailProgress())
-    val trail: StateFlow<app.chesstier.trail.TrailProgress> = _trail
+    private val _trailShown = MutableStateFlow(app.chesstier.trail.TrailProgress())
+    val trail: StateFlow<app.chesstier.trail.TrailProgress> = _trailShown
+
+    private fun setJourney(next: app.chesstier.journey.JourneyProgress) { _journey.value = next; publishRelease() }
+
+    private fun setTrail(next: app.chesstier.trail.TrailProgress) { _trail.value = next; publishRelease() }
+
+    private fun publishRelease() {
+        _journeyShown.value = _journey.value.released(_devMode.value)
+        _trailShown.value = _trail.value.released(_devMode.value)
+    }
 
     private val _devMode = MutableStateFlow(false)
 
-    /** Debug-only dev panel flag; the platform decides whether anything can switch it on (never in release). */
+    /**
+     * Debug-only Dev Mode: a separate, disposable release state. While on, [journey] and [trail] show everything open and
+     * nothing is saved; off, the real progress is back untouched. The platform decides whether it can be reached (never in release).
+     */
     val devMode: StateFlow<Boolean> = _devMode
 
-    private val _devPanelOpen = MutableStateFlow(false)
-    val devPanelOpen: StateFlow<Boolean> = _devPanelOpen
+    private val _devPrompt = MutableStateFlow(false)
 
-    /** The platform's shake detector fired: dev mode on and the panel open. */
+    /** "Turn on Dev Mode?" confirmation waiting for an answer. */
+    val devPrompt: StateFlow<Boolean> = _devPrompt
+
+    /** The platform's shake detector fired: ask before turning it on. */
     fun onDevShake() {
-        _devMode.value = true
-        _devPanelOpen.value = true
+        if (!_devMode.value) _devPrompt.value = true
     }
 
-    fun closeDevPanel() {
-        _devPanelOpen.value = false
+    fun confirmDevMode() {
+        _devPrompt.value = false
+        _devMode.value = true
+        publishRelease()
+    }
+
+    fun declineDevMode() {
+        _devPrompt.value = false
     }
 
     fun disableDevMode() {
+        _devPrompt.value = false
         _devMode.value = false
-        _devPanelOpen.value = false
-    }
-
-    /** Dev shortcut: stops 1..[stops] done (the boss opens at the last stop). */
-    suspend fun devCompleteTrailUpTo(stops: Int) = saveDevTrail(_trail.value.completedUpTo(app.chesstier.trail.Trail.SARAH, stops))
-
-    /** Dev shortcut: the trail starts over. */
-    suspend fun devResetTrail() = saveDevTrail(app.chesstier.trail.TrailProgress())
-
-    /** Dev shortcut: every opponent/floor of the map is playable. */
-    suspend fun devUnlockAllFloors() = trainingLock.withLock {
-        val next = _journey.value.allUnlocked()
-        progress.saveJourney(next)
-        _journey.value = next
-    }
-
-    private suspend fun saveDevTrail(next: app.chesstier.trail.TrailProgress) = trainingLock.withLock {
-        progress.saveTrail(next)
-        _trail.value = next
+        publishRelease()
     }
 
     private val _lessonPositions = MutableStateFlow(app.chesstier.training.LessonPositions())
@@ -1007,11 +1013,12 @@ class TrainingFacade(
      */
     suspend fun completeLessonPosition(opponentId: String): Boolean = trainingLock.withLock {
         val opponent = app.chesstier.journey.Roster.byId(opponentId) ?: return@withLock false
+        if (_devMode.value) return@withLock true
         val next = app.chesstier.training.TrainingProgress(_journey.value, _lessonPositions.value).completePosition(opponent)
             ?: return@withLock false
         progress.saveTrainingProgress(next)
         _lessonPositions.value = next.positions
-        _journey.value = next.journey
+        setJourney(next.journey)
         true
     }
 
@@ -1336,8 +1343,8 @@ class TrainingFacade(
         _knowledge.value = progress.getKnowledge()
         memory = buildMemory(progress.getStats())
         _recentGames.value = progress.recentGames(20)
-        _journey.value = progress.getJourney()
-        _trail.value = progress.getTrail()
+        setJourney(progress.getJourney())
+        setTrail(progress.getTrail())
         _lessonPositions.value = progress.getLessonPositions()
         _puzzleTraining.value = progress.getPuzzleTraining()
         puzzleBankLoader?.start()
