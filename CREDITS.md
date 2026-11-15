@@ -32,6 +32,22 @@ Os quebra-cabeças do banco offline vêm do [Lichess puzzle database](https://da
 (CC0 1.0). Obrigado ao Lichess e à comunidade que os cria e classifica.
 
 ## Conjuntos de tabuleiro comuns (#236)
-O seletor lista 11 conjuntos: Clássico, Spatial, Papercut, Totoy, Firi, Celtic, RhosGFX, Fantasy, Kiwen, Formas e Tinteiro.
-**Pendente:** a arte dos 10 conjuntos além do Clássico ainda não está no repositório (o seletor mostra o Clássico como amostra), e as
-licenças de cada um precisam ser conferidas e registradas aqui e em `licenses/` quando a arte entrar. Planta fica fora até decidir a licença (AGPL).
+O seletor lista 11 conjuntos. O Clássico usa as peças vetoriais do app; os outros 10 usam arte livre (a coleção de peças do
+[lichess-org/lila](https://github.com/lichess-org/lila/tree/master/public/piece)), convertida de SVG para PNG por `tools/pieces/rasterize.mjs`
+e cortada nos limites do desenho. Aviso por conjunto em `licenses/pieces-<conjunto>.txt`. Planta fica fora até decidir a licença (AGPL).
+
+| Conjunto | Autor | Licença |
+|---|---|---|
+| Spatial | Maurizio Monge | MIT |
+| Papercut | Nikolay Anzarov | CC BY 4.0 |
+| Totoy | Kosal Sen | CC BY 4.0 |
+| Firi | James Faure | CC BY 4.0 |
+| Celtic | Maurizio Monge | MIT |
+| RhosGFX | RhosGFX | CC0 1.0 |
+| Fantasy | Maurizio Monge | MIT |
+| Kiwen (kiwen-suwi) | neverRare | CC BY 4.0 |
+| Formas (shapes) | flugsio | CC BY-SA 4.0 |
+| Tinteiro (cburnett) | Colin M.L. Burnett | BSD / GPL (Wikimedia Commons) |
+
+Tinteiro é o conjunto cburnett com as peças pretas tingidas de azul-tinta (#2B3F73). Formas (CC BY-SA 4.0) mantém a mesma licença nas imagens derivadas.
+Autorizado pelo Tássio em 2026-11-15 (obras livres).
