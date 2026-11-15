@@ -96,6 +96,8 @@ class CoachDirector(
     var teachMode: TeachMode = TeachMode.ALWAYS
     /** Frequência das falas (#241): escala a janela do porquê. */
     var frequency: CoachFrequency = CoachFrequency.NORMAL
+    /** Frequência em vigor: a escolhida, ou, no automático, a que os erros recentes do jogador pedem (#259). */
+    val effectiveFrequency: CoachFrequency get() = frequency
     private var lastWhyPly = -100
     /** Liga opinião, correção gradual e aviso de peça pendurada (#241): só para coach cujo banco tem essas frases. */
     var opinions: Boolean = false

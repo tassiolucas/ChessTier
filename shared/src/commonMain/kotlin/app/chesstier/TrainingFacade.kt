@@ -273,6 +273,9 @@ class TrainingFacade(
         director.teachMode = mode
     }
 
+    /** Frequência em vigor no diretor (no automático, a que os erros pedem). */
+    val effectiveCoachFrequency: CoachFrequency get() = director.effectiveFrequency
+
     suspend fun setCoachFrequency(frequency: CoachFrequency) {
         val updated = _profile.value.copy(coachFrequency = frequency.id)
         progress.saveProfile(updated)

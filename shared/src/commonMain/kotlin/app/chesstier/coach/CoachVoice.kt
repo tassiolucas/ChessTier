@@ -18,11 +18,16 @@ data class CoachPersona(
     val voice: CoachVoice = CoachVoice(),
     /** O banco de frases tem opinião, correção e peça pendurada (#241); sem ele o diretor não as pede. */
     val opinionBank: Boolean = false,
-)
+) {
+    /** Se a fala dessa intenção vai para o TTS; as frases do banco de opinião são só texto no balão por enquanto (#259). */
+    fun speaksAloud(intent: app.chesstier.coach.director.Intent): Boolean = true
+}
 
 object CoachPersonas {
     val Lia = CoachPersona("lia", "Lia", feminine = true, voice = CoachVoice(warmth = 0.75f, humor = 0.45f, strictness = 0.5f))
     val Phael = CoachPersona("phael", "Phael", feminine = false, voice = CoachVoice(warmth = 0.70f, humor = 0.55f, strictness = 0.50f))
-    val all = listOf(Phael, Lia)
+    /** Sarah (#259): só o banco de opinião e o texto no balão; ainda não é escolhível na UI. */
+    val Sarah = CoachPersona("sarah", "Sarah", feminine = true, voice = CoachVoice(warmth = 0.75f, humor = 0.4f, strictness = 0.5f), opinionBank = true)
+    val all = listOf(Phael, Lia, Sarah)
     fun byId(id: String?): CoachPersona = all.firstOrNull { it.id == id } ?: Lia
 }
