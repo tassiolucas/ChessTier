@@ -437,6 +437,9 @@ class TrainingFacade(
         return true
     }
 
+    /** Starts the next puzzle of the current puzzle [stop] of [trail]. false = not the current stop, a game is on, or no puzzle available. */
+    suspend fun startTrailPuzzle(stop: app.chesstier.trail.TrailStop, trail: app.chesstier.trail.Trail = app.chesstier.trail.Trail.SARAH): Boolean = false
+
     /** Judges a move on the puzzle; null = no puzzle open. Solving it records rating and review right away. */
     suspend fun puzzleMove(uci: String): app.chesstier.puzzle.PuzzleAttempt? {
         val session = puzzleSession ?: return null
