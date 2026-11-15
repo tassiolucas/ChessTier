@@ -25,3 +25,12 @@ STOCKFISH_PATH=/path/to/stockfish python3 tools/puzzles/build_bank.py /work/tmp/
 - Tests: `cd tools/puzzles && STOCKFISH_PATH=... python3 -m unittest test_engine_check` (engine tests skip without it; not in PR CI).
 - Result for the pinned dump: 11 932 puzzles, ~1.2 MB. `PuzzleBankAssetTest` guards size, validity and coverage.
 - Themes without a `Concept` (deflection, attraction…) are dropped; new concepts are the owner's decision (issue #59).
+
+## Lesson floor packs (`build_floors.py`, issue #289)
+
+`python3 tools/puzzles/build_floors.py DUMP.csv.zst composeApp/src/commonMain/composeResources/files/lessons 1 2`
+(uses the same pinned dump as above; `.zst` needs `zstd` or python `zstandard`). Floors, themes and bands: `FLOORS` in the
+script, from `curriculo-12-tutores.md` §3.3; quality filter §3.2. Per (floor, theme) ≤ 200 puzzles, deterministic.
+Built positions: `constructed.tsv`. Tests: `cd tools/puzzles && python3 -m unittest test_build_floors`.
+Packs are read by `LessonPack.parse` (shared) / `readLessonPack` (composeApp); asset check: `LessonPackAssetTest`.
+Floors 3–12 are not generated yet: add them to `FLOORS` and re-run.
