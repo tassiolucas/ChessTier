@@ -78,7 +78,7 @@ class TrailMatchTest {
         val facade = facade(ElosEngine("a8a1"))
         val before = facade.profile.value.estimatedRating
         facade.start(trailWith(mateInOneAgainstUs))
-        facade.simulateUci("h2h3")
+        facade.simulateUci("g1h1")
         assertEquals("0-1", facade.gameOver.value?.result)
         assertEquals(0, facade.trailProgress().completed)
         assertEquals(before, facade.profile.value.estimatedRating)

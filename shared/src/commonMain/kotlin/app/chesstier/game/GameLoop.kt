@@ -71,6 +71,8 @@ class GameLoop(
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
     private val timeControl: TimeControl = TimeControl.DEFAULT,
     private val timeSource: TimeSource = SystemTimeSource,
+    /** Position the game starts from; null = the initial one. A custom one is only played on the screen board. */
+    private val startFen: String? = null,
 ) {
     private var clock = GameClock(timeControl, timeSource)
     private val mutex = Mutex()
@@ -120,16 +122,16 @@ class GameLoop(
             emit("setup_needed", mapOf("message" to "Ainda não chegou a posição do tabuleiro."))
             return
         }
-        val orientation = detectStartingOrientation(raw)
+        val orientation = if (startFen != null) BoardOrientation.Normal else detectStartingOrientation(raw)
         if (orientation == null) {
             emit("setup_needed", mapOf("message" to "Monte a posição inicial no tabuleiro."))
             return
         }
         mutex.withLock {
             this.orientation = orientation
-            game = ChessGame()
+            game = startFen?.let { ChessGame.fromFen(it) } ?: ChessGame()
             phase = GamePhase.WAITING_USER
-            lastPlacement = ChessGame.STARTING_PLACEMENT
+            lastPlacement = game.placement
             pendingEngineMove = null
             pendingEnginePlacement = null
             movesSan.clear()
