@@ -71,8 +71,9 @@ fun opponentFor(elo: Int): OpponentSpec {
     }
 }
 
-fun opponentSettings(elo: Int): EngineSettings {
-    val spec = opponentFor(elo)
+fun opponentSettings(elo: Int): EngineSettings = settingsFor(opponentFor(elo))
+
+fun settingsFor(spec: OpponentSpec): EngineSettings {
     return EngineSettings(
         kind = spec.kind,
         elo = spec.elo,

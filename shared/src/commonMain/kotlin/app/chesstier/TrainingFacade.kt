@@ -58,7 +58,9 @@ import app.chesstier.engine.EngineAnalysis
 import app.chesstier.engine.EngineKind
 import app.chesstier.engine.FallbackHumanEngine
 import app.chesstier.engine.OPPONENT_ELO_MAX
+import app.chesstier.engine.OpponentSpec
 import app.chesstier.engine.PLAYER_ELO_MAX
+import app.chesstier.engine.settingsFor
 import app.chesstier.engine.opponentFor
 import app.chesstier.trail.engineElo
 import app.chesstier.trail.startFen
@@ -878,6 +880,7 @@ class TrainingFacade(
 
     /** Marks the next game as the challenge of [floor] (null: a regular game). Consumed when that game ends. */
     fun beginChallenge(floor: Int?) {
+        freeMatch = null
         challengeFloor = floor
         proofOpponentId = null
         trailMatch = null
@@ -893,13 +896,14 @@ class TrainingFacade(
 
     /** Marks the next game as the training proof against [opponentId]: finishing it completes the lesson, Elo untouched. */
     fun beginProof(opponentId: String) {
+        freeMatch = null
         challengeFloor = null
         proofOpponentId = opponentId
         trailMatch = null
     }
 
     /** True while a challenge or proof is marked and its game has not been settled yet. */
-    val hasPendingMatchMark: Boolean get() = challengeFloor != null || proofOpponentId != null || trailMatch != null
+    val hasPendingMatchMark: Boolean get() = challengeFloor != null || proofOpponentId != null || trailMatch != null || freeMatch != null
 
     /**
      * Starts the game of a marked challenge or proof when the match screen opens, so the board is playable
@@ -907,15 +911,30 @@ class TrainingFacade(
      */
     suspend fun startMarkedGame(opponentId: String?, userColor: PlayerColor = PlayerColor.WHITE) {
         if (!hasPendingMatchMark || _gameActive.value) return
-        startGame(userColor, opponentId)
+        startGame(freeColor.takeIf { freeMatch != null } ?: userColor, opponentId)
     }
 
     /** Marks the next game as a free match (#269): chosen strength, engine, colour, board and clock; never rates the player. */
-    fun beginFreeMatch(setup: app.chesstier.game.FreeMatchSetup) {}
+    fun beginFreeMatch(setup: app.chesstier.game.FreeMatchSetup) {
+        challengeFloor = null
+        proofOpponentId = null
+        trailMatch = null
+        freeMatch = setup
+        freeColor = when (setup.color) {
+            app.chesstier.game.FreeMatchColor.WHITE -> PlayerColor.WHITE
+            app.chesstier.game.FreeMatchColor.BLACK -> PlayerColor.BLACK
+            app.chesstier.game.FreeMatchColor.RANDOM -> if (random.nextBoolean()) PlayerColor.WHITE else PlayerColor.BLACK
+        }
+        boardPreference.select(setup.board)
+    }
+
+    private var freeMatch: app.chesstier.game.FreeMatchSetup? = null
+    private var freeColor: PlayerColor? = null
 
     /** Marks the next game as the match against the resident of [stop] on [trail]. */
     fun beginTrailMatch(stop: app.chesstier.trail.TrailStop, trail: app.chesstier.trail.Trail = app.chesstier.trail.Trail.SARAH) {
         require(stop.kind !is app.chesstier.trail.StopKind.Puzzles) { "stop ${stop.number} is a puzzle stop, not a match" }
+        freeMatch = null
         challengeFloor = null
         proofOpponentId = null
         trailMatch = trail to stop
@@ -1326,7 +1345,10 @@ class TrainingFacade(
 
     private fun gameElo(): Int = trailMatch?.second?.engineElo() ?: if (adaptiveBand != null) adaptiveElo else _profile.value.engineElo
 
-    private fun engineSettings() = opponentSettings(gameElo())
+    private fun currentSpec(): OpponentSpec =
+        freeMatch?.let { app.chesstier.game.freeOpponentSpec(it.engine, it.elo) } ?: opponentFor(gameElo())
+
+    private fun engineSettings() = settingsFor(currentSpec())
 
     /** Moves the engine to the strength the player's last moves earned, before it replies (never mid-search). */
     private suspend fun applyAdaptiveStrength() {
@@ -1430,7 +1452,7 @@ class TrainingFacade(
         }
         adaptiveBand = if (hasPendingMatchMark) opponentId?.let(app.chesstier.journey.Roster::byId) else null
         adaptiveBand?.let { adaptiveElo = AdaptiveStrength.start(it); appliedElo = adaptiveElo }
-        val spec = opponentFor(gameElo())
+        val spec = currentSpec()
         _prompt.value = if (spec.kind == EngineKind.HUMAN_MAIA) {
             "Preparando a Maia ${spec.maiaBin}…"
         } else {
@@ -1465,7 +1487,8 @@ class TrainingFacade(
         }
         loop = GameLoop(
             activeBoard, engine, userColor, opponentName = opponentName, startFen = trailFen,
-            timeControl = ClockPolicy.timeControlFor(currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.floor }),
+            timeControl = if (freeMatch != null) freeMatch?.clock
+                else ClockPolicy.timeControlFor(currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.floor }),
         ).also { gl ->
             gl.onEvent { event -> handleEvent(event, gl, userColor) }
             gl.beforeEngineReply = { moves -> applyAdaptiveStrength(); gateEngineReply(gl, moves) }
@@ -1622,7 +1645,9 @@ class TrainingFacade(
                 val settledFloor = challengeFloor
                 val proofOpponent = proofOpponentId
                 val trailSettled = trailMatch
+                val freeSettled = freeMatch != null
                 trailMatch = null
+                freeMatch = null
                 challengeFloor = null
                 proofOpponentId = null
                 _gameActive.value = false
@@ -1658,7 +1683,7 @@ class TrainingFacade(
                         keyMoments = moments,
                         opponentId = currentOpponentId,
                     ),
-                    countsForRating = proofOpponent == null && trailSettled == null,
+                    countsForRating = proofOpponent == null && trailSettled == null && !freeSettled,
                 )
                 progress.addCoachNote("post_game", review)
                 // Memória do coach: estatísticas por conceito, erros recorrentes e evolução.
