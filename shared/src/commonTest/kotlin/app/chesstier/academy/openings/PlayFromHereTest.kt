@@ -18,7 +18,7 @@ class PlayFromHereTest {
     }
 
     @Test fun fenAtAnEarlierPlyStopsThere() =
-        assertEquals("rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", PlayFromHere.fen(ficha, plies = 2))
+        assertEquals("rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2", PlayFromHere.fen(ficha, plies = 2))
 
     @Test fun plyOutOfRangeHasNoPosition() {
         assertNull(PlayFromHere.fen(ficha, plies = 7))
