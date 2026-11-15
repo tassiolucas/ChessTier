@@ -4,6 +4,8 @@ import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.JourneyProgress
 import app.chesstier.journey.Opponent
 import app.chesstier.journey.Roster
+import app.chesstier.trail.TrailProgress
+import app.chesstier.trail.opponentRevealed
 
 enum class StopStatus { Beaten, Current, Locked }
 
@@ -11,7 +13,7 @@ enum class StopStatus { Beaten, Current, Locked }
 data class StopActions(val challengeEnabled: Boolean, val isRematch: Boolean)
 
 /** One of the 12 stops of the map, derived from the opponent and the floor progress. */
-data class MapStopUi(val opponent: Opponent, val status: StopStatus, val progress: FloorProgress) {
+data class MapStopUi(val opponent: Opponent, val status: StopStatus, val progress: FloorProgress, val revealed: Boolean = true) {
     val floor: Int get() = opponent.floor
     val canOpen: Boolean get() = status != StopStatus.Locked
 
@@ -44,7 +46,7 @@ data class MapUiState(val stops: List<MapStopUi>, val selectedFloor: Int) {
     val initialScrollIndex: Int get() = (selectedFloor - 2).coerceAtLeast(0)
 
     companion object {
-        fun from(journey: JourneyProgress): MapUiState {
+        fun from(journey: JourneyProgress, trail: TrailProgress = TrailProgress()): MapUiState {
             val stops = Roster.all.map { opponent ->
                 val progress = journey.floors[opponent.floor - 1]
                 val status = when (progress) {
@@ -52,7 +54,7 @@ data class MapUiState(val stops: List<MapStopUi>, val selectedFloor: Int) {
                     FloorProgress.Locked -> StopStatus.Locked
                     else -> StopStatus.Current
                 }
-                MapStopUi(opponent, status, progress)
+                MapStopUi(opponent, status, progress, opponentRevealed(opponent, progress, trail))
             }
             return MapUiState(stops, selectedFloor = journey.currentFloor)
         }

@@ -900,6 +900,9 @@ class TrainingFacade(
         _badgeEarned.value = resolution.badge
     }
 
+    private val _trail = MutableStateFlow(app.chesstier.trail.TrailProgress())
+    val trail: StateFlow<app.chesstier.trail.TrailProgress> = _trail
+
     private val _lessonPositions = MutableStateFlow(app.chesstier.training.LessonPositions())
     val lessonPositions: StateFlow<app.chesstier.training.LessonPositions> = _lessonPositions
 
@@ -1241,6 +1244,7 @@ class TrainingFacade(
         memory = buildMemory(progress.getStats())
         _recentGames.value = progress.recentGames(20)
         _journey.value = progress.getJourney()
+        _trail.value = progress.getTrail()
         _lessonPositions.value = progress.getLessonPositions()
         _puzzleTraining.value = progress.getPuzzleTraining()
         puzzleBankLoader?.start()

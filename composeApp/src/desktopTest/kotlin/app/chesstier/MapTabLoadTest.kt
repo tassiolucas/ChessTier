@@ -40,7 +40,7 @@ class MapTabLoadTest {
         }
 
     private fun direct(journey: JourneyProgress): ByteArray {
-        val s = scene { MapScreen(journey, {}, {}) }
+        val s = scene { MapScreen(journey, {}) }
         return try { settle(s) } finally { s.close() }
     }
 
@@ -48,7 +48,7 @@ class MapTabLoadTest {
     fun mapTabOpensOnTheCurrentStopAfterTheJourneyLoads() {
         val repo = InMemoryProgressRepository().also { runBlocking { it.saveJourney(loaded) } }
         val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), progress = repo)
-        val s = scene { MapTab(facade, {}, {}) }
+        val s = scene { MapTab(facade, {}) }
         try {
             val before = settle(s)
             runBlocking { facade.initialize() }

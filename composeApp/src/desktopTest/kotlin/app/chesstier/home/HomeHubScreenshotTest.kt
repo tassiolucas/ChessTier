@@ -28,7 +28,7 @@ import org.jetbrains.skia.EncodedImageFormat
 class HomeHubScreenshotTest {
     private val out = File("build/screenshots").apply { mkdirs() }
     private val density = 2.5f
-    private val noActions = HomeHubActions({}, {}, {}, {}, {})
+    private val noActions = HomeHubActions({}, {}, {}, {})
 
     /** Example profile of the issue: floor 2, lesson 3 of 5, one insignia. */
     private val sample = HomeUiState.from(
@@ -78,11 +78,11 @@ class HomeHubScreenshotTest {
         val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), progress = repo)
         runBlocking { facade.initialize() }
         val width = (412 * density).toInt()
-        val height = (420 * density).toInt() // short on purpose: the hub must scroll
+        val height = (420 * density).toInt() // short on purpose: the hub must scroll; the wheel stays in the page margin so the clickable card shows no hover
         val scene = ImageComposeScene(width, height, Density(density)) { ChessTierApp(facade, initialStack = BackStack(), introEnabled = false) }
         try {
             val top = renderBytes(scene)
-            scene.sendPointerEvent(PointerEventType.Scroll, Offset(width / 2f, height / 3f), scrollDelta = Offset(0f, 8f))
+            scene.sendPointerEvent(PointerEventType.Scroll, Offset(10f, height / 3f), scrollDelta = Offset(0f, 8f))
             val scrolled = renderBytes(scene)
             assertFalse(top.contentEquals(scrolled), "hub did not scroll")
             val barY = height - 40f
