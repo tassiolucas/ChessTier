@@ -10,7 +10,8 @@ import kotlin.test.assertTrue
 
 private val root = File("../composeApp/src/commonMain/composeResources/files")
 private val catalogText by lazy { File(root, "openings/openings.tsv").readText() }
-private val index by lazy { OpeningIndex(OpeningCatalog.parse(catalogText)) }
+private val catalog by lazy { OpeningCatalog.parse(catalogText) }
+private val index by lazy { OpeningIndex(catalog) }
 private val realBook by lazy { assertNotNull(FichaBookReader.parse(File(root, "academy/openings/fichas.json").readText())) }
 
 private fun ficha(
@@ -24,7 +25,7 @@ private fun ficha(
     "Centro aberto depois de c3 e d4.", variations, traps, noTraps)
 
 private fun check(vararg f: Ficha, minimum: Boolean = false): List<String> =
-    FichaCheck.problems(FichaBook(f.toList()), index).filter { !minimum || !it.contains("fichas") }
+    FichaCheck.problems(FichaBook(f.toList()), catalog, index).filter { !minimum || !it.contains("fichas") }
 
 class FichaBookTest {
     @Test fun aCompleteFichaHasNoProblems() = assertEquals(emptyList(), check(ficha(), minimum = true))
@@ -83,7 +84,7 @@ class FichaBookTest {
     // ----- the real content -----
     @Test fun realBookHasAtLeast45FichasAndNoProblems() {
         assertTrue(realBook.fichas.size >= 45, "only ${realBook.fichas.size} fichas")
-        assertEquals(emptyList(), FichaCheck.problems(realBook, index))
+        assertEquals(emptyList(), FichaCheck.problems(realBook, catalog, index))
     }
 
     @Test fun realBookCoversEveryEcoFamilyAndEveryLevel() {
@@ -92,7 +93,7 @@ class FichaBookTest {
     }
 
     @Test fun catalogHasNoRepeatedEcoNameLine() {
-        val entries = OpeningCatalog.parse(catalogText).entries
+        val entries = catalog.entries
         assertEquals(entries.size, entries.map { Triple(it.eco, it.englishName, it.movesUci) }.toSet().size)
     }
 }
