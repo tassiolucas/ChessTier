@@ -2,19 +2,26 @@ package app.chesstier.academy.openings
 
 import app.chesstier.chess.ChessGame
 
-/** "Jogar a partir daqui": the position of a ficha's main line after some plies, to open a free match on it. */
+/** The main line of a ficha replayed move by move: [sans] are English SAN, [fens] has one more entry (ply 0 = start). */
+class LineReplay(val sans: List<String>, val fens: List<String>)
+
+/** "Jogar a partir daqui" and the move bar: the positions of a ficha's main line. */
 object PlayFromHere {
     private val MOVE_NUMBER = Regex("""\d+\.+""")
 
-    /** FEN after [plies] half-moves of the main line; null when [plies] is outside 0..line length or a move is illegal. */
-    fun fen(ficha: Ficha, plies: Int): String? {
+    /** Null when a move is illegal. */
+    fun replay(ficha: Ficha): LineReplay? {
         val game = ChessGame.fromFen(ChessGame.STARTING_FEN)
         val sans = ficha.pgn.replace(MOVE_NUMBER, " ").split(' ').filter { it.isNotEmpty() }
-        if (plies !in 0..sans.size) return null
-        for (san in sans.take(plies)) {
+        val fens = mutableListOf(game.fen())
+        for (san in sans) {
             val move = game.parseMove(san) ?: return null
             if (!game.applyMove(move)) return null
+            fens += game.fen()
         }
-        return game.fen()
+        return LineReplay(sans, fens)
     }
+
+    /** FEN after [plies] half-moves of the main line; null when [plies] is outside 0..line length or a move is illegal. */
+    fun fen(ficha: Ficha, plies: Int): String? = replay(ficha)?.fens?.getOrNull(plies)
 }
