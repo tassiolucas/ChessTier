@@ -453,15 +453,15 @@ class TrainingFacade(
     }
 
     /**
-     * Starts the next puzzle of the current puzzle [stop] of [trail]. false = not the current stop, a game is on,
-     * or no puzzle available. Themes the bank has no concept for yet (provisional) draw from any puzzle.
+     * Starts the next puzzle of the current or an already done puzzle [stop] of [trail]; a done stop is a replay and
+     * never changes the progress. false = locked stop (outside Dev Mode), a game is on, or no puzzle available. Themes the bank has no concept for yet (provisional) draw from any puzzle.
      */
     suspend fun startTrailPuzzle(stop: app.chesstier.trail.TrailStop, trail: app.chesstier.trail.Trail = app.chesstier.trail.Trail.SARAH): Boolean {
         val kind = stop.kind as? app.chesstier.trail.StopKind.Puzzles ?: return false
-        if (!_devMode.value && progress.getTrail().currentStop(trail) != stop) return false
+        if (!_devMode.value && progress.getTrail().stateOf(trail, stop.number) == app.chesstier.trail.StopState.LOCKED) return false
         val concept = kind.theme.concept
         val started = if (concept != null) startPuzzle(concept) else startAnyPuzzle()
-        if (started) trailPuzzle = trail
+        if (started) trailPuzzle = trail to stop
         return started
     }
 
@@ -476,11 +476,15 @@ class TrainingFacade(
     }
 
     /** Trail whose puzzle stop the open puzzle belongs to; null = free training. */
-    private var trailPuzzle: app.chesstier.trail.Trail? = null
+    private var trailPuzzle: Pair<app.chesstier.trail.Trail, app.chesstier.trail.TrailStop>? = null
 
-    private suspend fun settleTrailPuzzle(trail: app.chesstier.trail.Trail) {
+    /** Counts the solved position only while the open stop is still the current one: a replay of a done stop changes nothing. */
+    private suspend fun settleTrailPuzzle(open: Pair<app.chesstier.trail.Trail, app.chesstier.trail.TrailStop>) {
         if (_devMode.value) return
-        val next = progress.getTrail().solvePosition(trail) ?: return
+        val (trail, stop) = open
+        val real = progress.getTrail()
+        if (real.currentStop(trail) != stop) return
+        val next = real.solvePosition(trail) ?: return
         progress.saveTrail(next)
         setTrail(next)
     }
