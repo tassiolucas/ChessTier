@@ -26,12 +26,12 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * Hub tab content. Treinos and Insígnias are placeholders until Redesigns 07 and 13;
- * Início and Mapa have their own screens and never reach here.
+ * Início and Aulas have their own screens and never reach here.
  */
 @Composable
 fun TabPlaceholder(tab: Destination.Tab) {
     val message = when (tab) {
-        Destination.Home, Destination.Map, Destination.LessonsMap -> return
+        Destination.Home, Destination.LessonsMap -> return
         Destination.Trainings -> Res.string.nav_placeholder_trainings
         Destination.Badges -> Res.string.nav_placeholder_badges
     }

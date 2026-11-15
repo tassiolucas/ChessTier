@@ -12,7 +12,7 @@ sealed interface Destination {
     sealed interface FullScreen : Destination
 
     data object Home : Tab { override val key = "home" }
-    data object Map : Tab { override val key = "map" }
+    /** The "Aulas" tab (was "Mapa"): the 12 floors. Saved state from before the rename holds the key "map". */
     data object LessonsMap : Tab { override val key = "lessons-map" }
     data object Trainings : Tab { override val key = "trainings" }
     data object Badges : Tab { override val key = "badges" }
@@ -64,7 +64,7 @@ sealed interface Destination {
     data object BadgeEarned : FullScreen { override val key = "badge-earned" }
 
     companion object {
-        val tabs: List<Tab> = listOf(Home, Map, Trainings, Badges)
+        val tabs: List<Tab> = listOf(Home, LessonsMap, Trainings, Badges)
 
         private fun parseIntro(key: String): Intro? {
             val parts = key.removePrefix("intro:").split(":")
@@ -85,6 +85,7 @@ sealed interface Destination {
 
         /** Inverse of [key]; null for anything unknown or malformed (saved state from another version). */
         fun fromKey(key: String): Destination? = when {
+            key == "map" -> LessonsMap
             key == "match" -> Match()
             key.startsWith("match:") -> key.removePrefix("match:").takeIf { it.isNotBlank() }?.let(::Match)
             key.startsWith("intro:") -> parseIntro(key)

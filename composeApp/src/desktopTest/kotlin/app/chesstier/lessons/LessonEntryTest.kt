@@ -11,14 +11,14 @@ import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.PaperBackground
 import app.chesstier.ui.home.HomeHubActions
 import app.chesstier.ui.home.HomeHubContent
-import app.chesstier.ui.map.MapScreen
+import app.chesstier.ui.map.LessonsMapScreen
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import org.jetbrains.skia.EncodedImageFormat
 
-/** Início and Mapa entries to the trail (#237): taps reach the trail, and an unmet Sarah looks different from a met one. */
+/** Início and Aulas entries to the trail (#237): taps reach the trail, and an unmet Sarah looks different from a met one. */
 class LessonEntryTest {
     private val density = 2.5f
     private val width = (412 * density).toInt()
@@ -46,7 +46,7 @@ class LessonEntryTest {
 
     private fun mapScene(trail: LessonProgress, night: Boolean = false, onOpenLessons: () -> Unit = {}) =
         ImageComposeScene(width, height, Density(density)) {
-            ChessTierTheme(night = night) { PaperBackground { MapScreen(JourneyProgress(), onOpenLessons, trail = trail) } }
+            ChessTierTheme(night = night) { PaperBackground { LessonsMapScreen(JourneyProgress(), onOpenLessons, trail = trail) } }
         }
 
     private fun homeScene(trail: LessonProgress, night: Boolean = false, onOpenLessons: () -> Unit = {}): ImageComposeScene {

@@ -14,7 +14,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-enum class LineIconKind { Home, Play, Train, Lessons, Hint, Undo, Menu, Board, Back, Speaker, First, Next, Last, Map, Book, Diamond }
+enum class LineIconKind { Home, Play, Train, Lessons, Hint, Undo, Menu, Board, Back, Speaker, First, Next, Last, Book, Diamond }
 
 /** Ícones em traço fino, desenhados em código (sem dependência de biblioteca de ícones). */
 @Composable
@@ -119,17 +119,6 @@ fun LineIcon(kind: LineIconKind, color: Color, modifier: Modifier = Modifier, si
                 drawPath(chevron(w, tipX = 0.4f, armX = 0.7f), color, style = s)
             }
             LineIconKind.Next -> drawPath(chevron(w, tipX = 0.64f, armX = 0.36f), color, style = s)
-            LineIconKind.Map -> drawPath(
-                Path().apply {
-                    // Folded map: three panels with the creases as vertical strokes.
-                    moveTo(0.12f * w, 0.24f * w); lineTo(0.36f * w, 0.16f * w); lineTo(0.64f * w, 0.24f * w)
-                    lineTo(0.88f * w, 0.16f * w); lineTo(0.88f * w, 0.76f * w); lineTo(0.64f * w, 0.84f * w)
-                    lineTo(0.36f * w, 0.76f * w); lineTo(0.12f * w, 0.84f * w); close()
-                    moveTo(0.36f * w, 0.16f * w); lineTo(0.36f * w, 0.76f * w)
-                    moveTo(0.64f * w, 0.24f * w); lineTo(0.64f * w, 0.84f * w)
-                },
-                color, style = s,
-            )
             LineIconKind.Book -> drawPath(
                 Path().apply {
                     // Open book: two pages meeting at the spine.

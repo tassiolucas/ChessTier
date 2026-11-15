@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nav_home">Início</string>
-    <string name="nav_map">Mapa</string>
+    <string name="nav_lessons">Aulas</string>
     <string name="nav_trainings">Treino livre</string>
     <string name="nav_badges">Insígnias</string>
     <string name="nav_back">Voltar</string>
@@ -92,7 +92,7 @@
     <string name="move_bar_empty">Sem lances ainda</string>
 
     <!-- Map screen (Redesign 07) -->
-    <string name="map_plate">MAPA · 12 ANDARES</string>
+    <string name="map_plate">AULAS · 12 ANDARES</string>
     <string name="map_title_lead">Doze tutores, </string>
     <string name="map_title_italic">um por andar.</string>
     <string name="map_stop_caption">%1$s · %2$s</string>

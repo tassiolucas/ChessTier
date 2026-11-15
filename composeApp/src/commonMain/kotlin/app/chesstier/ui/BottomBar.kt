@@ -20,7 +20,7 @@ import app.chesstier.navigation.Destination
 import app.chesstier.resources.Res
 import app.chesstier.resources.nav_badges
 import app.chesstier.resources.nav_home
-import app.chesstier.resources.nav_map
+import app.chesstier.resources.nav_lessons
 import app.chesstier.resources.nav_trainings
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -30,7 +30,7 @@ private class TabItem(val tab: Destination.Tab, val label: StringResource, val i
 
 private val TabItems = listOf(
     TabItem(Destination.Home, Res.string.nav_home, LineIconKind.Home),
-    TabItem(Destination.Map, Res.string.nav_map, LineIconKind.Map),
+    TabItem(Destination.LessonsMap, Res.string.nav_lessons, LineIconKind.Lessons),
     TabItem(Destination.Trainings, Res.string.nav_trainings, LineIconKind.Book),
     TabItem(Destination.Badges, Res.string.nav_badges, LineIconKind.Diamond),
 )

@@ -88,11 +88,11 @@ internal fun insigniaColor(opponent: Opponent, night: Boolean): Color =
 
 /**
  * The city: one stop per opponent, floor 1 at the bottom. Opens scrolled to the current stop.
- * The Map never opens an opponent intro: the stop card opens the trail, and only the finished trail reveals the boss (LessonProgress.bossIntro).
+ * The Aulas map never opens an opponent intro: the stop card opens the trail, and only the finished trail reveals the boss (LessonProgress.bossIntro).
  * [onListState] exposes the scroll state to tests.
  */
 @Composable
-fun MapScreen(
+fun LessonsMapScreen(
     journey: JourneyProgress,
     onOpenLessons: () -> Unit,
     modifier: Modifier = Modifier,
@@ -234,8 +234,8 @@ internal fun opponentString(key: String): String =
 
 /** Shows the map for the facade's journey; the screen is rebuilt when the journey loads so it starts scrolled to the current floor. */
 @Composable
-fun MapTab(facade: app.chesstier.TrainingFacade, onOpenLessons: () -> Unit) {
+fun LessonsMapTab(facade: app.chesstier.TrainingFacade, onOpenLessons: () -> Unit) {
     val journey by facade.journey.collectAsState()
     val trail by facade.trail.collectAsState()
-    key(journey, trail) { MapScreen(journey, onOpenLessons, trail = trail) }
+    key(journey, trail) { LessonsMapScreen(journey, onOpenLessons, trail = trail) }
 }

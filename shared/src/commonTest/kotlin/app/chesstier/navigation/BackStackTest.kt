@@ -22,12 +22,12 @@ class BackStackTest {
 
     @Test
     fun fullScreenHidesBarAndBackReturnsToOriginTab() {
-        val stack = BackStack().selectTab(Destination.Map).push(Destination.Match("sarah"))
+        val stack = BackStack().selectTab(Destination.LessonsMap).push(Destination.Match("sarah"))
         assertEquals(Destination.Match("sarah"), stack.current)
         assertFalse(stack.showsBottomBar)
         assertTrue(stack.canGoBack)
         val back = stack.pop()
-        assertEquals(Destination.Map, back.current)
+        assertEquals(Destination.LessonsMap, back.current)
         assertTrue(back.showsBottomBar)
     }
 
@@ -75,7 +75,7 @@ class BackStackTest {
 
     @Test
     fun badgeEarnedScreenSurvivesSavedState() {
-        val stack = BackStack().selectTab(Destination.Map).push(Destination.Match("sarah")).push(Destination.BadgeEarned)
+        val stack = BackStack().selectTab(Destination.LessonsMap).push(Destination.Match("sarah")).push(Destination.BadgeEarned)
         assertEquals(stack, BackStack.fromKeys(stack.toKeys()))
         assertEquals(false, stack.showsBottomBar)
     }
