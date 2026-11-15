@@ -1,4 +1,4 @@
-package app.chesstier.ui.trail
+package app.chesstier.ui.lessons
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,9 +26,9 @@ import app.chesstier.game.PlayerColor
 import app.chesstier.puzzle.PuzzleAttempt
 import app.chesstier.puzzle.PuzzleHint
 import app.chesstier.resources.*
-import app.chesstier.trail.StopKind
-import app.chesstier.trail.Trail
-import app.chesstier.trail.TrailStop
+import app.chesstier.lessons.LessonFormat
+import app.chesstier.lessons.TutorLessons
+import app.chesstier.lessons.Lesson
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
@@ -38,7 +38,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Plays the positions of one puzzle stop; the facade owns the progress, this screen only shows it. */
 @Composable
-fun TrailPuzzleScreen(facade: TrainingFacade, trail: Trail, stop: TrailStop, onBack: () -> Unit) {
+fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson, onBack: () -> Unit) {
     val progress by facade.trail.collectAsState()
     val run by facade.puzzleRun.collectAsState()
     val scope = rememberCoroutineScope()
@@ -50,21 +50,21 @@ fun TrailPuzzleScreen(facade: TrainingFacade, trail: Trail, stop: TrailStop, onB
     }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { scope.launch { facade.endPuzzle() } } }
 
-    val total = (stop.kind as? StopKind.Puzzles)?.positions ?: 0
+    val total = (stop.kind as? LessonFormat.Puzzles)?.positions ?: 0
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            PaperButton(stringResource(Res.string.trail_back), onBack)
+            PaperButton(stringResource(Res.string.lesson_back), onBack)
         }
         Text(stop.name, style = MaterialTheme.typography.titleLarge.copy(color = ChessTier.colors.ink))
         if (finished) {
-            PaperButton(stringResource(Res.string.trail_puzzle_finish), onBack, Modifier.fillMaxWidth(), primary = true)
+            PaperButton(stringResource(Res.string.lesson_puzzle_finish), onBack, Modifier.fillMaxWidth(), primary = true)
             return@Column
         }
         if (unavailable) {
-            Text(stringResource(Res.string.trail_puzzle_unavailable), color = ChessTier.colors.support)
+            Text(stringResource(Res.string.lesson_puzzle_unavailable), color = ChessTier.colors.support)
             return@Column
         }
-        Text(stringResource(Res.string.trail_puzzle_counter, progress.positionsSolved + if (run?.solved == true) 0 else 1, total), color = ChessTier.colors.support)
+        Text(stringResource(Res.string.lesson_puzzle_counter, progress.positionsSolved + if (run?.solved == true) 0 else 1, total), color = ChessTier.colors.support)
         val current = run ?: return@Column
         val game = remember(current.fen) { ChessGame.fromFen(current.fen) }
         val white = game.fen().split(' ').getOrNull(1) != "b"
@@ -92,16 +92,16 @@ fun TrailPuzzleScreen(facade: TrainingFacade, trail: Trail, stop: TrailStop, onB
             modifier = Modifier.fillMaxWidth(),
         )
         val message = when {
-            current.solved -> stringResource(Res.string.trail_puzzle_right)
-            wrong -> stringResource(Res.string.trail_puzzle_wrong)
-            hint is PuzzleHint.FromSquare -> stringResource(Res.string.trail_puzzle_hint_piece, hint.square)
-            hint is PuzzleHint.Theme -> stringResource(Res.string.trail_puzzle_hint_theme, hint.concepts.joinToString { it.name.lowercase().replace('_', ' ') })
-            else -> stringResource(Res.string.trail_puzzle_prompt)
+            current.solved -> stringResource(Res.string.lesson_puzzle_right)
+            wrong -> stringResource(Res.string.lesson_puzzle_wrong)
+            hint is PuzzleHint.FromSquare -> stringResource(Res.string.lesson_puzzle_hint_piece, hint.square)
+            hint is PuzzleHint.Theme -> stringResource(Res.string.lesson_puzzle_hint_theme, hint.concepts.joinToString { it.name.lowercase().replace('_', ' ') })
+            else -> stringResource(Res.string.lesson_puzzle_prompt)
         }
         Text(message, color = ChessTier.colors.ink)
         if (current.solved) {
             PaperButton(
-                stringResource(Res.string.trail_puzzle_next),
+                stringResource(Res.string.lesson_puzzle_next),
                 {
                     scope.launch {
                         facade.endPuzzle()
@@ -113,7 +113,7 @@ fun TrailPuzzleScreen(facade: TrainingFacade, trail: Trail, stop: TrailStop, onB
                 primary = true,
             )
         } else {
-            PaperButton(stringResource(Res.string.trail_puzzle_hint), { facade.puzzleHint() }, Modifier.fillMaxWidth())
+            PaperButton(stringResource(Res.string.lesson_puzzle_hint), { facade.puzzleHint() }, Modifier.fillMaxWidth())
         }
     }
 }

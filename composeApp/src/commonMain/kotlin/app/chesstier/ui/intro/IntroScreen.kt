@@ -44,6 +44,7 @@ import app.chesstier.resources.intro_greeting_generic
 import app.chesstier.resources.intro_greeting_sarah
 import app.chesstier.resources.intro_portrait_placeholder
 import app.chesstier.resources.intro_challenge
+import app.chesstier.resources.intro_start_lessons
 import app.chesstier.resources.map_rematch
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.hairline
@@ -74,6 +75,7 @@ fun IntroScreen(
     rematch: Boolean,
     onChallenge: () -> Unit,
     modifier: Modifier = Modifier,
+    startsLessons: Boolean = false,
     onPlateImpact: () -> Unit = {},
 ) {
     val timeline = remember(rematch) { IntroTimeline(rematch) }
@@ -109,6 +111,7 @@ fun IntroFrame(
     rematch: Boolean,
     onChallenge: () -> Unit,
     modifier: Modifier = Modifier,
+    startsLessons: Boolean = false,
 ) {
     val colors = ChessTier.colors
     Column(modifier.fillMaxSize()) {
@@ -121,7 +124,7 @@ fun IntroFrame(
             Greeting(opponent, state.bubble, Modifier.padding(top = 84.dp))
             Plate(opponent, state, Modifier.align(Alignment.TopStart))
         }
-        Choice(opponent, rematch, state.choices, onChallenge)
+        Choice(opponent, rematch, startsLessons, state.choices, onChallenge)
     }
 }
 
@@ -236,11 +239,15 @@ private fun Greeting(opponent: Opponent, progress: Float, modifier: Modifier) {
 }
 
 @Composable
-private fun Choice(opponent: Opponent, rematch: Boolean, progress: Float, onChallenge: () -> Unit) {
+private fun Choice(opponent: Opponent, rematch: Boolean, startsLessons: Boolean, progress: Float, onChallenge: () -> Unit) {
     val eased = progress.eased()
     val enabled = progress >= 1f
     ChessButton(
-        stringResource(if (rematch) Res.string.map_rematch else Res.string.intro_challenge, opponent.name),
+        when {
+            startsLessons -> stringResource(Res.string.intro_start_lessons)
+            rematch -> stringResource(Res.string.map_rematch, opponent.name)
+            else -> stringResource(Res.string.intro_challenge, opponent.name)
+        },
         ButtonKind.Primary,
         { if (enabled) onChallenge() },
         Modifier.fillMaxWidth().padding(16.dp).graphicsLayer {

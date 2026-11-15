@@ -2,8 +2,8 @@ package app.chesstier.dev
 
 import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.JourneyProgress
-import app.chesstier.trail.Trail
-import app.chesstier.trail.TrailProgress
+import app.chesstier.lessons.TutorLessons
+import app.chesstier.lessons.LessonProgress
 import kotlin.math.sqrt
 
 /** Turns raw accelerometer samples into "the phone was shaken". Pure: the platform only feeds samples. */
@@ -41,7 +41,7 @@ class ShakeDetector(
  * Release state of the trail as the app shows it. With [devMode] every stop and the boss are open; without it, the
  * real progress as is. A view only: the real progress is never changed or saved by it.
  */
-fun TrailProgress.released(devMode: Boolean): TrailProgress = if (devMode) TrailProgress(completed = Trail.STOPS) else this
+fun LessonProgress.released(devMode: Boolean): LessonProgress = if (devMode) LessonProgress(completed = TutorLessons.STOPS) else this
 
 /** Release state of the journey as the app shows it: with [devMode] every floor and opponent is open. A view only. */
 fun JourneyProgress.released(devMode: Boolean): JourneyProgress = if (devMode) allUnlocked() else this

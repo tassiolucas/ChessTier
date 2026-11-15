@@ -37,16 +37,20 @@ sealed interface Destination {
     data object Lessons : FullScreen { override val key = "lessons" }
 
     /** Animated opponent intro; [rematch] opens straight on the final frame. */
-    data class Intro(val opponentId: String, val rematch: Boolean = false) : FullScreen {
-        override val key = if (rematch) "intro:$opponentId:rematch" else "intro:$opponentId"
+    data class Intro(val opponentId: String, val rematch: Boolean = false, val startsLessons: Boolean = false) : FullScreen {
+        override val key = when {
+            startsLessons -> "intro:$opponentId:lessons"
+            rematch -> "intro:$opponentId:rematch"
+            else -> "intro:$opponentId"
+        }
     }
-    /** The neighbourhood trail (board 2i). */
-    data object Trail : FullScreen { override val key = "trail" }
+    /** The 15 lessons of the current tutor (board 5b). */
+    data object TutorLessons : FullScreen { override val key = "tutor-lessons" }
 
-    /** Plays the puzzle stop [number] (1-based) of the trail. */
-    data class TrailStop(val number: Int) : FullScreen {
-        init { require(number > 0) { "stop number must be positive" } }
-        override val key = "trail-stop:$number"
+    /** Plays the puzzle lesson [number] (1-based) of the current tutor. */
+    data class PlayLesson(val number: Int) : FullScreen {
+        init { require(number > 0) { "lesson number must be positive" } }
+        override val key = "play-lesson:$number"
     }
 
     /** Board picker (design 2k), reached from the match options. */
@@ -73,6 +77,7 @@ sealed interface Destination {
             return when (parts.drop(1)) {
                 emptyList<String>() -> Intro(id)
                 listOf("rematch") -> Intro(id, rematch = true)
+                listOf("lessons") -> Intro(id, startsLessons = true)
                 else -> null
             }
         }
@@ -92,12 +97,12 @@ sealed interface Destination {
             key.startsWith("lesson:") -> parseLesson(key)
             key == "lessons" -> Lessons
             key == "badge-earned" -> BadgeEarned
-            key == "trail" -> Trail
+            key == "tutor-lessons" || key == "trail" -> TutorLessons
             key == "board-picker" -> BoardPicker
             key == "free-setup" -> FreeSetup
-
             key.startsWith("first-board-choice:") -> key.removePrefix("first-board-choice:").toIntOrNull()?.takeIf { it > 0 }?.let(::FirstBoardChoice)
-            key.startsWith("trail-stop:") -> key.removePrefix("trail-stop:").toIntOrNull()?.takeIf { it > 0 }?.let(::TrailStop)
+            key.startsWith("play-lesson:") -> key.removePrefix("play-lesson:").toIntOrNull()?.takeIf { it > 0 }?.let(::PlayLesson)
+            key.startsWith("trail-stop:") -> key.removePrefix("trail-stop:").toIntOrNull()?.takeIf { it > 0 }?.let(::PlayLesson)
             else -> tabs.firstOrNull { it.key == key }
         }
     }

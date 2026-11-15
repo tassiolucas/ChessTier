@@ -25,14 +25,14 @@ import app.chesstier.journey.Roster
 import app.chesstier.navigation.Destination
 import app.chesstier.ui.badge.BadgeEarnedScreen
 import app.chesstier.ui.home.HomeHubActions
-import app.chesstier.trail.StopKind
-import app.chesstier.trail.Trail
-import app.chesstier.trail.TrailStop
-import app.chesstier.trail.bossIntro
+import app.chesstier.lessons.LessonFormat
+import app.chesstier.lessons.TutorLessons
+import app.chesstier.lessons.Lesson
+import app.chesstier.lessons.intro
 import app.chesstier.journey.board
-import app.chesstier.ui.trail.TrailPuzzleScreen
+import app.chesstier.ui.lessons.LessonPuzzleScreen
 import app.chesstier.ui.home.HomeHubScreen
-import app.chesstier.ui.trail.TrailContent
+import app.chesstier.ui.lessons.LessonsContent
 import app.chesstier.ui.intro.IntroScreen
 import app.chesstier.ui.map.MapTab
 import app.chesstier.training.LessonKind
@@ -77,9 +77,9 @@ fun ChessTierApp(
         if (stack.current is Destination.Match) facade.leaveMatch()
         stack = stack.pop()
     }
-    val enterStop: (TrailStop) -> Unit = { stop ->
+    val enterStop: (Lesson) -> Unit = { stop ->
         when (stop.kind) {
-            is StopKind.Puzzles -> stack = stack.push(Destination.TrailStop(stop.number))
+            is LessonFormat.Puzzles -> stack = stack.push(Destination.PlayLesson(stop.number))
             else -> {
                 facade.beginTrailMatch(stop)
                 stack = stack.push(Destination.Match())
@@ -103,7 +103,7 @@ fun ChessTierApp(
                                 facade,
                                 HomeHubActions(
                                     onMenu = { },
-                                    onOpenTrail = { stack = stack.push(Destination.Trail) },
+                                    onOpenLessons = { stack = stack.push(Destination.TutorLessons) },
                                     onTrainings = { stack = stack.selectTab(Destination.Trainings) },
                                     onFreeMatch = { stack = stack.push(Destination.FreeSetup) },
                                     onReviewGames = {
@@ -113,14 +113,18 @@ fun ChessTierApp(
                             )
                             Destination.Map -> MapTab(
                                 facade = facade,
-                                onOpenTrail = { stack = stack.push(Destination.Trail) },
+                                onOpenLessons = { stack = stack.push(Destination.TutorLessons) },
                             )
-                            Destination.Trail -> {
+                            Destination.TutorLessons -> {
                                 val trailProgress by facade.trail.collectAsState()
-                                TrailContent(
-                                    Trail.SARAH, trailProgress,
+                                LessonsContent(
+                                    TutorLessons.SARAH, trailProgress,
                                     onOpenStop = { stop ->
-                                        if (facade.boardPreference.needsFirstChoice) {
+                                        val presentation = trailProgress.intro(TutorLessons.SARAH)
+                                        if (presentation != null && presentation.startsLessons) {
+                                            // The tutor presents herself before Lesson 1 ("Começar as aulas").
+                                            stack = stack.push(presentation)
+                                        } else if (facade.boardPreference.needsFirstChoice) {
                                             // First "Jogar" of the story mode: choose the board, then enter the stop.
                                             stack = stack.push(Destination.FirstBoardChoice(stop.number))
                                         } else {
@@ -129,18 +133,18 @@ fun ChessTierApp(
                                     },
                                     onBack = goBack,
                                     // Only the boss, and only once every stop is done (bossIntro is null before that).
-                                    onOpenBoss = { trailProgress.bossIntro(Trail.SARAH)?.let { stack = stack.push(it) } },
+                                    onOpenBoss = { trailProgress.intro(TutorLessons.SARAH)?.let { stack = stack.push(it) } },
                                 )
                             }
-                            is Destination.TrailStop -> {
-                                val stop = Trail.SARAH.stops.getOrNull(destination.number - 1)
+                            is Destination.PlayLesson -> {
+                                val stop = TutorLessons.SARAH.lessons.getOrNull(destination.number - 1)
                                 if (stop == null) {
                                     LaunchedEffect(Unit) { stack = stack.pop() }
                                 } else {
                                     // Puzzles wear the player's saved board, never the character's.
                                     val puzzleStyle = rememberBoardStyle(BoardLooks.forPuzzle(facade.boardPreference.selected).board())
                                     androidx.compose.runtime.CompositionLocalProvider(LocalChessStyle provides puzzleStyle) {
-                                        TrailPuzzleScreen(facade, Trail.SARAH, stop, onBack = goBack)
+                                        LessonPuzzleScreen(facade, TutorLessons.SARAH, stop, onBack = goBack)
                                     }
                                 }
                             }
@@ -185,7 +189,7 @@ fun ChessTierApp(
                                 onBack = goBack,
                                 onDone = {
                                     stack = stack.pop()
-                                    Trail.SARAH.stops.getOrNull(destination.stop - 1)?.let { enterStop(it) }
+                                    TutorLessons.SARAH.lessons.getOrNull(destination.stop - 1)?.let { enterStop(it) }
                                 },
                             )
                             is Destination.Intro -> {
@@ -198,7 +202,19 @@ fun ChessTierApp(
                                         IntroScreen(
                                             opponent = opponent,
                                             rematch = destination.rematch,
+                                            startsLessons = destination.startsLessons,
                                             onChallenge = {
+                                                if (destination.startsLessons) {
+                                                    // Lesson 1 follows the presentation: board choice first, as before.
+                                                    stack = stack.pop()
+                                                    val first = TutorLessons.SARAH.lessons.first()
+                                                    if (facade.boardPreference.needsFirstChoice) {
+                                                        stack = stack.push(Destination.FirstBoardChoice(first.number))
+                                                    } else {
+                                                        enterStop(first)
+                                                    }
+                                                    return@IntroScreen
+                                                }
                                                 // Marks the challenge so the match awards the insignia; leaving the match unplayed drops it.
                                                 facade.beginChallenge(opponent.floor)
                                                 stack = stack.replaceTop(Destination.Match(opponent.id))

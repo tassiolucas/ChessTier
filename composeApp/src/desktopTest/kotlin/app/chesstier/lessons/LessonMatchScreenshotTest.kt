@@ -1,11 +1,11 @@
-package app.chesstier.trail
+package app.chesstier.lessons
 
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.PaperBackground
-import app.chesstier.ui.trail.TrailMatchScreen
-import app.chesstier.ui.trail.TrailMatchUi
+import app.chesstier.ui.lessons.LessonMatchScreen
+import app.chesstier.ui.lessons.LessonMatchUi
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertFalse
@@ -13,11 +13,11 @@ import kotlin.test.assertTrue
 import org.jetbrains.skia.EncodedImageFormat
 
 /** Boards 2j (match) and 2j-b (Options open) in day and night. Prints go to build/screenshots. */
-class TrailMatchScreenshotTest {
+class LessonMatchScreenshotTest {
     private val out = File("build/screenshots").apply { mkdirs() }
     private val density = 2.5f
-    private val ui = TrailMatchUi(
-        name = "Zé do pipoca", elo = 125, kicker = "PARTIDA CURTA · RUA DOS GATOS",
+    private val ui = LessonMatchUi(
+        name = "Sarah", elo = 125, kicker = "PARTIDA CURTA · RUA DOS GATOS",
         speech = "Parou no meu carrinho? Pegamos a partida no meio, você tá na frente, mas não relaxa.",
         turn = "SUA VEZ · BRANCAS", placement = "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R",
         theirClock = "10:00", yourClock = "10:00",
@@ -26,7 +26,7 @@ class TrailMatchScreenshotTest {
     private fun shoot(name: String, night: Boolean, options: Boolean): ByteArray {
         val scene = ImageComposeScene((392 * density).toInt(), (846 * density).toInt(), Density(density)) {
             ChessTierTheme(night = night) {
-                PaperBackground { TrailMatchScreen(ui, options, {}, {}, {}, {}, {}, {}) }
+                PaperBackground { LessonMatchScreen(ui, options, {}, {}, {}, {}, {}, {}) }
             }
         }
         val image = scene.render(0)

@@ -8,9 +8,8 @@ import app.chesstier.journey.JourneyProgress
 import app.chesstier.journey.LESSONS_PER_FLOOR
 import app.chesstier.journey.Opponent
 import app.chesstier.journey.Roster
-import app.chesstier.trail.Trail
-import app.chesstier.trail.TrailProgress
-import app.chesstier.trail.opponentRevealed
+import app.chesstier.lessons.TutorLessons
+import app.chesstier.lessons.LessonProgress
 
 /** Chapter card: the opponent of the current floor and how far the training goes. */
 data class ChapterState(val opponent: Opponent, val lessonsDone: Int, val challengeOpen: Boolean) {
@@ -41,7 +40,7 @@ data class HomeUiState(
     val badges: List<BadgeSlot>,
     val trainings: TrainingsSummary,
     val lastGame: LastGame?,
-    /** Trail stop shown as "Parada n de 15" and how many are done. */
+    /** TutorLessons stop shown as "Parada n de 15" and how many are done. */
     val trailStop: Int = 1,
     val trailDone: Int = 0,
     /** False while the chapter character is still "???". */
@@ -52,7 +51,7 @@ data class HomeUiState(
     val earnedCount: Int get() = badges.count { it is BadgeSlot.Earned }
 
     companion object {
-        fun from(profile: PlayerProfile, journey: JourneyProgress, lastGame: GameRecord?, trail: TrailProgress = TrailProgress()): HomeUiState {
+        fun from(profile: PlayerProfile, journey: JourneyProgress, lastGame: GameRecord?, trail: LessonProgress = LessonProgress()): HomeUiState {
             val floor = journey.currentFloor
             val opponent = checkNotNull(Roster.forFloor(floor)) { "no opponent for floor $floor" }
             val progress = journey.floor(floor)
@@ -63,9 +62,9 @@ data class HomeUiState(
                 badges = badgeSlots(journey),
                 trainings = trainingsSummary(journey),
                 lastGame = lastGame?.let(::lastGameOf),
-                trailStop = trail.completed.plus(1).coerceAtMost(Trail.STOPS),
+                trailStop = trail.completed.plus(1).coerceAtMost(TutorLessons.STOPS),
                 trailDone = trail.completed,
-                chapterRevealed = opponentRevealed(opponent, progress ?: FloorProgress.Locked, trail),
+                chapterRevealed = (progress ?: FloorProgress.Locked) != FloorProgress.Locked,
             )
         }
 

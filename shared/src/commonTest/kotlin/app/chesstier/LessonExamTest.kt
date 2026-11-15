@@ -10,7 +10,7 @@ import app.chesstier.journey.CommonBoardSet
 import app.chesstier.journey.OpponentBoards
 import app.chesstier.journey.Roster
 import app.chesstier.navigation.Destination
-import app.chesstier.trail.Trail
+import app.chesstier.lessons.TutorLessons
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
 import kotlin.test.Test
@@ -18,7 +18,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 /** Second slice of #255: resigning, the chosen board in matches, and the board picker destination. */
-class TrailBossTest {
+class LessonExamTest {
     private val sarah = Roster.byId("sarah")!!
 
     private suspend fun facade(store: InMemoryKeyValueStore = InMemoryKeyValueStore()) = TrainingFacade(
@@ -47,7 +47,7 @@ class TrailBossTest {
     @Test
     fun resigningATrailMatchLeavesTheStopOpen() = runTest {
         val facade = facade()
-        facade.beginTrailMatch(Trail.SARAH.stops.first { it.kind !is app.chesstier.trail.StopKind.Puzzles })
+        facade.beginTrailMatch(TutorLessons.SARAH.lessons.first { it.kind !is app.chesstier.lessons.LessonFormat.Puzzles })
         facade.startMarkedGame(null)
         facade.resign()
         assertEquals(0, facade.trailProgress().completed)

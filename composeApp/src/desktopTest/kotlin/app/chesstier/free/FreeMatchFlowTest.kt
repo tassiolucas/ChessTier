@@ -10,7 +10,7 @@ import app.chesstier.game.FreeMatchColor
 import app.chesstier.home.HomeUiState
 import app.chesstier.journey.CommonBoardSet
 import app.chesstier.journey.JourneyProgress
-import app.chesstier.trail.TrailProgress
+import app.chesstier.lessons.LessonProgress
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.FreeSetupContent
 import app.chesstier.ui.PaperBackground
@@ -44,7 +44,7 @@ class FreeMatchFlowTest {
     @Test
     fun homeRowOpensTheSetupAndStartHandsOverTheChoice() {
         var opened = 0
-        val state = HomeUiState.from(PlayerProfile(name = "T", estimatedRating = 300), JourneyProgress(), null, TrailProgress())
+        val state = HomeUiState.from(PlayerProfile(name = "T", estimatedRating = 300), JourneyProgress(), null, LessonProgress())
         val home = ImageComposeScene(width, height, Density(density)) {
             ChessTierTheme { PaperBackground { HomeHubContent(state, HomeHubActions({}, {}, {}, {}, onFreeMatch = { opened++ })) } }
         }

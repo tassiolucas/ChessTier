@@ -18,6 +18,12 @@ class MatchPortraitsTest {
     }
 
     @Test
+    fun sarahHasABustForTheLessonMatchAndOthersDoNot() {
+        assertNotNull(lessonBust("Sarah"), "no bust for Sarah")
+        assertNull(lessonBust("Raffi"))
+    }
+
+    @Test
     fun opponentsWithoutArtKeepThePlaceholder() {
         assertNull(matchPortrait("Raffi", MatchPose.Idle))
         assertNull(matchPortrait("Raffi", MatchPose.Thinking))
@@ -27,7 +33,7 @@ class MatchPortraitsTest {
     @Test
     fun everySarahPoseFitsTheSizeBudget() {
         val dir = File("src/commonMain/composeResources/drawable")
-        val poses = listOf("idle", "thinking", "profile", "full_body", "primary")
+        val poses = listOf("idle", "thinking", "profile", "full_body", "primary", "bust")
         for (pose in poses) {
             val file = File(dir, "sarah_$pose.png")
             assertTrue(file.exists(), "missing ${file.path}")

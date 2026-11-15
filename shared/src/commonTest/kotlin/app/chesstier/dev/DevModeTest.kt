@@ -3,16 +3,16 @@ package app.chesstier.dev
 import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.JourneyProgress
 import app.chesstier.journey.Roster
-import app.chesstier.trail.Trail
-import app.chesstier.trail.TrailProgress
-import app.chesstier.trail.StopState
+import app.chesstier.lessons.TutorLessons
+import app.chesstier.lessons.LessonProgress
+import app.chesstier.lessons.LessonState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DevModeTest {
-    private val trail = Trail.SARAH
+    private val trail = TutorLessons.SARAH
     private val still = Triple(0f, 0f, 9.81f)
     private val hard = Triple(0f, 0f, 40f)
 
@@ -50,21 +50,21 @@ class DevModeTest {
     }
 
     @Test fun releasedWithDevModeOpensEveryStopBossAndFloor() {
-        val real = TrailProgress(completed = 2)
+        val real = LessonProgress(completed = 2)
         val t = real.released(devMode = true)
-        assertTrue(trail.stops.all { t.stateOf(trail, it.number) == StopState.DONE })
-        assertTrue(t.bossUnlocked(trail))
+        assertTrue(trail.lessons.all { t.stateOf(trail, it.number) == LessonState.DONE })
+        assertTrue(t.examUnlocked(trail))
         val j = JourneyProgress().released(devMode = true)
         assertTrue(j.floors.none { it == FloorProgress.Locked })
         assertEquals(Roster.FLOORS, j.floors.size)
     }
 
     @Test fun releasedWithoutDevModeIsTheRealProgressUntouched() {
-        val trailReal = TrailProgress(completed = 2)
+        val trailReal = LessonProgress(completed = 2)
         val journeyReal = JourneyProgress()
         assertEquals(trailReal, trailReal.released(devMode = false))
         assertEquals(journeyReal, journeyReal.released(devMode = false))
-        assertEquals(StopState.LOCKED, trailReal.released(false).stateOf(trail, 9))
+        assertEquals(LessonState.LOCKED, trailReal.released(false).stateOf(trail, 9))
         assertTrue(journeyReal.released(false).floors.any { it == FloorProgress.Locked })
     }
 }
