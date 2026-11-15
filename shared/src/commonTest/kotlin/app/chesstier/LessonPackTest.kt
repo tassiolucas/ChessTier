@@ -32,7 +32,7 @@ class LessonPackTest {
     @Test fun appliesTheOpponentsFirstMoveBeforeShowing() {
         val l1 = pack().positions.first { it.id == "L1" }
         assertEquals(listOf("g1g7"), l1.solution)
-        assertEquals("7/7k/5K2/8/8/8/8/6Q1 w - - 1 2", l1.fen)
+        assertEquals("8/7k/5K2/8/8/8/8/6Q1 w - - 1 2", l1.fen)
         assertEquals("w", l1.fen.split(' ')[1])
     }
 
