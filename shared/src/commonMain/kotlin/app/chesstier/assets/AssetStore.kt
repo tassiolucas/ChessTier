@@ -1,0 +1,32 @@
+package app.chesstier.assets
+
+import kotlinx.coroutines.flow.StateFlow
+
+/** Result of making a tutor pack available offline. */
+sealed interface PackResult {
+    data object Ready : PackResult
+    /** "Wi-Fi only" is on and the device is not on Wi-Fi. */
+    data object WaitingForWifi : PackResult
+    data class Failed(val reason: String) : PackResult
+}
+
+/** Heavy tutor assets (video, voices) downloaded on demand into a disk cache. */
+interface AssetStore {
+    /** 0f..1f of the pack being downloaded; 0f when idle. */
+    val progress: StateFlow<Float>
+
+    /** Local path of a verified cached file, or null. Never touches the network. */
+    fun cachedPath(path: String): String?
+
+    /** Downloads (or resumes) every file of the tutor's pack. Never throws; cancel by cancelling the coroutine. */
+    suspend fun ensurePack(tutorId: String): PackResult
+
+    suspend fun clear()
+}
+
+/** Local path of the tutor's intro video: the cache if present, else the pack is fetched; null means "skip the video". */
+suspend fun AssetStore.introVideoPath(tutorId: String, file: String = "intro.mp4"): String? {
+    val path = "v1/$tutorId/$file"
+    cachedPath(path)?.let { return it }
+    return if (ensurePack(tutorId) == PackResult.Ready) cachedPath(path) else null
+}
