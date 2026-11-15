@@ -200,8 +200,14 @@ class CoachDirector(
         if (carried == null) tactical(i)?.let { return spec(Intent.PRAISE, i, it, praiseTone(), 80) }
         // Sem análise o coach fala simples: comentário do lance em vez de abertura/conceito (a qualidade não é confiável).
         if (!analysed) plainComment(i)?.let { return it }
-        // Nome da abertura, uma vez por abertura.
-        i.concepts.firstOrNull { it.concept == Concept.BOOK_OPENING && it.detail != null && it.detail != openingNamed }?.let {
+        // Nome da abertura, uma vez por abertura. O livro completo refina o nome a cada lance:
+        // logo depois de nomear não repete o refinamento da mesma família (ele fica para a próxima chance),
+        // mas uma família nova (Rei Cavalo -> Italiana) é nomeada na hora.
+        val justNamed = lastSpoken == (Intent.NAME_OPENING to Concept.BOOK_OPENING)
+        i.concepts.firstOrNull {
+            it.concept == Concept.BOOK_OPENING && it.detail != null && it.detail != openingNamed &&
+                !(justNamed && sameOpeningFamily(it.detail, openingNamed))
+        }?.let {
             openingNamed = it.detail
             return spec(Intent.NAME_OPENING, i, it, Tone.NEUTRAL, 60)
         }
@@ -309,3 +315,7 @@ class CoachDirector(
         return spec.copy(addressByName = useName)
     }
 }
+
+/** "Defesa Siciliana, Variante Najdorf" e "Defesa Siciliana" são a mesma família (antes da vírgula ou dos dois-pontos). */
+private fun sameOpeningFamily(a: String, b: String?): Boolean =
+    b != null && a.substringBefore(',').substringBefore(':') == b.substringBefore(',').substringBefore(':')
