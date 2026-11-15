@@ -54,3 +54,15 @@ val FREE_CLOCKS: List<TimeControl?> = listOf(null, TimeControl(300_000), TimeCon
 
 /** Elo after pressing "+"/"-" [steps] times, kept inside what [kind] can play. */
 fun stepFreeElo(kind: EngineKind, elo: Int, steps: Int): Int = (elo + steps * FREE_ELO_STEP).coerceIn(freeEloRange(kind))
+
+/** Elo shortcuts of the picker; the value is clamped to what the engine can play. */
+enum class FreeEloPreset(val elo: Int) { BEGINNER(0), TRAINING(0), CHALLENGE(0) }
+
+/** Clock categories of the picker, each with its rhythms. */
+enum class FreeClockCategory(val rhythms: List<TimeControl>) { BULLET(emptyList()), BLITZ(emptyList()), RAPID(emptyList()), CLASSIC(emptyList()) }
+
+/** Elo typed in the text field: null when it is not a whole number inside what [kind] can play. */
+fun parseFreeElo(kind: EngineKind, text: String): Int? = null
+
+/** Elo a shortcut selects for [kind]. */
+fun presetFreeElo(kind: EngineKind, preset: FreeEloPreset): Int = 0
