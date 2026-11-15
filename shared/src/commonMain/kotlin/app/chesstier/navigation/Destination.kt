@@ -64,6 +64,21 @@ sealed interface Destination {
     /** Free match preparation (#269): engine, Elo, colour, board and clock. */
     data object FreeSetup : FullScreen { override val key = "free-setup" }
 
+    /** Academy > Aberturas list (board 6c, #303). */
+    data object OpeningsList : FullScreen { override val key = "academy-openings" }
+
+    /** Academy > Aberturas ficha of opening [id] (board 6d, #303). */
+    data class OpeningFicha(val id: String) : FullScreen {
+        init { require(id.isNotBlank()) { "id must not be blank" } }
+        override val key = "academy-opening:$id"
+    }
+
+    /** "Treinar a linha" of opening [id] (#303). */
+    data class OpeningTrain(val id: String) : FullScreen {
+        init { require(id.isNotBlank()) { "id must not be blank" } }
+        override val key = "academy-opening-train:$id"
+    }
+
     /** Conquest screen shown after the first win of a floor challenge; its state lives in the facade. */
     data object BadgeEarned : FullScreen { override val key = "badge-earned" }
 
