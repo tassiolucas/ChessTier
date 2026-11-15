@@ -117,6 +117,9 @@ sealed interface Destination {
             key == "tutor-lessons" || key == "trail" -> TutorLessons
             key == "board-picker" -> BoardPicker
             key == "free-setup" -> FreeSetup
+            key == "academy-openings" -> OpeningsList
+            key.startsWith("academy-opening:") -> key.removePrefix("academy-opening:").takeIf { it.isNotBlank() }?.let(::OpeningFicha)
+            key.startsWith("academy-opening-train:") -> key.removePrefix("academy-opening-train:").takeIf { it.isNotBlank() }?.let(::OpeningTrain)
             key.startsWith("play-lesson:") -> key.removePrefix("play-lesson:").toIntOrNull()?.takeIf { it > 0 }?.let(::PlayLesson)
             key.startsWith("trail-stop:") -> key.removePrefix("trail-stop:").toIntOrNull()?.takeIf { it > 0 }?.let(::PlayLesson)
             else -> tabs.firstOrNull { it.key == key }
