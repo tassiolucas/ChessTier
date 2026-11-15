@@ -60,6 +60,15 @@ class BottomBarScreenshotTest {
     }
 
     @Test
+    fun everyTabActiveInDayAndNight() {
+        val shots = Destination.tabs.flatMap { tab ->
+            listOf(false, true).map { night -> shoot("nav-bar-${tab.key}-${if (night) "night" else "day"}", night, tab) }
+        }
+        assertTrue(shots.all { it.isNotEmpty() })
+        assertTrue(shots.map { it.toList() }.toSet().size == shots.size)
+    }
+
+    @Test
     fun appOpensOnHomeWithBarAndMatchHidesIt() {
         val facade = TrainingFacade(random = kotlin.random.Random(1), board = app.chesstier.board.MockChessnutBoard())
         kotlinx.coroutines.runBlocking { facade.initialize() }

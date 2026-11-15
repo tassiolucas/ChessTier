@@ -2,12 +2,13 @@
 <resources>
     <string name="nav_home">Início</string>
     <string name="nav_lessons">Aulas</string>
-    <string name="nav_trainings">Treino livre</string>
-    <string name="nav_badges">Insígnias</string>
+    <string name="nav_free_play">Jogo livre</string>
+    <string name="nav_academy">Academia</string>
+    <string name="nav_collectibles">Colecionáveis</string>
     <string name="nav_back">Voltar</string>
-    <string name="nav_placeholder_trainings">Em breve: seus treinos.</string>
+    <string name="nav_placeholder_trainings">Em breve: seu jogo livre.</string>
     <string name="nav_placeholder_academy">Em breve: a Academia.</string>
-    <string name="nav_placeholder_badges">Em breve: suas insígnias.</string>
+    <string name="nav_placeholder_badges">Em breve: seus colecionáveis.</string>
     <string name="opponent_sarah_theme">Gatos</string>
     <string name="opponent_sarah_neighborhood">Rua dos Gatos</string>
     <string name="opponent_sarah_hint">Uma rua de gatos e alguém esperando no fim.</string>

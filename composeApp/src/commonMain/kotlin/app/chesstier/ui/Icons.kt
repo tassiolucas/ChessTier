@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -14,7 +15,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-enum class LineIconKind { Home, Play, Train, Lessons, Hint, Undo, Menu, Board, Back, Speaker, First, Next, Last, Book, Diamond }
+enum class LineIconKind { Home, Play, Train, Hint, Undo, Menu, Board, Back, Speaker, First, Next, Last, Pawn, Diamond, Chalkboard, GradCap }
 
 /** Ícones em traço fino, desenhados em código (sem dependência de biblioteca de ícones). */
 @Composable
@@ -55,19 +56,18 @@ fun LineIcon(kind: LineIconKind, color: Color, modifier: Modifier = Modifier, si
                 },
                 color, style = s,
             )
-            LineIconKind.Lessons -> drawPath(
-                Path().apply {
-                    moveTo(0.5f * w, 0.26f * w)
-                    quadraticBezierTo(0.32f * w, 0.16f * w, 0.12f * w, 0.2f * w)
-                    lineTo(0.12f * w, 0.8f * w)
-                    quadraticBezierTo(0.32f * w, 0.76f * w, 0.5f * w, 0.86f * w)
-                    quadraticBezierTo(0.68f * w, 0.76f * w, 0.88f * w, 0.8f * w)
-                    lineTo(0.88f * w, 0.2f * w)
-                    quadraticBezierTo(0.68f * w, 0.16f * w, 0.5f * w, 0.26f * w)
-                    lineTo(0.5f * w, 0.86f * w)
-                },
-                color, style = s,
-            )
+            LineIconKind.Chalkboard -> {
+                // Blackboard: framed board with a chalk line and the tray underneath.
+                drawRoundRect(color, p(0.12f, 0.2f), Size(0.76f * w, 0.5f * w), CornerRadius(0.04f * w), style = s)
+                drawPath(
+                    Path().apply {
+                        moveTo(0.26f * w, 0.4f * w); lineTo(0.5f * w, 0.4f * w)
+                        moveTo(0.26f * w, 0.54f * w); lineTo(0.62f * w, 0.54f * w)
+                        moveTo(0.2f * w, 0.82f * w); lineTo(0.8f * w, 0.82f * w)
+                    },
+                    color, style = s,
+                )
+            }
             LineIconKind.Hint -> {
                 drawPath(
                     Path().apply {
@@ -119,18 +119,35 @@ fun LineIcon(kind: LineIconKind, color: Color, modifier: Modifier = Modifier, si
                 drawPath(chevron(w, tipX = 0.4f, armX = 0.7f), color, style = s)
             }
             LineIconKind.Next -> drawPath(chevron(w, tipX = 0.64f, armX = 0.36f), color, style = s)
-            LineIconKind.Book -> drawPath(
-                Path().apply {
-                    // Open book: two pages meeting at the spine.
-                    moveTo(0.5f * w, 0.26f * w); lineTo(0.5f * w, 0.84f * w)
-                    moveTo(0.5f * w, 0.26f * w); lineTo(0.14f * w, 0.2f * w); lineTo(0.14f * w, 0.76f * w); lineTo(0.5f * w, 0.84f * w)
-                    moveTo(0.5f * w, 0.26f * w); lineTo(0.86f * w, 0.2f * w); lineTo(0.86f * w, 0.76f * w); lineTo(0.5f * w, 0.84f * w)
-                },
-                color, style = s,
-            )
+            LineIconKind.Pawn -> {
+                drawCircle(color, radius = 0.12f * w, center = p(0.5f, 0.28f), style = s)
+                drawPath(
+                    Path().apply {
+                        moveTo(0.4f * w, 0.42f * w); lineTo(0.6f * w, 0.42f * w)
+                        moveTo(0.44f * w, 0.42f * w)
+                        quadraticBezierTo(0.46f * w, 0.62f * w, 0.32f * w, 0.76f * w)
+                        moveTo(0.56f * w, 0.42f * w)
+                        quadraticBezierTo(0.54f * w, 0.62f * w, 0.68f * w, 0.76f * w)
+                        moveTo(0.26f * w, 0.86f * w); lineTo(0.74f * w, 0.86f * w)
+                        lineTo(0.7f * w, 0.76f * w); lineTo(0.3f * w, 0.76f * w); close()
+                    },
+                    color, style = s,
+                )
+            }
             LineIconKind.Diamond -> drawPath(
                 Path().apply {
                     moveTo(0.5f * w, 0.12f * w); lineTo(0.88f * w, 0.5f * w); lineTo(0.5f * w, 0.88f * w); lineTo(0.12f * w, 0.5f * w); close()
+                },
+                color, style = s,
+            )
+            LineIconKind.GradCap -> drawPath(
+                Path().apply {
+                    // Mortarboard: diamond board, cap body beneath, tassel on the right.
+                    moveTo(0.5f * w, 0.22f * w); lineTo(0.92f * w, 0.4f * w); lineTo(0.5f * w, 0.58f * w); lineTo(0.08f * w, 0.4f * w); close()
+                    moveTo(0.26f * w, 0.52f * w); lineTo(0.26f * w, 0.7f * w)
+                    quadraticBezierTo(0.5f * w, 0.86f * w, 0.74f * w, 0.7f * w)
+                    lineTo(0.74f * w, 0.52f * w)
+                    moveTo(0.88f * w, 0.44f * w); lineTo(0.88f * w, 0.7f * w)
                 },
                 color, style = s,
             )
