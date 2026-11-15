@@ -35,3 +35,8 @@ Os quebra-cabeças do banco offline vêm do [Lichess puzzle database](https://da
 O seletor lista 11 conjuntos: Clássico, Spatial, Papercut, Totoy, Firi, Celtic, RhosGFX, Fantasy, Kiwen, Formas e Tinteiro.
 **Pendente:** a arte dos 10 conjuntos além do Clássico ainda não está no repositório (o seletor mostra o Clássico como amostra), e as
 licenças de cada um precisam ser conferidas e registradas aqui e em `licenses/` quando a arte entrar. Planta fica fora até decidir a licença (AGPL).
+
+## Pacotes de posições das aulas — Lichess
+Os pacotes por andar do modo aulas (`composeApp/.../files/lessons/`, gerados por `tools/puzzles/build_floors.py`)
+vêm do mesmo [Lichess puzzle database](https://database.lichess.org/#puzzles), dedicado ao domínio público (CC0 1.0).
+As posições "construídas" (`tools/puzzles/constructed.tsv`) são escritas por nós.
