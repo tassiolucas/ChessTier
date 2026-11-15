@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.chesstier.TrainingFacade
 import app.chesstier.navigation.BackStack
+import app.chesstier.journey.BoardLooks
 import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.Roster
 import app.chesstier.navigation.Destination
@@ -26,6 +27,7 @@ import app.chesstier.ui.badge.BadgeEarnedScreen
 import app.chesstier.ui.home.HomeHubActions
 import app.chesstier.trail.StopKind
 import app.chesstier.trail.Trail
+import app.chesstier.trail.TrailStop
 import app.chesstier.trail.bossIntro
 import app.chesstier.journey.board
 import app.chesstier.ui.trail.TrailPuzzleScreen
@@ -75,6 +77,17 @@ fun ChessTierApp(
         if (stack.current is Destination.Match) facade.leaveMatch()
         stack = stack.pop()
     }
+    // Trail stop waiting for the first board choice (0 = none).
+    var pendingStop by rememberSaveable { mutableStateOf(0) }
+    val enterStop: (TrailStop) -> Unit = { stop ->
+        when (stop.kind) {
+            is StopKind.Puzzles -> stack = stack.push(Destination.TrailStop(stop.number))
+            else -> {
+                facade.beginTrailMatch(stop)
+                stack = stack.push(Destination.Match())
+            }
+        }
+    }
     PlatformBackHandler(enabled = stack.canGoBack, onBack = goBack)
 
     ChessTierTheme {
@@ -108,12 +121,12 @@ fun ChessTierApp(
                                 TrailContent(
                                     Trail.SARAH, trailProgress,
                                     onOpenStop = { stop ->
-                                        when (stop.kind) {
-                                            is StopKind.Puzzles -> stack = stack.push(Destination.TrailStop(stop.number))
-                                            else -> {
-                                                facade.beginTrailMatch(stop)
-                                                stack = stack.push(Destination.Match())
-                                            }
+                                        if (facade.boardPreference.needsFirstChoice) {
+                                            // First "Jogar" of the story mode: choose the board, then enter the stop.
+                                            pendingStop = stop.number
+                                            stack = stack.push(Destination.BoardPicker)
+                                        } else {
+                                            enterStop(stop)
                                         }
                                     },
                                     onBack = goBack,
@@ -126,7 +139,11 @@ fun ChessTierApp(
                                 if (stop == null) {
                                     LaunchedEffect(Unit) { stack = stack.pop() }
                                 } else {
-                                    TrailPuzzleScreen(facade, Trail.SARAH, stop, onBack = goBack)
+                                    // Puzzles wear the player's saved board, never the character's.
+                                    val puzzleStyle = rememberBoardStyle(BoardLooks.forPuzzle(facade.boardPreference.selected).board())
+                                    androidx.compose.runtime.CompositionLocalProvider(LocalChessStyle provides puzzleStyle) {
+                                        TrailPuzzleScreen(facade, Trail.SARAH, stop, onBack = goBack)
+                                    }
                                 }
                             }
                             is Destination.Tab -> TabPlaceholder(destination)
@@ -151,7 +168,15 @@ fun ChessTierApp(
                                     )
                                 }
                             }
-                            Destination.BoardPicker -> BoardPickerRoute(facade.boardPreference, onBack = goBack)
+                            Destination.BoardPicker -> BoardPickerRoute(
+                                facade.boardPreference,
+                                onBack = { pendingStop = 0; goBack() },
+                                onDone = {
+                                    stack = stack.pop()
+                                    Trail.SARAH.stops.getOrNull(pendingStop - 1)?.let { enterStop(it) }
+                                    pendingStop = 0
+                                },
+                            )
                             is Destination.Intro -> {
                                 val opponent = Roster.byId(destination.opponentId)
                                 if (opponent == null) {

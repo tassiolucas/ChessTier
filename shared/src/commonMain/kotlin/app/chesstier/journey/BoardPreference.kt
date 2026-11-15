@@ -9,7 +9,7 @@ class BoardPreference(private val store: KeyValueStore) {
         private set(value) = store.putString(KEY, value.id)
 
     /** True until the player has chosen a board once (first "Jogar" of the story mode asks). */
-    val needsFirstChoice: Boolean get() = false
+    val needsFirstChoice: Boolean get() = store.getString(KEY) == null
 
     fun select(set: CommonBoardSet) {
         selected = set
@@ -32,7 +32,7 @@ object BoardLooks {
         if (boss) BoardLook.OfOpponent(OpponentBoards.forOpponent(opponent)) else BoardLook.Common(chosen)
 
     /** Puzzles never use a character board: they follow the player's saved choice. */
-    fun forPuzzle(chosen: CommonBoardSet): BoardLook = BoardLook.OfOpponent(OpponentBoards.forOpponent(Roster.all.first()))
+    fun forPuzzle(chosen: CommonBoardSet): BoardLook = BoardLook.Common(chosen)
 }
 
 /** The board that dresses the match for this look. */
