@@ -276,4 +276,14 @@
     <string name="trail_match_hint">Pedir dica</string>
     <string name="trail_match_resign">Desistir</string>
     <string name="trail_match_close">Fechar</string>
+    <string name="trail_puzzle_counter">Posição %1$d de %2$d</string>
+    <string name="trail_puzzle_prompt">Sua vez. Ache o melhor lance.</string>
+    <string name="trail_puzzle_wrong">Esse não. Tente outro lance.</string>
+    <string name="trail_puzzle_right">Isso! Posição resolvida.</string>
+    <string name="trail_puzzle_hint">Dica</string>
+    <string name="trail_puzzle_next">Próxima posição</string>
+    <string name="trail_puzzle_finish">Concluir parada</string>
+    <string name="trail_puzzle_unavailable">Não há quebra-cabeças disponíveis agora. Tente de novo em instantes.</string>
+    <string name="trail_puzzle_hint_theme">O tema é: %1$s.</string>
+    <string name="trail_puzzle_hint_piece">Mova a peça da casa %1$s.</string>
 </resources>

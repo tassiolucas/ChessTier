@@ -24,7 +24,9 @@ import app.chesstier.journey.Roster
 import app.chesstier.navigation.Destination
 import app.chesstier.ui.badge.BadgeEarnedScreen
 import app.chesstier.ui.home.HomeHubActions
+import app.chesstier.trail.StopKind
 import app.chesstier.trail.Trail
+import app.chesstier.ui.trail.TrailPuzzleScreen
 import app.chesstier.ui.home.HomeHubScreen
 import app.chesstier.ui.trail.TrailContent
 import app.chesstier.ui.intro.IntroScreen
@@ -101,7 +103,27 @@ fun ChessTierApp(
                             )
                             Destination.Trail -> {
                                 val trailProgress by facade.trail.collectAsState()
-                                TrailContent(Trail.SARAH, trailProgress, onOpenStop = { }, onBack = goBack)
+                                TrailContent(
+                                    Trail.SARAH, trailProgress,
+                                    onOpenStop = { stop ->
+                                        when (stop.kind) {
+                                            is StopKind.Puzzles -> stack = stack.push(Destination.TrailStop(stop.number))
+                                            else -> {
+                                                facade.beginTrailMatch(stop)
+                                                stack = stack.push(Destination.Match())
+                                            }
+                                        }
+                                    },
+                                    onBack = goBack,
+                                )
+                            }
+                            is Destination.TrailStop -> {
+                                val stop = Trail.SARAH.stops.getOrNull(destination.number - 1)
+                                if (stop == null) {
+                                    LaunchedEffect(Unit) { stack = stack.pop() }
+                                } else {
+                                    TrailPuzzleScreen(facade, Trail.SARAH, stop, onBack = goBack)
+                                }
                             }
                             is Destination.Tab -> TabPlaceholder(destination)
                             is Destination.Match -> {

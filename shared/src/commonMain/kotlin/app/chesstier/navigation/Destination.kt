@@ -43,6 +43,12 @@ sealed interface Destination {
     /** The neighbourhood trail (board 2i). */
     data object Trail : FullScreen { override val key = "trail" }
 
+    /** Plays the puzzle stop [number] (1-based) of the trail. */
+    data class TrailStop(val number: Int) : FullScreen {
+        init { require(number > 0) { "stop number must be positive" } }
+        override val key = "trail-stop:$number"
+    }
+
     /** Conquest screen shown after the first win of a floor challenge; its state lives in the facade. */
     data object BadgeEarned : FullScreen { override val key = "badge-earned" }
 
@@ -75,6 +81,7 @@ sealed interface Destination {
             key == "lessons" -> Lessons
             key == "badge-earned" -> BadgeEarned
             key == "trail" -> Trail
+            key.startsWith("trail-stop:") -> key.removePrefix("trail-stop:").toIntOrNull()?.takeIf { it > 0 }?.let(::TrailStop)
             else -> tabs.firstOrNull { it.key == key }
         }
     }
