@@ -263,4 +263,15 @@
     <string name="board_picker_subtitle">Os 11 conjuntos comuns, usados nas trilhas, nos desafiantes e no treino livre. Nas partidas com personagem, o tabuleiro é sempre o dele.</string>
     <string name="board_picker_use">Usar %1$s</string>
     <string name="board_picker_selected">%1$s, selecionado</string>
+    <string name="trail_match_resident">Morador</string>
+    <string name="trail_match_you">Você</string>
+    <string name="trail_match_elo">ELO %1$d</string>
+    <string name="trail_match_no_moves">Sem lances ainda</string>
+    <string name="trail_match_options">Opções</string>
+    <string name="trail_match_options_title">OPÇÕES</string>
+    <string name="trail_match_board">Tabuleiro</string>
+    <string name="trail_match_appearance">Aparência</string>
+    <string name="trail_match_hint">Pedir dica</string>
+    <string name="trail_match_resign">Desistir</string>
+    <string name="trail_match_close">Fechar</string>
 </resources>
