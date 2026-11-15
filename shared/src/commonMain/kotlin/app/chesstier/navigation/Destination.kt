@@ -62,9 +62,9 @@ sealed interface Destination {
     data object BoardPicker : FullScreen { override val key = "board-picker" }
 
     /** Opens one study area of the Academia ([areaId] is an `AcademyAreaId.key`); unknown or unfinished areas show "Em breve". */
-    data class AcademyArea(val areaId: String) : FullScreen {
-        init { require(areaId.isNotBlank()) { "areaId must not be blank" } }
-        override val key = "academy-area:$areaId"
+    data class AcademyArea(val areaId: String, val itemId: String? = null) : FullScreen {
+        init { require(areaId.isNotBlank() && itemId?.isNotBlank() != false) { "ids must not be blank" } }
+        override val key = if (itemId == null) "academy-area:$areaId" else "academy-area:$areaId:$itemId"
     }
 
     /** Free match preparation (#269): engine, Elo, colour, board and clock. */
@@ -93,6 +93,12 @@ sealed interface Destination {
             return Lesson(parts[0], parts[1])
         }
 
+        private fun parseAcademyArea(key: String): AcademyArea? {
+            val parts = key.removePrefix("academy-area:").split(":", limit = 2)
+            if (parts.any { it.isBlank() }) return null
+            return AcademyArea(parts[0], parts.getOrNull(1))
+        }
+
         /** Inverse of [key]; null for anything unknown or malformed (saved state from another version). */
         fun fromKey(key: String): Destination? = when {
             key == "map" -> LessonsMap
@@ -108,7 +114,7 @@ sealed interface Destination {
             key == "tutor-lessons" || key == "trail" -> TutorLessons
             key == "board-picker" -> BoardPicker
             key == "free-setup" -> FreeSetup
-            key.startsWith("academy-area:") -> key.removePrefix("academy-area:").takeIf { it.isNotBlank() }?.let(::AcademyArea)
+            key.startsWith("academy-area:") -> parseAcademyArea(key)
             key.startsWith("play-lesson:") -> key.removePrefix("play-lesson:").toIntOrNull()?.takeIf { it > 0 }?.let(::PlayLesson)
             key.startsWith("trail-stop:") -> key.removePrefix("trail-stop:").toIntOrNull()?.takeIf { it > 0 }?.let(::PlayLesson)
             else -> tabs.firstOrNull { it.key == key }

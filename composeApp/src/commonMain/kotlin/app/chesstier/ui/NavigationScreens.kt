@@ -20,21 +20,20 @@ import androidx.compose.ui.unit.dp
 import app.chesstier.navigation.Destination
 import app.chesstier.resources.Res
 import app.chesstier.resources.nav_back
-import app.chesstier.resources.nav_placeholder_academy
 import app.chesstier.resources.nav_placeholder_badges
 import app.chesstier.resources.nav_placeholder_trainings
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * Hub tab content. Treinos and Insígnias are placeholders until Redesigns 07 and 13;
- * Início and Aulas have their own screens and never reach here.
+ * Início, Aulas and Academia have their own screens and never reach here.
  */
 @Composable
 fun TabPlaceholder(tab: Destination.Tab) {
     val message = when (tab) {
         Destination.Home, Destination.LessonsMap -> return
         Destination.FreePlay -> Res.string.nav_placeholder_trainings
-        Destination.Academy -> Res.string.nav_placeholder_academy
+        Destination.Academy -> return
         Destination.Collectibles -> Res.string.nav_placeholder_badges
     }
     Column(

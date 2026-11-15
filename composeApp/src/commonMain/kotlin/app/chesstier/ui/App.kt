@@ -1,5 +1,7 @@
 package app.chesstier.ui
 
+import app.chesstier.ui.academy.AcademyAreaRoute
+import app.chesstier.ui.academy.AcademyHomeScreen
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -151,6 +153,16 @@ fun ChessTierApp(
                                     }
                                 }
                             }
+                            Destination.Academy -> {
+                                val rating by facade.profile.collectAsState()
+                                val home = facade.academyCatalog.home(rating.estimatedRating, facade.academyStore)
+                                AcademyHomeScreen(
+                                    home,
+                                    onOpenArea = { stack = stack.push(Destination.AcademyArea(it.key)) },
+                                    onContinue = { stack = stack.push(Destination.AcademyArea(it.areaKey, it.itemId)) },
+                                )
+                            }
+                            is Destination.AcademyArea -> AcademyAreaRoute(destination.areaId, destination.itemId, onBack = goBack)
                             is Destination.Tab -> TabPlaceholder(destination)
                             is Destination.Match -> {
                                 // Every match belongs to a journey floor; its character coaches here.

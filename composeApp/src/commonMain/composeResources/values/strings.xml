@@ -7,7 +7,6 @@
     <string name="nav_collectibles">Colecionáveis</string>
     <string name="nav_back">Voltar</string>
     <string name="nav_placeholder_trainings">Em breve: seu jogo livre.</string>
-    <string name="nav_placeholder_academy">Em breve: a Academia.</string>
     <string name="nav_placeholder_badges">Em breve: seus colecionáveis.</string>
     <string name="opponent_sarah_theme">Gatos</string>
     <string name="opponent_sarah_neighborhood">Rua dos Gatos</string>
@@ -344,4 +343,23 @@
     <string name="free_clock_minutes">%1$d min</string>
     <string name="free_clock_increment">%1$d min + %2$d s</string>
     <string name="free_start">Começar a partida</string>
+    <string name="academy_home_coming_soon">Em breve</string>
+    <string name="academy_home_eyebrow">ESTUDE COM O PORQUÊ</string>
+    <string name="academy_home_title">Academia</string>
+    <string name="academy_home_subtitle">Aberturas, meio de jogo, táticas e finais, com o porquê de cada coisa.</string>
+    <string name="academy_home_continue">CONTINUAR DE ONDE PAROU</string>
+    <string name="academy_home_continue_button">Continuar</string>
+    <string name="academy_home_recommended">Nível recomendado: %1$s</string>
+    <string name="academy_home_card_openings_title">Aberturas</string>
+    <string name="academy_home_card_openings_body">Treine a linha, lance a lance, com o porquê de cada um.</string>
+    <string name="academy_home_card_openings_unit">%1$d de %2$d fichas</string>
+    <string name="academy_home_card_middlegame_title">Meio de jogo</string>
+    <string name="academy_home_card_middlegame_body">Qual é o plano aqui? Aula curta e exercício.</string>
+    <string name="academy_home_card_middlegame_unit">%1$d de %2$d módulos</string>
+    <string name="academy_home_card_tactics_title">Táticas</string>
+    <string name="academy_home_card_tactics_body">Puzzles por tema, perto do seu nível.</string>
+    <string name="academy_home_card_tactics_unit">%1$d de %2$d temas</string>
+    <string name="academy_home_card_endgames_title">Finais</string>
+    <string name="academy_home_card_endgames_body">Aula, posição e jogo contra o motor perfeito.</string>
+    <string name="academy_home_card_endgames_unit">%1$d de %2$d finais</string>
 </resources>

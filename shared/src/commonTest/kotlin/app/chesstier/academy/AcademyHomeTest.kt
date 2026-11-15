@@ -73,5 +73,8 @@ class AcademyHomeTest {
         val destination = Destination.AcademyArea("openings")
         assertEquals(destination, Destination.fromKey(destination.key))
         assertNull(Destination.fromKey("academy-area:"))
+        val withItem = Destination.AcademyArea("openings", "italian")
+        assertEquals(withItem, Destination.fromKey(withItem.key))
+        assertNull(Destination.fromKey("academy-area:openings:"))
     }
 }
