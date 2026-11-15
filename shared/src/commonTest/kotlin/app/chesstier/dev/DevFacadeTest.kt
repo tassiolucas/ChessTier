@@ -78,4 +78,14 @@ class DevFacadeTest {
         assertEquals(JourneyProgress(), repo.getJourney())
         assertEquals(TrailProgress(completed = 2), f.trail.value)
     }
+
+    @Test fun doneStopReplaysWithoutDevModeAndKeepsTheProgress() = runTest {
+        val repo = LocalProgressRepository(InMemoryKeyValueStore())
+        val f = facade(repo)
+        assertTrue(f.startTrailPuzzle(trail.stops[0], trail))
+        f.puzzleMove("a1a8")
+        assertEquals(TrailProgress(completed = 2), repo.getTrail())
+        assertEquals(TrailProgress(completed = 2), f.trail.value)
+        assertFalse(f.startTrailPuzzle(lockedStop, trail))
+    }
 }

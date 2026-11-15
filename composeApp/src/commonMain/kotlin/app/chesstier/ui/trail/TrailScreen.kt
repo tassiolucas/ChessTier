@@ -51,7 +51,7 @@ private fun StopKind.toRow() = if (this is StopKind.Puzzles) TrailRowKind.Puzzle
 
 private fun StopLevel.dots(): String = "●".repeat(ordinal + 1) + "○".repeat(StopLevel.entries.size - ordinal - 1)
 
-/** One stop of the trail ("Linha da trilha" of the design). Only the [TrailRowState.Current] row reacts to taps. */
+/** One stop of the trail ("Linha da trilha" of the design). Current and done rows react to taps (done = replay); locked ones do not. */
 @Composable
 fun TrailRow(
     number: Int,
@@ -66,7 +66,7 @@ fun TrailRow(
 ) {
     val colors = ChessTier.colors
     val locked = state == TrailRowState.Locked
-    val tap = if (state == TrailRowState.Current) Modifier.clickable(onClick = onClick) else Modifier
+    val tap = if (state != TrailRowState.Locked) Modifier.clickable(onClick = onClick) else Modifier
     val surface = when (state) {
         TrailRowState.Current -> Modifier.background(colors.bubble).hairline(colors.ink)
         TrailRowState.Done -> Modifier.hairline(colors.line)
