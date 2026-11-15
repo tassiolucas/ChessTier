@@ -37,7 +37,7 @@ class OpinionCommentsTest {
     private fun play(
         frequency: CoachFrequency = CoachFrequency.NORMAL, moves: Int = 15, move: (Int) -> MoveInsight = ::scenario,
     ): Map<Int, UtteranceSpec> {
-        val d = CoachDirector(CoachVoice(), random = Random(7)).also { it.frequency = frequency }
+        val d = CoachDirector(CoachVoice(), random = Random(7)).also { it.frequency = frequency; it.opinions = true }
         return (1..moves).mapNotNull { n -> d.onMove(move(n))?.let { n to it } }.toMap()
     }
 

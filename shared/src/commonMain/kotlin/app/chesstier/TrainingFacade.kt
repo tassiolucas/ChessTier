@@ -154,6 +154,7 @@ class TrainingFacade(
             it.setMemory(memory)
             it.teachMode = TeachMode.byId(_profile.value.teachMode)
             it.frequency = CoachFrequency.byId(_profile.value.coachFrequency)
+            it.opinions = CoachPersonas.byId(_profile.value.coachId).opinionBank
         }
     }
 

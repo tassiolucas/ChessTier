@@ -97,7 +97,7 @@ class CoachDirectorTest {
         repeat(5) { k ->
             val spec = d.onMove(insight(3 + 2 * k, Concept.HANGS_PIECE, quality = MoveQuality.BLUNDER))
             assertNotNull(spec, "blunder no lance ${3 + 2 * k} ficou sem fala")
-            assertTrue(spec.intent in setOf(Intent.WARN, Intent.TEACH, Intent.MISSED, Intent.HANGING))
+            assertTrue(spec.intent in setOf(Intent.WARN, Intent.TEACH, Intent.MISSED))
             assertTrue(spec.priority >= 85)
         }
     }
@@ -108,7 +108,7 @@ class CoachDirectorTest {
         val first = d.onMove(insight(5, Concept.HANGS_PIECE, quality = MoveQuality.BLUNDER, refutation = listOf("c8g4")))
         assertEquals(Intent.TEACH, first?.intent)
         val soon = d.onMove(insight(7, Concept.HANGS_PIECE, quality = MoveQuality.BLUNDER, refutation = listOf("c8g4")))
-        assertEquals(Intent.HANGING, soon?.intent)
+        assertEquals(Intent.WARN, soon?.intent)
         val later = d.onMove(insight(17, Concept.HANGS_PIECE, quality = MoveQuality.BLUNDER, refutation = listOf("c8g4")))
         assertEquals(Intent.TEACH, later?.intent)
     }
@@ -190,7 +190,7 @@ class DirectorSpeechGapsTest {
         for (quality in MoveQuality.entries) for (seed in 1..30) {
             val spec = director(seed).onMove(insight(5, Concept.HANGS_PIECE, quality = quality))
             assertNotNull(spec, "calou com $quality e semente $seed")
-            assertTrue(spec.intent == Intent.WARN || spec.intent == Intent.TEACH || spec.intent == Intent.HANGING, "${spec.intent}")
+            assertTrue(spec.intent == Intent.WARN || spec.intent == Intent.TEACH, "${spec.intent}")
             assertTrue(spec.priority >= 85)
         }
     }

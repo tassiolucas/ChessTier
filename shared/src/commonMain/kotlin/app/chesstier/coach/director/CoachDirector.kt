@@ -97,6 +97,8 @@ class CoachDirector(
     /** Frequência das falas (#241): escala a janela do porquê. */
     var frequency: CoachFrequency = CoachFrequency.NORMAL
     private var lastWhyPly = -100
+    /** Liga opinião, correção gradual e aviso de peça pendurada (#241): só para coach cujo banco tem essas frases. */
+    var opinions: Boolean = false
     private var playerMoves = 0
     private var lastOpinionMove = 0
     private val correction = GradualCorrection()
@@ -178,7 +180,7 @@ class CoachDirector(
     private fun playerMove(i: MoveInsight, analysed: Boolean): UtteranceSpec? {
         val ply = i.ply
         playerMoves++
-        val correct = correction.onMove(playerMoves, i, allowRepeat = frequency != CoachFrequency.FEW)
+        val correct = if (opinions) correction.onMove(playerMoves, i, allowRepeat = frequency != CoachFrequency.FEW) else null
         i.concepts.firstOrNull { it.concept == Concept.CHECKMATE }?.let {
             return spec(Intent.PRAISE, i, it, Tone.WARM, 100)
         }
@@ -201,7 +203,7 @@ class CoachDirector(
                 return spec(Intent.TEACH, i, focus, warnTone(), 100).copy(why = i.explanations.firstOrNull())
             }
             // Peça pendurada: aviso na hora, sem esperar a pausa de correção (#241).
-            if (hangs) return spec(Intent.HANGING, i, focus, Tone.STERN, 95)
+            if (hangs && opinions) return spec(Intent.HANGING, i, focus, Tone.STERN, 95)
             i.explanations.firstOrNull()?.let {
                 return spec(Intent.EXPLAIN_WHY, i, focus, warnTone(), if (i.quality == MoveQuality.BLUNDER) 95 else 85).copy(why = it)
             }
@@ -231,7 +233,7 @@ class CoachDirector(
         // O porquê do lance (#83) ocupa o lugar da explicação do conceito: diz o que o lance faz, não só como se chama.
         reasonsSpec(i, explainable(i), 55)?.let { return it }
         // Opinião sobre a intenção e a qualidade do lance, a cada ~3 lances (#241); só quando o porquê não fala neste lance.
-        if (carried == null && playerMoves - lastOpinionMove >= 3 * frequency.percent / 100) {
+        if (opinions && carried == null && playerMoves - lastOpinionMove >= 3 * frequency.percent / 100) {
             lastOpinionMove = playerMoves
             val (key, hit) = Opinion.pick(i)
             return spec(Intent.OPINION, i, hit, if (i.quality in Opinion.GOOD) Tone.WARM else Tone.NEUTRAL, 58).copy(detail = key)
