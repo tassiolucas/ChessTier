@@ -57,7 +57,7 @@ class FreeMatchFlowTest {
         val setup = ImageComposeScene(width, height, Density(density)) {
             ChessTierTheme {
                 PaperBackground {
-                    FreeSetupContent(EngineKind.HUMAN_MAIA, 1500, FreeMatchColor.RANDOM, null, CommonBoardSet.CLASSICO, {}, {}, {}, {}, {}, { started++ })
+                    FreeSetupContent(EngineKind.HUMAN_MAIA, "1500", true, FreeMatchColor.RANDOM, null, null, CommonBoardSet.CLASSICO, {}, {}, {}, {}, {}, {}, {}, {}, { started++ })
                 }
             }
         }

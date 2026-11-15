@@ -10,17 +10,22 @@ import app.chesstier.engine.ChessEngine
 import app.chesstier.engine.EngineAnalysis
 import app.chesstier.engine.EngineKind
 import app.chesstier.engine.EngineSettings
+import app.chesstier.game.FreeClockCategory
+import app.chesstier.game.FreeEloPreset
 import app.chesstier.game.FreeMatchColor
 import app.chesstier.game.FreeMatchSetup
 import app.chesstier.game.PlayerColor
 import app.chesstier.game.TimeControl
 import app.chesstier.game.freeOpponentSpec
+import app.chesstier.game.parseFreeElo
+import app.chesstier.game.presetFreeElo
 import app.chesstier.game.stepFreeElo
 import app.chesstier.journey.CommonBoardSet
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 private class FreeMatchEngine : ChessEngine {
@@ -108,5 +113,50 @@ class FreeMatchPickerTest {
     @Test
     fun setupDestinationSurvivesSavedState() {
         assertEquals(app.chesstier.navigation.Destination.FreeSetup, app.chesstier.navigation.Destination.fromKey("free-setup"))
+    }
+}
+
+/** Editable Elo and clock categories of the free match picker (#308, board 5f). */
+class FreeMatchEloAndClockTest {
+    @Test
+    fun typedEloIsAcceptedInsideTheEngineRange() {
+        assertEquals(1500, parseFreeElo(EngineKind.STOCKFISH, "1500"))
+        assertEquals(0, parseFreeElo(EngineKind.STOCKFISH, "0"))
+        assertEquals(3190, parseFreeElo(EngineKind.STOCKFISH, " 3190 "))
+        assertEquals(1100, parseFreeElo(EngineKind.HUMAN_MAIA, "1100"))
+        assertEquals(1900, parseFreeElo(EngineKind.HUMAN_MAIA, "1900"))
+    }
+
+    @Test
+    fun typedEloOutsideTheRangeOrNotANumberIsRejected() {
+        assertNull(parseFreeElo(EngineKind.STOCKFISH, ""))
+        assertNull(parseFreeElo(EngineKind.STOCKFISH, "abc"))
+        assertNull(parseFreeElo(EngineKind.STOCKFISH, "15x0"))
+        assertNull(parseFreeElo(EngineKind.STOCKFISH, "-100"))
+        assertNull(parseFreeElo(EngineKind.STOCKFISH, "3191"))
+        assertNull(parseFreeElo(EngineKind.HUMAN_MAIA, "1099"))
+        assertNull(parseFreeElo(EngineKind.HUMAN_MAIA, "1901"))
+    }
+
+    @Test
+    fun shortcutsPickBeginnerTrainingAndChallengeElo() {
+        assertEquals(600, presetFreeElo(EngineKind.STOCKFISH, FreeEloPreset.BEGINNER))
+        assertEquals(1200, presetFreeElo(EngineKind.STOCKFISH, FreeEloPreset.TRAINING))
+        assertEquals(1800, presetFreeElo(EngineKind.STOCKFISH, FreeEloPreset.CHALLENGE))
+        assertEquals(1100, presetFreeElo(EngineKind.HUMAN_MAIA, FreeEloPreset.BEGINNER))
+    }
+
+    @Test
+    fun eachCategoryOffersItsRhythmsWithBaseAndIncrement() {
+        fun rhythms(c: FreeClockCategory) = c.rhythms.map { it.initialMs to it.incrementMs }
+        assertEquals(listOf(60_000L to 0L, 120_000L to 1_000L), rhythms(FreeClockCategory.BULLET))
+        assertEquals(listOf(180_000L to 0L, 180_000L to 2_000L, 300_000L to 0L), rhythms(FreeClockCategory.BLITZ))
+        assertEquals(listOf(600_000L to 0L, 900_000L to 10_000L), rhythms(FreeClockCategory.RAPID))
+        assertEquals(listOf(1_800_000L to 0L, 5_400_000L to 30_000L), rhythms(FreeClockCategory.CLASSIC))
+    }
+
+    @Test
+    fun theDefaultSetupHasNoClock() {
+        assertNull(FreeMatchSetup(EngineKind.STOCKFISH, 1500, FreeMatchColor.WHITE, CommonBoardSet.FIRI).clock)
     }
 }
