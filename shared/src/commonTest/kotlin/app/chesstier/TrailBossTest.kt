@@ -87,3 +87,11 @@ class TrailBossTest {
         assertEquals(Destination.BoardPicker, Destination.fromKey(Destination.BoardPicker.key))
     }
 }
+
+class CommonBoardsTest {
+    @Test
+    fun everyCommonSetHasItsOwnSquares() {
+        val skins = CommonBoardSet.entries.map { app.chesstier.journey.CommonBoards.of(it).skin }
+        assertEquals(CommonBoardSet.entries.size, skins.toSet().size)
+    }
+}
