@@ -1,5 +1,7 @@
 package app.chesstier
 
+import app.chesstier.dev.allUnlocked
+import app.chesstier.dev.completedUpTo
 import app.chesstier.analysis.AnalysisEngine
 import app.chesstier.analysis.AnalysisQueue
 import app.chesstier.analysis.MaterialAnalysisEngine
@@ -952,6 +954,47 @@ class TrainingFacade(
 
     private val _trail = MutableStateFlow(app.chesstier.trail.TrailProgress())
     val trail: StateFlow<app.chesstier.trail.TrailProgress> = _trail
+
+    private val _devMode = MutableStateFlow(false)
+
+    /** Debug-only dev panel flag; the platform decides whether anything can switch it on (never in release). */
+    val devMode: StateFlow<Boolean> = _devMode
+
+    private val _devPanelOpen = MutableStateFlow(false)
+    val devPanelOpen: StateFlow<Boolean> = _devPanelOpen
+
+    /** The platform's shake detector fired: dev mode on and the panel open. */
+    fun onDevShake() {
+        _devMode.value = true
+        _devPanelOpen.value = true
+    }
+
+    fun closeDevPanel() {
+        _devPanelOpen.value = false
+    }
+
+    fun disableDevMode() {
+        _devMode.value = false
+        _devPanelOpen.value = false
+    }
+
+    /** Dev shortcut: stops 1..[stops] done (the boss opens at the last stop). */
+    suspend fun devCompleteTrailUpTo(stops: Int) = saveDevTrail(_trail.value.completedUpTo(app.chesstier.trail.Trail.SARAH, stops))
+
+    /** Dev shortcut: the trail starts over. */
+    suspend fun devResetTrail() = saveDevTrail(app.chesstier.trail.TrailProgress())
+
+    /** Dev shortcut: every opponent/floor of the map is playable. */
+    suspend fun devUnlockAllFloors() = trainingLock.withLock {
+        val next = _journey.value.allUnlocked()
+        progress.saveJourney(next)
+        _journey.value = next
+    }
+
+    private suspend fun saveDevTrail(next: app.chesstier.trail.TrailProgress) = trainingLock.withLock {
+        progress.saveTrail(next)
+        _trail.value = next
+    }
 
     private val _lessonPositions = MutableStateFlow(app.chesstier.training.LessonPositions())
     val lessonPositions: StateFlow<app.chesstier.training.LessonPositions> = _lessonPositions
