@@ -9,7 +9,7 @@ import app.chesstier.academy.middlegame.MiddlegameSection.PlanningCalculation
 object MiddlegameCatalog {
     val lessons: List<MiddlegameLesson> = listOf(
         MiddlegameLesson("fund-open-file", Fundamentals, "r4rk1/pp3ppp/2n1pn2/8/8/2N1PN2/PP3PPP/3R1RK1 w - - 0 1", 0),
-        MiddlegameLesson("fund-outpost", Fundamentals, "r2qr1k1/pp3ppp/2n1b3/8/3P4/2N2N2/PP3PPP/R2QR1K1 w - - 0 1", 2),
+        MiddlegameLesson("fund-outpost", Fundamentals, "r2qr1k1/pp3ppp/2n1b3/8/4P3/2N2N2/PP3PPP/R2QR1K1 w - - 0 1", 2, outpost = "d5"),
         MiddlegameLesson("imb-bishop-pair", Imbalances, "r4rk1/pp3ppp/2n1pn2/8/3P4/2B5/PP2BPPP/R4RK1 w - - 0 1", 1),
         MiddlegameLesson("imb-space", Imbalances, "r2qk2r/pp1nbppp/2p1p3/3pP3/3P4/2N2N2/PPP2PPP/R1BQK2R b KQkq - 0 1", 0),
         MiddlegameLesson(
