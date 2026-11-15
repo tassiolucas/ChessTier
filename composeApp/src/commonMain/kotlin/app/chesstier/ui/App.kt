@@ -216,6 +216,7 @@ fun ChessTierApp(
                 }
                 if (stack.showsBottomBar) BottomBar(stack.tab, onSelect = { stack = stack.selectTab(it) })
             }
+            app.chesstier.ui.dev.DevOverlay(facade)
         }
       }
     }
