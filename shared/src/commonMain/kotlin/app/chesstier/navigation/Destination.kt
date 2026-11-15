@@ -46,6 +46,7 @@ sealed interface Destination {
     }
     /** Full-screen presentation video of a tutor, shown once on the first tap on her card (#283). */
     data class IntroVideo(val tutorId: String) : FullScreen {
+        init { require(tutorId.isNotBlank()) { "tutorId must not be blank" } }
         override val key = "intro-video:$tutorId"
     }
 
@@ -94,6 +95,7 @@ sealed interface Destination {
             key.startsWith("intro:") -> parseIntro(key)
             key.startsWith("training:") -> key.removePrefix("training:").takeIf { it.isNotBlank() }?.let(::Training)
             key.startsWith("lesson:") -> parseLesson(key)
+            key.startsWith("intro-video:") -> key.removePrefix("intro-video:").takeIf { it.isNotBlank() }?.let(::IntroVideo)
             key == "lessons" -> Lessons
             key == "badge-earned" -> BadgeEarned
             key == "tutor-lessons" || key == "trail" -> TutorLessons

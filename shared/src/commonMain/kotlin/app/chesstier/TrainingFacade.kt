@@ -980,6 +980,11 @@ class TrainingFacade(
         current.completeStop(trail)?.let { progress.saveLessonProgress(SARAH_ID, it); setTrail(it) }
     }
 
+    /** Tutor presentation video (#283): watched once, then the card goes straight to the lessons. */
+    suspend fun introVideoSeen(tutorId: String): Boolean = progress.introVideoSeen(tutorId)
+
+    suspend fun markIntroVideoSeen(tutorId: String) = progress.markIntroVideoSeen(tutorId)
+
     suspend fun trailProgress(): app.chesstier.lessons.LessonProgress = progress.getLessonProgress(SARAH_ID)
 
     /** Challenge of the floor the player is on (Home shortcut). */

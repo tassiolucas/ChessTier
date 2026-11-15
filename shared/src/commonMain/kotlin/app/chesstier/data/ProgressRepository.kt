@@ -164,6 +164,15 @@ class LocalProgressRepository(
         store.putString(KEY_LESSONS_PROGRESS, app.chesstier.lessons.LessonsProgress.encode(lessons))
     }
 
+    private var seenVideos: Set<String> = app.chesstier.lessons.SeenIntroVideos.restore(store.getString(KEY_INTRO_VIDEOS))
+
+    override suspend fun introVideoSeen(tutorId: String): Boolean = mutex.withLock { tutorId in seenVideos }
+
+    override suspend fun markIntroVideoSeen(tutorId: String) = mutex.withLock {
+        seenVideos = seenVideos + tutorId
+        store.putString(KEY_INTRO_VIDEOS, app.chesstier.lessons.SeenIntroVideos.encode(seenVideos))
+    }
+
     private var stats: app.chesstier.memory.PlayerStats =
         load(KEY_STATS, app.chesstier.memory.PlayerStats.serializer()) ?: app.chesstier.memory.PlayerStats()
 
@@ -237,6 +246,7 @@ class LocalProgressRepository(
         const val KEY_LESSONS = "lessons.v1"
         const val KEY_TRAIL = "trail.v1"
         const val KEY_LESSONS_PROGRESS = "tutor-lessons.v1"
+        const val KEY_INTRO_VIDEOS = "intro-videos.v1"
     }
 }
 

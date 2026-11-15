@@ -29,6 +29,8 @@ import app.chesstier.lessons.LessonFormat
 import app.chesstier.lessons.TutorLessons
 import app.chesstier.lessons.Lesson
 import app.chesstier.lessons.intro
+import app.chesstier.lessons.tutorCardEntry
+import kotlinx.coroutines.launch
 import app.chesstier.journey.board
 import app.chesstier.ui.lessons.LessonPuzzleScreen
 import app.chesstier.ui.home.HomeHubScreen
@@ -77,6 +79,14 @@ fun ChessTierApp(
         if (stack.current is Destination.Match) facade.leaveMatch()
         stack = stack.pop()
     }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    // The tutor's card: her video the first time, the lessons afterwards (#283).
+    val openTutorCard: () -> Unit = {
+        scope.launch {
+            val id = TutorLessons.SARAH.tutorId
+            stack = stack.push(tutorCardEntry(id, facade.introVideoSeen(id)))
+        }
+    }
     // TutorLessons stop waiting for the first board choice (0 = none).
     var pendingStop by rememberSaveable { mutableStateOf(0) }
     val enterStop: (Lesson) -> Unit = { stop ->
@@ -105,7 +115,7 @@ fun ChessTierApp(
                                 facade,
                                 HomeHubActions(
                                     onMenu = { },
-                                    onOpenLessons = { stack = stack.push(Destination.TutorLessons) },
+                                    onOpenLessons = openTutorCard,
                                     onTrainings = { stack = stack.selectTab(Destination.Trainings) },
                                     onFreeMatch = { stack = stack.push(Destination.FreeSetup) },
                                     onReviewGames = {
@@ -115,7 +125,7 @@ fun ChessTierApp(
                             )
                             Destination.Map -> MapTab(
                                 facade = facade,
-                                onOpenLessons = { stack = stack.push(Destination.TutorLessons) },
+                                onOpenLessons = openTutorCard,
                             )
                             Destination.TutorLessons -> {
                                 val trailProgress by facade.trail.collectAsState()
@@ -221,6 +231,20 @@ fun ChessTierApp(
                                             },
                                         )
                                     }
+                                }
+                            }
+                            is Destination.IntroVideo -> {
+                                // After the video: the presentation (5g) when the lessons have not started, else the lessons.
+                                val next: () -> Unit = {
+                                    val presentation = facade.trail.value.intro(TutorLessons.SARAH)?.takeIf { it.startsLessons }
+                                    stack = stack.replaceTop(presentation ?: Destination.TutorLessons)
+                                }
+                                FullScreenFrame(onBack = goBack) {
+                                    IntroVideoPlayer(
+                                        onFinished = { scope.launch { facade.markIntroVideoSeen(destination.tutorId); next() } },
+                                        // No player on this platform: go on without marking the video as seen.
+                                        onUnavailable = next,
+                                    )
                                 }
                             }
                             Destination.BadgeEarned -> {
