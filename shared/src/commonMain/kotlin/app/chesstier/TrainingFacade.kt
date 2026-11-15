@@ -1,5 +1,6 @@
 package app.chesstier
 
+import app.chesstier.assets.fetchIntroVideo
 import app.chesstier.dev.released
 import app.chesstier.analysis.AnalysisEngine
 import app.chesstier.analysis.AnalysisQueue
@@ -138,6 +139,8 @@ class TrainingFacade(
     private val lessons: (String) -> app.chesstier.lesson.Lesson? = app.chesstier.lesson.LessonLibrary::find,
     /** Where the player's board choice is saved (Options, #255). */
     boardStore: app.chesstier.data.KeyValueStore = app.chesstier.data.InMemoryKeyValueStore(),
+    /** Heavy tutor assets downloaded on demand (#311); the default never downloads, so videos are skipped. */
+    val assets: app.chesstier.assets.AssetStore = app.chesstier.assets.NoAssetStore,
 ) {
     /** The player's chosen common board set. */
     val boardPreference = app.chesstier.journey.BoardPreference(boardStore)
@@ -979,6 +982,14 @@ class TrainingFacade(
         if (current.currentStop(trail) != stop) return
         current.completeStop(trail)?.let { progress.saveLessonProgress(SARAH_ID, it); setTrail(it) }
     }
+
+    /** Tutor presentation video (#283): watched once, then the card goes straight to the lessons. */
+    suspend fun introVideoSeen(tutorId: String): Boolean = progress.introVideoSeen(tutorId)
+
+    /** Local file of the tutor's intro video (cache, else download); null = skip the video and go on. */
+    suspend fun introVideoPath(tutorId: String): String? = assets.fetchIntroVideo(tutorId)
+
+    suspend fun markIntroVideoSeen(tutorId: String) = progress.markIntroVideoSeen(tutorId)
 
     suspend fun trailProgress(): app.chesstier.lessons.LessonProgress = progress.getLessonProgress(SARAH_ID)
 
