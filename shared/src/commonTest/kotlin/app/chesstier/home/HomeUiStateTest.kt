@@ -109,11 +109,12 @@ class HomeUiStateTest {
     }
 
     @Test
-    fun `chapter shows stop number and hides Sarah until the trail is done`() {
+    fun `chapter shows lesson number and Sarah is visible from the start`() {
         val mid = HomeUiState.from(profile, JourneyProgress(), null, LessonProgress(completed = 4))
         assertEquals(5, mid.trailStop)
         assertEquals(4, mid.trailDone)
-        assertFalse(mid.chapterRevealed)
+        assertTrue(mid.chapterRevealed)
+        assertTrue(HomeUiState.from(profile, JourneyProgress(), null).chapterRevealed)
         val done = HomeUiState.from(profile, JourneyProgress(), null, LessonProgress(completed = TutorLessons.STOPS))
         assertEquals(TutorLessons.STOPS, done.trailStop)
         assertTrue(done.chapterRevealed)

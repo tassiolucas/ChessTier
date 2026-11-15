@@ -37,7 +37,7 @@ sealed interface Destination {
     data object Lessons : FullScreen { override val key = "lessons" }
 
     /** Animated opponent intro; [rematch] opens straight on the final frame. */
-    data class Intro(val opponentId: String, val rematch: Boolean = false) : FullScreen {
+    data class Intro(val opponentId: String, val rematch: Boolean = false, val startsLessons: Boolean = false) : FullScreen {
         override val key = if (rematch) "intro:$opponentId:rematch" else "intro:$opponentId"
     }
     /** The 15 lessons of the current tutor (board 5b). */

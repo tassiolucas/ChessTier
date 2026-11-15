@@ -21,7 +21,7 @@ private const val FEN = "6k1/5ppp/8/8/8/8/1R6/R3K3 w - - 0 1"
 /** Puzzle stops of the trail (#255): each solved position counts, the last one finishes the stop. */
 class LessonPuzzleTest {
     private val trail = TutorLessons.SARAH
-    private val stop = trail.stops[7] // stop 8: mate in one, 15 positions
+    private val stop = trail.lessons[7] // stop 8: mate in one, 15 positions
     private val bank = PuzzleBank((1..20).map { Puzzle("m$it", FEN, listOf("a1a8"), 800 + it, setOf(Concept.CHECKMATE)) })
 
     private suspend fun facade(completed: Int = 7, bank: PuzzleBank = this.bank): TrainingFacade {
@@ -70,7 +70,7 @@ class LessonPuzzleTest {
 
     @Test
     fun aThemeWithoutBankConceptStillGetsPuzzles() = runTest {
-        val knights = trail.stops[0]
+        val knights = trail.lessons[0]
         val f = facade(completed = 0)
         assertTrue(f.startTrailPuzzle(knights, trail))
         f.puzzleMove("a1a8")

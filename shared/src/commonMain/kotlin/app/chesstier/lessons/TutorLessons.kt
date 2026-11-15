@@ -31,11 +31,11 @@ sealed interface LessonFormat {
 /** One door of the street. [number] is 1-based and is also the fixed order. */
 data class Lesson(val number: Int, val name: String, val level: LessonLevel, val kind: LessonFormat)
 
-/** A neighbourhood trail: fixed ordered [stops] and the [bossName] that opens after all of them. */
-class TutorLessons(val id: String, val title: String, val bossName: String, val stops: List<Lesson>) {
+/** A neighbourhood trail: fixed ordered [lessons] and the [tutorName] that opens after all of them. */
+class TutorLessons(val tutorId: String, val theme: String, val tutorName: String, val lessons: List<Lesson>) {
     init {
-        require(stops.size == STOPS) { "a trail has $STOPS stops, got ${stops.size}" }
-        require(stops.map { it.number } == (1..STOPS).toList()) { "stops must be numbered 1..$STOPS in order" }
+        require(lessons.size == STOPS) { "a trail has $STOPS lessons, got ${lessons.size}" }
+        require(lessons.map { it.number } == (1..STOPS).toList()) { "lessons must be numbered 1..$STOPS in order" }
     }
 
     companion object {
@@ -70,5 +70,8 @@ class TutorLessons(val id: String, val title: String, val bossName: String, val 
                 ),
             )
         }
+
+        /** Every tutor of the elevator; only Sarah has lessons so far. */
+        val all: List<TutorLessons> = listOf(SARAH)
     }
 }

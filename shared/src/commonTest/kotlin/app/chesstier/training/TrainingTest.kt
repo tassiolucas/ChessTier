@@ -32,8 +32,8 @@ class TrainingTest {
         for (id in listOf("sarah", "raffi")) {
             val lessons = LessonCatalog.forOpponent(id)!!
             assertEquals(listOf(1, 2, 3, 4, 5), lessons.map { it.number })
-            assertEquals(LessonFormat.ShortGame, lessons.last().kind)
-            assertTrue(lessons.dropLast(1).all { it.kind is LessonFormat.Positions })
+            assertEquals(LessonKind.ShortGame, lessons.last().kind)
+            assertTrue(lessons.dropLast(1).all { it.kind is LessonKind.Positions })
         }
         assertNull(LessonCatalog.forOpponent("carol"))
     }
@@ -59,7 +59,7 @@ class TrainingTest {
     fun theFifthLessonIsTheProofAndOpensOnlyAfterTheFourth() {
         val state = TrainingUiState.from(raffi, FloorProgress.ChallengeOpen(4), LessonPositions())!!
         assertEquals(LessonStatus.InProgress(0), state.rows[4].status)
-        assertEquals(LessonFormat.ShortGame, state.rows[4].lesson.kind)
+        assertEquals(LessonKind.ShortGame, state.rows[4].lesson.kind)
         assertEquals(LessonStatus.Locked, TrainingUiState.from(raffi, FloorProgress.Training(3), LessonPositions())!!.rows[4].status)
     }
 

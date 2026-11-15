@@ -18,15 +18,15 @@ data class LessonProgress(val completed: Int = 0, val positionsSolved: Int = 0) 
 
     fun stateOf(trail: TutorLessons, number: Int): LessonState = when {
         number <= completed -> LessonState.DONE
-        number == completed + 1 && number <= trail.stops.size -> LessonState.CURRENT
+        number == completed + 1 && number <= trail.lessons.size -> LessonState.CURRENT
         else -> LessonState.LOCKED
     }
 
     /** The stop to play now; null once all are done. */
-    fun currentStop(trail: TutorLessons): Lesson? = trail.stops.getOrNull(completed)
+    fun currentStop(trail: TutorLessons): Lesson? = trail.lessons.getOrNull(completed)
 
     /** The boss opens only after every stop is done. */
-    fun bossUnlocked(trail: TutorLessons): Boolean = completed == trail.stops.size
+    fun examUnlocked(trail: TutorLessons): Boolean = completed == trail.lessons.size
 
     /** One more position solved on the current puzzle stop; completes the stop at the last one. Null if the current stop is not a puzzle stop. */
     fun solvePosition(trail: TutorLessons): LessonProgress? {

@@ -28,7 +28,7 @@ import app.chesstier.ui.home.HomeHubActions
 import app.chesstier.lessons.LessonFormat
 import app.chesstier.lessons.TutorLessons
 import app.chesstier.lessons.Lesson
-import app.chesstier.lessons.bossIntro
+import app.chesstier.lessons.intro
 import app.chesstier.journey.board
 import app.chesstier.ui.lessons.LessonPuzzleScreen
 import app.chesstier.ui.home.HomeHubScreen
@@ -132,11 +132,11 @@ fun ChessTierApp(
                                     },
                                     onBack = goBack,
                                     // Only the boss, and only once every stop is done (bossIntro is null before that).
-                                    onOpenBoss = { trailProgress.bossIntro(TutorLessons.SARAH)?.let { stack = stack.push(it) } },
+                                    onOpenBoss = { trailProgress.intro(TutorLessons.SARAH)?.let { stack = stack.push(it) } },
                                 )
                             }
                             is Destination.PlayLesson -> {
-                                val stop = TutorLessons.SARAH.stops.getOrNull(destination.number - 1)
+                                val stop = TutorLessons.SARAH.lessons.getOrNull(destination.number - 1)
                                 if (stop == null) {
                                     LaunchedEffect(Unit) { stack = stack.pop() }
                                 } else {
@@ -183,7 +183,7 @@ fun ChessTierApp(
                                 onBack = { pendingStop = 0; goBack() },
                                 onDone = {
                                     stack = stack.pop()
-                                    TutorLessons.SARAH.stops.getOrNull(pendingStop - 1)?.let { enterStop(it) }
+                                    TutorLessons.SARAH.lessons.getOrNull(pendingStop - 1)?.let { enterStop(it) }
                                     pendingStop = 0
                                 },
                             )

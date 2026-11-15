@@ -34,8 +34,8 @@ class LessonMatchTest {
     private val mateInOneAgainstUs = "r6k/8/8/8/8/8/5PPP/6K1 w - - 0 1"
 
     private fun trailWith(fen: String): TutorLessons {
-        val stop = Lesson(1, "Test", TutorLessons.SARAH.stops[0].level, LessonFormat.ShortGame(fen))
-        return TutorLessons("t", "t", "b", listOf(stop) + TutorLessons.SARAH.stops.drop(1))
+        val stop = Lesson(1, "Test", TutorLessons.SARAH.lessons[0].level, LessonFormat.ShortGame(fen))
+        return TutorLessons("t", "t", "b", listOf(stop) + TutorLessons.SARAH.lessons.drop(1))
     }
 
     private suspend fun facade(engine: ElosEngine) = TrainingFacade(
@@ -44,7 +44,7 @@ class LessonMatchTest {
     ).also { it.setTeachMode(TeachMode.NEVER); it.initialize() }
 
     private suspend fun TrainingFacade.start(trail: TutorLessons) {
-        beginTrailMatch(trail.stops[0], trail)
+        beginTrailMatch(trail.lessons[0], trail)
         startMarkedGame(null)
     }
 

@@ -47,7 +47,7 @@ class LessonExamTest {
     @Test
     fun resigningATrailMatchLeavesTheStopOpen() = runTest {
         val facade = facade()
-        facade.beginTrailMatch(TutorLessons.SARAH.stops.first { it.kind !is app.chesstier.lessons.LessonFormat.Puzzles })
+        facade.beginTrailMatch(TutorLessons.SARAH.lessons.first { it.kind !is app.chesstier.lessons.LessonFormat.Puzzles })
         facade.startMarkedGame(null)
         facade.resign()
         assertEquals(0, facade.trailProgress().completed)

@@ -52,8 +52,8 @@ class DevModeTest {
     @Test fun releasedWithDevModeOpensEveryStopBossAndFloor() {
         val real = LessonProgress(completed = 2)
         val t = real.released(devMode = true)
-        assertTrue(trail.stops.all { t.stateOf(trail, it.number) == LessonState.DONE })
-        assertTrue(t.bossUnlocked(trail))
+        assertTrue(trail.lessons.all { t.stateOf(trail, it.number) == LessonState.DONE })
+        assertTrue(t.examUnlocked(trail))
         val j = JourneyProgress().released(devMode = true)
         assertTrue(j.floors.none { it == FloorProgress.Locked })
         assertEquals(Roster.FLOORS, j.floors.size)

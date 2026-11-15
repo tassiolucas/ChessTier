@@ -13,7 +13,7 @@ import kotlin.test.assertTrue
 
 class TutorLessonsTest {
     private val trail = TutorLessons.SARAH
-    private val puzzleStops get() = trail.stops.filter { it.kind is LessonFormat.Puzzles }
+    private val puzzleStops get() = trail.lessons.filter { it.kind is LessonFormat.Puzzles }
 
     private fun finish(from: LessonProgress, until: Int): LessonProgress {
         var p = from
@@ -28,25 +28,25 @@ class TutorLessonsTest {
     }
 
     @Test fun trailHasFifteenStopsInFixedOrder() {
-        assertEquals(15, trail.stops.size)
-        assertEquals((1..15).toList(), trail.stops.map { it.number })
+        assertEquals(15, trail.lessons.size)
+        assertEquals((1..15).toList(), trail.lessons.map { it.number })
     }
 
     @Test fun compositionIsEightPuzzlesFourShortGamesThreeFullGames() {
         assertEquals(8, puzzleStops.size)
-        assertEquals(4, trail.stops.count { it.kind is LessonFormat.ShortGame })
-        assertEquals(3, trail.stops.count { it.kind is LessonFormat.FullGame })
+        assertEquals(4, trail.lessons.count { it.kind is LessonFormat.ShortGame })
+        assertEquals(3, trail.lessons.count { it.kind is LessonFormat.FullGame })
     }
 
     @Test fun designLevelsAndPuzzleSizesMatchBoard2i() {
-        assertEquals(List(5) { LessonLevel.EASY } + List(5) { LessonLevel.MEDIUM } + List(5) { LessonLevel.HARD }, trail.stops.map { it.level })
+        assertEquals(List(5) { LessonLevel.EASY } + List(5) { LessonLevel.MEDIUM } + List(5) { LessonLevel.HARD }, trail.lessons.map { it.level })
         assertEquals(listOf(12, 15, 10, 12, 15, 12, 14, 13), puzzleStops.map { (it.kind as LessonFormat.Puzzles).positions })
-        assertEquals(listOf(7, 11, 15), trail.stops.filter { it.kind is LessonFormat.FullGame }.map { it.number })
-        assertEquals(listOf(3, 5, 9, 12), trail.stops.filter { it.kind is LessonFormat.ShortGame }.map { it.number })
+        assertEquals(listOf(7, 11, 15), trail.lessons.filter { it.kind is LessonFormat.FullGame }.map { it.number })
+        assertEquals(listOf(3, 5, 9, 12), trail.lessons.filter { it.kind is LessonFormat.ShortGame }.map { it.number })
     }
 
     @Test fun shortGamesStartFromValidMiddlegamePositions() {
-        trail.stops.map { it.kind }.filterIsInstance<LessonFormat.ShortGame>().forEach {
+        trail.lessons.map { it.kind }.filterIsInstance<LessonFormat.ShortGame>().forEach {
             assertNotNull(runCatching { ChessGame.fromFen(it.startFen) }.getOrNull(), it.startFen)
             assertTrue(it.startFen.split(' ')[0] != "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR")
         }
@@ -58,11 +58,11 @@ class TutorLessonsTest {
         assertEquals(LessonState.CURRENT, p.stateOf(trail, 1))
         assertEquals(LessonState.LOCKED, p.stateOf(trail, 2))
         assertEquals(LessonState.LOCKED, p.stateOf(trail, 15))
-        assertEquals(false, p.bossUnlocked(trail))
+        assertEquals(false, p.examUnlocked(trail))
     }
 
     @Test fun puzzleStopCompletesOnlyAfterAllItsPositions() {
-        val n = (trail.stops[0].kind as LessonFormat.Puzzles).positions
+        val n = (trail.lessons[0].kind as LessonFormat.Puzzles).positions
         var p = LessonProgress()
         repeat(n - 1) { p = assertNotNull(p.solvePosition(trail)) }
         assertEquals(0, p.completed)
@@ -81,9 +81,9 @@ class TutorLessonsTest {
     }
 
     @Test fun bossOpensOnlyAfterAllFifteen() {
-        assertEquals(false, finish(LessonProgress(), 14).bossUnlocked(trail))
+        assertEquals(false, finish(LessonProgress(), 14).examUnlocked(trail))
         val done = finish(LessonProgress(), 15)
-        assertEquals(true, done.bossUnlocked(trail))
+        assertEquals(true, done.examUnlocked(trail))
         assertNull(done.currentStop(trail))
         assertNull(done.solvePosition(trail))
         assertNull(done.completeStop(trail))
@@ -95,7 +95,7 @@ class TutorLessonsTest {
     }
 
     @Test fun puzzleStopUsesBankThemeAndSkipsThemesWithoutBankConcept() {
-        val mate = trail.stops.first { (it.kind as? LessonFormat.Puzzles)?.theme == LessonTheme.MATE_IN_ONE }
+        val mate = trail.lessons.first { (it.kind as? LessonFormat.Puzzles)?.theme == LessonTheme.MATE_IN_ONE }
         assertEquals(app.chesstier.insight.Concept.CHECKMATE, (mate.kind as LessonFormat.Puzzles).theme.concept)
         assertNull(LessonTheme.KNIGHT_MOVES.concept)
     }
@@ -127,5 +127,15 @@ class TutorLessonsTest {
         repo.saveProfile(profile)
         repo.saveTrail(finish(LessonProgress(), 15))
         assertEquals(profile, repo.getProfile())
+    }
+}
+
+class TutorsRosterTest {
+    @Test
+    fun twelveTutorsAndOnlySarahHasLessons() {
+        assertEquals(12, TutorLessons.all.size)
+        assertEquals(app.chesstier.journey.Roster.all.map { it.id }, TutorLessons.all.map { it.tutorId })
+        assertEquals(TutorLessons.STOPS, TutorLessons.all.first().lessons.size)
+        assertTrue(TutorLessons.all.drop(1).all { it.lessons.isEmpty() })
     }
 }

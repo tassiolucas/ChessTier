@@ -10,6 +10,6 @@ import app.chesstier.journey.Opponent
 fun opponentRevealed(opponent: Opponent, floor: FloorProgress, trail: LessonProgress): Boolean = when {
     floor == FloorProgress.Won -> true
     floor == FloorProgress.Locked -> false
-    opponent.floor == 1 -> trail.bossUnlocked(TutorLessons.SARAH)
+    opponent.floor == 1 -> trail.examUnlocked(TutorLessons.SARAH)
     else -> true
 }

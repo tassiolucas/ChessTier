@@ -121,17 +121,17 @@ private fun TrailHeader(trail: TutorLessons, progress: LessonProgress, onBack: (
             Spacer(Modifier.weight(1f))
             Text(stringResource(Res.string.trail_provisional), style = ChessTier.type.plate.copy(fontSize = 12.sp), color = colors.support)
         }
-        Text(trail.title, style = ChessTier.type.characterName.copy(fontSize = 32.sp), color = colors.ink)
+        Text(trail.theme, style = ChessTier.type.characterName.copy(fontSize = 32.sp), color = colors.ink)
         Text(
             stringResource(Res.string.trail_progress, progress.completed, TutorLessons.STOPS, section),
             style = ChessTier.type.plate.copy(fontSize = 12.sp),
             color = colors.support,
         )
         SegmentBar(progress.completed)
-        if (progress.bossUnlocked(trail)) {
+        if (progress.examUnlocked(trail)) {
             Column(Modifier.fillMaxWidth().dashedBorder(colors.ink).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(Res.string.trail_boss_ready, trail.bossName), style = ChessTier.type.plate.copy(fontSize = 16.sp), color = colors.ink)
-                ChessButton(stringResource(Res.string.trail_boss_challenge, trail.bossName), ButtonKind.Primary, onOpenBoss, Modifier.fillMaxWidth())
+                Text(stringResource(Res.string.trail_boss_ready, trail.tutorName), style = ChessTier.type.plate.copy(fontSize = 16.sp), color = colors.ink)
+                ChessButton(stringResource(Res.string.trail_boss_challenge, trail.tutorName), ButtonKind.Primary, onOpenBoss, Modifier.fillMaxWidth())
             }
         } else {
             Row(Modifier.fillMaxWidth().dashedBorder(colors.support).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -169,7 +169,7 @@ fun LessonsContent(trail: TutorLessons, progress: LessonProgress, onOpenStop: (L
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         TrailHeader(trail, progress, onBack, onOpenBoss)
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            trail.stops.reversed().forEach { stop ->
+            trail.lessons.reversed().forEach { stop ->
                 if (stop.number % SECTION_SIZE == 0) SectionHeader(stop.number / SECTION_SIZE, progress)
                 TrailRow(
                     number = stop.number,
