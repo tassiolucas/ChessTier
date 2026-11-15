@@ -33,10 +33,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.chesstier.resources.Res
-import app.chesstier.resources.archivo_condensed
+import app.chesstier.resources.archivo_condensed_bold
 import app.chesstier.resources.archivo_semibold
 import app.chesstier.resources.newsreader_regular
 import app.chesstier.resources.newsreader_regular_italic
+import app.chesstier.resources.newsreader_medium
 import app.chesstier.resources.newsreader_semibold
 import org.jetbrains.compose.resources.Font
 
@@ -104,8 +105,7 @@ private fun newsreaderFamily(): FontFamily = FontFamily(
     Font(Res.font.newsreader_regular, FontWeight.Normal, FontStyle.Normal),
     Font(Res.font.newsreader_regular_italic, FontWeight.Normal, FontStyle.Italic),
     Font(Res.font.newsreader_semibold, FontWeight.SemiBold, FontStyle.Normal),
-    // No Medium (500) file is bundled yet; the closest bundled face stands in until the asset lands.
-    Font(Res.font.newsreader_semibold, FontWeight.Medium, FontStyle.Normal),
+    Font(Res.font.newsreader_medium, FontWeight.Medium, FontStyle.Normal),
 )
 
 @Composable
@@ -113,7 +113,7 @@ private fun archivoFamily(): FontFamily = FontFamily(Font(Res.font.archivo_semib
 
 /** Archivo at 75% width, used by the plate. */
 @Composable
-private fun archivoCondensedFamily(): FontFamily = FontFamily(Font(Res.font.archivo_condensed, FontWeight.Bold))
+private fun archivoCondensedFamily(): FontFamily = FontFamily(Font(Res.font.archivo_condensed_bold, FontWeight.Bold))
 
 @Composable
 private fun rememberChessTierType(): ChessTierType {
