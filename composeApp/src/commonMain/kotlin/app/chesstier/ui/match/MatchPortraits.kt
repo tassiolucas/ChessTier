@@ -14,3 +14,6 @@ fun matchPortrait(opponentName: String, pose: MatchPose): DrawableResource? = wh
     }
     else -> null
 }
+
+/** Bust (shoulders up) portrait for the lesson match header; null = placeholder box. */
+fun lessonBust(tutorName: String): DrawableResource? = null

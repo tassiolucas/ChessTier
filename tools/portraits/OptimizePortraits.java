@@ -7,10 +7,20 @@ import javax.imageio.ImageIO;
  * One-off build script (no image tool exists on the devboxes): downscale the Sarah poses and re-encode them as PNG.
  * Usage: java tools/portraits/OptimizePortraits.java <srcDir> <dstDir> [maxSide=640] [colorStep=1]
  * colorStep > 1 posterizes each channel (value rounded to a multiple of colorStep) so PNG deflate gets smaller.
+ * Bust mode: java tools/portraits/OptimizePortraits.java bust <profile.png> <dst.png> [keep=0.64]
+ * keeps the top `keep` fraction of the profile pose (shoulders up) and writes it as PNG (sarah_bust.png in the app).
  * Output names: sarah_<pose>.png with pose in idle, thinking, profile, full-body, primary (dash becomes underscore).
  */
 public class OptimizePortraits {
     public static void main(String[] args) throws Exception {
+        if (args[0].equals("bust")) {
+            BufferedImage in = ImageIO.read(new File(args[1]));
+            double keep = args.length > 3 ? Double.parseDouble(args[3]) : 0.64;
+            BufferedImage out = in.getSubimage(0, 0, in.getWidth(), (int) Math.round(in.getHeight() * keep));
+            ImageIO.write(out, "png", new File(args[2]));
+            System.out.println(args[2] + " " + out.getWidth() + "x" + out.getHeight());
+            return;
+        }
         File src = new File(args[0]), dst = new File(args[1]);
         int maxSide = args.length > 2 ? Integer.parseInt(args[2]) : 640;
         int step = args.length > 3 ? Integer.parseInt(args[3]) : 1;
