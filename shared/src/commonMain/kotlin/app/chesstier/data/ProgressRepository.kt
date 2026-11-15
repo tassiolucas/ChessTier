@@ -38,6 +38,10 @@ interface ProgressRepository {
     suspend fun getPuzzleTraining(): app.chesstier.puzzle.PuzzleTraining = app.chesstier.puzzle.PuzzleTraining()
     suspend fun savePuzzleTraining(training: app.chesstier.puzzle.PuzzleTraining) {}
 
+    /** Progresso da trilha do bairro (#233); dado salvo antigo não tem e volta no início. */
+    suspend fun getTrail(): app.chesstier.trail.TrailProgress = app.chesstier.trail.TrailProgress()
+    suspend fun saveTrail(trail: app.chesstier.trail.TrailProgress) {}
+
     /** Estatísticas por conceito/abertura entre partidas (#12). */
     suspend fun getStats(): app.chesstier.memory.PlayerStats = app.chesstier.memory.PlayerStats()
     suspend fun saveStats(stats: app.chesstier.memory.PlayerStats) {}
@@ -145,6 +149,17 @@ class LocalProgressRepository(
         store.putString(KEY_PUZZLE_TRAINING, json.encodeToString(app.chesstier.puzzle.PuzzleTraining.serializer(), training))
     }
 
+    /** Perfil salvo antigo (ou corrompido/inválido) não tem trilha: começa na parada 1. */
+    private var trail: app.chesstier.trail.TrailProgress =
+        load(KEY_TRAIL, app.chesstier.trail.TrailProgress.serializer()) ?: app.chesstier.trail.TrailProgress()
+
+    override suspend fun getTrail(): app.chesstier.trail.TrailProgress = mutex.withLock { trail }
+
+    override suspend fun saveTrail(trail: app.chesstier.trail.TrailProgress) = mutex.withLock {
+        this.trail = trail
+        store.putString(KEY_TRAIL, json.encodeToString(app.chesstier.trail.TrailProgress.serializer(), trail))
+    }
+
     private var stats: app.chesstier.memory.PlayerStats =
         load(KEY_STATS, app.chesstier.memory.PlayerStats.serializer()) ?: app.chesstier.memory.PlayerStats()
 
@@ -216,6 +231,7 @@ class LocalProgressRepository(
         const val KEY_KNOWLEDGE = "knowledge.v1"
         const val KEY_JOURNEY = "journey.v1"
         const val KEY_LESSONS = "lessons.v1"
+        const val KEY_TRAIL = "trail.v1"
     }
 }
 
