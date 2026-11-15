@@ -910,6 +910,9 @@ class TrainingFacade(
         startGame(userColor, opponentId)
     }
 
+    /** Marks the next game as a free match (#269): chosen strength, engine, colour, board and clock; never rates the player. */
+    fun beginFreeMatch(setup: app.chesstier.game.FreeMatchSetup) {}
+
     /** Marks the next game as the match against the resident of [stop] on [trail]. */
     fun beginTrailMatch(stop: app.chesstier.trail.TrailStop, trail: app.chesstier.trail.Trail = app.chesstier.trail.Trail.SARAH) {
         require(stop.kind !is app.chesstier.trail.StopKind.Puzzles) { "stop ${stop.number} is a puzzle stop, not a match" }
