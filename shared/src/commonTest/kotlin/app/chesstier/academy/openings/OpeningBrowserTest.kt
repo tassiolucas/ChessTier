@@ -50,5 +50,5 @@ class OpeningBrowserTest {
     }
 
     @Test fun groupsDropFamiliesLeftEmptyByTheFilters() =
-        assertEquals(listOf("B"), OpeningBrowser.grouped(book, side = SideFilter.BLACK, level = 3).map { it.family.eco })
+        assertEquals(listOf("B"), OpeningBrowser.grouped(book, query = "sic", side = SideFilter.BLACK, level = 3).map { it.family.eco })
 }

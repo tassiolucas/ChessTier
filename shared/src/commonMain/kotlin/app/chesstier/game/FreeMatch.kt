@@ -20,6 +20,8 @@ data class FreeMatchSetup(
     val color: FreeMatchColor,
     val board: CommonBoardSet,
     val clock: TimeControl? = null,
+    /** FEN to start from ("Jogar a partir daqui", #303); null = the usual starting position. */
+    val startFen: String? = null,
 )
 
 /** Elo range [kind] can be offered at in the free match picker. */

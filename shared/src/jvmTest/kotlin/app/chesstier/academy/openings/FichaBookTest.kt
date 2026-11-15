@@ -116,3 +116,12 @@ class FichaBookTest {
         assertEquals(entries.size, entries.map { Triple(it.eco, it.englishName, it.movesUci) }.toSet().size)
     }
 }
+
+class FichaTrainableTest {
+    @Test fun everyRealFichaCanBeTrainedFromEitherSide() {
+        realBook.fichas.forEach { f ->
+            assertNotNull(LineTrainer.of(f, FichaSide.WHITE), "${f.id} white")
+            assertNotNull(LineTrainer.of(f, FichaSide.BLACK), "${f.id} black")
+        }
+    }
+}
