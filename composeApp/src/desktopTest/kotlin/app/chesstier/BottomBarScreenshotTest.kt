@@ -55,7 +55,7 @@ class BottomBarScreenshotTest {
     @Test
     fun activeTabChangesTheBar() {
         val home = shoot("nav-bar-active-home", night = false, active = Destination.Home)
-        val badges = shoot("nav-bar-active-badges", night = false, active = Destination.Badges)
+        val badges = shoot("nav-bar-active-badges", night = false, active = Destination.Collectibles)
         assertTrue(!home.contentEquals(badges))
     }
 

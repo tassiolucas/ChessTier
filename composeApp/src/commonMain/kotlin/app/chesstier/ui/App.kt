@@ -106,7 +106,7 @@ fun ChessTierApp(
                                 HomeHubActions(
                                     onMenu = { },
                                     onOpenLessons = { stack = stack.push(Destination.TutorLessons) },
-                                    onTrainings = { stack = stack.selectTab(Destination.Trainings) },
+                                    onTrainings = { stack = stack.selectTab(Destination.FreePlay) },
                                     onFreeMatch = { stack = stack.push(Destination.FreeSetup) },
                                     onReviewGames = {
                                         if (facade.openReview(recentGames.firstOrNull())) stack = stack.push(Destination.Match())

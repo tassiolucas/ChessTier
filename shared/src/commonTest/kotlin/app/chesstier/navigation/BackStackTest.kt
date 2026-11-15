@@ -49,7 +49,7 @@ class BackStackTest {
     @Test
     fun tabSelectionIsIgnoredWhileFullScreenIsOpen() {
         val stack = BackStack().push(Destination.Match())
-        assertSame(stack, stack.selectTab(Destination.Badges))
+        assertSame(stack, stack.selectTab(Destination.Collectibles))
     }
 
     @Test
@@ -60,7 +60,7 @@ class BackStackTest {
 
     @Test
     fun savedStateRoundTrips() {
-        val stack = BackStack().selectTab(Destination.Trainings).push(Destination.Match("raffi")).push(Destination.Lessons)
+        val stack = BackStack().selectTab(Destination.FreePlay).push(Destination.Match("raffi")).push(Destination.Lessons)
         assertEquals(stack, BackStack.fromKeys(stack.toKeys()))
     }
 

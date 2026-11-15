@@ -31,8 +31,8 @@ private class TabItem(val tab: Destination.Tab, val label: StringResource, val i
 private val TabItems = listOf(
     TabItem(Destination.Home, Res.string.nav_home, LineIconKind.Home),
     TabItem(Destination.LessonsMap, Res.string.nav_lessons, LineIconKind.Lessons),
-    TabItem(Destination.Trainings, Res.string.nav_trainings, LineIconKind.Book),
-    TabItem(Destination.Badges, Res.string.nav_badges, LineIconKind.Diamond),
+    TabItem(Destination.FreePlay, Res.string.nav_trainings, LineIconKind.Book),
+    TabItem(Destination.Collectibles, Res.string.nav_badges, LineIconKind.Diamond),
 )
 
 /** V2 bottom bar (board 2a): 2px rule on top, line icon + uppercase label, ink stroke over the active tab. */

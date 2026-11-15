@@ -14,8 +14,12 @@ sealed interface Destination {
     data object Home : Tab { override val key = "home" }
     /** The "Aulas" tab (was "Mapa"): the 12 floors. Saved state from before the rename holds the key "map". */
     data object LessonsMap : Tab { override val key = "lessons-map" }
-    data object Trainings : Tab { override val key = "trainings" }
-    data object Badges : Tab { override val key = "badges" }
+    /** The "Jogo livre" tab (was "Treino livre"). */
+    data object FreePlay : Tab { override val key = "trainings" }
+    /** The "Academia" tab: placeholder until #278. */
+    data object Academy : Tab { override val key = "academy" }
+    /** The "Colecionáveis" tab (was "Insígnias"). */
+    data object Collectibles : Tab { override val key = "badges" }
 
     /** The current match screen. Provisional entry point until the new intro/match screens land. */
     data class Match(val opponentId: String? = null) : FullScreen {
@@ -64,7 +68,7 @@ sealed interface Destination {
     data object BadgeEarned : FullScreen { override val key = "badge-earned" }
 
     companion object {
-        val tabs: List<Tab> = listOf(Home, LessonsMap, Trainings, Badges)
+        val tabs: List<Tab> = listOf(Home, LessonsMap, FreePlay, Collectibles)
 
         private fun parseIntro(key: String): Intro? {
             val parts = key.removePrefix("intro:").split(":")

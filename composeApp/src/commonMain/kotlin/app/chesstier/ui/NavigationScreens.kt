@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import app.chesstier.navigation.Destination
 import app.chesstier.resources.Res
 import app.chesstier.resources.nav_back
+import app.chesstier.resources.nav_placeholder_academy
 import app.chesstier.resources.nav_placeholder_badges
 import app.chesstier.resources.nav_placeholder_trainings
 import org.jetbrains.compose.resources.stringResource
@@ -32,8 +33,9 @@ import org.jetbrains.compose.resources.stringResource
 fun TabPlaceholder(tab: Destination.Tab) {
     val message = when (tab) {
         Destination.Home, Destination.LessonsMap -> return
-        Destination.Trainings -> Res.string.nav_placeholder_trainings
-        Destination.Badges -> Res.string.nav_placeholder_badges
+        Destination.FreePlay -> Res.string.nav_placeholder_trainings
+        Destination.Academy -> Res.string.nav_placeholder_academy
+        Destination.Collectibles -> Res.string.nav_placeholder_badges
     }
     Column(
         Modifier.fillMaxSize().padding(24.dp),
