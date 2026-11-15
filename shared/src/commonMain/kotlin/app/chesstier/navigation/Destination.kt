@@ -16,7 +16,7 @@ sealed interface Destination {
     data object LessonsMap : Tab { override val key = "lessons-map" }
     /** The "Jogo livre" tab (was "Treino livre"). */
     data object FreePlay : Tab { override val key = "free-play" }
-    /** The "Academia" tab: placeholder until #278. */
+    /** The "Academia" tab: main screen of #301 (6b). */
     data object Academy : Tab { override val key = "academy" }
     /** The "Colecionáveis" tab (was "Insígnias"). */
     data object Collectibles : Tab { override val key = "collectibles" }
@@ -61,6 +61,12 @@ sealed interface Destination {
     /** Board picker (design 2k), reached from the match options. */
     data object BoardPicker : FullScreen { override val key = "board-picker" }
 
+    /** Opens one study area of the Academia ([areaId] is an `AcademyAreaId.key`); unknown or unfinished areas show "Em breve". */
+    data class AcademyArea(val areaId: String) : FullScreen {
+        init { require(areaId.isNotBlank()) { "areaId must not be blank" } }
+        override val key = "academy-area:$areaId"
+    }
+
     /** Free match preparation (#269): engine, Elo, colour, board and clock. */
     data object FreeSetup : FullScreen { override val key = "free-setup" }
 
@@ -102,6 +108,7 @@ sealed interface Destination {
             key == "tutor-lessons" || key == "trail" -> TutorLessons
             key == "board-picker" -> BoardPicker
             key == "free-setup" -> FreeSetup
+            key.startsWith("academy-area:") -> key.removePrefix("academy-area:").takeIf { it.isNotBlank() }?.let(::AcademyArea)
             key.startsWith("play-lesson:") -> key.removePrefix("play-lesson:").toIntOrNull()?.takeIf { it > 0 }?.let(::PlayLesson)
             key.startsWith("trail-stop:") -> key.removePrefix("trail-stop:").toIntOrNull()?.takeIf { it > 0 }?.let(::PlayLesson)
             else -> tabs.firstOrNull { it.key == key }
