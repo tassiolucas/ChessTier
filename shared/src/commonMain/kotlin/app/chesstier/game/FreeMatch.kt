@@ -44,3 +44,13 @@ fun freeOpponentSpec(kind: EngineKind, elo: Int): OpponentSpec = when (kind) {
             OpponentSpec(kind, target, 1900, 20, "Stockfish Elo $target.")
         }
 }
+
+/** Elo shown when the picker opens. */
+const val FREE_ELO_DEFAULT = 1500
+const val FREE_ELO_STEP = 100
+
+/** Clocks the picker offers; null = rising clock, nobody loses on time. */
+val FREE_CLOCKS: List<TimeControl?> = listOf(null, TimeControl(300_000), TimeControl(600_000), TimeControl(900_000, 10_000))
+
+/** Elo after pressing "+"/"-" [steps] times, kept inside what [kind] can play. */
+fun stepFreeElo(kind: EngineKind, elo: Int, steps: Int): Int = (elo + steps * FREE_ELO_STEP).coerceIn(freeEloRange(kind))

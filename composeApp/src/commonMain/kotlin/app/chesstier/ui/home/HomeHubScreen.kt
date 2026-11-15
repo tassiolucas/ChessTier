@@ -42,6 +42,8 @@ import app.chesstier.resources.Res
 import app.chesstier.resources.home_badges_count
 import app.chesstier.resources.home_badges_title
 import app.chesstier.resources.home_chapter_plate
+import app.chesstier.resources.home_free_subtitle
+import app.chesstier.resources.home_free_title
 import app.chesstier.resources.home_greeting_anonymous
 import app.chesstier.resources.home_greeting_named
 import app.chesstier.resources.home_menu
@@ -79,6 +81,7 @@ class HomeHubActions(
     val onOpenTrail: () -> Unit,
     val onTrainings: () -> Unit,
     val onReviewGames: () -> Unit,
+    val onFreeMatch: () -> Unit = {},
 )
 
 /** Início hub (board 2a): reads the facade, derives [HomeUiState] and delegates drawing to [HomeHubContent]. */
@@ -216,6 +219,7 @@ private fun LinkList(state: HomeUiState, actions: HomeHubActions) {
     Column {
         Box(Modifier.fillMaxWidth().height(HAIRLINE_WIDTH).background(colors.ink))
         LinkRow(stringResource(Res.string.home_trainings_title), stringResource(Res.string.home_trainings_subtitle), actions.onTrainings)
+        LinkRow(stringResource(Res.string.home_free_title), stringResource(Res.string.home_free_subtitle), actions.onFreeMatch)
         state.lastGame.let { last ->
             LinkRow(
                 stringResource(Res.string.home_review_title),

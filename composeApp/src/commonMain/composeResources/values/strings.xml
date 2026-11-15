@@ -290,4 +290,26 @@
     <string name="trail_puzzle_unavailable">Não há quebra-cabeças disponíveis agora. Tente de novo em instantes.</string>
     <string name="trail_puzzle_hint_theme">O tema é: %1$s.</string>
     <string name="trail_puzzle_hint_piece">Mova a peça da casa %1$s.</string>
+    <string name="home_free_title">Jogar partida livre</string>
+    <string name="home_free_subtitle">Escolha o Elo, o motor, a cor e o tabuleiro</string>
+    <string name="free_title">Partida livre</string>
+    <string name="free_subtitle">Fora da história: não muda seu Elo nem a trilha.</string>
+    <string name="free_engine">Motor</string>
+    <string name="free_engine_maia">Maia</string>
+    <string name="free_engine_stockfish">Stockfish</string>
+    <string name="free_elo">Elo do adversário</string>
+    <string name="free_elo_value">Elo %1$d</string>
+    <string name="free_elo_less">Menos 100</string>
+    <string name="free_elo_more">Mais 100</string>
+    <string name="free_color">Cor</string>
+    <string name="free_color_white">Brancas</string>
+    <string name="free_color_black">Pretas</string>
+    <string name="free_color_random">Sorteio</string>
+    <string name="free_board">Tabuleiro</string>
+    <string name="free_board_change">Trocar</string>
+    <string name="free_clock">Relógio</string>
+    <string name="free_clock_none">Sem relógio</string>
+    <string name="free_clock_minutes">%1$d min</string>
+    <string name="free_clock_increment">%1$d min + %2$d s</string>
+    <string name="free_start">Começar a partida</string>
 </resources>

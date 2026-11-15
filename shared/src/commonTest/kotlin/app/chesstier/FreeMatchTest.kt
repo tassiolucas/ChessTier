@@ -15,6 +15,7 @@ import app.chesstier.game.FreeMatchSetup
 import app.chesstier.game.PlayerColor
 import app.chesstier.game.TimeControl
 import app.chesstier.game.freeOpponentSpec
+import app.chesstier.game.stepFreeElo
 import app.chesstier.journey.CommonBoardSet
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
@@ -86,5 +87,26 @@ class FreeMatchTest {
         assertEquals(1320, freeOpponentSpec(EngineKind.STOCKFISH, 1200).elo)
         assertEquals(EngineKind.STOCKFISH, freeOpponentSpec(EngineKind.STOCKFISH, 600).kind)
         assertEquals(3190, freeOpponentSpec(EngineKind.STOCKFISH, 3500).elo)
+    }
+}
+
+class FreeMatchPickerTest {
+    @Test
+    fun eloStepsStayInsideTheEngineRange() {
+        assertEquals(1900, stepFreeElo(EngineKind.HUMAN_MAIA, 1900, 1))
+        assertEquals(1100, stepFreeElo(EngineKind.HUMAN_MAIA, 1100, -3))
+        assertEquals(0, stepFreeElo(EngineKind.STOCKFISH, 50, -1))
+        assertEquals(3190, stepFreeElo(EngineKind.STOCKFISH, 3150, 2))
+        assertEquals(1600, stepFreeElo(EngineKind.STOCKFISH, 1500, 1))
+    }
+
+    @Test
+    fun switchingToMaiaPullsTheEloIntoItsRange() {
+        assertEquals(1100, stepFreeElo(EngineKind.HUMAN_MAIA, 600, 0))
+    }
+
+    @Test
+    fun setupDestinationSurvivesSavedState() {
+        assertEquals(app.chesstier.navigation.Destination.FreeSetup, app.chesstier.navigation.Destination.fromKey("free-setup"))
     }
 }
