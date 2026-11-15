@@ -1,7 +1,12 @@
 package app.chesstier.academy.middlegame
 
 /** The four sections of the Middlegame area of the Academy (prancha 6g). */
-enum class MiddlegameSection { Fundamentals, Imbalances, PawnStructures, PlanningCalculation }
+enum class MiddlegameSection(val levelFrom: Int, val levelTo: Int) {
+    Fundamentals(1, 2),
+    Imbalances(2, 3),
+    PawnStructures(2, 4),
+    PlanningCalculation(3, 3),
+}
 
 /** The 14 typical pawn structures taught in the section "Estruturas de peões" (spec academia-literatura 3.5). */
 enum class PawnStructureTopic(val levelFrom: Int, val levelTo: Int) {
