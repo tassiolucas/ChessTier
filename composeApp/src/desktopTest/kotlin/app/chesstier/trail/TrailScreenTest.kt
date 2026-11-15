@@ -93,8 +93,11 @@ class TrailScreenTest {
         assertEquals(setOf(5), opened.toSet())
     }
 
+    /** Full board 2i is ~1838dp tall; capture the whole content, not a viewport. */
+    private val captureHeightDp = 1838
+
     private fun shoot(name: String, night: Boolean): ByteArray {
-        val scene = ImageComposeScene(width, (892 * density).toInt(), Density(density)) {
+        val scene = ImageComposeScene(width, (captureHeightDp * density).toInt(), Density(density)) {
             ChessTierTheme(night = night) { PaperBackground { TrailContent(Trail.SARAH, inProgress, {}, {}) } }
         }
         val bytes = try { settle(scene) } finally { scene.close() }
@@ -102,11 +105,47 @@ class TrailScreenTest {
         return bytes
     }
 
+    /** First y (px) where a tap opens a stop, scanning the capture top to bottom; null if none does. */
+    private fun firstOpenY(night: Boolean): Pair<Float, Int>? {
+        var hit: Pair<Float, Int>? = null
+        val height = (captureHeightDp * density).toInt()
+        val scene = ImageComposeScene(width, height, Density(density)) {
+            ChessTierTheme(night = night) {
+                PaperBackground { TrailContent(Trail.SARAH, inProgress, { s -> if (hit == null) hit = currentY to s.number }, {}) }
+            }
+        }
+        try {
+            settle(scene)
+            var y = 4f
+            while (y < height && hit == null) { currentY = y; tap(scene, width / 2f, y); y += 12f }
+        } finally {
+            scene.close()
+        }
+        return hit
+    }
+
+    private var currentY = 0f
+
+    /** Last row (px) holding anything other than the background, read from the saved PNG. */
+    private fun lastContentRow(png: ByteArray): Pair<Int, Int> {
+        val bmp = org.jetbrains.skia.Bitmap.makeFromImage(org.jetbrains.skia.Image.makeFromEncoded(png))
+        val bg = bmp.getColor(2, bmp.height - 1)
+        for (y in bmp.height - 1 downTo 0) {
+            for (x in 0 until bmp.width step 4) if (bmp.getColor(x, y) != bg) return y to bmp.height
+        }
+        return 0 to bmp.height
+    }
+
     @Test
     fun trailInProgressInDayAndNight() {
-        val day = shoot("trail-day", night = false)
-        val night = shoot("trail-night", night = true)
-        assertTrue(day.size > 20_000, "day screenshot looks empty")
-        assertNotEquals(day.toList(), night.toList())
+        for (night in listOf(false, true)) {
+            val png = shoot(if (night) "trail-night" else "trail-day", night)
+            val (last, h) = lastContentRow(png)
+            assertTrue(last < h - 8, "capture is cut: content runs to the bottom edge ($last of $h px)")
+            val open = firstOpenY(night)
+            assertNotEquals(null, open, "no stop is reachable inside the capture")
+            assertEquals(5, open!!.second, "the current stop (5, Jogar) must be inside the capture")
+        }
+        assertNotEquals(shoot("trail-day", false).toList(), shoot("trail-night", true).toList())
     }
 }
