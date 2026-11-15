@@ -10,7 +10,6 @@ import app.chesstier.journey.Opponent
 import app.chesstier.journey.Roster
 import app.chesstier.lessons.TutorLessons
 import app.chesstier.lessons.LessonProgress
-import app.chesstier.lessons.opponentRevealed
 
 /** Chapter card: the opponent of the current floor and how far the training goes. */
 data class ChapterState(val opponent: Opponent, val lessonsDone: Int, val challengeOpen: Boolean) {
@@ -65,7 +64,7 @@ data class HomeUiState(
                 lastGame = lastGame?.let(::lastGameOf),
                 trailStop = trail.completed.plus(1).coerceAtMost(TutorLessons.STOPS),
                 trailDone = trail.completed,
-                chapterRevealed = opponentRevealed(opponent, progress ?: FloorProgress.Locked, trail),
+                chapterRevealed = (progress ?: FloorProgress.Locked) != FloorProgress.Locked,
             )
         }
 

@@ -480,7 +480,7 @@ class TrainingFacade(
      */
     suspend fun startTrailPuzzle(stop: app.chesstier.lessons.Lesson, trail: app.chesstier.lessons.TutorLessons = app.chesstier.lessons.TutorLessons.SARAH): Boolean {
         val kind = stop.kind as? app.chesstier.lessons.LessonFormat.Puzzles ?: return false
-        if (!_devMode.value && progress.getTrail().stateOf(trail, stop.number) == app.chesstier.lessons.LessonState.LOCKED) return false
+        if (!_devMode.value && progress.getLessonProgress(SARAH_ID).stateOf(trail, stop.number) == app.chesstier.lessons.LessonState.LOCKED) return false
         val concept = kind.theme.concept
         val started = if (concept != null) startPuzzle(concept) else startAnyPuzzle()
         if (started) trailPuzzle = trail to stop
@@ -504,10 +504,10 @@ class TrainingFacade(
     private suspend fun settleTrailPuzzle(open: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>) {
         if (_devMode.value) return
         val (trail, stop) = open
-        val real = progress.getTrail()
+        val real = progress.getLessonProgress(SARAH_ID)
         if (real.currentStop(trail) != stop) return
         val next = real.solvePosition(trail) ?: return
-        progress.saveTrail(next)
+        progress.saveLessonProgress(SARAH_ID, next)
         setTrail(next)
     }
 
@@ -975,12 +975,12 @@ class TrainingFacade(
     private suspend fun settleTrailMatch(match: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>, score: Double?) {
         if (score != 1.0 || _devMode.value) return
         val (trail, stop) = match
-        val current = progress.getTrail()
+        val current = progress.getLessonProgress(SARAH_ID)
         if (current.currentStop(trail) != stop) return
-        current.completeStop(trail)?.let { progress.saveTrail(it); setTrail(it) }
+        current.completeStop(trail)?.let { progress.saveLessonProgress(SARAH_ID, it); setTrail(it) }
     }
 
-    suspend fun trailProgress(): app.chesstier.lessons.LessonProgress = progress.getTrail()
+    suspend fun trailProgress(): app.chesstier.lessons.LessonProgress = progress.getLessonProgress(SARAH_ID)
 
     /** Challenge of the floor the player is on (Home shortcut). */
     fun beginCurrentChallenge() = beginChallenge(_journey.value.currentFloor)
@@ -1392,7 +1392,7 @@ class TrainingFacade(
         newDirector()
         _recentGames.value = progress.recentGames(20)
         setJourney(progress.getJourney())
-        setTrail(progress.getTrail())
+        setTrail(progress.getLessonProgress(SARAH_ID))
         _lessonPositions.value = progress.getLessonPositions()
         _puzzleTraining.value = progress.getPuzzleTraining()
         puzzleBankLoader?.start()
@@ -1801,6 +1801,7 @@ class TrainingFacade(
     }
 
     private companion object {
+        val SARAH_ID = app.chesstier.lessons.TutorLessons.SARAH.tutorId
         const val MAX_FEED = 100
         /** Prioridade do diretor a partir da qual a fala interrompe a de rotina (blunder = 95). */
         const val HIGH_SPEECH_FROM = 90

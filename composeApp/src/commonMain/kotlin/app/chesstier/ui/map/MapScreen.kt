@@ -98,7 +98,7 @@ fun MapScreen(
     onListState: (LazyListState) -> Unit = {},
     trail: LessonProgress = LessonProgress(),
 ) {
-    val initial = remember(journey, trail) { MapUiState.from(journey, trail) }
+    val initial = remember(journey, trail) { MapUiState.from(journey) }
     var selectedFloor by rememberSaveable(journey) { mutableIntStateOf(initial.selectedFloor) }
     val state = initial.select(selectedFloor)
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = initial.initialScrollIndex)

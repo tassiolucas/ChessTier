@@ -26,7 +26,7 @@ class LessonPuzzleTest {
 
     private suspend fun facade(completed: Int = 7, bank: PuzzleBank = this.bank): TrainingFacade {
         val repo = LocalProgressRepository(InMemoryKeyValueStore())
-        repo.saveTrail(LessonProgress(completed))
+        repo.saveLessonProgress("sarah", LessonProgress(completed))
         return TrainingFacade(board = MockChessnutBoard(), progress = repo, random = Random(1), puzzleBank = bank)
             .also { it.initialize() }
     }

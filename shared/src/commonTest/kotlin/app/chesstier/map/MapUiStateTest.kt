@@ -66,11 +66,9 @@ class MapUiStateTest {
     }
 
     @Test fun sarahIsVisibleFromTheStart() {
-        val unfinished = MapUiState.from(JourneyProgress(), LessonProgress(completed = 14))
+        val unfinished = MapUiState.from(JourneyProgress())
         assertEquals(true, unfinished.stops[0].revealed)
         assertEquals(true, MapUiState.from(JourneyProgress()).stops[0].revealed)
-        val finished = MapUiState.from(JourneyProgress(), LessonProgress(completed = TutorLessons.STOPS))
-        assertEquals(true, finished.stops[0].revealed)
     }
 
     @Test fun lockedFloorsAreHiddenAndBeatenFloorsRevealed() {

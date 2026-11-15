@@ -38,7 +38,11 @@ sealed interface Destination {
 
     /** Animated opponent intro; [rematch] opens straight on the final frame. */
     data class Intro(val opponentId: String, val rematch: Boolean = false, val startsLessons: Boolean = false) : FullScreen {
-        override val key = if (rematch) "intro:$opponentId:rematch" else "intro:$opponentId"
+        override val key = when {
+            startsLessons -> "intro:$opponentId:lessons"
+            rematch -> "intro:$opponentId:rematch"
+            else -> "intro:$opponentId"
+        }
     }
     /** The 15 lessons of the current tutor (board 5b). */
     data object TutorLessons : FullScreen { override val key = "tutor-lessons" }
@@ -67,6 +71,7 @@ sealed interface Destination {
             return when (parts.drop(1)) {
                 emptyList<String>() -> Intro(id)
                 listOf("rematch") -> Intro(id, rematch = true)
+                listOf("lessons") -> Intro(id, startsLessons = true)
                 else -> null
             }
         }

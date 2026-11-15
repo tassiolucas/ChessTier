@@ -27,7 +27,7 @@ class DevFacadeTest {
     private val bank = PuzzleBank((1..20).map { Puzzle("m$it", FEN, listOf("a1a8"), 800 + it, setOf(Concept.CHECKMATE)) })
 
     private suspend fun facade(repo: LocalProgressRepository = LocalProgressRepository(InMemoryKeyValueStore())): TrainingFacade {
-        repo.saveTrail(LessonProgress(completed = 2))
+        repo.saveLessonProgress("sarah", LessonProgress(completed = 2))
         return TrainingFacade(board = MockChessnutBoard(), progress = repo, random = Random(1), puzzleBank = bank).also { it.initialize() }
     }
 
@@ -74,7 +74,7 @@ class DevFacadeTest {
         assertTrue(f.startTrailPuzzle(lockedStop, trail))
         f.puzzleMove("a1a8")
         f.disableDevMode()
-        assertEquals(LessonProgress(completed = 2), repo.getTrail())
+        assertEquals(LessonProgress(completed = 2), repo.getLessonProgress("sarah"))
         assertEquals(JourneyProgress(), repo.getJourney())
         assertEquals(LessonProgress(completed = 2), f.trail.value)
     }
@@ -84,7 +84,7 @@ class DevFacadeTest {
         val f = facade(repo)
         assertTrue(f.startTrailPuzzle(trail.lessons[0], trail))
         f.puzzleMove("a1a8")
-        assertEquals(LessonProgress(completed = 2), repo.getTrail())
+        assertEquals(LessonProgress(completed = 2), repo.getLessonProgress("sarah"))
         assertEquals(LessonProgress(completed = 2), f.trail.value)
         assertFalse(f.startTrailPuzzle(lockedStop, trail))
     }

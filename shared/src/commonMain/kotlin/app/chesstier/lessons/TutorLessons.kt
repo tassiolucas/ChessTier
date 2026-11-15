@@ -1,6 +1,7 @@
 package app.chesstier.lessons
 
 import app.chesstier.insight.Concept
+import app.chesstier.journey.Roster
 
 /** Difficulty dots of a stop in the design: 1 easy, 2 medium, 3 hard. */
 enum class LessonLevel { EASY, MEDIUM, HARD }
@@ -34,8 +35,8 @@ data class Lesson(val number: Int, val name: String, val level: LessonLevel, val
 /** A neighbourhood trail: fixed ordered [lessons] and the [tutorName] that opens after all of them. */
 class TutorLessons(val tutorId: String, val theme: String, val tutorName: String, val lessons: List<Lesson>) {
     init {
-        require(lessons.size == STOPS) { "a trail has $STOPS lessons, got ${lessons.size}" }
-        require(lessons.map { it.number } == (1..STOPS).toList()) { "lessons must be numbered 1..$STOPS in order" }
+        require(lessons.isEmpty() || lessons.size == STOPS) { "a tutor has no lessons yet or $STOPS, got ${lessons.size}" }
+        require(lessons.map { it.number } == (1..lessons.size).toList()) { "lessons must be numbered from 1 in order" }
     }
 
     companion object {
@@ -47,10 +48,10 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
         private fun short(n: Int, name: String, level: LessonLevel, fen: String) = Lesson(n, name, level, LessonFormat.ShortGame(fen))
         private fun full(n: Int, name: String, level: LessonLevel) = Lesson(n, name, level, LessonFormat.FullGame)
 
-        /** Rua dos Gatos, board 2i. Names, themes and start positions are provisional design data. */
+        /** Sarah (floor 1), board 5b. Names, themes and start positions are provisional design data. */
         val SARAH: TutorLessons = run {
             TutorLessons(
-                "rua-dos-gatos", "Rua dos Gatos", "Sarah",
+                "sarah", "Rua dos Gatos", "Sarah",
                 listOf(
                     puzzles(1, "Os pulos do gato no muro", LessonLevel.EASY, LessonTheme.KNIGHT_MOVES, 12),
                     puzzles(2, "O peixe largado na feira", LessonLevel.EASY, LessonTheme.LOOSE_PIECE, 15),
@@ -72,6 +73,8 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
         }
 
         /** Every tutor of the elevator; only Sarah has lessons so far. */
-        val all: List<TutorLessons> = listOf(SARAH)
+        val all: List<TutorLessons> = Roster.all.map { tutor ->
+            if (tutor.id == SARAH.tutorId) SARAH else TutorLessons(tutor.id, "", tutor.name, emptyList())
+        }
     }
 }

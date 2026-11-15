@@ -102,8 +102,8 @@ class TutorLessonsTest {
 
     @Test fun progressIsSavedAndReloaded() = runTest {
         val store = InMemoryKeyValueStore()
-        LocalProgressRepository(store).saveTrail(finish(LessonProgress(), 5).solvePosition(trail)!!)
-        val reloaded = LocalProgressRepository(store).getTrail()
+        LocalProgressRepository(store).saveLessonProgress("sarah", finish(LessonProgress(), 5).solvePosition(trail)!!)
+        val reloaded = LocalProgressRepository(store).getLessonProgress("sarah")
         assertEquals(LessonProgress(completed = 5, positionsSolved = 1), reloaded)
     }
 
@@ -111,21 +111,21 @@ class TutorLessonsTest {
         val store = InMemoryKeyValueStore()
         LocalProgressRepository(store).saveProfile(PlayerProfile(name = "Ana", estimatedRating = 900))
         val repo = LocalProgressRepository(store)
-        assertEquals(LessonProgress(), repo.getTrail())
+        assertEquals(LessonProgress(), repo.getLessonProgress("sarah"))
         assertEquals(900, repo.getProfile().estimatedRating)
     }
 
     @Test fun corruptedTrailDataFallsBackToTheStart() = runTest {
         val store = InMemoryKeyValueStore()
         store.putString("trail.v1", """{"completed":99}""")
-        assertEquals(LessonProgress(), LocalProgressRepository(store).getTrail())
+        assertEquals(LessonProgress(), LocalProgressRepository(store).getLessonProgress("sarah"))
     }
 
     @Test fun completingStopsDoesNotChangeTheRating() = runTest {
         val repo = LocalProgressRepository(InMemoryKeyValueStore())
         val profile = PlayerProfile(estimatedRating = 777, gamesPlayed = 3)
         repo.saveProfile(profile)
-        repo.saveTrail(finish(LessonProgress(), 15))
+        repo.saveLessonProgress("sarah", finish(LessonProgress(), 15))
         assertEquals(profile, repo.getProfile())
     }
 }
