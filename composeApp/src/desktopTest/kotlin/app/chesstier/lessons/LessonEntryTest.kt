@@ -1,4 +1,4 @@
-package app.chesstier.trail
+package app.chesstier.lessons
 
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
@@ -19,7 +19,7 @@ import kotlin.test.assertFalse
 import org.jetbrains.skia.EncodedImageFormat
 
 /** Início and Mapa entries to the trail (#237): taps reach the trail, and an unmet Sarah looks different from a met one. */
-class TrailEntryTest {
+class LessonEntryTest {
     private val density = 2.5f
     private val width = (412 * density).toInt()
     private val height = (800 * density).toInt()
@@ -44,12 +44,12 @@ class TrailEntryTest {
         scene.sendPointerEvent(PointerEventType.Release, at)
     }
 
-    private fun mapScene(trail: TrailProgress, night: Boolean = false, onOpenTrail: () -> Unit = {}) =
+    private fun mapScene(trail: LessonProgress, night: Boolean = false, onOpenTrail: () -> Unit = {}) =
         ImageComposeScene(width, height, Density(density)) {
             ChessTierTheme(night = night) { PaperBackground { MapScreen(JourneyProgress(), onOpenTrail, trail = trail) } }
         }
 
-    private fun homeScene(trail: TrailProgress, night: Boolean = false, onOpenTrail: () -> Unit = {}): ImageComposeScene {
+    private fun homeScene(trail: LessonProgress, night: Boolean = false, onOpenTrail: () -> Unit = {}): ImageComposeScene {
         val state = HomeUiState.from(PlayerProfile(name = "Tássio", estimatedRating = 300), JourneyProgress(), null, trail)
         return ImageComposeScene(width, height, Density(density)) {
             ChessTierTheme(night = night) { PaperBackground { HomeHubContent(state, HomeHubActions({}, onOpenTrail, {}, {})) } }
@@ -59,7 +59,7 @@ class TrailEntryTest {
     @Test
     fun tappingTheMapCardOpensTheTrail() {
         var opened = 0
-        val scene = mapScene(TrailProgress(completed = 4)) { opened++ }
+        val scene = mapScene(LessonProgress(completed = 4)) { opened++ }
         try {
             settle(scene)
             tap(scene, 200f, 100f) // locked neighbourhood at the top: nothing happens
@@ -74,7 +74,7 @@ class TrailEntryTest {
     @Test
     fun tappingTheHomeChapterCardOpensTheTrail() {
         var opened = 0
-        val scene = homeScene(TrailProgress(completed = 4)) { opened++ }
+        val scene = homeScene(LessonProgress(completed = 4)) { opened++ }
         try {
             settle(scene)
             tap(scene, 200f, 190f)
@@ -88,9 +88,9 @@ class TrailEntryTest {
     fun metAndUnmetSarahLookDifferentOnHomeAndMapInDayAndNight() {
         for (night in listOf(false, true)) {
             val tag = if (night) "night" else "day"
-            val shots = listOf("home" to { t: TrailProgress, n: Boolean, f: () -> Unit -> homeScene(t, n, f) }, "map" to { t: TrailProgress, n: Boolean, f: () -> Unit -> mapScene(t, n, f) }).map { (name, make) ->
-                val unmet = make(TrailProgress(completed = 4), night) {}
-                val met = make(TrailProgress(completed = Trail.STOPS), night) {}
+            val shots = listOf("home" to { t: LessonProgress, n: Boolean, f: () -> Unit -> homeScene(t, n, f) }, "map" to { t: LessonProgress, n: Boolean, f: () -> Unit -> mapScene(t, n, f) }).map { (name, make) ->
+                val unmet = make(LessonProgress(completed = 4), night) {}
+                val met = make(LessonProgress(completed = TutorLessons.STOPS), night) {}
                 try {
                     val a = settle(unmet)
                     val b = settle(met)

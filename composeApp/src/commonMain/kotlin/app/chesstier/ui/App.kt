@@ -25,14 +25,14 @@ import app.chesstier.journey.Roster
 import app.chesstier.navigation.Destination
 import app.chesstier.ui.badge.BadgeEarnedScreen
 import app.chesstier.ui.home.HomeHubActions
-import app.chesstier.trail.StopKind
-import app.chesstier.trail.Trail
-import app.chesstier.trail.TrailStop
-import app.chesstier.trail.bossIntro
+import app.chesstier.lessons.LessonKind
+import app.chesstier.lessons.TutorLessons
+import app.chesstier.lessons.Lesson
+import app.chesstier.lessons.bossIntro
 import app.chesstier.journey.board
-import app.chesstier.ui.trail.TrailPuzzleScreen
+import app.chesstier.ui.lessons.LessonPuzzleScreen
 import app.chesstier.ui.home.HomeHubScreen
-import app.chesstier.ui.trail.TrailContent
+import app.chesstier.ui.lessons.LessonsContent
 import app.chesstier.ui.intro.IntroScreen
 import app.chesstier.ui.map.MapTab
 import app.chesstier.training.LessonKind
@@ -77,11 +77,11 @@ fun ChessTierApp(
         if (stack.current is Destination.Match) facade.leaveMatch()
         stack = stack.pop()
     }
-    // Trail stop waiting for the first board choice (0 = none).
+    // TutorLessons stop waiting for the first board choice (0 = none).
     var pendingStop by rememberSaveable { mutableStateOf(0) }
-    val enterStop: (TrailStop) -> Unit = { stop ->
+    val enterStop: (Lesson) -> Unit = { stop ->
         when (stop.kind) {
-            is StopKind.Puzzles -> stack = stack.push(Destination.TrailStop(stop.number))
+            is LessonKind.Puzzles -> stack = stack.push(Destination.PlayLesson(stop.number))
             else -> {
                 facade.beginTrailMatch(stop)
                 stack = stack.push(Destination.Match())
@@ -105,7 +105,7 @@ fun ChessTierApp(
                                 facade,
                                 HomeHubActions(
                                     onMenu = { },
-                                    onOpenTrail = { stack = stack.push(Destination.Trail) },
+                                    onOpenTrail = { stack = stack.push(Destination.TutorLessons) },
                                     onTrainings = { stack = stack.selectTab(Destination.Trainings) },
                                     onFreeMatch = { stack = stack.push(Destination.FreeSetup) },
                                     onReviewGames = {
@@ -115,12 +115,12 @@ fun ChessTierApp(
                             )
                             Destination.Map -> MapTab(
                                 facade = facade,
-                                onOpenTrail = { stack = stack.push(Destination.Trail) },
+                                onOpenTrail = { stack = stack.push(Destination.TutorLessons) },
                             )
-                            Destination.Trail -> {
+                            Destination.TutorLessons -> {
                                 val trailProgress by facade.trail.collectAsState()
-                                TrailContent(
-                                    Trail.SARAH, trailProgress,
+                                LessonsContent(
+                                    TutorLessons.SARAH, trailProgress,
                                     onOpenStop = { stop ->
                                         if (facade.boardPreference.needsFirstChoice) {
                                             // First "Jogar" of the story mode: choose the board, then enter the stop.
@@ -132,18 +132,18 @@ fun ChessTierApp(
                                     },
                                     onBack = goBack,
                                     // Only the boss, and only once every stop is done (bossIntro is null before that).
-                                    onOpenBoss = { trailProgress.bossIntro(Trail.SARAH)?.let { stack = stack.push(it) } },
+                                    onOpenBoss = { trailProgress.bossIntro(TutorLessons.SARAH)?.let { stack = stack.push(it) } },
                                 )
                             }
-                            is Destination.TrailStop -> {
-                                val stop = Trail.SARAH.stops.getOrNull(destination.number - 1)
+                            is Destination.PlayLesson -> {
+                                val stop = TutorLessons.SARAH.stops.getOrNull(destination.number - 1)
                                 if (stop == null) {
                                     LaunchedEffect(Unit) { stack = stack.pop() }
                                 } else {
                                     // Puzzles wear the player's saved board, never the character's.
                                     val puzzleStyle = rememberBoardStyle(BoardLooks.forPuzzle(facade.boardPreference.selected).board())
                                     androidx.compose.runtime.CompositionLocalProvider(LocalChessStyle provides puzzleStyle) {
-                                        TrailPuzzleScreen(facade, Trail.SARAH, stop, onBack = goBack)
+                                        LessonPuzzleScreen(facade, TutorLessons.SARAH, stop, onBack = goBack)
                                     }
                                 }
                             }
@@ -183,7 +183,7 @@ fun ChessTierApp(
                                 onBack = { pendingStop = 0; goBack() },
                                 onDone = {
                                     stack = stack.pop()
-                                    Trail.SARAH.stops.getOrNull(pendingStop - 1)?.let { enterStop(it) }
+                                    TutorLessons.SARAH.stops.getOrNull(pendingStop - 1)?.let { enterStop(it) }
                                     pendingStop = 0
                                 },
                             )

@@ -1,8 +1,8 @@
-package app.chesstier.ui.trail
+package app.chesstier.ui.lessons
 
 import app.chesstier.resources.*
-import app.chesstier.trail.StopKind
-import app.chesstier.trail.TrailStop
+import app.chesstier.lessons.LessonKind
+import app.chesstier.lessons.Lesson
 import org.jetbrains.compose.resources.StringResource
 import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.stringResource
@@ -16,14 +16,14 @@ private val sarahStops: List<StringResource> = listOf(
 )
 
 /** Hint line of a stop of the Rua dos Gatos (provisional design copy, one string per stop). */
-fun sarahStopHint(stop: TrailStop): StringResource = sarahStops[stop.number - 1]
+fun sarahStopHint(stop: Lesson): StringResource = sarahStops[stop.number - 1]
 
 /** Puzzle stops read "enigma · N posições · hint"; game stops carry the whole line in the hint. */
 @Composable
-fun stopSubtitle(stop: TrailStop): String {
+fun stopSubtitle(stop: Lesson): String {
     val hint = stringResource(sarahStopHint(stop))
     return when (val kind = stop.kind) {
-        is StopKind.Puzzles -> stringResource(Res.string.trail_puzzle_subtitle, kind.positions, hint)
-        is StopKind.ShortGame, StopKind.FullGame -> hint
+        is LessonKind.Puzzles -> stringResource(Res.string.trail_puzzle_subtitle, kind.positions, hint)
+        is LessonKind.ShortGame, LessonKind.FullGame -> hint
     }
 }

@@ -4,8 +4,8 @@ import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.JourneyProgress
 import app.chesstier.journey.Opponent
 import app.chesstier.journey.Roster
-import app.chesstier.trail.TrailProgress
-import app.chesstier.trail.opponentRevealed
+import app.chesstier.lessons.LessonProgress
+import app.chesstier.lessons.opponentRevealed
 
 enum class StopStatus { Beaten, Current, Locked }
 
@@ -46,7 +46,7 @@ data class MapUiState(val stops: List<MapStopUi>, val selectedFloor: Int) {
     val initialScrollIndex: Int get() = (selectedFloor - 2).coerceAtLeast(0)
 
     companion object {
-        fun from(journey: JourneyProgress, trail: TrailProgress = TrailProgress()): MapUiState {
+        fun from(journey: JourneyProgress, trail: LessonProgress = LessonProgress()): MapUiState {
             val stops = Roster.all.map { opponent ->
                 val progress = journey.floors[opponent.floor - 1]
                 val status = when (progress) {

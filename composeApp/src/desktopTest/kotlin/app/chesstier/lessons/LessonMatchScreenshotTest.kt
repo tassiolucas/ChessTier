@@ -1,11 +1,11 @@
-package app.chesstier.trail
+package app.chesstier.lessons
 
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.PaperBackground
-import app.chesstier.ui.trail.TrailMatchScreen
-import app.chesstier.ui.trail.TrailMatchUi
+import app.chesstier.ui.lessons.TrailMatchScreen
+import app.chesstier.ui.lessons.TrailMatchUi
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertFalse
@@ -13,7 +13,7 @@ import kotlin.test.assertTrue
 import org.jetbrains.skia.EncodedImageFormat
 
 /** Boards 2j (match) and 2j-b (Options open) in day and night. Prints go to build/screenshots. */
-class TrailMatchScreenshotTest {
+class LessonMatchScreenshotTest {
     private val out = File("build/screenshots").apply { mkdirs() }
     private val density = 2.5f
     private val ui = TrailMatchUi(

@@ -63,7 +63,7 @@ import app.chesstier.resources.home_stop_progress
 import app.chesstier.resources.home_trainings_subtitle
 import app.chesstier.resources.home_trainings_title
 import app.chesstier.ui.ChessTier
-import app.chesstier.trail.Trail
+import app.chesstier.lessons.TutorLessons
 import app.chesstier.ui.HAIRLINE_WIDTH
 import app.chesstier.ui.LineIcon
 import app.chesstier.ui.NightColors
@@ -153,7 +153,7 @@ private fun greeting(name: String): AnnotatedString {
 private fun ChapterCard(state: HomeUiState, actions: HomeHubActions) {
     val colors = ChessTier.colors
     val opponent = state.chapter.opponent
-    val openLabel = stringResource(Res.string.home_stop_progress, state.trailStop, Trail.STOPS)
+    val openLabel = stringResource(Res.string.home_stop_progress, state.trailStop, TutorLessons.STOPS)
     Column(Modifier.fillMaxWidth().hairline(colors.ink).clickable(role = Role.Button, onClick = actions.onOpenTrail)) {
         Row(Modifier.background(colors.bubble).padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             // Pending #127: portrait art (pose "Perfil") is not in the repo yet: dashed placeholder; "?" while the character is unmet.
@@ -180,7 +180,7 @@ private fun ChapterCard(state: HomeUiState, actions: HomeHubActions) {
 private fun StopSegments(done: Int) {
     val colors = ChessTier.colors
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        repeat(Trail.STOPS) { i ->
+        repeat(TutorLessons.STOPS) { i ->
             val segment = Modifier.weight(1f).height(14.dp)
             Box(if (i < done) segment.background(colors.ink) else segment.hairline(colors.ink, 1.dp))
         }

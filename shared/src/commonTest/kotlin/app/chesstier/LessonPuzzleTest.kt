@@ -6,9 +6,9 @@ import app.chesstier.data.LocalProgressRepository
 import app.chesstier.insight.Concept
 import app.chesstier.puzzle.Puzzle
 import app.chesstier.puzzle.PuzzleBank
-import app.chesstier.trail.StopKind
-import app.chesstier.trail.Trail
-import app.chesstier.trail.TrailProgress
+import app.chesstier.lessons.LessonKind
+import app.chesstier.lessons.TutorLessons
+import app.chesstier.lessons.LessonProgress
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
 import kotlin.test.Test
@@ -19,14 +19,14 @@ import kotlin.test.assertTrue
 private const val FEN = "6k1/5ppp/8/8/8/8/1R6/R3K3 w - - 0 1"
 
 /** Puzzle stops of the trail (#255): each solved position counts, the last one finishes the stop. */
-class TrailPuzzleTest {
-    private val trail = Trail.SARAH
+class LessonPuzzleTest {
+    private val trail = TutorLessons.SARAH
     private val stop = trail.stops[7] // stop 8: mate in one, 15 positions
     private val bank = PuzzleBank((1..20).map { Puzzle("m$it", FEN, listOf("a1a8"), 800 + it, setOf(Concept.CHECKMATE)) })
 
     private suspend fun facade(completed: Int = 7, bank: PuzzleBank = this.bank): TrainingFacade {
         val repo = LocalProgressRepository(InMemoryKeyValueStore())
-        repo.saveTrail(TrailProgress(completed))
+        repo.saveTrail(LessonProgress(completed))
         return TrainingFacade(board = MockChessnutBoard(), progress = repo, random = Random(1), puzzleBank = bank)
             .also { it.initialize() }
     }
@@ -42,12 +42,12 @@ class TrailPuzzleTest {
     @Test
     fun solvingEveryPositionFinishesTheStop() = runTest {
         val f = facade()
-        repeat((stop.kind as StopKind.Puzzles).positions) {
+        repeat((stop.kind as LessonKind.Puzzles).positions) {
             assertTrue(f.startTrailPuzzle(stop, trail))
             f.puzzleMove("a1a8")
         }
-        assertEquals(TrailProgress(completed = 8), f.trail.value)
-        assertEquals(TrailProgress(completed = 8), f.trailProgress())
+        assertEquals(LessonProgress(completed = 8), f.trail.value)
+        assertEquals(LessonProgress(completed = 8), f.trailProgress())
     }
 
     @Test

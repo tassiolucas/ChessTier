@@ -64,8 +64,8 @@ import app.chesstier.engine.OpponentSpec
 import app.chesstier.engine.PLAYER_ELO_MAX
 import app.chesstier.engine.settingsFor
 import app.chesstier.engine.opponentFor
-import app.chesstier.trail.engineElo
-import app.chesstier.trail.startFen
+import app.chesstier.lessons.engineElo
+import app.chesstier.lessons.startFen
 import app.chesstier.engine.opponentSettings
 import app.chesstier.chess.BoardOrientation
 import app.chesstier.chess.ChessGame
@@ -478,9 +478,9 @@ class TrainingFacade(
      * Starts the next puzzle of the current or an already done puzzle [stop] of [trail]; a done stop is a replay and
      * never changes the progress. false = locked stop (outside Dev Mode), a game is on, or no puzzle available. Themes the bank has no concept for yet (provisional) draw from any puzzle.
      */
-    suspend fun startTrailPuzzle(stop: app.chesstier.trail.TrailStop, trail: app.chesstier.trail.Trail = app.chesstier.trail.Trail.SARAH): Boolean {
-        val kind = stop.kind as? app.chesstier.trail.StopKind.Puzzles ?: return false
-        if (!_devMode.value && progress.getTrail().stateOf(trail, stop.number) == app.chesstier.trail.StopState.LOCKED) return false
+    suspend fun startTrailPuzzle(stop: app.chesstier.lessons.Lesson, trail: app.chesstier.lessons.TutorLessons = app.chesstier.lessons.TutorLessons.SARAH): Boolean {
+        val kind = stop.kind as? app.chesstier.lessons.LessonKind.Puzzles ?: return false
+        if (!_devMode.value && progress.getTrail().stateOf(trail, stop.number) == app.chesstier.lessons.LessonState.LOCKED) return false
         val concept = kind.theme.concept
         val started = if (concept != null) startPuzzle(concept) else startAnyPuzzle()
         if (started) trailPuzzle = trail to stop
@@ -497,11 +497,11 @@ class TrainingFacade(
         return true
     }
 
-    /** Trail whose puzzle stop the open puzzle belongs to; null = free training. */
-    private var trailPuzzle: Pair<app.chesstier.trail.Trail, app.chesstier.trail.TrailStop>? = null
+    /** TutorLessons whose puzzle stop the open puzzle belongs to; null = free training. */
+    private var trailPuzzle: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>? = null
 
     /** Counts the solved position only while the open stop is still the current one: a replay of a done stop changes nothing. */
-    private suspend fun settleTrailPuzzle(open: Pair<app.chesstier.trail.Trail, app.chesstier.trail.TrailStop>) {
+    private suspend fun settleTrailPuzzle(open: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>) {
         if (_devMode.value) return
         val (trail, stop) = open
         val real = progress.getTrail()
@@ -960,8 +960,8 @@ class TrainingFacade(
     private var freeColor: PlayerColor? = null
 
     /** Marks the next game as the match against the resident of [stop] on [trail]. */
-    fun beginTrailMatch(stop: app.chesstier.trail.TrailStop, trail: app.chesstier.trail.Trail = app.chesstier.trail.Trail.SARAH) {
-        require(stop.kind !is app.chesstier.trail.StopKind.Puzzles) { "stop ${stop.number} is a puzzle stop, not a match" }
+    fun beginTrailMatch(stop: app.chesstier.lessons.Lesson, trail: app.chesstier.lessons.TutorLessons = app.chesstier.lessons.TutorLessons.SARAH) {
+        require(stop.kind !is app.chesstier.lessons.LessonKind.Puzzles) { "stop ${stop.number} is a puzzle stop, not a match" }
         freeMatch = null
         challengeFloor = null
         proofOpponentId = null
@@ -969,10 +969,10 @@ class TrainingFacade(
     }
 
     /** Resident match marked for the next game; consumed when that game ends. Never rates the player. */
-    private var trailMatch: Pair<app.chesstier.trail.Trail, app.chesstier.trail.TrailStop>? = null
+    private var trailMatch: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>? = null
 
     /** Wins the current stop of the trail when it is still the one the player is on; a defeat changes nothing. */
-    private suspend fun settleTrailMatch(match: Pair<app.chesstier.trail.Trail, app.chesstier.trail.TrailStop>, score: Double?) {
+    private suspend fun settleTrailMatch(match: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>, score: Double?) {
         if (score != 1.0 || _devMode.value) return
         val (trail, stop) = match
         val current = progress.getTrail()
@@ -980,7 +980,7 @@ class TrainingFacade(
         current.completeStop(trail)?.let { progress.saveTrail(it); setTrail(it) }
     }
 
-    suspend fun trailProgress(): app.chesstier.trail.TrailProgress = progress.getTrail()
+    suspend fun trailProgress(): app.chesstier.lessons.LessonProgress = progress.getTrail()
 
     /** Challenge of the floor the player is on (Home shortcut). */
     fun beginCurrentChallenge() = beginChallenge(_journey.value.currentFloor)
@@ -1001,13 +1001,13 @@ class TrainingFacade(
     }
 
     /** Real trail progress, the only one ever saved. [trail] is what the app shows (the Dev Mode release when it is on). */
-    private val _trail = MutableStateFlow(app.chesstier.trail.TrailProgress())
-    private val _trailShown = MutableStateFlow(app.chesstier.trail.TrailProgress())
-    val trail: StateFlow<app.chesstier.trail.TrailProgress> = _trailShown
+    private val _trail = MutableStateFlow(app.chesstier.lessons.LessonProgress())
+    private val _trailShown = MutableStateFlow(app.chesstier.lessons.LessonProgress())
+    val trail: StateFlow<app.chesstier.lessons.LessonProgress> = _trailShown
 
     private fun setJourney(next: app.chesstier.journey.JourneyProgress) { _journey.value = next; publishRelease() }
 
-    private fun setTrail(next: app.chesstier.trail.TrailProgress) { _trail.value = next; publishRelease() }
+    private fun setTrail(next: app.chesstier.lessons.LessonProgress) { _trail.value = next; publishRelease() }
 
     private fun publishRelease() {
         _journeyShown.value = _journey.value.released(_devMode.value)

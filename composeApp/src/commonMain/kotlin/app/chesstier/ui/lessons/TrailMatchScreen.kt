@@ -1,4 +1,4 @@
-package app.chesstier.ui.trail
+package app.chesstier.ui.lessons
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

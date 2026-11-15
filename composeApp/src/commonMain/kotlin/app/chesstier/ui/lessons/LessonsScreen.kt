@@ -1,4 +1,4 @@
-package app.chesstier.ui.trail
+package app.chesstier.ui.lessons
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,12 +21,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.resources.*
-import app.chesstier.trail.StopKind
-import app.chesstier.trail.StopLevel
-import app.chesstier.trail.StopState
-import app.chesstier.trail.Trail
-import app.chesstier.trail.TrailProgress
-import app.chesstier.trail.TrailStop
+import app.chesstier.lessons.LessonKind
+import app.chesstier.lessons.LessonLevel
+import app.chesstier.lessons.LessonState
+import app.chesstier.lessons.TutorLessons
+import app.chesstier.lessons.LessonProgress
+import app.chesstier.lessons.Lesson
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.hairline
 import app.chesstier.ui.kit.ButtonKind
@@ -41,15 +41,15 @@ enum class TrailRowKind { Puzzle, Game }
 private const val SECTION_SIZE = 5
 private val NUMBER_FRAME = 44.dp
 
-private fun StopState.toRow() = when (this) {
-    StopState.DONE -> TrailRowState.Done
-    StopState.CURRENT -> TrailRowState.Current
-    StopState.LOCKED -> TrailRowState.Locked
+private fun LessonState.toRow() = when (this) {
+    LessonState.DONE -> TrailRowState.Done
+    LessonState.CURRENT -> TrailRowState.Current
+    LessonState.LOCKED -> TrailRowState.Locked
 }
 
-private fun StopKind.toRow() = if (this is StopKind.Puzzles) TrailRowKind.Puzzle else TrailRowKind.Game
+private fun LessonKind.toRow() = if (this is LessonKind.Puzzles) TrailRowKind.Puzzle else TrailRowKind.Game
 
-private fun StopLevel.dots(): String = "●".repeat(ordinal + 1) + "○".repeat(StopLevel.entries.size - ordinal - 1)
+private fun LessonLevel.dots(): String = "●".repeat(ordinal + 1) + "○".repeat(LessonLevel.entries.size - ordinal - 1)
 
 /** One stop of the trail ("Linha da trilha" of the design). Current and done rows react to taps (done = replay); locked ones do not. */
 @Composable
@@ -57,7 +57,7 @@ fun TrailRow(
     number: Int,
     title: String,
     subtitle: String,
-    level: StopLevel,
+    level: LessonLevel,
     state: TrailRowState,
     kind: TrailRowKind,
     playLabel: String,
@@ -103,7 +103,7 @@ fun TrailRow(
 private fun SegmentBar(done: Int, modifier: Modifier = Modifier) {
     val colors = ChessTier.colors
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-        repeat(Trail.STOPS) { i ->
+        repeat(TutorLessons.STOPS) { i ->
             val fill = if (i < done) Modifier.background(colors.ink) else Modifier.hairline(colors.line, 1.dp)
             Box(Modifier.weight(1f).height(8.dp).then(fill))
         }
@@ -111,9 +111,9 @@ private fun SegmentBar(done: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun TrailHeader(trail: Trail, progress: TrailProgress, onBack: () -> Unit, onOpenBoss: () -> Unit) {
+private fun TrailHeader(trail: TutorLessons, progress: LessonProgress, onBack: () -> Unit, onOpenBoss: () -> Unit) {
     val colors = ChessTier.colors
-    val section = (progress.completed.coerceAtMost(Trail.STOPS - 1)) / SECTION_SIZE + 1
+    val section = (progress.completed.coerceAtMost(TutorLessons.STOPS - 1)) / SECTION_SIZE + 1
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("‹", Modifier.clickable(onClick = onBack).padding(end = 8.dp), style = ChessTier.type.plate.copy(fontSize = 28.sp), color = colors.ink)
@@ -123,7 +123,7 @@ private fun TrailHeader(trail: Trail, progress: TrailProgress, onBack: () -> Uni
         }
         Text(trail.title, style = ChessTier.type.characterName.copy(fontSize = 32.sp), color = colors.ink)
         Text(
-            stringResource(Res.string.trail_progress, progress.completed, Trail.STOPS, section),
+            stringResource(Res.string.trail_progress, progress.completed, TutorLessons.STOPS, section),
             style = ChessTier.type.plate.copy(fontSize = 12.sp),
             color = colors.support,
         )
@@ -146,7 +146,7 @@ private fun TrailHeader(trail: Trail, progress: TrailProgress, onBack: () -> Uni
 }
 
 @Composable
-private fun SectionHeader(section: Int, progress: TrailProgress) {
+private fun SectionHeader(section: Int, progress: LessonProgress) {
     val colors = ChessTier.colors
     val names = listOf(Res.string.trail_section_1, Res.string.trail_section_2, Res.string.trail_section_3)
     val last = section * SECTION_SIZE
@@ -163,7 +163,7 @@ private fun SectionHeader(section: Int, progress: TrailProgress) {
 
 /** Neighbourhood trail screen (board 2i): stops 15 to 1 from the top, in three sections of five. */
 @Composable
-fun TrailContent(trail: Trail, progress: TrailProgress, onOpenStop: (TrailStop) -> Unit, onBack: () -> Unit, onOpenBoss: () -> Unit = {}) {
+fun LessonsContent(trail: TutorLessons, progress: LessonProgress, onOpenStop: (Lesson) -> Unit, onBack: () -> Unit, onOpenBoss: () -> Unit = {}) {
     val colors = ChessTier.colors
     val play = stringResource(Res.string.trail_play)
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {

@@ -1,4 +1,4 @@
-package app.chesstier.trail
+package app.chesstier.lessons
 
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
@@ -6,10 +6,10 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.PaperBackground
-import app.chesstier.ui.trail.TrailContent
-import app.chesstier.ui.trail.TrailRow
-import app.chesstier.ui.trail.TrailRowKind
-import app.chesstier.ui.trail.TrailRowState
+import app.chesstier.ui.lessons.LessonsContent
+import app.chesstier.ui.lessons.TrailRow
+import app.chesstier.ui.lessons.TrailRowKind
+import app.chesstier.ui.lessons.TrailRowState
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -17,14 +17,14 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import org.jetbrains.skia.EncodedImageFormat
 
-/** Trail screen (board 2i) and "Linha da trilha" component: taps and day/night screenshots. */
-class TrailScreenTest {
+/** TutorLessons screen (board 2i) and "Linha da trilha" component: taps and day/night screenshots. */
+class LessonsScreenTest {
     private val out = File("build/screenshots").apply { mkdirs() }
     private val density = 2.5f
     private val width = (412 * density).toInt()
 
     /** Stop 5 is the current one: four stops done. */
-    private val inProgress = TrailProgress(completed = 4)
+    private val inProgress = LessonProgress(completed = 4)
 
     private fun settle(scene: ImageComposeScene): ByteArray {
         var image = scene.render(0)
@@ -49,7 +49,7 @@ class TrailScreenTest {
         val scene = ImageComposeScene(width, (96 * density).toInt(), Density(density)) {
             ChessTierTheme(night = false) {
                 PaperBackground {
-                    TrailRow(5, "Zé do pipoca", "partida curta", StopLevel.EASY, state, TrailRowKind.Game, "Jogar", { taps++ })
+                    TrailRow(5, "Zé do pipoca", "partida curta", LessonLevel.EASY, state, TrailRowKind.Game, "Jogar", { taps++ })
                 }
             }
         }
@@ -77,14 +77,14 @@ class TrailScreenTest {
 
     // Dev Mode shows the whole trail as done, so every stop opens.
     @Test
-    fun withEveryStopReleasedAllOfThemOpen() = assertEquals((1..Trail.STOPS).toSet(), openedStops(TrailProgress(completed = Trail.STOPS)))
+    fun withEveryStopReleasedAllOfThemOpen() = assertEquals((1..TutorLessons.STOPS).toSet(), openedStops(LessonProgress(completed = TutorLessons.STOPS)))
 
-    private fun openedStops(progress: TrailProgress): Set<Int> {
+    private fun openedStops(progress: LessonProgress): Set<Int> {
         val opened = mutableListOf<Int>()
         val height = (4000 * density).toInt() // tall enough for every row, so nothing scrolls
         val scene = ImageComposeScene(width, height, Density(density)) {
             ChessTierTheme(night = false) {
-                PaperBackground { TrailContent(Trail.SARAH, progress, { opened += it.number }, {}) }
+                PaperBackground { LessonsContent(TutorLessons.SARAH, progress, { opened += it.number }, {}) }
             }
         }
         try {
@@ -103,7 +103,7 @@ class TrailScreenTest {
 
     private fun shoot(name: String, night: Boolean): ByteArray {
         val scene = ImageComposeScene(width, (captureHeightDp * density).toInt(), Density(density)) {
-            ChessTierTheme(night = night) { PaperBackground { TrailContent(Trail.SARAH, inProgress, {}, {}) } }
+            ChessTierTheme(night = night) { PaperBackground { LessonsContent(TutorLessons.SARAH, inProgress, {}, {}) } }
         }
         val bytes = try { settle(scene) } finally { scene.close() }
         File(out, "$name.png").writeBytes(bytes)
@@ -116,7 +116,7 @@ class TrailScreenTest {
         val height = (captureHeightDp * density).toInt()
         val scene = ImageComposeScene(width, height, Density(density)) {
             ChessTierTheme(night = night) {
-                PaperBackground { TrailContent(Trail.SARAH, inProgress, { s -> if (hit == null) hit = currentY to s.number }, {}) }
+                PaperBackground { LessonsContent(TutorLessons.SARAH, inProgress, { s -> if (hit == null) hit = currentY to s.number }, {}) }
             }
         }
         try {

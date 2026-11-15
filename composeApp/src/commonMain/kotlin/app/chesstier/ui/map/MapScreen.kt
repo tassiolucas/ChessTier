@@ -65,8 +65,8 @@ import app.chesstier.resources.map_title_lead
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.ChessTierColors
 import app.chesstier.ui.NightColors
-import app.chesstier.trail.Trail
-import app.chesstier.trail.TrailProgress
+import app.chesstier.lessons.TutorLessons
+import app.chesstier.lessons.LessonProgress
 import app.chesstier.ui.HAIRLINE_WIDTH
 import app.chesstier.ui.hairline
 import app.chesstier.ui.badge.InsigniaImages
@@ -87,7 +87,7 @@ internal fun insigniaColor(opponent: Opponent, night: Boolean): Color =
 
 /**
  * The city: one stop per opponent, floor 1 at the bottom. Opens scrolled to the current stop.
- * The Map never opens an opponent intro: the stop card opens the trail, and only the finished trail reveals the boss (TrailProgress.bossIntro).
+ * The Map never opens an opponent intro: the stop card opens the trail, and only the finished trail reveals the boss (LessonProgress.bossIntro).
  * [onListState] exposes the scroll state to tests.
  */
 @Composable
@@ -96,7 +96,7 @@ fun MapScreen(
     onOpenTrail: () -> Unit,
     modifier: Modifier = Modifier,
     onListState: (LazyListState) -> Unit = {},
-    trail: TrailProgress = TrailProgress(),
+    trail: LessonProgress = LessonProgress(),
 ) {
     val initial = remember(journey, trail) { MapUiState.from(journey, trail) }
     var selectedFloor by rememberSaveable(journey) { mutableIntStateOf(initial.selectedFloor) }
@@ -138,7 +138,7 @@ private fun StopRow(
     stop: MapStopUi,
     expanded: Boolean,
     onTap: () -> Unit,
-    trail: TrailProgress,
+    trail: LessonProgress,
     onOpenTrail: () -> Unit,
 ) {
     val colors = ChessTier.colors
@@ -196,7 +196,7 @@ private fun StopHeader(stop: MapStopUi, neighborhood: String, tap: Modifier) {
 
 /** Whole card opens the trail. Only floor one has a trail so far; other open floors show just their header. */
 @Composable
-private fun StopCard(stop: MapStopUi, trail: TrailProgress, onOpenTrail: () -> Unit) {
+private fun StopCard(stop: MapStopUi, trail: LessonProgress, onOpenTrail: () -> Unit) {
     if (stop.actions == null || stop.floor != 1) return
     val colors = ChessTier.colors
     val subject = opponentString("opponent_${stop.opponent.id}_subject")
@@ -209,7 +209,7 @@ private fun StopCard(stop: MapStopUi, trail: TrailProgress, onOpenTrail: () -> U
             append(".")
         }
     }
-    val link = stringResource(Res.string.map_trail_link, (trail.completed + 1).coerceAtMost(Trail.STOPS), Trail.STOPS)
+    val link = stringResource(Res.string.map_trail_link, (trail.completed + 1).coerceAtMost(TutorLessons.STOPS), TutorLessons.STOPS)
     Column(
         Modifier.padding(top = 12.dp).fillMaxWidth().hairline(colors.ink).background(colors.bubble)
             .clickable(role = Role.Button, onClick = onOpenTrail),

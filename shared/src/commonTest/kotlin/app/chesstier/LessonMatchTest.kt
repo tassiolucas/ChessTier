@@ -9,10 +9,10 @@ import app.chesstier.data.LocalProgressRepository
 import app.chesstier.engine.ChessEngine
 import app.chesstier.engine.EngineAnalysis
 import app.chesstier.engine.EngineSettings
-import app.chesstier.trail.StopKind
-import app.chesstier.trail.Trail
-import app.chesstier.trail.TrailStop
-import app.chesstier.trail.engineElo
+import app.chesstier.lessons.LessonKind
+import app.chesstier.lessons.TutorLessons
+import app.chesstier.lessons.Lesson
+import app.chesstier.lessons.engineElo
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
 import kotlin.test.Test
@@ -29,13 +29,13 @@ private class ElosEngine(private vararg val replies: String) : ChessEngine {
 }
 
 /** Match against a trail resident (#235): stop start position, strength, and completion without touching the Elo. */
-class TrailMatchTest {
+class LessonMatchTest {
     private val mateInOne = "6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1"
     private val mateInOneAgainstUs = "r6k/8/8/8/8/8/5PPP/6K1 w - - 0 1"
 
-    private fun trailWith(fen: String): Trail {
-        val stop = TrailStop(1, "Test", Trail.SARAH.stops[0].level, StopKind.ShortGame(fen))
-        return Trail("t", "t", "b", listOf(stop) + Trail.SARAH.stops.drop(1))
+    private fun trailWith(fen: String): TutorLessons {
+        val stop = Lesson(1, "Test", TutorLessons.SARAH.stops[0].level, LessonKind.ShortGame(fen))
+        return TutorLessons("t", "t", "b", listOf(stop) + TutorLessons.SARAH.stops.drop(1))
     }
 
     private suspend fun facade(engine: ElosEngine) = TrainingFacade(
@@ -43,7 +43,7 @@ class TrailMatchTest {
         progress = LocalProgressRepository(InMemoryKeyValueStore()),
     ).also { it.setTeachMode(TeachMode.NEVER); it.initialize() }
 
-    private suspend fun TrainingFacade.start(trail: Trail) {
+    private suspend fun TrainingFacade.start(trail: TutorLessons) {
         beginTrailMatch(trail.stops[0], trail)
         startMarkedGame(null)
     }

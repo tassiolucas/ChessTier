@@ -1,4 +1,4 @@
-package app.chesstier.ui.trail
+package app.chesstier.ui.lessons
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,9 +26,9 @@ import app.chesstier.game.PlayerColor
 import app.chesstier.puzzle.PuzzleAttempt
 import app.chesstier.puzzle.PuzzleHint
 import app.chesstier.resources.*
-import app.chesstier.trail.StopKind
-import app.chesstier.trail.Trail
-import app.chesstier.trail.TrailStop
+import app.chesstier.lessons.LessonKind
+import app.chesstier.lessons.TutorLessons
+import app.chesstier.lessons.Lesson
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
@@ -38,7 +38,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Plays the positions of one puzzle stop; the facade owns the progress, this screen only shows it. */
 @Composable
-fun TrailPuzzleScreen(facade: TrainingFacade, trail: Trail, stop: TrailStop, onBack: () -> Unit) {
+fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson, onBack: () -> Unit) {
     val progress by facade.trail.collectAsState()
     val run by facade.puzzleRun.collectAsState()
     val scope = rememberCoroutineScope()
@@ -50,7 +50,7 @@ fun TrailPuzzleScreen(facade: TrainingFacade, trail: Trail, stop: TrailStop, onB
     }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { scope.launch { facade.endPuzzle() } } }
 
-    val total = (stop.kind as? StopKind.Puzzles)?.positions ?: 0
+    val total = (stop.kind as? LessonKind.Puzzles)?.positions ?: 0
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             PaperButton(stringResource(Res.string.trail_back), onBack)

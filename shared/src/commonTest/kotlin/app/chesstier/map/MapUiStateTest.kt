@@ -2,8 +2,8 @@ package app.chesstier.map
 
 import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.JourneyProgress
-import app.chesstier.trail.Trail
-import app.chesstier.trail.TrailProgress
+import app.chesstier.lessons.TutorLessons
+import app.chesstier.lessons.LessonProgress
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -66,9 +66,9 @@ class MapUiStateTest {
     }
 
     @Test fun sarahStaysHiddenUntilTheTrailIsFinished() {
-        val unfinished = MapUiState.from(JourneyProgress(), TrailProgress(completed = 14))
+        val unfinished = MapUiState.from(JourneyProgress(), LessonProgress(completed = 14))
         assertEquals(false, unfinished.stops[0].revealed)
-        val finished = MapUiState.from(JourneyProgress(), TrailProgress(completed = Trail.STOPS))
+        val finished = MapUiState.from(JourneyProgress(), LessonProgress(completed = TutorLessons.STOPS))
         assertEquals(true, finished.stops[0].revealed)
     }
 

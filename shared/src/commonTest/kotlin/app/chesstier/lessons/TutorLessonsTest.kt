@@ -1,4 +1,4 @@
-package app.chesstier.trail
+package app.chesstier.lessons
 
 import app.chesstier.chess.ChessGame
 import app.chesstier.data.InMemoryKeyValueStore
@@ -11,16 +11,16 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class TrailTest {
-    private val trail = Trail.SARAH
-    private val puzzleStops get() = trail.stops.filter { it.kind is StopKind.Puzzles }
+class TutorLessonsTest {
+    private val trail = TutorLessons.SARAH
+    private val puzzleStops get() = trail.stops.filter { it.kind is LessonKind.Puzzles }
 
-    private fun finish(from: TrailProgress, until: Int): TrailProgress {
+    private fun finish(from: LessonProgress, until: Int): LessonProgress {
         var p = from
         while (p.completed < until) {
             val stop = assertNotNull(p.currentStop(trail))
             p = when (val k = stop.kind) {
-                is StopKind.Puzzles -> generateSequence(p) { assertNotNull(it.solvePosition(trail)) }.drop(k.positions).first()
+                is LessonKind.Puzzles -> generateSequence(p) { assertNotNull(it.solvePosition(trail)) }.drop(k.positions).first()
                 else -> assertNotNull(p.completeStop(trail))
             }
         }
@@ -34,55 +34,55 @@ class TrailTest {
 
     @Test fun compositionIsEightPuzzlesFourShortGamesThreeFullGames() {
         assertEquals(8, puzzleStops.size)
-        assertEquals(4, trail.stops.count { it.kind is StopKind.ShortGame })
-        assertEquals(3, trail.stops.count { it.kind is StopKind.FullGame })
+        assertEquals(4, trail.stops.count { it.kind is LessonKind.ShortGame })
+        assertEquals(3, trail.stops.count { it.kind is LessonKind.FullGame })
     }
 
     @Test fun designLevelsAndPuzzleSizesMatchBoard2i() {
-        assertEquals(List(5) { StopLevel.EASY } + List(5) { StopLevel.MEDIUM } + List(5) { StopLevel.HARD }, trail.stops.map { it.level })
-        assertEquals(listOf(12, 15, 10, 12, 15, 12, 14, 13), puzzleStops.map { (it.kind as StopKind.Puzzles).positions })
-        assertEquals(listOf(7, 11, 15), trail.stops.filter { it.kind is StopKind.FullGame }.map { it.number })
-        assertEquals(listOf(3, 5, 9, 12), trail.stops.filter { it.kind is StopKind.ShortGame }.map { it.number })
+        assertEquals(List(5) { LessonLevel.EASY } + List(5) { LessonLevel.MEDIUM } + List(5) { LessonLevel.HARD }, trail.stops.map { it.level })
+        assertEquals(listOf(12, 15, 10, 12, 15, 12, 14, 13), puzzleStops.map { (it.kind as LessonKind.Puzzles).positions })
+        assertEquals(listOf(7, 11, 15), trail.stops.filter { it.kind is LessonKind.FullGame }.map { it.number })
+        assertEquals(listOf(3, 5, 9, 12), trail.stops.filter { it.kind is LessonKind.ShortGame }.map { it.number })
     }
 
     @Test fun shortGamesStartFromValidMiddlegamePositions() {
-        trail.stops.map { it.kind }.filterIsInstance<StopKind.ShortGame>().forEach {
+        trail.stops.map { it.kind }.filterIsInstance<LessonKind.ShortGame>().forEach {
             assertNotNull(runCatching { ChessGame.fromFen(it.startFen) }.getOrNull(), it.startFen)
             assertTrue(it.startFen.split(' ')[0] != "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR")
         }
     }
 
     @Test fun newProgressStartsAtStopOneWithTheRestLocked() {
-        val p = TrailProgress()
+        val p = LessonProgress()
         assertEquals(1, p.currentStop(trail)?.number)
-        assertEquals(StopState.CURRENT, p.stateOf(trail, 1))
-        assertEquals(StopState.LOCKED, p.stateOf(trail, 2))
-        assertEquals(StopState.LOCKED, p.stateOf(trail, 15))
+        assertEquals(LessonState.CURRENT, p.stateOf(trail, 1))
+        assertEquals(LessonState.LOCKED, p.stateOf(trail, 2))
+        assertEquals(LessonState.LOCKED, p.stateOf(trail, 15))
         assertEquals(false, p.bossUnlocked(trail))
     }
 
     @Test fun puzzleStopCompletesOnlyAfterAllItsPositions() {
-        val n = (trail.stops[0].kind as StopKind.Puzzles).positions
-        var p = TrailProgress()
+        val n = (trail.stops[0].kind as LessonKind.Puzzles).positions
+        var p = LessonProgress()
         repeat(n - 1) { p = assertNotNull(p.solvePosition(trail)) }
         assertEquals(0, p.completed)
         assertEquals(n - 1, p.positionsSolved)
         p = assertNotNull(p.solvePosition(trail))
         assertEquals(1, p.completed)
         assertEquals(0, p.positionsSolved)
-        assertEquals(StopState.DONE, p.stateOf(trail, 1))
-        assertEquals(StopState.CURRENT, p.stateOf(trail, 2))
+        assertEquals(LessonState.DONE, p.stateOf(trail, 1))
+        assertEquals(LessonState.CURRENT, p.stateOf(trail, 2))
     }
 
     @Test fun gameStopRejectsPuzzleMovesAndPuzzleStopRejectsGameCompletion() {
-        assertNull(TrailProgress().completeStop(trail))
-        assertNull(TrailProgress(completed = 2).solvePosition(trail))
-        assertNotNull(TrailProgress(completed = 2).completeStop(trail))
+        assertNull(LessonProgress().completeStop(trail))
+        assertNull(LessonProgress(completed = 2).solvePosition(trail))
+        assertNotNull(LessonProgress(completed = 2).completeStop(trail))
     }
 
     @Test fun bossOpensOnlyAfterAllFifteen() {
-        assertEquals(false, finish(TrailProgress(), 14).bossUnlocked(trail))
-        val done = finish(TrailProgress(), 15)
+        assertEquals(false, finish(LessonProgress(), 14).bossUnlocked(trail))
+        val done = finish(LessonProgress(), 15)
         assertEquals(true, done.bossUnlocked(trail))
         assertNull(done.currentStop(trail))
         assertNull(done.solvePosition(trail))
@@ -90,42 +90,42 @@ class TrailTest {
     }
 
     @Test fun invalidProgressCannotBeBuilt() {
-        listOf({ TrailProgress(completed = 16) }, { TrailProgress(completed = -1) }, { TrailProgress(positionsSolved = -1) }, { TrailProgress(completed = 15, positionsSolved = 1) })
+        listOf({ LessonProgress(completed = 16) }, { LessonProgress(completed = -1) }, { LessonProgress(positionsSolved = -1) }, { LessonProgress(completed = 15, positionsSolved = 1) })
             .forEach { build -> assertTrue(runCatching { build() }.isFailure) }
     }
 
     @Test fun puzzleStopUsesBankThemeAndSkipsThemesWithoutBankConcept() {
-        val mate = trail.stops.first { (it.kind as? StopKind.Puzzles)?.theme == TrailTheme.MATE_IN_ONE }
-        assertEquals(app.chesstier.insight.Concept.CHECKMATE, (mate.kind as StopKind.Puzzles).theme.concept)
-        assertNull(TrailTheme.KNIGHT_MOVES.concept)
+        val mate = trail.stops.first { (it.kind as? LessonKind.Puzzles)?.theme == LessonTheme.MATE_IN_ONE }
+        assertEquals(app.chesstier.insight.Concept.CHECKMATE, (mate.kind as LessonKind.Puzzles).theme.concept)
+        assertNull(LessonTheme.KNIGHT_MOVES.concept)
     }
 
     @Test fun progressIsSavedAndReloaded() = runTest {
         val store = InMemoryKeyValueStore()
-        LocalProgressRepository(store).saveTrail(finish(TrailProgress(), 5).solvePosition(trail)!!)
+        LocalProgressRepository(store).saveTrail(finish(LessonProgress(), 5).solvePosition(trail)!!)
         val reloaded = LocalProgressRepository(store).getTrail()
-        assertEquals(TrailProgress(completed = 5, positionsSolved = 1), reloaded)
+        assertEquals(LessonProgress(completed = 5, positionsSolved = 1), reloaded)
     }
 
     @Test fun savedDataWithoutTrailLoadsAtTheStart() = runTest {
         val store = InMemoryKeyValueStore()
         LocalProgressRepository(store).saveProfile(PlayerProfile(name = "Ana", estimatedRating = 900))
         val repo = LocalProgressRepository(store)
-        assertEquals(TrailProgress(), repo.getTrail())
+        assertEquals(LessonProgress(), repo.getTrail())
         assertEquals(900, repo.getProfile().estimatedRating)
     }
 
     @Test fun corruptedTrailDataFallsBackToTheStart() = runTest {
         val store = InMemoryKeyValueStore()
         store.putString("trail.v1", """{"completed":99}""")
-        assertEquals(TrailProgress(), LocalProgressRepository(store).getTrail())
+        assertEquals(LessonProgress(), LocalProgressRepository(store).getTrail())
     }
 
     @Test fun completingStopsDoesNotChangeTheRating() = runTest {
         val repo = LocalProgressRepository(InMemoryKeyValueStore())
         val profile = PlayerProfile(estimatedRating = 777, gamesPlayed = 3)
         repo.saveProfile(profile)
-        repo.saveTrail(finish(TrailProgress(), 15))
+        repo.saveTrail(finish(LessonProgress(), 15))
         assertEquals(profile, repo.getProfile())
     }
 }
