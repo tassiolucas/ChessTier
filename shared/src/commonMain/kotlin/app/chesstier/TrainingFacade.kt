@@ -60,6 +60,8 @@ import app.chesstier.engine.FallbackHumanEngine
 import app.chesstier.engine.OPPONENT_ELO_MAX
 import app.chesstier.engine.PLAYER_ELO_MAX
 import app.chesstier.engine.opponentFor
+import app.chesstier.trail.engineElo
+import app.chesstier.trail.startFen
 import app.chesstier.engine.opponentSettings
 import app.chesstier.chess.BoardOrientation
 import app.chesstier.chess.ChessGame
@@ -828,6 +830,7 @@ class TrainingFacade(
     fun beginChallenge(floor: Int?) {
         challengeFloor = floor
         proofOpponentId = null
+        trailMatch = null
     }
 
     /** The player left the match screen: without a game in progress, a pending challenge or proof mark is dropped. */
@@ -842,10 +845,11 @@ class TrainingFacade(
     fun beginProof(opponentId: String) {
         challengeFloor = null
         proofOpponentId = opponentId
+        trailMatch = null
     }
 
     /** True while a challenge or proof is marked and its game has not been settled yet. */
-    val hasPendingMatchMark: Boolean get() = challengeFloor != null || proofOpponentId != null
+    val hasPendingMatchMark: Boolean get() = challengeFloor != null || proofOpponentId != null || trailMatch != null
 
     /**
      * Starts the game of a marked challenge or proof when the match screen opens, so the board is playable
@@ -855,6 +859,28 @@ class TrainingFacade(
         if (!hasPendingMatchMark || _gameActive.value) return
         startGame(userColor, opponentId)
     }
+
+    /** Marks the next game as the match against the resident of [stop] on [trail]. */
+    fun beginTrailMatch(stop: app.chesstier.trail.TrailStop, trail: app.chesstier.trail.Trail = app.chesstier.trail.Trail.SARAH) {
+        require(stop.kind !is app.chesstier.trail.StopKind.Puzzles) { "stop ${stop.number} is a puzzle stop, not a match" }
+        challengeFloor = null
+        proofOpponentId = null
+        trailMatch = trail to stop
+    }
+
+    /** Resident match marked for the next game; consumed when that game ends. Never rates the player. */
+    private var trailMatch: Pair<app.chesstier.trail.Trail, app.chesstier.trail.TrailStop>? = null
+
+    /** Wins the current stop of the trail when it is still the one the player is on; a defeat changes nothing. */
+    private suspend fun settleTrailMatch(match: Pair<app.chesstier.trail.Trail, app.chesstier.trail.TrailStop>, score: Double?) {
+        if (score != 1.0) return
+        val (trail, stop) = match
+        val current = progress.getTrail()
+        if (current.currentStop(trail) != stop) return
+        current.completeStop(trail)?.let { progress.saveTrail(it) }
+    }
+
+    suspend fun trailProgress(): app.chesstier.trail.TrailProgress = progress.getTrail()
 
     /** Challenge of the floor the player is on (Home shortcut). */
     fun beginCurrentChallenge() = beginChallenge(_journey.value.currentFloor)
@@ -1241,7 +1267,7 @@ class TrainingFacade(
     private var adaptiveElo: Int = 0
     private var appliedElo: Int = 0
 
-    private fun gameElo(): Int = if (adaptiveBand != null) adaptiveElo else _profile.value.engineElo
+    private fun gameElo(): Int = trailMatch?.second?.engineElo() ?: if (adaptiveBand != null) adaptiveElo else _profile.value.engineElo
 
     private fun engineSettings() = opponentSettings(gameElo())
 
@@ -1316,7 +1342,10 @@ class TrainingFacade(
     /** [opponentId] is the journey opponent (Roster id) of this game; null or an unknown id means a free game. */
     suspend fun startGame(userColor: PlayerColor, opponentId: String? = null) = boardSwitch.withLock {
         val raw = board.lastPlacement.value
-        if (physicalReady && raw != null && detectStartingOrientation(raw) == null) {
+        val trailFen = trailMatch?.second?.startFen()
+        // A midgame start cannot be set up on the Chessnut: those games are played on the screen.
+        val usePhysical = physicalReady && trailFen == null
+        if (usePhysical && raw != null && detectStartingOrientation(raw) == null) {
             // Com o Chessnut fora da posição inicial a partida não começa: os LEDs mostram o que arrumar.
             guideToStartingPosition(intro = "Antes de começar,")
             return@withLock
@@ -1329,14 +1358,14 @@ class TrainingFacade(
         _review.value = null
         _userColor.value = userColor
         _highlight.value = null
-        if (physicalReady) {
+        if (usePhysical) {
             logInfo("Partida no Chessnut (posição=${board.lastPlacement.value})")
             useBoard(board)
         } else {
             logInfo("Chessnut não conectado: partida na tela")
             screenBoard.connect()
             screenBoard.clearLeds()
-            screenBoard.setPlacementQuiet(ChessGame.STARTING_PLACEMENT)
+            screenBoard.setPlacementQuiet(trailFen?.let { ChessGame.fromFen(it).placement } ?: ChessGame.STARTING_PLACEMENT)
             useBoard(screenBoard)
         }
         activeBoard.lastPlacement.value?.let { detectStartingOrientation(it) }?.let {
@@ -1378,7 +1407,7 @@ class TrainingFacade(
             say("O tabuleiro não está conectado, então vamos jogar na tela: toque na peça e depois na casa.")
         }
         loop = GameLoop(
-            activeBoard, engine, userColor, opponentName = opponentName,
+            activeBoard, engine, userColor, opponentName = opponentName, startFen = trailFen,
             timeControl = ClockPolicy.timeControlFor(currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.floor }),
         ).also { gl ->
             gl.onEvent { event -> handleEvent(event, gl, userColor) }
@@ -1535,6 +1564,8 @@ class TrainingFacade(
                 // Marks are taken here, before any wait: leaving the screen while the analysis runs cannot drop them.
                 val settledFloor = challengeFloor
                 val proofOpponent = proofOpponentId
+                val trailSettled = trailMatch
+                trailMatch = null
                 challengeFloor = null
                 proofOpponentId = null
                 _gameActive.value = false
@@ -1570,7 +1601,7 @@ class TrainingFacade(
                         keyMoments = moments,
                         opponentId = currentOpponentId,
                     ),
-                    countsForRating = proofOpponent == null,
+                    countsForRating = proofOpponent == null && trailSettled == null,
                 )
                 progress.addCoachNote("post_game", review)
                 // Memória do coach: estatísticas por conceito, erros recorrentes e evolução.
@@ -1603,6 +1634,7 @@ class TrainingFacade(
                 settleChallenge(settledFloor, score, ratingBeforeGame)
                 // Any finished game completes the proof (a result, not a win, is what the lesson asks for).
                 if (proofOpponent != null && score != null) completeLessonPosition(proofOpponent)
+                trailSettled?.let { settleTrailMatch(it, score) }
             }
         }
     }
