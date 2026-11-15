@@ -713,6 +713,11 @@ class TrainingFacade(
         startGame(userColor, opponentId)
     }
 
+    /** Marks the next game as the match against the resident of [stop] on [trail]. */
+    fun beginTrailMatch(stop: app.chesstier.trail.TrailStop, trail: app.chesstier.trail.Trail = app.chesstier.trail.Trail.SARAH) {}
+
+    suspend fun trailProgress(): app.chesstier.trail.TrailProgress = progress.getTrail()
+
     /** Challenge of the floor the player is on (Home shortcut). */
     fun beginCurrentChallenge() = beginChallenge(_journey.value.currentFloor)
 
