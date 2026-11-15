@@ -122,7 +122,11 @@ fun ChessTierApp(
                                 LessonsContent(
                                     TutorLessons.SARAH, trailProgress,
                                     onOpenStop = { stop ->
-                                        if (facade.boardPreference.needsFirstChoice) {
+                                        val presentation = trailProgress.intro(TutorLessons.SARAH)
+                                        if (presentation != null && presentation.startsLessons) {
+                                            // The tutor presents herself before Lesson 1 ("Começar as aulas").
+                                            stack = stack.push(presentation)
+                                        } else if (facade.boardPreference.needsFirstChoice) {
                                             // First "Jogar" of the story mode: choose the board, then enter the stop.
                                             pendingStop = stop.number
                                             stack = stack.push(Destination.BoardPicker)
@@ -197,7 +201,20 @@ fun ChessTierApp(
                                         IntroScreen(
                                             opponent = opponent,
                                             rematch = destination.rematch,
+                                            startsLessons = destination.startsLessons,
                                             onChallenge = {
+                                                if (destination.startsLessons) {
+                                                    // Lesson 1 follows the presentation: board choice first, as before.
+                                                    stack = stack.pop()
+                                                    val first = TutorLessons.SARAH.lessons.first()
+                                                    if (facade.boardPreference.needsFirstChoice) {
+                                                        pendingStop = first.number
+                                                        stack = stack.push(Destination.BoardPicker)
+                                                    } else {
+                                                        enterStop(first)
+                                                    }
+                                                    return@IntroScreen
+                                                }
                                                 // Marks the challenge so the match awards the insignia; leaving the match unplayed drops it.
                                                 facade.beginChallenge(opponent.floor)
                                                 stack = stack.replaceTop(Destination.Match(opponent.id))

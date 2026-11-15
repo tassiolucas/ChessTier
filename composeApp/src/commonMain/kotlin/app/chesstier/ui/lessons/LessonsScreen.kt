@@ -135,7 +135,6 @@ private fun TrailHeader(trail: TutorLessons, progress: LessonProgress, onBack: (
             }
         } else {
             Row(Modifier.fillMaxWidth().dashedBorder(colors.support).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("?", style = ChessTier.type.characterName.copy(fontSize = 28.sp), color = colors.support)
                 Column {
                     Text(stringResource(Res.string.trail_boss_name), style = ChessTier.type.plate.copy(fontSize = 16.sp), color = colors.ink)
                     Text(stringResource(Res.string.trail_boss_hint), style = ChessTier.type.speech.copy(fontSize = 12.sp), color = colors.support)
