@@ -829,11 +829,11 @@ class TrainingFacade(
     private var currentOpponentElo: Int = 1500
 
     val events: SharedFlow<GameEvent> = MutableSharedFlow(extraBufferCapacity = 32)
-    private val _coachText = MutableStateFlow("Conecte o tabuleiro. Eu comento cada lance e a ideia da posição.")
+    private val _coachText = MutableStateFlow("Vamos jogar? Escolha a cor e eu comento cada lance e a ideia da posição.")
     val coachText: StateFlow<String> = _coachText
     private val _coachPhase = MutableStateFlow(CoachPhase.OPENING)
     val coachPhase: StateFlow<CoachPhase> = _coachPhase
-    private val _prompt = MutableStateFlow("Conecte o tabuleiro e escolha a cor.")
+    private val _prompt = MutableStateFlow("Escolha a cor para começar.")
     val prompt: StateFlow<String> = _prompt
     private val _userColor = MutableStateFlow<PlayerColor?>(null)
     val userColor: StateFlow<PlayerColor?> = _userColor
@@ -1445,9 +1445,6 @@ class TrainingFacade(
         currentOpponentId = opponentId?.takeIf { app.chesstier.journey.Roster.byId(it) != null }
         _moves.value = emptyList()
         _gameActive.value = true
-        if (_screenMode.value && !simulatorOnly) {
-            say("O tabuleiro não está conectado, então vamos jogar na tela: toque na peça e depois na casa.")
-        }
         loop = GameLoop(
             activeBoard, engine, userColor, opponentName = opponentName, startFen = trailFen,
             timeControl = ClockPolicy.timeControlFor(currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.floor }),
