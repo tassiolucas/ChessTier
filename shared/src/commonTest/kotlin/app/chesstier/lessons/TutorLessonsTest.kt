@@ -41,8 +41,42 @@ class TutorLessonsTest {
     @Test fun designLevelsAndPuzzleSizesMatchBoard2i() {
         assertEquals(List(5) { LessonLevel.EASY } + List(5) { LessonLevel.MEDIUM } + List(5) { LessonLevel.HARD }, trail.lessons.map { it.level })
         assertEquals(listOf(12, 15, 10, 12, 15, 12, 14, 13), puzzleStops.map { (it.kind as LessonFormat.Puzzles).positions })
-        assertEquals(listOf(7, 11, 15), trail.lessons.filter { it.kind is LessonFormat.FullGame }.map { it.number })
-        assertEquals(listOf(3, 5, 9, 12), trail.lessons.filter { it.kind is LessonFormat.ShortGame }.map { it.number })
+        assertEquals(listOf(13, 14, 15), trail.lessons.filter { it.kind is LessonFormat.FullGame }.map { it.number })
+        assertEquals(listOf(9, 10, 11, 12), trail.lessons.filter { it.kind is LessonFormat.ShortGame }.map { it.number })
+    }
+
+    @Test fun lessonTitlesAndThemesFollowTheFloorOneCurriculum() {
+        assertEquals(
+            listOf(
+                "Como andam torre, bispo e dama", "Como andam cavalo, rei e peão", "Pegue a peça sem defesa", "Proteja sua peça",
+                "Saia do xeque", "Mate em 1 com a dama", "Mate na última fileira", "O peão vira dama", "Quanto vale cada peça",
+                "Roque: o rei em segurança", "Cuidado com o afogado", "Mate com dama e rei", "Abrir o jogo: centro e peças para fora",
+                "Caça às peças soltas", "Termine com mate",
+            ),
+            trail.lessons.map { it.name },
+        )
+        assertEquals(
+            listOf("PIECE_LINES", "KNIGHT_MOVES", "LOOSE_PIECE", "PROTECT_PIECE", "ESCAPE_CHECK", "MATE_IN_ONE", "BACK_RANK_MATE", "PROMOTION"),
+            puzzleStops.map { (it.kind as LessonFormat.Puzzles).theme.name },
+        )
+    }
+
+    private fun startOf(number: Int) = ChessGame.fromFen((trail.lessons[number - 1].kind as LessonFormat.ShortGame).startFen)
+
+    @Test fun castlingLessonStartsWithCastlingAvailable() {
+        assertTrue(startOf(10).legalMoves().any { it.uci() == "e1g1" })
+    }
+
+    @Test fun stalemateLessonIsQueenAndKingAgainstKingWithoutBeingOver() {
+        val g = startOf(11)
+        assertEquals("KQk", g.placement.filter { it.isLetter() }.toList().sortedBy { "KQk".indexOf(it) }.joinToString(""))
+        assertTrue(!g.isCheckmate() && !g.isStalemate() && g.legalMoves().isNotEmpty())
+    }
+
+    @Test fun queenMateLessonIsQueenAndKingAgainstKingWithMatingMaterial() {
+        val g = startOf(12)
+        assertEquals(3, g.placement.count { it.isLetter() })
+        assertTrue(g.hasMatingMaterial(true) && !g.inCheck() && !g.isStalemate())
     }
 
     @Test fun shortGamesStartFromValidMiddlegamePositions() {
