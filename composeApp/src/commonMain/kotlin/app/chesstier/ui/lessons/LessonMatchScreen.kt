@@ -45,6 +45,8 @@ data class LessonMatchUi(
     val placement: String,
     val theirClock: String,
     val yourClock: String,
+    /** "AULA 5 DE 15" line under the board; empty hides it. */
+    val footer: String = "",
 )
 
 /** Resident match (2j); with [optionsOpen] the Options sheet of 2j-b covers the bottom. */
@@ -74,6 +76,12 @@ fun LessonMatchScreen(
                     Text(stringResource(Res.string.lesson_match_no_moves), style = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support))
                 }
                 Text("${stringResource(Res.string.lesson_match_you)}  ${ui.yourClock}", style = MaterialTheme.typography.titleMedium)
+            }
+            if (ui.footer.isNotEmpty()) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(ui.footer, style = MaterialTheme.typography.labelMedium.copy(color = ChessTier.colors.support))
+                    Text(stringResource(Res.string.lesson_provisional), style = MaterialTheme.typography.labelMedium.copy(color = ChessTier.colors.support))
+                }
             }
             PaperButton(stringResource(Res.string.lesson_match_options), onOptions, Modifier.fillMaxWidth())
         }

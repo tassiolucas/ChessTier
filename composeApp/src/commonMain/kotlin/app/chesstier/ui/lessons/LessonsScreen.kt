@@ -27,6 +27,7 @@ import app.chesstier.lessons.LessonState
 import app.chesstier.lessons.TutorLessons
 import app.chesstier.lessons.LessonProgress
 import app.chesstier.lessons.Lesson
+import app.chesstier.journey.Roster
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.hairline
 import app.chesstier.ui.kit.ButtonKind
@@ -38,7 +39,6 @@ enum class LessonRowState { Done, Current, Locked }
 
 enum class LessonRowKind { Puzzle, Game }
 
-private const val SECTION_SIZE = 5
 private val NUMBER_FRAME = 44.dp
 
 private fun LessonState.toRow() = when (this) {
@@ -63,6 +63,7 @@ fun LessonRow(
     playLabel: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    kindLabel: String = "",
 ) {
     val colors = ChessTier.colors
     val locked = state == LessonRowState.Locked
@@ -86,6 +87,7 @@ fun LessonRow(
             Text(text, style = ChessTier.type.plate.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold), color = numberColor)
         }
         Column(Modifier.weight(1f)) {
+            if (kindLabel.isNotEmpty()) Text(kindLabel, style = ChessTier.type.plate.copy(fontSize = 11.sp), color = colors.support)
             Text(title, style = ChessTier.type.speech.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = ink)
             Text(subtitle, style = ChessTier.type.speech.copy(fontSize = 12.sp), color = colors.support)
         }
@@ -111,9 +113,9 @@ private fun SegmentBar(done: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun LessonHeader(trail: TutorLessons, progress: LessonProgress, onBack: () -> Unit, onOpenBoss: () -> Unit) {
+private fun LessonHeader(trail: TutorLessons, progress: LessonProgress, onBack: () -> Unit) {
     val colors = ChessTier.colors
-    val section = (progress.completed.coerceAtMost(TutorLessons.STOPS - 1)) / SECTION_SIZE + 1
+    val current = (progress.completed + 1).coerceAtMost(TutorLessons.STOPS)
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("‹", Modifier.clickable(onClick = onBack).padding(end = 8.dp), style = ChessTier.type.plate.copy(fontSize = 28.sp), color = colors.ink)
@@ -123,65 +125,61 @@ private fun LessonHeader(trail: TutorLessons, progress: LessonProgress, onBack: 
         }
         Text(trail.theme, style = ChessTier.type.characterName.copy(fontSize = 32.sp), color = colors.ink)
         Text(
-            stringResource(Res.string.lesson_progress, progress.completed, TutorLessons.STOPS, section),
+            stringResource(Res.string.lesson_progress, current, TutorLessons.STOPS),
             style = ChessTier.type.plate.copy(fontSize = 12.sp),
             color = colors.support,
         )
         SegmentBar(progress.completed)
-        if (progress.examUnlocked(trail)) {
-            Column(Modifier.fillMaxWidth().dashedBorder(colors.ink).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(Res.string.lesson_boss_ready, trail.tutorName), style = ChessTier.type.plate.copy(fontSize = 16.sp), color = colors.ink)
-                ChessButton(stringResource(Res.string.lesson_boss_challenge, trail.tutorName), ButtonKind.Primary, onOpenBoss, Modifier.fillMaxWidth())
-            }
-        } else {
-            Row(Modifier.fillMaxWidth().dashedBorder(colors.support).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column {
-                    Text(stringResource(Res.string.lesson_boss_name), style = ChessTier.type.plate.copy(fontSize = 16.sp), color = colors.ink)
-                    Text(stringResource(Res.string.lesson_boss_hint), style = ChessTier.type.speech.copy(fontSize = 12.sp), color = colors.support)
-                }
-            }
+    }
+}
+
+/** "Dia da prova" row (components-aulas): first of the list, locked until the 15 lessons are done, then "Desafiar". */
+@Composable
+fun ExamRow(tutorName: String, eloMin: Int, eloMax: Int, unlocked: Boolean, onChallenge: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = ChessTier.colors
+    val ink = if (unlocked) colors.ink else colors.support
+    val surface = if (unlocked) Modifier.background(colors.bubble).hairline(colors.ink) else Modifier.dashedBorder(colors.support)
+    Row(
+        modifier.fillMaxWidth().then(surface).padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(Res.string.lesson_boss_name), style = ChessTier.type.speech.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = ink)
+            Text(stringResource(Res.string.lesson_exam_desc, tutorName), style = ChessTier.type.speech.copy(fontSize = 12.sp), color = colors.support)
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            if (unlocked) ChessButton(stringResource(Res.string.lesson_boss_challenge, tutorName), ButtonKind.Primary, onChallenge)
+            Text(stringResource(Res.string.lesson_exam_elo, eloMin, eloMax), style = ChessTier.type.plate.copy(fontSize = 12.sp), color = ink)
         }
     }
 }
 
-@Composable
-private fun SectionHeader(section: Int, progress: LessonProgress) {
-    val colors = ChessTier.colors
-    val names = listOf(Res.string.lesson_section_1, Res.string.lesson_section_2, Res.string.lesson_section_3)
-    val last = section * SECTION_SIZE
-    val done = (progress.completed - (section - 1) * SECTION_SIZE).coerceIn(0, SECTION_SIZE)
-    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(
-            stringResource(Res.string.lesson_section, section, stringResource(names[section - 1])),
-            style = ChessTier.type.plate.copy(fontSize = 12.sp),
-            color = colors.ink,
-        )
-        Text(stringResource(Res.string.lesson_section_count, done, SECTION_SIZE, last), style = ChessTier.type.plate.copy(fontSize = 12.sp), color = colors.support)
-    }
-}
-
-/** Neighbourhood trail screen (board 2i): stops 15 to 1 from the top, in three sections of five. */
+/** Lessons of one tutor (board 5b): the Dia da prova row on top, then lessons 15 to 1. */
 @Composable
 fun LessonsContent(trail: TutorLessons, progress: LessonProgress, onOpenStop: (Lesson) -> Unit, onBack: () -> Unit, onOpenBoss: () -> Unit = {}) {
     val colors = ChessTier.colors
     val play = stringResource(Res.string.lesson_play)
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-        LessonHeader(trail, progress, onBack, onOpenBoss)
+        LessonHeader(trail, progress, onBack)
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val tutor = Roster.byId(trail.tutorId)
+            ExamRow(trail.tutorName, tutor?.eloMin ?: 0, tutor?.eloMax ?: 0, progress.examUnlocked(trail), onOpenBoss)
             trail.lessons.reversed().forEach { stop ->
-                if (stop.number % SECTION_SIZE == 0) SectionHeader(stop.number / SECTION_SIZE, progress)
+                val state = progress.stateOf(trail, stop.number).toRow()
                 LessonRow(
                     number = stop.number,
-                    title = stop.name,
+                    title = stringResource(Res.string.lesson_title, stop.number),
                     subtitle = stopSubtitle(stop),
                     level = stop.level,
-                    state = progress.stateOf(trail, stop.number).toRow(),
+                    state = state,
                     kind = stop.kind.toRow(),
                     playLabel = play,
                     onClick = { onOpenStop(stop) },
+                    kindLabel = lessonKindLabel(stop, state == LessonRowState.Done),
                 )
             }
-            Text(stringResource(Res.string.lesson_note), Modifier.padding(top = 8.dp), style = ChessTier.type.speech.copy(fontSize = 13.sp), color = colors.ink)
+            Text(stringResource(Res.string.lesson_note, trail.tutorName), Modifier.padding(top = 8.dp), style = ChessTier.type.speech.copy(fontSize = 13.sp), color = colors.ink)
             Text(stringResource(Res.string.lesson_legend), Modifier.padding(bottom = 24.dp), style = ChessTier.type.speech.copy(fontSize = 12.sp), color = colors.support)
         }
     }

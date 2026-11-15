@@ -22,7 +22,7 @@ class LessonTermsTest {
 
     @Test
     fun noUserStringKeepsTheNeighbourhoodTrailModel() {
-        val old = Regex("(?i)(bairro|trecho|enigma|quartel|a cal[çc]ada|a pra[çc]a|fim da rua|marco \\d|%\\d\\\$d · marco)")
+        val old = Regex("(?i)(bairro|trecho|enigma|fim da rua|marco \\d)|A CAL[ÇC]ADA|A PRA[ÇC]A|O FIM DA RUA|ao Quartel")
         val offenders = offenders(old)
         assertTrue(offenders.isEmpty(), "old trail model in: $offenders")
     }

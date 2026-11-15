@@ -57,6 +57,26 @@ class HomeHubScreenshotTest {
         return (0 until rows).all { r -> (0 until x.width).all { c -> x.getRGB(c, r) == y.getRGB(c, r) } }
     }
 
+    /** Board 5d: Sarah on floor 1, lesson 5 of 15 (4 done). */
+    private val sarahLesson5 = HomeUiState.from(
+        PlayerProfile(name = "Tássio", estimatedRating = 512),
+        JourneyProgress(),
+        null,
+        app.chesstier.lessons.LessonProgress(completed = 4),
+    )
+
+    @Test
+    fun homeShowsSarahLesson5InDayAndNight() {
+        for (night in listOf(false, true)) {
+            val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density)) {
+                ChessTierTheme(night = night) { PaperBackground { HomeHubContent(sarahLesson5, noActions) } }
+            }
+            val bytes = try { renderBytes(scene) } finally { scene.close() }
+            File(out, "lessons-5d-home-${if (night) "night" else "day"}.png").writeBytes(bytes)
+        }
+        assertFalse(File(out, "lessons-5d-home-day.png").readBytes().contentEquals(File(out, "lessons-5d-home-night.png").readBytes()))
+    }
+
     private fun shootContent(name: String, night: Boolean) {
         val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density)) {
             ChessTierTheme(night = night) { PaperBackground { HomeHubContent(sample, noActions) } }
