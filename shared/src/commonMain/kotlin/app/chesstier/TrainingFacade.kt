@@ -1498,7 +1498,7 @@ class TrainingFacade(
     /** [opponentId] is the journey opponent (Roster id) of this game; null or an unknown id means a free game. */
     suspend fun startGame(userColor: PlayerColor, opponentId: String? = null) = boardSwitch.withLock {
         val raw = board.lastPlacement.value
-        val trailFen = trailMatch?.second?.startFen()
+        val trailFen = trailMatch?.second?.startFen() ?: freeMatch?.startFen
         // A midgame start cannot be set up on the Chessnut: those games are played on the screen.
         val usePhysical = physicalReady && trailFen == null
         if (usePhysical && raw != null && detectStartingOrientation(raw) == null) {
