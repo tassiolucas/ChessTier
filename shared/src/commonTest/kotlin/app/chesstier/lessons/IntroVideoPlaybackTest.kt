@@ -45,3 +45,22 @@ class IntroVideoPlaybackTest {
         assertEquals(Destination.IntroVideo("sarah"), Destination.fromKey(Destination.IntroVideo("sarah").key))
     }
 }
+
+class AfterIntroVideoTest {
+    private val presentation = Destination.Intro("sarah", startsLessons = true)
+
+    @Test
+    fun firstWatchGoesToThePresentation() {
+        assertEquals(presentation, afterIntroVideo(replay = false, presentation = presentation))
+    }
+
+    @Test
+    fun firstWatchWithoutPresentationGoesToTheLessons() {
+        assertEquals(Destination.TutorLessons, afterIntroVideo(replay = false, presentation = null))
+    }
+
+    @Test
+    fun replayGoesBackToThePresentationBelow() {
+        assertEquals(null, afterIntroVideo(replay = true, presentation = presentation))
+    }
+}

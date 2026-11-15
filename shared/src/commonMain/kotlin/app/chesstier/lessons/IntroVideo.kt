@@ -36,3 +36,6 @@ sealed interface IntroVideoSource {
 
 fun introVideoSource(localPath: String?, exists: (String) -> Boolean): IntroVideoSource =
     localPath?.takeIf(exists)?.let(IntroVideoSource::LocalFile) ?: IntroVideoSource.Bundled
+
+/** Where the stack goes when the film ends: null means back to the screen below (a replay from the presentation). */
+fun afterIntroVideo(replay: Boolean, presentation: Destination.FullScreen?): Destination.FullScreen? = Destination.TutorLessons
