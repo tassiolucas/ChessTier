@@ -26,7 +26,7 @@ import app.chesstier.game.PlayerColor
 import app.chesstier.puzzle.PuzzleAttempt
 import app.chesstier.puzzle.PuzzleHint
 import app.chesstier.resources.*
-import app.chesstier.lessons.LessonKind
+import app.chesstier.lessons.LessonFormat
 import app.chesstier.lessons.TutorLessons
 import app.chesstier.lessons.Lesson
 import app.chesstier.ui.BoardInteraction
@@ -50,7 +50,7 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
     }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { scope.launch { facade.endPuzzle() } } }
 
-    val total = (stop.kind as? LessonKind.Puzzles)?.positions ?: 0
+    val total = (stop.kind as? LessonFormat.Puzzles)?.positions ?: 0
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             PaperButton(stringResource(Res.string.trail_back), onBack)

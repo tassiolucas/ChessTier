@@ -9,7 +9,7 @@ import app.chesstier.data.LocalProgressRepository
 import app.chesstier.engine.ChessEngine
 import app.chesstier.engine.EngineAnalysis
 import app.chesstier.engine.EngineSettings
-import app.chesstier.lessons.LessonKind
+import app.chesstier.lessons.LessonFormat
 import app.chesstier.lessons.TutorLessons
 import app.chesstier.lessons.Lesson
 import app.chesstier.lessons.engineElo
@@ -34,7 +34,7 @@ class LessonMatchTest {
     private val mateInOneAgainstUs = "r6k/8/8/8/8/8/5PPP/6K1 w - - 0 1"
 
     private fun trailWith(fen: String): TutorLessons {
-        val stop = Lesson(1, "Test", TutorLessons.SARAH.stops[0].level, LessonKind.ShortGame(fen))
+        val stop = Lesson(1, "Test", TutorLessons.SARAH.stops[0].level, LessonFormat.ShortGame(fen))
         return TutorLessons("t", "t", "b", listOf(stop) + TutorLessons.SARAH.stops.drop(1))
     }
 

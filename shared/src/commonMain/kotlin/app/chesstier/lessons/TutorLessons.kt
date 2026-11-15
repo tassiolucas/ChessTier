@@ -17,19 +17,19 @@ enum class LessonTheme(val concept: Concept?) {
     ESCAPE_CHECK(null),
 }
 
-sealed interface LessonKind {
+sealed interface LessonFormat {
     /** [positions] puzzles of [theme]; the stop is done when all are solved. */
-    data class Puzzles(val theme: LessonTheme, val positions: Int) : LessonKind
+    data class Puzzles(val theme: LessonTheme, val positions: Int) : LessonFormat
 
     /** Short game from a middlegame [startFen], player ahead. */
-    data class ShortGame(val startFen: String) : LessonKind
+    data class ShortGame(val startFen: String) : LessonFormat
 
     /** Full game from the initial position. */
-    data object FullGame : LessonKind
+    data object FullGame : LessonFormat
 }
 
 /** One door of the street. [number] is 1-based and is also the fixed order. */
-data class Lesson(val number: Int, val name: String, val level: LessonLevel, val kind: LessonKind)
+data class Lesson(val number: Int, val name: String, val level: LessonLevel, val kind: LessonFormat)
 
 /** A neighbourhood trail: fixed ordered [stops] and the [bossName] that opens after all of them. */
 class TutorLessons(val id: String, val title: String, val bossName: String, val stops: List<Lesson>) {
@@ -42,10 +42,10 @@ class TutorLessons(val id: String, val title: String, val bossName: String, val 
         const val STOPS = 15
 
         private fun puzzles(n: Int, name: String, level: LessonLevel, theme: LessonTheme, positions: Int) =
-            Lesson(n, name, level, LessonKind.Puzzles(theme, positions))
+            Lesson(n, name, level, LessonFormat.Puzzles(theme, positions))
 
-        private fun short(n: Int, name: String, level: LessonLevel, fen: String) = Lesson(n, name, level, LessonKind.ShortGame(fen))
-        private fun full(n: Int, name: String, level: LessonLevel) = Lesson(n, name, level, LessonKind.FullGame)
+        private fun short(n: Int, name: String, level: LessonLevel, fen: String) = Lesson(n, name, level, LessonFormat.ShortGame(fen))
+        private fun full(n: Int, name: String, level: LessonLevel) = Lesson(n, name, level, LessonFormat.FullGame)
 
         /** Rua dos Gatos, board 2i. Names, themes and start positions are provisional design data. */
         val SARAH: TutorLessons = run {

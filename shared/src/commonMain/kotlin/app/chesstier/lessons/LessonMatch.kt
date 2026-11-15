@@ -7,4 +7,4 @@ private const val ELO_PER_STOP = 25
 fun Lesson.engineElo(): Int = number * ELO_PER_STOP
 
 /** The position a game stop starts from; null for the initial one and for puzzle stops. */
-fun Lesson.startFen(): String? = (kind as? LessonKind.ShortGame)?.startFen
+fun Lesson.startFen(): String? = (kind as? LessonFormat.ShortGame)?.startFen

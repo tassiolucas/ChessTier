@@ -30,7 +30,7 @@ data class LessonProgress(val completed: Int = 0, val positionsSolved: Int = 0) 
 
     /** One more position solved on the current puzzle stop; completes the stop at the last one. Null if the current stop is not a puzzle stop. */
     fun solvePosition(trail: TutorLessons): LessonProgress? {
-        val kind = currentStop(trail)?.kind as? LessonKind.Puzzles ?: return null
+        val kind = currentStop(trail)?.kind as? LessonFormat.Puzzles ?: return null
         val solved = positionsSolved + 1
         return if (solved >= kind.positions) LessonProgress(completed + 1) else copy(positionsSolved = solved)
     }
@@ -38,6 +38,6 @@ data class LessonProgress(val completed: Int = 0, val positionsSolved: Int = 0) 
     /** Finishes the current game stop. Null if there is none (puzzle stops finish through [solvePosition]). */
     fun completeStop(trail: TutorLessons): LessonProgress? {
         val stop = currentStop(trail) ?: return null
-        return if (stop.kind is LessonKind.Puzzles) null else LessonProgress(completed + 1)
+        return if (stop.kind is LessonFormat.Puzzles) null else LessonProgress(completed + 1)
     }
 }

@@ -479,7 +479,7 @@ class TrainingFacade(
      * never changes the progress. false = locked stop (outside Dev Mode), a game is on, or no puzzle available. Themes the bank has no concept for yet (provisional) draw from any puzzle.
      */
     suspend fun startTrailPuzzle(stop: app.chesstier.lessons.Lesson, trail: app.chesstier.lessons.TutorLessons = app.chesstier.lessons.TutorLessons.SARAH): Boolean {
-        val kind = stop.kind as? app.chesstier.lessons.LessonKind.Puzzles ?: return false
+        val kind = stop.kind as? app.chesstier.lessons.LessonFormat.Puzzles ?: return false
         if (!_devMode.value && progress.getTrail().stateOf(trail, stop.number) == app.chesstier.lessons.LessonState.LOCKED) return false
         val concept = kind.theme.concept
         val started = if (concept != null) startPuzzle(concept) else startAnyPuzzle()
@@ -961,7 +961,7 @@ class TrainingFacade(
 
     /** Marks the next game as the match against the resident of [stop] on [trail]. */
     fun beginTrailMatch(stop: app.chesstier.lessons.Lesson, trail: app.chesstier.lessons.TutorLessons = app.chesstier.lessons.TutorLessons.SARAH) {
-        require(stop.kind !is app.chesstier.lessons.LessonKind.Puzzles) { "stop ${stop.number} is a puzzle stop, not a match" }
+        require(stop.kind !is app.chesstier.lessons.LessonFormat.Puzzles) { "stop ${stop.number} is a puzzle stop, not a match" }
         freeMatch = null
         challengeFloor = null
         proofOpponentId = null

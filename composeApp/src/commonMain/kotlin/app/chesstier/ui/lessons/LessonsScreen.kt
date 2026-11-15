@@ -21,7 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.resources.*
-import app.chesstier.lessons.LessonKind
+import app.chesstier.lessons.LessonFormat
 import app.chesstier.lessons.LessonLevel
 import app.chesstier.lessons.LessonState
 import app.chesstier.lessons.TutorLessons
@@ -47,7 +47,7 @@ private fun LessonState.toRow() = when (this) {
     LessonState.LOCKED -> TrailRowState.Locked
 }
 
-private fun LessonKind.toRow() = if (this is LessonKind.Puzzles) TrailRowKind.Puzzle else TrailRowKind.Game
+private fun LessonFormat.toRow() = if (this is LessonFormat.Puzzles) TrailRowKind.Puzzle else TrailRowKind.Game
 
 private fun LessonLevel.dots(): String = "●".repeat(ordinal + 1) + "○".repeat(LessonLevel.entries.size - ordinal - 1)
 

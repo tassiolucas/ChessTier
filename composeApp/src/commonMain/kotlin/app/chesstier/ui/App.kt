@@ -25,7 +25,7 @@ import app.chesstier.journey.Roster
 import app.chesstier.navigation.Destination
 import app.chesstier.ui.badge.BadgeEarnedScreen
 import app.chesstier.ui.home.HomeHubActions
-import app.chesstier.lessons.LessonKind
+import app.chesstier.lessons.LessonFormat
 import app.chesstier.lessons.TutorLessons
 import app.chesstier.lessons.Lesson
 import app.chesstier.lessons.bossIntro
@@ -81,7 +81,7 @@ fun ChessTierApp(
     var pendingStop by rememberSaveable { mutableStateOf(0) }
     val enterStop: (Lesson) -> Unit = { stop ->
         when (stop.kind) {
-            is LessonKind.Puzzles -> stack = stack.push(Destination.PlayLesson(stop.number))
+            is LessonFormat.Puzzles -> stack = stack.push(Destination.PlayLesson(stop.number))
             else -> {
                 facade.beginTrailMatch(stop)
                 stack = stack.push(Destination.Match())

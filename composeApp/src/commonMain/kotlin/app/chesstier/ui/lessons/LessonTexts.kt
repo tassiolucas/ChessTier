@@ -1,7 +1,7 @@
 package app.chesstier.ui.lessons
 
 import app.chesstier.resources.*
-import app.chesstier.lessons.LessonKind
+import app.chesstier.lessons.LessonFormat
 import app.chesstier.lessons.Lesson
 import org.jetbrains.compose.resources.StringResource
 import androidx.compose.runtime.Composable
@@ -23,7 +23,7 @@ fun sarahStopHint(stop: Lesson): StringResource = sarahStops[stop.number - 1]
 fun stopSubtitle(stop: Lesson): String {
     val hint = stringResource(sarahStopHint(stop))
     return when (val kind = stop.kind) {
-        is LessonKind.Puzzles -> stringResource(Res.string.trail_puzzle_subtitle, kind.positions, hint)
-        is LessonKind.ShortGame, LessonKind.FullGame -> hint
+        is LessonFormat.Puzzles -> stringResource(Res.string.trail_puzzle_subtitle, kind.positions, hint)
+        is LessonFormat.ShortGame, LessonFormat.FullGame -> hint
     }
 }

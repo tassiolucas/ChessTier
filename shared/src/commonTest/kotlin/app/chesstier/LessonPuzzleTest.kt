@@ -6,7 +6,7 @@ import app.chesstier.data.LocalProgressRepository
 import app.chesstier.insight.Concept
 import app.chesstier.puzzle.Puzzle
 import app.chesstier.puzzle.PuzzleBank
-import app.chesstier.lessons.LessonKind
+import app.chesstier.lessons.LessonFormat
 import app.chesstier.lessons.TutorLessons
 import app.chesstier.lessons.LessonProgress
 import kotlinx.coroutines.test.runTest
@@ -42,7 +42,7 @@ class LessonPuzzleTest {
     @Test
     fun solvingEveryPositionFinishesTheStop() = runTest {
         val f = facade()
-        repeat((stop.kind as LessonKind.Puzzles).positions) {
+        repeat((stop.kind as LessonFormat.Puzzles).positions) {
             assertTrue(f.startTrailPuzzle(stop, trail))
             f.puzzleMove("a1a8")
         }
