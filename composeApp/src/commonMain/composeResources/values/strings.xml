@@ -213,6 +213,13 @@
     <string name="match_teach_always">Sempre</string>
     <string name="match_teach_blunders">Só erros graves</string>
     <string name="match_teach_never">Nunca</string>
+    <string name="settings_coach_comments_title">Comentários do coach</string>
+    <string name="settings_coach_comments_low">Pouco</string>
+    <string name="settings_coach_comments_normal">Normal</string>
+    <string name="settings_coach_comments_high">Muito</string>
+    <string name="settings_coach_comments_low_desc">O coach comenta de vez em quando e só o que importa.</string>
+    <string name="settings_coach_comments_normal_desc">Um comentário a cada três lances, mais as correções importantes.</string>
+    <string name="settings_coach_comments_high_desc">O coach comenta quase todo lance e explica mais.</string>
     <string name="match_review_moment">Lance-chave %1$d de %2$d: %3$s</string>
     <string name="match_review_previous">Anterior</string>
     <string name="match_review_next">Próximo</string>
