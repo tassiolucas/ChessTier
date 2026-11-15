@@ -141,6 +141,8 @@ class TrainingFacade(
 ) {
     /** The player's chosen common board set. */
     val boardPreference = app.chesstier.journey.BoardPreference(boardStore)
+    val academyStore = app.chesstier.academy.AcademyStore(boardStore)
+    val academyCatalog = app.chesstier.academy.AcademyCatalog(app.chesstier.academy.registeredAcademyAreas(boardStore))
 
     /** Board that dresses the next or current match against [opponent]: the boss keeps its own, everyone else follows the choice. */
     fun boardLookFor(opponent: app.chesstier.journey.Opponent): app.chesstier.journey.BoardLook =
