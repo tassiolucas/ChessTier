@@ -98,6 +98,7 @@ fun PlayScreen(
     onOpenLessons: () -> Unit = {},
     /** Floor opponent of this match; null falls back to the opponent of the current journey floor. */
     opponentId: String? = null,
+    initialBadge: BadgeEvent? = null,
 ) {
     val feed by facade.coachFeed.collectAsState()
     val placement by facade.placement.collectAsState()
@@ -120,7 +121,7 @@ fun PlayScreen(
     var menuOpen by remember { mutableStateOf(false) }
     var historyOpen by remember { mutableStateOf(false) }
     var glossaryTerm by remember { mutableStateOf<String?>(null) }
-    var badge by remember { mutableStateOf<BadgeEvent?>(null) }
+    var badge by remember { mutableStateOf(initialBadge) }
     var storedCursor by remember { mutableStateOf(HistoryCursor()) }
     // Aligned with the move list in the same composition: the effect below runs one frame late, and a stale
     // cursor over a shorter list (new game, take back) made the move bar throw.

@@ -47,4 +47,6 @@ object LessonCatalog {
 
     /** Null while the opponent has no content yet (floors 3-12). */
     fun forOpponent(opponentId: String): List<Lesson>? = byOpponent[opponentId]
+
+    fun allIds(): Set<String> = byOpponent.values.flatten().map { it.id }.toSet()
 }

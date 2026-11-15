@@ -7,6 +7,7 @@ import app.chesstier.analysis.MoveAnalysis
 import app.chesstier.analysis.platformAnalysisEngine
 import app.chesstier.badge.BadgeEvent
 import app.chesstier.badge.BadgePolicy
+import app.chesstier.badge.ConceptCatalog
 import app.chesstier.insight.InsightBuilder
 import app.chesstier.journey.AdaptiveStrength
 import app.chesstier.journey.Opponent
@@ -611,11 +612,16 @@ class TrainingFacade(
     suspend fun checkFlag(): Boolean = loop?.checkFlag() ?: false
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    private val badgeThrottle = app.chesstier.badge.BadgeThrottle()
+
     private suspend fun awardBadge(insight: MoveInsight) {
         val hit = BadgePolicy.pick(insight) ?: return
         runCatching {
             val total = progress.recordConceptUse(hit.concept.id)
-            (badges as MutableSharedFlow).emit(BadgeEvent(hit.concept.id, insight.to, firstTime = total <= 1, ply = insight.ply))
+            val firstTime = total <= 1
+            if (!ConceptCatalog.isRoutine(hit.concept) || badgeThrottle.allow(insight.ply, firstTime)) {
+                (badges as MutableSharedFlow).emit(BadgeEvent(hit.concept.id, insight.to, firstTime = firstTime, ply = insight.ply))
+            }
         }.onFailure { logError("Falha ao registrar o selo", it) }
     }
 
@@ -1319,6 +1325,7 @@ class TrainingFacade(
         pendingBoardSwitch = false
         _gameOver.value = null
         presentedThisGame.clear()
+        badgeThrottle.reset()
         _review.value = null
         _userColor.value = userColor
         _highlight.value = null
