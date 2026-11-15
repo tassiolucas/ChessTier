@@ -437,8 +437,37 @@ class TrainingFacade(
         return true
     }
 
-    /** Starts the next puzzle of the current puzzle [stop] of [trail]. false = not the current stop, a game is on, or no puzzle available. */
-    suspend fun startTrailPuzzle(stop: app.chesstier.trail.TrailStop, trail: app.chesstier.trail.Trail = app.chesstier.trail.Trail.SARAH): Boolean = false
+    /**
+     * Starts the next puzzle of the current puzzle [stop] of [trail]. false = not the current stop, a game is on,
+     * or no puzzle available. Themes the bank has no concept for yet (provisional) draw from any puzzle.
+     */
+    suspend fun startTrailPuzzle(stop: app.chesstier.trail.TrailStop, trail: app.chesstier.trail.Trail = app.chesstier.trail.Trail.SARAH): Boolean {
+        val kind = stop.kind as? app.chesstier.trail.StopKind.Puzzles ?: return false
+        if (progress.getTrail().currentStop(trail) != stop) return false
+        val concept = kind.theme.concept
+        val started = if (concept != null) startPuzzle(concept) else startAnyPuzzle()
+        if (started) trailPuzzle = trail
+        return started
+    }
+
+    private suspend fun startAnyPuzzle(): Boolean {
+        if (_gameActive.value) return false
+        val training = _puzzleTraining.value
+        val puzzle = currentPuzzleBank().nextAny(training.rating.rating.roundToInt(), training.solved) ?: return false
+        val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
+        puzzleSession = session
+        publishPuzzle(session)
+        return true
+    }
+
+    /** Trail whose puzzle stop the open puzzle belongs to; null = free training. */
+    private var trailPuzzle: app.chesstier.trail.Trail? = null
+
+    private suspend fun settleTrailPuzzle(trail: app.chesstier.trail.Trail) {
+        val next = progress.getTrail().solvePosition(trail) ?: return
+        progress.saveTrail(next)
+        _trail.value = next
+    }
 
     /** Judges a move on the puzzle; null = no puzzle open. Solving it records rating and review right away. */
     suspend fun puzzleMove(uci: String): app.chesstier.puzzle.PuzzleAttempt? {
@@ -448,7 +477,10 @@ class TrainingFacade(
         val correct = attempt as? app.chesstier.puzzle.PuzzleAttempt.Correct
         // A correct move resets the hint ladder; a wrong or illegal one keeps the hint on screen.
         publishPuzzle(session, reply = correct?.reply, hint = if (correct == null) _puzzleRun.value?.hint else null)
-        if (correct?.solved == true) recordPuzzleResult(session, solved = true)
+        if (correct?.solved == true) {
+            recordPuzzleResult(session, solved = true)
+            trailPuzzle?.let { settleTrailPuzzle(it) }
+        }
         return attempt
     }
 
@@ -464,6 +496,7 @@ class TrainingFacade(
     suspend fun endPuzzle() {
         val session = puzzleSession ?: return
         puzzleSession = null
+        trailPuzzle = null
         _puzzleRun.value = null
         if (!session.isSolved) recordPuzzleResult(session, solved = false)
     }
@@ -880,7 +913,7 @@ class TrainingFacade(
         val (trail, stop) = match
         val current = progress.getTrail()
         if (current.currentStop(trail) != stop) return
-        current.completeStop(trail)?.let { progress.saveTrail(it) }
+        current.completeStop(trail)?.let { progress.saveTrail(it); _trail.value = it }
     }
 
     suspend fun trailProgress(): app.chesstier.trail.TrailProgress = progress.getTrail()

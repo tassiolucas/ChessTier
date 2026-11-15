@@ -67,4 +67,23 @@ class TrailPuzzleTest {
         f.endPuzzle()
         assertEquals(0, f.trail.value.positionsSolved)
     }
+
+    @Test
+    fun aThemeWithoutBankConceptStillGetsPuzzles() = runTest {
+        val knights = trail.stops[0]
+        val f = facade(completed = 0)
+        assertTrue(f.startTrailPuzzle(knights, trail))
+        f.puzzleMove("a1a8")
+        assertEquals(1, f.trail.value.positionsSolved)
+    }
+
+    @Test
+    fun theSamePuzzleIsNotRepeatedWithinAStop() = runTest {
+        val f = facade()
+        val ids = (1..3).map {
+            f.startTrailPuzzle(stop, trail)
+            f.puzzleRun.value!!.puzzleId.also { f.puzzleMove("a1a8") }
+        }
+        assertEquals(3, ids.toSet().size)
+    }
 }
