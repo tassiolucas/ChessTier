@@ -29,6 +29,9 @@ import app.chesstier.lessons.LessonFormat
 import app.chesstier.lessons.TutorLessons
 import app.chesstier.lessons.Lesson
 import app.chesstier.lessons.intro
+import app.chesstier.lessons.afterIntroVideo
+import app.chesstier.lessons.introVideoSource
+import app.chesstier.lessons.introVideoVolume
 import app.chesstier.lessons.tutorCardEntry
 import kotlinx.coroutines.launch
 import app.chesstier.journey.board
@@ -212,6 +215,9 @@ fun ChessTierApp(
                                             opponent = opponent,
                                             rematch = destination.rematch,
                                             startsLessons = destination.startsLessons,
+                                            onReplayVideo = if (destination.startsLessons) {
+                                                { stack = stack.push(Destination.IntroVideo(TutorLessons.SARAH.tutorId, replay = true)) }
+                                            } else null,
                                             onChallenge = {
                                                 if (destination.startsLessons) {
                                                     // Lesson 1 follows the presentation: board choice first, as before.
@@ -234,13 +240,18 @@ fun ChessTierApp(
                                 }
                             }
                             is Destination.IntroVideo -> {
-                                // After the video: the presentation (5g) when the lessons have not started, else the lessons.
+                                // After the video: see afterIntroVideo (replay goes back, else 5g or the lessons).
                                 val next: () -> Unit = {
                                     val presentation = facade.trail.value.intro(TutorLessons.SARAH)?.takeIf { it.startsLessons }
-                                    stack = stack.replaceTop(presentation ?: Destination.TutorLessons)
+                                    val target = afterIntroVideo(destination.replay, presentation)
+                                    stack = if (target == null) stack.pop() else stack.replaceTop(target)
                                 }
+                                val voiceMuted by facade.voiceMuted.collectAsState()
                                 FullScreenFrame(onBack = goBack) {
                                     IntroVideoPlayer(
+                                        // The tutor pack file (AssetStore, #311) does not exist yet: the bundled film plays.
+                                        source = introVideoSource(localPath = null) { false },
+                                        volume = introVideoVolume(voiceMuted),
                                         onFinished = { scope.launch { facade.markIntroVideoSeen(destination.tutorId); next() } },
                                         // No player on this platform: go on without marking the video as seen.
                                         onUnavailable = next,
