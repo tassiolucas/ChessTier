@@ -7,4 +7,4 @@ import app.chesstier.data.KeyValueStore
  * (`app.chesstier.academy.<area>`) and its screen to `AcademyAreaScreens` in composeApp.
  * Areas keep their own progress in [store] under keys prefixed `academy_<area>_`.
  */
-fun registeredAcademyAreas(store: KeyValueStore): List<AcademyArea> = emptyList()
+fun registeredAcademyAreas(store: KeyValueStore): List<AcademyArea> = listOf(app.chesstier.academy.endgames.EndgamesArea(store))

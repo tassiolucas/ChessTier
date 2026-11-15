@@ -23,7 +23,9 @@ typealias AcademyAreaScreen = @Composable (itemId: String?, onBack: () -> Unit) 
  * The only place an area's screen is plugged into the Academia (next to `registeredAcademyAreas` in shared).
  * An id with no entry opens "Em breve".
  */
-val academyAreaScreens: Map<AcademyAreaId, AcademyAreaScreen> = emptyMap()
+val academyAreaScreens: Map<AcademyAreaId, AcademyAreaScreen> = mapOf(
+    AcademyAreaId.ENDGAMES to { itemId, onBack -> app.chesstier.ui.academy.endgames.EndgamesRoute(itemId, onBack) },
+)
 
 @Composable
 fun AcademyAreaRoute(areaId: String, itemId: String?, onBack: () -> Unit) {

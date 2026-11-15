@@ -162,7 +162,12 @@ fun ChessTierApp(
                                     onContinue = { stack = stack.push(Destination.AcademyArea(it.areaKey, it.itemId)) },
                                 )
                             }
-                            is Destination.AcademyArea -> AcademyAreaRoute(destination.areaId, destination.itemId, onBack = goBack)
+                            is Destination.AcademyArea -> {
+                                val endgamesEnv = androidx.compose.runtime.remember(facade) { app.chesstier.ui.academy.endgames.EndgamesEnvironment.default(facade.endgamesArea, facade.academyStore) }
+                                androidx.compose.runtime.CompositionLocalProvider(app.chesstier.ui.academy.endgames.LocalEndgamesEnvironment provides endgamesEnv) {
+                                    AcademyAreaRoute(destination.areaId, destination.itemId, onBack = goBack)
+                                }
+                            }
                             is Destination.Tab -> TabPlaceholder(destination)
                             is Destination.Match -> {
                                 // Every match belongs to a journey floor; its character coaches here.
