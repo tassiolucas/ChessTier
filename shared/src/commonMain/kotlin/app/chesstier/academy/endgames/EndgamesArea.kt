@@ -9,9 +9,16 @@ import app.chesstier.data.KeyValueStore
 class EndgamesArea(private val store: KeyValueStore) : AcademyArea {
     override val id = AcademyAreaId.ENDGAMES
 
-    fun done(): Set<String> = emptySet()
+    /** Only ids still in the catalog count; the saved text is a boundary and may be stale. */
+    fun done(): Set<String> =
+        store.getString(KEY).orEmpty().split(',').filter { EndgameCatalog.byId(it) != null }.toSet()
 
-    fun markDone(lessonId: String) {}
+    fun markDone(lessonId: String) {
+        if (EndgameCatalog.byId(lessonId) == null) return
+        store.putString(KEY, (done() + lessonId).joinToString(","))
+    }
 
-    override fun progress() = AcademyProgress(0, 0)
+    override fun progress() = AcademyProgress(done().size, EndgameCatalog.lessons.size)
+
+    private companion object { const val KEY = "academy_endgames_done" }
 }

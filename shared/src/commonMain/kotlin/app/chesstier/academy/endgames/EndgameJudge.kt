@@ -19,5 +19,18 @@ sealed interface EndgameJudgement {
 
 /** Compares the result before and after a move of the player, from the player's point of view. */
 class EndgameJudge(private val oracle: EndgameOracle) {
-    suspend fun judge(before: ChessGame, move: Move): EndgameJudgement = EndgameJudgement.Unknown
+    suspend fun judge(before: ChessGame, move: Move): EndgameJudgement {
+        val was = oracle.probe(before.fen())?.outcome ?: return EndgameJudgement.Unknown
+        val next = before.copy()
+        if (!next.applyMove(move)) return EndgameJudgement.Unknown
+        // The oracle speaks for the side to move, which after the move is the opponent.
+        val now = oracle.probe(next.fen())?.outcome?.let(::opposite) ?: return EndgameJudgement.Unknown
+        return if (now.ordinal > was.ordinal) EndgameJudgement.Worsened(was, now) else EndgameJudgement.Kept(now)
+    }
+
+    private fun opposite(outcome: EndgameOutcome) = when (outcome) {
+        EndgameOutcome.WIN -> EndgameOutcome.LOSS
+        EndgameOutcome.DRAW -> EndgameOutcome.DRAW
+        EndgameOutcome.LOSS -> EndgameOutcome.WIN
+    }
 }
