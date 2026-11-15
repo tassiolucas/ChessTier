@@ -80,6 +80,9 @@ class BasicCoachWriter : CoachWriter {
             Intent.REVIEW_TURNING -> "A partida mudou ${spec.facts["no_lance"] ?: "em um dos lances-chave"}."
             Intent.REVIEW_FOCUS -> "Para a próxima, foco em ${spec.facts["conceito"] ?: "jogar com calma"}."
             Intent.REVIEW_MOMENT -> "Olhe ${spec.facts["lance"] ?: "o lance seguinte"}."
+            Intent.HANGING -> "Atenção: ${pieceName(spec.focus?.pieces?.firstOrNull())} está sem defesa e sob ataque."
+            // Opinião e correção só existem nos bancos de frases (#241); o redator mínimo fica em silêncio.
+            Intent.OPINION, Intent.CORRECT_FIRST, Intent.CORRECT_AGAIN, Intent.CORRECT_ACK -> null
         } ?: return null
         return name + if (name.isNotEmpty()) text.replaceFirstChar { it.lowercase() } else text
     }
