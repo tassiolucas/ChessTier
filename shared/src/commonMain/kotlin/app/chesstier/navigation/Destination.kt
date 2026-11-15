@@ -12,9 +12,14 @@ sealed interface Destination {
     sealed interface FullScreen : Destination
 
     data object Home : Tab { override val key = "home" }
-    data object Map : Tab { override val key = "map" }
-    data object Trainings : Tab { override val key = "trainings" }
-    data object Badges : Tab { override val key = "badges" }
+    /** The "Aulas" tab (was "Mapa"): the 12 floors. Saved state from before the renames holds the keys "map", "trainings" and "badges". */
+    data object LessonsMap : Tab { override val key = "lessons-map" }
+    /** The "Jogo livre" tab (was "Treino livre"). */
+    data object FreePlay : Tab { override val key = "free-play" }
+    /** The "Academia" tab: placeholder until #278. */
+    data object Academy : Tab { override val key = "academy" }
+    /** The "Colecionáveis" tab (was "Insígnias"). */
+    data object Collectibles : Tab { override val key = "collectibles" }
 
     /** The current match screen. Provisional entry point until the new intro/match screens land. */
     data class Match(val opponentId: String? = null) : FullScreen {
@@ -69,7 +74,7 @@ sealed interface Destination {
     data object BadgeEarned : FullScreen { override val key = "badge-earned" }
 
     companion object {
-        val tabs: List<Tab> = listOf(Home, Map, Trainings, Badges)
+        val tabs: List<Tab> = listOf(Home, FreePlay, LessonsMap, Academy, Collectibles)
 
         private fun parseIntro(key: String): Intro? {
             val parts = key.removePrefix("intro:").split(":")
@@ -90,6 +95,9 @@ sealed interface Destination {
 
         /** Inverse of [key]; null for anything unknown or malformed (saved state from another version). */
         fun fromKey(key: String): Destination? = when {
+            key == "map" -> LessonsMap
+            key == "trainings" -> FreePlay
+            key == "badges" -> Collectibles
             key == "match" -> Match()
             key.startsWith("match:") -> key.removePrefix("match:").takeIf { it.isNotBlank() }?.let(::Match)
             key.startsWith("intro:") -> parseIntro(key)

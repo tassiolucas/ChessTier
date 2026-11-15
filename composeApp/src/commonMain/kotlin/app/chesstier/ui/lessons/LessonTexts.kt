@@ -15,15 +15,22 @@ private val sarahStops: List<StringResource> = listOf(
     Res.string.lesson_sarah_stop_13, Res.string.lesson_sarah_stop_14, Res.string.lesson_sarah_stop_15,
 )
 
-/** Hint line of a stop of the Rua dos Gatos (provisional design copy, one string per stop). */
+/** Hint line of a Sarah lesson (provisional design copy, one string per lesson). */
 fun sarahStopHint(stop: Lesson): StringResource = sarahStops[stop.number - 1]
 
-/** Puzzle stops read "enigma · N posições · hint"; game stops carry the whole line in the hint. */
+/** Hint line of a lesson. */
 @Composable
-fun stopSubtitle(stop: Lesson): String {
-    val hint = stringResource(sarahStopHint(stop))
-    return when (val kind = stop.kind) {
-        is LessonFormat.Puzzles -> stringResource(Res.string.lesson_puzzle_subtitle, kind.positions, hint)
-        is LessonFormat.ShortGame, LessonFormat.FullGame -> hint
-    }
+fun stopSubtitle(stop: Lesson): String = stringResource(sarahStopHint(stop))
+
+/** Upper-case kind line of the lesson row ("PARTIDA PELO MEIO · FEITA" once done). */
+@Composable
+fun lessonKindLabel(stop: Lesson, done: Boolean): String {
+    val kind = stringResource(
+        when (stop.kind) {
+            is LessonFormat.Puzzles -> Res.string.lesson_kind_puzzle
+            is LessonFormat.ShortGame -> Res.string.lesson_kind_middle
+            LessonFormat.FullGame -> Res.string.lesson_kind_full
+        },
+    )
+    return if (done) stringResource(Res.string.lesson_kind_done, kind) else kind
 }

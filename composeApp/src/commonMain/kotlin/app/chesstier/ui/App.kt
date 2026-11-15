@@ -34,7 +34,7 @@ import app.chesstier.ui.lessons.LessonPuzzleScreen
 import app.chesstier.ui.home.HomeHubScreen
 import app.chesstier.ui.lessons.LessonsContent
 import app.chesstier.ui.intro.IntroScreen
-import app.chesstier.ui.map.MapTab
+import app.chesstier.ui.map.LessonsMapTab
 import app.chesstier.training.LessonKind
 import app.chesstier.ui.training.LessonScreen
 import app.chesstier.ui.training.TrainingActions
@@ -104,14 +104,14 @@ fun ChessTierApp(
                                 HomeHubActions(
                                     onMenu = { },
                                     onOpenLessons = { stack = stack.push(Destination.TutorLessons) },
-                                    onTrainings = { stack = stack.selectTab(Destination.Trainings) },
+                                    onTrainings = { stack = stack.selectTab(Destination.FreePlay) },
                                     onFreeMatch = { stack = stack.push(Destination.FreeSetup) },
                                     onReviewGames = {
                                         if (facade.openReview(recentGames.firstOrNull())) stack = stack.push(Destination.Match())
                                     },
                                 ),
                             )
-                            Destination.Map -> MapTab(
+                            Destination.LessonsMap -> LessonsMapTab(
                                 facade = facade,
                                 onOpenLessons = { stack = stack.push(Destination.TutorLessons) },
                             )
@@ -230,7 +230,7 @@ fun ChessTierApp(
                                 } else {
                                     BadgeEarnedScreen(earned, onContinue = {
                                         facade.dismissBadgeEarned()
-                                        stack = BackStack(tab = Destination.Map)
+                                        stack = BackStack(tab = Destination.LessonsMap)
                                     })
                                 }
                             }

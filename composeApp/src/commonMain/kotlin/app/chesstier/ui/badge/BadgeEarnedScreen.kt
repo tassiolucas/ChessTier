@@ -68,7 +68,7 @@ private const val ENTRY_DAMPING = 0.45f
 private const val ENTRY_STIFFNESS = 220f
 private const val ENTRY_START_SCALE = 0.4f
 
-/** Board 2h: floor conquered. Stateless; [onContinue] leads to the Map. */
+/** Board 2h: floor conquered. Stateless; [onContinue] leads to the Aulas tab. */
 @Composable
 fun BadgeEarnedScreen(state: BadgeEarnedUiState, onContinue: () -> Unit, modifier: Modifier = Modifier) {
     val colors = ChessTier.colors

@@ -21,16 +21,16 @@ class IntroDestinationTest {
 
     @Test
     fun introSurvivesSavedStateAndHidesTheBar() {
-        val stack = BackStack().selectTab(Destination.Map).push(Destination.Intro("sarah"))
+        val stack = BackStack().selectTab(Destination.LessonsMap).push(Destination.Intro("sarah"))
         assertEquals(stack, BackStack.fromKeys(stack.toKeys()))
         assertEquals(false, stack.showsBottomBar)
     }
 
     @Test
     fun trainFirstFromIntroReplacesItWithTrainingOfThatOpponent() {
-        val stack = BackStack().selectTab(Destination.Map).push(Destination.Intro("raffi")).replaceTop(Destination.Training("raffi"))
+        val stack = BackStack().selectTab(Destination.LessonsMap).push(Destination.Intro("raffi")).replaceTop(Destination.Training("raffi"))
         assertEquals(Destination.Training("raffi"), stack.current)
-        assertEquals(Destination.Map, stack.pop().current)
+        assertEquals(Destination.LessonsMap, stack.pop().current)
     }
 
     @Test
