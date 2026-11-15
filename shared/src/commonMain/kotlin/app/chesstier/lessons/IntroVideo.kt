@@ -21,12 +21,12 @@ object SeenIntroVideos {
 
 /** What the player shows: pause toggled by a tap on the screen; [finished] hands over to the next screen. */
 data class IntroVideoPlayback(val paused: Boolean = false, val finished: Boolean = false) {
-    fun tap(): IntroVideoPlayback = this
-    fun finish(): IntroVideoPlayback = this
+    fun tap(): IntroVideoPlayback = if (finished) this else copy(paused = !paused)
+    fun finish(): IntroVideoPlayback = IntroVideoPlayback(paused = false, finished = true)
 }
 
 /** The video follows the voice setting: muted voice means a silent film. */
-fun introVideoVolume(voiceMuted: Boolean): Float = 1f
+fun introVideoVolume(voiceMuted: Boolean): Float = if (voiceMuted) 0f else 1f
 
 /** Where the film comes from: the app bundle today, a file of the tutor pack (AssetStore, #311) once it exists. */
 sealed interface IntroVideoSource {
@@ -34,4 +34,5 @@ sealed interface IntroVideoSource {
     data class LocalFile(val path: String) : IntroVideoSource
 }
 
-fun introVideoSource(localPath: String?, exists: (String) -> Boolean): IntroVideoSource = IntroVideoSource.Bundled
+fun introVideoSource(localPath: String?, exists: (String) -> Boolean): IntroVideoSource =
+    localPath?.takeIf(exists)?.let(IntroVideoSource::LocalFile) ?: IntroVideoSource.Bundled
