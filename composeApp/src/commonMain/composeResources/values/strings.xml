@@ -197,6 +197,7 @@
     <string name="match_menu_board_screen">Tabuleiro na tela</string>
     <string name="match_menu_voice_on">Voz ligada: desligar</string>
     <string name="match_menu_voice_off">Voz desligada: ligar</string>
+    <string name="match_menu_voice_unavailable">Sem voz em pt-BR neste aparelho</string>
     <string name="match_menu_close">Fechar</string>
     <string name="match_menu_new_game">Nova partida</string>
     <string name="match_menu_tab_game">Partida</string>
@@ -213,6 +214,12 @@
     <string name="match_review_previous">Anterior</string>
     <string name="match_review_next">Próximo</string>
     <string name="match_review_close">Fechar</string>
+    <string name="promotion_title">Promover o peão para</string>
+    <string name="promotion_cancel">Cancelar</string>
+    <string name="promotion_queen">Dama</string>
+    <string name="promotion_rook">Torre</string>
+    <string name="promotion_bishop">Bispo</string>
+    <string name="promotion_knight">Cavalo</string>
     <string name="match_review_open">Rever com %1$s</string>
     <string name="match_tier_up_title">Novo nível!</string>
     <string name="match_tier_up_body">Seus conhecimentos dominados levaram você ao nível %1$s. Veja a árvore em Treinar.</string>
@@ -254,4 +261,9 @@
     <string name="trail_sarah_stop_13">proteja a peça atacada</string>
     <string name="trail_sarah_stop_14">escape do xeque</string>
     <string name="trail_sarah_stop_15">partida completa · a última porta da rua</string>
+    <string name="board_picker_title">Tabuleiro</string>
+    <string name="board_picker_provisional">provisório</string>
+    <string name="board_picker_subtitle">Os 11 conjuntos comuns, usados nas trilhas, nos desafiantes e no treino livre. Nas partidas com personagem, o tabuleiro é sempre o dele.</string>
+    <string name="board_picker_use">Usar %1$s</string>
+    <string name="board_picker_selected">%1$s, selecionado</string>
 </resources>

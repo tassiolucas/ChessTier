@@ -45,6 +45,15 @@ class SpeechQueueTest {
     private fun TestScope.queue(engine: SpeechEngine) = SpeechQueue(engine, backgroundScope)
 
     @Test
+    fun reportsWhenEngineHasNoVoice() = runTest(UnconfinedTestDispatcher()) {
+        val engine = FakeEngine(available = true)
+        val q = queue(engine)
+        assertTrue(q.available)
+        engine.available = false
+        assertFalse(q.available)
+    }
+
+    @Test
     fun speaksCleanTextAndTracksSpeaking() = runTest(UnconfinedTestDispatcher()) {
         val engine = FakeEngine()
         val q = queue(engine)
