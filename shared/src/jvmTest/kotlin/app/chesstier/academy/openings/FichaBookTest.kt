@@ -41,6 +41,13 @@ class FichaBookTest {
         assertTrue(check(ficha(traps = listOf(bad)), minimum = true).any { it.contains("illegal move") })
     }
 
+    @Test fun checkAndMateMarksMustBeTrue() {
+        val fakeMate = FichaLine("v", "e4 e5 Nf3 Nc6 Bc4 Bc5 Bxf7#", "ideia da linha com mate falso")
+        assertTrue(check(ficha(variations = listOf(fakeMate)), minimum = true).any { it.contains("mark") && it.contains("Bxf7#") })
+        val real = FichaLine("v", "e4 e5 Nf3 Nc6 Bc4 Bc5 Bxf7+", "ideia da linha com xeque verdadeiro")
+        assertEquals(emptyList(), check(ficha(variations = listOf(real)), minimum = true))
+    }
+
     @Test fun duplicateIdAndDuplicateEcoNameAreReported() {
         val p = check(ficha(id = "a"), ficha(id = "a"), minimum = true)
         assertTrue(p.any { it.contains("duplicate id") }, "got $p")

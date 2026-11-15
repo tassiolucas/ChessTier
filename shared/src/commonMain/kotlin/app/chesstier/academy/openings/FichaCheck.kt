@@ -11,7 +11,7 @@ object FichaCheck {
     private val ECO = Regex("[A-E][0-9]{2}")
     private val MOVE_NUMBER = Regex("""\d+\.+""")
     /** A piece letter glued to a square ("Nf3", "Qxd5") in prose means English notation leaked to the user. */
-    private val ENGLISH_NOTATION = Regex("""\b[NRQK]x?[a-h][1-8]""")
+    private val ENGLISH_NOTATION = Regex("""\b[NQK]x?[a-h][1-8]""")
 
     fun problems(book: FichaBook, catalog: OpeningCatalog, index: OpeningIndex): List<String> = buildList {
         if (book.fichas.size < MIN_FICHAS) add("only ${book.fichas.size} fichas, need $MIN_FICHAS")
@@ -31,6 +31,7 @@ object FichaCheck {
         if (f.whitePlans.none { it.isNotBlank() }) bad("whitePlans is empty")
         if (f.blackPlans.none { it.isNotBlank() }) bad("blackPlans is empty")
         if (f.traps.isEmpty() && f.noTrapsNote.isNullOrBlank()) bad("traps is empty and noTrapsNote is missing")
+        addAll(wrongMarks(f.id, f.pgn))
         val line = uciOrNull(f.pgn)
         when {
             line == null -> addAll(illegal(f.id, f.pgn))
@@ -41,6 +42,7 @@ object FichaCheck {
         (f.variations + f.traps).forEach { l ->
             if (l.idea.trim().length < MIN_TEXT) bad("line '${l.name}' has no idea text")
             if (uciOrNull(l.pgn) == null) addAll(illegal(f.id, l.pgn))
+            addAll(wrongMarks(f.id, l.pgn))
         }
         val prose = listOf(f.why, f.structure) + f.whitePlans + f.blackPlans + (f.variations + f.traps).map { it.idea } +
             listOfNotNull(f.noTrapsNote)
@@ -54,6 +56,20 @@ object FichaCheck {
             if (move == null || !game.applyMove(move)) return listOf("$id: illegal move $san in '$pgn'")
         }
         return listOf("$id: empty line")
+    }
+
+    /** A written `+` or `#` must be true on the board; a missing mark is fine. Skips lines that are illegal (reported apart). */
+    private fun wrongMarks(id: String, pgn: String): List<String> {
+        val game = ChessGame.fromFen(ChessGame.STARTING_FEN)
+        val out = ArrayList<String>()
+        for (token in sans(pgn)) {
+            val move = game.parseMove(token) ?: return out
+            val real = game.san(move).takeLastWhile { it == '+' || it == '#' }
+            val written = token.takeLastWhile { it == '+' || it == '#' }
+            if (written.isNotEmpty() && written != real) out += "$id: wrong check/mate mark on $token"
+            if (!game.applyMove(move)) return out
+        }
+        return out
     }
 
     private fun sans(pgn: String): List<String> = pgn.replace(MOVE_NUMBER, " ").split(' ').filter { it.isNotEmpty() }
