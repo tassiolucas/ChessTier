@@ -37,15 +37,17 @@ class ShakeDetector(
     }
 }
 
-/** Dev-only progress shortcuts; the app wires them only in debug builds. */
-/** Marks stops 1..[stops] done (the boss opens at the last one). Clamped to the trail; never moves backward. */
-fun TrailProgress.completedUpTo(trail: Trail, stops: Int): TrailProgress {
-    val target = stops.coerceIn(0, trail.stops.size)
-    return if (target <= completed) this else TrailProgress(completed = target)
-}
+/**
+ * Release state of the trail as the app shows it. With [devMode] every stop and the boss are open; without it, the
+ * real progress as is. A view only: the real progress is never changed or saved by it.
+ */
+fun TrailProgress.released(devMode: Boolean): TrailProgress = if (devMode) TrailProgress(completed = Trail.STOPS) else this
+
+/** Release state of the journey as the app shows it: with [devMode] every floor and opponent is open. A view only. */
+fun JourneyProgress.released(devMode: Boolean): JourneyProgress = if (devMode) allUnlocked() else this
 
 /** Every floor before the last counts as won, the last one is open: all opponents can be played. */
-fun JourneyProgress.allUnlocked(): JourneyProgress = JourneyProgress(
+private fun JourneyProgress.allUnlocked(): JourneyProgress = JourneyProgress(
     floors.mapIndexed { i, f ->
         when {
             i < floors.lastIndex -> FloorProgress.Won

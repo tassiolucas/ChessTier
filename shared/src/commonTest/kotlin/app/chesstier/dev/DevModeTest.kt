@@ -9,7 +9,6 @@ import app.chesstier.trail.StopState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class DevModeTest {
@@ -50,28 +49,22 @@ class DevModeTest {
         assertTrue(later.last())
     }
 
-    @Test fun completedUpToMarksStopsDoneAndOpensTheNextOne() {
-        val p = TrailProgress().completedUpTo(trail, 7)
-        assertEquals(StopState.DONE, p.stateOf(trail, 7))
-        assertEquals(StopState.CURRENT, p.stateOf(trail, 8))
-        assertEquals(StopState.LOCKED, p.stateOf(trail, 9))
-        assertFalse(p.bossUnlocked(trail))
-    }
-
-    @Test fun completedUpToTheLastStopOpensTheBoss() {
-        assertTrue(TrailProgress().completedUpTo(trail, trail.stops.size).bossUnlocked(trail))
-    }
-
-    @Test fun completedUpToClampsAndNeverGoesBackward() {
-        assertTrue(TrailProgress().completedUpTo(trail, 99).bossUnlocked(trail))
-        assertEquals(5, TrailProgress(completed = 5).completedUpTo(trail, 3).completed)
-        assertEquals(0, TrailProgress().completedUpTo(trail, -2).completed)
-    }
-
-    @Test fun allUnlockedOpensEveryFloor() {
-        val j = JourneyProgress().allUnlocked()
+    @Test fun releasedWithDevModeOpensEveryStopBossAndFloor() {
+        val real = TrailProgress(completed = 2)
+        val t = real.released(devMode = true)
+        assertTrue(trail.stops.all { t.stateOf(trail, it.number) == StopState.DONE })
+        assertTrue(t.bossUnlocked(trail))
+        val j = JourneyProgress().released(devMode = true)
         assertTrue(j.floors.none { it == FloorProgress.Locked })
         assertEquals(Roster.FLOORS, j.floors.size)
-        assertNotEquals(JourneyProgress(), j)
+    }
+
+    @Test fun releasedWithoutDevModeIsTheRealProgressUntouched() {
+        val trailReal = TrailProgress(completed = 2)
+        val journeyReal = JourneyProgress()
+        assertEquals(trailReal, trailReal.released(devMode = false))
+        assertEquals(journeyReal, journeyReal.released(devMode = false))
+        assertEquals(StopState.LOCKED, trailReal.released(false).stateOf(trail, 9))
+        assertTrue(journeyReal.released(false).floors.any { it == FloorProgress.Locked })
     }
 }
