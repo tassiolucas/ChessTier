@@ -8,18 +8,53 @@ enum class EndgameStatus { PLAYING, WON, DRAWN, LOST }
 
 /** One attempt at a lesson: the player moves from [startFen] (side to move), the opponent answers. */
 class EndgameSession(private val startFen: String, val goal: EndgameGoal, private val judge: EndgameJudge) {
+    private val playerSide = startFen.split(' ')[1].single()
+
     var game: ChessGame = ChessGame.fromFen(startFen); private set
     var status: EndgameStatus = EndgameStatus.PLAYING; private set
+    private var heldMoves = 0
+    private var gaveAway = false
 
     /** Plays the player's move and judges it; null when the move is illegal or the game is over. */
-    suspend fun play(move: Move): EndgameJudgement? = null
+    suspend fun play(move: Move): EndgameJudgement? {
+        if (status != EndgameStatus.PLAYING || !game.isLegal(move)) return null
+        val judgement = judge.judge(game, move)
+        game.applyMove(move)
+        heldMoves++
+        if (judgement is EndgameJudgement.Worsened) gaveAway = true
+        refreshStatus()
+        return judgement
+    }
 
-    /** Applies the opponent's reply (from the engine). */
-    fun applyOpponent(move: Move) {}
+    /** Applies the opponent's reply (from the engine). Ignored when illegal or the game is over. */
+    fun applyOpponent(move: Move) {
+        if (status != EndgameStatus.PLAYING || !game.applyMove(move)) return
+        refreshStatus()
+    }
 
-    fun reset() {}
+    fun reset() {
+        game = ChessGame.fromFen(startFen)
+        status = EndgameStatus.PLAYING
+        heldMoves = 0
+        gaveAway = false
+    }
 
-    val achieved: Boolean get() = false
+    val playerToMove: Boolean get() = status == EndgameStatus.PLAYING && game.sideToMove == playerSide
+
+    /** WIN goals need the mate; DRAW goals need a draw or [DRAW_HOLD_MOVES] moves without giving the draw away. */
+    val achieved: Boolean
+        get() = when (goal) {
+            EndgameGoal.WIN -> status == EndgameStatus.WON
+            EndgameGoal.DRAW -> status == EndgameStatus.DRAWN || (status == EndgameStatus.PLAYING && !gaveAway && heldMoves >= DRAW_HOLD_MOVES)
+        }
+
+    private fun refreshStatus() {
+        status = when {
+            game.isCheckmate() -> if (game.sideToMove == playerSide) EndgameStatus.LOST else EndgameStatus.WON
+            game.isStalemate() || game.isDrawByRule() -> EndgameStatus.DRAWN
+            else -> EndgameStatus.PLAYING
+        }
+    }
 
     companion object {
         const val DRAW_HOLD_MOVES = 12
