@@ -1,5 +1,6 @@
 package app.chesstier.ui.lessons
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.chesstier.game.PlayerColor
@@ -29,6 +31,8 @@ import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.PaperButton
 import app.chesstier.ui.SpeechBubble
+import app.chesstier.ui.match.lessonBust
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /** What the resident match screen (2j) shows; the decisions come from the facade. */
@@ -80,11 +84,13 @@ fun TrailMatchScreen(
 @Composable
 private fun ResidentHeader(ui: TrailMatchUi) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        // Generic placeholder portrait until the resident art exists.
+        val bust = lessonBust(ui.name)
         Box(
-            Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(ChessTier.colors.bubble)
+            Modifier.size(56.dp).clip(RoundedCornerShape(10.dp)).background(ChessTier.colors.bubble)
                 .border(1.dp, ChessTier.colors.line, RoundedCornerShape(10.dp)),
-        )
+        ) {
+            if (bust != null) Image(painterResource(bust), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
+        }
         Column(Modifier.weight(1f)) {
             Text(ui.name, style = MaterialTheme.typography.titleMedium)
             Text(
