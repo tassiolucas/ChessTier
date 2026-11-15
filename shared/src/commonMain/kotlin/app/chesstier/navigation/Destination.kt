@@ -64,6 +64,15 @@ sealed interface Destination {
         override val key = "play-lesson:$number"
     }
 
+    /** Academy > Táticas (6e): themes, daily puzzle and the Woodpecker cycle (#304). */
+    data object AcademyTactics : FullScreen { override val key = "academy-tactics" }
+
+    /** A tactics session; [mode] is `theme:<lichessKey>`, `daily` or `cycle`. */
+    data class AcademyTacticsPlay(val mode: String) : FullScreen {
+        init { require(mode.isNotBlank()) { "mode must not be blank" } }
+        override val key = "academy-tactics:$mode"
+    }
+
     /** Board picker (design 2k), reached from the match options. */
     data object BoardPicker : FullScreen { override val key = "board-picker" }
 
@@ -145,6 +154,8 @@ sealed interface Destination {
             key.startsWith("training:") -> key.removePrefix("training:").takeIf { it.isNotBlank() }?.let(::Training)
             key.startsWith("lesson:") -> parseLesson(key)
             key.startsWith("intro-video:") -> parseIntroVideo(key)
+            key == "academy-tactics" -> AcademyTactics
+            key.startsWith("academy-tactics:") -> key.removePrefix("academy-tactics:").takeIf { it.isNotBlank() }?.let(::AcademyTacticsPlay)
             key == "lessons" -> Lessons
             key == "badge-earned" -> BadgeEarned
             key == "tutor-lessons" || key == "trail" -> TutorLessons

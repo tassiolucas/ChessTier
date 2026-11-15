@@ -150,6 +150,9 @@ class TrainingFacade(
     /** Spaced-repetition state of the Academia opening lines (#303). */
     val openingReviews = app.chesstier.academy.openings.ReviewBook(boardStore)
 
+    /** Academy tactics progress (#304): rating, solved puzzles, Woodpecker cycles. Same store as the board choice, own key. */
+    val tacticsStore = app.chesstier.academy.tactics.TacticsStore(boardStore)
+
     /** Board that dresses the next or current match against [opponent]: the boss keeps its own, everyone else follows the choice. */
     fun boardLookFor(opponent: app.chesstier.journey.Opponent): app.chesstier.journey.BoardLook =
         app.chesstier.journey.BoardLooks.resolve(opponent, boss = challengeFloor != null, chosen = boardPreference.selected)
