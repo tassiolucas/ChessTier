@@ -176,7 +176,7 @@ private fun StopHeader(stop: MapStopUi, neighborhood: String, tap: Modifier) {
     val heading = if (locked) muted else colors.ink
     val night = colors === NightColors
     val theme = opponentString("opponent_${stop.opponent.id}_theme")
-    val caption = if (stop.revealed) stringResource(Res.string.map_stop_caption, stop.opponent.name, theme) else stringResource(Res.string.map_hidden_caption, theme)
+    val caption = if (stop.revealed) stringResource(Res.string.map_stop_caption, stop.opponent.name, theme) else stringResource(Res.string.map_hidden_caption, opponentString("opponent_${stop.opponent.id}_hint"))
     val elo = stringResource(Res.string.map_elo_band, stop.opponent.eloMin, stop.opponent.eloMax)
     Column(tap.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
