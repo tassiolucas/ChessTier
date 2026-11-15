@@ -306,6 +306,7 @@ class TrainingFacade(
         _prompt.value = "Escolha: seguir jogando ou voltar o lance."
         say(moment.explanation)
         gl.showSquares(moment.arrows.take(1).flatMap { listOf(it.from, it.to) }.toSet())
+        gl.pauseClock() // #242: nobody is thinking while the choice is open
         val choice = try {
             answer.await()
         } finally {
@@ -313,6 +314,7 @@ class TrainingFacade(
             _swap.value = null
             teachingAnswer = null
         }
+        if (choice == TeachingChoice.CONTINUE) gl.resumeClock() // take-back restarts it in GameLoop.undo
         return choice == TeachingChoice.CONTINUE
     }
 
