@@ -298,7 +298,14 @@
     <string name="free_engine_maia">Maia</string>
     <string name="free_engine_stockfish">Stockfish</string>
     <string name="free_elo">Elo do adversário</string>
-    <string name="free_elo_value">Elo %1$d</string>
+    <string name="free_elo_beginner">Iniciante</string>
+    <string name="free_elo_training">Treino</string>
+    <string name="free_elo_challenge">Desafio</string>
+    <string name="free_elo_invalid">Digite um Elo entre %1$d e %2$d.</string>
+    <string name="free_clock_bullet">Bullet</string>
+    <string name="free_clock_blitz">Blitz</string>
+    <string name="free_clock_rapid">Rápido</string>
+    <string name="free_clock_classic">Clássico</string>
     <string name="free_elo_less">Menos 100</string>
     <string name="free_elo_more">Mais 100</string>
     <string name="free_color">Cor</string>
