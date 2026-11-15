@@ -48,3 +48,10 @@ fun FloorProgress.completeLesson(): FloorProgress? = when (this) {
 /** Win closes the floor; a loss keeps the challenge open. Only valid while the challenge is open. */
 fun FloorProgress.finishChallenge(won: Boolean): FloorProgress? =
     if (this is FloorProgress.ChallengeOpen) (if (won) FloorProgress.Won else this) else null
+
+/** Exam day: 15 tutor lessons replace the 4-of-5 counter, so any reachable floor opens its challenge. Locked or Won: null. */
+fun FloorProgress.openExam(): FloorProgress? = when (this) {
+    FloorProgress.Locked, FloorProgress.Won -> null
+    is FloorProgress.ChallengeOpen -> this
+    FloorProgress.Unlocked, is FloorProgress.Training -> FloorProgress.ChallengeOpen(LESSONS_PER_FLOOR)
+}

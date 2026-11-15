@@ -29,6 +29,9 @@ data class JourneyProgress(val floors: List<FloorProgress> = initialFloors()) {
     /** Training lesson; null when the floor does not accept it. Never touches the rating. */
     fun completeLesson(n: Int): JourneyProgress? = replace(n, floor(n)?.completeLesson())
 
+    /** Opens the challenge of floor [n] after the tutor's lessons; null if the floor is locked or already won. */
+    fun openExam(n: Int): JourneyProgress? = replace(n, floor(n)?.openExam())
+
     /**
      * Win: insignia, Elo added, next floor unlocked. Draw or loss: challenge stays open.
      * [score] is 1.0 win, 0.5 draw, 0.0 loss. The rating changes only here.
