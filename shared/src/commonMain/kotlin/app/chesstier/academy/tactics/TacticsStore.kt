@@ -16,7 +16,7 @@ data class TacticsState(
     fun withSolved(id: String, themes: Set<String>): TacticsState {
         val byTheme = solvedByTheme.toMutableMap()
         themes.filter { TacticsCatalog.byKey(it) != null }.forEach { byTheme[it] = (byTheme[it] ?: emptySet()) + id }
-        return copy(solved = solved + id)
+        return copy(solved = solved + id, solvedByTheme = byTheme)
     }
 
     fun solvedIn(themeKey: String): Int = solvedByTheme[themeKey]?.size ?: 0

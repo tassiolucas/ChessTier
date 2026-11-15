@@ -91,7 +91,8 @@ private fun Session(facade: TrainingFacade, mode: String, positions: List<Lesson
 
     fun persist() {
         var state = facade.tacticsStore.load().copy(rating = run.rating)
-        state = state.copy(solved = state.solved + run.results.filter { it.second }.map { it.first })
+        val themesById = positions.associate { it.id to it.themes }
+        state = run.results.filter { it.second }.fold(state) { acc, (id, _) -> acc.withSolved(id, themesById[id].orEmpty()) }
         facade.tacticsStore.save(state)
     }
 
