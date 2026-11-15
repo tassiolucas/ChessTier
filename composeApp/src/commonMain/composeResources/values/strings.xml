@@ -2,7 +2,7 @@
 <resources>
     <string name="nav_home">Início</string>
     <string name="nav_map">Mapa</string>
-    <string name="nav_trainings">Treinos</string>
+    <string name="nav_trainings">Treino livre</string>
     <string name="nav_badges">Insígnias</string>
     <string name="nav_back">Voltar</string>
     <string name="nav_placeholder_trainings">Em breve: seus treinos.</string>
@@ -61,18 +61,13 @@
     <string name="home_greeting_named">Oi, %1$s.</string>
     <string name="home_greeting_anonymous">Oi.</string>
     <string name="home_chapter_plate">CAPÍTULO %1$d · %2$s</string>
-    <string name="home_lesson_progress">%1$s · lição %2$d de %3$d</string>
-    <string name="home_continue_training">Continuar treino</string>
-    <string name="home_challenge">Desafiar</string>
     <string name="home_badges_title">INSÍGNIAS</string>
     <string name="home_badges_count">%1$d de %2$d</string>
-    <string name="home_trainings_title">Treinos</string>
-    <string name="home_trainings_names">Lições de %1$s</string>
-    <string name="home_trainings_many">Lições de %1$d personagens</string>
-    <string name="home_trainings_pair">Lições de %1$s e %2$s</string>
-    <string name="home_in_progress_none">nenhuma em andamento</string>
-    <string name="home_in_progress_one">1 em andamento</string>
-    <string name="home_in_progress_many">%1$d em andamento</string>
+    <string name="home_trainings_title">Treino livre</string>
+    <string name="home_trainings_subtitle">Revise e treine quebra-cabeças por tema</string>
+    <string name="home_stop_progress">Parada %1$d de %2$d</string>
+    <string name="home_hidden_name">???</string>
+    <string name="home_hidden_portrait">?</string>
     <string name="home_review_title">Revisar partidas</string>
     <string name="home_review_none">Nenhuma partida ainda</string>
     <string name="home_review_last">Última: %1$s · %2$d lances</string>
@@ -90,9 +85,10 @@
     <string name="map_title_italic">ao Quartel.</string>
     <string name="map_stop_caption">%1$s · %2$s</string>
     <string name="map_elo_band">%1$d–%2$d</string>
-    <string name="map_here_lead">Você está aqui. %1$s ensina </string>
-    <string name="map_beaten_lead">Você venceu %1$s. Treine de novo ou peça revanche.</string>
-    <string name="map_train">Treinar</string>
+    <string name="map_beaten_lead">Você venceu %1$s. Reveja a trilha quando quiser.</string>
+    <string name="map_here_hidden">Você está aqui. No fim da trilha, alguém ensina </string>
+    <string name="map_trail_link">Trilha %1$d de %2$d ›</string>
+    <string name="map_hidden_caption">??? · %1$s</string>
     <string name="map_challenge">Desafiar</string>
     <string name="map_rematch">Revanche</string>
     <string name="map_stop_beaten">Bairro %1$d, %2$s, vencido</string>

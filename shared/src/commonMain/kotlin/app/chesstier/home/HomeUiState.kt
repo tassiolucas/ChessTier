@@ -8,6 +8,7 @@ import app.chesstier.journey.JourneyProgress
 import app.chesstier.journey.LESSONS_PER_FLOOR
 import app.chesstier.journey.Opponent
 import app.chesstier.journey.Roster
+import app.chesstier.trail.Trail
 import app.chesstier.trail.TrailProgress
 import app.chesstier.trail.opponentRevealed
 
@@ -62,8 +63,8 @@ data class HomeUiState(
                 badges = badgeSlots(journey),
                 trainings = trainingsSummary(journey),
                 lastGame = lastGame?.let(::lastGameOf),
-                trailStop = 1,
-                trailDone = 0,
+                trailStop = trail.completed.plus(1).coerceAtMost(Trail.STOPS),
+                trailDone = trail.completed,
                 chapterRevealed = opponentRevealed(opponent, progress ?: FloorProgress.Locked, trail),
             )
         }
