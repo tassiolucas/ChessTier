@@ -63,7 +63,7 @@ fun TacticsHubContent(
     val level = TacticsLevel.of(rating)
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(stringResource(Res.string.academy_tactics_topbar), style = ChessTier.type.plate.copy(color = ChessTier.colors.support))
-        Text(stringResource(Res.string.academy_tactics_title), style = ChessTier.type.characterName.copy(fontSize = 40.sp))
+        TacticsHubTitle()
         Frame(Modifier.fillMaxWidth()) {
             Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
@@ -103,6 +103,12 @@ fun TacticsHubContent(
             }
         }
     }
+}
+
+/** The "Táticas" heading of 6e. */
+@Composable
+fun TacticsHubTitle() {
+    Text(stringResource(Res.string.academy_tactics_title), style = ChessTier.type.characterName.copy(fontSize = 40.sp))
 }
 
 @Composable
