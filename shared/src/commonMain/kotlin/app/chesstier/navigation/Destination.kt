@@ -52,6 +52,9 @@ sealed interface Destination {
     /** Board picker (design 2k), reached from the match options. */
     data object BoardPicker : FullScreen { override val key = "board-picker" }
 
+    /** Free match preparation (#269): engine, Elo, colour, board and clock. */
+    data object FreeSetup : FullScreen { override val key = "free-setup" }
+
     /** Conquest screen shown after the first win of a floor challenge; its state lives in the facade. */
     data object BadgeEarned : FullScreen { override val key = "badge-earned" }
 
@@ -85,6 +88,7 @@ sealed interface Destination {
             key == "badge-earned" -> BadgeEarned
             key == "trail" -> Trail
             key == "board-picker" -> BoardPicker
+            key == "free-setup" -> FreeSetup
             key.startsWith("trail-stop:") -> key.removePrefix("trail-stop:").toIntOrNull()?.takeIf { it > 0 }?.let(::TrailStop)
             else -> tabs.firstOrNull { it.key == key }
         }

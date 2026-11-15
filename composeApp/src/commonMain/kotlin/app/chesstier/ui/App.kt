@@ -107,6 +107,7 @@ fun ChessTierApp(
                                     onMenu = { },
                                     onOpenTrail = { stack = stack.push(Destination.Trail) },
                                     onTrainings = { stack = stack.selectTab(Destination.Trainings) },
+                                    onFreeMatch = { stack = stack.push(Destination.FreeSetup) },
                                     onReviewGames = {
                                         if (facade.openReview(recentGames.firstOrNull())) stack = stack.push(Destination.Match())
                                     },
@@ -168,6 +169,15 @@ fun ChessTierApp(
                                     )
                                 }
                             }
+                            Destination.FreeSetup -> FreeSetupRoute(
+                                boardPreference = facade.boardPreference,
+                                onBack = goBack,
+                                onPickBoard = { stack = stack.push(Destination.BoardPicker) },
+                                onStart = {
+                                    facade.beginFreeMatch(it)
+                                    stack = stack.replaceTop(Destination.Match())
+                                },
+                            )
                             Destination.BoardPicker -> BoardPickerRoute(
                                 facade.boardPreference,
                                 onBack = { pendingStop = 0; goBack() },
