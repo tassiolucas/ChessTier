@@ -27,8 +27,9 @@ enum class TeachMode(val id: String, val label: String, val whyWindowPlies: Int)
     }
 }
 
-/** Frequência das falas do coach (#241): escala a janela do porquê de [TeachMode]. [percent] = % da janela. */
+/** Frequência das falas do coach (#241): escala a janela do porquê de [TeachMode]. [percent] = % da janela; AUTO decide pelos erros (#259). */
 enum class CoachFrequency(val id: String, val percent: Int) {
+    AUTO("auto", 100),
     FEW("few", 200),
     NORMAL("normal", 100),
     MANY("many", 50);

@@ -60,6 +60,8 @@ import app.chesstier.resources.match_menu_coach_lines
 import app.chesstier.resources.match_menu_lessons
 import app.chesstier.resources.match_coach_history_title
 import app.chesstier.resources.settings_coach_comments_title
+import app.chesstier.resources.settings_coach_comments_auto
+import app.chesstier.resources.settings_coach_comments_auto_desc
 import app.chesstier.resources.settings_coach_comments_low
 import app.chesstier.resources.settings_coach_comments_normal
 import app.chesstier.resources.settings_coach_comments_high
@@ -479,12 +481,14 @@ internal fun teachModeLabel(mode: TeachMode): StringResource = when (mode) {
 
 /** Display label of a coach comment frequency (#241). */
 internal fun coachFrequencyLabel(frequency: CoachFrequency): StringResource = when (frequency) {
+    CoachFrequency.AUTO -> Res.string.settings_coach_comments_auto
     CoachFrequency.FEW -> Res.string.settings_coach_comments_low
     CoachFrequency.NORMAL -> Res.string.settings_coach_comments_normal
     CoachFrequency.MANY -> Res.string.settings_coach_comments_high
 }
 
 internal fun coachFrequencyDescription(frequency: CoachFrequency): StringResource = when (frequency) {
+    CoachFrequency.AUTO -> Res.string.settings_coach_comments_auto_desc
     CoachFrequency.FEW -> Res.string.settings_coach_comments_low_desc
     CoachFrequency.NORMAL -> Res.string.settings_coach_comments_normal_desc
     CoachFrequency.MANY -> Res.string.settings_coach_comments_high_desc
