@@ -108,7 +108,7 @@ fun TacticsHubContent(
 /** The "Táticas" heading of 6e. */
 @Composable
 fun TacticsHubTitle() {
-    Text(stringResource(Res.string.academy_tactics_title), style = ChessTier.type.characterName.copy(fontSize = 40.sp))
+    Text(stringResource(Res.string.academy_tactics_title), style = ChessTier.type.characterName.copy(fontSize = 40.sp, color = ChessTier.colors.ink))
 }
 
 @Composable
