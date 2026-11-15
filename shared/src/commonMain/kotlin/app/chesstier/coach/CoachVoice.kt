@@ -16,6 +16,8 @@ data class CoachPersona(
     val name: String,
     val feminine: Boolean = true,
     val voice: CoachVoice = CoachVoice(),
+    /** O banco de frases tem opinião, correção e peça pendurada (#241); sem ele o diretor não as pede. */
+    val opinionBank: Boolean = false,
 )
 
 object CoachPersonas {

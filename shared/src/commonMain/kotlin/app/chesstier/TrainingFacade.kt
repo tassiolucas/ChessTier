@@ -24,6 +24,7 @@ import app.chesstier.review.KeyMomentPicker
 import app.chesstier.review.MoveSummary
 import app.chesstier.review.PostGameSummary
 import app.chesstier.coach.director.Intent
+import app.chesstier.coach.director.CoachFrequency
 import app.chesstier.coach.director.TeachMode
 import app.chesstier.coach.director.TeachingChoice
 import app.chesstier.coach.director.TeachingMoment
@@ -163,7 +164,12 @@ class TrainingFacade(
     }
 
     private fun newDirector() {
-        director = CoachDirector(CoachPersonas.byId(_profile.value.coachId).voice, random = random).also { it.setMemory(memory) }
+        director = CoachDirector(CoachPersonas.byId(_profile.value.coachId).voice, random = random).also {
+            it.setMemory(memory)
+            it.teachMode = TeachMode.byId(_profile.value.teachMode)
+            it.frequency = CoachFrequency.byId(_profile.value.coachFrequency)
+            it.opinions = CoachPersonas.byId(_profile.value.coachId).opinionBank
+        }
     }
 
     /**
@@ -278,6 +284,14 @@ class TrainingFacade(
         val updated = _profile.value.copy(teachMode = mode.id)
         progress.saveProfile(updated)
         _profile.value = updated
+        director.teachMode = mode
+    }
+
+    suspend fun setCoachFrequency(frequency: CoachFrequency) {
+        val updated = _profile.value.copy(coachFrequency = frequency.id)
+        progress.saveProfile(updated)
+        _profile.value = updated
+        director.frequency = frequency
     }
 
     private fun teachAllowed(spec: UtteranceSpec): Boolean = when (TeachMode.byId(_profile.value.teachMode)) {

@@ -153,7 +153,8 @@ class TemplateWriter(
                 spec.detail?.substringBefore(':')?.takeIf { it in GAME_RESULTS } ?: "fim"
             } else if (spec.intent == Intent.EXPLAIN_WHY) {
                 reasonsKey(spec) ?: spec.why?.key ?: PhraseBank.GENERIC
-            } else if (spec.intent == Intent.PHASE_TIP || spec.intent == Intent.PLAIN_COMMENT || spec.intent in REVIEW_INTENTS) {
+            } else if (spec.intent == Intent.PHASE_TIP || spec.intent == Intent.PLAIN_COMMENT || spec.intent in REVIEW_INTENTS ||
+                spec.intent in setOf(Intent.OPINION, Intent.CORRECT_FIRST, Intent.CORRECT_AGAIN)) {
                 spec.detail ?: PhraseBank.GENERIC
             } else if (spec.focus?.concept == Concept.PIN && spec.focus.detail == PIN_RECOGNITION) {
                 PIN_RECOGNITION_KEY

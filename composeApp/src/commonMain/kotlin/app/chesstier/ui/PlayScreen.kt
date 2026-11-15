@@ -26,6 +26,7 @@ import app.chesstier.chess.BoardOrientation
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.detectStartingOrientation
 import app.chesstier.chess.rotatePlacement180
+import app.chesstier.coach.director.CoachFrequency
 import app.chesstier.coach.director.TeachMode
 import app.chesstier.glossary.Glossary
 import app.chesstier.game.GameOutcome
@@ -58,6 +59,13 @@ import app.chesstier.resources.match_menu_teach_title
 import app.chesstier.resources.match_menu_coach_lines
 import app.chesstier.resources.match_menu_lessons
 import app.chesstier.resources.match_coach_history_title
+import app.chesstier.resources.settings_coach_comments_title
+import app.chesstier.resources.settings_coach_comments_low
+import app.chesstier.resources.settings_coach_comments_normal
+import app.chesstier.resources.settings_coach_comments_high
+import app.chesstier.resources.settings_coach_comments_low_desc
+import app.chesstier.resources.settings_coach_comments_normal_desc
+import app.chesstier.resources.settings_coach_comments_high_desc
 import app.chesstier.resources.match_teach_always
 import app.chesstier.resources.match_teach_blunders
 import app.chesstier.resources.match_teach_never
@@ -406,6 +414,22 @@ private fun GameMenu(
                 }
             }
             Spacer(Modifier.height(8.dp))
+            Text(stringResource(Res.string.settings_coach_comments_title), style = MaterialTheme.typography.titleMedium)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (frequency in CoachFrequency.entries) {
+                    PaperButton(
+                        stringResource(coachFrequencyLabel(frequency)),
+                        { scope.launch { facade.setCoachFrequency(frequency) } },
+                        Modifier.fillMaxWidth(),
+                        primary = frequency.id == profile.coachFrequency,
+                    )
+                }
+            }
+            Text(
+                stringResource(coachFrequencyDescription(CoachFrequency.byId(profile.coachFrequency))),
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Spacer(Modifier.height(8.dp))
             PaperButton(
                 stringResource(
                     when {
@@ -435,4 +459,17 @@ internal fun teachModeLabel(mode: TeachMode): StringResource = when (mode) {
     TeachMode.ALWAYS -> Res.string.match_teach_always
     TeachMode.BLUNDERS -> Res.string.match_teach_blunders
     TeachMode.NEVER -> Res.string.match_teach_never
+}
+
+/** Display label of a coach comment frequency (#241). */
+internal fun coachFrequencyLabel(frequency: CoachFrequency): StringResource = when (frequency) {
+    CoachFrequency.FEW -> Res.string.settings_coach_comments_low
+    CoachFrequency.NORMAL -> Res.string.settings_coach_comments_normal
+    CoachFrequency.MANY -> Res.string.settings_coach_comments_high
+}
+
+internal fun coachFrequencyDescription(frequency: CoachFrequency): StringResource = when (frequency) {
+    CoachFrequency.FEW -> Res.string.settings_coach_comments_low_desc
+    CoachFrequency.NORMAL -> Res.string.settings_coach_comments_normal_desc
+    CoachFrequency.MANY -> Res.string.settings_coach_comments_high_desc
 }
