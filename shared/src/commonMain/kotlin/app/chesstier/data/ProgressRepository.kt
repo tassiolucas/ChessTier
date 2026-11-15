@@ -42,6 +42,10 @@ interface ProgressRepository {
     suspend fun getLessonProgress(tutorId: String): app.chesstier.lessons.LessonProgress = app.chesstier.lessons.LessonProgress()
     suspend fun saveLessonProgress(tutorId: String, progress: app.chesstier.lessons.LessonProgress) {}
 
+    /** Whether the player already watched [tutorId]'s presentation video (#283). */
+    suspend fun introVideoSeen(tutorId: String): Boolean = false
+    suspend fun markIntroVideoSeen(tutorId: String) {}
+
     /** Estatísticas por conceito/abertura entre partidas (#12). */
     suspend fun getStats(): app.chesstier.memory.PlayerStats = app.chesstier.memory.PlayerStats()
     suspend fun saveStats(stats: app.chesstier.memory.PlayerStats) {}
