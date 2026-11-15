@@ -25,7 +25,7 @@ interface AssetStore {
 }
 
 /** Local path of the tutor's intro video: the cache if present, else the pack is fetched; null means "skip the video". */
-suspend fun AssetStore.introVideoPath(tutorId: String, file: String = "intro.mp4"): String? {
+suspend fun AssetStore.fetchIntroVideo(tutorId: String, file: String = "intro.mp4"): String? {
     val path = "v1/$tutorId/$file"
     cachedPath(path)?.let { return it }
     return if (ensurePack(tutorId) == PackResult.Ready) cachedPath(path) else null

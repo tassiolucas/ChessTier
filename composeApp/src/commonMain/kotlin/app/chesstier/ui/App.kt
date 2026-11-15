@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -239,12 +240,22 @@ fun ChessTierApp(
                                     val presentation = facade.trail.value.intro(TutorLessons.SARAH)?.takeIf { it.startsLessons }
                                     stack = stack.replaceTop(presentation ?: Destination.TutorLessons)
                                 }
+                                // Cache hit plays at once; otherwise the pack downloads while Back stays available.
+                                // No file (offline, hash mismatch, Wi-Fi only): go on without the video.
+                                val video by produceState<IntroVideoFile>(IntroVideoFile.Loading, destination.tutorId) {
+                                    value = facade.introVideoPath(destination.tutorId)?.let(IntroVideoFile::Ready) ?: IntroVideoFile.Missing
+                                }
                                 FullScreenFrame(onBack = goBack) {
-                                    IntroVideoPlayer(
-                                        onFinished = { scope.launch { facade.markIntroVideoSeen(destination.tutorId); next() } },
-                                        // No player on this platform: go on without marking the video as seen.
-                                        onUnavailable = next,
-                                    )
+                                    when (val v = video) {
+                                        IntroVideoFile.Loading -> Unit
+                                        IntroVideoFile.Missing -> LaunchedEffect(Unit) { next() }
+                                        is IntroVideoFile.Ready -> IntroVideoPlayer(
+                                            path = v.path,
+                                            onFinished = { scope.launch { facade.markIntroVideoSeen(destination.tutorId); next() } },
+                                            // No player on this platform: go on without marking the video as seen.
+                                            onUnavailable = next,
+                                        )
+                                    }
                                 }
                             }
                             Destination.BadgeEarned -> {

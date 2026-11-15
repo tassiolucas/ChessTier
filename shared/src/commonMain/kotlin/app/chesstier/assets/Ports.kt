@@ -1,6 +1,6 @@
 package app.chesstier.assets
 
-class AssetManifest { companion object { fun parse(text: String): AssetManifest? = null } }
+/** Disk cache of downloaded assets. A file is only visible ([finalPath]) after [commit], i.e. after its hash was checked. */
 interface AssetDisk {
     fun finalPath(path: String): String?
     fun partSize(path: String): Long
@@ -11,9 +11,15 @@ interface AssetDisk {
     fun discardPart(path: String)
     fun clear()
 }
-interface AssetSink { fun begin(resumed: Boolean); fun write(bytes: ByteArray) }
+
+/** Receives a download; [begin] says whether the server continued at the asked offset (false: starts over). */
+interface AssetSink {
+    fun begin(resumed: Boolean)
+    fun write(bytes: ByteArray)
+}
+
+/** Network side. Both calls return normally on failure (null / false); they never throw except on cancellation. */
 interface AssetSource {
     suspend fun manifest(): String?
     suspend fun fetch(url: String, from: Long, sink: AssetSink): Boolean
 }
-fun sha256Hex(bytes: ByteArray): String = ""

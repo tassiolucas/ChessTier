@@ -68,15 +68,15 @@ class AssetStoreTest {
     @Test fun noNetworkFailsWithoutThrowingAndTheFlowSkipsTheVideo() = runTest {
         val s = store(FakeSource(manifest = null))
         assertTrue(s.ensurePack("sarah") is PackResult.Failed)
-        assertNull(s.introVideoPath("sarah"))
+        assertNull(s.fetchIntroVideo("sarah"))
     }
 
     @Test fun firstUseDownloadsAndSecondUsesTheCache() = runTest {
         val source = FakeSource()
         val s = store(source)
-        val first = s.introVideoPath("sarah")
+        val first = s.fetchIntroVideo("sarah")
         assertNotNull(first)
-        assertEquals(first, s.introVideoPath("sarah"))
+        assertEquals(first, s.fetchIntroVideo("sarah"))
         assertEquals(1, source.offsets.size)
     }
 
