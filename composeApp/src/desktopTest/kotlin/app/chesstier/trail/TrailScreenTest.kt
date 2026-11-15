@@ -67,18 +67,24 @@ class TrailScreenTest {
     fun tappingTheCurrentRowOpensIt() = assertEquals(1, tapRow(TrailRowState.Current))
 
     @Test
-    fun tappingLockedOrDoneRowDoesNothing() {
-        assertEquals(0, tapRow(TrailRowState.Locked))
-        assertEquals(0, tapRow(TrailRowState.Done))
-    }
+    fun tappingLockedRowDoesNothing() = assertEquals(0, tapRow(TrailRowState.Locked))
 
     @Test
-    fun onlyTheCurrentStopOfTheScreenOpens() {
+    fun tappingDoneRowOpensItToReplay() = assertEquals(1, tapRow(TrailRowState.Done))
+
+    @Test
+    fun doneAndCurrentStopsOpenButLockedOnesDoNot() = assertEquals((1..5).toSet(), openedStops(inProgress))
+
+    // Dev Mode shows the whole trail as done, so every stop opens.
+    @Test
+    fun withEveryStopReleasedAllOfThemOpen() = assertEquals((1..Trail.STOPS).toSet(), openedStops(TrailProgress(completed = Trail.STOPS)))
+
+    private fun openedStops(progress: TrailProgress): Set<Int> {
         val opened = mutableListOf<Int>()
         val height = (4000 * density).toInt() // tall enough for every row, so nothing scrolls
         val scene = ImageComposeScene(width, height, Density(density)) {
             ChessTierTheme(night = false) {
-                PaperBackground { TrailContent(Trail.SARAH, inProgress, { opened += it.number }, {}) }
+                PaperBackground { TrailContent(Trail.SARAH, progress, { opened += it.number }, {}) }
             }
         }
         try {
@@ -89,8 +95,7 @@ class TrailScreenTest {
         } finally {
             scene.close()
         }
-        assertTrue(opened.isNotEmpty(), "the current stop never opened")
-        assertEquals(setOf(5), opened.toSet())
+        return opened.toSet()
     }
 
     private fun shoot(name: String, night: Boolean): ByteArray {
