@@ -13,6 +13,7 @@ sealed interface Destination {
 
     data object Home : Tab { override val key = "home" }
     data object Map : Tab { override val key = "map" }
+    data object LessonsMap : Tab { override val key = "lessons-map" }
     data object Trainings : Tab { override val key = "trainings" }
     data object Badges : Tab { override val key = "badges" }
 

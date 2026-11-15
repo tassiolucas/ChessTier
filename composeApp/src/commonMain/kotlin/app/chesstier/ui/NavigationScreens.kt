@@ -31,7 +31,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun TabPlaceholder(tab: Destination.Tab) {
     val message = when (tab) {
-        Destination.Home, Destination.Map -> return
+        Destination.Home, Destination.Map, Destination.LessonsMap -> return
         Destination.Trainings -> Res.string.nav_placeholder_trainings
         Destination.Badges -> Res.string.nav_placeholder_badges
     }
