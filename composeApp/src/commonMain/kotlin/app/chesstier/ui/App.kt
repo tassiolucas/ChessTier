@@ -66,6 +66,8 @@ fun ChessTierApp(
     initialBadge: app.chesstier.badge.BadgeEvent? = null,
 ) {
     var stack by rememberSaveable(stateSaver = BackStackSaver) { mutableStateOf(initialStack) }
+    // FEN chosen by "Jogar a partir daqui" (#303) for the next free match; null = the usual start.
+    var openingStartFen by rememberSaveable { mutableStateOf<String?>(null) }
     var introDismissed by rememberSaveable { mutableStateOf(!introEnabled) }
     // Opponents whose intro already played this session (ids joined by ","): they reopen on the final frame.
     var seenIntros by rememberSaveable { mutableStateOf("") }
@@ -121,7 +123,7 @@ fun ChessTierApp(
                                     onMenu = { },
                                     onOpenLessons = openTutorCard,
                                     onTrainings = { stack = stack.selectTab(Destination.FreePlay) },
-                                    onFreeMatch = { stack = stack.push(Destination.FreeSetup) },
+                                    onFreeMatch = { openingStartFen = null; stack = stack.push(Destination.FreeSetup) },
                                     onReviewGames = {
                                         if (facade.openReview(recentGames.firstOrNull())) stack = stack.push(Destination.Match())
                                     },
@@ -201,12 +203,23 @@ fun ChessTierApp(
                                     )
                                 }
                             }
+                            Destination.OpeningsList -> app.chesstier.academy.openings.OpeningsListRoute(
+                                onBack = goBack,
+                                onOpen = { stack = stack.push(Destination.OpeningFicha(it)) },
+                            )
+                            is Destination.OpeningFicha -> app.chesstier.academy.openings.FichaRoute(
+                                destination.id, facade.openingReviews, onBack = goBack,
+                                onTrain = { stack = stack.push(Destination.OpeningTrain(destination.id)) },
+                                onPlayHere = { fen -> openingStartFen = fen; stack = stack.push(Destination.FreeSetup) },
+                            )
+                            is Destination.OpeningTrain -> app.chesstier.academy.openings.TrainRoute(destination.id, facade.openingReviews, onBack = goBack)
                             Destination.FreeSetup -> FreeSetupRoute(
                                 boardPreference = facade.boardPreference,
                                 onBack = goBack,
                                 onPickBoard = { stack = stack.push(Destination.BoardPicker) },
                                 onStart = {
-                                    facade.beginFreeMatch(it)
+                                    facade.beginFreeMatch(it.copy(startFen = openingStartFen))
+                                    openingStartFen = null
                                     stack = stack.replaceTop(Destination.Match())
                                 },
                             )

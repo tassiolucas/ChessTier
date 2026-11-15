@@ -82,6 +82,21 @@ sealed interface Destination {
         override val key = "first-board-choice:$stop"
     }
 
+    /** Academy > Aberturas list (board 6c, #303). */
+    data object OpeningsList : FullScreen { override val key = "academy-openings" }
+
+    /** Academy > Aberturas ficha of opening [id] (board 6d, #303). */
+    data class OpeningFicha(val id: String) : FullScreen {
+        init { require(id.isNotBlank()) { "id must not be blank" } }
+        override val key = "academy-opening:$id"
+    }
+
+    /** "Treinar a linha" of opening [id] (#303). */
+    data class OpeningTrain(val id: String) : FullScreen {
+        init { require(id.isNotBlank()) { "id must not be blank" } }
+        override val key = "academy-opening-train:$id"
+    }
+
     /** Conquest screen shown after the first win of a floor challenge; its state lives in the facade. */
     data object BadgeEarned : FullScreen { override val key = "badge-earned" }
 
@@ -137,6 +152,9 @@ sealed interface Destination {
             key == "free-setup" -> FreeSetup
             key.startsWith("first-board-choice:") -> key.removePrefix("first-board-choice:").toIntOrNull()?.takeIf { it > 0 }?.let(::FirstBoardChoice)
             key.startsWith("academy-area:") -> parseAcademyArea(key)
+            key == "academy-openings" -> OpeningsList
+            key.startsWith("academy-opening:") -> key.removePrefix("academy-opening:").takeIf { it.isNotBlank() }?.let(::OpeningFicha)
+            key.startsWith("academy-opening-train:") -> key.removePrefix("academy-opening-train:").takeIf { it.isNotBlank() }?.let(::OpeningTrain)
             key.startsWith("play-lesson:") -> key.removePrefix("play-lesson:").toIntOrNull()?.takeIf { it > 0 }?.let(::PlayLesson)
             key.startsWith("trail-stop:") -> key.removePrefix("trail-stop:").toIntOrNull()?.takeIf { it > 0 }?.let(::PlayLesson)
             else -> tabs.firstOrNull { it.key == key }
