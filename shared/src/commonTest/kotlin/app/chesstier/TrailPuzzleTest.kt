@@ -1,0 +1,89 @@
+package app.chesstier
+
+import app.chesstier.board.MockChessnutBoard
+import app.chesstier.data.InMemoryKeyValueStore
+import app.chesstier.data.LocalProgressRepository
+import app.chesstier.insight.Concept
+import app.chesstier.puzzle.Puzzle
+import app.chesstier.puzzle.PuzzleBank
+import app.chesstier.trail.StopKind
+import app.chesstier.trail.Trail
+import app.chesstier.trail.TrailProgress
+import kotlinx.coroutines.test.runTest
+import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+private const val FEN = "6k1/5ppp/8/8/8/8/1R6/R3K3 w - - 0 1"
+
+/** Puzzle stops of the trail (#255): each solved position counts, the last one finishes the stop. */
+class TrailPuzzleTest {
+    private val trail = Trail.SARAH
+    private val stop = trail.stops[7] // stop 8: mate in one, 15 positions
+    private val bank = PuzzleBank((1..20).map { Puzzle("m$it", FEN, listOf("a1a8"), 800 + it, setOf(Concept.CHECKMATE)) })
+
+    private suspend fun facade(completed: Int = 7, bank: PuzzleBank = this.bank): TrainingFacade {
+        val repo = LocalProgressRepository(InMemoryKeyValueStore())
+        repo.saveTrail(TrailProgress(completed))
+        return TrainingFacade(board = MockChessnutBoard(), progress = repo, random = Random(1), puzzleBank = bank)
+            .also { it.initialize() }
+    }
+
+    @Test
+    fun solvingAPositionCountsOnTheStop() = runTest {
+        val f = facade()
+        assertTrue(f.startTrailPuzzle(stop, trail))
+        f.puzzleMove("a1a8")
+        assertEquals(1, f.trail.value.positionsSolved)
+    }
+
+    @Test
+    fun solvingEveryPositionFinishesTheStop() = runTest {
+        val f = facade()
+        repeat((stop.kind as StopKind.Puzzles).positions) {
+            assertTrue(f.startTrailPuzzle(stop, trail))
+            f.puzzleMove("a1a8")
+        }
+        assertEquals(TrailProgress(completed = 8), f.trail.value)
+        assertEquals(TrailProgress(completed = 8), f.trailProgress())
+    }
+
+    @Test
+    fun aStopThatIsNotTheCurrentOneCannotStart() = runTest {
+        assertFalse(facade(completed = 3).startTrailPuzzle(stop, trail))
+    }
+
+    @Test
+    fun emptyBankDoesNotStart() = runTest {
+        assertFalse(facade(bank = PuzzleBank(emptyList())).startTrailPuzzle(stop, trail))
+    }
+
+    @Test
+    fun leavingUnsolvedKeepsTheCount() = runTest {
+        val f = facade()
+        f.startTrailPuzzle(stop, trail)
+        f.endPuzzle()
+        assertEquals(0, f.trail.value.positionsSolved)
+    }
+
+    @Test
+    fun aThemeWithoutBankConceptStillGetsPuzzles() = runTest {
+        val knights = trail.stops[0]
+        val f = facade(completed = 0)
+        assertTrue(f.startTrailPuzzle(knights, trail))
+        f.puzzleMove("a1a8")
+        assertEquals(1, f.trail.value.positionsSolved)
+    }
+
+    @Test
+    fun theSamePuzzleIsNotRepeatedWithinAStop() = runTest {
+        val f = facade()
+        val ids = (1..3).map {
+            f.startTrailPuzzle(stop, trail)
+            f.puzzleRun.value!!.puzzleId.also { f.puzzleMove("a1a8") }
+        }
+        assertEquals(3, ids.toSet().size)
+    }
+}

@@ -11,20 +11,19 @@ import app.chesstier.ui.intro.IntroFrame
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The two choice buttons must ignore taps until they have fully risen, and work on the final frame. */
+/** The single challenge button (full width) must ignore taps until they have fully risen, and work on the final frame. */
 class IntroChoicesGatingTest {
     private val density = 2.5f
     private val width = (412 * density).toInt()
     private val height = (892 * density).toInt()
     private val sarah = checkNotNull(Roster.byId("sarah"))
 
-    private fun tapBothButtons(atMs: Long): Pair<Int, Int> {
-        var train = 0
+    private fun tapButtonTwice(atMs: Long): Int {
         var challenge = 0
         val scene = ImageComposeScene(width, height, Density(density)) {
             ChessTierTheme(night = false) {
                 PaperBackground {
-                    IntroFrame(sarah, IntroTimeline().stateAt(atMs), false, {}, { train++ }, { challenge++ })
+                    IntroFrame(sarah, IntroTimeline().stateAt(atMs), false, { challenge++ })
                 }
             }
         }
@@ -41,17 +40,17 @@ class IntroChoicesGatingTest {
         } finally {
             scene.close()
         }
-        return train to challenge
+        return challenge
     }
 
     @Test
     fun tapsBeforeTheChoicesAreFullyRisenDoNothing() {
-        assertEquals(0 to 0, tapBothButtons(0))
-        assertEquals(0 to 0, tapBothButtons(3500))
+        assertEquals(0, tapButtonTwice(0))
+        assertEquals(0, tapButtonTwice(3500))
     }
 
     @Test
-    fun tapsOnTheFinalFrameFireEachCallbackOnce() {
-        assertEquals(1 to 1, tapBothButtons(4000))
+    fun tapsOnTheFinalFrameFireOnEveryPartOfTheFullWidthButton() {
+        assertEquals(2, tapButtonTwice(4000))
     }
 }

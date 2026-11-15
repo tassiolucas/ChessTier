@@ -36,21 +36,14 @@ import app.chesstier.home.BadgeSlot
 import app.chesstier.home.HomeUiState
 import app.chesstier.home.LastGame
 import app.chesstier.home.LastGameOutcome
-import app.chesstier.journey.LESSONS_PER_FLOOR
 import app.chesstier.journey.OpponentBoards
 import app.chesstier.journey.Roster
 import app.chesstier.resources.Res
 import app.chesstier.resources.home_badges_count
 import app.chesstier.resources.home_badges_title
-import app.chesstier.resources.home_challenge
 import app.chesstier.resources.home_chapter_plate
-import app.chesstier.resources.home_continue_training
 import app.chesstier.resources.home_greeting_anonymous
 import app.chesstier.resources.home_greeting_named
-import app.chesstier.resources.home_in_progress_many
-import app.chesstier.resources.home_in_progress_none
-import app.chesstier.resources.home_in_progress_one
-import app.chesstier.resources.home_lesson_progress
 import app.chesstier.resources.home_menu
 import app.chesstier.resources.home_outcome_draw
 import app.chesstier.resources.home_outcome_loss
@@ -62,11 +55,13 @@ import app.chesstier.resources.home_review_last_vs_one
 import app.chesstier.resources.home_review_none
 import app.chesstier.resources.home_review_title
 import app.chesstier.resources.home_tier_elo
-import app.chesstier.resources.home_trainings_many
-import app.chesstier.resources.home_trainings_names
-import app.chesstier.resources.home_trainings_pair
+import app.chesstier.resources.home_hidden_name
+import app.chesstier.resources.home_hidden_portrait
+import app.chesstier.resources.home_stop_progress
+import app.chesstier.resources.home_trainings_subtitle
 import app.chesstier.resources.home_trainings_title
 import app.chesstier.ui.ChessTier
+import app.chesstier.trail.Trail
 import app.chesstier.ui.HAIRLINE_WIDTH
 import app.chesstier.ui.LineIcon
 import app.chesstier.ui.NightColors
@@ -74,8 +69,6 @@ import app.chesstier.ui.LineIconKind
 import app.chesstier.ui.hairline
 import app.chesstier.ui.kit.Badge
 import app.chesstier.ui.kit.BadgeState
-import app.chesstier.ui.kit.ButtonKind
-import app.chesstier.ui.kit.ChessButton
 import app.chesstier.ui.kit.dashedBorder
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -83,8 +76,7 @@ import org.jetbrains.compose.resources.stringResource
 /** Screen actions of Início. Kept apart from the state so the content stays free of navigation. `onMenu` has no destination until board #126. */
 class HomeHubActions(
     val onMenu: () -> Unit,
-    val onContinueTraining: () -> Unit,
-    val onChallenge: () -> Unit,
+    val onOpenTrail: () -> Unit,
     val onTrainings: () -> Unit,
     val onReviewGames: () -> Unit,
 )
@@ -94,8 +86,9 @@ class HomeHubActions(
 fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Modifier = Modifier) {
     val profile by facade.profile.collectAsState()
     val journey by facade.journey.collectAsState()
+    val trail by facade.trail.collectAsState()
     val games by facade.recentGames.collectAsState()
-    val state = remember(profile, journey, games) { HomeUiState.from(profile, journey, games.firstOrNull()) }
+    val state = remember(profile, journey, games, trail) { HomeUiState.from(profile, journey, games.firstOrNull(), trail) }
     HomeHubContent(state, actions, modifier)
 }
 
@@ -155,45 +148,35 @@ private fun greeting(name: String): AnnotatedString {
 @Composable
 private fun ChapterCard(state: HomeUiState, actions: HomeHubActions) {
     val colors = ChessTier.colors
-    val chapter = state.chapter
-    val opponent = chapter.opponent
-    Column(Modifier.fillMaxWidth().hairline(colors.ink)) {
+    val opponent = state.chapter.opponent
+    val openLabel = stringResource(Res.string.home_stop_progress, state.trailStop, Trail.STOPS)
+    Column(Modifier.fillMaxWidth().hairline(colors.ink).clickable(role = Role.Button, onClick = actions.onOpenTrail)) {
         Row(Modifier.background(colors.bubble).padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            // Pending #127: portrait art (pose "Perfil") is not in the repo yet: dashed placeholder with the character name.
+            // Pending #127: portrait art (pose "Perfil") is not in the repo yet: dashed placeholder; "?" while the character is unmet.
             Box(Modifier.size(width = 100.dp, height = 124.dp).dashedBorder(colors.ink), contentAlignment = Alignment.Center) {
-                Text(opponent.name, style = ChessTier.type.plate.copy(color = colors.ink))
+                val shown = if (state.chapterRevealed) opponent.name else stringResource(Res.string.home_hidden_portrait)
+                Text(shown, style = ChessTier.type.plate.copy(color = colors.ink))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     stringResource(Res.string.home_chapter_plate, opponent.floor, neighborhood(opponent.id).let { stringResource(it) }.uppercase()),
                     style = ChessTier.type.plate.copy(color = colors.support),
                 )
-                Text(opponent.name, style = ChessTier.type.speech.copy(fontSize = 34.sp, lineHeight = 38.sp, color = colors.ink))
-                Text(
-                    stringResource(Res.string.home_lesson_progress, stringResource(subject(opponent.id)), chapter.currentLesson, LESSONS_PER_FLOOR),
-                    style = ChessTier.type.speech.copy(fontSize = 16.sp, lineHeight = 22.sp, color = colors.ink),
-                )
+                val name = if (state.chapterRevealed) opponent.name else stringResource(Res.string.home_hidden_name)
+                Text(name, style = ChessTier.type.speech.copy(fontSize = 34.sp, lineHeight = 38.sp, color = colors.ink))
+                Text(openLabel, style = ChessTier.type.speech.copy(fontSize = 16.sp, lineHeight = 22.sp, color = colors.ink))
                 Box(Modifier.height(8.dp))
-                LessonSegments(chapter.lessonsDone)
+                StopSegments(state.trailDone)
             }
-        }
-        Row(Modifier.fillMaxWidth()) {
-            ChessButton(stringResource(Res.string.home_continue_training), ButtonKind.Primary, actions.onContinueTraining, Modifier.weight(1f).fillMaxWidth())
-            ChessButton(
-                stringResource(Res.string.home_challenge),
-                if (chapter.challengeOpen) ButtonKind.Secondary else ButtonKind.Locked,
-                actions.onChallenge,
-                Modifier.weight(1f).fillMaxWidth(),
-            )
         }
     }
 }
 
 @Composable
-private fun LessonSegments(done: Int) {
+private fun StopSegments(done: Int) {
     val colors = ChessTier.colors
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        repeat(LESSONS_PER_FLOOR) { i ->
+        repeat(Trail.STOPS) { i ->
             val segment = Modifier.weight(1f).height(14.dp)
             Box(if (i < done) segment.background(colors.ink) else segment.hairline(colors.ink, 1.dp))
         }
@@ -232,7 +215,7 @@ private fun LinkList(state: HomeUiState, actions: HomeHubActions) {
     val colors = ChessTier.colors
     Column {
         Box(Modifier.fillMaxWidth().height(HAIRLINE_WIDTH).background(colors.ink))
-        LinkRow(stringResource(Res.string.home_trainings_title), trainingsSubtitle(state), actions.onTrainings)
+        LinkRow(stringResource(Res.string.home_trainings_title), stringResource(Res.string.home_trainings_subtitle), actions.onTrainings)
         state.lastGame.let { last ->
             LinkRow(
                 stringResource(Res.string.home_review_title),
@@ -242,23 +225,6 @@ private fun LinkList(state: HomeUiState, actions: HomeHubActions) {
         }
         // Missions row stays hidden: there is no missions domain yet.
     }
-}
-
-@Composable
-private fun trainingsSubtitle(state: HomeUiState): String {
-    val names = state.trainings.opponentNames
-    val who = when (names.size) {
-        1 -> stringResource(Res.string.home_trainings_names, names[0])
-        2 -> stringResource(Res.string.home_trainings_pair, names[0], names[1])
-        else -> stringResource(Res.string.home_trainings_many, names.size)
-    }
-    val count = state.trainings.inProgress
-    val progress = when (count) {
-        0 -> stringResource(Res.string.home_in_progress_none)
-        1 -> stringResource(Res.string.home_in_progress_one)
-        else -> stringResource(Res.string.home_in_progress_many, count)
-    }
-    return "$who · $progress"
 }
 
 @Composable
@@ -299,4 +265,3 @@ private fun LinkRow(title: String, subtitle: String, onClick: (() -> Unit)?) {
 }
 
 private fun neighborhood(id: String): StringResource = OpponentTexts.neighborhood.getValue(id)
-private fun subject(id: String): StringResource = OpponentTexts.subject.getValue(id)

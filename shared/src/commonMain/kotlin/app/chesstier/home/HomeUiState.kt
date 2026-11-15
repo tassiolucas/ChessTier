@@ -8,6 +8,9 @@ import app.chesstier.journey.JourneyProgress
 import app.chesstier.journey.LESSONS_PER_FLOOR
 import app.chesstier.journey.Opponent
 import app.chesstier.journey.Roster
+import app.chesstier.trail.Trail
+import app.chesstier.trail.TrailProgress
+import app.chesstier.trail.opponentRevealed
 
 /** Chapter card: the opponent of the current floor and how far the training goes. */
 data class ChapterState(val opponent: Opponent, val lessonsDone: Int, val challengeOpen: Boolean) {
@@ -38,13 +41,18 @@ data class HomeUiState(
     val badges: List<BadgeSlot>,
     val trainings: TrainingsSummary,
     val lastGame: LastGame?,
+    /** Trail stop shown as "Parada n de 15" and how many are done. */
+    val trailStop: Int = 1,
+    val trailDone: Int = 0,
+    /** False while the chapter character is still "???". */
+    val chapterRevealed: Boolean = true,
 ) {
     /** "Tier" is the number of the current floor. */
     val tier: Int get() = chapter.opponent.floor
     val earnedCount: Int get() = badges.count { it is BadgeSlot.Earned }
 
     companion object {
-        fun from(profile: PlayerProfile, journey: JourneyProgress, lastGame: GameRecord?): HomeUiState {
+        fun from(profile: PlayerProfile, journey: JourneyProgress, lastGame: GameRecord?, trail: TrailProgress = TrailProgress()): HomeUiState {
             val floor = journey.currentFloor
             val opponent = checkNotNull(Roster.forFloor(floor)) { "no opponent for floor $floor" }
             val progress = journey.floor(floor)
@@ -55,6 +63,9 @@ data class HomeUiState(
                 badges = badgeSlots(journey),
                 trainings = trainingsSummary(journey),
                 lastGame = lastGame?.let(::lastGameOf),
+                trailStop = trail.completed.plus(1).coerceAtMost(Trail.STOPS),
+                trailDone = trail.completed,
+                chapterRevealed = opponentRevealed(opponent, progress ?: FloorProgress.Locked, trail),
             )
         }
 

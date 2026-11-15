@@ -24,7 +24,11 @@ import app.chesstier.journey.Roster
 import app.chesstier.navigation.Destination
 import app.chesstier.ui.badge.BadgeEarnedScreen
 import app.chesstier.ui.home.HomeHubActions
+import app.chesstier.trail.StopKind
+import app.chesstier.trail.Trail
+import app.chesstier.ui.trail.TrailPuzzleScreen
 import app.chesstier.ui.home.HomeHubScreen
+import app.chesstier.ui.trail.TrailContent
 import app.chesstier.ui.intro.IntroScreen
 import app.chesstier.ui.map.MapTab
 import app.chesstier.training.LessonKind
@@ -54,12 +58,6 @@ fun ChessTierApp(
     // Opponents whose intro already played this session (ids joined by ","): they reopen on the final frame.
     var seenIntros by rememberSaveable { mutableStateOf("") }
     val journey by facade.journey.collectAsState()
-    val openIntro: (String) -> Unit = { id ->
-        val beaten = Roster.byId(id)?.let { journey.floor(it.floor) } == FloorProgress.Won
-        val rematch = beaten || id in seenIntros.split(",")
-        seenIntros = (seenIntros.split(",") + id).filter { it.isNotBlank() }.distinct().joinToString(",")
-        stack = stack.push(Destination.Intro(id, rematch))
-    }
     val profile by facade.profile.collectAsState()
     val recentGames by facade.recentGames.collectAsState()
     val badgeEarned by facade.badgeEarned.collectAsState()
@@ -92,11 +90,7 @@ fun ChessTierApp(
                                 facade,
                                 HomeHubActions(
                                     onMenu = { },
-                                    onContinueTraining = { stack = stack.push(Destination.Training(currentOpponentId(journey))) },
-                                    onChallenge = {
-                                        facade.beginCurrentChallenge()
-                                        stack = stack.push(Destination.Match())
-                                    },
+                                    onOpenTrail = { stack = stack.push(Destination.Trail) },
                                     onTrainings = { stack = stack.selectTab(Destination.Trainings) },
                                     onReviewGames = {
                                         if (facade.openReview(recentGames.firstOrNull())) stack = stack.push(Destination.Match())
@@ -105,9 +99,32 @@ fun ChessTierApp(
                             )
                             Destination.Map -> MapTab(
                                 facade = facade,
-                                onTrain = openIntro,
-                                onChallenge = openIntro,
+                                onOpenTrail = { stack = stack.push(Destination.Trail) },
                             )
+                            Destination.Trail -> {
+                                val trailProgress by facade.trail.collectAsState()
+                                TrailContent(
+                                    Trail.SARAH, trailProgress,
+                                    onOpenStop = { stop ->
+                                        when (stop.kind) {
+                                            is StopKind.Puzzles -> stack = stack.push(Destination.TrailStop(stop.number))
+                                            else -> {
+                                                facade.beginTrailMatch(stop)
+                                                stack = stack.push(Destination.Match())
+                                            }
+                                        }
+                                    },
+                                    onBack = goBack,
+                                )
+                            }
+                            is Destination.TrailStop -> {
+                                val stop = Trail.SARAH.stops.getOrNull(destination.number - 1)
+                                if (stop == null) {
+                                    LaunchedEffect(Unit) { stack = stack.pop() }
+                                } else {
+                                    TrailPuzzleScreen(facade, Trail.SARAH, stop, onBack = goBack)
+                                }
+                            }
                             is Destination.Tab -> TabPlaceholder(destination)
                             is Destination.Match -> {
                                 // Every match belongs to a journey floor; its character coaches here.
@@ -137,7 +154,6 @@ fun ChessTierApp(
                                         IntroScreen(
                                             opponent = opponent,
                                             rematch = destination.rematch,
-                                            onTrain = { stack = stack.replaceTop(Destination.Training(opponent.id)) },
                                             onChallenge = {
                                                 // Marks the challenge so the match awards the insignia; leaving the match unplayed drops it.
                                                 facade.beginChallenge(opponent.floor)

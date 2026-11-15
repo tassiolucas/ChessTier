@@ -53,11 +53,6 @@ class IntroTimelineTest {
     }
 
     @Test
-    fun skippingAtAnyInstantLandsOnTheFinalFrame() {
-        for (t in 0L..4000L step 100) assertEquals(IntroState.Final, timeline.stateAt(t, skipped = true), "t=$t")
-    }
-
-    @Test
     fun rematchIsAlwaysTheFinalFrame() {
         assertEquals(IntroState.Final, IntroTimeline(rematch = true).stateAt(0))
     }
