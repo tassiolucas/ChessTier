@@ -1092,6 +1092,7 @@ class TrainingFacade(
     /** true enquanto o coach está falando em voz alta. */
     val speaking: StateFlow<Boolean> get() = speech.speaking
 
+    /** [aloud] false = só no balão do coach, sem TTS. */
     private fun say(text: String, priority: Int = SpeechPriority.NORMAL, aloud: Boolean = true) {
         if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
         _coachText.value = text
@@ -1403,6 +1404,7 @@ class TrainingFacade(
                 } else {
                     "Bom te ver de volta. Pronto para mais uma?"
                 },
+                aloud = false, // #265: the greeting is text only
             )
         }
         if (board.connectsOnInitialize) {
