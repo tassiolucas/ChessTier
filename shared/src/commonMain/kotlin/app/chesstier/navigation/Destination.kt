@@ -45,7 +45,7 @@ sealed interface Destination {
         }
     }
     /** Full-screen presentation video of a tutor, shown once on the first tap on her card (#283). */
-    data class IntroVideo(val tutorId: String) : FullScreen {
+    data class IntroVideo(val tutorId: String, val replay: Boolean = false) : FullScreen {
         init { require(tutorId.isNotBlank()) { "tutorId must not be blank" } }
         override val key = "intro-video:$tutorId"
     }

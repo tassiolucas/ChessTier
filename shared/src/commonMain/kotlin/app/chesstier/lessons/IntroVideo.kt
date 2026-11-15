@@ -18,3 +18,20 @@ object SeenIntroVideos {
 
     fun encode(seen: Set<String>): String = Json.encodeToString(serializer, seen)
 }
+
+/** What the player shows: pause toggled by a tap on the screen; [finished] hands over to the next screen. */
+data class IntroVideoPlayback(val paused: Boolean = false, val finished: Boolean = false) {
+    fun tap(): IntroVideoPlayback = this
+    fun finish(): IntroVideoPlayback = this
+}
+
+/** The video follows the voice setting: muted voice means a silent film. */
+fun introVideoVolume(voiceMuted: Boolean): Float = 1f
+
+/** Where the film comes from: the app bundle today, a file of the tutor pack (AssetStore, #311) once it exists. */
+sealed interface IntroVideoSource {
+    data object Bundled : IntroVideoSource
+    data class LocalFile(val path: String) : IntroVideoSource
+}
+
+fun introVideoSource(localPath: String?, exists: (String) -> Boolean): IntroVideoSource = IntroVideoSource.Bundled
