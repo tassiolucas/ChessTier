@@ -7,8 +7,8 @@ import kotlin.test.assertTrue
 /** The "Mapa" tab became "Aulas" (#276): same slot in the bar, and state saved by older versions still restores. */
 class LessonsTabTest {
     @Test
-    fun lessonsTabTakesTheSecondSlotOfTheBar() {
-        assertEquals(listOf("home", "lessons-map", "trainings", "badges"), Destination.tabs.map { it.key })
+    fun lessonsTabTakesTheThirdSlotOfTheBar() {
+        assertEquals(listOf("home", "free-play", "lessons-map", "academy", "collectibles"), Destination.tabs.map { it.key })
     }
 
     @Test
