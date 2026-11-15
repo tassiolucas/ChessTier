@@ -44,6 +44,7 @@ import app.chesstier.resources.intro_greeting_generic
 import app.chesstier.resources.intro_greeting_sarah
 import app.chesstier.resources.intro_portrait_placeholder
 import app.chesstier.resources.intro_challenge
+import app.chesstier.resources.intro_replay_video
 import app.chesstier.resources.intro_start_lessons
 import app.chesstier.resources.map_rematch
 import app.chesstier.ui.ChessTier
@@ -76,6 +77,7 @@ fun IntroScreen(
     onChallenge: () -> Unit,
     modifier: Modifier = Modifier,
     startsLessons: Boolean = false,
+    onReplayVideo: (() -> Unit)? = null,
     onPlateImpact: () -> Unit = {},
 ) {
     val timeline = remember(rematch) { IntroTimeline(rematch) }
@@ -98,6 +100,8 @@ fun IntroScreen(
         rematch = rematch,
         onChallenge = onChallenge,
         modifier = modifier,
+        startsLessons = startsLessons,
+        onReplayVideo = onReplayVideo,
     )
 }
 
@@ -112,6 +116,7 @@ fun IntroFrame(
     onChallenge: () -> Unit,
     modifier: Modifier = Modifier,
     startsLessons: Boolean = false,
+    onReplayVideo: (() -> Unit)? = null,
 ) {
     val colors = ChessTier.colors
     Column(modifier.fillMaxSize()) {
@@ -125,6 +130,12 @@ fun IntroFrame(
             Plate(opponent, state, Modifier.align(Alignment.TopStart))
         }
         Choice(opponent, rematch, startsLessons, state.choices, onChallenge)
+        if (startsLessons && onReplayVideo != null) {
+            ChessButton(
+                stringResource(Res.string.intro_replay_video), ButtonKind.Text, onReplayVideo,
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp).graphicsLayer { alpha = state.choices.eased() },
+            )
+        }
     }
 }
 

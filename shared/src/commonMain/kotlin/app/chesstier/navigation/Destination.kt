@@ -50,9 +50,9 @@ sealed interface Destination {
         }
     }
     /** Full-screen presentation video of a tutor, shown once on the first tap on her card (#283). */
-    data class IntroVideo(val tutorId: String) : FullScreen {
+    data class IntroVideo(val tutorId: String, val replay: Boolean = false) : FullScreen {
         init { require(tutorId.isNotBlank()) { "tutorId must not be blank" } }
-        override val key = "intro-video:$tutorId"
+        override val key = if (replay) "intro-video:$tutorId$REPLAY_SUFFIX" else "intro-video:$tutorId"
     }
 
     /** The 15 lessons of the current tutor (board 5b). */
@@ -93,6 +93,14 @@ sealed interface Destination {
             }
         }
 
+        private const val REPLAY_SUFFIX = ":replay"
+
+        private fun parseIntroVideo(key: String): IntroVideo? {
+            val replay = key.endsWith(REPLAY_SUFFIX)
+            val tutorId = key.removePrefix("intro-video:").removeSuffix(if (replay) REPLAY_SUFFIX else "")
+            return tutorId.takeIf { it.isNotBlank() }?.let { IntroVideo(it, replay) }
+        }
+
         private fun parseLesson(key: String): Lesson? {
             val parts = key.removePrefix("lesson:").split(":")
             if (parts.size != 2 || parts.any { it.isBlank() }) return null
@@ -109,7 +117,7 @@ sealed interface Destination {
             key.startsWith("intro:") -> parseIntro(key)
             key.startsWith("training:") -> key.removePrefix("training:").takeIf { it.isNotBlank() }?.let(::Training)
             key.startsWith("lesson:") -> parseLesson(key)
-            key.startsWith("intro-video:") -> key.removePrefix("intro-video:").takeIf { it.isNotBlank() }?.let(::IntroVideo)
+            key.startsWith("intro-video:") -> parseIntroVideo(key)
             key == "lessons" -> Lessons
             key == "badge-earned" -> BadgeEarned
             key == "tutor-lessons" || key == "trail" -> TutorLessons
