@@ -137,7 +137,6 @@ fun ChessTierApp(
                                         IntroScreen(
                                             opponent = opponent,
                                             rematch = destination.rematch,
-                                            onTrain = { stack = stack.replaceTop(Destination.Training(opponent.id)) },
                                             onChallenge = {
                                                 // Marks the challenge so the match awards the insignia; leaving the match unplayed drops it.
                                                 facade.beginChallenge(opponent.floor)
