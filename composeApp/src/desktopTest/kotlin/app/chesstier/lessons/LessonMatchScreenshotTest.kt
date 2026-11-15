@@ -17,7 +17,7 @@ class LessonMatchScreenshotTest {
     private val out = File("build/screenshots").apply { mkdirs() }
     private val density = 2.5f
     private val ui = TrailMatchUi(
-        name = "Zé do pipoca", elo = 125, kicker = "PARTIDA CURTA · RUA DOS GATOS",
+        name = "Quanto vale cada peça", elo = 125, kicker = "PARTIDA CURTA · RUA DOS GATOS",
         speech = "Parou no meu carrinho? Pegamos a partida no meio, você tá na frente, mas não relaxa.",
         turn = "SUA VEZ · BRANCAS", placement = "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R",
         theirClock = "10:00", yourClock = "10:00",

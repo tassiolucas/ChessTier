@@ -6,16 +6,16 @@ import app.chesstier.journey.Roster
 /** Difficulty dots of a stop in the design: 1 easy, 2 medium, 3 hard. */
 enum class LessonLevel { EASY, MEDIUM, HARD }
 
-/** Puzzle subjects of the Rua dos Gatos. [concept] is the bank theme; null while the bank has no such theme. */
+/** Puzzle subjects of floor 1. [concept] is the bank theme; null while the bank has no such theme (any puzzle is drawn). */
 enum class LessonTheme(val concept: Concept?) {
+    PIECE_LINES(null),
     KNIGHT_MOVES(null),
     LOOSE_PIECE(Concept.CAPTURES_HANGING),
-    CASTLING(null),
-    PROMOTION(null),
-    MATE_IN_ONE(Concept.CHECKMATE),
-    GIVE_CHECK(Concept.CHECK),
     PROTECT_PIECE(null),
     ESCAPE_CHECK(null),
+    MATE_IN_ONE(Concept.CHECKMATE),
+    BACK_RANK_MATE(Concept.CHECKMATE),
+    PROMOTION(null),
 }
 
 sealed interface LessonFormat {
@@ -48,29 +48,31 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
         private fun short(n: Int, name: String, level: LessonLevel, fen: String) = Lesson(n, name, level, LessonFormat.ShortGame(fen))
         private fun full(n: Int, name: String, level: LessonLevel) = Lesson(n, name, level, LessonFormat.FullGame)
 
-        /** Sarah (floor 1), board 5b. Names, themes and start positions are provisional design data. */
-        val SARAH: TutorLessons = run {
-            TutorLessons(
-                "sarah", "Rua dos Gatos", "Sarah",
-                listOf(
-                    puzzles(1, "Os pulos do gato no muro", LessonLevel.EASY, LessonTheme.KNIGHT_MOVES, 12),
-                    puzzles(2, "O peixe largado na feira", LessonLevel.EASY, LessonTheme.LOOSE_PIECE, 15),
-                    short(3, "Dona Cida, na janela", LessonLevel.EASY, "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5"),
-                    puzzles(4, "A casinha do gato", LessonLevel.EASY, LessonTheme.CASTLING, 10),
-                    short(5, "Zé do pipoca", LessonLevel.EASY, "rnbq1rk1/ppp1bppp/4pn2/3p4/2PP4/2N2N2/PP2PPPP/R1BQKB1R w KQ - 4 6"),
-                    puzzles(6, "O filhote que vira leão", LessonLevel.MEDIUM, LessonTheme.PROMOTION, 12),
-                    full(7, "Bia do skate", LessonLevel.MEDIUM),
-                    puzzles(8, "O bote certeiro", LessonLevel.MEDIUM, LessonTheme.MATE_IN_ONE, 15),
-                    short(9, "Seu Tião, o porteiro", LessonLevel.MEDIUM, "r2q1rk1/ppp2ppp/2n1bn2/3p4/3P4/2N1PN2/PP3PPP/R1BQ1RK1 w - - 0 9"),
-                    puzzles(10, "A escada do telhado", LessonLevel.MEDIUM, LessonTheme.GIVE_CHECK, 12),
-                    full(11, "Seu Nando, o padeiro", LessonLevel.HARD),
-                    short(12, "Lica, da banca de jornal", LessonLevel.HARD, "r1bq1rk1/pp2ppbp/2np1np1/8/3NP3/2N1BP2/PPPQ4/R3KB1R w KQ - 2 9"),
-                    puzzles(13, "O rato na parede", LessonLevel.HARD, LessonTheme.PROTECT_PIECE, 14),
-                    puzzles(14, "A janela aberta", LessonLevel.HARD, LessonTheme.ESCAPE_CHECK, 13),
-                    full(15, "Dona Neide, a síndica", LessonLevel.HARD),
-                ),
-            )
-        }
+        /** Sarah (floor 1): titles, kinds and themes of the curriculum; the built positions are plain rule/mate setups. */
+        val SARAH: TutorLessons = TutorLessons(
+            "sarah", "Rua dos Gatos", "Sarah",
+            listOf(
+                puzzles(1, "Como andam torre, bispo e dama", LessonLevel.EASY, LessonTheme.PIECE_LINES, 12),
+                puzzles(2, "Como andam cavalo, rei e peão", LessonLevel.EASY, LessonTheme.KNIGHT_MOVES, 15),
+                puzzles(3, "Pegue a peça sem defesa", LessonLevel.EASY, LessonTheme.LOOSE_PIECE, 10),
+                puzzles(4, "Proteja sua peça", LessonLevel.EASY, LessonTheme.PROTECT_PIECE, 12),
+                puzzles(5, "Saia do xeque", LessonLevel.EASY, LessonTheme.ESCAPE_CHECK, 15),
+                puzzles(6, "Mate em 1 com a dama", LessonLevel.MEDIUM, LessonTheme.MATE_IN_ONE, 12),
+                puzzles(7, "Mate na última fileira", LessonLevel.MEDIUM, LessonTheme.BACK_RANK_MATE, 14),
+                puzzles(8, "O peão vira dama", LessonLevel.MEDIUM, LessonTheme.PROMOTION, 13),
+                // Piece values: player a knight up in a quiet middlegame, so the good trade is on the board.
+                short(9, "Quanto vale cada peça", LessonLevel.MEDIUM, "r2q1rk1/ppp2ppp/2n1bn2/3p4/3P4/2N1PN2/PP3PPP/R1BQ1RK1 w - - 0 9"),
+                // Both kings still in the centre and castling rights intact: castle, then play on.
+                short(10, "Roque: o rei em segurança", LessonLevel.MEDIUM, "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5"),
+                // Queen up against a lone king: win without stalemating.
+                short(11, "Cuidado com o afogado", LessonLevel.HARD, "7k/8/5K2/8/8/8/8/6Q1 w - - 0 1"),
+                // Queen and king against king, kings far apart: the "box" method.
+                short(12, "Mate com dama e rei", LessonLevel.HARD, "8/8/8/8/3k4/8/8/K6Q w - - 0 1"),
+                full(13, "Abrir o jogo: centro e peças para fora", LessonLevel.HARD),
+                full(14, "Caça às peças soltas", LessonLevel.HARD),
+                full(15, "Termine com mate", LessonLevel.HARD),
+            ),
+        )
 
         /** Every tutor of the elevator; only Sarah has lessons so far. */
         val all: List<TutorLessons> = Roster.all.map { tutor ->

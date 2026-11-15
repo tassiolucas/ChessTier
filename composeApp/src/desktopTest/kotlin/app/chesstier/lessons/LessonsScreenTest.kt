@@ -49,7 +49,7 @@ class LessonsScreenTest {
         val scene = ImageComposeScene(width, (96 * density).toInt(), Density(density)) {
             ChessTierTheme(night = false) {
                 PaperBackground {
-                    TrailRow(5, "Zé do pipoca", "partida curta", LessonLevel.EASY, state, TrailRowKind.Game, "Jogar", { taps++ })
+                    TrailRow(5, "Quanto vale cada peça", "partida curta", LessonLevel.EASY, state, TrailRowKind.Game, "Jogar", { taps++ })
                 }
             }
         }

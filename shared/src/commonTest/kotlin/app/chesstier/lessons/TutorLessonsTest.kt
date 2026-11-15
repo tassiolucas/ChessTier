@@ -110,8 +110,8 @@ class TutorLessonsTest {
 
     @Test fun gameStopRejectsPuzzleMovesAndPuzzleStopRejectsGameCompletion() {
         assertNull(LessonProgress().completeStop(trail))
-        assertNull(LessonProgress(completed = 2).solvePosition(trail))
-        assertNotNull(LessonProgress(completed = 2).completeStop(trail))
+        assertNull(LessonProgress(completed = 8).solvePosition(trail))
+        assertNotNull(LessonProgress(completed = 8).completeStop(trail))
     }
 
     @Test fun bossOpensOnlyAfterAllFifteen() {
