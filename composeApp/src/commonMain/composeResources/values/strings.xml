@@ -266,7 +266,6 @@
     <string name="trail_sarah_stop_14">escape do xeque</string>
     <string name="trail_sarah_stop_15">partida completa · a última porta da rua</string>
     <string name="board_picker_title">Tabuleiro</string>
-    <string name="board_picker_provisional">provisório</string>
     <string name="board_picker_subtitle">Os 11 conjuntos comuns, usados nas trilhas, nos desafiantes e no treino livre. Nas partidas com personagem, o tabuleiro é sempre o dele.</string>
     <string name="board_picker_use">Usar %1$s</string>
     <string name="board_picker_selected">%1$s, selecionado</string>
