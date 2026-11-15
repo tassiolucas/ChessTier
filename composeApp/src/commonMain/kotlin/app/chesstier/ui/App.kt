@@ -262,6 +262,15 @@ fun ChessTierApp(
                                 destination.lessonId,
                                 onBack = { stack = stack.pop() },
                             )
+                            Destination.AcademyTactics -> FullScreenFrame(onBack = { stack = stack.pop() }) {
+                                app.chesstier.ui.academy.tactics.TacticsHubScreen(
+                                    facade,
+                                    onPlay = { stack = stack.push(Destination.AcademyTacticsPlay(it)) },
+                                )
+                            }
+                            is Destination.AcademyTacticsPlay -> FullScreenFrame(onBack = { stack = stack.pop() }) {
+                                app.chesstier.ui.academy.tactics.TacticsPlayScreen(facade, destination.mode, onBack = { stack = stack.pop() })
+                            }
                             Destination.Lessons -> FullScreenFrame(onBack = { stack = stack.pop() }) { LessonsScreen() }
                         }
                     }
