@@ -24,6 +24,7 @@ typealias AcademyAreaScreen = @Composable (itemId: String?, onBack: () -> Unit) 
  * An id with no entry opens "Em breve".
  */
 val academyAreaScreens: Map<AcademyAreaId, AcademyAreaScreen> = mapOf(
+    AcademyAreaId.MIDDLEGAME to { itemId, onBack -> MiddlegameRoute(itemId, onBack) },
     AcademyAreaId.ENDGAMES to { itemId, onBack -> app.chesstier.ui.academy.endgames.EndgamesRoute(itemId, onBack) },
 )
 

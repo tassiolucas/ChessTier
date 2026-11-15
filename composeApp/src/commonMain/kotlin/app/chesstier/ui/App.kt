@@ -171,13 +171,20 @@ fun ChessTierApp(
                                 val home = facade.academyCatalog.home(rating.estimatedRating, facade.academyStore)
                                 AcademyHomeScreen(
                                     home,
-                                    onOpenArea = { stack = stack.push(Destination.AcademyArea(it.key)) },
+                                    onOpenArea = { stack = stack.push(when (it) {
+                                        app.chesstier.academy.AcademyAreaId.OPENINGS -> Destination.OpeningsList
+                                        app.chesstier.academy.AcademyAreaId.TACTICS -> Destination.AcademyTactics
+                                        else -> Destination.AcademyArea(it.key)
+                                    }) },
                                     onContinue = { stack = stack.push(Destination.AcademyArea(it.areaKey, it.itemId)) },
                                 )
                             }
                             is Destination.AcademyArea -> {
                                 val endgamesEnv = androidx.compose.runtime.remember(facade) { app.chesstier.ui.academy.endgames.EndgamesEnvironment.default(facade.endgamesArea, facade.academyStore) }
-                                androidx.compose.runtime.CompositionLocalProvider(app.chesstier.ui.academy.endgames.LocalEndgamesEnvironment provides endgamesEnv) {
+                                androidx.compose.runtime.CompositionLocalProvider(
+                                    app.chesstier.ui.academy.endgames.LocalEndgamesEnvironment provides endgamesEnv,
+                                    app.chesstier.ui.academy.LocalMiddlegameProgress provides facade.middlegameProgress,
+                                ) {
                                     AcademyAreaRoute(destination.areaId, destination.itemId, onBack = goBack)
                                 }
                             }

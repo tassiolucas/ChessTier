@@ -151,6 +151,7 @@ class TrainingFacade(
     val openingReviews = app.chesstier.academy.openings.ReviewBook(boardStore)
 
     /** Academy tactics progress (#304): rating, solved puzzles, Woodpecker cycles. Same store as the board choice, own key. */
+    val middlegameProgress = app.chesstier.academy.middlegame.MiddlegameProgressStore(boardStore)
     val tacticsStore = app.chesstier.academy.tactics.TacticsStore(boardStore)
 
     /** Board that dresses the next or current match against [opponent]: the boss keeps its own, everyone else follows the choice. */

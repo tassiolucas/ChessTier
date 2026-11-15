@@ -1,0 +1,40 @@
+package app.chesstier.ui.academy
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import app.chesstier.academy.middlegame.MiddlegameCatalog
+import app.chesstier.academy.middlegame.MiddlegameProgressStore
+import app.chesstier.academy.middlegame.MiddlegameScreen
+import app.chesstier.academy.middlegame.MiddlegameLessonScreen
+import app.chesstier.ui.FullScreenFrame
+
+/** Progress store of the Meio de jogo area, provided by App (null only in isolated previews). */
+val LocalMiddlegameProgress = staticCompositionLocalOf<MiddlegameProgressStore?> { null }
+
+/**
+ * Entry of the Meio de jogo area: the four sections (6g); a section opens its first lesson not finished yet
+ * (or the first one), and finishing a lesson goes back to the sections. [itemId] reopens a lesson.
+ */
+@Composable
+fun MiddlegameRoute(itemId: String?, onBack: () -> Unit) {
+    val progress = LocalMiddlegameProgress.current ?: return
+    var lessonId by remember { mutableStateOf(itemId?.takeIf { id -> MiddlegameCatalog.lessons.any { it.id == id } }) }
+    var refresh by remember { mutableIntStateOf(0) }
+    val lesson = MiddlegameCatalog.lessons.firstOrNull { it.id == lessonId }
+    FullScreenFrame(onBack = { if (lesson != null) lessonId = null else onBack() }) {
+        if (lesson != null) {
+            MiddlegameLessonScreen(lesson, onFinished = { progress.markDone(lesson.id); refresh++; lessonId = null })
+        } else {
+            refresh.let { }
+            MiddlegameScreen(progress, onOpenSection = { section ->
+                val inSection = MiddlegameCatalog.bySection(section)
+                lessonId = (inSection.firstOrNull { !progress.isDone(it.id) } ?: inSection.firstOrNull())?.id
+            })
+        }
+    }
+}
