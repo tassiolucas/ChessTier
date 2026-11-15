@@ -35,6 +35,7 @@ object CoachPersonas {
     val Phael = CoachPersona("phael", "Phael", feminine = false, voice = CoachVoice(warmth = 0.70f, humor = 0.55f, strictness = 0.50f))
     /** Sarah (#259): só o banco de opinião e o texto no balão; ainda não é escolhível na UI. */
     val Sarah = CoachPersona("sarah", "Sarah", feminine = true, voice = CoachVoice(warmth = 0.75f, humor = 0.4f, strictness = 0.5f), opinionBank = true)
-    val all = listOf(Phael, Lia, Sarah)
-    fun byId(id: String?): CoachPersona = all.firstOrNull { it.id == id } ?: Lia
+    /** Coaches escolhíveis; a Sarah fica fora até ter retrato e escolha na UI. */
+    val all = listOf(Phael, Lia)
+    fun byId(id: String?): CoachPersona = (all + Sarah).firstOrNull { it.id == id } ?: Lia
 }
