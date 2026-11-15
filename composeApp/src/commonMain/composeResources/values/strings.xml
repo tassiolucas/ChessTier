@@ -214,6 +214,8 @@
     <string name="match_teach_blunders">Só erros graves</string>
     <string name="match_teach_never">Nunca</string>
     <string name="settings_coach_comments_title">Comentários do coach</string>
+    <string name="settings_coach_comments_auto">Automático</string>
+    <string name="settings_coach_comments_auto_desc">O coach comenta mais quando você erra mais e menos quando você joga bem.</string>
     <string name="settings_coach_comments_low">Pouco</string>
     <string name="settings_coach_comments_normal">Normal</string>
     <string name="settings_coach_comments_high">Muito</string>

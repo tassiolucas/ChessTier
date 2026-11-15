@@ -20,8 +20,15 @@ data class CoachPersona(
     val opinionBank: Boolean = false,
 ) {
     /** Se a fala dessa intenção vai para o TTS; as frases do banco de opinião são só texto no balão por enquanto (#259). */
-    fun speaksAloud(intent: app.chesstier.coach.director.Intent): Boolean = true
+    fun speaksAloud(intent: app.chesstier.coach.director.Intent): Boolean =
+        !(opinionBank && intent in OPINION_BANK_INTENTS)
 }
+
+private val OPINION_BANK_INTENTS = setOf(
+    app.chesstier.coach.director.Intent.OPINION, app.chesstier.coach.director.Intent.CORRECT_FIRST,
+    app.chesstier.coach.director.Intent.CORRECT_AGAIN, app.chesstier.coach.director.Intent.CORRECT_ACK,
+    app.chesstier.coach.director.Intent.HANGING,
+)
 
 object CoachPersonas {
     val Lia = CoachPersona("lia", "Lia", feminine = true, voice = CoachVoice(warmth = 0.75f, humor = 0.45f, strictness = 0.5f))

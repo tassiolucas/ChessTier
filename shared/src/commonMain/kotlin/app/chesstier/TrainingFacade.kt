@@ -176,7 +176,8 @@ class TrainingFacade(
         }
         val text = writeText(spec) ?: return null
         // Erro grave e momentos de ensino (prioridade alta do diretor) interrompem a fala de rotina (#8).
-        say(text, if (spec.priority >= HIGH_SPEECH_FROM) SpeechPriority.HIGH else SpeechPriority.NORMAL)
+        val aloud = CoachPersonas.byId(_profile.value.coachId).speaksAloud(spec.intent)
+        say(text, if (spec.priority >= HIGH_SPEECH_FROM) SpeechPriority.HIGH else SpeechPriority.NORMAL, aloud)
         return text
     }
 
@@ -624,11 +625,11 @@ class TrainingFacade(
     /** true enquanto o coach está falando em voz alta. */
     val speaking: StateFlow<Boolean> get() = speech.speaking
 
-    private fun say(text: String, priority: Int = SpeechPriority.NORMAL) {
+    private fun say(text: String, priority: Int = SpeechPriority.NORMAL, aloud: Boolean = true) {
         if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
         _coachText.value = text
         _coachFeed.value = (listOf(text) + _coachFeed.value).take(MAX_FEED)
-        speech.speak(text, priority)
+        if (aloud) speech.speak(text, priority)
     }
 
     /** Jeito de falar da personagem atual (velocidade e tom). */
@@ -917,6 +918,7 @@ class TrainingFacade(
         voicePack?.select(p.coachId)
         _knowledge.value = progress.getKnowledge()
         memory = buildMemory(progress.getStats())
+        newDirector()
         _recentGames.value = progress.recentGames(20)
         _journey.value = progress.getJourney()
         _lessonPositions.value = progress.getLessonPositions()

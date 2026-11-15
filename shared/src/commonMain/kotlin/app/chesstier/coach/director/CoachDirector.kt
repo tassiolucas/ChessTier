@@ -97,7 +97,8 @@ class CoachDirector(
     /** Frequência das falas (#241): escala a janela do porquê. */
     var frequency: CoachFrequency = CoachFrequency.NORMAL
     /** Frequência em vigor: a escolhida, ou, no automático, a que os erros recentes do jogador pedem (#259). */
-    val effectiveFrequency: CoachFrequency get() = frequency
+    private val auto = AutoFrequency()
+    val effectiveFrequency: CoachFrequency get() = if (frequency == CoachFrequency.AUTO) auto.level() else frequency
     private var lastWhyPly = -100
     /** Liga opinião, correção gradual e aviso de peça pendurada (#241): só para coach cujo banco tem essas frases. */
     var opinions: Boolean = false
@@ -126,6 +127,7 @@ class CoachDirector(
         playerMoves = 0
         lastOpinionMove = 0
         correction.reset()
+        auto.reset()
         lastSpoken = null
         spokenSinceName = 0
         openingNamed = null
@@ -182,13 +184,14 @@ class CoachDirector(
     private fun playerMove(i: MoveInsight, analysed: Boolean): UtteranceSpec? {
         val ply = i.ply
         playerMoves++
-        val correct = if (opinions) correction.onMove(playerMoves, i, allowRepeat = frequency != CoachFrequency.FEW) else null
+        val correct = if (opinions) correction.onMove(playerMoves, i, allowRepeat = effectiveFrequency != CoachFrequency.FEW) else null
         i.concepts.firstOrNull { it.concept == Concept.CHECKMATE }?.let {
             return spec(Intent.PRAISE, i, it, Tone.WARM, 100)
         }
         // Peça solta conta como grave, seja qual for a qualidade.
         val hangs = i.concepts.any { it.concept == Concept.HANGS_PIECE }
         val isBad = hangs || i.quality == MoveQuality.BLUNDER || i.quality == MoveQuality.MISTAKE
+        auto.record(isBad)
         val badFocus = if (isBad) i.concepts.firstOrNull { it.concept == Concept.HANGS_PIECE } ?: i.missed.firstOrNull() else null
         // Erro recorrente presente no lance (mesmo que o motor ache o lance bom): lembra antes do ensino, uma vez por partida e conceito.
         val carried = (listOfNotNull(badFocus) + i.concepts).firstOrNull { it.concept in memory.recurring }
@@ -235,7 +238,7 @@ class CoachDirector(
         // O porquê do lance (#83) ocupa o lugar da explicação do conceito: diz o que o lance faz, não só como se chama.
         reasonsSpec(i, explainable(i), 55)?.let { return it }
         // Opinião sobre a intenção e a qualidade do lance, a cada ~3 lances (#241); só quando o porquê não fala neste lance.
-        if (opinions && carried == null && playerMoves - lastOpinionMove >= 3 * frequency.percent / 100) {
+        if (opinions && carried == null && playerMoves - lastOpinionMove >= 3 * effectiveFrequency.percent / 100) {
             lastOpinionMove = playerMoves
             val (key, hit) = Opinion.pick(i)
             return spec(Intent.OPINION, i, hit, if (i.quality in Opinion.GOOD) Tone.WARM else Tone.NEUTRAL, 58).copy(detail = key)
@@ -298,7 +301,7 @@ class CoachDirector(
         // Ameaça do adversário sempre fala; o resto respeita a janela do modo e não repete a razão da fala anterior (#183).
         val opponentThreat = !i.isPlayer && first is app.chesstier.coach.explain.MoveExplanation.Threatens
         if (!opponentThreat) {
-            if (i.ply - lastWhyPly < teachMode.whyWindowPlies * frequency.percent / 100 || first::class == lastWhyKind) return null
+            if (i.ply - lastWhyPly < teachMode.whyWindowPlies * effectiveFrequency.percent / 100 || first::class == lastWhyKind) return null
             lastWhyPly = i.ply
             lastWhyKind = first::class
         }
