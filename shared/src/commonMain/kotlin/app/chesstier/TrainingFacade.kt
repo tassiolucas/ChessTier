@@ -7,6 +7,7 @@ import app.chesstier.analysis.MoveAnalysis
 import app.chesstier.analysis.platformAnalysisEngine
 import app.chesstier.badge.BadgeEvent
 import app.chesstier.badge.BadgePolicy
+import app.chesstier.badge.ConceptCatalog
 import app.chesstier.insight.InsightBuilder
 import app.chesstier.journey.AdaptiveStrength
 import app.chesstier.journey.Opponent
@@ -67,6 +68,7 @@ import app.chesstier.chess.differingSquares
 import app.chesstier.chess.squaresToArrange
 import app.chesstier.chess.nearestStartingPlacement
 import app.chesstier.game.GameEvent
+import app.chesstier.game.ClockPolicy
 import app.chesstier.game.GameLoop
 import app.chesstier.game.GameOutcome
 import app.chesstier.game.GamePhase
@@ -126,6 +128,8 @@ class TrainingFacade(
     /** Banco carregado em segundo plano pelo app (#66); enquanto não termina vale [puzzleBank]. */
     private val puzzleBankLoader: app.chesstier.puzzle.PuzzleBankLoader? = null,
     private val time: app.chesstier.platform.TimeSource = app.chesstier.platform.SystemTimeSource,
+    /** Where lessons come from; tests inject their own. */
+    private val lessons: (String) -> app.chesstier.lesson.Lesson? = app.chesstier.lesson.LessonLibrary::find,
 ) {
     private var director = CoachDirector(CoachPersonas.Lia.voice, random = random)
 
@@ -390,21 +394,27 @@ class TrainingFacade(
 
     private fun currentPuzzleBank() = puzzleBankLoader?.bank ?: puzzleBank
 
+    private fun puzzleRunOf(
+        session: app.chesstier.puzzle.PuzzleSession,
+        reply: app.chesstier.chess.Move? = null,
+        hint: app.chesstier.puzzle.PuzzleHint? = null,
+    ) = PuzzleRun(
+        puzzleId = session.puzzle.id,
+        fen = session.fen(),
+        concepts = session.puzzle.concepts,
+        reply = reply,
+        mistakes = session.mistakes,
+        hintsUsed = session.hintsUsed,
+        hint = hint,
+        solved = session.isSolved,
+    )
+
     private fun publishPuzzle(
         session: app.chesstier.puzzle.PuzzleSession,
         reply: app.chesstier.chess.Move? = null,
         hint: app.chesstier.puzzle.PuzzleHint? = null,
     ) {
-        _puzzleRun.value = PuzzleRun(
-            puzzleId = session.puzzle.id,
-            fen = session.fen(),
-            concepts = session.puzzle.concepts,
-            reply = reply,
-            mistakes = session.mistakes,
-            hintsUsed = session.hintsUsed,
-            hint = hint,
-            solved = session.isSolved,
-        )
+        _puzzleRun.value = puzzleRunOf(session, reply, hint)
     }
 
     /**
@@ -465,6 +475,131 @@ class TrainingFacade(
         runCatching { progress.savePuzzleTraining(after) }.onFailure { logError("Falha ao salvar o treino de puzzles", it) }
     }
 
+    /** Lesson being played (training mode, never during a game); null = none. */
+    data class LessonState(
+        val lessonId: String,
+        val title: String,
+        val stepIndex: Int,
+        val stepCount: Int,
+        val step: app.chesstier.lesson.LessonStep?,
+        /** Hint for the wrong answer just given on an ask step; null = none yet. */
+        val hint: String?,
+        /** True once all hints were used: the expected move is now on screen. */
+        val revealed: Boolean,
+        val finished: Boolean,
+    )
+
+    private val _lesson = MutableStateFlow<LessonState?>(null)
+    val lesson: StateFlow<LessonState?> = _lesson
+
+    private val _lessonPuzzle = MutableStateFlow<PuzzleRun?>(null)
+
+    /** Puzzle of the current practice step; null when the step is not a practice. */
+    val lessonPuzzle: StateFlow<PuzzleRun?> = _lessonPuzzle
+
+    private var lessonRunner: app.chesstier.lesson.LessonRunner? = null
+    private var lessonPractice: app.chesstier.lesson.LessonPractice? = null
+
+    /** Starts lesson [id]. false = unknown id or a game is on. Lesson calls come from one caller (the screen or board). */
+    suspend fun startLesson(id: String): Boolean {
+        if (_gameActive.value) return false
+        val lesson = lessons(id) ?: return false
+        lessonRunner = app.chesstier.lesson.LessonRunner.start(lesson)
+        lessonPractice = null
+        settleLesson()
+        return true
+    }
+
+    /** Moves past an explain, show or practice step; an ask step waits for [lessonMove]. */
+    suspend fun lessonNext() {
+        val runner = lessonRunner?.takeIf { !it.finished } ?: return
+        lessonRunner = runner.next()
+        settleLesson()
+    }
+
+    /** The player's answer on an ask step (screen or board, as UCI); null = not on an ask step. */
+    suspend fun lessonMove(uci: String): app.chesstier.lesson.AskResult? {
+        val runner = lessonRunner ?: return null
+        if (runner.step !is app.chesstier.lesson.LessonStep.Ask) return null
+        val (next, result) = runner.answer(uci)
+        lessonRunner = next
+        settleLesson(result as? app.chesstier.lesson.AskResult.Wrong)
+        return result
+    }
+
+    /** A move on the practice puzzle; null = not on a practice step. Solving it records rating and review. */
+    suspend fun lessonPuzzleMove(uci: String): app.chesstier.puzzle.PuzzleAttempt? {
+        val practice = lessonPractice ?: return null
+        val session = practice.session ?: return null
+        val move = app.chesstier.chess.Move.fromUci(uci) ?: return app.chesstier.puzzle.PuzzleAttempt.Illegal
+        val attempt = practice.attempt(move)
+        val correct = attempt as? app.chesstier.puzzle.PuzzleAttempt.Correct
+        _lessonPuzzle.value = puzzleRunOf(session, reply = correct?.reply, hint = if (correct == null) _lessonPuzzle.value?.hint else null)
+        if (correct?.solved == true) {
+            recordPuzzleResult(session, solved = true)
+            practice.advance()
+            if (practice.finished) leavePractice() else _lessonPuzzle.value = practice.session?.let { puzzleRunOf(it) }
+            settleLesson()
+        }
+        return attempt
+    }
+
+    /** Next step of help on the practice puzzle; null = not on a practice step or nothing left to show. */
+    fun lessonPuzzleHint(): app.chesstier.puzzle.PuzzleHint? {
+        val session = lessonPractice?.session ?: return null
+        val hint = session.hint() ?: return null
+        _lessonPuzzle.value = puzzleRunOf(session, hint = hint)
+        return hint
+    }
+
+    /** Leaves the lesson; an unfinished one marks nothing. */
+    fun endLesson() {
+        lessonRunner = null
+        lessonPractice = null
+        _lessonPuzzle.value = null
+        _lesson.value = null
+    }
+
+    private fun leavePractice() {
+        lessonRunner = lessonRunner?.next()
+        lessonPractice = null
+        _lessonPuzzle.value = null
+    }
+
+    /** Brings practice, completion and the published state in line with the runner after any change. */
+    private suspend fun settleLesson(wrong: app.chesstier.lesson.AskResult.Wrong? = null) {
+        val runner = lessonRunner ?: return
+        if (runner.step is app.chesstier.lesson.LessonStep.Practice && lessonPractice == null) {
+            val training = _puzzleTraining.value
+            val practice = runner.practice(currentPuzzleBank(), training.rating, training.solved)
+            if (practice == null || practice.finished) {
+                leavePractice() // no puzzle of the theme in the bank (yet): the lesson does not wait for it
+            } else {
+                lessonPractice = practice
+                _lessonPuzzle.value = practice.session?.let { puzzleRunOf(it) }
+            }
+        }
+        val current = lessonRunner ?: return
+        if (current.finished) completeLesson(current)
+        _lesson.value = LessonState(
+            lessonId = current.lesson.id,
+            title = current.lesson.title,
+            stepIndex = current.stepIndex,
+            stepCount = current.lesson.steps.size,
+            step = current.step,
+            hint = wrong?.hint,
+            revealed = wrong?.revealed == true,
+            finished = current.finished,
+        )
+    }
+
+    private suspend fun completeLesson(runner: app.chesstier.lesson.LessonRunner) {
+        val book = runner.complete(_knowledge.value, isoTimestamp())
+        if (book == _knowledge.value) return
+        _knowledge.value = book
+        runCatching { progress.saveKnowledge(book) }.onFailure { logError("Falha ao salvar o conhecimento da aula", it) }
+    }
+
     /** Nome do motor de análise em uso (para log/diagnóstico). */
     val analysisEngineName: String get() = analysis.engineName
 
@@ -472,13 +607,21 @@ class TrainingFacade(
 
     /** Time left for [side] in the current game, or null when there is no game loop. Read-only, for the match clocks. */
     fun remainingMs(side: PlayerColor): Long? = loop?.remainingMs(side)
+
+    /** Ends the game on time the moment a clock runs out, without waiting for a move. Called on every clock tick. */
+    suspend fun checkFlag(): Boolean = loop?.checkFlag() ?: false
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    private val badgeThrottle = app.chesstier.badge.BadgeThrottle()
 
     private suspend fun awardBadge(insight: MoveInsight) {
         val hit = BadgePolicy.pick(insight) ?: return
         runCatching {
             val total = progress.recordConceptUse(hit.concept.id)
-            (badges as MutableSharedFlow).emit(BadgeEvent(hit.concept.id, insight.to, firstTime = total <= 1, ply = insight.ply))
+            val firstTime = total <= 1
+            if (!ConceptCatalog.isRoutine(hit.concept) || badgeThrottle.allow(insight.ply, firstTime)) {
+                (badges as MutableSharedFlow).emit(BadgeEvent(hit.concept.id, insight.to, firstTime = firstTime, ply = insight.ply))
+            }
         }.onFailure { logError("Falha ao registrar o selo", it) }
     }
 
@@ -768,6 +911,9 @@ class TrainingFacade(
     /** true = coach sem voz (preferência salva no perfil). */
     val voiceMuted: StateFlow<Boolean> get() = speech.muted
 
+    /** false se o aparelho não tem voz pt-BR (nem pacote de voz): o menu avisa em vez de dizer "Voz ligada". */
+    val voiceAvailable: Boolean get() = speech.available
+
     /** true enquanto o coach está falando em voz alta. */
     val speaking: StateFlow<Boolean> get() = speech.speaking
 
@@ -931,7 +1077,9 @@ class TrainingFacade(
             screenBoard.connect()
             screenBoard.clearLeds()
         }
-        val gl = GameLoop(target, engine, color, opponentName = session.opponentName)
+        currentOpponentId = session.opponentId?.takeIf { app.chesstier.journey.Roster.byId(it) != null }
+        val floor = currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.floor }
+        val gl = GameLoop(target, engine, color, opponentName = session.opponentName, timeControl = ClockPolicy.timeControlFor(floor))
         gl.onEvent { event -> handleEvent(event, gl, color) }
         gl.beforeEngineReply = { moves -> gateEngineReply(gl, moves) }
         loop = gl
@@ -1048,6 +1196,7 @@ class TrainingFacade(
                     savedAt = currentTimeMillis(),
                     clockWhiteMs = snap.whiteMs,
                     clockBlackMs = snap.blackMs,
+                    opponentId = currentOpponentId,
                 ),
             )
         }.onFailure { logError("Falha ao salvar a sessão", it) }
@@ -1176,6 +1325,7 @@ class TrainingFacade(
         pendingBoardSwitch = false
         _gameOver.value = null
         presentedThisGame.clear()
+        badgeThrottle.reset()
         _review.value = null
         _userColor.value = userColor
         _highlight.value = null
@@ -1227,7 +1377,10 @@ class TrainingFacade(
         if (_screenMode.value && !simulatorOnly) {
             say("O tabuleiro não está conectado, então vamos jogar na tela: toque na peça e depois na casa.")
         }
-        loop = GameLoop(activeBoard, engine, userColor, opponentName = opponentName).also { gl ->
+        loop = GameLoop(
+            activeBoard, engine, userColor, opponentName = opponentName,
+            timeControl = ClockPolicy.timeControlFor(currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.floor }),
+        ).also { gl ->
             gl.onEvent { event -> handleEvent(event, gl, userColor) }
             gl.beforeEngineReply = { moves -> applyAdaptiveStrength(); gateEngineReply(gl, moves) }
             gl.start()
