@@ -77,8 +77,6 @@ fun ChessTierApp(
         if (stack.current is Destination.Match) facade.leaveMatch()
         stack = stack.pop()
     }
-    // Trail stop waiting for the first board choice (0 = none).
-    var pendingStop by rememberSaveable { mutableStateOf(0) }
     val enterStop: (TrailStop) -> Unit = { stop ->
         when (stop.kind) {
             is StopKind.Puzzles -> stack = stack.push(Destination.TrailStop(stop.number))
@@ -124,8 +122,7 @@ fun ChessTierApp(
                                     onOpenStop = { stop ->
                                         if (facade.boardPreference.needsFirstChoice) {
                                             // First "Jogar" of the story mode: choose the board, then enter the stop.
-                                            pendingStop = stop.number
-                                            stack = stack.push(Destination.BoardPicker)
+                                            stack = stack.push(Destination.FirstBoardChoice(stop.number))
                                         } else {
                                             enterStop(stop)
                                         }
@@ -180,11 +177,15 @@ fun ChessTierApp(
                             )
                             Destination.BoardPicker -> BoardPickerRoute(
                                 facade.boardPreference,
-                                onBack = { pendingStop = 0; goBack() },
+                                onBack = goBack,
+                                onDone = { stack = stack.pop() },
+                            )
+                            is Destination.FirstBoardChoice -> BoardPickerRoute(
+                                facade.boardPreference,
+                                onBack = goBack,
                                 onDone = {
                                     stack = stack.pop()
-                                    Trail.SARAH.stops.getOrNull(pendingStop - 1)?.let { enterStop(it) }
-                                    pendingStop = 0
+                                    Trail.SARAH.stops.getOrNull(destination.stop - 1)?.let { enterStop(it) }
                                 },
                             )
                             is Destination.Intro -> {

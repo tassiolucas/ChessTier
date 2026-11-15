@@ -55,6 +55,12 @@ sealed interface Destination {
     /** Free match preparation (#269): engine, Elo, colour, board and clock. */
     data object FreeSetup : FullScreen { override val key = "free-setup" }
 
+    /** Board picker of the first "Jogar" on trail stop [stop]; confirming enters it. The stop lives in the stack, so any back drops it. */
+    data class FirstBoardChoice(val stop: Int) : FullScreen {
+        init { require(stop > 0) { "stop number must be positive" } }
+        override val key = "first-board-choice:$stop"
+    }
+
     /** Conquest screen shown after the first win of a floor challenge; its state lives in the facade. */
     data object BadgeEarned : FullScreen { override val key = "badge-earned" }
 
@@ -89,6 +95,8 @@ sealed interface Destination {
             key == "trail" -> Trail
             key == "board-picker" -> BoardPicker
             key == "free-setup" -> FreeSetup
+
+            key.startsWith("first-board-choice:") -> key.removePrefix("first-board-choice:").toIntOrNull()?.takeIf { it > 0 }?.let(::FirstBoardChoice)
             key.startsWith("trail-stop:") -> key.removePrefix("trail-stop:").toIntOrNull()?.takeIf { it > 0 }?.let(::TrailStop)
             else -> tabs.firstOrNull { it.key == key }
         }
