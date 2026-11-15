@@ -51,7 +51,7 @@ class MapScreenTest {
 
     private fun shoot(name: String, night: Boolean, journey: JourneyProgress): ByteArray {
         val scene = ImageComposeScene(width = (412 * density).toInt(), height = (800 * density).toInt(), density = Density(density)) {
-            ChessTierTheme(night = night) { PaperBackground { MapScreen(journey, onOpenTrail = {}) } }
+            ChessTierTheme(night = night) { PaperBackground { MapScreen(journey, onOpenLessons = {}) } }
         }
         val bytes = settle(scene)
         scene.close()
@@ -118,7 +118,7 @@ class MapScreenTest {
     }
 
     @Test
-    fun trailRunsUpToTheHeaderRule() {
+    fun lessonsRunUpToTheHeaderRule() {
         var list: LazyListState? = null
         var toTop by mutableStateOf(false)
         val scene = ImageComposeScene(width = (412 * density).toInt(), height = (800 * density).toInt(), density = Density(density)) {

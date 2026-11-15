@@ -54,7 +54,7 @@ import app.chesstier.resources.map_beaten_lead
 import app.chesstier.resources.map_elo_band
 import app.chesstier.resources.map_here_lessons
 import app.chesstier.resources.map_hidden_caption
-import app.chesstier.resources.map_trail_link
+import app.chesstier.resources.map_lesson_link
 import app.chesstier.resources.map_plate
 import app.chesstier.resources.map_stop_beaten
 import app.chesstier.resources.map_stop_caption
@@ -94,7 +94,7 @@ internal fun insigniaColor(opponent: Opponent, night: Boolean): Color =
 @Composable
 fun MapScreen(
     journey: JourneyProgress,
-    onOpenTrail: () -> Unit,
+    onOpenLessons: () -> Unit,
     modifier: Modifier = Modifier,
     onListState: (LazyListState) -> Unit = {},
     trail: LessonProgress = LessonProgress(),
@@ -115,7 +115,7 @@ fun MapScreen(
                     expanded = stop.floor == state.selected.floor,
                     onTap = { selectedFloor = state.select(stop.floor).selectedFloor },
                     trail = trail,
-                    onOpenTrail = onOpenTrail,
+                    onOpenLessons = onOpenLessons,
                 )
             }
         }
@@ -140,7 +140,7 @@ private fun StopRow(
     expanded: Boolean,
     onTap: () -> Unit,
     trail: LessonProgress,
-    onOpenTrail: () -> Unit,
+    onOpenLessons: () -> Unit,
 ) {
     val colors = ChessTier.colors
     val neighborhood = opponentString("opponent_${stop.opponent.id}_neighborhood")
@@ -163,7 +163,7 @@ private fun StopRow(
         }
         Column(Modifier.weight(1f).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp)) {
             StopHeader(stop, neighborhood, tap)
-            if (expanded) StopCard(stop, trail, onOpenTrail)
+            if (expanded) StopCard(stop, trail, onOpenLessons)
         }
     }
 }
@@ -197,16 +197,16 @@ private fun StopHeader(stop: MapStopUi, neighborhood: String, tap: Modifier) {
 
 /** Whole card opens the trail. Only floor one has a trail so far; other open floors show just their header. */
 @Composable
-private fun StopCard(stop: MapStopUi, trail: LessonProgress, onOpenTrail: () -> Unit) {
+private fun StopCard(stop: MapStopUi, trail: LessonProgress, onOpenLessons: () -> Unit) {
     if (stop.actions == null || stop.floor != 1) return
     val colors = ChessTier.colors
     val message = AnnotatedString(
         stringResource(if (stop.progress == FloorProgress.Won) Res.string.map_beaten_lead else Res.string.map_here_lessons, stop.opponent.name),
     )
-    val link = stringResource(Res.string.map_trail_link, (trail.completed + 1).coerceAtMost(TutorLessons.STOPS), TutorLessons.STOPS)
+    val link = stringResource(Res.string.map_lesson_link, (trail.completed + 1).coerceAtMost(TutorLessons.STOPS), TutorLessons.STOPS)
     Column(
         Modifier.padding(top = 12.dp).fillMaxWidth().hairline(colors.ink).background(colors.bubble)
-            .clickable(role = Role.Button, onClick = onOpenTrail),
+            .clickable(role = Role.Button, onClick = onOpenLessons),
     ) {
         Text(message, style = ChessTier.type.speech, color = colors.ink, modifier = Modifier.padding(16.dp))
         Box(Modifier.fillMaxWidth().height(HAIRLINE_WIDTH).background(colors.ink))
@@ -234,8 +234,8 @@ internal fun opponentString(key: String): String =
 
 /** Shows the map for the facade's journey; the screen is rebuilt when the journey loads so it starts scrolled to the current floor. */
 @Composable
-fun MapTab(facade: app.chesstier.TrainingFacade, onOpenTrail: () -> Unit) {
+fun MapTab(facade: app.chesstier.TrainingFacade, onOpenLessons: () -> Unit) {
     val journey by facade.journey.collectAsState()
     val trail by facade.trail.collectAsState()
-    key(journey, trail) { MapScreen(journey, onOpenTrail, trail = trail) }
+    key(journey, trail) { MapScreen(journey, onOpenLessons, trail = trail) }
 }

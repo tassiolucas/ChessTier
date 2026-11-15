@@ -79,7 +79,7 @@ import org.jetbrains.compose.resources.stringResource
 /** Screen actions of Início. Kept apart from the state so the content stays free of navigation. `onMenu` has no destination until board #126. */
 class HomeHubActions(
     val onMenu: () -> Unit,
-    val onOpenTrail: () -> Unit,
+    val onOpenLessons: () -> Unit,
     val onTrainings: () -> Unit,
     val onReviewGames: () -> Unit,
     val onFreeMatch: () -> Unit = {},
@@ -154,7 +154,7 @@ private fun ChapterCard(state: HomeUiState, actions: HomeHubActions) {
     val colors = ChessTier.colors
     val opponent = state.chapter.opponent
     val openLabel = stringResource(Res.string.home_stop_progress, state.trailStop, TutorLessons.STOPS)
-    Column(Modifier.fillMaxWidth().hairline(colors.ink).clickable(role = Role.Button, onClick = actions.onOpenTrail)) {
+    Column(Modifier.fillMaxWidth().hairline(colors.ink).clickable(role = Role.Button, onClick = actions.onOpenLessons)) {
         Row(Modifier.background(colors.bubble).padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             // Pending #127: portrait art (pose "Perfil") is not in the repo yet: dashed placeholder; "?" while the character is unmet.
             Box(Modifier.size(width = 100.dp, height = 124.dp).dashedBorder(colors.ink), contentAlignment = Alignment.Center) {

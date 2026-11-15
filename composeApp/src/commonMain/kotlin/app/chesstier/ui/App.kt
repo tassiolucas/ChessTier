@@ -105,7 +105,7 @@ fun ChessTierApp(
                                 facade,
                                 HomeHubActions(
                                     onMenu = { },
-                                    onOpenTrail = { stack = stack.push(Destination.TutorLessons) },
+                                    onOpenLessons = { stack = stack.push(Destination.TutorLessons) },
                                     onTrainings = { stack = stack.selectTab(Destination.Trainings) },
                                     onFreeMatch = { stack = stack.push(Destination.FreeSetup) },
                                     onReviewGames = {
@@ -115,7 +115,7 @@ fun ChessTierApp(
                             )
                             Destination.Map -> MapTab(
                                 facade = facade,
-                                onOpenTrail = { stack = stack.push(Destination.TutorLessons) },
+                                onOpenLessons = { stack = stack.push(Destination.TutorLessons) },
                             )
                             Destination.TutorLessons -> {
                                 val trailProgress by facade.trail.collectAsState()

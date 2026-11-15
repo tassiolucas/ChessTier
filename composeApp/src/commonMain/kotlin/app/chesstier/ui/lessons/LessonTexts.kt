@@ -8,11 +8,11 @@ import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.stringResource
 
 private val sarahStops: List<StringResource> = listOf(
-    Res.string.trail_sarah_stop_1, Res.string.trail_sarah_stop_2, Res.string.trail_sarah_stop_3,
-    Res.string.trail_sarah_stop_4, Res.string.trail_sarah_stop_5, Res.string.trail_sarah_stop_6,
-    Res.string.trail_sarah_stop_7, Res.string.trail_sarah_stop_8, Res.string.trail_sarah_stop_9,
-    Res.string.trail_sarah_stop_10, Res.string.trail_sarah_stop_11, Res.string.trail_sarah_stop_12,
-    Res.string.trail_sarah_stop_13, Res.string.trail_sarah_stop_14, Res.string.trail_sarah_stop_15,
+    Res.string.lesson_sarah_stop_1, Res.string.lesson_sarah_stop_2, Res.string.lesson_sarah_stop_3,
+    Res.string.lesson_sarah_stop_4, Res.string.lesson_sarah_stop_5, Res.string.lesson_sarah_stop_6,
+    Res.string.lesson_sarah_stop_7, Res.string.lesson_sarah_stop_8, Res.string.lesson_sarah_stop_9,
+    Res.string.lesson_sarah_stop_10, Res.string.lesson_sarah_stop_11, Res.string.lesson_sarah_stop_12,
+    Res.string.lesson_sarah_stop_13, Res.string.lesson_sarah_stop_14, Res.string.lesson_sarah_stop_15,
 )
 
 /** Hint line of a stop of the Rua dos Gatos (provisional design copy, one string per stop). */
@@ -23,7 +23,7 @@ fun sarahStopHint(stop: Lesson): StringResource = sarahStops[stop.number - 1]
 fun stopSubtitle(stop: Lesson): String {
     val hint = stringResource(sarahStopHint(stop))
     return when (val kind = stop.kind) {
-        is LessonFormat.Puzzles -> stringResource(Res.string.trail_puzzle_subtitle, kind.positions, hint)
+        is LessonFormat.Puzzles -> stringResource(Res.string.lesson_puzzle_subtitle, kind.positions, hint)
         is LessonFormat.ShortGame, LessonFormat.FullGame -> hint
     }
 }

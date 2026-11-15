@@ -4,8 +4,8 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.PaperBackground
-import app.chesstier.ui.lessons.TrailMatchScreen
-import app.chesstier.ui.lessons.TrailMatchUi
+import app.chesstier.ui.lessons.LessonMatchScreen
+import app.chesstier.ui.lessons.LessonMatchUi
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertFalse
@@ -16,7 +16,7 @@ import org.jetbrains.skia.EncodedImageFormat
 class LessonMatchScreenshotTest {
     private val out = File("build/screenshots").apply { mkdirs() }
     private val density = 2.5f
-    private val ui = TrailMatchUi(
+    private val ui = LessonMatchUi(
         name = "Quanto vale cada peça", elo = 125, kicker = "PARTIDA CURTA · RUA DOS GATOS",
         speech = "Parou no meu carrinho? Pegamos a partida no meio, você tá na frente, mas não relaxa.",
         turn = "SUA VEZ · BRANCAS", placement = "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R",
@@ -26,7 +26,7 @@ class LessonMatchScreenshotTest {
     private fun shoot(name: String, night: Boolean, options: Boolean): ByteArray {
         val scene = ImageComposeScene((392 * density).toInt(), (846 * density).toInt(), Density(density)) {
             ChessTierTheme(night = night) {
-                PaperBackground { TrailMatchScreen(ui, options, {}, {}, {}, {}, {}, {}) }
+                PaperBackground { LessonMatchScreen(ui, options, {}, {}, {}, {}, {}, {}) }
             }
         }
         val image = scene.render(0)

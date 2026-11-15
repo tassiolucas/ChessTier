@@ -7,9 +7,9 @@ import androidx.compose.ui.unit.Density
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.PaperBackground
 import app.chesstier.ui.lessons.LessonsContent
-import app.chesstier.ui.lessons.TrailRow
-import app.chesstier.ui.lessons.TrailRowKind
-import app.chesstier.ui.lessons.TrailRowState
+import app.chesstier.ui.lessons.LessonRow
+import app.chesstier.ui.lessons.LessonRowKind
+import app.chesstier.ui.lessons.LessonRowState
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -44,12 +44,12 @@ class LessonsScreenTest {
         scene.sendPointerEvent(PointerEventType.Release, Offset(x, y))
     }
 
-    private fun tapRow(state: TrailRowState): Int {
+    private fun tapRow(state: LessonRowState): Int {
         var taps = 0
         val scene = ImageComposeScene(width, (96 * density).toInt(), Density(density)) {
             ChessTierTheme(night = false) {
                 PaperBackground {
-                    TrailRow(5, "Quanto vale cada peça", "partida curta", LessonLevel.EASY, state, TrailRowKind.Game, "Jogar", { taps++ })
+                    LessonRow(5, "Quanto vale cada peça", "partida curta", LessonLevel.EASY, state, LessonRowKind.Game, "Jogar", { taps++ })
                 }
             }
         }
@@ -64,13 +64,13 @@ class LessonsScreenTest {
     }
 
     @Test
-    fun tappingTheCurrentRowOpensIt() = assertEquals(1, tapRow(TrailRowState.Current))
+    fun tappingTheCurrentRowOpensIt() = assertEquals(1, tapRow(LessonRowState.Current))
 
     @Test
-    fun tappingLockedRowDoesNothing() = assertEquals(0, tapRow(TrailRowState.Locked))
+    fun tappingLockedRowDoesNothing() = assertEquals(0, tapRow(LessonRowState.Locked))
 
     @Test
-    fun tappingDoneRowOpensItToReplay() = assertEquals(1, tapRow(TrailRowState.Done))
+    fun tappingDoneRowOpensItToReplay() = assertEquals(1, tapRow(LessonRowState.Done))
 
     @Test
     fun doneAndCurrentStopsOpenButLockedOnesDoNot() = assertEquals((1..5).toSet(), openedStops(inProgress))
@@ -142,7 +142,7 @@ class LessonsScreenTest {
     }
 
     @Test
-    fun trailInProgressInDayAndNight() {
+    fun lessonsInProgressInDayAndNight() {
         for (night in listOf(false, true)) {
             val png = shoot(if (night) "trail-night" else "trail-day", night)
             val (last, h) = lastContentRow(png)

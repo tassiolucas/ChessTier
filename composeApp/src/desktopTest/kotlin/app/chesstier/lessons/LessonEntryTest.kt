@@ -44,20 +44,20 @@ class LessonEntryTest {
         scene.sendPointerEvent(PointerEventType.Release, at)
     }
 
-    private fun mapScene(trail: LessonProgress, night: Boolean = false, onOpenTrail: () -> Unit = {}) =
+    private fun mapScene(trail: LessonProgress, night: Boolean = false, onOpenLessons: () -> Unit = {}) =
         ImageComposeScene(width, height, Density(density)) {
-            ChessTierTheme(night = night) { PaperBackground { MapScreen(JourneyProgress(), onOpenTrail, trail = trail) } }
+            ChessTierTheme(night = night) { PaperBackground { MapScreen(JourneyProgress(), onOpenLessons, trail = trail) } }
         }
 
-    private fun homeScene(trail: LessonProgress, night: Boolean = false, onOpenTrail: () -> Unit = {}): ImageComposeScene {
+    private fun homeScene(trail: LessonProgress, night: Boolean = false, onOpenLessons: () -> Unit = {}): ImageComposeScene {
         val state = HomeUiState.from(PlayerProfile(name = "Tássio", estimatedRating = 300), JourneyProgress(), null, trail)
         return ImageComposeScene(width, height, Density(density)) {
-            ChessTierTheme(night = night) { PaperBackground { HomeHubContent(state, HomeHubActions({}, onOpenTrail, {}, {})) } }
+            ChessTierTheme(night = night) { PaperBackground { HomeHubContent(state, HomeHubActions({}, onOpenLessons, {}, {})) } }
         }
     }
 
     @Test
-    fun tappingTheMapCardOpensTheTrail() {
+    fun tappingTheMapCardOpensTheLessons() {
         var opened = 0
         val scene = mapScene(LessonProgress(completed = 4)) { opened++ }
         try {
@@ -72,7 +72,7 @@ class LessonEntryTest {
     }
 
     @Test
-    fun tappingTheHomeChapterCardOpensTheTrail() {
+    fun tappingTheHomeChapterCardOpensTheLessons() {
         var opened = 0
         val scene = homeScene(LessonProgress(completed = 4)) { opened++ }
         try {
