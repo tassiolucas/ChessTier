@@ -8,6 +8,8 @@ ilustração de jornal: silhuetas vetoriais com traço de nanquim e contorno de 
 **Newsreader** (Production Type) e **Archivo** (Omnibus-Type), ambas sob a SIL Open Font License 1.1 — ver
 [`licenses/Newsreader-OFL.txt`](licenses/Newsreader-OFL.txt) e [`licenses/Archivo-OFL.txt`](licenses/Archivo-OFL.txt).
 Fontes variáveis do repositório google/fonts, em `composeApp/src/commonMain/composeResources/font/`.
+Instâncias estáticas geradas com fontTools `instancer`: `newsreader_medium.ttf` (wght 500, opsz 18) e
+`archivo_condensed_bold.ttf` (wght 700, wdth 75). Nomes internos ajustados; sem alteração de contornos.
 
 ## Livro de aberturas — Lichess chess-openings
 Nomes e linhas de abertura (ECO) do repositório [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings),
