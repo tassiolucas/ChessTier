@@ -69,6 +69,9 @@ import app.chesstier.resources.match_menu_connect
 import app.chesstier.resources.match_menu_connect_note
 import app.chesstier.resources.match_menu_disconnect
 import app.chesstier.resources.match_menu_hint
+import app.chesstier.resources.match_menu_resign
+import app.chesstier.resources.match_menu_resign_confirm
+import app.chesstier.resources.match_menu_board
 import app.chesstier.resources.match_menu_takeback
 import app.chesstier.resources.match_menu_title
 import app.chesstier.resources.match_menu_voice_off
@@ -99,6 +102,8 @@ fun PlayScreen(
     /** Floor opponent of this match; null falls back to the opponent of the current journey floor. */
     opponentId: String? = null,
     initialBadge: BadgeEvent? = null,
+    /** Opens the board picker ("Tabuleiro" in the options menu). */
+    onOpenBoardPicker: () -> Unit = {},
 ) {
     val feed by facade.coachFeed.collectAsState()
     val placement by facade.placement.collectAsState()
@@ -297,6 +302,7 @@ fun PlayScreen(
             opponentId = opponentId,
             onCoachLines = { historyOpen = true },
             onLessons = onOpenLessons,
+            onBoardPicker = onOpenBoardPicker,
             onDismiss = { menuOpen = false },
         )
     }
@@ -361,8 +367,10 @@ private fun GameMenu(
     opponentId: String?,
     onCoachLines: () -> Unit,
     onLessons: () -> Unit,
+    onBoardPicker: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    var confirmResign by remember { mutableStateOf(false) }
     val profile by facade.profile.collectAsState()
     val link by facade.link.collectAsState()
     var section by remember { mutableStateOf(0) }
@@ -378,6 +386,14 @@ private fun GameMenu(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PaperButton(stringResource(Res.string.match_menu_hint), { onDismiss(); scope.launch { facade.requestHint() } }, Modifier.weight(1f), enabled = inGame)
                 PaperButton(stringResource(Res.string.match_menu_takeback), { onDismiss(); scope.launch { facade.takeBack() } }, Modifier.weight(1f), enabled = inGame)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                PaperButton(
+                    stringResource(if (confirmResign) Res.string.match_menu_resign_confirm else Res.string.match_menu_resign),
+                    { if (confirmResign) { onDismiss(); scope.launch { facade.resign() } } else confirmResign = true },
+                    Modifier.weight(1f), enabled = inGame,
+                )
+                PaperButton(stringResource(Res.string.match_menu_board), { onDismiss(); onBoardPicker() }, Modifier.weight(1f))
             }
             Text(
                 if (facade.simulatorOnly) stringResource(Res.string.match_menu_board_screen)

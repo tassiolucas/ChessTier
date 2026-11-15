@@ -26,6 +26,8 @@ import app.chesstier.ui.badge.BadgeEarnedScreen
 import app.chesstier.ui.home.HomeHubActions
 import app.chesstier.trail.StopKind
 import app.chesstier.trail.Trail
+import app.chesstier.trail.bossIntro
+import app.chesstier.journey.board
 import app.chesstier.ui.trail.TrailPuzzleScreen
 import app.chesstier.ui.home.HomeHubScreen
 import app.chesstier.ui.trail.TrailContent
@@ -115,6 +117,8 @@ fun ChessTierApp(
                                         }
                                     },
                                     onBack = goBack,
+                                    // Only the boss, and only once every stop is done (bossIntro is null before that).
+                                    onOpenBoss = { trailProgress.bossIntro(Trail.SARAH)?.let { stack = stack.push(it) } },
                                 )
                             }
                             is Destination.TrailStop -> {
@@ -129,8 +133,10 @@ fun ChessTierApp(
                             is Destination.Match -> {
                                 // Every match belongs to a journey floor; its character coaches here.
                                 val floorOpponent = Roster.byId(destination.opponentId.orEmpty()) ?: Roster.forFloor(journey.currentFloor)
+                                val boardStyle = rememberBoardStyle(facade.boardLookFor(floorOpponent ?: LocalOpponent.current).board())
                                 androidx.compose.runtime.CompositionLocalProvider(
                                     LocalCoach provides momentCoach(coach, floorOpponent),
+                                    LocalChessStyle provides boardStyle,
                                 ) {
                                     PlayScreen(
                                         facade = facade,
@@ -141,9 +147,11 @@ fun ChessTierApp(
                                         onOpenLessons = { stack = stack.push(Destination.Lessons) },
                                         opponentId = destination.opponentId,
                                         initialBadge = initialBadge,
+                                        onOpenBoardPicker = { stack = stack.push(Destination.BoardPicker) },
                                     )
                                 }
                             }
+                            Destination.BoardPicker -> BoardPickerRoute(facade.boardPreference, onBack = goBack)
                             is Destination.Intro -> {
                                 val opponent = Roster.byId(destination.opponentId)
                                 if (opponent == null) {
