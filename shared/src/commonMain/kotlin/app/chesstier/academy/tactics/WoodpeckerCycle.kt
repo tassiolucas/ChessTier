@@ -21,3 +21,14 @@ data class WoodpeckerProgress(val runs: List<CycleRun> = emptyList()) {
 
     private companion object { const val TARGET_PERCENT = 80 }
 }
+
+object WoodpeckerSet {
+    const val SIZE = 12
+
+    /** The fixed set of a cycle: [SIZE] positions spread evenly over the pool by rating, so every cycle repeats the same ones. */
+    fun of(pool: List<app.chesstier.puzzle.LessonPosition>): List<app.chesstier.puzzle.LessonPosition> {
+        val sorted = pool.sortedWith(compareBy({ it.rating }, { it.id }))
+        if (sorted.size <= SIZE) return sorted
+        return (0 until SIZE).map { sorted[it * sorted.size / SIZE] }
+    }
+}
