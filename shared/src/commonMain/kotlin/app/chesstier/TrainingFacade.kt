@@ -1008,6 +1008,9 @@ class TrainingFacade(
     private val _trailShown = MutableStateFlow(app.chesstier.lessons.LessonProgress())
     val trail: StateFlow<app.chesstier.lessons.LessonProgress> = _trailShown
 
+    /** Lesson progress of every tutor, as shown (Dev Mode releases everything). */
+    val tutorLessons: StateFlow<app.chesstier.lessons.LessonsProgress> = MutableStateFlow(app.chesstier.lessons.LessonsProgress())
+
     private fun setJourney(next: app.chesstier.journey.JourneyProgress) { _journey.value = next; publishRelease() }
 
     private fun setTrail(next: app.chesstier.lessons.LessonProgress) { _trail.value = next; publishRelease() }
