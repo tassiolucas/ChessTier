@@ -48,12 +48,13 @@ class MiddlegameStructuresTest {
     }
 
     @Test
-    fun iqpOwnerHasAnIsolatedD4PawnAndTheKnightOnE5PointsAtTheKing() {
+    fun iqpOwnerHasAnIsolatedD4PawnAndD5IsFreeAndWatchedByBishopAndKnight() {
         val b = board("struct-iqp")
         pawns(b, true, "d4"); noPawnOnFiles(b, true, 'c', 'e')
         assertTrue(b.squaresOf('p').none { it[0] == 'd' }, "Black has no d pawn: d4 is an isolated queen pawn")
-        assertEquals('N', b.at("e5")); assertEquals('B', b.at("d3"))
-        listOf("e4", "f5", "g6").forEach { assertEquals(' ', b.at(it), "$it empty: Bd3 sees h7") }; assertEquals('p', b.at("h7"))
+        pawns(b, false, "c7", "e6"); assertEquals(' ', b.at("d5"))
+        val g = ChessGame.fromFen(lesson("struct-iqp").fen)
+        assertTrue(g.legalMoves().any { it.uci() == "d4d5" }, "d4-d5 is legal"); assertTrue(g.legalMoves().any { it.uci() == "c3d5" }, "Nc3-d5 is legal")
     }
 
     @Test
@@ -93,7 +94,7 @@ class MiddlegameStructuresTest {
     fun d5HoleHasNoBlackPawnThatCanEverAttackItAndWhiteKnightCanGoThere() {
         val b = board("struct-d5-hole")
         assertEquals(' ', b.at("d5")); pawns(b, false, "d6", "e5"); noPawnOnFiles(b, false, 'c'); pawns(b, true, "e4"); noPawnOnFiles(b, true, 'd')
-        assertTrue(b.squaresOf('p').none { it[0] == 'c' || it[0] == 'e' && it[1] < '6' || it == "e6" }, "no black pawn on c-file or e6: nothing can attack d5")
+        assertTrue(b.squaresOf('p').none { it[0] == 'c' || it == "e6" }, "no black pawn on the c file or on e6: nothing can attack d5")
         assertEquals('N', b.at("c3"))
         val g = ChessGame.fromFen(lesson("struct-d5-hole").fen)
         assertTrue(g.legalMoves().any { it.uci() == "c3d5" }, "Nc3-d5 is legal")
@@ -119,6 +120,7 @@ class MiddlegameStructuresTest {
         val b = board("struct-benoni")
         pawns(b, true, "c4", "d5", "e4"); pawns(b, false, "c5", "d6", "g6"); noPawnOnFiles(b, false, 'e')
         assertEquals(' ', b.at("e5"), "e5 free for the e4-e5 break")
+        assertEquals(3, b.squaresOf('P').count { it[0] in 'c'..'e' }, "White has 3 central pawns"); assertEquals(2, b.squaresOf('p').count { it[0] in 'c'..'e' }, "Black has 2")
     }
 
     @Test

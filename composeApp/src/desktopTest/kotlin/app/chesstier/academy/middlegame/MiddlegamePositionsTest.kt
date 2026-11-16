@@ -11,19 +11,21 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
- * Content QA of the 8 Middlegame positions (#306): each FEN is legal by the rules of chess, the right side is to move, and the
+ * Content QA of the 16 Middlegame positions (#306): each FEN is legal by the rules of chess, the right side is to move, and the
  * mechanical claims of the texts (outpost, open file, space, castling) hold on the board. No engine: everything is checked by rules.
  */
 class MiddlegamePositionsTest {
     /** Side to move each lesson is written for. */
     private val sideToMove = mapOf(
         "fund-open-file" to 'w', "fund-outpost" to 'w', "imb-bishop-pair" to 'w', "imb-space" to 'b',
-        "struct-iqp" to 'w', "struct-carlsbad" to 'w', "calc-candidates" to 'w', "calc-staged" to 'w',
+        "calc-candidates" to 'w', "calc-staged" to 'w',
+        "struct-iqp" to 'w', "struct-hanging" to 'b', "struct-carlsbad" to 'w', "struct-french-chain" to 'b', "struct-maroczy" to 'w',
+        "struct-d5-hole" to 'w', "struct-kings-indian" to 'b', "struct-hedgehog" to 'w', "struct-benoni" to 'w', "struct-stonewall" to 'w',
     )
 
     @Test
     fun everyFenIsLegalAndTheRightSideMoves() {
-        assertEquals(8, MiddlegameCatalog.lessons.size)
+        assertEquals(16, MiddlegameCatalog.lessons.size)
         MiddlegameCatalog.lessons.forEach { l ->
             val b = Board(l.fen)
             assertEquals(1, b.count('K'), "${l.id}: one white king"); assertEquals(1, b.count('k'), "${l.id}: one black king")
@@ -114,17 +116,6 @@ class MiddlegamePositionsTest {
         val g = ChessGame.fromFen(l.fen)
         assertTrue(g.applyMove(assertNotNull(g.parseMove("d1d8"))), "Rd8 is legal")
         assertTrue(g.isCheckmate(), "Rd8 is checkmate, as the explanation says")
-    }
-
-    @Test
-    fun carlsbadAndIqpPawnsMatchTheIntro() {
-        val c = Board(MiddlegameCatalog.lessons.first { it.id == "struct-carlsbad" }.fen)
-        listOf("a2", "b2", "d4", "e3").forEach { assertEquals('P', c.at(it), it) }
-        listOf("a7", "b7", "c6", "d5").forEach { assertEquals('p', c.at(it), it) }
-        assertEquals(0, c.squaresOf('P').count { it[0] == 'c' }, "no white c pawn: c-file open for White")
-        val i = Board(MiddlegameCatalog.lessons.first { it.id == "struct-iqp" }.fen)
-        assertEquals('P', i.at("d4"))
-        assertTrue(i.squaresOf('P').none { it[0] == 'c' || it[0] == 'e' }, "d4 is isolated")
     }
 
     @Test
