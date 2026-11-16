@@ -27,3 +27,12 @@ fun rememberBoardStyle(board: OpponentBoard, night: Boolean = isSystemInDarkThem
     val ink = ChessTier.colors.ink
     return remember(board, night, ink, pieces) { ChessStyles.forOpponent(board, night, ink, pieces) }
 }
+
+/** Provides the board every screen outside a tutor exam wears (#346). */
+@Composable
+fun ProvidePlayerBoard(preference: app.chesstier.journey.BoardPreference, content: @Composable () -> Unit) {
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalChessStyle provides rememberOpponentStyle(LocalOpponent.current),
+        content = content,
+    )
+}

@@ -94,6 +94,9 @@ sealed interface Destination {
     /** Free match preparation (#269): engine, Elo, colour, board and clock. */
     data object FreeSetup : FullScreen { override val key = "free-setup" }
 
+    /** First-run welcome (#346): greets the player and asks for the board used everywhere but the tutor exam. */
+    data object Welcome : FullScreen { override val key = "welcome" }
+
     /** Board picker of the first "Jogar" on trail stop [stop]; confirming enters it. The stop lives in the stack, so any back drops it. */
     data class FirstBoardChoice(val stop: Int) : FullScreen {
         init { require(stop > 0) { "stop number must be positive" } }
@@ -194,6 +197,7 @@ sealed interface Destination {
             key == "badge-earned" -> BadgeEarned
             key == "tutor-lessons" || key == "trail" -> TutorLessons
             key == "board-picker" -> BoardPicker
+            key == "welcome" -> Welcome
             key == "free-setup" -> FreeSetup
             key.startsWith("first-board-choice:") -> key.removePrefix("first-board-choice:").toIntOrNull()?.takeIf { it > 0 }?.let(::FirstBoardChoice)
             key.startsWith("academy-area:") -> parseAcademyArea(key)

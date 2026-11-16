@@ -254,6 +254,7 @@ fun ChessTierApp(
                                     stack = stack.replaceTop(Destination.Match())
                                 },
                             )
+                            Destination.Welcome -> Unit // skeleton (red)
                             Destination.BoardPicker -> BoardPickerRoute(
                                 facade.boardPreference,
                                 onBack = goBack,
