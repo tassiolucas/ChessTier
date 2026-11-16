@@ -17,6 +17,8 @@ data class EngineSettings(
     val maiaRatingBin: Int = 1500,
     val depth: Int? = null,
     val movetimeMs: Long = 800,
+    /** Chance of replacing the engine move by a random legal move (see [WeakeningEngine]). */
+    val randomMoveRate: Double = 0.0,
 )
 
 val MAIA_BINS = listOf(1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900)
@@ -36,6 +38,7 @@ data class OpponentSpec(
     val maiaBin: Int,
     val skillLevel: Int,
     val caption: String,
+    val randomMoveRate: Double = 0.0,
 )
 
 fun opponentFor(elo: Int): OpponentSpec {
@@ -80,6 +83,7 @@ fun settingsFor(spec: OpponentSpec): EngineSettings {
         skillLevel = spec.skillLevel,
         maiaRatingBin = spec.maiaBin,
         movetimeMs = if (spec.kind == EngineKind.STOCKFISH) 800 else 1,
+        randomMoveRate = spec.randomMoveRate,
     )
 }
 
