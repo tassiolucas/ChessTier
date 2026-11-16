@@ -111,7 +111,13 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
             ),
         )
 
-        private val withLessons = listOf(SARAH, RAFFI).associateBy { it.tutorId }
+        /** Skeleton: floors 9-12 get their lessons in the next commit. */
+        val THIELE: TutorLessons = TutorLessons("thiele", "Parque do Latido", "Thiele", emptyList())
+        val IGOR: TutorLessons = TutorLessons("igor", "Floresta das Lendas", "Igor", emptyList())
+        val RAPHAEL: TutorLessons = TutorLessons("raphael", "Oficina Eletrizante", "Raphael", emptyList())
+        val FABIANO: TutorLessons = TutorLessons("fabiano", "Fortaleza do Estrategista", "Fabiano", emptyList())
+
+        private val withLessons = listOf(SARAH, RAFFI, THIELE, IGOR, RAPHAEL, FABIANO).associateBy { it.tutorId }
 
         /** Every tutor of the elevator; only the ones in [withLessons] have lessons so far. */
         val all: List<TutorLessons> = Roster.all.map { tutor ->
