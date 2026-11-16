@@ -3,7 +3,10 @@ package app.chesstier.ui.academy.endgames
 import androidx.compose.runtime.staticCompositionLocalOf
 import app.chesstier.academy.AcademyStore
 import app.chesstier.academy.endgames.EndgamesArea
+import app.chesstier.assets.AssetStore
 import app.chesstier.endgame.EndgameOracle
+import app.chesstier.endgame.PackedTablebaseOracle
+import app.chesstier.endgame.syzygy.openSyzygyPack
 import app.chesstier.endgame.defaultEndgameOracle
 import app.chesstier.endgame.NoEndgameOracle
 import app.chesstier.data.InMemoryKeyValueStore
@@ -17,13 +20,15 @@ class EndgamesEnvironment(
     val academyStore: AcademyStore?,
     val newEngine: () -> ChessEngine,
     val oracle: EndgameOracle,
+    /** Starts the tablebase pack download when entering Finais; nothing to do without a pack. */
+    val prepare: suspend () -> Unit = {},
 ) {
     companion object {
-        /** Production: native engine for the opponent, Lichess Syzygy (cached) for judging. */
-        fun default(area: EndgamesArea, academyStore: AcademyStore): EndgamesEnvironment = EndgamesEnvironment(
-            area, academyStore, { NativeChessEngine() },
-            defaultEndgameOracle(),
-        )
+        /** Production: native engine for the opponent, downloaded Syzygy pack (3-4 pieces) else Lichess (cached) for judging. */
+        fun default(area: EndgamesArea, academyStore: AcademyStore, assets: AssetStore): EndgamesEnvironment {
+            val oracle = PackedTablebaseOracle(assets, ::openSyzygyPack, defaultEndgameOracle())
+            return EndgamesEnvironment(area, academyStore, { NativeChessEngine() }, oracle, oracle::prepare)
+        }
 
         /** Isolated screen (no app wiring): in-memory progress, heuristic engine, no tablebase. */
         fun isolated(): EndgamesEnvironment =
