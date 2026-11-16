@@ -29,8 +29,7 @@ class LessonStopPickerTest {
         val logs = mutableListOf<String>()
         val picker = LessonStopPicker { logs += it }
         val ids = draw(picker, 4, count = 4)
-        assertEquals(listOf("a", "b", "d"), ids.take(3))
-        assertEquals("far", ids[3])
+        assertEquals(listOf("low", "a", "b", "d"), ids)
         assertTrue(logs.any { "carol-1" in it && "widen" in it }, logs.toString())
     }
 

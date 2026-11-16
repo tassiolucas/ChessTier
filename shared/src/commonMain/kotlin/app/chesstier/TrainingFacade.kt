@@ -505,9 +505,26 @@ class TrainingFacade(
         val kind = stop.kind as? app.chesstier.lessons.LessonFormat.Puzzles ?: return false
         if (!_devMode.value && (!canEnterTutor(trail.tutorId) || progress.getLessonProgress(trail.tutorId).stateOf(trail, stop.number) == app.chesstier.lessons.LessonState.LOCKED)) return false
         val concept = kind.theme.concept
-        val started = if (concept != null) startPuzzle(concept) else startAnyPuzzle()
+        val started = startFromPack(trail, stop, kind) || (if (concept != null) startPuzzle(concept) else startAnyPuzzle())
         if (started) trailPuzzle = trail to stop
         return started
+    }
+
+    private val stopPicker = app.chesstier.puzzle.LessonStopPicker()
+
+    /** Opens the next position of the stop's theme and the floor's band from the floor pack; false = no pack or none of the theme. */
+    private suspend fun startFromPack(
+        trail: app.chesstier.lessons.TutorLessons, stop: app.chesstier.lessons.Lesson, kind: app.chesstier.lessons.LessonFormat.Puzzles,
+    ): Boolean {
+        if (_gameActive.value) return false
+        val floor = app.chesstier.journey.Roster.all.firstOrNull { it.id == trail.tutorId }?.floor ?: return false
+        val pack = lessonPacks(floor) ?: return false
+        val position = stopPicker.next("${trail.tutorId}-${stop.number}", pack, kind.theme.lichess, kind.positions) ?: return false
+        val puzzle = app.chesstier.puzzle.Puzzle(position.id, position.fen, position.solution, position.rating, emptySet())
+        val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
+        puzzleSession = session
+        publishPuzzle(session)
+        return true
     }
 
     private suspend fun startAnyPuzzle(): Boolean {
