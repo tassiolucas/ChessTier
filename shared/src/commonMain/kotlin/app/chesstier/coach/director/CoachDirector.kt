@@ -241,6 +241,15 @@ class CoachDirector(
             openingNamed = it.detail
             return spec(Intent.NAME_OPENING, i, it, Tone.NEUTRAL, 60)
         }
+        // Ideia posicional nova (conceito ainda não explicado nesta partida) tem prioridade sobre o porquê genérico,
+        // a opinião, o elogio e a dica de fase: ensinar a ideia é o núcleo do coach. Vale em qualquer frequência,
+        // mas gasta a janela do porquê e a vez da opinião, então o resto fala menos (no modo Pouco, bem menos).
+        if (carried == null) newPositionalIdea(i)?.let {
+            lastWhyPly = ply
+            lastWhyKind = null
+            lastOpinionMove = playerMoves
+            return spec(Intent.EXPLAIN_CONCEPT, i, it, Tone.NEUTRAL, 62)
+        }
         // O porquê do lance (#83) ocupa o lugar da explicação do conceito: diz o que o lance faz, não só como se chama.
         reasonsSpec(i, explainable(i), 55)?.let { return it }
         // Opinião sobre a intenção e a qualidade do lance, a cada ~3 lances (#241); só quando o porquê não fala neste lance.
@@ -313,6 +322,11 @@ class CoachDirector(
         }
         return spec(Intent.EXPLAIN_WHY, i, focus, Tone.NEUTRAL, priority).copy(why = first, extraWhy = reasons.getOrNull(1))
     }
+
+    /** Ideia posicional (estrutura) que o lance traz e que ainda não foi explicada nesta partida. */
+    private fun newPositionalIdea(i: MoveInsight): ConceptHit? = i.concepts
+        .filter { it.concept.category == Concept.Category.STRUCTURE && it.concept != Concept.DOUBLED_PAWN_CREATED && it.rewardable && (explained[it.concept] ?: 0) == 0 && available(it.concept, i.ply) }
+        .maxByOrNull { it.weight }
 
     /** Lance com razão não vira fala só do conceito (#83): se o orçamento do porquê está fechado, o coach cala. */
     private fun hasReason(i: MoveInsight) = i.explanations.any { it is app.chesstier.coach.explain.MoveExplanation.Positive }
