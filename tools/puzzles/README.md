@@ -35,3 +35,10 @@ Built positions: `constructed.tsv`. Tests: `cd tools/puzzles && python3 -m unitt
 Packs are read by `LessonPack.parse` (shared) / `readLessonPack` (composeApp); asset check: `LessonPackAssetTest`.
 All 12 floors are generated (default; pass floor numbers to regenerate some): 2.0 MB total (budget ≤ 25 MB), so PER_THEME stays 200.
 Built positions (`constructed.tsv`, hand-built, legality checked by `LessonPackAssetTest`): Lucena and Philidor (floor 6), bishop+knight mate and queen vs rook (floor 9). Pinned dump hash checked: `7b0d235f…`. ~3.5 min to generate.
+
+### Theme coherence (#289)
+Every puzzle stop draws the Lichess theme of its title (`LessonThemeCoverageTest` checks stop themes and rows per theme in the pack).
+`OVERRIDES` in `build_floors.py` widens the rating band (or length tags) of one theme when the floor band lacks it; the pack header
+band is the union. Widened: floor 2 enPassant 600–1400; floor 3 exposedKing 800–1400; floor 6 mateIn4 (veryLong); floor 11 superGM/defensiveMove 2200–3100;
+floor 12 mateIn5/underPromotion/superGM 2500–3500. Lichess has no `desperado`, rook-vs-minor, triangulation or stalemate-refuge theme:
+`sacrifice`, `rookEndgame`, `pawnEndgame` and `defensiveMove` stand in. Built ladder mates (6, floor 2) are in `constructed.tsv`.

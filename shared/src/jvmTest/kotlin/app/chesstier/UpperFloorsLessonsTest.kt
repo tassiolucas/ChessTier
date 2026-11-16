@@ -29,7 +29,7 @@ class UpperFloorsLessonsTest {
                 "Defesa Philidor de torre", "Mate de Pillsbury e mate do canto", "Mate em 4", "O cavalo no posto avançado",
                 "Roques opostos: corrida de ataques", "Ganhe a Lucena", "Cavalo contra bispo", "Defesa Siciliana", "Abertura Inglesa", "Ataque ao rei de verdade",
             ),
-            listOf("SACRIFICE", "CAPTURING_DEFENDER", "EXPOSED_KING", "QUEENSIDE_ATTACK", "ROOK_ENDGAME", "DEFENSIVE_MOVE", "PILLSBURY_CORNER_MATE", "KINGSIDE_ATTACK"),
+            listOf("SACRIFICE", "CAPTURING_DEFENDER", "EXPOSED_KING", "QUEENSIDE_ATTACK", "ROOK_ENDGAME", "DEFENSIVE_MOVE", "PILLSBURY_CORNER_MATE", "MATE_IN_FOUR"),
         ),
         Floor(
             7, TutorLessons.KAMILA, "kamila", "Jardim Escondido",
@@ -38,7 +38,7 @@ class UpperFloorsLessonsTest {
                 "Mate de Vukovic e mate da cauda de andorinha", "Combinação longa", "Ataque à base da cadeia", "Ataque de minoria",
                 "Bispos de cores opostas", "Final de torre ativo", "Defesa Índia do Rei", "Gambito da Dama com ataque de minoria", "Jogue com profilaxia",
             ),
-            listOf("QUIET_MOVE", "ZUGZWANG", "ROOK_ENDGAME", "DEFENSIVE_MOVE", "DEFENSIVE_MOVE", "ZUGZWANG", "VUKOVIC_SWALLOWSTAIL_MATE", "QUIET_MOVE"),
+            listOf("QUIET_MOVE", "ZUGZWANG", "SACRIFICE", "DEFENSIVE_MOVE", "DEFENSIVE_MOVE", "PAWN_ENDGAME", "VUKOVIC_SWALLOWSTAIL_MATE", "LONG"),
         ),
         Floor(
             8, TutorLessons.LAURA, "laura", "Salão da Praça Vermelha",

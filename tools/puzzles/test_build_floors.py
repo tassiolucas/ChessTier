@@ -62,3 +62,23 @@ class FloorTableTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ThemeRulesTest(unittest.TestCase):
+    def test_override_widens_band_and_length_for_one_theme_only(self):
+        rows = [row("wide", 1300, "exposedKing short", dev=10), row("other", 1300, "crushing short")]
+        self.assertEqual(["wide"], self.ids(rows, 3))
+        self.assertEqual((800, 1400), b.rule(3, "exposedKing")[:2])
+        self.assertEqual((800, 1200), b.rule(3, "crushing")[:2])
+
+    def test_pack_band_is_the_union_of_the_floor_and_widened_bands(self):
+        self.assertEqual((800, 1400), b.pack_band(3))
+        self.assertEqual((2200, 3500), (min(2200, b.pack_band(12)[0]), b.pack_band(12)[1]))
+        self.assertEqual((1400, 1800), b.pack_band(6))
+
+    def test_mate_in_4_is_accepted_at_floor_6_although_it_is_very_long(self):
+        rows = [row("m4", 1500, "mateIn4 veryLong"), row("plain", 1500, "sacrifice veryLong")]
+        self.assertEqual(["m4"], self.ids(rows, 6))
+
+    def ids(self, rows, floor):
+        return sorted(r[0] for r in b.select(rows, floor))
