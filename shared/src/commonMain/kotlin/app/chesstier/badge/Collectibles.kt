@@ -1,5 +1,6 @@
 package app.chesstier.badge
 
+import app.chesstier.journey.Conquest
 import app.chesstier.journey.JourneyProgress
 import app.chesstier.journey.Roster
 
@@ -7,7 +8,7 @@ import app.chesstier.journey.Roster
 enum class CollectibleState { Earned, InPlay, Locked }
 
 /** One slot of the Colecionáveis tab: the floor insignia and its state. */
-data class Collectible(val opponentId: String, val insigniaId: String, val floor: Int, val state: CollectibleState) {
+data class Collectible(val opponentId: String, val insigniaId: String, val floor: Int, val state: CollectibleState, val conquest: Conquest? = null) {
     val earned: Boolean get() = state == CollectibleState.Earned
 }
 

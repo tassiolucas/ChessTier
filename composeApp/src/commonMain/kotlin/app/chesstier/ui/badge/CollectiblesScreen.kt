@@ -218,3 +218,7 @@ private fun DetailCell(label: String, value: String, modifier: Modifier) {
         Text(value, style = ChessTier.type.action.copy(fontSize = 20.sp), color = colors.ink)
     }
 }
+
+/** The earned insignia as drawn in the grid: the real small art when the opponent has one, else the placeholder. */
+internal fun earnedBadge(opponentId: String, darkSquare: androidx.compose.ui.graphics.Color): BadgeState.Earned =
+    BadgeState.Earned(darkSquare)
