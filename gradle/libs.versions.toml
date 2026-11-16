@@ -9,6 +9,7 @@ firebase-gitlive = "2.1.0"
 google-services = "4.4.2"
 lifecycle = "2.8.4"
 activity = "1.9.3"
+kover = "0.9.1"
 media3 = "1.5.1"
 
 [libraries]
@@ -41,4 +42,5 @@ kotlinAndroid = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "compose" }
 composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 googleServices = { id = "com.google.gms.google-services", version.ref = "google-services" }

@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.androidLibrary)
+    alias(libs.plugins.kover)
 }
 
 kotlin {
@@ -76,5 +77,15 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+    }
+}
+
+// Informative quality gates (CRAP, duplication, mutation): ./gradlew :shared:qualityGates
+apply(from = rootProject.file("gradle/quality-gates.gradle.kts"))
+
+// Coverage for the quality gates comes from the JVM target only (the Android unit-test variant needs a device stub setup).
+kover {
+    currentProject {
+        createVariant("jvmOnly") { add("jvm") }
     }
 }

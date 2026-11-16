@@ -18,7 +18,7 @@ Resumo do que ela cobre, para você saber quando abri-la:
 - domínio puro em `shared/commonMain` (sem Compose, BLE, arquivo ou rede), `expect`/`actual` fino, `composeApp` → `shared` e nunca o contrário;
 - validar na fronteira (tabuleiro Chessnut, UCI, JSON salvo, banco de frases, Remote Config) e confiar por dentro;
 - teste que falha primeiro, em `commonTest` / `jvmTest` / `desktopTest` (screenshot);
-- portões de complexidade, duplicação, mutação e código morto aplicados à mão (automatizar: issue #33);
+- portões de complexidade (CRAP), duplicação e mutação: `./gradlew :shared:qualityGates` (informativo, não bloqueia), relatórios em `shared/build/reports/quality/` (`crap.md`, `duplication.txt`, `mutation/index.html`; no CI, job `qualidade`, artefato `portoes-de-qualidade`); código morto ainda à mão;
 - commits pequenos com por quê / o quê / como provei, e o log de ações na seção "Log" do PR.
 
 ## Build e testes
