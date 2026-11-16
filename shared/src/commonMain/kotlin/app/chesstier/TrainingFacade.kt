@@ -509,10 +509,21 @@ class TrainingFacade(
     }
 
     /** Free-play home (#309): themes met in the lessons with the reviews due today. */
-    fun reviewThemes(): List<app.chesstier.puzzle.ThemeReview> = emptyList()
+    fun reviewThemes(): List<app.chesstier.puzzle.ThemeReview> {
+        val seen = app.chesstier.puzzle.ReviewThemes.seen(_lessonsShown.value)
+        return app.chesstier.puzzle.ReviewThemes.themes(seen, _puzzleTraining.value, currentPuzzleBank(), time.nowMs())
+    }
 
     /** Opens the oldest due review of [concept] (null = of any seen theme). false = none due, or a game is on. */
-    suspend fun startReview(concept: app.chesstier.insight.Concept? = null): Boolean = false
+    suspend fun startReview(concept: app.chesstier.insight.Concept? = null): Boolean {
+        if (_gameActive.value) return false
+        val id = reviewThemes().filter { concept == null || it.concept == concept }.flatMap { it.due }.firstOrNull() ?: return false
+        val puzzle = currentPuzzleBank().puzzles.firstOrNull { it.id == id } ?: return false
+        val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
+        puzzleSession = session
+        publishPuzzle(session)
+        return true
+    }
 
     private suspend fun startAnyPuzzle(): Boolean {
         if (_gameActive.value) return false

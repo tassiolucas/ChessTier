@@ -46,12 +46,13 @@ class ReviewFacadeTest {
     }
 
     @Test
-    fun reviewOpensTheDueOneOfTheThemeAndSolvingItLeavesTheQueue() = runTest {
+    fun reviewOpensTheDueOneOfTheThemeAndSolvingItPushesItToTheNextInterval() = runTest {
         val f = facade("f1", "k1")
         assertTrue(f.startReview(Concept.PIN))
         assertEquals("k1", f.puzzleRun.value?.puzzleId)
         f.puzzleMove("a1a8")
-        assertEquals(listOf("f1"), f.puzzleTraining.value.reviews.map { it.puzzleId })
+        // Clean on review: it moves to the next interval (3 days) instead of staying due.
+        assertEquals(ReviewEntry("k1", stage = 1, dueDay = 20_003L), f.puzzleTraining.value.reviews.first { it.puzzleId == "k1" })
         assertEquals(listOf(ThemeReview(Concept.FORK, listOf("f1")), ThemeReview(Concept.PIN, emptyList())), f.reviewThemes())
     }
 
