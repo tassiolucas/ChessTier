@@ -43,5 +43,22 @@ class SelectTest(unittest.TestCase):
         self.assertTrue(next(l for l in lines if l.startswith("c-queen-mate")).endswith("\t0"))
 
 
+class FloorTableTest(unittest.TestCase):
+    def test_all_twelve_floors_follow_the_curriculum_table(self):
+        self.assertEqual(list(range(1, 13)), sorted(b.FLOORS))
+        for fl, (lo, hi, themes, lengths) in b.FLOORS.items():
+            self.assertLess(lo, hi, fl)
+            self.assertTrue(themes and lengths, fl)
+        self.assertEqual((800, 1200), b.FLOORS[3][:2])
+        self.assertEqual({"short"}, b.FLOORS[3][3])
+        self.assertEqual({"long", "veryLong"}, b.FLOORS[8][3])
+        self.assertIn("superGM", b.FLOORS[12][2])
+        self.assertEqual(2700, b.FLOORS[12][0])
+
+    def test_built_positions_cover_the_missing_endgames(self):
+        ids = {p[0] for fl in b.FLOORS for p in b.constructed(fl)}
+        self.assertLessEqual({"c-lucena", "c-philidor", "c-queen-vs-rook", "c-bishop-knight-mate"}, ids)
+
+
 if __name__ == "__main__":
     unittest.main()
