@@ -19,3 +19,33 @@ class TacticsStoreTest {
         assertEquals(TacticsState(), TacticsStore(kv).load())
     }
 }
+
+class TacticsThemeProgressTest {
+    @Test fun recordsSolvedPuzzlesByTheme() {
+        val state = TacticsState()
+            .withSolved("p1", setOf("fork", "middlegame", "notInCatalog"))
+            .withSolved("p2", setOf("fork"))
+            .withSolved("p3", setOf("pin"))
+        assertEquals(setOf("p1", "p2", "p3"), state.solved)
+        assertEquals(2, state.solvedIn("fork"))
+        assertEquals(1, state.solvedIn("pin"))
+        assertEquals(0, state.solvedIn("skewer"))
+        val progress = state.themeProgress()
+        assertEquals(TacticsCatalog.themes.size, progress.total)
+        assertEquals(3, progress.started) // fork, pin, middlegame; unknown keys ignored
+    }
+
+    @Test fun savedThemesSurviveReload() {
+        val kv = InMemoryKeyValueStore()
+        TacticsStore(kv).save(TacticsState().withSolved("p1", setOf("fork")))
+        assertEquals(1, TacticsStore(kv).load().solvedIn("fork"))
+    }
+
+    @Test fun oldSaveWithoutThemesStillLoads() {
+        val kv = InMemoryKeyValueStore()
+        kv.putString("academy_tactics_state", """{"solved":["a","b"]}""")
+        val state = TacticsStore(kv).load()
+        assertEquals(setOf("a", "b"), state.solved)
+        assertEquals(0, state.themeProgress().started)
+    }
+}

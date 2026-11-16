@@ -20,6 +20,7 @@ class TacticsScreenshotTest {
                 PaperBackground {
                     TacticsHubContent(
                         rating = 1180, group = group, cycleLabel = "Ciclo 2 · meta: 8:00",
+                        solvedByTheme = mapOf("fork" to 3, "pin" to 1, "hangingPiece" to 12),
                         onGroup = {}, onDaily = {}, onTheme = {}, onCycle = {},
                     )
                 }

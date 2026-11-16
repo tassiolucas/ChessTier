@@ -89,6 +89,9 @@
     <string name="academy_tactics_level_2">Intermediário</string>
     <string name="academy_tactics_level_3">Avançado</string>
     <string name="academy_tactics_level_4">Mestre</string>
+    <string name="academy_tactics_solved_one">%1$d resolvido</string>
+    <string name="academy_tactics_solved_many">%1$d resolvidos</string>
+    <string name="academy_tactics_themes_started">%1$d de %2$d temas</string>
     <string name="academy_tactics_cycle_title">Ciclo</string>
     <string name="academy_tactics_cycle_body">Repita o mesmo conjunto de puzzles, cada vez mais rápido.</string>
     <string name="academy_tactics_cycle_next">Ciclo %1$d · meta: %2$s</string>
