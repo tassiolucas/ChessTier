@@ -1,5 +1,6 @@
 package app.chesstier.ui
 
+import app.chesstier.assets.androidAssetStore
 import kotlin.random.Random
 import app.chesstier.data.SessionRepository
 import android.content.Context
@@ -61,5 +62,7 @@ actual fun createDefaultFacade(): TrainingFacade {
         writer = createDefaultCoachWriter(Random.Default),
         random = Random.Default,
         puzzleBankLoader = createPuzzleBankLoader(),
+        boardStore = SharedPreferencesStore(app),
+        assets = androidAssetStore(app),
     )
 }

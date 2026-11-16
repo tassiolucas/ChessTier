@@ -1,6 +1,7 @@
 package app.chesstier.ui.kit
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -9,12 +10,14 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.HAIRLINE_WIDTH
 
 /** Insignia states. [Earned] is filled with the dark square colour of the character who awarded it. */
 sealed interface BadgeState {
-    data class Earned(val darkSquare: Color) : BadgeState
+    data class Earned(val darkSquare: Color, val art: DrawableResource? = null) : BadgeState
     data object InPlay : BadgeState
     data object Locked : BadgeState
 }
@@ -22,6 +25,10 @@ sealed interface BadgeState {
 /** Diamond-shaped insignia. */
 @Composable
 fun Badge(state: BadgeState, modifier: Modifier = Modifier, size: Dp = 56.dp) {
+    if (state is BadgeState.Earned && state.art != null) {
+        Image(painterResource(state.art), contentDescription = null, modifier = modifier.size(size))
+        return
+    }
     val colors = ChessTier.colors
     Canvas(modifier.size(size)) {
         val line = HAIRLINE_WIDTH.toPx()

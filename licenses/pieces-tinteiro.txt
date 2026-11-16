@@ -1,0 +1,6 @@
+Piece set: Tinteiro (cburnett)
+Author: Colin M.L. Burnett
+License: BSD / GPL (Wikimedia Commons)
+Source: https://github.com/lichess-org/lila/tree/master/public/piece/cburnett
+Use in ChessTier: SVGs rasterized to PNG (tools/pieces/rasterize.mjs), shown in the board picker and in matches against residents.
+Changes: pieces tinted ink-blue (#2B3F73) over the original black; the author is not endorsing this version.

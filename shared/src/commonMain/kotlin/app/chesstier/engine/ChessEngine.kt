@@ -17,6 +17,8 @@ data class EngineSettings(
     val maiaRatingBin: Int = 1500,
     val depth: Int? = null,
     val movetimeMs: Long = 800,
+    /** Chance of replacing the engine move by a random legal move (see [WeakeningEngine]). */
+    val randomMoveRate: Double = 0.0,
 )
 
 val MAIA_BINS = listOf(1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900)
@@ -36,7 +38,22 @@ data class OpponentSpec(
     val maiaBin: Int,
     val skillLevel: Int,
     val caption: String,
+    val randomMoveRate: Double = 0.0,
 )
+
+/**
+ * Measured (docs/ELO_CALIBRATION.md, #179): Stockfish Skill Level 0 plus a share of random legal moves,
+ * as (Elo reached, random-move rate) points, strongest first.
+ */
+private val RANDOM_RATE_CURVE = listOf(1360 to 0.0, 900 to 0.1, 650 to 0.2, 600 to 0.3, 260 to 0.5, 0 to 0.7)
+
+/** Random-move share that makes Stockfish skill 0 play about [elo]; linear between measured points. */
+fun randomMoveRateFor(elo: Int): Double {
+    val target = elo.coerceIn(0, RANDOM_RATE_CURVE.first().first)
+    val (hi, lo) = RANDOM_RATE_CURVE.zipWithNext().first { (_, b) -> target >= b.first }
+    val t = (hi.first - target).toDouble() / (hi.first - lo.first)
+    return hi.second + t * (lo.second - hi.second)
+}
 
 fun opponentFor(elo: Int): OpponentSpec {
     val target = elo.coerceIn(0, OPPONENT_ELO_MAX)
@@ -52,13 +69,14 @@ fun opponentFor(elo: Int): OpponentSpec {
             )
         }
         target < 1100 -> {
-            val skill = ((target / 1099f) * 20).toInt().coerceIn(0, 20)
+            val rate = randomMoveRateFor(target)
             OpponentSpec(
                 kind = EngineKind.STOCKFISH,
                 elo = target,
                 maiaBin = 1100,
-                skillLevel = skill,
-                caption = "Stockfish iniciante (skill $skill). Vale na próxima partida.",
+                skillLevel = 0,
+                caption = "Stockfish iniciante (skill 0, ${(rate * 100).toInt()}% de lances ao acaso). Vale na próxima partida.",
+                randomMoveRate = rate,
             )
         }
         else -> OpponentSpec(
@@ -71,14 +89,16 @@ fun opponentFor(elo: Int): OpponentSpec {
     }
 }
 
-fun opponentSettings(elo: Int): EngineSettings {
-    val spec = opponentFor(elo)
+fun opponentSettings(elo: Int): EngineSettings = settingsFor(opponentFor(elo))
+
+fun settingsFor(spec: OpponentSpec): EngineSettings {
     return EngineSettings(
         kind = spec.kind,
         elo = spec.elo,
         skillLevel = spec.skillLevel,
         maiaRatingBin = spec.maiaBin,
         movetimeMs = if (spec.kind == EngineKind.STOCKFISH) 800 else 1,
+        randomMoveRate = spec.randomMoveRate,
     )
 }
 

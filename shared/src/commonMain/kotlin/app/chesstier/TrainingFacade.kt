@@ -1,5 +1,7 @@
 package app.chesstier
 
+import app.chesstier.assets.fetchIntroVideo
+import app.chesstier.dev.released
 import app.chesstier.analysis.AnalysisEngine
 import app.chesstier.analysis.AnalysisQueue
 import app.chesstier.analysis.MaterialAnalysisEngine
@@ -24,6 +26,7 @@ import app.chesstier.review.KeyMomentPicker
 import app.chesstier.review.MoveSummary
 import app.chesstier.review.PostGameSummary
 import app.chesstier.coach.director.Intent
+import app.chesstier.coach.director.CoachFrequency
 import app.chesstier.coach.director.TeachMode
 import app.chesstier.coach.director.TeachingChoice
 import app.chesstier.coach.director.TeachingMoment
@@ -54,12 +57,17 @@ import app.chesstier.data.ProgressRepository
 import app.chesstier.data.ActiveGameSession
 import app.chesstier.data.SessionRepository
 import app.chesstier.engine.ChessEngine
+import app.chesstier.engine.WeakeningEngine
 import app.chesstier.engine.EngineAnalysis
 import app.chesstier.engine.EngineKind
 import app.chesstier.engine.FallbackHumanEngine
 import app.chesstier.engine.OPPONENT_ELO_MAX
+import app.chesstier.engine.OpponentSpec
 import app.chesstier.engine.PLAYER_ELO_MAX
+import app.chesstier.engine.settingsFor
 import app.chesstier.engine.opponentFor
+import app.chesstier.lessons.engineElo
+import app.chesstier.lessons.startFen
 import app.chesstier.engine.opponentSettings
 import app.chesstier.chess.BoardOrientation
 import app.chesstier.chess.ChessGame
@@ -107,7 +115,7 @@ data class MoveHighlight(
 
 class TrainingFacade(
     private val board: ChessnutBoard,
-    private val engine: ChessEngine = FallbackHumanEngine(),
+    engine: ChessEngine = FallbackHumanEngine(),
     private val coach: CoachProvider = LessonCoach(),
     private val progress: ProgressRepository = InMemoryProgressRepository(),
     private val sessions: SessionRepository = SessionRepository(),
@@ -130,7 +138,40 @@ class TrainingFacade(
     private val time: app.chesstier.platform.TimeSource = app.chesstier.platform.SystemTimeSource,
     /** Where lessons come from; tests inject their own. */
     private val lessons: (String) -> app.chesstier.lesson.Lesson? = app.chesstier.lesson.LessonLibrary::find,
+    /** Where the player's board choice is saved (Options, #255). */
+    boardStore: app.chesstier.data.KeyValueStore = app.chesstier.data.InMemoryKeyValueStore(),
+    /** Heavy tutor assets downloaded on demand (#311); the default never downloads, so videos are skipped. */
+    val assets: app.chesstier.assets.AssetStore = app.chesstier.assets.NoAssetStore,
 ) {
+    /** Opponent engine; wrapped so floors below Stockfish's own range can add random moves. */
+    private val engine: ChessEngine = WeakeningEngine(engine, random)
+
+    /** The player's chosen common board set. */
+    val boardPreference = app.chesstier.journey.BoardPreference(boardStore)
+    val academyStore = app.chesstier.academy.AcademyStore(boardStore)
+    val endgamesArea = app.chesstier.academy.endgames.EndgamesArea(boardStore)
+    private val academyAreas = app.chesstier.academy.registeredAcademyAreas(boardStore)
+    val academyCatalog = app.chesstier.academy.AcademyCatalog(academyAreas)
+    /** The registered Aberturas area: the UI gives it the ficha catalog once read, and records resume points through it. */
+    val openingsArea = academyAreas.filterIsInstance<app.chesstier.academy.openings.OpeningsArea>().single()
+    val middlegameArea = academyAreas.filterIsInstance<app.chesstier.academy.middlegame.MiddlegameArea>().single()
+    val tacticsArea = academyAreas.filterIsInstance<app.chesstier.academy.tactics.TacticsArea>().single()
+    /** Spaced-repetition state of the Academia opening lines (#303). */
+    val openingReviews = app.chesstier.academy.openings.ReviewBook(boardStore)
+
+    /** Academy tactics progress (#304): rating, solved puzzles, Woodpecker cycles. Same store as the board choice, own key. */
+    val middlegameProgress = app.chesstier.academy.middlegame.MiddlegameProgressStore(boardStore)
+    val tacticsStore = app.chesstier.academy.tactics.TacticsStore(boardStore)
+
+    /** Board that dresses the next or current match against [opponent]: the boss keeps its own, everyone else follows the choice. */
+    fun boardLookFor(opponent: app.chesstier.journey.Opponent): app.chesstier.journey.BoardLook =
+        app.chesstier.journey.BoardLooks.resolve(opponent, boss = challengeFloor != null, chosen = boardPreference.selected)
+
+    /** Gives up the game in progress: a defeat for the player. Does nothing without a game running. */
+    suspend fun resign() {
+        loop?.resign()
+    }
+
     private var director = CoachDirector(CoachPersonas.Lia.voice, random = random)
 
     /** Cada fala decidida pelo diretor (para voz, momento de ensino e testes). */
@@ -161,7 +202,12 @@ class TrainingFacade(
     }
 
     private fun newDirector() {
-        director = CoachDirector(CoachPersonas.byId(_profile.value.coachId).voice, random = random).also { it.setMemory(memory) }
+        director = CoachDirector(CoachPersonas.byId(_profile.value.coachId).voice, random = random).also {
+            it.setMemory(memory)
+            it.teachMode = TeachMode.byId(_profile.value.teachMode)
+            it.frequency = CoachFrequency.byId(_profile.value.coachFrequency)
+            it.opinions = CoachPersonas.byId(_profile.value.coachId).opinionBank
+        }
     }
 
     /**
@@ -182,7 +228,8 @@ class TrainingFacade(
         }
         val text = writeText(spec) ?: return null
         // Erro grave e momentos de ensino (prioridade alta do diretor) interrompem a fala de rotina (#8).
-        say(text, if (spec.priority >= HIGH_SPEECH_FROM) SpeechPriority.HIGH else SpeechPriority.NORMAL)
+        val aloud = CoachPersonas.byId(_profile.value.coachId).speaksAloud(spec.intent)
+        say(text, if (spec.priority >= HIGH_SPEECH_FROM) SpeechPriority.HIGH else SpeechPriority.NORMAL, aloud)
         return text
     }
 
@@ -276,6 +323,17 @@ class TrainingFacade(
         val updated = _profile.value.copy(teachMode = mode.id)
         progress.saveProfile(updated)
         _profile.value = updated
+        director.teachMode = mode
+    }
+
+    /** Frequência em vigor no diretor (no automático, a que os erros pedem). */
+    val effectiveCoachFrequency: CoachFrequency get() = director.effectiveFrequency
+
+    suspend fun setCoachFrequency(frequency: CoachFrequency) {
+        val updated = _profile.value.copy(coachFrequency = frequency.id)
+        progress.saveProfile(updated)
+        _profile.value = updated
+        director.frequency = frequency
     }
 
     private fun teachAllowed(spec: UtteranceSpec): Boolean = when (TeachMode.byId(_profile.value.teachMode)) {
@@ -304,6 +362,7 @@ class TrainingFacade(
         _prompt.value = "Escolha: seguir jogando ou voltar o lance."
         say(moment.explanation)
         gl.showSquares(moment.arrows.take(1).flatMap { listOf(it.from, it.to) }.toSet())
+        gl.pauseClock() // #242: nobody is thinking while the choice is open
         val choice = try {
             answer.await()
         } finally {
@@ -311,6 +370,7 @@ class TrainingFacade(
             _swap.value = null
             teachingAnswer = null
         }
+        if (choice == TeachingChoice.CONTINUE) gl.resumeClock() // take-back restarts it in GameLoop.undo
         return choice == TeachingChoice.CONTINUE
     }
 
@@ -435,6 +495,44 @@ class TrainingFacade(
         return true
     }
 
+    /**
+     * Starts the next puzzle of the current or an already done puzzle [stop] of [trail]; a done stop is a replay and
+     * never changes the progress. false = locked stop (outside Dev Mode), a game is on, or no puzzle available. Themes the bank has no concept for yet (provisional) draw from any puzzle.
+     */
+    suspend fun startTrailPuzzle(stop: app.chesstier.lessons.Lesson, trail: app.chesstier.lessons.TutorLessons = app.chesstier.lessons.TutorLessons.SARAH): Boolean {
+        val kind = stop.kind as? app.chesstier.lessons.LessonFormat.Puzzles ?: return false
+        if (!_devMode.value && (!canEnterTutor(trail.tutorId) || progress.getLessonProgress(trail.tutorId).stateOf(trail, stop.number) == app.chesstier.lessons.LessonState.LOCKED)) return false
+        val concept = kind.theme.concept
+        val started = if (concept != null) startPuzzle(concept) else startAnyPuzzle()
+        if (started) trailPuzzle = trail to stop
+        return started
+    }
+
+    private suspend fun startAnyPuzzle(): Boolean {
+        if (_gameActive.value) return false
+        val training = _puzzleTraining.value
+        val puzzle = currentPuzzleBank().nextAny(training.rating.rating.roundToInt(), training.solved) ?: return false
+        val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
+        puzzleSession = session
+        publishPuzzle(session)
+        return true
+    }
+
+    /** TutorLessons whose puzzle stop the open puzzle belongs to; null = free training. */
+    private var trailPuzzle: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>? = null
+
+    /** Counts the solved position only while the open stop is still the current one: a replay of a done stop changes nothing. */
+    private suspend fun settleTrailPuzzle(open: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>) {
+        if (_devMode.value) return
+        val (trail, stop) = open
+        if (!canEnterTutor(trail.tutorId)) return
+        val real = progress.getLessonProgress(trail.tutorId)
+        if (real.currentStop(trail) != stop) return
+        val next = real.solvePosition(trail) ?: return
+        progress.saveLessonProgress(trail.tutorId, next)
+        setTrail(trail.tutorId, next)
+    }
+
     /** Judges a move on the puzzle; null = no puzzle open. Solving it records rating and review right away. */
     suspend fun puzzleMove(uci: String): app.chesstier.puzzle.PuzzleAttempt? {
         val session = puzzleSession ?: return null
@@ -443,7 +541,10 @@ class TrainingFacade(
         val correct = attempt as? app.chesstier.puzzle.PuzzleAttempt.Correct
         // A correct move resets the hint ladder; a wrong or illegal one keeps the hint on screen.
         publishPuzzle(session, reply = correct?.reply, hint = if (correct == null) _puzzleRun.value?.hint else null)
-        if (correct?.solved == true) recordPuzzleResult(session, solved = true)
+        if (correct?.solved == true) {
+            recordPuzzleResult(session, solved = true)
+            trailPuzzle?.let { settleTrailPuzzle(it) }
+        }
         return attempt
     }
 
@@ -459,6 +560,7 @@ class TrainingFacade(
     suspend fun endPuzzle() {
         val session = puzzleSession ?: return
         puzzleSession = null
+        trailPuzzle = null
         _puzzleRun.value = null
         if (!session.isSolved) recordPuzzleResult(session, solved = false)
     }
@@ -789,11 +891,11 @@ class TrainingFacade(
     private var currentOpponentElo: Int = 1500
 
     val events: SharedFlow<GameEvent> = MutableSharedFlow(extraBufferCapacity = 32)
-    private val _coachText = MutableStateFlow("Conecte o tabuleiro. Eu comento cada lance e a ideia da posição.")
+    private val _coachText = MutableStateFlow("Vamos jogar? Escolha a cor e eu comento cada lance e a ideia da posição.")
     val coachText: StateFlow<String> = _coachText
     private val _coachPhase = MutableStateFlow(CoachPhase.OPENING)
     val coachPhase: StateFlow<CoachPhase> = _coachPhase
-    private val _prompt = MutableStateFlow("Conecte o tabuleiro e escolha a cor.")
+    private val _prompt = MutableStateFlow("Escolha a cor para começar.")
     val prompt: StateFlow<String> = _prompt
     private val _userColor = MutableStateFlow<PlayerColor?>(null)
     val userColor: StateFlow<PlayerColor?> = _userColor
@@ -813,8 +915,10 @@ class TrainingFacade(
     val recentGames: StateFlow<List<GameRecord>> = _recentGames
 
     /** Progress over the 12 floors, loaded on [initialize]. */
+    /** Real journey, the only one ever saved. [journey] is what the app shows (the Dev Mode release when it is on). */
     private val _journey = MutableStateFlow(app.chesstier.journey.JourneyProgress())
-    val journey: StateFlow<app.chesstier.journey.JourneyProgress> = _journey
+    private val _journeyShown = MutableStateFlow(app.chesstier.journey.JourneyProgress())
+    val journey: StateFlow<app.chesstier.journey.JourneyProgress> = _journeyShown
 
     /** Floor whose challenge the next finished game settles; null for free games and rematches of the UI's choosing. */
     private var challengeFloor: Int? = null
@@ -826,8 +930,10 @@ class TrainingFacade(
 
     /** Marks the next game as the challenge of [floor] (null: a regular game). Consumed when that game ends. */
     fun beginChallenge(floor: Int?) {
+        freeMatch = null
         challengeFloor = floor
         proofOpponentId = null
+        trailMatch = null
     }
 
     /** The player left the match screen: without a game in progress, a pending challenge or proof mark is dropped. */
@@ -840,12 +946,14 @@ class TrainingFacade(
 
     /** Marks the next game as the training proof against [opponentId]: finishing it completes the lesson, Elo untouched. */
     fun beginProof(opponentId: String) {
+        freeMatch = null
         challengeFloor = null
         proofOpponentId = opponentId
+        trailMatch = null
     }
 
     /** True while a challenge or proof is marked and its game has not been settled yet. */
-    val hasPendingMatchMark: Boolean get() = challengeFloor != null || proofOpponentId != null
+    val hasPendingMatchMark: Boolean get() = challengeFloor != null || proofOpponentId != null || trailMatch != null || freeMatch != null
 
     /**
      * Starts the game of a marked challenge or proof when the match screen opens, so the board is playable
@@ -853,8 +961,60 @@ class TrainingFacade(
      */
     suspend fun startMarkedGame(opponentId: String?, userColor: PlayerColor = PlayerColor.WHITE) {
         if (!hasPendingMatchMark || _gameActive.value) return
-        startGame(userColor, opponentId)
+        startGame(freeColor.takeIf { freeMatch != null } ?: userColor, opponentId)
     }
+
+    /** Marks the next game as a free match (#269): chosen strength, engine, colour, board and clock; never rates the player. */
+    fun beginFreeMatch(setup: app.chesstier.game.FreeMatchSetup) {
+        challengeFloor = null
+        proofOpponentId = null
+        trailMatch = null
+        freeMatch = setup
+        freeColor = when (setup.color) {
+            app.chesstier.game.FreeMatchColor.WHITE -> PlayerColor.WHITE
+            app.chesstier.game.FreeMatchColor.BLACK -> PlayerColor.BLACK
+            app.chesstier.game.FreeMatchColor.RANDOM -> if (random.nextBoolean()) PlayerColor.WHITE else PlayerColor.BLACK
+        }
+        boardPreference.select(setup.board)
+    }
+
+    private var freeMatch: app.chesstier.game.FreeMatchSetup? = null
+    private var freeColor: PlayerColor? = null
+
+    /** Marks the next game as the match against the resident of [stop] on [trail]. */
+    fun beginTrailMatch(stop: app.chesstier.lessons.Lesson, trail: app.chesstier.lessons.TutorLessons = app.chesstier.lessons.TutorLessons.SARAH) {
+        require(stop.kind !is app.chesstier.lessons.LessonFormat.Puzzles) { "stop ${stop.number} is a puzzle stop, not a match" }
+        freeMatch = null
+        challengeFloor = null
+        proofOpponentId = null
+        trailMatch = trail to stop
+    }
+
+    /** Resident match marked for the next game; consumed when that game ends. Never rates the player. */
+    private var trailMatch: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>? = null
+
+    /** Wins the current stop of the trail when it is still the one the player is on; a defeat changes nothing. */
+    private suspend fun settleTrailMatch(match: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>, score: Double?) {
+        if (score != 1.0 || _devMode.value) return
+        val (trail, stop) = match
+        if (!canEnterTutor(trail.tutorId)) return
+        val current = progress.getLessonProgress(trail.tutorId)
+        if (current.currentStop(trail) != stop) return
+        current.completeStop(trail)?.let { progress.saveLessonProgress(trail.tutorId, it); setTrail(trail.tutorId, it) }
+    }
+
+    /** Tutor presentation video (#283): watched once, then the card goes straight to the lessons. */
+    suspend fun introVideoSeen(tutorId: String): Boolean = progress.introVideoSeen(tutorId)
+
+    /** Local file of the tutor's intro video (cache, else download); null = skip the video and go on. */
+    suspend fun introVideoPath(tutorId: String): String? = assets.fetchIntroVideo(tutorId)
+
+    suspend fun markIntroVideoSeen(tutorId: String) = progress.markIntroVideoSeen(tutorId)
+
+    suspend fun trailProgress(): app.chesstier.lessons.LessonProgress = progress.getLessonProgress(SARAH_ID)
+
+    /** Floor released and lessons authored (the real journey, never the Dev Mode release). */
+    private fun canEnterTutor(tutorId: String) = app.chesstier.journey.TutorAccess.canEnter(_journey.value, tutorId)
 
     /** Challenge of the floor the player is on (Home shortcut). */
     fun beginCurrentChallenge() = beginChallenge(_journey.value.currentFloor)
@@ -865,13 +1025,69 @@ class TrainingFacade(
 
     private suspend fun settleChallenge(floor: Int?, score: Double?, ratingBeforeGame: Int) {
         if (floor == null) return
-        if (score == null) return
-        val resolution = app.chesstier.badge.resolveChallenge(_journey.value, floor, score, ratingBeforeGame) ?: return
+        if (score == null || _devMode.value) return
+        // Exam day (15 lessons done) opens the challenge itself; floors without lessons keep the older open-challenge path.
+        val lessons = _lessons.value
+        val resolution = app.chesstier.badge.resolveExam(_journey.value, lessons, floor, score, ratingBeforeGame)
+            ?: app.chesstier.badge.resolveChallenge(_journey.value, floor, score, ratingBeforeGame) ?: return
         progress.saveJourney(resolution.journey)
         progress.saveProfile(progress.getProfile().copy(estimatedRating = resolution.rating))
-        _journey.value = resolution.journey
+        setJourney(resolution.journey)
         _profile.value = progress.getProfile()
         _badgeEarned.value = resolution.badge
+    }
+
+    /** Real trail progress, the only one ever saved. [trail] is what the app shows (the Dev Mode release when it is on). */
+    private val _lessons = MutableStateFlow(app.chesstier.lessons.LessonsProgress())
+    private val _trailShown = MutableStateFlow(app.chesstier.lessons.LessonProgress())
+    private val _lessonsShown = MutableStateFlow(app.chesstier.lessons.LessonsProgress())
+    val trail: StateFlow<app.chesstier.lessons.LessonProgress> = _trailShown
+
+    /** Lesson progress of every tutor, as shown (Dev Mode releases everything). */
+    val tutorLessons: StateFlow<app.chesstier.lessons.LessonsProgress> get() = _lessonsShown
+
+    private fun setJourney(next: app.chesstier.journey.JourneyProgress) { _journey.value = next; publishRelease() }
+
+    private fun setTrail(tutorId: String, next: app.chesstier.lessons.LessonProgress) { _lessons.value = _lessons.value.with(tutorId, next); publishRelease() }
+
+    private fun publishRelease() {
+        _journeyShown.value = _journey.value.released(_devMode.value)
+        _lessonsShown.value = app.chesstier.lessons.LessonsProgress(app.chesstier.lessons.TutorLessons.all.filter { it.lessons.isNotEmpty() }.associate { it.tutorId to _lessons.value.of(it.tutorId).released(_devMode.value) })
+        _trailShown.value = _lessonsShown.value.of(SARAH_ID)
+    }
+
+    private val _devMode = MutableStateFlow(false)
+
+    /**
+     * Debug-only Dev Mode: a separate, disposable release state. While on, [journey] and [trail] show everything open and
+     * nothing is saved; off, the real progress is back untouched. The platform decides whether it can be reached (never in release).
+     */
+    val devMode: StateFlow<Boolean> = _devMode
+
+    private val _devPrompt = MutableStateFlow(false)
+
+    /** "Turn on Dev Mode?" confirmation waiting for an answer. */
+    val devPrompt: StateFlow<Boolean> = _devPrompt
+
+    /** The platform's shake detector fired: ask before turning it on. */
+    fun onDevShake() {
+        if (!_devMode.value) _devPrompt.value = true
+    }
+
+    fun confirmDevMode() {
+        _devPrompt.value = false
+        _devMode.value = true
+        publishRelease()
+    }
+
+    fun declineDevMode() {
+        _devPrompt.value = false
+    }
+
+    fun disableDevMode() {
+        _devPrompt.value = false
+        _devMode.value = false
+        publishRelease()
     }
 
     private val _lessonPositions = MutableStateFlow(app.chesstier.training.LessonPositions())
@@ -885,11 +1101,12 @@ class TrainingFacade(
      */
     suspend fun completeLessonPosition(opponentId: String): Boolean = trainingLock.withLock {
         val opponent = app.chesstier.journey.Roster.byId(opponentId) ?: return@withLock false
+        if (_devMode.value) return@withLock true
         val next = app.chesstier.training.TrainingProgress(_journey.value, _lessonPositions.value).completePosition(opponent)
             ?: return@withLock false
         progress.saveTrainingProgress(next)
         _lessonPositions.value = next.positions
-        _journey.value = next.journey
+        setJourney(next.journey)
         true
     }
 
@@ -917,11 +1134,12 @@ class TrainingFacade(
     /** true enquanto o coach está falando em voz alta. */
     val speaking: StateFlow<Boolean> get() = speech.speaking
 
-    private fun say(text: String, priority: Int = SpeechPriority.NORMAL) {
+    /** [aloud] false = só no balão do coach, sem TTS. */
+    private fun say(text: String, priority: Int = SpeechPriority.NORMAL, aloud: Boolean = true) {
         if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
         _coachText.value = text
         _coachFeed.value = (listOf(text) + _coachFeed.value).take(MAX_FEED)
-        speech.speak(text, priority)
+        if (aloud) speech.speak(text, priority)
     }
 
     /** Jeito de falar da personagem atual (velocidade e tom). */
@@ -1213,8 +1431,10 @@ class TrainingFacade(
         voicePack?.select(p.coachId)
         _knowledge.value = progress.getKnowledge()
         memory = buildMemory(progress.getStats())
+        newDirector()
         _recentGames.value = progress.recentGames(20)
-        _journey.value = progress.getJourney()
+        setJourney(progress.getJourney())
+        app.chesstier.lessons.TutorLessons.all.filter { it.lessons.isNotEmpty() }.forEach { setTrail(it.tutorId, progress.getLessonProgress(it.tutorId)) }
         _lessonPositions.value = progress.getLessonPositions()
         _puzzleTraining.value = progress.getPuzzleTraining()
         puzzleBankLoader?.start()
@@ -1226,6 +1446,7 @@ class TrainingFacade(
                 } else {
                     "Bom te ver de volta. Pronto para mais uma?"
                 },
+                aloud = false, // #265: the greeting is text only
             )
         }
         if (board.connectsOnInitialize) {
@@ -1241,9 +1462,12 @@ class TrainingFacade(
     private var adaptiveElo: Int = 0
     private var appliedElo: Int = 0
 
-    private fun gameElo(): Int = if (adaptiveBand != null) adaptiveElo else _profile.value.engineElo
+    private fun gameElo(): Int = trailMatch?.second?.engineElo() ?: if (adaptiveBand != null) adaptiveElo else _profile.value.engineElo
 
-    private fun engineSettings() = opponentSettings(gameElo())
+    private fun currentSpec(): OpponentSpec =
+        freeMatch?.let { app.chesstier.game.freeOpponentSpec(it.engine, it.elo) } ?: opponentFor(gameElo())
+
+    private fun engineSettings() = settingsFor(currentSpec())
 
     /** Moves the engine to the strength the player's last moves earned, before it replies (never mid-search). */
     private suspend fun applyAdaptiveStrength() {
@@ -1316,7 +1540,10 @@ class TrainingFacade(
     /** [opponentId] is the journey opponent (Roster id) of this game; null or an unknown id means a free game. */
     suspend fun startGame(userColor: PlayerColor, opponentId: String? = null) = boardSwitch.withLock {
         val raw = board.lastPlacement.value
-        if (physicalReady && raw != null && detectStartingOrientation(raw) == null) {
+        val trailFen = trailMatch?.second?.startFen() ?: freeMatch?.startFen
+        // A midgame start cannot be set up on the Chessnut: those games are played on the screen.
+        val usePhysical = physicalReady && trailFen == null
+        if (usePhysical && raw != null && detectStartingOrientation(raw) == null) {
             // Com o Chessnut fora da posição inicial a partida não começa: os LEDs mostram o que arrumar.
             guideToStartingPosition(intro = "Antes de começar,")
             return@withLock
@@ -1329,14 +1556,14 @@ class TrainingFacade(
         _review.value = null
         _userColor.value = userColor
         _highlight.value = null
-        if (physicalReady) {
+        if (usePhysical) {
             logInfo("Partida no Chessnut (posição=${board.lastPlacement.value})")
             useBoard(board)
         } else {
             logInfo("Chessnut não conectado: partida na tela")
             screenBoard.connect()
             screenBoard.clearLeds()
-            screenBoard.setPlacementQuiet(ChessGame.STARTING_PLACEMENT)
+            screenBoard.setPlacementQuiet(trailFen?.let { ChessGame.fromFen(it).placement } ?: ChessGame.STARTING_PLACEMENT)
             useBoard(screenBoard)
         }
         activeBoard.lastPlacement.value?.let { detectStartingOrientation(it) }?.let {
@@ -1344,7 +1571,7 @@ class TrainingFacade(
         }
         adaptiveBand = if (hasPendingMatchMark) opponentId?.let(app.chesstier.journey.Roster::byId) else null
         adaptiveBand?.let { adaptiveElo = AdaptiveStrength.start(it); appliedElo = adaptiveElo }
-        val spec = opponentFor(gameElo())
+        val spec = currentSpec()
         _prompt.value = if (spec.kind == EngineKind.HUMAN_MAIA) {
             "Preparando a Maia ${spec.maiaBin}…"
         } else {
@@ -1374,12 +1601,10 @@ class TrainingFacade(
         currentOpponentId = opponentId?.takeIf { app.chesstier.journey.Roster.byId(it) != null }
         _moves.value = emptyList()
         _gameActive.value = true
-        if (_screenMode.value && !simulatorOnly) {
-            say("O tabuleiro não está conectado, então vamos jogar na tela: toque na peça e depois na casa.")
-        }
         loop = GameLoop(
-            activeBoard, engine, userColor, opponentName = opponentName,
-            timeControl = ClockPolicy.timeControlFor(currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.floor }),
+            activeBoard, engine, userColor, opponentName = opponentName, startFen = trailFen,
+            timeControl = if (freeMatch != null) freeMatch?.clock
+                else ClockPolicy.timeControlFor(currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.floor }),
         ).also { gl ->
             gl.onEvent { event -> handleEvent(event, gl, userColor) }
             gl.beforeEngineReply = { moves -> applyAdaptiveStrength(); gateEngineReply(gl, moves) }
@@ -1535,6 +1760,10 @@ class TrainingFacade(
                 // Marks are taken here, before any wait: leaving the screen while the analysis runs cannot drop them.
                 val settledFloor = challengeFloor
                 val proofOpponent = proofOpponentId
+                val trailSettled = trailMatch
+                val freeSettled = freeMatch != null
+                trailMatch = null
+                freeMatch = null
                 challengeFloor = null
                 proofOpponentId = null
                 _gameActive.value = false
@@ -1570,7 +1799,7 @@ class TrainingFacade(
                         keyMoments = moments,
                         opponentId = currentOpponentId,
                     ),
-                    countsForRating = proofOpponent == null,
+                    countsForRating = proofOpponent == null && trailSettled == null && !freeSettled,
                 )
                 progress.addCoachNote("post_game", review)
                 // Memória do coach: estatísticas por conceito, erros recorrentes e evolução.
@@ -1603,6 +1832,7 @@ class TrainingFacade(
                 settleChallenge(settledFloor, score, ratingBeforeGame)
                 // Any finished game completes the proof (a result, not a win, is what the lesson asks for).
                 if (proofOpponent != null && score != null) completeLessonPosition(proofOpponent)
+                trailSettled?.let { settleTrailMatch(it, score) }
             }
         }
     }
@@ -1613,6 +1843,7 @@ class TrainingFacade(
     }
 
     private companion object {
+        val SARAH_ID = app.chesstier.lessons.TutorLessons.SARAH.tutorId
         const val MAX_FEED = 100
         /** Prioridade do diretor a partir da qual a fala interrompe a de rotina (blunder = 95). */
         const val HIGH_SPEECH_FROM = 90

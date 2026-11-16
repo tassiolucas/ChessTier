@@ -58,6 +58,9 @@ kotlin {
             implementation(libs.firebase.auth)
             implementation(libs.firebase.firestore)
         }
+        // FileAssetDisk is plain java.io: one copy compiled into both JVM-based targets.
+        androidMain { kotlin.srcDir("src/javaMain/kotlin") }
+        jvmMain { kotlin.srcDir("src/javaMain/kotlin") }
         jvmMain.dependencies {
             implementation(libs.ktor.client.okhttp)
         }

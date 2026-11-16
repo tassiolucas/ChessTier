@@ -29,8 +29,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.chesstier.journey.BoardPreference
 import app.chesstier.journey.CommonBoardSet
+import app.chesstier.journey.CommonBoards
 import app.chesstier.resources.Res
-import app.chesstier.resources.board_picker_provisional
 import app.chesstier.resources.board_picker_selected
 import app.chesstier.resources.board_picker_subtitle
 import app.chesstier.resources.board_picker_title
@@ -67,7 +67,6 @@ fun BoardPickerScreen(selected: CommonBoardSet, onUse: (CommonBoardSet) -> Unit)
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 17.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(Res.string.board_picker_title), style = ChessTier.type.characterName.copy(color = colors.ink))
-            Text(stringResource(Res.string.board_picker_provisional), style = ChessTier.type.plate.copy(color = colors.support))
         }
         Text(
             stringResource(Res.string.board_picker_subtitle),
@@ -103,7 +102,7 @@ private fun SetCard(set: CommonBoardSet, selected: Boolean, modifier: Modifier, 
             .padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        SamplePieces(Modifier.fillMaxWidth().aspectRatio(2f))
+        SamplePieces(set, Modifier.fillMaxWidth().aspectRatio(2f))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(set.displayName, style = ChessTier.type.action.copy(color = colors.ink))
             if (selected) Text("✓", style = ChessTier.type.action.copy(color = colors.ink))
@@ -111,10 +110,10 @@ private fun SetCard(set: CommonBoardSet, selected: Boolean, modifier: Modifier, 
     }
 }
 
-/** Four sample pieces on alternating squares. Art of the non-classic sets is pending, so all use the classic style. */
+/** Four sample pieces of [set] on alternating squares, in the set's own art and day colors. */
 @Composable
-private fun SamplePieces(modifier: Modifier) {
-    val style = ChessStyles.Classico
+private fun SamplePieces(set: CommonBoardSet, modifier: Modifier) {
+    val style = rememberBoardStyle(CommonBoards.of(set), night = false)
     Canvas(modifier) {
         val cell = Size(size.width / SAMPLE.size, size.height)
         SAMPLE.forEachIndexed { i, piece ->
