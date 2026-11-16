@@ -82,6 +82,7 @@ fun ChessTierApp(
     val coach = CoachCharacters.byId(profile.coachId)
     LaunchedEffect(coach.id) { facade.setVoice(coach.voice.toVoiceSpec()) }
     val stateHolder = rememberSaveableStateHolder()
+    val openingsResume = androidx.compose.runtime.remember(facade) { app.chesstier.ui.academy.ResumeTarget(facade.openingsArea, facade.academyStore) }
     val goBack: () -> Unit = {
         if (stack.current == Destination.BadgeEarned) facade.dismissBadgeEarned()
         if (stack.current is Destination.Match) facade.leaveMatch()
@@ -168,15 +169,12 @@ fun ChessTierApp(
                             }
                             Destination.Academy -> {
                                 val rating by facade.profile.collectAsState()
+                                app.chesstier.academy.openings.rememberOpeningsCatalogLoaded(facade.openingsArea)
                                 val home = facade.academyCatalog.home(rating.estimatedRating, facade.academyStore)
                                 AcademyHomeScreen(
                                     home,
-                                    onOpenArea = { stack = stack.push(when (it) {
-                                        app.chesstier.academy.AcademyAreaId.OPENINGS -> Destination.OpeningsList
-                                        app.chesstier.academy.AcademyAreaId.TACTICS -> Destination.AcademyTactics
-                                        else -> Destination.AcademyArea(it.key)
-                                    }) },
-                                    onContinue = { stack = stack.push(Destination.AcademyArea(it.areaKey, it.itemId)) },
+                                    onOpenArea = { stack = stack.push(Destination.forArea(it)) },
+                                    onContinue = { resume -> Destination.forResume(resume)?.let { stack = stack.push(it) } },
                                 )
                             }
                             is Destination.AcademyArea -> {
@@ -184,6 +182,7 @@ fun ChessTierApp(
                                 androidx.compose.runtime.CompositionLocalProvider(
                                     app.chesstier.ui.academy.endgames.LocalEndgamesEnvironment provides endgamesEnv,
                                     app.chesstier.ui.academy.LocalMiddlegameProgress provides facade.middlegameProgress,
+                                    app.chesstier.ui.academy.LocalMiddlegameResume provides androidx.compose.runtime.remember(facade) { app.chesstier.ui.academy.ResumeTarget(facade.middlegameArea, facade.academyStore) },
                                 ) {
                                     AcademyAreaRoute(destination.areaId, destination.itemId, onBack = goBack)
                                 }
@@ -216,11 +215,11 @@ fun ChessTierApp(
                                 onOpen = { stack = stack.push(Destination.OpeningFicha(it)) },
                             )
                             is Destination.OpeningFicha -> app.chesstier.academy.openings.FichaRoute(
-                                destination.id, facade.openingReviews, onBack = goBack,
+                                destination.id, facade.openingReviews, openingsResume, onBack = goBack,
                                 onTrain = { stack = stack.push(Destination.OpeningTrain(destination.id)) },
                                 onPlayHere = { fen -> openingStartFen = fen; stack = stack.push(Destination.FreeSetup) },
                             )
-                            is Destination.OpeningTrain -> app.chesstier.academy.openings.TrainRoute(destination.id, facade.openingReviews, onBack = goBack)
+                            is Destination.OpeningTrain -> app.chesstier.academy.openings.TrainRoute(destination.id, facade.openingReviews, openingsResume, onBack = goBack)
                             Destination.FreeSetup -> FreeSetupRoute(
                                 boardPreference = facade.boardPreference,
                                 onBack = goBack,

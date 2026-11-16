@@ -30,6 +30,8 @@ import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.FullScreenFrame
 import app.chesstier.ui.PaperButton
+import app.chesstier.ui.academy.RecordResume
+import app.chesstier.ui.academy.ResumeTarget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -41,13 +43,18 @@ private const val DAY_MS = 86_400_000L
 /** The ficha book, read once off the main thread; null while loading or if the file is unreadable. */
 @OptIn(ExperimentalResourceApi::class)
 @Composable
-private fun rememberFichaBook(): FichaBook? {
+private fun rememberFichaBook(area: OpeningsArea? = null): FichaBook? {
     var book by remember { mutableStateOf<FichaBook?>(null) }
     LaunchedEffect(Unit) {
         book = withContext(Dispatchers.Default) { FichaBookReader.parse(Res.readBytes(FICHAS_PATH).decodeToString()) }
+            ?.also { area?.useCatalog(it) }
     }
     return book
 }
+
+/** Reads the ficha catalog for the hub card total; true once [area] knows it (recomposes the hub). */
+@Composable
+fun rememberOpeningsCatalogLoaded(area: OpeningsArea): Boolean = rememberFichaBook(area) != null
 
 @Composable
 private fun Loading(onBack: () -> Unit, message: Int) = FullScreenFrame(onBack) {
@@ -64,19 +71,21 @@ fun OpeningsListRoute(onBack: () -> Unit, onOpen: (String) -> Unit) {
 }
 
 @Composable
-fun FichaRoute(id: String, reviews: ReviewBook, onBack: () -> Unit, onTrain: () -> Unit, onPlayHere: (fen: String) -> Unit) {
+fun FichaRoute(id: String, reviews: ReviewBook, resume: ResumeTarget, onBack: () -> Unit, onTrain: () -> Unit, onPlayHere: (fen: String) -> Unit) {
     val book = rememberFichaBook() ?: return Loading(onBack, 0)
     val ficha = book.fichas.firstOrNull { it.id == id }
     val replay = ficha?.let { PlayFromHere.replay(it) } ?: return Loading(onBack, 1)
     val due = remember(id) { id in reviews.due(currentTimeMillis() / DAY_MS) }
+    RecordResume(resume, ficha.id, ficha.name, stringResource(Res.string.academy_resume_openings_ficha))
     FullScreenFrame(onBack) { FichaContent(ficha, replay, onTrain, onPlayHere, dueToday = due) }
 }
 
 @Composable
-fun TrainRoute(id: String, reviews: ReviewBook, onBack: () -> Unit) {
+fun TrainRoute(id: String, reviews: ReviewBook, resume: ResumeTarget, onBack: () -> Unit) {
     val book = rememberFichaBook() ?: return Loading(onBack, 0)
     val ficha = book.fichas.firstOrNull { it.id == id }
     if (ficha == null || LineTrainer.of(ficha, ficha.side) == null) return Loading(onBack, 1)
+    RecordResume(resume, ficha.id, ficha.name, stringResource(Res.string.academy_resume_openings_train))
     FullScreenFrame(onBack) { TrainContent(ficha, reviews, onBack) }
 }
 

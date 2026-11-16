@@ -14,12 +14,21 @@ import kotlin.test.assertTrue
 class AcademyHomeScreenshotTest {
     private val out = File("build/screenshots").apply { mkdirs() }
 
-    private class Fake(override val id: AcademyAreaId, val p: AcademyProgress) : AcademyArea { override fun progress() = p; override fun accepts(itemId: String) = true }
-
     private fun shoot(name: String, night: Boolean): ByteArray {
-        val store = AcademyStore(app.chesstier.data.InMemoryKeyValueStore())
-        store.record(AcademyResume("openings", "italian", "Italiana · Treinar a linha", "Aberturas · lance 4 de 9"))
-        val catalog = AcademyCatalog(listOf(Fake(AcademyAreaId.OPENINGS, AcademyProgress(3, 44)), Fake(AcademyAreaId.TACTICS, AcademyProgress(18, 70))))
+        val kv = app.chesstier.data.InMemoryKeyValueStore()
+        val store = AcademyStore(kv)
+        // Real areas over one in-memory store: Táticas progress comes from the themes solved, Aberturas total from the catalog.
+        val areas = registeredAcademyAreas(kv)
+        val openings = areas.filterIsInstance<app.chesstier.academy.openings.OpeningsArea>().single()
+        val book = app.chesstier.academy.openings.FichaBookReader.parse(File("src/commonMain/composeResources/files/academy/openings/fichas.json").readText())!!
+        openings.useCatalog(book)
+        val reviews = app.chesstier.academy.openings.ReviewBook(kv)
+        book.fichas.take(3).forEach { reviews.record(it.id, app.chesstier.academy.openings.Grade.PASS, 100) }
+        app.chesstier.academy.tactics.TacticsStore(kv).save(
+            app.chesstier.academy.tactics.TacticsState().withSolved("a", setOf("fork", "pin")).withSolved("b", setOf("fork", "skewer")),
+        )
+        store.record(openings, book.fichas.first().id, "Italiana · Treinar a linha", "Aberturas · treino da linha")
+        val catalog = AcademyCatalog(areas)
         val state = catalog.home(1200, store)
         val density = 2f
         val scene = ImageComposeScene(width = (392 * density).toInt(), height = (760 * density).toInt(), density = Density(density)) {

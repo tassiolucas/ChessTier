@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.TrainingFacade
+import app.chesstier.ui.academy.RecordResume
 import app.chesstier.academy.tactics.CycleRun
 import app.chesstier.academy.tactics.DailyPuzzle
 import app.chesstier.academy.tactics.TacticsRun
@@ -82,6 +83,12 @@ fun TacticsPlayScreen(facade: TrainingFacade, mode: String, onBack: () -> Unit) 
 @Composable
 private fun Session(facade: TrainingFacade, mode: String, positions: List<LessonPosition>, onBack: () -> Unit) {
     val saved = remember(mode) { facade.tacticsStore.load() }
+    val isTheme = mode.startsWith("theme:")
+    RecordResume(
+        remember(facade) { app.chesstier.ui.academy.ResumeTarget(facade.tacticsArea, facade.academyStore) }, mode,
+        if (isTheme) tacticsThemeText(mode.removePrefix("theme:"), "name") else stringResource(Res.string.academy_resume_tactics_cycle_title),
+        stringResource(if (isTheme) Res.string.academy_resume_tactics_theme else Res.string.academy_resume_tactics_cycle),
+    )
     val run = remember(positions) { TacticsRun(positions, saved.rating) }
     val startedAt = remember(positions) { currentTimeMillis() }
     var tick by remember { mutableStateOf(0) }
