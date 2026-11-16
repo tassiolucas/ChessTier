@@ -113,10 +113,19 @@ sealed interface Destination {
         val tabs: List<Tab> = listOf(Home, FreePlay, LessonsMap, Academy, Collectibles)
 
         /** Screen a card of the Academia hub opens. */
-        fun forArea(id: app.chesstier.academy.AcademyAreaId): Destination = AcademyArea(id.key)
+        fun forArea(id: app.chesstier.academy.AcademyAreaId): Destination = when (id) {
+            app.chesstier.academy.AcademyAreaId.OPENINGS -> OpeningsList
+            app.chesstier.academy.AcademyAreaId.TACTICS -> AcademyTactics
+            else -> AcademyArea(id.key)
+        }
 
         /** Screen "Continuar de onde parou" reopens; null when the saved point is not understood (stale save). */
-        fun forResume(resume: app.chesstier.academy.AcademyResume): Destination? = AcademyArea(resume.areaKey, resume.itemId)
+        fun forResume(resume: app.chesstier.academy.AcademyResume): Destination? = when (app.chesstier.academy.AcademyAreaId.fromKey(resume.areaKey)) {
+            app.chesstier.academy.AcademyAreaId.OPENINGS -> OpeningFicha(resume.itemId)
+            app.chesstier.academy.AcademyAreaId.TACTICS -> AcademyTacticsPlay(resume.itemId)
+            null -> null
+            else -> AcademyArea(resume.areaKey, resume.itemId)
+        }
 
         private fun parseIntro(key: String): Intro? {
             val parts = key.removePrefix("intro:").split(":")

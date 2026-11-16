@@ -146,7 +146,12 @@ class TrainingFacade(
     val boardPreference = app.chesstier.journey.BoardPreference(boardStore)
     val academyStore = app.chesstier.academy.AcademyStore(boardStore)
     val endgamesArea = app.chesstier.academy.endgames.EndgamesArea(boardStore)
-    val academyCatalog = app.chesstier.academy.AcademyCatalog(app.chesstier.academy.registeredAcademyAreas(boardStore))
+    private val academyAreas = app.chesstier.academy.registeredAcademyAreas(boardStore)
+    val academyCatalog = app.chesstier.academy.AcademyCatalog(academyAreas)
+    /** The registered Aberturas area: the UI gives it the ficha catalog once read, and records resume points through it. */
+    val openingsArea = academyAreas.filterIsInstance<app.chesstier.academy.openings.OpeningsArea>().single()
+    val middlegameArea = academyAreas.filterIsInstance<app.chesstier.academy.middlegame.MiddlegameArea>().single()
+    val tacticsArea = academyAreas.filterIsInstance<app.chesstier.academy.tactics.TacticsArea>().single()
     /** Spaced-repetition state of the Academia opening lines (#303). */
     val openingReviews = app.chesstier.academy.openings.ReviewBook(boardStore)
 

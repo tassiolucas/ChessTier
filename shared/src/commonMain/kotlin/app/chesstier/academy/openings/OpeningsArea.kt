@@ -10,8 +10,8 @@ class OpeningsArea(private val reviews: ReviewBook) : AcademyArea {
     private var fichaIds: Set<String> = emptySet()
 
     /** The ficha catalog lives in a resource file; the UI hands it over once it has read it. */
-    fun useCatalog(book: FichaBook) { fichaIds = emptySet() }
+    fun useCatalog(book: FichaBook) { fichaIds = book.fichas.map { it.id }.toSet() }
 
-    override fun progress() = AcademyProgress(0, 47)
-    override fun accepts(itemId: String) = false
+    override fun progress() = AcademyProgress(reviews.all().keys.count { it in fichaIds }, fichaIds.size)
+    override fun accepts(itemId: String) = itemId in fichaIds
 }
