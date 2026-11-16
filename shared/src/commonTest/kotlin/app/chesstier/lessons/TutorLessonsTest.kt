@@ -166,10 +166,9 @@ class TutorLessonsTest {
 
 class TutorsRosterTest {
     @Test
-    fun twelveTutorsAndOnlyTheFirstFiveHaveLessons() {
+    fun twelveTutorsAllHaveLessons() {
         assertEquals(12, TutorLessons.all.size)
         assertEquals(app.chesstier.journey.Roster.all.map { it.id }, TutorLessons.all.map { it.tutorId })
-        assertTrue(TutorLessons.all.take(5).all { it.lessons.size == TutorLessons.STOPS })
-        assertTrue(TutorLessons.all.drop(5).all { it.lessons.isEmpty() })
+        assertTrue(TutorLessons.all.all { it.lessons.size == TutorLessons.STOPS })
     }
 }

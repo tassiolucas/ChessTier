@@ -62,6 +62,7 @@ actual fun createDefaultFacade(): TrainingFacade {
         writer = createDefaultCoachWriter(Random.Default),
         random = Random.Default,
         puzzleBankLoader = createPuzzleBankLoader(),
+        lessonPacks = ::readLessonPack,
         boardStore = SharedPreferencesStore(app),
         assets = androidAssetStore(app),
     )
