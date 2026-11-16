@@ -73,7 +73,8 @@ class UpperFloors9To12LessonsTest {
     @Test fun everyPuzzleStopIsFilledInsideTheEloBand() {
         for ((floor, trail) in trails) {
             val tutor = Roster.forFloor(floor)!!
-            val band = tutor.eloMin..tutor.eloMax
+            // Floor 12 widens mateIn5/underPromotion to 2500-3500 (OVERRIDES in build_floors.py, #289): too few rows in 2800-3000.
+            val band = if (floor == 12) 2500..3500 else tutor.eloMin..tutor.eloMax
             val all = positions(floor)
             for (stop in trail.lessons.filter { it.kind is LessonFormat.Puzzles }) {
                 val k = stop.kind as LessonFormat.Puzzles

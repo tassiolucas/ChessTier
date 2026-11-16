@@ -1,199 +1,329 @@
-#floor	11	2400	2900
+#floor	11	2200	3100
+K6TXS	8/p1k5/8/2P1p3/2K5/P7/8/8 w - - 0 52	a3a4 c7c6 a4a5 a7a6 c4b4 c6d5 c5c6 d5c6 b4c4 c6d6	2201	zugzwang pawnEndgame defensiveMove	1
+KEN4F	6Q1/8/4p3/1k1pN3/1b1P4/4P3/p4K2/4r3 w - - 0 51	g8b8 b5a4 e5d3 e1b1 b8a8 a4b3 d3b4 a2a1q a8a1 b1a1	2202	defensiveMove	1
+KV4SO	8/5p2/6k1/4Pp2/5K2/8/8/8 b - - 5 76	f7f6 e5e6 g6g7 f4f5 g7g8 f5g6 g8f8 g6f6 f8e8 e6e7 e8d7 f6f7	2202	zugzwang pawnEndgame defensiveMove	1
+XZT7q	8/8/1p2kP2/3b4/3PpK1P/4P3/5P2/8 w - - 3 52	f4g5 e6f7 h4h5 b6b5 h5h6 f7g8 g5f5 b5b4	2202	bishopEndgame defensiveMove	1
+FENqd	3R4/p1r3k1/1p4p1/2b2q1p/7P/1Q2P1P1/P4PK1/8 b - - 1 38	f5f7 b3c3 f7f6 d8g8 g7f7 c3c4 f6e6 g8g7 f7g7 c4e6	2203	superGM	1
+Xpmrx	8/8/pp2p3/3p1k2/1P3P1P/4K3/P7/8 w - - 0 44	a2a4 f5g4 h4h5 g4h5 e3d4 h5g4 d4e5 d5d4	2203	pawnEndgame defensiveMove	1
+IczHd	1rbqkb1r/3npp1p/p5p1/3n4/1pB1N3/6Q1/PP1P1PPP/R1B1K1NR b KQk - 1 12	d5b6 c4f7 e8f7 e4g5 f7e8 g5e6 c8b7 e6d8	2207	superGM	1
+wXjbA	8/8/8/K4p2/5Pp1/2N1k1Pp/7P/8 w - - 1 51	c3d1 e3f3 a5b4 f3g2 d1e3 g2h2 e3f5 h2g1 f5e3 h3h2 b4c5 h2h1q	2207	knightEndgame defensiveMove	1
+w1n5t	8/8/1R6/4bp2/3k3P/7K/4r1B1/8 w - - 1 52	b6b4 d4c3 b4b5 e2e3 g2f3 e3f3 h3g2 f3e3	2208	defensiveMove	1
+HrAcZ	8/4kp2/1p4p1/2n2p1p/p4P2/P1P2P2/1P1R1K1P/1r1B4 b - - 1 38	b1b2 d2b2 c5d3 f2e3 d3b2 d1e2 e7d6 e3d4	2209	defensiveMove	1
+vRGYL	2rq1rk1/pb2npb1/1p2Pnpp/8/2B4B/P1N2N1P/1P3PP1/R2QR1K1 b - - 0 16	c8c4 e6f7 g8h7 d1d8 f8d8 e1e7 b7f3 h4f6	2209	superGM	1
+BWGYI	8/1R5p/6pk/8/3PpK1P/1p2P3/3n1PP1/1r6 b - - 1 43	b3b2 g2g4 g6g5 f4f5 d2f3 h4g5 f3g5 b7b6 h6g7 f5g5	2210	defensiveMove	1
+Jlrup	8/4k3/4p3/pB1p4/3P4/P1K2n2/1P6/8 w - - 0 44	c3b3 f3d4 b3a4 d4b5 a4b5 d5d4 b5c4 e6e5	2211	defensiveMove	1
+pHNND	8/8/6p1/3k1PKp/8/8/8/8 b - - 0 49	h5h4 f5g6 d5e6 g5h6 h4h3 g6g7 e6f7 h6h7	2211	pawnEndgame defensiveMove	1
+xwics	5bk1/6p1/2P5/4p3/p7/4B2P/6PK/8 b - - 0 37	f8d6 e3b6 g8f7 c6c7 d6c7 b6c7 f7e6 c7a5	2211	bishopEndgame defensiveMove	1
+fls27	8/2K5/7p/8/3N1p2/6k1/8/8 w - - 2 61	c7d6 f4f3 d6e5 f3f2 d4f5 g3f3 f5h6 f2f1q	2212	knightEndgame defensiveMove	1
+ttNGM	8/8/8/2p4k/2P2K1p/5P2/8/8 b - - 0 46	h5g6 f4g4 h4h3 g4h3 g6f5 h3g3 f5e5 f3f4 e5f5 g3f3	2212	pawnEndgame defensiveMove	1
+jPDB1	r4rk1/pp3pp1/2nq2np/3p4/3P4/2NB1P2/PPPQ4/1K1R3R b - - 0 17	c6d4 d3g6 d4f3 g6h7 g8h7 d2d3 f7f5 d3f3	2213	superGM	1
+8aaCf	1r4k1/p6p/1p4P1/1R6/3p4/3B2bb/P1P3P1/1Q3KNq w - - 3 27	g6h7 g8h8 g2h3 b8f8 b5f5 f8f5 d3f5 h1h2 b1e1 g3e1	2214	defensiveMove	1
+kdVV6	2k5/1pq5/p3P3/5ppp/2P3B1/BP5P/Pb3PP1/5R1K b - - 0 25	h5g4 e6e7 c7e5 f1d1 b2a3 d1d8 c8c7 e7e8q e5a1 h1h2	2218	defensiveMove	1
+KYIyo	r5k1/pp5p/3p2PQ/3Ppr1p/8/2q2P2/P1PR4/4K1N1 b - - 2 23	c3a1 e1f2 e5e4 h6h7 g8f8 g6g7 a1g7 h7f5	2224	defensiveMove	1
+O55J4	8/5R1p/4p1pk/2nbN3/6PP/p5K1/8/8 b - - 3 39	c5e4 g3f4 g6g5 h4g5 e4g5 f7f6 h6g7 f4g5 h7h6 f6h6 a3a2 h6g6 g7f8 g6f6 f8e8 f6f1	2224	defensiveMove	1
+YHSE9	1r3r2/1b4kp/p3Qpp1/1pp5/4PP2/1P1q4/PB2R1PP/5RK1 w - - 1 25	e6e7 f8f7 b2f6 g7g8 e7e5 b8f8 e2f2 f7f6	2226	defensiveMove	1
+7IKwD	8/8/p7/1p5B/1P3k2/P3pp2/8/4K3 w - - 11 55	e1f1 f4g3 h5g6 e3e2 f1e1 f3f2 e1e2 g3g2 g6e4 g2g1	2228	bishopEndgame defensiveMove	1
+rjw0g	8/7p/R5p1/4k3/4p3/1KP2rP1/7P/8 w - - 0 42	a6a2 e4e3 a2a7 e5e4 a7e7 e4d3 e7d7 d3e2	2230	defensiveMove	1
+DKlns	8/8/5k2/8/P5p1/3K4/8/8 b - - 1 56	f6f5 a4a5 g4g3 d3e2 f5g4 e2f1 g4h3 f1g1	2232	pawnEndgame defensiveMove	1
+9S66g	r2q1k1r/6b1/2p1B3/pp6/2PPRpQ1/1P5P/P6P/7K b - - 3 26	g7f6 g4g6 d8e7 e4f4 e7e6 f4f6 e6f6 g6f6	2234	superGM	1
+HhyLt	3rr1k1/pb3ppp/1pP5/8/6nq/2N1P3/PBQ2PP1/3RRBK1 w - - 3 21	f1b5 h4h2 g1f1 h2h1 f1e2 e8e3 f2e3 h1g2	2234	superGM	1
+KIDPS	2Q2b2/pp2rpk1/2p2q1p/P2p4/5p2/2P3P1/1P4P1/1B3RK1 b - - 1 32	e7e2 c8g4 f6g5 g4e2 f8c5 g1h1 f4g3 b1f5	2234	defensiveMove	1
+c1yDh	8/8/2p5/ppk5/P7/2PK4/1P6/8 w - - 0 67	b2b3 b5a4 b3a4 c5d5 c3c4 d5e5 d3e3 c6c5	2234	zugzwang pawnEndgame defensiveMove	1
+a5a3M	8/6k1/p5p1/1pp4p/2P1p2P/1P2P1P1/P7/4K3 b - - 0 39	g7f6 c4b5 a6b5 a2a4 b5a4 b3a4 f6e5 e1d2 e5d5 d2c3	2236	pawnEndgame defensiveMove	1
+PI6FY	3rr3/1k6/pq5p/1b1P2p1/p2N4/6PP/5QB1/2R3K1 b - - 4 36	b7a7 d4b5 a6b5 c1c7 a7a6 c7c6 b6c6 d5c6 d8d1 g1h2	2239	superGM defensiveMove	1
+o3Fun	8/7R/3p3k/1p1Np3/2P1q1P1/8/6PK/8 b - - 0 51	h6h7 d5f6 h7g6 f6e4 b5c4 e4d6 c4c3 d6c4 c3c2 c4e5 g6g5 e5d3	2242	defensiveMove	1
+qAmp0	8/8/7R/3P4/5pn1/1BP2k2/Pr6/6K1 w - - 1 50	b3d1 f3g3 h6g6 f4f3 g1f1 b2b1 f1e1 f3f2	2242	defensiveMove	1
+olZSF	8/8/4RK2/5p2/P4k2/r7/8/8 w - - 4 66	a4a5 a3a5 e6e1 a5a6 f6f7 f4g3 e1g1 g3f2	2244	superGM	1
+mImJm	8/8/4Bp1p/4p1p1/p3P3/1pK2PP1/k6P/8 w - - 2 42	e6d5 a2b1 d5b3 a4b3 c3b3 b1c1 b3c3 c1d1	2245	bishopEndgame defensiveMove	1
+kqM7t	8/3r2p1/2p1kp1p/p1P1PR1P/Pp1p1KP1/1P1P4/8/8 b - - 0 52	d7d5 e5f6 d5f5 g4f5 e6f6 f4e4 f6g5 e4e5 g5h5 e5d6	2246	superGM	1
+NynjG	8/8/2k1P3/2Pp4/3K2p1/8/8/8 w - - 0 54	e6e7 c6d7 d4e3 d7e7 e3f4 e7d7 f4g4 d7c6 g4f3 c6c5 f3e3 c5c4 e3d2 c4d4	2248	zugzwang pawnEndgame defensiveMove	1
+rEj6Y	r7/3q4/pQpppbk1/1p4pR/3pP1P1/3P1N2/PPP2PK1/8 w - - 7 28	f3d4 f6d4 b6d4 e6e5 h5g5 g6g5 d4e3 g5g6	2248	defensiveMove	1
+CumiV	1rq2bk1/5Np1/6Q1/p1pn4/P7/8/1B3PPP/6K1 b - - 0 28	b8b7 f7g5 f8d6 g6h7 g8f8 h7h8 f8e7 h8c8	2250	superGM	1
+v5y51	r4r2/7R/b1Bk1p1p/R3p3/P2n4/1P1PN1PP/7K/8 b - - 0 33	d4c6 a5d5 d6e6 h7d7 c6e7 d5d6 e6f7 e3d5	2251	superGM	1
+4aSLo	8/4k3/1p6/1P1Kp3/3b2Np/8/6P1/8 b - - 3 48	e7f7 g4e5 d4e5 d5e5 f7g6 e5f4 g6h5 f4f5	2253	defensiveMove	1
+xq8dL	8/4r2p/6p1/P7/2R1p1k1/4K3/8/8 b - - 2 62	h7h5 c4e4 e7e4 e3e4 h5h4 e4e3 h4h3 e3f2	2253	defensiveMove	1
+zTatP	8/8/8/k2p3p/1pP1p3/1P2P1pP/1K4P1/8 b - - 0 45	d5c4 b3c4 a5a4 h3h4 b4b3 c4c5 a4b5 b2b3 b5c5 b3c3	2254	zugzwang pawnEndgame defensiveMove	1
+Tqpet	6r1/1pr3k1/p3PRnp/6p1/8/2p1B3/7P/5R1K b - - 1 40	c3c2 f6f7 c7f7 f1f7 g7h8 e3d4 g8g7 d4g7 h8g8 g7b2	2255	defensiveMove	1
+6b5Pp	6R1/2rk4/p3p3/3rPpQ1/3P3p/3R1K2/P5P1/7q b - - 5 55	d7c6 d3c3 c6b6 g8b8 b6a7 c3c7 a7b8 c7c1 h1c1 g5c1	2256	superGM	1
+gFfhJ	8/p7/1p2Pqkp/3pQ3/3P1p2/8/PP4P1/6K1 w - - 2 36	e6e7 f6e5 d4e5 g6f7 e7e8q f7e8 g1f2 d5d4 f2e2 h6h5	2256	queenEndgame defensiveMove	1
+hiOkx	4k3/8/4P2p/1p3KpP/1P2P3/8/8/8 w - - 1 46	e4e5 e8e7 f5e4 e7e6 e4d4 g5g4 d4e4 g4g3 e4f3 e6e5 f3g3 e5f5	2256	zugzwang pawnEndgame defensiveMove	1
+DNqOK	8/p1k3p1/4p3/P1p1P3/2P1p2p/4P2P/5KP1/8 w - - 0 32	g2g4 c7b7 f2e2 b7a6 e2d2 a6a5 d2c3 a5a4	2259	pawnEndgame defensiveMove	1
+Ks6ur	8/8/3k1p2/1p1p3p/3K1P1P/1PP5/8/8 b - - 0 53	d6e6 d4c5 e6f5 c5d5 f5f4 c3c4 b5c4 b3c4 f6f5 c4c5	2262	pawnEndgame defensiveMove	1
+STULL	8/8/8/5k1p/4p2P/6K1/5P2/8 w - - 0 58	g3g2 f5g4 g2f1 g4h4 f1e2 h4g4 e2e3 h5h4	2262	pawnEndgame defensiveMove	1
+Qrkwc	2r3k1/p2p1p2/1p6/2pN1pq1/QPP2P2/P2Pn3/4N1K1/2R2R2 w - - 1 27	g2f3 g5g2 f3e3 c8e8 e3d2 e8e2 d2c3 g2g7 d5f6 g7f6 d3d4 f6d4 c3b3 e2b2	2263	superGM	1
+IXxZI	6k1/4bpp1/7p/1p6/1P6/4B3/5PPP/6K1 w - - 2 31	e3c5 e7c5 b4c5 g8f8 g1f1 f8e7 f1e2 e7e6	2265	bishopEndgame defensiveMove	1
+r9ZsS	8/8/4kpp1/1n2p2p/1P2KP2/7P/6P1/1R6 w - - 1 44	f4e5 b5c3 e4d3 c3b1 b4b5 e6e5 b5b6 e5d6	2265	defensiveMove	1
+oIZoT	8/7p/K7/1pk2p1P/2p5/P1P2P2/8/8 b - - 8 44	h7h6 a6b7 c5d5 b7b6 d5e5 b6b5 e5f4 a3a4	2271	pawnEndgame defensiveMove	1
+rQy4T	4r1k1/p2Q3p/bp2p1pB/4q1P1/8/4p1PP/P4RK1/8 b - - 1 30	a6b7 g2h2 e8b8 d7f7 g8h8 f7f8 b8f8 f2f8	2272	defensiveMove	1
+vFEH9	6k1/6P1/1ppN1P2/p4K2/8/8/4r3/8 b - - 6 52	e2d2 d6e4 d2g2 e4g5 a5a4 f5g6 g2g5 g6g5 g8h7 g5f5 a4a3 f5e6	2273	defensiveMove	1
+Yy7KW	6k1/5p2/6p1/p2p3p/P2P4/5KPP/5P2/8 b - - 0 38	g6g5 h3h4 g5g4 f3f4 f7f6 f2f3 g4f3 f4f3	2274	pawnEndgame defensiveMove	1
+Ghbuh	8/8/p2p4/P1p4p/1p1p2k1/1P1P2P1/2P2P2/5K2 b - - 2 43	h5h4 f1g2 h4h3 g2h2 g4f3 h2h3 f3e2 g3g4 e2d1 g4g5 d1c2 g5g6	2275	pawnEndgame defensiveMove	1
+TseA4	8/6kB/5nP1/6Kp/5P2/8/8/8 b - - 2 64	f6h7 g6h7 h5h4 g5h4 g7h7 h4h5 h7g7 h5g5	2275	zugzwang defensiveMove	1
+NjGlj	3R4/1Q3p1k/1p2p1pp/4P3/5P2/2P2K1P/6P1/r3q3 b - - 8 34	e1c3 f3g4 h6h5 g4h4 c3e1 g2g3 g6g5 h4h5	2277	defensiveMove	1
+LQyZu	r2q1rk1/2p2p1n/4b2Q/p3p3/Pp2P2P/1BbP2N1/2P3P1/1R3RK1 b - - 0 21	e6b3 g3h5 c3d4 f1f2 d4f2 g1f1 d8f6 h5f6	2279	defensiveMove	1
+EjZiz	8/8/6p1/7p/N1pk3P/P2n1K2/1P4P1/8 w - - 4 45	g2g3 d3b2 a4b6 c4c3 f3e2 b2c4 b6c4 d4c4 e2d1 c4b3 d1c1 b3a3 c1c2 a3b4	2280	knightEndgame defensiveMove	1
+Vr0n7	8/8/1k6/2pp2p1/pPP2pPp/P2K1P1P/8/8 b - - 0 44	d5c4 d3c4 c5b4 c4b4 b6c6 b4a4 c6c5 a4b3 c5d4 a3a4 d4e3 a4a5	2281	pawnEndgame defensiveMove	1
+Sw9kV	8/1p5k/2b5/3p3P/pn1P1B2/4PB2/4K3/8 w - - 0 52	h5h6 a4a3 f3g4 c6e8 g4f5 e8g6 f5g6 h7g6	2282	defensiveMove	1
+v87sT	2r5/8/8/3p2p1/1P4P1/2P1k3/K7/6R1 b - - 0 47	c8c3 g1g3 e3d2 g3c3 d2c3 b4b5 d5d4 a2b1 d4d3 b1c1	2283	defensiveMove	1
+Ecszo	5Q2/8/4p1r1/2Np2k1/3P2q1/1PP4p/P4PP1/R4RK1 w - - 3 34	f8d8 g5f5 d8f8 g6f6 f8g8 g4g8 g2g3 g8g4 g1h2 g4f3	2284	defensiveMove	1
+FnOvi	8/8/p1P1k3/1P6/3K4/8/8/8 b - - 0 47	a6b5 d4c5 b5b4 c5b6 e6e7 c6c7 e7d7 b6b7	2284	pawnEndgame defensiveMove	1
+y199l	r1b1k2r/ppp2pp1/3p3p/4n3/1b3P1q/1BN4P/PP4P1/R1BQR1K1 b kq - 2 13	b4c5 c1e3 c5e3 e1e3 h4f4 c3d5 f4g5 d5c7	2284	defensiveMove	1
+rMwX5	8/pp6/3k4/P7/8/3P4/3K4/8 w - - 0 47	d2c3 d6c5 a5a6 b7b6 c3b3 c5b5 d3d4 b5a6 b3c4 a6b7	2286	pawnEndgame defensiveMove	1
+DKWk3	3n4/8/1k5p/2p1N1p1/2K1P1P1/5P2/8/8 b - - 4 47	d8c6 e5c6 b6c6 e4e5 c6b6 c4d5 c5c4 d5c4 b6c6 c4d4	2288	zugzwang knightEndgame defensiveMove	1
+YVoGT	4r3/1b4bk/p2Q2pp/5p2/5P2/1BN1q3/PP4PP/5R1K w - - 3 30	d6d7 e3f2 b3g8 h7h8 d7g7 h8g7 f1f2 e8e1 f2f1 e1f1	2290	defensiveMove	1
+87DRh	1k6/8/PKP5/5p2/4bP2/4P3/8/8 b - - 2 69	e4f3 a6a7 b8a8 c6c7 f3b7 e3e4 b7c8 e4e5	2292	bishopEndgame defensiveMove	1
+G7nFD	8/6bP/3p2P1/8/2Q5/p7/1p2K3/k7 w - - 2 57	c4a4 b2b1q a4a3 b1a2 a3a2 a1a2 e2f3 a2b3	2293	defensiveMove	1
+sjC4B	8/8/8/5ppp/8/3K1k2/4N2P/8 w - - 0 44	e2g1 f3g2 g1e2 f5f4 h2h4 f4f3 h4g5 f3f2	2293	knightEndgame defensiveMove	1
+TkrRA	8/p1k5/2p1p1p1/4Pp1p/7P/5KP1/PP6/8 b - - 2 40	c7b6 f3f4 b6c5 f4g5 c5d4 g5f6 d4d5 b2b4	2294	pawnEndgame defensiveMove	1
+DWN9x	5r2/k7/pp2p1BP/2bpP3/5P1Q/q4K2/P7/1R6 w - - 1 45	f3g4 f8f4 g4f4 a3a4 f4g3 c5f2 g3f2 a4h4	2295	superGM	1
+mOONL	8/8/8/p1K2pk1/8/1P5P/8/8 w - - 0 41	c5d4 g5f4 h3h4 f4g4 d4e3 f5f4 e3e2 g4h4 e2f3 h4g5	2297	pawnEndgame defensiveMove	1
+dDh8N	8/4k3/6p1/4P3/4K2p/5P2/8/8 w - - 0 58	e4f4 e7e6 f4g4 e6e5 g4h4 e5f4 h4h3 f4f3 h3h4 f3f4	2298	zugzwang pawnEndgame defensiveMove	1
+khA4F	4rrk1/p1p2ppp/3p4/8/2nPQ3/2P1B2q/P4P1N/4RRK1 w - - 2 18	e4d3 e8e6 g1h1 e6h6 e3h6 h3d3 f1g1 g7g6	2298	defensiveMove	1
+WZ0bV	8/8/p7/3p4/1p2k1p1/1P6/P2K1PP1/8 w - - 2 36	f2f3 g4f3 g2f3 e4f3 d2d3 f3f2 d3d4 f2e2	2299	pawnEndgame defensiveMove	1
+qDWpt	5r1k/pp6/7b/8/K3BqR1/2P1p2Q/PP1n3P/8 b - - 11 38	f4f6 g4g6 b7b5 a4a3 d2c4 a3b3 f6g6 e4g6	2307	defensiveMove	1
+4rdmF	2q1r1k1/5pb1/p1bBn1pp/p1P1P1n1/8/6PP/PP3PB1/2RQR1K1 w - - 3 22	h3h4 c6g2 g1g2 e6f4 g2g1 c8h3 g3f4 g5f3 d1f3 h3f3	2308	superGM	1
+1d7PW	2k5/2p5/8/1p5P/p1r5/7R/6P1/7K b - - 0 35	b5b4 h5h6 c4c1 h1h2 c1e1 h6h7 e1e8 h3g3	2310	defensiveMove	1
+v7AxC	6k1/5p2/P3p1p1/4P2p/1Q3P2/5R1P/6PK/2rq4 w - - 0 38	b4b8 g8g7 b8b2 h5h4 b2c1 d1c1 a6a7 c1a1 a7a8q a1a8	2310	defensiveMove	1
+MYabH	7k/1p5p/p1p2p2/P1Pp1p2/1P1Rr2P/4P1P1/3K1P2/8 b - - 2 33	e4d4 e3d4 f5f4 g3g4 h7h5 g4h5 h8h7 d2e2	2314	defensiveMove	1
+mApUX	3r4/7k/p6p/4P3/1P3R2/P2p1P2/5K1P/8 w - - 0 37	f4f7 h7g8 e5e6 d3d2 e6e7 d2d1q e7d8r d1d8	2315	defensiveMove	1
+f9VtZ	r2qkb1r/pppn1ppp/4bn2/1Q6/8/2N2N2/PP2PPPP/R1B1KB1R w KQkq - 2 10	b5b7 d7c5 b7b5 c7c6 b5c6 e6d7 c6a8 d8a8	2319	defensiveMove	1
+1BNnp	6k1/p4ppp/5b2/1PP5/2R5/3r3P/5PP1/4K3 b - - 0 32	f6c3 e1e2 d3d2 e2e3 c3a5 c4a4 d2d5 a4a5	2322	defensiveMove	1
+DCEXD	2rr2k1/8/3BppP1/3p3p/1Q5P/1P1K4/q1P3R1/8 b - - 2 39	e6e5 b4b7 e5e4 d3e3 c8c3 e3d4 c3d3 c2d3	2327	defensiveMove	1
+BhEQn	8/1p4p1/1Kp5/p2k1p1p/P4P1P/6P1/1P6/8 w - - 2 36	b6a5 d5c5 b2b4 c5c4 b4b5 c6b5 a4b5 c4c5	2330	pawnEndgame defensiveMove	1
+puGF7	8/3k4/p2P4/1p4K1/1P4p1/P4p2/5Bn1/8 b - - 3 45	d7d6 g5g4 d6d5 g4f3 d5c4 f3g2 c4b3 f2b6	2330	defensiveMove	1
+nDmni	2n3k1/2N2ppp/P1p5/8/8/5KP1/r2p1P1P/3R4 b - - 3 32	c6c5 f3e2 g8f8 d1d2 a2d2 e2d2 f8e7 c7b5	2332	defensiveMove	1
+qqucb	4Q3/6pk/3q1p1p/8/P1p2P2/3p2PP/2P5/6K1 w - - 0 45	e8e4 f6f5 e4f5 d6g6 f5g6 h7g6 c2d3 c4c3	2332	queenEndgame defensiveMove	1
+HzhVE	3qr1k1/2p2pp1/2r4p/p1Nnb3/PpQ5/4PP2/BP1BKP1P/R7 b - - 3 25	c6d6 c5b7 d5f4 e2f1 d8d7 b7d6 c7d6 e3f4	2333	defensiveMove	1
+HI7r7	8/3k4/6p1/4Q3/5P2/2pq2PP/P4K2/8 w - - 5 50	e5g7 d7c6 g7f6 c6b5 f6e5 b5a4 e5e8 a4a3	2334	queenEndgame defensiveMove	1
+2gir8	8/1B2kppp/4p3/8/P1Pr4/2K3P1/P4P1P/8 b - - 4 28	d4d1 a4a5 e7d6 a5a6 d6c7 b7f3 d1c1 c3b2 c1f1 a6a7	2335	defensiveMove	1
+UBBnY	6k1/p1QP2p1/1p6/7p/2b5/5PK1/3q2PP/3N4 b - - 4 33	d2e1 d1f2 h5h4 g3h3 c4e6 f2g4 e6d7 c7d7	2335	defensiveMove	1
+1ClBk	8/8/4rpp1/p1k5/3R2PP/1P1K4/8/8 b - - 2 46	e6d6 d4d6 c5d6 h4h5 g6h5 g4h5 d6e6 d3e4	2336	defensiveMove	1
+UbPRn	8/6p1/p2k2pp/Pp6/1P2K1P1/2P3P1/8/8 w - - 4 44	e4d4 g6g5 c3c4 b5c4 d4c4 d6c6 b4b5 a6b5 c4b4 g7g6	2339	pawnEndgame defensiveMove	1
+44q3W	b2r4/p2Bk3/3R3p/2P5/3ppP2/1P6/P3P2P/6K1 w - - 1 38	d7c6 a8c6 d6c6 d4d3 c6d6 d3d2 d6d2 d8d2	2340	superGM	1
+9wtgH	8/7p/3k4/3p2p1/pppP2P1/2PK4/PP5P/8 w - - 0 35	d3e3 a4a3 b2a3 b4c3 e3e2 d6c6 e2d1 c6b5	2340	pawnEndgame defensiveMove	1
+HavjK	8/1p2kp1p/8/1rp1PP2/1P2K3/1R6/7P/8 w - - 0 43	h2h3 b5b4 b3b4 c5b4 e4d3 e7d7 d3c4 d7c6	2345	defensiveMove	1
+NAVeX	8/1p6/1Pp2kn1/K1Pp1p2/3Pp2p/2N1P2P/5P2/8 b - - 13 55	f5f4 c3d5 c6d5 c5c6 g6e7 c6b7 e7c6 a5a6	2345	knightEndgame defensiveMove	1
+nKOpM	3r4/p1k2p1p/1ppNq1p1/2Q1Pn2/5P2/2P5/PP4PP/3R2K1 w - - 0 21	d6b5 c7b7 b5d6 d8d6 d1d6 b6c5 d6e6 f7e6	2347	defensiveMove	1
+KDeeG	8/8/1P3k2/2K5/r5pp/3R4/8/8 b - - 0 58	a4a2 b6b7 a2c2 c5b4 c2b2 d3b3 b2b3 b4b3 g4g3 b7b8q	2348	defensiveMove	1
+MCuS2	3q1k1r/2p2pp1/Q2p1b2/p2Pp3/4P3/P4p2/1PP2PPP/R4RK1 w - - 0 20	g2g3 d8d7 a6a8 f6d8 f1d1 f8e7 d1d3 d7h3	2351	defensiveMove	1
+BH28i	8/8/1p1k3p/3P1p1P/p1K2P2/P7/8/8 b - - 0 39	b6b5 c4d4 b5b4 a3b4 a4a3 d4c3 a3a2 c3b2 a2a1r b2a1	2355	zugzwang pawnEndgame defensiveMove	1
+wxIul	2r3k1/p6p/1p2p2P/r2qPp2/P1pN1Pp1/2P3P1/1PQ4K/5R2 b - - 0 33	g8f7 d4f5 e6f5 c2f5 f7e7 f5c8 d5d2 h2h1	2355	defensiveMove	1
+UNs6R	8/1p6/8/1p2p2p/1Pk4p/P3PP2/4K1P1/8 w - - 0 33	f3f4 e5f4 e3f4 c4d4 e2f3 b7b6 f4f5 d4e5 f5f6 e5f6 f3f4 f6g6	2358	zugzwang pawnEndgame defensiveMove	1
+gJtX8	8/3k4/4np2/7R/8/7P/5PK1/8 w - - 1 45	h3h4 e6f4 g2f3 f4h5 f3g4 h5g7 h4h5 g7e6	2358	defensiveMove	1
+DEqMS	8/8/6p1/5p2/8/6P1/2k2K1P/8 b - - 1 47	c2d3 f2f3 g6g5 h2h4 d3d4 h4g5 d4e5 f3e3	2359	pawnEndgame defensiveMove	1
+FE5p0	3r1rk1/1pp2p1p/p4Q1P/6p1/P3P1P1/8/1Pq2P2/R4K1R b - - 1 25	c2c4 f1g1 c4d4 f6g5 g8h8 e4e5 d4g4 g5g4	2359	defensiveMove	1
+dE291	6k1/4b1pp/3p2q1/P1p1p3/1r2N3/8/2Q2PPP/R5K1 b - - 1 24	g6e4 c2e4 b4e4 a5a6 e4f4 a6a7 f4f8 a1b1	2367	defensiveMove	1
+0LVDb	8/5k2/8/5p1p/6p1/1P1p1PP1/1r1p2P1/3RK3 w - - 0 42	d1d2 b2d2 e1d2 g4f3 g2f3 f5f4 d2d3 f4g3 d3e2 h5h4	2373	defensiveMove	1
+67M0U	6k1/p7/1p2PQp1/2p3P1/3pP3/8/PPP3K1/3q4 b - - 2 38	d1c2 g2f3 c2d3 f3f4 d3f1 f4e5 f1f6 g5f6	2384	queenEndgame defensiveMove	1
+7Pfgw	1Q6/6p1/6p1/2p5/2P2p2/5P1P/1pk1K1P1/8 b - - 2 49	b2b1q b8b1 c2b1 e2d3 b1a2 d3e4 a2a3 e4d5 a3b4 h3h4 g6g5 h4h5	2384	zugzwang queenEndgame defensiveMove	1
+ClMw6	3r3k/3r2pp/1q2pp2/p1P5/1p1P4/3Q3P/1P3PP1/R2R2K1 b - - 0 31	b6c5 d4c5 d7d3 d1d3 d8d3 c5c6 d3d8 c6c7 d8c8 a1d1	2389	defensiveMove	1
+7i8dM	2k1b3/3q1p1r/3R1Q1P/3pP3/2pP4/1nP5/8/6K1 b - - 9 47	d7c7 f6f5 c8b7 f5h7 c7a5 h7c2 a5a1 g1g2	2397	superGM defensiveMove	1
 1lSoB	8/5ppk/4p2p/8/2Q2P2/1P2q1K1/6PP/8 w - - 1 35	g3g4 f7f5 g4h4 e3f2 h4h3 g7g5 f4g5 h6g5	2400	queenEndgame	1
 3DFCF	8/2p5/1pPp1p1k/1QqP2p1/P6p/5P1P/6PK/8 b - - 3 45	h6g6 b5c5 b6c5 h2g1 g6f5 a4a5 f5e5 a5a6 e5d5 a6a7	2400	queenEndgame	1
 4moAL	8/8/1p6/1Pp2P1k/3pN3/n4K2/8/8 w - - 1 48	e4c5 b6c5 b5b6 a3c4 b6b7 c4e5 f3e4 e5d7 f5f6 h5g6	2400	knightEndgame	1
 58wR0	1B6/7p/K7/3kp3/5p1P/3P4/8/8 w - - 1 50	a6b5 d5d4 b5c6 f4f3 c6d6 d4d3 d6e5 f3f2	2400	bishopEndgame	1
 mvOe5	6k1/8/p7/PP1pP3/5K2/2b4P/8/8 b - - 0 38	c3a5 b5a6 a5b6 h3h4 g8f7 h4h5 f7e6 h5h6	2400	bishopEndgame	1
 5poks	8/5ppk/Q7/1p5p/1P2P1K1/P4PP1/7P/5q2 w - - 0 42	g4h5 f1h3 h5g5 f7f6 g5f4 h3h6 f4f5 h6g6 f5e6 f6f5 e6d7 g6a6	2401	queenEndgame	1
-GHClz	8/7p/2k3p1/1p3p2/3K1P2/2P3PP/8/8 w - - 2 41	h3h4 c6d6 c3c4 b5b4 c4c5 d6c6 d4c4 b4b3 c4b3 c6c5	2401	zugzwang pawnEndgame	1
-9kMhF	8/8/4p2p/4kpp1/8/1K2PPPP/8/8 w - - 0 39	b3c3 g5g4 f3f4 e5e4 h3g4 f5g4 c3d2 e4f3 e3e4 f3e4	2402	pawnEndgame	1
+GHClz	8/7p/2k3p1/1p3p2/3K1P2/2P3PP/8/8 w - - 2 41	h3h4 c6d6 c3c4 b5b4 c4c5 d6c6 d4c4 b4b3 c4b3 c6c5	2401	zugzwang pawnEndgame defensiveMove	1
+qrS7A	6k1/5p2/6p1/2K2p2/P2R2rP/8/8/8 b - - 2 41	g6g5 d4g4 f5g4 c5d4 g5h4 d4e3 h4h3 e3f2 h3h2 f2g2 g8f8 a4a5	2401	defensiveMove	1
+9kMhF	8/8/4p2p/4kpp1/8/1K2PPPP/8/8 w - - 0 39	b3c3 g5g4 f3f4 e5e4 h3g4 f5g4 c3d2 e4f3 e3e4 f3e4	2402	pawnEndgame defensiveMove	1
 PKSB3	3n4/8/4p3/kPKp4/3N1p2/8/6P1/8 b - - 4 53	e6e5 d4c6 a5a4 c6d8 e5e4 b5b6 f4f3 g2f3	2402	knightEndgame	1
 Ubz6k	8/7p/8/1pk3p1/2p5/P1K3PP/1P6/8 b - - 0 37	h7h6 g3g4 c5d6 c3b4 d6c6 a3a4 b5a4 b4c4	2402	zugzwang pawnEndgame	1
 jPngM	8/2p5/8/p1k1p2p/P3P1pP/1PK3P1/2P5/8 w - - 0 31	c3d3 c5b4 d3d2 c7c6 d2d3 c6c5 d3d2 c5c4 b3c4 b4c4 c2c3 c4b3 d2d3 b3a4	2402	zugzwang pawnEndgame	1
-tr8hi	6k1/1p2K3/6PP/p7/P3n3/8/8/8 b - - 4 68	e4c5 h6h7 g8g7 h7h8q g7h8 e7f7 c5e6 f7e6 h8g7 e6f5 g7h6 f5f6	2402	knightEndgame	1
+tr8hi	6k1/1p2K3/6PP/p7/P3n3/8/8/8 b - - 4 68	e4c5 h6h7 g8g7 h7h8q g7h8 e7f7 c5e6 f7e6 h8g7 e6f5 g7h6 f5f6	2402	knightEndgame defensiveMove	1
 gGDtX	8/8/1k2K3/1P2P3/2P5/8/8/7b b - - 0 60	b6c5 e6d7 c5c4 b5b6 c4c5 d7c7 h1d5 e5e6 d5e6 b6b7	2403	bishopEndgame	1
 BO3yX	8/8/8/p4p1B/1pp5/Pk1p1PP1/1P5P/2K5 w - - 0 57	a3b4 d3d2 c1d2 b3b2 b4a5 c4c3 d2d3 c3c2 a5a6 c2c1q	2404	bishopEndgame	1
 KwKMz	8/8/3q2pk/5p2/7p/4Q1PP/5P1K/8 b - - 1 50	f5f4 e3f4 d6f4 g3f4 g6g5 h2g2 g5f4 g2f3 h6g5 f3e4	2404	queenEndgame	1
 XJXpS	8/5n1K/5k2/7P/2N3p1/8/8/8 w - - 0 41	c4d2 f7g5 h7g8 g4g3 h5h6 g3g2 h6h7 g5h7 d2f3 h7g5	2404	knightEndgame	1
 eJqHy	8/3k4/2p5/p6p/1pKP3P/6b1/PP6/4R3 w - - 0 36	e1e5 g3e5 d4e5 d7e6 c4d4 e6f5 e5e6 f5e6	2404	zugzwang	1
 VkNnV	8/4pk1p/2p3p1/n1N3P1/P7/3K4/8/8 b - - 7 39	e7e5 d3c3 f7e7 c3b4 e7d6 c5e4 d6d5 e4f6 d5d4 b4a5	2405	knightEndgame	1
-lLgB1	6k1/2P2p2/4p1p1/7p/P7/3qQKP1/7P/8 b - - 4 45	d3d5 e3e4 d5d1 f3g2 d1d2 g2h3 d2c1 e4a8	2405	queenEndgame	1
+lLgB1	6k1/2P2p2/4p1p1/7p/P7/3qQKP1/7P/8 b - - 4 45	d3d5 e3e4 d5d1 f3g2 d1d2 g2h3 d2c1 e4a8	2405	queenEndgame defensiveMove	1
 lidbY	8/4Q1p1/7p/8/K6P/5Pq1/5k2/8 w - - 11 48	h4h5 g3f4 e7e4 f2g3 a4b5 f4e4 f3e4 g3f4	2405	queenEndgame	1
 MJOuB	8/5pp1/2k4p/p1Pp4/P2K4/8/5PPP/8 w - - 0 38	h2h4 h6h5 f2f3 f7f6 g2g4 g7g6 g4h5 g6h5	2406	zugzwang pawnEndgame	1
-MWs7P	8/5rk1/5p2/5Kpp/8/8/3Q4/8 w - - 2 57	d2d5 f7e7 d5d4 e7e5 d4e5 f6e5 f5g5 g7f7 g5h5 f7e6 h5g4 e6d5 g4f3 d5d4 f3e2 d4e4	2406	zugzwang	1
+MWs7P	8/5rk1/5p2/5Kpp/8/8/3Q4/8 w - - 2 57	d2d5 f7e7 d5d4 e7e5 d4e5 f6e5 f5g5 g7f7 g5h5 f7e6 h5g4 e6d5 g4f3 d5d4 f3e2 d4e4	2406	zugzwang defensiveMove	1
 i8gRR	8/1N6/8/Pn1k4/2p1p3/4P1K1/8/8 w - - 1 61	a5a6 c4c3 b7a5 c3c2 a5b3 d5c4 b3c1 c4c3 g3f4 c3b2 c1e2 b5c3 e2c3 c2c1q	2406	knightEndgame	1
 lSmKZ	6N1/8/4p1p1/6k1/p7/K2n1PPP/8/8 b - - 0 44	d3f2 h3h4 g5f5 g8h6 f5e5 h6g4 e5d4 g4f2	2406	knightEndgame	1
 vTqMS	8/p5p1/Pp1k1p2/1P2p2p/2K1P2P/5PP1/8/8 w - - 1 50	f3f4 e5f4 g3f4 g7g5 e4e5 d6e6 f4g5 f6g5	2406	pawnEndgame	1
 ZkFRL	8/8/4p3/pp1p1p1k/3P1PpB/P7/5K2/8 w - - 2 55	f2g3 b5b4 a3b4 a5a4 g3g2 h5h4 b4b5 a4a3 b5b6 a3a2 b6b7 a2a1q b7b8q a1a2	2407	bishopEndgame	1
 vpHk9	8/8/p1p5/2Pk1p2/PP1P1Pp1/6P1/6K1/8 w - - 1 35	b4b5 c6b5 a4b5 a6a5 b5b6 d5c6 d4d5 c6b7 g2f2 a5a4 f2e2 a4a3 d5d6 b7c6 e2d3 a3a2	2407	pawnEndgame	1
-8eOMC	8/6p1/p1p3p1/P2k4/1P4P1/2P1K3/1n1N4/8 b - - 0 39	b2c4 d2c4 d5c4 e3d2 g6g5 d2c2 c6c5 b4c5 c4c5 c2d3 c5b5 d3d4 b5a5 d4c5	2408	knightEndgame	1
+8eOMC	8/6p1/p1p3p1/P2k4/1P4P1/2P1K3/1n1N4/8 b - - 0 39	b2c4 d2c4 d5c4 e3d2 g6g5 d2c2 c6c5 b4c5 c4c5 c2d3 c5b5 d3d4 b5a5 d4c5	2408	knightEndgame defensiveMove	1
 mHWt4	8/k5pp/1p6/p2P1P1P/b7/2K5/8/8 b - - 0 43	a4d7 h5h6 d7e8 d5d6 g7h6 f5f6 a7b7 d6d7 e8d7 f6f7	2408	bishopEndgame	1
 tqY9j	8/8/8/p1n1kp2/3N3p/1PK2P2/6P1/8 b - - 1 52	c5e6 d4e6 e5e6 c3d4 f5f4 d4e4 e6d6 e4f4	2408	zugzwang knightEndgame	1
 JgLlj	8/5p1k/4q1p1/7p/5Q2/5P1P/6PK/8 b - - 11 63	e6f5 f4f5 g6f5 h2g3 h7g6 h3h4 g6g7 g3f4 g7f6 g2g3 f6e6 f4g5	2409	zugzwang queenEndgame	1
 X13Ir	8/p6p/PBn4P/2Pk4/6p1/4Kp2/8/8 b - - 7 56	a7b6 c5b6 g4g3 a6a7 f3f2 e3e2 c6d4 e2f1	2409	knightEndgame	1
+d81Ao	1r5k/1Bp2Qp1/p7/8/8/2P1P1P1/P2rqP1P/1R4K1 b - - 0 25	b8b7 b1b7 d2d1 g1g2 e2f1 g2f3 f1h1 f3f4	2409	defensiveMove	1
 zP5gb	8/7p/5p2/3k2PP/5P2/2p1K3/8/8 b - - 0 42	d5e6 f4f5 e6f5 g5g6 h7g6 h5h6 c3c2 e3d2 c2c1q d2c1 g6g5 h6h7	2409	pawnEndgame	1
 3rjK2	6k1/8/6K1/5P1P/5P2/6n1/8/8 b - - 0 59	g3e4 h5h6 e4d6 h6h7 g8h8 f5f6 d6c8 f6f7	2410	knightEndgame	1
 7RqgS	8/p2k1pp1/3p4/2pP1q1P/P1P5/1p5P/1P2Q3/7K w - - 0 33	e2g4 f5g4 h3g4 d7e7 g4g5 f7f6 h5h6 g7h6 g5h6 e7f7 h1g2 f7g6 g2f3 g6h6	2410	queenEndgame	1
 CZvYR	8/7p/p5p1/1p1k1p2/8/PP1K1PP1/7P/8 b - - 0 38	h7h5 f3f4 a6a5 b3b4 a5b4 a3b4 g6g5 f4g5	2410	pawnEndgame	1
 wIej3	8/4b3/8/1p1k3p/1P1B1Pp1/2P3K1/5P2/8 b - - 1 35	e7b4 c3b4 d5d4 g3h4 d4e4 h4g5 h5h4 g5g4	2410	bishopEndgame	1
-x4n4f	6k1/1p2Qp2/3p4/2pP3K/2P5/1P4P1/8/2q5 b - - 0 43	c1d1 h5h6 d1d2 e7g5 d2g5 h6g5 g8g7 g5f5	2410	queenEndgame	1
+x4n4f	6k1/1p2Qp2/3p4/2pP3K/2P5/1P4P1/8/2q5 b - - 0 43	c1d1 h5h6 d1d2 e7g5 d2g5 h6g5 g8g7 g5f5	2410	queenEndgame defensiveMove	1
 3zHzh	8/8/1P2p3/4kn2/P7/6p1/6K1/8 b - - 0 46	f5d6 a4a5 e5d5 b6b7 d6b7 a5a6 b7d6 a6a7	2411	knightEndgame	1
 J9JmC	8/8/8/8/p7/1pK5/k7/3N4 w - - 2 73	d1b2 a4a3 b2d3 a2b1 c3b3 a3a2 b3c4 a2a1q	2411	knightEndgame	1
-QjJIz	7Q/5k2/p4p1P/1p2p1q1/8/2P3K1/P5P1/8 w - - 5 49	g3f2 g5g8 h8g8 f7g8 f2f3 g8h7 f3e4 h7h6 e4f5 h6g7	2411	queenEndgame	1
+QjJIz	7Q/5k2/p4p1P/1p2p1q1/8/2P3K1/P5P1/8 w - - 5 49	g3f2 g5g8 h8g8 f7g8 f2f3 g8h7 f3e4 h7h6 e4f5 h6g7	2411	queenEndgame defensiveMove	1
 ZHOJn	6k1/p7/4P1rp/7q/2pBQ3/5r1b/PP1R3P/R6K b - - 0 29	h3e6 d2g2 g6g2 e4e6 h5f7 e6f7 g8f7 h1g2	2411	superGM	1
 5fPks	3Q4/6q1/6pk/5p1p/5P1K/6PP/8/8 b - - 0 63	g7f7 d8h8 f7h7 h8f8 h7g7 f8g7 h6g7 h4g5 g7f7 g5h6	2412	zugzwang queenEndgame	1
-WitIu	8/1n1k4/1P6/1K6/3P4/5P2/8/8 b - - 4 57	b7d6 b5a6 d7e6 f3f4 e6d5 f4f5 d5d4 f5f6 d4d5 f6f7 d6f7 b6b7 f7d6 b7b8q	2412	knightEndgame	1
+WitIu	8/1n1k4/1P6/1K6/3P4/5P2/8/8 b - - 4 57	b7d6 b5a6 d7e6 f3f4 e6d5 f4f5 d5d4 f5f6 d4d5 f6f7 d6f7 b6b7 f7d6 b7b8q	2412	knightEndgame defensiveMove	1
 rjhx3	8/5p2/3q1k1p/1p6/1P4QP/P5P1/7K/8 w - - 3 46	g4f4 d6f4 g3f4 f6f5 h2g3 f5e4 a3a4 b5a4	2412	queenEndgame	1
 cOaVY	8/8/3P1k2/1bpBp2K/4P3/P7/8/8 w - - 5 50	h5h6 c5c4 a3a4 c4c3 d6d7 f6e7 a4b5 c3c2	2413	bishopEndgame	1
 m8HFW	1q6/8/5Q2/8/2kp4/5PK1/1P6/8 w - - 1 52	f6f4 b8f4 g3f4 c4d3 b2b4 d3c4 b4b5 c4b5	2413	queenEndgame	1
 F70eR	6k1/6p1/7p/3q1p2/2pp2P1/2Q1PP1P/5K2/8 w - - 0 32	c3d4 d5d4 e3d4 f5f4 h3h4 g8f7 f2e1 f7e6 e1d2 e6d5	2414	queenEndgame	1
-GeRKp	8/p7/8/8/1p6/k5P1/2K2P2/8 b - - 1 46	b4b3 c2b1 a3b4 g3g4 b4c4 g4g5 c4d5 b1b2	2414	pawnEndgame	1
+GeRKp	8/p7/8/8/1p6/k5P1/2K2P2/8 b - - 1 46	b4b3 c2b1 a3b4 g3g4 b4c4 g4g5 c4d5 b1b2	2414	pawnEndgame defensiveMove	1
 PT3Xq	8/8/4k3/pp2p2p/4K3/1PP3P1/P7/8 w - - 0 44	a2a3 a5a4 b3b4 e6d6 e4f5 d6d5 g3g4 h5g4	2414	pawnEndgame	1
 jhnvP	8/2N5/6k1/2p3pp/1p2pp2/2P4K/PP3P2/8 w - - 0 42	c3b4 e4e3 f2e3 f4e3 h3g2 h5h4 g2f3 h4h3 f3e3 h3h2	2414	knightEndgame	1
-xRyLd	8/2K5/8/2B4p/7P/5p2/6k1/8 w - - 0 65	c7d7 g2g3 d7e6 g3h4 c5f2 h4g4 f2e1 h5h4	2414	bishopEndgame	1
-VbZ1O	8/B7/8/8/PP2kpp1/8/5K2/2b5 w - - 1 50	b4b5 c1e3 a7e3 f4e3 f2g2 e3e2 g2f2 e4d3	2415	bishopEndgame	1
-jYggY	8/p7/2p3kp/1p1pP3/1P1P2K1/P1P5/8/8 b - - 1 39	a7a6 g4h4 h6h5 e5e6 g6f6 h4h5 f6e6 h5g6	2415	zugzwang pawnEndgame	1
+xRyLd	8/2K5/8/2B4p/7P/5p2/6k1/8 w - - 0 65	c7d7 g2g3 d7e6 g3h4 c5f2 h4g4 f2e1 h5h4	2414	bishopEndgame defensiveMove	1
+VbZ1O	8/B7/8/8/PP2kpp1/8/5K2/2b5 w - - 1 50	b4b5 c1e3 a7e3 f4e3 f2g2 e3e2 g2f2 e4d3	2415	bishopEndgame defensiveMove	1
+jYggY	8/p7/2p3kp/1p1pP3/1P1P2K1/P1P5/8/8 b - - 1 39	a7a6 g4h4 h6h5 e5e6 g6f6 h4h5 f6e6 h5g6	2415	zugzwang pawnEndgame defensiveMove	1
 mM1mj	8/5p2/5kp1/7p/5P1P/6P1/6K1/8 w - - 1 62	g2f3 f6f5 f3f2 f5g4 f2g2 f7f6 g2f2 g4h3	2415	zugzwang pawnEndgame	1
+0zc5W	8/5p1k/4P2P/6K1/8/6p1/2R2r2/8 w - - 3 62	e6f7 g3g2 c2c1 f2f1 f7f8n h7g8 h6h7 g8h8	2416	defensiveMove	1
 8DxAI	8/3b1p2/1p3k1p/p2p1PpK/3P4/P2BP2P/1P6/8 w - - 5 34	h5g4 d7f5 d3f5 h6h5 g4h5 f6f5 h5h6 g5g4 h3g4 f5g4 e3e4 d5e4	2416	bishopEndgame	1
 8fv3j	8/5p2/1p3k1P/5P2/2Pq2p1/3P4/4Q3/5K2 b - - 0 55	f6f5 e2f2 d4f2 f1f2 f5g6 d3d4 g6h6 c4c5	2416	queenEndgame	1
-NYI8v	8/8/8/6pp/3k1p2/2N1pK1P/P5P1/8 w - - 2 50	c3b5 d4d3 b5d6 g5g4 h3g4 h5g4 f3f4 e3e2	2416	knightEndgame	1
-W5XIm	8/5k2/5p1p/3N1P2/5K1P/8/8/4n3 b - - 6 59	e1g2 f4g3 g2e1 d5b4 f7e7 g3f2 e7d6 f2e1	2416	knightEndgame	1
-gq7dI	8/1p6/p1pp1kp1/3P3p/P1P1K2P/1P4P1/8/8 b - - 0 32	a6a5 d5c6 b7c6 b3b4 a5b4 a4a5 b4b3 e4d3	2416	pawnEndgame	1
-ouldJ	8/p3k3/8/5K2/7P/8/8/8 w - - 1 39	f5g6 a7a5 h4h5 e7f8 h5h6 f8g8 h6h7 g8h8 g6f5 a5a4	2416	pawnEndgame	1
-BT0IW	5q2/8/p7/8/3K4/1k1Q4/7P/8 b - - 1 59	b3b4 d3c4 b4a3 c4c5 f8c5 d4c5 a6a5 h2h4	2417	queenEndgame	1
+NYI8v	8/8/8/6pp/3k1p2/2N1pK1P/P5P1/8 w - - 2 50	c3b5 d4d3 b5d6 g5g4 h3g4 h5g4 f3f4 e3e2	2416	knightEndgame defensiveMove	1
+W5XIm	8/5k2/5p1p/3N1P2/5K1P/8/8/4n3 b - - 6 59	e1g2 f4g3 g2e1 d5b4 f7e7 g3f2 e7d6 f2e1	2416	knightEndgame defensiveMove	1
+gq7dI	8/1p6/p1pp1kp1/3P3p/P1P1K2P/1P4P1/8/8 b - - 0 32	a6a5 d5c6 b7c6 b3b4 a5b4 a4a5 b4b3 e4d3	2416	pawnEndgame defensiveMove	1
+ouldJ	8/p3k3/8/5K2/7P/8/8/8 w - - 1 39	f5g6 a7a5 h4h5 e7f8 h5h6 f8g8 h6h7 g8h8 g6f5 a5a4	2416	pawnEndgame defensiveMove	1
+BT0IW	5q2/8/p7/8/3K4/1k1Q4/7P/8 b - - 1 59	b3b4 d3c4 b4a3 c4c5 f8c5 d4c5 a6a5 h2h4	2417	queenEndgame defensiveMove	1
 EtsFV	8/8/1pkp4/2p5/P1P1K3/8/1P6/8 b - - 0 48	c6b7 e4d5 b7c7 d5e6 c7c6 b2b3 c6c7 e6e7	2418	zugzwang pawnEndgame	1
 SMZOY	8/8/4p1k1/pp2P1Pp/2pP4/P3K3/1P4P1/8 w - - 1 38	e3e4 b5b4 a3b4 a5b4 d4d5 e6d5 e4d5 c4c3	2418	pawnEndgame	1
-lXxAt	8/8/p5p1/4K1P1/8/1Nk5/n6P/8 b - - 0 47	c3b3 h2h4 a2b4 h4h5 b4d3 e5f6 g6h5 g5g6	2418	knightEndgame	1
+lXxAt	8/8/p5p1/4K1P1/8/1Nk5/n6P/8 b - - 0 47	c3b3 h2h4 a2b4 h4h5 b4d3 e5f6 g6h5 g5g6	2418	knightEndgame defensiveMove	1
 MOZxx	8/8/1p6/p1p1pkpp/P1P5/1P2KPPP/8/8 b - - 0 35	f5f6 e3e4 f6e6 h3h4 g5h4 g3h4 e6f6 f3f4 e5f4 e4f4	2419	zugzwang pawnEndgame	1
 ZCUTy	1n6/1P6/4p3/4P1K1/8/8/8/6k1 b - - 1 67	g1f2 g5f6 b8a6 f6e6 a6c5 e6d5 c5b7 e5e6	2419	knightEndgame	1
 GT72J	8/8/2kn1p1p/p1Np1P2/3P1KP1/1P6/8/8 b - - 2 49	d6b7 c5b7 c6b7 f4g3 b7c6 g3h4 c6b5 h4h5 b5b4 h5h6 b4b3 g4g5	2420	knightEndgame	1
-GVfIc	8/pp5p/6p1/1N6/1P3P2/P2p4/6PP/2k2K2 w - - 1 35	g2g4 d3d2 b5c3 c1c2 f1e2 c2c3 e2d1 c3d4 f4f5 g6f5 g4f5 d4e5 d1d2 e5f5 d2e3 f5g4	2420	knightEndgame	1
+GVfIc	8/pp5p/6p1/1N6/1P3P2/P2p4/6PP/2k2K2 w - - 1 35	g2g4 d3d2 b5c3 c1c2 f1e2 c2c3 e2d1 c3d4 f4f5 g6f5 g4f5 d4e5 d1d2 e5f5 d2e3 f5g4	2420	knightEndgame defensiveMove	1
 KrEps	6k1/5pp1/4p2p/p1Q5/8/2PP1P1P/6PK/q7 w - - 0 30	c3c4 a5a4 c5a5 a4a3 c4c5 a1e5 f3f4 e5f4	2420	queenEndgame	1
 pcTzy	5b2/8/1P5p/5pp1/p1P3P1/2k5/P3K1PP/8 b - - 0 43	f8d6 c4c5 d6c5 b6b7 c5d6 g4f5 c3c4 f5f6	2420	bishopEndgame	1
 0Y6Td	8/8/1K3p2/p5b1/P1B3P1/1P2p2k/8/8 w - - 0 48	b6a5 h3g4 c4e2 g4g3 a5b5 g3f2 a4a5 f2e2	2421	bishopEndgame	1
-Lyn7q	8/2k5/5K2/6P1/8/4n3/6P1/8 b - - 2 65	c7d6 g5g6 e3d5 f6f7 d6e5 g2g4 d5f6 g4g5	2421	knightEndgame	1
+Lyn7q	8/2k5/5K2/6P1/8/4n3/6P1/8 b - - 2 65	c7d6 g5g6 e3d5 f6f7 d6e5 g2g4 d5f6 g4g5	2421	knightEndgame defensiveMove	1
 xPnnO	8/8/4k2p/p1p2p2/P1P1p1PP/4KP2/8/8 b - - 1 43	e6e5 f3f4 e5e6 g4f5 e6f5 h4h5 f5f6 e3e4	2421	zugzwang pawnEndgame	1
 ApjLq	8/p4p2/1p2k3/4p2P/4K3/1P6/P7/8 b - - 0 46	e6f6 h5h6 b6b5 b3b4 f6g6 e4e5 a7a6 a2a3 f7f6 e5e6	2422	zugzwang pawnEndgame	1
 GDhb1	4Q3/8/1p4k1/p5pp/P1p5/2qp2PP/5PK1/8 b - - 5 49	g6f5 g3g4 h5g4 h3g4 f5f6 e8h8 f6e6 h8c3	2422	queenEndgame	1
 OOfJT	8/8/8/1p1p1k2/p2P4/P1P1PK2/6r1/8 w - - 0 42	f3g2 f5e4 g2f2 e4d3 e3e4 d5e4 d4d5 d3d2 d5d6 e4e3 f2f3 e3e2 d6d7 e2e1q d7d8q d2c2	2422	pawnEndgame	1
-Q3g2F	8/8/p6p/P1p3pk/2Pq4/7P/6P1/2Q4K w - - 0 45	h1h2 d4f4 c1f4 g5f4 g2g3 f4g3 h2g3 h5g5 g3g2 g5f4	2422	zugzwang queenEndgame	1
+Q3g2F	8/8/p6p/P1p3pk/2Pq4/7P/6P1/2Q4K w - - 0 45	h1h2 d4f4 c1f4 g5f4 g2g3 f4g3 h2g3 h5g5 g3g2 g5f4	2422	zugzwang queenEndgame defensiveMove	1
 YSUXv	3k4/p1bb1p1p/1p2pPp1/2p1P1P1/2P1BB1P/1P1K4/P7/8 b - - 4 27	d8c8 e4g6 h7g6 h4h5 g6h5 g5g6 f7g6 f6f7	2422	bishopEndgame	1
 dnMQf	8/6p1/3q2pp/p2P4/PpQPk3/7P/4K1P1/8 b - - 9 44	d6d5 c4d3 e4f4 g2g3 f4g5 d3b5 d5b5 a4b5	2422	queenEndgame	1
 jafEE	2Q3k1/7p/p1p4q/P3P1p1/8/2P3p1/1P6/6K1 b - - 2 47	h6f8 c8f8 g8f8 b2b4 f8f7 c3c4 c6c5 b4b5	2422	queenEndgame	1
 uyzLe	8/7p/5Q2/8/3P2k1/p3P3/4KP1P/2q5 w - - 0 47	f2f3 g4h3 f6e6 h3g2 e6g4 g2h1 f3f4 c1g1	2422	queenEndgame	1
 BoJ7I	8/8/2b3p1/2p1p2p/2P2pPk/5P2/P1B3KP/8 w - - 0 36	c2g6 h5g4 g6e4 c6e4 f3e4 f4f3 g2g1 h4h3 a2a4 f3f2 g1f2 h3h2 a4a5 g4g3 f2f3 g3g2	2423	bishopEndgame	1
-Qav5l	2q4k/6p1/2Q2p1p/2K4P/4PPP1/8/8/8 b - - 0 67	c8g4 c6e8 h8h7 e8g6 g4g6 h5g6 h7g6 c5d6 g6f7 d6d7	2423	queenEndgame	1
+Qav5l	2q4k/6p1/2Q2p1p/2K4P/4PPP1/8/8/8 b - - 0 67	c8g4 c6e8 h8h7 e8g6 g4g6 h5g6 h7g6 c5d6 g6f7 d6d7	2423	queenEndgame defensiveMove	1
 hUYvK	8/8/3p4/1K1Ppk1p/8/P4P2/3b1B2/8 w - - 5 44	b5c6 f5f4 a3a4 f4f3 f2b6 h5h4 a4a5 d2a5 b6a5 h4h3	2423	bishopEndgame	1
+jV5Wy	4r2r/pp2b2p/1kppQp2/5B2/P3P3/2N1qp1P/1PP5/1K1R4 b - - 0 27	f3f2 e6b3 b6a5 d1d5 e3c5 d5c5 d6c5 b3c4 h8g8 f5g4	2423	defensiveMove	1
 9six0	8/8/7p/pp2kp2/8/1PP4P/1P4P1/5K2 w - - 0 44	c3c4 b5c4 b3c4 a5a4 f1e2 e5d4 e2d2 d4c4	2424	pawnEndgame	1
 Fxdrn	8/8/4Q2k/1p4q1/2p3P1/2P5/8/6K1 b - - 4 50	g5g6 e6g6 h6g6 g1f2 g6g5 f2f3 b5b4 c3b4	2424	zugzwang queenEndgame	1
 Vb59a	8/p7/2p1p3/2Pp1k2/1P3P2/P4K2/8/8 b - - 2 57	e6e5 b4b5 c6b5 c5c6 f5e6 f4f5 e6d6 f5f6	2424	pawnEndgame	1
-YAoJO	8/7p/8/5k2/3p1P2/4K2P/8/8 w - - 0 41	e3f3 h7h6 h3h4 h6h5 f3g3 f5e4 f4f5 e4f5 g3f3 f5e5	2424	zugzwang pawnEndgame	1
+YAoJO	8/7p/8/5k2/3p1P2/4K2P/8/8 w - - 0 41	e3f3 h7h6 h3h4 h6h5 f3g3 f5e4 f4f5 e4f5 g3f3 f5e5	2424	zugzwang pawnEndgame defensiveMove	1
 ecQGW	8/2n5/5ppp/Pk5P/4KP2/6P1/8/8 b - - 0 50	g6g5 f4g5 f6g5 e4f5 g5g4 f5g6 b5a5 g6h6 c7e6 h6g6	2424	knightEndgame	1
 eeRzq	8/8/4p3/1P1nk3/5pP1/5P1p/2N1K3/8 w - - 0 44	e2f2 d5e3 b5b6 e5d6 b6b7 d6c7 c2d4 h3h2	2424	knightEndgame	1
 inziN	8/8/2p4p/pp1p1kp1/3P4/PP2KP1P/2P5/8 w - - 0 37	c2c3 a5a4 b3b4 h6h5 e3f2 f5f4 f2g2 f4e3	2424	zugzwang pawnEndgame	1
 RrtZt	8/8/2p2kpp/ppP5/5KPP/1P6/P7/8 w - - 0 47	g4g5 h6g5 h4g5 f6e6 b3b4 a5a4 f4e4 a4a3	2425	zugzwang pawnEndgame	1
-r1uTa	5k2/1K4pp/p7/6p1/2P5/5P2/1P5P/2n5 b - - 0 36	a6a5 c4c5 c1d3 c5c6 d3c5 b7b6 c5e6 c6c7 e6c7 b6c7	2425	knightEndgame	1
+r1uTa	5k2/1K4pp/p7/6p1/2P5/5P2/1P5P/2n5 b - - 0 36	a6a5 c4c5 c1d3 c5c6 d3c5 b7b6 c5e6 c6c7 e6c7 b6c7	2425	knightEndgame defensiveMove	1
 ZcffQ	4k3/6K1/5Q2/p1pP2p1/P6q/1P5P/8/8 b - - 2 41	h4h3 d5d6 e8d7 f6e7 d7c6 e7c7 c6d5 d6d7	2426	queenEndgame	1
 i23RW	8/3P4/p3Q1p1/4p2p/P3k3/2p3PK/3q3P/8 b - - 0 44	c3c2 e6g6 e4f3 g6f5 f3e3 f5g5 e3e2 g5d2	2426	queenEndgame	1
-tUxK1	8/p5p1/1p5p/8/P4PP1/1kp4P/8/2K5 b - - 1 43	b3a4 g4g5 h6g5 f4g5 a4b3 h3h4 a7a5 h4h5	2426	pawnEndgame	1
+tUxK1	8/p5p1/1p5p/8/P4PP1/1kp4P/8/2K5 b - - 1 43	b3a4 g4g5 h6g5 f4g5 a4b3 h3h4 a7a5 h4h5	2426	pawnEndgame defensiveMove	1
 yOZej	8/K1k2p2/2Pp4/3P4/6pp/P1P5/2B5/8 w - - 0 38	c2f5 g4g3 f5h3 f7f5 c3c4 f5f4 c4c5 d6c5 h3g2 h4h3 d5d6 c7d6 a7b6 h3g2	2426	bishopEndgame	1
 0AF6G	8/4k3/pp4p1/2p1Kp1p/P1P2P1P/1P6/8/8 b - - 0 33	e7f7 a4a5 b6a5 e5d5 g6g5 f4g5 f5f4 d5e4	2427	pawnEndgame	1
-2dXzq	8/8/4Q3/pkq5/5K2/6P1/8/8 w - - 14 58	e6b3 c5b4 b3b4 a5b4 f4e3 b5a4 e3d2 a4a3 d2c1 a3a2	2427	queenEndgame	1
-BZytA	8/pp4kp/3p2q1/2PQ4/2P1p3/1P1pP2P/P5P1/7K w - - 2 31	d5d4 g6f6 d4e4 f6a1 h1h2 a1e5 e4e5 d6e5 h2g3 d3d2	2427	queenEndgame	1
+2dXzq	8/8/4Q3/pkq5/5K2/6P1/8/8 w - - 14 58	e6b3 c5b4 b3b4 a5b4 f4e3 b5a4 e3d2 a4a3 d2c1 a3a2	2427	queenEndgame defensiveMove	1
+BZytA	8/pp4kp/3p2q1/2PQ4/2P1p3/1P1pP2P/P5P1/7K w - - 2 31	d5d4 g6f6 d4e4 f6a1 h1h2 a1e5 e4e5 d6e5 h2g3 d3d2	2427	queenEndgame defensiveMove	1
 IYa8e	8/2k5/4b3/PBp3p1/2P1P1p1/6K1/8/8 b - - 0 45	c7d6 a5a6 d6c7 a6a7 c7b7 b5c6 b7a7 c6d5	2427	bishopEndgame	1
+P6N8a	8/1B6/p7/1p4n1/3kp1P1/P5K1/1P6/8 w - - 0 55	b2b4 e4e3 b7a6 g5e4 g3f3 e4c3 a6c8 d4d3	2427	defensiveMove	1
 YysQb	8/3b3k/4p1p1/pp1p1pP1/2PP1P2/2P1P3/P3B3/2K5 b - - 0 34	b5c4 e2d1 h7g8 c1b2 g8f8 b2a3 f8e7 d1a4	2427	bishopEndgame	1
+eCWQc	8/pb4p1/1p2pk1p/3p4/3P4/P1N2PK1/1P3P1P/8 w - - 4 30	b2b4 e6e5 d4e5 f6e5 f3f4 e5d4 c3b5 d4d3	2427	defensiveMove	1
 hW2L8	8/6kp/p2p4/2PPpPK1/p3P3/2P5/8/8 b - - 0 39	d6c5 f5f6 g7f7 g5f5 a4a3 d5d6 a3a2 d6d7 a2a1q d7d8q a1f1 f5e5	2427	pawnEndgame	1
-pUxsp	3k4/4p3/p2p1p2/3P1Q1p/2P5/q6P/5PP1/6K1 w - - 3 33	f5h5 a3a1 g1h2 a1e5 h5e5 f6e5 h2g3 a6a5	2427	queenEndgame	1
-ztoTP	5q1k/p1Q5/6Kp/1p2P3/6P1/8/8/8 b - - 3 41	f8e8 c7f7 e8g8 f7g8 h8g8 e5e6 g8f8 g6h6 b5b4 g4g5 f8e7 g5g6	2427	queenEndgame	1
+pUxsp	3k4/4p3/p2p1p2/3P1Q1p/2P5/q6P/5PP1/6K1 w - - 3 33	f5h5 a3a1 g1h2 a1e5 h5e5 f6e5 h2g3 a6a5	2427	queenEndgame defensiveMove	1
+ztoTP	5q1k/p1Q5/6Kp/1p2P3/6P1/8/8/8 b - - 3 41	f8e8 c7f7 e8g8 f7g8 h8g8 e5e6 g8f8 g6h6 b5b4 g4g5 f8e7 g5g6	2427	queenEndgame defensiveMove	1
 KvkXy	8/5p2/6p1/8/1q1kp3/1P6/PK3Q2/8 b - - 11 52	e4e3 f2h4 d4c5 h4e7 c5b5 a2a4 b5c6 e7b4	2428	queenEndgame	1
 Lf0Jg	8/8/2P5/b2B2p1/P2kP1P1/2p5/2K5/8 w - - 2 43	c2b3 d4d3 c6c7 a5c7 e4e5 c3c2 d5e4 d3e4	2428	bishopEndgame	1
-MZcUu	8/7n/2PK4/1k6/5P2/8/8/8 b - - 0 50	b5b6 c6c7 b6b7 d6d7 h7f8 d7e7 b7c7 e7f8	2428	knightEndgame	1
+MZcUu	8/7n/2PK4/1k6/5P2/8/8/8 b - - 0 50	b5b6 c6c7 b6b7 d6d7 h7f8 d7e7 b7c7 e7f8	2428	knightEndgame defensiveMove	1
 RKlsv	8/8/8/7p/4k2P/3n2P1/1p2K1P1/3N4 w - - 0 52	d1b2 d3b2 g3g4 h5g4 h4h5 e4f5 h5h6 f5g6 h6h7 g6h7	2428	knightEndgame	1
 1xWLu	8/5B2/3p1p2/1b3P1P/1k1KP3/p7/8/8 b - - 0 53	b5a4 f7a2 a4b3 h5h6 b3a2 h6h7 a2b3 h7h8q	2429	bishopEndgame	1
 gmPQi	8/8/1p6/1Pp3pN/P2nPk2/3K4/8/8 b - - 4 56	f4f3 e4e5 g5g4 a4a5 g4g3 h5g3 b6a5 b5b6 d4c6 e5e6	2429	knightEndgame	1
-j85th	8/7p/5k1P/3K1p2/5P2/8/8/8 b - - 3 57	f6g6 d5e6 g6h6 e6f6 h6h5 f6f5 h7h6 f5e6 h5g6 f4f5 g6g7 e6e7	2429	zugzwang pawnEndgame	1
+j85th	8/7p/5k1P/3K1p2/5P2/8/8/8 b - - 3 57	f6g6 d5e6 g6h6 e6f6 h6h5 f6f5 h7h6 f5e6 h5g6 f4f5 g6g7 e6e7	2429	zugzwang pawnEndgame defensiveMove	1
+uGSQ4	8/8/8/3pK3/4p3/R7/2n1k3/8 w - - 4 59	a3a2 e2d3 a2b2 e4e3 e5d5 e3e2 b2b1 c2e3 d5e6 e3d1	2429	defensiveMove	1
 K7leC	8/8/8/6P1/P3k3/5p1p/8/6K1 b - - 0 56	e4f5 g5g6 f5g6 a4a5 g6f5 a5a6 h3h2 g1h2 f3f2 h2g2 f2f1q g2f1	2430	pawnEndgame	1
 YGhUV	8/8/8/4p3/7p/5P2/5KPk/8 b - - 9 57	h4h3 g2g4 e5e4 g4g5 e4e3 f2e3 h2g1 g5g6 h3h2 g6g7 h2h1q g7g8q g1f1 g8c4	2430	pawnEndgame	1
 hotLI	8/8/k3p2p/1pp1P1p1/2P3P1/1P1K3P/8/8 w - - 3 39	d3c3 a6a5 c3d3 a5b4 c4b5 b4b5 d3c3 b5b6 c3c4 b6c6 b3b4 c5b4	2430	zugzwang pawnEndgame	1
+paRb4	8/8/6k1/P4p2/4b3/2R3K1/1r6/R7 w - - 11 61	c3a3 g6g5 a3f3 f5f4 f3f4 b2g2 g3h3 g5f4 a1f1 e4f3	2430	defensiveMove	1
 0Wwq3	8/2p5/1p1p3p/p2Pk1p1/2P2p2/PP1K1P1P/6P1/8 w - - 1 43	b3b4 a5b4 a3b4 b6b5 d3c3 b5c4 c3c4 h6h5 c4b5 e5d5	2431	zugzwang pawnEndgame	1
 7XVJ9	8/1p2k3/6p1/p1pP1pP1/P1P2P2/1B6/3K4/1b6 b - - 2 44	e7d6 b3d1 b1e4 d1h5 g6h5 g5g6 d6e7 d5d6 e7d6 g6g7	2431	bishopEndgame	1
-VkJcV	8/8/4p1p1/4kp1p/7P/3KP1P1/5P2/8 b - - 0 52	e5f6 d3d4 e6e5 d4d5 e5e4 d5d6 f6f7 d6d7	2431	zugzwang pawnEndgame	1
+VkJcV	8/8/4p1p1/4kp1p/7P/3KP1P1/5P2/8 b - - 0 52	e5f6 d3d4 e6e5 d4d5 e5e4 d5d6 f6f7 d6d7	2431	zugzwang pawnEndgame defensiveMove	1
 jDGxG	8/8/3k4/1K4p1/1P6/8/8/8 w - - 0 46	b5a6 g5g4 b4b5 g4g3 b5b6 g3g2 b6b7 d6c7	2431	pawnEndgame	1
 pkrL0	8/7Q/1P2p3/3pq2p/5k2/5P1K/8/8 b - - 0 47	e5g5 h7f7 f4e3 b6b7 e3f2 b7b8q g5g2 h3h4 g2h1 h4g5	2431	queenEndgame	1
 J0rQ6	8/1p6/1p4p1/1Pk1p1Pp/P1PpP2P/3P4/4K3/8 w - - 2 39	e2d2 c5b4 a4a5 b4a5 d2c2 a5a4 c2b2 a4b4	2432	zugzwang pawnEndgame	1
 KNmWm	8/8/4K3/6pk/6N1/7p/8/8 w - - 4 54	g4h2 g5g4 h2f1 h5h4 e6e5 g4g3 e5f4 g3g2 f1h2 h4h5 h2f3 h3h2 f3h2 g2g1q	2432	knightEndgame	1
-Ss3SB	8/8/5p2/2k1pP1B/5n1P/5PK1/8/8 b - - 0 44	f4h5 g3g4 h5f4 h4h5 f4d3 h5h6 e5e4 f3f4 e4e3 g4f3	2433	knightEndgame	1
+Ss3SB	8/8/5p2/2k1pP1B/5n1P/5PK1/8/8 b - - 0 44	f4h5 g3g4 h5f4 h4h5 f4d3 h5h6 e5e4 f3f4 e4e3 g4f3	2433	knightEndgame defensiveMove	1
 YKyIA	6k1/1p5p/p2p2p1/3P4/1P1QpPpK/2P4P/1Pq5/8 w - - 0 32	h3g4 h7h6 h4g3 c2d3 d4d3 e4d3 g3f3 h6h5 g4h5 g6h5	2433	queenEndgame	1
-iT5ZA	8/ppp5/1P4p1/P1P1k3/8/3K4/6n1/8 b - - 0 38	a7b6 c5c6 g2f4 d3d2 b7c6 a5a6 f4d5 a6a7	2433	knightEndgame	1
+iT5ZA	8/ppp5/1P4p1/P1P1k3/8/3K4/6n1/8 b - - 0 38	a7b6 c5c6 g2f4 d3d2 b7c6 a5a6 f4d5 a6a7	2433	knightEndgame defensiveMove	1
 mXtUD	8/8/P7/4p3/5ppk/7p/4NK2/8 b - - 0 48	g4g3 e2g3 f4g3 f2g1 g3g2 g1h2 e5e4 a6a7	2433	knightEndgame	1
 pgqwS	8/8/8/N1k5/Pp4n1/1P3K1p/8/8 w - - 2 54	f3g3 h3h2 g3g2 g4e3 g2h2 c5b6 a5b7 b6b7	2433	knightEndgame	1
-ALj7Q	8/6pk/p1Q1p2p/1p2P3/3PK1P1/4P3/q7/8 b - - 1 33	a2d5 c6d5 e6d5 e4d5 b5b4 d5c4 a6a5 d4d5	2434	queenEndgame	1
+ALj7Q	8/6pk/p1Q1p2p/1p2P3/3PK1P1/4P3/q7/8 b - - 1 33	a2d5 c6d5 e6d5 e4d5 b5b4 d5c4 a6a5 d4d5	2434	queenEndgame defensiveMove	1
 CmTtR	8/8/p7/1p4p1/1k1N4/1P3K2/8/8 w - - 0 56	f3g4 b4c3 d4e6 a6a5 e6c5 c3b4 c5b7 a5a4	2434	knightEndgame	1
 JTNon	2r3k1/5ppp/3N4/p2Q1b2/8/2Pn1B2/P4qPP/R6K b - - 1 27	f2e3 d5f7 g8h8 f7g7 h8g7 d6f5 g7h8 f5e3	2434	superGM	1
 MJpF3	8/5p2/8/1K6/pP6/P4k2/8/8 b - - 0 41	f3e4 b5c5 f7f5 b4b5 f5f4 b5b6 f4f3 b6b7 f3f2 b7b8q	2434	pawnEndgame	1
-RjjRn	8/8/4p1k1/5pp1/1Q6/4PKP1/2q5/8 b - - 4 54	c2e4 b4e4 f5e4 f3e4 g6h5 e4f3 e6e5 e3e4	2434	zugzwang queenEndgame	1
-bGHDj	8/1p4k1/p4p2/6p1/1P3qP1/P1Q2P2/4K3/8 b - - 8 50	f4e5 c3e5 f6e5 e2d3 g7f6 d3c4 e5e4 f3e4 f6e5 c4d3 e5f4 d3d4	2434	queenEndgame	1
+RjjRn	8/8/4p1k1/5pp1/1Q6/4PKP1/2q5/8 b - - 4 54	c2e4 b4e4 f5e4 f3e4 g6h5 e4f3 e6e5 e3e4	2434	zugzwang queenEndgame defensiveMove	1
+bGHDj	8/1p4k1/p4p2/6p1/1P3qP1/P1Q2P2/4K3/8 b - - 8 50	f4e5 c3e5 f6e5 e2d3 g7f6 d3c4 e5e4 f3e4 f6e5 c4d3 e5f4 d3d4	2434	queenEndgame defensiveMove	1
 jCD8V	8/4Q3/2p2p2/7p/1P3P2/3q1KP1/8/3k4 w - - 5 58	e7e3 d1c2 e3d3 c2d3 g3g4 h5g4 f3g4 d3e4	2434	zugzwang queenEndgame	1
 7qsUc	8/8/p7/2K5/P1P5/4N1pk/1P5n/8 w - - 6 42	c5b6 h2f1 e3d5 h3g4 b6b7 g3g2 c4c5 g2g1q	2436	knightEndgame	1
 F6qDw	8/5p2/6pp/8/2k2PP1/3pP1P1/3K4/8 w - - 0 66	e3e4 c4d4 e4e5 d4e4 d2d1 g6g5 f4f5 e4e5	2436	zugzwang pawnEndgame	1
-Mv1nu	8/5p2/3pkPp1/6P1/3K4/8/7P/8 b - - 0 43	e6f5 h2h4 f5e6 d4e4 d6d5 e4f4 d5d4 f4e4 d4d3 e4d3	2436	zugzwang pawnEndgame	1
-PAAF0	8/8/N2p4/1p6/8/2k3K1/8/8 w - - 1 62	g3f4 b5b4 a6c7 b4b3 c7b5 c3b4 b5d6 b3b2 f4e3 b2b1q	2437	knightEndgame	1
-rJW1J	3r4/8/pp1Pk3/2p5/P1P3K1/1P6/3R4/8 b - - 4 52	d8d6 d2d6 e6d6 g4f5 a6a5 f5f6 d6d7 f6f7	2437	zugzwang	1
-9sfPj	8/p4p2/6pp/1N6/2k5/2p3P1/1pK2P1P/8 w - - 2 50	b5a7 c4b4 a7c6 b4a3 c2b1 c3c2 b1c2 a3a2 c6b4 a2a1	2438	knightEndgame	1
+Mv1nu	8/5p2/3pkPp1/6P1/3K4/8/7P/8 b - - 0 43	e6f5 h2h4 f5e6 d4e4 d6d5 e4f4 d5d4 f4e4 d4d3 e4d3	2436	zugzwang pawnEndgame defensiveMove	1
+PAAF0	8/8/N2p4/1p6/8/2k3K1/8/8 w - - 1 62	g3f4 b5b4 a6c7 b4b3 c7b5 c3b4 b5d6 b3b2 f4e3 b2b1q	2437	knightEndgame defensiveMove	1
+rJW1J	3r4/8/pp1Pk3/2p5/P1P3K1/1P6/3R4/8 b - - 4 52	d8d6 d2d6 e6d6 g4f5 a6a5 f5f6 d6d7 f6f7	2437	zugzwang defensiveMove	1
+9sfPj	8/p4p2/6pp/1N6/2k5/2p3P1/1pK2P1P/8 w - - 2 50	b5a7 c4b4 a7c6 b4a3 c2b1 c3c2 b1c2 a3a2 c6b4 a2a1	2438	knightEndgame defensiveMove	1
 JkSGA	6k1/p6p/2p1pp1P/2P1n1p1/1P3P2/P5P1/4K3/8 b - - 0 42	e5g4 b4b5 g5f4 g3f4 c6b5 c5c6 g8f7 c6c7	2438	knightEndgame	1
 NQ3Ym	8/8/3PR3/6p1/4Bk2/8/1q3PK1/8 b - - 0 58	g5g4 d6d7 g4g3 e4c2 b2c2 e6f6 f4g5 d7d8q	2438	superGM	1
 V7bNu	8/8/8/pp1pk3/6PK/P1P5/8/8 w - - 0 38	h4g5 b5b4 c3b4 a5b4 a3b4 d5d4 b4b5 d4d3 b5b6 e5d6 b6b7 d6c7 b7b8r c7b8 g5f4 d3d2	2438	pawnEndgame	1
-YX4PE	6k1/5pp1/7p/2Q5/1P2p3/6PP/4qP1K/8 w - - 0 40	c5e3 e2e3 f2e3 g8f8 h3h4 h6h5 h2g1 f8e7	2438	queenEndgame	1
+YX4PE	6k1/5pp1/7p/2Q5/1P2p3/6PP/4qP1K/8 w - - 0 40	c5e3 e2e3 f2e3 g8f8 h3h4 h6h5 h2g1 f8e7	2438	queenEndgame defensiveMove	1
 aYetb	8/4P3/1p1n4/pPp5/P5k1/6p1/6N1/5K2 b - - 1 64	c5c4 g2e3 g4h3 e3c4 h3h2 c4d6 g3g2 f1e2 g2g1q e7e8q	2438	knightEndgame	1
-8K2M9	8/5k1N/4p3/p2pP1PK/1npP4/8/1P6/8 b - - 2 44	b4d3 h5h6 d3f4 g5g6 f4g6 h7g5 f7e7 h6g6 a5a4 g5f3	2440	knightEndgame	1
+4ypIa	8/R7/2PK2k1/P3p3/2rb4/8/8/8 b - - 0 51	d4c5 d6d5 c4c2 a7a6 c5e3 c6c7 g6f5 a6c6	2440	defensiveMove	1
+8K2M9	8/5k1N/4p3/p2pP1PK/1npP4/8/1P6/8 b - - 2 44	b4d3 h5h6 d3f4 g5g6 f4g6 h7g5 f7e7 h6g6 a5a4 g5f3	2440	knightEndgame defensiveMove	1
 Lls9J	8/8/3k4/2p2p2/p1Pp2p1/B4KP1/8/8 w - - 0 53	f3e2 f5f4 g3f4 g4g3 a3c1 a4a3 c1a3 d4d3 e2d3 g3g2	2440	bishopEndgame	1
 ekwFh	8/4N2n/5k1P/6PK/8/8/8/8 b - - 0 57	f6e7 g5g6 h7f6 h5g5 f6e4 g5f4 e4d6 h6h7 e7f6 h7h8q	2440	knightEndgame	1
-BueQA	8/4k2p/p3p1p1/1p2P1P1/2pPp3/P3P2P/1P4K1/8 w - - 2 31	g2g3 a6a5 g3f2 b5b4 a3b4 c4c3 b2c3 a5a4	2441	pawnEndgame	1
+BueQA	8/4k2p/p3p1p1/1p2P1P1/2pPp3/P3P2P/1P4K1/8 w - - 2 31	g2g3 a6a5 g3f2 b5b4 a3b4 c4c3 b2c3 a5a4	2441	pawnEndgame defensiveMove	1
 yhiTe	8/8/8/4k2p/4p2P/4K1P1/8/8 w - - 2 55	e3e2 e5d4 g3g4 h5g4 h4h5 d4e5 h5h6 e5f6 h6h7 f6g7 h7h8r g7h8 e2e3 g4g3	2441	zugzwang pawnEndgame	1
-BwEht	8/6pp/5p2/pp3PP1/2k1K2P/8/PP6/8 w - - 0 31	g5g6 h7h5 b2b3 c4c5 a2a3 a5a4 b3a4 b5a4 e4d3 c5d5	2442	pawnEndgame	1
-DWeuc	8/8/2Rr1k1p/pp1P3P/8/P1P5/3K4/8 b - - 0 40	d6c6 d5c6 f6e6 c3c4 b5c4 d2c3 e6d6 c3c4 d6c6 a3a4	2442	zugzwang	1
+BwEht	8/6pp/5p2/pp3PP1/2k1K2P/8/PP6/8 w - - 0 31	g5g6 h7h5 b2b3 c4c5 a2a3 a5a4 b3a4 b5a4 e4d3 c5d5	2442	pawnEndgame defensiveMove	1
+DWeuc	8/8/2Rr1k1p/pp1P3P/8/P1P5/3K4/8 b - - 0 40	d6c6 d5c6 f6e6 c3c4 b5c4 d2c3 e6d6 c3c4 d6c6 a3a4	2442	zugzwang defensiveMove	1
 Fmqok	8/8/p2k1p2/1p4p1/2p5/2P1PP2/PP2K3/8 w - - 0 42	e3e4 d6e5 e2e3 a6a5 a2a3 a5a4 e3e2 e5f4 e2f2 g5g4 f3g4 f4e4	2442	zugzwang pawnEndgame	1
 fGPD9	6k1/pp1Q2p1/3Pp3/5p2/6p1/2P4P/PP4PK/3q4 b - - 1 31	d1e2 d7d8 g8h7 d8h4 h7g6 d6d7 e2e5 h4g3	2442	queenEndgame	1
-utrK5	1q6/6pk/8/8/p1Q5/P1P5/1KP5/8 w - - 1 36	b2a2 b8g8 c4g8 h7g8 a2b2 g7g5 b2c1 g8f7	2442	queenEndgame	1
+utrK5	1q6/6pk/8/8/p1Q5/P1P5/1KP5/8 w - - 1 36	b2a2 b8g8 c4g8 h7g8 a2b2 g7g5 b2c1 g8f7	2442	queenEndgame defensiveMove	1
 3lJ3C	8/5pp1/2p3P1/1kPbPP1p/3K3P/8/8/8 b - - 0 46	b5a6 g6f7 d5f7 e5e6 f7g8 d4e5 a6a5 e5d6 a5b5 d6e7 b5c5 e7f8 g8h7 e6e7 h7f5 e7e8q	2443	bishopEndgame	1
-9uQth	6k1/2Q2p1p/4q1p1/p7/3p1P2/1KP5/PP4PP/8 w - - 0 29	c7c4 a5a4 b3b4 e6d6 b4a4 d4d3 c4c8 g8g7	2443	queenEndgame	1
-BrNbo	8/8/1p3p2/1Pp4p/2P2k1P/3P4/3K4/8 w - - 2 49	d2e2 f4e5 e2e3 f6f5 d3d4 c5d4 e3d3 f5f4	2443	zugzwang pawnEndgame	1
+9uQth	6k1/2Q2p1p/4q1p1/p7/3p1P2/1KP5/PP4PP/8 w - - 0 29	c7c4 a5a4 b3b4 e6d6 b4a4 d4d3 c4c8 g8g7	2443	queenEndgame defensiveMove	1
+BrNbo	8/8/1p3p2/1Pp4p/2P2k1P/3P4/3K4/8 w - - 2 49	d2e2 f4e5 e2e3 f6f5 d3d4 c5d4 e3d3 f5f4	2443	zugzwang pawnEndgame defensiveMove	1
 c0Ze3	8/p7/8/P1p3p1/7p/3pNP1P/5KP1/2k5 w - - 3 51	g2g3 h4g3 f2g3 d3d2 f3f4 g5f4 g3f4 c5c4 e3c4 d2d1q	2443	knightEndgame	1
 X3DQC	8/1K1kB3/p1pP4/1b3P2/1P6/6p1/8/8 w - - 0 58	f5f6 b5c4 f6f7 c4f7 e7h4 g3g2 h4f2 d7d6	2444	bishopEndgame	1
 pj1y3	8/8/1p1p1k2/pP1Pp1p1/P1P1KpP1/5P2/8/8 b - - 0 54	f6g6 c4c5 d6c5 e4e5 g6f7 e5f5 c5c4 f5e4 f7e7 e4d4 e7d6 d4c4 d6e5 d5d6 e5d6 c4d4 d6e6 d4e4	2444	zugzwang pawnEndgame	1
 xBthG	b7/P7/7p/2K5/5p2/6k1/8/5B2 b - - 2 59	g3f2 f1c4 f4f3 c4d5 f2g3 d5a8 f3f2 a8g2 g3g2 a7a8q g2g1 a8g8	2444	bishopEndgame	1
 3QEpK	4k3/2p5/1bK1P3/8/1P1P4/8/8/8 b - - 2 51	b6a7 d4d5 e8d8 e6e7 d8e7 c6c7 a7e3 d5d6 e7e6 d6d7 e3g5 b4b5 e6d5 b5b6	2445	bishopEndgame	1
-CtieA	8/8/4pkp1/1p2p2p/1P2P2P/4KP2/6P1/8 b - - 0 39	f6g7 f3f4 g7f6 f4e5 f6e5 g2g3 e5f6 e3d4	2445	zugzwang pawnEndgame	1
+CtieA	8/8/4pkp1/1p2p2p/1P2P2P/4KP2/6P1/8 b - - 0 39	f6g7 f3f4 g7f6 f4e5 f6e5 g2g3 e5f6 e3d4	2445	zugzwang pawnEndgame defensiveMove	1
 Jw12j	8/7p/4k3/p4pp1/2PK4/8/P4P1P/8 b - - 0 38	h7h5 c4c5 a5a4 c5c6 e6d6 c6c7 d6c7 d4e5 c7c6 e5f5	2445	pawnEndgame	1
 Q947k	8/6p1/4kp1p/3p4/n2P2P1/3NK2P/6P1/8 b - - 2 38	g7g5 d3c5 a4c5 d4c5 e6e5 e3d3 d5d4 c5c6 e5d6 d3d4 d6c6 d4e4 c6d6 e4f5	2445	knightEndgame	1
 otJf7	4k3/4q1p1/4Qp1p/5P2/8/P6P/1P6/1K6 w - - 4 57	h3h4 e7e6 f5e6 g7g5 h4g5 h6h5 g5g6 e8f8 b1c2 h5h4 c2d3 h4h3	2445	queenEndgame	1
 eiwWk	8/4k2N/6pp/4p3/5pP1/8/6K1/8 w - - 0 54	g2f3 g6g5 f3e4 e7f7 e4e5 f4f3 h7f6 f3f2	2446	knightEndgame	1
 3Vr0l	5n2/6p1/3K2kp/4R1p1/8/5P1P/8/8 w - - 0 51	e5e6 f8e6 d6e6 h6h5 e6e5 g5g4 f3g4 h5g4 e5f4 g4h3	2447	zugzwang	1
 7xYzL	8/1p6/1p4pp/2pp1k2/P4P2/1PPPK2P/8/8 b - - 1 33	d5d4 c3d4 c5d4 e3f3 b6b5 a4b5 g6g5 f4g5	2447	zugzwang pawnEndgame	1
-qYrgU	8/7p/1K1k2p1/P3p3/5PP1/1P2p2P/8/8 w - - 0 41	a5a6 e3e2 f4e5 d6d7 e5e6 d7d6 a6a7 e2e1q a7a8q e1b4 b6a6 b4a3	2447	pawnEndgame	1
+qYrgU	8/7p/1K1k2p1/P3p3/5PP1/1P2p2P/8/8 w - - 0 41	a5a6 e3e2 f4e5 d6d7 e5e6 d7d6 a6a7 e2e1q a7a8q e1b4 b6a6 b4a3	2447	pawnEndgame defensiveMove	1
 r4PNN	8/5k2/3p4/1p3p1p/pP5P/P4KP1/5P2/8 b - - 3 43	f7f6 f3f4 d6d5 f2f3 d5d4 g3g4 h5g4 f3g4 d4d3 g4g5 f6e6 f4e3	2447	pawnEndgame	1
 yOmms	8/8/8/8/5N1p/5Kp1/7k/8 w - - 2 58	f4g2 h4h3 g2e3 h2g1 f3g3 h3h2 e3d5 h2h1q	2447	knightEndgame	1
-za0gF	8/k3n3/1pP4p/1P2P1p1/2pp1PK1/6P1/7P/1N6 w - - 0 39	f4g5 c4c3 b1c3 d4c3 g5h6 c3c2 h6h7 e7g6 g4f5 g6h8	2447	knightEndgame	1
-8jwkz	8/6p1/3k4/1p1pp2p/pP5P/P2KPP2/6P1/8 w - - 0 35	g2g4 e5e4 d3e2 e4f3 e2f3 h5g4 f3g4 d6e5	2448	pawnEndgame	1
+za0gF	8/k3n3/1pP4p/1P2P1p1/2pp1PK1/6P1/7P/1N6 w - - 0 39	f4g5 c4c3 b1c3 d4c3 g5h6 c3c2 h6h7 e7g6 g4f5 g6h8	2447	knightEndgame defensiveMove	1
+8jwkz	8/6p1/3k4/1p1pp2p/pP5P/P2KPP2/6P1/8 w - - 0 35	g2g4 e5e4 d3e2 e4f3 e2f3 h5g4 f3g4 d6e5	2448	pawnEndgame defensiveMove	1
 sORrH	8/5kp1/1p5p/3pq3/1P4P1/2PQ1K1P/8/8 w - - 2 41	d3f5 e5f5 g4f5 f7f6 f3g4 f6e5 b4b5 e5e4	2448	queenEndgame	1
-wTsUt	8/8/p3kpp1/1p2p2p/1P2PP1P/5K2/P4P2/8 b - - 0 40	f6f5 f3e3 e5f4 e3f4 f5e4 f4e4 e6f6 e4f4	2448	pawnEndgame	1
+wTsUt	8/8/p3kpp1/1p2p2p/1P2PP1P/5K2/P4P2/8 b - - 0 40	f6f5 f3e3 e5f4 e3f4 f5e4 f4e4 e6f6 e4f4	2448	pawnEndgame defensiveMove	1
 6YGSv	4k3/1p3p2/p3p2p/4P2P/1P4P1/P3K3/8/8 b - - 0 40	e8e7 g4g5 h6g5 h5h6 e7f8 e3f3 f8g8 f3g4 g8h7 g4g5	2449	pawnEndgame	1
-76zXP	8/8/8/3p2pp/2pP4/2K2P2/4k1P1/4B3 w - - 2 43	e1g3 e2f1 f3f4 g5f4 g3f4 f1g2 f4g5 g2g3	2449	bishopEndgame	1
+76zXP	8/8/8/3p2pp/2pP4/2K2P2/4k1P1/4B3 w - - 2 43	e1g3 e2f1 f3f4 g5f4 g3f4 f1g2 f4g5 g2g3	2449	bishopEndgame defensiveMove	1
 viaw4	8/8/2k2b1p/2P5/2K2Pp1/8/8/2B5 w - - 0 43	c1e3 h6h5 f4f5 h5h4 e3f4 g4g3 c4d3 g3g2	2449	bishopEndgame	1
 wRBnv	8/8/5p2/pB6/Pk2PK2/2p5/8/8 w - - 0 49	b5d3 b4a4 d3c2 a4b4 f4f5 a5a4 f5f6 a4a3 e4e5 a3a2 e5e6 a2a1q	2449	bishopEndgame	1
 3tjN2	8/1N3n2/6p1/5k2/p7/6K1/5PP1/8 w - - 0 51	b7c5 a4a3 g3f3 f5e5 c5b3 e5d5 f3e3 d5c4	2450	knightEndgame	1
-4i2CX	6k1/2p2p2/6pp/1p1q4/8/P6P/2Q2PP1/6K1 b - - 1 29	d5c4 c2c4 b5c4 g1f1 g8f8 f1e2 f8e7 e2e3	2450	queenEndgame	1
+4i2CX	6k1/2p2p2/6pp/1p1q4/8/P6P/2Q2PP1/6K1 b - - 1 29	d5c4 c2c4 b5c4 g1f1 g8f8 f1e2 f8e7 e2e3	2450	queenEndgame defensiveMove	1
 A5Akz	8/p1p1K3/1pRP3r/1P6/3k4/P7/8/8 b - - 2 47	c7d6 c6d6 h6d6 e7d6 d4c3 d6c7 c3c4 c7c6	2450	zugzwang	1
-LaVU4	8/2k5/7p/pK6/1p3p2/1P6/5PP1/8 b - - 1 46	h6h5 b5a5 c7d6 a5b4 f4f3 g2g3 d6d5 b4c3	2450	pawnEndgame	1
+LaVU4	8/2k5/7p/pK6/1p3p2/1P6/5PP1/8 b - - 1 46	h6h5 b5a5 c7d6 a5b4 f4f3 g2g3 d6d5 b4c3	2450	pawnEndgame defensiveMove	1
+PTXdi	8/7R/1pp3P1/5k1B/2b5/4p3/1b6/4K3 w - - 0 48	h7f7 c4f7 g6f7 b2g7 e1e2 f5f4 h5f3 c6c5	2450	defensiveMove	1
+Pk5vX	3r4/2p4p/P2k4/1P1p1p2/1K1P4/6P1/7P/8 b - - 8 37	c7c6 b5b6 c6c5 b4b5 c5d4 a6a7 d4d3 b6b7 d6c7 a7a8q	2450	defensiveMove	1
 SBed4	8/8/7b/3p4/3PkNp1/4P1P1/4K3/8 b - - 17 43	h6f4 g3f4 g4g3 e2f1 e4f5 f1g1 f5g4 g1g2	2450	zugzwang	1
 j4cJw	6k1/6p1/7p/8/4Q1K1/4P1P1/7P/3q4 w - - 7 44	e4f3 h6h5 g4f4 d1d6 f4g5 d6h6 g5h4 g7g5 h4h3 g5g4 f3g4 h5g4	2450	queenEndgame	1
 3Q0ax	8/2Q5/k7/P7/6p1/K2q4/8/8 w - - 11 72	a3a2 d3d5 a2b1 d5b7 c7b7 a6b7 b1c2 g4g3 c2d3 g3g2	2451	queenEndgame	1
 dGtxD	8/1p6/8/PpP5/2k1p3/2PbB3/3Kp3/8 b - - 1 61	b5b4 a5a6 b7a6 c5c6 b4c3 d2e1 d3c2 c6c7	2451	bishopEndgame	1
 qu7x0	8/5p1p/4k1p1/6p1/4K3/5B2/5P1P/8 w - - 4 51	f3g4 f7f5 e4f3 h7h5 g4h3 g5g4 f3e3 g4h3	2451	superGM bishopEndgame	1
-7vL6u	7k/p2q2p1/7p/3P4/5p2/2P2P2/P3QP2/4K3 w - - 13 44	e2e6 d7e6 d5e6 h8g8 e1d2 h6h5 d2d3 h5h4	2452	queenEndgame	1
+7vL6u	7k/p2q2p1/7p/3P4/5p2/2P2P2/P3QP2/4K3 w - - 13 44	e2e6 d7e6 d5e6 h8g8 e1d2 h6h5 d2d3 h5h4	2452	queenEndgame defensiveMove	1
 OQR2W	5k2/4q1p1/pp2p1Q1/3pP1P1/3P2K1/8/PP6/8 b - - 3 31	b6b5 g6h5 e7f7 g5g6 f7f2 h5h8 f8e7 h8g7	2452	queenEndgame	1
-NeBD3	8/4Nkn1/5p2/6pp/4K1P1/5P2/8/8 w - - 2 67	g4h5 f7e7 h5h6 g7e8 h6h7 e8d6 e4d3 d6f7	2453	knightEndgame	1
-RUUZD	8/1p4p1/p1p2k1p/P1P5/1P1Pp2P/6P1/6K1/8 w - - 0 39	g3g4 f6e6 g2f2 e6d5 f2e3 g7g6 g4g5 h6h5	2453	zugzwang pawnEndgame	1
+NeBD3	8/4Nkn1/5p2/6pp/4K1P1/5P2/8/8 w - - 2 67	g4h5 f7e7 h5h6 g7e8 h6h7 e8d6 e4d3 d6f7	2453	knightEndgame defensiveMove	1
+RUUZD	8/1p4p1/p1p2k1p/P1P5/1P1Pp2P/6P1/6K1/8 w - - 0 39	g3g4 f6e6 g2f2 e6d5 f2e3 g7g6 g4g5 h6h5	2453	zugzwang pawnEndgame defensiveMove	1
 YHKcZ	8/8/1p5p/2p2kp1/2Pp4/5K1P/P1P3P1/8 b - - 5 40	h6h5 g2g4 h5g4 h3g4 f5e5 a2a3 e5d6 f3e4	2453	zugzwang pawnEndgame	1
 qnyiT	8/7P/8/2k1p3/2p3P1/1pq2P2/4Q1K1/8 b - - 0 51	c3c2 e2f2 c2f2 g2f2 b3b2 h7h8q b2b1q h8e5	2453	queenEndgame	1
 BXXZO	8/pp5p/8/1PPk2p1/P4p2/5K2/6PP/8 w - - 1 38	f3g4 d5c5 g4g5 c5b4 h2h4 b4a4 g5f4 a4b5	2454	pawnEndgame	1
@@ -202,18 +332,18 @@ hYzqn	8/8/4n3/4kp1P/P1p5/2P1K3/1P3P2/8 w - - 2 43	f2f4 e6f4 h5h6 f4d5 e3e2 e5f6 
 oc5Dr	8/2p5/4k2p/p1p2p2/P1P2PpP/1P3bP1/3K4/3B4 b - - 11 41	c7c6 d1f3 g4f3 h4h5 f3f2 d2e2 f2f1r e2f1	2454	bishopEndgame	1
 wjJGh	8/5R2/1pkr4/p1p5/8/PPK5/2P5/8 b - - 4 46	d6d7 f7d7 c6d7 c3c4 d7c6 a3a4 c6c7 c4b5 c7b7 c2c3 b7c7 b5a6	2454	zugzwang	1
 3dYEB	8/8/p1p1k3/3pp2p/P1p1P2P/1P1PK3/8/8 w - - 0 46	b3c4 d5c4 e3d2 e6d6 d3c4 d6c5 d2c3 a6a5 c3d3 c5b4	2455	zugzwang pawnEndgame	1
-7hQts	8/4Q3/p5p1/8/3P2k1/4Ppq1/P7/5K2 w - - 6 49	e7e6 g4h5 e6e5 g3e5 d4e5 g6g5 f1f2 g5g4	2455	queenEndgame	1
+7hQts	8/4Q3/p5p1/8/3P2k1/4Ppq1/P7/5K2 w - - 6 49	e7e6 g4h5 e6e5 g3e5 d4e5 g6g5 f1f2 g5g4	2455	queenEndgame defensiveMove	1
 A3u4c	8/4rp2/5Np1/pp1Pk1Pp/2nR4/2P2PK1/P7/8 b - - 1 40	c4d6 f3f4 e5f5 f6g8 e7e3 g3f2 e3e4 f2f3 e4f4 d4f4	2455	superGM	1
 NzkqR	5k2/8/2KPP3/8/p5P1/7P/1b6/8 b - - 1 56	a4a3 e6e7 f8e8 d6d7 e8e7 c6c7 e7e6 d7d8q	2455	bishopEndgame	1
 mRcHk	4r2k/2r2p1n/b4q2/p2pNB1p/1p1P1Q1P/5P1K/PP6/3R2R1 w - - 7 31	g1g5 h7g5 h4g5 f6f5 f4f5 a6c8 f5c8 e8c8	2455	superGM	1
-pfK5W	4k3/6B1/4P3/1p3P2/6KP/P2b4/8/2b5 b - - 0 41	c1a3 h4h5 d3e2 g4g5 a3c1 g5g6 b5b4 h5h6	2455	bishopEndgame	1
+pfK5W	4k3/6B1/4P3/1p3P2/6KP/P2b4/8/2b5 b - - 0 41	c1a3 h4h5 d3e2 g4g5 a3c1 g5g6 b5b4 h5h6	2455	bishopEndgame defensiveMove	1
 8r5df	8/2K5/8/ppk5/8/1P6/P7/8 w - - 3 62	c7b7 a5a4 b7a6 c5b4 a6b6 a4a3 b6c6 b4c3 c6b5 c3b2 b5c4 b2a2 c4c3 a2b1 b3b4 a3a2	2456	pawnEndgame	1
 GkR41	8/4k3/3p4/p3p1q1/P2pP3/3P4/2P1Q3/6K1 w - - 4 43	e2g2 g5g2 g1g2 e7d7 g2f3 d7c6 f3g4 c6c5 g4g5 c5b4	2456	queenEndgame	1
 JRd9J	8/5p2/4p3/1p2P1k1/4P3/1P1K4/8/8 w - - 0 59	d3c3 g5f4 c3d4 b5b4 d4c5 f4e5 c5b4 e5e4	2456	zugzwang pawnEndgame	1
 mGOx0	8/7p/p2p1kp1/1p2p3/1P1pP1K1/P2P2PP/2P5/8 b - - 2 31	h7h5 g4h4 f6f7 h4g5 f7g7 g3g4 h5g4 h3g4 g7h7 g5f6	2456	zugzwang pawnEndgame	1
 rfMnu	8/8/5k2/4pp1K/8/6P1/4P3/8 b - - 1 60	e5e4 e2e3 f6e7 h5g5 e7e6 g5g6 f5f4 g3f4	2456	zugzwang pawnEndgame	1
 dDTHC	8/8/8/pp1p4/3P4/P4P1k/5Kp1/6B1 w - - 0 63	f3f4 b5b4 a3b4 a5a4 b4b5 a4a3 b5b6 a3a2 b6b7 a2a1q b7b8q a1f1	2457	bishopEndgame	1
-hj85O	8/1p6/7p/p5p1/4Q3/P3P1P1/3K1Pk1/5q2 b - - 0 39	g2f2 e4f5 f2g2 f5f1 g2f1 g3g4 f1f2 e3e4 f2f3 e4e5	2457	queenEndgame	1
+hj85O	8/1p6/7p/p5p1/4Q3/P3P1P1/3K1Pk1/5q2 b - - 0 39	g2f2 e4f5 f2g2 f5f1 g2f1 g3g4 f1f2 e3e4 f2f3 e4e5	2457	queenEndgame defensiveMove	1
 5uDgn	8/p6p/8/5p2/3k1P2/1P1p1P2/P2K3P/8 w - - 2 30	a2a3 a7a6 b3b4 d4c4 h2h3 h7h6 a3a4 c4b4	2458	zugzwang pawnEndgame	1
 mOqUL	8/8/2K5/8/1P5p/4p3/6k1/4B3 w - - 2 58	b4b5 h4h3 b5b6 h3h2 b6b7 h2h1q b7b8q h1e1	2458	bishopEndgame	1
 NVXil	8/2kb4/1p3p2/2pBp1p1/P3P1P1/1PK4P/8/8 b - - 1 36	d7c6 d5c6 c7c6 c3c4 c6b7 c4b5 b7c7 a4a5 b6a5 b5c5	2459	zugzwang bishopEndgame	1
@@ -223,110 +353,122 @@ Bp2qa	8/8/2p1k3/1p2P3/p2K4/n1P1N3/2P5/8 w - - 1 52	d4c5 e6e5 c5c6 e5e4 e3d5 a3c2
 evMai	8/6pp/7k/1p6/2p5/2P1Q1K1/Pq4PP/8 b - - 7 40	h6g6 e3e6 g6h5 e6f5 h5h6 g3h4 b2f2 f5f2	2460	queenEndgame	1
 SZHco	8/1k3p2/1P4pp/2K5/6PP/8/8/8 b - - 0 42	f7f5 h4h5 g6g5 g4f5 g5g4 c5d4 g4g3 d4e3 g3g2 e3f2 g2g1r f2g1	2461	pawnEndgame	1
 2SM1F	8/8/6p1/4kp1p/7P/4K1P1/5P2/8 b - - 3 73	e5f6 e3f4 f6f7 f4g5 f7g7 f2f3 g7f7 g5h6 f5f4 g3f4 f7f6 h6h7	2462	zugzwang pawnEndgame	1
-GxsKD	8/6k1/4Kp2/2B1bPp1/6Pp/7P/8/8 b - - 9 50	e5a1 e6d5 g7f7 c5d4 a1d4 d5d4 f7e8 d4c5 e8d7 c5d5	2462	zugzwang bishopEndgame	1
+GxsKD	8/6k1/4Kp2/2B1bPp1/6Pp/7P/8/8 b - - 9 50	e5a1 e6d5 g7f7 c5d4 a1d4 d5d4 f7e8 d4c5 e8d7 c5d5	2462	zugzwang bishopEndgame defensiveMove	1
 I4Fle	8/p4p2/2p1k1p1/1p4Pp/1P2KP1P/2P5/1P6/8 w - - 0 33	f4f5 g6f5 e4f4 a7a6 b2b3 c6c5 g5g6 f7g6	2462	superGM zugzwang pawnEndgame	1
 O2arH	6k1/6p1/8/1p1p2qp/1P1Q2PP/6K1/P7/8 b - - 0 29	g5g4 d4g4 h5g4 g3g4 g8h7 g4g5 d5d4 g5f4 h7g6 f4e4	2462	zugzwang queenEndgame	1
 PnwFx	8/8/8/8/8/1N5k/p6p/7K w - - 0 56	b3a1 h3g3 a1b3 g3f2 h1h2 f2e1 h2g2 e1d1 g2f3 d1c2	2462	zugzwang knightEndgame	1
 Xcszz	8/5p1p/6p1/p1P1k3/6P1/1Q3P2/3q4/1K6 b - - 2 47	d2b4 f3f4 b4f4 b3b8 e5e4 b8f4 e4f4 c5c6	2462	queenEndgame	1
-YlX0G	8/8/p2rk2p/1p2p1p1/1P4P1/P1R1KP1P/8/8 w - - 1 39	c3d3 d6d3 e3d3 e6d5 d3e3 d5c4 e3e4 c4b3 e4e5 b3a3 f3f4 g5f4 e5f4 a3b4 h3h4 b4c5	2462	zugzwang	1
-k7RkG	Q7/8/3p4/3Pp3/4k3/8/3q2P1/5K2 w - - 0 55	a8a4 e4e3 a4a7 d2d4 a7a3 d4d3 a3d3 e3d3	2462	queenEndgame	1
+YlX0G	8/8/p2rk2p/1p2p1p1/1P4P1/P1R1KP1P/8/8 w - - 1 39	c3d3 d6d3 e3d3 e6d5 d3e3 d5c4 e3e4 c4b3 e4e5 b3a3 f3f4 g5f4 e5f4 a3b4 h3h4 b4c5	2462	zugzwang defensiveMove	1
+k7RkG	Q7/8/3p4/3Pp3/4k3/8/3q2P1/5K2 w - - 0 55	a8a4 e4e3 a4a7 d2d4 a7a3 d4d3 a3d3 e3d3	2462	queenEndgame defensiveMove	1
 7ygcq	5k2/6p1/q3Pp1p/1pQ5/8/5P2/6PP/6K1 b - - 2 37	f8e8 c5h5 e8e7 h5f7 e7d6 f7d7 d6c5 e6e7 a6a1 g1f2	2463	queenEndgame	1
-KUaIO	8/8/4n1KP/4k1P1/8/8/8/8 b - - 0 67	e5f4 h6h7 e6f8 g6f7 f8h7 g5g6 h7g5 f7e7 g5f3 g6g7	2463	knightEndgame	1
+FyELC	2r3k1/pp3p2/3Pq2p/b1p1r1pQ/6N1/6P1/PPB1bPP1/3R1RK1 w - - 12 25	g4h6 g8g7 h6f5 e5f5 c2f5 e2h5 f5e6 f7e6	2463	defensiveMove	1
+KUaIO	8/8/4n1KP/4k1P1/8/8/8/8 b - - 0 67	e5f4 h6h7 e6f8 g6f7 f8h7 g5g6 h7g5 f7e7 g5f3 g6g7	2463	knightEndgame defensiveMove	1
 Lf0V7	8/1p6/4N3/6p1/P6p/5p2/1PPKN1k1/8 w - - 0 38	d2e3 f3e2 e3e2 h4h3 e6g5 h3h2 g5f3 h2h1q	2463	knightEndgame	1
+iEi8d	6k1/1Q3Rb1/3p1np1/3P3p/4P3/1P3PK1/5BPP/r3q3 b - - 3 32	h5h4 g3h3 e1f2 f7g7 g8h8 g7g6 f2g3 g6g3	2463	defensiveMove	1
 sEqSL	1K6/1P6/6pk/8/8/7p/4q3/2Q5 b - - 4 75	h6h5 c1c5 g6g5 b8c7 e2h2 c7c8 h2a2 b7b8q	2463	queenEndgame	1
 zRJjb	8/6pp/p2k1p2/1p1p4/3K1P1P/P1P3P1/1P6/8 b - - 2 41	f6f5 h4h5 a6a5 b2b3 a5a4 b3a4 b5a4 c3c4 d5c4 d4c4	2463	zugzwang pawnEndgame	1
 75Zw7	8/8/6p1/1p3p2/7P/2PK1P2/1k6/8 w - - 3 47	d3d2 f5f4 d2d3 b2c1 c3c4 b5b4 c4c5 b4b3	2464	zugzwang pawnEndgame	1
 T8KSQ	8/q5p1/5p1p/5K2/5P2/1Q4PP/6k1/8 w - - 11 52	f5g4 a7d7 f4f5 h6h5 g4h4 g7g5 h4h5 d7h7 h5g4 h7h3	2464	queenEndgame	1
 gJwTR	8/3N4/8/p1p2n2/P1P2Pk1/2P3p1/6K1/8 w - - 2 48	d7c5 f5h4 g2h1 g4h3 c5e4 g3g2 h1g1 h4f3	2464	knightEndgame	1
-v1Vnw	8/8/N1p5/1p6/p2K4/1k1P4/8/8 w - - 2 53	a6c5 b3b2 c5a6 a4a3 a6b4 a3a2 d4c5 a2a1q	2464	knightEndgame	1
+v1Vnw	8/8/N1p5/1p6/p2K4/1k1P4/8/8 w - - 2 53	a6c5 b3b2 c5a6 a4a3 a6b4 a3a2 d4c5 a2a1q	2464	knightEndgame defensiveMove	1
 5x5FL	8/8/5K2/1p6/2k5/5P2/8/8 w - - 0 43	f6e6 b5b4 f3f4 b4b3 f4f5 b3b2 f5f6 b2b1q f6f7 b1b4 e6f6 b4f8	2465	pawnEndgame	1
 FT0CD	8/6p1/4p3/3k1pK1/8/p5P1/8/B7 w - - 2 51	a1g7 d5e4 g7c3 e6e5 g5f6 f5f4 c3e5 f4f3	2465	bishopEndgame	1
 vjLgI	8/1p4p1/p1p1k2p/4P3/1P2K3/P5P1/6P1/8 b - - 4 36	g7g5 g3g4 b7b6 e4d4 c6c5 b4c5 b6c5 d4c5	2465	pawnEndgame	1
 x62gE	8/8/p1p1k2p/3pP2K/5P2/1P2P3/P7/2n5 b - - 0 37	c1a2 h5g6 d5d4 f4f5 e6e5 e3d4 e5d4 f5f6	2465	knightEndgame	1
-KPe9m	8/5p2/4k2p/pp6/5K2/6P1/2B4P/8 w - - 0 38	f4g4 a5a4 g4f4 e6d5 f4e3 d5c4 c2d3 c4c3	2466	bishopEndgame	1
-TdSkT	6k1/1p4p1/1P3p1p/1Pp1p3/1pP5/1Q4P1/3qPP1P/6K1 w - - 0 29	b3f3 d2d1 g1g2 b4b3 f3b7 b3b2 b7c8 g8f7	2466	queenEndgame	1
-gSyXU	Q7/5kpp/2p2p2/8/2P4P/1P1p2P1/3q1P2/6K1 w - - 1 37	a8b7 f7g6 b7d7 d2e1 g1g2 e1e4 f2f3 e4e2	2466	queenEndgame	1
-noUhC	8/8/4k3/4p1p1/4Pp2/7P/3b1BPK/8 b - - 2 65	d2e3 f2e3 f4e3 h2g3 g5g4 h3g4 e6f6 g3f3 f6g5 g2g3 e3e2 f3e2 g5g4 e2f2	2466	bishopEndgame	1
+KPe9m	8/5p2/4k2p/pp6/5K2/6P1/2B4P/8 w - - 0 38	f4g4 a5a4 g4f4 e6d5 f4e3 d5c4 c2d3 c4c3	2466	bishopEndgame defensiveMove	1
+TdSkT	6k1/1p4p1/1P3p1p/1Pp1p3/1pP5/1Q4P1/3qPP1P/6K1 w - - 0 29	b3f3 d2d1 g1g2 b4b3 f3b7 b3b2 b7c8 g8f7	2466	queenEndgame defensiveMove	1
+gSyXU	Q7/5kpp/2p2p2/8/2P4P/1P1p2P1/3q1P2/6K1 w - - 1 37	a8b7 f7g6 b7d7 d2e1 g1g2 e1e4 f2f3 e4e2	2466	queenEndgame defensiveMove	1
+noUhC	8/8/4k3/4p1p1/4Pp2/7P/3b1BPK/8 b - - 2 65	d2e3 f2e3 f4e3 h2g3 g5g4 h3g4 e6f6 g3f3 f6g5 g2g3 e3e2 f3e2 g5g4 e2f2	2466	bishopEndgame defensiveMove	1
 sNC9T	8/8/6Kp/3k4/p1n3P1/7P/2N5/8 b - - 1 52	c4e3 c2e3 d5d4 e3c2 d4c3 c2a1 c3b2 g6h6 a4a3 g4g5 b2a1 g5g6 a1b1 g6g7	2466	knightEndgame	1
 ztQXR	8/4k1p1/7p/pp2PP2/5K2/PP6/8/8 w - - 13 52	e5e6 g7g6 f5g6 e7e6 f4g4 e6f6 g4h5 f6g7	2466	zugzwang pawnEndgame	1
-WkjOX	4Nk2/5P2/1p4PK/p7/P7/2p1n3/8/8 b - - 3 55	e3f5 h6h7 c3c2 e8f6 c2c1q f6d7 f8e7 f7f8q e7d7 f8f5	2467	knightEndgame	1
+WkjOX	4Nk2/5P2/1p4PK/p7/P7/2p1n3/8/8 b - - 3 55	e3f5 h6h7 c3c2 e8f6 c2c1q f6d7 f8e7 f7f8q e7d7 f8f5	2467	knightEndgame defensiveMove	1
 yqr73	8/8/5k1N/3np1pP/1Pp2pP1/5P2/P4K2/8 w - - 1 40	b4b5 c4c3 f2e1 e5e4 f3e4 f4f3 h6f5 f3f2 e1f2 c3c2	2467	knightEndgame	1
-5FXpq	8/8/8/6p1/6P1/3k1B1P/4pK2/3b4 w - - 6 56	h3h4 g5h4 f3e2 d1e2 g4g5 e2g4 g5g6 d3e4 g6g7 g4e6	2468	bishopEndgame	1
-YS4ST	8/5p2/p3p1P1/P7/1Bp3K1/3k4/3P4/2b5 b - - 0 50	c1d2 g6g7 d2b4 g7g8q c4c3 g8d8 d3c4 d8d1	2468	bishopEndgame	1
+5FXpq	8/8/8/6p1/6P1/3k1B1P/4pK2/3b4 w - - 6 56	h3h4 g5h4 f3e2 d1e2 g4g5 e2g4 g5g6 d3e4 g6g7 g4e6	2468	bishopEndgame defensiveMove	1
+YS4ST	8/5p2/p3p1P1/P7/1Bp3K1/3k4/3P4/2b5 b - - 0 50	c1d2 g6g7 d2b4 g7g8q c4c3 g8d8 d3c4 d8d1	2468	bishopEndgame defensiveMove	1
 JAcIa	8/p2k4/1pn1p3/4Pp1p/1N1P1Pp1/P5P1/2K4P/8 w - - 1 42	c2d3 c6b4 a3b4 d7c6 d3c3 b6b5 c3c2 c6d5	2469	knightEndgame	1
 KSatV	8/8/8/2N1PK1k/1p6/6p1/8/8 w - - 0 51	c5d3 g3g2 d3f4 h5h6 f4g2 b4b3 f5f6 b3b2	2469	knightEndgame	1
 lPnW2	8/1kP4Q/7p/p5p1/8/5PPK/1q6/8 b - - 4 59	b2f6 h7d7 g5g4 h3g4 h6h5 g4h3 f6e6 d7e6	2469	queenEndgame	1
 n5ywj	4r3/8/R4kp1/5p1p/8/5KPP/5P2/8 b - - 3 39	e8e6 a6e6 f6e6 f3f4 e6f6 h3h4 f6f7 f4g5 f7g7 f2f3 g7f7 g5h6 f5f4 g3f4 f7f6 h6h7	2469	zugzwang	1
+GbM3e	6k1/8/4p1p1/3p1bP1/5PN1/P1R4P/2p3BK/1r6 w - - 2 46	g4f6 g8f8 c3c8 f8e7 c8c7 e7d8 c7c2 f5c2	2470	defensiveMove	1
 lW0Le	8/6kp/5pp1/8/1Q6/8/1Pq1KPPP/8 w - - 3 34	e2f3 c2d3 f3f4 g6g5 f4g4 h7h5 g4h5 d3h7 h5g4 h7h4 g4f3 h4b4	2470	queenEndgame	1
 06Xby	8/2b2B2/1k3p1p/pPpPp1pP/K1P1P1P1/8/8/8 w - - 7 49	f7e8 f6f5 e4f5 e5e4 d5d6 e4e3 d6c7 b6c7	2471	bishopEndgame	1
-gFw6V	6k1/1p4p1/2p3K1/2P5/1P1N2p1/4P1P1/8/5n2 w - - 1 53	d4c6 b7c6 b4b5 f1e3 b5b6 e3c4 g6f5 c4a5	2471	knightEndgame	1
+gFw6V	6k1/1p4p1/2p3K1/2P5/1P1N2p1/4P1P1/8/5n2 w - - 1 53	d4c6 b7c6 b4b5 f1e3 b5b6 e3c4 g6f5 c4a5	2471	knightEndgame defensiveMove	1
+tFTiT	6k1/1q3p2/6P1/5p2/Qp1P4/1Pr1P1Pp/5P2/R5K1 w - - 0 30	g6f7 g8h7 a4a8 c3c1 g1h2 c1h1 a1h1 b7a8	2471	defensiveMove	1
 STgui	8/7B/5K1p/p7/P1b4P/k7/8/8 w - - 1 41	f6g6 a3a4 g6h6 a4b3 h4h5 a5a4 h6g5 a4a3	2472	bishopEndgame	1
 uXMQz	Q7/8/2P3pk/7p/3q4/7P/4p1PK/8 w - - 0 53	c6c7 d4f4 g2g3 f4f2 a8g2 e2e1q g2f2 e1f2	2472	queenEndgame	1
-vKks5	8/4Q1p1/1P5k/q6p/7K/6P1/7P/8 w - - 0 47	b6b7 a5f5 e7d6 g7g6 d6d2 g6g5 d2g5 f5g5	2472	queenEndgame	1
+vKks5	8/4Q1p1/1P5k/q6p/7K/6P1/7P/8 w - - 0 47	b6b7 a5f5 e7d6 g7g6 d6d2 g6g5 d2g5 f5g5	2472	queenEndgame defensiveMove	1
 wBpgk	8/7p/p2k4/4p1P1/2P4K/P7/8/8 w - - 0 52	h4h5 d6c5 h5h6 e5e4 h6h7 e4e3 g5g6 e3e2	2472	pawnEndgame	1
 FD4vl	8/8/6k1/7p/2K1pp2/p1P5/B4PP1/8 w - - 0 46	c4d4 e4e3 f2e3 f4f3 g2f3 h5h4 d4e5 h4h3	2473	bishopEndgame	1
-JDY1P	8/8/8/8/pk2K2P/2p1B3/1bP5/8 w - - 0 45	e4d5 a4a3 e3c5 b4b5 c5a3 b2a3 d5d4 b5b4	2473	bishopEndgame	1
+JDY1P	8/8/8/8/pk2K2P/2p1B3/1bP5/8 w - - 0 45	e4d5 a4a3 e3c5 b4b5 c5a3 b2a3 d5d4 b5b4	2473	bishopEndgame defensiveMove	1
 NObCK	8/1b6/4pK2/2P1P3/3k4/8/7P/8 b - - 1 33	d4d5 h2h4 b7a6 h4h5 a6d3 c5c6 d5c6 f6e6	2473	bishopEndgame	1
-wS4qD	8/8/p2k4/2p3K1/PP6/8/8/8 w - - 0 45	b4b5 a6b5 a4b5 d6c7 g5f4 c7b6 f4e3 b6b5 e3d2 b5b4 d2c2 b4c4	2473	zugzwang pawnEndgame	1
-5V09v	8/7k/2p5/4p1PP/ppp1P1K1/8/PPP2P2/8 w - - 1 48	g4f5 b4b3 g5g6 h7g8 c2b3 a4a3 b2a3 c4c3	2475	pawnEndgame	1
+wS4qD	8/8/p2k4/2p3K1/PP6/8/8/8 w - - 0 45	b4b5 a6b5 a4b5 d6c7 g5f4 c7b6 f4e3 b6b5 e3d2 b5b4 d2c2 b4c4	2473	zugzwang pawnEndgame defensiveMove	1
+5V09v	8/7k/2p5/4p1PP/ppp1P1K1/8/PPP2P2/8 w - - 1 48	g4f5 b4b3 g5g6 h7g8 c2b3 a4a3 b2a3 c4c3	2475	pawnEndgame defensiveMove	1
 KgOuQ	4n3/8/3p3p/p2N4/6k1/2P5/PP4K1/8 b - - 2 37	h6h5 b2b4 g4f5 b4b5 f5e6 b5b6 e6d5 b6b7	2475	knightEndgame	1
 Sbg3a	8/8/7p/1K1pp2k/P4p2/3P1P2/1P6/8 b - - 0 37	h5g5 a4a5 e5e4 d3e4 d5e4 b5c4 g5h4 a5a6 h4g3 a6a7	2476	pawnEndgame	1
+d1C3Q	6k1/R5b1/4P1p1/4N3/1pr2P2/p3K3/8/8 b - - 1 50	g7e5 a7a8 g8g7 e6e7 e5f4 e3f3 c4c3 f3f4 g6g5 f4e4	2476	defensiveMove	1
 jZKvf	8/8/6B1/8/1pp5/4KPkp/1P6/8 w - - 0 43	g6e4 c4c3 b2c3 b4b3 f3f4 b3b2 f4f5 h3h2	2476	bishopEndgame	1
 AVzpG	8/3b4/8/1P2p3/2P5/3B1pk1/2K5/8 w - - 0 45	c4c5 e5e4 d3e4 f3f2 e4d3 d7f5 d3f5 f2f1q	2477	bishopEndgame	1
 Aldmy	8/8/3k1n2/P5p1/2PK4/5N1p/8/8 w - - 0 52	a5a6 d6c7 f3h2 g5g4 h2f1 f6h5 d4e3 g4g3	2477	knightEndgame	1
 E8GVR	8/6p1/8/4K3/3Q4/P7/3k4/7q b - - 6 59	d2e2 d4e4 h1e4 e5e4 g7g5 a3a4 e2f2 e4f5 f2f3 a4a5 g5g4 a5a6 g4g3 a6a7 g3g2 a7a8q	2477	queenEndgame	1
-PN9ax	8/8/2pk3p/p4pp1/P2K4/2P2PP1/7P/8 b - - 0 32	c6c5 d4c4 d6c6 g3g4 f5f4 h2h3 c6d6 c4b5 d6d5 b5a5 d5c4 a5b6	2477	zugzwang pawnEndgame	1
+PN9ax	8/8/2pk3p/p4pp1/P2K4/2P2PP1/7P/8 b - - 0 32	c6c5 d4c4 d6c6 g3g4 f5f4 h2h3 c6d6 c4b5 d6d5 b5a5 d5c4 a5b6	2477	zugzwang pawnEndgame defensiveMove	1
 Qi1wp	8/5Kp1/7p/5P1P/3k4/8/8/8 b - - 3 68	d4e4 f7g6 e4e5 f5f6 g7f6 g6h6 f6f5 h6g6 f5f4 h5h6 f4f3 h6h7	2477	zugzwang pawnEndgame	1
 4gF9M	8/8/3kp3/5p1p/2KP1Pp1/6P1/7P/8 w - - 0 42	c4d3 d6d5 d3c3 d5e4 c3c4 e4f3 c4c5 f3g2 c5d6 g2h2 d6e6 h5h4 d4d5 h4g3 d5d6 g3g2 d6d7 g2g1q	2478	zugzwang pawnEndgame	1
 BBWsP	8/p7/p7/1k1p2p1/1P1Pp1P1/PK2P3/8/8 b - - 5 45	b5b6 b3a4 a6a5 b4a5 b6c6 a5a6 c6b6 a4b4 b6a6 b4c5	2478	zugzwang pawnEndgame	1
-IXboz	8/1p6/p4p2/4k2p/PPP2p2/3KpPP1/7P/8 b - - 0 42	f6f5 g3f4 e5f4 d3e2 f4e5 e2e3 f5f4 e3d3	2478	pawnEndgame	1
-JtxAU	8/8/4kp1p/p1P4P/5K2/P7/8/8 b - - 0 41	a5a4 f4e4 f6f5 e4f4 e6f6 c5c6 f6e6 c6c7 e6d7 f4f5	2478	zugzwang pawnEndgame	1
+IXboz	8/1p6/p4p2/4k2p/PPP2p2/3KpPP1/7P/8 b - - 0 42	f6f5 g3f4 e5f4 d3e2 f4e5 e2e3 f5f4 e3d3	2478	pawnEndgame defensiveMove	1
+JtxAU	8/8/4kp1p/p1P4P/5K2/P7/8/8 b - - 0 41	a5a4 f4e4 f6f5 e4f4 e6f6 c5c6 f6e6 c6c7 e6d7 f4f5	2478	zugzwang pawnEndgame defensiveMove	1
 RxfZk	8/8/8/2P1N3/6k1/6p1/4n1K1/8 b - - 2 66	g4h4 e5g6 h4g5 c5c6 e2d4 c6c7 d4f5 c7c8q	2478	knightEndgame	1
+TNMlI	8/p4Qpk/1p4p1/q2pP1n1/3P4/P4R2/2r3PP/R5K1 w - - 4 26	e5e6 a5d2 f3f2 d2d4 a1f1 g5f7 e6f7 c2c8	2478	defensiveMove	1
 au3A9	8/8/8/p1bk4/P7/1P3p2/5B2/6K1 w - - 0 74	g1f1 c5f2 f1f2 d5e4 b3b4 a5b4 a4a5 e4d5 f2f3 b4b3 a5a6 d5c6 a6a7 c6b7 a7a8q b7a8 f3e2 b3b2	2478	bishopEndgame	1
 rNVu5	6k1/5pp1/p3p3/1p1qPPQ1/P7/1P5P/2p3PK/8 b - - 0 32	d5d1 f5f6 g8f8 f6g7 f8g8 g5h6 d1h5 h6h5	2478	queenEndgame	1
-Hteoz	8/8/5kpp/q2Ppp2/8/5P2/6PP/3QK3 w - - 0 31	d1d2 a5d2 e1d2 f6e7 d2c3 e7d6 c3c4 f5f4 h2h4 h6h5	2479	zugzwang queenEndgame	1
-MB5Ib	8/8/8/1B6/5kp1/5p1p/8/6K1 w - - 2 56	b5a6 g4g3 a6c8 h3h2 g1h1 f4e3 c8g4 g3g2 h1h2 e3f2	2479	bishopEndgame	1
+3N7eC	2r2rk1/7p/p4qp1/3PpN2/1p2PnR1/4QP2/Pn6/6RK b - - 1 28	h7h5 g4g6 f4g6 e3h6 g8f7 h6h7 f7e8 g1g6 c8c1 h1h2	2479	defensiveMove	1
+Hteoz	8/8/5kpp/q2Ppp2/8/5P2/6PP/3QK3 w - - 0 31	d1d2 a5d2 e1d2 f6e7 d2c3 e7d6 c3c4 f5f4 h2h4 h6h5	2479	zugzwang queenEndgame defensiveMove	1
+MB5Ib	8/8/8/1B6/5kp1/5p1p/8/6K1 w - - 2 56	b5a6 g4g3 a6c8 h3h2 g1h1 f4e3 c8g4 g3g2 h1h2 e3f2	2479	bishopEndgame defensiveMove	1
 e381J	8/5k2/p3p3/1p1pPP1p/1P1K3P/P7/8/8 b - - 0 36	f7e7 d4c5 e6f5 c5d5 e7d7 e5e6 d7e7 d5e5 f5f4 e5f4	2479	zugzwang pawnEndgame	1
-glb7i	8/8/2q2p2/8/5PQ1/4K3/6k1/8 b - - 6 61	g2f1 g4e2 f1g1 e2f2 g1h1 f2f3 c6f3 e3f3 f6f5 f3g3 h1g1 g3h4	2479	queenEndgame	1
-sidnC	8/8/1p6/1k6/8/p4P1P/4N2K/8 w - - 0 51	e2c3 b5c4 c3a2 b6b5 f3f4 b5b4 f4f5 b4b3	2479	knightEndgame	1
-K082v	8/p7/3k3P/1p1Pn3/1P2K1p1/P5P1/6P1/8 b - - 2 41	e5g6 e4f5 g6f8 f5g4 d6d5 g4f5 d5d6 f5f6	2480	knightEndgame	1
-SLQm1	8/2p5/1p1p4/3Pp1p1/1PP2pPk/5K2/4B3/8 w - - 0 47	f3g2 e5e4 e2d1 f4f3 g2f2 h4g4 f2e3 g4g3 e3e4 f3f2 d1e2 g3g2	2480	bishopEndgame	1
+glb7i	8/8/2q2p2/8/5PQ1/4K3/6k1/8 b - - 6 61	g2f1 g4e2 f1g1 e2f2 g1h1 f2f3 c6f3 e3f3 f6f5 f3g3 h1g1 g3h4	2479	queenEndgame defensiveMove	1
+sidnC	8/8/1p6/1k6/8/p4P1P/4N2K/8 w - - 0 51	e2c3 b5c4 c3a2 b6b5 f3f4 b5b4 f4f5 b4b3	2479	knightEndgame defensiveMove	1
+K082v	8/p7/3k3P/1p1Pn3/1P2K1p1/P5P1/6P1/8 b - - 2 41	e5g6 e4f5 g6f8 f5g4 d6d5 g4f5 d5d6 f5f6	2480	knightEndgame defensiveMove	1
+SLQm1	8/2p5/1p1p4/3Pp1p1/1PP2pPk/5K2/4B3/8 w - - 0 47	f3g2 e5e4 e2d1 f4f3 g2f2 h4g4 f2e3 g4g3 e3e4 f3f2 d1e2 g3g2	2480	bishopEndgame defensiveMove	1
 Tip5i	8/6k1/5pp1/1P1p4/3P2pP/4P3/4QPK1/1q6 w - - 0 57	g2g3 b1g1 g3f4 g1h2 f4g4 h2g2 g4f4 g6g5 h4g5 g2g5	2480	queenEndgame	1
 dMhzG	8/8/Pn6/8/3P2p1/4Kpk1/1P3N2/8 w - - 1 52	f2g4 b6c4 e3d3 g3g4 d3c4 f3f2 c4b4 f2f1q	2480	knightEndgame	1
-wBMkK	8/1p6/p7/2p5/P1B2p1K/5k2/8/8 w - - 0 39	c4d5 f3e3 a4a5 e3d4 d5b7 c5c4 b7a6 c4c3 a6d3 d4d3 a5a6 c3c2 a6a7 c2c1q	2480	bishopEndgame	1
-LTbWg	8/8/8/p1k1p3/8/p5K1/B4P2/8 w - - 2 65	g3f3 c5d4 a2e6 a5a4 f3g4 d4c3 g4f5 c3b2	2481	bishopEndgame	1
+wBMkK	8/1p6/p7/2p5/P1B2p1K/5k2/8/8 w - - 0 39	c4d5 f3e3 a4a5 e3d4 d5b7 c5c4 b7a6 c4c3 a6d3 d4d3 a5a6 c3c2 a6a7 c2c1q	2480	bishopEndgame defensiveMove	1
+LTbWg	8/8/8/p1k1p3/8/p5K1/B4P2/8 w - - 2 65	g3f3 c5d4 a2e6 a5a4 f3g4 d4c3 g4f5 c3b2	2481	bishopEndgame defensiveMove	1
 RWrgR	8/8/K1N2k2/1P4p1/7n/8/8/8 b - - 0 55	g5g4 b5b6 g4g3 c6d4 h4f5 b6b7 f5d4 b7b8q	2481	knightEndgame	1
-oHxzj	8/8/4K3/4P3/6P1/3n4/5k2/8 b - - 0 53	d3f4 e6f7 f2f3 g4g5 f3g4 g5g6 g4f5 g6g7 f5e5 g7g8q	2481	knightEndgame	1
+oHxzj	8/8/4K3/4P3/6P1/3n4/5k2/8 b - - 0 53	d3f4 e6f7 f2f3 g4g5 f3g4 g5g6 g4f5 g6g7 f5e5 g7g8q	2481	knightEndgame defensiveMove	1
 4X6Z5	6k1/7p/8/p1p1p3/P2p2PP/1PpP2K1/2Pq1Q2/8 w - - 7 49	h4h5 d2f2 g3f2 e5e4 d3e4 d4d3 c2d3 c3c2	2482	queenEndgame	1
 746Hd	8/5p2/2b5/2p1k2P/2P1p1P1/1Pp3K1/2B5/8 b - - 0 44	e4e3 h5h6 c6e4 h6h7 e4h7 c2h7 e3e2 g3f2 e2e1q f2e1	2482	bishopEndgame	1
 G9nrK	8/N7/4k3/1p1p3p/1PpP3P/n7/3K2P1/8 w - - 0 45	g2g3 e6d7 d2c3 d7c7 c3b2 c7b7 b2a3 b7a7	2482	knightEndgame	1
 PEAXG	8/7p/5Kp1/5p2/5P1P/3k4/6P1/8 b - - 4 37	d3e4 f6g5 e4e3 h4h5 g6h5 g5f5 h5h4 f5g4	2482	zugzwang pawnEndgame	1
 YNYm6	8/p7/8/3k1K2/Pp6/1P6/1P6/8 w - - 2 46	f5f4 d5d4 a4a5 a7a6 f4f5 d4d3 f5e5 d3c2 e5d4 c2b2 d4c4 b2a3	2482	zugzwang pawnEndgame	1
-nteiQ	r3rb1k/p2n1Q1n/7p/q2p3P/Np1P3B/1p2PP2/P7/2K3RR b - - 0 26	a5c7 a4c5 h7g5 h4g5 h6g5 g1g5 f8h6 g5g6	2482	superGM	1
+nteiQ	r3rb1k/p2n1Q1n/7p/q2p3P/Np1P3B/1p2PP2/P7/2K3RR b - - 0 26	a5c7 a4c5 h7g5 h4g5 h6g5 g1g5 f8h6 g5g6	2482	superGM defensiveMove	1
 pwApZ	8/8/6pp/2k5/3p4/3K3P/5PP1/8 w - - 0 46	g2g4 g6g5 f2f4 g5f4 h3h4 c5d5 h4h5 d5e5 g4g5 h6g5 h5h6 e5f6 h6h7 f6g7 h7h8q g7h8	2482	pawnEndgame	1
-wI7Tr	8/1P1n4/p1p1k3/4P3/2PK1pP1/5P2/8/8 b - - 0 46	c6c5 d4e4 d7b8 g4g5 a6a5 g5g6 a5a4 e4d3	2482	knightEndgame	1
-5kvEo	8/5k2/ppKP4/2p5/2P2b2/1P6/P7/8 b - - 4 46	f4e3 d6d7 e3g5 c6b6 g5d8 b6c5 f7e7 c5c6	2483	bishopEndgame	1
+wI7Tr	8/1P1n4/p1p1k3/4P3/2PK1pP1/5P2/8/8 b - - 0 46	c6c5 d4e4 d7b8 g4g5 a6a5 g5g6 a5a4 e4d3	2482	knightEndgame defensiveMove	1
+1Y123	8/6p1/R3p2k/1q5p/3P4/4P3/7P/5R1K w - - 3 42	a6e6 h6h7 f1f4 b5b1 h1g2 b1a2 g2f3 a2e6	2483	defensiveMove	1
+5kvEo	8/5k2/ppKP4/2p5/2P2b2/1P6/P7/8 b - - 4 46	f4e3 d6d7 e3g5 c6b6 g5d8 b6c5 f7e7 c5c6	2483	bishopEndgame defensiveMove	1
 AD7V9	8/6p1/pp5p/2p1kP1P/PP2P3/4K3/8/8 w - - 0 39	b4c5 b6c5 e3d3 a6a5 d3c4 e5e4 c4c5 e4f5	2483	pawnEndgame	1
+caNhl	8/7R/8/5p2/1b1B1P1P/pk2PK2/3r4/8 w - - 0 41	h7a7 d2d4 e3d4 a3a2 a7a2 b3a2 h4h5 b4f8	2483	defensiveMove	1
 9ZF8r	2k5/5Q2/p2p4/3P3p/2P4P/6P1/7K/4q3 w - - 0 44	f7e6 e1e6 d5e6 c8d8 g3g4 d8e7 g4h5 e7e6	2484	queenEndgame	1
-DSTyZ	8/8/4p3/p1n1k1P1/5N2/P3K3/8/8 w - - 3 43	f4d3 c5d3 e3d3 e5f5 d3d4 a5a4 g5g6 f5g6 d4e5 g6f7	2484	zugzwang knightEndgame	1
-KXdNE	8/6bP/3k1pP1/4PP2/p2P1K2/8/8/8 b - - 0 45	f6e5 f4g5 d6e7 d4d5 a4a3 d5d6 e7d6 f5f6 g7h8 g6g7 h8g7 f6g7	2484	bishopEndgame	1
+DSTyZ	8/8/4p3/p1n1k1P1/5N2/P3K3/8/8 w - - 3 43	f4d3 c5d3 e3d3 e5f5 d3d4 a5a4 g5g6 f5g6 d4e5 g6f7	2484	zugzwang knightEndgame defensiveMove	1
+KXdNE	8/6bP/3k1pP1/4PP2/p2P1K2/8/8/8 b - - 0 45	f6e5 f4g5 d6e7 d4d5 a4a3 d5d6 e7d6 f5f6 g7h8 g6g7 h8g7 f6g7	2484	bishopEndgame defensiveMove	1
 PRWtL	8/8/p5p1/1pp3Pp/P2kPp1P/1P3P2/3K4/8 b - - 0 43	b5b4 a4a5 c5c4 b3c4 d4c4 d2c2 c4b5 e4e5 b5c5 c2b3	2485	pawnEndgame	1
-iCzKX	8/4b1B1/3pk3/2p2p2/1p3P2/1P1P1K2/2P5/8 w - - 32 57	d3d4 e6f7 g7h8 f7g8 d4c5 g8h8 c5c6 e7d8	2485	bishopEndgame	1
+iCzKX	8/4b1B1/3pk3/2p2p2/1p3P2/1P1P1K2/2P5/8 w - - 32 57	d3d4 e6f7 g7h8 f7g8 d4c5 g8h8 c5c6 e7d8	2485	bishopEndgame defensiveMove	1
 FhsYy	8/8/5p2/5k2/5P1p/4K2P/8/8 b - - 1 54	f5g6 e3e4 g6f7 e4f5 f7g7 f5g4 g7g6 f4f5	2486	zugzwang pawnEndgame	1
+LWJzf	8/8/p1k2p2/P1p2p1p/2Kb1P2/1P4P1/7P/3N4 w - - 0 39	d1c3 d4c3 c4c3 c6b5 h2h4 b5a5 c3c4 a5b6 c4d5 a6a5	2486	defensiveMove	1
 rVb9i	8/1n1k4/pp3p2/3PpNp1/1PK3P1/8/P5P1/8 w - - 1 44	a2a4 b7d6 f5d6 d7d6 g2g3 b6b5 a4b5 a6b5 c4b5 d6d5 b5a6 e5e4 b4b5 e4e3 b5b6 e3e2	2486	zugzwang knightEndgame	1
-BFc67	8/8/8/p3p1k1/P2pK2p/5P1B/5P2/8 w - - 1 43	e4e5 d4d3 f3f4 g5h6 h3g4 d3d2 g4d1 h4h3	2487	bishopEndgame	1
+BFc67	8/8/8/p3p1k1/P2pK2p/5P1B/5P2/8 w - - 1 43	e4e5 d4d3 f3f4 g5h6 h3g4 d3d2 g4d1 h4h3	2487	bishopEndgame defensiveMove	1
 QPy06	8/6N1/4p3/1knpP2P/5P2/1p6/1K6/8 b - - 0 56	b5c4 g7e6 c5e6 h5h6 e6f8 e5e6 f8e6 h6h7 e6f4 h7h8q	2487	knightEndgame	1
-WeywH	8/8/8/5pK1/4bP1P/4k3/8/8 b - - 2 57	e3f3 h4h5 e4d5 g5f5 d5g8 f5g5 f3e4 f4f5	2487	bishopEndgame	1
+WeywH	8/8/8/5pK1/4bP1P/4k3/8/8 b - - 2 57	e3f3 h4h5 e4d5 g5f5 d5g8 f5g5 f3e4 f4f5	2487	bishopEndgame defensiveMove	1
 hQi5e	8/8/7p/2kB2p1/p1p1K1P1/4b3/P4P2/8 w - - 0 46	f2e3 c4c3 e4d3 c5d5 d3c3 d5e4 c3b4 e4f3	2487	bishopEndgame	1
-CvmZt	8/p7/5n2/2pp1k2/6p1/P1P1K1P1/1P3N2/8 b - - 1 38	f6e4 f2e4 d5e4 b2b4 c5b4 a3b4 f5e5 c3c4	2488	knightEndgame	1
+CvmZt	8/p7/5n2/2pp1k2/6p1/P1P1K1P1/1P3N2/8 b - - 1 38	f6e4 f2e4 d5e4 b2b4 c5b4 a3b4 f5e5 c3c4	2488	knightEndgame defensiveMove	1
 bSDpO	8/1K2b3/2P5/8/8/5k2/6p1/6B1 b - - 3 70	e7h4 c6c7 h4f2 c7c8q f2g1 c8h3 f3f2 b7c6 g1h2 h3h2	2488	bishopEndgame	1
-lZXMV	8/p6p/5p2/P4P2/5KPk/8/8/8 b - - 3 41	h7h5 g4g5 f6g5 f4e3 g5g4 f5f6 g4g3 f6f7 g3g2 e3f2 g2g1q f2g1	2488	pawnEndgame	1
-Qf4R0	8/8/p7/8/P4p2/2K1k3/1p3N2/8 w - - 1 58	f2g4 e3f3 g4e5 f3e4 e5c4 b2b1n c3c2 e4d4	2489	knightEndgame	1
+lZXMV	8/p6p/5p2/P4P2/5KPk/8/8/8 b - - 3 41	h7h5 g4g5 f6g5 f4e3 g5g4 f5f6 g4g3 f6f7 g3g2 e3f2 g2g1q f2g1	2488	pawnEndgame defensiveMove	1
+8come	1rb1kb1r/5p1p/p3pp2/1Np5/4PP2/1PN5/1PP3PP/R4RK1 w k - 1 16	b5c7 e8d7 c7a6 b8b6 f1d1 d7c6 d1d8 c8a6	2489	defensiveMove	1
+Qf4R0	8/8/p7/8/P4p2/2K1k3/1p3N2/8 w - - 1 58	f2g4 e3f3 g4e5 f3e4 e5c4 b2b1n c3c2 e4d4	2489	knightEndgame defensiveMove	1
 SXRhb	8/1p6/p1p2k1p/P1p3p1/3PK1P1/1PP4P/8/8 b - - 0 32	c5d4 c3d4 f6e6 b3b4 e6d6 e4f5 d6d5 f5g6 d5c4 g6h6 c4b4 h6g5	2489	zugzwang pawnEndgame	1
 8zm5R	n7/1K6/8/8/6p1/P3k1N1/8/8 b - - 11 55	e3f2 g3h5 f2e3 a3a4 e3d4 a4a5 d4c4 a5a6	2490	knightEndgame	1
+QeqtY	7r/5P2/2p1r3/Q7/P1p3b1/2Pkp3/8/1R4K1 w - - 1 47	a5g5 g4f3 g5f5 f3e4 f5f1 e3e2 b1d1 d3c3	2490	defensiveMove	1
 AiFXB	8/ppk5/7p/3Pqp2/1PP2p2/P4Q1P/5P1K/8 w - - 1 32	f3d3 f4f3 h2g1 e5g7 g1f1 g7a1 d3d1 a1d1	2491	queenEndgame	1
-xxmO2	2Q5/8/4p3/4q3/1P6/1K4k1/8/8 b - - 1 53	e5e3 c8c3 e3c3 b3c3 g3f4 c3c4 f4e5 c4c5 e5f6 b4b5 f6e7 c5c6	2491	queenEndgame	1
-1vI7e	8/4p3/2B5/K7/4Pkpp/8/2P4P/8 w - - 0 46	c2c4 f4e5 c6d7 e7e6 c4c5 g4g3 c5c6 e5d6 e4e5 d6c7 h2g3 h4g3 a5b5 g3g2	2492	bishopEndgame	1
+xxmO2	2Q5/8/4p3/4q3/1P6/1K4k1/8/8 b - - 1 53	e5e3 c8c3 e3c3 b3c3 g3f4 c3c4 f4e5 c4c5 e5f6 b4b5 f6e7 c5c6	2491	queenEndgame defensiveMove	1
+1vI7e	8/4p3/2B5/K7/4Pkpp/8/2P4P/8 w - - 0 46	c2c4 f4e5 c6d7 e7e6 c4c5 g4g3 c5c6 e5d6 e4e5 d6c7 h2g3 h4g3 a5b5 g3g2	2492	bishopEndgame defensiveMove	1
 ha3EJ	8/5k2/3p1n1p/3N3P/2P1pKP1/8/8/8 w - - 1 64	g4g5 h6g5 f4e3 f6d5 c4d5 f7g7 e3e4 g7h6 e4f3 h6h5	2492	knightEndgame	1
 njydI	8/p7/1p2k1p1/1P4p1/2PK2Pp/5P1P/8/8 w - - 5 50	c4c5 b6c5 d4c5 e6e5 c5c6 e5d4 c6d6 d4c4	2492	zugzwang pawnEndgame	1
 UjouD	8/8/p2k4/P1p5/2K3p1/6P1/5P2/8 w - - 1 47	c4c3 d6d5 c3d3 c5c4 d3e3 d5c5 f2f4 g4f3 e3f3 c5b4	2493	pawnEndgame	1
@@ -336,39 +478,42 @@ MEg8C	8/8/p1p3k1/2B1p1p1/2PpP1b1/K2P4/P1P5/8 w - - 0 43	a3a4 g4d1 a4b3 g5g4 c5e7
 RnX9h	6N1/8/4k1P1/2p1p3/1p6/4K3/8/8 w - - 1 53	e3e4 b4b3 e4d3 e5e4 d3c3 e4e3 g8h6 e3e2	2495	knightEndgame	1
 XzSLn	1Q6/5pk1/p5pp/8/2p2PP1/P6P/1P4K1/4q3 b - - 17 46	g6g5 b8e5 e1e5 f4e5 f7f6 g2f3 f6e5 f3e4 g7f6 e4d5	2495	queenEndgame	1
 c0EEx	8/8/2p3k1/1p1q3p/6p1/2P1Q1P1/PP3P1K/8 w - - 6 50	e3d4 d5d4 c3d4 g6f5 h2g2 f5e4 g2f1 e4d3 f1e1 d3c2 f2f4 g4f3	2495	queenEndgame	1
-kanfk	8/8/5N2/2p1p3/4Pp1P/1k1KnP2/8/8 w - - 3 59	h4h5 c5c4 d3e2 c4c3 f6d7 c3c2 d7c5 b3c3	2495	knightEndgame	1
-6VyqA	8/4k3/7Q/5p2/7P/3qp1P1/8/4K3 w - - 1 47	h6h7 e7d6 h7h6 d6d5 h6f4 d3d2 e1f1 e3e2	2496	queenEndgame	1
-pOE5C	8/p2P4/1pn5/8/5N2/P4K1k/1P4p1/8 b - - 0 40	h3h4 f4g2 h4g5 f3e4 g5f6 e4d5 c6d8 d5d6	2496	knightEndgame	1
+kanfk	8/8/5N2/2p1p3/4Pp1P/1k1KnP2/8/8 w - - 3 59	h4h5 c5c4 d3e2 c4c3 f6d7 c3c2 d7c5 b3c3	2495	knightEndgame defensiveMove	1
+6VyqA	8/4k3/7Q/5p2/7P/3qp1P1/8/4K3 w - - 1 47	h6h7 e7d6 h7h6 d6d5 h6f4 d3d2 e1f1 e3e2	2496	queenEndgame defensiveMove	1
+pOE5C	8/p2P4/1pn5/8/5N2/P4K1k/1P4p1/8 b - - 0 40	h3h4 f4g2 h4g5 f3e4 g5f6 e4d5 c6d8 d5d6	2496	knightEndgame defensiveMove	1
+0dMmo	4Q3/pp3r1k/4P2P/3p1p2/8/2PB4/P2K4/6q1 b - - 4 42	g1f2 d3e2 f2f4 d2d1 f7c7 e6e7 c7e7 e8e7	2497	defensiveMove	1
 YoPWj	8/p1p2k2/P1P2p2/1P3P1p/2K1p3/7P/8/8 w - - 0 49	c4d5 e4e3 b5b6 a7b6 a6a7 e3e2 a7a8q e2e1q	2497	pawnEndgame	1
 iqOvr	8/8/4k3/4P2p/5K2/r4PP1/p7/R7 w - - 1 60	g3g4 h5h4 g4g5 a3a4 f4e3 e6e5 f3f4 e5f5	2497	zugzwang	1
 mAAUH	8/8/8/P7/5k1p/6p1/1P6/5K2 w - - 0 55	f1g2 f4g4 a5a6 h4h3 g2g1 g4f3 a6a7 h3h2 g1h1 g3g2 h1h2 f3f2 h2h3 g2g1q	2497	pawnEndgame	1
 BT1al	8/2b5/K1Bp1k2/p2PpPp1/Ppp1P1P1/1P6/6P1/8 w - - 0 64	b3c4 b4b3 a6b7 c7d8 c6b5 b3b2 c4c5 b2b1q	2498	bishopEndgame	1
-BoSAz	8/1B6/1p6/pPp1K3/P7/6k1/7p/8 w - - 0 56	b7e4 g3f2 e5d5 f2e3 e4g2 e3d3 d5c6 c5c4	2498	bishopEndgame	1
+BoSAz	8/1B6/1p6/pPp1K3/P7/6k1/7p/8 w - - 0 56	b7e4 g3f2 e5d5 f2e3 e4g2 e3d3 d5c6 c5c4	2498	bishopEndgame defensiveMove	1
 VEhqA	8/8/8/5kp1/5p2/5K1P/5P2/8 w - - 4 59	f3g2 f5e4 g2f1 e4f3 f1g1 f3e2 g1g2 e2e1 g2f3 e1f1 h3h4 g5h4 f3f4 f1g2	2498	zugzwang pawnEndgame	1
 df2li	8/8/3kpp2/1p1p2p1/pP1PP1P1/P3KP2/8/8 w - - 3 43	f3f4 g5f4 e3f4 d5e4 f4e4 f6f5 e4d3 f5g4	2498	pawnEndgame	1
 gmNlY	1Q6/8/6p1/pP6/1q5P/3K4/5k2/8 b - - 3 45	a5a4 b8h2 f2f3 h2e2 f3f4 e2d2 b4d2 d3d2	2498	queenEndgame	1
 mhdi3	8/8/2p5/2k3K1/6P1/7p/7P/8 b - - 0 44	c5d4 g5f5 c6c5 g4g5 c5c4 g5g6 c4c3 g6g7 c3c2 g7g8q c2c1q g8d8	2498	pawnEndgame	1
 oyBo0	7k/8/4p1QP/p2p4/8/4q3/PP4K1/8 b - - 7 45	e3e4 g6e4 d5e4 b2b3 h8h7 a2a3 h7h6 b3b4 a5b4 a3b4 h6g5 b4b5 g5f4 b5b6	2498	queenEndgame	1
-MSXjd	8/p6p/4kp2/3N4/2P1K3/1P5P/P1n5/8 w - - 5 43	c4c5 f6f5 e4d3 e6d5 d3c2 d5c5 h3h4 c5d4	2499	knightEndgame	1
+90ryS	8/8/3n3R/3kp1PP/7K/3b4/8/8 w - - 4 60	h6d6 d5d6 g5g6 d6e7 h4g5 e7f8 h5h6 f8g8	2499	defensiveMove	1
+MSXjd	8/p6p/4kp2/3N4/2P1K3/1P5P/P1n5/8 w - - 5 43	c4c5 f6f5 e4d3 e6d5 d3c2 d5c5 h3h4 c5d4	2499	knightEndgame defensiveMove	1
 RGUTB	2b5/5p2/pk2p1p1/2p1P2p/5P1P/1P2K1P1/4B3/8 b - - 1 35	b6a5 e2h5 g6h5 g3g4 a5b4 g4h5 c5c4 b3c4	2499	bishopEndgame	1
-XEgTt	1k6/5p2/p1b5/P1P2p2/2Bp1P2/4p1Pp/1P5P/6K1 w - - 0 36	c4a6 c6e4 g1f1 d4d3 f1e1 d3d2 e1d1 e4d5	2499	bishopEndgame	1
+XEgTt	1k6/5p2/p1b5/P1P2p2/2Bp1P2/4p1Pp/1P5P/6K1 w - - 0 36	c4a6 c6e4 g1f1 d4d3 f1e1 d3d2 e1d1 e4d5	2499	bishopEndgame defensiveMove	1
 a6CKq	8/8/8/3k2b1/P2p2P1/1P2p3/4K3/4B3 w - - 2 41	a4a5 d5e4 a5a6 d4d3 e2f1 e4f3 a6a7 e3e2 f1g1 g5e3 g1h2 e3a7	2499	bishopEndgame	1
-wXCW9	8/3k1N2/8/p3P3/5K2/1n6/8/8 w - - 0 51	f4f5 a5a4 e5e6 d7e7 f7e5 b3d4 f5e4 a4a3 e4d4 a3a2	2499	knightEndgame	1
+wXCW9	8/3k1N2/8/p3P3/5K2/1n6/8/8 w - - 0 51	f4f5 a5a4 e5e6 d7e7 f7e5 b3d4 f5e4 a4a3 e4d4 a3a2	2499	knightEndgame defensiveMove	1
 yDA9t	8/4B2p/2k1p3/2P1p3/pP2K1p1/P5P1/7P/2b5 b - - 5 40	c1a3 b4b5 c6d7 b5b6 a3b2 b6b7 d7c7 c5c6	2499	bishopEndgame	1
 wTOYP	8/5k2/8/4p1pp/p3p3/K3P2P/5P2/4B3 w - - 0 39	a3a4 h5h4 e1a5 g5g4 a5c7 f7e6 h3g4 h4h3	2500	bishopEndgame	1
 8Z1Ud	8/8/4k1p1/5p1p/5K1P/6P1/5P2/8 b - - 3 49	e6f7 f4g5 f7g7 f2f3 g7f7 g5h6 f5f4 g3f4 f7f6 h6h7	2502	zugzwang pawnEndgame	1
 D7wyw	8/8/8/8/7p/4NKp1/7k/8 w - - 0 52	e3g2 h4h3 g2e3 h2g1 f3g3 h3h2 g3f4 h2h1q	2502	knightEndgame	1
 OSxUw	8/4p3/pk1p1p2/3P1Pp1/pPK1P1Pp/P6P/8/8 b - - 3 44	a6a5 c4c3 b6b5 b4a5 b5a5 c3c4 a5a6 c4b4 a6b6 b4a4	2502	zugzwang pawnEndgame	1
-V6n7C	8/8/p3p3/1pK5/1P2k1p1/P7/5PP1/8 w - - 0 44	c5b6 g4g3 f2g3 e4d5 g3g4 e6e5 b6a6 e5e4	2502	pawnEndgame	1
+V6n7C	8/8/p3p3/1pK5/1P2k1p1/P7/5PP1/8 w - - 0 44	c5b6 g4g3 f2g3 e4d5 g3g4 e6e5 b6a6 e5e4	2502	pawnEndgame defensiveMove	1
 XRYpl	8/8/2Q2kpp/8/p1P5/5PK1/1q5P/8 b - - 3 53	f6g5 h2h4 g5f5 c6c8 f5e5 c8h8 e5e6 h8b2	2502	queenEndgame	1
 56NJF	8/1p6/3k4/p2p1Bp1/2bP2P1/P1P5/2K5/8 w - - 0 40	f5d3 c4d3 c2d3 d6c6 c3c4 d5c4 d3c4 b7b5	2503	bishopEndgame	1
 AmiU0	8/5Kp1/5p1p/5P1P/4kP2/8/8/8 b - - 20 68	e4f5 f7g7 f5f4 g7h6 f6f5 h6g6 f4e4 h5h6 f5f4 h6h7 f4f3 h7h8q	2503	pawnEndgame	1
+V04RS	8/5pk1/1P2p1p1/4R1P1/5n2/7p/5K2/8 b - - 0 42	h3h2 e5e1 f4d3 f2g2 d3e1 g2h1 e1f3 b6b7	2503	defensiveMove	1
 YkBvi	8/8/3q1p2/1Q5P/1p4k1/8/8/4K3 b - - 0 55	d6e5 b5e5 f6e5 h5h6 b4b3 e1d1 b3b2 d1c2 b2b1q c2b1	2503	queenEndgame	1
 cKoTr	8/1pp5/p2p4/P2P4/1PP1k3/2K5/8/8 b - - 0 35	c7c6 d5c6 b7c6 b4b5 c6b5 c4b5 e4d5 c3b4 a6b5 b4b5	2503	zugzwang pawnEndgame	1
 n0ZDB	8/7p/3p4/p1pPk3/2P1Pp2/1P3K2/P5P1/8 w - - 0 34	a2a3 h7h6 a3a4 h6h5 g2g3 f4g3 f3g3 e5e4	2503	zugzwang pawnEndgame	1
-0HsOs	5Q2/p7/8/K2q2p1/1P6/4k3/P7/8 w - - 1 42	f8c5 e3e4 a5a6 d5c5 b4c5 e4d5 a6b5 g5g4 c5c6 d5d6	2504	queenEndgame	1
+0HsOs	5Q2/p7/8/K2q2p1/1P6/4k3/P7/8 w - - 1 42	f8c5 e3e4 a5a6 d5c5 b4c5 e4d5 a6b5 g5g4 c5c6 d5d6	2504	queenEndgame defensiveMove	1
 0T8cs	8/1p6/p2Pk1K1/n1P2p2/7P/8/8/8 b - - 1 45	a5b3 h4h5 f5f4 h5h6 f4f3 h6h7 f3f2 h7h8q f2f1q h8e8 e6d5 d6d7	2505	knightEndgame	1
-OWIDk	8/5pp1/4k3/4P3/8/6K1/5P2/8 w - - 1 45	f2f4 e6f5 g3f3 g7g6 f3e3 g6g5 f4g5 f5e5 g5g6 f7g6 e3f3 e5f5 f3g3 f5g5	2505	zugzwang pawnEndgame	1
+OWIDk	8/5pp1/4k3/4P3/8/6K1/5P2/8 w - - 1 45	f2f4 e6f5 g3f3 g7g6 f3e3 g6g5 f4g5 f5e5 g5g6 f7g6 e3f3 e5f5 f3g3 f5g5	2505	zugzwang pawnEndgame defensiveMove	1
 owqmR	8/5k2/4pP2/4P2P/3pbKP1/8/8/8 b - - 2 61	e4h7 g4g5 h7f5 g5g6 f7e8 f4g5 d4d3 h5h6 d3d2 h6h7 d2d1q h7h8q	2505	bishopEndgame	1
 4YgGA	8/8/1p2pk1p/2p5/P2qpPp1/2Q3P1/1P2K2P/8 b - - 0 38	f6f5 c3d4 c5d4 b2b4 e4e3 e2d3 e6e5 a4a5	2506	queenEndgame	1
 87Ll8	8/5p2/8/4k1p1/7p/3K1PPP/8/8 w - - 0 58	g3h4 g5h4 d3e3 f7f6 f3f4 e5d5 f4f5 d5e5	2506	zugzwang pawnEndgame	1
@@ -377,8 +522,8 @@ ZjiLG	8/1p6/3k4/p5p1/2PK2P1/8/P7/8 b - - 0 36	b7b6 d4e4 d6e6 a2a4 e6d6 e4f5 d6c5
 iJldw	8/8/7p/pB2k1p1/2p1p3/PP2K1P1/7P/5b2 w - - 0 49	b5c4 f1c4 b3c4 g5g4 c4c5 e5d5 c5c6 d5c6	2506	zugzwang bishopEndgame	1
 0vbuh	8/1p3k2/p1pr4/P5pp/1PPPR3/4K3/7P/8 b - - 1 39	d6e6 e4e6 f7e6 e3e4 e6f6 d4d5 c6d5 c4d5 h5h4 h2h3 g5g4 h3g4 h4h3 e4f3 h3h2 f3g2 h2h1q g2h1	2507	zugzwang	1
 lZdKg	8/8/5kpR/5p2/5P2/6P1/2r3K1/8 w - - 3 71	g2h3 f6g7 h6h4 c2f2 g3g4 f2f3 h3g2 f3f4 h4h2 f4g4	2507	zugzwang	1
-rX3rt	8/6kp/p5p1/1p1Q4/8/P3P3/KPq4P/8 w - - 4 44	h2h4 c2c4 d5c4 b5c4 b2b4 c4b3 a2b3 h7h5	2507	queenEndgame	1
-2tUCX	8/2k5/PP6/2K5/2P5/8/4b3/8 b - - 0 46	c7c8 c5c6 e2f3 c6d6 c8b8 c4c5 f3e2 a6a7 b8a8 c5c6 e2b5 b6b7 a8a7 d6c7	2508	bishopEndgame	1
+rX3rt	8/6kp/p5p1/1p1Q4/8/P3P3/KPq4P/8 w - - 4 44	h2h4 c2c4 d5c4 b5c4 b2b4 c4b3 a2b3 h7h5	2507	queenEndgame defensiveMove	1
+2tUCX	8/2k5/PP6/2K5/2P5/8/4b3/8 b - - 0 46	c7c8 c5c6 e2f3 c6d6 c8b8 c4c5 f3e2 a6a7 b8a8 c5c6 e2b5 b6b7 a8a7 d6c7	2508	bishopEndgame defensiveMove	1
 HX4lP	8/4k3/p2p4/2p4p/P1P1P2P/6K1/8/8 b - - 1 47	e7e6 g3f4 a6a5 f4g5 e6e5 g5h5 e5e4 h5g4 d6d5 c4d5 c5c4 d5d6 c4c3 d6d7 c3c2 d7d8q	2508	pawnEndgame	1
 WdJ75	8/8/8/p1p5/8/1Pk5/P7/4K3 w - - 2 57	e1d1 c3b2 d1d2 a5a4 b3a4 c5c4 a4a5 c4c3	2508	pawnEndgame	1
 aiUOO	2q5/5p1k/1p4p1/1K5p/P1p5/1P4P1/2Q5/8 b - - 3 45	c8f5 c2f5 g6f5 b5c4 f5f4 c4d3 f4g3 d3e2 h7g7 b3b4 g7f6 a4a5 f6e5 a5a6	2508	queenEndgame	1
@@ -386,65 +531,68 @@ cgUVa	8/8/p3k2p/1p3pp1/1P1K4/P3P1PP/8/8 w - - 3 33	h3h4 g5h4 g3h4 h6h5 d4c5 e6e5
 mWAGW	8/6p1/5pkp/Qp6/2q3P1/P4P2/6PK/8 w - - 1 43	a5b4 c4b4 a3b4 g6f7 h2g3 f7e6 g3f4 e6d5 f4f5 d5c4	2508	queenEndgame	1
 GZGqL	8/8/8/3p1K2/8/3kp2P/6P1/3B4 w - - 1 50	f5f4 d3d2 h3h4 d5d4 h4h5 d2d1 h5h6 e3e2	2509	bishopEndgame	1
 OcbJo	8/2k5/8/1KP1pppp/8/8/5PPP/8 b - - 0 45	e5e4 b5c4 c7c6 c4d4 g5g4 g2g3 c6b5 d4d5	2509	zugzwang pawnEndgame	1
-vPxUg	8/4k3/p7/2p2Q1K/4PP2/2q5/P6P/8 w - - 3 41	f5g6 c3h3 h5g5 h3g2 g5f5 g2g6 f5g6 e7f8	2509	queenEndgame	1
+vPxUg	8/4k3/p7/2p2Q1K/4PP2/2q5/P6P/8 w - - 3 41	f5g6 c3h3 h5g5 h3g2 g5f5 g2g6 f5g6 e7f8	2509	queenEndgame defensiveMove	1
 6xIBv	6k1/p5pp/2p5/1p1p1p2/1P1P4/P3K2P/2P2PP1/8 b - - 1 26	g7g5 f2f4 h7h6 f4g5 h6g5 h3h4 g5h4 e3f4	2510	pawnEndgame	1
 lcNAn	8/3k3p/4q3/3p2p1/1P4Q1/7P/6PK/8 w - - 2 43	g4g3 e6d6 g3d6 d7d6 h2g3 d6c6 g3f2 c6b5 f2e3 b5c4	2510	queenEndgame	1
-zVeLf	8/p7/8/1P6/1b4k1/8/P2NK3/8 b - - 0 36	b4d2 e2d2 g4f5 d2c3 f5e6 c3b4 e6d6 b4a5 d6c7 a5a6 c7b8 a2a3 b8a8 a3a4 a8b8 a4a5 b8a8 b5b6 a7b6 a5b6 a8b8 b6b7 b8c7 a6a7	2510	zugzwang	1
-5zTOa	8/4k3/3p3p/2pB1p1P/3b1P2/3K4/P7/8 b - - 4 44	e7f6 a2a4 d4f2 d3c4 f2e1 c4b5 f6e7 a4a5	2511	bishopEndgame	1
+zVeLf	8/p7/8/1P6/1b4k1/8/P2NK3/8 b - - 0 36	b4d2 e2d2 g4f5 d2c3 f5e6 c3b4 e6d6 b4a5 d6c7 a5a6 c7b8 a2a3 b8a8 a3a4 a8b8 a4a5 b8a8 b5b6 a7b6 a5b6 a8b8 b6b7 b8c7 a6a7	2510	zugzwang defensiveMove	1
+5zTOa	8/4k3/3p3p/2pB1p1P/3b1P2/3K4/P7/8 b - - 4 44	e7f6 a2a4 d4f2 d3c4 f2e1 c4b5 f6e7 a4a5	2511	bishopEndgame defensiveMove	1
 Qxr0E	8/8/p3k3/2p3p1/1pP1P1Pp/1P3K2/P4P2/8 w - - 0 35	f3e3 h4h3 e3f3 e6e5 f3g3 e5e4 f2f3 e4e3	2511	pawnEndgame	1
 b2aMj	8/8/5p1p/2k2KpP/5PP1/p1b1P3/B7/8 b - - 5 38	c3d2 f4g5 f6g5 e3e4 d2b4 e4e5 c5d4 e5e6	2511	bishopEndgame	1
 d7pET	8/1pp2b2/p1k1p3/4P1p1/1P4P1/P1PBPK2/8/8 w - - 3 36	f3e4 f7g6 e4d4 g6d3 d4d3 c6b5 d3c2 b5c4	2511	bishopEndgame	1
-l5Xdv	8/5p1p/2kp4/8/3KPP2/6P1/8/8 b - - 1 52	h7h6 e4e5 c6d7 d4d5 d6e5 d5e5 d7e7 e5f5	2511	pawnEndgame	1
+l5Xdv	8/5p1p/2kp4/8/3KPP2/6P1/8/8 b - - 1 52	h7h6 e4e5 c6d7 d4d5 d6e5 d5e5 d7e7 e5f5	2511	pawnEndgame defensiveMove	1
 r3ZwS	8/2Q3pk/8/7p/5K2/6PP/8/5q2 w - - 11 55	f4g5 f1f6 g5h5 f6f5 h5h4 h7h6 c7b6 g7g6 g3g4 f5e5 b6e6 e5e6	2511	queenEndgame	1
 uHoXl	1B6/5k1p/1p3p2/p2P1PpP/3b4/P5K1/6P1/8 b - - 0 38	d4e5 b8e5 f6e5 a3a4 b6b5 a4b5 a5a4 b5b6	2511	bishopEndgame	1
 5N6kf	6k1/pp4pp/2p5/2P1PK2/1P6/P2Q3P/5q2/8 w - - 2 48	f5e6 f2f7 e6d6 g8f8 e5e6 f7e7 d6e5 e7f6	2512	queenEndgame	1
-EQrpw	8/1p3p1p/p2p4/1k1P4/4P3/1P1K4/6PP/8 b - - 4 31	b5b4 e4e5 b4c5 e5e6 f7e6 d5e6 c5c6 d3e4	2512	pawnEndgame	1
-06rFK	5k2/8/3KP3/5P2/8/5n2/5P2/8 b - - 7 52	f8e8 f5f6 e8f8 f6f7 f3h4 e6e7 f8f7 d6d7	2513	zugzwang knightEndgame	1
-HbwDh	8/8/p6P/4n3/3pN1P1/1kp5/5P2/2K5 w - - 1 50	h6h7 e5d3 c1d1 c3c2 d1e2 d3f4 e2f3 f4g6	2513	knightEndgame	1
+EQrpw	8/1p3p1p/p2p4/1k1P4/4P3/1P1K4/6PP/8 b - - 4 31	b5b4 e4e5 b4c5 e5e6 f7e6 d5e6 c5c6 d3e4	2512	pawnEndgame defensiveMove	1
+06rFK	5k2/8/3KP3/5P2/8/5n2/5P2/8 b - - 7 52	f8e8 f5f6 e8f8 f6f7 f3h4 e6e7 f8f7 d6d7	2513	zugzwang knightEndgame defensiveMove	1
+HbwDh	8/8/p6P/4n3/3pN1P1/1kp5/5P2/2K5 w - - 1 50	h6h7 e5d3 c1d1 c3c2 d1e2 d3f4 e2f3 f4g6	2513	knightEndgame defensiveMove	1
 e8uWf	8/3k1p2/2n2P2/3pPN2/p1nP1N2/1p6/1P6/2K5 b - - 3 40	c6b4 e5e6 f7e6 f6f7 b4a2 c1d1 a4a3 f7f8q	2513	knightEndgame	1
 3wfdc	8/5p2/2p1k1pp/p1p1P3/P1P1KP1P/1P6/8/8 w - - 3 39	e4f3 e6f5 f3g3 g6g5 f4g5 h6g5 h4h5 f5e5 h5h6 e5f6 h6h7 f6g7	2514	pawnEndgame	1
 WMRcq	8/5B2/8/p1pp3K/2k1pp2/2P5/P1P3PP/8 w - - 0 31	h5g5 f4f3 g2f3 e4e3 f7g6 c4c3 g6d3 c5c4 d3f1 c3c2	2514	bishopEndgame	1
 2k69s	3q4/8/6pk/7p/5PP1/5Q2/6K1/8 b - - 0 59	d8h4 g4g5 h6g7 f3c3 g7f8 c3f6 f8e8 f6g6	2515	queenEndgame	1
-JDt3L	8/5k2/K7/1P6/8/8/Pn6/8 b - - 0 50	f7e7 b5b6 b2d3 b6b7 d3c5 a6b6 c5d7 b6c7	2515	knightEndgame	1
-ZaUgh	8/8/2P2k2/3Pn2p/3K2p1/6P1/7P/8 b - - 0 59	e5f3 d4c5 f6e7 d5d6 e7d8 c5b6 d8c8 d6d7	2515	knightEndgame	1
+JDt3L	8/5k2/K7/1P6/8/8/Pn6/8 b - - 0 50	f7e7 b5b6 b2d3 b6b7 d3c5 a6b6 c5d7 b6c7	2515	knightEndgame defensiveMove	1
+ZaUgh	8/8/2P2k2/3Pn2p/3K2p1/6P1/7P/8 b - - 0 59	e5f3 d4c5 f6e7 d5d6 e7d8 c5b6 d8c8 d6d7	2515	knightEndgame defensiveMove	1
 4Ueq5	8/8/8/1p1k1ppp/3P2P1/1P2KP1P/8/8 b - - 0 48	h5g4 f3g4 f5f4 e3f3 d5d4 h3h4 g5h4 f3f4	2516	pawnEndgame	1
 vvvll	8/8/ppp1p3/2p5/2Pk4/1P4KP/P7/8 b - - 0 41	e6e5 g3f2 b6b5 h3h4 d4d3 f2e1 b5c4 b3c4	2516	pawnEndgame	1
-6ur2M	8/2K5/6p1/3kBb1p/5P1P/8/8/8 w - - 20 70	c7d8 g6g5 h4g5 h5h4 d8e7 h4h3 g5g6 h3h2 g6g7 f5h7	2517	bishopEndgame	1
-volVx	6k1/6p1/8/2p3p1/2q2pP1/5P2/2P1Q2P/5K2 b - - 0 38	c4e2 f1e2 g8f7 e2d3 f7e6 d3c4 e6d6 c4b5 d6d5 c2c3 g7g6 h2h3	2517	zugzwang	1
+6ur2M	8/2K5/6p1/3kBb1p/5P1P/8/8/8 w - - 20 70	c7d8 g6g5 h4g5 h5h4 d8e7 h4h3 g5g6 h3h2 g6g7 f5h7	2517	bishopEndgame defensiveMove	1
+volVx	6k1/6p1/8/2p3p1/2q2pP1/5P2/2P1Q2P/5K2 b - - 0 38	c4e2 f1e2 g8f7 e2d3 f7e6 d3c4 e6d6 c4b5 d6d5 c2c3 g7g6 h2h3	2517	zugzwang defensiveMove	1
 CSip0	8/3b4/PP1kp3/K5pp/5p2/5P2/6PP/8 b - - 2 54	d7c8 b6b7 c8b7 a6b7 d6c7 a5a6 c7b8 a6b6 e6e5 b6c6 g5g4 c6d5	2518	bishopEndgame	1
-0nLNQ	8/8/8/8/1p1K4/pk1N4/8/8 w - - 0 47	d4c5 a3a2 d3c1 b3c2 c1a2 b4b3 a2b4 c2d2 c5d4 b3b2 b4d5 b2b1q	2519	knightEndgame	1
-OeLXG	8/8/8/8/5k1N/4pp2/8/5K2 w - - 0 62	h4g6 f4g3 f1e1 e3e2 g6e5 f3f2 e1e2 g3g2 e5d3 f2f1q	2519	zugzwang knightEndgame	1
-sC8BF	8/8/8/5p1p/4k3/1R1r2P1/8/6K1 w - - 4 55	b3d3 e4d3 g1f2 d3d2 f2f3 d2e1 f3g2 e1e2	2519	zugzwang	1
-2inXy	8/8/1pp5/3k1pp1/PP6/2P2K2/6P1/8 w - - 1 34	a4a5 b6a5 b4a5 c6c5 f3e3 d5c6 a5a6 c6b6 e3d3 b6a6 d3c4 a6b6	2520	pawnEndgame	1
+0nLNQ	8/8/8/8/1p1K4/pk1N4/8/8 w - - 0 47	d4c5 a3a2 d3c1 b3c2 c1a2 b4b3 a2b4 c2d2 c5d4 b3b2 b4d5 b2b1q	2519	knightEndgame defensiveMove	1
+OeLXG	8/8/8/8/5k1N/4pp2/8/5K2 w - - 0 62	h4g6 f4g3 f1e1 e3e2 g6e5 f3f2 e1e2 g3g2 e5d3 f2f1q	2519	zugzwang knightEndgame defensiveMove	1
+sC8BF	8/8/8/5p1p/4k3/1R1r2P1/8/6K1 w - - 4 55	b3d3 e4d3 g1f2 d3d2 f2f3 d2e1 f3g2 e1e2	2519	zugzwang defensiveMove	1
+2inXy	8/8/1pp5/3k1pp1/PP6/2P2K2/6P1/8 w - - 1 34	a4a5 b6a5 b4a5 c6c5 f3e3 d5c6 a5a6 c6b6 e3d3 b6a6 d3c4 a6b6	2520	pawnEndgame defensiveMove	1
 E6QfW	8/5p2/1k2pP2/1P1pP1p1/p2Kn1Pp/P2B3P/8/8 b - - 14 48	e4f2 d3g6 f2h3 g6f7 h3f4 f7h5 h4h3 f6f7 h3h2 f7f8q	2520	superGM	1
 Ozzfl	3k4/3P1p2/2K3p1/2N1P1P1/5P2/8/8/3r4 b - - 0 48	d1c1 f4f5 g6f5 e5e6 c1d1 e6f7 d8e7 g5g6	2520	superGM	1
 Un4pc	3B4/5p2/8/p7/k5KP/2b2P2/8/8 w - - 0 45	h4h5 a4b3 g4f5 a5a4 d8e7 a4a3 e7a3 b3a3	2520	bishopEndgame	1
 rghMn	8/p1k2p2/2p5/Pp2p3/1P2Pp1p/5P1P/2PK2P1/8 w - b6 0 28	a5b6 c7b6 d2c3 c6c5 b4b5 b6b5 c3b3 c5c4 b3b2 c4c3	2520	superGM pawnEndgame	1
-I6ATC	8/6p1/4kp1p/6RP/4PKP1/8/8/8 b - - 0 92	f6g5 f4e3 e6e5 e3d3 e5f4 d3d4 f4g4 e4e5	2521	pawnEndgame	1
+7LauB	5r1k/2p2p2/prnp2p1/2p1qPPB/2P1N3/8/PPQ5/1K5R b - - 0 32	g6h5 h1h5 h8g7 f5f6 g7g8 e4c3 e5e1 c3d1 b6b2 b1b2 f8b8 b2c1	2521	defensiveMove	1
+I6ATC	8/6p1/4kp1p/6RP/4PKP1/8/8/8 b - - 0 92	f6g5 f4e3 e6e5 e3d3 e5f4 d3d4 f4g4 e4e5	2521	pawnEndgame defensiveMove	1
 NPfLP	8/7p/8/3pkp2/5P2/4K1PP/8/8 b - - 0 62	e5e6 e3d4 e6d6 g3g4 f5g4 h3g4 d6e6 d4c5	2521	zugzwang pawnEndgame	1
-sPhQY	8/5pk1/8/5K1P/6p1/6P1/8/8 b - - 0 51	g7h6 f5g4 f7f6 g4f4 h6h5 f4f5 h5h6 f5f6 h6h5 f6f5	2521	zugzwang pawnEndgame	1
+sPhQY	8/5pk1/8/5K1P/6p1/6P1/8/8 b - - 0 51	g7h6 f5g4 f7f6 g4f4 h6h5 f4f5 h5h6 f5f6 h6h5 f6f5	2521	zugzwang pawnEndgame defensiveMove	1
 66taj	8/3q4/k1pp2p1/1pPP4/pK1Q2P1/P1P4P/8/8 w - - 0 37	d5c6 d7c7 c5d6 c7a5 b4c5 b5b4 c5c4 a5b5	2522	queenEndgame	1
 L4xUr	8/8/6K1/2p5/1pk2P2/p1b5/P1PB4/8 w - - 3 51	d2e3 c4d5 e3c1 c5c4 f4f5 b4b3 a2b3 a3a2	2522	bishopEndgame	1
+NeWpp	8/8/4k3/pp3p2/8/P5P1/1bN3KP/8 b - - 1 46	b2a3 c2a3 b5b4 a3c2 e6d5 h2h4 b4b3 c2a3	2522	defensiveMove	1
 qYy8k	8/6N1/pp6/8/2P3k1/1P2K2p/5P2/8 w - - 0 45	g7f5 g4f5 e3f3 a6a5 f3g3 f5e4 g3h3 e4f3 h3h4 f3f2	2522	zugzwang	1
+EqkN0	8/p7/8/2PK4/7k/b7/P7/8 b - - 0 47	a3c5 d5c5 h4g4 c5b5 g4f5 b5a6 f5e4 a6a7 e4d5 a7b6	2523	defensiveMove	1
 PwPsV	8/p5p1/3k2p1/1P2p1Pp/2P1K3/3P4/8/8 b - - 2 36	d6e6 c4c5 h5h4 e4f3 e6d5 c5c6 d5d6 f3g4 d6c7 g4h4	2523	zugzwang pawnEndgame	1
 bvEha	8/8/8/5p2/p7/P1P3k1/1P2K3/8 w - - 5 52	e2f1 g3f3 f1e1 f3g2 e1e2 f5f4 c3c4 f4f3	2523	zugzwang pawnEndgame	1
 fIDlv	8/8/1pp5/5K2/2P5/kP6/P7/8 w - - 3 38	f5e5 c6c5 b3b4 c5b4 c4c5 b6c5 e5d5 a3a2	2523	pawnEndgame	1
-tAT7q	8/8/8/7p/4pkpN/3p4/3K1P1P/8 w - - 10 63	h4g6 f4f3 d2e1 d3d2 e1d2 f3f2 g6f4 e4e3 d2d3 h5h4	2523	zugzwang knightEndgame	1
-bd14D	3k4/8/p1p5/6p1/5p2/1P2p3/P3K1PP/8 b - - 1 42	g5g4 g2g3 f4f3 e2e3 d8e7 h2h3 g4h3 e3f3 e7f6 f3f2	2524	pawnEndgame	1
+tAT7q	8/8/8/7p/4pkpN/3p4/3K1P1P/8 w - - 10 63	h4g6 f4f3 d2e1 d3d2 e1d2 f3f2 g6f4 e4e3 d2d3 h5h4	2523	zugzwang knightEndgame defensiveMove	1
+bd14D	3k4/8/p1p5/6p1/5p2/1P2p3/P3K1PP/8 b - - 1 42	g5g4 g2g3 f4f3 e2e3 d8e7 h2h3 g4h3 e3f3 e7f6 f3f2	2524	pawnEndgame defensiveMove	1
 louks	8/1p6/p3p1p1/4P2p/2k1KP1P/P5P1/1P6/8 w - - 1 38	g3g4 h5g4 b2b3 c4c5 b3b4 c5c4 h4h5 g6h5 f4f5 e6f5	2524	zugzwang pawnEndgame	1
 yjPDB	8/8/k1q5/p1p2K2/5P1P/8/4Q3/8 b - - 10 55	c6b5 e2b5 a6b5 h4h5 c5c4 f5e4 c4c3 e4d3 b5b4 h5h6 b4b3 h6h7 c3c2 d3d2 c2c1q d2c1	2524	queenEndgame	1
 8yxjK	8/7p/2P1k3/2Kp4/p1b2p1P/P4p2/1P3B2/8 b - - 1 40	h7h5 c5b6 d5d4 c6c7 e6d7 b6b7 c4a6 b7a6 d7c7 f2d4	2525	bishopEndgame	1
 JdTs7	2N5/pp6/7p/2P5/3P1pp1/7k/P4K1P/8 w - - 0 43	c8d6 h3h2 d6f7 g4g3 f2e2 f4f3 e2f3 g3g2	2525	knightEndgame	1
-TDZcz	8/4n3/3K4/6pk/1P6/P6P/8/8 b - - 3 57	e7f5 d6c5 h5h4 b4b5 h4h3 b5b6 g5g4 b6b7 g4g3 b7b8q	2525	knightEndgame	1
-efEQF	8/8/6pk/6qp/8/6P1/6K1/2Q5 w - - 15 70	c1g5 h6g5 g2h3 g5f6 g3g4 f6g5 g4h5 g5h5 h3g3 h5g5	2525	zugzwang	1
+TDZcz	8/4n3/3K4/6pk/1P6/P6P/8/8 b - - 3 57	e7f5 d6c5 h5h4 b4b5 h4h3 b5b6 g5g4 b6b7 g4g3 b7b8q	2525	knightEndgame defensiveMove	1
+efEQF	8/8/6pk/6qp/8/6P1/6K1/2Q5 w - - 15 70	c1g5 h6g5 g2h3 g5f6 g3g4 f6g5 g4h5 g5h5 h3g3 h5g5	2525	zugzwang defensiveMove	1
 lQUou	5k2/5P2/1n2p1p1/3pN1p1/pKpP4/2P2PP1/2P4P/8 w - - 1 44	b4c5 a4a3 c5d6 a3a2 d6e6 f8g7 e5g6 b6d7 e6d7 g7f7	2525	knightEndgame	1
 4wsJO	8/8/p1k1p3/2P1P1pp/P1PK1p2/8/6PP/8 w - - 1 32	h2h3 g5g4 h3g4 h5g4 a4a5 f4f3 g2f3 g4f3	2526	pawnEndgame	1
 BlKvy	8/8/8/2N5/2pp4/8/1k1K4/8 w - - 6 79	c5e4 c4c3 d2e2 d4d3 e2d3 c3c2 e4d2 c2c1q	2526	knightEndgame	1
 wOlKI	8/8/7k/6p1/2pPK3/2P5/8/8 b - - 1 50	h6h5 e4f5 g5g4 f5f4 h5h4 d4d5 h4h3 d5d6 g4g3 d6d7	2526	zugzwang pawnEndgame	1
-dB24s	2b5/8/3K4/p1P5/P4p2/1P1k1p2/5B2/8 w - - 1 46	d6e5 d3e2 f2h4 f3f2 h4f2 e2f2 e5f4 f2e2	2527	bishopEndgame	1
+dB24s	2b5/8/3K4/p1P5/P4p2/1P1k1p2/5B2/8 w - - 1 46	d6e5 d3e2 f2h4 f3f2 h4f2 e2f2 e5f4 f2e2	2527	bishopEndgame defensiveMove	1
 348Yy	8/1N6/1p1Pk3/p1p1pn1p/P1P1Kp2/1P5P/6P1/8 b - - 2 41	f5d6 b7d6 e6d6 e4f5 h5h4 f5g4 d6e6 g4g5 f4f3 g2f3	2528	zugzwang knightEndgame	1
-9IoVn	5k2/8/4p3/p3q1K1/Q5PP/5P2/8/8 w - - 0 63	g5h6 e5f6 h6h5 f8g7 a4d7 f6f7 d7f7 g7f7 h5h6 f7g8	2528	queenEndgame	1
-u9tks	8/7p/6p1/6P1/1pn2P1P/2kN4/4K3/8 w - - 0 39	d3b4 c3b4 f4f5 g6f5 e2f3 b4c5 f3f4 c4d6	2528	knightEndgame	1
+9IoVn	5k2/8/4p3/p3q1K1/Q5PP/5P2/8/8 w - - 0 63	g5h6 e5f6 h6h5 f8g7 a4d7 f6f7 d7f7 g7f7 h5h6 f7g8	2528	queenEndgame defensiveMove	1
+u9tks	8/7p/6p1/6P1/1pn2P1P/2kN4/4K3/8 w - - 0 39	d3b4 c3b4 f4f5 g6f5 e2f3 b4c5 f3f4 c4d6	2528	knightEndgame defensiveMove	1
 8HAVe	8/8/8/p4p2/P4q1k/1P6/4QK2/8 w - - 0 54	e2f3 h4g5 f3f4 g5f4 b3b4 a5b4 a4a5 b4b3 a5a6 b3b2 a6a7 b2b1q	2529	queenEndgame	1
 AGxrK	8/5p2/pp4p1/4k3/PPK3PP/8/8/8 b - - 2 42	e5f4 g4g5 f4g4 b4b5 a6a5 c4d5 g4h4 d5c6 h4g5 c6b6	2529	pawnEndgame	1
 dkTxh	8/3Pkp2/1N6/8/2K1PP2/7p/7n/8 w - - 0 47	c4c5 h2f3 c5c6 f3d4 c6c7 d4e6 c7c8 h3h2	2529	knightEndgame	1
@@ -452,162 +600,171 @@ uRd8S	8/p7/1kp3Q1/3q3P/3p4/7P/PP3PK1/8 w - - 2 32	g2f1 d4d3 f1e1 d5e5 e1d2 e5e2 
 fnAwN	8/5pk1/4p3/6pp/3PQq2/5P1P/6P1/5K2 w - - 1 42	e4e5 f4e5 d4e5 h5h4 f1e2 g7g6 e2e3 g6f5	2530	queenEndgame	1
 js10Z	2b5/8/1PKP4/7p/7P/2B2p2/p7/3k4 w - - 0 56	d6d7 c8d7 c6d7 f3f2 b6b7 f2f1q b7b8q f1h3 d7e7 h3c3	2530	bishopEndgame	1
 dbzEh	8/7p/1p6/pk1p2p1/3P1pP1/1P1K3P/P4P2/8 w - - 4 35	d3c3 a5a4 b3b4 a4a3 c3b3 f4f3 b3a3 b5c4	2531	pawnEndgame	1
-4V3XF	8/5k2/2q5/2P2p1p/1P4pP/1KQ5/8/8 w - - 1 51	c3c4 c6e6 c5c6 f7e7 c6c7 e6c4 b3c4 e7d7 c7c8q d7c8	2532	queenEndgame	1
+4V3XF	8/5k2/2q5/2P2p1p/1P4pP/1KQ5/8/8 w - - 1 51	c3c4 c6e6 c5c6 f7e7 c6c7 e6c4 b3c4 e7d7 c7c8q d7c8	2532	queenEndgame defensiveMove	1
 EWd0Q	8/5p2/4k1p1/7p/4KP1P/6P1/8/8 w - - 3 42	e4f3 e6f5 f3f2 f5g4 f2g2 f7f6 g2f2 g4h3 f4f5 g6f5 f2f3 h3h2	2532	zugzwang pawnEndgame	1
-MQeSy	8/7p/8/3K4/1p4kP/3N1p2/8/8 w - - 1 52	d5e4 g4g3 h4h5 b4b3 e4e3 b3b2 d3b2 f3f2 e3e2 g3g2	2532	knightEndgame	1
+MQeSy	8/7p/8/3K4/1p4kP/3N1p2/8/8 w - - 1 52	d5e4 g4g3 h4h5 b4b3 e4e3 b3b2 d3b2 f3f2 e3e2 g3g2	2532	knightEndgame defensiveMove	1
 PPIl7	8/6p1/ppk1p3/4P1p1/1P2K1Pp/P6P/5P2/8 w - - 1 48	e4d4 c6b5 d4c3 b5a4 c3b2 a6a5 b4a5 b6a5 b2a2 a4b5	2532	zugzwang pawnEndgame	1
 etjbM	8/8/8/pp5p/2pk1K2/P5P1/1PP5/8 w - - 10 56	f4g5 c4c3 b2b4 a5b4 a3b4 d4e3 g5h5 e3d2 g3g4 d2c2	2532	pawnEndgame	1
 ifp8A	8/7p/p1k1p1p1/1p3p2/1P1P1P2/P3K3/6PP/8 b - - 1 33	c6b6 d4d5 e6d5 e3d4 b6c6 d4e5 d5d4 e5d4 c6d6 h2h3 d6e6 d4c5	2532	zugzwang pawnEndgame	1
-ndYz5	8/5pk1/6p1/4b3/8/5PB1/P6K/8 b - - 0 40	g7f6 g3e5 f6e5 h2g3 f7f5 f3f4 e5e4 a2a4	2532	bishopEndgame	1
+ndYz5	8/5pk1/6p1/4b3/8/5PB1/P6K/8 b - - 0 40	g7f6 g3e5 f6e5 h2g3 f7f5 f3f4 e5e4 a2a4	2532	bishopEndgame defensiveMove	1
 152DD	8/8/K1p3k1/P1Pp4/2nP4/4pN2/8/8 w - - 2 49	f3e1 g6f5 a6a7 c4a5 a7b6 a5b3 b6c6 f5e4 c6d7 b3d4	2533	knightEndgame	1
 2Ozot	3Q4/2K5/5p1p/3k2p1/8/5P1P/8/q7 b - - 1 57	d5e6 d8e8 e6d5 e8c6 d5d4 c6f6 d4e3 f6a1	2533	queenEndgame	1
 Kv3wz	6k1/R7/5rp1/5p2/5K2/7P/6P1/8 b - - 8 60	f6f7 a7f7 g8f7 f4g5 f7g7 h3h4 g7h7 h4h5 g6h5 g5h5 h7g7 h5g5	2534	zugzwang	1
 Pe9Dl	8/2p1K3/8/8/P7/3Q4/5k2/2q5 b - - 0 54	c1e3 d3e3 f2e3 a4a5 c7c5 a5a6 c5c4 a6a7 c4c3 a7a8q c3c2 a8g2 e3d3 g2g5 d3e2 g5c1	2534	queenEndgame	1
 BmfVt	8/k4p1p/1pp1n1p1/P2p2P1/1P1P1N1P/2P1K3/8/8 b - - 1 37	b6a5 f4e6 f7e6 b4a5 a7a6 e3f4 a6a5 f4e5 a5b5 e5f6 b5c4 f6g7 c4c3 g7h7 e6e5 d4e5	2535	knightEndgame	1
 WY1G4	8/1p4pp/1Pp1pk2/8/3PpK2/4P2P/6P1/8 b - - 5 32	g7g5 f4e4 h7h6 g2g4 f6f7 e4e5 f7e7 e3e4 e7d7 e5f6 d7d6 e4e5	2535	zugzwang pawnEndgame	1
-vxzma	8/8/6p1/3kn3/2p2K2/1N3P2/7P/8 w - - 0 48	b3c1 e5d3 c1d3 c4d3 f4e3 d5c4 e3d2 g6g5	2535	knightEndgame	1
+vxzma	8/8/6p1/3kn3/2p2K2/1N3P2/7P/8 w - - 0 48	b3c1 e5d3 c1d3 c4d3 f4e3 d5c4 e3d2 g6g5	2535	knightEndgame defensiveMove	1
 wJGBU	8/5p2/5Kp1/1k1N1pPp/1p1P3P/1n2P3/8/8 b - - 1 46	b5c4 d5b4 b3d4 f6f7 d4f3 f7g6 f3h4 g6h5	2535	knightEndgame	1
 QW067	8/5ppp/8/3kP1P1/5P1P/1K6/8/8 w - - 1 53	h4h5 g7g6 h5h6 d5e4 b3c4 e4f4 c4d5 f4g5	2536	pawnEndgame	1
 vIkth	8/4k3/2P3K1/5P2/4bBp1/8/8/8 b - - 0 78	e4c6 f5f6 e7d8 f4c7 d8c7 f6f7 g4g3 f7f8q	2536	bishopEndgame	1
-WXtaJ	8/5Np1/p6p/1p3k2/1P5P/1PPn1K2/8/8 b - - 0 46	d3e5 f7e5 f5e5 h4h5 e5f6 c3c4 g7g6 h5g6 f6g6 c4c5	2537	knightEndgame	1
+WXtaJ	8/5Np1/p6p/1p3k2/1P5P/1PPn1K2/8/8 b - - 0 46	d3e5 f7e5 f5e5 h4h5 e5f6 c3c4 g7g6 h5g6 f6g6 c4c5	2537	knightEndgame defensiveMove	1
 sWGe1	8/1k1b4/p3p3/KpPp1p2/P2P1Pp1/4P1P1/8/3B4 b - - 0 50	d7c6 d1e2 b5a4 e2a6 b7a7 a6d3 a4a3 d3b1	2537	bishopEndgame	1
 smivI	8/8/7p/3nPN2/k2P4/1p1K2P1/7P/8 w - - 2 43	e5e6 b3b2 d3c2 a4a3 e6e7 d5e7 f5e7 a3a2 e7d5 b2b1q	2537	knightEndgame	1
-yEty2	8/8/4p3/1p3k1p/2p5/P6P/1P3KP1/8 w - - 0 36	f2e3 h5h4 e3f3 e6e5 g2g4 h4g3 f3g3 f5e4	2537	zugzwang pawnEndgame	1
+yEty2	8/8/4p3/1p3k1p/2p5/P6P/1P3KP1/8 w - - 0 36	f2e3 h5h4 e3f3 e6e5 g2g4 h4g3 f3g3 f5e4	2537	zugzwang pawnEndgame defensiveMove	1
 5ZqHY	8/5p2/3p3p/3Pp1P1/4P2P/5P2/1kbK4/8 b - - 0 48	h6g5 h4h5 f7f5 d2e3 g5g4 h5h6 g4g3 h6h7 f5f4 e3e2	2538	bishopEndgame	1
 6NLx1	8/8/8/p1pp1k2/P7/1P1KP3/8/8 w - - 1 52	d3c3 f5e4 c3d2 d5d4 e3d4 c5d4 b3b4 a5b4 a4a5 e4d5 a5a6 d5c6 a6a7 c6b7 a7a8q b7a8 d2d3 b4b3	2538	zugzwang pawnEndgame	1
-juJkp	8/p7/2p2p2/3p1k2/PP1P2pp/3KP2P/6P1/8 w - - 0 31	b4b5 c6b5 a4b5 g4g3 d3c2 f5e4 c2d2 f6f5 d2e2 f5f4 e3f4 e4d4 e2f3 d4c3	2538	zugzwang pawnEndgame	1
+juJkp	8/p7/2p2p2/3p1k2/PP1P2pp/3KP2P/6P1/8 w - - 0 31	b4b5 c6b5 a4b5 g4g3 d3c2 f5e4 c2d2 f6f5 d2e2 f5f4 e3f4 e4d4 e2f3 d4c3	2538	zugzwang pawnEndgame defensiveMove	1
 otas6	8/4Q1kp/3p2p1/3Pp3/1P2q3/7P/6P1/6K1 b - - 3 33	g7h6 e7f8 h6g5 h3h4 g5h4 f8f6 h4g4 f6f3 e4f3 g2f3	2538	queenEndgame	1
 9afrC	8/8/5Q1k/6p1/7p/1P6/P3K3/7q b - - 1 48	h6h5 f6f3 h1f3 e2f3 g5g4 f3f4 g4g3 f4f3	2539	queenEndgame	1
 RtFuZ	8/N6k/7p/1Pp2pp1/4p3/2p3P1/5P1P/5K2 w - - 0 39	f1e2 f5f4 g3f4 g5f4 e2d1 f4f3 d1c2 e4e3	2539	knightEndgame	1
-lFKcF	6k1/5p2/4q1p1/3p4/3Q4/7P/5PP1/5K2 b - - 0 51	e6e4 d4e4 d5e4 f1e2 g8g7 e2e3 f7f5 e3f4 g7f6 h3h4	2539	queenEndgame	1
-KT0UE	8/1P2k3/2n5/6K1/6P1/8/8/8 b - - 0 47	e7d7 g5f6 d7e8 f6g7 e8d8 g4g5 d8c7 g7f6	2541	knightEndgame	1
+lFKcF	6k1/5p2/4q1p1/3p4/3Q4/7P/5PP1/5K2 b - - 0 51	e6e4 d4e4 d5e4 f1e2 g8g7 e2e3 f7f5 e3f4 g7f6 h3h4	2539	queenEndgame defensiveMove	1
+KT0UE	8/1P2k3/2n5/6K1/6P1/8/8/8 b - - 0 47	e7d7 g5f6 d7e8 f6g7 e8d8 g4g5 d8c7 g7f6	2541	knightEndgame defensiveMove	1
 Nd18m	2Q5/8/8/p2p2k1/3P2P1/1q3K2/8/8 w - - 3 53	f3e2 b3c4 c8c4 d5c4 d4d5 g5f6 d5d6 f6e6 g4g5 e6d6	2541	queenEndgame	1
 hCRMj	8/pp1k4/3p4/P2K1p1p/1PP2ppP/8/5PP1/8 b - - 0 34	g4g3 f2f3 d7e7 a5a6 b7a6 d5c6 a6a5 b4a5	2541	zugzwang pawnEndgame	1
-htQJH	1K6/8/8/Pk4pp/5p2/4p2P/4N1P1/8 w - - 1 51	h3h4 f4f3 e2d4 b5a5 d4f3 g5g4 f3d4 a5b6	2541	knightEndgame	1
+htQJH	1K6/8/8/Pk4pp/5p2/4p2P/4N1P1/8 w - - 1 51	h3h4 f4f3 e2d4 b5a5 d4f3 g5g4 f3d4 a5b6	2541	knightEndgame defensiveMove	1
 spjUv	8/7p/6p1/2p2p2/P2k1P2/2p4P/2P3P1/2K5 b - - 1 44	d4d5 c1d1 d5c4 d1e2 c4b4 e2d3 b4a4 d3c4	2541	pawnEndgame	1
 GmX7s	8/8/p2P4/1p2p2k/1P3b2/P4Kp1/2B5/8 b - - 0 49	e5e4 f3f4 g3g2 c2d1 h5g6 d6d7 g2g1q d7d8q	2543	bishopEndgame	1
 nsVOI	8/8/2pp1k2/p3pP1p/PpPpP2P/1P1P2K1/8/8 b - - 1 38	d6d5 e4d5 c6d5 c4d5 f6f5 g3f3 e5e4 d3e4	2543	zugzwang pawnEndgame	1
 kAl9W	8/4k2p/4P3/2p2PP1/4P3/1n6/5K1P/8 w - - 0 38	e4e5 b3d4 g5g6 h7g6 f5g6 e7e6 g6g7 e6f7 g7g8q f7g8	2544	knightEndgame	1
 RfBoN	2k5/p1P5/3B4/P2K4/6p1/8/5b2/8 w - - 0 56	d6e7 g4g3 e7h4 f2e1 d5c6 g3g2 h4e1 g2g1q	2545	bishopEndgame	1
-gVFPn	8/8/8/3pk1p1/1p4Pp/1P1KP2P/8/8 b - - 5 48	e5d6 d3d4 d6c6 e3e4 d5e4 d4e4 c6c5 e4e5	2545	zugzwang pawnEndgame	1
-Ffh5d	6k1/3P1p2/p6p/6p1/2P5/2Q3pP/5q2/2K5 b - - 4 35	f2f4 c1c2 f4c7 c3d4 c7d8 c4c5 g3g2 c5c6	2546	queenEndgame	1
+gVFPn	8/8/8/3pk1p1/1p4Pp/1P1KP2P/8/8 b - - 5 48	e5d6 d3d4 d6c6 e3e4 d5e4 d4e4 c6c5 e4e5	2545	zugzwang pawnEndgame defensiveMove	1
+lopab	r4rk1/ppp3pp/4p2q/2bpPn1B/4pPP1/2P5/PP5P/R1BQK2R b KQ - 0 17	f5h4 g4g5 h4g2 e1d2 e4e3 d2c2 h6h5 d1h5	2545	defensiveMove	1
+Ffh5d	6k1/3P1p2/p6p/6p1/2P5/2Q3pP/5q2/2K5 b - - 4 35	f2f4 c1c2 f4c7 c3d4 c7d8 c4c5 g3g2 c5c6	2546	queenEndgame defensiveMove	1
 pOtld	8/8/pp6/1P4p1/P1Pk2Bp/8/3p4/3K4 b - - 0 47	a6b5 c4b5 d4c4 d1d2 c4b4 d2d3 h4h3 g4h3	2546	bishopEndgame	1
 4pjlc	8/8/7p/p7/P1Npp1P1/6kP/3K4/8 w - - 1 41	c4a5 g3f2 a5c6 e4e3 d2c2 d4d3 c2d3 e3e2	2548	knightEndgame	1
-7g7wG	8/8/4p2p/4k3/6PP/5K2/8/8 b - - 6 45	e5d4 g4g5 h6g5 h4g5 d4e5 f3g4 e5d6 g4h5 d6e7 h5h6	2548	pawnEndgame	1
+7g7wG	8/8/4p2p/4k3/6PP/5K2/8/8 b - - 6 45	e5d4 g4g5 h6g5 h4g5 d4e5 f3g4 e5d6 g4h5 d6e7 h5h6	2548	pawnEndgame defensiveMove	1
 VcRSh	3q4/7k/1p5p/1P1pQ3/8/4P3/6KP/8 b - - 2 40	d8g5 e5g5 h6g5 g2f3 h7g6 e3e4 d5d4 f3e2 g5g4 e2d3	2548	queenEndgame	1
 DPu41	8/2B5/1p4P1/pB1P4/P1Pb4/4pkn1/8/3K4 w - - 2 74	c7g3 e3e2 d1d2 d4f2 g3f2 f3f2 d2c2 e2e1q	2549	bishopEndgame	1
 dtJHF	8/7K/2p2kP1/1p3n1P/8/8/8/8 b - - 0 55	f5g7 h5h6 g7e6 h7g8 f6g6 h6h7 e6f4 h7h8q	2549	knightEndgame	1
 3EVrW	8/8/4b3/pp1k3P/5KP1/3P4/1P6/8 b - - 0 51	b5b4 g4g5 a5a4 h5h6 e6g8 g5g6 a4a3 b2a3 b4b3 h6h7 g8h7 g6h7 b3b2 h7h8q	2550	bishopEndgame	1
-JNyxW	8/8/8/2K2kp1/8/8/1P6/8 w - - 0 49	b2b4 g5g4 c5d4 g4g3 d4e3 f5g4 b4b5 g4h3	2550	pawnEndgame	1
-AJ9Qt	8/3k2p1/1p3p2/3K3p/P7/6P1/7P/8 b - - 2 38	d7e7 d5c6 g7g5 c6b6 f6f5 b6c5 g5g4 c5d4	2551	pawnEndgame	1
+JNyxW	8/8/8/2K2kp1/8/8/1P6/8 w - - 0 49	b2b4 g5g4 c5d4 g4g3 d4e3 f5g4 b4b5 g4h3	2550	pawnEndgame defensiveMove	1
+AJ9Qt	8/3k2p1/1p3p2/3K3p/P7/6P1/7P/8 b - - 2 38	d7e7 d5c6 g7g5 c6b6 f6f5 b6c5 g5g4 c5d4	2551	pawnEndgame defensiveMove	1
 GHvGi	8/5p2/pBK1p1b1/P2pP3/3P1k2/8/8/8 b - - 1 55	f4e4 c6b7 f7f6 e5f6 e6e5 b7a6 e5d4 b6d4	2551	bishopEndgame	1
-Q7Qu8	8/6k1/6P1/p4K2/1n1P4/8/2p5/2N5 w - - 0 55	f5e5 a5a4 d4d5 a4a3 d5d6 a3a2 c1a2 b4a2 d6d7 a2b4	2551	knightEndgame	1
+Q7Qu8	8/6k1/6P1/p4K2/1n1P4/8/2p5/2N5 w - - 0 55	f5e5 a5a4 d4d5 a4a3 d5d6 a3a2 c1a2 b4a2 d6d7 a2b4	2551	knightEndgame defensiveMove	1
 S6lCn	8/6p1/p4p2/5K2/P3P3/7p/6kB/8 w - - 6 70	h2f4 g7g5 f4d6 g2f3 f5f6 g5g4 e4e5 h3h2	2551	bishopEndgame	1
-Vdcio	8/8/p3k1Kn/8/1p1P2N1/6P1/8/8 w - - 0 50	g6h6 b4b3 d4d5 e6e7 d5d6 e7d8 g4e5 b3b2	2551	knightEndgame	1
+Vdcio	8/8/p3k1Kn/8/1p1P2N1/6P1/8/8 w - - 0 50	g6h6 b4b3 d4d5 e6e7 d5d6 e7d8 g4e5 b3b2	2551	knightEndgame defensiveMove	1
 s3laq	4N3/1n6/2p5/3p2k1/3P1p2/1PP2KpP/P7/8 w - - 6 51	e8c7 b7d8 a2a4 g5h4 f3g2 f4f3 g2f3 h4h3	2551	knightEndgame	1
 wqOg1	8/3B2k1/1p2K3/2b3Pp/5P2/8/8/8 b - - 1 52	g7g6 d7e8 g6g7 f4f5 c5e3 f5f6 g7g8 g5g6	2551	bishopEndgame	1
-I8zHh	8/6B1/8/2p5/2k5/pp6/3K4/8 w - - 0 60	d2c1 c4d3 c1b1 c5c4 g7f8 a3a2 b1a1 c4c3 f8b4 b3b2 a1a2 d3c2	2552	bishopEndgame	1
+I8zHh	8/6B1/8/2p5/2k5/pp6/3K4/8 w - - 0 60	d2c1 c4d3 c1b1 c5c4 g7f8 a3a2 b1a1 c4c3 f8b4 b3b2 a1a2 d3c2	2552	bishopEndgame defensiveMove	1
 Qo8ud	8/7k/1p4p1/p3ppQp/2q5/2P4P/PP2KPP1/8 w - - 2 38	e2f3 c4d3 g5e3 d3d1 e3e2 e5e4 f3e3 f5f4 e3f4 d1e2	2552	queenEndgame	1
 bfe0l	8/8/4k3/2p1Pp2/1P3K2/P7/7P/8 w - - 0 49	h2h4 c5c4 f4e3 e6e5 e3e2 f5f4 h4h5 c4c3 h5h6 e5f6 e2d3 f4f3 h6h7 f6g7	2552	pawnEndgame	1
 n89US	2k1r2r/p5bp/Pp1pp3/1B2N2q/3P1pp1/1KP5/2P1Q1PP/R7 b - - 1 23	d6e5 e2e4 c8d8 e4b7 h5f7 b7f7 e8e7 f7h5	2552	superGM	1
 7maGD	8/8/4k3/pp6/4p3/PP2Pp2/3K1P2/8 w - - 4 48	d2c2 e6f5 c2c3 f5g4 c3d4 g4h3 d4e4 h3g2	2553	pawnEndgame	1
 aMqlx	8/4b3/1pk5/1P3Pp1/P3K1P1/8/8/8 b - - 0 49	c6b7 e4e5 b7c7 f5f6 e7c5 e5f5 c7d6 f5g5	2553	bishopEndgame	1
-1lEeE	8/8/p1pk2p1/Pp3p1p/2PP1P2/2K3PP/8/8 b - - 1 35	d6e6 d4d5 e6d6 d5c6 d6c6 c3b4 b5c4 b4c4 c6d6 c4d4	2554	pawnEndgame	1
-7S4rq	8/6p1/8/2p2k2/3p3p/1P1P1K1P/2P3P1/8 w - - 2 37	g2g4 f5e5 g4g5 e5f5 g5g6 f5g5 f3e4 g5g6	2554	pawnEndgame	1
+1lEeE	8/8/p1pk2p1/Pp3p1p/2PP1P2/2K3PP/8/8 b - - 1 35	d6e6 d4d5 e6d6 d5c6 d6c6 c3b4 b5c4 b4c4 c6d6 c4d4	2554	pawnEndgame defensiveMove	1
+7S4rq	8/6p1/8/2p2k2/3p3p/1P1P1K1P/2P3P1/8 w - - 2 37	g2g4 f5e5 g4g5 e5f5 g5g6 f5g5 f3e4 g5g6	2554	pawnEndgame defensiveMove	1
 oz8V1	8/2p5/3p2p1/1Pp1kp1p/2P4P/4P1P1/2K2P2/8 b - - 0 43	d6d5 c2d3 e5d6 f2f3 c7c6 b5b6 d6d7 e3e4 f5e4 f3e4 d5e4 d3e4	2554	pawnEndgame	1
 rfg58	8/8/5p2/8/4Pk1p/3B2p1/6K1/8 w - - 6 57	d3b1 h4h3 g2h3 f4f3 e4e5 g3g2 b1e4 f3e4	2554	bishopEndgame	1
-poUhf	8/5p2/2p1k3/p1P4P/P4K1p/5P2/8/8 b - - 1 54	e6f6 f4g4 h4h3 g4h3 f6g5 h3g3 f7f6 h5h6 g5h6 g3g4 h6g6 g4f4	2555	zugzwang pawnEndgame	1
+STWV1	8/p7/1P1nk3/P2p4/1P1K4/5pB1/8/8 b - - 0 44	d6f5 d4d3 a7b6 a5a6 f5g3 d3e3 g3f5 e3f2 f5d6 a6a7	2555	defensiveMove	1
+poUhf	8/5p2/2p1k3/p1P4P/P4K1p/5P2/8/8 b - - 1 54	e6f6 f4g4 h4h3 g4h3 f6g5 h3g3 f7f6 h5h6 g5h6 g3g4 h6g6 g4f4	2555	zugzwang pawnEndgame defensiveMove	1
 UHDyW	8/p7/2p2k1p/1p1p4/1P1P1KP1/P1P5/8/8 w - - 0 36	f4g3 f6g5 g3f3 g5h4 f3f4 a7a6 f4f3 h4h3	2556	zugzwang pawnEndgame	1
-cNffF	8/7p/2pk2p1/1p1b2P1/1P1KBP2/2P5/8/8 w - - 6 37	f4f5 d5e4 d4e4 g6f5 e4f5 d6d5 f5f6 d5e4	2556	zugzwang bishopEndgame	1
+cNffF	8/7p/2pk2p1/1p1b2P1/1P1KBP2/2P5/8/8 w - - 6 37	f4f5 d5e4 d4e4 g6f5 e4f5 d6d5 f5f6 d5e4	2556	zugzwang bishopEndgame defensiveMove	1
 gzjE6	8/2p5/6K1/p1N5/1k6/1P6/8/8 w - - 4 45	c5e6 b4b3 e6c7 b3c4 g6f5 a5a4 f5e4 a4a3	2556	knightEndgame	1
 mnuU9	8/7p/6p1/1N4P1/p1K5/7k/8/8 w - - 0 82	b5c3 a4a3 c4b3 h3g4 c3e4 g4f5 e4f2 f5g5	2556	knightEndgame	1
-zaEmU	8/1p3pp1/7p/pK6/P1Pk4/5PP1/7P/8 w - - 3 38	b5a5 d4c5 h2h4 g7g6 h4h5 g6h5 f3f4 f7f5	2556	zugzwang pawnEndgame	1
+zaEmU	8/1p3pp1/7p/pK6/P1Pk4/5PP1/7P/8 w - - 3 38	b5a5 d4c5 h2h4 g7g6 h4h5 g6h5 f3f4 f7f5	2556	zugzwang pawnEndgame defensiveMove	1
 H3eMA	8/8/6p1/6Bp/1K4p1/6P1/6kP/8 w - - 7 65	b4c4 g2h2 g5f4 g6g5 f4c7 h2g2 c7d8 g2g3	2557	bishopEndgame	1
-YOqom	8/kpp5/p7/3QP3/P2P3p/2P4P/1q6/7K b - - 0 41	b2c3 d5c5 c3c5 d4c5 a7b8 a4a5 b8c8 h1g2	2557	queenEndgame	1
+YOqom	8/kpp5/p7/3QP3/P2P3p/2P4P/1q6/7K b - - 0 41	b2c3 d5c5 c3c5 d4c5 a7b8 a4a5 b8c8 h1g2	2557	queenEndgame defensiveMove	1
+oinjS	8/6p1/5kp1/6p1/4Qq2/5P1K/8/8 w - - 4 56	e4f4 g5f4 h3g4 g6g5 g4h5 g5g4 h5g4 g7g5	2557	defensiveMove	1
 d8c4O	6k1/6p1/3b1p2/p7/1p2P2p/3p3P/PP1B1PP1/6K1 w - - 0 32	f2f3 d6e5 g1f2 e5d4 f2e1 d4b2 d2b4 a5b4	2558	bishopEndgame	1
 hflom	5k2/5p1p/4p3/3p1pQP/3P4/4P3/5PPK/3q4 b - - 0 28	d1g4 g5g4 f5g4 h2g3 f7f5 g3f4 f8e8 f4e5 e8f7 e5d6	2558	queenEndgame	1
 yJ5iN	3Q4/7p/1p2p1pk/p7/2P5/1P4P1/5PKP/1q6 b - - 6 37	b1b3 d8f8 h6h5 f8f4 g6g5 f4f7 h5h6 f7f6	2558	queenEndgame	1
 ILS74	8/8/4K1p1/3Q3p/4k2P/8/8/5q2 b - - 1 50	e4f4 d5g5 f4e4 g5e5 e4f3 e5f6 f3e2 f6f1 e2f1 e6f6 g6g5 f6g5	2559	queenEndgame	1
-Npznc	8/8/4n1KP/4k1P1/8/8/8/8 b - - 0 49	e5f4 h6h7 e6f8 g6f7 f8h7 g5g6 h7g5 f7e7 f4e5 g6g7	2559	knightEndgame	1
+Npznc	8/8/4n1KP/4k1P1/8/8/8/8 b - - 0 49	e5f4 h6h7 e6f8 g6f7 f8h7 g5g6 h7g5 f7e7 f4e5 g6g7	2559	knightEndgame defensiveMove	1
 MTXCK	8/8/3p4/p1p1p1k1/1pPnP3/1P1P2PK/1P6/2N5 w - - 0 40	h3g2 g5g4 g2f2 g4h3 c1e2 d4b3 e2g1 h3g4	2560	zugzwang knightEndgame	1
 m6Dk5	8/8/8/2K3p1/4k1p1/8/6PP/8 w - - 0 40	c5c4 g4g3 h2g3 g5g4 c4c5 e4e3 c5d6 e3f2 d6e5 f2g2 e5f4 g2h3	2560	zugzwang pawnEndgame	1
 JCjsl	8/8/8/P1n4p/1NP3k1/5p2/2P5/4K3 w - - 0 41	b4d3 c5d3 c2d3 h5h4 a5a6 h4h3 a6a7 h3h2 a7a8q h2h1q	2561	knightEndgame	1
+5jR8O	8/8/1P6/7p/2RK4/2P2kpr/8/8 w - - 4 56	d4e5 g3g2 b6b7 g2g1q c4f4 f3e3 b7b8q g1g5 e5e6 g5f4	2562	defensiveMove	1
 2jxHg	8/p5k1/5q2/P3Q1pp/4pp2/6PP/5PK1/8 w - - 2 44	g3f4 f6e5 f4e5 g7g6 f2f3 e4f3 g2f3 g6f5 a5a6 f5e5	2563	queenEndgame	1
 6WseX	8/8/p2P4/1bPK1pp1/4p3/1k1p2P1/8/2B5 b - - 3 54	b3c2 c1g5 d3d2 g5d2 c2d2 c5c6 e4e3 d6d7 e3e2 d7d8q e2e1q c6c7	2563	bishopEndgame	1
 cewFa	8/8/5p2/5Pp1/7p/2b1kP1P/3p2P1/1B1K4 w - - 6 60	b1c2 e3f2 f3f4 f2g2 f4g5 f6g5 f5f6 g2h3	2563	bishopEndgame	1
 v6zBV	8/pp6/2p4p/2Ppk1p1/1P4P1/2P1KP2/P7/8 b - - 0 36	b7b6 c5b6 a7b6 a2a4 e5d6 f3f4 g5f4 e3f4	2563	pawnEndgame	1
-crESO	8/5Np1/3K3p/5P2/6k1/4n3/8/8 w - - 0 60	f7h6 g7h6 f5f6 e3f5 d6e5 f5h4 f6f7 h4g6 e5f6 g4h5	2564	knightEndgame	1
+crESO	8/5Np1/3K3p/5P2/6k1/4n3/8/8 w - - 0 60	f7h6 g7h6 f5f6 e3f5 d6e5 f5h4 f6f7 h4g6 e5f6 g4h5	2564	knightEndgame defensiveMove	1
 0FkAm	8/6pk/2q4p/pp2Q3/2p5/P4P2/1P3P1P/5K2 w - - 4 36	e5e4 c6e4 f3e4 b5b4 a3b4 c4c3 b2c3 a5a4 f1e2 a4a3	2565	queenEndgame	1
 cp8H1	8/6p1/7p/1kpK4/6P1/3P3P/8/8 w - - 2 45	d3d4 c5c4 d5e4 c4c3 e4d3 b5b4 d3c2 b4c4 d4d5 c4d5	2565	pawnEndgame	1
 hcEiL	8/p7/4k3/2p2p1p/4pKpP/P1P3P1/1P3P2/8 w - - 2 34	f4g5 c5c4 g5h5 e6f6 a3a4 a7a5 h5h6 f5f4	2565	zugzwang pawnEndgame	1
 vL6JC	8/4k1p1/4p2p/2p1K3/p5PP/P1P5/1P6/8 b - - 0 43	g7g6 g4g5 h6h5 c3c4 e7d7 e5f6 d7d6 f6g6	2565	zugzwang pawnEndgame	1
 7di1Z	5k2/8/2qPP1p1/1p6/3Q4/p5P1/6K1/8 w - - 1 53	g2h3 c6h1 h3g4 h1h5 g4f4 h5f5 f4e3 f5e6 e3f2 e6a2	2566	queenEndgame	1
+ZW5GS	8/4k3/2P4p/4Pp2/5P1K/r7/p7/R7 w - - 1 61	c6c7 e7d7 h4h5 a3a6 e5e6 d7c7 h5g6 a6e6 g6f5 e6a6	2567	defensiveMove	1
 tFPpP	8/2k3p1/2pb1p1p/p1B2P2/3K3P/PP3P2/8/8 b - - 0 42	h6h5 c5d6 c7d6 f3f4 c6c5 d4c4 d6c6 a3a4 c6d6 c4b5	2567	zugzwang bishopEndgame	1
 hnWVo	8/6pp/8/2Kpk3/4p3/6PP/6B1/8 w - - 3 45	c5b4 e5d4 g2f1 d4e3 f1b5 d5d4 b4c4 d4d3 c4c3 e3f2	2568	bishopEndgame	1
-sLkBd	8/8/6n1/1p1k2P1/1P4K1/7P/8/8 b - - 2 63	g6e5 g4f5 d5d6 g5g6 e5c6 g6g7 c6e7 f5f6	2568	knightEndgame	1
+sLkBd	8/8/6n1/1p1k2P1/1P4K1/7P/8/8 b - - 2 63	g6e5 g4f5 d5d6 g5g6 e5c6 g6g7 c6e7 f5f6	2568	knightEndgame defensiveMove	1
 Ho0E8	8/5ppk/8/1p4P1/pP1p4/P2P2Q1/6PK/2q5 b - - 2 38	c1e3 g5g6 f7g6 g3e3 d4e3 h2g3 e3e2 g3f2 e2e1q f2e1	2569	queenEndgame	1
-JKcM4	Q7/4k3/5p2/2pp4/8/8/1P1K1pp1/8 w - - 1 59	a8a7 e7e6 a7a6 e6f7 a6b7 f7g6 b7d5 f2f1q	2569	queenEndgame	1
+JKcM4	Q7/4k3/5p2/2pp4/8/8/1P1K1pp1/8 w - - 1 59	a8a7 e7e6 a7a6 e6f7 a6b7 f7g6 b7d5 f2f1q	2569	queenEndgame defensiveMove	1
 M3T4r	2k5/3p4/2p5/2P5/1P2QPp1/2q3P1/6PK/8 w - - 1 41	e4e5 c3e5 f4e5 c8b7 h2g1 b7a6 g1f2 a6b5 f2e3 b5b4 e3f4 b4c5 f4g4 c5d4 g4f4 c6c5 g3g4 c5c4 e5e6 d7e6	2569	queenEndgame	1
-G4mcH	8/p1q2p2/1p3pk1/3Qp1p1/2P1P3/1P3P2/P5K1/8 b - - 0 32	c7c5 d5c5 b6c5 b3b4 f6f5 b4b5 g6f6 a2a4	2570	queenEndgame	1
+G4mcH	8/p1q2p2/1p3pk1/3Qp1p1/2P1P3/1P3P2/P5K1/8 b - - 0 32	c7c5 d5c5 b6c5 b3b4 f6f5 b4b5 g6f6 a2a4	2570	queenEndgame defensiveMove	1
 gOPvL	8/8/p5p1/1pk1p1Pp/2p1P2P/2P1K3/P1P5/8 w - - 2 37	a2a3 c5b6 e3d2 b6a5 d2c1 a5a4 c1b2 a6a5 b2a2 b5b4 a3b4 a5b4 c3b4 a4b4 a2b2 c4c3	2570	zugzwang pawnEndgame	1
-Ao227	8/3b4/1p2p2k/pP1pPp2/P2P1K2/5B2/5P2/8 w - - 3 48	f3g2 d7b5 a4b5 a5a4 g2d5 e6d5 e5e6 h6g7 f4e5 g7f8 e5d6 f8e8	2571	bishopEndgame	1
-YhSW0	8/6p1/3kp3/8/4K2P/4P3/8/8 b - - 0 46	g7g6 e4f4 d6e7 f4e5 e7f7 e5d6 f7f6 e3e4	2571	zugzwang pawnEndgame	1
+sHGn9	8/R5pk/p2r1p1p/1pN2b2/1P3P1P/2P5/PK6/8 w - - 4 45	a7a6 d6a6 c5a6 g7g5 f4g5 f6g5 h4g5 h6h5	2570	defensiveMove	1
+Ao227	8/3b4/1p2p2k/pP1pPp2/P2P1K2/5B2/5P2/8 w - - 3 48	f3g2 d7b5 a4b5 a5a4 g2d5 e6d5 e5e6 h6g7 f4e5 g7f8 e5d6 f8e8	2571	bishopEndgame defensiveMove	1
+YhSW0	8/6p1/3kp3/8/4K2P/4P3/8/8 b - - 0 46	g7g6 e4f4 d6e7 f4e5 e7f7 e5d6 f7f6 e3e4	2571	zugzwang pawnEndgame defensiveMove	1
 vLjyB	8/8/4p2p/p1kpP1p1/1p4P1/1P1KP1P1/P7/8 w - - 3 46	e3e4 c5c6 d3d4 d5e4 d4e4 c6c5 e4e3 c5d5 e3d3 d5e5	2571	zugzwang pawnEndgame	1
-TUmde	8/8/2q2p2/6Pp/P3K1k1/3QP3/1P6/8 w - - 9 50	d3d5 f6f5 e4e5 c6d5 e5d5 g4g5 b2b4 h5h4	2572	queenEndgame	1
+TUmde	8/8/2q2p2/6Pp/P3K1k1/3QP3/1P6/8 w - - 9 50	d3d5 f6f5 e4e5 c6d5 e5d5 g4g5 b2b4 h5h4	2572	queenEndgame defensiveMove	1
 AnHV1	8/2k2p2/p2n2p1/2KB2P1/6P1/2P5/8/8 b - - 2 44	d6b7 d5b7 c7b7 c5d6 a6a5 d6c5 a5a4 c5b4	2573	zugzwang	1
 Q8Xe8	8/2Q3pk/1P3p2/8/8/5q1p/1KP5/8 b - - 1 38	f3g2 b6b7 h3h2 b7b8q h2h1q c7f7 g2c2 b2c2	2573	queenEndgame	1
 U1t9b	8/8/n1p1p1k1/P1PpP1P1/1p4K1/1N6/8/8 b - - 2 48	g6g7 g4h5 d5d4 b3d4 a6c5 g5g6 c5a6 d4e6	2573	knightEndgame	1
 Xew81	8/4B3/8/1p6/4k3/P1pp4/8/4K3 w - - 0 47	e7b4 e4d4 e1d1 d4c4 b4d6 c4b3 d6e5 c3c2 d1d2 b3a3	2573	bishopEndgame	1
 wCGuK	6k1/2p5/3pq3/5Q2/4P1K1/P7/8/8 b - - 6 52	e6c4 f5d5 c4d5 e4d5 g8f8 a3a4 f8e7 a4a5 e7d7 a5a6 d7c8 g4f5 c8b8 f5e6 b8a7 e6d7	2573	queenEndgame	1
 AWM65	8/8/6p1/6kp/1P2p3/2P1K3/8/8 b - - 0 61	g5g4 b4b5 h5h4 b5b6 h4h3 b6b7 h3h2 b7b8q h2h1q b8f4 g4h5 f4e5	2574	pawnEndgame	1
-YIinb	8/3bk2p/5p2/2P2p2/ppBp1PP1/5K1P/PP6/8 b - - 3 33	d7e6 c4e6 e7e6 g4g5 f6g5 f4g5 e6d5 h3h4 d5c5 h4h5	2574	bishopEndgame	1
+YIinb	8/3bk2p/5p2/2P2p2/ppBp1PP1/5K1P/PP6/8 b - - 3 33	d7e6 c4e6 e7e6 g4g5 f6g5 f4g5 e6d5 h3h4 d5c5 h4h5	2574	bishopEndgame defensiveMove	1
 sLLgL	8/pp1q1k2/3P3p/P7/5Q2/6KP/8/8 b - - 2 45	f7g6 f4g4 d7g4 h3g4 g6f7 g3h4 f7e6 h4h5	2574	queenEndgame	1
 msnla	8/8/p2p4/P2Pp3/2b1K1B1/5P2/5k2/8 w - - 7 51	e4f5 c4d5 f5f6 d5f3 g4c8 e5e4 c8a6 e4e3	2575	bishopEndgame	1
 sfaEX	8/4k1p1/4p3/4K1Pp/5P1P/8/8/8 b - - 0 52	e7d7 f4f5 e6f5 e5f5 d7e8 f5g6 e8f8 g6h7 f8f7 h7h8	2575	pawnEndgame	1
-tqwio	8/8/5P2/3k4/1pp5/4K3/1P6/8 b - - 0 46	c4c3 b2c3 b4b3 e3d2 d5e6 d2c1 e6f6 c1b2 f6e5 b2b3 e5d6 b3b4 d6c6 b4c4	2575	zugzwang pawnEndgame	1
+tqwio	8/8/5P2/3k4/1pp5/4K3/1P6/8 b - - 0 46	c4c3 b2c3 b4b3 e3d2 d5e6 d2c1 e6f6 c1b2 f6e5 b2b3 e5d6 b3b4 d6c6 b4c4	2575	zugzwang pawnEndgame defensiveMove	1
 V3LEx	8/p7/1pp2p2/5k1p/2pP1N1P/1Pn1KP2/P7/8 w - - 0 41	b3c4 c3d1 e3e2 f5f4 e2d1 b6b5 d4d5 c6d5 c4d5 f4e5	2576	knightEndgame	1
 fIdcC	8/8/2p1k3/p1p1p1p1/Pp2P1P1/1PPP4/3K4/8 w - - 1 52	d2e3 b4c3 e3e2 e6d6 e2d1 c5c4 d1c2 d6c5 d3c4 c5d4 c4c5 d4e4	2576	pawnEndgame	1
 lEYm5	8/8/3k3p/2p3pP/2PpK1P1/8/1p6/1B6 w - - 6 51	e4d3 d6e5 d3d2 e5f4 b1f5 d4d3 f5d3 f4g4 d2c2 g4h5	2576	bishopEndgame	1
 CYrVD	8/3k4/2p2p1b/1p1p2p1/pP1P2P1/P1P2KBP/8/8 w - - 2 38	h3h4 g5h4 g3h4 h6d2 f3e2 d2c3 e2d3 c3b2	2577	bishopEndgame	1
 cZrDp	3KQ2k/8/7p/8/3P1q2/8/8/8 b - - 1 96	h8g7 e8e5 f4f6 d8c7 h6h5 e5f6 g7f6 d4d5 f6f5 d5d6 h5h4 d6d7 h4h3 d7d8q	2577	queenEndgame	1
 4TNKI	8/8/p4qpk/8/4Q1P1/2p1P2P/4K3/8 b - - 3 45	a6a5 e4f4 h6g7 f4f6 g7f6 h3h4 c3c2 e2d2	2579	queenEndgame	1
-5wGaA	8/7p/1pp5/5k1P/1P1Kp3/8/P1P5/8 w - - 0 31	d4e3 b6b5 h5h6 f5e5 c2c3 e5f5 a2a3 f5e5	2579	pawnEndgame	1
-QHOtB	8/2p1N3/1pk5/p7/3nPK2/P7/1P6/8 b - - 4 37	c6d6 e7f5 d4f5 e4f5 a5a4 f4g5 d6e7 g5g6 e7f8 g6f6	2579	knightEndgame	1
-QkucE	8/2p2N1p/p7/1p6/2p2PP1/2k5/P6P/6K1 w - - 0 31	f4f5 b5b4 f7g5 b4b3 g5e4 c3c2 a2b3 c4b3 g1g2 b3b2	2579	knightEndgame	1
+5wGaA	8/7p/1pp5/5k1P/1P1Kp3/8/P1P5/8 w - - 0 31	d4e3 b6b5 h5h6 f5e5 c2c3 e5f5 a2a3 f5e5	2579	pawnEndgame defensiveMove	1
+QHOtB	8/2p1N3/1pk5/p7/3nPK2/P7/1P6/8 b - - 4 37	c6d6 e7f5 d4f5 e4f5 a5a4 f4g5 d6e7 g5g6 e7f8 g6f6	2579	knightEndgame defensiveMove	1
+QkucE	8/2p2N1p/p7/1p6/2p2PP1/2k5/P6P/6K1 w - - 0 31	f4f5 b5b4 f7g5 b4b3 g5e4 c3c2 a2b3 c4b3 g1g2 b3b2	2579	knightEndgame defensiveMove	1
 5hOpS	8/5p1k/ppp2P1p/3p1Kp1/PP1P4/7P/2P5/8 b - - 0 37	b6b5 a4a5 h7g8 f5g4 g8h8 g4h5 h8h7 c2c3 h7h8 h5h6	2580	zugzwang pawnEndgame	1
-Orfs2	8/1k6/2p2p2/1pq1pP2/4P3/1P1Q4/1K6/8 b - - 3 36	c5d4 d3d4 e5d4 e4e5 b7c7 e5f6 c7d8 b3b4	2581	queenEndgame	1
+Orfs2	8/1k6/2p2p2/1pq1pP2/4P3/1P1Q4/1K6/8 b - - 3 36	c5d4 d3d4 e5d4 e4e5 b7c7 e5f6 c7d8 b3b4	2581	queenEndgame defensiveMove	1
 PI9GG	8/2N5/5p2/7p/4kP1P/2p1p3/4K3/8 w - - 2 45	c7b5 c3c2 b5c3 e4f4 e2d3 c2c1n d3c2 e3e2	2581	knightEndgame	1
 8CAnE	8/8/6k1/1pKP1p1p/4bB1P/8/8/8 b - - 2 44	b5b4 d5d6 g6f7 c5b6 b4b3 f4c1 f7e6 b6c7 b3b2 c1b2	2582	bishopEndgame	1
 9YaUr	B7/1P6/8/4b3/5p2/3k1K1p/5P2/8 w - - 6 48	f3g4 e5b8 g4h3 f4f3 h3g4 d3e2 g4f5 e2f2	2582	bishopEndgame	1
 h4BJ7	8/2b5/p1P5/PP6/3p1p2/5K1k/8/8 b - - 0 61	c7a5 b5a6 d4d3 c6c7 a5c7 a6a7 d3d2 f3e2 c7b6 a7a8q	2582	bishopEndgame	1
-w9veD	8/8/1kn5/p3p3/1PP5/1K6/2N5/8 w - - 0 43	b4b5 c6d4 c2d4 e5d4 c4c5 b6b5 c5c6 a5a4 b3a3 b5c6 a3a4 c6d5 a4b3 d5e4 b3c2 e4e3 c2d1 e3d3	2582	knightEndgame	1
+w9veD	8/8/1kn5/p3p3/1PP5/1K6/2N5/8 w - - 0 43	b4b5 c6d4 c2d4 e5d4 c4c5 b6b5 c5c6 a5a4 b3a3 b5c6 a3a4 c6d5 a4b3 d5e4 b3c2 e4e3 c2d1 e3d3	2582	knightEndgame defensiveMove	1
 yF0Cc	8/5pp1/p1P1pk1p/8/3Q1P2/6PK/4q2P/8 b - - 4 33	f6e7 d4c5 e7f6 c6c7 g7g5 c5e5 e2e5 f4e5	2582	queenEndgame	1
-8a1p2	8/2p5/p1p5/P1P5/2N2k2/4pp2/8/4K3 w - - 0 49	e1f1 f4e4 f1e1 e4d4 c4d6 d4d3 d6f5 f3f2 e1f1 e3e2 f1f2 d3d2	2583	knightEndgame	1
+8a1p2	8/2p5/p1p5/P1P5/2N2k2/4pp2/8/4K3 w - - 0 49	e1f1 f4e4 f1e1 e4d4 c4d6 d4d3 d6f5 f3f2 e1f1 e3e2 f1f2 d3d2	2583	knightEndgame defensiveMove	1
 THvky	8/5k2/3Kp3/1p2Pp1p/p1b2Pp1/P5P1/1P5P/3B4 b - - 3 39	c4d3 b2b3 a4b3 d1b3 d3c4 a3a4 c4b3 a4b5	2583	bishopEndgame	1
-gmO9F	8/2p5/4q3/3Q4/2K5/2P4k/8/8 b - - 8 66	e6e2 d5d3 e2d3 c4d3 h3g3 d3e3 g3g4 e3e4 g4g5 e4e5 g5g6 e5e6	2583	queenEndgame	1
+gmO9F	8/2p5/4q3/3Q4/2K5/2P4k/8/8 b - - 8 66	e6e2 d5d3 e2d3 c4d3 h3g3 d3e3 g3g4 e3e4 g4g5 e4e5 g5g6 e5e6	2583	queenEndgame defensiveMove	1
 iMvjk	8/8/pp1p1pkp/3P4/P3K1PP/2P5/8/8 b - - 0 39	b6b5 a4b5 a6b5 e4f4 f6f5 g4f5 g6g7 f4g4 g7f6 g4h5	2583	zugzwang pawnEndgame	1
 2Q8Qd	8/8/4k3/2K3pp/8/1P5P/8/8 w - - 0 54	b3b4 g5g4 h3g4 h5h4 b4b5 h4h3 b5b6 e6d7 b6b7 d7c7 b7b8q c7b8 g4g5 h3h2	2584	pawnEndgame	1
 AIcMt	3Q4/8/7p/5p1k/P7/5PPK/2q5/8 b - - 14 61	c2a4 d8g8 a4d7 g3g4 f5g4 f3g4 d7g4 g8g4	2584	queenEndgame	1
-yFxyN	8/8/2p5/8/8/p5P1/Nk2KP2/8 w - - 6 49	a2b4 c6c5 b4d3 b2b1 d3c5 a3a2 c5d3 a2a1q	2584	knightEndgame	1
+yFxyN	8/8/2p5/8/8/p5P1/Nk2KP2/8 w - - 6 49	a2b4 c6c5 b4d3 b2b1 d3c5 a3a2 c5d3 a2a1q	2584	knightEndgame defensiveMove	1
 0vA6s	8/5pkp/8/3pq3/6P1/4Q2P/5PK1/8 b - - 1 31	e5e4 e3e4 d5e4 g2g3 g7g6 g3f4 h7h5 g4g5 e4e3 f2e3 f7f6 g5f6	2585	queenEndgame	1
 3yGDw	8/p7/8/1P5p/P2k3P/4p3/4K3/8 b - - 0 51	d4e4 a4a5 e4d5 e2e3 d5c5 e3f4 c5b5 f4g5	2585	pawnEndgame	1
 GipfG	8/6p1/2k2p2/8/4K3/6P1/7P/8 b - - 2 47	c6d6 e4f5 d6e7 f5g6 e7f8 h2h4 f8g8 h4h5 g8f8 h5h6 g7h6 g6f6 h6h5 f6g5 h5h4 g5h4	2585	zugzwang pawnEndgame	1
-oDJFo	8/1p2N3/5k2/1Pn2p2/5K1p/7P/8/8 w - - 4 41	e7f5 c5d3 f4e4 d3f2 e4e3 f6f5 e3f2 f5e4	2585	zugzwang knightEndgame	1
+oDJFo	8/1p2N3/5k2/1Pn2p2/5K1p/7P/8/8 w - - 4 41	e7f5 c5d3 f4e4 d3f2 e4e3 f6f5 e3f2 f5e4	2585	zugzwang knightEndgame defensiveMove	1
 E5tCA	8/1pk5/1P3p2/2P1p1pp/2K1P1n1/1N6/8/8 b - - 0 36	c7d7 c4b5 g4f2 c5c6 b7c6 b5a6 f2e4 b6b7	2587	knightEndgame	1
 7zLKJ	8/8/8/p1pkp3/P2p2p1/3B1pP1/3K1P2/8 w - - 0 52	d3b5 c5c4 b5d7 c4c3 d2c2 d5c4 d7f5 c4b4	2588	bishopEndgame	1
 GAIx2	4N3/7p/8/8/2pp4/1k6/3K2PP/8 w - - 1 39	e8f6 b3b2 f6g4 c4c3 d2e2 d4d3 e2d3 c3c2	2588	knightEndgame	1
+jKCTj	8/1p6/7p/1pp1k1p1/3p3r/PPP1PPKP/8/3R4 w - - 0 39	f3f4 g5f4 g3h4 f4e3 c3d4 c5d4 h4g4 e5e4	2588	defensiveMove	1
 9S0F6	6k1/6p1/7p/4PQ2/1P6/5KPP/8/3q4 w - - 4 48	f3f4 d1f1 f4g4 f1e2 f5f3 h6h5 g4f4 g7g5 f4f5 e2f3	2590	queenEndgame	1
 NQgTz	8/8/8/6kp/1p6/5KP1/1P6/8 w - - 2 40	f3e3 g5g4 e3f2 g4h3 f2f3 b4b3 f3f2 h3h2	2590	zugzwang pawnEndgame	1
 02MZc	8/2p5/p2k1p2/2p1p1p1/1PP1P1P1/P3KP2/8/8 w - - 0 40	e3d3 c5b4 a3b4 d6c6 d3c3 c6b6 b4b5 a6b5	2591	pawnEndgame	1
 CAQu4	3q2k1/3P1pp1/3Q3p/8/p5P1/6PP/6K1/8 b - - 1 49	a4a3 d6c6 a3a2 c6c8 g8h7 c8d8 a2a1q d8b6	2592	queenEndgame	1
 CSs2I	8/8/p3k3/2pp3p/5K1P/2P3P1/P7/8 w - - 0 33	a2a3 c5c4 g3g4 h5g4 f4g4 d5d4 g4f3 d4d3	2592	pawnEndgame	1
 Cg8mn	B7/8/1K2k3/2p1p3/2P5/6p1/7p/8 w - - 1 63	b6c5 e6f5 a8g2 f5f4 c5b5 f4e3 c4c5 e3f2 c5c6 f2g2 c6c7 h2h1q	2592	bishopEndgame	1
-Izjji	8/8/1k5p/2p3p1/P1K2pP1/5P1P/8/8 w - - 1 40	a4a5 b6a6 c4c5 a6a5 c5d4 a5b4 d4d3 b4b3	2592	zugzwang pawnEndgame	1
+Izjji	8/8/1k5p/2p3p1/P1K2pP1/5P1P/8/8 w - - 1 40	a4a5 b6a6 c4c5 a6a5 c5d4 a5b4 d4d3 b4b3	2592	zugzwang pawnEndgame defensiveMove	1
+gp8Ph	8/7R/1p6/1P5p/1Pk5/3pK3/7n/8 w - - 0 42	h7h5 h2f1 e3f2 d3d2 h5h4 c4d3 h4h8 d2d1q h8d8 d3c2	2592	defensiveMove	1
 0CXAn	8/6p1/8/1p1pkP1p/6P1/5K1P/2P5/8 w - - 0 42	f3e3 h5g4 h3g4 b5b4 e3d3 e5f4 d3d4 f4g4 f5f6 g7f6	2593	zugzwang pawnEndgame	1
+qCwKu	8/8/5k2/2PP3p/5P2/1Nb2KP1/p7/8 b - - 0 48	a2a1q b3a1 c3a1 f3e4 a1c3 d5d6 c3e1 e4d5	2594	defensiveMove	1
 fMPNp	8/2B5/8/4Kp1p/5Pk1/8/8/8 w - - 4 49	e5f6 h5h4 c7b6 g4f4 b6g1 f4g4 g1h2 f5f4 f6e5 f4f3	2595	bishopEndgame	1
-AN8Es	1Q6/7p/K7/5q2/P2k4/8/8/8 b - - 4 54	f5e6 b8b6 d4e5 b6e6 e5e6 a4a5 e6d7 a6b7	2596	queenEndgame	1
+AN8Es	1Q6/7p/K7/5q2/P2k4/8/8/8 b - - 4 54	f5e6 b8b6 d4e5 b6e6 e5e6 a4a5 e6d7 a6b7	2596	queenEndgame defensiveMove	1
 BMIdK	8/8/4p1p1/5p2/5PPp/N2k3P/1p3K2/8 w - - 0 50	g4g5 d3e4 a3c4 b2b1n c4e5 e4f4 e5g6 f4g5	2596	knightEndgame	1
-DoGEv	8/2B5/7p/2pk4/p2p1p1P/3PbK2/P1P5/8 b - - 4 37	c5c4 c7f4 c4d3 c2d3 e3f4 f3f4 a4a3 h4h5	2596	bishopEndgame	1
+DoGEv	8/2B5/7p/2pk4/p2p1p1P/3PbK2/P1P5/8 b - - 4 37	c5c4 c7f4 c4d3 c2d3 e3f4 f3f4 a4a3 h4h5	2596	bishopEndgame defensiveMove	1
 IH2vD	8/2kn2p1/5p1p/3K1P2/3N4/8/6P1/8 b - - 3 60	d7f8 d4e6 f8e6 d5e6 h6h5 g2g3 h5h4 g3h4	2596	knightEndgame	1
 ZA1vn	8/6p1/1k3p1p/2p5/2K2PP1/1P6/6P1/8 b - - 0 44	b6c6 f4f5 c6d6 c4b5 d6d5 g2g3 d5d6 b5b6	2596	zugzwang pawnEndgame	1
 sUGhV	8/5p2/2p3pp/p1k1p3/P1P1P3/2K1P1PP/8/8 b - - 4 32	f7f5 e4f5 g6f5 e3e4 f5e4 g3g4 e4e3 h3h4 c5d6 c3d3	2596	pawnEndgame	1
@@ -615,62 +772,67 @@ E0t5C	8/2b5/4p1K1/3p4/3P1PP1/3kP1P1/8/8 w - - 1 43	f4f5 e6f5 g4f5 c7g3 f5f6 d3e3
 E5YkS	8/1p5p/p1pk2p1/5p2/2P1p3/1P2P1P1/P3KP1P/8 w - - 2 33	b3b4 c6c5 a2a3 c5b4 a3b4 a6a5 b4a5 d6c5	2597	pawnEndgame	1
 1xmVM	8/6p1/2bB2k1/2P1p1P1/5p1P/6K1/8/8 w - - 0 55	g3g4 c6d7 g4f3 g6f5 g5g6 e5e4 f3e2 d7b5 e2e1 e4e3 h4h5 f4f3	2598	bishopEndgame	1
 W771B	4k3/8/3PP3/p2K4/Pb6/8/8/8 b - - 0 52	e8d8 d5c6 d8e8 e6e7 b4e1 d6d7 e8e7 c6c7 e1g3 c7c8 g3f4 d7d8q	2598	bishopEndgame	1
-snOxV	8/p7/7b/2P5/1K6/5k2/PP6/8 b - - 0 54	h6d2 b4b5 d2e3 c5c6 e3b6 b5a6 f3e3 a6b7	2598	bishopEndgame	1
+snOxV	8/p7/7b/2P5/1K6/5k2/PP6/8 b - - 0 54	h6d2 b4b5 d2e3 c5c6 e3b6 b5a6 f3e3 a6b7	2598	bishopEndgame defensiveMove	1
+CJNPv	8/8/4p3/1P1p4/Q2Pn3/2P1k3/6r1/2K5 w - - 1 44	a4b4 e3d3 b4b3 e4c3 b5b6 g2g1 c1b2 g1b1 b2a3 b1b3 a3b3 c3b5 b6b7 b5d4 b3b4 d4c6 b4c5 c6b8	2599	defensiveMove	1
 RgAcY	8/1k6/4p1p1/K2p3p/3Pp2P/1P2P1P1/8/8 w - - 10 58	b3b4 e6e5 d4e5 d5d4 e5e6 b7c8 e6e7 c8d7	2599	pawnEndgame	1
 SBfq0	8/8/p3k2p/4Ppb1/PP2pB2/4K3/7P/8 b - - 2 40	e6d5 f4g5 h6g5 b4b5 a6b5 a4a5 b5b4 a5a6 b4b3 a6a7 b3b2 a7a8q	2599	bishopEndgame	1
 eyBqK	8/p3k1p1/1p2P2p/1PpK4/8/PP6/7P/8 b - - 4 32	g7g5 d5e5 h6h5 e5f5 g5g4 a3a4 h5h4 f5g4 e7e6 g4h4	2599	zugzwang pawnEndgame	1
-IkGb5	8/5p2/2p5/pp3p1k/P4P2/1PP3KP/8/8 w - - 0 41	a4b5 c6b5 c3c4 b5c4 b3c4 h5g6 c4c5 g6f6 h3h4 a5a4	2600	pawnEndgame	1
-SKtpj	8/6n1/5kp1/5p1p/5N1P/4KP2/6P1/8 b - - 0 41	g7e6 f4e6 f6e6 e3d4 e6d6 f3f4 d6d7 d4d5	2600	zugzwang knightEndgame	1
+IkGb5	8/5p2/2p5/pp3p1k/P4P2/1PP3KP/8/8 w - - 0 41	a4b5 c6b5 c3c4 b5c4 b3c4 h5g6 c4c5 g6f6 h3h4 a5a4	2600	pawnEndgame defensiveMove	1
+SKtpj	8/6n1/5kp1/5p1p/5N1P/4KP2/6P1/8 b - - 0 41	g7e6 f4e6 f6e6 e3d4 e6d6 f3f4 d6d7 d4d5	2600	zugzwang knightEndgame defensiveMove	1
 1eCDR	8/pp6/4kppp/8/1P2KP1P/P7/7P/8 w - - 0 38	h2h3 b7b5 h4h5 f6f5 e4d4 g6g5 f4g5 h6g5	2601	zugzwang pawnEndgame	1
 sXBKc	8/8/4p3/7K/5k2/7P/8/8 w - - 1 60	h3h4 f4f5 h5h6 e6e5 h4h5 e5e4 h6g7 e4e3	2601	pawnEndgame	1
-izimW	8/8/1pk1p1p1/p3Pp2/P1KP1P1P/8/8/8 w - - 1 45	c4d3 b6b5 a4b5 c6b5 d4d5 e6d5 d3d4 b5c6	2602	zugzwang pawnEndgame	1
-uknIF	5Q2/p6p/6pk/8/1P2q3/P7/5KP1/8 b - - 1 36	h6h5 f8f3 e4f3 f2f3 h5g5 f3e4 g5f6 e4d5	2602	queenEndgame	1
-4wVU9	3b4/8/8/pPK5/P1P2k2/8/8/8 b - - 0 51	f4e4 c5d6 e4d4 c4c5 d8g5 c5c6 g5f4 d6d7	2603	bishopEndgame	1
+izimW	8/8/1pk1p1p1/p3Pp2/P1KP1P1P/8/8/8 w - - 1 45	c4d3 b6b5 a4b5 c6b5 d4d5 e6d5 d3d4 b5c6	2602	zugzwang pawnEndgame defensiveMove	1
+uknIF	5Q2/p6p/6pk/8/1P2q3/P7/5KP1/8 b - - 1 36	h6h5 f8f3 e4f3 f2f3 h5g5 f3e4 g5f6 e4d5	2602	queenEndgame defensiveMove	1
+4wVU9	3b4/8/8/pPK5/P1P2k2/8/8/8 b - - 0 51	f4e4 c5d6 e4d4 c4c5 d8g5 c5c6 g5f4 d6d7	2603	bishopEndgame defensiveMove	1
 db1Pe	8/8/p4k1p/P2p2pK/3P4/6PP/8/8 b - - 4 61	f6g7 h3h4 g5h4 h5h4 g7f6 h4h5 f6f5 h5h6 f5e4 g3g4 e4d4 g4g5 d4c3 g5g6 d5d4 g6g7 d4d3 g7g8q	2603	pawnEndgame	1
 J3bMm	8/4k1p1/4p2p/p1P1P2P/2K2P2/b7/4B3/8 b - - 1 38	a3b4 c4b5 b4d2 c5c6 d2f4 c6c7 e7d7 b5b6 f4e5 e2b5	2604	bishopEndgame	1
 cw27q	6k1/pp3p2/2p4p/2Pq2p1/P5K1/4Q1P1/5P1P/8 b - - 1 33	d5e6 e3e6 f7e6 a4a5 g8f7 f2f4 g5f4 g4f4	2604	queenEndgame	1
 SIqZB	8/1p3p2/p1p1p3/2P1k1p1/PP2P1Pp/4PK1P/8/8 b - - 0 36	f7f6 a4a5 f6f5 g4f5 e6f5 e4f5 e5f5 e3e4	2605	zugzwang pawnEndgame	1
 XIqQz	8/1pp5/3p1pk1/p2Pp1p1/1P2P1K1/2PP1P2/1P6/8 b - - 0 33	a5a4 b4b5 g6g7 g4f5 g7f7 d3d4 e5d4 c3d4 b7b6 e4e5 d6e5 d4e5	2605	zugzwang pawnEndgame	1
 yolbH	4Q3/8/8/6k1/1P4p1/2P1p3/1P4P1/4q1K1 w - - 6 47	g1h2 e1h4 h2g1 h4f2 g1h1 f2f1 h1h2 g4g3 h2h3 f1f5 h3g3 f5f4 g3h3 f4h4	2605	queenEndgame	1
-fp7mS	8/8/2p4k/3p1pp1/3P3P/4P1K1/5P2/8 b - - 1 45	h6g6 h4g5 g6g5 g3f3 f5f4 e3f4 g5f5 f3g3	2606	pawnEndgame	1
+fp7mS	8/8/2p4k/3p1pp1/3P3P/4P1K1/5P2/8 b - - 1 45	h6g6 h4g5 g6g5 g3f3 f5f4 e3f4 g5f5 f3g3	2606	pawnEndgame defensiveMove	1
 eb5pV	8/6p1/4p3/8/3K2Pk/3P3P/8/8 b - - 3 41	h4h3 g4g5 h3g4 d4e5 g4g5 d3d4 g5h4 e5e6 g7g5 d4d5 g5g4 d5d6 g4g3 d6d7 g3g2 d7d8q	2607	pawnEndgame	1
 iZo8j	8/8/2k5/2Pp2bp/1P1P2p1/2BKP3/8/8 w - - 0 45	e3e4 h5h4 c3e1 h4h3 e1g3 g5h4 g3h4 h3h2	2607	bishopEndgame	1
 ItuTk	8/8/5PkP/1pp3P1/p7/8/2K5/8 w - - 0 46	c2c3 a4a3 c3b3 b5b4 h6h7 g6h7 f6f7 h7g7	2608	zugzwang pawnEndgame	1
-LAZuk	8/8/4b1p1/2kp2P1/1p6/3KP3/1PB5/8 w - - 9 39	b2b3 e6f5 d3d2 f5c2 d2c2 c5d6 c2d2 d6e6	2608	bishopEndgame	1
-MlQkL	8/5k2/5p1p/6r1/6RK/5P2/8/8 w - - 4 60	g4g5 h6g5 h4g3 f7e6 f3f4 e6f5 f4g5 f5g5 g3f3 g5f5	2608	zugzwang	1
-PNqYF	8/6p1/1p5p/p4P2/2k3P1/7P/P4K2/8 b - - 0 62	c4c3 h3h4 c3d4 g4g5 h6g5 f5f6 g7f6 h4h5	2608	pawnEndgame	1
+LAZuk	8/8/4b1p1/2kp2P1/1p6/3KP3/1PB5/8 w - - 9 39	b2b3 e6f5 d3d2 f5c2 d2c2 c5d6 c2d2 d6e6	2608	bishopEndgame defensiveMove	1
+MlQkL	8/5k2/5p1p/6r1/6RK/5P2/8/8 w - - 4 60	g4g5 h6g5 h4g3 f7e6 f3f4 e6f5 f4g5 f5g5 g3f3 g5f5	2608	zugzwang defensiveMove	1
+PNqYF	8/6p1/1p5p/p4P2/2k3P1/7P/P4K2/8 b - - 0 62	c4c3 h3h4 c3d4 g4g5 h6g5 f5f6 g7f6 h4h5	2608	pawnEndgame defensiveMove	1
 Uy4wj	8/p7/1p2k1p1/1Pp1p2p/2P3PP/P2P1K2/8/8 b - - 0 37	e6f6 g4h5 g6h5 f3e4 f6e6 a3a4 e6f6 e4d5 f6f5 d5c6 f5f4 c6b7 f4e3 b7a7 e3d3 a4a5 e5e4 a5b6 e4e3 b6b7 e3e2 b7b8q	2608	zugzwang pawnEndgame	1
 p2WHW	2Q5/8/3pk1p1/1q2p2p/4P3/5P1P/6PK/8 b - - 3 55	b5d7 c8d7 e6d7 h2g3 d7e6 g3h4 e6f6 g2g3 f6f7 h4g5	2609	zugzwang queenEndgame	1
-Io6f2	8/8/5K2/2kp4/6B1/1p6/8/8 w - - 0 50	g4d1 b3b2 d1c2 c5d4 c2b1 d4e3 f6f5 d5d4	2610	bishopEndgame	1
+Io6f2	8/8/5K2/2kp4/6B1/1p6/8/8 w - - 0 50	g4d1 b3b2 d1c2 c5d4 c2b1 d4e3 f6f5 d5d4	2610	bishopEndgame defensiveMove	1
+bqs0F	5r2/6k1/1q1p2pR/2n1p1B1/4P3/5P2/Q1P2P2/2K5 b - - 0 33	f8f3 a2a8 c5b3 c2b3 b6c5 c1d1 c5d4 g5d2	2610	defensiveMove	1
 lnHlu	8/p7/7p/P3k3/2b1Bp1P/2P2K2/8/8 b - - 8 64	c4e2 f3e2 e5e4 h4h5 f4f3 e2f2 e4d3 f2f3	2610	bishopEndgame	1
 p3ESc	8/5p2/7p/4P3/1pk2P2/6P1/2K3P1/8 w - - 0 40	f4f5 c4d5 e5e6 f7e6 g3g4 e6f5 g4f5 h6h5 f5f6 d5e6 f6f7 e6f7	2610	pawnEndgame	1
 1S5uZ	8/1p3p1k/p3p2p/P1Np4/1P1P1qrP/2P4Q/4R3/7K w - - 0 40	c5d3 f4f5 e2e3 f5h5 h3f3 h5h4 f3h3 h4g5	2612	superGM	1
 A5dYl	8/2b5/2p1p3/1p2PkPp/p1PB3P/P2K4/1P6/8 w - - 1 48	d3c3 c7a5 b2b4 a4b3 c3b3 a5e1 c4b5 c6b5	2612	bishopEndgame	1
 DYb2c	8/p1p4k/6N1/1p6/8/6PK/5P1P/8 w - - 0 39	g6e7 a7a5 e7d5 a5a4 d5c7 a4a3 c7b5 a3a2 b5d4 a2a1q	2612	knightEndgame	1
-Lgtd3	8/5pk1/6p1/7p/1P2QK1P/2q5/8/8 b - - 6 58	c3c7 e4e5 c7e5 f4e5 f7f6 e5d5 g7f7 b4b5 f7e7 d5c6	2613	queenEndgame	1
+HtoPn	2b3k1/4Q3/p4rp1/PpBp1q1p/2pPp2P/2P1R1P1/2P2P2/6K1 w - - 30 50	e3e2 f5f3 e7d8 g8h7 d8c7 f6f7 c7f7 f3f7	2612	defensiveMove	1
+Lgtd3	8/5pk1/6p1/7p/1P2QK1P/2q5/8/8 b - - 6 58	c3c7 e4e5 c7e5 f4e5 f7f6 e5d5 g7f7 b4b5 f7e7 d5c6	2613	queenEndgame defensiveMove	1
 WXuaP	8/8/1pp2p1p/3k1p1P/1P1p1P2/2PP4/3K1P2/8 b - - 0 32	c6c5 c3c4 d5c6 d2c2 c5b4 c2b3 c6c5 b3a4	2613	zugzwang pawnEndgame	1
-lqXmO	8/8/P2n4/5k2/1P6/2P5/8/1K6 b - - 0 50	d6b5 c3c4 b5a3 b1b2 a3c4 b2c3 c4d6 c3d4 f5e6 d4c5	2613	knightEndgame	1
-m0L3W	8/8/4p3/8/3Pk1p1/7p/3B4/6K1 w - - 1 51	g1h2 e4d4 d2c1 e6e5 c1b2 d4d5 h2g3 e5e4	2613	bishopEndgame	1
-9HawI	8/1N6/p7/4K3/8/P3n3/1k5P/8 b - - 0 43	b2a3 h2h4 a3b4 h4h5 a6a5 b7a5 b4a5 e5f4 e3d5 f4g5	2614	knightEndgame	1
+lqXmO	8/8/P2n4/5k2/1P6/2P5/8/1K6 b - - 0 50	d6b5 c3c4 b5a3 b1b2 a3c4 b2c3 c4d6 c3d4 f5e6 d4c5	2613	knightEndgame defensiveMove	1
+m0L3W	8/8/4p3/8/3Pk1p1/7p/3B4/6K1 w - - 1 51	g1h2 e4d4 d2c1 e6e5 c1b2 d4d5 h2g3 e5e4	2613	bishopEndgame defensiveMove	1
+9HawI	8/1N6/p7/4K3/8/P3n3/1k5P/8 b - - 0 43	b2a3 h2h4 a3b4 h4h5 a6a5 b7a5 b4a5 e5f4 e3d5 f4g5	2614	knightEndgame defensiveMove	1
 3eWAz	3k4/8/4PKb1/6P1/7p/7P/8/8 b - - 4 50	g6e4 f6f7 e4d5 g5g6 d8c7 f7e7 c7c6 g6g7	2615	bishopEndgame	1
+RvvGi	2r1r3/8/2p1p3/1p1pNp1k/p2P1P1P/P1P2P2/1P5K/1R6 b - - 2 31	h5h4 h2g2 e8g8 g2f2 g8g3 e5g6 h4h5 g6e7 g3h3 e7c8	2615	defensiveMove	1
 Xmyfw	8/1p4k1/p2pP3/2pP1Kp1/2P5/2P5/8/8 b - - 0 57	b7b5 f5g5 b5b4 c3b4 c5b4 c4c5 b4b3 c5d6 b3b2 d6d7 b2b1q d7d8q	2615	zugzwang pawnEndgame	1
 DR7jr	8/3B4/8/P1K1k1pp/4p3/3bP1P1/5P2/8 w - - 0 53	g3g4 h5h4 d7b5 d3b5 c5b5 e5d6 a5a6 d6c7 a6a7 c7b7	2616	bishopEndgame	1
 IeTdr	4Q3/5ppk/8/8/1q5p/5P1P/6PK/8 w - - 2 59	e8e4 b4e4 f3e4 h7g6 g2g3 g6f6 g3h4 f6e5	2616	queenEndgame	1
 J9APU	8/4Kp2/4pBp1/4P1P1/7k/4b3/8/8 b - - 3 53	e3g5 e7f7 h4g4 f6g5 g4f5 g5f6 g6g5 f7e7 g5g4 e7d6	2616	bishopEndgame	1
-7HcjR	8/1p6/p5q1/4Q1k1/P5p1/8/1P4P1/6K1 b - - 5 50	g6f5 e5f5 g5f5 a4a5 g4g3 g1f1 f5e4 f1e2	2617	queenEndgame	1
-KVRlg	7k/6p1/7p/8/6PP/4p1K1/6P1/8 b - - 1 42	g7g5 h4g5 h8h7 g3f3 h7g6 g5h6 g6h6 f3e3 h6g5 e3f3 g5h4 g4g5 h4g5 f3g3	2617	zugzwang pawnEndgame	1
+7HcjR	8/1p6/p5q1/4Q1k1/P5p1/8/1P4P1/6K1 b - - 5 50	g6f5 e5f5 g5f5 a4a5 g4g3 g1f1 f5e4 f1e2	2617	queenEndgame defensiveMove	1
+KVRlg	7k/6p1/7p/8/6PP/4p1K1/6P1/8 b - - 1 42	g7g5 h4g5 h8h7 g3f3 h7g6 g5h6 g6h6 f3e3 h6g5 e3f3 g5h4 g4g5 h4g5 f3g3	2617	zugzwang pawnEndgame defensiveMove	1
 Iu6cz	8/8/3kp3/p2pp2p/P1p4P/1P1P4/2P1K3/8 w - - 0 35	d3c4 d6c5 c4d5 e6d5 c2c3 d5d4 b3b4 a5b4 c3b4 c5b4	2618	pawnEndgame	1
 ULBsm	8/p7/4kPK1/8/P6P/4b3/8/8 b - - 2 54	e3f2 f6f7 f2c5 g6g7 e6f5 h4h5 f5g5 h5h6	2618	bishopEndgame	1
-5YsSO	8/p2n4/7p/3P1N2/2k5/8/2P3PP/6K1 w - - 0 42	f5h6 a7a5 h6f5 a5a4 f5d6 c4b4 c2c3 b4c5 d6e4 c5d5	2619	knightEndgame	1
+5YsSO	8/p2n4/7p/3P1N2/2k5/8/2P3PP/6K1 w - - 0 42	f5h6 a7a5 h6f5 a5a4 f5d6 c4b4 c2c3 b4c5 d6e4 c5d5	2619	knightEndgame defensiveMove	1
 Ncrz1	8/8/6N1/7p/2P1kpnP/1P6/4K3/8 w - - 2 41	c4c5 f4f3 e2d2 g4h2 c5c6 f3f2 c6c7 f2f1q c7c8q h2f3 d2c2 f3d4	2619	knightEndgame	1
-b3cZw	8/p4Q2/1p1k2p1/1P2q2p/8/6PP/5PK1/8 b - - 0 54	e5d5 f7d5 d6d5 g3g4 h5g4 h3g4 d5e4 g2g3	2619	queenEndgame	1
-nKPBZ	8/6p1/1p1k1p2/1p3P2/1P1KP3/P7/8/8 b - - 5 41	d6c6 e4e5 f6e5 d4e5 c6d7 e5d5 d7e7 d5c6 e7f6 c6b6 f6f5 b6b5 g7g5 b5c4	2619	zugzwang pawnEndgame	1
-0Z4MG	6k1/6p1/p6p/1q6/1P2QK2/7P/6P1/8 b - - 6 55	g8f7 e4f5 b5f5 f4f5 g7g6 f5e5 f7e7 h3h4	2621	zugzwang queenEndgame	1
+b3cZw	8/p4Q2/1p1k2p1/1P2q2p/8/6PP/5PK1/8 b - - 0 54	e5d5 f7d5 d6d5 g3g4 h5g4 h3g4 d5e4 g2g3	2619	queenEndgame defensiveMove	1
+nKPBZ	8/6p1/1p1k1p2/1p3P2/1P1KP3/P7/8/8 b - - 5 41	d6c6 e4e5 f6e5 d4e5 c6d7 e5d5 d7e7 d5c6 e7f6 c6b6 f6f5 b6b5 g7g5 b5c4	2619	zugzwang pawnEndgame defensiveMove	1
+0Z4MG	6k1/6p1/p6p/1q6/1P2QK2/7P/6P1/8 b - - 6 55	g8f7 e4f5 b5f5 f4f5 g7g6 f5e5 f7e7 h3h4	2621	zugzwang queenEndgame defensiveMove	1
 YKMiW	8/6pk/7p/4Qp2/3P3K/3q2P1/7P/8 b - - 8 49	d3e4 e5e4 f5e4 g3g4 e4e3 h4g3 e3e2 g3f2 e2e1r f2e1	2622	queenEndgame	1
-zmuMv	8/p1k5/5p1p/1KP1n1p1/2N1P1P1/8/7P/8 w - - 3 52	c4e5 f6e5 c5c6 c7d6 h2h3 d6c7 b5c5 a7a6	2622	zugzwang	1
+zmuMv	8/p1k5/5p1p/1KP1n1p1/2N1P1P1/8/7P/8 w - - 3 52	c4e5 f6e5 c5c6 c7d6 h2h3 d6c7 b5c5 a7a6	2622	zugzwang defensiveMove	1
+SzUaN	4r1k1/rb3ppp/p1n5/2p3Q1/8/3P1N2/Pq2BPPP/R4RK1 w - - 0 22	f1e1 e8e2 e1e2 b2a1 e2e1 h7h6 g5c5 a1f6 d3d4 a7a8	2623	defensiveMove	1
 1PAjE	8/8/3pBk2/p2K1P2/1p3P1p/8/P7/8 w - - 0 46	d5d6 a5a4 e6d5 h4h3 d6c5 b4b3 a2b3 a4a3 b3b4 h3h2	2625	bishopEndgame	1
 JPB6T	8/5kp1/2Q4p/1p1P4/p7/7P/6PK/q7 b - - 4 50	b5b4 c6e6 f7f8 d5d6 a1c1 e6e7 f8g8 d6d7	2625	queenEndgame	1
-xO6CN	8/8/5P2/5K1p/2b4P/8/8/3k4 b - - 2 57	d1e2 f5g6 e2d3 g6h5 c4f7 h5g5 d3d4 h4h5	2625	bishopEndgame	1
+xO6CN	8/8/5P2/5K1p/2b4P/8/8/3k4 b - - 2 57	d1e2 f5g6 e2d3 g6h5 c4f7 h5g5 d3d4 h4h5	2625	bishopEndgame defensiveMove	1
 DpQ9X	1Q6/8/p1K3p1/8/P4P2/6k1/8/7q w - - 0 49	c6b6 h1b1 b6a7 b1b8 a7b8 a6a5 b8a7 g3f4	2626	queenEndgame	1
 NcZKi	8/pp4p1/7p/2Pk4/4pPP1/P3K2P/8/8 b - - 4 38	g7g6 h3h4 d5c5 f4f5 g6g5 h4g5 h6g5 e3e4	2626	pawnEndgame	1
 FKabT	6k1/1b6/2K5/2B2pp1/7p/8/7P/8 w - - 0 40	c6b7 f5f4 b7c6 g5g4 c6d5 g4g3 h2g3 h4h3	2628	bishopEndgame	1
@@ -678,50 +840,53 @@ cqqGC	1b6/8/1P3B2/3k4/4ppp1/6Pp/4KP1P/8 w - - 0 37	f6d8 f4g3 f2g3 b8g3 h2g3 d5c6
 xKNEA	8/4k1p1/p3p1P1/7P/P2P1P2/1Pp5/1bK5/8 b - - 0 38	e7f6 b3b4 b2a3 b4b5 a6b5 a4a5 a3d6 a5a6 d6b8 c2c3	2628	bishopEndgame	1
 Elqz2	8/3p4/6K1/8/2Q5/8/7P/2kq4 b - - 17 57	d1c2 c4c2 c1c2 g6f5 c2c3 h2h4 d7d5 h4h5 d5d4 h5h6 d4d3 h6h7 d3d2 h7h8q	2630	queenEndgame	1
 gPIRP	8/8/8/p3Qpp1/P2P1q1p/6k1/6P1/7K b - - 2 50	g5g4 h1g1 f4e5 d4e5 g3f4 e5e6 f4e5 e6e7	2630	queenEndgame	1
-ae6TA	8/8/p1k1pp1p/7P/P1PK1P2/8/8/8 w - - 1 41	c4c5 a6a5 f4f5 e6e5 d4c4 e5e4 c4d4 e4e3 d4e3 c6c5 e3e4 c5c4	2631	zugzwang pawnEndgame	1
-bidRc	8/1p2npp1/1Np1k2p/P1P5/4K1P1/8/7P/8 b - - 0 42	e7d5 b6d5 c6d5 e4d4 e6d7 d4d5 d7c7 h2h4 c7d7 h4h5	2631	knightEndgame	1
+ae6TA	8/8/p1k1pp1p/7P/P1PK1P2/8/8/8 w - - 1 41	c4c5 a6a5 f4f5 e6e5 d4c4 e5e4 c4d4 e4e3 d4e3 c6c5 e3e4 c5c4	2631	zugzwang pawnEndgame defensiveMove	1
+bidRc	8/1p2npp1/1Np1k2p/P1P5/4K1P1/8/7P/8 b - - 0 42	e7d5 b6d5 c6d5 e4d4 e6d7 d4d5 d7c7 h2h4 c7d7 h4h5	2631	knightEndgame defensiveMove	1
 dImIX	8/6p1/2k2p1p/8/P2K1P2/7P/8/8 b - - 0 46	g7g5 d4e4 h6h5 e4f5 g5g4 h3g4 h5h4 f5e4	2631	pawnEndgame	1
 IgnWu	8/8/6K1/8/3N3P/p7/2k2n2/8 b - - 3 62	c2c3 d4b5 c3d3 b5a3 d3e4 h4h5 f2g4 g6g5 g4e5 a3c4	2633	knightEndgame	1
 nNlJY	8/2pk4/p4p2/P1KP1p1p/6pP/4P1P1/4P3/8 w - - 0 35	c5d4 d7d6 e3e4 f5e4 d4e4 d6c5 e2e3 c5c4 d5d6 c7d6	2634	zugzwang pawnEndgame	1
 KI5BG	8/3n4/4kp1K/8/5PP1/7P/8/8 b - - 0 46	d7f8 h6g7 e6e7 f4f5 f8d7 h3h4 d7e5 h4h5 e5g4 h5h6	2635	zugzwang knightEndgame	1
 LML2j	8/K3Pk2/1p3P2/2p5/P7/1P6/6b1/8 b - - 0 53	g2d5 a7b6 d5b3 b6b5 c5c4 b5b4 b3d1 a4a5 c4c3 b4c3	2635	bishopEndgame	1
-MFA7Z	8/4k3/1p1p2P1/6K1/3PP3/4n3/8/8 b - - 0 42	e3c2 g5h6 c2e3 g6g7 e3g4 h6g6 g4f6 e4e5 f6g8 g6h7 e7f7 e5e6 f7e7 h7g8	2635	knightEndgame	1
-tuNei	8/8/4kB2/2b4p/p7/3K3P/P7/8 w - - 4 49	f6d4 c5d4 d3d4 e6f5 d4e3 f5e5 e3f3 e5d4	2635	zugzwang bishopEndgame	1
-hf4zv	8/3N4/1p6/p4pp1/4p1k1/1P2K3/6P1/8 w - - 2 51	d7e5 g4g3 e5f7 b6b5 f7g5 a5a4 b3a4 b5a4	2636	knightEndgame	1
+MFA7Z	8/4k3/1p1p2P1/6K1/3PP3/4n3/8/8 b - - 0 42	e3c2 g5h6 c2e3 g6g7 e3g4 h6g6 g4f6 e4e5 f6g8 g6h7 e7f7 e5e6 f7e7 h7g8	2635	knightEndgame defensiveMove	1
+tuNei	8/8/4kB2/2b4p/p7/3K3P/P7/8 w - - 4 49	f6d4 c5d4 d3d4 e6f5 d4e3 f5e5 e3f3 e5d4	2635	zugzwang bishopEndgame defensiveMove	1
+hf4zv	8/3N4/1p6/p4pp1/4p1k1/1P2K3/6P1/8 w - - 2 51	d7e5 g4g3 e5f7 b6b5 f7g5 a5a4 b3a4 b5a4	2636	knightEndgame defensiveMove	1
 7NtHR	8/2p5/pp2p1kp/4P1p1/1P2K1P1/7P/P1P5/8 b - - 0 35	h6h5 a2a4 h5g4 h3g4 g6f7 a4a5 f7e7 b4b5	2637	pawnEndgame	1
-L8w2M	8/5pp1/1Nk4p/p7/6PP/n1K2P2/2P5/8 w - - 6 34	b6c4 a3c4 c3c4 g7g5 h4h5 f7f6 c2c3 c6b6 c4d5 a5a4 d5c4 b6a5	2637	zugzwang knightEndgame	1
+L8w2M	8/5pp1/1Nk4p/p7/6PP/n1K2P2/2P5/8 w - - 6 34	b6c4 a3c4 c3c4 g7g5 h4h5 f7f6 c2c3 c6b6 c4d5 a5a4 d5c4 b6a5	2637	zugzwang knightEndgame defensiveMove	1
 FReYI	8/8/8/1N4p1/2K1p2p/7P/5kP1/8 w - - 3 55	c4d4 e4e3 b5a3 e3e2 a3c2 f2g2 d4e4 g5g4	2638	knightEndgame	1
-qkB04	6k1/6p1/5pK1/7P/6P1/8/8/8 b - - 4 57	g8h8 h5h6 f6f5 h6g7 h8g8 g6f5 g8g7 f5g5	2638	zugzwang pawnEndgame	1
+qkB04	6k1/6p1/5pK1/7P/6P1/8/8/8 b - - 4 57	g8h8 h5h6 f6f5 h6g7 h8g8 g6f5 g8g7 f5g5	2638	zugzwang pawnEndgame defensiveMove	1
 DnEPr	8/2n3p1/1N5p/4K3/8/1k5P/6P1/8 b - - 1 44	b3c3 b6d5 c7d5 e5d5 c3d2 d5e6 h6h5 e6f7 d2e3 f7g7	2639	knightEndgame	1
 TQ4Kh	8/8/5p2/1p2pP2/1B2P2b/3P4/2K1k3/8 b - - 13 46	h4e1 b4e1 e2e1 d3d4 e5d4 c2d3 b5b4 d3d4 e1d2 d4c4 d2e3 e4e5	2642	bishopEndgame	1
-YaXI5	8/8/2p5/Q1qk4/7K/8/2P5/8 w - - 4 50	a5d2 c5d4 d2d4 d5d4 h4g4 d4e4 g4g3 e4e3	2642	queenEndgame	1
+YaXI5	8/8/2p5/Q1qk4/7K/8/2P5/8 w - - 4 50	a5d2 c5d4 d2d4 d5d4 h4g4 d4e4 g4g3 e4e3	2642	queenEndgame defensiveMove	1
 puwON	8/8/p3k3/1p1p1p1p/P4P1P/1P2K1P1/8/8 w - - 0 41	e3d4 b5a4 b3a4 e6d6 a4a5 d6c6 d4e5 c6c5 e5f5 d5d4 f5g6 d4d3 f4f5 d3d2 f5f6 d2d1q	2642	pawnEndgame	1
+T0Ang	4R3/8/6p1/5p1k/5PP1/p3RK1P/1q6/8 b - - 0 45	f5g4 h3g4 h5h4 e8e7 b2h8 e3a3 h8g8 e7d7	2643	defensiveMove	1
 UWgXF	2n5/p1p5/6k1/2PPK1P1/8/8/P7/8 b - - 0 47	a7a5 e5e6 c8a7 e6d7 a7b5 d7c6 b5c3 d5d6 c7d6 c5d6	2643	knightEndgame	1
 u46PJ	8/8/3p4/1kpP1P2/2q1P3/1p1Q4/4K3/8 b - - 0 52	b5b4 d3c4 b4c4 e2d2 c4b4 f5f6 b4a3 f6f7	2643	queenEndgame	1
 RmBwQ	8/8/B7/p1K5/1p6/1P6/Pk3p2/8 w - - 6 78	a6f1 b2a2 f1c4 a2a3 c5d4 a5a4 b3a4 b4b3 d4c3 b3b2	2644	bishopEndgame	1
-PJkSn	8/8/7p/3Ppkp1/2P4P/K4P2/8/8 w - - 0 53	h4h5 e5e4 f3e4 f5e5 c4c5 g5g4 d5d6 e5e6 e4e5 e6d7 a3a4 g4g3 a4b5 g3g2 c5c6 d7c8 e5e6 g2g1q	2645	pawnEndgame	1
+PJkSn	8/8/7p/3Ppkp1/2P4P/K4P2/8/8 w - - 0 53	h4h5 e5e4 f3e4 f5e5 c4c5 g5g4 d5d6 e5e6 e4e5 e6d7 a3a4 g4g3 a4b5 g3g2 c5c6 d7c8 e5e6 g2g1q	2645	pawnEndgame defensiveMove	1
 b9mCB	5k2/6p1/ppp1p1Pp/4P1P1/PPP2K2/8/8/8 b - - 0 53	f8g8 g5h6 g7h6 b4b5 c6b5 a4a5 b5c4 a5b6	2645	pawnEndgame	1
 qEhT2	8/1P2Pk2/n7/p1pK4/3p2P1/3P4/8/8 b - - 2 58	a5a4 d5d6 a4a3 g4g5 a3a2 g5g6 f7g7 e7e8q a2a1q e8f7	2645	knightEndgame	1
-terUi	8/7p/6p1/4Q3/pp6/2p4P/1k4P1/7K w - - 0 64	h1g1 a4a3 e5e2 c3c2 e2e5 b2b1 g1h2 b4b3	2647	queenEndgame	1
+terUi	8/7p/6p1/4Q3/pp6/2p4P/1k4P1/7K w - - 0 64	h1g1 a4a3 e5e2 c3c2 e2e5 b2b1 g1h2 b4b3	2647	queenEndgame defensiveMove	1
 3Eamy	4B3/8/b3p3/p2p1k1p/Pp1P1Pp1/1P2P1P1/6K1/8 w - - 4 41	e8h5 a6c4 b3c4 b4b3 c4d5 b3b2 e3e4 f5f6	2648	bishopEndgame	1
+U21pv	2r1r1k1/p4p2/4p1p1/1p1pP1q1/3P4/b1P2Q1R/P5R1/B5K1 b - - 1 38	g5c1 g1h2 a3f8 a1b2 c1e1 f3h5 f8g7 h5h7 g8f8 b2a3	2648	defensiveMove	1
 iq2cE	8/8/8/8/5PBp/4K1kP/6b1/8 b - - 0 64	g2h3 g4h3 g3h3 f4f5 h3g4 f5f6 h4h3 e3f2 h3h2 f2g2 h2h1r g2h1	2648	bishopEndgame	1
 jVOpU	8/5pkp/4p1p1/1Q6/P7/2q2K1P/5PP1/8 w - - 6 38	f3g4 f7f5 g4f4 g7f6 f2f3 c3e1 b5e2 e1e2	2648	queenEndgame	1
 M9NYr	8/6p1/4p1p1/k3P3/6P1/4K2P/8/8 b - - 1 56	a5b6 e3f4 b6c6 h3h4 c6d5 h4h5 g6h5 g4h5 d5d4 f4g5 d4e5 g5g6 e5d4 g6g7	2649	pawnEndgame	1
-QahmA	8/8/6p1/1pN5/2p1b1p1/6Pk/1P3K2/8 b - - 1 45	b5b4 c5e4 h3h2 e4f6 c4c3 b2c3 b4c3 f6g4 h2h1 g4e3	2649	zugzwang	1
+QahmA	8/8/6p1/1pN5/2p1b1p1/6Pk/1P3K2/8 b - - 1 45	b5b4 c5e4 h3h2 e4f6 c4c3 b2c3 b4c3 f6g4 h2h1 g4e3	2649	zugzwang defensiveMove	1
 S8G0U	8/8/1p3p2/5p1p/k7/P4PPP/1K6/8 w - - 0 45	g3g4 f5g4 f3g4 h5h4 b2a2 b6b5 g4g5 f6g5	2649	zugzwang pawnEndgame	1
 gaR0N	8/8/1k4p1/4P1Pp/2Kn1P2/6P1/8/8 b - - 1 50	d4e2 f4f5 h5h4 g3h4 e2f4 f5g6 f4g6 h4h5 g6e5 c4d5 e5f7 g5g6	2649	knightEndgame	1
-qUhRp	8/8/1pN5/p6p/P3kPp1/3p2P1/4K3/8 w - - 0 55	e2d2 h5h4 c6e5 h4g3 e5g4 g3g2 g4f2 e4f4 f2h3 f4e4 h3g1 e4d4	2649	knightEndgame	1
-MNNYz	8/8/8/ppk2K2/8/P5P1/8/8 w - - 0 54	g3g4 b5b4 a3b4 a5b4 f5e4 b4b3 e4d3 c5b4 g4g5 b4a3	2651	pawnEndgame	1
-nx7YG	8/8/7p/pk4p1/5pP1/1PK2P1P/8/8 w - - 0 53	c3b2 b5b4 b2c2 a5a4 b3a4 b4a4 c2c3 a4a3	2651	zugzwang pawnEndgame	1
-EeARI	8/6p1/4n2p/1k1KP3/6PP/8/8/8 b - - 0 46	e6f4 d5d6 h6h5 g4h5 b5c4 e5e6 f4h5 e6e7	2652	knightEndgame	1
+qUhRp	8/8/1pN5/p6p/P3kPp1/3p2P1/4K3/8 w - - 0 55	e2d2 h5h4 c6e5 h4g3 e5g4 g3g2 g4f2 e4f4 f2h3 f4e4 h3g1 e4d4	2649	knightEndgame defensiveMove	1
+MNNYz	8/8/8/ppk2K2/8/P5P1/8/8 w - - 0 54	g3g4 b5b4 a3b4 a5b4 f5e4 b4b3 e4d3 c5b4 g4g5 b4a3	2651	pawnEndgame defensiveMove	1
+nx7YG	8/8/7p/pk4p1/5pP1/1PK2P1P/8/8 w - - 0 53	c3b2 b5b4 b2c2 a5a4 b3a4 b4a4 c2c3 a4a3	2651	zugzwang pawnEndgame defensiveMove	1
+EeARI	8/6p1/4n2p/1k1KP3/6PP/8/8/8 b - - 0 46	e6f4 d5d6 h6h5 g4h5 b5c4 e5e6 f4h5 e6e7	2652	knightEndgame defensiveMove	1
 4F0zt	5k2/1pq3p1/p4p1p/2PQ4/PP6/7P/6P1/7K b - - 0 34	c7e5 d5e5 f6e5 b4b5 a6b5 c5c6 b7c6 a4a5 f8f7 a5a6	2653	queenEndgame	1
 VPeBX	8/K7/1p6/1Pn3k1/8/P7/8/8 b - - 0 47	g5f5 a7b6 c5d7 b6c7 f5e6 a3a4 d7c5 a4a5 e6d5 a5a6	2653	knightEndgame	1
 2xGik	8/2P5/8/8/1P3Kbp/P6k/8/8 b - - 0 47	g4d7 a3a4 h3g2 a4a5 g2g1 a5a6 h4h3 a6a7	2654	bishopEndgame	1
 KEYhz	6k1/2p5/8/p2P1p2/2Pq1Pp1/8/5PK1/1Q6 b - - 1 41	d4e4 b1e4 f5e4 c4c5 g8f7 c5c6 e4e3 f2e3	2654	queenEndgame	1
-RrnNb	8/6p1/4p1Kp/1p2P3/1P2k2P/8/8/8 w - - 0 46	g6g7 h6h5 g7f6 e4d5 f6g6 d5e5 g6g5 e5e4	2654	zugzwang pawnEndgame	1
+LQehK	r4r2/2p2kpR/3p4/2nP1PP1/p2Qp3/3q2P1/4N1K1/7R b - - 2 33	d3e2 g2h3 f8g8 d4f6 f7e8 f6g6 e8d7 g6f7 d7c8 f7g8	2654	defensiveMove	1
+RrnNb	8/6p1/4p1Kp/1p2P3/1P2k2P/8/8/8 w - - 0 46	g6g7 h6h5 g7f6 e4d5 f6g6 d5e5 g6g5 e5e4	2654	zugzwang pawnEndgame defensiveMove	1
 fwG5K	8/8/8/2p1kp2/2K4P/8/1P6/8 w - - 1 48	c4c5 f5f4 c5c4 f4f3 c4d3 e5f4 h4h5 f4g3 h5h6 f3f2 d3e2 g3g2 h6h7 f2f1q	2654	pawnEndgame	1
-mZkEx	8/7p/8/4k2P/PK4n1/1P6/8/8 b - - 0 59	g4f6 b4c5 f6h5 a4a5 h5f4 a5a6 f4e6 c5c6	2654	knightEndgame	1
-uC3mE	8/2B5/p1p1k1p1/6p1/P3K1P1/8/2Pb4/8 b - - 1 36	d2f4 c7f4 g5f4 e4f4 e6f6 a4a5 c6c5 c2c3 g6g5 f4e4	2654	zugzwang bishopEndgame	1
+mZkEx	8/7p/8/4k2P/PK4n1/1P6/8/8 b - - 0 59	g4f6 b4c5 f6h5 a4a5 h5f4 a5a6 f4e6 c5c6	2654	knightEndgame defensiveMove	1
+uC3mE	8/2B5/p1p1k1p1/6p1/P3K1P1/8/2Pb4/8 b - - 1 36	d2f4 c7f4 g5f4 e4f4 e6f6 a4a5 c6c5 c2c3 g6g5 f4e4	2654	zugzwang bishopEndgame defensiveMove	1
 A11jj	8/1p3kp1/3p1q1p/pPp5/P1PpP2P/3P1QP1/6K1/8 w - - 2 34	f3f5 f6f5 e4f5 f7f6 g3g4 h6h5 g2f3 f6e5	2655	queenEndgame	1
 YJLqs	8/p7/1ppp4/4k2p/P3P1p1/1PP1K1P1/7P/8 w - - 0 37	b3b4 b6b5 a4b5 c6b5 e3d3 d6d5 e4d5 e5d5	2655	zugzwang pawnEndgame	1
 vdLZq	2K5/5k2/1p4p1/6Bp/p2P3P/1p6/P7/8 w - - 0 45	g5c1 b3a2 c1b2 a4a3 b2a1 b6b5 d4d5 b5b4 d5d6 b4b3 d6d7 b3b2 a1b2 a3b2 d7d8q b2b1q	2656	bishopEndgame	1
@@ -731,40 +896,44 @@ MaC1g	8/p7/5pK1/4k1p1/P7/5P2/6P1/8 b - - 3 43	a7a5 g2g3 e5e6 f3f4 g5g4 g6h5 e6f5
 O9DJY	8/4k3/p4b2/P3pKP1/8/8/3B4/8 b - - 0 53	f6g7 f5g6 g7h8 g6h7 h8f6 g5g6 e5e4 d2g5 f6g5 g6g7	2657	bishopEndgame	1
 we37n	5k2/2Q5/1p3p1p/p1p2P1K/2Pp2P1/4q3/PP5P/8 w - - 9 42	h5g6 e3e7 c7b8 e7e8 b8e8 f8e8 g6f6 e8f8 f6e5 d4d3	2657	queenEndgame	1
 SYu1L	8/2k3pB/ppp1p3/2P1P2p/1P1K2bP/P7/8/8 b - - 0 40	g4f5 c5b6 c7b6 h7f5 e6f5 e5e6 b6c7 d4e5 f5f4 e5f4	2658	bishopEndgame	1
-g6Lik	8/8/2p1Q3/1pk5/5K1P/8/6P1/q7 w - - 8 46	e6e5 a1e5 f4e5 b5b4 e5e4 b4b3 e4d3 c5b4	2658	queenEndgame	1
+g6Lik	8/8/2p1Q3/1pk5/5K1P/8/6P1/q7 w - - 8 46	e6e5 a1e5 f4e5 b5b4 e5e4 b4b3 e4d3 c5b4	2658	queenEndgame defensiveMove	1
 RxrYS	8/1k1n2p1/2p2p1p/3p1P2/3PpKPP/4P3/8/8 b - - 0 49	g7g5 f5g6 d7f8 h4h5 f8e6 f4f5 e6g7 f5f6	2659	knightEndgame	1
-4y3Si	8/4kp2/6p1/7p/5K2/7P/5PP1/8 b - - 1 47	e7f6 h3h4 f6g7 f4e5 f7f6 e5e6 g6g5 g2g3 g5g4 e6e7	2660	zugzwang pawnEndgame	1
-5dCv3	8/p7/6p1/3k1p2/P7/2pK1P1P/6P1/8 b - - 3 46	d5e5 g2g3 c3c2 d3c2 f5f4 g3g4 g6g5 c2c3 e5d5 a4a5	2660	zugzwang pawnEndgame	1
+2yBHS	r5k1/8/7p/4bN2/1P4p1/P2p4/R4PPP/6K1 w - - 0 31	f5h6 g8h7 h6g4 a8c8 g2g3 c8c2 g4e5 d3d2 a2c2 d2d1q g1g2 d1c2	2660	defensiveMove	1
+4y3Si	8/4kp2/6p1/7p/5K2/7P/5PP1/8 b - - 1 47	e7f6 h3h4 f6g7 f4e5 f7f6 e5e6 g6g5 g2g3 g5g4 e6e7	2660	zugzwang pawnEndgame defensiveMove	1
+5dCv3	8/p7/6p1/3k1p2/P7/2pK1P1P/6P1/8 b - - 3 46	d5e5 g2g3 c3c2 d3c2 f5f4 g3g4 g6g5 c2c3 e5d5 a4a5	2660	zugzwang pawnEndgame defensiveMove	1
 GEyrC	8/6pp/3k4/8/1p1PK1PP/8/6P1/8 w - - 0 46	e4d3 d6d5 h4h5 h7h6 d3e3 d5c4 g4g5 h6g5	2660	zugzwang pawnEndgame	1
-nCyH7	8/8/3N1nk1/3p3p/2pP2p1/2P5/P1K2PP1/8 w - - 4 41	a2a4 h5h4 a4a5 f6d7 d6c8 d7b8 c8e7 g6g5	2661	knightEndgame	1
+nCyH7	8/8/3N1nk1/3p3p/2pP2p1/2P5/P1K2PP1/8 w - - 4 41	a2a4 h5h4 a4a5 f6d7 d6c8 d7b8 c8e7 g6g5	2661	knightEndgame defensiveMove	1
 smAGA	8/p5p1/8/1p1k4/2p2K2/6P1/PPP5/8 w - - 1 32	f4f5 d5d4 f5g6 d4e3 g6g7 e3d2 g3g4 d2c2 g4g5 c2b2 g5g6 c4c3	2661	pawnEndgame	1
-H74L7	8/4Kn1P/5P2/8/3k4/2p5/8/8 b - - 1 48	f7h8 f6f7 c3c2 f7f8q h8g6 e7d6 g6f8 h7h8q	2662	knightEndgame	1
+H74L7	8/4Kn1P/5P2/8/3k4/2p5/8/8 b - - 1 48	f7h8 f6f7 c3c2 f7f8q h8g6 e7d6 g6f8 h7h8q	2662	knightEndgame defensiveMove	1
 QLjDi	8/p3n1p1/2k1p2p/4P3/3K4/P5N1/5P1P/8 b - - 4 47	e7f5 g3f5 e6f5 h2h4 g7g5 h4g5 h6g5 e5e6 c6d6 e6e7 d6e7 d4e5 f5f4 e5f5	2662	knightEndgame	1
 mUST4	8/5p2/2k1pR2/1p2P3/2pP1r2/K1P5/5P2/8 b - - 1 38	f4f6 e5f6 c6b6 a3b4 b6a6 f2f3 a6b6 f3f4 b6c6 b4a5 b5b4 a5b4	2662	zugzwang	1
 zU2Db	8/8/4k1p1/1pp3p1/p4PP1/3K2P1/PP6/8 w - - 0 45	a2a3 e6d5 f4f5 g6f5 g4f5 g5g4 f5f6 d5e6 d3e4 e6f6	2662	zugzwang pawnEndgame	1
 O9v6r	6k1/3q2pp/p7/1p6/2p5/P1P1Q2P/1P3PP1/6K1 w - - 2 29	e3d4 d7d4 c3d4 a6a5 g1f1 b5b4 a3b4 c4c3 b2c3 a5a4 f1e2 a4a3	2663	queenEndgame	1
-jzooR	8/1b6/1P1k4/1K6/8/2P5/1P6/8 b - - 2 54	d6d5 c3c4 d5d6 c4c5 d6d7 b2b4 d7c8 c5c6 b7a8 b5c5	2663	zugzwang bishopEndgame	1
+jzooR	8/1b6/1P1k4/1K6/8/2P5/1P6/8 b - - 2 54	d6d5 c3c4 d5d6 c4c5 d6d7 b2b4 d7c8 c5c6 b7a8 b5c5	2663	zugzwang bishopEndgame defensiveMove	1
 7z3G9	8/p7/2p5/8/2PP2pk/P7/5K2/8 b - - 0 39	h4h3 f2g1 h3h4 c4c5 h4g5 d4d5 g5f6 d5d6	2664	pawnEndgame	1
 8riOK	8/8/p1k5/6pp/1P3p2/5P1P/3K2P1/8 w - - 0 47	d2d3 c6b5 d3c3 b5a4 c3c4 h5h4 c4c3 a4a3	2664	zugzwang pawnEndgame	1
 GsgEt	8/5p1p/p2q1kp1/4p3/PP6/2Q4P/6P1/6K1 b - - 0 44	d6d4 c3d4 e5d4 a4a5 f6e5 b4b5 a6b5 a5a6	2664	queenEndgame	1
-T3iA4	8/5pp1/1k2p3/3pP1P1/3K4/4P3/2P5/8 b - - 3 43	b6c6 e3e4 d5e4 c2c4 c6b6 d4e4 b6c5 e4d3 c5b4 d3d4 g7g6 d4d3	2664	zugzwang pawnEndgame	1
+T3iA4	8/5pp1/1k2p3/3pP1P1/3K4/4P3/2P5/8 b - - 3 43	b6c6 e3e4 d5e4 c2c4 c6b6 d4e4 b6c5 e4d3 c5b4 d3d4 g7g6 d4d3	2664	zugzwang pawnEndgame defensiveMove	1
 aS6hO	3b4/1p6/3Pk3/1PP1p1p1/p3KP2/5P2/5B2/8 b - - 0 34	g5f4 c5c6 b7c6 b5b6 a4a3 b6b7 a3a2 b7b8q a2a1q b8c8	2665	bishopEndgame	1
 2r0af	8/8/p5p1/1p1p1pP1/7p/kP2PP1P/P7/1K6 w - - 0 37	f3f4 a6a5 b1a1 a5a4 b3a4 a3a4 a1b2 b5b4 b2c2 a4a3	2666	zugzwang pawnEndgame	1
 6TzPS	8/4k1K1/1p6/5P2/5n1P/3B4/8/8 b - - 0 43	f4d3 f5f6 e7d7 h4h5 d3f4 h5h6 d7e6 h6h7	2666	knightEndgame	1
-LVgT9	8/6p1/kP2pnPp/P1Kp1p1P/5P2/3PP3/8/8 b - - 4 48	f6h5 c5c6 h5f6 b6b7 a6a7 c6c7 f6e8 c7d7	2668	knightEndgame	1
+LVgT9	8/6p1/kP2pnPp/P1Kp1p1P/5P2/3PP3/8/8 b - - 4 48	f6h5 c5c6 h5f6 b6b7 a6a7 c6c7 f6e8 c7d7	2668	knightEndgame defensiveMove	1
 IviGe	8/7p/p7/3kb1P1/5p1P/1P2pK2/P7/2B5 b - - 1 40	d5d4 c1b2 d4d5 b2e5 d5e5 h4h5 a6a5 g5g6 h7g6 h5h6	2669	bishopEndgame	1
 V54sI	5k2/2p3p1/1p2p2p/1P5Q/2P2P2/4q1P1/6PK/8 w - - 2 35	h5e5 e3e5 f4e5 f8f7 h2h3 f7g6 h3g4 h6h5 g4f4 g6h6 g3g4 h5h4 g4g5 h6h5	2669	queenEndgame	1
 xyjdn	8/7p/8/p1p1k1p1/2P3Pn/1P2K2P/P7/6N1 w - - 0 40	g1f3 h4f3 e3f3 e5d4 a2a3 h7h6 f3e2 d4c3	2669	zugzwang knightEndgame	1
 4n7hw	8/5p2/p7/1k2pp1p/7P/P2KPP2/5P2/8 w - - 0 31	d3c3 b5a4 c3b2 e5e4 f3f4 a6a5 b2a2 a4b5	2671	zugzwang pawnEndgame	1
-9X1Ag	8/1N3p2/2p5/P6K/P7/5n2/2k5/8 b - - 0 45	f3e5 a5a6 e5d7 a4a5 d7f6 h5g5 f6d5 a6a7 d5c7 g5f6	2671	knightEndgame	1
-RTMIK	8/8/p2p4/2p2p2/3k1P2/1P3K2/8/2B5 w - - 1 47	c1b2 d4d3 b2f6 d6d5 f6e7 c5c4 b3c4 d5c4 f3f2 d3d2	2671	bishopEndgame	1
-fSI4A	8/8/p1p2kpp/1p1p2p1/1P1P1PP1/2P2K1P/P7/8 b - - 1 34	h6h5 g4h5 g6h5 f3g3 f6f5 f4g5 f5g5 h3h4 g5f5 g3f3	2671	zugzwang pawnEndgame	1
-qjOal	8/8/3q2k1/6p1/8/6QP/6PK/8 b - - 5 39	d6g3 h2g3 g6h5 g3f2 g5g4 f2g3 g4h3 g3h3 h5g5 h3g3	2671	zugzwang	1
-dm8Sm	8/6k1/4pp2/5q1p/5b1P/5PP1/3Q2K1/8 w - - 0 49	d2f4 f5f4 g3f4 g7g6 g2f2 g6f5 f2e3 e6e5 f4e5 f5e5 f3f4 e5d5 e3d3 f6f5	2673	zugzwang queenEndgame	1
-lmlJl	8/8/p5k1/1p3pP1/1P1Q1P2/4K3/8/7q b - - 15 53	h1c6 d4f6 c6f6 g5f6 g6f6 e3d4 f6e7 d4e5 a6a5 b4a5 b5b4 e5d4	2673	queenEndgame	1
+9X1Ag	8/1N3p2/2p5/P6K/P7/5n2/2k5/8 b - - 0 45	f3e5 a5a6 e5d7 a4a5 d7f6 h5g5 f6d5 a6a7 d5c7 g5f6	2671	knightEndgame defensiveMove	1
+RTMIK	8/8/p2p4/2p2p2/3k1P2/1P3K2/8/2B5 w - - 1 47	c1b2 d4d3 b2f6 d6d5 f6e7 c5c4 b3c4 d5c4 f3f2 d3d2	2671	bishopEndgame defensiveMove	1
+fSI4A	8/8/p1p2kpp/1p1p2p1/1P1P1PP1/2P2K1P/P7/8 b - - 1 34	h6h5 g4h5 g6h5 f3g3 f6f5 f4g5 f5g5 h3h4 g5f5 g3f3	2671	zugzwang pawnEndgame defensiveMove	1
+qjOal	8/8/3q2k1/6p1/8/6QP/6PK/8 b - - 5 39	d6g3 h2g3 g6h5 g3f2 g5g4 f2g3 g4h3 g3h3 h5g5 h3g3	2671	zugzwang defensiveMove	1
+dm8Sm	8/6k1/4pp2/5q1p/5b1P/5PP1/3Q2K1/8 w - - 0 49	d2f4 f5f4 g3f4 g7g6 g2f2 g6f5 f2e3 e6e5 f4e5 f5e5 f3f4 e5d5 e3d3 f6f5	2673	zugzwang queenEndgame defensiveMove	1
+lmlJl	8/8/p5k1/1p3pP1/1P1Q1P2/4K3/8/7q b - - 15 53	h1c6 d4f6 c6f6 g5f6 g6f6 e3d4 f6e7 d4e5 a6a5 b4a5 b5b4 e5d4	2673	queenEndgame defensiveMove	1
+wYCSV	8/1pp5/4Qqkp/pP4p1/P6B/6PP/8/6Kb w - - 6 38	e6f6 g6f6 h4g5 f6g5 g1h1 g5f5 h1g2 f5e4	2673	defensiveMove	1
+Exh49	8/p7/2p3p1/4rk2/2P2p1P/1P3K1P/P2R4/8 w - - 0 34	d2e2 e5e2 f3e2 c6c5 a2a3 a7a5 e2d3 f5e5	2674	defensiveMove	1
 FjAtn	8/p7/1p3k2/2p3p1/2P3Kp/P2P3P/6P1/8 w - - 2 51	g2g3 h4g3 g4g3 f6e5 a3a4 e5d4 g3g4 d4d3 g4g5 d3c4	2674	pawnEndgame	1
 VyKWW	8/5b2/2B4p/2K5/7k/8/1P6/8 b - - 1 59	h4g3 b2b4 h6h5 b4b5 f7e6 c5d6 e6c4 b5b6 c4a6 c6b5 a6b5 b6b7	2674	bishopEndgame	1
-XM1b6	8/2P1k2p/1p4p1/1P1P2P1/2Q1p3/5q2/8/6K1 b - - 2 44	f3e3 g1f1 e3f3 f1e1 e4e3 d5d6 e7d6 c7c8n	2674	queenEndgame	1
+XM1b6	8/2P1k2p/1p4p1/1P1P2P1/2Q1p3/5q2/8/6K1 b - - 2 44	f3e3 g1f1 e3f3 f1e1 e4e3 d5d6 e7d6 c7c8n	2674	queenEndgame defensiveMove	1
+fRDkK	4r3/5ppp/3k4/8/8/1P1r1K2/P4RPP/R7 w - - 3 30	f3g4 e8e4 f2f4 h7h5 g4g5 d3d5 f4f5 f7f6 g5g6 e4g4 g6h5 d5d4	2674	defensiveMove	1
 jsnvC	8/8/6kp/6p1/5pP1/5P1P/4K3/8 b - - 15 55	h6h5 e2d3 g6f6 d3d4 f6e6 g4h5 e6f5 d4d5 f5f6 d5e4	2674	zugzwang pawnEndgame	1
 kJw1G	8/p7/5k2/1pp4p/4K3/1P5P/P5P1/8 b - - 1 45	f6e6 g2g4 h5h4 a2a4 a7a6 a4a5 c5c4 b3c4	2674	zugzwang pawnEndgame	1
 qcMPj	8/3b1B2/p3p3/3pP3/1K1P4/2P5/1k6/8 w - - 2 45	c3c4 a6a5 b4a5 d5c4 d4d5 c4c3 d5e6 d7e8 f7e8 c3c2 a5b5 c2c1q	2674	bishopEndgame	1
@@ -772,152 +941,159 @@ qcMPj	8/3b1B2/p3p3/3pP3/1K1P4/2P5/1k6/8 w - - 2 45	c3c4 a6a5 b4a5 d5c4 d4d5 c4c3
 Dn7uK	8/8/pp6/7p/P2k1n1P/3P2N1/3K4/8 w - - 6 63	g3e2 f4e2 d2e2 d4c3 e2e3 b6b5 d3d4 c3c4 d4d5 c4d5	2675	knightEndgame	1
 EKWba	8/8/1B2k3/1p4p1/1P3p1p/1b2KP1P/6P1/8 w - - 0 46	e3d4 e6f5 d4d3 b3c4 d3d2 c4f1 d2e1 f1g2 e1f2 g2h3	2675	bishopEndgame	1
 DLkri	8/pp1P2pk/3q3p/8/2p1p1Q1/2P5/PP4P1/6K1 b - - 1 41	e4e3 g4e4 g7g6 e4d4 e3e2 g1f2 d6e7 f2e1	2676	queenEndgame	1
-Ztw6q	8/8/1ppk1p2/p7/1PPP4/3K4/P7/8 w - - 0 38	a2a3 a5b4 a3b4 b6b5 d3c3 b5c4 c3c4 f6f5	2676	pawnEndgame	1
-Dscyd	8/8/5n1P/5p2/pkPK4/1p4P1/1N6/8 w - - 0 48	c4c5 a4a3 b2d3 b4a4 h6h7 f6h7 c5c6 a3a2	2677	knightEndgame	1
+Ztw6q	8/8/1ppk1p2/p7/1PPP4/3K4/P7/8 w - - 0 38	a2a3 a5b4 a3b4 b6b5 d3c3 b5c4 c3c4 f6f5	2676	pawnEndgame defensiveMove	1
+Dscyd	8/8/5n1P/5p2/pkPK4/1p4P1/1N6/8 w - - 0 48	c4c5 a4a3 b2d3 b4a4 h6h7 f6h7 c5c6 a3a2	2677	knightEndgame defensiveMove	1
 LIi1S	8/P7/1Q4k1/5p2/1K6/2P2q2/6p1/8 b - - 1 57	g6g5 b6d8 g5f4 d8b8 f4e3 a7a8q f3a8 b8a8	2677	queenEndgame	1
-upOO4	8/7p/4Q3/4p1p1/6k1/P6q/8/6K1 b - - 9 47	g4g3 e6e5 g3h4 e5e4 h3g4 e4g4 h4g4 a3a4 g4f5 a4a5	2677	queenEndgame	1
+upOO4	8/7p/4Q3/4p1p1/6k1/P6q/8/6K1 b - - 9 47	g4g3 e6e5 g3h4 e5e4 h3g4 e4g4 h4g4 a3a4 g4f5 a4a5	2677	queenEndgame defensiveMove	1
 pM4Nl	8/8/8/2Pk4/5pp1/1N5p/P4K2/8 w - - 0 51	a2a4 g4g3 f2g1 f4f3 b3d2 f3f2 g1f1 d5d4	2678	knightEndgame	1
 5CV1T	8/8/1p2k2p/p3p1qP/P2pQ3/3P1P2/1P4K1/8 w - - 1 47	e4g4 g5g4 f3g4 e6f6 g2g3 f6g5 g3f3 g5h4 b2b3 h4g5 f3e4 g5g4 e4e5 g4h5	2679	queenEndgame	1
 8jWUU	8/3kn3/1K6/PP6/8/8/8/8 b - - 2 72	d7c8 b6a7 c8d7 a5a6 d7d6 a7b7 d6c5 a6a7 c5b5 a7a8q	2679	zugzwang knightEndgame	1
 BT7Tr	8/P7/1n1N4/3P4/3K1k2/7p/8/8 w - - 1 48	d6c8 b6a8 c8b6 h3h2 b6a8 h2h1q a8b6 h1a1	2679	knightEndgame	1
-MvuP5	8/1b6/p4BP1/1p1pp3/6k1/2P1K3/PP6/8 b - - 0 35	g4f5 g6g7 d5d4 c3d4 b7d5 d4e5 d5a2 b2b4	2679	bishopEndgame	1
-iHIXD	8/5p2/4k2p/2p5/P4K1P/8/8/8 b - - 0 44	c5c4 f4e4 c4c3 e4d3 e6d5 d3c3 d5c5 h4h5 f7f6 c3d3 c5b4 d3e4	2679	zugzwang pawnEndgame	1
+MvuP5	8/1b6/p4BP1/1p1pp3/6k1/2P1K3/PP6/8 b - - 0 35	g4f5 g6g7 d5d4 c3d4 b7d5 d4e5 d5a2 b2b4	2679	bishopEndgame defensiveMove	1
+iHIXD	8/5p2/4k2p/2p5/P4K1P/8/8/8 b - - 0 44	c5c4 f4e4 c4c3 e4d3 e6d5 d3c3 d5c5 h4h5 f7f6 c3d3 c5b4 d3e4	2679	zugzwang pawnEndgame defensiveMove	1
 O1nwj	8/8/3p4/p1pKb1B1/4P3/1P3k2/8/8 b - - 1 47	f3g4 g5d2 c5c4 d5c4 g4f3 c4d5 a5a4 b3a4	2680	bishopEndgame	1
 PgeE1	8/5p2/6pp/4pP2/4P1KP/2k5/5P2/8 w - - 0 49	h4h5 g6g5 f5f6 c3d4 g4f5 g5g4 f5g4 d4e4	2680	zugzwang pawnEndgame	1
 2z3yK	8/6pk/6p1/5r2/5RK1/6PP/8/8 b - - 8 56	f5f4 g4f4 h7h6 g3g4 g6g5 f4f5 h6h7 f5g5	2681	zugzwang	1
-mYEpY	1k1q4/pp4Qp/2pK1p2/P7/1P1P4/2P4P/8/8 w - - 7 36	g7d7 d8d7 d6d7 f6f5 c3c4 f5f4 d4d5 f4f3 b4b5 c6c5	2681	queenEndgame	1
-sx0eM	8/8/6kp/1p2pp1p/1P2P2P/2KP4/8/8 w - - 0 56	e4f5 g6f5 d3d4 f5e4 d4e5 e4e5 c3d3 e5d5	2681	zugzwang pawnEndgame	1
+mYEpY	1k1q4/pp4Qp/2pK1p2/P7/1P1P4/2P4P/8/8 w - - 7 36	g7d7 d8d7 d6d7 f6f5 c3c4 f5f4 d4d5 f4f3 b4b5 c6c5	2681	queenEndgame defensiveMove	1
+sx0eM	8/8/6kp/1p2pp1p/1P2P2P/2KP4/8/8 w - - 0 56	e4f5 g6f5 d3d4 f5e4 d4e5 e4e5 c3d3 e5d5	2681	zugzwang pawnEndgame defensiveMove	1
 2C8aA	8/7K/5kP1/1p1p1n2/8/3N4/8/8 b - - 8 53	f5e7 g6g7 d5d4 d3b4 f6f5 b4c6 e7c6 g7g8q	2682	knightEndgame	1
 C5Xd3	8/p6p/2k1p1p1/2ppP3/6P1/2PK3P/PP6/8 w - - 5 31	c3c4 d5c4 d3c4 g6g5 b2b3 a7a6 b3b4 c5b4 c4b4 c6d5	2682	zugzwang pawnEndgame	1
 hznmw	8/1pp5/p4k2/2PP1p1p/PP1Kp2P/8/8/8 b - - 0 34	e4e3 d4e3 f6e5 b4b5 a6b5 d5d6 c7d6 c5c6 b7c6 a4a5 c6c5 a5a6	2682	pawnEndgame	1
-FoZsk	8/4k3/8/p2PN3/1pK2p2/6p1/PP1n2P1/8 w - - 1 39	c4c5 f4f3 d5d6 e7e6 d6d7 f3g2 d7d8q g2g1q	2683	knightEndgame	1
+FoZsk	8/4k3/8/p2PN3/1pK2p2/6p1/PP1n2P1/8 w - - 1 39	c4c5 f4f3 d5d6 e7e6 d6d7 f3g2 d7d8q g2g1q	2683	knightEndgame defensiveMove	1
 sDkO2	8/6k1/p2p2p1/1p6/1P1pP1bp/P2P1QqP/6P1/6K1 w - - 0 38	h3g4 g3f3 g2f3 g6g5 e4e5 g7f7 e5d6 f7e6 f3f4 g5f4 g4g5 e6d6	2686	queenEndgame	1
-CPfEW	8/8/3k2p1/1pp2p1p/8/2B2P2/5PKP/8 w - - 0 32	c3b2 d6d5 g2f1 d5c4 f1e2 c4b3 b2f6 b3c2 f6e7 c5c4	2687	bishopEndgame	1
+CPfEW	8/8/3k2p1/1pp2p1p/8/2B2P2/5PKP/8 w - - 0 32	c3b2 d6d5 g2f1 d5c4 f1e2 c4b3 b2f6 b3c2 f6e7 c5c4	2687	bishopEndgame defensiveMove	1
 I7wNF	8/8/1k6/4N3/2P1p3/4K1p1/P4n2/8 w - - 0 48	a2a4 f2h3 e5f3 g3g2 e3e4 h3g5 f3g5 g2g1q	2687	knightEndgame	1
-NWjQC	5b2/pK6/1p6/2p2P2/2P5/5k2/PP6/8 b - - 1 53	f3e4 b7a7 e4d3 b2b3 d3c3 a7b6 c3b4 a2a4	2687	bishopEndgame	1
+NWjQC	5b2/pK6/1p6/2p2P2/2P5/5k2/PP6/8 b - - 1 53	f3e4 b7a7 e4d3 b2b3 d3c3 a7b6 c3b4 a2a4	2687	bishopEndgame defensiveMove	1
 IQvle	8/4kp2/1pb2p1p/p1p1pB2/P1P1P2P/1P2KPP1/8/8 b - - 0 29	c6d7 f5d7 e7d7 f3f4 d7e6 e3f3 f6f5 e4f5	2688	bishopEndgame	1
 R6rXC	8/p7/1p2k3/6pp/2PP4/4K3/P5P1/8 b - - 0 46	e6d6 e3e4 d6e6 d4d5 e6f6 d5d6 f6e6 d6d7	2688	pawnEndgame	1
 a4ihl	8/8/5k1p/2n2p2/p2KpN2/P5PP/2P5/8 b - - 2 48	c5e6 f4e6 f6e6 g3g4 e6f6 c2c4 f6e6 c4c5 e6f6 c5c6	2689	zugzwang knightEndgame	1
 ulBiD	8/2p5/5p2/8/8/2k1PP2/4K3/8 w - - 7 42	e3e4 c3d4 e2d2 c7c6 d2e2 c6c5 e2d2 c5c4 d2e2 c4c3	2689	zugzwang pawnEndgame	1
-uRNFp	5k2/8/2Q5/1P2Pp1p/5P1P/P5PK/q1p3r1/8 w - - 0 51	c6g2 a2c4 g2d2 c4f1 h3h2 f1d1 d2b4 f8e8	2690	queenEndgame	1
-9GuvG	8/8/5qkp/6p1/5p2/4Q1PP/7K/8 w - - 0 60	g3f4 f6f4 e3g3 f4g3 h2g3 g6f5 g3f3 h6h5 f3e3 f5e5	2691	zugzwang queenEndgame	1
+2yJGu	2r3k1/7p/p3p1p1/1p2Pp2/4pPP1/1B2P2R/4Q2P/2q3K1 w - - 0 27	g1f2 c8d8 b3e6 g8f8 h3h7 d8d2 h7f7 f8e8 f7d7 d2e2	2690	defensiveMove	1
+uRNFp	5k2/8/2Q5/1P2Pp1p/5P1P/P5PK/q1p3r1/8 w - - 0 51	c6g2 a2c4 g2d2 c4f1 h3h2 f1d1 d2b4 f8e8	2690	queenEndgame defensiveMove	1
+9GuvG	8/8/5qkp/6p1/5p2/4Q1PP/7K/8 w - - 0 60	g3f4 f6f4 e3g3 f4g3 h2g3 g6f5 g3f3 h6h5 f3e3 f5e5	2691	zugzwang queenEndgame defensiveMove	1
 JuhHs	8/5p2/7p/N2k4/8/p3P1KP/5PP1/8 w - - 0 44	g3f4 a3a2 a5b3 d5c4 b3a1 c4c3 f4e4 f7f5 e4f5 c3b2 e3e4 b2a1	2691	knightEndgame	1
 g2cZJ	8/8/6p1/3k1p2/6pP/3PK1P1/8/8 w - - 3 78	d3d4 d5c4 e3f4 c4d4 f4g5 d4e4 g5g6 f5f4 h4h5 f4g3 h5h6 g3g2 h6h7 g2g1q h7h8q g1b6	2691	zugzwang pawnEndgame	1
 vcIks	4Q3/5ppk/7p/P7/4P3/2p2P1P/1q4PK/8 w - - 3 42	e8f7 b2b8 e4e5 b8e5 f3f4 e5c5 f7d7 c3c2	2691	queenEndgame	1
-MrfYq	8/4kp2/2K1p1p1/3pP1Pp/1P3n2/8/3N2P1/8 b - - 0 36	f4g2 b4b5 g2e1 b5b6 e1d3 d2f3 d3b4 c6b5	2692	knightEndgame	1
+MrfYq	8/4kp2/2K1p1p1/3pP1Pp/1P3n2/8/3N2P1/8 b - - 0 36	f4g2 b4b5 g2e1 b5b6 e1d3 d2f3 d3b4 c6b5	2692	knightEndgame defensiveMove	1
 ckiTz	8/8/2k3p1/ppp2p1p/2P2P1P/P1PK2P1/8/8 w - - 0 41	c4b5 c6b5 d3c2 b5a4 c2b2 c5c4 b2a2 a4b5	2694	zugzwang pawnEndgame	1
 lD6c4	8/8/7p/p4p1P/P2pp3/1Bk3P1/2P1K3/8 w - - 4 45	e2f2 c3d2 b3c4 d2c2 f2e2 d4d3 e2e3 d3d2	2694	bishopEndgame	1
 6RTgo	5rk1/6pp/pp1R4/5P2/P5P1/8/2P3K1/8 b - - 0 32	f8f6 d6f6 g7f6 g2f3 g8f8 f3e4 f8e7 e4d5 e7d7 c2c3 a6a5 c3c4 h7h6 c4c5	2695	zugzwang	1
-kck6V	8/8/7p/pppk4/5P2/PP1K3P/8/8 w - - 0 33	h3h4 h6h5 a3a4 b5b4 f4f5 d5e5 f5f6 e5f6 d3c4 f6f5	2695	zugzwang pawnEndgame	1
+kck6V	8/8/7p/pppk4/5P2/PP1K3P/8/8 w - - 0 33	h3h4 h6h5 a3a4 b5b4 f4f5 d5e5 f5f6 e5f6 d3c4 f6f5	2695	zugzwang pawnEndgame defensiveMove	1
 yZ4cs	8/7p/5p2/2N5/3K1P2/8/n2k3P/8 b - - 2 41	a2c3 c5e4 c3e4 d4e4 h7h5 f4f5 h5h4 e4d5 h4h3 d5e6 d2e3 e6f6	2695	knightEndgame	1
-dRBwy	8/p7/2p5/2p5/2P2pk1/4p3/PP1B2K1/8 w - - 0 32	d2c1 f4f3 g2f1 g4f4 b2b3 f4e4 c1a3 e4d4 a3b2 d4d3 b2f6 e3e2 f1f2 d3d2 f6g5 d2d1	2697	bishopEndgame	1
-7f9QG	8/8/8/2b5/6P1/5K2/k6P/8 b - - 2 66	c5e7 f3e4 a2b3 e4f5 b3c4 g4g5 c4d5 h2h4	2698	bishopEndgame	1
-hOYwL	3K4/6p1/6kp/1pB2p2/1P6/8/8/8 w - - 1 47	d8c7 f5f4 c7c6 h6h5 c5f2 g6g5 c6b5 h5h4	2698	bishopEndgame	1
+dRBwy	8/p7/2p5/2p5/2P2pk1/4p3/PP1B2K1/8 w - - 0 32	d2c1 f4f3 g2f1 g4f4 b2b3 f4e4 c1a3 e4d4 a3b2 d4d3 b2f6 e3e2 f1f2 d3d2 f6g5 d2d1	2697	bishopEndgame defensiveMove	1
+7f9QG	8/8/8/2b5/6P1/5K2/k6P/8 b - - 2 66	c5e7 f3e4 a2b3 e4f5 b3c4 g4g5 c4d5 h2h4	2698	bishopEndgame defensiveMove	1
+VGP3G	8/5bk1/2Q4p/7q/5pn1/3P4/PP3PP1/RN3RK1 w - - 0 31	c6c3 g7h7 f1d1 h5h2 g1f1 f4f3 f1e1 f3g2	2698	defensiveMove	1
+hOYwL	3K4/6p1/6kp/1pB2p2/1P6/8/8/8 w - - 1 47	d8c7 f5f4 c7c6 h6h5 c5f2 g6g5 c6b5 h5h4	2698	bishopEndgame defensiveMove	1
 xQhGR	6k1/3q1pp1/4p2p/8/2QP4/p7/P4PPP/6K1 w - - 0 29	c4c3 d7b7 h2h3 b7b1 g1h2 b1a2 d4d5 a2b2	2698	queenEndgame	1
 y53WP	8/8/3p1k1p/p2P2p1/1p4P1/1P1K3P/P7/8 w - - 1 40	d3c4 f6e5 c4b5 e5d5 b5a5 d5c5 a5a4 d6d5 a2a3 b4a3 a4a3 c5d4 b3b4 d4c4	2698	pawnEndgame	1
 3JW6C	8/8/8/p4pkp/P3p3/4P1PP/5K2/8 w - - 0 38	f2g2 g5f6 g2f2 f6e5 g3g4 h5g4 h3g4 f5f4 e3f4 e5f4	2699	zugzwang pawnEndgame	1
-D910c	8/1n6/1P4k1/2p5/P3K2P/8/8/8 b - - 4 47	g6h5 e4d5 h5h4 d5c4 h4g5 c4b5 g5f5 a4a5	2699	knightEndgame	1
-SmHxV	8/5p1p/6p1/1p6/8/kPK3P1/5P1P/8 b - - 2 37	b5b4 c3c4 f7f5 h2h4 h7h6 f2f3 g6g5 h4h5 g5g4 f3f4 a3b2 c4b4	2699	zugzwang pawnEndgame	1
-nSdfR	8/5p1k/4q1p1/2p4p/3QPP2/7P/5KP1/8 w - - 0 37	d4d5 e6d5 e4d5 h7g7 f2e3 g7f6 g2g4 f6e7	2699	queenEndgame	1
+D910c	8/1n6/1P4k1/2p5/P3K2P/8/8/8 b - - 4 47	g6h5 e4d5 h5h4 d5c4 h4g5 c4b5 g5f5 a4a5	2699	knightEndgame defensiveMove	1
+Qbz7u	8/8/8/Rr4kp/1P6/6K1/8/8 b - - 1 36	h5h4 g3f3 b5f5 f3e4 f5a5 b4a5 g5g4 e4e3 h4h3 e3f2	2699	defensiveMove	1
+SmHxV	8/5p1p/6p1/1p6/8/kPK3P1/5P1P/8 b - - 2 37	b5b4 c3c4 f7f5 h2h4 h7h6 f2f3 g6g5 h4h5 g5g4 f3f4 a3b2 c4b4	2699	zugzwang pawnEndgame defensiveMove	1
+nSdfR	8/5p1k/4q1p1/2p4p/3QPP2/7P/5KP1/8 w - - 0 37	d4d5 e6d5 e4d5 h7g7 f2e3 g7f6 g2g4 f6e7	2699	queenEndgame defensiveMove	1
 K4YJP	8/2pk1p2/7p/2pPPP2/1pK3P1/8/8/8 b - - 4 38	c7c6 d5d6 f7f6 c4c5 b4b3 e5e6 d7d8 c5c6 b3b2 e6e7	2700	zugzwang pawnEndgame	1
 f6Fpf	8/7P/2k3n1/6N1/p7/8/5K2/8 w - - 1 43	g5f7 c6d5 f2g3 a4a3 g3g4 d5e6 h7h8q g6h8	2700	knightEndgame	1
 iqBVi	8/6p1/1p1k1p1p/p2p1P2/3K2P1/P1P5/1P5P/8 b - - 0 37	b6b5 b2b3 a5a4 b3a4 b5a4 h2h3 h6h5 g4h5	2701	zugzwang pawnEndgame	1
 3buKQ	8/4k3/7p/p7/1pp3P1/5K2/7P/2N5 w - - 0 42	f3e4 b4b3 c1e2 a5a4 e4d4 b3b2 e2c3 a4a3	2703	knightEndgame	1
+k7ooY	r4r1k/5p2/pQ1p3N/8/P1pP3P/1pP4q/1P6/R4KR1 w - - 3 30	g1g2 h3h1 f1f2 h1a1 b6d6 a1b2 f2g1 b2c1 g1h2 f7f6	2703	defensiveMove	1
 rqP81	2b5/4k3/1P6/4K1p1/1p2P1B1/8/8/8 b - - 2 45	e7d8 e5d6 b4b3 e4e5 b3b2 b6b7 c8b7 e5e6	2703	bishopEndgame	1
 tB0wK	8/8/pp6/8/P1P1p3/1Pk5/4K3/8 w - - 2 52	e2e3 a6a5 e3e4 c3b3 e4d5 b3b4 d5d6 b4c4	2703	zugzwang pawnEndgame	1
-Thxj1	8/5pk1/8/p5pp/P7/6PP/5P1K/8 w - - 0 39	f2f4 g5g4 h2g1 g7f6 h3g4 h5g4 g1f2 f6e6	2704	pawnEndgame	1
+Thxj1	8/5pk1/8/p5pp/P7/6PP/5P1K/8 w - - 0 39	f2f4 g5g4 h2g1 g7f6 h3g4 h5g4 g1f2 f6e6	2704	pawnEndgame defensiveMove	1
 hhfnR	8/8/p7/1p3K2/1P6/8/P4k2/8 b - - 1 42	f2e3 f5e5 e3d2 e5d6 d2d3 d6d5 d3c2 d5c6 c2c3 c6c5 c3b2 c5b6	2704	zugzwang pawnEndgame	1
 bKnxM	8/8/4p1p1/kp5p/3PP2P/2K3P1/8/8 w - - 11 52	d4d5 e6d5 e4d5 a5a6 c3d4 a6b6 d5d6 b6c6 d4e5 c6d7	2705	zugzwang pawnEndgame	1
-p7Yo1	8/p2N2p1/2p1k2p/3p1p2/5K1P/1P6/P4P1P/8 w - - 2 37	d7e5 g7g5 h4g5 h6g5 f4g5 e6e5 h2h4 d5d4 h4h5 e5e6 h5h6 e6f7	2706	knightEndgame	1
-TANVy	8/pp4pp/6p1/3p4/2pP1kPP/2P2Pn1/P1N2K2/8 b - - 4 34	h7h5 c2b4 g3e4 f3e4 f4e4 g4h5 g6h5 f2e2 a7a5 b4c2	2707	knightEndgame	1
+p7Yo1	8/p2N2p1/2p1k2p/3p1p2/5K1P/1P6/P4P1P/8 w - - 2 37	d7e5 g7g5 h4g5 h6g5 f4g5 e6e5 h2h4 d5d4 h4h5 e5e6 h5h6 e6f7	2706	knightEndgame defensiveMove	1
+TANVy	8/pp4pp/6p1/3p4/2pP1kPP/2P2Pn1/P1N2K2/8 b - - 4 34	h7h5 c2b4 g3e4 f3e4 f4e4 g4h5 g6h5 f2e2 a7a5 b4c2	2707	knightEndgame defensiveMove	1
 0JbV8	8/p7/3p1kp1/Pp6/1P1pP1KP/3P4/8/8 b - - 1 39	f6e6 g4g5 e6f7 g5h6 f7f6 a5a6 f6f7 h6h7	2708	zugzwang pawnEndgame	1
 Hz27q	8/8/3p4/1p2p3/1P6/2P3k1/1P2K3/8 b - - 0 55	d6d5 c3c4 d5c4 e2e3 g3g2 e3e4 g2f1 e4e5	2708	pawnEndgame	1
-NNIVK	8/8/p7/2K2kpp/1P6/P6P/8/8 w - - 0 49	a3a4 g5g4 h3g4 h5g4 c5d4 g4g3 d4e3 f5g4	2708	pawnEndgame	1
-vygbe	8/1p6/p2P2P1/2B5/2P2p2/1Pb1p1k1/P7/5K2 w - - 2 46	d6d7 g3f3 f1g1 e3e2 c5f2 c3d4 g1h2 d4f2 d7d8q e2e1q d8d5 f3g4	2708	bishopEndgame	1
-HVjja	6k1/4Q3/6pp/2P5/p1q5/8/P3KP2/8 w - - 1 53	e2f3 c4f7 e7f7 g8f7 f3f4 f7e6 f4e4 g6g5 a2a3 h6h5	2709	queenEndgame	1
-8voqX	8/6p1/5pk1/7p/5R1P/r5P1/5PK1/8 w - - 3 43	f4f3 a3f3 g2f3 g6f5 f3e3 f5g4 e3e4 g7g6 e4e3 f6f5	2711	zugzwang	1
-N3OHO	8/7p/2pk2p1/P3pp2/1K2P3/2P1nP2/3N3P/8 w - - 0 39	d2c4 e3c4 b4c4 f5f4 a5a6 d6c7 a6a7 c7b7 a7a8q b7a8 c4c5 g6g5	2711	knightEndgame	1
+NNIVK	8/8/p7/2K2kpp/1P6/P6P/8/8 w - - 0 49	a3a4 g5g4 h3g4 h5g4 c5d4 g4g3 d4e3 f5g4	2708	pawnEndgame defensiveMove	1
+vygbe	8/1p6/p2P2P1/2B5/2P2p2/1Pb1p1k1/P7/5K2 w - - 2 46	d6d7 g3f3 f1g1 e3e2 c5f2 c3d4 g1h2 d4f2 d7d8q e2e1q d8d5 f3g4	2708	bishopEndgame defensiveMove	1
+HVjja	6k1/4Q3/6pp/2P5/p1q5/8/P3KP2/8 w - - 1 53	e2f3 c4f7 e7f7 g8f7 f3f4 f7e6 f4e4 g6g5 a2a3 h6h5	2709	queenEndgame defensiveMove	1
+8voqX	8/6p1/5pk1/7p/5R1P/r5P1/5PK1/8 w - - 3 43	f4f3 a3f3 g2f3 g6f5 f3e3 f5g4 e3e4 g7g6 e4e3 f6f5	2711	zugzwang defensiveMove	1
+N3OHO	8/7p/2pk2p1/P3pp2/1K2P3/2P1nP2/3N3P/8 w - - 0 39	d2c4 e3c4 b4c4 f5f4 a5a6 d6c7 a6a7 c7b7 a7a8q b7a8 c4c5 g6g5	2711	knightEndgame defensiveMove	1
 B7jNt	8/8/2k1p3/3b1p1B/1K3P1P/8/8/8 b - - 0 46	d5e4 b4c4 c6d6 c4d4 e4c6 h5g6 d6e7 d4e5	2712	bishopEndgame	1
 ZvxAB	8/8/4kpp1/pp2p2p/2p1PP1P/2P2KP1/PP6/8 w - - 2 32	g3g4 h5g4 f3g4 e5f4 g4f4 g6g5 h4g5 f6g5 f4g5 e6e5	2712	pawnEndgame	1
 kkwsP	8/8/7p/5k2/5p2/5K1P/5P2/8 w - - 2 49	h3h4 h6h5 f3g2 f5e4 g2f1 e4f3 f1g1 f3g4	2712	zugzwang pawnEndgame	1
-NkhzN	8/5q2/6pp/2p2p2/2k3P1/7K/1P1Q2PP/8 w - - 0 48	g4f5 f7f5 h3g3 f5g5 d2g5 h6g5 g3f3 c4d3	2714	queenEndgame	1
+NkhzN	8/5q2/6pp/2p2p2/2k3P1/7K/1P1Q2PP/8 w - - 0 48	g4f5 f7f5 h3g3 f5g5 d2g5 h6g5 g3f3 c4d3	2714	queenEndgame defensiveMove	1
 U7YRJ	5k2/8/4PB2/1P3pp1/p7/4b3/6PK/8 w - - 0 55	h2h3 a4a3 g2g4 f5f4 f6g5 e3d4 b5b6 d4b6	2714	bishopEndgame	1
 55tqs	8/5pk1/1p3qp1/p1p4p/P2pQ2P/1P1P2P1/2P2PK1/8 b - - 5 36	f6e6 e4e6 f7e6 g2f3 g7f6 f3e4 g6g5 f2f3 g5h4 g3h4	2715	queenEndgame	1
-W8rix	8/5ppp/3kp3/pP6/P1P5/2K4P/5P2/8 b - - 1 37	d6c5 f2f4 f7f6 h3h4 g7g6 c3d3 h7h6 d3e4	2715	zugzwang pawnEndgame	1
+W8rix	8/5ppp/3kp3/pP6/P1P5/2K4P/5P2/8 b - - 1 37	d6c5 f2f4 f7f6 h3h4 g7g6 c3d3 h7h6 d3e4	2715	zugzwang pawnEndgame defensiveMove	1
 02BWG	8/8/1p4p1/p2p4/3k4/5PP1/PP1K4/8 w - - 0 36	b2b3 b6b5 a2a3 b5b4 a3a4 g6g5 d2e2 d4c3	2717	zugzwang pawnEndgame	1
 DeiBn	8/p4k2/1p2q1p1/2p2p1p/2P5/1P2KPP1/PQ5P/8 w - - 2 29	e3f4 g6g5 f4g5 e6e3 g5h4 e3d4 b2d4 c5d4	2718	queenEndgame	1
 Vn8f2	8/6p1/2N1k3/1p2P3/p2K3P/1P6/8/2n5 w - - 0 42	d4c5 a4b3 c6d4 e6e5 d4b5 b3b2 b5c3 c1b3	2718	knightEndgame	1
 1Oa2c	8/8/8/ppp1k2p/4P1p1/2P1K1P1/PP6/8 w - - 0 31	b2b4 a5b4 c3b4 c5c4 a2a4 b5a4 b4b5 e5d6 b5b6 d6c6 e4e5 c6b6	2720	pawnEndgame	1
 bce89	8/8/2p4p/p2kP1p1/Pp1Pp1KP/1P4P1/1P6/8 b - - 0 42	g5h4 g3h4 c6c5 e5e6 d5e6 d4c5 e6e5 c5c6	2723	pawnEndgame	1
-5D3vs	8/p3r3/2p2pp1/1k6/4RPP1/PP2K3/8/8 b - - 8 42	e7e4 e3e4 b5c5 g4g5 f6g5 f4g5 c5d6 b3b4 d6e6 a3a4 e6d6 e4d4	2725	zugzwang	1
+5D3vs	8/p3r3/2p2pp1/1k6/4RPP1/PP2K3/8/8 b - - 8 42	e7e4 e3e4 b5c5 g4g5 f6g5 f4g5 c5d6 b3b4 d6e6 a3a4 e6d6 e4d4	2725	zugzwang defensiveMove	1
 7UhiU	8/8/6k1/pp1p2P1/2pp2K1/P2P4/1PP5/8 w - - 0 40	g4f4 a5a4 f4e5 b5b4 a3b4 c4c3 b2c3 a4a3 b4b5 a3a2	2725	pawnEndgame	1
-P9zeP	8/8/8/8/5ppk/7p/2B5/6K1 w - - 2 73	g1f1 f4f3 f1g1 g4g3 c2e4 h4g4 e4c6 g4f4 c6d7 h3h2 g1h1 f4e3 d7g4 g3g2 h1h2 e3f2	2725	bishopEndgame	1
+P9zeP	8/8/8/8/5ppk/7p/2B5/6K1 w - - 2 73	g1f1 f4f3 f1g1 g4g3 c2e4 h4g4 e4c6 g4f4 c6d7 h3h2 g1h1 f4e3 d7g4 g3g2 h1h2 e3f2	2725	bishopEndgame defensiveMove	1
 xjYoF	5k2/3K1p2/6p1/4Q2p/7P/5PP1/8/1q6 b - - 9 60	b1d1 e5d6 d1d6 d7d6 f8e8 f3f4 e8f8 d6d7 f8g7 d7e7 g6g5 h4g5	2725	zugzwang queenEndgame	1
 2aSqn	8/8/1kP1b3/1P2K3/P7/8/8/8 b - - 4 58	e6b3 a4a5 b6c7 a5a6 c7b6 e5d6 b3c2 a6a7 b6a7 d6c7 c2e4 b5b6 a7a6 b6b7	2726	bishopEndgame	1
 BvZl4	8/p7/2pk1p2/2p2p1p/1PP2P1P/1K6/P7/8 b - - 2 42	a7a6 b3a4 d6c7 a4a5 c7b7 b4b5 a6b5 c4b5 c5c4 b5c6	2727	pawnEndgame	1
 EccZ1	8/8/8/8/6k1/6p1/p5K1/N7 w - - 2 57	g2f1 g4f3 a1b3 f3e4 f1g2 e4d5 g2g3 d5c4	2727	knightEndgame	1
-b13fN	8/p6p/1p4pk/4K3/2pQ2P1/2P4P/PP6/2q5 b - - 6 43	c1b2 e5f6 b2c1 f6f7 c1f1 f7g8 h6g5 d4d8 f1f6 h3h4 g5h4 d8f6	2727	queenEndgame	1
+b13fN	8/p6p/1p4pk/4K3/2pQ2P1/2P4P/PP6/2q5 b - - 6 43	c1b2 e5f6 b2c1 f6f7 c1f1 f7g8 h6g5 d4d8 f1f6 h3h4 g5h4 d8f6	2727	queenEndgame defensiveMove	1
 JuCt3	8/p7/1p4p1/2p2k2/3p1P2/P2P1K2/1PP5/8 w - - 0 34	c2c3 d4c3 b2c3 b6b5 c3c4 b5b4 a3b4 c5b4 f3e3 b4b3	2728	pawnEndgame	1
 MmxgI	8/8/7p/p3k2B/P2ppp1P/6P1/3K4/8 w - - 0 42	g3g4 f4f3 g4g5 h6g5 h4g5 e5f5 g5g6 f5f6 h5g4 f6g6	2728	bishopEndgame	1
-htoSA	8/8/3P2k1/2b1Pp2/5Kp1/8/3B4/8 b - - 0 44	c5a3 d6d7 a3e7 d2a5 e7g5 f4g3 f5f4 g3g4 f4f3 a5b6	2728	bishopEndgame	1
+htoSA	8/8/3P2k1/2b1Pp2/5Kp1/8/3B4/8 b - - 0 44	c5a3 d6d7 a3e7 d2a5 e7g5 f4g3 f5f4 g3g4 f4f3 a5b6	2728	bishopEndgame defensiveMove	1
 88rsu	8/8/7p/5K1k/1pB2P2/1Pb5/8/8 b - - 0 69	h5h4 f5g6 h4g4 f4f5 c3e5 f5f6 e5d6 f6f7 d6f8 g6h7	2730	bishopEndgame	1
 c57RD	8/7p/p2k2p1/1p1p2P1/3K2P1/1PP5/P7/8 b - - 0 36	a6a5 a2a4 b5a4 b3a4 d6e6 c3c4 d5c4 d4c4	2730	zugzwang pawnEndgame	1
 f19C5	8/K6p/8/3P2p1/3k2Q1/8/8/5q2 b - - 7 53	f1f4 g4f4 g5f4 d5d6 d4e3 d6d7 f4f3 d7d8q e3e2 d8e8 e2f1 e8b5	2733	queenEndgame	1
-vRivQ	8/2k3p1/5p1p/3K1P2/2P1B2P/8/8/5b2 b - - 2 53	f1e2 c4c5 e2g4 d5e6 g7g6 e6f6 g6f5 e4f5 g4f3 f6e5 c7c6 e5d4	2733	bishopEndgame	1
+vRivQ	8/2k3p1/5p1p/3K1P2/2P1B2P/8/8/5b2 b - - 2 53	f1e2 c4c5 e2g4 d5e6 g7g6 e6f6 g6f5 e4f5 g4f3 f6e5 c7c6 e5d4	2733	bishopEndgame defensiveMove	1
 A4Vug	8/3Q2kq/4p3/p2pPp1P/3P1P2/7K/8/8 b - - 11 48	g7h6 d7e6 h6h5 e6f6 h7g8 f6f5 h5h6 e5e6	2734	queenEndgame	1
-PKWsu	8/8/5Q2/2p3p1/8/4k2P/5qPK/8 w - - 1 43	f6g5 f2f4 g5f4 e3f4 g2g3 f4e4 h2g2 c5c4 g2f2 e4d3	2735	queenEndgame	1
-jdRbh	8/5b2/2kP4/p1P5/5p2/1P3Pp1/2B3K1/8 w - - 5 47	b3b4 a5b4 c2a4 c6b7 c5c6 b7b6 c6c7 f7e6	2736	bishopEndgame	1
+PKWsu	8/8/5Q2/2p3p1/8/4k2P/5qPK/8 w - - 1 43	f6g5 f2f4 g5f4 e3f4 g2g3 f4e4 h2g2 c5c4 g2f2 e4d3	2735	queenEndgame defensiveMove	1
+jdRbh	8/5b2/2kP4/p1P5/5p2/1P3Pp1/2B3K1/8 w - - 5 47	b3b4 a5b4 c2a4 c6b7 c5c6 b7b6 c6c7 f7e6	2736	bishopEndgame defensiveMove	1
 5eLzw	8/8/3k1p2/pB2pKp1/2Pb2P1/5P2/8/8 w - - 2 52	f5f6 e5e4 f6f5 e4e3 f5e4 d6c5 e4d3 c5b4	2738	bishopEndgame	1
 YARte	3B4/8/6pp/4K3/5pkP/8/8/8 w - - 0 66	e5e4 f4f3 d8b6 g4g3 e4e5 h6h5 e5f6 g3h4	2738	bishopEndgame	1
-gtrF5	8/8/4p3/p1p1kpP1/2P4p/PP2K2P/8/8 b - - 0 44	f5f4 e3f3 e5f5 g5g6 f5g6 f3f4 g6f6 a3a4	2738	zugzwang pawnEndgame	1
+gtrF5	8/8/4p3/p1p1kpP1/2P4p/PP2K2P/8/8 b - - 0 44	f5f4 e3f3 e5f5 g5g6 f5g6 f3f4 g6f6 a3a4	2738	zugzwang pawnEndgame defensiveMove	1
 Mka2T	8/8/6p1/8/1PK2k2/8/8/8 b - - 0 46	g6g5 b4b5 f4e5 b5b6 e5d6 c4b5 g5g4 b5a6 d6d5 b6b7	2739	pawnEndgame	1
 V8NeQ	8/6p1/8/1P1kp3/6P1/1K6/8/8 w - - 0 46	b3a4 d5c5 g4g5 g7g6 a4a5 e5e4 a5a6 e4e3 b5b6 e3e2	2740	zugzwang pawnEndgame	1
-oEVmo	8/6pk/6qp/8/4Q1P1/6K1/8/8 w - - 14 62	e4g6 h7g6 g3h4 g6f7 g4g5 f7g6 g5h6 g6h6 h4g4 h6g6	2740	zugzwang	1
-ufBxc	8/6pp/pPk1bp2/2P5/1PPK1P2/8/6PP/8 b - - 0 39	h7h5 b4b5 c6b7 d4c3 a6b5 c4b5 e6d5 g2g3	2741	bishopEndgame	1
+lTZem	1k2r1r1/2p2p2/1p3p1p/3q4/3P1b2/P4N2/1P2QPPP/RR4K1 w - - 7 21	e2d1 f4h2 g1h2 d5h5 h2g1 g8g2 g1g2 h5g4 g2h2 e8g8	2740	defensiveMove	1
+oEVmo	8/6pk/6qp/8/4Q1P1/6K1/8/8 w - - 14 62	e4g6 h7g6 g3h4 g6f7 g4g5 f7g6 g5h6 g6h6 h4g4 h6g6	2740	zugzwang defensiveMove	1
+ufBxc	8/6pp/pPk1bp2/2P5/1PPK1P2/8/6PP/8 b - - 0 39	h7h5 b4b5 c6b7 d4c3 a6b5 c4b5 e6d5 g2g3	2741	bishopEndgame defensiveMove	1
+4g4L7	3rr3/1bq1kppN/p4b1N/1ppp3Q/2P2n1P/PB1P3R/1P3PP1/R5K1 w - - 3 24	a1e1 e7d6 h6f7 c7f7 h5f7 e8e1 g1h2 e1e7	2743	defensiveMove	1
 dY27W	8/1p6/1P6/8/3k1p2/3p3P/5KP1/8 b - - 3 56	d4e4 h3h4 e4f5 h4h5 d3d2 f2e2 f4f3 g2f3	2743	pawnEndgame	1
-ky4on	8/3k4/5p2/4p3/6Pp/3K1P1P/8/8 b - - 3 52	d7e6 d3e4 e6e7 e4f5 e7f7 g4g5 f6g5 f5e5 f7g6 e5e6	2743	zugzwang pawnEndgame	1
+ky4on	8/3k4/5p2/4p3/6Pp/3K1P1P/8/8 b - - 3 52	d7e6 d3e4 e6e7 e4f5 e7f7 g4g5 f6g5 f5e5 f7g6 e5e6	2743	zugzwang pawnEndgame defensiveMove	1
 hO5fw	8/2k5/p6p/Np3P1K/1Pn5/8/8/8 b - - 2 67	c4a5 f5f6 c7d7 h5h6 d7e6 h6g7 a5c6 f6f7	2744	knightEndgame	1
-tdQvM	8/8/2K1k3/3p2pp/2bB4/4P1P1/5P2/8 w - - 0 50	f2f4 h5h4 g3g4 g5f4 e3f4 h4h3 d4g1 d5d4	2745	bishopEndgame	1
+tdQvM	8/8/2K1k3/3p2pp/2bB4/4P1P1/5P2/8 w - - 0 50	f2f4 h5h4 g3g4 g5f4 e3f4 h4h3 d4g1 d5d4	2745	bishopEndgame defensiveMove	1
 nWIJ7	8/6pk/p1p1q2p/1pP5/1P4P1/P2Q3K/7P/8 b - - 0 36	e6g6 d3f5 g6f5 g4f5 g7g5 h3g4 h7g7 g4h5	2746	queenEndgame	1
-JiJP3	8/8/2p2N2/1pP5/1P1p4/4k1p1/P5K1/8 w - - 2 50	f6g4 e3f4 g4f6 d4d3 f6h5 f4e5 g2g3 d3d2	2747	knightEndgame	1
-uwIhc	8/8/8/1p1ppk1p/P7/1P1KB1PP/1b6/8 b - - 0 42	e5e4 d3c2 b2e5 a4a5 d5d4 a5a6 d4e3 a6a7 e5g3 c2d1	2747	bishopEndgame	1
+JiJP3	8/8/2p2N2/1pP5/1P1p4/4k1p1/P5K1/8 w - - 2 50	f6g4 e3f4 g4f6 d4d3 f6h5 f4e5 g2g3 d3d2	2747	knightEndgame defensiveMove	1
+uwIhc	8/8/8/1p1ppk1p/P7/1P1KB1PP/1b6/8 b - - 0 42	e5e4 d3c2 b2e5 a4a5 d5d4 a5a6 d4e3 a6a7 e5g3 c2d1	2747	bishopEndgame defensiveMove	1
 xwtCs	8/1p2k2p/1p2Pp2/2p2K2/2P4P/1P6/8/8 b - - 0 41	h7h6 f5g6 e7e6 g6h6 e6f7 h6h5 f7g7 h5g4	2748	pawnEndgame	1
 PyJlJ	8/4n3/p5p1/2P5/1PK1p3/4k1NP/8/8 w - - 0 41	b4b5 a6b5 c4b5 e3f3 g3f1 e4e3 f1e3 f3e3 b5b6 e3d4	2749	knightEndgame	1
 o8K8i	8/5p1p/2q1p1pk/4P3/5PK1/P7/1Q6/8 b - - 4 45	f7f5 e5f6 c6h1 b2f2 e6e5 f2h4 h1h4 g4h4	2749	queenEndgame	1
 rdzHK	8/p1k5/2p5/5pqp/PP6/5QpP/5P2/6K1 w - - 0 34	f3g3 g5g3 f2g3 c7b6 g1f2 a7a5 b4a5 b6a5	2750	queenEndgame	1
-sy1Kk	8/8/4p1pp/3p4/5P2/k4P2/P6P/1K6 w - - 0 46	h2h4 h6h5 b1a1 d5d4 a1b1 d4d3 b1c1 a3a2 c1d2 a2b2 d2d3 b2c1 d3e2 c1c2 e2e3 c2d1	2751	zugzwang pawnEndgame	1
-Buq8m	6B1/8/3k3p/3P1P2/1p3bPP/p7/2K5/8 w - - 1 45	f5f6 a3a2 c2b2 b4b3 f6f7 d6e7 d5d6 e7f8 d6d7 f4c7	2752	bishopEndgame	1
-PqtAH	8/7p/5ppk/8/5KPP/8/6P1/8 b - - 2 42	g6g5 h4g5 h6g6 g5f6 g6f6 g4g5 f6e6 f4e4	2754	pawnEndgame	1
+sy1Kk	8/8/4p1pp/3p4/5P2/k4P2/P6P/1K6 w - - 0 46	h2h4 h6h5 b1a1 d5d4 a1b1 d4d3 b1c1 a3a2 c1d2 a2b2 d2d3 b2c1 d3e2 c1c2 e2e3 c2d1	2751	zugzwang pawnEndgame defensiveMove	1
+03qQI	8/8/1p2p3/pP3k2/4Q3/3Rr3/1P5P/1K6 b - - 0 44	f5e4 d3e3 e4e3 h2h4 e3f4 b1c2 f4g4 c2d3	2752	defensiveMove	1
+Buq8m	6B1/8/3k3p/3P1P2/1p3bPP/p7/2K5/8 w - - 1 45	f5f6 a3a2 c2b2 b4b3 f6f7 d6e7 d5d6 e7f8 d6d7 f4c7	2752	bishopEndgame defensiveMove	1
+PqtAH	8/7p/5ppk/8/5KPP/8/6P1/8 b - - 2 42	g6g5 h4g5 h6g6 g5f6 g6f6 g4g5 f6e6 f4e4	2754	pawnEndgame defensiveMove	1
 8sZOO	5k2/5p2/5p2/3p1PP1/1p3K2/1P2P3/8/8 b - - 0 43	f8e7 f4g4 f6g5 g4g5 e7e8 g5f6 e8f8 f6e5	2755	zugzwang pawnEndgame	1
-GL0V6	5q2/1p1Q2kp/p2p2p1/P2P2K1/1P4P1/7P/8/8 b - - 1 51	f8f7 d7f7 g7f7 g5h6 f7g8 h3h4 g8h8 h4h5 g6h5 h6h5 h8g7 g4g5 g7g8 h5h6 g8h8 g5g6 h7g6 h6g6 h8g8 g6f6	2757	zugzwang queenEndgame	1
+GL0V6	5q2/1p1Q2kp/p2p2p1/P2P2K1/1P4P1/7P/8/8 b - - 1 51	f8f7 d7f7 g7f7 g5h6 f7g8 h3h4 g8h8 h4h5 g6h5 h6h5 h8g7 g4g5 g7g8 h5h6 g8h8 g5g6 h7g6 h6g6 h8g8 g6f6	2757	zugzwang queenEndgame defensiveMove	1
 Tuy37	8/2k2p2/3p2p1/1P1K3p/8/5P2/6P1/8 b - - 0 43	h5h4 b5b6 c7b6 d5d6 f7f5 d6e5 b6c5 f3f4 c5c6 e5f6	2759	pawnEndgame	1
 4RcQx	3b4/8/3P1kpp/3K4/P4PP1/7P/8/8 b - - 0 51	h6h5 g4h5 g6h5 d5c6 f6e6 f4f5 e6f5 c6d7	2760	bishopEndgame	1
 IdT8z	8/8/3k4/6p1/p1pPK1P1/P6P/8/8 w - - 2 46	e4e3 d6d5 h3h4 g5h4 g4g5 d5e6 g5g6 e6f6 d4d5 f6g6	2761	zugzwang pawnEndgame	1
-nh8hJ	8/1p1k4/p5N1/2n1P2K/7P/6P1/8/8 w - - 0 42	g3g4 c5e6 g6f4 e6f4 h5g5 f4e6 g5f6 b7b5 h4h5 b5b4	2761	knightEndgame	1
-zCvgo	8/2pk1p2/3pqP2/p6P/3Q1P2/6P1/7K/8 b - - 0 38	e6g4 d4d5 g4e6 d5e6 d7e6 h5h6 e6f6 f4f5	2761	queenEndgame	1
+nh8hJ	8/1p1k4/p5N1/2n1P2K/7P/6P1/8/8 w - - 0 42	g3g4 c5e6 g6f4 e6f4 h5g5 f4e6 g5f6 b7b5 h4h5 b5b4	2761	knightEndgame defensiveMove	1
+zCvgo	8/2pk1p2/3pqP2/p6P/3Q1P2/6P1/7K/8 b - - 0 38	e6g4 d4d5 g4e6 d5e6 d7e6 h5h6 e6f6 f4f5	2761	queenEndgame defensiveMove	1
 3ewEP	8/4r2p/8/4k1PK/8/7P/4p3/4R3 w - - 2 46	h5h6 e5f4 h3h4 f4f5 h4h5 e7e6 h6g7 f5g5	2763	zugzwang	1
-ACc2y	8/p7/2Pn4/3P1p2/5P2/4K1kp/5N2/8 w - - 0 50	c6c7 h3h2 f2h1 g3g2 e3d4 d6b5 d4e5 b5c7 d5d6 c7a6 d6d7 a6b8	2764	knightEndgame	1
+ACc2y	8/p7/2Pn4/3P1p2/5P2/4K1kp/5N2/8 w - - 0 50	c6c7 h3h2 f2h1 g3g2 e3d4 d6b5 d4e5 b5c7 d5d6 c7a6 d6d7 a6b8	2764	knightEndgame defensiveMove	1
 ZcmN1	8/5p1k/4pP1P/p1K3P1/2n5/1P6/8/8 b - - 0 59	c4a3 c5d6 a3c4 b3c4 a5a4 c4c5 a4a3 c5c6 a3a2 c6c7 a2a1q c7c8q	2770	knightEndgame	1
 p9TL9	8/2b5/4k1p1/1PP4p/P3K3/7P/8/8 b - - 0 46	e6d7 b5b6 c7d8 e4d5 g6g5 a4a5 g5g4 h3g4	2772	bishopEndgame	1
 tzJah	8/8/5k2/1p3ppp/1PpPp3/2P1P1PP/6K1/8 b - - 5 44	f5f4 e3f4 g5f4 g3f4 f6f5 d4d5 f5f4 d5d6	2776	pawnEndgame	1
-UXfaH	8/7k/p7/1p6/6Q1/2q3KP/2P5/8 w - - 0 41	g3h4 c3c4 h4g5 c4g4 h3g4 a6a5 g5f6 a5a4 f6f7 h7h6	2777	queenEndgame	1
+UXfaH	8/7k/p7/1p6/6Q1/2q3KP/2P5/8 w - - 0 41	g3h4 c3c4 h4g5 c4g4 h3g4 a6a5 g5f6 a5a4 f6f7 h7h6	2777	queenEndgame defensiveMove	1
 fM3gi	8/3k1p2/1p2P3/p2K1Ppp/P7/1P6/7P/8 b - - 0 46	f7e6 f5e6 d7e8 d5e4 e8e7 e4e5 b6b5 a4b5 a5a4 b3a4	2777	zugzwang pawnEndgame	1
 CORBb	8/8/1p3k2/p1p1p3/P1Pp2K1/1P1P3P/8/8 w - - 2 60	h3h4 f6g6 g4f3 g6f5 h4h5 f5g5 f3e4 g5h5	2780	zugzwang pawnEndgame	1
-lZVCP	5k2/5pp1/p3p3/1p1q4/8/P1Q2PP1/1P4KP/8 b - - 0 35	d5c4 c3c4 b5c4 f3f4 f8e7 g2f3 e7d6 f3e4	2781	queenEndgame	1
-qqFCB	5k2/p6p/1p2P2p/3PQp1P/3K1P2/1q6/8/8 b - - 21 47	b3b2 d4c4 b2e5 f4e5 f5f4 c4b5 f4f3 b5c6 f3f2 c6d7	2781	queenEndgame	1
-0Xp45	8/5q1k/4p2p/4Q2P/5Pp1/8/5PK1/8 b - - 0 46	f7f5 e5f5 e6f5 g2f1 h7g8 f1e2 g8f7 e2d3 f7e6 d3c4 e6d6 c4d4	2782	zugzwang queenEndgame	1
+lZVCP	5k2/5pp1/p3p3/1p1q4/8/P1Q2PP1/1P4KP/8 b - - 0 35	d5c4 c3c4 b5c4 f3f4 f8e7 g2f3 e7d6 f3e4	2781	queenEndgame defensiveMove	1
+qqFCB	5k2/p6p/1p2P2p/3PQp1P/3K1P2/1q6/8/8 b - - 21 47	b3b2 d4c4 b2e5 f4e5 f5f4 c4b5 f4f3 b5c6 f3f2 c6d7	2781	queenEndgame defensiveMove	1
+0Xp45	8/5q1k/4p2p/4Q2P/5Pp1/8/5PK1/8 b - - 0 46	f7f5 e5f5 e6f5 g2f1 h7g8 f1e2 g8f7 e2d3 f7e6 d3c4 e6d6 c4d4	2782	zugzwang queenEndgame defensiveMove	1
 W1i80	8/8/4p2p/1k1pPP2/1p1K4/1P6/P7/8 b - - 0 46	e6f5 e5e6 b5c6 d4e5 f5f4 e5f6 f4f3 e6e7 c6c5 e7e8q	2783	pawnEndgame	1
 eekCG	8/8/8/ppPk1p2/1P1bp1p1/P5P1/5P2/2B1K3 w - - 0 45	e1e2 d4c3 c1d2 c3b2 b4a5 b2a3 c5c6 d5c6	2783	bishopEndgame	1
 GkN9W	8/8/8/5p2/4p1k1/8/4KP1p/7N w - - 0 59	e2f1 g4f3 h1g3 e4e3 g3h1 e3e2 f1e1 f5f4 e1d2 f3g2	2785	knightEndgame	1
 QOjo6	8/7k/1P2p1p1/3qP3/7p/2P3p1/6P1/1Q4K1 w - - 0 47	b6b7 h4h3 b1f1 d5c5 g1h1 c5f2 f1g1 h3g2 g1g2 f2e1 g2g1 e1e4	2786	queenEndgame	1
 dkOSf	8/4K3/p7/1p2Q3/1P6/4k3/P7/7q b - - 5 50	h1e4 e7d6 e4e5 d6e5 e3d2 e5d6 d2d3 d6d5 d3c2 d5c6 c2c3 c6c5 c3b2 c5b6	2786	zugzwang queenEndgame	1
 hfOEr	8/3K4/3P1k2/8/1p1n3P/pP6/P7/8 b - - 9 50	f6e5 h4h5 d4f5 d7c6 f5d6 c6c5 d6c8 c5b4	2786	knightEndgame	1
-KsY1A	8/3K2pp/Q4p2/8/2k5/7P/6P1/4q3 b - - 5 57	c4b3 a6e6 e1e6 d7e6 b3c3 e6f7 g7g5 f7f6 g5g4 h3g4 c3d2 g4g5	2788	queenEndgame	1
+KsY1A	8/3K2pp/Q4p2/8/2k5/7P/6P1/4q3 b - - 5 57	c4b3 a6e6 e1e6 d7e6 b3c3 e6f7 g7g5 f7f6 g5g4 h3g4 c3d2 g4g5	2788	queenEndgame defensiveMove	1
 d2XJz	8/8/8/1PK5/5k2/P7/8/5b2 b - - 0 53	f4e4 a3a4 e4e5 c5b6 e5d6 b6a7 d6c5 b5b6 f1g2 a4a5 c5b4 a5a6	2788	bishopEndgame	1
 9W4b8	8/8/1p3p1p/1Pk3p1/p1P1PP2/2K4P/8/8 w - - 0 41	e4e5 f6f5 e5e6 c5d6 c4c5 d6e6 f4g5 h6g5	2789	pawnEndgame	1
-9liDo	8/5p2/p3k2p/8/P2K1PP1/8/8/8 w - - 1 45	d4c5 f7f5 g4g5 h6g5 f4g5 e6f7 c5d4 f7g6 d4e3 g6g5 e3f3 a6a5	2791	pawnEndgame	1
+9liDo	8/5p2/p3k2p/8/P2K1PP1/8/8/8 w - - 1 45	d4c5 f7f5 g4g5 h6g5 f4g5 e6f7 c5d4 f7g6 d4e3 g6g5 e3f3 a6a5	2791	pawnEndgame defensiveMove	1
 Ksh8p	8/8/N1k3p1/3npp1p/1p5P/1P1KPP2/6P1/8 w - - 10 45	g2g3 c6b6 e3e4 b6a6 e4d5 a6b5 f3f4 b5c5 f4e5 c5d5	2793	knightEndgame	1
-4iz1e	8/3k1N2/5P1p/1p2P2P/2p1P1K1/1n6/8/8 w - - 0 54	f7d6 c4c3 f6f7 d7e7 e5e6 b3d4 d6c8 e7f8	2796	knightEndgame	1
+4iz1e	8/3k1N2/5P1p/1p2P2P/2p1P1K1/1n6/8/8 w - - 0 54	f7d6 c4c3 f6f7 d7e7 e5e6 b3d4 d6c8 e7f8	2796	knightEndgame defensiveMove	1
 qpwEN	8/p1p5/1p2pPk1/1P2n1P1/4K2P/8/P7/8 b - - 3 51	e5g4 e4f4 g4f2 f4e5 g6f7 g5g6 f7g6 e5e6	2808	knightEndgame	1
 2XIVx	8/3Q1kp1/4p2p/p1q4P/2P2KP1/1P6/8/8 b - - 3 39	c5e7 d7e7 f7e7 g4g5 h6g5 f4g5 e7d6 g5g6 e6e5 g6f5	2809	queenEndgame	1
 1NYXV	8/8/5Q2/p3p2q/7k/P3P2p/5P2/7K b - - 8 51	h5g5 f6g5 h4g5 f2f3 a5a4 h1h2 e5e4 h2h3 e4f3 h3g3	2810	queenEndgame	1
@@ -928,7 +1104,7 @@ DCXdK	8/8/3B1kP1/1p5K/p7/P7/3b4/8 w - - 3 47	d6f8 b5b4 f8h6 d2c3 h6c1 b4b3 h5h6 
 yno3n	8/3k4/7p/5pp1/3P4/4K1P1/6P1/8 w - - 2 54	g3g4 f5g4 e3e4 d7e6 d4d5 e6f6 d5d6 f6e6 d6d7 e6d7 e4f5 g4g3	2843	pawnEndgame	1
 WisZc	8/1p6/2pp1k2/p2Pp3/2P1K3/5P2/PP6/8 w - - 0 35	f3f4 c6d5 c4d5 e5f4 e4f4 a5a4 b2b3 a4a3	2848	zugzwang pawnEndgame	1
 Hfn0W	8/8/3p4/k1pP4/p1P4p/3N1p1P/3K4/8 w - - 2 53	d2e3 a4a3 e3f3 a5a4 d3c5 d6c5 d5d6 a3a2 d6d7 a2a1q	2854	knightEndgame	1
-wrWlh	8/8/8/2r5/p6K/5PR1/5k1P/8 w - - 0 56	g3g4 c5a5 g4c4 a4a3 c4c2 f2e3 c2a2 e3f3 h2h3 f3f4	2855	zugzwang	1
+wrWlh	8/8/8/2r5/p6K/5PR1/5k1P/8 w - - 0 56	g3g4 c5a5 g4c4 a4a3 c4c2 f2e3 c2a2 e3f3 h2h3 f3f4	2855	zugzwang defensiveMove	1
 ZWJyI	8/pB6/P7/4K3/2p3b1/1k5p/1P5P/8 w - - 4 60	b7d5 g4d7 e5d4 d7b5 d4c5 b5a6 d5e6 b3b2	2863	bishopEndgame	1
 vrFJ8	8/1k1b4/8/2KP4/1P6/P7/8/8 b - - 2 63	d7c8 c5d6 c8f5 d6e7 b7c8 a3a4 f5c2 a4a5 c2e4 d5d6 e4c6 a5a6 c6b5 a6a7 c8b7 d6d7 b5d7 e7d7	2864	bishopEndgame	1
 GLLd8	8/5p2/6kp/1p4p1/1Qp4P/PqP2PK1/6P1/8 w - - 1 44	h4g5 b3b4 a3b4 g6g5 g3f2 h6h5 g2g3 f7f5 f3f4 g5g4 f2g2 h5h4 g3h4 g4h4 g2f3 h4h3	2878	queenEndgame	1

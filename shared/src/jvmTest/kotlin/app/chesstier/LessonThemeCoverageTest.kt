@@ -26,7 +26,7 @@ class LessonThemeCoverageTest {
         (3 to 7) to setOf("exposedKing"),
         (9 to 7) to setOf("rookEndgame"),
         (10 to 7) to setOf("pawnEndgame"),
-        (11 to 4) to setOf("equality"), (11 to 7) to setOf("defensiveMove"),
+        (11 to 4) to setOf("defensiveMove"), (11 to 7) to setOf("defensiveMove"),
         (12 to 2) to setOf("mateIn5"), (12 to 4) to setOf("defensiveMove"), (12 to 5) to setOf("underPromotion"),
     )
 
@@ -39,7 +39,8 @@ class LessonThemeCoverageTest {
 
     @Test fun everyPuzzleStopHasEnoughPositionsOfItsThemeInThePack() {
         for ((floor, stops) in puzzleStops.groupBy { it.first }) {
-            val positions = pack(floor).positions
+            val built = File("../composeApp/src/commonMain/composeResources/files/lessons/floor-%02d-built.tsv".format(floor))
+            val positions = pack(floor).positions + (if (built.exists()) LessonPack.parse(built.readText())?.positions.orEmpty() else emptyList())
             for ((themes, same) in stops.groupBy { it.third.theme.lichess }) {
                 val have = positions.count { p -> p.themes.any { it in themes } }
                 val need = same.sumOf { it.third.positions }

@@ -25,7 +25,7 @@ enum class LessonTheme(val concept: Concept?, val lichess: Set<String> = emptySe
     EN_PASSANT(null, setOf("enPassant")),
     BACK_RANK_MATE_IN_TWO(null, setOf("backRankMate")),
     // Floor 6 (Vitor)
-    SACRIFICE(null, setOf("sacrifice", "kingsideAttack")),
+    SACRIFICE(null, setOf("sacrifice")),
     CAPTURING_DEFENDER(null, setOf("capturingDefender")),
     EXPOSED_KING(null, setOf("exposedKing")),
     QUEENSIDE_ATTACK(null, setOf("queensideAttack")),
@@ -35,6 +35,7 @@ enum class LessonTheme(val concept: Concept?, val lichess: Set<String> = emptySe
     KINGSIDE_ATTACK(null, setOf("kingsideAttack")),
     // Floor 7 (Kamila)
     QUIET_MOVE(null, setOf("quietMove")),
+    LONG(null, setOf("long")),
     ZUGZWANG(null, setOf("zugzwang")),
     VUKOVIC_SWALLOWSTAIL_MATE(null, setOf("vukovicMate", "swallowstailMate")),
     // Floor 8 (Laura)
@@ -52,8 +53,6 @@ enum class LessonTheme(val concept: Concept?, val lichess: Set<String> = emptySe
     CRUSHING(null, setOf("crushing")),
     BISHOP_KNIGHT_MATE(null, setOf("bishopKnightMate")),
     QUEEN_ROOK_ENDGAME(null, setOf("queenRookEndgame")),
-    /** The pack has no rook-vs-minor-piece rows yet: rook endings of the same band stand in (declared in the PR). */
-    ROOK_VS_MINOR(null, setOf("rookEndgame", "defensiveMove", "queenRookEndgame")),
     MASTER(null, setOf("master")),
     MASTER_VS_MASTER(null, setOf("masterVsMaster")),
     XRAY(null, setOf("xRayAttack")),
@@ -186,8 +185,8 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
         }
 
         /**
-         * Vitor (floor 6, Elo 1400–1600): curriculum titles; puzzles from floor-06.tsv. The pack has no `mateIn4`, so stop 8
-         * draws `kingsideAttack` (long attack calculation) until the bank gets that theme. Short games are plain legal setups.
+         * Vitor (floor 6, Elo 1400–1600): curriculum titles; puzzles from floor-06.tsv. Stop 8 draws `mateIn4` (the pack widens its length filter
+         * to veryLong for it). Short games are plain legal setups.
          */
         val VITOR: TutorLessons = floor(
             "vitor", "Mirante das Nuvens", "Vitor",
@@ -199,7 +198,7 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
                 Triple("Construir a ponte (Lucena)", LessonTheme.ROOK_ENDGAME, 10),
                 Triple("Defesa Philidor de torre", LessonTheme.DEFENSIVE_MOVE, 10),
                 Triple("Mate de Pillsbury e mate do canto", LessonTheme.PILLSBURY_CORNER_MATE, 10),
-                Triple("Mate em 4", LessonTheme.KINGSIDE_ATTACK, 10),
+                Triple("Mate em 4", LessonTheme.MATE_IN_FOUR, 10),
             ),
             listOf(
                 // Knight already on d5 with no black pawn able to kick it.
@@ -215,20 +214,20 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
         )
 
         /**
-         * Kamila (floor 7, Elo 1600–1800): puzzles from floor-07.tsv. The pack has no `sacrifice`, `pawnEndgame` or `long`
-         * themes in the band, so stop 3 draws `rookEndgame`, stop 6 `zugzwang` and stop 8 `quietMove` until the bank has them.
+         * Kamila (floor 7, Elo 1600–1800): puzzles from floor-07.tsv. Every stop draws the theme of its title: Lichess has no `desperado`,
+         * so stop 3 (the desperate piece) draws `sacrifice`; stop 6 (triangulation) draws `pawnEndgame`; stop 8 draws the `long` tag.
          */
         val KAMILA: TutorLessons = floor(
             "kamila", "Jardim Escondido", "Kamila",
             listOf(
                 Triple("O lance quieto", LessonTheme.QUIET_MOVE, 10),
                 Triple("Zugzwang", LessonTheme.ZUGZWANG, 10),
-                Triple("A peça desesperada", LessonTheme.ROOK_ENDGAME, 10),
+                Triple("A peça desesperada", LessonTheme.SACRIFICE, 10),
                 Triple("Responda com xeque", LessonTheme.DEFENSIVE_MOVE, 10),
                 Triple("Lance de defesa preciso", LessonTheme.DEFENSIVE_MOVE, 10),
-                Triple("Triangulação", LessonTheme.ZUGZWANG, 10),
+                Triple("Triangulação", LessonTheme.PAWN_ENDGAME, 10),
                 Triple("Mate de Vukovic e mate da cauda de andorinha", LessonTheme.VUKOVIC_SWALLOWSTAIL_MATE, 10),
-                Triple("Combinação longa", LessonTheme.QUIET_MOVE, 10),
+                Triple("Combinação longa", LessonTheme.LONG, 10),
             ),
             listOf(
                 // Pawn chain e5/d4 against c5/d5: hit the base.
@@ -262,7 +261,7 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
                 // Black's isolated d-pawn: blockade on d4, trade pieces, attack it.
                 "Jogar contra o peão isolado" to "r1bq1rk1/pp2bppp/2n2n2/3p4/8/2N1PN2/PP2BPPP/R1BQ1RK1 w - - 0 1",
                 // Queen ending, a pawn up.
-                "Final de dama e peão" to "8/6k1/6p1/3q4/5P2/6P1/6K1/4Q3 w - - 0 1",
+                "Final de dama e peão" to "8/6k1/3q2p1/8/5P2/6P1/6K1/4Q3 w - - 0 1",
                 // Rook ending with pawns on both wings.
                 "Torre e peões dos dois lados" to "3r4/pp3pk1/2p3p1/7p/P4P1P/1P4P1/2R3K1/8 w - - 0 1",
             ),
@@ -280,7 +279,7 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
                 puzzles(4, "O lance quieto no ataque", LessonLevel.EASY, LessonTheme.QUIET_MOVE, 8),
                 puzzles(5, "Mate com bispo e cavalo", LessonLevel.EASY, LessonTheme.BISHOP_KNIGHT_MATE, 6),
                 puzzles(6, "Dama contra torre", LessonLevel.MEDIUM, LessonTheme.QUEEN_ROOK_ENDGAME, 8),
-                puzzles(7, "Torre contra bispo ou cavalo", LessonLevel.MEDIUM, LessonTheme.ROOK_VS_MINOR, 8),
+                puzzles(7, "Torre contra bispo ou cavalo", LessonLevel.MEDIUM, LessonTheme.ROOK_ENDGAME, 8),
                 puzzles(8, "Ataque com peças de mestres", LessonLevel.MEDIUM, LessonTheme.MASTER, 8),
                 // Rook ending: attack one weakness, then open a second.
                 short(9, "Dois pontos fracos", LessonLevel.MEDIUM, "2r5/pp3kp1/2p2p1p/8/PP3P2/2P2KP1/7P/2R5 w - - 0 1"),
@@ -306,7 +305,7 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
                 puzzles(4, "Ataque em raio X avançado", LessonLevel.EASY, LessonTheme.XRAY, 8),
                 puzzles(5, "Interferência que decide", LessonLevel.EASY, LessonTheme.INTERFERENCE, 8),
                 puzzles(6, "Movimento colinear", LessonLevel.MEDIUM, LessonTheme.COLLINEAR, 8),
-                puzzles(7, "Rei ativo no final", LessonLevel.MEDIUM, LessonTheme.ZUGZWANG, 8),
+                puzzles(7, "Rei ativo no final", LessonLevel.MEDIUM, LessonTheme.PAWN_ENDGAME, 8),
                 puzzles(8, "Fortaleza simples", LessonLevel.MEDIUM, LessonTheme.BISHOP_ENDGAME, 8),
                 // Minor pieces against pawns.
                 short(9, "Peças contra peões", LessonLevel.MEDIUM, "8/5pk1/6p1/3B4/p1p5/P1P2K2/1P6/4N3 w - - 0 1"),
@@ -329,10 +328,10 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
                 puzzles(1, "Puzzles de Super GM", LessonLevel.EASY, LessonTheme.SUPER_GM, 5),
                 puzzles(2, "Casas correspondentes", LessonLevel.EASY, LessonTheme.PAWN_ENDGAME, 8),
                 puzzles(3, "Tempos de reserva", LessonLevel.EASY, LessonTheme.PAWN_ENDGAME, 8),
-                puzzles(4, "Refúgio do afogado", LessonLevel.EASY, LessonTheme.BISHOP_ENDGAME, 8),
+                puzzles(4, "Refúgio do afogado", LessonLevel.EASY, LessonTheme.DEFENSIVE_MOVE, 8),
                 puzzles(5, "Cavalo sozinho contra peões", LessonLevel.EASY, LessonTheme.KNIGHT_ENDGAME, 8),
                 puzzles(6, "Combinação de Super GM longa", LessonLevel.MEDIUM, LessonTheme.SUPER_GM, 5),
-                puzzles(7, "Defesa em posição de elite", LessonLevel.MEDIUM, LessonTheme.SUPER_GM, 5),
+                puzzles(7, "Defesa em posição de elite", LessonLevel.MEDIUM, LessonTheme.DEFENSIVE_MOVE, 8),
                 puzzles(8, "Zugzwang no meio de jogo", LessonLevel.MEDIUM, LessonTheme.ZUGZWANG, 8),
                 // Same-coloured bishops: when does it win.
                 short(9, "Bispos de mesma cor", LessonLevel.MEDIUM, "2b5/5k2/4p1p1/1p2P1P1/1P2B3/8/5K2/8 w - - 0 1"),
@@ -348,15 +347,15 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
             ),
         )
 
-        /** Fabiano (floor 12, Elo 2800–3000): elite synthesis. The band has few rows per theme (zugzwang 26, quietMove 56, deflection 17, rookEndgame 15, interference 4), so stops draw 4–5 positions and some themes stand in for missing ones (declared in the PR). */
+        /** Fabiano (floor 12, Elo 2800–3000): elite synthesis. The band has few rows per theme, so stops draw 4–5 positions; mateIn5, underPromotion and superGM widen to 2500–3500 (OVERRIDES in build_floors.py). */
         val FABIANO: TutorLessons = TutorLessons(
             "fabiano", "Fortaleza do Estrategista", "Fabiano",
             listOf(
                 puzzles(1, "O puzzle mais difícil", LessonLevel.EASY, LessonTheme.HARDEST, 5),
-                puzzles(2, "Mate longo de elite", LessonLevel.EASY, LessonTheme.DEFLECTION, 5),
+                puzzles(2, "Mate longo de elite", LessonLevel.EASY, LessonTheme.MATE_IN_FIVE, 5),
                 puzzles(3, "Zugzwang de elite", LessonLevel.EASY, LessonTheme.ZUGZWANG, 5),
-                puzzles(4, "Defesa impossível", LessonLevel.EASY, LessonTheme.QUIET_MOVE, 5),
-                puzzles(5, "Subpromoção difícil", LessonLevel.EASY, LessonTheme.INTERFERENCE, 4),
+                puzzles(4, "Defesa impossível", LessonLevel.EASY, LessonTheme.DEFENSIVE_MOVE, 5),
+                puzzles(5, "Subpromoção difícil", LessonLevel.EASY, LessonTheme.UNDER_PROMOTION, 4),
                 puzzles(6, "Interferência e desvio juntos", LessonLevel.MEDIUM, LessonTheme.INTERFERENCE_AND_DEFLECTION, 5),
                 puzzles(7, "Final de torre de elite", LessonLevel.MEDIUM, LessonTheme.ROOK_ENDGAME, 5),
                 puzzles(8, "Lance quieto decisivo", LessonLevel.MEDIUM, LessonTheme.QUIET_MOVE, 5),
@@ -391,8 +390,8 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
                 puzzles(8, "Armadilhas da abertura", LessonLevel.MEDIUM, LessonTheme.OPENING_TRAPS, 10),
                 // King and pawn against king: the king walks in front of the pawn.
                 short(9, "Rei e peão contra rei", LessonLevel.MEDIUM, "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1"),
-                // Quiet middlegame, both kings castled: look for the forced mate.
-                short(10, "Mate em 3", LessonLevel.MEDIUM, "r1bq1rk1/ppp2ppp/2n2n2/3p4/1b1P4/2NBPN2/PPQ2PPP/R1B2RK1 w - - 0 1"),
+                // Forced mate in 3 (Lichess puzzle 034yb, CC0, proved by search in LessonThemeCoverageTest): Qf6, then Rh1 and Rh8#.
+                short(10, "Mate em 3", LessonLevel.MEDIUM, "3r1r1k/p1p2p1P/4p1p1/4P3/7Q/P3nK2/q5P1/nR6 w - - 0 27"),
                 // Every white piece still at home: develop first, attack later.
                 short(11, "Desenvolva antes de atacar", LessonLevel.HARD, "r1bqkb1r/pppp1ppp/2n2n2/4p3/4P3/3P1N2/PPP2PPP/RNBQKB1R w KQkq - 0 4"),
                 // A bishop up for a pawn: no hurry, trade and win.

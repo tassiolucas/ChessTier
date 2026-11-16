@@ -32,17 +32,43 @@ FLOORS = {
                      "defensiveMove", "pillsburysMate", "cornerMate", "mateIn4", "Sicilian_Defense", "English_Opening"],
         {"long"}),
     7: (1600, 2000, ["quietMove", "zugzwang", "defensiveMove", "equality", "vukovicMate", "swallowstailMate",
-                     "bishopEndgame", "rookEndgame", "Indian_Defense"], {"long"}),
+                     "bishopEndgame", "rookEndgame", "Indian_Defense", "sacrifice", "pawnEndgame", "long"], {"long"}),
     8: (1800, 2200, ["underPromotion", "discoveredCheck", "veryLong", "intermezzo", "queenEndgame", "rookEndgame",
                      "advancedPawn", "trappedPiece"], {"long", "veryLong"}),
-    9: (2000, 2400, ["mateIn5", "mateIn4", "crushing", "quietMove", "queenRookEndgame", "master", "sacrifice"], {"veryLong"}),
+    9: (2000, 2400, ["mateIn5", "mateIn4", "crushing", "quietMove", "queenRookEndgame", "master", "sacrifice", "rookEndgame"], {"veryLong"}),
     10: (2200, 2600, ["equality", "defensiveMove", "masterVsMaster", "xRayAttack", "interference", "collinearMove",
-                      "zugzwang", "bishopEndgame"], {"veryLong"}),
-    11: (2400, 2900, ["superGM", "zugzwang", "pawnEndgame", "knightEndgame", "bishopEndgame", "queenEndgame", "equality"],
-         {"veryLong"}),
+                      "zugzwang", "bishopEndgame", "pawnEndgame"], {"veryLong"}),
+    11: (2400, 2900, ["superGM", "zugzwang", "pawnEndgame", "knightEndgame", "bishopEndgame", "queenEndgame", "equality",
+                      "defensiveMove"], {"veryLong"}),
     12: (2700, 3500, ["superGM", "mateIn5", "zugzwang", "quietMove", "underPromotion", "interference", "deflection",
-                      "rookEndgame"], {"veryLong"}),
+                      "rookEndgame", "defensiveMove"], {"veryLong"}),
 }
+
+# Per (floor, theme) overrides, issue #289 (theme coherence): the lesson title names the theme, so the pack must hold it.
+# "band": (min, max) widened because the floor band has too few rows of the theme; "lengths": allowed length tags.
+# The pack header band (LessonPack.ratingBand) is the union of the floor band and these bands; each widening is declared here.
+OVERRIDES = {
+    2: {"enPassant": {"band": (600, 1400)}},  # 1 en passant row in 600-1000
+    3: {"exposedKing": {"band": (800, 1400), "lengths": {"short", "long"}}},  # 2 rows in 800-1200 (+8 built, all alike)
+    6: {"mateIn4": {"lengths": {"long", "veryLong"}}},  # mateIn4 puzzles are tagged veryLong; none is `long`
+    11: {"superGM": {"band": (2200, 3100)}, "defensiveMove": {"band": (2200, 3100)}},  # 13 superGM in 2400-2900
+    12: {"mateIn5": {"band": (2500, 3500)}, "underPromotion": {"band": (2500, 3500)},  # 12 and 3 rows in 2700-3500
+         "superGM": {"band": (2500, 3500)}},
+}
+# Every theme a lesson draws on must have at least this many rows in the pack (more than any stop asks for).
+MIN_ROWS_PER_THEME = 12
+
+
+def rule(floor, theme):
+    lo, hi, _, lengths = FLOORS[floor]
+    o = OVERRIDES.get(floor, {}).get(theme, {})
+    return (*o.get("band", (lo, hi)), o.get("lengths", lengths))
+
+
+def pack_band(floor):
+    lo, hi, themes, _ = FLOORS[floor]
+    bands = [rule(floor, t)[:2] for t in themes]
+    return min(lo, *(b[0] for b in bands)), max(hi, *(b[1] for b in bands))
 
 
 def open_csv(path):
@@ -62,15 +88,16 @@ def passes_quality(r):
 
 def select(rows, floor):
     """rows: csv dicts. Returns [(id, fen, moves, rating, themes)] for the floor."""
-    lo, hi, themes, lengths = FLOORS[floor]
+    themes = FLOORS[floor][2]
     per_theme = {t: [] for t in themes}
     for r in rows:
         rating = int(r["Rating"])
         tags = set(r["Themes"].split()) | set(r["OpeningTags"].split())
-        if not (lo <= rating <= hi) or not (tags & lengths) or not passes_quality(r):
+        if not passes_quality(r):
             continue
         for t in themes:
-            if t in tags:
+            lo, hi, lengths = rule(floor, t)
+            if t in tags and lo <= rating <= hi and (tags & lengths):
                 per_theme[t].append((hashlib.sha1(r["PuzzleId"].encode()).hexdigest(), r, tags))
     chosen = {}
     for t in themes:
@@ -78,6 +105,11 @@ def select(rows, floor):
             chosen[r["PuzzleId"]] = (r["PuzzleId"], r["FEN"], r["Moves"], int(r["Rating"]),
                                      [x for x in themes if x in tags])
     return list(chosen.values())
+
+
+def theme_counts(floor, rows):
+    """rows: tuples as returned by select/constructed. Rows per theme of the floor."""
+    return {t: sum(1 for r in rows if t in r[4]) for t in FLOORS[floor][2]}
 
 
 def constructed(floor):
@@ -93,7 +125,7 @@ def constructed(floor):
 
 
 def render(floor, lichess_rows):
-    lo, hi, _, _ = FLOORS[floor]
+    lo, hi = pack_band(floor)
     rows = [r + (1,) for r in lichess_rows] + constructed(floor)
     rows.sort(key=lambda r: (r[3], r[0]))
     lines = [f"#floor\t{floor}\t{lo}\t{hi}"]
@@ -107,12 +139,16 @@ def main():
     dump, out = sys.argv[1], sys.argv[2]
     floors = [int(a) for a in sys.argv[3:]] or sorted(FLOORS)
     with open_csv(dump) as f:
-        rows = [r for r in csv.DictReader(f) if any(FLOORS[fl][0] <= int(r["Rating"]) <= FLOORS[fl][1] for fl in floors)]
+        rows = [r for r in csv.DictReader(f) if any(pack_band(fl)[0] <= int(r["Rating"]) <= pack_band(fl)[1] for fl in floors)]
     os.makedirs(out, exist_ok=True)
     for fl in floors:
         path = os.path.join(out, f"floor-{fl:02d}.tsv")
+        chosen = select(rows, fl)
         with open(path, "w", encoding="utf-8", newline="\n") as f:
-            f.write(render(fl, select(rows, fl)))
+            f.write(render(fl, chosen))
+        short = {t: n for t, n in theme_counts(fl, chosen + constructed(fl)).items() if n < MIN_ROWS_PER_THEME}
+        if short:
+            print(f"floor {fl}: WARNING themes under {MIN_ROWS_PER_THEME} rows: {short}")
         print(f"floor {fl}: {os.path.getsize(path)} bytes -> {path}")
 
 
