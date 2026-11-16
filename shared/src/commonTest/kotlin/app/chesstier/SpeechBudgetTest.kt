@@ -111,4 +111,15 @@ class SpeechBudgetTest {
         assertEquals(Intent.EXPLAIN_WHY, spec?.intent)
         assertEquals(MoveExplanation.BetterWas(MoveRef(PieceType.KNIGHT, "g1", "f3"), Concept.DEVELOPS_MINOR), spec?.why, "diz o que era melhor: $spec")
     }
+
+    @Test
+    fun newPositionalIdeaBeatsTheWhyWindowInEveryFrequency() {
+        for (freq in listOf(CoachFrequency.FEW, CoachFrequency.NORMAL, CoachFrequency.MANY)) {
+            val d = director(TeachMode.ALWAYS, freq)
+            d.onMove(insight(1, improves, concept = Concept.DEVELOPS_MINOR)) // abre a janela do porquê
+            val ideas = listOf(Concept.KNIGHT_OUTPOST, Concept.BISHOP_PAIR_GAINED, Concept.SEMI_OPEN_FILE)
+            val spoken = ideas.mapIndexed { n, c -> d.onMove(insight(3 + 2 * n, defends, concept = c))?.focus?.concept }
+            assertEquals(ideas, spoken, "$freq: uma ideia nova por lance, mesmo dentro da janela")
+        }
+    }
 }
