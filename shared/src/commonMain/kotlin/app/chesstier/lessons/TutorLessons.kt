@@ -111,6 +111,11 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
             ),
         )
 
+        /** Skeleton (red step): floors 6-8 have no lessons yet. */
+        val VITOR: TutorLessons = TutorLessons("vitor", "", "Vitor", emptyList())
+        val KAMILA: TutorLessons = TutorLessons("kamila", "", "Kamila", emptyList())
+        val LAURA: TutorLessons = TutorLessons("laura", "", "Laura", emptyList())
+
         private val withLessons = listOf(SARAH, RAFFI).associateBy { it.tutorId }
 
         /** Every tutor of the elevator; only the ones in [withLessons] have lessons so far. */
