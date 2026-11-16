@@ -27,6 +27,19 @@ enum class PawnStructureTopic(val levelFrom: Int, val levelTo: Int) {
 }
 
 /**
+ * The real game a lesson position comes from, so anyone can check it: players, event, year, and the [uci] moves from the initial
+ * position up to the lesson position (after [ply] half-moves). Source of the PGN: pgnmentor.com (public-domain game scores).
+ */
+class GameSource(
+    val white: String,
+    val black: String,
+    val event: String,
+    val year: Int,
+    val ply: Int,
+    val uci: String,
+)
+
+/**
  * One short lesson: a legal [fen], the question "qual o plano?" with exactly three options and the index of the right one.
  * User-facing text (title, intro, options, explanation) lives in the pt-BR strings, keyed by [id].
  */
@@ -38,4 +51,6 @@ class MiddlegameLesson(
     val topic: PawnStructureTopic? = null,
     /** For outpost lessons: the square (e.g. "d5") the side to move wants to occupy; it must be out of reach of enemy pawns. */
     val outpost: String? = null,
+    /** The real game the position was taken from; required for the pawn-structure lessons. */
+    val source: GameSource? = null,
 )
