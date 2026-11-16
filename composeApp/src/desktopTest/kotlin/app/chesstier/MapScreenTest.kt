@@ -15,7 +15,7 @@ import app.chesstier.ui.PaperBackground
 import app.chesstier.journey.Roster
 import androidx.compose.ui.graphics.toArgb
 import app.chesstier.ui.DayColors
-import app.chesstier.ui.map.MapScreen
+import app.chesstier.ui.map.LessonsMapScreen
 import app.chesstier.ui.map.insigniaColor
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.EncodedImageFormat
@@ -51,7 +51,7 @@ class MapScreenTest {
 
     private fun shoot(name: String, night: Boolean, journey: JourneyProgress): ByteArray {
         val scene = ImageComposeScene(width = (412 * density).toInt(), height = (800 * density).toInt(), density = Density(density)) {
-            ChessTierTheme(night = night) { PaperBackground { MapScreen(journey, onTrain = {}, onChallenge = {}) } }
+            ChessTierTheme(night = night) { PaperBackground { LessonsMapScreen(journey, onOpenLessons = {}) } }
         }
         val bytes = settle(scene)
         scene.close()
@@ -70,7 +70,7 @@ class MapScreenTest {
     fun opensOnTheCurrentStop() {
         var list: LazyListState? = null
         val scene = ImageComposeScene(width = (412 * density).toInt(), height = (400 * density).toInt(), density = Density(density)) {
-            ChessTierTheme { MapScreen(journeyAt(*Array(5) { FloorProgress.Won }, FloorProgress.Unlocked), {}, {}, onListState = { list = it }) }
+            ChessTierTheme { LessonsMapScreen(journeyAt(*Array(5) { FloorProgress.Won }, FloorProgress.Unlocked), {}, onListState = { list = it }) }
         }
         settle(scene)
         scene.close()
@@ -88,7 +88,7 @@ class MapScreenTest {
             val holder = rememberSaveableStateHolder()
             ChessTierTheme {
                 holder.SaveableStateProvider(if (onMap) "map" else "other") {
-                    if (onMap) MapScreen(sample, {}, {}, onListState = { list = it })
+                    if (onMap) LessonsMapScreen(sample, {}, onListState = { list = it })
                     LaunchedEffect(scrollTo, list) { scrollTo?.let { list?.scrollToItem(it) } }
                 }
             }
@@ -118,11 +118,11 @@ class MapScreenTest {
     }
 
     @Test
-    fun trailRunsUpToTheHeaderRule() {
+    fun lessonsRunUpToTheHeaderRule() {
         var list: LazyListState? = null
         var toTop by mutableStateOf(false)
         val scene = ImageComposeScene(width = (412 * density).toInt(), height = (800 * density).toInt(), density = Density(density)) {
-            ChessTierTheme(night = false) { PaperBackground { MapScreen(sample, {}, {}, onListState = { list = it }) } }
+            ChessTierTheme(night = false) { PaperBackground { LessonsMapScreen(sample, {}, onListState = { list = it }) } }
             LaunchedEffect(toTop, list) { if (toTop) list?.scrollToItem(11) }
         }
         settle(scene, 5)

@@ -41,11 +41,12 @@ import app.chesstier.resources.Res
 import app.chesstier.resources.coach_sara
 import app.chesstier.resources.intro_floor_elo
 import app.chesstier.resources.intro_greeting_generic
+import app.chesstier.resources.intro_greeting_exam_sarah
 import app.chesstier.resources.intro_greeting_sarah
 import app.chesstier.resources.intro_portrait_placeholder
-import app.chesstier.resources.intro_skip
-import app.chesstier.resources.intro_train_first
-import app.chesstier.resources.map_challenge
+import app.chesstier.resources.intro_challenge
+import app.chesstier.resources.intro_replay_video
+import app.chesstier.resources.intro_start_lessons
 import app.chesstier.resources.map_rematch
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.hairline
@@ -67,23 +68,23 @@ private const val SKYLINE_ALPHA = 0.08f
 private const val STRETCH_END = 0.8f
 
 /**
- * The opponent intro (boards 2c, 2d, 3a): plays [IntroTimeline] once, ends on the final frame.
+ * The opponent intro (boards 2c, 2d, 3a): a single "Desafiar" button, no skip and no training detour: plays [IntroTimeline] once, ends on the final frame.
  * A [rematch] opens directly on it. [onPlateImpact] is the hook for the plate's dry thud (no sound asset yet).
  */
 @Composable
 fun IntroScreen(
     opponent: Opponent,
     rematch: Boolean,
-    onTrain: () -> Unit,
     onChallenge: () -> Unit,
     modifier: Modifier = Modifier,
+    startsLessons: Boolean = false,
+    onReplayVideo: (() -> Unit)? = null,
     onPlateImpact: () -> Unit = {},
 ) {
     val timeline = remember(rematch) { IntroTimeline(rematch) }
-    var skipped by rememberSaveable { mutableStateOf(false) }
     // Saved so a rotation resumes where the intro was instead of replaying it.
     var elapsedMs by rememberSaveable { mutableStateOf(0L) }
-    val animated = !rematch && !skipped
+    val animated = !rematch
     LaunchedEffect(animated) {
         if (!animated) return@LaunchedEffect
         val resumeFrom = elapsedMs
@@ -96,12 +97,12 @@ fun IntroScreen(
     }
     IntroFrame(
         opponent = opponent,
-        state = timeline.stateAt(elapsedMs, skipped),
+        state = timeline.stateAt(elapsedMs),
         rematch = rematch,
-        onSkip = { skipped = true },
-        onTrain = onTrain,
         onChallenge = onChallenge,
         modifier = modifier,
+        startsLessons = startsLessons,
+        onReplayVideo = onReplayVideo,
     )
 }
 
@@ -113,29 +114,29 @@ fun IntroFrame(
     opponent: Opponent,
     state: IntroState,
     rematch: Boolean,
-    onSkip: () -> Unit,
-    onTrain: () -> Unit,
     onChallenge: () -> Unit,
     modifier: Modifier = Modifier,
+    startsLessons: Boolean = false,
+    onReplayVideo: (() -> Unit)? = null,
 ) {
     val colors = ChessTier.colors
     Column(modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             Scene(state.scene.eased())
             Character(opponent, state.character, Modifier.align(Alignment.BottomCenter).fillMaxHeight(0.92f))
-            ChessButton(
-                stringResource(Res.string.intro_skip),
-                ButtonKind.Secondary,
-                onSkip,
-                Modifier.align(Alignment.TopEnd).padding(16.dp),
-            )
         }
         Box(Modifier.fillMaxWidth().height(2.dp).background(colors.ink))
         Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 16.dp)) {
-            Greeting(opponent, state.bubble, Modifier.padding(top = 84.dp))
+            Greeting(opponent, state.bubble, examDay = !startsLessons && !rematch, Modifier.padding(top = 84.dp))
             Plate(opponent, state, Modifier.align(Alignment.TopStart))
         }
-        Choices(rematch, state.choices, onTrain, onChallenge)
+        Choice(opponent, rematch, startsLessons, state.choices, onChallenge)
+        if (startsLessons && onReplayVideo != null) {
+            ChessButton(
+                stringResource(Res.string.intro_replay_video), ButtonKind.Text, onReplayVideo,
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp).graphicsLayer { alpha = state.choices.eased() },
+            )
+        }
     }
 }
 
@@ -231,10 +232,11 @@ private fun Plate(opponent: Opponent, state: IntroState, modifier: Modifier) {
 
 /** Presentation card; the full text is laid out invisibly so the card keeps its height while typing. */
 @Composable
-private fun Greeting(opponent: Opponent, progress: Float, modifier: Modifier) {
+private fun Greeting(opponent: Opponent, progress: Float, examDay: Boolean, modifier: Modifier) {
     val colors = ChessTier.colors
     val full = if (opponent.id == SARAH_ID) {
-        stringResource(Res.string.intro_greeting_sarah)
+        // Exam day (5h): the presentation that follows the 15 lessons, not the first-day greeting.
+        stringResource(if (examDay) Res.string.intro_greeting_exam_sarah else Res.string.intro_greeting_sarah)
     } else {
         stringResource(Res.string.intro_greeting_generic, opponent.name, opponent.floor)
     }
@@ -250,22 +252,20 @@ private fun Greeting(opponent: Opponent, progress: Float, modifier: Modifier) {
 }
 
 @Composable
-private fun Choices(rematch: Boolean, progress: Float, onTrain: () -> Unit, onChallenge: () -> Unit) {
+private fun Choice(opponent: Opponent, rematch: Boolean, startsLessons: Boolean, progress: Float, onChallenge: () -> Unit) {
     val eased = progress.eased()
-    Row(
+    val enabled = progress >= 1f
+    ChessButton(
+        when {
+            startsLessons -> stringResource(Res.string.intro_start_lessons)
+            rematch -> stringResource(Res.string.map_rematch, opponent.name)
+            else -> stringResource(Res.string.intro_challenge, opponent.name)
+        },
+        ButtonKind.Primary,
+        { if (enabled) onChallenge() },
         Modifier.fillMaxWidth().padding(16.dp).graphicsLayer {
             translationY = (1f - eased) * 40.dp.toPx()
             alpha = eased
         },
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        val enabled = progress >= 1f
-        ChessButton(stringResource(Res.string.intro_train_first), ButtonKind.Secondary, { if (enabled) onTrain() }, Modifier.weight(1f))
-        ChessButton(
-            stringResource(if (rematch) Res.string.map_rematch else Res.string.map_challenge),
-            ButtonKind.Primary,
-            { if (enabled) onChallenge() },
-            Modifier.weight(1f),
-        )
-    }
+    )
 }

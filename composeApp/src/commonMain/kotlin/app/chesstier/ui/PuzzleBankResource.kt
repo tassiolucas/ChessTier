@@ -1,5 +1,6 @@
 package app.chesstier.ui
 
+import app.chesstier.puzzle.LessonPack
 import app.chesstier.puzzle.PuzzleBankLoader
 import app.chesstier.resources.Res
 import kotlinx.coroutines.Dispatchers
@@ -14,3 +15,20 @@ fun createPuzzleBankLoader() = PuzzleBankLoader(
     read = { Res.readBytes(PUZZLES_PATH).decodeToString() },
     dispatcher = Dispatchers.Default,
 )
+
+/** Lesson position pack of one floor (`tools/puzzles/build_floors.py`) plus its built endgames (`floor-NN-built.tsv`, optional); null if the floor has no pack or it is invalid. */
+@OptIn(ExperimentalResourceApi::class)
+suspend fun readLessonPack(floor: Int): LessonPack? {
+    val tag = "files/lessons/floor-%02d".format(floor)
+    val main = readPack("$tag.tsv") ?: return null
+    return readPack("$tag-built.tsv")?.let { main + it } ?: main
+}
+
+@OptIn(ExperimentalResourceApi::class)
+private suspend fun readPack(path: String): LessonPack? = try {
+    LessonPack.parse(Res.readBytes(path).decodeToString())
+} catch (e: kotlinx.coroutines.CancellationException) {
+    throw e
+} catch (e: Exception) {
+    null
+}

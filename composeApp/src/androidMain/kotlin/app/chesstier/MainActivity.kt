@@ -54,6 +54,18 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private val shakeListener by lazy { ShakeListener(this) { facade.onDevShake() } }
+
+    override fun onResume() {
+        super.onResume()
+        shakeListener.start()
+    }
+
+    override fun onPause() {
+        shakeListener.stop()
+        super.onPause()
+    }
+
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) hideSystemBars()

@@ -109,4 +109,18 @@ class MatchScreenshotTest {
             "match_menu_hint", "match_menu_takeback", "match_menu_connect", "match_menu_disconnect",
         ).forEach { assertNotNull(Res.allStringResources[it], "missing string resource $it") }
     }
+
+    /** Issue #243: Sarah's real portrait replaces the dashed placeholder, by pose, day and night. */
+    @Test
+    fun sarahPortraitShowsByPoseDayAndNight() {
+        fun sarah(fen: String) = MatchUiState.of(1, "Sarah", PlayerColor.WHITE, true, fen, whiteMs = 582_000, blackMs = 541_000, moves = moves)
+        val idleFen = "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 3 3"
+        val idle = shoot("match-sarah-idle-day", false, sarah(idleFen))
+        val thinking = shoot("match-sarah-thinking-day", false, sarah(afterBb5))
+        val night = shoot("match-sarah-thinking-night", true, sarah(afterBb5))
+        val placeholder = shoot("match-raffi-thinking-day", false, state(afterBb5))
+        assertFalse(idle.contentEquals(thinking))
+        assertFalse(thinking.contentEquals(night))
+        assertFalse(thinking.contentEquals(placeholder))
+    }
 }

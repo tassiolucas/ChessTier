@@ -38,6 +38,14 @@ interface ProgressRepository {
     suspend fun getPuzzleTraining(): app.chesstier.puzzle.PuzzleTraining = app.chesstier.puzzle.PuzzleTraining()
     suspend fun savePuzzleTraining(training: app.chesstier.puzzle.PuzzleTraining) {}
 
+    /** Progresso da trilha do bairro (#233); dado salvo antigo não tem e volta no início. */
+    suspend fun getLessonProgress(tutorId: String): app.chesstier.lessons.LessonProgress = app.chesstier.lessons.LessonProgress()
+    suspend fun saveLessonProgress(tutorId: String, progress: app.chesstier.lessons.LessonProgress) {}
+
+    /** Whether the player already watched [tutorId]'s presentation video (#283). */
+    suspend fun introVideoSeen(tutorId: String): Boolean = false
+    suspend fun markIntroVideoSeen(tutorId: String) {}
+
     /** Estatísticas por conceito/abertura entre partidas (#12). */
     suspend fun getStats(): app.chesstier.memory.PlayerStats = app.chesstier.memory.PlayerStats()
     suspend fun saveStats(stats: app.chesstier.memory.PlayerStats) {}
@@ -145,6 +153,26 @@ class LocalProgressRepository(
         store.putString(KEY_PUZZLE_TRAINING, json.encodeToString(app.chesstier.puzzle.PuzzleTraining.serializer(), training))
     }
 
+    /** "tutor-lessons.v1" wins ("lessons.v1" belongs to LessonPositions); a save with only the old "trail.v1" is migrated to Sarah's lessons; anything else starts fresh. */
+    private var lessons: app.chesstier.lessons.LessonsProgress =
+        app.chesstier.lessons.LessonsProgress.restore(store.getString(KEY_LESSONS_PROGRESS), store.getString(KEY_TRAIL))
+
+    override suspend fun getLessonProgress(tutorId: String): app.chesstier.lessons.LessonProgress = mutex.withLock { lessons.of(tutorId) }
+
+    override suspend fun saveLessonProgress(tutorId: String, progress: app.chesstier.lessons.LessonProgress) = mutex.withLock {
+        lessons = lessons.with(tutorId, progress)
+        store.putString(KEY_LESSONS_PROGRESS, app.chesstier.lessons.LessonsProgress.encode(lessons))
+    }
+
+    private var seenVideos: Set<String> = app.chesstier.lessons.SeenIntroVideos.restore(store.getString(KEY_INTRO_VIDEOS))
+
+    override suspend fun introVideoSeen(tutorId: String): Boolean = mutex.withLock { tutorId in seenVideos }
+
+    override suspend fun markIntroVideoSeen(tutorId: String) = mutex.withLock {
+        seenVideos = seenVideos + tutorId
+        store.putString(KEY_INTRO_VIDEOS, app.chesstier.lessons.SeenIntroVideos.encode(seenVideos))
+    }
+
     private var stats: app.chesstier.memory.PlayerStats =
         load(KEY_STATS, app.chesstier.memory.PlayerStats.serializer()) ?: app.chesstier.memory.PlayerStats()
 
@@ -216,6 +244,9 @@ class LocalProgressRepository(
         const val KEY_KNOWLEDGE = "knowledge.v1"
         const val KEY_JOURNEY = "journey.v1"
         const val KEY_LESSONS = "lessons.v1"
+        const val KEY_TRAIL = "trail.v1"
+        const val KEY_LESSONS_PROGRESS = "tutor-lessons.v1"
+        const val KEY_INTRO_VIDEOS = "intro-videos.v1"
     }
 }
 

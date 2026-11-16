@@ -1,5 +1,6 @@
 package app.chesstier.ui.match
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -49,6 +51,7 @@ import app.chesstier.ui.kit.MoveBar
 import app.chesstier.ui.kit.TailSide
 import app.chesstier.ui.kit.TypingSpeechBubble
 import app.chesstier.ui.kit.dashedBorder
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 private val PORTRAIT_WIDTH = 104.dp
@@ -133,10 +136,20 @@ private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermCl
     }
 }
 
-/** No versioned pose art yet (issue #127): a dashed placeholder carries the character name and the pose. */
+/** Pose art when the opponent has it (issue #243); otherwise a dashed placeholder carries the name and the pose (#127). */
 @Composable
 private fun Portrait(name: String, pose: MatchPose) {
     val colors = ChessTier.colors
+    val art = matchPortrait(name, pose)
+    if (art != null) {
+        Image(
+            painterResource(art),
+            contentDescription = null,
+            modifier = Modifier.size(PORTRAIT_WIDTH, PORTRAIT_HEIGHT),
+            contentScale = ContentScale.Fit,
+        )
+        return
+    }
     Column(
         Modifier.size(PORTRAIT_WIDTH, PORTRAIT_HEIGHT).dashedBorder(colors.ink),
         horizontalAlignment = Alignment.CenterHorizontally,

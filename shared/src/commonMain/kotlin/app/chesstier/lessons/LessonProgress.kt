@@ -1,0 +1,43 @@
+package app.chesstier.lessons
+
+import kotlinx.serialization.Serializable
+
+enum class LessonState { DONE, CURRENT, LOCKED }
+
+/**
+ * Player progress on a [TutorLessons]. Stops are strictly sequential, so [completed] is the whole state;
+ * [positionsSolved] counts solved positions of the current puzzle stop. Never touches the rating.
+ */
+@Serializable
+data class LessonProgress(val completed: Int = 0, val positionsSolved: Int = 0) {
+    init {
+        require(completed in 0..TutorLessons.STOPS) { "invalid completed stops: $completed" }
+        require(positionsSolved >= 0) { "invalid solved positions: $positionsSolved" }
+        require(completed < TutorLessons.STOPS || positionsSolved == 0) { "finished trail has no stop in progress" }
+    }
+
+    fun stateOf(trail: TutorLessons, number: Int): LessonState = when {
+        number <= completed -> LessonState.DONE
+        number == completed + 1 && number <= trail.lessons.size -> LessonState.CURRENT
+        else -> LessonState.LOCKED
+    }
+
+    /** The stop to play now; null once all are done. */
+    fun currentStop(trail: TutorLessons): Lesson? = trail.lessons.getOrNull(completed)
+
+    /** The boss opens only after every stop is done. */
+    fun examUnlocked(trail: TutorLessons): Boolean = completed == trail.lessons.size
+
+    /** One more position solved on the current puzzle stop; completes the stop at the last one. Null if the current stop is not a puzzle stop. */
+    fun solvePosition(trail: TutorLessons): LessonProgress? {
+        val kind = currentStop(trail)?.kind as? LessonFormat.Puzzles ?: return null
+        val solved = positionsSolved + 1
+        return if (solved >= kind.positions) LessonProgress(completed + 1) else copy(positionsSolved = solved)
+    }
+
+    /** Finishes the current game stop. Null if there is none (puzzle stops finish through [solvePosition]). */
+    fun completeStop(trail: TutorLessons): LessonProgress? {
+        val stop = currentStop(trail) ?: return null
+        return if (stop.kind is LessonFormat.Puzzles) null else LessonProgress(completed + 1)
+    }
+}

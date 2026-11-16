@@ -69,8 +69,10 @@ class GameLoop(
     private val ambiguityGraceMs: Long = if (board is MockChessnutBoard) 0 else DEFAULT_GRACE_MS,
     private val opponentName: String = "Oponente",
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
-    private val timeControl: TimeControl = TimeControl.DEFAULT,
+    private val timeControl: TimeControl? = TimeControl.DEFAULT,
     private val timeSource: TimeSource = SystemTimeSource,
+    /** Position the game starts from; null = the initial one. A custom one is only played on the screen board. */
+    private val startFen: String? = null,
 ) {
     private var clock = GameClock(timeControl, timeSource)
     private val mutex = Mutex()
@@ -120,16 +122,16 @@ class GameLoop(
             emit("setup_needed", mapOf("message" to "Ainda não chegou a posição do tabuleiro."))
             return
         }
-        val orientation = detectStartingOrientation(raw)
+        val orientation = if (startFen != null) BoardOrientation.Normal else detectStartingOrientation(raw)
         if (orientation == null) {
             emit("setup_needed", mapOf("message" to "Monte a posição inicial no tabuleiro."))
             return
         }
         mutex.withLock {
             this.orientation = orientation
-            game = ChessGame()
+            game = startFen?.let { ChessGame.fromFen(it) } ?: ChessGame()
             phase = GamePhase.WAITING_USER
-            lastPlacement = ChessGame.STARTING_PLACEMENT
+            lastPlacement = game.placement
             pendingEngineMove = null
             pendingEnginePlacement = null
             movesSan.clear()
@@ -208,8 +210,8 @@ class GameLoop(
             clock = GameClock(
                 timeControl,
                 timeSource,
-                whiteMs ?: timeControl.initialMs,
-                blackMs ?: timeControl.initialMs,
+                whiteMs ?: timeControl?.initialMs ?: 0L,
+                blackMs ?: timeControl?.initialMs ?: 0L,
             )
             if (!ended && syncTarget == null) clock.start(sideToMoveColor())
             game.placement
@@ -645,6 +647,20 @@ class GameLoop(
         return ended
     }
 
+    /** O jogador desiste: derrota para ele. Não faz nada sem partida em andamento ou já terminada. */
+    suspend fun resign(): Boolean {
+        val ended = mutex.withLock {
+            if (closed || phase == GamePhase.GAME_OVER) return@withLock false
+            clock.pause()
+            phase = GamePhase.GAME_OVER
+            result = if (userColor == PlayerColor.WHITE) "0-1" else "1-0"
+            resultReason = RESIGN_REASON
+            true
+        }
+        if (ended) announceGameOver()
+        return ended
+    }
+
     /** Congela o relógio (app em segundo plano). Idempotente. */
     suspend fun pauseClock() = mutex.withLock { clock.pause() }
 
@@ -737,5 +753,6 @@ class GameLoop(
         const val DEFAULT_SETTLE_MS = 350L
         const val DEFAULT_GRACE_MS = 2500L
         const val TIME_REASON = "tempo esgotado"
+        const val RESIGN_REASON = "desistência"
     }
 }
