@@ -1745,7 +1745,7 @@ class TrainingFacade(
                 _gameActive.value = true
                 _prompt.value = event.detail["message"] ?: "Lance desfeito."
                 say(_prompt.value)
-                speak(director.onTakeback())
+                speak(director.onTakeback(remainingPlies = snap.movesUci.size))
             }
             "placement_unrecognized", "wrong_turn", "engine_move_mismatch" -> {
                 _prompt.value = event.detail["message"] ?: "Confira a posição no tabuleiro."

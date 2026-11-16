@@ -147,7 +147,7 @@ class CoachDirector(
         return remember(UtteranceSpec(if (resumed) Intent.RESUME else Intent.START, tone = Tone.WARM, priority = 40))
     }
 
-    fun onTakeback(): UtteranceSpec =
+    fun onTakeback(remainingPlies: Int): UtteranceSpec =
         remember(UtteranceSpec(Intent.TAKEBACK, tone = if (voice.warmth >= 0.5f) Tone.WARM else Tone.NEUTRAL, priority = 60))
 
     /** Conhecimento dominado ([title] = nome do conhecimento). */
