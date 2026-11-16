@@ -14,6 +14,11 @@ data class AcademyResume(val areaKey: String, val itemId: String, val title: Str
 class AcademyStore(private val store: KeyValueStore) {
     private val json = Json { ignoreUnknownKeys = true }
 
+    /** Remembers [itemId] of [area] as the point "Continuar" reopens; an id the area does not know is ignored. */
+    fun record(area: AcademyArea, itemId: String, title: String, detail: String) {
+        if (area.accepts(itemId)) record(AcademyResume(area.id.key, itemId, title, detail))
+    }
+
     fun record(resume: AcademyResume) = store.putString(KEY, json.encodeToString(resume))
 
     /** Null when nothing was saved or the saved text is not a valid resume (boundary). */

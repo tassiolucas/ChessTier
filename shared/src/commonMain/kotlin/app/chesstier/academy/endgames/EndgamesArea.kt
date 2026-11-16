@@ -20,5 +20,7 @@ class EndgamesArea(private val store: KeyValueStore) : AcademyArea {
 
     override fun progress() = AcademyProgress(done().size, EndgameCatalog.lessons.size)
 
+    override fun accepts(itemId: String) = EndgameCatalog.byId(itemId) != null
+
     private companion object { const val KEY = "academy_endgames_done" }
 }

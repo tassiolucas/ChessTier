@@ -364,6 +364,12 @@
     <string name="academy_home_continue">CONTINUAR DE ONDE PAROU</string>
     <string name="academy_home_continue_button">Continuar</string>
     <string name="academy_home_recommended">Nível recomendado: %1$s</string>
+    <string name="academy_resume_openings_ficha">Aberturas · ficha</string>
+    <string name="academy_resume_openings_train">Aberturas · treino da linha</string>
+    <string name="academy_resume_middlegame">Meio de jogo · lição</string>
+    <string name="academy_resume_tactics_theme">Táticas · tema</string>
+    <string name="academy_resume_tactics_cycle">Táticas · ciclo</string>
+    <string name="academy_resume_tactics_cycle_title">Ciclo Woodpecker</string>
     <string name="academy_home_card_openings_title">Aberturas</string>
     <string name="academy_home_card_openings_body">Treine a linha, lance a lance, com o porquê de cada um.</string>
     <string name="academy_home_card_openings_unit">%1$d de %2$d fichas</string>

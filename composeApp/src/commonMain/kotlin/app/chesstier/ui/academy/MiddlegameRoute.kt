@@ -11,7 +11,11 @@ import app.chesstier.academy.middlegame.MiddlegameCatalog
 import app.chesstier.academy.middlegame.MiddlegameProgressStore
 import app.chesstier.academy.middlegame.MiddlegameScreen
 import app.chesstier.academy.middlegame.MiddlegameLessonScreen
+import app.chesstier.academy.middlegame.MiddlegameTexts
+import app.chesstier.resources.Res
+import app.chesstier.resources.academy_resume_middlegame
 import app.chesstier.ui.FullScreenFrame
+import org.jetbrains.compose.resources.stringResource
 
 /** Progress store of the Meio de jogo area, provided by App (null only in isolated previews). */
 val LocalMiddlegameProgress = staticCompositionLocalOf<MiddlegameProgressStore?> { null }
@@ -26,6 +30,8 @@ fun MiddlegameRoute(itemId: String?, onBack: () -> Unit) {
     var lessonId by remember { mutableStateOf(itemId?.takeIf { id -> MiddlegameCatalog.lessons.any { it.id == id } }) }
     var refresh by remember { mutableIntStateOf(0) }
     val lesson = MiddlegameCatalog.lessons.firstOrNull { it.id == lessonId }
+    val lessonTitle = lesson?.let { MiddlegameTexts.of(it.id) }?.let { stringResource(it.title) }.orEmpty()
+    RecordResume(LocalMiddlegameResume.current, lesson?.id, lessonTitle, stringResource(Res.string.academy_resume_middlegame))
     FullScreenFrame(onBack = { if (lesson != null) lessonId = null else onBack() }) {
         if (lesson != null) {
             MiddlegameLessonScreen(lesson, onFinished = { progress.markDone(lesson.id); refresh++; lessonId = null })

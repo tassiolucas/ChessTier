@@ -8,4 +8,5 @@ import app.chesstier.academy.AcademyProgress
 class MiddlegameArea(private val progress: MiddlegameProgressStore) : AcademyArea {
     override val id = AcademyAreaId.MIDDLEGAME
     override fun progress() = AcademyProgress(MiddlegameSection.entries.sumOf(progress::doneIn), MiddlegameCatalog.lessons.size)
+    override fun accepts(itemId: String) = MiddlegameCatalog.lessons.any { it.id == itemId }
 }
