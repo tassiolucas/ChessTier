@@ -233,7 +233,7 @@ private fun LinkList(state: HomeUiState, actions: HomeHubActions) {
 }
 
 @Composable
-private fun reviewSubtitle(last: LastGame): String {
+internal fun reviewSubtitle(last: LastGame): String {
     val outcome = stringResource(
         when (last.outcome) {
             LastGameOutcome.Win -> Res.string.home_outcome_win

@@ -73,6 +73,11 @@ sealed interface Destination {
         override val key = if (tutorId == "sarah") "play-lesson:$number" else "play-lesson:$tutorId:$number"
     }
 
+    /** Spaced review of the puzzle themes met in the lessons (7b); [concept] null = every due position. */
+    data class FreePlayReview(val concept: app.chesstier.insight.Concept? = null) : FullScreen {
+        override val key = if (concept == null) "free-play-review" else "free-play-review:${concept.name}"
+    }
+
     /** Academy > Táticas (6e): themes, daily puzzle and the Woodpecker cycle (#304). */
     data object AcademyTactics : FullScreen { override val key = "academy-tactics" }
 
@@ -188,6 +193,9 @@ sealed interface Destination {
             key.startsWith("training:") -> key.removePrefix("training:").takeIf { it.isNotBlank() }?.let(::Training)
             key.startsWith("lesson:") -> parseLesson(key)
             key.startsWith("intro-video:") -> parseIntroVideo(key)
+            key == "free-play-review" -> FreePlayReview()
+            key.startsWith("free-play-review:") -> app.chesstier.insight.Concept.entries
+                .firstOrNull { it.name == key.removePrefix("free-play-review:") }?.let(::FreePlayReview)
             key == "academy-tactics" -> AcademyTactics
             key.startsWith("academy-tactics:") -> key.removePrefix("academy-tactics:").takeIf { it.isNotBlank() }?.let(::AcademyTacticsPlay)
             key == "lessons" -> Lessons

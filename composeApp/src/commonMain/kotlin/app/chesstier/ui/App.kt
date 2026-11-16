@@ -211,6 +211,20 @@ fun ChessTierApp(
                                     AcademyAreaRoute(destination.areaId, destination.itemId, onBack = goBack)
                                 }
                             }
+                            Destination.FreePlay -> FreePlayScreen(
+                                facade,
+                                onFreeMatch = { openingStartFen = null; stack = stack.push(Destination.FreeSetup) },
+                                onReview = { stack = stack.push(Destination.FreePlayReview(it)) },
+                                onReviewGames = {
+                                    if (facade.openReview(recentGames.firstOrNull())) stack = stack.push(Destination.Match())
+                                },
+                            )
+                            is Destination.FreePlayReview -> FullScreenFrame(onBack = goBack) {
+                                val puzzleStyle = rememberBoardStyle(BoardLooks.forPuzzle(facade.boardPreference.selected).board())
+                                androidx.compose.runtime.CompositionLocalProvider(LocalChessStyle provides puzzleStyle) {
+                                    FreePlayReviewScreen(facade, destination.concept, onFinish = goBack)
+                                }
+                            }
                             Destination.Collectibles -> app.chesstier.ui.badge.CollectiblesScreen(journey)
                             is Destination.Tab -> TabPlaceholder(destination)
                             is Destination.Match -> {

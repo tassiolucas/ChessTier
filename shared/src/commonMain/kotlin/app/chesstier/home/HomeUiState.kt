@@ -92,7 +92,7 @@ data class HomeUiState(
             return TrainingsSummary(open.map { it.name }, underWay)
         }
 
-        private fun lastGameOf(record: GameRecord): LastGame? {
+        fun lastGameOf(record: GameRecord): LastGame? {
             val outcome = when (playerScore(record.result, record.userColor)) {
                 1.0 -> LastGameOutcome.Win
                 0.5 -> LastGameOutcome.Draw
