@@ -206,6 +206,7 @@ fun ChessTierApp(
                                 androidx.compose.runtime.CompositionLocalProvider(
                                     app.chesstier.ui.academy.endgames.LocalEndgamesEnvironment provides endgamesEnv,
                                     app.chesstier.ui.academy.LocalMiddlegameProgress provides facade.middlegameProgress,
+                                    app.chesstier.ui.academy.LocalNotationProgress provides facade.notationProgress,
                                     app.chesstier.ui.academy.LocalMiddlegameResume provides androidx.compose.runtime.remember(facade) { app.chesstier.ui.academy.ResumeTarget(facade.middlegameArea, facade.academyStore) },
                                 ) {
                                     AcademyAreaRoute(destination.areaId, destination.itemId, onBack = goBack)

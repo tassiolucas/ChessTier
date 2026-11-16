@@ -17,6 +17,9 @@ import app.chesstier.resources.academy_resume_middlegame
 import app.chesstier.ui.FullScreenFrame
 import org.jetbrains.compose.resources.stringResource
 
+/** Progress of the notation course, provided by App (null only in isolated previews). */
+val LocalNotationProgress = staticCompositionLocalOf<app.chesstier.academy.notation.NotationProgressStore?> { null }
+
 /** Progress store of the Meio de jogo area, provided by App (null only in isolated previews). */
 val LocalMiddlegameProgress = staticCompositionLocalOf<MiddlegameProgressStore?> { null }
 

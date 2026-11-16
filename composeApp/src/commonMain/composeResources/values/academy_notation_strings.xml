@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="academy_notation_card_title">Como ler e escrever xadrez</string>
+    <string name="academy_notation_card_sub">Casas, peças e lances: a notação, passo a passo.</string>
+    <string name="academy_notation_progress">%1$d de %2$d exercícios</string>
+    <string name="academy_notation_topic_squares">Casas</string>
+    <string name="academy_notation_topic_moves">Lances</string>
+    <string name="academy_notation_topic_specials">Lances especiais</string>
+    <string name="academy_notation_prompt_tap">Toque na casa %1$s.</string>
+    <string name="academy_notation_prompt_play">Jogue no tabuleiro o lance %1$s.</string>
+    <string name="academy_notation_prompt_choose">Qual é a notação do lance indicado no tabuleiro?</string>
+    <string name="academy_notation_exercise_n">Exercício %1$d</string>
+    <string name="academy_notation_right">Isso mesmo!</string>
+    <string name="academy_notation_wrong">Ainda não. Tente de novo.</string>
+    <string name="academy_notation_next">Continuar</string>
+</resources>
