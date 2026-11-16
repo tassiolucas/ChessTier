@@ -91,6 +91,7 @@ fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modi
     var side by rememberSaveable { mutableStateOf(SideFilter.ALL) }
     var level by rememberSaveable { mutableStateOf(0) } // 0 = any level
     var open by rememberSaveable { mutableStateOf(initiallyOpen) } // ECO letters of the unfolded families, e.g. "BC"
+    var ecoHelp by rememberSaveable { mutableStateOf(initiallyHelpOpen) }
     var principles by rememberSaveable { mutableStateOf(false) }
     val filtering = query.isNotBlank() || side != SideFilter.ALL || level != 0
     val groups = OpeningBrowser.grouped(book, query, side, level.takeIf { it != 0 })
@@ -137,6 +138,7 @@ fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modi
                 ).forEach { Text("• " + stringResource(it), style = MaterialTheme.typography.bodyMedium) }
             }
         }
+        EcoHelp(ecoHelp) { ecoHelp = !ecoHelp }
         if (groups.isEmpty()) Text(stringResource(Res.string.academy_openings_empty), style = MaterialTheme.typography.bodyLarge.copy(color = c.support))
         groups.forEach { g ->
             val unfolded = filtering || g.family.eco in open
@@ -147,7 +149,10 @@ fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modi
                     .clickable(role = Role.Button) { open = if (g.family.eco in open) open.replace(g.family.eco, "") else open + g.family.eco },
             ) {
                 Box(Modifier.background(c.ink).defaultMinSize(minWidth = 48.dp).padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
-                    Text(g.family.eco, style = MaterialTheme.typography.headlineSmall.copy(color = c.bubble))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(stringResource(Res.string.academy_openings_eco_badge), style = MaterialTheme.typography.labelSmall.copy(color = c.bubble, letterSpacing = 1.2.sp))
+                        Text(g.family.eco, style = MaterialTheme.typography.headlineSmall.copy(color = c.bubble))
+                    }
                 }
                 Column(Modifier.weight(1f).padding(12.dp)) {
                     Text(g.family.name, style = MaterialTheme.typography.titleMedium)
@@ -156,6 +161,21 @@ fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modi
             }
             if (unfolded) g.fichas.forEach { f -> FichaRow(f, onClick = { onOpen(f) }) }
         }
+    }
+}
+
+/** One-line hint above the families, with a "what is this?" toggle that unfolds the ECO explanation. */
+@Composable
+private fun EcoHelp(open: Boolean, onToggle: () -> Unit) {
+    val c = ChessTier.colors
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(Res.string.academy_openings_eco_intro), style = MaterialTheme.typography.bodyMedium.copy(color = c.support))
+        Text(
+            stringResource(if (open) Res.string.academy_openings_eco_hide else Res.string.academy_openings_eco_what),
+            style = MaterialTheme.typography.labelLarge.copy(color = c.ink, fontWeight = FontWeight.Bold),
+            modifier = Modifier.clickable(role = Role.Button, onClick = onToggle).defaultMinSize(minHeight = 48.dp).padding(vertical = 12.dp),
+        )
+        if (open) InkBox { Text(stringResource(Res.string.academy_openings_eco_explain), style = MaterialTheme.typography.bodyMedium) }
     }
 }
 

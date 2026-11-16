@@ -15,6 +15,11 @@
     <string name="academy_openings_principle_develop">Tire cavalos e bispos de casa antes de repetir lances com a mesma peça.</string>
     <string name="academy_openings_principle_castle">Faça o roque cedo: o rei fica seguro e a torre entra em jogo.</string>
     <string name="academy_openings_empty">Nenhuma abertura encontrada. Tire um filtro ou mude a busca.</string>
+    <string name="academy_openings_eco_badge">ECO</string>
+    <string name="academy_openings_eco_intro">As aberturas são agrupadas pelo código ECO, de A a E.</string>
+    <string name="academy_openings_eco_what">O que é isso?</string>
+    <string name="academy_openings_eco_hide">Fechar explicação</string>
+    <string name="academy_openings_eco_explain">ECO é a Enciclopédia de Aberturas de Xadrez, a classificação usada no mundo todo. Cada letra é uma família: A, aberturas de flanco e irregulares; B, defesas semiabertas (como a Siciliana); C, jogos abertos (1.e4 e5) e Francesa; D, jogos fechados (1.d4 d5); E, defesas indianas (1.d4 Cf6). A letra é só o grupo: o nome da família vem ao lado.</string>
     <string name="academy_openings_expand">Abrir família %1$s</string>
     <string name="academy_openings_collapse">Fechar família %1$s</string>
     <string name="academy_openings_ficha_meta">%1$s · %2$s · %3$s</string>
