@@ -35,6 +35,9 @@ import app.chesstier.resources.board_picker_selected
 import app.chesstier.resources.board_picker_subtitle
 import app.chesstier.resources.board_picker_title
 import app.chesstier.resources.board_picker_use
+import app.chesstier.resources.welcome_start
+import app.chesstier.resources.welcome_subtitle
+import app.chesstier.resources.welcome_title
 import app.chesstier.ui.kit.ButtonKind
 import app.chesstier.ui.kit.ChessButton
 import org.jetbrains.compose.resources.stringResource
@@ -59,17 +62,39 @@ fun BoardPickerRoute(preference: BoardPreference, onBack: () -> Unit, onDone: ()
     }
 }
 
+/** First-run welcome (#346): the 5e picker under a welcome header; "Começar" saves the board and calls [onDone]. */
+@Composable
+fun WelcomeRoute(preference: BoardPreference, onDone: () -> Unit) {
+    val start = stringResource(Res.string.welcome_start)
+    BoardPickerScreen(
+        selected = preference.selected,
+        onUse = {
+            preference.select(it)
+            onDone()
+        },
+        title = stringResource(Res.string.welcome_title),
+        subtitle = stringResource(Res.string.welcome_subtitle),
+        useLabel = { start },
+    )
+}
+
 /** Board picker (design 2k): 11 common sets, one selected, "Usar <nome>" confirms. */
 @Composable
-fun BoardPickerScreen(selected: CommonBoardSet, onUse: (CommonBoardSet) -> Unit) {
+fun BoardPickerScreen(
+    selected: CommonBoardSet,
+    onUse: (CommonBoardSet) -> Unit,
+    title: String = stringResource(Res.string.board_picker_title),
+    subtitle: String = stringResource(Res.string.board_picker_subtitle),
+    useLabel: @Composable (CommonBoardSet) -> String = { stringResource(Res.string.board_picker_use, it.displayName) },
+) {
     var current by remember(selected) { mutableStateOf(selected) }
     val colors = ChessTier.colors
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 17.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(Res.string.board_picker_title), style = ChessTier.type.characterName.copy(color = colors.ink))
+            Text(title, style = ChessTier.type.characterName.copy(color = colors.ink))
         }
         Text(
-            stringResource(Res.string.board_picker_subtitle),
+            subtitle,
             style = ChessTier.type.speech.copy(color = colors.support),
             modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
         )
@@ -82,7 +107,7 @@ fun BoardPickerScreen(selected: CommonBoardSet, onUse: (CommonBoardSet) -> Unit)
             }
         }
         ChessButton(
-            label = stringResource(Res.string.board_picker_use, current.displayName),
+            label = useLabel(current),
             kind = ButtonKind.Primary,
             onClick = { onUse(current) },
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),

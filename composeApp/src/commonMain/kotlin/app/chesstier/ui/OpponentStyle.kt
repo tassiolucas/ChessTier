@@ -4,10 +4,12 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import app.chesstier.journey.BoardLooks
 import app.chesstier.journey.Opponent
 import app.chesstier.journey.OpponentBoard
 import app.chesstier.journey.OpponentBoards
 import app.chesstier.journey.Roster
+import app.chesstier.journey.board
 
 /** Opponent of the floor being played; its board and pieces dress every board on screen. */
 val LocalOpponent = staticCompositionLocalOf<Opponent> { Roster.all.first() }
@@ -26,4 +28,11 @@ fun rememberBoardStyle(board: OpponentBoard, night: Boolean = isSystemInDarkThem
     val pieces = rememberPieceSet(board.pieces)
     val ink = ChessTier.colors.ink
     return remember(board, night, ink, pieces) { ChessStyles.forOpponent(board, night, ink, pieces) }
+}
+
+/** Provides the board every screen wears: the player's. Only the tutor exam overrides it (see [BoardLooks.resolve]). */
+@Composable
+fun ProvidePlayerBoard(preference: app.chesstier.journey.BoardPreference, content: @Composable () -> Unit) {
+    val style = rememberBoardStyle(BoardLooks.forPlayer(preference.selected).board())
+    androidx.compose.runtime.CompositionLocalProvider(LocalChessStyle provides style, content = content)
 }

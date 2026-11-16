@@ -314,7 +314,10 @@
     <string name="lesson_sarah_stop_14">partida completa · a tutora deixa peças soltas de propósito: ache todas</string>
     <string name="lesson_sarah_stop_15">partida completa · muita vantagem: converta em mate sem afogar</string>
     <string name="board_picker_title">Tabuleiro</string>
-    <string name="board_picker_subtitle">Os 11 conjuntos comuns, usados nas aulas, nos desafiantes e no treino livre. Nas partidas com personagem, o tabuleiro é sempre o dele.</string>
+    <string name="board_picker_subtitle">Os 11 conjuntos comuns, usados nas aulas, nos desafiantes e no treino livre. Só na prova contra um tutor o tabuleiro é o dele.</string>
+    <string name="welcome_title">Boas-vindas ao ChessTier</string>
+    <string name="welcome_subtitle">Escolha o tabuleiro em que você vai jogar e estudar. Dá para trocar depois, nas opções.</string>
+    <string name="welcome_start">Começar</string>
     <string name="board_picker_use">Usar %1$s</string>
     <string name="board_picker_selected">%1$s, selecionado</string>
     <string name="lesson_match_resident">Tutor</string>

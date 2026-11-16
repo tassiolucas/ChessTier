@@ -22,7 +22,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.chesstier.TrainingFacade
 import app.chesstier.navigation.BackStack
-import app.chesstier.journey.BoardLooks
 import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.Roster
 import app.chesstier.navigation.Destination
@@ -44,6 +43,7 @@ import app.chesstier.ui.lessons.LessonsContent
 import app.chesstier.ui.intro.IntroScreen
 import app.chesstier.ui.map.LessonsMapTab
 import app.chesstier.journey.TutorAccess
+import app.chesstier.navigation.FirstRun
 import app.chesstier.lessons.LessonProgress
 import app.chesstier.training.LessonKind
 import app.chesstier.ui.training.LessonScreen
@@ -67,7 +67,7 @@ fun ChessTierApp(
     /** Seal already showing when the match opens; only used to capture the seal in simulator prints. */
     initialBadge: app.chesstier.badge.BadgeEvent? = null,
 ) {
-    var stack by rememberSaveable(stateSaver = BackStackSaver) { mutableStateOf(initialStack) }
+    var stack by rememberSaveable(stateSaver = BackStackSaver) { mutableStateOf(if (introEnabled) FirstRun.initialStack(initialStack, facade.boardPreference) else initialStack) }
     // FEN chosen by "Jogar a partir daqui" (#303) for the next free match; null = the usual start.
     var openingStartFen by rememberSaveable { mutableStateOf<String?>(null) }
     var introDismissed by rememberSaveable { mutableStateOf(!introEnabled) }
@@ -88,6 +88,8 @@ fun ChessTierApp(
     val goBack: () -> Unit = {
         if (stack.current == Destination.BadgeEarned) facade.dismissBadgeEarned()
         if (stack.current is Destination.Match) facade.leaveMatch()
+        // Leaving the welcome keeps the default board, so it is not shown again.
+        if (stack.current == Destination.Welcome) facade.boardPreference.select(facade.boardPreference.selected)
         stack = stack.pop()
     }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -98,8 +100,6 @@ fun ChessTierApp(
             stack = stack.push(tutorCardEntry(id, facade.introVideoSeen(id)))
         }
     }
-    // Tutor whose stop waits for the first board choice (the stop number rides in FirstBoardChoice).
-    var pendingTutor by rememberSaveable { mutableStateOf(TutorLessons.SARAH.tutorId) }
     val enterStop: (Lesson, TutorLessons) -> Unit = { stop, tutor ->
         when (stop.kind) {
             is LessonFormat.Puzzles -> stack = stack.push(Destination.PlayLesson(stop.number, tutor.tutorId))
@@ -110,14 +110,11 @@ fun ChessTierApp(
             }
         }
     }
-    // Opens a stop of [tutor]: presentation first, then the first board choice, then the stop itself.
+    // Opens a stop of [tutor]: presentation first, then the stop itself.
     val openStop: (TutorLessons, LessonProgress, Lesson) -> Unit = { tutor, progress, stop ->
         val presentation = progress.intro(tutor)
         if (presentation != null && presentation.startsLessons) {
             stack = stack.push(presentation)
-        } else if (facade.boardPreference.needsFirstChoice) {
-            pendingTutor = tutor.tutorId
-            stack = stack.push(Destination.FirstBoardChoice(stop.number))
         } else {
             enterStop(stop, tutor)
         }
@@ -125,8 +122,8 @@ fun ChessTierApp(
     PlatformBackHandler(enabled = stack.canGoBack, onBack = goBack)
 
     ChessTierTheme {
+      ProvidePlayerBoard(facade.boardPreference) {
       androidx.compose.runtime.CompositionLocalProvider(
-        LocalChessStyle provides rememberOpponentStyle(LocalOpponent.current),
         LocalCoach provides CoachCharacters.byId(profile.coachId),
       ) {
         PaperBackground {
@@ -184,11 +181,8 @@ fun ChessTierApp(
                                 if (tutor == null || stop == null || !TutorAccess.canEnter(journey, tutor.tutorId)) {
                                     LaunchedEffect(Unit) { stack = stack.pop() }
                                 } else {
-                                    // Puzzles wear the player's saved board, never the character's.
-                                    val puzzleStyle = rememberBoardStyle(BoardLooks.forPuzzle(facade.boardPreference.selected).board())
-                                    androidx.compose.runtime.CompositionLocalProvider(LocalChessStyle provides puzzleStyle) {
-                                        LessonPuzzleScreen(facade, tutor, stop, onBack = goBack)
-                                    }
+                                    // Puzzles wear the player's board, the ambient one (ProvidePlayerBoard).
+                                    LessonPuzzleScreen(facade, tutor, stop, onBack = goBack)
                                 }
                             }
                             Destination.Academy -> {
@@ -255,20 +249,13 @@ fun ChessTierApp(
                                     stack = stack.replaceTop(Destination.Match())
                                 },
                             )
+                            Destination.Welcome -> FullScreenFrame(onBack = goBack) {
+                                WelcomeRoute(facade.boardPreference, onDone = { stack = stack.pop() })
+                            }
                             Destination.BoardPicker -> BoardPickerRoute(
                                 facade.boardPreference,
                                 onBack = goBack,
                                 onDone = { stack = stack.pop() },
-                            )
-                            is Destination.FirstBoardChoice -> BoardPickerRoute(
-                                facade.boardPreference,
-                                onBack = goBack,
-                                onDone = {
-                                    stack = stack.pop()
-                                    stack = stack.pop()
-                                    TutorLessons.all.firstOrNull { it.tutorId == pendingTutor }
-                                        ?.let { tutor -> tutor.lessons.getOrNull(destination.stop - 1)?.let { enterStop(it, tutor) } }
-                                },
                             )
                             is Destination.Intro -> {
                                 val opponent = Roster.byId(destination.opponentId)
@@ -286,17 +273,12 @@ fun ChessTierApp(
                                             } else null,
                                             onChallenge = {
                                                 if (destination.startsLessons) {
-                                                    // Lesson 1 follows the presentation: board choice first, as before.
+                                                    // Lesson 1 follows the presentation (the board was chosen in the welcome, #346).
                                                     stack = stack.pop()
                                                     val tutor = TutorLessons.all.firstOrNull { it.tutorId == opponent.id && it.lessons.isNotEmpty() }
                                                         ?: return@IntroScreen
                                                     val first = tutor.lessons.first()
-                                                    if (facade.boardPreference.needsFirstChoice) {
-                                                        pendingTutor = tutor.tutorId
-                                                        stack = stack.push(Destination.FirstBoardChoice(first.number))
-                                                    } else {
-                                                        enterStop(first, tutor)
-                                                    }
+                                                    enterStop(first, tutor)
                                                     return@IntroScreen
                                                 }
                                                 // Marks the challenge so the match awards the insignia; leaving the match unplayed drops it.
@@ -390,6 +372,7 @@ fun ChessTierApp(
             }
             app.chesstier.ui.dev.DevOverlay(facade)
         }
+      }
       }
     }
 }
