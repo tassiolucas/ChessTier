@@ -24,6 +24,27 @@ enum class LessonTheme(val concept: Concept?, val lichess: Set<String> = emptySe
     LADDER_MATE(null, setOf("ladderMate")),
     EN_PASSANT(null, setOf("enPassant")),
     BACK_RANK_MATE_IN_TWO(null, setOf("backRankMate")),
+    // Floor 6 (Vitor)
+    SACRIFICE(null, setOf("sacrifice", "kingsideAttack")),
+    CAPTURING_DEFENDER(null, setOf("capturingDefender")),
+    EXPOSED_KING(null, setOf("exposedKing")),
+    QUEENSIDE_ATTACK(null, setOf("queensideAttack")),
+    ROOK_ENDGAME(null, setOf("rookEndgame")),
+    DEFENSIVE_MOVE(null, setOf("defensiveMove")),
+    PILLSBURY_CORNER_MATE(null, setOf("pillsburysMate", "cornerMate")),
+    KINGSIDE_ATTACK(null, setOf("kingsideAttack")),
+    // Floor 7 (Kamila)
+    QUIET_MOVE(null, setOf("quietMove")),
+    ZUGZWANG(null, setOf("zugzwang")),
+    VUKOVIC_SWALLOWSTAIL_MATE(null, setOf("vukovicMate", "swallowstailMate")),
+    // Floor 8 (Laura)
+    UNDER_PROMOTION(null, setOf("underPromotion")),
+    DISCOVERED_CHECK(null, setOf("discoveredCheck")),
+    VERY_LONG(null, setOf("veryLong")),
+    INTERMEZZO(null, setOf("intermezzo")),
+    QUEEN_ENDGAME(null, setOf("queenEndgame")),
+    ADVANCED_PAWN(null, setOf("advancedPawn")),
+    TRAPPED_PIECE(null, setOf("trappedPiece")),
 }
 
 sealed interface LessonFormat {
@@ -111,12 +132,102 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
             ),
         )
 
-        /** Skeleton (red step): floors 6-8 have no lessons yet. */
-        val VITOR: TutorLessons = TutorLessons("vitor", "", "Vitor", emptyList())
-        val KAMILA: TutorLessons = TutorLessons("kamila", "", "Kamila", emptyList())
-        val LAURA: TutorLessons = TutorLessons("laura", "", "Laura", emptyList())
+        private fun floor(
+            id: String, place: String, name: String, puzzleStops: List<Triple<String, LessonTheme, Int>>,
+            shorts: List<Pair<String, String>>, fulls: List<String>,
+        ): TutorLessons {
+            fun level(n: Int) = when { n <= 5 -> LessonLevel.EASY; n <= 10 -> LessonLevel.MEDIUM; else -> LessonLevel.HARD }
+            val all = puzzleStops.mapIndexed { i, (title, theme, count) -> puzzles(i + 1, title, level(i + 1), theme, count) } +
+                shorts.mapIndexed { i, (title, fen) -> short(9 + i, title, level(9 + i), fen) } +
+                fulls.mapIndexed { i, title -> full(13 + i, title, level(13 + i)) }
+            return TutorLessons(id, place, name, all)
+        }
 
-        private val withLessons = listOf(SARAH, RAFFI).associateBy { it.tutorId }
+        /**
+         * Vitor (floor 6, Elo 1400–1600): curriculum titles; puzzles from floor-06.tsv. The pack has no `mateIn4`, so stop 8
+         * draws `kingsideAttack` (long attack calculation) until the bank gets that theme. Short games are plain legal setups.
+         */
+        val VITOR: TutorLessons = floor(
+            "vitor", "Mirante das Nuvens", "Vitor",
+            listOf(
+                Triple("Sacrifício grego", LessonTheme.SACRIFICE, 10),
+                Triple("Mine a defesa", LessonTheme.CAPTURING_DEFENDER, 10),
+                Triple("Sacrifique para abrir o rei", LessonTheme.EXPOSED_KING, 10),
+                Triple("Ataque no roque grande", LessonTheme.QUEENSIDE_ATTACK, 10),
+                Triple("Construir a ponte (Lucena)", LessonTheme.ROOK_ENDGAME, 10),
+                Triple("Defesa Philidor de torre", LessonTheme.DEFENSIVE_MOVE, 10),
+                Triple("Mate de Pillsbury e mate do canto", LessonTheme.PILLSBURY_CORNER_MATE, 10),
+                Triple("Mate em 4", LessonTheme.KINGSIDE_ATTACK, 10),
+            ),
+            listOf(
+                // Knight already on d5 with no black pawn able to kick it.
+                "O cavalo no posto avançado" to "r1bq1rk1/pp2bppp/2n1pn2/3N4/4P3/2N1B3/PPP1BPPP/R2Q1RK1 w - - 0 1",
+                // Kings on opposite wings: whoever opens the enemy king first wins the race.
+                "Roques opostos: corrida de ataques" to "r4rk1/pp2bppp/2n1pn2/q2p4/3P4/P1NBBN2/1PQ2PPP/2KR3R w - - 0 1",
+                // Lucena position: rook and pawn on the 7th against rook; build the bridge.
+                "Ganhe a Lucena" to "3K4/3P1k2/8/8/8/8/r7/4R3 w - - 0 1",
+                // Open position with pawns on both wings: bishop against knight.
+                "Cavalo contra bispo" to "8/5pk1/6p1/3n4/8/2B3P1/5P1P/6K1 w - - 0 1",
+            ),
+            listOf("Defesa Siciliana", "Abertura Inglesa", "Ataque ao rei de verdade"),
+        )
+
+        /**
+         * Kamila (floor 7, Elo 1600–1800): puzzles from floor-07.tsv. The pack has no `sacrifice`, `pawnEndgame` or `long`
+         * themes in the band, so stop 3 draws `rookEndgame`, stop 6 `zugzwang` and stop 8 `quietMove` until the bank has them.
+         */
+        val KAMILA: TutorLessons = floor(
+            "kamila", "Jardim Escondido", "Kamila",
+            listOf(
+                Triple("O lance quieto", LessonTheme.QUIET_MOVE, 10),
+                Triple("Zugzwang", LessonTheme.ZUGZWANG, 10),
+                Triple("A peça desesperada", LessonTheme.ROOK_ENDGAME, 10),
+                Triple("Responda com xeque", LessonTheme.DEFENSIVE_MOVE, 10),
+                Triple("Lance de defesa preciso", LessonTheme.DEFENSIVE_MOVE, 10),
+                Triple("Triangulação", LessonTheme.ZUGZWANG, 10),
+                Triple("Mate de Vukovic e mate da cauda de andorinha", LessonTheme.VUKOVIC_SWALLOWSTAIL_MATE, 10),
+                Triple("Combinação longa", LessonTheme.QUIET_MOVE, 10),
+            ),
+            listOf(
+                // Pawn chain e5/d4 against c5/d5: hit the base.
+                "Ataque à base da cadeia" to "r1bqk2r/pp2bppp/2n1pn2/2ppP3/3P1B2/2P2N2/PP1N1PPP/R2QKB1R w KQkq - 0 1",
+                // Carlsbad structure (white has no c-pawn): the minority attack b4-b5.
+                "Ataque de minoria" to "r1bq1rk1/pp2bppp/2p1pn2/3p4/3P4/2NBPN2/PPQ2PPP/R1B2RK1 w - - 0 1",
+                // Opposite-coloured bishops with an extra pawn: know when it is a draw.
+                "Bispos de cores opostas" to "8/4bkp1/p7/1p2p2p/1P2P3/P2B1P2/6PP/6K1 w - - 0 1",
+                // Active rook against a passive one.
+                "Final de torre ativo" to "2r5/5pk1/6p1/p6p/P6P/6P1/5PK1/3R4 w - - 0 1",
+            ),
+            listOf("Defesa Índia do Rei", "Gambito da Dama com ataque de minoria", "Jogue com profilaxia"),
+        )
+
+        /** Laura (floor 8, Elo 1800–2000): puzzles from floor-08.tsv; the repertoire games (13-15) are the player's choice. */
+        val LAURA: TutorLessons = floor(
+            "laura", "Salão da Praça Vermelha", "Laura",
+            listOf(
+                Triple("Promova para cavalo", LessonTheme.UNDER_PROMOTION, 10),
+                Triple("Xeque descoberto", LessonTheme.DISCOVERED_CHECK, 10),
+                Triple("Combinação muito longa", LessonTheme.VERY_LONG, 10),
+                Triple("Ataque e defesa no mesmo lance", LessonTheme.INTERMEZZO, 10),
+                Triple("Peão de torre na 7ª", LessonTheme.ROOK_ENDGAME, 10),
+                Triple("Final de dama", LessonTheme.QUEEN_ENDGAME, 10),
+                Triple("Rompimento de peões", LessonTheme.ADVANCED_PAWN, 10),
+                Triple("Peça presa no meio de jogo", LessonTheme.TRAPPED_PIECE, 10),
+            ),
+            listOf(
+                // White's isolated d-pawn: use e5/c5 and attack.
+                "Jogar com o peão isolado" to "r1bq1rk1/pp2bppp/2n1pn2/8/2BP4/2N2N2/PP3PPP/R1BQ1RK1 w - - 0 1",
+                // Black's isolated d-pawn: blockade on d4, trade pieces, attack it.
+                "Jogar contra o peão isolado" to "r1bq1rk1/pp2bppp/2n2n2/3p4/8/2N1PN2/PP2BPPP/R1BQ1RK1 w - - 0 1",
+                // Queen ending, a pawn up.
+                "Final de dama e peão" to "8/6k1/6p1/3q4/5P2/6P1/6K1/4Q3 w - - 0 1",
+                // Rook ending with pawns on both wings.
+                "Torre e peões dos dois lados" to "3r4/pp3pk1/2p3p1/7p/P4P1P/1P4P1/2R3K1/8 w - - 0 1",
+            ),
+            listOf("Meu repertório de brancas", "Meu repertório contra 1.e4", "Meu repertório contra 1.d4"),
+        )
+
+        private val withLessons = listOf(SARAH, RAFFI, VITOR, KAMILA, LAURA).associateBy { it.tutorId }
 
         /** Every tutor of the elevator; only the ones in [withLessons] have lessons so far. */
         val all: List<TutorLessons> = Roster.all.map { tutor ->
