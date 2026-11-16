@@ -41,4 +41,12 @@ class OpeningsScreenshotTest {
         val night = shoot("openings-6d-night", true, 1700) { FichaContent(f, replay, onTrain = {}, onPlayHere = {}) }
         assertTrue(day.isNotEmpty()); assertFalse(day.contentEquals(night))
     }
+
+    @Test fun frenchFichaWithNotationChipsInDayAndNight() {
+        val f = book.fichas.first { it.id == "francesa" }
+        val replay = assertNotNull(PlayFromHere.replay(f))
+        val day = shoot("openings-notation-francesa-day", false, 1700) { FichaContent(f, replay, onTrain = {}, onPlayHere = {}) }
+        val night = shoot("openings-notation-francesa-night", true, 1700) { FichaContent(f, replay, onTrain = {}, onPlayHere = {}) }
+        assertTrue(day.isNotEmpty()); assertFalse(day.contentEquals(night))
+    }
 }

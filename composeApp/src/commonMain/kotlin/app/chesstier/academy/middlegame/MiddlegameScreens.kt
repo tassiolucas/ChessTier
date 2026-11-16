@@ -47,6 +47,7 @@ import app.chesstier.resources.academy_middlegame_top
 import app.chesstier.resources.academy_middlegame_wrong
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
+import app.chesstier.ui.kit.NotationText
 import app.chesstier.ui.HAIRLINE_WIDTH
 import app.chesstier.ui.kit.ButtonKind
 import app.chesstier.ui.kit.ChessButton
@@ -140,7 +141,7 @@ fun MiddlegameLessonScreen(
             highlight = null,
             modifier = Modifier.fillMaxWidth(),
         )
-        Text(stringResource(texts.intro), style = MaterialTheme.typography.bodyLarge)
+        NotationText(stringResource(texts.intro), style = MaterialTheme.typography.bodyLarge)
         Text(stringResource(Res.string.academy_middlegame_question), style = MaterialTheme.typography.titleMedium)
         texts.options.forEachIndexed { i, option ->
             OptionRow(stringResource(option), selected = choice == i) { choice = i }
@@ -151,7 +152,7 @@ fun MiddlegameLessonScreen(
                 stringResource(if (right) Res.string.academy_middlegame_right else Res.string.academy_middlegame_wrong),
                 style = MaterialTheme.typography.titleMedium,
             )
-            Text(stringResource(texts.explanation), style = MaterialTheme.typography.bodyMedium)
+            NotationText(stringResource(texts.explanation))
             if (right) ChessButton(stringResource(Res.string.academy_middlegame_done), ButtonKind.Primary, onFinished, Modifier.fillMaxWidth())
         }
     }
@@ -166,5 +167,5 @@ private fun OptionRow(text: String, selected: Boolean, onClick: () -> Unit) {
             .border(if (selected) HAIRLINE_WIDTH else 1.dp, if (selected) ink else ChessTier.colors.support)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(12.dp),
-    ) { Text(text, style = MaterialTheme.typography.bodyMedium) }
+    ) { NotationText(text) }
 }
