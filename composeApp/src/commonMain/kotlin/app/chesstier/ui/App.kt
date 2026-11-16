@@ -35,6 +35,8 @@ import app.chesstier.ui.home.HomeHubScreen
 import app.chesstier.ui.lessons.LessonsContent
 import app.chesstier.ui.intro.IntroScreen
 import app.chesstier.ui.map.LessonsMapTab
+import app.chesstier.journey.TutorAccess
+import app.chesstier.lessons.LessonProgress
 import app.chesstier.training.LessonKind
 import app.chesstier.ui.training.LessonScreen
 import app.chesstier.ui.training.TrainingActions
@@ -79,13 +81,28 @@ fun ChessTierApp(
     }
     // TutorLessons stop waiting for the first board choice (0 = none).
     var pendingStop by rememberSaveable { mutableStateOf(0) }
-    val enterStop: (Lesson) -> Unit = { stop ->
+    var pendingTutor by rememberSaveable { mutableStateOf(TutorLessons.SARAH.tutorId) }
+    val enterStop: (Lesson, TutorLessons) -> Unit = { stop, tutor ->
         when (stop.kind) {
-            is LessonFormat.Puzzles -> stack = stack.push(Destination.PlayLesson(stop.number))
+            is LessonFormat.Puzzles -> stack = stack.push(Destination.PlayLesson(stop.number, tutor.tutorId))
             else -> {
-                facade.beginTrailMatch(stop)
-                stack = stack.push(Destination.Match())
+                facade.beginTrailMatch(stop, tutor)
+                // Sarah's matches keep following the current floor; the other tutors name themselves.
+                stack = stack.push(if (tutor == TutorLessons.SARAH) Destination.Match() else Destination.Match(tutor.tutorId))
             }
+        }
+    }
+    // Opens a stop of [tutor]: presentation first, then the first board choice, then the stop itself.
+    val openStop: (TutorLessons, LessonProgress, Lesson) -> Unit = { tutor, progress, stop ->
+        val presentation = progress.intro(tutor)
+        if (presentation != null && presentation.startsLessons) {
+            stack = stack.push(presentation)
+        } else if (facade.boardPreference.needsFirstChoice) {
+            pendingStop = stop.number
+            pendingTutor = tutor.tutorId
+            stack = stack.push(Destination.BoardPicker)
+        } else {
+            enterStop(stop, tutor)
         }
     }
     PlatformBackHandler(enabled = stack.canGoBack, onBack = goBack)
@@ -116,38 +133,44 @@ fun ChessTierApp(
                             Destination.LessonsMap -> LessonsMapTab(
                                 facade = facade,
                                 onOpenLessons = { stack = stack.push(Destination.TutorLessons) },
+                                onOpenTutor = { id -> stack = stack.push(Destination.TutorTrail(id)) },
                             )
+                            is Destination.TutorTrail -> {
+                                val tutor = TutorLessons.all.firstOrNull { it.tutorId == destination.tutorId }
+                                val lessons by facade.tutorLessons.collectAsState()
+                                if (tutor == null || !TutorAccess.canEnter(journey, tutor.tutorId)) {
+                                    // Locked floor or a tutor without lessons (restored state): nothing to show.
+                                    LaunchedEffect(Unit) { stack = stack.pop() }
+                                } else {
+                                    val progress = lessons.of(tutor.tutorId)
+                                    LessonsContent(
+                                        tutor, progress,
+                                        onOpenStop = { stop -> openStop(tutor, progress, stop) },
+                                        onBack = goBack,
+                                        onOpenBoss = { progress.intro(tutor)?.let { stack = stack.push(it) } },
+                                    )
+                                }
+                            }
                             Destination.TutorLessons -> {
                                 val trailProgress by facade.trail.collectAsState()
                                 LessonsContent(
                                     TutorLessons.SARAH, trailProgress,
-                                    onOpenStop = { stop ->
-                                        val presentation = trailProgress.intro(TutorLessons.SARAH)
-                                        if (presentation != null && presentation.startsLessons) {
-                                            // The tutor presents herself before Lesson 1 ("Começar as aulas").
-                                            stack = stack.push(presentation)
-                                        } else if (facade.boardPreference.needsFirstChoice) {
-                                            // First "Jogar" of the story mode: choose the board, then enter the stop.
-                                            pendingStop = stop.number
-                                            stack = stack.push(Destination.BoardPicker)
-                                        } else {
-                                            enterStop(stop)
-                                        }
-                                    },
+                                    onOpenStop = { stop -> openStop(TutorLessons.SARAH, trailProgress, stop) },
                                     onBack = goBack,
                                     // Only the boss, and only once every stop is done (bossIntro is null before that).
                                     onOpenBoss = { trailProgress.intro(TutorLessons.SARAH)?.let { stack = stack.push(it) } },
                                 )
                             }
                             is Destination.PlayLesson -> {
-                                val stop = TutorLessons.SARAH.lessons.getOrNull(destination.number - 1)
-                                if (stop == null) {
+                                val tutor = TutorLessons.all.firstOrNull { it.tutorId == destination.tutorId }
+                                val stop = tutor?.lessons?.getOrNull(destination.number - 1)
+                                if (tutor == null || stop == null || !TutorAccess.canEnter(journey, tutor.tutorId)) {
                                     LaunchedEffect(Unit) { stack = stack.pop() }
                                 } else {
                                     // Puzzles wear the player's saved board, never the character's.
                                     val puzzleStyle = rememberBoardStyle(BoardLooks.forPuzzle(facade.boardPreference.selected).board())
                                     androidx.compose.runtime.CompositionLocalProvider(LocalChessStyle provides puzzleStyle) {
-                                        LessonPuzzleScreen(facade, TutorLessons.SARAH, stop, onBack = goBack)
+                                        LessonPuzzleScreen(facade, tutor, stop, onBack = goBack)
                                     }
                                 }
                             }
@@ -188,7 +211,8 @@ fun ChessTierApp(
                                 onBack = { pendingStop = 0; goBack() },
                                 onDone = {
                                     stack = stack.pop()
-                                    TutorLessons.SARAH.lessons.getOrNull(pendingStop - 1)?.let { enterStop(it) }
+                                    TutorLessons.all.firstOrNull { it.tutorId == pendingTutor }
+                                        ?.let { tutor -> tutor.lessons.getOrNull(pendingStop - 1)?.let { enterStop(it, tutor) } }
                                     pendingStop = 0
                                 },
                             )
@@ -207,12 +231,15 @@ fun ChessTierApp(
                                                 if (destination.startsLessons) {
                                                     // Lesson 1 follows the presentation: board choice first, as before.
                                                     stack = stack.pop()
-                                                    val first = TutorLessons.SARAH.lessons.first()
+                                                    val tutor = TutorLessons.all.firstOrNull { it.tutorId == opponent.id && it.lessons.isNotEmpty() }
+                                                        ?: return@IntroScreen
+                                                    val first = tutor.lessons.first()
                                                     if (facade.boardPreference.needsFirstChoice) {
                                                         pendingStop = first.number
+                                                        pendingTutor = tutor.tutorId
                                                         stack = stack.push(Destination.BoardPicker)
                                                     } else {
-                                                        enterStop(first)
+                                                        enterStop(first, tutor)
                                                     }
                                                     return@IntroScreen
                                                 }

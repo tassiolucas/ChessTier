@@ -15,4 +15,12 @@ class TutorLessonsDestinationTest {
         assertEquals(null, Destination.fromKey("trail-stop:0"))
         assertEquals(null, Destination.fromKey("trail-stop:x"))
     }
+
+    @Test
+    fun `other tutor destinations survive a saved-state round trip`() {
+        assertEquals(Destination.TutorTrail("raffi"), Destination.fromKey(Destination.TutorTrail("raffi").key))
+        assertEquals(Destination.PlayLesson(3, "raffi"), Destination.fromKey(Destination.PlayLesson(3, "raffi").key))
+        assertEquals(null, Destination.fromKey("play-lesson:raffi:x"))
+        assertEquals(null, Destination.fromKey("tutor-trail:"))
+    }
 }

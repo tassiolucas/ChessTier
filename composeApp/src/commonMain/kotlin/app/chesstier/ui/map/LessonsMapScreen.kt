@@ -68,6 +68,7 @@ import app.chesstier.ui.NightColors
 import app.chesstier.journey.FloorProgress
 import app.chesstier.lessons.TutorLessons
 import app.chesstier.lessons.LessonProgress
+import app.chesstier.lessons.LessonsProgress
 import app.chesstier.ui.HAIRLINE_WIDTH
 import app.chesstier.ui.hairline
 import app.chesstier.ui.badge.InsigniaImages
@@ -98,6 +99,8 @@ fun LessonsMapScreen(
     modifier: Modifier = Modifier,
     onListState: (LazyListState) -> Unit = {},
     trail: LessonProgress = LessonProgress(),
+    lessons: LessonsProgress = LessonsProgress(),
+    onOpenTutor: (String) -> Unit = {},
 ) {
     val initial = remember(journey, trail) { MapUiState.from(journey) }
     var selectedFloor by rememberSaveable(journey) { mutableIntStateOf(initial.selectedFloor) }
@@ -114,8 +117,8 @@ fun LessonsMapScreen(
                     stop = stop,
                     expanded = stop.floor == state.selected.floor,
                     onTap = { selectedFloor = state.select(stop.floor).selectedFloor },
-                    trail = trail,
-                    onOpenLessons = onOpenLessons,
+                    trail = if (stop.opponent.id == TutorLessons.SARAH.tutorId) trail else lessons.of(stop.opponent.id),
+                    onOpenLessons = if (stop.opponent.id == TutorLessons.SARAH.tutorId) onOpenLessons else ({ onOpenTutor(stop.opponent.id) }),
                 )
             }
         }
@@ -195,10 +198,11 @@ private fun StopHeader(stop: MapStopUi, neighborhood: String, tap: Modifier) {
     }
 }
 
-/** Whole card opens the trail. Only floor one has a trail so far; other open floors show just their header. */
+/** Whole card opens the tutor's lessons. Floors whose tutor has no lessons yet show just their header. */
 @Composable
 private fun StopCard(stop: MapStopUi, trail: LessonProgress, onOpenLessons: () -> Unit) {
-    if (stop.actions == null || stop.floor != 1) return
+    val hasLessons = TutorLessons.all.firstOrNull { it.tutorId == stop.opponent.id }?.lessons?.isNotEmpty() == true
+    if (stop.actions == null || !hasLessons) return
     val colors = ChessTier.colors
     val message = AnnotatedString(
         stringResource(if (stop.progress == FloorProgress.Won) Res.string.map_beaten_lead else Res.string.map_here_lessons, stop.opponent.name),
@@ -234,8 +238,9 @@ internal fun opponentString(key: String): String =
 
 /** Shows the map for the facade's journey; the screen is rebuilt when the journey loads so it starts scrolled to the current floor. */
 @Composable
-fun LessonsMapTab(facade: app.chesstier.TrainingFacade, onOpenLessons: () -> Unit) {
+fun LessonsMapTab(facade: app.chesstier.TrainingFacade, onOpenLessons: () -> Unit, onOpenTutor: (String) -> Unit = {}) {
     val journey by facade.journey.collectAsState()
     val trail by facade.trail.collectAsState()
-    key(journey, trail) { LessonsMapScreen(journey, onOpenLessons, trail = trail) }
+    val lessons by facade.tutorLessons.collectAsState()
+    key(journey, lessons) { LessonsMapScreen(journey, onOpenLessons, trail = trail, lessons = lessons, onOpenTutor = onOpenTutor) }
 }
