@@ -6,6 +6,7 @@ import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
 import app.chesstier.coach.director.TeachMode
 import app.chesstier.data.InMemoryKeyValueStore
+import app.chesstier.data.KeyValueStore
 import app.chesstier.data.LocalProgressRepository
 import app.chesstier.engine.ChessEngine
 import app.chesstier.engine.EngineAnalysis
@@ -19,11 +20,14 @@ import app.chesstier.navigation.Destination
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 
 private class ScriptedEngine(vararg replies: String) : ChessEngine {
@@ -101,9 +105,28 @@ class LessonExecutorTest {
     }
 
     @Test
-    fun aPawnReachingTheLastRankPromotesToAQueenAndSolves() {
+    fun aPawnReachingTheLastRankPromotesToTheChosenPieceAndSolves() {
         val drill = PositionDrill.start(LessonPosition.of("7k/4P3/8/8/8/8/8/4K3 w - - 0 1", "e7e8q"))
-        assertTrue(drill.attempt("e7", "e8").solved)
+        assertTrue(drill.attempt("e7", "e8", 'q').solved)
+    }
+
+    @Test
+    fun onlyTheAskedPromotionPieceIsAccepted() {
+        val drill = PositionDrill.start(LessonPosition.of("7k/4P3/8/8/8/8/8/4K3 w - - 0 1", "e7e8n"))
+        val wrong = drill.attempt("e7", "e8", 'q')
+        assertFalse(wrong.solved)
+        assertEquals(1, wrong.wrongAttempts)
+        assertTrue(drill.attempt("e7", "e8", 'n').solved)
+    }
+
+    @Test
+    fun promotionWithoutAPieceIsIgnoredAndChoicesListTheFourPieces() {
+        val drill = PositionDrill.start(LessonPosition.of("7k/4P3/8/8/8/8/8/4K3 w - - 0 1", "e7e8q"))
+        val ignored = drill.attempt("e7", "e8")
+        assertFalse(ignored.solved)
+        assertEquals(0, ignored.wrongAttempts)
+        assertEquals(listOf('q', 'r', 'b', 'n'), drill.promotionChoices("e7", "e8"))
+        assertEquals(emptyList(), drill.promotionChoices("e1", "e2"))
     }
 
     @Test
@@ -157,7 +180,7 @@ class LessonExecutorTest {
             val step = LessonRun.step(opponent, floor, lessonPositions.value, lessonId)
             if (step !is LessonStep.Drill) return
             val answer = step.drill.position.answers.first()
-            assertTrue(step.drill.attempt(answer.from, answer.to).solved)
+            assertTrue(step.drill.attempt(answer.from, answer.to, answer.promotion).solved)
             assertTrue(completeLessonPosition(opponentId))
         }
     }
@@ -251,6 +274,47 @@ class LessonExecutorTest {
         assertEquals(1, repo.getProfile().gamesPlayed)
     }
 
+    @Test
+    fun leavingTheMatchWithoutPlayingDropsTheProofMark() = runTest {
+        val (facade, repo) = openFacade(512, ScriptedEngine("f7f6", "g7g5"))
+        facade.beginProof("sarah")
+        facade.leaveMatch()
+        facade.playUserWin()
+        assertEquals(FloorProgress.ChallengeOpen(4), facade.journey.value.floor(1), "the abandoned proof must not complete")
+        assertEquals(1, repo.getProfile().gamesPlayed, "the game was free, so it rated normally")
+    }
+
+    @Test
+    fun leavingTheMatchDuringTheGameOverAnalysisStillCompletesTheProofWithoutRating() = runTest {
+        val (facade, repo) = openFacade(512, SlowAnalysisEngine("f7f6", "g7g5"))
+        facade.beginProof("sarah")
+        val playing = launch { facade.playUserWin() }
+        runCurrent()
+        assertTrue(facade.gameOver.value != null, "game over reached, analysis still pending")
+        facade.leaveMatch()
+        playing.join()
+        assertEquals(FloorProgress.ChallengeOpen(5), facade.journey.value.floor(1))
+        assertEquals(512, repo.getProfile().estimatedRating)
+        assertEquals(0, repo.getProfile().gamesPlayed)
+    }
+
+    @Test
+    fun trainingProgressIsSavedTogetherAndJourneyFirst() = runTest {
+        val store = FailingOnKeyStore(InMemoryKeyValueStore())
+        val repo = LocalProgressRepository(store)
+        repo.saveJourney(journeyOf(1, FloorProgress.Unlocked))
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), progress = repo)
+        facade.initialize()
+        assertTrue(facade.completeLessonPosition("sarah"))
+        assertEquals(facade.lessonPositions.value, repo.getLessonPositions())
+        assertEquals(facade.journey.value, repo.getJourney())
+
+        store.failOn = "lessons"
+        val before = facade.journey.value
+        assertFailsWith<IllegalStateException> { facade.completeLessonPosition("sarah") }
+        assertEquals(before, facade.journey.value, "memory state only moves after the save succeeded")
+    }
+
     // ---- navigation ----------------------------------------------------------------------------
 
     @Test
@@ -262,4 +326,24 @@ class LessonExecutorTest {
         assertNull(Destination.fromKey("lesson::sarah_1"))
         assertNull(Destination.fromKey("lesson:a:b:c"))
     }
+}
+
+/** Fails writes to keys containing [failOn], to prove the order of a multi-key save. */
+private class FailingOnKeyStore(private val inner: KeyValueStore) : KeyValueStore {
+    var failOn: String? = null
+    override fun getString(key: String) = inner.getString(key)
+    override fun putString(key: String, value: String) {
+        if (failOn?.let { key.contains(it) } == true) error("disk full")
+        inner.putString(key, value)
+    }
+}
+
+/** Replies like the scripted engine but never finishes analysing: game_over keeps waiting for the analysis. */
+private class SlowAnalysisEngine(vararg replies: String) : ChessEngine {
+    private val queue = ArrayDeque(replies.toList())
+    override suspend fun start(settings: EngineSettings) {}
+    override suspend fun stop() {}
+    override suspend fun bestMove(game: ChessGame): Move =
+        queue.removeFirstOrNull()?.let { Move.fromUci(it) } ?: game.legalMoves().first()
+    override suspend fun analyse(game: ChessGame, depth: Int): EngineAnalysis = kotlinx.coroutines.awaitCancellation()
 }

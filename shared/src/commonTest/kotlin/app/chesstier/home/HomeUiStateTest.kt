@@ -4,6 +4,8 @@ import app.chesstier.data.GameRecord
 import app.chesstier.data.PlayerProfile
 import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.JourneyProgress
+import app.chesstier.lessons.TutorLessons
+import app.chesstier.lessons.LessonProgress
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -104,5 +106,24 @@ class HomeUiStateTest {
         assertEquals(0, HomeUiState.fullMoves(""))
         assertEquals(0, HomeUiState.fullMoves("[Result \"*\"]\n\n*"))
         assertEquals(1, HomeUiState.fullMoves("1. e4 *"))
+    }
+
+    @Test
+    fun `chapter shows lesson number and Sarah is visible from the start`() {
+        val mid = HomeUiState.from(profile, JourneyProgress(), null, LessonProgress(completed = 4))
+        assertEquals(5, mid.trailStop)
+        assertEquals(4, mid.trailDone)
+        assertTrue(mid.chapterRevealed)
+        assertTrue(HomeUiState.from(profile, JourneyProgress(), null).chapterRevealed)
+        val done = HomeUiState.from(profile, JourneyProgress(), null, LessonProgress(completed = TutorLessons.STOPS))
+        assertEquals(TutorLessons.STOPS, done.trailStop)
+        assertTrue(done.chapterRevealed)
+    }
+
+    @Test
+    fun `once Sarah is beaten the next chapter is shown by name`() {
+        val state = HomeUiState.from(profile, journey(FloorProgress.Won, FloorProgress.Unlocked), null)
+        assertEquals(2, state.tier)
+        assertTrue(state.chapterRevealed)
     }
 }

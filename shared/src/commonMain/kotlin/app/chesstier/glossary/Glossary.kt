@@ -1,6 +1,7 @@
 package app.chesstier.glossary
 
 import app.chesstier.insight.Concept
+import app.chesstier.training.LessonCatalog
 
 /**
  * Verbete do glossário. [term] é a forma de busca (minúscula); as falas do coach marcam
@@ -17,8 +18,11 @@ data class GlossaryEntry(
     /** Outras formas em que o termo aparece nas falas. */
     val aliases: List<String> = emptyList(),
 ) {
-    /** Id da aula relacionada (vazio quando não há). */
-    val lessonId: String get() = concept?.lesson.orEmpty()
+    /** Id da aula relacionada (vazio quando não há aula com esse id no catálogo). */
+    val lessonId: String get() = lessonIdIn(LessonCatalog.allIds())
+
+    /** Como [lessonId], contra um catálogo dado: só o id que existe nele é mantido. */
+    fun lessonIdIn(knownLessonIds: Set<String>): String = concept?.lesson?.takeIf { it in knownLessonIds }.orEmpty()
 }
 
 /** Glossário offline, em código: cada termo do banco de frases e de [Concept.term] tem verbete. */
@@ -136,6 +140,36 @@ object Glossary {
             "torre na sétima", "Torre na sétima",
             "Torre na fileira onde os peões do adversário começam (a sétima, do seu ponto de vista). Ali ela ataca os peões que ainda estão em casa e prende o rei.",
             Concept.ROOK_ON_SEVENTH,
+        ),
+        GlossaryEntry(
+            "oposição", "Oposição",
+            "Os reis frente a frente, na mesma coluna ou fileira, com uma casa no meio. Em final só de reis e peões, quem precisa mover o rei cede espaço ao outro, por isso tomar a oposição ajuda muito.",
+            Concept.OPPOSITION,
+        ),
+        GlossaryEntry(
+            "regra do quadrado", "Regra do quadrado",
+            "Imagine um quadrado cujo lado vai do peão até a última fileira. Em um final de rei e peão contra rei, se o rei adversário, na vez dele, não consegue entrar nesse quadrado, o peão promove sozinho.",
+            Concept.SQUARE_RULE,
+        ),
+        GlossaryEntry(
+            "rei na frente do peão", "Rei na frente do peão",
+            "Rei uma ou duas fileiras à frente do próprio peão, na mesma coluna ou numa vizinha. Dali ele abre caminho e atrapalha o rei adversário. Com peão de torre (coluna a ou h), isso não basta.",
+            Concept.KING_IN_FRONT_OF_PAWN,
+        ),
+        GlossaryEntry(
+            "peão de torre", "Peão de torre",
+            "Peão da coluna a ou h. Num final só de rei e peão, se o rei de quem defende chega ao canto, na casa de coroação do peão, a partida empata.",
+            Concept.ROOK_PAWN_DRAW,
+        ),
+        GlossaryEntry(
+            "posição de Lucena", "Posição de Lucena",
+            "Final de torre e peão clássico: peão na sétima, rei na frente dele e o rei adversário afastado por pelo menos uma coluna. A técnica da ponte, com a torre na quarta fileira, protege o rei dos xeques e ganha.",
+            Concept.LUCENA_BRIDGE,
+        ),
+        GlossaryEntry(
+            "defesa de Philidor", "Defesa de Philidor",
+            "Defesa clássica de torre contra torre e peão: a torre fica na terceira fileira de quem defende e o rei, na última, na frente do peão. É o caminho para buscar o empate.",
+            Concept.PHILIDOR_DEFENSE,
         ),
         GlossaryEntry(
             "peão isolado", "Peão isolado",

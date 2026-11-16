@@ -28,6 +28,8 @@ enum class Intent {
     INTRODUCE_KNOWLEDGE, KNOWLEDGE_MASTERED, TIER_UP,
     // Revisão pós-partida (#48): resumo (resultado, melhor momento, virada, foco) e um lance-chave
     REVIEW_RESULT, REVIEW_BEST, REVIEW_TURNING, REVIEW_FOCUS, REVIEW_MOMENT,
+    // Opinião a cada ~3 lances (#241), correção gradual, reconhecimento e peça pendurada (aviso imediato)
+    OPINION, CORRECT_FIRST, CORRECT_AGAIN, CORRECT_ACK, HANGING,
 }
 
 enum class Tone { WARM, NEUTRAL, PLAYFUL, STERN }
@@ -47,6 +49,8 @@ data class UtteranceSpec(
     val facts: Map<String, String> = emptyMap(),
     /** A razão escolhida para falar (#61); preenche `{reply}`, `{target}`, `{best}` e `{reason}`. */
     val why: app.chesstier.coach.explain.MoveExplanation? = null,
+    /** A 2ª razão quando a fala leva duas que se completam (#83); preenche `{why}` junto com [why]. */
+    val extraWhy: app.chesstier.coach.explain.MoveExplanation.Positive? = null,
 )
 
 /** Regras ajustáveis do diretor. */
@@ -88,6 +92,21 @@ class CoachDirector(
     private var memory = app.chesstier.memory.CoachMemory()
     private val recurringSaid = mutableSetOf<Concept>()
 
+    /** Modo de ensino do jogador: define o orçamento de falas do porquê (#183). */
+    var teachMode: TeachMode = TeachMode.ALWAYS
+    /** Frequência das falas (#241): escala a janela do porquê. */
+    var frequency: CoachFrequency = CoachFrequency.NORMAL
+    /** Frequência em vigor: a escolhida, ou, no automático, a que os erros recentes do jogador pedem (#259). */
+    private val auto = AutoFrequency()
+    val effectiveFrequency: CoachFrequency get() = if (frequency == CoachFrequency.AUTO) auto.level() else frequency
+    private var lastWhyPly = -100
+    /** Liga opinião, correção gradual e aviso de peça pendurada (#241): só para coach cujo banco tem essas frases. */
+    var opinions: Boolean = false
+    private var playerMoves = 0
+    private var lastOpinionMove = 0
+    private val correction = GradualCorrection()
+    private var lastWhyKind: kotlin.reflect.KClass<*>? = null
+
     /** O que o coach lembra do jogador (erros recorrentes, foco). */
     fun setMemory(memory: app.chesstier.memory.CoachMemory) {
         this.memory = memory
@@ -103,6 +122,12 @@ class CoachDirector(
         lastTeachPly = -100
         lastPhaseTipPly = -100
         lastPlainCommentPly = -100
+        lastWhyPly = -100
+        lastWhyKind = null
+        playerMoves = 0
+        lastOpinionMove = 0
+        correction.reset()
+        auto.reset()
         lastSpoken = null
         spokenSinceName = 0
         openingNamed = null
@@ -158,12 +183,15 @@ class CoachDirector(
 
     private fun playerMove(i: MoveInsight, analysed: Boolean): UtteranceSpec? {
         val ply = i.ply
+        playerMoves++
+        val correct = if (opinions) correction.onMove(playerMoves, i, allowRepeat = effectiveFrequency != CoachFrequency.FEW) else null
         i.concepts.firstOrNull { it.concept == Concept.CHECKMATE }?.let {
             return spec(Intent.PRAISE, i, it, Tone.WARM, 100)
         }
         // Peça solta conta como grave, seja qual for a qualidade.
         val hangs = i.concepts.any { it.concept == Concept.HANGS_PIECE }
         val isBad = hangs || i.quality == MoveQuality.BLUNDER || i.quality == MoveQuality.MISTAKE
+        auto.record(isBad)
         val badFocus = if (isBad) i.concepts.firstOrNull { it.concept == Concept.HANGS_PIECE } ?: i.missed.firstOrNull() else null
         // Erro recorrente presente no lance (mesmo que o motor ache o lance bom): lembra antes do ensino, uma vez por partida e conceito.
         val carried = (listOfNotNull(badFocus) + i.concepts).firstOrNull { it.concept in memory.recurring }
@@ -179,6 +207,8 @@ class CoachDirector(
                 lastTeachPly = ply
                 return spec(Intent.TEACH, i, focus, warnTone(), 100).copy(why = i.explanations.firstOrNull())
             }
+            // Peça pendurada: aviso na hora, sem esperar a pausa de correção (#241).
+            if (hangs && opinions) return spec(Intent.HANGING, i, focus, Tone.STERN, 95)
             i.explanations.firstOrNull()?.let {
                 return spec(Intent.EXPLAIN_WHY, i, focus, warnTone(), if (i.quality == MoveQuality.BLUNDER) 95 else 85).copy(why = it)
             }
@@ -193,18 +223,43 @@ class CoachDirector(
                 return spec(if (focus != null && focus in i.missed) Intent.MISSED else Intent.WARN, i, focus, warnTone(), 70)
             }
         }
+        // Correção gradual (#241): leve, espaçada e sem insistir.
+        correct?.let { (intent, theme) -> return spec(intent, i, null, Tone.WARM, 65).copy(detail = theme) }
         // Tática executada.
         // Lance que carrega erro recorrente nunca é elogiado.
         if (carried == null) tactical(i)?.let { return spec(Intent.PRAISE, i, it, praiseTone(), 80) }
         // Sem análise o coach fala simples: comentário do lance em vez de abertura/conceito (a qualidade não é confiável).
         if (!analysed) plainComment(i)?.let { return it }
-        // Nome da abertura, uma vez por abertura.
-        i.concepts.firstOrNull { it.concept == Concept.BOOK_OPENING && it.detail != null && it.detail != openingNamed }?.let {
+        // Nome da abertura, uma vez por abertura. O livro completo refina o nome a cada lance:
+        // logo depois de nomear não repete o refinamento da mesma família (ele fica para a próxima chance),
+        // mas uma família nova (Rei Cavalo -> Italiana) é nomeada na hora.
+        val justNamed = lastSpoken == (Intent.NAME_OPENING to Concept.BOOK_OPENING)
+        i.concepts.firstOrNull {
+            it.concept == Concept.BOOK_OPENING && it.detail != null && it.detail != openingNamed &&
+                !(justNamed && sameOpeningFamily(it.detail, openingNamed))
+        }?.let {
             openingNamed = it.detail
             return spec(Intent.NAME_OPENING, i, it, Tone.NEUTRAL, 60)
         }
+        // Ideia posicional nova (conceito ainda não explicado nesta partida) tem prioridade sobre o porquê genérico,
+        // a opinião, o elogio e a dica de fase: ensinar a ideia é o núcleo do coach. Vale em qualquer frequência,
+        // mas gasta a janela do porquê e a vez da opinião, então o resto fala menos (no modo Pouco, bem menos).
+        if (carried == null) newPositionalIdea(i)?.let {
+            lastWhyPly = ply
+            lastWhyKind = null
+            lastOpinionMove = playerMoves
+            return spec(Intent.EXPLAIN_CONCEPT, i, it, Tone.NEUTRAL, 62)
+        }
+        // O porquê do lance (#83) ocupa o lugar da explicação do conceito: diz o que o lance faz, não só como se chama.
+        reasonsSpec(i, explainable(i), 55)?.let { return it }
+        // Opinião sobre a intenção e a qualidade do lance, a cada ~3 lances (#241); só quando o porquê não fala neste lance.
+        if (opinions && carried == null && playerMoves - lastOpinionMove >= 3 * effectiveFrequency.percent / 100) {
+            lastOpinionMove = playerMoves
+            val (key, hit) = Opinion.pick(i)
+            return spec(Intent.OPINION, i, hit, if (i.quality in Opinion.GOOD) Tone.WARM else Tone.NEUTRAL, 58).copy(detail = key)
+        }
         // Conceito ainda pouco explicado.
-        explainable(i)?.let { return spec(Intent.EXPLAIN_CONCEPT, i, it, Tone.NEUTRAL, 50) }
+        if (!hasReason(i)) explainable(i)?.let { return spec(Intent.EXPLAIN_CONCEPT, i, it, Tone.NEUTRAL, 50) }
         // Rotina: às vezes um elogio genérico, às vezes uma frase de personalidade, às vezes nada.
         val good = i.quality in setOf(MoveQuality.BEST, MoveQuality.EXCELLENT, MoveQuality.ONLY_MOVE, MoveQuality.BOOK)
         if (carried == null && good && ply - lastGenericPraisePly >= rules.genericPraiseCooldownPlies && random.nextFloat() < 0.5f + voice.warmth / 2) {
@@ -244,12 +299,37 @@ class CoachDirector(
             return fresh(spec(Intent.OPPONENT_SLIP, i, focus, if (voice.humor >= 0.4f) Tone.PLAYFUL else Tone.NEUTRAL, 70))
         }
         tactical(i)?.let { return spec(Intent.OPPONENT_THREAT, i, it, Tone.PLAYFUL, 75) }
-        explainable(i, includeExplained = true)?.let { return spec(Intent.OPPONENT_INTENT, i, it, Tone.NEUTRAL, 40) }
+        reasonsSpec(i, explainable(i, includeExplained = true), 45)?.let { return it }
+        if (!hasReason(i)) explainable(i, includeExplained = true)?.let { return spec(Intent.OPPONENT_INTENT, i, it, Tone.NEUTRAL, 40) }
         if (random.nextFloat() < voice.humor / 4) return fresh(spec(Intent.BANTER, i, null, Tone.PLAYFUL, 20))
         return null
     }
 
     // ---------- Apoio ----------
+
+    /** Fala com a razão do lance (1 ou 2 razões que se completam), ou null se o lance não tem razão para dizer. */
+    private fun reasonsSpec(i: MoveInsight, focus: ConceptHit?, priority: Int): UtteranceSpec? {
+        val reasons = i.explanations.filterIsInstance<app.chesstier.coach.explain.MoveExplanation.Positive>()
+        val first = reasons.firstOrNull() ?: return null
+        // Ameaça sempre merece fala; as demais razões só entram onde o diretor já explicaria o conceito.
+        if (focus == null && first !is app.chesstier.coach.explain.MoveExplanation.Threatens) return null
+        // Ameaça do adversário sempre fala; o resto respeita a janela do modo e não repete a razão da fala anterior (#183).
+        val opponentThreat = !i.isPlayer && first is app.chesstier.coach.explain.MoveExplanation.Threatens
+        if (!opponentThreat) {
+            if (i.ply - lastWhyPly < teachMode.whyWindowPlies * effectiveFrequency.percent / 100 || first::class == lastWhyKind) return null
+            lastWhyPly = i.ply
+            lastWhyKind = first::class
+        }
+        return spec(Intent.EXPLAIN_WHY, i, focus, Tone.NEUTRAL, priority).copy(why = first, extraWhy = reasons.getOrNull(1))
+    }
+
+    /** Ideia posicional (estrutura) que o lance traz e que ainda não foi explicada nesta partida. */
+    private fun newPositionalIdea(i: MoveInsight): ConceptHit? = i.concepts
+        .filter { it.concept.category == Concept.Category.STRUCTURE && it.concept != Concept.DOUBLED_PAWN_CREATED && it.rewardable && (explained[it.concept] ?: 0) == 0 && available(it.concept, i.ply) }
+        .maxByOrNull { it.weight }
+
+    /** Lance com razão não vira fala só do conceito (#83): se o orçamento do porquê está fechado, o coach cala. */
+    private fun hasReason(i: MoveInsight) = i.explanations.any { it is app.chesstier.coach.explain.MoveExplanation.Positive }
 
     private fun tactical(i: MoveInsight): ConceptHit? = i.concepts.firstOrNull {
         it.concept.category == Concept.Category.TACTIC && it.concept != Concept.HANGS_PIECE && it.rewardable && available(it.concept, i.ply)
@@ -295,3 +375,7 @@ class CoachDirector(
         return spec.copy(addressByName = useName)
     }
 }
+
+/** "Defesa Siciliana, Variante Najdorf" e "Defesa Siciliana" são a mesma família (antes da vírgula ou dos dois-pontos). */
+private fun sameOpeningFamily(a: String, b: String?): Boolean =
+    b != null && a.substringBefore(',').substringBefore(':') == b.substringBefore(',').substringBefore(':')

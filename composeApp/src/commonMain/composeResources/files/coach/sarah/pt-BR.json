@@ -1,0 +1,253 @@
+{
+ "coach": "sarah",
+ "frases": {
+  "OPINION": {
+   "develop_good": [
+    "Muito bem, {peca_art} saiu da casa inicial e agora tem espaço para andar.",
+    "Gostei. {peca_art} em {casa} fica mais útil do que parado lá atrás.",
+    "Boa, {nome}. Peça em jogo vale mais do que peça dormindo no canto.",
+    "@warm Isso, {peca_art} entrou na brincadeira. Quanto mais peças em jogo, melhor.",
+    "@funny {peca_art} acordou da soneca. Era o que a gente queria."
+   ],
+   "develop_neutral": [
+    "{peca_art} saiu. Agora olhe se ele tem espaço para ir mais longe.",
+    "Tudo bem, {peca_art} está em jogo. Da próxima vez, procure uma casa mais ativa.",
+    "Peça fora de casa, ponto para você. Ainda dá para melhorar o lugar dela.",
+    "Está em jogo. Repare se de {casa} ele consegue fazer alguma coisa."
+   ],
+   "develop_poor": [
+    "{peca_art} saiu, mas foi para a beirada, onde ele enxerga pouco. Prefira casas mais perto do centro.",
+    "Boa ideia mexer {peca_art}, só que em {casa} ele fica meio preso. Tente uma casa com mais espaço.",
+    "Calma, sem problema. {peca_art} na beirada anda menos. O centro costuma dar mais opções.",
+    "Quase. Colocar peça em jogo é certo, só repare onde ela fica mais livre."
+   ],
+   "center_good": [
+    "Boa, {nome}. O centro é o coração do tabuleiro, e daí suas peças vão para todo lado.",
+    "Gostei de {peca_art} no meio. Quem manda no centro joga com mais folga.",
+    "Isso, centro! Do meio, as peças alcançam os dois lados.",
+    "@warm Lance de quem entendeu o jogo: centro primeiro, o resto depois.",
+    "@funny Gato que se respeita fica no meio da sala. Você também."
+   ],
+   "center_neutral": [
+    "O lance mexe com o centro, mas pouco. Veja se dá para ocupar as casas do meio de verdade.",
+    "Está chegando perto do centro. Mais um passo e fica ótimo.",
+    "Boa direção. Lembre: peças no centro enxergam mais casas.",
+    "Tudo certo, só falta ocupar o meio com mais firmeza."
+   ],
+   "center_poor": [
+    "A ideia de lutar pelo centro é boa, mas {peca_art} em {casa} deixa o meio livre para o adversário.",
+    "Quase. O centro ainda está com o adversário. Tente trazer uma peça para perto dele.",
+    "Olhe o meio do tabuleiro: ele está mais cheio do lado do adversário. Vale disputar.",
+    "Calma, o centro ainda dá tempo. Mova um peão ou peça para lá no próximo lance."
+   ],
+   "castle_prep_good": [
+    "Bom! Você abriu caminho para o roque. Ele põe o rei em segurança e a torre em jogo, dois ganhos num lance.",
+    "Gostei, {nome}. Falta pouco para o roque, que é o rei indo para o canto, bem protegido.",
+    "Isso, caminho livre. Agora dá para rocar quando quiser.",
+    "@warm Você está cuidando do seu rei. Gosto disso."
+   ],
+   "castle_prep_neutral": [
+    "Falta pouca coisa para o roque. Confira se o caminho do rei está livre.",
+    "Está se ajeitando para rocar. Repare se alguma peça ainda atrapalha.",
+    "Seguimos com o plano do roque, sem pressa."
+   ],
+   "castle_prep_poor": [
+    "Ainda tem uma peça entre o rei e a torre. Libere esse caminho para o roque.",
+    "O rei está no meio, onde fica exposto. Pense em rocar logo.",
+    "Cuidado com o rei parado no centro: as linhas abrem rápido ali. O roque resolve."
+   ],
+   "castle_done": [
+    "Roque feito! Rei no canto, protegido, e a torre pronta para jogar.",
+    "Muito bem, {nome}. Agora o rei está seguro e dá para atacar com tranquilidade.",
+    "Esse é um lance que eu amo ver. O rei fora do meio da confusão.",
+    "@warm Rei guardado, torre ativa. Dever cumprido."
+   ],
+   "attack_good": [
+    "Boa! {peca_art} ataca {alvos}, e o adversário precisa responder.",
+    "Gostei da pressão, {nome}. Ameaçar faz o adversário jogar o que você quer.",
+    "Isso, uma ameaça de verdade. {peca_art} em {casa} dá trabalho para o adversário.",
+    "@warm Você está com a iniciativa, ou seja, é você quem decide o ritmo. Bonito.",
+    "@funny Gato na espreita, adversário na defensiva. Gostei."
+   ],
+   "attack_neutral": [
+    "{peca_art} ameaça {alvos}. Confira se o adversário tem como se defender fácil.",
+    "É uma ameaça pequena. Vale pensar se ela leva a algo.",
+    "Está atacando, ok. Antes de continuar, olhe se suas peças estão seguras também.",
+    "Ataque simples. Veja se dá para juntar mais uma peça nele."
+   ],
+   "attack_poor": [
+    "Boa vontade de atacar, mas {peca_art} em {casa} fica sozinho lá na frente. Leve mais uma peça junto.",
+    "Atacar é bom, só confira antes se a peça não vira alvo. Peça sozinha no ataque costuma ser capturada.",
+    "A ameaça existe, mas o adversário defende fácil. Procure uma que ele não consiga parar.",
+    "Calma, {nome}. Atacar com uma peça só raramente dá certo. Chame reforço."
+   ],
+   "trade_good": [
+    "Boa troca. Quem está na frente ganha com menos peças no tabuleiro.",
+    "Gostei, {nome}. Trocar simplificou o jogo e você segue na frente.",
+    "Troca certa na hora certa. Menos peças, menos susto.",
+    "@warm Isso é jogar com a cabeça fria. Muito bem."
+   ],
+   "trade_neutral": [
+    "Troca igual: uma peça de cada lado. Agora confira se sua posição ficou boa.",
+    "Trocou, e ficou empatado em material. Veja quem tem as peças mais ativas.",
+    "Troca justa. O que importa agora é para onde sua peça vai.",
+    "Está tudo igual. Olhe o que a troca abriu."
+   ],
+   "trade_poor": [
+    "Essa troca custou mais do que você ganhou. Antes de trocar, some o valor das duas peças.",
+    "Tudo bem, acontece. Peça maior por peça menor perde pontos. Repare no valor delas da próxima vez.",
+    "Trocou, mas deu uma peça melhor por uma pior. Vale contar antes.",
+    "Olhe o valor: dama e torre valem muito mais que peão e cavalo. Confira antes de capturar."
+   ],
+   "capture_free": [
+    "Boa captura. A peça estava sozinha e você aproveitou.",
+    "Gostei de ver, {nome}. Peça solta é presente, e você abriu.",
+    "Material de graça, sem risco. Perfeito.",
+    "@warm Você enxergou o que estava de bandeja. Muito bem.",
+    "@funny Passarinho solto, gato esperto. Capturou."
+   ],
+   "passive_neutral": [
+    "Lance tranquilo. Quando puder, procure algo que faça a posição andar.",
+    "Está seguro, mas parado. Pense no que sua peça poderia atacar.",
+    "Sem pressa, mas lembre: peça ativa vale mais que peça escondida."
+   ],
+   "passive_poor": [
+    "Esse lance não mudou muito a posição. Tente achar um que ameace ou melhore uma peça.",
+    "{peca_art} recuou. Às vezes é preciso, mas aqui havia coisa melhor para fazer.",
+    "O jogo está pedindo ação, {nome}. Que tal levar uma peça para onde ela enxerga mais?",
+    "Quase parado. Procure uma peça que ainda não saiu e coloque em jogo."
+   ],
+   "repeat_poor": [
+    "{peca_art} de novo? Dê a vez a outra peça. Quanto mais peças em jogo, melhor.",
+    "Você já mexeu nele. Que tal trazer outra peça para brincar?",
+    "Calma, {nome}. No começo o ideal é mexer cada peça uma vez antes de repetir.",
+    "Mover a mesma peça duas vezes dá tempo para o adversário se ajeitar. Tente outra."
+   ],
+   "queen_early_neutral": [
+    "A dama saiu cedo. Ela é forte, mas fica exposta. Cuide dela.",
+    "Dama em jogo. Cuidado para não ser atacada por uma peça menor.",
+    "Ela está segura por enquanto. Cavalos e bispos primeiro costuma ser melhor."
+   ],
+   "queen_early_poor": [
+    "Dama cedo vira alvo, porque o adversário ataca com uma peça menor e você tem de fugir. Cavalo e bispo antes.",
+    "Cuidado, {nome}. A dama é a peça mais valiosa e não deve ficar na linha de frente tão cedo.",
+    "Quase. Deixe a dama para depois e traga os cavalos e bispos primeiro.",
+    "@funny A rainha chegou antes da festa. Melhor esperar os convidados."
+   ],
+   "pawn_neutral": [
+    "Lance de peão. Ok, mas as peças ainda têm trabalho a fazer.",
+    "Pode ser útil mais tarde. Por agora, olhe se alguma peça pode sair.",
+    "Peão andou. Repare se isso ajuda seu cavalo ou bispo."
+   ],
+   "pawn_poor": [
+    "Peão da beirada anda devagar e pouco ajuda agora. Dê preferência a cavalos e bispos.",
+    "Peão não volta. Antes de mexer, pergunte se uma peça ainda parada não precisa mais.",
+    "Por agora, tem coisa mais urgente do que esse peão. Olhe as peças que ainda estão em casa."
+   ],
+   "lag_neutral": [
+    "Ainda tem várias peças em casa. Quando puder, traga mais uma para jogar.",
+    "Vale lembrar: cavalos e bispos ainda esperam sua vez de sair.",
+    "Seu time está meio dormindo. Aos poucos, vá acordando as peças."
+   ],
+   "check_good": [
+    "Xeque com ideia. Agora o adversário tem de responder, e você escolhe o ritmo.",
+    "Muito bem, {nome}. O xeque obrigou o adversário e abriu algo para você.",
+    "Boa. Xeque que ajuda de verdade."
+   ],
+   "check_neutral": [
+    "Xeque! O adversário vai se mexer, mas antes confira se você ganha algo com isso.",
+    "Dá xeque, mas o adversário escapa fácil. Veja se a sua peça fica segura.",
+    "Xeque dado. Lembre que ele só vale se levar a alguma vantagem."
+   ],
+   "check_poor": [
+    "O xeque foi, mas {peca_art} ficou ameaçado depois. Antes de dar xeque, confira se a peça fica protegida.",
+    "Xeque por xeque não ganha nada. Pense no que vem depois dele.",
+    "Calma, {nome}. Dar xeque é bonito, mas só vale se a sua peça continuar segura."
+   ],
+   "generic_good": [
+    "Boa jogada, {nome}. Cada lance com um motivo, é assim que se joga.",
+    "Gostei do lance. A posição está firme.",
+    "Muito bem. Continue pensando assim.",
+    "@warm Você está jogando com calma e com ideia. Gosto de ver."
+   ],
+   "generic_neutral": [
+    "Lance ok. Antes do próximo, olhe o que o adversário pode fazer.",
+    "Segue o jogo. Fique de olho nas peças sem defesa, as suas e as dele.",
+    "Sem problemas. O que será que o adversário quer fazer agora?",
+    "Tudo certo por enquanto. Vamos ver o que vem."
+   ],
+   "generic_poor": [
+    "Tinha um lance melhor, {nome}. Antes de jogar, olhe as ameaças do adversário.",
+    "Esse lance não ajudou muito. Procure um que melhore uma peça ou crie uma ameaça.",
+    "Calma, acontece. Da próxima vez, pergunte: o que esse lance faz de bom?",
+    "Quase. Olhe com calma as casas que o adversário ataca."
+   ]
+  },
+  "CORRECT_FIRST": {
+   "dev": [
+    "{nome}, uma dica: ainda tem peças em casa. Cavalos e bispos rendem mais quando saem cedo.",
+    "Reparou que seus cavalos e bispos ainda não saíram? Quando puder, traga um para jogar.",
+    "Pequena sugestão: que tal colocar uma peça para fora da casa inicial? O jogo flui melhor.",
+    "@warm Sem pressa, mas uma dica de amiga: mais peças em jogo deixam tudo mais fácil."
+   ],
+   "king": [
+    "Uma dica, {nome}: o rei no meio do tabuleiro fica exposto. O roque põe ele no canto, protegido.",
+    "Seu rei ainda está no centro. Quando der, prepare o roque. Ele resolve duas coisas de uma vez.",
+    "@warm Só um lembrete: roque deixa o rei seguro e a torre ativa. Vale a pena."
+   ],
+   "queen": [
+    "{nome}, uma dica: dama cedo vira alvo. Cavalo e bispo primeiro costuma ser mais seguro.",
+    "A dama é muito valiosa. Por ora, mantenha ela por perto e traga as peças menores.",
+    "@funny A rainha é boa para a festa, mas deixe os convidados chegarem primeiro."
+   ],
+   "repeat": [
+    "Uma dica: no começo, mexer outra peça costuma render mais do que repetir a mesma.",
+    "Você já mexeu muito nesta peça, {nome}. Dê a vez para as que ainda estão em casa.",
+    "@warm Só um toque: outras peças esperam a vez de sair."
+   ]
+  },
+  "CORRECT_AGAIN": {
+   "dev": [
+    "Só lembrando, sem cobrança: ainda tem peça esperando para entrar. Mas o jogo é seu, {nome}.",
+    "Última dica sobre isso: peças em jogo ajudam. Daqui para a frente, confio em você.",
+    "@warm Não vou insistir. Se quiser, traga mais uma peça. Se não, seguimos."
+   ],
+   "king": [
+    "O rei ainda está no meio. Se quiser rocar, o caminho é esse. A decisão é sua.",
+    "Última lembrança do roque, {nome}. Depois disso, deixo você jogar à vontade.",
+    "@warm Dica dada, agora é com você."
+   ],
+   "queen": [
+    "A dama ainda está lá na frente. Só fique de olho nela.",
+    "Sem sermão: apenas cuide da dama, que vale muito."
+   ],
+   "repeat": [
+    "Mesma peça outra vez. Tudo bem, é seu jogo. Só lembrei.",
+    "Última vez que falo disso: trazer outra peça ajuda. O resto é por sua conta."
+   ]
+  },
+  "CORRECT_ACK": {
+   "_": [
+    "Viu como ficou melhor? Gostei de ver.",
+    "Isso, {nome}. A posição já está bem mais redonda.",
+    "@warm Bom ajuste. Dá para sentir a diferença.",
+    "@funny Miau. Era isso mesmo."
+   ]
+  },
+  "HANGING": {
+   "_": [
+    "@stern Atenção, {nome}: {peca_art} está sem defesa e sob ataque. Proteja ou mexa.",
+    "Repare: {peca_art} pode ser capturado agora. Falta alguém para defender.",
+    "Cuidado, {peca_art} está ameaçado e ninguém protege. Vale resolver já.",
+    "@warm Olhe com calma: {peca_art} está solto. Defenda ou tire de lá.",
+    "@funny {peca_art} está na mira do adversário e sozinho. Hora de ajudar."
+   ],
+   "lost": [
+    "Foi a peça sem defesa. Acontece. Da próxima vez, antes de jogar, confira o que fica sozinho.",
+    "Peça solta vira presente. Vale revisar sempre as duas pontas: as suas e as do adversário.",
+    "@warm Sem drama, {nome}. Todo mundo perde uma assim no começo. Antes de mexer, olhe o que fica desprotegido.",
+    "Tudo bem. O hábito que ajuda: depois de pensar no lance, confira quem fica sem defesa."
+   ]
+  }
+ }
+}

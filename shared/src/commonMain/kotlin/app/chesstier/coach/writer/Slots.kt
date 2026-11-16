@@ -33,7 +33,7 @@ internal object SlotSyntax {
     private val FIXED = setOf(
         "nome", "alvos", "seus_alvos", "meus_alvos", "casa", "casa2", "abertura", "lado", "coluna", "titulo",
         "lance", "no_lance", "melhor", "numero", "conceito", "motivo",
-        "reply", "reply_casa", "target", "target_casa", "best", "best_casa", "reason",
+        "reply", "reply_casa", "target", "target_casa", "best", "best_casa", "reason", "why",
     )
 
     fun isKnown(name: String): Boolean = name in FIXED || PIECE.matches(name)
@@ -51,6 +51,7 @@ internal object SlotSyntax {
         name == "reply" || name == "target" || name == "best" -> 2
         name == "reply_casa" || name == "target_casa" || name == "best_casa" -> 1
         name == "reason" -> 5
+        name == "why" -> 12
         else -> if (name.endsWith("_art") || name.startsWith("seu_") || name.startsWith("meu_")) 2 else 1
     }
 
@@ -111,6 +112,8 @@ internal class SlotValues(private val spec: UtteranceSpec, private val ctx: Writ
         "best" -> best()?.let { Pecas.artigo(it.piece) }
         "best_casa" -> best()?.to
         "reason" -> (spec.why as? MoveExplanation.BetterWas)?.let { BetterReasons.text(it.reason) }
+        // As razões de um lance bom ou do adversário (#83): até duas, "defende o peão em e4 e controla d5".
+        "why" -> SpokenReasons.join(listOfNotNull(spec.why, spec.extraWhy))
         else -> piece(name)
     }
 

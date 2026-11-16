@@ -113,8 +113,8 @@
         "{seu_peca} atacando {alvos}: um garfo clássico."
       ],
       "PIN": [
-        "[[Cravada]]! {meu_peca2} não pode sair do lugar.",
-        "Boa cravada com {seu_peca}. Agora {meu_peca2} fica imóvel.",
+        "[[Cravada]]! {meu_peca2} não pode sair sem custo.",
+        "Boa cravada com {seu_peca}. Agora {meu_peca2} tem as saídas limitadas.",
         "Cravada! Se {peca2_art} sair, {peca3_art} paga a conta.",
         "@funny Gostei da cravada, {nome}. Estou {g:amarrada|amarrado}.",
         "{seu_peca} cravando {meu_peca2}. Isso incomoda de verdade."
@@ -200,12 +200,12 @@
         "A [[cravada]] prende {meu_peca2}: se sair, {peca3_art} fica na mira.",
         "{seu_peca} crava {peca2_art} contra {peca3_art}. Uma cravada de manual.",
         "Cravar é prender uma peça diante de outra mais valiosa. Bom exemplo, {nome}.",
-        "{meu_peca2} perdeu a liberdade de se mexer. É a cravada em ação."
+        "{meu_peca2} perdeu a liberdade de sair sem custo. É a cravada em ação."
       ],
       "PIN_RECOGNITION": [
-        "{seu_peca} crava {meu_peca2} contra o rei. É uma [[cravada]] absoluta: essa peça não pode sair do lugar.",
-        "Cravada absoluta, {nome}: se {peca2_art} sair, o rei fica em xeque, e isso não vale.",
-        "Ali {meu_peca2} fica sem poder mexer, porque o rei ficaria em xeque.",
+        "{seu_peca} crava {meu_peca2} contra o rei. É uma [[cravada]] absoluta: essa peça não pode sair da linha da cravada.",
+        "Cravada absoluta, {nome}: se {peca2_art} sair da linha, o rei fica em xeque, e esse lance não vale.",
+        "Ali {meu_peca2} só pode andar pela linha da cravada, porque fora dela o rei ficaria em xeque.",
         "Por ora a cravada só prende, {nome}. Para render, ataque a peça cravada de novo."
       ],
       "SKEWER": [
@@ -275,6 +275,36 @@
         "[[Torre na sétima]], {nome}! Dali ela ataca os peões que ficaram em casa.",
         "Sua torre chegou à sétima fileira em {casa}. Ali ela incomoda o rei e os peões adversários.",
         "Torre na sétima é pressão constante: o adversário precisa defender tudo ao mesmo tempo."
+      ],
+      "OPPOSITION": [
+        "[[Oposição]], {nome}! Os reis ficaram de frente, com uma casa no meio. Agora, o rei que tiver de mover precisa ceder espaço.",
+        "Você tomou a oposição: reis frente a frente, uma casa entre eles. Quem tem de mover o rei é quem abre caminho para o outro.",
+        "Em final só de reis e peões, a [[oposição]] pesa muito. Quem a tem costuma fazer o outro rei recuar."
+      ],
+      "SQUARE_RULE": [
+        "[[Regra do quadrado]], {nome}: só há rei e peão, e o rei adversário está longe demais para entrar no quadrado. O peão corre até coroar.",
+        "Peão em {casa} e o rei adversário fora do quadrado. Ele não alcança o peão a tempo.",
+        "Para saber se o rei alcança o peão, imagine um quadrado que vai do peão até a última fileira. Se, na vez dele, o rei não consegue entrar nesse quadrado, o peão passa."
+      ],
+      "KING_IN_FRONT_OF_PAWN": [
+        "[[Rei na frente do peão]], {nome}. É dali que ele abre caminho e atrapalha o rei do adversário.",
+        "Seu rei foi para a frente do peão. O peão vem atrás, e o rei escolhe por onde abrir caminho.",
+        "No final de rei e peão, o rei costuma ir primeiro e o peão depois. Rei na frente é o que ajuda o peão a andar."
+      ],
+      "ROOK_PAWN_DRAW": [
+        "Rei no canto, {nome}! Num final de rei e [[peão de torre]], se o rei de quem defende chega à casa de coroação do peão, a partida empata.",
+        "O peão de torre só tem um lado para passar. Com seu rei no canto, o adversário não consegue tirá-lo dali, e dá empate.",
+        "Empate que vale conhecer: rei contra peão de torre, com o rei de quem defende no canto, não ganha."
+      ],
+      "LUCENA_BRIDGE": [
+        "Essa é a ponte da [[posição de Lucena]], {nome}! Com a torre na quarta fileira, seu rei vai poder sair da frente do peão sem tomar xeque.",
+        "Posição de Lucena: peão na sétima, rei na frente dele e o rei adversário afastado. A torre na quarta fileira constrói a ponte e serve de escudo para o rei.",
+        "Na Lucena, a vitória vem da ponte: a torre vai para a quarta fileira e protege o rei dos xeques."
+      ],
+      "PHILIDOR_DEFENSE": [
+        "[[Defesa de Philidor]], {nome}! Torre na terceira fileira e rei na última, na frente do peão: a torre impede o rei adversário de avançar, e é assim que se busca o empate.",
+        "Torre na terceira fileira, rei na última, na frente do peão. É a defesa de Philidor, a defesa clássica para buscar o empate nesse final de torre e peão.",
+        "Boa defesa: enquanto a torre fica na terceira fileira, o rei adversário não passa dela."
       ],
       "PASSED_PAWN_CREATED": [
         "Você criou um [[peão passado]] em {casa}, {nome}! Nenhum peão adversário consegue barrá-lo.",
@@ -446,9 +476,9 @@
         "Pronto: cravada. Quero ver como você se solta."
       ],
       "PIN_RECOGNITION": [
-        "Cravo {seu_peca2} contra o seu rei. Essa peça não pode sair do lugar.",
-        "[[Cravada]] absoluta: {seu_peca2} fica onde está, ou seu rei leva xeque.",
-        "Seu rei fica atrás de {seu_peca2}: essa peça não pode se mexer, por regra."
+        "Cravo {seu_peca2} contra o seu rei. Essa peça não pode sair da linha da cravada.",
+        "[[Cravada]] absoluta: se {seu_peca2} sair da linha, seu rei leva xeque.",
+        "Seu rei fica atrás de {seu_peca2}: por regra, essa peça não pode sair da linha da cravada."
       ],
       "SKEWER": [
         "[[Espeto]]! {seu_peca2} precisa sair, e {peca3_art} fica na mira.",
@@ -510,6 +540,36 @@
         "@funny Torre na sétima. Seus peões estão me olhando, {nome}.",
         "Da sétima fileira, minha torre ataca tudo que ficou em casa."
       ],
+      "OPPOSITION": [
+        "Tomei a [[oposição]]: reis de frente, uma casa no meio. Se você tiver de mover o rei, vai ter que ceder espaço.",
+        "Oposição, {nome}. Se o seu rei tiver de se mexer agora, ele abre caminho para o meu.",
+        "Meu rei de frente para o seu, com uma casa no meio: [[oposição]]. Cuidado."
+      ],
+      "SQUARE_RULE": [
+        "Pela [[regra do quadrado]], seu rei não alcança meu peão. Ele coroa.",
+        "Meu peão em {casa} corre sozinho: seu rei ficou fora do quadrado.",
+        "@funny Seu rei está fora do quadrado, {nome}. Meu peão agradece a corrida."
+      ],
+      "KING_IN_FRONT_OF_PAWN": [
+        "Meu rei foi para a frente do peão. Dali eu abro caminho.",
+        "[[Rei na frente do peão]]: é assim que eu empurro ele sem pressa, {nome}.",
+        "Rei na frente, peão atrás. Vou abrindo o caminho."
+      ],
+      "ROOK_PAWN_DRAW": [
+        "Meu rei no canto: contra [[peão de torre]], isso segura o empate.",
+        "Cheguei ao canto. Peão de torre não me tira daqui.",
+        "@funny Moro aqui agora, {nome}. Contra peão de torre, rei no canto é casa de empate."
+      ],
+      "LUCENA_BRIDGE": [
+        "Torre na quarta fileira: [[posição de Lucena]]. É a ponte, e ela vai proteger meu rei dos seus xeques.",
+        "Montei a ponte da Lucena: peão na sétima, rei na frente e torre na quarta.",
+        "@funny Pode dar seus xeques, {nome}. A torre na quarta fileira é meu escudo na [[posição de Lucena]]."
+      ],
+      "PHILIDOR_DEFENSE": [
+        "Minha torre na terceira fileira e meu rei na frente do peão: [[defesa de Philidor]]. Daqui eu busco o empate.",
+        "Defesa de Philidor montada: torre na terceira fileira, e seu rei não passa dela.",
+        "@funny Terceira fileira é minha, {nome}. [[Defesa de Philidor]]: difícil de furar."
+      ],
       "PASSED_PAWN_CREATED": [
         "Criei um [[peão passado]] em {casa}. Agora ele é meu trunfo.",
         "@funny Peão passado em {casa}. Vá se preocupando, {nome}.",
@@ -566,7 +626,7 @@
       ],
       "PIN": [
         "Cuidado, {nome}: {meu_peca} crava {seu_peca2}.",
-        "[[Cravada]]! {seu_peca2} não pode se mexer sem prejuízo.",
+        "[[Cravada]]! {seu_peca2} não pode sair sem prejuízo.",
         "Atrás de {peca2_art} está {peca3_art}, e eu vejo os dois."
       ],
       "SKEWER": [
@@ -747,7 +807,7 @@
       "PIN": [
         "@warm Próximo tema: {titulo}. Peças em linha são alvos.",
         "Novo assunto: {titulo}. Repare quando minhas peças se alinham.",
-        "@funny Hoje vamos prender peças no lugar. Tema: {titulo}."
+        "@funny Hoje vamos prender peças uma contra a outra. Tema: {titulo}."
       ],
       "DISCOVERED_ATTACK": [
         "@warm Tema avançado: {titulo}. Uma peça sai e outra ataca.",
@@ -910,20 +970,20 @@
     "EXPLAIN_WHY": {
       "REPLY_CAPTURE": [
         "Isso deixa {reply} pegar {target} em {target_casa}.",
-        "Agora {reply} leva {target} em {target_casa}.",
-        "Olha só: {reply} captura {target} em {target_casa}.",
+        "Agora {reply} leva {target} em {target_casa}. Antes de jogar, confira o que fica sem defesa.",
+        "Olha só: {reply} captura {target} em {target_casa}. Peça sem defesa vira alvo.",
         "@funny Obrigad{g:a|o} pelo presente: {reply} leva {target} em {target_casa}.",
         "Com esse lance, {nome}, {reply} pode levar {target} em {target_casa}."
       ],
       "REPLY_CHECKMATE": [
         "Isso permite que {reply} dê mate em {reply_casa}.",
-        "Agora {reply} vai a {reply_casa} e é xeque-mate.",
+        "Agora {reply} vai a {reply_casa} e é xeque-mate. O rei vem primeiro, sempre.",
         "Olha o perigo: {reply} em {reply_casa} dá mate.",
         "@stern Cuidado, {nome}: {reply} em {reply_casa} acaba o jogo."
       ],
       "REPLY_FORK": [
         "Esse lance deixa {reply} ir a {reply_casa} e atacar duas peças.",
-        "Agora {reply} vai para {reply_casa} e faz um [[garfo]].",
+        "Agora {reply} vai para {reply_casa} e faz um [[garfo]], que ataca duas peças de uma vez.",
         "Olha o [[garfo]]: {reply} em {reply_casa} ataca duas peças suas.",
         "@funny Olha o garfo, {nome}: {reply} vai a {reply_casa} e ataca duas peças."
       ],
@@ -932,13 +992,34 @@
         "Tinha coisa melhor: {best} para {best_casa}, que {reason}.",
         "Eu preferia {best} para {best_casa}, que {reason}.",
         "@warm Calma, {nome}. Aqui {best} para {best_casa} {reason}.",
-        "Compare: {best} para {best_casa} {reason}; o seu lance não."
+        "Compare: {best} para {best_casa} {reason}. O seu lance não fazia isso."
+      ],
+      "PLAYER_ONE": [
+        "Esse lance {why}.",
+        "Gostei. Ele {why}.",
+        "Bom lance, {nome}: ele {why}.",
+        "@warm Isso é xadrez com ideia: o lance {why}."
+      ],
+      "PLAYER_TWO": [
+        "Dois motivos para gostar: o lance {why}.",
+        "Esse lance faz duas coisas ao mesmo tempo: ele {why}.",
+        "Muito bem, {nome}: o lance {why}."
+      ],
+      "OPPONENT_ONE": [
+        "Repare no lance dele: ele {why}.",
+        "O adversário jogou com ideia: o lance dele {why}.",
+        "Repare, {nome}: o lance dele {why}."
+      ],
+      "OPPONENT_TWO": [
+        "O lance dele faz duas coisas: ele {why}.",
+        "Olha o que o adversário fez: o lance {why}.",
+        "Veja só, {nome}: o lance dele {why}."
       ],
       "_": [
-        "Esse lance dá ao adversário uma resposta forte.",
-        "Tinha uma ideia melhor nessa posição, {nome}.",
+        "Esse lance deixa o adversário jogar bem. Antes de mover, confira o que ele pode fazer.",
+        "Tinha um lance melhor aqui, {nome}. Olhe as ameaças do adversário antes de jogar.",
         "Isso abre uma brecha para eu aproveitar.",
-        "Olha a resposta do adversário: ela pune esse lance."
+        "Olhe a resposta do adversário. Ela pune esse lance."
       ]
     },
     "TIER_UP": {

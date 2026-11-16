@@ -77,6 +77,7 @@ private fun whyFor(key: String): app.chesstier.coach.explain.MoveExplanation? {
         "REPLY_CHECKMATE" -> app.chesstier.coach.explain.MoveExplanation.AllowsReply(ref(PieceType.QUEEN, "h5", "f7"), null, Concept.CHECKMATE)
         "REPLY_FORK" -> app.chesstier.coach.explain.MoveExplanation.AllowsReply(ref(PieceType.KNIGHT, "b5", "c7"), null, Concept.FORK)
         "BETTER" -> app.chesstier.coach.explain.MoveExplanation.BetterWas(ref(PieceType.KNIGHT, "b1", "c3"), Concept.DEVELOPS_MINOR)
+        "PLAYER_ONE", "PLAYER_TWO", "OPPONENT_ONE", "OPPONENT_TWO" -> app.chesstier.coach.explain.MoveExplanation.Defends(PieceType.KNIGHT, PieceType.PAWN, "e4")
         else -> null
     }
 }
@@ -101,8 +102,9 @@ private fun specFor(intent: Intent, key: String, tone: Tone, name: Boolean): Utt
     }
     return UtteranceSpec(
         why = if (intent == Intent.EXPLAIN_WHY) whyFor(key) else null,
+        extraWhy = if (key.endsWith("_TWO")) app.chesstier.coach.explain.MoveExplanation.ControlsSquare(PieceType.KNIGHT, listOf("d5")) else null,
         intent = intent,
-        insight = insightWith(9, intent !in setOf(Intent.OPPONENT_INTENT, Intent.OPPONENT_THREAT, Intent.OPPONENT_SLIP), MoveQuality.GOOD, listOfNotNull(focus)),
+        insight = insightWith(9, intent !in setOf(Intent.OPPONENT_INTENT, Intent.OPPONENT_THREAT, Intent.OPPONENT_SLIP) && !key.startsWith("OPPONENT_"), MoveQuality.GOOD, listOfNotNull(focus)),
         focus = focus,
         tone = tone,
         addressByName = name,
@@ -140,6 +142,13 @@ private val RAW_NOTATION = Regex(
     """\b\d+\.{1,3}|O-O|[+#]|\b[KQRBN][a-h]?[1-8]?x?[a-h][1-8]\b|\b[a-h]x[a-h][1-8]\b|\?\?|!\?|\?!|\bx\b""",
 )
 
+/** Termos falsos para cravada: a peça cravada pode andar pela linha (absoluta) ou sair com custo (relativa). */
+private val PIN_FORBIDDEN_TERMS = listOf(
+    "não pode se mexer", "não se mexe", "não sai do lugar", "não pode sair do lugar", "do lugar",
+    "imóvel", "fica onde está", "sem poder mexer", "fica no lugar", "perdeu a liberdade de se mexer",
+    "não sai da casa", "no lugar",
+)
+
 /** Lê o banco real do coach (o mesmo arquivo que o app carrega com Res.readBytes). */
 abstract class PhraseBankContract(private val persona: CoachPersona) {
     private val bankFile = File("../composeApp/src/commonMain/composeResources/files/coach/${persona.id}/pt-BR.json")
@@ -151,6 +160,16 @@ abstract class PhraseBankContract(private val persona: CoachPersona) {
         val bank = realBank
         assertEquals(persona.id, bank.coachId)
         assertTrue(bank.size >= 300, "só ${bank.size} frases")
+    }
+
+    @Test
+    fun pinPhrasesNeverClaimThePieceCannotMove() {
+        val forbidden = PIN_FORBIDDEN_TERMS
+        val offenders = realBank.entries()
+            .filter { it.key == "PIN" || it.key == TemplateWriter.PIN_RECOGNITION_KEY }
+            .filter { e -> forbidden.any { e.phrase.text.lowercase().contains(it) } }
+            .map { "${it.intent}/${it.key}/${it.tone}: ${it.phrase.text}" }
+        assertTrue(offenders.isEmpty(), "Frases de cravada com termos falsos:\n" + offenders.joinToString("\n"))
     }
 
     @Test

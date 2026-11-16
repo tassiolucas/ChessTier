@@ -90,9 +90,14 @@ actual class NativeChessEngine actual constructor() : ChessEngine {
     private fun applyOptions() {
         when (settings.kind) {
             EngineKind.STOCKFISH -> {
-                send("setoption name UCI_LimitStrength value true")
-                send("setoption name UCI_Elo value ${settings.elo.coerceIn(1320, 3190)}")
-                send("setoption name Skill Level value ${settings.skillLevel.coerceIn(0, 20)}")
+                // Same rule as Android: below the UCI_Elo floor only Skill Level weakens the engine
+                // (UCI_LimitStrength would clamp it to 1320 and override Skill Level).
+                if (settings.elo < STOCKFISH_ELO_MIN) {
+                    send("setoption name Skill Level value ${settings.skillLevel.coerceIn(0, 20)}")
+                } else {
+                    send("setoption name UCI_LimitStrength value true")
+                    send("setoption name UCI_Elo value ${settings.elo.coerceIn(STOCKFISH_ELO_MIN, STOCKFISH_ELO_MAX)}")
+                }
             }
             EngineKind.HUMAN_MAIA -> {}
         }

@@ -1,0 +1,46 @@
+name: Setup CI
+description: >
+  JDK, Gradle cache, engines cache, Android SDK and Firebase config.
+  On self-hosted runners everything is baked into / mounted on the image
+  (the Gradle cache comes from the server volume), so those steps are skipped.
+inputs:
+  google-services-json:
+    description: Base64 google-services.json (optional; without it the build runs without Firebase)
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v5
+      if: runner.environment == 'github-hosted'
+      with:
+        distribution: temurin
+        java-version: "21"
+
+    - name: Gradle (cache)
+      if: runner.environment == 'github-hosted'
+      uses: gradle/actions/setup-gradle@v5
+
+    - name: Motores (cache)
+      if: runner.environment == 'github-hosted'
+      uses: actions/cache@v4
+      with:
+        path: ~/.gradle/chesstier-engines
+        key: engines-${{ hashFiles('composeApp/build.gradle.kts') }}
+        restore-keys: engines-
+
+    - name: Android SDK
+      if: runner.environment == 'github-hosted'
+      uses: android-actions/setup-android@v4
+      with:
+        packages: platform-tools platforms;android-35 build-tools;35.0.0
+
+    - name: Firebase (opcional)
+      shell: bash
+      env:
+        GOOGLE_SERVICES_JSON: ${{ inputs.google-services-json }}
+      run: |
+        if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+          echo "$GOOGLE_SERVICES_JSON" | base64 -d > composeApp/google-services.json
+          echo "google-services.json configurado"
+        fi
+        chmod +x gradlew

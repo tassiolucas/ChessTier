@@ -19,6 +19,8 @@ import app.chesstier.review.KeyMoment
 import app.chesstier.engine.ChessEngine
 import app.chesstier.engine.EngineAnalysis
 import app.chesstier.engine.EngineSettings
+import app.chesstier.game.GameLoop
+import app.chesstier.game.GameOutcome
 import app.chesstier.game.PlayerColor
 import app.chesstier.review.KeyMomentPicker
 import app.chesstier.review.PostGameSummary
@@ -183,6 +185,35 @@ class FacadeReviewTest {
         facade.closeReview()
         assertEquals(null, facade.review.value)
 
+    }
+
+    @Test
+    fun flagFallEndsTheGameWithTheTimeReasonAndSavesTheReview() = runTest {
+        withContext(Dispatchers.Default) {
+            val store = app.chesstier.data.InMemoryKeyValueStore()
+            // Branca (a jogadora) com 300 ms no relogio, na vez dela: a bandeira cai sem lance.
+            app.chesstier.data.SessionRepository(store).save(
+                app.chesstier.data.ActiveGameSession(movesUci = listOf("e2e4", "e7e5"), clockWhiteMs = 300, clockBlackMs = 500_000),
+            )
+            val facade = TrainingFacade(
+                random = Random(1), board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine(),
+                sessions = app.chesstier.data.SessionRepository(store),
+            )
+            facade.setTeachMode(TeachMode.NEVER)
+            facade.restoreLastSession()
+            assertTrue(facade.gameActive.value)
+            withTimeout(10_000) { while (!facade.checkFlag()) kotlinx.coroutines.delay(5) }
+            assertEquals(GameOutcome("0-1", GameLoop.TIME_REASON), facade.gameOver.value)
+            // A revisao e gravada com o desfecho por tempo (o texto vem do redator; o motivo vai como fato, ver abaixo).
+            assertNotNull(withTimeout(10_000) { facade.lastReview.first { it != null } })
+            assertEquals("0-1", withTimeout(10_000) { facade.recentGames.first { it.isNotEmpty() } }.first().result)
+        }
+    }
+
+    @Test
+    fun summarySpecCarriesTheTimeReasonAsAFact() {
+        val specs = PostGameSummary.specs(0.0, GameLoop.TIME_REASON, emptyList(), emptyList())
+        assertTrue(specs.any { "tempo esgotado" in it.facts.values.joinToString() }, specs.toString())
     }
 
     @Test
