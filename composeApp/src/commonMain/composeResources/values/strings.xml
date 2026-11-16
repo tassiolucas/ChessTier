@@ -116,8 +116,24 @@
     <string name="intro_greeting_sarah">Oi! Eu sou a Sarah. Aqui a gente começa devagar, igual gato chegando em casa nova. Primeiro: como cada peça anda.</string>
     <string name="intro_greeting_exam_sarah">Chegou o Dia da prova. Mostre o que você aprendeu nas aulas.</string>
     <string name="collectibles_title">Colecionáveis</string>
-    <string name="collectibles_locked">Em breve</string>
-    <string name="collectibles_count">%1$d de %2$d insígnias</string>
+    <string name="collectibles_eyebrow">SUAS CONQUISTAS</string>
+    <string name="collectibles_subtitle">Uma insígnia por andar, dada pelo tutor.</string>
+    <string name="collectibles_section_badges">INSÍGNIAS</string>
+    <string name="collectibles_count">%1$d de %2$d</string>
+    <string name="collectibles_unknown">???</string>
+    <string name="collectibles_floor_earned">Andar %1$d · conquistada</string>
+    <string name="collectibles_floor_in_play">Andar %1$d · em jogo</string>
+    <string name="collectibles_floor_locked">Andar %1$d</string>
+    <string name="collectibles_hint">Toque numa insígnia conquistada para ver o detalhe.</string>
+    <string name="collectibles_future_title">COLEÇÕES FUTURAS</string>
+    <string name="collectibles_future_boards">Tabuleiros dos tutores</string>
+    <string name="collectibles_future_boards_desc">Um conjunto de peças e casas para cada tutor.</string>
+    <string name="collectibles_future_portraits">Retratos</string>
+    <string name="collectibles_future_portraits_desc">Cada tutor em várias poses.</string>
+    <string name="collectibles_soon">EM BREVE</string>
+    <string name="collectibles_detail_plate">COLECIONÁVEIS · INSÍGNIA %1$d DE %2$d</string>
+    <string name="collectibles_conquest">CONQUISTADA EM %1$s · ELO %2$d</string>
+    <string name="collectibles_tutor_label">TUTOR</string>
     <string name="intro_greeting_generic">Oi! Eu sou %1$s. Bem-vindo ao andar %2$d. Vamos ver o que você já sabe?</string>
     <string name="intro_portrait_placeholder">Arte em breve</string>
 
@@ -132,7 +148,7 @@
     <string name="badge_elo_label">ELO</string>
     <string name="badge_elo_value">%1$s · %2$d</string>
     <string name="badge_unlocked_label">LIBERADO</string>
-    <string name="badge_unlocked_training">Treinos de %1$s</string>
+    <string name="badge_unlocked_training">Aulas do %1$s</string>
     <string name="badge_unlocked_none">Jornada completa</string>
     <string name="badge_back_to_map">Voltar ao mapa</string>
     <string name="badge_go_raffi">Seguir para o Píer</string>

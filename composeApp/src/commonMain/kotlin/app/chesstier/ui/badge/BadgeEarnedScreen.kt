@@ -41,9 +41,6 @@ import app.chesstier.resources.badge_back_to_map
 import app.chesstier.resources.badge_delivered_by_lead
 import app.chesstier.resources.badge_elo_label
 import app.chesstier.resources.badge_elo_value
-import app.chesstier.resources.badge_farewell_generic
-import app.chesstier.resources.badge_farewell_last
-import app.chesstier.resources.badge_farewell_sarah
 import app.chesstier.resources.badge_plate
 import app.chesstier.resources.badge_title_generic
 import app.chesstier.resources.badge_title_sarah
@@ -103,11 +100,7 @@ fun BadgeEarnedScreen(state: BadgeEarnedUiState, onContinue: () -> Unit, modifie
         val next = state.next
         val nextName = next?.let { texts.opponentName(it.opponentId) }
         SpeechBubble(
-            text = when {
-                next == null -> stringResource(Res.string.badge_farewell_last)
-                state.opponentId == "sarah" -> stringResource(Res.string.badge_farewell_sarah)
-                else -> stringResource(Res.string.badge_farewell_generic, nextName.orEmpty())
-            },
+            text = texts.farewell(state.opponentId, nextName),
             hasMore = false,
             tailSide = TailSide.Start,
         )
