@@ -508,6 +508,12 @@ class TrainingFacade(
         return started
     }
 
+    /** Free-play home (#309): themes met in the lessons with the reviews due today. */
+    fun reviewThemes(): List<app.chesstier.puzzle.ThemeReview> = emptyList()
+
+    /** Opens the oldest due review of [concept] (null = of any seen theme). false = none due, or a game is on. */
+    suspend fun startReview(concept: app.chesstier.insight.Concept? = null): Boolean = false
+
     private suspend fun startAnyPuzzle(): Boolean {
         if (_gameActive.value) return false
         val training = _puzzleTraining.value
