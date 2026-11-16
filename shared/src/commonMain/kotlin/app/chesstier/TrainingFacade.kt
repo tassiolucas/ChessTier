@@ -135,6 +135,8 @@ class TrainingFacade(
     private val puzzleBank: app.chesstier.puzzle.PuzzleBank = app.chesstier.puzzle.PuzzleBank(emptyList()),
     /** Banco carregado em segundo plano pelo app (#66); enquanto não termina vale [puzzleBank]. */
     private val puzzleBankLoader: app.chesstier.puzzle.PuzzleBankLoader? = null,
+    /** Position pack of a floor (pack plus built endgames); null = none, then lesson puzzles fall back to the bank. */
+    private val lessonPacks: suspend (Int) -> app.chesstier.puzzle.LessonPack? = { null },
     private val time: app.chesstier.platform.TimeSource = app.chesstier.platform.SystemTimeSource,
     /** Where lessons come from; tests inject their own. */
     private val lessons: (String) -> app.chesstier.lesson.Lesson? = app.chesstier.lesson.LessonLibrary::find,

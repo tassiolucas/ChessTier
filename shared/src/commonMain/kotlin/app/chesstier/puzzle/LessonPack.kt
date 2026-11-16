@@ -18,6 +18,12 @@ class LessonPack(val floor: Int, val ratingBand: IntRange, val positions: List<L
         positions.filter { it.rating in ratingRange && (themes.isEmpty() || it.themes.any(themes::contains)) }
             .sortedWith(compareBy<LessonPosition> { it.rating }.thenBy { it.id })
 
+    /** This floor's pack with [extra] positions (the built endgames) added; ids already present stay as they were. */
+    operator fun plus(extra: LessonPack): LessonPack {
+        val known = positions.mapTo(HashSet()) { it.id }
+        return LessonPack(floor, ratingBand, positions + extra.positions.filter { it.id !in known })
+    }
+
     companion object {
         private const val HEADER = "#floor"
 
