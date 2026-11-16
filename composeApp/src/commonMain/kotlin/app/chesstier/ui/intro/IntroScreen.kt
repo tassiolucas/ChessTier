@@ -41,6 +41,7 @@ import app.chesstier.resources.Res
 import app.chesstier.resources.coach_sara
 import app.chesstier.resources.intro_floor_elo
 import app.chesstier.resources.intro_greeting_generic
+import app.chesstier.resources.intro_greeting_exam_sarah
 import app.chesstier.resources.intro_greeting_sarah
 import app.chesstier.resources.intro_portrait_placeholder
 import app.chesstier.resources.intro_challenge
@@ -126,7 +127,7 @@ fun IntroFrame(
         }
         Box(Modifier.fillMaxWidth().height(2.dp).background(colors.ink))
         Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 16.dp)) {
-            Greeting(opponent, state.bubble, Modifier.padding(top = 84.dp))
+            Greeting(opponent, state.bubble, examDay = !startsLessons && !rematch, Modifier.padding(top = 84.dp))
             Plate(opponent, state, Modifier.align(Alignment.TopStart))
         }
         Choice(opponent, rematch, startsLessons, state.choices, onChallenge)
@@ -231,10 +232,11 @@ private fun Plate(opponent: Opponent, state: IntroState, modifier: Modifier) {
 
 /** Presentation card; the full text is laid out invisibly so the card keeps its height while typing. */
 @Composable
-private fun Greeting(opponent: Opponent, progress: Float, modifier: Modifier) {
+private fun Greeting(opponent: Opponent, progress: Float, examDay: Boolean, modifier: Modifier) {
     val colors = ChessTier.colors
     val full = if (opponent.id == SARAH_ID) {
-        stringResource(Res.string.intro_greeting_sarah)
+        // Exam day (5h): the presentation that follows the 15 lessons, not the first-day greeting.
+        stringResource(if (examDay) Res.string.intro_greeting_exam_sarah else Res.string.intro_greeting_sarah)
     } else {
         stringResource(Res.string.intro_greeting_generic, opponent.name, opponent.floor)
     }

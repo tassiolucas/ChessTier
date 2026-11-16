@@ -188,6 +188,7 @@ fun ChessTierApp(
                                     AcademyAreaRoute(destination.areaId, destination.itemId, onBack = goBack)
                                 }
                             }
+                            Destination.Collectibles -> app.chesstier.ui.badge.CollectiblesScreen(journey)
                             is Destination.Tab -> TabPlaceholder(destination)
                             is Destination.Match -> {
                                 // Every match belongs to a journey floor; its character coaches here.

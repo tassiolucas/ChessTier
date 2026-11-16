@@ -114,6 +114,10 @@
     <string name="intro_video_pause">Pausar o vídeo</string>
     <string name="intro_challenge">Desafiar %1$s</string>
     <string name="intro_greeting_sarah">Oi! Eu sou a Sarah. Aqui a gente começa devagar, igual gato chegando em casa nova. Primeiro: como cada peça anda.</string>
+    <string name="intro_greeting_exam_sarah">Chegou o Dia da prova. Mostre o que você aprendeu nas aulas.</string>
+    <string name="collectibles_title">Colecionáveis</string>
+    <string name="collectibles_locked">Em breve</string>
+    <string name="collectibles_count">%1$d de %2$d insígnias</string>
     <string name="intro_greeting_generic">Oi! Eu sou %1$s. Bem-vindo ao andar %2$d. Vamos ver o que você já sabe?</string>
     <string name="intro_portrait_placeholder">Arte em breve</string>
 
