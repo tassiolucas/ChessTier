@@ -84,9 +84,12 @@ fun levelsText(f: Ficha): String =
 private fun sideText(side: FichaSide): String =
     stringResource(if (side == FichaSide.WHITE) Res.string.academy_openings_side_white else Res.string.academy_openings_side_black)
 
+/** The "Como ler e escrever xadrez" card of the list: exercises [done] of [total]; [onOpen] opens the course. */
+class NotationCard(val done: Int, val total: Int, val onOpen: () -> Unit)
+
 /** Board 6c: search, side and level filters, "Princípios", ECO families that fold. */
 @Composable
-fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modifier = Modifier, initiallyOpen: String = "") {
+fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modifier = Modifier, initiallyOpen: String = "", notation: NotationCard? = null) {
     var query by rememberSaveable { mutableStateOf("") }
     var side by rememberSaveable { mutableStateOf(SideFilter.ALL) }
     var level by rememberSaveable { mutableStateOf(0) } // 0 = any level
@@ -135,6 +138,14 @@ fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modi
                     Res.string.academy_openings_principle_develop,
                     Res.string.academy_openings_principle_castle,
                 ).forEach { Text("• " + stringResource(it), style = MaterialTheme.typography.bodyMedium) }
+            }
+        }
+        notation?.let { n ->
+            InkBox(onClick = n.onOpen) {
+                Caption(stringResource(Res.string.academy_openings_start_here))
+                Text(stringResource(Res.string.academy_notation_card_title), style = MaterialTheme.typography.titleMedium.copy(color = c.ink))
+                Text(stringResource(Res.string.academy_notation_card_sub), style = MaterialTheme.typography.bodyMedium.copy(color = c.support))
+                Text(stringResource(Res.string.academy_notation_progress, n.done, n.total), style = MaterialTheme.typography.labelMedium.copy(color = c.ink))
             }
         }
         if (groups.isEmpty()) Text(stringResource(Res.string.academy_openings_empty), style = MaterialTheme.typography.bodyLarge.copy(color = c.support))
