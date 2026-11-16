@@ -1,0 +1,258 @@
+package app.chesstier.academy.openings
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.chesstier.chess.BoardOrientation
+import app.chesstier.resources.*
+import app.chesstier.ui.ChessBoardView
+import app.chesstier.ui.ChessTier
+import app.chesstier.ui.PaperButton
+import org.jetbrains.compose.resources.stringResource
+
+/** Square paper card of the Academia boards: ink hairline, no rounding. */
+@Composable
+private fun InkBox(modifier: Modifier = Modifier, fill: Boolean = false, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+    val c = ChessTier.colors
+    Column(
+        modifier.fillMaxWidth()
+            .background(if (fill) c.ink else c.bubble)
+            .border(BorderStroke(1.5.dp, c.ink))
+            .let { if (onClick != null) it.clickable(role = Role.Button, onClick = onClick) else it }
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        content = content,
+    )
+}
+
+@Composable
+private fun Caption(text: String) =
+    Text(text, style = MaterialTheme.typography.labelSmall.copy(color = ChessTier.colors.support, letterSpacing = 1.2.sp))
+
+
+@Composable
+private fun Chip(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val c = ChessTier.colors
+    Box(
+        modifier.defaultMinSize(minHeight = 44.dp)
+            .background(if (selected) c.ink else c.bubble)
+            .border(BorderStroke(1.5.dp, c.ink))
+            .clickable(role = Role.Tab, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, style = MaterialTheme.typography.labelLarge.copy(color = if (selected) c.bubble else c.ink, fontWeight = FontWeight.Bold))
+    }
+}
+
+/** Level text of a ficha: "N2" or "N1–N3". */
+@Composable
+fun levelsText(f: Ficha): String =
+    if (f.levelMin == f.levelMax) stringResource(Res.string.academy_openings_level, f.levelMin)
+    else stringResource(Res.string.academy_openings_levels, f.levelMin, f.levelMax)
+
+@Composable
+private fun sideText(side: FichaSide): String =
+    stringResource(if (side == FichaSide.WHITE) Res.string.academy_openings_side_white else Res.string.academy_openings_side_black)
+
+/** Board 6c: search, side and level filters, "Princípios", ECO families that fold. */
+@Composable
+fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modifier = Modifier, initiallyOpen: String = "") {
+    var query by rememberSaveable { mutableStateOf("") }
+    var side by rememberSaveable { mutableStateOf(SideFilter.ALL) }
+    var level by rememberSaveable { mutableStateOf(0) } // 0 = any level
+    var open by rememberSaveable { mutableStateOf(initiallyOpen) } // ECO letters of the unfolded families, e.g. "BC"
+    var principles by rememberSaveable { mutableStateOf(false) }
+    val filtering = query.isNotBlank() || side != SideFilter.ALL || level != 0
+    val groups = OpeningBrowser.grouped(book, query, side, level.takeIf { it != 0 })
+    val c = ChessTier.colors
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Caption(stringResource(Res.string.academy_openings_crumb))
+        Text(stringResource(Res.string.academy_openings_title), style = MaterialTheme.typography.headlineMedium.copy(color = c.ink))
+        val hint = stringResource(Res.string.academy_openings_search)
+        InkBox {
+            Box(Modifier.heightMin()) {
+                if (query.isEmpty()) Text(hint, style = MaterialTheme.typography.bodyLarge.copy(color = c.support))
+                BasicTextField(
+                    value = query, onValueChange = { query = it }, singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.ink),
+                    cursorBrush = SolidColor(c.ink),
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = hint },
+                )
+            }
+        }
+        Row(Modifier.fillMaxWidth()) {
+            SideFilter.entries.forEach { s ->
+                val label = when (s) {
+                    SideFilter.ALL -> Res.string.academy_openings_side_all
+                    SideFilter.WHITE -> Res.string.academy_openings_side_white
+                    SideFilter.BLACK -> Res.string.academy_openings_side_black
+                }
+                Chip(stringResource(label), side == s, Modifier.weight(1f)) { side = s }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            (1..4).forEach { n ->
+                Chip(stringResource(Res.string.academy_openings_level, n), level == n, Modifier.weight(1f)) { level = if (level == n) 0 else n }
+            }
+        }
+        InkBox(onClick = { principles = !principles }) {
+            Caption(stringResource(Res.string.academy_openings_start_here))
+            Text(stringResource(Res.string.academy_openings_principles_title), style = MaterialTheme.typography.titleMedium.copy(color = c.ink))
+            Text(stringResource(Res.string.academy_openings_principles_sub), style = MaterialTheme.typography.bodyMedium.copy(color = c.support))
+            if (principles) {
+                listOf(
+                    Res.string.academy_openings_principle_center,
+                    Res.string.academy_openings_principle_develop,
+                    Res.string.academy_openings_principle_castle,
+                ).forEach { Text("• " + stringResource(it), style = MaterialTheme.typography.bodyMedium) }
+            }
+        }
+        if (groups.isEmpty()) Text(stringResource(Res.string.academy_openings_empty), style = MaterialTheme.typography.bodyLarge.copy(color = c.support))
+        groups.forEach { g ->
+            val unfolded = filtering || g.family.eco in open
+            val toggle = stringResource(if (unfolded) Res.string.academy_openings_collapse else Res.string.academy_openings_expand, g.family.name)
+            Row(
+                Modifier.fillMaxWidth().border(BorderStroke(1.5.dp, c.ink)).background(c.bubble)
+                    .semantics { contentDescription = toggle }
+                    .clickable(role = Role.Button) { open = if (g.family.eco in open) open.replace(g.family.eco, "") else open + g.family.eco },
+            ) {
+                Box(Modifier.background(c.ink).defaultMinSize(minWidth = 48.dp).padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+                    Text(g.family.eco, style = MaterialTheme.typography.headlineSmall.copy(color = c.bubble))
+                }
+                Column(Modifier.weight(1f).padding(12.dp)) {
+                    Text(g.family.name, style = MaterialTheme.typography.titleMedium)
+                    Text(g.family.summary, style = MaterialTheme.typography.bodySmall.copy(color = c.support))
+                }
+            }
+            if (unfolded) g.fichas.forEach { f -> FichaRow(f, onClick = { onOpen(f) }) }
+        }
+    }
+}
+
+private fun Modifier.heightMin() = this.fillMaxWidth().defaultMinSize(minHeight = 28.dp)
+
+@Composable
+private fun FichaRow(f: Ficha, onClick: () -> Unit) {
+    val line = PortugueseNotation.fromSan(f.pgn)
+    InkBox(onClick = onClick) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(f.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text(levelsText(f), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold))
+        }
+        Text("${f.eco} · ${sideText(f.side)} · $line", style = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support))
+    }
+}
+
+/** Board 6d: board on the line, move bar, why, plans, traps and the two actions. */
+@Composable
+fun FichaContent(
+    ficha: Ficha,
+    replay: LineReplay,
+    onTrain: () -> Unit,
+    onPlayHere: (fen: String) -> Unit,
+    modifier: Modifier = Modifier,
+    dueToday: Boolean = false,
+    initialPly: Int = replay.sans.size,
+) {
+    var ply by rememberSaveable(ficha.id) { mutableStateOf(initialPly.coerceIn(0, replay.sans.size)) }
+    val c = ChessTier.colors
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Caption("${ficha.eco} · ${sideText(ficha.side)} · ${levelsText(ficha)}".uppercase())
+        Text(ficha.name, style = MaterialTheme.typography.headlineMedium)
+        ChessBoardView(
+            placement = replay.fens[ply].substringBefore(' '), userColor = null, orientation = BoardOrientation.Normal,
+            highlight = null, modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+        )
+        MoveBar(replay.sans, ply, onPly = { ply = it })
+        InkBox {
+            Caption(stringResource(Res.string.academy_openings_why))
+            Text(ficha.why, style = MaterialTheme.typography.bodyLarge)
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            InkBox(Modifier.weight(1f)) {
+                Caption(stringResource(Res.string.academy_openings_white_plans))
+                ficha.whitePlans.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            }
+            InkBox(Modifier.weight(1f)) {
+                Caption(stringResource(Res.string.academy_openings_black_plans))
+                ficha.blackPlans.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            }
+        }
+        InkBox {
+            Caption(stringResource(Res.string.academy_openings_structure))
+            Text(ficha.structure, style = MaterialTheme.typography.bodyMedium)
+        }
+        if (ficha.variations.isNotEmpty()) LineList(stringResource(Res.string.academy_openings_variations), ficha.variations)
+        if (ficha.traps.isNotEmpty()) LineList(stringResource(Res.string.academy_openings_traps), ficha.traps)
+        else ficha.noTrapsNote?.let { note ->
+            InkBox { Caption(stringResource(Res.string.academy_openings_traps)); Text(note, style = MaterialTheme.typography.bodyMedium) }
+        }
+        if (dueToday) Text(stringResource(Res.string.academy_openings_due), style = MaterialTheme.typography.labelMedium.copy(color = c.accent))
+        PaperButton(stringResource(Res.string.academy_openings_train), onClick = onTrain, primary = true, modifier = Modifier.fillMaxWidth())
+        PaperButton(stringResource(Res.string.academy_openings_play_here), onClick = { onPlayHere(replay.fens[ply]) }, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+private fun LineList(title: String, lines: List<FichaLine>) = InkBox {
+    Caption(title)
+    lines.forEach { l ->
+        Text(l.name, style = MaterialTheme.typography.titleMedium.copy(color = ChessTier.colors.ink))
+        Text(l.idea, style = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support))
+        Text(PortugueseNotation.fromSan(l.pgn), style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+/** "1. e4 e5 2. Cf3 Cc6" with the current move filled, and arrows to step. */
+@Composable
+private fun MoveBar(sans: List<String>, ply: Int, onPly: (Int) -> Unit) {
+    val c = ChessTier.colors
+    val prev = stringResource(Res.string.academy_openings_prev)
+    val next = stringResource(Res.string.academy_openings_next)
+    Row(Modifier.fillMaxWidth().border(BorderStroke(1.5.dp, c.ink)).background(c.bubble), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.defaultMinSize(48.dp, 48.dp).semantics { contentDescription = prev }.clickable(role = Role.Button, enabled = ply > 0) { onPly(ply - 1) }, contentAlignment = Alignment.Center) { Text("‹", style = MaterialTheme.typography.titleLarge) }
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            val firstShown = if (ply >= 1) ((ply - 1) / 2) * 2 else 0
+            sans.withIndex().filter { it.index in firstShown until firstShown + 4 }.forEach { (i, san) ->
+                val label = (if (i % 2 == 0) "${i / 2 + 1}. " else "") + PortugueseNotation.fromSan(san)
+                val current = i == ply - 1
+                Text(
+                    label,
+                    Modifier.background(if (current) c.ink else c.bubble).padding(horizontal = 6.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.labelLarge.copy(color = if (current) c.bubble else c.ink, fontWeight = if (current) FontWeight.Bold else FontWeight.Normal),
+                )
+            }
+        }
+        Box(Modifier.defaultMinSize(48.dp, 48.dp).semantics { contentDescription = next }.clickable(role = Role.Button, enabled = ply < sans.size) { onPly(ply + 1) }, contentAlignment = Alignment.Center) { Text("›", style = MaterialTheme.typography.titleLarge) }
+    }
+}

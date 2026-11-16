@@ -56,4 +56,23 @@ class GameLoopTest {
         engine.stop()
         board.disconnect()
     }
+
+    @Test
+    fun underPromotionOnTheBoardIsRecordedAsThePlacedPieceInTheHistoryAndPgn() = runTest {
+        val board = MockChessnutBoard()
+        board.connect()
+        val engine = FallbackHumanEngine()
+        engine.start(EngineSettings())
+        val loop = GameLoop(board, engine, PlayerColor.WHITE)
+        loop.start()
+        val lead = listOf("h2h4", "g7g5", "h4g5", "h7h6", "g5h6", "g8f6", "h6h7", "h8g8")
+        assertTrue(loop.resume(lead, BoardOrientation.Normal))
+        board.applyUciMove("h7g8n")
+        val snapshot = loop.snapshot()
+        assertEquals("h7g8n", snapshot.movesUci[lead.size])
+        assertEquals("hxg8=N", snapshot.movesSan[lead.size])
+        assertTrue(loop.exportPgn().contains("hxg8=N"))
+        engine.stop()
+        board.disconnect()
+    }
 }

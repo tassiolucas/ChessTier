@@ -1,0 +1,46 @@
+package app.chesstier.ui.academy.endgames
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import app.chesstier.academy.AcademyResume
+import app.chesstier.academy.AcademyAreaId
+import app.chesstier.academy.endgames.EndgameCatalog
+import app.chesstier.ui.FullScreenFrame
+import org.jetbrains.compose.resources.getString
+
+/**
+ * Entry of the Finais area (registered in `academyAreaScreens`). [itemId] reopens a lesson ("Continuar").
+ * The "play" card opens the first lesson not completed yet.
+ */
+@Composable
+fun EndgamesRoute(itemId: String?, onBack: () -> Unit) {
+    val env = LocalEndgamesEnvironment.current ?: remember { EndgamesEnvironment.isolated() }
+    var lessonId by remember { mutableStateOf(itemId?.takeIf { EndgameCatalog.byId(it) != null }) }
+    var progress by remember { mutableIntStateOf(0) }
+    val lesson = lessonId?.let(EndgameCatalog::byId)
+
+    // Opening Finais fetches the tablebase pack (sha256-checked, resumable, Wi-Fi only if the user chose so).
+    LaunchedEffect(env) { env.prepare() }
+
+    LaunchedEffect(lessonId) {
+        val opened = lessonId?.let(EndgameCatalog::byId) ?: return@LaunchedEffect
+        env.academyStore?.record(AcademyResume(AcademyAreaId.ENDGAMES.key, opened.id, getString(lessonTitle.getValue(opened.id)), "Finais · ${opened.level.name}"))
+    }
+
+    FullScreenFrame(onBack = { if (lessonId != null) lessonId = null else onBack() }) {
+        if (lesson != null) {
+            EndgameLessonScreen(lesson, env, onCompleted = { env.area.markDone(lesson.id); progress++ })
+        } else {
+            EndgamesScreen(
+                done = env.area.done().also { progress.let { } },
+                onOpen = { lessonId = it.id },
+                onPlay = { lessonId = (EndgameCatalog.lessons.firstOrNull { it.id !in env.area.done() } ?: EndgameCatalog.lessons.first()).id },
+            )
+        }
+    }
+}

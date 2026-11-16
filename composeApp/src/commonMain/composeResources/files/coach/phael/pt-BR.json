@@ -1091,11 +1091,11 @@
         "Tinha coisa melhor: {best} para {best_casa}, que {reason}.",
         "Eu preferia {best} para {best_casa}, que {reason}.",
         "@warm Calma, {nome}. Aqui {best} para {best_casa} {reason}.",
-        "Compara: {best} para {best_casa} {reason}; o seu lance não faz isso."
+        "Compara: {best} para {best_casa} {reason}. O seu lance não fazia isso."
       ],
       "PLAYER_ONE": [
-        "Gostei, esse lance {why}.",
-        "Esse lance {why}. Cada lance com um motivo, é isso.",
+        "Gostei. Esse lance {why}.",
+        "Esse lance {why}. É assim que se joga: cada lance com um motivo.",
         "Boa, {nome}: o lance {why}.",
         "@funny Olha só, {nome}: o lance {why}. Tá jogando com ideia."
       ],
@@ -1105,7 +1105,7 @@
         "Boa, {nome}: o lance {why}. Dois motivos num lance só."
       ],
       "OPPONENT_ONE": [
-        "O lance dele {why}.",
+        "O lance dele {why}. Vale entender a ideia do outro lado.",
         "Repara: ele {why}.",
         "Fica de olho, {nome}: o lance dele {why}."
       ],
@@ -1115,10 +1115,10 @@
         "Fica de olho nele, {nome}: o lance {why}."
       ],
       "_": [
-        "Esse lance dá ao adversário uma resposta forte.",
-        "Tinha uma ideia melhor nessa posição, {nome}.",
-        "Isso abre uma brecha pra o adversário aproveitar.",
-        "Olha a resposta do adversário: ela pune esse lance."
+        "Esse lance dá uma boa resposta pro adversário. Antes de mover, olha o que ele pode fazer.",
+        "Tinha lance melhor aqui, {nome}. Antes de jogar, olha o que o adversário ameaça.",
+        "Isso abre uma brecha pro adversário aproveitar. Vale conferir o que ficou fraco.",
+        "Olha a resposta do adversário. Ela pune esse lance."
       ]
     },
     "TIER_UP": {

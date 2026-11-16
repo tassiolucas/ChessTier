@@ -56,6 +56,11 @@ object ConceptCatalog {
 
     fun isRewardable(concept: Concept) = concept in rewardable
 
+    /** Opening routine that fires on almost every book move: its common seals are throttled ([BadgeThrottle]). */
+    val routine: Set<Concept> = setOf(Concept.CONTROLS_CENTER, Concept.DEVELOPS_MINOR, Concept.BOOK_OPENING)
+
+    fun isRoutine(concept: Concept) = concept in routine
+
     fun badgeLabel(concept: Concept): String = labels[concept] ?: concept.displayName
 
     fun badgeLabel(conceptId: String): String = Concept.byId(conceptId)?.let(::badgeLabel) ?: conceptId
@@ -70,5 +75,31 @@ object BadgePolicy {
         return insight.concepts
             .filter { ConceptCatalog.isRewardable(it.concept) && it.rewardable }
             .maxByOrNull { it.weight }
+    }
+}
+
+/**
+ * Limita os selos comuns (não de primeira vez): no mínimo [minPlyGap] meios-lances desde o último selo comum.
+ * Selo de primeira vez sempre passa. Cada partida nova chama [reset]; um ply menor que o último visto também zera o intervalo.
+ */
+class BadgeThrottle(private val minPlyGap: Int = DEFAULT_PLY_GAP) {
+    private var lastCommonPly: Int? = null
+
+    /** Início de partida: o intervalo recomeça. */
+    fun reset() {
+        lastCommonPly = null
+    }
+
+    fun allow(ply: Int, firstTime: Boolean): Boolean {
+        if (firstTime) return true
+        val last = lastCommonPly
+        if (last != null && ply >= last && ply - last < minPlyGap) return false
+        lastCommonPly = ply
+        return true
+    }
+
+    companion object {
+        /** Um selo comum a cada 3 lances do jogador (os plies do jogador andam de 2 em 2). */
+        const val DEFAULT_PLY_GAP = 6
     }
 }

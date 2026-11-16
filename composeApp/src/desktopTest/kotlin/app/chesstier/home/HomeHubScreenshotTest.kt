@@ -8,6 +8,8 @@ import app.chesstier.TrainingFacade
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.data.InMemoryProgressRepository
 import app.chesstier.data.PlayerProfile
+import app.chesstier.dev.released
+import app.chesstier.home.HomeUiState
 import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.JourneyProgress
 import app.chesstier.navigation.BackStack
@@ -28,7 +30,7 @@ import org.jetbrains.skia.EncodedImageFormat
 class HomeHubScreenshotTest {
     private val out = File("build/screenshots").apply { mkdirs() }
     private val density = 2.5f
-    private val noActions = HomeHubActions({}, {}, {}, {}, {})
+    private val noActions = HomeHubActions({}, {}, {}, {})
 
     /** Example profile of the issue: floor 2, lesson 3 of 5, one insignia. */
     private val sample = HomeUiState.from(
@@ -55,6 +57,26 @@ class HomeHubScreenshotTest {
         return (0 until rows).all { r -> (0 until x.width).all { c -> x.getRGB(c, r) == y.getRGB(c, r) } }
     }
 
+    /** Board 5d: Sarah on floor 1, lesson 5 of 15 (4 done). */
+    private val sarahLesson5 = HomeUiState.from(
+        PlayerProfile(name = "Tássio", estimatedRating = 512),
+        JourneyProgress(),
+        null,
+        app.chesstier.lessons.LessonProgress(completed = 4),
+    )
+
+    @Test
+    fun homeShowsSarahLesson5InDayAndNight() {
+        for (night in listOf(false, true)) {
+            val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density)) {
+                ChessTierTheme(night = night) { PaperBackground { HomeHubContent(sarahLesson5, noActions) } }
+            }
+            val bytes = try { renderBytes(scene) } finally { scene.close() }
+            File(out, "lessons-5d-home-${if (night) "night" else "day"}.png").writeBytes(bytes)
+        }
+        assertFalse(File(out, "lessons-5d-home-day.png").readBytes().contentEquals(File(out, "lessons-5d-home-night.png").readBytes()))
+    }
+
     private fun shootContent(name: String, night: Boolean) {
         val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density)) {
             ChessTierTheme(night = night) { PaperBackground { HomeHubContent(sample, noActions) } }
@@ -62,6 +84,20 @@ class HomeHubScreenshotTest {
         val bytes = try { renderBytes(scene) } finally { scene.close() }
         File(out, "$name.png").writeBytes(bytes)
         assertTrue(bytes.isNotEmpty())
+    }
+
+    @Test
+    fun devModeShowsSarahRealInsigniaArtInDayAndNight() {
+        val released = JourneyProgress().released(devMode = true)
+        val dev = HomeUiState.from(PlayerProfile(name = "Tássio"), released, null)
+        for (night in listOf(false, true)) {
+            val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density)) {
+                ChessTierTheme(night = night) { PaperBackground { HomeHubContent(dev, noActions) } }
+            }
+            val bytes = try { renderBytes(scene) } finally { scene.close() }
+            File(out, "home-hub-sarah-insignia-${if (night) "night" else "day"}.png").writeBytes(bytes)
+        }
+        assertFalse(File(out, "home-hub-sarah-insignia-day.png").readBytes().contentEquals(File(out, "home-hub-day.png").takeIf { it.exists() }?.readBytes() ?: ByteArray(0)))
     }
 
     @Test
@@ -78,11 +114,11 @@ class HomeHubScreenshotTest {
         val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), progress = repo)
         runBlocking { facade.initialize() }
         val width = (412 * density).toInt()
-        val height = (420 * density).toInt() // short on purpose: the hub must scroll
+        val height = (420 * density).toInt() // short on purpose: the hub must scroll; the wheel stays in the page margin so the clickable card shows no hover
         val scene = ImageComposeScene(width, height, Density(density)) { ChessTierApp(facade, initialStack = BackStack(), introEnabled = false) }
         try {
             val top = renderBytes(scene)
-            scene.sendPointerEvent(PointerEventType.Scroll, Offset(width / 2f, height / 3f), scrollDelta = Offset(0f, 8f))
+            scene.sendPointerEvent(PointerEventType.Scroll, Offset(10f, height / 3f), scrollDelta = Offset(0f, 8f))
             val scrolled = renderBytes(scene)
             assertFalse(top.contentEquals(scrolled), "hub did not scroll")
             val barY = height - 40f

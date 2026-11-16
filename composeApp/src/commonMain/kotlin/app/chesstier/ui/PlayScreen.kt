@@ -26,6 +26,7 @@ import app.chesstier.chess.BoardOrientation
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.detectStartingOrientation
 import app.chesstier.chess.rotatePlacement180
+import app.chesstier.coach.director.CoachFrequency
 import app.chesstier.coach.director.TeachMode
 import app.chesstier.glossary.Glossary
 import app.chesstier.game.GameOutcome
@@ -58,6 +59,15 @@ import app.chesstier.resources.match_menu_teach_title
 import app.chesstier.resources.match_menu_coach_lines
 import app.chesstier.resources.match_menu_lessons
 import app.chesstier.resources.match_coach_history_title
+import app.chesstier.resources.settings_coach_comments_title
+import app.chesstier.resources.settings_coach_comments_auto
+import app.chesstier.resources.settings_coach_comments_auto_desc
+import app.chesstier.resources.settings_coach_comments_low
+import app.chesstier.resources.settings_coach_comments_normal
+import app.chesstier.resources.settings_coach_comments_high
+import app.chesstier.resources.settings_coach_comments_low_desc
+import app.chesstier.resources.settings_coach_comments_normal_desc
+import app.chesstier.resources.settings_coach_comments_high_desc
 import app.chesstier.resources.match_teach_always
 import app.chesstier.resources.match_teach_blunders
 import app.chesstier.resources.match_teach_never
@@ -69,10 +79,14 @@ import app.chesstier.resources.match_menu_connect
 import app.chesstier.resources.match_menu_connect_note
 import app.chesstier.resources.match_menu_disconnect
 import app.chesstier.resources.match_menu_hint
+import app.chesstier.resources.match_menu_resign
+import app.chesstier.resources.match_menu_resign_confirm
+import app.chesstier.resources.match_menu_board
 import app.chesstier.resources.match_menu_takeback
 import app.chesstier.resources.match_menu_title
 import app.chesstier.resources.match_menu_voice_off
 import app.chesstier.resources.match_menu_voice_on
+import app.chesstier.resources.match_menu_voice_unavailable
 import app.chesstier.resources.match_new_black
 import app.chesstier.resources.match_new_white
 import app.chesstier.resources.match_viewing_history
@@ -97,6 +111,9 @@ fun PlayScreen(
     onOpenLessons: () -> Unit = {},
     /** Floor opponent of this match; null falls back to the opponent of the current journey floor. */
     opponentId: String? = null,
+    initialBadge: BadgeEvent? = null,
+    /** Opens the board picker ("Tabuleiro" in the options menu). */
+    onOpenBoardPicker: () -> Unit = {},
 ) {
     val feed by facade.coachFeed.collectAsState()
     val placement by facade.placement.collectAsState()
@@ -119,7 +136,7 @@ fun PlayScreen(
     var menuOpen by remember { mutableStateOf(false) }
     var historyOpen by remember { mutableStateOf(false) }
     var glossaryTerm by remember { mutableStateOf<String?>(null) }
-    var badge by remember { mutableStateOf<BadgeEvent?>(null) }
+    var badge by remember { mutableStateOf(initialBadge) }
     var storedCursor by remember { mutableStateOf(HistoryCursor()) }
     // Aligned with the move list in the same composition: the effect below runs one frame late, and a stale
     // cursor over a shorter list (new game, take back) made the move bar throw.
@@ -130,6 +147,7 @@ fun PlayScreen(
     LaunchedEffect(moves.size) { storedCursor = cursor }
     LaunchedEffect(facade) {
         while (true) {
+            facade.checkFlag()
             whiteMs = facade.remainingMs(PlayerColor.WHITE) ?: DEFAULT_CLOCK_MS
             blackMs = facade.remainingMs(PlayerColor.BLACK) ?: DEFAULT_CLOCK_MS
             delay(CLOCK_POLL_MS)
@@ -151,6 +169,10 @@ fun PlayScreen(
         }
     }
 
+    val promotion = remember { PromotionFlow() }
+    // A new position (or a turn that is no longer ours) closes a stale picker.
+    LaunchedEffect(fen) { promotion.cancel() }
+
     // Board interaction: only on the live position, on the player's turn (drag, or tap piece then target).
     val interaction = remember(game, screenMode, gameActive, userColor, cursor.isLive) {
         val g = game
@@ -164,8 +186,13 @@ fun PlayScreen(
                 canPick = { sq -> legal.any { it.from == sq } },
                 targetsFrom = { sq -> legal.filter { it.from == sq }.map { it.to }.toSet() },
                 onMove = { from, to ->
-                    val move = legal.firstOrNull { it.from == from && it.to == to && (it.promotion == null || it.promotion == 'q') }
-                    if (move != null) scope.launch { facade.simulateUci(move.uci()) }
+                    val choices = g.promotionChoices(from, to)
+                    if (choices.isNotEmpty()) {
+                        promotion.begin(PromotionRequest(from, to, choices, white = g.sideToMove == 'w'))
+                    } else {
+                        legal.firstOrNull { it.from == from && it.to == to }
+                            ?.let { move -> scope.launch { facade.simulateUci(move.uci()) } }
+                    }
                 },
             )
         }
@@ -246,6 +273,15 @@ fun PlayScreen(
                 arrangeMarks = if (rv == null) arrangeMarks else emptySet(),
                 modifier = Modifier.fillMaxWidth(),
             )
+            promotion.pending?.let { request ->
+                // Matches the board's size: the scrim fills the Box that wraps it.
+                PromotionPicker(
+                    request,
+                    onPick = { piece -> promotion.pick(piece)?.let { m -> scope.launch { facade.simulateUci(m.uci()) } } },
+                    onCancel = promotion::cancel,
+                    modifier = Modifier.matchParentSize(),
+                )
+            }
             // Concept seal over the board; does not capture touches.
             ConceptBadgeOverlay(
                 event = badge,
@@ -276,6 +312,7 @@ fun PlayScreen(
             opponentId = opponentId,
             onCoachLines = { historyOpen = true },
             onLessons = onOpenLessons,
+            onBoardPicker = onOpenBoardPicker,
             onDismiss = { menuOpen = false },
         )
     }
@@ -340,8 +377,10 @@ private fun GameMenu(
     opponentId: String?,
     onCoachLines: () -> Unit,
     onLessons: () -> Unit,
+    onBoardPicker: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    var confirmResign by remember { mutableStateOf(false) }
     val profile by facade.profile.collectAsState()
     val link by facade.link.collectAsState()
     var section by remember { mutableStateOf(0) }
@@ -357,6 +396,14 @@ private fun GameMenu(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PaperButton(stringResource(Res.string.match_menu_hint), { onDismiss(); scope.launch { facade.requestHint() } }, Modifier.weight(1f), enabled = inGame)
                 PaperButton(stringResource(Res.string.match_menu_takeback), { onDismiss(); scope.launch { facade.takeBack() } }, Modifier.weight(1f), enabled = inGame)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                PaperButton(
+                    stringResource(if (confirmResign) Res.string.match_menu_resign_confirm else Res.string.match_menu_resign),
+                    { if (confirmResign) { onDismiss(); scope.launch { facade.resign() } } else confirmResign = true },
+                    Modifier.weight(1f), enabled = inGame,
+                )
+                PaperButton(stringResource(Res.string.match_menu_board), { onDismiss(); onBoardPicker() }, Modifier.weight(1f))
             }
             Text(
                 if (facade.simulatorOnly) stringResource(Res.string.match_menu_board_screen)
@@ -385,11 +432,33 @@ private fun GameMenu(
                 }
             }
             Spacer(Modifier.height(8.dp))
+            Text(stringResource(Res.string.settings_coach_comments_title), style = MaterialTheme.typography.titleMedium)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (frequency in CoachFrequency.entries) {
+                    PaperButton(
+                        stringResource(coachFrequencyLabel(frequency)),
+                        { scope.launch { facade.setCoachFrequency(frequency) } },
+                        Modifier.fillMaxWidth(),
+                        primary = frequency.id == profile.coachFrequency,
+                    )
+                }
+            }
+            Text(
+                stringResource(coachFrequencyDescription(CoachFrequency.byId(profile.coachFrequency))),
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Spacer(Modifier.height(8.dp))
             PaperButton(
-                stringResource(if (profile.voiceMuted) Res.string.match_menu_voice_off else Res.string.match_menu_voice_on),
+                stringResource(
+                    when {
+                        !facade.voiceAvailable -> Res.string.match_menu_voice_unavailable
+                        profile.voiceMuted -> Res.string.match_menu_voice_off
+                        else -> Res.string.match_menu_voice_on
+                    },
+                ),
                 { scope.launch { facade.setMuted(!profile.voiceMuted) } },
                 Modifier.fillMaxWidth(),
-                primary = !profile.voiceMuted,
+                primary = !profile.voiceMuted && facade.voiceAvailable,
             )
         }
         if (section == 1) {
@@ -408,4 +477,19 @@ internal fun teachModeLabel(mode: TeachMode): StringResource = when (mode) {
     TeachMode.ALWAYS -> Res.string.match_teach_always
     TeachMode.BLUNDERS -> Res.string.match_teach_blunders
     TeachMode.NEVER -> Res.string.match_teach_never
+}
+
+/** Display label of a coach comment frequency (#241). */
+internal fun coachFrequencyLabel(frequency: CoachFrequency): StringResource = when (frequency) {
+    CoachFrequency.AUTO -> Res.string.settings_coach_comments_auto
+    CoachFrequency.FEW -> Res.string.settings_coach_comments_low
+    CoachFrequency.NORMAL -> Res.string.settings_coach_comments_normal
+    CoachFrequency.MANY -> Res.string.settings_coach_comments_high
+}
+
+internal fun coachFrequencyDescription(frequency: CoachFrequency): StringResource = when (frequency) {
+    CoachFrequency.AUTO -> Res.string.settings_coach_comments_auto_desc
+    CoachFrequency.FEW -> Res.string.settings_coach_comments_low_desc
+    CoachFrequency.NORMAL -> Res.string.settings_coach_comments_normal_desc
+    CoachFrequency.MANY -> Res.string.settings_coach_comments_high_desc
 }

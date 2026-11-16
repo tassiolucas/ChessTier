@@ -2,21 +2,18 @@ package app.chesstier.intro
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ImageComposeScene
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import app.chesstier.journey.Roster
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.PaperBackground
 import app.chesstier.ui.intro.IntroFrame
-import app.chesstier.ui.intro.IntroScreen
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertTrue
 import org.jetbrains.skia.EncodedImageFormat
 
-/** Opponent intro: final frame day/night (board 3a), the clip as a print sequence, placeholders, skip and rematch. */
+/** Opponent intro: final frame day/night (board 3a), the clip as a print sequence, placeholders and rematch. */
 class IntroScreenshotTest {
     private val out = File("build/screenshots").apply { mkdirs() }
     private val density = 2.5f
@@ -46,7 +43,7 @@ class IntroScreenshotTest {
     }
 
     private fun frame(opponentId: String, atMs: Long, rematch: Boolean = false): @Composable () -> Unit = {
-        IntroFrame(checkNotNull(Roster.byId(opponentId)), IntroTimeline(rematch).stateAt(atMs), rematch, {}, {}, {})
+        IntroFrame(checkNotNull(Roster.byId(opponentId)), IntroTimeline(rematch).stateAt(atMs), rematch, {})
     }
 
     @Test
@@ -75,39 +72,5 @@ class IntroScreenshotTest {
     @Test
     fun rematchOpensOnTheFinalFrameAtTimeZero() {
         assertContentEquals(shoot(false, frame("sarah", 4000, rematch = true)), shoot(false, frame("sarah", 0, rematch = true)))
-    }
-
-    /** Pixel equality from [fromRow] down; the top keeps the hover highlight of the Pular button. */
-    private fun sameBelow(a: ByteArray, b: ByteArray, fromRow: Int): Boolean {
-        val x = javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(a))
-        val y = javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(b))
-        return (fromRow until x.height).all { r -> (0 until x.width).all { c -> x.getRGB(c, r) == y.getRGB(c, r) } }
-    }
-
-    @Test
-    fun skipLandsOnTheFinalFrame() {
-        var skipped = false
-        val scene = ImageComposeScene(width, height, Density(density)) {
-            ChessTierTheme(night = false) { PaperBackground { IntroScreen(sarah, rematch = false, onTrain = {}, onChallenge = {}) } }
-        }
-        try {
-            scene.render(0).close()
-            val skip = Offset(width - 16f * density - 40f * density, 16f * density + 22f * density)
-            scene.sendPointerEvent(PointerEventType.Move, skip)
-            scene.sendPointerEvent(PointerEventType.Press, skip)
-            scene.sendPointerEvent(PointerEventType.Release, skip)
-            var image = scene.render(50_000_000L)
-            for (frame in 2..30) {
-                Thread.sleep(50)
-                image.close()
-                image = scene.render(frame * 50_000_000L)
-            }
-            val after = (image.encodeToData(EncodedImageFormat.PNG) ?: error("empty PNG")).bytes
-            image.close()
-            skipped = sameBelow(after, shoot(false, frame("sarah", 4000)), fromRow = height / 4)
-        } finally {
-            scene.close()
-        }
-        assertTrue(skipped, "tapping Pular must render the same pixels as the final frame")
     }
 }

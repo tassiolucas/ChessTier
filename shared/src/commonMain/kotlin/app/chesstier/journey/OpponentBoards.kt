@@ -1,7 +1,12 @@
 package app.chesstier.journey
 
 /** Piece art owned by an opponent. [GENERIC] is the fallback until a floor's art arrives. */
-enum class PieceArtSet { SARAH, RAFFI, CAROL, ROBERTO, THIELE, IGOR, GENERIC }
+enum class PieceArtSet {
+    SARAH, RAFFI, CAROL, ROBERTO, THIELE, IGOR, GENERIC,
+
+    // Common sets chosen by the player (#236).
+    SPATIAL, PAPERCUT, TOTOY, FIRI, CELTIC, RHOSGFX, FANTASY, KIWEN, FORMAS, TINTEIRO,
+}
 
 /** Square colors as 0xAARRGGBB. */
 data class SquareColors(val light: Long, val dark: Long) {
