@@ -38,10 +38,10 @@ class NewGameOnPhysicalBoardTest {
         if (!ok) fail("Não aconteceu em $timeoutMs ms: $what")
     }
 
-    private suspend fun gameInProgress(board: SimulatedChessnutBoard): TrainingFacade {
+    private suspend fun gameInProgress(board: SimulatedChessnutBoard, sessions: SessionRepository = SessionRepository(InMemoryKeyValueStore())): TrainingFacade {
         val facade = TrainingFacade(
             random = Random(1), board = board, engine = NewGameReplyEngine("d7d5", "e7e5"),
-            sessions = SessionRepository(InMemoryKeyValueStore()),
+            sessions = sessions,
         )
         facade.setTeachMode(TeachMode.NEVER)
         facade.startGame(PlayerColor.WHITE, "sarah")
@@ -59,6 +59,32 @@ class NewGameOnPhysicalBoardTest {
         facade.startGame(PlayerColor.WHITE, "sarah") // o tabuleiro ainda está na posição da partida
         assertEquals(emptyList(), facade.moves.value, "histórico da partida antiga ficou na tela")
         assertFalse(facade.gameActive.value, "a partida antiga seguiu ativa, mas surda")
+    }
+
+    @Test
+    fun newGameRequestOutOfPositionBringsBackTheChooseColorState() = runTest {
+        val board = SimulatedChessnutBoard(placement = ChessGame.STARTING_PLACEMENT, connected = true)
+        val facade = gameInProgress(board)
+        val fresh = TrainingFacade(random = Random(1), board = SimulatedChessnutBoard(), engine = NewGameReplyEngine())
+        facade.startGame(PlayerColor.WHITE, "sarah")
+        assertEquals(fresh.prompt.value, facade.prompt.value, "o prompt da partida antiga ficou")
+        assertEquals(null, facade.gameOver.value)
+        assertEquals(null, facade.review.value)
+        assertEquals(null, facade.userColor.value, "a cor da partida antiga ficou")
+    }
+
+    @Test
+    fun savedSessionKeepsTheOldMovesUntilTheNewGameStarts() = runTest {
+        val board = SimulatedChessnutBoard(placement = ChessGame.STARTING_PLACEMENT, connected = true)
+        val sessions = SessionRepository(InMemoryKeyValueStore())
+        val facade = gameInProgress(board, sessions)
+        val before = sessions.load()?.movesUci
+        assertTrue(before != null && before.size >= 2, "premissa: a partida antiga foi salva")
+        facade.startGame(PlayerColor.WHITE, "sarah") // fora da posição: não começa
+        assertEquals(before, sessions.load()?.movesUci)
+        board.send(ChessGame.STARTING_PLACEMENT)
+        facade.startGame(PlayerColor.WHITE, "sarah") // agora começa: a sessão passa a ser a nova
+        assertTrue(sessions.load()?.movesUci.orEmpty().size < before.size, "a sessão nova substitui a antiga")
     }
 
     @Test
