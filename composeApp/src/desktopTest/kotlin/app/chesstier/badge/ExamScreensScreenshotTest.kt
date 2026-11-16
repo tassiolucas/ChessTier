@@ -18,6 +18,7 @@ import org.jetbrains.skia.EncodedImageFormat
 /** Boards 5h (exam presentation) and Colecionáveis with the Sarah insignia, day and night. */
 class ExamScreensScreenshotTest {
     private val out = File("build/screenshots").apply { mkdirs() }
+    private val docs = File("../docs/design/exam-day").apply { mkdirs() }
     private val density = 2.5f
 
     private fun shoot(name: String, night: Boolean, content: @Composable () -> Unit) {
@@ -30,14 +31,18 @@ class ExamScreensScreenshotTest {
         image.close(); scene.close()
         assertTrue(bytes.isNotEmpty())
         File(out, "$name.png").writeBytes(bytes)
+        File(docs, "$name.png").writeBytes(bytes)
     }
 
     @Test fun examIntroAndCollectiblesInDayAndNight() {
         val sarah = checkNotNull(Roster.byId("sarah"))
-        val won = checkNotNull(resolveExam(JourneyProgress(), app.chesstier.lessons.LessonsProgress().with("sarah", app.chesstier.lessons.LessonProgress(completed = 15)), 1, 1.0, 800)).journey
+        val resolved = checkNotNull(resolveExam(JourneyProgress(), app.chesstier.lessons.LessonsProgress().with("sarah", app.chesstier.lessons.LessonProgress(completed = 15)), 1, 1.0, 800))
+        val won = resolved.journey
+        val badge = checkNotNull(resolved.badge)
         for (night in listOf(false, true)) {
             val tag = if (night) "night" else "day"
             shoot("exam-intro-$tag", night) { IntroFrame(sarah, IntroTimeline().stateAt(4000), false, {}) }
+            shoot("badge-earned-$tag", night) { app.chesstier.ui.badge.BadgeEarnedScreen(badge, onContinue = {}) }
             shoot("collectibles-$tag", night) { CollectiblesScreen(won) }
         }
     }
