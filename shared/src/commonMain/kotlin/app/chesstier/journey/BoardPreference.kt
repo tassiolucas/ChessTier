@@ -8,7 +8,7 @@ class BoardPreference(private val store: KeyValueStore) {
         get() = CommonBoardSet.fromId(store.getString(KEY))
         private set(value) = store.putString(KEY, value.id)
 
-    /** True until the player has chosen a board once (first "Jogar" of the story mode asks). */
+    /** True until the player has chosen a board once (the first-run welcome asks, #346). */
     val needsFirstChoice: Boolean get() = store.getString(KEY) == null
 
     fun select(set: CommonBoardSet) {
@@ -31,8 +31,8 @@ object BoardLooks {
     fun resolve(opponent: Opponent, boss: Boolean, chosen: CommonBoardSet): BoardLook =
         if (boss) BoardLook.OfOpponent(OpponentBoards.forOpponent(opponent)) else BoardLook.Common(chosen)
 
-    /** Puzzles never use a character board: they follow the player's saved choice. */
-    fun forPuzzle(chosen: CommonBoardSet): BoardLook = BoardLook.Common(chosen)
+    /** Everything but the tutor exam (puzzles, Academia, free play, review) follows the player's saved choice. */
+    fun forPlayer(chosen: CommonBoardSet): BoardLook = BoardLook.Common(chosen)
 }
 
 /** The board that dresses the match for this look. */

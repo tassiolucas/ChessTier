@@ -17,13 +17,13 @@ class PlayerBoardTest {
 
     @Test
     fun puzzleUsesTheSavedBoard() {
-        assertEquals(BoardLook.Common(CommonBoardSet.CELTIC), BoardLooks.forPuzzle(CommonBoardSet.CELTIC))
+        assertEquals(BoardLook.Common(CommonBoardSet.CELTIC), BoardLooks.forPlayer(CommonBoardSet.CELTIC))
     }
 
     @Test
     fun puzzleAndResidentDefaultToClassic() {
         val chosen = BoardPreference(InMemoryKeyValueStore()).selected
-        assertEquals(BoardLook.Common(CommonBoardSet.CLASSICO), BoardLooks.forPuzzle(chosen))
+        assertEquals(BoardLook.Common(CommonBoardSet.CLASSICO), BoardLooks.forPlayer(chosen))
         assertEquals(BoardLook.Common(CommonBoardSet.CLASSICO), BoardLooks.resolve(sarah, boss = false, chosen = chosen))
     }
 
