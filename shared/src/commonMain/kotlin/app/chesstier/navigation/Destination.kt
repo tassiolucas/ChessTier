@@ -112,6 +112,12 @@ sealed interface Destination {
     companion object {
         val tabs: List<Tab> = listOf(Home, FreePlay, LessonsMap, Academy, Collectibles)
 
+        /** Screen a card of the Academia hub opens. */
+        fun forArea(id: app.chesstier.academy.AcademyAreaId): Destination = AcademyArea(id.key)
+
+        /** Screen "Continuar de onde parou" reopens; null when the saved point is not understood (stale save). */
+        fun forResume(resume: app.chesstier.academy.AcademyResume): Destination? = AcademyArea(resume.areaKey, resume.itemId)
+
         private fun parseIntro(key: String): Intro? {
             val parts = key.removePrefix("intro:").split(":")
             val id = parts.first().takeIf { it.isNotBlank() } ?: return null

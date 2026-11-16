@@ -14,7 +14,7 @@ import kotlin.test.assertTrue
 class AcademyHomeScreenshotTest {
     private val out = File("build/screenshots").apply { mkdirs() }
 
-    private class Fake(override val id: AcademyAreaId, val p: AcademyProgress) : AcademyArea { override fun progress() = p }
+    private class Fake(override val id: AcademyAreaId, val p: AcademyProgress) : AcademyArea { override fun progress() = p; override fun accepts(itemId: String) = true }
 
     private fun shoot(name: String, night: Boolean): ByteArray {
         val store = AcademyStore(app.chesstier.data.InMemoryKeyValueStore())

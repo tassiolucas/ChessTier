@@ -10,6 +10,6 @@ import app.chesstier.data.KeyValueStore
 fun registeredAcademyAreas(store: KeyValueStore): List<AcademyArea> = listOf(
     app.chesstier.academy.openings.OpeningsArea(app.chesstier.academy.openings.ReviewBook(store)),
     app.chesstier.academy.middlegame.MiddlegameArea(app.chesstier.academy.middlegame.MiddlegameProgressStore(store)),
-    app.chesstier.academy.tactics.TacticsArea(),
+    app.chesstier.academy.tactics.TacticsArea(app.chesstier.academy.tactics.TacticsStore(store)),
     app.chesstier.academy.endgames.EndgamesArea(store),
 )

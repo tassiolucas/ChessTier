@@ -12,6 +12,7 @@ import kotlin.test.assertTrue
 class AcademyHomeTest {
     private class FakeArea(override val id: AcademyAreaId, private val progress: AcademyProgress) : AcademyArea {
         override fun progress() = progress
+        override fun accepts(itemId: String) = true
     }
 
     private val italian = AcademyResume("openings", "italian", "Italiana · Treinar a linha", "Aberturas · lance 4 de 9")

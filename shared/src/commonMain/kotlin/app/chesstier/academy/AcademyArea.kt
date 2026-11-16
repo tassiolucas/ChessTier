@@ -27,4 +27,7 @@ interface AcademyArea {
 
     /** Progress shown on the card. Read from the area's own persisted state. */
     fun progress(): AcademyProgress
+
+    /** True when [itemId] is something this area can reopen ("Continuar"); saved ids may be stale (boundary). */
+    fun accepts(itemId: String): Boolean
 }
