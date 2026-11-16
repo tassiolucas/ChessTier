@@ -58,10 +58,19 @@ sealed interface Destination {
     /** The 15 lessons of the current tutor (board 5b). */
     data object TutorLessons : FullScreen { override val key = "tutor-lessons" }
 
-    /** Plays the puzzle lesson [number] (1-based) of the current tutor. */
-    data class PlayLesson(val number: Int) : FullScreen {
-        init { require(number > 0) { "lesson number must be positive" } }
-        override val key = "play-lesson:$number"
+    /** The 15 lessons of [tutorId] (floor 2 onwards); Sarah keeps [TutorLessons]. */
+    data class TutorTrail(val tutorId: String) : FullScreen {
+        init { require(tutorId.isNotBlank() && ':' !in tutorId) { "invalid tutor id: $tutorId" } }
+        override val key = "tutor-trail:$tutorId"
+    }
+
+    /** Plays the puzzle lesson [number] (1-based) of [tutorId] (Sarah by default). */
+    data class PlayLesson(val number: Int, val tutorId: String = "sarah") : FullScreen {
+        init {
+            require(number > 0) { "lesson number must be positive" }
+            require(tutorId.isNotBlank() && ':' !in tutorId) { "invalid tutor id: $tutorId" }
+        }
+        override val key = if (tutorId == "sarah") "play-lesson:$number" else "play-lesson:$tutorId:$number"
     }
 
     /** Academy > Táticas (6e): themes, daily puzzle and the Woodpecker cycle (#304). */
@@ -127,6 +136,16 @@ sealed interface Destination {
             else -> AcademyArea(resume.areaKey, resume.itemId)
         }
 
+        private fun parsePlayLesson(rest: String): PlayLesson? {
+            val parts = rest.split(":")
+            val number = parts.last().toIntOrNull()?.takeIf { it > 0 } ?: return null
+            return when (parts.size) {
+                1 -> PlayLesson(number)
+                2 -> parts[0].takeIf { it.isNotBlank() }?.let { PlayLesson(number, it) }
+                else -> null
+            }
+        }
+
         private fun parseIntro(key: String): Intro? {
             val parts = key.removePrefix("intro:").split(":")
             val id = parts.first().takeIf { it.isNotBlank() } ?: return null
@@ -181,7 +200,8 @@ sealed interface Destination {
             key == "academy-openings" -> OpeningsList
             key.startsWith("academy-opening:") -> key.removePrefix("academy-opening:").takeIf { it.isNotBlank() }?.let(::OpeningFicha)
             key.startsWith("academy-opening-train:") -> key.removePrefix("academy-opening-train:").takeIf { it.isNotBlank() }?.let(::OpeningTrain)
-            key.startsWith("play-lesson:") -> key.removePrefix("play-lesson:").toIntOrNull()?.takeIf { it > 0 }?.let(::PlayLesson)
+            key.startsWith("tutor-trail:") -> key.removePrefix("tutor-trail:").takeIf { it.isNotBlank() && ':' !in it }?.let(::TutorTrail)
+            key.startsWith("play-lesson:") -> parsePlayLesson(key.removePrefix("play-lesson:"))
             key.startsWith("trail-stop:") -> key.removePrefix("trail-stop:").toIntOrNull()?.takeIf { it > 0 }?.let(::PlayLesson)
             else -> tabs.firstOrNull { it.key == key }
         }

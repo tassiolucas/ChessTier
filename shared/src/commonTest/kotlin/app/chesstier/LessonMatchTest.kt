@@ -35,7 +35,7 @@ class LessonMatchTest {
 
     private fun trailWith(fen: String): TutorLessons {
         val stop = Lesson(1, "Test", TutorLessons.SARAH.lessons[0].level, LessonFormat.ShortGame(fen))
-        return TutorLessons("t", "t", "b", listOf(stop) + TutorLessons.SARAH.lessons.drop(1))
+        return TutorLessons("sarah", "t", "b", listOf(stop) + TutorLessons.SARAH.lessons.drop(1))
     }
 
     private suspend fun facade(engine: ElosEngine) = TrainingFacade(

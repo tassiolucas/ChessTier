@@ -39,7 +39,8 @@ import org.jetbrains.compose.resources.stringResource
 /** Plays the positions of one puzzle stop; the facade owns the progress, this screen only shows it. */
 @Composable
 fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson, onBack: () -> Unit) {
-    val progress by facade.trail.collectAsState()
+    val all by facade.tutorLessons.collectAsState()
+    val progress = all.of(trail.tutorId)
     val run by facade.puzzleRun.collectAsState()
     val scope = rememberCoroutineScope()
     var unavailable by remember { mutableStateOf(false) }
