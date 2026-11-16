@@ -650,7 +650,7 @@ class TrainingFacade(
     val coachText: StateFlow<String> = _coachText
     private val _coachPhase = MutableStateFlow(CoachPhase.OPENING)
     val coachPhase: StateFlow<CoachPhase> = _coachPhase
-    private val _prompt = MutableStateFlow("Conecte o tabuleiro e escolha a cor.")
+    private val _prompt = MutableStateFlow(CHOOSE_COLOR_PROMPT)
     val prompt: StateFlow<String> = _prompt
     private val _userColor = MutableStateFlow<PlayerColor?>(null)
     val userColor: StateFlow<PlayerColor?> = _userColor
@@ -1174,6 +1174,10 @@ class TrainingFacade(
         movesUci.value = emptyList()
         _highlight.value = null
         _fen.value = ChessGame.STARTING_FEN
+        _prompt.value = CHOOSE_COLOR_PROMPT
+        _gameOver.value = null
+        _review.value = null
+        _userColor.value = null
     }
 
     /** [opponentId] is the journey opponent (Roster id) of this game; null or an unknown id means a free game. */
@@ -1476,6 +1480,7 @@ class TrainingFacade(
 
     private companion object {
         const val MAX_FEED = 100
+        const val CHOOSE_COLOR_PROMPT = "Conecte o tabuleiro e escolha a cor."
         /** Prioridade do diretor a partir da qual a fala interrompe a de rotina (blunder = 95). */
         const val HIGH_SPEECH_FROM = 90
         const val DECISION_TIMEOUT_MS = 3_000L
