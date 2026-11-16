@@ -34,5 +34,8 @@ actual fun createDefaultFacade(): TrainingFacade {
         sessions = SessionRepository(UserDefaultsStore()),
         writer = createDefaultCoachWriter(Random.Default),
         random = Random.Default,
+        puzzleBankLoader = createPuzzleBankLoader(),
+        lessonPacks = ::readLessonPack,
+        boardStore = UserDefaultsStore(),
     )
 }

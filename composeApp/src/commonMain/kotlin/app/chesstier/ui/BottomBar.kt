@@ -14,14 +14,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.navigation.Destination
 import app.chesstier.resources.Res
-import app.chesstier.resources.nav_badges
+import app.chesstier.resources.nav_academy
+import app.chesstier.resources.nav_collectibles
+import app.chesstier.resources.nav_free_play
 import app.chesstier.resources.nav_home
-import app.chesstier.resources.nav_map
-import app.chesstier.resources.nav_trainings
+import app.chesstier.resources.nav_lessons
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -30,12 +32,13 @@ private class TabItem(val tab: Destination.Tab, val label: StringResource, val i
 
 private val TabItems = listOf(
     TabItem(Destination.Home, Res.string.nav_home, LineIconKind.Home),
-    TabItem(Destination.Map, Res.string.nav_map, LineIconKind.Map),
-    TabItem(Destination.Trainings, Res.string.nav_trainings, LineIconKind.Book),
-    TabItem(Destination.Badges, Res.string.nav_badges, LineIconKind.Diamond),
+    TabItem(Destination.FreePlay, Res.string.nav_free_play, LineIconKind.Pawn),
+    TabItem(Destination.LessonsMap, Res.string.nav_lessons, LineIconKind.Chalkboard),
+    TabItem(Destination.Academy, Res.string.nav_academy, LineIconKind.GradCap),
+    TabItem(Destination.Collectibles, Res.string.nav_collectibles, LineIconKind.Diamond),
 )
 
-/** V2 bottom bar (board 2a): 2px rule on top, line icon + uppercase label, ink stroke over the active tab. */
+/** V2 bottom bar (board 2a, five equal columns since #286): 2px rule on top, line icon + uppercase label, ink stroke over the active tab. */
 @Composable
 fun BottomBar(current: Destination.Tab, onSelect: (Destination.Tab) -> Unit, modifier: Modifier = Modifier) {
     val colors = ChessTier.colors
@@ -54,8 +57,10 @@ fun BottomBar(current: Destination.Tab, onSelect: (Destination.Tab) -> Unit, mod
                     LineIcon(item.icon, color, Modifier.padding(top = 8.dp), size = 24.dp)
                     Text(
                         stringResource(item.label).uppercase(),
-                        style = ChessTier.type.action.copy(color = color, fontSize = 11.sp, letterSpacing = 0.8.sp),
-                        modifier = Modifier.padding(top = 2.dp, bottom = 10.dp),
+                        style = ChessTier.type.action.copy(color = color, fontSize = 9.sp, letterSpacing = 0.2.sp, textAlign = TextAlign.Center),
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp),
                     )
                 }
             }

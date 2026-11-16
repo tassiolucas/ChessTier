@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="academy_openings_title">Aberturas</string>
+    <string name="academy_openings_crumb">ACADEMIA · ABERTURAS</string>
+    <string name="academy_openings_search">Buscar abertura</string>
+    <string name="academy_openings_side_all">Todas</string>
+    <string name="academy_openings_side_white">Brancas</string>
+    <string name="academy_openings_side_black">Pretas</string>
+    <string name="academy_openings_level">N%1$d</string>
+    <string name="academy_openings_levels">N%1$d–N%2$d</string>
+    <string name="academy_openings_start_here">COMECE POR AQUI</string>
+    <string name="academy_openings_principles_title">Princípios da abertura</string>
+    <string name="academy_openings_principles_sub">Centro, desenvolvimento e roque: o porquê de tudo.</string>
+    <string name="academy_openings_principle_center">Ocupe e dispute o centro com peões.</string>
+    <string name="academy_openings_principle_develop">Tire cavalos e bispos de casa antes de repetir lances com a mesma peça.</string>
+    <string name="academy_openings_principle_castle">Faça o roque cedo: o rei fica seguro e a torre entra em jogo.</string>
+    <string name="academy_openings_empty">Nenhuma abertura encontrada. Tire um filtro ou mude a busca.</string>
+    <string name="academy_openings_expand">Abrir família %1$s</string>
+    <string name="academy_openings_collapse">Fechar família %1$s</string>
+    <string name="academy_openings_ficha_meta">%1$s · %2$s · %3$s</string>
+    <string name="academy_openings_why">POR QUE EXISTE</string>
+    <string name="academy_openings_structure">ESTRUTURA</string>
+    <string name="academy_openings_white_plans">BRANCAS</string>
+    <string name="academy_openings_black_plans">PRETAS</string>
+    <string name="academy_openings_variations">VARIANTES</string>
+    <string name="academy_openings_traps">ARMADILHAS</string>
+    <string name="academy_openings_prev">Lance anterior</string>
+    <string name="academy_openings_next">Próximo lance</string>
+    <string name="academy_openings_train">Treinar a linha</string>
+    <string name="academy_openings_play_here">Jogar a partir daqui</string>
+    <string name="academy_openings_due">Revisão marcada para hoje</string>
+    <string name="academy_openings_train_title">Treinar a linha</string>
+    <string name="academy_openings_train_turn">Sua vez: jogue o próximo lance da linha.</string>
+    <string name="academy_openings_train_wait">A linha continua…</string>
+    <string name="academy_openings_train_wrong">Esse lance não está na linha. Aqui se joga %1$s. %2$s</string>
+    <string name="academy_openings_train_clean">Linha completa, sem erros. Próxima revisão daqui a %1$d dia(s).</string>
+    <string name="academy_openings_train_errors">Linha completa, com %1$d erro(s). Você volta a ela amanhã.</string>
+    <string name="academy_openings_train_again">Treinar de novo</string>
+    <string name="academy_openings_train_back">Voltar à ficha</string>
+    <string name="academy_openings_not_found">Esta abertura não está disponível.</string>
+    <string name="academy_openings_loading">Carregando…</string>
+</resources>

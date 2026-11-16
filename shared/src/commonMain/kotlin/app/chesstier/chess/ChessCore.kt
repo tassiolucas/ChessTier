@@ -74,6 +74,10 @@ class ChessGame private constructor(private val board: CharArray) {
         return pseudo.filter { wouldBeLegal(it) }
     }
 
+    /** Pieces the pawn may become on from->to (queen, rook, bishop, knight); empty when the move is no promotion. */
+    fun promotionChoices(from: String, to: String): List<Char> =
+        legalMoves().filter { it.from == from && it.to == to }.mapNotNull { it.promotion }
+
     fun isLegal(move: Move): Boolean {
         val normalized = normalizePromotion(move) ?: return false
         return legalMoves().any { it == normalized }
