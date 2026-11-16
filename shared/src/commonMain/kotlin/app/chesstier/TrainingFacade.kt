@@ -144,7 +144,7 @@ class TrainingFacade(
     val assets: app.chesstier.assets.AssetStore = app.chesstier.assets.NoAssetStore,
 ) {
     /** Opponent engine; wrapped so floors below Stockfish's own range can add random moves. */
-    private val engine: ChessEngine = WeakeningEngine(engine)
+    private val engine: ChessEngine = WeakeningEngine(engine, random)
 
     /** The player's chosen common board set. */
     val boardPreference = app.chesstier.journey.BoardPreference(boardStore)

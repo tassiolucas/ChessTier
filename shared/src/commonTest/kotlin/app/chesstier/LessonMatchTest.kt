@@ -39,7 +39,8 @@ class LessonMatchTest {
     }
 
     private suspend fun facade(engine: ElosEngine) = TrainingFacade(
-        random = Random(1), board = MockChessnutBoard(), engine = engine,
+        // Seed 2: the weakening engine (#329) draws from this Random, and the scripted reply must not be replaced by a random move.
+        random = Random(2), board = MockChessnutBoard(), engine = engine,
         progress = LocalProgressRepository(InMemoryKeyValueStore()),
     ).also { it.setTeachMode(TeachMode.NEVER); it.initialize() }
 
