@@ -73,6 +73,8 @@ class GameLoop(
     private val timeSource: TimeSource = SystemTimeSource,
     /** Position the game starts from; null = the initial one. A custom one is only played on the screen board. */
     private val startFen: String? = null,
+    /** Visual pause (#347): given how long the engine took, how long to wait before showing its move. Zero in tests. */
+    private val replyPauseMs: (engineMs: Long) -> Long = { 0L },
 ) {
     private var clock = GameClock(timeControl, timeSource)
     private val mutex = Mutex()
