@@ -34,6 +34,15 @@ class OpeningsScreenshotTest {
         assertTrue(day.isNotEmpty()); assertFalse(day.contentEquals(night))
     }
 
+    @Test fun ecoHelpExplanationChangesTheListInDayAndNight() {
+        listOf(false, true).forEach { night ->
+            val tag = if (night) "night" else "day"
+            val closed = shoot("openings-eco-closed-$tag", night) { OpeningsListContent(book, onOpen = {}, initiallyOpen = "B") }
+            val opened = shoot("openings-eco-help-$tag", night) { OpeningsListContent(book, onOpen = {}, initiallyOpen = "B", initiallyHelpOpen = true) }
+            assertFalse(closed.contentEquals(opened), "ECO explanation must show up in the list ($tag)")
+        }
+    }
+
     @Test fun fichaRendersInDayAndNight() {
         val f = book.fichas.first { it.id == "italiana" }
         val replay = assertNotNull(PlayFromHere.replay(f))

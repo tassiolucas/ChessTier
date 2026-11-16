@@ -86,7 +86,7 @@ private fun sideText(side: FichaSide): String =
 
 /** Board 6c: search, side and level filters, "Princípios", ECO families that fold. */
 @Composable
-fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modifier = Modifier, initiallyOpen: String = "") {
+fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modifier = Modifier, initiallyOpen: String = "", initiallyHelpOpen: Boolean = false) {
     var query by rememberSaveable { mutableStateOf("") }
     var side by rememberSaveable { mutableStateOf(SideFilter.ALL) }
     var level by rememberSaveable { mutableStateOf(0) } // 0 = any level
