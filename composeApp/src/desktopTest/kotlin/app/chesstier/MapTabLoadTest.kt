@@ -8,8 +8,8 @@ import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.JourneyProgress
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.PaperBackground
-import app.chesstier.ui.map.MapScreen
-import app.chesstier.ui.map.MapTab
+import app.chesstier.ui.map.LessonsMapScreen
+import app.chesstier.ui.map.LessonsMapTab
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -17,7 +17,7 @@ import kotlin.test.assertFalse
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.skia.EncodedImageFormat
 
-/** MapTab starts with an empty journey and must land on the real current stop once the journey loads. */
+/** LessonsMapTab starts with an empty journey and must land on the real current stop once the journey loads. */
 class MapTabLoadTest {
     private val density = 2.5f
     private val loaded = JourneyProgress(listOf(FloorProgress.Won, FloorProgress.Training(2)) + List(10) { FloorProgress.Locked })
@@ -40,7 +40,7 @@ class MapTabLoadTest {
         }
 
     private fun direct(journey: JourneyProgress): ByteArray {
-        val s = scene { MapScreen(journey, {}, {}) }
+        val s = scene { LessonsMapScreen(journey, {}) }
         return try { settle(s) } finally { s.close() }
     }
 
@@ -48,12 +48,12 @@ class MapTabLoadTest {
     fun mapTabOpensOnTheCurrentStopAfterTheJourneyLoads() {
         val repo = InMemoryProgressRepository().also { runBlocking { it.saveJourney(loaded) } }
         val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), progress = repo)
-        val s = scene { MapTab(facade, {}, {}) }
+        val s = scene { LessonsMapTab(facade, {}) }
         try {
             val before = settle(s)
             runBlocking { facade.initialize() }
             val after = settle(s)
-            assertContentEquals(direct(loaded), after, "after the load MapTab must look exactly like the map built from the loaded journey")
+            assertContentEquals(direct(loaded), after, "after the load LessonsMapTab must look exactly like the map built from the loaded journey")
             assertFalse(before.contentEquals(after), "the screen did not rebuild after the journey loaded")
         } finally {
             s.close()

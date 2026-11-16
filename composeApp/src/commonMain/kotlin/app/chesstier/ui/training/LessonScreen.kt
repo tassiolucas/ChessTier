@@ -39,6 +39,11 @@ import app.chesstier.training.LessonRun
 import app.chesstier.training.LessonStep
 import app.chesstier.training.PositionDrill
 import app.chesstier.ui.ChessBoardView
+import app.chesstier.ui.PromotionFlow
+import app.chesstier.ui.PromotionPicker
+import app.chesstier.ui.PromotionRequest
+import androidx.compose.foundation.layout.Box
+import app.chesstier.game.PlayerColor
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.kit.ButtonKind
@@ -74,7 +79,7 @@ fun LessonScreen(facade: TrainingFacade, opponentId: String, lessonId: String, o
                 opponentName = opponent.name,
                 step = step,
                 drill = drill,
-                onMove = { from, to -> drill = drill.attempt(from, to) },
+                onMove = { from, to, promotion -> drill = drill.attempt(from, to, promotion) },
                 onNext = {
                     if (!advancing) {
                         advancing = true
@@ -93,13 +98,23 @@ fun LessonDrillContent(
     opponentName: String,
     step: LessonStep.Drill,
     drill: PositionDrill,
-    onMove: (String, String) -> Unit,
+    onMove: (String, String, Char?) -> Unit,
     onNext: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = ChessTier.colors
-    val interaction = remember(drill) { BoardInteraction(drill::canPick, drill::targetsFrom, onMove) }
+    val promotion = remember(drill) { PromotionFlow() }
+    val interaction = remember(drill) {
+        BoardInteraction(drill::canPick, drill::targetsFrom) { from, to ->
+            val choices = drill.promotionChoices(from, to)
+            if (choices.isEmpty()) {
+                onMove(from, to, null)
+            } else {
+                promotion.begin(PromotionRequest(from, to, choices, white = drill.userColor == PlayerColor.WHITE))
+            }
+        }
+    }
     Column(modifier.fillMaxSize()) {
         TopBar(opponentName, onBack)
         Column(
@@ -117,15 +132,25 @@ fun LessonDrillContent(
                 style = ChessTier.type.speech.copy(fontSize = 26.sp, lineHeight = 32.sp),
                 color = colors.ink,
             )
-            ChessBoardView(
-                placement = drill.placement,
-                userColor = drill.userColor,
-                orientation = null,
-                highlight = null,
-                hintArrow = drill.hint,
-                interaction = interaction,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            Box(Modifier.fillMaxWidth()) {
+                ChessBoardView(
+                    placement = drill.placement,
+                    userColor = drill.userColor,
+                    orientation = null,
+                    highlight = null,
+                    hintArrow = drill.hint,
+                    interaction = interaction,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                promotion.pending?.let { request ->
+                    PromotionPicker(
+                        request,
+                        onPick = { piece -> promotion.pick(piece)?.let { onMove(it.from, it.to, it.promotion) } },
+                        onCancel = promotion::cancel,
+                        modifier = Modifier.matchParentSize(),
+                    )
+                }
+            }
             Feedback(drill)
         }
         if (drill.solved) {

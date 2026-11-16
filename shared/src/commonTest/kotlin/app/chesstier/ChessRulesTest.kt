@@ -82,6 +82,17 @@ class ChessRulesTest {
         assertEquals("4Q3/8/8/8/8/8/8/k6K", g.placement)
     }
 
+    @Test fun underPromotionIsOfferedAppliedAndWrittenInSan() {
+        val fen = "7k/4P3/8/8/8/8/8/4K3 w - - 0 1"
+        assertEquals(setOf('q', 'r', 'b', 'n'), ChessGame.fromFen(fen).promotionChoices("e7", "e8").toSet())
+        assertEquals(emptyList(), ChessGame.fromFen(fen).promotionChoices("e1", "e2"))
+        val g = ChessGame.fromFen(fen)
+        assertEquals("e8=N", g.san(Move("e7", "e8", 'n')))
+        assertEquals("e7e8n", Move("e7", "e8", 'n').uci())
+        assertTrue(g.applyMove(Move("e7", "e8", 'n')))
+        assertEquals("4N2k/8/8/8/8/8/8/4K3", g.placement)
+    }
+
     @Test fun sanNotation() {
         val g = ChessGame()
         assertEquals("e4", g.san(Move("e2", "e4")))

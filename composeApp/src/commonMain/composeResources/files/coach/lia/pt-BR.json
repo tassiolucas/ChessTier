@@ -970,20 +970,20 @@
     "EXPLAIN_WHY": {
       "REPLY_CAPTURE": [
         "Isso deixa {reply} pegar {target} em {target_casa}.",
-        "Agora {reply} leva {target} em {target_casa}.",
-        "Olha só: {reply} captura {target} em {target_casa}.",
+        "Agora {reply} leva {target} em {target_casa}. Antes de jogar, confira o que fica sem defesa.",
+        "Olha só: {reply} captura {target} em {target_casa}. Peça sem defesa vira alvo.",
         "@funny Obrigad{g:a|o} pelo presente: {reply} leva {target} em {target_casa}.",
         "Com esse lance, {nome}, {reply} pode levar {target} em {target_casa}."
       ],
       "REPLY_CHECKMATE": [
         "Isso permite que {reply} dê mate em {reply_casa}.",
-        "Agora {reply} vai a {reply_casa} e é xeque-mate.",
+        "Agora {reply} vai a {reply_casa} e é xeque-mate. O rei vem primeiro, sempre.",
         "Olha o perigo: {reply} em {reply_casa} dá mate.",
         "@stern Cuidado, {nome}: {reply} em {reply_casa} acaba o jogo."
       ],
       "REPLY_FORK": [
         "Esse lance deixa {reply} ir a {reply_casa} e atacar duas peças.",
-        "Agora {reply} vai para {reply_casa} e faz um [[garfo]].",
+        "Agora {reply} vai para {reply_casa} e faz um [[garfo]], que ataca duas peças de uma vez.",
         "Olha o [[garfo]]: {reply} em {reply_casa} ataca duas peças suas.",
         "@funny Olha o garfo, {nome}: {reply} vai a {reply_casa} e ataca duas peças."
       ],
@@ -992,11 +992,11 @@
         "Tinha coisa melhor: {best} para {best_casa}, que {reason}.",
         "Eu preferia {best} para {best_casa}, que {reason}.",
         "@warm Calma, {nome}. Aqui {best} para {best_casa} {reason}.",
-        "Compare: {best} para {best_casa} {reason}; o seu lance não."
+        "Compare: {best} para {best_casa} {reason}. O seu lance não fazia isso."
       ],
       "PLAYER_ONE": [
         "Esse lance {why}.",
-        "Gostei: ele {why}.",
+        "Gostei. Ele {why}.",
         "Bom lance, {nome}: ele {why}.",
         "@warm Isso é xadrez com ideia: o lance {why}."
       ],
@@ -1016,10 +1016,10 @@
         "Veja só, {nome}: o lance dele {why}."
       ],
       "_": [
-        "Esse lance dá ao adversário uma resposta forte.",
-        "Tinha uma ideia melhor nessa posição, {nome}.",
+        "Esse lance deixa o adversário jogar bem. Antes de mover, confira o que ele pode fazer.",
+        "Tinha um lance melhor aqui, {nome}. Olhe as ameaças do adversário antes de jogar.",
         "Isso abre uma brecha para eu aproveitar.",
-        "Olha a resposta do adversário: ela pune esse lance."
+        "Olhe a resposta do adversário. Ela pune esse lance."
       ]
     },
     "TIER_UP": {

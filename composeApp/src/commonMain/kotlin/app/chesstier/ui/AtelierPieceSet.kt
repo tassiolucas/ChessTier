@@ -39,7 +39,7 @@ class AtelierPieceSet(private val images: Map<Char, ImageBitmap>) : PieceSet {
 /** Pieces of [art]; [PieceArtSet.GENERIC] (floors whose art is pending) uses the vector classic set. */
 @Composable
 fun rememberPieceSet(art: PieceArtSet): PieceSet {
-    val images = when (art) {
+    val images = commonPieceImages(art) ?: when (art) {
         PieceArtSet.GENERIC -> emptyMap()
         PieceArtSet.SARAH -> pieceImages(
             'P' to imageResource(Res.drawable.pieces_sarah_wp), 'N' to imageResource(Res.drawable.pieces_sarah_wn), 'B' to imageResource(Res.drawable.pieces_sarah_wb), 'R' to imageResource(Res.drawable.pieces_sarah_wr), 'Q' to imageResource(Res.drawable.pieces_sarah_wq), 'K' to imageResource(Res.drawable.pieces_sarah_wk),
@@ -65,6 +65,7 @@ fun rememberPieceSet(art: PieceArtSet): PieceSet {
             'P' to imageResource(Res.drawable.pieces_igor_wp), 'N' to imageResource(Res.drawable.pieces_igor_wn), 'B' to imageResource(Res.drawable.pieces_igor_wb), 'R' to imageResource(Res.drawable.pieces_igor_wr), 'Q' to imageResource(Res.drawable.pieces_igor_wq), 'K' to imageResource(Res.drawable.pieces_igor_wk),
             'p' to imageResource(Res.drawable.pieces_igor_bp), 'n' to imageResource(Res.drawable.pieces_igor_bn), 'b' to imageResource(Res.drawable.pieces_igor_bb), 'r' to imageResource(Res.drawable.pieces_igor_br), 'q' to imageResource(Res.drawable.pieces_igor_bq), 'k' to imageResource(Res.drawable.pieces_igor_bk),
         )
+        else -> emptyMap()
     }
     return remember(art, images) {
         if (images.isEmpty()) InkPieceSet(paperOutline = Color(0x00000000)) else AtelierPieceSet(images)

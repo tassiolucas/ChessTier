@@ -41,11 +41,7 @@ import app.chesstier.resources.badge_back_to_map
 import app.chesstier.resources.badge_delivered_by_lead
 import app.chesstier.resources.badge_elo_label
 import app.chesstier.resources.badge_elo_value
-import app.chesstier.resources.badge_farewell_generic
-import app.chesstier.resources.badge_farewell_last
-import app.chesstier.resources.badge_farewell_sarah
 import app.chesstier.resources.badge_plate
-import app.chesstier.resources.badge_sara_pata
 import app.chesstier.resources.badge_title_generic
 import app.chesstier.resources.badge_title_sarah
 import app.chesstier.resources.badge_unlocked_label
@@ -69,7 +65,7 @@ private const val ENTRY_DAMPING = 0.45f
 private const val ENTRY_STIFFNESS = 220f
 private const val ENTRY_START_SCALE = 0.4f
 
-/** Board 2h: floor conquered. Stateless; [onContinue] leads to the Map. */
+/** Board 2h: floor conquered. Stateless; [onContinue] leads to the Aulas tab. */
 @Composable
 fun BadgeEarnedScreen(state: BadgeEarnedUiState, onContinue: () -> Unit, modifier: Modifier = Modifier) {
     val colors = ChessTier.colors
@@ -104,11 +100,7 @@ fun BadgeEarnedScreen(state: BadgeEarnedUiState, onContinue: () -> Unit, modifie
         val next = state.next
         val nextName = next?.let { texts.opponentName(it.opponentId) }
         SpeechBubble(
-            text = when {
-                next == null -> stringResource(Res.string.badge_farewell_last)
-                state.opponentId == "sarah" -> stringResource(Res.string.badge_farewell_sarah)
-                else -> stringResource(Res.string.badge_farewell_generic, nextName.orEmpty())
-            },
+            text = texts.farewell(state.opponentId, nextName),
             hasMore = false,
             tailSide = TailSide.Start,
         )
@@ -160,7 +152,7 @@ private fun signed(delta: Int): String = if (delta >= 0) "+$delta" else "$delta"
 
 /**
  * Large insignia: enters with a slight bounce, casting the only flat shadow of the app.
- * The Pata art is still the round WIP medal, so its shadow is round; placeholders are diamonds.
+ * The real art is a round medal, so its shadow is round; placeholders are diamonds.
  */
 @Composable
 private fun EarnedInsignia(opponentId: String) {
@@ -170,7 +162,8 @@ private fun EarnedInsignia(opponentId: String) {
         progress.animateTo(1f, spring(dampingRatio = ENTRY_DAMPING, stiffness = ENTRY_STIFFNESS))
     }
     val shadowAlpha = ((progress.value - ENTRY_START_SCALE) / (1f - ENTRY_START_SCALE)).coerceIn(0f, 1f)
-    val hasArt = opponentId == "sarah"
+    val art = InsigniaImages.reward(opponentId)
+    val hasArt = art != null
     val width = if (hasArt) ART_SIZE else BADGE_HEIGHT
     Box(Modifier.size(width + SHADOW_OFFSET, BADGE_HEIGHT + SHADOW_OFFSET).scale(progress.value)) {
         Canvas(Modifier.size(width, BADGE_HEIGHT)) {
@@ -186,8 +179,8 @@ private fun EarnedInsignia(opponentId: String) {
                 drawPath(diamond, colors.ink, alpha = shadowAlpha)
             }
         }
-        if (hasArt) {
-            Image(painterResource(Res.drawable.badge_sara_pata), contentDescription = null, modifier = Modifier.size(ART_SIZE).align(Alignment.Center))
+        if (art != null) {
+            Image(painterResource(art), contentDescription = null, modifier = Modifier.size(ART_SIZE).align(Alignment.Center))
         } else {
             // Placeholder until the art of the other insignias lands (content issue).
             Badge(BadgeState.Earned(colors.accent), size = BADGE_HEIGHT)

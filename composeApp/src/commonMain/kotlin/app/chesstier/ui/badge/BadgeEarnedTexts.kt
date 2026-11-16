@@ -25,7 +25,11 @@ import app.chesstier.resources.insignia_roberto_name
 import app.chesstier.resources.insignia_sarah_name
 import app.chesstier.resources.insignia_thiele_name
 import app.chesstier.resources.insignia_vitor_name
+import app.chesstier.resources.badge_farewell_generic
+import app.chesstier.resources.badge_farewell_last
+import app.chesstier.resources.badge_farewell_sarah
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** String resources of the insignia screen per opponent id (the domain carries only ids). */
 internal object BadgeEarnedTexts {
@@ -62,6 +66,14 @@ internal object BadgeEarnedTexts {
     fun insigniaName(opponentId: String): StringResource = getValue(insigniaNames, opponentId)
 
     fun goTo(opponentId: String): StringResource = getValue(goTo, opponentId)
+
+    /** The tutor's goodbye line; [nextName] is the next floor's tutor, null after the last floor. */
+    @androidx.compose.runtime.Composable
+    fun farewell(opponentId: String, nextName: String?): String = when {
+        nextName == null -> stringResource(Res.string.badge_farewell_last)
+        opponentId == "sarah" -> stringResource(Res.string.badge_farewell_sarah)
+        else -> stringResource(Res.string.badge_farewell_generic, nextName)
+    }
 
     fun opponentName(opponentId: String): String = checkNotNull(Roster.byId(opponentId)) { "unknown opponent $opponentId" }.name
 

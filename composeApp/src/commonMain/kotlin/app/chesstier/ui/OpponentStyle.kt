@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import app.chesstier.journey.Opponent
+import app.chesstier.journey.OpponentBoard
 import app.chesstier.journey.OpponentBoards
 import app.chesstier.journey.Roster
 
@@ -16,8 +17,12 @@ val LocalOpponent = staticCompositionLocalOf<Opponent> { Roster.all.first() }
  * Must be called inside the app theme, whose ink colors the board frame.
  */
 @Composable
-fun rememberOpponentStyle(opponent: Opponent, night: Boolean = isSystemInDarkTheme()): ChessStyle {
-    val board = OpponentBoards.forOpponent(opponent)
+fun rememberOpponentStyle(opponent: Opponent, night: Boolean = isSystemInDarkTheme()): ChessStyle =
+    rememberBoardStyle(OpponentBoards.forOpponent(opponent), night)
+
+/** Style for any [board]: the opponent's own or a common set chosen in Options. */
+@Composable
+fun rememberBoardStyle(board: OpponentBoard, night: Boolean = isSystemInDarkTheme()): ChessStyle {
     val pieces = rememberPieceSet(board.pieces)
     val ink = ChessTier.colors.ink
     return remember(board, night, ink, pieces) { ChessStyles.forOpponent(board, night, ink, pieces) }

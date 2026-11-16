@@ -33,3 +33,16 @@
 9. Medir pela mediana por tipo de sessão.
 10. Regressivo completo (com telas) a cada lote de ~20 tarefas, ajustado pela complexidade.
 11. PR que depende do Tássio traz a seção "Aprovação do Tássio (validação manual)" com checkbox próprio; o gestor só mergeia com ela marcada.
+
+## Caminhos local e nuvem (SpaceCloud)
+
+- **Workspace dos agentes**: `/work/ChessTier` dentro de `chesstier-devbox-1..4`. Toolchain igual à do runner: JDK 21, Android SDK 35, Xvfb em `:99`.
+- **Runners self-hosted**: label `chesstier`, 4 runners (`runs-on` via `vars.CI_RUNNER`, ver `CLAUDE.md`).
+- **Cache remoto do Gradle**: `$GRADLE_REMOTE_CACHE_URL`. Leitura para todos; escrita só no job da `main` com o environment `gradle-cache-writer`.
+- **Artefatos de cada run**: gravados no disco do runner em `$CI_ARTIFACTS_DIR` (no host: `/mnt/cache/appdata/chesstier-runner*/artifacts/`), porque a cota de artefatos do GitHub está cheia (#199).
+- Operação detalhada fica no servidor (`fabrica/infra/devbox/EXECUTION.md` e `fabrica/infra/runners/EXECUTION.md`).
+
+## APK de debug até o aparelho
+
+Hoje: o job `apk` de cada run grava o APK em `$CI_ARTIFACTS_DIR/apk-<run>-<sha8>/` no runner. O Tássio pega pelo share/SSH do SpaceCloud e instala no aparelho.
+Opções para automatizar (decisão do Tássio, ver #110): share Samba do appdata dos runners em somente leitura, ou `adb install` pela VPN a partir de um devbox.

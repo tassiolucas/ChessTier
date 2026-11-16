@@ -10,6 +10,7 @@ import app.chesstier.data.SessionRepository
 import app.chesstier.engine.ChessEngine
 import app.chesstier.engine.EngineAnalysis
 import app.chesstier.engine.EngineSettings
+import app.chesstier.game.ClockPolicy
 import app.chesstier.game.GameClock
 import app.chesstier.game.GameEvent
 import app.chesstier.game.GameLoop
@@ -115,6 +116,29 @@ class GameClockTest {
     }
 
     @Test
+    fun untimedClockCountsUpAndNeverFlags() {
+        val c = GameClock(null, time).also { it.start(white) }
+        time.now += 4_000
+        assertEquals(4_000, c.remainingMs(white))
+        assertEquals(0, c.remainingMs(black))
+        time.now += 100_000_000
+        assertNull(c.flagged())
+        c.switch()
+        time.now += 1_000
+        assertEquals(100_004_000, c.remainingMs(white))
+        assertEquals(1_000, c.remainingMs(black))
+    }
+
+    @Test
+    fun floorsOneToThreeAreUntimedAndHigherFloorsAreTimed() {
+        assertNull(ClockPolicy.timeControlFor(1))
+        assertNull(ClockPolicy.timeControlFor(3))
+        assertEquals(TimeControl.DEFAULT, ClockPolicy.timeControlFor(4))
+        assertEquals(TimeControl.DEFAULT, ClockPolicy.timeControlFor(12))
+        assertEquals(TimeControl.DEFAULT, ClockPolicy.timeControlFor(null))
+    }
+
+    @Test
     fun invalidTimeControlIsRejected() {
         assertFailsWith<IllegalArgumentException> { TimeControl(0) }
         assertFailsWith<IllegalArgumentException> { TimeControl(1_000, -1) }
@@ -139,7 +163,7 @@ class GameLoopClockTest {
     private fun TestScope.newLoop(
         board: SimulatedChessnutBoard,
         engine: ChessEngine,
-        control: TimeControl = TimeControl.DEFAULT,
+        control: TimeControl? = TimeControl.DEFAULT,
     ) = GameLoop(
         board, engine, PlayerColor.WHITE,
         settleMs = settle, ambiguityGraceMs = 2_000,
@@ -206,6 +230,19 @@ class GameLoopClockTest {
     }
 
     @Test
+    fun untimedGameShowsRisingTimeAndNeverLosesOnTime() = runTest {
+        val board = SimulatedChessnutBoard()
+        val loop = newLoop(board, QuietEngine(), null)
+        loop.start()
+        time.now += 3_600_000
+        assertFalse(loop.checkFlag())
+        assertEquals(3_600_000, loop.remainingMs(PlayerColor.WHITE))
+        assertNull(loop.result)
+        play(board, "e2" to "", "e4" to "P")
+        assertEquals(1, loop.snapshot().movesUci.size)
+    }
+
+    @Test
     fun moveAfterFlagIsRejected() = runTest {
         val board = SimulatedChessnutBoard()
         val loop = newLoop(board, QuietEngine(), TimeControl(10_000))
@@ -241,6 +278,16 @@ class GameLoopClockTest {
 }
 
 class SessionClockPersistenceTest {
+    @Test
+    fun opponentIdRoundTripsAndOldJsonHasNone() {
+        val store = InMemoryKeyValueStore()
+        val repo = SessionRepository(store)
+        repo.save(ActiveGameSession(movesUci = listOf("e2e4"), opponentId = "x"))
+        assertEquals("x", repo.load()!!.opponentId)
+        store.putString(SessionRepository.KEY, """{"version":1,"movesUci":["e2e4"],"userColor":"WHITE"}""")
+        assertNull(repo.load()!!.opponentId)
+    }
+
     @Test
     fun oldSavedJsonWithoutClockLoads() {
         val store = InMemoryKeyValueStore()

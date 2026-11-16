@@ -4,6 +4,8 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
@@ -28,6 +30,9 @@ class AndroidSpeechEngine(context: Context) : SpeechEngine {
         .setUsage(AudioAttributes.USAGE_MEDIA)
         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
         .build()
+
+    private val handler = Handler(Looper.getMainLooper())
+    private val abandonRunnable = Runnable { abandonFocus() }
 
     private val lock = Any()
     private var tts: TextToSpeech? = null
@@ -144,11 +149,13 @@ class AndroidSpeechEngine(context: Context) : SpeechEngine {
             currentId = null
             currentDone.also { currentDone = null }
         }
-        abandonFocus()
+        // Mantém o foco entre falas em sequência: só devolve se nada novo vier logo em seguida.
+        handler.postDelayed(abandonRunnable, FOCUS_HOLD_MS)
         done?.invoke()
     }
 
     private fun requestFocus() {
+        handler.removeCallbacks(abandonRunnable)
         synchronized(lock) {
             if (focusRequest != null) return
             val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
@@ -161,9 +168,15 @@ class AndroidSpeechEngine(context: Context) : SpeechEngine {
     }
 
     private fun abandonFocus() {
+        handler.removeCallbacks(abandonRunnable)
         synchronized(lock) {
             focusRequest?.let { audioManager.abandonAudioFocusRequest(it) }
             focusRequest = null
         }
+    }
+
+    private companion object {
+        /** Tempo que o foco de áudio fica retido depois de uma fala, para a música não subir entre falas seguidas. */
+        const val FOCUS_HOLD_MS = 1_500L
     }
 }

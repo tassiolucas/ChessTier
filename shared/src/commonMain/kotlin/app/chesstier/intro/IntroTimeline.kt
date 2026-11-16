@@ -44,8 +44,8 @@ data class IntroState(
 data class IntroTimeline(val rematch: Boolean = false) {
     val durationMs: Long get() = DURATION_MS
 
-    fun stateAt(elapsedMs: Long, skipped: Boolean = false): IntroState {
-        if (rematch || skipped || elapsedMs >= DURATION_MS) return IntroState.Final
+    fun stateAt(elapsedMs: Long): IntroState {
+        if (rematch || elapsedMs >= DURATION_MS) return IntroState.Final
         val t = elapsedMs.coerceAtLeast(0)
         return IntroState(
             scene = span(t, IntroMarker.SceneEnters.atMs, SCENE_MS),
