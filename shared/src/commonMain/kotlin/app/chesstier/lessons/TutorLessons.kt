@@ -6,7 +6,7 @@ import app.chesstier.journey.Roster
 /** Difficulty dots of a stop in the design: 1 easy, 2 medium, 3 hard. */
 enum class LessonLevel { EASY, MEDIUM, HARD }
 
-/** Puzzle subjects of floor 1. [concept] is the bank theme; null while the bank has no such theme (any puzzle is drawn). */
+/** Puzzle subjects of floors 1-5. [concept] is the bank theme; null while the bank has no such theme (any puzzle is drawn). */
 enum class LessonTheme(val concept: Concept?, val lichess: Set<String> = emptySet()) {
     PIECE_LINES(null),
     KNIGHT_MOVES(null),
@@ -67,6 +67,26 @@ enum class LessonTheme(val concept: Concept?, val lichess: Set<String> = emptySe
     /** Floor 12 top of the bank: the band has few rows per theme, so the hardest stop draws from all of them. */
     HARDEST(null, setOf("zugzwang", "rookEndgame", "deflection", "quietMove", "interference")),
     INTERFERENCE_AND_DEFLECTION(null, setOf("interference", "deflection")),
+    // Floor 3 (Carol)
+    DISCOVERED_ATTACK(null, setOf("discoveredAttack")),
+    DOUBLE_CHECK(null, setOf("doubleCheck")),
+    SMOTHERED_MATE(null, setOf("smotheredMate")),
+    ANASTASIA_ARABIAN_MATE(null, setOf("anastasiaMate", "arabianMate")),
+    OPENING_TRAPS(null, setOf("opening")),
+    // Floor 4 (Roberto)
+    ATTRACTION(null, setOf("attraction")),
+    OVERLOADED_PIECE(null, setOf("deflection")),
+    HOOK_BODEN_MATE(null, setOf("hookMate", "bodenMate")),
+    OPPOSITION(null, setOf("pawnEndgame", "zugzwang")),
+    KEY_SQUARES(null, setOf("pawnEndgame")),
+    MATE_IN_THREE(null, setOf("mateIn3")),
+    // Floor 5 (Lygia)
+    X_RAY(null, setOf("xRayAttack")),
+    CLEARANCE(null, setOf("clearance")),
+    // floor-05.tsv has no pawnEndgame puzzle in the band: the closest rows are the advanced-pawn ones.
+    DISTANT_OPPOSITION(null, setOf("pawnEndgame", "advancedPawn")),
+    MORPHY_OPERA_MATE(null, setOf("morphysMate", "operaMate")),
+    DOUBLE_BISHOP_MATE(null, setOf("doubleBishopMate")),
 }
 
 sealed interface LessonFormat {
@@ -353,8 +373,89 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
                 full(15, "O ensaio da prova", LessonLevel.HARD),
             ),
         )
+        /**
+         * Carol (floor 3, Elo 800–1000): titles, kinds and Lichess themes of the curriculum. Puzzles come from floor-03.tsv plus the
+         * built floor-03-built.tsv (exposed king: the bank has none in the band); short-game positions are plain legal setups.
+         */
+        val CAROL: TutorLessons = TutorLessons(
+            "carol", "Laboratório das Cores", "Carol",
+            listOf(
+                puzzles(1, "Ataque descoberto", LessonLevel.EASY, LessonTheme.DISCOVERED_ATTACK, 10),
+                puzzles(2, "Xeque duplo", LessonLevel.EASY, LessonTheme.DOUBLE_CHECK, 10),
+                puzzles(3, "Tire o defensor", LessonLevel.EASY, LessonTheme.CAPTURING_DEFENDER, 10),
+                puzzles(4, "Peça presa", LessonLevel.EASY, LessonTheme.TRAPPED_PIECE, 10),
+                // Only 7 smothered mates sit inside the band, hence 6.
+                puzzles(5, "Mate sufocado", LessonLevel.EASY, LessonTheme.SMOTHERED_MATE, 6),
+                puzzles(6, "Mate de Anastasia e mate árabe", LessonLevel.MEDIUM, LessonTheme.ANASTASIA_ARABIAN_MATE, 10),
+                puzzles(7, "Rei exposto", LessonLevel.MEDIUM, LessonTheme.EXPOSED_KING, 8),
+                puzzles(8, "Armadilhas da abertura", LessonLevel.MEDIUM, LessonTheme.OPENING_TRAPS, 10),
+                // King and pawn against king: the king walks in front of the pawn.
+                short(9, "Rei e peão contra rei", LessonLevel.MEDIUM, "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1"),
+                // Quiet middlegame, both kings castled: look for the forced mate.
+                short(10, "Mate em 3", LessonLevel.MEDIUM, "r1bq1rk1/ppp2ppp/2n2n2/3p4/1b1P4/2NBPN2/PPQ2PPP/R1B2RK1 w - - 0 1"),
+                // Every white piece still at home: develop first, attack later.
+                short(11, "Desenvolva antes de atacar", LessonLevel.HARD, "r1bqkb1r/pppp1ppp/2n2n2/4p3/4P3/3P1N2/PPP2PPP/RNBQKB1R w KQkq - 0 4"),
+                // A bishop up for a pawn: no hurry, trade and win.
+                short(12, "Converta a peça a mais", LessonLevel.HARD, "r2q1rk1/pp3ppp/2n2n2/3p4/3P4/2N1PN2/PPQ2PPP/R1B1K2R w KQ - 0 1"),
+                full(13, "Abertura Escocesa", LessonLevel.HARD),
+                full(14, "Defesa Escandinava", LessonLevel.HARD),
+                full(15, "Defesa Philidor", LessonLevel.HARD),
+            ),
+        )
 
-        private val withLessons = listOf(SARAH, RAFFI, VITOR, KAMILA, LAURA, THIELE, IGOR, RAPHAEL, FABIANO).associateBy { it.tutorId }
+        /** Roberto (floor 4, Elo 1000–1200): puzzles come from floor-04.tsv; short-game positions are plain legal setups. */
+        val ROBERTO: TutorLessons = TutorLessons(
+            "roberto", "Ginásio do Último Round", "Roberto",
+            listOf(
+                puzzles(1, "Desvie o defensor", LessonLevel.EASY, LessonTheme.DEFLECTION, 10),
+                puzzles(2, "Atraia o rei para a armadilha", LessonLevel.EASY, LessonTheme.ATTRACTION, 10),
+                puzzles(3, "Peça sobrecarregada", LessonLevel.EASY, LessonTheme.OVERLOADED_PIECE, 10),
+                puzzles(4, "Mate do gancho e mate de Boden", LessonLevel.EASY, LessonTheme.HOOK_BODEN_MATE, 10),
+                puzzles(5, "Oposição", LessonLevel.EASY, LessonTheme.OPPOSITION, 10),
+                puzzles(6, "Casas-chave", LessonLevel.MEDIUM, LessonTheme.KEY_SQUARES, 10),
+                puzzles(7, "Ataque ao rei que rocou pequeno", LessonLevel.MEDIUM, LessonTheme.KINGSIDE_ATTACK, 10),
+                puzzles(8, "Mate em 3", LessonLevel.MEDIUM, LessonTheme.MATE_IN_THREE, 10),
+                // The d-file is open for both: take it and invade.
+                short(9, "Torre na coluna aberta", LessonLevel.MEDIUM, "r2r2k1/pp3ppp/2n2n2/8/8/2N1BN2/PP3PPP/R2R2K1 w - - 0 1"),
+                // Rook to the seventh rank, where the pawns are.
+                short(10, "Torre na sétima fileira", LessonLevel.MEDIUM, "r5k1/pp3ppp/8/8/8/8/PP3PPP/3R2K1 w - - 0 1"),
+                // King and pawn against king: use the opposition to promote.
+                short(11, "Ganhe o final de peões", LessonLevel.HARD, "8/8/3k4/8/3PK3/8/8/8 w - - 0 1"),
+                // Queen against a lone knight: separate and capture.
+                short(12, "Dama contra peça menor", LessonLevel.HARD, "8/8/4k3/8/6n1/8/3Q4/4K3 w - - 0 1"),
+                full(13, "Defesa Francesa", LessonLevel.HARD),
+                full(14, "Defesa Caro-Kann", LessonLevel.HARD),
+                full(15, "Ganhe a coluna e invada", LessonLevel.HARD),
+            ),
+        )
+
+        /** Lygia (floor 5, Elo 1200–1400): puzzles come from floor-05.tsv; short-game positions are plain legal setups. */
+        val LYGIA: TutorLessons = TutorLessons(
+            "lygia", "Estádio da Colina", "Lygia",
+            listOf(
+                puzzles(1, "O lance intermediário", LessonLevel.EASY, LessonTheme.INTERMEZZO, 10),
+                puzzles(2, "Ataque em raio X", LessonLevel.EASY, LessonTheme.X_RAY, 10),
+                puzzles(3, "Abra caminho", LessonLevel.EASY, LessonTheme.CLEARANCE, 10),
+                puzzles(4, "Corte a defesa", LessonLevel.EASY, LessonTheme.INTERFERENCE, 10),
+                puzzles(5, "Peão passado que decide", LessonLevel.EASY, LessonTheme.ADVANCED_PAWN, 10),
+                puzzles(6, "Oposição a distância", LessonLevel.MEDIUM, LessonTheme.DISTANT_OPPOSITION, 10),
+                puzzles(7, "Mate de Morphy e mate da Ópera", LessonLevel.MEDIUM, LessonTheme.MORPHY_OPERA_MATE, 10),
+                puzzles(8, "Mate de dois bispos", LessonLevel.MEDIUM, LessonTheme.DOUBLE_BISHOP_MATE, 10),
+                // Black has an isolated d-pawn: block it and surround it.
+                short(9, "Peão isolado: ataque e bloqueie", LessonLevel.MEDIUM, "r1bq1rk1/pp2bppp/2n2n2/3p4/3P4/2N1BN2/PP2BPPP/R2Q1RK1 w - - 0 1"),
+                // Bishop against bishop with pawns on the colour of the bad one.
+                short(10, "Bispo bom, bispo ruim", LessonLevel.MEDIUM, "8/1p3k2/p1p1p3/2P1P3/P2P4/1B3K2/8/5b2 w - - 0 1"),
+                // The a-pawn is far from the kings: use it to pull the king away.
+                short(11, "Peão passado de fora", LessonLevel.HARD, "8/5pk1/6p1/4K3/8/8/P4PP1/8 w - - 0 1"),
+                // Can the knight hold the two pawns alone?
+                short(12, "Cavalo ou bispo contra peões", LessonLevel.HARD, "8/6pp/4k3/8/8/4N3/6PP/6K1 w - - 0 1"),
+                full(13, "Gambito da Dama Recusado", LessonLevel.HARD),
+                full(14, "Ruy Lopez (Espanhola)", LessonLevel.HARD),
+                full(15, "Partida com plano", LessonLevel.HARD),
+            ),
+        )
+
+        private val withLessons = listOf(SARAH, RAFFI, CAROL, ROBERTO, LYGIA, VITOR, KAMILA, LAURA, THIELE, IGOR, RAPHAEL, FABIANO).associateBy { it.tutorId }
 
         /** Every tutor of the elevator; only the ones in [withLessons] have lessons so far. */
         val all: List<TutorLessons> = Roster.all.map { tutor ->

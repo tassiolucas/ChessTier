@@ -9,7 +9,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Floor 2 (#290): Raffi stays locked until Sarah's exam is won; the next floor has no content yet. */
+/** Floor 2 (#290): Raffi stays locked until Sarah's exam is won; floors 3-5 follow the same rule (Floors345AccessTest). */
 class TutorAccessTest {
     private val raffiDone = LessonsProgress().with("raffi", LessonProgress(completed = 15))
     private val sarahDone = LessonsProgress().with("sarah", LessonProgress(completed = 15))
@@ -22,11 +22,11 @@ class TutorAccessTest {
         assertTrue(TutorAccess.canEnter(sarahWon().journey, "raffi"))
     }
 
-    @Test fun releasedFloorWithoutContentStaysClosed() {
+    @Test fun releasedFloorOpensOnceItHasContent() {
         val raffiWon = TutorExam.finish(sarahWon().journey, raffiDone, "raffi", 1.0, 900)!!
         val third = Roster.forFloor(3)!!
         assertEquals(FloorProgress.Unlocked, raffiWon.journey.floor(3))
-        assertFalse(TutorAccess.canEnter(raffiWon.journey, third.id))
+        assertTrue(TutorAccess.canEnter(raffiWon.journey, third.id))
     }
 
     @Test fun raffiExamPaysEloOnceInHisBandAndOpensFloor3() {
