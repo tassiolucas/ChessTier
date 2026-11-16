@@ -11,8 +11,16 @@ data class Collectible(val opponentId: String, val insigniaId: String, val floor
     val earned: Boolean get() = state == CollectibleState.Earned
 }
 
-/** Every insignia of the journey in floor order, flagged by what the player has won. */
+/** Every insignia of the journey in floor order: won, the floor being played (the first not won), or locked. */
 fun collectibles(journey: JourneyProgress): List<Collectible> {
     val won = journey.insignias.map { it.id }.toSet()
-    return Roster.all.map { Collectible(it.id, it.insignia.id, it.floor, if (it.insignia.id in won) CollectibleState.Earned else CollectibleState.Locked) }
+    val current = journey.currentFloor
+    return Roster.all.map {
+        val state = when {
+            it.insignia.id in won -> CollectibleState.Earned
+            it.floor == current -> CollectibleState.InPlay
+            else -> CollectibleState.Locked
+        }
+        Collectible(it.id, it.insignia.id, it.floor, state)
+    }
 }
