@@ -1,5 +1,7 @@
 package app.chesstier.dev
 
+import app.chesstier.badge.Collectible
+import app.chesstier.badge.CollectibleState
 import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.JourneyProgress
 import app.chesstier.lessons.TutorLessons
@@ -46,9 +48,13 @@ fun LessonProgress.released(devMode: Boolean): LessonProgress = if (devMode) Les
 /** Release state of the journey as the app shows it: with [devMode] every floor and opponent is open. A view only. */
 fun JourneyProgress.released(devMode: Boolean): JourneyProgress = if (devMode) allUnlocked() else this
 
+/** Colecionáveis as the tab shows them: with [devMode] every insignia counts as earned. A view only; nothing is saved. */
+fun List<Collectible>.released(devMode: Boolean): List<Collectible> =
+    if (devMode) map { it.copy(state = CollectibleState.Earned) } else this
+
 /** Every floor before the last counts as won, the last one is open: all opponents can be played. */
-private fun JourneyProgress.allUnlocked(): JourneyProgress = JourneyProgress(
-    floors.mapIndexed { i, f ->
+private fun JourneyProgress.allUnlocked(): JourneyProgress = copy(
+    floors = floors.mapIndexed { i, f ->
         when {
             i < floors.lastIndex -> FloorProgress.Won
             f == FloorProgress.Locked -> FloorProgress.Unlocked

@@ -29,7 +29,7 @@ class Floors345AccessTest {
         assertTrue(rating > 800)
     }
 
-    @Test fun wonFloorFiveOpensFloorSixWhichHasLessonsSinceTheMerge() {
+    @Test fun wonFloorFiveOpensFloorSixAndItsLessons() {
         var journey = JourneyProgress()
         ids.forEach { journey = assertNotNull(TutorExam.finish(journey, done, it, 1.0, 900)).journey }
         assertEquals(FloorProgress.Unlocked, journey.floor(6))

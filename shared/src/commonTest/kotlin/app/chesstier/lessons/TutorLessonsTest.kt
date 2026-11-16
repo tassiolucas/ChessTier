@@ -169,11 +169,6 @@ class TutorsRosterTest {
     fun twelveTutorsAllHaveLessons() {
         assertEquals(12, TutorLessons.all.size)
         assertEquals(app.chesstier.journey.Roster.all.map { it.id }, TutorLessons.all.map { it.tutorId })
-        assertEquals(TutorLessons.STOPS, TutorLessons.all.first().lessons.size)
-        assertEquals(TutorLessons.STOPS, TutorLessons.all[1].lessons.size)
-        val withLessons = (1..12).toSet()
-        TutorLessons.all.forEachIndexed { i, t ->
-            assertEquals((i + 1) in withLessons, t.lessons.isNotEmpty(), "floor ${i + 1}")
-        }
+        assertTrue(TutorLessons.all.all { it.lessons.size == TutorLessons.STOPS })
     }
 }
