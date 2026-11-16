@@ -48,4 +48,37 @@ class MiddlegameCatalogTest {
             assertTrue(it.topic != null, "${it.id}: a structure lesson names its topic")
         }
     }
+
+    @Test
+    fun outpostLessonsHaveASquareNoEnemyPawnCanAttack() {
+        val outposts = lessons.filter { it.outpost != null }
+        assertTrue(outposts.isNotEmpty(), "at least one outpost lesson")
+        outposts.forEach { l ->
+            val sq = l.outpost!!
+            val file = sq[0] - 'a'
+            val rank = sq[1] - '1'
+            val white = l.fen.split(" ")[1] == "w"
+            val board = Array(8) { CharArray(8) { ' ' } } // [rank][file]
+            l.fen.split(" ")[0].split("/").forEachIndexed { i, row ->
+                var f = 0
+                for (c in row) if (c.isDigit()) f += c - '0' else board[7 - i][f++] = c
+            }
+            val enemyPawn = if (white) 'p' else 'P'
+            val ownPawn = if (white) 'P' else 'p'
+            // An enemy pawn can attack the square now or later only from an adjacent file, on a rank "ahead" of it
+            // (enemy pawns only advance toward their promotion rank). Captures by pawns two files away are not modelled.
+            for (f in listOf(file - 1, file + 1).filter { it in 0..7 }) {
+                for (r in 0..7) {
+                    val ahead = if (white) r > rank else r < rank
+                    assertFalse(ahead && board[r][f] == enemyPawn, "${l.id}: enemy pawn on ${'a' + f}${r + 1} can attack $sq")
+                }
+            }
+            // The square must be supported by an own pawn from an adjacent file, one rank behind.
+            val behind = if (white) rank - 1 else rank + 1
+            assertTrue(
+                listOf(file - 1, file + 1).any { it in 0..7 && behind in 0..7 && board[behind][it] == ownPawn },
+                "${l.id}: $sq is not supported by an own pawn",
+            )
+        }
+    }
 }

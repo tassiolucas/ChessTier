@@ -36,4 +36,6 @@ class MiddlegameLesson(
     val fen: String,
     val correctOption: Int,
     val topic: PawnStructureTopic? = null,
+    /** For outpost lessons: the square (e.g. "d5") the side to move wants to occupy; it must be out of reach of enemy pawns. */
+    val outpost: String? = null,
 )
