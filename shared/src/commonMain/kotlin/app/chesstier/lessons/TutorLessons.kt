@@ -82,8 +82,34 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
             ),
         )
 
-        /** Raffi (floor 2): skeleton, lessons come next. */
-        val RAFFI: TutorLessons = TutorLessons("raffi", "Praia dos Mil Passos", "Raffi", emptyList())
+        /**
+         * Raffi (floor 2, Elo 400–800): titles, kinds and Lichess themes of the curriculum. Puzzles come from floor-02.tsv
+         * plus the built floor-02-built.tsv (ladder mate, en passant); the short-game positions are plain legal setups.
+         */
+        val RAFFI: TutorLessons = TutorLessons(
+            "raffi", "Praia dos Mil Passos", "Raffi",
+            listOf(
+                puzzles(1, "O garfo do cavalo", LessonLevel.EASY, LessonTheme.FORK, 10),
+                puzzles(2, "A cravada", LessonLevel.EASY, LessonTheme.PIN, 10),
+                puzzles(3, "O espeto", LessonLevel.EASY, LessonTheme.SKEWER, 10),
+                puzzles(4, "O ponto fraco f7", LessonLevel.EASY, LessonTheme.WEAK_F7, 10),
+                puzzles(5, "Mate em 2", LessonLevel.EASY, LessonTheme.MATE_IN_TWO, 10),
+                puzzles(6, "Mate da escadinha", LessonLevel.MEDIUM, LessonTheme.LADDER_MATE, 6),
+                puzzles(7, "Captura en passant", LessonLevel.MEDIUM, LessonTheme.EN_PASSANT, 6),
+                puzzles(8, "Mate do corredor em 2", LessonLevel.MEDIUM, LessonTheme.BACK_RANK_MATE_IN_TWO, 10),
+                // Rook and king against king, kings apart: cut the ranks.
+                short(9, "Mate com torre e rei", LessonLevel.MEDIUM, "8/8/8/8/4k3/8/8/R3K3 w - - 0 1"),
+                // Pawn race: the black king is too far from the b-pawn, count the square.
+                short(10, "O peão corre: regra do quadrado", LessonLevel.MEDIUM, "8/8/7k/8/1P6/8/8/K7 w - - 0 1"),
+                // Quiet middlegame with queens on: look for the double attack.
+                short(11, "Ataque duplo com a dama", LessonLevel.HARD, "r3k2r/ppp2ppp/2n1bn2/3q4/3P4/2N1BN2/PPP1QPPP/R3K2R w KQkq - 0 1"),
+                // A piece up (knight): trade down and simplify.
+                short(12, "Com vantagem, troque peças", LessonLevel.HARD, "r2q1rk1/ppp2ppp/2n1b3/3pp3/3P4/2N1PN2/PPPQBPPP/R3K2R w KQ - 0 1"),
+                full(13, "Abertura Italiana", LessonLevel.HARD),
+                full(14, "Não caia no mate do pastor", LessonLevel.HARD),
+                full(15, "Jogo do peão da dama", LessonLevel.HARD),
+            ),
+        )
 
         private val withLessons = listOf(SARAH, RAFFI).associateBy { it.tutorId }
 
