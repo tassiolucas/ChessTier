@@ -7,7 +7,7 @@ import app.chesstier.journey.Roster
 enum class LessonLevel { EASY, MEDIUM, HARD }
 
 /** Puzzle subjects of floor 1. [concept] is the bank theme; null while the bank has no such theme (any puzzle is drawn). */
-enum class LessonTheme(val concept: Concept?) {
+enum class LessonTheme(val concept: Concept?, val lichess: Set<String> = emptySet()) {
     PIECE_LINES(null),
     KNIGHT_MOVES(null),
     LOOSE_PIECE(Concept.CAPTURES_HANGING),
@@ -16,6 +16,14 @@ enum class LessonTheme(val concept: Concept?) {
     MATE_IN_ONE(Concept.CHECKMATE),
     BACK_RANK_MATE(Concept.CHECKMATE),
     PROMOTION(null),
+    FORK(null, setOf("fork")),
+    PIN(null, setOf("pin")),
+    SKEWER(null, setOf("skewer")),
+    WEAK_F7(null, setOf("attackingF2F7")),
+    MATE_IN_TWO(null, setOf("mateIn2")),
+    LADDER_MATE(null, setOf("ladderMate")),
+    EN_PASSANT(null, setOf("enPassant")),
+    BACK_RANK_MATE_IN_TWO(null, setOf("backRankMate")),
 }
 
 sealed interface LessonFormat {
@@ -74,9 +82,14 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
             ),
         )
 
-        /** Every tutor of the elevator; only Sarah has lessons so far. */
+        /** Raffi (floor 2): skeleton, lessons come next. */
+        val RAFFI: TutorLessons = TutorLessons("raffi", "Praia dos Mil Passos", "Raffi", emptyList())
+
+        private val withLessons = listOf(SARAH, RAFFI).associateBy { it.tutorId }
+
+        /** Every tutor of the elevator; only the ones in [withLessons] have lessons so far. */
         val all: List<TutorLessons> = Roster.all.map { tutor ->
-            if (tutor.id == SARAH.tutorId) SARAH else TutorLessons(tutor.id, "", tutor.name, emptyList())
+            withLessons[tutor.id] ?: TutorLessons(tutor.id, "", tutor.name, emptyList())
         }
     }
 }
