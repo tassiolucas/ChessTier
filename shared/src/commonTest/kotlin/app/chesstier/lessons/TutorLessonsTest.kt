@@ -166,11 +166,14 @@ class TutorLessonsTest {
 
 class TutorsRosterTest {
     @Test
-    fun twelveTutorsAndOnlySarahAndRaffiHaveLessons() {
+    fun twelveTutorsAndOnlyFloorsOneTwoAndNineToTwelveHaveLessons() {
         assertEquals(12, TutorLessons.all.size)
         assertEquals(app.chesstier.journey.Roster.all.map { it.id }, TutorLessons.all.map { it.tutorId })
         assertEquals(TutorLessons.STOPS, TutorLessons.all.first().lessons.size)
         assertEquals(TutorLessons.STOPS, TutorLessons.all[1].lessons.size)
-        assertEquals(listOf("sarah", "raffi", "vitor", "kamila", "laura"), TutorLessons.all.filter { it.lessons.isNotEmpty() }.map { it.tutorId })
+        val withLessons = setOf(1, 2, 6, 7, 8, 9, 10, 11, 12)
+        TutorLessons.all.forEachIndexed { i, t ->
+            assertEquals((i + 1) in withLessons, t.lessons.isNotEmpty(), "floor ${i + 1}")
+        }
     }
 }

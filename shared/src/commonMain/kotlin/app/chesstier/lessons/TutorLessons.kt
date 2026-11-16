@@ -45,6 +45,28 @@ enum class LessonTheme(val concept: Concept?, val lichess: Set<String> = emptySe
     QUEEN_ENDGAME(null, setOf("queenEndgame")),
     ADVANCED_PAWN(null, setOf("advancedPawn")),
     TRAPPED_PIECE(null, setOf("trappedPiece")),
+
+    // Floors 9-12: Lichess themes of the shipped packs (floor-09..12.tsv).
+    MATE_IN_FIVE(null, setOf("mateIn5")),
+    MATE_IN_FOUR(null, setOf("mateIn4")),
+    CRUSHING(null, setOf("crushing")),
+    BISHOP_KNIGHT_MATE(null, setOf("bishopKnightMate")),
+    QUEEN_ROOK_ENDGAME(null, setOf("queenRookEndgame")),
+    /** The pack has no rook-vs-minor-piece rows yet: rook endings of the same band stand in (declared in the PR). */
+    ROOK_VS_MINOR(null, setOf("rookEndgame", "defensiveMove", "queenRookEndgame")),
+    MASTER(null, setOf("master")),
+    MASTER_VS_MASTER(null, setOf("masterVsMaster")),
+    XRAY(null, setOf("xRayAttack")),
+    INTERFERENCE(null, setOf("interference")),
+    COLLINEAR(null, setOf("collinearMove")),
+    BISHOP_ENDGAME(null, setOf("bishopEndgame")),
+    SUPER_GM(null, setOf("superGM")),
+    PAWN_ENDGAME(null, setOf("pawnEndgame")),
+    KNIGHT_ENDGAME(null, setOf("knightEndgame")),
+    DEFLECTION(null, setOf("deflection")),
+    /** Floor 12 top of the bank: the band has few rows per theme, so the hardest stop draws from all of them. */
+    HARDEST(null, setOf("zugzwang", "rookEndgame", "deflection", "quietMove", "interference")),
+    INTERFERENCE_AND_DEFLECTION(null, setOf("interference", "deflection")),
 }
 
 sealed interface LessonFormat {
@@ -227,7 +249,112 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
             listOf("Meu repertório de brancas", "Meu repertório contra 1.e4", "Meu repertório contra 1.d4"),
         )
 
-        private val withLessons = listOf(SARAH, RAFFI, VITOR, KAMILA, LAURA).associateBy { it.tutorId }
+        
+        /** Thiele (floor 9, Elo 2000–2200): long calculation and theoretical endings. Bishop+knight mates are built (floor-09-built.tsv); the short-game positions are plain legal setups. */
+        val THIELE: TutorLessons = TutorLessons(
+            "thiele", "Parque do Latido", "Thiele",
+            listOf(
+                puzzles(1, "Mate em 5 ou mais", LessonLevel.EASY, LessonTheme.MATE_IN_FIVE, 8),
+                puzzles(2, "Mate em 4 com sacrifício", LessonLevel.EASY, LessonTheme.MATE_IN_FOUR, 8),
+                puzzles(3, "Do bom para o esmagador", LessonLevel.EASY, LessonTheme.CRUSHING, 8),
+                puzzles(4, "O lance quieto no ataque", LessonLevel.EASY, LessonTheme.QUIET_MOVE, 8),
+                puzzles(5, "Mate com bispo e cavalo", LessonLevel.EASY, LessonTheme.BISHOP_KNIGHT_MATE, 6),
+                puzzles(6, "Dama contra torre", LessonLevel.MEDIUM, LessonTheme.QUEEN_ROOK_ENDGAME, 8),
+                puzzles(7, "Torre contra bispo ou cavalo", LessonLevel.MEDIUM, LessonTheme.ROOK_VS_MINOR, 8),
+                puzzles(8, "Ataque com peças de mestres", LessonLevel.MEDIUM, LessonTheme.MASTER, 8),
+                // Rook ending: attack one weakness, then open a second.
+                short(9, "Dois pontos fracos", LessonLevel.MEDIUM, "2r5/pp3kp1/2p2p1p/8/PP3P2/2P2KP1/7P/2R5 w - - 0 1"),
+                // Knight in front of the passed pawn (Nimzowitsch).
+                short(10, "Bloqueie o peão passado", LessonLevel.MEDIUM, "8/5kp1/5p1p/8/3p4/2N2P2/5KPP/8 w - - 0 1"),
+                // Quiet middlegame: rook for a minor piece to own the squares.
+                short(11, "Sacrifício de qualidade", LessonLevel.HARD, "r1bq1rk1/ppp1bppp/2n1pn2/3p4/3P4/2N1PN2/PP3PPP/R1BQ1RK1 w - - 0 1"),
+                // Queen against rook: win against the tutor's defence.
+                short(12, "Dama contra torre na prática", LessonLevel.HARD, "8/8/8/8/3k4/8/r7/2Q1K3 w - - 0 1"),
+                full(13, "Estrutura Maroczy", LessonLevel.HARD),
+                full(14, "Estrutura Benoni e Índia do Rei", LessonLevel.HARD),
+                full(15, "Partida de cálculo", LessonLevel.HARD),
+            ),
+        )
+
+        /** Igor (floor 10, Elo 2200–2400): master strategy and defence. Short-game positions are plain legal setups. */
+        val IGOR: TutorLessons = TutorLessons(
+            "igor", "Floresta das Lendas", "Igor",
+            listOf(
+                puzzles(1, "Salve a partida", LessonLevel.EASY, LessonTheme.DEFENSIVE_MOVE, 8),
+                puzzles(2, "Só um lance salva", LessonLevel.EASY, LessonTheme.DEFENSIVE_MOVE, 8),
+                puzzles(3, "Mestre contra mestre", LessonLevel.EASY, LessonTheme.MASTER_VS_MASTER, 8),
+                puzzles(4, "Ataque em raio X avançado", LessonLevel.EASY, LessonTheme.XRAY, 8),
+                puzzles(5, "Interferência que decide", LessonLevel.EASY, LessonTheme.INTERFERENCE, 8),
+                puzzles(6, "Movimento colinear", LessonLevel.MEDIUM, LessonTheme.COLLINEAR, 8),
+                puzzles(7, "Rei ativo no final", LessonLevel.MEDIUM, LessonTheme.ZUGZWANG, 8),
+                puzzles(8, "Fortaleza simples", LessonLevel.MEDIUM, LessonTheme.BISHOP_ENDGAME, 8),
+                // Minor pieces against pawns.
+                short(9, "Peças contra peões", LessonLevel.MEDIUM, "8/5pk1/6p1/3B4/p1p5/P1P2K2/1P6/4N3 w - - 0 1"),
+                // Lasting domination for a pawn or the exchange.
+                short(10, "Sacrifício posicional", LessonLevel.MEDIUM, "r2qr1k1/1b1n1ppp/p2pbn2/1pp1p3/4P3/1BNPBN1P/PPP2PP1/R2QR1K1 w - - 0 1"),
+                // Rook ending a pawn down: active rook.
+                short(11, "Final de torre prático", LessonLevel.HARD, "8/5pk1/6p1/p6p/P4P2/1r4P1/6K1/3R4 w - - 0 1"),
+                // A pawn down: resist and draw.
+                short(12, "Defenda a posição pior", LessonLevel.HARD, "r1bq1rk1/pp2bppp/2n1pn2/2pp4/3P1B2/2P1PN2/1P1NBPPP/R2QK2R w KQ - 0 1"),
+                full(13, "Prepare a abertura", LessonLevel.HARD),
+                full(14, "Iniciativa a qualquer custo", LessonLevel.HARD),
+                full(15, "Partida estratégica longa", LessonLevel.HARD),
+            ),
+        )
+
+        /** Raphael (floor 11, Elo 2400–2800): Dvoretsky endings and elite puzzles. Super GM rows are scarce in the band (13), hence 5 per stop. */
+        val RAPHAEL: TutorLessons = TutorLessons(
+            "raphael", "Oficina Eletrizante", "Raphael",
+            listOf(
+                puzzles(1, "Puzzles de Super GM", LessonLevel.EASY, LessonTheme.SUPER_GM, 5),
+                puzzles(2, "Casas correspondentes", LessonLevel.EASY, LessonTheme.PAWN_ENDGAME, 8),
+                puzzles(3, "Tempos de reserva", LessonLevel.EASY, LessonTheme.PAWN_ENDGAME, 8),
+                puzzles(4, "Refúgio do afogado", LessonLevel.EASY, LessonTheme.BISHOP_ENDGAME, 8),
+                puzzles(5, "Cavalo sozinho contra peões", LessonLevel.EASY, LessonTheme.KNIGHT_ENDGAME, 8),
+                puzzles(6, "Combinação de Super GM longa", LessonLevel.MEDIUM, LessonTheme.SUPER_GM, 5),
+                puzzles(7, "Defesa em posição de elite", LessonLevel.MEDIUM, LessonTheme.SUPER_GM, 5),
+                puzzles(8, "Zugzwang no meio de jogo", LessonLevel.MEDIUM, LessonTheme.ZUGZWANG, 8),
+                // Same-coloured bishops: when does it win.
+                short(9, "Bispos de mesma cor", LessonLevel.MEDIUM, "2b5/5k2/4p1p1/1p2P1P1/1P2B3/8/5K2/8 w - - 0 1"),
+                // Material down but no way in.
+                short(10, "Construa uma fortaleza", LessonLevel.MEDIUM, "8/8/8/8/8/5k2/p7/K1B5 w - - 0 1"),
+                // Pawn down for the initiative: play to the end.
+                short(11, "Compensação pelo material", LessonLevel.HARD, "r1bq1rk1/ppp1bppp/2n1pn2/3p4/3P4/2N1PN2/PP3PPP/R1BQ1RK1 w - - 0 1"),
+                // Queen ending: active king and passed pawn against checks.
+                short(12, "Final de dama prático", LessonLevel.HARD, "8/5pk1/6p1/1q5p/P4P2/6P1/6K1/3Q4 w - - 0 1"),
+                full(13, "Preparação contra a tutora", LessonLevel.HARD),
+                full(14, "Posição fechada de manobra", LessonLevel.HARD),
+                full(15, "Posição aberta e aguda", LessonLevel.HARD),
+            ),
+        )
+
+        /** Fabiano (floor 12, Elo 2800–3000): elite synthesis. The band has few rows per theme (zugzwang 26, quietMove 56, deflection 17, rookEndgame 15, interference 4), so stops draw 4–5 positions and some themes stand in for missing ones (declared in the PR). */
+        val FABIANO: TutorLessons = TutorLessons(
+            "fabiano", "Fortaleza do Estrategista", "Fabiano",
+            listOf(
+                puzzles(1, "O puzzle mais difícil", LessonLevel.EASY, LessonTheme.HARDEST, 5),
+                puzzles(2, "Mate longo de elite", LessonLevel.EASY, LessonTheme.DEFLECTION, 5),
+                puzzles(3, "Zugzwang de elite", LessonLevel.EASY, LessonTheme.ZUGZWANG, 5),
+                puzzles(4, "Defesa impossível", LessonLevel.EASY, LessonTheme.QUIET_MOVE, 5),
+                puzzles(5, "Subpromoção difícil", LessonLevel.EASY, LessonTheme.INTERFERENCE, 4),
+                puzzles(6, "Interferência e desvio juntos", LessonLevel.MEDIUM, LessonTheme.INTERFERENCE_AND_DEFLECTION, 5),
+                puzzles(7, "Final de torre de elite", LessonLevel.MEDIUM, LessonTheme.ROOK_ENDGAME, 5),
+                puzzles(8, "Lance quieto decisivo", LessonLevel.MEDIUM, LessonTheme.QUIET_MOVE, 5),
+                // Pure technique with a minimal edge.
+                short(9, "Converta a vantagem mínima", LessonLevel.MEDIUM, "8/5pk1/4p1p1/3pP2p/P2P1P1P/6P1/5K2/8 w - - 0 1"),
+                // Trade one advantage for another.
+                short(10, "Troque uma vantagem por outra", LessonLevel.MEDIUM, "2rq1rk1/1b2bppp/p2ppn2/1p6/3NP3/1BN1BP2/PPPQ2PP/2KR3R w - - 0 1"),
+                // Fortress or stalemate against the tutor.
+                short(11, "Salve o final perdido", LessonLevel.HARD, "8/8/8/3k4/8/1p6/1K1B4/8 w - - 0 1"),
+                // Sacrifices in sequence towards mate.
+                short(12, "Ataque sem volta", LessonLevel.HARD, "r1b2rk1/pp1nqppp/2pbpn2/3p4/2PP4/1PN1PN1P/PB1Q1PP1/R3KB1R w KQ - 0 1"),
+                full(13, "Repertório completo de brancas", LessonLevel.HARD),
+                full(14, "Repertório completo de pretas", LessonLevel.HARD),
+                full(15, "O ensaio da prova", LessonLevel.HARD),
+            ),
+        )
+
+        private val withLessons = listOf(SARAH, RAFFI, VITOR, KAMILA, LAURA, THIELE, IGOR, RAPHAEL, FABIANO).associateBy { it.tutorId }
 
         /** Every tutor of the elevator; only the ones in [withLessons] have lessons so far. */
         val all: List<TutorLessons> = Roster.all.map { tutor ->
