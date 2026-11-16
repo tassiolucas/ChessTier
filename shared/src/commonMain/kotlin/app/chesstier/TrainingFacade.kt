@@ -57,6 +57,7 @@ import app.chesstier.data.ProgressRepository
 import app.chesstier.data.ActiveGameSession
 import app.chesstier.data.SessionRepository
 import app.chesstier.engine.ChessEngine
+import app.chesstier.engine.WeakeningEngine
 import app.chesstier.engine.EngineAnalysis
 import app.chesstier.engine.EngineKind
 import app.chesstier.engine.FallbackHumanEngine
@@ -114,7 +115,7 @@ data class MoveHighlight(
 
 class TrainingFacade(
     private val board: ChessnutBoard,
-    private val engine: ChessEngine = FallbackHumanEngine(),
+    engine: ChessEngine = FallbackHumanEngine(),
     private val coach: CoachProvider = LessonCoach(),
     private val progress: ProgressRepository = InMemoryProgressRepository(),
     private val sessions: SessionRepository = SessionRepository(),
@@ -142,6 +143,9 @@ class TrainingFacade(
     /** Heavy tutor assets downloaded on demand (#311); the default never downloads, so videos are skipped. */
     val assets: app.chesstier.assets.AssetStore = app.chesstier.assets.NoAssetStore,
 ) {
+    /** Opponent engine; wrapped so floors below Stockfish's own range can add random moves. */
+    private val engine: ChessEngine = WeakeningEngine(engine)
+
     /** The player's chosen common board set. */
     val boardPreference = app.chesstier.journey.BoardPreference(boardStore)
     val academyStore = app.chesstier.academy.AcademyStore(boardStore)
