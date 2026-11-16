@@ -12,8 +12,8 @@ import kotlin.test.assertTrue
 
 /** The floor packs packaged as app resources (what the device really reads). */
 class LessonPackResourceTest {
-    @Test fun floorsOneAndTwoLoadFromResources() = runBlocking {
-        for (floor in 1..2) {
+    @Test fun allTwelveFloorsLoadFromResources() = runBlocking {
+        for (floor in 1..12) {
             val pack = assertNotNull(withContext(Dispatchers.Default) { readLessonPack(floor) })
             assertEquals(floor, pack.floor)
             assertTrue(pack.positions.isNotEmpty())
@@ -21,6 +21,6 @@ class LessonPackResourceTest {
     }
 
     @Test fun aFloorWithoutPackIsNull() = runBlocking {
-        assertNull(withContext(Dispatchers.Default) { readLessonPack(12) })
+        assertNull(withContext(Dispatchers.Default) { readLessonPack(13) })
     }
 }
