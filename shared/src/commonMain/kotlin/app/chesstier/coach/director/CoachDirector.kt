@@ -147,7 +147,24 @@ class CoachDirector(
         return remember(UtteranceSpec(if (resumed) Intent.RESUME else Intent.START, tone = Tone.WARM, priority = 40))
     }
 
-    fun onTakeback(remainingPlies: Int): UtteranceSpec =
+    /**
+     * Voltar lance (#202): as janelas de fala são medidas em ply, então o que foi dito num lance desfeito
+     * (ply > [remainingPlies]) deixa de contar; sem isso o lance refeito no mesmo ply cairia na janela da fala desfeita.
+     */
+    fun onTakeback(remainingPlies: Int): UtteranceSpec {
+        lastConceptPly.values.removeAll { it > remainingPlies }
+        if (lastTeachPly > remainingPlies) lastTeachPly = -100
+        if (lastPhaseTipPly > remainingPlies) lastPhaseTipPly = -100
+        if (lastPlainCommentPly > remainingPlies) lastPlainCommentPly = -100
+        if (lastGenericPraisePly > remainingPlies) lastGenericPraisePly = -100
+        if (lastWhyPly > remainingPlies) {
+            lastWhyPly = -100
+            lastWhyKind = null
+        }
+        return takebackSpec()
+    }
+
+    private fun takebackSpec(): UtteranceSpec =
         remember(UtteranceSpec(Intent.TAKEBACK, tone = if (voice.warmth >= 0.5f) Tone.WARM else Tone.NEUTRAL, priority = 60))
 
     /** Conhecimento dominado ([title] = nome do conhecimento). */
