@@ -992,7 +992,10 @@ class TrainingFacade(
     private suspend fun settleChallenge(floor: Int?, score: Double?, ratingBeforeGame: Int) {
         if (floor == null) return
         if (score == null || _devMode.value) return
-        val resolution = app.chesstier.badge.resolveChallenge(_journey.value, floor, score, ratingBeforeGame) ?: return
+        // Exam day (15 lessons done) opens the challenge itself; floors without lessons keep the older open-challenge path.
+        val lessons = app.chesstier.lessons.LessonsProgress().with(SARAH_ID, _trail.value)
+        val resolution = app.chesstier.badge.resolveExam(_journey.value, lessons, floor, score, ratingBeforeGame)
+            ?: app.chesstier.badge.resolveChallenge(_journey.value, floor, score, ratingBeforeGame) ?: return
         progress.saveJourney(resolution.journey)
         progress.saveProfile(progress.getProfile().copy(estimatedRating = resolution.rating))
         setJourney(resolution.journey)
