@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import app.chesstier.ui.kit.NotationText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -85,9 +86,12 @@ fun levelsText(f: Ficha): String =
 private fun sideText(side: FichaSide): String =
     stringResource(if (side == FichaSide.WHITE) Res.string.academy_openings_side_white else Res.string.academy_openings_side_black)
 
+/** The "Como ler e escrever xadrez" card of the list: exercises [done] of [total]; [onOpen] opens the course. */
+class NotationCard(val done: Int, val total: Int, val onOpen: () -> Unit)
+
 /** Board 6c: search, side and level filters, "Princípios", ECO families that fold. */
 @Composable
-fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modifier = Modifier, initiallyOpen: String = "", initiallyHelpOpen: Boolean = false) {
+fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modifier = Modifier, initiallyOpen: String = "", initiallyHelpOpen: Boolean = false, notation: NotationCard? = null) {
     var query by rememberSaveable { mutableStateOf("") }
     var side by rememberSaveable { mutableStateOf(SideFilter.ALL) }
     var level by rememberSaveable { mutableStateOf(0) } // 0 = any level
@@ -138,6 +142,14 @@ fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modi
                     Res.string.academy_openings_principle_develop,
                     Res.string.academy_openings_principle_castle,
                 ).forEach { Text("• " + stringResource(it), style = MaterialTheme.typography.bodyMedium) }
+            }
+        }
+        notation?.let { n ->
+            InkBox(onClick = n.onOpen) {
+                Caption(stringResource(Res.string.academy_openings_start_here))
+                Text(stringResource(Res.string.academy_notation_card_title), style = MaterialTheme.typography.titleMedium.copy(color = c.ink))
+                Text(stringResource(Res.string.academy_notation_card_sub), style = MaterialTheme.typography.bodyMedium.copy(color = c.support))
+                Text(stringResource(Res.string.academy_notation_progress, n.done, n.total), style = MaterialTheme.typography.labelMedium.copy(color = c.ink))
             }
         }
         if (groups.isEmpty()) Text(stringResource(Res.string.academy_openings_empty), style = MaterialTheme.typography.bodyLarge.copy(color = c.support))
@@ -197,6 +209,13 @@ private fun FichaRow(f: Ficha, onClick: () -> Unit) {
     }
 }
 
+/** Ply (1-based, as the move bar counts) of the first move in [sans] written like [token] in Portuguese; null if it is not on the line. */
+internal fun plyOfMove(sans: List<String>, token: String): Int? {
+    fun bare(m: String) = m.trimEnd('+', '#')
+    val i = sans.indexOfFirst { bare(PortugueseNotation.fromSan(it)) == bare(token) }
+    return if (i < 0) null else i + 1
+}
+
 /** Board 6d: board on the line, move bar, why, plans, traps and the two actions. */
 @Composable
 fun FichaContent(
@@ -210,6 +229,7 @@ fun FichaContent(
 ) {
     var ply by rememberSaveable(ficha.id) { mutableStateOf(initialPly.coerceIn(0, replay.sans.size)) }
     val c = ChessTier.colors
+    val onMove: (String) -> Unit = { token -> plyOfMove(replay.sans, token)?.let { ply = it } }
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Caption("${ficha.eco} · ${sideText(ficha.side)} · ${levelsText(ficha)}".uppercase())
         Text(ficha.name, style = MaterialTheme.typography.headlineMedium)
@@ -220,26 +240,26 @@ fun FichaContent(
         MoveBar(replay.sans, ply, onPly = { ply = it })
         InkBox {
             Caption(stringResource(Res.string.academy_openings_why))
-            Text(ficha.why, style = MaterialTheme.typography.bodyLarge)
+            NotationText(ficha.why, style = MaterialTheme.typography.bodyLarge, onMove = onMove)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             InkBox(Modifier.weight(1f)) {
                 Caption(stringResource(Res.string.academy_openings_white_plans))
-                ficha.whitePlans.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                ficha.whitePlans.forEach { NotationText(it, onMove = onMove) }
             }
             InkBox(Modifier.weight(1f)) {
                 Caption(stringResource(Res.string.academy_openings_black_plans))
-                ficha.blackPlans.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                ficha.blackPlans.forEach { NotationText(it, onMove = onMove) }
             }
         }
         InkBox {
             Caption(stringResource(Res.string.academy_openings_structure))
-            Text(ficha.structure, style = MaterialTheme.typography.bodyMedium)
+            NotationText(ficha.structure, onMove = onMove)
         }
         if (ficha.variations.isNotEmpty()) LineList(stringResource(Res.string.academy_openings_variations), ficha.variations)
         if (ficha.traps.isNotEmpty()) LineList(stringResource(Res.string.academy_openings_traps), ficha.traps)
         else ficha.noTrapsNote?.let { note ->
-            InkBox { Caption(stringResource(Res.string.academy_openings_traps)); Text(note, style = MaterialTheme.typography.bodyMedium) }
+            InkBox { Caption(stringResource(Res.string.academy_openings_traps)); NotationText(note, onMove = onMove) }
         }
         if (dueToday) Text(stringResource(Res.string.academy_openings_due), style = MaterialTheme.typography.labelMedium.copy(color = c.accent))
         PaperButton(stringResource(Res.string.academy_openings_train), onClick = onTrain, primary = true, modifier = Modifier.fillMaxWidth())
@@ -253,7 +273,7 @@ private fun LineList(title: String, lines: List<FichaLine>) = InkBox {
     lines.forEach { l ->
         Text(l.name, style = MaterialTheme.typography.titleMedium.copy(color = ChessTier.colors.ink))
         Text(l.idea, style = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support))
-        Text(PortugueseNotation.fromSan(l.pgn), style = MaterialTheme.typography.bodySmall)
+        NotationText(PortugueseNotation.fromSan(l.pgn), style = MaterialTheme.typography.bodySmall)
     }
 }
 

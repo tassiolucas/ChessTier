@@ -72,7 +72,12 @@ import app.chesstier.resources.match_teach_always
 import app.chesstier.resources.match_teach_blunders
 import app.chesstier.resources.match_teach_never
 import app.chesstier.resources.match_bubble_idle
+import app.chesstier.game.OpponentPace
 import app.chesstier.resources.match_bubble_thinking
+import app.chesstier.resources.match_menu_pace
+import app.chesstier.resources.match_menu_pace_fast
+import app.chesstier.resources.match_menu_pace_normal
+import app.chesstier.resources.match_menu_pace_slow
 import app.chesstier.resources.match_menu_board_screen
 import app.chesstier.resources.match_menu_close
 import app.chesstier.resources.match_menu_connect
@@ -367,6 +372,12 @@ private fun NewGameButtons(onNewGame: (PlayerColor) -> Unit) {
     }
 }
 
+private fun OpponentPace.label() = when (this) {
+    OpponentPace.FAST -> Res.string.match_menu_pace_fast
+    OpponentPace.NORMAL -> Res.string.match_menu_pace_normal
+    OpponentPace.SLOW -> Res.string.match_menu_pace_slow
+}
+
 /** The "⋯" menu: everything that left the match screen (new game, hint, take back, Chessnut, voice, coach). */
 @Composable
 private fun GameMenu(
@@ -404,6 +415,17 @@ private fun GameMenu(
                     Modifier.weight(1f), enabled = inGame,
                 )
                 PaperButton(stringResource(Res.string.match_menu_board), { onDismiss(); onBoardPicker() }, Modifier.weight(1f))
+            }
+            var pace by remember { mutableStateOf(facade.opponentPace.selected) }
+            Text(stringResource(Res.string.match_menu_pace), style = MaterialTheme.typography.titleMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (option in OpponentPace.entries) {
+                    PaperButton(
+                        stringResource(option.label()),
+                        { facade.opponentPace.select(option); pace = option },
+                        Modifier.weight(1f), primary = pace == option,
+                    )
+                }
             }
             Text(
                 if (facade.simulatorOnly) stringResource(Res.string.match_menu_board_screen)

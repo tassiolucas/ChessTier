@@ -29,6 +29,8 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import app.chesstier.chess.NotationParser
+import app.chesstier.chess.NotationSpan
 import app.chesstier.coach.writer.ParsedSpeech
 import app.chesstier.coach.writer.TermSpan
 import app.chesstier.coach.writer.parseTermMarks
@@ -51,7 +53,7 @@ fun SpeechBubble(
     modifier: Modifier = Modifier,
     tailSide: TailSide = TailSide.Start,
     onTap: () -> Unit = {},
-) = SpeechBubble(AnnotatedString(text), hasMore, modifier, tailSide, onTap)
+) = SpeechBubble(rememberNotation(text), hasMore, modifier, tailSide, onTap)
 
 /** Same bubble with styled text (clickable glossary terms). */
 @Composable
@@ -92,6 +94,10 @@ fun SpeechBubble(
     }
 }
 
+/** Notation tokens of [plain] that are already typed after [revealed] characters; unfinished ones wait. */
+internal fun visibleNotationSpans(plain: String, revealed: Int): List<NotationSpan> =
+    NotationParser.parse(plain).filter { it.end <= revealed }
+
 /** The marked terms that are already (at least partly) typed after [revealed] characters, clipped to what is visible. */
 internal fun visibleTermSpans(parsed: ParsedSpeech, revealed: Int): List<TermSpan> =
     parsed.spans.filter { it.start < revealed }.map { it.copy(end = minOf(it.end, revealed)) }
@@ -125,8 +131,11 @@ fun TypingSpeechBubble(
         SpanStyle(color = ChessTier.colors.accent, textDecoration = TextDecoration.Underline, fontWeight = FontWeight.Medium),
     )
     val handler by rememberUpdatedState(onTermClick)
+    val notationStyle = notationSpanStyle()
     val text = buildAnnotatedString {
         append(state.visibleText)
+        // Notation is found on the whole page so a half-typed "Cf" is not styled and then restyled.
+        for (n in visibleNotationSpans(parsed[state.page].plain, state.revealedChars)) addStyle(notationStyle, n.start, n.end)
         for (span in visibleTermSpans(parsed[state.page], state.revealedChars)) {
             if (handler != null) {
                 addLink(LinkAnnotation.Clickable(span.term, linkStyle) { handler?.invoke(span.term) }, span.start, span.end)

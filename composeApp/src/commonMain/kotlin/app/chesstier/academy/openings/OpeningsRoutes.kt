@@ -67,7 +67,21 @@ private fun Loading(onBack: () -> Unit, message: Int) = FullScreenFrame(onBack) 
 @Composable
 fun OpeningsListRoute(onBack: () -> Unit, onOpen: (String) -> Unit) {
     val book = rememberFichaBook() ?: return Loading(onBack, 0)
-    FullScreenFrame(onBack) { OpeningsListContent(book, onOpen = { onOpen(it.id) }) }
+    val notation = app.chesstier.ui.academy.LocalNotationProgress.current
+    var inCourse by remember { mutableStateOf(false) }
+    var exercise by remember { mutableStateOf<app.chesstier.academy.notation.NotationExercise?>(null) }
+    var refresh by remember { mutableStateOf(0) }
+    FullScreenFrame(onBack = { if (exercise != null) exercise = null else if (inCourse) inCourse = false else onBack() }) {
+        val open = exercise
+        when {
+            notation != null && open != null -> app.chesstier.academy.notation.NotationExerciseScreen(open, onSolved = { notation.markDone(open.id); refresh++; exercise = null })
+            notation != null && inCourse -> { refresh.let { }; app.chesstier.academy.notation.NotationCourseScreen(notation, onOpen = { exercise = it }) }
+            else -> OpeningsListContent(
+                book, onOpen = { onOpen(it.id) },
+                notation = notation?.let { NotationCard(it.doneCount(), app.chesstier.academy.notation.NotationCourse.exercises.size) { inCourse = true } },
+            )
+        }
+    }
 }
 
 @Composable

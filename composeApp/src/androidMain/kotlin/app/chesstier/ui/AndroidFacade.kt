@@ -65,5 +65,6 @@ actual fun createDefaultFacade(): TrainingFacade {
         lessonPacks = ::readLessonPack,
         boardStore = SharedPreferencesStore(app),
         assets = androidAssetStore(app),
+        visualPause = true,
     )
 }
