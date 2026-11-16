@@ -50,11 +50,16 @@ fun tacticsLevelName(level: Int): String = when (level) {
 
 /** Short counter for a theme card ("3 resolvidos"); null while nothing is solved so the card keeps its layout. */
 @Composable
-fun tacticsSolvedText(solved: Int): String? = null
+fun tacticsSolvedText(solved: Int): String? = when {
+    solved <= 0 -> null
+    solved == 1 -> stringResource(Res.string.academy_tactics_solved_one, solved)
+    else -> stringResource(Res.string.academy_tactics_solved_many, solved)
+}
 
 /** Hub 6b Táticas card line: themes with at least one solved puzzle ("n de 36 temas"). */
 @Composable
-fun tacticsThemesStartedText(progress: app.chesstier.academy.tactics.ThemeProgress): String = ""
+fun tacticsThemesStartedText(progress: app.chesstier.academy.tactics.ThemeProgress): String =
+    stringResource(Res.string.academy_tactics_themes_started, progress.started, progress.total)
 
 /** Stateless 6e screen: the level card, the group filter, the theme grid and the Woodpecker card. */
 @Composable
@@ -62,6 +67,7 @@ fun TacticsHubContent(
     rating: Int,
     group: TacticsGroup,
     cycleLabel: String,
+    solvedByTheme: Map<String, Int> = emptyMap(),
     onGroup: (TacticsGroup) -> Unit,
     onDaily: () -> Unit,
     onTheme: (String) -> Unit,
@@ -99,7 +105,7 @@ fun TacticsHubContent(
         )
         TacticsCatalog.inGroup(group).chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                pair.forEach { ThemeCard(it, { onTheme(it.key) }, Modifier.weight(1f)) }
+                pair.forEach { ThemeCard(it, solvedByTheme[it.key] ?: 0, { onTheme(it.key) }, Modifier.weight(1f)) }
                 if (pair.size == 1) Box(Modifier.weight(1f))
             }
         }
@@ -144,7 +150,7 @@ private fun GroupFilter(selected: TacticsGroup, onSelect: (TacticsGroup) -> Unit
 }
 
 @Composable
-private fun ThemeCard(theme: TacticsTheme, onClick: () -> Unit, modifier: Modifier) {
+private fun ThemeCard(theme: TacticsTheme, solved: Int, onClick: () -> Unit, modifier: Modifier) {
     Frame(modifier.clickable(role = Role.Button, onClick = onClick)) {
         Column(Modifier.padding(12.dp).heightIn(min = 56.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(tacticsThemeText(theme.key, "name"), style = ChessTier.type.action.copy(color = ChessTier.colors.ink, fontSize = 15.sp))
@@ -162,6 +168,9 @@ private fun ThemeCard(theme: TacticsTheme, onClick: () -> Unit, modifier: Modifi
                         )
                     }
                 }
+            }
+            tacticsSolvedText(solved)?.let {
+                Text(it, style = ChessTier.type.plate.copy(color = ChessTier.colors.accent, fontSize = 11.sp))
             }
         }
     }
@@ -188,6 +197,7 @@ fun TacticsHubScreen(facade: app.chesstier.TrainingFacade, onPlay: (String) -> U
         rating = state.rating.rating.toInt(),
         group = group,
         cycleLabel = cycleLabel,
+        solvedByTheme = TacticsCatalog.themes.associate { it.key to state.solvedIn(it.key) },
         onGroup = { group = it },
         onDaily = { onPlay("daily") },
         onTheme = { onPlay("theme:$it") },
