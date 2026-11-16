@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.chess.BoardOrientation
@@ -99,6 +100,7 @@ fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modi
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Caption(stringResource(Res.string.academy_openings_crumb))
         Text(stringResource(Res.string.academy_openings_title), style = MaterialTheme.typography.headlineMedium.copy(color = c.ink))
+        EcoHelp(ecoHelp) { ecoHelp = !ecoHelp }
         val hint = stringResource(Res.string.academy_openings_search)
         InkBox {
             Box(Modifier.heightMin()) {
@@ -138,7 +140,6 @@ fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modi
                 ).forEach { Text("• " + stringResource(it), style = MaterialTheme.typography.bodyMedium) }
             }
         }
-        EcoHelp(ecoHelp) { ecoHelp = !ecoHelp }
         if (groups.isEmpty()) Text(stringResource(Res.string.academy_openings_empty), style = MaterialTheme.typography.bodyLarge.copy(color = c.support))
         groups.forEach { g ->
             val unfolded = filtering || g.family.eco in open
@@ -148,14 +149,15 @@ fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modi
                     .semantics { contentDescription = toggle }
                     .clickable(role = Role.Button) { open = if (g.family.eco in open) open.replace(g.family.eco, "") else open + g.family.eco },
             ) {
-                Box(Modifier.background(c.ink).defaultMinSize(minWidth = 48.dp).padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(stringResource(Res.string.academy_openings_eco_badge), style = MaterialTheme.typography.labelSmall.copy(color = c.bubble, letterSpacing = 1.2.sp))
-                        Text(g.family.eco, style = MaterialTheme.typography.headlineSmall.copy(color = c.bubble))
-                    }
-                }
                 Column(Modifier.weight(1f).padding(12.dp)) {
-                    Text(g.family.name, style = MaterialTheme.typography.titleMedium)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            stringResource(Res.string.academy_openings_eco_badge, g.family.eco),
+                            style = MaterialTheme.typography.labelSmall.copy(color = c.bubble, fontWeight = FontWeight.Bold, letterSpacing = 1.sp),
+                            modifier = Modifier.background(c.ink).padding(horizontal = 8.dp, vertical = 4.dp),
+                        )
+                        Text(g.family.name, style = MaterialTheme.typography.titleMedium)
+                    }
                     Text(g.family.summary, style = MaterialTheme.typography.bodySmall.copy(color = c.support))
                 }
             }
@@ -164,18 +166,20 @@ fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modi
     }
 }
 
-/** One-line hint above the families, with a "what is this?" toggle that unfolds the ECO explanation. */
+/** Help line under the title ("Agrupadas pelo código ECO…") with an underlined "o que é isso?" on the right that unfolds a short explanation. */
 @Composable
 private fun EcoHelp(open: Boolean, onToggle: () -> Unit) {
     val c = ChessTier.colors
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(stringResource(Res.string.academy_openings_eco_intro), style = MaterialTheme.typography.bodyMedium.copy(color = c.support))
-        Text(
-            stringResource(if (open) Res.string.academy_openings_eco_hide else Res.string.academy_openings_eco_what),
-            style = MaterialTheme.typography.labelLarge.copy(color = c.ink, fontWeight = FontWeight.Bold),
-            modifier = Modifier.clickable(role = Role.Button, onClick = onToggle).defaultMinSize(minHeight = 48.dp).padding(vertical = 12.dp),
-        )
-        if (open) InkBox { Text(stringResource(Res.string.academy_openings_eco_explain), style = MaterialTheme.typography.bodyMedium) }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(Res.string.academy_openings_eco_intro), style = MaterialTheme.typography.bodySmall.copy(color = c.support), modifier = Modifier.weight(1f))
+            Text(
+                stringResource(if (open) Res.string.academy_openings_eco_hide else Res.string.academy_openings_eco_what),
+                style = MaterialTheme.typography.labelLarge.copy(color = c.ink, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline),
+                modifier = Modifier.clickable(role = Role.Button, onClick = onToggle).defaultMinSize(minHeight = 48.dp).padding(vertical = 12.dp),
+            )
+        }
+        if (open) InkBox { Text(stringResource(Res.string.academy_openings_eco_explain), style = MaterialTheme.typography.bodySmall) }
     }
 }
 
