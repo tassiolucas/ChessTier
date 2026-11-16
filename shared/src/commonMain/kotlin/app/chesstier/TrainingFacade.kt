@@ -480,7 +480,7 @@ class TrainingFacade(
      */
     suspend fun startTrailPuzzle(stop: app.chesstier.lessons.Lesson, trail: app.chesstier.lessons.TutorLessons = app.chesstier.lessons.TutorLessons.SARAH): Boolean {
         val kind = stop.kind as? app.chesstier.lessons.LessonFormat.Puzzles ?: return false
-        if (!_devMode.value && progress.getLessonProgress(SARAH_ID).stateOf(trail, stop.number) == app.chesstier.lessons.LessonState.LOCKED) return false
+        if (!_devMode.value && (!canEnterTutor(trail.tutorId) || progress.getLessonProgress(trail.tutorId).stateOf(trail, stop.number) == app.chesstier.lessons.LessonState.LOCKED)) return false
         val concept = kind.theme.concept
         val started = if (concept != null) startPuzzle(concept) else startAnyPuzzle()
         if (started) trailPuzzle = trail to stop
@@ -504,11 +504,12 @@ class TrainingFacade(
     private suspend fun settleTrailPuzzle(open: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>) {
         if (_devMode.value) return
         val (trail, stop) = open
-        val real = progress.getLessonProgress(SARAH_ID)
+        if (!canEnterTutor(trail.tutorId)) return
+        val real = progress.getLessonProgress(trail.tutorId)
         if (real.currentStop(trail) != stop) return
         val next = real.solvePosition(trail) ?: return
-        progress.saveLessonProgress(SARAH_ID, next)
-        setTrail(next)
+        progress.saveLessonProgress(trail.tutorId, next)
+        setTrail(trail.tutorId, next)
     }
 
     /** Judges a move on the puzzle; null = no puzzle open. Solving it records rating and review right away. */
@@ -975,12 +976,16 @@ class TrainingFacade(
     private suspend fun settleTrailMatch(match: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>, score: Double?) {
         if (score != 1.0 || _devMode.value) return
         val (trail, stop) = match
-        val current = progress.getLessonProgress(SARAH_ID)
+        if (!canEnterTutor(trail.tutorId)) return
+        val current = progress.getLessonProgress(trail.tutorId)
         if (current.currentStop(trail) != stop) return
-        current.completeStop(trail)?.let { progress.saveLessonProgress(SARAH_ID, it); setTrail(it) }
+        current.completeStop(trail)?.let { progress.saveLessonProgress(trail.tutorId, it); setTrail(trail.tutorId, it) }
     }
 
     suspend fun trailProgress(): app.chesstier.lessons.LessonProgress = progress.getLessonProgress(SARAH_ID)
+
+    /** Floor released and lessons authored (the real journey, never the Dev Mode release). */
+    private fun canEnterTutor(tutorId: String) = app.chesstier.journey.TutorAccess.canEnter(_journey.value, tutorId)
 
     /** Challenge of the floor the player is on (Home shortcut). */
     fun beginCurrentChallenge() = beginChallenge(_journey.value.currentFloor)
@@ -993,7 +998,7 @@ class TrainingFacade(
         if (floor == null) return
         if (score == null || _devMode.value) return
         // Exam day (15 lessons done) opens the challenge itself; floors without lessons keep the older open-challenge path.
-        val lessons = app.chesstier.lessons.LessonsProgress().with(SARAH_ID, _trail.value)
+        val lessons = _lessons.value
         val resolution = app.chesstier.badge.resolveExam(_journey.value, lessons, floor, score, ratingBeforeGame)
             ?: app.chesstier.badge.resolveChallenge(_journey.value, floor, score, ratingBeforeGame) ?: return
         progress.saveJourney(resolution.journey)
@@ -1004,20 +1009,22 @@ class TrainingFacade(
     }
 
     /** Real trail progress, the only one ever saved. [trail] is what the app shows (the Dev Mode release when it is on). */
-    private val _trail = MutableStateFlow(app.chesstier.lessons.LessonProgress())
+    private val _lessons = MutableStateFlow(app.chesstier.lessons.LessonsProgress())
     private val _trailShown = MutableStateFlow(app.chesstier.lessons.LessonProgress())
+    private val _lessonsShown = MutableStateFlow(app.chesstier.lessons.LessonsProgress())
     val trail: StateFlow<app.chesstier.lessons.LessonProgress> = _trailShown
 
     /** Lesson progress of every tutor, as shown (Dev Mode releases everything). */
-    val tutorLessons: StateFlow<app.chesstier.lessons.LessonsProgress> = MutableStateFlow(app.chesstier.lessons.LessonsProgress())
+    val tutorLessons: StateFlow<app.chesstier.lessons.LessonsProgress> get() = _lessonsShown
 
     private fun setJourney(next: app.chesstier.journey.JourneyProgress) { _journey.value = next; publishRelease() }
 
-    private fun setTrail(next: app.chesstier.lessons.LessonProgress) { _trail.value = next; publishRelease() }
+    private fun setTrail(tutorId: String, next: app.chesstier.lessons.LessonProgress) { _lessons.value = _lessons.value.with(tutorId, next); publishRelease() }
 
     private fun publishRelease() {
         _journeyShown.value = _journey.value.released(_devMode.value)
-        _trailShown.value = _trail.value.released(_devMode.value)
+        _lessonsShown.value = app.chesstier.lessons.LessonsProgress(app.chesstier.lessons.TutorLessons.all.filter { it.lessons.isNotEmpty() }.associate { it.tutorId to _lessons.value.of(it.tutorId).released(_devMode.value) })
+        _trailShown.value = _lessonsShown.value.of(SARAH_ID)
     }
 
     private val _devMode = MutableStateFlow(false)
@@ -1398,7 +1405,7 @@ class TrainingFacade(
         newDirector()
         _recentGames.value = progress.recentGames(20)
         setJourney(progress.getJourney())
-        setTrail(progress.getLessonProgress(SARAH_ID))
+        app.chesstier.lessons.TutorLessons.all.filter { it.lessons.isNotEmpty() }.forEach { setTrail(it.tutorId, progress.getLessonProgress(it.tutorId)) }
         _lessonPositions.value = progress.getLessonPositions()
         _puzzleTraining.value = progress.getPuzzleTraining()
         puzzleBankLoader?.start()
