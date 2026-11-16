@@ -37,18 +37,66 @@ import app.chesstier.resources.academy_middlegame_imb_space_option1
 import app.chesstier.resources.academy_middlegame_imb_space_option2
 import app.chesstier.resources.academy_middlegame_imb_space_option3
 import app.chesstier.resources.academy_middlegame_imb_space_title
+import app.chesstier.resources.academy_middlegame_struct_benoni_explanation
+import app.chesstier.resources.academy_middlegame_struct_benoni_intro
+import app.chesstier.resources.academy_middlegame_struct_benoni_option1
+import app.chesstier.resources.academy_middlegame_struct_benoni_option2
+import app.chesstier.resources.academy_middlegame_struct_benoni_option3
+import app.chesstier.resources.academy_middlegame_struct_benoni_title
 import app.chesstier.resources.academy_middlegame_struct_carlsbad_explanation
 import app.chesstier.resources.academy_middlegame_struct_carlsbad_intro
 import app.chesstier.resources.academy_middlegame_struct_carlsbad_option1
 import app.chesstier.resources.academy_middlegame_struct_carlsbad_option2
 import app.chesstier.resources.academy_middlegame_struct_carlsbad_option3
 import app.chesstier.resources.academy_middlegame_struct_carlsbad_title
+import app.chesstier.resources.academy_middlegame_struct_d5_hole_explanation
+import app.chesstier.resources.academy_middlegame_struct_d5_hole_intro
+import app.chesstier.resources.academy_middlegame_struct_d5_hole_option1
+import app.chesstier.resources.academy_middlegame_struct_d5_hole_option2
+import app.chesstier.resources.academy_middlegame_struct_d5_hole_option3
+import app.chesstier.resources.academy_middlegame_struct_d5_hole_title
+import app.chesstier.resources.academy_middlegame_struct_french_chain_explanation
+import app.chesstier.resources.academy_middlegame_struct_french_chain_intro
+import app.chesstier.resources.academy_middlegame_struct_french_chain_option1
+import app.chesstier.resources.academy_middlegame_struct_french_chain_option2
+import app.chesstier.resources.academy_middlegame_struct_french_chain_option3
+import app.chesstier.resources.academy_middlegame_struct_french_chain_title
+import app.chesstier.resources.academy_middlegame_struct_hanging_explanation
+import app.chesstier.resources.academy_middlegame_struct_hanging_intro
+import app.chesstier.resources.academy_middlegame_struct_hanging_option1
+import app.chesstier.resources.academy_middlegame_struct_hanging_option2
+import app.chesstier.resources.academy_middlegame_struct_hanging_option3
+import app.chesstier.resources.academy_middlegame_struct_hanging_title
+import app.chesstier.resources.academy_middlegame_struct_hedgehog_explanation
+import app.chesstier.resources.academy_middlegame_struct_hedgehog_intro
+import app.chesstier.resources.academy_middlegame_struct_hedgehog_option1
+import app.chesstier.resources.academy_middlegame_struct_hedgehog_option2
+import app.chesstier.resources.academy_middlegame_struct_hedgehog_option3
+import app.chesstier.resources.academy_middlegame_struct_hedgehog_title
 import app.chesstier.resources.academy_middlegame_struct_iqp_explanation
 import app.chesstier.resources.academy_middlegame_struct_iqp_intro
 import app.chesstier.resources.academy_middlegame_struct_iqp_option1
 import app.chesstier.resources.academy_middlegame_struct_iqp_option2
 import app.chesstier.resources.academy_middlegame_struct_iqp_option3
 import app.chesstier.resources.academy_middlegame_struct_iqp_title
+import app.chesstier.resources.academy_middlegame_struct_kings_indian_explanation
+import app.chesstier.resources.academy_middlegame_struct_kings_indian_intro
+import app.chesstier.resources.academy_middlegame_struct_kings_indian_option1
+import app.chesstier.resources.academy_middlegame_struct_kings_indian_option2
+import app.chesstier.resources.academy_middlegame_struct_kings_indian_option3
+import app.chesstier.resources.academy_middlegame_struct_kings_indian_title
+import app.chesstier.resources.academy_middlegame_struct_maroczy_explanation
+import app.chesstier.resources.academy_middlegame_struct_maroczy_intro
+import app.chesstier.resources.academy_middlegame_struct_maroczy_option1
+import app.chesstier.resources.academy_middlegame_struct_maroczy_option2
+import app.chesstier.resources.academy_middlegame_struct_maroczy_option3
+import app.chesstier.resources.academy_middlegame_struct_maroczy_title
+import app.chesstier.resources.academy_middlegame_struct_stonewall_explanation
+import app.chesstier.resources.academy_middlegame_struct_stonewall_intro
+import app.chesstier.resources.academy_middlegame_struct_stonewall_option1
+import app.chesstier.resources.academy_middlegame_struct_stonewall_option2
+import app.chesstier.resources.academy_middlegame_struct_stonewall_option3
+import app.chesstier.resources.academy_middlegame_struct_stonewall_title
 import app.chesstier.resources.academy_middlegame_title
 import org.jetbrains.compose.resources.StringResource
 
@@ -92,11 +140,59 @@ object MiddlegameTexts {
             options = listOf(Res.string.academy_middlegame_struct_iqp_option1, Res.string.academy_middlegame_struct_iqp_option2, Res.string.academy_middlegame_struct_iqp_option3),
             explanation = Res.string.academy_middlegame_struct_iqp_explanation,
         ),
+        "struct-hanging" to LessonTexts(
+            title = Res.string.academy_middlegame_struct_hanging_title,
+            intro = Res.string.academy_middlegame_struct_hanging_intro,
+            options = listOf(Res.string.academy_middlegame_struct_hanging_option1, Res.string.academy_middlegame_struct_hanging_option2, Res.string.academy_middlegame_struct_hanging_option3),
+            explanation = Res.string.academy_middlegame_struct_hanging_explanation,
+        ),
         "struct-carlsbad" to LessonTexts(
             title = Res.string.academy_middlegame_struct_carlsbad_title,
             intro = Res.string.academy_middlegame_struct_carlsbad_intro,
             options = listOf(Res.string.academy_middlegame_struct_carlsbad_option1, Res.string.academy_middlegame_struct_carlsbad_option2, Res.string.academy_middlegame_struct_carlsbad_option3),
             explanation = Res.string.academy_middlegame_struct_carlsbad_explanation,
+        ),
+        "struct-french-chain" to LessonTexts(
+            title = Res.string.academy_middlegame_struct_french_chain_title,
+            intro = Res.string.academy_middlegame_struct_french_chain_intro,
+            options = listOf(Res.string.academy_middlegame_struct_french_chain_option1, Res.string.academy_middlegame_struct_french_chain_option2, Res.string.academy_middlegame_struct_french_chain_option3),
+            explanation = Res.string.academy_middlegame_struct_french_chain_explanation,
+        ),
+        "struct-maroczy" to LessonTexts(
+            title = Res.string.academy_middlegame_struct_maroczy_title,
+            intro = Res.string.academy_middlegame_struct_maroczy_intro,
+            options = listOf(Res.string.academy_middlegame_struct_maroczy_option1, Res.string.academy_middlegame_struct_maroczy_option2, Res.string.academy_middlegame_struct_maroczy_option3),
+            explanation = Res.string.academy_middlegame_struct_maroczy_explanation,
+        ),
+        "struct-kings-indian" to LessonTexts(
+            title = Res.string.academy_middlegame_struct_kings_indian_title,
+            intro = Res.string.academy_middlegame_struct_kings_indian_intro,
+            options = listOf(Res.string.academy_middlegame_struct_kings_indian_option1, Res.string.academy_middlegame_struct_kings_indian_option2, Res.string.academy_middlegame_struct_kings_indian_option3),
+            explanation = Res.string.academy_middlegame_struct_kings_indian_explanation,
+        ),
+        "struct-hedgehog" to LessonTexts(
+            title = Res.string.academy_middlegame_struct_hedgehog_title,
+            intro = Res.string.academy_middlegame_struct_hedgehog_intro,
+            options = listOf(Res.string.academy_middlegame_struct_hedgehog_option1, Res.string.academy_middlegame_struct_hedgehog_option2, Res.string.academy_middlegame_struct_hedgehog_option3),
+            explanation = Res.string.academy_middlegame_struct_hedgehog_explanation,
+        ),
+        "struct-d5-hole" to LessonTexts(
+            title = Res.string.academy_middlegame_struct_d5_hole_title,
+            intro = Res.string.academy_middlegame_struct_d5_hole_intro,
+            options = listOf(Res.string.academy_middlegame_struct_d5_hole_option1, Res.string.academy_middlegame_struct_d5_hole_option2, Res.string.academy_middlegame_struct_d5_hole_option3),
+            explanation = Res.string.academy_middlegame_struct_d5_hole_explanation,
+        ),
+        "struct-benoni" to LessonTexts(
+            title = Res.string.academy_middlegame_struct_benoni_title,
+            intro = Res.string.academy_middlegame_struct_benoni_intro,
+            options = listOf(Res.string.academy_middlegame_struct_benoni_option1, Res.string.academy_middlegame_struct_benoni_option2, Res.string.academy_middlegame_struct_benoni_option3),
+            explanation = Res.string.academy_middlegame_struct_benoni_explanation,
+        ),
+        "struct-stonewall" to LessonTexts(
+            title = Res.string.academy_middlegame_struct_stonewall_title,
+            intro = Res.string.academy_middlegame_struct_stonewall_intro,
+            options = listOf(Res.string.academy_middlegame_struct_stonewall_option1, Res.string.academy_middlegame_struct_stonewall_option2, Res.string.academy_middlegame_struct_stonewall_option3),
+            explanation = Res.string.academy_middlegame_struct_stonewall_explanation,
         ),
         "calc-candidates" to LessonTexts(
             title = Res.string.academy_middlegame_calc_candidates_title,
