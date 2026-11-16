@@ -3,3 +3,7 @@ c-queen-mate	7k/8/5K2/8/8/8/8/6Q1 w - - 0 1	g1g7	420	mateIn1 constructed basicMa
 c-rook-mate	7k/8/6K1/8/8/8/8/R7 w - - 0 1	a1a8	440	mateIn1 backRankMate constructed basicMate	1
 c-promote	8/4P1k1/8/8/8/8/8/4K3 w - - 0 1	e7e8q	460	promotion constructed	1
 c-en-passant	4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1	e5d6	620	enPassant constructed	2
+c-lucena	1K6/1P1k4/8/8/8/8/r7/5R2 w - - 0 1	f1d1 d7e6 d1d4	1700	rookEndgame constructed lucena	6
+c-philidor	4k3/8/8/3PK3/8/8/r7/7R b - - 0 1	a2a6 h1h7 a6g6	1650	rookEndgame defensiveMove constructed philidor	6
+c-bishop-knight-mate	7k/5K2/7B/6N1/8/8/8/8 w - - 0 1	h6g7	2050	mateIn1 constructed bishopKnightMate	9
+c-queen-vs-rook	r5k1/8/8/8/8/8/8/1K1Q4 w - - 0 1	d1d5 g8h7 d5a8	2150	queenRookEndgame constructed fork	9
