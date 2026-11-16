@@ -28,9 +28,10 @@ STOCKFISH_PATH=/path/to/stockfish python3 tools/puzzles/build_bank.py /work/tmp/
 
 ## Lesson floor packs (`build_floors.py`, issue #289)
 
-`python3 tools/puzzles/build_floors.py DUMP.csv.zst composeApp/src/commonMain/composeResources/files/lessons 1 2`
+`python3 tools/puzzles/build_floors.py DUMP.csv.zst composeApp/src/commonMain/composeResources/files/lessons`
 (uses the same pinned dump as above; `.zst` needs `zstd` or python `zstandard`). Floors, themes and bands: `FLOORS` in the
 script, from `curriculo-12-tutores.md` §3.3; quality filter §3.2. Per (floor, theme) ≤ 200 puzzles, deterministic.
 Built positions: `constructed.tsv`. Tests: `cd tools/puzzles && python3 -m unittest test_build_floors`.
 Packs are read by `LessonPack.parse` (shared) / `readLessonPack` (composeApp); asset check: `LessonPackAssetTest`.
-Floors 3–12 are not generated yet: add them to `FLOORS` and re-run.
+All 12 floors are generated (default; pass floor numbers to regenerate some): 2.0 MB total (budget ≤ 25 MB), so PER_THEME stays 200.
+Built positions (`constructed.tsv`, hand-built, legality checked by `LessonPackAssetTest`): Lucena and Philidor (floor 6), bishop+knight mate and queen vs rook (floor 9). Pinned dump hash checked: `7b0d235f…`. ~3.5 min to generate.
