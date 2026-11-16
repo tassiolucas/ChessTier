@@ -47,7 +47,7 @@ class BottomBarScreenshotTest {
     @Test
     fun barInDayAndNight() {
         val day = shoot("nav-bar-day", night = false, active = Destination.Home)
-        val night = shoot("nav-bar-night", night = true, active = Destination.Map)
+        val night = shoot("nav-bar-night", night = true, active = Destination.LessonsMap)
         assertTrue(day.isNotEmpty() && night.isNotEmpty())
         assertTrue(!day.contentEquals(night))
     }
@@ -55,8 +55,17 @@ class BottomBarScreenshotTest {
     @Test
     fun activeTabChangesTheBar() {
         val home = shoot("nav-bar-active-home", night = false, active = Destination.Home)
-        val badges = shoot("nav-bar-active-badges", night = false, active = Destination.Badges)
+        val badges = shoot("nav-bar-active-badges", night = false, active = Destination.Collectibles)
         assertTrue(!home.contentEquals(badges))
+    }
+
+    @Test
+    fun everyTabActiveInDayAndNight() {
+        val shots = Destination.tabs.flatMap { tab ->
+            listOf(false, true).map { night -> shoot("nav-bar-${tab.key}-${if (night) "night" else "day"}", night, tab) }
+        }
+        assertTrue(shots.all { it.isNotEmpty() })
+        assertTrue(shots.map { it.toList() }.toSet().size == shots.size)
     }
 
     @Test
@@ -64,7 +73,7 @@ class BottomBarScreenshotTest {
         val facade = TrainingFacade(random = kotlin.random.Random(1), board = app.chesstier.board.MockChessnutBoard())
         kotlinx.coroutines.runBlocking { facade.initialize() }
         renderApp(facade, BackStack(), File(out, "nav-app-home.png"))
-        renderApp(facade, BackStack().selectTab(Destination.Map), File(out, "nav-app-map.png"))
+        renderApp(facade, BackStack().selectTab(Destination.LessonsMap), File(out, "nav-app-map.png"))
         renderApp(facade, MatchStack, File(out, "nav-app-match.png"))
         val home = File(out, "nav-app-home.png").readBytes()
         val match = File(out, "nav-app-match.png").readBytes()

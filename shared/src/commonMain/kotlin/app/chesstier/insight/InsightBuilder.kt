@@ -8,7 +8,7 @@ import app.chesstier.chess.Move
 object InsightBuilder {
     /** A ordem desempata conceitos de mesmo peso, então ela é estável. */
     val detectors: List<Detector> =
-        OpeningDetectors.all + TacticDetectors.material + PinSkewerDetector.all + TacticDetectors.forcing + StructureDetectors.all + StrategyDetectors.all
+        OpeningDetectors.all + TacticDetectors.material + PinSkewerDetector.all + TacticDetectors.forcing + StructureDetectors.all + StrategyDetectors.all + EndgameDetectors.all
 
     /** A partir da análise do motor (#3). */
     fun build(analysis: MoveAnalysis, isPlayer: Boolean, movesUci: List<String>? = null): MoveInsight {
@@ -27,7 +27,7 @@ object InsightBuilder {
             ply = analysis.ply,
             refutation = refutation,
         )
-        return insight.copy(explanations = app.chesstier.coach.explain.ExplanationBuilder.build(analysis))
+        return insight.copy(explanations = app.chesstier.coach.explain.ExplanationBuilder.build(analysis, isPlayer))
     }
 
     fun build(

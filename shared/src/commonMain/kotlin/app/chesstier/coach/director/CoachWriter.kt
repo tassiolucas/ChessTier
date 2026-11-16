@@ -52,7 +52,8 @@ class BasicCoachWriter : CoachWriter {
             }
             Intent.MISSED -> "Havia uma ${concept?.term ?: "oportunidade"} para aproveitar${spec.focus?.squares?.lastOrNull()?.let { " em $it" } ?: ""}."
             Intent.TEACH -> "Posso te mostrar uma coisa? Esse lance tem uma resposta forte."
-            Intent.EXPLAIN_WHY -> "Esse lance dá ao adversário uma resposta forte."
+            Intent.EXPLAIN_WHY -> app.chesstier.coach.writer.SpokenReasons.join(listOfNotNull(spec.why, spec.extraWhy))
+                ?.let { "Esse lance $it." } ?: "Esse lance dá ao adversário uma resposta forte."
             Intent.PHASE_TIP -> when (spec.detail) {
                 "OPENING" -> "Abertura: peças menores primeiro, depois o roque."
                 "ENDGAME" -> "Final: ative o rei e empurre o peão passado."
@@ -79,6 +80,11 @@ class BasicCoachWriter : CoachWriter {
             Intent.REVIEW_TURNING -> "A partida mudou ${spec.facts["no_lance"] ?: "em um dos lances-chave"}."
             Intent.REVIEW_FOCUS -> "Para a próxima, foco em ${spec.facts["conceito"] ?: "jogar com calma"}."
             Intent.REVIEW_MOMENT -> "Olhe ${spec.facts["lance"] ?: "o lance seguinte"}."
+            Intent.HANGING -> "Atenção: ${pieceName(spec.focus?.pieces?.firstOrNull())} está sem defesa e sob ataque."
+            Intent.OPINION -> "Lance anotado."
+            Intent.CORRECT_FIRST -> "Uma dica: traga mais peças para o jogo."
+            Intent.CORRECT_AGAIN -> "Só lembrando: ainda há peças esperando para entrar."
+            Intent.CORRECT_ACK -> "Gostei do ajuste."
         } ?: return null
         return name + if (name.isNotEmpty()) text.replaceFirstChar { it.lowercase() } else text
     }

@@ -2,6 +2,8 @@ package app.chesstier.coach.director
 
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
+import app.chesstier.coach.explain.MoveExplanation
+import app.chesstier.coach.writer.BetterReasons
 import app.chesstier.insight.Concept
 import app.chesstier.insight.MoveInsight
 import app.chesstier.insight.PieceType
@@ -14,13 +16,26 @@ data class BoardArrow(val from: String, val to: String, val style: ArrowStyle)
 enum class TeachingChoice { CONTINUE, TAKEBACK }
 
 /** Quando mostrar o momento de ensino (configuração do jogador). */
-enum class TeachMode(val id: String, val label: String) {
-    ALWAYS("always", "Sempre"),
-    BLUNDERS("blunders", "Só erros graves"),
-    NEVER("never", "Nunca");
+enum class TeachMode(val id: String, val label: String, val whyWindowPlies: Int) {
+    // whyWindowPlies: meios-lances entre duas falas do porquê de lance bom (6 = 1 a cada 3 lances); erro e ameaça do adversário ignoram.
+    ALWAYS("always", "Sempre", 6),
+    BLUNDERS("blunders", "Só erros graves", 12),
+    NEVER("never", "Nunca", 12);
 
     companion object {
         fun byId(id: String?): TeachMode = entries.firstOrNull { it.id == id } ?: ALWAYS
+    }
+}
+
+/** Frequência das falas do coach (#241): escala a janela do porquê de [TeachMode]. [percent] = % da janela; AUTO decide pelos erros (#259). */
+enum class CoachFrequency(val id: String, val percent: Int) {
+    AUTO("auto", 100),
+    FEW("few", 200),
+    NORMAL("normal", 100),
+    MANY("many", 50);
+
+    companion object {
+        fun byId(id: String?): CoachFrequency = entries.firstOrNull { it.id == id } ?: NORMAL
     }
 }
 
@@ -67,7 +82,14 @@ object TeachingMoments {
             sans.size > 1 -> "Eu respondo ${sans[0]} e depois ${sans[1]}, e sua posição fica difícil."
             else -> "Eu respondo ${sans[0]} e sua posição fica difícil."
         }
-        return TeachingMoment(insight.ply, question, explanation, arrows)
+        return TeachingMoment(insight.ply, question, withBetter(explanation, insight), arrows)
+    }
+
+    /** A razão (#83): o que o melhor lance fazia e o jogado não, em vez de só dizer que a posição piorou. */
+    private fun withBetter(explanation: String, insight: MoveInsight): String {
+        val better = insight.explanations.filterIsInstance<MoveExplanation.BetterWas>().firstOrNull() ?: return explanation
+        val reason = BetterReasons.text(better.reason) ?: return explanation
+        return "$explanation O melhor era ${article(better.best.piece)} para ${better.best.to}, que $reason."
     }
 
     private fun article(p: PieceType): String = when (p) {

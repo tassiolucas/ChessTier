@@ -50,6 +50,13 @@ enum class Concept(
     ISOLATES_ENEMY_PAWN("isolates_enemy_pawn", "Isolar um peão adversário", "peão isolado", "meio-peao-isolado", Category.STRUCTURE, 35),
     KING_SHIELD_BROKEN("king_shield_broken", "Quebrar o escudo do rei", "rei exposto", "meio-rei-exposto", Category.STRUCTURE, 45),
     HOLE_NEAR_KING("hole_near_king", "Ocupar casa fraca perto do rei", "casa fraca", "meio-casa-fraca", Category.STRUCTURE, 45),
+
+    OPPOSITION("opposition", "Tomar a oposição", "oposição", "final-oposicao", Category.ENDGAME, 50),
+    SQUARE_RULE("square_rule", "Regra do quadrado", "regra do quadrado", "final-quadrado", Category.ENDGAME, 50),
+    KING_IN_FRONT_OF_PAWN("king_in_front_of_pawn", "Rei na frente do peão", "rei na frente do peão", "final-rei-frente-peao", Category.ENDGAME, 45),
+    ROOK_PAWN_DRAW("rook_pawn_draw", "Peão de torre: rei na quina", "peão de torre", "final-peao-de-torre", Category.ENDGAME, 50),
+    LUCENA_BRIDGE("lucena_bridge", "Ponte da posição de Lucena", "posição de Lucena", "final-lucena", Category.ENDGAME, 55),
+    PHILIDOR_DEFENSE("philidor_defense", "Defesa de Philidor", "defesa de Philidor", "final-philidor", Category.ENDGAME, 55),
     ;
 
     enum class Category { OPENING, TACTIC, STRUCTURE, ENDGAME }

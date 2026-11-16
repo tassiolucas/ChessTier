@@ -51,7 +51,7 @@ class LessonScreenshotTest {
     private fun drillShot(name: String, night: Boolean, drill: (PositionDrill) -> PositionDrill = { it }): ByteArray {
         val step = step()
         return shoot(name, night) {
-            LessonDrillContent(raffi.name, step, drill(step.drill), { _, _ -> }, {}, {})
+            LessonDrillContent(raffi.name, step, drill(step.drill), { _, _, _ -> }, {}, {})
         }
     }
 
@@ -68,7 +68,7 @@ class LessonScreenshotTest {
         val fresh = drillShot("lesson-fresh", night = false)
         val answer = step().drill.position.answers.first()
         val wrongTwice = drillShot("lesson-hint", night = false) { it.attempt("e1", "e2").attempt("e1", "d2") }
-        val solved = drillShot("lesson-solved", night = false) { it.attempt(answer.from, answer.to) }
+        val solved = drillShot("lesson-solved", night = false) { it.attempt(answer.from, answer.to, answer.promotion) }
         assertFalse(fresh.contentEquals(wrongTwice))
         assertFalse(fresh.contentEquals(solved))
         assertFalse(wrongTwice.contentEquals(solved))

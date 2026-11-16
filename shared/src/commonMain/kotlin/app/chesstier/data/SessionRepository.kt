@@ -30,6 +30,8 @@ data class ActiveGameSession(
     /** Tempo restante em ms de cada lado; null em partidas salvas antes do relogio. */
     val clockWhiteMs: Long? = null,
     val clockBlackMs: Long? = null,
+    /** Oponente do roteiro (define o controle de tempo ao retomar); null em partidas livres e antigas. */
+    val opponentId: String? = null,
 ) {
     companion object {
         const val VERSION = 1

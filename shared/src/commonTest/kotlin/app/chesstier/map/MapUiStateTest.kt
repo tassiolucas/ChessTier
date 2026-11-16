@@ -2,6 +2,8 @@ package app.chesstier.map
 
 import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.JourneyProgress
+import app.chesstier.lessons.TutorLessons
+import app.chesstier.lessons.LessonProgress
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -61,5 +63,18 @@ class MapUiStateTest {
         assertNull(state.current)
         assertEquals(12, state.selectedFloor)
         assertEquals(10, state.initialScrollIndex)
+    }
+
+    @Test fun sarahIsVisibleFromTheStart() {
+        val unfinished = MapUiState.from(JourneyProgress())
+        assertEquals(true, unfinished.stops[0].revealed)
+        assertEquals(true, MapUiState.from(JourneyProgress()).stops[0].revealed)
+    }
+
+    @Test fun lockedFloorsAreHiddenAndBeatenFloorsRevealed() {
+        val state = MapUiState.from(journey(won, open))
+        assertEquals(true, state.stops[0].revealed)
+        assertEquals(true, state.stops[1].revealed)
+        assertEquals(List(10) { false }, state.stops.drop(2).map { it.revealed })
     }
 }
