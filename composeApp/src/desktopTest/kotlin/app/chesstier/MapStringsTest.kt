@@ -12,7 +12,7 @@ class MapStringsTest {
     @Test
     fun everyRosterOpponentHasNeighborhoodThemeAndSubjectStrings() {
         val missing = Roster.all.flatMap { o ->
-            listOf("neighborhood", "theme", "subject").map { "opponent_${o.id}_$it" }
+            listOf("neighborhood", "theme", "subject", "hint").map { "opponent_${o.id}_$it" }
         }.filterNot { it in Res.allStringResources }
         assertTrue(missing.isEmpty(), "missing opponent strings: $missing")
     }

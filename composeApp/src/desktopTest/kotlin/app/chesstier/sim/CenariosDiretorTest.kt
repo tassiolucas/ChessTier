@@ -3,6 +3,7 @@ package app.chesstier.sim
 import app.chesstier.analysis.AnalysisEngine
 import app.chesstier.analysis.PositionAnalysis
 import app.chesstier.coach.director.Intent
+import app.chesstier.coach.director.UtteranceSpec
 import app.chesstier.game.PlayerColor
 import kotlin.test.Test
 
@@ -79,12 +80,17 @@ class CenariosDiretorTest {
         pausa(500)
         val deLance = falas.filter { it.insight != null }
         nota("falas de lance: ${deLance.size} de ${lances.size} lances")
+        // Uma família nova de abertura (Rei Cavalo -> Italiana) é nome novo, não repetição; o refinamento da mesma família é.
+        fun outraFamilia(a: UtteranceSpec, b: UtteranceSpec): Boolean {
+            val familia = { s: UtteranceSpec -> s.focus?.detail?.substringBefore(',')?.substringBefore(':') }
+            return a.intent == Intent.NAME_OPENING && b.intent == Intent.NAME_OPENING && familia(a) != familia(b)
+        }
         conferir("nenhuma intenção+conceito repetida em falas seguidas") {
-            deLance.zipWithNext().none { (a, b) -> a.intent == b.intent && a.focus?.concept == b.focus?.concept && a.focus != null }
+            deLance.zipWithNext().none { (a, b) -> a.intent == b.intent && a.focus?.concept == b.focus?.concept && a.focus != null && !outraFamilia(a, b) }
         }
         conferir("o mesmo conceito não é comentado em dois lances seguidos") {
             deLance.zipWithNext().none { (a, b) ->
-                a.focus != null && a.focus?.concept == b.focus?.concept && b.insight!!.ply - a.insight!!.ply <= 1
+                a.focus != null && a.focus?.concept == b.focus?.concept && b.insight!!.ply - a.insight!!.ply <= 1 && !outraFamilia(a, b)
             }
         }
         conferir("nome do jogador em no máximo ~1 de cada 5 falas") {

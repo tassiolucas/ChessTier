@@ -105,9 +105,28 @@ class LessonExecutorTest {
     }
 
     @Test
-    fun aPawnReachingTheLastRankPromotesToAQueenAndSolves() {
+    fun aPawnReachingTheLastRankPromotesToTheChosenPieceAndSolves() {
         val drill = PositionDrill.start(LessonPosition.of("7k/4P3/8/8/8/8/8/4K3 w - - 0 1", "e7e8q"))
-        assertTrue(drill.attempt("e7", "e8").solved)
+        assertTrue(drill.attempt("e7", "e8", 'q').solved)
+    }
+
+    @Test
+    fun onlyTheAskedPromotionPieceIsAccepted() {
+        val drill = PositionDrill.start(LessonPosition.of("7k/4P3/8/8/8/8/8/4K3 w - - 0 1", "e7e8n"))
+        val wrong = drill.attempt("e7", "e8", 'q')
+        assertFalse(wrong.solved)
+        assertEquals(1, wrong.wrongAttempts)
+        assertTrue(drill.attempt("e7", "e8", 'n').solved)
+    }
+
+    @Test
+    fun promotionWithoutAPieceIsIgnoredAndChoicesListTheFourPieces() {
+        val drill = PositionDrill.start(LessonPosition.of("7k/4P3/8/8/8/8/8/4K3 w - - 0 1", "e7e8q"))
+        val ignored = drill.attempt("e7", "e8")
+        assertFalse(ignored.solved)
+        assertEquals(0, ignored.wrongAttempts)
+        assertEquals(listOf('q', 'r', 'b', 'n'), drill.promotionChoices("e7", "e8"))
+        assertEquals(emptyList(), drill.promotionChoices("e1", "e2"))
     }
 
     @Test
@@ -161,7 +180,7 @@ class LessonExecutorTest {
             val step = LessonRun.step(opponent, floor, lessonPositions.value, lessonId)
             if (step !is LessonStep.Drill) return
             val answer = step.drill.position.answers.first()
-            assertTrue(step.drill.attempt(answer.from, answer.to).solved)
+            assertTrue(step.drill.attempt(answer.from, answer.to, answer.promotion).solved)
             assertTrue(completeLessonPosition(opponentId))
         }
     }

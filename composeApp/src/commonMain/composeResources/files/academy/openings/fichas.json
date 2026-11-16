@@ -1,0 +1,1305 @@
+{
+ "families": [
+  {
+   "eco": "A",
+   "name": "Flanco e irregulares",
+   "summary": "Aberturas de flanco (Inglesa, Réti, Bird), sistemas com 1.d4 sem 1...d5 e Benoni e Holandesa."
+  },
+  {
+   "eco": "B",
+   "name": "Semiabertas (1.e4 sem 1...e5)",
+   "summary": "Siciliana, Caro-Kann, Pirc, Moderna, Escandinava e Alekhine: as Pretas fogem da simetria."
+  },
+  {
+   "eco": "C",
+   "name": "Abertas (1.e4 e5) e Francesa",
+   "summary": "Italiana, Espanhola, Escocesa e Gambito do Rei, mais a Francesa: jogo aberto e tático."
+  },
+  {
+   "eco": "D",
+   "name": "Fechadas (1.d4 d5)",
+   "summary": "Gambito da Dama, Eslava e Grünfeld: luta posicional pelo centro e pelo espaço."
+  },
+  {
+   "eco": "E",
+   "name": "Índias (1.d4 Nf6 2.c4)",
+   "summary": "Índia do Rei, Nimzo-Índia e Catalã: as Pretas controlam o centro com peças."
+  }
+ ],
+ "fichas": [
+  {
+   "id": "italiana",
+   "eco": "C50",
+   "name": "Abertura Italiana (Giuoco Piano)",
+   "side": "white",
+   "levelMin": 1,
+   "levelMax": 3,
+   "pgn": "e4 e5 Nf3 Nc6 Bc4 Bc5",
+   "why": "Desenvolve rápido e coloca o bispo em c4, de olho em f7, o ponto mais frágil das Pretas no começo. É a forma mais direta de pôr em prática os princípios: peças fora, centro e roque.",
+   "whitePlans": [
+    "Montar o centro com c3 e d4, abrindo a diagonal do bispo.",
+    "Ou jogar devagar com d3, Cbd2 e h3 (Giuoco Pianissimo), guardando o bispo de c4 e preparando um ataque no rei."
+   ],
+   "blackPlans": [
+    "Desenvolver com ...Cf6 e ...d6 e roquear cedo.",
+    "Responder à ruptura d4 com ...exd4 e ...d5 no momento certo, ou manter o bispo com ...a6 e ...Ba7."
+   ],
+   "structure": "Centro aberto depois de c3 e d4, com peças ativas; no Pianissimo a estrutura fica fechada, com peões em e4 e e5 e jogo de manobras.",
+   "variations": [
+    {
+     "name": "Pianissimo",
+     "pgn": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6",
+     "idea": "As Brancas evitam d4 e constroem devagar; as Pretas igualam com ...d6 e ...a6."
+    },
+    {
+     "name": "Ataque Møller",
+     "pgn": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3 Nxe4",
+     "idea": "Centro aberto e jogo agudo: as Pretas pegam o peão de e4 e as Brancas ganham tempo com peças."
+    }
+   ],
+   "traps": [
+    {
+     "name": "Mate de Légal",
+     "pgn": "e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#",
+     "idea": "Se as Pretas capturam a dama com o bispo de g4, as Brancas dão mate com três peças menores."
+    }
+   ]
+  },
+  {
+   "id": "gambito-evans",
+   "eco": "C51",
+   "name": "Gambito Evans",
+   "side": "white",
+   "levelMin": 2,
+   "levelMax": 3,
+   "pgn": "e4 e5 Nf3 Nc6 Bc4 Bc5 b4",
+   "why": "Sacrifica o peão b para ganhar tempo: depois de ...Bxb4, c3 e d4 constroem um grande centro com ataque rápido.",
+   "whitePlans": [
+    "Jogar c3 e d4 com o tempo ganho e mirar f7 e o rei.",
+    "Manter as peças ativas em vez de recuperar o peão logo."
+   ],
+   "blackPlans": [
+    "Aceitar o peão, devolver material no momento certo (...d6, ...Bb6) e roquear.",
+    "Neutralizar o centro com ...d5 quando for seguro."
+   ],
+   "structure": "Centro com peões em d4 e e4 contra um peão a menos, compensado por desenvolvimento e iniciativa.",
+   "variations": [],
+   "traps": [],
+   "noTrapsNote": "O gambito vive de desenvolvimento e iniciativa; aqui o tema é tático e depende das variantes, e não de uma armadilha curta."
+  },
+  {
+   "id": "dois-cavalos",
+   "eco": "C55",
+   "name": "Defesa dos Dois Cavalos",
+   "side": "black",
+   "levelMin": 1,
+   "levelMax": 3,
+   "pgn": "e4 e5 Nf3 Nc6 Bc4 Nf6",
+   "why": "As Pretas contra-atacam e4 em vez de defender passivamente; a posição fica tática desde cedo.",
+   "whitePlans": [
+    "Atacar f7 com Cg5, ou jogar com calma com d3.",
+    "Aproveitar o tempo ganho se as Pretas errarem com ...Cxd5."
+   ],
+   "blackPlans": [
+    "Responder a Cg5 com ...d5 e, depois de exd5, jogar ...Ca5, devolvendo o peão por iniciativa.",
+    "Evitar ...Cxd5, que abre caminho para o Fígado Frito."
+   ],
+   "structure": "Centro aberto; as peças se movem rápido e o rei de f7 e o de e1 são os alvos.",
+   "variations": [
+    {
+     "name": "Linha principal",
+     "pgn": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6 Be2 h6 Nf3 e4 Ne5 Bd6",
+     "idea": "As Pretas dão um peão por tempo e peças ativas."
+    }
+   ],
+   "traps": [
+    {
+     "name": "Fígado Frito",
+     "pgn": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6",
+     "idea": "O sacrifício do cavalo em f7 expõe o rei preto no centro; é perigoso para quem joga ...Cxd5."
+    },
+    {
+     "name": "Armadilha Traxler",
+     "pgn": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5 Nxf7 Bxf2+ Kf1 Qe7",
+     "idea": "Depois de Cxf7, as Pretas sacrificam o bispo em f2 para atrair o rei; o jogo é muito agudo e arriscado para as duas partes."
+    }
+   ]
+  },
+  {
+   "id": "espanhola",
+   "eco": "C84",
+   "name": "Abertura Espanhola (Ruy Lopez)",
+   "side": "white",
+   "levelMin": 2,
+   "levelMax": 4,
+   "pgn": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7",
+   "why": "O bispo ataca o cavalo que defende e5. Não há ameaça imediata, mas a pressão de longo prazo faz da Espanhola a abertura mais estudada do xadrez.",
+   "whitePlans": [
+    "Jogar c3 e d4 para formar o centro e Te1 para apoiar e4.",
+    "Manobrar o cavalo (Cbd2–f1–g3) e atacar no flanco do rei ou ampliar o espaço na ala da dama."
+   ],
+   "blackPlans": [
+    "Expulsar o bispo com ...a6 e ...b5, desenvolver ...Be7 e roquear.",
+    "Preparar ...d6 e a ruptura ...d5, ou a manobra ...Ca5–c4."
+   ],
+   "structure": "Estrutura fechada com peões em e4 e e5; a luta é pelo centro e pelo cavalo de c6.",
+   "variations": [
+    {
+     "name": "Troca",
+     "pgn": "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 O-O f6",
+     "idea": "As Brancas trocam o bispo por cavalo e ficam com maioria de peões no lado do rei; as Pretas têm o par de bispos."
+    },
+    {
+     "name": "Berlinense",
+     "pgn": "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6 Bxc6 dxc6 dxe5 Nf5 Qxd8+ Kxd8",
+     "idea": "Final sólido: troca de damas cedo, rei preto no centro, mas posição muito resistente."
+    }
+   ],
+   "traps": [
+    {
+     "name": "Arca de Noé",
+     "pgn": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 d6 d4 b5 Bb3 Nxd4 Nxd4 exd4 Qxd4 c5 Qd5 Be6 Qc6+ Bd7 Qd5 c4",
+     "idea": "O bispo b3 fica preso pelos peões pretos (...c5–c4) se as Brancas forem descuidadas."
+    },
+    {
+     "name": "Armadilha do peão e5",
+     "pgn": "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5 Qd4",
+     "idea": "Tomar o peão de e5 cedo parece ganhar material, mas ...Dd4 ataca o cavalo e e4 e recupera a peça."
+    }
+   ]
+  },
+  {
+   "id": "escocesa",
+   "eco": "C45",
+   "name": "Abertura Escocesa",
+   "side": "white",
+   "levelMin": 2,
+   "levelMax": 3,
+   "pgn": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4",
+   "why": "Abre o centro já no 3º lance: as Brancas trocam o peão d por e5 e ganham desenvolvimento livre, fugindo da teoria densa da Espanhola.",
+   "whitePlans": [
+    "Desenvolver rápido com Be3, Cc3 e Bc4 ou Be2.",
+    "Trocar o cavalo por c6 e jogar e5 para atacar."
+   ],
+   "blackPlans": [
+    "Pressionar e4 com ...Cf6 ou ...Bc5.",
+    "Equilibrar com ...d5 no momento certo."
+   ],
+   "structure": "Centro aberto e simétrico, sem peões fixos; vence quem desenvolve melhor.",
+   "variations": [
+    {
+     "name": "Escocesa com 4...Bc5",
+     "pgn": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Qf6 c3 Nge7",
+     "idea": "Linha clássica; as Pretas atacam o cavalo d4 com a dama."
+    }
+   ],
+   "traps": [],
+   "noTrapsNote": "É uma abertura de centro aberto e desenvolvimento livre; o perigo está em perder tempo, não numa armadilha curta."
+  },
+  {
+   "id": "ponziani",
+   "eco": "C44",
+   "name": "Abertura Ponziani",
+   "side": "white",
+   "levelMin": 2,
+   "levelMax": 2,
+   "pgn": "e4 e5 Nf3 Nc6 c3 Nf6 d4 Nxe4",
+   "why": "Prepara o centro d4 com c3 antes de abrir o jogo; é uma ideia simples e lógica, embora as Pretas tenham boas respostas.",
+   "whitePlans": [
+    "Jogar d4 e ocupar o centro, depois desenvolver Bb5 ou Bd3.",
+    "Aproveitar a coluna e se as Pretas trocarem cedo."
+   ],
+   "blackPlans": [
+    "Responder com ...d5 ou ...Cf6 e atacar e4 de imediato.",
+    "Manter o equilíbrio e roquear."
+   ],
+   "structure": "Centro aberto; o peão de c3 tira a boa casa do cavalo da dama das Brancas.",
+   "variations": [],
+   "traps": [],
+   "noTrapsNote": "Abertura de plano simples; a armadilha mais comum é perder tempo e deixar as Pretas igualarem, não uma sequência curta."
+  },
+  {
+   "id": "quatro-cavalos",
+   "eco": "C48",
+   "name": "Quatro Cavalos",
+   "side": "white",
+   "levelMin": 1,
+   "levelMax": 2,
+   "pgn": "e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5",
+   "why": "Desenvolvimento puro e simétrico: cada lado põe os dois cavalos. Ensina o valor de cada tempo.",
+   "whitePlans": [
+    "Cravar o cavalo de c6 com Bb5 (Espanhola de Quatro Cavalos) e roquear.",
+    "Ou abrir com d4 (Escocesa de Quatro Cavalos)."
+   ],
+   "blackPlans": [
+    "Responder com ...Bb4 e simetria, ou ...Cd4 para trocar peças.",
+    "Roquear cedo e igualar."
+   ],
+   "structure": "Simétrica, centro fechado em e4/e5; a diferença vem de quem usa melhor as peças menores.",
+   "variations": [
+    {
+     "name": "Escocesa de Quatro Cavalos",
+     "pgn": "e4 e5 Nf3 Nc6 Nc3 Nf6 d4 exd4 Nxd4 Bb4 Nxc6 bxc6 Bd3 d5",
+     "idea": "Centro aberto; as Pretas têm peões dobrados mas o par de bispos."
+    }
+   ],
+   "traps": [],
+   "noTrapsNote": "É uma abertura simples e simétrica, sem armadilha famosa; o aprendizado está em usar cada tempo para desenvolver."
+  },
+  {
+   "id": "petrov",
+   "eco": "C42",
+   "name": "Defesa Petrov (Russa)",
+   "side": "black",
+   "levelMin": 2,
+   "levelMax": 3,
+   "pgn": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5",
+   "why": "As Pretas devolvem a cortesia e contra-atacam o peão de e4; o resultado é uma posição simétrica e muito sólida.",
+   "whitePlans": [
+    "Manter a pequena vantagem de espaço com d4, Bd3 e Cc3, depois roquear.",
+    "Trocar peças e evitar que as Pretas igualem sem dificuldade."
+   ],
+   "blackPlans": [
+    "Responder 3.Cxe5 com ...d6! (não ...Cxe4) e só então capturar e4.",
+    "Igualar com ...d5, ...Bd6 e roque."
+   ],
+   "structure": "Estrutura simétrica depois das trocas; o cavalo de e4 e o bispo de d6 são as peças-chave.",
+   "variations": [],
+   "traps": [
+    {
+     "name": "Armadilha 3...Cxe4?",
+     "pgn": "e4 e5 Nf3 Nf6 Nxe5 Nxe4 Qe2 Qe7 Qxe4 d6 d4 dxe5 dxe5",
+     "idea": "Se as Pretas capturam e4 logo, a dama de e2 ganha uma peça por causa da cravada na coluna e."
+    }
+   ]
+  },
+  {
+   "id": "philidor",
+   "eco": "C41",
+   "name": "Defesa Philidor",
+   "side": "black",
+   "levelMin": 1,
+   "levelMax": 2,
+   "pgn": "e4 e5 Nf3 d6 d4 Nf6 Nc3 Nbd7",
+   "why": "Defende e5 com um peão, como pregava Philidor: sólida e simples, mas passiva — as Brancas ficam com mais espaço.",
+   "whitePlans": [
+    "Jogar d4, desenvolver Bc4 (olhando f7) e ampliar o espaço.",
+    "Roquear e, se possível, atacar com f4 e Dd3."
+   ],
+   "blackPlans": [
+    "Manter e5 com ...Cbd7 e ...c6 e desenvolver sem pressa.",
+    "Cuidar do bispo e evitar a armadilha de Légal."
+   ],
+   "structure": "Peões em d6 e e5 contra e4 e d4; as Pretas ficam atrás no espaço, mas sem pontos fracos.",
+   "variations": [],
+   "traps": [
+    {
+     "name": "Mate de Légal",
+     "pgn": "e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#",
+     "idea": "As Pretas pegam a dama com o bispo, mas as peças menores brancas dão mate."
+    }
+   ]
+  },
+  {
+   "id": "vienense",
+   "eco": "C29",
+   "name": "Abertura Vienense",
+   "side": "white",
+   "levelMin": 2,
+   "levelMax": 2,
+   "pgn": "e4 e5 Nc3 Nf6 f4",
+   "why": "O cavalo em c3 prepara f4 sem bloquear o peão f, uma versão \"segura\" do Gambito do Rei.",
+   "whitePlans": [
+    "Jogar f4 e d3, ou Bc4 com ataque a f7.",
+    "Abrir a coluna f e roquear curto."
+   ],
+   "blackPlans": [
+    "Reagir ao centro com ...d5 central e ...Cc6.",
+    "Capturar e4 só quando seguro, e responder à f4 com ...exf4."
+   ],
+   "structure": "Estrutura aberta no flanco do rei se f4 sair; o centro decide quem tem a iniciativa.",
+   "variations": [],
+   "traps": [
+    {
+     "name": "Frankenstein-Drácula",
+     "pgn": "e4 e5 Nc3 Nf6 Bc4 Nxe4 Qh5 Nd6 Bb3 Nc6 Nb5 g6 Qf3 f5 Qd5 Qe7 Nxc7+ Kd8 Nxa8 b6",
+     "idea": "Um sacrifício de cavalo cheio de ameaças; o resultado é caótico e muito tático."
+    }
+   ]
+  },
+  {
+   "id": "gambito-rei",
+   "eco": "C34",
+   "name": "Gambito do Rei",
+   "side": "white",
+   "levelMin": 2,
+   "levelMax": 3,
+   "pgn": "e4 e5 f4 exf4 Nf3 d6",
+   "why": "Um gambito romântico: as Brancas oferecem o peão f para desviar e5 e ocupar o centro com d4, abrindo a coluna f para atacar.",
+   "whitePlans": [
+    "Construir o centro com d4 e Bc4, recuperando o peão de f4 depois.",
+    "Atacar f7 e o rei com a coluna f aberta."
+   ],
+   "blackPlans": [
+    "Segurar o peão com ...g5 ou devolvê-lo com ...d5 para neutralizar o ataque.",
+    "Roquear cedo ou manter o rei no centro com cuidado."
+   ],
+   "structure": "Centro branco móvel contra peão a mais das Pretas; a segurança do rei decide.",
+   "variations": [
+    {
+     "name": "Recusado: Falkbeer",
+     "pgn": "e4 e5 f4 d5 exd5 e4 d3 Nf6",
+     "idea": "As Pretas contra-atacam o centro em vez de aceitar o peão."
+    }
+   ],
+   "traps": [],
+   "noTrapsNote": "Gambito de jogo agudo; os perigos estão em segurar o peão a qualquer custo, não numa armadilha curta fixa."
+  },
+  {
+   "id": "gambito-danes",
+   "eco": "C21",
+   "name": "Gambito Danês",
+   "side": "white",
+   "levelMin": 1,
+   "levelMax": 2,
+   "pgn": "e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2",
+   "why": "Dá dois peões por desenvolvimento e ataque: boa lição sobre o valor do tempo.",
+   "whitePlans": [
+    "Desenvolver com Bc4 e Bb2 e atacar f7 e g7.",
+    "Ocupar o centro e usar as colunas abertas."
+   ],
+   "blackPlans": [
+    "Aceitar o material, devolver peões no momento certo e trocar peças.",
+    "Defender com ...d5 e ...Cf6 para neutralizar as diagonais."
+   ],
+   "structure": "Centro aberto; as Brancas têm dois bispos ativos contra dois peões a menos.",
+   "variations": [],
+   "traps": [],
+   "noTrapsNote": "Gambito de ataque rápido; o tema é o valor do tempo, sem uma armadilha curta fixa."
+  },
+  {
+   "id": "siciliana-najdorf",
+   "eco": "B90",
+   "name": "Siciliana, Variante Najdorf",
+   "side": "black",
+   "levelMin": 3,
+   "levelMax": 4,
+   "pgn": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6",
+   "why": "O lance ...a6 impede Cb5 e Bb5, prepara ...e5 ou ...b5 e deixa as Pretas flexíveis para lutar por vitória com as peças pretas.",
+   "whitePlans": [
+    "Atacar o flanco do rei com Be3, f3, Dd2 e roque longo, ou com Bg5 e f4.",
+    "Ou jogar Be2 e O-O com plano posicional."
+   ],
+   "blackPlans": [
+    "Contra-atacar na ala da dama com ...b5, ...Bb7 e a coluna c.",
+    "Jogar ...e5 para fixar o centro ou ...e6 para a estrutura de Scheveningen."
+   ],
+   "structure": "Assimetria: as Pretas têm uma maioria na ala da dama e a coluna c semiaberta; as Brancas têm espaço no centro.",
+   "variations": [
+    {
+     "name": "Ataque Inglês",
+     "pgn": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O Nbd7",
+     "idea": "As Brancas atacam com g4 e h4 enquanto as Pretas jogam na ala da dama."
+    },
+    {
+     "name": "Peão envenenado",
+     "pgn": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bg5 e6 f4 Qb6 Qd2 Qxb2 Rb1 Qa3",
+     "idea": "As Pretas pegam o peão de b2 com a dama e aceitam o risco de ataque."
+    }
+   ],
+   "traps": [],
+   "noTrapsNote": "A teoria dessa abertura é tática, mas o tema não é uma armadilha curta; os golpes táticos aparecem nas variantes e nos planos descritos."
+  },
+  {
+   "id": "siciliana-dragao",
+   "eco": "B70",
+   "name": "Siciliana, Variante Dragão",
+   "side": "black",
+   "levelMin": 3,
+   "levelMax": 3,
+   "pgn": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6",
+   "why": "O fianchetto do bispo de g7 cria uma longa diagonal contra d4 e b2; a posição leva a uma corrida de ataques.",
+   "whitePlans": [
+    "Ataque Iugoslavo: Be3, f3, Dd2, O-O-O e h4–h5 contra o rei.",
+    "Ou o Maroczy com c4 para controlar d5 e b5."
+   ],
+   "blackPlans": [
+    "Contra-atacar na coluna c e no flanco da dama (...Tc8, ...Ca5, sacrifício de qualidade em c3).",
+    "Usar a diagonal do bispo de g7 e trocar as peças atacantes."
+   ],
+   "structure": "Peões das Pretas em d6, e7, f7, g6 e h7; o bispo g7 é a peça-chave, e o rei roqueado fica exposto à investida h4.",
+   "variations": [
+    {
+     "name": "Ataque Iugoslavo",
+     "pgn": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7 O-O-O Rc8 Bb3 Ne5",
+     "idea": "As Brancas roqueiam longo e empurram h4–h5; as Pretas ocupam a coluna c."
+    }
+   ],
+   "traps": [],
+   "noTrapsNote": "A teoria dessa abertura é tática, mas o tema não é uma armadilha curta; os golpes táticos aparecem nas variantes e nos planos descritos."
+  },
+  {
+   "id": "siciliana-scheveningen",
+   "eco": "B80",
+   "name": "Siciliana, Variante Scheveningen",
+   "side": "black",
+   "levelMin": 3,
+   "levelMax": 3,
+   "pgn": "e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nf6 Nc3 d6",
+   "why": "Monta o \"pequeno centro\" ...d6/...e6, uma estrutura sólida que deixa as Pretas esperarem o ataque e contra-atacarem depois.",
+   "whitePlans": [
+    "Ataque Keres (g4) ou o plano clássico com Be2, f4 e O-O.",
+    "Ocupar o espaço e atacar o flanco do rei."
+   ],
+   "blackPlans": [
+    "Segurar o centro com ...Cc6, ...a6 e ...Dc7 e romper com ...d5 na hora certa.",
+    "Aguentar a fase de ataque e trocar peças."
+   ],
+   "structure": "Peões em d6 e e6 formam um bloco sólido; a ruptura ...d5 é o grande objetivo.",
+   "variations": [
+    {
+     "name": "Ataque Keres",
+     "pgn": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 e6 g4 h6 h4 Nc6 Rg1 h5",
+     "idea": "As Brancas lançam o peão g cedo e as Pretas respondem com ...h6 e ...h5."
+    }
+   ],
+   "traps": [],
+   "noTrapsNote": "A teoria dessa abertura é tática, mas o tema não é uma armadilha curta; os golpes táticos aparecem nas variantes e nos planos descritos."
+  },
+  {
+   "id": "siciliana-sveshnikov",
+   "eco": "B33",
+   "name": "Siciliana, Variante Sveshnikov",
+   "side": "black",
+   "levelMin": 3,
+   "levelMax": 4,
+   "pgn": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5",
+   "why": "As Pretas aceitam uma casa fraca em d5 e um peão atrasado em d6 em troca de atividade e do par de bispos.",
+   "whitePlans": [
+    "Instalar um cavalo em d5 e atacar o peão d6 com a dama e a torre.",
+    "Jogar com cuidado para não perder a iniciativa."
+   ],
+   "blackPlans": [
+    "Usar a coluna f, a ruptura ...f5 e as peças ativas para compensar a fraqueza em d5.",
+    "Trocar o cavalo de d5 quando possível."
+   ],
+   "structure": "Peões das Pretas em d6 e e5 contra e4; a casa d5 é um posto avançado para as Brancas.",
+   "variations": [
+    {
+     "name": "Linha principal",
+     "pgn": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5 Ndb5 d6 Bg5 a6 Na3 b5 Bxf6 gxf6 Nd5 f5",
+     "idea": "Um cavalo vai a d5 e as Pretas respondem com ...f5, aceitando peões dobrados."
+    }
+   ],
+   "traps": [],
+   "noTrapsNote": "A teoria dessa abertura é tática, mas o tema não é uma armadilha curta; os golpes táticos aparecem nas variantes e nos planos descritos."
+  },
+  {
+   "id": "siciliana-alapin",
+   "eco": "B22",
+   "name": "Siciliana Alapin (2.c3)",
+   "side": "white",
+   "levelMin": 2,
+   "levelMax": 3,
+   "pgn": "e4 c5 c3 Nf6 e5 Nd5 d4 cxd4",
+   "why": "Prepara d4 já no segundo lance, para ocupar o centro com peões sem entrar na teoria da Siciliana Aberta.",
+   "whitePlans": [
+    "Construir o centro com d4, desenvolver Cf3, Bc4 e roquear.",
+    "Avançar o peão e5 quando for útil e atacar o rei."
+   ],
+   "blackPlans": [
+    "Responder com ...Cf6 e ...d5, ou capturar com ...cxd4 e atacar o centro com ...Cc6.",
+    "Equilibrar com o peão d6 e ...Cb6."
+   ],
+   "structure": "As Brancas têm um peão extra no centro (d4 e e4); as Pretas contam com a coluna c e a ruptura ...d5.",
+   "variations": [
+    {
+     "name": "Desenvolvimento típico",
+     "pgn": "e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 Nf3 Nc6 cxd4 d6",
+     "idea": "Uma sequência típica para ver os planos em ação, depois da linha-base do catálogo."
+    }
+   ],
+   "traps": [],
+   "noTrapsNote": "Linha de baixa teoria; os cuidados são posicionais, por isso não há armadilha clássica registrada."
+  },
+  {
+   "id": "siciliana-rossolimo",
+   "eco": "B31",
+   "name": "Siciliana Rossolimo (3.Bb5)",
+   "side": "white",
+   "levelMin": 2,
+   "levelMax": 3,
+   "pgn": "e4 c5 Nf3 Nc6 Bb5 g6",
+   "why": "As Brancas trocam o bispo pelo cavalo e deixam as Pretas com peões dobrados, jogando uma luta posicional em vez de teoria.",
+   "whitePlans": [
+    "Trocar o bispo em c6 e jogar d3, Cc3, h3 com plano tranquilo.",
+    "Aproveitar os peões dobrados das Pretas na ala da dama."
+   ],
+   "blackPlans": [
+    "Pegar com ...dxc6 e obter o par de bispos e um centro móvel.",
+    "Atacar com ...Bg7 e ...Cf6 e responder com ...e5."
+   ],
+   "structure": "Estrutura das Pretas com peões dobrados em c6 e c5, compensada pelos bispos.",
+   "variations": [
+    {
+     "name": "Desenvolvimento típico",
+     "pgn": "e4 c5 Nf3 Nc6 Bb5 g6 Bxc6 dxc6",
+     "idea": "Uma sequência típica para ver os planos em ação, depois da linha-base do catálogo."
+    }
+   ],
+   "traps": [],
+   "noTrapsNote": "É uma abertura de manobra e de estrutura; as posições são sólidas e sem armadilha curta conhecida."
+  },
+  {
+   "id": "smith-morra",
+   "eco": "B21",
+   "name": "Gambito Smith-Morra",
+   "side": "white",
+   "levelMin": 2,
+   "levelMax": 3,
+   "pgn": "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 d6",
+   "why": "As Brancas dão o peão de c para ter peças ativas e rápido desenvolvimento contra um rei ainda sem roque.",
+   "whitePlans": [
+    "Desenvolver Bc4, O-O e Dd3, ocupando as colunas d e e.",
+    "Atacar f7 e jogar e5 no momento certo."
+   ],
+   "blackPlans": [
+    "Aceitar o peão, trocar peças e roquear depressa.",
+    "Devolver o peão para neutralizar o ataque."
+   ],
+   "structure": "Estruturas abertas; as Brancas têm uma peça a mais desenvolvida em troca do peão.",
+   "variations": [],
+   "traps": [],
+   "noTrapsNote": "O jogo é de iniciativa; as armadilhas dependem de lances precisos, sem uma sequência curta típica."
+  },
+  {
+   "id": "francesa",
+   "eco": "C11",
+   "name": "Defesa Francesa",
+   "side": "black",
+   "levelMin": 2,
+   "levelMax": 4,
+   "pgn": "e4 e6 d4 d5 Nc3 Nf6 e5 Nfd7",
+   "why": "As Pretas contestam o centro com uma estrutura sólida; o preço é o bispo de c8 preso atrás da cadeia e6/d5.",
+   "whitePlans": [
+    "Avançar e5 para ganhar espaço e atacar com f4, Cf3 e Dg4.",
+    "Ou trocar em d5 e jogar com calma."
+   ],
+   "blackPlans": [
+    "Atacar a base da cadeia de peões (d4) com ...c5 e ...Cc6, depois a ponta (e5) com ...f6.",
+    "Ativar o bispo de c8 com ...b6 e ...Ba6 ou ...Bd7."
+   ],
+   "structure": "Cadeia branca d4–e5 contra a cadeia preta d5–e6; as Pretas atacam a base, as Brancas atacam o rei.",
+   "variations": [
+    {
+     "name": "Winawer",
+     "pgn": "e4 e6 d4 d5 Nc3 Bb4 e5 c5 a3 Bxc3+ bxc3 Ne7 Qg4",
+     "idea": "As Pretas trocam o bispo pelo cavalo e as Brancas ganham o par de bispos, com ataque ao rei."
+    },
+    {
+     "name": "Troca",
+     "pgn": "e4 e6 d4 d5 exd5 exd5 Nf3 Nf6 Bd3 Bd6 O-O O-O",
+     "idea": "Posição simétrica e simples; boa para aprender planos sem teoria."
+    }
+   ],
+   "traps": [],
+   "noTrapsNote": "Os perigos da Francesa são estruturais (bispo ruim, ataque na ala do rei); as armadilhas curtas são raras."
+  },
+  {
+   "id": "caro-kann",
+   "eco": "B15",
+   "name": "Defesa Caro-Kann",
+   "side": "black",
+   "levelMin": 2,
+   "levelMax": 3,
+   "pgn": "e4 c6 d4 d5 Nc3 dxe4 Nxe4",
+   "why": "Como a Francesa, mas o bispo de c8 sai antes de ...e6; a estrutura é muito sólida e o final costuma ser bom para as Pretas.",
+   "whitePlans": [
+    "Linha Clássica: Cg3 e h4–h5 para ganhar espaço contra o bispo.",
+    "Avanço com e5 ou Panov com c4 e peão isolado."
+   ],
+   "blackPlans": [
+    "Desenvolver ...Bf5 e ...e6 e depois ...Cd7 ou ...Cf6.",
+    "Romper com ...c5 quando conveniente."
+   ],
+   "structure": "Cadeia de peões das Pretas em c6/d5 sem bispo ruim; as Brancas ficam com mais espaço.",
+   "variations": [
+    {
+     "name": "Desenvolvimento típico",
+     "pgn": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5",
+     "idea": "Uma sequência típica para ver os planos em ação, depois da linha-base do catálogo."
+    },
+    {
+     "name": "Avanço",
+     "pgn": "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 Be3 Nc6",
+     "idea": "As Brancas ganham espaço e as Pretas atacam a base d4 com ...c5."
+    }
+   ],
+   "traps": [
+    {
+     "name": "Mate sufocado",
+     "pgn": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6 Nd6#",
+     "idea": "Depois de ...Cd7, a jogada ...Cgf6?? permite a Dama e2 dar mate com o cavalo em d6."
+    }
+   ]
+  },
+  {
+   "id": "pirc",
+   "eco": "B07",
+   "name": "Defesa Pirc",
+   "side": "black",
+   "levelMin": 3,
+   "levelMax": 3,
+   "pgn": "e4 d6 d4 Nf6 Nc3 g6",
+   "why": "Defesa hipermoderna: as Pretas deixam o centro com as Brancas para atacá-lo depois com peças e peões.",
+   "whitePlans": [
+    "Ocupar o centro com f4 (Austríaco) ou Be3, Dd2 e ataque ao rei.",
+    "Jogar Cf3 e Be2 se preferir calma."
+   ],
+   "blackPlans": [
+    "Fianchetto com ...Bg7, roque e ruptura ...c5 ou ...e5.",
+    "Pressionar o centro e esperar o erro de ocupação."
+   ],
+   "structure": "As Brancas têm peões em e4 e d4; as Pretas contra-atacam com peças e o bispo g7.",
+   "variations": [],
+   "traps": [],
+   "noTrapsNote": "Defesa de manobra, sem armadilha famosa; o risco está em deixar o centro grande sem plano."
+  },
+  {
+   "id": "moderna",
+   "eco": "B06",
+   "name": "Defesa Moderna",
+   "side": "black",
+   "levelMin": 3,
+   "levelMax": 3,
+   "pgn": "e4 g6 d4 Bg7 Nc3 d6",
+   "why": "Parecida com a Pirc, mas ainda mais flexível: o cavalo de g8 pode ir para vários lugares.",
+   "whitePlans": [
+    "Ocupar o centro com Cf3, Be2 ou Be3 e jogar com tranquilidade.",
+    "Atacar o flanco do rei com f4 e Cf3."
+   ],
+   "blackPlans": [
+    "Aproveitar o bispo g7 e atacar o centro com ...c5 ou ...e5.",
+    "Escolher a estrutura só depois de ver o que as Brancas fazem."
+   ],
+   "structure": "Estrutura flexível; as Pretas só definem o centro mais tarde.",
+   "variations": [],
+   "traps": [],
+   "noTrapsNote": "É uma defesa de flexibilidade, sem armadilha curta conhecida."
+  },
+  {
+   "id": "escandinava",
+   "eco": "B01",
+   "name": "Defesa Escandinava",
+   "side": "black",
+   "levelMin": 1,
+   "levelMax": 2,
+   "pgn": "e4 d5 exd5 Qxd5 Nc3 Qa5",
+   "why": "As Pretas capturam o peão de e4 de imediato; a dama sai cedo, mas a estrutura que se segue é sólida.",
+   "whitePlans": [
+    "Ganhar tempo atacando a dama com Cc3 e jogar d4 e Cf3.",
+    "Desenvolver Bc4 e roquear."
+   ],
+   "blackPlans": [
+    "Retirar a dama para a5 e jogar ...c6, ...Bf5 e ...e6.",
+    "Desenvolver sem pressa e não perder o controle de d5."
+   ],
+   "structure": "Estrutura simples, sem peões fixos no centro; vence quem desenvolve melhor.",
+   "variations": [
+    {
+     "name": "2...Cf6",
+     "pgn": "e4 d5 exd5 Nf6 d4 Nxd5 Nf3 Bg4",
+     "idea": "As Pretas recuperam o peão com o cavalo em vez da dama."
+    }
+   ],
+   "traps": [],
+   "noTrapsNote": "A dama sai cedo, mas o perigo é só perder tempo com ela; não há uma armadilha curta famosa nessa linha."
+  },
+  {
+   "id": "alekhine",
+   "eco": "B04",
+   "name": "Defesa Alekhine",
+   "side": "black",
+   "levelMin": 3,
+   "levelMax": 3,
+   "pgn": "e4 Nf6 e5 Nd5 d4 d6 Nf3",
+   "why": "As Pretas provocam o avanço dos peões brancos para depois atacá-los como alvos.",
+   "whitePlans": [
+    "Quatro Peões (c4, f4) para ganhar o máximo de espaço, ou o plano moderno com Cf3.",
+    "Cuidar do avanço do peão e5."
+   ],
+   "blackPlans": [
+    "Pressionar os peões centrais com ...dxe5, ...Bg4 ou ...g6.",
+    "Quebrar a base d4 e explorar o espaço cedido."
+   ],
+   "structure": "As Brancas têm um centro grande; as Pretas jogam para desmontá-lo.",
+   "variations": [],
+   "traps": [],
+   "noTrapsNote": "O risco é posicional (centro grande contra ataque às peças); armadilhas curtas são raras."
+  },
+  {
+   "id": "gambito-dama-aceito",
+   "eco": "D26",
+   "name": "Gambito da Dama Aceito",
+   "side": "black",
+   "levelMin": 2,
+   "levelMax": 3,
+   "pgn": "d4 d5 c4 dxc4 Nf3 Nf6 e3 e6 Bxc4 c5",
+   "why": "As Pretas aceitam o peão sem tentar mantê-lo; o objetivo é atacar o centro com ...c5 e ...e6 e igualar.",
+   "whitePlans": [
+    "Recuperar o peão com e3 e Bxc4 e ocupar o centro com e4.",
+    "Ou jogar com o peão isolado na coluna d."
+   ],
+   "blackPlans": [
+    "Devolver o peão no momento certo, jogando ...c5 e ...a6 e ...b5.",
+    "Roquear e desenvolver as peças menores."
+   ],
+   "structure": "Peão isolado de dama possível; as peças ativas compensam.",
+   "variations": [],
+   "traps": [
+    {
+     "name": "Segurar o peão",
+     "pgn": "d4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5 Qf3",
+     "idea": "Segurar o peão com ...b5 enfraquece a ala da dama: a4 e Df3 criam ameaças imediatas, como atacar a torre de a8."
+    }
+   ]
+  },
+  {
+   "id": "gambito-dama-recusado",
+   "eco": "D53",
+   "name": "Gambito da Dama Recusado",
+   "side": "black",
+   "levelMin": 2,
+   "levelMax": 4,
+   "pgn": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 Nbd7",
+   "why": "As Pretas mantêm o peão de d5; o problema é o bispo de c8, que fica preso atrás da cadeia.",
+   "whitePlans": [
+    "Variante da Troca (cxd5) com estrutura Carlsbad e minoria b4–b5.",
+    "Ou manter a tensão com Bg5, Cf3 e Tc1."
+   ],
+   "blackPlans": [
+    "Equilibrar com ...Cbd7, ...c6 e ...dxc4, ou liberar o jogo com ...c5 (Tarrasch).",
+    "Libertar o bispo de c8 com ...b6 ou ...dxc4 e ...Bb7."
+   ],
+   "structure": "Estrutura sólida com peões d5 e e6; as Brancas têm espaço, as Pretas igualam por solidez.",
+   "variations": [
+    {
+     "name": "Troca",
+     "pgn": "d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 e3 c6 Bd3 Nbd7",
+     "idea": "Estrutura Carlsbad: minoria b4–b5 para as Brancas, ataque no rei para as Pretas."
+    }
+   ],
+   "traps": [
+    {
+     "name": "Armadilha do Elefante",
+     "pgn": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5 Nxd5 Nxd5 Bxd8 Bb4+ Qd2 Bxd2+ Kxd2 Kxd8",
+     "idea": "Se as Brancas pegam o peão de d5, ...Cxd5 e ...Bb4+ recuperam a dama com uma peça a mais."
+    }
+   ]
+  },
+  {
+   "id": "eslava",
+   "eco": "D17",
+   "name": "Defesa Eslava",
+   "side": "black",
+   "levelMin": 2,
+   "levelMax": 3,
+   "pgn": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5",
+   "why": "Defende d5 sem trancar o bispo de c8, que sai para f5 ou g4.",
+   "whitePlans": [
+    "Impedir ...b5 com a4 e ocupar e4 com o cavalo.",
+    "Recuperar c4 com e3 e Bxc4."
+   ],
+   "blackPlans": [
+    "Capturar em c4 e levar o bispo para f5 antes de jogar ...e6.",
+    "Equilibrar com ...Cbd7 e ...e5."
+   ],
+   "structure": "Estrutura sólida com peões c6–d5; a diagonal do bispo de f5 é o grande trunfo.",
+   "variations": [],
+   "traps": [],
+   "noTrapsNote": "Defesa sólida; os erros dela são lentidão e perda do bispo de c8, não uma armadilha curta."
+  },
+  {
+   "id": "semi-eslava",
+   "eco": "D43",
+   "name": "Defesa Semi-Eslava",
+   "side": "black",
+   "levelMin": 3,
+   "levelMax": 4,
+   "pgn": "d4 d5 c4 c6 Nf3 Nf6 Nc3 e6 e3 Nbd7 Bd3 dxc4 Bxc4 b5",
+   "why": "Junta a solidez da Eslava com a de e6; as Pretas aceitam o bispo de c8 fechado em troca de contra-jogo com ...dxc4 e ...b5.",
+   "whitePlans": [
+    "Variante de Merano: e4–e5 e ataque no centro.",
+    "Jogar com Bd3 e e4 para romper."
+   ],
+   "blackPlans": [
+    "Capturar em c4 e jogar ...b5, ...Bb7 e ...c5.",
+    "Equilibrar a abertura com ...a6."
+   ],
+   "structure": "Cadeia c6/e6/d5; a ruptura ...c5 libera o bispo.",
+   "variations": [],
+   "traps": [],
+   "noTrapsNote": "Muito teórica; as armadilhas estão em variantes profundas e não numa sequência curta."
+  },
+  {
+   "id": "grunfeld",
+   "eco": "D85",
+   "name": "Defesa Grünfeld",
+   "side": "black",
+   "levelMin": 3,
+   "levelMax": 4,
+   "pgn": "d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7",
+   "why": "As Pretas deixam as Brancas formarem um grande centro e o atacam com ...c5, ...Bg7, ...Cc6 e ...Da5.",
+   "whitePlans": [
+    "Trocar com Be3, Tc1 e Cf3 para manter o centro.",
+    "Ou jogar Dd2 e o ataque na ala do rei."
+   ],
+   "blackPlans": [
+    "Pressionar d4 com ...c5, ...Cc6 e ...Da5 e atacar a base do centro.",
+    "Recuperar o peão se o centro cair."
+   ],
+   "structure": "Centro branco com peões em c3, d4 e e4 contra as peças pretas ativas.",
+   "variations": [],
+   "traps": [],
+   "noTrapsNote": "É hipermoderna e de contra-ataque; os erros clássicos são posicionais (centro grande vs. ataque)."
+  },
+  {
+   "id": "india-rei",
+   "eco": "E92",
+   "name": "Defesa Índia do Rei",
+   "side": "black",
+   "levelMin": 3,
+   "levelMax": 4,
+   "pgn": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5",
+   "why": "As Pretas aceitam um centro branco grande e depois o atacam com ...e5 ou ...c5; o resultado é uma luta tática de ataques em alas opostas.",
+   "whitePlans": [
+    "Fechar o centro com d5 e atacar na ala da dama com c5 e b4.",
+    "Manter a pressão com Be3 e Dd2."
+   ],
+   "blackPlans": [
+    "Atacar na ala do rei com ...Ce8, ...f5, ...f4 e ...g5.",
+    "Responder à d5 com ...Ca6 e ...c6 ou ...Cbd7."
+   ],
+   "structure": "Centro branco com d5 e e4; as Pretas têm o bispo g7 forte e o rei roqueado atacado só depois.",
+   "variations": [
+    {
+     "name": "Sämisch",
+     "pgn": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3 O-O Be3 e5 d5 Nh5",
+     "idea": "As Brancas apoiam e4 com f3 e as Pretas partem para ...f5."
+    }
+   ],
+   "traps": [],
+   "noTrapsNote": "O perigo é posicional (corrida de ataques); armadilhas curtas são raras nas linhas principais."
+  },
+  {
+   "id": "nimzo-india",
+   "eco": "E48",
+   "name": "Defesa Nimzo-Índia",
+   "side": "black",
+   "levelMin": 3,
+   "levelMax": 4,
+   "pgn": "d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5",
+   "why": "O bispo crava o cavalo de c3 e as Pretas controlam e4 com peças; a ideia é dobrar os peões c brancos.",
+   "whitePlans": [
+    "Jogar com e3 e Bd3 (Rubinstein) e ocupar o centro.",
+    "Ou evitar peões dobrados com Dc2."
+   ],
+   "blackPlans": [
+    "Trocar o bispo por cavalo e atacar os peões fracos com ...c5 e ...d6.",
+    "Manter o centro com ...d5 ou ...b6."
+   ],
+   "structure": "Peões brancos dobrados em c se a troca ocorrer; as Pretas apostam na estrutura contra o par de bispos.",
+   "variations": [
+    {
+     "name": "Clássica",
+     "pgn": "d4 Nf6 c4 e6 Nc3 Bb4 Qc2 O-O a3 Bxc3+ Qxc3 b6",
+     "idea": "As Brancas evitam peões dobrados e as Pretas jogam ...b6 e ...Bb7."
+    }
+   ],
+   "traps": [],
+   "noTrapsNote": "Defesa de manobra; os erros típicos são estruturais."
+  },
+  {
+   "id": "india-dama",
+   "eco": "E17",
+   "name": "Defesa Índia da Dama",
+   "side": "black",
+   "levelMin": 3,
+   "levelMax": 3,
+   "pgn": "d4 Nf6 c4 e6 Nf3 b6 g3 Bb7 Bg2 Be7",
+   "why": "Controla e4 com o bispo de b7 e o cavalo de f6 sem mexer em d5; é uma defesa sólida contra 3.Cf3.",
+   "whitePlans": [
+    "Fianchetto com g3 e Bg2 e jogar no centro.",
+    "Ou a3 e Dc2 (Petrosian)."
+   ],
+   "blackPlans": [
+    "Pressionar e4 com ...Bb7 e ...Ce4 e roquear.",
+    "Jogar ...d5 ou ...c5 no momento certo."
+   ],
+   "structure": "Estrutura flexível; os bispos fianchettados controlam o centro.",
+   "variations": [],
+   "traps": [],
+   "noTrapsNote": "Defesa sólida, sem armadilha famosa."
+  },
+  {
+   "id": "bogo-india",
+   "eco": "E11",
+   "name": "Defesa Bogo-Índia",
+   "side": "black",
+   "levelMin": 3,
+   "levelMax": 3,
+   "pgn": "d4 Nf6 c4 e6 Nf3 Bb4+ Bd2 Qe7",
+   "why": "O xeque em b4 força uma decisão das Brancas e evita a Nimzo; é uma defesa segura.",
+   "whitePlans": [
+    "Trocar o bispo e desenvolver com e3 e Cc3.",
+    "Ocupar o centro com d5 se a oportunidade surgir."
+   ],
+   "blackPlans": [
+    "Trocar o bispo e jogar ...O-O e ...d5.",
+    "Atacar d4 com ...c5."
+   ],
+   "structure": "Estrutura sólida; as Pretas cedem uma casa mas têm solidez.",
+   "variations": [],
+   "traps": [],
+   "noTrapsNote": "Linha sólida; sem armadilha curta."
+  },
+  {
+   "id": "catala",
+   "eco": "E06",
+   "name": "Abertura Catalã",
+   "side": "white",
+   "levelMin": 3,
+   "levelMax": 4,
+   "pgn": "d4 Nf6 c4 e6 g3 d5 Bg2 Be7 Nf3 O-O",
+   "why": "O bispo em g2 pressiona d5 e a ala da dama; as Brancas aceitam sacrificar o peão de c4 em troca de pressão de longo prazo.",
+   "whitePlans": [
+    "Recuperar o peão de c4 e jogar na ala da dama.",
+    "Manter a pressão com Dc2 e Cc3."
+   ],
+   "blackPlans": [
+    "Responder com ...dxc4 (Catalã Aberta) e devolver o peão.",
+    "Ou manter ...c6 (Fechada) e jogar com calma."
+   ],
+   "structure": "As Brancas têm o par de bispos na longa diagonal; o centro é flexível.",
+   "variations": [],
+   "traps": [],
+   "noTrapsNote": "Abertura posicional; não há armadilha curta registrada."
+  },
+  {
+   "id": "benoni-moderna",
+   "eco": "A60",
+   "name": "Defesa Benoni Moderna",
+   "side": "black",
+   "levelMin": 3,
+   "levelMax": 4,
+   "pgn": "d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6",
+   "why": "Posição desequilibrada: as Pretas têm uma maioria na ala da dama e o bispo de g7; as Brancas têm o centro.",
+   "whitePlans": [
+    "Avançar e4–e5 no centro para pressionar.",
+    "Jogar Cf3, Be2 e O-O."
+   ],
+   "blackPlans": [
+    "Atacar na ala da dama com ...b5 e as colunas semiabertas.",
+    "Usar o bispo de g7 e jogar ...Cbd7 e ...Te8."
+   ],
+   "structure": "Peões brancos em d5 e e4 contra a maioria preta na ala da dama.",
+   "variations": [],
+   "traps": [],
+   "noTrapsNote": "O jogo é tático e agudo, mas sem armadilha curta conhecida."
+  },
+  {
+   "id": "gambito-benko",
+   "eco": "A57",
+   "name": "Gambito Benko",
+   "side": "black",
+   "levelMin": 3,
+   "levelMax": 3,
+   "pgn": "d4 Nf6 c4 c5 d5 b5 cxb5 a6",
+   "why": "As Pretas dão um peão em troca de colunas abertas e pressão duradoura na ala da dama.",
+   "whitePlans": [
+    "Aceitar o peão e consolidar com e3 e Cc3, devolvendo-o depois.",
+    "Manter o peão extra com cuidado."
+   ],
+   "blackPlans": [
+    "Pressionar com as torres nas colunas a e b e o bispo em g7.",
+    "Trocar as peças e recuperar o peão no fim."
+   ],
+   "structure": "Estrutura aberta na ala da dama; as Pretas têm peças ativas e as Brancas, um peão a mais.",
+   "variations": [],
+   "traps": [],
+   "noTrapsNote": "O gambito é posicional; os erros são lentos e sem armadilha curta."
+  },
+  {
+   "id": "holandesa",
+   "eco": "A81",
+   "name": "Defesa Holandesa",
+   "side": "black",
+   "levelMin": 3,
+   "levelMax": 3,
+   "pgn": "d4 f5 g3 Nf6 Bg2 g6 Nf3 Bg7 O-O O-O",
+   "why": "O peão de f5 controla e4 e prepara o ataque na ala do rei, mas enfraquece a diagonal e1–h4.",
+   "whitePlans": [
+    "Jogar c4 e Cc3 e atacar o peão de e6 ou o enfraquecimento de e4.",
+    "Usar a longa diagonal do bispo de g2."
+   ],
+   "blackPlans": [
+    "Fechar com ...d6 e preparar ...e5 (Leningrado) ou jogar ...d5 e ...c6 (Stonewall).",
+    "Atacar na ala do rei com ...Ce4."
+   ],
+   "structure": "Stonewall: peões em c6, d5, e6 e f5; Leningrado: g6 e d6 com ruptura ...e5.",
+   "variations": [],
+   "traps": [],
+   "noTrapsNote": "Linha estruturada; o cuidado é com o enfraquecimento do rei, não uma armadilha curta."
+  },
+  {
+   "id": "budapeste",
+   "eco": "A52",
+   "name": "Gambito Budapeste",
+   "side": "black",
+   "levelMin": 2,
+   "levelMax": 3,
+   "pgn": "d4 Nf6 c4 e5 dxe5 Ng4 Bf4",
+   "why": "As Pretas oferecem um peão para ganhar tempo e atividade; a posição é surpreendente para quem não conhece.",
+   "whitePlans": [
+    "Aceitar o peão e consolidar com Cf3 e Cc3, devolvendo-o se necessário.",
+    "Evitar a armadilha clássica do cavalo em d3."
+   ],
+   "blackPlans": [
+    "Recuperar o peão com ...Cxe5 e usar o bispo de b4 e a dama.",
+    "Jogar rápido com ...Bb4+ e ...Dc7."
+   ],
+   "structure": "Estrutura aberta, com as Pretas ativas e as Brancas com um peão a mais.",
+   "variations": [
+    {
+     "name": "Desenvolvimento típico",
+     "pgn": "d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6",
+     "idea": "Uma sequência típica para ver os planos em ação, depois da linha-base do catálogo."
+    }
+   ],
+   "traps": [
+    {
+     "name": "Mate do cavalo em d3",
+     "pgn": "d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3 Ngxe5 axb4 Nd3#",
+     "idea": "Depois de ...Dde7, as Brancas que tomam o bispo com axb4 sofrem mate com o cavalo em d3."
+    }
+   ]
+  },
+  {
+   "id": "london",
+   "eco": "D02",
+   "name": "Sistema Londres",
+   "side": "white",
+   "levelMin": 1,
+   "levelMax": 2,
+   "pgn": "d4 d5 Nf3 Nf6 Bf4",
+   "why": "Sistema \"monte a mesma estrutura sempre\": poucos lances novos e bom para aprender as ideias.",
+   "whitePlans": [
+    "Desenvolver Bf4, e3, c3, Cf3, Cbd2 e Bd3, depois jogar Ce5.",
+    "Atacar o rei com g4 e h4 se as Pretas roquearem."
+   ],
+   "blackPlans": [
+    "Responder com ...c5 e ...Cc6 e atacar d4.",
+    "Jogar ...Db6 para pressionar b2 e ...Ch5 para trocar o bispo."
+   ],
+   "structure": "Cadeia branca d4–e3–c3; as Pretas disputam o centro e a diagonal do bispo.",
+   "variations": [
+    {
+     "name": "Desenvolvimento típico",
+     "pgn": "d4 d5 Nf3 Nf6 Bf4 e6 e3 c5 c3 Nc6",
+     "idea": "Uma sequência típica para ver os planos em ação, depois da linha-base do catálogo."
+    },
+    {
+     "name": "Ataque a b2",
+     "pgn": "d4 d5 Nf3 Nf6 Bf4 c5 e3 Qb6 Nc3 c4 Bd3 Bf5",
+     "idea": "As Pretas pressionam b2 e as Brancas devem reagir com cuidado."
+    }
+   ],
+   "traps": [],
+   "noTrapsNote": "Sistema posicional, sem armadilha curta famosa."
+  },
+  {
+   "id": "colle",
+   "eco": "D05",
+   "name": "Sistema Colle",
+   "side": "white",
+   "levelMin": 1,
+   "levelMax": 2,
+   "pgn": "d4 d5 Nf3 Nf6 e3 e6 Bd3",
+   "why": "Outro sistema fácil de aprender: peões em d4, e3 e c3, bispo em d3 e preparação do avanço e4.",
+   "whitePlans": [
+    "Jogar Cbd2 e O-O e depois e4.",
+    "Atacar o flanco do rei com Dc2 e o sacrifício do bispo em h7."
+   ],
+   "blackPlans": [
+    "Pressionar d4 com ...c5 e ...Cc6.",
+    "Evitar a ruptura e4 com ...Bd6 e ...dxc4."
+   ],
+   "structure": "Estrutura sólida de peões e3, d4, c3; a ruptura e4 é o grande plano.",
+   "variations": [
+    {
+     "name": "Desenvolvimento típico",
+     "pgn": "d4 d5 Nf3 Nf6 e3 e6 Bd3 c5 c3 Nc6",
+     "idea": "Uma sequência típica para ver os planos em ação, depois da linha-base do catálogo."
+    }
+   ],
+   "traps": [],
+   "noTrapsNote": "É um sistema de plano; a tática do bispo em h7 aparece como tema, mas não como armadilha curta fixa."
+  },
+  {
+   "id": "trompowsky",
+   "eco": "A45",
+   "name": "Ataque Trompowsky",
+   "side": "white",
+   "levelMin": 2,
+   "levelMax": 3,
+   "pgn": "d4 Nf6 Bg5 Ne4 Bf4",
+   "why": "O bispo sai cedo, antes de e3, para fugir da estrutura e surpreender o adversário.",
+   "whitePlans": [
+    "Ocupar o centro com e3 e Cd2 e usar os bispos.",
+    "Evitar o perigo do bispo preso em f4 ou g5."
+   ],
+   "blackPlans": [
+    "Responder com ...Ce4 e ...c5 e atacar d4.",
+    "Trocar o bispo por cavalo quando conveniente."
+   ],
+   "structure": "Estruturas flexíveis; o bispo branco pode ser atacado e precisa de cuidado.",
+   "variations": [
+    {
+     "name": "Desenvolvimento típico",
+     "pgn": "d4 Nf6 Bg5 Ne4 Bf4 c5 f3 Qa5+ c3 Nf6",
+     "idea": "Uma sequência típica para ver os planos em ação, depois da linha-base do catálogo."
+    }
+   ],
+   "traps": [],
+   "noTrapsNote": "Boa para surpreender, mas sem armadilha curta fixa; os cuidados são com o bispo."
+  },
+  {
+   "id": "inglesa",
+   "eco": "A29",
+   "name": "Abertura Inglesa",
+   "side": "white",
+   "levelMin": 3,
+   "levelMax": 3,
+   "pgn": "c4 e5 Nc3 Nf6 Nf3 Nc6 g3 d5 cxd5 Nxd5",
+   "why": "Controla d5 pelo flanco; é uma Siciliana invertida com um tempo a mais para as Brancas.",
+   "whitePlans": [
+    "Fianchetto com g3 e Bg2 e jogar na ala da dama.",
+    "Montar d3 e e4 (Botvinnik)."
+   ],
+   "blackPlans": [
+    "Atacar com ...d5 ou ...c5 e responder à pressão.",
+    "Manter o centro com ...Bb4 e ...O-O."
+   ],
+   "structure": "As Brancas têm um tempo a mais; as estruturas variam entre Siciliana invertida e outras.",
+   "variations": [],
+   "traps": [],
+   "noTrapsNote": "É posicional e de transposições; não há armadilha curta conhecida."
+  },
+  {
+   "id": "reti",
+   "eco": "A09",
+   "name": "Abertura Réti",
+   "side": "white",
+   "levelMin": 3,
+   "levelMax": 3,
+   "pgn": "Nf3 d5 c4 e6 g3 Nf6 Bg2 Be7 O-O O-O",
+   "why": "Abertura hipermoderna: as Brancas atacam o centro preto a partir do flanco, com fianchetto.",
+   "whitePlans": [
+    "Fianchetto duplo com g3, Bg2 e b3, e depois jogar no centro.",
+    "Atacar d5 com c4."
+   ],
+   "blackPlans": [
+    "Controlar o centro com ...d5 e ...e6 e roquear.",
+    "Evitar a pressão com ...c6 e ...Cbd7."
+   ],
+   "structure": "As Brancas têm a longa diagonal; as Pretas ocupam o centro e respondem na hora certa.",
+   "variations": [],
+   "traps": [],
+   "noTrapsNote": "Abertura de manobra, sem armadilha curta conhecida."
+  },
+  {
+   "id": "bird",
+   "eco": "A03",
+   "name": "Abertura Bird",
+   "side": "white",
+   "levelMin": 2,
+   "levelMax": 3,
+   "pgn": "f4 d5 Nf3 Nf6 e3",
+   "why": "O peão de f4 controla e5 e prepara um ataque no flanco do rei, mas enfraquece o rei branco.",
+   "whitePlans": [
+    "Jogar Cf3, e3 e Be2 e controlar e5.",
+    "Atacar o flanco do rei com Ce5 e g4."
+   ],
+   "blackPlans": [
+    "Responder com ...d5 e ...g6 e usar o bispo.",
+    "Atacar com ...e5 (Gambito From) se aberto."
+   ],
+   "structure": "As Brancas controlam e5; as Pretas contam com a coluna f.",
+   "variations": [
+    {
+     "name": "Desenvolvimento típico",
+     "pgn": "f4 d5 Nf3 Nf6 e3 g6 Be2 Bg7 O-O O-O",
+     "idea": "Uma sequência típica para ver os planos em ação, depois da linha-base do catálogo."
+    }
+   ],
+   "traps": [],
+   "noTrapsNote": "Abertura de plano; sem armadilha curta famosa."
+  },
+  {
+   "id": "larsen",
+   "eco": "A01",
+   "name": "Abertura Larsen (1.b3)",
+   "side": "white",
+   "levelMin": 2,
+   "levelMax": 3,
+   "pgn": "b3 e5 Bb2 Nc6 e3",
+   "why": "O bispo de b2 domina a longa diagonal; é uma abertura flexível, de jogo posicional.",
+   "whitePlans": [
+    "Ocupar a longa diagonal e jogar e3 e Cf3.",
+    "Equilibrar com c4 e Cc3."
+   ],
+   "blackPlans": [
+    "Ocupar o centro com ...e5 e ...d5 e desenvolver o bispo.",
+    "Neutralizar a diagonal e roquear."
+   ],
+   "structure": "As Brancas têm o bispo longo; as Pretas ocupam o centro de imediato.",
+   "variations": [
+    {
+     "name": "Desenvolvimento típico",
+     "pgn": "b3 e5 Bb2 Nc6 e3 d5 Bb5 Bd6",
+     "idea": "Uma sequência típica para ver os planos em ação, depois da linha-base do catálogo."
+    }
+   ],
+   "traps": [],
+   "noTrapsNote": "Abertura flexível, sem armadilha curta conhecida."
+  },
+  {
+   "id": "ataque-indio-rei",
+   "eco": "A07",
+   "name": "Ataque Índio do Rei",
+   "side": "white",
+   "levelMin": 2,
+   "levelMax": 2,
+   "pgn": "Nf3 d5 g3 Nf6 Bg2",
+   "why": "Um sistema \"monte o mesmo esquema\": fianchetto, d3, Cbd2 e e4; boa para quem quer evitar teoria.",
+   "whitePlans": [
+    "Montar g3, Bg2, O-O, d3, Cbd2 e e4.",
+    "Atacar o flanco do rei com e5 e Ch4."
+   ],
+   "blackPlans": [
+    "Ocupar o centro com ...d5 e ...c5 e desenvolver.",
+    "Evitar o avanço e4 com ...e5."
+   ],
+   "structure": "Sistema flexível; as Brancas escolhem a estrutura depois de ver a resposta.",
+   "variations": [
+    {
+     "name": "Desenvolvimento típico",
+     "pgn": "Nf3 d5 g3 Nf6 Bg2 c6 O-O Bg4 d3 Nbd7",
+     "idea": "Uma sequência típica para ver os planos em ação, depois da linha-base do catálogo."
+    }
+   ],
+   "traps": [],
+   "noTrapsNote": "É um sistema de plano, sem armadilha famosa."
+  }
+ ]
+}

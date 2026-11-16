@@ -1,0 +1,6 @@
+Piece set: Celtic
+Author: Maurizio Monge
+License: MIT
+Source: https://github.com/lichess-org/lila/tree/master/public/piece/celtic
+Use in ChessTier: SVGs rasterized to PNG (tools/pieces/rasterize.mjs), shown in the board picker and in matches against residents.
+Changes: rasterized and cropped to the drawing bounds; no other edits.

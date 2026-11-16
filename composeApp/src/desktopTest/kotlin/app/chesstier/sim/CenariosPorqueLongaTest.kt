@@ -1,6 +1,7 @@
 package app.chesstier.sim
 
 import app.chesstier.coach.director.Intent
+import app.chesstier.coach.director.TeachMode
 import app.chesstier.coach.explain.MoveExplanation
 import app.chesstier.game.PlayerColor
 import kotlin.test.Test
@@ -15,7 +16,16 @@ class CenariosPorqueLongaTest {
     private val respostas = "e7e5 b8c6 f8c5 g8f6 e5d4 c5b4 f6e4 e4c3 b4c3 d7d6".split(" ")
 
     @Test
-    fun partidaLongaComPorques() = simular("porque-partida-longa", oponente = respostas) {
+    fun partidaLongaComPorques() = partidaLonga(TeachMode.ALWAYS)
+
+    @Test
+    fun partidaLongaSoErrosGraves() = partidaLonga(TeachMode.BLUNDERS)
+
+    @Test
+    fun partidaLongaNunca() = partidaLonga(TeachMode.NEVER)
+
+    private fun partidaLonga(modo: TeachMode) = simular("porque-partida-longa-${modo.id}", oponente = respostas, momentoDeEnsino = true) {
+        facade.setTeachMode(modo)
         abrirJogar()
         novaPartida(PlayerColor.WHITE)
         for (uci in meus) {
@@ -47,6 +57,16 @@ class CenariosPorqueLongaTest {
         conferir("nenhuma fala do porquê usa 'para <casa>' como descrição") {
             facade.coachFeed.value.none { Regex("""\blance d[oa]s? \w+ para [a-h][1-8]\b""").containsMatchIn(it) }
         }
-        print("porque-partida-longa")
+        // Meios-lances do jogador: 1, 3, ..., 19. Duas falas do porquê ficam a pelo menos whyWindowPlies uma da outra,
+        // então cabem no máximo (19 - 1) / janela + 1 (ALWAYS: 4; BLUNDERS e NEVER: 2). Só conta razão de lance bom.
+        val teto = (2 * meus.size - 2) / modo.whyWindowPlies + 1
+        conferir("teto de falas do porquê em ${modo.id}: no máximo $teto em ${meus.size} lances (#183)") {
+            falas.count { it.intent == Intent.EXPLAIN_WHY && it.insight?.isPlayer == true && it.why is MoveExplanation.Positive } <= teto
+        }
+        conferir("a mesma razão não se repete em falas seguidas do porquê (#183)") {
+            falas.filter { it.intent == Intent.EXPLAIN_WHY && it.insight?.isPlayer == true }
+                .map { it.why?.let { w -> w::class } }.zipWithNext().none { (a, b) -> a != null && a == b }
+        }
+        print("porque-partida-longa-${modo.id}")
     }
 }

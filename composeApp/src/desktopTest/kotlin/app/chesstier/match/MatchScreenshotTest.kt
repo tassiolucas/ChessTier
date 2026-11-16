@@ -93,10 +93,34 @@ class MatchScreenshotTest {
     }
 
     @Test
+    fun challengeNoticeShowsLevelAndAdjustmentRule() {
+        val notice = "Desafio contra Sarah · nível 0–400 · a força se ajusta conforme a partida. Vença para conquistar o andar."
+        val empty = MatchUiState.of(1, "Sarah", PlayerColor.WHITE, true, ChessGame.STARTING_FEN, 600_000, 600_000, emptyList())
+        val plain = shoot("match-start-plain", false, empty, HistoryCursor(0), listOf("Sua vez."), ChessGame.STARTING_PLACEMENT)
+        val withNotice = shoot("match-challenge-notice", false, empty, HistoryCursor(0), listOf(notice), ChessGame.STARTING_PLACEMENT)
+        assertFalse(plain.contentEquals(withNotice))
+        assertNotNull(Res.allStringResources["match_challenge_notice"])
+    }
+
+    @Test
     fun matchStringsExist() {
         listOf(
             "match_plate", "match_you", "match_turn_white", "match_turn_black", "match_waiting", "match_over",
             "match_menu_hint", "match_menu_takeback", "match_menu_connect", "match_menu_disconnect",
         ).forEach { assertNotNull(Res.allStringResources[it], "missing string resource $it") }
+    }
+
+    /** Issue #243: Sarah's real portrait replaces the dashed placeholder, by pose, day and night. */
+    @Test
+    fun sarahPortraitShowsByPoseDayAndNight() {
+        fun sarah(fen: String) = MatchUiState.of(1, "Sarah", PlayerColor.WHITE, true, fen, whiteMs = 582_000, blackMs = 541_000, moves = moves)
+        val idleFen = "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 3 3"
+        val idle = shoot("match-sarah-idle-day", false, sarah(idleFen))
+        val thinking = shoot("match-sarah-thinking-day", false, sarah(afterBb5))
+        val night = shoot("match-sarah-thinking-night", true, sarah(afterBb5))
+        val placeholder = shoot("match-raffi-thinking-day", false, state(afterBb5))
+        assertFalse(idle.contentEquals(thinking))
+        assertFalse(thinking.contentEquals(night))
+        assertFalse(thinking.contentEquals(placeholder))
     }
 }

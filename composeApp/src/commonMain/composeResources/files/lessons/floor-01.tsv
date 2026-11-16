@@ -1,0 +1,629 @@
+#floor	1	400	800
+7kMmo	3r3k/p4ppp/1p3b2/8/6Q1/7R/1P4PP/2Br3K w - - 1 28	g4d1 d8d1	403	hangingPiece mateIn1 backRankMate	1
+WWvDi	r5k1/p4ppp/5q2/1Qp2b2/3p4/P6P/1PPN1PP1/4N1K1 b - - 0 24	a8e8 b5e8	403	hangingPiece mateIn1	1
+QOLOD	2kr3r/pp2b2p/4p1np/1q1pP3/1P1P4/P7/3Q2PP/RN2NR1K w - - 0 18	b1c3 b5f1	404	hangingPiece mateIn1	1
+braBx	2k5/1pB4p/p7/2n5/2Q5/2P5/P1P3PP/4rr1K w - - 0 32	c4f1 e1f1	404	hangingPiece mateIn1 backRankMate	1
+w5dLq	3r4/pp3nk1/4R2p/8/8/8/P2N1PPP/6K1 w - - 1 26	d2e4 d8d1	408	mateIn1 backRankMate	1
+S5Wtv	r1b1nk1Q/ppq1rpp1/4p1n1/6P1/2PP4/7R/PB1N3P/R5K1 b - - 5 22	g6h8 h3h8	411	mateIn1 backRankMate	1
+5n0Xl	r7/p6p/3Q2pk/4p3/3pP3/3P4/2P2RPP/4q2K w - - 1 29	f2f1 e1f1	413	hangingPiece mateIn1	1
+Gltlf	3Q4/3b2pk/2p4p/8/1p2P3/2N5/1P1r2PP/1q5K w - - 0 29	c3b1 d2d1	415	mateIn1 backRankMate	1
+vHG55	2r5/Q4nk1/3p4/3P2p1/6P1/7P/PP6/K1q2R2 w - - 2 35	f1c1 c8c1	417	mateIn1 backRankMate	1
+pgn0O	3k4/R7/4p3/8/p1rP4/B7/5PPP/6K1 w - - 4 45	a3c5 c4c1	419	mateIn1 backRankMate	1
+c-queen-mate	7k/8/5K2/8/8/8/8/6Q1 w - - 0 1	g1g7	420	mateIn1 constructed basicMate	0
+doYN7	4R1k1/p5pp/2p1q3/4p2Q/3pP3/3P3P/2P2PP1/6K1 b - - 0 27	e6e8 h5e8	427	hangingPiece mateIn1	1
+Fb2Fj	6k1/1p3pp1/4bB1p/1pp5/2P5/1P1R4/1P3PPP/r5K1 w - - 1 23	d3d1 a1d1	430	hangingPiece mateIn1 backRankMate	1
+nUFgm	8/p5pk/8/4B3/2q1N3/5P1P/PP5P/5R1K w - - 4 30	a2a3 c4f1	434	hangingPiece mateIn1	1
+MoQoi	3q1Q1k/6pp/8/1p2p3/1P1p4/P6P/6P1/5RK1 b - - 3 36	d8f8 f1f8	436	mateIn1 backRankMate	1
+R3YTH	4r1rk/4PR2/1N5p/2p5/Pp1p4/1P1Pb3/2P1R2P/7K w - - 3 42	b6d5 g8g1	437	mateIn1	1
+Mmh5J	6k1/5p1p/4p1p1/1p2P3/1q3n2/1P3P2/2Q3PP/6RK w - - 3 41	g1e1 b4e1	439	hangingPiece mateIn1	1
+c-rook-mate	7k/8/6K1/8/8/8/8/R7 w - - 0 1	a1a8	440	mateIn1 backRankMate constructed basicMate	0
+JzASt	4rk2/pp3p1p/2b3p1/2p5/6q1/2P5/PP3P1P/3QR1K1 w - - 0 25	d1g4 e8e1	449	hangingPiece mateIn1	1
+TIUAO	rn2k2r/ppq1pp2/2p2p2/7b/3N3P/2P1Q3/PP3P2/2K1RB1R b kq - 1 16	b8d7 e3e7	449	mateIn1	1
+zYEfp	2RrQ1k1/1n3ppp/pq2pb2/4p3/1p6/5NN1/PP3PPP/6K1 b - - 1 23	d8e8 c8e8	449	mateIn1 backRankMate	1
+dGdMG	r3r1k1/2p2ppp/b1p2n2/3p4/5B2/PNP2Q2/5PPP/R3q1K1 w - - 0 23	a1e1 e8e1	453	mateIn1 backRankMate	1
+gtjo2	6k1/1br2ppp/8/p3pN2/P7/2P2r2/1P4PP/3R3K b - - 0 37	f3f5 d1d8	453	mateIn1 backRankMate	1
+bHZsQ	4r3/ppp2pkp/6p1/3B1bN1/3b4/P7/1P1R2PP/R3r2K w - - 2 30	a1e1 e8e1	454	mateIn1 backRankMate	1
+p4rTo	4Q3/ppkr1n2/8/q3p3/3p2P1/8/PPP4B/2KR4 w - - 11 34	d1e1 a5e1	454	hangingPiece mateIn1	1
+6WaHS	4r1k1/p4ppp/1pp2n2/6B1/2P5/1P6/P4PPP/1b1BR1K1 w - - 1 22	a2a3 e8e1	457	hangingPiece mateIn1 backRankMate	1
+JZWfO	r6k/4Qq1R/r1p4p/p2pBp2/P2P3P/2P1P1P1/5P2/5K2 b - - 12 36	h8h7 e7f7	457	hangingPiece mateIn1	1
+c-promote	8/4P1k1/8/8/8/8/8/4K3 w - - 0 1	e7e8q	460	promotion constructed	0
+eqHGK	8/1p4k1/1N2p1p1/4P2p/6n1/4Q1Pb/7P/3r2KB w - - 1 41	e3e1 d1e1	460	hangingPiece mateIn1	1
+7gJ3X	6k1/5ppp/N3p3/1p6/1Pp5/2P3P1/r1n2P1P/3R2K1 b - - 2 31	a2a6 d1d8	462	mateIn1 backRankMate	1
+1cP6D	R7/8/5Kpk/5p1p/P6P/6r1/8/8 b - - 1 44	g3c3 a8h8	463	mateIn1	1
+ariqG	k2r4/p1R1N3/Kp3p2/1P5p/5Q2/q7/7N/8 w - - 1 39	f4a4 a3a4	463	hangingPiece mateIn1	1
+NWzyK	rn1R3k/pp5p/2p2rpP/5p2/6q1/P1P5/1PB2PP1/2B2RK1 b - - 1 22	f6f8 d8f8	466	hangingPiece mateIn1	1
+UYg2E	3r2k1/ppp2pp1/2n5/7p/5bP1/2B5/PPP2P2/1K1B3R w - - 0 20	h1h5 d8d1	466	hangingPiece mateIn1 backRankMate	1
+PpGd6	r6r/ppp2kp1/7p/1Q2p3/1b1n4/3P2N1/PPP1bqPP/R1BK1R2 w - - 0 16	g3e2 f2f1	472	hangingPiece mateIn1	1
+SK2SK	2r4k/p4pp1/1p3N1p/3p2n1/1P4Q1/P5P1/1B2qP1P/5RK1 b - - 1 22	e2b2 g4c8	472	hangingPiece mateIn1	1
+k9EDZ	k2r4/pp1Q2pp/5b2/2R5/8/7P/PPP2PP1/6K1 b - - 2 28	d8d7 c5c8	474	mateIn1 backRankMate	1
+mMRbp	r1b2r1k/pp2qB1p/6p1/2n1Q3/5B2/6P1/PP2PP1P/R4RK1 b - - 0 17	e7e5 f4e5	474	mateIn1	1
+UZ4td	8/5Q2/8/p7/1q6/k7/2K5/8 b - - 9 59	b4b3 f7b3	477	mateIn1	1
+nPcZv	2r3k1/5ppp/3npb2/3p4/3N4/1R2P3/5PPP/Q1r3K1 w - - 1 26	a1c1 c8c1	477	hangingPiece mateIn1 backRankMate	1
+beWOP	4k3/7P/5K1b/5P2/8/8/8/8 b - - 0 63	e8f8 h7h8q	478	mateIn1 promotion	1
+VTwV9	2kr1bnr/pb1p1pp1/1p1P2np/8/1q6/2N2N2/PPPBQ1PP/2KR1B1R b - - 0 14	d8e8 e2e8	479	hangingPiece mateIn1	1
+S9SCc	r1r3k1/p3ppbp/5np1/6N1/4P2P/3q4/PPQp1PP1/RKBN3R w - - 3 18	c2d3 d2c1q	480	mateIn1 promotion	1
+ZZwhG	rn2kr2/p6p/1p1qRB2/2pp1Q2/8/1B1P4/PPP2PPP/R2K4 b q - 0 21	d6e6 f5e6	481	hangingPiece mateIn1	1
+ormdU	3r1k2/1p3pp1/8/2n2q2/2N1p1Q1/PpP5/5PPP/6K1 w - - 0 30	g4f5 d8d1	483	mateIn1 backRankMate	1
+N7AJ6	2r1R1k1/5ppp/7q/1BP5/8/6B1/b4PPP/4R1K1 b - - 1 29	c8e8 e1e8	486	mateIn1 backRankMate	1
+VAUCv	1Q1r3k/p4ppp/p7/4Pp2/2p2P2/8/P1q2BPP/RR4K1 b - - 0 27	d8b8 b1b8	487	mateIn1 backRankMate	1
+iEP12	8/kbp5/pp4p1/3P4/1qP3Qp/8/PP3PPP/4R1K1 w - - 2 28	b2b3 b4e1	487	hangingPiece mateIn1	1
+Xob7F	3r2k1/1pp4p/p3pKp1/8/4NP2/2B5/PP4q1/3R3R b - - 1 28	g2e4 d1d8	488	hangingPiece mateIn1	1
+rV55i	2r3k1/R4p1p/4p1p1/P7/8/8/2r2PPP/2R3K1 w - - 0 27	a5a6 c2c1	489	hangingPiece mateIn1 backRankMate	1
+8cGAK	r1b1r1k1/ppp2ppp/8/6q1/2Pp4/3P4/PBP1nPPP/R2QR2K b - - 3 15	e2f4 e1e8	490	hangingPiece mateIn1 backRankMate	1
+U3WG0	6r1/1p3qrk/p2p4/1Pp1pp1R/P1P1Pp2/3P3Q/5PR1/6K1 b - - 0 34	f7h5 h3h5	493	hangingPiece mateIn1	1
+VY0Gn	5qk1/1b4pp/p3B3/4p3/8/1P5P/P1P3P1/5RK1 b - - 0 26	g8h8 f1f8	493	hangingPiece mateIn1 backRankMate	1
+uTh2A	6k1/2r4p/8/bR2p3/P2nPp2/8/6PP/2R4K w - - 7 47	b5a5 c7c1	493	hangingPiece mateIn1 backRankMate	1
+ulv09	5k2/7P/5K2/2p1p3/2P1P2r/8/8/8 b - - 6 51	h4e4 h7h8q	493	mateIn1 promotion	1
+AoSYc	3r4/R2b2kp/1Q1P1pp1/4p3/6q1/8/PP3PPP/3R2K1 w - - 1 36	b6d8 g4d1	495	hangingPiece mateIn1 backRankMate	1
+8G37Z	5r1r/pp1kb1Np/4ppn1/1q1pP3/3P4/2P5/P1Q3PP/R1B2R1K w - - 0 20	a2a4 b5f1	496	hangingPiece mateIn1	1
+1E3zj	7r/2p1R3/3p1k2/4p3/pp2P3/3P4/PPP2r2/1K5R w - - 3 27	h1h8 f2f1	498	mateIn1 backRankMate	1
+3zSMT	4r1k1/2q2ppp/4p3/RQ1pN3/3P4/6PP/5n1K/8 b - - 1 31	f2e4 b5e8	503	hangingPiece mateIn1	1
+EqIIh	r3br1k/6p1/3Q2Pp/p1pPp1bP/1p2Pp2/1P3P2/q1P1N3/1NKRB3 b - - 0 28	a5a4 d6f8	503	hangingPiece mateIn1	1
+PRIdp	rn3rk1/p4pp1/q1Pb3p/8/1P1Np3/P7/3Q1PP1/2R1NR1K w - - 0 26	c6c7 a6f1	505	hangingPiece mateIn1	1
+kxRRZ	3Q2k1/4r1pp/p4b2/1p2N3/P1pP1q2/2P4b/5PP1/6K1 b - - 1 35	e7e8 d8e8	505	hangingPiece mateIn1	1
+vOb6c	2r2rk1/1ppq1p1p/p2p4/8/2P1pPR1/1P6/PB4PP/R2Q2K1 b - - 0 20	d7g4 d1g4	506	hangingPiece mateIn1	1
+KXWsX	r3k2r/p1q2pp1/2p1p1p1/2Np4/3Pn3/PPP5/5PPP/R2Q1RK1 w kq - 1 18	c5e4 c7h2	508	mateIn1	1
+Oc9FM	r1bR3k/p5pp/5q2/p3pn2/8/3Q2P1/PP3P1P/2R3K1 b - - 1 24	f6d8 d3d8	508	hangingPiece mateIn1 backRankMate	1
+YO17M	r1br2k1/pp3ppp/4p3/3n4/8/PNQ1BP2/2P3PP/2KR3R b - - 0 16	d5c3 d1d8	509	hangingPiece mateIn1 backRankMate	1
+Wg5EF	r2k1b1r/1b4qp/p2p1p1n/1p6/2PQ4/P1N5/BPP2PPP/R1B2RK1 w - - 3 18	c4b5 g7g2	510	mateIn1	1
+b19gx	r5k1/2p3p1/3b1n1p/q7/p6Q/1P1P4/P1PN1PPP/4R1K1 w - - 2 27	d2c4 a5e1	510	hangingPiece mateIn1	1
+vQC82	2r1k2r/pp3p1p/3b2p1/4p3/2q1P3/8/P1P3PP/R1BQ1R1K w k - 0 17	d1d6 c4f1	510	hangingPiece mateIn1	1
+2HadE	rr1n2k1/2pq1ppp/2p5/p1Pp4/Q2P1P2/P1N4P/1P2RKP1/1R6 b - - 0 23	d7f5 e2e8	511	mateIn1 backRankMate	1
+YLOtj	8/5pPP/5P2/5k1K/3r3B/8/8/8 w - - 1 64	h5h6 d4h4	511	hangingPiece mateIn1	1
+ktfcD	7k/3rqRpp/2bN4/p1P1Q3/p3P3/8/B5PP/6K1 b - - 0 33	e7e5 f7f8	512	mateIn1 backRankMate	1
+u9mn2	r5nr/pp4p1/1kp4p/2b1p1n1/4P1Q1/1BPq4/PP4PP/RNB2R1K w - - 0 16	c1g5 d3f1	513	hangingPiece mateIn1	1
+cdTfI	4r1k1/pp3ppp/2q2n2/2pp4/8/2N2Q2/PPPP1PPP/R1B3K1 w - - 0 14	d2d3 e8e1	515	mateIn1 backRankMate	1
+9H3KC	r6k/pp4pp/3p4/2p1nR2/3pP3/3P4/PPPN2PP/6K1 b - - 0 20	a8f8 f5f8	517	hangingPiece mateIn1 backRankMate	1
+sggKC	5r1k/pr1b2pp/3Q1b2/3p1pq1/3B4/8/P2N1PPP/R4RK1 b - - 5 26	f6d4 d6f8	520	hangingPiece mateIn1	1
+73KWo	2k1rb1r/pbpp4/1p6/5Np1/4n1P1/2PB2Pp/PPP4B/R3R1K1 b - - 4 24	e4d2 e1e8	521	hangingPiece mateIn1 backRankMate	1
+98Fjo	r1k1Rb1r/ppp2qpp/3p4/3n2B1/Q7/2N5/PPP2PPP/R5K1 b - - 1 15	f7e8 a4e8	521	hangingPiece mateIn1	1
+X2E5i	2r1r1k1/1p3ppp/p7/3b4/1Rp5/N1q2P2/3R2PP/2Q4K w - - 7 29	c1c3 e8e1	521	mateIn1 backRankMate	1
+lK0ov	5r2/1pp1n1pk/4Q2p/r7/P3P3/2P5/6PP/RN1R1q1K w - - 2 26	d1f1 f8f1	523	mateIn1 backRankMate	1
+syYpn	R6k/5rpp/8/2P3b1/2BP4/2n3P1/1r3P1P/5RK1 b - - 1 29	f7f8 a8f8	523	hangingPiece mateIn1 backRankMate	1
+gH4DX	2Q3k1/pp2rppp/1b6/8/8/1q4PB/6PP/5R1K b - - 1 33	e7e8 c8e8	525	hangingPiece mateIn1	1
+vyALz	4r1k1/pp3ppn/2b5/2pq4/2N5/1PP5/P1Q2PPP/3R2K1 w - - 0 24	d1d5 e8e1	526	mateIn1 backRankMate	1
+CF1BH	r1b1r1k1/1p1p1ppp/p1pB1q2/2P1n3/5P2/P5P1/2P3BP/R2QR1K1 b - - 0 20	e5c4 e1e8	529	hangingPiece mateIn1 backRankMate	1
+FeOHI	r2qkb1r/pp1np2p/4p1Q1/3p2P1/7P/3B3R/PPPB1P2/R3K3 b Qkq - 0 18	h7g6 d3g6	529	mateIn1	1
+NiRzW	r1b3k1/p1p2ppp/8/N1b5/8/8/PPPP1qPP/R1BQr2K w - - 0 15	d1e1 f2e1	530	hangingPiece mateIn1 backRankMate	1
+UH27S	4Q2k/p1q2rpp/2p5/1p3pr1/2B5/2P4P/PP3P2/3R1K2 b - - 1 30	f7f8 e8f8	530	hangingPiece mateIn1	1
+eGzBj	r2qk2r/1p2bppp/p1n1p3/4P3/4QP2/2PB4/P5PP/R4RK1 b kq - 0 18	e8g8 e4h7	531	mateIn1	1
+ibDyQ	5r1k/3b3p/2p3p1/pr1p2b1/2qPp1P1/Q1P4P/1P3p2/RK3R1N b - - 3 30	e4e3 a3f8	531	hangingPiece mateIn1	1
+gfTsR	1b2r1k1/5ppp/PP3q2/2pQ4/2N1b3/7P/5PP1/R3R1K1 b - - 0 27	e4d5 e1e8	532	hangingPiece mateIn1 backRankMate	1
+59KkL	1r3r1k/1R3p1p/p1n1pq2/1pQ2p2/1P6/PB2PN2/5PPP/5RK1 b - - 0 20	b8b7 c5f8	533	hangingPiece mateIn1	1
+ewUGm	1r3rk1/p4ppp/q1p4b/4p2Q/4P3/2N5/PPP3PP/R4R1K w - - 1 18	c3d1 a6f1	533	hangingPiece mateIn1	1
+hgDar	2R3k1/pp3prp/7p/6b1/4q3/1P5P/1P3PP1/K2R4 b - - 1 29	e4e8 c8e8	534	hangingPiece mateIn1 backRankMate	1
+ujDG1	k2r4/pp4pp/2p5/1qb1B3/N5Q1/8/PPP3PP/5R1K w - - 2 22	a4c5 b5f1	537	hangingPiece mateIn1	1
+m1Tbv	r1b1Q1kr/ppNp1ppp/5n2/5q2/2N5/8/P1P2PPP/R3R1K1 b - - 2 18	f6e8 e1e8	538	mateIn1 backRankMate	1
+HIjjO	1r3rk1/2q2ppp/p1p1p3/2ppPnN1/3P2P1/2P4P/PPQ2P2/1R1R2K1 b - - 0 17	f5h4 c2h7	540	mateIn1	1
+XAm8U	2b1k3/2p1pp1p/p5rb/p7/3P4/1P1R1PP1/1PK4P/6NR w - - 5 18	c2c3 g6c6	540	mateIn1	1
+LB7YN	1r4k1/p4p2/Q5p1/4P1Pp/3RP2P/8/PPP5/1K2q3 w - - 1 27	d4d1 e1d1	543	hangingPiece mateIn1	1
+sGrxF	6k1/pp2rp1p/2q3p1/8/3N4/1Q6/PP3PPP/3b2K1 w - - 0 24	d4c6 e7e1	543	mateIn1 backRankMate	1
+vaF5Y	R3Q3/2pr1rpk/1pp4p/8/8/2P5/2P3PP/4Rq1K w - - 2 25	e1f1 f7f1	543	mateIn1 backRankMate	1
+VoznZ	2rq1rk1/5pp1/p3p2p/3p1b2/1P1Qn3/P5P1/1B2PPBP/R4RK1 b - - 4 18	c8c4 d4g7	545	mateIn1	1
+6g3IA	r1r5/p2p1k1p/5qp1/3p4/8/R1B5/1P3PPP/2R3K1 w - - 0 30	c3f6 c8c1	548	hangingPiece mateIn1 backRankMate	1
+ctC5q	r2qk2r/1b2pp1p/pp1p2p1/2pP4/2P2P2/1P1P4/P2BB1PP/Q4RK1 b kq - 0 14	d8d7 a1h8	548	hangingPiece mateIn1 backRankMate	1
+lXEVw	r1b3k1/pp4pp/2p5/8/2Bb2P1/2N4P/PP1K4/5R2 b - - 1 25	g8h8 f1f8	548	mateIn1 backRankMate	1
+qepTm	1k6/1pp1rp1p/1b1p2p1/PR6/2q2P2/2P2N2/3Q2PP/1R3K2 w - - 1 40	d2d3 c4d3	548	hangingPiece mateIn1	1
+3R4PF	8/8/1p1q2kp/1Pr2pp1/4p3/Q3P3/5PPP/2R3K1 w - - 0 33	c1c5 d6d1	549	mateIn1 backRankMate	1
+HByRB	r2qk2r/p4ppp/2p5/n3p1N1/B5n1/2Pb1Q2/PP3bPP/RNB2K1R w kq - 0 13	f3d3 d8d3	550	hangingPiece mateIn1	1
+MMM2s	3q2kr/4b1pp/pr1Pb3/1pp5/5Qn1/8/PPP2PPP/RNBR2K1 w - - 1 17	d6e7 d8d1	550	hangingPiece mateIn1	1
+lidX3	5rk1/p2bbpp1/2ppp2p/q7/4P3/P2BQ3/1rP1NPPP/1R2R1K1 w - - 2 18	b1b2 a5e1	550	hangingPiece mateIn1	1
+oSJZu	5rk1/1p3pB1/p3p3/2b1P2Q/Pn6/7R/1p4PP/2r2RK1 w - - 3 26	g1h1 c1f1	550	hangingPiece mateIn1 backRankMate	1
+xYEXa	4r2k/1p2p2p/p2p1QpB/3P4/8/1n3NP1/q1r2PKP/4R3 b - - 0 26	e7f6 e1e8	551	hangingPiece mateIn1	1
+ZINJP	6k1/3npp1p/3p4/2pP3p/Nq2PP2/8/1PP3PP/4Q1K1 w - - 2 22	b2b3 b4e1	553	hangingPiece mateIn1	1
+qVIWd	r1b1r1k1/1pp2ppp/p7/5P2/7q/BPPN2Q1/2P4P/R3R2K b - - 0 20	h4g3 e1e8	553	hangingPiece mateIn1 backRankMate	1
+Ya8Wj	rn1Q3k/p2prBpp/1pb2p2/6q1/1P1BP3/P4P2/2K3P1/6R1 b - - 2 24	e7e8 d8e8	557	hangingPiece mateIn1 backRankMate	1
+LdLHc	5rk1/qp4pp/p1npp3/4p1b1/NP2P3/P2BP3/2PQR1PP/R4r1K w - - 9 20	a1f1 f8f1	559	mateIn1 backRankMate	1
+10TDQ	5r1k/1q5p/p2Q2p1/1pp2r2/2Pb1p2/P2P3P/1P1B2P1/1R3R1K b - - 0 22	f5h5 d6f8	561	hangingPiece mateIn1	1
+VcCuW	6r1/pk2n2Q/1p2q3/1n6/3P1B2/4P2K/5PPP/5B1R w - - 3 27	g2g4 e6g4	561	mateIn1	1
+bSBVq	6k1/p1pq1ppp/4bn2/8/4P3/Q2P4/P3rPPP/RN3RK1 w - - 2 18	f1e1 e2e1	562	hangingPiece mateIn1 backRankMate	1
+pTlfj	q2R3k/p1P3pp/8/5b2/8/P7/5PPP/6K1 b - - 1 35	a8d8 c7d8q	563	hangingPiece mateIn1 backRankMate promotion	1
+2NLoE	3Rn1k1/p4ppp/8/4q3/2P1p3/4B3/PQ3PPP/6K1 b - - 0 22	e5b2 d8e8	566	hangingPiece mateIn1 backRankMate	1
+klRCO	2r1r3/pp1q2p1/2pk1p2/2Nn1PpQ/8/6R1/PP4PP/4R2K w - - 6 33	c5d7 e8e1	567	hangingPiece mateIn1 backRankMate	1
+iDLcA	rn2kb1r/ppp2pp1/3qpnp1/8/8/2NP4/PPP1BPPP/R1BQ1RK1 w kq - 0 10	e2f3 d6h2	568	mateIn1	1
+lQ5V3	6k1/p4ppp/4p3/2b2B2/2Pr2n1/P1N5/1P4PP/3R2K1 w - - 0 26	f5g4 d4d1	568	mateIn1	1
+kV316	rn1r2k1/pp2nppp/2p2q2/5P2/2Nb1P2/2N3P1/PP4BP/R1BQ1R1K b - - 1 13	d4c3 d1d8	570	hangingPiece mateIn1 backRankMate	1
+Fd8J1	5rk1/4bp1p/4p1p1/pp2P3/2q5/P1P3Q1/1P4PP/3R1R1K w - - 0 25	d1d4 c4f1	572	hangingPiece mateIn1	1
+NjE2G	rn1R3k/1b3rpp/p3B3/1p6/2p1nB2/2P3P1/5P1P/R5K1 b - - 1 20	f7f8 d8f8	573	hangingPiece mateIn1 backRankMate	1
+dqSUv	1k3r2/ppp4p/1b2RB2/3r4/7n/3P3B/PPP3PP/5R1K w - - 8 33	f6h4 f8f1	573	hangingPiece mateIn1 backRankMate	1
+BTyZF	4R3/P1R5/1P1k4/7p/5P2/4n1P1/r7/1r2K3 w - - 9 57	c7c1 b1c1	576	hangingPiece mateIn1	1
+SLD0q	3r3k/p3b3/1p2p1n1/4n2N/2pP4/PP2B3/2R2PPP/3R2K1 w - - 0 29	d4e5 d8d1	576	hangingPiece mateIn1 backRankMate	1
+ZvUUI	5r1k/pp4pp/4b3/8/8/1PPQ4/P5PP/5r1K w - - 0 27	d3f1 f8f1	576	hangingPiece mateIn1 backRankMate	1
+hs51j	4Q2k/p4rpp/8/P2p4/8/2q1P3/2P2nPP/5RK1 b - - 1 32	f7f8 e8f8	576	hangingPiece mateIn1	1
+T70vs	r1b2r1k/pppp2pp/8/6B1/2Bn4/8/P1P3PP/R4RK1 b - - 1 16	b7b6 f1f8	577	hangingPiece mateIn1 backRankMate	1
+D9pBi	r4rk1/bp1n1ppp/p7/3p2N1/6b1/qNPQ4/P1R1BPPP/R5K1 b - - 0 18	g4e2 d3h7	578	mateIn1	1
+bVLqO	1rb2rk1/1p2pp2/p2p2pp/2pPb3/PqP1P3/2NB3P/RPQ2PP1/4R1K1 w - - 0 17	c3e2 b4e1	580	hangingPiece mateIn1	1
+rhz3t	2kr2r1/pp3pb1/2p1b2p/8/1qPpN3/5Q2/PPP2PPP/R1B1R1K1 w - - 9 16	b2b3 b4e1	580	hangingPiece mateIn1	1
+5C4B0	8/p7/1p5p/2pBQ3/P5p1/4k3/1Pqp4/6K1 b - - 9 44	c2e4 e5e4	581	mateIn1	1
+JtVnq	1k5r/1r1qb1pp/1p1p1p2/8/P1R5/1P2B3/2PQ2PP/5R1K w - - 1 30	c4g4 d7g4	581	hangingPiece advantage	1
+hfRuK	r2q1rk1/1pp3pp/4R3/p2n4/P2n4/1Q3N2/6PP/R1B4K w - - 0 18	f3d4 f8f1	581	mateIn1 backRankMate	1
+Qp5DQ	8/8/2R5/8/8/4K1p1/5r2/5k2 b - - 7 56	g3g2 c6c1	582	mateIn1	1
+W7ZBH	rn3b1Q/5k1p/p5p1/2Np4/1q1n4/2N5/PP3PPP/R1B1R1K1 w - - 2 18	c3d5 b4e1	582	hangingPiece mateIn1	1
+xTkI3	8/3KPk2/5P2/8/1p1B4/pr6/8/8 b - - 1 76	b3d3 e7e8q	582	mateIn1 promotion	1
+gahCS	5rk1/1p3pp1/p3p1p1/1b1pP3/3P4/P1P5/4rPPP/1RBR2K1 w - - 1 29	d1d2 e2e1	583	mateIn1 backRankMate	1
+kVcVu	1q5k/pp5p/2p3pQ/8/4N3/8/PP6/1K6 b - - 1 40	b8f8 h6f8	583	hangingPiece mateIn1	1
+OdERN	r5k1/p4ppp/3bp3/1Np5/7Q/2q5/P3rPPP/4R1K1 w - - 0 23	b5c3 e2e1	584	hangingPiece mateIn1	1
+oAac6	r1b1r1k1/1p3ppp/p1np4/2n5/3N4/1P1P1B2/PBP3PP/4RRK1 b - - 1 17	c6d4 e1e8	584	hangingPiece mateIn1 backRankMate	1
+cbmED	rn2r1k1/pp3ppp/5n2/1Q1N2b1/6q1/3B4/RPP3PP/1K5R b - - 1 17	f6d5 b5e8	585	hangingPiece mateIn1	1
+uUMVS	8/1p3kp1/3B1p1p/1RP5/4R1P1/8/3r3P/2r4K w - - 1 34	e4e1 c1e1	585	hangingPiece mateIn1	1
+rFAwA	3rr1k1/5p1p/p1p2Pp1/1p3pN1/P1bP4/7P/5PP1/2R1R1K1 b - - 0 30	d8d4 e1e8	586	hangingPiece mateIn1	1
+PGIJR	2r1nbk1/1r3ppR/8/5NP1/8/4PQ2/Pp3P1P/1Kq4R w - - 1 34	h1c1 b2c1q	587	mateIn1 promotion	1
+6T1Cq	r3rk2/p1qnNpbp/p2p2p1/2p5/3P4/P1P2Q2/1P3PPP/R1B1R1K1 w - - 1 17	e7d5 e8e1	589	hangingPiece mateIn1 backRankMate	1
+ASTmf	r1b1rQ1k/1p4pp/p7/4q3/3b4/N7/PP1B2PP/1R3R1K b - - 2 22	e8f8 f1f8	589	mateIn1 backRankMate	1
+DKxQD	3r2kr/2p1Qppp/2n5/8/4b2N/4P1P1/PP1R2P1/4K2R b K - 0 23	c6e7 d2d8	589	hangingPiece mateIn1 backRankMate	1
+RrLKg	1r2qr1k/2p2B2/p2p3b/1p6/3pP3/3P2R1/PPP3PP/5R1K w - - 0 27	f7e8 f8f1	589	hangingPiece mateIn1 backRankMate	1
+kJgwh	6k1/2R2pp1/p5bp/3P4/3qPQ2/2N2P2/6PP/1r5K w - - 3 33	c3b1 d4d1	590	mateIn1 backRankMate	1
+rCpfP	r1b2r1k/pp4pp/5b2/8/2B5/2N5/PP4PP/R4RK1 b - - 1 18	f6c3 f1f8	590	hangingPiece mateIn1 backRankMate	1
+7oZ1A	r2b2k1/pb1R1ppp/npp5/8/4BB2/5N2/PPP2PPP/6K1 b - - 3 17	b7c8 d7d8	591	hangingPiece mateIn1	1
+ChBwW	2rr2k1/p4ppp/1n1b1n2/3p1P2/2q1p3/PN2P2P/1P4P1/R1BQNR1K w - - 2 24	b3d4 c4f1	591	hangingPiece mateIn1	1
+IyRpn	r1k2b1r/pp3ppp/2n2n2/1BPR4/1q3B2/5Q2/P1P2PPP/4R1K1 w - - 1 16	b5c6 b4e1	591	hangingPiece mateIn1	1
+yMHE2	rn1qkb1r/pp3ppp/4p3/2p5/8/2P2Q2/PP1P2PP/RNB2RK1 b kq - 0 11	b8c6 f3f7	591	mateIn1	1
+6qvLs	r1b4k/p4Rpp/2p5/5p2/2B5/P2KP3/Q6q/8 b - - 1 30	h2a2 f7f8	593	mateIn1 backRankMate	1
+8XC6y	r1b2r1k/pp4pp/1b2p1q1/4npB1/1Q5P/2N3P1/PP2PPB1/R2R2K1 b - - 0 17	e5g4 b4f8	596	hangingPiece mateIn1	1
+YO04a	8/4kn1p/1pq5/5p2/3Q2pK/4P1P1/3R3P/8 w - - 2 41	d2a2 c6h6	596	mateIn1	1
+gjUwS	5b2/5kp1/5p2/B2NpKn1/1Pp1N1P1/P4r2/1P4R1/8 w - - 17 43	d5f4 f3f4	596	mateIn1	1
+HM2nD	3r2k1/p4ppp/5q2/1Q6/8/P2P4/2P2r1P/3RK1R1 b - - 0 24	d8e8 b5e8	597	hangingPiece mateIn1	1
+RukNz	1rb1k3/ppp3pp/2nbq3/1Qn1Nr2/2N5/2P5/PP3PPP/R1B1R1K1 w - - 1 17	e5c6 e6e1	598	hangingPiece mateIn1	1
+17VOr	rnbqkb1r/pp1p1ppp/8/2pQP3/2B5/8/PPP2PPP/R1B1K1NR b KQkq - 0 8	f8e7 d5f7	599	mateIn1	1
+IOLG6	rn2r1Qk/ppp3pp/5p1N/8/3P4/q1P4P/P4BP1/1K1R4 b - - 7 22	e8g8 h6f7	601	mateIn1	1
+it4xQ	5R2/8/8/8/5n1P/3p4/4pk2/3K4 w - - 0 58	d1d2 e2e1q	604	mateIn1 promotion	1
+uC5kL	r1b3kr/pp2Nppp/2n5/2B5/4n3/2P5/P1P2PPP/2KR3R b - - 1 17	c6e7 d1d8	604	mateIn1 backRankMate	1
+X641U	8/R5pp/6k1/8/8/P1P1P3/1r1r1PPP/1R4K1 w - - 0 29	b1b2 d2d1	606	mateIn1 backRankMate	1
+b1uJM	r2qr1k1/5ppp/p2p1b2/1Pp5/8/1P3b2/1P3PPP/R1BQR1K1 w - - 0 19	d1f3 e8e1	606	hangingPiece mateIn1 backRankMate	1
+wL2R0	1b1r2k1/1b2qr2/p1p4Q/1p1pp3/8/1BPR1N2/PP4PP/5R1K w - - 0 30	f3g5 f7f1	606	hangingPiece mateIn1 backRankMate	1
+PPVbd	2r1b2k/2Q3pp/p1n2p2/1p1B4/3P4/2P2N1P/Pq4P1/4R1K1 b - - 0 28	c8c7 e1e8	607	hangingPiece mateIn1 backRankMate	1
+UeLVi	5rk1/1p2pp1p/3p2p1/2nP1P2/2P3B1/3q2Q1/r5PP/4RR1K w - - 6 27	e1e7 d3f1	607	hangingPiece mateIn1	1
+Tk0h3	5rk1/p3p2p/2pp2p1/8/4P3/5bq1/PQP3P1/R2K1B1R w - - 0 21	d1c1 g3e1	608	mateIn1	1
+rlAB8	3rqnk1/p4ppp/1pQ2b2/5N2/8/2P1B3/PP3PPP/3R2K1 w - - 4 19	c6e8 d8d1	608	hangingPiece mateIn1 backRankMate	1
+xtm5Z	Nn1k3r/pp1b2pp/4p3/8/1b6/5N2/PPQpP1PP/R2KqB1R w - - 1 15	f3e1 d2e1q	608	mateIn1 promotion	1
+rFcNN	3R1R1k/2p3pp/p7/2b5/8/7P/Pq3PP1/4R1K1 b - - 0 28	c5f8 d8f8	609	mateIn1 backRankMate	1
+x2UaK	5r1k/pp3ppp/3Qb1q1/8/3R2P1/8/P4PPK/8 b - - 4 31	e6a2 d6f8	611	hangingPiece mateIn1	1
+qv8oQ	2k2r2/ppp3pp/2nr4/4p3/1PQp4/8/P1P1R1PP/R4q1K w - - 1 20	a1f1 f8f1	612	mateIn1 backRankMate	1
+rb3lM	r5k1/1b1nbrpp/pq2p3/1p1pP3/1npP4/2N2NQ1/PPP3PP/R1BB1R1K w - - 6 17	f3g5 f7f1	612	hangingPiece mateIn1 backRankMate	1
+2GFFm	2r3k1/2Q2ppp/4b3/3R4/8/P1N1bP2/2q1N1PP/5K2 b - - 0 32	e6d5 c7c8	614	hangingPiece mateIn1 backRankMate	1
+v3uJH	5b1r/1p2kNpp/p3p3/1b6/4p3/P7/1Pr2PPP/RNB3K1 w - - 1 17	f7h8 c2c1	616	hangingPiece mateIn1 backRankMate	1
+YPz87	5R2/2p3p1/1pr4k/1p3P1P/6K1/8/5P2/8 b - - 1 41	c6c5 f8h8	617	mateIn1	1
+i0ZVG	rn3k1r/1N2npp1/pq3b1p/4p3/4P3/6B1/PPP1QPPP/2KR3R b - - 0 17	b6b7 d1d8	617	mateIn1 backRankMate	1
+BorwJ	2kr1b1r/ppp2pp1/4Bn1p/8/1q3B2/2Q5/PPP2PPP/RN2R1K1 b - - 0 13	f7e6 c3c7	619	mateIn1	1
+ict1i	4r2k/p4n1p/1pQRbBp1/8/5Pq1/8/PP4PP/6K1 b - - 1 29	h8g8 c6e8	620	hangingPiece mateIn1	1
+tUTnA	r3kb1r/p4ppp/2p1p3/8/3P2b1/4PN2/PP3PPP/R3KB1R w KQkq - 0 14	f3e5 f8b4	620	mateIn1	1
+wsEFe	3rr1k1/1p3ppp/1P2p3/2P5/Q1P2bq1/P2R1N2/5P2/4RK2 b - - 1 32	d8d3 a4e8	621	hangingPiece mateIn1	1
+4JgA9	r1b1r1k1/pp3ppp/5b2/q2p4/4n3/P2BQN2/1P1B1PPP/R4RK1 b - - 5 16	e4d2 e3e8	623	hangingPiece mateIn1	1
+Lbc2E	Rq4k1/5ppp/8/2n5/1p6/5Q1P/1P4P1/7K b - - 1 39	b8a8 f3a8	624	hangingPiece mateIn1 backRankMate	1
+W1a04	rn2r1k1/ppp2ppp/3p4/8/QPPP2b1/3q1N2/1P1N2PP/R1B4K b - - 1 16	g4f3 a4e8	624	hangingPiece mateIn1	1
+Y89I5	6k1/1b3p2/1p2p3/p6p/3Q1Pq1/6N1/P1P5/5RK1 w - - 4 39	d4f6 g4g3	624	hangingPiece mateIn1	1
+d7GFa	6k1/ppp3p1/3pR3/3r2Pp/8/2P4Q/1PP3PP/2K2q2 w - - 1 28	e6e1 f1e1	624	hangingPiece mateIn1	1
+qtXul	2k1r2r/pbpn2q1/1p2p2n/P3PpNp/2BP4/8/2P1QPPP/R1B2RK1 w - - 1 19	g5e6 g7g2	624	mateIn1	1
+11C70	5k2/1p5P/2p1KP2/2P5/8/8/p7/8 b - - 0 53	a2a1q h7h8q	625	mateIn1 promotion	1
+690rT	r1bq1r1k/pp1pn2p/2n1BB2/8/8/2Q2N2/PP3PPP/R2R2K1 b - - 0 15	f8f6 c3f6	628	hangingPiece mateIn1	1
+iRnlW	6k1/4P1pp/2p5/1p1q4/pP1P4/P2r2Pb/3Q3P/4R1K1 b - - 0 35	d3d2 e7e8q	628	mateIn1 promotion	1
+ET05H	r1bq1rk1/1pp1bppp/pn6/4P3/3nQ3/3B1NB1/PPPN2PP/R4RK1 b - - 4 13	e7c5 e4h7	629	mateIn1	1
+FI4yR	r1b1k2r/pp1ppp1p/8/q2n4/2nQ4/2P5/PP3PPP/RN2K1NR b KQkq - 1 12	c4b2 d4h8	629	hangingPiece mateIn1 backRankMate	1
+TsuuD	r1b1k2r/pp1nqppp/2n1p3/1B1pP3/3p4/2N2N2/PPP1QPPP/R3K2R w KQkq - 0 10	f3d4 c6d4	629	hangingPiece advantage	1
+dmGm2	2k1r3/ppp3p1/2n2p1p/3P4/P7/1BP2Q2/5PPP/R3q1K1 w - - 1 24	a1e1 e8e1	629	mateIn1 backRankMate	1
+wi1XV	6r1/bp3pk1/5p1p/1P5Q/7R/P7/5qPP/1B2R1K1 w - - 0 26	g1h1 f2e1	630	hangingPiece mateIn1 backRankMate	1
+2Nlse	1r1Q2k1/p3Pppp/8/2p5/2p5/8/5PPP/2q2NK1 b - - 1 26	b8d8 e7d8q	631	mateIn1 backRankMate promotion	1
+x9T1B	r1kq1b1r/p1p3pp/3pPpn1/B2Q4/3P4/8/PPP2PPP/R3K2R b KQ - 0 18	g6f4 d5a8	633	hangingPiece mateIn1	1
+DAC34	2krr3/pp1q1ppp/2p2b2/3p4/P2P4/2P5/2P1QPPP/1RB1R1K1 w - - 1 18	e2f3 e8e1	634	hangingPiece mateIn1 backRankMate	1
+VShqK	1r4Rk/p1p5/3p1N1p/1P3n1r/2P2PR1/3P4/3b2KP/8 b - - 20 42	b8g8 g4g8	634	mateIn1	1
+HQSBa	4rk2/pp1Q2bp/3P2p1/3B4/5PP1/8/PP2p2P/4Rq1K w - - 4 33	e1f1 e2f1q	635	mateIn1 promotion	1
+hmVku	3r3k/1B4p1/p3Q2p/q7/8/8/6PP/4R2K w - - 0 32	b7e4 a5e1	635	hangingPiece mateIn1 backRankMate	1
+pBE6B	5k2/p1b2PBp/6p1/8/5R2/5R1P/4rPPK/3r4 b - - 2 40	f8g7 f7f8q	635	mateIn1 promotion	1
+STui0	4r1k1/pb3ppp/3r1q2/4p3/5P2/2PBQ1P1/PP5P/3R1RK1 b - - 0 18	e5f4 e3e8	636	hangingPiece mateIn1	1
+ZSIq7	5rk1/p2p1ppp/2p1pn2/P7/2q1P3/2P2P2/2Q3PP/R4R1K w - - 0 19	a1a4 c4f1	636	hangingPiece mateIn1	1
+llEpV	8/8/5Q2/8/2n5/4p3/P1kp3R/4K3 w - - 0 53	e1e2 d2d1q	636	mateIn1 promotion	1
+2xFmT	7Q/5Pk1/1r6/5BK1/8/8/8/8 b - - 0 76	g7h8 f7f8q	637	mateIn1 promotion	1
+JFUei	7k/8/4r3/p5B1/P6P/5P2/2R1pbP1/4K3 w - - 3 46	e1f2 e2e1q	637	mateIn1 promotion	1
+QwL4z	r4rk1/pp3ppp/2pR2n1/q3P3/4N3/1Q6/PPP2PPP/4R1K1 w - - 7 18	f2f4 a5e1	637	hangingPiece mateIn1	1
+aCbOC	4r1k1/p5p1/1pp5/2n3N1/3p1P1P/4nKP1/P7/3RR3 b - - 1 44	e3d1 e1e8	638	hangingPiece mateIn1	1
+g4olH	4r1k1/p7/2b1p1pp/2p1Q3/1n3p1q/1PNP2N1/1PP3PP/4R1K1 w - - 0 31	g3e4 h4e1	638	hangingPiece mateIn1	1
+h6OjZ	r1b2r1k/1p4pp/2p5/p3b3/4P3/1BN5/PPP3PP/3R1R1K b - - 2 18	e5c3 f1f8	639	hangingPiece mateIn1 backRankMate	1
+jeC91	5k2/2P1ppb1/K2n2p1/8/2NP1PPP/1r6/8/8 b - - 3 38	d6c4 c7c8r	640	mateIn1 backRankMate promotion	1
+Au1TN	3r1rk1/6p1/p6p/4pqb1/2p1N3/2P2PQP/P7/1R4RK b - - 7 33	g5f4 g3g7	643	mateIn1	1
+slplT	r1q1r1k1/ppp2ppp/5b2/1Q1Np3/4P3/8/PP3PPP/2RR2K1 b - - 1 16	f6d8 b5e8	644	hangingPiece mateIn1	1
+xYyvn	r5k1/ppp2ppp/8/1Q1RP1q1/4r3/8/PPP3PP/1K5R b - - 2 18	a8e8 b5e8	644	hangingPiece mateIn1	1
+2FM6D	2Q1r2k/1p4pp/p1Rp1b2/3Pn3/qP6/6BP/5PP1/4R1K1 b - - 1 26	b7c6 c8e8	646	hangingPiece mateIn1 backRankMate	1
+WfQNf	r5k1/p1R1Bpp1/1p5p/3b4/8/3n2P1/1P1N1b1P/5R1K w - - 2 34	d2f3 d5f3	647	hangingPiece mateIn1	1
+nAoLf	8/1R6/6p1/4N2k/4n3/P1r5/4Kn2/8 b - - 2 52	g6g5 b7h7	647	mateIn1	1
+qzdsW	6Qk/p6p/Pp3p1P/7B/3P4/3qp3/5P1K/2R5 b - - 0 40	h8g8 c1c8	647	mateIn1	1
+UFMa1	r2qr1k1/1pp2pp1/1b5p/nP6/2p3b1/2Q1PN2/1B2BPPP/2R2RK1 b - - 1 18	g4f3 c3g7	649	mateIn1	1
+alfSN	2kr1b1r/ppp3p1/2b1Bn1p/6q1/8/2N3B1/PP3PPP/2RQR1K1 b - - 6 16	c8b8 d1d8	649	hangingPiece mateIn1	1
+iMyqw	2b1r1k1/3p1ppp/p1pQ3n/1p2P3/8/3B2q1/PPP3P1/1K2R2R w - - 2 23	h1h6 g3e1	649	hangingPiece mateIn1 backRankMate	1
+Aq2sF	3r1rk1/p1q2pp1/1p5p/2pn4/4QP2/1PBB3P/P1P3P1/R1K1R3 b - - 4 22	d5c3 e4h7	650	mateIn1	1
+x90jt	r2qr1k1/pp3p2/1npbp2B/3n2N1/3P3P/3Q4/PPP2PP1/2KRR3 b - - 2 17	d8f6 d3h7	654	mateIn1	1
+zlpsc	7k/p1Q3b1/1pp4p/8/P1P5/1B6/5qPP/3Rr2K w - - 3 29	d1e1 f2e1	654	mateIn1 backRankMate	1
+XEbGi	5bnk/6p1/p1q4p/1pp1r3/8/P1PQB2P/2B3P1/4R1K1 b - - 1 38	c5c4 d3h7	655	mateIn1	1
+aEWwK	8/p4p2/4pk2/1P3p1p/P1R4P/4PKP1/r4P2/8 w - - 4 37	f3f4 a2f2	655	mateIn1	1
+GvGz3	6k1/5pp1/2P2b2/3Qp2p/4r3/6Pq/7P/5R1K w - - 0 44	d5e4 h3f1	658	hangingPiece mateIn1	1
+QDzMh	r2q1rk1/p1p1npp1/2p4p/2b2b2/3NR3/2P1B3/PP3PPP/RN1Q2K1 w - - 2 12	d4f5 d8d1	658	hangingPiece mateIn1 backRankMate	1
+3Lr2z	6k1/p4ppp/4p3/3P4/8/1r2Q3/q4PPP/2R3K1 b - - 0 21	a2b2 c1c8	660	mateIn1 backRankMate	1
+GxGVN	3r1rk1/1p2qpp1/p3b2p/2p1P3/3P4/P7/1PQ1N1PP/1B3RK1 b - - 1 22	c5d4 c2h7	660	mateIn1	1
+rXM0g	r4R1k/7r/2pQ3p/p1p3p1/N2p2P1/nP1P1N1K/P4q2/4R3 b - - 6 31	a8f8 d6f8	660	mateIn1	1
+SNhIR	r3k2r/4npp1/p3p3/3q3p/P1NP3n/1P1Q3P/N4PP1/R2R2K1 w kq - 2 23	g2g3 d5g2	662	mateIn1	1
+IZ5DP	4r1k1/5Qpp/3p1b2/6q1/1n6/1B6/2P2PPP/1R1b2K1 b - - 0 25	g8h8 f7e8	663	hangingPiece mateIn1 backRankMate	1
+7V8Wr	r3rk1Q/1pp1qpp1/1p1p2n1/6P1/4P1b1/1NN5/PPP5/1K1R1B1R b - - 5 20	g6h8 h1h8	664	mateIn1 backRankMate	1
+gijVd	8/P1p4p/6p1/8/8/4k2P/1P1p2P1/1Rr2K2 w - - 1 44	b1c1 d2c1q	664	mateIn1 promotion	1
+tHOfQ	8/p4P1p/8/8/7P/3bk3/P1p5/4K3 w - - 0 45	f7f8q c2c1q	664	mateIn1 promotion	1
+hr0KC	r1bq2k1/1p1nbrpp/4p3/3pP3/p1pP4/2P2NQ1/PPB3PP/1RB2R1K w - - 3 18	f3g5 f7f1	665	hangingPiece mateIn1 backRankMate	1
+ndLtK	1R1r4/B1kn4/p1qpQ3/P3p3/8/8/5PPP/6K1 w - - 2 43	b8d8 c6c1	665	mateIn1 backRankMate	1
+yGJOq	2r3k1/4Qppp/1p2p3/p2b4/8/P2P4/1PK3PP/3RqB1R w - - 1 26	c2b1 e1d1	665	hangingPiece mateIn1	1
+z4EL7	4Q2k/3R3P/2p4r/3bKP2/3P4/2P5/5q2/8 b - - 0 67	d5g8 h7g8q	665	mateIn1 promotion	1
+1aZxW	3B4/8/2R4p/1P6/R2P1k2/P7/4p1PP/7K w - - 0 52	b5b6 e2e1q	666	mateIn1 backRankMate promotion	1
+oOK9e	3r2k1/1pp2pp1/7p/p2p4/q2Nn3/2P1PPP1/1r2Q1P1/3R1K1R w - - 0 26	e2b2 a4d1	666	hangingPiece mateIn1	1
+Fuikz	3r2k1/pB3pp1/4p2p/4P3/5P2/3b2QP/Pq1r1P1K/5RR1 b - - 0 23	d3f1 g3g7	667	mateIn1	1
+Okwy4	8/pp4p1/7p/7k/4Q3/2q1P3/P2r1PPP/3R2K1 w - - 14 37	e4f4 d2d1	667	hangingPiece mateIn1 backRankMate	1
+cIALv	5r1k/pp5p/6p1/4b1P1/1Q2p3/P5nP/KPR1pq2/4R3 b - - 5 35	f2e1 b4f8	667	hangingPiece mateIn1	1
+mbZfc	r4rk1/pp6/3NN3/3pp1q1/3Q3p/6pP/PPP3P1/5R1K w - - 0 23	d4d5 f8f1	667	hangingPiece mateIn1	1
+VL9IP	r4rk1/pp1b1ppp/2nb1n2/qB2p1N1/8/3P1Q2/PPP2PPP/RNB1R1K1 w - - 1 12	b5c6 a5e1	668	hangingPiece mateIn1	1
+Jj69o	6kr/p4pp1/q3p1np/2Bp1P2/P7/2P3Q1/2Pn2PP/5RK1 w - - 0 25	f5g6 a6f1	669	mateIn1	1
+aTQai	2rq1rk1/p5pp/8/4p3/3bQ3/8/PPP3PP/R1B2R1K w - - 2 21	c2c3 f8f1	669	hangingPiece mateIn1 backRankMate	1
+n4QG2	r7/7p/6p1/2p5/8/1PP5/3kp1PP/R5K1 w - - 0 40	a1a8 e2e1q	669	mateIn1 promotion	1
+YnudL	r2q2k1/R4ppp/1Q1p4/2n5/3N4/6P1/4PPKP/8 b - - 0 32	a8a7 b6d8	670	hangingPiece mateIn1 backRankMate	1
+MIo5p	1kQ3r1/pPp1qpr1/B1nb1n2/7p/8/4P3/1PPN1PP1/R1B2RK1 b - - 4 18	g8c8 b7c8q	671	mateIn1 promotion	1
+sMpZs	rnbqkb1r/pp1pp1pp/1n6/4N3/3P4/1QP5/PP3PPP/RNB1K2R b KQkq - 0 9	d7d6 b3f7	671	mateIn1	1
+va8ed	1k1r3r/pp1n1p2/2pqppp1/Q7/3P4/3R1N2/PPP2PPP/2K4R b - - 5 18	h8h5 a5d8	671	hangingPiece mateIn1	1
+Abc7t	4k2r/pbN1npbp/1p4p1/8/2n1PB1P/8/PPP2PP1/2KR4 b - - 0 16	e8f8 d1d8	672	mateIn1 backRankMate	1
+ZxYy2	r2qr2k/2p2p1p/p3bp1B/1pbppN2/4P1Q1/1P1P3P/1PP2PP1/R3K2R b KQ - 3 16	e6f5 g4g7	672	mateIn1	1
+Fs6WZ	r1bq1r1k/p4ppB/2p2n2/4p2Q/7b/7R/PPP2PPP/RNB3K1 w - - 3 16	h5h4 d8d1	673	mateIn1 backRankMate	1
+naSgQ	2r3k1/1p2pp1p/p5p1/3Q4/q1P5/P7/1P3PPP/3R2K1 w - - 1 27	d5b7 a4d1	673	hangingPiece mateIn1 backRankMate	1
+EXEsr	r1q2r1k/pb1n1NpB/1p2pn1p/2p3N1/2PP3P/8/PPQ2PP1/2KR3R b - - 0 15	f8f7 g5f7	675	hangingPiece mateIn1	1
+4b4aW	rn1qr1k1/pp3ppp/2p2N2/8/3P2b1/5NP1/PP3PBP/R2QR1K1 b - - 0 14	d8f6 e1e8	677	hangingPiece mateIn1 backRankMate	1
+X0Fkm	1r4k1/5ppp/8/PQ2p3/2P1P3/2N1b3/1P3q2/1K1R4 b - - 2 23	b8b5 d1d8	677	mateIn1 backRankMate	1
+YRtfT	3r2k1/R4ppp/2n1p3/8/Q1P2B2/3q1P2/1P4PP/5R1K w - - 0 25	a4c6 d3f1	677	hangingPiece mateIn1	1
+VldBi	Qnk5/1ppr1p1p/3p1Bp1/3N2P1/4rP2/5q2/PPP5/1K1RR3 w - - 0 27	e1e4 f3d1	678	hangingPiece mateIn1	1
+iB3bV	4r1k1/p2b1pp1/7p/8/4B3/4R3/PP4PP/RNr4K w - - 1 24	e3e1 c1e1	679	hangingPiece mateIn1 backRankMate	1
+jENRN	2rQ2kn/2P2p1p/4pP1P/p3P1p1/8/1p6/5B2/6K1 b - - 1 46	c8d8 c7d8q	679	mateIn1 promotion	1
+3FalB	Qn2k2r/p4p1p/2pbp3/3p2p1/3P1P2/1BP4q/PBP4P/R4R1K w k - 0 18	b2c1 h3f1	680	hangingPiece mateIn1	1
+Atjb7	r2qr1Qk/p1pn2bp/6p1/5bN1/2B5/2Np4/PPP2PPP/R1B2RK1 b - - 1 16	e8g8 g5f7	681	mateIn1	1
+mRdQN	rn1q2k1/pp2prBp/1np1P1p1/8/2PQ4/2N2b2/PP4PP/R3KB1R b KQ - 0 15	f7g7 d4d8	681	hangingPiece mateIn1	1
+qwkBA	3r2k1/p3bp2/1p2p2Q/1b1pq1p1/8/6BN/5PPP/r3R1K1 w - - 0 34	g3e5 a1e1	681	hangingPiece mateIn1 backRankMate	1
+uTTLo	2rqk2r/p2bbppp/8/2nQP1N1/4P3/2N5/PP4PP/R1B2RK1 b k - 6 16	e7g5 d5f7	681	mateIn1	1
+6nuGP	3r4/p2k3p/1np3p1/2p3B1/2Ppr3/8/PP3PPP/RN4K1 w - - 0 22	g5d8 e4e1	683	mateIn1 backRankMate	1
+OYRol	r7/kbp5/pp1b2pR/2pPq3/8/P7/BPP3Q1/1K2rR2 w - - 2 36	f1e1 e5e1	683	mateIn1 backRankMate	1
+pftp1	3rr3/pp3pkp/2p5/2R5/8/PP6/5PPP/3R2K1 w - - 2 26	d1d8 e8e1	684	mateIn1 backRankMate	1
+06TaJ	1R6/R6p/8/2pB4/3b4/2k5/Pr1r2PP/7K w - - 3 34	b8b2 d2d1	685	mateIn1 backRankMate	1
+4TvFu	4R1k1/5p2/p1b2qpQ/2p5/2Pr4/1P5P/P5P1/4R1K1 b - - 1 35	c6e8 e1e8	686	mateIn1	1
+VvgQe	r1k1Qq2/pppn1P1r/3p3p/4p3/4P3/2P5/PP1N1P1P/R1B1K3 b Q - 1 18	f8e8 f7e8q	686	mateIn1 promotion	1
+r0R5i	r2r4/p1p2kb1/2Q1p1p1/1Nn1Pp1p/2q2P2/8/PPP3PP/R1B2R1K w - - 9 18	b5c7 c4f1	686	hangingPiece mateIn1	1
+zjmsR	5r1k/7p/p1pQ3p/4p3/7P/6PK/5q2/R7 b - - 2 32	f2d4 d6f8	687	hangingPiece mateIn1	1
+85A2t	3N2k1/1p4pp/8/1N2p3/1r2P3/8/p1P2PPP/R5K1 w - - 1 30	a1a2 b4b1	688	mateIn1 backRankMate	1
+aNvCT	r3k2r/pppqpp1p/6p1/3P4/3Q1P2/2n5/P5PP/R1B1K2R b KQkq - 1 14	c3d5 d4h8	688	hangingPiece mateIn1 backRankMate	1
+JDYhC	5rk1/1pp4p/5R2/1P6/2r5/6R1/6PP/6K1 b - - 2 30	g8h8 f6f8	689	hangingPiece mateIn1	1
+dOXsp	r2Rk2r/p3Ppb1/2p1b1p1/6Bp/8/8/nPP2PPP/1K3B1R b kq - 3 15	a8d8 e7d8q	689	mateIn1 promotion	1
+3xYo4	8/8/1Q6/8/2p5/k1Pb4/3Kp3/8 w - - 13 78	d2c1 e2e1q	690	mateIn1 promotion	1
+ZimUQ	6k1/6p1/1p1p3p/3P4/2P5/5pq1/7R/1Q2q2K w - - 0 49	b1e1 g3e1	690	mateIn1	1
+pqzQz	5rk1/2p2ppp/p5q1/8/1pPN3Q/1P2P3/n2R1PPP/6K1 w - - 2 24	d2a2 g6b1	690	mateIn1 backRankMate	1
+OhgyK	6k1/1p2P1p1/3q1p1p/8/8/P7/5PPP/4R1K1 b - - 0 34	g8f7 e7e8q	691	mateIn1 promotion	1
+4KB5t	5B1k/pp1n3p/2p2ppQ/8/3p2P1/1P5P/P1P2PK1/q3r2R b - - 0 23	e1h1 h6g7	692	mateIn1	1
+8UBk3	8/P7/6p1/6Pp/2p4P/3k4/1p1p4/3K4 w - - 0 48	a7a8q b2b1q	692	mateIn1 promotion	1
+CrlG3	r1bqr1k1/pp3ppp/5b2/5P2/3p2Pn/3N4/PP1N1B1P/R2QR1K1 b - - 5 17	d8d5 e1e8	692	hangingPiece mateIn1 backRankMate	1
+YV3dT	6k1/1p1N2p1/p5Qp/3P1p2/4rK2/5BP1/PP3q1P/8 w - - 7 38	f4f5 f2f3	692	hangingPiece mateIn1	1
+g3l56	3r3k/p1Q4p/4pp2/8/2Pn4/3P4/PPq5/1K1R1B2 w - - 2 35	b1a1 c2d1	692	hangingPiece mateIn1 backRankMate	1
+7m0Ry	r5k1/p1B2pp1/1p4rp/q7/3N4/4P3/1RQ3PP/4R1K1 w - - 6 33	e3e4 a5e1	693	hangingPiece mateIn1	1
+Q5XuB	8/5p2/6kp/3R1b2/3p1P2/3P2K1/4PQ2/7q w - - 2 49	d5d4 h1h3	693	mateIn1	1
+QPX2d	7k/pp5p/6p1/3p4/8/5BbP/PP1rp1P1/3R3K w - - 0 35	d1d2 e2e1q	693	mateIn1 promotion	1
+tWzES	k3n3/P1P5/1K2N3/8/8/7p/8/8 b - - 0 59	e8c7 e6c7	693	hangingPiece mateIn1	1
+K3ZjN	2kr1b1r/ppp3pp/1q3p2/4pB1b/nP6/P1B2N1P/4QPP1/2RR2K1 b - - 2 18	c8b8 d1d8	694	hangingPiece mateIn1 backRankMate	1
+fkT2F	r1b2k1r/pp2ppbp/6p1/1B6/3qP3/4B3/P4PPP/R2Q1RK1 b - - 3 13	d4a1 d1d8	695	mateIn1	1
+i5h2T	r2qk2r/pp2bppp/4pn2/1b1pN1B1/8/2P2Q2/PP1N1PPP/2KR3R b kq - 3 12	f6e4 f3f7	695	mateIn1	1
+pB8JI	r1b2rk1/1p3pbp/p2q2p1/2p5/3nP1n1/P1NP1N2/1PPBB1PP/R2Q1R1K w - - 2 14	f3d4 d6h2	695	mateIn1	1
+jkA2O	r4rk1/1p2bppp/p1b1p3/2Nnq3/3B2Q1/PB6/1P3PPP/2R2RK1 b - - 5 19	e5f4 g4g7	696	mateIn1	1
+1NauH	2r5/6kP/5p2/3pr3/6P1/1P5Q/PP6/K1q2R2 w - - 11 40	f1c1 c8c1	697	mateIn1 backRankMate	1
+dJyAv	3rQkr1/3P1ppp/8/1Bp4q/5P2/8/PPP2P2/2KR4 b - - 2 28	d8e8 d7e8q	697	mateIn1 promotion	1
+6G2wR	r1b3k1/1pR2rn1/p2Bp3/8/q3N3/6Q1/Pb3PPP/3R2K1 w - - 2 23	c7f7 a4d1	698	hangingPiece mateIn1 backRankMate	1
+Qs3Ep	5kr1/p1p4p/1r1pb2p/2b3qB/4P3/2N5/PP1NQPPP/R4RK1 w - - 9 18	d2b3 g5g2	698	mateIn1	1
+kQdm0	1k4r1/ppp3rR/4Q3/5p2/1P1P4/2q3P1/4BP2/3R1K2 b - - 2 35	g7h7 e6g8	698	hangingPiece mateIn1 backRankMate	1
+lnspU	3r3k/3Q2pp/pqp5/8/5P2/8/P1P3PP/3RR2K b - - 2 25	d8d7 e1e8	698	mateIn1 backRankMate	1
+y6rLV	2r3k1/KP3ppp/8/2B3P1/n6P/8/8/8 b - - 4 40	a4c5 b7c8q	698	hangingPiece mateIn1 backRankMate promotion	1
+HpCgV	rnbqkb1r/ppp1pp1p/2n3p1/4N3/2QPP3/6P1/PP3PBP/RNB1K2R b KQkq - 0 9	c6d4 c4f7	699	mateIn1	1
+X2ORe	3r4/2R1k1rp/pp2pp2/8/P7/6P1/1P3P1P/3R2K1 b - - 2 27	e7f8 d1d8	699	hangingPiece mateIn1	1
+vVcPv	r1b2rk1/1p3pp1/p6p/n7/PP1Np2q/2P5/Q4KPP/RNB1R3 w - - 2 17	f2g1 h4e1	699	hangingPiece mateIn1	1
+vgLYJ	r2q1rBk/1pp2pp1/p1n1p3/8/2PP2b1/4PNP1/PPQ2PP1/R4K1R b - - 4 17	h8g8 c2h7	699	mateIn1	1
+Wx1OO	5r1k/1pQ3p1/p1n4p/4P3/5P2/2B2qP1/PP5P/1K1R4 w - - 4 23	e5e6 f3d1	700	hangingPiece mateIn1	1
+xDM5O	r3k2r/pp1n1ppp/8/2bPp3/6Q1/2N5/PPP2qPP/R1B1R1K1 w kq - 0 14	g1h1 f2e1	700	hangingPiece mateIn1 backRankMate	1
+UArxG	6k1/p1P2ppp/1p1r4/1P6/P2P4/4n3/1B4rP/2R4K b - - 0 33	d6h6 c7c8r	701	mateIn1 backRankMate promotion	1
+ug2ch	2r1r2k/2R2Qpp/2p5/3p4/p7/2q4P/P4PP1/3R2K1 b - - 3 33	c8c7 f7e8	702	hangingPiece mateIn1 backRankMate	1
+I0gEk	2rqk2r/1p1nbppp/p7/3pPQN1/3P2P1/2N4P/PP6/R1B3K1 b k - 0 17	g7g6 f5f7	703	mateIn1	1
+NWjjg	5r1k/1p2q1bp/p5p1/P7/4N1Q1/2P5/6PP/R4q1K w - - 0 40	a1f1 f8f1	703	mateIn1 backRankMate	1
+QQx3T	r4rk1/pp2bppp/1q2p3/3pPnN1/bP1P4/P2QB3/5PPP/R1R3K1 b - - 1 17	f5e3 d3h7	703	mateIn1	1
+XiQzM	k6r/pp3q1R/2pQ4/3p2p1/3P4/8/PPP5/1K5R b - - 0 35	h8h7 d6d8	703	mateIn1 backRankMate	1
+aQJkX	2b2r2/4Qpbk/7p/1p2P3/q2N1B2/p7/R4PPP/3R2K1 w - - 0 33	a2a3 a4d1	703	hangingPiece mateIn1 backRankMate	1
+4Arl2	8/8/8/8/8/1pk5/3p4/1K4R1 w - - 0 62	g1g8 d2d1q	704	mateIn1 promotion	1
+eqZAL	3r1rk1/p4ppp/qp2p3/n1b1P3/4QP2/2N3P1/PP5P/R1B2R1K w - - 2 21	b2b4 a6f1	704	hangingPiece mateIn1	1
+FcBo8	r4rk1/pppN2pp/1b4q1/3b1p2/3P1B2/P1P4P/1P3PP1/R2Q1RK1 w - - 5 18	d7f8 g6g2	705	mateIn1	1
+QcIkT	r2qk2r/1ppb1ppp/p3p3/8/1b1P4/4PNP1/PPQN1PP1/R3K2R b KQkq - 2 14	e8g8 c2h7	705	mateIn1	1
+WV860	6k1/1b3p1p/1p4p1/p2p4/5P2/1Pqn1B2/P4Q1P/6RK w - - 2 39	f3g2 d3f2	705	hangingPiece mateIn1	1
+r4xns	r1k2b1r/p1pbN1pp/1p6/4qPB1/3n4/5Q2/PPP3PP/R4RK1 b - - 5 17	f8e7 f3a8	705	hangingPiece mateIn1	1
+vfpHr	5N1k/1b3Bp1/pQ5p/np4q1/8/P7/1P1r1PPP/R3R1K1 w - - 1 24	b6a5 g5g2	705	mateIn1	1
+f6Aug	1r3Q1k/3qP2p/6p1/pp3p2/5P2/P6P/1P4P1/5R1K b - - 2 34	b8f8 e7f8q	706	mateIn1 promotion	1
+AmI6e	3rR1k1/3P1p1p/p4Pp1/1p4P1/2p5/7P/Pb5B/7K b - - 4 34	d8e8 d7e8q	707	mateIn1 promotion	1
+qttu6	1r4k1/3b1pp1/3Np2p/2Ppb3/1P3q2/Q2B4/5PPP/5RK1 w - - 6 23	a3a7 f4h2	707	mateIn1	1
+WnUwH	R5k1/3R2pr/4rpp1/4p3/8/8/6P1/6K1 b - - 7 42	e6e8 a8e8	708	hangingPiece mateIn1	1
+XwhFy	b4rk1/5pp1/p2q4/1p3Q2/2p1p2R/P1P1P3/1P1B2PP/6K1 b - - 4 37	d6d2 f5h7	708	mateIn1	1
+gvY27	3q1bB1/p2pk2p/5pp1/1r2p3/PP4P1/3P1b1P/Q4P2/4KR2 b - - 0 24	e7e8 a2f7	708	mateIn1	1
+iS5PM	8/p7/5P2/8/3P4/P2b2k1/4p3/2R2rK1 w - - 1 43	c1f1 e2f1q	708	mateIn1 promotion	1
+yH8kc	8/8/p3R3/P2k4/5r2/2P4R/1P2rp1P/7K w - - 2 51	e6e2 f2f1q	708	mateIn1 promotion	1
+z7JAy	8/3KPk2/5P1p/8/2p3PB/p6q/8/8 b - - 6 52	h3f1 e7e8q	708	mateIn1 promotion	1
+zNFik	N1bk3r/pp1p1ppp/2p4q/4N3/4P3/1n4P1/PPP1Q2P/2K2B1R w - - 1 18	c1b1 h6c1	708	mateIn1	1
+Upu57	4k3/6pp/4pn2/8/R1N5/8/3p1PPP/5rK1 w - - 0 33	g1f1 d2d1q	709	mateIn1 promotion	1
+0O0C6	r1b2nkQ/1p2r1p1/1q2p1p1/p2pP1N1/3P4/2P5/PP5P/1RB2R1K b - - 1 23	g8h8 f1f8	710	hangingPiece mateIn1	1
+Nrjch	5r1k/6pp/8/2QpP1P1/8/p7/q5P1/4R1K1 b - - 1 35	a2c4 c5f8	710	hangingPiece mateIn1	1
+RdYPP	rn3rk1/pp2p1b1/1qp3Q1/3pp1N1/8/2P5/PPP3PP/R1B2RK1 w - - 2 15	g1h1 f8f1	710	hangingPiece mateIn1 backRankMate	1
+WjgVd	1r3rk1/pb3pp1/1p5p/P2q1p2/3p1P2/B2P4/2P3PP/R2Q1R1K w - - 2 23	a3f8 d5g2	710	mateIn1	1
+i0kcT	5k1r/4rp2/1q3n1p/5P2/2p5/2Q5/BPPN2PP/2KR4 b - - 3 35	f6d5 c3h8	710	hangingPiece mateIn1	1
+rfxtf	r1b1r1k1/pp3ppp/2p1n3/2Pp1B2/3P1B2/P1P2N2/6PP/1R2R1K1 b - - 0 24	e6f4 e1e8	712	hangingPiece mateIn1	1
+0Ix0T	r1br2k1/5ppB/2p1p3/p6q/8/P3PN2/1P2QPPP/3R2K1 b - - 0 18	h5h7 d1d8	713	hangingPiece mateIn1 backRankMate	1
+ltksE	3rk2r/pp1qbnpp/5B2/2pN4/4QP2/1P2P3/P1PP2PP/R4RK1 b k - 0 18	d7d5 e4e7	714	mateIn1	1
+y0M9V	2r4k/1Q4R1/p6p/2p5/8/4q3/PP4PP/4rRK1 w - - 1 29	g1h1 e1f1	714	hangingPiece mateIn1 backRankMate	1
+sgRBB	5r1k/p5pp/8/p7/4Q3/3r4/P5PP/4Rq1K w - - 2 32	e1f1 f8f1	715	mateIn1 backRankMate	1
+0JmAe	r2qk2r/1b1ppp1p/p3P1pb/Pp6/3Q4/2N2N2/1PP2PPP/R3K2R b KQkq - 0 13	e8f8 d4h8	716	hangingPiece mateIn1	1
+1E5OJ	8/8/8/p3R3/P2P1k2/1P4p1/5pK1/7r w - - 1 54	g2h1 f2f1q	717	mateIn1 promotion	1
+P2ITW	2Rq3k/3P2pP/6P1/1p3p2/p7/P3p3/1P4P1/1K6 b - - 1 39	d8c8 d7c8q	717	hangingPiece mateIn1 promotion	1
+VJfGN	8/5p2/3p3Q/np4P1/4bnk1/P6P/1PP2qP1/6RK b - - 0 33	g4f5 h6f6	717	mateIn1	1
+yKtzR	r1b1r1k1/1p3ppp/n1p5/p2p4/3N1P2/3B2P1/P2K3P/4R1R1 b - - 5 25	a6b4 e1e8	717	hangingPiece mateIn1	1
+3sE51	r1bq1r1k/pp4pp/8/2Npp3/3n4/6P1/PPP3KP/R2Q1R2 b - - 1 18	d8b6 f1f8	718	hangingPiece mateIn1 backRankMate	1
+EnuAP	r2q1rk1/ppp3pn/4p2p/2b1p3/4P3/2NP4/PPP3PP/R1B1QR1K w - - 2 13	e1g3 f8f1	718	hangingPiece mateIn1 backRankMate	1
+LVnty	3r2r1/p3kp2/2q2p2/5Q2/3p4/2P1p3/P1P2PPP/R3R1K1 w - - 0 22	c3d4 c6g2	718	mateIn1	1
+fkL6u	rn3k2/4n1pp/2p3q1/pp1P1p2/4b3/1B6/PPP2PPP/R2Q1RK1 w - - 1 16	d5c6 g6g2	718	mateIn1	1
+pYHHS	r2N2k1/pp4pp/2p3b1/4p1b1/1nBP4/6P1/PPP4P/5RK1 b - - 0 20	g8h8 f1f8	718	mateIn1 backRankMate	1
+sSDO2	r3k2r/2pq1p2/p2p3p/Pp1N2bn/1P1QPpb1/3P2B1/2P3PN/R3R1K1 b kq - 1 22	h5g3 d4h8	718	hangingPiece mateIn1	1
+1XwCv	1r4k1/r4ppp/2p1p3/8/1Pp5/P5Q1/1q3PPP/2R1R1K1 b - - 7 33	a7a3 g3b8	719	hangingPiece mateIn1 backRankMate	1
+DzZDW	R7/1kP2p2/1P2p3/6p1/2K1P1P1/2P2P2/1r6/2b5 b - - 2 58	b7a8 c7c8q	719	mateIn1 promotion	1
+Olyil	r5k1/RR3ppp/8/2p5/8/1P4P1/1r3P1P/6K1 b - - 0 21	a8a7 b7b8	719	mateIn1 backRankMate	1
+TsEV3	5k2/4rp2/p3rn1p/PpBp1p2/8/2PK1P1P/2P3R1/6R1 b - - 0 32	f6d7 g2g8	719	mateIn1	1
+luNr2	8/8/3n1k2/R6p/1P1p2bK/6P1/2P5/8 w - - 6 43	b4b5 d6f5	719	mateIn1	1
+1P2KY	2kr1br1/1ppq1p1p/2n1b2p/1P1pP3/1P1P4/2N2N1P/5PPK/R2Q1R2 b - - 0 15	c6b4 a1a8	720	mateIn1 backRankMate	1
+7KcJX	5r1k/pQ4pp/6p1/1p2P3/3R2P1/8/P1P4P/K1B1q3 w - - 2 34	b7e7 e1c1	720	hangingPiece mateIn1	1
+JTjXL	r3r1k1/pppq1pp1/3p1b1p/5P1Q/8/1B3n2/PPP2PPP/RN2R1K1 w - - 2 15	h5f3 e8e1	720	hangingPiece mateIn1 backRankMate	1
+QS6IT	5rk1/1bp3p1/1p1p3p/p5qB/2P5/8/PPQ2PPP/4R1K1 w - - 4 22	c2e2 g5g2	720	mateIn1	1
+0yBhZ	5rQk/pb2qP2/1p1r3p/2p5/2BPpP2/2P5/PP1B2PP/R5K1 b - - 1 23	f8g8 f7g8q	721	mateIn1 promotion	1
+bFPKj	1r1r2k1/pQ1R1ppp/2B3b1/4P3/q5P1/P6P/1P3P2/5RK1 b - - 0 26	b8b7 d7d8	721	hangingPiece mateIn1 backRankMate	1
+lUiuQ	r1b1r2k/pp4pp/5b2/4n2Q/1B6/2P2N2/PP3qPP/2KR3R b - - 3 18	e5f3 h5e8	721	hangingPiece mateIn1 backRankMate	1
+3tPCF	2r1r1k1/1R3pp1/7p/pbP5/2q2Q2/P2p4/5PPP/2R3K1 w - - 0 27	c1c4 e8e1	722	mateIn1 backRankMate	1
+Vi5ix	r1b2r1k/6pp/pq2pb2/1p6/3P3Q/P3B3/1P4PP/1BR2RK1 b - - 1 22	f6h4 f1f8	722	hangingPiece mateIn1	1
+n9IIb	1rbqr1Qk/pp1nb1pp/4p3/4N3/3P4/6P1/PP3PBP/R1B1R1K1 b - - 2 16	e8g8 e5f7	722	mateIn1	1
+tgw8V	r1b2rk1/1p1npp1p/pqnp2p1/5N2/2P1P3/2Q1BP2/PP2B1PP/R4RK1 b - - 0 13	b6d8 f5h6	722	mateIn1	1
+PhEQw	8/1pn5/2p2k2/2P2p1p/pP1P2p1/P3K1P1/1R6/8 w - - 6 43	e3f4 c7d5	723	mateIn1	1
+gieCb	5rk1/1Q3ppp/4pn2/p7/4P3/P1rq4/1P3PPP/R1B3K1 w - - 0 19	b2c3 d3d1	723	mateIn1 backRankMate	1
+sGMvN	r3r1k1/1Qp3pp/4b3/p3p3/P1Pb1p2/3P1B2/1P3qPP/R1B1R1K1 w - - 0 20	g1h1 f2e1	723	hangingPiece mateIn1 backRankMate	1
+5Hknr	r1bqkbnr/1p1pn1pp/p4p2/2pPp3/2N1P3/2P2N2/PP3PPP/R1BQKB1R b KQkq - 1 7	b7b5 c4d6	724	mateIn1	1
+D8YhX	3r2k1/ppp2p1p/6p1/8/3B3Q/6PK/PP2q3/3R4 b - - 1 31	e2d1 h4d8	724	hangingPiece mateIn1	1
+NjtB4	4r1k1/1p3r1p/p1pp2nP/6p1/4P1q1/2Q3P1/PPP5/1K1R1R2 w - - 0 29	f1f7 g4d1	724	hangingPiece mateIn1	1
+aaOL7	rn1q3r/pb1nkppp/1p1Np3/3pP1Q1/3P4/3p1P2/PPP1N1PP/R4RK1 b - - 1 13	e7f8 g5d8	724	hangingPiece mateIn1	1
+5SvTF	2kRr3/1bP3pp/1B6/1P6/4p3/3p2P1/4P2P/6K1 b - - 3 36	e8d8 c7d8q	725	mateIn1 promotion	1
+6GiGm	r4rk1/pp2bpp1/2pp1n1p/5P2/N4P2/1B5n/PPP3PP/R1BQ1RqK w - - 9 17	f1g1 h3f2	726	mateIn1	1
+A4IOh	3rk2r/pp3ppp/1b5n/2n1pb2/4N3/4P1P1/PP2NPBP/R1B2K1R w k - 2 14	e4c5 d8d1	726	mateIn1 backRankMate	1
+hpzbT	3r2k1/5ppp/R3p3/8/2Pn1n2/7P/P4PP1/3R1K2 b - - 1 28	d4f5 d1d8	726	hangingPiece mateIn1 backRankMate	1
+vrg0g	rnb1k2r/ppN1ppbp/6p1/4P3/8/4n3/PPP2PPP/2KR1BNR b - - 0 10	e8f8 d1d8	727	mateIn1 backRankMate	1
+T6Z1U	r1b1r1k1/p1pp1ppp/1p6/4n3/3p1PQ1/3B2P1/PPP4P/R3R1K1 b - - 0 16	e5g4 e1e8	728	hangingPiece mateIn1	1
+a1CNy	2RQ4/5p1k/7p/8/4q3/6P1/5PK1/r7 w - - 7 34	g2h2 a1h1	728	mateIn1	1
+46e4S	rnb1k2r/ppp2pp1/8/2q1P2p/1b4n1/2NP1N2/PPP1B1PP/R1BQK2R w KQkq - 2 9	c1d2 c5f2	729	mateIn1	1
+EK8yZ	3k4/1P1P4/3K3p/2p3pP/2P3P1/8/p7/8 b - - 0 46	a2a1q b7b8q	729	mateIn1 promotion	1
+VcxGC	3R4/2R5/2b2pkp/3p4/6P1/4bP1P/r7/4K3 b - - 18 65	c6b5 d8g8	729	mateIn1	1
+zuvUu	4Qk2/5p1p/5Np1/p5Pn/1p2P3/5P2/1qPK3P/8 b - - 9 38	f8g7 e8g8	729	mateIn1	1
+4Wn4b	2r2k2/7Q/3p4/7p/6bR/1P2P1P1/Pbp2PP1/2K5 w - - 2 29	c1b2 c2c1q	730	mateIn1 promotion	1
+FnYJa	2r2r1k/pp4pp/3b1n2/3NqQ2/8/1B3R1P/PP4P1/5R1K w - - 4 24	d5f6 e5h2	730	mateIn1	1
+utxLE	2k1r3/1pp1q2R/p3p1r1/n7/Q7/2P2N1P/1P3PP1/3R3K b - - 3 30	e7h7 a4e8	730	hangingPiece mateIn1	1
+ABhc9	6k1/1P3p1p/4p1pP/4P3/2B5/5K2/p4P2/8 b - - 0 46	a2a1q b7b8q	731	mateIn1 promotion	1
+cu970	2k3r1/1pp2p2/p6p/3P4/3Q2pP/1P4b1/PBP2pP1/R3qK2 w - - 2 27	a1e1 f2e1q	731	mateIn1 promotion	1
+5cy2O	2kQr1n1/1pP3br/pB4p1/4qp2/4p3/8/PP4P1/2R2RK1 b - - 3 33	e8d8 c7d8q	732	mateIn1 promotion	1
+NO7G1	r2q2k1/p5rp/1p2P2Q/3b1R2/1P1p4/P7/7P/3R3K w - - 0 27	f5d5 d8d5	733	hangingPiece mateIn1	1
+hEExJ	1k1r4/pp1n1ppp/5q2/Q1p5/8/P1R5/1PP3PP/1K6 b - - 3 27	f6a6 a5d8	733	hangingPiece mateIn1	1
+9zApu	3r3k/6b1/7p/4p1p1/8/PQP3P1/1P1p2PP/1R2q2K w - - 6 45	b1e1 d2e1q	734	mateIn1 backRankMate promotion	1
+sJNq3	2r1kb1r/1p1npppp/pq1p4/3P1b2/4nB2/P1N2N1P/1PP2PP1/1R1QKB1R w Kk - 3 11	f1d3 b6f2	734	mateIn1	1
+QYjF2	r4rk1/ppb3pp/2pqp3/5pQ1/8/1P1P1B1n/PBP3P1/R4RK1 w - - 0 19	g2h3 d6h2	736	mateIn1	1
+Uwwu1	8/7p/6PP/8/1P1b1Pk1/8/P1N1p3/1K1qQ3 w - - 1 51	e1d1 e2d1q	736	mateIn1 promotion	1
+XNE8M	r1bq1bkr/pp2p1pp/3pN3/2p1nQ2/8/8/PPPP1PPP/RNB1K2R b KQ - 1 9	d8b6 f5f8	736	mateIn1	1
+qlhZv	8/B1k3pp/5p2/8/1PB5/2q1P3/5PPP/R5K1 w - - 3 39	c4g8 c3a1	736	hangingPiece mateIn1 backRankMate	1
+8aMfi	5r1k/pppR3p/8/4BrP1/6K1/2P1b3/P7/5R2 b - - 3 38	f5e5 f1f8	737	hangingPiece mateIn1	1
+Cx4kX	3R4/3Nr1k1/1P3pp1/8/5nnp/1P6/7K/4R3 w - - 1 46	h2g1 e7e1	737	hangingPiece mateIn1	1
+vZ1mf	rn2kbnr/1pB1pppp/p7/5Q2/8/2N5/P1P1NKPP/q4B1R b kq - 1 10	g8f6 f5c8	737	mateIn1	1
+wSRo3	5k2/1Q3ppp/1P2p3/3pqn2/8/8/5PPP/5RK1 w - - 0 26	f1a1 e5a1	738	hangingPiece mateIn1 backRankMate	1
+NpZWL	r4r1k/pb1p2p1/1pq4p/n1P5/6N1/2P5/P3BPPP/R2Q1RK1 w - - 2 18	c5b6 c6g2	739	mateIn1	1
+YwL5p	6k1/5ppp/2p1p3/1qPp1nQ1/rP1B4/2P2P1P/6P1/4R1K1 b - - 4 24	f5d4 g5d8	739	mateIn1 backRankMate	1
+9mqIk	3rr1k1/p1p2ppp/2Q5/1p6/4NB2/3P1PPq/Pb5P/1R3R1K w - - 1 22	b1b2 h3f1	740	hangingPiece mateIn1	1
+GCFdH	3r1k1r/pb2npp1/1p2p3/n6p/2B5/B1N5/PPP2PPP/3RR1K1 b - - 3 18	a5c4 d1d8	740	hangingPiece mateIn1	1
+XbBW8	5r1k/1pq3pp/p7/8/1Q2Rb2/2P4P/P1Bn1PP1/5RK1 b - - 2 29	d2f1 b4f8	740	hangingPiece mateIn1	1
+i6bLA	2R3k1/5pp1/4pn1p/p2qn3/Pp1P4/3Q2P1/5PP1/6K1 b - - 1 28	f6e8 c8e8	740	hangingPiece mateIn1	1
+kZ42Q	r3kb1r/1p3ppp/8/1pqPPb2/3n1B2/3Q4/PPP3PP/2KR1BNR w kq - 5 14	d3d4 c5c2	740	mateIn1	1
+maW2n	2rq1rk1/pp4pp/8/2bp4/4n3/7Q/PPPN2PP/R1B2R1K w - - 2 18	d2e4 f8f1	740	hangingPiece mateIn1 backRankMate	1
+OVloi	rn1q2rk/pp2ppbp/2p2n2/3pNp2/3P1B2/2P1P3/PP1N1PPP/R2Q1R1K b - - 5 11	b8d7 e5f7	741	mateIn1	1
+BbQcy	r1bq1rk1/1pp1bpp1/p2p1n1p/3N4/1PBQP3/P7/1BP2PPP/R3K2R b KQ - 2 11	f6d5 d4g7	742	mateIn1	1
+Akj7Q	r2q1r1k/ppp1b2b/1nn1p2Q/4P3/2PP4/2N2N2/PP4PP/R1B2R1K w - - 3 17	f3g5 f8f1	743	hangingPiece mateIn1 backRankMate	1
+MlCrk	rn1qR2k/5Qpp/2p2b2/1p1n1N2/3P4/1pP4P/PP3PP1/R1B3K1 b - - 2 22	d8e8 f7e8	743	hangingPiece mateIn1	1
+ul9ap	r2q1kr1/1b3p2/1p2p1n1/p1ppP1NQ/5P2/3P3B/PPP5/R3R1K1 b - - 0 29	g6f4 h5f7	743	mateIn1	1
+5ocMU	2rr2k1/q4ppp/4p3/p5Q1/P7/8/5PPP/RR4K1 b - - 5 26	c8c2 g5d8	744	hangingPiece mateIn1 backRankMate	1
+ICOU9	3rR1k1/pb3ppp/1qpQ1b2/8/3p4/1P6/PB3PPP/4R1K1 b - - 5 25	d8e8 e1e8	744	mateIn1 backRankMate	1
+L8JfM	8/6pk/2R4p/1pP1p3/4P3/4P1P1/2r4r/1R1N2K1 w - - 0 38	g1f1 h2h1	744	mateIn1	1
+SMOtR	r4r2/pp4R1/1b3P1k/5p1p/bP6/P7/5PPP/R1B3K1 b - - 3 27	f5f4 c1f4	744	mateIn1	1
+Yb5Fq	2R5/8/8/3p1k2/P5pK/1P6/2P2p1r/8 w - - 2 50	h4g3 f2f1n	744	mateIn1 promotion	1
+JECwf	3q1r1k/ppr3pp/b2N4/2b1P3/4N3/PQ6/1P4PP/R1B4K w - - 4 27	e4c5 f8f1	745	mateIn1 backRankMate	1
+t7Al3	3r1rk1/pR4pp/1b1Bp3/7q/N3n3/P2QP3/1P3PPP/3R2K1 w - - 7 24	d3e4 h5d1	745	hangingPiece mateIn1	1
+WpOFH	r1bqk1nr/ppp3pp/2np4/4N2Q/3Pp3/2B5/PPP2PPP/R3KB1R b KQkq - 1 8	e8f8 h5f7	746	mateIn1	1
+fpqwi	6k1/6pp/1bN5/P7/1P6/8/4p1PP/4Rr1K w - - 2 35	e1f1 e2f1q	746	mateIn1 promotion	1
+zN8fR	8/p1n5/2P1p3/1K2k3/1P6/2r3N1/8/6R1 w - - 3 44	b5a5 c3a3	746	mateIn1	1
+pSYkV	1r2kr2/pp2b1pp/3p4/1PpQ4/4P2q/2N2P2/P1PP2PP/2B1R1K1 w - - 1 18	e4e5 h4e1	747	hangingPiece mateIn1	1
+rQt8U	1r5k/6pp/3Q1p2/ppp1n3/4P3/q2P2P1/6BP/1R5K b - - 1 29	e5d3 d6b8	747	hangingPiece mateIn1 backRankMate	1
+5i4NK	5r1k/6pp/8/1P1p1N2/6Q1/5P2/4p1PP/1R1q3K w - - 0 36	b1d1 e2d1q	748	mateIn1 backRankMate promotion	1
+6E5KN	3r1r1k/1p2Q2p/6pN/pP3p2/4p3/P2q1nPP/4RRK1/8 b - - 7 36	d8d7 e7f8	748	hangingPiece mateIn1	1
+9u47h	r3k2r/1p4pp/1qp1p1p1/p5P1/1b1PP3/2n5/PPPQ4/2KR1BNR w kq - 0 17	b2c3 b4a3	748	mateIn1	1
+Jo3WG	4r1k1/2B2ppp/8/1r6/1P6/4n1PK/P7/RN2R3 w - - 1 26	e1c1 b5h5	748	mateIn1	1
+YJEeH	5r1k/2q4p/p1p1RbpP/2Q1p3/P3br2/1B6/1PP2P2/1K4R1 b - - 3 31	e4f5 c5f8	748	hangingPiece mateIn1	1
+bHk3H	2r3k1/p4ppp/1q6/3p1b2/8/3N4/P2RQPPP/K1r1R3 w - - 6 23	d3c1 b6b1	748	mateIn1	1
+gA7Dx	r1b1r1k1/pp3ppp/2n5/1Bp5/4q3/5N2/PP3PPP/R2QR1K1 b - - 1 15	e4g6 e1e8	748	hangingPiece mateIn1 backRankMate	1
+TNXnj	r5k1/1ppb1pp1/p4n1p/3p2r1/5q2/P2BP3/1PP2PP1/R1Q3RK w - - 0 20	e3f4 g5h5	749	mateIn1	1
+BVArj	r1b1r1k1/pp3Qpp/1qpp4/2b5/4PP2/PBNn3P/1P4P1/R1B2R1K b - - 0 16	g8h8 f7e8	750	hangingPiece mateIn1 backRankMate	1
+LNoQj	r2q2kr/ppp3pn/2n5/2b1N2p/4P1b1/1QPP4/PP4PP/RNB2R1K b - - 2 12	g4e6 b3e6	750	hangingPiece mateIn1	1
+0FQ7F	r1br4/pp2kppp/1bn1pN2/8/8/3B1N2/PPP2PPP/R1B2RK1 b - - 0 12	e7f6 c1g5	751	mateIn1	1
+AJblL	3R3k/1p4pp/p5n1/5p2/4p3/PQ6/5PPP/q1r1N1K1 b - - 4 37	g6f8 d8f8	751	hangingPiece mateIn1 backRankMate	1
+WUIaE	r3rbk1/p1p2ppp/2pp4/4P3/5Pbq/2N5/PPP3PP/R1BQR1K1 w - - 0 15	d1d4 h4e1	752	hangingPiece mateIn1	1
+5iW43	6k1/1b2P2p/p7/1p1q1p2/1PpB4/P6P/3Q2P1/4b1K1 b - - 0 43	e1d2 e7e8q	753	mateIn1 promotion	1
+9Bsuq	r2q1b1r/ppp1kBp1/2n2n1p/3p1P2/8/4Q3/PPP2PPP/RNB1K2R b KQ - 1 11	e7f7 e3e6	753	mateIn1	1
+PDtQo	6rk/1p3Rqp/pBrb4/3pp3/1P6/2PQ3P/P4RP1/6K1 b - - 3 29	g7g3 d3h7	753	mateIn1	1
+W08bb	r1bqr1k1/5ppp/2p5/p1bp4/3N4/2n5/PPQ2PPP/RNB1R1K1 w - - 0 16	b2c3 e8e1	753	hangingPiece mateIn1 backRankMate	1
+j8f9B	4r1k1/1pp2ppp/1p2bq2/1Q6/4P3/2P3P1/rP3PBP/R4RK1 b - - 1 17	a2a1 b5e8	753	hangingPiece mateIn1	1
+5IqxJ	8/6k1/3b4/5R1B/7P/6PK/3r4/8 w - - 12 46	g3g4 d2h2	754	mateIn1	1
+7aWE9	r1b2rk1/pp4pp/2pb1n2/3pq1B1/8/2P5/PP1NBPPP/R2Q1RK1 w - - 0 13	g5f6 e5h2	754	mateIn1	1
+qaPI5	8/7b/1p3B2/1P1k1p1p/P5P1/8/3p1PP1/6K1 w - - 0 43	g1f1 d2d1q	754	mateIn1 promotion	1
+rqjBF	3rR1k1/2qr1pp1/2p4p/1p1b4/np1N4/P1P3PP/2Q2PB1/4R1K1 b - - 1 25	d8e8 e1e8	754	mateIn1	1
+B8rvX	2r2rk1/1p2nppB/4bn2/pP2q3/P2p4/4P1P1/2Q1RPP1/1N2K1NR b K - 0 18	f6h7 c2h7	755	mateIn1	1
+LVQo3	3rrbk1/1p3pp1/p1p4p/4P3/1P2Q1P1/P3PP1q/1BR5/5R1K w - - 5 25	c2h2 h3f1	755	hangingPiece mateIn1	1
+OL0h9	r1b4k/1ppn2pp/p2b4/P2Pp3/1P2N3/1QPP2Pq/5P1P/R1B2R1K w - - 0 23	e4g5 h3f1	755	hangingPiece mateIn1	1
+SBauT	4K3/p1kP3R/1pp5/8/1r6/5P2/P7/3b4 b - - 0 37	d1f3 d7d8r	755	mateIn1 promotion	1
+qXtuH	rnbq1r1k/1p4pp/p3p3/2pn2N1/2Bb4/2NP2Q1/PPP3PP/R1B2RK1 w - - 2 14	g1h1 f8f1	755	hangingPiece mateIn1 backRankMate	1
+rj2fW	r1b1r1k1/pp3ppp/2p2N2/8/3q4/5Q1P/PPP2PP1/R3R1K1 b - - 1 18	d4f6 e1e8	755	hangingPiece mateIn1 backRankMate	1
+rsohx	r4r2/p3kp1B/1pp4p/3pn1P1/3Q4/3b2P1/PP3R2/1K1Nq1NR w - - 1 27	h7d3 e1d1	755	hangingPiece mateIn1	1
+7Q9ac	r2q1rk1/pp1bnNb1/2n3pp/2pp4/2B1p2Q/2NP4/PPP3PP/R1B2R1K w - - 0 15	f7d8 f8f1	756	hangingPiece mateIn1 backRankMate	1
+7xKPO	1R5r/Q6k/4p1p1/3pP2r/2q2P2/8/7P/4K3 b - - 0 31	h7h6 b8h8	756	hangingPiece mateIn1	1
+AqVym	5rk1/5p1p/R2Qb1p1/2P1P3/pq6/8/6PP/4R1K1 w - - 2 36	c5c6 b4e1	756	hangingPiece mateIn1	1
+jbj0b	3r2k1/5pp1/4p2P/R7/2PPb3/4R1P1/Q4P2/3q2K1 w - - 1 36	g1h2 d1h1	756	mateIn1	1
+0Vx9N	6k1/5pp1/3p3p/p2Np2B/b1Pp4/q5P1/P6P/K1R4R w - - 3 33	h5d1 a3c1	757	hangingPiece mateIn1	1
+VZSbR	6k1/4b1pp/3p4/3P1p2/1p6/8/2p2PPP/BR4K1 w - - 0 31	b1b4 c2c1r	757	mateIn1 backRankMate promotion	1
+5kZTG	2kr1b1r/ppp2pPp/2n5/8/2B5/P3Pb2/1P3P1P/R1BNK1R1 w Q - 1 13	g7h8q d8d1	758	mateIn1	1
+QTdW3	rnb1kb1r/pp1ppppp/5n2/2q5/5B2/4P3/P2N1PPP/2RQKBNR b Kkq - 1 7	c5a3 c1c8	758	hangingPiece mateIn1 backRankMate	1
+eo0q7	r2qkbnr/p2b1ppp/1pn1p3/1Bp1P3/3pNP2/3P1N2/PPP3PP/R1BQK2R b KQkq - 0 8	g8e7 e4d6	758	mateIn1	1
+f0OTc	3rr2k/7P/p1n5/2Q5/1p6/8/PPP5/2K5 w - - 0 32	c5c6 e8e1	758	mateIn1	1
+vsFN4	r1b2rk1/1pq1pp1p/p2p2pB/3B4/Q3P3/7P/PP3PP1/n2R2K1 b - - 1 16	f8e8 a4e8	758	hangingPiece mateIn1	1
+GCGZC	2rQ3k/1qP3pp/8/8/8/7P/6P1/2R4K b - - 2 41	c8d8 c7d8q	759	mateIn1 backRankMate promotion	1
+ZS3n1	6R1/1P3p1k/6p1/8/3q4/6QP/6PK/5r2 w - - 3 42	b7b8q d4g1	759	mateIn1	1
+eMIDY	r4rk1/p1p1bppp/q1p1pn2/4N3/3P2b1/1Q2P3/PP1N1PPP/R1B1K2R w KQ - 2 12	b3c3 a6e2	759	mateIn1	1
+5sHzu	8/2p3pk/p2p3p/8/1P5N/1Q3P2/3r2PP/r5K1 w - - 1 41	b3b1 a1b1	760	hangingPiece mateIn1	1
+g6Spg	1r5k/pbq3pp/2pRQp2/2P1p3/P7/6P1/4PPBP/6K1 b - - 2 26	b7c8 e6e8	760	mateIn1 backRankMate	1
+iMf5I	3r1k1r/ppQ2p2/2n3p1/4p2p/2B1Pq1P/5P2/PPP3P1/2KR2NR w - - 1 17	c1b1 d8d1	760	hangingPiece mateIn1 backRankMate	1
+rCe3Q	8/k1r5/8/8/1R5R/5P1P/7r/5K2 w - - 3 65	h4h5 c7c1	760	mateIn1	1
+v0eWW	r3k2r/1Q1n3p/p2Bq3/3nP3/6b1/3P4/PPP3PP/R4RK1 b kq - 0 16	a8c8 b7c8	760	hangingPiece mateIn1	1
+6zwQT	7q/4p1k1/p2p1p2/1p1PnQp1/6r1/1P4NK/P1P3B1/5R2 w - - 8 37	g3h5 h8h5	761	hangingPiece mateIn1	1
+HZNwl	r1bqrk1Q/pp1p2p1/2n5/3pP1N1/2pP4/8/PPP2PPP/R3K2R b KQ - 6 17	f8e7 h8g7	761	mateIn1	1
+Xc9DE	2r2rk1/1p4pp/p1nb4/4p1N1/5P2/2P5/PP4PP/R1B2R1K w - - 0 18	f4e5 f8f1	761	hangingPiece mateIn1 backRankMate	1
+hhsz1	2rq1rk1/3bp2p/3p3P/3P1pp1/1P4P1/5P2/PQ2N3/1K1R3R b - - 0 24	f5g4 b2g7	761	mateIn1	1
+hXKMV	1k1r4/p1p2q2/Pp1r4/2bPB2p/Q5p1/8/1P3PPP/R1N2K2 w - - 7 28	e5d6 f7f2	762	mateIn1	1
+jSbVJ	1k3Qr1/ppp3rp/7q/4R3/8/1P4P1/P1P4P/5RK1 b - - 4 30	g8f8 f1f8	762	mateIn1 backRankMate	1
+zwIo0	3qQk2/5Pp1/pp1b1nBp/3n4/3P4/P7/1P4PP/2B2RK1 b - - 1 29	f6e8 f7e8q	763	mateIn1 promotion	1
+55cPa	r3kb1r/1pqnppp1/p5p1/3B4/8/8/PPP2PPP/R1BQ1RK1 w kq - 1 14	c2c4 c7h2	764	mateIn1	1
+4TzGg	r1b1r1k1/ppp2p1p/3p1NpB/3pb3/2P3q1/8/PP1Q1PBP/2K1R1R1 b - - 1 18	e5f6 e1e8	765	hangingPiece mateIn1	1
+PCE2G	r1bq3k/ppr2P1p/2n1p1B1/3pP3/3P3Q/1P6/P5PP/R4RK1 b - - 0 24	d8h4 f7f8q	765	mateIn1 promotion	1
+fNxbc	r1bqr2k/ppp2Bp1/7p/P7/P5P1/2P1n2P/5Q2/RNB1K1NR w KQ - 1 16	f7e8 d8d1	765	mateIn1	1
+7Tk8l	8/4RkP1/5P2/3r3P/P4PK1/8/3b4/2q5 b - - 2 49	f7f6 g7g8n	766	mateIn1 promotion	1
+nTRNI	8/6pk/QP6/7p/2P2P1P/6Pq/7K/3q3B w - - 1 46	h2h3 d1h1	766	hangingPiece mateIn1	1
+If8XH	k2Q2r1/pp2P3/6q1/7p/3P2rP/2P3P1/P6K/4R1R1 b - - 2 32	g8d8 e7d8q	767	mateIn1 backRankMate promotion	1
+dRzTl	1k1r1b1r/p1p3pp/QpB1q3/8/1P1R4/P1N1P1P1/5P2/2K4R b - - 0 20	e6c6 d4d8	767	hangingPiece mateIn1	1
+15nUl	r3kb1r/1p3ppp/1q2p3/p2pPnB1/3N4/1P1Q4/P2N1PPP/1R3RK1 b kq - 0 14	b6d4 d3b5	768	mateIn1	1
+4S72v	3r4/1kp1N3/1p3pp1/1P6/8/4R3/3pKPPP/8 w - - 2 37	e7c6 d2d1q	768	mateIn1 promotion	1
+4fnpG	1k1r1b1r/Bpp3pp/4Qp2/q7/8/2P3N1/PP3PP1/2KR1B2 b - - 0 18	a5a7 d1d8	768	hangingPiece mateIn1 backRankMate	1
+CaJWG	r1b1kbnr/ppqp1Qpp/2n5/4P3/2B5/5N2/PB3PPP/R3K2R b KQkq - 0 13	e8d8 f7f8	768	hangingPiece mateIn1	1
+KpHUS	r3k2r/pq2pp1p/1p4p1/2p1Q3/5P2/3P4/PRP3PP/5RK1 b kq - 0 17	b7d7 e5h8	768	hangingPiece mateIn1 backRankMate	1
+YV4c7	r1bqr1k1/2p2pbp/p5p1/1p3nB1/3p4/1B3Q2/PPP2PPP/RN2R1K1 w - - 7 15	f3a8 e8e1	768	hangingPiece mateIn1 backRankMate	1
+43col	7k/3P3p/p3Np2/4b3/8/P7/1rQ2PPP/6K1 b - - 0 39	b2c2 d7d8q	769	mateIn1 promotion	1
+FM2rH	r1b3k1/p1Qp1ppp/2p1pn2/8/2q1P3/6P1/PPP2P1P/R4RK1 b - - 3 16	f6e4 c7d8	769	mateIn1 backRankMate	1
+QpTEM	r2q1r2/p1knp2p/2p1Q1p1/1p2P1Nn/3b4/2N5/PPP3PP/R1BR3K w - - 1 18	d1d4 f8f1	769	mateIn1 backRankMate	1
+b0kyd	r1bq2k1/ppp2ppp/2p2N2/8/3n1B2/2NP1Q2/PPP2PPP/4R1K1 b - - 0 14	d8f6 e1e8	769	mateIn1 backRankMate	1
+g1qd3	6nr/1p4Qp/pk1p4/1q2pP2/3n4/1B6/PPPB1PPP/R3K2R w KQ - 1 19	g7h8 b5e2	769	mateIn1	1
+hv8Dr	8/8/R7/6k1/4P2p/7K/P2r2p1/8 w - - 2 48	a6a8 g2g1n	769	mateIn1 promotion	1
+iKX3p	rn3rk1/ppq2ppp/3b4/5QP1/3p4/2P2P2/PP2BP2/RN2K2R b KQ - 1 15	d4c3 f5h7	769	mateIn1	1
+42Epq	4r2k/3p2pp/bp3p2/3P4/1R1R4/8/P2n1PPP/2B1NK2 w - - 1 27	f1g1 e8e1	770	hangingPiece mateIn1 backRankMate	1
+ODqNe	8/2p1r3/Q6p/3Pk3/P3p3/5pPq/5P1P/2R1R1K1 w - - 1 37	a6c4 h3g2	770	mateIn1	1
+TNyQa	r1b2r1k/1pp3pp/p2p4/P2B2q1/4P3/1Q2P3/1P4PP/R4RK1 b - - 2 18	c7c6 f1f8	770	hangingPiece mateIn1 backRankMate	1
+TjcqY	r2qr1k1/1pp2ppp/3b1n2/p7/8/P1N2n1P/BPP1QPP1/R1B1R1K1 w - - 5 18	e2f3 e8e1	770	hangingPiece mateIn1	1
+bsk04	8/8/p1k1p3/6QP/7K/6P1/4q3/8 w - - 3 49	g3g4 e2h2	770	mateIn1	1
+oTiMh	r7/6k1/5R2/6P1/1p2P3/1P6/pKP5/7R w - - 3 35	h1h6 a2a1q	770	mateIn1 promotion	1
+roN9K	7k/p4p2/1p5p/4bp2/1PK4R/P7/3r1r2/6R1 b - - 2 39	a7a6 h4h6	770	mateIn1	1
+uzUpd	r2q1rk1/ppp2pp1/2n5/3p1bNQ/3Pn3/7R/P4PPP/R1B3K1 b - - 7 16	f5h3 h5h7	770	mateIn1	1
+3pIQU	r4rk1/pp6/6p1/2pp4/3b3Q/3P3R/P1P3PP/2q1R1K1 w - - 2 23	h4d4 c1e1	771	hangingPiece mateIn1	1
+V0Aoq	r2q1r1k/5p1P/1pN1pb2/p7/8/P1BQP3/1P3PP1/R3K2R b KQ - 0 18	d8d3 c3f6	771	hangingPiece mateIn1	1
+dcV7R	2n3k1/5ppp/4p3/3pPP2/2pN3Q/p6P/1q4P1/7K b - - 3 37	e6f5 h4d8	771	mateIn1 backRankMate	1
+yVcsr	r1b2rk1/ppR3pB/5R1p/3pq3/8/8/PPQ3PP/7K b - - 1 20	g8h8 f6f8	771	hangingPiece mateIn1	1
+7Kqd6	1r1q2k1/p4ppp/1p1pr3/2p5/2P5/P1Q1PP1P/1P3P1K/3R2R1 b - - 1 20	d8h4 c3g7	772	mateIn1	1
+KgNu8	2k5/pp6/2p2p1Q/2q4p/3r3P/5Pp1/PP4P1/R3R1K1 w - - 1 28	g1h1 d4h4	772	mateIn1	1
+SU4sU	8/5ppk/4p2p/1Q1pP3/5P2/7q/p1rr2P1/R5RK w - - 0 37	g2h3 d2h2	772	mateIn1	1
+baPsu	6k1/4ppb1/3p1q2/p1p5/P5QP/2P5/KPB5/8 b - - 1 42	g8f8 g4c8	772	mateIn1 backRankMate	1
+rQ2eh	4rQ1k/2p1P2p/1p1p2p1/p4p2/2P1n3/P6P/1P1q1PP1/4R1K1 b - - 3 31	e8f8 e7f8q	772	mateIn1 promotion	1
+R5s5D	r7/ppp1qk2/3pp1Q1/3nP3/NP6/P5RP/5rP1/6K1 b - - 3 24	f7f8 g6g8	773	mateIn1	1
+cyHSD	8/2qb1PkR/1n2p1B1/p2pP1p1/1p1N2P1/1Pr5/P4PK1/8 b - - 2 39	g7g6 f7f8n	773	mateIn1 promotion	1
+dofq4	r3r1k1/1p3pp1/2p5/p1b5/2P1PR2/PPQ4B/1B3p2/5RqK w - - 1 32	f1g1 f2g1q	773	mateIn1 promotion	1
+lFGqY	2B1k3/2PP1pp1/7p/3KP3/8/8/p1r2PPP/8 b - - 0 40	e8e7 d7d8q	773	mateIn1 promotion	1
+s2c7Q	8/4P3/8/6kp/8/5n2/1r6/4R2K w - - 1 46	e7e8q b2h2	773	mateIn1	1
+ryEz1	r4k2/1b1p1pp1/p7/2pPr3/1PPb2Q1/6Pp/P3Rq1P/4R1K1 w - - 0 29	e2f2 e5e1	774	hangingPiece mateIn1	1
+MJe2y	2r1r1k1/5p1p/p4pp1/1pp1q3/4P2Q/PP1P2R1/2P2PPP/R5K1 w - - 2 26	g3h3 e5a1	775	hangingPiece mateIn1 backRankMate	1
+S6pvo	5rk1/ppRR4/3n3p/3Pp1p1/4P3/1P2q3/P5PP/5QK1 w - - 0 35	g1h1 f8f1	775	hangingPiece mateIn1 backRankMate	1
+tepAR	r3nrk1/3n1pb1/1q2p3/3pP1PR/p1pP4/2B5/P1Q1N3/2KR4 b - - 0 24	d7e5 c2h7	775	mateIn1	1
+5Ia3Z	8/3P3k/7p/7P/3QpP2/bB2P1q1/Pp6/1Kr1R3 w - - 1 46	e1c1 b2c1q	776	mateIn1 promotion	1
+L6IXQ	r4k2/ppp5/3pQ3/3P2q1/2P2n1p/P1B5/1P3PP1/4RRK1 w - - 2 24	e6d7 g5g2	777	mateIn1	1
+XYwig	1k6/2pQ4/1pK5/8/4q3/4N3/P7/8 w - - 25 66	e3d5 e4a4	777	mateIn1	1
+pL6E2	r1b2r1k/pp1nbNpB/2p1pn1p/3pN3/3P1B2/q3P3/P1Q2PPP/2R2RK1 b - - 0 15	f8f7 e5f7	777	hangingPiece mateIn1	1
+vhQwg	r4Q2/2p1Pkpp/4q1p1/p1B5/1P6/P4P2/7P/7K b - - 3 31	a8f8 e7f8q	777	mateIn1 promotion	1
+7ySPf	r3k2r/pp2bpp1/2q2n2/4Q3/5P1p/6N1/PP1BPP1P/R3K2R w KQkq - 2 17	g3f5 c6h1	778	hangingPiece mateIn1 backRankMate	1
+Fr2vL	3Q3k/6qp/3p3R/3Pp1p1/2r1P3/3p2PP/8/5K2 b - - 5 36	g7f8 d8f8	779	hangingPiece mateIn1	1
+ugVNA	1rb3k1/2Qp1ppp/2p1p3/6PP/2P1PN2/1r6/6K1/8 b - - 1 33	b3b7 c7d8	779	mateIn1 backRankMate	1
+umTgu	r1b1qk1r/ppppn1pp/1b6/n3N1BQ/3PP3/8/PPP3PP/RN3RK1 b - - 7 11	f8g8 h5e8	779	hangingPiece mateIn1	1
+978a2	rn3rk1/pp4pp/1qp1Q3/8/2p5/8/PPP3PP/3R1R1K b - - 0 18	g8h8 f1f8	780	hangingPiece mateIn1 backRankMate	1
+Fv7U5	1R4k1/5pp1/4p2p/3rP3/4QP2/2q4P/3p2P1/7K b - - 1 46	d5d8 b8d8	781	hangingPiece mateIn1	1
+Wxg4r	r4r2/1b1n2kp/1q4p1/1p1Np3/p7/P2P1Q2/1PP3PP/R1B2R1K w - - 1 23	f3h3 f8f1	781	hangingPiece mateIn1 backRankMate	1
+oReq0	rnbqr1k1/pp3ppp/3p1N2/2pP4/2Pn1P2/5NP1/PP4BP/R1BQR1K1 b - - 0 14	d8f6 e1e8	781	hangingPiece mateIn1 backRankMate	1
+qyd22	3r2r1/ppk2p2/4p3/4P3/bR3PP1/n3p3/2P1N2P/4KBR1 w - - 0 23	b4a4 a3c2	781	mateIn1	1
+vApcy	8/2k2p2/1p5p/8/B2p1rn1/3K1Pr1/PPR5/4R3 b - - 5 39	c7d8 e1e8	782	mateIn1	1
+xahxD	r1b1kb1r/pp2pppp/1qnp4/8/3NP1n1/2N5/PPP2PPP/R1BQKB1R w KQkq - 7 8	d4f3 b6f2	782	mateIn1	1
+1WOUC	2r2rk1/1pq2ppp/pb3n2/3ppN2/1P3n2/2P3QP/PB3PP1/2R1R1K1 b - - 3 23	e5e4 g3g7	783	mateIn1	1
+8lrHL	5rk1/r5b1/p2p1q2/4ppNQ/1PPp3P/8/5P2/2K3R1 b - - 8 33	f6e7 h5h7	783	mateIn1	1
+EcO55	r5k1/1q3ppp/3R4/Q3p1Pn/1P2P2P/P4P2/K7/2R5 b - - 0 34	a8a5 d6d8	783	mateIn1 backRankMate	1
+wdF2L	k7/pp1KN3/r2n3r/8/6P1/5Q2/5PP1/b7 b - - 15 44	d6c4 f3f8	783	mateIn1 backRankMate	1
+6bQNj	8/4P3/6p1/6P1/2k5/2bp4/p7/3K4 w - - 1 53	e7e8q a2a1q	784	mateIn1 promotion	1
+Vj2B1	r2qkb1r/p1p1pppp/8/1N1Pp3/Q1nn4/4BB2/PP3PPP/R3K2R b KQkq - 0 12	c4b6 b5d6	784	mateIn1	1
+qVXwF	7k/1q3bQP/2p3p1/4p3/4P3/2P2P2/2PK4/7R b - - 0 39	h8g7 h7h8q	784	mateIn1 promotion	1
+sIQhw	r1b1k2r/p2ppp1p/2p3p1/q7/3QnP2/P1P1B3/2P3PP/R3KB1R b KQkq - 1 11	e4c3 d4h8	784	hangingPiece mateIn1 backRankMate	1
+x9NGP	3r3k/p5p1/8/8/1P6/PN6/2Rp1PPP/3Rq1K1 w - - 2 38	d1e1 d2e1q	784	mateIn1 promotion	1
+89aYn	5rk1/5ppp/p3p3/8/P1R5/1P4Q1/5PKP/1q6 b - - 0 31	f8b8 g3b8	785	hangingPiece mateIn1 backRankMate	1
+smxl9	4rr2/2k2P1p/p2pQ1p1/4n1b1/8/8/PPP4P/1K3RNR w - - 2 30	f7e8q f8f1	785	hangingPiece mateIn1 backRankMate	1
+cAoMT	r5k1/7p/2N3p1/1P4P1/2R5/p1P5/P1P1p3/K3Rr2 w - - 0 38	e1f1 e2f1q	786	mateIn1 promotion	1
+d64Uh	rr6/5pk1/3p1n1p/1p1PpPp1/2p1P1P1/p1P4q/R1Q3R1/3B1N1K w - - 0 42	g2h2 h3f1	786	hangingPiece mateIn1	1
+lkuxj	r1b1k2r/1pqp1ppp/p3p3/2b5/P2nP1n1/2N2N1P/BP2QPP1/R1B2RK1 w kq - 1 12	f3d4 c7h2	786	mateIn1	1
+SERxM	2r2rk1/1b6/1p2pp1p/p2p3q/Pb1PnP2/3BP1p1/1P2QBPP/2RR2NK w - - 0 24	e2h5 e4f2	787	hangingPiece mateIn1	1
+gUv9b	r3k1r1/1p2bp2/p1b1p2B/3N4/P1n5/8/1P3PPP/2RR2K1 b q - 4 19	c4b2 d5c7	787	mateIn1	1
+hQbDP	rnb2rk1/ppp3pp/8/3R2B1/5P2/2NB3n/PPP3PP/R5qK w - - 6 18	a1g1 h3f2	787	mateIn1	1
+j1pya	3r3k/R5p1/7b/2N5/8/1P3BPb/3p1P1P/3Rr1K1 w - - 5 31	d1e1 d2e1q	787	mateIn1 promotion	1
+jypuR	5r1k/p5pp/6q1/1PQ2p2/6n1/8/6PP/4R2K b - - 2 36	f5f4 c5f8	787	hangingPiece mateIn1	1
+mbZbo	5rk1/3n2pp/p2p4/2PPp1q1/PP3P2/1Q5b/R4B1b/5RK1 w - - 1 25	g1h2 g5g2	787	mateIn1	1
+zc7yI	r3k1nr/4bpp1/q1p1p2p/2Pp3b/1P3B2/1Q2PN1P/P2N1PP1/R3K2R w KQkq - 3 16	f3e5 a6e2	787	mateIn1	1
+PaVjr	8/1R5p/6p1/2P5/5p2/2k2P2/4r1PP/2K5 w - - 0 45	c5c6 e2e1	788	mateIn1	1
+7FCtD	Q7/4Pk1p/2rPq3/p7/P5PK/6B1/2p4P/8 w - - 1 47	a8c6 e6h6	789	mateIn1	1
+UMbAm	r2r2k1/pbp2ppp/1p3n2/4B3/2P3q1/P1PBP3/5PPP/R2QR1K1 w - - 1 16	e5f6 g4g2	789	mateIn1	1
+d7wfU	1kQr4/pp1P1p1p/8/7P/5q2/5n1B/PPP5/1K1R4 b - - 3 29	d8c8 d7c8q	789	mateIn1 promotion	1
+1epzW	7r/p2k1ppp/3Pp3/3p4/3N2PP/P1nPP3/5r2/K2R3R w - - 1 23	d1c1 f2a2	790	mateIn1	1
+61HeP	2R2R2/kq3p2/5Pp1/p1pP2P1/1pQ3B1/6n1/PPP5/1K5r w - - 1 39	g4d1 h1d1	790	hangingPiece mateIn1 backRankMate	1
+PlG2d	k1Q3r1/pp1P1pPp/8/3q4/2p1b3/8/P4PPP/4R1K1 b - - 2 26	g8c8 d7c8q	790	mateIn1 promotion	1
+18Jkp	2Rn2k1/2Rr1ppp/6b1/1p6/pP2p3/P7/5P1P/6K1 b - - 1 38	d7c7 c8d8	791	hangingPiece mateIn1 backRankMate	1
+CiXGR	r1bqk2r/p4ppp/1p2p3/2p5/3nPP1b/3PpN2/PPP1B1PP/R1Q2RKN w kq - 2 14	c2c3 d4e2	791	hangingPiece mateIn1	1
+giTMT	3rk1nr/1pp2ppp/p1n5/3bq3/8/P1N1PQP1/2PBN1BP/2KR3R w k - 5 15	c3d5 e5a1	791	mateIn1	1
+j1qP0	5r2/8/2N5/2kp2p1/P2Nb3/1B4P1/1P2K2r/R4R2 w - - 7 39	e2d1 f8f1	791	hangingPiece mateIn1	1
+7AI69	rn2kbr1/pq3p1p/4bB2/2p5/2B5/8/PPP2PPP/R2QR1K1 w q - 2 20	c4e6 b7g2	792	mateIn1	1
+Dnoyh	3rkb1r/2p2ppp/p3n3/1p2P1N1/3q4/5Q2/PP3PPP/R1B2RK1 b k - 3 16	d4d5 f3f7	792	mateIn1	1
+S28Ze	5rk1/5p1p/p3p1p1/1b1pP3/2q3P1/8/P1BQ1P1P/1RR3K1 w - - 4 24	c2d1 c4f1	792	mateIn1	1
+XwAqn	6k1/1b1pPp1r/pq3QpB/1p6/8/2P5/P4PPP/2R3K1 b - - 0 34	b6f6 e7e8r	792	mateIn1 promotion	1
+YpCFu	r2kr3/1b3pp1/p1qR4/1p2QB1p/5P2/2P2N2/PP4PP/5R1K b - - 0 21	c6d6 e5d6	792	hangingPiece mateIn1	1
+dXMtJ	r6k/pp2p1b1/6Qn/2P3N1/8/8/P1Kp3P/1q6 w - - 0 30	c2b1 d2d1q	792	mateIn1 promotion	1
+9c0Lr	7k/3R3p/2pq1bpQ/4p3/1p2P3/1B5P/1r3PP1/5RK1 b - - 0 33	d6d7 h6f8	793	mateIn1	1
+7CqzH	r1b1k2r/pp1n1ppp/2p5/3Pp1q1/1PP3n1/P1N5/4N1PP/R2Q1BKR w kq - 0 13	d5c6 g5e3	794	mateIn1	1
+A1LMO	rnb3k1/5pp1/2N2q1p/1p1n4/3P4/p1P3QP/PBB2PP1/4R1K1 b - - 0 20	b8c6 e1e8	794	mateIn1	1
+Goo5t	r1q2rk1/p1p2ppp/2n5/2NpP3/3Pbn2/5N2/PP2BPPP/R2Q1RK1 b - - 2 14	e4f3 e2f3	794	advantage	1
+WYsif	3rR1k1/1p1P1ppp/p7/8/5P2/2B5/PPr3PP/3b2K1 b - - 1 25	d8e8 d7e8q	794	mateIn1 promotion	1
+kryGb	r1bqk2r/pp1nb2p/4p2p/2ppP3/3P4/8/PPPNB1PP/RN1Q1RK1 b kq - 1 10	c5d4 e2h5	794	mateIn1	1
+FgpBx	r3q1kR/pbp1r1b1/1pn1p1Q1/3pP1N1/3P4/2P1P3/PP1N2P1/R3K3 b Q - 4 17	g8h8 g6h7	795	mateIn1	1
+IeE8H	r2q1rk1/1b3p1p/p3p1pQ/1p1pb3/3P4/2PB3R/PP3PPP/R5K1 b - - 1 18	f7f5 h6h7	795	mateIn1	1
+icRS7	3rr1k1/1pp2ppp/p1bb1n2/4N3/8/2N5/PPP2PPP/R1B1R1K1 w - - 1 15	e5c6 e8e1	795	hangingPiece mateIn1	1
+pNlCc	4r1rk/1p3p2/pn1p3p/8/2P5/1P4PR/P2Qp2P/4Rq1K w - - 2 36	e1f1 e2f1q	795	mateIn1 promotion	1
+4hOlK	r1bq1r1k/1pp2Bp1/pbnp1BQp/6N1/4P3/P7/5PPP/R4RK1 b - - 1 18	d8f6 g6h7	796	mateIn1	1
+5NgY6	1r1N1Q1k/4q1pp/np2B3/3PP3/Pn6/6P1/7P/5RK1 b - - 10 35	e7f8 f1f8	796	mateIn1 backRankMate	1
+lOOOB	r1b1qr1k/ppp3pp/3p4/4n1B1/4P1n1/2N5/PPB1Q1PP/R4RK1 b - - 0 16	e8g6 f1f8	796	hangingPiece mateIn1 backRankMate	1
+xTW9w	rn3rk1/2q2ppp/p3p3/1p1b1N2/3Q4/P1P2P2/1P2B1PP/R4RK1 b - - 0 16	b8c6 d4g7	796	mateIn1	1
+5lRxg	3r3k/7p/2nN2R1/3rBp2/5P2/2P4P/1P4PK/8 b - - 0 46	d5e5 d6f7	797	mateIn1	1
+Ao4H4	Q1krq2r/1p3pb1/4b1p1/1P1pP2p/4nP2/1B6/1PPB2PP/R4RK1 b - - 2 20	c8d7 a8b7	797	mateIn1	1
+CQ3t8	r1b1k2r/pp1ppp2/q5p1/4Q3/8/1P3N2/P6P/R1B3K1 b kq - 4 18	a6d6 e5h8	797	hangingPiece mateIn1 backRankMate	1
+usclG	8/1p1k4/p1p5/2K3Rr/1PP5/P7/6p1/8 w - - 1 46	g5h5 g2g1b	797	mateIn1 promotion	1
+0vRJA	2nQ2r1/p3Rkb1/1n4p1/q2p1pBp/1p1P3P/3B4/PpP2P2/1K1N4 b - - 5 30	c8e7 d8e7	798	mateIn1	1
+dmyfZ	rn2kbnr/pppbppp1/6qp/1B1N2N1/4P3/8/PPP2PPP/R1BQK2R b KQkq - 4 8	d7b5 d5c7	798	mateIn1	1
+jQIMv	3b2k1/7p/1p1p2pP/pP1r4/P2p1R2/8/4RP2/3K4 b - - 2 37	d8g5 e2e8	798	mateIn1	1
+hmTNL	r1b2rk1/pp1n2bp/1qp5/3pp1Bn/7N/3P4/PPP3PP/RN1Q1R1K w - - 0 14	d1h5 f8f1	799	hangingPiece mateIn1 backRankMate	1
+3etQk	3r1rk1/1b1n2pp/p3p3/1p1q1p2/3P2N1/1PPQ1P2/2B3PP/R3R1K1 b - - 1 24	f5g4 d3h7	800	advantage	1
+3kxGz	5Q2/2rPk3/6K1/pB6/1p2p3/2b2P2/P7/8 b - - 0 48	e7f8 d7d8q	800	mateIn1 promotion	1
+5Snax	2kr3r/ppp3bp/6p1/4p3/4Q3/2PP1pPq/PP2nP1P/RNB2R1K w - - 1 19	e4f3 h3f1	800	hangingPiece mateIn1	1
+T4W4k	r2q1rk1/p2np1bp/1p1pN1p1/2pb4/3P4/2P3P1/PP1NQn1P/R1B1R1K1 w - - 1 15	e6d8 f2h3	800	mateIn1	1
+VhVTQ	r3kB1r/pppq3p/4b1p1/4pp2/2Pn4/1PnP4/P2N1PPP/R2QKBNR w KQkq - 1 13	d1c2 d4c2	800	hangingPiece mateIn1	1

@@ -1,0 +1,9 @@
+{
+    "board_set": "totoy",
+    "concepts.v1": "{\"fork\":2}",
+    "games.v1": "[{\"id\":\"g2\",\"playedAt\":\"2026-11-12T10:00:00Z\",\"result\":\"1-0\",\"pgn\":\"1. e4 e5 *\",\"userColor\":\"white\",\"engineElo\":1400,\"analysisJson\":\"{}\",\"summary\":\"\",\"keyMoments\":[],\"opponentId\":null},{\"id\":\"g1\",\"playedAt\":\"2026-11-11T10:00:00Z\",\"result\":\"0-1\",\"pgn\":\"1. e4 e5 *\",\"userColor\":\"white\",\"engineElo\":1350,\"analysisJson\":\"{}\",\"summary\":\"\",\"keyMoments\":[],\"opponentId\":null},{\"id\":\"g0\",\"playedAt\":\"2026-11-10T10:00:00Z\",\"result\":\"1-0\",\"pgn\":\"1. e4 e5 *\",\"userColor\":\"white\",\"engineElo\":1300,\"analysisJson\":\"{}\",\"summary\":\"\",\"keyMoments\":[],\"opponentId\":null}]",
+    "journey.v1": "{\"floors\":[{\"type\":\"app.chesstier.journey.FloorProgress.Won\"},{\"type\":\"app.chesstier.journey.FloorProgress.Won\"},{\"type\":\"app.chesstier.journey.FloorProgress.Training\",\"lessonsDone\":2},{\"type\":\"app.chesstier.journey.FloorProgress.Locked\"},{\"type\":\"app.chesstier.journey.FloorProgress.Locked\"},{\"type\":\"app.chesstier.journey.FloorProgress.Locked\"},{\"type\":\"app.chesstier.journey.FloorProgress.Locked\"},{\"type\":\"app.chesstier.journey.FloorProgress.Locked\"},{\"type\":\"app.chesstier.journey.FloorProgress.Locked\"},{\"type\":\"app.chesstier.journey.FloorProgress.Locked\"},{\"type\":\"app.chesstier.journey.FloorProgress.Locked\"},{\"type\":\"app.chesstier.journey.FloorProgress.Locked\"}]}",
+    "notes.v1": "[{\"kind\":\"praise\",\"content\":\"boa abertura\",\"createdAt\":\"2026-11-16T10:28:11Z\"}]",
+    "profile.v1": "{\"name\":\"Tássio\",\"estimatedRating\":1362,\"engineElo\":1500,\"engineKind\":\"HUMAN_MAIA\",\"gamesPlayed\":3,\"wins\":2,\"losses\":1,\"draws\":0,\"recurringMistakes\":[],\"boardStyle\":\"jornal\",\"coachId\":\"lia\",\"voiceMuted\":true,\"teachMode\":\"blunders\"}",
+    "trail.v1": "{\"completed\":7,\"positionsSolved\":0}"
+}

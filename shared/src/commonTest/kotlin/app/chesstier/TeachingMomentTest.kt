@@ -40,7 +40,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-private class TeachEngine(vararg replies: String) : ChessEngine {
+internal class TeachEngine(vararg replies: String) : ChessEngine {
     private val q = ArrayDeque(replies.toList())
     var calls = 0
     override suspend fun start(settings: EngineSettings) {}
