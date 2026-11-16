@@ -24,6 +24,9 @@ fun EndgamesRoute(itemId: String?, onBack: () -> Unit) {
     var progress by remember { mutableIntStateOf(0) }
     val lesson = lessonId?.let(EndgameCatalog::byId)
 
+    // Opening Finais fetches the tablebase pack (sha256-checked, resumable, Wi-Fi only if the user chose so).
+    LaunchedEffect(env) { env.prepare() }
+
     LaunchedEffect(lessonId) {
         val opened = lessonId?.let(EndgameCatalog::byId) ?: return@LaunchedEffect
         env.academyStore?.record(AcademyResume(AcademyAreaId.ENDGAMES.key, opened.id, getString(lessonTitle.getValue(opened.id)), "Finais · ${opened.level.name}"))

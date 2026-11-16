@@ -202,7 +202,7 @@ fun ChessTierApp(
                                 )
                             }
                             is Destination.AcademyArea -> {
-                                val endgamesEnv = androidx.compose.runtime.remember(facade) { app.chesstier.ui.academy.endgames.EndgamesEnvironment.default(facade.endgamesArea, facade.academyStore) }
+                                val endgamesEnv = androidx.compose.runtime.remember(facade) { app.chesstier.ui.academy.endgames.EndgamesEnvironment.default(facade.endgamesArea, facade.academyStore, facade.assets) }
                                 androidx.compose.runtime.CompositionLocalProvider(
                                     app.chesstier.ui.academy.endgames.LocalEndgamesEnvironment provides endgamesEnv,
                                     app.chesstier.ui.academy.LocalMiddlegameProgress provides facade.middlegameProgress,
