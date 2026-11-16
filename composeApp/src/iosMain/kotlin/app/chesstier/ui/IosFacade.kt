@@ -37,5 +37,6 @@ actual fun createDefaultFacade(): TrainingFacade {
         puzzleBankLoader = createPuzzleBankLoader(),
         lessonPacks = ::readLessonPack,
         boardStore = UserDefaultsStore(),
+        visualPause = true,
     )
 }
