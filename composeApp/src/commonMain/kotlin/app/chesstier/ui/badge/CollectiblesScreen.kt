@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import app.chesstier.badge.Collectible
 import app.chesstier.badge.CollectibleState
 import app.chesstier.badge.collectibles
+import app.chesstier.dev.released
 import app.chesstier.journey.JourneyProgress
 import app.chesstier.journey.Roster
 import app.chesstier.resources.Res
@@ -45,6 +46,7 @@ import app.chesstier.resources.badge_title_sarah
 import app.chesstier.resources.badge_unlocked_label
 import app.chesstier.resources.badge_unlocked_none
 import app.chesstier.resources.badge_unlocked_training
+import app.chesstier.resources.collectibles_conquest
 import app.chesstier.resources.collectibles_count
 import app.chesstier.resources.collectibles_detail_plate
 import app.chesstier.resources.collectibles_eyebrow
@@ -74,6 +76,8 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val PER_ROW = 3
+/** "yyyy-MM-dd" prefix of the ISO timestamp. */
+private const val DATE_CHARS = 10
 private val CARD_HEIGHT = 112.dp
 
 /**
@@ -81,9 +85,9 @@ private val CARD_HEIGHT = 112.dp
  * and, for an earned one, the detail with the tutor's line.
  */
 @Composable
-fun CollectiblesScreen(journey: JourneyProgress, modifier: Modifier = Modifier) {
+fun CollectiblesScreen(journey: JourneyProgress, modifier: Modifier = Modifier, devMode: Boolean = false) {
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
-    val items = collectibles(journey)
+    val items = collectibles(journey).released(devMode)
     val open = items.firstOrNull { it.opponentId == selected && it.earned }
     if (open != null) CollectibleDetail(open, items.size, onBack = { selected = null }, modifier)
     else CollectiblesGrid(items, onOpen = { selected = it.opponentId }, modifier)
@@ -131,7 +135,7 @@ private fun CollectibleCard(item: Collectible, onOpen: (Collectible) -> Unit, mo
         verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
     ) {
         val state = when (item.state) {
-            CollectibleState.Earned -> BadgeState.Earned(colors.accent, InsigniaImages.small(item.opponentId))
+            CollectibleState.Earned -> earnedBadge(item.opponentId, colors.accent)
             CollectibleState.InPlay -> BadgeState.InPlay
             CollectibleState.Locked -> BadgeState.Locked
         }
@@ -198,6 +202,12 @@ internal fun CollectibleDetail(item: Collectible, total: Int, onBack: () -> Unit
             modifier = Modifier.padding(top = 6.dp, bottom = 20.dp),
         )
         SpeechBubble(text = BadgeEarnedTexts.farewell(item.opponentId, nextName), hasMore = false, tailSide = TailSide.Start)
+        item.conquest?.let { c ->
+            Text(
+                stringResource(Res.string.collectibles_conquest, c.date.take(DATE_CHARS), c.elo),
+                style = ChessTier.type.plate, color = colors.support, modifier = Modifier.padding(top = 16.dp),
+            )
+        }
         Row(Modifier.padding(top = 20.dp).fillMaxWidth().height(IntrinsicSize.Min).hairline(colors.ink)) {
             DetailCell(stringResource(Res.string.collectibles_tutor_label), tutor.name, Modifier.weight(1f))
             Box(Modifier.width(1.dp).fillMaxHeight().background(colors.ink))
@@ -221,4 +231,4 @@ private fun DetailCell(label: String, value: String, modifier: Modifier) {
 
 /** The earned insignia as drawn in the grid: the real small art when the opponent has one, else the placeholder. */
 internal fun earnedBadge(opponentId: String, darkSquare: androidx.compose.ui.graphics.Color): BadgeState.Earned =
-    BadgeState.Earned(darkSquare)
+    BadgeState.Earned(darkSquare, InsigniaImages.small(opponentId))

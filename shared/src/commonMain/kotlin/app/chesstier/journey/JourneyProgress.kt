@@ -49,9 +49,11 @@ data class JourneyProgress(
         val next = floor(n)?.finishChallenge(won = score == 1.0) ?: return null
         val newRating = ChallengeElo.update(rating, opponent.challengeEngineElo, score)
         val updated = replace(n, next) ?: return null
-        val unlocked = if (next == FloorProgress.Won) updated.unlockNext(n) else updated
+        val unlocked = if (next == FloorProgress.Won) updated.withConquest(opponent.id, Conquest(date, newRating)).unlockNext(n) else updated
         return ChallengeOutcome(unlocked, newRating)
     }
+
+    private fun withConquest(opponentId: String, conquest: Conquest) = copy(conquests = conquests + (opponentId to conquest))
 
     private fun unlockNext(n: Int): JourneyProgress {
         val following = floor(n + 1)?.unlock() ?: return this

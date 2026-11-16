@@ -35,7 +35,10 @@ class CollectiblesScreenshotTest {
     }
 
     @Test fun gridAndDetailInDayAndNight() {
-        val journey = JourneyProgress(listOf(FloorProgress.Won, FloorProgress.Unlocked) + List(Roster.FLOORS - 2) { FloorProgress.Locked })
+        val journey = JourneyProgress(
+            listOf(FloorProgress.Won, FloorProgress.Unlocked) + List(Roster.FLOORS - 2) { FloorProgress.Locked },
+            mapOf("sarah" to app.chesstier.journey.Conquest("2026-11-16T10:00:00Z", 1180)),
+        )
         val sarah = collectibles(journey).first { it.opponentId == "sarah" }
         for (night in listOf(false, true)) {
             val tag = if (night) "night" else "day"

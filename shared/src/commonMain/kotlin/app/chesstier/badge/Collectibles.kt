@@ -22,6 +22,6 @@ fun collectibles(journey: JourneyProgress): List<Collectible> {
             it.floor == current -> CollectibleState.InPlay
             else -> CollectibleState.Locked
         }
-        Collectible(it.id, it.insignia.id, it.floor, state)
+        Collectible(it.id, it.insignia.id, it.floor, state, journey.conquests[it.id])
     }
 }
