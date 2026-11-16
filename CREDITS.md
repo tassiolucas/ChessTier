@@ -53,3 +53,11 @@ e cortada nos limites do desenho. Aviso por conjunto em `licenses/pieces-<conjun
 
 Tinteiro é o conjunto cburnett com as peças pretas tingidas de azul-tinta (#2B3F73). Formas (CC BY-SA 4.0) mantém a mesma licença nas imagens derivadas.
 Autorizado pelo Tássio em 2026-11-15 (obras livres).
+O seletor lista 11 conjuntos: Clássico, Spatial, Papercut, Totoy, Firi, Celtic, RhosGFX, Fantasy, Kiwen, Formas e Tinteiro.
+**Pendente:** a arte dos 10 conjuntos além do Clássico ainda não está no repositório (o seletor mostra o Clássico como amostra), e as
+licenças de cada um precisam ser conferidas e registradas aqui e em `licenses/` quando a arte entrar. Planta fica fora até decidir a licença (AGPL).
+
+## Pacotes de posições das aulas — Lichess
+Os pacotes por andar do modo aulas (`composeApp/.../files/lessons/`, gerados por `tools/puzzles/build_floors.py`)
+vêm do mesmo [Lichess puzzle database](https://database.lichess.org/#puzzles), dedicado ao domínio público (CC0 1.0).
+As posições "construídas" (`tools/puzzles/constructed.tsv`) são escritas por nós.
