@@ -48,6 +48,14 @@ fun tacticsLevelName(level: Int): String = when (level) {
     else -> stringResource(Res.string.academy_tactics_level_4)
 }
 
+/** Short counter for a theme card ("3 resolvidos"); null while nothing is solved so the card keeps its layout. */
+@Composable
+fun tacticsSolvedText(solved: Int): String? = null
+
+/** Hub 6b Táticas card line: themes with at least one solved puzzle ("n de 36 temas"). */
+@Composable
+fun tacticsThemesStartedText(progress: app.chesstier.academy.tactics.ThemeProgress): String = ""
+
 /** Stateless 6e screen: the level card, the group filter, the theme grid and the Woodpecker card. */
 @Composable
 fun TacticsHubContent(
