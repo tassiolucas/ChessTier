@@ -33,6 +33,7 @@ runs:
 
     # Hosted: always. Self-hosted: only on failure (or always-upload), the server keeps the rest.
     - name: Relatórios de teste
+      id: upload
       if: (always() && (runner.environment == 'github-hosted' || inputs.always-upload == 'true')) || failure()
       continue-on-error: true
       uses: actions/upload-artifact@v6
@@ -43,3 +44,8 @@ runs:
           **/build/test-results/
         if-no-files-found: ignore
         retention-days: 3
+    - uses: ./.github/actions/upload-warning
+      if: always()
+      with:
+        outcome: ${{ steps.upload.outcome }}
+        what: relatorios-${{ inputs.name }}
