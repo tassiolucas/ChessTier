@@ -144,12 +144,22 @@ class TrainingFacade(
     boardStore: app.chesstier.data.KeyValueStore = app.chesstier.data.InMemoryKeyValueStore(),
     /** Heavy tutor assets downloaded on demand (#311); the default never downloads, so videos are skipped. */
     val assets: app.chesstier.assets.AssetStore = app.chesstier.assets.NoAssetStore,
+    /** Visual pause before the opponent's move (#347). Off for tests and the simulator; the app entry points turn it on. */
+    private val visualPause: Boolean = false,
 ) {
     /** Opponent engine; wrapped so floors below Stockfish's own range can add random moves. */
     private val engine: ChessEngine = WeakeningEngine(engine, random)
 
     /** The player's chosen common board set. */
     val boardPreference = app.chesstier.journey.BoardPreference(boardStore)
+
+    /** How long the opponent takes to show its move (Fast / Normal / Slow). */
+    val opponentPace = app.chesstier.game.OpponentPacePreference(boardStore)
+
+    /** Waits so that the puzzle/lesson reply shows ~500 ms (scaled by the pace) after the player's move. */
+    private suspend fun pauseBeforePuzzleReply() {
+        if (visualPause) kotlinx.coroutines.delay(app.chesstier.game.OpponentPause.puzzleTargetMs(opponentPace.selected))
+    }
     val academyStore = app.chesstier.academy.AcademyStore(boardStore)
     val endgamesArea = app.chesstier.academy.endgames.EndgamesArea(boardStore)
     private val academyAreas = app.chesstier.academy.registeredAcademyAreas(boardStore)
@@ -558,6 +568,7 @@ class TrainingFacade(
         val move = app.chesstier.chess.Move.fromUci(uci) ?: return app.chesstier.puzzle.PuzzleAttempt.Illegal
         val attempt = session.attempt(move)
         val correct = attempt as? app.chesstier.puzzle.PuzzleAttempt.Correct
+        if (correct?.reply != null) pauseBeforePuzzleReply()
         // A correct move resets the hint ladder; a wrong or illegal one keeps the hint on screen.
         publishPuzzle(session, reply = correct?.reply, hint = if (correct == null) _puzzleRun.value?.hint else null)
         if (correct?.solved == true) {
@@ -655,6 +666,7 @@ class TrainingFacade(
         val move = app.chesstier.chess.Move.fromUci(uci) ?: return app.chesstier.puzzle.PuzzleAttempt.Illegal
         val attempt = practice.attempt(move)
         val correct = attempt as? app.chesstier.puzzle.PuzzleAttempt.Correct
+        if (correct?.reply != null) pauseBeforePuzzleReply()
         _lessonPuzzle.value = puzzleRunOf(session, reply = correct?.reply, hint = if (correct == null) _lessonPuzzle.value?.hint else null)
         if (correct?.solved == true) {
             recordPuzzleResult(session, solved = true)
@@ -1624,6 +1636,12 @@ class TrainingFacade(
             activeBoard, engine, userColor, opponentName = opponentName, startFen = trailFen,
             timeControl = if (freeMatch != null) freeMatch?.clock
                 else ClockPolicy.timeControlFor(currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.floor }),
+            replyPauseMs = { engineMs ->
+                if (!visualPause) 0L
+                else app.chesstier.game.OpponentPause.remainingPauseMs(
+                    app.chesstier.game.OpponentPause.gameTargetMs(opponentPace.selected, random.nextDouble()), engineMs,
+                )
+            },
         ).also { gl ->
             gl.onEvent { event -> handleEvent(event, gl, userColor) }
             gl.beforeEngineReply = { moves -> applyAdaptiveStrength(); gateEngineReply(gl, moves) }

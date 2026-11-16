@@ -476,6 +476,7 @@ class GameLoop(
 
     private suspend fun engineReply() {
         val position = mutex.withLock { game.copy() }
+        val startedAt = timeSource.nowMs()
         val move = try {
             engine.bestMove(position)
         } catch (error: Exception) {
@@ -489,6 +490,7 @@ class GameLoop(
             emit("engine_error", mapOf("message" to "O oponente devolveu um lance ilegal (${move.uci()})."))
             return
         }
+        if (!visualPause(timeSource.nowMs() - startedAt)) return
         val san = position.san(move)
         val expected = position.placementAfter(move)
 
@@ -534,6 +536,22 @@ class GameLoop(
                 "message" to "$opponentName jogou $san. Mova a peça de ${move.from} para ${move.to}.",
             ),
         )
+    }
+
+    /**
+     * Pausa visual antes de mostrar o lance do oponente (#347). Os dois relógios ficam parados
+     * durante ela: só o tempo real do motor é cobrado. Retorna false se a partida acabou nesse meio-tempo.
+     */
+    private suspend fun visualPause(engineMs: Long): Boolean {
+        val wait = replyPauseMs(engineMs)
+        if (wait <= 0) return true
+        mutex.withLock { clock.pause() }
+        delay(wait)
+        return mutex.withLock {
+            if (closed || phase == GamePhase.GAME_OVER) return@withLock false
+            clock.resume(sideToMoveColor())
+            true
+        }
     }
 
     /**
