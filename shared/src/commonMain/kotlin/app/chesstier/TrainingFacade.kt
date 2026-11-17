@@ -67,7 +67,6 @@ import app.chesstier.engine.OpponentSpec
 import app.chesstier.engine.PLAYER_ELO_MAX
 import app.chesstier.engine.settingsFor
 import app.chesstier.engine.opponentFor
-import app.chesstier.lessons.engineElo
 import app.chesstier.lessons.startFen
 import app.chesstier.engine.opponentSettings
 import app.chesstier.chess.BoardOrientation
@@ -999,6 +998,7 @@ class TrainingFacade(
         challengeFloor = floor
         proofOpponentId = null
         trailMatch = null
+        _resident.value = null
     }
 
     /** The player left the match screen: without a game in progress, a pending challenge or proof mark is dropped. */
@@ -1015,6 +1015,7 @@ class TrainingFacade(
         challengeFloor = null
         proofOpponentId = opponentId
         trailMatch = null
+        _resident.value = null
     }
 
     /** True while a challenge or proof is marked and its game has not been settled yet. */
@@ -1034,6 +1035,7 @@ class TrainingFacade(
         challengeFloor = null
         proofOpponentId = null
         trailMatch = null
+        _resident.value = null
         freeMatch = setup
         freeColor = when (setup.color) {
             app.chesstier.game.FreeMatchColor.WHITE -> PlayerColor.WHITE
@@ -1053,7 +1055,13 @@ class TrainingFacade(
         challengeFloor = null
         proofOpponentId = null
         trailMatch = trail to stop
+        _resident.value = app.chesstier.lessons.ResidentRoster.forStop(trail, stop)
     }
+
+    private val _resident = MutableStateFlow<app.chesstier.lessons.Resident?>(null)
+
+    /** The resident the marked trail match is played against (#368); null outside trail matches. */
+    val resident: StateFlow<app.chesstier.lessons.Resident?> = _resident
 
     /** Resident match marked for the next game; consumed when that game ends. Never rates the player. */
     private var trailMatch: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>? = null
@@ -1559,7 +1567,7 @@ class TrainingFacade(
     private var adaptiveElo: Int = 0
     private var appliedElo: Int = 0
 
-    private fun gameElo(): Int = trailMatch?.second?.engineElo() ?: if (adaptiveBand != null) adaptiveElo else _profile.value.engineElo
+    private fun gameElo(): Int = trailMatch?.let { (trail, stop) -> app.chesstier.lessons.ResidentRoster.forStop(trail, stop)?.elo } ?: if (adaptiveBand != null) adaptiveElo else _profile.value.engineElo
 
     private fun currentSpec(): OpponentSpec =
         freeMatch?.let { app.chesstier.game.freeOpponentSpec(it.engine, it.elo) } ?: opponentFor(gameElo())
@@ -1638,6 +1646,8 @@ class TrainingFacade(
     suspend fun startGame(userColor: PlayerColor, opponentId: String? = null) = boardSwitch.withLock {
         val raw = board.lastPlacement.value
         val trailFen = trailMatch?.second?.startFen() ?: freeMatch?.startFen
+        // The resident belongs to the marked match only: an unmarked game after one must not keep their card (#368).
+        _resident.value = trailMatch?.let { (trail, stop) -> app.chesstier.lessons.ResidentRoster.forStop(trail, stop) }
         // A midgame start cannot be set up on the Chessnut: those games are played on the screen.
         val usePhysical = physicalReady && trailFen == null
         if (usePhysical && raw != null && detectStartingOrientation(raw) == null) {

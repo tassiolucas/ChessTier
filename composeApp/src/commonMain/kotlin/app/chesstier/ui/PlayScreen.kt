@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -50,6 +51,8 @@ import app.chesstier.resources.match_review_previous
 import app.chesstier.resources.match_review_next
 import app.chesstier.resources.match_review_close
 import app.chesstier.resources.match_review_open
+import app.chesstier.resources.allStringResources
+import androidx.compose.foundation.background
 import app.chesstier.resources.match_tier_up_title
 import app.chesstier.resources.match_tier_up_body
 import app.chesstier.resources.match_continue
@@ -137,6 +140,7 @@ fun PlayScreen(
     val fen by facade.fen.collectAsState()
     val gameActive by facade.gameActive.collectAsState()
     val gameOver by facade.gameOver.collectAsState()
+    val resident by facade.resident.collectAsState()
     val screenMode by facade.screenMode.collectAsState()
     val arrangeMarks by facade.arrangeMarks.collectAsState()
     val teaching by facade.teaching.collectAsState()
@@ -250,6 +254,7 @@ fun PlayScreen(
         onBubbleTap = { historyOpen = true },
         onNotationTap = { token -> notationFocus = NotationTarget.resolve(token, fen) },
         aboveBoard = {
+            resident?.let { ResidentBadge(it, playerScore = gameOver?.let { o -> app.chesstier.data.playerScore(o.result, (userColor ?: app.chesstier.game.PlayerColor.WHITE).name.lowercase()) }, finished = gameOver != null) }
             if (rv != null) {
                 // Review: walks the key moments (read only).
                 Text(
@@ -498,3 +503,28 @@ internal fun coachFrequencyDescription(frequency: CoachFrequency): StringResourc
 }
 
 private const val NOTATION_FOCUS_MS = 3500L
+
+/**
+ * The resident across the board (#368): name, role and challenge line before the game, their win/lose line after it.
+ * Generic placeholder portrait until the tutor's pack brings v1/<tutor>/npcs/<slot>.png.
+ */
+@Composable
+private fun ResidentBadge(resident: app.chesstier.lessons.Resident, playerScore: Double?, finished: Boolean) {
+    val profile = resident.profile
+    val line = if (finished) resident.closingKey(playerScore) else profile.challengeKey
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        Box(
+            Modifier.size(40.dp).background(ChessTier.colors.support.copy(alpha = 0.18f), androidx.compose.foundation.shape.CircleShape),
+            contentAlignment = androidx.compose.ui.Alignment.Center,
+        ) { Text("♟", style = MaterialTheme.typography.titleMedium.copy(color = ChessTier.colors.support)) }
+        Column {
+            Text(residentText(profile.nameKey), style = MaterialTheme.typography.titleSmall)
+            Text(residentText(profile.roleKey), style = MaterialTheme.typography.labelSmall)
+            Text(residentText(line), style = MaterialTheme.typography.labelMedium.copy(color = ChessTier.colors.support))
+        }
+    }
+}
+
+@OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
+@Composable
+private fun residentText(key: String): String = Res.allStringResources[key]?.let { stringResource(it) } ?: key
