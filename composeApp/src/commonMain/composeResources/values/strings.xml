@@ -391,7 +391,7 @@
     <string name="academy_home_continue">CONTINUAR DE ONDE PAROU</string>
     <string name="academy_home_continue_button">Continuar</string>
     <string name="academy_home_recommended">Faixa recomendada: %1$s</string>
-    <string name="academy_tutor_band">%1$s · %2$d–%3$d</string>
+    <string name="academy_tutor_band">%1$s&#160;·&#160;%2$d&#8288;–&#8288;%3$d</string>
     <string name="academy_tutor_unknown">???</string>
     <string name="academy_resume_openings_ficha">Aberturas · ficha</string>
     <string name="academy_resume_openings_train">Aberturas · treino da linha</string>

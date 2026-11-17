@@ -12,6 +12,8 @@ import app.chesstier.ui.PaperBackground
 import app.chesstier.ui.academy.AreaFooter
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.ui.text.TextLayoutResult
 
 /** "Faixa recomendada" and the counter must never overlap (#412 QA), at narrow and common widths, day and night. */
 class AcademyHomeFooterScreenshotTest {
@@ -33,6 +35,28 @@ class AcademyHomeFooterScreenshotTest {
             val (a, b) = bounds(width, night, "Faixa recomendada: ??? · 1200–1400", "3 de 47 fichas")
             assertTrue(a.width > 0 && b.width > 0, "both texts measured at $width dp")
             assertTrue(a.right <= b.left, "overlap at $width dp night=$night: $a vs $b")
+        }
+    }
+
+    /** The band range ("0–400") never splits across lines, at any width where the text must wrap (Meio de jogo card). */
+    @Test fun bandRangeStaysOnOneLine() {
+        for (widthDp in 120..300 step 5) {
+            var broken: String? = null
+            val scene = ImageComposeScene(width = 400, height = 400, density = Density(2f)) {
+                ChessTierTheme(night = false) {
+                    val label = tutorBandLabel(TutorBands.all.first())
+                    assertTrue(label.contains("0\u2060–\u2060400"), "dash must be glued to both numbers: $label")
+                    val text = "Faixa recomendada: $label"
+                    Box(Modifier.width(widthDp.dp)) {
+                        BasicText(text, onTextLayout = { r: TextLayoutResult ->
+                            val range = text.indexOf("0\u2060–")
+                            if (r.getLineForOffset(range) != r.getLineForOffset(text.length - 1)) broken = "width=$widthDp: $text"
+                        })
+                    }
+                }
+            }
+            scene.render(0).close(); scene.close()
+            assertTrue(broken == null, "band range wrapped at $broken")
         }
     }
 }
