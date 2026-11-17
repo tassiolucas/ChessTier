@@ -1,5 +1,7 @@
 package app.chesstier.ui.academy.endgames
 
+import app.chesstier.resources.*
+import app.chesstier.academy.TutorBands
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,7 +31,8 @@ fun EndgamesRoute(itemId: String?, onBack: () -> Unit) {
 
     LaunchedEffect(lessonId) {
         val opened = lessonId?.let(EndgameCatalog::byId) ?: return@LaunchedEffect
-        env.academyStore?.record(AcademyResume(AcademyAreaId.ENDGAMES.key, opened.id, getString(lessonTitle.getValue(opened.id)), "Finais · ${opened.level.name}"))
+        val span = TutorBands.eloSpan(opened.level.number..opened.level.number).let { getString(Res.string.academy_openings_band, it.min, it.max) }
+        env.academyStore?.record(AcademyResume(AcademyAreaId.ENDGAMES.key, opened.id, getString(lessonTitle.getValue(opened.id)), getString(Res.string.academy_endgames_resume_tag, span)))
     }
 
     FullScreenFrame(onBack = { if (lessonId != null) lessonId = null else onBack() }) {

@@ -393,7 +393,6 @@
     <string name="academy_home_recommended">Faixa recomendada: %1$s</string>
     <string name="academy_tutor_band">%1$s · %2$d–%3$d</string>
     <string name="academy_tutor_unknown">???</string>
-    <string name="academy_tutor_sarah">Sarah</string>
     <string name="academy_resume_openings_ficha">Aberturas · ficha</string>
     <string name="academy_resume_openings_train">Aberturas · treino da linha</string>
     <string name="academy_resume_middlegame">Meio de jogo · lição</string>
@@ -439,6 +438,7 @@
     <string name="academy_endgames_result_held">Você segurou o empate. Objetivo cumprido.</string>
     <string name="academy_endgames_restart">Recomeçar</string>
     <string name="academy_endgames_done_mark">Concluído</string>
+    <string name="academy_endgames_resume_tag">Finais · %1$s</string>
     <string name="academy_endgames_why_heading">POR QUÊ</string>
     <string name="academy_endgames_kqk_title">Rei e dama contra rei</string>
     <string name="academy_endgames_kqk_idea">Encolha a caixa do rei com a dama a um salto de cavalo.</string>
@@ -474,8 +474,6 @@
     <string name="academy_middlegame_top">ACADEMIA · MEIO DE JOGO</string>
     <string name="academy_middlegame_title">Meio de jogo</string>
     <string name="academy_middlegame_subtitle">Qual é o plano aqui? Aula curta, exemplo e exercício.</string>
-    <string name="academy_middlegame_level_range">N%1$d–N%2$d</string>
-    <string name="academy_middlegame_level_single">N%1$d</string>
     <string name="academy_middlegame_progress">%1$d de %2$d feitas</string>
     <string name="academy_middlegame_question">Qual é o plano?</string>
     <string name="academy_middlegame_right">Isso mesmo!</string>

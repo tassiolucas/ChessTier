@@ -1,5 +1,7 @@
 package app.chesstier.ui.academy.endgames
 
+import app.chesstier.academy.TutorBands
+import app.chesstier.academy.eloSpanText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -102,7 +104,8 @@ private fun LessonRow(lesson: EndgameLesson, done: Boolean, onClick: () -> Unit)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(stringResource(lessonTitle.getValue(lesson.id)), style = ChessTier.type.action.copy(color = colors.ink), modifier = Modifier.weight(1f))
-                val tag = if (done) "${lesson.level.name} · ${stringResource(Res.string.academy_endgames_done_mark)}" else lesson.level.name
+                val span = eloSpanText(TutorBands.eloSpan(lesson.level.number..lesson.level.number))
+                val tag = if (done) "$span · ${stringResource(Res.string.academy_endgames_done_mark)}" else span
                 Text(tag, style = ChessTier.type.plate.copy(color = colors.ink))
             }
             Text(stringResource(lessonIdea.getValue(lesson.id)), style = ChessTier.type.speech.copy(color = colors.support))
