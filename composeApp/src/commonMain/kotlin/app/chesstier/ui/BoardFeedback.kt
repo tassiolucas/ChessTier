@@ -16,6 +16,9 @@ import androidx.compose.ui.graphics.luminance
 object BoardFeedback {
     val LastMove = Color(0xFFEEC784)
 
+    /** Square pointed at by a tap on notation in a text (blue, apart from amber last move and accent selection). */
+    val NotationSquare = Color(0xFF3E7CB1)
+
     private const val OUTLINE_FRACTION = 0.07f
     private const val DASH_FRACTION = 0.16f
     private const val LUMINANCE_SPLIT = 0.45f
