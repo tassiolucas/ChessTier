@@ -106,3 +106,18 @@ class OpponentPauseTest {
         assertEquals(200L, OpponentPause.remainingPauseMs(target = 700, engineMs = 500))
     }
 }
+
+class OpponentSlideSpeedTest {
+    @Test
+    fun slideFollowsThePaceChoice() {
+        val fast = OpponentPause.slideMs(OpponentPace.FAST)
+        val normal = OpponentPause.slideMs(OpponentPace.NORMAL)
+        val slow = OpponentPause.slideMs(OpponentPace.SLOW)
+        assertTrue(fast < normal && normal < slow, "fast=$fast normal=$normal slow=$slow")
+    }
+
+    @Test
+    fun normalSlideKeepsTheOriginalLength() {
+        assertEquals(260, OpponentPause.slideMs(OpponentPace.NORMAL))
+    }
+}
