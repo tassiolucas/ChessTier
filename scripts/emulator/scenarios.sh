@@ -46,6 +46,15 @@ scroll_tap() {
   done
   return 1
 }
+# Back out of lesson/intro screens (no tab bar) until the "Início" tab is visible, then tap it.
+go_home() {
+  local i
+  for i in 1 2 3 4 5; do
+    wait_tap "Início" 4 && return 0
+    adb shell input keyevent KEYCODE_BACK; sleep 2
+  done
+  return 1
+}
 # step <name> <required 1|0> <command...>
 step() {
   local name=$1 req=$2; shift 2; N=$((N + 1))
@@ -97,13 +106,12 @@ step choose-board 0 wait_tap "Usar" 5
 step home 1 wait_tap "Início" 30
 
 step lessons-tab 1 wait_tap "Aulas" 20
-step sarah 0 wait_tap "Sarah" 20
-step video-skip 0 wait_tap "Pular" 20
-step presentation 0 wait_tap "Começar as aulas" 20
 step lesson-1 0 wait_tap "Aula 1" 20
+step presentation 0 wait_tap "Começar as aulas" 20
+step video-skip 0 wait_tap "Pular" 20
 step lesson-solve 0 wait_tap "Jogar" 20
 
-step home-again 0 wait_tap "Início" 20
+step home-again 0 go_home
 step free-play-tab 1 wait_tap "Jogo livre" 20
 step free-start 0 wait_tap "Começar a partida" 20
 step free-move 0 move e2 e4
