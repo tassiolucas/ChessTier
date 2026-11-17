@@ -69,7 +69,7 @@ jobs:
           name: screenshots-${{ matrix.shard }}
           path: composeApp/build/screenshots/
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 3
       - name: Galeria do tour
         id: tour
         if: always()
@@ -79,7 +79,7 @@ jobs:
           name: tour-screenshots-${{ matrix.shard }}
           path: composeApp/build/tour-screenshots/
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 3
       - name: Simulador (linha do tempo, log e prints)
         id: sim
         if: always()
@@ -89,7 +89,7 @@ jobs:
           name: simulador-${{ matrix.shard }}
           path: composeApp/build/simulador/
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 3
       - uses: ./.github/actions/upload-warning
         if: always()
         with:
