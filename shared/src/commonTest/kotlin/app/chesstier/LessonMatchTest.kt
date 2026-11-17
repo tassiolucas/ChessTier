@@ -115,7 +115,13 @@ class LessonMatchTest {
     @Test
     fun anUnmarkedGameAfterAWonResidentGameHasNoResident() = runTest {
         val facade = facade(ElosEngine())
-        facade.start(trailWith(mateInOne))
+        // Real stop 9 (resident sarah_a) with a mate-in-one start, so the win is reachable in one move.
+        val real = TutorLessons.SARAH
+        val stop = real.lessons.first { it.number == 9 }
+        val mating = stop.copy(kind = LessonFormat.ShortGame(mateInOne))
+        val trail = TutorLessons(real.tutorId, real.theme, real.tutorName, real.lessons.map { if (it.number == 9) mating else it })
+        facade.beginTrailMatch(mating, trail)
+        facade.startMarkedGame(null)
         assertEquals("sarah_a", facade.resident.value?.id)
         facade.simulateUci("a1a8")
         assertEquals("1-0", facade.gameOver.value?.result)
