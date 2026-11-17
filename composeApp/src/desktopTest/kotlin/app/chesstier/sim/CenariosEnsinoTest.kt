@@ -30,7 +30,7 @@ class CenariosEnsinoTest {
         esperar("abre o momento de ensino", timeoutMs = 10_000) { facade.teaching.value != null }
         val momento = facade.teaching.value!!
         nota("pergunta: ${momento.question} | explicação: ${momento.explanation} | setas: ${momento.arrows}")
-        conferir("tem seta e os dois botões") { momento.arrows.isNotEmpty() && momento.options.size == 2 }
+        conferir("tem seta e os três botões") { momento.arrows.isNotEmpty() && momento.options.size == 3 }
         pausa(1_000)
         conferir("o oponente espera enquanto o momento está aberto") { lances.size == 5 }
         print("momento-de-ensino")
@@ -72,6 +72,29 @@ class CenariosEnsinoTest {
         esperar("posição restaurada") { leds.isEmpty() && lances.size == 4 }
         jogar("d2d4")
         esperar("o jogo segue") { lances == listOf("e3", "e6", "Qh5", "a6", "d4", "b6") }
+    }
+
+    @Test
+    fun tentarDeNovoNoChessnut() = simular(
+        "ensino-tentar-de-novo-no-chessnut",
+        momentoDeEnsino = true,
+        chessnut = SimulatedChessnutBoard(placement = INICIAL),
+        oponente = ateOErro + listOf("b7b6"),
+    ) {
+        comecarNoChessnut()
+        jogar("e2e3")
+        executarOponente("e7e6")
+        jogar("d1h5")
+        executarOponente("a7a6")
+        jogar("h5h7", "Dxh7??")
+        esperar("abre o momento de ensino", timeoutMs = 10_000) { facade.teaching.value != null }
+        conferir("oferece tentar de novo") { facade.teaching.value!!.options.any { it.first == TeachingChoice.RETRY } }
+        facade.resolveTeaching(TeachingChoice.RETRY)
+        esperar("LEDs pedem para desfazer Dxh7") { leds == setOf("h5", "h7") }
+        gestos("devolve a dama e o peão", "h7" to "", "h5" to "Q", "h7" to "p")
+        esperar("posição restaurada") { leds.isEmpty() && lances.size == 4 }
+        jogar("d2d4")
+        esperar("o jogo segue com a nova tentativa") { lances == listOf("e3", "e6", "Qh5", "a6", "d4", "b6") }
     }
 
     @Test

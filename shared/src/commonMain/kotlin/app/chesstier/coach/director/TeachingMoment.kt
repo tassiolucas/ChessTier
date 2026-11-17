@@ -13,7 +13,7 @@ enum class ArrowStyle { THREAT, HINT, IDEA, PLAYED, BEST }
 
 data class BoardArrow(val from: String, val to: String, val style: ArrowStyle)
 
-enum class TeachingChoice { CONTINUE, TAKEBACK }
+enum class TeachingChoice { CONTINUE, TAKEBACK, RETRY }
 
 /** Quando mostrar o momento de ensino (configuração do jogador). */
 enum class TeachMode(val id: String, val label: String, val whyWindowPlies: Int) {
@@ -47,6 +47,7 @@ data class TeachingMoment(
     val arrows: List<BoardArrow>,
     val options: List<Pair<TeachingChoice, String>> = listOf(
         TeachingChoice.CONTINUE to "Seguir jogando",
+        TeachingChoice.RETRY to "Tentar de novo",
         TeachingChoice.TAKEBACK to "Voltar meu lance",
     ),
     /** What the best move did and the played one did not (#63): feeds the idea rung of the hint ladder. */

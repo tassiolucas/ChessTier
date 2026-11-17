@@ -34,6 +34,9 @@ data class PlayerProfile(
     val teachMode: String = "always",
     /** Frequência das falas do coach: "auto", "few", "normal" ou "many" (CoachFrequency). */
     val coachFrequency: String = "auto",
+    /** Retry after a mistake (#63): good move found with no hint / after at least one hint. */
+    val retriesFoundAlone: Int = 0,
+    val retriesFoundWithHint: Int = 0,
 )
 
 @Serializable
