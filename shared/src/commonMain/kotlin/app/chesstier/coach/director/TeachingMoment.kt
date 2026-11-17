@@ -13,7 +13,7 @@ enum class ArrowStyle { THREAT, HINT, IDEA, PLAYED, BEST }
 
 data class BoardArrow(val from: String, val to: String, val style: ArrowStyle)
 
-enum class TeachingChoice { CONTINUE, TAKEBACK }
+enum class TeachingChoice { CONTINUE, TAKEBACK, RETRY }
 
 /** Quando mostrar o momento de ensino (configuração do jogador). */
 enum class TeachMode(val id: String, val label: String, val whyWindowPlies: Int) {
