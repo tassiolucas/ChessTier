@@ -29,7 +29,14 @@ wait_tap() {
 step() {
   local name=$1 req=$2; shift 2; N=$((N + 1))
   local s=$(date +%s) res=OK
-  if ! "$@"; then res=FALHOU; [ "$req" = 1 ] && FAILED=1; fi
+  if ! "$@"; then
+    res=FALHOU; [ "$req" = 1 ] && FAILED=1
+    # Artifact storage can be unavailable: print what the screen showed in the job log.
+    echo "::group::diag $name"; dump
+    grep -oE '(text|content-desc)="[^"]+"' "$OUT/ui.xml" 2>/dev/null | sort -u | head -40
+    adb shell dumpsys activity activities 2>/dev/null | grep -m2 -E 'topResumedActivity|mResumedActivity'
+    echo "::endgroup::"
+  fi
   sleep 1; shot "$name"
   printf '| %d | %s | %s | %d |\n' "$N" "$name" "$res" $(( $(date +%s) - s )) >> "$SUMMARY"
 }
@@ -82,4 +89,7 @@ kill "$LOG" 2>/dev/null; wait "$REC" 2>/dev/null
 for f in $(adb shell ls /sdcard/ | tr -d '\r' | grep '^seg.*mp4$'); do adb pull -q "/sdcard/$f" "$OUT/video/$f"; done
 printf '\nTotal dos cenários: %d s\n' $(( $(date +%s) - T0 )) >> "$SUMMARY"
 cat "$SUMMARY"
+echo "::group::logcat (erros e app.chesstier)"
+grep -E 'FATAL|AndroidRuntime|ANR in|app\.chesstier|ActivityManager.*(Start|Displayed)' "$OUT/logcat.txt" | tail -80
+echo "::endgroup::"
 exit $FAILED
