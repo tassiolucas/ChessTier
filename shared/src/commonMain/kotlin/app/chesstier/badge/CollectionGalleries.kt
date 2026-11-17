@@ -9,7 +9,9 @@ data class VideoEntry(val tutorId: String, val seen: Boolean)
 val TUTORS_WITH_VIDEO: List<String> = listOf("sarah")
 
 /** The gallery of films, marked from the saved "intro-videos.v1" set. */
-fun videoGallery(seen: Set<String>, tutors: List<String> = TUTORS_WITH_VIDEO): List<VideoEntry> = emptyList()
+fun videoGallery(seen: Set<String>, tutors: List<String> = TUTORS_WITH_VIDEO): List<VideoEntry> =
+    tutors.map { VideoEntry(it, it in seen) }
 
 /** Opponent ids whose floor was won: their board is unlocked for the player. */
-fun unlockedTutorBoards(journey: JourneyProgress): List<String> = emptyList()
+fun unlockedTutorBoards(journey: JourneyProgress): List<String> =
+    collectibles(journey).filter { it.earned }.map { it.opponentId }
