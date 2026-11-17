@@ -162,11 +162,15 @@ fun PlayScreen(
     LaunchedEffect(notationFocus) { if (notationFocus != null) { delay(NOTATION_FOCUS_MS); notationFocus = null } }
     var badge by remember { mutableStateOf(initialBadge) }
     // #62: after "O que ele ameaça?" the next board tap (or "Nada") is the player's answer.
-    var askingThreat by remember { mutableStateOf(false) }
+    val threatAsk = remember { ThreatAsk() }
     var storedCursor by remember { mutableStateOf(HistoryCursor()) }
     // Aligned with the move list in the same composition: the effect below runs one frame late, and a stale
     // cursor over a shorter list (new game, take back) made the move bar throw.
     val cursor = storedCursor.withMoveCount(moves.size)
+    val canAskThreat = gameActive && gameOver == null && review == null && teaching == null && cursor.isLive
+    // Same composition as the position, so a stale question never reaches the bubble or the board.
+    val askingThreat = threatAsk.asking && canAskThreat
+    LaunchedEffect(canAskThreat, moves.size) { threatAsk.sync(canAskThreat, moves.size) }
     var whiteMs by remember { mutableStateOf(DEFAULT_CLOCK_MS) }
     var blackMs by remember { mutableStateOf(DEFAULT_CLOCK_MS) }
     LaunchedEffect(facade) { facade.badges.collect { badge = it } }
@@ -253,7 +257,7 @@ fun PlayScreen(
         cursor = cursor,
         gameOver = gameOver != null,
         onBack = onBack,
-        onMenu = { menuOpen = true },
+        onMenu = { threatAsk.reset(); menuOpen = true },
         onNavigate = { ply -> storedCursor = cursor.navigateTo(ply) },
         onTermClick = { glossaryTerm = it },
         onBubbleTap = { historyOpen = true },
@@ -286,14 +290,14 @@ fun PlayScreen(
                     }
                 }
             }
-            if (gameActive && rv == null && teaching == null && cursor.isLive) {
+            if (canAskThreat) {
                 ThreatAskRow(
                     asking = askingThreat,
-                    onAsk = { askingThreat = true },
-                    onNothing = { askingThreat = false; scope.launch { facade.guessThreat(null) } },
+                    onAsk = threatAsk::ask,
+                    onNothing = { threatAsk.reset(); scope.launch { facade.guessThreat(null) } },
                 )
             }
-            gameOver?.let { outcome -> GameOverBar(outcome, onNewGame = { c -> scope.launch { facade.startGame(c, opponentId) } }) }
+            gameOver?.let { outcome -> GameOverBar(outcome, onNewGame = { c -> threatAsk.reset(); scope.launch { facade.startGame(c, opponentId) } }) }
         },
     ) {
         Box(Modifier.fillMaxWidth()) {
@@ -305,7 +309,7 @@ fun PlayScreen(
                 highlight = if (rv != null || !cursor.isLive) null else highlight,
                 checkSquare = if (cursor.isLive) checkSquare else null,
                 interaction = if (teaching == null && rv == null && !askingThreat) interaction else null,
-                onSquareTap = if (askingThreat) { sq -> askingThreat = false; scope.launch { facade.guessThreat(sq) } } else null,
+                onSquareTap = if (askingThreat) { sq -> threatAsk.reset(); scope.launch { facade.guessThreat(sq) } } else null,
                 arrows = rv?.arrows ?: teaching?.arrows ?: notationArrow,
                 flashSquares = (notationFocus as? NotationFocus.Square)?.let { setOf(it.square) }.orEmpty(),
                 arrangeMarks = if (rv == null) arrangeMarks else emptySet(),
