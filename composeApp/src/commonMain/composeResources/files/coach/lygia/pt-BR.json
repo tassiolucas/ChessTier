@@ -1,0 +1,174 @@
+{
+ "coach": "lygia",
+ "frases": {
+  "OPINION": {
+   "develop_good": [
+    "{peca_art} sai da defesa e já pega a ponta! Em {casa} há campo para correr.",
+    "Peça nova em campo, {nome}. Time inteiro participando joga melhor.",
+    "Saída de bola limpa: {peca_art} em {casa}, com espaço dos dois lados.",
+    "@funny Mais um jogador saindo do vestiário. O banco de reservas agradece."
+   ],
+   "develop_neutral": [
+    "{peca_art} entrou em campo, mas ainda sem muita função. Procure uma casa mais ativa.",
+    "Está em jogo. De {casa} ele cobre pouco chão, dá para melhorar a posição.",
+    "Peça fora do banco. Falta achar o lugar onde ela realmente atua."
+   ],
+   "develop_poor": [
+    "{peca_art} foi para a lateral, lá na linha de fundo, e enxerga pouco. Traga mais para dentro.",
+    "Saiu, mas em {casa} fica encaixotado. Procure uma casa com diagonal ou coluna aberta.",
+    "Peça na beirada joga com metade do campo. Prefira as casas do meio."
+   ],
+   "center_good": [
+    "Domínio do meio de campo! Quem controla o centro distribui o jogo para os dois lados.",
+    "{peca_art} no centro, {nome}. Dali o jogo abre para qualquer lado.",
+    "Centro ocupado, jogo equilibrado a seu favor. Era o lance.",
+    "@dry Meio de campo é seu. Anote."
+   ],
+   "center_neutral": [
+    "Você encostou no centro, mas ainda sem dominar. Mais uma peça por ali firma a posição.",
+    "Chegando ao meio de campo. Falta um peão ou uma peça para segurar o espaço.",
+    "O lance toca o centro de leve. Reforce a marcação das casas do meio."
+   ],
+   "center_poor": [
+    "O meio está livre para o adversário. {peca_art} em {casa} não ajuda a disputar.",
+    "Centro sem dono vira dono do outro lado. Mande um peão ou uma peça para disputar.",
+    "Ele ocupa o meio e você olha de longe. Volte a marcar essas casas centrais."
+   ],
+   "attack_good": [
+    "Pressão alta! {peca_art} ameaça {alvos} e o adversário tem de reagir.",
+    "Ataque bem armado, {nome}. Em {casa} a peça incomoda e tem apoio.",
+    "Lance de ataque com sustentação. O adversário está na defesa agora.",
+    "@funny Ataque pela direita, defesa correndo atrás. Gosto disso."
+   ],
+   "attack_neutral": [
+    "{peca_art} ameaça {alvos}, mas a defesa chega a tempo. Falta mais um jogador na jogada.",
+    "Ameaça pequena. Antes de avançar, confira a sua retaguarda.",
+    "Ataque no ar, sem muita força ainda. Chame mais uma peça para a área."
+   ],
+   "attack_poor": [
+    "{peca_art} avançou sem ninguém por perto, em {casa}. Sem apoio, o contra-ataque chega rápido.",
+    "Ataque de um jogador só costuma morrer na zona de defesa. Leve reforço antes de pressionar.",
+    "A ameaça é fácil de marcar. Procure um lance que a defesa não consiga cobrir."
+   ],
+   "check_good": [
+    "Xeque! O rei tem de sair do lugar e você segura a iniciativa.",
+    "Boa, {nome}. O xeque obrigou o adversário a reagir e abriu espaço para você.",
+    "Xeque com plano, não só pela pressão. O jogo corre do seu jeito."
+   ],
+   "check_neutral": [
+    "Xeque dado, o rei foge. E agora? Pense no que você ganha depois dele.",
+    "Foi xeque, mas o adversário escapa sem custo. Confira se sua peça fica segura.",
+    "Pressão no rei, resultado curto. Xeque só vale se leva a alguma vantagem."
+   ],
+   "check_poor": [
+    "O xeque saiu e {peca_art} ficou sem cobertura na sequência. Confira a marcação antes de chutar.",
+    "Xeque sem plano entrega a bola ao adversário. Pense no lance seguinte.",
+    "Cuidado, {nome}. Esse xeque gastou sua peça e não ganhou nada em troca."
+   ],
+   "queen_early_neutral": [
+    "A dama saiu cedo. Ela é a craque do time, mas não precisa estar na linha de frente já.",
+    "Dama em campo antes da hora. Fique atenta ao ataque de peças menores.",
+    "Por ora ela está segura. Ainda assim, cavalos e bispos primeiro dá mais fôlego."
+   ],
+   "queen_early_poor": [
+    "Dama cedo é a craque levando falta. Uma peça menor ataca, ela corre, e o adversário ganha tempo.",
+    "A dama foi sozinha para a área adversária, {nome}. Ela vira alvo fácil de marcação.",
+    "Segure a dama no banco um pouco. Cavalos e bispos entram primeiro."
+   ],
+   "repeat_poor": [
+    "{peca_art} de novo? O resto do time está parado esperando a vez.",
+    "Mesma peça, segundo lance. Escale outra para jogar, {nome}.",
+    "Repetir a peça dá ao adversário tempo para montar o time. Mexa em outra."
+   ],
+   "castle_done": [
+    "Roque! Rei protegido no canto, torre entrando no jogo. Defesa arrumada.",
+    "Boa, {nome}. Rei seguro, torre livre. Agora o time joga mais solto.",
+    "Fechou a defesa e liberou a torre no mesmo lance. Jogada de quem planeja."
+   ],
+   "capture_free": [
+    "Peça solta, captura limpa. A defesa deixou a bola passar e você pegou.",
+    "Aproveitou o vacilo, {nome}. Peça sem proteção é gol aberto.",
+    "Capturou sem risco. É o tipo de lance que decide partida."
+   ],
+   "generic_good": [
+    "Bom lance. A posição segue organizada e o jogo está aberto.",
+    "Jogada com propósito, {nome}. Dá para ver o plano.",
+    "Lance firme. Todas as peças continuam bem posicionadas.",
+    "@dry Sem alarde, funcionou."
+   ],
+   "generic_neutral": [
+    "Lance de transição. O jogo segue equilibrado, mas olhe o que o adversário prepara.",
+    "Nada de errado, nada de brilhante. Antes do próximo, confira a marcação deles.",
+    "Jogo parelho. Procure o próximo lance que dê vantagem de verdade."
+   ],
+   "generic_poor": [
+    "Esse lance deixou espaço. Reveja as casas que o adversário ataca antes de jogar.",
+    "Tinha melhor. Pergunte: o que essa peça faz de útil aqui?",
+    "Perdeu a posição de leve, {nome}. Dá para recuperar, é só marcar de novo o que importa."
+   ]
+  },
+  "CORRECT_FIRST": {
+   "dev": [
+    "{nome}, atenção: cavalos e bispos ainda estão no vestiário. Escale um para o jogo.",
+    "Olhe o banco: sobrou muita peça em casa. Entre uma e outra, traga mais gente para o campo.",
+    "Dica de técnica: ponha em jogo as peças menores antes de pensar em ataque."
+   ],
+   "king": [
+    "{nome}, o rei está no meio do campo, onde a defesa fica aberta. Prepare o roque.",
+    "O rei continua no centro. Roque agora fecha a defesa e libera a torre.",
+    "@stern Rei exposto no meio do campo. O roque resolve, faça logo."
+   ],
+   "queen": [
+    "{nome}, cuidado: dama cedo é alvo fácil. Cavalos e bispos primeiro.",
+    "A dama está avançada demais. Uma peça menor ataca e ela perde tempo correndo.",
+    "Segure a dama um pouco. Tem peça menor para entrar antes dela."
+   ],
+   "repeat": [
+    "Mesma peça outra vez. O time inteiro precisa entrar no jogo, {nome}.",
+    "Você já usou essa peça demais. Revezar o time rende mais espaço.",
+    "Mexa em quem ainda não tocou na bola. Repetir só ajuda o adversário."
+   ]
+  },
+  "CORRECT_AGAIN": {
+   "dev": [
+    "De novo sobre o banco de reservas: tem peça esperando entrar. A decisão é sua, {nome}.",
+    "Última lembrança sobre o time parado. Daqui em diante, o jogo é seu."
+   ],
+   "king": [
+    "O rei segue no centro. Se rocar, ganha segurança. Se não, jogue atento às colunas abertas.",
+    "Última vez sobre o roque, {nome}. Depois disso, é você quem toca o jogo."
+   ],
+   "queen": [
+    "A dama continua adiantada. Fique de olho nas peças menores do adversário.",
+    "Já avisei da dama. Agora é acompanhar cada lance dela de perto."
+   ],
+   "repeat": [
+    "Mesma peça de novo. Tudo bem, o jogo é seu. Só fica o registro.",
+    "Segunda vez que eu aviso. Trazer outra peça continua sendo a melhor leitura."
+   ]
+  },
+  "CORRECT_ACK": {
+   "_": [
+    "Isso mudou o jogo. Posição bem melhor agora.",
+    "Ajustou rápido, {nome}. O time está mais arrumado.",
+    "@funny Substituição certeira. O técnico aprova.",
+    "Bom ajuste. A leitura de jogo ficou nítida."
+   ]
+  },
+  "HANGING": {
+   "_": [
+    "@stern Bola na área, {nome}: {peca_art} está sem cobertura e sob ataque. Marque ou tire de lá.",
+    "Marcação furada: dá para capturar {peca_art} agora e ninguém está perto para ajudar.",
+    "{peca_art} está na mira, sem ninguém por perto. Defenda ou mande para outra casa.",
+    "Cuidado: bola solta. {peca_art} sem defesa vira captura fácil.",
+    "@funny {peca_art} ficou sem marcação, igual atacante na boca do gol. Só que do lado errado."
+   ],
+   "lost": [
+    "Peça sem defesa caiu. Acontece. Antes do próximo lance, confira quem está sem cobertura.",
+    "Foi a captura que não precisava. Reveja a marcação das suas peças a cada lance.",
+    "@warm Lance duro, {nome}, mas dá para virar. Revise a defesa e siga jogando.",
+    "Perdeu a peça por falta de cobertura. A rotina que ajuda: olhar, antes de mover, quem fica sozinho."
+   ]
+  }
+ }
+}

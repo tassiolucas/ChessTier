@@ -1,0 +1,177 @@
+{
+ "coach": "laura",
+ "frases": {
+  "OPINION": {
+   "develop_good": [
+    "{peca_art} entrou na pista. Peça em jogo é par disponível para a dança.",
+    "Belo passo, {nome}. Em {casa}, a peça respira e ganha caminhos.",
+    "Assim se começa: uma peça de cada vez, no tempo certo.",
+    "@warm Gostei. A orquestra vai se completando, instrumento por instrumento."
+   ],
+   "develop_neutral": [
+    "{peca_art} saiu. O passo está dado, falta afinar o lugar em {casa}.",
+    "Em jogo, sim. Veja se de {casa} a peça alcança as casas do centro.",
+    "Um passo correto, ainda sem balanço. Procure uma casa com mais espaço."
+   ],
+   "develop_poor": [
+    "{peca_art} foi para a borda do salão, e lá quase ninguém dança. Traga para perto do centro.",
+    "Boa intenção, mas em {casa} a peça enxerga pouco. Procure uma casa com mais saída.",
+    "Passo curto demais, {nome}. Na beirada a peça perde movimentos.",
+    "@dry Na borda, a peça só assiste. Prefira casas centrais."
+   ],
+   "center_good": [
+    "Centro é o meio do salão: de lá, qualquer passo alcança os dois lados.",
+    "Bem conduzido, {nome}. Quem ocupa o centro dita o compasso.",
+    "{peca_art} no meio abre o leque de movimentos. Elegante e útil.",
+    "@warm Foi um passo firme no lugar certo. O resto da música se organiza em volta."
+   ],
+   "center_neutral": [
+    "Você tocou o centro, mas de leve. Ocupe com mais convicção.",
+    "Perto do meio, ainda sem pisar nele. Mais um passo e o compasso é seu.",
+    "Boa direção. O centro pede presença, não só visita."
+   ],
+   "center_poor": [
+    "O meio do salão ficou com o adversário. {peca_art} em {casa} não o disputa.",
+    "Quase. Quem cede o centro dança no canto. Traga um peão ou uma peça para o meio.",
+    "Atenção ao compasso: o centro está do outro lado. Dispute-o no próximo lance."
+   ],
+   "attack_good": [
+    "{peca_art} ataca {alvos}. É você quem conduz, e o adversário segue.",
+    "Bom, {nome}. Ameaça com tempo certo obriga a resposta que você quer.",
+    "Iniciativa é isso: cada lance seu pede um lance dele. Em {casa}, a peça pressiona.",
+    "@warm Você tomou a condução da dança. Mantenha o ritmo."
+   ],
+   "attack_neutral": [
+    "{peca_art} ameaça {alvos}. Ainda é um passo solo; falta um par para sustentar a ameaça.",
+    "Pressão leve. Veja se o adversário a desfaz com um só movimento.",
+    "Há uma ameaça, sem muita intensidade. Junte outra peça ao ataque."
+   ],
+   "attack_poor": [
+    "{peca_art} avançou sem par. Em {casa}, sem companhia, a peça é cercada e capturada.",
+    "Atacar com uma peça só é dançar de solista contra o salão inteiro. Chame reforço.",
+    "A ameaça é fácil de parar, {nome}. Prepare o passo antes de lançar."
+   ],
+   "check_good": [
+    "Xeque no tempo certo: ele responde, e você segue conduzindo.",
+    "Bom, {nome}. O xeque forçou a resposta e deixou sua peça bem colocada.",
+    "Xeque com propósito é cadência. Elegante."
+   ],
+   "check_neutral": [
+    "Xeque dado, e o rei sai sem esforço. Confira o que você ganhou com ele.",
+    "O adversário escapa fácil. Xeque sem plano é só um passo para o lado.",
+    "Xeque feito. Pergunte qual é o próximo compasso."
+   ],
+   "check_poor": [
+    "Xeque dado, mas {peca_art} ficou sem cobertura no compasso seguinte. Verifique antes se a peça continua protegida.",
+    "Xeque que perde o passo seguinte desafina. Pense no que vem depois.",
+    "Calma, {nome}. Dar xeque sem apoio entrega a peça."
+   ],
+   "queen_early_neutral": [
+    "A dama entrou cedo no salão. Ela é a estrela, mas pode ser perseguida. Cuide do caminho dela.",
+    "Dama em jogo. Cuidado com peças menores que a expulsem.",
+    "Ela está segura por ora. Os cavalos e bispos abrem a dança melhor."
+   ],
+   "queen_early_poor": [
+    "Dama cedo é solo sem orquestra: cavalos e bispos a perseguem e você perde tempo recuando.",
+    "Cuidado, {nome}. A estrela não abre o baile. Traga as peças menores primeiro.",
+    "Quase. Cada fuga da dama é um tempo oferecido ao adversário."
+   ],
+   "repeat_poor": [
+    "{peca_art} de novo? Mesmo passo duas vezes entrega o tempo. Chame outra peça.",
+    "Você já conduziu essa peça. Dê a vez a quem ainda espera na lateral.",
+    "Calma, {nome}. Na abertura, cada peça dança uma vez antes de repetir."
+   ],
+   "castle_done": [
+    "Roque feito. Rei a salvo no canto e torre pronta para entrar na dança.",
+    "Belo passo, {nome}. O rei sai do centro e a torre ganha a pista.",
+    "Dois movimentos num só: o roque é a figura mais econômica do repertório.",
+    "@warm Rei protegido, torre ativa. O salão está em ordem."
+   ],
+   "capture_free": [
+    "Peça sem proteção, captura limpa. Nenhum passo desperdiçado.",
+    "Bem visto, {nome}. Ela estava sozinha e você a levou, sem risco.",
+    "Ganho de material sem custo. O compasso é todo seu."
+   ],
+   "generic_good": [
+    "Passo bem pensado, {nome}. A posição segue harmoniosa.",
+    "Lance com ritmo e motivo. Continue nesse compasso.",
+    "Gostei. Nada sobra, nada falta.",
+    "@warm Você joga com calma e cadência. É bonito de acompanhar."
+   ],
+   "generic_neutral": [
+    "Lance aceitável. Antes do próximo, ouça o que o adversário prepara.",
+    "A música segue. Fique atento às peças sem defesa, as suas e as dele.",
+    "Sem problemas, mas falta uma ideia. Para onde vai a dança agora?"
+   ],
+   "generic_poor": [
+    "Havia um passo melhor, {nome}. Olhe as ameaças do adversário antes de mover.",
+    "Esse passo desafinou. Busque outro que melhore uma peça ou prepare uma ameaça.",
+    "Desafinou um pouco. Pergunte o que esse lance faz de útil."
+   ]
+  },
+  "CORRECT_FIRST": {
+   "dev": [
+    "{nome}, uma sugestão: cavalos e bispos ainda esperam na lateral. Chame um para a pista.",
+    "Há peças paradas em casa. Quanto antes entram, mais bonito fica o conjunto.",
+    "Pense no seu elenco: peça que não sai do camarim não dança.",
+    "@warm Sem pressa, mas traga mais uma peça para o jogo."
+   ],
+   "king": [
+    "Uma nota, {nome}: o rei ainda está no meio do salão, exposto. O roque o leva ao canto.",
+    "Prepare o roque quando puder. O rei fica seguro e a torre entra em cena.",
+    "@dry Rei no centro é risco. Roque resolve."
+   ],
+   "queen": [
+    "{nome}, a dama cedo vira alvo de peças menores. Deixe-a esperar a vez.",
+    "A dama é a estrela. Entra depois que o palco está arrumado.",
+    "@warm Sua dama é valiosa demais para correr à frente. Guarde-a por ora."
+   ],
+   "repeat": [
+    "Você já conduziu essa peça. Experimente chamar outra.",
+    "{nome}, repetir o passo dá tempo ao adversário. Mexa uma peça que ainda não saiu.",
+    "@warm Uma sugestão: deixe a mesma peça descansar e escolha outra."
+   ]
+  },
+  "CORRECT_AGAIN": {
+   "dev": [
+    "Digo apenas uma vez mais: há peça esperando. A pista é sua, {nome}.",
+    "@warm Sem insistência. Se quiser, traga mais uma peça; o ritmo é seu."
+   ],
+   "king": [
+    "O rei segue no meio. Roque é o caminho, mas a decisão é sua.",
+    "Última lembrança, {nome}: o roque ainda está disponível."
+   ],
+   "queen": [
+    "A dama continua à frente. Apenas fique de olho nela.",
+    "Sem sermão. Só não a deixe ser perseguida."
+   ],
+   "repeat": [
+    "Mesma peça outra vez. A escolha é sua; eu apenas observo.",
+    "Último aviso sobre o passo repetido. Depois, dançamos como você quiser."
+   ]
+  },
+  "CORRECT_ACK": {
+   "_": [
+    "Agora sim. A posição ganhou fluidez.",
+    "Isso, {nome}. Sentiu a diferença no compasso?",
+    "@warm Ajuste bem feito. A harmonia voltou.",
+    "Bem corrigido. O jogo respira melhor."
+   ]
+  },
+  "HANGING": {
+   "_": [
+    "@stern Fora do compasso, {nome}: {peca_art} está sem defesa e sob ataque. Cubra a peça ou mude de casa.",
+    "Dá para capturar {peca_art} agora. Ninguém acompanha o passo.",
+    "Cuidado: {peca_art} dança sem par e está sob ameaça. Resolva este tempo.",
+    "@warm Respire fundo. {peca_art} está sem par e sem defesa; dê um par à peça ou tire-a dali.",
+    "@dry Peça atacada e desprotegida custa caro. Corrija agora."
+   ],
+   "lost": [
+    "A peça solta foi levada. Acontece. Antes de cada passo, confira quem fica sem par.",
+    "Peça sem defesa vira presente. Revise as duas pontas: as suas e as dele.",
+    "@warm Sem drama, {nome}. Antes de mover, olhe o que fica desprotegido.",
+    "Um bom hábito: depois de escolher o lance, conte quem ainda está protegido."
+   ]
+  }
+ }
+}
