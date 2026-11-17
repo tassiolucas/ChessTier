@@ -509,7 +509,7 @@ private const val NOTATION_FOCUS_MS = 3500L
  * Generic placeholder portrait until the tutor's pack brings v1/<tutor>/npcs/<slot>.png.
  */
 @Composable
-private fun ResidentBadge(resident: app.chesstier.lessons.Resident, playerScore: Double?, finished: Boolean) {
+internal fun ResidentBadge(resident: app.chesstier.lessons.Resident, playerScore: Double?, finished: Boolean) {
     val profile = resident.profile
     val line = if (finished) resident.closingKey(playerScore) else profile.challengeKey
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
