@@ -146,6 +146,7 @@ fun PlayScreen(
     val screenMode by facade.screenMode.collectAsState()
     val arrangeMarks by facade.arrangeMarks.collectAsState()
     val teaching by facade.teaching.collectAsState()
+    val swap by facade.swap.collectAsState()
     val review by facade.review.collectAsState()
     val lastReview by facade.lastReview.collectAsState()
     val journey by facade.journey.collectAsState()
@@ -278,7 +279,13 @@ fun PlayScreen(
             } else if (!gameActive && teaching == null && lastReview?.moments?.isNotEmpty() == true) {
                 PaperButton(stringResource(Res.string.match_review_open, LocalCoach.current.withArticle), { facade.openReview() }, Modifier.fillMaxWidth())
             }
-            teaching?.let { moment ->
+            swap?.let {
+                SwapBanner(
+                    onTakeback = { facade.leaveSwap(app.chesstier.coach.director.TeachingChoice.TAKEBACK) },
+                    onContinue = { facade.leaveSwap(app.chesstier.coach.director.TeachingChoice.CONTINUE) },
+                )
+            }
+            if (swap == null) teaching?.let { moment ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for ((choice, label) in moment.options) {
                         PaperButton(
@@ -304,7 +311,7 @@ fun PlayScreen(
             ChessBoardView(
                 placement = rv?.placement?.let { p -> if (orientation == BoardOrientation.Rotated) rotatePlacement180(p) else p }
                     ?: history ?: placement,
-                userColor = rv?.userColor ?: userColor,
+                userColor = rv?.userColor ?: swap?.challenge?.solver?.let { if (it == app.chesstier.analysis.Side.BLACK) PlayerColor.BLACK else PlayerColor.WHITE } ?: userColor,
                 orientation = orientation,
                 highlight = if (rv != null || !cursor.isLive) null else highlight,
                 checkSquare = if (cursor.isLive) checkSquare else null,
