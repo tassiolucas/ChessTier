@@ -69,7 +69,7 @@ class EloRulesTest {
     @Test fun gamesNeverPassTheCeilingNorFallBelowTheBand() {
         assertEquals(400, EloRules.afterGame(395, 1500, 1.0, min(1), fresh))
         assertEquals(400, EloRules.afterGame(405, 100, 0.0, null, floor2))
-        assertEquals(0, EloRules.afterGame(3, 3000, 0.0, null, fresh))
+        assertEquals(0, EloRules.afterGame(3, 3, 0.0, null, fresh))
     }
 
     @Test fun clampPullsOldSavesIntoTheBand() {
