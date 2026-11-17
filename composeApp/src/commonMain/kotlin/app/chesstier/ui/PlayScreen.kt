@@ -50,6 +50,8 @@ import app.chesstier.resources.match_review_moment
 import app.chesstier.resources.match_review_previous
 import app.chesstier.resources.match_review_next
 import app.chesstier.resources.match_review_close
+import app.chesstier.resources.match_threat_prompt
+import app.chesstier.ui.match.ThreatAskRow
 import app.chesstier.resources.match_review_open
 import app.chesstier.resources.allStringResources
 import androidx.compose.foundation.background
@@ -159,6 +161,8 @@ fun PlayScreen(
         ?.let { listOf(BoardArrow(it.from, it.to, ArrowStyle.HINT)) }.orEmpty()
     LaunchedEffect(notationFocus) { if (notationFocus != null) { delay(NOTATION_FOCUS_MS); notationFocus = null } }
     var badge by remember { mutableStateOf(initialBadge) }
+    // #62: after "O que ele ameaça?" the next board tap (or "Nada") is the player's answer.
+    var askingThreat by remember { mutableStateOf(false) }
     var storedCursor by remember { mutableStateOf(HistoryCursor()) }
     // Aligned with the move list in the same composition: the effect below runs one frame late, and a stale
     // cursor over a shorter list (new game, take back) made the move bar throw.
@@ -233,6 +237,7 @@ fun PlayScreen(
     // Marked terms ([[term]]) stay in the text: the bubble underlines them and opens the glossary.
     val spoken = feed.firstOrNull()
     val bubble = when {
+        askingThreat -> stringResource(Res.string.match_threat_prompt)
         !cursor.isLive -> stringResource(Res.string.match_viewing_history)
         // Before the first move of a challenge or proof game: who, which level, and that the strength adapts.
         opponentId != null && gameActive && moves.isEmpty() ->
@@ -281,6 +286,13 @@ fun PlayScreen(
                     }
                 }
             }
+            if (gameActive && rv == null && teaching == null && cursor.isLive) {
+                ThreatAskRow(
+                    asking = askingThreat,
+                    onAsk = { askingThreat = true },
+                    onNothing = { askingThreat = false; scope.launch { facade.guessThreat(null) } },
+                )
+            }
             gameOver?.let { outcome -> GameOverBar(outcome, onNewGame = { c -> scope.launch { facade.startGame(c, opponentId) } }) }
         },
     ) {
@@ -292,7 +304,8 @@ fun PlayScreen(
                 orientation = orientation,
                 highlight = if (rv != null || !cursor.isLive) null else highlight,
                 checkSquare = if (cursor.isLive) checkSquare else null,
-                interaction = if (teaching == null && rv == null) interaction else null,
+                interaction = if (teaching == null && rv == null && !askingThreat) interaction else null,
+                onSquareTap = if (askingThreat) { sq -> askingThreat = false; scope.launch { facade.guessThreat(sq) } } else null,
                 arrows = rv?.arrows ?: teaching?.arrows ?: notationArrow,
                 flashSquares = (notationFocus as? NotationFocus.Square)?.let { setOf(it.square) }.orEmpty(),
                 arrangeMarks = if (rv == null) arrangeMarks else emptySet(),

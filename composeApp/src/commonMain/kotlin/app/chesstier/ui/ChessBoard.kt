@@ -106,6 +106,8 @@ fun ChessBoardView(
     arrangeMarks: Set<String> = emptySet(),
     /** Casas apontadas por um toque na notação do texto: piscam em azul, cor que nenhum outro sinal usa. */
     flashSquares: Set<String> = emptySet(),
+    /** Answer mode (e.g. "where is the threat?"): a tap on any square reports it; moves are off. */
+    onSquareTap: ((String) -> Unit)? = null,
 ) {
     val gamePlacement = remember(placement, orientation) {
         placement?.let { if (orientation == BoardOrientation.Rotated) rotatePlacement180(it) else it }
@@ -146,6 +148,7 @@ fun ChessBoardView(
 
     val currentGrid by rememberUpdatedState(grid)
     val currentInteraction by rememberUpdatedState(interaction)
+    val currentSquareTap by rememberUpdatedState(onSquareTap)
 
     fun pieceAt(g: List<List<Char?>>?, sq: String): Char? =
         g?.getOrNull(8 - sq[1].digitToInt())?.getOrNull(sq[0] - 'a')
@@ -243,7 +246,19 @@ fun ChessBoardView(
                     }
                 }
                 .then(
-                    if (interaction == null) {
+                    if (onSquareTap != null) {
+                        Modifier.pointerInput(flip) {
+                            awaitEachGesture {
+                                val down = awaitFirstDown()
+                                val cell = size.width / 8f
+                                if (waitForUpOrCancellationCompat()) {
+                                    currentSquareTap?.invoke(
+                                        squareAt((down.position.x / cell).toInt().coerceIn(0, 7), (down.position.y / cell).toInt().coerceIn(0, 7)),
+                                    )
+                                }
+                            }
+                        }
+                    } else if (interaction == null) {
                         Modifier
                     } else {
                         Modifier.pointerInput(flip) {
