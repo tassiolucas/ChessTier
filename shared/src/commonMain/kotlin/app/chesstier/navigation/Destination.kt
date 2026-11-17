@@ -208,3 +208,6 @@ sealed interface Destination {
         }
     }
 }
+
+/** Screens that take the whole display: no app bar, system bars hidden (#397). */
+val Destination.immersive: Boolean get() = false

@@ -91,3 +91,21 @@ class AssetStoreTest {
         assertTrue(store(FakeSource()).ensurePack("nobody") is PackResult.Failed)
     }
 }
+
+class IntroVideoStartTest {
+    private class StuckSource : AssetSource {
+        override suspend fun manifest(): String? = kotlinx.coroutines.awaitCancellation()
+        override suspend fun fetch(url: String, from: Long, sink: AssetSink): Boolean = kotlinx.coroutines.awaitCancellation()
+    }
+
+    @Test fun withTheDownloadStuckTheBundledFilmPlaysAtOnce() = runTest {
+        val s = PackAssetStore(StuckSource(), FakeDisk(), wifiOnly = { false }, onWifi = { true })
+        assertEquals(app.chesstier.lessons.IntroVideoSource.Bundled, s.introVideoSourceNow("sarah"))
+    }
+
+    @Test fun aCachedFilmIsPlayedInsteadOfTheBundledOne() = runTest {
+        val disk = FakeDisk().also { it.done["v1/sarah/intro.mp4"] = BYTES }
+        val s = PackAssetStore(StuckSource(), disk, wifiOnly = { false }, onWifi = { true })
+        assertEquals(app.chesstier.lessons.IntroVideoSource.LocalFile("/cache/v1/sarah/intro.mp4"), s.introVideoSourceNow("sarah"))
+    }
+}
