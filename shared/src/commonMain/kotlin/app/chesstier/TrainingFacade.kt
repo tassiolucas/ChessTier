@@ -178,7 +178,8 @@ class TrainingFacade(
 
     /** Board that dresses the next or current match against [opponent]: the boss keeps its own, everyone else follows the choice. */
     fun boardLookFor(opponent: app.chesstier.journey.Opponent): app.chesstier.journey.BoardLook =
-        app.chesstier.journey.BoardLooks.resolve(opponent, boss = challengeFloor != null, chosen = boardPreference.selected)
+        if (challengeFloor != null) app.chesstier.journey.BoardLooks.resolve(opponent, boss = true, chosen = boardPreference.selected)
+        else boardPreference.look(app.chesstier.badge.unlockedTutorBoards(journey.value))
 
     /** Gives up the game in progress: a defeat for the player. Does nothing without a game running. */
     suspend fun resign() {

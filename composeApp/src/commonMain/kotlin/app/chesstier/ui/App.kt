@@ -122,7 +122,7 @@ fun ChessTierApp(
     PlatformBackHandler(enabled = stack.canGoBack, onBack = goBack)
 
     ChessTierTheme {
-      ProvidePlayerBoard(facade.boardPreference) {
+      ProvidePlayerBoard(facade.boardPreference, app.chesstier.badge.unlockedTutorBoards(journey)) {
       androidx.compose.runtime.CompositionLocalProvider(
         LocalCoach provides CoachCharacters.byId(profile.coachId),
       ) {
@@ -206,7 +206,16 @@ fun ChessTierApp(
                                     AcademyAreaRoute(destination.areaId, destination.itemId, onBack = goBack)
                                 }
                             }
-                            Destination.Collectibles -> app.chesstier.ui.badge.CollectiblesScreen(journey, devMode = facade.devMode.collectAsState().value)
+                            Destination.Collectibles -> {
+                                val seenVideos by produceState(emptySet<String>(), stack.current) {
+                                    value = app.chesstier.badge.TUTORS_WITH_VIDEO.filter { facade.introVideoSeen(it) }.toSet()
+                                }
+                                app.chesstier.ui.badge.CollectiblesScreen(
+                                    journey, devMode = facade.devMode.collectAsState().value,
+                                    seenVideos = seenVideos, boardPreference = facade.boardPreference,
+                                    onPlayVideo = { stack = stack.push(Destination.IntroVideo(it, replay = true)) },
+                                )
+                            }
                             is Destination.Tab -> TabPlaceholder(destination)
                             is Destination.Match -> {
                                 // Every match belongs to a journey floor; its character coaches here.

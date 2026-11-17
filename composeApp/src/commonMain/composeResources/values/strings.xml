@@ -578,4 +578,8 @@
     <string name="academy_middlegame_calc_staged_option2">Avançar h4 e g4 sem preparo, para ganhar espaço.</string>
     <string name="academy_middlegame_calc_staged_option3">Trocar as damas e jogar sem plano.</string>
     <string name="academy_middlegame_calc_staged_explanation">Sem tática, comece pelo plano geral e divida em planos menores: desenvolver, ocupar a coluna aberta e só então calcular os lances. Calcular sem plano gasta tempo e leva a lances sem direção.</string>
+    <string name="collectibles_videos_title">Vídeos</string>
+    <string name="collectibles_videos_replay">Toque para rever</string>
+    <string name="collectibles_videos_hidden">Ainda não visto</string>
+    <string name="collectibles_boards_title">Tabuleiros liberados</string>
 </resources>
