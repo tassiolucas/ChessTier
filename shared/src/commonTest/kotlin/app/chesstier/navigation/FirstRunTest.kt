@@ -33,3 +33,15 @@ class FirstRunTest {
         assertEquals(stack, BackStack.fromKeys(stack.toKeys()))
     }
 }
+
+class WelcomeBackKeepsDefaultTest {
+    @Test
+    fun `leaving the welcome by back keeps the default board and it is never asked again`() {
+        val store = InMemoryKeyValueStore()
+        val preference = BoardPreference(store)
+        // What the shell does when the welcome is dismissed without picking (App.goBack, #268).
+        preference.select(preference.selected)
+        assertEquals(CommonBoardSet.CLASSICO, BoardPreference(store).selected)
+        assertEquals(BackStack(), FirstRun.initialStack(BackStack(), BoardPreference(store)))
+    }
+}
