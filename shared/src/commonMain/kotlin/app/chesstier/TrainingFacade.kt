@@ -32,6 +32,9 @@ import app.chesstier.coach.director.TeachMode
 import app.chesstier.coach.director.Hint
 import app.chesstier.coach.director.CoachLines
 import app.chesstier.coach.director.HintLadder
+import app.chesstier.coach.threat.Threat
+import app.chesstier.coach.threat.ThreatAlertLimiter
+import app.chesstier.coach.threat.ThreatFinder
 import app.chesstier.coach.director.RetryJudge
 import app.chesstier.coach.director.RetryVerdict
 import app.chesstier.coach.director.TeachingChoice
@@ -484,6 +487,41 @@ class TrainingFacade(
 
     private val analysis = AnalysisQueue(analyst ?: platformAnalysisEngine() ?: MaterialAnalysisEngine())
 
+    /** The analysis queue seen as an engine, so threat checks share its lock and cache with the move analysis. */
+    private val threatFinder = ThreatFinder(object : AnalysisEngine {
+        override val name get() = analysis.engineName
+        override suspend fun analyse(fen: String, multiPv: Int, movetimeMs: Long) =
+            analysis.position(fen) ?: error("no analysis for $fen")
+    })
+    private val threatLimiter = ThreatAlertLimiter()
+
+    /** The opponent's current threat in the position on the board; null = none (or no answer from the engine). */
+    private suspend fun currentThreat(): Threat? {
+        val fen = runCatching { replayFen(movesUci.value) }.getOrNull() ?: return null
+        return runCatching { threatFinder.threatAfter(fen) }.getOrNull()
+    }
+
+    private fun replayFen(moves: List<String>): String =
+        ChessGame().also { g -> moves.forEach { g.applyMove(app.chesstier.chess.Move.fromUci(it) ?: error("Lance inválido: $it")) } }.fen()
+
+    /** "What is the opponent threatening?": the coach answers out loud. Null = nothing real. */
+    suspend fun askThreat(): Threat? = currentThreat().also { say(CoachLines.threatAnswer(it)) }
+
+    /** The player says where the threat is ([square] null = "nothing"); true = right. The coach confirms or corrects. */
+    suspend fun guessThreat(square: String?): Boolean {
+        val threat = currentThreat()
+        val right = threat?.target == square
+        say(if (right) CoachLines.threatGuessRight(threat) else CoachLines.threatGuessWrong(threat))
+        return right
+    }
+
+    /** Critical-moment alert after the opponent's move [ply], at most once per quiet period. */
+    private suspend fun maybeAlertThreat(ply: Int) {
+        if (movesUci.value.size != ply) return
+        val threat = currentThreat() ?: return
+        if (movesUci.value.size == ply && threatLimiter.tryAlert(ply)) say(CoachLines.threatAlert(threat))
+    }
+
     /** Análise de cada lance da partida atual, na ordem dos lances (índice = ply - 1). */
     private val _analyses = MutableStateFlow<List<MoveAnalysis>>(emptyList())
     val analyses: StateFlow<List<MoveAnalysis>> = _analyses
@@ -898,6 +936,7 @@ class TrainingFacade(
     /** Descarta análises em andamento e as dos lances depois de [keepPlies] (takeback, nova partida). */
     private fun resetAnalyses(keepPlies: Int = 0) {
         analysis.invalidate()
+        if (keepPlies == 0) threatLimiter.reset()
         decided.value = Decision(keepPlies, null, null)
         lastSpokenPly = minOf(lastSpokenPly, keepPlies)
         _analyses.value = _analyses.value.filter { it.ply <= keepPlies }
@@ -958,6 +997,7 @@ class TrainingFacade(
         awardBadge(insight)
         if (insight.isPlayer) recordGamePuzzle(result)
         direct(insight, analysed = true)
+        if (!insight.isPlayer) maybeAlertThreat(insight.ply)
     }
 
     /** Motor sem resposta: os detectores de conceito não dependem dele, então o lance ainda vira insight para o diretor. */
