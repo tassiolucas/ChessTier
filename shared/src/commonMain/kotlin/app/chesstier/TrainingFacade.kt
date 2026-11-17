@@ -31,6 +31,8 @@ import app.chesstier.coach.director.CoachFrequency
 import app.chesstier.coach.director.TeachMode
 import app.chesstier.coach.director.Hint
 import app.chesstier.coach.director.HintLadder
+import app.chesstier.coach.director.RetryJudge
+import app.chesstier.coach.director.RetryVerdict
 import app.chesstier.coach.director.TeachingChoice
 import app.chesstier.coach.director.TeachingMoment
 import app.chesstier.coach.director.TeachingMoments
@@ -366,6 +368,7 @@ class TrainingFacade(
      * se for momento de ensino, segura o oponente até a resposta. false = voltar o lance.
      */
     private suspend fun gateEngineReply(gl: GameLoop, moves: List<String>): Boolean {
+        judgeRetry(moves)
         if (TeachMode.byId(_profile.value.teachMode) == TeachMode.NEVER) return true
         val ply = moves.size
         val decision = withTimeoutOrNull(decisionTimeoutMs) { decided.first { it.ply >= ply } } ?: return true
@@ -383,7 +386,7 @@ class TrainingFacade(
         gl.showSquares(moment.arrows.take(1).flatMap { listOf(it.from, it.to) }.toSet())
         gl.pauseClock() // #242: nobody is thinking while the choice is open
         val choice = try {
-            answer.await()
+            answer.await().also { if (it == TeachingChoice.RETRY) startRetry(moves) }
         } finally {
             _teaching.value = null
             _swap.value = null
@@ -393,6 +396,35 @@ class TrainingFacade(
         }
         if (choice == TeachingChoice.CONTINUE) gl.resumeClock() // take-back restarts it in GameLoop.undo
         return choice == TeachingChoice.CONTINUE
+    }
+
+    /** The player took back a mistake to look for a better move (#63); [prefix] = the moves before the mistake. */
+    private class Retry(val prefix: List<String>, val judge: RetryJudge, val hintsUsed: Int)
+
+    private var retry: Retry? = null
+
+    private fun startRetry(moves: List<String>) {
+        val mistake = _analyses.value.lastOrNull { it.ply == moves.size }
+        retry = mistake?.let(RetryJudge::from)?.let { Retry(moves.dropLast(1), it, _ladderHint.value?.level ?: 0) }
+    }
+
+    /** Called before each opponent reply: if this is the move after a retry, praise or explain, and record the result. */
+    private suspend fun judgeRetry(moves: List<String>) {
+        val pending = retry ?: return
+        retry = null
+        if (moves.dropLast(1) != pending.prefix) return
+        when (pending.judge.judge(moves.last())) {
+            RetryVerdict.WORSE -> say("Ainda não foi esse. O melhor era ${pending.judge.bestSan}.")
+            RetryVerdict.BEST, RetryVerdict.GOOD -> {
+                val alone = pending.hintsUsed == 0
+                say(if (alone) "Isso! Você achou sozinho um lance bom." else "Muito bem! Com a dica, você achou um lance bom.")
+                val p = _profile.value
+                val updated = if (alone) p.copy(retriesFoundAlone = p.retriesFoundAlone + 1)
+                else p.copy(retriesFoundWithHint = p.retriesFoundWithHint + 1)
+                progress.saveProfile(updated)
+                _profile.value = updated
+            }
+        }
     }
 
     /** "Sit in my seat" challenge state; not part of the game, so it never reaches history, Chessnut or PGN. */

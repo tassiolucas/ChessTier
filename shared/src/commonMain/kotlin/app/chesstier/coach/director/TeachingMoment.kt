@@ -47,6 +47,7 @@ data class TeachingMoment(
     val arrows: List<BoardArrow>,
     val options: List<Pair<TeachingChoice, String>> = listOf(
         TeachingChoice.CONTINUE to "Seguir jogando",
+        TeachingChoice.RETRY to "Tentar de novo",
         TeachingChoice.TAKEBACK to "Voltar meu lance",
     ),
     /** What the best move did and the played one did not (#63): feeds the idea rung of the hint ladder. */

@@ -96,7 +96,7 @@ class TeachingMomentsTest {
         assertEquals(BoardArrow("c8", "g4", ArrowStyle.THREAT), moment.arrows.first())
         assertEquals(ArrowStyle.IDEA, moment.arrows[1].style)
         assertTrue(moment.explanation.contains("a dama"), moment.explanation)
-        assertEquals(listOf(TeachingChoice.CONTINUE, TeachingChoice.TAKEBACK), moment.options.map { it.first })
+        assertEquals(listOf(TeachingChoice.CONTINUE, TeachingChoice.RETRY, TeachingChoice.TAKEBACK), moment.options.map { it.first })
     }
 
     @Test
