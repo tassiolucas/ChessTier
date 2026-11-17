@@ -3,7 +3,7 @@ package app.chesstier.sim
 import app.chesstier.game.PlayerColor
 import kotlin.test.Test
 
-/** Selos de conceito da #10 na partida real: peça solta capturada, primeira vez × comum, nada para o oponente nem para erro. */
+/** Selos de conceito da #10 na partida real: peça solta capturada, primeira vez × comum (limitado a 1 a cada 3 lances), nada para o oponente nem para erro. */
 class CenariosSelosTest {
 
     private suspend fun Simulacao.capturaADamaSolta() {
@@ -31,8 +31,12 @@ class CenariosSelosTest {
         conferir("nenhum selo em lance do oponente") { selos.none { it.ply % 2 == 0 } }
         val antes = selos.size
         capturaADamaSolta()
-        esperar("na segunda partida, o mesmo selo sem 'primeira vez'", timeoutMs = 15_000) {
-            selos.drop(antes).any { it.conceptId == "captures_hanging" && it.square == "g5" && !it.firstTime }
+        esperar("na segunda partida, só selos sem 'primeira vez'", timeoutMs = 15_000) {
+            selos.size > antes && selos.drop(antes).none { it.firstTime }
+        }
+        pausa(300)
+        conferir("limite de selo comum: o de g5 (ply 5) fica a menos de 3 lances do último comum") {
+            selos.drop(antes).none { it.conceptId == "captures_hanging" && it.ply == 5 }
         }
     }
 

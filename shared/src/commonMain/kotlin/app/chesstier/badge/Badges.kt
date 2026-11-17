@@ -79,8 +79,8 @@ object BadgePolicy {
 }
 
 /**
- * Limita os selos comuns (não de primeira vez): no mínimo [minPlyGap] meios-lances desde o último selo comum.
- * Selo de primeira vez sempre passa. Cada partida nova chama [reset]; um ply menor que o último visto também zera o intervalo.
+ * Limita os selos comuns (qualquer conceito que o jogador já ganhou antes, de abertura ou tática): no mínimo
+ * [minPlyGap] meios-lances desde o último selo comum. Os raros, de primeira vez, sempre passam e não gastam o intervalo. Cada partida nova chama [reset]; um ply menor que o último visto também zera o intervalo.
  */
 class BadgeThrottle(private val minPlyGap: Int = DEFAULT_PLY_GAP) {
     private var lastCommonPly: Int? = null
@@ -99,7 +99,10 @@ class BadgeThrottle(private val minPlyGap: Int = DEFAULT_PLY_GAP) {
     }
 
     companion object {
-        /** Um selo comum a cada 3 lances do jogador (os plies do jogador andam de 2 em 2). */
+        /**
+         * N configurável: um selo comum a cada 3 lances do jogador (os plies do jogador andam de 2 em 2, logo 6 plies).
+         * Troque passando `BadgeThrottle(minPlyGap = 2 * N)`.
+         */
         const val DEFAULT_PLY_GAP = 6
     }
 }

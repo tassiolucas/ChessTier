@@ -225,11 +225,12 @@ class FacadeBadgeTest {
         assertEquals(3, first.ply)
         assertTrue(first.firstTime)
 
-        // Nova partida, mesmo progresso: o selo vem de novo, mas já não é o primeiro.
+        // Nova partida, mesmo progresso: nada é "primeira vez" e o selo comum de e4 (ply 1) segura o de exf5 (ply 3).
+        val before = badges.size
         playGame()
-        val captures = badges.filter { it.conceptId == "captures_hanging" }
-        assertEquals(2, captures.size)
-        assertTrue(!captures[1].firstTime)
+        val second = badges.drop(before)
+        assertTrue(second.isNotEmpty() && second.none { it.firstTime }, "segunda partida: $second")
+        assertTrue(second.none { it.conceptId == "captures_hanging" }, "limite de selo comum: $second")
         // Nenhum selo para os lances do oponente (plies pares).
         assertTrue(badges.all { it.ply % 2 == 1 }, "selos: $badges")
         job.cancel()
@@ -285,6 +286,26 @@ class FacadeBadgeTest {
         assertTrue(routineIn(badges).all { it.firstTime }, "selos: $badges")
         assertTrue(routineIn(badges).isNotEmpty(), "selo de primeira vez de rotina: $badges")
         assertTrue(badges.any { it.conceptId == "captures_hanging" }, "selo tático (peça solta): $badges")
+    }
+
+    @Test
+    fun commonTacticalSealRespectsTheSameGapAsTheOpeningRoutine() = runTest {
+        val progress = InMemoryProgressRepository()
+        // Tudo já ganho: só selos comuns. e4 (ply 1) dá selo de rotina; exf5 (ply 3) é tático e cai dentro do intervalo.
+        (ConceptCatalog.routine.map { it.id } + "captures_hanging").forEach { progress.recordConceptUse(it) }
+        val facade = newFacade(ScriptedReplies("f7f5", "e7e6"), progress)
+        val badges = mutableListOf<BadgeEvent>()
+        val job = async(Dispatchers.Default) { facade.badges.collect { badges += it } }
+        withContext(Dispatchers.Default) { delay(100) }
+        facade.startGame(PlayerColor.WHITE)
+        facade.simulateUci("e2e4")
+        withContext(Dispatchers.Default) { withTimeout(15_000) { facade.insights.first { it.size == 2 } } }
+        facade.simulateUci("e4f5")
+        withContext(Dispatchers.Default) { withTimeout(15_000) { facade.insights.first { it.size == 4 } } }
+        withContext(Dispatchers.Default) { delay(200) }
+        job.cancel()
+        assertTrue(badges.any { it.ply == 1 }, "selo comum no ply 1: $badges")
+        assertTrue(badges.none { it.conceptId == "captures_hanging" }, "selo tático comum dentro do intervalo: $badges")
     }
 
     @Test
