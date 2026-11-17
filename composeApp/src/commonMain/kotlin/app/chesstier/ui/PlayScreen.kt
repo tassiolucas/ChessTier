@@ -432,8 +432,8 @@ internal fun ColumnScope.GameMenuContent(
         if (section == 0) {
             Text(stringResource(Res.string.match_menu_new_game), style = MaterialTheme.typography.titleMedium)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                ChessButton(stringResource(Res.string.match_new_white), ButtonKind.Primary, { onDismiss(); scope.launch { facade.startGame(PlayerColor.WHITE, opponentId) } }, Modifier.weight(1f).flatShadow(ChessTier.colors.support, 3.dp))
-                ChessButton(stringResource(Res.string.match_new_black), ButtonKind.Primary, { onDismiss(); scope.launch { facade.startGame(PlayerColor.BLACK, opponentId) } }, Modifier.weight(1f).flatShadow(ChessTier.colors.support, 3.dp))
+                ChessButton(stringResource(Res.string.match_new_white), ButtonKind.Primary, { onDismiss(); scope.launch { facade.startGame(PlayerColor.WHITE, opponentId) } }, Modifier.weight(1f).flatShadow(ChessTier.colors.support, 3.dp), SHEET_BUTTON_PADDING)
+                ChessButton(stringResource(Res.string.match_new_black), ButtonKind.Primary, { onDismiss(); scope.launch { facade.startGame(PlayerColor.BLACK, opponentId) } }, Modifier.weight(1f).flatShadow(ChessTier.colors.support, 3.dp), SHEET_BUTTON_PADDING)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 MenuAction(Res.string.match_menu_hint, inGame, Modifier.weight(1f)) { onDismiss(); scope.launch { facade.requestHint() } }
@@ -469,7 +469,7 @@ internal fun ColumnScope.GameMenuContent(
 /** Secondary menu action; dimmed and inert when [enabled] is false. */
 @Composable
 private fun MenuAction(label: StringResource, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    ChessButton(stringResource(label), ButtonKind.Secondary, { if (enabled) onClick() }, modifier.alpha(if (enabled) 1f else 0.45f))
+    ChessButton(stringResource(label), ButtonKind.Secondary, { if (enabled) onClick() }, modifier.alpha(if (enabled) 1f else 0.45f), SHEET_BUTTON_PADDING)
 }
 
 /** Tabs of the game menu. Board style is not listed: it has no effect until free training uses it (#126). */
