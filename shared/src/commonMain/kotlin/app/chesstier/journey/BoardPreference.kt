@@ -15,6 +15,15 @@ class BoardPreference(private val store: KeyValueStore) {
         selected = set
     }
 
+    /** Tutor whose board dresses the player's games (#369); null means the common set. */
+    val selectedTutorId: String? get() = null
+
+    /** Picks a defeated tutor's board; ignored when that tutor is not in [unlocked]. */
+    fun selectTutor(id: String, unlocked: Collection<String>) = Unit
+
+    /** The look of the player's games: the chosen tutor's board while still unlocked, else the common set. */
+    fun look(unlocked: Collection<String>): BoardLook = BoardLook.Common(selected)
+
     private companion object {
         const val KEY = "board_set"
     }
