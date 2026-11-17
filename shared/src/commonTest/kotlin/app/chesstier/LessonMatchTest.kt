@@ -60,7 +60,7 @@ class LessonMatchTest {
     fun engineStrengthComesFromTheStopLevel() = runTest {
         val engine = ElosEngine()
         facade(engine).start(trailWith(mateInOne))
-        assertEquals(25, engine.elos.lastOrNull())
+        assertEquals(40, engine.elos.lastOrNull())
     }
 
     @Test
@@ -68,7 +68,7 @@ class LessonMatchTest {
         val facade = facade(ElosEngine())
         val trail = trailWith(mateInOne)
         facade.beginTrailMatch(trail.lessons[0], trail)
-        assertEquals("sarah_1", facade.resident.value?.id)
+        assertEquals("sarah_a", facade.resident.value?.id)
         facade.beginProof("sarah")
         assertEquals(null, facade.resident.value)
     }
@@ -93,5 +93,61 @@ class LessonMatchTest {
         assertEquals("0-1", facade.gameOver.value?.result)
         assertEquals(0, facade.trailProgress().completed)
         assertEquals(before, facade.profile.value.estimatedRating)
+    }
+
+    private suspend fun TrainingFacade.startRealStop(number: Int) {
+        val trail = TutorLessons.SARAH
+        beginTrailMatch(trail.lessons.first { it.number == number }, trail)
+        startMarkedGame(null)
+    }
+
+    @Test
+    fun botPlaysAtTheResidentsStrengthOfTheRealStop() = runTest {
+        val engine = ElosEngine()
+        facade(engine).startRealStop(10)
+        assertEquals(100, engine.elos.lastOrNull())
+    }
+
+    @Test
+    fun residentStaysForTheClosingLineThenAnUnmarkedGameDropsIt() = runTest {
+        val facade = facade(ElosEngine())
+        facade.startRealStop(9)
+        assertEquals("sarah_a", facade.resident.value?.id)
+        facade.resign()
+        assertEquals("sarah_a", facade.resident.value?.id)
+        facade.startGame(app.chesstier.game.PlayerColor.WHITE)
+        assertEquals(null, facade.resident.value)
+    }
+
+    @Test
+    fun aLostResidentGameIsKeptForTheReview() = runTest {
+        val facade = facade(ElosEngine("a8a1"))
+        val trail = trailWith(mateInOneAgainstUs)
+        facade.start(trail)
+        facade.simulateUci("g1h1")
+        assertEquals(1, facade.recentGames.value.size)
+        assertEquals("0-1", facade.recentGames.value.single().result)
+    }
+
+    @Test
+    fun aDefeatTakesLittleAndNeverDropsUnderTheFloorsBottom() = runTest {
+        val facade = facade(ElosEngine("a8a1"))
+        facade.start(trailWith(mateInOne))
+        facade.simulateUci("a1a8")
+        val afterWin = facade.profile.value.estimatedRating
+        facade.start(trailWith(mateInOneAgainstUs))
+        facade.simulateUci("g1h1")
+        assertEquals(afterWin - EloRules.LESSON_LOSS, facade.profile.value.estimatedRating)
+    }
+
+    @Test
+    fun devModeOpensAnyStopAndNeverSavesEloOrProgress() = runTest {
+        val facade = facade(ElosEngine())
+        facade.confirmDevMode()
+        val before = facade.profile.value.estimatedRating
+        facade.start(trailWith(mateInOne))
+        facade.simulateUci("a1a8")
+        assertEquals(before, facade.profile.value.estimatedRating)
+        assertEquals(0, facade.trailProgress().completed)
     }
 }
