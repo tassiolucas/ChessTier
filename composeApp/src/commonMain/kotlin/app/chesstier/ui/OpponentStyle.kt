@@ -2,6 +2,8 @@ package app.chesstier.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import app.chesstier.journey.BoardLooks
@@ -33,6 +35,7 @@ fun rememberBoardStyle(board: OpponentBoard, night: Boolean = isSystemInDarkThem
 /** Provides the board every screen wears: the player's. Only the tutor exam overrides it (see [BoardLooks.resolve]). */
 @Composable
 fun ProvidePlayerBoard(preference: app.chesstier.journey.BoardPreference, content: @Composable () -> Unit) {
-    val style = rememberBoardStyle(BoardLooks.forPlayer(preference.selected).board())
+    val chosen by preference.changes.collectAsState()
+    val style = rememberBoardStyle(BoardLooks.forPlayer(chosen).board())
     androidx.compose.runtime.CompositionLocalProvider(LocalChessStyle provides style, content = content)
 }

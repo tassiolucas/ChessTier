@@ -82,7 +82,6 @@
     <string name="home_hidden_name">???</string>
     <string name="home_hidden_portrait">?</string>
     <string name="home_review_title">Revisar partidas</string>
-    <string name="home_review_none">Nenhuma partida ainda</string>
     <string name="home_review_last">Última: %1$s · %2$d lances</string>
     <string name="home_review_last_one">Última: %1$s · 1 lance</string>
     <string name="home_review_last_vs">Última: %1$s contra %2$s · %3$d lances</string>
@@ -112,6 +111,8 @@
     <string name="intro_replay_video">Rever apresentação</string>
     <string name="intro_video_play">Continuar o vídeo</string>
     <string name="intro_video_pause">Pausar o vídeo</string>
+    <string name="intro_video_skip">Pular</string>
+    <string name="intro_video_seek">Avançar ou retroceder o vídeo</string>
     <string name="intro_challenge">Desafiar %1$s</string>
     <string name="intro_greeting_sarah">Oi! Eu sou a Sarah. Aqui a gente começa devagar, igual gato chegando em casa nova. Primeiro: como cada peça anda.</string>
     <string name="intro_greeting_exam_sarah">Chegou o Dia da prova. Mostre o que você aprendeu nas aulas.</string>
@@ -242,6 +243,8 @@
     <string name="match_menu_voice_off">Voz desligada: ligar</string>
     <string name="match_menu_voice_unavailable">Sem voz em pt-BR neste aparelho</string>
     <string name="match_menu_close">Fechar</string>
+    <string name="settings_game_title">Ajustes do jogo</string>
+    <string name="settings_animation_speed">Velocidade da animação das peças</string>
     <string name="match_menu_new_game">Nova partida</string>
     <string name="match_menu_tab_game">Partida</string>
     <string name="match_menu_tab_coach">Coach</string>
@@ -340,6 +343,8 @@
     <string name="lesson_puzzle_wrong">Esse não. Tente outro lance.</string>
     <string name="lesson_puzzle_right">Isso! Posição resolvida.</string>
     <string name="lesson_puzzle_hint">Dica</string>
+    <string name="review_title">Treino livre</string>
+    <string name="review_unavailable">Você ainda não resolveu nenhuma posição das aulas.</string>
     <string name="lesson_puzzle_next">Próxima posição</string>
     <string name="lesson_puzzle_finish">Concluir aula</string>
     <string name="lesson_puzzle_unavailable">Não há quebra-cabeças disponíveis agora. Tente de novo em instantes.</string>
@@ -351,8 +356,6 @@
     <string name="dev_confirm_body">Libera todas as fases, aulas, provas e oponentes para teste. Nada disso é gravado no progresso real.</string>
     <string name="dev_confirm_yes">Ligar</string>
     <string name="dev_confirm_no">Cancelar</string>
-    <string name="home_free_title">Jogar partida livre</string>
-    <string name="home_free_subtitle">Escolha o Elo, o motor, a cor e o tabuleiro</string>
     <string name="free_title">Partida livre</string>
     <string name="free_subtitle">Fora da história: não muda seu Elo nem as aulas.</string>
     <string name="free_engine">Motor</string>
@@ -372,13 +375,14 @@
     <string name="free_color">Cor</string>
     <string name="free_color_white">Brancas</string>
     <string name="free_color_black">Pretas</string>
-    <string name="free_color_random">Sorteio</string>
     <string name="free_board">Tabuleiro</string>
     <string name="free_board_change">Trocar</string>
     <string name="free_clock">Relógio</string>
     <string name="free_clock_none">Sem relógio</string>
     <string name="free_clock_minutes">%1$d min</string>
     <string name="free_clock_increment">%1$d min + %2$d s</string>
+    <string name="free_resume">Retomar a partida</string>
+    <string name="free_resume_subtitle">Sua partida continua de onde parou.</string>
     <string name="free_start">Começar a partida</string>
     <string name="academy_home_coming_soon">Em breve</string>
     <string name="academy_home_eyebrow">ESTUDE COM O PORQUÊ</string>

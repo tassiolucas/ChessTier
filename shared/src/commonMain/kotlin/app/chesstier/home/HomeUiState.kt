@@ -47,13 +47,24 @@ data class HomeUiState(
     val chapterRevealed: Boolean = true,
     /** Tank of the Elo inside the current tutor's band. */
     val meter: app.chesstier.journey.EloMeter = app.chesstier.journey.EloMeter(0, 0, 400),
+    /** Lesson stops done plus positions solved in the stop in progress: any value above zero means the person has practised. */
+    val puzzlesSolved: Int = 0,
+    /** True once the person has been through the tutor's intro video, i.e. entered the lessons. */
+    val lessonsEntered: Boolean = false,
 ) {
+    /** "Revisar partidas" needs a game to review. */
+    val showReview: Boolean get() = lastGame != null
+    /** "Treino livre" reviews puzzles already solved in the lessons. */
+    val showTraining: Boolean get() = puzzlesSolved > 0
+    /** The tutor card appears only after the first entry into the lessons. */
+    val showTutorCard: Boolean get() = lessonsEntered || trailDone > 0 || puzzlesSolved > 0
+
     /** "Tier" is the number of the current floor. */
     val tier: Int get() = chapter.opponent.floor
     val earnedCount: Int get() = badges.count { it is BadgeSlot.Earned }
 
     companion object {
-        fun from(profile: PlayerProfile, journey: JourneyProgress, lastGame: GameRecord?, trail: LessonProgress = LessonProgress()): HomeUiState {
+        fun from(profile: PlayerProfile, journey: JourneyProgress, lastGame: GameRecord?, trail: LessonProgress = LessonProgress(), lessonsEntered: Boolean = false): HomeUiState {
             val floor = journey.currentFloor
             val opponent = checkNotNull(Roster.forFloor(floor)) { "no opponent for floor $floor" }
             val progress = journey.floor(floor)
@@ -67,6 +78,8 @@ data class HomeUiState(
                 lastGame = lastGame?.let(::lastGameOf),
                 trailStop = trail.completed.plus(1).coerceAtMost(TutorLessons.STOPS),
                 trailDone = trail.completed,
+                puzzlesSolved = trail.completed + trail.positionsSolved,
+                lessonsEntered = lessonsEntered,
                 chapterRevealed = (progress ?: FloorProgress.Locked) != FloorProgress.Locked,
                 meter = meter,
             )

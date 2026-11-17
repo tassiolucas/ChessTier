@@ -79,3 +79,18 @@ enum class FreeLevel(val offset: Int) { EASIER(-100), SAME(0), HARDER(100) }
 
 /** Elo the free-match picker offers for [level]: the player's Elo plus the offset, kept inside what [kind] can play. */
 fun levelFreeElo(kind: EngineKind, playerElo: Int, level: FreeLevel): Int = (playerElo + level.offset).coerceIn(freeEloRange(kind))
+
+/** What the "Jogo livre" tab does when opened (#356). */
+enum class FreePlayEntry {
+    Setup, Resume;
+
+    companion object {
+        fun of(gameActive: Boolean): FreePlayEntry = if (gameActive) Resume else Setup
+    }
+}
+
+/** Colours offered in the free-match setup: the player picks one, no draw (#356). */
+val FREE_COLOR_CHOICES: List<FreeMatchColor> = listOf(FreeMatchColor.WHITE, FreeMatchColor.BLACK)
+
+/** Colour selected when the setup opens. */
+val FREE_COLOR_DEFAULT: FreeMatchColor = FreeMatchColor.WHITE

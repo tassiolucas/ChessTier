@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.alpha
+import app.chesstier.ui.kit.ButtonKind
+import app.chesstier.ui.kit.ChessButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -24,6 +27,10 @@ import app.chesstier.badge.BadgeEvent
 import app.chesstier.board.BoardPhase
 import app.chesstier.chess.BoardOrientation
 import app.chesstier.chess.ChessGame
+import app.chesstier.chess.NotationFocus
+import app.chesstier.chess.NotationTarget
+import app.chesstier.coach.director.ArrowStyle
+import app.chesstier.coach.director.BoardArrow
 import app.chesstier.chess.detectStartingOrientation
 import app.chesstier.chess.rotatePlacement180
 import app.chesstier.coach.director.CoachFrequency
@@ -141,6 +148,11 @@ fun PlayScreen(
     var menuOpen by remember { mutableStateOf(false) }
     var historyOpen by remember { mutableStateOf(false) }
     var glossaryTerm by remember { mutableStateOf<String?>(null) }
+    // What a tap on notation in the bubble points at; it fades out on its own.
+    var notationFocus by remember { mutableStateOf<NotationFocus?>(null) }
+    val notationArrow = (notationFocus as? NotationFocus.Move)
+        ?.let { listOf(BoardArrow(it.from, it.to, ArrowStyle.HINT)) }.orEmpty()
+    LaunchedEffect(notationFocus) { if (notationFocus != null) { delay(NOTATION_FOCUS_MS); notationFocus = null } }
     var badge by remember { mutableStateOf(initialBadge) }
     var storedCursor by remember { mutableStateOf(HistoryCursor()) }
     // Aligned with the move list in the same composition: the effect below runs one frame late, and a stale
@@ -235,6 +247,7 @@ fun PlayScreen(
         onNavigate = { ply -> storedCursor = cursor.navigateTo(ply) },
         onTermClick = { glossaryTerm = it },
         onBubbleTap = { historyOpen = true },
+        onNotationTap = { token -> notationFocus = NotationTarget.resolve(token, fen) },
         aboveBoard = {
             if (rv != null) {
                 // Review: walks the key moments (read only).
@@ -274,7 +287,8 @@ fun PlayScreen(
                 highlight = if (rv != null || !cursor.isLive) null else highlight,
                 checkSquare = if (cursor.isLive) checkSquare else null,
                 interaction = if (teaching == null && rv == null) interaction else null,
-                arrows = rv?.arrows ?: teaching?.arrows.orEmpty(),
+                arrows = rv?.arrows ?: teaching?.arrows ?: notationArrow,
+                flashSquares = (notationFocus as? NotationFocus.Square)?.let { setOf(it.square) }.orEmpty(),
                 arrangeMarks = if (rv == null) arrangeMarks else emptySet(),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -372,12 +386,6 @@ private fun NewGameButtons(onNewGame: (PlayerColor) -> Unit) {
     }
 }
 
-private fun OpponentPace.label() = when (this) {
-    OpponentPace.FAST -> Res.string.match_menu_pace_fast
-    OpponentPace.NORMAL -> Res.string.match_menu_pace_normal
-    OpponentPace.SLOW -> Res.string.match_menu_pace_slow
-}
-
 /** The "⋯" menu: everything that left the match screen (new game, hint, take back, Chessnut, voice, coach). */
 @Composable
 private fun GameMenu(
@@ -395,38 +403,26 @@ private fun GameMenu(
     val profile by facade.profile.collectAsState()
     val link by facade.link.collectAsState()
     var section by remember { mutableStateOf(0) }
-    PaperDialog(title = stringResource(Res.string.match_menu_title), onDismiss = onDismiss) {
+    CardDialog(title = stringResource(Res.string.match_menu_title), onDismiss = onDismiss) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             gameMenuTabs().forEachIndexed { index, label ->
-                PaperButton(stringResource(label), { section = index }, Modifier.weight(1f), primary = section == index)
+                SettingButton(stringResource(label), section == index, { section = index }, Modifier.weight(1f))
             }
         }
         if (section == 0) {
             Text(stringResource(Res.string.match_menu_new_game), style = MaterialTheme.typography.titleMedium)
-            NewGameButtons { color -> onDismiss(); scope.launch { facade.startGame(color, opponentId) } }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ChessButton(stringResource(Res.string.match_new_white), ButtonKind.Primary, { onDismiss(); scope.launch { facade.startGame(PlayerColor.WHITE, opponentId) } }, Modifier.weight(1f).flatShadow(ChessTier.colors.support, 3.dp))
+                ChessButton(stringResource(Res.string.match_new_black), ButtonKind.Primary, { onDismiss(); scope.launch { facade.startGame(PlayerColor.BLACK, opponentId) } }, Modifier.weight(1f).flatShadow(ChessTier.colors.support, 3.dp))
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PaperButton(stringResource(Res.string.match_menu_hint), { onDismiss(); scope.launch { facade.requestHint() } }, Modifier.weight(1f), enabled = inGame)
-                PaperButton(stringResource(Res.string.match_menu_takeback), { onDismiss(); scope.launch { facade.takeBack() } }, Modifier.weight(1f), enabled = inGame)
+                MenuAction(Res.string.match_menu_hint, inGame, Modifier.weight(1f)) { onDismiss(); scope.launch { facade.requestHint() } }
+                MenuAction(Res.string.match_menu_takeback, inGame, Modifier.weight(1f)) { onDismiss(); scope.launch { facade.takeBack() } }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                PaperButton(
-                    stringResource(if (confirmResign) Res.string.match_menu_resign_confirm else Res.string.match_menu_resign),
-                    { if (confirmResign) { onDismiss(); scope.launch { facade.resign() } } else confirmResign = true },
-                    Modifier.weight(1f), enabled = inGame,
-                )
-                PaperButton(stringResource(Res.string.match_menu_board), { onDismiss(); onBoardPicker() }, Modifier.weight(1f))
+            MenuAction(if (confirmResign) Res.string.match_menu_resign_confirm else Res.string.match_menu_resign, inGame, Modifier.fillMaxWidth()) {
+                if (confirmResign) { onDismiss(); scope.launch { facade.resign() } } else confirmResign = true
             }
-            var pace by remember { mutableStateOf(facade.opponentPace.selected) }
-            Text(stringResource(Res.string.match_menu_pace), style = MaterialTheme.typography.titleMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (option in OpponentPace.entries) {
-                    PaperButton(
-                        stringResource(option.label()),
-                        { facade.opponentPace.select(option); pace = option },
-                        Modifier.weight(1f), primary = pace == option,
-                    )
-                }
-            }
+            GameAdjustments(facade) { onDismiss(); onBoardPicker() }
             Text(
                 if (facade.simulatorOnly) stringResource(Res.string.match_menu_board_screen)
                 else listOfNotNull(link.deviceName ?: stringResource(Res.string.match_menu_default_device), link.message).joinToString(" · "),
@@ -434,61 +430,26 @@ private fun GameMenu(
             )
             if (!facade.simulatorOnly) {
                 if (link.phase == BoardPhase.Connected) {
-                    PaperButton(stringResource(Res.string.match_menu_disconnect), { scope.launch { facade.disconnectBoard() } }, Modifier.fillMaxWidth())
+                    ChessButton(stringResource(Res.string.match_menu_disconnect), ButtonKind.Secondary, { scope.launch { facade.disconnectBoard() } }, Modifier.fillMaxWidth())
                 } else {
-                    PaperButton(stringResource(Res.string.match_menu_connect), { onDismiss(); onConnectBoard() }, Modifier.fillMaxWidth())
+                    ChessButton(stringResource(Res.string.match_menu_connect), ButtonKind.Secondary, { onDismiss(); onConnectBoard() }, Modifier.fillMaxWidth())
                     Text(stringResource(Res.string.match_menu_connect_note), style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
         if (section == 1) {
-            Text(stringResource(Res.string.match_menu_teach_title), style = MaterialTheme.typography.titleMedium)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (mode in TeachMode.entries) {
-                    PaperButton(
-                        stringResource(teachModeLabel(mode)),
-                        { scope.launch { facade.setTeachMode(mode) } },
-                        Modifier.fillMaxWidth(),
-                        primary = mode.id == profile.teachMode,
-                    )
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            Text(stringResource(Res.string.settings_coach_comments_title), style = MaterialTheme.typography.titleMedium)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (frequency in CoachFrequency.entries) {
-                    PaperButton(
-                        stringResource(coachFrequencyLabel(frequency)),
-                        { scope.launch { facade.setCoachFrequency(frequency) } },
-                        Modifier.fillMaxWidth(),
-                        primary = frequency.id == profile.coachFrequency,
-                    )
-                }
-            }
-            Text(
-                stringResource(coachFrequencyDescription(CoachFrequency.byId(profile.coachFrequency))),
-                style = MaterialTheme.typography.bodySmall,
-            )
-            Spacer(Modifier.height(8.dp))
-            PaperButton(
-                stringResource(
-                    when {
-                        !facade.voiceAvailable -> Res.string.match_menu_voice_unavailable
-                        profile.voiceMuted -> Res.string.match_menu_voice_off
-                        else -> Res.string.match_menu_voice_on
-                    },
-                ),
-                { scope.launch { facade.setMuted(!profile.voiceMuted) } },
-                Modifier.fillMaxWidth(),
-                primary = !profile.voiceMuted && facade.voiceAvailable,
-            )
+            VoiceAndCoachSettings(facade, scope)
+            ChessButton(stringResource(Res.string.match_menu_coach_lines, LocalCoach.current.trainerOf), ButtonKind.Secondary, { onDismiss(); onCoachLines() }, Modifier.fillMaxWidth())
         }
-        if (section == 1) {
-            PaperButton(stringResource(Res.string.match_menu_coach_lines, LocalCoach.current.trainerOf), { onDismiss(); onCoachLines() }, Modifier.fillMaxWidth())
-        }
-        PaperButton(stringResource(Res.string.match_menu_lessons), { onDismiss(); onLessons() }, Modifier.fillMaxWidth())
-        PaperButton(stringResource(Res.string.match_menu_close), onDismiss, Modifier.fillMaxWidth())
+        ChessButton(stringResource(Res.string.match_menu_lessons), ButtonKind.Secondary, { onDismiss(); onLessons() }, Modifier.fillMaxWidth())
+        ChessButton(stringResource(Res.string.match_menu_close), ButtonKind.Secondary, onDismiss, Modifier.fillMaxWidth())
     }
+}
+
+/** Secondary menu action; dimmed and inert when [enabled] is false. */
+@Composable
+private fun MenuAction(label: StringResource, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    ChessButton(stringResource(label), ButtonKind.Secondary, { if (enabled) onClick() }, modifier.alpha(if (enabled) 1f else 0.45f))
 }
 
 /** Tabs of the game menu. Board style is not listed: it has no effect until free training uses it (#126). */
@@ -515,3 +476,5 @@ internal fun coachFrequencyDescription(frequency: CoachFrequency): StringResourc
     CoachFrequency.NORMAL -> Res.string.settings_coach_comments_normal_desc
     CoachFrequency.MANY -> Res.string.settings_coach_comments_high_desc
 }
+
+private const val NOTATION_FOCUS_MS = 3500L

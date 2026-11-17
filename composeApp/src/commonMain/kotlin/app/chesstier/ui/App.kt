@@ -25,6 +25,7 @@ import app.chesstier.navigation.BackStack
 import app.chesstier.journey.EloRules
 import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.Roster
+import app.chesstier.game.FreePlayEntry
 import app.chesstier.navigation.Destination
 import app.chesstier.ui.badge.BadgeEarnedScreen
 import app.chesstier.ui.home.HomeHubActions
@@ -123,6 +124,9 @@ fun ChessTierApp(
     PlatformBackHandler(enabled = stack.canGoBack, onBack = goBack)
 
     ChessTierTheme {
+      val animationSpeed by facade.animationSpeed.speed.collectAsState()
+      var homeMenuOpen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+      androidx.compose.runtime.CompositionLocalProvider(LocalSlideMs provides animationSpeed.slideMs) {
       ProvidePlayerBoard(facade.boardPreference) {
       androidx.compose.runtime.CompositionLocalProvider(
         LocalCoach provides CoachCharacters.byId(profile.coachId),
@@ -136,10 +140,9 @@ fun ChessTierApp(
                             Destination.Home -> HomeHubScreen(
                                 facade,
                                 HomeHubActions(
-                                    onMenu = { },
+                                    onMenu = { homeMenuOpen = true },
                                     onOpenLessons = openTutorCard,
-                                    onTrainings = { stack = stack.selectTab(Destination.FreePlay) },
-                                    onFreeMatch = { openingStartFen = null; stack = stack.push(Destination.FreeSetup) },
+                                    onTrainings = { stack = stack.push(Destination.LessonReview) },
                                     onReviewGames = {
                                         if (facade.openReview(recentGames.firstOrNull())) stack = stack.push(Destination.Match())
                                     },
@@ -186,6 +189,7 @@ fun ChessTierApp(
                                     LessonPuzzleScreen(facade, tutor, stop, onBack = goBack)
                                 }
                             }
+                            Destination.LessonReview -> app.chesstier.ui.lessons.LessonReviewScreen(facade, onBack = goBack)
                             Destination.Academy -> {
                                 val rating by facade.profile.collectAsState()
                                 app.chesstier.academy.openings.rememberOpeningsCatalogLoaded(facade.openingsArea)
@@ -208,10 +212,27 @@ fun ChessTierApp(
                                 }
                             }
                             Destination.Collectibles -> app.chesstier.ui.badge.CollectiblesScreen(journey, devMode = facade.devMode.collectAsState().value)
+                            Destination.FreePlay -> {
+                                val gameActive by facade.gameActive.collectAsState()
+                                when (FreePlayEntry.of(gameActive)) {
+                                    FreePlayEntry.Resume -> FreePlayResume(onResume = { stack = stack.push(Destination.Match()) })
+                                    FreePlayEntry.Setup -> FreeSetupRoute(
+                                        boardPreference = facade.boardPreference,
+                                        onBack = null,
+                                        onPickBoard = { stack = stack.push(Destination.BoardPicker) },
+                                        onStart = {
+                                            facade.beginFreeMatch(it)
+                                            stack = stack.push(Destination.Match())
+                                        },
+                                    )
+                                }
+                            }
                             is Destination.Tab -> TabPlaceholder(destination)
                             is Destination.Match -> {
                                 // Every match belongs to a journey floor; its character coaches here.
                                 val floorOpponent = Roster.byId(destination.opponentId.orEmpty()) ?: Roster.forFloor(journey.currentFloor)
+                                // Observed so a board change made on screen restyles the match too (#354).
+                                facade.boardPreference.changes.collectAsState().value
                                 val boardStyle = rememberBoardStyle(facade.boardLookFor(floorOpponent ?: LocalOpponent.current).board())
                                 androidx.compose.runtime.CompositionLocalProvider(
                                     LocalCoach provides momentCoach(coach, floorOpponent),
@@ -374,6 +395,9 @@ fun ChessTierApp(
                 if (stack.showsBottomBar) BottomBar(stack.tab, onSelect = { stack = stack.selectTab(it) })
             }
             app.chesstier.ui.dev.DevOverlay(facade)
+            if (homeMenuOpen) {
+                HomeSettingsMenu(facade, onBoardPicker = { stack = stack.push(Destination.BoardPicker) }, onDismiss = { homeMenuOpen = false })
+            }
             val eloChange by facade.eloChange.collectAsState()
             val celebrating = eloChange
             if (celebrating != null && stack.current !is Destination.Match && stack.current != Destination.BadgeEarned) {
@@ -382,6 +406,7 @@ fun ChessTierApp(
                 }
             }
         }
+      }
       }
       }
     }

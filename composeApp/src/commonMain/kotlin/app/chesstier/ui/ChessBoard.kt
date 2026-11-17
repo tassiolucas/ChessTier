@@ -78,7 +78,6 @@ private data class Slide(val piece: Char, val from: String, val to: String)
 private data class Fade(val piece: Char, val square: String)
 private class Ref<T>(var value: T)
 
-private const val SLIDE_MS = 260
 private const val LIFT_SCALE = 0.42f
 private const val LIFT_UP = 0.62f
 
@@ -103,6 +102,8 @@ fun ChessBoardView(
     arrows: List<app.chesstier.coach.director.BoardArrow> = emptyList(),
     /** Casas a corrigir no Chessnut durante a arrumação (referencial do jogo), marcadas como os LEDs. */
     arrangeMarks: Set<String> = emptySet(),
+    /** Casas apontadas por um toque na notação do texto: piscam em azul, cor que nenhum outro sinal usa. */
+    flashSquares: Set<String> = emptySet(),
 ) {
     val gamePlacement = remember(placement, orientation) {
         placement?.let { if (orientation == BoardOrientation.Rotated) rotatePlacement180(it) else it }
@@ -122,6 +123,7 @@ fun ChessBoardView(
     val lift = remember { Animatable(0f) }
     var returning by remember { mutableStateOf<Pair<Char, String>?>(null) }
     val returnPos = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
+    val slideMs = LocalSlideMs.current
     val slideProgress = remember { Animatable(1f) }
     var slides by remember { mutableStateOf<List<Slide>>(emptyList()) }
     var fades by remember { mutableStateOf<List<Fade>>(emptyList()) }
@@ -129,6 +131,14 @@ fun ChessBoardView(
     val suppressSlide = remember { Ref<Pair<String, String>?>(null) }
     val highlightAlpha = remember { Animatable(0f) }
     val arrowsProgress = remember { Animatable(0f) }
+    val flash = remember { Animatable(0f) }
+    LaunchedEffect(flashSquares) {
+        flash.snapTo(0f)
+        if (flashSquares.isNotEmpty()) repeat(FLASH_PULSES) {
+            flash.animateTo(1f, tween(FLASH_HALF_MS))
+            flash.animateTo(0.35f, tween(FLASH_HALF_MS))
+        }
+    }
     LaunchedEffect(arrows) {
         arrowsProgress.snapTo(0f)
         if (arrows.isNotEmpty()) arrowsProgress.animateTo(1f, tween(450))
@@ -155,7 +165,7 @@ fun ChessBoardView(
         slides = toAnimate
         fades = captured
         slideProgress.snapTo(0f)
-        slideProgress.animateTo(1f, tween(SLIDE_MS, easing = FastOutSlowInEasing))
+        slideProgress.animateTo(1f, tween(slideMs, easing = FastOutSlowInEasing))
         slides = emptyList()
         fades = emptyList()
     }
@@ -326,6 +336,17 @@ fun ChessBoardView(
                 val a = highlightAlpha.value
                 tint(h.from, color.copy(alpha = color.alpha * a))
                 tint(h.to, color.copy(alpha = color.alpha * a))
+            }
+            for (sq in flashSquares) {
+                tint(sq, BoardFeedback.NotationSquare.copy(alpha = 0.7f * flash.value))
+                val (c, r) = screenOf(sq, flip)
+                val inset = cell * 0.05f
+                drawRect(
+                    BoardFeedback.NotationSquare.copy(alpha = flash.value),
+                    Offset(c * cell + inset, r * cell + inset),
+                    Size(cell - 2 * inset, cell - 2 * inset),
+                    style = Stroke(width = cell * 0.08f),
+                )
             }
             for (sq in arrangeMarks) {
                 tint(sq, theme.awaiting)
@@ -522,6 +543,8 @@ private fun screenOf(square: String, flip: Boolean): Pair<Int, Int> {
     return if (flip) (7 - file) to (rank - 1) else file to (8 - rank)
 }
 
+private const val FLASH_PULSES = 3
+private const val FLASH_HALF_MS = 280
 private val THREAT_ARROW = Color(0xD9B23A2E)
 private val IDEA_ARROW = Color(0x996B5B45)
 private val PLAYED_ARROW = Color(0xD9D98E1F)
