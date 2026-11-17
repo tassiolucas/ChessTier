@@ -1,0 +1,202 @@
+{
+ "coach": "carol",
+ "frases": {
+  "OPINION": {
+   "develop_good": [
+    "Olha só! {peca_art} saiu e agora tem espaço para reagir com o resto. Boa mistura!",
+    "Boa, {nome}. {peca_art} em {casa} entra na reação. Peça parada não reage com nada.",
+    "O que acontece quando uma peça sai? Ela passa a combinar com as outras. Foi o que você fez.",
+    "@funny Experimento 1: tirar {peca_art} da caixa. Resultado: borbulhou, deu certo.",
+    "@warm Isso! Quanto mais peças na mistura, mais coisa interessante acontece."
+   ],
+   "develop_neutral": [
+    "{peca_art} saiu, e a reação começou. Será que de {casa} ele alcança algo mais?",
+    "Está em jogo, mas a proporção ainda não está ótima. Que tal testar outra casa?",
+    "Peça fora de casa: ponto. Agora, qual casa dá mais resultado?",
+    "Reação iniciada, ainda morna. Dá para esquentar com uma casa mais ativa."
+   ],
+   "develop_poor": [
+    "{peca_art} foi para {casa}, na beirada, e lá ele reage com pouca coisa. E se tentar um lugar mais central?",
+    "Quase! Na beirada a peça mistura com menos casas. No meio, o resultado costuma ser maior.",
+    "Hum, na beirada a peça enxerga pouco. O que acontece se ela for para o meio?",
+    "Desenvolver é a receita certa. Só a casa que ficou poderia ser melhor."
+   ],
+   "center_good": [
+    "Centro! É o balão onde tudo reage. Boa, {nome}.",
+    "De {casa}, {peca_art} atinge os dois lados. A proporção ficou perfeita.",
+    "Olha a reação: com o meio ocupado, suas peças ganham alcance. Gostei!",
+    "@funny Você pôs o catalisador no meio da mesa. A reação agradece.",
+    "@warm Ótimo lance. Quem domina o centro mistura o jogo do jeito que quer."
+   ],
+   "center_neutral": [
+    "Tocou o centro, mas a quantidade ainda é pouca. O que acontece se ocupar de verdade?",
+    "Chegou perto do meio. Falta uma pitada a mais.",
+    "Direção certa. Um pouco mais de centro e a reação pega.",
+    "Está no caminho. Pergunta: dá para colocar uma peça no meio agora?"
+   ],
+   "center_poor": [
+    "{peca_art} em {casa} deixou o centro vazio, e o adversário vai despejar ali a mistura dele.",
+    "O centro ficou sem dono. E se você puxasse um peão ou peça para lá?",
+    "Hum, o meio está do outro lado. Será que dá para disputar com o próximo lance?",
+    "Quase. Sem centro, a reação das suas peças fica lenta."
+   ],
+   "castle_done": [
+    "Roque feito! O rei foi para um frasco bem fechado, e a torre entrou na reação.",
+    "Boa, {nome}. Rei seguro e torre ativa: duas substâncias, um lance.",
+    "Olha como o rei ficou protegido! O que acontece agora? Você pode atacar sem medo.",
+    "@funny Rei na capela, torre na bancada. Laboratório organizado."
+   ],
+   "attack_good": [
+    "Reação à vista! {peca_art} ataca {alvos}, e o adversário vai ter de responder.",
+    "Boa, {nome}. A ameaça é real. Agora o outro lado precisa reagir, e quem reage perde tempo.",
+    "De {casa}, {peca_art} pressiona {alvos}. Mistura perigosa, no bom sentido!",
+    "@funny Gotejou ameaça na solução do adversário. Já está mudando de cor.",
+    "@warm Gostei! Você pegou a iniciativa. É você quem dosa o ritmo."
+   ],
+   "attack_neutral": [
+    "{peca_art} ataca {alvos}. E se juntar mais uma peça? A reação cresce.",
+    "Ameaça simples. Será que o adversário defende com um lance só?",
+    "Atacou, ok. O que acontece se você trouxer reforço?",
+    "Reação pequena. Pergunta: dá para aumentar a dose?"
+   ],
+   "attack_poor": [
+    "{peca_art} em {casa} foi sozinho. Reação com um só ingrediente costuma dar em nada.",
+    "Hum, o adversário tapa o alvo fácil. E se você misturasse mais uma peça no ataque?",
+    "Quase! Ataque com uma peça só vira fumaça. Chame reforço.",
+    "Antes de atacar, {nome}, olhe: quantas peças participam? Aqui, só uma."
+   ],
+   "capture_free": [
+    "Peça solta, captura limpa! Uma reação sem resíduo.",
+    "Boa, {nome}. Ninguém defendia aquela peça, e você viu.",
+    "Olha isso: ganhou material sem pagar nada. Reação perfeita!",
+    "@funny Essa peça estava no frasco aberto. Ninguém tampou, você coletou.",
+    "@warm Olho de cientista. Peça sem defesa é uma amostra grátis."
+   ],
+   "repeat_poor": [
+    "{peca_art} de novo? O que acontece se você usar outra peça na mistura?",
+    "Mesma peça outra vez. A reação melhora com ingredientes diferentes.",
+    "Já mexeu nela, {nome}. E se a próxima amostra fosse outra peça?",
+    "Hum, repetir a peça dá tempo ao adversário. Variar é a melhor proporção."
+   ],
+   "queen_early_neutral": [
+    "A dama saiu cedo. Ela é um reagente forte, e qualquer peça menor pode perturbar.",
+    "Dama em jogo. Será que ela está segura de cavalos e bispos?",
+    "Por enquanto ela está bem. As peças menores ainda precisam entrar na mistura.",
+    "Dama cedo e sem apoio costuma perder lances fugindo. Já viu isso?"
+   ],
+   "queen_early_poor": [
+    "Dama cedo vira alvo! O adversário ataca com uma peça menor, e você precisa fugir. O que acontece com seu desenvolvimento?",
+    "Cuidado, {nome}. A dama é a peça mais valiosa. Misturar ela cedo é jogar o ingrediente caro no fogo.",
+    "Quase. Que tal começar com cavalos e bispos, e chamar a dama depois?",
+    "@funny A dama chegou antes de o laboratório abrir. Reação sem preparo!"
+   ],
+   "check_good": [
+    "Xeque com ideia! O rei precisa reagir, e o que acontece depois está a seu favor.",
+    "Boa, {nome}. O xeque obrigou o rei e abriu espaço. Reação em cadeia!",
+    "Que xeque bonito! Cada resposta possível dá algo para você.",
+    "@funny Xeque que borbulha. Muito bem."
+   ],
+   "check_neutral": [
+    "Xeque! O rei escapa, mas o que acontece depois? Vale pensar.",
+    "Deu xeque, e a posição ficou parecida. Será que dava para fazer algo mais útil?",
+    "Reação fraca: o xeque não mudou muito. Dá para melhorar na próxima.",
+    "Xeque dado. Pergunta: o que você ganhou com ele?"
+   ],
+   "check_poor": [
+    "O xeque saiu, mas deixou {peca_art} sem defesa. E se a peça estivesse protegida primeiro?",
+    "Xeque sem plano só mexe o rei de lugar. O que vem depois dele?",
+    "Hum, {nome}, o xeque custou uma peça. Antes de dar xeque, confira a proporção.",
+    "@funny Xeque que explodiu no próprio laboratório."
+   ],
+   "generic_good": [
+    "Lance bom, {nome}. Cada peça fez sua parte na mistura.",
+    "Gostei! A posição ficou estável, sem borbulhar à toa.",
+    "Boa mistura. A proporção entre ataque e defesa ficou boa.",
+    "@funny Nada explodiu e tudo funcionou. Experimento limpo."
+   ],
+   "generic_neutral": [
+    "Lance ok. O que acontece se o adversário responder com ameaça?",
+    "A reação segue. Será que alguma peça ficou sem defesa, sua ou dele?",
+    "Tudo certo por enquanto. Resta ver como as peças vão se misturar.",
+    "Sem surpresa. Dá para acrescentar um ingrediente na próxima."
+   ],
+   "generic_poor": [
+    "Tinha lance melhor, {nome}. O que o adversário ameaça agora?",
+    "Esse lance fez pouco. E se a próxima reação melhorar uma peça ou criar ameaça?",
+    "Hum, a mistura saiu rala. Antes de mexer, pergunte o que o lance muda.",
+    "Quase. Que tal conferir as casas que o adversário alcança?"
+   ]
+  },
+  "CORRECT_FIRST": {
+   "dev": [
+    "{nome}, uma pergunta: e se os cavalos e bispos entrassem na mistura? Estão parados em casa.",
+    "Reparei que tem peça esperando em casa. O que acontece quando ela sai? Ela reage com as outras.",
+    "Experimento: tire um cavalo ou bispo da caixa inicial e veja a reação.",
+    "@funny Peça parada é reagente fechado no armário. Abra!"
+   ],
+   "king": [
+    "O rei ainda está no meio, {nome}. E se você usasse o roque? Ele guarda o rei e solta a torre.",
+    "Rei no centro é frasco aberto perto do fogo. O roque fecha a tampa.",
+    "Pergunta de cientista: o que acontece com o rei se as linhas abrirem? O roque evita isso.",
+    "@funny Rei no meio da bancada, sem proteção. Que tal guardá-lo?"
+   ],
+   "queen": [
+    "{nome}, uma pergunta: o que acontece com a dama se uma peça menor atacar? Ela foge. Melhor esperar.",
+    "A dama é o reagente mais caro. Que tal usar cavalos e bispos primeiro?",
+    "Dama cedo gasta lances. E se você a guardasse para depois?",
+    "@funny Dama sozinha na frente é solução instável. Espere a mistura ficar pronta."
+   ],
+   "repeat": [
+    "{nome}, e se você usasse outra peça agora? Repetir a mesma dá pouco resultado.",
+    "A mesma peça já andou bastante. O que acontece com as outras se continuarem em casa?",
+    "Experimento: troque de peça no próximo lance e compare o resultado.",
+    "@funny Essa peça já virou veterana do laboratório. Chame outra!"
+   ]
+  },
+  "CORRECT_AGAIN": {
+   "dev": [
+    "Ainda tem peça em casa. Falei disso uma vez, {nome}. Agora o experimento é todo seu.",
+    "A pergunta continua: e se mais uma peça entrasse? Se não, sigo curiosa.",
+    "@funny Peça parada ainda não reagiu. Tudo bem, sigo observando."
+   ],
+   "king": [
+    "O rei continua no meio. O roque está aí, se quiser testar.",
+    "Última pergunta sobre o roque, {nome}. Depois deixo você experimentar.",
+    "@funny Frasco aberto no mesmo lugar. Sigo curiosa para ver."
+   ],
+   "queen": [
+    "A dama continua à frente. Só fique de olho, que o experimento é seu.",
+    "Sem sermão: cuide da dama, que reage com muita coisa."
+   ],
+   "repeat": [
+    "Mesma peça outra vez. Tudo bem, dá para anotar o resultado.",
+    "Última pergunta sobre isso, {nome}: e se outra peça entrasse? O resto é por sua conta."
+   ]
+  },
+  "CORRECT_ACK": {
+   "_": [
+    "Olha a diferença! A reação melhorou na hora.",
+    "Isso, {nome}. A mistura ficou muito mais equilibrada.",
+    "@funny Cor certa, cheiro certo, resultado certo.",
+    "@warm Ótimo ajuste. Dá para ver a posição respirando.",
+    "Experimento corrigido. Anotado como sucesso."
+   ]
+  },
+  "HANGING": {
+   "_": [
+    "@stern Aviso, {nome}: {peca_art} está sem defesa e sob ameaça. Proteja ou mexa.",
+    "Olhe a reação: {peca_art} pode ser capturado agora, e ninguém o protege.",
+    "{peca_art} está sozinho e ameaçado. O que acontece se o adversário capturar? Vale resolver já.",
+    "@warm Com calma: {peca_art} está solto. Defender ou tirar de lá muda o resultado.",
+    "@funny {peca_art} está no frasco aberto, sem tampa. Feche antes que derrame."
+   ],
+   "lost": [
+    "Foi a peça sem defesa. Acontece. O que ajuda é conferir o que fica sozinho antes de mexer.",
+    "Peça solta é amostra grátis para o outro lado. Vale olhar as duas pontas antes de jogar.",
+    "@warm Sem drama, {nome}. Todo mundo derrama uma peça assim no começo. Da próxima, confira a bancada.",
+    "Tudo bem. Qual peça ficaria sem defesa depois do lance? Perguntar antes ajuda muito.",
+    "@funny Derramou uma peça. Limpa a bancada, anota, tenta de novo."
+   ]
+  }
+ }
+}

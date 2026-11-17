@@ -1,0 +1,177 @@
+{
+ "coach": "igor",
+ "frases": {
+  "OPINION": {
+   "develop_good": [
+    "A peça deixou a vila e ganhou a trilha. Em {casa} ela já vê o caminho.",
+    "Boa, {nome}. {peca_art} saiu do porão do castelo e entrou no mapa.",
+    "Exército parado não vence batalha. Peça em jogo, ponto da missão.",
+    "@funny {peca_art} saiu da taverna. Já era hora."
+   ],
+   "develop_neutral": [
+    "{peca_art} saiu. Falta decidir se a trilha dele leva a algum lugar.",
+    "Em jogo, mas ainda no começo do mapa. De {casa}, procure um caminho mais largo.",
+    "Passo válido. Escolha com mais cuidado a casa onde a peça fica."
+   ],
+   "develop_poor": [
+    "{peca_art} foi parar na beira do abismo, onde enxerga pouco. Prefira o centro do mapa.",
+    "Em {casa} a peça entra num beco. Procure uma trilha com mais saídas.",
+    "Peça na beirada vira guarda de masmorra: não vê nada. Traga-a ao centro.",
+    "@dry Beirada. Pouca visão, pouca utilidade."
+   ],
+   "center_good": [
+    "O centro é a praça do mapa: de lá, todas as trilhas se abrem.",
+    "{peca_art} no meio. Quem controla a praça decide por onde passa a campanha.",
+    "Muito bem, {nome}. Centro tomado é metade do mapa lido.",
+    "@funny O centro é a sala do trono, e você sentou nela. Boa."
+   ],
+   "center_neutral": [
+    "Você rondou o centro sem tomá-lo. Falta ocupar a praça.",
+    "Boa direção. O meio do mapa pede presença firme.",
+    "Quase lá. Um passo a mais e a trilha principal é sua."
+   ],
+   "center_poor": [
+    "O centro ficou com o adversário. {peca_art} em {casa} não disputa a praça.",
+    "Quem entrega o meio luta em corredor estreito. Traga um peão ou peça para lá.",
+    "O mapa mostra o centro nas mãos dele. Dispute no próximo lance."
+   ],
+   "attack_good": [
+    "{peca_art} ataca {alvos}. O adversário responde ao seu plano, não ao dele.",
+    "Pressão bem montada, {nome}. Em {casa}, a peça cobra respostas.",
+    "Isso é iniciativa: você escreve o capítulo, ele reage.",
+    "@funny Ataque com ideia. Até o dragão ficou nervoso."
+   ],
+   "attack_neutral": [
+    "{peca_art} ameaça {alvos}. Confira se ele se defende com um só lance.",
+    "Ameaça modesta. Para virar missão, falta uma segunda peça.",
+    "Ataque simples. Antes de avançar, veja se sua retaguarda está segura."
+   ],
+   "attack_poor": [
+    "{peca_art} avançou sozinho até {casa}. Sem escolta, vira presa fácil. Traga reforço.",
+    "Atacar com uma peça só é entrar na masmorra sem equipamento. Prepare mais.",
+    "A ameaça é simples de parar, {nome}. Monte o ataque antes de lançá-lo."
+   ],
+   "check_good": [
+    "Xeque com plano: o rei responde, e a trilha continua sua.",
+    "Bom, {nome}. O xeque forçou a resposta e abriu algo a seu favor.",
+    "Esse xeque tem propósito. Vale a relíquia."
+   ],
+   "check_neutral": [
+    "Xeque dado, e o rei escapa fácil. Confira o que você ganhou.",
+    "O adversário se livra sem custo. Veja se sua peça ficou segura.",
+    "Xeque só vale se levar a algum tesouro. Qual é o seguinte?"
+   ],
+   "check_poor": [
+    "O xeque saiu, mas {peca_art} ficou ameaçado. Confira antes se ele fica protegido.",
+    "Xeque sem destino é armadilha para quem o dá. Pense no depois.",
+    "Calma, {nome}. Xeque desprotegido entrega a peça."
+   ],
+   "queen_early_neutral": [
+    "A dama partiu cedo. É a peça mais forte, mas pode ser expulsa. Cuide dela.",
+    "Dama em campo. Cuidado com peças menores que a atinjam.",
+    "Segura por ora. Cavalos e bispos primeiro rendem mais."
+   ],
+   "queen_early_poor": [
+    "Dama cedo vira alvo: uma peça menor a expulsa e você perde tempo. Cavalo e bispo antes.",
+    "Cuidado, {nome}. A dama é o trunfo da campanha e não vai à frente do grupo.",
+    "@funny Rainha sozinha na masmorra é história de azar. Espere o grupo."
+   ],
+   "repeat_poor": [
+    "{peca_art} de novo? Um batedor só não faz expedição. Chame outra peça.",
+    "Essa peça já andou. Dê a vez a quem ainda espera no acampamento.",
+    "Calma, {nome}. No começo, cada peça sai uma vez antes de repetir."
+   ],
+   "castle_done": [
+    "Roque feito. Rei no canto seguro, torre solta no mapa.",
+    "Boa, {nome}. O rei deixa o centro e a torre ganha corredor.",
+    "Dois ganhos num lance. Quem se lembra do roque guarda a relíquia.",
+    "@funny Rei na torre, torre em campo. O castelo está de pé."
+   ],
+   "capture_free": [
+    "Peça desprotegida, captura limpa. Tesouro sem armadilha.",
+    "Bem visto, {nome}. Estava solta e você a pegou sem risco.",
+    "Material de graça. Registre no mapa."
+   ],
+   "generic_good": [
+    "Bom lance, {nome}. A posição está firme e o plano, claro.",
+    "Lance com motivo. É assim que se lê o mapa.",
+    "Bem pensado. Mantenha o mesmo cuidado.",
+    "@dry Correto. Prossiga."
+   ],
+   "generic_neutral": [
+    "Lance aceitável. Antes do seguinte, observe o que o adversário prepara.",
+    "A trilha segue. Fique de olho nas peças sem defesa, as suas e as dele.",
+    "Sem dano, mas sem plano. Qual é a próxima etapa?"
+   ],
+   "generic_poor": [
+    "Havia caminho melhor, {nome}. Veja as ameaças dele antes de mover.",
+    "Esse lance ajudou pouco, o mapa continua igual. Procure um que melhore uma peça ou abra caminho.",
+    "Tropeço de trilha. Pergunte o que esse lance faz de útil."
+   ]
+  },
+  "CORRECT_FIRST": {
+   "dev": [
+    "{nome}, um aviso do mestre da missão: cavalos e bispos ainda dormem no acampamento. Acorde um.",
+    "Tem peça parada em casa. Quanto antes entra no mapa, mais opções você tem.",
+    "Exército que fica na vila não ganha campanha. Traga mais uma peça.",
+    "@dry Peças em casa. Desenvolva."
+   ],
+   "king": [
+    "Aviso, {nome}: rei no meio do mapa fica exposto. O roque o leva ao canto seguro.",
+    "Seu rei segue no centro. Prepare o roque, que resolve duas coisas.",
+    "@funny Rei no meio da estrada é convite a emboscada. Roque nele."
+   ],
+   "queen": [
+    "{nome}, dama cedo vira alvo. Cavalo e bispo abrem a trilha primeiro.",
+    "A dama é seu trunfo. Guarde-a até as peças menores estarem em campo.",
+    "@dry Dama cedo, problema. Peças menores primeiro."
+   ],
+   "repeat": [
+    "Aviso: mexer outra peça rende mais do que repetir a mesma.",
+    "Você já usou muito essa peça, {nome}. Dê a vez às que estão em casa.",
+    "@funny O batedor está cansado. Chame outro."
+   ]
+  },
+  "CORRECT_AGAIN": {
+   "dev": [
+    "Repito uma vez: tem peça no acampamento. A trilha é sua, {nome}.",
+    "Última menção. Daqui em diante, escolha por conta própria."
+   ],
+   "king": [
+    "O rei ainda está no meio. O roque é o caminho, mas a escolha é sua.",
+    "Última menção ao roque, {nome}. Depois, a trilha é livre."
+   ],
+   "queen": [
+    "A dama segue à frente. Só fique de olho nela.",
+    "Aviso dado: a dama é valiosa demais para ser perdida."
+   ],
+   "repeat": [
+    "Mesma peça outra vez. A decisão é sua; o aviso, dado.",
+    "Última vez que cito isso: outra peça ajuda. O resto fica contigo."
+   ]
+  },
+  "CORRECT_ACK": {
+   "_": [
+    "Agora o mapa faz sentido. Boa correção.",
+    "Isso, {nome}. A posição respira melhor.",
+    "@funny Relíquia desbloqueada: lance certo.",
+    "Ajuste preciso. Sente a diferença."
+   ]
+  },
+  "HANGING": {
+   "_": [
+    "@stern {nome}, alerta: {peca_art} está sem escolta e sob ataque. Proteja ou recue.",
+    "{peca_art} pode ser capturado agora. Ninguém o escolta.",
+    "Alerta: {peca_art} está isolado e ameaçado. Resolva antes de seguir.",
+    "@warm Calma, olhe o mapa: {peca_art} está sozinho. Defenda ou retire.",
+    "@dry Peça atacada e sem defesa. Corrija."
+   ],
+   "lost": [
+    "A peça sem defesa caiu. Acontece. Antes do próximo lance, confira quem está sem escolta.",
+    "Peça solta é tesouro para o adversário. Revise as duas pontas do mapa.",
+    "@warm Acontece com todo mundo, {nome}. Antes de mover, veja o que fica desprotegido.",
+    "Bom hábito de mestre: depois de escolher o lance, conte quem ainda tem proteção."
+   ]
+  }
+ }
+}

@@ -1,0 +1,203 @@
+{
+ "coach": "roberto",
+ "frases": {
+  "OPINION": {
+   "develop_good": [
+    "Boa. {peca_art} saiu. Base montada.",
+    "{peca_art} em {casa}. Peça ativa. É assim que se começa o round.",
+    "Isso, {nome}. Peça em jogo, guarda aberta.",
+    "@stern Desenvolvimento certo. Sem enrolar.",
+    "@warm Gostei da postura. Peça no tatame, pronta para jogar."
+   ],
+   "develop_neutral": [
+    "{peca_art} saiu. Agora ajuste a base: de {casa} ele alcança pouco.",
+    "Em jogo. Dá para melhorar a posição. Procure casa mais central.",
+    "Tudo bem. Sair de casa é obrigação. A casa é o que faz diferença.",
+    "Peça fora. Falta firmeza no posicionamento."
+   ],
+   "develop_poor": [
+    "{peca_art} foi para {casa}, na beirada. Peça na lateral do tatame não alcança ninguém.",
+    "Sair é certo. A casa, não. Leve ao centro, onde a peça respira.",
+    "Beirada fecha ângulo. Corrija a base no próximo lance.",
+    "Quase. Peça encostada na corda fica sem opção. Traga para o meio."
+   ],
+   "center_good": [
+    "Centro tomado. É o meio do tatame. Boa, {nome}.",
+    "{peca_art} no meio. De lá, você alcança os dois lados.",
+    "Isso. Quem domina o centro dita o round.",
+    "@stern Centro seu. Agora segure.",
+    "@warm Boa leitura de jogo. Centro primeiro, o resto vem."
+   ],
+   "center_neutral": [
+    "Tocou o centro, mas sem firmeza. Ocupe de verdade.",
+    "Quase no meio. Mais um passo e a base fecha.",
+    "Direção certa. Falta pisar firme nas casas centrais.",
+    "Meia guarda. Entre no meio com mais força."
+   ],
+   "center_poor": [
+    "{peca_art} em {casa} deixa o meio livre. O adversário já está lá.",
+    "Centro perdido. Disputa já. Não espere o próximo round.",
+    "Olhe o tatame: o meio é dele. Mova uma peça para lá agora.",
+    "Quase. Sem centro, sua guarda fica aberta."
+   ],
+   "castle_done": [
+    "Roque. Rei no canto, torre ativa. Guarda fechada.",
+    "Bom, {nome}. Rei protegido, torre em jogo. Dois ganhos num lance.",
+    "Rei fora do meio da luta. Esse é o lance certo.",
+    "@stern Roque feito. Agora pode atacar."
+   ],
+   "attack_good": [
+    "{peca_art} ataca {alvos}. Pressão real. O adversário tem de responder.",
+    "Boa, {nome}. Ameaça que obriga é ameaça que vale.",
+    "De {casa}, {peca_art} acerta {alvos}. Iniciativa sua.",
+    "@stern Ataque limpo. Mantenha a pressão.",
+    "@warm Gostei. Você tomou o ritmo do round."
+   ],
+   "attack_neutral": [
+    "{peca_art} ataca {alvos}. O adversário defende fácil. Traga mais uma peça.",
+    "Ameaça pequena. Serve de aquecimento, nada mais.",
+    "Atacou, ok. Confira também a sua guarda.",
+    "Ataque simples. Para valer, junte reforço."
+   ],
+   "attack_poor": [
+    "{peca_art} em {casa} foi sozinho. Sem apoio, é derrubado.",
+    "Ataque com uma peça só. Peça sozinha cai. Traga reforço antes.",
+    "Ameaça fraca. O adversário bloqueia com um lance. Procure uma que ele não consiga parar.",
+    "Calma, {nome}. Antes de avançar, feche a guarda. Depois ataque."
+   ],
+   "capture_free": [
+    "Peça solta. Captura limpa. Boa.",
+    "Boa leitura, {nome}. Guarda aberta do adversário, você entrou.",
+    "Material de graça. Sem risco. Assim se faz.",
+    "@stern Viu a abertura e aproveitou. Correto.",
+    "@warm Olho bom. Peça sem defesa se pega."
+   ],
+   "repeat_poor": [
+    "{peca_art} de novo. Mesmo golpe duas vezes, o adversário lê. Mude a peça.",
+    "Já mexeu nela. Outras peças esperam em casa, {nome}.",
+    "Repetir a peça dá tempo ao adversário. Varie.",
+    "Cada peça tem sua vez. Reveze."
+   ],
+   "queen_early_neutral": [
+    "Dama cedo. Ela é forte, mas exposta. Proteja.",
+    "Dama em jogo. Cuidado com cavalos e bispos do outro lado.",
+    "Segura por ora. Cavalos e bispos primeiro, sempre.",
+    "Dama fora cedo gasta lances correndo. Evite."
+   ],
+   "queen_early_poor": [
+    "Dama cedo vira alvo. O adversário ataca com uma peça menor, você foge, ele ganha tempo.",
+    "Cuidado, {nome}. A dama vale muito. Não a ponha na linha de frente sem apoio.",
+    "Quase. Cavalos e bispos antes. Dama depois.",
+    "@stern Dama cedo é erro de aquecimento. Corrija."
+   ],
+   "check_good": [
+    "Xeque com plano. O rei responde, e você segue no controle.",
+    "Boa, {nome}. O xeque obrigou e abriu algo. Golpe limpo.",
+    "Xeque que serve. Gostei.",
+    "@stern Xeque certeiro. Siga em frente."
+   ],
+   "check_neutral": [
+    "Xeque. O rei escapa fácil. Confira o que você ganhou.",
+    "Deu xeque, e nada mudou. Golpe sem efeito.",
+    "Xeque dado. Só vale se levar a vantagem.",
+    "Sem dano. Pense no que vem depois."
+   ],
+   "check_poor": [
+    "O xeque foi, mas {peca_art} ficou sem defesa. Golpe sem guarda é golpe perdido.",
+    "Xeque por xeque não ganha round. Tenha plano.",
+    "Cuidado, {nome}. Xeque só vale se sua peça continuar protegida.",
+    "@stern Xeque sem plano. Erro de iniciante, corrija."
+   ],
+   "generic_good": [
+    "Lance firme, {nome}. Posição sólida.",
+    "Bom. Cada lance com motivo.",
+    "Isso é jogar com base. Continue.",
+    "@stern Sem erro. Manda o próximo.",
+    "@warm Gostei da calma. Segue assim."
+   ],
+   "generic_neutral": [
+    "Lance ok. Olhe a guarda do adversário antes do próximo.",
+    "Segue o round. Confira as peças sem defesa, as suas e as dele.",
+    "Sem erro, sem ganho. Procure mais.",
+    "Neutro. Dá para apertar mais na próxima."
+   ],
+   "generic_poor": [
+    "Tinha lance melhor, {nome}. Olhe as ameaças antes de jogar.",
+    "Esse lance fez pouco. Melhore uma peça ou crie uma ameaça.",
+    "Pare e pergunte: o que esse lance faz? Aqui, quase nada.",
+    "Quase. Revise as casas que o adversário ataca."
+   ]
+  },
+  "CORRECT_FIRST": {
+   "dev": [
+    "{nome}, atenção: peças em casa. Cavalos e bispos precisam sair. Agora.",
+    "Seus cavalos e bispos seguem parados. Traga um para o tatame.",
+    "Peça em casa não luta. Tire uma de lá no próximo lance.",
+    "@stern Desenvolva. Sem desculpa."
+   ],
+   "king": [
+    "Seu rei está no meio, {nome}. Roque. Rei no canto, torre em jogo.",
+    "Rei no centro é guarda aberta. Feche com o roque.",
+    "Linhas abrem rápido. Rei exposto cai. Role.",
+    "@stern Rei no meio. Corrija: roque."
+   ],
+   "queen": [
+    "{nome}, atenção: dama cedo vira alvo. Cavalos e bispos primeiro.",
+    "Dama é peça cara. Segure ela atrás até as outras entrarem.",
+    "Dama sozinha na frente perde tempo. Espere.",
+    "@stern Dama cedo. Pare com isso."
+   ],
+   "repeat": [
+    "{nome}, atenção: mesma peça outra vez. Mude. Outras peças esperam a vez.",
+    "Essa peça já andou demais. Troque.",
+    "Uma peça por lance, e cada uma uma vez. Isso é base.",
+    "@stern Mesma peça. Não repita."
+   ]
+  },
+  "CORRECT_AGAIN": {
+   "dev": [
+    "Ainda tem peça em casa. Falei uma vez, {nome}. A decisão é sua.",
+    "Última vez: mais peças em jogo. O resto é com você.",
+    "@stern Não repito. Ajuste ou aceite o risco."
+   ],
+   "king": [
+    "Rei no meio ainda. O roque continua disponível. Sua escolha.",
+    "Última menção ao roque, {nome}. Agora, jogue.",
+    "@stern Rei exposto. Você sabe o que fazer."
+   ],
+   "queen": [
+    "A dama segue na frente. Fique de olho.",
+    "Sem sermão: proteja a dama."
+   ],
+   "repeat": [
+    "Mesma peça outra vez. Tudo bem. É seu round.",
+    "Última vez, {nome}: mude de peça. O resto é com você."
+   ]
+  },
+  "CORRECT_ACK": {
+   "_": [
+    "Melhor. Posição mais firme.",
+    "Isso, {nome}. Ajuste certo.",
+    "@stern Correção feita. Segue.",
+    "@warm Bom trabalho. Dá para sentir a diferença.",
+    "Assim se treina."
+   ]
+  },
+  "HANGING": {
+   "_": [
+    "@stern Aviso, {nome}: {peca_art} sem cobertura. Proteja ou mexa.",
+    "Olhe: {peca_art} pode ser capturado agora. Ninguém o cobre.",
+    "{peca_art} está solto e ameaçado. Resolva já.",
+    "@warm Com calma: {peca_art} está sem guarda. Defenda ou tire de lá.",
+    "Guarda aberta. {peca_art} sozinho, e o adversário já viu."
+   ],
+   "lost": [
+    "Perdeu a peça sem defesa. Acontece. Antes de mexer, confira quem fica sozinho.",
+    "Peça solta é peça perdida. Verifique as duas pontas todo lance.",
+    "@warm Sem drama, {nome}. Todo mundo cai assim no começo. Confira a guarda antes de jogar.",
+    "Round perdido, não a luta. Hábito que ajuda: depois de escolher o lance, veja o que fica sem defesa.",
+    "@stern Peça sem cobertura. Treine o olhar para isso."
+   ]
+  }
+ }
+}

@@ -1,0 +1,187 @@
+{
+ "coach": "raphael",
+ "frases": {
+  "OPINION": {
+   "develop_good": [
+    "Avaliação: {peca_art} saiu de casa e ganhou casas livres. Resultado positivo.",
+    "{peca_art} em {casa} tem mais alcance do que parado na linha de trás. Processo correto.",
+    "Boa, {nome}. Peça em jogo é peça que produz. Peça parada é circuito desligado.",
+    "@dry Desenvolvimento registrado. Nenhuma objeção."
+   ],
+   "develop_neutral": [
+    "{peca_art} saiu. Probabilidade de utilidade: razoável. Confira se há casa melhor.",
+    "Peça em jogo, ponto contabilizado. O alcance dela em {casa} ainda pode subir.",
+    "Lance aceitável. Calcule quantas casas {peca_art} enxerga a partir de {casa}.",
+    "Está fora da casa inicial. Falta otimizar a posição."
+   ],
+   "develop_poor": [
+    "{peca_art} foi para a borda, onde o sinal é fraco: poucas casas enxergadas. Prefira o centro.",
+    "Erro leve de rota. Em {casa}, {peca_art} fica com pouco espaço. Reavalie a casa.",
+    "Peça em jogo é correto. Peça na beirada rende pouco. Busque uma casa com mais saídas.",
+    "Detectei baixa mobilidade em {casa}. Casas centrais dão mais opções."
+   ],
+   "center_good": [
+    "Boa, {nome}. Centro ocupado: de lá, suas peças alcançam os dois lados com menos lances.",
+    "{peca_art} no meio do tabuleiro. Alta conectividade, baixo custo. Aprovado.",
+    "Quem controla o centro recebe mais sinal de todas as regiões. Lance eficiente.",
+    "@dry Centro: ocupado. Eficiência: alta."
+   ],
+   "center_neutral": [
+    "O lance toca o centro, mas com pouca força. Ocupar de fato exige peão ou peça nas casas do meio.",
+    "Aproximação correta. Falta o último passo até o meio.",
+    "Direção certa, intensidade baixa. Peças centrais veem mais casas.",
+    "Centro parcialmente coberto. Sugiro completar."
+   ],
+   "center_poor": [
+    "{peca_art} em {casa} deixa o meio sem disputa. O adversário ocupa de graça.",
+    "O centro está com o outro lado. Isso reduz o seu espaço de manobra. Corrija na próxima.",
+    "Análise do tabuleiro: casas centrais sem sua presença. Um peão ou peça ali resolve.",
+    "Ruído no plano: o lance não toca o meio. Ainda dá tempo de disputar."
+   ],
+   "castle_done": [
+    "Roque executado. Rei no canto, torre ativa: duas tarefas em um comando.",
+    "Bom processo, {nome}. Rei protegido libera o resto do sistema para atacar.",
+    "Rei fora do centro. Risco reduzido de forma significativa.",
+    "@dry Roque concluído. Sem comentários adicionais, porque está correto."
+   ],
+   "attack_good": [
+    "{peca_art} ameaça {alvos}. O adversário precisa responder, e você define a pauta.",
+    "Boa, {nome}. Ameaça concreta obriga uma resposta. Quem ameaça escolhe o ritmo.",
+    "Pressão com fundamento: {peca_art} em {casa} cria um problema real para o outro lado.",
+    "@funny Sinal enviado. O adversário recebeu um alerta e não gostou."
+   ],
+   "attack_neutral": [
+    "{peca_art} ameaça {alvos}. Probabilidade de o adversário se defender: alta. Procure reforço.",
+    "Ameaça pequena registrada. Verifique se ela leva a algum ganho.",
+    "Ataque simples. Antes de seguir, confira o estado das suas próprias peças.",
+    "Há pressão, mas pouca. Some mais uma peça ao plano."
+   ],
+   "attack_poor": [
+    "{peca_art} avançou sozinho em {casa}. Peça isolada no ataque costuma ser capturada.",
+    "A ameaça é fraca e a defesa é simples. Encontre uma que o adversário não consiga parar.",
+    "Ataque com uma peça só tem baixa probabilidade de sucesso, {nome}. Envie reforço antes.",
+    "Antes de atacar, verifique se a peça vira alvo. Aqui, ela virou."
+   ],
+   "check_good": [
+    "Xeque com propósito. O adversário perde opções e você ganha tempo.",
+    "Boa, {nome}. O xeque forçou a resposta e abriu algo útil para você.",
+    "Sequência eficiente: xeque, resposta obrigatória, vantagem."
+   ],
+   "check_neutral": [
+    "Xeque dado. O adversário escapa sem custo. Avalie o que você ganhou com isso.",
+    "Xeque correto, mas sem consequência. Ele só vale se produzir vantagem.",
+    "Rei atacado, rei defendido. Saldo: zero. Calcule o próximo passo antes do próximo xeque."
+   ],
+   "check_poor": [
+    "O xeque foi dado, mas {peca_art} ficou exposto depois. Verifique a segurança da peça antes de enviar o sinal.",
+    "Xeque sem plano é ruído. Pergunte o que acontece no lance seguinte.",
+    "{nome}, erro de cálculo: o xeque custou posição. Confira onde a peça fica depois dele."
+   ],
+   "queen_early_neutral": [
+    "A dama saiu cedo. Potência alta, exposição alta. Monitore as peças menores do adversário.",
+    "Dama em jogo. Uma peça menor pode atacá-la e ganhar tempo.",
+    "Segura por agora. Cavalos e bispos primeiro é o protocolo mais estável."
+   ],
+   "queen_early_poor": [
+    "Dama cedo vira alvo: uma peça menor a ataca, e você perde tempo fugindo. Cavalos e bispos antes.",
+    "Aviso, {nome}: a peça de maior valor não deve ir à frente sem apoio.",
+    "Probabilidade de a dama ser perseguida: alta. Recolha e desenvolva as peças menores.",
+    "@funny Você enviou o processador principal para o front sem backup. Reconsidere."
+   ],
+   "repeat_poor": [
+    "{peca_art} de novo. Mexer a mesma peça duas vezes dá tempo ao adversário. Alterne.",
+    "Processo repetido, {nome}. Cada peça nova em jogo aumenta seu poder total.",
+    "Você já usou essa peça. Há outras sem uso na fila.",
+    "@dry Repetição detectada. Eficiência reduzida. Sugiro outra peça."
+   ],
+   "capture_free": [
+    "Captura sem custo: a peça estava sem defesa. Avaliação correta.",
+    "Boa, {nome}. Material grátis é a conta mais simples que existe. Você a fez.",
+    "Peça solta, risco zero. Resultado ótimo.",
+    "@funny Peça sem proteção detectada e removida. Sistema satisfeito."
+   ],
+   "generic_good": [
+    "Boa jogada, {nome}. Lance com motivo claro. É o que eu avalio.",
+    "Posição consistente. Continue verificando as ameaças a cada lance.",
+    "Resultado positivo. O padrão é este: pensar antes de mover.",
+    "@dry Lance aprovado."
+   ],
+   "generic_neutral": [
+    "Lance aceitável. Antes do próximo, rode a verificação: o que o adversário ameaça?",
+    "Sem erro, sem ganho. Procure uma peça que ainda possa melhorar.",
+    "Posição estável. Veja se alguma peça sua ou dele está sem defesa.",
+    "Processo normal. Aguardo o próximo dado."
+   ],
+   "generic_poor": [
+    "Havia um lance melhor, {nome}. Rode a verificação de ameaças antes de mover.",
+    "Esse lance não melhorou nada. Pergunte: o que ele muda no tabuleiro?",
+    "Erro registrado, sem drama. Revise as casas que o adversário ataca.",
+    "Baixa utilidade. Procure um lance que melhore uma peça ou crie uma ameaça."
+   ]
+  },
+  "CORRECT_FIRST": {
+   "dev": [
+    "{nome}, aviso do sistema: ainda há peças na casa inicial. Cavalos e bispos rendem mais cedo.",
+    "Detectei peças sem uso. Traga uma delas para o jogo quando puder.",
+    "Sugestão: ative uma peça parada. Mais peças ativas, mais opções.",
+    "@dry Recomendação: desenvolver. Prazo: agora."
+   ],
+   "king": [
+    "{nome}, o rei ainda está no centro, zona de risco. O roque o move para o canto.",
+    "Alerta: rei exposto. Preparar o roque resolve a proteção e ativa a torre.",
+    "@dry Rei no meio. Probabilidade de problema: crescente."
+   ],
+   "queen": [
+    "{nome}, dama cedo é risco. Uma peça menor ataca e você perde tempo. Priorize cavalos e bispos.",
+    "A dama vale muito. Mantenha por perto e ative as peças menores primeiro.",
+    "@funny Não leve o servidor principal para a linha de frente. Ainda."
+   ],
+   "repeat": [
+    "Observação: você repetiu a peça. No começo, uma peça nova rende mais.",
+    "{nome}, há outras peças aguardando comando. Divida o trabalho.",
+    "@dry Repetição não gera ganho. Alterne."
+   ]
+  },
+  "CORRECT_AGAIN": {
+   "dev": [
+    "Segundo aviso, sem cobrança: peças aguardam na casa inicial. A decisão é sua, {nome}.",
+    "Registrei de novo. Não insisto mais. Ativar peças ajuda, e o resto é com você."
+   ],
+   "king": [
+    "O rei continua no meio. Se quiser rocar, o caminho está livre. Decisão sua.",
+    "Último aviso sobre o roque, {nome}. Depois disso, calo."
+   ],
+   "queen": [
+    "A dama segue na frente. Apenas monitore, ela vale muito.",
+    "Sem sermão repetido: cuide da dama e siga."
+   ],
+   "repeat": [
+    "Mesma peça outra vez. Registrado. O jogo é seu.",
+    "Última menção: outra peça ajuda. Prossiga como julgar melhor."
+   ]
+  },
+  "CORRECT_ACK": {
+   "_": [
+    "Ajuste feito. A posição melhorou de forma mensurável.",
+    "Correção aplicada, {nome}. Resultado melhor que o anterior.",
+    "@dry Erro corrigido. Sem custo adicional.",
+    "@funny Atualização instalada com sucesso. Gostei da versão."
+   ]
+  },
+  "HANGING": {
+   "_": [
+    "@stern Alerta, {nome}: {peca_art} está sem defesa e sob ataque. Proteja ou mova.",
+    "Detectei: {peca_art} pode ser capturado agora e ninguém o cobre.",
+    "Atenção: {peca_art} está ameaçado sem proteção. Resolva antes de qualquer outra coisa.",
+    "Verificação de segurança falhou: {peca_art} está solto. Defenda ou retire.",
+    "@funny Sinal vermelho. {peca_art} está sozinho na mira do adversário."
+   ],
+   "lost": [
+    "A peça estava sem defesa e foi capturada. Falha comum. Rode a verificação antes de cada lance.",
+    "Peça solta é perda previsível. Confira as duas listas: as suas e as do adversário.",
+    "@dry Sem drama, {nome}. Erro registrado, correção possível: olhar as peças sem proteção.",
+    "Acontece. O hábito que evita isso: depois de escolher o lance, conferir quem fica sem defesa."
+   ]
+  }
+ }
+}

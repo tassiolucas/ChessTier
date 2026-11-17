@@ -1,0 +1,174 @@
+{
+ "coach": "kamila",
+ "frases": {
+  "OPINION": {
+   "develop_good": [
+    "Repare como {peca_art} ganhou espaço em {casa}. Peça solta cresce mais do que peça presa.",
+    "{peca_art} saiu do ninho e já encontrou boas casas, {nome}.",
+    "Peça em campo aberto se adapta melhor. Bom lance.",
+    "@warm Desenvolver assim é deixar o ecossistema respirar."
+   ],
+   "develop_neutral": [
+    "{peca_art} saiu, mas ainda sem rumo claro. Observe se de {casa} ele alcança algo.",
+    "Está em jogo. Dá para ver onde ele cresce melhor.",
+    "Peça fora do ninho. Falta achar a casa em que ela de fato vive."
+   ],
+   "develop_poor": [
+    "{peca_art} foi para a borda, onde quase não há alimento nem espaço. Procure casas mais perto do meio.",
+    "Em {casa} ele fica isolado, como um bicho longe do grupo. Traga para dentro.",
+    "Peça na borda enxerga pouco. Observe onde há mais espaço para ela viver."
+   ],
+   "center_good": [
+    "Repare como o centro alimenta o resto do tabuleiro. De lá, tudo se alcança.",
+    "{peca_art} no meio, {nome}. É como o ponto mais fértil do terreno.",
+    "Quem ocupa o centro tem cadeia de apoio mais forte. Bom lance.",
+    "@warm Gosto de ver peça no centro. Dali o jogo respira."
+   ],
+   "center_neutral": [
+    "Você chegou perto do centro, mas ainda sem enraizar. Mais uma peça ajuda.",
+    "Está se aproximando do meio. O terreno ainda não é seu.",
+    "Boa direção. O centro cresce com paciência, peça por peça."
+   ],
+   "center_poor": [
+    "O centro continua com o adversário. De {casa}, {peca_art} fica longe do que importa.",
+    "Observe: o meio do tabuleiro está mais cheio do lado dele. Há tempo de disputar.",
+    "Sem o centro, suas peças crescem em solo pobre. Traga um peão para lá."
+   ],
+   "attack_good": [
+    "{peca_art} ameaça {alvos}. Repare como o adversário precisa se adaptar ao seu lance.",
+    "Ataque com apoio, {nome}. A pressão cresce e ele fica sem espaço.",
+    "Ameaça em {casa}, bem sustentada. O jogo agora se organiza em volta de você.",
+    "@warm Pressão calma, que cresce sem barulho. Bonito."
+   ],
+   "attack_neutral": [
+    "{peca_art} ameaça {alvos}, mas ele ainda se defende com facilidade. Observe o que mais pode entrar.",
+    "Ameaça pequena. Pense se ela cresce ou se morre aqui.",
+    "Ataque simples. Junte mais uma peça e a pressão muda de tamanho."
+   ],
+   "attack_poor": [
+    "{peca_art} foi sozinho para {casa}. Peça isolada é a primeira a ser capturada.",
+    "Repare: um predador sozinho fica exposto. Leve reforço antes de pressionar.",
+    "A ameaça existe, mas ele a para sem custo. Procure uma que ele não consiga evitar."
+   ],
+   "check_good": [
+    "Xeque que cresce, {nome}: obriga o rei e abre algo para sua próxima peça.",
+    "Esse xeque tem consequência. O adversário responde e você continua no controle.",
+    "Bom xeque. Repare como ele muda o equilíbrio."
+   ],
+   "check_neutral": [
+    "Xeque dado, o rei escapa. Observe se algo muda a seu favor depois.",
+    "Ele foge sem perder nada. Verifique se sua peça continua protegida.",
+    "Xeque simples. Só ajuda quando abre algum caminho."
+   ],
+   "check_poor": [
+    "Xeque dado, mas {peca_art} ficou exposto. Observe a cobertura antes de usar.",
+    "Xeque sem seguimento gasta energia à toa. Pense no que vem depois dele.",
+    "Calma, {nome}. Esse xeque não leva a nada e deixou uma peça sem apoio."
+   ],
+   "queen_early_neutral": [
+    "A dama saiu cedo. Ela é forte, mas num terreno aberto vira presa fácil.",
+    "Dama em jogo. Observe se alguma peça menor pode atacá-la.",
+    "Por ora está bem. Em geral, o ecossistema pede peças menores antes."
+   ],
+   "queen_early_poor": [
+    "Dama cedo é como a maior do grupo indo à frente: chama os predadores. Cavalos e bispos antes.",
+    "Repare, {nome}: a dama longe de casa vira alvo, e você perde tempo recuando.",
+    "Deixe a dama crescer depois. Primeiro as peças menores ocupam o terreno."
+   ],
+   "repeat_poor": [
+    "{peca_art} outra vez? Observe quantas peças ainda estão em casa sem fazer nada.",
+    "Mesma peça, {nome}. O resto do grupo ainda precisa se mexer.",
+    "Repetir a peça dá tempo para o adversário se adaptar. Mexa em outra."
+   ],
+   "castle_done": [
+    "Roque feito. O rei foi para o abrigo e a torre ganhou espaço para atuar.",
+    "Repare como ficou melhor, {nome}: rei protegido, torre pronta.",
+    "O rei saiu da zona de risco. O resto da posição respira mais."
+   ],
+   "capture_free": [
+    "Captura sem custo. Observou bem: a peça estava isolada.",
+    "Peça solta é alimento fácil, {nome}. Você viu e pegou.",
+    "Material ganho sem risco. Atenção que vale mais do que pressa."
+   ],
+   "generic_good": [
+    "Bom lance. Repare como a posição ficou mais equilibrada.",
+    "Lance calmo e útil, {nome}. As peças se ajudam.",
+    "Está tudo no lugar. O jogo cresce a seu favor.",
+    "@warm Gosto da paciência desse lance."
+   ],
+   "generic_neutral": [
+    "Lance neutro. Observe o que o adversário prepara antes do próximo.",
+    "Nada de grave. A posição ainda pode ir para qualquer lado.",
+    "Segue o jogo. Pergunte a cada vez: o que ele quer fazer agora?"
+   ],
+   "generic_poor": [
+    "Esse lance cedeu espaço. Repare nas casas que ele passou a controlar.",
+    "Havia algo melhor. Antes de mover, pergunte o que o adversário quer.",
+    "Pequeno desajuste, {nome}. Dá para corrigir no próximo lance."
+   ]
+  },
+  "CORRECT_FIRST": {
+   "dev": [
+    "{nome}, repare: cavalos e bispos ainda estão em casa. Peça parada não cresce, tire uma do ninho.",
+    "Veja quantas peças ainda não saíram. Traga uma para o jogo.",
+    "Observação: o desenvolvimento ainda está no começo. Mais peças em campo, mais opções."
+   ],
+   "king": [
+    "{nome}, o rei no meio do tabuleiro está exposto. O roque o leva para um abrigo.",
+    "Repare como o rei ainda está no centro. Quando as linhas abrem, é ele quem sofre. Prepare o roque.",
+    "@warm O rei precisa de abrigo. O roque oferece isso e ainda ativa a torre."
+   ],
+   "queen": [
+    "{nome}, a dama foi cedo demais. O adversário ataca com peças menores e ela perde tempo.",
+    "Repare como a dama está longe do grupo. Traga cavalos e bispos primeiro.",
+    "Dama é a peça mais forte, mas só rende com apoio. Deixe as outras chegarem antes."
+   ],
+   "repeat": [
+    "Mesma peça outra vez, {nome}. Observe quantas ainda esperam a vez.",
+    "Você tem repetido um mesmo caminho. Outra peça pode abrir mais possibilidades.",
+    "Mexer sempre na mesma peça atrasa o resto do grupo. Varie."
+   ]
+  },
+  "CORRECT_AGAIN": {
+   "dev": [
+    "Só uma observação final: ainda há peça no ninho. A escolha é sua, {nome}.",
+    "Já comentei. As peças em casa continuam esperando. Siga o jogo do seu jeito."
+   ],
+   "king": [
+    "O rei ainda está no centro. Se quiser rocar, o caminho está livre. A decisão é sua.",
+    "Última observação sobre o roque, {nome}. Depois, é com você."
+   ],
+   "queen": [
+    "A dama segue avançada. Só observe de perto as peças menores dele.",
+    "Já falei da dama. Agora apenas acompanhe cada lance dela."
+   ],
+   "repeat": [
+    "Mesma peça outra vez. Tudo bem, o jogo é seu. Fica a nota.",
+    "Segunda observação: outra peça em campo traria mais opções. Siga como achar melhor."
+   ]
+  },
+  "CORRECT_ACK": {
+   "_": [
+    "Repare como a posição respira melhor agora.",
+    "Boa adaptação, {nome}. As peças se ajudam mais.",
+    "@warm Ajuste calmo e certeiro. Gostei de ver.",
+    "O tabuleiro ficou mais equilibrado depois desse lance."
+   ]
+  },
+  "HANGING": {
+   "_": [
+    "@stern Observe, {nome}: {peca_art} está sem defesa e sob ataque. Proteja ou mova.",
+    "Repare: {peca_art} pode ser capturado agora e nada o protege.",
+    "{peca_art} está isolado e ameaçado. Peça sozinha é a primeira a cair.",
+    "@warm Com calma: {peca_art} ficou solto. Aproxime um defensor ou tire de lá.",
+    "Há uma peça exposta no tabuleiro: {peca_art}. Resolva antes de seguir."
+   ],
+   "lost": [
+    "A peça sem proteção foi capturada. Acontece. Da próxima vez, observe quem fica isolado.",
+    "Peça solta é a primeira a ser levada. Olhe sempre as duas pontas, suas peças e as dele.",
+    "@warm Sem drama, {nome}. Todo mundo aprende a olhar isso aos poucos. Observe antes de mover.",
+    "Foi a peça isolada. O hábito que ajuda: depois de escolher o lance, veja quem fica sem apoio."
+   ]
+  }
+ }
+}
