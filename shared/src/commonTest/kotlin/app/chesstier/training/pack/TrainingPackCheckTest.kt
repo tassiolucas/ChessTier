@@ -71,6 +71,21 @@ class TrainingPackCheckTest {
         assertTrue(p.any { it.contains("why") }, "got $p")
     }
 
+    @Test fun whyWithoutClosingPunctuationIsReported() {
+        val p = problems(pack(moves = listOf(opp("e4"), student("e5", why = "Abre caminho para o bispo e prepara o roque curto"))))
+        assertTrue(p.any { it.contains("why") && it.contains("sentence") }, "got $p")
+    }
+
+    @Test fun openingPackNeedsAValidEco() {
+        assertTrue(problems(pack().copy(eco = null)).any { it.contains("eco") }, "missing eco")
+        assertTrue(problems(pack().copy(eco = "Z99")).any { it.contains("eco") }, "bad letter")
+        assertTrue(problems(pack().copy(eco = "C5")).any { it.contains("eco") }, "short code")
+        assertEquals(emptyList(), problems(pack().copy(eco = "E99")))
+    }
+
+    @Test fun nonOpeningPackDoesNotNeedEco() =
+        assertEquals(emptyList(), problems(pack().copy(phase = PackPhase.MIDDLEGAME, eco = null)))
+
     @Test fun invalidStartFenIsReported() = assertTrue(problems(pack(fen = "not a fen")).any { it.contains("startFen") })
 
     @Test fun customStartFenIsUsedForLegality() {
