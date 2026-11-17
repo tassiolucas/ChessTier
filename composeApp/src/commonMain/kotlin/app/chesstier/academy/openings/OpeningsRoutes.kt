@@ -1,6 +1,10 @@
 package app.chesstier.academy.openings
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -107,48 +111,79 @@ fun TrainRoute(id: String, reviews: ReviewBook, resume: ResumeTarget, onBack: ()
 private fun TrainContent(ficha: Ficha, reviews: ReviewBook, onBack: () -> Unit, onFinished: () -> Unit) {
     var round by remember { mutableStateOf(0) }
     key(round) {
-        val trainer = remember { checkNotNull(LineTrainer.of(ficha, ficha.side)) { "checked by TrainRoute" } }
-        var fen by remember { mutableStateOf(trainer.fen) }
-        var errors by remember { mutableStateOf(0) }
-        var wrong by remember { mutableStateOf<TrainStep.Rejected?>(null) }
+        val drill = remember { checkNotNull(LineDrill.of(ficha)) { "checked by TrainRoute" } }
+        // LineDrill is plain mutable state: this counter makes the screen read it again after each move.
+        var tick by remember { mutableStateOf(0) }
+        var wrong by remember { mutableStateOf<DrillStep.Wrong?>(null) }
         var days by remember { mutableStateOf<Int?>(null) }
-        var done by remember { mutableStateOf(false) }
         val color = if (ficha.side == FichaSide.WHITE) PlayerColor.WHITE else PlayerColor.BLACK
-        LaunchedEffect(Unit) { trainer.appMove(); fen = trainer.fen }
+        LaunchedEffect(Unit) { drill.start(); tick++ }
+        check(tick >= 0) // reads the counter so the composition observes it
+        val done = drill.stage == DrillStage.DONE
         fun finish() {
-            done = true
-            val state = reviews.record(ficha.id, if (errors == 0) Grade.PASS else Grade.FAIL, currentTimeMillis() / DAY_MS)
+            val state = reviews.record(ficha.id, if (drill.unaidedErrors == 0) Grade.PASS else Grade.FAIL, currentTimeMillis() / DAY_MS)
             days = state.intervalDays
             onFinished()
         }
         val interaction = BoardInteraction(
-            canPick = { sq -> !done && ChessGame.fromFen(fen).pieceAt(sq)?.isUpperCase() == (color == PlayerColor.WHITE) },
-            targetsFrom = { from -> ChessGame.fromFen(fen).legalMoves().filter { it.from == from }.map { it.to }.toSet() },
+            canPick = { sq -> !done && ChessGame.fromFen(drill.fen).pieceAt(sq)?.isUpperCase() == (color == PlayerColor.WHITE) },
+            targetsFrom = { from -> ChessGame.fromFen(drill.fen).legalMoves().filter { it.from == from }.map { it.to }.toSet() },
             onMove = { from, to ->
-                when (val step = trainer.play(Move(from, to))) {
-                    is TrainStep.Rejected -> { errors++; wrong = step }
-                    is TrainStep.Accepted -> { wrong = null; fen = trainer.fen; if (step.finished) finish() }
+                when (val step = drill.play(Move(from, to))) {
+                    is DrillStep.Wrong -> wrong = step
+                    DrillStep.Right -> wrong = null
                 }
+                tick++
+                if (drill.stage == DrillStage.DONE) finish()
             },
         )
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(Res.string.academy_openings_train_title), style = MaterialTheme.typography.labelSmall.copy(color = ChessTier.colors.support))
             Text(ficha.name, style = MaterialTheme.typography.headlineMedium)
             ChessBoardView(
-                placement = fen.substringBefore(' '), userColor = color, orientation = BoardOrientation.Normal, highlight = null,
+                placement = drill.fen.substringBefore(' '), userColor = color, orientation = BoardOrientation.Normal, highlight = null,
+                hintArrow = drill.hintArrow,
                 modifier = Modifier.fillMaxWidth().aspectRatio(1f), interaction = interaction,
             )
-            val message = when {
-                done && errors == 0 -> stringResource(Res.string.academy_openings_train_clean, days ?: 1)
-                done -> stringResource(Res.string.academy_openings_train_errors, errors)
-                wrong != null -> stringResource(Res.string.academy_openings_train_wrong, PortugueseNotation.fromSan(wrong!!.expectedSan), ficha.why)
-                else -> stringResource(Res.string.academy_openings_train_turn)
+            val cards = drill.stage == DrillStage.CARDS || drill.stage == DrillStage.RANDOM_CARDS
+            val frame = when {
+                cards && drill.cardRed -> DrillRed
+                cards && drill.cardsGreen > 0 && wrong == null -> DrillGreen
+                else -> ChessTier.colors.line
             }
-            Text(message, style = MaterialTheme.typography.bodyLarge)
+            Column(
+                Modifier.fillMaxWidth().background(ChessTier.colors.bubble, RoundedCornerShape(20.dp))
+                    .border(if (cards) 2.dp else 1.dp, frame, RoundedCornerShape(20.dp)).padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(stageLabel(drill), style = MaterialTheme.typography.labelSmall.copy(color = ChessTier.colors.support))
+                val w = wrong
+                val message = when {
+                    done && drill.unaidedErrors == 0 -> stringResource(Res.string.academy_openings_train_clean, days ?: 1)
+                    done -> stringResource(Res.string.academy_openings_train_errors, drill.unaidedErrors)
+                    w != null && cards -> stringResource(Res.string.academy_openings_train_card_red, PortugueseNotation.fromSan(w.expectedSan))
+                    w != null -> stringResource(Res.string.academy_openings_train_wrong, PortugueseNotation.fromSan(w.expectedSan), ficha.why)
+                    else -> stringResource(Res.string.academy_openings_train_turn)
+                }
+                Text(message, style = MaterialTheme.typography.bodyLarge)
+            }
             if (done) {
                 PaperButton(stringResource(Res.string.academy_openings_train_again), onClick = { round++ }, primary = true, modifier = Modifier.fillMaxWidth())
                 PaperButton(stringResource(Res.string.academy_openings_train_back), onClick = onBack, modifier = Modifier.fillMaxWidth())
             }
         }
     }
+}
+
+private val DrillGreen = Color(0xFF2E7D4F)
+private val DrillRed = Color(0xFFB3382C)
+
+@Composable
+private fun stageLabel(drill: LineDrill): String = when (drill.stage) {
+    DrillStage.GUIDED -> stringResource(Res.string.academy_openings_stage_guided)
+    DrillStage.ARROWS -> stringResource(Res.string.academy_openings_stage_arrows)
+    DrillStage.LINEAR -> stringResource(Res.string.academy_openings_stage_linear, drill.linearRunsLeft)
+    DrillStage.CARDS -> stringResource(Res.string.academy_openings_stage_cards, drill.cardsGreen, drill.cardsTotal)
+    DrillStage.RANDOM_CARDS -> stringResource(Res.string.academy_openings_stage_random, drill.cardsGreen, drill.cardsTotal)
+    DrillStage.DONE -> stringResource(Res.string.academy_openings_stage_done)
 }

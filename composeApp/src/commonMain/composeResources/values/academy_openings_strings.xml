@@ -40,6 +40,13 @@
     <string name="academy_openings_train_wrong">Esse lance não está na linha. Aqui se joga %1$s. %2$s</string>
     <string name="academy_openings_train_clean">Linha completa, sem erros. Próxima revisão daqui a %1$d dia(s).</string>
     <string name="academy_openings_train_errors">Linha completa, com %1$d erro(s). Você volta a ela amanhã.</string>
+    <string name="academy_openings_train_card_red">Card vermelho: ele volta até você acertar. Aqui se joga %1$s.</string>
+    <string name="academy_openings_stage_guided">1 · LIÇÃO GUIADA — siga a seta</string>
+    <string name="academy_openings_stage_arrows">2 · REPETIÇÃO COM SETAS</string>
+    <string name="academy_openings_stage_linear">3 · SEM SETAS — faltam %1$d linhas</string>
+    <string name="academy_openings_stage_cards">4 · FLASHCARDS — %1$d de %2$d verdes</string>
+    <string name="academy_openings_stage_random">5 · POSIÇÕES ALEATÓRIAS — %1$d de %2$d verdes</string>
+    <string name="academy_openings_stage_done">CONCLUÍDO</string>
     <string name="academy_openings_train_again">Treinar de novo</string>
     <string name="academy_openings_train_back">Voltar à ficha</string>
     <string name="academy_openings_not_found">Esta abertura não está disponível.</string>
