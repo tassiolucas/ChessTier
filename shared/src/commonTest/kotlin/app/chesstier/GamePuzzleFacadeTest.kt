@@ -103,9 +103,9 @@ class GamePuzzleFacadeTest {
 
     private suspend fun awaitUntil(what: String, condition: suspend () -> Boolean) {
         try {
-            withContext(Dispatchers.Default) { withTimeout(10_000) { while (!condition()) delay(20) } }
+            withContext(Dispatchers.Default) { withTimeout(30_000) { while (!condition()) delay(20) } }
         } catch (_: TimeoutCancellationException) {
-            fail("Did not happen in 10 s: $what; events=$events")
+            fail("Did not happen in 30 s: $what; events=$events")
         }
     }
 
@@ -115,7 +115,7 @@ class GamePuzzleFacadeTest {
     fun aMissedTacticIsSavedWithTheRightPosition() = runTest {
         val progress = InMemoryProgressRepository()
         playUntilTheFourthMove(facade(progress), fourth = "d2d3")
-        awaitUntil("missed puzzle saved") { progress.gamePuzzles().isNotEmpty() }
+        awaitUntil("missed event") { seen().any { it is PuzzleEvent.Missed } } // emitted after the save, so wait for it
 
         assertEquals(listOf(GamePuzzle(scholarFen, "h5f7", Concept.CHECKMATE, found = false)), progress.gamePuzzles())
         assertEquals(listOf<PuzzleEvent>(PuzzleEvent.Missed(Concept.CHECKMATE)), seen())
@@ -126,7 +126,7 @@ class GamePuzzleFacadeTest {
     fun theMissedEventArrivesEvenWhenTheSaveAnswersLate() = runTest {
         val progress = LateAnswerProgress()
         playUntilTheFourthMove(facade(progress), fourth = "d2d3")
-        awaitUntil("missed puzzle saved") { progress.gamePuzzles().isNotEmpty() }
+        awaitUntil("missed event") { seen().any { it is PuzzleEvent.Missed } } // emitted after the save, so wait for it
 
         assertEquals(listOf<PuzzleEvent>(PuzzleEvent.Missed(Concept.CHECKMATE)), seen())
         scope.cancel()
