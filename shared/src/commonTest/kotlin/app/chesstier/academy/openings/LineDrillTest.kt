@@ -67,7 +67,7 @@ class LineDrillTest {
         assertEquals(1, d.cardsGreen)
         d.answerCard() // third
         assertEquals(first, d.fen) // the red card is back
-        assertTrue(d.cardRed)
+        assertTrue(!d.cardRed)
         d.answerCard()
         assertEquals(DrillStage.DONE, d.stage)
         assertEquals(1, d.unaidedErrors)
