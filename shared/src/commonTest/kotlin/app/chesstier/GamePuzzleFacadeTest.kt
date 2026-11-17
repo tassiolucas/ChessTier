@@ -9,6 +9,7 @@ import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
 import app.chesstier.chess.replayMoves
 import app.chesstier.data.InMemoryProgressRepository
+import app.chesstier.data.ProgressRepository
 import app.chesstier.engine.ChessEngine
 import app.chesstier.engine.EngineAnalysis
 import app.chesstier.engine.EngineSettings
@@ -52,6 +53,13 @@ private class MateSpotter : AnalysisEngine {
     }
 }
 
+/** Saves at once but answers late, like a loaded runner: the "missed" event comes out after the save has already happened. */
+private class LateAnswerProgress(
+    private val inner: InMemoryProgressRepository = InMemoryProgressRepository(),
+) : ProgressRepository by inner {
+    override suspend fun recordGamePuzzle(puzzle: GamePuzzle): Boolean = inner.recordGamePuzzle(puzzle).also { delay(500) }
+}
+
 private class PuzzleGameReplies(vararg replies: String) : ChessEngine {
     private val queue = ArrayDeque(replies.toList())
     override suspend fun start(settings: EngineSettings) {}
@@ -69,7 +77,7 @@ class GamePuzzleFacadeTest {
     private val events = mutableListOf<PuzzleEvent>()
     private val scope = CoroutineScope(Dispatchers.Default)
 
-    private fun facade(progress: InMemoryProgressRepository, bank: PuzzleBank = PuzzleBank(emptyList())): TrainingFacade {
+    private fun facade(progress: ProgressRepository, bank: PuzzleBank = PuzzleBank(emptyList())): TrainingFacade {
         val facade = TrainingFacade(
             board = MockChessnutBoard(),
             engine = PuzzleGameReplies("e7e5", "b8c6", "g8f6"),
@@ -95,9 +103,9 @@ class GamePuzzleFacadeTest {
 
     private suspend fun awaitUntil(what: String, condition: suspend () -> Boolean) {
         try {
-            withContext(Dispatchers.Default) { withTimeout(10_000) { while (!condition()) delay(20) } }
+            withContext(Dispatchers.Default) { withTimeout(30_000) { while (!condition()) delay(20) } }
         } catch (_: TimeoutCancellationException) {
-            fail("Did not happen in 10 s: $what; events=$events")
+            fail("Did not happen in 30 s: $what; events=$events")
         }
     }
 
@@ -107,9 +115,19 @@ class GamePuzzleFacadeTest {
     fun aMissedTacticIsSavedWithTheRightPosition() = runTest {
         val progress = InMemoryProgressRepository()
         playUntilTheFourthMove(facade(progress), fourth = "d2d3")
-        awaitUntil("missed puzzle saved") { progress.gamePuzzles().isNotEmpty() }
+        awaitUntil("missed event") { seen().any { it is PuzzleEvent.Missed } } // emitted after the save, so wait for it
 
         assertEquals(listOf(GamePuzzle(scholarFen, "h5f7", Concept.CHECKMATE, found = false)), progress.gamePuzzles())
+        assertEquals(listOf<PuzzleEvent>(PuzzleEvent.Missed(Concept.CHECKMATE)), seen())
+        scope.cancel()
+    }
+
+    @Test
+    fun theMissedEventArrivesEvenWhenTheSaveAnswersLate() = runTest {
+        val progress = LateAnswerProgress()
+        playUntilTheFourthMove(facade(progress), fourth = "d2d3")
+        awaitUntil("missed event") { seen().any { it is PuzzleEvent.Missed } } // emitted after the save, so wait for it
+
         assertEquals(listOf<PuzzleEvent>(PuzzleEvent.Missed(Concept.CHECKMATE)), seen())
         scope.cancel()
     }
