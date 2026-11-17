@@ -5,7 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** One vocabulary (#276): the tutor/lesson model only; no trail, neighbourhood or section leftovers in user strings. */
+/** One vocabulary (#276): the tutor/lesson model only (residents are back, #368); no trail, neighbourhood or section leftovers in user strings. */
 class LessonTermsTest {
     private val strings: Map<String, String> =
         Regex("<string name=\"([^\"]+)\"[^>]*>(.*?)</string>", RegexOption.DOT_MATCHES_ALL)
@@ -16,7 +16,7 @@ class LessonTermsTest {
 
     @Test
     fun noUserStringUsesRetiredTerms() {
-        val offenders = offenders(Regex("(?i)\\b(parada|paradas|trilha|trilhas|morador|moradores)\\b"))
+        val offenders = offenders(Regex("(?i)\\b(parada|paradas|trilha|trilhas)\\b"))
         assertTrue(offenders.isEmpty(), "retired terms in: $offenders")
     }
 
