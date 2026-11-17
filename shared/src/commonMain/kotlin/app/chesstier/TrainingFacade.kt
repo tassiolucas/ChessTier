@@ -1,5 +1,6 @@
 package app.chesstier
 
+import app.chesstier.coach.director.OpeningLines
 import app.chesstier.assets.fetchIntroVideo
 import app.chesstier.assets.introVideoSourceNow
 import app.chesstier.dev.released
@@ -1648,20 +1649,42 @@ class TrainingFacade(
         _lessonPositions.value = progress.getLessonPositions()
         _puzzleTraining.value = progress.getPuzzleTraining()
         puzzleBankLoader?.start()
+        // Players from before #438 already know their coach: no introduction for them.
+        if (p.gamesPlayed > 0 && !progress.tutorGreeted(p.coachId)) progress.markTutorGreeted(p.coachId)
         // Com partida salva para retomar, a fala de abertura é a de retomada; a saudação brigaria com ela.
         if (!hasGameToResume()) {
-            say(
-                if (p.gamesPlayed == 0) {
-                    "Prazer em te conhecer. Faça qualquer lance e eu vou ensinando no caminho."
-                } else {
-                    "Bom te ver de volta. Pronto para mais uma?"
-                },
-                aloud = false, // #265: the greeting is text only
-            )
+            if (progress.tutorGreeted(p.coachId)) {
+                say("Bom te ver de volta. Pronto para mais uma?", aloud = false) // #265: the greeting is text only
+            } else {
+                introduceCoach(p.coachId)
+                introducedThisOpen = true
+            }
         }
         if (board.connectsOnInitialize) {
             board.connect()
         }
+    }
+
+    private var introducedThisOpen = false
+
+    /** #438: the one-time "Prazer em te conhecer" of this tutor, persisted. */
+    private suspend fun introduceCoach(tutorId: String) {
+        say("Prazer em te conhecer. Faça qualquer lance e eu vou ensinando no caminho.", aloud = false)
+        progress.markTutorGreeted(tutorId)
+    }
+
+    /** #438: at the start of a game, the introduction (first game with this tutor) or a drawn line, never the previous one. */
+    private suspend fun openGame() {
+        val tutorId = _profile.value.coachId
+        when {
+            !progress.tutorGreeted(tutorId) -> introduceCoach(tutorId)
+            introducedThisOpen -> {} // the introduction on screen already opened this game
+            else -> OpeningLines.pick(tutorId, progress.lastOpeningLine(tutorId), random)?.let {
+                say(it, aloud = false)
+                progress.saveLastOpeningLine(tutorId, it)
+            }
+        }
+        introducedThisOpen = false
     }
 
     private suspend fun hasGameToResume(): Boolean =
@@ -1829,6 +1852,7 @@ class TrainingFacade(
             gl.start()
             _orientation.value = gl.orientation
         }
+        openGame()
     }
 
     suspend fun simulateUci(uci: String) {
