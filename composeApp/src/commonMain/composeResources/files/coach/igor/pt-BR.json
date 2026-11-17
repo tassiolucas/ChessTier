@@ -9,7 +9,7 @@
     "@funny {peca_art} saiu da taverna. Já era hora."
    ],
    "develop_neutral": [
-    "{peca_art} saiu. Falta decidir se a trilha dele leva a algum lugar.",
+    "{peca_art} saiu. Falta decidir se a trilha a partir de {casa} leva a algum lugar.",
     "Em jogo, mas ainda no começo do mapa. De {casa}, procure um caminho mais largo.",
     "Passo válido. Escolha com mais cuidado a casa onde a peça fica."
    ],
@@ -42,12 +42,12 @@
     "@funny Ataque com ideia. Até o dragão ficou nervoso."
    ],
    "attack_neutral": [
-    "{peca_art} ameaça {alvos}. Confira se ele se defende com um só lance.",
+    "{peca_art} ameaça {alvos}. Confira se a defesa sai com um só lance.",
     "Ameaça modesta. Para virar missão, falta uma segunda peça.",
     "Ataque simples. Antes de avançar, veja se sua retaguarda está segura."
    ],
    "attack_poor": [
-    "{peca_art} avançou sozinho até {casa}. Sem escolta, vira presa fácil. Traga reforço.",
+    "{peca_art} avançou até {casa} sem companhia. Sem escolta, vira presa fácil. Traga reforço.",
     "Atacar com uma peça só é entrar na masmorra sem equipamento. Prepare mais.",
     "A ameaça é simples de parar, {nome}. Monte o ataque antes de lançá-lo."
    ],
@@ -57,12 +57,12 @@
     "Esse xeque tem propósito. Vale a relíquia."
    ],
    "check_neutral": [
-    "Xeque dado, e o rei escapa fácil. Confira o que você ganhou.",
+    "Xeque dado, mas o rei escapa sem esforço. Veja o que esse passo rendeu.",
     "O adversário se livra sem custo. Veja se sua peça ficou segura.",
     "Xeque só vale se levar a algum tesouro. Qual é o seguinte?"
    ],
    "check_poor": [
-    "O xeque saiu, mas {peca_art} ficou ameaçado. Confira antes se ele fica protegido.",
+    "O xeque abriu caminho, mas {peca_art} ficou sob ameaça na trilha. Confira antes se a peça fica protegida.",
     "Xeque sem destino é armadilha para quem o dá. Pense no depois.",
     "Calma, {nome}. Xeque desprotegido entrega a peça."
    ],
@@ -100,7 +100,7 @@
    ],
    "generic_neutral": [
     "Lance aceitável. Antes do seguinte, observe o que o adversário prepara.",
-    "A trilha segue. Fique de olho nas peças sem defesa, as suas e as dele.",
+    "A trilha continua. Procure peças sem defesa no mapa, as suas e as dele.",
     "Sem dano, mas sem plano. Qual é a próxima etapa?"
    ],
    "generic_poor": [
@@ -139,7 +139,7 @@
    ],
    "king": [
     "O rei ainda está no meio. O roque é o caminho, mas a escolha é sua.",
-    "Última menção ao roque, {nome}. Depois, a trilha é livre."
+    "O roque fica marcado no mapa, {nome}. Depois disso, a trilha é livre."
    ],
    "queen": [
     "A dama segue à frente. Só fique de olho nela.",
@@ -161,13 +161,13 @@
   "HANGING": {
    "_": [
     "@stern {nome}, alerta: {peca_art} está sem escolta e sob ataque. Proteja ou recue.",
-    "{peca_art} pode ser capturado agora. Ninguém o escolta.",
-    "Alerta: {peca_art} está isolado e ameaçado. Resolva antes de seguir.",
-    "@warm Calma, olhe o mapa: {peca_art} está sozinho. Defenda ou retire.",
+    "Dá para capturar {peca_art} agora. Ninguém faz a escolta.",
+    "Alerta de trilha: {peca_art} está sem escolta e sob ameaça. Resolva antes de seguir.",
+    "@warm Calma, olhe o mapa: {peca_art} está sem companhia. Defenda ou retire.",
     "@dry Peça atacada e sem defesa. Corrija."
    ],
    "lost": [
-    "A peça sem defesa caiu. Acontece. Antes do próximo lance, confira quem está sem escolta.",
+    "Perdemos uma peça sem defesa. Acontece. Antes do próximo passo, veja quem ficou sem escolta.",
     "Peça solta é tesouro para o adversário. Revise as duas pontas do mapa.",
     "@warm Acontece com todo mundo, {nome}. Antes de mover, veja o que fica desprotegido.",
     "Bom hábito de mestre: depois de escolher o lance, conte quem ainda tem proteção."

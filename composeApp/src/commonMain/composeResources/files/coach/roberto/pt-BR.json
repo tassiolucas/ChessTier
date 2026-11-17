@@ -10,7 +10,7 @@
     "@warm Gostei da postura. Peça no tatame, pronta para jogar."
    ],
    "develop_neutral": [
-    "{peca_art} saiu. Agora ajuste a base: de {casa} ele alcança pouco.",
+    "{peca_art} saiu. Agora ajuste a base: de {casa} o alcance é pouco.",
     "Em jogo. Dá para melhorar a posição. Procure casa mais central.",
     "Tudo bem. Sair de casa é obrigação. A casa é o que faz diferença.",
     "Peça fora. Falta firmeza no posicionamento."
@@ -60,7 +60,7 @@
     "Ataque simples. Para valer, junte reforço."
    ],
    "attack_poor": [
-    "{peca_art} em {casa} foi sozinho. Sem apoio, é derrubado.",
+    "{peca_art} foi para {casa} sem guarda. Sem apoio, cai no primeiro golpe.",
     "Ataque com uma peça só. Peça sozinha cai. Traga reforço antes.",
     "Ameaça fraca. O adversário bloqueia com um lance. Procure uma que ele não consiga parar.",
     "Calma, {nome}. Antes de avançar, feche a guarda. Depois ataque."
@@ -123,7 +123,7 @@
    ],
    "generic_poor": [
     "Tinha lance melhor, {nome}. Olhe as ameaças antes de jogar.",
-    "Esse lance fez pouco. Melhore uma peça ou crie uma ameaça.",
+    "Esse golpe fez pouco. Melhore uma peça ou arme uma ameaça.",
     "Pare e pergunte: o que esse lance faz? Aqui, quase nada.",
     "Quase. Revise as casas que o adversário ataca."
    ]
@@ -162,7 +162,7 @@
    ],
    "king": [
     "Rei no meio ainda. O roque continua disponível. Sua escolha.",
-    "Última menção ao roque, {nome}. Agora, jogue.",
+    "Mais nada sobre o roque, {nome}. Agora, jogue.",
     "@stern Rei exposto. Você sabe o que fazer."
    ],
    "queen": [
@@ -179,17 +179,17 @@
     "Melhor. Posição mais firme.",
     "Isso, {nome}. Ajuste certo.",
     "@stern Correção feita. Segue.",
-    "@warm Bom trabalho. Dá para sentir a diferença.",
+    "@warm Golpe certo. Sente-se a diferença.",
     "Assim se treina."
    ]
   },
   "HANGING": {
    "_": [
-    "@stern Aviso, {nome}: {peca_art} sem cobertura. Proteja ou mexa.",
-    "Olhe: {peca_art} pode ser capturado agora. Ninguém o cobre.",
-    "{peca_art} está solto e ameaçado. Resolva já.",
+    "@stern Fique esperto, {nome}: {peca_art} sem cobertura. Proteja ou mexa.",
+    "Olhe: dá para capturar {peca_art} agora. Ninguém faz a cobertura.",
+    "{peca_art} está sem guarda e sob ameaça. Resolva já.",
     "@warm Com calma: {peca_art} está sem guarda. Defenda ou tire de lá.",
-    "Guarda aberta. {peca_art} sozinho, e o adversário já viu."
+    "Guarda aberta. {peca_art} sem apoio, e o adversário já viu."
    ],
    "lost": [
     "Perdeu a peça sem defesa. Acontece. Antes de mexer, confira quem fica sozinho.",

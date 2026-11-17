@@ -53,7 +53,7 @@
     <string name="intro_greeting_exam_raphael">Dia da prova. Execute o que foi aprendido e verifique cada lance antes de enviar.</string>
     <string name="intro_greeting_fabiano">Sou o Fabiano. Esta é a Fortaleza do Estrategista. Aqui se joga com terreno, tempo e reserva. Vou ensinar a converter vantagem pequena e a salvar posição difícil.</string>
     <string name="tutor_fabiano_challenge">Posição inicial igual. Vença no terreno.</string>
-    <string name="tutor_fabiano_win">Você venceu. Foi uma partida bem conduzida. A insígnia é sua e a conquistou.</string>
+    <string name="tutor_fabiano_win">Você venceu. Foi uma partida bem conduzida. A insígnia é sua, e você a conquistou.</string>
     <string name="tutor_fabiano_lose">A posição decidiu. Revise onde perdeu tempo e volte quando quiser. Estarei aqui.</string>
     <string name="intro_greeting_exam_fabiano">Dia da prova. Use o terreno, o tempo e a reserva. O resto é com você.</string>
 </resources>

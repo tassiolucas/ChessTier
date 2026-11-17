@@ -22,7 +22,7 @@
    ],
    "center_good": [
     "Centro. Quem o domina move as peças mais rápido para qualquer flanco.",
-    "{peca_art} bem posto no meio. Terreno decisivo, {nome}.",
+    "{peca_art} no meio do tabuleiro. Terreno decisivo, {nome}.",
     "Isso é posição: o meio primeiro, os flancos depois.",
     "@dry Centro ocupado. Segue."
    ],
@@ -74,7 +74,7 @@
    ],
    "check_poor": [
     "O xeque expôs {peca_art}. Confira a segurança da peça antes de avançar.",
-    "Xeque sem plano entrega o tempo ao adversário. Pense no lance seguinte.",
+    "Xeque sem plano cede o tempo ao adversário. Calcule o lance seguinte.",
     "{nome}, o xeque custou posição. Antes de dá-lo, veja onde a peça termina."
    ],
    "queen_early_neutral": [
@@ -149,7 +149,7 @@
    ],
    "king": [
     "O rei segue no meio. O roque continua disponível. Decida.",
-    "Última menção ao roque, {nome}. Não repito."
+    "Sobre o roque, {nome}, esta é a última nota. Não repito."
    ],
    "queen": [
     "A dama segue avançada. Apenas cuide dela.",
@@ -157,7 +157,7 @@
    ],
    "repeat": [
     "Mesma peça de novo. Anotado. O jogo é seu.",
-    "Última nota: outra peça ajudaria. Siga como entender."
+    "Última nota: outra peça ajudaria. Siga como preferir."
    ]
   },
   "CORRECT_ACK": {
@@ -170,11 +170,11 @@
   },
   "HANGING": {
    "_": [
-    "@stern {nome}: {peca_art} está sem defesa e sob ataque. Proteja ou mova.",
-    "{peca_art} pode ser capturado agora. Falta apoio.",
-    "Atenção: {peca_art} está exposto e sem cobertura. Resolva primeiro.",
+    "@stern Posição em risco, {nome}: {peca_art} sem defesa, sob ataque. Cubra ou troque de casa.",
+    "Dá para capturar {peca_art} agora. Falta apoio.",
+    "Atenção: {peca_art} está sem cobertura, à vista do adversário. Resolva primeiro.",
     "Posição frágil: {peca_art} sem proteção. Defenda ou retire.",
-    "@dry {peca_art} sozinho, sob ataque. Corrija."
+    "@dry {peca_art} sem apoio, sob ataque. Corrija."
    ],
    "lost": [
     "A peça estava sem apoio e foi capturada. Antes de mover, confira o que fica sem cobertura.",

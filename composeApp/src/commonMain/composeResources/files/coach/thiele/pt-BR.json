@@ -3,7 +3,7 @@
  "frases": {
   "OPINION": {
    "develop_good": [
-    "Bom lance! {peca_art} saiu da casinha e já está pronto para correr.",
+    "Bom lance! {peca_art} saiu da casinha e já pode correr.",
     "Em {casa} a peça tem espaço de parque. Merece um petisco, {nome}.",
     "Peça em jogo é cachorro solto no gramado, no bom sentido. Gostei.",
     "@funny {peca_art} saiu abanando o rabo. Era isso."
@@ -31,12 +31,12 @@
     "Quase no meio. O centro pede presença firme."
    ],
    "center_poor": [
-    "O centro ficou todo do adversário. {peca_art} em {casa} não disputa o gramado.",
+    "O adversário tomou o centro do parquinho. {peca_art} em {casa} fica longe da bola.",
     "Ei, o meio está sem você. Leve um peão ou uma peça para lá.",
     "Olhe o parque: o miolo é dele. Dispute no próximo lance."
    ],
    "attack_good": [
-    "Bom lance! {peca_art} ataca {alvos}, e o adversário tem de responder.",
+    "Bom lance! {peca_art} ataca {alvos}. Agora é o adversário quem corre atrás.",
     "Isso, {nome}. Ameaça de verdade faz o adversário correr atrás de você.",
     "{peca_art} em {casa} está de olho, igual cão na bola. Gostei da pressão.",
     "@warm Você pegou a guia do jogo. Mantenha o passo."
@@ -47,7 +47,7 @@
     "Está atacando, ok. Antes de seguir, confira se as suas peças estão seguras."
    ],
    "attack_poor": [
-    "{peca_art} foi sozinho para {casa}. Cachorro sem a matilha se perde. Leve reforço.",
+    "{peca_art} foi para {casa} sem a matilha. Cachorro assim se perde. Leve reforço.",
     "Ataque com uma peça só costuma ser capturado. Chame o resto da turma.",
     "Calma, {nome}. A ameaça é fácil de parar. Monte o ataque antes."
    ],
@@ -62,7 +62,7 @@
     "Xeque só vale se levar a algum lugar. Qual é o próximo lance?"
    ],
    "check_poor": [
-    "O xeque saiu, mas {peca_art} ficou ameaçado. Confira antes se a peça fica protegida.",
+    "O xeque saiu, mas {peca_art} ficou sob ameaça. Cheire primeiro se a peça está protegida.",
     "Xeque por xeque é correr atrás do próprio rabo. Pense no que vem depois.",
     "Calma, {nome}. Dar xeque é divertido, mas só vale com a peça segura."
    ],
@@ -72,7 +72,7 @@
     "Está segura por ora. Cavalos e bispos primeiro costumam render mais."
    ],
    "queen_early_poor": [
-    "Dama cedo vira alvo: o adversário a enxota com uma peça menor e você perde tempo. Cavalo e bispo antes.",
+    "Dama cedo vira alvo: peça menor do adversário a enxota e você perde tempo. Cavalo e bispo vêm antes.",
     "Ei, {nome}. A dama é a peça mais cara e não deve correr na frente do bando.",
     "@funny A dama foi passear sozinha antes da turma. Chame os cavalos e os bispos primeiro."
    ],
@@ -99,13 +99,13 @@
     "@warm Você joga com calma e atenção. Dá gosto de ver."
    ],
    "generic_neutral": [
-    "Lance ok. Antes do próximo, sente e olhe o que o adversário pode fazer.",
-    "Segue o jogo. Fareje peças sem defesa, as suas e as dele.",
+    "Lance normal, sem osso. Antes do próximo, cheire o que o adversário prepara.",
+    "O passeio continua. Fareje peças sem defesa, as suas e as do adversário.",
     "Tudo certo por ora. Qual é o plano agora?"
    ],
    "generic_poor": [
     "Tinha lance melhor, {nome}. Antes de soltar a peça, olhe as ameaças dele.",
-    "Esse lance ajudou pouco. Procure um que melhore uma peça ou crie ameaça.",
+    "Pouco osso nesse lance. Procure outro que melhore uma peça ou crie ameaça.",
     "Acontece. Pergunte: o que esse lance faz de bom?"
    ]
   },
@@ -127,8 +127,8 @@
     "@funny A dama é a estrela do parque, mas espera a turma chegar."
    ],
    "repeat": [
-    "Dica: mexer outra peça rende mais do que repetir a mesma.",
-    "Você já passeou muito com essa peça, {nome}. Dê a vez às que estão em casa.",
+    "Dica de cachorro velho: outra peça rende mais do que repetir a mesma.",
+    "Essa peça já passeou demais, {nome}. Chame as que ainda esperam em casa.",
     "@warm Só um toque: outras peças querem sair."
    ]
   },
@@ -142,7 +142,7 @@
     "Última lembrança do roque, {nome}. Depois, jogo livre."
    ],
    "queen": [
-    "A dama ainda está à frente. Fique de olho nela.",
+    "A dama continua lá na frente, farejando perigo? Fique de olho nela.",
     "Aviso dado: a dama é valiosa. O resto é com você."
    ],
    "repeat": [
@@ -155,15 +155,15 @@
     "Bom lance! Viu como melhorou?",
     "Isso, {nome}. A posição já está mais firme.",
     "@warm Ajuste bom. A coleira ficou na medida.",
-    "@funny Au! Era isso mesmo."
+    "@funny Au! É isso aí."
    ]
   },
   "HANGING": {
    "_": [
     "@stern {nome}, atenção: {peca_art} está sem defesa e sob ataque. Proteja ou mexa. Agora.",
-    "Sente e olhe: {peca_art} pode ser capturado. Ninguém o protege.",
-    "Ei, {peca_art} está solto e ameaçado. Resolva antes de seguir.",
-    "@warm Calma, olhe com atenção: {peca_art} está sozinho. Defenda ou tire de lá.",
+    "Sente e olhe: dá para capturar {peca_art}. Ninguém protege.",
+    "Ei, {peca_art} está sem defesa e sob ameaça. Resolva antes de seguir.",
+    "@warm Calma, olhe com atenção: {peca_art} está sem companhia. Defenda ou tire de lá.",
     "@funny {peca_art} está na mira e sem a turma. Hora de ajudar."
    ],
    "lost": [

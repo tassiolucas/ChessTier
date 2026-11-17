@@ -57,7 +57,7 @@
     "Há pressão, mas pouca. Some mais uma peça ao plano."
    ],
    "attack_poor": [
-    "{peca_art} avançou sozinho em {casa}. Peça isolada no ataque costuma ser capturada.",
+    "{peca_art} avançou sem suporte até {casa}. Peça isolada no ataque costuma ser capturada.",
     "A ameaça é fraca e a defesa é simples. Encontre uma que o adversário não consiga parar.",
     "Ataque com uma peça só tem baixa probabilidade de sucesso, {nome}. Envie reforço antes.",
     "Antes de atacar, verifique se a peça vira alvo. Aqui, ela virou."
@@ -73,7 +73,7 @@
     "Rei atacado, rei defendido. Saldo: zero. Calcule o próximo passo antes do próximo xeque."
    ],
    "check_poor": [
-    "O xeque foi dado, mas {peca_art} ficou exposto depois. Verifique a segurança da peça antes de enviar o sinal.",
+    "O xeque foi dado, mas {peca_art} ficou sem cobertura depois. Verifique a segurança da peça antes de enviar o sinal.",
     "Xeque sem plano é ruído. Pergunte o que acontece no lance seguinte.",
     "{nome}, erro de cálculo: o xeque custou posição. Confira onde a peça fica depois dele."
    ],
@@ -108,7 +108,7 @@
    ],
    "generic_neutral": [
     "Lance aceitável. Antes do próximo, rode a verificação: o que o adversário ameaça?",
-    "Sem erro, sem ganho. Procure uma peça que ainda possa melhorar.",
+    "Sistema estável, sem avanço. Localize uma peça que ainda possa melhorar.",
     "Posição estável. Veja se alguma peça sua ou dele está sem defesa.",
     "Processo normal. Aguardo o próximo dado."
    ],
@@ -149,7 +149,7 @@
    ],
    "king": [
     "O rei continua no meio. Se quiser rocar, o caminho está livre. Decisão sua.",
-    "Último aviso sobre o roque, {nome}. Depois disso, calo."
+    "Fim dos avisos sobre o roque, {nome}. Depois disso, calo."
    ],
    "queen": [
     "A dama segue na frente. Apenas monitore, ela vale muito.",
@@ -170,11 +170,11 @@
   },
   "HANGING": {
    "_": [
-    "@stern Alerta, {nome}: {peca_art} está sem defesa e sob ataque. Proteja ou mova.",
-    "Detectei: {peca_art} pode ser capturado agora e ninguém o cobre.",
-    "Atenção: {peca_art} está ameaçado sem proteção. Resolva antes de qualquer outra coisa.",
-    "Verificação de segurança falhou: {peca_art} está solto. Defenda ou retire.",
-    "@funny Sinal vermelho. {peca_art} está sozinho na mira do adversário."
+    "@stern Varredura concluída, {nome}: {peca_art} sem defesa e sob ataque. Execute proteção ou mova.",
+    "Detectei: captura possível de {peca_art} agora, sem cobertura.",
+    "Atenção: {peca_art} está sob ameaça e sem proteção. Resolva antes de qualquer outra coisa.",
+    "Verificação de segurança falhou: {peca_art} está sem defesa. Defenda ou retire.",
+    "@funny Sinal vermelho. {peca_art} está sem apoio na mira do adversário."
    ],
    "lost": [
     "A peça estava sem defesa e foi capturada. Falha comum. Rode a verificação antes de cada lance.",

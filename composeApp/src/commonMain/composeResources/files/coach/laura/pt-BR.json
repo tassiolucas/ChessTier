@@ -9,7 +9,7 @@
     "@warm Gostei. A orquestra vai se completando, instrumento por instrumento."
    ],
    "develop_neutral": [
-    "{peca_art} saiu. O passo está dado, falta afinar o lugar dele.",
+    "{peca_art} saiu. O passo está dado, falta afinar o lugar em {casa}.",
     "Em jogo, sim. Veja se de {casa} a peça alcança as casas do centro.",
     "Um passo correto, ainda sem balanço. Procure uma casa com mais espaço."
    ],
@@ -42,12 +42,12 @@
     "@warm Você tomou a condução da dança. Mantenha o ritmo."
    ],
    "attack_neutral": [
-    "{peca_art} ameaça {alvos}. Ainda é um passo solo; falta um par para sustentá-lo.",
+    "{peca_art} ameaça {alvos}. Ainda é um passo solo; falta um par para sustentar a ameaça.",
     "Pressão leve. Veja se o adversário a desfaz com um só movimento.",
     "Há uma ameaça, sem muita intensidade. Junte outra peça ao ataque."
    ],
    "attack_poor": [
-    "{peca_art} avançou sem par. Em {casa}, sozinho, ele é cercado e capturado.",
+    "{peca_art} avançou sem par. Em {casa}, sem companhia, a peça é cercada e capturada.",
     "Atacar com uma peça só é dançar de solista contra o salão inteiro. Chame reforço.",
     "A ameaça é fácil de parar, {nome}. Prepare o passo antes de lançar."
    ],
@@ -62,7 +62,7 @@
     "Xeque feito. Pergunte qual é o próximo compasso."
    ],
    "check_poor": [
-    "Xeque dado, mas {peca_art} ficou exposto depois. Verifique antes se ele continua protegido.",
+    "Xeque dado, mas {peca_art} ficou sem cobertura no compasso seguinte. Verifique antes se a peça continua protegida.",
     "Xeque que perde o passo seguinte desafina. Pense no que vem depois.",
     "Calma, {nome}. Dar xeque sem apoio entrega a peça."
    ],
@@ -105,7 +105,7 @@
    ],
    "generic_poor": [
     "Havia um passo melhor, {nome}. Olhe as ameaças do adversário antes de mover.",
-    "Esse lance perdeu o tempo. Procure um que melhore uma peça ou crie uma ameaça.",
+    "Esse passo desafinou. Busque outro que melhore uma peça ou prepare uma ameaça.",
     "Desafinou um pouco. Pergunte o que esse lance faz de útil."
    ]
   },
@@ -160,10 +160,10 @@
   },
   "HANGING": {
    "_": [
-    "@stern Atenção, {nome}: {peca_art} está sem defesa e sob ataque. Proteja ou mova.",
-    "{peca_art} pode ser capturado agora. Ninguém o acompanha.",
-    "Cuidado: {peca_art} dança sozinho e está ameaçado. Resolva este tempo.",
-    "@warm Olhe com calma. {peca_art} está solto; dê-lhe um par ou tire-o dali.",
+    "@stern Fora do compasso, {nome}: {peca_art} está sem defesa e sob ataque. Cubra a peça ou mude de casa.",
+    "Dá para capturar {peca_art} agora. Ninguém acompanha o passo.",
+    "Cuidado: {peca_art} dança sem par e está sob ameaça. Resolva este tempo.",
+    "@warm Respire fundo. {peca_art} está sem par e sem defesa; dê um par à peça ou tire-a dali.",
     "@dry Peça atacada e desprotegida custa caro. Corrija agora."
    ],
    "lost": [

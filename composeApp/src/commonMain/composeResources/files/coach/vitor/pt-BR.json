@@ -46,7 +46,7 @@
     "Ataque de baixo impacto. Acrescente mais uma peça à operação."
    ],
    "attack_poor": [
-    "{peca_art} entrou sozinho em {casa}. Sem apoio, vira alvo na saída.",
+    "{peca_art} entrou em {casa} sem ninguém atrás. Sem apoio, vira alvo na saída.",
     "Aproximação prematura. Complete o grupo de peças antes de atacar.",
     "A ameaça é fácil de neutralizar. Busque um lance que ele não consiga parar."
    ],
@@ -61,7 +61,7 @@
     "Xeque sem ganho concreto. Só use quando houver uma sequência."
    ],
    "check_poor": [
-    "Xeque dado, mas {peca_art} ficou exposto depois. Verifique a cobertura antes de ativar.",
+    "Xeque dado, mas {peca_art} ficou sem cobertura depois. Valide a proteção antes de ativar.",
     "Xeque sem plano gasta uma peça boa. Calcule o lance seguinte antes.",
     "Atenção, {nome}: esse xeque não leva a nada e deixa sua posição vulnerável."
    ],
@@ -97,7 +97,7 @@
     "@dry Correto."
    ],
    "generic_neutral": [
-    "Lance aceitável. Antes do próximo, revise as ameaças do adversário.",
+    "Lance aceitável. Verifique as ameaças do adversário antes de mandar o próximo.",
     "Sem falhas, sem ganho. Faça um novo checklist antes de mover.",
     "Posição estável. Procure o próximo lance que melhore uma peça."
    ],
@@ -135,15 +135,15 @@
     "Sem nova insistência. Peças menores em jogo ainda é o caminho."
    ],
    "king": [
-    "O rei continua no centro. Se quiser rocar, o caminho é este. A decisão é sua.",
-    "Último aviso sobre o roque, {nome}. Daqui em diante, o comando é seu."
+    "O rei permanece no centro. O roque segue disponível. A escolha é sua.",
+    "Aviso final sobre o roque, {nome}. Daqui em diante, o comando é seu."
    ],
    "queen": [
     "A dama segue adiantada. Monitore as peças menores do adversário.",
     "Aviso dado sobre a dama. Acompanhe cada lance dela de perto."
    ],
    "repeat": [
-    "Mesma peça de novo. Tudo bem, o jogo é seu. Fica o registro.",
+    "Peça repetida outra vez. Tudo certo, a partida é sua. Fica registrado.",
     "Segundo aviso: outra peça em jogo traz mais controle. Siga como achar melhor."
    ]
   },
@@ -158,8 +158,8 @@
   "HANGING": {
    "_": [
     "@stern Alerta, {nome}: {peca_art} está sem proteção e sob ataque. Cubra ou reposicione.",
-    "Verifique: {peca_art} pode ser capturado agora. Falta cobertura.",
-    "{peca_art} está exposto e ninguém o protege. Resolva antes do próximo lance.",
+    "Verifique: há captura disponível de {peca_art} agora. Falta cobertura.",
+    "{peca_art} está sem proteção, e ninguém dá cobertura. Resolva antes do próximo lance.",
     "Peça sem cobertura detectada: {peca_art}. Defenda ou retire.",
     "@dry {peca_art}, sem defesa, no alcance do adversário. Corrija."
    ],

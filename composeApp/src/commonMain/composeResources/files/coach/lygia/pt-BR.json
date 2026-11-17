@@ -3,7 +3,7 @@
  "frases": {
   "OPINION": {
    "develop_good": [
-    "{peca_art} sai da defesa e já pega a ponta! Em {casa} ele tem campo para correr.",
+    "{peca_art} sai da defesa e já pega a ponta! Em {casa} há campo para correr.",
     "Peça nova em campo, {nome}. Time inteiro participando joga melhor.",
     "Saída de bola limpa: {peca_art} em {casa}, com espaço dos dois lados.",
     "@funny Mais um jogador saindo do vestiário. O banco de reservas agradece."
@@ -46,7 +46,7 @@
     "Ataque no ar, sem muita força ainda. Chame mais uma peça para a área."
    ],
    "attack_poor": [
-    "{peca_art} avançou sozinho em {casa}. Sem apoio, o contra-ataque chega rápido.",
+    "{peca_art} avançou sem ninguém por perto, em {casa}. Sem apoio, o contra-ataque chega rápido.",
     "Ataque de um jogador só costuma morrer na zona de defesa. Leve reforço antes de pressionar.",
     "A ameaça é fácil de marcar. Procure um lance que a defesa não consiga cobrir."
    ],
@@ -61,7 +61,7 @@
     "Pressão no rei, resultado curto. Xeque só vale se leva a alguma vantagem."
    ],
    "check_poor": [
-    "O xeque saiu e {peca_art} ficou exposto na sequência. Confira a cobertura antes de chutar.",
+    "O xeque saiu e {peca_art} ficou sem cobertura na sequência. Confira a marcação antes de chutar.",
     "Xeque sem plano entrega a bola ao adversário. Pense no lance seguinte.",
     "Cuidado, {nome}. Esse xeque gastou sua peça e não ganhou nada em troca."
    ],
@@ -157,9 +157,9 @@
   },
   "HANGING": {
    "_": [
-    "@stern Atenção, {nome}: {peca_art} está sem cobertura e sob ataque. Proteja ou tire de lá.",
-    "Marcação furada: {peca_art} pode ser capturado agora e ninguém está perto para ajudar.",
-    "{peca_art} está sozinho na mira. Defenda ou mande para outra casa.",
+    "@stern Bola na área, {nome}: {peca_art} está sem cobertura e sob ataque. Marque ou tire de lá.",
+    "Marcação furada: dá para capturar {peca_art} agora e ninguém está perto para ajudar.",
+    "{peca_art} está na mira, sem ninguém por perto. Defenda ou mande para outra casa.",
     "Cuidado: bola solta. {peca_art} sem defesa vira captura fácil.",
     "@funny {peca_art} ficou sem marcação, igual atacante na boca do gol. Só que do lado errado."
    ],

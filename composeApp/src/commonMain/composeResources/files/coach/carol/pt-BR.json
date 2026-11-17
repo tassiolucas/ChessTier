@@ -10,13 +10,13 @@
     "@warm Isso! Quanto mais peças na mistura, mais coisa interessante acontece."
    ],
    "develop_neutral": [
-    "{peca_art} saiu, e a reação começou. Será que de {casa} ele alcança algo mais?",
+    "{peca_art} saiu, e a reação começou. Será que de {casa} dá para alcançar algo mais?",
     "Está em jogo, mas a proporção ainda não está ótima. Que tal testar outra casa?",
     "Peça fora de casa: ponto. Agora, qual casa dá mais resultado?",
     "Reação iniciada, ainda morna. Dá para esquentar com uma casa mais ativa."
    ],
    "develop_poor": [
-    "{peca_art} foi para {casa}, na beirada, e lá ele reage com pouca coisa. E se tentar um lugar mais central?",
+    "{peca_art} foi para {casa}, na beirada, e dali a reação rende pouca coisa. E se tentar um lugar mais central?",
     "Quase! Na beirada a peça mistura com menos casas. No meio, o resultado costuma ser maior.",
     "Hum, na beirada a peça enxerga pouco. O que acontece se ela for para o meio?",
     "Desenvolver é a receita certa. Só a casa que ficou poderia ser melhor."
@@ -60,7 +60,7 @@
     "Reação pequena. Pergunta: dá para aumentar a dose?"
    ],
    "attack_poor": [
-    "{peca_art} em {casa} foi sozinho. Reação com um só ingrediente costuma dar em nada.",
+    "Em {casa}, {peca_art} foi sem reforço. Reação com um só ingrediente costuma dar em nada.",
     "Hum, o adversário tapa o alvo fácil. E se você misturasse mais uma peça no ataque?",
     "Quase! Ataque com uma peça só vira fumaça. Chame reforço.",
     "Antes de atacar, {nome}, olhe: quantas peças participam? Aqui, só uma."
@@ -184,10 +184,10 @@
   },
   "HANGING": {
    "_": [
-    "@stern Aviso, {nome}: {peca_art} está sem defesa e sob ameaça. Proteja ou mexa.",
-    "Olhe a reação: {peca_art} pode ser capturado agora, e ninguém o protege.",
-    "{peca_art} está sozinho e ameaçado. O que acontece se o adversário capturar? Vale resolver já.",
-    "@warm Com calma: {peca_art} está solto. Defender ou tirar de lá muda o resultado.",
+    "@stern Aviso do laboratório, {nome}: {peca_art} está sem defesa e sob ameaça. Cubra ou afaste.",
+    "Olhe a reação: dá para capturar {peca_art} agora, e não há quem proteja.",
+    "{peca_art} está sem companhia e sob ameaça. O que acontece se o adversário capturar? Vale resolver já.",
+    "@warm Com calma: {peca_art} está sem defesa. Defender ou tirar de lá muda o resultado.",
     "@funny {peca_art} está no frasco aberto, sem tampa. Feche antes que derrame."
    ],
    "lost": [

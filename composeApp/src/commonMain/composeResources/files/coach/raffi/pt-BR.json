@@ -10,13 +10,13 @@
     "@warm Gostei de ver {peca_art} em jogo. Sem pressa, mas sem sono."
    ],
    "develop_neutral": [
-    "{peca_art} está fora. Resta saber se de {casa} ele vê muita coisa.",
+    "{peca_art} está fora. Resta saber se de {casa} dá para ver muita coisa.",
     "Saiu, ok. Às vezes um passo de lado rende mais que um passo à frente.",
     "Em jogo, sim. Ainda dá para achar uma casa com mais espaço.",
     "Peça desenvolvida. A casa podia ser melhor, mas o mar ainda está calmo."
    ],
    "develop_poor": [
-    "{peca_art} foi para {casa}, perto da beirada. Ali ele enxerga pouco, como caranguejo olhando a parede.",
+    "{peca_art} foi para {casa}, perto da beirada. Ali se enxerga pouco, como caranguejo olhando a parede.",
     "Desenvolver é certo. Só que a beirada deixa a peça com poucas casas. O meio costuma ser mais generoso.",
     "Quase. Peça na borda anda de lado e não chega a lugar nenhum.",
     "@dry Da beirada se vê o mar, mas não o jogo. Tente uma casa mais central."
@@ -60,7 +60,7 @@
     "Uma flecha só costuma errar o alvo. Pense em trazer outra."
    ],
    "attack_poor": [
-    "{peca_art} em {casa} foi sozinho. Caranguejo que anda sem o bando vira jantar.",
+    "{peca_art} foi até {casa} sem o bando. Caranguejo que anda assim vira jantar.",
     "Ataque com uma peça só é fácil de parar. Convém chegar de lado com reforço.",
     "A mira estava boa, mas o adversário tapa o alvo com um lance. Esperar a maré teria rendido mais.",
     "Antes de atacar, {nome}, vale contar quantas peças participam. Aqui era uma."
@@ -117,13 +117,13 @@
    ],
    "generic_neutral": [
     "Lance razoável. Olhe o que o adversário vai querer fazer em seguida.",
-    "Segue o jogo. Observe as peças sem defesa, as suas e as dele.",
+    "O jogo corre devagar. Vigie as peças sem defesa, as suas e as do adversário.",
     "Tudo certo por enquanto. A maré ainda não decidiu para que lado vai.",
     "Nem bom, nem ruim. Dá para apertar mais na próxima."
    ],
    "generic_poor": [
     "Tinha lance melhor, {nome}. Olhe o que o adversário está mirando antes de mexer.",
-    "Esse lance fez pouco. Procure um que melhore uma peça ou crie uma ameaça.",
+    "Esse lance rendeu pouco. Tente outro que deixe uma peça melhor ou arme uma ameaça.",
     "Pergunte ao tabuleiro o que o lance faz de bom. Aqui, ele respondeu pouco.",
     "Quase. Vale parar um segundo e olhar as casas que o adversário alcança."
    ]
@@ -162,7 +162,7 @@
    ],
    "king": [
     "O rei ainda está no meio. Roque ainda cabe. A decisão é sua.",
-    "Última menção ao roque, {nome}. Depois disso, falo só quando o mar mudar.",
+    "Roque, {nome}, e só. Depois disso, falo só quando o mar mudar.",
     "@dry O rei no meio continua lá. Eu também."
    ],
    "queen": [
@@ -185,10 +185,10 @@
   },
   "HANGING": {
    "_": [
-    "@stern Aviso, {nome}: {peca_art} está sem defesa e na mira. Proteja ou mexa.",
-    "Repare: {peca_art} pode ser capturado agora e ninguém o protege.",
-    "{peca_art} está sozinho, e o adversário já o viu. Convém resolver já.",
-    "@warm Olhe com calma: {peca_art} está solto. Defender ou tirar de lá resolve.",
+    "@stern Maré subindo, {nome}: {peca_art} está sem defesa e na mira. Proteja ou recue.",
+    "Veja a pinça do adversário: dá para capturar {peca_art} agora, e ninguém protege.",
+    "{peca_art} está sem o bando, e o adversário já viu. Convém resolver já.",
+    "@warm Sem pressa, de lado: {peca_art} está sem defesa. Defender ou tirar de lá resolve.",
     "@dry {peca_art} na areia, sem proteção. A gaivota adversária já avistou."
    ],
    "lost": [

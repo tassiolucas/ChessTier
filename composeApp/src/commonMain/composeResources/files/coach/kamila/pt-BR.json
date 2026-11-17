@@ -9,7 +9,7 @@
     "@warm Desenvolver assim é deixar o ecossistema respirar."
    ],
    "develop_neutral": [
-    "{peca_art} saiu, mas ainda sem rumo claro. Observe se de {casa} ele alcança algo.",
+    "{peca_art} saiu, mas ainda sem rumo claro. Observe se de {casa} dá para alcançar algo.",
     "Está em jogo. Dá para ver onde ele cresce melhor.",
     "Peça fora do ninho. Falta achar a casa em que ela de fato vive."
    ],
@@ -41,12 +41,12 @@
     "@warm Pressão calma, que cresce sem barulho. Bonito."
    ],
    "attack_neutral": [
-    "{peca_art} ameaça {alvos}, mas ele ainda se defende com facilidade. Observe o que mais pode entrar.",
+    "{peca_art} ameaça {alvos}, mas a defesa ainda é fácil. Observe o que mais pode entrar.",
     "Ameaça pequena. Pense se ela cresce ou se morre aqui.",
     "Ataque simples. Junte mais uma peça e a pressão muda de tamanho."
    ],
    "attack_poor": [
-    "{peca_art} foi sozinho para {casa}. Peça isolada é a primeira a ser capturada.",
+    "{peca_art} foi para {casa} sem companhia. Peça isolada é a primeira a ser capturada.",
     "Repare: um predador sozinho fica exposto. Leve reforço antes de pressionar.",
     "A ameaça existe, mas ele a para sem custo. Procure uma que ele não consiga evitar."
    ],
@@ -61,7 +61,7 @@
     "Xeque simples. Só ajuda quando abre algum caminho."
    ],
    "check_poor": [
-    "Xeque dado, mas {peca_art} ficou exposto. Observe a cobertura antes de usar.",
+    "Xeque dado, mas {peca_art} ficou sem cobertura. Observe a proteção antes de usar.",
     "Xeque sem seguimento gasta energia à toa. Pense no que vem depois dele.",
     "Calma, {nome}. Esse xeque não leva a nada e deixou uma peça sem apoio."
    ],
@@ -99,7 +99,7 @@
    "generic_neutral": [
     "Lance neutro. Observe o que o adversário prepara antes do próximo.",
     "Nada de grave. A posição ainda pode ir para qualquer lado.",
-    "Segue o jogo. Pergunte a cada vez: o que ele quer fazer agora?"
+    "O jogo continua. Pergunte a cada vez: o que o adversário quer fazer agora?"
    ],
    "generic_poor": [
     "Esse lance cedeu espaço. Repare nas casas que ele passou a controlar.",
@@ -135,7 +135,7 @@
     "Já comentei. As peças em casa continuam esperando. Siga o jogo do seu jeito."
    ],
    "king": [
-    "O rei ainda está no centro. Se quiser rocar, o caminho está livre. A decisão é sua.",
+    "Seu rei ainda não saiu do centro. Rocar continua possível, quando quiser. Você decide.",
     "Última observação sobre o roque, {nome}. Depois, é com você."
    ],
    "queen": [
@@ -157,10 +157,10 @@
   },
   "HANGING": {
    "_": [
-    "@stern Observe, {nome}: {peca_art} está sem defesa e sob ataque. Proteja ou mova.",
-    "Repare: {peca_art} pode ser capturado agora e nada o protege.",
-    "{peca_art} está isolado e ameaçado. Peça sozinha é a primeira a cair.",
-    "@warm Com calma: {peca_art} ficou solto. Aproxime um defensor ou tire de lá.",
+    "@stern Observe o tabuleiro, {nome}: {peca_art} não tem defesa e está sob ataque. Proteja ou mova.",
+    "Repare: dá para capturar {peca_art} agora, e nada dá cobertura.",
+    "{peca_art} está sem apoio e sob ameaça. Peça sozinha é a primeira a cair.",
+    "@warm Sem pressa: {peca_art} ficou sem defesa. Aproxime um defensor ou tire de lá.",
     "Há uma peça exposta no tabuleiro: {peca_art}. Resolva antes de seguir."
    ],
    "lost": [

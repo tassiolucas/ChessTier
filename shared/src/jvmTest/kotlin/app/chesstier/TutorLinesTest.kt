@@ -100,4 +100,88 @@ class TutorLinesTest {
             for (t in texts) for (r in residents) assertTrue(!Regex("""\b${Regex.escape(r)}\b""").containsMatchIn(t), "$id repeats resident $r: $t")
         }
     }
+
+    // ---- Voz própria: nenhum tutor pode ser quase cópia da Sarah nem de outro tutor (#127) ----
+
+    private fun normalized(text: String) = text.lowercase().replace(Regex("""\s+"""), " ").trim()
+
+    private fun words(text: String) = Regex("""\{[^}]+}|\p{L}+|\d+""").findAll(text).map { it.value }.toList()
+
+    /** 1 - distância de edição / tamanho do maior, sobre uma sequência (caracteres ou palavras). */
+    private fun <T> similarity(a: List<T>, b: List<T>): Double {
+        if (a.isEmpty() && b.isEmpty()) return 1.0
+        var prev = IntArray(b.size + 1) { it }
+        for (i in 1..a.size) {
+            val cur = IntArray(b.size + 1).also { it[0] = i }
+            for (j in 1..b.size) cur[j] = minOf(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1)
+            prev = cur
+        }
+        return 1.0 - prev[b.size].toDouble() / maxOf(a.size, b.size)
+    }
+
+    /** O maior entre a similaridade por caractere e por palavra: frases curtas só diferem por uma palavra. */
+    private fun similarity(a: String, b: String): Double {
+        val x = normalized(a)
+        val y = normalized(b)
+        return maxOf(similarity(x.toList(), y.toList()), similarity(words(x), words(y)))
+    }
+
+    /** Intent/chave → frases, para só comparar o que disputa a mesma situação. */
+    private fun byKey(id: String): Map<String, List<String>> =
+        bank(id).entries().groupBy({ "${it.intent}/${it.key}" }, { it.phrase.text })
+
+    private fun assertFarFrom(owner: String, other: String, limit: Double) {
+        val mine = byKey(owner)
+        val theirs = byKey(other)
+        for ((key, texts) in mine) for (a in texts) for (b in theirs[key].orEmpty()) {
+            if (minOf(a.length, b.length).toDouble() / maxOf(a.length, b.length) <= limit) continue // nem chega perto
+            val s = similarity(a, b)
+            assertTrue(s <= limit, "$owner ~ $other em $key: %.0f%% parecidas\n  $a\n  $b".format(s * 100))
+        }
+    }
+
+    @Test
+    fun noTutorPhraseIsANearCopyOfSarah() {
+        for (id in tutorIds) assertFarFrom(id, "sarah", limit = 0.80)
+    }
+
+    @Test
+    fun noTwoTutorsHaveNearCopyPhrases() {
+        for ((i, a) in tutorIds.withIndex()) for (b in tutorIds.drop(i + 1)) assertFarFrom(a, b, limit = 0.85)
+    }
+
+    @Test
+    fun similarityDetectsTheCopiesQaFound() {
+        assertTrue(similarity("Atenção, {nome}: {peca_art} está sem defesa e sob ataque. Proteja ou mexa.", "Atenção, {nome}: {peca_art} está sem defesa e sob ataque. Proteja ou mova.") > 0.9)
+        assertTrue(similarity("Lance ok. Antes do próximo, olhe o que o adversário pode fazer.", "Lance ok. Antes do próximo, sente e olhe o que o adversário pode fazer.") > 0.8)
+        assertTrue(similarity("Esse lance perdeu o tempo.", "Quase. Cavalo e bispo antes.") < 0.5)
+    }
+
+    @Test
+    fun noLineRepeatsAnOpeningFormulaAcrossTutors() {
+        val openers = Regex("""^(última menção ao roque|segue o jogo\b)""")
+        for (id in tutorIds) for (e in bank(id).entries()) {
+            assertTrue(!openers.containsMatchIn(normalized(e.phrase.text)), "$id ${e.intent}/${e.key} repeats an opening: ${e.phrase.text}")
+        }
+    }
+
+    // ---- Concordância: {peca_art} é "o bispo" ou "a dama"; nada ao redor pode supor o gênero ----
+
+    /** Palavras que só concordam com peça masculina, ou o pronome que a retoma (ele/o/dele). */
+    private val MASCULINE_ONLY = Regex(
+        """(?<!\p{L})(ele|dele|sozinho|exposto|isolado|capturado|protegido|ameaçado|solto|cravado|apoiado|pronto|posto)(?!\p{L})|(?<!\p{L})o (protege|cobre|escolta|acompanha|defende)|(?<!\p{L})(sustentá|protegê|defendê)-lo""",
+        RegexOption.IGNORE_CASE,
+    )
+
+    @Test
+    fun phrasesWithAPieceSlotWorkForBothGenders() {
+        val withPiece = Regex("""\{(seu_|meu_)?peca[23]?(_art)?}""")
+        for (id in tutorIds) for (e in bank(id).entries()) {
+            val text = e.phrase.text
+            if (!withPiece.containsMatchIn(text)) continue
+            // "o adversário" e "o rei" são masculinos de fato; só a frase inteira sem eles é testada.
+            val sentence = text.replace(Regex("""(?<!\p{L})(adversário|rei|centro)[^.!?]*"""), "")
+            assertTrue(!MASCULINE_ONLY.containsMatchIn(sentence), "$id ${e.intent}/${e.key} supõe peça masculina: $text")
+        }
+    }
 }
