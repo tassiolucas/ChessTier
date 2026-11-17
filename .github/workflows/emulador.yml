@@ -21,11 +21,10 @@ jobs:
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'emulador')
     runs-on: [self-hosted, kvm]
     timeout-minutes: 40
-    env:
-      # AVD cache lives in the runner volume, not in the job workspace.
-      ANDROID_AVD_HOME: ${{ runner.tool_cache }}/avd
     steps:
       - uses: actions/checkout@v5
+      - name: AVD cache in the runner volume
+        run: echo "ANDROID_AVD_HOME=$RUNNER_TOOL_CACHE/avd" >> "$GITHUB_ENV"
       - name: Helper tests
         run: cd scripts/emulator && python3 -m unittest test_uidump
       - uses: ./.github/actions/setup-ci
