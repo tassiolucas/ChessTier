@@ -34,6 +34,7 @@ import app.chesstier.lessons.TutorLessons
 import app.chesstier.lessons.Lesson
 import app.chesstier.lessons.intro
 import app.chesstier.lessons.afterIntroVideo
+import app.chesstier.navigation.immersive
 import app.chesstier.lessons.introVideoSource
 import app.chesstier.lessons.introVideoVolume
 import app.chesstier.lessons.tutorCardEntry
@@ -133,7 +134,7 @@ fun ChessTierApp(
       ) {
         PaperBackground {
             Column(Modifier.fillMaxSize()) {
-                Box(Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(WindowInsets.displayCutout)) {
+                Box(Modifier.weight(1f).fillMaxWidth().then(if (stack.current.immersive) Modifier else Modifier.windowInsetsPadding(WindowInsets.displayCutout))) {
                     // Each destination keeps its own saved state while it is off screen.
                     stateHolder.SaveableStateProvider(stack.current.key) {
                         when (val destination = stack.current) {
@@ -329,25 +330,20 @@ fun ChessTierApp(
                                     val target = afterIntroVideo(destination.replay, presentation)
                                     stack = if (target == null) stack.pop() else stack.replaceTop(target)
                                 }
-                                // Cache hit plays at once; otherwise the pack downloads while Back stays available.
-                                // The downloaded file (AssetStore, #311) plays when it exists; the bundled film is only the fallback
-                                // (offline, hash mismatch, Wi-Fi only).
-                                val video by produceState<IntroVideoFile>(IntroVideoFile.Loading, destination.tutorId) {
-                                    value = facade.introVideoPath(destination.tutorId)?.let(IntroVideoFile::Ready) ?: IntroVideoFile.Missing
-                                }
+                                // Plays at once: the cached pack file if there is one, else the bundled film. The pack downloads
+                                // in the background for next time; it never blocks the first showing (#397).
+                                val source = androidx.compose.runtime.remember(destination.tutorId) { facade.introVideoSourceNow(destination.tutorId) }
+                                // Launched on the app scope so leaving the screen when the film ends does not cancel the download.
+                                LaunchedEffect(destination.tutorId) { scope.launch { facade.introVideoPath(destination.tutorId) } }
                                 val voiceMuted by facade.voiceMuted.collectAsState()
-                                FullScreenFrame(onBack = goBack) {
-                                    val v = video
-                                    if (v != IntroVideoFile.Loading) {
-                                        IntroVideoPlayer(
-                                            source = introVideoSource((v as? IntroVideoFile.Ready)?.path) { true },
-                                            volume = introVideoVolume(voiceMuted),
-                                            onFinished = { scope.launch { facade.markIntroVideoSeen(destination.tutorId); next() } },
-                                            // No player on this platform: go on without marking the video as seen.
-                                            onUnavailable = next,
-                                        )
-                                    }
-                                }
+                                ImmersiveEffect(destination.immersive)
+                                IntroVideoPlayer(
+                                    source = source,
+                                    volume = introVideoVolume(voiceMuted),
+                                    onFinished = { scope.launch { facade.markIntroVideoSeen(destination.tutorId); next() } },
+                                    // No player on this platform: go on without marking the video as seen.
+                                    onUnavailable = next,
+                                )
                             }
                             Destination.BadgeEarned -> {
                                 val earned = badgeEarned
