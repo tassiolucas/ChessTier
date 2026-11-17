@@ -24,6 +24,7 @@ import app.chesstier.TrainingFacade
 import app.chesstier.navigation.BackStack
 import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.Roster
+import app.chesstier.game.FreePlayEntry
 import app.chesstier.navigation.Destination
 import app.chesstier.ui.badge.BadgeEarnedScreen
 import app.chesstier.ui.home.HomeHubActions
@@ -207,6 +208,21 @@ fun ChessTierApp(
                                 }
                             }
                             Destination.Collectibles -> app.chesstier.ui.badge.CollectiblesScreen(journey, devMode = facade.devMode.collectAsState().value)
+                            Destination.FreePlay -> {
+                                val gameActive by facade.gameActive.collectAsState()
+                                when (FreePlayEntry.of(gameActive)) {
+                                    FreePlayEntry.Resume -> FreePlayResume(onResume = { stack = stack.push(Destination.Match()) })
+                                    FreePlayEntry.Setup -> FreeSetupRoute(
+                                        boardPreference = facade.boardPreference,
+                                        onBack = null,
+                                        onPickBoard = { stack = stack.push(Destination.BoardPicker) },
+                                        onStart = {
+                                            facade.beginFreeMatch(it)
+                                            stack = stack.push(Destination.Match())
+                                        },
+                                    )
+                                }
+                            }
                             is Destination.Tab -> TabPlaceholder(destination)
                             is Destination.Match -> {
                                 // Every match belongs to a journey floor; its character coaches here.

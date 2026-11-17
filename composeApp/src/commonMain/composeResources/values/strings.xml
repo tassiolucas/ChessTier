@@ -373,13 +373,14 @@
     <string name="free_color">Cor</string>
     <string name="free_color_white">Brancas</string>
     <string name="free_color_black">Pretas</string>
-    <string name="free_color_random">Sorteio</string>
     <string name="free_board">Tabuleiro</string>
     <string name="free_board_change">Trocar</string>
     <string name="free_clock">Relógio</string>
     <string name="free_clock_none">Sem relógio</string>
     <string name="free_clock_minutes">%1$d min</string>
     <string name="free_clock_increment">%1$d min + %2$d s</string>
+    <string name="free_resume">Retomar a partida</string>
+    <string name="free_resume_subtitle">Sua partida continua de onde parou.</string>
     <string name="free_start">Começar a partida</string>
     <string name="academy_home_coming_soon">Em breve</string>
     <string name="academy_home_eyebrow">ESTUDE COM O PORQUÊ</string>
