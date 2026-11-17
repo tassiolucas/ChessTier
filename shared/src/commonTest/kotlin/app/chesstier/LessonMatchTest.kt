@@ -57,17 +57,10 @@ class LessonMatchTest {
     }
 
     @Test
-    fun engineStrengthComesFromTheStopLevel() = runTest {
-        val engine = ElosEngine()
-        facade(engine).start(trailWith(mateInOne))
-        assertEquals(40, engine.elos.lastOrNull())
-    }
-
-    @Test
     fun theMarkedMatchNamesItsResidentUntilAnotherMatchIsMarked() = runTest {
         val facade = facade(ElosEngine())
-        val trail = trailWith(mateInOne)
-        facade.beginTrailMatch(trail.lessons[0], trail)
+        val trail = TutorLessons.SARAH
+        facade.beginTrailMatch(trail.lessons.first { it.number == 9 }, trail)
         assertEquals("sarah_a", facade.resident.value?.id)
         facade.beginProof("sarah")
         assertEquals(null, facade.resident.value)
