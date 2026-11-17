@@ -19,6 +19,7 @@ class EndgameSession(private val startFen: String, val goal: EndgameGoal, privat
     suspend fun play(move: Move): EndgameJudgement? {
         if (status != EndgameStatus.PLAYING || !game.isLegal(move)) return null
         val judgement = judge.judge(game, move)
+        record(move)
         game.applyMove(move)
         heldMoves++
         if (judgement is EndgameJudgement.Worsened) gaveAway = true
@@ -28,12 +29,31 @@ class EndgameSession(private val startFen: String, val goal: EndgameGoal, privat
 
     /** Applies the opponent's reply (from the engine). Ignored when illegal or the game is over. */
     fun applyOpponent(move: Move) {
-        if (status != EndgameStatus.PLAYING || !game.applyMove(move)) return
+        if (status != EndgameStatus.PLAYING || !game.isLegal(move)) return
+        record(move)
+        game.applyMove(move)
         refreshStatus()
+    }
+
+    /** SAN of every move played so far (player and opponent), in order; feeds the lesson's move bar. */
+    val sans: List<String> get() = played.map { it.second }
+
+    /** Board placement after the first [ply] moves of this attempt (0 = the lesson's start position). */
+    fun placementAt(ply: Int): String {
+        val replay = ChessGame.fromFen(startFen)
+        played.take(ply).forEach { replay.applyMove(it.first) }
+        return replay.placement
+    }
+
+    private val played = mutableListOf<Pair<Move, String>>()
+
+    private fun record(move: Move) {
+        played += move to game.san(move)
     }
 
     fun reset() {
         game = ChessGame.fromFen(startFen)
+        played.clear()
         status = EndgameStatus.PLAYING
         heldMoves = 0
         gaveAway = false
