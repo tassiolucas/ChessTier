@@ -113,6 +113,17 @@ class LessonMatchTest {
     }
 
     @Test
+    fun anUnmarkedGameAfterAWonResidentGameHasNoResident() = runTest {
+        val facade = facade(ElosEngine())
+        facade.start(trailWith(mateInOne))
+        assertEquals("sarah_a", facade.resident.value?.id)
+        facade.simulateUci("a1a8")
+        assertEquals("1-0", facade.gameOver.value?.result)
+        facade.startGame(app.chesstier.game.PlayerColor.WHITE)
+        assertEquals(null, facade.resident.value, "stale resident in an unmarked game")
+    }
+
+    @Test
     fun aLostResidentGameIsKeptForTheReview() = runTest {
         val facade = facade(ElosEngine("a8a1"))
         val trail = trailWith(mateInOneAgainstUs)
