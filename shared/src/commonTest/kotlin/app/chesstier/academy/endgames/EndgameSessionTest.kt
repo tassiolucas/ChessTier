@@ -59,3 +59,35 @@ class EndgameSessionTest {
         assertEquals("7k/5Q2/6K1/8/8/8/8/8 w - - 0 1", s.game.fen())
     }
 }
+
+class EndgameSessionHistoryTest {
+    private val fen = "7k/5Q2/6K1/8/8/8/8/8 w - - 0 1"
+    private fun session() = EndgameSession(fen, EndgameGoal.DRAW, EndgameJudge(AlwaysDraw()))
+
+    @Test fun recordsPlayerAndOpponentMovesAsSan() = runTest {
+        val s = session()
+        s.play(Move("f7", "e7"))
+        s.applyOpponent(Move("h8", "g8"))
+        assertEquals(listOf("Qe7", "Kg8"), s.sans)
+    }
+
+    @Test fun placementAtPlyWalksBackFromTheLessonStartNotTheStandardStart() = runTest {
+        val s = session()
+        val start = s.game.placement
+        s.play(Move("f7", "e7"))
+        val afterOne = s.game.placement
+        s.applyOpponent(Move("h8", "g8"))
+        assertEquals(start, s.placementAt(0))
+        assertEquals(afterOne, s.placementAt(1))
+        assertEquals(s.game.placement, s.placementAt(2))
+    }
+
+    @Test fun rejectedMovesAreNotRecordedAndResetClearsTheHistory() = runTest {
+        val s = session()
+        s.play(Move("f7", "a1"))
+        assertEquals(emptyList(), s.sans)
+        s.play(Move("f7", "e7"))
+        s.reset()
+        assertEquals(emptyList(), s.sans)
+    }
+}

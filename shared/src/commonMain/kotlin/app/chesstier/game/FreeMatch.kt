@@ -73,3 +73,18 @@ fun parseFreeElo(kind: EngineKind, text: String): Int? =
 
 /** Elo a shortcut selects for [kind]. */
 fun presetFreeElo(kind: EngineKind, preset: FreeEloPreset): Int = preset.elo.coerceIn(freeEloRange(kind))
+
+/** What the "Jogo livre" tab does when opened (#356). */
+enum class FreePlayEntry {
+    Setup, Resume;
+
+    companion object {
+        fun of(gameActive: Boolean): FreePlayEntry = if (gameActive) Resume else Setup
+    }
+}
+
+/** Colours offered in the free-match setup: the player picks one, no draw (#356). */
+val FREE_COLOR_CHOICES: List<FreeMatchColor> = listOf(FreeMatchColor.WHITE, FreeMatchColor.BLACK)
+
+/** Colour selected when the setup opens. */
+val FREE_COLOR_DEFAULT: FreeMatchColor = FreeMatchColor.WHITE

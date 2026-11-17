@@ -156,6 +156,9 @@ class TrainingFacade(
     /** How long the opponent takes to show its move (Fast / Normal / Slow). */
     val opponentPace = app.chesstier.game.OpponentPacePreference(boardStore)
 
+    /** How fast pieces glide on the board (Slow / Normal / Fast); the UI and #358 read it from here. */
+    val animationSpeed = app.chesstier.game.AnimationSpeedPreference(boardStore)
+
     /** Waits so that the puzzle/lesson reply shows ~500 ms (scaled by the pace) after the player's move. */
     private suspend fun pauseBeforePuzzleReply() {
         if (visualPause) kotlinx.coroutines.delay(app.chesstier.game.OpponentPause.puzzleTargetMs(opponentPace.selected))
@@ -515,10 +518,22 @@ class TrainingFacade(
     suspend fun startTrailPuzzle(stop: app.chesstier.lessons.Lesson, trail: app.chesstier.lessons.TutorLessons = app.chesstier.lessons.TutorLessons.SARAH): Boolean {
         val kind = stop.kind as? app.chesstier.lessons.LessonFormat.Puzzles ?: return false
         if (!_devMode.value && (!canEnterTutor(trail.tutorId) || progress.getLessonProgress(trail.tutorId).stateOf(trail, stop.number) == app.chesstier.lessons.LessonState.LOCKED)) return false
+        // An unfinished game (restored at launch, left with Back) must not block the lesson: same as startGame, it is replaced.
+        discardUnfinishedGame()
         val concept = kind.theme.concept
         val started = startFromPack(trail, stop, kind) || (if (concept != null) startPuzzle(concept) else startAnyPuzzle())
         if (started) trailPuzzle = trail to stop
         return started
+    }
+
+    /** Drops the game in progress without recording a result; the puzzle takes the board. */
+    private fun discardUnfinishedGame() {
+        if (!_gameActive.value) return
+        teachingAnswer?.complete(TeachingChoice.CONTINUE)
+        loop?.close()
+        loop = null
+        sessions.clear()
+        _gameActive.value = false
     }
 
     private val stopPicker = app.chesstier.puzzle.LessonStopPicker()
@@ -534,6 +549,22 @@ class TrainingFacade(
         val puzzle = app.chesstier.puzzle.Puzzle(position.id, position.fen, position.solution, position.rating, emptySet())
         val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
         puzzleSession = session
+        publishPuzzle(session)
+        return true
+    }
+
+    /**
+     * Free training: opens a random position among the lesson positions already solved, from every floor pack.
+     * A review never changes the lesson progress. false = a game is on or nothing was solved yet.
+     */
+    suspend fun startLessonReview(): Boolean {
+        if (_gameActive.value) return false
+        val packs = app.chesstier.journey.Roster.all.mapNotNull { lessonPacks(it.floor) }
+        val position = app.chesstier.puzzle.LessonReview.pick(packs, _puzzleTraining.value.solved, random) ?: return false
+        val puzzle = app.chesstier.puzzle.Puzzle(position.id, position.fen, position.solution, position.rating, emptySet())
+        val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
+        puzzleSession = session
+        trailPuzzle = null
         publishPuzzle(session)
         return true
     }

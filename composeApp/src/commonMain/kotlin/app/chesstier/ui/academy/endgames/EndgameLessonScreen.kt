@@ -53,7 +53,9 @@ import app.chesstier.resources.academy_endgames_result_lost
 import app.chesstier.resources.academy_endgames_result_won
 import app.chesstier.resources.academy_endgames_why_heading
 import app.chesstier.resources.academy_endgames_your_turn
+import app.chesstier.match.HistoryCursor
 import app.chesstier.ui.ChessBoardView
+import app.chesstier.ui.kit.MoveBar
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.hairline
@@ -82,6 +84,10 @@ fun EndgameLessonScreen(lesson: EndgameLesson, env: EndgamesEnvironment, onCompl
     var worsened by remember(lesson.id) { mutableStateOf<EndgameJudgement.Worsened?>(null) }
     var offline by remember(lesson.id) { mutableStateOf(false) }
     tick.let { /* read so the screen follows the session */ }
+    var storedCursor by remember(lesson.id) { mutableStateOf(HistoryCursor()) }
+    // Aligned with the move list in the same composition (a new move or a restart returns to the live position).
+    val cursor = storedCursor.withMoveCount(session.sans.size)
+    LaunchedEffect(session.sans.size) { storedCursor = cursor }
 
     LaunchedEffect(lesson.id) {
         runCatching { engine.start(EngineSettings(kind = EngineKind.STOCKFISH, elo = 3190, skillLevel = 20, movetimeMs = 300)) }
@@ -102,11 +108,11 @@ fun EndgameLessonScreen(lesson: EndgameLesson, env: EndgamesEnvironment, onCompl
         Text("${lesson.level.name} · ${stringResource(goal)}", style = ChessTier.type.plate.copy(color = colors.support))
         Box(Modifier.fillMaxWidth()) {
             ChessBoardView(
-                placement = session.game.placement,
+                placement = if (cursor.isLive) session.game.placement else session.placementAt(cursor.shownPly),
                 userColor = if (playerWhite) PlayerColor.WHITE else PlayerColor.BLACK,
                 orientation = null,
                 highlight = null,
-                interaction = BoardInteraction(
+                interaction = if (!cursor.isLive) null else BoardInteraction(
                     canPick = { sq -> session.playerToMove && session.game.pieceAt(sq)?.isUpperCase() == playerWhite },
                     targetsFrom = { from -> session.game.legalMoves().filter { it.from == from }.map { it.to }.toSet() },
                     onMove = { from, to ->
@@ -122,6 +128,7 @@ fun EndgameLessonScreen(lesson: EndgameLesson, env: EndgamesEnvironment, onCompl
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        MoveBar(session.sans, cursor.shownPly, onNavigate = { ply -> storedCursor = cursor.navigateTo(ply) })
         StatusLine(session, lesson.goal)
         worsened?.let { w ->
             judgementText(w)?.let { text ->
