@@ -50,6 +50,8 @@ import app.chesstier.resources.match_review_moment
 import app.chesstier.resources.match_review_previous
 import app.chesstier.resources.match_review_next
 import app.chesstier.resources.match_review_close
+import app.chesstier.resources.match_threat_prompt
+import app.chesstier.ui.match.ThreatAskRow
 import app.chesstier.resources.match_review_open
 import app.chesstier.resources.allStringResources
 import androidx.compose.foundation.background
@@ -159,10 +161,16 @@ fun PlayScreen(
         ?.let { listOf(BoardArrow(it.from, it.to, ArrowStyle.HINT)) }.orEmpty()
     LaunchedEffect(notationFocus) { if (notationFocus != null) { delay(NOTATION_FOCUS_MS); notationFocus = null } }
     var badge by remember { mutableStateOf(initialBadge) }
+    // #62: after "O que ele ameaça?" the next board tap (or "Nada") is the player's answer.
+    val threatAsk = remember { ThreatAsk() }
     var storedCursor by remember { mutableStateOf(HistoryCursor()) }
     // Aligned with the move list in the same composition: the effect below runs one frame late, and a stale
     // cursor over a shorter list (new game, take back) made the move bar throw.
     val cursor = storedCursor.withMoveCount(moves.size)
+    val canAskThreat = gameActive && gameOver == null && review == null && teaching == null && cursor.isLive
+    // Same composition as the position, so a stale question never reaches the bubble or the board.
+    val askingThreat = threatAsk.asking && canAskThreat
+    LaunchedEffect(canAskThreat, moves.size) { threatAsk.sync(canAskThreat, moves.size) }
     var whiteMs by remember { mutableStateOf(DEFAULT_CLOCK_MS) }
     var blackMs by remember { mutableStateOf(DEFAULT_CLOCK_MS) }
     LaunchedEffect(facade) { facade.badges.collect { badge = it } }
@@ -233,6 +241,7 @@ fun PlayScreen(
     // Marked terms ([[term]]) stay in the text: the bubble underlines them and opens the glossary.
     val spoken = feed.firstOrNull()
     val bubble = when {
+        askingThreat -> stringResource(Res.string.match_threat_prompt)
         !cursor.isLive -> stringResource(Res.string.match_viewing_history)
         // Before the first move of a challenge or proof game: who, which level, and that the strength adapts.
         opponentId != null && gameActive && moves.isEmpty() ->
@@ -248,7 +257,7 @@ fun PlayScreen(
         cursor = cursor,
         gameOver = gameOver != null,
         onBack = onBack,
-        onMenu = { menuOpen = true },
+        onMenu = { threatAsk.reset(); menuOpen = true },
         onNavigate = { ply -> storedCursor = cursor.navigateTo(ply) },
         onTermClick = { glossaryTerm = it },
         onBubbleTap = { historyOpen = true },
@@ -281,7 +290,14 @@ fun PlayScreen(
                     }
                 }
             }
-            gameOver?.let { outcome -> GameOverBar(outcome, onNewGame = { c -> scope.launch { facade.startGame(c, opponentId) } }) }
+            if (canAskThreat) {
+                ThreatAskRow(
+                    asking = askingThreat,
+                    onAsk = threatAsk::ask,
+                    onNothing = { threatAsk.reset(); scope.launch { facade.guessThreat(null) } },
+                )
+            }
+            gameOver?.let { outcome -> GameOverBar(outcome, onNewGame = { c -> threatAsk.reset(); scope.launch { facade.startGame(c, opponentId) } }) }
         },
     ) {
         Box(Modifier.fillMaxWidth()) {
@@ -292,7 +308,8 @@ fun PlayScreen(
                 orientation = orientation,
                 highlight = if (rv != null || !cursor.isLive) null else highlight,
                 checkSquare = if (cursor.isLive) checkSquare else null,
-                interaction = if (teaching == null && rv == null) interaction else null,
+                interaction = if (teaching == null && rv == null && !askingThreat) interaction else null,
+                onSquareTap = if (askingThreat) { sq -> threatAsk.reset(); scope.launch { facade.guessThreat(sq) } } else null,
                 arrows = rv?.arrows ?: teaching?.arrows ?: notationArrow,
                 flashSquares = (notationFocus as? NotationFocus.Square)?.let { setOf(it.square) }.orEmpty(),
                 arrangeMarks = if (rv == null) arrangeMarks else emptySet(),
