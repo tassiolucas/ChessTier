@@ -4,6 +4,8 @@ import app.chesstier.board.SimulatedChessnutBoard
 import app.chesstier.coach.director.TeachingChoice
 import app.chesstier.coach.swap.SwapAttempt
 import app.chesstier.sim.Posicoes.INICIAL
+import app.chesstier.ui.boardInput
+import app.chesstier.ui.swapInteraction
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -23,6 +25,24 @@ class CenariosSentarNoLugarTest {
         esperar("os LEDs mostram a seta da punição antes do desafio") { leds.isNotEmpty() }
     }
 
+    /**
+     * Faz o lance pela mesma entrada que a tela dá ao tabuleiro (#64): com o momento de ensino ainda aberto,
+     * só o desafio libera o toque. Sem a ligação na tela, [boardInput] devolve null e o lance não acontece.
+     */
+    private fun Simulacao.lanceNaTela(de: String, para: String) {
+        val swap = facade.swap.value ?: error("desafio fechado")
+        val entrada = boardInput(
+            play = null,
+            swap = swapInteraction(swap.challenge.fen, onMove = { facade.swapMove(it) }, onPromotion = { _, _, _ -> }),
+            swapOpen = true,
+            teaching = facade.teaching.value != null,
+            reviewing = facade.review.value != null,
+            askingThreat = false,
+        ) ?: error("o tabuleiro da tela está inerte durante o desafio")
+        conferir("a peça pode ser pega na tela") { entrada.canPick(de) && para in entrada.targetsFrom(de) }
+        entrada.onMove(de, para)
+    }
+
     /** Abre o desafio, joga a punição na tela e confere que nada mexeu na mesa. */
     private suspend fun Simulacao.desafioNaTela() {
         val mesa = posicaoNoChessnut
@@ -30,7 +50,8 @@ class CenariosSentarNoLugarTest {
         conferir("abre o desafio") { kotlinx.coroutines.runBlocking { facade.beginSwap() } }
         esperar("LEDs apagados durante o desafio") { leds.isEmpty() }
         print("desafio-aberto")
-        conferir("o lance do desafio é o melhor") { facade.swapMove("h8h7") == SwapAttempt.Best }
+        lanceNaTela("h8", "h7")
+        conferir("o lance feito na tela é julgado como o melhor") { facade.swap.value?.last == SwapAttempt.Best }
         pausa(800)
         conferir("LEDs seguem apagados depois do lance na tela") { leds.isEmpty() }
         conferir("o tabuleiro físico está intacto") { posicaoNoChessnut == mesa }
