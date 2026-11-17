@@ -211,6 +211,8 @@ fun ChessTierApp(
                             is Destination.Match -> {
                                 // Every match belongs to a journey floor; its character coaches here.
                                 val floorOpponent = Roster.byId(destination.opponentId.orEmpty()) ?: Roster.forFloor(journey.currentFloor)
+                                // Observed so a board change made on screen restyles the match too (#354).
+                                facade.boardPreference.changes.collectAsState().value
                                 val boardStyle = rememberBoardStyle(facade.boardLookFor(floorOpponent ?: LocalOpponent.current).board())
                                 androidx.compose.runtime.CompositionLocalProvider(
                                     LocalCoach provides momentCoach(coach, floorOpponent),

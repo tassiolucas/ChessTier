@@ -1,12 +1,22 @@
 package app.chesstier.journey
 
 import app.chesstier.data.KeyValueStore
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 /** Persisted board-set choice of the player (entry point of the Options menu, #235). */
 class BoardPreference(private val store: KeyValueStore) {
+    private val state = MutableStateFlow(CommonBoardSet.fromId(store.getString(KEY)))
+
+    /** Observable choice: the UI collects it so a change restyles every board already on screen (#354). */
+    val changes: StateFlow<CommonBoardSet> get() = state
+
     var selected: CommonBoardSet
         get() = CommonBoardSet.fromId(store.getString(KEY))
-        private set(value) = store.putString(KEY, value.id)
+        private set(value) {
+            store.putString(KEY, value.id)
+            state.value = value
+        }
 
     /** True until the player has chosen a board once (the first-run welcome asks, #346). */
     val needsFirstChoice: Boolean get() = store.getString(KEY) == null
