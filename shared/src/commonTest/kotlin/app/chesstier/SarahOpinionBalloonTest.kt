@@ -2,6 +2,8 @@ package app.chesstier
 
 import app.chesstier.analysis.MaterialAnalysisEngine
 import app.chesstier.board.MockChessnutBoard
+import app.chesstier.coach.director.BasicCoachWriter
+import app.chesstier.coach.director.CoachWriter
 import app.chesstier.coach.director.Intent
 import app.chesstier.coach.director.UtteranceSpec
 import app.chesstier.data.InMemoryKeyValueStore
@@ -37,15 +39,24 @@ class SarahOpinionBalloonTest {
     private val black = listOf("e7e5", "b8c6", "g8f6", "d7d6", "f8e7", "e8g8")
     private val opinionIntents = setOf(Intent.OPINION, Intent.CORRECT_FIRST, Intent.CORRECT_AGAIN, Intent.CORRECT_ACK, Intent.HANGING)
 
-    private class Run(val facade: TrainingFacade, val speech: SpokenLog, val specs: List<UtteranceSpec>)
+    /** Remembers the text written for each intent, so a test can ask what was said for an opinion. */
+    private class RecordingWriter : CoachWriter {
+        private val basic = BasicCoachWriter()
+        val written = mutableListOf<Pair<Intent, String>>()
+        override suspend fun write(spec: UtteranceSpec, ctx: app.chesstier.coach.director.WriterContext): String? =
+            basic.write(spec, ctx)?.also { written += spec.intent to it }
+    }
+
+    private class Run(val facade: TrainingFacade, val speech: SpokenLog, val specs: List<UtteranceSpec>, val writer: RecordingWriter)
 
     private suspend fun play(coachId: String): Run {
         val speech = SpokenLog()
         val specs = mutableListOf<UtteranceSpec>()
+        val writer = RecordingWriter()
         val progress = LocalProgressRepository(InMemoryKeyValueStore())
         progress.saveProfile(PlayerProfile(name = "Ana", coachId = coachId))
         val facade = TrainingFacade(
-            random = Random(1), board = MockChessnutBoard(), engine = TeachEngine(*black.toTypedArray()), progress = progress,
+            random = Random(1), board = MockChessnutBoard(), engine = TeachEngine(*black.toTypedArray()), progress = progress, writer = writer,
             analyst = MaterialAnalysisEngine(), sessions = SessionRepository(InMemoryKeyValueStore()),
             speech = SpeechQueue(speech, CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)),
         )
@@ -53,7 +64,7 @@ class SarahOpinionBalloonTest {
         CoroutineScope(SupervisorJob() + Dispatchers.Unconfined).launch { facade.utterances.collect { specs += it } }
         facade.startGame(PlayerColor.WHITE)
         withContext(Dispatchers.Default) { withTimeout(30_000) { white.forEach { facade.simulateUci(it) } } }
-        return Run(facade, speech, specs.toList())
+        return Run(facade, speech, specs.toList(), writer)
     }
 
     @Test
@@ -62,6 +73,13 @@ class SarahOpinionBalloonTest {
         assertTrue(run.specs.any { it.intent in opinionIntents }, "Sarah gave no opinion: ${run.specs.map { it.intent }}")
         val feed = run.facade.coachFeed.value
         val aloud = run.speech.spoken
+        // Direct: no line written for an opinion intent reaches the TTS, and each one is in the balloon.
+        val opinionLines = run.writer.written.filter { it.first in opinionIntents }.map { it.second }
+        assertTrue(opinionLines.isNotEmpty(), "writer never produced an opinion line")
+        opinionLines.forEach { line ->
+            assertFalse(line in aloud, "opinion line was spoken: '$line' spoken=$aloud")
+            assertTrue(line in feed, "opinion line missing from the balloon: '$line'")
+        }
         // Every line in the balloon that is not in the TTS is an opinion-bank line, and there is at least one.
         val textOnly = feed.filter { it !in aloud }
         assertTrue(textOnly.any { it.isNotBlank() && !it.startsWith("Prazer") }, "no text-only line in the balloon: $feed")

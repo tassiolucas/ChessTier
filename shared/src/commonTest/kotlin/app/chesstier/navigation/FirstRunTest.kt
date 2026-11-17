@@ -5,6 +5,8 @@ import app.chesstier.journey.BoardPreference
 import app.chesstier.journey.CommonBoardSet
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class FirstRunTest {
     private val store = InMemoryKeyValueStore()
@@ -39,9 +41,23 @@ class WelcomeBackKeepsDefaultTest {
     fun `leaving the welcome by back keeps the default board and it is never asked again`() {
         val store = InMemoryKeyValueStore()
         val preference = BoardPreference(store)
-        // What the shell does when the welcome is dismissed without picking (App.goBack, #268).
-        preference.select(preference.selected)
+        val opened = FirstRun.initialStack(BackStack(), preference)
+        assertEquals(Destination.Welcome, opened.current)
+
+        val after = FirstRun.back(opened, preference)
+
+        assertEquals(BackStack(), after)
         assertEquals(CommonBoardSet.CLASSICO, BoardPreference(store).selected)
+        assertFalse(BoardPreference(store).needsFirstChoice)
         assertEquals(BackStack(), FirstRun.initialStack(BackStack(), BoardPreference(store)))
+    }
+
+    @Test
+    fun `back from any other screen does not touch the board preference`() {
+        val store = InMemoryKeyValueStore()
+        val preference = BoardPreference(store)
+        val stack = BackStack().push(Destination.OpeningsList)
+        assertEquals(BackStack(), FirstRun.back(stack, preference))
+        assertTrue(preference.needsFirstChoice)
     }
 }
