@@ -37,6 +37,7 @@ class HomeHubScreenshotTest {
         PlayerProfile(name = "Tássio", estimatedRating = 512),
         JourneyProgress(listOf(FloorProgress.Won, FloorProgress.Training(2)) + List(10) { FloorProgress.Locked }),
         app.chesstier.data.GameRecord(result = "1-0", userColor = "white", pgn = "1. e4 e5 2. Nf3 Nc6 1-0", opponentId = "sarah"),
+        lessonsEntered = true,
     )
 
     private fun renderBytes(scene: ImageComposeScene): ByteArray {
@@ -89,7 +90,7 @@ class HomeHubScreenshotTest {
     @Test
     fun devModeShowsSarahRealInsigniaArtInDayAndNight() {
         val released = JourneyProgress().released(devMode = true)
-        val dev = HomeUiState.from(PlayerProfile(name = "Tássio"), released, null)
+        val dev = HomeUiState.from(PlayerProfile(name = "Tássio"), released, null, lessonsEntered = true)
         for (night in listOf(false, true)) {
             val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density)) {
                 ChessTierTheme(night = night) { PaperBackground { HomeHubContent(dev, noActions) } }
@@ -110,7 +111,14 @@ class HomeHubScreenshotTest {
     @Test
     fun scrollOfHomeSurvivesSwitchingTabsAndBack() {
         val journey = JourneyProgress(listOf(FloorProgress.Won, FloorProgress.Training(2)) + List(10) { FloorProgress.Locked })
-        val repo = InMemoryProgressRepository().also { runBlocking { it.saveJourney(journey) } }
+        // A fresh install's Início is short on purpose (#355); seed a saved game and the seen intro so the hub has content to scroll.
+        val repo = InMemoryProgressRepository().also {
+            runBlocking {
+                it.saveJourney(journey)
+                it.markIntroVideoSeen(app.chesstier.lessons.TutorLessons.SARAH.tutorId)
+                it.addGame(app.chesstier.data.GameRecord(result = "1-0", userColor = "white", pgn = "1. e4 e5 2. Nf3 Nc6 1-0", opponentId = "sarah"))
+            }
+        }
         val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), progress = repo)
         runBlocking { facade.initialize() }
         val width = (412 * density).toInt()

@@ -14,6 +14,17 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.key
+import androidx.compose.ui.draw.rotate
+import app.chesstier.academy.AcademyLevel
+import app.chesstier.ui.flatShadow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
@@ -21,6 +32,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import app.chesstier.ui.kit.NotationText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import app.chesstier.MoveHighlight
+import app.chesstier.chess.ChessGame
+import app.chesstier.chess.NotationFocus
+import app.chesstier.chess.NotationTarget
+import app.chesstier.coach.director.ArrowStyle
+import app.chesstier.coach.director.BoardArrow
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -91,12 +113,13 @@ class NotationCard(val done: Int, val total: Int, val onOpen: () -> Unit)
 
 /** Board 6c: search, side and level filters, "Princípios", ECO families that fold. */
 @Composable
-fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modifier = Modifier, initiallyOpen: String = "", initiallyHelpOpen: Boolean = false, notation: NotationCard? = null) {
+fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modifier = Modifier, initiallyOpen: String = "", initiallyHelpOpen: Boolean = false, initiallyLevelHelpOpen: Boolean = false, notation: NotationCard? = null) {
     var query by rememberSaveable { mutableStateOf("") }
     var side by rememberSaveable { mutableStateOf(SideFilter.ALL) }
     var level by rememberSaveable { mutableStateOf(0) } // 0 = any level
     var open by rememberSaveable { mutableStateOf(initiallyOpen) } // ECO letters of the unfolded families, e.g. "BC"
     var ecoHelp by rememberSaveable { mutableStateOf(initiallyHelpOpen) }
+    var levelHelp by rememberSaveable { mutableStateOf(initiallyLevelHelpOpen) }
     var principles by rememberSaveable { mutableStateOf(false) }
     val filtering = query.isNotBlank() || side != SideFilter.ALL || level != 0
     val groups = OpeningBrowser.grouped(book, query, side, level.takeIf { it != 0 })
@@ -132,6 +155,7 @@ fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modi
                 Chip(stringResource(Res.string.academy_openings_level, n), level == n, Modifier.weight(1f)) { level = if (level == n) 0 else n }
             }
         }
+        LevelHelp(levelHelp) { levelHelp = !levelHelp }
         InkBox(onClick = { principles = !principles }) {
             Caption(stringResource(Res.string.academy_openings_start_here))
             Text(stringResource(Res.string.academy_openings_principles_title), style = MaterialTheme.typography.titleMedium.copy(color = c.ink))
@@ -154,26 +178,39 @@ fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modi
         }
         if (groups.isEmpty()) Text(stringResource(Res.string.academy_openings_empty), style = MaterialTheme.typography.bodyLarge.copy(color = c.support))
         groups.forEach { g ->
-            val unfolded = filtering || g.family.eco in open
-            val toggle = stringResource(if (unfolded) Res.string.academy_openings_collapse else Res.string.academy_openings_expand, g.family.name)
-            Row(
-                Modifier.fillMaxWidth().border(BorderStroke(1.5.dp, c.ink)).background(c.bubble)
-                    .semantics { contentDescription = toggle }
-                    .clickable(role = Role.Button) { open = if (g.family.eco in open) open.replace(g.family.eco, "") else open + g.family.eco },
-            ) {
-                Column(Modifier.weight(1f).padding(12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            stringResource(Res.string.academy_openings_eco_badge, g.family.eco),
-                            style = MaterialTheme.typography.labelSmall.copy(color = c.bubble, fontWeight = FontWeight.Bold, letterSpacing = 1.sp),
-                            modifier = Modifier.background(c.ink).padding(horizontal = 8.dp, vertical = 4.dp),
-                        )
-                        Text(g.family.name, style = MaterialTheme.typography.titleMedium)
-                    }
-                    Text(g.family.summary, style = MaterialTheme.typography.bodySmall.copy(color = c.support))
+            key(g.family.eco) {
+                val unfolded = filtering || g.family.eco in open
+                FamilyCard(g, unfolded, onToggle = { open = if (g.family.eco in open) open.replace(g.family.eco, "") else open + g.family.eco }) {
+                    g.fichas.forEach { f -> key(f.id) { FichaRow(f, onClick = { onOpen(f) }) } }
                 }
             }
-            if (unfolded) g.fichas.forEach { f -> FichaRow(f, onClick = { onOpen(f) }) }
+        }
+    }
+}
+
+/** Family card: letter, name, code range and a chevron; the fichas unfold below with a smooth animation. */
+@Composable
+private fun FamilyCard(g: FamilyGroup, unfolded: Boolean, onToggle: () -> Unit, fichas: @Composable ColumnScope.() -> Unit) {
+    val c = ChessTier.colors
+    val toggle = stringResource(if (unfolded) Res.string.academy_openings_collapse else Res.string.academy_openings_expand, g.family.name)
+    val turn by animateFloatAsState(if (unfolded) 90f else 0f)
+    Column(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            Modifier.fillMaxWidth().flatShadow(c.ink, 3.dp).background(c.bubble).border(BorderStroke(1.5.dp, c.ink))
+                .semantics { contentDescription = toggle }
+                .clickable(role = Role.Button, onClick = onToggle).padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(g.family.eco, style = MaterialTheme.typography.headlineSmall.copy(color = c.bubble, fontWeight = FontWeight.Bold), modifier = Modifier.background(c.ink).width(44.dp).padding(vertical = 6.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(g.family.name, style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(Res.string.academy_openings_eco_range, EcoGuide.range(g.family.eco)), style = MaterialTheme.typography.labelSmall.copy(color = c.support))
+                Text(g.family.summary, style = MaterialTheme.typography.bodySmall.copy(color = c.support))
+            }
+            Text("›", style = MaterialTheme.typography.headlineMedium.copy(color = c.ink), modifier = Modifier.rotate(turn))
+        }
+        AnimatedVisibility(unfolded, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+            Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = fichas)
         }
     }
 }
@@ -192,6 +229,34 @@ private fun EcoHelp(open: Boolean, onToggle: () -> Unit) {
             )
         }
         if (open) InkBox { Text(stringResource(Res.string.academy_openings_eco_explain), style = MaterialTheme.typography.bodySmall) }
+    }
+}
+
+/** "o que são N1–N4?" link that unfolds what each level means, with its Elo band. */
+@Composable
+private fun LevelHelp(open: Boolean, onToggle: () -> Unit) {
+    val c = ChessTier.colors
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            stringResource(if (open) Res.string.academy_openings_levels_hide else Res.string.academy_openings_levels_what),
+            style = MaterialTheme.typography.labelLarge.copy(color = c.ink, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline),
+            modifier = Modifier.clickable(role = Role.Button, onClick = onToggle).defaultMinSize(minHeight = 48.dp).padding(vertical = 12.dp),
+        )
+        AnimatedVisibility(open, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+            InkBox {
+                Text(stringResource(Res.string.academy_openings_levels_intro), style = MaterialTheme.typography.bodySmall)
+                AcademyLevel.entries.forEach { lvl ->
+                    val (lo, hi) = lvl.ratingBand
+                    val text = when (lvl) {
+                        AcademyLevel.N1 -> stringResource(Res.string.academy_openings_level_n1, hi ?: 0)
+                        AcademyLevel.N2 -> stringResource(Res.string.academy_openings_level_n2, lo, hi ?: 0)
+                        AcademyLevel.N3 -> stringResource(Res.string.academy_openings_level_n3, lo, hi ?: 0)
+                        AcademyLevel.N4 -> stringResource(Res.string.academy_openings_level_n4, lo - 1)
+                    }
+                    Text(text, style = MaterialTheme.typography.bodySmall.copy(color = c.support))
+                }
+            }
+        }
     }
 }
 
@@ -216,6 +281,22 @@ internal fun plyOfMove(sans: List<String>, token: String): Int? {
     return if (i < 0) null else i + 1
 }
 
+/** Plies to step through, one by one, from [from] to [to] (excluded [from]); empty when already there. */
+internal fun plyPath(from: Int, to: Int): List<Int> = when {
+    to > from -> (from + 1..to).toList()
+    to < from -> (from - 1 downTo to).toList()
+    else -> emptyList()
+}
+
+/** The move that led to [ply] (1-based) as an arrow on the line, or null at the start position. */
+internal fun moveArrowAt(replay: LineReplay, ply: Int): Pair<String, String>? {
+    if (ply < 1) return null
+    val move = ChessGame.fromFen(replay.fens[ply - 1]).parseMove(replay.sans[ply - 1]) ?: return null
+    return move.from to move.to
+}
+
+private const val STEP_MS = 320L
+
 /** Board 6d: board on the line, move bar, why, plans, traps and the two actions. */
 @Composable
 fun FichaContent(
@@ -229,13 +310,36 @@ fun FichaContent(
 ) {
     var ply by rememberSaveable(ficha.id) { mutableStateOf(initialPly.coerceIn(0, replay.sans.size)) }
     val c = ChessTier.colors
-    val onMove: (String) -> Unit = { token -> plyOfMove(replay.sans, token)?.let { ply = it } }
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    var flash by remember { mutableStateOf<String?>(null) }
+    var walk by remember { mutableStateOf<Job?>(null) }
+    // A tap on a move of the line walks there ply by ply (the board slides each piece) after scrolling to the board;
+    // a bare square that is not a move of the line flashes on the board instead.
+    val onMove: (String) -> Unit = { token ->
+        walk?.cancel()
+        flash = null
+        val target = plyOfMove(replay.sans, token)
+        val focus = if (target == null) NotationTarget.resolve(token, replay.fens[ply]) else null
+        walk = scope.launch {
+            scroll.animateScrollTo(0)
+            if (target != null) {
+                for (step in plyPath(ply, target)) { ply = step; delay(STEP_MS) }
+            } else if (focus is NotationFocus.Square) {
+                flash = focus.square
+            }
+        }
+    }
+    val arrow = moveArrowAt(replay, ply)
+    Column(modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Caption("${ficha.eco} · ${sideText(ficha.side)} · ${levelsText(ficha)}".uppercase())
         Text(ficha.name, style = MaterialTheme.typography.headlineMedium)
         ChessBoardView(
             placement = replay.fens[ply].substringBefore(' '), userColor = null, orientation = BoardOrientation.Normal,
-            highlight = null, modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+            highlight = arrow?.let { MoveHighlight(it.first, it.second, awaitingBoard = false) },
+            arrows = arrow?.let { listOf(BoardArrow(it.first, it.second, ArrowStyle.HINT)) }.orEmpty(),
+            flashSquares = flash?.let { setOf(it) }.orEmpty(),
+            modifier = Modifier.fillMaxWidth().aspectRatio(1f),
         )
         MoveBar(replay.sans, ply, onPly = { ply = it })
         InkBox {

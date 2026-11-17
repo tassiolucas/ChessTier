@@ -79,38 +79,3 @@ jobs:
           for r in $RESULTS; do
             [ "$r" = "success" ] || { echo "Algum job não passou"; exit 1; }
           done
-
-  # Informative quality gates (CRAP, duplication, mutation on the diff). Never fails the PR
-  # and is deliberately NOT in `needs` of the required `testes` check.
-  qualidade:
-    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
-    timeout-minutes: 45
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - uses: ./.github/actions/setup-ci
-        with:
-          google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
-      - name: Portoes de qualidade (informativo)
-        continue-on-error: true
-        run: |
-          git fetch --no-tags origin main:refs/remotes/origin/main || true
-          ./gradlew :shared:qualityGates --no-daemon --continue
-      - name: Resumo
-        if: always()
-        run: |
-          d=shared/build/reports/quality
-          [ -f "$d/crap.md" ] && head -n 20 "$d/crap.md" >> "$GITHUB_STEP_SUMMARY"
-          [ -f "$d/duplication.txt" ] && printf '\nDuplicacao: %s bloco(s)\n' "$(grep -c '^Found a' "$d/duplication.txt")" >> "$GITHUB_STEP_SUMMARY"
-          exit 0
-      - name: Relatorios de qualidade
-        if: always()
-        continue-on-error: true
-        uses: actions/upload-artifact@v6
-        with:
-          name: portoes-de-qualidade
-          path: shared/build/reports/quality/
-          if-no-files-found: ignore
-          retention-days: 7
