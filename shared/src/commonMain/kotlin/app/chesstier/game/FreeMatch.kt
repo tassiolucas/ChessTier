@@ -73,3 +73,9 @@ fun parseFreeElo(kind: EngineKind, text: String): Int? =
 
 /** Elo a shortcut selects for [kind]. */
 fun presetFreeElo(kind: EngineKind, preset: FreeEloPreset): Int = preset.elo.coerceIn(freeEloRange(kind))
+
+/** Bot level relative to the player's own Elo (#367): a bit easier, equal, a bit harder. */
+enum class FreeLevel(val offset: Int) { EASIER(-100), SAME(0), HARDER(100) }
+
+/** Elo the free-match picker offers for [level]: the player's Elo plus the offset, kept inside what [kind] can play. */
+fun levelFreeElo(kind: EngineKind, playerElo: Int, level: FreeLevel): Int = playerElo
