@@ -17,6 +17,10 @@ class UiDumpTest(unittest.TestCase):
     def test_find_center_by_content_desc(self):
         self.assertEqual(uidump.find_center(XML, "Jogo livre"), (405, 2300))
 
+    def test_find_center_ignores_case(self):
+        self.assertEqual(uidump.find_center(XML, "INÍCIO"), (135, 2300))
+        self.assertEqual(uidump.find_center(XML, "jogo LIVRE"), (405, 2300))
+
     def test_find_center_missing(self):
         self.assertIsNone(uidump.find_center(XML, "Academia"))
 

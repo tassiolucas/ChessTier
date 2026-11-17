@@ -12,11 +12,15 @@ def _rect(node):
 
 
 def find_center(xml, text):
-    """Center of the first node whose text or content-desc contains `text`."""
+    """Center of the first node whose text or content-desc contains `text`.
+
+    The match ignores case: the UI may render labels in upper case ("INÍCIO").
+    """
+    needle = text.casefold()
     for node in ET.fromstring(xml).iter("node"):
         label = node.get("text", "") + "\n" + node.get("content-desc", "")
         r = _rect(node)
-        if r and text in label:
+        if r and needle in label.casefold():
             return ((r[0] + r[2]) // 2, (r[1] + r[3]) // 2)
     return None
 

@@ -92,7 +92,8 @@ adb shell pm clear app.chesstier >/dev/null
 step launch 1 adb shell monkey -p app.chesstier -c android.intent.category.LAUNCHER 1
 wait_tap "Got it" 5 || true
 step welcome 1 scroll_tap "Começar" 60
-step choose-board 0 wait_tap "Usar" 10
+# Optional: the flow may go straight to the home screen after "Começar".
+step choose-board 0 wait_tap "Usar" 5
 step home 1 wait_tap "Início" 30
 
 step lessons-tab 1 wait_tap "Aulas" 20
