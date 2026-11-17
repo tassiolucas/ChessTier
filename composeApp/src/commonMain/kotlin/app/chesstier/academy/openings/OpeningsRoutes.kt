@@ -32,6 +32,7 @@ import app.chesstier.resources.*
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
+import app.chesstier.ui.NightColors
 import app.chesstier.ui.FullScreenFrame
 import app.chesstier.ui.PaperButton
 import app.chesstier.ui.academy.RecordResume
@@ -145,10 +146,11 @@ private fun TrainContent(ficha: Ficha, reviews: ReviewBook, onBack: () -> Unit, 
                 hintArrow = drill.hintArrow,
                 modifier = Modifier.fillMaxWidth().aspectRatio(1f), interaction = interaction,
             )
+            val night = ChessTier.colors === NightColors
             val cards = drill.stage == DrillStage.CARDS || drill.stage == DrillStage.RANDOM_CARDS
             val frame = when {
-                cards && drill.cardRed -> DrillRed
-                cards && drill.cardsGreen > 0 && wrong == null -> DrillGreen
+                cards && drill.cardRed -> DrillFrame.red(night)
+                cards && drill.cardsGreen > 0 && wrong == null -> DrillFrame.green(night)
                 else -> ChessTier.colors.line
             }
             Column(
@@ -175,8 +177,11 @@ private fun TrainContent(ficha: Ficha, reviews: ReviewBook, onBack: () -> Unit, 
     }
 }
 
-private val DrillGreen = Color(0xFF2E7D4F)
-private val DrillRed = Color(0xFFB3382C)
+/** Card-frame feedback colors of the drill; [night] picks the variant that keeps 3:1 against the card. */
+internal object DrillFrame {
+    fun green(night: Boolean): Color = if (night) Color(0xFF3FA06A) else Color(0xFF2E7D4F)
+    fun red(night: Boolean): Color = if (night) Color(0xFFE0675A) else Color(0xFFB3382C)
+}
 
 @Composable
 private fun stageLabel(drill: LineDrill): String = when (drill.stage) {
