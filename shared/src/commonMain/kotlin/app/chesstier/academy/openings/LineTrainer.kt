@@ -30,6 +30,9 @@ class LineTrainer private constructor(
     val fen: String get() = game.fen()
     val finished: Boolean get() = ply >= mainLength || next[ply][game.positionKey()] == null
 
+    /** The move the lines play now, when it is the player's turn. */
+    fun expectedMove(): Move? = if (finished || !playerToMove()) null else next[ply].getValue(game.positionKey())
+
     /** The app's move (English SAN) when it is the app's turn, e.g. the first move when the player has the Black pieces. */
     fun appMove(): String? {
         if (finished || playerToMove()) return null
@@ -74,7 +77,7 @@ class LineTrainer private constructor(
             return LineTrainer(player, known, next, lines.first().size)
         }
 
-        private fun movesOf(pgn: String): List<Move>? {
+        internal fun movesOf(pgn: String): List<Move>? {
             val g = ChessGame.fromFen(ChessGame.STARTING_FEN)
             val tokens = pgn.replace(MOVE_NUMBER, " ").split(' ').filter { it.isNotEmpty() }
             if (tokens.isEmpty()) return null

@@ -109,6 +109,7 @@ fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifi
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         Header(state, actions.onMenu)
+        EloTank(state.meter)
         if (state.showTutorCard) ChapterCard(state, actions)
         BadgesStrip(state)
         if (state.showTraining || state.showReview) LinkList(state, actions)

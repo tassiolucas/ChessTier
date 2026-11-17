@@ -45,6 +45,8 @@ data class HomeUiState(
     val trailDone: Int = 0,
     /** False while the chapter character is still "???". */
     val chapterRevealed: Boolean = true,
+    /** Tank of the Elo inside the current tutor's band. */
+    val meter: app.chesstier.journey.EloMeter = app.chesstier.journey.EloMeter(0, 0, 400),
     /** Lesson stops done plus positions solved in the stop in progress: any value above zero means the person has practised. */
     val puzzlesSolved: Int = 0,
     /** True once the person has been through the tutor's intro video, i.e. entered the lessons. */
@@ -66,9 +68,10 @@ data class HomeUiState(
             val floor = journey.currentFloor
             val opponent = checkNotNull(Roster.forFloor(floor)) { "no opponent for floor $floor" }
             val progress = journey.floor(floor)
+            val meter = app.chesstier.journey.EloRules.meter(profile.estimatedRating, journey)
             return HomeUiState(
                 playerName = profile.name.trim(),
-                elo = profile.estimatedRating,
+                elo = meter.elo,
                 chapter = ChapterState(opponent, progress.lessonsDone(), progress is FloorProgress.ChallengeOpen),
                 badges = badgeSlots(journey),
                 trainings = trainingsSummary(journey),
@@ -78,6 +81,7 @@ data class HomeUiState(
                 puzzlesSolved = trail.completed + trail.positionsSolved,
                 lessonsEntered = lessonsEntered,
                 chapterRevealed = (progress ?: FloorProgress.Locked) != FloorProgress.Locked,
+                meter = meter,
             )
         }
 

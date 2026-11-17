@@ -15,6 +15,7 @@ import app.chesstier.lessons.Lesson
 import app.chesstier.lessons.engineElo
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
+import app.chesstier.journey.EloRules
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -64,14 +65,14 @@ class LessonMatchTest {
     }
 
     @Test
-    fun winningCompletesTheStopAndKeepsTheRating() = runTest {
+    fun winningCompletesTheStopAndPaysALessonWin() = runTest {
         val facade = facade(ElosEngine())
         val before = facade.profile.value.estimatedRating
         facade.start(trailWith(mateInOne))
         facade.simulateUci("a1a8")
         assertEquals("1-0", facade.gameOver.value?.result)
         assertEquals(1, facade.trailProgress().completed)
-        assertEquals(before, facade.profile.value.estimatedRating)
+        assertEquals(before + EloRules.LESSON_WIN_GAIN, facade.profile.value.estimatedRating)
     }
 
     @Test

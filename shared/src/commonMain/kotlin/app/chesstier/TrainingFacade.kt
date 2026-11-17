@@ -1059,8 +1059,10 @@ class TrainingFacade(
 
     /** Wins the current stop of the trail when it is still the one the player is on; a defeat changes nothing. */
     private suspend fun settleTrailMatch(match: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>, score: Double?) {
-        if (score != 1.0 || _devMode.value) return
+        if (_devMode.value || score == null || score == 0.5) return
         val (trail, stop) = match
+        applyElo { app.chesstier.journey.EloRules.afterLesson(it, score == 1.0, _journey.value) }
+        if (score != 1.0) return
         if (!canEnterTutor(trail.tutorId)) return
         val current = progress.getLessonProgress(trail.tutorId)
         if (current.currentStop(trail) != stop) return
@@ -1082,6 +1084,33 @@ class TrainingFacade(
 
     /** Challenge of the floor the player is on (Home shortcut). */
     fun beginCurrentChallenge() = beginChallenge(_journey.value.currentFloor)
+
+    private val _eloChange = MutableStateFlow<app.chesstier.journey.EloChange?>(null)
+
+    /** Last Elo rise, shown once as a celebration until [dismissEloChange]. */
+    val eloChange: StateFlow<app.chesstier.journey.EloChange?> = _eloChange
+
+    fun dismissEloChange() {
+        _eloChange.value = null
+    }
+
+    /** Applies [rule] to the Elo held inside the tutor's band, saves it and raises [eloChange] when it went up. */
+    private suspend fun applyElo(rule: (Int) -> Int) {
+        val journey = _journey.value
+        val profile = progress.getProfile()
+        val before = app.chesstier.journey.EloRules.clamp(profile.estimatedRating, journey)
+        val after = app.chesstier.journey.EloRules.clamp(rule(before), journey)
+        if (after == profile.estimatedRating && before == after) return
+        progress.saveProfile(profile.copy(estimatedRating = after))
+        _profile.value = progress.getProfile()
+        if (after > before) _eloChange.value = app.chesstier.journey.EloChange(before, after, after >= app.chesstier.journey.EloRules.ceiling(journey))
+    }
+
+    /** Academy training finished (opening line to the end): +Elo, never a loss. */
+    suspend fun awardAcademyTraining() {
+        if (_devMode.value) return
+        applyElo { app.chesstier.journey.EloRules.afterAcademy(it, _journey.value) }
+    }
 
     fun dismissBadgeEarned() {
         _badgeEarned.value = null
@@ -1831,7 +1860,8 @@ class TrainingFacade(
                 val settledFloor = challengeFloor
                 val proofOpponent = proofOpponentId
                 val trailSettled = trailMatch
-                val freeSettled = freeMatch != null
+                val freeSetup = freeMatch
+                val freeSettled = freeSetup != null
                 trailMatch = null
                 freeMatch = null
                 challengeFloor = null
@@ -1900,6 +1930,9 @@ class TrainingFacade(
                 _profile.value = progress.getProfile()
                 _recentGames.value = progress.recentGames(20)
                 settleChallenge(settledFloor, score, ratingBeforeGame)
+                if (freeSetup != null && score != null && !_devMode.value) {
+                    applyElo { elo -> app.chesstier.journey.EloRules.afterGame(elo, currentOpponentElo, score, freeSetup.clock, _journey.value) }
+                } else if (proofOpponent == null && trailSettled == null) applyElo { it } // plain games keep the old rule, still held inside the tutor's band
                 // Any finished game completes the proof (a result, not a win, is what the lesson asks for).
                 if (proofOpponent != null && score != null) completeLessonPosition(proofOpponent)
                 trailSettled?.let { settleTrailMatch(it, score) }

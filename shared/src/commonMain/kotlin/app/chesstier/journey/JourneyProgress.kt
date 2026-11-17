@@ -47,7 +47,9 @@ data class JourneyProgress(
     fun finishChallenge(n: Int, score: Double, rating: Int, date: String = app.chesstier.platform.isoTimestamp()): ChallengeOutcome? {
         val opponent = Roster.forFloor(n) ?: return null
         val next = floor(n)?.finishChallenge(won = score == 1.0) ?: return null
-        val newRating = ChallengeElo.update(rating, opponent.challengeEngineElo, score)
+        val raw = ChallengeElo.update(rating, opponent.challengeEngineElo, score)
+        // Beating the boss lands on the top of the band (the next band's start); a defeat stays inside the band.
+        val newRating = if (next == FloorProgress.Won) opponent.eloMax else raw.coerceIn(opponent.eloMin, maxOf(opponent.eloMin, minOf(raw, rating)))
         val updated = replace(n, next) ?: return null
         val unlocked = if (next == FloorProgress.Won) updated.withConquest(opponent.id, Conquest(date, newRating)).unlockNext(n) else updated
         return ChallengeOutcome(unlocked, newRating)
