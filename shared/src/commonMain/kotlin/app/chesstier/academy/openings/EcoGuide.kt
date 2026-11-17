@@ -5,5 +5,5 @@ object EcoGuide {
     val letters: List<String> = listOf("A", "B", "C", "D", "E")
 
     /** Code range of a volume, e.g. "B00–B99". */
-    fun range(letter: String): String = ""
+    fun range(letter: String): String = "${letter}00–${letter}99"
 }
