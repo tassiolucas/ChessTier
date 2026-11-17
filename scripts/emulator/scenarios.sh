@@ -12,7 +12,18 @@ SUMMARY="$OUT/summary.md"
 printf '| # | Passo | Resultado | Segundos |\n|---|---|---|---|\n' > "$SUMMARY"
 T0=$(date +%s)
 
-dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull -q /sdcard/ui.xml "$OUT/ui.xml" 2>/dev/null; }
+dump_raw() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull -q /sdcard/ui.xml "$OUT/ui.xml" 2>/dev/null; }
+# System "isn't responding" dialogs (slow first boot) cover the app: press Wait / Got it.
+dump() {
+  local xy i
+  for i in 1 2 3; do
+    dump_raw
+    if grep -qE "isn't responding|Viewing full screen" "$OUT/ui.xml" 2>/dev/null; then
+      xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Wait") || xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Got it") || break
+      tap $xy; sleep 2
+    else break; fi
+  done
+}
 shot() { adb exec-out screencap -p > "$OUT/shots/$(printf '%02d' "$N")-$1.png"; }
 tap() { adb shell input tap "$1" "$2"; }
 # wait_tap <label> [timeout]: waits for a node with the label and taps it.
@@ -61,6 +72,10 @@ LOG=$!
 
 # The "Viewing full screen" hint hides the app tree from uiautomator.
 adb shell settings put secure immersive_mode_confirmations confirmed
+# Let the freshly booted system settle (launcher ANRs on first boot).
+adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0
+adb shell settings put global animator_duration_scale 0
+adb shell input keyevent KEYCODE_HOME; sleep 30
 adb install -r -g "$APK" >/dev/null && adb shell am force-stop app.chesstier
 adb shell pm clear app.chesstier >/dev/null
 
