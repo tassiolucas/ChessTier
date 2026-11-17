@@ -46,6 +46,15 @@ class OpeningsScreenshotTest {
         }
     }
 
+    @Test fun levelHelpChangesTheListInDayAndNight() {
+        listOf(false, true).forEach { night ->
+            val tag = if (night) "night" else "day"
+            val closed = shoot("openings-levels-closed-$tag", night) { OpeningsListContent(book, onOpen = {}, initiallyOpen = "B") }
+            val opened = shoot("openings-levels-help-$tag", night) { OpeningsListContent(book, onOpen = {}, initiallyOpen = "B", initiallyLevelHelpOpen = true) }
+            assertFalse(closed.contentEquals(opened), "N1–N4 explanation must show up ($tag)")
+        }
+    }
+
     @Test fun tappingWhatIsThisShowsTheExplanationAndTappingAgainHidesIt() {
         val scene = ImageComposeScene((392 * density).toInt(), (1500 * density).toInt(), Density(density)) {
             ChessTierTheme(night = false) { PaperBackground { OpeningsListContent(book, onOpen = {}, initiallyOpen = "B") } }
