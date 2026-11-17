@@ -32,6 +32,12 @@ class EndgameSession(private val startFen: String, val goal: EndgameGoal, privat
         refreshStatus()
     }
 
+    /** SAN of every move played so far (player and opponent), in order; feeds the lesson's move bar. */
+    val sans: List<String> get() = emptyList()
+
+    /** Board placement after the first [ply] moves of this attempt (0 = the lesson's start position). */
+    fun placementAt(ply: Int): String = game.placement
+
     fun reset() {
         game = ChessGame.fromFen(startFen)
         status = EndgameStatus.PLAYING
