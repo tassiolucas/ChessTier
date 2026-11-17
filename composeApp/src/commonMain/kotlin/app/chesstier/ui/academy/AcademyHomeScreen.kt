@@ -41,6 +41,7 @@ import app.chesstier.resources.academy_home_coming_soon
 import app.chesstier.resources.academy_home_continue
 import app.chesstier.resources.academy_home_continue_button
 import app.chesstier.resources.academy_home_eyebrow
+import app.chesstier.academy.tutorBandLabel
 import app.chesstier.resources.academy_home_recommended
 import app.chesstier.resources.academy_home_subtitle
 import app.chesstier.resources.academy_home_title
@@ -119,7 +120,7 @@ private fun AreaCard(card: AcademyCard, onClick: () -> Unit) {
         Text(stringResource(texts.body), style = ChessTier.type.speech.copy(color = colors.support))
         ProgressBar(card.progress.fraction)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(stringResource(Res.string.academy_home_recommended, card.recommended.name), style = ChessTier.type.plate.copy(color = colors.ink))
+            Text(stringResource(Res.string.academy_home_recommended, tutorBandLabel(card.recommended)), style = ChessTier.type.plate.copy(color = colors.ink))
             val status = if (card.available) stringResource(texts.unit, card.progress.done, card.progress.total)
             else stringResource(Res.string.academy_home_coming_soon)
             Text(status, style = ChessTier.type.plate.copy(color = colors.support))

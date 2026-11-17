@@ -1,0 +1,40 @@
+package app.chesstier.academy
+
+import app.chesstier.academy.endgames.EndgameCatalog
+import app.chesstier.academy.tactics.TacticsCatalog
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class TutorBandsTest {
+    @Test fun twelveContiguousFloorsFromZeroToThreeThousand() {
+        val all = TutorBands.all
+        assertEquals((1..12).toList(), all.map { it.floor })
+        assertEquals(0, all.first().minElo)
+        assertEquals(3000, all.last().maxElo)
+        assertTrue(all.zipWithNext().all { (a, b) -> a.maxElo == b.minElo })
+    }
+
+    @Test fun bandsMatchTheCurriculumTable() {
+        val edges = listOf(0, 400, 800, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2400, 2800, 3000)
+        assertEquals(edges, TutorBands.all.map { it.minElo } + 3000)
+    }
+
+    @Test fun recommendedBandFollowsThePlayerElo() {
+        val expected = listOf(0 to 1, 399 to 1, 400 to 2, 999 to 3, 1000 to 4, 1450 to 6, 2399 to 10, 2400 to 11, 2799 to 11, 2800 to 12, 3000 to 12, 3400 to 12, -5 to 1)
+        for ((elo, floor) in expected) assertEquals(floor, TutorBands.forElo(elo).floor, "elo $elo")
+    }
+
+    @Test fun legacyLevelsMapToTheirEloRanges() {
+        assertEquals(1..3, TutorBands.floorsOfLevel(1)) // N1 0-1000
+        assertEquals(4..6, TutorBands.floorsOfLevel(2)) // N2 1000-1600
+        assertEquals(7..8, TutorBands.floorsOfLevel(3)) // N3 1600-2000
+        assertEquals(9..12, TutorBands.floorsOfLevel(4)) // N4 2000+
+        assertEquals(4..8, TutorBands.floorsOfLevels(2..3))
+    }
+
+    @Test fun everyTacticsThemeAndEndgameLessonHasATutorBand() {
+        for (t in TacticsCatalog.themes) assertTrue(TutorBands.floorsOfLevels(t.levels).count() > 0, t.key)
+        for (l in EndgameCatalog.lessons) assertTrue(TutorBands.floorsOfLevel(l.level.number).count() > 0, l.id)
+    }
+}

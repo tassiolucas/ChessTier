@@ -1,0 +1,28 @@
+package app.chesstier.academy
+
+/** One floor of the lessons tower: the tutor's Elo band, [minElo] inclusive to [maxElo] exclusive. */
+data class TutorBand(val floor: Int, val minElo: Int, val maxElo: Int)
+
+/** The 12 tutor bands (curriculum, board 5a). Academy content is tagged by these, not by N1-N4 (#412). */
+object TutorBands {
+    private val edges = listOf(0, 400, 800, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2400, 2800, 3000)
+
+    val all: List<TutorBand> = edges.zipWithNext().mapIndexed { i, (lo, hi) -> TutorBand(i + 1, lo, hi) }
+
+    /** Band of the player's Elo; ratings outside 0..3000 clamp to the first or last floor. */
+    fun forElo(elo: Int): TutorBand = all.lastOrNull { elo >= it.minElo } ?: all.first()
+
+    /** Legacy content levels N1..N4 as Elo ranges, [lo, hi): 0-1000, 1000-1600, 1600-2000, 2000+. */
+    private val levelElo = listOf(0 to 1000, 1000 to 1600, 1600 to 2000, 2000 to 3000)
+
+    /** Floors covered by a legacy content level 1..4 (N1..N4). */
+    fun floorsOfLevel(level: Int): IntRange = floorsOfLevels(level..level)
+
+    /** Floors covered by a legacy level range, e.g. a ficha with N2..N3. */
+    fun floorsOfLevels(levels: IntRange): IntRange {
+        require(levels.first in 1..4 && levels.last in 1..4 && !levels.isEmpty()) { "levels must be within 1..4: $levels" }
+        val lo = levelElo[levels.first - 1].first
+        val hi = levelElo[levels.last - 1].second
+        return forElo(lo).floor..forElo(hi - 1).floor
+    }
+}
