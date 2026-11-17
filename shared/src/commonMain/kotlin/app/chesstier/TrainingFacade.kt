@@ -1206,21 +1206,27 @@ class TrainingFacade(
     }
 
     /** Applies [rule] to the Elo held inside the tutor's band, saves it and raises [eloChange] when it went up. */
-    private suspend fun applyElo(rule: (Int) -> Int) {
+    private suspend fun applyElo(celebrate: Boolean = true, rule: (Int) -> Int): app.chesstier.journey.EloChange? {
         val journey = _journey.value
         val profile = progress.getProfile()
         val before = app.chesstier.journey.EloRules.clamp(profile.estimatedRating, journey)
         val after = app.chesstier.journey.EloRules.clamp(rule(before), journey)
-        if (after == profile.estimatedRating && before == after) return
+        if (after == profile.estimatedRating && before == after) return null
         progress.saveProfile(profile.copy(estimatedRating = after))
         _profile.value = progress.getProfile()
-        if (after > before) _eloChange.value = app.chesstier.journey.EloChange(before, after, after >= app.chesstier.journey.EloRules.ceiling(journey))
+        if (after <= before) return null
+        val change = app.chesstier.journey.EloChange(before, after, after >= app.chesstier.journey.EloRules.ceiling(journey))
+        if (celebrate) _eloChange.value = change
+        return change
     }
 
-    /** Academy training finished (opening line to the end): +Elo, never a loss. */
-    suspend fun awardAcademyTraining() {
-        if (_devMode.value) return
-        applyElo { app.chesstier.journey.EloRules.afterAcademy(it, _journey.value) }
+    /**
+     * Academy training finished (opening line to the end): +Elo, never a loss. Returns the rise so the training screen
+     * celebrates it inline (no global overlay); null in Dev Mode or when the tank is already full.
+     */
+    suspend fun awardAcademyTraining(): app.chesstier.journey.EloChange? {
+        if (_devMode.value) return null
+        return applyElo(celebrate = false) { app.chesstier.journey.EloRules.afterAcademy(it, _journey.value) }
     }
 
     fun dismissBadgeEarned() {
