@@ -9,6 +9,12 @@ on:
 permissions:
   contents: write
 
+# Só o último commit da main interessa (o APK vai para a release apk-latest, que é
+# sobrescrita): um push novo cancela o build anterior e não empilha nos runners.
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   apk:
     # Runner: repository variable CI_RUNNER, e.g. ["self-hosted","chesstier"].
