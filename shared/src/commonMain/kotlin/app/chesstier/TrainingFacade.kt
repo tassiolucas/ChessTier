@@ -1900,7 +1900,7 @@ class TrainingFacade(
                 settleChallenge(settledFloor, score, ratingBeforeGame)
                 if (freeSetup != null && score != null && !_devMode.value) {
                     applyElo { elo -> app.chesstier.journey.EloRules.afterGame(elo, currentOpponentElo, score, freeSetup.clock, _journey.value) }
-                } else applyElo { it } // plain games keep the old rule, still held inside the tutor's band
+                } else if (proofOpponent == null && trailSettled == null) applyElo { it } // plain games keep the old rule, still held inside the tutor's band
                 // Any finished game completes the proof (a result, not a win, is what the lesson asks for).
                 if (proofOpponent != null && score != null) completeLessonPosition(proofOpponent)
                 trailSettled?.let { settleTrailMatch(it, score) }

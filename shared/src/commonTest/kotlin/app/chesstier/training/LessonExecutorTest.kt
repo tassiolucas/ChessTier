@@ -197,7 +197,7 @@ class LessonExecutorTest {
     @Test
     fun trainingFourLessonsWithTheBankOpensTheChallengeForBothOpponents() = runTest {
         for (opponent in listOf(sarah, raffi)) {
-            val (facade, repo) = trainingFacade(opponent.floor, 512)
+            val (facade, repo) = trainingFacade(opponent.floor, 380)
             for (n in 1..4) {
                 facade.trainLesson(opponent.id, "${opponent.id}_$n")
                 assertEquals(n, facade.journey.value.floor(opponent.floor)!!.lessonsDone())
@@ -205,7 +205,7 @@ class LessonExecutorTest {
             val state = TrainingUiState.from(opponent, facade.journey.value.floor(opponent.floor)!!, facade.lessonPositions.value)!!
             assertTrue(state.challengeOpen, "footer is Desafiar for ${opponent.id}")
             assertEquals(FloorProgress.ChallengeOpen(4), repo.getJourney().floor(opponent.floor))
-            assertEquals(512, repo.getProfile().estimatedRating, "training never touches Elo")
+            assertEquals(380, repo.getProfile().estimatedRating, "training never touches Elo")
         }
     }
 
@@ -241,13 +241,13 @@ class LessonExecutorTest {
 
     @Test
     fun theProofGameCompletesTheFifthLessonAndNeverChangesElo() = runTest {
-        val (facade, repo) = openFacade(512, ScriptedEngine("f7f6", "g7g5"))
+        val (facade, repo) = openFacade(380, ScriptedEngine("f7f6", "g7g5"))
         facade.beginProof("sarah")
         facade.playUserWin()
         assertEquals(FloorProgress.ChallengeOpen(5), facade.journey.value.floor(1))
         assertEquals(FloorProgress.ChallengeOpen(5), repo.getJourney().floor(1))
-        assertEquals(512, facade.profile.value.estimatedRating)
-        assertEquals(512, repo.getProfile().estimatedRating)
+        assertEquals(380, facade.profile.value.estimatedRating)
+        assertEquals(380, repo.getProfile().estimatedRating)
         assertEquals(0, repo.getProfile().gamesPlayed)
         assertNull(facade.badgeEarned.value, "the proof is not the challenge")
         assertEquals(1, repo.recentGames().size, "the game is still recorded for review")
@@ -255,16 +255,16 @@ class LessonExecutorTest {
 
     @Test
     fun aRegularGameStillRatesThePlayerSoTheProofGuardIsMeaningful() = runTest {
-        val (facade, repo) = openFacade(512, ScriptedEngine("f7f6", "g7g5"))
+        val (facade, repo) = openFacade(380, ScriptedEngine("f7f6", "g7g5"))
         facade.playUserWin()
-        assertNotEquals(512, repo.getProfile().estimatedRating)
+        assertNotEquals(380, repo.getProfile().estimatedRating)
         assertEquals(1, repo.getProfile().gamesPlayed)
         assertEquals(FloorProgress.ChallengeOpen(4), facade.journey.value.floor(1))
     }
 
     @Test
     fun theProofFlagIsConsumedByOneGameAndClearedByAChallenge() = runTest {
-        val (facade, repo) = openFacade(512, ScriptedEngine("f7f6", "g7g5", "f7f6", "g7g5"))
+        val (facade, repo) = openFacade(380, ScriptedEngine("f7f6", "g7g5", "f7f6", "g7g5"))
         facade.beginProof("sarah")
         facade.playUserWin()
         facade.beginProof("sarah")
@@ -276,7 +276,7 @@ class LessonExecutorTest {
 
     @Test
     fun leavingTheMatchWithoutPlayingDropsTheProofMark() = runTest {
-        val (facade, repo) = openFacade(512, ScriptedEngine("f7f6", "g7g5"))
+        val (facade, repo) = openFacade(380, ScriptedEngine("f7f6", "g7g5"))
         facade.beginProof("sarah")
         facade.leaveMatch()
         facade.playUserWin()
@@ -286,7 +286,7 @@ class LessonExecutorTest {
 
     @Test
     fun leavingTheMatchDuringTheGameOverAnalysisStillCompletesTheProofWithoutRating() = runTest {
-        val (facade, repo) = openFacade(512, SlowAnalysisEngine("f7f6", "g7g5"))
+        val (facade, repo) = openFacade(380, SlowAnalysisEngine("f7f6", "g7g5"))
         facade.beginProof("sarah")
         val playing = launch { facade.playUserWin() }
         runCurrent()
@@ -294,7 +294,7 @@ class LessonExecutorTest {
         facade.leaveMatch()
         playing.join()
         assertEquals(FloorProgress.ChallengeOpen(5), facade.journey.value.floor(1))
-        assertEquals(512, repo.getProfile().estimatedRating)
+        assertEquals(380, repo.getProfile().estimatedRating)
         assertEquals(0, repo.getProfile().gamesPlayed)
     }
 
