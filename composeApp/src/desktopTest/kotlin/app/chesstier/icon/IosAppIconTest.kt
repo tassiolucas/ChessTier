@@ -62,9 +62,10 @@ class IosAppIconTest {
     }
 
     @Test
-    fun filenamesAreUniquePerPixelSizeOrShareIdenticalContent() {
-        val names = entries().map { it.filename }
-        assertEquals(names.size, names.toSet().size, "duplicate filename entries")
+    fun entriesSharingAFileNeedTheSamePixelSize() {
+        for ((name, group) in entries().groupBy { it.filename }) {
+            assertEquals(1, group.map { pixels(it) }.toSet().size, "$name is reused with different sizes")
+        }
     }
 
     @Test
