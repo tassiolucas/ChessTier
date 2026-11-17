@@ -122,6 +122,9 @@ fun ChessTierApp(
     PlatformBackHandler(enabled = stack.canGoBack, onBack = goBack)
 
     ChessTierTheme {
+      val animationSpeed by facade.animationSpeed.speed.collectAsState()
+      var homeMenuOpen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+      androidx.compose.runtime.CompositionLocalProvider(LocalSlideMs provides animationSpeed.slideMs) {
       ProvidePlayerBoard(facade.boardPreference) {
       androidx.compose.runtime.CompositionLocalProvider(
         LocalCoach provides CoachCharacters.byId(profile.coachId),
@@ -135,7 +138,7 @@ fun ChessTierApp(
                             Destination.Home -> HomeHubScreen(
                                 facade,
                                 HomeHubActions(
-                                    onMenu = { },
+                                    onMenu = { homeMenuOpen = true },
                                     onOpenLessons = openTutorCard,
                                     onTrainings = { stack = stack.selectTab(Destination.FreePlay) },
                                     onFreeMatch = { openingStartFen = null; stack = stack.push(Destination.FreeSetup) },
@@ -371,7 +374,11 @@ fun ChessTierApp(
                 if (stack.showsBottomBar) BottomBar(stack.tab, onSelect = { stack = stack.selectTab(it) })
             }
             app.chesstier.ui.dev.DevOverlay(facade)
+            if (homeMenuOpen) {
+                HomeSettingsMenu(facade, onBoardPicker = { stack = stack.push(Destination.BoardPicker) }, onDismiss = { homeMenuOpen = false })
+            }
         }
+      }
       }
       }
     }

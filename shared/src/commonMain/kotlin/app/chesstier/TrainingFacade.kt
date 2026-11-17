@@ -156,6 +156,9 @@ class TrainingFacade(
     /** How long the opponent takes to show its move (Fast / Normal / Slow). */
     val opponentPace = app.chesstier.game.OpponentPacePreference(boardStore)
 
+    /** How fast pieces glide on the board (Slow / Normal / Fast); the UI and #358 read it from here. */
+    val animationSpeed = app.chesstier.game.AnimationSpeedPreference(boardStore)
+
     /** Waits so that the puzzle/lesson reply shows ~500 ms (scaled by the pace) after the player's move. */
     private suspend fun pauseBeforePuzzleReply() {
         if (visualPause) kotlinx.coroutines.delay(app.chesstier.game.OpponentPause.puzzleTargetMs(opponentPace.selected))
