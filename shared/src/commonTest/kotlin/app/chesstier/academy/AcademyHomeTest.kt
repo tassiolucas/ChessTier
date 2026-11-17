@@ -17,18 +17,10 @@ class AcademyHomeTest {
 
     private val italian = AcademyResume("openings", "italian", "Italiana · Treinar a linha", "Aberturas · lance 4 de 9")
 
-    @Test fun recommendedLevelFollowsRatingBands() {
-        val expected = listOf(
-            0 to AcademyLevel.N1, 999 to AcademyLevel.N1, 1000 to AcademyLevel.N2, 1499 to AcademyLevel.N2,
-            1500 to AcademyLevel.N3, 2000 to AcademyLevel.N3, 2001 to AcademyLevel.N4,
-        )
-        for ((rating, level) in expected) assertEquals(level, AcademyLevel.forRating(rating), "rating $rating")
-    }
-
     @Test fun homeHasTheFourCardsInOrderWithTheRecommendedLevel() {
         val home = AcademyCatalog().home(1200, AcademyStore(InMemoryKeyValueStore()))
         assertEquals(listOf("openings", "middlegame", "tactics", "endgames"), home.cards.map { it.id.key })
-        assertTrue(home.cards.all { it.recommended == AcademyLevel.N2 })
+        assertTrue(home.cards.all { it.recommended.floor == 5 })
     }
 
     @Test fun registeredAreaShowsItsProgressAndOthersAreComingSoon() {

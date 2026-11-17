@@ -23,7 +23,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.runtime.key
 import androidx.compose.ui.draw.rotate
-import app.chesstier.academy.AcademyLevel
+import app.chesstier.academy.TutorBands
+import app.chesstier.academy.tutorBandLabel
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.width
 import app.chesstier.ui.flatShadow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
@@ -98,11 +101,12 @@ private fun Chip(label: String, selected: Boolean, modifier: Modifier = Modifier
     }
 }
 
-/** Level text of a ficha: "N2" or "N1–N3". */
+/** Elo text of a ficha, from the tutor bands its content level covers: "Elo 1000–2000". */
 @Composable
-fun levelsText(f: Ficha): String =
-    if (f.levelMin == f.levelMax) stringResource(Res.string.academy_openings_level, f.levelMin)
-    else stringResource(Res.string.academy_openings_levels, f.levelMin, f.levelMax)
+fun levelsText(f: Ficha): String {
+    val floors = TutorBands.floorsOfLevels(f.levelMin..f.levelMax)
+    return stringResource(Res.string.academy_openings_band, TutorBands.all[floors.first - 1].minElo, TutorBands.all[floors.last - 1].maxElo)
+}
 
 @Composable
 private fun sideText(side: FichaSide): String =
@@ -116,13 +120,13 @@ class NotationCard(val done: Int, val total: Int, val onOpen: () -> Unit)
 fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modifier = Modifier, initiallyOpen: String = "", initiallyHelpOpen: Boolean = false, initiallyLevelHelpOpen: Boolean = false, notation: NotationCard? = null) {
     var query by rememberSaveable { mutableStateOf("") }
     var side by rememberSaveable { mutableStateOf(SideFilter.ALL) }
-    var level by rememberSaveable { mutableStateOf(0) } // 0 = any level
+    var floor by rememberSaveable { mutableStateOf(0) } // 0 = any floor
     var open by rememberSaveable { mutableStateOf(initiallyOpen) } // ECO letters of the unfolded families, e.g. "BC"
     var ecoHelp by rememberSaveable { mutableStateOf(initiallyHelpOpen) }
     var levelHelp by rememberSaveable { mutableStateOf(initiallyLevelHelpOpen) }
     var principles by rememberSaveable { mutableStateOf(false) }
-    val filtering = query.isNotBlank() || side != SideFilter.ALL || level != 0
-    val groups = OpeningBrowser.grouped(book, query, side, level.takeIf { it != 0 })
+    val filtering = query.isNotBlank() || side != SideFilter.ALL || floor != 0
+    val groups = OpeningBrowser.grouped(book, query, side, floor.takeIf { it != 0 })
     val c = ChessTier.colors
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Caption(stringResource(Res.string.academy_openings_crumb))
@@ -150,9 +154,9 @@ fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modi
                 Chip(stringResource(label), side == s, Modifier.weight(1f)) { side = s }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            (1..4).forEach { n ->
-                Chip(stringResource(Res.string.academy_openings_level, n), level == n, Modifier.weight(1f)) { level = if (level == n) 0 else n }
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TutorBands.all.forEach { band ->
+                Chip(stringResource(Res.string.academy_openings_band_chip, band.minElo, band.maxElo), floor == band.floor, Modifier.width(88.dp)) { floor = if (floor == band.floor) 0 else band.floor }
             }
         }
         LevelHelp(levelHelp) { levelHelp = !levelHelp }
@@ -232,7 +236,7 @@ private fun EcoHelp(open: Boolean, onToggle: () -> Unit) {
     }
 }
 
-/** "o que são N1–N4?" link that unfolds what each level means, with its Elo band. */
+/** "o que são as faixas?" link that unfolds the 12 tutor bands. */
 @Composable
 private fun LevelHelp(open: Boolean, onToggle: () -> Unit) {
     val c = ChessTier.colors
@@ -245,15 +249,8 @@ private fun LevelHelp(open: Boolean, onToggle: () -> Unit) {
         AnimatedVisibility(open, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
             InkBox {
                 Text(stringResource(Res.string.academy_openings_levels_intro), style = MaterialTheme.typography.bodySmall)
-                AcademyLevel.entries.forEach { lvl ->
-                    val (lo, hi) = lvl.ratingBand
-                    val text = when (lvl) {
-                        AcademyLevel.N1 -> stringResource(Res.string.academy_openings_level_n1, hi ?: 0)
-                        AcademyLevel.N2 -> stringResource(Res.string.academy_openings_level_n2, lo, hi ?: 0)
-                        AcademyLevel.N3 -> stringResource(Res.string.academy_openings_level_n3, lo, hi ?: 0)
-                        AcademyLevel.N4 -> stringResource(Res.string.academy_openings_level_n4, lo - 1)
-                    }
-                    Text(text, style = MaterialTheme.typography.bodySmall.copy(color = c.support))
+                TutorBands.all.forEach { band ->
+                    Text(tutorBandLabel(band), style = MaterialTheme.typography.bodySmall.copy(color = c.support))
                 }
             }
         }

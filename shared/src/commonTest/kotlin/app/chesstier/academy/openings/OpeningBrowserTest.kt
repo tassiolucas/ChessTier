@@ -35,13 +35,13 @@ class OpeningBrowserTest {
         assertEquals(listOf("sic", "fra"), ids(OpeningBrowser.filter(book.fichas, side = SideFilter.BLACK)))
     }
 
-    @Test fun levelFilterKeepsFichasWhoseRangeContainsTheLevel() {
-        assertEquals(listOf("ita"), ids(OpeningBrowser.filter(book.fichas, level = 1)))
-        assertEquals(listOf("ruy", "ita", "fra"), ids(OpeningBrowser.filter(book.fichas, level = 2)))
-        assertEquals(listOf("ruy", "fra"), ids(OpeningBrowser.filter(book.fichas, level = 4)))
+    @Test fun floorFilterKeepsFichasWhoseTutorBandsCoverTheFloor() {
+        assertEquals(listOf("ita"), ids(OpeningBrowser.filter(book.fichas, floor = 1))) // N1..N3 = floors 1..8
+        assertEquals(listOf("ruy", "ita", "fra"), ids(OpeningBrowser.filter(book.fichas, floor = 5)))
+        assertEquals(listOf("ruy", "fra"), ids(OpeningBrowser.filter(book.fichas, floor = 10)))
     }
 
-    @Test fun filtersCombine() = assertEquals(listOf("fra"), ids(OpeningBrowser.filter(book.fichas, "fran", SideFilter.BLACK, 2)))
+    @Test fun filtersCombine() = assertEquals(listOf("fra"), ids(OpeningBrowser.filter(book.fichas, "fran", SideFilter.BLACK, 5)))
 
     @Test fun groupsFollowFamilyOrderAndSortByEco() {
         val g = OpeningBrowser.grouped(book)
@@ -50,5 +50,5 @@ class OpeningBrowserTest {
     }
 
     @Test fun groupsDropFamiliesLeftEmptyByTheFilters() =
-        assertEquals(listOf("B"), OpeningBrowser.grouped(book, query = "sic", side = SideFilter.BLACK, level = 3).map { it.family.eco })
+        assertEquals(listOf("B"), OpeningBrowser.grouped(book, query = "sic", side = SideFilter.BLACK, floor = 7).map { it.family.eco })
 }
