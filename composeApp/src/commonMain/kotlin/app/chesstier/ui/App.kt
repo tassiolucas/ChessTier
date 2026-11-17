@@ -137,7 +137,7 @@ fun ChessTierApp(
                                 HomeHubActions(
                                     onMenu = { },
                                     onOpenLessons = openTutorCard,
-                                    onTrainings = { stack = stack.selectTab(Destination.FreePlay) },
+                                    onTrainings = { stack = stack.push(Destination.LessonReview) },
                                     onReviewGames = {
                                         if (facade.openReview(recentGames.firstOrNull())) stack = stack.push(Destination.Match())
                                     },
@@ -184,6 +184,7 @@ fun ChessTierApp(
                                     LessonPuzzleScreen(facade, tutor, stop, onBack = goBack)
                                 }
                             }
+                            Destination.LessonReview -> app.chesstier.ui.lessons.LessonReviewScreen(facade, onBack = goBack)
                             Destination.Academy -> {
                                 val rating by facade.profile.collectAsState()
                                 app.chesstier.academy.openings.rememberOpeningsCatalogLoaded(facade.openingsArea)
