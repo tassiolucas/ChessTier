@@ -275,6 +275,8 @@
     <string name="promotion_rook">Torre</string>
     <string name="promotion_bishop">Bispo</string>
     <string name="promotion_knight">Cavalo</string>
+    <string name="resident_placeholder_name">Morador %1$d</string>
+    <string name="resident_challenge">Morador de %1$s desafia você</string>
     <string name="match_review_open">Rever com %1$s</string>
     <string name="match_tier_up_title">Novo nível!</string>
     <string name="match_tier_up_body">Seus conhecimentos dominados levaram você ao nível %1$s. Veja a árvore em Treinar.</string>
