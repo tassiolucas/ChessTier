@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -49,6 +50,9 @@ import app.chesstier.resources.match_review_previous
 import app.chesstier.resources.match_review_next
 import app.chesstier.resources.match_review_close
 import app.chesstier.resources.match_review_open
+import app.chesstier.resources.resident_placeholder_name
+import app.chesstier.resources.resident_challenge
+import androidx.compose.foundation.background
 import app.chesstier.resources.match_tier_up_title
 import app.chesstier.resources.match_tier_up_body
 import app.chesstier.resources.match_continue
@@ -136,6 +140,7 @@ fun PlayScreen(
     val fen by facade.fen.collectAsState()
     val gameActive by facade.gameActive.collectAsState()
     val gameOver by facade.gameOver.collectAsState()
+    val resident by facade.resident.collectAsState()
     val screenMode by facade.screenMode.collectAsState()
     val arrangeMarks by facade.arrangeMarks.collectAsState()
     val teaching by facade.teaching.collectAsState()
@@ -249,6 +254,7 @@ fun PlayScreen(
         onBubbleTap = { historyOpen = true },
         onNotationTap = { token -> notationFocus = NotationTarget.resolve(token, fen) },
         aboveBoard = {
+            resident?.let { ResidentBadge(it) }
             if (rv != null) {
                 // Review: walks the key moments (read only).
                 Text(
@@ -478,3 +484,21 @@ internal fun coachFrequencyDescription(frequency: CoachFrequency): StringResourc
 }
 
 private const val NOTATION_FOCUS_MS = 3500L
+
+/** The neighbourhood resident across the board (#368): generic placeholder portrait until the tutor's pack brings v1/<tutor>/npcs/<id>.png. */
+@Composable
+private fun ResidentBadge(resident: app.chesstier.lessons.Resident) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        Box(
+            Modifier.size(40.dp).background(ChessTier.colors.support.copy(alpha = 0.18f), androidx.compose.foundation.shape.CircleShape),
+            contentAlignment = androidx.compose.ui.Alignment.Center,
+        ) { Text("♟", style = MaterialTheme.typography.titleMedium.copy(color = ChessTier.colors.support)) }
+        Column {
+            Text(stringResource(Res.string.resident_placeholder_name, resident.stop), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(Res.string.resident_challenge, resident.place),
+                style = MaterialTheme.typography.labelMedium.copy(color = ChessTier.colors.support),
+            )
+        }
+    }
+}
