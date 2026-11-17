@@ -74,8 +74,10 @@ class BoardInteraction(
 )
 
 private data class Drag(val from: String, val piece: Char, val pos: Offset, val moved: Boolean = false)
-private data class Slide(val piece: Char, val from: String, val to: String)
-private data class Fade(val piece: Char, val square: String)
+internal data class Slide(val piece: Char, val from: String, val to: String)
+internal data class Fade(val piece: Char, val square: String)
+/** What moved between two positions; compared by identity so each new position gets its own animation. */
+private class SlidePlan(val slides: List<Slide>, val fades: List<Fade>)
 private class Ref<T>(var value: T)
 
 private const val LIFT_SCALE = 0.42f
@@ -125,8 +127,6 @@ fun ChessBoardView(
     val returnPos = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
     val slideMs = LocalSlideMs.current
     val slideProgress = remember { Animatable(1f) }
-    var slides by remember { mutableStateOf<List<Slide>>(emptyList()) }
-    var fades by remember { mutableStateOf<List<Fade>>(emptyList()) }
     val previousGrid = remember { Ref<List<List<Char?>>?>(null) }
     val suppressSlide = remember { Ref<Pair<String, String>?>(null) }
     val highlightAlpha = remember { Animatable(0f) }
@@ -150,25 +150,34 @@ fun ChessBoardView(
     fun pieceAt(g: List<List<Char?>>?, sq: String): Char? =
         g?.getOrNull(8 - sq[1].digitToInt())?.getOrNull(sq[0] - 'a')
 
-    // Nova posição: descobre quais peças andaram e anima o deslize.
-    LaunchedEffect(gamePlacement) {
-        selected = null
+    // Nova posição: descobre, já na composição, quais peças andaram. Assim o primeiro quadro da
+    // posição nova já desenha a peça na origem e ela desliza (sem "teletransporte", #358).
+    val plan = remember(gamePlacement) {
         val before = previousGrid.value
         val after = grid
         previousGrid.value = after
-        if (before == null || after == null) return@LaunchedEffect
-        val (moved, captured) = diffMoves(before, after)
         val skip = suppressSlide.value
         suppressSlide.value = null
+        if (before == null || after == null) return@remember null
+        val (moved, captured) = diffMoves(before, after)
         val toAnimate = moved.filterNot { skip != null && it.from == skip.first && it.to == skip.second }
-        if (toAnimate.isEmpty() && captured.isEmpty()) return@LaunchedEffect
-        slides = toAnimate
-        fades = captured
-        slideProgress.snapTo(0f)
-        slideProgress.animateTo(1f, tween(slideMs, easing = FastOutSlowInEasing))
-        slides = emptyList()
-        fades = emptyList()
+        if (toAnimate.isEmpty() && captured.isEmpty()) null else SlidePlan(toAnimate, captured)
     }
+    var started by remember { mutableStateOf<SlidePlan?>(null) }
+    var finished by remember { mutableStateOf<SlidePlan?>(null) }
+    LaunchedEffect(gamePlacement) {
+        selected = null
+    }
+    LaunchedEffect(plan) {
+        if (plan == null) return@LaunchedEffect
+        slideProgress.snapTo(0f)
+        started = plan
+        slideProgress.animateTo(1f, tween(slideMs, easing = FastOutSlowInEasing))
+        finished = plan
+    }
+    val activePlan = plan?.takeIf { it !== finished }
+    val slides = activePlan?.slides.orEmpty()
+    val fades = activePlan?.fades.orEmpty()
     LaunchedEffect(highlight) {
         highlightAlpha.snapTo(0f)
         highlightAlpha.animateTo(1f, tween(220))
@@ -408,7 +417,7 @@ fun ChessBoardView(
             }
 
             // Capturadas somem; peças em movimento deslizam.
-            val t = slideProgress.value
+            val t = slideProgressFor(activePlan, started, slideProgress.value)
             for (f in fades) drawPiece(pieceSet, f.piece, center(f.square), cell, alpha = 1f - t)
             for (s in slides) {
                 val a = center(s.from)
@@ -506,7 +515,7 @@ for (j in 0 until n) for (i in 0 until n) {
  * Compara duas posições e deduz quais peças andaram (inclui roque e en passant) e quais
  * foram capturadas. Muitas mudanças (nova partida, posição montada) = sem animação.
  */
-private fun diffMoves(before: List<List<Char?>>, after: List<List<Char?>>): Pair<List<Slide>, List<Fade>> {
+internal fun diffMoves(before: List<List<Char?>>, after: List<List<Char?>>): Pair<List<Slide>, List<Fade>> {
     val removed = mutableListOf<Pair<String, Char>>()
     val added = mutableListOf<Pair<String, Char>>()
     for (r in 0 until 8) for (f in 0 until 8) {
@@ -534,6 +543,13 @@ private fun diffMoves(before: List<List<Char?>>, after: List<List<Char?>>): Pair
     val fades = pool.map { Fade(it.second, it.first) }
     return slides to fades
 }
+
+/**
+ * Progress to draw for [plan]: 0 until the animation of that same plan has started, so the first
+ * frame after a move never shows the piece already at its destination (#358).
+ */
+internal fun slideProgressFor(plan: Any?, started: Any?, value: Float): Float =
+    if (plan === started) value else 0f
 
 private fun dist(a: String, b: String) = abs(a[0] - b[0]) + abs(a[1] - b[1])
 
