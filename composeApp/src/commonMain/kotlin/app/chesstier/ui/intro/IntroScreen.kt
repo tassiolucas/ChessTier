@@ -38,12 +38,12 @@ import app.chesstier.intro.IntroState
 import app.chesstier.intro.IntroTimeline
 import app.chesstier.journey.Opponent
 import app.chesstier.resources.Res
-import app.chesstier.resources.coach_sara
 import app.chesstier.resources.intro_floor_elo
 import app.chesstier.resources.intro_greeting_generic
 import app.chesstier.resources.intro_greeting_exam_sarah
 import app.chesstier.resources.intro_greeting_sarah
 import app.chesstier.resources.intro_portrait_placeholder
+import app.chesstier.resources.sarah_full_body
 import app.chesstier.resources.intro_challenge
 import app.chesstier.resources.intro_replay_video
 import app.chesstier.resources.intro_start_lessons
@@ -191,13 +191,14 @@ private fun Character(opponent: Opponent, progress: Float, modifier: Modifier) {
 
 /** Art shown in the tutor presentation; null = no art yet (dashed placeholder). */
 internal fun introArt(opponentId: String): DrawableResource? =
-    if (opponentId == SARAH_ID) Res.drawable.coach_sara else null
+    if (opponentId == SARAH_ID) Res.drawable.sarah_full_body else null
 
 /** Sarah has art; the other eleven show the kit's dashed placeholder until the content issue lands. */
 @Composable
 private fun Portrait(opponent: Opponent) {
-    if (opponent.id == SARAH_ID) {
-        Image(painterResource(introArt(opponent.id)!!), null, Modifier.fillMaxHeight(), contentScale = ContentScale.Fit)
+    val art = introArt(opponent.id)
+    if (art != null) {
+        Image(painterResource(art), null, Modifier.fillMaxHeight(), contentScale = ContentScale.Fit)
     } else {
         Box(Modifier.fillMaxHeight(0.8f).widthIn(min = 180.dp).dashedBorder(ChessTier.colors.support), Alignment.Center) {
             Text(
