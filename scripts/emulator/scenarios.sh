@@ -57,6 +57,18 @@ skip_video() {
   done
   return 1
 }
+# Board picker ("Boas-vindas ao ChessTier"): confirm with the "Começar" below the fold.
+# Optional: when the flow already went straight to the home screen there is nothing to do.
+choose_board() {
+  local i
+  for i in 1 2 3 4 5 6; do
+    dump
+    python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Boas-vindas" >/dev/null && break
+    python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Início" >/dev/null && return 0
+    sleep 2
+  done
+  scroll_tap "Começar" 30
+}
 # Back out of lesson/intro screens (no tab bar) until the "Início" tab is visible, then tap it.
 go_home() {
   local i
@@ -113,7 +125,7 @@ step launch 1 adb shell monkey -p app.chesstier -c android.intent.category.LAUNC
 wait_tap "Got it" 5 || true
 step welcome 1 scroll_tap "Começar" 60
 # Optional: the flow may go straight to the home screen after "Começar".
-step choose-board 0 wait_tap "Usar" 5
+step choose-board 0 choose_board
 step home 1 wait_tap "Início" 30
 
 step lessons-tab 1 wait_tap "Aulas" 20
@@ -130,7 +142,7 @@ step free-move 0 move e2 e4
 step free-reply 0 reply_after_move
 
 step academy-tab 1 wait_tap "Academia" 20
-step academy-card 0 wait_tap "Tática" 20
+step academy-card 0 wait_tap "Puzzles por tema" 20
 step academy-move 0 move e2 e4
 
 touch "$OUT/.stop"; adb shell pkill -2 screenrecord 2>/dev/null; sleep 3
