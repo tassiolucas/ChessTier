@@ -179,8 +179,8 @@ private fun TrainContent(ficha: Ficha, reviews: ReviewBook, onBack: () -> Unit, 
 
 /** Card-frame feedback colors of the drill; [night] picks the variant that keeps 3:1 against the card. */
 internal object DrillFrame {
-    fun green(night: Boolean): Color = Color(0xFF2E7D4F)
-    fun red(night: Boolean): Color = Color(0xFFB3382C)
+    fun green(night: Boolean): Color = if (night) Color(0xFF3FA06A) else Color(0xFF2E7D4F)
+    fun red(night: Boolean): Color = if (night) Color(0xFFE0675A) else Color(0xFFB3382C)
 }
 
 @Composable
