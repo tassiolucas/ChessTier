@@ -68,6 +68,8 @@ fun simular(
     progresso: app.chesstier.data.ProgressRepository = InMemoryProgressRepository(),
     /** Coach do cenário. Os roteiros foram escritos para a Lia (exigência 0,5); perfil novo começa no Phael. */
     coach: String = "lia",
+    /** Banco de quebra-cabeças do treino (#66); vazio por padrão. */
+    bancoDePuzzles: app.chesstier.puzzle.PuzzleBank = app.chesstier.puzzle.PuzzleBank(emptyList()),
     roteiro: suspend Simulacao.() -> Unit,
 ): Unit = runBlocking {
     val pasta = File("build/simulador/$nome").apply {
@@ -80,6 +82,7 @@ fun simular(
         board = chessnut ?: MockChessnutBoard(),
         engine = OponenteRoteirizado(oponente),
         progress = progresso,
+        puzzleBank = bancoDePuzzles,
         sessions = sessions,
         analyst = analista,
         // O redator do app (bancos de frases dos recursos), como no Android e no desktop.
