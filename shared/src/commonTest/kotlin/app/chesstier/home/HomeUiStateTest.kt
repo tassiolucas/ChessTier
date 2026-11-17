@@ -126,4 +126,33 @@ class HomeUiStateTest {
         assertEquals(2, state.tier)
         assertTrue(state.chapterRevealed)
     }
+
+    private val someGame = GameRecord(result = "1-0", userColor = "white", pgn = "1. e4 e5 1-0")
+
+    @Test
+    fun `fresh player sees no review, no training and no tutor card`() {
+        val state = HomeUiState.from(profile, JourneyProgress(), null)
+        assertFalse(state.showReview)
+        assertFalse(state.showTraining)
+        assertFalse(state.showTutorCard)
+    }
+
+    @Test
+    fun `review appears with a saved game`() {
+        assertTrue(HomeUiState.from(profile, JourneyProgress(), someGame).showReview)
+    }
+
+    @Test
+    fun `training appears after a puzzle is solved in the lessons`() {
+        val midStop = HomeUiState.from(profile, JourneyProgress(), null, LessonProgress(completed = 0, positionsSolved = 1))
+        val oneDone = HomeUiState.from(profile, JourneyProgress(), null, LessonProgress(completed = 1))
+        assertTrue(midStop.showTraining)
+        assertTrue(oneDone.showTraining)
+    }
+
+    @Test
+    fun `tutor card appears once the lessons were entered or progress exists`() {
+        assertTrue(HomeUiState.from(profile, JourneyProgress(), null, lessonsEntered = true).showTutorCard)
+        assertTrue(HomeUiState.from(profile, JourneyProgress(), null, LessonProgress(completed = 1)).showTutorCard)
+    }
 }

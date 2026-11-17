@@ -1,5 +1,9 @@
 package app.chesstier.lessons
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -152,5 +156,55 @@ class LessonsScreenTest {
             assertEquals(5, open!!.second, "the current stop (5, Jogar) must be inside the capture")
         }
         assertNotEquals(shoot("trail-day", false).toList(), shoot("trail-night", true).toList())
+    }
+
+    /** Renders one row alone on the paper background and returns the decoded pixels. */
+    private fun rowBitmap(state: LessonRowState, night: Boolean = false): org.jetbrains.skia.Bitmap {
+        val scene = ImageComposeScene(width, (96 * density).toInt(), Density(density)) {
+            ChessTierTheme(night = night) {
+                PaperBackground {
+                    Box(Modifier.padding(16.dp)) {
+                        LessonRow(5, "Quanto vale cada peça", "partida curta", LessonLevel.EASY, state, LessonRowKind.Game, "Jogar", {})
+                    }
+                }
+            }
+        }
+        val png = try { settle(scene) } finally { scene.close() }
+        return org.jetbrains.skia.Bitmap.makeFromImage(org.jetbrains.skia.Image.makeFromEncoded(png))
+    }
+
+    // Review 2026-11-16: the locked row was a dotted outline, too noisy. It is now a grey disabled card.
+    private val pad = (16 * density).toInt()
+
+    @Test
+    fun lockedRowHasASolidBorderNotADashedOne() {
+        val bmp = rowBitmap(LessonRowState.Locked)
+        val y = pad + (1 * density).toInt()
+        val colors = (pad + 4 until width - pad - 4).map { bmp.getColor(it, y) }.toSet()
+        assertEquals(1, colors.size, "top border has gaps (dashed): $colors")
+    }
+
+    @Test
+    fun lockedRowIsAGreyFilledCardDistinctFromPaperAndEnabledCards() {
+        val inside = { state: LessonRowState -> rowBitmap(state).getColor(pad + (8 * density).toInt(), pad + (8 * density).toInt()) }
+        val bmp = rowBitmap(LessonRowState.Locked)
+        val paper = bmp.getColor(2, bmp.height - 1)
+        val locked = inside(LessonRowState.Locked)
+        assertNotEquals(paper, locked, "locked card has no fill")
+        assertNotEquals(inside(LessonRowState.Current), locked, "locked card looks like an enabled one")
+    }
+
+    /** Height (px) of everything that is not paper along the vertical line at the card centre. */
+    private fun inkExtent(state: LessonRowState): Int {
+        val bmp = rowBitmap(state)
+        val paper = bmp.getColor(2, bmp.height - 1)
+        val x = width / 2
+        return (0 until bmp.height).count { bmp.getColor(x, it) != paper }
+    }
+
+    @Test
+    fun lockedRowHasNoFlatShadowButEnabledRowsDo() {
+        val shadow = (5 * density).toInt() / 2
+        assertTrue(inkExtent(LessonRowState.Current) - inkExtent(LessonRowState.Locked) >= shadow, "locked must be flatter than the enabled card")
     }
 }

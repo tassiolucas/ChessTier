@@ -36,14 +36,16 @@ permissions:
   contents: read
   issues: read
 
-# Uma execução por vez por issue, para a última troca de label sempre vencer.
+# Uma execução por issue: a nova cancela a anterior. Cada execução relê a issue na API,
+# então a última troca de label sempre vence e nada se empilha.
 concurrency:
   group: board-sync-${{ github.event.issue.number || 'manual' }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   sync:
-    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    # Leve e sem toolchain: sempre GitHub-hosted, para não ocupar os self-hosted da fábrica (#380).
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/github-script@v8
         env:

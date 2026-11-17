@@ -27,6 +27,8 @@ import app.chesstier.engine.EngineKind
 import app.chesstier.game.FREE_ELO_DEFAULT
 import app.chesstier.game.FreeClockCategory
 import app.chesstier.game.FreeEloPreset
+import app.chesstier.game.FREE_COLOR_CHOICES
+import app.chesstier.game.FREE_COLOR_DEFAULT
 import app.chesstier.game.FreeMatchColor
 import app.chesstier.game.FreeMatchSetup
 import app.chesstier.game.TimeControl
@@ -37,6 +39,7 @@ import app.chesstier.game.stepFreeElo
 import app.chesstier.journey.BoardPreference
 import app.chesstier.journey.CommonBoardSet
 import app.chesstier.resources.Res
+import app.chesstier.ui.kit.DsButton
 import app.chesstier.resources.free_board
 import app.chesstier.resources.free_board_change
 import app.chesstier.resources.free_clock
@@ -45,7 +48,6 @@ import app.chesstier.resources.free_clock_minutes
 import app.chesstier.resources.free_clock_none
 import app.chesstier.resources.free_color
 import app.chesstier.resources.free_color_black
-import app.chesstier.resources.free_color_random
 import app.chesstier.resources.free_color_white
 import app.chesstier.resources.free_elo
 import app.chesstier.resources.free_elo_less
@@ -61,28 +63,30 @@ import app.chesstier.resources.free_clock_classic
 import app.chesstier.resources.free_engine
 import app.chesstier.resources.free_engine_maia
 import app.chesstier.resources.free_engine_stockfish
+import app.chesstier.resources.free_resume
+import app.chesstier.resources.free_resume_subtitle
 import app.chesstier.resources.free_start
 import app.chesstier.resources.free_subtitle
 import app.chesstier.resources.free_title
 import org.jetbrains.compose.resources.stringResource
 
-/** Free match preparation: keeps the draft while the board picker is open, builds the [FreeMatchSetup] on start. */
+/** Free match preparation (a full screen with [onBack], or the body of the "Jogo livre" tab without it): keeps the draft while the board picker is open, builds the [FreeMatchSetup] on start. */
 @Composable
 fun FreeSetupRoute(
     boardPreference: BoardPreference,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     onPickBoard: () -> Unit,
     onStart: (FreeMatchSetup) -> Unit,
 ) {
     var engine by rememberSaveable { mutableStateOf(EngineKind.HUMAN_MAIA) }
     var eloText by rememberSaveable { mutableStateOf(FREE_ELO_DEFAULT.toString()) }
-    var color by rememberSaveable { mutableStateOf(FreeMatchColor.RANDOM) }
+    var color by rememberSaveable { mutableStateOf(FREE_COLOR_DEFAULT) }
     var category by rememberSaveable { mutableStateOf<FreeClockCategory?>(null) }
     var rhythmIndex by rememberSaveable { mutableStateOf(0) }
     val board = boardPreference.selected
     val elo = parseFreeElo(engine, eloText)
     val clock = category?.rhythms?.get(rhythmIndex)
-    FullScreenFrame(onBack) {
+    val content: @Composable () -> Unit = {
         FreeSetupContent(
             engine = engine, eloText = eloText, eloValid = elo != null, color = color, category = category, clock = clock, board = board,
             onEngine = { engine = it; eloText = stepFreeElo(it, elo ?: FREE_ELO_DEFAULT, 0).toString() },
@@ -96,6 +100,7 @@ fun FreeSetupRoute(
             onStart = { elo?.let { onStart(FreeMatchSetup(engine, it, color, board, clock)) } },
         )
     }
+    if (onBack != null) FullScreenFrame(onBack, content) else content()
 }
 
 @Composable
@@ -131,19 +136,17 @@ fun FreeSetupContent(
                 FreeEloPreset.entries.forEach { preset -> Choice(eloPresetLabel(preset), false) { onEloPreset(preset) } }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                PaperButton(stringResource(Res.string.free_elo_less), { onEloSteps(-1) }, Modifier.weight(1f))
+                DsButton(stringResource(Res.string.free_elo_less), { onEloSteps(-1) }, Modifier.weight(1f))
                 EloField(eloText, eloValid, onEloText, Modifier.weight(1f))
-                PaperButton(stringResource(Res.string.free_elo_more), { onEloSteps(1) }, Modifier.weight(1f))
+                DsButton(stringResource(Res.string.free_elo_more), { onEloSteps(1) }, Modifier.weight(1f))
             }
             if (!eloValid) Text(stringResource(Res.string.free_elo_invalid, engineRange.first, engineRange.last), style = ChessTier.type.speech.copy(color = colors.accent))
             Section(Res.string.free_color) {
-                Choice(stringResource(Res.string.free_color_white), color == FreeMatchColor.WHITE) { onColor(FreeMatchColor.WHITE) }
-                Choice(stringResource(Res.string.free_color_black), color == FreeMatchColor.BLACK) { onColor(FreeMatchColor.BLACK) }
-                Choice(stringResource(Res.string.free_color_random), color == FreeMatchColor.RANDOM) { onColor(FreeMatchColor.RANDOM) }
+                FREE_COLOR_CHOICES.forEach { option -> Choice(colorLabel(option), color == option) { onColor(option) } }
             }
             Section(Res.string.free_board) {
                 Text(board.displayName, style = ChessTier.type.action.copy(color = colors.ink), modifier = Modifier.weight(1f))
-                PaperButton(stringResource(Res.string.free_board_change), onPickBoard, Modifier.weight(1f))
+                DsButton(stringResource(Res.string.free_board_change), onPickBoard, Modifier.weight(1f))
             }
             Section(Res.string.free_clock) {
                 Choice(stringResource(Res.string.free_clock_none), category == null) { onCategory(null) }
@@ -157,7 +160,7 @@ fun FreeSetupContent(
                 }
             }
         }
-        PaperButton(stringResource(Res.string.free_start), onStart, Modifier.fillMaxWidth().padding(vertical = 12.dp), primary = true, enabled = eloValid)
+        DsButton(stringResource(Res.string.free_start), onStart, Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 16.dp, end = 3.dp), primary = true, enabled = eloValid)
     }
 }
 
@@ -171,7 +174,7 @@ private fun Section(title: org.jetbrains.compose.resources.StringResource, conte
 
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.Choice(label: String, selected: Boolean, onClick: () -> Unit) {
-    PaperButton(label, onClick, Modifier.weight(1f), primary = selected)
+    DsButton(label, onClick, Modifier.weight(1f), primary = selected)
 }
 
 @Composable
@@ -201,6 +204,15 @@ private fun eloPresetLabel(preset: FreeEloPreset): String = stringResource(
 )
 
 @Composable
+private fun colorLabel(color: FreeMatchColor): String = stringResource(
+    when (color) {
+        FreeMatchColor.WHITE -> Res.string.free_color_white
+        FreeMatchColor.BLACK -> Res.string.free_color_black
+        FreeMatchColor.RANDOM -> error("the setup does not offer a draw")
+    },
+)
+
+@Composable
 private fun categoryLabel(category: FreeClockCategory): String = stringResource(
     when (category) {
         FreeClockCategory.BULLET -> Res.string.free_clock_bullet
@@ -215,4 +227,14 @@ private fun clockLabel(clock: TimeControl?): String = when {
     clock == null -> stringResource(Res.string.free_clock_none)
     clock.incrementMs == 0L -> stringResource(Res.string.free_clock_minutes, (clock.initialMs / 60_000).toInt())
     else -> stringResource(Res.string.free_clock_increment, (clock.initialMs / 60_000).toInt(), (clock.incrementMs / 1000).toInt())
+}
+
+/** The "Jogo livre" tab while a game is in progress: one tap to go back to it. */
+@Composable
+fun FreePlayResume(onResume: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 17.dp), verticalArrangement = Arrangement.spacedBy(16.dp, androidx.compose.ui.Alignment.CenterVertically)) {
+        Text(stringResource(Res.string.free_title), style = ChessTier.type.characterName.copy(color = ChessTier.colors.ink))
+        Text(stringResource(Res.string.free_resume_subtitle), style = ChessTier.type.speech.copy(color = ChessTier.colors.support))
+        DsButton(stringResource(Res.string.free_resume), onResume, Modifier.fillMaxWidth().padding(end = 3.dp), primary = true)
+    }
 }

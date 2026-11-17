@@ -78,7 +78,6 @@ private data class Slide(val piece: Char, val from: String, val to: String)
 private data class Fade(val piece: Char, val square: String)
 private class Ref<T>(var value: T)
 
-private const val SLIDE_MS = 260
 private const val LIFT_SCALE = 0.42f
 private const val LIFT_UP = 0.62f
 
@@ -124,6 +123,7 @@ fun ChessBoardView(
     val lift = remember { Animatable(0f) }
     var returning by remember { mutableStateOf<Pair<Char, String>?>(null) }
     val returnPos = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
+    val slideMs = LocalSlideMs.current
     val slideProgress = remember { Animatable(1f) }
     var slides by remember { mutableStateOf<List<Slide>>(emptyList()) }
     var fades by remember { mutableStateOf<List<Fade>>(emptyList()) }
@@ -165,7 +165,7 @@ fun ChessBoardView(
         slides = toAnimate
         fades = captured
         slideProgress.snapTo(0f)
-        slideProgress.animateTo(1f, tween(SLIDE_MS, easing = FastOutSlowInEasing))
+        slideProgress.animateTo(1f, tween(slideMs, easing = FastOutSlowInEasing))
         slides = emptyList()
         fades = emptyList()
     }

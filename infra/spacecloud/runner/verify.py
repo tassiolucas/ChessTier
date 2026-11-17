@@ -225,11 +225,25 @@ def verify_workflows():
         check(r.returncode == 0, f"{tool} clean {r.stdout[-400:] if r.returncode else ''}")
 
 
+def verify_sync_board():
+    """The board sync is light: it must run on GitHub-hosted runners and cancel stale runs (#380)."""
+    text = (WORKFLOWS / "sync-board.yml").read_text(encoding="utf-8")
+    check(re.search(r"^\s+runs-on: ubuntu-latest\s*$", text, re.M) is not None, "sync-board.yml runs on ubuntu-latest")
+    check("CI_RUNNER" not in text and "chesstier" not in re.sub(r"(?m)^\s*#.*$|chesstier-sync-board", "", text),
+          "sync-board.yml does not use the self-hosted chesstier label")
+    check(re.search(r"^\s+cancel-in-progress: true\s*$", text, re.M) is not None, "sync-board.yml cancels in-progress runs")
+
+
 if __name__ == "__main__":
+    if "--sync-board" in sys.argv:  # only the #380 check (no PyYAML needed)
+        verify_sync_board()
+        print(f"\n{len(failures)} failure(s)")
+        sys.exit(1 if failures else 0)
     verify_template()
     verify_image_definition()
     verify_no_secrets()
     verify_shell()
     verify_workflows()
+    verify_sync_board()
     print(f"\n{len(failures)} failure(s)")
     sys.exit(1 if failures else 0)

@@ -73,6 +73,9 @@ sealed interface Destination {
         override val key = if (tutorId == "sarah") "play-lesson:$number" else "play-lesson:$tutorId:$number"
     }
 
+    /** Free training: random review of the lesson positions already solved (#355). */
+    data object LessonReview : FullScreen { override val key = "lesson-review" }
+
     /** Academy > Táticas (6e): themes, daily puzzle and the Woodpecker cycle (#304). */
     data object AcademyTactics : FullScreen { override val key = "academy-tactics" }
 
@@ -185,6 +188,7 @@ sealed interface Destination {
             key.startsWith("training:") -> key.removePrefix("training:").takeIf { it.isNotBlank() }?.let(::Training)
             key.startsWith("lesson:") -> parseLesson(key)
             key.startsWith("intro-video:") -> parseIntroVideo(key)
+            key == "lesson-review" -> LessonReview
             key == "academy-tactics" -> AcademyTactics
             key.startsWith("academy-tactics:") -> key.removePrefix("academy-tactics:").takeIf { it.isNotBlank() }?.let(::AcademyTacticsPlay)
             key == "lessons" -> Lessons

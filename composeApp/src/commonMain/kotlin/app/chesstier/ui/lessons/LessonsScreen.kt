@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -29,10 +28,10 @@ import app.chesstier.lessons.LessonProgress
 import app.chesstier.lessons.Lesson
 import app.chesstier.journey.Roster
 import app.chesstier.ui.ChessTier
+import app.chesstier.ui.flatShadow
 import app.chesstier.ui.hairline
 import app.chesstier.ui.kit.ButtonKind
 import app.chesstier.ui.kit.ChessButton
-import app.chesstier.ui.kit.dashedBorder
 import org.jetbrains.compose.resources.stringResource
 
 enum class LessonRowState { Done, Current, Locked }
@@ -51,6 +50,17 @@ private fun LessonFormat.toRow() = if (this is LessonFormat.Puzzles) LessonRowKi
 
 private fun LessonLevel.dots(): String = "●".repeat(ordinal + 1) + "○".repeat(LessonLevel.entries.size - ordinal - 1)
 
+/** Design-system card (bubble fill, ink border, flat shadow); locked = flat grey disabled card, solid border, no shadow. */
+@Composable
+private fun cardSurface(unlocked: Boolean): Modifier {
+    val colors = ChessTier.colors
+    return if (unlocked) {
+        Modifier.flatShadow(colors.ink, 5.dp).background(colors.bubble).hairline(colors.ink)
+    } else {
+        Modifier.background(colors.support.copy(alpha = 0.14f)).hairline(colors.line)
+    }
+}
+
 /** One stop of the trail ("Linha da trilha" of the design). Current and done rows react to taps (done = replay); locked ones do not. */
 @Composable
 fun LessonRow(
@@ -68,11 +78,7 @@ fun LessonRow(
     val colors = ChessTier.colors
     val locked = state == LessonRowState.Locked
     val tap = if (state != LessonRowState.Locked) Modifier.clickable(onClick = onClick) else Modifier
-    val surface = when (state) {
-        LessonRowState.Current -> Modifier.background(colors.bubble).hairline(colors.ink)
-        LessonRowState.Done -> Modifier.hairline(colors.line)
-        LessonRowState.Locked -> Modifier.dashedBorder(colors.support)
-    }
+    val surface = cardSurface(unlocked = !locked)
     val ink = if (locked) colors.support else colors.ink
     Row(
         modifier.fillMaxWidth().then(surface).then(tap).padding(12.dp),
@@ -120,8 +126,6 @@ private fun LessonHeader(trail: TutorLessons, progress: LessonProgress, onBack: 
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("‹", Modifier.clickable(onClick = onBack).padding(end = 8.dp), style = ChessTier.type.plate.copy(fontSize = 28.sp), color = colors.ink)
             Text(stringResource(Res.string.lesson_kicker), style = ChessTier.type.plate.copy(fontSize = 12.sp), color = colors.support)
-            Spacer(Modifier.weight(1f))
-            Text(stringResource(Res.string.lesson_provisional), style = ChessTier.type.plate.copy(fontSize = 12.sp), color = colors.support)
         }
         Text(trail.theme, style = ChessTier.type.characterName.copy(fontSize = 32.sp), color = colors.ink)
         Text(
@@ -138,7 +142,7 @@ private fun LessonHeader(trail: TutorLessons, progress: LessonProgress, onBack: 
 fun ExamRow(tutorName: String, eloMin: Int, eloMax: Int, unlocked: Boolean, onChallenge: () -> Unit, modifier: Modifier = Modifier) {
     val colors = ChessTier.colors
     val ink = if (unlocked) colors.ink else colors.support
-    val surface = if (unlocked) Modifier.background(colors.bubble).hairline(colors.ink) else Modifier.dashedBorder(colors.support)
+    val surface = cardSurface(unlocked)
     Row(
         modifier.fillMaxWidth().then(surface).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -162,7 +166,7 @@ fun LessonsContent(trail: TutorLessons, progress: LessonProgress, onOpenStop: (L
     val play = stringResource(Res.string.lesson_play)
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         LessonHeader(trail, progress, onBack)
-        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(start = 16.dp, end = 21.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val tutor = Roster.byId(trail.tutorId)
             ExamRow(trail.tutorName, tutor?.eloMin ?: 0, tutor?.eloMax ?: 0, progress.examUnlocked(trail), onOpenBoss)
             trail.lessons.reversed().forEach { stop ->
