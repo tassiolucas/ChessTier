@@ -20,22 +20,11 @@ object HintLadder {
         val game = runCatching { ChessGame.fromFen(fenBefore) }.getOrNull() ?: return null
         val move = Move.fromUci(bestUci)?.takeIf { game.isLegal(it) } ?: return null
         val piece = game.pieceAt(move.from)?.let(PieceType::of) ?: return null
-        val idea = reason?.let { BetterReasons.text(it) }
-            ?.let { "Pense num lance que $it." }
-            ?: "Procure um lance que ajude mais as suas peças."
+        val idea = CoachLines.hintIdea(reason?.let { BetterReasons.text(it) })
         return listOf(
-            Hint(1, "Olhe para ${article(piece)} de ${move.from}.", setOf(move.from), null),
+            Hint(1, CoachLines.hintPiece(CoachLines.ownPiece(piece), move.from), setOf(move.from), null),
             Hint(2, idea, setOf(move.from), null),
-            Hint(3, "Veja a seta: é este lance.", setOf(move.from, move.to), BoardArrow(move.from, move.to, ArrowStyle.HINT)),
+            Hint(3, CoachLines.HINT_ARROW, setOf(move.from, move.to), BoardArrow(move.from, move.to, ArrowStyle.HINT)),
         )
-    }
-
-    private fun article(p: PieceType): String = when (p) {
-        PieceType.PAWN -> "o seu peão"
-        PieceType.KNIGHT -> "o seu cavalo"
-        PieceType.BISHOP -> "o seu bispo"
-        PieceType.ROOK -> "a sua torre"
-        PieceType.QUEEN -> "a sua dama"
-        PieceType.KING -> "o seu rei"
     }
 }

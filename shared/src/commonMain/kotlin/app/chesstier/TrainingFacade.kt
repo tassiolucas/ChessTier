@@ -30,6 +30,7 @@ import app.chesstier.coach.director.Intent
 import app.chesstier.coach.director.CoachFrequency
 import app.chesstier.coach.director.TeachMode
 import app.chesstier.coach.director.Hint
+import app.chesstier.coach.director.CoachLines
 import app.chesstier.coach.director.HintLadder
 import app.chesstier.coach.director.RetryJudge
 import app.chesstier.coach.director.RetryVerdict
@@ -414,10 +415,10 @@ class TrainingFacade(
         retry = null
         if (moves.dropLast(1) != pending.prefix) return
         when (pending.judge.judge(moves.last())) {
-            RetryVerdict.WORSE -> say("Ainda não foi esse. O melhor era ${pending.judge.bestSan}.")
+            RetryVerdict.WORSE -> say(CoachLines.notYet(pending.judge.bestSan, pending.judge.whyBetter(moves.last())))
             RetryVerdict.BEST, RetryVerdict.GOOD -> {
                 val alone = pending.hintsUsed == 0
-                say(if (alone) "Isso! Você achou sozinho um lance bom." else "Muito bem! Com a dica, você achou um lance bom.")
+                say(if (alone) CoachLines.FOUND_ALONE else CoachLines.FOUND_WITH_HINT)
                 val p = _profile.value
                 val updated = if (alone) p.copy(retriesFoundAlone = p.retriesFoundAlone + 1)
                 else p.copy(retriesFoundWithHint = p.retriesFoundWithHint + 1)

@@ -66,6 +66,30 @@ class RetryFacadeTest {
     fun retryThenAnotherWeakMoveExplainsTheDifferenceAndRecordsNothing() = runTest {
         val f = scenario(hints = 0, retryMove = "a2a3")
         assertEquals(0, f.profile.value.retriesFoundAlone + f.profile.value.retriesFoundWithHint)
-        assertTrue(f.coachFeed.value.any { "Ainda não" in it }, f.coachFeed.value.toString())
+        val line = f.coachFeed.value.first { "Ainda não" in it }
+        // The difference, not just "not yet": what the best move was and what it did that a3 does not.
+        assertTrue("O melhor era" in line && "porque" in line, line)
+    }
+
+    @Test
+    fun retryThenAnotherBlunderReopensTheTeachingMoment() = runTest {
+        val f = facade()
+        coroutineScope {
+            f.startGame(PlayerColor.WHITE)
+            f.simulateUci("e2e4")
+            val first = async(Dispatchers.Default) { f.simulateUci("d1g4") }
+            real { f.teaching.first { it != null } }
+            f.resolveTeaching(TeachingChoice.RETRY)
+            real { first.await() }
+            assertEquals(2, f.moves.value.size)
+            // 2.Bc4?? hangs the bishop to ...dxc4: the moment opens a second time, after the "not yet" line.
+            val second = async(Dispatchers.Default) { f.simulateUci("f1c4") }
+            val moment = real { f.teaching.first { it != null } }
+            assertEquals(3, moment!!.ply)
+            assertTrue(f.coachFeed.value.any { "Ainda não" in it }, f.coachFeed.value.toString())
+            f.resolveTeaching(TeachingChoice.CONTINUE)
+            real { second.await() }
+            assertEquals(0, f.profile.value.retriesFoundAlone + f.profile.value.retriesFoundWithHint)
+        }
     }
 }
