@@ -18,6 +18,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.academy.AcademyAreaId
@@ -119,12 +127,24 @@ private fun AreaCard(card: AcademyCard, onClick: () -> Unit) {
         }
         Text(stringResource(texts.body), style = ChessTier.type.speech.copy(color = colors.support))
         ProgressBar(card.progress.fraction)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(stringResource(Res.string.academy_home_recommended, tutorBandLabel(card.recommended)), style = ChessTier.type.plate.copy(color = colors.ink))
-            val status = if (card.available) stringResource(texts.unit, card.progress.done, card.progress.total)
-            else stringResource(Res.string.academy_home_coming_soon)
-            Text(status, style = ChessTier.type.plate.copy(color = colors.support))
-        }
+        val status = if (card.available) stringResource(texts.unit, card.progress.done, card.progress.total)
+        else stringResource(Res.string.academy_home_coming_soon)
+        AreaFooter(stringResource(Res.string.academy_home_recommended, tutorBandLabel(card.recommended)), status)
+    }
+}
+
+/**
+ * Recommended band (left, takes the free width and wraps) and counter (right, never squeezed to zero).
+ * [onBounds] reports both texts' bounds (recommended, status) so a test can prove they do not overlap.
+ */
+@Composable
+internal fun AreaFooter(recommended: String, status: String, onBounds: (Rect, Rect) -> Unit = { _, _ -> }) {
+    val colors = ChessTier.colors
+    var first by remember { mutableStateOf(Rect.Zero) }
+    var second by remember { mutableStateOf(Rect.Zero) }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(recommended, style = ChessTier.type.plate.copy(color = colors.ink), modifier = Modifier.weight(1f).onGloballyPositioned { first = it.boundsInRoot(); onBounds(first, second) })
+        Text(status, style = ChessTier.type.plate.copy(color = colors.support, textAlign = TextAlign.End), modifier = Modifier.onGloballyPositioned { second = it.boundsInRoot(); onBounds(first, second) })
     }
 }
 

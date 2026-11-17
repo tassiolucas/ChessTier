@@ -24,7 +24,18 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.runtime.key
 import androidx.compose.ui.draw.rotate
 import app.chesstier.academy.TutorBands
+import app.chesstier.academy.LocalJourney
+import app.chesstier.academy.TutorBand
+import app.chesstier.academy.eloSpanText
 import app.chesstier.academy.tutorBandLabel
+import app.chesstier.academy.tutorName
+import app.chesstier.journey.Roster
+import app.chesstier.ui.NightColors
+import app.chesstier.ui.badge.InsigniaImages
+import app.chesstier.ui.kit.Badge
+import app.chesstier.ui.kit.BadgeState
+import app.chesstier.ui.map.insigniaColor
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.width
 import app.chesstier.ui.flatShadow
@@ -88,24 +99,46 @@ private fun Caption(text: String) =
 
 
 @Composable
-private fun Chip(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun Chip(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) =
+    ChipBox(selected, modifier, onClick) { ink ->
+        Text(label, style = MaterialTheme.typography.labelLarge.copy(color = ink, fontWeight = FontWeight.Bold))
+    }
+
+@Composable
+private fun ChipBox(selected: Boolean, modifier: Modifier, onClick: () -> Unit, content: @Composable ColumnScope.(Color) -> Unit) {
     val c = ChessTier.colors
-    Box(
+    Column(
         modifier.defaultMinSize(minHeight = 44.dp)
             .background(if (selected) c.ink else c.bubble)
             .border(BorderStroke(1.5.dp, c.ink))
-            .clickable(role = Role.Tab, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(label, style = MaterialTheme.typography.labelLarge.copy(color = if (selected) c.bubble else c.ink, fontWeight = FontWeight.Bold))
+            .clickable(role = Role.Tab, onClick = onClick)
+            .padding(horizontal = 4.dp, vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) { content(if (selected) c.bubble else c.ink) }
+}
+
+/** Band chip: the tutor's insignia once beaten (else a locked/empty diamond), the name or "???", and the Elo range. */
+@Composable
+private fun BandChip(band: TutorBand, selected: Boolean, onClick: () -> Unit) {
+    val journey = LocalJourney.current
+    val opponent = Roster.forFloor(band.floor)
+    val badge = when {
+        opponent != null && band.floor in TutorBands.wonFloors(journey) ->
+            BadgeState.Earned(insigniaColor(opponent, ChessTier.colors === NightColors), InsigniaImages.small(opponent.id))
+        band.floor in TutorBands.unlockedFloors(journey) -> BadgeState.InPlay
+        else -> BadgeState.Locked
+    }
+    ChipBox(selected, Modifier.width(96.dp), onClick) { ink ->
+        Badge(badge, size = 28.dp)
+        Text(tutorName(band, journey), style = MaterialTheme.typography.labelMedium.copy(color = ink, fontWeight = FontWeight.Bold))
+        Text(stringResource(Res.string.academy_openings_band_chip, band.minElo, band.maxElo), style = MaterialTheme.typography.labelSmall.copy(color = ink))
     }
 }
 
 /** Elo text of a ficha, from the tutor bands its content level covers: "Elo 1000–2000". */
 @Composable
 fun levelsText(f: Ficha): String {
-    val floors = TutorBands.floorsOfLevels(f.levelMin..f.levelMax)
-    return stringResource(Res.string.academy_openings_band, TutorBands.all[floors.first - 1].minElo, TutorBands.all[floors.last - 1].maxElo)
+    return eloSpanText(TutorBands.eloSpan(f.levelMin..f.levelMax))
 }
 
 @Composable
@@ -156,7 +189,7 @@ fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modi
         }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TutorBands.all.forEach { band ->
-                Chip(stringResource(Res.string.academy_openings_band_chip, band.minElo, band.maxElo), floor == band.floor, Modifier.width(88.dp)) { floor = if (floor == band.floor) 0 else band.floor }
+                BandChip(band, floor == band.floor) { floor = if (floor == band.floor) 0 else band.floor }
             }
         }
         LevelHelp(levelHelp) { levelHelp = !levelHelp }

@@ -1,5 +1,8 @@
 package app.chesstier.academy.middlegame
 
+import app.chesstier.academy.EloSpan
+import app.chesstier.academy.TutorBands
+
 /** The four sections of the Middlegame area of the Academy (prancha 6g). */
 enum class MiddlegameSection(val levelFrom: Int, val levelTo: Int) {
     Fundamentals(1, 2),
@@ -53,4 +56,8 @@ class MiddlegameLesson(
     val outpost: String? = null,
     /** The real game the position was taken from; required for the pawn-structure lessons. */
     val source: GameSource? = null,
-)
+) {
+    /** Elo range of the lesson: its pawn-structure topic when it has one, else its section. */
+    val eloSpan: EloSpan
+        get() = TutorBands.eloSpan(topic?.let { it.levelFrom..it.levelTo } ?: (section.levelFrom..section.levelTo))
+}

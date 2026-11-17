@@ -127,7 +127,7 @@ fun ChessTierApp(
     ChessTierTheme {
       val animationSpeed by facade.animationSpeed.speed.collectAsState()
       var homeMenuOpen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-      androidx.compose.runtime.CompositionLocalProvider(LocalSlideMs provides animationSpeed.slideMs) {
+      androidx.compose.runtime.CompositionLocalProvider(LocalSlideMs provides animationSpeed.slideMs, app.chesstier.academy.LocalJourney provides journey) {
       ProvidePlayerBoard(facade.boardPreference, app.chesstier.badge.unlockedTutorBoards(journey)) {
       androidx.compose.runtime.CompositionLocalProvider(
         LocalCoach provides CoachCharacters.byId(profile.coachId),
@@ -194,7 +194,7 @@ fun ChessTierApp(
                             Destination.Academy -> {
                                 val rating by facade.profile.collectAsState()
                                 app.chesstier.academy.openings.rememberOpeningsCatalogLoaded(facade.openingsArea)
-                                val home = facade.academyCatalog.home(rating.estimatedRating, facade.academyStore)
+                                val home = facade.academyCatalog.home(rating.estimatedRating, facade.academyStore, journey)
                                 AcademyHomeScreen(
                                     home,
                                     onOpenArea = { stack = stack.push(Destination.forArea(it)) },

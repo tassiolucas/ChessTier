@@ -2,6 +2,8 @@ package app.chesstier.academy
 
 import app.chesstier.academy.endgames.EndgameCatalog
 import app.chesstier.academy.tactics.TacticsCatalog
+import app.chesstier.journey.FloorProgress
+import app.chesstier.journey.JourneyProgress
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -36,5 +38,34 @@ class TutorBandsTest {
     @Test fun everyTacticsThemeAndEndgameLessonHasATutorBand() {
         for (t in TacticsCatalog.themes) assertTrue(TutorBands.floorsOfLevels(t.levels).count() > 0, t.key)
         for (l in EndgameCatalog.lessons) assertTrue(TutorBands.floorsOfLevel(l.level.number).count() > 0, l.id)
+    }
+}
+
+class TutorBandChipsTest {
+    private val firstWon = checkNotNull(
+        JourneyProgress(listOf(FloorProgress.ChallengeOpen(5)) + List(11) { FloorProgress.Locked }).finishChallenge(1, 1.0, rating = 380, date = "d"),
+    ).journey
+
+    @Test fun contentLevelsBecomeEloSpans() {
+        assertEquals(EloSpan(0, 1000), TutorBands.eloSpan(1..1))
+        assertEquals(EloSpan(1000, 2000), TutorBands.eloSpan(2..3))
+        assertEquals(EloSpan(0, 3000), TutorBands.eloSpan(1..4))
+        assertEquals(EloSpan(2000, 3000), TutorBands.eloSpan(4..4))
+    }
+
+    @Test fun freshJourneyOnlyMeetsSarahAndHasNoInsignia() {
+        assertEquals(setOf(1), TutorBands.unlockedFloors(JourneyProgress()))
+        assertEquals(emptySet(), TutorBands.wonFloors(JourneyProgress()))
+    }
+
+    @Test fun beatingSarahRevealsRaffiAndGivesTheFirstInsignia() {
+        assertEquals(setOf(1, 2), TutorBands.unlockedFloors(firstWon))
+        assertEquals(setOf(1), TutorBands.wonFloors(firstWon))
+    }
+}
+
+class TutorBandsSourceTest {
+    @kotlin.test.Test fun bandsAreTheRostersBands() {
+        assertEquals(app.chesstier.journey.Roster.all.map { Triple(it.floor, it.eloMin, it.eloMax) }, TutorBands.all.map { Triple(it.floor, it.minElo, it.maxElo) })
     }
 }

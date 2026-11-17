@@ -83,12 +83,6 @@
     <string name="academy_tactics_section_motives">MOTIVOS TÁTICOS</string>
     <string name="academy_tactics_section_mates">PADRÕES DE MATE COM NOME</string>
     <string name="academy_tactics_section_phase">POR FASE DO JOGO</string>
-    <string name="academy_tactics_level_one">N%1$d</string>
-    <string name="academy_tactics_level_range">N%1$d–N%2$d</string>
-    <string name="academy_tactics_level_1">Iniciante</string>
-    <string name="academy_tactics_level_2">Intermediário</string>
-    <string name="academy_tactics_level_3">Avançado</string>
-    <string name="academy_tactics_level_4">Mestre</string>
     <string name="academy_tactics_solved_one">%1$d resolvido</string>
     <string name="academy_tactics_solved_many">%1$d resolvidos</string>
     <string name="academy_tactics_themes_started">%1$d de %2$d temas</string>
