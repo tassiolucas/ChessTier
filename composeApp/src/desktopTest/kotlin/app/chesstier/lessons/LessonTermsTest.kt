@@ -12,7 +12,8 @@ class LessonTermsTest {
             .findAll(File("src/commonMain/composeResources/values/strings.xml").readText())
             .associate { it.groupValues[1] to it.groupValues[2] }
 
-    private fun offenders(banned: Regex) = strings.filterValues { banned.containsMatchIn(it) }.keys.toList()
+    /** Resident lines (npc_*) are story copy by the UX writer and may say 'trilha' (Floresta das Lendas); they are not trail-model UI. */
+    private fun offenders(banned: Regex) = strings.filterKeys { !it.startsWith("npc_") }.filterValues { banned.containsMatchIn(it) }.keys.toList()
 
     @Test
     fun noUserStringUsesRetiredTerms() {
