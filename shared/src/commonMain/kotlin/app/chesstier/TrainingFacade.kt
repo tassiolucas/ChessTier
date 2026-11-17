@@ -515,10 +515,22 @@ class TrainingFacade(
     suspend fun startTrailPuzzle(stop: app.chesstier.lessons.Lesson, trail: app.chesstier.lessons.TutorLessons = app.chesstier.lessons.TutorLessons.SARAH): Boolean {
         val kind = stop.kind as? app.chesstier.lessons.LessonFormat.Puzzles ?: return false
         if (!_devMode.value && (!canEnterTutor(trail.tutorId) || progress.getLessonProgress(trail.tutorId).stateOf(trail, stop.number) == app.chesstier.lessons.LessonState.LOCKED)) return false
+        // An unfinished game (restored at launch, left with Back) must not block the lesson: same as startGame, it is replaced.
+        discardUnfinishedGame()
         val concept = kind.theme.concept
         val started = startFromPack(trail, stop, kind) || (if (concept != null) startPuzzle(concept) else startAnyPuzzle())
         if (started) trailPuzzle = trail to stop
         return started
+    }
+
+    /** Drops the game in progress without recording a result; the puzzle takes the board. */
+    private fun discardUnfinishedGame() {
+        if (!_gameActive.value) return
+        teachingAnswer?.complete(TeachingChoice.CONTINUE)
+        loop?.close()
+        loop = null
+        sessions.clear()
+        _gameActive.value = false
     }
 
     private val stopPicker = app.chesstier.puzzle.LessonStopPicker()

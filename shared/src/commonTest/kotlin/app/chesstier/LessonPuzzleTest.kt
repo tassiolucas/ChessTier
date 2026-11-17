@@ -87,3 +87,19 @@ class LessonPuzzleTest {
         assertEquals(3, ids.toSet().size)
     }
 }
+
+/** #353: an unfinished game (e.g. restored at launch) must not make a lesson say "no puzzles available". */
+class LessonPuzzleWithGameOnTest {
+    private val trail = TutorLessons.SARAH
+    private val stop = trail.lessons.first()
+    private val bank = PuzzleBank((1..20).map { Puzzle("m$it", FEN, listOf("a1a8"), 800 + it, setOf(Concept.CHECKMATE)) })
+
+    @Test
+    fun lessonOpensEvenWithAnUnfinishedGameOnTheBoard() = runTest {
+        val f = TrainingFacade(board = MockChessnutBoard(), random = Random(1), puzzleBank = bank).also { it.initialize() }
+        f.startGame(app.chesstier.game.PlayerColor.WHITE)
+        assertTrue(f.gameActive.value, "precondition: a game is on")
+        assertTrue(f.startTrailPuzzle(stop, trail), "lesson 1 must open with a game left open")
+        assertEquals(false, f.gameActive.value)
+    }
+}
