@@ -79,12 +79,12 @@ enum class FreePlayEntry {
     Setup, Resume;
 
     companion object {
-        fun of(gameActive: Boolean): FreePlayEntry = Setup
+        fun of(gameActive: Boolean): FreePlayEntry = if (gameActive) Resume else Setup
     }
 }
 
 /** Colours offered in the free-match setup: the player picks one, no draw (#356). */
-val FREE_COLOR_CHOICES: List<FreeMatchColor> = FreeMatchColor.entries
+val FREE_COLOR_CHOICES: List<FreeMatchColor> = listOf(FreeMatchColor.WHITE, FreeMatchColor.BLACK)
 
 /** Colour selected when the setup opens. */
-val FREE_COLOR_DEFAULT: FreeMatchColor = FreeMatchColor.RANDOM
+val FREE_COLOR_DEFAULT: FreeMatchColor = FreeMatchColor.WHITE
