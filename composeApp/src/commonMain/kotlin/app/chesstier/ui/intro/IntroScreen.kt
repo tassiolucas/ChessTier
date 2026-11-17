@@ -56,6 +56,7 @@ import app.chesstier.ui.kit.dashedBorder
 import app.chesstier.ui.map.opponentString
 import kotlin.math.PI
 import kotlin.math.sin
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -188,11 +189,15 @@ private fun Character(opponent: Opponent, progress: Float, modifier: Modifier) {
     }
 }
 
+/** Art shown in the tutor presentation; null = no art yet (dashed placeholder). */
+internal fun introArt(opponentId: String): DrawableResource? =
+    if (opponentId == SARAH_ID) Res.drawable.coach_sara else null
+
 /** Sarah has art; the other eleven show the kit's dashed placeholder until the content issue lands. */
 @Composable
 private fun Portrait(opponent: Opponent) {
     if (opponent.id == SARAH_ID) {
-        Image(painterResource(Res.drawable.coach_sara), null, Modifier.fillMaxHeight(), contentScale = ContentScale.Fit)
+        Image(painterResource(introArt(opponent.id)!!), null, Modifier.fillMaxHeight(), contentScale = ContentScale.Fit)
     } else {
         Box(Modifier.fillMaxHeight(0.8f).widthIn(min = 180.dp).dashedBorder(ChessTier.colors.support), Alignment.Center) {
             Text(
