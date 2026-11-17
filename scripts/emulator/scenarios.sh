@@ -46,6 +46,17 @@ scroll_tap() {
   done
   return 1
 }
+# The tutor video hides its controls: tap the screen to reveal "Pular", until the presentation screen shows up.
+skip_video() {
+  local end=$(( $(date +%s) + ${1:-40} )) xy
+  while [ "$(date +%s)" -lt "$end" ]; do
+    dump
+    python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Começar as aulas" >/dev/null && return 0
+    if xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Pular"); then tap $xy; sleep 2; continue; fi
+    tap 540 1200; sleep 1
+  done
+  return 1
+}
 # Back out of lesson/intro screens (no tab bar) until the "Início" tab is visible, then tap it.
 go_home() {
   local i
@@ -107,13 +118,14 @@ step home 1 wait_tap "Início" 30
 
 step lessons-tab 1 wait_tap "Aulas" 20
 step lesson-1 0 wait_tap "Aula 1" 20
+step video-skip 0 skip_video 40
 step presentation 0 wait_tap "Começar as aulas" 20
-step video-skip 0 wait_tap "Pular" 20
 step lesson-solve 0 wait_tap "Jogar" 20
 
 step home-again 0 go_home
 step free-play-tab 1 wait_tap "Jogo livre" 20
 step free-start 0 wait_tap "Começar a partida" 20
+step free-intro 0 wait_tap "Começar" 10 # first-game dialog ("Primeira partida")
 step free-move 0 move e2 e4
 step free-reply 0 reply_after_move
 
