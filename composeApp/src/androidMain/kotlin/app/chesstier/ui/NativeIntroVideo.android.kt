@@ -19,10 +19,14 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import app.chesstier.lessons.IntroVideoSource
+import app.chesstier.lessons.SeekRequest
+import kotlinx.coroutines.delay
 import java.io.File
 
 /** Compose resources are packed as APK assets under this folder (see the composeResources/files source set). */
 private const val BUNDLED_ASSET = "asset:///composeResources/app.chesstier.resources/files/sarah_intro.mp4"
+
+private const val PROGRESS_POLL_MS = 250L
 
 internal fun IntroVideoSource.toUri(): Uri = when (this) {
     IntroVideoSource.Bundled -> Uri.parse(BUNDLED_ASSET)
@@ -34,6 +38,8 @@ actual fun NativeIntroVideo(
     source: IntroVideoSource,
     volume: Float,
     paused: Boolean,
+    seek: SeekRequest?,
+    onProgress: (positionMs: Long, durationMs: Long) -> Unit,
     onFinished: () -> Unit,
     onUnavailable: () -> Unit,
     modifier: Modifier,
@@ -43,6 +49,7 @@ actual fun NativeIntroVideo(
     val finished by rememberUpdatedState(onFinished)
     val unavailable by rememberUpdatedState(onUnavailable)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val progress by rememberUpdatedState(onProgress)
     val wantsPlaying by rememberUpdatedState(!paused)
 
     DisposableEffect(player, lifecycle) {
@@ -75,6 +82,14 @@ actual fun NativeIntroVideo(
     }
     LaunchedEffect(paused) { player.playWhenReady = !paused }
     LaunchedEffect(volume) { player.volume = volume }
+    LaunchedEffect(seek) { seek?.let { player.seekTo(it.positionMs) } }
+    LaunchedEffect(player) {
+        while (true) {
+            val duration = player.duration.coerceAtLeast(0L) // C.TIME_UNSET is negative until the film is prepared
+            progress(player.currentPosition.coerceIn(0L, duration.coerceAtLeast(player.currentPosition)), duration)
+            delay(PROGRESS_POLL_MS)
+        }
+    }
     AndroidView(
         factory = { PlayerView(it).apply { useController = false; this.player = player } },
         modifier = modifier,

@@ -35,13 +35,23 @@ data class IntroVideoPlayback(
     val seek: SeekRequest? = null,
 ) {
     /** Progress of the film from 0 to 1; 0 while the length is unknown. */
-    val fraction: Float get() = 0f
+    val fraction: Float get() = if (durationMs <= 0) 0f else (positionMs.toFloat() / durationMs).coerceIn(0f, 1f)
 
-    fun tap(): IntroVideoPlayback = this
-    fun togglePause(): IntroVideoPlayback = this
-    fun hideControls(): IntroVideoPlayback = this
-    fun progress(positionMs: Long, durationMs: Long): IntroVideoPlayback = this
-    fun seekTo(fraction: Float): IntroVideoPlayback = this
+    fun tap(): IntroVideoPlayback = if (finished) this else copy(controlsVisible = !controlsVisible)
+
+    fun togglePause(): IntroVideoPlayback = if (finished) this else copy(paused = !paused, controlsVisible = true)
+
+    /** Idle timeout: a paused film keeps its controls, since the viewer is still deciding. */
+    fun hideControls(): IntroVideoPlayback = if (paused) this else copy(controlsVisible = false)
+
+    fun progress(positionMs: Long, durationMs: Long): IntroVideoPlayback = copy(positionMs = positionMs, durationMs = durationMs)
+
+    fun seekTo(fraction: Float): IntroVideoPlayback {
+        if (finished || durationMs <= 0) return this
+        val target = (fraction.coerceIn(0f, 1f) * durationMs).toLong()
+        return copy(positionMs = target, seek = SeekRequest((seek?.id ?: 0) + 1, target))
+    }
+
     fun finish(): IntroVideoPlayback = IntroVideoPlayback(finished = true)
 }
 
