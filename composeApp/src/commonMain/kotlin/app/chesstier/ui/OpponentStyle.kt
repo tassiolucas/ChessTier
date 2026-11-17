@@ -34,8 +34,8 @@ fun rememberBoardStyle(board: OpponentBoard, night: Boolean = isSystemInDarkThem
 
 /** Provides the board every screen wears: the player's. Only the tutor exam overrides it (see [BoardLooks.resolve]). */
 @Composable
-fun ProvidePlayerBoard(preference: app.chesstier.journey.BoardPreference, content: @Composable () -> Unit) {
-    val chosen by preference.changes.collectAsState()
-    val style = rememberBoardStyle(BoardLooks.forPlayer(chosen).board())
+fun ProvidePlayerBoard(preference: app.chesstier.journey.BoardPreference, unlockedTutors: List<String> = emptyList(), content: @Composable () -> Unit) {
+    preference.changes.collectAsState().value // observed: a board change restyles what is on screen (#354)
+    val style = rememberBoardStyle(preference.look(unlockedTutors).board())
     androidx.compose.runtime.CompositionLocalProvider(LocalChessStyle provides style, content = content)
 }

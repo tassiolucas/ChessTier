@@ -589,4 +589,8 @@
     <string name="free_level_easier">Um pouco mais fácil</string>
     <string name="free_level_same">No meu nível</string>
     <string name="free_level_harder">Um pouco mais difícil</string>
+    <string name="collectibles_videos_title">Vídeos</string>
+    <string name="collectibles_videos_replay">Toque para rever</string>
+    <string name="collectibles_videos_hidden">Ainda não visto</string>
+    <string name="collectibles_boards_title">Tabuleiros liberados</string>
 </resources>

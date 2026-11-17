@@ -35,7 +35,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.badge.Collectible
 import app.chesstier.badge.CollectibleState
+import app.chesstier.badge.VideoEntry
 import app.chesstier.badge.collectibles
+import app.chesstier.badge.unlockedTutorBoards
+import app.chesstier.badge.videoGallery
+import app.chesstier.journey.BoardPreference
+import app.chesstier.journey.CommonBoardSet
+import app.chesstier.resources.collectibles_boards_title
+import app.chesstier.resources.collectibles_videos_hidden
+import app.chesstier.resources.collectibles_videos_replay
+import app.chesstier.resources.collectibles_videos_title
 import app.chesstier.dev.released
 import app.chesstier.journey.JourneyProgress
 import app.chesstier.journey.Roster
@@ -85,16 +94,26 @@ private val CARD_HEIGHT = 112.dp
  * and, for an earned one, the detail with the tutor's line.
  */
 @Composable
-fun CollectiblesScreen(journey: JourneyProgress, modifier: Modifier = Modifier, devMode: Boolean = false) {
+fun CollectiblesScreen(
+    journey: JourneyProgress,
+    modifier: Modifier = Modifier,
+    devMode: Boolean = false,
+    seenVideos: Set<String> = emptySet(),
+    boardPreference: BoardPreference? = null,
+    onPlayVideo: (String) -> Unit = {},
+) {
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     val items = collectibles(journey).released(devMode)
     val open = items.firstOrNull { it.opponentId == selected && it.earned }
     if (open != null) CollectibleDetail(open, items.size, onBack = { selected = null }, modifier)
-    else CollectiblesGrid(items, onOpen = { selected = it.opponentId }, modifier)
+    else CollectiblesGrid(items, onOpen = { selected = it.opponentId }, modifier) {
+        VideoGallerySection(videoGallery(seenVideos), onPlayVideo)
+        if (boardPreference != null) UnlockedBoardsSection(unlockedTutorBoards(journey), boardPreference)
+    }
 }
 
 @Composable
-private fun CollectiblesGrid(items: List<Collectible>, onOpen: (Collectible) -> Unit, modifier: Modifier) {
+private fun CollectiblesGrid(items: List<Collectible>, onOpen: (Collectible) -> Unit, modifier: Modifier, sections: @Composable () -> Unit) {
     val colors = ChessTier.colors
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -111,6 +130,7 @@ private fun CollectiblesGrid(items: List<Collectible>, onOpen: (Collectible) -> 
                 row.forEach { item -> CollectibleCard(item, onOpen, Modifier.weight(1f)) }
             }
         }
+        sections()
         Text(stringResource(Res.string.collectibles_hint), style = ChessTier.type.plate.copy(fontSize = 12.sp), color = colors.support)
         Text(stringResource(Res.string.collectibles_future_title), style = ChessTier.type.plate, color = colors.ink)
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -232,3 +252,40 @@ private fun DetailCell(label: String, value: String, modifier: Modifier) {
 /** The earned insignia as drawn in the grid: the real small art when the opponent has one, else the placeholder. */
 internal fun earnedBadge(opponentId: String, darkSquare: androidx.compose.ui.graphics.Color): BadgeState.Earned =
     BadgeState.Earned(darkSquare, InsigniaImages.small(opponentId))
+
+@Composable
+private fun VideoGallerySection(entries: List<VideoEntry>, onPlay: (String) -> Unit) {
+    val colors = ChessTier.colors
+    Text(stringResource(Res.string.collectibles_videos_title), style = ChessTier.type.plate, color = colors.ink)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        entries.forEach { entry ->
+            val frame = if (entry.seen) Modifier.background(colors.bubble).hairline(colors.ink).clickable { onPlay(entry.tutorId) } else Modifier.dashedFrame()
+            Column(Modifier.weight(1f).height(CARD_HEIGHT).then(frame).padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                val name = Roster.byId(entry.tutorId)?.name.orEmpty()
+                Text(if (entry.seen) name else stringResource(Res.string.collectibles_unknown), style = ChessTier.type.action.copy(fontSize = 14.sp), color = if (entry.seen) colors.ink else colors.support)
+                Text(stringResource(if (entry.seen) Res.string.collectibles_videos_replay else Res.string.collectibles_videos_hidden), style = ChessTier.type.plate.copy(fontSize = 12.sp), color = colors.support)
+            }
+        }
+    }
+}
+
+@Composable
+private fun UnlockedBoardsSection(tutors: List<String>, preference: BoardPreference) {
+    val colors = ChessTier.colors
+    var tutor by rememberSaveable { mutableStateOf(preference.selectedTutorId) }
+    var common by rememberSaveable { mutableStateOf(preference.selected) }
+    Text(stringResource(Res.string.collectibles_boards_title), style = ChessTier.type.plate, color = colors.ink)
+    val options: List<Pair<String, () -> Unit>> =
+        CommonBoardSet.entries.map { set -> (set.displayName + if (tutor == null && common == set) " ✓" else "") to { preference.select(set); tutor = null; common = set } } +
+            tutors.map { id -> (Roster.byId(id)?.name.orEmpty() + if (tutor == id) " ✓" else "") to { preference.selectTutor(id, tutors); tutor = id } }
+    options.chunked(PER_ROW).forEach { row ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            row.forEach { (label, pick) ->
+                Box(Modifier.weight(1f).height(48.dp).background(colors.bubble).hairline(colors.ink).clickable(onClick = pick).padding(6.dp), contentAlignment = Alignment.Center) {
+                    Text(label, style = ChessTier.type.action.copy(fontSize = 13.sp), color = colors.ink, textAlign = TextAlign.Center)
+                }
+            }
+            repeat(PER_ROW - row.size) { Box(Modifier.weight(1f)) }
+        }
+    }
+}

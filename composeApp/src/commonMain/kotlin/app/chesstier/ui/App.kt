@@ -127,7 +127,7 @@ fun ChessTierApp(
       val animationSpeed by facade.animationSpeed.speed.collectAsState()
       var homeMenuOpen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
       androidx.compose.runtime.CompositionLocalProvider(LocalSlideMs provides animationSpeed.slideMs) {
-      ProvidePlayerBoard(facade.boardPreference) {
+      ProvidePlayerBoard(facade.boardPreference, app.chesstier.badge.unlockedTutorBoards(journey)) {
       androidx.compose.runtime.CompositionLocalProvider(
         LocalCoach provides CoachCharacters.byId(profile.coachId),
       ) {
@@ -211,7 +211,16 @@ fun ChessTierApp(
                                     AcademyAreaRoute(destination.areaId, destination.itemId, onBack = goBack)
                                 }
                             }
-                            Destination.Collectibles -> app.chesstier.ui.badge.CollectiblesScreen(journey, devMode = facade.devMode.collectAsState().value)
+                            Destination.Collectibles -> {
+                                val seenVideos by produceState(emptySet<String>(), stack.current) {
+                                    value = app.chesstier.badge.TUTORS_WITH_VIDEO.filter { facade.introVideoSeen(it) }.toSet()
+                                }
+                                app.chesstier.ui.badge.CollectiblesScreen(
+                                    journey, devMode = facade.devMode.collectAsState().value,
+                                    seenVideos = seenVideos, boardPreference = facade.boardPreference,
+                                    onPlayVideo = { stack = stack.push(Destination.IntroVideo(it, replay = true)) },
+                                )
+                            }
                             Destination.FreePlay -> {
                                 val gameActive by facade.gameActive.collectAsState()
                                 when (FreePlayEntry.of(gameActive)) {

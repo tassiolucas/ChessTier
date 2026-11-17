@@ -23,10 +23,26 @@ class BoardPreference(private val store: KeyValueStore) {
 
     fun select(set: CommonBoardSet) {
         selected = set
+        store.putString(KEY_TUTOR, "")
+    }
+
+    /** Tutor whose board dresses the player's games (#369); null means the common set. */
+    val selectedTutorId: String? get() = store.getString(KEY_TUTOR)?.takeIf { it.isNotEmpty() }
+
+    /** Picks a defeated tutor's board; ignored when that tutor is not in [unlocked]. */
+    fun selectTutor(id: String, unlocked: Collection<String>) {
+        if (id in unlocked) store.putString(KEY_TUTOR, id)
+    }
+
+    /** The look of the player's games: the chosen tutor's board while still unlocked, else the common set. */
+    fun look(unlocked: Collection<String>): BoardLook {
+        val tutor = selectedTutorId?.takeIf { it in unlocked }?.let(Roster::byId)
+        return if (tutor != null) BoardLook.OfOpponent(OpponentBoards.forOpponent(tutor)) else BoardLook.Common(selected)
     }
 
     private companion object {
         const val KEY = "board_set"
+        const val KEY_TUTOR = "board_tutor"
     }
 }
 
