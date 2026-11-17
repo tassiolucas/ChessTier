@@ -129,8 +129,14 @@ fun VoiceAndCoachSettings(facade: TrainingFacade, scope: CoroutineScope) {
 /** Card dialog of the design system: border and flat shadow, no rounded orange blocks. */
 @Composable
 fun CardDialog(title: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    Dialog(onDismissRequest = onDismiss) { CardPanel(title, content) }
+}
+
+/** The card itself, without the dialog window. */
+@Composable
+internal fun CardPanel(title: String, content: @Composable ColumnScope.() -> Unit) {
     val colors = ChessTier.colors
-    Dialog(onDismissRequest = onDismiss) {
+    run {
         Column(
             Modifier.fillMaxWidth().heightIn(max = 680.dp)
                 .flatShadow(colors.ink).background(colors.bubble).hairline(colors.ink)
@@ -146,8 +152,14 @@ fun CardDialog(title: String, onDismiss: () -> Unit, content: @Composable Column
 /** "Ajustes do jogo": menu of the Início "⋯" button. */
 @Composable
 fun HomeSettingsMenu(facade: TrainingFacade, onBoardPicker: () -> Unit, onDismiss: () -> Unit) {
+    CardDialog(stringResource(Res.string.settings_game_title), onDismiss) { HomeSettingsContent(facade, onBoardPicker, onDismiss) }
+}
+
+/** Body of "Ajustes do jogo", without the dialog window. */
+@Composable
+internal fun ColumnScope.HomeSettingsContent(facade: TrainingFacade, onBoardPicker: () -> Unit, onDismiss: () -> Unit) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    CardDialog(stringResource(Res.string.settings_game_title), onDismiss) {
+    run {
         GameAdjustments(facade) { onDismiss(); onBoardPicker() }
         VoiceAndCoachSettings(facade, scope)
         ChessButton(stringResource(Res.string.match_menu_close), ButtonKind.Secondary, onDismiss, Modifier.fillMaxWidth())

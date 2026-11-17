@@ -18,6 +18,9 @@ import app.chesstier.ui.hairline
 /** Button kinds of the V2 kit. One [Primary] per screen; never tinted with a character colour. */
 enum class ButtonKind { Primary, Secondary, Text, Locked }
 
+/** Test hook: receives the text layout of every [ChessButton] label (null in production). */
+val LocalButtonTextAudit = androidx.compose.runtime.staticCompositionLocalOf<((androidx.compose.ui.text.TextLayoutResult) -> Unit)?> { null }
+
 @Composable
 fun ChessButton(
     label: String,
@@ -45,6 +48,7 @@ fun ChessButton(
     ) {
         Text(
             label,
+            onTextLayout = LocalButtonTextAudit.current ?: {},
             style = ChessTier.type.action,
             color = textColor,
             textDecoration = if (kind == ButtonKind.Text) TextDecoration.Underline else null,

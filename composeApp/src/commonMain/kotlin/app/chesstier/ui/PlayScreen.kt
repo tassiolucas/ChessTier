@@ -3,6 +3,7 @@ package app.chesstier.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -399,11 +400,30 @@ private fun GameMenu(
     onBoardPicker: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    CardDialog(title = stringResource(Res.string.match_menu_title), onDismiss = onDismiss) {
+        GameMenuContent(facade, scope, inGame, onConnectBoard, opponentId, onCoachLines, onLessons, onBoardPicker, onDismiss)
+    }
+}
+
+/** Body of "Seu jogo", without the dialog window so tests can lay it out directly. */
+@Composable
+internal fun ColumnScope.GameMenuContent(
+    facade: TrainingFacade,
+    scope: kotlinx.coroutines.CoroutineScope,
+    inGame: Boolean,
+    onConnectBoard: () -> Unit,
+    opponentId: String?,
+    onCoachLines: () -> Unit,
+    onLessons: () -> Unit,
+    onBoardPicker: () -> Unit,
+    onDismiss: () -> Unit,
+    startOnCoachTab: Boolean = false,
+) {
     var confirmResign by remember { mutableStateOf(false) }
     val profile by facade.profile.collectAsState()
     val link by facade.link.collectAsState()
-    var section by remember { mutableStateOf(0) }
-    CardDialog(title = stringResource(Res.string.match_menu_title), onDismiss = onDismiss) {
+    var section by remember { mutableStateOf(if (startOnCoachTab) 1 else 0) }
+    run {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             gameMenuTabs().forEachIndexed { index, label ->
                 SettingButton(stringResource(label), section == index, { section = index }, Modifier.weight(1f))
