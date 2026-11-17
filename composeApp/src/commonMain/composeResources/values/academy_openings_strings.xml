@@ -49,6 +49,11 @@
     <string name="academy_openings_stage_linear">3 · SEM SETAS — faltam %1$d linhas</string>
     <string name="academy_openings_stage_cards">4 · FLASHCARDS — %1$d de %2$d verdes</string>
     <string name="academy_openings_stage_random">5 · POSIÇÕES ALEATÓRIAS — %1$d de %2$d verdes</string>
+    <string name="academy_openings_cards_left_one">Falta 1 card</string>
+    <string name="academy_openings_cards_left">Faltam %1$d cards</string>
+    <string name="academy_openings_card_green">Acertou! O card sai do monte.</string>
+    <string name="academy_openings_card_next">Próximo card</string>
+    <string name="academy_openings_done_title">Linha dominada!</string>
     <string name="academy_openings_stage_done">CONCLUÍDO</string>
     <string name="academy_openings_train_again">Treinar de novo</string>
     <string name="academy_openings_train_back">Voltar à ficha</string>
