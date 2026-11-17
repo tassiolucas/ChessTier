@@ -18,9 +18,19 @@ object NotationTarget {
     fun resolve(token: String, fen: String?): NotationFocus? {
         val clean = token.trimEnd('+', '#')
         if (SQUARE.matches(clean)) return NotationFocus.Square(clean)
-        val game = fen?.let { ChessGame.fromFen(it) } ?: return null
-        val move = game.parseMove(toEnglish(clean)) ?: return null
+        val english = toEnglish(clean)
+        // Coach talk is about the side that just moved as often as about the side to move: try both.
+        val move = fen?.let { listOf(it, withOtherSideToMove(it)) }.orEmpty()
+            .firstNotNullOfOrNull { ChessGame.fromFen(it).parseMove(english) } ?: return null
         return NotationFocus.Move(move.from, move.to)
+    }
+
+    private fun withOtherSideToMove(fen: String): String {
+        val parts = fen.trim().split(Regex("\\s+")).toMutableList()
+        if (parts.size < 2) return fen
+        parts[1] = if (parts[1] == "w") "b" else "w"
+        if (parts.size > 3) parts[3] = "-"
+        return parts.joinToString(" ")
     }
 
     /** Piece letters (and the promotion piece after `=`) back to English SAN; files and castling stay. */

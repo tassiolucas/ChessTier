@@ -26,7 +26,10 @@ class NotationTargetTest {
         assertEquals(NotationFocus.Move("d1", "e2"), NotationTarget.resolve("De2", italian))
     }
 
-    @Test fun moveThatIsNotLegalHereHasNoFocus() = assertNull(NotationTarget.resolve("Cf6", start))
+    @Test fun moveOfTheSideThatJustMovedStillResolves() =
+        assertEquals(NotationFocus.Move("f6", "e4"), NotationTarget.resolve("Cxe4", italian))
+
+    @Test fun moveThatIsNotLegalHereHasNoFocus() = assertNull(NotationTarget.resolve("Cf5", start))
 
     @Test fun nonNotationHasNoFocus() = assertNull(NotationTarget.resolve("xyz", start))
 }

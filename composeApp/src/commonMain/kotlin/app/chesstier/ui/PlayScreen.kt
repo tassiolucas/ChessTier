@@ -24,6 +24,10 @@ import app.chesstier.badge.BadgeEvent
 import app.chesstier.board.BoardPhase
 import app.chesstier.chess.BoardOrientation
 import app.chesstier.chess.ChessGame
+import app.chesstier.chess.NotationFocus
+import app.chesstier.chess.NotationTarget
+import app.chesstier.coach.director.ArrowStyle
+import app.chesstier.coach.director.BoardArrow
 import app.chesstier.chess.detectStartingOrientation
 import app.chesstier.chess.rotatePlacement180
 import app.chesstier.coach.director.CoachFrequency
@@ -141,6 +145,11 @@ fun PlayScreen(
     var menuOpen by remember { mutableStateOf(false) }
     var historyOpen by remember { mutableStateOf(false) }
     var glossaryTerm by remember { mutableStateOf<String?>(null) }
+    // What a tap on notation in the bubble points at; it fades out on its own.
+    var notationFocus by remember { mutableStateOf<NotationFocus?>(null) }
+    val notationArrow = (notationFocus as? NotationFocus.Move)
+        ?.let { listOf(BoardArrow(it.from, it.to, ArrowStyle.HINT)) }.orEmpty()
+    LaunchedEffect(notationFocus) { if (notationFocus != null) { delay(NOTATION_FOCUS_MS); notationFocus = null } }
     var badge by remember { mutableStateOf(initialBadge) }
     var storedCursor by remember { mutableStateOf(HistoryCursor()) }
     // Aligned with the move list in the same composition: the effect below runs one frame late, and a stale
@@ -235,6 +244,7 @@ fun PlayScreen(
         onNavigate = { ply -> storedCursor = cursor.navigateTo(ply) },
         onTermClick = { glossaryTerm = it },
         onBubbleTap = { historyOpen = true },
+        onNotationTap = { token -> notationFocus = NotationTarget.resolve(token, fen) },
         aboveBoard = {
             if (rv != null) {
                 // Review: walks the key moments (read only).
@@ -274,7 +284,8 @@ fun PlayScreen(
                 highlight = if (rv != null || !cursor.isLive) null else highlight,
                 checkSquare = if (cursor.isLive) checkSquare else null,
                 interaction = if (teaching == null && rv == null) interaction else null,
-                arrows = rv?.arrows ?: teaching?.arrows.orEmpty(),
+                arrows = rv?.arrows ?: teaching?.arrows ?: notationArrow,
+                flashSquares = (notationFocus as? NotationFocus.Square)?.let { setOf(it.square) }.orEmpty(),
                 arrangeMarks = if (rv == null) arrangeMarks else emptySet(),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -515,3 +526,5 @@ internal fun coachFrequencyDescription(frequency: CoachFrequency): StringResourc
     CoachFrequency.NORMAL -> Res.string.settings_coach_comments_normal_desc
     CoachFrequency.MANY -> Res.string.settings_coach_comments_high_desc
 }
+
+private const val NOTATION_FOCUS_MS = 3500L

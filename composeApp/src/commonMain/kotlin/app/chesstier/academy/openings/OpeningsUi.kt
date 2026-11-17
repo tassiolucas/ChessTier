@@ -21,6 +21,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import app.chesstier.ui.kit.NotationText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import app.chesstier.MoveHighlight
+import app.chesstier.chess.ChessGame
+import app.chesstier.chess.NotationFocus
+import app.chesstier.chess.NotationTarget
+import app.chesstier.coach.director.ArrowStyle
+import app.chesstier.coach.director.BoardArrow
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -216,6 +227,22 @@ internal fun plyOfMove(sans: List<String>, token: String): Int? {
     return if (i < 0) null else i + 1
 }
 
+/** Plies to step through, one by one, from [from] to [to] (excluded [from]); empty when already there. */
+internal fun plyPath(from: Int, to: Int): List<Int> = when {
+    to > from -> (from + 1..to).toList()
+    to < from -> (from - 1 downTo to).toList()
+    else -> emptyList()
+}
+
+/** The move that led to [ply] (1-based) as an arrow on the line, or null at the start position. */
+internal fun moveArrowAt(replay: LineReplay, ply: Int): Pair<String, String>? {
+    if (ply < 1) return null
+    val move = ChessGame.fromFen(replay.fens[ply - 1]).parseMove(replay.sans[ply - 1]) ?: return null
+    return move.from to move.to
+}
+
+private const val STEP_MS = 320L
+
 /** Board 6d: board on the line, move bar, why, plans, traps and the two actions. */
 @Composable
 fun FichaContent(
@@ -229,13 +256,36 @@ fun FichaContent(
 ) {
     var ply by rememberSaveable(ficha.id) { mutableStateOf(initialPly.coerceIn(0, replay.sans.size)) }
     val c = ChessTier.colors
-    val onMove: (String) -> Unit = { token -> plyOfMove(replay.sans, token)?.let { ply = it } }
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    var flash by remember { mutableStateOf<String?>(null) }
+    var walk by remember { mutableStateOf<Job?>(null) }
+    // A tap on a move of the line walks there ply by ply (the board slides each piece) after scrolling to the board;
+    // a bare square that is not a move of the line flashes on the board instead.
+    val onMove: (String) -> Unit = { token ->
+        walk?.cancel()
+        flash = null
+        val target = plyOfMove(replay.sans, token)
+        val focus = if (target == null) NotationTarget.resolve(token, replay.fens[ply]) else null
+        walk = scope.launch {
+            scroll.animateScrollTo(0)
+            if (target != null) {
+                for (step in plyPath(ply, target)) { ply = step; delay(STEP_MS) }
+            } else if (focus is NotationFocus.Square) {
+                flash = focus.square
+            }
+        }
+    }
+    val arrow = moveArrowAt(replay, ply)
+    Column(modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Caption("${ficha.eco} · ${sideText(ficha.side)} · ${levelsText(ficha)}".uppercase())
         Text(ficha.name, style = MaterialTheme.typography.headlineMedium)
         ChessBoardView(
             placement = replay.fens[ply].substringBefore(' '), userColor = null, orientation = BoardOrientation.Normal,
-            highlight = null, modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+            highlight = arrow?.let { MoveHighlight(it.first, it.second, awaitingBoard = false) },
+            arrows = arrow?.let { listOf(BoardArrow(it.first, it.second, ArrowStyle.HINT)) }.orEmpty(),
+            flashSquares = flash?.let { setOf(it) }.orEmpty(),
+            modifier = Modifier.fillMaxWidth().aspectRatio(1f),
         )
         MoveBar(replay.sans, ply, onPly = { ply = it })
         InkBox {
