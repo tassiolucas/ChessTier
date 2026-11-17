@@ -42,6 +42,6 @@ object OpponentPause {
     fun remainingPauseMs(target: Long, engineMs: Long): Long = (target - engineMs).coerceAtLeast(0L)
 
     /** Duration of the piece slide itself, so the move reads as motion, not a jump (#358). */
-    fun slideMs(pace: OpponentPace): Int = SLIDE_MS
-    private const val SLIDE_MS = 260
+    fun slideMs(pace: OpponentPace): Int = (SLIDE_MS * pace.scale).toInt()
+    private const val SLIDE_MS = 260.0
 }

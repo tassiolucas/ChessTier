@@ -73,6 +73,7 @@ import app.chesstier.resources.match_teach_blunders
 import app.chesstier.resources.match_teach_never
 import app.chesstier.resources.match_bubble_idle
 import app.chesstier.game.OpponentPace
+import app.chesstier.game.OpponentPause
 import app.chesstier.resources.match_bubble_thinking
 import app.chesstier.resources.match_menu_pace
 import app.chesstier.resources.match_menu_pace_fast
@@ -276,6 +277,7 @@ fun PlayScreen(
                 interaction = if (teaching == null && rv == null) interaction else null,
                 arrows = rv?.arrows ?: teaching?.arrows.orEmpty(),
                 arrangeMarks = if (rv == null) arrangeMarks else emptySet(),
+                slideMs = OpponentPause.slideMs(facade.opponentPace.selected),
                 modifier = Modifier.fillMaxWidth(),
             )
             promotion.pending?.let { request ->
