@@ -30,4 +30,30 @@ class PlayerBoardStyleTest {
         scene.close()
         assertEquals(expected, ambient)
     }
+
+    @Test
+    fun changingTheBoardWhileOnScreenRestylesTheAmbientBoard() {
+        val preference = BoardPreference(InMemoryKeyValueStore()).also { it.select(CommonBoardSet.CELTIC) }
+        var ambient: String? = null
+        val scene = ImageComposeScene(400, 400, Density(1f)) {
+            ChessTierTheme(night = false) {
+                ProvidePlayerBoard(preference) { ambient = LocalChessStyle.current.id }
+            }
+        }
+        scene.render(0).close()
+        preference.select(CommonBoardSet.CLASSICO)
+        scene.render(16_000_000).close()
+        scene.close()
+        assertEquals(styleIdOf(CommonBoardSet.CLASSICO), ambient)
+    }
+
+    private fun styleIdOf(set: CommonBoardSet): String {
+        var id = ""
+        val scene = ImageComposeScene(400, 400, Density(1f)) {
+            ChessTierTheme(night = false) { id = rememberBoardStyle(CommonBoards.of(set), night = false).id }
+        }
+        scene.render(0).close()
+        scene.close()
+        return id
+    }
 }
