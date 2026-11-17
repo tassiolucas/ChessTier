@@ -333,7 +333,8 @@ fun ChessTierApp(
                                 // Plays at once: the cached pack file if there is one, else the bundled film. The pack downloads
                                 // in the background for next time; it never blocks the first showing (#397).
                                 val source = androidx.compose.runtime.remember(destination.tutorId) { facade.introVideoSourceNow(destination.tutorId) }
-                                LaunchedEffect(destination.tutorId) { facade.introVideoPath(destination.tutorId) }
+                                // Launched on the app scope so leaving the screen when the film ends does not cancel the download.
+                                LaunchedEffect(destination.tutorId) { scope.launch { facade.introVideoPath(destination.tutorId) } }
                                 val voiceMuted by facade.voiceMuted.collectAsState()
                                 ImmersiveEffect(destination.immersive)
                                 IntroVideoPlayer(
