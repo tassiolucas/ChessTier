@@ -42,7 +42,13 @@ class PlayerBoardStyleTest {
         }
         scene.render(0).close()
         preference.select(CommonBoardSet.CLASSICO)
-        scene.render(16_000_000).close()
+        // The flow is collected on another dispatcher: give it frames to deliver the change.
+        val wanted = styleIdOf(CommonBoardSet.CLASSICO)
+        var frame = 1L
+        while (ambient != wanted && frame <= 200) {
+            Thread.sleep(10)
+            scene.render(frame++ * 16_000_000).close()
+        }
         scene.close()
         assertEquals(styleIdOf(CommonBoardSet.CLASSICO), ambient)
     }
