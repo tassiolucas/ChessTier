@@ -229,6 +229,21 @@ fun PlayScreen(
         }
     }
 
+    // "Sit in my seat" (#64): the move is made on screen even with a Chessnut, and is judged apart from the game.
+    val swapFen = swap?.challenge?.fen
+    val swapInput = remember(swapFen) {
+        swapFen?.let { f ->
+            swapInteraction(
+                f,
+                onMove = { uci -> facade.swapMove(uci) },
+                onPromotion = { from, to, choices ->
+                    val white = runCatching { ChessGame.fromFen(f).sideToMove == 'w' }.getOrDefault(true)
+                    promotion.begin(PromotionRequest(from, to, choices, white = white))
+                },
+            )
+        }
+    }
+
     val opponent = Roster.byId(opponentId.orEmpty())
         ?: Roster.all.firstOrNull { it.floor == journey.currentFloor }
         ?: Roster.all.first()
@@ -315,7 +330,7 @@ fun PlayScreen(
                 orientation = orientation,
                 highlight = if (rv != null || !cursor.isLive) null else highlight,
                 checkSquare = if (cursor.isLive) checkSquare else null,
-                interaction = if (teaching == null && rv == null && !askingThreat) interaction else null,
+                interaction = boardInput(interaction, swapInput, swapOpen = swap != null, teaching = teaching != null, reviewing = rv != null, askingThreat = askingThreat),
                 onSquareTap = if (askingThreat) { sq -> threatAsk.reset(); scope.launch { facade.guessThreat(sq) } } else null,
                 arrows = rv?.arrows ?: teaching?.arrows ?: notationArrow,
                 flashSquares = (notationFocus as? NotationFocus.Square)?.let { setOf(it.square) }.orEmpty(),
@@ -326,7 +341,7 @@ fun PlayScreen(
                 // Matches the board's size: the scrim fills the Box that wraps it.
                 PromotionPicker(
                     request,
-                    onPick = { piece -> promotion.pick(piece)?.let { m -> scope.launch { facade.simulateUci(m.uci()) } } },
+                    onPick = { piece -> promotion.pick(piece)?.let { m -> if (swap != null) facade.swapMove(m.uci()) else scope.launch { facade.simulateUci(m.uci()) } } },
                     onCancel = promotion::cancel,
                     modifier = Modifier.matchParentSize(),
                 )
