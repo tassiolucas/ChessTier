@@ -12,7 +12,6 @@ import app.chesstier.engine.EngineSettings
 import app.chesstier.lessons.LessonFormat
 import app.chesstier.lessons.TutorLessons
 import app.chesstier.lessons.Lesson
-import app.chesstier.lessons.engineElo
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
 import app.chesstier.journey.EloRules
@@ -62,6 +61,16 @@ class LessonMatchTest {
         val engine = ElosEngine()
         facade(engine).start(trailWith(mateInOne))
         assertEquals(25, engine.elos.lastOrNull())
+    }
+
+    @Test
+    fun theMarkedMatchNamesItsResidentUntilAnotherMatchIsMarked() = runTest {
+        val facade = facade(ElosEngine())
+        val trail = trailWith(mateInOne)
+        facade.beginTrailMatch(trail.lessons[0], trail)
+        assertEquals("sarah_1", facade.resident.value?.id)
+        facade.beginProof("sarah")
+        assertEquals(null, facade.resident.value)
     }
 
     @Test
