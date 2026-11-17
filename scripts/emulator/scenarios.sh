@@ -36,6 +36,16 @@ wait_tap() {
   done
   return 1
 }
+# Like wait_tap, but swipes up while the label is not in the tree (lazy list, button below the fold).
+scroll_tap() {
+  local end=$(( $(date +%s) + ${2:-20} )) xy
+  while [ "$(date +%s)" -lt "$end" ]; do
+    dump
+    if xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "$1"); then tap $xy; return 0; fi
+    adb shell input swipe 540 1800 540 600 400; sleep 1
+  done
+  return 1
+}
 # step <name> <required 1|0> <command...>
 step() {
   local name=$1 req=$2; shift 2; N=$((N + 1))
@@ -81,7 +91,7 @@ adb shell pm clear app.chesstier >/dev/null
 
 step launch 1 adb shell monkey -p app.chesstier -c android.intent.category.LAUNCHER 1
 wait_tap "Got it" 5 || true
-step welcome 1 wait_tap "Começar" 60
+step welcome 1 scroll_tap "Começar" 60
 step choose-board 0 wait_tap "Usar" 10
 step home 1 wait_tap "Início" 30
 
