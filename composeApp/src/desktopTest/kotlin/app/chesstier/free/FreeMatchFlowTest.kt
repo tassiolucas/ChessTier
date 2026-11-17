@@ -4,24 +4,18 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
-import app.chesstier.data.PlayerProfile
 import app.chesstier.engine.EngineKind
 import app.chesstier.game.FreeMatchColor
-import app.chesstier.home.HomeUiState
 import app.chesstier.journey.CommonBoardSet
-import app.chesstier.journey.JourneyProgress
-import app.chesstier.lessons.LessonProgress
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.FreeSetupContent
 import app.chesstier.ui.PaperBackground
-import app.chesstier.ui.home.HomeHubActions
-import app.chesstier.ui.home.HomeHubContent
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import org.jetbrains.skia.EncodedImageFormat
 
-/** Início → "Jogar partida livre" → preparar → partida (#269): each hop is a tap that reaches its callback. */
+/** Preparar → partida (#269): the start tap reaches its callback (the Início row left in #355; the tab is the entry). */
 class FreeMatchFlowTest {
     private val density = 2.5f
     private val width = (412 * density).toInt()
@@ -42,17 +36,7 @@ class FreeMatchFlowTest {
     }
 
     @Test
-    fun homeRowOpensTheSetupAndStartHandsOverTheChoice() {
-        var opened = 0
-        val state = HomeUiState.from(PlayerProfile(name = "T", estimatedRating = 300), JourneyProgress(), null, LessonProgress())
-        val home = ImageComposeScene(width, height, Density(density)) {
-            ChessTierTheme { PaperBackground { HomeHubContent(state, HomeHubActions({}, {}, {}, {}, onFreeMatch = { opened++ })) } }
-        }
-        settle(home, "free-home.png")
-        tap(home, HOME_ROW_X, HOME_ROW_Y)
-        settle(home)
-        assertEquals(1, opened)
-
+    fun startHandsOverTheChoice() {
         var started = 0
         val setup = ImageComposeScene(width, height, Density(density)) {
             ChessTierTheme {
@@ -68,8 +52,6 @@ class FreeMatchFlowTest {
     }
 
     private companion object {
-        const val HOME_ROW_X = 200f
-        const val HOME_ROW_Y = 470f
         const val START_Y = 760f
     }
 }

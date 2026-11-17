@@ -138,7 +138,6 @@ fun ChessTierApp(
                                     onMenu = { },
                                     onOpenLessons = openTutorCard,
                                     onTrainings = { stack = stack.selectTab(Destination.FreePlay) },
-                                    onFreeMatch = { openingStartFen = null; stack = stack.push(Destination.FreeSetup) },
                                     onReviewGames = {
                                         if (facade.openReview(recentGames.firstOrNull())) stack = stack.push(Destination.Match())
                                     },
