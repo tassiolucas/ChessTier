@@ -69,7 +69,7 @@ class FreeMatchFlowTest {
 
     private companion object {
         const val HOME_ROW_X = 200f
-        const val HOME_ROW_Y = 470f
+        const val HOME_ROW_Y = 526f // moved down by the Elo tank (#367)
         const val START_Y = 760f
     }
 }
