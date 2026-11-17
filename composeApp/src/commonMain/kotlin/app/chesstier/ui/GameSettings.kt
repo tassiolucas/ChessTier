@@ -51,6 +51,12 @@ import org.jetbrains.compose.resources.stringResource
 /** Duration of a piece slide on the board; provided by the app from the saved [AnimationSpeed]. */
 val LocalSlideMs = staticCompositionLocalOf { AnimationSpeed.NORMAL.slideMs }
 
+/** Side padding of buttons inside the sheets: narrow so a label fits on one line on a 360 dp screen (#396). */
+internal val SHEET_BUTTON_PADDING = 8.dp
+
+/** Most options per row of a [ChoiceRow]; more than this go to a second row so labels keep one line. */
+private const val MAX_OPTIONS_PER_ROW = 3
+
 /** Primary = dark fill with a flat shadow; secondary = white with a border (design system). */
 @Composable
 fun SettingButton(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -60,6 +66,7 @@ fun SettingButton(label: String, selected: Boolean, onClick: () -> Unit, modifie
         if (selected) ButtonKind.Primary else ButtonKind.Secondary,
         onClick,
         modifier.let { if (selected) it.flatShadow(colors.support, 3.dp) else it.background(colors.bubble) },
+        SHEET_BUTTON_PADDING,
     )
 }
 
@@ -68,8 +75,12 @@ fun SettingButton(label: String, selected: Boolean, onClick: () -> Unit, modifie
 fun <T> ChoiceRow(title: String, options: List<T>, selected: T, label: @Composable (T) -> String, onSelect: (T) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(title, style = MaterialTheme.typography.titleMedium)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (option in options) SettingButton(label(option), option == selected, { onSelect(option) }, Modifier.weight(1f))
+        // Equal-width cells; a 4-option row becomes 2x2 (rows of ceil(n/2)) instead of squeezing four labels.
+        val perRow = if (options.size > MAX_OPTIONS_PER_ROW) (options.size + 1) / 2 else options.size
+        for (rowOptions in options.chunked(perRow)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (option in rowOptions) SettingButton(label(option), option == selected, { onSelect(option) }, Modifier.weight(1f))
+            }
         }
     }
 }
@@ -129,8 +140,14 @@ fun VoiceAndCoachSettings(facade: TrainingFacade, scope: CoroutineScope) {
 /** Card dialog of the design system: border and flat shadow, no rounded orange blocks. */
 @Composable
 fun CardDialog(title: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    Dialog(onDismissRequest = onDismiss) { CardPanel(title, content) }
+}
+
+/** The card itself, without the dialog window. */
+@Composable
+internal fun CardPanel(title: String, content: @Composable ColumnScope.() -> Unit) {
     val colors = ChessTier.colors
-    Dialog(onDismissRequest = onDismiss) {
+    run {
         Column(
             Modifier.fillMaxWidth().heightIn(max = 680.dp)
                 .flatShadow(colors.ink).background(colors.bubble).hairline(colors.ink)
@@ -146,8 +163,14 @@ fun CardDialog(title: String, onDismiss: () -> Unit, content: @Composable Column
 /** "Ajustes do jogo": menu of the Início "⋯" button. */
 @Composable
 fun HomeSettingsMenu(facade: TrainingFacade, onBoardPicker: () -> Unit, onDismiss: () -> Unit) {
+    CardDialog(stringResource(Res.string.settings_game_title), onDismiss) { HomeSettingsContent(facade, onBoardPicker, onDismiss) }
+}
+
+/** Body of "Ajustes do jogo", without the dialog window. */
+@Composable
+internal fun ColumnScope.HomeSettingsContent(facade: TrainingFacade, onBoardPicker: () -> Unit, onDismiss: () -> Unit) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    CardDialog(stringResource(Res.string.settings_game_title), onDismiss) {
+    run {
         GameAdjustments(facade) { onDismiss(); onBoardPicker() }
         VoiceAndCoachSettings(facade, scope)
         ChessButton(stringResource(Res.string.match_menu_close), ButtonKind.Secondary, onDismiss, Modifier.fillMaxWidth())
