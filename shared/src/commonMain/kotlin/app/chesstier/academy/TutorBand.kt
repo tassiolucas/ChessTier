@@ -1,5 +1,6 @@
 package app.chesstier.academy
 
+import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.JourneyProgress
 
 /** One floor of the lessons tower: the tutor's Elo band, [minElo] inclusive to [maxElo] exclusive. */
@@ -32,11 +33,14 @@ object TutorBands {
     }
 
     /** Elo range covered by legacy content levels 1..4 (N1..N4). */
-    fun eloSpan(levels: IntRange): EloSpan = TODO("eloSpan")
+    fun eloSpan(levels: IntRange): EloSpan {
+        val floors = floorsOfLevels(levels)
+        return EloSpan(all[floors.first - 1].minElo, all[floors.last - 1].maxElo)
+    }
 
     /** Floors whose tutor the player can already meet (not Locked): the name shows on the chip, otherwise "???". */
-    fun unlockedFloors(journey: JourneyProgress): Set<Int> = TODO("unlockedFloors")
+    fun unlockedFloors(journey: JourneyProgress): Set<Int> = all.map { it.floor }.filter { journey.floor(it) != FloorProgress.Locked }.toSet()
 
     /** Floors whose tutor was beaten: the insignia shows on the chip. */
-    fun wonFloors(journey: JourneyProgress): Set<Int> = TODO("wonFloors")
+    fun wonFloors(journey: JourneyProgress): Set<Int> = all.map { it.floor }.filter { journey.floor(it) == FloorProgress.Won }.toSet()
 }

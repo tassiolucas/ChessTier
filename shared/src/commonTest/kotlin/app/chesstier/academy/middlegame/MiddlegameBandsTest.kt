@@ -16,7 +16,7 @@ class MiddlegameBandsTest {
 
     @Test fun aPawnStructureLessonUsesItsTopicLevels() {
         assertEquals(EloSpan(2000, 3000), MiddlegameCatalog.lessons.first { it.topic == PawnStructureTopic.Hedgehog }.eloSpan)
-        assertEquals(EloSpan(1000, 1600), MiddlegameCatalog.lessons.first { it.topic == PawnStructureTopic.CentreTypes }.eloSpan)
+        assertEquals(EloSpan(1000, 2000), MiddlegameCatalog.lessons.first { it.topic == PawnStructureTopic.FrenchChain }.eloSpan)
     }
 
     @Test fun everyLessonHasANonEmptySpanInsideTheTower() {
