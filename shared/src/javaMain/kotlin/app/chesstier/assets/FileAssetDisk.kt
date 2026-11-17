@@ -9,6 +9,7 @@ class FileAssetDisk(private val root: File) : AssetDisk {
     private fun part(path: String) = File(root, "$path.part")
 
     override fun finalPath(path: String): String? = file(path).takeIf { it.isFile }?.path
+    override fun read(path: String): ByteArray? = file(path).takeIf { it.isFile }?.readBytes()
     override fun partSize(path: String): Long = part(path).takeIf { it.isFile }?.length() ?: 0L
     override fun resetPart(path: String) { part(path).apply { parentFile?.mkdirs() }.writeBytes(ByteArray(0)) }
     override fun appendPart(path: String, bytes: ByteArray) { part(path).apply { parentFile?.mkdirs() }.appendBytes(bytes) }

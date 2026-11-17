@@ -17,6 +17,7 @@ class FakeDisk : AssetDisk {
     val parts = mutableMapOf<String, ByteArray>()
     val done = mutableMapOf<String, ByteArray>()
     override fun finalPath(path: String) = if (path in done) "/cache/$path" else null
+    override fun read(path: String): ByteArray? = done[path]
     override fun partSize(path: String) = parts[path]?.size?.toLong() ?: 0L
     override fun resetPart(path: String) { parts[path] = ByteArray(0) }
     override fun appendPart(path: String, bytes: ByteArray) { parts[path] = (parts[path] ?: ByteArray(0)) + bytes }
