@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -91,7 +92,8 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
     val journey by facade.journey.collectAsState()
     val trail by facade.trail.collectAsState()
     val games by facade.recentGames.collectAsState()
-    var lessonsEntered by remember { mutableStateOf(false) }
+    // Saveable: the tab's saved state restores it with the scroll, so the page keeps its height when returning to Início.
+    var lessonsEntered by rememberSaveable { mutableStateOf(false) }
     // The intro video is marked seen when the person first enters the lessons (#283); re-read whenever Início is shown again.
     LaunchedEffect(trail) { lessonsEntered = facade.introVideoSeen(TutorLessons.SARAH.tutorId) }
     val state = remember(profile, journey, games, trail, lessonsEntered) {
