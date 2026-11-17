@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
@@ -177,7 +178,12 @@ fun ChessTierTheme(night: Boolean = isSystemInDarkTheme(), content: @Composable 
     val colors = if (night) NightColors else DayColors
     val type = rememberChessTierType()
     val typography = remember(type, colors) { materialTypography(type, colors) }
-    CompositionLocalProvider(LocalChessTierColors provides colors, LocalChessTierType provides type) {
+    // No Surface wraps the screens, so uncoloured Text/Icon would fall back to Material's black (#419).
+    CompositionLocalProvider(
+        LocalChessTierColors provides colors,
+        LocalChessTierType provides type,
+        LocalContentColor provides colors.ink,
+    ) {
         MaterialTheme(
             colorScheme = materialColors(colors, night),
             typography = typography,
