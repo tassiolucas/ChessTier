@@ -550,6 +550,22 @@ class TrainingFacade(
         return true
     }
 
+    /**
+     * Free training: opens a random position among the lesson positions already solved, from every floor pack.
+     * A review never changes the lesson progress. false = a game is on or nothing was solved yet.
+     */
+    suspend fun startLessonReview(): Boolean {
+        if (_gameActive.value) return false
+        val packs = app.chesstier.journey.Roster.all.mapNotNull { lessonPacks(it.floor) }
+        val position = app.chesstier.puzzle.LessonReview.pick(packs, _puzzleTraining.value.solved, random) ?: return false
+        val puzzle = app.chesstier.puzzle.Puzzle(position.id, position.fen, position.solution, position.rating, emptySet())
+        val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
+        puzzleSession = session
+        trailPuzzle = null
+        publishPuzzle(session)
+        return true
+    }
+
     private suspend fun startAnyPuzzle(): Boolean {
         if (_gameActive.value) return false
         val training = _puzzleTraining.value

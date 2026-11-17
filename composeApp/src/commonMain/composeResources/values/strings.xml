@@ -339,6 +339,8 @@
     <string name="lesson_puzzle_wrong">Esse não. Tente outro lance.</string>
     <string name="lesson_puzzle_right">Isso! Posição resolvida.</string>
     <string name="lesson_puzzle_hint">Dica</string>
+    <string name="review_title">Treino livre</string>
+    <string name="review_unavailable">Você ainda não resolveu nenhuma posição das aulas.</string>
     <string name="lesson_puzzle_next">Próxima posição</string>
     <string name="lesson_puzzle_finish">Concluir aula</string>
     <string name="lesson_puzzle_unavailable">Não há quebra-cabeças disponíveis agora. Tente de novo em instantes.</string>
