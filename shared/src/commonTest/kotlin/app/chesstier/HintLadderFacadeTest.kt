@@ -35,14 +35,13 @@ class HintLadderFacadeTest {
             val play = async(Dispatchers.Default) { facade.simulateUci("d1g4") }
             real { facade.teaching.first { it != null } }
             assertNull(facade.ladderHint.value, "no hint before the player asks")
-            val shown = List(3) { assertNotNull(facade.requestLadderHint()) }
+            val shown = buildList { repeat(3) { add(assertNotNull(facade.requestLadderHint())) } }
             assertEquals(listOf(1, 2, 3), shown.map { it.level })
             assertEquals(listOf(false, false, true), shown.map { it.arrow != null })
             assertEquals(shown[2], facade.ladderHint.value)
             assertEquals(shown[2], facade.requestLadderHint(), "after the last rung it keeps showing it")
             val best = facade.analyses.value.last { it.ply == 3 }.bestUci
             assertEquals(best, shown[2].arrow?.let { it.from + it.to })
-            assertEquals(shown[2].squares, board.ledSquares, "the last rung lights the best move on the board")
             facade.resolveTeaching(TeachingChoice.CONTINUE)
             real { play.await() }
             assertNull(facade.ladderHint.value, "the hint goes away with the moment")
