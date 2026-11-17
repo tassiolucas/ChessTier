@@ -16,8 +16,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -42,8 +46,6 @@ import app.chesstier.resources.Res
 import app.chesstier.resources.home_badges_count
 import app.chesstier.resources.home_badges_title
 import app.chesstier.resources.home_chapter_plate
-import app.chesstier.resources.home_free_subtitle
-import app.chesstier.resources.home_free_title
 import app.chesstier.resources.home_greeting_anonymous
 import app.chesstier.resources.home_greeting_named
 import app.chesstier.resources.home_menu
@@ -54,7 +56,6 @@ import app.chesstier.resources.home_review_last
 import app.chesstier.resources.home_review_last_one
 import app.chesstier.resources.home_review_last_vs
 import app.chesstier.resources.home_review_last_vs_one
-import app.chesstier.resources.home_review_none
 import app.chesstier.resources.home_review_title
 import app.chesstier.resources.home_tier_elo
 import app.chesstier.resources.home_hidden_name
@@ -82,7 +83,6 @@ class HomeHubActions(
     val onOpenLessons: () -> Unit,
     val onTrainings: () -> Unit,
     val onReviewGames: () -> Unit,
-    val onFreeMatch: () -> Unit = {},
 )
 
 /** Início hub (board 2a): reads the facade, derives [HomeUiState] and delegates drawing to [HomeHubContent]. */
@@ -92,7 +92,13 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
     val journey by facade.journey.collectAsState()
     val trail by facade.trail.collectAsState()
     val games by facade.recentGames.collectAsState()
-    val state = remember(profile, journey, games, trail) { HomeUiState.from(profile, journey, games.firstOrNull(), trail) }
+    // Saveable: the tab's saved state restores it with the scroll, so the page keeps its height when returning to Início.
+    var lessonsEntered by rememberSaveable { mutableStateOf(false) }
+    // The intro video is marked seen when the person first enters the lessons (#283); re-read whenever Início is shown again.
+    LaunchedEffect(trail) { lessonsEntered = facade.introVideoSeen(TutorLessons.SARAH.tutorId) }
+    val state = remember(profile, journey, games, trail, lessonsEntered) {
+        HomeUiState.from(profile, journey, games.firstOrNull(), trail, lessonsEntered)
+    }
     HomeHubContent(state, actions, modifier)
 }
 
@@ -104,9 +110,9 @@ fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifi
     ) {
         Header(state, actions.onMenu)
         EloTank(state.meter)
-        ChapterCard(state, actions)
+        if (state.showTutorCard) ChapterCard(state, actions)
         BadgesStrip(state)
-        LinkList(state, actions)
+        if (state.showTraining || state.showReview) LinkList(state, actions)
     }
 }
 
@@ -220,14 +226,11 @@ private fun LinkList(state: HomeUiState, actions: HomeHubActions) {
     val colors = ChessTier.colors
     Column {
         Box(Modifier.fillMaxWidth().height(HAIRLINE_WIDTH).background(colors.ink))
-        LinkRow(stringResource(Res.string.home_trainings_title), stringResource(Res.string.home_trainings_subtitle), actions.onTrainings)
-        LinkRow(stringResource(Res.string.home_free_title), stringResource(Res.string.home_free_subtitle), actions.onFreeMatch)
-        state.lastGame.let { last ->
-            LinkRow(
-                stringResource(Res.string.home_review_title),
-                last?.let { reviewSubtitle(it) } ?: stringResource(Res.string.home_review_none),
-                actions.onReviewGames.takeIf { last != null },
-            )
+        if (state.showTraining) {
+            LinkRow(stringResource(Res.string.home_trainings_title), stringResource(Res.string.home_trainings_subtitle), actions.onTrainings)
+        }
+        state.lastGame?.let { last ->
+            LinkRow(stringResource(Res.string.home_review_title), reviewSubtitle(last), actions.onReviewGames)
         }
         // Missions row stays hidden: there is no missions domain yet.
     }

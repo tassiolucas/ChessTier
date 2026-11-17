@@ -40,4 +40,11 @@ class PlayerBoardTest {
         assertFalse(BoardPreference(store).needsFirstChoice)
         assertEquals(CommonBoardSet.CLASSICO, BoardPreference(store).selected)
     }
+
+    @Test
+    fun selectingPublishesTheNewChoiceToObservers() {
+        val prefs = BoardPreference(InMemoryKeyValueStore())
+        prefs.select(CommonBoardSet.CELTIC)
+        assertEquals(CommonBoardSet.CELTIC, prefs.changes.value)
+    }
 }

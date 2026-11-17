@@ -16,4 +16,10 @@ class NotationTapTest {
     @Test fun checkMarksDoNotMatter() = assertEquals(6, plyOfMove(sans, "Bb4+"))
 
     @Test fun moveOffTheLineHasNoPly() = assertNull(plyOfMove(sans, "Dg4"))
+
+    @Test fun walkStepsOnePlyAtATimeInEitherDirection() {
+        assertEquals(listOf(3, 4, 5), plyPath(2, 5))
+        assertEquals(listOf(3, 2, 1), plyPath(4, 1))
+        assertEquals(emptyList(), plyPath(4, 4))
+    }
 }
