@@ -223,8 +223,8 @@
     <string name="match_challenge_notice">Desafio contra %1$s · nível %2$d–%3$d · a força se ajusta conforme a partida. Vença para conquistar o andar.</string>
     <string name="match_bubble_thinking">Hmm…</string>
     <string name="match_viewing_history">Revendo a partida. Volte ao último lance para jogar.</string>
-    <string name="match_new_white">Nova de brancas</string>
-    <string name="match_new_black">Nova de pretas</string>
+    <string name="match_new_white">Brancas</string>
+    <string name="match_new_black">Pretas</string>
     <string name="match_menu_title">Seu jogo</string>
     <string name="match_menu_hint">Pedir dica</string>
     <string name="match_menu_takeback">Voltar lance</string>
@@ -241,7 +241,7 @@
     <string name="match_menu_board_screen">Tabuleiro na tela</string>
     <string name="match_menu_voice_on">Voz ligada: desligar</string>
     <string name="match_menu_voice_off">Voz desligada: ligar</string>
-    <string name="match_menu_voice_unavailable">Sem voz em pt-BR neste aparelho</string>
+    <string name="match_menu_voice_unavailable">Sem voz pt-BR</string>
     <string name="match_menu_close">Fechar</string>
     <string name="settings_game_title">Ajustes do jogo</string>
     <string name="settings_animation_speed">Velocidade da animação das peças</string>
@@ -254,7 +254,7 @@
     <string name="match_menu_lessons">Aulas</string>
     <string name="match_coach_history_title">Falas %1$s</string>
     <string name="match_teach_always">Sempre</string>
-    <string name="match_teach_blunders">Só erros graves</string>
+    <string name="match_teach_blunders">Graves</string>
     <string name="match_teach_never">Nunca</string>
     <string name="settings_coach_comments_title">Comentários do coach</string>
     <string name="settings_coach_comments_auto">Automático</string>

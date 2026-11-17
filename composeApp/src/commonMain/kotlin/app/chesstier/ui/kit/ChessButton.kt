@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.hairline
@@ -18,12 +19,16 @@ import app.chesstier.ui.hairline
 /** Button kinds of the V2 kit. One [Primary] per screen; never tinted with a character colour. */
 enum class ButtonKind { Primary, Secondary, Text, Locked }
 
+/** Test hook: receives the text layout of every [ChessButton] label (null in production). */
+val LocalButtonTextAudit = androidx.compose.runtime.staticCompositionLocalOf<((androidx.compose.ui.text.TextLayoutResult) -> Unit)?> { null }
+
 @Composable
 fun ChessButton(
     label: String,
     kind: ButtonKind,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    horizontalPadding: Dp = 24.dp,
 ) {
     val colors = ChessTier.colors
     val base = modifier.defaultMinSize(minHeight = MIN_TOUCH_TARGET, minWidth = MIN_TOUCH_TARGET)
@@ -40,13 +45,16 @@ fun ChessButton(
     }
     Box(
         styled.clickable(enabled = kind != ButtonKind.Locked, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 24.dp, vertical = 10.dp),
+            .padding(horizontal = horizontalPadding, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             label,
+            onTextLayout = LocalButtonTextAudit.current ?: {},
             style = ChessTier.type.action,
             color = textColor,
+            maxLines = 1,
+            softWrap = false,
             textDecoration = if (kind == ButtonKind.Text) TextDecoration.Underline else null,
         )
     }
