@@ -66,17 +66,17 @@ class EndgameSessionHistoryTest {
 
     @Test fun recordsPlayerAndOpponentMovesAsSan() = runTest {
         val s = session()
-        s.play(Move("f7", "f8"))
-        s.applyOpponent(Move("h8", "h7"))
-        assertEquals(listOf("Qf8", "Kh7"), s.sans)
+        s.play(Move("f7", "e7"))
+        s.applyOpponent(Move("h8", "g8"))
+        assertEquals(listOf("Qe7", "Kg8"), s.sans)
     }
 
     @Test fun placementAtPlyWalksBackFromTheLessonStartNotTheStandardStart() = runTest {
         val s = session()
         val start = s.game.placement
-        s.play(Move("f7", "f8"))
+        s.play(Move("f7", "e7"))
         val afterOne = s.game.placement
-        s.applyOpponent(Move("h8", "h7"))
+        s.applyOpponent(Move("h8", "g8"))
         assertEquals(start, s.placementAt(0))
         assertEquals(afterOne, s.placementAt(1))
         assertEquals(s.game.placement, s.placementAt(2))
@@ -86,7 +86,7 @@ class EndgameSessionHistoryTest {
         val s = session()
         s.play(Move("f7", "a1"))
         assertEquals(emptyList(), s.sans)
-        s.play(Move("f7", "f8"))
+        s.play(Move("f7", "e7"))
         s.reset()
         assertEquals(emptyList(), s.sans)
     }
