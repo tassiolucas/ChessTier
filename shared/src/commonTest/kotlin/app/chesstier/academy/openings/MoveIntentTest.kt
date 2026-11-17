@@ -25,8 +25,8 @@ class MoveIntentTest {
     @Test fun captureBeatsCenterPawn() =
         assertEquals(IntentKind.CAPTURE, MoveIntents.of(after("e4", "d5"), "exd5")?.kind)
 
-    @Test fun givingCheckIsCheck() =
-        assertEquals(IntentKind.CHECK, MoveIntents.of(after("e4", "e6", "d4", "d5", "Nc3"), "Bb4")?.kind)
+    @Test fun givingCheckmateCountsAsCheck() =
+        assertEquals(IntentKind.CHECK, MoveIntents.of(after("f3", "e5", "g4"), "Qh4")?.kind)
 
     @Test fun capturingWithCheckIsCheck() =
         assertEquals(IntentKind.CHECK, MoveIntents.of(after("e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5"), "Bxf7")?.kind)
