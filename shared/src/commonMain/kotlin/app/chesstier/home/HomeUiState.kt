@@ -45,17 +45,17 @@ data class HomeUiState(
     val trailDone: Int = 0,
     /** False while the chapter character is still "???". */
     val chapterRevealed: Boolean = true,
-    /** Puzzles solved in the lessons so far (stops done plus positions of the stop in progress). */
+    /** Lesson stops done plus positions solved in the stop in progress: any value above zero means the person has practised. */
     val puzzlesSolved: Int = 0,
     /** True once the person has been through the tutor's intro video, i.e. entered the lessons. */
     val lessonsEntered: Boolean = false,
 ) {
     /** "Revisar partidas" needs a game to review. */
-    val showReview: Boolean get() = true
+    val showReview: Boolean get() = lastGame != null
     /** "Treino livre" reviews puzzles already solved in the lessons. */
-    val showTraining: Boolean get() = true
+    val showTraining: Boolean get() = puzzlesSolved > 0
     /** The tutor card appears only after the first entry into the lessons. */
-    val showTutorCard: Boolean get() = true
+    val showTutorCard: Boolean get() = lessonsEntered || trailDone > 0 || puzzlesSolved > 0
 
     /** "Tier" is the number of the current floor. */
     val tier: Int get() = chapter.opponent.floor
@@ -75,6 +75,7 @@ data class HomeUiState(
                 lastGame = lastGame?.let(::lastGameOf),
                 trailStop = trail.completed.plus(1).coerceAtMost(TutorLessons.STOPS),
                 trailDone = trail.completed,
+                puzzlesSolved = trail.completed + trail.positionsSolved,
                 lessonsEntered = lessonsEntered,
                 chapterRevealed = (progress ?: FloorProgress.Locked) != FloorProgress.Locked,
             )

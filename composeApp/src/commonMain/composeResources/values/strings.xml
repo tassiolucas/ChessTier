@@ -82,7 +82,6 @@
     <string name="home_hidden_name">???</string>
     <string name="home_hidden_portrait">?</string>
     <string name="home_review_title">Revisar partidas</string>
-    <string name="home_review_none">Nenhuma partida ainda</string>
     <string name="home_review_last">Última: %1$s · %2$d lances</string>
     <string name="home_review_last_one">Última: %1$s · 1 lance</string>
     <string name="home_review_last_vs">Última: %1$s contra %2$s · %3$d lances</string>
@@ -351,8 +350,6 @@
     <string name="dev_confirm_body">Libera todas as fases, aulas, provas e oponentes para teste. Nada disso é gravado no progresso real.</string>
     <string name="dev_confirm_yes">Ligar</string>
     <string name="dev_confirm_no">Cancelar</string>
-    <string name="home_free_title">Jogar partida livre</string>
-    <string name="home_free_subtitle">Escolha o Elo, o motor, a cor e o tabuleiro</string>
     <string name="free_title">Partida livre</string>
     <string name="free_subtitle">Fora da história: não muda seu Elo nem as aulas.</string>
     <string name="free_engine">Motor</string>
