@@ -33,4 +33,5 @@ suspend fun AssetStore.fetchIntroVideo(tutorId: String, file: String = "intro.mp
 }
 
 /** What to play right now: the cached pack file if there is one, else the bundled film. Never waits for the network. */
-fun AssetStore.introVideoSourceNow(tutorId: String, file: String = "intro.mp4"): IntroVideoSource = IntroVideoSource.Bundled
+fun AssetStore.introVideoSourceNow(tutorId: String, file: String = "intro.mp4"): IntroVideoSource =
+    cachedPath("v1/$tutorId/$file")?.let(IntroVideoSource::LocalFile) ?: IntroVideoSource.Bundled

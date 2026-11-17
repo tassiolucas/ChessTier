@@ -1,6 +1,7 @@
 package app.chesstier
 
 import app.chesstier.assets.fetchIntroVideo
+import app.chesstier.assets.introVideoSourceNow
 import app.chesstier.dev.released
 import app.chesstier.analysis.AnalysisEngine
 import app.chesstier.analysis.AnalysisQueue
@@ -1074,6 +1075,9 @@ class TrainingFacade(
 
     /** Local file of the tutor's intro video (cache, else download); null = skip the video and go on. */
     suspend fun introVideoPath(tutorId: String): String? = assets.fetchIntroVideo(tutorId)
+
+    /** What to play now (cached file or the bundled film); never waits for the pack download (#397). */
+    fun introVideoSourceNow(tutorId: String): app.chesstier.lessons.IntroVideoSource = assets.introVideoSourceNow(tutorId)
 
     suspend fun markIntroVideoSeen(tutorId: String) = progress.markIntroVideoSeen(tutorId)
 
