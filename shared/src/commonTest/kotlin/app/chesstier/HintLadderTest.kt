@@ -20,7 +20,7 @@ class HintLadderTest {
         assertTrue("bispo" in hints[0].text && "c4" in hints[0].text, hints[0].text)
         assertEquals(setOf("c4"), hints[0].squares)
         assertNull(hints[0].arrow)
-        assertTrue("sem defesa" in hints[1].text || "peça" in hints[1].text, hints[1].text)
+        assertTrue("sem defesa" in hints[1].text, hints[1].text)
         assertNull(hints[1].arrow)
         val arrow = assertNotNull(hints[2].arrow)
         assertEquals(Triple("c4", "f7", ArrowStyle.HINT), Triple(arrow.from, arrow.to, arrow.style))

@@ -423,6 +423,13 @@ class TrainingFacade(
     /** Ends the challenge and answers the teaching moment: same end state as answering it directly. */
     fun leaveSwap(choice: TeachingChoice) = resolveTeaching(choice)
 
+    /** Hint ladder of the open teaching moment (#63); null = no hint shown yet. Skeleton. */
+    private val _ladderHint = MutableStateFlow<app.chesstier.coach.director.Hint?>(null)
+    val ladderHint: StateFlow<app.chesstier.coach.director.Hint?> = _ladderHint
+
+    /** Skeleton: gives the next rung, null when no moment is open. */
+    fun requestLadderHint(): app.chesstier.coach.director.Hint? = null
+
     private val analysis = AnalysisQueue(analyst ?: platformAnalysisEngine() ?: MaterialAnalysisEngine())
 
     /** Análise de cada lance da partida atual, na ordem dos lances (índice = ply - 1). */
