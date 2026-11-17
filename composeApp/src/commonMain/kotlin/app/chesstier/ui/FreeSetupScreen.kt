@@ -26,13 +26,13 @@ import androidx.compose.ui.unit.dp
 import app.chesstier.engine.EngineKind
 import app.chesstier.game.FREE_ELO_DEFAULT
 import app.chesstier.game.FreeClockCategory
-import app.chesstier.game.FreeEloPreset
+import app.chesstier.game.FreeLevel
+import app.chesstier.game.levelFreeElo
 import app.chesstier.game.FreeMatchColor
 import app.chesstier.game.FreeMatchSetup
 import app.chesstier.game.TimeControl
 import app.chesstier.game.freeEloRange
 import app.chesstier.game.parseFreeElo
-import app.chesstier.game.presetFreeElo
 import app.chesstier.game.stepFreeElo
 import app.chesstier.journey.BoardPreference
 import app.chesstier.journey.CommonBoardSet
@@ -48,12 +48,12 @@ import app.chesstier.resources.free_color_black
 import app.chesstier.resources.free_color_random
 import app.chesstier.resources.free_color_white
 import app.chesstier.resources.free_elo
+import app.chesstier.resources.free_level_easier
+import app.chesstier.resources.free_level_harder
+import app.chesstier.resources.free_level_same
 import app.chesstier.resources.free_elo_less
 import app.chesstier.resources.free_elo_more
-import app.chesstier.resources.free_elo_beginner
-import app.chesstier.resources.free_elo_challenge
 import app.chesstier.resources.free_elo_invalid
-import app.chesstier.resources.free_elo_training
 import app.chesstier.resources.free_clock_bullet
 import app.chesstier.resources.free_clock_blitz
 import app.chesstier.resources.free_clock_rapid
@@ -73,9 +73,11 @@ fun FreeSetupRoute(
     onBack: () -> Unit,
     onPickBoard: () -> Unit,
     onStart: (FreeMatchSetup) -> Unit,
+    /** The bot starts at the player's own Elo (#367). */
+    playerElo: Int = FREE_ELO_DEFAULT,
 ) {
     var engine by rememberSaveable { mutableStateOf(EngineKind.HUMAN_MAIA) }
-    var eloText by rememberSaveable { mutableStateOf(FREE_ELO_DEFAULT.toString()) }
+    var eloText by rememberSaveable { mutableStateOf(levelFreeElo(EngineKind.HUMAN_MAIA, playerElo, FreeLevel.SAME).toString()) }
     var color by rememberSaveable { mutableStateOf(FreeMatchColor.RANDOM) }
     var category by rememberSaveable { mutableStateOf<FreeClockCategory?>(null) }
     var rhythmIndex by rememberSaveable { mutableStateOf(0) }
@@ -85,10 +87,10 @@ fun FreeSetupRoute(
     FullScreenFrame(onBack) {
         FreeSetupContent(
             engine = engine, eloText = eloText, eloValid = elo != null, color = color, category = category, clock = clock, board = board,
-            onEngine = { engine = it; eloText = stepFreeElo(it, elo ?: FREE_ELO_DEFAULT, 0).toString() },
+            onEngine = { engine = it; eloText = stepFreeElo(it, elo ?: playerElo, 0).toString() },
             onEloText = { eloText = it.filter(Char::isDigit).take(4) },
-            onEloPreset = { eloText = presetFreeElo(engine, it).toString() },
-            onEloSteps = { eloText = stepFreeElo(engine, elo ?: FREE_ELO_DEFAULT, it).toString() },
+            onLevel = { eloText = levelFreeElo(engine, playerElo, it).toString() },
+            onEloSteps = { eloText = stepFreeElo(engine, elo ?: playerElo, it).toString() },
             onColor = { color = it },
             onCategory = { category = it; rhythmIndex = 0 },
             onRhythm = { rhythmIndex = it },
@@ -109,7 +111,7 @@ fun FreeSetupContent(
     board: CommonBoardSet,
     onEngine: (EngineKind) -> Unit,
     onEloText: (String) -> Unit,
-    onEloPreset: (FreeEloPreset) -> Unit,
+    onLevel: (FreeLevel) -> Unit,
     onEloSteps: (Int) -> Unit,
     onColor: (FreeMatchColor) -> Unit,
     onCategory: (FreeClockCategory?) -> Unit,
@@ -128,7 +130,7 @@ fun FreeSetupContent(
                 Choice(stringResource(Res.string.free_engine_stockfish), engine == EngineKind.STOCKFISH) { onEngine(EngineKind.STOCKFISH) }
             }
             Section(Res.string.free_elo) {
-                FreeEloPreset.entries.forEach { preset -> Choice(eloPresetLabel(preset), false) { onEloPreset(preset) } }
+                FreeLevel.entries.forEach { level -> Choice(levelLabel(level), false) { onLevel(level) } }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 PaperButton(stringResource(Res.string.free_elo_less), { onEloSteps(-1) }, Modifier.weight(1f))
@@ -192,11 +194,11 @@ private fun EloField(text: String, valid: Boolean, onChange: (String) -> Unit, m
 }
 
 @Composable
-private fun eloPresetLabel(preset: FreeEloPreset): String = stringResource(
-    when (preset) {
-        FreeEloPreset.BEGINNER -> Res.string.free_elo_beginner
-        FreeEloPreset.TRAINING -> Res.string.free_elo_training
-        FreeEloPreset.CHALLENGE -> Res.string.free_elo_challenge
+private fun levelLabel(level: FreeLevel): String = stringResource(
+    when (level) {
+        FreeLevel.EASIER -> Res.string.free_level_easier
+        FreeLevel.SAME -> Res.string.free_level_same
+        FreeLevel.HARDER -> Res.string.free_level_harder
     },
 )
 

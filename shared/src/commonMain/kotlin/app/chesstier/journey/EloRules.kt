@@ -68,3 +68,8 @@ object EloRules {
     private fun tutor(journey: JourneyProgress): Opponent =
         checkNotNull(Roster.forFloor(journey.currentFloor)) { "no tutor for floor ${journey.currentFloor}" }
 }
+
+/** An Elo rise to celebrate (#367): [reachedCeiling] means the tank is full and only the tutor's challenge goes on. */
+data class EloChange(val before: Int, val after: Int, val reachedCeiling: Boolean) {
+    val delta: Int get() = after - before
+}

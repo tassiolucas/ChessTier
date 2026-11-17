@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.chesstier.TrainingFacade
 import app.chesstier.navigation.BackStack
+import app.chesstier.journey.EloRules
 import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.Roster
 import app.chesstier.navigation.Destination
@@ -238,9 +239,11 @@ fun ChessTierApp(
                                 onTrain = { stack = stack.push(Destination.OpeningTrain(destination.id)) },
                                 onPlayHere = { fen -> openingStartFen = fen; stack = stack.push(Destination.FreeSetup) },
                             )
-                            is Destination.OpeningTrain -> app.chesstier.academy.openings.TrainRoute(destination.id, facade.openingReviews, openingsResume, onBack = goBack)
+                            is Destination.OpeningTrain -> app.chesstier.academy.openings.TrainRoute(destination.id, facade.openingReviews, openingsResume, onBack = goBack,
+                                onFinished = { scope.launch { facade.awardAcademyTraining() } })
                             Destination.FreeSetup -> FreeSetupRoute(
                                 boardPreference = facade.boardPreference,
+                                playerElo = EloRules.clamp(facade.profile.value.estimatedRating, journey),
                                 onBack = goBack,
                                 onPickBoard = { stack = stack.push(Destination.BoardPicker) },
                                 onStart = {
@@ -371,6 +374,13 @@ fun ChessTierApp(
                 if (stack.showsBottomBar) BottomBar(stack.tab, onSelect = { stack = stack.selectTab(it) })
             }
             app.chesstier.ui.dev.DevOverlay(facade)
+            val eloChange by facade.eloChange.collectAsState()
+            val celebrating = eloChange
+            if (celebrating != null && stack.current !is Destination.Match && stack.current != Destination.BadgeEarned) {
+                Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.BottomCenter) {
+                    app.chesstier.ui.home.EloCelebration(celebrating, onContinue = facade::dismissEloChange)
+                }
+            }
         }
       }
       }

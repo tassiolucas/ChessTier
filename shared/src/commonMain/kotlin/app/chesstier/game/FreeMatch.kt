@@ -78,4 +78,4 @@ fun presetFreeElo(kind: EngineKind, preset: FreeEloPreset): Int = preset.elo.coe
 enum class FreeLevel(val offset: Int) { EASIER(-100), SAME(0), HARDER(100) }
 
 /** Elo the free-match picker offers for [level]: the player's Elo plus the offset, kept inside what [kind] can play. */
-fun levelFreeElo(kind: EngineKind, playerElo: Int, level: FreeLevel): Int = playerElo
+fun levelFreeElo(kind: EngineKind, playerElo: Int, level: FreeLevel): Int = (playerElo + level.offset).coerceIn(freeEloRange(kind))

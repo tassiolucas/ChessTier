@@ -95,16 +95,16 @@ fun FichaRoute(id: String, reviews: ReviewBook, resume: ResumeTarget, onBack: ()
 }
 
 @Composable
-fun TrainRoute(id: String, reviews: ReviewBook, resume: ResumeTarget, onBack: () -> Unit) {
+fun TrainRoute(id: String, reviews: ReviewBook, resume: ResumeTarget, onBack: () -> Unit, onFinished: () -> Unit = {}) {
     val book = rememberFichaBook() ?: return Loading(onBack, 0)
     val ficha = book.fichas.firstOrNull { it.id == id }
     if (ficha == null || LineTrainer.of(ficha, ficha.side) == null) return Loading(onBack, 1)
     RecordResume(resume, ficha.id, ficha.name, stringResource(Res.string.academy_resume_openings_train))
-    FullScreenFrame(onBack) { TrainContent(ficha, reviews, onBack) }
+    FullScreenFrame(onBack) { TrainContent(ficha, reviews, onBack, onFinished) }
 }
 
 @Composable
-private fun TrainContent(ficha: Ficha, reviews: ReviewBook, onBack: () -> Unit) {
+private fun TrainContent(ficha: Ficha, reviews: ReviewBook, onBack: () -> Unit, onFinished: () -> Unit) {
     var round by remember { mutableStateOf(0) }
     key(round) {
         val trainer = remember { checkNotNull(LineTrainer.of(ficha, ficha.side)) { "checked by TrainRoute" } }
@@ -119,6 +119,7 @@ private fun TrainContent(ficha: Ficha, reviews: ReviewBook, onBack: () -> Unit) 
             done = true
             val state = reviews.record(ficha.id, if (errors == 0) Grade.PASS else Grade.FAIL, currentTimeMillis() / DAY_MS)
             days = state.intervalDays
+            onFinished()
         }
         val interaction = BoardInteraction(
             canPick = { sq -> !done && ChessGame.fromFen(fen).pieceAt(sq)?.isUpperCase() == (color == PlayerColor.WHITE) },
