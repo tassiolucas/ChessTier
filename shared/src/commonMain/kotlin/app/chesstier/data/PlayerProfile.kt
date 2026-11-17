@@ -15,7 +15,8 @@ const val LEGACY_COACH_ID = "lia"
 data class PlayerProfile(
     /** Vazio = sem nome cadastrado (o coach não usa vocativo). */
     val name: String = "",
-    val estimatedRating: Int = 1200,
+    /** Starts at 0 (#367), below the first tutor; capped by the current tutor's ceiling. */
+    val estimatedRating: Int = 0,
     val engineElo: Int = 1500,
     val engineKind: String = "HUMAN_MAIA",
     val gamesPlayed: Int = 0,

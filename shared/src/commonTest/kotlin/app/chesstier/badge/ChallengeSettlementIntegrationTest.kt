@@ -54,7 +54,7 @@ class ChallengeSettlementIntegrationTest {
         val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = engine, progress = repo)
         facade.setTeachMode(TeachMode.NEVER)
         facade.initialize()
-        facade.setPlayerElo(512)
+        facade.setPlayerElo(380)
         return facade
     }
 
@@ -87,7 +87,7 @@ class ChallengeSettlementIntegrationTest {
         facade.beginChallenge(1)
         facade.playUserWin()
         val badge = assertNotNull(facade.badgeEarned.value)
-        assertEquals(512 + badge.eloDelta, badge.newElo)
+        assertEquals(380 + badge.eloDelta, badge.newElo)
     }
 
     @Test

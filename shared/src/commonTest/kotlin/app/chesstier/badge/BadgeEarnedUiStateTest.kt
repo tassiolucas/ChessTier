@@ -17,7 +17,7 @@ class BadgeEarnedUiStateTest {
 
     @Test
     fun firstWinOfTheChallengeEarnsTheBadge() {
-        val resolution = assertNotNull(resolveChallenge(open, floor = 1, score = 1.0, rating = 512))
+        val resolution = assertNotNull(resolveChallenge(open, floor = 1, score = 1.0, rating = 380))
         val badge = assertNotNull(resolution.badge)
         assertEquals(1, badge.floor)
         assertEquals("sarah", badge.opponentId)
@@ -25,7 +25,7 @@ class BadgeEarnedUiStateTest {
         assertEquals("insignia_sarah_name", badge.insigniaNameKey)
         assertEquals("raffi", badge.next?.opponentId)
         assertEquals(resolution.rating, badge.newElo)
-        assertEquals(badge.newElo - 512, badge.eloDelta)
+        assertEquals(badge.newElo - 380, badge.eloDelta)
         assertTrue(badge.eloDelta > 0)
         assertEquals(FloorProgress.Won, resolution.journey.floor(1))
         assertEquals(FloorProgress.Unlocked, resolution.journey.floor(2))
@@ -34,7 +34,7 @@ class BadgeEarnedUiStateTest {
     @Test
     fun drawOrLossKeepsTheChallengeOpenWithoutBadge() {
         for (score in listOf(0.0, 0.5)) {
-            val resolution = assertNotNull(resolveChallenge(open, 1, score, 512))
+            val resolution = assertNotNull(resolveChallenge(open, 1, score, 380))
             assertNull(resolution.badge)
             assertEquals(open, resolution.journey)
         }
@@ -48,9 +48,9 @@ class BadgeEarnedUiStateTest {
 
     @Test
     fun floorWithoutOpenChallengeShowsNothing() {
-        assertNull(resolveChallenge(journey(FloorProgress.Training(2)), 1, 1.0, 512))
-        assertNull(resolveChallenge(open, 0, 1.0, 512))
-        assertNull(resolveChallenge(open, Roster.FLOORS + 1, 1.0, 512))
+        assertNull(resolveChallenge(journey(FloorProgress.Training(2)), 1, 1.0, 380))
+        assertNull(resolveChallenge(open, 0, 1.0, 380))
+        assertNull(resolveChallenge(open, Roster.FLOORS + 1, 1.0, 380))
     }
 
     @Test

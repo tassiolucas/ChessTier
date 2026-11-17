@@ -18,7 +18,7 @@ class TutorExamTest {
     @Test fun examOpensOnlyAfterFifteenLessons() {
         assertFalse(TutorExam.isOpen(lessonsDone(14), "sarah"))
         assertTrue(TutorExam.isOpen(lessonsDone(TutorLessons.STOPS), "sarah"))
-        assertNull(TutorExam.finish(journey, lessonsDone(14), "sarah", 1.0, 800))
+        assertNull(TutorExam.finish(journey, lessonsDone(14), "sarah", 1.0, 380))
     }
 
     @Test fun tutorWithoutLessonsYetHasNoExam() {
@@ -36,14 +36,14 @@ class TutorExamTest {
     }
 
     @Test fun winRaisesEloGivesInsigniaAndOpensTheNextTutor() {
-        val out = assertNotNullOutcome(TutorExam.finish(journey, lessonsDone(15), "sarah", 1.0, 800))
-        assertTrue(out.rating > 800)
+        val out = assertNotNullOutcome(TutorExam.finish(journey, lessonsDone(15), "sarah", 1.0, 380))
+        assertEquals(400, out.rating)
         assertEquals(listOf("insignia_sarah"), out.journey.insignias.map { it.id })
         assertEquals(FloorProgress.Unlocked, out.journey.floor(2))
     }
 
     @Test fun eloMovesOnlyOnceForAPassedExam() {
-        val won = assertNotNullOutcome(TutorExam.finish(journey, lessonsDone(15), "sarah", 1.0, 800))
+        val won = assertNotNullOutcome(TutorExam.finish(journey, lessonsDone(15), "sarah", 1.0, 380))
         assertNull(TutorExam.finish(won.journey, lessonsDone(15), "sarah", 1.0, won.rating))
     }
 

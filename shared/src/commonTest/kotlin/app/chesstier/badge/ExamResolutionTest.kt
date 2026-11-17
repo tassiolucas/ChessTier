@@ -17,7 +17,7 @@ class ExamResolutionTest {
     private val fresh = JourneyProgress()
 
     @Test fun winAfterFifteenLessonsShowsTheBadgeScreenAndUnlocksRaffi() {
-        val r = assertNotNull(resolveExam(fresh, lessons(15), 1, 1.0, 800))
+        val r = assertNotNull(resolveExam(fresh, lessons(15), 1, 1.0, 380))
         val badge = assertNotNull(r.badge)
         assertEquals("sarah", badge.opponentId)
         assertEquals("raffi", badge.next?.opponentId)
@@ -26,23 +26,23 @@ class ExamResolutionTest {
     }
 
     @Test fun examBeforeFifteenLessonsIsRefused() {
-        assertNull(resolveExam(fresh, lessons(14), 1, 1.0, 800))
+        assertNull(resolveExam(fresh, lessons(14), 1, 1.0, 380))
     }
 
     @Test fun lossShowsNoBadgeAndKeepsTheExamOpen() {
-        val r = assertNotNull(resolveExam(fresh, lessons(15), 1, 0.0, 800))
+        val r = assertNotNull(resolveExam(fresh, lessons(15), 1, 0.0, 380))
         assertNull(r.badge)
         assertNotNull(resolveExam(r.journey, lessons(15), 1, 1.0, r.rating)?.badge)
     }
 
     @Test fun passedExamPaysEloOnlyOnce() {
-        val won = assertNotNull(resolveExam(fresh, lessons(15), 1, 1.0, 800))
+        val won = assertNotNull(resolveExam(fresh, lessons(15), 1, 1.0, 380))
         assertNull(resolveExam(won.journey, lessons(15), 1, 1.0, won.rating))
     }
 
     @Test fun insigniaReachesColecionaveisOnlyAfterTheWin() {
         assertTrue(collectibles(fresh).none { it.earned })
-        val won = assertNotNull(resolveExam(fresh, lessons(15), 1, 1.0, 800))
+        val won = assertNotNull(resolveExam(fresh, lessons(15), 1, 1.0, 380))
         val all = collectibles(won.journey)
         assertEquals(Roster.FLOORS, all.size)
         assertEquals(listOf("sarah"), all.filter { it.earned }.map { it.opponentId })
