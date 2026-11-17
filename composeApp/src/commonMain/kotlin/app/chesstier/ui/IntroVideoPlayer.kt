@@ -51,13 +51,6 @@ import app.chesstier.resources.intro_video_pause
 import app.chesstier.resources.intro_video_play
 import org.jetbrains.compose.resources.stringResource
 
-/** State of the intro video file while the screen resolves it from the asset cache (#311). */
-sealed interface IntroVideoFile {
-    data object Loading : IntroVideoFile
-    data object Missing : IntroVideoFile
-    data class Ready(val path: String) : IntroVideoFile
-}
-
 private const val CONTROLS_IDLE_MS = 3_000L
 private val SCRIM = Color.Black.copy(alpha = 0.45f)
 

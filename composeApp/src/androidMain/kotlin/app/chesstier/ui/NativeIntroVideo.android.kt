@@ -17,6 +17,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import app.chesstier.lessons.IntroVideoSource
 import app.chesstier.lessons.SeekRequest
@@ -91,7 +92,11 @@ actual fun NativeIntroVideo(
         }
     }
     AndroidView(
-        factory = { PlayerView(it).apply { useController = false; this.player = player } },
+        factory = { PlayerView(it).apply {
+            useController = false
+            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM // fill the screen, crop the edges: no black bands
+            this.player = player
+        } },
         modifier = modifier,
     )
 }
