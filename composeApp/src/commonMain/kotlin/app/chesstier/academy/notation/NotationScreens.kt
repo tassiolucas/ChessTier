@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.chesstier.academy.openings.PortugueseNotation
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
 import app.chesstier.resources.*
@@ -34,6 +35,8 @@ import app.chesstier.ui.ChessTier
 import app.chesstier.ui.HAIRLINE_WIDTH
 import app.chesstier.ui.kit.ButtonKind
 import app.chesstier.ui.kit.ChessButton
+import app.chesstier.ui.kit.NotationText
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val EMPTY_BOARD = "8/8/8/8/8/8/8/8"
@@ -51,6 +54,7 @@ fun NotationCourseScreen(progress: NotationProgressStore, onOpen: (NotationExerc
         )
         NotationTopic.entries.forEach { topic ->
             Text(stringResource(topic.title), style = MaterialTheme.typography.titleMedium.copy(color = c.ink), modifier = Modifier.padding(top = 8.dp))
+            NotationText(stringResource(topic.intro), style = MaterialTheme.typography.bodyMedium.copy(color = c.support))
             NotationCourse.exercises.filter { NotationCourse.topicOf(it) == topic }.forEachIndexed { i, e ->
                 val done = progress.isDone(e.id)
                 Row(
@@ -71,7 +75,36 @@ private val NotationTopic.title
         NotationTopic.Squares -> Res.string.academy_notation_topic_squares
         NotationTopic.Moves -> Res.string.academy_notation_topic_moves
         NotationTopic.Specials -> Res.string.academy_notation_topic_specials
+        NotationTopic.Pieces -> Res.string.academy_notation_topic_pieces
+        NotationTopic.Game -> Res.string.academy_notation_topic_game
+        NotationTopic.Signs -> Res.string.academy_notation_topic_signs
     }
+
+private val NotationTopic.intro
+    get() = when (this) {
+        NotationTopic.Squares -> Res.string.academy_notation_intro_squares
+        NotationTopic.Pieces -> Res.string.academy_notation_intro_pieces
+        NotationTopic.Moves -> Res.string.academy_notation_intro_moves
+        NotationTopic.Specials -> Res.string.academy_notation_intro_specials
+        NotationTopic.Game -> Res.string.academy_notation_intro_game
+        NotationTopic.Signs -> Res.string.academy_notation_intro_signs
+    }
+
+private class QuizText(val prompt: StringResource, val options: List<StringResource>)
+
+/** Texts of each [Quiz], by exercise id (kept next to the strings; a test of the catalog covers every id). */
+private val QUIZ_TEXTS: Map<String, QuizText> = mapOf(
+    "pc-knight" to QuizText(Res.string.academy_notation_pc_knight_prompt, listOf(Res.string.academy_notation_pc_knight_o0, Res.string.academy_notation_pc_knight_o1, Res.string.academy_notation_pc_knight_o2)),
+    "pc-bishop" to QuizText(Res.string.academy_notation_pc_bishop_prompt, listOf(Res.string.academy_notation_pc_bishop_o0, Res.string.academy_notation_pc_bishop_o1, Res.string.academy_notation_pc_bishop_o2)),
+    "pc-pawn" to QuizText(Res.string.academy_notation_pc_pawn_prompt, listOf(Res.string.academy_notation_pc_pawn_o0, Res.string.academy_notation_pc_pawn_o1, Res.string.academy_notation_pc_pawn_o2)),
+    "gm-numbers" to QuizText(Res.string.academy_notation_gm_numbers_prompt, listOf(Res.string.academy_notation_gm_numbers_o0, Res.string.academy_notation_gm_numbers_o1, Res.string.academy_notation_gm_numbers_o2)),
+    "gm-dots" to QuizText(Res.string.academy_notation_gm_dots_prompt, listOf(Res.string.academy_notation_gm_dots_o0, Res.string.academy_notation_gm_dots_o1, Res.string.academy_notation_gm_dots_o2)),
+    "gm-reply" to QuizText(Res.string.academy_notation_gm_reply_prompt, listOf(Res.string.academy_notation_gm_reply_o0, Res.string.academy_notation_gm_reply_o1, Res.string.academy_notation_gm_reply_o2)),
+    "sg-good" to QuizText(Res.string.academy_notation_sg_good_prompt, listOf(Res.string.academy_notation_sg_good_o0, Res.string.academy_notation_sg_good_o1, Res.string.academy_notation_sg_good_o2)),
+    "sg-blunder" to QuizText(Res.string.academy_notation_sg_blunder_prompt, listOf(Res.string.academy_notation_sg_blunder_o0, Res.string.academy_notation_sg_blunder_o1, Res.string.academy_notation_sg_blunder_o2)),
+    "sg-check" to QuizText(Res.string.academy_notation_sg_check_prompt, listOf(Res.string.academy_notation_sg_check_o0, Res.string.academy_notation_sg_check_o1, Res.string.academy_notation_sg_check_o2)),
+    "sg-curious" to QuizText(Res.string.academy_notation_sg_curious_prompt, listOf(Res.string.academy_notation_sg_curious_o0, Res.string.academy_notation_sg_curious_o1, Res.string.academy_notation_sg_curious_o2)),
+)
 
 /** One exercise: the board answers (tap a square, play a move) or three or four options; [onSolved] after the right answer. */
 @Composable
@@ -83,13 +116,20 @@ fun NotationExerciseScreen(exercise: NotationExercise, onSolved: () -> Unit, mod
         if (exercise.isCorrect(a)) { solved = true; wrong = false } else wrong = true
     }
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text(prompt(exercise), style = MaterialTheme.typography.headlineSmall.copy(color = ChessTier.colors.ink))
+        NotationText(prompt(exercise), style = MaterialTheme.typography.headlineSmall.copy(color = ChessTier.colors.ink))
         when (exercise) {
             is TapSquare -> Box {
                 ChessBoardView(placement = EMPTY_BOARD, userColor = null, orientation = null, highlight = null, modifier = Modifier.fillMaxWidth())
                 SquareGrid { answer(NotationAnswer.Square(it)) }
             }
             is PlayMove -> PlayMoveBoard(exercise, enabled = !solved) { answer(NotationAnswer.Played(it)) }
+            is Quiz -> {
+                val texts = QUIZ_TEXTS.getValue(exercise.id)
+                texts.options.forEachIndexed { i, option -> OptionRow(stringResource(option)) { answer(NotationAnswer.Choice(i)) } }
+            }
+            is PlaySequence -> SequenceBoard(exercise, enabled = !solved, onWrongStep = { wrong = true }) {
+                answer(NotationAnswer.Sequence(it))
+            }
             is ChooseNotation -> {
                 ChessBoardView(
                     placement = ChessGame.fromFen(exercise.fen).fen().substringBefore(' '), userColor = null, orientation = null, highlight = null,
@@ -112,6 +152,8 @@ private fun prompt(e: NotationExercise): String = when (e) {
     is TapSquare -> stringResource(Res.string.academy_notation_prompt_tap, e.target)
     is PlayMove -> stringResource(Res.string.academy_notation_prompt_play, e.san)
     is ChooseNotation -> stringResource(Res.string.academy_notation_prompt_choose)
+    is Quiz -> stringResource(QUIZ_TEXTS.getValue(e.id).prompt)
+    is PlaySequence -> stringResource(Res.string.academy_notation_prompt_sequence, e.notation)
 }
 
 /** Transparent 8x8 grid laid over the board (white at the bottom); each cell reports its square name. */
@@ -152,4 +194,34 @@ private fun OptionRow(text: String, onClick: () -> Unit) {
     Box(Modifier.fillMaxWidth().border(HAIRLINE_WIDTH, c.ink).background(c.background).clickable(role = Role.Button, onClick = onClick).padding(12.dp)) {
         Text(text, style = MaterialTheme.typography.bodyLarge.copy(color = c.ink))
     }
+}
+
+/** Plays the written game on the board, one step at a time (both colors); a step that is not the next written move is refused. */
+@Composable
+private fun SequenceBoard(e: PlaySequence, enabled: Boolean, onWrongStep: () -> Unit, onDone: (List<Move>) -> Unit) {
+    val game = remember(e.id) { ChessGame.fromFen(e.fen) }
+    var played by remember(e.id) { mutableStateOf(emptyList<Move>()) }
+    var placement by remember(e.id) { mutableStateOf(game.fen().substringBefore(' ')) }
+    val interaction = remember(e.id, enabled, played.size) {
+        BoardInteraction(
+            canPick = { sq -> enabled && game.pieceAt(sq)?.isUpperCase() == (game.fen().split(" ")[1] == "w") },
+            targetsFrom = { from -> game.legalMoves().filter { it.from == from }.map { it.to }.toSet() },
+            onMove = { from, to ->
+                val move = Move(from, to, if (game.promotionChoices(from, to).isNotEmpty()) 'q' else null)
+                val step = played.size
+                val expected = PortugueseNotation.fromSan(game.san(move))
+                if (expected == e.sans[step]) {
+                    game.applyMove(move)
+                    played = played + move
+                    placement = game.fen().substringBefore(' ')
+                    if (played.size == e.sans.size) onDone(played)
+                } else onWrongStep()
+            },
+        )
+    }
+    Text(stringResource(Res.string.academy_notation_sequence_step, minOf(played.size + 1, e.sans.size), e.sans.size), style = MaterialTheme.typography.labelMedium.copy(color = ChessTier.colors.support))
+    ChessBoardView(
+        placement = placement, userColor = app.chesstier.game.PlayerColor.WHITE,
+        orientation = null, highlight = null, interaction = interaction, modifier = Modifier.fillMaxWidth(),
+    )
 }

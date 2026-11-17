@@ -45,4 +45,17 @@ class NotationScreenshotTest {
     @Test fun chooseNotationRenders() = pair("notation-pick") {
         NotationExerciseScreen(NotationCourse.exercises.first { it.id == "pick-knight" }, onSolved = {})
     }
+
+    @Test fun quizRenders() = pair("notation-quiz") {
+        NotationExerciseScreen(NotationCourse.exercises.first { it.id == "gm-reply" }, onSolved = {})
+    }
+
+    @Test fun sequenceRenders() = pair("notation-sequence") {
+        NotationExerciseScreen(NotationCourse.exercises.first { it.id == "gm-seq-open" }, onSolved = {})
+    }
+
+    /** Every quiz has its texts in the UI map (a missing id would crash when opened). */
+    @Test fun everyExerciseOpens() {
+        NotationCourse.exercises.forEach { e -> shoot("notation-all-${e.id}", false, 1100) { NotationExerciseScreen(e, onSolved = {}) } }
+    }
 }
