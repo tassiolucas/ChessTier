@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
@@ -260,34 +261,62 @@ fun FichaContent(
     val scope = rememberCoroutineScope()
     var flash by remember { mutableStateOf<String?>(null) }
     var walk by remember { mutableStateOf<Job?>(null) }
+    var variant by remember(ficha.id) { mutableStateOf<Pair<FichaLine, VariantView>?>(null) }
+    var planArrow by remember { mutableStateOf<Pair<String, String>?>(null) }
+    val shown = variant?.second?.replay ?: replay
     // A tap on a move of the line walks there ply by ply (the board slides each piece) after scrolling to the board;
     // a bare square that is not a move of the line flashes on the board instead.
     val onMove: (String) -> Unit = { token ->
         walk?.cancel()
         flash = null
-        val target = plyOfMove(replay.sans, token)
-        val focus = if (target == null) NotationTarget.resolve(token, replay.fens[ply]) else null
+        planArrow = null
+        val target = plyOfMove(shown.sans, token)
+        val focus = if (target == null) NotationTarget.resolve(token, shown.fens[ply]) else null
         walk = scope.launch {
             scroll.animateScrollTo(0)
             if (target != null) {
                 for (step in plyPath(ply, target)) { ply = step; delay(STEP_MS) }
             } else if (focus is NotationFocus.Square) {
                 flash = focus.square
+            } else if (focus is NotationFocus.Move) {
+                planArrow = focus.from to focus.to
             }
         }
     }
-    val arrow = moveArrowAt(replay, ply)
+    // A tap on a variant travels along its line: from where it leaves the main line (or the current spot) to its end.
+    val onVariant: (FichaLine?) -> Unit = { line ->
+        walk?.cancel()
+        flash = null
+        planArrow = null
+        val view = line?.let { PlayFromHere.variant(ficha, it) }
+        variant = if (line != null && view != null) line to view else null
+        val target = view?.replay ?: replay
+        val start = minOf(ply, view?.let { it.divergesAt - 1 } ?: ply).coerceAtMost(target.sans.size)
+        ply = start
+        walk = scope.launch {
+            scroll.animateScrollTo(0)
+            for (step in plyPath(start, if (view != null) target.sans.size else replay.sans.size)) { ply = step; delay(STEP_MS) }
+        }
+    }
+    val arrow = moveArrowAt(shown, ply)
     Column(modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Caption("${ficha.eco} · ${sideText(ficha.side)} · ${levelsText(ficha)}".uppercase())
         Text(ficha.name, style = MaterialTheme.typography.headlineMedium)
         ChessBoardView(
-            placement = replay.fens[ply].substringBefore(' '), userColor = null, orientation = BoardOrientation.Normal,
+            placement = shown.fens[ply].substringBefore(' '), userColor = null, orientation = BoardOrientation.Normal,
             highlight = arrow?.let { MoveHighlight(it.first, it.second, awaitingBoard = false) },
-            arrows = arrow?.let { listOf(BoardArrow(it.first, it.second, ArrowStyle.HINT)) }.orEmpty(),
+            arrows = listOfNotNull(
+                arrow?.let { BoardArrow(it.first, it.second, ArrowStyle.HINT) },
+                planArrow?.let { BoardArrow(it.first, it.second, ArrowStyle.IDEA) },
+            ),
             flashSquares = flash?.let { setOf(it) }.orEmpty(),
             modifier = Modifier.fillMaxWidth().aspectRatio(1f),
         )
-        MoveBar(replay.sans, ply, onPly = { ply = it })
+        MoveBar(shown.sans, ply, onPly = { planArrow = null; flash = null; ply = it })
+        variant?.let { (line, _) ->
+            Text(stringResource(Res.string.academy_openings_variant_showing, line.name), style = MaterialTheme.typography.labelMedium.copy(color = c.accent))
+        }
+        IntentDialogue(MoveIntents.dialogue(shown, ply))
         InkBox {
             Caption(stringResource(Res.string.academy_openings_why))
             NotationText(ficha.why, style = MaterialTheme.typography.bodyLarge, onMove = onMove)
@@ -306,15 +335,74 @@ fun FichaContent(
             Caption(stringResource(Res.string.academy_openings_structure))
             NotationText(ficha.structure, onMove = onMove)
         }
-        if (ficha.variations.isNotEmpty()) LineList(stringResource(Res.string.academy_openings_variations), ficha.variations)
+        if (ficha.variations.isNotEmpty()) VariantList(ficha.variations, selected = variant?.first, onPick = onVariant)
         if (ficha.traps.isNotEmpty()) LineList(stringResource(Res.string.academy_openings_traps), ficha.traps)
         else ficha.noTrapsNote?.let { note ->
             InkBox { Caption(stringResource(Res.string.academy_openings_traps)); NotationText(note, onMove = onMove) }
         }
         if (dueToday) Text(stringResource(Res.string.academy_openings_due), style = MaterialTheme.typography.labelMedium.copy(color = c.accent))
         PaperButton(stringResource(Res.string.academy_openings_train), onClick = onTrain, primary = true, modifier = Modifier.fillMaxWidth())
-        PaperButton(stringResource(Res.string.academy_openings_play_here), onClick = { onPlayHere(replay.fens[ply]) }, modifier = Modifier.fillMaxWidth())
+        PaperButton(stringResource(Res.string.academy_openings_play_here), onClick = { onPlayHere(shown.fens[ply]) }, modifier = Modifier.fillMaxWidth())
     }
+}
+
+/** The variants of a ficha as tappable cards: tapping travels to the variant on the board. */
+@Composable
+private fun VariantList(lines: List<FichaLine>, selected: FichaLine?, onPick: (FichaLine?) -> Unit) = InkBox {
+    val c = ChessTier.colors
+    Caption(stringResource(Res.string.academy_openings_variations))
+    lines.forEach { l ->
+        val on = l == selected
+        Column(
+            Modifier.fillMaxWidth().border(BorderStroke(if (on) 2.dp else 1.dp, if (on) c.accent else c.ink))
+                .clickable(role = Role.Button) { onPick(if (on) null else l) }.padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text(l.name, style = MaterialTheme.typography.titleMedium.copy(color = c.ink), modifier = Modifier.weight(1f))
+                Text(
+                    if (on) stringResource(Res.string.academy_openings_variant_back) else stringResource(Res.string.academy_openings_variant_open) + " ›",
+                    style = MaterialTheme.typography.labelMedium.copy(color = c.accent, fontWeight = FontWeight.Bold),
+                )
+            }
+            Text(l.idea, style = MaterialTheme.typography.bodySmall.copy(color = c.support))
+            Text(PortugueseNotation.fromSan(l.pgn), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+/** Short text under the board: what the last two moves mean, as a talk between the two sides. */
+@Composable
+private fun IntentDialogue(talk: List<MoveIntent>) {
+    if (talk.isEmpty()) return
+    val c = ChessTier.colors
+    InkBox {
+        Caption(stringResource(Res.string.academy_openings_intent_title))
+        talk.forEach { t ->
+            val who = stringResource(if (t.white) Res.string.academy_openings_side_white_says else Res.string.academy_openings_side_black_says)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(who, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold, color = c.ink), modifier = Modifier.width(64.dp))
+                Text(intentText(t), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun intentText(t: MoveIntent): String = when (t.kind) {
+    IntentKind.CASTLE_SHORT -> stringResource(Res.string.academy_intent_castle_short)
+    IntentKind.CASTLE_LONG -> stringResource(Res.string.academy_intent_castle_long)
+    IntentKind.PROMOTION -> stringResource(Res.string.academy_intent_promotion)
+    IntentKind.CHECK -> stringResource(Res.string.academy_intent_check, t.square)
+    IntentKind.CAPTURE -> stringResource(Res.string.academy_intent_capture, t.square)
+    IntentKind.CENTER_PAWN -> stringResource(Res.string.academy_intent_center_pawn, t.square)
+    IntentKind.PAWN_PUSH -> stringResource(Res.string.academy_intent_pawn_push, t.square)
+    IntentKind.DEVELOP_KNIGHT -> stringResource(Res.string.academy_intent_develop_knight, t.square)
+    IntentKind.DEVELOP_BISHOP -> stringResource(Res.string.academy_intent_develop_bishop, t.square)
+    IntentKind.QUEEN -> stringResource(Res.string.academy_intent_queen, t.square)
+    IntentKind.ROOK -> stringResource(Res.string.academy_intent_rook, t.square)
+    IntentKind.KING -> stringResource(Res.string.academy_intent_king, t.square)
+    IntentKind.PIECE -> stringResource(Res.string.academy_intent_piece, t.square)
 }
 
 @Composable

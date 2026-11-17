@@ -20,7 +20,8 @@ object MoveIntents {
     }
 
     /** The conversation up to [ply] (1-based): the reply's intent after the move it answers, oldest first; empty at the start. */
-    fun dialogue(replay: LineReplay, ply: Int): List<MoveIntent> = emptyList()
+    fun dialogue(replay: LineReplay, ply: Int): List<MoveIntent> =
+        (maxOf(1, ply - 1)..minOf(ply, replay.sans.size)).mapNotNull { of(replay.fens[it - 1], replay.sans[it - 1]) }
 
     private fun kindOf(game: ChessGame, from: String, to: String, piece: Char, white: Boolean, san: String): IntentKind {
         val backRank = if (white) '1' else '8'

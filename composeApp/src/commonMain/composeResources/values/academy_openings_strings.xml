@@ -44,4 +44,23 @@
     <string name="academy_openings_train_back">Voltar à ficha</string>
     <string name="academy_openings_not_found">Esta abertura não está disponível.</string>
     <string name="academy_openings_loading">Carregando…</string>
+    <string name="academy_openings_variant_open">Ver no tabuleiro</string>
+    <string name="academy_openings_variant_back">Voltar à linha principal</string>
+    <string name="academy_openings_variant_showing">Variante: %1$s</string>
+    <string name="academy_openings_intent_title">O que cada lado pensa</string>
+    <string name="academy_openings_side_white_says">Brancas</string>
+    <string name="academy_openings_side_black_says">Pretas</string>
+    <string name="academy_intent_castle_short">Roque pequeno: o rei fica seguro e a torre entra no jogo.</string>
+    <string name="academy_intent_castle_long">Roque grande: o rei fica seguro e a torre já ocupa o centro.</string>
+    <string name="academy_intent_promotion">O peão chegou ao fim e vira uma peça forte.</string>
+    <string name="academy_intent_check">Xeque em %1$s: obriga o adversário a responder já.</string>
+    <string name="academy_intent_capture">Captura em %1$s: tira uma peça do adversário ou desfaz a ameaça.</string>
+    <string name="academy_intent_center_pawn">Peão ao centro (%1$s): ganha espaço e abre caminho para as peças.</string>
+    <string name="academy_intent_pawn_push">Peão para %1$s: prepara o plano ou apoia uma peça.</string>
+    <string name="academy_intent_develop_knight">Cavalo para %1$s: entra em jogo e vigia o centro.</string>
+    <string name="academy_intent_develop_bishop">Bispo para %1$s: sai da fila de trás e ganha uma diagonal.</string>
+    <string name="academy_intent_queen">Dama para %1$s: pressiona sem se expor demais.</string>
+    <string name="academy_intent_rook">Torre para %1$s: ocupa uma coluna útil.</string>
+    <string name="academy_intent_king">Rei para %1$s: busca um abrigo mais seguro.</string>
+    <string name="academy_intent_piece">Peça para %1$s: melhora a posição.</string>
 </resources>
