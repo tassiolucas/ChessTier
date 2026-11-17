@@ -91,9 +91,7 @@ fun ChessTierApp(
     val goBack: () -> Unit = {
         if (stack.current == Destination.BadgeEarned) facade.dismissBadgeEarned()
         if (stack.current is Destination.Match) facade.leaveMatch()
-        // Leaving the welcome keeps the default board, so it is not shown again.
-        if (stack.current == Destination.Welcome) facade.boardPreference.select(facade.boardPreference.selected)
-        stack = stack.pop()
+        stack = FirstRun.back(stack, facade.boardPreference)
     }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     // The tutor's card: her video the first time, the lessons afterwards (#283).
