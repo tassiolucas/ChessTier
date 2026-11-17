@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Drives the debug APK on a running emulator through the main journeys via
+# uiautomator dumps (Compose exposes texts there). Writes logcat, one screenshot
+# per step, screenrecord segments and summary.md (time per step) to $OUT.
+# Usage: scenarios.sh <apk> <out-dir>
+set -u
+APK=${1:?apk}; OUT=${2:?out dir}
+HERE=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "$OUT/shots" "$OUT/video"
+FAILED=0; N=0
+SUMMARY="$OUT/summary.md"
+printf '| # | Passo | Resultado | Segundos |\n|---|---|---|---|\n' > "$SUMMARY"
+T0=$(date +%s)
+
+dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull -q /sdcard/ui.xml "$OUT/ui.xml" 2>/dev/null; }
+shot() { adb exec-out screencap -p > "$OUT/shots/$(printf '%02d' "$N")-$1.png"; }
+tap() { adb shell input tap "$1" "$2"; }
+# wait_tap <label> [timeout]: waits for a node with the label and taps it.
+wait_tap() {
+  local end=$(( $(date +%s) + ${2:-20} )) xy
+  while [ "$(date +%s)" -lt "$end" ]; do
+    dump
+    if xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "$1"); then tap $xy; return 0; fi
+    sleep 1
+  done
+  return 1
+}
+# step <name> <required 1|0> <command...>
+step() {
+  local name=$1 req=$2; shift 2; N=$((N + 1))
+  local s=$(date +%s) res=OK
+  if ! "$@"; then res=FALHOU; [ "$req" = 1 ] && FAILED=1; fi
+  sleep 1; shot "$name"
+  printf '| %d | %s | %s | %d |\n' "$N" "$name" "$res" $(( $(date +%s) - s )) >> "$SUMMARY"
+}
+move() { # move <from> <to>
+  dump; local a b
+  a=$(python3 -I "$HERE/uidump.py" square "$OUT/ui.xml" "$1") && b=$(python3 -I "$HERE/uidump.py" square "$OUT/ui.xml" "$2") || return 1
+  tap $a; sleep 1; tap $b
+}
+reply_after_move() { # board must change once the opponent answers
+  local before; before=$(adb exec-out screencap -p | md5sum); local i
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    sleep 2; [ "$(adb exec-out screencap -p | md5sum)" != "$before" ] && return 0
+  done; return 1
+}
+
+# Screenrecord is capped at 180 s per file: record in segments until stopped.
+( i=0; while [ ! -e "$OUT/.stop" ]; do
+    adb shell screenrecord --time-limit 170 "/sdcard/seg$i.mp4"; i=$((i + 1)); done ) &
+REC=$!
+adb logcat -c; adb logcat -v time > "$OUT/logcat.txt" &
+LOG=$!
+
+adb install -r -g "$APK" >/dev/null && adb shell am force-stop app.chesstier
+adb shell pm clear app.chesstier >/dev/null
+
+step launch 1 adb shell monkey -p app.chesstier -c android.intent.category.LAUNCHER 1
+step welcome 1 wait_tap "Começar" 60
+step choose-board 0 wait_tap "Usar" 10
+step home 1 wait_tap "Início" 30
+
+step lessons-tab 1 wait_tap "Aulas" 20
+step sarah 0 wait_tap "Sarah" 20
+step video-skip 0 wait_tap "Pular" 20
+step presentation 0 wait_tap "Começar as aulas" 20
+step lesson-1 0 wait_tap "Aula 1" 20
+step lesson-solve 0 wait_tap "Jogar" 20
+
+step home-again 0 wait_tap "Início" 20
+step free-play-tab 1 wait_tap "Jogo livre" 20
+step free-start 0 wait_tap "Começar a partida" 20
+step free-move 0 move e2 e4
+step free-reply 0 reply_after_move
+
+step academy-tab 1 wait_tap "Academia" 20
+step academy-card 0 wait_tap "Tática" 20
+step academy-move 0 move e2 e4
+
+touch "$OUT/.stop"; adb shell pkill -2 screenrecord 2>/dev/null; sleep 3
+kill "$LOG" 2>/dev/null; wait "$REC" 2>/dev/null
+for f in $(adb shell ls /sdcard/ | tr -d '\r' | grep '^seg.*mp4$'); do adb pull -q "/sdcard/$f" "$OUT/video/$f"; done
+printf '\nTotal dos cenários: %d s\n' $(( $(date +%s) - T0 )) >> "$SUMMARY"
+cat "$SUMMARY"
+exit $FAILED

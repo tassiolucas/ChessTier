@@ -1,0 +1,74 @@
+name: Emulador
+
+# Android emulator on the self-hosted runner with KVM (no GitHub-minutes cost).
+# Triggers: manual, PR label "emulador", nightly on main.
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled, synchronize]
+  schedule:
+    - cron: "0 5 * * *" # 05:00 UTC, default branch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: emulador-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  emulador:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'emulador')
+    runs-on: [self-hosted, kvm]
+    timeout-minutes: 40
+    env:
+      # AVD cache lives in the runner volume, not in the job workspace.
+      ANDROID_AVD_HOME: ${{ runner.tool_cache }}/avd
+    steps:
+      - uses: actions/checkout@v5
+      - name: Helper tests
+        run: cd scripts/emulator && python3 -m unittest test_uidump
+      - uses: ./.github/actions/setup-ci
+        with:
+          google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      - name: Debug APK
+        run: ./gradlew :composeApp:assembleDebug --no-daemon
+      - name: SDK packages for the emulator
+        run: |
+          mkdir -p "$ANDROID_AVD_HOME"
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64"
+      - name: Scenarios on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          avd-name: chesstier-api34
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot-save -noaudio -no-boot-anim
+          disable-animations: true
+          script: bash scripts/emulator/scenarios.sh composeApp/build/outputs/apk/debug/composeApp-debug.apk emulator-out
+      - name: Round time
+        if: always()
+        run: |
+          { echo "## Emulador: tempo da rodada"; cat emulator-out/summary.md; } >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Keep artifacts on the runner
+        if: always() && runner.environment == 'self-hosted'
+        continue-on-error: true
+        run: |
+          dest="$CI_ARTIFACTS_DIR/emulador-${GITHUB_RUN_ID}"
+          mkdir -p "$dest" && cp -r emulator-out/. "$dest/"
+      - name: Upload artifacts
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulador-${{ github.run_id }}
+          path: |
+            emulator-out/logcat.txt
+            emulator-out/summary.md
+            emulator-out/shots/
+            emulator-out/video/
+          retention-days: 7
