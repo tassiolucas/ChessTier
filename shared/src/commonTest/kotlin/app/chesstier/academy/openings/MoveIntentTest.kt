@@ -59,3 +59,20 @@ class VariantViewTest {
 
     @Test fun illegalVariantIsNull() = assertNull(PlayFromHere.variant(ficha, FichaLine("Ruim", "1. e4 e6 2. Nf6", "")))
 }
+
+class DialogueTest {
+    private val replay = PlayFromHere.replay(
+        Ficha("x", "C00", "F", FichaSide.BLACK, 1, 2, "1. e4 e6 2. d4", "", emptyList(), emptyList(), ""),
+    )!!
+
+    @Test fun startHasNoConversation() = assertEquals(emptyList(), MoveIntents.dialogue(replay, 0))
+
+    @Test fun firstMoveSpeaksAlone() =
+        assertEquals(listOf(IntentKind.CENTER_PAWN), MoveIntents.dialogue(replay, 1).map { it.kind })
+
+    @Test fun replyAnswersTheMoveBefore() {
+        val talk = MoveIntents.dialogue(replay, 2)
+        assertEquals(listOf(true, false), talk.map { it.white })
+        assertEquals(listOf("e4", "e6"), talk.map { it.square })
+    }
+}
