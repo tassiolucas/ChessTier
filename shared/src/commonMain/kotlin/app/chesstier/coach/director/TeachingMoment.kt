@@ -49,6 +49,8 @@ data class TeachingMoment(
         TeachingChoice.CONTINUE to "Seguir jogando",
         TeachingChoice.TAKEBACK to "Voltar meu lance",
     ),
+    /** What the best move did and the played one did not (#63): feeds the idea rung of the hint ladder. */
+    val hintReason: Concept? = null,
 )
 
 object TeachingMoments {
@@ -82,7 +84,8 @@ object TeachingMoments {
             sans.size > 1 -> "Eu respondo ${sans[0]} e depois ${sans[1]}, e sua posição fica difícil."
             else -> "Eu respondo ${sans[0]} e sua posição fica difícil."
         }
-        return TeachingMoment(insight.ply, question, withBetter(explanation, insight), arrows)
+        val hintReason = insight.explanations.filterIsInstance<MoveExplanation.BetterWas>().firstOrNull()?.reason
+        return TeachingMoment(insight.ply, question, withBetter(explanation, insight), arrows, hintReason = hintReason)
     }
 
     /** A razão (#83): o que o melhor lance fazia e o jogado não, em vez de só dizer que a posição piorou. */

@@ -29,6 +29,8 @@ import app.chesstier.review.PostGameSummary
 import app.chesstier.coach.director.Intent
 import app.chesstier.coach.director.CoachFrequency
 import app.chesstier.coach.director.TeachMode
+import app.chesstier.coach.director.Hint
+import app.chesstier.coach.director.HintLadder
 import app.chesstier.coach.director.TeachingChoice
 import app.chesstier.coach.director.TeachingMoment
 import app.chesstier.coach.director.TeachingMoments
@@ -385,6 +387,8 @@ class TrainingFacade(
         } finally {
             _teaching.value = null
             _swap.value = null
+            _ladderHint.value = null
+            ladder = emptyList()
             teachingAnswer = null
         }
         if (choice == TeachingChoice.CONTINUE) gl.resumeClock() // take-back restarts it in GameLoop.undo
@@ -422,6 +426,28 @@ class TrainingFacade(
 
     /** Ends the challenge and answers the teaching moment: same end state as answering it directly. */
     fun leaveSwap(choice: TeachingChoice) = resolveTeaching(choice)
+
+    /** Hint ladder of the open teaching moment (#63): the rung shown now; null = none asked yet or no moment open. */
+    private val _ladderHint = MutableStateFlow<Hint?>(null)
+    val ladderHint: StateFlow<Hint?> = _ladderHint
+    private var ladder: List<Hint> = emptyList()
+
+    /**
+     * Next rung of the open teaching moment: piece, then idea, then arrow (kept on the last one).
+     * null = no moment open or no best move to hint at. Lights the rung's squares on the board.
+     */
+    suspend fun requestLadderHint(): Hint? {
+        if (_teaching.value == null) return null
+        if (ladder.isEmpty()) {
+            val a = _analyses.value.lastOrNull { it.ply == movesUci.value.size } ?: return null
+            val reason = _teaching.value?.hintReason
+            ladder = HintLadder.from(a.fenBefore, a.bestUci ?: return null, reason) ?: return null
+        }
+        val next = ladder.getOrNull((_ladderHint.value?.level ?: 0)) ?: ladder.last()
+        _ladderHint.value = next
+        loop?.showSquares(next.squares)
+        return next
+    }
 
     private val analysis = AnalysisQueue(analyst ?: platformAnalysisEngine() ?: MaterialAnalysisEngine())
 
