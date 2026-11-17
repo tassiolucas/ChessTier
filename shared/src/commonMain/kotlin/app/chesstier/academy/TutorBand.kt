@@ -2,6 +2,7 @@ package app.chesstier.academy
 
 import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.JourneyProgress
+import app.chesstier.journey.Roster
 
 /** One floor of the lessons tower: the tutor's Elo band, [minElo] inclusive to [maxElo] exclusive. */
 data class TutorBand(val floor: Int, val minElo: Int, val maxElo: Int)
@@ -11,9 +12,8 @@ data class EloSpan(val min: Int, val max: Int)
 
 /** The 12 tutor bands (curriculum, board 5a). Academy content is tagged by these, not by N1-N4 (#412). */
 object TutorBands {
-    private val edges = listOf(0, 400, 800, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2400, 2800, 3000)
-
-    val all: List<TutorBand> = edges.zipWithNext().mapIndexed { i, (lo, hi) -> TutorBand(i + 1, lo, hi) }
+    /** Single source of the bands: the roster's tutors (floor, eloMin, eloMax). */
+    val all: List<TutorBand> = Roster.all.map { TutorBand(it.floor, it.eloMin, it.eloMax) }
 
     /** Band of the player's Elo; ratings outside 0..3000 clamp to the first or last floor. */
     fun forElo(elo: Int): TutorBand = all.lastOrNull { elo >= it.minElo } ?: all.first()

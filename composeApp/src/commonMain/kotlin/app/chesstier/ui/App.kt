@@ -194,7 +194,7 @@ fun ChessTierApp(
                             Destination.Academy -> {
                                 val rating by facade.profile.collectAsState()
                                 app.chesstier.academy.openings.rememberOpeningsCatalogLoaded(facade.openingsArea)
-                                val home = facade.academyCatalog.home(rating.estimatedRating, facade.academyStore)
+                                val home = facade.academyCatalog.home(rating.estimatedRating, facade.academyStore, journey)
                                 AcademyHomeScreen(
                                     home,
                                     onOpenArea = { stack = stack.push(Destination.forArea(it)) },

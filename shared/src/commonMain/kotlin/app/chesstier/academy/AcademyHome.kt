@@ -1,5 +1,8 @@
 package app.chesstier.academy
 
+import app.chesstier.journey.EloRules
+import app.chesstier.journey.JourneyProgress
+
 /** One card of the main screen (6b). */
 data class AcademyCard(
     val id: AcademyAreaId,
@@ -17,8 +20,13 @@ data class AcademyHomeState(val cards: List<AcademyCard>, val resume: AcademyRes
 class AcademyCatalog(areas: List<AcademyArea> = emptyList()) {
     private val byId = areas.associateBy { it.id }
 
-    fun home(rating: Int, store: AcademyStore): AcademyHomeState {
-        val level = TutorBands.forElo(rating)
+    /**
+     * [rating] is the stored Elo; it is clamped to the current tutor's band (#367) so a new player (floor 1)
+     * gets Sarah's band, never above the floor they can reach.
+     */
+    fun home(rating: Int, store: AcademyStore, journey: JourneyProgress = JourneyProgress()): AcademyHomeState {
+        val elo = EloRules.clamp(rating, journey)
+        val level = TutorBands.all[minOf(TutorBands.forElo(elo).floor, journey.currentFloor) - 1]
         val cards = AcademyAreaId.entries.map { id ->
             val area = byId[id]
             AcademyCard(id, area?.progress() ?: AcademyProgress(0, 0), level, available = area != null)

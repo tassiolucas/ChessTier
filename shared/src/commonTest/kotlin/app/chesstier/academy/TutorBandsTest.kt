@@ -63,3 +63,9 @@ class TutorBandChipsTest {
         assertEquals(setOf(1), TutorBands.wonFloors(firstWon))
     }
 }
+
+class TutorBandsSourceTest {
+    @kotlin.test.Test fun bandsAreTheRostersBands() {
+        assertEquals(app.chesstier.journey.Roster.all.map { Triple(it.floor, it.eloMin, it.eloMax) }, TutorBands.all.map { Triple(it.floor, it.minElo, it.maxElo) })
+    }
+}
