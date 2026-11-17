@@ -125,3 +125,20 @@ class FichaTrainableTest {
         }
     }
 }
+
+class RealFichaBandsTest {
+    @Test fun everyRealFichaCoversAtLeastOneTutorBand() {
+        for (f in realBook.fichas) {
+            val span = app.chesstier.academy.TutorBands.eloSpan(f.levelMin..f.levelMax)
+            assertTrue(span.min < span.max, f.id)
+            assertTrue(app.chesstier.academy.TutorBands.floorsOfLevels(f.levelMin..f.levelMax).count() > 0, f.id)
+        }
+    }
+
+    @Test fun theRecommendedFilterOfEachBandFindsRealFichas() {
+        for (band in app.chesstier.academy.TutorBands.all) {
+            val hits = OpeningBrowser.grouped(realBook, "", SideFilter.ALL, band.floor).sumOf { it.fichas.size }
+            assertTrue(hits > 0, "no ficha for floor ${band.floor} (${band.minElo}-${band.maxElo})")
+        }
+    }
+}

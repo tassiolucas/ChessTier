@@ -1,7 +1,12 @@
 package app.chesstier.academy
 
+import app.chesstier.journey.JourneyProgress
+
 /** One floor of the lessons tower: the tutor's Elo band, [minElo] inclusive to [maxElo] exclusive. */
 data class TutorBand(val floor: Int, val minElo: Int, val maxElo: Int)
+
+/** Elo range shown for content: [min] inclusive to [max] exclusive, e.g. a ficha taught at N2..N3 is 1000-2000. */
+data class EloSpan(val min: Int, val max: Int)
 
 /** The 12 tutor bands (curriculum, board 5a). Academy content is tagged by these, not by N1-N4 (#412). */
 object TutorBands {
@@ -25,4 +30,13 @@ object TutorBands {
         val hi = levelElo[levels.last - 1].second
         return forElo(lo).floor..forElo(hi - 1).floor
     }
+
+    /** Elo range covered by legacy content levels 1..4 (N1..N4). */
+    fun eloSpan(levels: IntRange): EloSpan = TODO("eloSpan")
+
+    /** Floors whose tutor the player can already meet (not Locked): the name shows on the chip, otherwise "???". */
+    fun unlockedFloors(journey: JourneyProgress): Set<Int> = TODO("unlockedFloors")
+
+    /** Floors whose tutor was beaten: the insignia shows on the chip. */
+    fun wonFloors(journey: JourneyProgress): Set<Int> = TODO("wonFloors")
 }

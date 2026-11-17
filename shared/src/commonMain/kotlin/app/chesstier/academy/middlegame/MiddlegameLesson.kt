@@ -53,4 +53,7 @@ class MiddlegameLesson(
     val outpost: String? = null,
     /** The real game the position was taken from; required for the pawn-structure lessons. */
     val source: GameSource? = null,
-)
+) {
+    /** Elo range of the lesson: its pawn-structure topic when it has one, else its section. */
+    val eloSpan: app.chesstier.academy.EloSpan get() = TODO("eloSpan")
+}
