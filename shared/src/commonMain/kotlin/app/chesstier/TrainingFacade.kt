@@ -882,7 +882,7 @@ class TrainingFacade(
         runCatching {
             val total = progress.recordConceptUse(hit.concept.id)
             val firstTime = total <= 1
-            if (!ConceptCatalog.isRoutine(hit.concept) || badgeThrottle.allow(insight.ply, firstTime)) {
+            if (badgeThrottle.allow(insight.ply, firstTime)) {
                 (badges as MutableSharedFlow).emit(BadgeEvent(hit.concept.id, insight.to, firstTime = firstTime, ply = insight.ply))
             }
         }.onFailure { logError("Falha ao registrar o selo", it) }
