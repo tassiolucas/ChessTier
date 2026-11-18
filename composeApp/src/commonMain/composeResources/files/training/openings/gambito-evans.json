@@ -112,7 +112,7 @@
         },
         {
           "san": "cxd4",
-          "why": "O peão recaptura e recupera o centro com e4 e d4, atacando o bispo de a5 com tempo.",
+          "why": "recupera o peão e monta o grande centro com e4 e d4.",
           "plan": "Manter o grande centro e preparar Cc3 e Ba3 para atacar o rei preto.",
           "tags": [
             "centro",
