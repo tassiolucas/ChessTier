@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "ataque-de-minoria",
+  "title": "Ataque de minoria",
+  "phase": "middlegame",
+  "eloMin": 1200,
+  "eloMax": 1800,
+  "side": "white",
+  "intro": {
+    "why": "Na estrutura Carlsbad, as Brancas têm dois peões na ala da dama contra três das Pretas. Avançar esses dois peões e trocar em c6 deixa as Pretas com um peão fraco, que as torres brancas na coluna c podem atacar.",
+    "plan": "Leve uma torre para a coluna b, avance b4 e b5 com o apoio do peão de a e troque em c6 para deixar um peão preto fraco."
+  },
+  "lines": [
+    {
+      "id": "torre-b4-a4",
+      "name": "Torre em b1 e avanço dos peões",
+      "startFen": "r1bqrnk1/pp2bppp/2p2n2/3p2B1/3P4/2NBPN2/PPQ2PPP/R4RK1 w - - 8 11",
+      "moves": [
+        {
+          "san": "Rab1",
+          "why": "A torre sai de a1 e vai para b1, atrás do peão de b2. Ali ela protege o peão de b2, e o avanço de b4 passa a ter uma torre atrás dele.",
+          "plan": "Pôr a torre atrás dos peões que vão avançar.",
+          "tags": [
+            "ataque de minoria",
+            "torre",
+            "estrutura"
+          ],
+          "reply": "As Pretas levam o cavalo para g6, para jogar do lado do rei."
+        },
+        {
+          "san": "Ng6"
+        },
+        {
+          "san": "b4",
+          "why": "O peão avança de b2 para b4 e começa o ataque de minoria: dois peões brancos contra três pretos. Ele já prepara b5, que dará às Pretas uma fraqueza em c6.",
+          "plan": "Avançar os peões da ala da dama para criar uma fraqueza.",
+          "tags": [
+            "ataque de minoria",
+            "peões",
+            "ala da dama"
+          ],
+          "reply": "As Pretas jogam o peão para a6, controlando a casa b5."
+        },
+        {
+          "san": "a6"
+        },
+        {
+          "san": "a4",
+          "why": "O peão vai para a4 e apoia o avanço de b4 para b5, o lance que pressiona o peão de c6. Com os dois peões juntos, b5 chega com apoio.",
+          "plan": "Preparar b5 com o apoio dos dois peões.",
+          "tags": [
+            "ataque de minoria",
+            "peões",
+            "espaço"
+          ],
+          "reply": "As Pretas jogam o cavalo para e4, atacando o cavalo de c3 e o bispo de g5."
+        },
+        {
+          "san": "Ne4"
+        }
+      ]
+    },
+    {
+      "id": "recaptura-de-dama",
+      "name": "Recaptura e reagrupamento",
+      "startFen": "r1b1rnk1/pp2qppp/2p5/3p4/3Pn3/2NBPN2/PPQ2PPP/1R3RK1 w - - 0 13",
+      "moves": [
+        {
+          "san": "b4",
+          "why": "O peão avança de b2 para b4, com a torre de b1 atrás. Ali ele controla a5 e c5, casas que as peças pretas usariam, e abre caminho para b5.",
+          "plan": "Começar o avanço da minoria com a torre atrás.",
+          "tags": [
+            "ataque de minoria",
+            "peões",
+            "ala da dama"
+          ],
+          "reply": "As Pretas capturam o cavalo de c3."
+        },
+        {
+          "san": "Nxc3"
+        },
+        {
+          "san": "Qxc3",
+          "why": "A dama recaptura em c3 e fica numa casa ativa, protegendo o peão de b4 e o peão de d4. Em c3 ela também olha para c6, o alvo do ataque de minoria.",
+          "plan": "Recapturar de dama, que sustenta b4 e d4 e vigia c6.",
+          "tags": [
+            "recaptura",
+            "ataque de minoria",
+            "dama"
+          ],
+          "reply": "As Pretas colocam o bispo em g4, atacando o cavalo de f3."
+        },
+        {
+          "san": "Bg4"
+        },
+        {
+          "san": "Nd2",
+          "why": "O cavalo sai de f3 e vai para d2, saindo da mira do bispo de g4. Ali ele protege as duas torres e deixa a dama livre para apoiar o ataque na ala da dama.",
+          "plan": "Tirar o cavalo da mira do bispo e manter o ataque de minoria.",
+          "tags": [
+            "cavalo",
+            "reagrupar",
+            "ataque de minoria"
+          ],
+          "reply": "As Pretas recuam o bispo para d7."
+        },
+        {
+          "san": "Bd7"
+        }
+      ]
+    }
+  ]
+}

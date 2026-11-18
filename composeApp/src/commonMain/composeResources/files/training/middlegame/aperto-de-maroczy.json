@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "aperto-de-maroczy",
+  "title": "Aperto de Maroczy",
+  "phase": "middlegame",
+  "eloMin": 1200,
+  "eloMax": 1800,
+  "side": "white",
+  "intro": {
+    "why": "Com os peões em c4 e e4, as Brancas tiram das Pretas as quebras d5 e b5, e um cavalo em d4 fica difícil de expulsar. Enquanto o aperto durar, as Pretas têm pouco espaço.",
+    "plan": "Mantenha os peões em c4 e e4, deixe uma peça forte em d4 e só troque as peças que ajudam as Pretas a aliviar o aperto."
+  },
+  "lines": [
+    {
+      "id": "roque-e-recaptura-em-d4",
+      "name": "Aperto com os bispos em e2 e e3",
+      "startFen": "r1bq1rk1/pp2ppbp/2np1np1/8/2PNP3/2N1B3/PP2BPPP/R2QK2R w KQ - 0 9",
+      "moves": [
+        {
+          "san": "O-O",
+          "why": "O roque curto põe o rei em segurança e leva a torre para f1. Com o rei guardado, as Brancas mantêm o aperto sem medo de uma abertura repentina do centro.",
+          "plan": "Pôr o rei em segurança e manter o aperto.",
+          "tags": [
+            "roque",
+            "segurança do rei",
+            "aperto de Maroczy"
+          ],
+          "reply": "As Pretas jogam a torre para e8, sem pressa de abrir o jogo."
+        },
+        {
+          "san": "Re8"
+        },
+        {
+          "san": "h3",
+          "why": "O peão vai para h3 e passa a controlar g4. Assim o cavalo de f6 e o bispo de c8 não podem ir a g4 para atacar o bispo de e3 ou o bispo de e2.",
+          "plan": "Evitar que as Pretas aliviem o aperto com peças ativas em g4.",
+          "tags": [
+            "aperto de Maroczy",
+            "prevenção",
+            "peões"
+          ],
+          "reply": "As Pretas trocam em d4: o cavalo de c6 captura o cavalo branco."
+        },
+        {
+          "san": "Nxd4"
+        },
+        {
+          "san": "Bxd4",
+          "why": "O bispo recaptura em d4 e ocupa o lugar do cavalo. Ali ele ataca o cavalo de f6, e o aperto continua: c4 e e4 seguem no lugar.",
+          "plan": "Recapturar mantendo a posição central e o aperto.",
+          "tags": [
+            "recaptura",
+            "aperto de Maroczy",
+            "bispo"
+          ],
+          "reply": "As Pretas jogam o peão para b6, para desenvolver o bispo em b7."
+        },
+        {
+          "san": "b6"
+        }
+      ]
+    },
+    {
+      "id": "bispo-g5-e-dama-d3",
+      "name": "Bispo em g5 e dama em d3",
+      "startFen": "r1bq1rk1/pp2ppbp/2np1np1/8/2PNP3/2N5/PP2BPPP/R1BQ1RK1 w - - 0 9",
+      "moves": [
+        {
+          "san": "Bg5",
+          "why": "O bispo vai de c1 para g5 e ataca o cavalo de f6, a peça que mais ajuda as Pretas a lutar por d5. Tirar esse cavalo reforça o aperto.",
+          "plan": "Atacar a peça que combate a quebra d5 e manter o aperto firme.",
+          "tags": [
+            "aperto de Maroczy",
+            "bispo",
+            "pressão"
+          ],
+          "reply": "As Pretas trocam o cavalo de c6 pelo de d4."
+        },
+        {
+          "san": "Nxd4"
+        },
+        {
+          "san": "Qxd4",
+          "why": "A dama recaptura em d4 e fica no centro do aperto. Ali ela protege o peão de c4 e o peão de e4, os dois peões que travam a quebra preta.",
+          "plan": "Recapturar com a dama, que sustenta c4 e e4.",
+          "tags": [
+            "recaptura",
+            "aperto de Maroczy",
+            "dama"
+          ],
+          "reply": "As Pretas colocam o bispo em e6, atacando o peão de c4."
+        },
+        {
+          "san": "Be6"
+        },
+        {
+          "san": "Qd3",
+          "why": "A dama vai de d4 para d3. Ali ela protege o peão de c4, que está sob pressão do bispo de e6, e também o peão de e4.",
+          "plan": "Manter c4 e e4 protegidos sem soltar o aperto.",
+          "tags": [
+            "aperto de Maroczy",
+            "dama",
+            "defesa"
+          ],
+          "reply": "As Pretas recuam o cavalo para d7, fugindo do ataque do bispo de g5."
+        },
+        {
+          "san": "Nd7"
+        }
+      ]
+    }
+  ]
+}

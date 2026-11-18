@@ -13,7 +13,10 @@ import kotlin.test.assertTrue
 
 class TrainingThemesTest {
     @Test fun middlegameThemesPointToRealLessons() {
-        val ids = listOf("fund-open-file", "fund-outpost")
+        val ids = listOf(
+            "fund-open-file", "fund-outpost", "struct-iqp", "imb-bishop-pair", "imb-space", "struct-hanging",
+            "struct-carlsbad", "struct-french-chain", "struct-maroczy", "calc-candidates", "calc-staged",
+        )
         ids.forEach { id ->
             assertTrue(MiddlegameCatalog.lessons.any { it.id == id }, id)
             assertNotNull(TrainingThemes.packFor(TrainingTrack.MIDDLEGAME, id), id)
@@ -33,7 +36,7 @@ class TrainingThemesTest {
     }
 
     @Test fun aThemeWithoutPackHasNoButtonAndOpeningsAreNotThemes() {
-        assertNull(TrainingThemes.packFor(TrainingTrack.MIDDLEGAME, "calc-staged"))
+        assertNull(TrainingThemes.packFor(TrainingTrack.MIDDLEGAME, "struct-kings-indian"))
         assertNull(TrainingThemes.packFor(TrainingTrack.OPENINGS, "italiana"))
         assertEquals("regra-do-quadrado", TrainingThemes.packFor(TrainingTrack.ENDGAMES, "square"))
     }
