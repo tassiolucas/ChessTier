@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "id": "nimzo-india-rubinstein",
+  "title": "Defesa Nimzo-Índia: variante Rubinstein",
+  "phase": "opening",
+  "eloMin": 1200,
+  "eloMax": 1800,
+  "side": "black",
+  "eco": "E46",
+  "intro": {
+    "why": "A Nimzo-Índia crava o cavalo de c3 para impedir que as Brancas ocupem o centro com e4, e usa a troca no momento certo para deixar os peões brancos dobrados.",
+    "plan": "Controlar e4 com peças, trocar o bispo por cavalo quando as Brancas gastarem um tempo com a3 e atacar os peões fracos da coluna c."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Rubinstein, linha principal",
+      "moves": [
+        {
+          "san": "d4"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo controla e4 e d5 sem se comprometer com peões, e deixa as Pretas flexíveis para escolher a defesa depois.",
+          "plan": "Controlar o centro com peças, não com peões.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "As Brancas costumam ampliar o centro com c4."
+        },
+        {
+          "san": "c4"
+        },
+        {
+          "san": "e6",
+          "why": "O peão abre a diagonal do bispo de f8 e prepara a cravada em b4, sem enfraquecer o centro.",
+          "plan": "Preparar ...Bb4 e o roque curto.",
+          "tags": [
+            "estrutura",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas desenvolvem o cavalo para c3, o lance mais natural."
+        },
+        {
+          "san": "Nc3"
+        },
+        {
+          "san": "Bb4",
+          "why": "A cravada no cavalo de c3 tira da casa e4 o defensor principal das Brancas e impede que elas ocupem o centro com e4.",
+          "plan": "Controlar e4 com peças e pressionar o cavalo cravado.",
+          "tags": [
+            "cravada",
+            "centro",
+            "bispo"
+          ],
+          "reply": "As Brancas jogam e3, a linha Rubinstein, para desenvolver o bispo sem dobrar peões."
+        },
+        {
+          "san": "e3"
+        },
+        {
+          "san": "O-O",
+          "why": "O roque põe o rei em segurança antes que o centro se abra e leva a torre para perto da ação.",
+          "plan": "Rei seguro e torre pronta para a coluna f ou e.",
+          "tags": [
+            "segurança do rei",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas desenvolvem o bispo para d3, apontando para h7."
+        },
+        {
+          "san": "Bd3"
+        },
+        {
+          "san": "d5",
+          "why": "O peão toma espaço no centro e disputa a casa e4, pronto para pressionar c4 e abrir o jogo para as peças pretas.",
+          "plan": "Igualar no centro e abrir linhas para o bispo de c8.",
+          "tags": [
+            "centro",
+            "peões"
+          ],
+          "reply": "As Brancas desenvolvem o cavalo para f3 e protegem o centro."
+        },
+        {
+          "san": "Nf3"
+        },
+        {
+          "san": "c5",
+          "why": "O ataque ao peão de d4 desafia o centro branco pelo flanco e dá espaço para o cavalo de b8 e a dama.",
+          "plan": "Atacar o centro branco antes que ele se firme.",
+          "tags": [
+            "centro",
+            "peões",
+            "ruptura"
+          ],
+          "reply": "As Brancas rocam, deixando o centro tensionado."
+        },
+        {
+          "san": "O-O"
+        },
+        {
+          "san": "Nc6",
+          "why": "O cavalo aumenta a pressão sobre d4 e termina o desenvolvimento do flanco da dama.",
+          "plan": "Pressionar d4 com peças.",
+          "tags": [
+            "desenvolvimento",
+            "pressão"
+          ],
+          "reply": "As Brancas jogam a3 para fazer o bispo decidir."
+        },
+        {
+          "san": "a3"
+        },
+        {
+          "san": "Bxc3",
+          "why": "A troca dá às Brancas o par de bispos, mas força bxc3 e deixa os peões brancos fracos e dobrados na coluna c.",
+          "plan": "Criar alvos na estrutura branca, os peões c dobrados.",
+          "tags": [
+            "troca",
+            "estrutura",
+            "peões fracos"
+          ],
+          "reply": "As Brancas retomam com o peão de b2, dobrando os peões c."
+        },
+        {
+          "san": "bxc3"
+        },
+        {
+          "san": "dxc4",
+          "why": "A captura ganha tempo contra o bispo de d3, que precisa recuar, e abre a diagonal do bispo de c8.",
+          "plan": "Ganhar um tempo e liberar o bispo de c8.",
+          "tags": [
+            "tempo",
+            "centro",
+            "captura"
+          ],
+          "reply": "As Brancas recapturam com o bispo e voltam a ameaçar o centro."
+        },
+        {
+          "san": "Bxc4"
+        },
+        {
+          "san": "Qc7",
+          "why": "A dama pressiona o peão fraco de c3 e prepara ...e5, mantendo o equilíbrio no centro.",
+          "plan": "Atacar os peões dobrados e preparar ...e5.",
+          "tags": [
+            "peões fracos",
+            "dama",
+            "centro"
+          ],
+          "reply": "As Brancas costumam jogar Bd3 ou Ta2 para proteger c3 e manter a iniciativa no centro."
+        }
+      ]
+    }
+  ]
+}
