@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "id": "mate-de-duas-torres",
+  "title": "Duas torres contra rei: a escada",
+  "phase": "endgame",
+  "eloMin": 600,
+  "eloMax": 1400,
+  "side": "white",
+  "intro": {
+    "why": "Com duas torres contra o rei o mate sai pela escada: uma torre dá xeque, a outra fecha a linha seguinte, e o rei preto é empurrado, uma linha por vez, até a borda. As torres ficam longe do rei adversário, em linhas vizinhas, e o seu rei nem precisa ajudar.",
+    "plan": "Dê xeque com uma torre, feche a linha seguinte com a outra e repita até o xeque final na borda."
+  },
+  "lines": [
+    {
+      "id": "escada-na-coluna",
+      "name": "Escada até a coluna a",
+      "startFen": "8/8/8/3k4/8/8/R7/R3K3 w - - 0 1",
+      "moves": [
+        {
+          "san": "Rd1+",
+          "why": "A torre dá xeque pela coluna d. O rei preto tem de sair dela, e a outra torre, em a2, mantém a segunda fileira fechada.",
+          "plan": "Começar a escada: uma torre dá xeque e a outra fecha a linha ao lado.",
+          "tags": [
+            "escada",
+            "xeque",
+            "torre"
+          ],
+          "reply": "O rei preto vai para c4."
+        },
+        {
+          "san": "Kc4"
+        },
+        {
+          "san": "Rc2+",
+          "why": "A torre de a2 vai para c2 e dá xeque pela coluna c, enquanto a torre de d1 mantém a coluna d fechada: o rei preto não volta para a direita.",
+          "plan": "Dar xeque com a torre de trás e deixar a outra cortando a coluna.",
+          "tags": [
+            "escada",
+            "xeque",
+            "corte"
+          ],
+          "reply": "O rei preto vai para b3."
+        },
+        {
+          "san": "Kb3"
+        },
+        {
+          "san": "Rdc1",
+          "why": "A torre de d1 vai para c1, ao lado da torre de c2. As duas fecham a coluna c, e o rei preto, em b3, fica limitado às colunas a e b.",
+          "plan": "Juntar as torres na coluna ao lado do rei preto.",
+          "tags": [
+            "escada",
+            "corte",
+            "torre"
+          ],
+          "reply": "O rei preto vai para a4."
+        },
+        {
+          "san": "Ka4"
+        },
+        {
+          "san": "Rb1",
+          "why": "A torre de c1 vai para b1 e fecha a coluna b. O rei preto, em a4, fica preso na coluna a, e a torre de c2 mantém a segunda fileira fechada.",
+          "plan": "Fechar a coluna ao lado do rei, para empurrá-lo contra a borda.",
+          "tags": [
+            "escada",
+            "borda",
+            "torre"
+          ],
+          "reply": "O rei preto vai para a3."
+        },
+        {
+          "san": "Ka3"
+        }
+      ]
+    },
+    {
+      "id": "escada-na-fileira",
+      "name": "Escada até a oitava fileira",
+      "startFen": "8/8/6k1/8/8/8/1R6/R3K3 w - - 0 1",
+      "moves": [
+        {
+          "san": "Ra5",
+          "why": "A torre sobe de a1 para a5 e fecha a quinta fileira inteira: o rei preto, em g6, fica preso nas fileiras 6, 7 e 8.",
+          "plan": "Prender o rei em poucas fileiras, uma torre por vez.",
+          "tags": [
+            "escada",
+            "corte",
+            "torre"
+          ],
+          "reply": "O rei preto vai para f6."
+        },
+        {
+          "san": "Kf6"
+        },
+        {
+          "san": "Rb6+",
+          "why": "A torre de b2 vai para b6 e dá xeque pela sexta fileira, enquanto a torre de a5 mantém a quinta fechada: o rei preto só pode subir.",
+          "plan": "Dar xeque com a torre de trás e deixar a outra cortando a fileira.",
+          "tags": [
+            "escada",
+            "xeque",
+            "torre"
+          ],
+          "reply": "O rei preto vai para e7."
+        },
+        {
+          "san": "Ke7"
+        },
+        {
+          "san": "Ra7+",
+          "why": "A torre de a5 vai para a7 e dá xeque pela sétima fileira. A torre de b6 mantém a sexta fechada, e o rei preto só pode ir para a oitava.",
+          "plan": "Repetir o passo da escada, uma fileira mais acima.",
+          "tags": [
+            "escada",
+            "xeque",
+            "torre"
+          ],
+          "reply": "O rei preto vai para d8, na borda."
+        },
+        {
+          "san": "Kd8"
+        },
+        {
+          "san": "Rb8#",
+          "why": "A torre dá o xeque final na oitava fileira. O rei preto, em d8, não tem fuga: a sétima fileira está sob a torre de a7, e c8 e e8 estão sob a torre de b8.",
+          "plan": "Dar o xeque final na borda com as duas linhas fechadas.",
+          "tags": [
+            "mate",
+            "borda",
+            "torre"
+          ],
+          "reply": "O jogo termina com o mate."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "id": "posicao-de-lucena",
+  "title": "Posição de Lucena: a ponte",
+  "phase": "endgame",
+  "eloMin": 1200,
+  "eloMax": 2000,
+  "side": "white",
+  "intro": {
+    "why": "Na posição de Lucena o peão está na sétima fileira, o seu rei na casa de promoção e o rei adversário cortado por uma coluna pela sua torre. O caminho é a ponte: leve a torre para a quarta fileira e saia com o rei; a torre vai cobrir os xeques da torre preta.",
+    "plan": "Dê xeque para afastar o rei, ponha a torre na quarta fileira e use-a como ponte contra os xeques."
+  },
+  "lines": [
+    {
+      "id": "ponte-na-coluna-b",
+      "name": "A ponte completa",
+      "startFen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+      "moves": [
+        {
+          "san": "Rd1+",
+          "why": "A torre dá xeque pela coluna d e empurra o rei preto para longe da coluna do peão: de d8 ele só tem e7 e e8.",
+          "plan": "Afastar o rei preto da coluna do peão.",
+          "tags": [
+            "xeque",
+            "corte",
+            "torre"
+          ],
+          "reply": "O rei preto vai para e7."
+        },
+        {
+          "san": "Ke7"
+        },
+        {
+          "san": "Rd4",
+          "why": "A torre vai para a quarta fileira, a ponte: quando o seu rei sair para o lado, ela se põe no caminho dos xeques da torre preta.",
+          "plan": "Montar a ponte na quarta fileira.",
+          "tags": [
+            "ponte",
+            "quarta fileira"
+          ],
+          "reply": "A torre preta vai para a1, para dar xeques de longe."
+        },
+        {
+          "san": "Ra1"
+        },
+        {
+          "san": "Kc7",
+          "why": "O rei branco sai de b8 e vai para c7, deixando b8 livre para o peão promover.",
+          "plan": "Tirar o rei da casa de promoção.",
+          "tags": [
+            "rei ativo",
+            "promoção"
+          ],
+          "reply": "A torre preta dá xeque em c1."
+        },
+        {
+          "san": "Rc1+"
+        },
+        {
+          "san": "Kb6",
+          "why": "O rei sai do xeque e vai para b6, em direção à torre da quarta fileira: a ponte está perto.",
+          "plan": "Subir o rei pela lateral, em direção à ponte.",
+          "tags": [
+            "rei ativo",
+            "ponte"
+          ],
+          "reply": "A torre preta dá xeque em b1."
+        },
+        {
+          "san": "Rb1+"
+        },
+        {
+          "san": "Kc6",
+          "why": "O rei branco vai para c6, fora do xeque da coluna b, e continua perto do peão de b7.",
+          "plan": "Sair do xeque sem se afastar do peão.",
+          "tags": [
+            "rei ativo",
+            "xeque"
+          ],
+          "reply": "A torre preta dá xeque em c1."
+        },
+        {
+          "san": "Rc1+"
+        },
+        {
+          "san": "Kb5",
+          "why": "O rei sobe até b5, fora do xeque de c1. Agora a torre de d4 pode ir para b4 e fechar o xeque que vem pela coluna b.",
+          "plan": "Chegar à quinta fileira, ao lado da ponte.",
+          "tags": [
+            "rei ativo",
+            "ponte"
+          ],
+          "reply": "A torre preta dá xeque em b1."
+        },
+        {
+          "san": "Rb1+"
+        },
+        {
+          "san": "Rb4",
+          "why": "A torre vai para b4 e fecha a coluna b contra o xeque da torre preta. O rei branco, em b5, a sustenta, e o peão promove a seguir.",
+          "plan": "Fechar o xeque com a ponte e promover.",
+          "tags": [
+            "ponte",
+            "torre",
+            "promoção"
+          ],
+          "reply": "A torre preta já não tem xeque que valha: o peão vai promover."
+        }
+      ]
+    },
+    {
+      "id": "ponte-espelhada",
+      "name": "A mesma ponte pelo outro lado",
+      "startFen": "4k1K1/6P1/8/8/8/8/7r/5R2 w - - 0 1",
+      "moves": [
+        {
+          "san": "Re1+",
+          "why": "A torre dá xeque pela coluna e e afasta o rei preto da coluna do peão: de e8 ele só tem d7 e d8.",
+          "plan": "Afastar o rei preto da coluna do peão.",
+          "tags": [
+            "xeque",
+            "corte",
+            "torre"
+          ],
+          "reply": "O rei preto vai para d7."
+        },
+        {
+          "san": "Kd7"
+        },
+        {
+          "san": "Re4",
+          "why": "A torre vai para a quarta fileira, a ponte, e mantém o rei preto cortado pela coluna e. Quando o seu rei sair, ela se põe no caminho dos xeques.",
+          "plan": "Montar a ponte na quarta fileira.",
+          "tags": [
+            "ponte",
+            "quarta fileira"
+          ],
+          "reply": "A torre preta vai para h1, para dar xeques de longe."
+        },
+        {
+          "san": "Rh1"
+        },
+        {
+          "san": "Kf7",
+          "why": "O rei branco sai de g8 e vai para f7, deixando g8 livre para o peão promover.",
+          "plan": "Tirar o rei da casa de promoção.",
+          "tags": [
+            "rei ativo",
+            "promoção"
+          ],
+          "reply": "A torre preta dá xeque em f1."
+        },
+        {
+          "san": "Rf1+"
+        },
+        {
+          "san": "Kg6",
+          "why": "O rei sai do xeque de f1 e vai para g6, ao lado do peão de g7, a caminho da ponte.",
+          "plan": "Sair do xeque e seguir em direção à ponte.",
+          "tags": [
+            "rei ativo",
+            "ponte"
+          ],
+          "reply": "A torre preta dá xeque em g1."
+        }
+      ]
+    }
+  ]
+}

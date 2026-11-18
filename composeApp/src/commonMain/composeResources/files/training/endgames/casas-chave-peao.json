@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "id": "casas-chave-peao",
+  "title": "Casas-chave do peão",
+  "phase": "endgame",
+  "eloMin": 800,
+  "eloMax": 1600,
+  "side": "white",
+  "intro": {
+    "why": "Com rei e peão contra rei, o rei que vai na frente do peão vence se chegar a uma casa-chave: uma casa de onde o rei adversário já não consegue impedir a promoção. Para um peão na quarta fileira, as casas-chave são as três da sexta fileira, na coluna do peão e nas colunas vizinhas.",
+    "plan": "Leve o rei a uma casa-chave, empurre o peão com o rei à frente dele e promova."
+  },
+  "lines": [
+    {
+      "id": "peao-e4",
+      "name": "Peão em e4: a casa f6",
+      "startFen": "8/3k4/8/4K3/4P3/8/8/8 w - - 0 1",
+      "moves": [
+        {
+          "san": "Kf6",
+          "why": "O rei vai para f6, uma das casas-chave do peão de e4 (d6, e6 e f6). Daí em diante o rei preto não consegue mais impedir a promoção.",
+          "plan": "Chegar a uma casa-chave antes de empurrar o peão.",
+          "tags": [
+            "casa-chave",
+            "rei ativo"
+          ],
+          "reply": "O rei preto recua para d8."
+        },
+        {
+          "san": "Kd8"
+        },
+        {
+          "san": "Kf7",
+          "why": "O rei branco avança para f7 e fecha e7 e e8, empurrando o rei preto para o lado da dama.",
+          "plan": "Subir o rei para a sétima fileira, à frente do peão.",
+          "tags": [
+            "rei ativo",
+            "avanço"
+          ],
+          "reply": "O rei preto vai para c7, para se aproximar pela esquerda."
+        },
+        {
+          "san": "Kc7"
+        },
+        {
+          "san": "e5",
+          "why": "O peão avança para e5, com o rei branco à frente dele, em f7. O rei preto não consegue mais chegar à frente do peão.",
+          "plan": "Empurrar o peão com o rei à frente.",
+          "tags": [
+            "peão passado",
+            "avanço"
+          ],
+          "reply": "O rei preto vai para b6, longe do peão."
+        },
+        {
+          "san": "Kb6"
+        },
+        {
+          "san": "e6",
+          "why": "O peão chega a e6, ao lado do rei branco, em f7. Faltam e7 e e8, e o rei preto está longe demais para alcançá-lo.",
+          "plan": "Seguir empurrando o peão até a promoção.",
+          "tags": [
+            "peão passado",
+            "promoção"
+          ],
+          "reply": "O rei preto vai para b5."
+        }
+      ]
+    },
+    {
+      "id": "peao-d4",
+      "name": "Peão em d4: o único lance",
+      "startFen": "8/4k3/8/2K5/3P4/8/8/8 w - - 0 1",
+      "moves": [
+        {
+          "san": "Kc6",
+          "why": "O rei vai para c6, uma das casas-chave do peão de d4 (c6, d6 e e6). É o único lance que mantém a vitória: os outros lances só empatam.",
+          "plan": "Chegar a uma casa-chave antes de empurrar o peão.",
+          "tags": [
+            "casa-chave",
+            "rei ativo"
+          ],
+          "reply": "O rei preto vai para e8."
+        },
+        {
+          "san": "Ke8"
+        },
+        {
+          "san": "Kc7",
+          "why": "O rei branco sobe para c7 e fecha d7 e d8, deixando o rei preto sem a coluna d.",
+          "plan": "Subir o rei, à frente do peão, e tirar a coluna d do adversário.",
+          "tags": [
+            "rei ativo",
+            "avanço"
+          ],
+          "reply": "O rei preto vai para e7."
+        },
+        {
+          "san": "Ke7"
+        },
+        {
+          "san": "d5",
+          "why": "O peão avança para d5. O rei branco, em c7, fecha d6, a casa de que o rei preto precisaria para parar o peão.",
+          "plan": "Empurrar o peão com o rei à frente.",
+          "tags": [
+            "peão passado",
+            "avanço"
+          ],
+          "reply": "O rei preto vai para f6."
+        },
+        {
+          "san": "Kf6"
+        },
+        {
+          "san": "d6",
+          "why": "O peão chega a d6 e fecha e7 ao rei preto, enquanto o rei branco, em c7, vigia d7 e d8.",
+          "plan": "Seguir empurrando o peão até a promoção.",
+          "tags": [
+            "peão passado",
+            "promoção"
+          ],
+          "reply": "O rei preto vai para e5."
+        }
+      ]
+    }
+  ]
+}
