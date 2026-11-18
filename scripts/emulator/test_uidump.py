@@ -32,6 +32,12 @@ class UiDumpTest(unittest.TestCase):
         self.assertEqual(uidump.square_center(rect, "e2"), (607, 1277))
         self.assertEqual(uidump.square_center(rect, "e4"), (607, 1007))
 
+    def test_square_center_black_bottom(self):
+        rect = (0, 400, 1080, 1480)
+        # flipped: a1 is the top-right corner, h8 the bottom-left one
+        self.assertEqual(uidump.square_center(rect, "a1", flip=True), (1012, 467))
+        self.assertEqual(uidump.square_center(rect, "h8", flip=True), (67, 1412))
+
     def test_board_min_frac_rejects_small_squares(self):
         small = XML.replace("[0,400][1080,1480]", "[100,400][400,700]")
         self.assertIsNone(uidump.board_rect(small, 0.6))

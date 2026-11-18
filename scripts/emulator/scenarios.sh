@@ -34,12 +34,29 @@ log_shot() {
   echo "::endgroup::"
 }
 tap() { adb shell input tap "$1" "$2"; }
-# wait_tap <label> [timeout]: waits for a node with the label and taps it.
+texts_hash() { UI texts "$OUT/ui.xml" | md5sum; }
+# tap_confirmed <x> <y>: a busy runner drops taps. After each tap the screen texts must change
+# (polled for up to 3 s); otherwise tap again, up to 3 taps in total. Needs a fresh $OUT/ui.xml of the
+# screen being tapped. CONFIRM=0 sends a single tap (taps that need not change the screen).
+tap_confirmed() {
+  local before i j; before=$(texts_hash)
+  if [ "${CONFIRM:-1}" = 0 ]; then tap "$1" "$2"; return 0; fi
+  for i in 1 2 3; do
+    tap "$1" "$2"
+    for j in 1 2 3; do
+      sleep 1; dump
+      [ "$before" != "$(texts_hash)" ] && return 0
+    done
+    echo "tap $1 $2 lost (attempt $i of 3)"
+  done
+  return 1
+}
+# wait_tap <label> [timeout]: waits for a node with the label and taps it (confirmed).
 wait_tap() {
   local end=$(( $(date +%s) + ${2:-20} )) xy
   while [ "$(date +%s)" -lt "$end" ]; do
     dump
-    if xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "$1"); then tap $xy; return 0; fi
+    if xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "$1"); then tap_confirmed $xy; return; fi
     sleep 1
   done
   return 1
@@ -54,16 +71,6 @@ wait_text() {
   done
   echo "text not on screen: $1"; return 1
 }
-# wait_squares [timeout]: succeeds when the academy exercise exposes its 64 squares.
-wait_squares() {
-  local end=$(( $(date +%s) + ${1:-30} ))
-  while [ "$(date +%s)" -lt "$end" ]; do
-    dump
-    UI squares "$OUT/ui.xml" >/dev/null && return 0
-    sleep 1
-  done
-  echo "academy squares not on screen"; return 1
-}
 # Like wait_tap, but swipes up while the label is not fully on screen (lazy list, button below the fold:
 # the node can be in the tree with bounds outside the screen, where a tap does nothing).
 # scroll_tap <label> [timeout] [gone-label]: with a gone-label, the tap only counts once that text is gone.
@@ -73,8 +80,8 @@ scroll_tap() {
   while [ "$(date +%s)" -lt "$end" ]; do
     dump
     if xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "$1") && [ "${xy#* }" -lt $(( h - 30 )) ]; then
+      [ -n "${3:-}" ] || { tap_confirmed $xy; return; }
       tap $xy; sleep 2
-      [ -n "${3:-}" ] || return 0
       dump; python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "$3" >/dev/null || return 0
       continue
     fi
@@ -109,7 +116,7 @@ choose_board() {
 go_home() {
   local i
   for i in 1 2 3 4 5; do
-    wait_tap "Início" 4 && return 0
+    CONFIRM=0 wait_tap "Início" 4 && return 0
     adb shell input keyevent KEYCODE_BACK; sleep 2
   done
   return 1
@@ -155,15 +162,36 @@ move() { # move <from> <to>
   [ "$before" != "$after" ] || { echo "board unchanged after $1-$2"; return 1; }
   BOARD_RECT=$rect
 }
-# Academy exercise: the 64 squares must be exposed (content-desc) before tapping, and the screen texts must change after.
-academy_move() { # academy_move <from> <to>
-  dump
-  UI squares "$OUT/ui.xml" >/dev/null || { echo "academy squares not on screen"; return 1; }
-  local a b before
-  a=$(UI exact "$OUT/ui.xml" "$1") && b=$(UI exact "$OUT/ui.xml" "$2") || return 1
-  before=$(UI texts "$OUT/ui.xml" | md5sum)
-  tap $a; sleep 1; tap $b; sleep 2; dump
-  [ "$before" != "$(UI texts "$OUT/ui.xml" | md5sum)" ] || { echo "academy screen unchanged after $1-$2"; return 1; }
+# Academy exercise: the board is a Canvas too, and the puzzle is not fixed. The second "Dica" names the
+# piece ("Mova a peça da casa X."); the board is flipped when black is to move, so try both orientations
+# (the right one highlights the piece). Then try destination squares until the screen texts change
+# ("Isso!" or "Esse não": either way the tap-tap move reached the app).
+academy_move_by_hint() {
+  local rect sq i f r flip fl a b t sel before before_t
+  adb exec-out screencap > "$OUT/raw.bin"; rect=$(UI boardpx "$OUT/raw.bin") || { echo "no board on screen"; return 1; }
+  for i in 1 2 3; do
+    wait_tap "Dica" 10 || return 1
+    sq=$(UI texts "$OUT/ui.xml" | grep -oE 'casa [a-h][1-8]' | head -1 | cut -d' ' -f2); [ -n "$sq" ] && break
+  done
+  [ -n "$sq" ] || { echo "hint never named a square"; return 1; }
+  before=$(board_digest $rect) || return 1
+  flip=""
+  for fl in "" flip; do
+    a=$(UI squarepx $rect $sq $fl); tap $a; sleep 1
+    sel=$(board_digest $rect) || return 1
+    [ "$sel" != "$before" ] && { flip=$fl; break; }
+    fl="none"
+  done
+  [ "$fl" != none ] || { echo "piece on $sq could not be selected"; return 1; }
+  echo "board rect: $rect; hint square $sq at $a (flip='${flip}')"
+  dump; before_t=$(texts_hash)
+  for f in a b c d e f g h; do for r in 1 2 3 4 5 6 7 8; do
+    t=$f$r; [ "$t" = "$sq" ] && continue
+    b=$(UI squarepx $rect $t $flip); tap $b; sleep 1; dump
+    if [ "$before_t" != "$(texts_hash)" ]; then echo "move $sq-$t reached the app"; UI texts "$OUT/ui.xml" | grep -E 'Isso|Esse'; return 0; fi
+    [ "$(board_digest $rect)" = "$sel" ] || { tap $a; sleep 1; }
+  done; done
+  echo "no destination square changed the screen"; return 1
 }
 # After the free-play move the engine must answer: only the board region is compared, against the
 # state right after our own move (taken in move()).
@@ -216,8 +244,8 @@ step leave-game 1 go_home
 step academy-tab 1 wait_tap "Academia" 20
 step academy-card 1 wait_tap "Puzzles por tema" 20
 step academy-theme 1 scroll_tap "Garfo" 30
-step academy-exercise 1 wait_squares 90
-step academy-move 1 academy_move e2 e4
+step academy-exercise 1 wait_text "Puzzle 1 de" 90
+step academy-move 1 academy_move_by_hint
 
 touch "$OUT/.stop"; adb shell pkill -2 screenrecord 2>/dev/null; sleep 3
 kill "$LOG" 2>/dev/null; wait "$REC" 2>/dev/null

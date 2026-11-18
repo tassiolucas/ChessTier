@@ -81,11 +81,13 @@ def board_rect(xml, min_frac=0.0):
     return best
 
 
-def square_center(rect, square):
-    """Center of an algebraic square, white at the bottom."""
+def square_center(rect, square, flip=False):
+    """Center of an algebraic square: white at the bottom, or black at the bottom when `flip`."""
     x0, y0, x1, y1 = rect
     size = (x1 - x0) / 8
     col, row = ord(square[0]) - ord("a"), 8 - int(square[1])
+    if flip:
+        col, row = 7 - col, 7 - row
     return (int(x0 + col * size + size / 2), int(y0 + row * size + size / 2))
 
 
@@ -157,7 +159,7 @@ def thumbnail_png(raw, step=3):
 
 if __name__ == "__main__":
     # usage: uidump.py text|exact <xml> <label> | board <xml> [min_frac] | square <xml> <sq>
-    #        | squares <xml> | texts <xml> | boardpx <raw> | squarepx <x0> <y0> <x1> <y1> <sq> | thumb <raw> <png> | digest <raw> <x0> <y0> <x1> <y1>
+    #        | squares <xml> | texts <xml> | boardpx <raw> | squarepx <x0> <y0> <x1> <y1> <sq> [flip] | thumb <raw> <png> | digest <raw> <x0> <y0> <x1> <y1>
     cmd = sys.argv[1]
     if cmd == "boardpx":
         rect = find_board_pixels(open(sys.argv[2], "rb").read())
@@ -166,7 +168,7 @@ if __name__ == "__main__":
         print(*rect)
         sys.exit(0)
     if cmd == "squarepx":  # squarepx <x0> <y0> <x1> <y1> <square>
-        print(*square_center(tuple(int(v) for v in sys.argv[2:6]), sys.argv[6]))
+        print(*square_center(tuple(int(v) for v in sys.argv[2:6]), sys.argv[6], flip=len(sys.argv) > 7 and sys.argv[7] == "flip"))
         sys.exit(0)
     if cmd == "thumb":
         open(sys.argv[3], "wb").write(thumbnail_png(open(sys.argv[2], "rb").read()))
