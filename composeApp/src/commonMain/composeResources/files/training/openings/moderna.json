@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "moderna",
+  "title": "Defesa Moderna",
+  "phase": "opening",
+  "eloMin": 1400,
+  "eloMax": 1799,
+  "side": "black",
+  "eco": "B06",
+  "intro": {
+    "why": "Parecida com a Pirc, mas ainda mais flexível: o cavalo de g8 pode ir para vários lugares e a estrutura só é escolhida depois de ver o que as Brancas fazem.",
+    "plan": "Aproveitar o bispo de g7 e atacar o centro com ...c5 ou ...e5, escolhendo a estrutura conforme o plano branco."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Defesa Moderna",
+      "moves": [
+        {
+          "san": "e4"
+        },
+        {
+          "san": "g6",
+          "why": "O peão prepara o fianchetto e mantém o cavalo de g8 livre para ir a f6, e7 ou h6, conforme as Brancas joguem.",
+          "plan": "Fianchetto do bispo e flexibilidade para escolher a estrutura depois.",
+          "tags": [
+            "fianchetto",
+            "flexibilidade"
+          ],
+          "reply": "A resposta usual das Brancas é d4."
+        },
+        {
+          "san": "d4"
+        },
+        {
+          "san": "Bg7",
+          "why": "O bispo ocupa a longa diagonal, pressiona d4 e prepara o roque curto.",
+          "plan": "Pressionar o centro branco de longe e roquear.",
+          "tags": [
+            "fianchetto",
+            "pressão"
+          ],
+          "reply": "As Brancas em geral jogam Cc3."
+        },
+        {
+          "san": "Nc3"
+        },
+        {
+          "san": "d6",
+          "why": "O peão controla e5 e c5, abre a diagonal do bispo de c8 e mantém o jogo flexível.",
+          "plan": "Esperar a decisão das Brancas e atacar o centro com ...c5 ou ...e5.",
+          "tags": [
+            "centro",
+            "flexibilidade"
+          ]
+        }
+      ]
+    }
+  ]
+}

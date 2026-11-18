@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "inglesa",
+  "title": "Abertura Inglesa",
+  "phase": "opening",
+  "eloMin": 1400,
+  "eloMax": 1799,
+  "side": "white",
+  "eco": "A29",
+  "intro": {
+    "why": "Controla d5 pelo flanco. É como uma Siciliana invertida, com um tempo a mais para as Brancas.",
+    "plan": "Fianchetto com g3 e Bg2 e jogar na ala da dama, ou montar d3 e e4 (esquema Botvinnik)."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Abertura Inglesa",
+      "moves": [
+        {
+          "san": "c4",
+          "why": "O peão controla d5 pelo flanco e ocupa espaço na ala da dama, sem se comprometer com um plano central.",
+          "plan": "Controlar d5 e escolher o esquema de desenvolvimento depois.",
+          "tags": [
+            "flanco",
+            "espaço"
+          ],
+          "reply": "As Pretas costumam ocupar o centro com e5."
+        },
+        {
+          "san": "e5"
+        },
+        {
+          "san": "Nc3",
+          "why": "O cavalo desenvolve e reforça o controle de d5, preparando e4 ou g3.",
+          "plan": "Desenvolver com tempo e reforçar o controle do centro.",
+          "tags": [
+            "desenvolvimento",
+            "controle de casas"
+          ],
+          "reply": "A resposta usual das Pretas é Cf6."
+        },
+        {
+          "san": "Nf6"
+        },
+        {
+          "san": "Nf3",
+          "why": "O cavalo desenvolve, ataca o peão de e5 e prepara o roque curto.",
+          "plan": "Desenvolver as peças menores e roquear.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "As Pretas em geral jogam Cc6."
+        },
+        {
+          "san": "Nc6"
+        },
+        {
+          "san": "g3",
+          "why": "O peão prepara o fianchetto: o bispo de g2 mirará o centro e a ala da dama.",
+          "plan": "Fianchetto do bispo e jogo na ala da dama.",
+          "tags": [
+            "fianchetto",
+            "preparação"
+          ],
+          "reply": "O lance seguinte das Pretas costuma ser d5."
+        },
+        {
+          "san": "d5"
+        },
+        {
+          "san": "cxd5",
+          "why": "O peão captura o peão de d5, que desafiava o controle branco da casa, e abre a coluna c, que as peças pesadas poderão usar.",
+          "plan": "Aproveitar a coluna c e a diagonal do bispo de g2.",
+          "tags": [
+            "captura",
+            "coluna aberta"
+          ],
+          "reply": "As Pretas costumam responder com Cxd5."
+        },
+        {
+          "san": "Nxd5"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "catala",
+  "title": "Abertura Catalã",
+  "phase": "opening",
+  "eloMin": 1400,
+  "eloMax": 2199,
+  "side": "white",
+  "eco": "E06",
+  "intro": {
+    "why": "O bispo em g2 pressiona d5 e a ala da dama. As Brancas aceitam sacrificar o peão de c4 em troca de uma pressão de longo prazo.",
+    "plan": "Recuperar o peão de c4 e jogar na ala da dama, mantendo a pressão com Dc2 e Cc3."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Abertura Catalã",
+      "moves": [
+        {
+          "san": "d4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de c1 e para a dama.",
+          "plan": "Ocupar o centro e preparar um fianchetto.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam desenvolver o cavalo com Cf6."
+        },
+        {
+          "san": "Nf6"
+        },
+        {
+          "san": "c4",
+          "why": "O peão controla d5 e ocupa espaço na ala da dama, em apoio ao centro.",
+          "plan": "Disputar d5 e preparar o fianchetto do bispo de f1.",
+          "tags": [
+            "centro",
+            "espaço"
+          ],
+          "reply": "A resposta usual das Pretas é e6."
+        },
+        {
+          "san": "e6"
+        },
+        {
+          "san": "g3",
+          "why": "O peão prepara o fianchetto: o bispo de g2 pressionará d5 e a ala da dama preta pela longa diagonal.",
+          "plan": "Colocar o bispo na longa diagonal e jogar na ala da dama.",
+          "tags": [
+            "fianchetto",
+            "preparação"
+          ],
+          "reply": "As Pretas em geral jogam d5."
+        },
+        {
+          "san": "d5"
+        },
+        {
+          "san": "Bg2",
+          "why": "O bispo pressiona o peão de d5 e a ala da dama preta pela longa diagonal. Se as Pretas capturarem em c4, ele ajuda a recuperar o peão.",
+          "plan": "Pressionar d5 e a ala da dama com o bispo.",
+          "tags": [
+            "fianchetto",
+            "pressão"
+          ],
+          "reply": "O lance seguinte das Pretas costuma ser Be7."
+        },
+        {
+          "san": "Be7"
+        },
+        {
+          "san": "Nf3",
+          "why": "O cavalo desenvolve, protege d4 e prepara o roque curto.",
+          "plan": "Completar o desenvolvimento e roquear.",
+          "tags": [
+            "desenvolvimento",
+            "roque"
+          ],
+          "reply": "As Pretas costumam responder com O-O."
+        },
+        {
+          "san": "O-O"
+        }
+      ]
+    }
+  ]
+}

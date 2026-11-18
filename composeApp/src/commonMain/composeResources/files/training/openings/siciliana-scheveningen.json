@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "id": "siciliana-scheveningen",
+  "title": "Siciliana, Variante Scheveningen",
+  "phase": "opening",
+  "eloMin": 1400,
+  "eloMax": 1799,
+  "side": "black",
+  "eco": "B80",
+  "intro": {
+    "why": "Monta o \"pequeno centro\" com d6 e e6, uma estrutura sólida que deixa as Pretas esperarem o ataque branco para contra-atacar depois.",
+    "plan": "Segurar o centro com ...Cc6, ...a6 e ...Dc7, aguentar a fase de ataque e romper com ...d5 na hora certa."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Siciliana, Variante Scheveningen",
+      "moves": [
+        {
+          "san": "e4"
+        },
+        {
+          "san": "c5",
+          "why": "O peão ataca o centro branco pelo flanco, sem copiar o lance das Brancas. É a forma mais combativa de lutar pelo controle de d4.",
+          "plan": "Disputar d4 e criar uma posição assimétrica, em que as Pretas jogam para ganhar.",
+          "tags": [
+            "centro",
+            "assimetria"
+          ],
+          "reply": "A resposta usual das Brancas é Cf3."
+        },
+        {
+          "san": "Nf3"
+        },
+        {
+          "san": "e6",
+          "why": "O peão abre a diagonal do bispo de f8 e prepara o \"pequeno centro\" com d6, uma estrutura muito sólida.",
+          "plan": "Montar a estrutura e6 e d6 e esperar o ataque branco para contra-atacar.",
+          "tags": [
+            "estrutura",
+            "solidez"
+          ],
+          "reply": "As Brancas em geral jogam d4."
+        },
+        {
+          "san": "d4"
+        },
+        {
+          "san": "cxd4",
+          "why": "O peão captura em d4 e troca o peão do flanco por um peão central, abrindo a coluna c para as Pretas.",
+          "plan": "Trocar o peão de c pelo peão central e usar a coluna c semiaberta.",
+          "tags": [
+            "troca",
+            "centro"
+          ],
+          "reply": "O lance seguinte das Brancas costuma ser Cxd4."
+        },
+        {
+          "san": "Nxd4"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo desenvolve com tempo e ataca o peão de e4, obrigando as Brancas a defendê-lo.",
+          "plan": "Desenvolver as peças menores atacando o centro branco.",
+          "tags": [
+            "desenvolvimento",
+            "pressão"
+          ],
+          "reply": "As Brancas costumam responder com Cc3."
+        },
+        {
+          "san": "Nc3"
+        },
+        {
+          "san": "d6",
+          "why": "O peão completa o \"pequeno centro\": controla e5 e abre a diagonal do bispo de c8.",
+          "plan": "Esperar o ataque branco com a estrutura sólida e contra-atacar depois.",
+          "tags": [
+            "estrutura",
+            "solidez"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ataque-keres",
+      "name": "Ataque Keres",
+      "moves": [
+        {
+          "san": "e4"
+        },
+        {
+          "san": "c5",
+          "why": "O peão ataca o centro branco pelo flanco, sem copiar o lance das Brancas. É a forma mais combativa de lutar pelo controle de d4.",
+          "plan": "Disputar d4 e criar uma posição assimétrica, em que as Pretas jogam para ganhar.",
+          "tags": [
+            "centro",
+            "assimetria"
+          ],
+          "reply": "A resposta usual das Brancas é Cf3."
+        },
+        {
+          "san": "Nf3"
+        },
+        {
+          "san": "d6",
+          "why": "O peão controla e5, impede o avanço e5 contra o futuro cavalo de f6 e abre a diagonal do bispo de c8.",
+          "plan": "Preparar ...Cf6 sem medo de e5 e montar um centro sólido.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas em geral jogam d4."
+        },
+        {
+          "san": "d4"
+        },
+        {
+          "san": "cxd4",
+          "why": "O peão captura em d4 e troca o peão do flanco por um peão central, abrindo a coluna c para as Pretas.",
+          "plan": "Trocar o peão de c pelo peão central e usar a coluna c semiaberta.",
+          "tags": [
+            "troca",
+            "centro"
+          ],
+          "reply": "O lance seguinte das Brancas costuma ser Cxd4."
+        },
+        {
+          "san": "Nxd4"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo desenvolve com tempo e ataca o peão de e4, obrigando as Brancas a defendê-lo.",
+          "plan": "Desenvolver as peças menores atacando o centro branco.",
+          "tags": [
+            "desenvolvimento",
+            "pressão"
+          ],
+          "reply": "As Brancas costumam responder com Cc3."
+        },
+        {
+          "san": "Nc3"
+        },
+        {
+          "san": "e6",
+          "why": "O peão completa a estrutura de Scheveningen, controla d5 e abre o bispo de f8.",
+          "plan": "Montar o pequeno centro e responder ao avanço dos peões brancos.",
+          "tags": [
+            "estrutura",
+            "solidez"
+          ],
+          "reply": "A resposta usual das Brancas é g4."
+        },
+        {
+          "san": "g4"
+        },
+        {
+          "san": "h6",
+          "why": "O peão controla g5, impedindo g5 contra o cavalo de f6. É a resposta típica ao avanço de g4.",
+          "plan": "Impedir o avanço de g5 e manter o cavalo de f6.",
+          "tags": [
+            "prevenção",
+            "defesa"
+          ],
+          "reply": "As Brancas em geral jogam h4."
+        },
+        {
+          "san": "h4"
+        },
+        {
+          "san": "Nc6",
+          "why": "O cavalo desenvolve e ataca o cavalo de d4, contestando o centro enquanto as Brancas avançam os peões do lado do rei.",
+          "plan": "Pressionar d4 e deixar os peões brancos avançados como alvos.",
+          "tags": [
+            "desenvolvimento",
+            "pressão"
+          ],
+          "reply": "O lance seguinte das Brancas costuma ser Tg1."
+        },
+        {
+          "san": "Rg1"
+        },
+        {
+          "san": "h5",
+          "why": "O peão ataca o peão de g4 e trava a expansão dos peões brancos no lado do rei.",
+          "plan": "Atacar a ponta da cadeia avançada e abrir caminho para as peças pretas.",
+          "tags": [
+            "ataque",
+            "contra-ataque"
+          ]
+        }
+      ]
+    }
+  ]
+}

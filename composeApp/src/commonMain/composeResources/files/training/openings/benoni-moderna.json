@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "benoni-moderna",
+  "title": "Defesa Benoni Moderna",
+  "phase": "opening",
+  "eloMin": 1400,
+  "eloMax": 2199,
+  "side": "black",
+  "eco": "A60",
+  "intro": {
+    "why": "Posição desequilibrada: as Pretas ficam com maioria de peões na ala da dama e o bispo de g7; as Brancas, com o centro.",
+    "plan": "Atacar na ala da dama com ...b5 e as colunas semiabertas, usar o bispo de g7 e levar o cavalo a d7 e a torre a e8."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Defesa Benoni Moderna",
+      "moves": [
+        {
+          "san": "d4"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo desenvolve e controla e4 e d5, sem comprometer nenhum peão no centro.",
+          "plan": "Desenvolver e deixar a estrutura em aberto.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "A resposta usual das Brancas é c4."
+        },
+        {
+          "san": "c4"
+        },
+        {
+          "san": "c5",
+          "why": "O peão ataca o peão de d4 e desafia o centro pelo flanco da dama.",
+          "plan": "Pressionar d4 e criar uma posição desequilibrada.",
+          "tags": [
+            "centro",
+            "ataque"
+          ],
+          "reply": "As Brancas em geral jogam d5."
+        },
+        {
+          "san": "d5"
+        },
+        {
+          "san": "e6",
+          "why": "O peão ataca o peão de d5 e quer abri-lo com a captura em d5, dando às Pretas maioria de peões na ala da dama e a coluna e semiaberta.",
+          "plan": "Abrir a coluna e e criar uma maioria na ala da dama.",
+          "tags": [
+            "centro",
+            "estrutura de peões"
+          ],
+          "reply": "O lance seguinte das Brancas costuma ser Cc3."
+        },
+        {
+          "san": "Nc3"
+        },
+        {
+          "san": "exd5",
+          "why": "O peão captura em d5. Depois de cxd5, as Brancas ficam com o centro, e as Pretas com a maioria na ala da dama.",
+          "plan": "Trocar os peões centrais e jogar com a maioria na ala da dama.",
+          "tags": [
+            "troca",
+            "estrutura de peões"
+          ],
+          "reply": "As Brancas costumam responder com cxd5."
+        },
+        {
+          "san": "cxd5"
+        },
+        {
+          "san": "d6",
+          "why": "O peão controla e5 e c5, abre a diagonal do bispo de c8 e prepara o fianchetto do bispo.",
+          "plan": "Desenvolver o bispo em g7 depois de g6 e preparar ...b5.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ]
+        }
+      ]
+    }
+  ]
+}

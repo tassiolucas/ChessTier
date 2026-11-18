@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "gambito-benko",
+  "title": "Gambito Benko",
+  "phase": "opening",
+  "eloMin": 1400,
+  "eloMax": 1799,
+  "side": "black",
+  "eco": "A57",
+  "intro": {
+    "why": "As Pretas dão um peão em troca de colunas abertas e pressão duradoura na ala da dama.",
+    "plan": "Pressionar com as torres nas colunas a e b e com o bispo de g7, e recuperar o peão no final."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Gambito Benko",
+      "moves": [
+        {
+          "san": "d4"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo desenvolve e controla e4 e d5, sem comprometer nenhum peão no centro.",
+          "plan": "Desenvolver e deixar a estrutura em aberto.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "A resposta usual das Brancas é c4."
+        },
+        {
+          "san": "c4"
+        },
+        {
+          "san": "c5",
+          "why": "O peão ataca o peão de d4 e desafia o centro pelo flanco.",
+          "plan": "Preparar o gambito, atacando d4 e ganhando espaço.",
+          "tags": [
+            "centro",
+            "ataque"
+          ],
+          "reply": "As Brancas em geral jogam d5."
+        },
+        {
+          "san": "d5"
+        },
+        {
+          "san": "b5",
+          "why": "O peão ataca o peão de c4 e oferece um gambito: se for capturado, as Pretas ganham colunas abertas para as torres.",
+          "plan": "Entregar um peão em troca de pressão na ala da dama.",
+          "tags": [
+            "gambito",
+            "iniciativa"
+          ],
+          "reply": "O lance seguinte das Brancas costuma ser cxb5."
+        },
+        {
+          "san": "cxb5"
+        },
+        {
+          "san": "a6",
+          "why": "O peão ataca o peão de b5 e prepara a coluna a para a torre, que só se abre quando o peão de a6 capturar ou for capturado. Ao recuperar o peão, as Pretas ficam com pressão nas colunas a e b.",
+          "plan": "Abrir colunas contra a ala da dama e recuperar o peão com juros.",
+          "tags": [
+            "gambito",
+            "coluna aberta"
+          ]
+        }
+      ]
+    }
+  ]
+}

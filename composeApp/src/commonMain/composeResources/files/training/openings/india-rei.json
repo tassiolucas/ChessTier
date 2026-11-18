@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "id": "india-rei",
+  "title": "Defesa Índia do Rei",
+  "phase": "opening",
+  "eloMin": 1400,
+  "eloMax": 2199,
+  "side": "black",
+  "eco": "E92",
+  "intro": {
+    "why": "As Pretas aceitam um centro branco grande e depois o atacam com ...e5 ou ...c5. O resultado é uma luta tática, com ataques em alas opostas.",
+    "plan": "Atacar no lado do rei com ...Ce8, ...f5, ...f4 e ...g5, e responder a d5 com ...Ca6 e ...c6 ou ...Cbd7."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Defesa Índia do Rei",
+      "moves": [
+        {
+          "san": "d4"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo desenvolve e controla e4 e d5, sem comprometer nenhum peão no centro.",
+          "plan": "Desenvolver e deixar a estrutura em aberto.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "A resposta usual das Brancas é c4."
+        },
+        {
+          "san": "c4"
+        },
+        {
+          "san": "g6",
+          "why": "O peão prepara o fianchetto: o bispo de g7 pressionará o centro branco de longe.",
+          "plan": "Preparar o bispo de g7 e o roque curto.",
+          "tags": [
+            "fianchetto",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas em geral jogam Cc3."
+        },
+        {
+          "san": "Nc3"
+        },
+        {
+          "san": "Bg7",
+          "why": "O bispo ocupa a longa diagonal e prepara o roque curto, onde o rei fica protegido atrás do fianchetto.",
+          "plan": "Desenvolver o bispo e roquear.",
+          "tags": [
+            "fianchetto",
+            "desenvolvimento"
+          ],
+          "reply": "O lance seguinte das Brancas costuma ser e4."
+        },
+        {
+          "san": "e4"
+        },
+        {
+          "san": "d6",
+          "why": "O peão controla e5 e c5, abre a diagonal do bispo de c8 e prepara ...e5, o plano clássico contra o centro branco.",
+          "plan": "Preparar ...e5 e atacar o centro das Brancas.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas costumam responder com Cf3."
+        },
+        {
+          "san": "Nf3"
+        },
+        {
+          "san": "O-O",
+          "why": "O roque tira o rei do centro e o abriga atrás do bispo de g7, antes do contra-ataque central.",
+          "plan": "Pôr o rei em segurança e romper no centro.",
+          "tags": [
+            "roque",
+            "segurança"
+          ],
+          "reply": "A resposta usual das Brancas é Be2."
+        },
+        {
+          "san": "Be2"
+        },
+        {
+          "san": "e5",
+          "why": "O peão ataca o peão de d4 e disputa o espaço central. As Brancas precisam escolher entre fechar o centro com d5 ou trocar.",
+          "plan": "Desafiar o centro e jogar no lado do rei depois de d5.",
+          "tags": [
+            "centro",
+            "ataque"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "samisch",
+      "name": "Variante Sämisch",
+      "moves": [
+        {
+          "san": "d4"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo desenvolve e controla e4 e d5, sem comprometer nenhum peão no centro.",
+          "plan": "Desenvolver e deixar a estrutura em aberto.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "A resposta usual das Brancas é c4."
+        },
+        {
+          "san": "c4"
+        },
+        {
+          "san": "g6",
+          "why": "O peão prepara o fianchetto: o bispo de g7 pressionará o centro branco de longe.",
+          "plan": "Preparar o bispo de g7 e o roque curto.",
+          "tags": [
+            "fianchetto",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas em geral jogam Cc3."
+        },
+        {
+          "san": "Nc3"
+        },
+        {
+          "san": "Bg7",
+          "why": "O bispo ocupa a longa diagonal e prepara o roque curto, onde o rei fica protegido atrás do fianchetto.",
+          "plan": "Desenvolver o bispo e roquear.",
+          "tags": [
+            "fianchetto",
+            "desenvolvimento"
+          ],
+          "reply": "O lance seguinte das Brancas costuma ser e4."
+        },
+        {
+          "san": "e4"
+        },
+        {
+          "san": "d6",
+          "why": "O peão controla e5 e c5, abre a diagonal do bispo de c8 e prepara ...e5, o plano clássico contra o centro branco.",
+          "plan": "Preparar ...e5 e atacar o centro das Brancas.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas costumam responder com f3."
+        },
+        {
+          "san": "f3"
+        },
+        {
+          "san": "O-O",
+          "why": "O roque tira o rei do centro antes de as Brancas armarem o ataque com Dd2, roque longo e avanço de g e h.",
+          "plan": "Pôr o rei em segurança e preparar a resposta central.",
+          "tags": [
+            "roque",
+            "segurança"
+          ],
+          "reply": "A resposta usual das Brancas é Be3."
+        },
+        {
+          "san": "Be3"
+        },
+        {
+          "san": "e5",
+          "why": "O peão ataca o peão de d4 e obriga as Brancas a decidir sobre o centro. Se avançarem com d5, as Pretas atacam no lado do rei.",
+          "plan": "Atacar d4 e jogar pelo ataque no lado do rei.",
+          "tags": [
+            "centro",
+            "ataque"
+          ],
+          "reply": "As Brancas em geral jogam d5."
+        },
+        {
+          "san": "d5"
+        },
+        {
+          "san": "Nh5",
+          "why": "O cavalo vai à borda para abrir caminho ao avanço ...f5 e vigiar f4.",
+          "plan": "Preparar ...f5 e atacar o centro branco pelo flanco.",
+          "tags": [
+            "contra-ataque",
+            "preparação"
+          ]
+        }
+      ]
+    }
+  ]
+}
