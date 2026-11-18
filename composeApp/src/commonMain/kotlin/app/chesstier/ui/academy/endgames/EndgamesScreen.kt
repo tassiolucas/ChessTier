@@ -45,7 +45,7 @@ import app.chesstier.ui.hairline
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-private fun groupTitle(group: EndgameGroup): StringResource = when (group) {
+internal fun groupTitle(group: EndgameGroup): StringResource = when (group) {
     EndgameGroup.BASIC_MATES -> Res.string.academy_endgames_group_basic_mates
     EndgameGroup.PAWNS -> Res.string.academy_endgames_group_pawns
     EndgameGroup.ROOK -> Res.string.academy_endgames_group_rook
