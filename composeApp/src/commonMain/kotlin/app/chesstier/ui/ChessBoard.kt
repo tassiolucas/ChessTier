@@ -118,6 +118,8 @@ fun ChessBoardView(
     val theme = style.board
     val pieceSet = style.pieces
     val accent = ChessTier.colors.accent
+    val feedbackGood = ChessTier.colors.good
+    val feedbackBad = ChessTier.colors.bad
     val textMeasurer = rememberTextMeasurer()
     val scope = rememberCoroutineScope()
 
@@ -468,8 +470,11 @@ fun ChessBoardView(
                         app.chesstier.coach.director.ArrowStyle.IDEA -> IDEA_ARROW
                         app.chesstier.coach.director.ArrowStyle.PLAYED -> PLAYED_ARROW
                         app.chesstier.coach.director.ArrowStyle.BEST -> BEST_ARROW
+                        app.chesstier.coach.director.ArrowStyle.LINE_RIGHT -> feedbackGood
+                        app.chesstier.coach.director.ArrowStyle.LINE_WRONG -> feedbackBad
                     }
-                    arrow(a, tip, cell, color.copy(alpha = color.alpha * p))
+                    val line = ar.style == app.chesstier.coach.director.ArrowStyle.LINE_RIGHT || ar.style == app.chesstier.coach.director.ArrowStyle.LINE_WRONG
+                    arrow(a, tip, cell, color.copy(alpha = color.alpha * p), if (line) TRAINING_ARROW_WIDTH else ARROW_WIDTH)
                 }
             }
 
@@ -581,11 +586,14 @@ private val IDEA_ARROW = Color(0x996B5B45)
 private val PLAYED_ARROW = Color(0xD9D98E1F)
 private val BEST_ARROW = Color(0xD92E8B57)
 
-private fun DrawScope.arrow(a: Offset, b: Offset, cell: Float, color: Color) {
+private const val ARROW_WIDTH = 0.13f
+private const val TRAINING_ARROW_WIDTH = 0.19f
+
+private fun DrawScope.arrow(a: Offset, b: Offset, cell: Float, color: Color, width: Float = ARROW_WIDTH) {
     val angle = atan2(b.y - a.y, b.x - a.x)
     val head = cell * 0.32f
     val shaftEnd = Offset(b.x - cos(angle) * head * 0.8f, b.y - sin(angle) * head * 0.8f)
-    drawLine(color, a, shaftEnd, strokeWidth = cell * 0.13f, cap = StrokeCap.Round)
+    drawLine(color, a, shaftEnd, strokeWidth = cell * width, cap = StrokeCap.Round)
     val left = Offset(b.x - cos(angle - 0.5f) * head, b.y - sin(angle - 0.5f) * head)
     val right = Offset(b.x - cos(angle + 0.5f) * head, b.y - sin(angle + 0.5f) * head)
     drawPath(Path().apply { moveTo(b.x, b.y); lineTo(left.x, left.y); lineTo(right.x, right.y); close() }, color)
