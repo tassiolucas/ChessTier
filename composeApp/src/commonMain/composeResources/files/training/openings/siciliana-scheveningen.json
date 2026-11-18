@@ -73,7 +73,7 @@
         },
         {
           "san": "d6",
-          "why": "O peão completa o \"pequeno centro\": controla e5, protege o peão de e6 e abre a diagonal do bispo de c8.",
+          "why": "O peão completa o \"pequeno centro\": controla e5 e abre a diagonal do bispo de c8.",
           "plan": "Esperar o ataque branco com a estrutura sólida e contra-atacar depois.",
           "tags": [
             "estrutura",
