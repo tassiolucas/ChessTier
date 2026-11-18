@@ -37,6 +37,8 @@ object PackClaimCheck {
     private val VERB = Regex("""(?<!\p{L})(ataca|atacando|controla|controlando|protege|protegendo|defende|defendendo)(?!\p{L})""", OPT)
     /** A clause opened by "se"/"caso"/"quando" speaks about a hypothetical future position. */
     private val CONDITIONAL = Regex("""(?:^|[,:]\s*)(?:se|caso|quando)\s""", OPT)
+    /** "…uma casa que também protege…", "…a peça que mais ataca…": the subject is whatever "que" refers to, not a piece we can pin down. */
+    private val RELATIVE = Regex("""(?<!\p{L})(?:que|peça)\s+(?:(?:mais|também|já|ainda|sempre|só|apenas)\s+)?$""", OPT)
     private val NEGATION = Regex("""(não|nem|sem|nunca)\s+(\p{L}+\s+)?$""", OPT)
     private val SUBJECT = Regex("""(?<!\p{L})(?:o|a|um|uma)\s+($NOUN)(?:\s+(?:branc[oa]|pret[oa]))?(?:\s+de\s+($SQ)(?![a-h0-9]))?""", OPT)
     private val ADVERB = Regex("""\s*(?:também|agora|já|então|ainda|sempre)?\s*""", OPT)
@@ -136,7 +138,7 @@ object PackClaimCheck {
         }.toList()
         return verbs.mapNotNull { v ->
             val before = sentence.substring(0, v.range.first)
-            if (NEGATION.containsMatchIn(before) || CONDITIONAL.containsMatchIn(before)) return@mapNotNull null
+            if (NEGATION.containsMatchIn(before) || CONDITIONAL.containsMatchIn(before) || RELATIVE.containsMatchIn(before)) return@mapNotNull null
             val subj = subjects.lastOrNull { it.range.last < v.range.first }
             val rest = sentence.substring(v.range.last + 1)
             val verb = when { v.value.startsWith("at", true) -> "attack"; v.value.startsWith("con", true) -> "control"; else -> "defend" }

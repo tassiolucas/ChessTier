@@ -145,3 +145,10 @@ class PackClaimCheckSideTest {
         assertEquals(1, found(mv("a4"), mv("a5"), mv("Ra3", why = "A torre ataca a4."), mv("Nc6")).size)
     }
 }
+
+class PackClaimCheckRelativeTest {
+    @Test fun aRelativeClauseIsAboutWhatQueRefersTo() = assertEquals(
+        emptyList(),
+        PackClaimCheck.problems(pack(mv("e4", why = "O peão ocupa o centro, uma casa que também protege a7 e a peça que mais ataca h8.")), "t.json"),
+    )
+}
