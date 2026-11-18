@@ -1,0 +1,118 @@
+package app.chesstier.academy.training
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
+import app.chesstier.academy.openings.Ficha
+import app.chesstier.academy.openings.FichaSide
+import app.chesstier.academy.openings.Grade
+import app.chesstier.academy.openings.ReviewBook
+import app.chesstier.journey.EloChange
+import app.chesstier.platform.currentTimeMillis
+import app.chesstier.resources.*
+import app.chesstier.training.pack.TrainingPack
+import app.chesstier.training.pack.TrainingPackCheck
+import app.chesstier.training.pack.TrainingPackReader
+import app.chesstier.training.session.TrainingFlow
+import app.chesstier.training.session.TrainingHeading
+import app.chesstier.training.session.TrainingSession
+import app.chesstier.training.session.TrainingStage
+import app.chesstier.training.session.TrainingView
+import app.chesstier.ui.BoardInteraction
+import app.chesstier.ui.ChessTier
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.stringResource
+
+private const val DAY_MS = 86_400_000L
+
+/** Pack of the training track bundled with the app (offline); null when there is none for [id] or it is not trainable. */
+@OptIn(ExperimentalResourceApi::class)
+internal suspend fun loadBundledPack(track: String, id: String): TrainingPack? = withContext(Dispatchers.Default) {
+    runCatching { Res.readBytes("files/training/$track/$id.json").decodeToString() }.getOrNull()
+        ?.let(TrainingPackReader::parse)?.takeIf { TrainingPackCheck.problems(it).isEmpty() }
+}
+
+/** True once [loadBundledPack] finds a trainable pack for [id]; false while loading or when there is none. */
+@Composable
+fun rememberHasTrainingPack(track: String, id: String): Boolean {
+    var has by remember(id) { mutableStateOf(false) }
+    LaunchedEffect(id) { has = loadBundledPack(track, id) != null }
+    return has
+}
+
+/**
+ * Training of one line of the Academy (#456): intro, guided, alone, the hard ones, the pile and the end, over [TrainingSession].
+ * No bottom bar. The decisions live in [TrainingFlow]; this only wires the screen to it and credits the Elo and the review once.
+ */
+@Composable
+fun TrainingRoute(track: String, ficha: Ficha, reviews: ReviewBook, onBack: () -> Unit, onFinished: suspend () -> EloChange?) {
+    var round by remember { mutableStateOf(0) }
+    var pack by remember(round) { mutableStateOf<TrainingPack?>(null) }
+    var missing by remember(round) { mutableStateOf(false) }
+    LaunchedEffect(round) {
+        val loaded = loadBundledPack(track, ficha.id)
+        pack = loaded
+        missing = loaded == null
+    }
+    val loaded = pack
+    when {
+        missing -> Box(Modifier.fillMaxSize().padding(24.dp)) {
+            Text(stringResource(Res.string.academy_training_not_found), style = ChessTier.type.speech.copy(color = ChessTier.colors.support))
+        }
+        loaded != null -> {
+            val flow = remember(loaded) { TrainingSession.of(loaded)?.let { TrainingFlow(loaded, it) } }
+            if (flow == null) Box(Modifier.fillMaxSize().padding(24.dp)) {
+                Text(stringResource(Res.string.academy_training_not_found), style = ChessTier.type.speech.copy(color = ChessTier.colors.support))
+            } else TrainingContent(flow, ficha, reviews, onBack, onFinished, onTrainAgain = { round++ })
+        }
+    }
+}
+
+@Composable
+private fun TrainingContent(
+    flow: TrainingFlow, ficha: Ficha, reviews: ReviewBook, onBack: () -> Unit, onFinished: suspend () -> EloChange?, onTrainAgain: () -> Unit,
+) {
+    // The session is plain mutable state: this counter makes the screen read the flow again after each action.
+    var tick by remember { mutableStateOf(0) }
+    var eloChange by remember { mutableStateOf<EloChange?>(null) }
+    var reviewDays by remember { mutableStateOf<Int?>(null) }
+    val scope = rememberCoroutineScope()
+    val view = remember(tick) { flow.view() }
+    fun act(block: () -> Unit) { block(); tick++ }
+
+    LaunchedEffect(view is TrainingView.Done) {
+        if (view is TrainingView.Done && flow.claimCompletion()) { // Elo and review count once per conclusion
+            val grade = if (flow.unaidedErrors == 0) Grade.PASS else Grade.FAIL
+            reviewDays = reviews.record(ficha.id, grade, currentTimeMillis() / DAY_MS).intervalDays
+            scope.launch { eloChange = onFinished() }
+        }
+    }
+    val interaction = BoardInteraction(
+        canPick = { flow.canPick(it) },
+        targetsFrom = { flow.targets(it) },
+        onMove = { from, to -> act { flow.play(from, to) } },
+    )
+    val ctx = TrainingContext(
+        title = ficha.name, subtitle = TrainingHeading.moves(ficha.pgn), white = ficha.side == FichaSide.WHITE,
+        levels = ficha.levelMin to ficha.levelMax, eloBefore = eloChange?.before, eloAfter = eloChange?.after, reviewDays = reviewDays,
+    )
+    val actions = TrainingActions(
+        onBack = onBack, onStart = { act(flow::start) }, onTryAgain = { act(flow::tryAgain) }, onSeeMove = { act(flow::askForHelp) },
+        onHint = { act(flow::showHint) }, onHelp = { act(flow::askForHelp) }, onCardUnderstood = { act(flow::cardUnderstood) },
+        onContinue = onBack, onTrainAgain = onTrainAgain,
+    )
+    TrainingScreen(view, ctx, ctx.white, interaction.takeIf { flow.stage != TrainingStage.INTRO && flow.stage != TrainingStage.DONE }, actions)
+}

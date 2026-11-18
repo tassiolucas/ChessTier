@@ -1,7 +1,6 @@
 package app.chesstier.ui
 
 import androidx.compose.ui.graphics.Color
-import app.chesstier.academy.openings.DrillFrame
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -23,7 +22,7 @@ class NightContrastTest {
 
     @Test fun primaryButtonLabelReadsOnAccent() = assertAtLeast(4.5, n.background, n.accent, "onPrimary")
 
-    @Test fun drillGreenFrameIsVisibleOnNightCard() = assertAtLeast(3.0, DrillFrame.green(true), n.bubble, "drill green")
+    @Test fun drillGreenFrameIsVisibleOnNightCard() = assertAtLeast(3.0, n.good, n.bubble, "training good")
 
-    @Test fun drillRedFrameIsVisibleOnNightCard() = assertAtLeast(3.0, DrillFrame.red(true), n.bubble, "drill red")
+    @Test fun drillRedFrameIsVisibleOnNightCard() = assertAtLeast(3.0, n.bad, n.bubble, "training bad")
 }

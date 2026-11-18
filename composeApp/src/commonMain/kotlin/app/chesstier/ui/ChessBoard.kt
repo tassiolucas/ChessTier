@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
@@ -58,6 +59,7 @@ import app.chesstier.game.PlayerColor
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.hypot
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -118,6 +120,8 @@ fun ChessBoardView(
     val theme = style.board
     val pieceSet = style.pieces
     val accent = ChessTier.colors.accent
+    val feedbackGood = ChessTier.colors.good
+    val feedbackBad = ChessTier.colors.bad
     val textMeasurer = rememberTextMeasurer()
     val scope = rememberCoroutineScope()
 
@@ -461,15 +465,17 @@ fun ChessBoardView(
                 if (p > 0f) {
                     val a = center(ar.from)
                     val b = center(ar.to)
-                    val tip = Offset(a.x + (b.x - a.x) * p, a.y + (b.y - a.y) * p)
                     val color = when (ar.style) {
                         app.chesstier.coach.director.ArrowStyle.THREAT -> THREAT_ARROW
                         app.chesstier.coach.director.ArrowStyle.HINT -> accent.copy(alpha = 0.8f)
                         app.chesstier.coach.director.ArrowStyle.IDEA -> IDEA_ARROW
                         app.chesstier.coach.director.ArrowStyle.PLAYED -> PLAYED_ARROW
                         app.chesstier.coach.director.ArrowStyle.BEST -> BEST_ARROW
+                        app.chesstier.coach.director.ArrowStyle.LINE_RIGHT -> feedbackGood
+                        app.chesstier.coach.director.ArrowStyle.LINE_WRONG -> feedbackBad
                     }
-                    arrow(a, tip, cell, color.copy(alpha = color.alpha * p))
+                    val line = ar.style == app.chesstier.coach.director.ArrowStyle.LINE_RIGHT || ar.style == app.chesstier.coach.director.ArrowStyle.LINE_WRONG
+                    arrow(a, b, cell, color.copy(alpha = color.alpha * p), if (line) TRAINING_ARROW_WIDTH else ARROW_WIDTH, p)
                 }
             }
 
@@ -581,14 +587,55 @@ private val IDEA_ARROW = Color(0x996B5B45)
 private val PLAYED_ARROW = Color(0xD9D98E1F)
 private val BEST_ARROW = Color(0xD92E8B57)
 
-private fun DrawScope.arrow(a: Offset, b: Offset, cell: Float, color: Color) {
-    val angle = atan2(b.y - a.y, b.x - a.x)
+private const val ARROW_WIDTH = 0.13f
+private const val TRAINING_ARROW_WIDTH = 0.19f
+
+/** Knight move (1×2 cells) as the approved "L": long leg first, then the short one. */
+internal fun isKnightMove(a: Offset, b: Offset, cell: Float): Boolean {
+    val dx = kotlin.math.abs(b.x - a.x) / cell
+    val dy = kotlin.math.abs(b.y - a.y) / cell
+    return (kotlin.math.abs(dx - 1f) < 0.1f && kotlin.math.abs(dy - 2f) < 0.1f) ||
+        (kotlin.math.abs(dx - 2f) < 0.1f && kotlin.math.abs(dy - 1f) < 0.1f)
+}
+
+/** Waypoints of the arrow: straight a→b, or a→corner→b for a knight. */
+internal fun arrowPath(a: Offset, b: Offset, cell: Float): List<Offset> =
+    if (isKnightMove(a, b, cell)) {
+        val longVertical = kotlin.math.abs(b.y - a.y) > kotlin.math.abs(b.x - a.x)
+        listOf(a, if (longVertical) Offset(a.x, b.y) else Offset(b.x, a.y), b)
+    } else listOf(a, b)
+
+/** Draws the arrow grown to [progress] (0..1) of its length; same stroke width for straight and L arrows. */
+private fun DrawScope.arrow(a: Offset, b: Offset, cell: Float, color: Color, width: Float = ARROW_WIDTH, progress: Float = 1f) {
+    val pts = arrowPath(a, b, cell)
+    val lens = pts.zipWithNext { p, q -> hypot(q.x - p.x, q.y - p.y) }
+    val drawn = lens.sum() * progress.coerceIn(0f, 1f)
     val head = cell * 0.32f
-    val shaftEnd = Offset(b.x - cos(angle) * head * 0.8f, b.y - sin(angle) * head * 0.8f)
-    drawLine(color, a, shaftEnd, strokeWidth = cell * 0.13f, cap = StrokeCap.Round)
-    val left = Offset(b.x - cos(angle - 0.5f) * head, b.y - sin(angle - 0.5f) * head)
-    val right = Offset(b.x - cos(angle + 0.5f) * head, b.y - sin(angle + 0.5f) * head)
-    drawPath(Path().apply { moveTo(b.x, b.y); lineTo(left.x, left.y); lineTo(right.x, right.y); close() }, color)
+    // Locate the tip and the direction of the segment it lies on.
+    var seg = 0
+    var rest = drawn
+    while (seg < lens.lastIndex && rest > lens[seg]) { rest -= lens[seg]; seg++ }
+    val p0 = pts[seg]; val p1 = pts[seg + 1]
+    val t = if (lens[seg] > 0f) (rest / lens[seg]).coerceIn(0f, 1f) else 0f
+    val tip = Offset(p0.x + (p1.x - p0.x) * t, p0.y + (p1.y - p0.y) * t)
+    val angle = atan2(p1.y - p0.y, p1.x - p0.x)
+    // Shaft stops inside the head; on an L the stroke follows the corner.
+    val shaftLen = (drawn - head * 0.8f).coerceAtLeast(0f)
+    val shaft = Path().apply {
+        moveTo(a.x, a.y)
+        var left = shaftLen
+        for (i in lens.indices) {
+            val take = minOf(left, lens[i])
+            val f = if (lens[i] > 0f) take / lens[i] else 0f
+            lineTo(pts[i].x + (pts[i + 1].x - pts[i].x) * f, pts[i].y + (pts[i + 1].y - pts[i].y) * f)
+            left -= take
+            if (left <= 0f) break
+        }
+    }
+    drawPath(shaft, color, style = Stroke(cell * width, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    val l = Offset(tip.x - cos(angle - 0.5f) * head, tip.y - sin(angle - 0.5f) * head)
+    val r = Offset(tip.x - cos(angle + 0.5f) * head, tip.y - sin(angle + 0.5f) * head)
+    drawPath(Path().apply { moveTo(tip.x, tip.y); lineTo(l.x, l.y); lineTo(r.x, r.y); close() }, color)
 }
 
 private fun parseGrid(placement: String): List<List<Char?>> =
