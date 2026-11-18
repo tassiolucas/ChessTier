@@ -64,12 +64,20 @@ wait_squares() {
   done
   echo "academy squares not on screen"; return 1
 }
-# Like wait_tap, but swipes up while the label is not in the tree (lazy list, button below the fold).
+# Like wait_tap, but swipes up while the label is not fully on screen (lazy list, button below the fold:
+# the node can be in the tree with bounds outside the screen, where a tap does nothing).
+# scroll_tap <label> [timeout] [gone-label]: with a gone-label, the tap only counts once that text is gone.
 scroll_tap() {
-  local end=$(( $(date +%s) + ${2:-20} )) xy
+  local end=$(( $(date +%s) + ${2:-20} )) xy h
+  h=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | cut -dx -f2)
   while [ "$(date +%s)" -lt "$end" ]; do
     dump
-    if xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "$1"); then tap $xy; return 0; fi
+    if xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "$1") && [ "${xy#* }" -lt $(( h - 120 )) ]; then
+      tap $xy; sleep 2
+      [ -n "${3:-}" ] || return 0
+      dump; python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "$3" >/dev/null || return 0
+      continue
+    fi
     adb shell input swipe 540 1800 540 600 400; sleep 1
   done
   return 1
@@ -95,7 +103,7 @@ choose_board() {
     python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Início" >/dev/null && return 0
     sleep 2
   done
-  scroll_tap "Começar" 30
+  scroll_tap "Começar" 60 "Boas-vindas"
 }
 # Back out of lesson/intro screens (no tab bar) until the "Início" tab is visible, then tap it.
 go_home() {
@@ -186,7 +194,7 @@ adb shell pm clear app.chesstier >/dev/null
 
 step launch 1 adb shell monkey -p app.chesstier -c android.intent.category.LAUNCHER 1
 wait_tap "Got it" 5 || true
-step welcome 1 scroll_tap "Começar" 60
+step welcome 1 scroll_tap "Começar" 90 "Boas-vindas"
 # Optional: the flow may go straight to the home screen after "Começar".
 step choose-board 0 choose_board
 step home 1 wait_tap "Início" 30
@@ -206,7 +214,8 @@ step free-reply 1 reply_after_move
 
 step leave-game 1 go_home
 step academy-tab 1 wait_tap "Academia" 20
-step academy-theme 1 wait_tap "Garfo" 20
+step academy-card 1 wait_tap "Puzzles por tema" 20
+step academy-theme 1 scroll_tap "Garfo" 30
 step academy-exercise 1 wait_squares 30
 step academy-move 1 academy_move e2 e4
 
