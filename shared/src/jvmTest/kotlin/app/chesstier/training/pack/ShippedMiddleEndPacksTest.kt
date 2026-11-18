@@ -19,7 +19,11 @@ import kotlin.test.assertTrue
 
 private val trainingDir = File("../composeApp/src/commonMain/composeResources/files/training")
 
-private val middlegameIds = listOf("casa-forte-cavalo", "coluna-aberta-torre", "peao-isolado-atividade")
+private val middlegameIds = listOf(
+    "casa-forte-cavalo", "coluna-aberta-torre", "peao-isolado-atividade",
+    "par-de-bispos", "vantagem-de-espaco", "peoes-pendurados", "ataque-de-minoria",
+    "ataque-a-base-da-cadeia", "aperto-de-maroczy", "lances-candidatos", "calculo-por-etapas",
+)
 private val endgameIds = listOf("rei-peao-oposicao", "regra-do-quadrado", "mate-de-torre")
 
 private fun load(track: String, id: String): TrainingPack =

@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "peoes-pendurados",
+  "title": "Peões pendurados",
+  "phase": "middlegame",
+  "eloMin": 1200,
+  "eloMax": 1800,
+  "side": "black",
+  "intro": {
+    "why": "Dois peões lado a lado, nas colunas c e d e sem peões vizinhos, avançam com força quando o adversário os deixa em paz, mas ficam fracos se forem pressionados parados. Quem joga contra eles aperta com as peças e espera o avanço.",
+    "plan": "Ponha as peças de frente para os dois peões (torres nas colunas c e d, dama e bispo nas diagonais), troque quem os defende e espere o avanço para atacar."
+  },
+  "lines": [
+    {
+      "id": "torre-na-coluna-c",
+      "name": "Pressão sobre c4 e d4",
+      "startFen": "r3k2r/pb1n1ppp/1p1qpn2/8/2PP4/P4N2/1BQ1BPPP/R3K2R b KQkq - 0 13",
+      "moves": [
+        {
+          "san": "Rc8",
+          "why": "A torre vai de a8 para c8 e ataca o peão de c4 pela coluna aberta. Quem enfrenta peões pendurados começa pondo uma torre de frente para eles.",
+          "plan": "Pôr as torres de frente para os peões pendurados.",
+          "tags": [
+            "peões pendurados",
+            "torre",
+            "pressão"
+          ],
+          "reply": "As Brancas fazem o roque curto."
+        },
+        {
+          "san": "O-O"
+        },
+        {
+          "san": "O-O",
+          "why": "O roque curto leva o rei para g8 e a torre para f8. Com o rei seguro, as peças podem apertar os peões brancos sem se preocupar com o centro.",
+          "plan": "Pôr o rei em segurança antes de apertar os peões.",
+          "tags": [
+            "roque",
+            "segurança do rei",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas jogam a4, ganhando espaço na ala da dama."
+        },
+        {
+          "san": "a4"
+        },
+        {
+          "san": "Qc7",
+          "why": "A dama vai de d6 para c7 e ataca o peão de c4, com a torre de c8 atrás dela. Os peões pendurados precisam de defesa constante, e isso amarra as peças brancas.",
+          "plan": "Dobrar as peças sobre o peão de c4, para que as Brancas fiquem presas à defesa.",
+          "tags": [
+            "peões pendurados",
+            "dama",
+            "pressão"
+          ],
+          "reply": "As Brancas colocam a torre em a3, de onde ela protege o cavalo de f3 e o peão de a4."
+        },
+        {
+          "san": "Ra3"
+        }
+      ]
+    },
+    {
+      "id": "quebra-e5",
+      "name": "Troca de defensores e quebra em e5",
+      "startFen": "2r2rk1/pbqn1ppp/1p2pn2/8/P1PP4/R4N2/1BQ1BPPP/5RK1 b - - 2 16",
+      "moves": [
+        {
+          "san": "Rfe8",
+          "why": "A torre sai de f8 e vai para e8, atrás do peão de e6. Ali ela protege o peão de e6 e prepara o avanço desse peão para e5, a forma de as Pretas atacarem o centro.",
+          "plan": "Preparar a quebra e5 apoiando o peão com a torre.",
+          "tags": [
+            "peões pendurados",
+            "torre",
+            "avanço de peão"
+          ],
+          "reply": "As Brancas jogam h3, controlando a casa g4."
+        },
+        {
+          "san": "h3"
+        },
+        {
+          "san": "Bxf3",
+          "why": "O bispo de b7 troca-se pelo cavalo de f3. Sem esse cavalo, o peão de d4 perde um defensor e o avanço para e5 fica mais forte.",
+          "plan": "Trocar a peça que defende os peões pendurados.",
+          "tags": [
+            "troca",
+            "peões pendurados",
+            "centro"
+          ],
+          "reply": "As Brancas recapturam com a torre."
+        },
+        {
+          "san": "Rxf3"
+        },
+        {
+          "san": "e5",
+          "why": "O peão avança para e5 e ataca o peão de d4. É o avanço que os peões pendurados temem: ou eles se defendem ou trocam, e o centro branco se abre.",
+          "plan": "Atacar o centro com a quebra e5 depois de trocar os defensores.",
+          "tags": [
+            "avanço de peão",
+            "centro",
+            "peões pendurados"
+          ],
+          "reply": "As Brancas capturam em e5, e o peão de e5 ataca o cavalo de f6."
+        },
+        {
+          "san": "dxe5"
+        }
+      ]
+    }
+  ]
+}

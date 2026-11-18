@@ -8,6 +8,15 @@ object TrainingThemes {
     private val middlegame = mapOf(
         "fund-open-file" to "coluna-aberta-torre",
         "fund-outpost" to "casa-forte-cavalo",
+        "struct-iqp" to "peao-isolado-atividade",
+        "imb-bishop-pair" to "par-de-bispos",
+        "imb-space" to "vantagem-de-espaco",
+        "struct-hanging" to "peoes-pendurados",
+        "struct-carlsbad" to "ataque-de-minoria",
+        "struct-french-chain" to "ataque-a-base-da-cadeia",
+        "struct-maroczy" to "aperto-de-maroczy",
+        "calc-candidates" to "lances-candidatos",
+        "calc-staged" to "calculo-por-etapas",
     )
     private val endgames = mapOf(
         "krk" to "mate-de-torre",

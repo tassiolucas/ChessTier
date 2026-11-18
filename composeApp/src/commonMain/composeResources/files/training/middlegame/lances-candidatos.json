@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "lances-candidatos",
+  "title": "Lances candidatos",
+  "phase": "middlegame",
+  "eloMin": 1200,
+  "eloMax": 1800,
+  "side": "white",
+  "intro": {
+    "why": "Antes de escolher um lance, liste os candidatos: primeiro os xeques, depois as capturas e depois as ameaças. Os lances forçantes deixam poucas respostas ao adversário, e por isso são os mais fáceis de calcular até o fim.",
+    "plan": "Liste os xeques, as capturas e as ameaças, calcule cada um até o fim e só então escolha."
+  },
+  "lines": [
+    {
+      "id": "xeques-em-sequencia",
+      "name": "Xeques em sequência",
+      "startFen": "4kb1r/p2r1ppp/4qn2/1B2p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 2 15",
+      "moves": [
+        {
+          "san": "Bxd7+",
+          "why": "O bispo captura a torre de d7 e dá xeque no rei de e8. Ao mesmo tempo ele ataca a dama de e6, então as Pretas precisam responder ao xeque antes de pensar em qualquer outra coisa.",
+          "plan": "Começar pelo xeque com captura, que limita as respostas do adversário.",
+          "tags": [
+            "xeque",
+            "captura",
+            "lances candidatos"
+          ],
+          "reply": "As Pretas capturam o bispo com o cavalo de f6."
+        },
+        {
+          "san": "Nxd7"
+        },
+        {
+          "san": "Qb8+",
+          "why": "A dama vai de b3 para b8 e dá xeque pela oitava fila. É um sacrifício: o cavalo de d7 é a única peça que pode capturá-la, e ao capturar ele sai da coluna d.",
+          "plan": "Sacrificar a dama para desviar a peça que fecha a coluna d.",
+          "tags": [
+            "xeque",
+            "sacrifício",
+            "desvio"
+          ],
+          "reply": "As Pretas capturam a dama com o cavalo de d7."
+        },
+        {
+          "san": "Nxb8"
+        },
+        {
+          "san": "Rd8#",
+          "why": "A torre vai de d1 para d8 e dá xeque-mate. O rei não pode ir para d7, porque a torre cobre a coluna d, nem para e7, porque o bispo de g5 cobre essa casa, e nenhuma peça preta consegue capturar a torre.",
+          "plan": "Usar a coluna d aberta para o xeque-mate.",
+          "tags": [
+            "xeque-mate",
+            "coluna aberta",
+            "torre"
+          ],
+          "reply": "Não há resposta: o rei preto está em xeque-mate."
+        }
+      ]
+    },
+    {
+      "id": "captura-que-parece-ruim",
+      "name": "A captura que parece perder a dama",
+      "startFen": "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
+      "moves": [
+        {
+          "san": "Nxe5",
+          "why": "O cavalo captura o peão de e5. Ali ele ataca o bispo de g4 e o peão de f7, e deixa a dama de d1 exposta ao bispo preto: parece um erro, mas o cálculo mostra que capturar a dama leva ao xeque-mate.",
+          "plan": "Calcular a captura que deixa a dama exposta e confirmar que o mate é forçado.",
+          "tags": [
+            "captura",
+            "sacrifício",
+            "lances candidatos"
+          ],
+          "reply": "As Pretas capturam a dama de d1 com o bispo."
+        },
+        {
+          "san": "Bxd1"
+        },
+        {
+          "san": "Bxf7+",
+          "why": "O bispo de c4 captura o peão de f7 e dá xeque. O cavalo de e5 protege o bispo de f7, então o rei não pode capturá-lo, e a única casa livre é e7.",
+          "plan": "Dar xeque com apoio do cavalo para empurrar o rei até e7.",
+          "tags": [
+            "xeque",
+            "captura",
+            "rei no centro"
+          ],
+          "reply": "O rei preto vai para e7, a única casa livre."
+        },
+        {
+          "san": "Ke7"
+        },
+        {
+          "san": "Nd5#",
+          "why": "O cavalo vai de c3 para d5 e dá xeque-mate. Ele ataca o rei de e7 e todas as casas ao redor estão cobertas: o bispo de f7 cobre e6 e e8, o cavalo de e5 cobre d7 e o próprio cavalo de d5 cobre f6.",
+          "plan": "Fechar o mate com a peça que ainda não tinha jogado.",
+          "tags": [
+            "xeque-mate",
+            "cavalo",
+            "mate do Légal"
+          ],
+          "reply": "A partida termina em xeque-mate: as Pretas não têm resposta."
+        }
+      ]
+    }
+  ]
+}

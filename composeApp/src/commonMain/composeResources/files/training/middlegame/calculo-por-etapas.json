@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "calculo-por-etapas",
+  "title": "Cálculo por etapas",
+  "phase": "middlegame",
+  "eloMin": 1200,
+  "eloMax": 1800,
+  "side": "white",
+  "intro": {
+    "why": "Numa combinação, cada lance cria uma ameaça nova, e o erro comum é calcular só o primeiro. Calcule por etapas: veja a resposta forçada, ajuste a posição na cabeça e só então escolha o passo seguinte.",
+    "plan": "Divida a combinação em etapas, confirme a resposta forçada de cada uma e termine o cálculo numa posição avaliada, não numa esperança."
+  },
+  "lines": [
+    {
+      "id": "dois-bispos-sacrificados",
+      "name": "Dois bispos sacrificados",
+      "startFen": "r4rk1/1b2bppp/ppq1p3/2ppB2n/5P2/1P1BP3/P1PPQ1PP/R4RK1 w - - 0 15",
+      "moves": [
+        {
+          "san": "Bxh7+",
+          "why": "O bispo captura o peão de h7 e dá xeque. O natural é capturar o bispo com o rei, e isso o leva para h7, onde a dama branca vai dar xeque ao capturar o cavalo de h5.",
+          "plan": "Atrair o rei para a casa h7 antes da próxima etapa.",
+          "tags": [
+            "sacrifício",
+            "xeque",
+            "atração"
+          ],
+          "reply": "As Pretas capturam o bispo com o rei."
+        },
+        {
+          "san": "Kxh7"
+        },
+        {
+          "san": "Qxh5+",
+          "why": "A dama de e2 captura o cavalo de h5 e dá xeque. Com isso, as Brancas recuperam a peça que sacrificaram e ainda ficam um peão à frente, e o rei preto tem de voltar para g8.",
+          "plan": "Recuperar a peça com xeque e deixar o rei preto sem proteção.",
+          "tags": [
+            "xeque",
+            "captura",
+            "ataque ao rei"
+          ],
+          "reply": "O rei preto volta para g8."
+        },
+        {
+          "san": "Kg8"
+        },
+        {
+          "san": "Bxg7",
+          "why": "O bispo de e5 captura o peão de g7, o segundo sacrifício de bispo da combinação. Ele ataca a torre de f8, e se o rei capturar, a dama dá xeque em g4 e as peças brancas seguem com a iniciativa.",
+          "plan": "Abrir a casa do rei com o segundo sacrifício e manter a iniciativa.",
+          "tags": [
+            "sacrifício",
+            "ataque ao rei",
+            "cálculo"
+          ],
+          "reply": "As Pretas capturam o bispo com o rei."
+        },
+        {
+          "san": "Kxg7"
+        }
+      ]
+    },
+    {
+      "id": "dama-em-d8-e-xeque-duplo",
+      "name": "Sacrifício de dama e xeque duplo",
+      "startFen": "rnb1kb1r/pp3ppp/2p5/4q3/4n3/3Q4/PPPB1PPP/2KR1BNR w kq - 0 9",
+      "moves": [
+        {
+          "san": "Qd8+",
+          "why": "A dama vai de d3 para d8 e dá xeque. O rei é a única peça preta que pode capturá-la, e isso o coloca na coluna d, na linha da torre branca de d1.",
+          "plan": "Forçar o rei para a coluna d, onde o bispo vai abrir o xeque duplo.",
+          "tags": [
+            "sacrifício de dama",
+            "xeque",
+            "atração"
+          ],
+          "reply": "O rei preto captura a dama."
+        },
+        {
+          "san": "Kxd8"
+        },
+        {
+          "san": "Bg5+",
+          "why": "O bispo sai de d2 para g5 e dá xeque duplo: ele ataca o rei de d8 pela diagonal e abre a coluna d para a torre de d1, que também dá xeque. Contra xeque duplo só o rei se move, então a dama preta não pode capturar o bispo.",
+          "plan": "Aproveitar o xeque duplo para que o bispo não possa ser capturado.",
+          "tags": [
+            "xeque duplo",
+            "ataque descoberto",
+            "cálculo"
+          ],
+          "reply": "O rei preto vai para c7."
+        },
+        {
+          "san": "Kc7"
+        },
+        {
+          "san": "Bd8#",
+          "why": "O bispo vai de g5 para d8 e dá xeque-mate. O rei de c7 não pode capturá-lo, porque a torre de d1 o protege; d6 e d7 estão na coluna da torre, b6 fica na diagonal do bispo e as demais casas têm peças pretas.",
+          "plan": "Dar o mate com o bispo, protegido pela torre da coluna d.",
+          "tags": [
+            "xeque-mate",
+            "bispo",
+            "coluna aberta"
+          ],
+          "reply": "Fim de partida: as Pretas estão em xeque-mate."
+        }
+      ]
+    }
+  ]
+}

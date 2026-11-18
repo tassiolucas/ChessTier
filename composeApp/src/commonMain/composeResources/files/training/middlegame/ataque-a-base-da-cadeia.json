@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "ataque-a-base-da-cadeia",
+  "title": "Ataque à base da cadeia",
+  "phase": "middlegame",
+  "eloMin": 1200,
+  "eloMax": 1800,
+  "side": "black",
+  "intro": {
+    "why": "Numa cadeia de peões, o ponto fraco é a base, não a cabeça. Quem joga contra a cadeia ataca a base com um peão, para tirar o apoio do peão da frente.",
+    "plan": "Ataque a base da cadeia branca com o peão de c, tire o apoio do peão de e5 e troque as peças que ajudam as Brancas a defendê-la."
+  },
+  "lines": [
+    {
+      "id": "c5-contra-d4",
+      "name": "O peão de c contra a base d4",
+      "startFen": "r1bq1rk1/pp3pbp/1np1p1p1/3pP3/2PP4/1QNBP3/PP1B2PP/R4RK1 b - - 0 12",
+      "moves": [
+        {
+          "san": "c5",
+          "why": "O peão avança de c6 para c5. Ali ele ataca o peão de d4, a base da cadeia branca: se d4 for trocado ou cair, o peão de e5 perde o apoio.",
+          "plan": "Atacar a base da cadeia para tirar o apoio de e5.",
+          "tags": [
+            "cadeia de peões",
+            "base da cadeia",
+            "quebra"
+          ],
+          "reply": "As Brancas trocam em d5 com o peão de c4."
+        },
+        {
+          "san": "cxd5"
+        },
+        {
+          "san": "exd5",
+          "why": "O peão de e6 recaptura em d5. Ele mantém o peão de c5 apontado para d4 e libera o bispo de c8, que estava preso atrás do peão de e6.",
+          "plan": "Abrir a diagonal do bispo e manter a pressão sobre d4.",
+          "tags": [
+            "recaptura",
+            "cadeia de peões",
+            "bispo"
+          ],
+          "reply": "As Brancas levam a dama para a3, atacando o peão de c5."
+        },
+        {
+          "san": "Qa3"
+        },
+        {
+          "san": "cxd4",
+          "why": "O peão de c5 captura em d4 e as Brancas recapturam com o peão de e3. O novo peão de d4 fica sem apoio de peão, e as Pretas ganham a casa c4 para o cavalo.",
+          "plan": "Tirar o apoio de peão do novo d4 e ganhar casas para o cavalo.",
+          "tags": [
+            "cadeia de peões",
+            "troca",
+            "casa c4"
+          ],
+          "reply": "As Brancas recapturam com o peão de e3."
+        },
+        {
+          "san": "exd4"
+        }
+      ]
+    },
+    {
+      "id": "dama-b6-e-cavalo-f5",
+      "name": "Dama em b6 e cavalo a caminho de f5",
+      "startFen": "r1bqkbnr/pp3ppp/2n1p3/2ppP3/3P4/2P2N2/PP3PPP/RNBQKB1R b KQkq - 2 5",
+      "moves": [
+        {
+          "san": "Qb6",
+          "why": "A dama sai de d8 e vai para b6. Ali ela protege o peão de c5, que ataca a base da cadeia, e ataca o peão de b2.",
+          "plan": "Dar mais apoio ao peão que ataca a base da cadeia.",
+          "tags": [
+            "cadeia de peões",
+            "dama",
+            "pressão"
+          ],
+          "reply": "As Brancas desenvolvem o bispo para e2."
+        },
+        {
+          "san": "Be2"
+        },
+        {
+          "san": "cxd4",
+          "why": "O peão de c5 captura em d4 e as Brancas recapturam com o peão de c3. A cadeia branca fica mais curta e a coluna c fica aberta para as torres pretas.",
+          "plan": "Trocar o peão que apoia a base e abrir a coluna c.",
+          "tags": [
+            "cadeia de peões",
+            "troca",
+            "coluna aberta"
+          ],
+          "reply": "As Brancas recapturam com o peão de c3."
+        },
+        {
+          "san": "cxd4"
+        },
+        {
+          "san": "Nge7",
+          "why": "O cavalo vai de g8 para e7. Ali ele protege o peão de d5 e o cavalo de c6, e deixa o caminho livre para f5, de onde vai pressionar d4.",
+          "plan": "Levar o cavalo a f5 para pressionar a base da cadeia.",
+          "tags": [
+            "cavalo",
+            "cadeia de peões",
+            "reagrupar"
+          ],
+          "reply": "As Brancas desenvolvem o cavalo para c3."
+        },
+        {
+          "san": "Nc3"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "par-de-bispos",
+  "title": "Par de bispos",
+  "phase": "middlegame",
+  "eloMin": 1200,
+  "eloMax": 1800,
+  "side": "white",
+  "intro": {
+    "why": "Dois bispos cobrem casas das duas cores e alcançam o tabuleiro inteiro quando as diagonais estão livres. Contra cavalos, que andam em saltos curtos, o par rende mais a cada peão que sai do centro.",
+    "plan": "Mantenha os dois bispos, abra o jogo onde as diagonais ficam longas e só troque um deles se a troca render algo concreto."
+  },
+  "lines": [
+    {
+      "id": "dois-bispos-dois-cavalos",
+      "name": "Dois bispos contra dois cavalos",
+      "startFen": "r4rk1/pp3ppp/2n1pn2/8/3P4/2B5/PP2BPPP/R4RK1 w - - 0 1",
+      "moves": [
+        {
+          "san": "Bf3",
+          "why": "O bispo sai de e2 e vai para f3. Ali ele ataca o cavalo de c6 pela diagonal longa. Os dois bispos continuam no tabuleiro: nenhum foi trocado por cavalo.",
+          "plan": "Dar ao bispo uma diagonal longa e manter o par.",
+          "tags": [
+            "par de bispos",
+            "diagonais",
+            "atividade"
+          ],
+          "reply": "As Pretas colocam a torre em d8, para pressionar o peão de d4."
+        },
+        {
+          "san": "Rfd8"
+        },
+        {
+          "san": "Rfc1",
+          "why": "A torre sai de f1 e vai para c1, atrás do bispo de c3. Ali ela protege o bispo de c3 e prepara a coluna c para quando as peças menores saírem da frente.",
+          "plan": "Apoiar os bispos com as torres e buscar a coluna c.",
+          "tags": [
+            "par de bispos",
+            "torre",
+            "coluna aberta"
+          ],
+          "reply": "As Pretas levam a outra torre para c8, de frente para a coluna."
+        },
+        {
+          "san": "Rac8"
+        },
+        {
+          "san": "a4",
+          "why": "O peão vai para a4 e passa a controlar b5, tirando das Pretas o avanço do peão de b, que daria mais espaço aos cavalos.",
+          "plan": "Tirar espaço dos cavalos pretos.",
+          "tags": [
+            "par de bispos",
+            "espaço",
+            "peões"
+          ],
+          "reply": "As Pretas avançam o peão para b6, que passa a controlar c5 e a5."
+        },
+        {
+          "san": "b6"
+        }
+      ]
+    },
+    {
+      "id": "bispos-contra-bispo-e-cavalo",
+      "name": "Dois bispos contra bispo e cavalo",
+      "startFen": "r4rk1/pbqn1ppp/1p1ppn2/2p3B1/2PP4/P1QBPP2/1P2N1PP/R3K2R w KQ - 2 12",
+      "moves": [
+        {
+          "san": "Rc1",
+          "why": "A torre sai de a1 e vai para a coluna c, atrás da dama de c3. Ali ela protege a dama de c3 e fica pronta para a abertura do jogo, que é o que o par de bispos pede.",
+          "plan": "Completar o desenvolvimento antes de abrir o jogo.",
+          "tags": [
+            "par de bispos",
+            "torre",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas levam a torre de f8 para c8, de frente para a coluna c."
+        },
+        {
+          "san": "Rfc8"
+        },
+        {
+          "san": "Qd2",
+          "why": "A dama vai para d2 e fica ligada a tudo: protege o bispo de d3 e o cavalo de e2. Assim o par de bispos não perde apoio quando o jogo abrir.",
+          "plan": "Dar apoio às peças menores antes das trocas no centro.",
+          "tags": [
+            "par de bispos",
+            "dama",
+            "apoio"
+          ],
+          "reply": "As Pretas jogam h6, para atacar o bispo de g5."
+        },
+        {
+          "san": "h6"
+        },
+        {
+          "san": "Bh4",
+          "why": "O bispo recua de g5 para h4, fugindo do peão de h6. Ali ele continua atacando o cavalo de f6 e o par fica inteiro: trocar em f6 entregaria às Pretas o alívio que elas procuram.",
+          "plan": "Recuar em vez de trocar, para manter o par de bispos.",
+          "tags": [
+            "par de bispos",
+            "recuo",
+            "bispo"
+          ],
+          "reply": "As Pretas levam o bispo para a6, atacando o peão de c4."
+        },
+        {
+          "san": "Ba6"
+        }
+      ]
+    }
+  ]
+}
