@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "peao-isolado-atividade",
+  "title": "O peão isolado e a atividade das peças",
+  "phase": "middlegame",
+  "eloMin": 1200,
+  "eloMax": 1800,
+  "side": "white",
+  "intro": {
+    "why": "Um peão isolado não tem vizinhos que o protejam, e por isso vira alvo no final. Em compensação, ele dá espaço e casas ativas às suas peças no meio-jogo: quem o tem deve usar essa atividade antes das trocas.",
+    "plan": "Termine o desenvolvimento depressa, ponha as peças em casas ativas e evite as trocas que levam ao final."
+  },
+  "lines": [
+    {
+      "id": "cavalo-em-e5",
+      "name": "Cavalo em e5 com o isolado",
+      "startFen": "r1bq1rk1/pppn1ppp/3bp3/8/2BP1P2/2N2NP1/PP3P1P/R2QK2R w KQ - 0 10",
+      "moves": [
+        {
+          "san": "O-O",
+          "why": "O rei fica seguro e a torre de h1 entra em jogo. Com um peão isolado, quanto antes as peças estiverem ativas, melhor.",
+          "plan": "Terminar o desenvolvimento antes de qualquer ação.",
+          "tags": [
+            "roque",
+            "segurança do rei",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas preparam o bispo de c8 com o lance b6."
+        },
+        {
+          "san": "b6"
+        },
+        {
+          "san": "Re1",
+          "why": "Sem peão branco na coluna e, a torre mira o peão de e6 por uma coluna semiaberta e apoia a chegada do cavalo em e5.",
+          "plan": "Pôr as torres onde a estrutura deixa colunas abertas.",
+          "tags": [
+            "torre",
+            "coluna semiaberta",
+            "atividade"
+          ],
+          "reply": "As Pretas jogam o cavalo para f6, que protege o centro."
+        },
+        {
+          "san": "Nf6"
+        },
+        {
+          "san": "Ne5",
+          "why": "O cavalo vai para e5, apoiado pelos peões de d4 e de f4. Só o bispo preto pode trocá-lo, e a recaptura com peão dá ainda mais espaço às Brancas.",
+          "plan": "Usar a atividade que o peão isolado dá às peças.",
+          "tags": [
+            "casa forte",
+            "cavalo",
+            "atividade"
+          ],
+          "reply": "As Pretas colocam o bispo em b7 e apontam para a longa diagonal."
+        },
+        {
+          "san": "Bb7"
+        }
+      ]
+    },
+    {
+      "id": "dama-em-e2",
+      "name": "Dama em e2 e cavalo em e5",
+      "startFen": "r1bq1rk1/ppp2ppp/3bpn2/8/2BP1P2/2N2NP1/PP3P1P/R2QK2R w KQ - 1 10",
+      "moves": [
+        {
+          "san": "Qe2",
+          "why": "A dama sai de d1, protege o bispo de c4 e vigia a coluna e, onde o peão de e6 fica sob pressão. Ela também libera d1 para uma torre.",
+          "plan": "Desenvolver a dama para uma casa que apoia as outras peças.",
+          "tags": [
+            "dama",
+            "desenvolvimento",
+            "coordenação"
+          ],
+          "reply": "As Pretas jogam b6 para ativar o bispo de c8."
+        },
+        {
+          "san": "b6"
+        },
+        {
+          "san": "O-O",
+          "why": "Agora o roque coloca o rei a salvo e conecta as torres. Com o isolado, é melhor ter todas as peças prontas antes de agir.",
+          "plan": "Concluir o desenvolvimento e conectar as torres.",
+          "tags": [
+            "roque",
+            "segurança do rei",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas colocam o bispo em b7."
+        },
+        {
+          "san": "Bb7"
+        },
+        {
+          "san": "Ne5",
+          "why": "O cavalo salta para e5, protegido pelos peões de d4 e de f4, e dali ataca as casas c6 e f7. É a maior vantagem de ter espaço com o isolado.",
+          "plan": "Colocar o cavalo na casa forte antes de pensar em atacar.",
+          "tags": [
+            "casa forte",
+            "cavalo",
+            "atividade"
+          ],
+          "reply": "As Pretas jogam c5 para desafiar o peão de d4."
+        },
+        {
+          "san": "c5"
+        }
+      ]
+    }
+  ]
+}
