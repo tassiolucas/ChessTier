@@ -72,7 +72,7 @@ scroll_tap() {
   h=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | cut -dx -f2)
   while [ "$(date +%s)" -lt "$end" ]; do
     dump
-    if xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "$1") && [ "${xy#* }" -lt $(( h - 120 )) ]; then
+    if xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "$1") && [ "${xy#* }" -lt $(( h - 30 )) ]; then
       tap $xy; sleep 2
       [ -n "${3:-}" ] || return 0
       dump; python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "$3" >/dev/null || return 0
@@ -216,7 +216,7 @@ step leave-game 1 go_home
 step academy-tab 1 wait_tap "Academia" 20
 step academy-card 1 wait_tap "Puzzles por tema" 20
 step academy-theme 1 scroll_tap "Garfo" 30
-step academy-exercise 1 wait_squares 30
+step academy-exercise 1 wait_squares 90
 step academy-move 1 academy_move e2 e4
 
 touch "$OUT/.stop"; adb shell pkill -2 screenrecord 2>/dev/null; sleep 3
