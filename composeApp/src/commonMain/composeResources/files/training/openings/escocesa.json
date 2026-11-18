@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "id": "escocesa",
+  "title": "Abertura Escocesa",
+  "phase": "opening",
+  "eloMin": 1000,
+  "eloMax": 1799,
+  "side": "white",
+  "eco": "C45",
+  "intro": {
+    "why": "Você abre o centro já no terceiro lance: as Brancas trocam o peão de d pelo de e5 e ganham desenvolvimento livre, fugindo da teoria densa da Espanhola.",
+    "plan": "Desenvolver rápido com Be3, Cc3 e Bc4 e usar o cavalo central para pressionar c6 e e6."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Abertura Escocesa",
+      "moves": [
+        {
+          "san": "e4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de f1 e para a dama.",
+          "plan": "Ocupar o centro e liberar as peças.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam responder com e5, ocupando também o centro."
+        },
+        {
+          "san": "e5"
+        },
+        {
+          "san": "Nf3",
+          "why": "O cavalo desenvolve com tempo e ataca e5, obrigando as Pretas a defender o peão.",
+          "plan": "Desenvolver as peças menores antes de mexer em outros peões.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "As Pretas defendem e5 com Cc6."
+        },
+        {
+          "san": "Nc6"
+        },
+        {
+          "san": "d4",
+          "why": "O peão ataca e5 e abre o centro cedo, antes que as Pretas se organizem.",
+          "plan": "Abrir o centro e ficar com as peças livres para se desenvolver.",
+          "tags": [
+            "centro",
+            "abertura do jogo"
+          ],
+          "reply": "As Pretas capturam com exd4."
+        },
+        {
+          "san": "exd4"
+        },
+        {
+          "san": "Nxd4",
+          "why": "O cavalo recaptura e fica centralizado, apontando para c6 e e6.",
+          "plan": "Aproveitar o cavalo central e desenvolver com Be3, Cc3 e Bc4.",
+          "tags": [
+            "centro",
+            "captura",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam atacar o cavalo com Bc5 ou desenvolver o seu com Cf6."
+        }
+      ]
+    },
+    {
+      "id": "bc5",
+      "name": "Escocesa com 4...Bc5",
+      "moves": [
+        {
+          "san": "e4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de f1 e para a dama.",
+          "plan": "Ocupar o centro e liberar as peças.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam responder com e5, ocupando também o centro."
+        },
+        {
+          "san": "e5"
+        },
+        {
+          "san": "Nf3",
+          "why": "O cavalo desenvolve com tempo e ataca e5, obrigando as Pretas a defender o peão.",
+          "plan": "Desenvolver as peças menores antes de mexer em outros peões.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "As Pretas defendem e5 com Cc6."
+        },
+        {
+          "san": "Nc6"
+        },
+        {
+          "san": "d4",
+          "why": "O peão ataca e5 e abre o centro cedo, antes que as Pretas se organizem.",
+          "plan": "Abrir o centro e ficar com as peças livres para se desenvolver.",
+          "tags": [
+            "centro",
+            "abertura do jogo"
+          ],
+          "reply": "As Pretas capturam com exd4."
+        },
+        {
+          "san": "exd4"
+        },
+        {
+          "san": "Nxd4",
+          "why": "O cavalo recaptura e fica centralizado, apontando para c6 e e6.",
+          "plan": "Aproveitar o cavalo central e desenvolver com Be3, Cc3 e Bc4.",
+          "tags": [
+            "centro",
+            "captura",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam atacar o cavalo com Bc5 ou desenvolver o seu com Cf6."
+        },
+        {
+          "san": "Bc5"
+        },
+        {
+          "san": "Be3",
+          "why": "O bispo sai, protege o cavalo de d4 e prepara o desenvolvimento das outras peças.",
+          "plan": "Defender d4 e completar o desenvolvimento antes de agir.",
+          "tags": [
+            "desenvolvimento",
+            "defesa"
+          ],
+          "reply": "As Pretas somam um segundo ataque a d4 com Df6."
+        },
+        {
+          "san": "Qf6"
+        },
+        {
+          "san": "c3",
+          "why": "O peão apoia o cavalo de d4 e fortalece o centro, dando segurança às peças brancas.",
+          "plan": "Reforçar d4 e depois jogar Bc4 e Cd2, desenvolvendo com tempo.",
+          "tags": [
+            "estrutura",
+            "centro"
+          ],
+          "reply": "As Pretas desenvolvem o cavalo com Cge7 e mantêm a pressão."
+        },
+        {
+          "san": "Nge7"
+        }
+      ]
+    }
+  ]
+}

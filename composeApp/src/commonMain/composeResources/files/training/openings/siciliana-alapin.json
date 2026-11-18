@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "id": "siciliana-alapin",
+  "title": "Siciliana Alapin (2.c3)",
+  "phase": "opening",
+  "eloMin": 1000,
+  "eloMax": 1799,
+  "side": "white",
+  "eco": "B22",
+  "intro": {
+    "why": "Você prepara d4 já no segundo lance, para ocupar o centro com peões sem entrar na teoria pesada da Siciliana Aberta.",
+    "plan": "Construir o centro com d4, desenvolver Cf3 e Bc4 e roquear; avançar e5 quando for útil."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Siciliana Alapin (2.c3)",
+      "moves": [
+        {
+          "san": "e4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de f1 e para a dama.",
+          "plan": "Ocupar o centro e liberar as peças.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas respondem com c5 e atacam o centro pela lateral."
+        },
+        {
+          "san": "c5"
+        },
+        {
+          "san": "c3",
+          "why": "O peão prepara d4 para ocupar o centro com dois peões, sem entrar na teoria da Siciliana Aberta.",
+          "plan": "Construir um centro com e4 e d4 e desenvolver sem pressa.",
+          "tags": [
+            "centro",
+            "preparação"
+          ],
+          "reply": "As Pretas costumam atacar e4 com Cf6."
+        },
+        {
+          "san": "Nf6"
+        },
+        {
+          "san": "e5",
+          "why": "O peão avança e ataca o cavalo de f6, ganhando espaço e tempo.",
+          "plan": "Ganhar espaço e forçar o cavalo a sair.",
+          "tags": [
+            "espaço",
+            "tempo"
+          ],
+          "reply": "As Pretas levam o cavalo para o centro com Cd5."
+        },
+        {
+          "san": "Nd5"
+        },
+        {
+          "san": "d4",
+          "why": "O peão desafia c5 e tenta ocupar o centro com dois peões.",
+          "plan": "Abrir o centro e recuperar o peão com uma recaptura de peão.",
+          "tags": [
+            "centro",
+            "ruptura"
+          ],
+          "reply": "As Pretas capturam com cxd4."
+        },
+        {
+          "san": "cxd4"
+        }
+      ]
+    },
+    {
+      "id": "tipica",
+      "name": "Desenvolvimento típico",
+      "moves": [
+        {
+          "san": "e4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de f1 e para a dama.",
+          "plan": "Ocupar o centro e liberar as peças.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas respondem com c5 e atacam o centro pela lateral."
+        },
+        {
+          "san": "c5"
+        },
+        {
+          "san": "c3",
+          "why": "O peão prepara d4 para ocupar o centro com dois peões, sem entrar na teoria da Siciliana Aberta.",
+          "plan": "Construir um centro com e4 e d4 e desenvolver sem pressa.",
+          "tags": [
+            "centro",
+            "preparação"
+          ],
+          "reply": "As Pretas costumam atacar e4 com Cf6."
+        },
+        {
+          "san": "Nf6"
+        },
+        {
+          "san": "e5",
+          "why": "O peão avança e ataca o cavalo de f6, ganhando espaço e tempo.",
+          "plan": "Ganhar espaço e forçar o cavalo a sair.",
+          "tags": [
+            "espaço",
+            "tempo"
+          ],
+          "reply": "As Pretas levam o cavalo para o centro com Cd5."
+        },
+        {
+          "san": "Nd5"
+        },
+        {
+          "san": "d4",
+          "why": "O peão desafia c5 e tenta ocupar o centro com dois peões.",
+          "plan": "Abrir o centro e recuperar o peão com uma recaptura de peão.",
+          "tags": [
+            "centro",
+            "ruptura"
+          ],
+          "reply": "As Pretas capturam com cxd4."
+        },
+        {
+          "san": "cxd4"
+        },
+        {
+          "san": "Nf3",
+          "why": "O cavalo sai, ataca o peão de d4 e prepara a recaptura sem pressa.",
+          "plan": "Recuperar o peão e desenvolver as peças.",
+          "tags": [
+            "desenvolvimento",
+            "pressão"
+          ],
+          "reply": "As Pretas desenvolvem o cavalo com Cc6, defendendo o peão de d4."
+        },
+        {
+          "san": "Nc6"
+        },
+        {
+          "san": "cxd4",
+          "why": "O peão recaptura, restabelece o material e forma um centro forte com d4 e e5.",
+          "plan": "Manter o espaço no centro e atacar o cavalo de d5 com Bc4 e Cc3.",
+          "tags": [
+            "centro",
+            "captura"
+          ],
+          "reply": "As Pretas atacam o peão de e5 com d6."
+        },
+        {
+          "san": "d6"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "gambito-evans",
+  "title": "Gambito Evans",
+  "phase": "opening",
+  "eloMin": 1000,
+  "eloMax": 1799,
+  "side": "white",
+  "eco": "C51",
+  "intro": {
+    "why": "Você sacrifica o peão de b para ganhar tempo: depois de Bxb4, os lances c3 e d4 constroem um grande centro e abrem caminho para o ataque.",
+    "plan": "Jogar c3 e d4 com o tempo ganho e manter as peças ativas, em vez de recuperar o peão logo."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Gambito Evans",
+      "moves": [
+        {
+          "san": "e4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de f1 e para a dama.",
+          "plan": "Ocupar o centro e liberar as peças.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam responder com e5, ocupando também o centro."
+        },
+        {
+          "san": "e5"
+        },
+        {
+          "san": "Nf3",
+          "why": "O cavalo desenvolve com tempo e ataca e5, obrigando as Pretas a defender o peão.",
+          "plan": "Desenvolver as peças menores antes de mexer em outros peões.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "As Pretas defendem e5 com Cc6."
+        },
+        {
+          "san": "Nc6"
+        },
+        {
+          "san": "Bc4",
+          "why": "O bispo sai para uma boa diagonal e mira f7, o ponto mais fraco das Pretas no começo.",
+          "plan": "Desenvolver com tempo e preparar o roque e o ataque a f7.",
+          "tags": [
+            "desenvolvimento",
+            "diagonal"
+          ],
+          "reply": "As Pretas equilibram o desenvolvimento com Bc5."
+        },
+        {
+          "san": "Bc5"
+        },
+        {
+          "san": "b4",
+          "why": "O peão de b é oferecido para atacar o bispo de c5 e ganhar tempo para construir um grande centro com c3 e d4.",
+          "plan": "Jogar c3 e d4 com o tempo ganho e manter as peças ativas.",
+          "tags": [
+            "gambito",
+            "tempo",
+            "centro"
+          ],
+          "reply": "As Pretas costumam aceitar o gambito com Bxb4."
+        }
+      ]
+    }
+  ]
+}

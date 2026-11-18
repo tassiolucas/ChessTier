@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "petrov",
+  "title": "Defesa Petrov (Russa)",
+  "phase": "opening",
+  "eloMin": 1000,
+  "eloMax": 1799,
+  "side": "black",
+  "eco": "C42",
+  "intro": {
+    "why": "Em vez de se defender, você contra-ataca o peão de e4. O resultado é uma posição simétrica e muito sólida, em que o cuidado com a ordem dos lances é o que importa.",
+    "plan": "Responder a 3.Cxe5 com d6, só então capturar e4 e igualar com d5, Bd6 e roque."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Defesa Petrov (Russa)",
+      "moves": [
+        {
+          "san": "e4"
+        },
+        {
+          "san": "e5",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de f8 e para a dama.",
+          "plan": "Responder ao centro com centro.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas costumam desenvolver o cavalo com Cf3, atacando e5."
+        },
+        {
+          "san": "Nf3"
+        },
+        {
+          "san": "Nf6",
+          "why": "Em vez de apenas defender e5, o cavalo ataca o peão de e4 e devolve a pressão às Brancas.",
+          "plan": "Contra-atacar e manter um jogo simétrico e sólido.",
+          "tags": [
+            "contra-ataque",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas costumam capturar com Cxe5."
+        },
+        {
+          "san": "Nxe5"
+        },
+        {
+          "san": "d6",
+          "why": "O peão ataca o cavalo de e5 antes de qualquer captura. Pegar e4 logo seria um erro, porque De2 criaria ameaças difíceis de parar.",
+          "plan": "Expulsar o cavalo e só depois recuperar o peão de e4.",
+          "tags": [
+            "defesa",
+            "armadilha"
+          ],
+          "reply": "As Brancas recuam o cavalo com Cf3."
+        },
+        {
+          "san": "Nf3"
+        },
+        {
+          "san": "Nxe4",
+          "why": "Agora a captura é segura: as Pretas recuperam o peão e o jogo fica equilibrado.",
+          "plan": "Recuperar o material e depois jogar d5, desenvolver o bispo e roquear.",
+          "tags": [
+            "captura",
+            "igualdade"
+          ],
+          "reply": "As Brancas ocupam o centro com d4."
+        },
+        {
+          "san": "d4"
+        },
+        {
+          "san": "d5",
+          "why": "O peão protege o cavalo de e4, divide o centro e abre a diagonal do bispo de c8.",
+          "plan": "Igualar o centro, desenvolver o bispo de f8 e roquear.",
+          "tags": [
+            "centro",
+            "igualdade"
+          ],
+          "reply": "As Brancas costumam desenvolver o bispo com Bd3, atacando o cavalo."
+        }
+      ]
+    }
+  ]
+}

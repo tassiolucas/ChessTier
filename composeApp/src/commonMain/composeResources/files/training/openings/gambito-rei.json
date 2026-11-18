@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "id": "gambito-rei",
+  "title": "Gambito do Rei",
+  "phase": "opening",
+  "eloMin": 1000,
+  "eloMax": 1799,
+  "side": "white",
+  "eco": "C34",
+  "intro": {
+    "why": "Um gambito romântico: você oferece o peão de f para desviar e5, ocupar o centro com d4 e abrir a coluna f contra o rei preto. O preço é um rei branco um pouco exposto.",
+    "plan": "Construir o centro com d4 e Bc4, recuperar o peão de f4 e atacar f7."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Gambito do Rei",
+      "moves": [
+        {
+          "san": "e4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de f1 e para a dama.",
+          "plan": "Ocupar o centro e liberar as peças.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam responder com e5, ocupando também o centro."
+        },
+        {
+          "san": "e5"
+        },
+        {
+          "san": "f4",
+          "why": "O peão de f é oferecido para desviar o peão de e5 e deixar as Brancas ocuparem o centro com d4 e abrirem a coluna f.",
+          "plan": "Abrir a coluna f, ocupar o centro e atacar o rei preto.",
+          "tags": [
+            "gambito",
+            "centro"
+          ],
+          "reply": "As Pretas costumam aceitar o gambito com exf4."
+        },
+        {
+          "san": "exf4"
+        },
+        {
+          "san": "Nf3",
+          "why": "O cavalo desenvolve com tempo e controla h4, evitando o xeque da dama preta nessa casa.",
+          "plan": "Recuperar o peão de f4 com d4 e Bc4 e usar a coluna f aberta.",
+          "tags": [
+            "desenvolvimento",
+            "segurança do rei"
+          ],
+          "reply": "As Pretas costumam sustentar o peão extra com d6 ou g5."
+        },
+        {
+          "san": "d6"
+        }
+      ]
+    },
+    {
+      "id": "falkbeer",
+      "name": "Contragambito Falkbeer",
+      "moves": [
+        {
+          "san": "e4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de f1 e para a dama.",
+          "plan": "Ocupar o centro e liberar as peças.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam responder com e5, ocupando também o centro."
+        },
+        {
+          "san": "e5"
+        },
+        {
+          "san": "f4",
+          "why": "O peão de f é oferecido para desviar o peão de e5 e deixar as Brancas ocuparem o centro com d4 e abrirem a coluna f.",
+          "plan": "Abrir a coluna f, ocupar o centro e atacar o rei preto.",
+          "tags": [
+            "gambito",
+            "centro"
+          ],
+          "reply": "As Pretas costumam aceitar o gambito com exf4."
+        },
+        {
+          "san": "d5"
+        },
+        {
+          "san": "exd5",
+          "why": "O peão aceita o desafio e captura em d5, ficando com um peão a mais.",
+          "plan": "Aceitar o material e devolvê-lo na hora certa para neutralizar o ataque.",
+          "tags": [
+            "captura",
+            "material"
+          ],
+          "reply": "As Pretas avançam o peão para e4, ganhando espaço e tempo contra o centro branco."
+        },
+        {
+          "san": "e4"
+        },
+        {
+          "san": "d3",
+          "why": "O peão ataca o peão de e4 e abre o caminho do bispo de c1, para desfazer o avanço preto.",
+          "plan": "Desfazer o avanço de e4 e desenvolver com Cc3 e Cf3.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas desenvolvem o cavalo com Cf6, ganhando tempo."
+        },
+        {
+          "san": "Nf6"
+        }
+      ]
+    }
+  ]
+}
