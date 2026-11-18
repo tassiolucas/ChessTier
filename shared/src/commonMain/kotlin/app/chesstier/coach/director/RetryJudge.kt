@@ -49,6 +49,13 @@ class RetryJudge private constructor(
         /** Win-chance points a move may lose against the best and still count. */
         const val DEFAULT_TOLERANCE = 5.0
 
+        /** A judge for a known right answer (a training line, #445): only [bestUci] counts. Null when it is not legal at [fenBefore]. */
+        fun forLine(fenBefore: String, bestUci: String): RetryJudge? {
+            val game = runCatching { ChessGame.fromFen(fenBefore) }.getOrNull() ?: return null
+            val best = Move.fromUci(bestUci)?.takeIf(game::isLegal) ?: return null
+            return RetryJudge(bestUci, setOf(bestUci), game.san(best), fenBefore)
+        }
+
         /** null = no usable best move in the position before the mistake. */
         fun from(mistake: MoveAnalysis, tolerance: Double = DEFAULT_TOLERANCE): RetryJudge? {
             val game = runCatching { ChessGame.fromFen(mistake.fenBefore) }.getOrNull() ?: return null

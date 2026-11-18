@@ -180,6 +180,18 @@ class TrainingFacade(
     val openingsArea = academyAreas.filterIsInstance<app.chesstier.academy.openings.OpeningsArea>().single()
     val middlegameArea = academyAreas.filterIsInstance<app.chesstier.academy.middlegame.MiddlegameArea>().single()
     val tacticsArea = academyAreas.filterIsInstance<app.chesstier.academy.tactics.TacticsArea>().single()
+    /**
+     * Training session (#445) from a pack JSON (schema v1, see `TrainingPackRepository`): null when the JSON is unreadable,
+     * fails the content check, or has an untrainable line. The screen waits for the design (#447).
+     */
+    fun trainingSession(
+        packJson: String, lineId: String? = null, startSlots: Map<String, app.chesstier.training.session.PileSlot> = emptyMap(),
+    ): app.chesstier.training.session.TrainingSession? {
+        val pack = app.chesstier.training.pack.TrainingPackReader.parse(packJson) ?: return null
+        if (app.chesstier.training.pack.TrainingPackCheck.problems(pack).isNotEmpty()) return null
+        return app.chesstier.training.session.TrainingSession.of(pack, lineId, startSlots)
+    }
+
     /** Spaced-repetition state of the Academia opening lines (#303). */
     val openingReviews = app.chesstier.academy.openings.ReviewBook(boardStore)
 
