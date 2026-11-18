@@ -1,0 +1,197 @@
+{
+  "schema": 1,
+  "id": "dois-cavalos",
+  "title": "Defesa dos Dois Cavalos",
+  "phase": "opening",
+  "eloMin": 600,
+  "eloMax": 1799,
+  "side": "black",
+  "eco": "C55",
+  "intro": {
+    "why": "As Pretas contra-atacam e4 em vez de defender passivamente; a posição fica tática desde cedo.",
+    "plan": "Responder a Cg5 com ...d5 e, depois de exd5, jogar ...Ca5."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Defesa dos Dois Cavalos",
+      "moves": [
+        {
+          "san": "e4"
+        },
+        {
+          "san": "e5",
+          "why": "O peão ocupa o centro e abre caminho para o bispo e para a dama.",
+          "plan": "Responder ao centro com centro.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas costumam desenvolver o cavalo para f3, atacando e5."
+        },
+        {
+          "san": "Nf3"
+        },
+        {
+          "san": "Nc6",
+          "why": "O cavalo defende e5 e desenvolve uma peça ao mesmo tempo.",
+          "plan": "Proteger o centro com peças bem colocadas.",
+          "tags": [
+            "defesa",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas costumam jogar Bc4, mirando f7."
+        },
+        {
+          "san": "Bc4"
+        },
+        {
+          "san": "Nf6",
+          "why": "Em vez de só defender, o cavalo ataca e4 e cria jogo para as Pretas.",
+          "plan": "Contra-atacar o centro e roquear.",
+          "tags": [
+            "contra-ataque",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas costumam jogar Cg5, atacando f7."
+        }
+      ]
+    },
+    {
+      "id": "agressiva",
+      "name": "Linha principal com Cg5",
+      "moves": [
+        {
+          "san": "e4"
+        },
+        {
+          "san": "e5",
+          "why": "O peão ocupa o centro e abre caminho para o bispo e para a dama.",
+          "plan": "Responder ao centro com centro.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas costumam desenvolver o cavalo para f3, atacando e5."
+        },
+        {
+          "san": "Nf3"
+        },
+        {
+          "san": "Nc6",
+          "why": "O cavalo defende e5 e desenvolve uma peça ao mesmo tempo.",
+          "plan": "Proteger o centro com peças bem colocadas.",
+          "tags": [
+            "defesa",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas costumam jogar Bc4, mirando f7."
+        },
+        {
+          "san": "Bc4"
+        },
+        {
+          "san": "Nf6",
+          "why": "Em vez de só defender, o cavalo ataca e4 e cria jogo para as Pretas.",
+          "plan": "Contra-atacar o centro e roquear.",
+          "tags": [
+            "contra-ataque",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas costumam jogar Cg5, atacando f7."
+        },
+        {
+          "san": "Ng5"
+        },
+        {
+          "san": "d5",
+          "why": "O peão ataca o bispo de c4 e corta a diagonal que apontava para f7.",
+          "plan": "Neutralizar o ataque a f7 com um golpe central.",
+          "tags": [
+            "centro",
+            "defesa"
+          ],
+          "reply": "As Brancas capturam com exd5."
+        },
+        {
+          "san": "exd5"
+        },
+        {
+          "san": "Na5",
+          "why": "O cavalo ataca o bispo de c4 em vez de recapturar o peão, e evita a armadilha do Fígado Frito.",
+          "plan": "Tirar o bispo da diagonal e devolver o peão por iniciativa.",
+          "tags": [
+            "iniciativa",
+            "defesa"
+          ],
+          "reply": "As Brancas dão xeque com Bb5."
+        },
+        {
+          "san": "Bb5+"
+        },
+        {
+          "san": "c6",
+          "why": "O peão bloqueia o xeque e ataca o peão de d5.",
+          "plan": "Abrir linhas contra d5 e ganhar espaço.",
+          "tags": [
+            "bloqueio",
+            "centro"
+          ],
+          "reply": "As Brancas capturam com dxc6."
+        },
+        {
+          "san": "dxc6"
+        },
+        {
+          "san": "bxc6",
+          "why": "A recaptura com o peão de b ataca o bispo e mantém o centro.",
+          "plan": "Ganhar tempo atacando o bispo e formar centro com peões.",
+          "tags": [
+            "captura",
+            "tempo"
+          ],
+          "reply": "As Brancas recuam o bispo com Be2."
+        },
+        {
+          "san": "Be2"
+        },
+        {
+          "san": "h6",
+          "why": "O peão pergunta ao cavalo de g5 o que ele vai fazer e o empurra de volta.",
+          "plan": "Afastar o cavalo e retomar a iniciativa.",
+          "tags": [
+            "tempo",
+            "ataque ao cavalo"
+          ],
+          "reply": "As Brancas voltam com o cavalo para f3."
+        },
+        {
+          "san": "Nf3"
+        },
+        {
+          "san": "e4",
+          "why": "O peão ganha espaço e ataca o cavalo de f3.",
+          "plan": "Ganhar tempo e abrir a diagonal do bispo.",
+          "tags": [
+            "espaço",
+            "tempo"
+          ],
+          "reply": "As Brancas centralizam o cavalo com Ce5."
+        },
+        {
+          "san": "Ne5"
+        },
+        {
+          "san": "Bd6",
+          "why": "O bispo ataca o cavalo de e5 e completa o desenvolvimento.",
+          "plan": "Atacar o cavalo avançado e roquear.",
+          "tags": [
+            "desenvolvimento",
+            "ataque ao cavalo"
+          ],
+          "reply": "As Brancas costumam apoiar o cavalo com d4."
+        }
+      ]
+    }
+  ]
+}

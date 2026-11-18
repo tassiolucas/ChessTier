@@ -1,0 +1,229 @@
+{
+  "schema": 1,
+  "id": "italiana",
+  "title": "Abertura Italiana (Giuoco Piano)",
+  "phase": "opening",
+  "eloMin": 600,
+  "eloMax": 1799,
+  "side": "white",
+  "eco": "C50",
+  "intro": {
+    "why": "Desenvolve rápido e põe o bispo em c4, de olho em f7, o ponto mais frágil das Pretas no começo. É a forma mais direta de seguir os princípios: peças fora, centro e roque.",
+    "plan": "Montar o centro com c3 e d4, ou jogar devagar com d3."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Abertura Italiana (Giuoco Piano)",
+      "moves": [
+        {
+          "san": "e4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de f1 e para a dama.",
+          "plan": "Ocupar o centro e liberar as peças.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam responder com e5, ocupando também o centro."
+        },
+        {
+          "san": "e5"
+        },
+        {
+          "san": "Nf3",
+          "why": "O cavalo desenvolve com tempo e ataca e5, obrigando as Pretas a defender o peão.",
+          "plan": "Desenvolver as peças menores antes de mexer em outros peões.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "As Pretas defendem e5 com Cc6."
+        },
+        {
+          "san": "Nc6"
+        },
+        {
+          "san": "Bc4",
+          "why": "O bispo mira f7, o ponto mais frágil das Pretas no começo, e prepara o roque.",
+          "plan": "Pressionar f7 e roquear logo.",
+          "tags": [
+            "desenvolvimento",
+            "diagonal"
+          ],
+          "reply": "As Pretas equilibram com Bc5."
+        },
+        {
+          "san": "Bc5"
+        }
+      ]
+    },
+    {
+      "id": "pianissimo",
+      "name": "Pianissimo",
+      "moves": [
+        {
+          "san": "e4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de f1 e para a dama.",
+          "plan": "Ocupar o centro e liberar as peças.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam responder com e5, ocupando também o centro."
+        },
+        {
+          "san": "e5"
+        },
+        {
+          "san": "Nf3",
+          "why": "O cavalo desenvolve com tempo e ataca e5, obrigando as Pretas a defender o peão.",
+          "plan": "Desenvolver as peças menores antes de mexer em outros peões.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "As Pretas defendem e5 com Cc6."
+        },
+        {
+          "san": "Nc6"
+        },
+        {
+          "san": "Bc4",
+          "why": "O bispo mira f7, o ponto mais frágil das Pretas no começo, e prepara o roque.",
+          "plan": "Pressionar f7 e roquear logo.",
+          "tags": [
+            "desenvolvimento",
+            "diagonal"
+          ],
+          "reply": "As Pretas equilibram com Bc5."
+        },
+        {
+          "san": "Bc5"
+        },
+        {
+          "san": "c3",
+          "why": "O peão prepara d4 para ocupar o centro e dá uma casa de recuo ao bispo.",
+          "plan": "Montar o centro com c3 e d4.",
+          "tags": [
+            "centro",
+            "preparação"
+          ],
+          "reply": "As Pretas desenvolvem o cavalo com Cf6, atacando e4."
+        },
+        {
+          "san": "Nf6"
+        },
+        {
+          "san": "d3",
+          "why": "O peão protege e4 sem abrir o jogo e solta o bispo de c1.",
+          "plan": "Jogar com calma: Cbd2, roque e depois manobras.",
+          "tags": [
+            "estrutura",
+            "solidez"
+          ],
+          "reply": "As Pretas respondem com d6 e igualam o jogo."
+        },
+        {
+          "san": "d6"
+        }
+      ]
+    },
+    {
+      "id": "moller",
+      "name": "Ataque Møller",
+      "moves": [
+        {
+          "san": "e4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de f1 e para a dama.",
+          "plan": "Ocupar o centro e liberar as peças.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam responder com e5, ocupando também o centro."
+        },
+        {
+          "san": "e5"
+        },
+        {
+          "san": "Nf3",
+          "why": "O cavalo desenvolve com tempo e ataca e5, obrigando as Pretas a defender o peão.",
+          "plan": "Desenvolver as peças menores antes de mexer em outros peões.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "As Pretas defendem e5 com Cc6."
+        },
+        {
+          "san": "Nc6"
+        },
+        {
+          "san": "Bc4",
+          "why": "O bispo mira f7, o ponto mais frágil das Pretas no começo, e prepara o roque.",
+          "plan": "Pressionar f7 e roquear logo.",
+          "tags": [
+            "desenvolvimento",
+            "diagonal"
+          ],
+          "reply": "As Pretas equilibram com Bc5."
+        },
+        {
+          "san": "Bc5"
+        },
+        {
+          "san": "c3",
+          "why": "O peão prepara d4 para ocupar o centro e dá uma casa de recuo ao bispo.",
+          "plan": "Montar o centro com c3 e d4.",
+          "tags": [
+            "centro",
+            "preparação"
+          ],
+          "reply": "As Pretas desenvolvem o cavalo com Cf6, atacando e4."
+        },
+        {
+          "san": "Nf6"
+        },
+        {
+          "san": "d4",
+          "why": "O peão ataca o centro e oferece e4 para abrir o jogo e ganhar tempo com as peças.",
+          "plan": "Abrir o centro com as peças mais ativas.",
+          "tags": [
+            "centro",
+            "ruptura"
+          ],
+          "reply": "As Pretas capturam com exd4."
+        },
+        {
+          "san": "exd4"
+        },
+        {
+          "san": "cxd4",
+          "why": "O peão recaptura e ataca o bispo de c5, refazendo um centro forte.",
+          "plan": "Ganhar tempo atacando o bispo e formar o centro d4 e e4.",
+          "tags": [
+            "centro",
+            "tempo"
+          ],
+          "reply": "As Pretas dão xeque com Bb4."
+        },
+        {
+          "san": "Bb4+"
+        },
+        {
+          "san": "Nc3",
+          "why": "O cavalo bloqueia o xeque, se desenvolve e protege e4.",
+          "plan": "Ganhar tempo para o roque e para o ataque.",
+          "tags": [
+            "desenvolvimento",
+            "defesa"
+          ],
+          "reply": "As Pretas pegam o peão de e4 com Cxe4, e o jogo fica agudo."
+        },
+        {
+          "san": "Nxe4"
+        }
+      ]
+    }
+  ]
+}

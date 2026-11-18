@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "escandinava",
+  "title": "Defesa Escandinava",
+  "phase": "opening",
+  "eloMin": 600,
+  "eloMax": 1399,
+  "side": "black",
+  "eco": "B01",
+  "intro": {
+    "why": "As Pretas capturam o peão de e4 logo no começo; a dama sai cedo, mas a estrutura que vem depois é sólida.",
+    "plan": "Recuar a dama para a5 e jogar c6, Bf5 e e6."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Defesa Escandinava",
+      "moves": [
+        {
+          "san": "e4"
+        },
+        {
+          "san": "d5",
+          "why": "O peão desafia e4 já no segundo lance, para disputar o centro.",
+          "plan": "Abrir o jogo e tirar das Brancas o peão central.",
+          "tags": [
+            "centro",
+            "abertura do jogo"
+          ],
+          "reply": "As Brancas costumam capturar com exd5."
+        },
+        {
+          "san": "exd5"
+        },
+        {
+          "san": "Qxd5",
+          "why": "A dama recupera o peão e ocupa o centro, ao preço de poder ser atacada.",
+          "plan": "Recuperar o material e ficar com o centro.",
+          "tags": [
+            "captura",
+            "dama"
+          ],
+          "reply": "As Brancas atacam a dama com Cc3."
+        },
+        {
+          "san": "Nc3"
+        },
+        {
+          "san": "Qa5",
+          "why": "A dama recua para uma casa segura, de onde ainda vigia o centro.",
+          "plan": "Escapar do ataque sem perder tempo e depois jogar c6, Bf5 e e6.",
+          "tags": [
+            "dama",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas ganham espaço com d4 e desenvolvem as peças."
+        }
+      ]
+    },
+    {
+      "id": "cf6",
+      "name": "Escandinava com 2...Cf6",
+      "moves": [
+        {
+          "san": "e4"
+        },
+        {
+          "san": "d5",
+          "why": "O peão desafia e4 já no segundo lance, para disputar o centro.",
+          "plan": "Abrir o jogo e tirar das Brancas o peão central.",
+          "tags": [
+            "centro",
+            "abertura do jogo"
+          ],
+          "reply": "As Brancas costumam capturar com exd5."
+        },
+        {
+          "san": "exd5"
+        },
+        {
+          "san": "Qxd5",
+          "why": "Em vez da dama, o cavalo ataca o peão de d5, e a dama não precisa sair cedo.",
+          "plan": "Recuperar o peão com uma peça, sem expor a dama.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "As Brancas costumam ocupar o centro com d4."
+        },
+        {
+          "san": "Nc3"
+        },
+        {
+          "san": "Qa5",
+          "why": "O cavalo recaptura o peão e fica bem colocado no centro.",
+          "plan": "Igualar o material e continuar desenvolvendo.",
+          "tags": [
+            "captura",
+            "centro"
+          ],
+          "reply": "As Brancas desenvolvem o cavalo com Cf3."
+        }
+      ]
+    }
+  ]
+}
