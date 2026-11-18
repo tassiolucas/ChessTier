@@ -44,7 +44,7 @@
         },
         {
           "san": "f4",
-          "why": "O peão ataca e5 e abre a coluna f, como no Gambito do Rei, mas com o cavalo já em jogo.",
+          "why": "O peão ataca e5 e prepara a abertura da coluna f, como no Gambito do Rei, mas com o cavalo já em jogo.",
           "plan": "Atacar o centro preto e abrir linhas para as peças.",
           "tags": [
             "centro",

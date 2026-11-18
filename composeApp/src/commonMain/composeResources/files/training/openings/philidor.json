@@ -60,7 +60,7 @@
         },
         {
           "san": "Nbd7",
-          "why": "Esse cavalo defende e5 mais uma vez sem trancar o bispo de c8.",
+          "why": "O cavalo defende e5 mais uma vez e libera o peão c para jogar c6; o preço é trancar por enquanto o bispo de c8.",
           "plan": "Segurar e5 e depois jogar c6 e roquear.",
           "tags": [
             "defesa",

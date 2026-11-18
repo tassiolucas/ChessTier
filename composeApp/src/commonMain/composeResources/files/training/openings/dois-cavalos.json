@@ -171,7 +171,7 @@
         {
           "san": "e4",
           "why": "O peão ganha espaço e ataca o cavalo de f3.",
-          "plan": "Ganhar tempo e abrir a diagonal do bispo.",
+          "plan": "Ganhar espaço com tempo e seguir desenvolvendo as peças.",
           "tags": [
             "espaço",
             "tempo"
@@ -183,8 +183,8 @@
         },
         {
           "san": "Bd6",
-          "why": "O bispo ataca o cavalo de e5 e completa o desenvolvimento.",
-          "plan": "Atacar o cavalo avançado e roquear.",
+          "why": "O bispo ataca o cavalo de e5 e desenvolve a última peça menor do flanco do rei.",
+          "plan": "Atacar o cavalo avançado e depois roquear.",
           "tags": [
             "desenvolvimento",
             "ataque ao cavalo"

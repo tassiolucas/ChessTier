@@ -112,8 +112,8 @@
         },
         {
           "san": "c3",
-          "why": "O peão reforça d4 e dá um recuo seguro à dama e ao cavalo.",
-          "plan": "Completar a cadeia de peões e depois jogar Cbd2 e Bd3.",
+          "why": "O peão apoia d4, que o peão preto de c5 pressiona, fecha a cadeia c3–d4–e3 e deixa a casa c2 livre para o bispo ou a dama.",
+          "plan": "Formar a cadeia c3–d4–e3 e levar o cavalo de b1 para d2, já que c3 está ocupada, antes de Bd3.",
           "tags": [
             "estrutura",
             "centro"

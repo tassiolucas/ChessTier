@@ -21,7 +21,7 @@
         },
         {
           "san": "d5",
-          "why": "O peão desafia e4 já no segundo lance, para disputar o centro.",
+          "why": "O peão desafia e4 já no primeiro lance das Pretas, para disputar o centro.",
           "plan": "Abrir o jogo e tirar das Brancas o peão central.",
           "tags": [
             "centro",
@@ -66,7 +66,7 @@
         },
         {
           "san": "d5",
-          "why": "O peão desafia e4 já no segundo lance, para disputar o centro.",
+          "why": "O peão desafia e4 já no primeiro lance das Pretas, para disputar o centro.",
           "plan": "Abrir o jogo e tirar das Brancas o peão central.",
           "tags": [
             "centro",
@@ -78,8 +78,8 @@
           "san": "exd5"
         },
         {
-          "san": "Qxd5",
-          "why": "Em vez da dama, o cavalo ataca o peão de d5, e a dama não precisa sair cedo.",
+          "san": "Nf6",
+          "why": "O cavalo ataca o peão de d5 em vez de recapturar com a dama, e assim a dama não precisa sair cedo.",
           "plan": "Recuperar o peão com uma peça, sem expor a dama.",
           "tags": [
             "desenvolvimento",
@@ -88,17 +88,43 @@
           "reply": "As Brancas costumam ocupar o centro com d4."
         },
         {
-          "san": "Nc3"
+          "san": "d4"
         },
         {
-          "san": "Qa5",
-          "why": "O cavalo recaptura o peão e fica bem colocado no centro.",
+          "san": "Nxd5",
+          "why": "O cavalo recaptura o peão de d5 e fica bem colocado no centro, sem ter perdido tempo com a dama.",
           "plan": "Igualar o material e continuar desenvolvendo.",
           "tags": [
             "captura",
             "centro"
           ],
           "reply": "As Brancas desenvolvem o cavalo com Cf3."
+        },
+        {
+          "san": "Nf3"
+        },
+        {
+          "san": "g6",
+          "why": "O peão abre a casa g7 para o bispo de f8, que de lá vai mirar d4 pela grande diagonal.",
+          "plan": "Preparar o fianqueto do bispo e depois roquear.",
+          "tags": [
+            "desenvolvimento",
+            "fianqueto"
+          ],
+          "reply": "As Brancas desenvolvem o bispo com Be2."
+        },
+        {
+          "san": "Be2"
+        },
+        {
+          "san": "Bg7",
+          "why": "O bispo ocupa a grande diagonal, aumenta a pressão sobre d4 e deixa o rei pronto para o roque curto.",
+          "plan": "Pressionar o centro branco e roquear.",
+          "tags": [
+            "desenvolvimento",
+            "roque"
+          ],
+          "reply": "As Brancas costumam roquear."
         }
       ]
     }
