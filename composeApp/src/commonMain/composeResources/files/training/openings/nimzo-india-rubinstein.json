@@ -142,8 +142,8 @@
         },
         {
           "san": "Qc7",
-          "why": "A dama sai da coluna d, protege c5 e prepara e5, para disputar o centro com peões.",
-          "plan": "Preparar e5 e manter o peão de c5 firme.",
+          "why": "A dama sai da coluna d, protege o cavalo de c6 e prepara e5, para disputar o centro com peões.",
+          "plan": "Preparar e5 e manter o cavalo de c6 firme.",
           "tags": [
             "dama",
             "centro"
