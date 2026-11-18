@@ -9,6 +9,7 @@ import app.chesstier.endgame.EndgameVerdict
 import app.chesstier.engine.EngineKind
 import app.chesstier.engine.EngineSettings
 import app.chesstier.engine.NativeChessEngine
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import java.io.File
 import kotlin.test.Test
@@ -65,6 +66,20 @@ class ShippedMiddleEndPacksTest {
         }
     }
 
+    @Test fun everyPackStartsEachLineFromADifferentPosition() {
+        (middlegame + endgames).forEach { pack ->
+            val starts = pack.lines.map { key(checkNotNull(it.startFen)) }
+            assertEquals(starts.size, starts.toSet().size, "${pack.id}: two lines start from the same position")
+        }
+    }
+
+    @Test fun noPackRepeatsACard() {
+        (middlegame + endgames).forEach { pack ->
+            val cards = studentSteps(pack).map { "${key(it.before.fen())} ${it.san}" }
+            assertEquals(cards.size, cards.toSet().size, "${pack.id}: same position and move on two cards")
+        }
+    }
+
     @Test fun endgameStudentMovesKeepTheWinAccordingToTheTablebase() = runTest {
         val oracle = object : EndgameOracle {
             override suspend fun probe(fen: String): EndgameVerdict? =
@@ -86,9 +101,12 @@ class ShippedMiddleEndPacksTest {
         packEngineLoss.forEach { (at, loss) -> assertTrue(loss <= MAX_LOSS_CP, "$at loses $loss cp") }
     }
 
-    /** Same check against the engine the app ships; runs only where STOCKFISH_PATH points at a Stockfish binary. */
-    @Test fun middlegameStudentMovesAreWithinTheToleranceOnTheLocalEngine() = runTest {
-        if (System.getenv("STOCKFISH_PATH").isNullOrBlank()) return@runTest
+    /**
+     * Same check against the engine the app ships; runs only where STOCKFISH_PATH points at a Stockfish binary.
+     * The engine blocks on a real process, so it runs under [runBlocking]: runTest would fail with UncompletedCoroutinesError.
+     */
+    @Test fun middlegameStudentMovesAreWithinTheToleranceOnTheLocalEngine() = runBlocking {
+        if (System.getenv("STOCKFISH_PATH").isNullOrBlank()) return@runBlocking
         val engine = NativeChessEngine()
         engine.start(EngineSettings(kind = EngineKind.STOCKFISH, elo = 3190, skillLevel = 20))
         try {

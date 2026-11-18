@@ -45,7 +45,7 @@
         },
         {
           "san": "b7",
-          "why": "Falta um só lance para promover, e o rei preto está em e4, longe das casas b7 e b8. O peão avança sem risco.",
+          "why": "Falta um só lance para promover, e o rei preto está em e4, longe da casa de promoção, b8. O peão avança sem risco.",
           "plan": "Chegar à sétima fileira com o rei adversário ainda longe.",
           "tags": [
             "peão passado",
@@ -102,7 +102,7 @@
         },
         {
           "san": "a6",
-          "why": "Faltam dois lances para promover, e o rei preto ainda está longe de a7 e a8. O peão de torre passa sem ajuda do rei.",
+          "why": "Faltam dois lances para promover, e o rei preto ainda está longe da casa de promoção, a8. O peão de torre passa sem ajuda do rei.",
           "plan": "Manter o ritmo do peão com o rei adversário distante.",
           "tags": [
             "peão passado",

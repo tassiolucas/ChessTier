@@ -22,7 +22,6 @@
           "plan": "Ficar à frente do peão e só então avançá-lo.",
           "tags": [
             "rei ativo",
-            "oposição",
             "peão passado"
           ],
           "reply": "As Pretas jogam o rei para d8, tentando ficar perto do peão."
@@ -64,8 +63,7 @@
           "plan": "Cobrir a casa de promoção antes de coroar o peão.",
           "tags": [
             "rei ativo",
-            "casa de promoção",
-            "oposição"
+            "casa de promoção"
           ],
           "reply": "O rei preto já não impede a promoção e escapa para f6."
         },
@@ -92,12 +90,12 @@
       "moves": [
         {
           "san": "Kd5",
-          "why": "O rei passa à frente do peão e ameaça ocupar c6 ou e6, as casas-chave do peão de d4. Com o rei numa delas, o peão sempre promove.",
+          "why": "O rei passa à frente do peão e chega a d5, de onde alcança c6, d6 e e6, as casas-chave do peão de d4. Com o rei numa delas, o peão promove.",
           "plan": "Conquistar uma casa-chave: com o rei nela e o peão atrás, o peão promove.",
           "tags": [
             "casas-chave",
             "rei ativo",
-            "oposição"
+            "peão passado"
           ],
           "reply": "As Pretas jogam o rei para e7, para guardar a sexta fileira."
         },
@@ -106,8 +104,8 @@
         },
         {
           "san": "Kc6",
-          "why": "O rei branco chega a c6, uma casa-chave que o rei preto não alcança. Dali ele controla b7, c7 e d7 e se aproxima da oitava fileira.",
-          "plan": "Ocupar a casa-chave quando o rei preto não consegue disputá-la.",
+          "why": "O rei branco chega a c6, uma casa-chave: com o rei nela, o peão de d4 promove mesmo com o rei preto por perto. Dali ele também controla b7, c7 e d7.",
+          "plan": "Ocupar a casa-chave e só então pensar no peão.",
           "tags": [
             "casas-chave",
             "rei ativo",
@@ -120,21 +118,21 @@
         },
         {
           "san": "Kc7",
-          "why": "O rei sobe para c7 e tira do rei preto as casas d7, d8 e e7 ao mesmo tempo. O adversário perde terreno a cada lance.",
-          "plan": "Reduzir as casas do rei preto, empurrando-o para a borda.",
+          "why": "O rei sobe para c7 e controla d6, d7 e d8: o rei preto fica sem a coluna d, a coluna do peão. Ele ainda tem e7, f7 e f8, mas não consegue mais ficar à frente do peão.",
+          "plan": "Tirar a coluna d do rei preto, para o peão avançar com o rei por trás.",
           "tags": [
             "rei ativo",
             "sétima fileira",
-            "oposição"
+            "casas-chave"
           ],
-          "reply": "O rei preto volta para e7 e tenta defender as casas diante do peão."
+          "reply": "O rei preto volta para e7 e tenta se aproximar do peão."
         },
         {
           "san": "Ke7"
         },
         {
           "san": "d5",
-          "why": "Agora o peão pode avançar: o rei preto está longe de d5 e o rei branco já controla d6 e c6. O peão anda com apoio.",
+          "why": "O peão avança: de d5 ele tira c6 e e6 do rei preto, e o rei de c7 segura d6. O rei preto não consegue chegar ao peão.",
           "plan": "Empurrar o peão depois de dominar as casas à frente dele.",
           "tags": [
             "peão passado",
@@ -145,6 +143,45 @@
         },
         {
           "san": "Kf6"
+        },
+        {
+          "san": "d6",
+          "why": "O peão sobe para d6, protegido pelo rei de c7: o rei preto não pode capturá-lo. Faltam dois passos para a dama.",
+          "plan": "Avançar o peão sempre protegido pelo rei.",
+          "tags": [
+            "peão passado",
+            "proteção do peão",
+            "avanço"
+          ],
+          "reply": "O rei preto vai para e6 e ataca o peão, mas ele está protegido."
+        },
+        {
+          "san": "Ke6"
+        },
+        {
+          "san": "d7",
+          "why": "O peão chega à sétima fileira e o rei de c7 protege d7 e d8. Mesmo que o rei preto chegue a e7, ele não consegue tomar a dama que vai surgir em d8.",
+          "plan": "Aproximar o peão da promoção mantendo-o defendido.",
+          "tags": [
+            "peão passado",
+            "promoção",
+            "casa de promoção"
+          ],
+          "reply": "O rei preto vai para e7, ao lado da casa de promoção."
+        },
+        {
+          "san": "Ke7"
+        },
+        {
+          "san": "d8=Q+",
+          "why": "A casa d8 está protegida pelo rei de c7: o peão vira dama com xeque e o rei preto não pode capturá-la. Escolha a dama, mas olhe antes se o rei preto fica sem lances, para não dar afogamento.",
+          "plan": "Transformar a vantagem em dama e depois dar o mate.",
+          "tags": [
+            "promoção",
+            "dama",
+            "afogamento"
+          ],
+          "reply": "Com dama contra rei, o resto é técnica."
         }
       ]
     }

@@ -63,21 +63,21 @@
     {
       "id": "dama-em-e2",
       "name": "Dama em e2 e cavalo em e5",
-      "startFen": "r1bq1rk1/pppn1ppp/3bp3/8/2BP1P2/2N2NP1/PP3P1P/R2QK2R w KQ - 0 10",
+      "startFen": "r1bq1rk1/ppp2ppp/3bpn2/8/2BP1P2/2N2NP1/PP3P1P/R2QK2R w KQ - 1 10",
       "moves": [
         {
           "san": "Qe2",
-          "why": "A dama sai de d1, protege o bispo de c4 e deixa a coluna d livre para a torre. Também prepara o roque sem perder tempo.",
+          "why": "A dama sai de d1, protege o bispo de c4 e vigia a coluna e, onde o peão de e6 fica sob pressão. Ela também libera d1 para uma torre.",
           "plan": "Desenvolver a dama para uma casa que apoia as outras peças.",
           "tags": [
             "dama",
             "desenvolvimento",
             "coordenação"
           ],
-          "reply": "As Pretas desenvolvem o cavalo para f6."
+          "reply": "As Pretas jogam b6 para ativar o bispo de c8."
         },
         {
-          "san": "Nf6"
+          "san": "b6"
         },
         {
           "san": "O-O",
@@ -88,24 +88,24 @@
             "segurança do rei",
             "desenvolvimento"
           ],
-          "reply": "As Pretas jogam b6 para ativar o bispo de c8."
+          "reply": "As Pretas colocam o bispo em b7."
         },
         {
-          "san": "b6"
+          "san": "Bb7"
         },
         {
           "san": "Ne5",
-          "why": "O cavalo salta para e5, protegido pelos peões de d4 e de f4, e dali ataca a casa c6 e a casa f7. É a maior vantagem de ter espaço com o isolado.",
+          "why": "O cavalo salta para e5, protegido pelos peões de d4 e de f4, e dali ataca as casas c6 e f7. É a maior vantagem de ter espaço com o isolado.",
           "plan": "Colocar o cavalo na casa forte antes de pensar em atacar.",
           "tags": [
             "casa forte",
             "cavalo",
             "atividade"
           ],
-          "reply": "As Pretas colocam o bispo em b7."
+          "reply": "As Pretas jogam c5 para desafiar o peão de d4."
         },
         {
-          "san": "Bb7"
+          "san": "c5"
         }
       ]
     }

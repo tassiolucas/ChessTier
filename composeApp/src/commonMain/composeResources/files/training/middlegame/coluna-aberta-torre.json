@@ -25,7 +25,7 @@
             "sétima fileira",
             "torre"
           ],
-          "reply": "As Pretas desenvolvem o cavalo para d7, protegido pela dama e pelo bispo."
+          "reply": "As Pretas desenvolvem o cavalo para d7, defendido só pelo bispo de c8."
         },
         {
           "san": "Nd7"
@@ -63,25 +63,11 @@
     {
       "id": "torre-e-bispo",
       "name": "Torre e bispo contra o peão de b7",
-      "startFen": "rnb2rk1/pp3ppp/4p3/8/8/3BPN2/PP3PPP/2RR2K1 w - - 0 1",
+      "startFen": "r1b2rk1/pp1n1ppp/4p3/8/4B3/4PN2/PP3PPP/2RR2K1 w - - 2 2",
       "moves": [
         {
-          "san": "Be4",
-          "why": "O bispo vai para e4 e passa a atacar o peão de b7. Em seguida a torre entra em c7 e o peão terá dois atacantes.",
-          "plan": "Apontar duas peças contra o peão mais fraco da ala da dama.",
-          "tags": [
-            "bispo",
-            "ataque",
-            "peão fraco"
-          ],
-          "reply": "As Pretas jogam o cavalo para d7, tentando se desenvolver."
-        },
-        {
-          "san": "Nd7"
-        },
-        {
           "san": "Rc7",
-          "why": "A torre invade a sétima fileira: o peão de b7 agora é atacado duas vezes, pelo bispo e pela torre, e só tem um defensor, o bispo de c8.",
+          "why": "O bispo de e4 já ataca o peão de b7, e agora a torre invade a sétima fileira: o peão passa a ser atacado duas vezes e só tem um defensor, o bispo de c8.",
           "plan": "Somar atacantes contra um peão que tem poucos defensores.",
           "tags": [
             "coluna aberta",
