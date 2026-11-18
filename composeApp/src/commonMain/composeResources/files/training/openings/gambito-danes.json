@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "gambito-danes",
+  "title": "Gambito Danês",
+  "phase": "opening",
+  "eloMin": 600,
+  "eloMax": 1399,
+  "side": "white",
+  "eco": "C21",
+  "intro": {
+    "why": "Você entrega dois peões em troca de desenvolvimento e ataque. É uma boa lição sobre o valor do tempo.",
+    "plan": "Desenvolver com Bc4 e Bxb2 e atacar f7 e g7."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Gambito Danês",
+      "moves": [
+        {
+          "san": "e4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de f1 e para a dama.",
+          "plan": "Ocupar o centro e liberar as peças.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam responder com e5, ocupando também o centro."
+        },
+        {
+          "san": "e5"
+        },
+        {
+          "san": "d4",
+          "why": "O peão ataca e5 e oferece uma troca que abre o centro para as peças brancas.",
+          "plan": "Abrir linhas rápido, antes que as Pretas se organizem.",
+          "tags": [
+            "centro",
+            "gambito"
+          ],
+          "reply": "As Pretas capturam com exd4."
+        },
+        {
+          "san": "exd4"
+        },
+        {
+          "san": "c3",
+          "why": "O segundo peão é oferecido para abrir caminho aos bispos e ganhar tempo no desenvolvimento.",
+          "plan": "Trocar peões por tempo e atividade.",
+          "tags": [
+            "gambito",
+            "tempo"
+          ],
+          "reply": "As Pretas podem aceitar com dxc3."
+        },
+        {
+          "san": "dxc3"
+        },
+        {
+          "san": "Bc4",
+          "why": "O bispo mira f7, o ponto mais fraco das Pretas, e prepara a saída das outras peças.",
+          "plan": "Atacar f7 enquanto as peças saem.",
+          "tags": [
+            "desenvolvimento",
+            "ataque ao rei"
+          ],
+          "reply": "As Pretas pegam mais um peão com cxb2."
+        },
+        {
+          "san": "cxb2"
+        },
+        {
+          "san": "Bxb2",
+          "why": "O bispo recaptura e agora os dois bispos brancos miram o rei preto: os peões dados compram tempo e ataque.",
+          "plan": "Usar os dois bispos nas diagonais abertas contra f7 e g7.",
+          "tags": [
+            "bispos",
+            "iniciativa"
+          ],
+          "reply": "As Pretas costumam jogar d5 para frear a diagonal."
+        }
+      ]
+    }
+  ]
+}

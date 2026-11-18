@@ -90,4 +90,22 @@ class LineDrillTest {
     @Test fun unplayableFichaGivesNoDrill() {
         assertNull(LineDrill.of(ficha("e4 e4"), Random(1)))
     }
+
+    @Test fun completionCanBeClaimedOnlyOnceAndOnlyWhenDone() {
+        val d = drill()
+        assertEquals(false, d.claimCompletion())
+        d.toCards()
+        assertEquals(false, d.claimCompletion())
+        repeat(3) { d.answerCard() }
+        assertEquals(DrillStage.DONE, d.stage)
+        assertEquals(true, d.claimCompletion())
+        assertEquals(false, d.claimCompletion())
+    }
+
+    @Test fun cardsLeftCountsDownAndWrongCardStaysInThePile() {
+        val d = drill().toCards()
+        assertEquals(3, d.cardsLeft)
+        d.play(mv("a2a3")); assertEquals(3, d.cardsLeft)
+        d.answerCard(); assertEquals(2, d.cardsLeft)
+    }
 }

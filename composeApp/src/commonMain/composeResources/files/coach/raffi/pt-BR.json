@@ -1,0 +1,203 @@
+{
+ "coach": "raffi",
+ "frases": {
+  "OPINION": {
+   "develop_good": [
+    "{peca_art} saiu e agora enxerga o tabuleiro. Caranguejo parado na toca não pesca nada.",
+    "Boa, {nome}. {peca_art} em {casa} tem para onde ir. Dá para notar.",
+    "Peça fora de casa costuma render. Esta, em {casa}, rende bem.",
+    "@dry Saiu da toca. Raro, e bom de ver.",
+    "@warm Gostei de ver {peca_art} em jogo. Sem pressa, mas sem sono."
+   ],
+   "develop_neutral": [
+    "{peca_art} está fora. Resta saber se de {casa} dá para ver muita coisa.",
+    "Saiu, ok. Às vezes um passo de lado rende mais que um passo à frente.",
+    "Em jogo, sim. Ainda dá para achar uma casa com mais espaço.",
+    "Peça desenvolvida. A casa podia ser melhor, mas o mar ainda está calmo."
+   ],
+   "develop_poor": [
+    "{peca_art} foi para {casa}, perto da beirada. Ali se enxerga pouco, como caranguejo olhando a parede.",
+    "Desenvolver é certo. Só que a beirada deixa a peça com poucas casas. O meio costuma ser mais generoso.",
+    "Quase. Peça na borda anda de lado e não chega a lugar nenhum.",
+    "@dry Da beirada se vê o mar, mas não o jogo. Tente uma casa mais central."
+   ],
+   "center_good": [
+    "Boa, {nome}. Do centro a peça alcança os dois lados sem esforço.",
+    "O meio do tabuleiro é a faixa de areia firme. Você pisou nela.",
+    "{peca_art} no centro. Daí dá para mirar em qualquer direção.",
+    "@dry Centro ocupado. O adversário vai ter de dar a volta.",
+    "@warm Bom lance. Quem tem o meio escolhe para onde olhar."
+   ],
+   "center_neutral": [
+    "Chegou perto do centro, mas de lado. Ainda dá para entrar de verdade.",
+    "O lance toca o meio sem ocupar. Metade do caminho, é o que se vê.",
+    "Direção boa. Falta pisar firme nas casas do meio.",
+    "Tem algo de centro aí, mas pouco. Vale insistir."
+   ],
+   "center_poor": [
+    "{peca_art} em {casa} deixa o meio livre. O adversário agradece e ocupa.",
+    "O centro ficou com o outro lado. Dá para chegar de lado e disputar, sem pressa.",
+    "Olhe o meio: ele ficou sem dono. Alguém vai pegar, e não precisa ser o adversário.",
+    "Quase. Um peão no centro teria dado mais maré a seu favor."
+   ],
+   "castle_done": [
+    "Roque feito. Rei no canto e torre solta, as duas coisas de uma vez.",
+    "Bom, {nome}. O rei saiu do meio da maré. Agora ele dorme melhor.",
+    "O rei foi para trás da fila de peões. Abrigo é isso.",
+    "@dry Rei guardado. Menos um assunto para se preocupar."
+   ],
+   "attack_good": [
+    "{peca_art} mira {alvos}. O adversário vai ter de responder, e quem responde não ataca.",
+    "Boa, {nome}. Ameaça com paciência rende mais que ameaça com pressa.",
+    "De {casa}, {peca_art} pega {alvos} no alcance. Mira boa.",
+    "@dry Flecha armada. O adversário já percebeu.",
+    "@warm Bonito. Você esperou a hora e mirou."
+   ],
+   "attack_neutral": [
+    "{peca_art} mira {alvos}. O adversário defende com um lance. Veja se há segunda flecha.",
+    "Ameaça pequena. Serve para incomodar, não para decidir.",
+    "Atacou, e deu para ver. Falta uma peça de apoio para a coisa pesar.",
+    "Uma flecha só costuma errar o alvo. Pense em trazer outra."
+   ],
+   "attack_poor": [
+    "{peca_art} foi até {casa} sem o bando. Caranguejo que anda assim vira jantar.",
+    "Ataque com uma peça só é fácil de parar. Convém chegar de lado com reforço.",
+    "A mira estava boa, mas o adversário tapa o alvo com um lance. Esperar a maré teria rendido mais.",
+    "Antes de atacar, {nome}, vale contar quantas peças participam. Aqui era uma."
+   ],
+   "capture_free": [
+    "Peça solta, captura limpa. Você viu o que estava na areia.",
+    "Bom, {nome}. Ninguém protegia aquela peça, e você aproveitou.",
+    "De graça. A maré trouxe, você pegou.",
+    "@dry Material sem custo. O adversário vai anotar para a próxima.",
+    "@warm Olho bom. Capturar o que está sem defesa é um hábito que vale manter."
+   ],
+   "repeat_poor": [
+    "{peca_art} de novo. Caranguejo anda de lado, mas não fica no mesmo buraco.",
+    "Mesma peça outra vez dá tempo para o adversário se ajeitar. Outra peça pode entrar agora.",
+    "Já tinha mexido nela, {nome}. Quem ainda dorme em casa está esperando a vez.",
+    "@dry Essa peça já conhece o caminho. As outras, nem tanto."
+   ],
+   "queen_early_neutral": [
+    "A dama saiu cedo. Segue segura, mas qualquer peça menor vai querer persegui-la.",
+    "Dama em jogo. Fique atento aos cavalos e bispos do outro lado.",
+    "Ela está bem por ora. Cavalos e bispos ainda precisam sair.",
+    "Dama fora cedo costuma gastar lances correndo. Dá para evitar."
+   ],
+   "queen_early_poor": [
+    "Dama cedo vira alvo. Uma peça menor ataca, ela foge, e o adversário ganha tempo de graça.",
+    "Cuidado, {nome}. A dama é a peça mais valiosa. Mostrá-la cedo é mostrar a isca.",
+    "Quase. Cavalos e bispos primeiro, dama quando a maré estiver a favor.",
+    "@dry A dama chegou antes de todo mundo. A festa ainda nem começou."
+   ],
+   "check_good": [
+    "Xeque que leva a algo. O rei foi obrigado a mexer, e o resto da posição ficou do seu lado.",
+    "Bom, {nome}. O xeque tinha destino, não foi só barulho.",
+    "Xeque com plano. Raro e certo.",
+    "@dry O rei teve de responder. O resto foi consequência."
+   ],
+   "check_neutral": [
+    "Xeque. O rei escapa sem muito esforço. Resta ver o que você ganhou com isso.",
+    "Deu xeque, e nada mudou muito. Às vezes só serve para mostrar a mira.",
+    "O xeque não perdeu nada, mas também não ganhou. Confira o que vem depois.",
+    "Xeque dado. Esperar um lance melhor às vezes vale mais."
+   ],
+   "check_poor": [
+    "O xeque foi, mas deixou {peca_art} sem defesa. Flecha que sai deixa o arco vazio.",
+    "Xeque sem plano só empurra o rei para um lugar melhor. Convém pensar no depois.",
+    "Pense no que vem depois do xeque, {nome}. Aqui, a sua peça pagou a conta.",
+    "@dry Xeque por xeque é som sem música."
+   ],
+   "generic_good": [
+    "Lance sólido, {nome}. Dá para ver que houve paciência.",
+    "Bom. A posição segue arrumada.",
+    "Calmo e certo. Prefiro assim.",
+    "@dry Nada de espetacular, e é exatamente isso que funciona.",
+    "@warm Gostei. Cada peça no seu lugar."
+   ],
+   "generic_neutral": [
+    "Lance razoável. Olhe o que o adversário vai querer fazer em seguida.",
+    "O jogo corre devagar. Vigie as peças sem defesa, as suas e as do adversário.",
+    "Tudo certo por enquanto. A maré ainda não decidiu para que lado vai.",
+    "Nem bom, nem ruim. Dá para apertar mais na próxima."
+   ],
+   "generic_poor": [
+    "Tinha lance melhor, {nome}. Olhe o que o adversário está mirando antes de mexer.",
+    "Esse lance rendeu pouco. Tente outro que deixe uma peça melhor ou arme uma ameaça.",
+    "Pergunte ao tabuleiro o que o lance faz de bom. Aqui, ele respondeu pouco.",
+    "Quase. Vale parar um segundo e olhar as casas que o adversário alcança."
+   ]
+  },
+  "CORRECT_FIRST": {
+   "dev": [
+    "{nome}, uma observação: ainda tem cavalo e bispo em casa. Dá para sair de lado, sem alarde.",
+    "Cavalos e bispos seguem parados. Peça na toca não alcança nenhum alvo.",
+    "Falta gente em jogo. Traga uma peça para fora quando puder.",
+    "@dry Tem peça na toca com cara de quem pensa em ficar."
+   ],
+   "king": [
+    "O rei continua no meio, {nome}. O roque o leva para o canto e traz a torre junto.",
+    "Rei no centro é rei exposto. Dá para rocar assim que o caminho abrir.",
+    "Repare no rei: ele está onde as linhas se abrem primeiro. O roque resolve isso.",
+    "@dry Rei no meio da areia, sem abrigo. O roque está ali de graça."
+   ],
+   "queen": [
+    "{nome}, uma observação: dama cedo gasta lances fugindo. Cavalos e bispos primeiro.",
+    "A dama pode esperar a maré. Quando as peças menores saírem, ela tem mais espaço.",
+    "Dama sozinha na frente vira alvo. Convém trazer outras peças antes.",
+    "@dry A dama mais esperta é a que chega depois."
+   ],
+   "repeat": [
+    "{nome}, uma observação: mexer a mesma peça de novo dá tempo ao adversário. Outra peça espera a vez.",
+    "Essa peça já andou bastante. O resto do time ainda está na areia.",
+    "Dá para trocar de peça agora. O adversário não vai reclamar de um lance a menos.",
+    "@dry Mesma peça outra vez. Ela já conhece a paisagem."
+   ]
+  },
+  "CORRECT_AGAIN": {
+   "dev": [
+    "Ainda tem peça em casa. Comento uma vez e deixo a maré com você, {nome}.",
+    "A observação segue de pé: mais peças em jogo. Mas a partida é sua.",
+    "@dry Não vou repetir. As peças em casa, por sua vez, vão."
+   ],
+   "king": [
+    "O rei ainda está no meio. Roque ainda cabe. A decisão é sua.",
+    "Roque, {nome}, e só. Depois disso, falo só quando o mar mudar.",
+    "@dry O rei no meio continua lá. Eu também."
+   ],
+   "queen": [
+    "A dama segue na frente. Deixo o assunto com você.",
+    "Só de olho na dama, que vale muito e anda cedo."
+   ],
+   "repeat": [
+    "Mesma peça outra vez. Tudo bem, o jogo é seu.",
+    "Já falei da repetição, {nome}. Fico quieto, observando."
+   ]
+  },
+  "CORRECT_ACK": {
+   "_": [
+    "Ficou melhor. Deu para ver pela posição.",
+    "Isso, {nome}. A maré virou um pouco a seu favor.",
+    "@dry O ajuste funcionou. Um alívio discreto.",
+    "@warm Bom. Pequeno lance, boa diferença.",
+    "Assim. Sem barulho, mas dá resultado."
+   ]
+  },
+  "HANGING": {
+   "_": [
+    "@stern Maré subindo, {nome}: {peca_art} está sem defesa e na mira. Proteja ou recue.",
+    "Veja a pinça do adversário: dá para capturar {peca_art} agora, e ninguém protege.",
+    "{peca_art} está sem o bando, e o adversário já viu. Convém resolver já.",
+    "@warm Sem pressa, de lado: {peca_art} está sem defesa. Defender ou tirar de lá resolve.",
+    "@dry {peca_art} na areia, sem proteção. A gaivota adversária já avistou."
+   ],
+   "lost": [
+    "Foi a peça sem defesa. Acontece. Antes de mexer, vale olhar o que fica sozinho.",
+    "Peça solta é presente. Conferir as duas pontas antes de jogar evita isso.",
+    "@warm Sem drama, {nome}. Quase todo mundo perde uma assim no começo. O hábito de conferir ajuda.",
+    "Tudo bem. A maré leva o que está solto. O que ficou, vale cuidar melhor.",
+    "@dry Uma peça foi com a onda. Da próxima vez, prenda ela antes."
+   ]
+  }
+ }
+}

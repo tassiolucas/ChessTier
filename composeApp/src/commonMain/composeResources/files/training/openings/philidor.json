@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "philidor",
+  "title": "Defesa Philidor",
+  "phase": "opening",
+  "eloMin": 600,
+  "eloMax": 1399,
+  "side": "black",
+  "eco": "C41",
+  "intro": {
+    "why": "Defende e5 com um peão, como Philidor ensinava: é uma defesa sólida e simples, mas as Brancas ficam com mais espaço.",
+    "plan": "Manter e5 com ...Cbd7 e ...c6 e desenvolver sem pressa."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Defesa Philidor",
+      "moves": [
+        {
+          "san": "e4"
+        },
+        {
+          "san": "e5",
+          "why": "O peão ocupa o centro e abre caminho para o bispo e para a dama.",
+          "plan": "Responder ao centro com centro.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas costumam desenvolver o cavalo para f3, atacando e5."
+        },
+        {
+          "san": "Nf3"
+        },
+        {
+          "san": "d6",
+          "why": "O peão defende e5 de forma sólida e libera o bispo de c8.",
+          "plan": "Manter o centro firme e desenvolver sem pressa.",
+          "tags": [
+            "centro",
+            "defesa"
+          ],
+          "reply": "As Brancas costumam abrir o centro com d4."
+        },
+        {
+          "san": "d4"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo ataca e4 e sai para uma casa natural, sem abrir mão do peão de e5.",
+          "plan": "Pressionar e4 e preparar o roque curto.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "As Brancas defendem e4 com Cc3."
+        },
+        {
+          "san": "Nc3"
+        },
+        {
+          "san": "Nbd7",
+          "why": "O cavalo defende e5 mais uma vez e libera o peão c para jogar c6; o preço é trancar por enquanto o bispo de c8.",
+          "plan": "Segurar e5 e depois jogar c6 e roquear.",
+          "tags": [
+            "defesa",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas costumam jogar Bc4, de olho em f7."
+        }
+      ]
+    }
+  ]
+}

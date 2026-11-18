@@ -1,5 +1,6 @@
 package app.chesstier
 
+import app.chesstier.coach.director.OpeningLines
 import app.chesstier.assets.fetchIntroVideo
 import app.chesstier.assets.introVideoSourceNow
 import app.chesstier.dev.released
@@ -566,6 +567,17 @@ class TrainingFacade(
 
     private var puzzleSession: app.chesstier.puzzle.PuzzleSession? = null
 
+    /** The Chessnut as a way to play the puzzle (#66); only when it is really connected, else the screen does it. */
+    private val puzzleTable = app.chesstier.puzzle.PuzzleTable(board, ::puzzleMove) { puzzleSession?.fen() }
+
+    /** What the player has to do on the Chessnut for the open puzzle; null = nothing. */
+    val puzzleTableNotice: StateFlow<app.chesstier.puzzle.PuzzleTableNotice?> = puzzleTable.notice
+
+    private suspend fun attachTable(session: app.chesstier.puzzle.PuzzleSession) {
+        puzzleTable.close()
+        if (physicalReady) puzzleTable.open(session.fen())
+    }
+
     private fun currentPuzzleBank() = puzzleBankLoader?.bank ?: puzzleBank
 
     private fun puzzleRunOf(
@@ -606,6 +618,7 @@ class TrainingFacade(
         val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
         puzzleSession = session
         publishPuzzle(session)
+        attachTable(session)
         return true
     }
 
@@ -648,6 +661,7 @@ class TrainingFacade(
         val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
         puzzleSession = session
         publishPuzzle(session)
+        attachTable(session)
         return true
     }
 
@@ -664,6 +678,7 @@ class TrainingFacade(
         puzzleSession = session
         trailPuzzle = null
         publishPuzzle(session)
+        attachTable(session)
         return true
     }
 
@@ -674,6 +689,7 @@ class TrainingFacade(
         val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
         puzzleSession = session
         publishPuzzle(session)
+        attachTable(session)
         return true
     }
 
@@ -716,11 +732,23 @@ class TrainingFacade(
         return hint
     }
 
+    /** Same as [puzzleHint], and also lights the hinted squares on the Chessnut when it is the one in use. */
+    suspend fun puzzleHintOnTable(): app.chesstier.puzzle.PuzzleHint? {
+        val hint = puzzleHint() ?: return null
+        when (hint) {
+            is app.chesstier.puzzle.PuzzleHint.FromSquare -> puzzleTable.showHint(setOf(hint.square))
+            is app.chesstier.puzzle.PuzzleHint.FullMove -> puzzleTable.showHint(setOf(hint.move.from, hint.move.to))
+            is app.chesstier.puzzle.PuzzleHint.Theme -> Unit
+        }
+        return hint
+    }
+
     /** Leaves the puzzle; one not yet solved counts as failed (rating down, back in the review queue). */
     suspend fun endPuzzle() {
         val session = puzzleSession ?: return
         puzzleSession = null
         trailPuzzle = null
+        puzzleTable.close()
         _puzzleRun.value = null
         if (!session.isSolved) recordPuzzleResult(session, solved = false)
     }
@@ -1206,21 +1234,27 @@ class TrainingFacade(
     }
 
     /** Applies [rule] to the Elo held inside the tutor's band, saves it and raises [eloChange] when it went up. */
-    private suspend fun applyElo(rule: (Int) -> Int) {
+    private suspend fun applyElo(celebrate: Boolean = true, rule: (Int) -> Int): app.chesstier.journey.EloChange? {
         val journey = _journey.value
         val profile = progress.getProfile()
         val before = app.chesstier.journey.EloRules.clamp(profile.estimatedRating, journey)
         val after = app.chesstier.journey.EloRules.clamp(rule(before), journey)
-        if (after == profile.estimatedRating && before == after) return
+        if (after == profile.estimatedRating && before == after) return null
         progress.saveProfile(profile.copy(estimatedRating = after))
         _profile.value = progress.getProfile()
-        if (after > before) _eloChange.value = app.chesstier.journey.EloChange(before, after, after >= app.chesstier.journey.EloRules.ceiling(journey))
+        if (after <= before) return null
+        val change = app.chesstier.journey.EloChange(before, after, after >= app.chesstier.journey.EloRules.ceiling(journey))
+        if (celebrate) _eloChange.value = change
+        return change
     }
 
-    /** Academy training finished (opening line to the end): +Elo, never a loss. */
-    suspend fun awardAcademyTraining() {
-        if (_devMode.value) return
-        applyElo { app.chesstier.journey.EloRules.afterAcademy(it, _journey.value) }
+    /**
+     * Academy training finished (opening line to the end): +Elo, never a loss. Returns the rise so the training screen
+     * celebrates it inline (no global overlay); null in Dev Mode or when the tank is already full.
+     */
+    suspend fun awardAcademyTraining(): app.chesstier.journey.EloChange? {
+        if (_devMode.value) return null
+        return applyElo(celebrate = false) { app.chesstier.journey.EloRules.afterAcademy(it, _journey.value) }
     }
 
     fun dismissBadgeEarned() {
@@ -1642,20 +1676,42 @@ class TrainingFacade(
         _lessonPositions.value = progress.getLessonPositions()
         _puzzleTraining.value = progress.getPuzzleTraining()
         puzzleBankLoader?.start()
+        // Players from before #438 already know their coach: no introduction for them.
+        if (p.gamesPlayed > 0 && !progress.tutorGreeted(p.coachId)) progress.markTutorGreeted(p.coachId)
         // Com partida salva para retomar, a fala de abertura é a de retomada; a saudação brigaria com ela.
         if (!hasGameToResume()) {
-            say(
-                if (p.gamesPlayed == 0) {
-                    "Prazer em te conhecer. Faça qualquer lance e eu vou ensinando no caminho."
-                } else {
-                    "Bom te ver de volta. Pronto para mais uma?"
-                },
-                aloud = false, // #265: the greeting is text only
-            )
+            if (progress.tutorGreeted(p.coachId)) {
+                say("Bom te ver de volta. Pronto para mais uma?", aloud = false) // #265: the greeting is text only
+            } else {
+                introduceCoach(p.coachId)
+                introducedThisOpen = true
+            }
         }
         if (board.connectsOnInitialize) {
             board.connect()
         }
+    }
+
+    private var introducedThisOpen = false
+
+    /** #438: the one-time "Prazer em te conhecer" of this tutor, persisted. */
+    private suspend fun introduceCoach(tutorId: String) {
+        say("Prazer em te conhecer. Faça qualquer lance e eu vou ensinando no caminho.", aloud = false)
+        progress.markTutorGreeted(tutorId)
+    }
+
+    /** #438: at the start of a game, the introduction (first game with this tutor) or a drawn line, never the previous one. */
+    private suspend fun openGame() {
+        val tutorId = _profile.value.coachId
+        when {
+            !progress.tutorGreeted(tutorId) -> introduceCoach(tutorId)
+            introducedThisOpen -> {} // the introduction on screen already opened this game
+            else -> OpeningLines.pick(tutorId, progress.lastOpeningLine(tutorId), random)?.let {
+                say(it, aloud = false)
+                progress.saveLastOpeningLine(tutorId, it)
+            }
+        }
+        introducedThisOpen = false
     }
 
     private suspend fun hasGameToResume(): Boolean =
@@ -1743,6 +1799,7 @@ class TrainingFacade(
 
     /** [opponentId] is the journey opponent (Roster id) of this game; null or an unknown id means a free game. */
     suspend fun startGame(userColor: PlayerColor, opponentId: String? = null) = boardSwitch.withLock {
+        puzzleTable.close()
         val raw = board.lastPlacement.value
         val trailFen = trailMatch?.second?.startFen() ?: freeMatch?.startFen
         // The resident belongs to the marked match only: an unmarked game after one must not keep their card (#368).
@@ -1823,6 +1880,7 @@ class TrainingFacade(
             gl.start()
             _orientation.value = gl.orientation
         }
+        openGame()
     }
 
     suspend fun simulateUci(uci: String) {

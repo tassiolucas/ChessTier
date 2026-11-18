@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "id": "london",
+  "title": "Sistema Londres",
+  "phase": "opening",
+  "eloMin": 600,
+  "eloMax": 1399,
+  "side": "white",
+  "eco": "D02",
+  "intro": {
+    "why": "Você monta a mesma estrutura quase sempre, com poucos lances novos para decorar. É ótimo para aprender as ideias.",
+    "plan": "Desenvolver Bf4, e3, c3, Cf3, Cbd2 e Bd3, e depois jogar Ce5."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Sistema Londres",
+      "moves": [
+        {
+          "san": "d4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de c1 e para a dama.",
+          "plan": "Montar um centro sólido e simples.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas respondem com d5, igualando o centro."
+        },
+        {
+          "san": "d5"
+        },
+        {
+          "san": "Nf3",
+          "why": "O cavalo sai para uma boa casa, defende d4 e se prepara para o roque curto.",
+          "plan": "Desenvolver as peças menores logo.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "As Pretas desenvolvem o cavalo com Cf6."
+        },
+        {
+          "san": "Nf6"
+        },
+        {
+          "san": "Bf4",
+          "why": "O bispo sai antes que e3 feche a sua diagonal e vigia as casas c7 e b8.",
+          "plan": "Colocar o bispo de casas claras fora da cadeia de peões.",
+          "tags": [
+            "bispo",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam jogar e6 ou c5."
+        }
+      ]
+    },
+    {
+      "id": "tipica",
+      "name": "Desenvolvimento típico",
+      "moves": [
+        {
+          "san": "d4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de c1 e para a dama.",
+          "plan": "Montar um centro sólido e simples.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas respondem com d5, igualando o centro."
+        },
+        {
+          "san": "d5"
+        },
+        {
+          "san": "Nf3",
+          "why": "O cavalo sai para uma boa casa, defende d4 e se prepara para o roque curto.",
+          "plan": "Desenvolver as peças menores logo.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "As Pretas desenvolvem o cavalo com Cf6."
+        },
+        {
+          "san": "Nf6"
+        },
+        {
+          "san": "Bf4",
+          "why": "O bispo sai antes que e3 feche a sua diagonal e vigia as casas c7 e b8.",
+          "plan": "Colocar o bispo de casas claras fora da cadeia de peões.",
+          "tags": [
+            "bispo",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam jogar e6 ou c5."
+        },
+        {
+          "san": "e6"
+        },
+        {
+          "san": "e3",
+          "why": "O peão sustenta d4 e abre a diagonal do bispo de f1.",
+          "plan": "Formar a cadeia d4–e3 e liberar o bispo de f1.",
+          "tags": [
+            "estrutura",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas atacam d4 com c5."
+        },
+        {
+          "san": "c5"
+        },
+        {
+          "san": "c3",
+          "why": "O peão apoia d4, que o peão preto de c5 pressiona, fecha a cadeia c3–d4–e3 e deixa a casa c2 livre para a dama.",
+          "plan": "Formar a cadeia c3–d4–e3 e levar o cavalo de b1 para d2, já que c3 está ocupada, antes de Bd3.",
+          "tags": [
+            "estrutura",
+            "centro"
+          ],
+          "reply": "As Pretas desenvolvem o cavalo com Cc6, pressionando d4."
+        },
+        {
+          "san": "Nc6"
+        }
+      ]
+    }
+  ]
+}

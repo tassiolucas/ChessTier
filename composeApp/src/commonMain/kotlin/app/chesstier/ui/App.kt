@@ -269,7 +269,7 @@ fun ChessTierApp(
                                 onPlayHere = { fen -> openingStartFen = fen; stack = stack.push(Destination.FreeSetup) },
                             )
                             is Destination.OpeningTrain -> app.chesstier.academy.openings.TrainRoute(destination.id, facade.openingReviews, openingsResume, onBack = goBack,
-                                onFinished = { scope.launch { facade.awardAcademyTraining() } })
+                                onFinished = { facade.awardAcademyTraining() })
                             Destination.FreeSetup -> FreeSetupRoute(
                                 boardPreference = facade.boardPreference,
                                 playerElo = EloRules.clamp(facade.profile.value.estimatedRating, journey),

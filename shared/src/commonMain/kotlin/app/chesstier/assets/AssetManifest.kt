@@ -10,7 +10,18 @@ data class AssetFile(val path: String, val kind: String, val size: Long, val sha
 data class AssetPack(val tutor: String, val files: List<AssetFile>)
 
 @Serializable
-data class AssetManifest(val version: Int, val base: String, val packs: Map<String, AssetPack>) {
+data class TrainingEntry(val version: Int, val path: String, val size: Long, val sha256: String)
+
+/** Tracks of training content (#444); the manifest key of a pack is "<track>/<id>". */
+val TRAINING_TRACKS = setOf("openings", "middlegame", "endgames")
+
+@Serializable
+data class AssetManifest(
+    val version: Int,
+    val base: String,
+    val packs: Map<String, AssetPack>,
+    val training: Map<String, TrainingEntry> = emptyMap(),
+) {
     companion object {
         private val json = Json { ignoreUnknownKeys = true }
         private val hex = Regex("[0-9a-f]{64}")
@@ -19,7 +30,9 @@ data class AssetManifest(val version: Int, val base: String, val packs: Map<Stri
         fun parse(text: String): AssetManifest? {
             val m = runCatching { json.decodeFromString(serializer(), text) }.getOrNull() ?: return null
             val ok = m.version >= 1 && m.base.startsWith("https://") && m.base.endsWith("/") &&
-                m.packs.values.all { p -> p.files.all { it.size > 0 && hex.matches(it.sha256) && safe(it.path) } }
+                m.packs.values.all { p -> p.files.all { it.size > 0 && hex.matches(it.sha256) && safe(it.path) } } &&
+                m.training.all { (key, e) -> key.substringBefore('/') in TRAINING_TRACKS && key.count { it == '/' } == 1 &&
+                    e.version >= 1 && e.size > 0 && hex.matches(e.sha256) && safe(e.path) }
             return m.takeIf { ok }
         }
 

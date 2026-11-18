@@ -47,14 +47,14 @@
         },
         {
           "san": "Bb4",
-          "why": "A cravada no cavalo de c3 tira da casa e4 o defensor principal das Brancas e impede que elas ocupem o centro com e4.",
+          "why": "A cravada no cavalo de c3 ameaça tirá-lo de cena e enfraquece o controle branco de e4, o que impede as Brancas de ocupar o centro com e4.",
           "plan": "Controlar e4 com peças e pressionar o cavalo cravado.",
           "tags": [
             "cravada",
             "centro",
             "bispo"
           ],
-          "reply": "As Brancas jogam e3, a linha Rubinstein, para desenvolver o bispo sem dobrar peões."
+          "reply": "As Brancas jogam e3, a linha Rubinstein, para abrir caminho ao bispo de f1 e desenvolver depressa."
         },
         {
           "san": "e3"
@@ -87,7 +87,7 @@
         },
         {
           "san": "c5",
-          "why": "O ataque ao peão de d4 desafia o centro branco pelo flanco e dá espaço para o cavalo de b8 e a dama.",
+          "why": "O peão ataca d4 e desafia o centro branco pelo flanco, abrindo a casa c7 para a dama.",
           "plan": "Atacar o centro branco antes que ele se firme.",
           "tags": [
             "centro",
@@ -101,7 +101,7 @@
         },
         {
           "san": "Nc6",
-          "why": "O cavalo aumenta a pressão sobre d4 e termina o desenvolvimento do flanco da dama.",
+          "why": "O cavalo aumenta a pressão sobre d4 e desenvolve a peça do flanco da dama.",
           "plan": "Pressionar d4 com peças.",
           "tags": [
             "desenvolvimento",
@@ -128,28 +128,27 @@
         },
         {
           "san": "dxc4",
-          "why": "A captura ganha tempo contra o bispo de d3, que precisa recuar, e abre a diagonal do bispo de c8.",
-          "plan": "Ganhar um tempo e liberar o bispo de c8.",
+          "why": "A captura ataca o bispo de d3, que precisa se mexer, e deixa as Pretas com a coluna d semiaberta contra d4.",
+          "plan": "Ganhar um tempo e pressionar d4 pela coluna d.",
           "tags": [
             "tempo",
             "centro",
             "captura"
           ],
-          "reply": "As Brancas recapturam com o bispo e voltam a ameaçar o centro."
+          "reply": "As Brancas recapturam em c4 com o bispo."
         },
         {
           "san": "Bxc4"
         },
         {
           "san": "Qc7",
-          "why": "A dama pressiona o peão fraco de c3 e prepara ...e5, mantendo o equilíbrio no centro.",
-          "plan": "Atacar os peões dobrados e preparar ...e5.",
+          "why": "A dama sai da coluna d, protege c5 e prepara e5, para disputar o centro com peões.",
+          "plan": "Preparar e5 e manter o peão de c5 firme.",
           "tags": [
-            "peões fracos",
             "dama",
             "centro"
           ],
-          "reply": "As Brancas costumam jogar Bd3 ou Ta2 para proteger c3 e manter a iniciativa no centro."
+          "reply": "As Brancas costumam recuar o bispo, por exemplo com Bd3, para manter o centro sob controle."
         }
       ]
     }
