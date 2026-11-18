@@ -8,8 +8,8 @@ import app.chesstier.training.pack.PackIntro
 import app.chesstier.training.pack.TrainingCards
 import app.chesstier.training.pack.TrainingPack
 
-/** Where the student is. Display steps: WITH_SARAH = "Com a Sarah", ALONE + REPEAT = "Sozinho", HARDEST = "Os difíceis", PILE = "O monte". */
-enum class TrainingStage { INTRO, WITH_SARAH, ALONE, HARDEST, REPEAT, PILE, DONE }
+/** Where the student is. Display steps: GUIDED = "Guiado", ALONE + REPEAT = "Sozinho", HARDEST = "Os difíceis", PILE = "O monte". */
+enum class TrainingStage { INTRO, GUIDED, ALONE, HARDEST, REPEAT, PILE, DONE }
 
 /** Spaced-repetition piles: "No monte", "Voltam logo", "Na cabeça". */
 enum class PileSlot { IN_PILE, COMING_BACK, IN_HEAD }
@@ -38,7 +38,7 @@ private class Challenge(val key: String, val fen: String, val answers: List<Move
 private class Step(val challenge: Challenge, val precedingOpponent: Move?, val replySan: String?)
 
 /**
- * Training session over a [TrainingPack] (schema v1), one line at a time: intro, guided ("Com a Sarah"), alone, the hard
+ * Training session over a [TrainingPack] (schema v1), one line at a time: intro, guided ("Guiado"), alone, the hard
  * ones, repeat and the spaced pile of cards, then done. Same engine for openings, middlegame themes and endgame technique:
  * the line starts from its `startFen` (null = standard start). Plain mutable state: the screen reads it after each call.
  * A mistake never ends the session: it is counted in [unaidedErrors] (not while guided) and explained by [TrainingAnswer.Wrong].
@@ -67,7 +67,7 @@ class TrainingSession private constructor(
 
     private val current: Challenge?
         get() = when (stage) {
-            TrainingStage.WITH_SARAH, TrainingStage.ALONE, TrainingStage.REPEAT -> steps.getOrNull(index)?.challenge
+            TrainingStage.GUIDED, TrainingStage.ALONE, TrainingStage.REPEAT -> steps.getOrNull(index)?.challenge
             TrainingStage.HARDEST -> queue.firstOrNull()?.let { steps[it].challenge }
             TrainingStage.PILE -> queue.firstOrNull()?.let { cards[it] }
             else -> null
@@ -77,9 +77,9 @@ class TrainingSession private constructor(
     /** The move the line plays now: what the arrow points at and what a card expects. */
     val lineMove: Move? get() = current?.answers?.first()
     val hintArrow: Pair<String, String>?
-        get() = lineMove?.takeIf { stage != TrainingStage.PILE && (stage == TrainingStage.WITH_SARAH || hintShown) }?.let { it.from to it.to }
+        get() = lineMove?.takeIf { stage != TrainingStage.PILE && (stage == TrainingStage.GUIDED || hintShown) }?.let { it.from to it.to }
     /** The why of the expected move: always while guided, after help or a mistake elsewhere; never on a card. */
-    val currentWhy: MoveWhy? get() = current?.why?.takeIf { stage != TrainingStage.PILE && (stage == TrainingStage.WITH_SARAH || hintShown) }
+    val currentWhy: MoveWhy? get() = current?.why?.takeIf { stage != TrainingStage.PILE && (stage == TrainingStage.GUIDED || hintShown) }
     val hardSans: List<String> get() = hard.sorted().map { steps[it].challenge.why.san }
     /** The pile of the card on the table; null outside the pile. */
     val currentSlot: PileSlot? get() = if (stage == TrainingStage.PILE) queue.firstOrNull()?.let { slots.getValue(cards[it].key) } else null
@@ -94,9 +94,9 @@ class TrainingSession private constructor(
             else -> TrainingProgress(index.coerceAtMost(steps.size), steps.size)
         }
 
-    /** "Entendi": leaves the intro for the guided run. */
+    /** Intro acknowledged: leaves the intro for the guided run. */
     fun acknowledgeIntro() {
-        if (stage == TrainingStage.INTRO) startRun(TrainingStage.WITH_SARAH)
+        if (stage == TrainingStage.INTRO) startRun(TrainingStage.GUIDED)
     }
 
     /** True exactly once, when the session is done: the caller credits the Elo and the review on that single true. */
@@ -106,8 +106,8 @@ class TrainingSession private constructor(
         return true
     }
 
-    /** "Pedir ajuda à Sarah": shows the arrow and why (runs) or reveals the card, which then comes back soon. */
-    fun askSarah(): MoveWhy? {
+    /** "Pedir ajuda": shows the arrow and why (runs) or reveals the card, which then comes back soon. */
+    fun askForHelp(): MoveWhy? {
         val c = current ?: return null
         when (stage) {
             TrainingStage.ALONE -> { hard += index; hintShown = true }
@@ -145,7 +145,7 @@ class TrainingSession private constructor(
         val expected = c.answers.first()
         val better = RetryJudge.forLine(c.fen, expected.uci())?.whyBetter(move.uci())
         val difference = MoveDifference(game.san(move), c.why.san, c.why.why, c.why.plan, better)
-        if (stage != TrainingStage.WITH_SARAH) unaidedErrors++
+        if (stage != TrainingStage.GUIDED) unaidedErrors++
         hintShown = true
         when (stage) {
             TrainingStage.ALONE -> hard += index
@@ -167,7 +167,7 @@ class TrainingSession private constructor(
         index++
         if (index < steps.size) { lastOpponentMove = steps[index].precedingOpponent?.let { it.from to it.to }; return }
         when (stage) {
-            TrainingStage.WITH_SARAH -> startRun(TrainingStage.ALONE)
+            TrainingStage.GUIDED -> startRun(TrainingStage.ALONE)
             TrainingStage.ALONE -> if (hard.isEmpty()) startRun(TrainingStage.REPEAT) else startHardest()
             TrainingStage.REPEAT -> if (runDirty) startRun(TrainingStage.REPEAT) else startPile()
             else -> Unit

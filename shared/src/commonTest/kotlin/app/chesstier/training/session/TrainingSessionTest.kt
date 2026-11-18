@@ -44,7 +44,7 @@ class TrainingSessionTest {
         assertNull(s.lineMove)
         assertIs<TrainingAnswer.NotNow>(s.play(mv("e2e4")))
         s.acknowledgeIntro()
-        assertEquals(TrainingStage.WITH_SARAH, s.stage)
+        assertEquals(TrainingStage.GUIDED, s.stage)
     }
 
     @Test fun guidedShowsTheArrowAndTheWhyOfTheExpectedMove() {
@@ -66,14 +66,14 @@ class TrainingSessionTest {
         assertEquals(0, s.unaidedErrors)
     }
 
-    @Test fun aloneHasNoArrowUntilAMistakeOrAskingSarah() {
+    @Test fun aloneHasNoArrowUntilAMistakeOrAskingForHelp() {
         val s = session().toAlone()
         assertEquals(TrainingStage.ALONE, s.stage); assertNull(s.hintArrow)
         assertIs<TrainingAnswer.Wrong>(s.play(mv("d2d4")))
         assertEquals("e2" to "e4", s.hintArrow); assertEquals(1, s.unaidedErrors)
         assertIs<TrainingAnswer.Right>(s.play(mv("e2e4")))
         assertNull(s.hintArrow)
-        val help = s.askSarah(); assertEquals("Nf3", help?.san)
+        val help = s.askForHelp(); assertEquals("Nf3", help?.san)
         assertEquals("g1" to "f3", s.hintArrow)
     }
 
@@ -95,10 +95,25 @@ class TrainingSessionTest {
         assertEquals(TrainingStage.REPEAT, s.stage)
     }
 
-    @Test fun askingSarahMarksTheMoveAsHard() {
+    @Test fun askingForHelpMarksTheMoveAsHard() {
         val s = session().toAlone()
-        s.askSarah(); s.play(mv("e2e4")); s.play(mv("g1f3")); s.play(mv("f1c4"))
+        s.askForHelp(); s.play(mv("e2e4")); s.play(mv("g1f3")); s.play(mv("f1c4"))
         assertEquals(TrainingStage.HARDEST, s.stage); assertEquals(listOf("e4"), s.hardSans)
+    }
+
+    @Test fun mistakeInTheHardestSendsThePositionToTheEndOfTheQueue() {
+        val s = session().toAlone()
+        s.askForHelp(); s.play(mv("e2e4")); s.askForHelp(); s.play(mv("g1f3")); s.play(mv("f1c4"))
+        assertEquals(TrainingStage.HARDEST, s.stage); assertEquals(listOf("e4", "Nf3"), s.hardSans)
+        assertEquals("e2" to "e4", s.lineMove?.let { it.from to it.to })
+        assertIs<TrainingAnswer.Wrong>(s.play(mv("d2d4")))
+        assertEquals("g1" to "f3", s.lineMove?.let { it.from to it.to }) // Nf3 now first; e4 went last
+        assertEquals(TrainingStage.HARDEST, s.stage)
+        s.play(mv("g1f3"))
+        assertEquals("e2" to "e4", s.lineMove?.let { it.from to it.to })
+        assertEquals(TrainingProgress(1, 2), s.progress)
+        s.play(mv("e2e4"))
+        assertEquals(TrainingStage.REPEAT, s.stage)
     }
 
     @Test fun repeatNeedsACleanRunAndMistakesRestartIt() {
@@ -136,9 +151,9 @@ class TrainingSessionTest {
         assertEquals(TrainingStage.DONE, s.stage)
     }
 
-    @Test fun askingSarahOnACardRevealsMoveAndWhyAndSendsItBack() {
+    @Test fun askingForHelpOnACardRevealsMoveAndWhyAndSendsItBack() {
         val s = session().toPile()
-        val back = assertNotNull(s.askSarah())
+        val back = assertNotNull(s.askForHelp())
         assertEquals("e4", back.san); assertEquals("Porque e4 ajuda o plano da linha.", back.why)
         assertEquals("Plano de e4.", back.plan); assertEquals(listOf("centro"), back.tags); assertEquals("Ele responde com calma.", back.reply)
         assertEquals(1, s.pileCounts[PileSlot.COMING_BACK])
