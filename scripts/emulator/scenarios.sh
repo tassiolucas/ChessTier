@@ -121,6 +121,7 @@ go_home() {
   done
   return 1
 }
+env_confirm0() { CONFIRM=0 "$@"; }
 # step <name> <required 1|0> <command...>
 step() {
   local name=$1 req=$2; shift 2; N=$((N + 1))
@@ -168,7 +169,12 @@ move() { # move <from> <to>
 # ("Isso!" or "Esse não": either way the tap-tap move reached the app).
 academy_move_by_hint() {
   local rect sq i f r flip fl a b t sel before before_t
-  adb exec-out screencap > "$OUT/raw.bin"; rect=$(UI boardpx "$OUT/raw.bin") || { echo "no board on screen"; return 1; }
+  # The board may still be animating in when its texts are already there: look for it for up to 20 s.
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    adb exec-out screencap > "$OUT/raw.bin"; rect=$(UI boardpx "$OUT/raw.bin") && break
+    rect=""; sleep 2
+  done
+  [ -n "$rect" ] || { echo "no board on screen (20 s)"; return 1; }
   for i in 1 2 3; do
     wait_tap "Dica" 10 || return 1
     sq=$(UI texts "$OUT/ui.xml" | grep -oE 'casa [a-h][1-8]' | head -1 | cut -d' ' -f2); [ -n "$sq" ] && break
@@ -225,7 +231,8 @@ wait_tap "Got it" 5 || true
 step welcome 1 scroll_tap "Começar" 90 "Boas-vindas"
 # Optional: the flow may go straight to the home screen after "Começar".
 step choose-board 0 choose_board
-step home 1 wait_tap "Início" 30
+# Already on the home tab after the board picker: the tap changes nothing, so it is not confirmed.
+step home 1 env_confirm0 wait_tap "Início" 30
 
 step lessons-tab 1 wait_tap "Aulas" 20
 step lesson-1 1 wait_tap "Aula 1" 20
