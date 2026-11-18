@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "id": "budapeste",
+  "title": "Gambito Budapeste",
+  "phase": "opening",
+  "eloMin": 1000,
+  "eloMax": 1799,
+  "side": "black",
+  "eco": "A52",
+  "intro": {
+    "why": "Você oferece um peão para ganhar tempo e atividade. A posição surpreende quem não a conhece e o peão costuma voltar logo.",
+    "plan": "Recuperar o peão de e5 com os cavalos e jogar Bb4+ para ganhar tempo."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Gambito Budapeste",
+      "moves": [
+        {
+          "san": "d4"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo sai para uma boa casa e vigia e4 e d5, e permite montar várias defesas.",
+          "plan": "Impedir e4 e preparar um contra-ataque ao centro.",
+          "tags": [
+            "desenvolvimento",
+            "flexibilidade"
+          ],
+          "reply": "As Brancas ganham espaço com c4."
+        },
+        {
+          "san": "c4"
+        },
+        {
+          "san": "e5",
+          "why": "O peão é oferecido como gambito: se as Brancas pegarem, o cavalo ataca e5 de volta e ganha tempo.",
+          "plan": "Entregar um peão por atividade e recuperá-lo com Cg4 e Cxe5.",
+          "tags": [
+            "gambito",
+            "tempo"
+          ],
+          "reply": "As Brancas costumam aceitar o gambito com dxe5."
+        },
+        {
+          "san": "dxe5"
+        },
+        {
+          "san": "Ng4",
+          "why": "O cavalo ataca o peão de e5, prepara a recuperação do peão e ganha tempo.",
+          "plan": "Recuperar o peão de e5 com os cavalos e depois jogar Bb4+ com o bispo de f8, dando xeque e ganhando tempo.",
+          "tags": [
+            "gambito",
+            "iniciativa"
+          ],
+          "reply": "As Brancas defendem o peão com Bf4."
+        },
+        {
+          "san": "Bf4"
+        }
+      ]
+    },
+    {
+      "id": "tipica",
+      "name": "Desenvolvimento típico",
+      "moves": [
+        {
+          "san": "d4"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo sai para uma boa casa e vigia e4 e d5, e permite montar várias defesas.",
+          "plan": "Impedir e4 e preparar um contra-ataque ao centro.",
+          "tags": [
+            "desenvolvimento",
+            "flexibilidade"
+          ],
+          "reply": "As Brancas ganham espaço com c4."
+        },
+        {
+          "san": "c4"
+        },
+        {
+          "san": "e5",
+          "why": "O peão é oferecido como gambito: se as Brancas pegarem, o cavalo ataca e5 de volta e ganha tempo.",
+          "plan": "Entregar um peão por atividade e recuperá-lo com Cg4 e Cxe5.",
+          "tags": [
+            "gambito",
+            "tempo"
+          ],
+          "reply": "As Brancas costumam aceitar o gambito com dxe5."
+        },
+        {
+          "san": "dxe5"
+        },
+        {
+          "san": "Ng4",
+          "why": "O cavalo ataca o peão de e5, prepara a recuperação do peão e ganha tempo.",
+          "plan": "Recuperar o peão de e5 com os cavalos e depois jogar Bb4+ com o bispo de f8, dando xeque e ganhando tempo.",
+          "tags": [
+            "gambito",
+            "iniciativa"
+          ],
+          "reply": "As Brancas defendem o peão com Bf4."
+        },
+        {
+          "san": "Bf4"
+        },
+        {
+          "san": "Nc6",
+          "why": "O cavalo ataca e5 pela segunda vez, junto com o cavalo de g4, e desenvolve mais uma peça.",
+          "plan": "Recuperar o peão de e5 com um dos cavalos e desenvolver o bispo com Bb4+.",
+          "tags": [
+            "desenvolvimento",
+            "pressão"
+          ],
+          "reply": "As Brancas costumam desenvolver o cavalo com Cf3, defendendo e5."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "smith-morra",
+  "title": "Gambito Smith-Morra",
+  "phase": "opening",
+  "eloMin": 1000,
+  "eloMax": 1799,
+  "side": "white",
+  "eco": "B21",
+  "intro": {
+    "why": "Você entrega o peão de c para ganhar tempo, com peças ativas e rápido desenvolvimento contra um rei preto que ainda não roqueou.",
+    "plan": "Desenvolver com Cc3, Bc4 e roque curto, ocupar as colunas abertas e atacar f7."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Gambito Smith-Morra",
+      "moves": [
+        {
+          "san": "e4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de f1 e para a dama.",
+          "plan": "Ocupar o centro e liberar as peças.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas respondem com c5, entrando na Siciliana."
+        },
+        {
+          "san": "c5"
+        },
+        {
+          "san": "d4",
+          "why": "O peão desafia c5 e tenta abrir o centro cedo, antes que a Siciliana se organize.",
+          "plan": "Abrir o centro e preparar o gambito com c3.",
+          "tags": [
+            "centro",
+            "abertura do jogo"
+          ],
+          "reply": "As Pretas capturam com cxd4."
+        },
+        {
+          "san": "cxd4"
+        },
+        {
+          "san": "c3",
+          "why": "O peão é oferecido como gambito: se as Pretas aceitarem, as peças brancas se desenvolvem com ganho de tempo.",
+          "plan": "Trocar um peão por desenvolvimento rápido e iniciativa.",
+          "tags": [
+            "gambito",
+            "tempo"
+          ],
+          "reply": "As Pretas aceitam o peão com dxc3."
+        },
+        {
+          "san": "dxc3"
+        },
+        {
+          "san": "Nxc3",
+          "why": "O cavalo recaptura e entra em jogo com tempo, controlando d5 e b5.",
+          "plan": "Completar o desenvolvimento com Cf3, Bc4 e roque curto.",
+          "tags": [
+            "desenvolvimento",
+            "captura"
+          ],
+          "reply": "As Pretas desenvolvem o cavalo com Cc6."
+        },
+        {
+          "san": "Nc6"
+        },
+        {
+          "san": "Nf3",
+          "why": "O cavalo sai, controla e5 e d4 e prepara o bispo para c4 e o roque curto.",
+          "plan": "Terminar o desenvolvimento rápido e pôr as torres nas colunas abertas.",
+          "tags": [
+            "desenvolvimento",
+            "iniciativa"
+          ],
+          "reply": "As Pretas jogam d6, abrindo o caminho do bispo de c8 e controlando e5."
+        },
+        {
+          "san": "d6"
+        }
+      ]
+    }
+  ]
+}
