@@ -64,7 +64,7 @@ class PuzzleTable(
 
     /** Lights the squares of a hint while the table waits for the player's move. */
     suspend fun showHint(squares: Set<String>) = mutex.withLock {
-        if (open && ready && replyTarget == null) board.setLeds(squares)
+        if (open && ready && _notice.value == null) board.setLeds(squares)
     }
 
     private suspend fun onPlacement(raw: String) = mutex.withLock { if (open) evaluate(raw) }

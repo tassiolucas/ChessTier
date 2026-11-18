@@ -46,6 +46,14 @@ interface ProgressRepository {
     suspend fun introVideoSeen(tutorId: String): Boolean = false
     suspend fun markIntroVideoSeen(tutorId: String) {}
 
+    /** #438: whether this tutor already did the one-time "Prazer em te conhecer". */
+    suspend fun tutorGreeted(tutorId: String): Boolean = false
+    suspend fun markTutorGreeted(tutorId: String) {}
+
+    /** #438: the last start-of-game line this tutor said, so the next game does not repeat it (even after a restart). */
+    suspend fun lastOpeningLine(tutorId: String): String? = null
+    suspend fun saveLastOpeningLine(tutorId: String, line: String) {}
+
     /** Estatísticas por conceito/abertura entre partidas (#12). */
     suspend fun getStats(): app.chesstier.memory.PlayerStats = app.chesstier.memory.PlayerStats()
     suspend fun saveStats(stats: app.chesstier.memory.PlayerStats) {}
@@ -173,6 +181,25 @@ class LocalProgressRepository(
         store.putString(KEY_INTRO_VIDEOS, app.chesstier.lessons.SeenIntroVideos.encode(seenVideos))
     }
 
+    private var greeted: Set<String> = app.chesstier.lessons.SeenIntroVideos.restore(store.getString(KEY_GREETED))
+
+    override suspend fun tutorGreeted(tutorId: String): Boolean = mutex.withLock { tutorId in greeted }
+
+    override suspend fun markTutorGreeted(tutorId: String) = mutex.withLock {
+        greeted = greeted + tutorId
+        store.putString(KEY_GREETED, app.chesstier.lessons.SeenIntroVideos.encode(greeted))
+    }
+
+    private val lastOpenings: MutableMap<String, String> =
+        (load(KEY_LAST_OPENING, MapSerializer(String.serializer(), String.serializer())) ?: emptyMap()).toMutableMap()
+
+    override suspend fun lastOpeningLine(tutorId: String): String? = mutex.withLock { lastOpenings[tutorId] }
+
+    override suspend fun saveLastOpeningLine(tutorId: String, line: String) = mutex.withLock {
+        lastOpenings[tutorId] = line
+        store.putString(KEY_LAST_OPENING, json.encodeToString(MapSerializer(String.serializer(), String.serializer()), lastOpenings))
+    }
+
     private var stats: app.chesstier.memory.PlayerStats =
         load(KEY_STATS, app.chesstier.memory.PlayerStats.serializer()) ?: app.chesstier.memory.PlayerStats()
 
@@ -247,6 +274,8 @@ class LocalProgressRepository(
         const val KEY_TRAIL = "trail.v1"
         const val KEY_LESSONS_PROGRESS = "tutor-lessons.v1"
         const val KEY_INTRO_VIDEOS = "intro-videos.v1"
+        const val KEY_LAST_OPENING = "last-opening.v1"
+        const val KEY_GREETED = "greeted-tutors.v1"
     }
 }
 

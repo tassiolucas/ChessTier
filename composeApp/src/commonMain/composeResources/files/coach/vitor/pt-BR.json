@@ -1,0 +1,174 @@
+{
+ "coach": "vitor",
+ "frases": {
+  "OPINION": {
+   "develop_good": [
+    "{peca_art} decolou para {casa}. Boa altitude, bastante espaço de manobra.",
+    "Peça em rota ativa, {nome}. Desenvolvimento limpo.",
+    "Checklist ok: peça fora de casa e com linhas abertas.",
+    "@dry Desenvolvimento correto. Próximo item."
+   ],
+   "develop_neutral": [
+    "{peca_art} está em voo, mas a rota é curta. Veja se há casa com mais alcance.",
+    "Saiu da base. De {casa} dá para operar, sem muita folga.",
+    "Peça em jogo. Ainda dá para calibrar o posicionamento."
+   ],
+   "develop_poor": [
+    "{peca_art} foi para a borda, onde o campo de visão é pequeno. Prefira o centro.",
+    "Em {casa} ele fica sem rota. Procure uma casa de onde saiam diagonais ou colunas.",
+    "Peça na borda perde alcance. Reposicione mais para dentro."
+   ],
+   "center_good": [
+    "Centro ocupado. Daí as peças saem em qualquer direção, sem perder altitude.",
+    "{peca_art} no centro, {nome}. Controle de torre de comando.",
+    "Posição central estável. É dali que se planeja a rota.",
+    "@dry Centro firme. Sem comentários adicionais."
+   ],
+   "center_neutral": [
+    "Você tocou o centro, mas sem estabilizar. Mais uma peça ajuda a firmar.",
+    "Aproximação correta. Falta completar a ocupação das casas do meio.",
+    "Rota boa, ainda sem chegar. Mantenha o plano para o centro."
+   ],
+   "center_poor": [
+    "O centro continua com o adversário. De {casa}, {peca_art} não alcança as casas do meio.",
+    "Sem presença no centro, você opera sem visibilidade. Traga um peão ou peça para lá.",
+    "Corrija a rota: o meio do tabuleiro está livre para ele."
+   ],
+   "attack_good": [
+    "Alvo marcado: {peca_art} ameaça {alvos}. O adversário precisa responder.",
+    "Ataque coordenado, {nome}. Há apoio por trás, o que importa para sustentar.",
+    "Ameaça real em {casa}. Iniciativa sob controle.",
+    "@dry Ameaça válida. O adversário tem poucas opções."
+   ],
+   "attack_neutral": [
+    "{peca_art} ameaça {alvos}. A defesa responde sem custo, então confira o próximo passo.",
+    "Ameaça simples. Antes de insistir, verifique se suas peças estão cobertas.",
+    "Ataque de baixo impacto. Acrescente mais uma peça à operação."
+   ],
+   "attack_poor": [
+    "{peca_art} entrou em {casa} sem ninguém atrás. Sem apoio, vira alvo na saída.",
+    "Aproximação prematura. Complete o grupo de peças antes de atacar.",
+    "A ameaça é fácil de neutralizar. Busque um lance que ele não consiga parar."
+   ],
+   "check_good": [
+    "Xeque com propósito. O rei sai e você ganha tempo e posição.",
+    "Bom uso do xeque, {nome}. Ele abriu uma linha útil para o próximo lance.",
+    "Xeque calculado. Vantagem mantida."
+   ],
+   "check_neutral": [
+    "Xeque dado, o rei escapa. Antes de repetir, avalie o que ganha com isso.",
+    "O adversário se defende fácil. Confira se sua peça continua segura.",
+    "Xeque sem ganho concreto. Só use quando houver uma sequência."
+   ],
+   "check_poor": [
+    "Xeque dado, mas {peca_art} ficou sem cobertura depois. Valide a proteção antes de ativar.",
+    "Xeque sem plano gasta uma peça boa. Calcule o lance seguinte antes.",
+    "Atenção, {nome}: esse xeque não leva a nada e deixa sua posição vulnerável."
+   ],
+   "queen_early_neutral": [
+    "Dama em jogo cedo. Ela voa longe, mas fica exposta a peças menores.",
+    "A dama está ativa. Cuide dos ataques de cavalo e bispo contra ela.",
+    "Posição estável por ora. Em geral, peças menores primeiro é a rota mais segura."
+   ],
+   "queen_early_poor": [
+    "Dama cedo gera perda de tempo: uma peça menor ataca, ela recua, o adversário ganha rota.",
+    "Verifique, {nome}: a dama longe de casa é alvo. Priorize cavalos e bispos.",
+    "Abort. Recolha a dama e traga as peças menores antes."
+   ],
+   "repeat_poor": [
+    "Mesma peça, segundo voo. Alterne para as que ainda estão no hangar.",
+    "{peca_art} de novo, {nome}. Desenvolva uma peça nova antes de repetir.",
+    "Repetir a peça dá ao adversário tempo para se organizar. Mude de peça."
+   ],
+   "castle_done": [
+    "Roque concluído. Rei protegido, torre liberada. Pista limpa.",
+    "Boa, {nome}. Rei no canto e torre ativa: configuração correta.",
+    "Rei seguro. Agora você opera o resto da posição com folga."
+   ],
+   "capture_free": [
+    "Captura sem risco. A peça estava sem cobertura, e você aproveitou.",
+    "Alvo exposto, execução limpa, {nome}.",
+    "Material ganho sem custo. Registre e siga o plano."
+   ],
+   "generic_good": [
+    "Lance sólido. Todos os sistemas estáveis.",
+    "Boa decisão, {nome}. Posição coerente com o plano.",
+    "Lance preciso. Mantenha a rota.",
+    "@dry Correto."
+   ],
+   "generic_neutral": [
+    "Lance aceitável. Verifique as ameaças do adversário antes de mandar o próximo.",
+    "Sem falhas, sem ganho. Faça um novo checklist antes de mover.",
+    "Posição estável. Procure o próximo lance que melhore uma peça."
+   ],
+   "generic_poor": [
+    "Esse lance reduziu sua margem. Revise as casas atacadas antes de mover.",
+    "Havia opção melhor. Avalie o efeito do lance sobre suas peças e as dele.",
+    "Pequena perda de altitude, {nome}. Recupere com um lance que ative uma peça."
+   ]
+  },
+  "CORRECT_FIRST": {
+   "dev": [
+    "{nome}, item pendente: cavalos e bispos ainda estão no hangar. Leve um para o jogo.",
+    "Checklist rápido: peças menores em jogo? Ainda faltam algumas.",
+    "Antes de qualquer plano, ative as peças menores. Elas dão alcance ao resto."
+   ],
+   "king": [
+    "{nome}, rei exposto no centro. Rocar estabiliza a posição e coloca a torre em jogo.",
+    "Rei ainda no meio. Prepare o roque antes que as colunas abram.",
+    "@dry O rei está no centro. Roque é o procedimento padrão."
+   ],
+   "queen": [
+    "{nome}, dama cedo é risco. Peças menores primeiro, dama quando houver apoio.",
+    "A dama está adiantada demais. Uma peça menor a obriga a recuar e você perde tempo.",
+    "Mantenha a dama em altitude baixa por enquanto. Cavalos e bispos vêm antes."
+   ],
+   "repeat": [
+    "Mesma peça outra vez. Alterne para peças que ainda não se moveram, {nome}.",
+    "Você já usou muito essa peça. Distribua os lances entre as outras.",
+    "Repetir sem necessidade atrasa o desenvolvimento. Mude de peça."
+   ]
+  },
+  "CORRECT_AGAIN": {
+   "dev": [
+    "Lembrete final: há peças no hangar. A decisão de decolar é sua, {nome}.",
+    "Sem nova insistência. Peças menores em jogo ainda é o caminho."
+   ],
+   "king": [
+    "O rei permanece no centro. O roque segue disponível. A escolha é sua.",
+    "Aviso final sobre o roque, {nome}. Daqui em diante, o comando é seu."
+   ],
+   "queen": [
+    "A dama segue adiantada. Monitore as peças menores do adversário.",
+    "Aviso dado sobre a dama. Acompanhe cada lance dela de perto."
+   ],
+   "repeat": [
+    "Peça repetida outra vez. Tudo certo, a partida é sua. Fica registrado.",
+    "Segundo aviso: outra peça em jogo traz mais controle. Siga como achar melhor."
+   ]
+  },
+  "CORRECT_ACK": {
+   "_": [
+    "Correção aplicada. A posição ficou mais estável.",
+    "Bom ajuste, {nome}. Mais controle agora.",
+    "@dry Calibrado.",
+    "Posição estabilizada. Podemos seguir."
+   ]
+  },
+  "HANGING": {
+   "_": [
+    "@stern Alerta, {nome}: {peca_art} está sem proteção e sob ataque. Cubra ou reposicione.",
+    "Verifique: há captura disponível de {peca_art} agora. Falta cobertura.",
+    "{peca_art} está sem proteção, e ninguém dá cobertura. Resolva antes do próximo lance.",
+    "Peça sem cobertura detectada: {peca_art}. Defenda ou retire.",
+    "@dry {peca_art}, sem defesa, no alcance do adversário. Corrija."
+   ],
+   "lost": [
+    "Peça perdida por falta de cobertura. Adicione ao checklist: quem está sem defesa?",
+    "Falha de verificação, só isso. Antes de mover, revise as peças soltas.",
+    "@warm Acontece, {nome}. Todo piloto revisa o painel de novo. Revise antes de cada lance.",
+    "Perdeu a peça solta. O hábito que previne: olhar o que fica sem proteção depois do lance."
+   ]
+  }
+ }
+}

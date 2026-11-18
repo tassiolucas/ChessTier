@@ -840,4 +840,7 @@
     <string name="collectibles_videos_replay">Toque para rever</string>
     <string name="collectibles_videos_hidden">Ainda não visto</string>
     <string name="collectibles_boards_title">Tabuleiros liberados</string>
+    <string name="swap_banner_text">Agora você está no meu lugar: ache o lance que pune o seu erro.</string>
+    <string name="swap_banner_takeback">Voltar o lance</string>
+    <string name="swap_banner_continue">Seguir</string>
 </resources>

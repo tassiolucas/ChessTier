@@ -96,6 +96,24 @@ class PuzzleTableFacadeTest {
     }
 
     @Test
+    fun aHintDoesNotLightWhileTheTableAsksToUndoOrToPlayTheReply() = runTest {
+        val (f, table) = open()
+        table.edit("a1" to "", "a2" to "R") // wrong move: UNDO
+        val undoLeds = table.leds
+        f.puzzleHintOnTable()
+        f.puzzleHintOnTable()
+        assertEquals(PuzzleTableNotice.UNDO, f.puzzleTableNotice.value)
+        assertEquals(undoLeds, table.leds)
+        table.edit("a2" to "", "a1" to "R") // undone
+        table.edit("a1" to "", "a7" to "R") // right move: PLAY_REPLY
+        val replyLeds = table.leds
+        f.puzzleHintOnTable()
+        f.puzzleHintOnTable()
+        assertEquals(PuzzleTableNotice.PLAY_REPLY, f.puzzleTableNotice.value)
+        assertEquals(replyLeds, table.leds)
+    }
+
+    @Test
     fun withoutAChessnutTheTableStaysOutOfIt() = runTest {
         val table = SimulatedChessnutBoard(placement = start, connected = false)
         val (f, _) = open(table)

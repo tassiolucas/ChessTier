@@ -1,0 +1,187 @@
+{
+ "coach": "fabiano",
+ "frases": {
+  "OPINION": {
+   "develop_good": [
+    "{peca_art} em {casa}: posição ativa, linhas abertas. Correto.",
+    "Boa, {nome}. Peça posta em campo vale mais que peça na reserva.",
+    "Bom desenvolvimento. Cada peça fora de casa soma ao conjunto.",
+    "@dry Tempo bem usado."
+   ],
+   "develop_neutral": [
+    "{peca_art} saiu. Casa aceitável, mas existe uma com mais alcance.",
+    "Peça em campo. Verifique que ela não bloqueia as outras.",
+    "Lance correto, sem ênfase. Procure a casa mais ativa da próxima vez.",
+    "Está fora de casa. Falta posição."
+   ],
+   "develop_poor": [
+    "{peca_art} foi para a borda. Ali enxerga pouco e custa um tempo para voltar.",
+    "Em {casa}, {peca_art} fica sem terreno. Prefira o centro.",
+    "Desenvolver é certo. A casa, não. Peça na margem não pesa no jogo.",
+    "Mobilidade baixa em {casa}. Um tempo gasto sem retorno."
+   ],
+   "center_good": [
+    "Centro. Quem o domina move as peças mais rápido para qualquer flanco.",
+    "{peca_art} no meio do tabuleiro. Terreno decisivo, {nome}.",
+    "Isso é posição: o meio primeiro, os flancos depois.",
+    "@dry Centro ocupado. Segue."
+   ],
+   "center_neutral": [
+    "O lance toca o centro, sem ocupá-lo. Falta firmeza.",
+    "Direção certa. Complete com um peão ou peça no meio.",
+    "Aproximação correta. O terreno central ainda está em disputa.",
+    "Centro parcial. Termine o trabalho."
+   ],
+   "center_poor": [
+    "{peca_art} em {casa} cede o centro. O adversário ocupa sem esforço.",
+    "O meio está com o outro lado. Isso limita todo o seu jogo.",
+    "Sem presença no centro, seus flancos ficam isolados. Corrija.",
+    "Terreno central perdido por ora. Disputável ainda, mas o tempo corre."
+   ],
+   "castle_done": [
+    "Roque feito. Rei no canto, torre em jogo. Dois objetivos, um lance.",
+    "Correto, {nome}. Com o rei guardado, o resto pode agir.",
+    "Retaguarda assegurada. Agora dá para jogar à frente.",
+    "@dry Rei protegido. Próximo."
+   ],
+   "attack_good": [
+    "{peca_art} ameaça {alvos}. O adversário responde ao seu tempo.",
+    "Boa pressão, {nome}. Quem ameaça dita o ritmo.",
+    "Ameaça real em {casa}. Obriga uma resposta e custa ao adversário.",
+    "@dry Iniciativa sua."
+   ],
+   "attack_neutral": [
+    "{peca_art} ameaça {alvos}. Defesa simples existe. Reforce antes de avançar.",
+    "Ameaça pequena. Só vale se levar a algo.",
+    "Ataque sem apoio é posição exposta. Confira suas linhas.",
+    "Pressão leve. Some uma segunda peça ao plano."
+   ],
+   "attack_poor": [
+    "{peca_art} avançou só, em {casa}. Sem apoio, vira alvo.",
+    "Atacar sem reserva é gastar tempo. Traga mais uma peça.",
+    "A ameaça é fraca e a defesa é fácil, {nome}. Ataque com apoio ou espere.",
+    "Peça isolada no campo adversário costuma ser capturada. Evite."
+   ],
+   "check_good": [
+    "Xeque útil. Cada resposta forçada é tempo seu.",
+    "Correto, {nome}. O xeque abriu linhas que você aproveita.",
+    "Xeque com plano. Assim se joga."
+   ],
+   "check_neutral": [
+    "Xeque. O adversário responde sem custo. Pergunte o que isso rendeu.",
+    "Xeque sem sequência. Só vale com vantagem depois.",
+    "Rei atacado, rei defendido. Nada mudou."
+   ],
+   "check_poor": [
+    "O xeque expôs {peca_art}. Confira a segurança da peça antes de avançar.",
+    "Xeque sem plano cede o tempo ao adversário. Calcule o lance seguinte.",
+    "{nome}, o xeque custou posição. Antes de dá-lo, veja onde a peça termina."
+   ],
+   "queen_early_neutral": [
+    "A dama saiu cedo. Fica exposta a peças menores. Mantenha escolta.",
+    "Dama em campo. Uma peça menor a expulsa e ganha tempo.",
+    "Segura por ora. O padrão é desenvolver as menores antes."
+   ],
+   "queen_early_poor": [
+    "Dama cedo perde tempo: uma peça menor a ataca e você recua. Desenvolva primeiro.",
+    "{nome}, a peça mais valiosa não vai à frente sem apoio.",
+    "Dama avançada sem suporte é linha de suprimento exposta. Recolha.",
+    "Cavalos e bispos antes. A dama espera a abertura do campo."
+   ],
+   "repeat_poor": [
+    "{peca_art} de novo. Cada tempo gasto na mesma peça é um tempo cedido.",
+    "Você já moveu essa peça, {nome}. Há outras sem uso.",
+    "Repetição no começo custa terreno. Alterne as peças.",
+    "@dry Mesma peça. Mude."
+   ],
+   "capture_free": [
+    "Peça sem defesa, captura sem risco. Correto.",
+    "Boa, {nome}. Material de graça se toma.",
+    "Terreno e material ganhos sem custo.",
+    "@dry Capturado. Segue."
+   ],
+   "generic_good": [
+    "Bom lance, {nome}. Posição coerente.",
+    "Lance com propósito. Mantenha o plano.",
+    "Correto. A estrutura está firme.",
+    "@dry Aprovado."
+   ],
+   "generic_neutral": [
+    "Lance aceitável. Antes do próximo, leia as ameaças do adversário.",
+    "Sem erro, sem ganho. Procure a peça que ainda pode melhorar.",
+    "Posição estável. Verifique peças sem defesa, as suas e as dele.",
+    "Neutro. O próximo lance decide mais."
+   ],
+   "generic_poor": [
+    "Havia melhor, {nome}. Leia as ameaças antes de mover.",
+    "Esse lance não melhora a posição. Pergunte o que ele muda.",
+    "Perdeu-se um tempo. Revise as casas que o adversário controla.",
+    "Pouca utilidade. Busque um lance que melhore uma peça ou crie ameaça."
+   ]
+  },
+  "CORRECT_FIRST": {
+   "dev": [
+    "{nome}, ainda há peças na reserva. Traga cavalos e bispos ao campo.",
+    "Peças sem uso. Desenvolva uma antes de iniciar qualquer plano.",
+    "Observação: o tempo favorece quem coloca mais peças em jogo.",
+    "@dry Reserva parada não decide partida."
+   ],
+   "king": [
+    "{nome}, o rei no centro é ponto fraco. Prepare o roque.",
+    "Rei exposto. O roque o põe no canto e ativa a torre.",
+    "@dry Roque. Antes que as linhas abram."
+   ],
+   "queen": [
+    "{nome}, dama cedo vira alvo. Desenvolva as menores primeiro.",
+    "A dama é o recurso mais caro. Mantenha em retaguarda por ora.",
+    "@dry Dama na frente sem apoio perde tempo."
+   ],
+   "repeat": [
+    "Mesma peça outra vez. Alterne: cada peça nova é um tempo ganho.",
+    "{nome}, há peças paradas. Use-as antes de repetir.",
+    "@dry Repetir cede iniciativa."
+   ]
+  },
+  "CORRECT_AGAIN": {
+   "dev": [
+    "Já avisei, {nome}. Há peças na reserva. A decisão é sua.",
+    "Segunda vez, e última: ativar peças ajuda. O resto é com você."
+   ],
+   "king": [
+    "O rei segue no meio. O roque continua disponível. Decida.",
+    "Sobre o roque, {nome}, esta é a última nota. Não repito."
+   ],
+   "queen": [
+    "A dama segue avançada. Apenas cuide dela.",
+    "Sem insistência: a dama vale muito. Proteja."
+   ],
+   "repeat": [
+    "Mesma peça de novo. Anotado. O jogo é seu.",
+    "Última nota: outra peça ajudaria. Siga como preferir."
+   ]
+  },
+  "CORRECT_ACK": {
+   "_": [
+    "Melhor. A posição respira.",
+    "Ajuste certo, {nome}. Estrutura mais sólida.",
+    "@dry Corrigido. Bom.",
+    "Isso. A diferença se vê no tabuleiro."
+   ]
+  },
+  "HANGING": {
+   "_": [
+    "@stern Posição em risco, {nome}: {peca_art} sem defesa, sob ataque. Cubra ou troque de casa.",
+    "Dá para capturar {peca_art} agora. Falta apoio.",
+    "Atenção: {peca_art} está sem cobertura, à vista do adversário. Resolva primeiro.",
+    "Posição frágil: {peca_art} sem proteção. Defenda ou retire.",
+    "@dry {peca_art} sem apoio, sob ataque. Corrija."
+   ],
+   "lost": [
+    "A peça estava sem apoio e foi capturada. Antes de mover, confira o que fica sem cobertura.",
+    "Peça solta é perda anunciada. Verifique as duas frentes, a sua e a dele.",
+    "@dry Acontece, {nome}. Corrija o hábito: olhar o que fica sem defesa.",
+    "Erro comum. A rotina que evita: depois de escolher o lance, revisar a segurança das peças."
+   ]
+  }
+ }
+}

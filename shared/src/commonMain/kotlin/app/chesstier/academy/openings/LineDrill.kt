@@ -44,6 +44,18 @@ class LineDrill private constructor(
     var unaidedErrors = 0
         private set
 
+    /** Cards still to turn green in the current card stage ("faltam N"); a wrong card stays counted. */
+    val cardsLeft: Int get() = cardsTotal - cardsGreen
+
+    private var completionClaimed = false
+
+    /** True exactly once, when the drill is done: the caller credits the Elo and the review on that single true. */
+    fun claimCompletion(): Boolean {
+        if (stage != DrillStage.DONE || completionClaimed) return false
+        completionClaimed = true
+        return true
+    }
+
     private var trainer = newTrainer()
     private var runErrors = 0
     private var hintShown = false

@@ -146,6 +146,7 @@ fun PlayScreen(
     val screenMode by facade.screenMode.collectAsState()
     val arrangeMarks by facade.arrangeMarks.collectAsState()
     val teaching by facade.teaching.collectAsState()
+    val swap by facade.swap.collectAsState()
     val review by facade.review.collectAsState()
     val lastReview by facade.lastReview.collectAsState()
     val journey by facade.journey.collectAsState()
@@ -228,6 +229,21 @@ fun PlayScreen(
         }
     }
 
+    // "Sit in my seat" (#64): the move is made on screen even with a Chessnut, and is judged apart from the game.
+    val swapFen = swap?.challenge?.fen
+    val swapInput = remember(swapFen) {
+        swapFen?.let { f ->
+            swapInteraction(
+                f,
+                onMove = { uci -> facade.swapMove(uci) },
+                onPromotion = { from, to, choices ->
+                    val white = runCatching { ChessGame.fromFen(f).sideToMove == 'w' }.getOrDefault(true)
+                    promotion.begin(PromotionRequest(from, to, choices, white = white))
+                },
+            )
+        }
+    }
+
     val opponent = Roster.byId(opponentId.orEmpty())
         ?: Roster.all.firstOrNull { it.floor == journey.currentFloor }
         ?: Roster.all.first()
@@ -278,7 +294,13 @@ fun PlayScreen(
             } else if (!gameActive && teaching == null && lastReview?.moments?.isNotEmpty() == true) {
                 PaperButton(stringResource(Res.string.match_review_open, LocalCoach.current.withArticle), { facade.openReview() }, Modifier.fillMaxWidth())
             }
-            teaching?.let { moment ->
+            swap?.let {
+                SwapBanner(
+                    onTakeback = { facade.leaveSwap(app.chesstier.coach.director.TeachingChoice.TAKEBACK) },
+                    onContinue = { facade.leaveSwap(app.chesstier.coach.director.TeachingChoice.CONTINUE) },
+                )
+            }
+            if (swap == null) teaching?.let { moment ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for ((choice, label) in moment.options) {
                         PaperButton(
@@ -304,11 +326,11 @@ fun PlayScreen(
             ChessBoardView(
                 placement = rv?.placement?.let { p -> if (orientation == BoardOrientation.Rotated) rotatePlacement180(p) else p }
                     ?: history ?: placement,
-                userColor = rv?.userColor ?: userColor,
+                userColor = rv?.userColor ?: swap?.challenge?.solver?.let { if (it == app.chesstier.analysis.Side.BLACK) PlayerColor.BLACK else PlayerColor.WHITE } ?: userColor,
                 orientation = orientation,
                 highlight = if (rv != null || !cursor.isLive) null else highlight,
                 checkSquare = if (cursor.isLive) checkSquare else null,
-                interaction = if (teaching == null && rv == null && !askingThreat) interaction else null,
+                interaction = boardInput(interaction, swapInput, swapOpen = swap != null, teaching = teaching != null, reviewing = rv != null, askingThreat = askingThreat),
                 onSquareTap = if (askingThreat) { sq -> threatAsk.reset(); scope.launch { facade.guessThreat(sq) } } else null,
                 arrows = rv?.arrows ?: teaching?.arrows ?: notationArrow,
                 flashSquares = (notationFocus as? NotationFocus.Square)?.let { setOf(it.square) }.orEmpty(),
@@ -319,7 +341,7 @@ fun PlayScreen(
                 // Matches the board's size: the scrim fills the Box that wraps it.
                 PromotionPicker(
                     request,
-                    onPick = { piece -> promotion.pick(piece)?.let { m -> scope.launch { facade.simulateUci(m.uci()) } } },
+                    onPick = { piece -> promotion.pick(piece)?.let { m -> if (swap != null) facade.swapMove(m.uci()) else scope.launch { facade.simulateUci(m.uci()) } } },
                     onCancel = promotion::cancel,
                     modifier = Modifier.matchParentSize(),
                 )
