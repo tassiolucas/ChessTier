@@ -37,22 +37,8 @@ class PackAssetStore(
         PackResult.Ready
     }
 
-    /** Null on success, else the reason. */
-    private suspend fun fetchFile(base: String, file: AssetFile, before: Long, total: Float): String? {
-        val from = disk.partSize(file.path).takeIf { it in 1 until file.size } ?: 0L.also { disk.resetPart(file.path) }
-        var written = from
-        val sink = object : AssetSink {
-            override fun begin(resumed: Boolean) { if (!resumed) { disk.resetPart(file.path); written = 0 } }
-            override fun write(bytes: ByteArray) { disk.appendPart(file.path, bytes); written += bytes.size; _progress.value = (before + written) / total }
-        }
-        if (!source.fetch(base + file.path, from, sink)) return "download interrupted" // part kept: next call resumes
-        if (disk.partSize(file.path) != file.size || disk.sha256OfPart(file.path) != file.sha256) {
-            disk.discardPart(file.path)
-            return "sha256 mismatch for ${file.path}"
-        }
-        disk.commit(file.path)
-        return null
-    }
+    private suspend fun fetchFile(base: String, file: AssetFile, before: Long, total: Float): String? =
+        fetchVerified(source, disk, base + file.path, file.path, file.size, file.sha256) { _progress.value = (before + it) / total }
 
     override suspend fun clear() = lock.withLock { known = null; disk.clear() }
 }
@@ -63,4 +49,23 @@ object NoAssetStore : AssetStore {
     override fun cachedPath(path: String): String? = null
     override suspend fun ensurePack(tutorId: String): PackResult = PackResult.Failed("no asset cache on this platform")
     override suspend fun clear() = Unit
+}
+
+/** Downloads [url] into the part file of [path] (resuming), checks size and sha256, then commits. Null on success, else the reason. */
+internal suspend fun fetchVerified(
+    source: AssetSource, disk: AssetDisk, url: String, path: String, size: Long, sha256: String, onWritten: (Long) -> Unit = {},
+): String? {
+    val from = disk.partSize(path).takeIf { it in 1 until size } ?: 0L.also { disk.resetPart(path) }
+    var written = from
+    val sink = object : AssetSink {
+        override fun begin(resumed: Boolean) { if (!resumed) { disk.resetPart(path); written = 0 } }
+        override fun write(bytes: ByteArray) { disk.appendPart(path, bytes); written += bytes.size; onWritten(written) }
+    }
+    if (!source.fetch(url, from, sink)) return "download interrupted" // part kept: next call resumes
+    if (disk.partSize(path) != size || disk.sha256OfPart(path) != sha256) {
+        disk.discardPart(path)
+        return "sha256 mismatch for $path"
+    }
+    disk.commit(path)
+    return null
 }
