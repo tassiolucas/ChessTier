@@ -53,6 +53,142 @@
           "reply": "As Pretas costumam responder com d5 ou exf4."
         }
       ]
+    },
+    {
+      "id": "frankenstein-dracula",
+      "name": "Frankenstein-Drácula",
+      "moves": [
+        {
+          "san": "e4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de f1 e para a dama.",
+          "plan": "Ocupar o centro e liberar as peças.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam responder com e5, ocupando também o centro."
+        },
+        {
+          "san": "e5"
+        },
+        {
+          "san": "Nc3",
+          "why": "O cavalo sai defendendo e4 e deixa o peão f livre para avançar.",
+          "plan": "Preparar Bc4 sem trancar peças.",
+          "tags": [
+            "desenvolvimento",
+            "defesa"
+          ],
+          "reply": "As Pretas desenvolvem o cavalo com Cf6."
+        },
+        {
+          "san": "Nf6"
+        },
+        {
+          "san": "Bc4",
+          "why": "O bispo desenvolve e ataca f7, o ponto frágil das Pretas.",
+          "plan": "Mirar f7 e preparar Dh5 com ameaças duplas.",
+          "tags": [
+            "desenvolvimento",
+            "diagonal"
+          ],
+          "reply": "As Pretas capturam o peão com Cxe4, o lance que dá nome à armadilha."
+        },
+        {
+          "san": "Nxe4"
+        },
+        {
+          "san": "Qh5",
+          "why": "A dama ataca e5 e f7 ao mesmo tempo.",
+          "plan": "Ameaçar Dxf7, mate, e Dxe5+ ao mesmo tempo.",
+          "tags": [
+            "ataque",
+            "ameaça dupla"
+          ],
+          "reply": "As Pretas protegem f7 e atacam o bispo com Cd6."
+        },
+        {
+          "san": "Nd6"
+        },
+        {
+          "san": "Bb3",
+          "why": "O bispo recua e continua atacando f7.",
+          "plan": "Manter a pressão em f7 e a ameaça de mate.",
+          "tags": [
+            "retirada",
+            "pressão"
+          ],
+          "reply": "As Pretas contra-atacam com Cc6, o lance que leva ao caos."
+        },
+        {
+          "san": "Nc6"
+        },
+        {
+          "san": "Nb5",
+          "why": "O cavalo ataca d6 e c7 ao mesmo tempo.",
+          "plan": "Criar duas ameaças: Cxd6+ e Dxf7, mate.",
+          "tags": [
+            "ataque",
+            "ameaça dupla"
+          ],
+          "reply": "As Pretas respondem com g6, atacando a dama."
+        },
+        {
+          "san": "g6"
+        },
+        {
+          "san": "Qf3",
+          "why": "A dama ataca f7 e c6.",
+          "plan": "Manter as duas ameaças: f7 e o cavalo de c6.",
+          "tags": [
+            "ataque",
+            "ameaça dupla"
+          ],
+          "reply": "As Pretas bloqueiam a coluna f com f5."
+        },
+        {
+          "san": "f5"
+        },
+        {
+          "san": "Qd5",
+          "why": "A dama ataca c6, d6 e e5 ao mesmo tempo.",
+          "plan": "Ameaçar vários alvos e preparar Cxc7+.",
+          "tags": [
+            "centralização",
+            "ameaça dupla"
+          ],
+          "reply": "As Pretas se defendem com De7."
+        },
+        {
+          "san": "Qe7"
+        },
+        {
+          "san": "Nxc7+",
+          "why": "O cavalo captura em c7 com xeque e ataca a torre de a8.",
+          "plan": "Ganhar o peão com xeque e depois pegar a torre.",
+          "tags": [
+            "xeque",
+            "captura"
+          ],
+          "reply": "O rei se afasta com Rd8."
+        },
+        {
+          "san": "Kd8"
+        },
+        {
+          "san": "Nxa8",
+          "why": "O cavalo captura a torre de a8, que vale mais que o peão perdido em e4.",
+          "plan": "Trocar o cavalo, que vai ficar preso, por torre e peão.",
+          "tags": [
+            "captura",
+            "material"
+          ],
+          "reply": "As Pretas prendem o cavalo com b6."
+        },
+        {
+          "san": "b6"
+        }
+      ]
     }
   ]
 }
