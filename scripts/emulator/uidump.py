@@ -89,10 +89,88 @@ def square_center(rect, square):
     return (int(x0 + col * size + size / 2), int(y0 + row * size + size / 2))
 
 
+# Default board theme (dark squares). The free-play board is a Canvas without accessibility nodes,
+# so it is located on the screenshot instead of the uiautomator tree.
+BOARD_DARK = (181, 136, 99)
+
+
+def _raw_info(raw):
+    import struct
+    w, h = struct.unpack_from("<II", raw, 0)
+    header = len(raw) - w * h * 4
+    if header < 8 or header > 64:
+        raise ValueError("not a raw screencap")
+    return w, h, header
+
+
+def find_board_pixels(raw, tol=6, step=4, min_frac=0.6):
+    """Bounding box (x0, y0, x1, y1) of the dark squares in a raw screencap, or None.
+
+    a1 and h8 are dark, so the box of the dark squares is the whole board. The box must be
+    roughly square and at least `min_frac` of the screen width, otherwise it is not a board.
+    """
+    w, h, header = _raw_info(raw)
+    r0, g0, b0 = BOARD_DARK
+    # Per sampled row: x of the dark pixels. A board row has 4 dark squares (about half the width
+    # of the board); rows with only a few hits (an avatar with similar colors) are ignored.
+    hits = {}
+    for y in range(0, h, step):
+        row = header + y * w * 4
+        xs = [x for x in range(0, w, step)
+              if abs(raw[row + x * 4] - r0) <= tol and abs(raw[row + x * 4 + 1] - g0) <= tol
+              and abs(raw[row + x * 4 + 2] - b0) <= tol]
+        if len(xs) * step >= min_frac * w * 0.25:
+            hits[y] = xs
+    x_min, y_min, x_max, y_max = w, h, -1, -1
+    for y, xs in hits.items():
+        x_min, x_max = min(x_min, xs[0]), max(x_max, xs[-1])
+        y_min, y_max = min(y_min, y), max(y_max, y)
+    if x_max < 0:
+        return None
+    bw, bh = x_max - x_min + step, y_max - y_min + step
+    if bw < min_frac * w or abs(bw - bh) > 0.06 * bw:
+        return None
+    return (x_min, y_min, x_min + bw, y_min + bh)
+
+
+def thumbnail_png(raw, step=3):
+    """Downscaled (nearest neighbour) PNG of a raw screencap, stdlib only."""
+    import struct
+    import zlib
+    w, h, header = _raw_info(raw)
+    tw, th = w // step, h // step
+    rows = bytearray()
+    for y in range(th):
+        rows.append(0)
+        base = header + y * step * w * 4
+        for x in range(tw):
+            i = base + x * step * 4
+            rows += raw[i:i + 3]
+
+    def chunk(tag, data):
+        body = tag + data
+        return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body))
+
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", tw, th, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(bytes(rows), 9)) + chunk(b"IEND", b""))
+
+
 if __name__ == "__main__":
     # usage: uidump.py text|exact <xml> <label> | board <xml> [min_frac] | square <xml> <sq>
-    #        | squares <xml> | texts <xml> | digest <raw> <x0> <y0> <x1> <y1>
+    #        | squares <xml> | texts <xml> | boardpx <raw> | squarepx <x0> <y0> <x1> <y1> <sq> | thumb <raw> <png> | digest <raw> <x0> <y0> <x1> <y1>
     cmd = sys.argv[1]
+    if cmd == "boardpx":
+        rect = find_board_pixels(open(sys.argv[2], "rb").read())
+        if rect is None:
+            sys.exit(1)
+        print(*rect)
+        sys.exit(0)
+    if cmd == "squarepx":  # squarepx <x0> <y0> <x1> <y1> <square>
+        print(*square_center(tuple(int(v) for v in sys.argv[2:6]), sys.argv[6]))
+        sys.exit(0)
+    if cmd == "thumb":
+        open(sys.argv[3], "wb").write(thumbnail_png(open(sys.argv[2], "rb").read()))
+        sys.exit(0)
     if cmd == "digest":
         print(region_digest(open(sys.argv[2], "rb").read(), tuple(int(v) for v in sys.argv[3:7])))
         sys.exit(0)

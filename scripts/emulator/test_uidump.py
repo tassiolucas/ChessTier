@@ -60,6 +60,30 @@ class UiDumpTest(unittest.TestCase):
         self.assertNotEqual(uidump.region_digest(a, (1, 1, 2, 2)), uidump.region_digest(b, (1, 1, 2, 2)))
         self.assertEqual(uidump.region_digest(a, (2, 2, 4, 4)), uidump.region_digest(b, (2, 2, 4, 4)))
 
+    def _board_raw(self, with_board=True):
+        import struct
+        w, h = 100, 200
+        px = bytearray(b"\xf2\xee\xe4\xff" * (w * h))
+        if with_board:  # 80x80 board at (10, 50), 10px squares, a1 (bottom-left) dark
+            for rank in range(8):
+                for file in range(8):
+                    if (file + (7 - rank)) % 2 == 0:
+                        for y in range(50 + rank * 10, 60 + rank * 10):
+                            for x in range(10 + file * 10, 20 + file * 10):
+                                px[(y * w + x) * 4:(y * w + x) * 4 + 4] = bytes((181, 136, 99, 255))
+        return struct.pack("<IIII", w, h, 1, 0) + bytes(px)
+
+    def test_find_board_pixels(self):
+        self.assertEqual(uidump.find_board_pixels(self._board_raw(), step=2), (10, 50, 90, 130))
+
+    def test_find_board_pixels_without_board(self):
+        self.assertIsNone(uidump.find_board_pixels(self._board_raw(False), step=2))
+
+    def test_thumbnail_is_a_png(self):
+        png = uidump.thumbnail_png(self._board_raw(), step=2)
+        self.assertTrue(png.startswith(b"\x89PNG"))
+        self.assertTrue(png.endswith(b"IEND\xaeB`\x82"))
+
 
 if __name__ == "__main__":
     unittest.main()

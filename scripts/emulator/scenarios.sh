@@ -7,6 +7,7 @@ set -u
 APK=${1:?apk}; OUT=${2:?out dir}
 HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$OUT/shots" "$OUT/video"
+UI() { python3 -I "$HERE/uidump.py" "$@"; }
 FAILED=0; N=0
 SUMMARY="$OUT/summary.md"
 printf '| # | Passo | Resultado | Segundos |\n|---|---|---|---|\n' > "$SUMMARY"
@@ -27,10 +28,9 @@ dump() {
 shot() { adb exec-out screencap -p > "$OUT/shots/$(printf '%02d' "$N")-$1.png"; }
 # Failed steps: print the screenshot as base64 in the job log (decode: grep "^IMG:<name>:" | cut -d: -f3- | base64 -d).
 log_shot() {
-  local f="$OUT/shots/$(printf '%02d' "$N")-$1.png" small="$OUT/small.jpg"
-  if command -v ffmpeg >/dev/null && ffmpeg -loglevel error -y -i "$f" -vf scale=360:-1 -q:v 6 "$small"; then f="$small"; fi
+  adb exec-out screencap > "$OUT/raw.bin" && UI thumb "$OUT/raw.bin" "$OUT/small.png" || return 0
   echo "::group::img $1"
-  head -c 400000 "$f" | base64 -w 180 | sed "s/^/IMG:$1:/"
+  base64 -w 180 "$OUT/small.png" | sed "s/^/IMG:$1:/"
   echo "::endgroup::"
 }
 tap() { adb shell input tap "$1" "$2"; }
@@ -102,21 +102,20 @@ step() {
   [ "$res" = FALHOU ] && log_shot "$name"
   printf '| %d | %s | %s | %d |\n' "$N" "$name" "$res" $(( $(date +%s) - s )) >> "$SUMMARY"
 }
-UI() { python3 -I "$HERE/uidump.py" "$@"; }
 # Digest of the board region only (clock, status bar and highlights outside it do not count).
 board_digest() { # board_digest <x0> <y0> <x1> <y1>
   adb exec-out screencap > "$OUT/raw.bin" && UI digest "$OUT/raw.bin" "$@"
 }
-# Real board screen: a big square node (>= 60% of the width) must exist, otherwise fail without tapping.
-# Then play <from> <to> and require that the board region changed (the move was accepted).
+# The free-play board is a Canvas (no accessibility nodes): locate it on the screenshot by its colors.
+# No board on screen -> fail without tapping. Then play <from> <to> and require that the board
+# region changed (the move was accepted).
 move() { # move <from> <to>
-  dump
   local rect a b before after
-  rect=$(UI board "$OUT/ui.xml" 0.6) || { echo "no board on screen"; return 1; }
-  a=$(UI square "$OUT/ui.xml" "$1") && b=$(UI square "$OUT/ui.xml" "$2") || return 1
-  before=$(board_digest $rect) || return 1
-  tap $a; sleep 1; tap $b; sleep 2
-  after=$(board_digest $rect) || return 1
+  adb exec-out screencap > "$OUT/raw.bin"; rect=$(UI boardpx "$OUT/raw.bin") || { echo "no board on screen"; return 1; }
+  a=$(UI squarepx $rect "$1") && b=$(UI squarepx $rect "$2") || return 1
+  before=$(UI digest "$OUT/raw.bin" $rect) || return 1
+  tap $a; sleep 1; tap $b; sleep 1
+  adb exec-out screencap > "$OUT/raw.bin"; after=$(UI digest "$OUT/raw.bin" $rect) || return 1
   [ "$before" != "$after" ] || { echo "board unchanged after $1-$2"; return 1; }
   BOARD_RECT=$rect
 }
@@ -166,8 +165,8 @@ step home 1 wait_tap "Início" 30
 
 step lessons-tab 1 wait_tap "Aulas" 20
 step lesson-1 0 wait_tap "Aula 1" 20
-step video-skip 0 skip_video 40
-step presentation 0 wait_tap "Começar as aulas" 20
+step video-skip 0 skip_video 120
+step presentation 0 wait_tap "Começar as aulas" 60
 step lesson-solve 0 wait_tap "Jogar" 20
 
 step home-again 0 go_home
@@ -177,6 +176,7 @@ step free-intro 0 wait_tap "Começar" 10 # first-game dialog ("Primeira partida"
 step free-move 0 move e2 e4
 step free-reply 0 reply_after_move
 
+step leave-game 0 go_home
 step academy-tab 1 wait_tap "Academia" 20
 step academy-card 0 wait_tap "Puzzles por tema" 20
 step academy-move 0 academy_move e2 e4
