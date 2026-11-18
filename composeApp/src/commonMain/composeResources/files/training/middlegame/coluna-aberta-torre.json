@@ -67,7 +67,7 @@
       "moves": [
         {
           "san": "Rc7",
-          "why": "O bispo de e4 já ataca o peão de b7, e agora a torre invade a sétima fileira: o peão passa a ser atacado duas vezes e só tem um defensor, o bispo de c8.",
+          "why": "A torre invade a sétima fileira e soma um segundo ataque ao peão de b7, que o bispo de e4 já ataca: o peão só tem um defensor, o bispo de c8.",
           "plan": "Somar atacantes contra um peão que tem poucos defensores.",
           "tags": [
             "coluna aberta",

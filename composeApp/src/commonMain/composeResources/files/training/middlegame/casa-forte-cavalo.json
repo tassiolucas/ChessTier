@@ -31,7 +31,7 @@
         },
         {
           "san": "Nd5",
-          "why": "O cavalo salta para d5, uma casa que nenhum peão preto alcança: não há mais peões nas colunas c e e para atacá-la. O peão de e4 o protege.",
+          "why": "O cavalo salta para d5, uma casa que nenhum peão preto pode mais atacar: não há peão preto na coluna c, e o peão de e5 já passou da casa e6. O peão de e4 protege o cavalo.",
           "plan": "Instalar o cavalo na casa forte e deixar as Pretas reagirem.",
           "tags": [
             "casa forte",
@@ -45,8 +45,8 @@
         },
         {
           "san": "c3",
-          "why": "O cavalo salta para d5, uma casa que nenhum peão preto pode mais atacar: não há peão preto na coluna c, e o peão de e5 já passou da casa e6. O peão de e4 protege o cavalo.",
-          "plan": "Proteger a casa forte e trazer a peça que ainda está fora de jogo.",
+          "why": "O peão de c3 tira a casa b4 do cavalo preto, por onde ele tentaria trocar o seu cavalo de d5, e libera c2 para o cavalo de a3.",
+          "plan": "Reforçar a casa forte e abrir c2 para o cavalo que ainda está fora de jogo.",
           "tags": [
             "casa forte",
             "estrutura",

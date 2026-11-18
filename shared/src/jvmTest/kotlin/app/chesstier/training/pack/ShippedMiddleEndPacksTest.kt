@@ -80,6 +80,31 @@ class ShippedMiddleEndPacksTest {
         }
     }
 
+    /** A why that opens with "O cavalo", "A torre"... must be about the piece that moves in that very ply. */
+    @Test fun aWhyThatNamesAPieceFirstMatchesThePieceThatMoves() {
+        val named = Regex("^(?:O|A)\\s+(cavalo|peão|bispo|torre|dama|rei)\\b", RegexOption.IGNORE_CASE)
+        fun pieceOf(san: String): Set<String> = when (san.first()) {
+            'N' -> setOf("cavalo")
+            'B' -> setOf("bispo")
+            'R' -> setOf("torre")
+            'Q' -> setOf("dama")
+            'K' -> setOf("rei")
+            'O' -> setOf("rei", "torre") // castling
+            else -> setOf("peão")
+        }
+        var checked = 0
+        (middlegame + endgames).forEach { pack ->
+            pack.lines.forEach { line ->
+                line.moves.forEachIndexed { i, m ->
+                    val first = m.why?.let { named.find(it.trim())?.groupValues?.get(1)?.lowercase() } ?: return@forEachIndexed
+                    checked++
+                    assertTrue(first in pieceOf(m.san), "${pack.id}/${line.id} ply ${i + 1} ${m.san}: the why opens with \"$first\" but ${pieceOf(m.san)} moves")
+                }
+            }
+        }
+        assertTrue(checked > 0, "heuristic matched no why at all")
+    }
+
     @Test fun endgameStudentMovesKeepTheWinAccordingToTheTablebase() = runTest {
         val oracle = object : EndgameOracle {
             override suspend fun probe(fen: String): EndgameVerdict? =
