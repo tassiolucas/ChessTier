@@ -241,13 +241,13 @@ scenario() {
   local name=$1 req=$2 start=$3 body=$4 s=$(date +%s) res=OK
   echo "::group::scenario $name"
   SCEN_OK=1
-  adb shell am force-stop app.chesstier; adb shell pm clear app.chesstier >/dev/null
+  adb shell am force-stop chesstier.app; adb shell pm clear chesstier.app >/dev/null
   adb shell input keyevent KEYCODE_HOME; sleep 1
   if [ "$start" = launcher ]; then
-    step "$name-start" 1 adb shell monkey -p app.chesstier -c android.intent.category.LAUNCHER 1
+    step "$name-start" 1 adb shell monkey -p chesstier.app -c android.intent.category.LAUNCHER 1
   else
     step "$name-start" 1 adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE \
-      -n app.chesstier/app.chesstier.MainActivity -d "chesstier-debug://open/$start" --ez skipWelcome true
+      -n chesstier.app/app.chesstier.MainActivity -d "chesstier-debug://open/$start" --ez skipWelcome true
   fi
   wait_tap "Got it" 3 || true
   "$body"
@@ -290,7 +290,7 @@ for f in $(adb shell ls /sdcard/ | tr -d '\r' | grep '^seg.*mp4$'); do adb pull 
 { printf '\n| Cenário | Obrigatório | Resultado | Segundos |\n|---|---|---|---|\n'; printf "$SCEN_ROWS"
   printf '\nTotal dos cenários: %d s\n' $(( $(date +%s) - T0 )); } >> "$SUMMARY"
 cat "$SUMMARY"
-echo "::group::logcat (erros e app.chesstier)"
-grep -E 'FATAL|AndroidRuntime|ANR in|app\.chesstier|ActivityManager.*(Start|Displayed)' "$OUT/logcat.txt" | tail -80
+echo "::group::logcat (erros e chesstier.app)"
+grep -E 'FATAL|AndroidRuntime|ANR in|chesstier\.app|app\.chesstier|ActivityManager.*(Start|Displayed)' "$OUT/logcat.txt" | tail -80
 echo "::endgroup::"
 exit $FAILED

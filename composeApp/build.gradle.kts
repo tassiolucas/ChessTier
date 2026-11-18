@@ -183,7 +183,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "app.chesstier"
+        applicationId = "chesstier.app"
         minSdk = 26
         targetSdk = 35
         // CI sets these (see scripts/ci/play-version.sh); local builds keep the defaults.
