@@ -13,16 +13,16 @@
   "lines": [
     {
       "id": "c5-contra-d4",
-      "name": "O peão de c contra a base d4",
+      "name": "O peão de c contra d4, o elo da cadeia",
       "startFen": "r1bq1rk1/pp3pbp/1np1p1p1/3pP3/2PP4/1QNBP3/PP1B2PP/R4RK1 b - - 0 12",
       "moves": [
         {
           "san": "c5",
-          "why": "O peão avança de c6 para c5. Ali ele ataca o peão de d4, a base da cadeia branca: se d4 for trocado ou cair, o peão de e5 perde o apoio.",
-          "plan": "Atacar a base da cadeia para tirar o apoio de e5.",
+          "why": "O peão avança de c6 para c5. Ali ele ataca o peão de d4, que sustenta e5 e é apoiado por e3, a base da cadeia branca. Se d4 for trocado, o peão de e5 perde o apoio.",
+          "plan": "Pressionar d4 para forçar a troca com cxd4: o peão de e3 recaptura, a base deixa a cadeia e e5 fica sem apoio de peão.",
           "tags": [
             "cadeia de peões",
-            "base da cadeia",
+            "pressão em d4",
             "quebra"
           ],
           "reply": "As Brancas trocam em d5 com o peão de c4."
