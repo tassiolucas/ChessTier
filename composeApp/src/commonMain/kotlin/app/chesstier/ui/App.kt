@@ -69,13 +69,17 @@ fun ChessTierApp(
     introEnabled: Boolean = true,
     /** Seal already showing when the match opens; only used to capture the seal in simulator prints. */
     initialBadge: app.chesstier.badge.BadgeEvent? = null,
+    /** Scripted launches (debug build) start without the first-run welcome. */
+    skipWelcome: Boolean = false,
 ) {
-    var stack by rememberSaveable(stateSaver = BackStackSaver) { mutableStateOf(if (introEnabled) FirstRun.initialStack(initialStack, facade.boardPreference) else initialStack) }
+    var stack by rememberSaveable(stateSaver = BackStackSaver) { mutableStateOf(if (introEnabled) FirstRun.initialStack(initialStack, facade.boardPreference, skipWelcome) else initialStack) }
     // FEN chosen by "Jogar a partir daqui" (#303) for the next free match; null = the usual start.
     var openingStartFen by rememberSaveable { mutableStateOf<String?>(null) }
     var introDismissed by rememberSaveable { mutableStateOf(!introEnabled) }
     // Opponents whose intro already played this session (ids joined by ","): they reopen on the final frame.
     var seenIntros by rememberSaveable { mutableStateOf("") }
+    // Without the welcome the default board counts as chosen, so it does not come back.
+    LaunchedEffect(skipWelcome) { if (skipWelcome) facade.boardPreference.select(facade.boardPreference.selected) }
     val journey by facade.journey.collectAsState()
     val profile by facade.profile.collectAsState()
     val recentGames by facade.recentGames.collectAsState()

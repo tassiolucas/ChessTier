@@ -1,0 +1,296 @@
+#!/usr/bin/env bash
+# Drives the debug APK on a running emulator through the main journeys via
+# uiautomator dumps (Compose exposes texts there). Writes logcat, one screenshot
+# per step, screenrecord segments and summary.md (time per step) to $OUT.
+# Usage: scenarios.sh <apk> <out-dir>
+set -u
+APK=${1:?apk}; OUT=${2:?out dir}
+HERE=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "$OUT/shots" "$OUT/video"
+UI() { python3 -I "$HERE/uidump.py" "$@"; }
+FAILED=0; N=0; SCEN_OK=1; SCEN_ROWS=''
+SUMMARY="$OUT/summary.md"
+printf '| # | Passo | Resultado | Segundos |\n|---|---|---|---|\n' > "$SUMMARY"
+T0=$(date +%s)
+
+dump_raw() { rm -f "$OUT/ui.xml"; adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull -q /sdcard/ui.xml "$OUT/ui.xml" 2>/dev/null || echo '<hierarchy rotation="0"/>' > "$OUT/ui.xml"; }
+# System "isn't responding" dialogs (slow first boot) cover the app: press Wait / Got it.
+dump() {
+  local xy i
+  for i in 1 2 3; do
+    dump_raw
+    if grep -qE "isn't responding|Viewing full screen" "$OUT/ui.xml" 2>/dev/null; then
+      xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Wait") || xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Got it") || break
+      tap $xy; sleep 2
+    else break; fi
+  done
+}
+shot() { adb exec-out screencap -p > "$OUT/shots/$(printf '%02d' "$N")-$1.png"; }
+# Failed steps: print the screenshot as base64 in the job log (decode: grep "^IMG:<name>:" | cut -d: -f3- | base64 -d).
+log_shot() {
+  adb exec-out screencap > "$OUT/raw.bin" && UI thumb "$OUT/raw.bin" "$OUT/small.png" || return 0
+  echo "::group::img $1"
+  base64 -w 180 "$OUT/small.png" | sed "s/^/IMG:$1:/"
+  echo "::endgroup::"
+}
+tap() { adb shell input tap "$1" "$2"; }
+texts_hash() { UI texts "$OUT/ui.xml" | md5sum; }
+# tap_confirmed <x> <y>: a busy runner drops taps. After each tap the screen texts must change
+# (polled for up to 3 s); otherwise tap again, up to 3 taps in total. Needs a fresh $OUT/ui.xml of the
+# screen being tapped. CONFIRM=0 sends a single tap (taps that need not change the screen).
+tap_confirmed() {
+  local before i j; before=$(texts_hash)
+  if [ "${CONFIRM:-1}" = 0 ]; then tap "$1" "$2"; return 0; fi
+  for i in 1 2 3; do
+    tap "$1" "$2"
+    for j in 1 2 3; do
+      sleep 1; dump
+      [ "$before" != "$(texts_hash)" ] && return 0
+    done
+    echo "tap $1 $2 lost (attempt $i of 3)"
+  done
+  return 1
+}
+# wait_tap <label> [timeout]: waits for a node with the label and taps it (confirmed).
+wait_tap() {
+  local end=$(( $(date +%s) + ${2:-20} )) xy
+  while [ "$(date +%s)" -lt "$end" ]; do
+    dump
+    if xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "$1"); then tap_confirmed $xy; return; fi
+    sleep 1
+  done
+  return 1
+}
+# wait_text <label> [timeout]: succeeds only when the label is on screen (no tap).
+wait_text() {
+  local end=$(( $(date +%s) + ${2:-20} ))
+  while [ "$(date +%s)" -lt "$end" ]; do
+    dump
+    python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "$1" >/dev/null && return 0
+    sleep 1
+  done
+  echo "text not on screen: $1"; return 1
+}
+# Like wait_tap, but swipes up while the label is not fully on screen (lazy list, button below the fold:
+# the node can be in the tree with bounds outside the screen, where a tap does nothing).
+# scroll_tap <label> [timeout] [gone-label]: with a gone-label, the tap only counts once that text is gone.
+scroll_tap() {
+  local end=$(( $(date +%s) + ${2:-20} )) xy h
+  h=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | cut -dx -f2)
+  while [ "$(date +%s)" -lt "$end" ]; do
+    dump
+    if xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "$1") && [ "${xy#* }" -lt $(( h - 30 )) ]; then
+      [ -n "${3:-}" ] || { tap_confirmed $xy; return; }
+      tap $xy; sleep 2
+      dump; python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "$3" >/dev/null || return 0
+      continue
+    fi
+    adb shell input swipe 540 1800 540 600 400; sleep 1
+  done
+  return 1
+}
+# The tutor video hides its controls: tap the screen to reveal "Pular", until the presentation screen shows up.
+skip_video() {
+  local end=$(( $(date +%s) + ${1:-40} )) xy
+  while [ "$(date +%s)" -lt "$end" ]; do
+    dump
+    python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Começar as aulas" >/dev/null && return 0
+    if xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Pular"); then tap $xy; sleep 2; continue; fi
+    tap 540 1200; sleep 1
+  done
+  return 1
+}
+# Board picker ("Boas-vindas ao ChessTier"): confirm with the "Começar" below the fold.
+# Optional: when the flow already went straight to the home screen there is nothing to do.
+choose_board() {
+  local i
+  for i in 1 2 3 4 5 6; do
+    dump
+    python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Boas-vindas" >/dev/null && break
+    python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Início" >/dev/null && return 0
+    sleep 2
+  done
+  scroll_tap "Começar" 60 "Boas-vindas"
+}
+# Back out of lesson/intro screens (no tab bar) until the "Início" tab is visible, then tap it.
+go_home() {
+  local i
+  for i in 1 2 3 4 5; do
+    CONFIRM=0 wait_tap "Início" 4 && return 0
+    adb shell input keyevent KEYCODE_BACK; sleep 2
+  done
+  return 1
+}
+env_confirm0() { CONFIRM=0 "$@"; }
+# step <name> <required 1|0> <command...>
+step() {
+  local name=$1 req=$2; shift 2; N=$((N + 1))
+  local s=$(date +%s) res=OK
+  if [ "$SCEN_OK" = 0 ]; then
+    # An earlier step of this scenario failed: the rest depends on it, so it is not run (other scenarios still are).
+    printf '| %d | %s | %s | %d |\n' "$N" "$name" "PULADO" 0 >> "$SUMMARY"; return 0
+  fi
+  if ! "$@"; then
+    res=FALHOU; [ "$req" = 1 ] && SCEN_OK=0
+    # Artifact storage can be unavailable: print what the screen showed in the job log.
+    echo "::group::diag $name"; dump
+    grep -oE '(text|content-desc)="[^"]+"' "$OUT/ui.xml" 2>/dev/null | sort -u | head -40
+    adb shell dumpsys activity activities 2>/dev/null | grep -m2 -E 'topResumedActivity|mResumedActivity'
+    echo "::endgroup::"
+  fi
+  sleep 1; shot "$name"
+  [ "$res" = FALHOU ] && log_shot "$name"
+  printf '| %d | %s | %s | %d |\n' "$N" "$name" "$res" $(( $(date +%s) - s )) >> "$SUMMARY"
+}
+# Digest of the board region only (clock, status bar and highlights outside it do not count).
+board_digest() { # board_digest <x0> <y0> <x1> <y1>
+  adb exec-out screencap > "$OUT/raw.bin" && UI digest "$OUT/raw.bin" "$@"
+}
+# The free-play board is a Canvas (no accessibility nodes): locate it on the screenshot by its colors.
+# No board on screen -> fail without tapping. Then play <from> <to> and require that the board
+# region changed (the move was accepted).
+move() { # move <from> <to>
+  local rect a b before after
+  adb exec-out screencap > "$OUT/raw.bin"; rect=$(UI boardpx "$OUT/raw.bin") || { echo "no board on screen"; return 1; }
+  a=$(UI squarepx $rect "$1") && b=$(UI squarepx $rect "$2") || return 1
+  echo "board rect: $rect; $1 at $a; $2 at $b"
+  before=$(UI digest "$OUT/raw.bin" $rect) || return 1
+  tap $a; sleep 1; log_shot "move-after-first-tap"; tap $b; sleep 1
+  adb exec-out screencap > "$OUT/raw.bin"; after=$(UI digest "$OUT/raw.bin" $rect) || return 1
+  if [ "$before" = "$after" ]; then
+    # Evidence for the PR: did taps work at all? Try a drag before giving up.
+    echo "tap-tap ignored; trying a drag"
+    adb shell input swipe $a $b 300; sleep 1
+    adb exec-out screencap > "$OUT/raw.bin"; after=$(UI digest "$OUT/raw.bin" $rect) || return 1
+    [ "$before" != "$after" ] && echo "drag worked, tap-tap did not"
+  fi
+  [ "$before" != "$after" ] || { echo "board unchanged after $1-$2"; return 1; }
+  BOARD_RECT=$rect
+}
+# Academy exercise: the board is a Canvas too, and the puzzle is not fixed. The second "Dica" names the
+# piece ("Mova a peça da casa X."); the board is flipped when black is to move, so try both orientations
+# (the right one highlights the piece). Then try destination squares until the screen texts change
+# ("Isso!" or "Esse não": either way the tap-tap move reached the app).
+academy_move_by_hint() {
+  local rect sq i f r flip fl a b t sel before before_t
+  # The board may still be animating in when its texts are already there: look for it for up to 20 s.
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    adb exec-out screencap > "$OUT/raw.bin"; rect=$(UI boardpx "$OUT/raw.bin") && break
+    rect=""; sleep 2
+  done
+  [ -n "$rect" ] || { echo "no board on screen (20 s)"; return 1; }
+  for i in 1 2 3; do
+    wait_tap "Dica" 10 || return 1
+    sq=$(UI texts "$OUT/ui.xml" | grep -oE 'casa [a-h][1-8]' | head -1 | cut -d' ' -f2); [ -n "$sq" ] && break
+  done
+  [ -n "$sq" ] || { echo "hint never named a square"; return 1; }
+  before=$(board_digest $rect) || return 1
+  # The board is flipped when black is to move, and both orientations can select a piece (the mirrored
+  # square often holds a piece too). So try each orientation: select the piece, then try every other
+  # square as destination. A move "reached the app" when the board region changes after the selection
+  # (piece moved or the wrong move was shown) or the screen texts change ("Isso!" / "Esse não").
+  # A piece without legal moves changes nothing, so the wrong orientation just falls through to the next.
+  dump; before_t=$(texts_hash)
+  for flip in "" flip; do
+    a=$(UI squarepx $rect $sq $flip); tap $a; sleep 1
+    sel=$(board_digest $rect) || return 1
+    [ "$sel" != "$before" ] || { echo "orientation '${flip}': nothing selected on $sq"; continue; }
+    echo "board rect: $rect; hint square $sq at $a (flip='${flip}')"
+    for f in a b c d e f g h; do for r in 1 2 3 4 5 6 7 8; do
+      t=$f$r; [ "$t" = "$sq" ] && continue
+      b=$(UI squarepx $rect $t $flip); tap $b; sleep 1
+      now=$(board_digest $rect) || return 1
+      if [ "$now" != "$sel" ]; then
+        dump; echo "move $sq-$t reached the app (flip='${flip}')"; UI texts "$OUT/ui.xml" | grep -E 'Isso|Esse'; return 0
+      fi
+      dump; [ "$before_t" != "$(texts_hash)" ] && { echo "move $sq-$t changed the texts (flip='${flip}')"; return 0; }
+    done; done
+    echo "orientation '${flip}': no destination moved the piece"; tap $a; sleep 1 # deselect
+  done
+  echo "no destination square changed the screen"; return 1
+}
+# After the free-play move the engine must answer: only the board region is compared, against the
+# state right after our own move (taken in move()).
+reply_after_move() {
+  [ -n "${BOARD_RECT:-}" ] || { echo "no board region (move failed)"; return 1; }
+  local base now i; base=$(board_digest $BOARD_RECT) || return 1
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+    sleep 2; now=$(board_digest $BOARD_RECT) || return 1
+    [ "$now" != "$base" ] && return 0
+  done; return 1
+}
+
+# Screenrecord is capped at 180 s per file: record in segments until stopped.
+( i=0; while [ ! -e "$OUT/.stop" ]; do
+    adb shell screenrecord --time-limit 170 "/sdcard/seg$i.mp4"; i=$((i + 1)); done ) &
+REC=$!
+adb logcat -c; adb logcat -v time > "$OUT/logcat.txt" &
+LOG=$!
+
+# The "Viewing full screen" hint hides the app tree from uiautomator.
+adb shell settings put secure immersive_mode_confirmations confirmed
+# Let the freshly booted system settle (launcher ANRs on first boot).
+adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0
+adb shell settings put global animator_duration_scale 0
+adb shell input keyevent KEYCODE_HOME; sleep 30
+
+# Scenarios are independent: each one wipes the app data and starts at its own point, so a failure in one
+# never moves into the next. Debug builds only: chesstier-debug://open/<target> plus the skipWelcome extra.
+# scenario <name> <required 1|0> <start: launcher | <target>> <body function>
+scenario() {
+  local name=$1 req=$2 start=$3 body=$4 s=$(date +%s) res=OK
+  echo "::group::scenario $name"
+  SCEN_OK=1
+  adb shell am force-stop app.chesstier; adb shell pm clear app.chesstier >/dev/null
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  if [ "$start" = launcher ]; then
+    step "$name-start" 1 adb shell monkey -p app.chesstier -c android.intent.category.LAUNCHER 1
+  else
+    step "$name-start" 1 adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE \
+      -n app.chesstier/app.chesstier.MainActivity -d "chesstier-debug://open/$start" --ez skipWelcome true
+  fi
+  wait_tap "Got it" 3 || true
+  "$body"
+  [ "$SCEN_OK" = 1 ] || { res=FALHOU; [ "$req" = 1 ] && FAILED=1; }
+  SCEN_ROWS="$SCEN_ROWS| $name | $([ "$req" = 1 ] && echo sim || echo não) | $res | $(( $(date +%s) - s )) |\n"
+  echo "::endgroup::"; echo "scenario $name: $res"
+}
+body_open_app() {
+  step welcome 1 scroll_tap "Começar" 90 "Boas-vindas"
+  # Optional: the flow may go straight to the home screen after "Começar".
+  step choose-board 0 choose_board
+  # Already on the home tab after the board picker: the tap changes nothing, so it is not confirmed.
+  step home 1 env_confirm0 wait_tap "Início" 30
+}
+body_lessons() {
+  step video-skip 1 skip_video 240
+  step presentation 1 wait_tap "Começar as aulas" 60
+  step lesson-exercise 1 wait_text "Posição 1 de" 30
+}
+body_free_play() {
+  step free-start 1 wait_tap "Começar a partida" 20
+  step free-intro 0 wait_tap "Começar" 10 # first-game dialog ("Primeira partida")
+  step free-move 1 move e2 e4
+  step free-reply 1 reply_after_move
+}
+body_academy() {
+  step academy-exercise 1 wait_text "Puzzle 1 de" 240 # cold start: the pool of 12 lesson packs is parsed on the first open (GC churn), over 90 s on the runner
+  step academy-move 1 academy_move_by_hint
+}
+
+adb install -r -g "$APK" >/dev/null || { echo "install failed"; FAILED=1; }
+scenario open-app 1 launcher body_open_app
+scenario lessons 1 lessons/1 body_lessons
+scenario free-play 1 free-play body_free_play
+scenario academy 1 academy/fork body_academy
+
+touch "$OUT/.stop"; adb shell pkill -2 screenrecord 2>/dev/null; sleep 3
+kill "$LOG" 2>/dev/null; wait "$REC" 2>/dev/null
+for f in $(adb shell ls /sdcard/ | tr -d '\r' | grep '^seg.*mp4$'); do adb pull -q "/sdcard/$f" "$OUT/video/$f"; done
+{ printf '\n| Cenário | Obrigatório | Resultado | Segundos |\n|---|---|---|---|\n'; printf "$SCEN_ROWS"
+  printf '\nTotal dos cenários: %d s\n' $(( $(date +%s) - T0 )); } >> "$SUMMARY"
+cat "$SUMMARY"
+echo "::group::logcat (erros e app.chesstier)"
+grep -E 'FATAL|AndroidRuntime|ANR in|app\.chesstier|ActivityManager.*(Start|Displayed)' "$OUT/logcat.txt" | tail -80
+echo "::endgroup::"
+exit $FAILED

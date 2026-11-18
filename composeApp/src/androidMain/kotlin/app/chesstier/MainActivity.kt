@@ -46,10 +46,13 @@ class MainActivity : ComponentActivity() {
         }
         facade = AndroidBoardRegistry.facade()
         lifecycleScope.launch { facade.initialize() }
+        val launch = debugLaunchFrom(intent)
         setContent {
             ChessTierApp(
                 facade = facade,
                 onConnectBoard = ::requestBoardConnection,
+                initialStack = launch?.stack ?: app.chesstier.navigation.BackStack(),
+                skipWelcome = launch?.skipWelcome ?: false,
             )
         }
     }
