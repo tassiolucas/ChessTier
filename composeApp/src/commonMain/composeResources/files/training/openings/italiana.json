@@ -270,11 +270,11 @@
         },
         {
           "san": "Nc3",
-          "why": "O cavalo desenvolve e protege e4, para que o peão não caia quando o cavalo de f3 sair.",
-          "plan": "Terminar o desenvolvimento e deixar o cavalo de f3 livre para capturar.",
+          "why": "O cavalo desenvolve para uma boa casa e mantém o centro firme, guardando e4. Mais tarde ele chega a d5, de onde dá o mate.",
+          "plan": "Terminar o desenvolvimento e manter o centro firme.",
           "tags": [
             "desenvolvimento",
-            "defesa"
+            "centro"
           ],
           "reply": "As Pretas erram aqui, com g6."
         },
@@ -312,7 +312,7 @@
         {
           "san": "Nd5#",
           "why": "O cavalo dá mate em e7. O cavalo de d5 ataca o rei de e7. O bispo de f7 controla e6 e e8, o cavalo de e5 controla d7 e o cavalo de d5 controla f6. As casas d6, d8 e f8 estão ocupadas pelas peças das Pretas.",
-          "plan": "Fechar o ataque: duas peças menores e um cavalo dão o mate sem a dama.",
+          "plan": "Fechar o ataque: três peças menores (um bispo e dois cavalos) dão o mate sem a dama.",
           "tags": [
             "mate",
             "armadilha"

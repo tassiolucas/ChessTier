@@ -31,7 +31,7 @@
         },
         {
           "san": "Nc3",
-          "why": "O cavalo sai defendendo e4 e deixa o peão f livre para avançar.",
+          "why": "O cavalo desenvolve, guarda o peão de e4 e deixa o peão de f livre para avançar.",
           "plan": "Preparar f4 ou Bc4 sem trancar peças.",
           "tags": [
             "desenvolvimento",
@@ -73,7 +73,7 @@
         },
         {
           "san": "Nc3",
-          "why": "O cavalo sai defendendo e4 e deixa o peão f livre para avançar.",
+          "why": "O cavalo desenvolve, guarda o peão de e4 e deixa o peão de f livre para avançar.",
           "plan": "Preparar Bc4 sem trancar peças.",
           "tags": [
             "desenvolvimento",
