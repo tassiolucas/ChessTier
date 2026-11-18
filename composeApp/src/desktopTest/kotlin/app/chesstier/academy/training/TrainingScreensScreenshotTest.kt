@@ -35,6 +35,8 @@ class TrainingScreensScreenshotTest {
         }
     }
 
+    private companion object { const val ARROW_SETTLE_NS = 1_000_000_000L }
+
     private fun flow() = TrainingFlow(pack, checkNotNull(TrainingSession.of(pack)))
     private fun TrainingFlow.play(range: IntRange) = range.forEach { play(line[it].first, line[it].second) }
     private fun TrainingFlow.guided() = also { start(); play(line.indices) }
@@ -53,7 +55,9 @@ class TrainingScreensScreenshotTest {
                     }
                 }
             }
-            val image = scene.render(0)
+            scene.render(0)
+            scene.render(ARROW_SETTLE_NS / 4) // arrows animate for 450 ms: advance the clock past it before the print
+            val image = scene.render(ARROW_SETTLE_NS)
             val bytes = (image.encodeToData(EncodedImageFormat.PNG) ?: error("empty PNG")).bytes
             image.close(); scene.close()
             assertTrue(bytes.isNotEmpty())
@@ -76,7 +80,7 @@ class TrainingScreensScreenshotTest {
     }
 
     @Test fun h_intro() { shoot("6h", flow()) }
-    @Test fun i_guided() { shoot("6i", flow().also { it.start(); it.play(0..2) }) }
+    @Test fun i_guided() { shoot("6i", flow().also { it.start(); it.play(0..1) }) }
     @Test fun j_aloneWithMistake() {
         val f = flow().guided(); f.play(0..1)
         f.play("f3", "g5") // Ng5 instead of Bc4
