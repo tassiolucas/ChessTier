@@ -44,6 +44,26 @@ wait_tap() {
   done
   return 1
 }
+# wait_text <label> [timeout]: succeeds only when the label is on screen (no tap).
+wait_text() {
+  local end=$(( $(date +%s) + ${2:-20} ))
+  while [ "$(date +%s)" -lt "$end" ]; do
+    dump
+    python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "$1" >/dev/null && return 0
+    sleep 1
+  done
+  echo "text not on screen: $1"; return 1
+}
+# wait_squares [timeout]: succeeds when the academy exercise exposes its 64 squares.
+wait_squares() {
+  local end=$(( $(date +%s) + ${1:-30} ))
+  while [ "$(date +%s)" -lt "$end" ]; do
+    dump
+    UI squares "$OUT/ui.xml" >/dev/null && return 0
+    sleep 1
+  done
+  echo "academy squares not on screen"; return 1
+}
 # Like wait_tap, but swipes up while the label is not in the tree (lazy list, button below the fold).
 scroll_tap() {
   local end=$(( $(date +%s) + ${2:-20} )) xy
@@ -113,9 +133,17 @@ move() { # move <from> <to>
   local rect a b before after
   adb exec-out screencap > "$OUT/raw.bin"; rect=$(UI boardpx "$OUT/raw.bin") || { echo "no board on screen"; return 1; }
   a=$(UI squarepx $rect "$1") && b=$(UI squarepx $rect "$2") || return 1
+  echo "board rect: $rect; $1 at $a; $2 at $b"
   before=$(UI digest "$OUT/raw.bin" $rect) || return 1
-  tap $a; sleep 1; tap $b; sleep 1
+  tap $a; sleep 1; log_shot "move-after-first-tap"; tap $b; sleep 1
   adb exec-out screencap > "$OUT/raw.bin"; after=$(UI digest "$OUT/raw.bin" $rect) || return 1
+  if [ "$before" = "$after" ]; then
+    # Evidence for the PR: did taps work at all? Try a drag before giving up.
+    echo "tap-tap ignored; trying a drag"
+    adb shell input swipe $a $b 300; sleep 1
+    adb exec-out screencap > "$OUT/raw.bin"; after=$(UI digest "$OUT/raw.bin" $rect) || return 1
+    [ "$before" != "$after" ] && echo "drag worked, tap-tap did not"
+  fi
   [ "$before" != "$after" ] || { echo "board unchanged after $1-$2"; return 1; }
   BOARD_RECT=$rect
 }
@@ -164,22 +192,23 @@ step choose-board 0 choose_board
 step home 1 wait_tap "Início" 30
 
 step lessons-tab 1 wait_tap "Aulas" 20
-step lesson-1 0 wait_tap "Aula 1" 20
-step video-skip 0 skip_video 120
-step presentation 0 wait_tap "Começar as aulas" 60
-step lesson-solve 0 wait_tap "Jogar" 20
+step lesson-1 1 wait_tap "Aula 1" 20
+step video-skip 1 skip_video 240
+step presentation 1 wait_tap "Começar as aulas" 60
+step lesson-exercise 1 wait_text "Posição 1 de" 30
 
-step home-again 0 go_home
+step home-again 1 go_home
 step free-play-tab 1 wait_tap "Jogo livre" 20
-step free-start 0 wait_tap "Começar a partida" 20
+step free-start 1 wait_tap "Começar a partida" 20
 step free-intro 0 wait_tap "Começar" 10 # first-game dialog ("Primeira partida")
-step free-move 0 move e2 e4
-step free-reply 0 reply_after_move
+step free-move 1 move e2 e4
+step free-reply 1 reply_after_move
 
-step leave-game 0 go_home
+step leave-game 1 go_home
 step academy-tab 1 wait_tap "Academia" 20
-step academy-card 0 wait_tap "Puzzles por tema" 20
-step academy-move 0 academy_move e2 e4
+step academy-theme 1 wait_tap "Garfo" 20
+step academy-exercise 1 wait_squares 30
+step academy-move 1 academy_move e2 e4
 
 touch "$OUT/.stop"; adb shell pkill -2 screenrecord 2>/dev/null; sleep 3
 kill "$LOG" 2>/dev/null; wait "$REC" 2>/dev/null
