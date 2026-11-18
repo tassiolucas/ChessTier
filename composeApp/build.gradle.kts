@@ -136,6 +136,9 @@ tasks.matching { it.name.startsWith("merge") && (it.name.endsWith("JniLibFolders
     .configureEach { dependsOn(prepareEngines) }
 tasks.matching { it.name.startsWith("generate") && it.name.endsWith("Assets") }
     .configureEach { dependsOn(prepareEngines) }
+// O lint (vital/analyze/report) lê jniLibs/assets gerados por prepareEngines: declara a dependência.
+tasks.matching { it.name.startsWith("lint") }
+    .configureEach { dependsOn(prepareEngines) }
 
 android {
     sourceSets["main"].jniLibs.srcDir(engineOut.map { it.dir("jniLibs") })

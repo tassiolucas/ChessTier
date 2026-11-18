@@ -20,4 +20,7 @@ r=$(ANDROID_KEYSTORE_BASE64=$(base64 -w0 "$tmp/t.jks") ANDROID_KEYSTORE_PASSWORD
   ANDROID_KEY_ALIAS=test ANDROID_KEY_PASSWORD=testpass gradle)
 [[ "$r" == *"versionCode=1007 versionName=9.9.9 signed=true" ]] || fail "signed: $r"
 if ANDROID_KEYSTORE_BASE64=x ./gradlew -q --offline :composeApp:printReleaseConfig >/dev/null 2>&1; then fail "partial env accepted"; fi
+# bundleRelease sem segredos (valida dependências de tasks, ex.: lintVital x prepareEngines)
+./gradlew -q :composeApp:bundleRelease >/dev/null 2>&1 || fail "bundleRelease sem segredos"
+ls composeApp/build/outputs/bundle/release/*.aab >/dev/null || fail "aab ausente"
 echo "OK"
