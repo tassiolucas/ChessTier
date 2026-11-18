@@ -167,6 +167,25 @@ class TrainingSessionTest {
         assertIs<TrainingAnswer.Right>(s.play(mv("d2d4"))) // alternative at the start position
     }
 
+    @Test fun cardWithTwoAnswersExplainsThePlayedMoveNotTheFirst() {
+        val alt = PackLine("alt", "Outra", listOf(stu("d4"), opp("d5"), stu("c4")))
+        val s = session(pack(lines = listOf(PackLine("principal", "Linha principal", MAIN), alt))).toPile()
+        // the card on the table is the start position (line order): e4 is the main line, d4 the alternative
+        val right = assertIs<TrainingAnswer.Right>(s.play(mv("d2d4")))
+        assertEquals("d4", right.why.san)
+        assertEquals("Porque d4 ajuda o plano da linha.", right.why.why)
+        assertEquals("Plano de d4.", right.why.plan)
+    }
+
+    @Test fun askingForHelpOnACardWithTwoAnswersShowsTheMainLineAndItsWhy() {
+        val alt = PackLine("alt", "Outra", listOf(stu("d4"), opp("d5"), stu("c4")))
+        val s = session(pack(lines = listOf(PackLine("principal", "Linha principal", MAIN), alt))).toPile()
+        assertEquals(mv("e2e4"), s.lineMove)
+        val why = assertNotNull(s.askForHelp())
+        assertEquals("e4", why.san)
+        assertEquals("Porque e4 ajuda o plano da linha.", why.why)
+    }
+
     @Test fun startingSlotsSkipCardsAlreadyInTheHead() {
         val key = ChessGame.fromFen(ChessGame.STARTING_FEN).positionKey()
         val s = assertNotNull(TrainingSession.of(pack(), startSlots = mapOf(key to PileSlot.IN_HEAD))).toPile()
