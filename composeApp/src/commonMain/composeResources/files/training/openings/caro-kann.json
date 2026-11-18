@@ -1,0 +1,206 @@
+{
+  "schema": 1,
+  "id": "caro-kann",
+  "title": "Defesa Caro-Kann",
+  "phase": "opening",
+  "eloMin": 1000,
+  "eloMax": 1799,
+  "side": "black",
+  "eco": "B15",
+  "intro": {
+    "why": "Parecida com a Francesa, mas aqui o bispo de c8 sai antes de e6. A estrutura é muito sólida e o final costuma ser bom para as Pretas.",
+    "plan": "Levar o bispo a f5, jogar e6, completar o desenvolvimento dos cavalos e romper com c5 quando for conveniente."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Defesa Caro-Kann",
+      "moves": [
+        {
+          "san": "e4"
+        },
+        {
+          "san": "c6",
+          "why": "O peão prepara d5 e deixa livre o bispo de c8, a grande vantagem sobre a Francesa.",
+          "plan": "Montar uma estrutura sólida e atacar o centro com d5.",
+          "tags": [
+            "centro",
+            "solidez"
+          ],
+          "reply": "As Brancas costumam ocupar o centro com d4."
+        },
+        {
+          "san": "d4"
+        },
+        {
+          "san": "d5",
+          "why": "O peão ataca e4 e disputa o centro; o peão de c6 o sustenta.",
+          "plan": "Obrigar as Brancas a decidir o que fazer com o peão de e4.",
+          "tags": [
+            "centro",
+            "contra-ataque"
+          ],
+          "reply": "As Brancas defendem e4 com Cc3 ou avançam o peão de e."
+        },
+        {
+          "san": "Nc3"
+        },
+        {
+          "san": "dxe4",
+          "why": "O peão captura e4 e abre o caminho do bispo de c8, mantendo uma estrutura sólida.",
+          "plan": "Levar o bispo para f5 antes de jogar e6.",
+          "tags": [
+            "captura",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas recapturam com Cxe4."
+        },
+        {
+          "san": "Nxe4"
+        }
+      ]
+    },
+    {
+      "id": "tipica",
+      "name": "Desenvolvimento típico",
+      "moves": [
+        {
+          "san": "e4"
+        },
+        {
+          "san": "c6",
+          "why": "O peão prepara d5 e deixa livre o bispo de c8, a grande vantagem sobre a Francesa.",
+          "plan": "Montar uma estrutura sólida e atacar o centro com d5.",
+          "tags": [
+            "centro",
+            "solidez"
+          ],
+          "reply": "As Brancas costumam ocupar o centro com d4."
+        },
+        {
+          "san": "d4"
+        },
+        {
+          "san": "d5",
+          "why": "O peão ataca e4 e disputa o centro; o peão de c6 o sustenta.",
+          "plan": "Obrigar as Brancas a decidir o que fazer com o peão de e4.",
+          "tags": [
+            "centro",
+            "contra-ataque"
+          ],
+          "reply": "As Brancas defendem e4 com Cc3 ou avançam o peão de e."
+        },
+        {
+          "san": "Nc3"
+        },
+        {
+          "san": "dxe4",
+          "why": "O peão captura e4 e abre o caminho do bispo de c8, mantendo uma estrutura sólida.",
+          "plan": "Levar o bispo para f5 antes de jogar e6.",
+          "tags": [
+            "captura",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas recapturam com Cxe4."
+        },
+        {
+          "san": "Nxe4"
+        },
+        {
+          "san": "Bf5",
+          "why": "O bispo sai antes de e6, fora da cadeia de peões, e ataca o cavalo de e4.",
+          "plan": "Desenvolver o bispo e continuar com e6 e com o desenvolvimento dos dois cavalos.",
+          "tags": [
+            "bispo",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas costumam mover o cavalo de e4 com Cg3."
+        }
+      ]
+    },
+    {
+      "id": "avanco",
+      "name": "Variante do Avanço",
+      "moves": [
+        {
+          "san": "e4"
+        },
+        {
+          "san": "c6",
+          "why": "O peão prepara d5 e deixa livre o bispo de c8, a grande vantagem sobre a Francesa.",
+          "plan": "Montar uma estrutura sólida e atacar o centro com d5.",
+          "tags": [
+            "centro",
+            "solidez"
+          ],
+          "reply": "As Brancas costumam ocupar o centro com d4."
+        },
+        {
+          "san": "d4"
+        },
+        {
+          "san": "d5",
+          "why": "O peão ataca e4 e disputa o centro; o peão de c6 o sustenta.",
+          "plan": "Obrigar as Brancas a decidir o que fazer com o peão de e4.",
+          "tags": [
+            "centro",
+            "contra-ataque"
+          ],
+          "reply": "As Brancas avançam o peão de e para e5, ganhando espaço."
+        },
+        {
+          "san": "e5"
+        },
+        {
+          "san": "Bf5",
+          "why": "Com o peão branco em e5, o bispo sai para f5 antes de e6, fora da cadeia de peões.",
+          "plan": "Colocar o bispo ativo e depois fechar a posição com e6.",
+          "tags": [
+            "bispo",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas costumam desenvolver o cavalo com Cf3."
+        },
+        {
+          "san": "Nf3"
+        },
+        {
+          "san": "e6",
+          "why": "O peão protege o bispo de f5 e o peão de d5 e prepara o desenvolvimento do bispo de f8.",
+          "plan": "Consolidar a cadeia de peões e depois atacar a base com c5.",
+          "tags": [
+            "estrutura",
+            "solidez"
+          ],
+          "reply": "As Brancas completam o desenvolvimento com Be2."
+        },
+        {
+          "san": "Be2"
+        },
+        {
+          "san": "c5",
+          "why": "O peão ataca a base da cadeia branca, o peão de d4, que sustenta e5.",
+          "plan": "Pressionar d4 com c5 e Cc6 para minar o centro branco.",
+          "tags": [
+            "ataque à base",
+            "centro"
+          ],
+          "reply": "As Brancas desenvolvem o bispo com Be3, firmando d4."
+        },
+        {
+          "san": "Be3"
+        },
+        {
+          "san": "Nc6",
+          "why": "O cavalo coloca um segundo atacante sobre d4 e desenvolve mais uma peça.",
+          "plan": "Aumentar a pressão sobre d4 e depois desenvolver o cavalo de g8.",
+          "tags": [
+            "pressão",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas reforçam d4 ou desenvolvem o cavalo, e as Pretas mantêm a pressão."
+        }
+      ]
+    }
+  ]
+}

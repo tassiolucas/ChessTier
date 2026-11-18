@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "id": "siciliana-rossolimo",
+  "title": "Siciliana Rossolimo (3.Bb5)",
+  "phase": "opening",
+  "eloMin": 1000,
+  "eloMax": 1799,
+  "side": "white",
+  "eco": "B31",
+  "intro": {
+    "why": "Você troca o bispo pelo cavalo e deixa as Pretas com peões dobrados, jogando uma luta posicional em vez de teoria decorada.",
+    "plan": "Trocar o bispo em c6 e jogar d3, Cc3 e h3 com um plano tranquilo, aproveitando os peões dobrados."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Siciliana Rossolimo (3.Bb5)",
+      "moves": [
+        {
+          "san": "e4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de f1 e para a dama.",
+          "plan": "Ocupar o centro e liberar as peças.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas respondem com c5, entrando na Siciliana."
+        },
+        {
+          "san": "c5"
+        },
+        {
+          "san": "Nf3",
+          "why": "O cavalo desenvolve com tempo e vigia d4 e e5, as casas que as Pretas querem disputar.",
+          "plan": "Desenvolver as peças menores e escolher depois o plano.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "As Pretas desenvolvem o cavalo com Cc6."
+        },
+        {
+          "san": "Nc6"
+        },
+        {
+          "san": "Bb5",
+          "why": "O bispo ataca o cavalo de c6, que protege o centro, e tira as Pretas da teoria da Siciliana Aberta.",
+          "plan": "Trocar o bispo pelo cavalo para estragar a estrutura de peões das Pretas.",
+          "tags": [
+            "bispo",
+            "estrutura"
+          ],
+          "reply": "As Pretas costumam responder com g6, preparando o fianqueto do bispo."
+        },
+        {
+          "san": "g6"
+        }
+      ]
+    },
+    {
+      "id": "troca",
+      "name": "Rossolimo com troca em c6",
+      "moves": [
+        {
+          "san": "e4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de f1 e para a dama.",
+          "plan": "Ocupar o centro e liberar as peças.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas respondem com c5, entrando na Siciliana."
+        },
+        {
+          "san": "c5"
+        },
+        {
+          "san": "Nf3",
+          "why": "O cavalo desenvolve com tempo e vigia d4 e e5, as casas que as Pretas querem disputar.",
+          "plan": "Desenvolver as peças menores e escolher depois o plano.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "As Pretas desenvolvem o cavalo com Cc6."
+        },
+        {
+          "san": "Nc6"
+        },
+        {
+          "san": "Bb5",
+          "why": "O bispo ataca o cavalo de c6, que protege o centro, e tira as Pretas da teoria da Siciliana Aberta.",
+          "plan": "Trocar o bispo pelo cavalo para estragar a estrutura de peões das Pretas.",
+          "tags": [
+            "bispo",
+            "estrutura"
+          ],
+          "reply": "As Pretas costumam responder com g6, preparando o fianqueto do bispo."
+        },
+        {
+          "san": "g6"
+        },
+        {
+          "san": "Bxc6",
+          "why": "A troca tira das Pretas o cavalo de c6 e deixa os peões pretos dobrados na coluna c depois da recaptura.",
+          "plan": "Jogar d3, Cc3 e h3 com calma e atacar os peões dobrados.",
+          "tags": [
+            "troca",
+            "estrutura"
+          ],
+          "reply": "As Pretas recapturam com dxc6 e ficam com o par de bispos."
+        },
+        {
+          "san": "dxc6"
+        }
+      ]
+    }
+  ]
+}

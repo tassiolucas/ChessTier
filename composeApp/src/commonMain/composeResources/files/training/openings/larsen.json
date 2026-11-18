@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "id": "larsen",
+  "title": "Abertura Larsen (1.b3)",
+  "phase": "opening",
+  "eloMin": 1000,
+  "eloMax": 1799,
+  "side": "white",
+  "eco": "A01",
+  "intro": {
+    "why": "O bispo de b2 domina a longa diagonal em uma abertura flexível, de jogo posicional, em que as peças controlam o centro à distância.",
+    "plan": "Ocupar a longa diagonal, jogar e3 e Cf3 e equilibrar com c4 e Cc3."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Abertura Larsen (1.b3)",
+      "moves": [
+        {
+          "san": "b3",
+          "why": "O peão abre a diagonal do bispo de c1, que vai pressionar o centro a partir de b2.",
+          "plan": "Controlar o centro à distância, com as peças.",
+          "tags": [
+            "fianqueto",
+            "flexibilidade"
+          ],
+          "reply": "As Pretas costumam ocupar o centro com e5."
+        },
+        {
+          "san": "e5"
+        },
+        {
+          "san": "Bb2",
+          "why": "O bispo ocupa a longa diagonal e pressiona e5, que as Pretas precisam proteger.",
+          "plan": "Pressionar o centro e desenvolver o resto com e3 e Cf3.",
+          "tags": [
+            "fianqueto",
+            "centro"
+          ],
+          "reply": "As Pretas defendem e5 com Cc6."
+        },
+        {
+          "san": "Nc6"
+        },
+        {
+          "san": "e3",
+          "why": "O peão libera o bispo de f1 e firma d4, completando um esquema simples.",
+          "plan": "Desenvolver com Cf3 e o bispo de f1, roquear e manter a longa diagonal.",
+          "tags": [
+            "estrutura",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas ganham espaço com d5."
+        }
+      ]
+    },
+    {
+      "id": "tipica",
+      "name": "Desenvolvimento típico",
+      "moves": [
+        {
+          "san": "b3",
+          "why": "O peão abre a diagonal do bispo de c1, que vai pressionar o centro a partir de b2.",
+          "plan": "Controlar o centro à distância, com as peças.",
+          "tags": [
+            "fianqueto",
+            "flexibilidade"
+          ],
+          "reply": "As Pretas costumam ocupar o centro com e5."
+        },
+        {
+          "san": "e5"
+        },
+        {
+          "san": "Bb2",
+          "why": "O bispo ocupa a longa diagonal e pressiona e5, que as Pretas precisam proteger.",
+          "plan": "Pressionar o centro e desenvolver o resto com e3 e Cf3.",
+          "tags": [
+            "fianqueto",
+            "centro"
+          ],
+          "reply": "As Pretas defendem e5 com Cc6."
+        },
+        {
+          "san": "Nc6"
+        },
+        {
+          "san": "e3",
+          "why": "O peão libera o bispo de f1 e firma d4, completando um esquema simples.",
+          "plan": "Desenvolver com Cf3 e o bispo de f1, roquear e manter a longa diagonal.",
+          "tags": [
+            "estrutura",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas ganham espaço com d5."
+        },
+        {
+          "san": "d5"
+        },
+        {
+          "san": "Bb5",
+          "why": "O bispo crava o cavalo de c6 contra o rei, agora que o peão de d7 saiu do caminho.",
+          "plan": "Aumentar a pressão sobre c6 e roquear logo.",
+          "tags": [
+            "cravada",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas desenvolvem o bispo com Bd6, apoiando e5."
+        },
+        {
+          "san": "Bd6"
+        }
+      ]
+    }
+  ]
+}

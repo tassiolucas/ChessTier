@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "id": "casa-forte-cavalo",
+  "title": "Casa forte para o cavalo",
+  "phase": "middlegame",
+  "eloMin": 1200,
+  "eloMax": 1800,
+  "side": "white",
+  "intro": {
+    "why": "Uma casa forte é aquela que nenhum peão adversário consegue mais atacar. Um cavalo instalado nela não pode ser expulso: só sai se o adversário gastar uma peça para trocá-lo.",
+    "plan": "Descubra a casa que os peões adversários já não controlam, troque a peça que a disputa e leve o cavalo até lá com o apoio de um peão."
+  },
+  "lines": [
+    {
+      "id": "cavalo-em-d5",
+      "name": "Cavalo em d5 depois de f5",
+      "startFen": "r1bqkb1r/5ppp/p1np1n2/1p2p1B1/4P3/N1N5/PPP2PPP/R2QKB1R w KQkq - 0 9",
+      "moves": [
+        {
+          "san": "Bxf6",
+          "why": "Troque o seu bispo pelo cavalo de f6, a peça preta que mais disputa a casa d5. O outro cavalo preto, o de c6, só chega a d5 passando por e7 ou b4, e sem o de f6 a casa fica quase sem defensor.",
+          "plan": "Eliminar quem disputa a casa forte antes de ocupá-la.",
+          "tags": [
+            "troca",
+            "casa forte"
+          ],
+          "reply": "As Pretas recapturam com o peão g, e a estrutura delas fica com peões dobrados."
+        },
+        {
+          "san": "gxf6"
+        },
+        {
+          "san": "Nd5",
+          "why": "O cavalo salta para d5, uma casa que nenhum peão preto pode mais atacar: não há peão preto na coluna c, e o peão de e5 já passou da casa e6. O peão de e4 protege o cavalo.",
+          "plan": "Instalar o cavalo na casa forte e deixar as Pretas reagirem.",
+          "tags": [
+            "casa forte",
+            "cavalo",
+            "centro"
+          ],
+          "reply": "As Pretas avançam o peão para f5 e atacam o peão de e4, que sustenta o cavalo."
+        },
+        {
+          "san": "f5"
+        },
+        {
+          "san": "c3",
+          "why": "O peão de c3 tira a casa b4 do cavalo preto de c6, uma das duas rotas dele até d5 (a outra é e7), e libera c2 para o cavalo de a3.",
+          "plan": "Reforçar a casa forte e abrir c2 para o cavalo que ainda está fora de jogo.",
+          "tags": [
+            "casa forte",
+            "estrutura",
+            "cavalo"
+          ],
+          "reply": "As Pretas colocam o bispo em g7, mas o peão de e5 fecha a diagonal dele."
+        },
+        {
+          "san": "Bg7"
+        }
+      ]
+    },
+    {
+      "id": "cavalo-d5-bispos",
+      "name": "Cavalo em d5 depois da troca de bispos",
+      "startFen": "r1bqk2r/4bppp/p1np1n2/1p1Np1B1/4P3/N7/PPP2PPP/R2QKB1R w KQkq - 2 10",
+      "moves": [
+        {
+          "san": "Bxf6",
+          "why": "Troque o seu bispo pelo cavalo de f6, a peça que mais ataca o cavalo de d5. O outro cavalo preto, o de c6, só chega a d5 por b4, porque e7 ainda está ocupada pelo bispo preto (depois da recaptura, e7 abre), então a casa fica quase sem quem a dispute.",
+          "plan": "Eliminar quem disputa a casa forte antes de reforçá-la.",
+          "tags": [
+            "troca",
+            "casa forte",
+            "cavalo"
+          ],
+          "reply": "As Pretas recapturam com o bispo de e7."
+        },
+        {
+          "san": "Bxf6"
+        },
+        {
+          "san": "c3",
+          "why": "O peão de c3 tira a casa b4 do cavalo preto de c6, que agora só chegaria a d5 por e7, e libera c2 para o cavalo de a3.",
+          "plan": "Proteger a casa forte e trazer a peça que ainda está fora de jogo.",
+          "tags": [
+            "casa forte",
+            "estrutura",
+            "cavalo"
+          ],
+          "reply": "As Pretas fazem o roque curto."
+        },
+        {
+          "san": "O-O"
+        },
+        {
+          "san": "Nc2",
+          "why": "O cavalo de a3 sai da borda e vai para c2, de onde vigia b4 e d4 e pode seguir para e3, uma casa que também protege o cavalo de d5.",
+          "plan": "Levar a peça que está fora de jogo para perto da casa forte.",
+          "tags": [
+            "cavalo",
+            "casa forte",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas põem a torre em b8, para preparar o avanço do peão b."
+        },
+        {
+          "san": "Rb8"
+        }
+      ]
+    }
+  ]
+}
