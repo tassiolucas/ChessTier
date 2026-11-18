@@ -90,7 +90,11 @@ class CenariosPuzzlesDaPartidaTest {
 
 /**
  * #66: resolver um quebra-cabeça com o Chessnut ligado. A entrada de lance do modo puzzle ainda é só a da tela
- * (`puzzleMove`); aqui o cenário prova que o treino não mexe na mesa (LEDs apagados, peças intactas).
+ * (`puzzleMove`); aqui o cenário prova que o treino não mexe nas peças da mesa.
+ *
+ * Desde #439 (Chessnut resolve puzzles) a mesa ainda na posição inicial recebe o pedido de arrumar a posição do
+ * puzzle: os LEDs acendem pedindo isso (PuzzleTableNotice.SET_UP). Antes o teste exigia LEDs apagados, o que
+ * deixou de valer; o que continua valendo é: lances pela tela não mudam as peças e os LEDs só mostram esse pedido.
  */
 class CenariosTreinarTest {
     private val fen = "6k1/5ppp/8/8/8/8/1R6/R3K3 w - - 0 1"
@@ -107,6 +111,10 @@ class CenariosTreinarTest {
         conferir("abre o puzzle de mate") { kotlinx.coroutines.runBlocking { facade.startPuzzle(Concept.CHECKMATE) } }
         conferir("a tela mostra a posição do puzzle") { facade.puzzleRun.value?.fen == fen }
         print("puzzle-aberto")
+        val pedidoDeArrumar = leds
+        conferir("a mesa fora da posição pede para arrumar (LEDs acesos)") {
+            facade.puzzleTableNotice.value == app.chesstier.puzzle.PuzzleTableNotice.SET_UP && pedidoDeArrumar.isNotEmpty()
+        }
         val erro = kotlinx.coroutines.runBlocking { facade.puzzleMove("a1a2") }
         conferir("lance errado é recusado e conta o erro") { erro !is PuzzleAttempt.Correct && facade.puzzleRun.value?.mistakes == 1 }
         val primeiro = kotlinx.coroutines.runBlocking { facade.puzzleMove("a1a7") }
@@ -116,6 +124,8 @@ class CenariosTreinarTest {
         conferir("mate resolve o puzzle") { (ultimo as? PuzzleAttempt.Correct)?.solved == true && facade.puzzleRun.value?.solved == true }
         print("puzzle-resolvido")
         conferir("o treino registra o puzzle resolvido") { "p-mate2" in facade.puzzleTraining.value.solved }
-        conferir("os LEDs seguem apagados e a mesa intacta") { leds.isEmpty() && posicaoNoChessnut == mesa }
+        conferir("as peças da mesa seguem intactas e os LEDs não mostram lance nenhum do treino") {
+            posicaoNoChessnut == mesa && leds.all { it in pedidoDeArrumar }
+        }
     }
 }
