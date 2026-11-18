@@ -48,7 +48,7 @@
         {
           "san": "Ng4",
           "why": "O cavalo ataca o peão de e5, prepara a recuperação do peão e ganha tempo.",
-          "plan": "Recuperar o peão de e5 e usar o bispo de b4 com xeque e a dama.",
+          "plan": "Recuperar o peão de e5 com os cavalos e depois jogar Bb4+ com o bispo de f8, dando xeque e ganhando tempo.",
           "tags": [
             "gambito",
             "iniciativa"
@@ -96,7 +96,7 @@
         {
           "san": "Ng4",
           "why": "O cavalo ataca o peão de e5, prepara a recuperação do peão e ganha tempo.",
-          "plan": "Recuperar o peão de e5 e usar o bispo de b4 com xeque e a dama.",
+          "plan": "Recuperar o peão de e5 com os cavalos e depois jogar Bb4+ com o bispo de f8, dando xeque e ganhando tempo.",
           "tags": [
             "gambito",
             "iniciativa"

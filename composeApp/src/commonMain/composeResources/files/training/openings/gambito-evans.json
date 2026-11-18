@@ -65,6 +65,63 @@
             "centro"
           ],
           "reply": "As Pretas costumam aceitar o gambito com Bxb4."
+        },
+        {
+          "san": "Bxb4"
+        },
+        {
+          "san": "c3",
+          "why": "O peão ataca o bispo de b4 e prepara d4, ganhando tempo para montar o centro.",
+          "plan": "Preparar d4 com tempo e abrir a diagonal do bispo de c1.",
+          "tags": [
+            "gambito",
+            "centro",
+            "tempo"
+          ],
+          "reply": "As Pretas recuam o bispo para a5, mantendo a pressão sobre c3 e e1."
+        },
+        {
+          "san": "Ba5"
+        },
+        {
+          "san": "d4",
+          "why": "O segundo peão chega ao centro e abre as linhas para as peças brancas, em troca do peão de b.",
+          "plan": "Ocupar o centro, abrir o jogo e atacar antes que as Pretas terminem o desenvolvimento.",
+          "tags": [
+            "gambito",
+            "centro",
+            "iniciativa"
+          ],
+          "reply": "As Pretas capturam o peão com exd4, abrindo ainda mais o jogo."
+        },
+        {
+          "san": "exd4"
+        },
+        {
+          "san": "O-O",
+          "why": "O roque coloca o rei em segurança e liga as torres antes de o centro se abrir de vez.",
+          "plan": "Roquear e recapturar em d4 sem pressa, mantendo a iniciativa.",
+          "tags": [
+            "roque",
+            "seguranca"
+          ],
+          "reply": "As Pretas sustentam o peão extra com d6."
+        },
+        {
+          "san": "d6"
+        },
+        {
+          "san": "cxd4",
+          "why": "O peão recaptura e recupera o centro com e4 e d4, atacando o bispo de a5 com tempo.",
+          "plan": "Manter o grande centro e preparar Cc3 e Ba3 para atacar o rei preto.",
+          "tags": [
+            "centro",
+            "iniciativa"
+          ],
+          "reply": "As Pretas retiram o bispo de a5 para b6."
+        },
+        {
+          "san": "Bb6"
         }
       ]
     }

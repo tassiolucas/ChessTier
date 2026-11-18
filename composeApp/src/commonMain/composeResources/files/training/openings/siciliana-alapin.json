@@ -58,7 +58,7 @@
         {
           "san": "d4",
           "why": "O peão desafia c5 e tenta ocupar o centro com dois peões.",
-          "plan": "Abrir o centro e recuperar o peão com uma recaptura de peão.",
+          "plan": "Abrir o centro com d4 e, se as Pretas capturarem, recapturar em d4 para ficar com dois peões no centro.",
           "tags": [
             "centro",
             "ruptura"
@@ -116,7 +116,7 @@
         {
           "san": "d4",
           "why": "O peão desafia c5 e tenta ocupar o centro com dois peões.",
-          "plan": "Abrir o centro e recuperar o peão com uma recaptura de peão.",
+          "plan": "Abrir o centro com d4 e, se as Pretas capturarem, recapturar em d4 para ficar com dois peões no centro.",
           "tags": [
             "centro",
             "ruptura"

@@ -105,4 +105,32 @@ class ShippedOpeningPacksTest {
         }
         assertEquals(emptyList(), problems)
     }
+
+    /**
+     * A reply announces the opponent's answer, so when it cites a move it must be the very next move of its own line.
+     * Lines that diverge from a shared prefix must not inherit a reply that describes the other branch.
+     */
+    @Test fun aReplyThatCitesAMoveCitesTheNextMoveOfItsLine() {
+        // "para f3" / "em e4" name a square, not a pawn push
+        val pawnPush = Regex("""(?<!\bpara |\bem |\bde |\bcasa )\b[a-h][1-8]\b""")
+        val problems = mutableListOf<String>()
+        packs.forEach { (_, p) ->
+            p.lines.forEach { line ->
+                val boards = positions(line)
+                line.moves.forEachIndexed { i, m ->
+                    val reply = m.reply ?: return@forEachIndexed
+                    val next = line.moves.getOrNull(i + 1)?.san?.trimEnd('+', '#') ?: return@forEachIndexed
+                    val at = "${p.id}/${line.id} ply ${i + 1} (${m.san})"
+                    val cited = citedMoves(reply).toMutableList()
+                    // a pawn push is written like a square: count it only when it is legal there as a pawn move
+                    pawnPush.findAll(reply).map { it.value }
+                        .filter { push -> boards[i + 1].parseMove(push) != null && cited.none { c -> c.endsWith(push) } }
+                        .forEach { cited += it }
+                    if (cited.isNotEmpty() && next !in cited)
+                        problems += "$at: reply cites $cited but the line continues with $next: '$reply'"
+                }
+            }
+        }
+        assertEquals(emptyList(), problems)
+    }
 }
