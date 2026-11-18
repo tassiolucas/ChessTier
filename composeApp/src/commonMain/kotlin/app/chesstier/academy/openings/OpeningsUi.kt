@@ -337,6 +337,8 @@ fun FichaContent(
     modifier: Modifier = Modifier,
     dueToday: Boolean = false,
     initialPly: Int = replay.sans.size,
+    /** False when the ficha has no training pack yet: the train button is hidden. */
+    canTrain: Boolean = true,
 ) {
     var ply by rememberSaveable(ficha.id) { mutableStateOf(initialPly.coerceIn(0, replay.sans.size)) }
     val c = ChessTier.colors
@@ -424,7 +426,7 @@ fun FichaContent(
             InkBox { Caption(stringResource(Res.string.academy_openings_traps)); NotationText(note, onMove = onMove) }
         }
         if (dueToday) Text(stringResource(Res.string.academy_openings_due), style = MaterialTheme.typography.labelMedium.copy(color = c.accent))
-        PaperButton(stringResource(Res.string.academy_openings_train), onClick = onTrain, primary = true, modifier = Modifier.fillMaxWidth())
+        if (canTrain) PaperButton(stringResource(Res.string.academy_openings_train), onClick = onTrain, primary = true, modifier = Modifier.fillMaxWidth())
         PaperButton(stringResource(Res.string.academy_openings_play_here), onClick = { onPlayHere(shown.fens[ply]) }, modifier = Modifier.fillMaxWidth())
     }
 }

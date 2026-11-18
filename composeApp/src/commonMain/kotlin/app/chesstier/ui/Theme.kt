@@ -72,6 +72,10 @@ val DayColors = ChessTierColors(
     accent = Color(0xFFD9661F),
 )
 
+/** Feedback of the training (#456): right move / arrow in green, mistake in red; the night variants keep contrast on the dark card. */
+val ChessTierColors.good: Color get() = if (this === NightColors) Color(0xFF6FBF8A) else Color(0xFF2F7D4F)
+val ChessTierColors.bad: Color get() = if (this === NightColors) Color(0xFFE3715F) else Color(0xFFB93A2B)
+
 val NightColors = ChessTierColors(
     background = Color(0xFF161A23),
     bubble = Color(0xFF1F2430),
