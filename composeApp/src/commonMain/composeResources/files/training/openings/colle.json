@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "id": "colle",
+  "title": "Sistema Colle",
+  "phase": "opening",
+  "eloMin": 600,
+  "eloMax": 1399,
+  "side": "white",
+  "eco": "D05",
+  "intro": {
+    "why": "Outro sistema fácil de aprender: peões em d4, e3 e c3, bispo em d3 e a ruptura e4 como grande plano.",
+    "plan": "Jogar Cbd2 e roquear, e depois avançar e4."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Sistema Colle",
+      "moves": [
+        {
+          "san": "d4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de c1 e para a dama.",
+          "plan": "Montar um centro sólido e simples.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas respondem com d5, igualando o centro."
+        },
+        {
+          "san": "d5"
+        },
+        {
+          "san": "Nf3",
+          "why": "O cavalo sai para uma boa casa, defende d4 e se prepara para o roque curto.",
+          "plan": "Desenvolver as peças menores logo.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "As Pretas desenvolvem o cavalo com Cf6."
+        },
+        {
+          "san": "Nf6"
+        },
+        {
+          "san": "e3",
+          "why": "O peão sustenta d4 e abre a diagonal do bispo de f1, a base do sistema.",
+          "plan": "Formar a cadeia d4–e3 e preparar Bd3.",
+          "tags": [
+            "estrutura",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas fecham a posição com e6."
+        },
+        {
+          "san": "e6"
+        },
+        {
+          "san": "Bd3",
+          "why": "O bispo aponta para h7 e prepara o roque e a ruptura e4.",
+          "plan": "Roquear, completar o desenvolvimento e jogar e4.",
+          "tags": [
+            "desenvolvimento",
+            "ataque ao rei"
+          ],
+          "reply": "As Pretas costumam atacar o centro com c5."
+        }
+      ]
+    },
+    {
+      "id": "tipica",
+      "name": "Desenvolvimento típico",
+      "moves": [
+        {
+          "san": "d4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de c1 e para a dama.",
+          "plan": "Montar um centro sólido e simples.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas respondem com d5, igualando o centro."
+        },
+        {
+          "san": "d5"
+        },
+        {
+          "san": "Nf3",
+          "why": "O cavalo sai para uma boa casa, defende d4 e se prepara para o roque curto.",
+          "plan": "Desenvolver as peças menores logo.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "As Pretas desenvolvem o cavalo com Cf6."
+        },
+        {
+          "san": "Nf6"
+        },
+        {
+          "san": "e3",
+          "why": "O peão sustenta d4 e abre a diagonal do bispo de f1, a base do sistema.",
+          "plan": "Formar a cadeia d4–e3 e preparar Bd3.",
+          "tags": [
+            "estrutura",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas fecham a posição com e6."
+        },
+        {
+          "san": "e6"
+        },
+        {
+          "san": "Bd3",
+          "why": "O bispo aponta para h7 e prepara o roque e a ruptura e4.",
+          "plan": "Roquear, completar o desenvolvimento e jogar e4.",
+          "tags": [
+            "desenvolvimento",
+            "ataque ao rei"
+          ],
+          "reply": "As Pretas costumam atacar o centro com c5."
+        },
+        {
+          "san": "c5"
+        },
+        {
+          "san": "c3",
+          "why": "O peão apoia d4, que o peão preto de c5 ataca, e prepara Cbd2 e a ruptura e4.",
+          "plan": "Jogar Cbd2, roquear e avançar e4.",
+          "tags": [
+            "estrutura",
+            "centro"
+          ],
+          "reply": "As Pretas desenvolvem o cavalo com Cc6."
+        },
+        {
+          "san": "Nc6"
+        }
+      ]
+    }
+  ]
+}

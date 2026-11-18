@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "ponziani",
+  "title": "Abertura Ponziani",
+  "phase": "opening",
+  "eloMin": 1000,
+  "eloMax": 1399,
+  "side": "white",
+  "eco": "C44",
+  "intro": {
+    "why": "Prepara o centro com c3 antes de abrir o jogo: uma ideia simples e lógica, embora as Pretas tenham boas respostas.",
+    "plan": "Jogar d4 e ocupar o centro, depois desenvolver Bb5 ou Bd3."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Abertura Ponziani",
+      "moves": [
+        {
+          "san": "e4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de f1 e para a dama.",
+          "plan": "Ocupar o centro e liberar as peças.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam responder com e5, ocupando também o centro."
+        },
+        {
+          "san": "e5"
+        },
+        {
+          "san": "Nf3",
+          "why": "O cavalo desenvolve com tempo e ataca e5, obrigando as Pretas a defender o peão.",
+          "plan": "Desenvolver as peças menores antes de mexer em outros peões.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "As Pretas defendem e5 com Cc6."
+        },
+        {
+          "san": "Nc6"
+        },
+        {
+          "san": "c3",
+          "why": "O peão prepara d4 para ocupar o centro com dois peões.",
+          "plan": "Ocupar o centro com e4 e d4.",
+          "tags": [
+            "centro",
+            "preparação"
+          ],
+          "reply": "As Pretas contra-atacam com Cf6."
+        },
+        {
+          "san": "Nf6"
+        },
+        {
+          "san": "d4",
+          "why": "O peão ataca e5 e tenta formar o centro com dois peões.",
+          "plan": "Abrir o centro e ganhar espaço.",
+          "tags": [
+            "centro",
+            "ruptura"
+          ],
+          "reply": "As Pretas pegam o peão de e4 com Cxe4."
+        },
+        {
+          "san": "Nxe4"
+        }
+      ]
+    }
+  ]
+}
