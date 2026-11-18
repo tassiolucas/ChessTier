@@ -77,7 +77,7 @@ private fun judgementText(j: EndgameJudgement.Worsened): StringResource? = when 
 
 /** One lesson: the theory, the start position and the game against the engine, with the tablebase judging each move. */
 @Composable
-fun EndgameLessonScreen(lesson: EndgameLesson, env: EndgamesEnvironment, onCompleted: () -> Unit) {
+fun EndgameLessonScreen(lesson: EndgameLesson, env: EndgamesEnvironment, onCompleted: () -> Unit, onTrain: (() -> Unit)? = null) {
     val colors = ChessTier.colors
     val scope = rememberCoroutineScope()
     val session = remember(lesson.id) { EndgameSession(lesson.fen, lesson.goal, EndgameJudge(env.oracle)) }
@@ -151,6 +151,7 @@ fun EndgameLessonScreen(lesson: EndgameLesson, env: EndgamesEnvironment, onCompl
                 contentAlignment = Alignment.Center,
             ) { Text(stringResource(Res.string.academy_endgames_restart), style = ChessTier.type.action.copy(color = colors.background)) }
         }
+        onTrain?.let { app.chesstier.academy.training.TrainThemeButton(endgame = true, onClick = it, Modifier.fillMaxWidth()) }
     }
 }
 

@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.academy.openings.PortugueseNotation
 import app.chesstier.resources.*
+import app.chesstier.training.pack.PackPhase
 import app.chesstier.training.session.CardBack
 import app.chesstier.training.session.EloBar
 import app.chesstier.training.session.MoveDifference
@@ -52,8 +53,9 @@ class TrainingActions(
 
 /** What the end screen needs that the session does not know: the pack's names, the Elo gain and the next review. */
 data class TrainingContext(
-    val title: String, val subtitle: String, val white: Boolean, val levels: Pair<Int, Int>?,
+    val title: String, val subtitle: String, val white: Boolean, val levels: String?,
     val eloBefore: Int?, val eloAfter: Int?, val reviewDays: Int?,
+    val kind: PackPhase = PackPhase.OPENING, val groupLabel: String? = null,
 )
 
 @Composable
@@ -72,8 +74,8 @@ fun TrainingScreen(view: TrainingView, ctx: TrainingContext, white: Boolean, int
     val header = stringResource(Res.string.academy_training_header_title, ctx.title)
     when (view) {
         is TrainingView.Intro -> IntroScreen(view, ctx, a)
-        is TrainingView.Run -> Screen(header, a) { RunScreen(view, white, interaction, a) }
-        is TrainingView.Hardest -> Screen(header, a) { HardestScreen(view, white, interaction, a) }
+        is TrainingView.Run -> Screen(header, a) { RunScreen(view, ctx.kind, white, interaction, a) }
+        is TrainingView.Hardest -> Screen(header, a) { HardestScreen(view, ctx.kind, white, interaction, a) }
         is TrainingView.Card -> Screen(header, a) { CardScreen(view, white, interaction, a) }
         is TrainingView.Done -> DoneScreen(view, ctx, a)
     }
@@ -81,11 +83,9 @@ fun TrainingScreen(view: TrainingView, ctx: TrainingContext, white: Boolean, int
 
 @Composable
 private fun IntroScreen(v: TrainingView.Intro, ctx: TrainingContext, a: TrainingActions) =
-    Screen(stringResource(Res.string.academy_training_header_openings), a) {
-        val side = stringResource(if (ctx.white) Res.string.academy_training_side_white else Res.string.academy_training_side_black)
-        val levels = ctx.levels?.let { stringResource(Res.string.academy_training_levels, it.first, it.second) }
+    Screen(stringResource(ctx.kind.header()), a) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Overline(stringResource(Res.string.academy_training_intro_overline, side, levels.orEmpty()).removeSuffix(" · "))
+            Overline(introOverline(ctx))
             Text(ctx.title, style = ChessTier.type.characterName.copy(color = ChessTier.colors.ink, fontSize = 34.sp, lineHeight = 38.sp))
             BodyText(ctx.subtitle, size = 14, color = ChessTier.colors.support)
         }
@@ -93,16 +93,66 @@ private fun IntroScreen(v: TrainingView.Intro, ctx: TrainingContext, a: Training
             TrainingBoard(v.fen, ctx.white, emptyList(), null, Modifier.width(INTRO_BOARD))
         }
         HardCard(Modifier.fillMaxWidth()) {
-            Overline(stringResource(Res.string.academy_training_why_line))
+            Overline(stringResource(ctx.kind.whyLabel()))
             BodyText(v.why, size = 16)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { v.tags.forEach { ConceptChip(it.cap()) } }
         }
         StepsRow()
-        TrainingButton(stringResource(Res.string.academy_training_start), a.onStart, Modifier.fillMaxWidth(), primary = true)
-        BodyText(stringResource(Res.string.academy_training_intro_footer, v.moves, v.minutes), size = 12, align = TextAlign.Center, color = ChessTier.colors.support, modifier = Modifier.fillMaxWidth())
+        TrainingButton(stringResource(ctx.kind.startLabel()), a.onStart, Modifier.fillMaxWidth(), primary = true)
+        BodyText(stringResource(ctx.kind.footer(), v.moves, v.minutes), size = 12, align = TextAlign.Center, color = ChessTier.colors.support, modifier = Modifier.fillMaxWidth())
     }
 
 private val INTRO_BOARD = 256.dp
+
+@Composable
+private fun introOverline(ctx: TrainingContext): String = when (ctx.kind) {
+    PackPhase.OPENING -> {
+        val side = stringResource(if (ctx.white) Res.string.academy_training_side_white else Res.string.academy_training_side_black)
+        stringResource(Res.string.academy_training_intro_overline, side, ctx.levels.orEmpty()).removeSuffix(" · ")
+    }
+    PackPhase.MIDDLEGAME -> stringResource(Res.string.academy_training_overline_middlegame, ctx.levels.orEmpty()).removeSuffix(" · ")
+    PackPhase.ENDGAME -> stringResource(Res.string.academy_training_overline_endgame, ctx.groupLabel.orEmpty(), ctx.levels.orEmpty()).trim().removeSuffix("·").trim()
+}
+
+private fun PackPhase.header() = when (this) {
+    PackPhase.OPENING -> Res.string.academy_training_header_openings
+    PackPhase.MIDDLEGAME -> Res.string.academy_training_header_middlegame
+    PackPhase.ENDGAME -> Res.string.academy_training_header_endgames
+}
+private fun PackPhase.whyLabel() = when (this) {
+    PackPhase.OPENING -> Res.string.academy_training_why_line
+    PackPhase.MIDDLEGAME -> Res.string.academy_training_why_theme
+    PackPhase.ENDGAME -> Res.string.academy_training_why_ending
+}
+private fun PackPhase.startLabel() = when (this) {
+    PackPhase.OPENING -> Res.string.academy_training_start
+    PackPhase.MIDDLEGAME -> Res.string.academy_training_start_middlegame
+    PackPhase.ENDGAME -> Res.string.academy_training_start_endgame
+}
+private fun PackPhase.footer() = when (this) {
+    PackPhase.OPENING -> Res.string.academy_training_intro_footer
+    PackPhase.MIDDLEGAME -> Res.string.academy_training_intro_footer_middlegame
+    PackPhase.ENDGAME -> Res.string.academy_training_intro_footer_endgame
+}
+private fun PackPhase.stepCounter() = when (this) {
+    PackPhase.OPENING -> Res.string.academy_training_move_counter
+    PackPhase.MIDDLEGAME -> Res.string.academy_training_position_counter
+    PackPhase.ENDGAME -> Res.string.academy_training_step_counter
+}
+private fun PackPhase.whyMove() = when (this) {
+    PackPhase.MIDDLEGAME -> Res.string.academy_training_key_move
+    else -> Res.string.academy_training_why_move
+}
+private fun PackPhase.doneOverline() = when (this) {
+    PackPhase.OPENING -> Res.string.academy_training_done_overline
+    PackPhase.MIDDLEGAME -> Res.string.academy_training_done_overline_middlegame
+    PackPhase.ENDGAME -> Res.string.academy_training_done_overline_endgame
+}
+private fun PackPhase.doneSub() = when (this) {
+    PackPhase.OPENING -> Res.string.academy_training_done_sub
+    PackPhase.MIDDLEGAME -> Res.string.academy_training_done_sub_middlegame
+    PackPhase.ENDGAME -> Res.string.academy_training_done_sub_endgame
+}
 
 @Composable
 private fun StepsRow() {
@@ -126,17 +176,17 @@ private fun Counters(v: TrainingView.Card) = Row(Modifier.fillMaxWidth(), horizo
 }
 
 @Composable
-private fun RunScreen(v: TrainingView.Run, white: Boolean, interaction: BoardInteraction?, a: TrainingActions) {
+private fun RunScreen(v: TrainingView.Run, kind: PackPhase, white: Boolean, interaction: BoardInteraction?, a: TrainingActions) {
     ProgressDots(v.step - 1, v.total)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Overline(stringResource(Res.string.academy_training_move_counter, v.step, v.total))
+        Overline(stringResource(kind.stepCounter(), v.step, v.total))
         Overline(stringResource(if (v.phase == RunPhase.GUIDED) Res.string.academy_training_phase_guided else Res.string.academy_training_phase_alone))
     }
     TrainingBoard(v.fen, white, v.arrows, interaction)
     when {
         v.mistake != null -> Mistake(v.mistake!!, a)
         v.why != null -> {
-            WhyCard(v.why!!, withTitle = true)
+            WhyCard(v.why!!, kind, withTitle = true)
             if (v.phase == RunPhase.GUIDED) InstructionStrip(stringResource(Res.string.academy_training_follow_arrow))
         }
         else -> InstructionStrip(stringResource(Res.string.academy_training_your_turn))
@@ -144,8 +194,8 @@ private fun RunScreen(v: TrainingView.Run, white: Boolean, interaction: BoardInt
 }
 
 @Composable
-private fun WhyCard(why: MoveWhy, withTitle: Boolean) = HardCard(Modifier.fillMaxWidth()) {
-    if (withTitle) Overline(stringResource(Res.string.academy_training_why_move, san(why.san)))
+private fun WhyCard(why: MoveWhy, kind: PackPhase, withTitle: Boolean) = HardCard(Modifier.fillMaxWidth()) {
+    if (withTitle) Overline(stringResource(kind.whyMove(), san(why.san)))
     BodyText(why.why)
     why.plan?.let { Divider(); Overline(stringResource(Res.string.academy_training_plan)); BodyText(it, size = 15) }
     why.reply?.let { Overline(stringResource(Res.string.academy_training_reply)); BodyText(it, size = 15) }
@@ -170,7 +220,7 @@ private fun Mistake(d: MoveDifference, a: TrainingActions) {
 }
 
 @Composable
-private fun HardestScreen(v: TrainingView.Hardest, white: Boolean, interaction: BoardInteraction?, a: TrainingActions) {
+private fun HardestScreen(v: TrainingView.Hardest, kind: PackPhase, white: Boolean, interaction: BoardInteraction?, a: TrainingActions) {
     ProgressDots(v.position - 1, v.total)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Overline(stringResource(Res.string.academy_training_hard_counter, v.position, v.total))
@@ -182,7 +232,7 @@ private fun HardestScreen(v: TrainingView.Hardest, white: Boolean, interaction: 
     TrainingBoard(v.fen, white, v.arrows, interaction)
     when {
         v.mistake != null -> Mistake(v.mistake!!, a)
-        v.why != null -> WhyCard(v.why!!, withTitle = true)
+        v.why != null -> WhyCard(v.why!!, kind, withTitle = true)
         else -> {
             HardCard(Modifier.fillMaxWidth()) {
                 Overline(stringResource(Res.string.academy_training_remember))
@@ -249,9 +299,9 @@ private fun DoneScreen(v: TrainingView.Done, ctx: TrainingContext, a: TrainingAc
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         DiamondConfetti(Modifier.padding(top = 12.dp))
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Overline(stringResource(Res.string.academy_training_done_overline, ctx.title), color = ChessTier.colors.support)
+            Overline(stringResource(ctx.kind.doneOverline(), ctx.title), color = ChessTier.colors.support)
             Text(stringResource(Res.string.academy_training_done_title), style = ChessTier.type.characterName.copy(color = ChessTier.colors.ink, fontSize = 42.sp, lineHeight = 46.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
-            BodyText(stringResource(Res.string.academy_training_done_sub, v.moves), size = 15, color = ChessTier.colors.support)
+            BodyText(stringResource(ctx.kind.doneSub(), v.moves), size = 15, color = ChessTier.colors.support)
         }
         HardCard(Modifier.fillMaxWidth(), shadow = 4.dp) {
             BodyText(stringResource(if (v.errors == 0) Res.string.academy_training_done_note else Res.string.academy_training_done_note_errors), size = 16)

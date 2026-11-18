@@ -194,6 +194,7 @@ class TrainingFacade(
 
     /** Spaced-repetition state of the Academia opening lines (#303). */
     val openingReviews = app.chesstier.academy.openings.ReviewBook(boardStore)
+    val themeReviews = app.chesstier.academy.openings.ReviewBook(boardStore, app.chesstier.academy.openings.ReviewBook.THEMES_KEY)
 
     /** Academy tactics progress (#304): rating, solved puzzles, Woodpecker cycles. Same store as the board choice, own key. */
     val middlegameProgress = app.chesstier.academy.middlegame.MiddlegameProgressStore(boardStore)

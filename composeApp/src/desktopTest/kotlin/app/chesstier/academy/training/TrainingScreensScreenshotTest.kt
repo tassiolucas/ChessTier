@@ -42,7 +42,7 @@ class TrainingScreensScreenshotTest {
     private fun TrainingFlow.guided() = also { start(); play(line.indices) }
 
     private val ctx = TrainingContext(
-        "Italiana", TrainingHeading.moves("e4 e5 Nf3 Nc6 Bc4 Bc5"), true, 1 to 3, eloBefore = 612, eloAfter = 624, reviewDays = 1,
+        "Italiana", TrainingHeading.moves("e4 e5 Nf3 Nc6 Bc4 Bc5"), true, TrainingHeading.levels(1, 3), eloBefore = 612, eloAfter = 624, reviewDays = 1,
     )
     private val actions = TrainingActions({}, {}, {}, {}, {}, {}, {}, {}, {})
 
@@ -107,5 +107,41 @@ class TrainingScreensScreenshotTest {
         val done = assertIs<TrainingView.Done>(f.view())
         assertEquals(line.size, done.moves)
         shoot("6n", f)
+    }
+
+    // ---- Meio de jogo e finais (6o–6r): same engine, a theme pack ----
+    private fun fixture(id: String) = TrainingPackReader.parse(File("src/desktopTest/resources/training-fixtures/$id.json").readText())!!
+
+    private fun themeFlow(p: TrainingPack) = TrainingFlow(p, checkNotNull(TrainingSession.of(p)))
+    private fun themeCtx(p: TrainingPack, group: String?, levels: String) = TrainingContext(
+        p.title, TrainingHeading.subtitle(p), true, levels, eloBefore = 612, eloAfter = 624, reviewDays = 1, kind = p.phase, groupLabel = group,
+    )
+    private fun firstLine(p: TrainingPack): List<Pair<String, String>> {
+        val l = p.lines.first(); val g = ChessGame.fromFen(l.startFen ?: ChessGame.STARTING_FEN)
+        return l.moves.mapNotNull { m -> val mv = checkNotNull(g.parseMove(m.san)); g.applyMove(mv); (mv.from to mv.to).takeIf { m.why != null } }
+    }
+
+    @Test fun o_middlegameIntro() {
+        val p = fixture("coluna-aberta-torre"); val f = themeFlow(p)
+        assertEquals(p.phase, f.phase); shoot("6o", f, themeCtx(p, null, TrainingHeading.levels(1, 2)))
+    }
+    @Test fun p_middlegameGuided() {
+        val p = fixture("coluna-aberta-torre"); val f = themeFlow(p)
+        f.start(); assertIs<TrainingView.Run>(f.view()); shoot("6p", f, themeCtx(p, null, TrainingHeading.levels(1, 2)))
+    }
+    @Test fun q_endgameIntro() {
+        val p = fixture("regra-do-quadrado"); val f = themeFlow(p)
+        shoot("6q", f, themeCtx(p, "Finais de peões", TrainingHeading.levels(1, 1)))
+    }
+    @Test fun r_endgameGuided() {
+        val p = fixture("regra-do-quadrado"); val f = themeFlow(p)
+        f.start(); assertIs<TrainingView.Run>(f.view()); shoot("6r", f, themeCtx(p, "Finais de peões", TrainingHeading.levels(1, 1)))
+    }
+    @Test fun themeFixturesCanBeTrainedAndRunToTheEnd() {
+        listOf("coluna-aberta-torre", "regra-do-quadrado").forEach { id ->
+            val p = fixture(id); val f = themeFlow(p); f.start()
+            firstLine(p).forEach { (from, to) -> f.play(from, to) }
+            assertIs<TrainingView.Run>(f.view())
+        }
     }
 }

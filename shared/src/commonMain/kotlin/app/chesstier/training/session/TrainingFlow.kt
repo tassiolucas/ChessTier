@@ -2,6 +2,7 @@ package app.chesstier.training.session
 
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
+import app.chesstier.training.pack.PackPhase
 import app.chesstier.training.pack.TrainingCard
 import app.chesstier.training.pack.TrainingCards
 import app.chesstier.training.pack.TrainingPack
@@ -57,6 +58,10 @@ class TrainingFlow(private val pack: TrainingPack, private val session: Training
         TrainingCards.of(pack).groupBy { it.fen }.mapValues { it.value.first() }
 
     val stage: TrainingStage get() = session.stage
+    val phase: PackPhase get() = pack.phase
+    val title: String get() = pack.title
+    /** Line under the title when the caller has none of its own (themes): the pack's first plan sentence. */
+    val subtitle: String get() = TrainingHeading.subtitle(pack)
     val fen: String get() = session.fen
     /** True when the board takes a move now (not on the intro, a card back or the end). */
     val acceptsMoves: Boolean

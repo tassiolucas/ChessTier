@@ -12,4 +12,14 @@ object TrainingHeading {
             val move = PortugueseNotation.fromSan(san)
             if (i % 2 == 0) "${i / 2 + 1}.$move" else move
         }
+
+    /** `1, 2` → `N1–N2`; one level (or none apart) → `N1`. */
+    fun levels(from: Int, to: Int): String = if (from >= to) "N$from" else "N$from–N$to"
+
+    /** First sentence of what the pack plans (or, failing that, why it matters): the line under a theme's title. */
+    fun subtitle(pack: app.chesstier.training.pack.TrainingPack): String {
+        val text = (pack.intro.plan?.takeIf { it.isNotBlank() } ?: pack.intro.why).trim()
+        val end = text.indexOfFirst { it == '.' || it == ':' || it == '!' || it == '?' }
+        return if (end in 1 until text.lastIndex) text.substring(0, end + 1).trimEnd(':') else text
+    }
 }
