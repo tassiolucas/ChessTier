@@ -136,6 +136,9 @@ tasks.matching { it.name.startsWith("merge") && (it.name.endsWith("JniLibFolders
     .configureEach { dependsOn(prepareEngines) }
 tasks.matching { it.name.startsWith("generate") && it.name.endsWith("Assets") }
     .configureEach { dependsOn(prepareEngines) }
+// Lint tasks read the jniLibs/assets produced by prepareEngines: declare the dependency.
+tasks.matching { it.name.startsWith("lint") || it.name.contains("Lint") }
+    .configureEach { dependsOn(prepareEngines) }
 // O lint (vital/analyze/report) lê jniLibs/assets gerados por prepareEngines: declara a dependência.
 tasks.matching { it.name.startsWith("lint") }
     .configureEach { dependsOn(prepareEngines) }
@@ -180,12 +183,12 @@ tasks.register("printReleaseConfig") {
 
 android {
     namespace = "app.chesstier"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "chesstier.app"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         // CI sets these (see scripts/ci/play-version.sh); local builds keep the defaults.
         versionCode = System.getenv("ANDROID_VERSION_CODE")?.toIntOrNull() ?: 1
         versionName = System.getenv("ANDROID_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "0.1.0"
