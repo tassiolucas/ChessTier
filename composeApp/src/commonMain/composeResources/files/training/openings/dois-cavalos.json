@@ -119,7 +119,7 @@
         {
           "san": "Na5",
           "why": "O cavalo ataca o bispo de c4 em vez de recapturar o peão, e evita a armadilha do Fígado Frito.",
-          "plan": "Tirar o bispo da diagonal e devolver o peão por iniciativa.",
+          "plan": "Tirar o bispo da diagonal e ceder o peão em troca de iniciativa.",
           "tags": [
             "iniciativa",
             "defesa"

@@ -8,7 +8,7 @@
   "side": "black",
   "eco": "B01",
   "intro": {
-    "why": "As Pretas capturam o peão de e4 logo no começo; a dama sai cedo, mas a estrutura que vem depois é sólida.",
+    "why": "As Brancas capturam em d5 (exd5) e as Pretas recapturam; a dama pode sair cedo, mas a estrutura que vem depois é sólida.",
     "plan": "Recuar a dama para a5 e jogar c6, Bf5 e e6."
   },
   "lines": [

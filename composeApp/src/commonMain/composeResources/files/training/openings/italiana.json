@@ -102,7 +102,7 @@
         },
         {
           "san": "c3",
-          "why": "O peão prepara d4 para ocupar o centro e libera a casa c2, que o bispo de c4 pode usar depois de recuar para b3.",
+          "why": "O peão prepara o d4.",
           "plan": "Montar o centro com c3 e d4, sempre com o bispo a salvo.",
           "tags": [
             "centro",
@@ -173,7 +173,7 @@
         },
         {
           "san": "c3",
-          "why": "O peão prepara d4 para ocupar o centro e libera a casa c2, que o bispo de c4 pode usar depois de recuar para b3.",
+          "why": "O peão prepara o d4.",
           "plan": "Montar o centro com c3 e d4, sempre com o bispo a salvo.",
           "tags": [
             "centro",

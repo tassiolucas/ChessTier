@@ -39,7 +39,22 @@ class ShippedOpeningPacksTest {
         files.map { it.name to assertNotNull(TrainingPackReader.parse(it.readText()), "${it.name} does not parse") }
     }
 
-    @Test fun thereAreAtLeastTenPacks() = assertTrue(packs.size >= 11)
+    @Test fun thereAreAtLeastElevenPacks() = assertTrue(packs.size >= 11)
+
+    /** The Academy has no character: pack texts use a neutral voice, with no "Sarah" and no first person ("eu", "me", "comigo"). */
+    @Test fun packTextsHaveNoCharacterNorFirstPerson() {
+        val forbidden = Regex("""\b(sarah|eu|me|comigo)\b""", RegexOption.IGNORE_CASE)
+        val problems = packs.flatMap { (_, p) ->
+            val texts = listOf("title" to p.title, "intro.why" to p.intro.why, "intro.plan" to p.intro.plan) +
+                p.lines.flatMap { line ->
+                    listOf("${line.id} name" to line.name) + line.moves.flatMapIndexed { i, m ->
+                        listOf("${line.id} ply ${i + 1} why" to m.why, "${line.id} ply ${i + 1} plan" to m.plan, "${line.id} ply ${i + 1} reply" to m.reply)
+                    }
+                }
+            texts.mapNotNull { (where, text) -> text?.takeIf { forbidden.containsMatchIn(it) }?.let { "${p.id} $where: '$it'" } }
+        }
+        assertEquals(emptyList(), problems)
+    }
 
     @Test fun fileNameMatchesPackId() = packs.forEach { (name, p) -> assertEquals("${p.id}.json", name) }
 
