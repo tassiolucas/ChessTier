@@ -18,7 +18,7 @@
       "moves": [
         {
           "san": "Rc7",
-          "why": "A coluna c está livre e as Pretas ainda não desenvolveram as peças da ala da dama. A torre chega à sétima fileira, ataca os peões de a7 e b7 e atrapalha o desenvolvimento.",
+          "why": "A coluna c está livre e as Pretas ainda não desenvolveram as peças da ala da dama. A torre chega à sétima fileira, ataca os peões de b7 e f7 e atrapalha o desenvolvimento.",
           "plan": "Invadir a sétima fileira antes que o adversário organize a defesa.",
           "tags": [
             "coluna aberta",
@@ -32,7 +32,7 @@
         },
         {
           "san": "e4",
-          "why": "O peão avança e ganha espaço no centro: ele vigia d5 e f5, onde peças pretas poderiam se instalar, e solta o bispo e o cavalo para se mover.",
+          "why": "O peão avança para e4, protegido pelo bispo de d3, e ganha espaço no centro: ele vigia d5 e f5, onde peças pretas poderiam se instalar. O preço é fechar a diagonal d3-h7 do bispo, então o plano aqui é espaço e pressão na coluna c, não ataque ao rei.",
           "plan": "Ampliar o espaço enquanto a torre pressiona a sétima fileira.",
           "tags": [
             "centro",
@@ -46,7 +46,7 @@
         },
         {
           "san": "Bc2",
-          "why": "O bispo recua para c2, mantendo-se na mesma diagonal e saindo do caminho da torre de d1, que fica livre para ocupar uma segunda coluna.",
+          "why": "O bispo recua para c2, mantendo-se na mesma diagonal, o que continua a proteger o peão de e4, e saindo do caminho da torre de d1, que passa a atacar o cavalo de d7 pela coluna d.",
           "plan": "Deixar as torres livres para dobrar na coluna c ou na coluna d.",
           "tags": [
             "bispo",

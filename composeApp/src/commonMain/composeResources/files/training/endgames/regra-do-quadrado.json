@@ -32,7 +32,7 @@
         },
         {
           "san": "b6",
-          "why": "O peão segue avançando: o rei preto continua uma coluna fora do quadrado a cada lance, e o rei branco não precisa ajudar.",
+          "why": "O peão segue avançando: o quadrado agora vai de b6 até a coluna d, e o rei preto em f5 está duas colunas fora dele. O rei branco não precisa ajudar.",
           "plan": "Seguir empurrando enquanto o rei adversário está fora.",
           "tags": [
             "regra do quadrado",
@@ -89,7 +89,7 @@
         },
         {
           "san": "a5",
-          "why": "O peão segue avançando: o rei preto está uma coluna fora do novo quadrado e não consegue entrar.",
+          "why": "O peão segue avançando: o rei em f5 está duas colunas fora do quadrado (que vai até a coluna d) e não consegue entrar.",
           "plan": "Avançar enquanto o quadrado ainda deixa o rei de fora.",
           "tags": [
             "regra do quadrado",

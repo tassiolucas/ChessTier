@@ -46,7 +46,7 @@
         },
         {
           "san": "Rc8#",
-          "why": "A torre dá xeque na oitava fileira. As casas d8 e f8 estão sob a torre e d7, e7 e f7 sob o seu rei: o mate é inevitável.",
+          "why": "A torre dá xeque na oitava fileira. A casa d8 está sob a torre, f8 também (a torre vê através de e8 quando o rei sai) e d7, e7 e f7 estão sob o seu rei: o mate é inevitável.",
           "plan": "Dar o xeque final quando todas as casas de fuga estão fechadas.",
           "tags": [
             "mate",
@@ -64,7 +64,7 @@
       "moves": [
         {
           "san": "Kf6",
-          "why": "O rei branco vai para f6 e tira f7 e g7 do rei preto, que fica encurralado nas colunas g e h.",
+          "why": "O rei branco vai para f6 e tira f7 e g7 do rei preto. De g8 ele ainda tem f8, h8 e h7, mas e7, f7 e g7 já estão fechadas pelo seu rei, e o rei preto fica empurrado para a borda.",
           "plan": "Aproximar o rei antes de usar a torre.",
           "tags": [
             "rei ativo",
@@ -92,7 +92,7 @@
         },
         {
           "san": "Rh8#",
-          "why": "A torre vai para h8 e dá xeque pela coluna h. O rei preto não escapa: g5, g6 e g7 estão sob o seu rei e h5 está sob a torre.",
+          "why": "A torre vai para h8 e dá xeque pela coluna h. O rei preto não escapa: g5, g6 e g7 estão sob o seu rei, h7 está sob a torre e h5 também (a torre vê através de h6 quando o rei sai).",
           "plan": "Dar o xeque final na borda com a fuga fechada.",
           "tags": [
             "mate",

@@ -18,7 +18,7 @@
       "moves": [
         {
           "san": "Bxf6",
-          "why": "Troque o seu bispo pelo cavalo de f6, a peça preta que mais disputa a casa d5. O outro cavalo preto, o de c6, só chega a d5 passando por e7, e sem o de f6 a casa fica quase sem defensor.",
+          "why": "Troque o seu bispo pelo cavalo de f6, a peça preta que mais disputa a casa d5. O outro cavalo preto, o de c6, só chega a d5 passando por e7 ou b4, e sem o de f6 a casa fica quase sem defensor.",
           "plan": "Eliminar quem disputa a casa forte antes de ocupá-la.",
           "tags": [
             "troca",
@@ -45,7 +45,7 @@
         },
         {
           "san": "c3",
-          "why": "O peão de c3 tira a casa b4 do cavalo preto, por onde ele tentaria trocar o seu cavalo de d5, e libera c2 para o cavalo de a3.",
+          "why": "O peão de c3 tira a casa b4 do cavalo preto de c6, uma das duas rotas dele até d5 (a outra é e7), e libera c2 para o cavalo de a3.",
           "plan": "Reforçar a casa forte e abrir c2 para o cavalo que ainda está fora de jogo.",
           "tags": [
             "casa forte",
@@ -66,7 +66,7 @@
       "moves": [
         {
           "san": "Bxf6",
-          "why": "Troque o seu bispo pelo cavalo de f6, a peça que mais ataca o cavalo de d5. O outro cavalo preto, o de c6, só chega a d5 passando por e7 ou b4, então a casa fica sem quem a dispute.",
+          "why": "Troque o seu bispo pelo cavalo de f6, a peça que mais ataca o cavalo de d5. O outro cavalo preto, o de c6, só chega a d5 por b4, porque e7 ainda está ocupada pelo bispo preto (depois da recaptura, e7 abre), então a casa fica quase sem quem a dispute.",
           "plan": "Eliminar quem disputa a casa forte antes de reforçá-la.",
           "tags": [
             "troca",
@@ -80,7 +80,7 @@
         },
         {
           "san": "c3",
-          "why": "O peão de c3 tira a casa b4 do cavalo preto, por onde ele tentaria trocar o seu cavalo de d5, e libera c2 para o cavalo de a3.",
+          "why": "O peão de c3 tira a casa b4 do cavalo preto de c6, que agora só chegaria a d5 por e7, e libera c2 para o cavalo de a3.",
           "plan": "Proteger a casa forte e trazer a peça que ainda está fora de jogo.",
           "tags": [
             "casa forte",
