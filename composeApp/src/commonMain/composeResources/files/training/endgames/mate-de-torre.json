@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "mate-de-torre",
+  "title": "Rei e torre contra rei: o mate",
+  "phase": "endgame",
+  "eloMin": 600,
+  "eloMax": 1400,
+  "side": "white",
+  "intro": {
+    "why": "Com rei e torre contra rei o mate é sempre possível, mas só com a ajuda do seu rei. A torre corta o rei adversário em uma fileira, o seu rei chega perto, e o mate acontece na borda do tabuleiro.",
+    "plan": "Use a torre para cortar o rei, traga o seu rei para a oposição e dê o xeque final na borda."
+  },
+  "lines": [
+    {
+      "id": "espera-e-mate",
+      "name": "Oposição e lance de espera",
+      "startFen": "4k3/8/8/4K3/8/8/8/R7 w - - 0 1",
+      "moves": [
+        {
+          "san": "Ke6",
+          "why": "O seu rei vai para e6, em oposição ao rei preto: o rei de e8 fica preso na oitava fileira.",
+          "plan": "Trazer o rei para perto e tomar a oposição.",
+          "tags": [
+            "oposição",
+            "rei ativo",
+            "borda"
+          ],
+          "reply": "O rei preto vai para d8."
+        },
+        {
+          "san": "Kd8"
+        },
+        {
+          "san": "Rc1",
+          "why": "Um lance de espera: a torre ocupa a coluna c e tira c7 e c8 do rei preto, que só tem a casa e8. Não solte a rede, só espere.",
+          "plan": "Cortar o rei pela coluna e deixar o adversário sem outro lance.",
+          "tags": [
+            "lance de espera",
+            "corte",
+            "torre"
+          ],
+          "reply": "O rei preto é obrigado a ir para e8."
+        },
+        {
+          "san": "Ke8"
+        },
+        {
+          "san": "Rc8#",
+          "why": "A torre dá xeque na oitava fileira. As casas d8 e f8 estão sob a torre e d7, e7 e f7 sob o seu rei: o mate é inevitável.",
+          "plan": "Dar o xeque final quando todas as casas de fuga estão fechadas.",
+          "tags": [
+            "mate",
+            "torre",
+            "oposição"
+          ],
+          "reply": "O jogo termina com o mate."
+        }
+      ]
+    },
+    {
+      "id": "mate-na-coluna-h",
+      "name": "Cortar a fileira e mate na coluna h",
+      "startFen": "6k1/8/4K3/8/8/8/8/R7 w - - 0 1",
+      "moves": [
+        {
+          "san": "Kf6",
+          "why": "O rei branco vai para f6 e tira f7 e g7 do rei preto, que fica encurralado nas colunas g e h.",
+          "plan": "Aproximar o rei antes de usar a torre.",
+          "tags": [
+            "rei ativo",
+            "borda",
+            "oposição"
+          ],
+          "reply": "O rei preto vai para h7, o lance que prolonga o jogo."
+        },
+        {
+          "san": "Kh7"
+        },
+        {
+          "san": "Ra8",
+          "why": "A torre corta a oitava fileira inteira: g8 e h8 ficam sob ataque. O rei preto só pode subir para h6.",
+          "plan": "Cortar a fileira para reduzir ainda mais o espaço do rei.",
+          "tags": [
+            "corte",
+            "torre",
+            "rei encurralado"
+          ],
+          "reply": "Só resta ao rei preto subir para h6."
+        },
+        {
+          "san": "Kh6"
+        },
+        {
+          "san": "Rh8#",
+          "why": "A torre vai para h8 e dá xeque pela coluna h. O rei preto não escapa: g5, g6 e g7 estão sob o seu rei e h5 está sob a torre.",
+          "plan": "Dar o xeque final na borda com a fuga fechada.",
+          "tags": [
+            "mate",
+            "torre",
+            "borda"
+          ],
+          "reply": "O jogo termina com o mate."
+        }
+      ]
+    }
+  ]
+}

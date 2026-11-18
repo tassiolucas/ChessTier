@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "id": "regra-do-quadrado",
+  "title": "Regra do quadrado",
+  "phase": "endgame",
+  "eloMin": 600,
+  "eloMax": 1400,
+  "side": "white",
+  "intro": {
+    "why": "Para saber se um rei alcança um peão passado, desenhe um quadrado com o peão em um canto e a casa de promoção na mesma fileira. Se o rei defensor entra no quadrado quando é a vez dele, alcança o peão; se não, o peão vira dama.",
+    "plan": "Conte os lances: se o rei adversário está fora do quadrado, empurre o peão sem se preocupar com o seu próprio rei."
+  },
+  "lines": [
+    {
+      "id": "fora-do-quadrado",
+      "name": "Rei preto fora do quadrado",
+      "startFen": "8/8/6k1/8/1P6/8/8/7K w - - 0 1",
+      "moves": [
+        {
+          "san": "b5",
+          "why": "O peão está em b4 e precisa de quatro lances para promover. O quadrado dele vai de b4 até f8, e o rei preto está em g6, uma coluna fora.",
+          "plan": "Contar o quadrado e empurrar o peão sem recuar.",
+          "tags": [
+            "regra do quadrado",
+            "peão passado",
+            "contagem"
+          ],
+          "reply": "O rei preto corre para f5, mas continua fora do quadrado, que ficou menor."
+        },
+        {
+          "san": "Kf5"
+        },
+        {
+          "san": "b6",
+          "why": "O rei preto continua uma coluna fora do quadrado a cada lance. Basta seguir avançando: o rei branco não precisa ajudar.",
+          "plan": "Seguir empurrando enquanto o rei adversário está fora.",
+          "tags": [
+            "regra do quadrado",
+            "peão passado"
+          ],
+          "reply": "O rei preto tenta se aproximar por e4."
+        },
+        {
+          "san": "Ke4"
+        },
+        {
+          "san": "b7",
+          "why": "Falta um só lance para promover, e o rei preto está em e4, longe das casas b7 e b8. O peão avança sem risco.",
+          "plan": "Chegar à sétima fileira com o rei adversário ainda longe.",
+          "tags": [
+            "peão passado",
+            "promoção"
+          ],
+          "reply": "O rei preto vai para d3 e já não tem como impedir a promoção."
+        },
+        {
+          "san": "Kd3"
+        },
+        {
+          "san": "b8=Q",
+          "why": "O peão alcança a oitava fileira e vira dama. O quadrado acertou: o rei preto nunca entrou nele.",
+          "plan": "Transformar o peão em dama.",
+          "tags": [
+            "promoção",
+            "dama"
+          ],
+          "reply": "Com dama contra rei, o resto é técnica."
+        }
+      ]
+    },
+    {
+      "id": "dois-passos",
+      "name": "O peão na segunda fileira anda duas casas",
+      "startFen": "8/8/6k1/8/8/8/P7/7K w - - 0 1",
+      "moves": [
+        {
+          "san": "a4",
+          "why": "Com o peão na segunda fileira, conte como se ele já estivesse na terceira: ele pode dar dois passos de uma vez e ganhar um tempo. O quadrado de a4 vai até e8, e o rei preto está fora.",
+          "plan": "Usar o salto duplo para deixar o rei adversário fora do quadrado.",
+          "tags": [
+            "regra do quadrado",
+            "dois passos",
+            "tempo"
+          ],
+          "reply": "O rei preto corre para f5."
+        },
+        {
+          "san": "Kf5"
+        },
+        {
+          "san": "a5",
+          "why": "O rei preto está uma coluna fora do novo quadrado e não consegue entrar. O peão segue.",
+          "plan": "Avançar enquanto o quadrado ainda deixa o rei de fora.",
+          "tags": [
+            "regra do quadrado",
+            "peão passado"
+          ],
+          "reply": "O rei preto vai para e4, tentando atravessar o tabuleiro."
+        },
+        {
+          "san": "Ke4"
+        },
+        {
+          "san": "a6",
+          "why": "Faltam dois lances para promover, e o rei preto ainda está longe de a7 e a8. O peão de torre passa sem ajuda do rei.",
+          "plan": "Manter o ritmo do peão com o rei adversário distante.",
+          "tags": [
+            "peão passado",
+            "regra do quadrado"
+          ],
+          "reply": "O rei preto vai para d3."
+        },
+        {
+          "san": "Kd3"
+        },
+        {
+          "san": "a7",
+          "why": "O peão chega à sétima fileira. O rei preto está em d3, longe demais para impedir a promoção.",
+          "plan": "Chegar à sétima fileira sem deixar o rei preto se aproximar.",
+          "tags": [
+            "peão passado",
+            "promoção"
+          ],
+          "reply": "O rei preto vai para c4, mas já é tarde."
+        },
+        {
+          "san": "Kc4"
+        },
+        {
+          "san": "a8=Q",
+          "why": "A casa a8 está livre e o peão vira dama. Pelo quadrado e pelo salto duplo, o rei preto não tinha como chegar.",
+          "plan": "Transformar o peão em dama.",
+          "tags": [
+            "promoção",
+            "dama"
+          ],
+          "reply": "Com dama contra rei, o resto é técnica."
+        }
+      ]
+    }
+  ]
+}

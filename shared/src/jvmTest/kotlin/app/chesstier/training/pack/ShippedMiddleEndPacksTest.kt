@@ -1,0 +1,111 @@
+package app.chesstier.training.pack
+
+import app.chesstier.academy.endgames.EndgameJudge
+import app.chesstier.academy.endgames.EndgameJudgement
+import app.chesstier.chess.ChessGame
+import app.chesstier.endgame.EndgameOracle
+import app.chesstier.endgame.EndgameOutcome
+import app.chesstier.endgame.EndgameVerdict
+import app.chesstier.engine.EngineKind
+import app.chesstier.engine.EngineSettings
+import app.chesstier.engine.NativeChessEngine
+import kotlinx.coroutines.test.runTest
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+private val trainingDir = File("../composeApp/src/commonMain/composeResources/files/training")
+
+private val middlegameIds = listOf("casa-forte-cavalo", "coluna-aberta-torre", "peao-isolado-atividade")
+private val endgameIds = listOf("rei-peao-oposicao", "regra-do-quadrado", "mate-de-torre")
+
+private fun load(track: String, id: String): TrainingPack =
+    assertNotNull(TrainingPackReader.parse(File(trainingDir, "$track/$id.json").readText()), "$track/$id does not parse")
+
+/** Position key without move counters: placement and side to move. */
+private fun key(fen: String) = fen.trim().split(Regex("\\s+")).take(2).joinToString(" ")
+
+/** One student move: the position before it, the move and its ply (1-based, same numbering as [TrainingCards]). */
+private data class StudentStep(val pack: String, val line: String, val ply: Int, val before: ChessGame, val san: String)
+
+private fun studentSteps(pack: TrainingPack): List<StudentStep> = pack.lines.flatMap { line ->
+    val game = ChessGame.fromFen(checkNotNull(line.startFen))
+    val studentColor = if (pack.side == PackSide.WHITE) 'w' else 'b'
+    buildList {
+        line.moves.forEachIndexed { i, m ->
+            if (game.sideToMove == studentColor) add(StudentStep(pack.id, line.id, i + 1, game.copy(), m.san))
+            check(game.applyMove(checkNotNull(game.parseMove(m.san)) { "illegal ${m.san}" }))
+        }
+    }
+}
+
+class ShippedMiddleEndPacksTest {
+    private val middlegame = middlegameIds.map { load("middlegame", it) }
+    private val endgames = endgameIds.map { load("endgames", it) }
+
+    @Test fun everyPackPassesTheContentGate() {
+        (middlegame + endgames).forEach { assertEquals(emptyList(), TrainingPackCheck.problems(it), it.id) }
+    }
+
+    @Test fun packsLiveOnTheirOwnTrack() {
+        assertTrue(middlegame.all { it.phase == PackPhase.MIDDLEGAME })
+        assertTrue(endgames.all { it.phase == PackPhase.ENDGAME })
+    }
+
+    @Test fun everyLineStartsFromAFenAndHasAtLeastThreeExplainedStudentMoves() {
+        (middlegame + endgames).forEach { pack ->
+            assertTrue(pack.lines.size >= 2, "${pack.id}: needs at least two positions")
+            pack.lines.forEach { assertNotNull(it.startFen, "${pack.id}/${it.id}: startFen") }
+            val cards = TrainingCards.of(pack)
+            assertEquals(studentSteps(pack).size, cards.size, pack.id)
+            assertTrue(cards.all { it.why.length >= 20 && !it.plan.isNullOrBlank() && it.tags.isNotEmpty() && !it.reply.isNullOrBlank() }, pack.id)
+            pack.lines.forEach { l -> assertTrue(cards.count { it.lineId == l.id } >= 3, "${pack.id}/${l.id}") }
+        }
+    }
+
+    @Test fun endgameStudentMovesKeepTheWinAccordingToTheTablebase() = runTest {
+        val oracle = object : EndgameOracle {
+            override suspend fun probe(fen: String): EndgameVerdict? =
+                packTablebase[key(fen)]?.let { EndgameVerdict(EndgameOutcome.valueOf(it)) }
+        }
+        val judge = EndgameJudge(oracle)
+        val steps = endgames.flatMap(::studentSteps)
+        assertTrue(steps.size >= 20)
+        steps.forEach { s ->
+            val move = checkNotNull(s.before.parseMove(s.san))
+            assertEquals(EndgameJudgement.Kept(EndgameOutcome.WIN), judge.judge(s.before, move), "${s.pack}/${s.line} ply ${s.ply} ${s.san}")
+            assertEquals(EndgameOutcome.WIN, oracle.probe(s.before.fen())?.outcome, "${s.pack}/${s.line} ply ${s.ply}: position was not a win")
+        }
+    }
+
+    @Test fun middlegameStudentMovesAreWithinTheEngineToleranceRecordedAtAuthoring() {
+        val steps = middlegame.flatMap(::studentSteps)
+        assertEquals(steps.map { "${it.pack}/${it.line}/${it.ply}" }.toSet(), packEngineLoss.keys)
+        packEngineLoss.forEach { (at, loss) -> assertTrue(loss <= MAX_LOSS_CP, "$at loses $loss cp") }
+    }
+
+    /** Same check against the engine the app ships; runs only where STOCKFISH_PATH points at a Stockfish binary. */
+    @Test fun middlegameStudentMovesAreWithinTheToleranceOnTheLocalEngine() = runTest {
+        if (System.getenv("STOCKFISH_PATH").isNullOrBlank()) return@runTest
+        val engine = NativeChessEngine()
+        engine.start(EngineSettings(kind = EngineKind.STOCKFISH, elo = 3190, skillLevel = 20))
+        try {
+            middlegame.flatMap(::studentSteps).forEach { s ->
+                val best = assertNotNull(engine.analyse(s.before, ENGINE_DEPTH).scoreCp, "${s.pack}/${s.line} ply ${s.ply}")
+                val after = s.before.copy().also { check(it.applyMove(checkNotNull(it.parseMove(s.san)))) }
+                val played = -assertNotNull(engine.analyse(after, ENGINE_DEPTH).scoreCp, "${s.pack}/${s.line} ply ${s.ply} after")
+                assertTrue(best - played <= LIVE_MAX_LOSS_CP, "${s.pack}/${s.line} ply ${s.ply} ${s.san} loses ${best - played} cp")
+            }
+        } finally {
+            engine.stop()
+        }
+    }
+
+    private companion object {
+        const val MAX_LOSS_CP = 50
+        const val LIVE_MAX_LOSS_CP = 60
+        const val ENGINE_DEPTH = 16
+    }
+}

@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "id": "coluna-aberta-torre",
+  "title": "Coluna aberta para a torre",
+  "phase": "middlegame",
+  "eloMin": 1000,
+  "eloMax": 1600,
+  "side": "white",
+  "intro": {
+    "why": "Coluna aberta é uma estrada sem peões: a torre que a ocupa chega aos peões e às peças do adversário. Quem manda na coluna decide por onde a invasão acontece.",
+    "plan": "Ocupe a coluna com a torre, entre na sétima fileira e use as outras peças para apoiar a invasão."
+  },
+  "lines": [
+    {
+      "id": "torre-na-setima",
+      "name": "Torre na sétima fileira",
+      "startFen": "rnb2rk1/pp3ppp/4p3/8/8/3BPN2/PP3PPP/2RR2K1 w - - 0 1",
+      "moves": [
+        {
+          "san": "Rc7",
+          "why": "A coluna c está livre e as Pretas ainda não desenvolveram as peças da ala da dama. A torre chega à sétima fileira, ataca os peões de a7 e b7 e atrapalha o desenvolvimento.",
+          "plan": "Invadir a sétima fileira antes que o adversário organize a defesa.",
+          "tags": [
+            "coluna aberta",
+            "sétima fileira",
+            "torre"
+          ],
+          "reply": "As Pretas desenvolvem o cavalo para d7, protegido pela dama e pelo bispo."
+        },
+        {
+          "san": "Nd7"
+        },
+        {
+          "san": "e4",
+          "why": "O peão avança e ganha espaço no centro: ele vigia d5 e f5, onde peças pretas poderiam se instalar, e solta o bispo e o cavalo para se mover.",
+          "plan": "Ampliar o espaço enquanto a torre pressiona a sétima fileira.",
+          "tags": [
+            "centro",
+            "espaço",
+            "peões"
+          ],
+          "reply": "As Pretas tiram a torre de a8 para b8, para defender o peão de b7."
+        },
+        {
+          "san": "Rb8"
+        },
+        {
+          "san": "Bc2",
+          "why": "O bispo recua para c2, mantendo-se na mesma diagonal e saindo do caminho da torre de d1, que fica livre para ocupar uma segunda coluna.",
+          "plan": "Deixar as torres livres para dobrar na coluna c ou na coluna d.",
+          "tags": [
+            "bispo",
+            "coordenação",
+            "torre"
+          ],
+          "reply": "As Pretas levam o cavalo de d7 para b6, para ocupar casas melhores."
+        },
+        {
+          "san": "Nb6"
+        }
+      ]
+    },
+    {
+      "id": "torre-e-bispo",
+      "name": "Torre e bispo contra o peão de b7",
+      "startFen": "rnb2rk1/pp3ppp/4p3/8/8/3BPN2/PP3PPP/2RR2K1 w - - 0 1",
+      "moves": [
+        {
+          "san": "Be4",
+          "why": "O bispo vai para e4 e passa a atacar o peão de b7. Em seguida a torre entra em c7 e o peão terá dois atacantes.",
+          "plan": "Apontar duas peças contra o peão mais fraco da ala da dama.",
+          "tags": [
+            "bispo",
+            "ataque",
+            "peão fraco"
+          ],
+          "reply": "As Pretas jogam o cavalo para d7, tentando se desenvolver."
+        },
+        {
+          "san": "Nd7"
+        },
+        {
+          "san": "Rc7",
+          "why": "A torre invade a sétima fileira: o peão de b7 agora é atacado duas vezes, pelo bispo e pela torre, e só tem um defensor, o bispo de c8.",
+          "plan": "Somar atacantes contra um peão que tem poucos defensores.",
+          "tags": [
+            "coluna aberta",
+            "sétima fileira",
+            "dois contra um"
+          ],
+          "reply": "As Pretas jogam o cavalo para f6 e atacam o bispo de e4."
+        },
+        {
+          "san": "Nf6"
+        },
+        {
+          "san": "Bxb7",
+          "why": "Capture primeiro: o bispo toma b7 antes que o cavalo preto o troque. Se as Pretas recapturarem com o bispo, a torre toma de novo e ganha um peão.",
+          "plan": "Transformar a pressão na coluna em material.",
+          "tags": [
+            "captura",
+            "sétima fileira",
+            "material"
+          ],
+          "reply": "As Pretas recapturam com o bispo."
+        },
+        {
+          "san": "Bxb7"
+        },
+        {
+          "san": "Rxb7",
+          "why": "A torre recaptura e continua na sétima fileira, agora com um peão a mais e atacando também o peão de a7.",
+          "plan": "Converter a invasão em peão ganho e seguir pressionando.",
+          "tags": [
+            "sétima fileira",
+            "material",
+            "torre"
+          ],
+          "reply": "As Pretas jogam h6 para dar uma casa ao rei e esperam a próxima ameaça."
+        },
+        {
+          "san": "h6"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "id": "casa-forte-cavalo",
+  "title": "Casa forte para o cavalo",
+  "phase": "middlegame",
+  "eloMin": 1200,
+  "eloMax": 1800,
+  "side": "white",
+  "intro": {
+    "why": "Uma casa forte é aquela que nenhum peão adversário consegue mais atacar. Um cavalo instalado nela não pode ser expulso: só sai se o adversário gastar uma peça para trocá-lo.",
+    "plan": "Descubra a casa que os peões adversários já não controlam, troque a peça que a disputa e leve o cavalo até lá com o apoio de um peão."
+  },
+  "lines": [
+    {
+      "id": "cavalo-em-d5",
+      "name": "Cavalo em d5 depois de f5",
+      "startFen": "r1bqkb1r/5ppp/p1np1n2/1p2p1B1/4P3/N1N5/PPP2PPP/R2QKB1R w KQkq - 0 9",
+      "moves": [
+        {
+          "san": "Bxf6",
+          "why": "Troque o seu bispo pelo cavalo de f6: ele é a peça preta que mais disputa a casa d5, e sem ele a casa fica sem defensor.",
+          "plan": "Eliminar quem disputa a casa forte antes de ocupá-la.",
+          "tags": [
+            "troca",
+            "casa forte"
+          ],
+          "reply": "As Pretas recapturam com o peão g, e a estrutura delas fica com peões dobrados."
+        },
+        {
+          "san": "gxf6"
+        },
+        {
+          "san": "Nd5",
+          "why": "O cavalo salta para d5, uma casa que nenhum peão preto alcança: não há mais peões nas colunas c e e para atacá-la. O peão de e4 o protege.",
+          "plan": "Instalar o cavalo na casa forte e deixar as Pretas reagirem.",
+          "tags": [
+            "casa forte",
+            "cavalo",
+            "centro"
+          ],
+          "reply": "As Pretas avançam o peão para f5 e atacam o peão de e4, que sustenta o cavalo."
+        },
+        {
+          "san": "f5"
+        },
+        {
+          "san": "c3",
+          "why": "O peão de c3 tira a casa b4 do cavalo preto, por onde ele tentaria trocar o seu cavalo, e abre o caminho para o cavalo de a3 chegar a c2.",
+          "plan": "Proteger a casa forte e trazer a peça que ainda está fora de jogo.",
+          "tags": [
+            "casa forte",
+            "estrutura",
+            "cavalo"
+          ],
+          "reply": "As Pretas colocam o bispo em g7, mas o peão de e5 fecha a diagonal dele."
+        },
+        {
+          "san": "Bg7"
+        }
+      ]
+    },
+    {
+      "id": "cavalo-d5-troca",
+      "name": "Cavalo em d5 quando o adversário o desafia",
+      "startFen": "r1bqkb1r/5ppp/p1np1n2/1p2p1B1/4P3/N1N5/PPP2PPP/R2QKB1R w KQkq - 0 9",
+      "moves": [
+        {
+          "san": "Bxf6",
+          "why": "Troque o seu bispo pelo cavalo de f6: ele é a peça preta que mais disputa a casa d5, e sem ele a casa fica sem defensor.",
+          "plan": "Eliminar quem disputa a casa forte antes de ocupá-la.",
+          "tags": [
+            "troca",
+            "casa forte"
+          ],
+          "reply": "As Pretas recapturam com o peão g, e a estrutura delas fica com peões dobrados."
+        },
+        {
+          "san": "gxf6"
+        },
+        {
+          "san": "Nd5",
+          "why": "O cavalo ocupa d5 sem pagar nada: nenhum peão preto ataca a casa, e o peão de e4 o protege.",
+          "plan": "Instalar o cavalo na casa forte.",
+          "tags": [
+            "casa forte",
+            "cavalo",
+            "centro"
+          ],
+          "reply": "As Pretas desenvolvem o bispo em g7 e deixam a estrutura como está."
+        },
+        {
+          "san": "Bg7"
+        },
+        {
+          "san": "Bd3",
+          "why": "O bispo sai de f1 e passa a proteger o peão de e4, que é o apoio do cavalo. Sem esse peão, a casa forte perderia o suporte.",
+          "plan": "Manter o apoio da casa forte e liberar o rei para o roque.",
+          "tags": [
+            "apoio",
+            "desenvolvimento",
+            "casa forte"
+          ],
+          "reply": "As Pretas levam o cavalo de c6 para e7, para tentar trocar o seu cavalo de d5."
+        },
+        {
+          "san": "Ne7"
+        },
+        {
+          "san": "Nxe7",
+          "why": "Capture o cavalo de e7 antes que ele troque o seu. Depois da recaptura, a dama preta fica em e7, mais passiva, e a casa d5 continua sem peão que a ataque.",
+          "plan": "Trocar a peça quando a troca melhora a posição e mantém o controle da casa.",
+          "tags": [
+            "troca",
+            "casa forte"
+          ],
+          "reply": "A dama preta recaptura em e7."
+        },
+        {
+          "san": "Qxe7"
+        },
+        {
+          "san": "c4",
+          "why": "Sem o cavalo em d5, um peão passa a controlar a casa: o peão de c4 domina d5 e b5 e garante que as peças pretas não se instalem ali.",
+          "plan": "Trocar a peça pelo controle da casa: um peão em c4 domina d5.",
+          "tags": [
+            "estrutura",
+            "controle de casa",
+            "peões"
+          ],
+          "reply": "As Pretas jogam b4 para atacar o cavalo de a3, que ainda precisa de uma boa casa."
+        },
+        {
+          "san": "b4"
+        }
+      ]
+    }
+  ]
+}
