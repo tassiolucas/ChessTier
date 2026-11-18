@@ -8,7 +8,7 @@ APK=${1:?apk}; OUT=${2:?out dir}
 HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$OUT/shots" "$OUT/video"
 UI() { python3 -I "$HERE/uidump.py" "$@"; }
-FAILED=0; N=0
+FAILED=0; N=0; SCEN_OK=1; SCEN_ROWS=''
 SUMMARY="$OUT/summary.md"
 printf '| # | Passo | Resultado | Segundos |\n|---|---|---|---|\n' > "$SUMMARY"
 T0=$(date +%s)
@@ -126,8 +126,12 @@ env_confirm0() { CONFIRM=0 "$@"; }
 step() {
   local name=$1 req=$2; shift 2; N=$((N + 1))
   local s=$(date +%s) res=OK
+  if [ "$SCEN_OK" = 0 ]; then
+    # An earlier step of this scenario failed: the rest depends on it, so it is not run (other scenarios still are).
+    printf '| %d | %s | %s | %d |\n' "$N" "$name" "PULADO" 0 >> "$SUMMARY"; return 0
+  fi
   if ! "$@"; then
-    res=FALHOU; [ "$req" = 1 ] && FAILED=1
+    res=FALHOU; [ "$req" = 1 ] && SCEN_OK=0
     # Artifact storage can be unavailable: print what the screen showed in the job log.
     echo "::group::diag $name"; dump
     grep -oE '(text|content-desc)="[^"]+"' "$OUT/ui.xml" 2>/dev/null | sort -u | head -40
@@ -223,41 +227,62 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
 adb shell input keyevent KEYCODE_HOME; sleep 30
-adb install -r -g "$APK" >/dev/null && adb shell am force-stop app.chesstier
-adb shell pm clear app.chesstier >/dev/null
 
-step launch 1 adb shell monkey -p app.chesstier -c android.intent.category.LAUNCHER 1
-wait_tap "Got it" 5 || true
-step welcome 1 scroll_tap "Começar" 90 "Boas-vindas"
-# Optional: the flow may go straight to the home screen after "Começar".
-step choose-board 0 choose_board
-# Already on the home tab after the board picker: the tap changes nothing, so it is not confirmed.
-step home 1 env_confirm0 wait_tap "Início" 30
+# Scenarios are independent: each one wipes the app data and starts at its own point, so a failure in one
+# never moves into the next. Debug builds only: chesstier-debug://open/<target> plus the skipWelcome extra.
+# scenario <name> <required 1|0> <start: launcher | <target>> <body function>
+scenario() {
+  local name=$1 req=$2 start=$3 body=$4 s=$(date +%s) res=OK
+  echo "::group::scenario $name"
+  SCEN_OK=1
+  adb shell am force-stop app.chesstier; adb shell pm clear app.chesstier >/dev/null
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  if [ "$start" = launcher ]; then
+    step "$name/start" 1 adb shell monkey -p app.chesstier -c android.intent.category.LAUNCHER 1
+  else
+    step "$name/start" 1 adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE \
+      -n app.chesstier/app.chesstier.MainActivity -d "chesstier-debug://open/$start" --ez skipWelcome true
+  fi
+  wait_tap "Got it" 3 || true
+  "$body"
+  [ "$SCEN_OK" = 1 ] || { res=FALHOU; [ "$req" = 1 ] && FAILED=1; }
+  SCEN_ROWS="$SCEN_ROWS| $name | $([ "$req" = 1 ] && echo sim || echo não) | $res | $(( $(date +%s) - s )) |\n"
+  echo "::endgroup::"; echo "scenario $name: $res"
+}
+body_open_app() {
+  step welcome 1 scroll_tap "Começar" 90 "Boas-vindas"
+  # Optional: the flow may go straight to the home screen after "Começar".
+  step choose-board 0 choose_board
+  # Already on the home tab after the board picker: the tap changes nothing, so it is not confirmed.
+  step home 1 env_confirm0 wait_tap "Início" 30
+}
+body_lessons() {
+  step video-skip 1 skip_video 240
+  step presentation 1 wait_tap "Começar as aulas" 60
+  step lesson-exercise 1 wait_text "Posição 1 de" 30
+}
+body_free_play() {
+  step free-start 1 wait_tap "Começar a partida" 20
+  step free-intro 0 wait_tap "Começar" 10 # first-game dialog ("Primeira partida")
+  step free-move 1 move e2 e4
+  step free-reply 1 reply_after_move
+}
+body_academy() {
+  step academy-exercise 1 wait_text "Puzzle 1 de" 90
+  step academy-move 1 academy_move_by_hint
+}
 
-step lessons-tab 1 wait_tap "Aulas" 20
-step lesson-1 1 wait_tap "Aula 1" 20
-step video-skip 1 skip_video 240
-step presentation 1 wait_tap "Começar as aulas" 60
-step lesson-exercise 1 wait_text "Posição 1 de" 30
-
-step home-again 1 go_home
-step free-play-tab 1 wait_tap "Jogo livre" 20
-step free-start 1 wait_tap "Começar a partida" 20
-step free-intro 0 wait_tap "Começar" 10 # first-game dialog ("Primeira partida")
-step free-move 1 move e2 e4
-step free-reply 1 reply_after_move
-
-step leave-game 1 go_home
-step academy-tab 1 wait_tap "Academia" 20
-step academy-card 1 wait_tap "Puzzles por tema" 20
-step academy-theme 1 scroll_tap "Garfo" 30
-step academy-exercise 1 wait_text "Puzzle 1 de" 90
-step academy-move 1 academy_move_by_hint
+adb install -r -g "$APK" >/dev/null || { echo "install failed"; FAILED=1; }
+scenario open-app 1 launcher body_open_app
+scenario lessons 1 lessons/1 body_lessons
+scenario free-play 1 free-play body_free_play
+scenario academy 1 academy/fork body_academy
 
 touch "$OUT/.stop"; adb shell pkill -2 screenrecord 2>/dev/null; sleep 3
 kill "$LOG" 2>/dev/null; wait "$REC" 2>/dev/null
 for f in $(adb shell ls /sdcard/ | tr -d '\r' | grep '^seg.*mp4$'); do adb pull -q "/sdcard/$f" "$OUT/video/$f"; done
-printf '\nTotal dos cenários: %d s\n' $(( $(date +%s) - T0 )) >> "$SUMMARY"
+{ printf '\n| Cenário | Obrigatório | Resultado | Segundos |\n|---|---|---|---|\n'; printf "$SCEN_ROWS"
+  printf '\nTotal dos cenários: %d s\n' $(( $(date +%s) - T0 )); } >> "$SUMMARY"
 cat "$SUMMARY"
 echo "::group::logcat (erros e app.chesstier)"
 grep -E 'FATAL|AndroidRuntime|ANR in|app\.chesstier|ActivityManager.*(Start|Displayed)' "$OUT/logcat.txt" | tail -80
