@@ -3,6 +3,8 @@ package app.chesstier.assets
 /** Disk cache of downloaded assets. A file is only visible ([finalPath]) after [commit], i.e. after its hash was checked. */
 interface AssetDisk {
     fun finalPath(path: String): String?
+    /** Bytes of a committed file, or null. */
+    fun read(path: String): ByteArray?
     fun partSize(path: String): Long
     fun resetPart(path: String)
     fun appendPart(path: String, bytes: ByteArray)

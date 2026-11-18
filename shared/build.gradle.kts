@@ -89,3 +89,13 @@ kover {
         createVariant("jvmOnly") { add("jvm") }
     }
 }
+
+// Shipped-content tests read these files through File("../composeApp/..."), outside the module: declare them as inputs
+// so a text-only change to a pack invalidates the (remote) build cache instead of replaying a stale test result.
+tasks.named<Test>("jvmTest") {
+    val res = rootProject.file("composeApp/src/commonMain/composeResources")
+    inputs.dir(res.resolve("files/training")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("trainingPacks")
+    inputs.dir(res.resolve("files/coach")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("tutorLines")
+    inputs.file(res.resolve("values/tutor_lines.xml")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("tutorLinesXml")
+    inputs.file(rootProject.file("docs/specs/368-moradores.md")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("moradoresSpec")
+}

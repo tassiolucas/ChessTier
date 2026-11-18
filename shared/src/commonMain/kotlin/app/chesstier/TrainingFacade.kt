@@ -1,5 +1,6 @@
 package app.chesstier
 
+import app.chesstier.coach.director.OpeningLines
 import app.chesstier.assets.fetchIntroVideo
 import app.chesstier.assets.introVideoSourceNow
 import app.chesstier.dev.released
@@ -29,6 +30,14 @@ import app.chesstier.review.PostGameSummary
 import app.chesstier.coach.director.Intent
 import app.chesstier.coach.director.CoachFrequency
 import app.chesstier.coach.director.TeachMode
+import app.chesstier.coach.director.Hint
+import app.chesstier.coach.director.CoachLines
+import app.chesstier.coach.director.HintLadder
+import app.chesstier.coach.threat.Threat
+import app.chesstier.coach.threat.ThreatAlertLimiter
+import app.chesstier.coach.threat.ThreatFinder
+import app.chesstier.coach.director.RetryJudge
+import app.chesstier.coach.director.RetryVerdict
 import app.chesstier.coach.director.TeachingChoice
 import app.chesstier.coach.director.TeachingMoment
 import app.chesstier.coach.director.TeachingMoments
@@ -171,8 +180,21 @@ class TrainingFacade(
     val openingsArea = academyAreas.filterIsInstance<app.chesstier.academy.openings.OpeningsArea>().single()
     val middlegameArea = academyAreas.filterIsInstance<app.chesstier.academy.middlegame.MiddlegameArea>().single()
     val tacticsArea = academyAreas.filterIsInstance<app.chesstier.academy.tactics.TacticsArea>().single()
+    /**
+     * Training session (#445) from a pack JSON (schema v1, see `TrainingPackRepository`): null when the JSON is unreadable,
+     * fails the content check, or has an untrainable line. The screen waits for the design (#447).
+     */
+    fun trainingSession(
+        packJson: String, lineId: String? = null, startSlots: Map<String, app.chesstier.training.session.PileSlot> = emptyMap(),
+    ): app.chesstier.training.session.TrainingSession? {
+        val pack = app.chesstier.training.pack.TrainingPackReader.parse(packJson) ?: return null
+        if (app.chesstier.training.pack.TrainingPackCheck.problems(pack).isNotEmpty()) return null
+        return app.chesstier.training.session.TrainingSession.of(pack, lineId, startSlots)
+    }
+
     /** Spaced-repetition state of the Academia opening lines (#303). */
     val openingReviews = app.chesstier.academy.openings.ReviewBook(boardStore)
+    val themeReviews = app.chesstier.academy.openings.ReviewBook(boardStore, app.chesstier.academy.openings.ReviewBook.THEMES_KEY)
 
     /** Academy tactics progress (#304): rating, solved puzzles, Woodpecker cycles. Same store as the board choice, own key. */
     val middlegameProgress = app.chesstier.academy.middlegame.MiddlegameProgressStore(boardStore)
@@ -364,6 +386,7 @@ class TrainingFacade(
      * se for momento de ensino, segura o oponente até a resposta. false = voltar o lance.
      */
     private suspend fun gateEngineReply(gl: GameLoop, moves: List<String>): Boolean {
+        judgeRetry(moves)
         if (TeachMode.byId(_profile.value.teachMode) == TeachMode.NEVER) return true
         val ply = moves.size
         val decision = withTimeoutOrNull(decisionTimeoutMs) { decided.first { it.ply >= ply } } ?: return true
@@ -381,14 +404,45 @@ class TrainingFacade(
         gl.showSquares(moment.arrows.take(1).flatMap { listOf(it.from, it.to) }.toSet())
         gl.pauseClock() // #242: nobody is thinking while the choice is open
         val choice = try {
-            answer.await()
+            answer.await().also { if (it == TeachingChoice.RETRY) startRetry(moves) }
         } finally {
             _teaching.value = null
             _swap.value = null
+            _ladderHint.value = null
+            ladder = emptyList()
             teachingAnswer = null
         }
         if (choice == TeachingChoice.CONTINUE) gl.resumeClock() // take-back restarts it in GameLoop.undo
         return choice == TeachingChoice.CONTINUE
+    }
+
+    /** The player took back a mistake to look for a better move (#63); [prefix] = the moves before the mistake. */
+    private class Retry(val prefix: List<String>, val judge: RetryJudge, val hintsUsed: Int)
+
+    private var retry: Retry? = null
+
+    private fun startRetry(moves: List<String>) {
+        val mistake = _analyses.value.lastOrNull { it.ply == moves.size }
+        retry = mistake?.let(RetryJudge::from)?.let { Retry(moves.dropLast(1), it, _ladderHint.value?.level ?: 0) }
+    }
+
+    /** Called before each opponent reply: if this is the move after a retry, praise or explain, and record the result. */
+    private suspend fun judgeRetry(moves: List<String>) {
+        val pending = retry ?: return
+        retry = null
+        if (moves.dropLast(1) != pending.prefix) return
+        when (pending.judge.judge(moves.last())) {
+            RetryVerdict.WORSE -> say(CoachLines.notYet(pending.judge.bestSan, pending.judge.whyBetter(moves.last())))
+            RetryVerdict.BEST, RetryVerdict.GOOD -> {
+                val alone = pending.hintsUsed == 0
+                say(if (alone) CoachLines.FOUND_ALONE else CoachLines.FOUND_WITH_HINT)
+                val p = _profile.value
+                val updated = if (alone) p.copy(retriesFoundAlone = p.retriesFoundAlone + 1)
+                else p.copy(retriesFoundWithHint = p.retriesFoundWithHint + 1)
+                progress.saveProfile(updated)
+                _profile.value = updated
+            }
+        }
     }
 
     /** "Sit in my seat" challenge state; not part of the game, so it never reaches history, Chessnut or PGN. */
@@ -423,7 +477,64 @@ class TrainingFacade(
     /** Ends the challenge and answers the teaching moment: same end state as answering it directly. */
     fun leaveSwap(choice: TeachingChoice) = resolveTeaching(choice)
 
+    /** Hint ladder of the open teaching moment (#63): the rung shown now; null = none asked yet or no moment open. */
+    private val _ladderHint = MutableStateFlow<Hint?>(null)
+    val ladderHint: StateFlow<Hint?> = _ladderHint
+    private var ladder: List<Hint> = emptyList()
+
+    /**
+     * Next rung of the open teaching moment: piece, then idea, then arrow (kept on the last one).
+     * null = no moment open or no best move to hint at. Lights the rung's squares on the board.
+     */
+    suspend fun requestLadderHint(): Hint? {
+        if (_teaching.value == null) return null
+        if (ladder.isEmpty()) {
+            val a = _analyses.value.lastOrNull { it.ply == movesUci.value.size } ?: return null
+            val reason = _teaching.value?.hintReason
+            ladder = HintLadder.from(a.fenBefore, a.bestUci ?: return null, reason) ?: return null
+        }
+        val next = ladder.getOrNull((_ladderHint.value?.level ?: 0)) ?: ladder.last()
+        _ladderHint.value = next
+        loop?.showSquares(next.squares)
+        return next
+    }
+
     private val analysis = AnalysisQueue(analyst ?: platformAnalysisEngine() ?: MaterialAnalysisEngine())
+
+    /** The analysis queue seen as an engine, so threat checks share its lock and cache with the move analysis. */
+    private val threatFinder = ThreatFinder(object : AnalysisEngine {
+        override val name get() = analysis.engineName
+        override suspend fun analyse(fen: String, multiPv: Int, movetimeMs: Long) =
+            analysis.position(fen) ?: error("no analysis for $fen")
+    })
+    private val threatLimiter = ThreatAlertLimiter()
+
+    /** The opponent's current threat in the position on the board; null = none (or no answer from the engine). */
+    private suspend fun currentThreat(): Threat? {
+        val fen = runCatching { replayFen(movesUci.value) }.getOrNull() ?: return null
+        return runCatching { threatFinder.threatAfter(fen) }.getOrNull()
+    }
+
+    private fun replayFen(moves: List<String>): String =
+        ChessGame().also { g -> moves.forEach { g.applyMove(app.chesstier.chess.Move.fromUci(it) ?: error("Lance inválido: $it")) } }.fen()
+
+    /** "What is the opponent threatening?": the coach answers out loud. Null = nothing real. */
+    suspend fun askThreat(): Threat? = currentThreat().also { say(CoachLines.threatAnswer(it)) }
+
+    /** The player says where the threat is ([square] null = "nothing"); true = right. The coach confirms or corrects. */
+    suspend fun guessThreat(square: String?): Boolean {
+        val threat = currentThreat()
+        val right = threat?.target == square
+        say(if (right) CoachLines.threatGuessRight(threat) else CoachLines.threatGuessWrong(threat))
+        return right
+    }
+
+    /** Critical-moment alert after the opponent's move [ply], at most once per quiet period. */
+    private suspend fun maybeAlertThreat(ply: Int) {
+        if (movesUci.value.size != ply) return
+        val threat = currentThreat() ?: return
+        if (movesUci.value.size == ply && threatLimiter.tryAlert(ply)) say(CoachLines.threatAlert(threat))
+    }
 
     /** Análise de cada lance da partida atual, na ordem dos lances (índice = ply - 1). */
     private val _analyses = MutableStateFlow<List<MoveAnalysis>>(emptyList())
@@ -469,6 +580,17 @@ class TrainingFacade(
 
     private var puzzleSession: app.chesstier.puzzle.PuzzleSession? = null
 
+    /** The Chessnut as a way to play the puzzle (#66); only when it is really connected, else the screen does it. */
+    private val puzzleTable = app.chesstier.puzzle.PuzzleTable(board, ::puzzleMove) { puzzleSession?.fen() }
+
+    /** What the player has to do on the Chessnut for the open puzzle; null = nothing. */
+    val puzzleTableNotice: StateFlow<app.chesstier.puzzle.PuzzleTableNotice?> = puzzleTable.notice
+
+    private suspend fun attachTable(session: app.chesstier.puzzle.PuzzleSession) {
+        puzzleTable.close()
+        if (physicalReady) puzzleTable.open(session.fen())
+    }
+
     private fun currentPuzzleBank() = puzzleBankLoader?.bank ?: puzzleBank
 
     private fun puzzleRunOf(
@@ -509,6 +631,7 @@ class TrainingFacade(
         val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
         puzzleSession = session
         publishPuzzle(session)
+        attachTable(session)
         return true
     }
 
@@ -551,6 +674,7 @@ class TrainingFacade(
         val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
         puzzleSession = session
         publishPuzzle(session)
+        attachTable(session)
         return true
     }
 
@@ -567,6 +691,7 @@ class TrainingFacade(
         puzzleSession = session
         trailPuzzle = null
         publishPuzzle(session)
+        attachTable(session)
         return true
     }
 
@@ -577,6 +702,7 @@ class TrainingFacade(
         val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
         puzzleSession = session
         publishPuzzle(session)
+        attachTable(session)
         return true
     }
 
@@ -619,11 +745,23 @@ class TrainingFacade(
         return hint
     }
 
+    /** Same as [puzzleHint], and also lights the hinted squares on the Chessnut when it is the one in use. */
+    suspend fun puzzleHintOnTable(): app.chesstier.puzzle.PuzzleHint? {
+        val hint = puzzleHint() ?: return null
+        when (hint) {
+            is app.chesstier.puzzle.PuzzleHint.FromSquare -> puzzleTable.showHint(setOf(hint.square))
+            is app.chesstier.puzzle.PuzzleHint.FullMove -> puzzleTable.showHint(setOf(hint.move.from, hint.move.to))
+            is app.chesstier.puzzle.PuzzleHint.Theme -> Unit
+        }
+        return hint
+    }
+
     /** Leaves the puzzle; one not yet solved counts as failed (rating down, back in the review queue). */
     suspend fun endPuzzle() {
         val session = puzzleSession ?: return
         puzzleSession = null
         trailPuzzle = null
+        puzzleTable.close()
         _puzzleRun.value = null
         if (!session.isSolved) recordPuzzleResult(session, solved = false)
     }
@@ -785,7 +923,7 @@ class TrainingFacade(
         runCatching {
             val total = progress.recordConceptUse(hit.concept.id)
             val firstTime = total <= 1
-            if (!ConceptCatalog.isRoutine(hit.concept) || badgeThrottle.allow(insight.ply, firstTime)) {
+            if (badgeThrottle.allow(insight.ply, firstTime)) {
                 (badges as MutableSharedFlow).emit(BadgeEvent(hit.concept.id, insight.to, firstTime = firstTime, ply = insight.ply))
             }
         }.onFailure { logError("Falha ao registrar o selo", it) }
@@ -839,6 +977,7 @@ class TrainingFacade(
     /** Descarta análises em andamento e as dos lances depois de [keepPlies] (takeback, nova partida). */
     private fun resetAnalyses(keepPlies: Int = 0) {
         analysis.invalidate()
+        if (keepPlies == 0) threatLimiter.reset()
         decided.value = Decision(keepPlies, null, null)
         lastSpokenPly = minOf(lastSpokenPly, keepPlies)
         _analyses.value = _analyses.value.filter { it.ply <= keepPlies }
@@ -899,6 +1038,7 @@ class TrainingFacade(
         awardBadge(insight)
         if (insight.isPlayer) recordGamePuzzle(result)
         direct(insight, analysed = true)
+        if (!insight.isPlayer) maybeAlertThreat(insight.ply)
     }
 
     /** Motor sem resposta: os detectores de conceito não dependem dele, então o lance ainda vira insight para o diretor. */
@@ -1107,21 +1247,27 @@ class TrainingFacade(
     }
 
     /** Applies [rule] to the Elo held inside the tutor's band, saves it and raises [eloChange] when it went up. */
-    private suspend fun applyElo(rule: (Int) -> Int) {
+    private suspend fun applyElo(celebrate: Boolean = true, rule: (Int) -> Int): app.chesstier.journey.EloChange? {
         val journey = _journey.value
         val profile = progress.getProfile()
         val before = app.chesstier.journey.EloRules.clamp(profile.estimatedRating, journey)
         val after = app.chesstier.journey.EloRules.clamp(rule(before), journey)
-        if (after == profile.estimatedRating && before == after) return
+        if (after == profile.estimatedRating && before == after) return null
         progress.saveProfile(profile.copy(estimatedRating = after))
         _profile.value = progress.getProfile()
-        if (after > before) _eloChange.value = app.chesstier.journey.EloChange(before, after, after >= app.chesstier.journey.EloRules.ceiling(journey))
+        if (after <= before) return null
+        val change = app.chesstier.journey.EloChange(before, after, after >= app.chesstier.journey.EloRules.ceiling(journey))
+        if (celebrate) _eloChange.value = change
+        return change
     }
 
-    /** Academy training finished (opening line to the end): +Elo, never a loss. */
-    suspend fun awardAcademyTraining() {
-        if (_devMode.value) return
-        applyElo { app.chesstier.journey.EloRules.afterAcademy(it, _journey.value) }
+    /**
+     * Academy training finished (opening line to the end): +Elo, never a loss. Returns the rise so the training screen
+     * celebrates it inline (no global overlay); null in Dev Mode or when the tank is already full.
+     */
+    suspend fun awardAcademyTraining(): app.chesstier.journey.EloChange? {
+        if (_devMode.value) return null
+        return applyElo(celebrate = false) { app.chesstier.journey.EloRules.afterAcademy(it, _journey.value) }
     }
 
     fun dismissBadgeEarned() {
@@ -1543,20 +1689,42 @@ class TrainingFacade(
         _lessonPositions.value = progress.getLessonPositions()
         _puzzleTraining.value = progress.getPuzzleTraining()
         puzzleBankLoader?.start()
+        // Players from before #438 already know their coach: no introduction for them.
+        if (p.gamesPlayed > 0 && !progress.tutorGreeted(p.coachId)) progress.markTutorGreeted(p.coachId)
         // Com partida salva para retomar, a fala de abertura é a de retomada; a saudação brigaria com ela.
         if (!hasGameToResume()) {
-            say(
-                if (p.gamesPlayed == 0) {
-                    "Prazer em te conhecer. Faça qualquer lance e eu vou ensinando no caminho."
-                } else {
-                    "Bom te ver de volta. Pronto para mais uma?"
-                },
-                aloud = false, // #265: the greeting is text only
-            )
+            if (progress.tutorGreeted(p.coachId)) {
+                say("Bom te ver de volta. Pronto para mais uma?", aloud = false) // #265: the greeting is text only
+            } else {
+                introduceCoach(p.coachId)
+                introducedThisOpen = true
+            }
         }
         if (board.connectsOnInitialize) {
             board.connect()
         }
+    }
+
+    private var introducedThisOpen = false
+
+    /** #438: the one-time "Prazer em te conhecer" of this tutor, persisted. */
+    private suspend fun introduceCoach(tutorId: String) {
+        say("Prazer em te conhecer. Faça qualquer lance e eu vou ensinando no caminho.", aloud = false)
+        progress.markTutorGreeted(tutorId)
+    }
+
+    /** #438: at the start of a game, the introduction (first game with this tutor) or a drawn line, never the previous one. */
+    private suspend fun openGame() {
+        val tutorId = _profile.value.coachId
+        when {
+            !progress.tutorGreeted(tutorId) -> introduceCoach(tutorId)
+            introducedThisOpen -> {} // the introduction on screen already opened this game
+            else -> OpeningLines.pick(tutorId, progress.lastOpeningLine(tutorId), random)?.let {
+                say(it, aloud = false)
+                progress.saveLastOpeningLine(tutorId, it)
+            }
+        }
+        introducedThisOpen = false
     }
 
     private suspend fun hasGameToResume(): Boolean =
@@ -1644,6 +1812,7 @@ class TrainingFacade(
 
     /** [opponentId] is the journey opponent (Roster id) of this game; null or an unknown id means a free game. */
     suspend fun startGame(userColor: PlayerColor, opponentId: String? = null) = boardSwitch.withLock {
+        puzzleTable.close()
         val raw = board.lastPlacement.value
         val trailFen = trailMatch?.second?.startFen() ?: freeMatch?.startFen
         // The resident belongs to the marked match only: an unmarked game after one must not keep their card (#368).
@@ -1724,6 +1893,7 @@ class TrainingFacade(
             gl.start()
             _orientation.value = gl.orientation
         }
+        openGame()
     }
 
     suspend fun simulateUci(uci: String) {

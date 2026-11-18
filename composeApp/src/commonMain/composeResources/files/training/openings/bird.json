@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "id": "bird",
+  "title": "Abertura Bird",
+  "phase": "opening",
+  "eloMin": 1000,
+  "eloMax": 1799,
+  "side": "white",
+  "eco": "A03",
+  "intro": {
+    "why": "O peão de f4 controla e5 e prepara um ataque no flanco do rei, mas deixa o rei branco um pouco exposto na diagonal h4–e1.",
+    "plan": "Jogar Cf3, e3 e Be2, controlar e5 e atacar o flanco do rei com Ce5 e g4."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Abertura Bird",
+      "moves": [
+        {
+          "san": "f4",
+          "why": "O peão controla e5 e prepara um ataque no flanco do rei, ao custo de enfraquecer a diagonal do rei branco.",
+          "plan": "Controlar e5 e montar uma estrutura flexível, com Cf3, e3 e o bispo em e2.",
+          "tags": [
+            "controle de e5",
+            "flanco do rei"
+          ],
+          "reply": "As Pretas costumam ocupar o centro com d5."
+        },
+        {
+          "san": "d5"
+        },
+        {
+          "san": "Nf3",
+          "why": "O cavalo desenvolve, reforça o controle de e5 e protege o rei na diagonal h4–e1.",
+          "plan": "Desenvolver as peças e preparar o roque curto.",
+          "tags": [
+            "desenvolvimento",
+            "segurança do rei"
+          ],
+          "reply": "As Pretas desenvolvem o cavalo com Cf6."
+        },
+        {
+          "san": "Nf6"
+        },
+        {
+          "san": "e3",
+          "why": "O peão sustenta f4 e abre a diagonal do bispo de f1.",
+          "plan": "Desenvolver o bispo, roquear e depois levar o cavalo a e5.",
+          "tags": [
+            "estrutura",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam fianquetar o bispo, jogando g6."
+        }
+      ]
+    },
+    {
+      "id": "tipica",
+      "name": "Desenvolvimento típico",
+      "moves": [
+        {
+          "san": "f4",
+          "why": "O peão controla e5 e prepara um ataque no flanco do rei, ao custo de enfraquecer a diagonal do rei branco.",
+          "plan": "Controlar e5 e montar uma estrutura flexível, com Cf3, e3 e o bispo em e2.",
+          "tags": [
+            "controle de e5",
+            "flanco do rei"
+          ],
+          "reply": "As Pretas costumam ocupar o centro com d5."
+        },
+        {
+          "san": "d5"
+        },
+        {
+          "san": "Nf3",
+          "why": "O cavalo desenvolve, reforça o controle de e5 e protege o rei na diagonal h4–e1.",
+          "plan": "Desenvolver as peças e preparar o roque curto.",
+          "tags": [
+            "desenvolvimento",
+            "segurança do rei"
+          ],
+          "reply": "As Pretas desenvolvem o cavalo com Cf6."
+        },
+        {
+          "san": "Nf6"
+        },
+        {
+          "san": "e3",
+          "why": "O peão sustenta f4 e abre a diagonal do bispo de f1.",
+          "plan": "Desenvolver o bispo, roquear e depois levar o cavalo a e5.",
+          "tags": [
+            "estrutura",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam fianquetar o bispo, jogando g6."
+        },
+        {
+          "san": "g6"
+        },
+        {
+          "san": "Be2",
+          "why": "O bispo sai para uma casa segura, prepara o roque curto e protege o rei.",
+          "plan": "Roquear e depois completar o desenvolvimento com d3 ou b3.",
+          "tags": [
+            "desenvolvimento",
+            "roque"
+          ],
+          "reply": "As Pretas completam o fianqueto com Bg7."
+        },
+        {
+          "san": "Bg7"
+        },
+        {
+          "san": "O-O",
+          "why": "O roque põe o rei a salvo e leva a torre para a coluna f, onde o peão de f4 pode avançar.",
+          "plan": "Terminar o desenvolvimento e atacar o flanco do rei com Ce5 e g4.",
+          "tags": [
+            "roque",
+            "ataque ao rei"
+          ],
+          "reply": "As Pretas também roqueiam, e a posição fica equilibrada."
+        },
+        {
+          "san": "O-O"
+        }
+      ]
+    }
+  ]
+}

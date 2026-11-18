@@ -1,5 +1,7 @@
 package app.chesstier.ui.academy.endgames
 
+import app.chesstier.academy.TutorBands
+import app.chesstier.academy.eloSpanText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -75,7 +77,7 @@ private fun judgementText(j: EndgameJudgement.Worsened): StringResource? = when 
 
 /** One lesson: the theory, the start position and the game against the engine, with the tablebase judging each move. */
 @Composable
-fun EndgameLessonScreen(lesson: EndgameLesson, env: EndgamesEnvironment, onCompleted: () -> Unit) {
+fun EndgameLessonScreen(lesson: EndgameLesson, env: EndgamesEnvironment, onCompleted: () -> Unit, onTrain: (() -> Unit)? = null) {
     val colors = ChessTier.colors
     val scope = rememberCoroutineScope()
     val session = remember(lesson.id) { EndgameSession(lesson.fen, lesson.goal, EndgameJudge(env.oracle)) }
@@ -105,7 +107,7 @@ fun EndgameLessonScreen(lesson: EndgameLesson, env: EndgamesEnvironment, onCompl
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(lessonTitle.getValue(lesson.id)), style = ChessTier.type.characterName.copy(color = colors.ink, fontSize = 30.sp, lineHeight = 34.sp))
         val goal = if (lesson.goal == EndgameGoal.WIN) Res.string.academy_endgames_goal_win else Res.string.academy_endgames_goal_draw
-        Text("${lesson.level.name} · ${stringResource(goal)}", style = ChessTier.type.plate.copy(color = colors.support))
+        Text("${eloSpanText(TutorBands.eloSpan(lesson.level.number..lesson.level.number))} · ${stringResource(goal)}", style = ChessTier.type.plate.copy(color = colors.support))
         Box(Modifier.fillMaxWidth()) {
             ChessBoardView(
                 placement = if (cursor.isLive) session.game.placement else session.placementAt(cursor.shownPly),
@@ -149,6 +151,7 @@ fun EndgameLessonScreen(lesson: EndgameLesson, env: EndgamesEnvironment, onCompl
                 contentAlignment = Alignment.Center,
             ) { Text(stringResource(Res.string.academy_endgames_restart), style = ChessTier.type.action.copy(color = colors.background)) }
         }
+        onTrain?.let { app.chesstier.academy.training.TrainThemeButton(endgame = true, onClick = it, Modifier.fillMaxWidth()) }
     }
 }
 

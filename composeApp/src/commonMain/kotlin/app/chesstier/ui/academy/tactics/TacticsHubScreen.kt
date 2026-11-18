@@ -26,7 +26,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.academy.tactics.TacticsCatalog
 import app.chesstier.academy.tactics.TacticsGroup
-import app.chesstier.academy.tactics.TacticsLevel
+import app.chesstier.academy.TutorBands
+import app.chesstier.academy.eloSpanText
+import app.chesstier.academy.tutorBandLabel
 import app.chesstier.academy.tactics.TacticsTheme
 import app.chesstier.resources.*
 import app.chesstier.ui.ChessTier
@@ -39,14 +41,6 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun tacticsThemeText(key: String, part: String): String =
     Res.allStringResources["academy_tactics_theme_${key}_$part"]?.let { stringResource(it) } ?: key
-
-@Composable
-fun tacticsLevelName(level: Int): String = when (level) {
-    1 -> stringResource(Res.string.academy_tactics_level_1)
-    2 -> stringResource(Res.string.academy_tactics_level_2)
-    3 -> stringResource(Res.string.academy_tactics_level_3)
-    else -> stringResource(Res.string.academy_tactics_level_4)
-}
 
 /** Short counter for a theme card ("3 resolvidos"); null while nothing is solved so the card keeps its layout. */
 @Composable
@@ -74,7 +68,7 @@ fun TacticsHubContent(
     onCycle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val level = TacticsLevel.of(rating)
+    val band = TutorBands.forElo(rating)
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(stringResource(Res.string.academy_tactics_topbar), style = ChessTier.type.plate.copy(color = ChessTier.colors.support))
         TacticsHubTitle()
@@ -85,7 +79,7 @@ fun TacticsHubContent(
                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(rating.toString(), style = ChessTier.type.speech.copy(fontSize = 34.sp, color = ChessTier.colors.ink))
                         Text(
-                            stringResource(Res.string.academy_tactics_level_one, level) + " " + tacticsLevelName(level),
+                            tutorBandLabel(band),
                             style = ChessTier.type.action.copy(fontSize = 12.sp, color = ChessTier.colors.ink),
                             modifier = Modifier.padding(bottom = 6.dp),
                         )
@@ -156,8 +150,7 @@ private fun ThemeCard(theme: TacticsTheme, solved: Int, onClick: () -> Unit, mod
             Text(tacticsThemeText(theme.key, "name"), style = ChessTier.type.action.copy(color = ChessTier.colors.ink, fontSize = 15.sp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    if (theme.levels.first == theme.levels.last) stringResource(Res.string.academy_tactics_level_one, theme.levels.first)
-                    else stringResource(Res.string.academy_tactics_level_range, theme.levels.first, theme.levels.last),
+                    eloSpanText(TutorBands.eloSpan(theme.levels)),
                     style = ChessTier.type.plate.copy(color = ChessTier.colors.ink, fontSize = 11.sp),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {

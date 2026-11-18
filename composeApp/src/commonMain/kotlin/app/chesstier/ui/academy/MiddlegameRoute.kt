@@ -12,6 +12,13 @@ import app.chesstier.academy.middlegame.MiddlegameProgressStore
 import app.chesstier.academy.middlegame.MiddlegameScreen
 import app.chesstier.academy.middlegame.MiddlegameLessonScreen
 import app.chesstier.academy.middlegame.MiddlegameTexts
+import app.chesstier.academy.training.LocalThemeTraining
+import app.chesstier.academy.training.TrainingRoute
+import app.chesstier.academy.training.TrainingSubject
+import app.chesstier.academy.training.rememberHasTrainingPack
+import app.chesstier.training.session.TrainingHeading
+import app.chesstier.training.session.TrainingThemes
+import app.chesstier.training.session.TrainingTrack
 import app.chesstier.resources.Res
 import app.chesstier.resources.academy_resume_middlegame
 import app.chesstier.ui.FullScreenFrame
@@ -35,9 +42,21 @@ fun MiddlegameRoute(itemId: String?, onBack: () -> Unit) {
     val lesson = MiddlegameCatalog.lessons.firstOrNull { it.id == lessonId }
     val lessonTitle = lesson?.let { MiddlegameTexts.of(it.id) }?.let { stringResource(it.title) }.orEmpty()
     RecordResume(LocalMiddlegameResume.current, lesson?.id, lessonTitle, stringResource(Res.string.academy_resume_middlegame))
+    val env = LocalThemeTraining.current
+    val packId = lesson?.let { TrainingThemes.packFor(TrainingTrack.MIDDLEGAME, it.id) }
+    val canTrain = env != null && packId != null && rememberHasTrainingPack("middlegame", packId)
+    var training by remember(lessonId) { mutableStateOf(false) }
+    if (training && lesson != null && packId != null && env != null) {
+        val subject = TrainingSubject(packId, null, null, null, TrainingHeading.levels(lesson.section.levelFrom, lesson.section.levelTo))
+        TrainingRoute("middlegame", subject, env.reviews, onBack = { training = false }, onFinished = env.onFinished)
+        return
+    }
     FullScreenFrame(onBack = { if (lesson != null) lessonId = null else onBack() }) {
         if (lesson != null) {
-            MiddlegameLessonScreen(lesson, onFinished = { progress.markDone(lesson.id); refresh++; lessonId = null })
+            MiddlegameLessonScreen(
+                lesson, onFinished = { progress.markDone(lesson.id); refresh++; lessonId = null },
+                onTrain = { training = true }.takeIf { canTrain },
+            )
         } else {
             refresh.let { }
             MiddlegameScreen(progress, onOpenSection = { section ->

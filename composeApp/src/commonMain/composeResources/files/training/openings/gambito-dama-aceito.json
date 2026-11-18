@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "gambito-dama-aceito",
+  "title": "Gambito da Dama Aceito",
+  "phase": "opening",
+  "eloMin": 1000,
+  "eloMax": 1799,
+  "side": "black",
+  "eco": "D26",
+  "intro": {
+    "why": "Você aceita o peão sem tentar mantê-lo: o objetivo é atacar o centro com c5 e e6 e igualar o jogo, devolvendo o material no momento certo.",
+    "plan": "Devolver o peão na hora certa, jogar c5, a6 e b5, roquear e desenvolver as peças menores."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Gambito da Dama Aceito",
+      "moves": [
+        {
+          "san": "d4"
+        },
+        {
+          "san": "d5",
+          "why": "O peão ocupa o centro, responde ao lance das Brancas e abre a diagonal do bispo de c8 e da dama.",
+          "plan": "Igualar o centro das Brancas e depois desafiar c4.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas atacam o centro com c4, oferecendo o gambito."
+        },
+        {
+          "san": "c4"
+        },
+        {
+          "san": "dxc4",
+          "why": "O peão aceita o gambito e captura em c4, sem a pretensão de segurar o peão por muito tempo.",
+          "plan": "Atacar o centro com e6 e c5 e devolver o peão no momento certo.",
+          "tags": [
+            "gambito",
+            "captura"
+          ],
+          "reply": "As Brancas desenvolvem o cavalo com Cf3 e se preparam para recuperar o peão."
+        },
+        {
+          "san": "Nf3"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo desenvolve com tempo e controla e4 e d5, ajudando a atacar o centro.",
+          "plan": "Desenvolver rápido e preparar e6 e c5.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "As Brancas jogam e3 para recuperar o peão de c4 com o bispo."
+        },
+        {
+          "san": "e3"
+        },
+        {
+          "san": "e6",
+          "why": "O peão abre a diagonal do bispo de f8, prepara o roque e sustenta o centro.",
+          "plan": "Terminar o desenvolvimento e atacar o centro com c5.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "As Brancas recuperam o peão com Bxc4."
+        },
+        {
+          "san": "Bxc4"
+        },
+        {
+          "san": "c5",
+          "why": "O peão ataca o centro branco por d4 e tira das Brancas a vantagem de espaço.",
+          "plan": "Jogar a6 e b5 para expulsar o bispo, roquear e trocar peões em d4.",
+          "tags": [
+            "centro",
+            "contra-ataque"
+          ],
+          "reply": "As Brancas costumam roquear ou capturar em c5 com dxc5."
+        }
+      ]
+    }
+  ]
+}

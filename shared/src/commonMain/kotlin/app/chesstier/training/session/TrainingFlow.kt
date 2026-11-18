@@ -1,0 +1,202 @@
+package app.chesstier.training.session
+
+import app.chesstier.chess.ChessGame
+import app.chesstier.chess.Move
+import app.chesstier.training.pack.PackPhase
+import app.chesstier.training.pack.TrainingCard
+import app.chesstier.training.pack.TrainingCards
+import app.chesstier.training.pack.TrainingPack
+
+/** Arrow on the training board: the line's move is [RIGHT] (green), the move the student played is [WRONG] (red). */
+enum class TrainingArrowKind { RIGHT, WRONG }
+data class TrainingArrow(val from: String, val to: String, val kind: TrainingArrowKind)
+
+/** Run phases as the student sees them: GUIDED = "Guiado", ALONE = "Sozinho" (the first run alone and the repeat). */
+enum class RunPhase { GUIDED, ALONE }
+
+/** Back of a card: the move, why, plan and the answer, shown after a miss or a request for help. */
+data class CardBack(val fen: String, val moveNumber: Int, val white: Boolean, val why: MoveWhy, val arrow: Pair<String, String>)
+
+/** What the training screen shows now. The screen only draws it; every decision lives in [TrainingFlow]. */
+sealed interface TrainingView {
+    data class Intro(
+        val fen: String, val why: String, val plan: String?, val tags: List<String>, val moves: Int, val minutes: Int,
+    ) : TrainingView
+
+    /** A move of the line, guided or alone. [mistake] is set after a wrong move; [why] after help or while guided. */
+    data class Run(
+        val phase: RunPhase, val step: Int, val total: Int, val fen: String,
+        val arrows: List<TrainingArrow>, val why: MoveWhy?, val mistake: MoveDifference?,
+    ) : TrainingView
+
+    /** A position that caught the student before ("Os difíceis"). [hint] is the concept tag once "Ver dica" was tapped. */
+    data class Hardest(
+        val position: Int, val total: Int, val fen: String, val hint: String?,
+        val arrows: List<TrainingArrow>, val why: MoveWhy?, val mistake: MoveDifference?,
+    ) : TrainingView
+
+    /** A card of the pile; [back] is set once it was missed or help was asked. */
+    data class Card(
+        val counts: Map<PileSlot, Int>, val moveNumber: Int, val white: Boolean, val fen: String, val back: CardBack?,
+    ) : TrainingView
+
+    /** End. [cards] are the cards that went into the pile this session; [hardOnes] the moves that caught the student. */
+    data class Done(val moves: Int, val cards: Int, val hardOnes: Int, val errors: Int) : TrainingView
+}
+
+/**
+ * Presenter of the training screen (#456): turns the plain mutable [TrainingSession] into [TrainingView]s and keeps the
+ * little UI state the engine does not own (the mistake on the table, a revealed move, the card back, the hint).
+ * Call [view] after every action; the screen reads it again with its own tick counter.
+ */
+class TrainingFlow(private val pack: TrainingPack, private val session: TrainingSession) {
+    private var mistake: TrainingAnswer.Wrong? = null
+    private var revealed = false
+    private var hintShown = false
+    private var cardBack: CardBack? = null
+    private val cardsByFen: Map<String, TrainingCard> =
+        TrainingCards.of(pack).groupBy { it.fen }.mapValues { it.value.first() }
+
+    val stage: TrainingStage get() = session.stage
+    val phase: PackPhase get() = pack.phase
+    val title: String get() = pack.title
+    /** Line under the title when the caller has none of its own (themes): the pack's first plan sentence. */
+    val subtitle: String get() = TrainingHeading.subtitle(pack)
+    val fen: String get() = session.fen
+    /** True when the board takes a move now (not on the intro, a card back or the end). */
+    val acceptsMoves: Boolean
+        get() = session.stage != TrainingStage.INTRO && session.stage != TrainingStage.DONE && cardBack == null
+
+    /** The student plays the side the pack teaches. */
+    val studentWhite: Boolean get() = pack.side == app.chesstier.training.pack.PackSide.WHITE
+
+    fun canPick(square: String): Boolean {
+        if (!acceptsMoves) return false
+        val game = ChessGame.fromFen(session.fen)
+        return game.pieceAt(square)?.isUpperCase() == (game.sideToMove == 'w')
+    }
+
+    fun targets(from: String): Set<String> =
+        if (acceptsMoves) ChessGame.fromFen(session.fen).legalMoves().filter { it.from == from }.map { it.to }.toSet() else emptySet()
+
+    fun start() = session.acknowledgeIntro().also { clear() }
+
+    /** The student moved [from]→[to]. Returns the engine's answer so the screen can react (haptics, sound). */
+    fun play(from: String, to: String, promotion: Char? = null): TrainingAnswer {
+        if (!acceptsMoves) return TrainingAnswer.NotNow
+        val before = session.fen
+        val onCard = session.stage == TrainingStage.PILE
+        val expected = session.lineMove
+        return session.play(Move(from, to, promotion)).also { answer ->
+            when (answer) {
+                is TrainingAnswer.Right -> clear()
+                is TrainingAnswer.Wrong -> {
+                    mistake = answer
+                    if (onCard && expected != null) cardBack = backOf(before, expected.from to expected.to)
+                }
+                else -> Unit
+            }
+        }
+    }
+
+    /** "Pedir ajuda" (or "Ver o lance" after a mistake): shows the line's move and why; on a card, turns it over. */
+    fun askForHelp() {
+        val before = session.fen
+        val onCard = session.stage == TrainingStage.PILE
+        val expected = session.lineMove
+        session.askForHelp()
+        mistake = null
+        if (onCard && expected != null) cardBack = backOf(before, expected.from to expected.to) else revealed = true
+    }
+
+    /** "Jogar de novo": clears the mistake so the student tries the same position again. */
+    fun tryAgain() { mistake = null; revealed = false }
+
+    /** "Ver dica" on a hard position. */
+    fun showHint() { hintShown = true }
+
+    /** "Entendi, guarda no monte": the card goes back to the pile and the next one comes. */
+    fun cardUnderstood() { cardBack = null; mistake = null; revealed = false }
+
+    /** True exactly once at the end: credit the Elo and the review on that single true. */
+    fun claimCompletion(): Boolean = session.claimCompletion()
+
+    val unaidedErrors: Int get() = session.unaidedErrors
+    val cardsInPlay: Int get() = session.cardsInPlay
+
+    fun view(): TrainingView = when (session.stage) {
+        TrainingStage.INTRO -> intro()
+        TrainingStage.GUIDED -> run(RunPhase.GUIDED)
+        TrainingStage.ALONE, TrainingStage.REPEAT -> run(RunPhase.ALONE)
+        TrainingStage.HARDEST -> hardest()
+        TrainingStage.PILE -> TrainingView.Card(
+            session.pileCounts, moveNumberOf(session.fen), whiteToMove(session.fen), session.fen, cardBack,
+        )
+        TrainingStage.DONE -> TrainingView.Done(session.progress.total.coerceAtLeast(totalMoves()), session.cardsInPlay, session.hardSans.size, session.unaidedErrors)
+    }
+
+    private fun totalMoves() = pack.lines.first().moves.count { it.why != null }
+
+    private fun intro(): TrainingView.Intro {
+        val moves = totalMoves()
+        val tags = pack.lines.first().moves.flatMap { it.tags }.distinct().take(INTRO_TAGS)
+        return TrainingView.Intro(session.fen, session.intro.why, session.intro.plan, tags, moves, minutes = (moves / 2).coerceAtLeast(1))
+    }
+
+    private fun run(phase: RunPhase): TrainingView.Run {
+        val p = session.progress
+        val shown = mistake != null || revealed || phase == RunPhase.GUIDED
+        return TrainingView.Run(
+            phase, step = (p.done + 1).coerceAtMost(p.total), total = p.total, fen = session.fen,
+            arrows = arrows(shown), why = session.currentWhy.takeIf { shown }, mistake = mistake?.difference,
+        )
+    }
+
+    private fun hardest(): TrainingView.Hardest {
+        val p = session.progress
+        val shown = mistake != null || revealed
+        val hint = cardsByFen[session.fen]?.tags?.firstOrNull().takeIf { hintShown }
+        return TrainingView.Hardest(
+            position = (p.done + 1).coerceAtMost(p.total), total = p.total, fen = session.fen, hint = hint,
+            arrows = arrows(shown), why = session.currentWhy.takeIf { shown }, mistake = mistake?.difference,
+        )
+    }
+
+    private fun arrows(showLine: Boolean): List<TrainingArrow> {
+        val wrong = mistake
+        return when {
+            wrong != null -> listOf(
+                TrainingArrow(wrong.playedArrow.first, wrong.playedArrow.second, TrainingArrowKind.WRONG),
+                TrainingArrow(wrong.expectedArrow.first, wrong.expectedArrow.second, TrainingArrowKind.RIGHT),
+            )
+            showLine -> session.lineMove?.let { listOf(TrainingArrow(it.from, it.to, TrainingArrowKind.RIGHT)) }.orEmpty()
+            else -> emptyList()
+        }
+    }
+
+    private fun backOf(fen: String, arrow: Pair<String, String>): CardBack {
+        val card = cardsByFen[fen]
+        val why = card?.let { MoveWhy(it.answerSan, it.why, it.plan, it.tags, it.reply) }
+            ?: mistake?.difference?.let { MoveWhy(it.expectedSan, it.lineWhy, it.plan, emptyList(), null) }
+            ?: MoveWhy("", "", null, emptyList(), null)
+        return CardBack(fen, moveNumberOf(fen), whiteToMove(fen), why, arrow)
+    }
+
+    private fun clear() { mistake = null; revealed = false; hintShown = false; cardBack = null }
+
+    private fun whiteToMove(fen: String) = ChessGame.fromFen(fen).sideToMove == 'w'
+    private fun moveNumberOf(fen: String) = fen.split(' ').getOrNull(5)?.toIntOrNull() ?: 1
+
+    private companion object { const val INTRO_TAGS = 2 }
+}
+
+/** The Elo bar of the end screen: how much of the 100-point band the Elo had ([before]) and how much the gain filled ([gain]). */
+data class EloBar(val before: Float, val gain: Float) {
+    companion object {
+        private const val BAND = 100f
+        fun of(eloBefore: Int, eloAfter: Int): EloBar {
+            val start = (eloBefore % BAND.toInt()) / BAND
+            return EloBar(start, ((eloAfter - eloBefore) / BAND).coerceIn(0f, 1f - start))
+        }
+    }
+}

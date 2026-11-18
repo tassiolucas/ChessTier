@@ -1,6 +1,8 @@
 package app.chesstier.academy
 
 import app.chesstier.data.InMemoryKeyValueStore
+import app.chesstier.journey.FloorProgress
+import app.chesstier.journey.JourneyProgress
 import app.chesstier.navigation.Destination
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -17,18 +19,26 @@ class AcademyHomeTest {
 
     private val italian = AcademyResume("openings", "italian", "Italiana · Treinar a linha", "Aberturas · lance 4 de 9")
 
-    @Test fun recommendedLevelFollowsRatingBands() {
-        val expected = listOf(
-            0 to AcademyLevel.N1, 999 to AcademyLevel.N1, 1000 to AcademyLevel.N2, 1499 to AcademyLevel.N2,
-            1500 to AcademyLevel.N3, 2000 to AcademyLevel.N3, 2001 to AcademyLevel.N4,
-        )
-        for ((rating, level) in expected) assertEquals(level, AcademyLevel.forRating(rating), "rating $rating")
+    @Test fun homeHasTheFourCardsInOrderWithTheRecommendedLevel() {
+        val home = AcademyCatalog().home(1200, AcademyStore(InMemoryKeyValueStore()), journeyAtFloor(5))
+        assertEquals(listOf("openings", "middlegame", "tactics", "endgames"), home.cards.map { it.id.key })
+        assertTrue(home.cards.all { it.recommended.floor == 5 })
     }
 
-    @Test fun homeHasTheFourCardsInOrderWithTheRecommendedLevel() {
-        val home = AcademyCatalog().home(1200, AcademyStore(InMemoryKeyValueStore()))
-        assertEquals(listOf("openings", "middlegame", "tactics", "endgames"), home.cards.map { it.id.key })
-        assertTrue(home.cards.all { it.recommended == AcademyLevel.N2 })
+    private fun journeyAtFloor(n: Int) = JourneyProgress(List(12) { i -> if (i < n - 1) FloorProgress.Won else if (i == n - 1) FloorProgress.Unlocked else FloorProgress.Locked })
+
+    @Test fun newPlayerGetsSarahsBandEvenWithAnOldStoredRating() {
+        // 1200 was the old rating estimate; in the Elo system (#367) a new player is on floor 1 (0-400).
+        listOf(0, 1200).forEach { stored ->
+            val band = AcademyCatalog().home(stored, AcademyStore(InMemoryKeyValueStore())).cards.map { it.recommended }.distinct().single()
+            assertEquals(TutorBand(1, 0, 400), band)
+        }
+    }
+
+    @Test fun recommendedNeverPassesTheCurrentFloor() {
+        // Elo exactly at the floor ceiling (tank full, challenge pending) still recommends that floor's tutor.
+        val band = AcademyCatalog().home(400, AcademyStore(InMemoryKeyValueStore()), journeyAtFloor(1)).cards.first().recommended
+        assertEquals(1, band.floor)
     }
 
     @Test fun registeredAreaShowsItsProgressAndOthersAreComingSoon() {

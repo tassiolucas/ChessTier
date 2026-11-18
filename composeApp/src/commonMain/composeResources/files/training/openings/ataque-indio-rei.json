@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "id": "ataque-indio-rei",
+  "title": "Ataque Índio do Rei",
+  "phase": "opening",
+  "eloMin": 1000,
+  "eloMax": 1399,
+  "side": "white",
+  "eco": "A07",
+  "intro": {
+    "why": "Você monta quase sempre o mesmo esquema, com fianqueto, d3, Cbd2 e e4, e gasta pouco tempo com teoria. O bispo em g2 vigia a longa diagonal e o rei fica bem protegido.",
+    "plan": "Montar g3, Bg2, roque curto, d3, Cbd2 e e4, e depois atacar o flanco do rei."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Ataque Índio do Rei",
+      "moves": [
+        {
+          "san": "Nf3",
+          "why": "O cavalo sai para uma boa casa, controla e5 e d4 e deixa o jogo flexível, sem comprometer o centro.",
+          "plan": "Desenvolver o cavalo e esperar o lance das Pretas antes de definir o centro.",
+          "tags": [
+            "desenvolvimento",
+            "flexibilidade"
+          ],
+          "reply": "As Pretas costumam ocupar o centro com d5."
+        },
+        {
+          "san": "d5"
+        },
+        {
+          "san": "g3",
+          "why": "O peão abre a diagonal do bispo de f1, que vai para g2 e pressiona o centro.",
+          "plan": "Preparar o fianqueto e o roque curto.",
+          "tags": [
+            "fianqueto",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas desenvolvem o cavalo com Cf6."
+        },
+        {
+          "san": "Nf6"
+        },
+        {
+          "san": "Bg2",
+          "why": "O bispo ocupa a longa diagonal, mira o centro e a ala da dama e deixa o rei pronto para o roque.",
+          "plan": "Roquear e montar o centro com d3 e e4.",
+          "tags": [
+            "fianqueto",
+            "roque"
+          ],
+          "reply": "As Pretas costumam seguir com c6 e se preparar para roquear."
+        }
+      ]
+    },
+    {
+      "id": "tipica",
+      "name": "Desenvolvimento típico",
+      "moves": [
+        {
+          "san": "Nf3",
+          "why": "O cavalo sai para uma boa casa, controla e5 e d4 e deixa o jogo flexível, sem comprometer o centro.",
+          "plan": "Desenvolver o cavalo e esperar o lance das Pretas antes de definir o centro.",
+          "tags": [
+            "desenvolvimento",
+            "flexibilidade"
+          ],
+          "reply": "As Pretas costumam ocupar o centro com d5."
+        },
+        {
+          "san": "d5"
+        },
+        {
+          "san": "g3",
+          "why": "O peão abre a diagonal do bispo de f1, que vai para g2 e pressiona o centro.",
+          "plan": "Preparar o fianqueto e o roque curto.",
+          "tags": [
+            "fianqueto",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas desenvolvem o cavalo com Cf6."
+        },
+        {
+          "san": "Nf6"
+        },
+        {
+          "san": "Bg2",
+          "why": "O bispo ocupa a longa diagonal, mira o centro e a ala da dama e deixa o rei pronto para o roque.",
+          "plan": "Roquear e montar o centro com d3 e e4.",
+          "tags": [
+            "fianqueto",
+            "roque"
+          ],
+          "reply": "As Pretas costumam seguir com c6 e se preparar para roquear."
+        },
+        {
+          "san": "c6"
+        },
+        {
+          "san": "O-O",
+          "why": "O roque põe o rei a salvo atrás dos peões f, g e h e traz a torre para o jogo.",
+          "plan": "Cuidar da segurança do rei antes de abrir o centro.",
+          "tags": [
+            "roque",
+            "segurança do rei"
+          ],
+          "reply": "As Pretas desenvolvem o bispo com Bg4, cravando o cavalo de f3."
+        },
+        {
+          "san": "Bg4"
+        },
+        {
+          "san": "d3",
+          "why": "O peão apoia o avanço de e4 e abre a diagonal do bispo de c1.",
+          "plan": "Jogar Cbd2 e depois e4 para ocupar o centro.",
+          "tags": [
+            "estrutura",
+            "centro"
+          ],
+          "reply": "As Pretas desenvolvem o outro cavalo com Cbd7."
+        },
+        {
+          "san": "Nbd7"
+        }
+      ]
+    }
+  ]
+}

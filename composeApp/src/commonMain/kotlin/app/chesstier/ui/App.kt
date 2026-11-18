@@ -95,9 +95,7 @@ fun ChessTierApp(
     val goBack: () -> Unit = {
         if (stack.current == Destination.BadgeEarned) facade.dismissBadgeEarned()
         if (stack.current is Destination.Match) facade.leaveMatch()
-        // Leaving the welcome keeps the default board, so it is not shown again.
-        if (stack.current == Destination.Welcome) facade.boardPreference.select(facade.boardPreference.selected)
-        stack = stack.pop()
+        stack = FirstRun.back(stack, facade.boardPreference)
     }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     // The tutor's card: her video the first time, the lessons afterwards (#283).
@@ -131,7 +129,7 @@ fun ChessTierApp(
     ChessTierTheme {
       val animationSpeed by facade.animationSpeed.speed.collectAsState()
       var homeMenuOpen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-      androidx.compose.runtime.CompositionLocalProvider(LocalSlideMs provides animationSpeed.slideMs) {
+      androidx.compose.runtime.CompositionLocalProvider(LocalSlideMs provides animationSpeed.slideMs, app.chesstier.academy.LocalJourney provides journey) {
       ProvidePlayerBoard(facade.boardPreference, app.chesstier.badge.unlockedTutorBoards(journey)) {
       androidx.compose.runtime.CompositionLocalProvider(
         LocalCoach provides CoachCharacters.byId(profile.coachId),
@@ -198,7 +196,7 @@ fun ChessTierApp(
                             Destination.Academy -> {
                                 val rating by facade.profile.collectAsState()
                                 app.chesstier.academy.openings.rememberOpeningsCatalogLoaded(facade.openingsArea)
-                                val home = facade.academyCatalog.home(rating.estimatedRating, facade.academyStore)
+                                val home = facade.academyCatalog.home(rating.estimatedRating, facade.academyStore, journey)
                                 AcademyHomeScreen(
                                     home,
                                     onOpenArea = { stack = stack.push(Destination.forArea(it)) },
@@ -210,6 +208,7 @@ fun ChessTierApp(
                                 androidx.compose.runtime.CompositionLocalProvider(
                                     app.chesstier.ui.academy.endgames.LocalEndgamesEnvironment provides endgamesEnv,
                                     app.chesstier.ui.academy.LocalMiddlegameProgress provides facade.middlegameProgress,
+                                    app.chesstier.academy.training.LocalThemeTraining provides androidx.compose.runtime.remember(facade) { app.chesstier.academy.training.ThemeTrainingEnv(facade.themeReviews) { facade.awardAcademyTraining() } },
                                     app.chesstier.ui.academy.LocalNotationProgress provides facade.notationProgress,
                                     app.chesstier.ui.academy.LocalMiddlegameResume provides androidx.compose.runtime.remember(facade) { app.chesstier.ui.academy.ResumeTarget(facade.middlegameArea, facade.academyStore) },
                                 ) {
@@ -275,7 +274,7 @@ fun ChessTierApp(
                                 onPlayHere = { fen -> openingStartFen = fen; stack = stack.push(Destination.FreeSetup) },
                             )
                             is Destination.OpeningTrain -> app.chesstier.academy.openings.TrainRoute(destination.id, facade.openingReviews, openingsResume, onBack = goBack,
-                                onFinished = { scope.launch { facade.awardAcademyTraining() } })
+                                onFinished = { facade.awardAcademyTraining() })
                             Destination.FreeSetup -> FreeSetupRoute(
                                 boardPreference = facade.boardPreference,
                                 playerElo = EloRules.clamp(facade.profile.value.estimatedRating, journey),

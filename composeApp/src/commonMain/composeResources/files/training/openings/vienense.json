@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "vienense",
+  "title": "Abertura Vienense",
+  "phase": "opening",
+  "eloMin": 1000,
+  "eloMax": 1399,
+  "side": "white",
+  "eco": "C29",
+  "intro": {
+    "why": "O cavalo em c3 prepara f4 sem bloquear o peão f: uma versão mais segura do Gambito do Rei.",
+    "plan": "Jogar f4 e d3, ou Bc4 com ataque a f7, e roquear curto."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Abertura Vienense",
+      "moves": [
+        {
+          "san": "e4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de f1 e para a dama.",
+          "plan": "Ocupar o centro e liberar as peças.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam responder com e5, ocupando também o centro."
+        },
+        {
+          "san": "e5"
+        },
+        {
+          "san": "Nc3",
+          "why": "O cavalo sai defendendo e4 e deixa o peão f livre para avançar.",
+          "plan": "Preparar f4 ou Bc4 sem trancar peças.",
+          "tags": [
+            "desenvolvimento",
+            "defesa"
+          ],
+          "reply": "As Pretas desenvolvem o cavalo com Cf6."
+        },
+        {
+          "san": "Nf6"
+        },
+        {
+          "san": "f4",
+          "why": "O peão ataca e5 e prepara a abertura da coluna f, como no Gambito do Rei, mas com o cavalo já em jogo.",
+          "plan": "Atacar o centro preto e abrir linhas para as peças.",
+          "tags": [
+            "centro",
+            "ruptura"
+          ],
+          "reply": "As Pretas costumam responder com d5 ou exf4."
+        }
+      ]
+    }
+  ]
+}

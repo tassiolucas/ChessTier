@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "id": "trompowsky",
+  "title": "Ataque Trompowsky",
+  "phase": "opening",
+  "eloMin": 1000,
+  "eloMax": 1799,
+  "side": "white",
+  "eco": "A45",
+  "intro": {
+    "why": "O bispo sai cedo, antes de e3, para fugir da cadeia de peões e surpreender o adversário, que muitas vezes não conhece a teoria.",
+    "plan": "Ocupar o centro com e3 e Cd2 e usar os bispos, evitando que o bispo fique preso em f4 ou g5."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Ataque Trompowsky",
+      "moves": [
+        {
+          "san": "d4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de c1 e para a dama.",
+          "plan": "Ocupar o centro e liberar o bispo antes de jogar e3.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam responder com Cf6."
+        },
+        {
+          "san": "Nf6"
+        },
+        {
+          "san": "Bg5",
+          "why": "O bispo sai antes de e3, fora da cadeia de peões, e ataca o cavalo de f6.",
+          "plan": "Surpreender o adversário e fugir da teoria conhecida.",
+          "tags": [
+            "bispo",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam responder com Ce4, atacando o bispo."
+        },
+        {
+          "san": "Ne4"
+        },
+        {
+          "san": "Bf4",
+          "why": "O bispo escapa do cavalo e fica numa casa segura, de olho no peão de c7.",
+          "plan": "Ocupar o centro com e3 e Cd2 para expulsar o cavalo de e4 e usar os bispos.",
+          "tags": [
+            "bispo",
+            "centro"
+          ],
+          "reply": "As Pretas costumam atacar o centro com c5."
+        }
+      ]
+    },
+    {
+      "id": "tipica",
+      "name": "Desenvolvimento típico",
+      "moves": [
+        {
+          "san": "d4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de c1 e para a dama.",
+          "plan": "Ocupar o centro e liberar o bispo antes de jogar e3.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam responder com Cf6."
+        },
+        {
+          "san": "Nf6"
+        },
+        {
+          "san": "Bg5",
+          "why": "O bispo sai antes de e3, fora da cadeia de peões, e ataca o cavalo de f6.",
+          "plan": "Surpreender o adversário e fugir da teoria conhecida.",
+          "tags": [
+            "bispo",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam responder com Ce4, atacando o bispo."
+        },
+        {
+          "san": "Ne4"
+        },
+        {
+          "san": "Bf4",
+          "why": "O bispo escapa do cavalo e fica numa casa segura, de olho no peão de c7.",
+          "plan": "Ocupar o centro com e3 e Cd2 para expulsar o cavalo de e4 e usar os bispos.",
+          "tags": [
+            "bispo",
+            "centro"
+          ],
+          "reply": "As Pretas costumam atacar o centro com c5."
+        },
+        {
+          "san": "c5"
+        },
+        {
+          "san": "f3",
+          "why": "O peão ataca o cavalo de e4, que não tem boa retirada, e prepara e4 para ocupar o centro.",
+          "plan": "Expulsar o cavalo e responder ao xeque com c3.",
+          "tags": [
+            "espaço",
+            "tempo"
+          ],
+          "reply": "As Pretas dão xeque com Da5+, aproveitando a diagonal aberta."
+        },
+        {
+          "san": "Qa5+"
+        },
+        {
+          "san": "c3",
+          "why": "O peão bloqueia o xeque e fortalece d4, sem perder tempo.",
+          "plan": "Fechar a diagonal, apoiar d4 e continuar com e3 e Cd2.",
+          "tags": [
+            "defesa",
+            "centro"
+          ],
+          "reply": "As Pretas recuam o cavalo com Cf6, fugindo do ataque do peão."
+        },
+        {
+          "san": "Nf6"
+        }
+      ]
+    }
+  ]
+}

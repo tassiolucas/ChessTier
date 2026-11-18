@@ -23,7 +23,21 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.runtime.key
 import androidx.compose.ui.draw.rotate
-import app.chesstier.academy.AcademyLevel
+import app.chesstier.academy.TutorBands
+import app.chesstier.academy.LocalJourney
+import app.chesstier.academy.TutorBand
+import app.chesstier.academy.eloSpanText
+import app.chesstier.academy.tutorBandLabel
+import app.chesstier.academy.tutorName
+import app.chesstier.journey.Roster
+import app.chesstier.ui.NightColors
+import app.chesstier.ui.badge.InsigniaImages
+import app.chesstier.ui.kit.Badge
+import app.chesstier.ui.kit.BadgeState
+import app.chesstier.ui.map.insigniaColor
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.width
 import app.chesstier.ui.flatShadow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
@@ -85,24 +99,47 @@ private fun Caption(text: String) =
 
 
 @Composable
-private fun Chip(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun Chip(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) =
+    ChipBox(selected, modifier, onClick) { ink ->
+        Text(label, style = MaterialTheme.typography.labelLarge.copy(color = ink, fontWeight = FontWeight.Bold))
+    }
+
+@Composable
+private fun ChipBox(selected: Boolean, modifier: Modifier, onClick: () -> Unit, content: @Composable ColumnScope.(Color) -> Unit) {
     val c = ChessTier.colors
-    Box(
+    Column(
         modifier.defaultMinSize(minHeight = 44.dp)
             .background(if (selected) c.ink else c.bubble)
             .border(BorderStroke(1.5.dp, c.ink))
-            .clickable(role = Role.Tab, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(label, style = MaterialTheme.typography.labelLarge.copy(color = if (selected) c.bubble else c.ink, fontWeight = FontWeight.Bold))
+            .clickable(role = Role.Tab, onClick = onClick)
+            .padding(horizontal = 4.dp, vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) { content(if (selected) c.bubble else c.ink) }
+}
+
+/** Band chip: the tutor's insignia once beaten (else a locked/empty diamond), the name or "???", and the Elo range. */
+@Composable
+private fun BandChip(band: TutorBand, selected: Boolean, onClick: () -> Unit) {
+    val journey = LocalJourney.current
+    val opponent = Roster.forFloor(band.floor)
+    val badge = when {
+        opponent != null && band.floor in TutorBands.wonFloors(journey) ->
+            BadgeState.Earned(insigniaColor(opponent, ChessTier.colors === NightColors), InsigniaImages.small(opponent.id))
+        band.floor in TutorBands.unlockedFloors(journey) -> BadgeState.InPlay
+        else -> BadgeState.Locked
+    }
+    ChipBox(selected, Modifier.width(96.dp), onClick) { ink ->
+        Badge(badge, size = 28.dp)
+        Text(tutorName(band, journey), style = MaterialTheme.typography.labelMedium.copy(color = ink, fontWeight = FontWeight.Bold))
+        Text(stringResource(Res.string.academy_openings_band_chip, band.minElo, band.maxElo), style = MaterialTheme.typography.labelSmall.copy(color = ink))
     }
 }
 
-/** Level text of a ficha: "N2" or "N1–N3". */
+/** Elo text of a ficha, from the tutor bands its content level covers: "Elo 1000–2000". */
 @Composable
-fun levelsText(f: Ficha): String =
-    if (f.levelMin == f.levelMax) stringResource(Res.string.academy_openings_level, f.levelMin)
-    else stringResource(Res.string.academy_openings_levels, f.levelMin, f.levelMax)
+fun levelsText(f: Ficha): String {
+    return eloSpanText(TutorBands.eloSpan(f.levelMin..f.levelMax))
+}
 
 @Composable
 private fun sideText(side: FichaSide): String =
@@ -116,13 +153,13 @@ class NotationCard(val done: Int, val total: Int, val onOpen: () -> Unit)
 fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modifier = Modifier, initiallyOpen: String = "", initiallyHelpOpen: Boolean = false, initiallyLevelHelpOpen: Boolean = false, notation: NotationCard? = null) {
     var query by rememberSaveable { mutableStateOf("") }
     var side by rememberSaveable { mutableStateOf(SideFilter.ALL) }
-    var level by rememberSaveable { mutableStateOf(0) } // 0 = any level
+    var floor by rememberSaveable { mutableStateOf(0) } // 0 = any floor
     var open by rememberSaveable { mutableStateOf(initiallyOpen) } // ECO letters of the unfolded families, e.g. "BC"
     var ecoHelp by rememberSaveable { mutableStateOf(initiallyHelpOpen) }
     var levelHelp by rememberSaveable { mutableStateOf(initiallyLevelHelpOpen) }
     var principles by rememberSaveable { mutableStateOf(false) }
-    val filtering = query.isNotBlank() || side != SideFilter.ALL || level != 0
-    val groups = OpeningBrowser.grouped(book, query, side, level.takeIf { it != 0 })
+    val filtering = query.isNotBlank() || side != SideFilter.ALL || floor != 0
+    val groups = OpeningBrowser.grouped(book, query, side, floor.takeIf { it != 0 })
     val c = ChessTier.colors
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Caption(stringResource(Res.string.academy_openings_crumb))
@@ -150,9 +187,9 @@ fun OpeningsListContent(book: FichaBook, onOpen: (Ficha) -> Unit, modifier: Modi
                 Chip(stringResource(label), side == s, Modifier.weight(1f)) { side = s }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            (1..4).forEach { n ->
-                Chip(stringResource(Res.string.academy_openings_level, n), level == n, Modifier.weight(1f)) { level = if (level == n) 0 else n }
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TutorBands.all.forEach { band ->
+                BandChip(band, floor == band.floor) { floor = if (floor == band.floor) 0 else band.floor }
             }
         }
         LevelHelp(levelHelp) { levelHelp = !levelHelp }
@@ -232,7 +269,7 @@ private fun EcoHelp(open: Boolean, onToggle: () -> Unit) {
     }
 }
 
-/** "o que são N1–N4?" link that unfolds what each level means, with its Elo band. */
+/** "o que são as faixas?" link that unfolds the 12 tutor bands. */
 @Composable
 private fun LevelHelp(open: Boolean, onToggle: () -> Unit) {
     val c = ChessTier.colors
@@ -245,15 +282,8 @@ private fun LevelHelp(open: Boolean, onToggle: () -> Unit) {
         AnimatedVisibility(open, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
             InkBox {
                 Text(stringResource(Res.string.academy_openings_levels_intro), style = MaterialTheme.typography.bodySmall)
-                AcademyLevel.entries.forEach { lvl ->
-                    val (lo, hi) = lvl.ratingBand
-                    val text = when (lvl) {
-                        AcademyLevel.N1 -> stringResource(Res.string.academy_openings_level_n1, hi ?: 0)
-                        AcademyLevel.N2 -> stringResource(Res.string.academy_openings_level_n2, lo, hi ?: 0)
-                        AcademyLevel.N3 -> stringResource(Res.string.academy_openings_level_n3, lo, hi ?: 0)
-                        AcademyLevel.N4 -> stringResource(Res.string.academy_openings_level_n4, lo - 1)
-                    }
-                    Text(text, style = MaterialTheme.typography.bodySmall.copy(color = c.support))
+                TutorBands.all.forEach { band ->
+                    Text(tutorBandLabel(band), style = MaterialTheme.typography.bodySmall.copy(color = c.support))
                 }
             }
         }
@@ -307,6 +337,8 @@ fun FichaContent(
     modifier: Modifier = Modifier,
     dueToday: Boolean = false,
     initialPly: Int = replay.sans.size,
+    /** False when the ficha has no training pack yet: the train button is hidden. */
+    canTrain: Boolean = true,
 ) {
     var ply by rememberSaveable(ficha.id) { mutableStateOf(initialPly.coerceIn(0, replay.sans.size)) }
     val c = ChessTier.colors
@@ -394,7 +426,7 @@ fun FichaContent(
             InkBox { Caption(stringResource(Res.string.academy_openings_traps)); NotationText(note, onMove = onMove) }
         }
         if (dueToday) Text(stringResource(Res.string.academy_openings_due), style = MaterialTheme.typography.labelMedium.copy(color = c.accent))
-        PaperButton(stringResource(Res.string.academy_openings_train), onClick = onTrain, primary = true, modifier = Modifier.fillMaxWidth())
+        if (canTrain) PaperButton(stringResource(Res.string.academy_openings_train), onClick = onTrain, primary = true, modifier = Modifier.fillMaxWidth())
         PaperButton(stringResource(Res.string.academy_openings_play_here), onClick = { onPlayHere(shown.fens[ply]) }, modifier = Modifier.fillMaxWidth())
     }
 }

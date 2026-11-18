@@ -28,8 +28,8 @@ import app.chesstier.chess.ChessGame
 import app.chesstier.game.PlayerColor
 import app.chesstier.resources.Res
 import app.chesstier.resources.academy_middlegame_done
-import app.chesstier.resources.academy_middlegame_level_range
-import app.chesstier.resources.academy_middlegame_level_single
+import app.chesstier.academy.TutorBands
+import app.chesstier.academy.eloSpanText
 import app.chesstier.resources.academy_middlegame_progress
 import app.chesstier.resources.academy_middlegame_question
 import app.chesstier.resources.academy_middlegame_right
@@ -114,8 +114,7 @@ private fun SectionCard(section: MiddlegameSection, done: Int, total: Int, onCli
 
 @Composable
 private fun levels(section: MiddlegameSection): String =
-    if (section.levelFrom == section.levelTo) stringResource(Res.string.academy_middlegame_level_single, section.levelFrom)
-    else stringResource(Res.string.academy_middlegame_level_range, section.levelFrom, section.levelTo)
+    eloSpanText(TutorBands.eloSpan(section.levelFrom..section.levelTo))
 
 /** Outcome of picking [choice]; only the right option finishes the lesson. */
 internal fun isRight(lesson: MiddlegameLesson, choice: Int): Boolean = choice == lesson.correctOption
@@ -126,6 +125,7 @@ fun MiddlegameLessonScreen(
     lesson: MiddlegameLesson,
     onFinished: () -> Unit,
     modifier: Modifier = Modifier,
+    onTrain: (() -> Unit)? = null,
 ) {
     val texts = MiddlegameTexts.of(lesson.id) ?: return
     var choice by remember(lesson.id) { mutableStateOf<Int?>(null) }
@@ -155,6 +155,7 @@ fun MiddlegameLessonScreen(
             NotationText(stringResource(texts.explanation))
             if (right) ChessButton(stringResource(Res.string.academy_middlegame_done), ButtonKind.Primary, onFinished, Modifier.fillMaxWidth())
         }
+        onTrain?.let { app.chesstier.academy.training.TrainThemeButton(endgame = false, onClick = it, Modifier.fillMaxWidth()) }
     }
 }
 

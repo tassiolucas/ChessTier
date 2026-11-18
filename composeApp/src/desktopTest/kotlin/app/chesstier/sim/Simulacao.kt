@@ -68,6 +68,8 @@ fun simular(
     progresso: app.chesstier.data.ProgressRepository = InMemoryProgressRepository(),
     /** Coach do cenário. Os roteiros foram escritos para a Lia (exigência 0,5); perfil novo começa no Phael. */
     coach: String = "lia",
+    /** Banco de quebra-cabeças do Treinar (#66); vazio por padrão. */
+    bancoDePuzzles: app.chesstier.puzzle.PuzzleBank = app.chesstier.puzzle.PuzzleBank(emptyList()),
     roteiro: suspend Simulacao.() -> Unit,
 ): Unit = runBlocking {
     val pasta = File("build/simulador/$nome").apply {
@@ -82,6 +84,7 @@ fun simular(
         progress = progresso,
         sessions = sessions,
         analyst = analista,
+        puzzleBank = bancoDePuzzles,
         // O redator do app (bancos de frases dos recursos), como no Android e no desktop.
         writer = app.chesstier.ui.createDefaultCoachWriter(Random(semente + 1000)),
         speech = voz?.let { app.chesstier.speech.SpeechQueue(it) } ?: app.chesstier.speech.SpeechQueue(),
@@ -153,6 +156,10 @@ class Simulacao internal constructor(
     /** Selos de conceito mostrados sobre o tabuleiro (#10), na ordem. */
     private val _selos = ConcurrentLinkedQueue<app.chesstier.badge.BadgeEvent>()
     val selos: List<app.chesstier.badge.BadgeEvent> get() = _selos.toList()
+
+    /** Eventos de quebra-cabeça da partida (#65), na ordem. */
+    private val _puzzles = ConcurrentLinkedQueue<app.chesstier.puzzle.PuzzleEvent>()
+    val puzzleEventos: List<app.chesstier.puzzle.PuzzleEvent> get() = _puzzles.toList()
 
     /** Tipos de evento da partida, na ordem em que chegaram. */
     private val tiposDeEvento = ConcurrentLinkedQueue<String>()
@@ -300,6 +307,12 @@ class Simulacao internal constructor(
             f.badges.collect { b ->
                 _selos += b
                 registrar("selo", "${app.chesstier.chess.MoveNotation.prefix(b.ply)}${b.conceptId} em ${b.square}${if (b.firstTime) " (primeira vez)" else ""}")
+            }
+        }
+        observadores.launch(start = CoroutineStart.UNDISPATCHED) {
+            f.puzzleEvents.collect { e ->
+                _puzzles += e
+                registrar("quebra-cabeça", e.toString())
             }
         }
         observarEstado(f.gameOver) { fim -> fim?.let { registrar("fim", listOfNotNull(it.result, it.reason).joinToString(" · ")) } }
