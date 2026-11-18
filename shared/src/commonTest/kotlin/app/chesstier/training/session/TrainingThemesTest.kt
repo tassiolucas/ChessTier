@@ -24,10 +24,15 @@ class TrainingThemesTest {
     }
 
     @Test fun endgameThemesPointToRealLessons() {
-        listOf("krk", "square", "opposition").forEach { id ->
+        listOf("krk", "square", "opposition", "kqk", "k2rk", "keysquares", "lucena", "philidor", "wrongbishop", "queenvspawn").forEach { id ->
             assertNotNull(EndgameCatalog.byId(id), id)
             assertNotNull(TrainingThemes.packFor(TrainingTrack.ENDGAMES, id), id)
         }
+    }
+
+    @Test fun everyCatalogEndgameHasAPack() {
+        assertEquals(emptyList(), EndgameCatalog.lessons.map { it.id }.filter { TrainingThemes.packFor(TrainingTrack.ENDGAMES, it) == null })
+        assertEquals("posicao-de-lucena", TrainingThemes.packFor(TrainingTrack.ENDGAMES, "lucena"))
     }
 
     @Test fun aThemeWithoutPackHasNoButtonAndOpeningsAreNotThemes() {

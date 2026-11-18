@@ -117,6 +117,117 @@
           "reply": "As Brancas costumam desenvolver o cavalo com Cf3, defendendo e5."
         }
       ]
+    },
+    {
+      "id": "mate-em-d3",
+      "name": "Mate do cavalo em d3",
+      "moves": [
+        {
+          "san": "d4"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo desenvolve, controlando e4 e d5, e prepara o gambito em e5.",
+          "plan": "Desenvolver rápido e preparar o gambito com e5.",
+          "tags": [
+            "desenvolvimento",
+            "gambito"
+          ],
+          "reply": "As Brancas ocupam o centro com c4."
+        },
+        {
+          "san": "c4"
+        },
+        {
+          "san": "e5",
+          "why": "O peão oferece o gambito: ataca d4 e obriga as Brancas a decidir. Se capturarem, o cavalo vai para g4 e recupera o peão.",
+          "plan": "Ganhar atividade e recuperar o peão logo.",
+          "tags": [
+            "gambito",
+            "iniciativa"
+          ],
+          "reply": "As Brancas aceitam o peão com dxe5."
+        },
+        {
+          "san": "dxe5"
+        },
+        {
+          "san": "Ng4",
+          "why": "O cavalo ataca e5 e f2, e ameaça recuperar o peão.",
+          "plan": "Recuperar o peão de e5 e criar ameaças contra f2.",
+          "tags": [
+            "ataque",
+            "iniciativa"
+          ],
+          "reply": "As Brancas defendem o peão com Bf4."
+        },
+        {
+          "san": "Bf4"
+        },
+        {
+          "san": "Nc6",
+          "why": "O cavalo desenvolve e ataca e5, aumentando a pressão.",
+          "plan": "Somar atacantes em e5 até recuperar o peão.",
+          "tags": [
+            "desenvolvimento",
+            "pressão"
+          ],
+          "reply": "As Brancas desenvolvem o cavalo com Cf3."
+        },
+        {
+          "san": "Nf3"
+        },
+        {
+          "san": "Bb4+",
+          "why": "O bispo dá xeque e força as Brancas a responder antes de defender e5.",
+          "plan": "Ganhar tempo com o xeque e levar o ataque a e5 adiante.",
+          "tags": [
+            "xeque",
+            "iniciativa"
+          ],
+          "reply": "As Brancas bloqueiam com Cbd2, o lance que arma a armadilha."
+        },
+        {
+          "san": "Nbd2"
+        },
+        {
+          "san": "Qe7",
+          "why": "A dama protege o bispo de b4 e ataca e5.",
+          "plan": "Proteger o bispo e juntar mais um atacante em e5.",
+          "tags": [
+            "desenvolvimento",
+            "pressão"
+          ],
+          "reply": "As Brancas jogam a3, tentando capturar o bispo."
+        },
+        {
+          "san": "a3"
+        },
+        {
+          "san": "Ngxe5",
+          "why": "O cavalo captura em e5 e mira d3, de onde o mate sai se as Brancas pegarem o bispo em b4.",
+          "plan": "Deixar o bispo ser capturado: Cd3 dá mate.",
+          "tags": [
+            "armadilha",
+            "sacrifício",
+            "tática"
+          ],
+          "reply": "As Brancas capturam o bispo com axb4, o erro que perde a partida."
+        },
+        {
+          "san": "axb4"
+        },
+        {
+          "san": "Nd3#",
+          "why": "O cavalo dá mate em d3. O cavalo de d3 ataca o rei de e1. O peão de e2 está cravado pela dama de e7. As casas d1, d2, e2, f1 e f2 estão ocupadas por peças das Brancas.",
+          "plan": "Dar o mate com o cavalo, com a dama cravando o peão de e2.",
+          "tags": [
+            "mate",
+            "cravada",
+            "armadilha"
+          ]
+        }
+      ]
     }
   ]
 }

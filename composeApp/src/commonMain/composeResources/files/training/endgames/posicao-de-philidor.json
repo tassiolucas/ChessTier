@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "id": "posicao-de-philidor",
+  "title": "Posição de Philidor: a torre na sexta fileira",
+  "phase": "endgame",
+  "eloMin": 1200,
+  "eloMax": 2000,
+  "side": "black",
+  "intro": {
+    "why": "Na posição de Philidor você defende com a torre na sexta fileira (a terceira, contando do seu lado), para impedir que o rei branco avance. Quando o peão chega à sexta fileira, a torre vai para trás e dá xeques de longe: o rei branco não tem onde se abrigar e o jogo é empate.",
+    "plan": "Mantenha a torre na sexta fileira até o peão avançar; então vá para trás e dê xeques de longe."
+  },
+  "lines": [
+    {
+      "id": "torre-na-sexta",
+      "name": "Torre na sexta e depois por trás",
+      "startFen": "4k3/8/r7/4P3/4K3/8/8/7R b - - 0 1",
+      "moves": [
+        {
+          "san": "Kd7",
+          "why": "O rei preto vai para d7, perto do peão, e a torre de a6 fica na sexta fileira, de onde impede o rei branco de avançar.",
+          "plan": "Manter a torre na sexta fileira e o rei perto do peão.",
+          "tags": [
+            "torre ativa",
+            "sexta fileira",
+            "defesa"
+          ],
+          "reply": "A torre branca dá xeque em h7."
+        },
+        {
+          "san": "Rh7+"
+        },
+        {
+          "san": "Ke8",
+          "why": "O rei preto volta para e8, em frente ao peão, e sai do xeque. Dali ele cobre d7, e7 e f7, e o rei branco não entra.",
+          "plan": "Voltar para a frente do peão, fora dos xeques.",
+          "tags": [
+            "rei na frente",
+            "defesa"
+          ],
+          "reply": "O rei branco vai para d5."
+        },
+        {
+          "san": "Kd5"
+        },
+        {
+          "san": "Rb6",
+          "why": "A torre muda de a6 para b6 sem sair da sexta fileira: é o lance de espera que mantém a defesa, longe do rei branco.",
+          "plan": "Esperar na sexta fileira, longe do rei branco.",
+          "tags": [
+            "lance de espera",
+            "sexta fileira"
+          ],
+          "reply": "O peão branco avança para e6."
+        },
+        {
+          "san": "e6"
+        },
+        {
+          "san": "Rb1",
+          "why": "Com o peão em e6, a torre sai da sexta fileira e vai para b1, bem longe do rei branco, de onde passa a dar xeques pela retaguarda.",
+          "plan": "Mudar para trás do peão assim que ele chega à sexta fileira.",
+          "tags": [
+            "torre por trás",
+            "xeques",
+            "defesa"
+          ],
+          "reply": "A torre branca dá xeque em h8."
+        }
+      ]
+    },
+    {
+      "id": "xeques-por-tras",
+      "name": "Xeques de longe",
+      "startFen": "3k4/4P2R/8/3K4/8/8/8/1r6 b - - 0 1",
+      "moves": [
+        {
+          "san": "Ke8",
+          "why": "O rei preto sai do xeque do peão e vai para e8, na frente dele. Em e7, o peão não pode avançar enquanto o rei preto estiver ali.",
+          "plan": "Parar na frente do peão e usar a torre de trás.",
+          "tags": [
+            "rei na frente",
+            "defesa"
+          ],
+          "reply": "O rei branco vai para d6."
+        },
+        {
+          "san": "Kd6"
+        },
+        {
+          "san": "Rd1+",
+          "why": "A torre vai de b1 para d1 e dá xeque pela coluna d. O rei branco, em d6, é obrigado a sair dela.",
+          "plan": "Dar xeques de longe, para o rei branco não se abrigar.",
+          "tags": [
+            "torre por trás",
+            "xeques"
+          ],
+          "reply": "O rei branco vai para c6."
+        },
+        {
+          "san": "Kc6"
+        },
+        {
+          "san": "Rc1+",
+          "why": "A torre segue o rei branco: de d1 para c1, dá xeque pela coluna c e mantém a distância.",
+          "plan": "Seguir o rei branco com xeques pela coluna.",
+          "tags": [
+            "torre por trás",
+            "xeques"
+          ],
+          "reply": "O rei branco vai para b7."
+        }
+      ]
+    }
+  ]
+}

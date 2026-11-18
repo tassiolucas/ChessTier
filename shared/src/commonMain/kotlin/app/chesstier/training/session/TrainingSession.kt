@@ -32,7 +32,12 @@ sealed interface TrainingAnswer {
 
 data class TrainingProgress(val done: Int, val total: Int)
 
-private class Challenge(val key: String, val fen: String, val answers: List<Move>, val why: MoveWhy)
+/** [answers] and [whys] are parallel: the first is the line's main answer; [why] is the main answer's. */
+private class Challenge(val key: String, val fen: String, val answers: List<Move>, val whys: List<MoveWhy>) {
+    val why: MoveWhy get() = whys.first()
+    /** The why of the answer played (the main one's when [move] is not an answer). */
+    fun whyOf(move: Move): MoveWhy = whys.getOrElse(answers.indexOf(move)) { why }
+}
 
 /** A student move of the line: [precedingOpponent] was played just before it, [replySan] is the answer after it. */
 private class Step(val challenge: Challenge, val precedingOpponent: Move?, val replySan: String?)
@@ -123,11 +128,11 @@ class TrainingSession private constructor(
         val c = current ?: return TrainingAnswer.NotNow
         val game = ChessGame.fromFen(c.fen)
         if (!game.isLegal(move)) return TrainingAnswer.Illegal
-        if (move in c.answers) return right(c)
+        if (move in c.answers) return right(c, c.whyOf(move))
         return wrong(c, game, move)
     }
 
-    private fun right(c: Challenge): TrainingAnswer.Right {
+    private fun right(c: Challenge, why: MoveWhy): TrainingAnswer.Right {
         hintShown = false
         var reply: String? = null
         when (stage) {
@@ -138,7 +143,7 @@ class TrainingSession private constructor(
             }
             else -> { reply = steps[index].replySan; advance() }
         }
-        return TrainingAnswer.Right(c.why.san, c.why, reply)
+        return TrainingAnswer.Right(why.san, why, reply)
     }
 
     private fun wrong(c: Challenge, game: ChessGame, move: Move): TrainingAnswer.Wrong {
@@ -219,7 +224,7 @@ class TrainingSession private constructor(
                 if (game.sideToMove == student) {
                     val why = MoveWhy(m.san, checkNotNull(m.why), m.plan, m.tags, m.reply)
                     val reply = line.moves.getOrNull(i + 1)?.san
-                    steps += Step(Challenge(game.positionKey(), game.fen(), listOf(move), why), opponent, reply)
+                    steps += Step(Challenge(game.positionKey(), game.fen(), listOf(move), listOf(why)), opponent, reply)
                     opponent = null
                 } else opponent = move
                 check(game.applyMove(move))
@@ -230,8 +235,9 @@ class TrainingSession private constructor(
             val cards = byPosition.map { (key, group) ->
                 val first = group.first()
                 val g = ChessGame.fromFen(first.fen)
-                val answers = group.map { checkNotNull(g.parseMove(it.answerSan)) }.distinct()
-                Challenge(key, first.fen, answers, MoveWhy(first.answerSan, first.why, first.plan, first.tags, first.reply))
+                val byMove = LinkedHashMap<Move, MoveWhy>()
+                group.forEach { byMove.getOrPut(checkNotNull(g.parseMove(it.answerSan))) { MoveWhy(it.answerSan, it.why, it.plan, it.tags, it.reply) } }
+                Challenge(key, first.fen, byMove.keys.toList(), byMove.values.toList())
             }
             val slots = cards.associate { it.key to (startSlots[it.key] ?: PileSlot.IN_PILE) }.toMutableMap()
             return TrainingSession(pack.intro, steps, cards, slots)

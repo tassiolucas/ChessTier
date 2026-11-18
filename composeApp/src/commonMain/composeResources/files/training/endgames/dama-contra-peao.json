@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "id": "dama-contra-peao",
+  "title": "Dama contra peão na sétima fileira",
+  "phase": "endgame",
+  "eloMin": 1400,
+  "eloMax": 2200,
+  "side": "white",
+  "intro": {
+    "why": "Uma dama contra um peão na sétima fileira vence se o peão for capturado ou bloqueado antes de promover. Quando o rei adversário sustenta o peão, os xeques da dama o expulsam, o peão cai e sobra o final de dama e rei contra rei.",
+    "plan": "Dê xeques para afastar o rei do peão, capture o peão e vença com dama e rei."
+  },
+  "lines": [
+    {
+      "id": "peao-de-c",
+      "name": "Peão em c2 com o rei preto ao lado",
+      "startFen": "8/8/8/8/8/1k6/2p5/K1Q5 w - - 0 1",
+      "moves": [
+        {
+          "san": "Qd2",
+          "why": "A dama vai para d2, ao lado do peão de c2, e cobre c1: se o peão promover, a dama branca o captura. O rei preto, em b3, ainda sustenta o peão.",
+          "plan": "Fechar a casa de promoção e forçar o rei preto a largar o peão.",
+          "tags": [
+            "peão na sétima",
+            "dama",
+            "contenção"
+          ],
+          "reply": "O rei preto vai para c4 e deixa o peão sem apoio."
+        },
+        {
+          "san": "Kc4"
+        },
+        {
+          "san": "Qxc2+",
+          "why": "A dama captura o peão de c2, agora sem apoio do rei preto, e dá xeque pela coluna c.",
+          "plan": "Capturar o peão assim que ele fica sem apoio.",
+          "tags": [
+            "captura",
+            "xeque",
+            "dama"
+          ],
+          "reply": "O rei preto vai para d5."
+        },
+        {
+          "san": "Kd5"
+        },
+        {
+          "san": "Qe2",
+          "why": "A dama vai para e2 e fecha a coluna e: o rei preto, em d5, não passa para a direita. O jogo vira dama e rei contra rei, vencido como no final de dama e rei.",
+          "plan": "Cercar o rei com a dama e trazer o seu rei.",
+          "tags": [
+            "cerco",
+            "dama",
+            "corte"
+          ],
+          "reply": "O rei preto vai para c6."
+        }
+      ]
+    },
+    {
+      "id": "peao-de-e",
+      "name": "Peão em e2: o xeque que desfaz o apoio",
+      "startFen": "8/3Q4/8/8/8/5k2/4p3/6K1 w - - 0 1",
+      "moves": [
+        {
+          "san": "Qd3+",
+          "why": "A dama dá xeque em d3, na mesma fileira do rei preto, e vigia e2. O rei preto tem de sair de f3, a casa de onde sustentava o peão.",
+          "plan": "Dar xeque para o rei preto largar o peão.",
+          "tags": [
+            "xeque",
+            "dama",
+            "peão na sétima"
+          ],
+          "reply": "O rei preto vai para f4, longe do peão."
+        },
+        {
+          "san": "Kf4"
+        },
+        {
+          "san": "Qxe2",
+          "why": "A dama captura o peão de e2, que ficou sem apoio, e a ameaça de promoção acaba.",
+          "plan": "Capturar o peão sem apoio.",
+          "tags": [
+            "captura",
+            "dama"
+          ],
+          "reply": "O rei preto vai para f5."
+        },
+        {
+          "san": "Kf5"
+        },
+        {
+          "san": "Qe7",
+          "why": "A dama vai para e7 e fecha a coluna e e a diagonal e7–g5: o rei preto, em f5, perde e4, e5, e6, f6 e g5.",
+          "plan": "Cercar o rei preto com a dama.",
+          "tags": [
+            "cerco",
+            "dama",
+            "corte"
+          ],
+          "reply": "O rei preto vai para f4."
+        },
+        {
+          "san": "Kf4"
+        },
+        {
+          "san": "Kf2",
+          "why": "O rei branco vai para f2 e fecha e3, f3 e g3, as casas ao lado do rei preto, em f4. Com a dama, o cerco fica fechado por baixo.",
+          "plan": "Trazer o rei para ajudar a dama.",
+          "tags": [
+            "rei ativo",
+            "cerco"
+          ],
+          "reply": "O rei preto vai para f5."
+        }
+      ]
+    }
+  ]
+}

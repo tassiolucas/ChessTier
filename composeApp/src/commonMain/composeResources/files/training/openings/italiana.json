@@ -224,6 +224,101 @@
           "san": "Nxe4"
         }
       ]
+    },
+    {
+      "id": "legal",
+      "name": "Mate de Légal",
+      "moves": [
+        {
+          "san": "e4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de f1 e para a dama.",
+          "plan": "Ocupar o centro e liberar as peças.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam responder com e5, ocupando também o centro."
+        },
+        {
+          "san": "e5"
+        },
+        {
+          "san": "Nf3",
+          "why": "O cavalo desenvolve com tempo e ataca e5, que as Pretas precisam defender.",
+          "plan": "Desenvolver as peças menores antes de mexer em outros peões.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "Nesta armadilha, as Pretas defendem o peão com d6."
+        },
+        {
+          "san": "d6"
+        },
+        {
+          "san": "Bc4",
+          "why": "O bispo desenvolve e ataca f7, o ponto mais frágil das Pretas.",
+          "plan": "Pressionar f7 e preparar o roque.",
+          "tags": [
+            "desenvolvimento",
+            "diagonal"
+          ],
+          "reply": "As Pretas cravam o cavalo de f3 com Bg4."
+        },
+        {
+          "san": "Bg4"
+        },
+        {
+          "san": "Nc3",
+          "why": "O cavalo desenvolve para uma boa casa e mantém o centro firme, guardando e4. Mais tarde ele chega a d5, de onde dá o mate.",
+          "plan": "Terminar o desenvolvimento e manter o centro firme.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "As Pretas erram aqui, com g6."
+        },
+        {
+          "san": "g6"
+        },
+        {
+          "san": "Nxe5",
+          "why": "O cavalo captura em e5 e ataca g4 e f7. Se o bispo de g4 pegar a dama, a armadilha se fecha.",
+          "plan": "Oferecer a dama para abrir caminho ao ataque contra o rei.",
+          "tags": [
+            "armadilha",
+            "sacrifício",
+            "tática"
+          ],
+          "reply": "As Pretas aceitam a isca e capturam a dama com Bxd1."
+        },
+        {
+          "san": "Bxd1"
+        },
+        {
+          "san": "Bxf7+",
+          "why": "O bispo captura f7 com xeque. O cavalo de e5 protege o bispo de f7. O cavalo de e5 também controla d7, então o rei só tem e7.",
+          "plan": "Empurrar o rei para e7, onde o cavalo dá o mate.",
+          "tags": [
+            "xeque",
+            "sacrifício",
+            "armadilha"
+          ],
+          "reply": "O rei não tem outra saída: Re7."
+        },
+        {
+          "san": "Ke7"
+        },
+        {
+          "san": "Nd5#",
+          "why": "O cavalo dá mate em e7. O cavalo de d5 ataca o rei de e7. O bispo de f7 controla e6 e e8, o cavalo de e5 controla d7 e o cavalo de d5 controla f6. As casas d6, d8 e f8 estão ocupadas pelas peças das Pretas.",
+          "plan": "Fechar o ataque: três peças menores (um bispo e dois cavalos) dão o mate sem a dama.",
+          "tags": [
+            "mate",
+            "armadilha"
+          ]
+        }
+      ]
     }
   ]
 }
