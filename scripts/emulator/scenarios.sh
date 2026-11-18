@@ -13,7 +13,7 @@ SUMMARY="$OUT/summary.md"
 printf '| # | Passo | Resultado | Segundos |\n|---|---|---|---|\n' > "$SUMMARY"
 T0=$(date +%s)
 
-dump_raw() { rm -f "$OUT/ui.xml"; adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull -q /sdcard/ui.xml "$OUT/ui.xml" 2>/dev/null; }
+dump_raw() { rm -f "$OUT/ui.xml"; adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull -q /sdcard/ui.xml "$OUT/ui.xml" 2>/dev/null || echo '<hierarchy rotation="0"/>' > "$OUT/ui.xml"; }
 # System "isn't responding" dialogs (slow first boot) cover the app: press Wait / Got it.
 dump() {
   local xy i
@@ -185,22 +185,28 @@ academy_move_by_hint() {
   done
   [ -n "$sq" ] || { echo "hint never named a square"; return 1; }
   before=$(board_digest $rect) || return 1
-  flip=""
-  for fl in "" flip; do
-    a=$(UI squarepx $rect $sq $fl); tap $a; sleep 1
-    sel=$(board_digest $rect) || return 1
-    [ "$sel" != "$before" ] && { flip=$fl; break; }
-    fl="none"
-  done
-  [ "$fl" != none ] || { echo "piece on $sq could not be selected"; return 1; }
-  echo "board rect: $rect; hint square $sq at $a (flip='${flip}')"
+  # The board is flipped when black is to move, and both orientations can select a piece (the mirrored
+  # square often holds a piece too). So try each orientation: select the piece, then try every other
+  # square as destination. A move "reached the app" when the board region changes after the selection
+  # (piece moved or the wrong move was shown) or the screen texts change ("Isso!" / "Esse não").
+  # A piece without legal moves changes nothing, so the wrong orientation just falls through to the next.
   dump; before_t=$(texts_hash)
-  for f in a b c d e f g h; do for r in 1 2 3 4 5 6 7 8; do
-    t=$f$r; [ "$t" = "$sq" ] && continue
-    b=$(UI squarepx $rect $t $flip); tap $b; sleep 1; dump
-    if [ "$before_t" != "$(texts_hash)" ]; then echo "move $sq-$t reached the app"; UI texts "$OUT/ui.xml" | grep -E 'Isso|Esse'; return 0; fi
-    [ "$(board_digest $rect)" = "$sel" ] || { tap $a; sleep 1; }
-  done; done
+  for flip in "" flip; do
+    a=$(UI squarepx $rect $sq $flip); tap $a; sleep 1
+    sel=$(board_digest $rect) || return 1
+    [ "$sel" != "$before" ] || { echo "orientation '${flip}': nothing selected on $sq"; continue; }
+    echo "board rect: $rect; hint square $sq at $a (flip='${flip}')"
+    for f in a b c d e f g h; do for r in 1 2 3 4 5 6 7 8; do
+      t=$f$r; [ "$t" = "$sq" ] && continue
+      b=$(UI squarepx $rect $t $flip); tap $b; sleep 1
+      now=$(board_digest $rect) || return 1
+      if [ "$now" != "$sel" ]; then
+        dump; echo "move $sq-$t reached the app (flip='${flip}')"; UI texts "$OUT/ui.xml" | grep -E 'Isso|Esse'; return 0
+      fi
+      dump; [ "$before_t" != "$(texts_hash)" ] && { echo "move $sq-$t changed the texts (flip='${flip}')"; return 0; }
+    done; done
+    echo "orientation '${flip}': no destination moved the piece"; tap $a; sleep 1 # deselect
+  done
   echo "no destination square changed the screen"; return 1
 }
 # After the free-play move the engine must answer: only the board region is compared, against the
