@@ -60,7 +60,7 @@
         },
         {
           "san": "a6",
-          "why": "O peão ataca o peão de b5 e abre a coluna a para a torre. Ao recuperar o peão, as Pretas ficam com as colunas a e b abertas.",
+          "why": "O peão ataca o peão de b5 e prepara a coluna a para a torre, que só se abre quando o peão de a6 capturar ou for capturado. Ao recuperar o peão, as Pretas ficam com pressão nas colunas a e b.",
           "plan": "Abrir colunas contra a ala da dama e recuperar o peão com juros.",
           "tags": [
             "gambito",

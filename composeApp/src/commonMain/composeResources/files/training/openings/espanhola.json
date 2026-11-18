@@ -70,7 +70,7 @@
         },
         {
           "san": "O-O",
-          "why": "O roque tira o rei do centro e liga as torres; a torre de f1 fica pronta para ir à coluna e e proteger o peão de e4.",
+          "why": "O roque tira o rei do centro e prepara a ligação das torres; a torre de f1 fica pronta para ir à coluna e e proteger o peão de e4.",
           "plan": "Pôr o rei em segurança e depois jogar c3 e d4.",
           "tags": [
             "roque",
@@ -141,7 +141,7 @@
         },
         {
           "san": "O-O",
-          "why": "O roque tira o rei do centro e liga as torres. O peão de e5 continua sob a mira do cavalo de f3, o que obriga as Pretas a defendê-lo.",
+          "why": "O roque tira o rei do centro e prepara a ligação das torres. O peão de e5 continua sob a mira do cavalo de f3, o que obriga as Pretas a defendê-lo.",
           "plan": "Pôr o rei em segurança e abrir o centro com d4, para valorizar a maioria de peões.",
           "tags": [
             "roque",
@@ -225,7 +225,7 @@
         },
         {
           "san": "Bxc6",
-          "why": "O bispo estava atacado pelo cavalo de d6. Ao capturar em c6 ele sai com ganho e elimina o defensor do peão de e5.",
+          "why": "O bispo estava atacado pelo cavalo de d6. Ao capturar em c6 ele sai da mira do cavalo e elimina o defensor do peão de e5. É uma troca igual de bispo por cavalo, sem ganho de material.",
           "plan": "Eliminar o defensor de e5 para recuperar o peão.",
           "tags": [
             "troca",

@@ -34,7 +34,7 @@
         },
         {
           "san": "c5",
-          "why": "O peão ataca o peão de d4 e desafia o centro pelo flanco, com o apoio do cavalo de f6.",
+          "why": "O peão ataca o peão de d4 e desafia o centro pelo flanco da dama.",
           "plan": "Pressionar d4 e criar uma posição desequilibrada.",
           "tags": [
             "centro",
