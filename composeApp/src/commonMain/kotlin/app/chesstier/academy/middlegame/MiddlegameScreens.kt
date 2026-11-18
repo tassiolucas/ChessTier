@@ -125,6 +125,7 @@ fun MiddlegameLessonScreen(
     lesson: MiddlegameLesson,
     onFinished: () -> Unit,
     modifier: Modifier = Modifier,
+    onTrain: (() -> Unit)? = null,
 ) {
     val texts = MiddlegameTexts.of(lesson.id) ?: return
     var choice by remember(lesson.id) { mutableStateOf<Int?>(null) }
@@ -154,6 +155,7 @@ fun MiddlegameLessonScreen(
             NotationText(stringResource(texts.explanation))
             if (right) ChessButton(stringResource(Res.string.academy_middlegame_done), ButtonKind.Primary, onFinished, Modifier.fillMaxWidth())
         }
+        onTrain?.let { app.chesstier.academy.training.TrainThemeButton(endgame = false, onClick = it, Modifier.fillMaxWidth()) }
     }
 }
 

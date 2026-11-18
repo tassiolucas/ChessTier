@@ -109,5 +109,5 @@ fun TrainRoute(id: String, reviews: ReviewBook, resume: ResumeTarget, onBack: ()
     val book = rememberFichaBook() ?: return Loading(onBack, 0)
     val ficha = book.fichas.firstOrNull { it.id == id } ?: return Loading(onBack, 1)
     RecordResume(resume, ficha.id, ficha.name, stringResource(Res.string.academy_resume_openings_train))
-    app.chesstier.academy.training.TrainingRoute("openings", ficha, reviews, onBack, onFinished)
+    app.chesstier.academy.training.TrainingRoute("openings", app.chesstier.academy.training.TrainingSubject.of(ficha), reviews, onBack, onFinished)
 }

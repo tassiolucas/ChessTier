@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "eslava",
+  "title": "Defesa Eslava",
+  "phase": "opening",
+  "eloMin": 1000,
+  "eloMax": 1799,
+  "side": "black",
+  "eco": "D17",
+  "intro": {
+    "why": "Você defende d5 com o peão de c, sem trancar o bispo de c8, que depois sai para f5 ou g4. É uma defesa sólida e com boas chances de igualar.",
+    "plan": "Capturar em c4, levar o bispo para f5 antes de jogar e6 e equilibrar com Cbd7 e e5."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Defesa Eslava",
+      "moves": [
+        {
+          "san": "d4"
+        },
+        {
+          "san": "d5",
+          "why": "O peão ocupa o centro, responde ao lance das Brancas e abre a diagonal do bispo de c8 e da dama.",
+          "plan": "Igualar o centro das Brancas e depois sustentar d5.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas atacam o centro com c4, oferecendo o gambito."
+        },
+        {
+          "san": "c4"
+        },
+        {
+          "san": "c6",
+          "why": "O peão protege d5 sem trancar o bispo de c8, a grande vantagem sobre e6.",
+          "plan": "Segurar o centro e sair com o bispo antes de e6.",
+          "tags": [
+            "centro",
+            "solidez"
+          ],
+          "reply": "As Brancas desenvolvem o cavalo com Cf3."
+        },
+        {
+          "san": "Nf3"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo desenvolve, reforça d5 e vigia e4.",
+          "plan": "Colocar as peças em jogo e capturar c4 na hora certa.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "As Brancas costumam desenvolver o outro cavalo com Cc3."
+        },
+        {
+          "san": "Nc3"
+        },
+        {
+          "san": "dxc4",
+          "why": "O peão captura em c4 agora que o cavalo de c3 já gastou tempo, e abre a diagonal do bispo de c8.",
+          "plan": "Levar o bispo para f5 antes de e6 e depois jogar Cbd7 e e5.",
+          "tags": [
+            "captura",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas impedem b5 com a4."
+        },
+        {
+          "san": "a4"
+        },
+        {
+          "san": "Bf5",
+          "why": "O bispo se desenvolve antes de e6 e controla e4, onde as Brancas queriam avançar.",
+          "plan": "Fortalecer o centro com e6, desenvolver o cavalo de b8 e roquear.",
+          "tags": [
+            "bispo",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas costumam jogar Ce5, centralizando o cavalo."
+        }
+      ]
+    }
+  ]
+}
