@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "pirc",
+  "title": "Defesa Pirc",
+  "phase": "opening",
+  "eloMin": 1400,
+  "eloMax": 1799,
+  "side": "black",
+  "eco": "B07",
+  "intro": {
+    "why": "Defesa hipermoderna: as Pretas deixam o centro com as Brancas para atacá-lo depois, com peças e peões.",
+    "plan": "Fianchetto com o bispo em g7 e roque curto, depois romper o centro branco com ...c5 ou ...e5 na hora certa."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Defesa Pirc",
+      "moves": [
+        {
+          "san": "e4"
+        },
+        {
+          "san": "d6",
+          "why": "O peão controla e5, abre a diagonal do bispo de c8 e prepara ...Cf6 sem medo do avanço e5.",
+          "plan": "Esperar o centro branco e atacá-lo depois, com as peças.",
+          "tags": [
+            "hipermoderna",
+            "desenvolvimento"
+          ],
+          "reply": "A resposta usual das Brancas é d4."
+        },
+        {
+          "san": "d4"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo desenvolve e ataca o peão de e4. As Pretas não ocupam o centro com peões; preferem atacá-lo.",
+          "plan": "Pressionar o peão de e4 e deixar as Brancas formarem o centro.",
+          "tags": [
+            "desenvolvimento",
+            "pressão"
+          ],
+          "reply": "As Brancas em geral jogam Cc3."
+        },
+        {
+          "san": "Nc3"
+        },
+        {
+          "san": "g6",
+          "why": "O peão prepara o fianchetto: o bispo de g7 pressionará o centro de longe, e o roque curto vem em seguida.",
+          "plan": "Fianchetto do bispo, roque curto e ruptura central.",
+          "tags": [
+            "fianchetto",
+            "desenvolvimento"
+          ]
+        }
+      ]
+    }
+  ]
+}

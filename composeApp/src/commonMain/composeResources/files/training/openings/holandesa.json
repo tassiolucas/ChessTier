@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "holandesa",
+  "title": "Defesa Holandesa",
+  "phase": "opening",
+  "eloMin": 1400,
+  "eloMax": 1799,
+  "side": "black",
+  "eco": "A81",
+  "intro": {
+    "why": "O peão de f5 controla e4 e prepara o ataque na ala do rei, mas enfraquece a diagonal e1–h4.",
+    "plan": "Fechar com ...d6 e preparar ...e5 (Leningrado) ou jogar ...d5 e ...c6 (Stonewall), atacando na ala do rei com ...Ce4."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Defesa Holandesa",
+      "moves": [
+        {
+          "san": "d4"
+        },
+        {
+          "san": "f5",
+          "why": "O peão controla e4 e prepara o ataque na ala do rei. Em troca, enfraquece a diagonal e1–h4 e deixa o rei exposto.",
+          "plan": "Dominar e4 e jogar pelo ataque no lado do rei.",
+          "tags": [
+            "controle de casas",
+            "ataque"
+          ],
+          "reply": "A resposta usual das Brancas é g3."
+        },
+        {
+          "san": "g3"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo desenvolve e reforça o controle de e4, apoiando o peão de f5.",
+          "plan": "Desenvolver as peças e vigiar e4.",
+          "tags": [
+            "desenvolvimento",
+            "controle de casas"
+          ],
+          "reply": "As Brancas em geral jogam Bg2."
+        },
+        {
+          "san": "Bg2"
+        },
+        {
+          "san": "g6",
+          "why": "O peão prepara o fianchetto: o bispo de g7 protege o rei, que o avanço de f5 deixou mais exposto.",
+          "plan": "Fianchetto do bispo e roque curto.",
+          "tags": [
+            "fianchetto",
+            "segurança"
+          ],
+          "reply": "O lance seguinte das Brancas costuma ser Cf3."
+        },
+        {
+          "san": "Nf3"
+        },
+        {
+          "san": "Bg7",
+          "why": "O bispo ocupa a longa diagonal, protege o rei e prepara o roque.",
+          "plan": "Terminar o desenvolvimento e roquear.",
+          "tags": [
+            "fianchetto",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas costumam responder com O-O."
+        },
+        {
+          "san": "O-O"
+        },
+        {
+          "san": "O-O",
+          "why": "O roque põe o rei atrás do fianchetto antes de as Pretas escolherem entre ...d6 e ...e5 ou ...d5 e ...c6.",
+          "plan": "Pôr o rei em segurança e escolher a estrutura.",
+          "tags": [
+            "roque",
+            "segurança"
+          ]
+        }
+      ]
+    }
+  ]
+}

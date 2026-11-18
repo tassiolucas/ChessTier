@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "alekhine",
+  "title": "Defesa Alekhine",
+  "phase": "opening",
+  "eloMin": 1400,
+  "eloMax": 1799,
+  "side": "black",
+  "eco": "B04",
+  "intro": {
+    "why": "As Pretas provocam o avanço dos peões brancos para depois atacá-los como alvos.",
+    "plan": "Pressionar os peões centrais com ...dxe5, ...Bg4 ou ...g6, quebrar a base em d4 e explorar o espaço que as Brancas cederam."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Defesa Alekhine",
+      "moves": [
+        {
+          "san": "e4"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo ataca o peão de e4 e provoca um avanço que pode virar alvo depois.",
+          "plan": "Atrair os peões brancos para a frente e atacá-los em seguida.",
+          "tags": [
+            "provocação",
+            "hipermoderna"
+          ],
+          "reply": "A resposta usual das Brancas é e5."
+        },
+        {
+          "san": "e5"
+        },
+        {
+          "san": "Nd5",
+          "why": "O cavalo escapa do peão de e5 e se centraliza em d5, de onde vigia c3, e3, f4 e b4.",
+          "plan": "Centralizar o cavalo e esperar a hora de atacar o peão de e5.",
+          "tags": [
+            "centro",
+            "retirada"
+          ],
+          "reply": "As Brancas em geral jogam d4."
+        },
+        {
+          "san": "d4"
+        },
+        {
+          "san": "d6",
+          "why": "O peão ataca o peão de e5, que as Brancas precisam sustentar, trocar ou defender, e abre a diagonal do bispo de c8.",
+          "plan": "Pressionar o peão avançado e abrir o jogo contra o espaço branco.",
+          "tags": [
+            "ataque",
+            "centro"
+          ],
+          "reply": "O lance seguinte das Brancas costuma ser Cf3."
+        },
+        {
+          "san": "Nf3"
+        }
+      ]
+    }
+  ]
+}

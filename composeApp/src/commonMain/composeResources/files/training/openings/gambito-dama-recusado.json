@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "id": "gambito-dama-recusado",
+  "title": "Gambito da Dama Recusado",
+  "phase": "opening",
+  "eloMin": 1000,
+  "eloMax": 2199,
+  "side": "black",
+  "eco": "D53",
+  "intro": {
+    "why": "As Pretas mantêm o peão de d5. O problema é o bispo de c8, que fica preso atrás da cadeia de peões.",
+    "plan": "Equilibrar com ...Cbd7, ...c6 e ...dxc4, ou liberar o jogo com ...c5 (Tarrasch). Libertar o bispo de c8 é a tarefa central."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Gambito da Dama Recusado",
+      "moves": [
+        {
+          "san": "d4"
+        },
+        {
+          "san": "d5",
+          "why": "O peão ocupa o centro e disputa e4, respondendo ao lance das Brancas com o mesmo plano.",
+          "plan": "Igualar o centro e manter uma estrutura sólida.",
+          "tags": [
+            "centro",
+            "igualdade"
+          ],
+          "reply": "A resposta usual das Brancas é c4."
+        },
+        {
+          "san": "c4"
+        },
+        {
+          "san": "e6",
+          "why": "O peão protege d5 e recusa o gambito: o centro fica firme e o bispo de f8 ganha caminho. O preço é o bispo de c8, preso atrás da cadeia.",
+          "plan": "Manter o centro e libertar o bispo de c8 mais tarde.",
+          "tags": [
+            "centro",
+            "solidez"
+          ],
+          "reply": "As Brancas em geral jogam Cc3."
+        },
+        {
+          "san": "Nc3"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo desenvolve, controla e4 e d5 e prepara o roque.",
+          "plan": "Desenvolver as peças menores e proteger o peão de d5.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "O lance seguinte das Brancas costuma ser Bg5."
+        },
+        {
+          "san": "Bg5"
+        },
+        {
+          "san": "Be7",
+          "why": "O bispo desenvolve e desfaz a cravada do bispo de g5 sobre o cavalo de f6, protegendo a dama.",
+          "plan": "Quebrar a cravada e roquear.",
+          "tags": [
+            "desenvolvimento",
+            "cravada"
+          ],
+          "reply": "As Brancas costumam responder com e3."
+        },
+        {
+          "san": "e3"
+        },
+        {
+          "san": "O-O",
+          "why": "O roque tira o rei do centro e liga as torres antes de as Brancas completarem o desenvolvimento.",
+          "plan": "Pôr o rei em segurança e preparar ...Cbd7 e ...c6.",
+          "tags": [
+            "roque",
+            "segurança"
+          ],
+          "reply": "A resposta usual das Brancas é Cf3."
+        },
+        {
+          "san": "Nf3"
+        },
+        {
+          "san": "Nbd7",
+          "why": "O cavalo desenvolve, protege o cavalo de f6 e prepara ...c6 e ...dxc4, ou então ...c5 com a estrutura Tarrasch.",
+          "plan": "Completar o desenvolvimento e escolher o plano para libertar o bispo de c8.",
+          "tags": [
+            "desenvolvimento",
+            "solidez"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "troca",
+      "name": "Variante da Troca",
+      "moves": [
+        {
+          "san": "d4"
+        },
+        {
+          "san": "d5",
+          "why": "O peão ocupa o centro e disputa e4, respondendo ao lance das Brancas com o mesmo plano.",
+          "plan": "Igualar o centro e manter uma estrutura sólida.",
+          "tags": [
+            "centro",
+            "igualdade"
+          ],
+          "reply": "A resposta usual das Brancas é c4."
+        },
+        {
+          "san": "c4"
+        },
+        {
+          "san": "e6",
+          "why": "O peão protege d5 e recusa o gambito: o centro fica firme e o bispo de f8 ganha caminho. O preço é o bispo de c8, preso atrás da cadeia.",
+          "plan": "Manter o centro e libertar o bispo de c8 mais tarde.",
+          "tags": [
+            "centro",
+            "solidez"
+          ],
+          "reply": "As Brancas em geral jogam Cc3."
+        },
+        {
+          "san": "Nc3"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo desenvolve, controla e4 e d5 e prepara o roque.",
+          "plan": "Desenvolver as peças menores e proteger o peão de d5.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "O lance seguinte das Brancas costuma ser cxd5."
+        },
+        {
+          "san": "cxd5"
+        },
+        {
+          "san": "exd5",
+          "why": "O peão recaptura em d5, mantém o centro e abre a diagonal do bispo de c8, que fica livre de novo.",
+          "plan": "Recapturar com o peão de e e jogar uma estrutura sólida.",
+          "tags": [
+            "troca",
+            "centro"
+          ],
+          "reply": "As Brancas costumam responder com Bg5."
+        },
+        {
+          "san": "Bg5"
+        },
+        {
+          "san": "Be7",
+          "why": "O bispo desenvolve e desfaz a cravada do bispo de g5 sobre o cavalo de f6, protegendo a dama.",
+          "plan": "Quebrar a cravada e roquear.",
+          "tags": [
+            "desenvolvimento",
+            "cravada"
+          ],
+          "reply": "A resposta usual das Brancas é e3."
+        },
+        {
+          "san": "e3"
+        },
+        {
+          "san": "c6",
+          "why": "O peão protege d5 e consolida o centro; é a estrutura Carlsbad, em que as Brancas jogam a minoria na ala da dama e as Pretas atacam no lado do rei.",
+          "plan": "Defender d5 e contra-atacar no lado do rei com ...Ce4 e ...f5.",
+          "tags": [
+            "estrutura",
+            "solidez"
+          ],
+          "reply": "As Brancas em geral jogam Bd3."
+        },
+        {
+          "san": "Bd3"
+        },
+        {
+          "san": "Nbd7",
+          "why": "O cavalo desenvolve, protege o cavalo de f6 e e5 e prepara ...Ce4 para trocar o bispo de g5.",
+          "plan": "Trocar o bispo de g5 e liberar o jogo no lado do rei.",
+          "tags": [
+            "desenvolvimento",
+            "troca"
+          ]
+        }
+      ]
+    }
+  ]
+}

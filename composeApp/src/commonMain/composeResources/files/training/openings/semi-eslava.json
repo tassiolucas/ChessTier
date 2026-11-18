@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "id": "semi-eslava",
+  "title": "Defesa Semi-Eslava",
+  "phase": "opening",
+  "eloMin": 1400,
+  "eloMax": 2199,
+  "side": "black",
+  "eco": "D43",
+  "intro": {
+    "why": "Junta a solidez da Eslava com a de e6. As Pretas aceitam o bispo de c8 fechado em troca de contra-jogo com ...dxc4 e ...b5.",
+    "plan": "Capturar em c4 e jogar ...b5, levar o bispo a b7 e romper com ...c5 para liberar o jogo, e equilibrar a abertura com ...a6."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Defesa Semi-Eslava",
+      "moves": [
+        {
+          "san": "d4"
+        },
+        {
+          "san": "d5",
+          "why": "O peão ocupa o centro e disputa e4, respondendo ao lance das Brancas com o mesmo plano.",
+          "plan": "Igualar o centro e manter uma estrutura sólida.",
+          "tags": [
+            "centro",
+            "igualdade"
+          ],
+          "reply": "A resposta usual das Brancas é c4."
+        },
+        {
+          "san": "c4"
+        },
+        {
+          "san": "c6",
+          "why": "O peão protege d5 sem fechar a diagonal do bispo de c8, a ideia central das defesas eslavas.",
+          "plan": "Sustentar o centro e abrir caminho para ...dxc4.",
+          "tags": [
+            "centro",
+            "solidez"
+          ],
+          "reply": "As Brancas em geral jogam Cf3."
+        },
+        {
+          "san": "Nf3"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo desenvolve e vigia d5 e e4, apoiando o centro preto.",
+          "plan": "Desenvolver as peças menores antes de definir a estrutura.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "O lance seguinte das Brancas costuma ser Cc3."
+        },
+        {
+          "san": "Nc3"
+        },
+        {
+          "san": "e6",
+          "why": "O peão reforça o centro e libera o bispo de f8. Em troca, o bispo de c8 fica fechado por um tempo.",
+          "plan": "Completar a cadeia c6, d5 e e6 e preparar ...dxc4.",
+          "tags": [
+            "centro",
+            "solidez"
+          ],
+          "reply": "As Brancas costumam responder com e3."
+        },
+        {
+          "san": "e3"
+        },
+        {
+          "san": "Nbd7",
+          "why": "O cavalo desenvolve, protege o cavalo de f6 e prepara ...dxc4 e ...e5 ou ...c5.",
+          "plan": "Terminar o desenvolvimento e escolher a hora de capturar em c4.",
+          "tags": [
+            "desenvolvimento",
+            "solidez"
+          ],
+          "reply": "A resposta usual das Brancas é Bd3."
+        },
+        {
+          "san": "Bd3"
+        },
+        {
+          "san": "dxc4",
+          "why": "O peão captura em c4. Se o bispo recapturar, ele fica exposto a ...b5, que o expulsa e libera o jogo preto.",
+          "plan": "Ganhar tempo contra o bispo e abrir o jogo com ...b5.",
+          "tags": [
+            "captura",
+            "contra-jogo"
+          ],
+          "reply": "As Brancas em geral jogam Bxc4."
+        },
+        {
+          "san": "Bxc4"
+        },
+        {
+          "san": "b5",
+          "why": "O peão ataca o bispo de c4 e ganha espaço na ala da dama. Prepara o bispo em b7 e ...a6 para equilibrar a abertura.",
+          "plan": "Expulsar o bispo, desenvolver o bispo de c8 em b7 e romper com ...c5.",
+          "tags": [
+            "espaço",
+            "ataque"
+          ]
+        }
+      ]
+    }
+  ]
+}

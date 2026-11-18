@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "india-dama",
+  "title": "Defesa Índia da Dama",
+  "phase": "opening",
+  "eloMin": 1400,
+  "eloMax": 1799,
+  "side": "black",
+  "eco": "E17",
+  "intro": {
+    "why": "Controla e4 com o bispo de b7 e o cavalo de f6, sem mexer em d5. É uma defesa sólida contra 3.Cf3.",
+    "plan": "Pressionar e4 com o bispo de b7 e o cavalo de f6, roquear e jogar ...d5 ou ...c5 no momento certo."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Defesa Índia da Dama",
+      "moves": [
+        {
+          "san": "d4"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo desenvolve e controla e4 e d5, sem comprometer nenhum peão no centro.",
+          "plan": "Desenvolver e deixar a estrutura em aberto.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "A resposta usual das Brancas é c4."
+        },
+        {
+          "san": "c4"
+        },
+        {
+          "san": "e6",
+          "why": "O peão abre a diagonal do bispo de f8 e mantém a estrutura flexível, vigiando d5.",
+          "plan": "Preparar um fianchetto sem comprometer o centro.",
+          "tags": [
+            "estrutura",
+            "flexibilidade"
+          ],
+          "reply": "As Brancas em geral jogam Cf3."
+        },
+        {
+          "san": "Nf3"
+        },
+        {
+          "san": "b6",
+          "why": "O peão prepara o fianchetto do bispo de c8, que irá a b7 vigiar e4 e o centro.",
+          "plan": "Desenvolver o bispo na longa diagonal e controlar e4.",
+          "tags": [
+            "fianchetto",
+            "controle de casas"
+          ],
+          "reply": "O lance seguinte das Brancas costuma ser g3."
+        },
+        {
+          "san": "g3"
+        },
+        {
+          "san": "Bb7",
+          "why": "O bispo ocupa a longa diagonal e passa a vigiar e4 e d5, as casas centrais.",
+          "plan": "Disputar o controle de e4 com o bispo e o cavalo de f6.",
+          "tags": [
+            "fianchetto",
+            "centro"
+          ],
+          "reply": "As Brancas costumam responder com Bg2."
+        },
+        {
+          "san": "Bg2"
+        },
+        {
+          "san": "Be7",
+          "why": "O bispo desenvolve e libera o roque curto.",
+          "plan": "Roquear e jogar ...d5 ou ...c5 no momento certo.",
+          "tags": [
+            "desenvolvimento",
+            "roque"
+          ]
+        }
+      ]
+    }
+  ]
+}

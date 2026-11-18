@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "bogo-india",
+  "title": "Defesa Bogo-Índia",
+  "phase": "opening",
+  "eloMin": 1400,
+  "eloMax": 1799,
+  "side": "black",
+  "eco": "E11",
+  "intro": {
+    "why": "O xeque em b4 força uma decisão das Brancas e evita a Nimzo-Índia. É uma defesa segura, que troca peças com tranquilidade.",
+    "plan": "Trocar o bispo, roquear e jogar ...d5, atacando d4 com ...c5."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Defesa Bogo-Índia",
+      "moves": [
+        {
+          "san": "d4"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo desenvolve e controla e4 e d5, sem comprometer nenhum peão no centro.",
+          "plan": "Desenvolver e deixar a estrutura em aberto.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "A resposta usual das Brancas é c4."
+        },
+        {
+          "san": "c4"
+        },
+        {
+          "san": "e6",
+          "why": "O peão abre a diagonal do bispo de f8 e prepara o xeque em b4.",
+          "plan": "Preparar o desenvolvimento do bispo com xeque.",
+          "tags": [
+            "desenvolvimento",
+            "preparação"
+          ],
+          "reply": "As Brancas em geral jogam Cf3."
+        },
+        {
+          "san": "Nf3"
+        },
+        {
+          "san": "Bb4+",
+          "why": "O bispo dá xeque e obriga as Brancas a responder antes de desenvolverem o cavalo de b1 para c3, o que evita a Nimzo-Índia.",
+          "plan": "Forçar as Brancas a decidir como responder e trocar o bispo.",
+          "tags": [
+            "xeque",
+            "iniciativa"
+          ],
+          "reply": "O lance seguinte das Brancas costuma ser Bd2."
+        },
+        {
+          "san": "Bd2"
+        },
+        {
+          "san": "Qe7",
+          "why": "A dama protege o bispo de b4, atacado pelo bispo de d2, e se prepara para trocar o bispo e roquear.",
+          "plan": "Proteger o bispo, trocar as peças e jogar ...O-O e ...d5.",
+          "tags": [
+            "defesa",
+            "desenvolvimento"
+          ]
+        }
+      ]
+    }
+  ]
+}

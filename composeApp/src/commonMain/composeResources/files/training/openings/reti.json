@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "reti",
+  "title": "Abertura Réti",
+  "phase": "opening",
+  "eloMin": 1400,
+  "eloMax": 1799,
+  "side": "white",
+  "eco": "A09",
+  "intro": {
+    "why": "Abertura hipermoderna: as Brancas atacam o centro preto a partir do flanco, com fianchetto.",
+    "plan": "Fianchetto com g3 e Bg2, atacar d5 com c4 e jogar no centro depois, às vezes com b3 e um fianchetto duplo."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Abertura Réti",
+      "moves": [
+        {
+          "san": "Nf3",
+          "why": "O cavalo desenvolve e vigia e5 e d4, sem comprometer nenhum peão no centro. É o início do plano hipermoderno.",
+          "plan": "Desenvolver e atacar o centro à distância.",
+          "tags": [
+            "hipermoderna",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam ocupar o centro com d5."
+        },
+        {
+          "san": "d5"
+        },
+        {
+          "san": "c4",
+          "why": "O peão ataca o peão de d5 e disputa o centro pelo flanco.",
+          "plan": "Pressionar d5 e escolher o esquema de desenvolvimento depois.",
+          "tags": [
+            "centro",
+            "ataque"
+          ],
+          "reply": "A resposta usual das Pretas é e6."
+        },
+        {
+          "san": "e6"
+        },
+        {
+          "san": "g3",
+          "why": "O peão prepara o fianchetto do bispo de f1, que irá a g2.",
+          "plan": "Colocar o bispo na longa diagonal e roquear.",
+          "tags": [
+            "fianchetto",
+            "preparação"
+          ],
+          "reply": "As Pretas em geral jogam Cf6."
+        },
+        {
+          "san": "Nf6"
+        },
+        {
+          "san": "Bg2",
+          "why": "O bispo ocupa a longa diagonal, de onde mira o centro e a ala da dama, e prepara o roque.",
+          "plan": "Terminar o desenvolvimento e roquear.",
+          "tags": [
+            "fianchetto",
+            "desenvolvimento"
+          ],
+          "reply": "O lance seguinte das Pretas costuma ser Be7."
+        },
+        {
+          "san": "Be7"
+        },
+        {
+          "san": "O-O",
+          "why": "O roque tira o rei do centro e liga as torres, completando o esquema hipermoderno.",
+          "plan": "Roquear e jogar no centro com d4 ou b3.",
+          "tags": [
+            "roque",
+            "segurança"
+          ],
+          "reply": "As Pretas costumam responder com O-O."
+        },
+        {
+          "san": "O-O"
+        }
+      ]
+    }
+  ]
+}

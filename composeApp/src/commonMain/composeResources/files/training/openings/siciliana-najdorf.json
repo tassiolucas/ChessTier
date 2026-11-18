@@ -1,0 +1,343 @@
+{
+  "schema": 1,
+  "id": "siciliana-najdorf",
+  "title": "Siciliana, Variante Najdorf",
+  "phase": "opening",
+  "eloMin": 1400,
+  "eloMax": 2199,
+  "side": "black",
+  "eco": "B90",
+  "intro": {
+    "why": "O lance ...a6 impede Cb5 e Bb5, prepara ...e5 ou ...b5 e deixa as Pretas flexíveis para lutar pela vitória, mesmo com as peças pretas.",
+    "plan": "Jogar ...e5 ou ...e6 conforme o plano branco, e contra-atacar na ala da dama com ...b5, o bispo em b7 e a coluna c."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Siciliana, Variante Najdorf",
+      "moves": [
+        {
+          "san": "e4"
+        },
+        {
+          "san": "c5",
+          "why": "O peão ataca o centro branco pelo flanco, sem copiar o lance das Brancas. É a forma mais combativa de lutar pelo controle de d4.",
+          "plan": "Disputar d4 e criar uma posição assimétrica, em que as Pretas jogam para ganhar.",
+          "tags": [
+            "centro",
+            "assimetria"
+          ],
+          "reply": "A resposta usual das Brancas é Cf3."
+        },
+        {
+          "san": "Nf3"
+        },
+        {
+          "san": "d6",
+          "why": "O peão controla e5, impede o avanço e5 contra o futuro cavalo de f6 e abre a diagonal do bispo de c8.",
+          "plan": "Preparar ...Cf6 sem medo de e5 e montar um centro sólido.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas em geral jogam d4."
+        },
+        {
+          "san": "d4"
+        },
+        {
+          "san": "cxd4",
+          "why": "O peão captura em d4 e troca o peão do flanco por um peão central, abrindo a coluna c para as Pretas.",
+          "plan": "Trocar o peão de c pelo peão central e usar a coluna c semiaberta.",
+          "tags": [
+            "troca",
+            "centro"
+          ],
+          "reply": "O lance seguinte das Brancas costuma ser Cxd4."
+        },
+        {
+          "san": "Nxd4"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo desenvolve com tempo e ataca o peão de e4, obrigando as Brancas a defendê-lo.",
+          "plan": "Desenvolver as peças menores atacando o centro branco.",
+          "tags": [
+            "desenvolvimento",
+            "pressão"
+          ],
+          "reply": "As Brancas costumam responder com Cc3."
+        },
+        {
+          "san": "Nc3"
+        },
+        {
+          "san": "a6",
+          "why": "O peão controla b5, impedindo que o cavalo ou o bispo branco ocupem b5, e prepara ...b5 para ganhar espaço na ala da dama.",
+          "plan": "Ganhar espaço com ...b5 e escolher entre ...e5 e ...e6 conforme o plano das Brancas.",
+          "tags": [
+            "prevenção",
+            "espaço"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ataque-ingles",
+      "name": "Ataque Inglês",
+      "moves": [
+        {
+          "san": "e4"
+        },
+        {
+          "san": "c5",
+          "why": "O peão ataca o centro branco pelo flanco, sem copiar o lance das Brancas. É a forma mais combativa de lutar pelo controle de d4.",
+          "plan": "Disputar d4 e criar uma posição assimétrica, em que as Pretas jogam para ganhar.",
+          "tags": [
+            "centro",
+            "assimetria"
+          ],
+          "reply": "A resposta usual das Brancas é Cf3."
+        },
+        {
+          "san": "Nf3"
+        },
+        {
+          "san": "d6",
+          "why": "O peão controla e5, impede o avanço e5 contra o futuro cavalo de f6 e abre a diagonal do bispo de c8.",
+          "plan": "Preparar ...Cf6 sem medo de e5 e montar um centro sólido.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas em geral jogam d4."
+        },
+        {
+          "san": "d4"
+        },
+        {
+          "san": "cxd4",
+          "why": "O peão captura em d4 e troca o peão do flanco por um peão central, abrindo a coluna c para as Pretas.",
+          "plan": "Trocar o peão de c pelo peão central e usar a coluna c semiaberta.",
+          "tags": [
+            "troca",
+            "centro"
+          ],
+          "reply": "O lance seguinte das Brancas costuma ser Cxd4."
+        },
+        {
+          "san": "Nxd4"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo desenvolve com tempo e ataca o peão de e4, obrigando as Brancas a defendê-lo.",
+          "plan": "Desenvolver as peças menores atacando o centro branco.",
+          "tags": [
+            "desenvolvimento",
+            "pressão"
+          ],
+          "reply": "As Brancas costumam responder com Cc3."
+        },
+        {
+          "san": "Nc3"
+        },
+        {
+          "san": "a6",
+          "why": "O peão controla b5, impedindo que o cavalo ou o bispo branco ocupem b5, e prepara ...b5 para ganhar espaço na ala da dama.",
+          "plan": "Ganhar espaço com ...b5 e escolher entre ...e5 e ...e6 conforme o plano das Brancas.",
+          "tags": [
+            "prevenção",
+            "espaço"
+          ],
+          "reply": "A resposta usual das Brancas é Be3."
+        },
+        {
+          "san": "Be3"
+        },
+        {
+          "san": "e5",
+          "why": "O peão expulsa o cavalo de d4 e ocupa o centro. O preço é a casa d5, que as Pretas passam a vigiar com cuidado.",
+          "plan": "Dominar o centro e vigiar d5 enquanto as Brancas preparam o ataque.",
+          "tags": [
+            "centro",
+            "expulsão"
+          ],
+          "reply": "As Brancas em geral jogam Cb3."
+        },
+        {
+          "san": "Nb3"
+        },
+        {
+          "san": "Be6",
+          "why": "O bispo desenvolve, vigia a casa d5 e pressiona o cavalo de b3.",
+          "plan": "Controlar d5 e preparar ...Cbd7 e ...Be7.",
+          "tags": [
+            "desenvolvimento",
+            "controle de casas"
+          ],
+          "reply": "O lance seguinte das Brancas costuma ser f3."
+        },
+        {
+          "san": "f3"
+        },
+        {
+          "san": "Be7",
+          "why": "O bispo desenvolve atrás do peão de e5 e libera o roque curto.",
+          "plan": "Completar o desenvolvimento e roquear antes do ataque branco.",
+          "tags": [
+            "desenvolvimento",
+            "roque"
+          ],
+          "reply": "As Brancas costumam responder com Dd2."
+        },
+        {
+          "san": "Qd2"
+        },
+        {
+          "san": "O-O",
+          "why": "O roque tira o rei do centro antes de as Brancas avançarem os peões de g e h contra ele.",
+          "plan": "Pôr o rei em segurança e passar ao contra-ataque na ala da dama.",
+          "tags": [
+            "roque",
+            "segurança"
+          ],
+          "reply": "A resposta usual das Brancas é O-O-O."
+        },
+        {
+          "san": "O-O-O"
+        },
+        {
+          "san": "Nbd7",
+          "why": "O cavalo termina o desenvolvimento, protege o peão de e5 e prepara o contra-ataque com ...b5 e a torre na coluna c.",
+          "plan": "Contra-atacar na ala da dama enquanto as Brancas atacam o rei.",
+          "tags": [
+            "desenvolvimento",
+            "contra-ataque"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "peao-envenenado",
+      "name": "Peão envenenado",
+      "moves": [
+        {
+          "san": "e4"
+        },
+        {
+          "san": "c5",
+          "why": "O peão ataca o centro branco pelo flanco, sem copiar o lance das Brancas. É a forma mais combativa de lutar pelo controle de d4.",
+          "plan": "Disputar d4 e criar uma posição assimétrica, em que as Pretas jogam para ganhar.",
+          "tags": [
+            "centro",
+            "assimetria"
+          ],
+          "reply": "A resposta usual das Brancas é Cf3."
+        },
+        {
+          "san": "Nf3"
+        },
+        {
+          "san": "d6",
+          "why": "O peão controla e5, impede o avanço e5 contra o futuro cavalo de f6 e abre a diagonal do bispo de c8.",
+          "plan": "Preparar ...Cf6 sem medo de e5 e montar um centro sólido.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas em geral jogam d4."
+        },
+        {
+          "san": "d4"
+        },
+        {
+          "san": "cxd4",
+          "why": "O peão captura em d4 e troca o peão do flanco por um peão central, abrindo a coluna c para as Pretas.",
+          "plan": "Trocar o peão de c pelo peão central e usar a coluna c semiaberta.",
+          "tags": [
+            "troca",
+            "centro"
+          ],
+          "reply": "O lance seguinte das Brancas costuma ser Cxd4."
+        },
+        {
+          "san": "Nxd4"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo desenvolve com tempo e ataca o peão de e4, obrigando as Brancas a defendê-lo.",
+          "plan": "Desenvolver as peças menores atacando o centro branco.",
+          "tags": [
+            "desenvolvimento",
+            "pressão"
+          ],
+          "reply": "As Brancas costumam responder com Cc3."
+        },
+        {
+          "san": "Nc3"
+        },
+        {
+          "san": "a6",
+          "why": "O peão controla b5, impedindo que o cavalo ou o bispo branco ocupem b5, e prepara ...b5 para ganhar espaço na ala da dama.",
+          "plan": "Ganhar espaço com ...b5 e escolher entre ...e5 e ...e6 conforme o plano das Brancas.",
+          "tags": [
+            "prevenção",
+            "espaço"
+          ],
+          "reply": "A resposta usual das Brancas é Bg5."
+        },
+        {
+          "san": "Bg5"
+        },
+        {
+          "san": "e6",
+          "why": "O peão abre a diagonal do bispo de f8 e prepara o bispo em e7 e a dama em c7, a estrutura típica da Najdorf.",
+          "plan": "Desenvolver as peças atrás da cadeia e6 e d6.",
+          "tags": [
+            "estrutura",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas em geral jogam f4."
+        },
+        {
+          "san": "f4"
+        },
+        {
+          "san": "Qb6",
+          "why": "A dama ataca o peão de b2 e o cavalo de d4 ao mesmo tempo. O peão ficou sem defesa quando o bispo saiu de c1.",
+          "plan": "Ganhar um peão, aceitando o risco de deixar a dama longe do rei.",
+          "tags": [
+            "ataque",
+            "material"
+          ],
+          "reply": "O lance seguinte das Brancas costuma ser Dd2."
+        },
+        {
+          "san": "Qd2"
+        },
+        {
+          "san": "Qxb2",
+          "why": "A dama captura o peão envenenado. O ganho de material é real, mas a dama se afasta do rei e passa a ser perseguida pela torre branca.",
+          "plan": "Aproveitar o peão extra e escapar do ataque com a dama.",
+          "tags": [
+            "captura",
+            "risco"
+          ],
+          "reply": "As Brancas costumam responder com Tb1."
+        },
+        {
+          "san": "Rb1"
+        },
+        {
+          "san": "Qa3",
+          "why": "A dama sai da mira da torre de b1 e ataca o cavalo de c3 pela terceira fileira, mantendo o peão extra.",
+          "plan": "Manter o peão ganho e a iniciativa da dama, ainda com muito cuidado.",
+          "tags": [
+            "captura",
+            "iniciativa"
+          ]
+        }
+      ]
+    }
+  ]
+}

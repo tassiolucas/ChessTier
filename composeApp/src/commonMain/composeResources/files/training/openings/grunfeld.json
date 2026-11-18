@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "id": "grunfeld",
+  "title": "Defesa Grünfeld",
+  "phase": "opening",
+  "eloMin": 1400,
+  "eloMax": 2199,
+  "side": "black",
+  "eco": "D85",
+  "intro": {
+    "why": "As Pretas deixam as Brancas formarem um grande centro e o atacam com ...c5, o bispo em g7, o cavalo em c6 e a dama em a5.",
+    "plan": "Pressionar d4 com ...c5, o cavalo em c6 e a dama em a5, atacar a base do centro e recuperar o peão se o centro cair."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Defesa Grünfeld",
+      "moves": [
+        {
+          "san": "d4"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo desenvolve e controla e4 e d5, sem comprometer nenhum peão no centro.",
+          "plan": "Desenvolver e deixar a estrutura em aberto.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "A resposta usual das Brancas é c4."
+        },
+        {
+          "san": "c4"
+        },
+        {
+          "san": "g6",
+          "why": "O peão prepara o fianchetto: o bispo de g7 pressionará o centro branco de longe.",
+          "plan": "Preparar o bispo de g7 e o roque curto.",
+          "tags": [
+            "fianchetto",
+            "desenvolvimento"
+          ],
+          "reply": "As Brancas em geral jogam Cc3."
+        },
+        {
+          "san": "Nc3"
+        },
+        {
+          "san": "d5",
+          "why": "O peão ataca o peão de c4 e desafia o centro de imediato. É o lance que define a Grünfeld e a diferencia da Índia do Rei.",
+          "plan": "Atacar o centro branco antes que ele se consolide.",
+          "tags": [
+            "centro",
+            "ataque"
+          ],
+          "reply": "O lance seguinte das Brancas costuma ser cxd5."
+        },
+        {
+          "san": "cxd5"
+        },
+        {
+          "san": "Nxd5",
+          "why": "O cavalo recaptura em d5 e ataca o cavalo de c3, que sustenta o centro branco.",
+          "plan": "Centralizar o cavalo e pressionar o cavalo de c3.",
+          "tags": [
+            "captura",
+            "centro"
+          ],
+          "reply": "As Brancas costumam responder com e4."
+        },
+        {
+          "san": "e4"
+        },
+        {
+          "san": "Nxc3",
+          "why": "O cavalo atacado pelo peão de e4 captura o cavalo de c3. Depois de bxc3, as Brancas ficam com um grande centro, que as Pretas poderão atacar.",
+          "plan": "Trocar o cavalo e transformar o centro branco em alvo.",
+          "tags": [
+            "troca",
+            "contra-ataque"
+          ],
+          "reply": "A resposta usual das Brancas é bxc3."
+        },
+        {
+          "san": "bxc3"
+        },
+        {
+          "san": "Bg7",
+          "why": "O bispo ocupa a longa diagonal e pressiona d4, a base do centro branco.",
+          "plan": "Atacar o centro com ...c5, o cavalo em c6 e a dama em a5.",
+          "tags": [
+            "pressão",
+            "fianchetto"
+          ]
+        }
+      ]
+    }
+  ]
+}

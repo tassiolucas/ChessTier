@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "id": "nimzo-india",
+  "title": "Defesa Nimzo-Índia",
+  "phase": "opening",
+  "eloMin": 1400,
+  "eloMax": 2199,
+  "side": "black",
+  "eco": "E48",
+  "intro": {
+    "why": "O bispo crava o cavalo de c3 e as Pretas controlam e4 com peças. A ideia é dobrar os peões c brancos.",
+    "plan": "Trocar o bispo pelo cavalo e atacar os peões fracos com ...c5 e ...d6, ou manter o centro com ...d5 ou ...b6."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Defesa Nimzo-Índia",
+      "moves": [
+        {
+          "san": "d4"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo desenvolve e controla e4 e d5, sem comprometer nenhum peão no centro.",
+          "plan": "Desenvolver e deixar a estrutura em aberto.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "A resposta usual das Brancas é c4."
+        },
+        {
+          "san": "c4"
+        },
+        {
+          "san": "e6",
+          "why": "O peão abre a diagonal do bispo de f8 e prepara a cravada do bispo em b4, além de vigiar d5.",
+          "plan": "Preparar ...Bb4 contra o cavalo de c3.",
+          "tags": [
+            "desenvolvimento",
+            "preparação"
+          ],
+          "reply": "As Brancas em geral jogam Cc3."
+        },
+        {
+          "san": "Nc3"
+        },
+        {
+          "san": "Bb4",
+          "why": "O bispo crava o cavalo de c3 contra o rei e ameaça dobrar os peões brancos ao capturar o cavalo. O cavalo de c3 é quem controla e4.",
+          "plan": "Atacar o cavalo que controla e4 e dobrar os peões brancos.",
+          "tags": [
+            "cravada",
+            "pressão"
+          ],
+          "reply": "O lance seguinte das Brancas costuma ser e3."
+        },
+        {
+          "san": "e3"
+        },
+        {
+          "san": "O-O",
+          "why": "O roque tira o rei do centro e completa o desenvolvimento antes de definir a estrutura.",
+          "plan": "Pôr o rei em segurança e escolher entre ...d5 e ...c5.",
+          "tags": [
+            "roque",
+            "segurança"
+          ],
+          "reply": "As Brancas costumam responder com Bd3."
+        },
+        {
+          "san": "Bd3"
+        },
+        {
+          "san": "d5",
+          "why": "O peão ocupa o centro e disputa e4, com o apoio do cavalo de f6 e do peão de e6.",
+          "plan": "Ocupar o centro e responder à pressão do bispo de d3.",
+          "tags": [
+            "centro",
+            "igualdade"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classica",
+      "name": "Variante Clássica",
+      "moves": [
+        {
+          "san": "d4"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo desenvolve e controla e4 e d5, sem comprometer nenhum peão no centro.",
+          "plan": "Desenvolver e deixar a estrutura em aberto.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "A resposta usual das Brancas é c4."
+        },
+        {
+          "san": "c4"
+        },
+        {
+          "san": "e6",
+          "why": "O peão abre a diagonal do bispo de f8 e prepara a cravada do bispo em b4, além de vigiar d5.",
+          "plan": "Preparar ...Bb4 contra o cavalo de c3.",
+          "tags": [
+            "desenvolvimento",
+            "preparação"
+          ],
+          "reply": "As Brancas em geral jogam Cc3."
+        },
+        {
+          "san": "Nc3"
+        },
+        {
+          "san": "Bb4",
+          "why": "O bispo crava o cavalo de c3 contra o rei e ameaça dobrar os peões brancos ao capturar o cavalo. O cavalo de c3 é quem controla e4.",
+          "plan": "Atacar o cavalo que controla e4 e dobrar os peões brancos.",
+          "tags": [
+            "cravada",
+            "pressão"
+          ],
+          "reply": "O lance seguinte das Brancas costuma ser Dc2."
+        },
+        {
+          "san": "Qc2"
+        },
+        {
+          "san": "O-O",
+          "why": "O roque tira o rei do centro. A dama em c2 evita peões dobrados, mas as Pretas já completam o desenvolvimento em segurança.",
+          "plan": "Pôr o rei em segurança e responder ao plano das Brancas.",
+          "tags": [
+            "roque",
+            "segurança"
+          ],
+          "reply": "As Brancas costumam responder com a3."
+        },
+        {
+          "san": "a3"
+        },
+        {
+          "san": "Bxc3+",
+          "why": "O bispo, atacado pelo peão de a3, troca-se pelo cavalo de c3, que controlava e4. As Brancas ficam com o par de bispos, e as Pretas ganham a casa e4.",
+          "plan": "Trocar o bispo pelo cavalo e controlar e4.",
+          "tags": [
+            "troca",
+            "controle de casas"
+          ],
+          "reply": "A resposta usual das Brancas é Dxc3."
+        },
+        {
+          "san": "Qxc3"
+        },
+        {
+          "san": "b6",
+          "why": "O peão prepara o bispo de c8 para a longa diagonal, onde ele pressionará e4 e o centro branco.",
+          "plan": "Desenvolver o bispo em b7 e lutar por e4.",
+          "tags": [
+            "fianchetto",
+            "pressão"
+          ]
+        }
+      ]
+    }
+  ]
+}

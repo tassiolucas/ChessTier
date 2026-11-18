@@ -1,0 +1,268 @@
+{
+  "schema": 1,
+  "id": "espanhola",
+  "title": "Abertura Espanhola (Ruy Lopez)",
+  "phase": "opening",
+  "eloMin": 1000,
+  "eloMax": 2199,
+  "side": "white",
+  "eco": "C84",
+  "intro": {
+    "why": "O bispo pressiona o cavalo que defende o peão de e5. Não há ameaça imediata, mas a pressão de longo prazo faz da Espanhola uma das aberturas mais estudadas do xadrez.",
+    "plan": "Roque cedo, depois c3 e d4 para formar o centro, com a torre em e1 apoiando o peão de e4."
+  },
+  "lines": [
+    {
+      "id": "principal",
+      "name": "Abertura Espanhola (Ruy Lopez)",
+      "moves": [
+        {
+          "san": "e4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de f1 e para a dama.",
+          "plan": "Ocupar o centro e liberar as peças.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam responder com e5, ocupando também o centro."
+        },
+        {
+          "san": "e5"
+        },
+        {
+          "san": "Nf3",
+          "why": "O cavalo desenvolve com tempo e ataca o peão de e5, obrigando as Pretas a defendê-lo.",
+          "plan": "Desenvolver as peças menores e preparar o roque.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "A resposta usual das Pretas é Cc6."
+        },
+        {
+          "san": "Nc6"
+        },
+        {
+          "san": "Bb5",
+          "why": "O bispo pressiona o cavalo de c6, que defende o peão de e5. Não ganha nada de imediato, mas põe a defesa do centro sob tensão.",
+          "plan": "Pressionar o defensor de e5 e preparar o roque.",
+          "tags": [
+            "pressão",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas em geral jogam a6."
+        },
+        {
+          "san": "a6"
+        },
+        {
+          "san": "Ba4",
+          "why": "O bispo recua em vez de trocar, mantendo a pressão sobre o cavalo de c6 e a diagonal até e8.",
+          "plan": "Manter a tensão e terminar o desenvolvimento.",
+          "tags": [
+            "pressão",
+            "bispos"
+          ],
+          "reply": "O lance seguinte das Pretas costuma ser Cf6."
+        },
+        {
+          "san": "Nf6"
+        },
+        {
+          "san": "O-O",
+          "why": "O roque tira o rei do centro e liga as torres; a torre de f1 fica pronta para ir à coluna e e proteger o peão de e4.",
+          "plan": "Pôr o rei em segurança e depois jogar c3 e d4.",
+          "tags": [
+            "roque",
+            "segurança"
+          ],
+          "reply": "As Pretas costumam responder com Be7."
+        },
+        {
+          "san": "Be7"
+        }
+      ]
+    },
+    {
+      "id": "troca",
+      "name": "Variante da Troca",
+      "moves": [
+        {
+          "san": "e4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de f1 e para a dama.",
+          "plan": "Ocupar o centro e liberar as peças.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam responder com e5, ocupando também o centro."
+        },
+        {
+          "san": "e5"
+        },
+        {
+          "san": "Nf3",
+          "why": "O cavalo desenvolve com tempo e ataca o peão de e5, obrigando as Pretas a defendê-lo.",
+          "plan": "Desenvolver as peças menores e preparar o roque.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "A resposta usual das Pretas é Cc6."
+        },
+        {
+          "san": "Nc6"
+        },
+        {
+          "san": "Bb5",
+          "why": "O bispo pressiona o cavalo de c6, que defende o peão de e5. Não ganha nada de imediato, mas põe a defesa do centro sob tensão.",
+          "plan": "Pressionar o defensor de e5 e preparar o roque.",
+          "tags": [
+            "pressão",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas em geral jogam a6."
+        },
+        {
+          "san": "a6"
+        },
+        {
+          "san": "Bxc6",
+          "why": "O bispo captura o cavalo de c6. Se as Pretas recapturarem com dxc6, ficam com peões dobrados na coluna c e as Brancas ganham uma maioria de peões no lado do rei.",
+          "plan": "Trocar cedo e levar a partida a um final em que a maioria de peões decide.",
+          "tags": [
+            "troca",
+            "estrutura de peões"
+          ],
+          "reply": "O lance seguinte das Pretas costuma ser dxc6."
+        },
+        {
+          "san": "dxc6"
+        },
+        {
+          "san": "O-O",
+          "why": "O roque tira o rei do centro e liga as torres. O peão de e5 continua sob a mira do cavalo de f3, o que obriga as Pretas a defendê-lo.",
+          "plan": "Pôr o rei em segurança e abrir o centro com d4, para valorizar a maioria de peões.",
+          "tags": [
+            "roque",
+            "segurança"
+          ],
+          "reply": "As Pretas costumam responder com f6."
+        },
+        {
+          "san": "f6"
+        }
+      ]
+    },
+    {
+      "id": "berlinense",
+      "name": "Defesa Berlinense",
+      "moves": [
+        {
+          "san": "e4",
+          "why": "O peão ocupa o centro e abre caminho para o bispo de f1 e para a dama.",
+          "plan": "Ocupar o centro e liberar as peças.",
+          "tags": [
+            "centro",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas costumam responder com e5, ocupando também o centro."
+        },
+        {
+          "san": "e5"
+        },
+        {
+          "san": "Nf3",
+          "why": "O cavalo desenvolve com tempo e ataca o peão de e5, obrigando as Pretas a defendê-lo.",
+          "plan": "Desenvolver as peças menores e preparar o roque.",
+          "tags": [
+            "desenvolvimento",
+            "centro"
+          ],
+          "reply": "A resposta usual das Pretas é Cc6."
+        },
+        {
+          "san": "Nc6"
+        },
+        {
+          "san": "Bb5",
+          "why": "O bispo pressiona o cavalo de c6, que defende o peão de e5. Não ganha nada de imediato, mas põe a defesa do centro sob tensão.",
+          "plan": "Pressionar o defensor de e5 e preparar o roque.",
+          "tags": [
+            "pressão",
+            "desenvolvimento"
+          ],
+          "reply": "As Pretas em geral jogam Cf6."
+        },
+        {
+          "san": "Nf6"
+        },
+        {
+          "san": "O-O",
+          "why": "O roque tira o rei do centro. O peão de e4 fica como isca: se as Pretas o capturarem, as Brancas abrem o centro com d4.",
+          "plan": "Pôr o rei em segurança e responder ao avanço do cavalo com d4.",
+          "tags": [
+            "roque",
+            "segurança"
+          ],
+          "reply": "O lance seguinte das Pretas costuma ser Cxe4."
+        },
+        {
+          "san": "Nxe4"
+        },
+        {
+          "san": "d4",
+          "why": "O peão ataca e5 e abre o centro enquanto o cavalo preto avançado em e4 está longe da defesa.",
+          "plan": "Abrir o centro e recuperar o peão de e4 em seguida.",
+          "tags": [
+            "centro",
+            "abertura do jogo"
+          ],
+          "reply": "As Pretas costumam responder com Cd6."
+        },
+        {
+          "san": "Nd6"
+        },
+        {
+          "san": "Bxc6",
+          "why": "O bispo estava atacado pelo cavalo de d6. Ao capturar em c6 ele sai com ganho e elimina o defensor do peão de e5.",
+          "plan": "Eliminar o defensor de e5 para recuperar o peão.",
+          "tags": [
+            "troca",
+            "captura"
+          ],
+          "reply": "A resposta usual das Pretas é dxc6."
+        },
+        {
+          "san": "dxc6"
+        },
+        {
+          "san": "dxe5",
+          "why": "O peão captura em e5, o que recupera o material do peão de e4, e ataca o cavalo de d6, que precisa recuar.",
+          "plan": "Recuperar o material e levar a partida a um final sólido.",
+          "tags": [
+            "captura",
+            "centro"
+          ],
+          "reply": "As Pretas em geral jogam Cf5."
+        },
+        {
+          "san": "Nf5"
+        },
+        {
+          "san": "Qxd8+",
+          "why": "A dama captura a dama preta com xeque. O rei preto recaptura e perde o direito de roque, em troca de uma posição muito resistente.",
+          "plan": "Aproveitar a maioria de peões no lado do rei no final.",
+          "tags": [
+            "troca",
+            "final"
+          ],
+          "reply": "O lance seguinte das Pretas costuma ser Rxd8."
+        },
+        {
+          "san": "Kxd8"
+        }
+      ]
+    }
+  ]
+}
