@@ -26,7 +26,7 @@ import publish_pack as r2  # noqa: E402  (reuses the SigV4 client; same env vari
 
 SCHEMA = 1
 PREFIX = "v1/"
-ASSETS_KEY = PREFIX + "assets.json"
+ASSETS_KEY = "assets.json"  # bucket root: KtorAssetSource.MANIFEST_URL = <base>/assets.json
 TRACKS = {"opening": "openings", "middlegame": "middlegame", "endgame": "endgames"}
 SIDES = ("white", "black")
 ID_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -114,25 +114,29 @@ def load_pack(path: Path) -> dict:
 
 @dataclass(frozen=True)
 class Entry:
-    key: str        # assets.json pack key: training/<track>/<id>.json
-    remote_path: str  # object key in the bucket: v1/training/<track>/<id>.json
+    key: str        # key in assets.json `training`: <track>/<id>
+    remote_path: str  # object key in the bucket AND manifest path: v1/training/<track>/<id>.json
     version: int    # pack schema version
     size: int
     sha256: str
 
 
 def build_entry(pack: dict, data: bytes) -> Entry:
-    key = f"training/{TRACKS[pack['phase']]}/{pack['id']}.json"
-    return Entry(key, PREFIX + key, pack["schema"], len(data), hashlib.sha256(data).hexdigest())
+    key = f"{TRACKS[pack['phase']]}/{pack['id']}"
+    return Entry(key, f"{PREFIX}training/{key}.json", pack["schema"], len(data), hashlib.sha256(data).hexdigest())
+
+
+def entry_json(entry: Entry) -> dict:
+    """TrainingEntry shape of the app (`version`, `path`, `size`, `sha256`)."""
+    return {"version": entry.version, "path": entry.remote_path, "size": entry.size, "sha256": entry.sha256}
 
 
 def merge_manifest(manifest: Optional[dict], entry: Entry) -> dict:
-    """AssetManifest shape (`version`, `base`, `packs`). Returns a new dict; other packs are untouched."""
+    """AssetManifest shape (`version`, `base`, `packs`, `training`). Returns a new dict; `packs` and the rest are untouched."""
     base = dict(manifest) if manifest else {"version": 1, "base": "", "packs": {}}
-    packs = dict(base.get("packs", {}))
-    packs[entry.key] = {"tutor": "training", "files": [
-        {"path": entry.remote_path, "kind": "training", "size": entry.size, "sha256": entry.sha256}]}
-    base["packs"] = dict(sorted(packs.items()))
+    training = dict(base.get("training", {}))
+    training[entry.key] = entry_json(entry)
+    base["training"] = dict(sorted(training.items()))
     return base
 
 
@@ -152,8 +156,7 @@ def read_manifest_file(path: Path) -> dict:
 
 
 def already_published(manifest: Optional[dict], entry: Entry) -> bool:
-    current = (manifest or {}).get("packs", {}).get(entry.key)
-    return bool(current) and current.get("files") == merge_manifest(None, entry)["packs"][entry.key]["files"]
+    return (manifest or {}).get("training", {}).get(entry.key) == entry_json(entry)
 
 
 # ------------------------------------------------------------------------- CLI
@@ -187,8 +190,8 @@ def main(argv: Optional[list] = None, env: Optional[dict] = None,
         say(f"{entry.key}: version {entry.version}, {entry.size} bytes, sha256 {entry.sha256}")
         if not args.execute:
             manifest = merge_manifest(read_manifest_file(args.manifest) if args.manifest else None, entry)
-            say("assets.json entry:")
-            say(json.dumps({entry.key: manifest["packs"][entry.key]}, indent=2, ensure_ascii=False))
+            say("assets.json `training` entry:")
+            say(json.dumps({entry.key: manifest["training"][entry.key]}, indent=2, ensure_ascii=False))
             say("\nDry run: nothing was sent and the network was not touched. Use --execute to publish.")
             return EXIT_OK
         store = store_factory(r2.read_credentials(env))

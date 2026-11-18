@@ -1,6 +1,6 @@
 # training-pack
 
-Validates training packs (schema v1) and publishes them to Cloudflare R2 (`v1/training/<track>/<id>.json`), listing them in `assets.json` (`AssetManifest` format). Python 3 stdlib only; reuses the SigV4 client from `tools/voice-gen/publish_pack.py`.
+Validates training packs (schema v1) and publishes them to Cloudflare R2 (`v1/training/<track>/<id>.json`), listing them under `training` in `assets.json` (`AssetManifest` format, bucket root; entry `<track>/<id>` -> `{version, path, size, sha256}`, `path` = the uploaded object key, URL = `base` + `path`). Python 3 stdlib only; reuses the SigV4 client from `tools/voice-gen/publish_pack.py`.
 
 ```
 python3 tools/training-pack/training_pack.py validate pack.json
@@ -10,6 +10,6 @@ python3 tools/training-pack/training_pack.py publish pack.json --execute        
 ```
 
 - Tracks: `opening` -> `openings`, `middlegame` -> `middlegame`, `endgame` -> `endgames`. Version = the pack's `schema`.
-- `--execute` needs `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` (never printed). It uploads the pack first and `v1/assets.json` last, and sends nothing if R2 is already up to date.
+- `--execute` needs `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` (never printed). It uploads the pack first and `assets.json` (bucket root) last, and sends nothing if R2 is already up to date.
 - `validate` checks structure and required fields only. TODO(#443): add the `TrainingPackCheck` rules (legal SAN, `why` on student moves, pt-BR) when PR #449 is on main.
 - Tests: `python3 -m unittest discover -s tools/training-pack/tests`

@@ -16,9 +16,10 @@ private fun manifest(body: ByteArray, version: Int, sha: String = sha256Hex(body
 
 private class TrainingSource(var manifest: String?, var body: ByteArray, var reachable: Boolean = true) : AssetSource {
     var fetches = 0
+    val urls = mutableListOf<String>()
     override suspend fun manifest() = manifest
     override suspend fun fetch(url: String, from: Long, sink: AssetSink): Boolean {
-        fetches++
+        fetches++; urls += url
         if (!reachable) return false
         sink.begin(resumed = false); sink.write(body); return true
     }
@@ -34,6 +35,14 @@ class TrainingPackRepositoryTest {
         assertEquals(TrainingPackContent("""{"v":1}""", TrainingOrigin.Downloaded), r.load("openings", "italian"))
         assertEquals(TrainingOrigin.Cached, r.load("openings", "italian")!!.origin)
         assertEquals(1, src.fetches)
+    }
+
+    @Test fun downloadUrlIsBasePlusManifestPath() = runTest {
+        // same shape tools/training-pack publishes: bucket-root assets.json, `training` entry path = uploaded object key
+        val src = TrainingSource(manifest(V1, 1), V1)
+        repo(src).load("openings", "italian")
+        assertEquals(listOf("https://x.test/v1/training/openings/italian.json"), src.urls)
+        assertEquals("https://pub-5c1f24bd7127460f93ad539d4927bad2.r2.dev/assets.json", KtorAssetSource.MANIFEST_URL)
     }
 
     @Test fun noNetworkFallsBackToEmbedded() = runTest {

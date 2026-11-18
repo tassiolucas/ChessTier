@@ -12,6 +12,7 @@ import training_pack as tp  # noqa: E402
 
 ENV = {"R2_ACCOUNT_ID": "acct", "R2_ACCESS_KEY_ID": "AKID", "R2_SECRET_ACCESS_KEY": "TOP-SECRET-VALUE", "R2_BUCKET": "bkt"}
 SHA = "a" * 64
+REAL_MANIFEST = Path(__file__).resolve().parent / "fixtures" / "assets.real.json"
 
 
 def sample(**over):
@@ -62,19 +63,22 @@ class ManifestTest(unittest.TestCase):
     def test_entry_computes_hash_size_and_track(self):
         data = b'{"x":1}'
         entry = tp.build_entry(sample(phase="endgame"), data)
-        self.assertEqual(entry.key, "training/endgames/nimzo.json")
+        self.assertEqual(entry.key, "endgames/nimzo")
         self.assertEqual(entry.remote_path, "v1/training/endgames/nimzo.json")
         self.assertEqual((entry.size, entry.version, entry.sha256), (7, 1, hashlib.sha256(data).hexdigest()))
 
-    def test_merge_keeps_other_packs_and_matches_asset_manifest_shape(self):
+    def test_manifest_lives_at_the_bucket_root(self):
+        self.assertEqual(tp.ASSETS_KEY, "assets.json")
+
+    def test_merge_writes_the_training_map_the_app_reads(self):
         old = {"version": 3, "base": "https://x.test/", "packs": {"sarah": {"tutor": "sarah", "files": []}}}
         merged = tp.merge_manifest(old, tp.build_entry(sample(), b"abc"))
         self.assertEqual((merged["version"], merged["base"]), (3, "https://x.test/"))
         self.assertIn("sarah", merged["packs"])
-        file = merged["packs"]["training/openings/nimzo.json"]["files"][0]
-        self.assertEqual(file, {"path": "v1/training/openings/nimzo.json", "kind": "training", "size": 3,
-                                "sha256": hashlib.sha256(b"abc").hexdigest()})
-        self.assertEqual(old["packs"].keys(), {"sarah"})  # input not mutated
+        self.assertEqual(merged["packs"].keys(), {"sarah"})  # packs untouched: training has its own map
+        self.assertEqual(merged["training"]["openings/nimzo"], {
+            "version": 1, "path": "v1/training/openings/nimzo.json", "size": 3, "sha256": hashlib.sha256(b"abc").hexdigest()})
+        self.assertNotIn("training", old)  # input not mutated
 
     def test_merge_is_idempotent(self):
         entry = tp.build_entry(sample(), b"abc")
@@ -82,6 +86,19 @@ class ManifestTest(unittest.TestCase):
         self.assertEqual(tp.merge_manifest(once, entry), once)
         self.assertTrue(tp.already_published(once, entry))
         self.assertFalse(tp.already_published(once, tp.build_entry(sample(), b"abcd")))
+
+    def test_real_manifest_keeps_existing_packs_and_url_is_base_plus_path(self):
+        real = json.loads(REAL_MANIFEST.read_text(encoding="utf-8"))
+        data = b'{"pack":1}'
+        entry = tp.build_entry(sample(), data)
+        merged = tp.merge_manifest(real, entry)
+        for name in ("sarah", "tablebase-34"):
+            self.assertEqual(merged["packs"][name], real["packs"][name])
+        self.assertEqual((merged["version"], merged["base"], merged["updated"]), (real["version"], real["base"], real["updated"]))
+        path = merged["training"]["openings/nimzo"]["path"]
+        self.assertEqual(path, entry.remote_path)  # the key uploaded is exactly the manifest path
+        self.assertEqual(merged["base"] + path, "https://pub-5c1f24bd7127460f93ad539d4927bad2.r2.dev/v1/training/openings/nimzo.json")
+        self.assertTrue(real["base"].endswith("/") and not path.startswith("/"))  # AssetManifest.parse requires this
 
 
 class CliTest(unittest.TestCase):
@@ -110,7 +127,7 @@ class CliTest(unittest.TestCase):
     def test_default_is_dry_run_without_network(self):
         code, out, _ = self.run_cli("publish", str(self.file))
         self.assertEqual(code, 0)
-        self.assertIn("training/openings/nimzo.json", out)
+        self.assertIn("openings/nimzo", out)
         self.assertIn("sha256 " + hashlib.sha256(self.file.read_bytes()).hexdigest(), out)
         self.assertNotIn("TOP-SECRET-VALUE", out)
 
@@ -119,7 +136,7 @@ class CliTest(unittest.TestCase):
         manifest.write_text(json.dumps({"version": 1, "base": "https://x.test/", "packs": {}}), encoding="utf-8")
         code, out, _ = self.run_cli("publish", str(self.file), "--dry-run", "--manifest", str(manifest))
         self.assertEqual(code, 0)
-        self.assertIn('"kind": "training"', out)
+        self.assertIn('"path": "v1/training/openings/nimzo.json"', out)
 
     def test_execute_uploads_pack_then_manifest(self):
         remote = {"version": 1, "base": "https://x.test/", "packs": {}}
@@ -130,6 +147,15 @@ class CliTest(unittest.TestCase):
         again = self.run_cli("publish", str(self.file), "--execute", store=store)
         self.assertEqual(again[0], 0)
         self.assertEqual(len(store.puts), 2)  # idempotent: nothing new sent
+
+    def test_execute_against_real_manifest_uploads_at_published_key(self):
+        store = FakeStore({tp.ASSETS_KEY: REAL_MANIFEST.read_bytes()})
+        code, _, _ = self.run_cli("publish", str(self.file), "--execute", store=store)
+        self.assertEqual(code, 0)
+        self.assertEqual(store.puts, ["v1/training/openings/nimzo.json", "assets.json"])
+        published = json.loads(store.objects["assets.json"])
+        self.assertEqual(set(published["packs"]), {"sarah", "tablebase-34"})
+        self.assertEqual(store.objects[published["training"]["openings/nimzo"]["path"]], self.file.read_bytes())
 
     def test_execute_without_remote_manifest_or_credentials_fails_cleanly(self):
         code, _, err = self.run_cli("publish", str(self.file), "--execute", store=FakeStore())
