@@ -1,3 +1,4 @@
+import java.util.Base64
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -145,6 +146,35 @@ android {
     }
 }
 
+// Release signing (upload key) comes only from the environment. With none of the variables set,
+// release stays unsigned and local builds work; with only some set, fail fast.
+class ReleaseSigning(val storeFile: File, val storePassword: String, val keyAlias: String, val keyPassword: String)
+
+val releaseSigning: ReleaseSigning? = run {
+    val names = listOf("ANDROID_KEYSTORE_BASE64", "ANDROID_KEYSTORE_PASSWORD", "ANDROID_KEY_ALIAS", "ANDROID_KEY_PASSWORD")
+    val values = names.associateWith { System.getenv(it)?.takeIf { v -> v.isNotBlank() } }
+    if (values.values.all { it == null }) return@run null
+    val missing = values.filterValues { it == null }.keys
+    require(missing.isEmpty()) { "Release signing is incomplete, missing env: ${missing.joinToString()}" }
+    val keystore = layout.buildDirectory.file("signing/upload.jks").get().asFile
+    keystore.parentFile.mkdirs()
+    keystore.writeBytes(Base64.getMimeDecoder().decode(values.getValue("ANDROID_KEYSTORE_BASE64")))
+    ReleaseSigning(
+        keystore,
+        values.getValue("ANDROID_KEYSTORE_PASSWORD")!!,
+        values.getValue("ANDROID_KEY_ALIAS")!!,
+        values.getValue("ANDROID_KEY_PASSWORD")!!,
+    )
+}
+
+// Prints the resolved release config (never the secrets); used by scripts/ci/test-release-config.sh.
+tasks.register("printReleaseConfig") {
+    val code = android.defaultConfig.versionCode
+    val name = android.defaultConfig.versionName
+    val signed = releaseSigning != null
+    doLast { println("RELEASE_CONFIG versionCode=$code versionName=$name signed=$signed") }
+}
+
 android {
     namespace = "app.chesstier"
     compileSdk = 35
@@ -153,10 +183,20 @@ android {
         applicationId = "app.chesstier"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        // CI sets these (see scripts/ci/play-version.sh); local builds keep the defaults.
+        versionCode = System.getenv("ANDROID_VERSION_CODE")?.toIntOrNull() ?: 1
+        versionName = System.getenv("ANDROID_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "0.1.0"
         // Os motores embutidos são só arm64 (praticamente todos os celulares atuais).
         ndk { abiFilters += "arm64-v8a" }
+    }
+    if (releaseSigning != null) {
+        signingConfigs.create("release") {
+            storeFile = releaseSigning.storeFile
+            storePassword = releaseSigning.storePassword
+            keyAlias = releaseSigning.keyAlias
+            keyPassword = releaseSigning.keyPassword
+        }
+        buildTypes.getByName("release").signingConfig = signingConfigs.getByName("release")
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
