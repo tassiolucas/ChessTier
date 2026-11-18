@@ -190,6 +190,128 @@
           ]
         }
       ]
+    },
+    {
+      "id": "elefante",
+      "name": "Armadilha do Elefante",
+      "moves": [
+        {
+          "san": "d4"
+        },
+        {
+          "san": "d5",
+          "why": "O peão disputa o centro e controla c4 e e4.",
+          "plan": "Combater o centro branco desde o começo.",
+          "tags": [
+            "centro"
+          ],
+          "reply": "As Brancas pressionam o centro com c4."
+        },
+        {
+          "san": "c4"
+        },
+        {
+          "san": "e6",
+          "why": "O peão protege d5 e abre o caminho do bispo de f8.",
+          "plan": "Sustentar d5 e desenvolver as peças.",
+          "tags": [
+            "centro",
+            "estrutura"
+          ],
+          "reply": "As Brancas desenvolvem o cavalo com Cc3."
+        },
+        {
+          "san": "Nc3"
+        },
+        {
+          "san": "Nf6",
+          "why": "O cavalo desenvolve e protege d5, mantendo o centro firme.",
+          "plan": "Desenvolver o flanco do rei e cobrir d5.",
+          "tags": [
+            "desenvolvimento",
+            "defesa"
+          ],
+          "reply": "As Brancas cravam o cavalo com Bg5."
+        },
+        {
+          "san": "Bg5"
+        },
+        {
+          "san": "Nbd7",
+          "why": "O cavalo desenvolve e protege f6, desfazendo o risco da cravada.",
+          "plan": "Desenvolver e deixar a dama menos exposta à cravada.",
+          "tags": [
+            "desenvolvimento",
+            "cravada"
+          ],
+          "reply": "As Brancas trocam em d5 com cxd5."
+        },
+        {
+          "san": "cxd5"
+        },
+        {
+          "san": "exd5",
+          "why": "O peão recaptura em d5 e mantém o centro.",
+          "plan": "Manter o peão no centro e esperar o erro.",
+          "tags": [
+            "centro",
+            "captura"
+          ],
+          "reply": "As Brancas caem na armadilha com Cxd5."
+        },
+        {
+          "san": "Nxd5"
+        },
+        {
+          "san": "Nxd5",
+          "why": "O cavalo captura em d5 e deixa a dama exposta ao bispo de g5, de propósito: o xeque em b4 vai recuperar o material.",
+          "plan": "Deixar as Brancas pegarem a dama e responder com xeque, ganhando uma peça.",
+          "tags": [
+            "armadilha",
+            "xeque",
+            "tática"
+          ],
+          "reply": "As Brancas pegam a dama com Bxd8."
+        },
+        {
+          "san": "Bxd8"
+        },
+        {
+          "san": "Bb4+",
+          "why": "O bispo dá xeque, e a dama só pode se interpor em d2, onde é trocada.",
+          "plan": "Recuperar o material com o xeque antes de capturar de volta em d8.",
+          "tags": [
+            "xeque",
+            "tática"
+          ],
+          "reply": "As Brancas só têm Dd2."
+        },
+        {
+          "san": "Qd2"
+        },
+        {
+          "san": "Bxd2+",
+          "why": "O bispo captura a dama em d2 com xeque, e só o rei pode recapturar.",
+          "plan": "Trocar a dama e chegar ao final com vantagem de material.",
+          "tags": [
+            "troca",
+            "material"
+          ],
+          "reply": "O rei captura o bispo com Rxd2."
+        },
+        {
+          "san": "Kxd2"
+        },
+        {
+          "san": "Kxd8",
+          "why": "O rei captura o bispo de d8, que ficou sem proteção, e as Pretas terminam com vantagem de material.",
+          "plan": "Recolher o bispo e converter a vantagem.",
+          "tags": [
+            "captura",
+            "material"
+          ]
+        }
+      ]
     }
   ]
 }
