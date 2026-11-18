@@ -13,7 +13,7 @@ SUMMARY="$OUT/summary.md"
 printf '| # | Passo | Resultado | Segundos |\n|---|---|---|---|\n' > "$SUMMARY"
 T0=$(date +%s)
 
-dump_raw() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull -q /sdcard/ui.xml "$OUT/ui.xml" 2>/dev/null; }
+dump_raw() { rm -f "$OUT/ui.xml"; adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull -q /sdcard/ui.xml "$OUT/ui.xml" 2>/dev/null; }
 # System "isn't responding" dialogs (slow first boot) cover the app: press Wait / Got it.
 dump() {
   local xy i
@@ -238,9 +238,9 @@ scenario() {
   adb shell am force-stop app.chesstier; adb shell pm clear app.chesstier >/dev/null
   adb shell input keyevent KEYCODE_HOME; sleep 1
   if [ "$start" = launcher ]; then
-    step "$name/start" 1 adb shell monkey -p app.chesstier -c android.intent.category.LAUNCHER 1
+    step "$name-start" 1 adb shell monkey -p app.chesstier -c android.intent.category.LAUNCHER 1
   else
-    step "$name/start" 1 adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE \
+    step "$name-start" 1 adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE \
       -n app.chesstier/app.chesstier.MainActivity -d "chesstier-debug://open/$start" --ez skipWelcome true
   fi
   wait_tap "Got it" 3 || true
@@ -268,7 +268,7 @@ body_free_play() {
   step free-reply 1 reply_after_move
 }
 body_academy() {
-  step academy-exercise 1 wait_text "Puzzle 1 de" 90
+  step academy-exercise 1 wait_text "Puzzle 1 de" 240 # cold start: the pool of 12 lesson packs is parsed on the first open (GC churn), over 90 s on the runner
   step academy-move 1 academy_move_by_hint
 }
 
