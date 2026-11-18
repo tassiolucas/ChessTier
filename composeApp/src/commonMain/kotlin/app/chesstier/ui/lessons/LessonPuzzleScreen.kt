@@ -25,6 +25,7 @@ import app.chesstier.chess.ChessGame
 import app.chesstier.game.PlayerColor
 import app.chesstier.puzzle.PuzzleAttempt
 import app.chesstier.puzzle.PuzzleHint
+import app.chesstier.puzzle.PuzzleTableNotice
 import app.chesstier.resources.*
 import app.chesstier.lessons.LessonFormat
 import app.chesstier.lessons.TutorLessons
@@ -83,6 +84,7 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
             )
         }
         val hint = current.hint
+        val tableNotice by facade.puzzleTableNotice.collectAsState()
         ChessBoardView(
             placement = game.placement,
             userColor = if (white) PlayerColor.WHITE else PlayerColor.BLACK,
@@ -94,6 +96,9 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
         )
         val message = when {
             current.solved -> stringResource(Res.string.lesson_puzzle_right)
+            tableNotice == PuzzleTableNotice.SET_UP -> stringResource(Res.string.lesson_puzzle_table_setup)
+            tableNotice == PuzzleTableNotice.UNDO -> stringResource(Res.string.lesson_puzzle_table_undo)
+            tableNotice == PuzzleTableNotice.PLAY_REPLY -> stringResource(Res.string.lesson_puzzle_table_reply)
             wrong -> stringResource(Res.string.lesson_puzzle_wrong)
             hint is PuzzleHint.FromSquare -> stringResource(Res.string.lesson_puzzle_hint_piece, hint.square)
             hint is PuzzleHint.Theme -> stringResource(Res.string.lesson_puzzle_hint_theme, hint.concepts.joinToString { it.name.lowercase().replace('_', ' ') })
@@ -114,7 +119,7 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
                 primary = true,
             )
         } else {
-            PaperButton(stringResource(Res.string.lesson_puzzle_hint), { facade.puzzleHint() }, Modifier.fillMaxWidth())
+            PaperButton(stringResource(Res.string.lesson_puzzle_hint), { scope.launch { facade.puzzleHintOnTable() } }, Modifier.fillMaxWidth())
         }
     }
 }

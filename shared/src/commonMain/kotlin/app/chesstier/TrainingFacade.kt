@@ -567,6 +567,17 @@ class TrainingFacade(
 
     private var puzzleSession: app.chesstier.puzzle.PuzzleSession? = null
 
+    /** The Chessnut as a way to play the puzzle (#66); only when it is really connected, else the screen does it. */
+    private val puzzleTable = app.chesstier.puzzle.PuzzleTable(board, ::puzzleMove) { puzzleSession?.fen() }
+
+    /** What the player has to do on the Chessnut for the open puzzle; null = nothing. */
+    val puzzleTableNotice: StateFlow<app.chesstier.puzzle.PuzzleTableNotice?> = puzzleTable.notice
+
+    private suspend fun attachTable(session: app.chesstier.puzzle.PuzzleSession) {
+        puzzleTable.close()
+        if (physicalReady) puzzleTable.open(session.fen())
+    }
+
     private fun currentPuzzleBank() = puzzleBankLoader?.bank ?: puzzleBank
 
     private fun puzzleRunOf(
@@ -607,6 +618,7 @@ class TrainingFacade(
         val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
         puzzleSession = session
         publishPuzzle(session)
+        attachTable(session)
         return true
     }
 
@@ -649,6 +661,7 @@ class TrainingFacade(
         val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
         puzzleSession = session
         publishPuzzle(session)
+        attachTable(session)
         return true
     }
 
@@ -665,6 +678,7 @@ class TrainingFacade(
         puzzleSession = session
         trailPuzzle = null
         publishPuzzle(session)
+        attachTable(session)
         return true
     }
 
@@ -675,6 +689,7 @@ class TrainingFacade(
         val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
         puzzleSession = session
         publishPuzzle(session)
+        attachTable(session)
         return true
     }
 
@@ -717,11 +732,23 @@ class TrainingFacade(
         return hint
     }
 
+    /** Same as [puzzleHint], and also lights the hinted squares on the Chessnut when it is the one in use. */
+    suspend fun puzzleHintOnTable(): app.chesstier.puzzle.PuzzleHint? {
+        val hint = puzzleHint() ?: return null
+        when (hint) {
+            is app.chesstier.puzzle.PuzzleHint.FromSquare -> puzzleTable.showHint(setOf(hint.square))
+            is app.chesstier.puzzle.PuzzleHint.FullMove -> puzzleTable.showHint(setOf(hint.move.from, hint.move.to))
+            is app.chesstier.puzzle.PuzzleHint.Theme -> Unit
+        }
+        return hint
+    }
+
     /** Leaves the puzzle; one not yet solved counts as failed (rating down, back in the review queue). */
     suspend fun endPuzzle() {
         val session = puzzleSession ?: return
         puzzleSession = null
         trailPuzzle = null
+        puzzleTable.close()
         _puzzleRun.value = null
         if (!session.isSolved) recordPuzzleResult(session, solved = false)
     }
@@ -1772,6 +1799,7 @@ class TrainingFacade(
 
     /** [opponentId] is the journey opponent (Roster id) of this game; null or an unknown id means a free game. */
     suspend fun startGame(userColor: PlayerColor, opponentId: String? = null) = boardSwitch.withLock {
+        puzzleTable.close()
         val raw = board.lastPlacement.value
         val trailFen = trailMatch?.second?.startFen() ?: freeMatch?.startFen
         // The resident belongs to the marked match only: an unmarked game after one must not keep their card (#368).
