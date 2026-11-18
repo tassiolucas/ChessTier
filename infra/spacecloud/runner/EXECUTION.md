@@ -5,7 +5,7 @@ Rascunho versionado do documento do domínio. Cópia final vai para `/mnt/user/d
 ## O que é
 
 Runner self-hosted do GitHub Actions para `tassiolucas/ChessTier`, em container Docker no SpaceCloud, label `chesstier`.
-Imagem local `chesstier-runner:2.338.2-1` (Ubuntu 24.04, runner 2.338.2, Temurin 21, GitHub CLI (`gh`), Android SDK android-35 / build-tools 35.0.0, libs de render headless, Xvfb). Roda como usuário `runner` (uid 99, gid 100 = nobody:users do Unraid), nunca root.
+Imagem local `chesstier-runner:2.338.2-1` (Ubuntu 24.04, runner 2.338.2, Temurin 21, GitHub CLI (`gh`), Android SDK android-35 / build-tools 36.0.0, libs de render headless, Xvfb). Roda como usuário `runner` (uid 99, gid 100 = nobody:users do Unraid), nunca root.
 
 | Item | Valor |
 |---|---|

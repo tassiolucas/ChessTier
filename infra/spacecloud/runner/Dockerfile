@@ -1,5 +1,5 @@
 # ChessTier CI runner: GitHub Actions runner + JDK 21 + Android SDK + headless desktop deps.
-# Versions mirror .github/workflows/tests.yml (Temurin 21, android-35, build-tools 35.0.0).
+# Versions mirror .github/workflows/tests.yml (Temurin 21, android-36, build-tools 36.0.0).
 FROM ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852
 
 ARG DEBIAN_FRONTEND=noninteractive
@@ -9,8 +9,8 @@ ARG RUNNER_VERSION=2.338.2
 ARG RUNNER_SHA256=baebf204307bac6193480852732f0aba2ae97b6c5597c244f4d5558390147c40
 ARG CMDLINE_TOOLS_BUILD=11076708
 ARG CMDLINE_TOOLS_SHA256=2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258
-ARG ANDROID_PLATFORM=android-35
-ARG ANDROID_BUILD_TOOLS=35.0.0
+ARG ANDROID_PLATFORM=android-36
+ARG ANDROID_BUILD_TOOLS=36.0.0
 # Unraid owns appdata as nobody:users (99:100); matching it avoids chown surprises on the volumes.
 ARG RUNNER_UID=99
 ARG RUNNER_GID=100
@@ -72,7 +72,7 @@ RUN curl -fsSL -o runner.tgz https://github.com/actions/runner/releases/download
 # Build-time self-check: fails the build if the toolchain is incomplete.
 RUN java -version \
     && gh --version \
-    && sdkmanager --list_installed | grep -E 'platforms;android-35|build-tools;35.0.0' \
+    && sdkmanager --list_installed | grep -E 'platforms;android-36|build-tools;36.0.0' \
     && fc-list | grep -qi dejavu \
     && ldconfig -p | grep -q libGL.so.1 \
     && ldconfig -p | grep -q libicu \

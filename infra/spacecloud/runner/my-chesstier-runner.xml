@@ -9,7 +9,7 @@
   <Privileged>false</Privileged>
   <Support>https://github.com/tassiolucas/ChessTier/issues/108</Support>
   <Project>https://github.com/tassiolucas/ChessTier/tree/main/infra/spacecloud/runner</Project>
-  <Overview>Self-hosted GitHub Actions runner for the ChessTier CI (JDK 21, Android SDK 35, headless desktop tests). Image is built locally from infra/spacecloud/runner/Dockerfile. Leave the token field empty: the registration token is handed over as a file in the config volume (see EXECUTION.md).</Overview>
+  <Overview>Self-hosted GitHub Actions runner for the ChessTier CI (JDK 21, Android SDK 36, headless desktop tests). Image is built locally from infra/spacecloud/runner/Dockerfile. Leave the token field empty: the registration token is handed over as a file in the config volume (see EXECUTION.md).</Overview>
   <Category>Tools:</Category>
   <WebUI/>
   <Icon>https://raw.githubusercontent.com/actions/runner/main/docs/res/github-graph.png</Icon>
