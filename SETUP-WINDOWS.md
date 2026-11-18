@@ -57,7 +57,7 @@ Depois do clone, no Cursor: **File → Open Folder** → a pasta `ChessTier` e c
 
 O app roda sem Firebase. Para ligar:
 
-1. No console do Firebase, crie o projeto **ChessTier** (plano Spark) e registre o app Android `app.chesstier` com o SHA-1/SHA-256 de debug (`./gradlew :composeApp:signingReport`).
+1. No console do Firebase, crie o projeto **ChessTier** (plano Spark) e registre o app Android `chesstier.app` com o SHA-1/SHA-256 de debug (`./gradlew :composeApp:signingReport`).
 2. Baixe o `google-services.json` e coloque em `composeApp/google-services.json` (fica fora do Git).
 3. CI: crie o secret `GOOGLE_SERVICES_JSON` com o arquivo em base64 (`[Convert]::ToBase64String([IO.File]::ReadAllBytes("composeApp\google-services.json"))` no PowerShell). Os workflows decodificam o secret antes do build.
 4. Remote Config: crie o parâmetro `config_test` com qualquer valor; o log mostra `Remote Config: config_test=…` ao abrir o app.
