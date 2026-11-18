@@ -13,6 +13,14 @@ import app.chesstier.academy.AcademyResume
 import app.chesstier.academy.AcademyAreaId
 import app.chesstier.academy.endgames.EndgameCatalog
 import app.chesstier.ui.FullScreenFrame
+import app.chesstier.academy.training.LocalThemeTraining
+import app.chesstier.academy.training.TrainingRoute
+import app.chesstier.academy.training.TrainingSubject
+import app.chesstier.academy.training.rememberHasTrainingPack
+import app.chesstier.training.session.TrainingHeading
+import app.chesstier.training.session.TrainingThemes
+import app.chesstier.training.session.TrainingTrack
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.getString
 
 /**
@@ -35,9 +43,18 @@ fun EndgamesRoute(itemId: String?, onBack: () -> Unit) {
         env.academyStore?.record(AcademyResume(AcademyAreaId.ENDGAMES.key, opened.id, getString(lessonTitle.getValue(opened.id)), getString(Res.string.academy_endgames_resume_tag, span)))
     }
 
+    val themes = LocalThemeTraining.current
+    val packId = lesson?.let { TrainingThemes.packFor(TrainingTrack.ENDGAMES, it.id) }
+    val canTrain = themes != null && packId != null && rememberHasTrainingPack("endgames", packId)
+    var training by remember(lessonId) { mutableStateOf(false) }
+    if (training && lesson != null && packId != null && themes != null) {
+        val subject = TrainingSubject(packId, null, null, null, TrainingHeading.levels(lesson.level.number, lesson.level.number), stringResource(groupTitle(lesson.group)))
+        TrainingRoute("endgames", subject, themes.reviews, onBack = { training = false }, onFinished = themes.onFinished)
+        return
+    }
     FullScreenFrame(onBack = { if (lessonId != null) lessonId = null else onBack() }) {
         if (lesson != null) {
-            EndgameLessonScreen(lesson, env, onCompleted = { env.area.markDone(lesson.id); progress++ })
+            EndgameLessonScreen(lesson, env, onCompleted = { env.area.markDone(lesson.id); progress++ }, onTrain = { training = true }.takeIf { canTrain })
         } else {
             EndgamesScreen(
                 done = env.area.done().also { progress.let { } },

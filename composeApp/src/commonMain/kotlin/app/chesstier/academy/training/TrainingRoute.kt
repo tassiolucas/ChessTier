@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.padding
@@ -53,17 +54,33 @@ fun rememberHasTrainingPack(track: String, id: String): Boolean {
     return has
 }
 
+/** What the training needs to know about the thing being trained, whether a ficha of the openings or a theme of the middlegame/endgames. */
+class TrainingSubject(
+    val id: String, val title: String?, val subtitle: String?, val white: Boolean?, val levels: String?, val groupLabel: String? = null,
+) {
+    companion object {
+        fun of(ficha: Ficha) = TrainingSubject(
+            ficha.id, ficha.name, TrainingHeading.moves(ficha.pgn), ficha.side == FichaSide.WHITE,
+            TrainingHeading.levels(ficha.levelMin, ficha.levelMax),
+        )
+    }
+}
+
+/** Reviews and Elo of the themes, provided by App (null only in isolated previews, where the training is not offered). */
+class ThemeTrainingEnv(val reviews: ReviewBook, val onFinished: suspend () -> EloChange?)
+val LocalThemeTraining = staticCompositionLocalOf<ThemeTrainingEnv?> { null }
+
 /**
  * Training of one line of the Academy (#456): intro, guided, alone, the hard ones, the pile and the end, over [TrainingSession].
  * No bottom bar. The decisions live in [TrainingFlow]; this only wires the screen to it and credits the Elo and the review once.
  */
 @Composable
-fun TrainingRoute(track: String, ficha: Ficha, reviews: ReviewBook, onBack: () -> Unit, onFinished: suspend () -> EloChange?) {
+fun TrainingRoute(track: String, subject: TrainingSubject, reviews: ReviewBook, onBack: () -> Unit, onFinished: suspend () -> EloChange?) {
     var round by remember { mutableStateOf(0) }
     var pack by remember(round) { mutableStateOf<TrainingPack?>(null) }
     var missing by remember(round) { mutableStateOf(false) }
     LaunchedEffect(round) {
-        val loaded = loadBundledPack(track, ficha.id)
+        val loaded = loadBundledPack(track, subject.id)
         pack = loaded
         missing = loaded == null
     }
@@ -76,14 +93,14 @@ fun TrainingRoute(track: String, ficha: Ficha, reviews: ReviewBook, onBack: () -
             val flow = remember(loaded) { TrainingSession.of(loaded)?.let { TrainingFlow(loaded, it) } }
             if (flow == null) Box(Modifier.fillMaxSize().padding(24.dp)) {
                 Text(stringResource(Res.string.academy_training_not_found), style = ChessTier.type.speech.copy(color = ChessTier.colors.support))
-            } else TrainingContent(flow, ficha, reviews, onBack, onFinished, onTrainAgain = { round++ })
+            } else TrainingContent(flow, subject, reviews, onBack, onFinished, onTrainAgain = { round++ })
         }
     }
 }
 
 @Composable
 private fun TrainingContent(
-    flow: TrainingFlow, ficha: Ficha, reviews: ReviewBook, onBack: () -> Unit, onFinished: suspend () -> EloChange?, onTrainAgain: () -> Unit,
+    flow: TrainingFlow, subject: TrainingSubject, reviews: ReviewBook, onBack: () -> Unit, onFinished: suspend () -> EloChange?, onTrainAgain: () -> Unit,
 ) {
     // The session is plain mutable state: this counter makes the screen read the flow again after each action.
     var tick by remember { mutableStateOf(0) }
@@ -96,7 +113,7 @@ private fun TrainingContent(
     LaunchedEffect(view is TrainingView.Done) {
         if (view is TrainingView.Done && flow.claimCompletion()) { // Elo and review count once per conclusion
             val grade = if (flow.unaidedErrors == 0) Grade.PASS else Grade.FAIL
-            reviewDays = reviews.record(ficha.id, grade, currentTimeMillis() / DAY_MS).intervalDays
+            reviewDays = reviews.record(subject.id, grade, currentTimeMillis() / DAY_MS).intervalDays
             scope.launch { eloChange = onFinished() }
         }
     }
@@ -106,8 +123,9 @@ private fun TrainingContent(
         onMove = { from, to -> act { flow.play(from, to) } },
     )
     val ctx = TrainingContext(
-        title = ficha.name, subtitle = TrainingHeading.moves(ficha.pgn), white = ficha.side == FichaSide.WHITE,
-        levels = ficha.levelMin to ficha.levelMax, eloBefore = eloChange?.before, eloAfter = eloChange?.after, reviewDays = reviewDays,
+        title = subject.title ?: flow.title, subtitle = subject.subtitle ?: flow.subtitle, white = subject.white ?: flow.studentWhite,
+        levels = subject.levels, eloBefore = eloChange?.before, eloAfter = eloChange?.after, reviewDays = reviewDays,
+        kind = flow.phase, groupLabel = subject.groupLabel,
     )
     val actions = TrainingActions(
         onBack = onBack, onStart = { act(flow::start) }, onTryAgain = { act(flow::tryAgain) }, onSeeMove = { act(flow::askForHelp) },
@@ -116,3 +134,11 @@ private fun TrainingContent(
     )
     TrainingScreen(view, ctx, ctx.white, interaction.takeIf { flow.stage != TrainingStage.INTRO && flow.stage != TrainingStage.DONE }, actions)
 }
+
+/** The "Treinar posições" / "Treinar o final" button of a theme page; it only appears once the theme has a pack to train. */
+@Composable
+fun TrainThemeButton(endgame: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) =
+    TrainingButton(
+        stringResource(if (endgame) Res.string.academy_training_start_endgame else Res.string.academy_training_start_middlegame),
+        onClick, modifier, primary = true,
+    )
