@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "id": "mate-de-dama",
+  "title": "Rei e dama contra rei: o mate",
+  "phase": "endgame",
+  "eloMin": 600,
+  "eloMax": 1400,
+  "side": "white",
+  "intro": {
+    "why": "Com rei e dama contra rei o mate é sempre possível, mas a dama sozinha não basta: ela fecha o rei adversário numa área pequena e o seu rei vem ajudar. O perigo é o afogamento, quando o rei preto não tem lance e não está em xeque.",
+    "plan": "Feche o rei com a dama, traga o seu rei para perto e só então dê o mate, sempre deixando uma casa livre ao rei adversário até o xeque final."
+  },
+  "lines": [
+    {
+      "id": "cerco",
+      "name": "Cerco com a dama e o rei",
+      "startFen": "8/8/8/4k3/8/8/8/3QK3 w - - 0 1",
+      "moves": [
+        {
+          "san": "Qd7",
+          "why": "A dama vai para d7 e fecha a coluna d inteira: o rei preto, em e5, não pode mais passar para o lado esquerdo.",
+          "plan": "Cercar o rei com a dama antes de trazer o seu rei.",
+          "tags": [
+            "cerco",
+            "dama",
+            "corte"
+          ],
+          "reply": "O rei preto vai para e4, ainda dentro do cerco."
+        },
+        {
+          "san": "Ke4"
+        },
+        {
+          "san": "Ke2",
+          "why": "O seu rei sobe para e2 e fica a duas casas do rei preto, com e3 no meio. A dama sozinha não dá mate: o rei tem de ajudar.",
+          "plan": "Aproximar o rei sem deixar o adversário escapar do cerco.",
+          "tags": [
+            "rei ativo",
+            "oposição"
+          ],
+          "reply": "O rei preto vai para f4 e tenta sair pela coluna f."
+        },
+        {
+          "san": "Kf4"
+        },
+        {
+          "san": "Qd5",
+          "why": "A dama vai para d5 e fecha a quinta fileira inteira: o rei preto, em f4, fica preso nas fileiras de 1 a 4.",
+          "plan": "Encurtar o cerco, empurrando o rei preto para a borda de baixo.",
+          "tags": [
+            "cerco",
+            "dama",
+            "corte"
+          ],
+          "reply": "O rei preto vai para g4."
+        },
+        {
+          "san": "Kg4"
+        },
+        {
+          "san": "Ke3",
+          "why": "O rei branco vem para e3 e fecha f3 e f4 para o rei preto, que está em g4. Cada passo do seu rei tira uma casa do adversário.",
+          "plan": "Aproximar o rei para o mate na borda.",
+          "tags": [
+            "rei ativo",
+            "rede"
+          ],
+          "reply": "O rei preto vai para g3."
+        },
+        {
+          "san": "Kg3"
+        }
+      ]
+    },
+    {
+      "id": "mate-na-borda",
+      "name": "Dama na coluna b e o rei sobe",
+      "startFen": "k7/8/8/8/8/2K5/8/1Q6 w - - 4 3",
+      "moves": [
+        {
+          "san": "Kc4",
+          "why": "O rei sobe de c3 para c4. A dama, em b1, fecha a coluna b, então o rei preto, em a8, só anda pela coluna a, e o seu rei ganha uma fileira por lance.",
+          "plan": "Subir o rei, ao lado da dama, até chegar perto do rei preto.",
+          "tags": [
+            "rei ativo",
+            "corte",
+            "dama"
+          ],
+          "reply": "O rei preto vai para a7, a única casa livre."
+        },
+        {
+          "san": "Ka7"
+        },
+        {
+          "san": "Kc5",
+          "why": "O rei branco chega a c5 e vigia b4, b5 e b6. Com a dama na coluna b, o rei preto continua preso à coluna a.",
+          "plan": "Continuar subindo, sem soltar o rei preto da coluna a.",
+          "tags": [
+            "rei ativo",
+            "corte"
+          ],
+          "reply": "O rei preto volta para a8."
+        },
+        {
+          "san": "Ka8"
+        },
+        {
+          "san": "Kc6",
+          "why": "O rei branco vai para c6 e apoia a casa b7: agora um xeque da dama em b7 será mate. O rei preto ainda tem a7, então não há afogamento.",
+          "plan": "Apoiar a casa do mate antes de dar o xeque.",
+          "tags": [
+            "rei ativo",
+            "mate",
+            "afogamento"
+          ],
+          "reply": "O rei preto vai para a7, a única casa livre."
+        },
+        {
+          "san": "Ka7"
+        },
+        {
+          "san": "Qb7#",
+          "why": "A dama dá o xeque em b7, apoiada pelo rei de c6. O rei preto não captura a dama, e a6, a8, b6 e b8 estão sob a dama.",
+          "plan": "Dar o xeque final com a dama apoiada pelo rei.",
+          "tags": [
+            "mate",
+            "dama",
+            "borda"
+          ],
+          "reply": "O jogo termina com o mate."
+        }
+      ]
+    }
+  ]
+}

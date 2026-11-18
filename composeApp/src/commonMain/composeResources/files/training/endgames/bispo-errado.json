@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "id": "bispo-errado",
+  "title": "Bispo de cor errada e peão de torre",
+  "phase": "endgame",
+  "eloMin": 1200,
+  "eloMax": 2000,
+  "side": "black",
+  "intro": {
+    "why": "Com um peão de torre e um bispo que não controla a casa de promoção, o lado mais fraco empata se levar o rei para o canto. Aqui o peão é da coluna h e h8 é escura, mas o bispo branco anda nas casas claras e nunca cobre h8. Fique no canto: o rei não pode ser expulso e o peão não promove.",
+    "plan": "Leve o rei para o canto da promoção e fique por lá: o bispo não consegue tirá-lo."
+  },
+  "lines": [
+    {
+      "id": "rei-no-canto",
+      "name": "Rei no canto com o peão em h5",
+      "startFen": "7k/8/5K2/7P/8/8/B7/8 b - - 0 1",
+      "moves": [
+        {
+          "san": "Kh7",
+          "why": "O rei preto só tem este lance: g8 está sob o bispo de a2, pela diagonal clara a2–g8, e g7 está sob o rei branco.",
+          "plan": "Ficar na borda, perto do canto da promoção.",
+          "tags": [
+            "canto",
+            "rei na borda",
+            "defesa"
+          ],
+          "reply": "O bispo branco vai para d5, ainda na mesma diagonal."
+        },
+        {
+          "san": "Bd5"
+        },
+        {
+          "san": "Kh8",
+          "why": "O rei preto volta para h8, o canto. Ali o peão nunca vai promover: h8 é uma casa escura e o bispo só anda nas casas claras.",
+          "plan": "Voltar ao canto da promoção.",
+          "tags": [
+            "canto",
+            "casa escura",
+            "defesa"
+          ],
+          "reply": "O rei branco vai para f7."
+        },
+        {
+          "san": "Kf7"
+        },
+        {
+          "san": "Kh7",
+          "why": "O rei preto só pode ir para h7: g8 e g7 estão sob o rei branco, que acabou de chegar a f7.",
+          "plan": "Esperar no canto, sem sair da borda.",
+          "tags": [
+            "canto",
+            "lance de espera",
+            "defesa"
+          ],
+          "reply": "O peão branco avança para h6."
+        }
+      ]
+    },
+    {
+      "id": "corrida-ao-canto",
+      "name": "Chegar ao canto antes do rei branco",
+      "startFen": "8/6k1/8/7P/8/5K2/B7/8 b - - 0 1",
+      "moves": [
+        {
+          "san": "Kh8",
+          "why": "O rei preto vai de g7 para o canto, h8, antes de o rei branco chegar. Do canto ele não é expulso, porque h8 é escura e o bispo só anda nas casas claras.",
+          "plan": "Chegar ao canto da promoção antes do rei branco.",
+          "tags": [
+            "canto",
+            "casa escura",
+            "defesa"
+          ],
+          "reply": "O rei branco vai para f4."
+        },
+        {
+          "san": "Kf4"
+        },
+        {
+          "san": "Kh7",
+          "why": "O rei preto passa de h8 para h7 e continua perto do canto. É um lance de espera: o rei branco, em f4, ainda está longe.",
+          "plan": "Esperar perto do canto, sem se afastar.",
+          "tags": [
+            "lance de espera",
+            "canto"
+          ],
+          "reply": "O rei branco vai para g5."
+        },
+        {
+          "san": "Kg5"
+        },
+        {
+          "san": "Kh8",
+          "why": "O rei preto volta para o canto, h8. O rei branco, em g5, já está perto, mas h8 continua sendo uma casa que o bispo não cobre.",
+          "plan": "Voltar ao canto quando o rei branco se aproxima.",
+          "tags": [
+            "canto",
+            "casa escura",
+            "defesa"
+          ],
+          "reply": "O peão branco avança para h6."
+        },
+        {
+          "san": "h6"
+        },
+        {
+          "san": "Kh7",
+          "why": "O rei preto só tem h7: g8 está sob o bispo de a2 e g7 está sob o peão de h6.",
+          "plan": "Esperar na borda, a um passo do canto.",
+          "tags": [
+            "canto",
+            "rei na borda",
+            "defesa"
+          ],
+          "reply": "O bispo branco vai para d5."
+        }
+      ]
+    }
+  ]
+}

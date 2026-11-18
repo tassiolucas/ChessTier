@@ -20,7 +20,15 @@ import kotlin.test.assertTrue
 private val trainingDir = File("../composeApp/src/commonMain/composeResources/files/training")
 
 private val middlegameIds = listOf("casa-forte-cavalo", "coluna-aberta-torre", "peao-isolado-atividade")
-private val endgameIds = listOf("rei-peao-oposicao", "regra-do-quadrado", "mate-de-torre")
+private val endgameIds = listOf(
+    "rei-peao-oposicao", "regra-do-quadrado", "mate-de-torre",
+    "mate-de-dama", "mate-de-duas-torres", "casas-chave-peao", "posicao-de-lucena", "dama-contra-peao",
+    "posicao-de-philidor", "bispo-errado",
+)
+
+/** Result the student keeps in each endgame pack: every pack is a win to convert, except the two drawing defences. */
+private val drawingEndgames = setOf("posicao-de-philidor", "bispo-errado")
+private fun expectedOutcome(packId: String) = if (packId in drawingEndgames) EndgameOutcome.DRAW else EndgameOutcome.WIN
 
 private fun load(track: String, id: String): TrainingPack =
     assertNotNull(TrainingPackReader.parse(File(trainingDir, "$track/$id.json").readText()), "$track/$id does not parse")
@@ -105,18 +113,20 @@ class ShippedMiddleEndPacksTest {
         assertTrue(checked > 0, "heuristic matched no why at all")
     }
 
-    @Test fun endgameStudentMovesKeepTheWinAccordingToTheTablebase() = runTest {
+    @Test fun endgameStudentMovesKeepTheResultAccordingToTheTablebase() = runTest {
         val oracle = object : EndgameOracle {
             override suspend fun probe(fen: String): EndgameVerdict? =
                 packTablebase[key(fen)]?.let { EndgameVerdict(EndgameOutcome.valueOf(it)) }
         }
         val judge = EndgameJudge(oracle)
         val steps = endgames.flatMap(::studentSteps)
-        assertTrue(steps.size >= 20)
+        assertTrue(steps.size >= 60)
+        assertEquals(drawingEndgames, steps.map { it.pack }.toSet().intersect(drawingEndgames), "the drawing packs must be checked too")
         steps.forEach { s ->
             val move = checkNotNull(s.before.parseMove(s.san))
-            assertEquals(EndgameJudgement.Kept(EndgameOutcome.WIN), judge.judge(s.before, move), "${s.pack}/${s.line} ply ${s.ply} ${s.san}")
-            assertEquals(EndgameOutcome.WIN, oracle.probe(s.before.fen())?.outcome, "${s.pack}/${s.line} ply ${s.ply}: position was not a win")
+            val expected = expectedOutcome(s.pack)
+            assertEquals(EndgameJudgement.Kept(expected), judge.judge(s.before, move), "${s.pack}/${s.line} ply ${s.ply} ${s.san}")
+            assertEquals(expected, oracle.probe(s.before.fen())?.outcome, "${s.pack}/${s.line} ply ${s.ply}: position was not $expected")
         }
     }
 

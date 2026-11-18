@@ -13,6 +13,13 @@ object TrainingThemes {
         "krk" to "mate-de-torre",
         "square" to "regra-do-quadrado",
         "opposition" to "rei-peao-oposicao",
+        "kqk" to "mate-de-dama",
+        "k2rk" to "mate-de-duas-torres",
+        "keysquares" to "casas-chave-peao",
+        "lucena" to "posicao-de-lucena",
+        "philidor" to "posicao-de-philidor",
+        "wrongbishop" to "bispo-errado",
+        "queenvspawn" to "dama-contra-peao",
     )
 
     /** Pack id for [lessonId] in [track]; null when the theme has no pack (or the track is the openings). */
