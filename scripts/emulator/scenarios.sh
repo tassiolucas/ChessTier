@@ -25,6 +25,14 @@ dump() {
   done
 }
 shot() { adb exec-out screencap -p > "$OUT/shots/$(printf '%02d' "$N")-$1.png"; }
+# Failed steps: print the screenshot as base64 in the job log (decode: grep "^IMG:<name>:" | cut -d: -f3- | base64 -d).
+log_shot() {
+  local f="$OUT/shots/$(printf '%02d' "$N")-$1.png" small="$OUT/small.jpg"
+  if command -v ffmpeg >/dev/null && ffmpeg -loglevel error -y -i "$f" -vf scale=360:-1 -q:v 6 "$small"; then f="$small"; fi
+  echo "::group::img $1"
+  head -c 400000 "$f" | base64 -w 180 | sed "s/^/IMG:$1:/"
+  echo "::endgroup::"
+}
 tap() { adb shell input tap "$1" "$2"; }
 # wait_tap <label> [timeout]: waits for a node with the label and taps it.
 wait_tap() {
@@ -91,17 +99,45 @@ step() {
     echo "::endgroup::"
   fi
   sleep 1; shot "$name"
+  [ "$res" = FALHOU ] && log_shot "$name"
   printf '| %d | %s | %s | %d |\n' "$N" "$name" "$res" $(( $(date +%s) - s )) >> "$SUMMARY"
 }
-move() { # move <from> <to>
-  dump; local a b
-  a=$(python3 -I "$HERE/uidump.py" square "$OUT/ui.xml" "$1") && b=$(python3 -I "$HERE/uidump.py" square "$OUT/ui.xml" "$2") || return 1
-  tap $a; sleep 1; tap $b
+UI() { python3 -I "$HERE/uidump.py" "$@"; }
+# Digest of the board region only (clock, status bar and highlights outside it do not count).
+board_digest() { # board_digest <x0> <y0> <x1> <y1>
+  adb exec-out screencap > "$OUT/raw.bin" && UI digest "$OUT/raw.bin" "$@"
 }
-reply_after_move() { # board must change once the opponent answers
-  local before; before=$(adb exec-out screencap -p | md5sum); local i
-  for i in 1 2 3 4 5 6 7 8 9 10; do
-    sleep 2; [ "$(adb exec-out screencap -p | md5sum)" != "$before" ] && return 0
+# Real board screen: a big square node (>= 60% of the width) must exist, otherwise fail without tapping.
+# Then play <from> <to> and require that the board region changed (the move was accepted).
+move() { # move <from> <to>
+  dump
+  local rect a b before after
+  rect=$(UI board "$OUT/ui.xml" 0.6) || { echo "no board on screen"; return 1; }
+  a=$(UI square "$OUT/ui.xml" "$1") && b=$(UI square "$OUT/ui.xml" "$2") || return 1
+  before=$(board_digest $rect) || return 1
+  tap $a; sleep 1; tap $b; sleep 2
+  after=$(board_digest $rect) || return 1
+  [ "$before" != "$after" ] || { echo "board unchanged after $1-$2"; return 1; }
+  BOARD_RECT=$rect
+}
+# Academy exercise: the 64 squares must be exposed (content-desc) before tapping, and the screen texts must change after.
+academy_move() { # academy_move <from> <to>
+  dump
+  UI squares "$OUT/ui.xml" >/dev/null || { echo "academy squares not on screen"; return 1; }
+  local a b before
+  a=$(UI exact "$OUT/ui.xml" "$1") && b=$(UI exact "$OUT/ui.xml" "$2") || return 1
+  before=$(UI texts "$OUT/ui.xml" | md5sum)
+  tap $a; sleep 1; tap $b; sleep 2; dump
+  [ "$before" != "$(UI texts "$OUT/ui.xml" | md5sum)" ] || { echo "academy screen unchanged after $1-$2"; return 1; }
+}
+# After the free-play move the engine must answer: only the board region is compared, against the
+# state right after our own move (taken in move()).
+reply_after_move() {
+  [ -n "${BOARD_RECT:-}" ] || { echo "no board region (move failed)"; return 1; }
+  local base now i; base=$(board_digest $BOARD_RECT) || return 1
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+    sleep 2; now=$(board_digest $BOARD_RECT) || return 1
+    [ "$now" != "$base" ] && return 0
   done; return 1
 }
 
@@ -143,7 +179,7 @@ step free-reply 0 reply_after_move
 
 step academy-tab 1 wait_tap "Academia" 20
 step academy-card 0 wait_tap "Puzzles por tema" 20
-step academy-move 0 move e2 e4
+step academy-move 0 academy_move e2 e4
 
 touch "$OUT/.stop"; adb shell pkill -2 screenrecord 2>/dev/null; sleep 3
 kill "$LOG" 2>/dev/null; wait "$REC" 2>/dev/null
