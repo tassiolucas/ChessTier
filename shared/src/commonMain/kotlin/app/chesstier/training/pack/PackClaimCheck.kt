@@ -23,6 +23,8 @@ data class ClaimProblem(
  * - `<peça> [de <casa>] ataca|controla|protege|defende <casa>[, e/ou <casa>]`
  * - `<peça> [de <casa>] ataca|protege|defende o <peça> de <casa>`
  * A sentence without its own piece noun speaks about the piece that moved (why only).
+ * A piece named without its square ("a torre ataca a7") is one of the side that made the move (why/plan) or that answered (reply),
+ * never the opponent's; "ataca <casa>" needs an enemy piece on the square (own piece: "protege").
  * Also enforces that every text starts with a capital letter.
  */
 object PackClaimCheck {
@@ -41,6 +43,9 @@ object PackClaimCheck {
     private val TARGET_PIECE = Regex("""\s+(?:também\s+)?(?:o|a)\s+($NOUN)\s+de\s+($SQ)(?![a-h0-9])""", OPT)
     private val SQUARES = Regex("""\s+(?:também\s+)?($SQ)(?![a-h0-9])((?:\s*(?:,|e|ou)\s*$SQ(?![a-h0-9]))*)""", OPT)
     private val SQUARE_ONLY = Regex(SQ)
+
+    /** Boards a text is checked on, whom a noun-less sentence is about, and the side ("white" = true) that "the rook" without a square means. */
+    private class Scope(val boards: List<ChessGame>, val mover: Mover?, val side: Boolean?)
 
     internal class Claim(
         val verb: String, val subjectType: Char?, val subjectSquare: String?, val targetType: Char?, val squares: List<String>,
@@ -63,7 +68,7 @@ object PackClaimCheck {
         capital("intro", 0, "intro.plan", pack.intro.plan)
         val everyBoard = all.flatMap { it.boards }
         listOf("intro.why" to pack.intro.why, "intro.plan" to pack.intro.plan).forEach { (field, text) ->
-            if (text != null) check(text, null, everyBoard).forEach { report("intro", 0, field, text, it) }
+            if (text != null) check(text, Scope(everyBoard, null, null)).forEach { report("intro", 0, field, text, it) }
         }
 
         pack.lines.forEachIndexed { li, line ->
@@ -74,15 +79,18 @@ object PackClaimCheck {
                 // why: the board after the move. plan: any board from there on. reply: the board after the opponent's answer,
                 // where a sentence without a piece noun ("..., atacando e5") is about the piece that answered.
                 val answer = boards.getOrNull(i + 2)
-                val scopes: List<Triple<String, String?, Pair<List<ChessGame>, Mover?>>> = listOf(
-                    Triple("why", m.why, listOf(boards[i + 1]) to mover),
-                    Triple("plan", m.plan, boards.drop(i) to null),
-                    Triple("reply", m.reply, if (answer != null) listOf(answer) to moved.getOrNull(i + 1) else listOf(boards[i + 1]) to null),
+                val responder = moved.getOrNull(i + 1)
+                val scopes = listOf(
+                    Triple("why", m.why, Scope(listOf(boards[i + 1]), mover, mover?.white)),
+                    Triple("plan", m.plan, Scope(boards.drop(i), null, mover?.white)),
+                    Triple("reply", m.reply,
+                        if (answer != null) Scope(listOf(answer), responder, responder?.white)
+                        else Scope(listOf(boards[i + 1]), null, mover?.white?.not())),
                 )
-                scopes.forEach { (field, text, board) ->
+                scopes.forEach { (field, text, scope) ->
                     if (text == null) return@forEach
                     capital(line.id, i + 1, field, text)
-                    check(text, board.second, board.first).forEach { report(line.id, i + 1, field, text, "after ${m.san}: $it") }
+                    check(text, scope).forEach { report(line.id, i + 1, field, text, "after ${m.san}: $it") }
                 }
             }
         }
@@ -109,11 +117,11 @@ object PackClaimCheck {
     }
 
     /** Problems of every claim in [text]; each claim must hold in at least one of [scope]. [mover] is whom a sentence without a piece noun is about. */
-    private fun check(text: String, mover: Mover?, scope: List<ChessGame>): List<String> {
-        if (scope.isEmpty()) return emptyList()
+    private fun check(text: String, scope: Scope): List<String> {
+        if (scope.boards.isEmpty()) return emptyList()
         return sentences(text).flatMap { claimsIn(it) }.flatMap { claim ->
             val verb = claim.verb
-            claim.squares.mapNotNull { sq -> failure(claim, verb, sq, mover, scope) }
+            claim.squares.mapNotNull { sq -> failure(claim, verb, sq, scope) }
         }
     }
 
@@ -146,12 +154,17 @@ object PackClaimCheck {
     }
 
     /** null when the claim about [target] holds on some board of [scope], otherwise why it does not. */
-    private fun failure(claim: Claim, verb: String, target: String, mover: Mover?, scope: List<ChessGame>): String? {
+    private fun failure(claim: Claim, verb: String, target: String, scope: Scope): String? {
         var best: String? = null
-        for (g in scope) {
-            val candidates = candidates(claim, mover, g)
+        for (g in scope.boards) {
+            val candidates = candidates(claim, scope, g)
             if (candidates == null) { best = best ?: "no ${claim.subjectType?.let { NOUNS[it] }} on ${claim.subjectSquare}"; continue }
-            if (candidates.isEmpty()) return null // the sentence is about something we cannot pin down: stay silent
+            if (candidates.isEmpty()) {
+                val type = claim.subjectType
+                if (type == null || claim.subjectSquare != null) return null // the sentence is about something we cannot pin down: stay silent
+                best = best ?: "the side that is speaking has no ${NOUNS[type]} to $verb $target"
+                continue
+            }
             val why = candidates.map { (from, white) -> reasonFalse(g, from, white, claim, verb, target) }
             if (why.any { it == null }) return null
             best = best ?: why.first()
@@ -160,16 +173,18 @@ object PackClaimCheck {
     }
 
     /** Pieces the claim may be about on board [g] as (square, isWhite); null when a named square holds no such piece. */
-    private fun candidates(claim: Claim, mover: Mover?, g: ChessGame): List<Pair<String, Boolean>>? {
+    private fun candidates(claim: Claim, scope: Scope, g: ChessGame): List<Pair<String, Boolean>>? {
         claim.subjectSquare?.let { sq ->
             val p = g.pieceAt(sq)
             return if (p != null && claim.subjectType?.let { p.lowercaseChar() == it } != false) listOf(sq to p.isUpperCase()) else null
         }
         val type = claim.subjectType
+        val mover = scope.mover
         if (type == null) return mover?.let { listOf(it.square to it.white) } ?: emptyList()
         if (mover != null && mover.type == type) return listOf(mover.square to mover.white)
-        // a piece kind named without a square, not the one that moved: any piece of that kind (silent when none attacks is not implied)
+        // a piece kind named without a square, not the one that moved: any piece of that kind on the speaking side
         return squares().filter { g.pieceAt(it)?.lowercaseChar() == type }.map { it to g.pieceAt(it)!!.isUpperCase() }
+            .filter { scope.side == null || it.second == scope.side }
     }
 
     private fun reasonFalse(g: ChessGame, from: String, white: Boolean, claim: Claim, verb: String, target: String): String? {
@@ -185,6 +200,8 @@ object PackClaimCheck {
             if (verb == "attack" && !enemy) return "the ${NOUNS[wanted]} on $target is not an enemy piece"
         } else if (verb == "defend" && enemy) {
             return "$target holds an enemy piece, so $who attacks it instead of defending it"
+        } else if (verb == "attack" && occupant != null && !enemy) {
+            return "$target holds a friendly piece, so $who protects it instead of attacking it"
         }
         return null
     }

@@ -112,3 +112,36 @@ class PackClaimCheckReplyTest {
         assertEquals(1, found("As Pretas desenvolvem o cavalo com Cf6, atacando e5.").size)
     }
 }
+
+class PackClaimCheckSideTest {
+    private fun found(vararg moves: PackMove) = PackClaimCheck.problems(pack(*moves), "t.json")
+
+    // QA mutation: only the opponent's rook a8 touches a7, so "a torre ataca a7" is false for White.
+    @Test fun anUnnamedRookIsNotTheOpponentsRook() {
+        val bad = found(mv("e4", why = "A torre ataca a7."), mv("e5"))
+        assertEquals(1, bad.size)
+        assertEquals("why", bad[0].field)
+        assertTrue("a7" in bad[0].reason, bad[0].reason)
+    }
+
+    @Test fun anUnnamedRookOfTheMoverSideIsAccepted() =
+        assertEquals(emptyList(), found(mv("h4"), mv("e5"), mv("Nf3", why = "O cavalo sai e a torre protege h4."), mv("Nc6")))
+
+    @Test fun planUsesTheSideThatMoved() {
+        assertEquals(1, found(mv("e4", plan = "A torre ataca a7."), mv("e5")).size)
+    }
+
+    @Test fun replyUsesTheSideThatAnswered() {
+        // Black's rook a8 guards a7; White's rook a1 does not.
+        assertEquals(emptyList(), found(mv("e4", reply = "As Pretas jogam e5 e a torre protege a7."), mv("e5")))
+        assertEquals(1, found(mv("e4", why = "A torre protege a7."), mv("e5")).size)
+    }
+
+    @Test fun attackingAFriendlyPieceIsReported() {
+        val bad = found(mv("a4"), mv("a5"), mv("Ra3", why = "A torre ataca o peão de a4."), mv("Nc6"))
+        assertEquals(1, bad.size)
+        assertTrue("not an enemy" in bad[0].reason, bad[0].reason)
+        // without naming the piece: the square holds the side's own pawn
+        assertEquals(1, found(mv("a4"), mv("a5"), mv("Ra3", why = "A torre ataca a4."), mv("Nc6")).size)
+    }
+}
