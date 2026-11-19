@@ -56,6 +56,9 @@ import org.jetbrains.compose.resources.stringResource
 
 private val PORTRAIT_WIDTH = 104.dp
 private val PORTRAIT_HEIGHT = 124.dp
+// Same 104:124 proportion at about half the size.
+private val PORTRAIT_WIDTH_COMPACT = 56.dp
+private val PORTRAIT_HEIGHT_COMPACT = 67.dp
 
 /**
  * Fixed structure of the match for all 12 floors (redesign 2f/2g): plate, opponent portrait with name,
@@ -145,12 +148,15 @@ fun CoachRow(
     pose: MatchPose,
     modifier: Modifier = Modifier,
     below: @Composable ColumnScope.() -> Unit = {},
+    /** Same art in the same proportion, smaller: for screens whose board must stay in the first view (#477). */
+    compact: Boolean = false,
     bubble: @Composable () -> Unit,
 ) {
+    val width = if (compact) PORTRAIT_WIDTH_COMPACT else PORTRAIT_WIDTH
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-        Column(Modifier.width(PORTRAIT_WIDTH), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Portrait(name, pose)
-            Text(name, style = ChessTier.type.speech.copy(fontSize = 20.sp), color = ChessTier.colors.ink)
+        Column(Modifier.width(width), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 6.dp)) {
+            Portrait(name, pose, compact)
+            Text(name, style = ChessTier.type.speech.copy(fontSize = if (compact) 14.sp else 20.sp), color = ChessTier.colors.ink)
             below()
         }
         Box(Modifier.weight(1f).padding(start = 6.dp)) { bubble() }
@@ -159,20 +165,22 @@ fun CoachRow(
 
 /** Pose art when the opponent has it (issue #243); otherwise a dashed placeholder carries the name and the pose (#127). */
 @Composable
-private fun Portrait(name: String, pose: MatchPose) {
+private fun Portrait(name: String, pose: MatchPose, compact: Boolean = false) {
+    val width = if (compact) PORTRAIT_WIDTH_COMPACT else PORTRAIT_WIDTH
+    val height = if (compact) PORTRAIT_HEIGHT_COMPACT else PORTRAIT_HEIGHT
     val colors = ChessTier.colors
     val art = matchPortrait(name, pose)
     if (art != null) {
         Image(
             painterResource(art),
             contentDescription = null,
-            modifier = Modifier.size(PORTRAIT_WIDTH, PORTRAIT_HEIGHT),
+            modifier = Modifier.size(width, height),
             contentScale = ContentScale.Fit,
         )
         return
     }
     Column(
-        Modifier.size(PORTRAIT_WIDTH, PORTRAIT_HEIGHT).dashedBorder(colors.ink),
+        Modifier.size(width, height).dashedBorder(colors.ink),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

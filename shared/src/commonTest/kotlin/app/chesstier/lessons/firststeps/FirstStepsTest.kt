@@ -128,4 +128,40 @@ class FirstStepsTest {
         assertNotNull(LessonProgress())
         assertNull(LessonProgress(3).completeFirstSteps())
     }
+
+    @Test fun tappingAComparedCardAgainTakesItBackOut() {
+        val both = FirstStepsFlow(stage = FirstStepsStage.VALUES).compare(FirstPiece.ROOK).compare(FirstPiece.KNIGHT)
+        assertEquals(listOf(FirstPiece.KNIGHT), both.compare(FirstPiece.ROOK).compared)
+        assertEquals(emptyList(), FirstStepsFlow(stage = FirstStepsStage.VALUES).compare(FirstPiece.ROOK).compare(FirstPiece.ROOK).compared)
+    }
+
+    @Test fun compareIsIgnoredOutsideTheValuesScreen() {
+        val f = FirstStepsFlow(stage = FirstStepsStage.BOARD)
+        assertEquals(f, f.compare(FirstPiece.ROOK))
+    }
+
+    @Test fun captureIsIgnoredOutsideTheCaptureAndTestScreens() {
+        for (stage in FirstStepsStage.entries - setOf(FirstStepsStage.CAPTURE, FirstStepsStage.TEST)) {
+            val f = FirstStepsFlow(stage = stage)
+            assertEquals(f, f.capture("d4", "d8"), "$stage")
+            assertEquals(f, f.capture("d4", "g4"), "$stage")
+        }
+    }
+
+    @Test fun challengeHintOnlyShowsOnAChallengeThatIsNotDone() {
+        val challenge = FirstStepsFlow(stage = FirstStepsStage.CHALLENGE, run = StarRun.challenge(FirstPiece.ROOK))
+        assertFalse(challenge.challengeHint)
+        assertTrue(challenge.showChallengeHint().challengeHint)
+        val demo = FirstStepsFlow(stage = FirstStepsStage.PIECE, run = StarRun.demo(FirstPiece.ROOK))
+        assertEquals(demo, demo.showChallengeHint())
+        val done = challenge.let { var f = it; while (f.run?.done != true) f = f.tapSquare(f.run!!.reach.first { r -> f.run!!.moveTo(r)!!.remaining.size < f.run!!.remaining.size }); f }
+        assertEquals(done, done.showChallengeHint())
+    }
+
+    @Test fun testPositionOneIsTheBoardPlateWithTheBishopOnG5() {
+        val p = CapturePuzzle.TEST[0]
+        assertEquals("6k1/pp6/3p1q2/6b1/4N3/8/PP6/4K3", p.placement)
+        assertEquals("e4f6", p.best)
+        assertEquals(mapOf("f6" to 9, "g5" to 3, "d6" to 1), p.values)
+    }
 }

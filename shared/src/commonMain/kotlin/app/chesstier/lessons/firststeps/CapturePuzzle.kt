@@ -43,7 +43,7 @@ class CapturePuzzle(val fen: String) {
 
         /** The three positions of the "Já sei jogar" test. */
         val TEST = listOf(
-            CapturePuzzle("6k1/pp6/3p1q2/7b/4N3/8/PP6/4K3 w - - 0 1"),
+            CapturePuzzle("6k1/pp6/3p1q2/6b1/4N3/8/PP6/4K3 w - - 0 1"),
             CapturePuzzle("4k3/8/2n3r1/8/4B3/8/8/4K3 w - - 0 1"),
             CapturePuzzle("4k3/8/8/3q3b/8/8/1n1R4/4K3 w - - 0 1"),
         )
