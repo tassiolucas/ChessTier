@@ -48,7 +48,7 @@ fun EndgamesRoute(itemId: String?, onBack: () -> Unit) {
     val canTrain = themes != null && packId != null && rememberHasTrainingPack("endgames", packId)
     var training by remember(lessonId) { mutableStateOf(false) }
     if (training && lesson != null && packId != null && themes != null) {
-        val subject = TrainingSubject(packId, null, null, null, TrainingHeading.levels(lesson.level.number, lesson.level.number), stringResource(groupTitle(lesson.group)))
+        val subject = TrainingSubject(packId, null, null, TrainingHeading.levels(lesson.level.number, lesson.level.number), stringResource(groupTitle(lesson.group)))
         TrainingRoute("endgames", subject, themes.reviews, onBack = { training = false }, onFinished = themes.onFinished)
         return
     }

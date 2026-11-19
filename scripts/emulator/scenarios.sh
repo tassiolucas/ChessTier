@@ -13,7 +13,7 @@ SUMMARY="$OUT/summary.md"
 printf '| # | Passo | Resultado | Segundos |\n|---|---|---|---|\n' > "$SUMMARY"
 T0=$(date +%s)
 
-dump_raw() { rm -f "$OUT/ui.xml"; adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull -q /sdcard/ui.xml "$OUT/ui.xml" 2>/dev/null || echo '<hierarchy rotation="0"/>' > "$OUT/ui.xml"; }
+dump_raw() { rm -f "$OUT/ui.xml"; adb shell rm -f /sdcard/ui.xml; timeout 30 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull -q /sdcard/ui.xml "$OUT/ui.xml" 2>/dev/null || echo '<hierarchy rotation="0"/>' > "$OUT/ui.xml"; }
 # System "isn't responding" dialogs (slow first boot) cover the app: press Wait / Got it.
 dump() {
   local xy i
@@ -239,6 +239,7 @@ adb shell input keyevent KEYCODE_HOME; sleep 30
 # scenario <name> <required 1|0> <start: launcher | <target>> <body function>
 scenario() {
   local name=$1 req=$2 start=$3 body=$4 s=$(date +%s) res=OK
+  [ -z "${ONLY:-}" ] || [ "$ONLY" = "$name" ] || return 0
   echo "::group::scenario $name"
   SCEN_OK=1
   adb shell am force-stop chesstier.app; adb shell pm clear chesstier.app >/dev/null
@@ -270,6 +271,25 @@ body_lessons() {
   step first-steps-start 1 wait_tap "Começar do zero" 20
   step first-steps-board 1 wait_text "O tabuleiro" 20
 }
+# First open of the tutor video with a cleared cache (#476): the screen must not stay black. Samples every 2 s for
+# 20 s; every sample is kept as a screenshot and the fraction of near-black pixels goes to the log.
+video_not_black() {
+  local i d best=1
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    adb exec-out screencap > "$OUT/raw.bin"; d=$(UI dark "$OUT/raw.bin")
+    adb exec-out screencap -p > "$OUT/shots/video-first-open-$i.png"
+    echo "t=$((i * 2))s dark=$d"
+    dump; UI texts "$OUT/ui.xml" | tr '\n' '|'; echo
+    python3 -I -c "import sys; sys.exit(not float(sys.argv[1]) < 0.9)" "$d" && best=0
+    sleep 2
+  done
+  echo "::group::player log"; adb logcat -d -s IntroVideo:V | tail -30; echo "::endgroup::"
+  [ "$best" = 0 ] || { echo "screen stayed black for 20 s"; return 1; }
+}
+body_video_first_open() {
+  step video-first-frame 1 video_not_black
+  step video-loading-or-playing 1 skip_video 120
+}
 body_free_play() {
   step free-start 1 wait_tap "Começar a partida" 20
   step free-intro 0 wait_tap "Começar" 10 # first-game dialog ("Primeira partida")
@@ -282,6 +302,7 @@ body_academy() {
 }
 
 adb install -r -g "$APK" >/dev/null || { echo "install failed"; FAILED=1; }
+scenario video-first-open 1 lessons/1 body_video_first_open
 scenario open-app 1 launcher body_open_app
 scenario lessons 1 lessons/1 body_lessons
 scenario free-play 1 free-play body_free_play

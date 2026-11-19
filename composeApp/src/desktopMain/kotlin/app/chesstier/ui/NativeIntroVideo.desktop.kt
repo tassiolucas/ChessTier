@@ -13,6 +13,7 @@ actual fun NativeIntroVideo(
     paused: Boolean,
     seek: SeekRequest?,
     onProgress: (positionMs: Long, durationMs: Long) -> Unit,
+    onFirstFrame: () -> Unit,
     onFinished: () -> Unit,
     onUnavailable: () -> Unit,
     modifier: Modifier,
