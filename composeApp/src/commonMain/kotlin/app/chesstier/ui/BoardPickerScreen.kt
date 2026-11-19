@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -89,28 +90,29 @@ fun BoardPickerScreen(
 ) {
     var current by remember(selected) { mutableStateOf(selected) }
     val colors = ChessTier.colors
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 17.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    // The grid scrolls; the confirm button is a fixed footer, so it is on screen at any height or font scale (#475).
+    Column(Modifier.fillMaxSize()) {
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 17.dp)) {
             Text(title, style = ChessTier.type.characterName.copy(color = colors.ink))
-        }
-        Text(
-            subtitle,
-            style = ChessTier.type.speech.copy(color = colors.support),
-            modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
-        )
-        CommonBoardSet.entries.chunked(2).forEach { pair ->
-            Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                pair.forEach { set ->
-                    SetCard(set, set == current, Modifier.weight(1f)) { current = set }
+            Text(
+                subtitle,
+                style = ChessTier.type.speech.copy(color = colors.support),
+                modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
+            )
+            CommonBoardSet.entries.chunked(2).forEach { pair ->
+                Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    pair.forEach { set ->
+                        SetCard(set, set == current, Modifier.weight(1f)) { current = set }
+                    }
+                    if (pair.size == 1) Box(Modifier.weight(1f))
                 }
-                if (pair.size == 1) Box(Modifier.weight(1f))
             }
         }
         ChessButton(
             label = useLabel(current),
             kind = ButtonKind.Primary,
             onClick = { onUse(current) },
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 17.dp, vertical = 8.dp),
         )
     }
 }

@@ -4,11 +4,9 @@ import app.chesstier.ui.academy.AcademyAreaRoute
 import app.chesstier.ui.academy.AcademyHomeScreen
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.produceState
@@ -136,7 +134,7 @@ fun ChessTierApp(
       ) {
         PaperBackground {
             Column(Modifier.fillMaxSize()) {
-                Box(Modifier.weight(1f).fillMaxWidth().then(if (stack.current.immersive) Modifier else Modifier.windowInsetsPadding(WindowInsets.displayCutout))) {
+                ScreenInsetsFrame(stack.current.immersive, stack.showsBottomBar, Modifier.weight(1f).fillMaxWidth()) {
                     // Each destination keeps its own saved state while it is off screen.
                     stateHolder.SaveableStateProvider(stack.current.key) {
                         when (val destination = stack.current) {

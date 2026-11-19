@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -70,10 +72,11 @@ private const val ENTRY_START_SCALE = 0.4f
 fun BadgeEarnedScreen(state: BadgeEarnedUiState, onContinue: () -> Unit, modifier: Modifier = Modifier) {
     val colors = ChessTier.colors
     val texts = BadgeEarnedTexts
-    Column(
-        modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+    val next = state.next
+    val nextName = next?.let { texts.opponentName(it.opponentId) }
+    Column(modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 24.dp)) {
+      // Content scrolls; the continue button is a fixed footer (#475).
+      Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(40.dp))
         Text(stringResource(Res.string.badge_plate, state.floor), style = ChessTier.type.plate, color = colors.support)
         Spacer(Modifier.height(32.dp))
@@ -97,8 +100,6 @@ fun BadgeEarnedScreen(state: BadgeEarnedUiState, onContinue: () -> Unit, modifie
             color = colors.support,
         )
         Spacer(Modifier.height(24.dp))
-        val next = state.next
-        val nextName = next?.let { texts.opponentName(it.opponentId) }
         SpeechBubble(
             text = texts.farewell(state.opponentId, nextName),
             hasMore = false,
@@ -106,12 +107,12 @@ fun BadgeEarnedScreen(state: BadgeEarnedUiState, onContinue: () -> Unit, modifie
         )
         Spacer(Modifier.height(24.dp))
         StatBlocks(state, nextName)
-        Spacer(Modifier.weight(1f))
+      }
         ChessButton(
             label = next?.let { stringResource(texts.goTo(it.opponentId)) } ?: stringResource(Res.string.badge_back_to_map),
             kind = ButtonKind.Primary,
             onClick = onContinue,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
         )
     }
 }
