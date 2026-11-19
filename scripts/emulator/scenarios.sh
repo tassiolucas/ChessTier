@@ -13,7 +13,7 @@ SUMMARY="$OUT/summary.md"
 printf '| # | Passo | Resultado | Segundos |\n|---|---|---|---|\n' > "$SUMMARY"
 T0=$(date +%s)
 
-dump_raw() { rm -f "$OUT/ui.xml"; adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull -q /sdcard/ui.xml "$OUT/ui.xml" 2>/dev/null || echo '<hierarchy rotation="0"/>' > "$OUT/ui.xml"; }
+dump_raw() { rm -f "$OUT/ui.xml"; adb shell rm -f /sdcard/ui.xml; timeout 30 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull -q /sdcard/ui.xml "$OUT/ui.xml" 2>/dev/null || echo '<hierarchy rotation="0"/>' > "$OUT/ui.xml"; }
 # System "isn't responding" dialogs (slow first boot) cover the app: press Wait / Got it.
 dump() {
   local xy i
@@ -239,6 +239,7 @@ adb shell input keyevent KEYCODE_HOME; sleep 30
 # scenario <name> <required 1|0> <start: launcher | <target>> <body function>
 scenario() {
   local name=$1 req=$2 start=$3 body=$4 s=$(date +%s) res=OK
+  [ -z "${ONLY:-}" ] || [ "$ONLY" = "$name" ] || return 0
   echo "::group::scenario $name"
   SCEN_OK=1
   adb shell am force-stop chesstier.app; adb shell pm clear chesstier.app >/dev/null
@@ -279,6 +280,7 @@ video_not_black() {
     python3 -I -c "import sys; sys.exit(not float(sys.argv[1]) < 0.9)" "$d" && best=0
     sleep 2
   done
+  echo "::group::player log"; adb logcat -d -s IntroVideo:V | tail -30; echo "::endgroup::"
   [ "$best" = 0 ] || { echo "screen stayed black for 20 s"; return 1; }
 }
 body_video_first_open() {
@@ -297,9 +299,9 @@ body_academy() {
 }
 
 adb install -r -g "$APK" >/dev/null || { echo "install failed"; FAILED=1; }
+scenario video-first-open 1 lessons/1 body_video_first_open
 scenario open-app 1 launcher body_open_app
 scenario lessons 1 lessons/1 body_lessons
-scenario video-first-open 1 lessons/1 body_video_first_open
 scenario free-play 1 free-play body_free_play
 scenario academy 1 academy/fork body_academy
 
