@@ -173,6 +173,8 @@ class TrainingFacade(
         if (visualPause) kotlinx.coroutines.delay(app.chesstier.game.OpponentPause.puzzleTargetMs(opponentPace.selected))
     }
     val academyStore = app.chesstier.academy.AcademyStore(boardStore)
+    /** Display rule of the Academia welcome sheet (#481). */
+    val academyWelcome = app.chesstier.academy.AcademyWelcome(boardStore)
     val endgamesArea = app.chesstier.academy.endgames.EndgamesArea(boardStore)
     private val academyAreas = app.chesstier.academy.registeredAcademyAreas(boardStore)
     val academyCatalog = app.chesstier.academy.AcademyCatalog(academyAreas)

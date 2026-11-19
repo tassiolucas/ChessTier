@@ -197,8 +197,13 @@ fun ChessTierApp(
                                 val rating by facade.profile.collectAsState()
                                 app.chesstier.academy.openings.rememberOpeningsCatalogLoaded(facade.openingsArea)
                                 val home = facade.academyCatalog.home(rating.estimatedRating, facade.academyStore, journey)
+                                var welcome by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(facade.academyWelcome.onEntry()) }
                                 AcademyHomeScreen(
                                     home,
+                                    welcome = welcome,
+                                    onHelp = { welcome = facade.academyWelcome.onHelp() },
+                                    onWelcomeToggle = { welcome = facade.academyWelcome.onToggle(welcome) },
+                                    onWelcomeConfirm = { welcome = facade.academyWelcome.onConfirm(welcome) },
                                     onOpenArea = { stack = stack.push(Destination.forArea(it)) },
                                     onContinue = { resume -> Destination.forResume(resume)?.let { stack = stack.push(it) } },
                                 )
