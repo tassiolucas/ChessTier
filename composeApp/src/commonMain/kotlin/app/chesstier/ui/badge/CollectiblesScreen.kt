@@ -102,17 +102,15 @@ fun CollectiblesScreen(
     modifier: Modifier = Modifier,
     devMode: Boolean = false,
     seenVideos: Set<String> = emptySet(),
-    boardPreference: BoardPreference? = null,
     onPlayVideo: (String) -> Unit = {},
+    onOpenBoards: () -> Unit = {},
 ) {
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
-    var showBoards by rememberSaveable { mutableStateOf(false) }
     val items = collectibles(journey).released(devMode)
     val open = items.firstOrNull { it.opponentId == selected && it.earned }
     when {
         open != null -> CollectibleDetail(open, items.size, onBack = { selected = null }, modifier)
-        showBoards && boardPreference != null -> TutorBoardsScreen(journey, boardPreference, onBack = { showBoards = false }, modifier = modifier)
-        else -> CollectiblesGrid(items, onOpen = { selected = it.opponentId }, onOpenBoards = { showBoards = true }, boardsUnlocked = unlockedTutorBoards(journey).size, modifier = modifier) {
+        else -> CollectiblesGrid(items, onOpen = { selected = it.opponentId }, onOpenBoards = onOpenBoards, boardsUnlocked = unlockedTutorBoards(journey).size, modifier = modifier) {
             VideoGallerySection(videoGallery(seenVideos), onPlayVideo)
         }
     }

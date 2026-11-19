@@ -59,7 +59,10 @@ class CollectiblesScreenshotTest {
             shoot("8a-collectibles-boards-$tag", night, h = 1580) { TutorBoardsContent(entries, onUse = {}, onBack = {}) }
             shoot("8a-collectibles-boards-small-$tag", night, w = 360, h = 640) { TutorBoardsContent(entries, onUse = {}, onBack = {}) }
             shoot("8a-collectibles-boards-font13-$tag", night, w = 360, h = 640, fontScale = 1.3f) { TutorBoardsContent(entries, onUse = {}, onBack = {}) }
-            shoot("8a-entry-$tag", night) { CollectiblesScreen(journey, boardPreference = app.chesstier.journey.BoardPreference(app.chesstier.data.InMemoryKeyValueStore())) }
+            // Tall enough to show the whole grid down to the "Tabuleiros dos tutores · 2 DE 12 ›" card.
+            shoot("8a-entry-$tag", night, h = 1900) { CollectiblesScreen(journey) }
+            shoot("8a-entry-small-$tag", night, w = 360, h = 2100) { CollectiblesScreen(journey) }
+            shoot("8a-entry-font13-$tag", night, w = 360, h = 2500, fontScale = 1.3f) { CollectiblesScreen(journey) }
         }
     }
 }

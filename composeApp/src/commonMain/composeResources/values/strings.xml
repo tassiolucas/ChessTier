@@ -128,7 +128,7 @@
     <string name="collectibles_floor_in_play">Andar %1$d · em jogo</string>
     <string name="collectibles_floor_locked">Andar %1$d</string>
     <string name="collectibles_hint">Toque numa insígnia conquistada para ver o detalhe.</string>
-    <string name="collectibles_future_title">COLEÇÕES FUTURAS</string>
+    <string name="collectibles_future_title">COLEÇÕES</string>
     <string name="collectibles_future_boards">Tabuleiros dos tutores</string>
     <string name="collectibles_future_boards_desc">Um por tutor, ganho ao vencê-lo.</string>
     <string name="collectibles_future_portraits">Retratos</string>

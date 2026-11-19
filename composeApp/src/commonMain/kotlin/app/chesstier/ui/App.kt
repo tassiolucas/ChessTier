@@ -226,10 +226,12 @@ fun ChessTierApp(
                                 }
                                 app.chesstier.ui.badge.CollectiblesScreen(
                                     journey, devMode = facade.devMode.collectAsState().value,
-                                    seenVideos = seenVideos, boardPreference = facade.boardPreference,
+                                    seenVideos = seenVideos,
                                     onPlayVideo = { stack = stack.push(Destination.IntroVideo(it, replay = true)) },
+                                    onOpenBoards = { stack = stack.push(Destination.TutorBoards) },
                                 )
                             }
+                            Destination.TutorBoards -> app.chesstier.ui.badge.TutorBoardsScreen(journey, facade.boardPreference, onBack = goBack)
                             Destination.FreePlay -> {
                                 val gameActive by facade.gameActive.collectAsState()
                                 when (FreePlayEntry.of(gameActive)) {
