@@ -40,7 +40,7 @@ private class Challenge(val key: String, val fen: String, val answers: List<Move
 }
 
 /** A student move of the line: [precedingOpponent] was played just before it, [replySan] is the answer after it. */
-private class Step(val challenge: Challenge, val precedingOpponent: Move?, val replySan: String?)
+private class Step(val challenge: Challenge, val precedingOpponent: Move?, val replySan: String?, val fenBeforeOpponent: String?)
 
 /**
  * Training session over a [TrainingPack] (schema v1), one line at a time: intro, guided ("Guiado"), alone, the hard
@@ -53,6 +53,8 @@ class TrainingSession private constructor(
     private val steps: List<Step>,
     private val cards: List<Challenge>,
     private val slots: MutableMap<String, PileSlot>,
+    /** The line's own start position, before any move: the intro shows it and a line of the other side plays its first move from it. */
+    val lineStartFen: String,
 ) {
     var stage = TrainingStage.INTRO
         private set
@@ -69,6 +71,10 @@ class TrainingSession private constructor(
     private var queue = ArrayDeque<Int>()
     private var queueTotal = 0
     private var completionClaimed = false
+    private val settles = ArrayDeque<Settle>()
+
+    /** The board sequences produced since the last call, in order (the screen plays them before showing the next instruction). */
+    fun drainSettles(): List<Settle> = settles.toList().also { settles.clear() }
 
     private val current: Challenge?
         get() = when (stage) {
@@ -78,7 +84,7 @@ class TrainingSession private constructor(
             else -> null
         }
 
-    val fen: String get() = current?.fen ?: steps.first().challenge.fen
+    val fen: String get() = current?.fen ?: lineStartFen
     /** The move the line plays now: what the arrow points at and what a card expects. */
     val lineMove: Move? get() = current?.answers?.first()
     val hintArrow: Pair<String, String>?
@@ -128,12 +134,15 @@ class TrainingSession private constructor(
         val c = current ?: return TrainingAnswer.NotNow
         val game = ChessGame.fromFen(c.fen)
         if (!game.isLegal(move)) return TrainingAnswer.Illegal
-        if (move in c.answers) return right(c, c.whyOf(move))
+        if (move in c.answers) return right(c, c.whyOf(move), move)
         return wrong(c, game, move)
     }
 
-    private fun right(c: Challenge, why: MoveWhy): TrainingAnswer.Right {
+    private fun right(c: Challenge, why: MoveWhy, played: Move): TrainingAnswer.Right {
         hintShown = false
+        val before = stage
+        val studentFen = ChessGame.fromFen(c.fen).also { it.applyMove(played) }.fen()
+        val replySan = if (stage == TrainingStage.GUIDED || stage == TrainingStage.ALONE || stage == TrainingStage.REPEAT) steps[index].replySan else null
         var reply: String? = null
         when (stage) {
             TrainingStage.HARDEST -> { queue.removeFirst(); if (queue.isEmpty()) startRun(TrainingStage.REPEAT) }
@@ -143,6 +152,7 @@ class TrainingSession private constructor(
             }
             else -> { reply = steps[index].replySan; advance() }
         }
+        settles += settleOf(played, studentFen, replySan, completed = stage != before)
         return TrainingAnswer.Right(why.san, why, reply)
     }
 
@@ -179,12 +189,33 @@ class TrainingSession private constructor(
         }
     }
 
+    private fun settleOf(played: Move, studentFen: String, replySan: String?, completed: Boolean): Settle {
+        val reply = replySan?.let { san -> ChessGame.fromFen(studentFen).let { g -> g.parseMove(san)?.also { g.applyMove(it) }?.let { m -> m to g.fen() } } }
+        val closing = when {
+            completed -> SettleTiming.COMPLETED_MS
+            stage == TrainingStage.GUIDED || stage == TrainingStage.ALONE || stage == TrainingStage.REPEAT -> SettleTiming.SETTLE_MS
+            else -> SettleTiming.CARD_MS
+        }
+        val frames = if (reply == null) listOf(BoardFrame(studentFen, played.from to played.to, closing))
+        else listOf(
+            BoardFrame(studentFen, played.from to played.to, SettleTiming.BEFORE_REPLY_MS),
+            BoardFrame(reply.second, reply.first.from to reply.first.to, closing),
+        )
+        return Settle(frames, completed)
+    }
+
     private fun startRun(next: TrainingStage) {
         stage = next
         index = 0
         runDirty = false
         hintShown = false
         lastOpponentMove = steps[0].precedingOpponent?.let { it.from to it.to }
+        val first = steps[0]
+        val opening = first.precedingOpponent
+        if (opening != null && first.fenBeforeOpponent != null) settles += Settle(listOf(
+            BoardFrame(first.fenBeforeOpponent, null, SettleTiming.LOOK_MS),
+            BoardFrame(first.challenge.fen, opening.from to opening.to, SettleTiming.SETTLE_MS),
+        ))
     }
 
     private fun startHardest() {
@@ -219,14 +250,16 @@ class TrainingSession private constructor(
             val game = ChessGame.fromFen(line.startFen ?: ChessGame.STARTING_FEN)
             val steps = mutableListOf<Step>()
             var opponent: Move? = null
+            var opponentFen: String? = null
+            val lineStart = game.fen()
             line.moves.forEachIndexed { i, m ->
                 val move = checkNotNull(game.parseMove(m.san)) { "illegal ${m.san}" }
                 if (game.sideToMove == student) {
                     val why = MoveWhy(m.san, checkNotNull(m.why), m.plan, m.tags, m.reply)
                     val reply = line.moves.getOrNull(i + 1)?.san
-                    steps += Step(Challenge(game.positionKey(), game.fen(), listOf(move), listOf(why)), opponent, reply)
+                    steps += Step(Challenge(game.positionKey(), game.fen(), listOf(move), listOf(why)), opponent, reply, opponentFen)
                     opponent = null
-                } else opponent = move
+                } else { opponent = move; opponentFen = game.fen() }
                 check(game.applyMove(move))
             }
             if (steps.isEmpty()) return null
@@ -240,7 +273,7 @@ class TrainingSession private constructor(
                 Challenge(key, first.fen, byMove.keys.toList(), byMove.values.toList())
             }
             val slots = cards.associate { it.key to (startSlots[it.key] ?: PileSlot.IN_PILE) }.toMutableMap()
-            return TrainingSession(pack.intro, steps, cards, slots)
+            return TrainingSession(pack.intro, steps, cards, slots, lineStart)
         }
     }
 }

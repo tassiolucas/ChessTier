@@ -882,6 +882,7 @@
     <string name="academy_training_plan">Plano</string>
     <string name="academy_training_reply">Ele responde</string>
     <string name="academy_training_follow_arrow">Siga a seta verde</string>
+    <string name="academy_training_phase_done">Fase concluída</string>
     <string name="academy_training_your_turn">Sua vez: jogue o próximo lance da linha</string>
     <string name="academy_training_you_played">Você jogou %1$s</string>
     <string name="academy_training_line_asks">A linha pede %1$s</string>

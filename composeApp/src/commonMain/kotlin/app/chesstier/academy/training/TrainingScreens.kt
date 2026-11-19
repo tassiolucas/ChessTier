@@ -15,7 +15,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +57,8 @@ class TrainingActions(
     val onCardUnderstood: () -> Unit,
     val onContinue: () -> Unit,
     val onTrainAgain: () -> Unit,
+    /** The board finished moving on its own; the next instruction may show. */
+    val onSettled: () -> Unit,
 )
 
 /** What the end screen needs that the session does not know: the pack's names, the Elo gain and the next review. */
@@ -77,9 +87,34 @@ fun TrainingScreen(view: TrainingView, ctx: TrainingContext, white: Boolean, int
         is TrainingView.Run -> Screen(header, a) { RunScreen(view, ctx.kind, white, interaction, a) }
         is TrainingView.Hardest -> Screen(header, a) { HardestScreen(view, ctx.kind, white, interaction, a) }
         is TrainingView.Card -> Screen(header, a) { CardScreen(view, white, interaction, a) }
+        is TrainingView.Settling -> Screen(header, a) { SettlingScreen(view, white, a) }
         is TrainingView.Done -> DoneScreen(view, ctx, a)
     }
 }
+
+/**
+ * The board moves first (#486): each frame slides in and stays, the closing frame is held longer, and only then does the
+ * instruction come. A phase that ends says "Fase concluída" and fades to the next start position instead of cutting.
+ */
+@Composable
+private fun SettlingScreen(v: TrainingView.Settling, white: Boolean, a: TrainingActions) {
+    val reduce = LocalTrainingReduceMotion.current
+    val settle = remember(v.settle, reduce) { v.settle.forMotion(reduce) }
+    var shown by remember(settle) { mutableStateOf(0) }
+    var fading by remember(settle) { mutableStateOf(false) }
+    LaunchedEffect(settle) {
+        settle.frames.forEachIndexed { i, f -> shown = i; delay(f.holdMs) }
+        if (v.fadesToNext && !reduce) { fading = true; delay(FADE_MS.toLong()) }
+        a.onSettled()
+    }
+    val frame = settle.frames[shown]
+    Crossfade(fading, animationSpec = tween(FADE_MS)) { toNext ->
+        TrainingBoard(if (toNext) v.next else frame.fen, white, emptyList(), null, lastMove = frame.moved.takeIf { !toNext })
+    }
+    if (settle.completed && shown == settle.frames.lastIndex) InstructionStrip(stringResource(Res.string.academy_training_phase_done))
+}
+
+private const val FADE_MS = 350
 
 @Composable
 private fun IntroScreen(v: TrainingView.Intro, ctx: TrainingContext, a: TrainingActions) =

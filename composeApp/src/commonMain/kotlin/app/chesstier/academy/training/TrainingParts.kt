@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.chesstier.MoveHighlight
 import app.chesstier.chess.BoardOrientation
 import app.chesstier.coach.director.ArrowStyle
 import app.chesstier.coach.director.BoardArrow
@@ -151,16 +152,20 @@ internal fun ProgressDots(done: Int, total: Int, modifier: Modifier = Modifier) 
 
 private const val FEW_DOTS = 4
 
+/** True when the system asks for less motion (#486); the app root provides the real value (see #478's `LocalReduceMotion`). */
+val LocalTrainingReduceMotion = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 /** Board with the 2 dp ink frame of the design; arrows come from the training (green line move, red move played). */
 @Composable
 internal fun TrainingBoard(
     fen: String, white: Boolean, arrows: List<TrainingArrow>, interaction: BoardInteraction?, modifier: Modifier = Modifier,
+    lastMove: Pair<String, String>? = null,
 ) {
     Box(modifier.border(BORDER, ChessTier.colors.ink)) {
         ChessBoardView(
             placement = fen.substringBefore(' '),
             userColor = if (white) PlayerColor.WHITE else PlayerColor.BLACK,
-            orientation = BoardOrientation.Normal, highlight = null,
+            orientation = BoardOrientation.Normal, highlight = lastMove?.let { MoveHighlight(it.first, it.second, awaitingBoard = false) },
             arrows = arrows.map { BoardArrow(it.from, it.to, if (it.kind == TrainingArrowKind.RIGHT) ArrowStyle.LINE_RIGHT else ArrowStyle.LINE_WRONG) },
             modifier = Modifier.fillMaxWidth().aspectRatio(1f), interaction = interaction,
         )
