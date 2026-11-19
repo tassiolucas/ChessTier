@@ -92,3 +92,40 @@ class CardMotionTest {
         assertNull(assertIs<TrainingView.Settling>(f.view()).settle.exit)
     }
 }
+
+class UpcomingCardsTest {
+    @Test fun theTableCardHasTheNextTwoLoadedUnderIt() {
+        val v = assertIs<TrainingView.Card>(onPile().view())
+        assertEquals(2, v.upcoming.size)
+        assertEquals(v.behind, v.upcoming.size) // three cards: two behind, both loaded
+        assertEquals(2, v.upcoming.map { it.fen }.distinct().size)
+    }
+
+    @Test fun afterASolveTheNextIsOnTopOfTheFollowingAndThePileShrinks() {
+        val f = onPile()
+        val before = assertIs<TrainingView.Card>(f.view()).upcoming
+        f.play("e2", "e4")
+        val s = assertIs<TrainingView.Settling>(f.view())
+        assertEquals(before, s.upcoming) // top = next, then the following
+        assertEquals(2, s.queued)
+        f.settled()
+        val now = assertIs<TrainingView.Card>(f.view())
+        assertEquals(before.drop(1), now.upcoming)
+        assertEquals(before.first().fen, now.fen)
+    }
+
+    @Test fun aMissedCardGoesToTheBottomAndTheNextIsAlreadyUnder() {
+        val f = onPile()
+        val before = assertIs<TrainingView.Card>(f.view()).upcoming
+        f.play("d2", "d4"); f.play("e2", "e4")
+        val s = assertIs<TrainingView.Settling>(f.view())
+        assertEquals(CardExit.SENT_BACK, s.settle.exit)
+        assertEquals(before.first().fen, s.upcoming.first().fen)
+    }
+
+    @Test fun lastCardHasNothingUnder() {
+        val f = onPile()
+        repeat(2) { assertIs<TrainingView.Card>(f.view()); f.play(if (it == 0) "e2" else "g1", if (it == 0) "e4" else "f3"); f.settled() }
+        assertEquals(emptyList(), assertIs<TrainingView.Card>(f.view()).upcoming)
+    }
+}
