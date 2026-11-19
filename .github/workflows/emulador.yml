@@ -27,6 +27,14 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
+      - name: Free the root disk (regenerable emulator files only)
+        run: |
+          df -h / | cat
+          du -xsh /tmp "$HOME/.android" "$HOME/.gradle" /opt/android-sdk/system-images/* 2>/dev/null | sort -h | tail -8 || true
+          rm -rf "$HOME"/.android/avd/*.avd "$HOME"/.android/avd/*.ini 2>/dev/null || true
+          find /opt/android-sdk/system-images -mindepth 1 -maxdepth 1 ! -name 'android-34' -exec rm -rf {} + 2>/dev/null || true
+          find /tmp -maxdepth 1 -user "$(id -u)" -mtime +0 -exec rm -rf {} + 2>/dev/null || true
+          df -h / | cat
       - name: AVD cache in the runner volume
         run: |
           # The runner's root disk can be full while _work has room: keep the AVD and temp files in _work.
