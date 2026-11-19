@@ -44,9 +44,8 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          disk-size: 2048M # the runner volume has ~3 GB free; the default 7 GB userdata partition does not fit
           avd-name: chesstier-api34
-          force-avd-creation: true # recreate: an AVD created before disk-size keeps its 7 GB partition
+          force-avd-creation: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot-save -noaudio -no-boot-anim
           disable-animations: true
           script: bash scripts/emulator/scenarios.sh "$(ls composeApp/build/outputs/apk/debug/*.apk | head -1)" emulator-out
