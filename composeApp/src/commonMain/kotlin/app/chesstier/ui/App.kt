@@ -309,7 +309,6 @@ fun ChessTierApp(
                             Destination.BoardPicker -> BoardPickerRoute(
                                 facade.boardPreference,
                                 onBack = goBack,
-                                onDone = { stack = stack.pop() },
                             )
                             is Destination.Intro -> {
                                 val opponent = Roster.byId(destination.opponentId)
