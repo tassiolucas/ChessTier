@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -57,6 +58,12 @@ import org.jetbrains.compose.resources.stringResource
 private val PORTRAIT_WIDTH = 104.dp
 private val PORTRAIT_HEIGHT = 124.dp
 
+/** Below this available height (360×640 with the bottom bar, #494) the portrait shrinks so the whole board fits. */
+private val COMPACT_HEIGHT = 600.dp
+private const val COMPACT_SCALE = 0.72f
+/** Narrowest opponent column, so the clock stays on one line. */
+private val CLOCK_COLUMN_MIN = 96.dp
+
 /**
  * Fixed structure of the match for all 12 floors (redesign 2f/2g): plate, opponent portrait with name,
  * clock and speech bubble, the floor board, the player's line and the move bar. Only [board], the
@@ -81,19 +88,22 @@ fun MatchContent(
     aboveBoard: @Composable ColumnScope.() -> Unit = {},
     board: @Composable () -> Unit,
 ) {
-    Column(modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier.fillMaxSize()) {
+    val scale = if (maxHeight < COMPACT_HEIGHT) COMPACT_SCALE else 1f
+    Column(Modifier.fillMaxSize()) {
         MatchHeader(state.floor, state.opponentName, onBack, onMenu)
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap)
+            OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap, scale)
             aboveBoard()
             board()
             PlayerRow(state, gameOver)
             if (state.showMoveBar) MoveBar(state.moves, cursor.shownPly, onNavigate)
             Spacer(Modifier.height(8.dp))
         }
+    }
     }
 }
 
@@ -125,11 +135,11 @@ private fun MatchHeader(floor: Int, name: String, onBack: () -> Unit, onMenu: ()
 }
 
 @Composable
-private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermClick: ((String) -> Unit)?, onBubbleTap: () -> Unit, onNotationTap: ((String) -> Unit)?) {
+private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermClick: ((String) -> Unit)?, onBubbleTap: () -> Unit, onNotationTap: ((String) -> Unit)?, scale: Float) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-        Column(Modifier.width(PORTRAIT_WIDTH), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Portrait(state.opponentName, state.pose)
-            Text(state.opponentName, style = ChessTier.type.speech.copy(fontSize = 20.sp), color = ChessTier.colors.ink)
+        Column(Modifier.width(maxOf(PORTRAIT_WIDTH * scale, CLOCK_COLUMN_MIN)), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Portrait(state.opponentName, state.pose, scale)
+            Text(state.opponentName, style = ChessTier.type.speech.copy(fontSize = if (scale < 1f) 16.sp else 20.sp), color = ChessTier.colors.ink)
             if (state.showClocks) GameClock(state.opponentClockSeconds, state.opponentClockRunning)
         }
         Box(Modifier.weight(1f).padding(start = 6.dp)) {
@@ -140,20 +150,20 @@ private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermCl
 
 /** Pose art when the opponent has it (issue #243); otherwise a dashed placeholder carries the name and the pose (#127). */
 @Composable
-private fun Portrait(name: String, pose: MatchPose) {
+private fun Portrait(name: String, pose: MatchPose, scale: Float) {
     val colors = ChessTier.colors
     val art = matchPortrait(name, pose)
     if (art != null) {
         Image(
             painterResource(art),
             contentDescription = null,
-            modifier = Modifier.size(PORTRAIT_WIDTH, PORTRAIT_HEIGHT),
+            modifier = Modifier.size(PORTRAIT_WIDTH * scale, PORTRAIT_HEIGHT * scale),
             contentScale = ContentScale.Fit,
         )
         return
     }
     Column(
-        Modifier.size(PORTRAIT_WIDTH, PORTRAIT_HEIGHT).dashedBorder(colors.ink),
+        Modifier.size(PORTRAIT_WIDTH * scale, PORTRAIT_HEIGHT * scale).dashedBorder(colors.ink),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

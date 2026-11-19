@@ -1141,6 +1141,20 @@ class TrainingFacade(
         _resident.value = null
     }
 
+    /** True when an unfinished game is saved, so the free-play tab can open on it (#494). */
+    fun hasResumableGame(): Boolean = _gameActive.value || sessions.load()?.finished == false
+
+    /** The game screen went away without ending the game (tab change, back): freezes the clock (#494). */
+    suspend fun pauseGame() {
+        loop?.takeIf { it.phase != GamePhase.GAME_OVER }?.pauseClock()
+    }
+
+    /** The game screen is back: the clock runs again, unless a teaching choice holds it (#494). */
+    suspend fun resumeGame() {
+        if (_teaching.value != null) return
+        loop?.takeIf { it.phase != GamePhase.GAME_OVER }?.resumeClock()
+    }
+
     /** The player left the match screen: without a game in progress, a pending challenge or proof mark is dropped. */
     fun leaveMatch() {
         if (!_gameActive.value) beginChallenge(null)
