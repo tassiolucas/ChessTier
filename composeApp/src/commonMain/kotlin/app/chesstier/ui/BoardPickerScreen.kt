@@ -1,6 +1,7 @@
 package app.chesstier.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -34,7 +36,7 @@ import app.chesstier.resources.Res
 import app.chesstier.resources.board_picker_selected
 import app.chesstier.resources.board_picker_subtitle
 import app.chesstier.resources.board_picker_title
-import app.chesstier.resources.board_picker_use
+import app.chesstier.resources.board_picker_applied
 import app.chesstier.resources.welcome_start
 import app.chesstier.resources.welcome_subtitle
 import app.chesstier.resources.welcome_title
@@ -46,72 +48,88 @@ import org.jetbrains.compose.resources.stringResource
 private val SAMPLE = listOf('K', 'q', 'N', 'p')
 
 /**
- * Entry point for the Options menu (#235): board picker bound to the persisted [preference].
- * [onDone] runs after "Usar <nome>" saved the choice, [onBack] leaves without saving.
+ * Entry point for the Options menu (#235): a tap on a board applies and persists it at once (#508),
+ * with a short notice; there is no confirm button. [onBack] leaves the screen.
  */
 @Composable
-fun BoardPickerRoute(preference: BoardPreference, onBack: () -> Unit, onDone: () -> Unit = onBack) {
+fun BoardPickerRoute(preference: BoardPreference, onBack: () -> Unit) {
     FullScreenFrame(onBack) {
-        BoardPickerScreen(
-            selected = preference.selected,
-            onUse = {
-                preference.select(it)
-                onDone()
-            },
-        )
+        BoardPickerScreen(selected = preference.selected, onPick = { preference.select(it) })
     }
 }
 
-/** First-run welcome (#346): the 5e picker under a welcome header; "Começar" saves the board and calls [onDone]. */
+/** First-run welcome (#346): the same picker under a welcome header; a tap marks, "Começar" saves and calls [onDone]. */
 @Composable
 fun WelcomeRoute(preference: BoardPreference, onDone: () -> Unit) {
-    val start = stringResource(Res.string.welcome_start)
     BoardPickerScreen(
         selected = preference.selected,
-        onUse = {
+        onPick = {},
+        title = stringResource(Res.string.welcome_title),
+        subtitle = stringResource(Res.string.welcome_subtitle),
+        confirm = BoardPickerConfirm(stringResource(Res.string.welcome_start)) {
             preference.select(it)
             onDone()
         },
-        title = stringResource(Res.string.welcome_title),
-        subtitle = stringResource(Res.string.welcome_subtitle),
-        useLabel = { start },
     )
 }
 
-/** Board picker (design 2k): 11 common sets, one selected, "Usar <nome>" confirms. */
+/** Confirm button for flows that must continue after the choice (welcome); null means tap-to-apply. */
+class BoardPickerConfirm(val label: String, val onConfirm: (CommonBoardSet) -> Unit)
+
+/**
+ * Board picker (design 2k): 11 common sets, one selected. Without [confirm] a tap calls [onPick] and shows
+ * a short notice; with it a tap only marks the card and the button confirms.
+ */
 @Composable
 fun BoardPickerScreen(
     selected: CommonBoardSet,
-    onUse: (CommonBoardSet) -> Unit,
+    onPick: (CommonBoardSet) -> Unit,
     title: String = stringResource(Res.string.board_picker_title),
     subtitle: String = stringResource(Res.string.board_picker_subtitle),
-    useLabel: @Composable (CommonBoardSet) -> String = { stringResource(Res.string.board_picker_use, it.displayName) },
+    confirm: BoardPickerConfirm? = null,
 ) {
     var current by remember(selected) { mutableStateOf(selected) }
+    var notice by remember { mutableStateOf<String?>(null) }
+    val applied = stringResource(Res.string.board_picker_applied, current.displayName)
     val colors = ChessTier.colors
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 17.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 17.dp)) {
             Text(title, style = ChessTier.type.characterName.copy(color = colors.ink))
-        }
-        Text(
-            subtitle,
-            style = ChessTier.type.speech.copy(color = colors.support),
-            modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
-        )
-        CommonBoardSet.entries.chunked(2).forEach { pair ->
-            Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                pair.forEach { set ->
-                    SetCard(set, set == current, Modifier.weight(1f)) { current = set }
+            Text(
+                subtitle,
+                style = ChessTier.type.speech.copy(color = colors.support),
+                modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
+            )
+            CommonBoardSet.entries.chunked(2).forEach { pair ->
+                Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    pair.forEach { set ->
+                        SetCard(set, set == current, Modifier.weight(1f)) {
+                            current = set
+                            if (confirm == null) {
+                                onPick(set)
+                                notice = set.displayName
+                            }
+                        }
+                    }
+                    if (pair.size == 1) Box(Modifier.weight(1f))
                 }
-                if (pair.size == 1) Box(Modifier.weight(1f))
+            }
+            if (confirm != null) {
+                ChessButton(
+                    label = confirm.label,
+                    kind = ButtonKind.Primary,
+                    onClick = { confirm.onConfirm(current) },
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                )
             }
         }
-        ChessButton(
-            label = useLabel(current),
-            kind = ButtonKind.Primary,
-            onClick = { onUse(current) },
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-        )
+        if (notice != null) {
+            Text(
+                applied,
+                style = ChessTier.type.action.copy(color = colors.background),
+                modifier = Modifier.align(Alignment.BottomCenter).padding(24.dp).background(colors.ink).padding(horizontal = 16.dp, vertical = 10.dp),
+            )
+        }
     }
 }
 
