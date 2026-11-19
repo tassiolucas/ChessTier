@@ -10,12 +10,21 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import app.chesstier.training.session.CardExit
+import app.chesstier.training.session.PileLayers
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
@@ -102,12 +111,19 @@ private fun SettlingScreen(v: TrainingView.Settling, white: Boolean, a: Training
     val settle = remember(v.settle, reduce) { v.settle.forMotion(reduce) }
     var shown by remember(settle) { mutableStateOf(0) }
     var fading by remember(settle) { mutableStateOf(false) }
+    val exitProgress = remember(settle) { Animatable(0f) }
     LaunchedEffect(settle) {
         settle.frames.forEachIndexed { i, f -> shown = i; delay(f.holdMs) }
-        if (v.fadesToNext && !reduce) { fading = true; delay(FADE_MS.toLong()) }
+        if (settle.exit != null && !reduce) exitProgress.animateTo(1f, tween(EXIT_MS)) // the card leaves the table (#489)
+        else if (v.fadesToNext && !reduce) { fading = true; delay(FADE_MS.toLong()) }
         a.onSettled()
     }
     val frame = settle.frames[shown]
+    val exit = settle.exit
+    if (exit != null) {
+        CardLeaving(v, frame.fen, frame.moved, white, exit, exitProgress.value)
+        return
+    }
     Crossfade(fading, animationSpec = tween(FADE_MS)) { toNext ->
         TrainingBoard(if (toNext) v.next else frame.fen, white, emptyList(), null, lastMove = frame.moved.takeIf { !toNext })
     }
@@ -115,6 +131,9 @@ private fun SettlingScreen(v: TrainingView.Settling, white: Boolean, a: Training
 }
 
 private const val FADE_MS = 350
+private const val EXIT_MS = 450
+private const val FLIP_MS = 400
+private const val ENTER_MS = 300
 
 @Composable
 private fun IntroScreen(v: TrainingView.Intro, ctx: TrainingContext, a: TrainingActions) =
@@ -204,10 +223,10 @@ private fun StepsRow() {
 }
 
 @Composable
-private fun Counters(v: TrainingView.Card) = Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-    PileCounter(v.counts[PileSlot.IN_PILE] ?: 0, stringResource(Res.string.academy_training_pile_in), ChessTier.colors.ink, Modifier.weight(1f))
-    PileCounter(v.counts[PileSlot.COMING_BACK] ?: 0, stringResource(Res.string.academy_training_pile_soon), ChessTier.colors.bad, Modifier.weight(1f))
-    PileCounter(v.counts[PileSlot.IN_HEAD] ?: 0, stringResource(Res.string.academy_training_pile_head), ChessTier.colors.good, Modifier.weight(1f))
+internal fun Counters(counts: Map<PileSlot, Int>) = Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    PileCounter(counts[PileSlot.IN_PILE] ?: 0, stringResource(Res.string.academy_training_pile_in), ChessTier.colors.ink, Modifier.weight(1f))
+    PileCounter(counts[PileSlot.COMING_BACK] ?: 0, stringResource(Res.string.academy_training_pile_soon), ChessTier.colors.bad, Modifier.weight(1f))
+    PileCounter(counts[PileSlot.IN_HEAD] ?: 0, stringResource(Res.string.academy_training_pile_head), ChessTier.colors.good, Modifier.weight(1f))
 }
 
 @Composable
@@ -285,46 +304,118 @@ private fun HardestScreen(v: TrainingView.Hardest, kind: PackPhase, white: Boole
 
 @Composable
 private fun CardScreen(v: TrainingView.Card, white: Boolean, interaction: BoardInteraction?, a: TrainingActions) {
-    Counters(v)
-    val back = v.back
-    if (back == null) CardFront(v, white, interaction, a) else CardBackFace(back, white, interaction)
-}
-
-@Composable
-private fun CardFront(v: TrainingView.Card, white: Boolean, interaction: BoardInteraction?, a: TrainingActions) {
-    HardCard(Modifier.fillMaxWidth(), stack = 2) {
-        Overline(stringResource(Res.string.academy_training_card_label, v.moveNumber))
-        Text(stringResource(Res.string.academy_training_card_question), style = ChessTier.type.speech.copy(color = ChessTier.colors.ink, fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium))
-        TrainingBoard(v.fen, white, emptyList(), interaction)
-        Overline(stringResource(if (v.white) Res.string.academy_training_white_plays else Res.string.academy_training_black_plays), color = ChessTier.colors.ink, align = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-    }
-    TrainingButton(stringResource(Res.string.academy_training_ask_help), a.onHelp, Modifier.fillMaxWidth())
-    BodyText(stringResource(Res.string.academy_training_card_help_note), size = 14, italic = true, align = TextAlign.Center, color = ChessTier.colors.support, modifier = Modifier.fillMaxWidth())
-}
-
-/** A missed or revealed card: the line's move (arrow) and why, and the board stays live: the student plays the move to go on (#489). */
-@Composable
-private fun CardBackFace(b: CardBack, white: Boolean, interaction: BoardInteraction?) {
-    HardCard(Modifier.fillMaxWidth(), stack = 2) {
-        Text(stringResource(Res.string.academy_training_why_title), style = ChessTier.type.speech.copy(color = ChessTier.colors.ink, fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium))
-        Overline(stringResource(Res.string.academy_training_card_move, b.moveNumber, stringResource(if (b.white) Res.string.academy_training_side_white else Res.string.academy_training_side_black)))
-        TrainingBoard(
-            b.fen, white,
-            listOf(app.chesstier.training.session.TrainingArrow(b.arrow.first, b.arrow.second, app.chesstier.training.session.TrainingArrowKind.RIGHT)),
-            interaction,
+    Counters(v.counts)
+    CardEntering {
+        FlipCard(
+            back = v.back, behind = animatedLayers(layersBehind(v.behind)),
+            front = { CardFront(v, white, interaction.takeIf { v.back == null }) },
+            backFace = { CardBackFace(it, white, interaction) },
         )
-        Text(san(b.why.san), style = ChessTier.type.characterName.copy(color = ChessTier.colors.ink, fontSize = 38.sp, lineHeight = 42.sp))
-        Divider()
-        Overline(stringResource(Res.string.academy_training_why_label))
-        BodyText(b.why.why, size = 16)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            b.why.plan?.let { Column(Modifier.weight(1f)) { Overline(stringResource(Res.string.academy_training_plan)); BodyText(it, size = 15) } }
-            b.why.reply?.let { Column(Modifier.weight(1f)) { Overline(stringResource(Res.string.academy_training_reply)); BodyText(it, size = 15) } }
+    }
+    if (v.back == null) {
+        TrainingButton(stringResource(Res.string.academy_training_ask_help), a.onHelp, Modifier.fillMaxWidth())
+        BodyText(stringResource(Res.string.academy_training_card_help_note), size = 14, italic = true, align = TextAlign.Center, color = ChessTier.colors.support, modifier = Modifier.fillMaxWidth())
+    } else {
+        InstructionStrip(stringResource(Res.string.academy_training_play_the_move))
+        BodyText(stringResource(Res.string.academy_training_card_back_note), size = 14, italic = true, align = TextAlign.Center, color = ChessTier.colors.support, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+/** The next card slides in from the pile instead of appearing (no motion when reduced). */
+@Composable
+private fun CardEntering(content: @Composable () -> Unit) {
+    val reduce = LocalReduceMotion.current
+    val enter = remember { Animatable(if (reduce) 1f else 0f) }
+    LaunchedEffect(Unit) { enter.animateTo(1f, tween(ENTER_MS)) }
+    val lift = with(LocalDensity.current) { ENTER_LIFT.toPx() }
+    Box(Modifier.graphicsLayer { alpha = enter.value; translationY = (1f - enter.value) * lift }) { content() }
+}
+
+private val ENTER_LIFT = 28.dp
+
+/**
+ * The card turns over (#489): the front is the position and the question, the back the move and why. The answer is "behind"
+ * the card, so the front never shows it. A vertical-axis flip of [FLIP_MS]; with reduced motion the faces cross-fade.
+ */
+@Composable
+private fun FlipCard(back: CardBack?, behind: Float, front: @Composable ColumnScope.() -> Unit, backFace: @Composable ColumnScope.(CardBack) -> Unit) {
+    val reduce = LocalReduceMotion.current
+    if (reduce) {
+        Crossfade(back, animationSpec = tween(FADE_MS)) { b ->
+            HardCard(Modifier.fillMaxWidth(), layers = behind) { if (b == null) front() else backFace(b) }
+        }
+        return
+    }
+    val turn by animateFloatAsState(if (back != null) 180f else 0f, tween(FLIP_MS), label = "flip")
+    val showBack = back != null && turn > 90f
+    val camera = with(LocalDensity.current) { 16.dp.toPx() * 8 }
+    HardCard(Modifier.fillMaxWidth().graphicsLayer { rotationY = if (turn > 90f) turn - 180f else turn; cameraDistance = camera }, layers = behind) {
+        if (showBack && back != null) backFace(back) else front()
+    }
+}
+
+@Composable
+private fun ColumnScope.CardFront(v: TrainingView.Card, white: Boolean, interaction: BoardInteraction?) {
+    Overline(stringResource(Res.string.academy_training_card_label, v.moveNumber))
+    Text(stringResource(Res.string.academy_training_card_question), style = ChessTier.type.speech.copy(color = ChessTier.colors.ink, fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium))
+    TrainingBoard(v.fen, white, emptyList(), interaction)
+    Overline(stringResource(if (v.white) Res.string.academy_training_white_plays else Res.string.academy_training_black_plays), color = ChessTier.colors.ink, align = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+}
+
+/** The back of a missed or revealed card: the line's move (arrow) and why; the board stays live: the student plays the move to go on (#489). */
+@Composable
+private fun ColumnScope.CardBackFace(b: CardBack, white: Boolean, interaction: BoardInteraction?) {
+    Text(stringResource(Res.string.academy_training_why_title), style = ChessTier.type.speech.copy(color = ChessTier.colors.ink, fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium))
+    Overline(stringResource(Res.string.academy_training_card_move, b.moveNumber, stringResource(if (b.white) Res.string.academy_training_side_white else Res.string.academy_training_side_black)))
+    TrainingBoard(
+        b.fen, white,
+        listOf(app.chesstier.training.session.TrainingArrow(b.arrow.first, b.arrow.second, app.chesstier.training.session.TrainingArrowKind.RIGHT)),
+        interaction,
+    )
+    Text(san(b.why.san), style = ChessTier.type.characterName.copy(color = ChessTier.colors.ink, fontSize = 38.sp, lineHeight = 42.sp))
+    Divider()
+    Overline(stringResource(Res.string.academy_training_why_label))
+    BodyText(b.why.why, size = 16)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        b.why.plan?.let { Column(Modifier.weight(1f)) { Overline(stringResource(Res.string.academy_training_plan)); BodyText(it, size = 15) } }
+        b.why.reply?.let { Column(Modifier.weight(1f)) { Overline(stringResource(Res.string.academy_training_reply)); BodyText(it, size = 15) } }
+    }
+}
+
+/**
+ * A card that was just answered, at [progress] 0..1 of leaving the table (#489): the move is on the board with the green
+ * frame and a ✓; then a solved card flies out (to "Na cabeça") and a missed one slides down to the bottom of the pile.
+ */
+@Composable
+internal fun CardLeaving(v: TrainingView.Settling, fen: String, moved: Pair<String, String>?, white: Boolean, exit: CardExit, progress: Float) {
+    Counters(v.counts)
+    val behind = animatedLayers(layersBehind(if (exit == CardExit.SOLVED) v.queued else v.queued - 1))
+    val lift = with(LocalDensity.current) { EXIT_LIFT.toPx() }
+    HardCard(
+        Modifier.fillMaxWidth().graphicsLayer {
+            when (exit) {
+                CardExit.SOLVED -> { translationX = size.width * 1.15f * progress; translationY = -lift * progress; rotationZ = 14f * progress; alpha = 1f - progress * progress }
+                CardExit.SENT_BACK -> { translationY = size.height * 0.3f * progress; scaleX = 1f - 0.1f * progress; scaleY = 1f - 0.1f * progress; alpha = 1f - progress }
+            }
+        },
+        layers = behind,
+    ) {
+        Overline(stringResource(Res.string.academy_training_card_label, fen.split(' ').getOrNull(5)?.toIntOrNull() ?: 1))
+        Box {
+            TrainingBoard(fen, white, emptyList(), null, lastMove = moved, frame = ChessTier.colors.good)
+            if (exit == CardExit.SOLVED) Box(
+                Modifier.align(Alignment.TopEnd).padding(8.dp).size(CHECK_SIZE).background(ChessTier.colors.good, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) { Text("✓", style = ChessTier.type.action.copy(color = ChessTier.colors.bubble, fontSize = 22.sp)) }
         }
     }
-    InstructionStrip(stringResource(Res.string.academy_training_play_the_move))
-    BodyText(stringResource(Res.string.academy_training_card_back_note), size = 14, italic = true, align = TextAlign.Center, color = ChessTier.colors.support, modifier = Modifier.fillMaxWidth())
 }
+
+/** Layers drawn behind the card on the table for [cards] waiting: the table card is one of [PileLayers.MAX]. */
+internal fun layersBehind(cards: Int) = (PileLayers.of(cards + 1) - 1).coerceAtLeast(0)
+
+private val EXIT_LIFT = 60.dp
+private val CHECK_SIZE = 36.dp
 
 @Composable
 private fun DoneScreen(v: TrainingView.Done, ctx: TrainingContext, a: TrainingActions) {

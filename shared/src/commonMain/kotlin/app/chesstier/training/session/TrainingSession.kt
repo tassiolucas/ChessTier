@@ -96,6 +96,10 @@ class TrainingSession private constructor(
     val hardSans: List<String> get() = hard.sorted().map { steps[it].challenge.why.san }
     /** The pile of the card on the table; null outside the pile. */
     val currentSlot: PileSlot? get() = if (stage == TrainingStage.PILE) queue.firstOrNull()?.let { slots.getValue(cards[it].key) } else null
+    /** Cards waiting behind the one on the table (the pile's own stack); 0 outside the pile. */
+    val cardsBehind: Int get() = if (stage == TrainingStage.PILE) (queue.size - 1).coerceAtLeast(0) else 0
+    /** Pile of the card that just left (the next one is not on the table yet): what is still queued. */
+    val cardsQueued: Int get() = if (stage == TrainingStage.PILE) queue.size else 0
     val pileCounts: Map<PileSlot, Int> get() = PileSlot.entries.associateWith { s -> slots.values.count { it == s } }
     /** Cards that had to reach "Na cabeça" when the pile began (those already there from before are not counted). */
     var cardsInPlay = 0
@@ -146,17 +150,19 @@ class TrainingSession private constructor(
         val studentFen = ChessGame.fromFen(c.fen).also { it.applyMove(played) }.fen()
         val replySan = if (stage == TrainingStage.GUIDED || stage == TrainingStage.ALONE || stage == TrainingStage.REPEAT) steps[index].replySan else null
         var reply: String? = null
+        var exit: CardExit? = null
         when (stage) {
             TrainingStage.HARDEST -> { queue.removeFirst(); if (queue.isEmpty()) startRun(TrainingStage.REPEAT) }
             TrainingStage.PILE -> {
                 val i = queue.removeFirst()
+                exit = if (cardMissed) CardExit.SENT_BACK else CardExit.SOLVED
                 if (cardMissed) sendBack(i) else slots[cards[i].key] = PileSlot.IN_HEAD
                 cardMissed = false
                 if (queue.isEmpty()) stage = TrainingStage.DONE
             }
             else -> { reply = steps[index].replySan; advance() }
         }
-        settles += settleOf(played, studentFen, replySan, completed = stage != before)
+        settles += settleOf(played, studentFen, replySan, completed = stage != before, exit = exit)
         return TrainingAnswer.Right(why.san, why, reply)
     }
 
@@ -198,7 +204,7 @@ class TrainingSession private constructor(
         }
     }
 
-    private fun settleOf(played: Move, studentFen: String, replySan: String?, completed: Boolean): Settle {
+    private fun settleOf(played: Move, studentFen: String, replySan: String?, completed: Boolean, exit: CardExit? = null): Settle {
         val reply = replySan?.let { san -> ChessGame.fromFen(studentFen).let { g -> g.parseMove(san)?.also { g.applyMove(it) }?.let { m -> m to g.fen() } } }
         val closing = when {
             completed -> SettleTiming.COMPLETED_MS
@@ -210,7 +216,7 @@ class TrainingSession private constructor(
             BoardFrame(studentFen, played.from to played.to, SettleTiming.BEFORE_REPLY_MS),
             BoardFrame(reply.second, reply.first.from to reply.first.to, closing),
         )
-        return Settle(frames, completed)
+        return Settle(frames, completed, exit)
     }
 
     private fun startRun(next: TrainingStage) {

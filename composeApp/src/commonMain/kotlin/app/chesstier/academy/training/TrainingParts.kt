@@ -1,5 +1,7 @@
 package app.chesstier.academy.training
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -20,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -34,16 +37,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.ceil
 import app.chesstier.MoveHighlight
 import app.chesstier.chess.BoardOrientation
 import app.chesstier.coach.director.ArrowStyle
 import app.chesstier.coach.director.BoardArrow
 import app.chesstier.game.PlayerColor
+import app.chesstier.training.session.PileLayers
 import app.chesstier.training.session.TrainingArrow
 import app.chesstier.training.session.TrainingArrowKind
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
+import app.chesstier.ui.LocalReduceMotion
 import app.chesstier.ui.LineIcon
 import app.chesstier.ui.LineIconKind
 import app.chesstier.ui.bad
@@ -52,25 +58,39 @@ import app.chesstier.ui.good
 private val BORDER = 2.dp
 private val SHADOW = 5.dp
 
-/** Card of the design: square corners, 2 dp ink border and a hard shadow. [stack] draws that many cards peeking out behind it. */
+/**
+ * Card of the design: square corners, 2 dp ink border and a hard shadow. [stack] draws that many cards peeking out behind it;
+ * [layers] is the same as a fraction so a pile can grow and shrink with animation (#489).
+ */
 @Composable
-internal fun HardCard(modifier: Modifier = Modifier, shadow: Dp = SHADOW, stack: Int = 0, content: @Composable ColumnScope.() -> Unit) {
+internal fun HardCard(modifier: Modifier = Modifier, shadow: Dp = SHADOW, stack: Int = 0, layers: Float = stack.toFloat(), content: @Composable ColumnScope.() -> Unit) {
     val c = ChessTier.colors
-    val reach = if (stack > 0) STACK_STEP * stack else shadow
+    val reach = if (layers > 0f) STACK_STEP * layers else shadow
     Column(
         modifier.padding(end = reach, bottom = reach)
             .drawBehind {
                 val step = STACK_STEP.toPx()
-                if (stack == 0) drawRect(c.ink, Offset(shadow.toPx(), shadow.toPx()), size)
-                else for (i in stack downTo 1) {
-                    drawRect(c.bubble, Offset(step * i, step * i), size)
-                    drawRect(c.ink, Offset(step * i, step * i), size, style = Stroke(BORDER.toPx()))
+                if (layers <= 0f) drawRect(c.ink, Offset(shadow.toPx(), shadow.toPx()), size)
+                else for (i in ceil(layers).toInt() downTo 1) {
+                    val f = (layers - (i - 1)).coerceIn(0f, 1f) // a layer grows in from the front card
+                    drawRect(c.bubble, Offset(step * i * f, step * i * f), size)
+                    drawRect(c.ink, Offset(step * i * f, step * i * f), size, style = Stroke(BORDER.toPx()))
                 }
             }
             .background(c.bubble).border(BORDER, c.ink).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) { content() }
 }
+
+/** [layers] cards drawn behind a front card, as an animated number (snaps when motion is reduced). */
+@Composable
+internal fun animatedLayers(layers: Int): Float {
+    val target = layers.toFloat()
+    val animated by animateFloatAsState(target, tween(PILE_MS), label = "pile")
+    return if (LocalReduceMotion.current) target else animated
+}
+
+internal const val PILE_MS = 350
 
 private val STACK_STEP = 6.dp
 
@@ -156,9 +176,9 @@ private const val FEW_DOTS = 4
 @Composable
 internal fun TrainingBoard(
     fen: String, white: Boolean, arrows: List<TrainingArrow>, interaction: BoardInteraction?, modifier: Modifier = Modifier,
-    lastMove: Pair<String, String>? = null,
+    lastMove: Pair<String, String>? = null, frame: Color = ChessTier.colors.ink,
 ) {
-    Box(modifier.border(BORDER, ChessTier.colors.ink)) {
+    Box(modifier.border(BORDER, frame)) {
         ChessBoardView(
             placement = fen.substringBefore(' '),
             userColor = if (white) PlayerColor.WHITE else PlayerColor.BLACK,
@@ -181,19 +201,30 @@ internal fun InstructionStrip(text: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** One of the three small piles ("No monte" / "Voltam logo" / "Na cabeça"): stacked card with a coloured dot and the count. */
+/**
+ * One of the three small piles ("No monte" / "Voltam logo" / "Na cabeça"): one drawn card per counted card up to
+ * [PileLayers.MAX]; 0 draws no pile, only an empty slot. The layers grow and shrink as the count changes (#489).
+ */
 @Composable
 internal fun PileCounter(count: Int, label: String, dot: Color, modifier: Modifier = Modifier) {
+    val behind = animatedLayers((PileLayers.of(count) - 1).coerceAtLeast(0))
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        HardCard(Modifier.fillMaxWidth(), stack = 2) {
-            Box(Modifier.fillMaxWidth().defaultMinSize(minHeight = 28.dp), contentAlignment = Alignment.Center) {
-                Box(Modifier.align(Alignment.TopStart).size(8.dp).background(dot, CircleShape))
-                Text(count.toString(), style = ChessTier.type.characterName.copy(color = ChessTier.colors.ink, fontSize = 28.sp, lineHeight = 30.sp))
-            }
-        }
+        if (count == 0) EmptySlot(Modifier.fillMaxWidth()) { PileNumber(count, dot) }
+        else HardCard(Modifier.fillMaxWidth(), layers = behind) { PileNumber(count, dot) }
         Overline(label, color = ChessTier.colors.ink)
     }
 }
+
+@Composable
+private fun PileNumber(count: Int, dot: Color) = Box(Modifier.fillMaxWidth().defaultMinSize(minHeight = 28.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.align(Alignment.TopStart).size(8.dp).background(dot, CircleShape))
+    Text(count.toString(), style = ChessTier.type.characterName.copy(color = ChessTier.colors.ink, fontSize = 28.sp, lineHeight = 30.sp))
+}
+
+/** An empty pile: only an outline, no cards. It keeps the height of a card with one layer so nothing jumps. */
+@Composable
+private fun EmptySlot(modifier: Modifier, content: @Composable () -> Unit) =
+    Box(modifier.padding(end = STACK_STEP, bottom = STACK_STEP).border(BORDER, ChessTier.colors.support).padding(16.dp)) { content() }
 
 /** Confetti of diamonds at the top of the end screen (fixed layout, no animation). */
 @Composable
