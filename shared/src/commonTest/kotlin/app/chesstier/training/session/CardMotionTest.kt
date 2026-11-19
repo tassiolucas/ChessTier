@@ -58,6 +58,20 @@ class CardMotionTest {
         assertEquals(1, s.counts[PileSlot.COMING_BACK]); assertEquals(0, s.counts[PileSlot.IN_HEAD])
     }
 
+    @Test fun aCardSolvedAfterAMissStillShowsTheCheckAndTheGreenFrame() {
+        val f = onPile()
+        f.play("d2", "d4"); f.play("e2", "e4")
+        val exit = assertNotNull(assertIs<TrainingView.Settling>(f.view()).settle.exit)
+        assertEquals(CardExit.SENT_BACK, exit)
+        assertEquals(ExitLook(check = true, greenFrame = true, behindStack = true), exit.look)
+    }
+
+    @Test fun aSolvedCardShowsTheCheckAndFliesOverTheTable() {
+        val f = onPile(); f.play("e2", "e4")
+        val exit = assertNotNull(assertIs<TrainingView.Settling>(f.view()).settle.exit)
+        assertEquals(ExitLook(check = true, greenFrame = true, behindStack = false), exit.look)
+    }
+
     @Test fun theBackOnlyAppearsAfterAMissOrHelp() {
         val f = onPile()
         assertNull(assertIs<TrainingView.Card>(f.view()).back)

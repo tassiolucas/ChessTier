@@ -7,6 +7,14 @@ data class BoardFrame(val fen: String, val moved: Pair<String, String>?, val hol
 enum class CardExit { SOLVED, SENT_BACK }
 
 /**
+ * What a leaving card shows (#489). Every card that leaves was solved - a miss only decides where it goes - so the
+ * green frame and the ✓ show for both exits; [behindStack] says the card goes behind the pile instead of flying out.
+ */
+data class ExitLook(val check: Boolean, val greenFrame: Boolean, val behindStack: Boolean)
+
+val CardExit.look: ExitLook get() = ExitLook(check = true, greenFrame = true, behindStack = this == CardExit.SENT_BACK)
+
+/**
  * What the board shows, in order, after the student's move or when a line starts (#486): the board moves first, and only
  * when the last frame is done does the instruction appear. [completed] marks the end of a phase, line or pile: the last
  * frame is then held longer and the screen says "Fase concluída".

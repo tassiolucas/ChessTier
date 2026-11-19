@@ -24,6 +24,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import app.chesstier.training.session.CardExit
+import app.chesstier.training.session.look
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.zIndex
 import app.chesstier.training.session.PileLayers
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.Text
@@ -389,25 +393,50 @@ private fun ColumnScope.CardBackFace(b: CardBack, white: Boolean, interaction: B
 @Composable
 internal fun CardLeaving(v: TrainingView.Settling, fen: String, moved: Pair<String, String>?, white: Boolean, exit: CardExit, progress: Float) {
     Counters(v.counts)
+    val look = exit.look
     val behind = animatedLayers(layersBehind(if (exit == CardExit.SOLVED) v.queued else v.queued - 1))
-    val lift = with(LocalDensity.current) { EXIT_LIFT.toPx() }
-    HardCard(
-        Modifier.fillMaxWidth().graphicsLayer {
-            when (exit) {
-                CardExit.SOLVED -> { translationX = size.width * 1.15f * progress; translationY = -lift * progress; rotationZ = 14f * progress; alpha = 1f - progress * progress }
-                CardExit.SENT_BACK -> { translationY = size.height * 0.3f * progress; scaleX = 1f - 0.1f * progress; scaleY = 1f - 0.1f * progress; alpha = 1f - progress }
-            }
-        },
-        layers = behind,
-    ) {
+    val density = LocalDensity.current
+    val lift = with(density) { EXIT_LIFT.toPx() }
+    val step = with(density) { STACK_STEP.toPx() }
+    val c = ChessTier.colors
+    val face: @Composable ColumnScope.() -> Unit = {
         Overline(stringResource(Res.string.academy_training_card_label, fen.split(' ').getOrNull(5)?.toIntOrNull() ?: 1))
         Box {
-            TrainingBoard(fen, white, emptyList(), null, lastMove = moved, frame = ChessTier.colors.good)
-            if (exit == CardExit.SOLVED) Box(
-                Modifier.align(Alignment.TopEnd).padding(8.dp).size(CHECK_SIZE).background(ChessTier.colors.good, CircleShape),
+            TrainingBoard(fen, white, emptyList(), null, lastMove = moved, frame = if (look.greenFrame) c.good else c.ink)
+            if (look.check) Box(
+                Modifier.align(Alignment.TopEnd).padding(8.dp).size(CHECK_SIZE).background(c.good, CircleShape),
                 contentAlignment = Alignment.Center,
-            ) { Text("✓", style = ChessTier.type.action.copy(color = ChessTier.colors.bubble, fontSize = 22.sp)) }
+            ) { Text("✓", style = ChessTier.type.action.copy(color = c.bubble, fontSize = 22.sp)) }
         }
+    }
+    if (!look.behindStack) {
+        HardCard(
+            Modifier.fillMaxWidth().graphicsLayer {
+                translationX = size.width * 1.15f * progress; translationY = -lift * progress; rotationZ = 14f * progress; alpha = 1f - progress * progress
+            },
+            layers = behind, content = face,
+        )
+        return
+    }
+    // A missed card: it comes off the top, slides down, then passes behind the pile and lands at the bottom of it.
+    val reach = STACK_STEP * behind
+    Box(Modifier.fillMaxWidth()) {
+        // the pile: the next card with its layers, drawn above the leaving card once that goes behind (zIndex flips at half)
+        Box(Modifier.matchParentSize().zIndex(0.5f).padding(end = reach, bottom = reach).drawBehind {
+            drawStack(behind, c.bubble, c.ink)
+            drawRect(c.bubble); drawRect(c.ink, style = Stroke(BORDER.toPx()))
+        })
+        val out = (progress / 0.5f).coerceIn(0f, 1f)        // 0..1: slides down off the pile
+        val back = ((progress - 0.5f) / 0.5f).coerceIn(0f, 1f) // 0..1: tucks in under it
+        HardCard(
+            Modifier.fillMaxWidth().zIndex(if (progress < 0.5f) 1f else 0f).padding(end = reach, bottom = reach).graphicsLayer {
+                val s = 1f - 0.04f * progress
+                scaleX = s; scaleY = s
+                translationY = size.height * 0.32f * out - (size.height * 0.32f - step * (behind + 1)) * back
+                translationX = step * (behind + 1) * back
+            },
+            shadow = 0.dp, content = face,
+        )
     }
 }
 

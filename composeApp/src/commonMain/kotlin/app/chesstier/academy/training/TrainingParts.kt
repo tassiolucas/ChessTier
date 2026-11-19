@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.semantics.Role
@@ -55,7 +56,7 @@ import app.chesstier.ui.LineIconKind
 import app.chesstier.ui.bad
 import app.chesstier.ui.good
 
-private val BORDER = 2.dp
+internal val BORDER = 2.dp
 private val SHADOW = 5.dp
 
 /**
@@ -69,17 +70,22 @@ internal fun HardCard(modifier: Modifier = Modifier, shadow: Dp = SHADOW, stack:
     Column(
         modifier.padding(end = reach, bottom = reach)
             .drawBehind {
-                val step = STACK_STEP.toPx()
                 if (layers <= 0f) drawRect(c.ink, Offset(shadow.toPx(), shadow.toPx()), size)
-                else for (i in ceil(layers).toInt() downTo 1) {
-                    val f = (layers - (i - 1)).coerceIn(0f, 1f) // a layer grows in from the front card
-                    drawRect(c.bubble, Offset(step * i * f, step * i * f), size)
-                    drawRect(c.ink, Offset(step * i * f, step * i * f), size, style = Stroke(BORDER.toPx()))
-                }
+                else drawStack(layers, c.bubble, c.ink)
             }
             .background(c.bubble).border(BORDER, c.ink).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) { content() }
+}
+
+/** The cards behind a front card: [layers] sheets, each [STACK_STEP] further down-right; a new one grows in from the front card. */
+internal fun DrawScope.drawStack(layers: Float, fill: Color, line: Color) {
+    val step = STACK_STEP.toPx()
+    for (i in ceil(layers).toInt() downTo 1) {
+        val f = (layers - (i - 1)).coerceIn(0f, 1f)
+        drawRect(fill, Offset(step * i * f, step * i * f), size)
+        drawRect(line, Offset(step * i * f, step * i * f), size, style = Stroke(BORDER.toPx()))
+    }
 }
 
 /** [layers] cards drawn behind a front card, as an animated number (snaps when motion is reduced). */
@@ -92,7 +98,7 @@ internal fun animatedLayers(layers: Int): Float {
 
 internal const val PILE_MS = 350
 
-private val STACK_STEP = 6.dp
+internal val STACK_STEP = 6.dp
 
 /** Button of the design: square, 46 dp, one line. [primary] fills with ink. */
 @Composable

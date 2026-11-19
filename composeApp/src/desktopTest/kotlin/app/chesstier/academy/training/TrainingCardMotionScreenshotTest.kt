@@ -128,7 +128,9 @@ class TrainingCardMotionScreenshotTest {
         val s = assertIs<TrainingView.Settling>(f.view())
         assertEquals(CardExit.SENT_BACK, s.settle.exit)
         val frame = s.settle.frames.last()
-        shoot("carta-errada-volta") { Column(Modifier_pad) { CardLeaving(s, frame.fen, frame.moved, true, CardExit.SENT_BACK, 0.5f) } }
+        listOf("0" to 0f, "descendo" to 0.35f, "por-tras" to 0.75f).forEach { (n, p) ->
+            shoot("carta-errada-volta-$n") { Column(Modifier_pad) { CardLeaving(s, frame.fen, frame.moved, true, CardExit.SENT_BACK, p) } }
+        }
     }
 }
 
