@@ -13,6 +13,14 @@ data class FichaReplay(val ply: Int, val playing: Boolean, val reduceMotion: Boo
         return copy(ply = next, playing = next < total)
     }
 
+    /** Buttons to show under the board for the current state; at the end a single "again" (no two buttons doing the same). */
+    fun controls(total: Int): List<ReplayControl> = when {
+        ply >= total -> listOf(ReplayControl.AGAIN)
+        reduceMotion -> listOf(ReplayControl.RESTART)
+        playing -> listOf(ReplayControl.PAUSE, ReplayControl.RESTART)
+        else -> listOf(ReplayControl.RESUME, ReplayControl.RESTART)
+    }
+
     fun pause() = copy(playing = false)
 
     /** Any tap on the board or the move bar. */
@@ -38,3 +46,6 @@ data class FichaReplay(val ply: Int, val playing: Boolean, val reduceMotion: Boo
         fun start(reduceMotion: Boolean) = FichaReplay(ply = 0, playing = !reduceMotion, reduceMotion = reduceMotion)
     }
 }
+
+/** What a replay button does: pause, continue from here, start over mid-line, or start over after the line ended. */
+enum class ReplayControl { PAUSE, RESUME, RESTART, AGAIN }
