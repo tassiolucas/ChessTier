@@ -1,5 +1,8 @@
 package app.chesstier.ui.lessons
 
+import app.chesstier.ui.SolvePhase
+import app.chesstier.ui.rememberSolvePhase
+import app.chesstier.resources.solve_bubble
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,6 +43,7 @@ fun LessonReviewScreen(facade: TrainingFacade, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     var unavailable by remember { mutableStateOf(false) }
     var wrong by remember { mutableStateOf(false) }
+    var solvedTo by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { if (facade.puzzleRun.value == null) unavailable = !facade.startLessonReview() }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { scope.launch { facade.endPuzzle() } } }
 
@@ -59,11 +63,16 @@ fun LessonReviewScreen(facade: TrainingFacade, onBack: () -> Unit) {
                 targetsFrom = { sq -> game.legalMoves().filter { it.from == sq }.map { it.to }.toSet() },
                 onMove = { from, to ->
                     val promo = game.promotionChoices(from, to).firstOrNull { it.lowercaseChar() == 'q' }
-                    scope.launch { wrong = facade.puzzleMove(from + to + (promo?.lowercaseChar() ?: "")) == PuzzleAttempt.Wrong }
+                    scope.launch {
+                        val attempt = facade.puzzleMove(from + to + (promo?.lowercaseChar() ?: ""))
+                        wrong = attempt == PuzzleAttempt.Wrong
+                        if ((attempt as? PuzzleAttempt.Correct)?.solved == true) solvedTo = to
+                    }
                 },
             )
         }
         val hint = current.hint
+        val phase = rememberSolvePhase(current.solved, current.fen)
         ChessBoardView(
             placement = game.placement,
             userColor = if (white) PlayerColor.WHITE else PlayerColor.BLACK,
@@ -72,8 +81,10 @@ fun LessonReviewScreen(facade: TrainingFacade, onBack: () -> Unit) {
             hintArrow = (hint as? PuzzleHint.FullMove)?.let { it.move.from to it.move.to },
             interaction = interaction,
             modifier = Modifier.fillMaxWidth(),
+            solvedSquare = solvedTo.takeIf { current.solved },
         )
         val message = when {
+            current.solved && phase == SolvePhase.CELEBRATING -> stringResource(Res.string.solve_bubble)
             current.solved -> stringResource(Res.string.lesson_puzzle_right)
             wrong -> stringResource(Res.string.lesson_puzzle_wrong)
             hint is PuzzleHint.FromSquare -> stringResource(Res.string.lesson_puzzle_hint_piece, hint.square)
@@ -81,10 +92,10 @@ fun LessonReviewScreen(facade: TrainingFacade, onBack: () -> Unit) {
             else -> stringResource(Res.string.lesson_puzzle_prompt)
         }
         Text(message, color = ChessTier.colors.ink)
-        if (current.solved) {
+        if (phase == SolvePhase.READY) {
             DsButton(
                 stringResource(Res.string.lesson_puzzle_next),
-                { scope.launch { facade.endPuzzle(); wrong = false; unavailable = !facade.startLessonReview() } },
+                { scope.launch { facade.endPuzzle(); wrong = false; solvedTo = null; unavailable = !facade.startLessonReview() } },
                 Modifier.fillMaxWidth(), primary = true,
             )
         } else {
