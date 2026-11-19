@@ -91,6 +91,7 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
             orientation = null,
             highlight = null,
             hintArrow = (hint as? PuzzleHint.FullMove)?.let { it.move.from to it.move.to },
+            flashSquares = (hint as? PuzzleHint.FromSquare)?.let { setOf(it.square) } ?: emptySet(),
             interaction = interaction,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -100,8 +101,7 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
             tableNotice == PuzzleTableNotice.UNDO -> stringResource(Res.string.lesson_puzzle_table_undo)
             tableNotice == PuzzleTableNotice.PLAY_REPLY -> stringResource(Res.string.lesson_puzzle_table_reply)
             wrong -> stringResource(Res.string.lesson_puzzle_wrong)
-            hint is PuzzleHint.FromSquare -> stringResource(Res.string.lesson_puzzle_hint_piece, hint.square)
-            hint is PuzzleHint.Theme -> stringResource(Res.string.lesson_puzzle_hint_theme, hint.concepts.joinToString { it.name.lowercase().replace('_', ' ') })
+            hint != null -> lessonPuzzleHintText(hint).orEmpty()
             else -> stringResource(Res.string.lesson_puzzle_prompt)
         }
         Text(message, color = ChessTier.colors.ink)

@@ -670,7 +670,7 @@ class TrainingFacade(
         val floor = app.chesstier.journey.Roster.all.firstOrNull { it.id == trail.tutorId }?.floor ?: return false
         val pack = lessonPacks(floor) ?: return false
         val position = stopPicker.next("${trail.tutorId}-${stop.number}", pack, kind.theme.lichess, kind.positions) ?: return false
-        val puzzle = app.chesstier.puzzle.Puzzle(position.id, position.fen, position.solution, position.rating, emptySet())
+        val puzzle = position.toPuzzle()
         val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
         puzzleSession = session
         publishPuzzle(session)
@@ -686,7 +686,7 @@ class TrainingFacade(
         if (_gameActive.value) return false
         val packs = app.chesstier.journey.Roster.all.mapNotNull { lessonPacks(it.floor) }
         val position = app.chesstier.puzzle.LessonReview.pick(packs, _puzzleTraining.value.solved, random) ?: return false
-        val puzzle = app.chesstier.puzzle.Puzzle(position.id, position.fen, position.solution, position.rating, emptySet())
+        val puzzle = position.toPuzzle()
         val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
         puzzleSession = session
         trailPuzzle = null
@@ -751,7 +751,7 @@ class TrainingFacade(
         when (hint) {
             is app.chesstier.puzzle.PuzzleHint.FromSquare -> puzzleTable.showHint(setOf(hint.square))
             is app.chesstier.puzzle.PuzzleHint.FullMove -> puzzleTable.showHint(setOf(hint.move.from, hint.move.to))
-            is app.chesstier.puzzle.PuzzleHint.Theme -> Unit
+            is app.chesstier.puzzle.PuzzleHint.Theme, is app.chesstier.puzzle.PuzzleHint.Goal -> Unit
         }
         return hint
     }

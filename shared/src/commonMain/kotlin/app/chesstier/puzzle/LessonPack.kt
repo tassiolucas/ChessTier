@@ -9,7 +9,10 @@ class LessonPosition(
     val solution: List<String>,
     val rating: Int,
     val themes: Set<String>,
-)
+) {
+    /** The playable puzzle of this position; lesson positions carry no bank concept (the hint ladder starts at the goal). */
+    fun toPuzzle() = Puzzle(id, fen, solution, rating, emptySet())
+}
 
 /** Positions of one floor. Boundary: [parse] drops malformed or illegal rows. */
 class LessonPack(val floor: Int, val ratingBand: IntRange, val positions: List<LessonPosition>) {
