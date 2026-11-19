@@ -85,4 +85,22 @@ class BoardPickerScreenshotTest {
         onNodeWithText("Começar").performScrollTo().performClick()
         assertEquals(CommonBoardSet.PAPERCUT, done)
     }
+
+    @Test
+    fun tapClosesPickerAfterNotice() = runComposeUiTest {
+        val preference = BoardPreference(InMemoryKeyValueStore())
+        var closed = 0
+        setContent {
+            ChessTierTheme(night = false) {
+                PaperBackground { BoardPickerScreen(preference.selected, onPick = { preference.select(it) }, onApplied = { closed++ }) }
+            }
+        }
+        mainClock.autoAdvance = false
+        onNodeWithContentDescription("Papercut").performClick()
+        mainClock.advanceTimeBy(300)
+        onNodeWithText("Tabuleiro: Papercut").assertExists()
+        assertEquals(0, closed)
+        mainClock.advanceTimeBy(1500)
+        assertEquals(1, closed)
+    }
 }

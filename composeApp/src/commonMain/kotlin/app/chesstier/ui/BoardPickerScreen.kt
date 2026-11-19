@@ -42,9 +42,14 @@ import app.chesstier.resources.welcome_subtitle
 import app.chesstier.resources.welcome_title
 import app.chesstier.ui.kit.ButtonKind
 import app.chesstier.ui.kit.ChessButton
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
 /** Sample of the four pieces shown on each card: white king, black queen, white knight, black pawn. */
+/** How long the 'Tabuleiro: X' notice stays visible before the picker closes. */
+private const val APPLIED_NOTICE_MS = 1200L
+
 private val SAMPLE = listOf('K', 'q', 'N', 'p')
 
 /**
@@ -54,7 +59,7 @@ private val SAMPLE = listOf('K', 'q', 'N', 'p')
 @Composable
 fun BoardPickerRoute(preference: BoardPreference, onBack: () -> Unit) {
     FullScreenFrame(onBack) {
-        BoardPickerScreen(selected = preference.selected, onPick = { preference.select(it) })
+        BoardPickerScreen(selected = preference.selected, onPick = { preference.select(it) }, onApplied = onBack)
     }
 }
 
@@ -87,9 +92,18 @@ fun BoardPickerScreen(
     title: String = stringResource(Res.string.board_picker_title),
     subtitle: String = stringResource(Res.string.board_picker_subtitle),
     confirm: BoardPickerConfirm? = null,
+    onApplied: (() -> Unit)? = null,
 ) {
     var current by remember(selected) { mutableStateOf(selected) }
     var notice by remember { mutableStateOf<String?>(null) }
+    var taps by remember { mutableStateOf(0) }
+    // After applying, leave the notice up briefly and then close the picker (#508).
+    LaunchedEffect(taps) {
+        if (taps > 0 && onApplied != null) {
+            delay(APPLIED_NOTICE_MS)
+            onApplied()
+        }
+    }
     val applied = stringResource(Res.string.board_picker_applied, current.displayName)
     val colors = ChessTier.colors
     Box(Modifier.fillMaxSize()) {
@@ -108,6 +122,7 @@ fun BoardPickerScreen(
                             if (confirm == null) {
                                 onPick(set)
                                 notice = set.displayName
+                                taps++
                             }
                         }
                     }
