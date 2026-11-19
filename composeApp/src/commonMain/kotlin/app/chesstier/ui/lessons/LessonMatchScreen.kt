@@ -29,7 +29,7 @@ import app.chesstier.game.PlayerColor
 import app.chesstier.resources.*
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
-import app.chesstier.ui.PaperButton
+import app.chesstier.ui.kit.DsButton
 import app.chesstier.ui.SpeechBubble
 import app.chesstier.ui.match.lessonBust
 import org.jetbrains.compose.resources.painterResource
@@ -83,7 +83,7 @@ fun LessonMatchScreen(
                     Text(stringResource(Res.string.lesson_provisional), style = MaterialTheme.typography.labelMedium.copy(color = ChessTier.colors.support))
                 }
             }
-            PaperButton(stringResource(Res.string.lesson_match_options), onOptions, Modifier.fillMaxWidth())
+            DsButton(stringResource(Res.string.lesson_match_options), onOptions, Modifier.fillMaxWidth())
         }
         if (optionsOpen) OptionsSheet(onCloseOptions, onBoard, onAppearance, onHint, onResign)
     }
@@ -124,7 +124,7 @@ private fun OptionsSheet(onClose: () -> Unit, onBoard: () -> Unit, onAppearance:
             OptionRow(stringResource(Res.string.lesson_match_appearance), onAppearance)
             OptionRow(stringResource(Res.string.lesson_match_hint), onHint)
             OptionRow(stringResource(Res.string.lesson_match_resign), onResign)
-            PaperButton(stringResource(Res.string.lesson_match_close), onClose, Modifier.fillMaxWidth())
+            DsButton(stringResource(Res.string.lesson_match_close), onClose, Modifier.fillMaxWidth())
         }
     }
 }

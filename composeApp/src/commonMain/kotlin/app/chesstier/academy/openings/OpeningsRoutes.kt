@@ -34,7 +34,7 @@ import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.NightColors
 import app.chesstier.ui.FullScreenFrame
-import app.chesstier.ui.PaperButton
+import app.chesstier.ui.kit.DsButton
 import app.chesstier.ui.academy.RecordResume
 import app.chesstier.ui.academy.ResumeTarget
 import app.chesstier.journey.EloChange

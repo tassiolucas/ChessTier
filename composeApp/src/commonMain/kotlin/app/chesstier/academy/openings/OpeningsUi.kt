@@ -75,7 +75,7 @@ import app.chesstier.chess.BoardOrientation
 import app.chesstier.resources.*
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
-import app.chesstier.ui.PaperButton
+import app.chesstier.ui.kit.DsButton
 import org.jetbrains.compose.resources.stringResource
 
 /** Square paper card of the Academia boards: ink hairline, no rounding. */
@@ -426,8 +426,8 @@ fun FichaContent(
             InkBox { Caption(stringResource(Res.string.academy_openings_traps)); NotationText(note, onMove = onMove) }
         }
         if (dueToday) Text(stringResource(Res.string.academy_openings_due), style = MaterialTheme.typography.labelMedium.copy(color = c.accent))
-        if (canTrain) PaperButton(stringResource(Res.string.academy_openings_train), onClick = onTrain, primary = true, modifier = Modifier.fillMaxWidth())
-        PaperButton(stringResource(Res.string.academy_openings_play_here), onClick = { onPlayHere(shown.fens[ply]) }, modifier = Modifier.fillMaxWidth())
+        if (canTrain) DsButton(stringResource(Res.string.academy_openings_train), onClick = onTrain, primary = true, modifier = Modifier.fillMaxWidth())
+        DsButton(stringResource(Res.string.academy_openings_play_here), onClick = { onPlayHere(shown.fens[ply]) }, modifier = Modifier.fillMaxWidth())
     }
 }
 

@@ -35,7 +35,7 @@ import app.chesstier.resources.*
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
-import app.chesstier.ui.PaperButton
+import app.chesstier.ui.kit.DsButton
 import app.chesstier.ui.readLessonPack
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
@@ -73,7 +73,7 @@ fun TacticsPlayScreen(facade: TrainingFacade, mode: String, onBack: () -> Unit) 
         }
         if (positions.isEmpty()) {
             Text(stringResource(Res.string.academy_tactics_play_empty), color = ChessTier.colors.support)
-            PaperButton(stringResource(Res.string.academy_tactics_back), onBack, Modifier.fillMaxWidth())
+            DsButton(stringResource(Res.string.academy_tactics_back), onBack, Modifier.fillMaxWidth())
             return@Column
         }
         Session(facade, mode, positions, onBack)
@@ -126,7 +126,7 @@ private fun Session(facade: TrainingFacade, mode: String, positions: List<Lesson
         Text(stringResource(Res.string.academy_tactics_play_done_clean, clean, positions.size), color = ChessTier.colors.ink)
         Text(stringResource(Res.string.academy_tactics_play_done_rating, run.rating.rating.roundToInt()), color = ChessTier.colors.ink)
         cycleMessage?.let { Text(it, color = ChessTier.colors.accent) }
-        PaperButton(stringResource(Res.string.academy_tactics_back), onBack, Modifier.fillMaxWidth(), primary = true)
+        DsButton(stringResource(Res.string.academy_tactics_back), onBack, Modifier.fillMaxWidth(), primary = true)
         return
     }
     val game = remember(current.fen(), version) { ChessGame.fromFen(current.fen()) }
@@ -167,9 +167,9 @@ private fun Session(facade: TrainingFacade, mode: String, positions: List<Lesson
     }
     Text(message, color = ChessTier.colors.ink)
     if (current.isSolved) {
-        PaperButton(stringResource(Res.string.academy_tactics_play_next), { run.advance(); wrong = false; persist(); tick++ }, Modifier.fillMaxWidth(), primary = true)
+        DsButton(stringResource(Res.string.academy_tactics_play_next), { run.advance(); wrong = false; persist(); tick++ }, Modifier.fillMaxWidth(), primary = true)
     } else {
-        PaperButton(stringResource(Res.string.academy_tactics_play_hint), { hint = run.hint(); wrong = false }, Modifier.fillMaxWidth())
-        PaperButton(stringResource(Res.string.academy_tactics_play_give_up), { run.giveUp(); wrong = false; persist(); tick++ }, Modifier.fillMaxWidth())
+        DsButton(stringResource(Res.string.academy_tactics_play_hint), { hint = run.hint(); wrong = false }, Modifier.fillMaxWidth())
+        DsButton(stringResource(Res.string.academy_tactics_play_give_up), { run.giveUp(); wrong = false; persist(); tick++ }, Modifier.fillMaxWidth())
     }
 }

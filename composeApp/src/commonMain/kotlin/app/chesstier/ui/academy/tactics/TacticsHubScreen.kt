@@ -32,7 +32,7 @@ import app.chesstier.academy.tutorBandLabel
 import app.chesstier.academy.tactics.TacticsTheme
 import app.chesstier.resources.*
 import app.chesstier.ui.ChessTier
-import app.chesstier.ui.PaperButton
+import app.chesstier.ui.kit.DsButton
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.stringResource
 
@@ -85,7 +85,7 @@ fun TacticsHubContent(
                         )
                     }
                 }
-                PaperButton(stringResource(Res.string.academy_tactics_daily), onDaily, primary = true)
+                DsButton(stringResource(Res.string.academy_tactics_daily), onDaily, primary = true)
             }
         }
         GroupFilter(group, onGroup)
