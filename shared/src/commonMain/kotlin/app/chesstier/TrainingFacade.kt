@@ -1231,6 +1231,14 @@ class TrainingFacade(
 
     suspend fun markIntroVideoSeen(tutorId: String) = progress.markIntroVideoSeen(tutorId)
 
+    /** Aula 1 "Primeiros passos" finished, or skipped by the "Já sei jogar" test (#477): completes Sarah's stop 1 once. */
+    suspend fun completeFirstSteps() {
+        if (_devMode.value) return
+        val next = progress.getLessonProgress(SARAH_ID).completeFirstSteps() ?: return
+        progress.saveLessonProgress(SARAH_ID, next)
+        setTrail(SARAH_ID, next)
+    }
+
     suspend fun trailProgress(): app.chesstier.lessons.LessonProgress = progress.getLessonProgress(SARAH_ID)
 
     /** Floor released and lessons authored (the real journey, never the Dev Mode release). */
