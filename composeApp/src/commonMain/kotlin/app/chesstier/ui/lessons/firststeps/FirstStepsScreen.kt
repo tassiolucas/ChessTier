@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -117,7 +118,7 @@ private fun FrameShell(footer: @Composable ColumnScope.() -> Unit, body: @Compos
                 body(viewport)
                 Box(Modifier.height(BODY_TAIL))
             }
-            if (scroll.canScrollForward) {
+            if (scroll.maxValue != Int.MAX_VALUE && scroll.maxValue - scroll.value > with(LocalDensity.current) { FADE_FROM.toPx() }) {
                 val background = ChessTier.colors.background
                 Box(
                     Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(40.dp)
@@ -133,7 +134,9 @@ private fun FrameShell(footer: @Composable ColumnScope.() -> Unit, body: @Compos
 
 private val BODY_TAIL = 8.dp
 private val BODY_GAP = 10.dp
-private val MIN_BOARD = 200.dp
+private val MIN_BOARD = 240.dp
+/** The fade only shows when more than this is hidden below; a smaller rest is the tail and must stay readable. */
+private val FADE_FROM = 24.dp
 
 @Composable
 private fun Frame(footer: @Composable ColumnScope.() -> Unit, body: @Composable ColumnScope.() -> Unit) =
@@ -141,7 +144,7 @@ private fun Frame(footer: @Composable ColumnScope.() -> Unit, body: @Composable 
 
 /**
  * Screens with the board: [top] (compact header) and [bottom] (the goal) are measured first and the board takes the
- * height that is left in the first view, never wider than the screen. Below [MIN_BOARD] the body scrolls instead.
+ * height that is left in the first view, never wider than the screen. Below [MIN_BOARD] the board takes the full width and the body scrolls.
  */
 @Composable
 private fun BoardFrame(
@@ -162,12 +165,13 @@ private fun BoardFrame(
         val head = measurables[0].measure(free)
         val foot = measurables[2].measure(free)
         val gap = BODY_GAP.roundToPx()
-        val left = viewport.roundToPx() - BODY_TAIL.roundToPx() - head.height - foot.height - 2 * gap
-        val side = left.coerceIn(minOf(MIN_BOARD.roundToPx(), width), width)
+        val left = viewport.roundToPx() - BODY_TAIL.roundToPx() - gap - head.height - foot.height - 2 * gap
+        // Too little height for a usable board: take the full width like the design and let the body scroll (⌄ says so).
+        val side = if (left >= MIN_BOARD.roundToPx()) left.coerceAtMost(width) else width
         val grid = measurables[1].measure(Constraints.fixed(side, side))
         layout(width, head.height + gap + side + gap + foot.height) {
             head.place(0, 0)
-            grid.place(0, head.height + gap)
+            grid.place((width - side) / 2, head.height + gap)
             foot.place(0, head.height + gap + side + gap)
         }
     }

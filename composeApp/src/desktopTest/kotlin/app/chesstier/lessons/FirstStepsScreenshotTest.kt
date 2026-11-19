@@ -45,7 +45,8 @@ class FirstStepsScreenshotTest {
                 PaperBackground { FirstStepsContent(flow, {}, {}, {}) }
             }
         }
-        val image = scene.render(0)
+        scene.render(0) // first frame lays out; the scroll state (fade) is only known from the second one
+        val image = scene.render(16_000_000)
         val bytes = (image.encodeToData(EncodedImageFormat.PNG) ?: error("empty PNG")).bytes
         image.close()
         scene.close()
