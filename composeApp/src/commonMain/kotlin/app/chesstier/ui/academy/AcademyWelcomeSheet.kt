@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -20,6 +21,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -62,7 +68,12 @@ import org.jetbrains.compose.resources.stringResource
  * reachable at 360×640 and with large fonts. Shows nothing when [ui] is not visible; all rules live in `AcademyWelcome`.
  */
 @Composable
-fun AcademyWelcomeSheet(ui: AcademyWelcomeUi, onToggle: () -> Unit, onConfirm: () -> Unit) {
+fun AcademyWelcomeSheet(
+    ui: AcademyWelcomeUi,
+    onToggle: () -> Unit,
+    onConfirm: () -> Unit,
+    scroll: ScrollState = rememberScrollState(),
+) {
     if (!ui.visible) return
     val colors = ChessTier.colors
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).clickable(enabled = true, onClick = onConfirm), contentAlignment = Alignment.BottomCenter) {
@@ -86,7 +97,8 @@ fun AcademyWelcomeSheet(ui: AcademyWelcomeUi, onToggle: () -> Unit, onConfirm: (
                 ) { Text("×", style = ChessTier.type.characterName.copy(color = colors.ink, fontSize = 30.sp)) }
             }
             Column(
-                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+                Modifier.weight(1f, fill = false).scrollCue(scroll, colors.ink, colors.bubble).testTag(WELCOME_SCROLL_TAG)
+                    .verticalScroll(scroll).padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Header(Res.string.academy_welcome_what_header)
@@ -147,4 +159,26 @@ private fun Phase(number: Int, text: String) {
         }
         Text(text, style = ChessTier.type.action.copy(color = colors.ink), modifier = Modifier.weight(1f))
     }
+}
+
+/** Test tag of the scrollable middle of the sheet. */
+const val WELCOME_SCROLL_TAG = "academy-welcome-scroll"
+
+/**
+ * Scroll cue for the sheet's middle: a thin thumb on the right edge (position and size follow [state]) and, while there is
+ * more below, a short fade at the bottom edge. Draws nothing when the content fits.
+ */
+private fun Modifier.scrollCue(state: ScrollState, thumb: Color, fade: Color): Modifier = drawWithContent {
+    drawContent()
+    val max = state.maxValue
+    if (max <= 0) return@drawWithContent
+    if (state.value < max) {
+        val h = 28.dp.toPx()
+        drawRect(Brush.verticalGradient(listOf(Color.Transparent, fade), startY = size.height - h, endY = size.height), Offset(0f, size.height - h), Size(size.width, h))
+    }
+    val track = size.height
+    val len = (track * track / (track + max)).coerceAtLeast(24.dp.toPx())
+    val top = (track - len) * state.value / max
+    val w = 4.dp.toPx()
+    drawRect(thumb.copy(alpha = 0.55f), Offset(size.width - w - 2.dp.toPx(), top), Size(w, len))
 }
