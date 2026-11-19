@@ -43,6 +43,7 @@ import app.chesstier.resources.intro_greeting_generic
 import app.chesstier.resources.intro_greeting_exam_sarah
 import app.chesstier.resources.intro_greeting_sarah
 import app.chesstier.resources.intro_portrait_placeholder
+import app.chesstier.resources.sarah_bust_hd
 import app.chesstier.resources.sarah_full_body
 import app.chesstier.resources.intro_challenge
 import app.chesstier.resources.intro_replay_video
@@ -67,6 +68,7 @@ private const val PLATE_SHAKE_DP = 4f
 private const val GROUND_ALPHA = 0.18f
 private const val SKYLINE_ALPHA = 0.08f
 private const val STRETCH_END = 0.8f
+private const val HERO_PANEL_ALPHA = 0.18f
 
 /**
  * The opponent intro (boards 2c, 2d, 3a): a single "Desafiar" button, no skip and no training detour: plays [IntroTimeline] once, ends on the final frame.
@@ -109,7 +111,7 @@ fun IntroScreen(
 
 private suspend fun withFrameMillisCompat(): Long = androidx.compose.runtime.withFrameMillis { it }
 
-/** Stateless frame: everything on screen derives from [state], so any instant can be rendered or tested. */
+/** Kept for callers and tests that render the intro by its old name; see [InteractionScreen]. */
 @Composable
 fun IntroFrame(
     opponent: Opponent,
@@ -119,12 +121,33 @@ fun IntroFrame(
     modifier: Modifier = Modifier,
     startsLessons: Boolean = false,
     onReplayVideo: (() -> Unit)? = null,
+) = InteractionScreen(opponent, state, rematch, onChallenge, modifier, startsLessons, onReplayVideo)
+
+/**
+ * "Tela das Interações": every screen where a tutor or resident introduces themself and talks to the player before an action
+ * (floor entry, exam day, lesson/match presentation, resident challenge). The character bust ([portrait]) fills the top,
+ * anchored on the face; the plate, speech card and actions sit below. Stateless: everything derives from [state].
+ */
+@Composable
+fun InteractionScreen(
+    opponent: Opponent,
+    state: IntroState,
+    rematch: Boolean,
+    onChallenge: () -> Unit,
+    modifier: Modifier = Modifier,
+    startsLessons: Boolean = false,
+    onReplayVideo: (() -> Unit)? = null,
+    portrait: DrawableResource? = interactionPortrait(opponent.id),
 ) {
     val colors = ChessTier.colors
     Column(modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            Scene(state.scene.eased())
-            Character(opponent, state.character, Modifier.align(Alignment.BottomCenter).fillMaxHeight(0.92f))
+            if (portrait != null) {
+                BustHero(portrait, state.character.eased())
+            } else {
+                Scene(state.scene.eased())
+                Character(opponent, state.character, Modifier.align(Alignment.BottomCenter).fillMaxHeight(0.92f))
+            }
         }
         Box(Modifier.fillMaxWidth().height(2.dp).background(colors.ink))
         Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 16.dp)) {
@@ -192,6 +215,23 @@ private fun Character(opponent: Opponent, progress: Float, modifier: Modifier) {
 /** Art shown in the tutor presentation; null = no art yet (dashed placeholder). */
 internal fun introArt(opponentId: String): DrawableResource? =
     if (opponentId == SARAH_ID) Res.drawable.sarah_full_body else null
+
+/** High-resolution bust used by the Tela das Interações; null = character without bust art yet (falls back to the scene). */
+internal fun interactionPortrait(opponentId: String): DrawableResource? =
+    if (opponentId == SARAH_ID) Res.drawable.sarah_bust_hd else null
+
+/** Tinted panel with the bust cropped to fill it, anchored on the face (top); fades in with [progress]. */
+@Composable
+private fun BustHero(portrait: DrawableResource, progress: Float) {
+    Box(Modifier.fillMaxSize().background(ChessTier.colors.support.copy(alpha = HERO_PANEL_ALPHA))) {
+        Image(
+            painterResource(portrait), null,
+            Modifier.fillMaxSize().graphicsLayer { alpha = progress },
+            contentScale = ContentScale.Crop,
+            alignment = Alignment.TopCenter,
+        )
+    }
+}
 
 /** Sarah has art; the other eleven show the kit's dashed placeholder until the content issue lands. */
 @Composable
