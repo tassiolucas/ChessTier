@@ -1,5 +1,6 @@
 package app.chesstier.puzzle
 
+import app.chesstier.chess.Move
 import app.chesstier.chess.replayMoves
 
 /** A lesson position ready to show: [fen] has the player to move, [solution] starts with the player's move. */
@@ -9,9 +10,11 @@ class LessonPosition(
     val solution: List<String>,
     val rating: Int,
     val themes: Set<String>,
+    /** The opponent's setup move (null for built positions), kept so the screen can show it before asking. */
+    val lead: PuzzleLead? = null,
 ) {
     /** The playable puzzle of this position; lesson positions carry no bank concept (the hint ladder starts at the goal). */
-    fun toPuzzle() = Puzzle(id, fen, solution, rating, emptySet())
+    fun toPuzzle() = Puzzle(id, fen, solution, rating, emptySet(), lead)
 }
 
 /** Positions of one floor. Boundary: [parse] drops malformed or illegal rows. */
@@ -52,9 +55,10 @@ class LessonPack(val floor: Int, val ratingBand: IntRange, val positions: List<L
             val uci = moves.split(' ')
             if (id.isEmpty() || uci.size <= setup) return null
             val start = replayMoves(uci.take(setup), fen)?.game?.fen() ?: return null
+            val lead = if (setup == 1) Move.fromUci(uci.first())?.let { PuzzleLead(fen, it) } else null
             val solution = uci.drop(setup)
             if (replayMoves(solution, start) == null) return null
-            return LessonPosition(id, start, solution, rating, themes.split(' ').filter { it.isNotEmpty() }.toSet())
+            return LessonPosition(id, start, solution, rating, themes.split(' ').filter { it.isNotEmpty() }.toSet(), lead)
         }
     }
 }

@@ -570,6 +570,8 @@ class TrainingFacade(
         val hintsUsed: Int,
         val hint: app.chesstier.puzzle.PuzzleHint?,
         val solved: Boolean,
+        /** The opponent's move that built the first position, to show before "your turn" (#480); null = none. */
+        val lead: app.chesstier.puzzle.PuzzleLead? = null,
     )
 
     private val _puzzleRun = MutableStateFlow<PuzzleRun?>(null)
@@ -606,6 +608,7 @@ class TrainingFacade(
         hintsUsed = session.hintsUsed,
         hint = hint,
         solved = session.isSolved,
+        lead = session.puzzle.lead,
     )
 
     private fun publishPuzzle(
