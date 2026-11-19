@@ -14,7 +14,7 @@ data class TrainingArrow(val from: String, val to: String, val kind: TrainingArr
 /** Run phases as the student sees them: GUIDED = "Guiado", ALONE = "Sozinho" (the first run alone and the repeat). */
 enum class RunPhase { GUIDED, ALONE }
 
-/** Back of a card: the move, why, plan and the answer, shown after a miss or a request for help. */
+/** Back of a card: the move, why, plan and the answer, shown after a miss or a request for help; the student still plays the move. */
 data class CardBack(val fen: String, val moveNumber: Int, val white: Boolean, val why: MoveWhy, val arrow: Pair<String, String>)
 
 /** What the training screen shows now. The screen only draws it; every decision lives in [TrainingFlow]. */
@@ -78,9 +78,9 @@ class TrainingFlow(private val pack: TrainingPack, private val session: Training
     /** Line under the title when the caller has none of its own (themes): the pack's first plan sentence. */
     val subtitle: String get() = TrainingHeading.subtitle(pack)
     val fen: String get() = session.fen
-    /** True when the board takes a move now (not on the intro, a card back or the end). */
+    /** True when the board takes a move now (not on the intro or the end); a revealed card still waits for the student's move. */
     val acceptsMoves: Boolean
-        get() = settles.isEmpty() && session.stage != TrainingStage.INTRO && session.stage != TrainingStage.DONE && cardBack == null
+        get() = settles.isEmpty() && session.stage != TrainingStage.INTRO && session.stage != TrainingStage.DONE
 
     /** The student plays the side the pack teaches. */
     val studentWhite: Boolean get() = pack.side == app.chesstier.training.pack.PackSide.WHITE
@@ -129,9 +129,6 @@ class TrainingFlow(private val pack: TrainingPack, private val session: Training
 
     /** "Ver dica" on a hard position. */
     fun showHint() { hintShown = true }
-
-    /** "Entendi, guarda no monte": the card goes back to the pile and the next one comes. */
-    fun cardUnderstood() { cardBack = null; mistake = null; revealed = false }
 
     /** True exactly once at the end: credit the Elo and the review on that single true. */
     fun claimCompletion(): Boolean = session.claimCompletion()

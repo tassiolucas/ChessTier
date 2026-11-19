@@ -1,5 +1,8 @@
 package app.chesstier.ui.lessons
 
+import app.chesstier.ui.SolvePhase
+import app.chesstier.ui.rememberSolvePhase
+import app.chesstier.resources.solve_bubble
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,7 +36,7 @@ import app.chesstier.lessons.Lesson
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
-import app.chesstier.ui.PaperButton
+import app.chesstier.ui.kit.DsButton
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -46,6 +49,7 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
     val scope = rememberCoroutineScope()
     var unavailable by remember { mutableStateOf(false) }
     var wrong by remember { mutableStateOf(false) }
+    var solvedTo by remember { mutableStateOf<String?>(null) }
     val finished = progress.completed >= stop.number
     LaunchedEffect(stop, progress.completed, progress.positionsSolved) {
         if (!finished && facade.puzzleRun.value == null) unavailable = !facade.startTrailPuzzle(stop, trail)
@@ -55,11 +59,11 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
     val total = (stop.kind as? LessonFormat.Puzzles)?.positions ?: 0
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            PaperButton(stringResource(Res.string.lesson_back), onBack)
+            DsButton(stringResource(Res.string.lesson_back), onBack)
         }
         Text(stop.name, style = MaterialTheme.typography.titleLarge.copy(color = ChessTier.colors.ink))
         if (finished) {
-            PaperButton(stringResource(Res.string.lesson_puzzle_finish), onBack, Modifier.fillMaxWidth(), primary = true)
+            DsButton(stringResource(Res.string.lesson_puzzle_finish), onBack, Modifier.fillMaxWidth(), primary = true)
             return@Column
         }
         if (unavailable) {
@@ -79,11 +83,13 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
                     scope.launch {
                         val attempt = facade.puzzleMove(from + to + (promo?.lowercaseChar() ?: ""))
                         wrong = attempt == PuzzleAttempt.Wrong
+                        if ((attempt as? PuzzleAttempt.Correct)?.solved == true) solvedTo = to
                     }
                 },
             )
         }
         val hint = current.hint
+        val phase = rememberSolvePhase(current.solved, current.fen)
         val tableNotice by facade.puzzleTableNotice.collectAsState()
         ChessBoardView(
             placement = game.placement,
@@ -93,8 +99,10 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
             hintArrow = (hint as? PuzzleHint.FullMove)?.let { it.move.from to it.move.to },
             interaction = interaction,
             modifier = Modifier.fillMaxWidth(),
+            solvedSquare = solvedTo.takeIf { current.solved },
         )
         val message = when {
+            current.solved && phase == SolvePhase.CELEBRATING -> stringResource(Res.string.solve_bubble)
             current.solved -> stringResource(Res.string.lesson_puzzle_right)
             tableNotice == PuzzleTableNotice.SET_UP -> stringResource(Res.string.lesson_puzzle_table_setup)
             tableNotice == PuzzleTableNotice.UNDO -> stringResource(Res.string.lesson_puzzle_table_undo)
@@ -105,21 +113,22 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
             else -> stringResource(Res.string.lesson_puzzle_prompt)
         }
         Text(message, color = ChessTier.colors.ink)
-        if (current.solved) {
-            PaperButton(
+        if (phase == SolvePhase.READY) {
+            DsButton(
                 stringResource(Res.string.lesson_puzzle_next),
                 {
                     scope.launch {
                         facade.endPuzzle()
                         wrong = false
+                        solvedTo = null
                         unavailable = !facade.startTrailPuzzle(stop, trail)
                     }
                 },
                 Modifier.fillMaxWidth(),
                 primary = true,
             )
-        } else {
-            PaperButton(stringResource(Res.string.lesson_puzzle_hint), { scope.launch { facade.puzzleHintOnTable() } }, Modifier.fillMaxWidth())
+        } else if (!current.solved) {
+            DsButton(stringResource(Res.string.lesson_puzzle_hint), { scope.launch { facade.puzzleHintOnTable() } }, Modifier.fillMaxWidth())
         }
     }
 }

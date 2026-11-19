@@ -584,6 +584,7 @@
     <string name="lesson_puzzle_counter">Posição %1$d de %2$d</string>
     <string name="lesson_puzzle_prompt">Sua vez. Ache o melhor lance.</string>
     <string name="lesson_puzzle_wrong">Esse não. Tente outro lance.</string>
+    <string name="solve_bubble">✓ Isso!</string>
     <string name="lesson_puzzle_right">Isso! Posição resolvida.</string>
     <string name="lesson_puzzle_hint">Dica</string>
     <string name="review_title">Treino livre</string>
@@ -908,8 +909,8 @@
     <string name="academy_training_why_title">Por que</string>
     <string name="academy_training_card_move">Lance %1$d · %2$s</string>
     <string name="academy_training_why_label">Por que</string>
-    <string name="academy_training_got_it">Entendi, guarda no monte</string>
-    <string name="academy_training_card_back_note">Essa carta volta amanhã, junto com as outras.</string>
+    <string name="academy_training_play_the_move">Agora jogue esse lance no tabuleiro</string>
+    <string name="academy_training_card_back_note">Essa carta volta logo, depois de algumas outras.</string>
     <string name="academy_training_done_overline">%1$s · Linha concluída</string>
     <string name="academy_training_done_title">Agora é sua!</string>
     <string name="academy_training_done_sub">%1$d lances, cada um com o seu porquê.</string>

@@ -121,17 +121,13 @@ private fun TrainingContent(
         targetsFrom = { flow.targets(it) },
         onMove = { from, to -> act { flow.play(from, to) } },
     )
-    val ctx = TrainingContext(
-        title = subject.title ?: flow.title, subtitle = subject.subtitle ?: flow.subtitle, white = flow.studentWhite, // the side of the pack, never the caller's guess (#486)
-        levels = subject.levels, eloBefore = eloChange?.before, eloAfter = eloChange?.after, reviewDays = reviewDays,
-        kind = flow.phase, groupLabel = subject.groupLabel,
-    )
+    val ctx = trainingContext(subject, flow, eloChange, reviewDays)
     val actions = TrainingActions(
         onBack = onBack, onStart = { act(flow::start) }, onTryAgain = { act(flow::tryAgain) }, onSeeMove = { act(flow::askForHelp) },
-        onHint = { act(flow::showHint) }, onHelp = { act(flow::askForHelp) }, onCardUnderstood = { act(flow::cardUnderstood) },
+        onHint = { act(flow::showHint) }, onHelp = { act(flow::askForHelp) },
         onContinue = onBack, onTrainAgain = onTrainAgain, onSettled = { act(flow::settled) },
     )
-    TrainingScreen(view, ctx, ctx.white, interaction.takeIf { flow.acceptsMoves }, actions)
+    TrainingScreen(view, ctx, interaction.takeIf { flow.acceptsMoves }, actions)
 }
 
 /** The "Treinar posições" / "Treinar o final" button of a theme page; it only appears once the theme has a pack to train. */
@@ -141,3 +137,10 @@ fun TrainThemeButton(endgame: Boolean, onClick: () -> Unit, modifier: Modifier =
         stringResource(if (endgame) Res.string.academy_training_start_endgame else Res.string.academy_training_start_middlegame),
         onClick, modifier, primary = true,
     )
+
+/** The screen's context. The side comes from the pack through [flow], never from the caller's [subject] (#486). */
+internal fun trainingContext(subject: TrainingSubject, flow: TrainingFlow, eloChange: EloChange?, reviewDays: Int?) = TrainingContext(
+    title = subject.title ?: flow.title, subtitle = subject.subtitle ?: flow.subtitle, white = flow.studentWhite,
+    levels = subject.levels, eloBefore = eloChange?.before, eloAfter = eloChange?.after, reviewDays = reviewDays,
+    kind = flow.phase, groupLabel = subject.groupLabel,
+)

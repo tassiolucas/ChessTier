@@ -42,6 +42,7 @@ import app.chesstier.training.session.RunPhase
 import app.chesstier.training.session.TrainingView
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessTier
+import app.chesstier.ui.LocalReduceMotion
 import app.chesstier.ui.bad
 import app.chesstier.ui.good
 import org.jetbrains.compose.resources.stringResource
@@ -54,7 +55,6 @@ class TrainingActions(
     val onSeeMove: () -> Unit,
     val onHint: () -> Unit,
     val onHelp: () -> Unit,
-    val onCardUnderstood: () -> Unit,
     val onContinue: () -> Unit,
     val onTrainAgain: () -> Unit,
     /** The board finished moving on its own; the next instruction may show. */
@@ -80,14 +80,14 @@ private fun Screen(header: String, a: TrainingActions, content: @Composable () -
 }
 
 @Composable
-fun TrainingScreen(view: TrainingView, ctx: TrainingContext, white: Boolean, interaction: BoardInteraction?, a: TrainingActions) {
+fun TrainingScreen(view: TrainingView, ctx: TrainingContext, interaction: BoardInteraction?, a: TrainingActions) {
     val header = stringResource(Res.string.academy_training_header_title, ctx.title)
     when (view) {
         is TrainingView.Intro -> IntroScreen(view, ctx, a)
-        is TrainingView.Run -> Screen(header, a) { RunScreen(view, ctx.kind, white, interaction, a) }
-        is TrainingView.Hardest -> Screen(header, a) { HardestScreen(view, ctx.kind, white, interaction, a) }
-        is TrainingView.Card -> Screen(header, a) { CardScreen(view, white, interaction, a) }
-        is TrainingView.Settling -> Screen(header, a) { SettlingScreen(view, white, a) }
+        is TrainingView.Run -> Screen(header, a) { RunScreen(view, ctx.kind, ctx.white, interaction, a) }
+        is TrainingView.Hardest -> Screen(header, a) { HardestScreen(view, ctx.kind, ctx.white, interaction, a) }
+        is TrainingView.Card -> Screen(header, a) { CardScreen(view, ctx.white, interaction, a) }
+        is TrainingView.Settling -> Screen(header, a) { SettlingScreen(view, ctx.white, a) }
         is TrainingView.Done -> DoneScreen(view, ctx, a)
     }
 }
@@ -98,7 +98,7 @@ fun TrainingScreen(view: TrainingView, ctx: TrainingContext, white: Boolean, int
  */
 @Composable
 private fun SettlingScreen(v: TrainingView.Settling, white: Boolean, a: TrainingActions) {
-    val reduce = LocalTrainingReduceMotion.current
+    val reduce = LocalReduceMotion.current
     val settle = remember(v.settle, reduce) { v.settle.forMotion(reduce) }
     var shown by remember(settle) { mutableStateOf(0) }
     var fading by remember(settle) { mutableStateOf(false) }
@@ -287,7 +287,7 @@ private fun HardestScreen(v: TrainingView.Hardest, kind: PackPhase, white: Boole
 private fun CardScreen(v: TrainingView.Card, white: Boolean, interaction: BoardInteraction?, a: TrainingActions) {
     Counters(v)
     val back = v.back
-    if (back == null) CardFront(v, white, interaction, a) else CardBackFace(back, a)
+    if (back == null) CardFront(v, white, interaction, a) else CardBackFace(back, white, interaction)
 }
 
 @Composable
@@ -302,18 +302,17 @@ private fun CardFront(v: TrainingView.Card, white: Boolean, interaction: BoardIn
     BodyText(stringResource(Res.string.academy_training_card_help_note), size = 14, italic = true, align = TextAlign.Center, color = ChessTier.colors.support, modifier = Modifier.fillMaxWidth())
 }
 
+/** A missed or revealed card: the line's move (arrow) and why, and the board stays live: the student plays the move to go on (#489). */
 @Composable
-private fun CardBackFace(b: CardBack, a: TrainingActions) {
+private fun CardBackFace(b: CardBack, white: Boolean, interaction: BoardInteraction?) {
     HardCard(Modifier.fillMaxWidth(), stack = 2) {
         Text(stringResource(Res.string.academy_training_why_title), style = ChessTier.type.speech.copy(color = ChessTier.colors.ink, fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium))
         Overline(stringResource(Res.string.academy_training_card_move, b.moveNumber, stringResource(if (b.white) Res.string.academy_training_side_white else Res.string.academy_training_side_black)))
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            TrainingBoard(
-                b.fen, b.white,
-                listOf(app.chesstier.training.session.TrainingArrow(b.arrow.first, b.arrow.second, app.chesstier.training.session.TrainingArrowKind.RIGHT)),
-                null, Modifier.width(BACK_BOARD),
-            )
-        }
+        TrainingBoard(
+            b.fen, white,
+            listOf(app.chesstier.training.session.TrainingArrow(b.arrow.first, b.arrow.second, app.chesstier.training.session.TrainingArrowKind.RIGHT)),
+            interaction,
+        )
         Text(san(b.why.san), style = ChessTier.type.characterName.copy(color = ChessTier.colors.ink, fontSize = 38.sp, lineHeight = 42.sp))
         Divider()
         Overline(stringResource(Res.string.academy_training_why_label))
@@ -323,11 +322,9 @@ private fun CardBackFace(b: CardBack, a: TrainingActions) {
             b.why.reply?.let { Column(Modifier.weight(1f)) { Overline(stringResource(Res.string.academy_training_reply)); BodyText(it, size = 15) } }
         }
     }
-    TrainingButton(stringResource(Res.string.academy_training_got_it), a.onCardUnderstood, Modifier.fillMaxWidth(), primary = true)
+    InstructionStrip(stringResource(Res.string.academy_training_play_the_move))
     BodyText(stringResource(Res.string.academy_training_card_back_note), size = 14, italic = true, align = TextAlign.Center, color = ChessTier.colors.support, modifier = Modifier.fillMaxWidth())
 }
-
-private val BACK_BOARD = 200.dp
 
 @Composable
 private fun DoneScreen(v: TrainingView.Done, ctx: TrainingContext, a: TrainingActions) {

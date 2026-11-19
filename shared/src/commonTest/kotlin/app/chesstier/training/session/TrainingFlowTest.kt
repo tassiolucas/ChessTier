@@ -82,28 +82,31 @@ class TrainingFlowTest {
         assertEquals(1, assertIs<TrainingView.Run>(f.view()).step)
     }
 
-    @Test fun aMissedCardTurnsOverAndTheStudentGuardsItInThePile() {
+    @Test fun aMissedCardShowsTheBackAndStillWaitsForTheStudentsMove() {
         val f = flow().also { it.start(); it.clean(); it.clean(); it.clean() }
         val front = assertIs<TrainingView.Card>(f.view())
         assertNull(front.back); assertTrue(f.acceptsMoves); assertEquals(3, front.counts.values.sum())
         assertIs<TrainingAnswer.Wrong>(f.play("a2", "a3"))
-        val back = assertNotNull(assertIs<TrainingView.Card>(f.view()).back)
+        val shown = assertIs<TrainingView.Card>(f.view())
+        val back = assertNotNull(shown.back)
         assertEquals("e4", back.why.san); assertEquals("Ele responde.", back.why.reply); assertEquals("e2" to "e4", back.arrow)
-        assertFalse(f.acceptsMoves)
-        f.cardUnderstood()
+        assertTrue(f.acceptsMoves); assertEquals(front.fen, shown.fen) // same card, the board did not move
+        assertIs<TrainingAnswer.Wrong>(f.play("a2", "a3"))
+        assertEquals(front.fen, assertIs<TrainingView.Card>(f.view()).fen)
+        assertIs<TrainingAnswer.Right>(f.play("e2", "e4")); f.rest()
         assertNull(assertIs<TrainingView.Card>(f.view()).back)
-        assertTrue(f.acceptsMoves)
     }
 
     @Test fun helpOnACardShowsTheBackAndTheEndIsClaimedOnce() {
         val f = flow().also { it.start(); it.clean(); it.clean(); it.clean() }
+        val fen = f.fen
         f.askForHelp()
         assertNotNull(assertIs<TrainingView.Card>(f.view()).back)
-        f.cardUnderstood()
+        assertEquals(fen, f.fen) // "Pedir ajuda" never plays the move
         var guard = 0
         while (f.stage == TrainingStage.PILE && guard++ < 40) {
             // the card on the table is one of the line positions: try each line move until the card accepts it
-            if (LINE.none { (a, b) -> f.play(a, b) is TrainingAnswer.Right }) { f.askForHelp(); f.cardUnderstood() }
+            LINE.none { (a, b) -> f.play(a, b) is TrainingAnswer.Right }.let { assertFalse(it) }
             f.rest()
         }
         assertIs<TrainingView.Done>(f.view())

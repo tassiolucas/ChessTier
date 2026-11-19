@@ -21,10 +21,11 @@ import org.jetbrains.skia.EncodedImageFormat
 
 /** #486: the training board faces the pack's side (Black on the bottom for a Black opening) and the phase-end pause. Prints go to build/screenshots/training-board. */
 class TrainingBoardSideScreenshotTest {
+    private companion object { const val SETTLE_NS = 1_000_000_000L }
     private val out = File("build/screenshots/training-board").apply { mkdirs() }
     private fun pack(id: String): TrainingPack =
         TrainingPackReader.parse(File("src/commonMain/composeResources/files/training/openings/$id.json").readText())!!
-    private val actions = TrainingActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+    private val actions = TrainingActions({}, {}, {}, {}, {}, {}, {}, {}, {})
 
     private fun flow(p: TrainingPack) = TrainingFlow(p, checkNotNull(TrainingSession.of(p)))
     private fun TrainingFlow.rest() { while (settling != null) settled() }
@@ -33,10 +34,11 @@ class TrainingBoardSideScreenshotTest {
         val ctx = TrainingContext(p.title, TrainingHeading.moves(""), p.side == PackSide.WHITE, TrainingHeading.levels(1, 3), null, null, null)
         listOf(false, true).forEach { night ->
             val scene = ImageComposeScene(390 * 2, 844 * 2, Density(2f)) {
-                ChessTierTheme(night = night) { PaperBackground { TrainingScreen(view, ctx, ctx.white, null, actions) } }
+                ChessTierTheme(night = night) { PaperBackground { TrainingScreen(view, ctx, null, actions) } }
             }
             scene.render(0)
-            val image = scene.render(1_000_000_000L)
+            scene.render(SETTLE_NS / 4) // arrows (450 ms) and the last-move highlight (220 ms) animate: step the clock past them
+            val image = scene.render(SETTLE_NS)
             val bytes = (image.encodeToData(EncodedImageFormat.PNG) ?: error("empty PNG")).bytes
             image.close(); scene.close()
             assertTrue(bytes.isNotEmpty())

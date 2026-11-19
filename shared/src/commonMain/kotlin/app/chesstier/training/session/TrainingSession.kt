@@ -70,6 +70,8 @@ class TrainingSession private constructor(
     private val hard = linkedSetOf<Int>()
     private var queue = ArrayDeque<Int>()
     private var queueTotal = 0
+    /** The card on the table was missed or revealed: it still waits for the right move, then comes back soon (#489). */
+    private var cardMissed = false
     private var completionClaimed = false
     private val settles = ArrayDeque<Settle>()
 
@@ -117,14 +119,14 @@ class TrainingSession private constructor(
         return true
     }
 
-    /** "Pedir ajuda": shows the arrow and why (runs) or reveals the card, which then comes back soon. */
+    /** "Pedir ajuda": shows the arrow and why (runs) or reveals the card, which then comes back soon; nothing is played for the student. */
     fun askForHelp(): MoveWhy? {
         val c = current ?: return null
         when (stage) {
             TrainingStage.ALONE -> { hard += index; hintShown = true }
             TrainingStage.REPEAT -> { runDirty = true; hintShown = true }
             TrainingStage.HARDEST -> hintShown = true
-            TrainingStage.PILE -> { unaidedErrors++; sendBack(queue.removeFirst()) }
+            TrainingStage.PILE -> missCard()
             else -> Unit
         }
         return c.why
@@ -147,7 +149,9 @@ class TrainingSession private constructor(
         when (stage) {
             TrainingStage.HARDEST -> { queue.removeFirst(); if (queue.isEmpty()) startRun(TrainingStage.REPEAT) }
             TrainingStage.PILE -> {
-                val i = queue.removeFirst(); slots[cards[i].key] = PileSlot.IN_HEAD
+                val i = queue.removeFirst()
+                if (cardMissed) sendBack(i) else slots[cards[i].key] = PileSlot.IN_HEAD
+                cardMissed = false
                 if (queue.isEmpty()) stage = TrainingStage.DONE
             }
             else -> { reply = steps[index].replySan; advance() }
@@ -160,16 +164,21 @@ class TrainingSession private constructor(
         val expected = c.answers.first()
         val better = RetryJudge.forLine(c.fen, expected.uci())?.whyBetter(move.uci())
         val difference = MoveDifference(game.san(move), c.why.san, c.why.why, c.why.plan, better)
-        if (stage != TrainingStage.GUIDED) unaidedErrors++
+        if (stage != TrainingStage.GUIDED && stage != TrainingStage.PILE) unaidedErrors++ // a card counts its miss once, in missCard
         hintShown = true
         when (stage) {
             TrainingStage.ALONE -> hard += index
             TrainingStage.REPEAT -> runDirty = true
-            TrainingStage.HARDEST -> queue.addLast(queue.removeFirst())
-            TrainingStage.PILE -> sendBack(queue.removeFirst())
-            else -> Unit
+            TrainingStage.PILE -> missCard()
+            else -> Unit // hardest and runs: the position stays until the student plays the line's move
         }
         return TrainingAnswer.Wrong(difference, move.from to move.to, expected.from to expected.to)
+    }
+
+    /** A miss or a request for help on the card: it goes to "Voltam logo" now, but stays on the table until the line's move is played. */
+    private fun missCard() {
+        if (!cardMissed) { cardMissed = true; unaidedErrors++ }
+        slots[cards[queue.first()].key] = PileSlot.COMING_BACK
     }
 
     private fun sendBack(card: Int) {
@@ -228,6 +237,7 @@ class TrainingSession private constructor(
     private fun startPile() {
         stage = TrainingStage.PILE
         hintShown = false
+        cardMissed = false
         queue = ArrayDeque(cards.indices.filter { slots.getValue(cards[it].key) != PileSlot.IN_HEAD })
         cardsInPlay = queue.size
         if (queue.isEmpty()) stage = TrainingStage.DONE

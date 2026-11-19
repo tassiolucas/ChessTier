@@ -152,9 +152,6 @@ internal fun ProgressDots(done: Int, total: Int, modifier: Modifier = Modifier) 
 
 private const val FEW_DOTS = 4
 
-/** True when the system asks for less motion (#486); the app root provides the real value (see #478's `LocalReduceMotion`). */
-val LocalTrainingReduceMotion = androidx.compose.runtime.staticCompositionLocalOf { false }
-
 /** Board with the 2 dp ink frame of the design; arrows come from the training (green line move, red move played). */
 @Composable
 internal fun TrainingBoard(
