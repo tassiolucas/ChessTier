@@ -10,6 +10,7 @@ import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.PaperBackground
 import app.chesstier.ui.badge.CollectibleDetail
 import app.chesstier.ui.badge.CollectiblesScreen
+import app.chesstier.ui.badge.TutorBoardsContent
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -21,8 +22,8 @@ class CollectiblesScreenshotTest {
     private val docs = File("../docs/design/collectibles").apply { mkdirs() }
     private val density = 2.5f
 
-    private fun shoot(name: String, night: Boolean, content: @Composable () -> Unit) {
-        val scene = ImageComposeScene((392 * density).toInt(), (846 * density).toInt(), Density(density)) {
+    private fun shoot(name: String, night: Boolean, w: Int = 392, h: Int = 846, fontScale: Float = 1f, content: @Composable () -> Unit) {
+        val scene = ImageComposeScene((w * density).toInt(), (h * density).toInt(), Density(density, fontScale)) {
             ChessTierTheme(night = night) { PaperBackground { content() } }
         }
         var image = scene.render(0)
@@ -44,6 +45,21 @@ class CollectiblesScreenshotTest {
             val tag = if (night) "night" else "day"
             shoot("8a-collectibles-$tag", night) { CollectiblesScreen(journey) }
             shoot("8b-collectible-detail-$tag", night) { CollectibleDetail(sarah, 12, onBack = {}, modifier = androidx.compose.ui.Modifier) }
+        }
+    }
+
+    @Test fun tutorBoardsInDayAndNight() {
+        val journey = JourneyProgress(
+            listOf(FloorProgress.Won, FloorProgress.Won) + List(Roster.FLOORS - 2) { FloorProgress.Locked },
+            emptyMap(),
+        )
+        val entries = tutorBoardEntries(journey, "sarah")
+        for (night in listOf(false, true)) {
+            val tag = if (night) "night" else "day"
+            shoot("8a-collectibles-boards-$tag", night, h = 1580) { TutorBoardsContent(entries, onUse = {}, onBack = {}) }
+            shoot("8a-collectibles-boards-small-$tag", night, w = 360, h = 640) { TutorBoardsContent(entries, onUse = {}, onBack = {}) }
+            shoot("8a-collectibles-boards-font13-$tag", night, w = 360, h = 640, fontScale = 1.3f) { TutorBoardsContent(entries, onUse = {}, onBack = {}) }
+            shoot("8a-entry-$tag", night) { CollectiblesScreen(journey, boardPreference = app.chesstier.journey.BoardPreference(app.chesstier.data.InMemoryKeyValueStore())) }
         }
     }
 }
