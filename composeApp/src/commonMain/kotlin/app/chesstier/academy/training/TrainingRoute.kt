@@ -129,7 +129,7 @@ private fun TrainingContent(
     )
     val actions = TrainingActions(
         onBack = onBack, onStart = { act(flow::start) }, onTryAgain = { act(flow::tryAgain) }, onSeeMove = { act(flow::askForHelp) },
-        onHint = { act(flow::showHint) }, onHelp = { act(flow::askForHelp) }, onCardUnderstood = { act(flow::cardUnderstood) },
+        onHint = { act(flow::showHint) }, onHelp = { act(flow::askForHelp) },
         onContinue = onBack, onTrainAgain = onTrainAgain,
     )
     TrainingScreen(view, ctx, ctx.white, interaction.takeIf { flow.stage != TrainingStage.INTRO && flow.stage != TrainingStage.DONE }, actions)

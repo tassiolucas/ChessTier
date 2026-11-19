@@ -21,6 +21,7 @@ private fun opp(san: String) = PackMove(san)
 /** White student: e4 (s) e5 (o) Nf3 (s) Nc6 (o) Bc4 (s). */
 private val MAIN = listOf(stu("e4"), opp("e5"), stu("Nf3"), opp("Nc6"), stu("Bc4"))
 private val MAIN_UCI = listOf("e2e4", "g1f3", "f1c4")
+private const val STARTING_PLACEMENT = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"
 private fun mv(uci: String) = Move.fromUci(uci)!!
 
 private fun pack(
@@ -101,17 +102,29 @@ class TrainingSessionTest {
         assertEquals(TrainingStage.HARDEST, s.stage); assertEquals(listOf("e4"), s.hardSans)
     }
 
-    @Test fun mistakeInTheHardestSendsThePositionToTheEndOfTheQueue() {
+    @Test fun mistakeInTheHardestKeepsThePositionUntilTheLineMoveIsPlayed() {
         val s = session().toAlone()
         s.askForHelp(); s.play(mv("e2e4")); s.askForHelp(); s.play(mv("g1f3")); s.play(mv("f1c4"))
         assertEquals(TrainingStage.HARDEST, s.stage); assertEquals(listOf("e4", "Nf3"), s.hardSans)
         assertEquals("e2" to "e4", s.lineMove?.let { it.from to it.to })
         assertIs<TrainingAnswer.Wrong>(s.play(mv("d2d4")))
-        assertEquals("g1" to "f3", s.lineMove?.let { it.from to it.to }) // Nf3 now first; e4 went last
-        assertEquals(TrainingStage.HARDEST, s.stage)
-        s.play(mv("g1f3"))
-        assertEquals("e2" to "e4", s.lineMove?.let { it.from to it.to })
+        assertEquals("e2" to "e4", s.lineMove?.let { it.from to it.to }) // same position: nothing moved on
+        assertIs<TrainingAnswer.Wrong>(s.play(mv("d2d4")))
+        assertEquals(TrainingProgress(0, 2), s.progress)
+        s.play(mv("e2e4"))
+        assertEquals("g1" to "f3", s.lineMove?.let { it.from to it.to })
         assertEquals(TrainingProgress(1, 2), s.progress)
+        s.play(mv("g1f3"))
+        assertEquals(TrainingStage.REPEAT, s.stage)
+    }
+
+    @Test fun helpInTheHardestRevealsButWaitsForTheStudent() {
+        val s = session().toAlone()
+        s.askForHelp(); s.play(mv("e2e4")); s.play(mv("g1f3")); s.play(mv("f1c4"))
+        assertEquals(TrainingStage.HARDEST, s.stage)
+        assertNotNull(s.askForHelp())
+        assertEquals(TrainingStage.HARDEST, s.stage); assertEquals(TrainingProgress(0, 1), s.progress)
+        assertNotNull(s.hintArrow)
         s.play(mv("e2e4"))
         assertEquals(TrainingStage.REPEAT, s.stage)
     }
@@ -138,26 +151,41 @@ class TrainingSessionTest {
         assertTrue(s.claimCompletion()); assertTrue(!s.claimCompletion())
     }
 
-    @Test fun wrongCardComesBackSoonWithTheDifferenceAndTheBack() {
+    @Test fun wrongCardGoesToComingBackButStillWaitsForTheLineMove() {
         val s = session().toPile()
         val w = assertIs<TrainingAnswer.Wrong>(s.play(mv("d2d4")))
         assertEquals("e4", w.difference.expectedSan)
-        assertEquals(PileSlot.IN_PILE, s.currentSlot)
+        assertEquals(PileSlot.COMING_BACK, s.currentSlot)
         assertEquals(mapOf(PileSlot.IN_PILE to 2, PileSlot.COMING_BACK to 1, PileSlot.IN_HEAD to 0), s.pileCounts)
         assertEquals(1, s.unaidedErrors)
-        s.answerCard(); s.answerCard() // 2 fresh cards, then the wrong one is back
+        // the card did not move on by itself, and the wrong move again does not advance either
+        assertEquals(mv("e2e4"), s.lineMove)
+        assertIs<TrainingAnswer.Wrong>(s.play(mv("d2d4")))
+        assertEquals(mv("e2e4"), s.lineMove); assertEquals(1, s.unaidedErrors)
+        assertEquals(STARTING_PLACEMENT, s.fen.substringBefore(' '))
+        // only the line's move advances; the card is not "Na cabeça": it is back soon
+        assertIs<TrainingAnswer.Right>(s.play(mv("e2e4")))
+        assertEquals(mapOf(PileSlot.IN_PILE to 2, PileSlot.COMING_BACK to 1, PileSlot.IN_HEAD to 0), s.pileCounts)
+        s.answerCard(); s.answerCard() // 2 fresh cards, then the missed one is back
         assertEquals(PileSlot.COMING_BACK, s.currentSlot)
         s.answerCard()
         assertEquals(TrainingStage.DONE, s.stage)
     }
 
-    @Test fun askingForHelpOnACardRevealsMoveAndWhyAndSendsItBack() {
+    @Test fun askingForHelpOnACardRevealsMoveAndWhyAndWaitsForTheStudent() {
         val s = session().toPile()
         val back = assertNotNull(s.askForHelp())
         assertEquals("e4", back.san); assertEquals("Porque e4 ajuda o plano da linha.", back.why)
         assertEquals("Plano de e4.", back.plan); assertEquals(listOf("centro"), back.tags); assertEquals("Ele responde com calma.", back.reply)
         assertEquals(1, s.pileCounts[PileSlot.COMING_BACK])
         assertEquals(1, s.unaidedErrors)
+        assertEquals(TrainingStage.PILE, s.stage); assertEquals(mv("e2e4"), s.lineMove)
+        assertEquals(STARTING_PLACEMENT, s.fen.substringBefore(' ')) // nothing was played for the student
+        s.askForHelp(); assertEquals(1, s.unaidedErrors)
+        assertIs<TrainingAnswer.Wrong>(s.play(mv("a2a3")))
+        assertEquals(mv("e2e4"), s.lineMove)
+        assertIs<TrainingAnswer.Right>(s.play(mv("e2e4")))
+        assertEquals(0, s.pileCounts[PileSlot.IN_HEAD])
     }
 
     @Test fun cardsAcceptAnyAnswerOfLinesSharingThePosition() {
