@@ -28,7 +28,15 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: AVD cache in the runner volume
-        run: echo "ANDROID_AVD_HOME=$RUNNER_TOOL_CACHE/avd" >> "$GITHUB_ENV"
+        run: |
+          # The runner's root disk can be full while _work has room: keep the AVD and temp files in _work.
+          mkdir -p "$RUNNER_TOOL_CACHE/android-home" "$RUNNER_TOOL_CACHE/tmp"
+          {
+            echo "ANDROID_USER_HOME=$RUNNER_TOOL_CACHE/android-home"
+            echo "ANDROID_EMULATOR_HOME=$RUNNER_TOOL_CACHE/android-home"
+            echo "ANDROID_AVD_HOME=$RUNNER_TOOL_CACHE/avd"
+            echo "TMPDIR=$RUNNER_TOOL_CACHE/tmp"
+          } >> "$GITHUB_ENV"
       - name: Helper tests
         run: cd scripts/emulator && python3 -m unittest test_uidump
       - uses: ./.github/actions/setup-ci
