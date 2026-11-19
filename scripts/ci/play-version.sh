@@ -5,6 +5,6 @@
 set -euo pipefail
 run="${1:?run number required}"; sha="${2:?sha required}"; tag="${3:-}"
 [[ "$run" =~ ^[0-9]+$ ]] || { echo "run number must be numeric: $run" >&2; exit 1; }
-base=1000
+base=1100  # 1000 e 1001 foram envios manuais à Play
 echo "ANDROID_VERSION_CODE=$((base + run))"
 if [[ -n "$tag" ]]; then echo "ANDROID_VERSION_NAME=${tag#v}"; else echo "ANDROID_VERSION_NAME=0.1.0-${sha:0:7}"; fi
