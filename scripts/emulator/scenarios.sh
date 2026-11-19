@@ -220,6 +220,30 @@ reply_after_move() {
   done; return 1
 }
 
+# Bird training (#491): plays the whole session of the pack by tapping the board, following bird-plan.txt
+# (a test keeps that file equal to the shipped pack). Runs: guided, alone, repeat; then the five cards of the pile,
+# the first one after "Pedir ajuda" (it comes back after two others), then "Continuar" on the end screen.
+bird_run() { # the three moves of the line
+  local m; for m in $(grep '^run ' "$HERE/bird-plan.txt" | cut -d' ' -f2-); do
+    move "${m:0:2}" "${m:2:2}" || return 1; sleep 1
+  done
+}
+bird_card() { # bird_card <uci> [help]: waits for a card, optionally turns it over, plays its move
+  wait_text "Carta do monte" 20 || return 1
+  [ "${2:-}" = help ] && { wait_tap "Pedir ajuda" 10 || return 1; sleep 1; }
+  move "${1:0:2}" "${1:2:2}"; sleep 1
+}
+bird_pile() {
+  local plan i=0 uci; plan=$(grep '^card ' "$HERE/bird-plan.txt" | cut -d' ' -f2)
+  for uci in $plan; do
+    i=$((i + 1))
+    if [ "$i" = 1 ]; then bird_card "$uci" help || return 1; else bird_card "$uci" || return 1; fi
+  done
+  # the first card came back after two others
+  bird_card "$(echo "$plan" | head -1)"
+}
+app_alive() { sleep 3; adb shell pidof chesstier.app >/dev/null || { echo "app process is gone"; return 1; }; ! grep -q "FATAL EXCEPTION" <(adb logcat -d -v brief -b crash 2>/dev/null); }
+
 # Screenrecord is capped at 180 s per file: record in segments until stopped.
 ( i=0; while [ ! -e "$OUT/.stop" ]; do
     adb shell screenrecord --time-limit 170 "/sdcard/seg$i.mp4"; i=$((i + 1)); done ) &
@@ -277,12 +301,23 @@ body_academy() {
   step academy-exercise 1 wait_text "Puzzle 1 de" 240 # cold start: the pool of 12 lesson packs is parsed on the first open (GC churn), over 90 s on the runner
   step academy-move 1 academy_move_by_hint
 }
+body_bird() {
+  step bird-intro 1 scroll_tap "Começar" 60 "Novo treino"
+  step bird-guided 1 bird_run
+  step bird-alone 1 bird_run
+  step bird-repeat 1 bird_run
+  step bird-pile 1 bird_pile
+  step bird-done 1 wait_text "Agora é sua" 20
+  step bird-continue 1 wait_tap "Continuar" 10
+  step bird-alive 1 app_alive
+}
 
 adb install -r -g "$APK" >/dev/null || { echo "install failed"; FAILED=1; }
 scenario open-app 1 launcher body_open_app
 scenario lessons 1 lessons/1 body_lessons
 scenario free-play 1 free-play body_free_play
 scenario academy 1 academy/fork body_academy
+scenario bird-training 1 academy-opening-train:bird body_bird
 
 touch "$OUT/.stop"; adb shell pkill -2 screenrecord 2>/dev/null; sleep 3
 kill "$LOG" 2>/dev/null; wait "$REC" 2>/dev/null
