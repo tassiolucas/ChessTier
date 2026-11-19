@@ -267,6 +267,24 @@ body_lessons() {
   step presentation 1 wait_tap "Começar as aulas" 60
   step lesson-exercise 1 wait_text "Posição 1 de" 30
 }
+# First open of the tutor video with a cleared cache (#476): the screen must not stay black. Samples every 2 s for
+# 20 s; every sample is kept as a screenshot and the fraction of near-black pixels goes to the log.
+video_not_black() {
+  local i d best=1
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    adb exec-out screencap > "$OUT/raw.bin"; d=$(UI dark "$OUT/raw.bin")
+    adb exec-out screencap -p > "$OUT/shots/video-first-open-$i.png"
+    echo "t=$((i * 2))s dark=$d"
+    dump; UI texts "$OUT/ui.xml" | tr '\n' '|'; echo
+    python3 -I -c "import sys; sys.exit(not float(sys.argv[1]) < 0.9)" "$d" && best=0
+    sleep 2
+  done
+  [ "$best" = 0 ] || { echo "screen stayed black for 20 s"; return 1; }
+}
+body_video_first_open() {
+  step video-first-frame 1 video_not_black
+  step video-loading-or-playing 1 skip_video 120
+}
 body_free_play() {
   step free-start 1 wait_tap "Começar a partida" 20
   step free-intro 0 wait_tap "Começar" 10 # first-game dialog ("Primeira partida")
@@ -281,6 +299,7 @@ body_academy() {
 adb install -r -g "$APK" >/dev/null || { echo "install failed"; FAILED=1; }
 scenario open-app 1 launcher body_open_app
 scenario lessons 1 lessons/1 body_lessons
+scenario video-first-open 1 lessons/1 body_video_first_open
 scenario free-play 1 free-play body_free_play
 scenario academy 1 academy/fork body_academy
 

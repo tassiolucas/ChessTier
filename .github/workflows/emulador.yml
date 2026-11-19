@@ -36,15 +36,15 @@ jobs:
         run: |
           mkdir -p "$ANDROID_AVD_HOME"
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64"
+          sdkmanager "emulator" "platform-tools" "system-images;android-36;google_apis;x86_64"
       - name: Scenarios on the emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: 36
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          avd-name: chesstier-api34
+          avd-name: chesstier-api36
           force-avd-creation: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot-save -noaudio -no-boot-anim
           disable-animations: true

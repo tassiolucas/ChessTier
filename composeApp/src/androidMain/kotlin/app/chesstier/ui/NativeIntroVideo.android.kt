@@ -1,6 +1,8 @@
 package app.chesstier.ui
 
 import android.net.Uri
+import android.os.SystemClock
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -27,6 +29,7 @@ import java.io.File
 /** Compose resources are packed as APK assets under this folder (see the composeResources/files source set). */
 private const val BUNDLED_ASSET = "asset:///composeResources/app.chesstier.resources/files/sarah_intro.mp4"
 
+private const val TAG = "IntroVideo"
 private const val PROGRESS_POLL_MS = 250L
 
 internal fun IntroVideoSource.toUri(): Uri = when (this) {
@@ -46,6 +49,7 @@ actual fun NativeIntroVideo(
     modifier: Modifier,
 ) {
     val context = LocalContext.current
+    val opened = remember { SystemClock.elapsedRealtime() }
     val player = remember { ExoPlayer.Builder(context).build() }
     val finished by rememberUpdatedState(onFinished)
     val unavailable by rememberUpdatedState(onUnavailable)
@@ -56,10 +60,18 @@ actual fun NativeIntroVideo(
     DisposableEffect(player, lifecycle) {
         val listener = object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {
+                Log.i(TAG, "state=$state at ${SystemClock.elapsedRealtime() - opened}ms source=$source")
                 if (state == Player.STATE_ENDED) finished()
             }
 
-            override fun onPlayerError(error: PlaybackException) = unavailable()
+            override fun onRenderedFirstFrame() {
+                Log.i(TAG, "first frame at ${SystemClock.elapsedRealtime() - opened}ms")
+            }
+
+            override fun onPlayerError(error: PlaybackException) {
+                Log.e(TAG, "player error ${error.errorCodeName}", error)
+                unavailable()
+            }
         }
         // Leaving the app pauses the film; coming back resumes it unless the player had paused it.
         val observer = LifecycleEventObserver { _, event ->
