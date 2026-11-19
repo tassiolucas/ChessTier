@@ -56,6 +56,8 @@ import app.chesstier.training.session.TrainingView
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.LocalReduceMotion
+import app.chesstier.ui.rememberCelebration
+import app.chesstier.celebration.CelebrationKind
 import app.chesstier.ui.bad
 import app.chesstier.ui.good
 import org.jetbrains.compose.resources.stringResource
@@ -448,30 +450,33 @@ private val CHECK_SIZE = 36.dp
 
 @Composable
 private fun DoneScreen(v: TrainingView.Done, ctx: TrainingContext, a: TrainingActions) {
+    val kind = CelebrationKind.TRAINING
+    val frame = rememberCelebration(kind, cardCount = 3)
+    fun Modifier.entering(card: Int) = graphicsLayer { alpha = frame.cards[card]; translationY = (1f - frame.cards[card]) * 24.dp.toPx() }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        DiamondConfetti(Modifier.padding(top = 12.dp))
+        DiamondConfetti(Modifier.padding(top = 12.dp), frame.confetti, kind.intensity)
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Overline(stringResource(ctx.kind.doneOverline(), ctx.title), color = ChessTier.colors.support)
-            Text(stringResource(Res.string.academy_training_done_title), style = ChessTier.type.characterName.copy(color = ChessTier.colors.ink, fontSize = 42.sp, lineHeight = 46.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
+            Text(stringResource(Res.string.academy_training_done_title), modifier = Modifier.graphicsLayer { scaleX = frame.titleScale; scaleY = frame.titleScale }, style = ChessTier.type.characterName.copy(color = ChessTier.colors.ink, fontSize = 42.sp, lineHeight = 46.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
             BodyText(stringResource(ctx.kind.doneSub(), v.moves), size = 15, color = ChessTier.colors.support)
         }
-        HardCard(Modifier.fillMaxWidth(), shadow = 4.dp) {
+        HardCard(Modifier.fillMaxWidth().entering(0), shadow = 4.dp) {
             BodyText(stringResource(if (v.errors == 0) Res.string.academy_training_done_note else Res.string.academy_training_done_note_errors), size = 16)
         }
         val before = ctx.eloBefore
         val after = ctx.eloAfter
         if (before != null && after != null && after > before) {
             val bar = EloBar.of(before, after)
-            HardCard(Modifier.fillMaxWidth()) {
+            HardCard(Modifier.fillMaxWidth().entering(1)) {
                 Overline(stringResource(Res.string.academy_training_elo_gained))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("+${after - before}", style = ChessTier.type.characterName.copy(color = ChessTier.colors.good, fontSize = 52.sp, lineHeight = 56.sp))
+                    Text("+${frame.eloShown(before, after) - before}", style = ChessTier.type.characterName.copy(color = ChessTier.colors.good, fontSize = 52.sp, lineHeight = 56.sp))
                     Text(stringResource(Res.string.academy_training_elo_range, before, after), style = ChessTier.type.action.copy(color = ChessTier.colors.ink, fontSize = 15.sp))
                 }
-                EloProgressBar(bar.before, bar.gain)
+                EloProgressBar(bar.before, bar.gain * frame.bar)
             }
         }
-        HardCard(Modifier.fillMaxWidth(), shadow = 4.dp) {
+        HardCard(Modifier.fillMaxWidth().entering(2), shadow = 4.dp) {
             Overline(stringResource(Res.string.academy_training_next_review))
             val days = ctx.reviewDays ?: 1
             Text(

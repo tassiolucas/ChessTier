@@ -232,21 +232,28 @@ private fun PileNumber(count: Int, dot: Color) = Box(Modifier.fillMaxWidth().def
 private fun EmptySlot(modifier: Modifier, content: @Composable () -> Unit) =
     Box(modifier.padding(end = STACK_STEP, bottom = STACK_STEP).border(BORDER, ChessTier.colors.support).padding(16.dp)) { content() }
 
-/** Confetti of diamonds at the top of the end screen (fixed layout, no animation). */
+/**
+ * Confetti of diamonds at the top of the end screen. [progress] 0..1 is the fall (1 = settled, also the "reduce motion" picture);
+ * [intensity] 2 doubles the pieces and the area (exam day, #487).
+ */
 @Composable
-internal fun DiamondConfetti(modifier: Modifier = Modifier) {
+internal fun DiamondConfetti(modifier: Modifier = Modifier, progress: Float = 1f, intensity: Int = 1) {
     val c = ChessTier.colors
     val gold = Color(0xFFE8A838)
     val colors = listOf(c.accent, c.good, c.ink, gold)
-    Canvas(modifier.fillMaxWidth().height(72.dp)) {
-        CONFETTI.forEachIndexed { i, (x, y, s) ->
-            val color = colors[i % colors.size]
-            val side = s.dp.toPx()
-            val center = Offset(size.width * x, size.height * y)
-            rotate(45f, center) {
-                val topLeft = Offset(center.x - side / 2, center.y - side / 2)
-                if (i % 3 == 0) drawRect(color, topLeft, Size(side, side), style = Stroke(1.5.dp.toPx()))
-                else drawRect(color, topLeft, Size(side, side))
+    Canvas(modifier.fillMaxWidth().height((72 * intensity).dp)) {
+        val fall = (1f - progress) * size.height * 0.8f
+        repeat(intensity) { layer ->
+            CONFETTI.forEachIndexed { i, (x, y, s) ->
+                val color = colors[(i + layer) % colors.size]
+                val side = s.dp.toPx()
+                val fx = if (layer == 0) x else (x + 0.5f / CONFETTI.size * (i + 1)).mod(1f)
+                val center = Offset(size.width * fx, (size.height / intensity) * (y + layer) - fall * (1f + i % 3 * 0.2f))
+                rotate(45f + (1f - progress) * 180f, center) {
+                    val topLeft = Offset(center.x - side / 2, center.y - side / 2)
+                    if (i % 3 == 0) drawRect(color, topLeft, Size(side, side), style = Stroke(1.5.dp.toPx()), alpha = progress.coerceAtLeast(0.2f))
+                    else drawRect(color, topLeft, Size(side, side), alpha = progress.coerceAtLeast(0.2f))
+                }
             }
         }
     }
