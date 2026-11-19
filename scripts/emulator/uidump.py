@@ -105,6 +105,18 @@ def _raw_info(raw):
     return w, h, header
 
 
+def dark_fraction(raw, step=8, limit=24):
+    """Share (0..1) of sampled pixels of a raw `screencap` whose R, G and B are all below `limit`: 1.0 is a black screen."""
+    w, h, header = _raw_info(raw)
+    dark = total = 0
+    for y in range(0, h, step):
+        for x in range(0, w, step):
+            i = header + (y * w + x) * 4
+            total += 1
+            dark += raw[i] < limit and raw[i + 1] < limit and raw[i + 2] < limit
+    return dark / total
+
+
 def find_board_pixels(raw, tol=6, step=4, min_frac=0.6):
     """Bounding box (x0, y0, x1, y1) of the dark squares in a raw screencap, or None.
 
@@ -172,6 +184,9 @@ if __name__ == "__main__":
         sys.exit(0)
     if cmd == "thumb":
         open(sys.argv[3], "wb").write(thumbnail_png(open(sys.argv[2], "rb").read()))
+        sys.exit(0)
+    if cmd == "dark":
+        print("%.3f" % dark_fraction(open(sys.argv[2], "rb").read()))
         sys.exit(0)
     if cmd == "digest":
         print(region_digest(open(sys.argv[2], "rb").read(), tuple(int(v) for v in sys.argv[3:7])))

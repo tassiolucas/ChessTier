@@ -339,6 +339,7 @@ fun ChessTierApp(
                                 // Launched on the app scope so leaving the screen when the film ends does not cancel the download.
                                 LaunchedEffect(destination.tutorId) { scope.launch { facade.introVideoPath(destination.tutorId) } }
                                 val voiceMuted by facade.voiceMuted.collectAsState()
+                                val packProgress by facade.assets.progress.collectAsState()
                                 ImmersiveEffect(destination.immersive)
                                 IntroVideoPlayer(
                                     source = source,
@@ -346,6 +347,7 @@ fun ChessTierApp(
                                     onFinished = { scope.launch { facade.markIntroVideoSeen(destination.tutorId); next() } },
                                     // No player on this platform: go on without marking the video as seen.
                                     onUnavailable = next,
+                                    downloadProgress = packProgress,
                                 )
                             }
                             Destination.BadgeEarned -> {

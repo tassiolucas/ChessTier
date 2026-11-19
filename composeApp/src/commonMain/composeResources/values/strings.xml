@@ -112,6 +112,8 @@
     <string name="intro_video_play">Continuar o vídeo</string>
     <string name="intro_video_pause">Pausar o vídeo</string>
     <string name="intro_video_skip">Pular</string>
+    <string name="intro_video_loading">Preparando o vídeo…</string>
+    <string name="intro_video_error">Não foi possível abrir o vídeo agora.</string>
     <string name="intro_video_seek">Avançar ou retroceder o vídeo</string>
     <string name="intro_challenge">Desafiar %1$s</string>
     <string name="intro_greeting_sarah">Oi! Eu sou a Sarah. Aqui a gente começa devagar, igual gato chegando em casa nova. Primeiro: como cada peça anda.</string>

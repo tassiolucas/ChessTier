@@ -85,6 +85,13 @@ class UiDumpTest(unittest.TestCase):
     def test_find_board_pixels_without_board(self):
         self.assertIsNone(uidump.find_board_pixels(self._board_raw(False), step=2))
 
+    def test_dark_fraction_tells_a_black_screen(self):
+        import struct
+        black = struct.pack("<IIII", 16, 16, 1, 0) + b"\0\0\0\xff" * 256
+        light = struct.pack("<IIII", 16, 16, 1, 0) + b"\xf2\xee\xe4\xff" * 256
+        self.assertEqual(uidump.dark_fraction(black, step=2), 1.0)
+        self.assertEqual(uidump.dark_fraction(light, step=2), 0.0)
+
     def test_thumbnail_is_a_png(self):
         png = uidump.thumbnail_png(self._board_raw(), step=2)
         self.assertTrue(png.startswith(b"\x89PNG"))
