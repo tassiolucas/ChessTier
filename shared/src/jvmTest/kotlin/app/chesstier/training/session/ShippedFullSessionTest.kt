@@ -36,7 +36,6 @@ private fun walk(pack: TrainingPack, policy: Policy): Int {
     while (flow.stage != TrainingStage.DONE) {
         check(actions++ < 20_000) { "session does not end (${flow.stage})" }
         val fen = flow.fen
-        val line = assertNotNull(session.lineMove)
         val n = seen++
         val onCard = flow.stage == TrainingStage.PILE
         val misses = when (policy) {
@@ -54,9 +53,10 @@ private fun walk(pack: TrainingPack, policy: Policy): Int {
         // A student that misses at most twice per stage, so every stage can end.
         if (misses && flow.stage != TrainingStage.GUIDED && n % 2 == 0 && (missesByStage[flow.stage] ?: 0) < 2) {
             missesByStage.merge(flow.stage, 1, Int::plus)
-            if (mode == 0 || mode == 2) wrongMove(fen, line)?.let { assertIs<TrainingAnswer.Wrong>(flow.play(it.from, it.to, it.promotion), "$fen played $it line $line"); flow.view() }
+            if (mode == 0 || mode == 2) wrongMove(fen, assertNotNull(session.lineMove))?.let { assertIs<TrainingAnswer.Wrong>(flow.play(it.from, it.to, it.promotion), "$fen played $it"); flow.view() }
             if (mode == 1 || mode == 2) { flow.askForHelp(); flow.view() }
         }
+        val line = assertNotNull(session.lineMove)
         assertIs<TrainingAnswer.Right>(flow.play(line.from, line.to, line.promotion))
         flow.view()
     }
