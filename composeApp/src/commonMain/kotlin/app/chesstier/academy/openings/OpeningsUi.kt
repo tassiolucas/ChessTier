@@ -22,6 +22,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.runtime.key
+import androidx.compose.runtime.LaunchedEffect
+import app.chesstier.ui.LocalReduceMotion
 import androidx.compose.ui.draw.rotate
 import app.chesstier.academy.TutorBands
 import app.chesstier.academy.LocalJourney
@@ -337,10 +339,16 @@ fun FichaContent(
     modifier: Modifier = Modifier,
     dueToday: Boolean = false,
     initialPly: Int = replay.sans.size,
+    /** True: the ficha opens on the initial position and plays the line by itself (see [FichaReplay]). */
+    autoplay: Boolean = false,
     /** False when the ficha has no training pack yet: the train button is hidden. */
     canTrain: Boolean = true,
 ) {
-    var ply by rememberSaveable(ficha.id) { mutableStateOf(initialPly.coerceIn(0, replay.sans.size)) }
+    val reduceMotion = LocalReduceMotion.current
+    var player by rememberSaveable(ficha.id, stateSaver = FichaReplaySaver) {
+        mutableStateOf(if (autoplay) FichaReplay.start(reduceMotion) else FichaReplay(initialPly.coerceIn(0, replay.sans.size), false, reduceMotion))
+    }
+    val ply = player.ply
     val c = ChessTier.colors
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
@@ -352,6 +360,7 @@ fun FichaContent(
     // A tap on a move of the line walks there ply by ply (the board slides each piece) after scrolling to the board;
     // a bare square that is not a move of the line flashes on the board instead.
     val onMove: (String) -> Unit = { token ->
+        player = player.touch()
         walk?.cancel()
         flash = null
         planArrow = null
@@ -360,7 +369,7 @@ fun FichaContent(
         walk = scope.launch {
             scroll.animateScrollTo(0)
             if (target != null) {
-                for (step in plyPath(ply, target)) { ply = step; delay(STEP_MS) }
+                for (step in plyPath(ply, target)) { player = player.seek(step, shown.sans.size); delay(STEP_MS) }
             } else if (focus is NotationFocus.Square) {
                 flash = focus.square
             } else if (focus is NotationFocus.Move) {
@@ -370,6 +379,7 @@ fun FichaContent(
     }
     // A tap on a variant travels along its line: from where it leaves the main line (or the current spot) to its end.
     val onVariant: (FichaLine?) -> Unit = { line ->
+        player = player.touch()
         walk?.cancel()
         flash = null
         planArrow = null
@@ -377,13 +387,17 @@ fun FichaContent(
         variant = if (line != null && view != null) line to view else null
         val target = view?.replay ?: replay
         val start = minOf(ply, view?.let { it.divergesAt - 1 } ?: ply).coerceAtMost(target.sans.size)
-        ply = start
+        player = player.seek(start, target.sans.size)
         walk = scope.launch {
             scroll.animateScrollTo(0)
-            for (step in plyPath(start, if (view != null) target.sans.size else replay.sans.size)) { ply = step; delay(STEP_MS) }
+            val end = if (view != null) target.sans.size else replay.sans.size
+            for (step in plyPath(start, end)) { player = player.seek(step, end); delay(STEP_MS) }
         }
     }
     val arrow = moveArrowAt(shown, ply)
+    LaunchedEffect(player.playing, player.ply) {
+        if (player.playing) { delay(FichaReplay.STEP_MS); player = player.tick(shown.sans.size) }
+    }
     Column(modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Caption("${ficha.eco} · ${sideText(ficha.side)} · ${levelsText(ficha)}".uppercase())
         Text(ficha.name, style = MaterialTheme.typography.headlineMedium)
@@ -395,9 +409,14 @@ fun FichaContent(
                 planArrow?.let { BoardArrow(it.first, it.second, ArrowStyle.IDEA) },
             ),
             flashSquares = flash?.let { setOf(it) }.orEmpty(),
-            modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+            modifier = Modifier.fillMaxWidth().aspectRatio(1f).clickable(interactionSource = null, indication = null) { player = player.touch() },
         )
-        MoveBar(shown.sans, ply, onPly = { planArrow = null; flash = null; ply = it })
+        MoveBar(shown.sans, ply, onPly = { planArrow = null; flash = null; walk?.cancel(); player = player.seek(it, shown.sans.size) })
+        if (autoplay) ReplayControls(
+            player,
+            onToggle = { walk?.cancel(); player = if (player.playing) player.pause() else player.resume(shown.sans.size) },
+            onRestart = { walk?.cancel(); planArrow = null; flash = null; player = player.restart() },
+        )
         variant?.let { (line, _) ->
             Text(stringResource(Res.string.academy_openings_variant_showing, line.name), style = MaterialTheme.typography.labelMedium.copy(color = c.accent))
         }
@@ -499,6 +518,25 @@ private fun LineList(title: String, lines: List<FichaLine>) = InkBox {
         NotationText(PortugueseNotation.fromSan(l.pgn), style = MaterialTheme.typography.bodySmall)
     }
 }
+
+/** Pause/continue and "from the start"; both are plain outline buttons. Under reduced motion there is nothing to pause. */
+@Composable
+private fun ReplayControls(player: FichaReplay, onToggle: () -> Unit, onRestart: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (!player.reduceMotion) {
+            DsButton(
+                stringResource(if (player.playing) Res.string.academy_openings_replay_pause else Res.string.academy_openings_replay_resume),
+                onClick = onToggle, primary = true, modifier = Modifier.weight(1f),
+            )
+        }
+        DsButton(stringResource(Res.string.academy_openings_replay_restart), onClick = onRestart, modifier = Modifier.weight(1f))
+    }
+}
+
+private val FichaReplaySaver = androidx.compose.runtime.saveable.listSaver<FichaReplay, Any>(
+    save = { listOf(it.ply, it.playing, it.reduceMotion) },
+    restore = { FichaReplay(it[0] as Int, it[1] as Boolean, it[2] as Boolean) },
+)
 
 /** "1. e4 e5 2. Cf3 Cc6" with the current move filled, and arrows to step. */
 @Composable
