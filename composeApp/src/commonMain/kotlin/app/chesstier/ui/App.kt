@@ -41,6 +41,7 @@ import app.chesstier.lessons.tutorCardEntry
 import kotlinx.coroutines.launch
 import app.chesstier.journey.board
 import app.chesstier.ui.lessons.LessonPuzzleScreen
+import app.chesstier.ui.lessons.firststeps.FirstStepsScreen
 import app.chesstier.ui.home.HomeHubScreen
 import app.chesstier.ui.lessons.LessonsContent
 import app.chesstier.ui.intro.IntroScreen
@@ -189,7 +190,16 @@ fun ChessTierApp(
                                     LaunchedEffect(Unit) { stack = stack.pop() }
                                 } else {
                                     // Puzzles wear the player's board, the ambient one (ProvidePlayerBoard).
-                                    LessonPuzzleScreen(facade, tutor, stop, onBack = goBack)
+                                    if (tutor == TutorLessons.SARAH && stop.number == 1) {
+                                        // Aula 1 is "Primeiros passos" (#477); the puzzles of the old lesson 1 are re-fitted later.
+                                        FirstStepsScreen(
+                                            facade, onBack = goBack,
+                                            onNextLesson = {
+                                                goBack()
+                                                TutorLessons.SARAH.lessons.getOrNull(1)?.let { enterStop(it, TutorLessons.SARAH) }
+                                            },
+                                        )
+                                    } else LessonPuzzleScreen(facade, tutor, stop, onBack = goBack)
                                 }
                             }
                             Destination.LessonReview -> app.chesstier.ui.lessons.LessonReviewScreen(facade, onBack = goBack)

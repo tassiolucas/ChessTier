@@ -1,0 +1,502 @@
+package app.chesstier.ui.lessons.firststeps
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.chesstier.TrainingFacade
+import app.chesstier.game.PlayerColor
+import app.chesstier.lessons.TutorLessons
+import app.chesstier.lessons.firststeps.CaptureOutcome
+import app.chesstier.lessons.firststeps.FirstPiece
+import app.chesstier.lessons.firststeps.FirstStepsFlow
+import app.chesstier.lessons.firststeps.FirstStepsStage
+import app.chesstier.lessons.firststeps.SetupGroup
+import app.chesstier.match.MatchPose
+import app.chesstier.resources.*
+import app.chesstier.ui.BoardInteraction
+import app.chesstier.ui.ChessBoardView
+import app.chesstier.ui.ChessTier
+import app.chesstier.ui.LocalChessStyle
+import app.chesstier.ui.flatShadow
+import app.chesstier.ui.hairline
+import app.chesstier.ui.kit.ButtonKind
+import app.chesstier.ui.kit.ChessButton
+import app.chesstier.ui.kit.DsButton
+import app.chesstier.ui.kit.SpeechBubble
+import app.chesstier.ui.lessons.SegmentBar
+import app.chesstier.ui.match.CoachRow
+import app.chesstier.ui.match.GameHeader
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+
+private const val STEPS = 10
+private const val TEST_POSITIONS = 3
+
+/** Aula 1 "Primeiros passos" (#477): holds the flow state; finishing (or passing the test) completes Sarah's stop 1. */
+@Composable
+fun FirstStepsScreen(facade: TrainingFacade, onBack: () -> Unit, onNextLesson: () -> Unit) {
+    var flow by remember { mutableStateOf(FirstStepsFlow()) }
+    val finished = flow.stage == FirstStepsStage.FINISH || flow.testPassed
+    LaunchedEffect(finished) { if (finished) facade.completeFirstSteps() }
+    FirstStepsContent(flow, { flow = it }, onBack, onNextLesson)
+}
+
+/** Stateless Aula 1: the same header, title, step bar, coach line and fixed footer of the lesson match. */
+@Composable
+fun FirstStepsContent(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit, onBack: () -> Unit, onNextLesson: () -> Unit) {
+    val plate = stringResource(if (flow.stage == FirstStepsStage.TEST) Res.string.fs_plate_test else Res.string.fs_plate)
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.statusBarsPadding()) { GameHeader(plate, onBack) }
+        when (flow.stage) {
+            FirstStepsStage.INTRO -> IntroStage(flow, onFlow)
+            FirstStepsStage.BOARD -> BoardStage(flow, onFlow)
+            FirstStepsStage.START_POSITION -> SetupStage(flow, onFlow)
+            FirstStepsStage.PIECE, FirstStepsStage.CHALLENGE -> PieceStage(flow, onFlow)
+            FirstStepsStage.VALUES -> ValuesStage(flow, onFlow)
+            FirstStepsStage.CAPTURE -> CaptureStage(flow, onFlow)
+            FirstStepsStage.FINISH -> FinishStage(passedTest = false, onBack, onNextLesson)
+            FirstStepsStage.TEST -> TestStage(flow, onFlow, onBack, onNextLesson)
+        }
+    }
+}
+
+// ---- frame -----------------------------------------------------------------------------------------------
+
+@Composable
+private fun Frame(footer: @Composable ColumnScope.() -> Unit, body: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            body()
+            Box(Modifier.height(8.dp))
+        }
+        Box(Modifier.fillMaxWidth().height(2.dp).background(ChessTier.colors.ink))
+        Column(Modifier.fillMaxWidth().background(ChessTier.colors.background).navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { footer() }
+    }
+}
+
+@Composable
+private fun Title(text: String) = Text(text, style = ChessTier.type.characterName.copy(fontSize = 28.sp), color = ChessTier.colors.ink)
+
+@Composable
+private fun Subtitle(text: String) = Text(text, style = ChessTier.type.speech, color = ChessTier.colors.support)
+
+@Composable
+private fun Steps(step: Int, label: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        SegmentBar(step, count = STEPS)
+        Text(label, style = ChessTier.type.plate, color = ChessTier.colors.support)
+    }
+}
+
+@Composable
+private fun Sarah(text: String) =
+    CoachRow(TutorLessons.SARAH.tutorName, MatchPose.Idle) { SpeechBubble(text, hasMore = false) }
+
+@Composable
+private fun Card(modifier: Modifier = Modifier, strong: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    val colors = ChessTier.colors
+    val shadow = if (strong) Modifier.flatShadow(colors.ink, 3.dp) else Modifier
+    Column(modifier.fillMaxWidth().then(shadow).background(colors.bubble).hairline(colors.ink, if (strong) 3.dp else 2.dp).padding(12.dp), content = content)
+}
+
+@Composable
+private fun SectionLabel(text: String) = Text(text, style = ChessTier.type.plate, color = ChessTier.colors.ink)
+
+@Composable
+private fun Board(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) {
+    val puzzleStage = flow.stage == FirstStepsStage.CAPTURE || flow.stage == FirstStepsStage.TEST
+    val interaction = if (puzzleStage) {
+        val puzzle = flow.puzzle
+        remember(flow) {
+            BoardInteraction(
+                canPick = { flow.outcome != CaptureOutcome.RIGHT && puzzle.canPick(it) },
+                targetsFrom = puzzle::legalTargets,
+                onMove = { from, to -> onFlow(flow.capture(from, to)) },
+            )
+        }
+    } else null
+    val tapSquare: ((String) -> Unit)? = when (flow.stage) {
+        FirstStepsStage.BOARD -> { sq -> onFlow(flow.nameSquare(sq)) }
+        FirstStepsStage.PIECE, FirstStepsStage.CHALLENGE -> { sq -> onFlow(flow.tapSquare(sq)) }
+        else -> null
+    }
+    ChessBoardView(
+        placement = flow.placement,
+        userColor = PlayerColor.WHITE,
+        orientation = null,
+        highlight = null,
+        modifier = Modifier.fillMaxWidth(),
+        interaction = interaction,
+        onSquareTap = tapSquare,
+        marks = firstStepsMarks(flow),
+    )
+}
+
+// ---- stages ----------------------------------------------------------------------------------------------
+
+@Composable
+private fun IntroStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) = Frame(
+    footer = {
+        DsButton(stringResource(Res.string.fs_start_from_zero), { onFlow(flow.start()) }, Modifier.fillMaxWidth(), primary = true)
+        DsButton(stringResource(Res.string.fs_already_play), { onFlow(flow.startTest()) }, Modifier.fillMaxWidth())
+    },
+) {
+    Title(stringResource(Res.string.fs_intro_title))
+    Sarah(stringResource(Res.string.fs_intro_speech))
+    Card(strong = true) {
+        SectionLabel(stringResource(Res.string.fs_intro_see))
+        listOf(Res.string.fs_intro_1, Res.string.fs_intro_2, Res.string.fs_intro_3, Res.string.fs_intro_4).forEachIndexed { i, item ->
+            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.size(24.dp).background(ChessTier.colors.ink), contentAlignment = Alignment.Center) {
+                    Text("${i + 1}", style = ChessTier.type.plate, color = ChessTier.colors.background)
+                }
+                Text(stringResource(item), style = ChessTier.type.speech, color = ChessTier.colors.ink)
+            }
+        }
+    }
+    Subtitle(stringResource(Res.string.fs_intro_time))
+    Text(stringResource(Res.string.fs_intro_skip_title), style = ChessTier.type.speech.copy(fontWeight = FontWeight.SemiBold), color = ChessTier.colors.ink)
+    Subtitle(stringResource(Res.string.fs_intro_skip_body))
+}
+
+@Composable
+private fun BoardStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) = Frame(
+    footer = { DsButton(stringResource(Res.string.fs_continue), { onFlow(flow.next()) }, Modifier.fillMaxWidth(), primary = true) },
+) {
+    Title(stringResource(Res.string.fs_board_title))
+    Steps(flow.step, stringResource(Res.string.fs_step, flow.step))
+    Sarah(stringResource(Res.string.fs_board_speech))
+    Board(flow, onFlow)
+    Text(stringResource(Res.string.fs_board_legend), style = ChessTier.type.plate, color = ChessTier.colors.support)
+    Card(strong = true) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(flow.boardSquare, style = ChessTier.type.characterName.copy(fontSize = 32.sp), color = ChessTier.colors.ink)
+            Text(
+                stringResource(Res.string.fs_board_card, flow.boardSquare[0].toString(), flow.boardSquare[1].toString()),
+                style = ChessTier.type.speech, color = ChessTier.colors.ink,
+            )
+        }
+    }
+}
+
+private val setupGroups: List<StringResource> = listOf(
+    Res.string.fs_setup_group_0, Res.string.fs_setup_group_1, Res.string.fs_setup_group_2, Res.string.fs_setup_group_3, Res.string.fs_setup_group_4,
+)
+private val setupPlace: List<StringResource> = listOf(
+    Res.string.fs_setup_place_0, Res.string.fs_setup_place_1, Res.string.fs_setup_place_2, Res.string.fs_setup_place_3, Res.string.fs_setup_place_4,
+)
+private val setupSpeech: List<StringResource> = listOf(
+    Res.string.fs_setup_speech_0, Res.string.fs_setup_speech_1, Res.string.fs_setup_speech_2,
+    Res.string.fs_setup_speech_3, Res.string.fs_setup_speech_4, Res.string.fs_setup_speech_5,
+)
+
+@Composable
+private fun SetupStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) = Frame(
+    footer = {
+        val label = setupPlace.getOrNull(flow.placed)?.let { stringResource(it) } ?: stringResource(Res.string.fs_setup_first_piece)
+        DsButton(label, { onFlow(flow.next()) }, Modifier.fillMaxWidth(), primary = true)
+    },
+) {
+    Title(stringResource(Res.string.fs_setup_title))
+    Steps(flow.step, stringResource(Res.string.fs_step, flow.step))
+    Sarah(stringResource(setupSpeech[flow.placed]))
+    Board(flow, onFlow)
+    Row(Modifier.fillMaxWidth()) {
+        SetupGroup.entries.forEachIndexed { i, _ ->
+            val current = i == flow.placed.coerceAtMost(SetupGroup.entries.lastIndex)
+            val bg = if (current) ChessTier.colors.ink else ChessTier.colors.bubble
+            Box(Modifier.weight(1f).background(bg).hairline(ChessTier.colors.ink).padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+                Text(stringResource(setupGroups[i]), style = ChessTier.type.plate, color = if (current) ChessTier.colors.background else ChessTier.colors.ink, maxLines = 1)
+            }
+        }
+    }
+    Subtitle(stringResource(Res.string.fs_setup_note))
+}
+
+private fun FirstPiece.nameRes(): StringResource = when (this) {
+    FirstPiece.ROOK -> Res.string.fs_piece_rook
+    FirstPiece.BISHOP -> Res.string.fs_piece_bishop
+    FirstPiece.QUEEN -> Res.string.fs_piece_queen
+    FirstPiece.KNIGHT -> Res.string.fs_piece_knight
+    FirstPiece.KING -> Res.string.fs_piece_king
+    FirstPiece.PAWN -> Res.string.fs_piece_pawn
+}
+
+private fun FirstPiece.aRes(): StringResource = when (this) {
+    FirstPiece.ROOK -> Res.string.fs_a_rook
+    FirstPiece.BISHOP -> Res.string.fs_a_bishop
+    FirstPiece.QUEEN -> Res.string.fs_a_queen
+    FirstPiece.KNIGHT -> Res.string.fs_a_knight
+    FirstPiece.KING -> Res.string.fs_a_king
+    FirstPiece.PAWN -> Res.string.fs_a_pawn
+}
+
+private fun FirstPiece.speechRes(): StringResource = when (this) {
+    FirstPiece.ROOK -> Res.string.fs_speech_rook
+    FirstPiece.BISHOP -> Res.string.fs_speech_bishop
+    FirstPiece.QUEEN -> Res.string.fs_speech_queen
+    FirstPiece.KNIGHT -> Res.string.fs_speech_knight
+    FirstPiece.KING -> Res.string.fs_speech_king
+    FirstPiece.PAWN -> Res.string.fs_speech_pawn
+}
+
+private fun FirstPiece.challengeTitleRes(): StringResource = when (this) {
+    FirstPiece.ROOK -> Res.string.fs_challenge_title_rook
+    FirstPiece.BISHOP -> Res.string.fs_challenge_title_bishop
+    FirstPiece.QUEEN -> Res.string.fs_challenge_title_queen
+    FirstPiece.KNIGHT -> Res.string.fs_challenge_title_knight
+    FirstPiece.KING -> Res.string.fs_challenge_title_king
+    FirstPiece.PAWN -> Res.string.fs_challenge_title_pawn
+}
+
+private fun FirstPiece.challengeSpeechRes(): StringResource = when (this) {
+    FirstPiece.ROOK -> Res.string.fs_challenge_speech_rook
+    FirstPiece.BISHOP -> Res.string.fs_challenge_speech_bishop
+    FirstPiece.QUEEN -> Res.string.fs_challenge_speech_queen
+    FirstPiece.KNIGHT -> Res.string.fs_challenge_speech_knight
+    FirstPiece.KING -> Res.string.fs_challenge_speech_king
+    FirstPiece.PAWN -> Res.string.fs_challenge_speech_pawn
+}
+
+/** A piece drawn with the player's chosen set (white). */
+@Composable
+private fun PieceIcon(piece: FirstPiece, size: androidx.compose.ui.unit.Dp) {
+    val set = LocalChessStyle.current.pieces
+    Canvas(Modifier.size(size)) { set.draw(this, piece.symbol, Rect(androidx.compose.ui.geometry.Offset.Zero, Size(this.size.width, this.size.height))) }
+}
+
+@Composable
+private fun PieceStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) {
+    val run = checkNotNull(flow.run)
+    val challenge = flow.stage == FirstStepsStage.CHALLENGE
+    Frame(
+        footer = {
+            if (!challenge) {
+                DsButton(stringResource(Res.string.fs_go_challenge), { onFlow(flow.next()) }, Modifier.fillMaxWidth(), primary = true)
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DsButton(stringResource(Res.string.fs_hint), { onFlow(flow.showChallengeHint()) }, Modifier.weight(1f))
+                    DsButton(stringResource(Res.string.fs_restart), { onFlow(flow.restartChallenge()) }, Modifier.weight(1f))
+                }
+                if (flow.canContinue) DsButton(stringResource(Res.string.fs_continue), { onFlow(flow.next()) }, Modifier.fillMaxWidth(), primary = true)
+                else ChessButton(stringResource(Res.string.fs_take_stars, run.total), ButtonKind.Locked, {}, Modifier.fillMaxWidth())
+            }
+        },
+    ) {
+        if (challenge) Title(stringResource(flow.piece.challengeTitleRes()))
+        else PieceRow(flow.piece)
+        Steps(flow.step, stringResource(if (challenge) Res.string.fs_step_challenge else Res.string.fs_step, flow.step))
+        if (!challenge) Text(
+            stringResource(Res.string.fs_piece_counter, stringResource(flow.piece.nameRes()).uppercase(), flow.pieceIndex + 1),
+            style = ChessTier.type.plate, color = ChessTier.colors.support,
+        )
+        val speech = when {
+            !challenge -> flow.piece.speechRes()
+            run.done -> Res.string.fs_challenge_done_speech
+            flow.challengeHint -> Res.string.fs_challenge_hint_speech
+            else -> flow.piece.challengeSpeechRes()
+        }
+        Sarah(stringResource(speech))
+        Board(flow, onFlow)
+        if (!challenge) Subtitle(stringResource(Res.string.fs_piece_instruction, run.total))
+        Text(
+            if (challenge) {
+                if (run.moves == 1) stringResource(Res.string.fs_stars_moves_one, run.collected, run.total)
+                else stringResource(Res.string.fs_stars_moves_many, run.collected, run.total, run.moves)
+            } else stringResource(Res.string.fs_stars_count, run.collected, run.total),
+            style = ChessTier.type.speech.copy(fontWeight = FontWeight.SemiBold), color = ChessTier.colors.ink,
+        )
+    }
+}
+
+@Composable
+private fun PieceRow(current: FirstPiece) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FirstPiece.entries.forEach { piece ->
+            val on = piece == current
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(
+                    Modifier.fillMaxWidth().background(ChessTier.colors.bubble).hairline(ChessTier.colors.ink, if (on) 3.dp else 1.dp).padding(vertical = 4.dp),
+                    contentAlignment = Alignment.Center,
+                ) { PieceIcon(piece, 36.dp) }
+                Text(stringResource(piece.nameRes()), style = ChessTier.type.plate.copy(fontSize = 10.sp), color = ChessTier.colors.ink, maxLines = 1)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ValuesStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) = Frame(
+    footer = { DsButton(stringResource(Res.string.fs_continue), { onFlow(flow.next()) }, Modifier.fillMaxWidth(), primary = true) },
+) {
+    Title(stringResource(Res.string.fs_values_title))
+    Steps(flow.step, stringResource(Res.string.fs_step, flow.step))
+    Sarah(stringResource(Res.string.fs_values_speech))
+    val order = listOf(FirstPiece.PAWN, FirstPiece.KNIGHT, FirstPiece.BISHOP, FirstPiece.ROOK, FirstPiece.QUEEN, FirstPiece.KING)
+    order.chunked(2).forEach { pair ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            pair.forEach { piece -> ValueCard(piece, piece in flow.compared, Modifier.weight(1f)) { onFlow(flow.compare(piece)) } }
+        }
+    }
+    CompareCard(flow.compared)
+}
+
+@Composable
+private fun ValueCard(piece: FirstPiece, picked: Boolean, modifier: Modifier, onTap: () -> Unit) {
+    val colors = ChessTier.colors
+    Row(
+        modifier.then(if (picked) Modifier.flatShadow(colors.ink, 3.dp) else Modifier).background(colors.bubble)
+            .hairline(colors.ink, if (picked) 3.dp else 1.dp).clickable(onClick = onTap).padding(10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        PieceIcon(piece, 36.dp)
+        Column {
+            Text(stringResource(piece.nameRes()), style = ChessTier.type.plate, color = colors.ink)
+            val points = piece.points
+            Text(points?.toString() ?: stringResource(Res.string.fs_value_king), style = ChessTier.type.characterName.copy(fontSize = 24.sp), color = colors.ink)
+            Text(
+                stringResource(if (points == null) Res.string.fs_value_king_unit else if (points == 1) Res.string.fs_value_point else Res.string.fs_value_points),
+                style = ChessTier.type.plate.copy(fontSize = 10.sp), color = colors.support,
+            )
+        }
+    }
+}
+
+@Composable
+private fun CompareCard(compared: List<FirstPiece>) {
+    Card(strong = true) {
+        SectionLabel(stringResource(Res.string.fs_compare_title))
+        if (compared.size < 2) {
+            Subtitle(stringResource(Res.string.fs_compare_none))
+            return@Card
+        }
+        val (high, low) = compared.sortedByDescending { it.points ?: Int.MAX_VALUE }
+        val sign = when { (high.points ?: Int.MAX_VALUE) == (low.points ?: Int.MAX_VALUE) -> "=" else -> ">" }
+        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+            PieceIcon(high, 32.dp)
+            Text("${high.points ?: "∞"}  $sign  ${low.points ?: "∞"}", style = ChessTier.type.characterName.copy(fontSize = 24.sp), color = ChessTier.colors.ink)
+            PieceIcon(low, 32.dp)
+        }
+        val text = when {
+            high == FirstPiece.KING -> stringResource(Res.string.fs_compare_king)
+            sign == "=" -> stringResource(Res.string.fs_compare_even)
+            else -> stringResource(Res.string.fs_compare_win, stringResource(high.aRes()), stringResource(low.aRes()), high.points!! - low.points!!)
+        }
+        Subtitle(text)
+    }
+}
+
+@Composable
+private fun CaptureStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) = Frame(
+    footer = {
+        when {
+            flow.canContinue -> DsButton(stringResource(Res.string.fs_continue), { onFlow(flow.next()) }, Modifier.fillMaxWidth(), primary = true)
+            flow.hintsLeft -> DsButton(stringResource(if (flow.hints == 0) Res.string.fs_hint else Res.string.fs_capture_other_hint), { onFlow(flow.hint()) }, Modifier.fillMaxWidth())
+            else -> ChessButton(stringResource(Res.string.fs_capture_no_hints), ButtonKind.Locked, {}, Modifier.fillMaxWidth())
+        }
+    },
+) {
+    Title(stringResource(Res.string.fs_capture_title))
+    Steps(flow.step, stringResource(Res.string.fs_step, flow.step))
+    Subtitle(stringResource(Res.string.fs_capture_subtitle))
+    val speech = when {
+        flow.outcome == CaptureOutcome.RIGHT -> Res.string.fs_capture_right
+        flow.outcome == CaptureOutcome.WRONG -> Res.string.fs_capture_wrong
+        flow.hints == 2 -> Res.string.fs_capture_speech_2
+        else -> Res.string.fs_capture_speech_0
+    }
+    Sarah(stringResource(speech))
+    Board(flow, onFlow)
+    if (flow.hints >= 1) Card(strong = true) {
+        SectionLabel(stringResource(if (flow.hints == 1) Res.string.fs_capture_hint_1 else Res.string.fs_capture_hint_2))
+        Text(
+            stringResource(if (flow.hints == 1) Res.string.fs_capture_hint_1_body else Res.string.fs_capture_hint_2_body),
+            style = ChessTier.type.speech, color = ChessTier.colors.ink,
+        )
+    }
+}
+
+@Composable
+private fun FinishStage(passedTest: Boolean, onBack: () -> Unit, onNextLesson: () -> Unit) = Frame(
+    footer = {
+        DsButton(stringResource(Res.string.fs_go_lesson_2), onNextLesson, Modifier.fillMaxWidth(), primary = true)
+        DsButton(stringResource(Res.string.fs_back_to_lessons), onBack, Modifier.fillMaxWidth())
+    },
+) {
+    Title(stringResource(if (passedTest) Res.string.fs_test_passed_title else Res.string.fs_done_title))
+    // Her profile photo, kept in the picture's own proportion (never stretched), on the Sarah floor colour.
+    Box(Modifier.fillMaxWidth().height(180.dp).background(sarahFloor()), contentAlignment = Alignment.Center) {
+        Image(painterResource(Res.drawable.sarah_profile), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+    }
+    Sarah(stringResource(if (passedTest) Res.string.fs_test_passed_speech else Res.string.fs_done_speech))
+    Card(strong = true) {
+        SectionLabel(stringResource(Res.string.fs_done_learned))
+        listOf(Res.string.fs_intro_1, Res.string.fs_done_pieces, Res.string.fs_intro_3, Res.string.fs_intro_4).forEach {
+            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.size(20.dp).background(ChessTier.colors.ink), contentAlignment = Alignment.Center) {
+                    Text("✓", style = ChessTier.type.plate, color = ChessTier.colors.background)
+                }
+                Text(stringResource(it), style = ChessTier.type.speech, color = ChessTier.colors.ink)
+            }
+        }
+    }
+    Subtitle(stringResource(Res.string.fs_done_next))
+}
+
+@Composable
+private fun sarahFloor(): Color = if (ChessTier.colors.background.red < 0.5f) Color(0xFF8A9E94) else Color(0xFFB6C4B3)
+
+@Composable
+private fun TestStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit, onBack: () -> Unit, onNextLesson: () -> Unit) {
+    if (flow.testPassed) return FinishStage(passedTest = true, onBack, onNextLesson)
+    if (flow.testFailed) return Frame(
+        footer = { DsButton(stringResource(Res.string.fs_start_from_zero), { onFlow(flow.restartFromBoard()) }, Modifier.fillMaxWidth(), primary = true) },
+    ) {
+        Title(stringResource(Res.string.fs_test_wrong_title))
+        Sarah(stringResource(Res.string.fs_test_wrong_speech))
+    }
+    Frame(footer = { DsButton(stringResource(Res.string.fs_back_to_lessons), onBack, Modifier.fillMaxWidth()) }) {
+        Title(stringResource(Res.string.fs_test_title, flow.testIndex + 1))
+        SegmentBar(flow.testIndex, count = TEST_POSITIONS)
+        Subtitle(stringResource(Res.string.fs_test_subtitle))
+        Board(flow, onFlow)
+        Card {
+            Text(stringResource(Res.string.fs_test_no_hints), style = ChessTier.type.speech.copy(fontWeight = FontWeight.SemiBold), color = ChessTier.colors.ink)
+            Subtitle(stringResource(Res.string.fs_test_rule))
+        }
+    }
+}

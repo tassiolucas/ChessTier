@@ -35,6 +35,9 @@ data class LessonProgress(val completed: Int = 0, val positionsSolved: Int = 0) 
         return if (solved >= kind.positions) LessonProgress(completed + 1) else copy(positionsSolved = solved)
     }
 
+    /** Aula 1 "Primeiros passos" done (or skipped by the test): stop 1 is complete. Null when stop 1 is no longer the current one. */
+    fun completeFirstSteps(): LessonProgress? = if (completed == 0) LessonProgress(1) else null
+
     /** Finishes the current game stop. Null if there is none (puzzle stops finish through [solvePosition]). */
     fun completeStop(trail: TutorLessons): LessonProgress? {
         val stop = currentStop(trail) ?: return null

@@ -98,7 +98,12 @@ fun MatchContent(
 }
 
 @Composable
-private fun MatchHeader(floor: Int, name: String, onBack: () -> Unit, onMenu: () -> Unit) {
+private fun MatchHeader(floor: Int, name: String, onBack: () -> Unit, onMenu: () -> Unit) =
+    GameHeader(stringResource(Res.string.match_plate, floor, name.uppercase()), onBack, onMenu)
+
+/** Top bar of the game screens: back arrow, centred plate and, when [onMenu] is given, the menu icon. */
+@Composable
+fun GameHeader(plate: String, onBack: () -> Unit, onMenu: (() -> Unit)? = null) {
     val colors = ChessTier.colors
     val back = stringResource(Res.string.match_back)
     val menu = stringResource(Res.string.match_menu)
@@ -109,13 +114,8 @@ private fun MatchHeader(floor: Int, name: String, onBack: () -> Unit, onMenu: ()
                 .clickable(role = Role.Button, onClick = onBack),
             contentAlignment = Alignment.Center,
         ) { LineIcon(LineIconKind.Back, colors.ink, size = 24.dp) }
-        Text(
-            stringResource(Res.string.match_plate, floor, name.uppercase()),
-            style = ChessTier.type.plate,
-            color = colors.ink,
-            textAlign = TextAlign.Center,
-        )
-        Box(
+        Text(plate, style = ChessTier.type.plate, color = colors.ink, textAlign = TextAlign.Center)
+        if (onMenu != null) Box(
             Modifier.align(Alignment.CenterEnd).defaultMinSize(48.dp, 48.dp)
                 .semantics { contentDescription = menu }
                 .clickable(role = Role.Button, onClick = onMenu),
@@ -126,15 +126,34 @@ private fun MatchHeader(floor: Int, name: String, onBack: () -> Unit, onMenu: ()
 
 @Composable
 private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermClick: ((String) -> Unit)?, onBubbleTap: () -> Unit, onNotationTap: ((String) -> Unit)?) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+    CoachRow(
+        name = state.opponentName,
+        pose = state.pose,
+        below = { if (state.showClocks) GameClock(state.opponentClockSeconds, state.opponentClockRunning) },
+    ) {
+        TypingSpeechBubble(bubblePages, tailSide = TailSide.Start, onTermClick = onTermClick, onFinishedTap = onBubbleTap, onMove = onNotationTap)
+    }
+}
+
+/**
+ * The coach line of the game screens: portrait (same art and size everywhere, never stretched), name, and her bubble.
+ * Shared by the match and the Aula 1 lesson so the portrait and the bubble look the same on every screen.
+ */
+@Composable
+fun CoachRow(
+    name: String,
+    pose: MatchPose,
+    modifier: Modifier = Modifier,
+    below: @Composable ColumnScope.() -> Unit = {},
+    bubble: @Composable () -> Unit,
+) {
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         Column(Modifier.width(PORTRAIT_WIDTH), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Portrait(state.opponentName, state.pose)
-            Text(state.opponentName, style = ChessTier.type.speech.copy(fontSize = 20.sp), color = ChessTier.colors.ink)
-            if (state.showClocks) GameClock(state.opponentClockSeconds, state.opponentClockRunning)
+            Portrait(name, pose)
+            Text(name, style = ChessTier.type.speech.copy(fontSize = 20.sp), color = ChessTier.colors.ink)
+            below()
         }
-        Box(Modifier.weight(1f).padding(start = 6.dp)) {
-            TypingSpeechBubble(bubblePages, tailSide = TailSide.Start, onTermClick = onTermClick, onFinishedTap = onBubbleTap, onMove = onNotationTap)
-        }
+        Box(Modifier.weight(1f).padding(start = 6.dp)) { bubble() }
     }
 }
 
