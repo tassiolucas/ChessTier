@@ -1,5 +1,6 @@
 package app.chesstier.ui
 
+import app.chesstier.ui.kit.DsButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,9 +31,9 @@ fun GlossaryCard(
         }
         Text(entry.definition, style = MaterialTheme.typography.bodyLarge)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            PaperButton("Fechar", onDismiss, Modifier.weight(1f))
+            DsButton("Fechar", onDismiss, Modifier.weight(1f))
             if (entry.lessonId.isNotEmpty()) {
-                PaperButton("Ver aula", { onOpenLesson(entry.lessonId) }, Modifier.weight(1f), primary = true)
+                DsButton("Ver aula", { onOpenLesson(entry.lessonId) }, Modifier.weight(1f), primary = true)
             }
         }
     }

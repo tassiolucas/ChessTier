@@ -34,7 +34,7 @@ import app.chesstier.lessons.Lesson
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
-import app.chesstier.ui.PaperButton
+import app.chesstier.ui.kit.DsButton
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -56,11 +56,11 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
     val total = (stop.kind as? LessonFormat.Puzzles)?.positions ?: 0
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            PaperButton(stringResource(Res.string.lesson_back), onBack)
+            DsButton(stringResource(Res.string.lesson_back), onBack)
         }
         Text(stop.name, style = MaterialTheme.typography.titleLarge.copy(color = ChessTier.colors.ink))
         if (finished) {
-            PaperButton(stringResource(Res.string.lesson_puzzle_finish), onBack, Modifier.fillMaxWidth(), primary = true)
+            DsButton(stringResource(Res.string.lesson_puzzle_finish), onBack, Modifier.fillMaxWidth(), primary = true)
             return@Column
         }
         if (unavailable) {
@@ -112,7 +112,7 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
         }
         Text(message, color = ChessTier.colors.ink)
         if (current.solved) {
-            PaperButton(
+            DsButton(
                 stringResource(Res.string.lesson_puzzle_next),
                 {
                     scope.launch {
@@ -125,7 +125,7 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
                 primary = true,
             )
         } else {
-            PaperButton(stringResource(Res.string.lesson_puzzle_hint), { if (opening.ready) scope.launch { facade.puzzleHintOnTable() } }, Modifier.fillMaxWidth())
+            DsButton(stringResource(Res.string.lesson_puzzle_hint), { if (opening.ready) scope.launch { facade.puzzleHintOnTable() } }, Modifier.fillMaxWidth())
         }
     }
 }

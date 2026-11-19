@@ -30,7 +30,7 @@ import app.chesstier.resources.*
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
-import app.chesstier.ui.PaperButton
+import app.chesstier.ui.kit.DsButton
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -45,7 +45,7 @@ fun LessonReviewScreen(facade: TrainingFacade, onBack: () -> Unit) {
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { scope.launch { facade.endPuzzle() } } }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        PaperButton(stringResource(Res.string.lesson_back), onBack)
+        DsButton(stringResource(Res.string.lesson_back), onBack)
         Text(stringResource(Res.string.review_title), style = MaterialTheme.typography.titleLarge.copy(color = ChessTier.colors.ink))
         if (unavailable) {
             Text(stringResource(Res.string.review_unavailable), color = ChessTier.colors.support)
@@ -88,13 +88,13 @@ fun LessonReviewScreen(facade: TrainingFacade, onBack: () -> Unit) {
         }
         Text(message, color = ChessTier.colors.ink)
         if (current.solved) {
-            PaperButton(
+            DsButton(
                 stringResource(Res.string.lesson_puzzle_next),
                 { scope.launch { facade.endPuzzle(); wrong = false; unavailable = !facade.startLessonReview() } },
                 Modifier.fillMaxWidth(), primary = true,
             )
         } else {
-            PaperButton(stringResource(Res.string.lesson_puzzle_hint), { if (opening.ready) facade.puzzleHint() }, Modifier.fillMaxWidth())
+            DsButton(stringResource(Res.string.lesson_puzzle_hint), { if (opening.ready) facade.puzzleHint() }, Modifier.fillMaxWidth())
         }
     }
 }

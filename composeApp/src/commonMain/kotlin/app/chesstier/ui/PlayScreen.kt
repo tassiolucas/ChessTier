@@ -1,5 +1,6 @@
 package app.chesstier.ui
 
+import app.chesstier.ui.kit.DsButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -287,12 +288,12 @@ fun PlayScreen(
                     style = MaterialTheme.typography.labelMedium.copy(color = ChessTier.colors.support),
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PaperButton(stringResource(Res.string.match_review_previous), { facade.reviewStep(-1) }, Modifier.weight(1f), enabled = rv.hasPrevious)
-                    PaperButton(stringResource(Res.string.match_review_next), { facade.reviewStep(1) }, Modifier.weight(1f), primary = true, enabled = rv.hasNext)
-                    PaperButton(stringResource(Res.string.match_review_close), { facade.closeReview() }, Modifier.weight(1f))
+                    DsButton(stringResource(Res.string.match_review_previous), { facade.reviewStep(-1) }, Modifier.weight(1f), enabled = rv.hasPrevious)
+                    DsButton(stringResource(Res.string.match_review_next), { facade.reviewStep(1) }, Modifier.weight(1f), primary = true, enabled = rv.hasNext)
+                    DsButton(stringResource(Res.string.match_review_close), { facade.closeReview() }, Modifier.weight(1f))
                 }
             } else if (!gameActive && teaching == null && lastReview?.moments?.isNotEmpty() == true) {
-                PaperButton(stringResource(Res.string.match_review_open, LocalCoach.current.withArticle), { facade.openReview() }, Modifier.fillMaxWidth())
+                DsButton(stringResource(Res.string.match_review_open, LocalCoach.current.withArticle), { facade.openReview() }, Modifier.fillMaxWidth())
             }
             swap?.let {
                 SwapBanner(
@@ -303,7 +304,7 @@ fun PlayScreen(
             if (swap == null) teaching?.let { moment ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for ((choice, label) in moment.options) {
-                        PaperButton(
+                        DsButton(
                             label,
                             { facade.resolveTeaching(choice) },
                             Modifier.weight(1f),
@@ -364,7 +365,7 @@ fun PlayScreen(
                 stringResource(Res.string.match_tier_up_body, tier.title),
                 style = MaterialTheme.typography.bodyLarge,
             )
-            PaperButton(stringResource(Res.string.match_continue), { facade.dismissTierUp() }, Modifier.fillMaxWidth(), primary = true)
+            DsButton(stringResource(Res.string.match_continue), { facade.dismissTierUp() }, Modifier.fillMaxWidth(), primary = true)
         }
     }
     if (menuOpen) {
@@ -392,7 +393,7 @@ fun PlayScreen(
     if (historyOpen) {
         PaperDialog(title = stringResource(Res.string.match_coach_history_title, LocalCoach.current.trainerOf), onDismiss = { historyOpen = false }) {
             CoachFeed(feed, Modifier.fillMaxWidth().height(320.dp), onTermClick = { historyOpen = false; glossaryTerm = it })
-            PaperButton(stringResource(Res.string.match_menu_close), { historyOpen = false }, Modifier.fillMaxWidth())
+            DsButton(stringResource(Res.string.match_menu_close), { historyOpen = false }, Modifier.fillMaxWidth())
         }
     }
     if (showIntro) {
@@ -406,7 +407,7 @@ fun PlayScreen(
                 style = MaterialTheme.typography.bodyLarge,
             )
             Text(stringResource(Res.string.match_intro_good_luck), style = MaterialTheme.typography.bodyLarge)
-            PaperButton(stringResource(Res.string.match_intro_start), onIntroDismissed, Modifier.fillMaxWidth(), primary = true)
+            DsButton(stringResource(Res.string.match_intro_start), onIntroDismissed, Modifier.fillMaxWidth(), primary = true)
         }
     }
 }
@@ -426,8 +427,8 @@ private fun GameOverBar(outcome: GameOutcome, onNewGame: (PlayerColor) -> Unit) 
 @Composable
 private fun NewGameButtons(onNewGame: (PlayerColor) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        PaperButton(stringResource(Res.string.match_new_white), { onNewGame(PlayerColor.WHITE) }, Modifier.weight(1f), primary = true)
-        PaperButton(stringResource(Res.string.match_new_black), { onNewGame(PlayerColor.BLACK) }, Modifier.weight(1f), primary = true)
+        DsButton(stringResource(Res.string.match_new_white), { onNewGame(PlayerColor.WHITE) }, Modifier.weight(1f), primary = true)
+        DsButton(stringResource(Res.string.match_new_black), { onNewGame(PlayerColor.BLACK) }, Modifier.weight(1f), primary = true)
     }
 }
 
