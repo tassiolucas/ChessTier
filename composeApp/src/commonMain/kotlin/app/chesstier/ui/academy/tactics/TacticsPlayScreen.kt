@@ -1,5 +1,8 @@
 package app.chesstier.ui.academy.tactics
 
+import app.chesstier.ui.SolvePhase
+import app.chesstier.ui.rememberSolvePhase
+import app.chesstier.resources.solve_bubble
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -133,6 +136,8 @@ private fun Session(facade: TrainingFacade, mode: String, positions: List<Lesson
     val white = game.fen().split(' ').getOrNull(1) != "b"
     Text(stringResource(Res.string.academy_tactics_play_progress, run.results.size + 1, positions.size), color = ChessTier.colors.support)
     var hint by remember(current) { mutableStateOf<PuzzleHint?>(null) }
+    var solvedTo by remember(current) { mutableStateOf<String?>(null) }
+    val phase = rememberSolvePhase(current.isSolved, current)
     val interaction = remember(current.fen(), current.isSolved, version) {
         BoardInteraction(
             canPick = { sq -> !current.isSolved && game.pieceAt(sq)?.let { it.isUpperCase() == white } == true },
@@ -141,7 +146,9 @@ private fun Session(facade: TrainingFacade, mode: String, positions: List<Lesson
                 val promo = game.promotionChoices(from, to).firstOrNull { it.lowercaseChar() == 'q' }
                 val move = app.chesstier.chess.Move.fromUci(from + to + (promo?.lowercaseChar() ?: ""))
                 if (move != null) {
-                    wrong = run.attempt(move) == PuzzleAttempt.Wrong
+                    val attempt = run.attempt(move)
+                    wrong = attempt == PuzzleAttempt.Wrong
+                    if ((attempt as? PuzzleAttempt.Correct)?.solved == true) solvedTo = to
                     hint = null
                     tick++
                 }
@@ -156,9 +163,11 @@ private fun Session(facade: TrainingFacade, mode: String, positions: List<Lesson
         hintArrow = (hint as? PuzzleHint.FullMove)?.let { it.move.from to it.move.to },
         interaction = interaction,
         modifier = Modifier.fillMaxWidth(),
+        solvedSquare = solvedTo.takeIf { current.isSolved },
     )
     val h = hint
     val message = when {
+        current.isSolved && phase == SolvePhase.CELEBRATING -> stringResource(Res.string.solve_bubble)
         current.isSolved -> stringResource(Res.string.academy_tactics_play_right)
         wrong -> stringResource(Res.string.academy_tactics_play_wrong)
         h is PuzzleHint.FromSquare -> stringResource(Res.string.academy_tactics_play_hint_piece, h.square)
@@ -166,9 +175,9 @@ private fun Session(facade: TrainingFacade, mode: String, positions: List<Lesson
         else -> stringResource(Res.string.academy_tactics_play_prompt)
     }
     Text(message, color = ChessTier.colors.ink)
-    if (current.isSolved) {
+    if (phase == SolvePhase.READY) {
         DsButton(stringResource(Res.string.academy_tactics_play_next), { run.advance(); wrong = false; persist(); tick++ }, Modifier.fillMaxWidth(), primary = true)
-    } else {
+    } else if (!current.isSolved) {
         DsButton(stringResource(Res.string.academy_tactics_play_hint), { hint = run.hint(); wrong = false }, Modifier.fillMaxWidth())
         DsButton(stringResource(Res.string.academy_tactics_play_give_up), { run.giveUp(); wrong = false; persist(); tick++ }, Modifier.fillMaxWidth())
     }

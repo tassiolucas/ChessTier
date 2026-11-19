@@ -584,6 +584,7 @@
     <string name="lesson_puzzle_counter">Posição %1$d de %2$d</string>
     <string name="lesson_puzzle_prompt">Sua vez. Ache o melhor lance.</string>
     <string name="lesson_puzzle_wrong">Esse não. Tente outro lance.</string>
+    <string name="solve_bubble">✓ Isso!</string>
     <string name="lesson_puzzle_right">Isso! Posição resolvida.</string>
     <string name="lesson_puzzle_hint">Dica</string>
     <string name="review_title">Treino livre</string>
