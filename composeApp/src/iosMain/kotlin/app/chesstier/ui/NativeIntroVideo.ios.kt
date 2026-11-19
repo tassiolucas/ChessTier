@@ -57,6 +57,7 @@ actual fun NativeIntroVideo(
     paused: Boolean,
     seek: SeekRequest?,
     onProgress: (positionMs: Long, durationMs: Long) -> Unit,
+    onFirstFrame: () -> Unit,
     onFinished: () -> Unit,
     onUnavailable: () -> Unit,
     modifier: Modifier,
@@ -64,6 +65,7 @@ actual fun NativeIntroVideo(
     val url = remember(source) { source.toUrl() }
     val finished = rememberUpdatedState(onFinished)
     val unavailable = rememberUpdatedState(onUnavailable)
+    val firstFrame = rememberUpdatedState(onFirstFrame)
     val progress = rememberUpdatedState(onProgress)
     if (url == null) {
         LaunchedEffect(Unit) { unavailable.value() }
@@ -88,6 +90,7 @@ actual fun NativeIntroVideo(
         while (true) {
             val duration = player.currentItem?.duration?.let { CMTimeGetSeconds(it) }?.takeIf { it.isFinite() } ?: 0.0 // NaN until loaded
             val position = CMTimeGetSeconds(player.currentTime()).takeIf { it.isFinite() } ?: 0.0
+            if (position > 0.0) firstFrame.value()
             progress.value((position * MS_PER_SECOND).toLong(), (duration * MS_PER_SECOND).toLong())
             delay(PROGRESS_POLL_MS)
         }

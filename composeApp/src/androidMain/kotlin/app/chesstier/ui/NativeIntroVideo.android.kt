@@ -44,6 +44,7 @@ actual fun NativeIntroVideo(
     paused: Boolean,
     seek: SeekRequest?,
     onProgress: (positionMs: Long, durationMs: Long) -> Unit,
+    onFirstFrame: () -> Unit,
     onFinished: () -> Unit,
     onUnavailable: () -> Unit,
     modifier: Modifier,
@@ -51,6 +52,7 @@ actual fun NativeIntroVideo(
     val context = LocalContext.current
     val opened = remember { SystemClock.elapsedRealtime() }
     val player = remember { ExoPlayer.Builder(context).build() }
+    val firstFrame by rememberUpdatedState(onFirstFrame)
     val finished by rememberUpdatedState(onFinished)
     val unavailable by rememberUpdatedState(onUnavailable)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -66,6 +68,7 @@ actual fun NativeIntroVideo(
 
             override fun onRenderedFirstFrame() {
                 Log.i(TAG, "first frame at ${SystemClock.elapsedRealtime() - opened}ms")
+                firstFrame()
             }
 
             override fun onPlayerError(error: PlaybackException) {
@@ -106,6 +109,7 @@ actual fun NativeIntroVideo(
     AndroidView(
         factory = { PlayerView(it).apply {
             useController = false
+            setShutterBackgroundColor(android.graphics.Color.TRANSPARENT) // the loading state shows through, not a black shutter
             resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM // fill the screen, crop the edges: no black bands
             this.player = player
         } },
