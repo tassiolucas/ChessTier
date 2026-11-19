@@ -12,8 +12,25 @@ APK de debug → AVD API 34 x86_64 google_apis (`-no-window`, cache em `$RUNNER_
 O script navega por `uiautomator dump` (textos do Compose) e cobre: boas-vindas → tabuleiro → Início; Aulas → Sarah (vídeo → apresentação → Aula 1 → resolver); Jogo livre (começar, lance, resposta do adversário); Academia (ficha, lance).
 Passos obrigatórios (abrir app, Início, as três abas) reprovam a rodada; os demais ficam registrados como `FALHOU` no resumo sem derrubar o job.
 
-## Artefatos
-`logcat.txt`, `shots/NN-<passo>.png`, `video/seg*.mp4` (segmentos de 170 s) e `summary.md` com o tempo por passo. Ficam em `$CI_ARTIFACTS_DIR/emulador-<run>/` no runner e, se houver cota, no artefato `emulador-<run>`. O tempo total aparece também no resumo do job.
+## Artefatos e pasta do servidor (#507)
+Os runners `kvm` (runner-4 e runner-6) montam a pasta do servidor em `/qa` (sem a montagem o passo "Publish" falha com mensagem clara). Cada rodada grava em:
+- PR: `/qa/pr-<n>/<run_id>/` (só a última rodada do PR fica);
+- main/dispatch: `/qa/main/<AAAA-MM-DD>-<run_id>/` (ficam as 5 últimas).
+
+Conteúdo: `index.html` (cenários, passos ✓/✗, prints, vídeos), `resumo.txt` (passo, ✓/✗, esperado, texto lido), `contact-<cenário>.png` (uma folha por cenário, ≤1600 px), `shots/<cenário>/NN-<passo>.png`, `video/<cenário>-<i>.mp4` (720x1600, 4 Mbps, partes de até 170 s), `logcat.txt`, `summary.md`.
+O artefato do GitHub leva só texto e folhas de contato (sem vídeos, para não gastar cota).
+
+**Regra para o QA (economia de tokens):** ler `resumo.txt`, abrir no máximo a folha de contato dos cenários afetados e os prints dos passos que falharam. Nunca abrir vídeos nem todos os prints. Os vídeos são para o Tássio e para promo. Citar no veredito o caminho da pasta.
+
+Cenários novos: `menus` (Início → cada aba), `lesson1` (Aula 1 inteira), `academy-flow` (Academia → ficha → Treinar → monte → fim), `free-resume` (partida → voltar → retomar), `collectibles-boards`, `settings`. Os passos `lesson-end`, `pile` e `done` são opcionais até a primeira rodada confirmar o caminho; os textos esperados vêm de `strings.xml` e não foram vistos num emulador ao escrever (sem KVM no devbox), ajustar na primeira rodada.
+Só a variante debug (os cenários usam o deep link `chesstier-debug://`); a variante release fica para outra issue.
+
+## Limpeza
+- `emulador-limpeza.yml`: ao fechar/mesclar o PR, num runner `kvm`, apaga `/qa/pr-<n>`.
+- `qa_store.py publish` mantém só as 5 últimas em `/qa/main`.
+
+## Promo
+Depois do envio ao play-internal, o job `promo` copia os vídeos da última rodada da main para `/qa/../Vídeos promo/<versionName>/` (`/Vídeos promo` ao lado de `/qa`). Se essa pasta não estiver montada no runner, grava em `/qa/promo/<versionName>/` (nunca apagada pelas limpezas). `QA_ROOT` e `QA_PROMO_DIR` mudam os caminhos (testes).
 
 ## Tempo por rodada
 A medir na primeira rodada (a tabela sai em `summary.md` e no resumo do job). Estimativa: build ~5 min (cache Gradle) + boot do emulador ~2 min (1º AVD ~+5 min) + cenários ~3 min ≈ 10–15 min, todos no runner próprio (0 min de Actions hospedado).

@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Drives the debug APK on a running emulator through the main journeys via
 # uiautomator dumps (Compose exposes texts there). Writes logcat, one screenshot
-# per step, screenrecord segments and summary.md (time per step) to $OUT.
+# per step (shots/<scenario>/NN-<step>.png), one screenrecord video per scenario (video/<scenario>-<i>.mp4,
+# 720x1600) and summary.md (time per step) to $OUT. steps.tsv feeds qa_report.py (resumo.txt, contact sheets, index.html).
 # Usage: scenarios.sh <apk> <out-dir>
 set -u
 APK=${1:?apk}; OUT=${2:?out dir}
 HERE=$(cd "$(dirname "$0")" && pwd)
-mkdir -p "$OUT/shots" "$OUT/video"
+mkdir -p "$OUT/shots" "$OUT/video"; : > "$OUT/steps.tsv"
 UI() { python3 -I "$HERE/uidump.py" "$@"; }
-FAILED=0; N=0; SCEN_OK=1; SCEN_ROWS=''
+FAILED=0; N=0; SCEN=setup; EXPECT_NOW=; SCEN_OK=1; SCEN_ROWS=''
 SUMMARY="$OUT/summary.md"
 printf '| # | Passo | Resultado | Segundos |\n|---|---|---|---|\n' > "$SUMMARY"
 T0=$(date +%s)
@@ -25,7 +26,7 @@ dump() {
     else break; fi
   done
 }
-shot() { adb exec-out screencap -p > "$OUT/shots/$(printf '%02d' "$N")-$1.png"; }
+shot() { mkdir -p "$OUT/shots/$SCEN"; adb exec-out screencap -p > "$OUT/shots/$SCEN/$(printf '%02d' "$N")-$1.png"; }
 # Failed steps: print the screenshot as base64 in the job log (decode: grep "^IMG:<name>:" | cut -d: -f3- | base64 -d).
 log_shot() {
   adb exec-out screencap > "$OUT/raw.bin" && UI thumb "$OUT/raw.bin" "$OUT/small.png" || return 0
@@ -63,6 +64,7 @@ wait_tap() {
 }
 # wait_text <label> [timeout]: succeeds only when the label is on screen (no tap).
 wait_text() {
+  EXPECT_NOW=$1
   local end=$(( $(date +%s) + ${2:-20} ))
   while [ "$(date +%s)" -lt "$end" ]; do
     dump
@@ -70,6 +72,16 @@ wait_text() {
     sleep 1
   done
   echo "text not on screen: $1"; return 1
+}
+# tap_expect <label> <expected> [timeout]: taps the label (the lowest match: tab bar) and requires the expected text.
+tap_expect() {
+  local end=$(( $(date +%s) + ${3:-20} )) xy
+  while [ "$(date +%s)" -lt "$end" ]; do
+    dump
+    if xy=$(python3 -I "$HERE/uidump.py" low "$OUT/ui.xml" "$1"); then tap_confirmed $xy || CONFIRM=0 tap $xy; break; fi
+    sleep 1
+  done
+  wait_text "$2" "${3:-20}"
 }
 # Like wait_tap, but swipes up while the label is not fully on screen (lazy list, button below the fold:
 # the node can be in the tree with bounds outside the screen, where a tap does nothing).
@@ -125,10 +137,11 @@ env_confirm0() { CONFIRM=0 "$@"; }
 # step <name> <required 1|0> <command...>
 step() {
   local name=$1 req=$2; shift 2; N=$((N + 1))
-  local s=$(date +%s) res=OK
+  local s=$(date +%s) res=OK read=''; EXPECT_NOW=
   if [ "$SCEN_OK" = 0 ]; then
     # An earlier step of this scenario failed: the rest depends on it, so it is not run (other scenarios still are).
-    printf '| %d | %s | %s | %d |\n' "$N" "$name" "PULADO" 0 >> "$SUMMARY"; return 0
+    printf '| %d | %s | %s | %d |\n' "$N" "$name" "PULADO" 0 >> "$SUMMARY"
+    printf '%s\t%d\t%s\tPULADO\t\t\n' "$SCEN" "$N" "$name" >> "$OUT/steps.tsv"; return 0
   fi
   if ! "$@"; then
     res=FALHOU; [ "$req" = 1 ] && SCEN_OK=0
@@ -139,6 +152,8 @@ step() {
     echo "::endgroup::"
   fi
   sleep 1; shot "$name"
+  dump; read=$(UI texts "$OUT/ui.xml" 2>/dev/null | head -15 | tr '\n\t' '||' | cut -c1-300)
+  printf '%s\t%d\t%s\t%s\t%s\t%s\n' "$SCEN" "$N" "$name" "$res" "$EXPECT_NOW" "$read" >> "$OUT/steps.tsv"
   [ "$res" = FALHOU ] && log_shot "$name"
   printf '| %d | %s | %s | %d |\n' "$N" "$name" "$res" $(( $(date +%s) - s )) >> "$SUMMARY"
 }
@@ -220,10 +235,20 @@ reply_after_move() {
   done; return 1
 }
 
-# Screenrecord is capped at 180 s per file: record in segments until stopped.
-( i=0; while [ ! -e "$OUT/.stop" ]; do
-    adb shell screenrecord --time-limit 170 "/sdcard/seg$i.mp4"; i=$((i + 1)); done ) &
-REC=$!
+# One video per scenario. Screenrecord is capped at 180 s per file: record in segments until stopped.
+rec_start() {
+  rm -f "$OUT/.stop"
+  ( i=0; while [ ! -e "$OUT/.stop" ]; do
+      adb shell screenrecord --size 720x1600 --bit-rate 4M --time-limit 170 "/sdcard/$1-$i.mp4"; i=$((i + 1)); done ) &
+  REC=$!
+}
+rec_stop() {
+  touch "$OUT/.stop"; adb shell pkill -2 screenrecord 2>/dev/null; wait "$REC" 2>/dev/null; sleep 1
+  local f
+  for f in $(adb shell ls /sdcard/ | tr -d '\r' | grep "^$1-[0-9]*\.mp4$"); do
+    adb pull -q "/sdcard/$f" "$OUT/video/$f"; adb shell rm -f "/sdcard/$f"
+  done
+}
 adb logcat -c; adb logcat -v time > "$OUT/logcat.txt" &
 LOG=$!
 
@@ -241,7 +266,7 @@ scenario() {
   local name=$1 req=$2 start=$3 body=$4 s=$(date +%s) res=OK
   [ -z "${ONLY:-}" ] || [ "$ONLY" = "$name" ] || return 0
   echo "::group::scenario $name"
-  SCEN_OK=1
+  SCEN_OK=1; SCEN=$name; rec_start "$name"
   adb shell am force-stop chesstier.app; adb shell pm clear chesstier.app >/dev/null
   adb shell input keyevent KEYCODE_HOME; sleep 1
   if [ "$start" = launcher ]; then
@@ -252,6 +277,7 @@ scenario() {
   fi
   wait_tap "Got it" 3 || true
   "$body"
+  rec_stop "$name"
   [ "$SCEN_OK" = 1 ] || { res=FALHOU; [ "$req" = 1 ] && FAILED=1; }
   SCEN_ROWS="$SCEN_ROWS| $name | $([ "$req" = 1 ] && echo sim || echo não) | $res | $(( $(date +%s) - s )) |\n"
   echo "::endgroup::"; echo "scenario $name: $res"
@@ -274,7 +300,7 @@ video_not_black() {
   local i d best=1
   for i in 1 2 3 4 5 6 7 8 9 10; do
     adb exec-out screencap > "$OUT/raw.bin"; d=$(UI dark "$OUT/raw.bin")
-    adb exec-out screencap -p > "$OUT/shots/video-first-open-$i.png"
+    adb exec-out screencap -p > "$OUT/shots/$SCEN/probe-$i.png"
     echo "t=$((i * 2))s dark=$d"
     dump; UI texts "$OUT/ui.xml" | tr '\n' '|'; echo
     python3 -I -c "import sys; sys.exit(not float(sys.argv[1]) < 0.9)" "$d" && best=0
@@ -298,16 +324,83 @@ body_academy() {
   step academy-move 1 academy_move_by_hint
 }
 
+# Menus (#507): every step checks a text that only that screen has. Labels come from strings.xml.
+body_menus() {
+  step home 1 wait_text "Início" 30
+  step tab-aulas 1 tap_expect "Aulas" "Começar as aulas"
+  step tab-jogo-livre 1 tap_expect "Jogo livre" "Começar a partida"
+  step tab-academia 1 tap_expect "Academia" "ESTUDE COM O PORQUÊ"
+  step tab-colecionaveis 1 tap_expect "Colecionáveis" "SUAS CONQUISTAS"
+  step tab-inicio 1 tap_expect "Início" "Oi"
+}
+# Aula 1 (Primeiros passos): intro video, presentation, then the positions until the lesson is done.
+lesson_to_end() {
+  local i
+  for i in $(seq 1 30); do
+    dump
+    python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Lição concluída" >/dev/null && return 0
+    if xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Concluir lição"); then tap $xy
+    elif xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Próxima posição"); then tap $xy
+    else academy_move_by_hint >/dev/null 2>&1 || true; fi
+    sleep 2
+  done
+  echo "lesson did not finish"; return 1
+}
+body_lesson1() {
+  step video-skip 1 skip_video 240
+  step presentation 1 wait_text "Começar as aulas" 60
+  step lesson-start 1 tap_expect "Começar as aulas" "Posição 1 de" 60
+  step lesson-end 0 lesson_to_end
+}
+# Academia -> ficha -> Treinar -> pile -> end. Needs the first opening of the first family; the pile and
+# the end depend on playing the whole line, so they are optional steps until a first run confirms them.
+body_academy_flow() {
+  step academy-home 1 wait_text "ESTUDE COM O PORQUÊ" 60
+  step openings 1 tap_expect "Aberturas" "Aberturas" 30
+  step family 1 scroll_tap "Abrir família" 30
+  step ficha 1 wait_text "POR QUE EXISTE" 30
+  step train 1 tap_expect "Treinar a linha" "LIÇÃO GUIADA" 30
+  step pile 0 wait_text "FLASHCARDS" 240
+  step done 0 wait_text "Linha dominada" 240
+}
+back_once() { adb shell input keyevent KEYCODE_BACK; sleep 2; }
+# Resume: tap the button, then the board must be on screen again (it is a Canvas, found by color).
+resume_game() {
+  wait_tap "Retomar a partida" 20 || return 1
+  sleep 2; adb exec-out screencap > "$OUT/raw.bin"; EXPECT_NOW='(tabuleiro na tela)'; UI boardpx "$OUT/raw.bin" >/dev/null || { echo "no board after resume"; return 1; }
+}
+# Free play: start a game, move, go back, resume.
+body_free_resume() {
+  step free-start 1 wait_tap "Começar a partida" 20
+  step free-intro 0 wait_tap "Começar" 10
+  step free-move 1 move e2 e4
+  step free-back 1 back_once
+  step free-resume 1 wait_text "Retomar a partida" 20
+  step free-resumed 1 resume_game
+}
+body_collectibles_boards() {
+  step collectibles 1 tap_expect "Colecionáveis" "SUAS CONQUISTAS" 30
+  step boards 1 tap_expect "Tabuleiros dos tutores" "Tabuleiros" 20
+}
+body_settings() {
+  step home 1 wait_text "Início" 30
+  step settings 1 tap_expect "Menu" "Ajustes do jogo" 20
+}
+
 adb install -r -g "$APK" >/dev/null || { echo "install failed"; FAILED=1; }
 scenario video-first-open 1 lessons/1 body_video_first_open
 scenario open-app 1 launcher body_open_app
 scenario lessons 1 lessons/1 body_lessons
 scenario free-play 1 free-play body_free_play
 scenario academy 1 academy/fork body_academy
+scenario menus 1 home body_menus
+scenario lesson1 1 lessons/1 body_lesson1
+scenario academy-flow 1 academy body_academy_flow
+scenario free-resume 1 free-play body_free_resume
+scenario collectibles-boards 1 home body_collectibles_boards
+scenario settings 1 home body_settings
 
-touch "$OUT/.stop"; adb shell pkill -2 screenrecord 2>/dev/null; sleep 3
-kill "$LOG" 2>/dev/null; wait "$REC" 2>/dev/null
-for f in $(adb shell ls /sdcard/ | tr -d '\r' | grep '^seg.*mp4$'); do adb pull -q "/sdcard/$f" "$OUT/video/$f"; done
+kill "$LOG" 2>/dev/null
 { printf '\n| Cenário | Obrigatório | Resultado | Segundos |\n|---|---|---|---|\n'; printf "$SCEN_ROWS"
   printf '\nTotal dos cenários: %d s\n' $(( $(date +%s) - T0 )); } >> "$SUMMARY"
 cat "$SUMMARY"

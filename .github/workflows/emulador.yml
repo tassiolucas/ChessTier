@@ -1,7 +1,7 @@
 name: Emulador
 
 # Android emulator on the self-hosted runner with KVM (no GitHub-minutes cost).
-# Triggers: manual, PR label "emulador", nightly on main.
+# Output goes to the server folder /qa (see docs/EMULADOR.md). Triggers: manual, PR label "emulador", nightly on main.
 on:
   workflow_dispatch:
     inputs:
@@ -46,7 +46,7 @@ jobs:
             echo "TMPDIR=$RUNNER_TOOL_CACHE/tmp"
           } >> "$GITHUB_ENV"
       - name: Helper tests
-        run: cd scripts/emulator && python3 -m unittest test_uidump
+        run: cd scripts/emulator && python3 -m unittest test_uidump test_qa
       - uses: ./.github/actions/setup-ci
         with:
           google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
@@ -77,12 +77,19 @@ jobs:
         if: always()
         run: |
           { echo "## Emulador: tempo da rodada"; cat emulator-out/summary.md; } >> "$GITHUB_STEP_SUMMARY" || true
-      - name: Keep artifacts on the runner
-        if: always() && runner.environment == 'self-hosted'
-        continue-on-error: true
+      - name: QA report (resumo.txt, contact sheets, index.html)
+        if: always()
+        run: python3 -I scripts/emulator/qa_report.py emulator-out "Emulador QA, run $GITHUB_RUN_ID"
+      - name: Publish to the server QA folder (/qa)
+        if: always()
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          dest="$CI_ARTIFACTS_DIR/emulador-${GITHUB_RUN_ID}"
-          mkdir -p "$dest" && cp -r emulator-out/. "$dest/"
+          # Fails with a clear message when /qa is not mounted on this runner.
+          if [ -n "$PR_NUMBER" ]; then dest=$(python3 -I scripts/emulator/qa_store.py publish emulator-out pr "$PR_NUMBER" "$GITHUB_RUN_ID")
+          else dest=$(python3 -I scripts/emulator/qa_store.py publish emulator-out main "$(date -u +%F)" "$GITHUB_RUN_ID"); fi
+          echo "$dest"
+          echo "## QA visual: $dest (abrir resumo.txt e as folhas contact-*.png)" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload artifacts
         if: always()
         continue-on-error: true
@@ -92,6 +99,7 @@ jobs:
           path: |
             emulator-out/logcat.txt
             emulator-out/summary.md
-            emulator-out/shots/
-            emulator-out/video/
+            emulator-out/resumo.txt
+            emulator-out/index.html
+            emulator-out/contact-*.png
           retention-days: 7
