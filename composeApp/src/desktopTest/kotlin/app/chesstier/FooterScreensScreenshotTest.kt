@@ -31,14 +31,15 @@ import org.jetbrains.skia.EncodedImageFormat
 class FooterScreensScreenshotTest {
     private val out = File("build/screenshots").apply { mkdirs() }
     private val density = 2f
-    private val widthDp = 360
-    private val heightDp = 640
+    private var widthDp = 360
+    private var heightDp = 640
+    private var fontScale = 1.3f
     private val statusBar = 24
     private val gestureBar = 48
 
     private fun <T> withScene(night: Boolean, content: @Composable () -> Unit, block: (ImageComposeScene) -> T): T {
         val bars = WindowInsets(top = statusBar.dp, bottom = gestureBar.dp)
-        val scene = ImageComposeScene((widthDp * density).toInt(), (heightDp * density).toInt(), Density(density, fontScale = 1.3f)) {
+        val scene = ImageComposeScene((widthDp * density).toInt(), (heightDp * density).toInt(), Density(density, fontScale = fontScale)) {
             ChessTierTheme(night = night) {
                 PaperBackground { ScreenInsetsFrame(immersive = false, showsBottomBar = false, insets = bars) { content() } }
             }
@@ -65,10 +66,15 @@ class FooterScreensScreenshotTest {
     }
 
     /** Lowest y (dp) whose tap fires the footer button, or null when no visible point reaches it. */
-    private fun lowestTapThatConfirms(night: Boolean, name: String, content: (onConfirm: () -> Unit) -> @Composable () -> Unit): Int? {
+    private fun lowestTapThatConfirms(night: Boolean, name: String, scrollFirst: Boolean = false, content: (onConfirm: () -> Unit) -> @Composable () -> Unit): Int? {
         var confirmed = 0
         return withScene(night, content { confirmed++ }) { scene ->
             scene.render(0).close()
+            if (scrollFirst) {
+                // A user scrolls the text block to reach the button; without a scroll container this does nothing.
+                scene.sendPointerEvent(PointerEventType.Scroll, Offset(widthDp / 2 * density, (heightDp - gestureBar - 40) * density), scrollDelta = Offset(0f, 2000f))
+                scene.render(48_000_000L).close()
+            }
             scene.print(name)
             (heightDp - 1 downTo 0 step 4).firstOrNull { y ->
                 scene.tap(y)
@@ -114,6 +120,41 @@ class FooterScreensScreenshotTest {
         listOf(false, true).forEach { night ->
             val y = lowestTapThatConfirms(night, "intro-small-${if (night) "night" else "day"}") { onChallenge ->
                 { IntroFrame(sarah, IntroTimeline().stateAt(4000), false, onChallenge) }
+            }
+            assertInsideVisibleArea(y)
+        }
+    }
+
+    /** Smaller than any supported phone and a 1.6x font: the text block must scroll or the button is cut off. */
+    @Test
+    fun tutorPresentationButtonIsReachableOnATinyScreenWithHugeFont() {
+        widthDp = 320
+        heightDp = 560
+        fontScale = 1.6f
+        val sarah = checkNotNull(Roster.byId("sarah"))
+        listOf(false, true).forEach { night ->
+            val y = lowestTapThatConfirms(night, "intro-tiny-${if (night) "night" else "day"}", scrollFirst = true) { onChallenge ->
+                { IntroFrame(sarah, IntroTimeline().stateAt(4000), false, onChallenge) }
+            }
+            assertInsideVisibleArea(y)
+        }
+    }
+
+    /** The lesson match scrolls; none of its children depends on the viewport height, so Options is reachable. */
+    @Test
+    fun lessonMatchOptionsButtonIsReachableOnATinyScreenWithHugeFont() {
+        widthDp = 320
+        heightDp = 560
+        fontScale = 1.6f
+        val ui = app.chesstier.ui.lessons.LessonMatchUi(
+            name = "Sarah", elo = 125, kicker = "AULA 5 · PARTIDA PELO MEIO",
+            speech = "Parou no meu carrinho? Pegamos a partida no meio, você tá na frente, mas não relaxa.",
+            turn = "SUA VEZ · BRANCAS", placement = "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R",
+            theirClock = "10:00", yourClock = "10:00", footer = "AULA 5 DE 15",
+        )
+        listOf(false, true).forEach { night ->
+            val y = lowestTapThatConfirms(night, "lesson-match-tiny-${if (night) "night" else "day"}", scrollFirst = true) { onOptions ->
+                { app.chesstier.ui.lessons.LessonMatchScreen(ui, false, onOptions, {}, {}, {}, {}, {}) }
             }
             assertInsideVisibleArea(y)
         }

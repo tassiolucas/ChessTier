@@ -73,7 +73,7 @@ fun LessonMatchScreen(
                 modifier = Modifier.fillMaxWidth().aspectRatio(1f),
             )
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
+                Column(Modifier.weight(1f).padding(end = 8.dp)) {
                     Text(ui.turn, style = MaterialTheme.typography.labelLarge)
                     Text(stringResource(Res.string.lesson_match_no_moves), style = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support))
                 }

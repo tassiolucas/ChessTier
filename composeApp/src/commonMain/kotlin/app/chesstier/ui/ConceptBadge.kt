@@ -147,7 +147,8 @@ private fun BadgeContent(event: BadgeEvent, flip: Boolean, modifier: Modifier, h
             val width = constraints.maxWidth
             val height = constraints.maxHeight
             val cell = (width - gutterPx) / 8f
-            val stamp = measurables[0].measure(Constraints(maxWidth = (width - 2 * marginPx).toInt().coerceAtLeast(0)))
+            // The stamp is tilted, so its corners reach past its width: keep a second margin free for them (#475).
+            val stamp = measurables[0].measure(Constraints(maxWidth = (width - 4 * marginPx).toInt().coerceAtLeast(0)))
             val cx = gutterPx + (col + 0.5f) * cell
             val cy = (row + 0.5f) * cell
             val x = (cx - stamp.width / 2f).coerceIn(marginPx, (width - marginPx - stamp.width).coerceAtLeast(marginPx))

@@ -11,6 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -55,11 +59,14 @@ fun BottomBar(current: Destination.Tab, onSelect: (Destination.Tab) -> Unit, mod
                 ) {
                     Box(Modifier.fillMaxWidth().height(3.dp).background(if (active) colors.ink else colors.background))
                     LineIcon(item.icon, color, Modifier.padding(top = 8.dp), size = 24.dp)
+                    // Large system fonts would push "COLECIONÁVEIS" past its fifth of the bar: shrink until it fits (#475).
+                    var labelSize by remember { mutableStateOf(9f) }
                     Text(
                         stringResource(item.label).uppercase(),
-                        style = ChessTier.type.action.copy(color = color, fontSize = 9.sp, letterSpacing = 0.2.sp, textAlign = TextAlign.Center),
+                        style = ChessTier.type.action.copy(color = color, fontSize = labelSize.sp, letterSpacing = 0.2.sp, textAlign = TextAlign.Center),
                         maxLines = 1,
                         softWrap = false,
+                        onTextLayout = { if (it.didOverflowWidth && labelSize > 6f) labelSize -= 0.5f },
                         modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp),
                     )
                 }
