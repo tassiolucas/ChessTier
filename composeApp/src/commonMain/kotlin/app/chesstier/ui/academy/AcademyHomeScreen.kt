@@ -1,6 +1,7 @@
 package app.chesstier.ui.academy
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,6 +12,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import app.chesstier.academy.AcademyWelcomeUi
+import app.chesstier.resources.academy_home_help_cd
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -67,18 +74,43 @@ fun AcademyHomeScreen(
     state: AcademyHomeState,
     onOpenArea: (AcademyAreaId) -> Unit,
     onContinue: (AcademyResume) -> Unit,
+    welcome: AcademyWelcomeUi = AcademyWelcomeUi(),
+    onHelp: () -> Unit = {},
+    onWelcomeToggle: () -> Unit = {},
+    onWelcomeConfirm: () -> Unit = {},
 ) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(Res.string.academy_home_eyebrow), style = ChessTier.type.plate.copy(color = ChessTier.colors.support))
-            Text(stringResource(Res.string.academy_home_title), style = ChessTier.type.characterName.copy(color = ChessTier.colors.ink, fontSize = 38.sp, lineHeight = 42.sp))
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Row(verticalAlignment = Alignment.Top) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(stringResource(Res.string.academy_home_eyebrow), style = ChessTier.type.plate.copy(color = ChessTier.colors.support))
+                    Text(stringResource(Res.string.academy_home_title), style = ChessTier.type.characterName.copy(color = ChessTier.colors.ink, fontSize = 38.sp, lineHeight = 42.sp))
+                }
+                HelpButton(onHelp)
+            }
             Text(stringResource(Res.string.academy_home_subtitle), style = ChessTier.type.speech.copy(color = ChessTier.colors.support))
+            state.resume?.let { ContinueCard(it, onContinue) }
+            state.cards.forEach { AreaCard(it) { onOpenArea(it.id) } }
         }
-        state.resume?.let { ContinueCard(it, onContinue) }
-        state.cards.forEach { AreaCard(it) { onOpenArea(it.id) } }
+        AcademyWelcomeSheet(welcome, onWelcomeToggle, onWelcomeConfirm)
+    }
+}
+
+/** "?" that reopens the welcome sheet; 48dp touch target around a 30dp ring. */
+@Composable
+private fun HelpButton(onClick: () -> Unit) {
+    val ink = ChessTier.colors.ink
+    val cd = stringResource(Res.string.academy_home_help_cd)
+    Box(
+        Modifier.size(48.dp).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = cd },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.size(32.dp).border(2.dp, ink, CircleShape), contentAlignment = Alignment.Center) {
+            Text("?", style = ChessTier.type.action.copy(color = ink, fontSize = 18.sp))
+        }
     }
 }
 
