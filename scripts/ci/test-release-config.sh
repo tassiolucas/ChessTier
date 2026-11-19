@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../.."
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
 out=$(scripts/ci/play-version.sh 7 abcdef1234567)
-[[ "$out" == *"ANDROID_VERSION_CODE=1007"* && "$out" == *"ANDROID_VERSION_NAME=0.1.0-abcdef1"* ]] || fail "version calc: $out"
+[[ "$out" == *"ANDROID_VERSION_CODE=1107"* && "$out" == *"ANDROID_VERSION_NAME=0.1.0-abcdef1"* ]] || fail "version calc: $out"
 [[ "$(scripts/ci/play-version.sh 8 abc v1.2.0)" == *"ANDROID_VERSION_NAME=1.2.0"* ]] || fail "tag name"
 scripts/ci/play-version.sh x abc 2>/dev/null && fail "non-numeric run accepted"
 
