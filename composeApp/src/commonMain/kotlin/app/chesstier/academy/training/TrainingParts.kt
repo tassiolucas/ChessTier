@@ -50,6 +50,7 @@ import app.chesstier.training.session.TrainingArrowKind
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
+import app.chesstier.ui.reportBoardBounds
 import app.chesstier.ui.LocalReduceMotion
 import app.chesstier.ui.LineIcon
 import app.chesstier.ui.LineIconKind
@@ -184,7 +185,7 @@ internal fun TrainingBoard(
     fen: String, white: Boolean, arrows: List<TrainingArrow>, interaction: BoardInteraction?, modifier: Modifier = Modifier,
     lastMove: Pair<String, String>? = null, frame: Color = ChessTier.colors.ink,
 ) {
-    Box(modifier.border(BORDER, frame)) {
+    Box(modifier.border(BORDER, frame).reportBoardBounds()) {
         ChessBoardView(
             placement = fen.substringBefore(' '),
             userColor = if (white) PlayerColor.WHITE else PlayerColor.BLACK,
