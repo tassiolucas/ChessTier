@@ -7,6 +7,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -29,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.game.PlayerColor
@@ -63,6 +65,12 @@ private val PORTRAIT_HEIGHT = 124.dp
 private val PORTRAIT_WIDTH_COMPACT = 56.dp
 private val PORTRAIT_HEIGHT_COMPACT = 67.dp
 
+/** Below this available height (360×640 with the bottom bar, #494) the portrait shrinks so the whole board fits. */
+private val COMPACT_HEIGHT = 600.dp
+private const val COMPACT_SCALE = 0.72f
+/** Narrowest opponent column, so the clock stays on one line. */
+private val CLOCK_COLUMN_MIN = 96.dp
+
 /**
  * Fixed structure of the match for all 12 floors (redesign 2f/2g): plate, opponent portrait with name,
  * clock and speech bubble, the floor board, the player's line and the move bar. Only [board], the
@@ -89,19 +97,22 @@ fun MatchContent(
     plate: String? = null,
     board: @Composable () -> Unit,
 ) {
-    Column(modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier.fillMaxSize()) {
+    val scale = if (maxHeight < COMPACT_HEIGHT) COMPACT_SCALE else 1f
+    Column(Modifier.fillMaxSize()) {
         if (plate != null) GameHeader(plate, onBack, onMenu) else MatchHeader(state.floor, state.opponentName, onBack, onMenu)
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap)
+            OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap, scale)
             aboveBoard()
             board()
             PlayerRow(state, gameOver)
             if (state.showMoveBar) MoveBar(state.moves, cursor.shownPly, onNavigate)
             Spacer(Modifier.height(8.dp))
         }
+    }
     }
 }
 
@@ -133,10 +144,12 @@ fun GameHeader(plate: String, onBack: () -> Unit, onMenu: (() -> Unit)? = null) 
 }
 
 @Composable
-private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermClick: ((String) -> Unit)?, onBubbleTap: () -> Unit, onNotationTap: ((String) -> Unit)?) {
+private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermClick: ((String) -> Unit)?, onBubbleTap: () -> Unit, onNotationTap: ((String) -> Unit)?, scale: Float) {
     CoachRow(
         name = state.opponentName,
         pose = state.pose,
+        scale = scale,
+        minColumnWidth = CLOCK_COLUMN_MIN,
         below = { if (state.showClocks) GameClock(state.opponentClockSeconds, state.opponentClockRunning) },
     ) {
         TypingSpeechBubble(bubblePages, tailSide = TailSide.Start, onTermClick = onTermClick, onFinishedTap = onBubbleTap, onMove = onNotationTap)
@@ -155,13 +168,17 @@ fun CoachRow(
     below: @Composable ColumnScope.() -> Unit = {},
     /** Same art in the same proportion, smaller: for screens whose board must stay in the first view (#477). */
     compact: Boolean = false,
+    /** Shrinks the portrait on short screens so the whole board fits (#494). */
+    scale: Float = 1f,
+    /** Keeps the column wide enough for a clock on one line. */
+    minColumnWidth: Dp = 0.dp,
     bubble: @Composable () -> Unit,
 ) {
-    val width = if (compact) PORTRAIT_WIDTH_COMPACT else PORTRAIT_WIDTH
+    val width = maxOf((if (compact) PORTRAIT_WIDTH_COMPACT else PORTRAIT_WIDTH) * scale, minColumnWidth)
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         Column(Modifier.width(width), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 6.dp)) {
-            Portrait(name, pose, compact)
-            Text(name, style = ChessTier.type.speech.copy(fontSize = if (compact) 14.sp else 20.sp), color = ChessTier.colors.ink)
+            Portrait(name, pose, compact, scale)
+            Text(name, style = ChessTier.type.speech.copy(fontSize = if (compact) 14.sp else if (scale < 1f) 16.sp else 20.sp), color = ChessTier.colors.ink)
             below()
         }
         Box(Modifier.weight(1f).padding(start = 6.dp)) { bubble() }
@@ -170,9 +187,9 @@ fun CoachRow(
 
 /** Pose art when the opponent has it (issue #243); otherwise a dashed placeholder carries the name and the pose (#127). */
 @Composable
-private fun Portrait(name: String, pose: MatchPose, compact: Boolean = false) {
-    val width = if (compact) PORTRAIT_WIDTH_COMPACT else PORTRAIT_WIDTH
-    val height = if (compact) PORTRAIT_HEIGHT_COMPACT else PORTRAIT_HEIGHT
+private fun Portrait(name: String, pose: MatchPose, compact: Boolean = false, scale: Float = 1f) {
+    val width = (if (compact) PORTRAIT_WIDTH_COMPACT else PORTRAIT_WIDTH) * scale
+    val height = (if (compact) PORTRAIT_HEIGHT_COMPACT else PORTRAIT_HEIGHT) * scale
     val colors = ChessTier.colors
     if (name == FloorOneGuide.TUTOR_TASSIO.name) {
         // Tutor Tássio: photo comes later as an asset; until then the empty DS frame, with no label (#528).

@@ -83,13 +83,39 @@ enum class FreeLevel(val offset: Int) { EASIER(-100), SAME(0), HARDER(100) }
 /** Elo the free-match picker offers for [level]: the player's Elo plus the offset, kept inside what [kind] can play. */
 fun levelFreeElo(kind: EngineKind, playerElo: Int, level: FreeLevel): Int = (playerElo + level.offset).coerceIn(freeEloRange(kind))
 
-/** What the "Jogo livre" tab does when opened (#356). */
+/** What the "Jogo livre" tab shows (#356, #494): the match itself, or the setup of a new one. No intermediate screen. */
 enum class FreePlayEntry {
-    Setup, Resume;
+    Setup, Match;
 
     companion object {
-        fun of(gameActive: Boolean): FreePlayEntry = if (gameActive) Resume else Setup
+        /** The match shows while a game runs or the tab holds one (just started, or finished and still on display). */
+        fun of(gameActive: Boolean, matchOpen: Boolean): FreePlayEntry = if (gameActive || matchOpen) Match else Setup
     }
+}
+
+/** What the free-play tab does to the game clock when it appears or disappears (#494). */
+enum class FreePlayClock {
+    Pause, Resume, Keep;
+
+    companion object {
+        /** Leaving the tab pauses a running game; coming back resumes it straight away (the choice recorded in #494). */
+        fun on(wasShown: Boolean, shown: Boolean, gameActive: Boolean): FreePlayClock = when {
+            !gameActive || wasShown == shown -> Keep
+            shown -> Resume
+            else -> Pause
+        }
+    }
+}
+
+/** Whether the tab holds a match on display; [leave] drops a finished one so the next visit opens the setup. */
+data class FreePlayTab(val matchOpen: Boolean = false) {
+    fun start(): FreePlayTab = copy(matchOpen = true)
+
+    /** A game in progress stays; a finished or never-started one is released. */
+    fun leave(gameActive: Boolean): FreePlayTab = if (gameActive) this else copy(matchOpen = false)
+
+    /** A saved unfinished game opens the tab on the match (cold start). */
+    fun withSavedGame(saved: Boolean): FreePlayTab = if (saved) copy(matchOpen = true) else this
 }
 
 /** Colours offered in the free-match setup: the player picks one, no draw (#356). */
