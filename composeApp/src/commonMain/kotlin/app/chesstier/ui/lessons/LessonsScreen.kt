@@ -173,7 +173,7 @@ fun ExamRow(tutorName: String, eloMin: Int, eloMax: Int, unlocked: Boolean, onCh
 fun LessonsContent(trail: TutorLessons, progress: LessonProgress, onOpenStop: (Lesson) -> Unit, onBack: () -> Unit, onOpenBoss: () -> Unit = {}) {
     val colors = ChessTier.colors
     val play = stringResource(Res.string.lesson_play)
-    val next = progress.currentStop(trail)?.number?.takeIf { progress.completed > 0 }
+    val next = progress.nextToHighlight(trail)
     val scroll = rememberScrollState()
     var listTop by remember { mutableStateOf<Float?>(null) }
     var nextTop by remember { mutableStateOf<Float?>(null) }

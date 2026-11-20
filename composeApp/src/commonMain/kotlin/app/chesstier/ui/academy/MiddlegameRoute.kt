@@ -5,6 +5,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import app.chesstier.academy.middlegame.MiddlegameCatalog
@@ -52,20 +54,28 @@ fun MiddlegameRoute(itemId: String?, onBack: () -> Unit) {
         return
     }
     var completedId by remember { mutableStateOf<String?>(null) }
+    // Elo of the lesson just finished (first time only), like the puzzle lessons (#531).
+    var completedElo by remember { mutableStateOf<app.chesstier.journey.EloChange?>(null) }
+    val scope = rememberCoroutineScope()
     val completed = completedId?.let { id -> MiddlegameCatalog.lessons.firstOrNull { it.id == id } }
-    FullScreenFrame(onBack = { if (completed != null) { completedId = null; lessonId = null } else if (lesson != null) lessonId = null else onBack() }) {
+    FullScreenFrame(onBack = { if (completed != null) { completedId = null; completedElo = null; lessonId = null } else if (lesson != null) lessonId = null else onBack() }) {
         if (completed != null) {
             val texts = MiddlegameTexts.of(completed.id)
             app.chesstier.ui.lessons.LessonCompleteScreen(
                 lessonName = texts?.let { stringResource(it.title) }.orEmpty(),
-                elo = null,
+                elo = completedElo,
                 footer = null,
                 summary = texts?.let { stringResource(it.explanation) },
-                onContinue = { completedId = null; lessonId = null },
+                onContinue = { completedId = null; completedElo = null; lessonId = null },
             )
         } else if (lesson != null) {
             MiddlegameLessonScreen(
-                lesson, onFinished = { progress.markDone(lesson.id); refresh++; completedId = lesson.id },
+                lesson,
+                onFinished = {
+                    val first = !progress.isDone(lesson.id)
+                    progress.markDone(lesson.id); refresh++; completedElo = null; completedId = lesson.id
+                    if (first && env != null) scope.launch { completedElo = env.onLessonDone() }
+                },
                 onTrain = { training = true }.takeIf { canTrain },
             )
         } else {

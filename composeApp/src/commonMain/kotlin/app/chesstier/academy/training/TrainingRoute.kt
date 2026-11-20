@@ -66,7 +66,7 @@ class TrainingSubject(
 }
 
 /** Reviews and Elo of the themes, provided by App (null only in isolated previews, where the training is not offered). */
-class ThemeTrainingEnv(val reviews: ReviewBook, val onFinished: suspend () -> EloChange?)
+class ThemeTrainingEnv(val reviews: ReviewBook, val onFinished: suspend () -> EloChange?, val onLessonDone: suspend () -> EloChange? = { null })
 val LocalThemeTraining = staticCompositionLocalOf<ThemeTrainingEnv?> { null }
 
 /**

@@ -1323,6 +1323,12 @@ class TrainingFacade(
         return applyElo(celebrate = false) { app.chesstier.journey.EloRules.afterAcademy(it, _journey.value) }
     }
 
+    /** A lesson finished for the first time outside the puzzle trail (middlegame): the same +Elo as a won lesson, shown inline (#531). Null in Dev Mode or with the tank full. */
+    suspend fun awardLessonWin(): app.chesstier.journey.EloChange? {
+        if (_devMode.value) return null
+        return applyElo(celebrate = false) { app.chesstier.journey.EloRules.afterLesson(it, true, _journey.value) }
+    }
+
     fun dismissBadgeEarned() {
         _badgeEarned.value = null
     }
