@@ -21,6 +21,7 @@ import app.chesstier.ui.home.HomeHubContent
 import java.io.File
 import kotlin.random.Random
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
@@ -76,6 +77,23 @@ class HomeHubScreenshotTest {
             File(out, "lessons-5d-home-${if (night) "night" else "day"}.png").writeBytes(bytes)
         }
         assertFalse(File(out, "lessons-5d-home-day.png").readBytes().contentEquals(File(out, "lessons-5d-home-night.png").readBytes()))
+    }
+
+    @Test
+    fun floorOneCardShowsTutorTassioUntilExamDayThenSarah() {
+        val examDay = HomeUiState.from(
+            PlayerProfile(name = "Tássio", estimatedRating = 512), JourneyProgress(), null,
+            app.chesstier.lessons.LessonProgress(completed = app.chesstier.lessons.TutorLessons.STOPS),
+        )
+        assertEquals("Tássio", sarahLesson5.chapterSpeaker.name)
+        assertEquals("Sarah", examDay.chapterSpeaker.name)
+        for (night in listOf(false, true)) {
+            val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density)) {
+                ChessTierTheme(night = night) { PaperBackground { HomeHubContent(sarahLesson5, noActions) } }
+            }
+            val bytes = try { renderBytes(scene) } finally { scene.close() }
+            File(out, "tutor-tassio-home-${if (night) "night" else "day"}.png").writeBytes(bytes)
+        }
     }
 
     private fun shootContent(name: String, night: Boolean) {
