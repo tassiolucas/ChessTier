@@ -4,8 +4,8 @@ import app.chesstier.analysis.OpeningNames
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
 
-/** What the book knows a position as: ECO, name and the related ficha ([studyId]). */
-data class Recognition(val eco: String, val name: String, val studyId: String?)
+/** What the book knows a position as: ECO, name, the related ficha ([studyId]) and the kind of line that named it. */
+data class Recognition(val eco: String, val name: String, val studyId: String?, val kind: LineKind = LineKind.CATALOG)
 
 /** The book's answer: [fromStudiedLine] is true when it follows the line the player is studying. */
 data class BookReply(val move: Move, val fromStudiedLine: Boolean)
@@ -102,7 +102,7 @@ class OpeningBookTree private constructor(private val nodes: Map<String, Node>) 
             }
             val last = nodes.getValue(games.last().positionKey())
             val inherited = current?.recognition
-            val recognition = Recognition(line.eco, name, line.studyId ?: inherited?.studyId)
+            val recognition = Recognition(line.eco, name, line.studyId ?: inherited?.studyId, line.kind)
             if ((last.info?.rank ?: Int.MIN_VALUE) < line.kind.rank) last.info = Info(line.kind.rank, recognition)
         }
 
