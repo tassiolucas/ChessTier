@@ -45,5 +45,8 @@ object OpponentBoards {
         "igor" to board(PieceArtSet.IGOR, 0xFFFFF6E3, 0xFF0B5A30, 0xFF60778F, 0xFF0B1A12),
     )
 
+    /** True when the opponent has its own palette; the others still wear [GENERIC] and show as a silhouette (#495). */
+    fun hasOwnPalette(opponent: Opponent): Boolean = opponent.id in byOpponentId
+
     fun forOpponent(opponent: Opponent): OpponentBoard = byOpponentId[opponent.id] ?: GENERIC
 }

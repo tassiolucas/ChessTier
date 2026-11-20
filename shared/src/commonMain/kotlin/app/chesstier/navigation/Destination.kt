@@ -88,6 +88,9 @@ sealed interface Destination {
     /** Board picker (design 2k), reached from the match options. */
     data object BoardPicker : FullScreen { override val key = "board-picker" }
 
+    /** Colecionáveis > Tabuleiros dos tutores (#495): a real screen, so the system back returns to the grid. */
+    data object TutorBoards : FullScreen { override val key = "tutor-boards" }
+
     /** Opens one study area of the Academia ([areaId] is an `AcademyAreaId.key`); unknown or unfinished areas show "Em breve". */
     data class AcademyArea(val areaId: String, val itemId: String? = null) : FullScreen {
         init { require(areaId.isNotBlank() && itemId?.isNotBlank() != false) { "ids must not be blank" } }
@@ -195,6 +198,7 @@ sealed interface Destination {
             key == "badge-earned" -> BadgeEarned
             key == "tutor-lessons" || key == "trail" -> TutorLessons
             key == "board-picker" -> BoardPicker
+            key == "tutor-boards" -> TutorBoards
             key == "welcome" -> Welcome
             key == "free-setup" -> FreeSetup
             key.startsWith("academy-area:") -> parseAcademyArea(key)

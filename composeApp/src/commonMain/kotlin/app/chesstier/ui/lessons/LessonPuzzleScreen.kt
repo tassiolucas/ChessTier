@@ -54,6 +54,8 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
     // Until this stop's own position is mounted, a run left by the previous lesson must not be drawn.
     var mounted by remember(stop) { mutableStateOf(false) }
     val finished = progress.completed >= stop.number
+    /** Index of the position being redone (#512); null = not redoing. Redo is free practice: nothing is counted. */
+    var redoIndex by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(stop, progress.completed, progress.positionsSolved) {
         if (!finished) unavailable = !facade.ensureTrailPuzzle(stop, trail)
         mounted = true
@@ -66,15 +68,20 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
             DsButton(stringResource(Res.string.lesson_back), onBack)
         }
         Text(stop.name, style = MaterialTheme.typography.titleLarge.copy(color = ChessTier.colors.ink))
-        if (finished) {
-            DsButton(stringResource(Res.string.lesson_puzzle_finish), onBack, Modifier.fillMaxWidth(), primary = true)
+        if (finished && redoIndex == null) {
+            LessonDoneReview(
+                onRedo = { scope.launch { unavailable = !facade.startLessonRedo(stop, trail, restart = true); wrong = false; solvedTo = null; redoIndex = 0 } },
+                onBack = onBack,
+            )
             return@Column
         }
+        if (redoIndex != null) Text(stringResource(Res.string.lesson_redo_notice), color = ChessTier.colors.support)
         if (unavailable) {
             Text(stringResource(Res.string.lesson_puzzle_unavailable), color = ChessTier.colors.support)
             return@Column
         }
-        Text(stringResource(Res.string.lesson_puzzle_counter, progress.positionsSolved + if (run?.solved == true && mounted) 0 else 1, total), color = ChessTier.colors.support)
+        val shown = redoIndex?.plus(1) ?: (progress.positionsSolved + if (run?.solved == true && mounted) 0 else 1)
+        Text(stringResource(Res.string.lesson_puzzle_counter, shown, total), color = ChessTier.colors.support)
         val current = run?.takeIf { mounted } ?: return@Column
         val game = remember(current.fen) { ChessGame.fromFen(current.fen) }
         // The side comes from the run, fixed for the position: the live FEN flips once the solving move is played (#493).
@@ -126,7 +133,12 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
                         facade.endPuzzle()
                         wrong = false
                         solvedTo = null
-                        unavailable = !facade.startTrailPuzzle(stop, trail)
+                        val redo = redoIndex
+                        when {
+                            redo == null -> unavailable = !facade.startTrailPuzzle(stop, trail)
+                            redo + 1 >= total -> redoIndex = null // last position: back to the review state
+                            else -> { unavailable = !facade.startLessonRedo(stop, trail, restart = false); redoIndex = redo + 1 }
+                        }
                     }
                 },
                 Modifier.fillMaxWidth(),
@@ -136,4 +148,13 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
             DsButton(stringResource(Res.string.lesson_puzzle_hint), { scope.launch { facade.puzzleHintOnTable() } }, Modifier.fillMaxWidth())
         }
     }
+}
+
+/** A done lesson opens here, never empty: it can be redone as free practice or left (#512). */
+@Composable
+internal fun LessonDoneReview(onRedo: () -> Unit, onBack: () -> Unit) {
+    Text(stringResource(Res.string.lesson_done_review_title), style = MaterialTheme.typography.titleMedium.copy(color = ChessTier.colors.ink))
+    Text(stringResource(Res.string.lesson_redo_notice), color = ChessTier.colors.support)
+    DsButton(stringResource(Res.string.lesson_redo), onRedo, Modifier.fillMaxWidth(), primary = true)
+    DsButton(stringResource(Res.string.lesson_back_to_lessons), onBack, Modifier.fillMaxWidth())
 }
