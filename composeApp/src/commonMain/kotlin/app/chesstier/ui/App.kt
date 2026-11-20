@@ -260,11 +260,19 @@ fun ChessTierApp(
                             is Destination.Match -> {
                                 // Every match belongs to a journey floor; its character coaches here.
                                 val floorOpponent = Roster.byId(destination.opponentId.orEmpty()) ?: Roster.forFloor(journey.currentFloor)
+                                // Floor 1: Tutor Tássio coaches lessons and free play before exam day; Sarah only in her exam (#528).
+                                val matchResident by facade.resident.collectAsState()
+                                val matchTrail by facade.trail.collectAsState()
+                                val matchSpeaker = app.chesstier.lessons.FloorOneGuide.matchSpeaker(
+                                    examMatch = destination.opponentId == app.chesstier.lessons.FloorOneGuide.SARAH.id,
+                                    lessonMatch = matchResident != null,
+                                    progress = matchTrail,
+                                )
                                 // Observed so a board change made on screen restyles the match too (#354).
                                 facade.boardPreference.changes.collectAsState().value
                                 val boardStyle = rememberBoardStyle(facade.boardLookFor(floorOpponent ?: LocalOpponent.current).board())
                                 androidx.compose.runtime.CompositionLocalProvider(
-                                    LocalCoach provides momentCoach(coach, floorOpponent),
+                                    LocalCoach provides momentCoach(coach, floorOpponent, matchSpeaker),
                                     LocalChessStyle provides boardStyle,
                                 ) {
                                     PlayScreen(
@@ -275,6 +283,7 @@ fun ChessTierApp(
                                         onBack = goBack,
                                         onOpenLessons = { stack = stack.push(Destination.Lessons) },
                                         opponentId = destination.opponentId,
+                                        floorOneSpeaker = matchSpeaker,
                                         initialBadge = initialBadge,
                                         onOpenBoardPicker = { stack = stack.push(Destination.BoardPicker) },
                                     )

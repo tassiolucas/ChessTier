@@ -151,7 +151,9 @@ fun ExamRow(tutorName: String, eloMin: Int, eloMax: Int, unlocked: Boolean, onCh
     ) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(Res.string.lesson_boss_name), style = ChessTier.type.speech.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = ink)
-            Text(stringResource(Res.string.lesson_exam_desc, tutorName), style = ChessTier.type.speech.copy(fontSize = 12.sp), color = colors.support)
+            // Floor 1's exam opponent stays unnamed until exam day: before it, Tutor Tássio is the only one on the floor (#528).
+            val desc = if (!unlocked && tutorName == FloorOneGuide.SARAH.name) stringResource(Res.string.lesson_exam_desc_unnamed) else stringResource(Res.string.lesson_exam_desc, tutorName)
+            Text(desc, style = ChessTier.type.speech.copy(fontSize = 12.sp), color = colors.support)
         }
         Column(horizontalAlignment = Alignment.End) {
             if (unlocked) ChessButton(stringResource(Res.string.lesson_boss_challenge, tutorName), ButtonKind.Primary, onChallenge)
