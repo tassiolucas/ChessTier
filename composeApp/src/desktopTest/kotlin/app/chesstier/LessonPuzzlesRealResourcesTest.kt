@@ -41,3 +41,34 @@ class LessonPuzzlesRealResourcesTest {
         assertTrue(failures.isEmpty(), "lessons short of positions: $failures")
     }
 }
+
+/** #536: the lessons of a floor open on different positions of their own theme. */
+class LessonDistinctPositionsTest {
+    private fun facade() = TrainingFacade(
+        board = MockChessnutBoard(), random = Random(1),
+        puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = ::readLessonPack,
+    )
+
+    @Test fun lessonsOfAFloorNeverShareAPositionAndMatchTheirTheme() = runBlocking {
+        val failures = mutableListOf<String>()
+        for (trail in TutorLessons.all.filter { it.lessons.isNotEmpty() }) {
+            val facade = facade().also { it.initialize(); it.onDevShake(); it.confirmDevMode() }
+            val owner = HashMap<String, Int>()
+            val pack = readLessonPack(app.chesstier.journey.Roster.all.first { it.id == trail.tutorId }.floor)
+            for (stop in trail.lessons) {
+                val kind = stop.kind as? LessonFormat.Puzzles ?: continue
+                repeat(kind.positions) {
+                    if (!facade.startTrailPuzzle(stop, trail)) return@repeat
+                    val id = facade.puzzleRun.value!!.puzzleId
+                    owner[id]?.let { failures += "${trail.tutorId}: $id in lessons $it and ${stop.number}" }
+                    owner[id] = stop.number
+                    val themes = pack?.positions?.firstOrNull { it.id == id }?.themes.orEmpty()
+                    val wanted = kind.theme.lichess
+                    if (wanted.isNotEmpty() && themes.none { it in wanted }) failures += "${trail.tutorId}#${stop.number}: $id has $themes, wanted $wanted"
+                    facade.endPuzzle()
+                }
+            }
+        }
+        assertTrue(failures.isEmpty(), failures.take(15).toString())
+    }
+}

@@ -37,4 +37,21 @@ class LessonStopPickerTest {
         assertNull(LessonStopPicker {}.next("k", pack, setOf("nope"), 3))
         assertNotNull(LessonStopPicker {}.next("k", pack, emptySet(), 3))
     }
+
+    @Test fun skipsPositionsReservedByEarlierStopsOfTheFloor() {
+        val picker = LessonStopPicker {}
+        val reserved = LessonStopPicker.reservedBy(pack, listOf(setOf("fork") to 2))
+        assertEquals(setOf("a", "b"), reserved)
+        assertEquals("d", picker.next("carol-2", pack, setOf("fork"), 3, reserved)?.id)
+    }
+
+    @Test fun anEarlyStopWithoutThemeDoesNotStealTheNextStopsFirstPosition() {
+        val reserved = LessonStopPicker.reservedBy(pack, listOf(emptySet<String>() to 2, setOf("fork") to 1))
+        assertEquals(setOf("a", "b", "d"), reserved)
+    }
+
+    @Test fun fallsBackToReservedPositionsWhenTheThemeHasNothingElse() {
+        val picker = LessonStopPicker {}
+        assertEquals("c", picker.next("k", pack, setOf("pin"), 1, setOf("c"))?.id)
+    }
 }
