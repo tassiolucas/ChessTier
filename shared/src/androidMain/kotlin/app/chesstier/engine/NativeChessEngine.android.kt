@@ -6,7 +6,11 @@ import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
 import app.chesstier.platform.logError
 import app.chesstier.platform.logInfo
+import app.chesstier.assets.androidEngineNets
+import app.chesstier.assets.maiaNetKey
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.withContext
 import java.io.BufferedReader
 import java.io.File
@@ -16,13 +20,26 @@ import java.util.concurrent.TimeUnit
 
 object Lc0Runtime {
     var context: Context? = null
+
+    /** Engine nets downloaded on demand (#509), shared by every engine instance so one download serves all. */
+    val nets: EngineNets by lazy { androidEngineNets(context ?: error("Contexto Android ausente para as redes.")) }
+    internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 }
+
+/** Opponent engine: the Lc0/Stockfish process once its nets are on disk, the built-in [LightEngine] while they download (#509). */
+actual class NativeChessEngine actual constructor() : ChessEngine by OnDemandNetEngine(
+    real = ProcessChessEngine(),
+    light = LightEngine(),
+    nets = Lc0Runtime.nets,
+    scope = Lc0Runtime.scope,
+    keysFor = { EnginePack.netKeysFor(Lc0Runtime.context ?: error("Contexto Android ausente."), it) },
+)
 
 /**
  * Roda o Lc0 (com a rede Maia) ou o Stockfish embutidos no APK e fala UCI.
  * `go nodes 1` devolve o lance da rede, sem busca.
  */
-actual class NativeChessEngine actual constructor() : ChessEngine {
+internal class ProcessChessEngine : ChessEngine {
     private val context = Lc0Runtime.context ?: error("Contexto Android ausente para a Maia.")
     private var statusListener: (String) -> Unit = {}
     private var process: Process? = null
@@ -35,7 +52,7 @@ actual class NativeChessEngine actual constructor() : ChessEngine {
         statusListener = listener
     }
 
-    actual override suspend fun start(settings: EngineSettings) = withContext(Dispatchers.IO) {
+    override suspend fun start(settings: EngineSettings) = withContext(Dispatchers.IO) {
         activeSettings = settings
         val key = loadedName(settings)
         if (process?.isAlive == true && loadedKey == key) {
@@ -73,6 +90,7 @@ actual class NativeChessEngine actual constructor() : ChessEngine {
         reader = BufferedReader(InputStreamReader(proc.inputStream))
         send("uci")
         waitFor("uciok")
+        pack.stockfishNetOptions().takeIf { settings.kind == EngineKind.STOCKFISH }?.forEach(::send)
         applyOptions(settings)
         send("isready")
         waitFor("readyok")
@@ -80,11 +98,11 @@ actual class NativeChessEngine actual constructor() : ChessEngine {
         statusListener("$key pronta.")
     }
 
-    actual override suspend fun stop() {
+    override suspend fun stop() {
         withContext(Dispatchers.IO) { stopProcess() }
     }
 
-    actual override suspend fun bestMove(game: ChessGame): Move = withContext(Dispatchers.IO) {
+    override suspend fun bestMove(game: ChessGame): Move = withContext(Dispatchers.IO) {
         send("position fen ${game.fen()}")
         send(goCommand(activeSettings, nodesOnly = activeSettings.kind == EngineKind.HUMAN_MAIA))
         val line = waitForMoveLine()
@@ -94,7 +112,7 @@ actual class NativeChessEngine actual constructor() : ChessEngine {
         uciToMove(uci)
     }
 
-    actual override suspend fun analyse(game: ChessGame, depth: Int): EngineAnalysis = withContext(Dispatchers.IO) {
+    override suspend fun analyse(game: ChessGame, depth: Int): EngineAnalysis = withContext(Dispatchers.IO) {
         send("position fen ${game.fen()}")
         send(if (activeSettings.kind == EngineKind.HUMAN_MAIA) "go nodes 1" else "go depth $depth")
         var score: Int? = null
@@ -188,7 +206,7 @@ actual class NativeChessEngine actual constructor() : ChessEngine {
 /**
  * Motores embutidos no APK (ver tarefa `prepareEngines` no composeApp):
  * - binários em nativeLibraryDir (libstockfish.so, liblc0.so), onde o Android permite executar;
- * - pesos da Maia em assets/maia, copiados uma vez para filesDir (o Lc0 precisa de um caminho).
+ * - pesos da Maia e NNUE do Stockfish: não vão no pacote; baixam do R2 sob demanda (#509, [EngineNets]).
  */
 internal class EnginePack(
     private val context: Context,
@@ -206,16 +224,28 @@ internal class EnginePack(
 
     fun ensureStockfish(): File = binary("libstockfish.so", "Stockfish")
 
+    /** Maia weights downloaded on demand (#509); the Lc0 reads the .pb.gz as is. [OnDemandNetEngine] only gets here with it cached. */
     fun ensureMaia(bin: Int = 1500): File {
-        val rating = maiaBinFor(bin)
-        val name = "maia-$rating.pb" // o AAPT descompacta .gz dos assets; o Lc0 lê .pb puro
-        val target = File(File(context.filesDir, "maia").apply { mkdirs() }, name)
-        if (target.exists() && target.length() > 100_000) return target
-        status("Preparando a Maia $rating…")
-        val tmp = File(target.path + ".part")
-        context.assets.open("maia/$name").use { input -> tmp.outputStream().use { input.copyTo(it) } }
-        tmp.renameTo(target)
-        return target
+        val key = maiaNetKey(maiaBinFor(bin))
+        return File(Lc0Runtime.nets.cachedPath(key) ?: error("A rede $key ainda não foi baixada."))
+    }
+
+    /** UCI lines that point a lean Stockfish (built without embedded NNUE) to its downloaded nets; none for a full binary. */
+    fun stockfishNetOptions(): List<String> {
+        if (!isLeanStockfish(context)) return emptyList()
+        return STOCKFISH_NET_KEYS.zip(STOCKFISH_NET_OPTIONS).map { (key, option) ->
+            val file = Lc0Runtime.nets.cachedPath(key) ?: error("A rede $key ainda não foi baixada.")
+            "setoption name $option value $file"
+        }
+    }
+
+    companion object {
+        /** Marker written by `prepareEngines` when libstockfish.so was built with NNUE_EMBEDDING_OFF. */
+        fun isLeanStockfish(context: Context): Boolean = context.assets.list("engines")?.contains("lean-stockfish") == true
+
+        /** Nets [settings] needs before the real engine can play: Maia weights, or the NNUE pair of a lean Stockfish. */
+        fun netKeysFor(context: Context, settings: EngineSettings): List<String> =
+            if (settings.kind == EngineKind.STOCKFISH && !isLeanStockfish(context)) emptyList() else netKeysFor(settings)
     }
 
     private fun binary(name: String, label: String): File {
