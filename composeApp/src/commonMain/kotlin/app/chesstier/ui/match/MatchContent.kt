@@ -1,5 +1,8 @@
 package app.chesstier.ui.match
 
+import app.chesstier.lessons.FloorOneGuide
+import app.chesstier.ui.kit.CharacterPortrait
+import app.chesstier.ui.kit.characterPortraitArt
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -169,6 +172,11 @@ private fun Portrait(name: String, pose: MatchPose, compact: Boolean = false) {
     val width = if (compact) PORTRAIT_WIDTH_COMPACT else PORTRAIT_WIDTH
     val height = if (compact) PORTRAIT_HEIGHT_COMPACT else PORTRAIT_HEIGHT
     val colors = ChessTier.colors
+    if (name == FloorOneGuide.TUTOR_TASSIO.name) {
+        // Tutor Tássio: photo comes later as an asset; until then the empty DS frame, with no label (#528).
+        CharacterPortrait(characterPortraitArt(FloorOneGuide.TUTOR_TASSIO.id), Modifier.size(width, height))
+        return
+    }
     val art = matchPortrait(name, pose)
     if (art != null) {
         Image(

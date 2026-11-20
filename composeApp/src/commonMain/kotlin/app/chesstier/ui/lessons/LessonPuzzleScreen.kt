@@ -49,8 +49,11 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
     val run by facade.puzzleRun.collectAsState()
     val scope = rememberCoroutineScope()
     var unavailable by remember { mutableStateOf(false) }
-    var wrong by remember { mutableStateOf(false) }
-    var solvedTo by remember { mutableStateOf<String?>(null) }
+    // Everything the screen remembers is keyed by the stop: nothing of one lesson survives into another (#493).
+    var wrong by remember(stop) { mutableStateOf(false) }
+    var solvedTo by remember(stop) { mutableStateOf<String?>(null) }
+    // Until this stop's own position is mounted, a run left by the previous lesson must not be drawn.
+    var mounted by remember(stop) { mutableStateOf(false) }
     val finished = progress.completed >= stop.number
     // Opened already done = review (#512); finished while here = the completion screen (#531).
     val openedDone = remember { progress.completed >= stop.number }
@@ -58,7 +61,8 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
     /** Index of the position being redone (#512); null = not redoing. Redo is free practice: nothing is counted. */
     var redoIndex by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(stop, progress.completed, progress.positionsSolved) {
-        if (!finished && facade.puzzleRun.value == null) unavailable = !facade.startTrailPuzzle(stop, trail)
+        if (!finished) unavailable = !facade.ensureTrailPuzzle(stop, trail)
+        mounted = true
     }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { scope.launch { facade.endPuzzle() } } }
 
@@ -90,15 +94,16 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
             Text(stringResource(Res.string.lesson_puzzle_unavailable), color = ChessTier.colors.support)
             return@Column
         }
-        val shown = redoIndex?.plus(1) ?: (progress.positionsSolved + if (run?.solved == true) 0 else 1)
+        val shown = redoIndex?.plus(1) ?: (progress.positionsSolved + if (run?.solved == true && mounted) 0 else 1)
         Text(stringResource(Res.string.lesson_puzzle_counter, shown, total), color = ChessTier.colors.support)
-        val current = run ?: return@Column
+        val current = run?.takeIf { mounted } ?: return@Column
         val opening = rememberPuzzleOpening(current)
         val shownFen = opening.fenToShow(current.fen)
         val shownGame = remember(shownFen) { ChessGame.fromFen(shownFen) }
         val game = remember(current.fen) { ChessGame.fromFen(current.fen) }
         val startFen = remember(current.puzzleId) { current.fen }
-        val white = game.fen().split(' ').getOrNull(1) != "b"
+        // The side comes from the run, fixed for the position: the live FEN flips once the solving move is played (#493).
+        val white = current.userWhite
         val interaction = remember(current.fen, current.solved, opening.ready) {
             BoardInteraction(
                 canPick = { sq -> opening.ready && !current.solved && game.pieceAt(sq)?.let { it.isUpperCase() == white } == true },
