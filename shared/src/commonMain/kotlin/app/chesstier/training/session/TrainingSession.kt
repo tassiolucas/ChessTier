@@ -33,6 +33,11 @@ sealed interface TrainingAnswer {
 data class TrainingProgress(val done: Int, val total: Int)
 
 /** [answers] and [whys] are parallel: the first is the line's main answer; [why] is the main answer's. */
+/** A card of the pile waiting under the top one: its real position, drawn before it is needed (#520). */
+data class UpcomingCard(val fen: String)
+
+const val UPCOMING_MAX = 2
+
 private class Challenge(val key: String, val fen: String, val answers: List<Move>, val whys: List<MoveWhy>) {
     val why: MoveWhy get() = whys.first()
     /** The why of the answer played (the main one's when [move] is not an answer). */
@@ -100,6 +105,10 @@ class TrainingSession private constructor(
     val cardsBehind: Int get() = if (stage == TrainingStage.PILE) (queue.size - 1).coerceAtLeast(0) else 0
     /** Pile of the card that just left (the next one is not on the table yet): what is still queued. */
     val cardsQueued: Int get() = if (stage == TrainingStage.PILE) queue.size else 0
+    /** The cards under the one on the table (when [skipTable]) or the next ones to come (after a card left), loaded ahead: at most [UPCOMING_MAX]. */
+    fun upcoming(skipTable: Boolean): List<UpcomingCard> =
+        if (stage != TrainingStage.PILE) emptyList()
+        else queue.drop(if (skipTable) 1 else 0).take(UPCOMING_MAX).map { UpcomingCard(cards[it].fen) }
     val pileCounts: Map<PileSlot, Int> get() = PileSlot.entries.associateWith { s -> slots.values.count { it == s } }
     /** Cards that had to reach "Na cabeça" when the pile began (those already there from before are not counted). */
     var cardsInPlay = 0

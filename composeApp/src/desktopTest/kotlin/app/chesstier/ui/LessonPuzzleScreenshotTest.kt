@@ -46,7 +46,8 @@ class LessonPuzzleScreenshotTest {
     }
 
     private fun shoot(scene: ImageComposeScene, name: String, from: Int, frames: Int): ByteArray {
-        for (f in from until from + frames) scene.render(f * 60_000_000L).close()
+        // The opening move and the solve pause run on real time: let them finish before the print.
+        for (f in from until from + frames) { scene.render(f * 60_000_000L).close(); Thread.sleep(50) }
         val image = scene.render((from + frames) * 60_000_000L)
         val bytes = (image.encodeToData(EncodedImageFormat.PNG) ?: error("empty PNG")).bytes
         File(out, "$name.png").writeBytes(bytes)
@@ -76,14 +77,14 @@ class LessonPuzzleScreenshotTest {
             val tag = "$side-${if (night) "noite" else "dia"}"
             val facade = facadeAt(white)
             val scene = scene(facade, stops[0], night)
-            val before = shoot(scene, "antes-$tag", 0, 8)
+            val before = shoot(scene, "antes-$tag", 0, 40)
             val start = facade.puzzleRun.value!!
             assertEquals(white, start.userWhite)
             solve(facade)
             val end = facade.puzzleRun.value!!
             assertTrue(end.solved)
             assertEquals(white, end.userWhite, "$tag: orientation must not change when solving")
-            val after = shoot(scene, "depois-$tag", 8, 20)
+            val after = shoot(scene, "depois-$tag", 40, 90)
             assertFalse(before.contentEquals(after), "$tag: the solved board is drawn")
             scene.close()
         }
@@ -103,7 +104,7 @@ class LessonPuzzleScreenshotTest {
         assertTrue(leftover.solved, "lesson 1's solved run is still published")
         for (night in listOf(false, true)) {
             val scene = scene(facade, stops[1], night)
-            shoot(scene, "aula2-posicao1-${if (night) "noite" else "dia"}", 0, 10)
+            shoot(scene, "aula2-posicao1-${if (night) "noite" else "dia"}", 0, 40)
             val run = assertNotNull(facade.puzzleRun.value)
             assertFalse(run.solved, "lesson 2 must not open on a solved position")
             scene.close()

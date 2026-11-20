@@ -40,6 +40,8 @@ sealed interface TrainingView {
         val counts: Map<PileSlot, Int>, val moveNumber: Int, val white: Boolean, val fen: String, val back: CardBack?,
         /** Cards waiting behind this one: the main pile draws [PileLayers.of] layers for it. */
         val behind: Int = 0,
+        /** The next cards of the pile (up to [UPCOMING_MAX]) with their positions, drawn under this one. */
+        val upcoming: List<UpcomingCard> = emptyList(),
     ) : TrainingView
 
     /** The board moving on its own before the next instruction (#486): [settle] frames one after the other; [Settle.completed] says "Fase concluída". */
@@ -47,6 +49,8 @@ sealed interface TrainingView {
         val settle: Settle, val next: String,
         /** Piles after the move (a card leaving already counts in its new pile) and the cards still queued behind the table. */
         val counts: Map<PileSlot, Int> = emptyMap(), val queued: Int = 0,
+        /** The cards that come up once the leaving one is gone (already counted in [queued]): the next on top, then the following. */
+        val upcoming: List<UpcomingCard> = emptyList(),
     ) : TrainingView {
         /** The next picture is not one move away (new line, phase or card): the board fades to it instead of cutting. */
         val fadesToNext: Boolean get() = next != settle.lastFen
@@ -142,13 +146,13 @@ class TrainingFlow(private val pack: TrainingPack, private val session: Training
     val unaidedErrors: Int get() = session.unaidedErrors
     val cardsInPlay: Int get() = session.cardsInPlay
 
-    fun view(): TrainingView = settling?.let { TrainingView.Settling(it, settles.getOrNull(1)?.frames?.first()?.fen ?: session.fen, session.pileCounts, session.cardsQueued) } ?: when (session.stage) {
+    fun view(): TrainingView = settling?.let { TrainingView.Settling(it, settles.getOrNull(1)?.frames?.first()?.fen ?: session.fen, session.pileCounts, session.cardsQueued, session.upcoming(skipTable = false)) } ?: when (session.stage) {
         TrainingStage.INTRO -> intro()
         TrainingStage.GUIDED -> run(RunPhase.GUIDED)
         TrainingStage.ALONE, TrainingStage.REPEAT -> run(RunPhase.ALONE)
         TrainingStage.HARDEST -> hardest()
         TrainingStage.PILE -> TrainingView.Card(
-            session.pileCounts, moveNumberOf(session.fen), whiteToMove(session.fen), session.fen, cardBack, session.cardsBehind,
+            session.pileCounts, moveNumberOf(session.fen), whiteToMove(session.fen), session.fen, cardBack, session.cardsBehind, session.upcoming(skipTable = true),
         )
         TrainingStage.DONE -> TrainingView.Done(session.progress.total.coerceAtLeast(totalMoves()), session.cardsInPlay, session.hardSans.size, session.unaidedErrors)
     }

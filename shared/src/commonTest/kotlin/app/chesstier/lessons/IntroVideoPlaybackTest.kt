@@ -77,17 +77,6 @@ class IntroVideoPlaybackTest {
     }
 
     @Test
-    fun tutorPackFileWinsWhenItExists() {
-        assertEquals(IntroVideoSource.LocalFile("/packs/sarah.mp4"), introVideoSource("/packs/sarah.mp4") { true })
-    }
-
-    @Test
-    fun missingOrUnsetPackFileFallsBackToTheBundle() {
-        assertEquals(IntroVideoSource.Bundled, introVideoSource("/packs/sarah.mp4") { false })
-        assertEquals(IntroVideoSource.Bundled, introVideoSource(null) { true })
-    }
-
-    @Test
     fun replayDestinationSurvivesSavedState() {
         val replay = Destination.IntroVideo("sarah", replay = true)
         assertEquals(replay, Destination.fromKey(replay.key))

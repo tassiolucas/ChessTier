@@ -574,6 +574,8 @@ class TrainingFacade(
         val solved: Boolean,
         /** The side the student plays from (#493); the screen's orientation, constant for the whole position. */
         val userWhite: Boolean = true,
+        /** The opponent's move that built the first position, to show before "your turn" (#480); null = none. */
+        val lead: app.chesstier.puzzle.PuzzleLead? = null,
     )
 
     private val _puzzleRun = MutableStateFlow<PuzzleRun?>(null)
@@ -612,6 +614,7 @@ class TrainingFacade(
         hint = hint,
         solved = session.isSolved,
         userWhite = session.playerIsWhite,
+        lead = session.puzzle.lead,
     )
 
     private fun publishPuzzle(
@@ -705,7 +708,7 @@ class TrainingFacade(
         val floor = app.chesstier.journey.Roster.all.firstOrNull { it.id == trail.tutorId }?.floor ?: return false
         val pack = lessonPacks(floor) ?: return false
         val position = stopPicker.next("${trail.tutorId}-${stop.number}", pack, kind.theme.lichess, kind.positions) ?: return false
-        val puzzle = app.chesstier.puzzle.Puzzle(position.id, position.fen, position.solution, position.rating, emptySet())
+        val puzzle = position.toPuzzle()
         val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
         puzzleSession = session
         publishPuzzle(session)
@@ -721,7 +724,7 @@ class TrainingFacade(
         if (_gameActive.value) return false
         val packs = app.chesstier.journey.Roster.all.mapNotNull { lessonPacks(it.floor) }
         val position = app.chesstier.puzzle.LessonReview.pick(packs, _puzzleTraining.value.solved, random) ?: return false
-        val puzzle = app.chesstier.puzzle.Puzzle(position.id, position.fen, position.solution, position.rating, emptySet())
+        val puzzle = position.toPuzzle()
         val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
         puzzleSession = session
         trailPuzzle = null
@@ -786,7 +789,7 @@ class TrainingFacade(
         when (hint) {
             is app.chesstier.puzzle.PuzzleHint.FromSquare -> puzzleTable.showHint(setOf(hint.square))
             is app.chesstier.puzzle.PuzzleHint.FullMove -> puzzleTable.showHint(setOf(hint.move.from, hint.move.to))
-            is app.chesstier.puzzle.PuzzleHint.Theme -> Unit
+            is app.chesstier.puzzle.PuzzleHint.Theme, is app.chesstier.puzzle.PuzzleHint.Goal -> Unit
         }
         return hint
     }
@@ -1261,7 +1264,7 @@ class TrainingFacade(
     /** Local file of the tutor's intro video (cache, else download); null = skip the video and go on. */
     suspend fun introVideoPath(tutorId: String): String? = assets.fetchIntroVideo(tutorId)
 
-    /** What to play now (cached file or the bundled film); never waits for the pack download (#397). */
+    /** What to play now (the cached file, else Pending until the pack downloads). */
     fun introVideoSourceNow(tutorId: String): app.chesstier.lessons.IntroVideoSource = assets.introVideoSourceNow(tutorId)
 
     suspend fun markIntroVideoSeen(tutorId: String) = progress.markIntroVideoSeen(tutorId)

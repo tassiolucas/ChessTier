@@ -34,16 +34,13 @@ import platform.QuartzCore.CATransaction
 import platform.QuartzCore.kCATransactionDisableActions
 import platform.UIKit.UIView
 
-/** Compose resources are copied into the app bundle under this folder. */
-private const val BUNDLED_PATH = "compose-resources/composeResources/app.chesstier.resources/files/sarah_intro.mp4"
-
 private const val PROGRESS_POLL_MS = 250L
 private const val MS_PER_SECOND = 1000.0
 private const val PREFERRED_TIMESCALE = 600
 
 private fun IntroVideoSource.toUrl(): NSURL? {
     val path = when (this) {
-        IntroVideoSource.Bundled -> NSBundle.mainBundle.resourcePath?.let { "$it/$BUNDLED_PATH" }
+        IntroVideoSource.Pending -> null
         is IntroVideoSource.LocalFile -> path
     }
     return path?.takeIf { NSFileManager.defaultManager.fileExistsAtPath(it) }?.let { NSURL.fileURLWithPath(it) }
