@@ -117,6 +117,10 @@
     <string name="intro_video_seek">Avançar ou retroceder o vídeo</string>
     <string name="intro_challenge">Desafiar %1$s</string>
     <string name="intro_greeting_sarah">Oi! Eu sou a Sarah. Aqui a gente começa devagar, igual gato chegando em casa nova. Primeiro: como cada peça anda.</string>
+    <!-- Tutor Tássio (#528): provisional lines reused from the lessons, neutral and calm; UX Writer reviews. -->
+    <string name="lesson_note_tutor_tassio">Todas as aulas são com o Tutor Tássio. Depois delas vem o Dia da prova, e vencer libera o próximo tutor.</string>
+    <string name="tutor_tassio_title">Tutor Tássio</string>
+    <string name="intro_greeting_tutor_tassio">Oi! Eu sou o Tutor Tássio. Aqui a gente começa devagar, um passo de cada vez. Primeiro: como cada peça anda.</string>
     <string name="intro_greeting_exam_sarah">Chegou o Dia da prova. Mostre o que você aprendeu nas aulas.</string>
     <string name="collectibles_title">Colecionáveis</string>
     <string name="collectibles_eyebrow">SUAS CONQUISTAS</string>
@@ -537,6 +541,7 @@
     <string name="lesson_boss_name">Dia da prova</string>
     <string name="lesson_boss_challenge">Desafiar %1$s</string>
     <string name="lesson_boss_ready">%1$s te espera. Desafie quando quiser.</string>
+    <string name="lesson_exam_desc_unnamed">Partida completa. Vale Elo.</string>
     <string name="lesson_exam_desc">Partida completa contra %1$s. Vale Elo.</string>
     <string name="lesson_exam_elo">Elo %1$d–%2$d</string>
     <string name="lesson_title">Aula %1$d</string>
@@ -563,7 +568,7 @@
     <string name="lesson_sarah_stop_11">partida curta · dama a mais: vença sem afogar o rei</string>
     <string name="lesson_sarah_stop_12">partida curta · dama e rei contra rei: o método da caixa</string>
     <string name="lesson_sarah_stop_13">partida completa · centro, cavalos e bispos para fora, roque</string>
-    <string name="lesson_sarah_stop_14">partida completa · a tutora deixa peças soltas de propósito: ache todas</string>
+    <string name="lesson_sarah_stop_14">partida completa · o adversário deixa peças soltas de propósito: ache todas</string>
     <string name="lesson_sarah_stop_15">partida completa · muita vantagem: converta em mate sem afogar</string>
     <string name="board_picker_title">Tabuleiro</string>
     <string name="board_picker_subtitle">Os 11 conjuntos comuns, usados nas aulas, nos desafiantes e no treino livre. Só na prova contra um tutor o tabuleiro é o dele.</string>
@@ -584,6 +589,7 @@
     <string name="lesson_match_resign">Desistir</string>
     <string name="lesson_match_close">Fechar</string>
     <string name="lesson_puzzle_counter">Posição %1$d de %2$d</string>
+    <string name="lesson_puzzle_opponent_move">O adversário jogou…</string>
     <string name="lesson_puzzle_prompt">Sua vez. Ache o melhor lance.</string>
     <string name="lesson_puzzle_wrong">Esse não. Tente outro lance.</string>
     <string name="solve_bubble">✓ Isso!</string>
@@ -595,6 +601,10 @@
     <string name="lesson_puzzle_table_undo">Esse não. Desfaça o lance na mesa: volte a peça para a casa acesa.</string>
     <string name="lesson_puzzle_table_reply">Isso! Agora jogue a resposta do adversário nas casas acesas.</string>
     <string name="lesson_puzzle_next">Próxima posição</string>
+    <string name="lesson_complete_summary">Você terminou %1$s.</string>
+    <string name="lesson_complete_next_unlocked">Próxima aula liberada: Aula %1$d</string>
+    <string name="lesson_complete_all_done">Todas as aulas concluídas. O Dia da prova está liberado.</string>
+    <string name="lesson_next_badge">Próxima: Aula %1$d</string>
     <string name="lesson_done_review_title">Aula concluída</string>
     <string name="lesson_redo">Refazer a aula</string>
     <string name="lesson_back_to_lessons">Voltar às aulas</string>
@@ -602,6 +612,19 @@
     <string name="lesson_puzzle_unavailable">Não há quebra-cabeças disponíveis agora. Tente de novo em instantes.</string>
     <string name="lesson_puzzle_hint_theme">O tema é: %1$s.</string>
     <string name="lesson_puzzle_hint_piece">Mova a peça da casa %1$s.</string>
+    <string name="lesson_puzzle_goal_mate">Seu objetivo aqui é dar xeque-mate.</string>
+    <string name="lesson_puzzle_goal_win_material">Seu objetivo aqui é ganhar material: tem uma peça para pegar.</string>
+    <string name="lesson_puzzle_goal_promote">Seu objetivo aqui é promover o peão.</string>
+    <string name="lesson_puzzle_goal_best_move">Seu objetivo aqui é achar o lance mais forte da posição.</string>
+    <string name="lesson_puzzle_goal_worth">Lembre os valores: %1$s.</string>
+    <string name="lesson_puzzle_worth_item">%1$s = %2$d</string>
+    <string name="lesson_puzzle_piece_pawn">Peão</string>
+    <string name="lesson_puzzle_piece_knight">Cavalo</string>
+    <string name="lesson_puzzle_piece_bishop">Bispo</string>
+    <string name="lesson_puzzle_piece_rook">Torre</string>
+    <string name="lesson_puzzle_piece_queen">Dama</string>
+    <string name="lesson_puzzle_piece_king">Rei</string>
+    <string name="lesson_puzzle_hint_path">É este lance: as casas acesas, de %1$s para %2$s.</string>
     <string name="dev_badge">DEV MODE</string>
     <string name="dev_off">Desligar</string>
     <string name="dev_confirm_title">Ligar o Dev Mode?</string>
@@ -744,7 +767,6 @@
     <string name="academy_middlegame_question">Qual é o plano?</string>
     <string name="academy_middlegame_right">Isso mesmo!</string>
     <string name="academy_middlegame_wrong">Ainda não. Leia a explicação e tente outra opção.</string>
-    <string name="academy_middlegame_done">Concluir aula</string>
     <string name="academy_middlegame_section_fundamentals_title">Fundamentos</string>
     <string name="academy_middlegame_section_fundamentals_summary">Steinitz e Nimzowitsch: acumular pequenas vantagens, controlar o centro, ocupar colunas abertas.</string>
     <string name="academy_middlegame_section_imbalances_title">Desequilíbrios</string>
@@ -962,7 +984,7 @@
     <string name="fs_step_challenge">PASSO %1$d DE 10 · DESAFIO</string>
     <string name="fs_piece_counter">%1$s %2$d DE 6 PEÇAS</string>
     <string name="fs_intro_title">Vamos do zero.</string>
-    <string name="fs_intro_speech">Oi, eu sou a Sarah! Você não precisa saber nada de xadrez. Eu mostro tudo, um passo de cada vez.</string>
+    <string name="fs_intro_speech">Você não precisa saber nada de xadrez. Eu mostro tudo, um passo de cada vez.</string>
     <string name="fs_intro_see">O QUE VAMOS VER</string>
     <string name="fs_intro_1">O tabuleiro e as casas</string>
     <string name="fs_intro_2">Como cada peça anda</string>

@@ -77,6 +77,7 @@ import app.chesstier.engine.PLAYER_ELO_MAX
 import app.chesstier.engine.settingsFor
 import app.chesstier.engine.opponentFor
 import app.chesstier.lessons.startFen
+import app.chesstier.lessons.LessonCompletion
 import app.chesstier.engine.opponentSettings
 import app.chesstier.chess.BoardOrientation
 import app.chesstier.chess.ChessGame
@@ -572,6 +573,10 @@ class TrainingFacade(
         val hintsUsed: Int,
         val hint: app.chesstier.puzzle.PuzzleHint?,
         val solved: Boolean,
+        /** The side the student plays from (#493); the screen's orientation, constant for the whole position. */
+        val userWhite: Boolean = true,
+        /** The opponent's move that built the first position, to show before "your turn" (#480); null = none. */
+        val lead: app.chesstier.puzzle.PuzzleLead? = null,
     )
 
     private val _puzzleRun = MutableStateFlow<PuzzleRun?>(null)
@@ -609,6 +614,8 @@ class TrainingFacade(
         hintsUsed = session.hintsUsed,
         hint = hint,
         solved = session.isSolved,
+        userWhite = session.playerIsWhite,
+        lead = session.puzzle.lead,
     )
 
     private fun publishPuzzle(
@@ -653,6 +660,13 @@ class TrainingFacade(
         return started
     }
 
+    /** Screen entry: keeps the run of this very stop, but a run left by another lesson is replaced, never shown (#493). */
+    suspend fun ensureTrailPuzzle(stop: app.chesstier.lessons.Lesson, trail: app.chesstier.lessons.TutorLessons): Boolean {
+        if (puzzleSession != null && trailPuzzle == (trail to stop)) return true
+        endPuzzle()
+        return startTrailPuzzle(stop, trail)
+    }
+
     /**
      * "Refazer a aula" (#512): free practice over a stop already done. [restart] begins again at position 1; false
      * continues with the next one. Nothing is counted: no Elo, no review queue, no solved set, no lesson progress.
@@ -695,7 +709,7 @@ class TrainingFacade(
         val floor = app.chesstier.journey.Roster.all.firstOrNull { it.id == trail.tutorId }?.floor ?: return false
         val pack = lessonPacks(floor) ?: return false
         val position = stopPicker.next("${trail.tutorId}-${stop.number}", pack, kind.theme.lichess, kind.positions) ?: return false
-        val puzzle = app.chesstier.puzzle.Puzzle(position.id, position.fen, position.solution, position.rating, emptySet())
+        val puzzle = position.toPuzzle()
         val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
         puzzleSession = session
         publishPuzzle(session)
@@ -711,7 +725,7 @@ class TrainingFacade(
         if (_gameActive.value) return false
         val packs = app.chesstier.journey.Roster.all.mapNotNull { lessonPacks(it.floor) }
         val position = app.chesstier.puzzle.LessonReview.pick(packs, _puzzleTraining.value.solved, random) ?: return false
-        val puzzle = app.chesstier.puzzle.Puzzle(position.id, position.fen, position.solution, position.rating, emptySet())
+        val puzzle = position.toPuzzle()
         val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
         puzzleSession = session
         trailPuzzle = null
@@ -734,6 +748,15 @@ class TrainingFacade(
     /** TutorLessons whose puzzle stop the open puzzle belongs to; null = free training. */
     private var trailPuzzle: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>? = null
 
+    private val _lessonCompletion = MutableStateFlow<LessonCompletion?>(null)
+
+    /** The lesson just finished by solving its last position (#531); shown by the completion screen until dismissed. */
+    val lessonCompletion: StateFlow<LessonCompletion?> = _lessonCompletion
+
+    fun dismissLessonCompletion() {
+        _lessonCompletion.value = null
+    }
+
     /** Counts the solved position only while the open stop is still the current one: a replay of a done stop changes nothing. */
     private suspend fun settleTrailPuzzle(open: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>) {
         if (_devMode.value) return
@@ -742,6 +765,11 @@ class TrainingFacade(
         val real = progress.getLessonProgress(trail.tutorId)
         if (real.currentStop(trail) != stop) return
         val next = real.solvePosition(trail) ?: return
+        // Published before the progress so the screen never sees a finished stop without its completion (#531).
+        if (next.completed > real.completed) {
+            val elo = applyElo(celebrate = false) { app.chesstier.journey.EloRules.afterLesson(it, true, _journey.value) }
+            _lessonCompletion.value = LessonCompletion(trail.tutorId, stop.number, elo)
+        }
         progress.saveLessonProgress(trail.tutorId, next)
         setTrail(trail.tutorId, next)
     }
@@ -776,7 +804,7 @@ class TrainingFacade(
         when (hint) {
             is app.chesstier.puzzle.PuzzleHint.FromSquare -> puzzleTable.showHint(setOf(hint.square))
             is app.chesstier.puzzle.PuzzleHint.FullMove -> puzzleTable.showHint(setOf(hint.move.from, hint.move.to))
-            is app.chesstier.puzzle.PuzzleHint.Theme -> Unit
+            is app.chesstier.puzzle.PuzzleHint.Theme, is app.chesstier.puzzle.PuzzleHint.Goal -> Unit
         }
         return hint
     }
@@ -1317,6 +1345,12 @@ class TrainingFacade(
     suspend fun awardAcademyTraining(): app.chesstier.journey.EloChange? {
         if (_devMode.value) return null
         return applyElo(celebrate = false) { app.chesstier.journey.EloRules.afterAcademy(it, _journey.value) }
+    }
+
+    /** A lesson finished for the first time outside the puzzle trail (middlegame): the same +Elo as a won lesson, shown inline (#531). Null in Dev Mode or with the tank full. */
+    suspend fun awardLessonWin(): app.chesstier.journey.EloChange? {
+        if (_devMode.value) return null
+        return applyElo(celebrate = false) { app.chesstier.journey.EloRules.afterLesson(it, true, _journey.value) }
     }
 
     fun dismissBadgeEarned() {

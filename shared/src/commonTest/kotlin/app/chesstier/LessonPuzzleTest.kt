@@ -51,6 +51,26 @@ class LessonPuzzleTest {
     }
 
     @Test
+    fun finishingTheLastPositionReportsTheCompletionWithEloOnce() = runTest {
+        val f = facade()
+        val positions = (stop.kind as LessonFormat.Puzzles).positions
+        val before = f.profile.value.estimatedRating
+        repeat(positions - 1) {
+            assertTrue(f.startTrailPuzzle(stop, trail))
+            f.puzzleMove("a1a8")
+            assertEquals(null, f.lessonCompletion.value)
+        }
+        assertTrue(f.startTrailPuzzle(stop, trail))
+        f.puzzleMove("a1a8")
+        val done = f.lessonCompletion.value!!
+        assertEquals("sarah" to stop.number, done.tutorId to done.number)
+        assertEquals(before + app.chesstier.journey.EloRules.LESSON_WIN_GAIN, f.profile.value.estimatedRating)
+        assertEquals(app.chesstier.journey.EloRules.LESSON_WIN_GAIN, done.elo?.delta)
+        f.dismissLessonCompletion()
+        assertEquals(null, f.lessonCompletion.value)
+    }
+
+    @Test
     fun aStopThatIsNotTheCurrentOneCannotStart() = runTest {
         assertFalse(facade(completed = 3).startTrailPuzzle(stop, trail))
     }

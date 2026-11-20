@@ -6,15 +6,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Density
 import app.chesstier.chess.ChessGame
+import app.chesstier.board.BoardPalette
 import app.chesstier.game.PlayerColor
 import app.chesstier.journey.OpponentBoards
 import app.chesstier.journey.Roster
 import app.chesstier.ui.BoardFeedback
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTierTheme
-import app.chesstier.ui.DayColors
 import app.chesstier.ui.LocalChessStyle
-import app.chesstier.ui.NightColors
 import app.chesstier.ui.PaperBackground
 import app.chesstier.ui.rememberOpponentStyle
 import java.io.File
@@ -84,25 +83,30 @@ class OpponentBoardScreenshotTest {
     }
 
     @Test
-    fun lastMoveIsTheSameAmberOnEverySkinAndMode() {
+    fun lastMoveUsesTheBoardPaletteAndNeverTheOldAmber() {
         val amber = BoardFeedback.LastMove.toArgb()
         for (id in listOf("sarah", "raffi", "roberto", "igor", "lygia")) {
             for (night in listOf(false, true)) {
-                // d4 is empty at the start and is the destination of the highlighted move.
-                assertEquals(amber, shoot(id, night).pixel(3, 4, cell, 6, cell / 2), "$id night=$night")
+                val squares = OpponentBoards.forOpponent(Roster.byId(id)!!).skin.colors(night)
+                val expected = BoardPalette.build(squares, night).lastMoveTo.on(lightSquare = false).toInt()
+                // d4 is a dark square, empty at the start, destination of the highlighted move.
+                val actual = shoot(id, night).pixel(3, 4, cell, 6, cell / 2)
+                assertEquals(expected, actual, "$id night=$night")
+                assertNotEquals(amber, actual, "$id night=$night")
             }
         }
     }
 
     @Test
-    fun hintIsADashedOutlineInTheAccentColor() {
+    fun hintIsADashedOutlineInTheHintColorOfTheBoard() {
         for (night in listOf(false, true)) {
-            val accent = (if (night) NightColors else DayColors).accent.toArgb()
+            val squares = OpponentBoards.forOpponent(Roster.byId("sarah")!!).skin.colors(night)
+            val hint = BoardPalette.build(squares, night).hintArrow.on(lightSquare = true).toInt()
             val shot = shoot("sarah", night)
-            // Walk the top edge of f3 (col 5, row 5): dashes alternate accent and square color.
+            // Walk the top edge of f3 (col 5, row 5, a light square): dashes alternate hint and square color.
             val top = (0 until cell).map { shot.bitmap.getColor(5 * cell + it, 5 * cell + 1) }
-            val accentCount = top.count { it == accent }
-            assertTrue(accentCount in 1 until cell, "dashed top edge, night=$night: $accentCount of $cell")
+            val count = top.count { it == hint }
+            assertTrue(count in 1 until cell, "dashed top edge, night=$night: $count of $cell")
         }
     }
 

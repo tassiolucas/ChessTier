@@ -1,5 +1,10 @@
 package app.chesstier.ui.intro
 
+import app.chesstier.lessons.FloorOneGuide
+import app.chesstier.resources.intro_greeting_tutor_tassio
+import app.chesstier.resources.tutor_tassio_title
+import app.chesstier.ui.kit.CharacterPortrait
+import app.chesstier.ui.kit.characterPortraitArt
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -121,15 +126,17 @@ fun IntroFrame(
     onReplayVideo: (() -> Unit)? = null,
 ) {
     val colors = ChessTier.colors
+    // Floor 1 entrance: Tutor Tássio presents (#528); Sarah comes back on exam day.
+    val tutor = opponent.id == SARAH_ID && startsLessons
     Column(modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             Scene(state.scene.eased())
-            Character(opponent, state.character, Modifier.align(Alignment.BottomCenter).fillMaxHeight(0.92f))
+            Character(opponent, tutor, state.character, Modifier.align(Alignment.BottomCenter).fillMaxHeight(0.92f))
         }
         Box(Modifier.fillMaxWidth().height(2.dp).background(colors.ink))
         Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 16.dp)) {
-            Greeting(opponent, state.bubble, examDay = !startsLessons && !rematch, Modifier.padding(top = 84.dp))
-            Plate(opponent, state, Modifier.align(Alignment.TopStart))
+            Greeting(opponent, tutor, state.bubble, examDay = !startsLessons && !rematch, Modifier.padding(top = 84.dp))
+            Plate(opponent, tutor, state, Modifier.align(Alignment.TopStart))
         }
         Choice(opponent, rematch, startsLessons, state.choices, onChallenge)
         if (startsLessons && onReplayVideo != null) {
@@ -168,7 +175,7 @@ private fun Scene(progress: Float) {
 
 /** Arrives with a hop, stretching on the way up and squashing on landing. */
 @Composable
-private fun Character(opponent: Opponent, progress: Float, modifier: Modifier) {
+private fun Character(opponent: Opponent, tutor: Boolean, progress: Float, modifier: Modifier) {
     val eased = progress.eased()
     val stretch = if (progress < STRETCH_END) {
         0.06f * sin(PI.toFloat() * progress / STRETCH_END)
@@ -185,7 +192,7 @@ private fun Character(opponent: Opponent, progress: Float, modifier: Modifier) {
         },
         contentAlignment = Alignment.BottomCenter,
     ) {
-        Portrait(opponent)
+        Portrait(opponent, tutor)
     }
 }
 
@@ -195,7 +202,11 @@ internal fun introArt(opponentId: String): DrawableResource? =
 
 /** Sarah has art; the other eleven show the kit's dashed placeholder until the content issue lands. */
 @Composable
-private fun Portrait(opponent: Opponent) {
+private fun Portrait(opponent: Opponent, tutor: Boolean) {
+    if (tutor) {
+        CharacterPortrait(characterPortraitArt(FloorOneGuide.TUTOR_TASSIO.id), Modifier.fillMaxHeight(0.8f).widthIn(min = 180.dp))
+        return
+    }
     val art = introArt(opponent.id)
     if (art != null) {
         Image(painterResource(art), null, Modifier.fillMaxHeight(), contentScale = ContentScale.Fit)
@@ -213,7 +224,7 @@ private fun Portrait(opponent: Opponent) {
 
 /** Ink plate that drops tilted, lands at -2 degrees and shakes 4 dp. */
 @Composable
-private fun Plate(opponent: Opponent, state: IntroState, modifier: Modifier) {
+private fun Plate(opponent: Opponent, tutor: Boolean, state: IntroState, modifier: Modifier) {
     val colors = ChessTier.colors
     val drop = state.plateDrop
     Column(
@@ -232,15 +243,17 @@ private fun Plate(opponent: Opponent, state: IntroState, modifier: Modifier) {
             style = ChessTier.type.plate,
             color = colors.background,
         )
-        Text(opponent.name, style = ChessTier.type.characterName, color = colors.background)
+        Text(if (tutor) stringResource(Res.string.tutor_tassio_title) else opponent.name, style = ChessTier.type.characterName, color = colors.background)
     }
 }
 
 /** Presentation card; the full text is laid out invisibly so the card keeps its height while typing. */
 @Composable
-private fun Greeting(opponent: Opponent, progress: Float, examDay: Boolean, modifier: Modifier) {
+private fun Greeting(opponent: Opponent, tutor: Boolean, progress: Float, examDay: Boolean, modifier: Modifier) {
     val colors = ChessTier.colors
-    val full = if (opponent.id == SARAH_ID) {
+    val full = if (tutor) {
+        stringResource(Res.string.intro_greeting_tutor_tassio)
+    } else if (opponent.id == SARAH_ID) {
         // Exam day (5h): the presentation that follows the 15 lessons, not the first-day greeting.
         stringResource(if (examDay) Res.string.intro_greeting_exam_sarah else Res.string.intro_greeting_sarah)
     } else {
