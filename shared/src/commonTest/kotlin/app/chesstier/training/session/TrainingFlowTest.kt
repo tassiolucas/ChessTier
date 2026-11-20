@@ -21,7 +21,8 @@ private val LINE = listOf("e2" to "e4", "g1" to "f3", "f1" to "c4")
 private val PACK = TrainingPack(1, "t", "Italiana", PackPhase.OPENING, 800, 1400, PackSide.WHITE, PackIntro("Centro rápido.", "Roque."), listOf(PackLine("p", "Principal", MOVES)), eco = "C50")
 
 private fun flow() = TrainingFlow(PACK, assertNotNull(TrainingSession.of(PACK)))
-private fun TrainingFlow.clean() = LINE.forEach { (f, t) -> assertIs<TrainingAnswer.Right>(play(f, t)) }
+private fun TrainingFlow.rest() { while (settling != null) settled() }
+private fun TrainingFlow.clean() = LINE.forEach { (f, t) -> assertIs<TrainingAnswer.Right>(play(f, t)); rest() }
 
 class TrainingFlowTest {
     @Test fun introCountsTheStudentMovesAndTagsTheLine() {
@@ -54,7 +55,7 @@ class TrainingFlowTest {
         f.askForHelp()
         val v = assertIs<TrainingView.Run>(f.view())
         assertEquals(1, v.arrows.size); assertEquals("e4", v.why?.san)
-        f.play("e2", "e4"); f.play("g1", "f3"); f.play("f1", "c4")
+        f.play("e2", "e4"); f.rest(); f.play("g1", "f3"); f.rest(); f.play("f1", "c4"); f.rest()
         val hard = assertIs<TrainingView.Hardest>(f.view())
         assertEquals(1, hard.total); assertNull(hard.hint)
         f.showHint()
@@ -81,28 +82,32 @@ class TrainingFlowTest {
         assertEquals(1, assertIs<TrainingView.Run>(f.view()).step)
     }
 
-    @Test fun aMissedCardTurnsOverAndTheStudentGuardsItInThePile() {
+    @Test fun aMissedCardShowsTheBackAndStillWaitsForTheStudentsMove() {
         val f = flow().also { it.start(); it.clean(); it.clean(); it.clean() }
         val front = assertIs<TrainingView.Card>(f.view())
         assertNull(front.back); assertTrue(f.acceptsMoves); assertEquals(3, front.counts.values.sum())
         assertIs<TrainingAnswer.Wrong>(f.play("a2", "a3"))
-        val back = assertNotNull(assertIs<TrainingView.Card>(f.view()).back)
+        val shown = assertIs<TrainingView.Card>(f.view())
+        val back = assertNotNull(shown.back)
         assertEquals("e4", back.why.san); assertEquals("Ele responde.", back.why.reply); assertEquals("e2" to "e4", back.arrow)
-        assertFalse(f.acceptsMoves)
-        f.cardUnderstood()
+        assertTrue(f.acceptsMoves); assertEquals(front.fen, shown.fen) // same card, the board did not move
+        assertIs<TrainingAnswer.Wrong>(f.play("a2", "a3"))
+        assertEquals(front.fen, assertIs<TrainingView.Card>(f.view()).fen)
+        assertIs<TrainingAnswer.Right>(f.play("e2", "e4")); f.rest()
         assertNull(assertIs<TrainingView.Card>(f.view()).back)
-        assertTrue(f.acceptsMoves)
     }
 
     @Test fun helpOnACardShowsTheBackAndTheEndIsClaimedOnce() {
         val f = flow().also { it.start(); it.clean(); it.clean(); it.clean() }
+        val fen = f.fen
         f.askForHelp()
         assertNotNull(assertIs<TrainingView.Card>(f.view()).back)
-        f.cardUnderstood()
+        assertEquals(fen, f.fen) // "Pedir ajuda" never plays the move
         var guard = 0
         while (f.stage == TrainingStage.PILE && guard++ < 40) {
             // the card on the table is one of the line positions: try each line move until the card accepts it
-            if (LINE.none { (a, b) -> f.play(a, b) is TrainingAnswer.Right }) { f.askForHelp(); f.cardUnderstood() }
+            LINE.none { (a, b) -> f.play(a, b) is TrainingAnswer.Right }.let { assertFalse(it) }
+            f.rest()
         }
         assertIs<TrainingView.Done>(f.view())
         assertTrue(f.claimCompletion()); assertFalse(f.claimCompletion())

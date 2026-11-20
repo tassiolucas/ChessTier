@@ -38,6 +38,11 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.badge.BadgeEarnedUiState
+import app.chesstier.academy.training.DiamondConfetti
+import app.chesstier.celebration.CelebrationFrame
+import app.chesstier.celebration.CelebrationKind
+import app.chesstier.ui.rememberCelebration
+import androidx.compose.ui.graphics.graphicsLayer
 import app.chesstier.resources.Res
 import app.chesstier.resources.badge_back_to_map
 import app.chesstier.resources.badge_delivered_by_lead
@@ -74,7 +79,11 @@ fun BadgeEarnedScreen(state: BadgeEarnedUiState, onContinue: () -> Unit, modifie
     val texts = BadgeEarnedTexts
     val next = state.next
     val nextName = next?.let { texts.opponentName(it.opponentId) }
-    Column(modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 24.dp)) {
+    val kind = CelebrationKind.EXAM // exam day: the biggest celebration (#487)
+    val frame = rememberCelebration(kind, cardCount = 1)
+    Box(modifier.fillMaxSize()) {
+    DiamondConfetti(Modifier.align(Alignment.TopCenter), frame.confetti, kind.intensity)
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 24.dp)) {
       // Content scrolls; the continue button is a fixed footer (#475).
       Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(40.dp))
@@ -89,6 +98,7 @@ fun BadgeEarnedScreen(state: BadgeEarnedUiState, onContinue: () -> Unit, modifie
             style = ChessTier.type.speech.copy(fontSize = 36.sp, lineHeight = 42.sp),
             color = colors.ink,
             textAlign = TextAlign.Center,
+            modifier = Modifier.graphicsLayer { scaleX = frame.titleScale; scaleY = frame.titleScale },
         )
         Spacer(Modifier.height(6.dp))
         Text(
@@ -106,7 +116,7 @@ fun BadgeEarnedScreen(state: BadgeEarnedUiState, onContinue: () -> Unit, modifie
             tailSide = TailSide.Start,
         )
         Spacer(Modifier.height(24.dp))
-        StatBlocks(state, nextName)
+        StatBlocks(state, nextName, frame)
       }
         ChessButton(
             label = next?.let { stringResource(texts.goTo(it.opponentId)) } ?: stringResource(Res.string.badge_back_to_map),
@@ -115,15 +125,16 @@ fun BadgeEarnedScreen(state: BadgeEarnedUiState, onContinue: () -> Unit, modifie
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
         )
     }
+    }
 }
 
 @Composable
-private fun StatBlocks(state: BadgeEarnedUiState, nextName: String?) {
+private fun StatBlocks(state: BadgeEarnedUiState, nextName: String?, frame: CelebrationFrame) {
     val colors = ChessTier.colors
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).hairline(colors.ink)) {
+    Row(Modifier.fillMaxWidth().graphicsLayer { alpha = frame.cards[0]; translationY = (1f - frame.cards[0]) * 24.dp.toPx() }.height(IntrinsicSize.Min).hairline(colors.ink)) {
         StatCell(
             label = stringResource(Res.string.badge_elo_label),
-            value = stringResource(Res.string.badge_elo_value, signed(state.eloDelta), state.newElo),
+            value = stringResource(Res.string.badge_elo_value, signed(frame.eloShown(0, state.eloDelta)), state.newElo - state.eloDelta + frame.eloShown(0, state.eloDelta)),
             modifier = Modifier.weight(1f),
         )
         Box(Modifier.width(1.dp).fillMaxHeight().background(colors.ink))

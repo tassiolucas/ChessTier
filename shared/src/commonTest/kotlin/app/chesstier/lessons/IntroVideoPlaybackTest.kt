@@ -112,4 +112,46 @@ class AfterIntroVideoTest {
     fun replayGoesBackToThePresentationBelow() {
         assertEquals(null, afterIntroVideo(replay = true, presentation = presentation))
     }
+
+    // #476: the first open must never be a mute black screen.
+    @Test
+    fun startsPreparingWithSkipOfferedAndNoBlackScreen() {
+        val start = IntroVideoPlayback()
+        assertEquals(VideoPhase.Preparing, start.phase)
+        assertTrue(start.showsLoading)
+        assertTrue(start.skipVisible)
+    }
+
+    @Test
+    fun preparingToPlayingOnTheFirstFrame() {
+        val playing = IntroVideoPlayback().firstFrameShown()
+        assertEquals(VideoPhase.Playing, playing.phase)
+        assertFalse(playing.showsLoading)
+        assertFalse(playing.skipVisible) // controls hidden until a tap
+        assertTrue(playing.tap().skipVisible)
+    }
+
+    @Test
+    fun downloadingKeepsTheProgressAndPreparingStaysLoading() {
+        val downloading = IntroVideoPlayback().downloading(0.4f)
+        assertEquals(0.4f, downloading.downloadFraction)
+        assertTrue(downloading.showsLoading)
+        assertFalse(downloading.firstFrameShown().showsLoading)
+    }
+
+    @Test
+    fun failureShowsTheMessageAndSkip() {
+        val failed = IntroVideoPlayback().failed()
+        assertEquals(VideoPhase.Failed, failed.phase)
+        assertTrue(failed.showsError)
+        assertFalse(failed.showsLoading)
+        assertTrue(failed.skipVisible)
+    }
+
+    @Test
+    fun aLateFirstFrameDoesNotUndoAFailureOrTheEnd() {
+        assertEquals(VideoPhase.Failed, IntroVideoPlayback().failed().firstFrameShown().phase)
+        assertTrue(IntroVideoPlayback().finish().firstFrameShown().finished)
+        assertEquals(VideoPhase.Failed, IntroVideoPlayback().firstFrameShown().failed().phase) // an error while playing counts too
+    }
 }

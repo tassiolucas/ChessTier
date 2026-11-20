@@ -36,6 +36,7 @@ fun rememberBoardStyle(board: OpponentBoard, night: Boolean = isSystemInDarkThem
 @Composable
 fun ProvidePlayerBoard(preference: app.chesstier.journey.BoardPreference, unlockedTutors: List<String> = emptyList(), content: @Composable () -> Unit) {
     preference.changes.collectAsState().value // observed: a board change restyles what is on screen (#354)
+    preference.tutorChanges.collectAsState().value // same for a tutor board (#495)
     val style = rememberBoardStyle(preference.look(unlockedTutors).board())
     androidx.compose.runtime.CompositionLocalProvider(LocalChessStyle provides style, content = content)
 }

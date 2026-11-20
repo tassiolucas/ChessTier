@@ -14,7 +14,7 @@ data class TrainingArrow(val from: String, val to: String, val kind: TrainingArr
 /** Run phases as the student sees them: GUIDED = "Guiado", ALONE = "Sozinho" (the first run alone and the repeat). */
 enum class RunPhase { GUIDED, ALONE }
 
-/** Back of a card: the move, why, plan and the answer, shown after a miss or a request for help. */
+/** Back of a card: the move, why, plan and the answer, shown after a miss or a request for help; the student still plays the move. */
 data class CardBack(val fen: String, val moveNumber: Int, val white: Boolean, val why: MoveWhy, val arrow: Pair<String, String>)
 
 /** What the training screen shows now. The screen only draws it; every decision lives in [TrainingFlow]. */
@@ -38,7 +38,19 @@ sealed interface TrainingView {
     /** A card of the pile; [back] is set once it was missed or help was asked. */
     data class Card(
         val counts: Map<PileSlot, Int>, val moveNumber: Int, val white: Boolean, val fen: String, val back: CardBack?,
+        /** Cards waiting behind this one: the main pile draws [PileLayers.of] layers for it. */
+        val behind: Int = 0,
     ) : TrainingView
+
+    /** The board moving on its own before the next instruction (#486): [settle] frames one after the other; [Settle.completed] says "Fase concluída". */
+    data class Settling(
+        val settle: Settle, val next: String,
+        /** Piles after the move (a card leaving already counts in its new pile) and the cards still queued behind the table. */
+        val counts: Map<PileSlot, Int> = emptyMap(), val queued: Int = 0,
+    ) : TrainingView {
+        /** The next picture is not one move away (new line, phase or card): the board fades to it instead of cutting. */
+        val fadesToNext: Boolean get() = next != settle.lastFen
+    }
 
     /** End. [cards] are the cards that went into the pile this session; [hardOnes] the moves that caught the student. */
     data class Done(val moves: Int, val cards: Int, val hardOnes: Int, val errors: Int) : TrainingView
@@ -57,15 +69,24 @@ class TrainingFlow(private val pack: TrainingPack, private val session: Training
     private val cardsByFen: Map<String, TrainingCard> =
         TrainingCards.of(pack).groupBy { it.fen }.mapValues { it.value.first() }
 
+    private val settles = ArrayDeque<Settle>()
+    /** The board sequence being played now, null when the board is at rest. */
+    val settling: Settle? get() = settles.firstOrNull()
+
+    /** The screen finished playing [settling]; whatever comes next is shown. */
+    fun settled() { settles.removeFirstOrNull() }
+
+    private fun collectSettles() { settles += session.drainSettles() }
+
     val stage: TrainingStage get() = session.stage
     val phase: PackPhase get() = pack.phase
     val title: String get() = pack.title
     /** Line under the title when the caller has none of its own (themes): the pack's first plan sentence. */
     val subtitle: String get() = TrainingHeading.subtitle(pack)
     val fen: String get() = session.fen
-    /** True when the board takes a move now (not on the intro, a card back or the end). */
+    /** True when the board takes a move now (not on the intro or the end); a revealed card still waits for the student's move. */
     val acceptsMoves: Boolean
-        get() = session.stage != TrainingStage.INTRO && session.stage != TrainingStage.DONE && cardBack == null
+        get() = settles.isEmpty() && session.stage != TrainingStage.INTRO && session.stage != TrainingStage.DONE
 
     /** The student plays the side the pack teaches. */
     val studentWhite: Boolean get() = pack.side == app.chesstier.training.pack.PackSide.WHITE
@@ -79,7 +100,7 @@ class TrainingFlow(private val pack: TrainingPack, private val session: Training
     fun targets(from: String): Set<String> =
         if (acceptsMoves) ChessGame.fromFen(session.fen).legalMoves().filter { it.from == from }.map { it.to }.toSet() else emptySet()
 
-    fun start() = session.acknowledgeIntro().also { clear() }
+    fun start() = session.acknowledgeIntro().also { clear(); collectSettles() }
 
     /** The student moved [from]→[to]. Returns the engine's answer so the screen can react (haptics, sound). */
     fun play(from: String, to: String, promotion: Char? = null): TrainingAnswer {
@@ -89,7 +110,7 @@ class TrainingFlow(private val pack: TrainingPack, private val session: Training
         val expected = session.lineMove
         return session.play(Move(from, to, promotion)).also { answer ->
             when (answer) {
-                is TrainingAnswer.Right -> clear()
+                is TrainingAnswer.Right -> { clear(); collectSettles() }
                 is TrainingAnswer.Wrong -> {
                     mistake = answer
                     if (onCard && expected != null) cardBack = backOf(before, expected.from to expected.to)
@@ -115,22 +136,19 @@ class TrainingFlow(private val pack: TrainingPack, private val session: Training
     /** "Ver dica" on a hard position. */
     fun showHint() { hintShown = true }
 
-    /** "Entendi, guarda no monte": the card goes back to the pile and the next one comes. */
-    fun cardUnderstood() { cardBack = null; mistake = null; revealed = false }
-
     /** True exactly once at the end: credit the Elo and the review on that single true. */
     fun claimCompletion(): Boolean = session.claimCompletion()
 
     val unaidedErrors: Int get() = session.unaidedErrors
     val cardsInPlay: Int get() = session.cardsInPlay
 
-    fun view(): TrainingView = when (session.stage) {
+    fun view(): TrainingView = settling?.let { TrainingView.Settling(it, settles.getOrNull(1)?.frames?.first()?.fen ?: session.fen, session.pileCounts, session.cardsQueued) } ?: when (session.stage) {
         TrainingStage.INTRO -> intro()
         TrainingStage.GUIDED -> run(RunPhase.GUIDED)
         TrainingStage.ALONE, TrainingStage.REPEAT -> run(RunPhase.ALONE)
         TrainingStage.HARDEST -> hardest()
         TrainingStage.PILE -> TrainingView.Card(
-            session.pileCounts, moveNumberOf(session.fen), whiteToMove(session.fen), session.fen, cardBack,
+            session.pileCounts, moveNumberOf(session.fen), whiteToMove(session.fen), session.fen, cardBack, session.cardsBehind,
         )
         TrainingStage.DONE -> TrainingView.Done(session.progress.total.coerceAtLeast(totalMoves()), session.cardsInPlay, session.hardSans.size, session.unaidedErrors)
     }

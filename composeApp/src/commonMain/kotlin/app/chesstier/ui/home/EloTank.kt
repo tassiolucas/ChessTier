@@ -27,7 +27,7 @@ import app.chesstier.resources.elo_celebration_continue
 import app.chesstier.resources.elo_celebration_title
 import app.chesstier.resources.elo_tank_label
 import app.chesstier.ui.ChessTier
-import app.chesstier.ui.PaperButton
+import app.chesstier.ui.kit.DsButton
 import app.chesstier.ui.PaperCard
 import org.jetbrains.compose.resources.stringResource
 
@@ -51,6 +51,6 @@ fun EloCelebration(change: EloChange, onContinue: () -> Unit, modifier: Modifier
     PaperCard(modifier.fillMaxWidth().padding(16.dp)) {
         Text(stringResource(Res.string.elo_celebration_title, change.delta, change.after), style = ChessTier.type.characterName.copy(color = ChessTier.colors.ink))
         if (change.reachedCeiling) Text(stringResource(Res.string.elo_celebration_ceiling), style = ChessTier.type.speech.copy(color = ChessTier.colors.support))
-        PaperButton(stringResource(Res.string.elo_celebration_continue), onContinue, Modifier.fillMaxWidth(), primary = true)
+        DsButton(stringResource(Res.string.elo_celebration_continue), onContinue, Modifier.fillMaxWidth(), primary = true)
     }
 }

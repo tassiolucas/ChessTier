@@ -238,32 +238,6 @@ fun PaperCard(
     )
 }
 
-/** Botão de texto em papel. [primary] usa ferrugem. */
-@Composable
-fun PaperButton(
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    primary: Boolean = false,
-    enabled: Boolean = true,
-) {
-    val bg = if (primary) ChessTier.colors.accent else ChessTier.colors.bubble
-    val fg = if (primary) ChessTier.colors.bubble else ChessTier.colors.ink
-    Box(
-        modifier
-            .alpha(if (enabled) 1f else 0.45f)
-            .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(bg)
-            .border(1.dp, if (primary) ChessTier.colors.accent else ChessTier.colors.support, RoundedCornerShape(14.dp))
-            .clickable(role = Role.Button, enabled = enabled, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 12.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(label, style = MaterialTheme.typography.labelLarge.copy(color = fg), textAlign = TextAlign.Center)
-    }
-}
-
 /** Título de tela com o filete em ferrugem embaixo. */
 @Composable
 fun ScreenTitle(title: String, subtitle: String? = null) {

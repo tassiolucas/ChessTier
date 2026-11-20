@@ -34,7 +34,7 @@ import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.NightColors
 import app.chesstier.ui.FullScreenFrame
-import app.chesstier.ui.PaperButton
+import app.chesstier.ui.kit.DsButton
 import app.chesstier.ui.academy.RecordResume
 import app.chesstier.ui.academy.ResumeTarget
 import app.chesstier.journey.EloChange
@@ -101,7 +101,7 @@ fun FichaRoute(id: String, reviews: ReviewBook, resume: ResumeTarget, onBack: ()
     val due = remember(id) { id in reviews.due(currentTimeMillis() / DAY_MS) }
     val canTrain = app.chesstier.academy.training.rememberHasTrainingPack("openings", id)
     RecordResume(resume, ficha.id, ficha.name, stringResource(Res.string.academy_resume_openings_ficha))
-    FullScreenFrame(onBack) { FichaContent(ficha, replay, onTrain, onPlayHere, dueToday = due, canTrain = canTrain) }
+    FullScreenFrame(onBack) { FichaContent(ficha, replay, onTrain, onPlayHere, dueToday = due, canTrain = canTrain, autoplay = true) }
 }
 
 @Composable

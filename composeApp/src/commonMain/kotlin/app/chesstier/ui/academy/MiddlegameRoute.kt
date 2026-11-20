@@ -47,7 +47,7 @@ fun MiddlegameRoute(itemId: String?, onBack: () -> Unit) {
     val canTrain = env != null && packId != null && rememberHasTrainingPack("middlegame", packId)
     var training by remember(lessonId) { mutableStateOf(false) }
     if (training && lesson != null && packId != null && env != null) {
-        val subject = TrainingSubject(packId, null, null, null, TrainingHeading.levels(lesson.section.levelFrom, lesson.section.levelTo))
+        val subject = TrainingSubject(packId, null, null, TrainingHeading.levels(lesson.section.levelFrom, lesson.section.levelTo))
         TrainingRoute("middlegame", subject, env.reviews, onBack = { training = false }, onFinished = env.onFinished)
         return
     }
