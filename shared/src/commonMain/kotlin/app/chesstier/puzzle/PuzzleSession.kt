@@ -3,6 +3,7 @@ package app.chesstier.puzzle
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
 import app.chesstier.insight.Concept
+import app.chesstier.insight.PieceType
 
 sealed interface PuzzleAttempt {
     /** [reply] is the opponent's scripted answer; null when the puzzle ended. */
@@ -12,8 +13,16 @@ sealed interface PuzzleAttempt {
     data object Illegal : PuzzleAttempt
 }
 
-/** Hints in steps: the theme, then the piece to move, then the move itself. */
+/** What the player is after in a puzzle position, for the first rung of the hint ladder (#63, #480). */
+enum class PuzzleObjective { MATE, WIN_MATERIAL, PROMOTE, BEST_MOVE }
+
+/** A piece and its worth in pawns (queen = 9, rook = 5, bishop and knight = 3, pawn = 1). */
+data class PieceWorth(val piece: PieceType, val points: Int)
+
+/** Hints in steps: the goal (or theme), then the piece to move, then the move itself. */
 sealed interface PuzzleHint {
+    /** Rung 1 when the puzzle has no bank concept (every lesson position): the goal and the worth of the pieces involved. */
+    data class Goal(val objective: PuzzleObjective, val worth: List<PieceWorth>) : PuzzleHint
     data class Theme(val concepts: Set<Concept>) : PuzzleHint
     data class FromSquare(val square: String) : PuzzleHint
     data class FullMove(val move: Move) : PuzzleHint
@@ -64,7 +73,7 @@ class PuzzleSession private constructor(val puzzle: Puzzle, private val script: 
         if (isSolved) return null
         val expected = script[ply]
         val hint = when (hintLevel) {
-            0 -> PuzzleHint.Theme(puzzle.concepts)
+            0 -> if (puzzle.concepts.isEmpty()) goal(expected) else PuzzleHint.Theme(puzzle.concepts)
             1 -> PuzzleHint.FromSquare(expected.from)
             2 -> PuzzleHint.FullMove(expected)
             else -> return null
@@ -72,6 +81,27 @@ class PuzzleSession private constructor(val puzzle: Puzzle, private val script: 
         hintLevel++
         hintsUsed++
         return hint
+    }
+
+    private fun goal(expected: Move): PuzzleHint.Goal {
+        val mover = game.pieceAt(expected.from)?.let(PieceType::of)
+        val captured = game.pieceAt(expected.to)?.let(PieceType::of)
+        val objective = when {
+            endsInMate() -> PuzzleObjective.MATE
+            expected.promotion != null -> PuzzleObjective.PROMOTE
+            captured != null -> PuzzleObjective.WIN_MATERIAL
+            else -> PuzzleObjective.BEST_MOVE
+        }
+        val worth = listOfNotNull(mover, captured).distinct().filter { it != PieceType.KING }
+            .map { PieceWorth(it, it.value / 100) }.sortedByDescending { it.points }
+        return PuzzleHint.Goal(objective, worth)
+    }
+
+    /** True when playing the whole script ends in checkmate (mate in one, two, ...). */
+    private fun endsInMate(): Boolean {
+        val probe = game.copy()
+        script.drop(ply).forEach { probe.applyMove(it) }
+        return probe.isCheckmate()
     }
 
     companion object {
