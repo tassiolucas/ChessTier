@@ -35,7 +35,6 @@ import app.chesstier.lessons.Lesson
 import app.chesstier.lessons.intro
 import app.chesstier.lessons.afterIntroVideo
 import app.chesstier.navigation.immersive
-import app.chesstier.lessons.introVideoSource
 import app.chesstier.lessons.introVideoVolume
 import app.chesstier.lessons.tutorCardEntry
 import kotlinx.coroutines.launch
@@ -349,11 +348,17 @@ fun ChessTierApp(
                                     val target = afterIntroVideo(destination.replay, presentation)
                                     stack = if (target == null) stack.pop() else stack.replaceTop(target)
                                 }
-                                // Plays at once: the cached pack file if there is one, else the bundled film. The pack downloads
-                                // in the background for next time; it never blocks the first showing (#397).
-                                val source = androidx.compose.runtime.remember(destination.tutorId) { facade.introVideoSourceNow(destination.tutorId) }
-                                // Launched on the app scope so leaving the screen when the film ends does not cancel the download.
-                                LaunchedEffect(destination.tutorId) { scope.launch { facade.introVideoPath(destination.tutorId) } }
+                                // The film lives only in the R2 pack: the cached file plays at once; else the pack downloads
+                                // (progress and "Pular" show meanwhile) and the film starts when it is verified.
+                                var source by androidx.compose.runtime.remember(destination.tutorId) { androidx.compose.runtime.mutableStateOf(facade.introVideoSourceNow(destination.tutorId)) }
+                                var downloadFailed by androidx.compose.runtime.remember(destination.tutorId) { androidx.compose.runtime.mutableStateOf(false) }
+                                // Launched on the app scope so leaving the screen does not cancel the download.
+                                LaunchedEffect(destination.tutorId) {
+                                    scope.launch {
+                                        val path = facade.introVideoPath(destination.tutorId)
+                                        if (path != null) source = app.chesstier.lessons.IntroVideoSource.LocalFile(path) else downloadFailed = true
+                                    }
+                                }
                                 val voiceMuted by facade.voiceMuted.collectAsState()
                                 val packProgress by facade.assets.progress.collectAsState()
                                 ImmersiveEffect(destination.immersive)
@@ -364,6 +369,7 @@ fun ChessTierApp(
                                     // No player on this platform: go on without marking the video as seen.
                                     onUnavailable = next,
                                     downloadProgress = packProgress,
+                                    downloadFailed = downloadFailed,
                                 )
                             }
                             Destination.BadgeEarned -> {

@@ -71,9 +71,12 @@ fun IntroVideoPlayer(
     onUnavailable: () -> Unit,
     modifier: Modifier = Modifier,
     downloadProgress: Float = 0f,
+    downloadFailed: Boolean = false,
 ) {
     var playback by remember { mutableStateOf(IntroVideoPlayback()) }
     LaunchedEffect(downloadProgress) { playback = playback.downloading(downloadProgress) }
+    // No file and the download gave up (offline, wrong checksum): the error state with "Pular".
+    LaunchedEffect(downloadFailed, source) { if (downloadFailed && source == IntroVideoSource.Pending) playback = playback.failed() }
     // Any touch on a control restarts the idle timer.
     var interactions by remember { mutableStateOf(0) }
     LaunchedEffect(playback.controlsVisible, playback.paused, interactions) {
@@ -88,7 +91,8 @@ fun IntroVideoPlayer(
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { playback = playback.tap() },
         contentAlignment = Alignment.Center,
     ) {
-        NativeIntroVideo(
+        // The film is only in the R2 pack: nothing plays until the verified file exists.
+        if (source is IntroVideoSource.LocalFile) NativeIntroVideo(
             source = source,
             volume = volume,
             paused = playback.paused,

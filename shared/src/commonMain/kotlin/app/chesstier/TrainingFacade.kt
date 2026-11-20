@@ -1251,7 +1251,7 @@ class TrainingFacade(
     /** Local file of the tutor's intro video (cache, else download); null = skip the video and go on. */
     suspend fun introVideoPath(tutorId: String): String? = assets.fetchIntroVideo(tutorId)
 
-    /** What to play now (cached file or the bundled film); never waits for the pack download (#397). */
+    /** What to play now (the cached file, else Pending until the pack downloads). */
     fun introVideoSourceNow(tutorId: String): app.chesstier.lessons.IntroVideoSource = assets.introVideoSourceNow(tutorId)
 
     suspend fun markIntroVideoSeen(tutorId: String) = progress.markIntroVideoSeen(tutorId)

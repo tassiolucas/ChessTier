@@ -72,6 +72,19 @@ class AssetStoreTest {
         assertNull(s.fetchIntroVideo("sarah"))
     }
 
+    @Test fun noNetworkAndNoCacheLeavesNoPlayableFilm() = runTest {
+        val s = store(FakeSource(manifest = null))
+        assertEquals(app.chesstier.lessons.IntroVideoSource.Pending, s.introVideoSourceNow("sarah"))
+        assertNull(s.fetchIntroVideo("sarah"))
+        assertEquals(app.chesstier.lessons.IntroVideoSource.Pending, s.introVideoSourceNow("sarah"))
+    }
+
+    @Test fun wrongShaLeavesNoPlayableFilm() = runTest {
+        val s = store(FakeSource(manifest = manifestJson(sha = "0".repeat(64))))
+        assertNull(s.fetchIntroVideo("sarah"))
+        assertEquals(app.chesstier.lessons.IntroVideoSource.Pending, s.introVideoSourceNow("sarah"))
+    }
+
     @Test fun firstUseDownloadsAndSecondUsesTheCache() = runTest {
         val source = FakeSource()
         val s = store(source)
@@ -99,12 +112,12 @@ class IntroVideoStartTest {
         override suspend fun fetch(url: String, from: Long, sink: AssetSink): Boolean = kotlinx.coroutines.awaitCancellation()
     }
 
-    @Test fun withTheDownloadStuckTheBundledFilmPlaysAtOnce() = runTest {
+    @Test fun withTheDownloadStuckTheSourceIsPendingAndNothingBlocks() = runTest {
         val s = PackAssetStore(StuckSource(), FakeDisk(), wifiOnly = { false }, onWifi = { true })
-        assertEquals(app.chesstier.lessons.IntroVideoSource.Bundled, s.introVideoSourceNow("sarah"))
+        assertEquals(app.chesstier.lessons.IntroVideoSource.Pending, s.introVideoSourceNow("sarah"))
     }
 
-    @Test fun aCachedFilmIsPlayedInsteadOfTheBundledOne() = runTest {
+    @Test fun aCachedFilmIsPlayedAsALocalFile() = runTest {
         val disk = FakeDisk().also { it.done["v1/sarah/intro.mp4"] = BYTES }
         val s = PackAssetStore(StuckSource(), disk, wifiOnly = { false }, onWifi = { true })
         assertEquals(app.chesstier.lessons.IntroVideoSource.LocalFile("/cache/v1/sarah/intro.mp4"), s.introVideoSourceNow("sarah"))

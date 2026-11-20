@@ -77,14 +77,11 @@ data class IntroVideoPlayback(
 /** The video follows the voice setting: muted voice means a silent film. */
 fun introVideoVolume(voiceMuted: Boolean): Float = if (voiceMuted) 0f else 1f
 
-/** Where the film comes from: the app bundle today, a file of the tutor pack (AssetStore, #311) once it exists. */
+/** Where the film comes from: nowhere yet (the R2 pack is still downloading) or a verified file of the tutor pack (AssetStore). */
 sealed interface IntroVideoSource {
-    data object Bundled : IntroVideoSource
+    data object Pending : IntroVideoSource
     data class LocalFile(val path: String) : IntroVideoSource
 }
-
-fun introVideoSource(localPath: String?, exists: (String) -> Boolean): IntroVideoSource =
-    localPath?.takeIf(exists)?.let(IntroVideoSource::LocalFile) ?: IntroVideoSource.Bundled
 
 /** Where the stack goes when the film ends: null means back to the screen below (a replay from the presentation). */
 fun afterIntroVideo(replay: Boolean, presentation: Destination.FullScreen?): Destination.FullScreen? =
