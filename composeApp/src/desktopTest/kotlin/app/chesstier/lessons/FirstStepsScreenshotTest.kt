@@ -26,6 +26,7 @@ class FirstStepsScreenshotTest {
         return linkedMapOf(
             "1-abertura" to FirstStepsFlow(),
             "2a-tabuleiro" to FirstStepsFlow(stage = FirstStepsStage.BOARD),
+            "2a2-posicao-inicial-peoes" to FirstStepsFlow(stage = FirstStepsStage.START_POSITION),
             "2b-posicao-inicial" to FirstStepsFlow(stage = FirstStepsStage.START_POSITION, placed = 2, groupPlaced = mapOf("b1" to 'N', "g8" to 'n')),
             "3-torre" to FirstStepsFlow(stage = FirstStepsStage.PIECE, run = rook),
             "4-desafio-torre" to FirstStepsFlow(stage = FirstStepsStage.CHALLENGE, run = challenge),

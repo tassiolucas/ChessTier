@@ -14,6 +14,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,11 +86,12 @@ fun LessonRow(
     /** Replaces the number in the frame (the tutorial card has none). */
     mark: String? = null,
     showLevel: Boolean = true,
+    highlightLabel: String? = null,
 ) {
     val colors = ChessTier.colors
     val locked = state == LessonRowState.Locked
     val tap = if (state != LessonRowState.Locked) Modifier.clickable(onClick = onClick) else Modifier
-    val surface = cardSurface(unlocked = !locked)
+    val surface = if (highlightLabel != null) Modifier.flatShadow(colors.ink, 5.dp).background(colors.bubble).hairline(colors.accent, 3.dp) else cardSurface(unlocked = !locked)
     val ink = if (locked) colors.support else colors.ink
     Row(
         modifier.fillMaxWidth().then(surface).then(tap).padding(12.dp),
@@ -98,6 +106,7 @@ fun LessonRow(
             Text(text, style = ChessTier.type.plate.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold), color = numberColor)
         }
         Column(Modifier.weight(1f)) {
+            if (highlightLabel != null) Text(highlightLabel, style = ChessTier.type.plate.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold), color = colors.accent)
             if (kindLabel.isNotEmpty()) Text(kindLabel, style = ChessTier.type.plate.copy(fontSize = 11.sp), color = colors.support)
             Text(title, style = ChessTier.type.speech.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = ink)
             Text(subtitle, style = ChessTier.type.speech.copy(fontSize = 12.sp), color = colors.support)
@@ -180,7 +189,18 @@ fun LessonsContent(
 ) {
     val colors = ChessTier.colors
     val play = stringResource(Res.string.lesson_play)
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+    val next = progress.nextToHighlight(trail)
+    val scroll = rememberScrollState()
+    var listTop by remember { mutableStateOf<Float?>(null) }
+    var nextTop by remember { mutableStateOf<Float?>(null) }
+    // Back from a finished lesson: roll to the one just unlocked (#531), keeping a little of the row above in view.
+    val margin = with(androidx.compose.ui.platform.LocalDensity.current) { 16.dp.toPx() }
+    LaunchedEffect(next, listTop, nextTop) {
+        val top = listTop ?: return@LaunchedEffect
+        val row = nextTop ?: return@LaunchedEffect
+        scroll.scrollTo((scroll.value + row - top - margin).toInt().coerceAtLeast(0))
+    }
+    Column(Modifier.fillMaxWidth().onGloballyPositioned { listTop = it.positionInRoot().y }.verticalScroll(scroll)) {
         LessonHeader(trail, progress, onBack)
         Column(Modifier.padding(start = 16.dp, end = 21.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val tutor = Roster.byId(trail.tutorId)
@@ -198,6 +218,8 @@ fun LessonsContent(
                     playLabel = play,
                     onClick = { onOpenStop(stop) },
                     kindLabel = lessonKindLabel(stop, state == LessonRowState.Done),
+                    highlightLabel = if (stop.number == next) stringResource(Res.string.lesson_next_badge, stop.number) else null,
+                    modifier = if (stop.number == next) Modifier.onGloballyPositioned { nextTop = it.positionInRoot().y } else Modifier,
                 )
             }
             if (onOpenFirstSteps != null) {

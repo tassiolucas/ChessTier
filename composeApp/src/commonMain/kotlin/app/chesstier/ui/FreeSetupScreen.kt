@@ -63,8 +63,6 @@ import app.chesstier.resources.free_clock_classic
 import app.chesstier.resources.free_engine
 import app.chesstier.resources.free_engine_maia
 import app.chesstier.resources.free_engine_stockfish
-import app.chesstier.resources.free_resume
-import app.chesstier.resources.free_resume_subtitle
 import app.chesstier.resources.free_start
 import app.chesstier.resources.free_subtitle
 import app.chesstier.resources.free_title
@@ -229,14 +227,4 @@ private fun clockLabel(clock: TimeControl?): String = when {
     clock == null -> stringResource(Res.string.free_clock_none)
     clock.incrementMs == 0L -> stringResource(Res.string.free_clock_minutes, (clock.initialMs / 60_000).toInt())
     else -> stringResource(Res.string.free_clock_increment, (clock.initialMs / 60_000).toInt(), (clock.incrementMs / 1000).toInt())
-}
-
-/** The "Jogo livre" tab while a game is in progress: one tap to go back to it. */
-@Composable
-fun FreePlayResume(onResume: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 17.dp), verticalArrangement = Arrangement.spacedBy(16.dp, androidx.compose.ui.Alignment.CenterVertically)) {
-        Text(stringResource(Res.string.free_title), style = ChessTier.type.characterName.copy(color = ChessTier.colors.ink))
-        Text(stringResource(Res.string.free_resume_subtitle), style = ChessTier.type.speech.copy(color = ChessTier.colors.support))
-        DsButton(stringResource(Res.string.free_resume), onResume, Modifier.fillMaxWidth().padding(end = 3.dp), primary = true)
-    }
 }

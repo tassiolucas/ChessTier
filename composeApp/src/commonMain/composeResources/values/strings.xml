@@ -604,6 +604,10 @@
     <string name="lesson_puzzle_table_undo">Esse não. Desfaça o lance na mesa: volte a peça para a casa acesa.</string>
     <string name="lesson_puzzle_table_reply">Isso! Agora jogue a resposta do adversário nas casas acesas.</string>
     <string name="lesson_puzzle_next">Próxima posição</string>
+    <string name="lesson_complete_summary">Você terminou %1$s.</string>
+    <string name="lesson_complete_next_unlocked">Próxima aula liberada: Aula %1$d</string>
+    <string name="lesson_complete_all_done">Todas as aulas concluídas. O Dia da prova está liberado.</string>
+    <string name="lesson_next_badge">Próxima: Aula %1$d</string>
     <string name="lesson_done_review_title">Aula concluída</string>
     <string name="lesson_redo">Refazer a aula</string>
     <string name="lesson_back_to_lessons">Voltar às aulas</string>
@@ -655,8 +659,6 @@
     <string name="free_clock_none">Sem relógio</string>
     <string name="free_clock_minutes">%1$d min</string>
     <string name="free_clock_increment">%1$d min + %2$d s</string>
-    <string name="free_resume">Retomar a partida</string>
-    <string name="free_resume_subtitle">Sua partida continua de onde parou.</string>
     <string name="free_start">Começar a partida</string>
     <string name="academy_home_coming_soon">Em breve</string>
     <string name="academy_home_eyebrow">ESTUDE COM O PORQUÊ</string>
@@ -768,7 +770,6 @@
     <string name="academy_middlegame_question">Qual é o plano?</string>
     <string name="academy_middlegame_right">Isso mesmo!</string>
     <string name="academy_middlegame_wrong">Ainda não. Leia a explicação e tente outra opção.</string>
-    <string name="academy_middlegame_done">Concluir aula</string>
     <string name="academy_middlegame_section_fundamentals_title">Fundamentos</string>
     <string name="academy_middlegame_section_fundamentals_summary">Steinitz e Nimzowitsch: acumular pequenas vantagens, controlar o centro, ocupar colunas abertas.</string>
     <string name="academy_middlegame_section_imbalances_title">Desequilíbrios</string>
@@ -1083,7 +1084,7 @@
     <string name="fs_capture_hint_2_body">A torre sobe pela coluna d e pega a dama. Ela vale 9 pontos.</string>
     <string name="fs_capture_other_hint">Outra dica</string>
     <string name="fs_capture_no_hints">Sem mais dicas</string>
-    <string name="fs_done_title">Aula 1 completa!</string>
+    <string name="fs_done_title">Primeiros passos completos!</string>
     <string name="fs_done_speech">Muito bem! Agora você sabe como as peças andam e quanto elas valem.</string>
     <string name="fs_done_learned">O QUE VOCÊ APRENDEU</string>
     <string name="fs_done_pieces">Como cada peça anda (6 de 6)</string>

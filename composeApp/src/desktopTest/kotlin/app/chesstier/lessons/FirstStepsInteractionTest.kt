@@ -145,4 +145,16 @@ class FirstStepsInteractionTest {
         waitForIdle()
         assertEquals(app.chesstier.lessons.firststeps.CaptureOutcome.RIGHT, flow.outcome)
     }
+
+    @Test
+    fun aPieceCanBeDraggedOnTheChallengeBoard() = runComposeUiTest {
+        val run = StarRun.challenge(FirstPiece.ROOK)
+        show(FirstStepsFlow(stage = FirstStepsStage.CHALLENGE, run = run))
+        val target = run.reach.first()
+        val from = squareCenter(run.at)
+        val to = squareCenter(target)
+        onNodeWithTag(BOARD_TAG).performTouchInput { down(from); moveTo((from + to) / 2f); moveTo(to); up() }
+        waitForIdle()
+        assertEquals(target, flow.run!!.at)
+    }
 }

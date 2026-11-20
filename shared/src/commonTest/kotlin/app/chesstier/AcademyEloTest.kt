@@ -27,3 +27,16 @@ class AcademyEloTest {
         assertNull(f.eloChange.value)
     }
 }
+
+/** Middlegame lessons credit the same Elo as a won lesson, shown on the completion screen (#531). */
+class LessonWinEloTest {
+    private fun facade() = TrainingFacade(board = MockChessnutBoard(), progress = InMemoryProgressRepository(), random = Random(1))
+
+    @Test fun finishingALessonCreditsTheLessonWinGainAndReportsIt() = runTest {
+        val f = facade()
+        val change = assertNotNull(f.awardLessonWin())
+        assertEquals(EloRules.LESSON_WIN_GAIN, change.delta)
+        assertEquals(change.after, f.profile.value.estimatedRating)
+        assertNull(f.eloChange.value)
+    }
+}
