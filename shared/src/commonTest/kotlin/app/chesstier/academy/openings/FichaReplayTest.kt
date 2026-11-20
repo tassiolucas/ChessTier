@@ -69,4 +69,12 @@ class FichaReplayTest {
     @Test fun moveTakesAboutOneAndAHalfSecondsAtMost() {
         assertTrue(FichaReplay.STEP_MS in 1000L..1500L)
     }
+
+    @Test fun controlsFollowTheState() {
+        val playing = FichaReplay.start(false)
+        assertEquals(listOf(ReplayControl.PAUSE, ReplayControl.RESTART), playing.controls(total))
+        assertEquals(listOf(ReplayControl.RESUME, ReplayControl.RESTART), playing.pause().controls(total))
+        assertEquals(listOf(ReplayControl.AGAIN), playing.seek(total, total).controls(total))
+        assertEquals(listOf(ReplayControl.RESTART), FichaReplay.start(true).controls(total))
+    }
 }
