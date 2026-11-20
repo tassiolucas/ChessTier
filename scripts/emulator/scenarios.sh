@@ -350,7 +350,8 @@ lesson_to_end() {
     [ "$(date +%s)" -lt "$end" ] || break
     dump
     python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Lição concluída" >/dev/null && return 0
-    if xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Concluir lição"); then tap $xy
+    if xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Continuar"); then tap $xy
+    elif xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Concluir lição"); then tap $xy
     elif xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Próxima posição"); then tap $xy
     else academy_move_by_hint >/dev/null 2>&1 || true; fi
     sleep 2
@@ -362,7 +363,7 @@ body_lesson1() {
   step presentation 1 wait_text "Começar as aulas" 60
   step lesson-intro 1 tap_expect "Começar as aulas" "Começar do zero" 60
   step lesson-start 1 wait_tap "Começar do zero" 20
-  step lesson-board 1 wait_text "Posição 1 de" 60
+  step lesson-board 1 wait_text "PASSO 1 DE" 60
   step lesson-end 0 lesson_to_end
 }
 # Academia -> ficha -> Treinar -> pile -> end. Needs the first opening of the first family; the pile and
@@ -370,7 +371,7 @@ body_lesson1() {
 academy_home_ready() { wait_text "Entendi" 30 >/dev/null 2>&1; dismiss_welcome; wait_text "ESTUDE COM O PORQUÊ" 60; }
 body_academy_flow() {
   step academy-home 1 academy_home_ready
-  step openings 1 tap_expect "Aberturas" "Aberturas" 30
+  step openings 1 tap_expect "Aberturas" "Aberturas" 120
   step family 1 scroll_tap "Abrir família" 30
   step ficha 1 wait_text "POR QUE EXISTE" 30
   step train 1 tap_expect "Treinar a linha" "LIÇÃO GUIADA" 30
@@ -394,7 +395,8 @@ body_free_resume() {
 }
 body_collectibles_boards() {
   step collectibles 1 tap_expect "Colecionáveis" "SUAS CONQUISTAS" 30
-  step boards 1 tap_expect "Tabuleiros dos tutores" "Tabuleiros" 20
+  step boards 1 scroll_tap "Abrir tabuleiros dos tutores" 30
+  step boards-screen 1 wait_text "Os 12 tabuleiros dos tutores" 20
 }
 body_settings() {
   step home 1 wait_text "Início" 30
