@@ -17,6 +17,7 @@ private fun san(moves: String) = moves.split(' ').filter { it.isNotEmpty() }
 
 private fun catalog(eco: String, name: String, moves: String) = BookLine(LineKind.CATALOG, eco, name, san(moves))
 private fun main(id: String, eco: String, name: String, moves: String) = BookLine(LineKind.MAIN, eco, name, san(moves), id)
+private fun variation(id: String, eco: String, name: String, moves: String) = BookLine(LineKind.VARIATION, eco, name, san(moves), id)
 private fun trap(id: String, name: String, moves: String) = BookLine(LineKind.TRAP, "C00", name, san(moves), id)
 
 /** Position reached by playing [moves] (SAN) from the start. */
@@ -79,6 +80,29 @@ class OpeningBookTreeTest {
         assertEquals("f1b5", studied.move.uci())
         assertTrue(studied.fromStudiedLine)
         assertFalse(assertNotNull(ruy.bookReply(position)).fromStudiedLine)
+    }
+
+    @Test fun `main line of the ficha beats its own more frequent variation`() {
+        val position = after("e4 e5 Nf3 Nc6")
+        // Same position, same ficha: main goes Bb5, a variation goes Bc4 (which is also the more frequent move).
+        val book = OpeningBookTree.build(
+            lines + main("ruy", "C60", "Espanhola", "e4 e5 Nf3 Nc6 Bb5 a6") +
+                variation("ruy", "C50", "Espanhola: desvio italiano", "e4 e5 Nf3 Nc6 Bc4 Bc5"),
+        ).tree
+        assertEquals("f1c4", book.bookReply(position)?.move?.uci()) // without a studied line: frequency
+        val studied = assertNotNull(book.bookReply(position, studiedLine = "ruy"))
+        assertEquals("f1b5", studied.move.uci())
+        assertTrue(studied.fromStudiedLine)
+    }
+
+    @Test fun `a variation of the studied ficha is used when its main line is not available`() {
+        val book = OpeningBookTree.build(
+            lines + main("ruy", "C60", "Espanhola", "e4 e5 Nf3 Nc6 Bb5 a6") +
+                variation("ruy", "C45", "Espanhola: escocesa", "e4 e5 Nf3 Nc6 d4 exd4"),
+        ).tree
+        val reply = assertNotNull(book.bookReply(after("e4 e5 Nf3 Nc6 d4"), studiedLine = "ruy"))
+        assertEquals("e5d4", reply.move.uci())
+        assertTrue(reply.fromStudiedLine)
     }
 
     @Test fun `studied line falls back to frequency when the player left it`() {
