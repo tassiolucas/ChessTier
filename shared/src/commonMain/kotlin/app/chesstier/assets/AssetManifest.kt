@@ -6,8 +6,9 @@ import kotlinx.serialization.json.Json
 @Serializable
 data class AssetFile(val path: String, val kind: String, val size: Long, val sha256: String)
 
+/** [tutor] is null for packs that are not a tutor's (e.g. the tablebase): the live manifest has them (#476). */
 @Serializable
-data class AssetPack(val tutor: String, val files: List<AssetFile>)
+data class AssetPack(val tutor: String? = null, val files: List<AssetFile>)
 
 @Serializable
 data class TrainingEntry(val version: Int, val path: String, val size: Long, val sha256: String)
