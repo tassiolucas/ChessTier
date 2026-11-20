@@ -148,10 +148,10 @@ private fun BadgeContent(event: BadgeEvent, flip: Boolean, modifier: Modifier, h
             val height = constraints.maxHeight
             val cell = (width - gutterPx) / 8f
             // The stamp is tilted, so its corners reach past its width: keep a second margin free for them (#475).
-            val stamp = measurables[0].measure(Constraints(maxWidth = (width - 4 * marginPx).toInt().coerceAtLeast(0)))
+            val stamp = measurables[0].measure(Constraints(maxWidth = (width - 8 * marginPx).toInt().coerceAtLeast(0)))
             val cx = gutterPx + (col + 0.5f) * cell
             val cy = (row + 0.5f) * cell
-            val x = (cx - stamp.width / 2f).coerceIn(marginPx, (width - marginPx - stamp.width).coerceAtLeast(marginPx))
+            val x = (cx - stamp.width / 2f).coerceIn(2 * marginPx, (width - 2 * marginPx - stamp.width).coerceAtLeast(2 * marginPx))
             // Acima da casa; na fila do topo, abaixo dela.
             val above = cy - cell * 0.55f - stamp.height
             val y = if (above >= 0f) above else cy + cell * 0.55f

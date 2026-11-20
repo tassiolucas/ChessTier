@@ -96,8 +96,9 @@ class SmallScreensScreenshotTest {
             shoot("partida-aula", night, content = framed(night) { LessonMatchScreen(ui, false, {}, {}, {}, {}, {}, {}) })
             shoot("partida-aula-fim", night, scrollDown = true, content = framed(night) { LessonMatchScreen(ui, false, {}, {}, {}, {}, {}, {}) })
             shoot("partida-aula-opcoes", night, content = framed(night) { LessonMatchScreen(ui, true, {}, {}, {}, {}, {}, {}) })
-            shoot("conquista-selo", night, content = framed(night) { BadgeEarnedScreen(sarahBadge, onContinue = {}) })
-            shoot("selo", night, frames = 3, content = framed(night) {
+            shoot("conquista-selo", night, frames = 120, content = framed(night) { BadgeEarnedScreen(sarahBadge, onContinue = {}) })
+            shoot("conquista-selo-fim", night, frames = 120, scrollDown = true, content = framed(night) { BadgeEarnedScreen(sarahBadge, onContinue = {}) })
+            shoot("selo", night, frames = 40, content = framed(night) {
                 Box(Modifier.fillMaxSize()) { ConceptBadgeOverlay(BadgeEvent("fork", "f6", firstTime = true, ply = 5), false, Modifier.fillMaxSize(), holdMs = 600_000) }
             })
         }
