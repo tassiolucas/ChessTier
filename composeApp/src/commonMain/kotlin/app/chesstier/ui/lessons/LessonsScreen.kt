@@ -1,5 +1,6 @@
 package app.chesstier.ui.lessons
 
+import app.chesstier.lessons.FloorOneGuide
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -183,7 +184,7 @@ fun LessonsContent(trail: TutorLessons, progress: LessonProgress, onOpenStop: (L
                     kindLabel = lessonKindLabel(stop, state == LessonRowState.Done),
                 )
             }
-            Text(stringResource(Res.string.lesson_note, trail.tutorName), Modifier.padding(top = 8.dp), style = ChessTier.type.speech.copy(fontSize = 13.sp), color = colors.ink)
+            Text(if (trail.tutorId == FloorOneGuide.SARAH.id) stringResource(Res.string.lesson_note_tutor_tassio) else stringResource(Res.string.lesson_note, trail.tutorName), Modifier.padding(top = 8.dp), style = ChessTier.type.speech.copy(fontSize = 13.sp), color = colors.ink)
             Text(stringResource(Res.string.lesson_legend), Modifier.padding(bottom = 24.dp), style = ChessTier.type.speech.copy(fontSize = 12.sp), color = colors.support)
         }
     }
