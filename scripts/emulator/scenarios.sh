@@ -268,7 +268,7 @@ scenario() {
   echo "::group::scenario $name"
   SCEN_OK=1; SCEN=$name; rec_start "$name"
   adb shell am force-stop chesstier.app; adb shell pm clear chesstier.app >/dev/null
-  adb shell input keyevent KEYCODE_HOME; sleep 1
+  adb shell input keyevent KEYCODE_HOME; sleep 8 # let the runner settle: back-to-back cold starts caused ANRs
   if [ "$start" = launcher ]; then
     step "$name-start" 1 adb shell monkey -p chesstier.app -c android.intent.category.LAUNCHER 1
   else
@@ -360,7 +360,9 @@ lesson_to_end() {
 body_lesson1() {
   step video-skip 1 skip_video 240
   step presentation 1 wait_text "Começar as aulas" 60
-  step lesson-start 1 tap_expect "Começar as aulas" "Posição 1 de" 60
+  step lesson-intro 1 tap_expect "Começar as aulas" "Começar do zero" 60
+  step lesson-start 1 wait_tap "Começar do zero" 20
+  step lesson-board 1 wait_text "Posição 1 de" 60
   step lesson-end 0 lesson_to_end
 }
 # Academia -> ficha -> Treinar -> pile -> end. Needs the first opening of the first family; the pile and
