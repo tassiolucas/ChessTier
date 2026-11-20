@@ -28,6 +28,7 @@ import app.chesstier.training.session.look
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.zIndex
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import app.chesstier.training.session.PileLayers
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.Text
@@ -97,14 +98,36 @@ private fun Screen(header: String, a: TrainingActions, content: @Composable () -
 @Composable
 fun TrainingScreen(view: TrainingView, ctx: TrainingContext, interaction: BoardInteraction?, a: TrainingActions) {
     val header = stringResource(Res.string.academy_training_header_title, ctx.title)
+    // The screen the board is moving away from: Settling keeps its room (#519), so the board never changes place.
+    val held = remember { HeldScreen() }
+    if (view is TrainingView.Run || view is TrainingView.Hardest) held.view = view
     when (view) {
         is TrainingView.Intro -> IntroScreen(view, ctx, a)
         is TrainingView.Run -> Screen(header, a) { RunScreen(view, ctx.kind, ctx.white, interaction, a) }
         is TrainingView.Hardest -> Screen(header, a) { HardestScreen(view, ctx.kind, ctx.white, interaction, a) }
         is TrainingView.Card -> Screen(header, a) { CardScreen(view, ctx.white, interaction, a) }
-        is TrainingView.Settling -> Screen(header, a) { SettlingScreen(view, ctx.white, a) }
+        is TrainingView.Settling -> Screen(header, a) { SettlingScreen(view, ctx.white, held.view, a) }
         is TrainingView.Done -> DoneScreen(view, ctx, a)
     }
+}
+
+/** The last run/hardest view shown, so a settling board can keep the header and the strip of the screen it came from. */
+private class HeldScreen { var view: TrainingView? = null }
+
+/** Takes its room but is not drawn nor read: what the screen shows around the board while the board moves (#519). */
+private fun Modifier.held(): Modifier = graphicsLayer { alpha = 0f }.clearAndSetSemantics {}
+
+/** The header of a run/hardest screen, invisible: same rows, same heights, so the board stays where it was. */
+@Composable
+private fun HeldHeader(from: TrainingView?) {
+    val hardest = from is TrainingView.Hardest
+    val total = when (from) { is TrainingView.Run -> from.total; is TrainingView.Hardest -> from.total; else -> 1 }
+    ProgressDots(0, total.coerceAtLeast(1), Modifier.held())
+    Row(Modifier.fillMaxWidth().held(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Overline(stringResource(Res.string.academy_training_phase_guided))
+        Overline(stringResource(Res.string.academy_training_phase_alone))
+    }
+    if (hardest) Box(Modifier.padding(horizontal = 14.dp, vertical = 7.dp).held()) { Text(" ", style = ChessTier.type.plate.copy(fontSize = 12.sp)) }
 }
 
 /**
@@ -112,7 +135,7 @@ fun TrainingScreen(view: TrainingView, ctx: TrainingContext, interaction: BoardI
  * instruction come. A phase that ends says "Fase concluída" and fades to the next start position instead of cutting.
  */
 @Composable
-private fun SettlingScreen(v: TrainingView.Settling, white: Boolean, a: TrainingActions) {
+private fun SettlingScreen(v: TrainingView.Settling, white: Boolean, from: TrainingView?, a: TrainingActions) {
     val reduce = LocalReduceMotion.current
     val settle = remember(v.settle, reduce) { v.settle.forMotion(reduce) }
     var shown by remember(settle) { mutableStateOf(0) }
@@ -130,10 +153,12 @@ private fun SettlingScreen(v: TrainingView.Settling, white: Boolean, a: Training
         CardLeaving(v, frame.fen, frame.moved, white, exit, exitProgress.value)
         return
     }
+    HeldHeader(from)
     Crossfade(fading, animationSpec = tween(FADE_MS)) { toNext ->
         TrainingBoard(if (toNext) v.next else frame.fen, white, emptyList(), null, lastMove = frame.moved.takeIf { !toNext })
     }
     if (settle.completed && shown == settle.frames.lastIndex) InstructionStrip(stringResource(Res.string.academy_training_phase_done))
+    else InstructionStrip(stringResource(Res.string.academy_training_your_turn), Modifier.held())
 }
 
 private const val FADE_MS = 350
@@ -363,10 +388,18 @@ private fun FlipCard(back: CardBack?, behind: Float, front: @Composable ColumnSc
 @Composable
 private fun ColumnScope.CardFront(v: TrainingView.Card, white: Boolean, interaction: BoardInteraction?) {
     Overline(stringResource(Res.string.academy_training_card_label, v.moveNumber))
-    Text(stringResource(Res.string.academy_training_card_question), style = ChessTier.type.speech.copy(color = ChessTier.colors.ink, fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium))
+    CardQuestion()
     TrainingBoard(v.fen, white, emptyList(), interaction)
-    Overline(stringResource(if (v.white) Res.string.academy_training_white_plays else Res.string.academy_training_black_plays), color = ChessTier.colors.ink, align = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    CardSideLine(v.white)
 }
+
+@Composable
+private fun CardQuestion(modifier: Modifier = Modifier) =
+    Text(stringResource(Res.string.academy_training_card_question), modifier, style = ChessTier.type.speech.copy(color = ChessTier.colors.ink, fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium))
+
+@Composable
+private fun CardSideLine(white: Boolean, modifier: Modifier = Modifier) =
+    Overline(stringResource(if (white) Res.string.academy_training_white_plays else Res.string.academy_training_black_plays), color = ChessTier.colors.ink, align = TextAlign.Center, modifier = modifier.fillMaxWidth())
 
 /** The back of a missed or revealed card: the line's move (arrow) and why; the board stays live: the student plays the move to go on (#489). */
 @Composable
@@ -403,6 +436,7 @@ internal fun CardLeaving(v: TrainingView.Settling, fen: String, moved: Pair<Stri
     val c = ChessTier.colors
     val face: @Composable ColumnScope.() -> Unit = {
         Overline(stringResource(Res.string.academy_training_card_label, fen.split(' ').getOrNull(5)?.toIntOrNull() ?: 1))
+        CardQuestion(Modifier.held()) // the front's question keeps its row: the board does not rise while the card leaves (#519)
         Box {
             TrainingBoard(fen, white, emptyList(), null, lastMove = moved, frame = if (look.greenFrame) c.good else c.ink)
             if (look.check) Box(
@@ -410,6 +444,7 @@ internal fun CardLeaving(v: TrainingView.Settling, fen: String, moved: Pair<Stri
                 contentAlignment = Alignment.Center,
             ) { Text("✓", style = ChessTier.type.action.copy(color = c.bubble, fontSize = 22.sp)) }
         }
+        CardSideLine(white, Modifier.held())
     }
     if (!look.behindStack) {
         HardCard(
