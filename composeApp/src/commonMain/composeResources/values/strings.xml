@@ -601,6 +601,10 @@
     <string name="lesson_puzzle_table_undo">Esse não. Desfaça o lance na mesa: volte a peça para a casa acesa.</string>
     <string name="lesson_puzzle_table_reply">Isso! Agora jogue a resposta do adversário nas casas acesas.</string>
     <string name="lesson_puzzle_next">Próxima posição</string>
+    <string name="lesson_complete_summary">Você terminou %1$s.</string>
+    <string name="lesson_complete_next_unlocked">Próxima aula liberada: Aula %1$d</string>
+    <string name="lesson_complete_all_done">Todas as aulas concluídas. O Dia da prova está liberado.</string>
+    <string name="lesson_next_badge">Próxima: Aula %1$d</string>
     <string name="lesson_done_review_title">Aula concluída</string>
     <string name="lesson_redo">Refazer a aula</string>
     <string name="lesson_back_to_lessons">Voltar às aulas</string>
@@ -765,7 +769,6 @@
     <string name="academy_middlegame_question">Qual é o plano?</string>
     <string name="academy_middlegame_right">Isso mesmo!</string>
     <string name="academy_middlegame_wrong">Ainda não. Leia a explicação e tente outra opção.</string>
-    <string name="academy_middlegame_done">Concluir aula</string>
     <string name="academy_middlegame_section_fundamentals_title">Fundamentos</string>
     <string name="academy_middlegame_section_fundamentals_summary">Steinitz e Nimzowitsch: acumular pequenas vantagens, controlar o centro, ocupar colunas abertas.</string>
     <string name="academy_middlegame_section_imbalances_title">Desequilíbrios</string>

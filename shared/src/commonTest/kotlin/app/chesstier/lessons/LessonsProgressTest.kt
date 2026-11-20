@@ -64,3 +64,17 @@ class LessonsProgressTest {
         assertEquals(app.chesstier.training.LessonPositions(mapOf("raffi_3" to 2)), app.chesstier.data.LocalProgressRepository(store).getLessonPositions())
     }
 }
+
+/** #531: which lesson the list highlights as "Próxima: Aula N" and scrolls to. */
+class NextToHighlightTest {
+    private val trail = TutorLessons.SARAH
+
+    @Test fun nothingIsHighlightedBeforeAnyLessonIsDone() = assertEquals(null, LessonProgress(0).nextToHighlight(trail))
+
+    @Test fun afterFinishingLessonNTheNextOneIsHighlighted() {
+        assertEquals(2, LessonProgress(1).nextToHighlight(trail))
+        assertEquals(8, LessonProgress(7).nextToHighlight(trail))
+    }
+
+    @Test fun nothingIsHighlightedOnceAllAreDone() = assertEquals(null, LessonProgress(trail.lessons.size).nextToHighlight(trail))
+}

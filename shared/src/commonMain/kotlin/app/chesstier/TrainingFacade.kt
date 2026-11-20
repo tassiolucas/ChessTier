@@ -77,6 +77,7 @@ import app.chesstier.engine.PLAYER_ELO_MAX
 import app.chesstier.engine.settingsFor
 import app.chesstier.engine.opponentFor
 import app.chesstier.lessons.startFen
+import app.chesstier.lessons.LessonCompletion
 import app.chesstier.engine.opponentSettings
 import app.chesstier.chess.BoardOrientation
 import app.chesstier.chess.ChessGame
@@ -747,6 +748,15 @@ class TrainingFacade(
     /** TutorLessons whose puzzle stop the open puzzle belongs to; null = free training. */
     private var trailPuzzle: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>? = null
 
+    private val _lessonCompletion = MutableStateFlow<LessonCompletion?>(null)
+
+    /** The lesson just finished by solving its last position (#531); shown by the completion screen until dismissed. */
+    val lessonCompletion: StateFlow<LessonCompletion?> = _lessonCompletion
+
+    fun dismissLessonCompletion() {
+        _lessonCompletion.value = null
+    }
+
     /** Counts the solved position only while the open stop is still the current one: a replay of a done stop changes nothing. */
     private suspend fun settleTrailPuzzle(open: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>) {
         if (_devMode.value) return
@@ -755,6 +765,11 @@ class TrainingFacade(
         val real = progress.getLessonProgress(trail.tutorId)
         if (real.currentStop(trail) != stop) return
         val next = real.solvePosition(trail) ?: return
+        // Published before the progress so the screen never sees a finished stop without its completion (#531).
+        if (next.completed > real.completed) {
+            val elo = applyElo(celebrate = false) { app.chesstier.journey.EloRules.afterLesson(it, true, _journey.value) }
+            _lessonCompletion.value = LessonCompletion(trail.tutorId, stop.number, elo)
+        }
         progress.saveLessonProgress(trail.tutorId, next)
         setTrail(trail.tutorId, next)
     }
@@ -1316,6 +1331,12 @@ class TrainingFacade(
     suspend fun awardAcademyTraining(): app.chesstier.journey.EloChange? {
         if (_devMode.value) return null
         return applyElo(celebrate = false) { app.chesstier.journey.EloRules.afterAcademy(it, _journey.value) }
+    }
+
+    /** A lesson finished for the first time outside the puzzle trail (middlegame): the same +Elo as a won lesson, shown inline (#531). Null in Dev Mode or with the tank full. */
+    suspend fun awardLessonWin(): app.chesstier.journey.EloChange? {
+        if (_devMode.value) return null
+        return applyElo(celebrate = false) { app.chesstier.journey.EloRules.afterLesson(it, true, _journey.value) }
     }
 
     fun dismissBadgeEarned() {
