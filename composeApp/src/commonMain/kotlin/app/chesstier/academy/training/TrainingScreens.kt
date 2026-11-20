@@ -2,6 +2,11 @@ package app.chesstier.academy.training
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import kotlin.math.ceil
+import kotlin.math.roundToInt
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -30,8 +35,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import app.chesstier.training.session.PileLayers
+import app.chesstier.training.session.UPCOMING_MAX
+import app.chesstier.training.session.UpcomingCard
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +47,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.Composable
+import app.chesstier.ui.LocalBoardProbe
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -143,7 +152,7 @@ private fun SettlingScreen(v: TrainingView.Settling, white: Boolean, from: Train
     val exitProgress = remember(settle) { Animatable(0f) }
     LaunchedEffect(settle) {
         settle.frames.forEachIndexed { i, f -> shown = i; delay(f.holdMs) }
-        if (settle.exit != null && !reduce) exitProgress.animateTo(1f, tween(EXIT_MS)) // the card leaves the table (#489)
+        if (settle.exit != null) exitProgress.animateTo(1f, tween(if (reduce) FADE_MS else EXIT_MS)) // the card leaves the table (#489)
         else if (v.fadesToNext && !reduce) { fading = true; delay(FADE_MS.toLong()) }
         a.onSettled()
     }
@@ -434,8 +443,9 @@ internal fun CardLeaving(v: TrainingView.Settling, fen: String, moved: Pair<Stri
     val lift = with(density) { EXIT_LIFT.toPx() }
     val step = with(density) { STACK_STEP.toPx() }
     val c = ChessTier.colors
+    val reduce = LocalReduceMotion.current
     val face: @Composable ColumnScope.() -> Unit = {
-        Overline(stringResource(Res.string.academy_training_card_label, fen.split(' ').getOrNull(5)?.toIntOrNull() ?: 1))
+        Overline(stringResource(Res.string.academy_training_card_label, moveNumberOf(fen)))
         CardQuestion(Modifier.held()) // the front's question keeps its row: the board does not rise while the card leaves (#519)
         Box {
             TrainingBoard(fen, white, emptyList(), null, lastMove = moved, frame = if (look.greenFrame) c.good else c.ink)
@@ -446,27 +456,30 @@ internal fun CardLeaving(v: TrainingView.Settling, fen: String, moved: Pair<Stri
         }
         CardSideLine(white, Modifier.held())
     }
+    val reach = STACK_STEP * behind
     if (!look.behindStack) {
-        HardCard(
-            Modifier.fillMaxWidth().graphicsLayer {
-                translationX = size.width * 1.15f * progress; translationY = -lift * progress; rotationZ = 14f * progress; alpha = 1f - progress * progress
-            },
-            layers = behind, content = face,
-        )
+        // The next card is already under it with its own position: it rises to the top as this one flies out (#520).
+        Box(Modifier.fillMaxWidth()) {
+            PileUnderlay(v.upcoming, behind, white, promote = if (reduce) 1f else progress, Modifier.matchParentSize().padding(end = reach, bottom = reach))
+            HardCard(
+                Modifier.fillMaxWidth().padding(end = reach, bottom = reach).graphicsLayer {
+                    if (!reduce) { translationX = size.width * 1.15f * progress; translationY = -lift * progress; rotationZ = 14f * progress }
+                    alpha = 1f - progress * progress
+                },
+                shadow = 0.dp, content = face,
+            )
+        }
         return
     }
     // A missed card: it comes off the top, slides down, then passes behind the pile and lands at the bottom of it.
-    val reach = STACK_STEP * behind
     Box(Modifier.fillMaxWidth()) {
-        // the pile: the next card with its layers, drawn above the leaving card once that goes behind (zIndex flips at half)
-        Box(Modifier.matchParentSize().zIndex(0.5f).padding(end = reach, bottom = reach).drawBehind {
-            drawStack(behind, c.bubble, c.ink)
-            drawRect(c.bubble); drawRect(c.ink, style = Stroke(BORDER.toPx()))
-        })
+        // the pile: the next card with its position and layers, drawn above the leaving card once that goes behind (zIndex flips at half)
+        PileUnderlay(v.upcoming, behind + 1f, white, promote = 1f, Modifier.matchParentSize().zIndex(0.5f).padding(end = reach, bottom = reach))
         val out = (progress / 0.5f).coerceIn(0f, 1f)        // 0..1: slides down off the pile
         val back = ((progress - 0.5f) / 0.5f).coerceIn(0f, 1f) // 0..1: tucks in under it
         HardCard(
             Modifier.fillMaxWidth().zIndex(if (progress < 0.5f) 1f else 0f).padding(end = reach, bottom = reach).graphicsLayer {
+                if (reduce) { alpha = 1f - progress; return@graphicsLayer }
                 val s = 1f - 0.04f * progress
                 scaleX = s; scaleY = s
                 translationY = size.height * 0.32f * out - (size.height * 0.32f - step * (behind + 1)) * back
@@ -476,6 +489,38 @@ internal fun CardLeaving(v: TrainingView.Settling, fen: String, moved: Pair<Stri
         )
     }
 }
+
+private fun moveNumberOf(fen: String) = fen.split(' ').getOrNull(5)?.toIntOrNull() ?: 1
+
+/**
+ * The pile under the card on the table (#520): the next cards come with their real positions, loaded ahead and a little
+ * darker (the farther down, the darker); [promote] 0..1 lifts them one place up. At most [UPCOMING_MAX] boards are drawn,
+ * the other layers are plain sheets. Same size as the card on top (it fills its parent).
+ */
+@Composable
+private fun PileUnderlay(upcoming: List<UpcomingCard>, layers: Float, white: Boolean, promote: Float, modifier: Modifier) {
+    val c = ChessTier.colors
+    val step = with(LocalDensity.current) { STACK_STEP.toPx() }
+    Box(modifier) {
+        Box(Modifier.matchParentSize().drawBehind { translate(-step * promote, -step * promote) { drawStack(layers, c.bubble, c.ink) } })
+        upcoming.take(minOf(ceil(layers).toInt(), UPCOMING_MAX)).withIndex().reversed().forEach { (i, card) ->
+            val depth = i + 1 - promote // 0 = on top
+            Box(
+                Modifier.matchParentSize().offset { IntOffset((step * depth).roundToInt(), (step * depth).roundToInt()) }
+                    .background(c.bubble).border(BORDER, c.ink).padding(16.dp),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Overline(stringResource(Res.string.academy_training_card_label, moveNumberOf(card.fen)))
+                    // Decoration under the front card: not the board being played, so the #519 probe skips it.
+                    CompositionLocalProvider(LocalBoardProbe provides null) { TrainingBoard(card.fen, white, emptyList(), null) }
+                }
+                Box(Modifier.matchParentSize().background(c.ink.copy(alpha = (SCRIM * depth).coerceIn(0f, SCRIM * UPCOMING_MAX))))
+            }
+        }
+    }
+}
+
+private const val SCRIM = 0.08f
 
 /** Layers drawn behind the card on the table for [cards] waiting: the table card is one of [PileLayers.MAX]. */
 internal fun layersBehind(cards: Int) = (PileLayers.of(cards + 1) - 1).coerceAtLeast(0)
