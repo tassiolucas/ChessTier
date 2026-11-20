@@ -26,6 +26,8 @@ class BookTrailTest {
             BookLine(LineKind.MAIN, "C50", "Italiana", san("e4 e5 Nf3 Nc6 Bc4 Bc5"), "italiana"),
             BookLine(LineKind.VARIATION, "C50", "Dois Cavalos", san("e4 e5 Nf3 Nc6 Bc4 Nf6"), "italiana"),
             BookLine(LineKind.CATALOG, "C50", "Italian Game: Hungarian", san("e4 e5 Nf3 Nc6 Bc4 Be7")),
+            BookLine(LineKind.CATALOG, "C51", "Evans Gambit", san("e4 e5 Nf3 Nc6 Bc4 Bc5 b4")),
+            BookLine(LineKind.CATALOG, "C54", "Giuoco Piano: Castling", san("e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 d3")),
         ),
     ).tree
 
@@ -67,5 +69,21 @@ class BookTrailTest {
         val a = trail("e4 e5 Nf3 Nc6 Bc4 Bc5")
         val b = trail("Nf3 Nc6 e4 e5 Bc4 Bc5")
         assertEquals(a.current?.name, b.current?.name)
+    }
+
+    @Test
+    fun followingTheBookPastTheEndOfTheFichaIsNotLeavingIt() {
+        val t = trail("e4 e5 Nf3 Nc6 Bc4 Bc5 b4")
+        assertEquals("Gambito Evans", t.current?.name)
+        assertNull(t.note)
+    }
+
+    @Test
+    fun returningToTheBookByTransposition_dropsTheOutOfBookNote() {
+        val out = trail("e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6")
+        assertEquals(BookNote.OutOfBook, out.note)
+        val back = trail("e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6 O-O") // same position as O-O Nf6 d3
+        assertNotNull(back.current)
+        assertNull(back.note)
     }
 }

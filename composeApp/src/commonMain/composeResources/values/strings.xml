@@ -218,7 +218,7 @@
     <string name="match_plate">ANDAR %1$d · %2$s</string>
     <string name="match_plate_academy">ACADEMIA · ABERTURAS</string>
     <string name="book_strip_main_line">%1$s · linha principal</string>
-    <string name="book_strip_left_line">Você saiu da linha principal: isto é a %1$s</string>
+    <string name="book_strip_left_line">Você saiu da linha principal: agora é %1$s</string>
     <string name="book_strip_out_of_book">Fora do livro: agora é com você</string>
     <string name="match_back">Voltar</string>
     <string name="match_menu">Opções da partida</string>
