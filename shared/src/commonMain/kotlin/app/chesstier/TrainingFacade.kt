@@ -708,7 +708,9 @@ class TrainingFacade(
         if (_gameActive.value) return false
         val floor = app.chesstier.journey.Roster.all.firstOrNull { it.id == trail.tutorId }?.floor ?: return false
         val pack = lessonPacks(floor) ?: return false
-        val position = stopPicker.next("${trail.tutorId}-${stop.number}", pack, kind.theme.lichess, kind.positions) ?: return false
+        val earlier = trail.lessons.filter { it.number < stop.number }.mapNotNull { (it.kind as? app.chesstier.lessons.LessonFormat.Puzzles)?.let { k -> k.theme.lichess to k.positions } }
+        val reserved = app.chesstier.puzzle.LessonStopPicker.reservedBy(pack, earlier)
+        val position = stopPicker.next("${trail.tutorId}-${stop.number}", pack, kind.theme.lichess, kind.positions, reserved) ?: return false
         val puzzle = position.toPuzzle()
         val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
         puzzleSession = session
