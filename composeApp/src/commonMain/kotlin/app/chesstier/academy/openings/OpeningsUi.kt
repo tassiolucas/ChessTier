@@ -413,7 +413,7 @@ fun FichaContent(
         )
         MoveBar(shown.sans, ply, onPly = { planArrow = null; flash = null; walk?.cancel(); player = player.seek(it, shown.sans.size) })
         if (autoplay) ReplayControls(
-            player,
+            player, shown.sans.size,
             onToggle = { walk?.cancel(); player = if (player.playing) player.pause() else player.resume(shown.sans.size) },
             onRestart = { walk?.cancel(); planArrow = null; flash = null; player = player.restart() },
         )
@@ -519,17 +519,20 @@ private fun LineList(title: String, lines: List<FichaLine>) = InkBox {
     }
 }
 
-/** Pause/continue and "from the start"; both are plain outline buttons. Under reduced motion there is nothing to pause. */
+/** Labels follow the state (see [FichaReplay.controls]): Pausar / Continuar + Rever do início, and at the end a single Ver de novo. */
 @Composable
-private fun ReplayControls(player: FichaReplay, onToggle: () -> Unit, onRestart: () -> Unit) {
+private fun ReplayControls(player: FichaReplay, total: Int, onToggle: () -> Unit, onRestart: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (!player.reduceMotion) {
-            DsButton(
-                stringResource(if (player.playing) Res.string.academy_openings_replay_pause else Res.string.academy_openings_replay_resume),
-                onClick = onToggle, primary = true, modifier = Modifier.weight(1f),
-            )
+        player.controls(total).forEach { control ->
+            val toggle = control == ReplayControl.PAUSE || control == ReplayControl.RESUME
+            val label = when (control) {
+                ReplayControl.PAUSE -> Res.string.academy_openings_replay_pause
+                ReplayControl.RESUME -> Res.string.academy_openings_replay_resume
+                ReplayControl.RESTART -> Res.string.academy_openings_replay_restart
+                ReplayControl.AGAIN -> Res.string.academy_openings_replay_again
+            }
+            DsButton(stringResource(label), onClick = if (toggle) onToggle else onRestart, primary = toggle || control == ReplayControl.AGAIN, modifier = Modifier.weight(1f))
         }
-        DsButton(stringResource(Res.string.academy_openings_replay_restart), onClick = onRestart, modifier = Modifier.weight(1f))
     }
 }
 

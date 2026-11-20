@@ -570,7 +570,7 @@
     <string name="welcome_title">Boas-vindas ao ChessTier</string>
     <string name="welcome_subtitle">Escolha o tabuleiro em que você vai jogar e estudar. Dá para trocar depois, nas opções.</string>
     <string name="welcome_start">Começar</string>
-    <string name="board_picker_use">Usar %1$s</string>
+    <string name="board_picker_applied">Tabuleiro: %1$s</string>
     <string name="board_picker_selected">%1$s, selecionado</string>
     <string name="lesson_match_resident">Tutor</string>
     <string name="lesson_match_you">Você</string>
@@ -595,7 +595,10 @@
     <string name="lesson_puzzle_table_undo">Esse não. Desfaça o lance na mesa: volte a peça para a casa acesa.</string>
     <string name="lesson_puzzle_table_reply">Isso! Agora jogue a resposta do adversário nas casas acesas.</string>
     <string name="lesson_puzzle_next">Próxima posição</string>
-    <string name="lesson_puzzle_finish">Concluir aula</string>
+    <string name="lesson_done_review_title">Aula concluída</string>
+    <string name="lesson_redo">Refazer a aula</string>
+    <string name="lesson_back_to_lessons">Voltar às aulas</string>
+    <string name="lesson_redo_notice">Treino livre: não vale Elo</string>
     <string name="lesson_puzzle_unavailable">Não há quebra-cabeças disponíveis agora. Tente de novo em instantes.</string>
     <string name="lesson_puzzle_hint_theme">O tema é: %1$s.</string>
     <string name="lesson_puzzle_hint_piece">Mova a peça da casa %1$s.</string>

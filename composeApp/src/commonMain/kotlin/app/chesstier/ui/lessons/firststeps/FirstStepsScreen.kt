@@ -55,6 +55,8 @@ import app.chesstier.lessons.firststeps.SetupGroup
 import app.chesstier.match.MatchPose
 import app.chesstier.resources.*
 import app.chesstier.ui.BoardInteraction
+import app.chesstier.ui.reportBoardBounds
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.LocalChessStyle
@@ -76,6 +78,7 @@ import org.jetbrains.compose.resources.stringResource
 internal const val BOARD_TAG = "first-steps-board"
 private const val STEPS = 10
 private const val TEST_POSITIONS = 3
+private const val MANY_MOVES = 99
 
 /** Aula 1 "Primeiros passos" (#477): holds the flow state; finishing (or passing the test) completes Sarah's stop 1. */
 @Composable
@@ -152,27 +155,36 @@ private fun BoardFrame(
     top: @Composable ColumnScope.() -> Unit,
     bottom: @Composable ColumnScope.() -> Unit,
     board: @Composable () -> Unit,
+    topStates: List<@Composable ColumnScope.() -> Unit> = emptyList(),
+    bottomStates: List<@Composable ColumnScope.() -> Unit> = emptyList(),
 ) = FrameShell(footer) { viewport ->
+    // #519: the board is sized from the tallest top and bottom the screen can show (every speech, hint and counter), never from
+    // the current one, so it keeps its size and place whatever the state. The other states are measured, never placed.
     Layout(
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = top)
             Box { board() }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = bottom)
+            topStates.forEach { Column(Modifier.clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(8.dp), content = it) }
+            bottomStates.forEach { Column(Modifier.clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(8.dp), content = it) }
         },
     ) { measurables, constraints ->
         val width = constraints.maxWidth
         val free = Constraints(minWidth = width, maxWidth = width)
         val head = measurables[0].measure(free)
         val foot = measurables[2].measure(free)
+        val extra = measurables.drop(3).map { it.measure(free) }
+        val headRoom = maxOf(head.height, extra.take(topStates.size).maxOfOrNull { it.height } ?: 0)
+        val footRoom = maxOf(foot.height, extra.drop(topStates.size).maxOfOrNull { it.height } ?: 0)
         val gap = BODY_GAP.roundToPx()
-        val left = viewport.roundToPx() - BODY_TAIL.roundToPx() - gap - head.height - foot.height - 2 * gap
+        val left = viewport.roundToPx() - BODY_TAIL.roundToPx() - gap - headRoom - footRoom - 2 * gap
         // Too little height for a usable board: take the full width like the design and let the body scroll (⌄ says so).
         val side = if (left >= MIN_BOARD.roundToPx()) left.coerceAtMost(width) else width
         val grid = measurables[1].measure(Constraints.fixed(side, side))
-        layout(width, head.height + gap + side + gap + foot.height) {
+        layout(width, headRoom + gap + side + gap + footRoom) {
             head.place(0, 0)
-            grid.place((width - side) / 2, head.height + gap)
-            foot.place(0, head.height + gap + side + gap)
+            grid.place((width - side) / 2, headRoom + gap)
+            foot.place(0, headRoom + gap + side + gap)
         }
     }
 }
@@ -241,7 +253,7 @@ private fun Board(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) {
         userColor = PlayerColor.WHITE,
         orientation = null,
         highlight = null,
-        modifier = Modifier.fillMaxWidth().testTag(BOARD_TAG),
+        modifier = Modifier.fillMaxWidth().testTag(BOARD_TAG).reportBoardBounds(),
         interaction = interaction,
         onSquareTap = tapSquare,
         marks = firstStepsMarks(flow),
@@ -315,11 +327,8 @@ private fun SetupStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) =
         val label = setupPlace.getOrNull(flow.placed)?.let { stringResource(it) } ?: stringResource(Res.string.fs_setup_first_piece)
         DsButton(label, { onFlow(flow.next()) }, Modifier.fillMaxWidth(), primary = true)
     },
-    top = {
-        HeadLine(stringResource(Res.string.fs_setup_title), stringResource(Res.string.fs_step, flow.step))
-        SegmentBar(flow.step, count = STEPS)
-        Sarah(stringResource(setupSpeech[flow.placed]), compact = true)
-    },
+    top = setupTop(flow, setupSpeech[flow.placed]),
+    topStates = setupSpeech.map { setupTop(flow, it) },
     board = { Board(flow, onFlow) },
     bottom = {
     Row(Modifier.fillMaxWidth()) {
@@ -334,6 +343,12 @@ private fun SetupStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) =
     Subtitle(stringResource(Res.string.fs_setup_note))
     },
 )
+
+private fun setupTop(flow: FirstStepsFlow, speech: StringResource): @Composable ColumnScope.() -> Unit = {
+    HeadLine(stringResource(Res.string.fs_setup_title), stringResource(Res.string.fs_step, flow.step))
+    SegmentBar(flow.step, count = STEPS)
+    Sarah(stringResource(speech), compact = true)
+}
 
 private fun FirstPiece.nameRes(): StringResource = when (this) {
     FirstPiece.ROOK -> Res.string.fs_piece_rook
@@ -391,6 +406,15 @@ private fun PieceIcon(piece: FirstPiece, size: androidx.compose.ui.unit.Dp) {
 private fun PieceStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) {
     val run = checkNotNull(flow.run)
     val challenge = flow.stage == FirstStepsStage.CHALLENGE
+    val speech = when {
+        !challenge -> flow.piece.speechRes()
+        run.done -> Res.string.fs_challenge_done_speech
+        flow.challengeHint -> Res.string.fs_challenge_hint_speech
+        else -> flow.piece.challengeSpeechRes()
+    }
+    // every speech this screen can show (#519): the board is sized for the longest
+    val speeches = if (challenge) listOf(flow.piece.challengeSpeechRes(), Res.string.fs_challenge_done_speech, Res.string.fs_challenge_hint_speech)
+        else FirstPiece.entries.map { it.speechRes() }
     BoardFrame(
         footer = {
             if (!challenge) {
@@ -404,28 +428,8 @@ private fun PieceStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) {
                 else ChessButton(stringResource(Res.string.fs_take_stars, run.total), ButtonKind.Locked, {}, Modifier.fillMaxWidth())
             }
         },
-        top = {
-            val stepLabel = stringResource(if (challenge) Res.string.fs_step_challenge else Res.string.fs_step, flow.step)
-            if (challenge) HeadLine(stringResource(flow.piece.challengeTitleRes()), stepLabel)
-            else {
-                PieceRow(flow.piece)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stepLabel, style = ChessTier.type.plate, color = ChessTier.colors.support)
-                    Text(
-                        stringResource(Res.string.fs_piece_counter, stringResource(flow.piece.nameRes()).uppercase(), flow.pieceIndex + 1),
-                        style = ChessTier.type.plate, color = ChessTier.colors.support,
-                    )
-                }
-            }
-            SegmentBar(flow.step, count = STEPS)
-            val speech = when {
-                !challenge -> flow.piece.speechRes()
-                run.done -> Res.string.fs_challenge_done_speech
-                flow.challengeHint -> Res.string.fs_challenge_hint_speech
-                else -> flow.piece.challengeSpeechRes()
-            }
-            Sarah(stringResource(speech), compact = true)
-        },
+        top = pieceTop(flow, challenge, speech),
+        topStates = speeches.map { pieceTop(flow, challenge, it) },
         board = { Board(flow, onFlow) },
         bottom = {
             if (!challenge) Subtitle(stringResource(Res.string.fs_piece_instruction, run.total))
@@ -437,7 +441,25 @@ private fun PieceStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) {
                 style = ChessTier.type.speech.copy(fontWeight = FontWeight.SemiBold), color = ChessTier.colors.ink,
             )
         },
+        bottomStates = if (challenge) listOf({ Text(stringResource(Res.string.fs_stars_moves_many, run.collected, run.total, MANY_MOVES), style = ChessTier.type.speech.copy(fontWeight = FontWeight.SemiBold), color = ChessTier.colors.ink) }) else emptyList(),
     )
+}
+
+private fun pieceTop(flow: FirstStepsFlow, challenge: Boolean, speech: StringResource): @Composable ColumnScope.() -> Unit = {
+    val stepLabel = stringResource(if (challenge) Res.string.fs_step_challenge else Res.string.fs_step, flow.step)
+    if (challenge) HeadLine(stringResource(flow.piece.challengeTitleRes()), stepLabel)
+    else {
+        PieceRow(flow.piece)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(stepLabel, style = ChessTier.type.plate, color = ChessTier.colors.support)
+            Text(
+                stringResource(Res.string.fs_piece_counter, stringResource(flow.piece.nameRes()).uppercase(), flow.pieceIndex + 1),
+                style = ChessTier.type.plate, color = ChessTier.colors.support,
+            )
+        }
+    }
+    SegmentBar(flow.step, count = STEPS)
+    Sarah(stringResource(speech), compact = true)
 }
 
 @Composable
@@ -526,29 +548,35 @@ private fun CaptureStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit)
             else -> ChessButton(stringResource(Res.string.fs_capture_no_hints), ButtonKind.Locked, {}, Modifier.fillMaxWidth())
         }
     },
-    top = {
-        HeadLine(stringResource(Res.string.fs_capture_title), stringResource(Res.string.fs_step, flow.step))
-        SegmentBar(flow.step, count = STEPS)
-        Subtitle(stringResource(Res.string.fs_capture_subtitle))
-        val speech = when {
-            flow.outcome == CaptureOutcome.RIGHT -> Res.string.fs_capture_right
-            flow.outcome == CaptureOutcome.WRONG -> Res.string.fs_capture_wrong
-            flow.hints == 2 -> Res.string.fs_capture_speech_2
-            else -> Res.string.fs_capture_speech_0
-        }
-        Sarah(stringResource(speech), compact = true)
-    },
+    top = captureTop(flow, when {
+        flow.outcome == CaptureOutcome.RIGHT -> Res.string.fs_capture_right
+        flow.outcome == CaptureOutcome.WRONG -> Res.string.fs_capture_wrong
+        flow.hints == 2 -> Res.string.fs_capture_speech_2
+        else -> Res.string.fs_capture_speech_0
+    }),
+    topStates = listOf(Res.string.fs_capture_right, Res.string.fs_capture_wrong, Res.string.fs_capture_speech_2, Res.string.fs_capture_speech_0).map { captureTop(flow, it) },
+    bottomStates = listOf(1, 2).map { hints -> { CaptureHint(hints) } },
     board = { Board(flow, onFlow) },
     bottom = {
-        if (flow.hints >= 1) Card(strong = true) {
-            SectionLabel(stringResource(if (flow.hints == 1) Res.string.fs_capture_hint_1 else Res.string.fs_capture_hint_2))
-            Text(
-                stringResource(if (flow.hints == 1) Res.string.fs_capture_hint_1_body else Res.string.fs_capture_hint_2_body),
-                style = ChessTier.type.speech, color = ChessTier.colors.ink,
-            )
-        }
+        if (flow.hints >= 1) CaptureHint(flow.hints)
     },
 )
+
+private fun captureTop(flow: FirstStepsFlow, speech: StringResource): @Composable ColumnScope.() -> Unit = {
+    HeadLine(stringResource(Res.string.fs_capture_title), stringResource(Res.string.fs_step, flow.step))
+    SegmentBar(flow.step, count = STEPS)
+    Subtitle(stringResource(Res.string.fs_capture_subtitle))
+    Sarah(stringResource(speech), compact = true)
+}
+
+@Composable
+private fun CaptureHint(hints: Int) = Card(strong = true) {
+    SectionLabel(stringResource(if (hints == 1) Res.string.fs_capture_hint_1 else Res.string.fs_capture_hint_2))
+    Text(
+        stringResource(if (hints == 1) Res.string.fs_capture_hint_1_body else Res.string.fs_capture_hint_2_body),
+        style = ChessTier.type.speech, color = ChessTier.colors.ink,
+    )
+}
 
 @Composable
 private fun FinishStage(passedTest: Boolean, onBack: () -> Unit, onNextLesson: () -> Unit) = Frame(
