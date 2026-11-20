@@ -44,9 +44,13 @@ class LessonPuzzlesRealResourcesTest {
 
 /** #536: the lessons of a floor open on different positions of their own theme. */
 class LessonDistinctPositionsTest {
+    // Parsing a pack replays every move of every row: do it once per floor, not once per puzzle started.
+    private val packs = HashMap<Int, app.chesstier.puzzle.LessonPack?>()
+    private suspend fun pack(floor: Int) = if (floor in packs) packs[floor] else readLessonPack(floor).also { packs[floor] = it }
+
     private fun facade() = TrainingFacade(
         board = MockChessnutBoard(), random = Random(1),
-        puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = ::readLessonPack,
+        puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = ::pack,
     )
 
     @Test fun lessonsOfAFloorNeverShareAPositionAndMatchTheirTheme() = runBlocking {
@@ -54,7 +58,7 @@ class LessonDistinctPositionsTest {
         for (trail in TutorLessons.all.filter { it.lessons.isNotEmpty() }) {
             val facade = facade().also { it.initialize(); it.onDevShake(); it.confirmDevMode() }
             val owner = HashMap<String, Int>()
-            val pack = readLessonPack(app.chesstier.journey.Roster.all.first { it.id == trail.tutorId }.floor)
+            val pack = pack(app.chesstier.journey.Roster.all.first { it.id == trail.tutorId }.floor)
             for (stop in trail.lessons) {
                 val kind = stop.kind as? LessonFormat.Puzzles ?: continue
                 repeat(kind.positions) {

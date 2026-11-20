@@ -36,7 +36,7 @@ class LessonStopPicker(private val log: (String) -> Unit = ::logInfo) {
             val band = (pack.ratingBand.first - margin)..(pack.ratingBand.last + margin)
             val inBand = pack.select(themes, band)
             val pick = inBand.firstOrNull { it.id in allowed && it.id !in seen }
-            if (pick != null && (inBand.size >= count || inBand.size == themed.size)) {
+            if (pick != null && (inBand.size >= count || inBand.size == all.size)) {
                 if (margin > 0) log("lesson $stopKey: widened the band $band (+-$margin) to reach $count positions, found ${inBand.size}")
                 seen += pick.id
                 return pick

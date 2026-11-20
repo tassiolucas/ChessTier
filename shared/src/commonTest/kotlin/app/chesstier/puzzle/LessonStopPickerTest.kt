@@ -54,4 +54,10 @@ class LessonStopPickerTest {
         val picker = LessonStopPicker {}
         assertEquals("c", picker.next("k", pack, setOf("pin"), 1, setOf("c"))?.id)
     }
+
+    @Test fun terminatesWhenFewerThemedPositionsThanTheCountAndSomeAreReserved() {
+        val small = LessonPack(3, 800..1000, listOf(pos("x", 850, "fork"), pos("y", 900, "fork")))
+        val picked = LessonStopPicker {}.next("k", small, setOf("fork"), 3, setOf("x"))
+        assertEquals("y", picked?.id)
+    }
 }
