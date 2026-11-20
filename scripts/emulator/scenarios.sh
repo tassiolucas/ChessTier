@@ -281,6 +281,9 @@ video_not_black() {
     echo "t=$((i * 2))s dark=$d"
     dump; UI texts "$OUT/ui.xml" | tr '\n' '|'; echo
     python3 -I -c "import sys; sys.exit(not float(sys.argv[1]) < 0.9)" "$d" && best=0
+    # Since #509 the film is only in the R2 pack: a dark screen with the loading/error text and "Pular" is the
+    # designed state (not the blank black screen of #476), so the player UI on screen also counts.
+    python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Pular" >/dev/null && best=0
     sleep 2
   done
   echo "::group::player log"; adb logcat -d -s IntroVideo:V | tail -30; echo "::endgroup::"
@@ -291,7 +294,7 @@ body_video_first_open() {
   step video-loading-or-playing 1 skip_video 120
 }
 body_free_play() {
-  step free-start 1 wait_tap "Começar a partida" 20
+  step free-start 1 wait_tap "Começar a partida" 90 # slow runner: am start can time out (13 s) and one dump takes up to 30 s
   step free-intro 0 wait_tap "Começar" 10 # first-game dialog ("Primeira partida")
   step free-move 1 move e2 e4
   step free-reply 1 reply_after_move
@@ -301,6 +304,9 @@ body_academy() {
   step academy-move 1 academy_move_by_hint
 }
 
+# A loaded runner makes SystemUI/system_server miss the ANR deadline and a dialog covers the app (open-app/home in
+# runs 44670033561 and 44675691928); the per-dump "Wait" tap loses to the reopening dialog, so hide them.
+adb shell settings put global hide_error_dialogs 1 || true
 adb install -r -g "$APK" >/dev/null || { echo "install failed"; FAILED=1; }
 scenario video-first-open 1 lessons/1 body_video_first_open
 scenario open-app 1 launcher body_open_app
