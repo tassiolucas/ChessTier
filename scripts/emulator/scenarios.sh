@@ -304,6 +304,9 @@ body_academy() {
   step academy-move 1 academy_move_by_hint
 }
 
+# A loaded runner makes SystemUI/system_server miss the ANR deadline and a dialog covers the app (open-app/home in
+# runs 44670033561 and 44675691928); the per-dump "Wait" tap loses to the reopening dialog, so hide them.
+adb shell settings put global hide_error_dialogs 1 || true
 adb install -r -g "$APK" >/dev/null || { echo "install failed"; FAILED=1; }
 scenario video-first-open 1 lessons/1 body_video_first_open
 scenario open-app 1 launcher body_open_app
