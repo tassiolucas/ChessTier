@@ -294,7 +294,7 @@ body_video_first_open() {
   step video-loading-or-playing 1 skip_video 120
 }
 body_free_play() {
-  step free-start 1 wait_tap "Começar a partida" 20
+  step free-start 1 wait_tap "Começar a partida" 90 # slow runner: am start can time out (13 s) and one dump takes up to 30 s
   step free-intro 0 wait_tap "Começar" 10 # first-game dialog ("Primeira partida")
   step free-move 1 move e2 e4
   step free-reply 1 reply_after_move
