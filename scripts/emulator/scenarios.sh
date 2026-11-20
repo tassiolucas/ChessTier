@@ -281,6 +281,9 @@ video_not_black() {
     echo "t=$((i * 2))s dark=$d"
     dump; UI texts "$OUT/ui.xml" | tr '\n' '|'; echo
     python3 -I -c "import sys; sys.exit(not float(sys.argv[1]) < 0.9)" "$d" && best=0
+    # Since #509 the film is only in the R2 pack: a dark screen with the loading/error text and "Pular" is the
+    # designed state (not the blank black screen of #476), so the player UI on screen also counts.
+    python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Pular" >/dev/null && best=0
     sleep 2
   done
   echo "::group::player log"; adb logcat -d -s IntroVideo:V | tail -30; echo "::endgroup::"
