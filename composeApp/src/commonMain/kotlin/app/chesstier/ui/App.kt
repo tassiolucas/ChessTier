@@ -41,6 +41,9 @@ import kotlinx.coroutines.launch
 import app.chesstier.journey.board
 import app.chesstier.ui.lessons.LessonPuzzleScreen
 import app.chesstier.ui.lessons.firststeps.FirstStepsScreen
+import app.chesstier.resources.Res
+import app.chesstier.resources.lesson_first_steps_passed
+import org.jetbrains.compose.resources.stringResource
 import app.chesstier.ui.home.HomeHubScreen
 import app.chesstier.ui.lessons.LessonsContent
 import app.chesstier.ui.intro.IntroScreen
@@ -98,6 +101,7 @@ fun ChessTierApp(
         stack = FirstRun.back(stack, facade.boardPreference)
     }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var firstStepsNotice by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     // The tutor's card: her video the first time, the lessons afterwards (#283).
     val openTutorCard: () -> Unit = {
         scope.launch {
@@ -106,7 +110,9 @@ fun ChessTierApp(
         }
     }
     val enterStop: (Lesson, TutorLessons) -> Unit = { stop, tutor ->
-        when (stop.kind) {
+        // The game starts with "Primeiros passos" (#527): until it is done (or skipped) Sarah's trail opens there.
+        if (tutor == TutorLessons.SARAH && !facade.trail.value.firstStepsDone && !facade.devMode.value) stack = stack.push(Destination.FirstSteps)
+        else when (stop.kind) {
             is LessonFormat.Puzzles -> stack = stack.push(Destination.PlayLesson(stop.number, tutor.tutorId))
             else -> {
                 facade.beginTrailMatch(stop, tutor)
@@ -176,8 +182,10 @@ fun ChessTierApp(
                                 val trailProgress by facade.trail.collectAsState()
                                 LessonsContent(
                                     TutorLessons.SARAH, trailProgress,
-                                    onOpenStop = { stop -> openStop(TutorLessons.SARAH, trailProgress, stop) },
-                                    onBack = goBack,
+                                    onOpenStop = { stop -> firstStepsNotice = false; openStop(TutorLessons.SARAH, trailProgress, stop) },
+                                    onBack = { firstStepsNotice = false; goBack() },
+                                    onOpenFirstSteps = { firstStepsNotice = false; stack = stack.push(Destination.FirstSteps) },
+                                    notice = if (firstStepsNotice) stringResource(Res.string.lesson_first_steps_passed) else null,
                                     // Only the boss, and only once every stop is done (bossIntro is null before that).
                                     onOpenBoss = { trailProgress.intro(TutorLessons.SARAH)?.let { stack = stack.push(it) } },
                                 )
@@ -189,18 +197,22 @@ fun ChessTierApp(
                                     LaunchedEffect(Unit) { stack = stack.pop() }
                                 } else {
                                     // Puzzles wear the player's board, the ambient one (ProvidePlayerBoard).
-                                    if (tutor == TutorLessons.SARAH && stop.number == 1) {
-                                        // Aula 1 is "Primeiros passos" (#477); the puzzles of the old lesson 1 are re-fitted later.
-                                        FirstStepsScreen(
-                                            facade, onBack = goBack,
-                                            onNextLesson = {
-                                                goBack()
-                                                TutorLessons.SARAH.lessons.getOrNull(1)?.let { enterStop(it, TutorLessons.SARAH) }
-                                            },
-                                        )
-                                    } else LessonPuzzleScreen(facade, tutor, stop, onBack = goBack)
+                                    LessonPuzzleScreen(facade, tutor, stop, onBack = goBack)
                                 }
                             }
+                            Destination.FirstSteps -> FirstStepsScreen(
+                                facade, onBack = goBack,
+                                // Done: leave the tutorial for the first lesson, which is open now.
+                                onNextLesson = {
+                                    goBack()
+                                    TutorLessons.SARAH.lessons.firstOrNull()?.let { enterStop(it, TutorLessons.SARAH) }
+                                },
+                                // Passed the "Já sei jogar" test: straight to the list, Aula 1 open, a short notice there.
+                                onTestPassed = {
+                                    firstStepsNotice = true
+                                    goBack()
+                                },
+                            )
                             Destination.LessonReview -> app.chesstier.ui.lessons.LessonReviewScreen(facade, onBack = goBack)
                             Destination.Academy -> {
                                 val rating by facade.profile.collectAsState()

@@ -64,6 +64,9 @@ sealed interface Destination {
         override val key = "tutor-trail:$tutorId"
     }
 
+    /** "Primeiros passos" (#527): the tutorial that opens the game, outside the 15 lessons. */
+    data object FirstSteps : FullScreen { override val key = "first-steps" }
+
     /** Plays the puzzle lesson [number] (1-based) of [tutorId] (Sarah by default). */
     data class PlayLesson(val number: Int, val tutorId: String = "sarah") : FullScreen {
         init {
@@ -197,6 +200,7 @@ sealed interface Destination {
             key == "lessons" -> Lessons
             key == "badge-earned" -> BadgeEarned
             key == "tutor-lessons" || key == "trail" -> TutorLessons
+            key == "first-steps" -> FirstSteps
             key == "board-picker" -> BoardPicker
             key == "tutor-boards" -> TutorBoards
             key == "welcome" -> Welcome

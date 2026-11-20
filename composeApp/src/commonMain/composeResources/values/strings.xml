@@ -554,8 +554,11 @@
     <string name="lesson_play">Jogar</string>
     <string name="lesson_done_mark">✓</string>
     <string name="lesson_note">Todas as aulas são com %1$s. Depois delas vem o Dia da prova, e vencer libera o próximo tutor.</string>
-    <string name="lesson_legend">Cada treinador tem 15 desafios: 8 quebra-cabeças, 4 partidas do meio do jogo e 3 desde o início. Nível: ●○○ fácil · ●●○ médio · ●●● difícil.</string>
-    <string name="lesson_sarah_stop_1">primeiros passos: o tabuleiro, as peças e o valor de cada uma</string>
+    <string name="lesson_legend">Cada treinador tem 15 desafios: 8 quebra-cabeças, 4 partidas do meio do jogo e 3 desde o início. Os Primeiros passos são o tutorial e não entram na conta. Nível: ●○○ fácil · ●●○ médio · ●●● difícil.</string>
+    <string name="lesson_first_steps_title">Primeiros passos</string>
+    <string name="lesson_first_steps_desc">Tabuleiro, como cada peça anda, valor das peças e captura.</string>
+    <string name="lesson_first_steps_passed">Acertou as 3! A primeira aula está liberada.</string>
+    <string name="lesson_sarah_stop_1">pegue estrelas e peças só com peças de linha</string>
     <string name="lesson_sarah_stop_2">o salto em L do cavalo e o peão que captura na diagonal</string>
     <string name="lesson_sarah_stop_3">uma peça do adversário está solta: capture</string>
     <string name="lesson_sarah_stop_4">sua peça está atacada: fuja ou defenda</string>
@@ -977,7 +980,7 @@
     <string name="academy_training_not_found">Esta abertura ainda não tem treino.</string>
 
     <!-- Aula 1 · Primeiros passos (#477) -->
-    <string name="fs_plate">AULA 1 · PRIMEIROS PASSOS</string>
+    <string name="fs_plate">PRIMEIROS PASSOS</string>
     <string name="fs_plate_test">TESTE · JÁ SEI JOGAR</string>
     <string name="fs_step">PASSO %1$d DE 10</string>
     <string name="fs_step_challenge">PASSO %1$d DE 10 · DESAFIO</string>
@@ -1001,24 +1004,21 @@
     <string name="fs_board_card">Coluna %1$s, fileira %2$s. Assim a gente chama cada casa.</string>
     <string name="fs_board_tap">Toque numa casa para ver o nome dela.</string>
     <string name="fs_setup_title">A posição inicial</string>
-    <string name="fs_setup_speech_0">Vamos arrumar as peças. Primeiro vêm os peões: uma fileira inteira para cada lado.</string>
-    <string name="fs_setup_speech_1">Já estão os peões. Agora vêm as torres, nos cantos.</string>
-    <string name="fs_setup_speech_2">Já estão os peões e as torres. Agora vêm os cavalos.</string>
-    <string name="fs_setup_speech_3">Agora vêm os bispos, ao lado dos cavalos.</string>
+    <string name="fs_setup_speech_0">Vamos arrumar as peças. Segure um peão e arraste até uma casa marcada (ou toque no peão e na casa).</string>
+    <string name="fs_setup_speech_1">Peões no lugar. Agora as torres: arraste cada uma até uma casa marcada.</string>
+    <string name="fs_setup_speech_2">Agora os cavalos. Arraste cada um até uma casa marcada.</string>
+    <string name="fs_setup_speech_3">Agora os bispos, ao lado dos cavalos.</string>
     <string name="fs_setup_speech_4">Falta a dama, na casa da sua cor, e o rei ao lado dela.</string>
     <string name="fs_setup_speech_5">Pronto! É assim que toda partida começa.</string>
-    <string name="fs_setup_group_0">Peões</string>
-    <string name="fs_setup_group_1">Torres</string>
-    <string name="fs_setup_group_2">Cavalos</string>
-    <string name="fs_setup_group_3">Bispos</string>
-    <string name="fs_setup_group_4">Dama e rei</string>
-    <string name="fs_setup_place_0">Colocar os peões</string>
-    <string name="fs_setup_place_1">Colocar as torres</string>
-    <string name="fs_setup_place_2">Colocar os cavalos</string>
-    <string name="fs_setup_place_3">Colocar os bispos</string>
-    <string name="fs_setup_place_4">Colocar a dama e o rei</string>
-    <string name="fs_setup_first_piece">Começar a primeira peça</string>
-    <string name="fs_setup_note">As brancas ficam embaixo e começam o jogo. As casas tracejadas são as próximas.</string>
+    <string name="fs_setup_locked">Coloque todas as peças</string>
+    <string name="fs_setup_tray">Peças da etapa. Segure e arraste até a casa marcada.</string>
+    <string name="fs_setup_hint_pawn">O peão fica na segunda fileira, bem na frente das outras peças.</string>
+    <string name="fs_setup_hint_rook">A torre fica no canto.</string>
+    <string name="fs_setup_hint_knight">O cavalo fica ao lado da torre.</string>
+    <string name="fs_setup_hint_bishop">O bispo fica ao lado do cavalo.</string>
+    <string name="fs_setup_hint_queen">A dama fica na casa da sua própria cor.</string>
+    <string name="fs_setup_hint_king">O rei fica ao lado da dama.</string>
+    <string name="fs_setup_hint_side">As brancas ficam embaixo e as pretas em cima.</string>
     <string name="fs_piece_rook">Torre</string>
     <string name="fs_piece_bishop">Bispo</string>
     <string name="fs_piece_queen">Dama</string>
@@ -1087,8 +1087,8 @@
     <string name="fs_done_speech">Muito bem! Agora você sabe como as peças andam e quanto elas valem.</string>
     <string name="fs_done_learned">O QUE VOCÊ APRENDEU</string>
     <string name="fs_done_pieces">Como cada peça anda (6 de 6)</string>
-    <string name="fs_done_next">Na Aula 2: xeque, xeque-mate e afogamento.</string>
-    <string name="fs_go_lesson_2">Ir para a Aula 2</string>
+    <string name="fs_done_next">A primeira aula já está liberada.</string>
+    <string name="fs_go_lesson_2">Ir para a primeira aula</string>
     <string name="fs_back_to_lessons">Voltar às aulas</string>
     <string name="fs_test_title">Posição %1$d de 3</string>
     <string name="fs_test_subtitle">Brancas jogam. Capture a peça mais valiosa ao alcance.</string>
@@ -1096,6 +1096,4 @@
     <string name="fs_test_rule">Acertou as 3? Você pula os primeiros passos.</string>
     <string name="fs_test_wrong_title">Não foi dessa vez</string>
     <string name="fs_test_wrong_speech">Tudo bem! Vamos começar do zero, um passo de cada vez. Eu estou com você.</string>
-    <string name="fs_test_passed_title">Você já sabe jogar!</string>
-    <string name="fs_test_passed_speech">Acertou as 3! Você pulou os primeiros passos.</string>
 </resources>
