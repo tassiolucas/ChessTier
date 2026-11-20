@@ -274,7 +274,7 @@ body_lessons() {
 # First open of the tutor video with a cleared cache (#476): the screen must not stay black. Samples every 2 s for
 # 20 s; every sample is kept as a screenshot and the fraction of near-black pixels goes to the log.
 video_not_black() {
-  local i d best=1
+  local i d best=1 failed_video=0
   for i in 1 2 3 4 5 6 7 8 9 10; do
     adb exec-out screencap > "$OUT/raw.bin"; d=$(UI dark "$OUT/raw.bin")
     adb exec-out screencap -p > "$OUT/shots/video-first-open-$i.png"
@@ -284,9 +284,12 @@ video_not_black() {
     # Since #509 the film is only in the R2 pack: a dark screen with the loading/error text and "Pular" is the
     # designed state (not the blank black screen of #476), so the player UI on screen also counts.
     python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Pular" >/dev/null && best=0
+    # ...but the error text is a failure (#476: the manifest was rejected, so the film never downloaded).
+    python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Não foi possível abrir o vídeo" >/dev/null && { echo "video error screen shown"; failed_video=1; }
     sleep 2
   done
   echo "::group::player log"; adb logcat -d -s IntroVideo:V | tail -30; echo "::endgroup::"
+  [ "$failed_video" = 0 ] || { echo "the video could not be opened (download/verification failed)"; return 1; }
   [ "$best" = 0 ] || { echo "screen stayed black for 20 s"; return 1; }
 }
 body_video_first_open() {
