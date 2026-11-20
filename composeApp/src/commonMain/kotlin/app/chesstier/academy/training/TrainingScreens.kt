@@ -39,6 +39,7 @@ import app.chesstier.training.session.UPCOMING_MAX
 import app.chesstier.training.session.UpcomingCard
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,6 +47,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.Composable
+import app.chesstier.ui.LocalBoardProbe
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -509,7 +511,8 @@ private fun PileUnderlay(upcoming: List<UpcomingCard>, layers: Float, white: Boo
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Overline(stringResource(Res.string.academy_training_card_label, moveNumberOf(card.fen)))
-                    TrainingBoard(card.fen, white, emptyList(), null)
+                    // Decoration under the front card: not the board being played, so the #519 probe skips it.
+                    CompositionLocalProvider(LocalBoardProbe provides null) { TrainingBoard(card.fen, white, emptyList(), null) }
                 }
                 Box(Modifier.matchParentSize().background(c.ink.copy(alpha = (SCRIM * depth).coerceIn(0f, SCRIM * UPCOMING_MAX))))
             }
