@@ -9,6 +9,7 @@ import app.chesstier.engine.STOCKFISH_ELO_MIN
 import app.chesstier.engine.maiaBinFor
 import app.chesstier.engine.opponentFor
 import app.chesstier.journey.CommonBoardSet
+import app.chesstier.openings.book.BookPlan
 
 /** Colour the player asks for in a free match; [RANDOM] is resolved when the match is marked. */
 enum class FreeMatchColor { WHITE, BLACK, RANDOM }
@@ -22,6 +23,8 @@ data class FreeMatchSetup(
     val clock: TimeControl? = null,
     /** FEN to start from ("Jogar a partir daqui", #303); null = the usual starting position. */
     val startFen: String? = null,
+    /** Opening book the bot answers from while it has a move (#522); null = the engine plays from move one. */
+    val book: BookPlan? = null,
 )
 
 /** Elo range [kind] can be offered at in the free match picker. */

@@ -216,6 +216,7 @@
     <string name="lesson_back_to_training">Voltar ao treino</string>
     <string name="lesson_unavailable">Esta lição ainda não está disponível.</string>
     <string name="match_plate">ANDAR %1$d · %2$s</string>
+    <string name="match_plate_academy">ACADEMIA · ABERTURAS</string>
     <string name="match_back">Voltar</string>
     <string name="match_menu">Opções da partida</string>
     <string name="match_you">Você</string>

@@ -85,10 +85,12 @@ fun MatchContent(
     /** Tap on a move or square written in the bubble. */
     onNotationTap: ((String) -> Unit)? = null,
     aboveBoard: @Composable ColumnScope.() -> Unit = {},
+    /** Header text replacing the floor plate (the Academy opening game has no floor). */
+    plate: String? = null,
     board: @Composable () -> Unit,
 ) {
     Column(modifier.fillMaxSize()) {
-        MatchHeader(state.floor, state.opponentName, onBack, onMenu)
+        if (plate != null) GameHeader(plate, onBack, onMenu) else MatchHeader(state.floor, state.opponentName, onBack, onMenu)
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),

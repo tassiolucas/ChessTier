@@ -47,6 +47,7 @@ import app.chesstier.match.MatchPose
 import app.chesstier.match.MatchUiState
 import app.chesstier.match.placementAtPly
 import app.chesstier.resources.Res
+import app.chesstier.resources.match_plate_academy
 import app.chesstier.resources.match_review_moment
 import app.chesstier.resources.match_review_previous
 import app.chesstier.resources.match_review_next
@@ -282,6 +283,7 @@ fun PlayScreen(
         onTermClick = { glossaryTerm = it },
         onBubbleTap = { historyOpen = true },
         onNotationTap = { token -> notationFocus = NotationTarget.resolve(token, fen) },
+        plate = if (facade.inOpeningBookMatch) stringResource(Res.string.match_plate_academy) else null,
         aboveBoard = {
             resident?.let { ResidentBadge(it, playerScore = gameOver?.let { o -> app.chesstier.data.playerScore(o.result, (userColor ?: app.chesstier.game.PlayerColor.WHITE).name.lowercase()) }, finished = gameOver != null) }
             if (rv != null) {

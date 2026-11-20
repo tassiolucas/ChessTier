@@ -1241,6 +1241,9 @@ class TrainingFacade(
     }
 
     private var freeMatch: app.chesstier.game.FreeMatchSetup? = null
+
+    /** The marked game is an Academy opening game played against the book (#522): Academy header, no tutor greeting. */
+    val inOpeningBookMatch: Boolean get() = freeMatch?.book != null
     private var freeColor: PlayerColor? = null
 
     /** Marks the next game as the match against the resident of [stop] on [trail]. */
@@ -1784,6 +1787,7 @@ class TrainingFacade(
 
     /** #438: at the start of a game, the introduction (first game with this tutor) or a drawn line, never the previous one. */
     private suspend fun openGame() {
+        if (inOpeningBookMatch) return // #522: the Academy opening game has no tutor greeting
         val tutorId = _profile.value.coachId
         when {
             !progress.tutorGreeted(tutorId) -> introduceCoach(tutorId)
@@ -1947,7 +1951,8 @@ class TrainingFacade(
         _moves.value = emptyList()
         _gameActive.value = true
         loop = GameLoop(
-            activeBoard, engine, userColor, opponentName = opponentName, startFen = trailFen,
+            activeBoard, freeMatch?.book?.let { app.chesstier.openings.book.BookEngine(engine, it.tree, it.studiedLine) } ?: engine,
+            userColor, opponentName = opponentName, startFen = trailFen,
             timeControl = if (freeMatch != null) freeMatch?.clock
                 else ClockPolicy.timeControlFor(currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.floor }),
             replyPauseMs = { engineMs ->

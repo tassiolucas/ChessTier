@@ -37,7 +37,9 @@ import app.chesstier.lessons.afterIntroVideo
 import app.chesstier.navigation.immersive
 import app.chesstier.lessons.introVideoVolume
 import app.chesstier.lessons.tutorCardEntry
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import app.chesstier.journey.board
 import app.chesstier.ui.lessons.LessonPuzzleScreen
 import app.chesstier.ui.lessons.firststeps.FirstStepsScreen
@@ -74,7 +76,8 @@ fun ChessTierApp(
 ) {
     var stack by rememberSaveable(stateSaver = BackStackSaver) { mutableStateOf(if (introEnabled) FirstRun.initialStack(initialStack, facade.boardPreference, skipWelcome) else initialStack) }
     // FEN chosen by "Jogar a partir daqui" (#303) for the next free match; null = the usual start.
-    var openingStartFen by rememberSaveable { mutableStateOf<String?>(null) }
+    // The ficha whose "Jogar a partir daqui" opened the free setup: the game starts at move one and the bot follows the book (#522).
+    var openingStudy by rememberSaveable { mutableStateOf<String?>(null) }
     var introDismissed by rememberSaveable { mutableStateOf(!introEnabled) }
     // Opponents whose intro already played this session (ids joined by ","): they reopen on the final frame.
     var seenIntros by rememberSaveable { mutableStateOf("") }
@@ -296,7 +299,7 @@ fun ChessTierApp(
                             is Destination.OpeningFicha -> app.chesstier.academy.openings.FichaRoute(
                                 destination.id, facade.openingReviews, openingsResume, onBack = goBack,
                                 onTrain = { stack = stack.push(Destination.OpeningTrain(destination.id)) },
-                                onPlayHere = { fen -> openingStartFen = fen; stack = stack.push(Destination.FreeSetup) },
+                                onPlayHere = { openingStudy = destination.id; stack = stack.push(Destination.FreeSetup) },
                             )
                             is Destination.OpeningTrain -> app.chesstier.academy.openings.TrainRoute(destination.id, facade.openingReviews, openingsResume, onBack = goBack,
                                 onFinished = { facade.awardAcademyTraining() })
@@ -305,10 +308,17 @@ fun ChessTierApp(
                                 playerElo = EloRules.clamp(facade.profile.value.estimatedRating, journey),
                                 onBack = goBack,
                                 onPickBoard = { stack = stack.push(Destination.BoardPicker) },
-                                onStart = {
-                                    facade.beginFreeMatch(it.copy(startFen = openingStartFen))
-                                    openingStartFen = null
-                                    stack = stack.replaceTop(Destination.Match())
+                                onStart = { setup ->
+                                    val study = openingStudy
+                                    openingStudy = null
+                                    scope.launch {
+                                        val book = study?.let { id ->
+                                            withContext(Dispatchers.Default) { openingBookSources.load() }
+                                                ?.let { app.chesstier.openings.book.BookPlan(it.tree, id) }
+                                        }
+                                        facade.beginFreeMatch(setup.copy(book = book))
+                                        stack = stack.replaceTop(Destination.Match())
+                                    }
                                 },
                             )
                             Destination.Welcome -> FullScreenFrame(onBack = goBack) {
