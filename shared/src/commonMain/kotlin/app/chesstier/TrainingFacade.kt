@@ -572,6 +572,8 @@ class TrainingFacade(
         val hintsUsed: Int,
         val hint: app.chesstier.puzzle.PuzzleHint?,
         val solved: Boolean,
+        /** The side the student plays from (#493); the screen's orientation, constant for the whole position. */
+        val userWhite: Boolean = true,
         /** The opponent's move that built the first position, to show before "your turn" (#480); null = none. */
         val lead: app.chesstier.puzzle.PuzzleLead? = null,
     )
@@ -611,6 +613,7 @@ class TrainingFacade(
         hintsUsed = session.hintsUsed,
         hint = hint,
         solved = session.isSolved,
+        userWhite = session.playerIsWhite,
         lead = session.puzzle.lead,
     )
 
@@ -654,6 +657,13 @@ class TrainingFacade(
         val started = startFromPack(trail, stop, kind) || (if (concept != null) startPuzzle(concept) else startAnyPuzzle())
         if (started) trailPuzzle = trail to stop
         return started
+    }
+
+    /** Screen entry: keeps the run of this very stop, but a run left by another lesson is replaced, never shown (#493). */
+    suspend fun ensureTrailPuzzle(stop: app.chesstier.lessons.Lesson, trail: app.chesstier.lessons.TutorLessons): Boolean {
+        if (puzzleSession != null && trailPuzzle == (trail to stop)) return true
+        endPuzzle()
+        return startTrailPuzzle(stop, trail)
     }
 
     /**
