@@ -15,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,7 +28,6 @@ import androidx.compose.ui.unit.dp
 import app.chesstier.chess.ChessGame
 import app.chesstier.game.PlayerColor
 import app.chesstier.resources.Res
-import app.chesstier.resources.academy_middlegame_done
 import app.chesstier.academy.TutorBands
 import app.chesstier.academy.eloSpanText
 import app.chesstier.resources.academy_middlegame_progress
@@ -153,7 +153,8 @@ fun MiddlegameLessonScreen(
                 style = MaterialTheme.typography.titleMedium,
             )
             NotationText(stringResource(texts.explanation))
-            if (right) ChessButton(stringResource(Res.string.academy_middlegame_done), ButtonKind.Primary, onFinished, Modifier.fillMaxWidth())
+            // The right answer finishes the lesson at once: the completion screen replaces the old "Concluir aula" step (#531).
+            if (right) LaunchedEffect(lesson.id) { onFinished() }
         }
         onTrain?.let { app.chesstier.academy.training.TrainThemeButton(endgame = false, onClick = it, Modifier.fillMaxWidth()) }
     }

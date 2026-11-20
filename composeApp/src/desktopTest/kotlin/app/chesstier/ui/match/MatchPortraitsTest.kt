@@ -33,9 +33,9 @@ class MatchPortraitsTest {
     @Test
     fun everySarahPoseFitsTheSizeBudget() {
         val dir = File("src/commonMain/composeResources/drawable")
-        val poses = listOf("idle", "thinking", "profile", "full_body", "primary", "bust")
+        val poses = listOf("idle", "thinking", "profile", "full_body", "bust")
         for (pose in poses) {
-            val file = File(dir, "sarah_$pose.png")
+            val file = listOf("webp", "png").map { File(dir, "sarah_$pose.$it") }.firstOrNull { it.exists() } ?: File(dir, "sarah_$pose.webp")
             assertTrue(file.exists(), "missing ${file.path}")
             assertTrue(file.length() <= 300 * 1024, "${file.name} is ${file.length() / 1024} KB")
         }

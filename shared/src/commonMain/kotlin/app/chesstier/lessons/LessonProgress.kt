@@ -25,6 +25,9 @@ data class LessonProgress(val completed: Int = 0, val positionsSolved: Int = 0) 
     /** The stop to play now; null once all are done. */
     fun currentStop(trail: TutorLessons): Lesson? = trail.lessons.getOrNull(completed)
 
+    /** Number of the lesson the list highlights as "Próxima: Aula N" and scrolls to (#531); null before any lesson is done or once all are. */
+    fun nextToHighlight(trail: TutorLessons): Int? = currentStop(trail)?.number?.takeIf { completed > 0 }
+
     /** The boss opens only after every stop is done. */
     fun examUnlocked(trail: TutorLessons): Boolean = completed == trail.lessons.size
 
@@ -35,9 +38,15 @@ data class LessonProgress(val completed: Int = 0, val positionsSolved: Int = 0) 
         return if (solved >= kind.positions) LessonProgress(completed + 1) else copy(positionsSolved = solved)
     }
 
+    /** Aula 1 "Primeiros passos" done (or skipped by the test): stop 1 is complete. Null when stop 1 is no longer the current one. */
+    fun completeFirstSteps(): LessonProgress? = if (completed == 0) LessonProgress(1) else null
+
     /** Finishes the current game stop. Null if there is none (puzzle stops finish through [solvePosition]). */
     fun completeStop(trail: TutorLessons): LessonProgress? {
         val stop = currentStop(trail) ?: return null
         return if (stop.kind is LessonFormat.Puzzles) null else LessonProgress(completed + 1)
     }
 }
+
+/** A lesson finished right now: which one, and the Elo it gave (null when the tank was already full). */
+data class LessonCompletion(val tutorId: String, val number: Int, val elo: app.chesstier.journey.EloChange?)

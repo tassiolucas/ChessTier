@@ -9,6 +9,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.graphicsLayer
+import app.chesstier.academy.training.DiamondConfetti
+import app.chesstier.celebration.CelebrationKind
+import app.chesstier.ui.rememberCelebration
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -181,12 +185,20 @@ private fun Feedback(drill: PositionDrill) {
 @Composable
 fun LessonDone(opponentName: String, challengeOpen: Boolean, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val colors = ChessTier.colors
+    val kind = CelebrationKind.LESSON
+    val frame = rememberCelebration(kind, cardCount = 1)
     Column(modifier.fillMaxSize()) {
         TopBar(opponentName, onBack)
+        DiamondConfetti(Modifier.padding(top = 12.dp), frame.confetti, kind.intensity)
         Column(Modifier.weight(1f).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(Res.string.lesson_done_title), style = ChessTier.type.speech.copy(fontSize = 30.sp, lineHeight = 38.sp), color = colors.ink)
             Text(
-                stringResource(if (challengeOpen) Res.string.lesson_done_challenge_open else Res.string.lesson_done_more),
+                stringResource(Res.string.lesson_done_title),
+                style = ChessTier.type.speech.copy(fontSize = 30.sp, lineHeight = 38.sp), color = colors.ink,
+                modifier = Modifier.graphicsLayer { scaleX = frame.titleScale; scaleY = frame.titleScale },
+            )
+            Text(
+                modifier = Modifier.graphicsLayer { alpha = frame.cards[0]; translationY = (1f - frame.cards[0]) * 24.dp.toPx() },
+                text = stringResource(if (challengeOpen) Res.string.lesson_done_challenge_open else Res.string.lesson_done_more),
                 style = ChessTier.type.speech,
                 color = colors.support,
             )

@@ -292,7 +292,10 @@ body_open_app() {
 body_lessons() {
   step video-skip 1 skip_video 240
   step presentation 1 wait_tap "Começar as aulas" 60
-  step lesson-exercise 1 wait_text "Posição 1 de" 30
+  # Aula 1 is "Primeiros passos" (#477): intro, then the first lesson screen.
+  step first-steps-intro 1 wait_text "Vamos do zero" 30
+  step first-steps-start 1 wait_tap "Começar do zero" 20
+  step first-steps-board 1 wait_text "O tabuleiro" 20
 }
 # First open of the tutor video with a cleared cache (#476): the screen must not stay black. Samples every 2 s for
 # 20 s; every sample is kept as a screenshot and the fraction of near-black pixels goes to the log.
