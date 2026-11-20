@@ -112,6 +112,8 @@ fun ChessBoardView(
     onSquareTap: ((String) -> Unit)? = null,
     /** Destination square of the solving move (#478): DS success tint, outline and ✓; the pulse is skipped on "reduce motion". */
     solvedSquare: String? = null,
+    /** Lesson drawings (tints, dots, stars, value badges) of Aula 1 (#477); empty everywhere else. */
+    marks: List<BoardMark> = emptyList(),
 ) {
     val gamePlacement = remember(placement, orientation) {
         placement?.let { if (orientation == BoardOrientation.Rotated) rotatePlacement180(it) else it }
@@ -124,6 +126,8 @@ fun ChessBoardView(
     val accent = ChessTier.colors.accent
     val feedbackGood = ChessTier.colors.good
     val feedbackBad = ChessTier.colors.bad
+    val markInk = ChessTier.colors.ink
+    val markBadge = ChessTier.colors.bubble
     val textMeasurer = rememberTextMeasurer()
     val scope = rememberCoroutineScope()
 
@@ -375,6 +379,8 @@ fun ChessBoardView(
                 tint(h.from, color.copy(alpha = color.alpha * a))
                 tint(h.to, color.copy(alpha = color.alpha * a))
             }
+            val markCorner: (String) -> Offset = { sq -> screenOf(sq, flip).let { (c, r) -> Offset(c * cell, r * cell) } }
+            drawMarksUnder(marks, cell, feedbackGood, BoardFeedback.LastMove, markCorner)
             solvedSquare?.let { sq ->
                 val (c, r) = screenOf(sq, flip)
                 drawSolvedSquare(c, r, cell, feedbackGood, solvedStrength.value)
@@ -457,6 +463,8 @@ fun ChessBoardView(
                 val b = center(s.to)
                 drawPiece(pieceSet, s.piece, Offset(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t), cell)
             }
+
+            drawMarksOver(marks, cell, feedbackGood, markInk, markBadge, textMeasurer, markCorner)
 
             // Destinos legais: círculos vazados discretos
             for (tg in targets) {

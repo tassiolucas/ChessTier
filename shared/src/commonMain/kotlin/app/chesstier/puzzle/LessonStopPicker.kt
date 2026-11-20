@@ -10,6 +10,11 @@ import app.chesstier.platform.logInfo
 class LessonStopPicker(private val log: (String) -> Unit = ::logInfo) {
     private val used = mutableMapOf<String, MutableSet<String>>()
 
+    /** Forgets the positions already drawn for [stopKey]: the next draw is the easiest again (redo of a lesson). */
+    fun reset(stopKey: String) {
+        used.remove(stopKey)
+    }
+
     /** Next position for [stopKey] or null when the pack has none of the theme at all. */
     fun next(stopKey: String, pack: LessonPack, themes: Set<String>, count: Int): LessonPosition? {
         val themed = pack.select(themes, Int.MIN_VALUE..Int.MAX_VALUE)

@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.game.PlayerColor
@@ -57,6 +58,9 @@ import org.jetbrains.compose.resources.stringResource
 
 private val PORTRAIT_WIDTH = 104.dp
 private val PORTRAIT_HEIGHT = 124.dp
+// Same 104:124 proportion at about half the size.
+private val PORTRAIT_WIDTH_COMPACT = 56.dp
+private val PORTRAIT_HEIGHT_COMPACT = 67.dp
 
 /** Below this available height (360×640 with the bottom bar, #494) the portrait shrinks so the whole board fits. */
 private val COMPACT_HEIGHT = 600.dp
@@ -108,7 +112,12 @@ fun MatchContent(
 }
 
 @Composable
-private fun MatchHeader(floor: Int, name: String, onBack: () -> Unit, onMenu: () -> Unit) {
+private fun MatchHeader(floor: Int, name: String, onBack: () -> Unit, onMenu: () -> Unit) =
+    GameHeader(stringResource(Res.string.match_plate, floor, name.uppercase()), onBack, onMenu)
+
+/** Top bar of the game screens: back arrow, centred plate and, when [onMenu] is given, the menu icon. */
+@Composable
+fun GameHeader(plate: String, onBack: () -> Unit, onMenu: (() -> Unit)? = null) {
     val colors = ChessTier.colors
     val back = stringResource(Res.string.match_back)
     val menu = stringResource(Res.string.match_menu)
@@ -119,13 +128,8 @@ private fun MatchHeader(floor: Int, name: String, onBack: () -> Unit, onMenu: ()
                 .clickable(role = Role.Button, onClick = onBack),
             contentAlignment = Alignment.Center,
         ) { LineIcon(LineIconKind.Back, colors.ink, size = 24.dp) }
-        Text(
-            stringResource(Res.string.match_plate, floor, name.uppercase()),
-            style = ChessTier.type.plate,
-            color = colors.ink,
-            textAlign = TextAlign.Center,
-        )
-        Box(
+        Text(plate, style = ChessTier.type.plate, color = colors.ink, textAlign = TextAlign.Center)
+        if (onMenu != null) Box(
             Modifier.align(Alignment.CenterEnd).defaultMinSize(48.dp, 48.dp)
                 .semantics { contentDescription = menu }
                 .clickable(role = Role.Button, onClick = onMenu),
@@ -136,34 +140,64 @@ private fun MatchHeader(floor: Int, name: String, onBack: () -> Unit, onMenu: ()
 
 @Composable
 private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermClick: ((String) -> Unit)?, onBubbleTap: () -> Unit, onNotationTap: ((String) -> Unit)?, scale: Float) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-        Column(Modifier.width(maxOf(PORTRAIT_WIDTH * scale, CLOCK_COLUMN_MIN)), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Portrait(state.opponentName, state.pose, scale)
-            Text(state.opponentName, style = ChessTier.type.speech.copy(fontSize = if (scale < 1f) 16.sp else 20.sp), color = ChessTier.colors.ink)
-            if (state.showClocks) GameClock(state.opponentClockSeconds, state.opponentClockRunning)
+    CoachRow(
+        name = state.opponentName,
+        pose = state.pose,
+        scale = scale,
+        minColumnWidth = CLOCK_COLUMN_MIN,
+        below = { if (state.showClocks) GameClock(state.opponentClockSeconds, state.opponentClockRunning) },
+    ) {
+        TypingSpeechBubble(bubblePages, tailSide = TailSide.Start, onTermClick = onTermClick, onFinishedTap = onBubbleTap, onMove = onNotationTap)
+    }
+}
+
+/**
+ * The coach line of the game screens: portrait (same art and size everywhere, never stretched), name, and her bubble.
+ * Shared by the match and the Aula 1 lesson so the portrait and the bubble look the same on every screen.
+ */
+@Composable
+fun CoachRow(
+    name: String,
+    pose: MatchPose,
+    modifier: Modifier = Modifier,
+    below: @Composable ColumnScope.() -> Unit = {},
+    /** Same art in the same proportion, smaller: for screens whose board must stay in the first view (#477). */
+    compact: Boolean = false,
+    /** Shrinks the portrait on short screens so the whole board fits (#494). */
+    scale: Float = 1f,
+    /** Keeps the column wide enough for a clock on one line. */
+    minColumnWidth: Dp = 0.dp,
+    bubble: @Composable () -> Unit,
+) {
+    val width = maxOf((if (compact) PORTRAIT_WIDTH_COMPACT else PORTRAIT_WIDTH) * scale, minColumnWidth)
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        Column(Modifier.width(width), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 6.dp)) {
+            Portrait(name, pose, compact, scale)
+            Text(name, style = ChessTier.type.speech.copy(fontSize = if (compact) 14.sp else if (scale < 1f) 16.sp else 20.sp), color = ChessTier.colors.ink)
+            below()
         }
-        Box(Modifier.weight(1f).padding(start = 6.dp)) {
-            TypingSpeechBubble(bubblePages, tailSide = TailSide.Start, onTermClick = onTermClick, onFinishedTap = onBubbleTap, onMove = onNotationTap)
-        }
+        Box(Modifier.weight(1f).padding(start = 6.dp)) { bubble() }
     }
 }
 
 /** Pose art when the opponent has it (issue #243); otherwise a dashed placeholder carries the name and the pose (#127). */
 @Composable
-private fun Portrait(name: String, pose: MatchPose, scale: Float) {
+private fun Portrait(name: String, pose: MatchPose, compact: Boolean = false, scale: Float = 1f) {
+    val width = (if (compact) PORTRAIT_WIDTH_COMPACT else PORTRAIT_WIDTH) * scale
+    val height = (if (compact) PORTRAIT_HEIGHT_COMPACT else PORTRAIT_HEIGHT) * scale
     val colors = ChessTier.colors
     val art = matchPortrait(name, pose)
     if (art != null) {
         Image(
             painterResource(art),
             contentDescription = null,
-            modifier = Modifier.size(PORTRAIT_WIDTH * scale, PORTRAIT_HEIGHT * scale),
+            modifier = Modifier.size(width, height),
             contentScale = ContentScale.Fit,
         )
         return
     }
     Column(
-        Modifier.size(PORTRAIT_WIDTH * scale, PORTRAIT_HEIGHT * scale).dashedBorder(colors.ink),
+        Modifier.size(width, height).dashedBorder(colors.ink),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

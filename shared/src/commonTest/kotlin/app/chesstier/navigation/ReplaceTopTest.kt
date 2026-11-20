@@ -23,3 +23,21 @@ class ReplaceTopTest {
         assertEquals(stack, BackStack.fromKeys(stack.toKeys()))
     }
 }
+
+class TutorBoardsBackTest {
+    @Test
+    fun systemBackFromTutorBoardsReturnsToTheCollectiblesGrid() {
+        val stack = BackStack().selectTab(Destination.Collectibles).push(Destination.TutorBoards)
+        assertEquals(Destination.TutorBoards, stack.current)
+        assertEquals(true, stack.canGoBack)
+        val back = FirstRun.back(stack, app.chesstier.journey.BoardPreference(app.chesstier.data.InMemoryKeyValueStore()))
+        assertEquals(Destination.Collectibles, back.current)
+        assertEquals(false, back.canGoBack)
+    }
+
+    @Test
+    fun tutorBoardsKeySurvivesSavedState() {
+        val stack = BackStack().selectTab(Destination.Collectibles).push(Destination.TutorBoards)
+        assertEquals(stack, BackStack.fromKeys(stack.toKeys()))
+    }
+}

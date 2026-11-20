@@ -11,6 +11,11 @@ class BoardPreference(private val store: KeyValueStore) {
     /** Observable choice: the UI collects it so a change restyles every board already on screen (#354). */
     val changes: StateFlow<CommonBoardSet> get() = state
 
+    private val tutorState = MutableStateFlow(store.getString(KEY_TUTOR)?.takeIf { it.isNotEmpty() })
+
+    /** Observable tutor-board choice (null = common set), so picking a tutor board restyles the whole app (#495). */
+    val tutorChanges: StateFlow<String?> get() = tutorState
+
     var selected: CommonBoardSet
         get() = CommonBoardSet.fromId(store.getString(KEY))
         private set(value) {
@@ -24,6 +29,7 @@ class BoardPreference(private val store: KeyValueStore) {
     fun select(set: CommonBoardSet) {
         selected = set
         store.putString(KEY_TUTOR, "")
+        tutorState.value = null
     }
 
     /** Tutor whose board dresses the player's games (#369); null means the common set. */
@@ -31,7 +37,9 @@ class BoardPreference(private val store: KeyValueStore) {
 
     /** Picks a defeated tutor's board; ignored when that tutor is not in [unlocked]. */
     fun selectTutor(id: String, unlocked: Collection<String>) {
-        if (id in unlocked) store.putString(KEY_TUTOR, id)
+        if (id !in unlocked) return
+        store.putString(KEY_TUTOR, id)
+        tutorState.value = id
     }
 
     /** The look of the player's games: the chosen tutor's board while still unlocked, else the common set. */

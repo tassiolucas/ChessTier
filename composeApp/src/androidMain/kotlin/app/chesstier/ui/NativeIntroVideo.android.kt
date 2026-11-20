@@ -26,14 +26,12 @@ import app.chesstier.lessons.SeekRequest
 import kotlinx.coroutines.delay
 import java.io.File
 
-/** Compose resources are packed as APK assets under this folder (see the composeResources/files source set). */
-private const val BUNDLED_ASSET = "asset:///composeResources/app.chesstier.resources/files/sarah_intro.mp4"
-
 private const val TAG = "IntroVideo"
 private const val PROGRESS_POLL_MS = 250L
 
-internal fun IntroVideoSource.toUri(): Uri = when (this) {
-    IntroVideoSource.Bundled -> Uri.parse(BUNDLED_ASSET)
+/** Only a downloaded file is playable; [IntroVideoSource.Pending] has no Uri. */
+internal fun IntroVideoSource.toUri(): Uri? = when (this) {
+    IntroVideoSource.Pending -> null
     is IntroVideoSource.LocalFile -> Uri.fromFile(File(path))
 }
 
@@ -93,7 +91,8 @@ actual fun NativeIntroVideo(
         }
     }
     LaunchedEffect(source) {
-        player.setMediaItem(MediaItem.fromUri(source.toUri()))
+        val uri = source.toUri() ?: return@LaunchedEffect
+        player.setMediaItem(MediaItem.fromUri(uri))
         player.prepare()
     }
     LaunchedEffect(paused) { player.playWhenReady = !paused }

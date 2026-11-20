@@ -54,7 +54,10 @@ class FichaReplayScreenshotTest {
             shoot("replay-middle-$tag")
             playMoves(replay.sans.size)
             shoot("replay-end-$tag")
-            onNodeWithText("Continuar").assertExists()
+            onNodeWithText("Ver de novo").assertExists()
+            onNodeWithText("Continuar").assertDoesNotExist()
+            onNodeWithText("Pausar").assertDoesNotExist()
+            onNodeWithText("Rever do início").assertDoesNotExist()
         }
     }
 
@@ -69,6 +72,20 @@ class FichaReplayScreenshotTest {
         onNodeWithText("Continuar").assertExists()
         onNodeWithText("Rever do início").performClick()
         waitForIdle()
+        onNodeWithText("Pausar").assertExists()
+    }
+
+    @Test fun labelsFollowTheStateAndTheEndHasOneButton() = runComposeUiTest {
+        mainClock.autoAdvance = false
+        content(night = false)
+        playMoves(1)
+        onNodeWithText("Pausar").assertExists(); onNodeWithText("Rever do início").assertExists()
+        onNodeWithText("Pausar").performClick(); waitForIdle()
+        onNodeWithText("Continuar").assertExists(); onNodeWithText("Pausar").assertDoesNotExist()
+        onNodeWithText("Continuar").performClick(); waitForIdle()
+        playMoves(replay.sans.size)
+        onNodeWithText("Ver de novo").assertExists()
+        onNodeWithText("Ver de novo").performClick(); waitForIdle()
         onNodeWithText("Pausar").assertExists()
     }
 
