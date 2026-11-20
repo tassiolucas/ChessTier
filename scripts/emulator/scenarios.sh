@@ -327,19 +327,27 @@ body_academy() {
   step academy-move 1 academy_move_by_hint
 }
 
+# First visit to Academia shows the "Como funciona" dialog (Entendi / Não exibir mais): close it, then check the home.
+dismiss_welcome() { CONFIRM=1 wait_tap "Entendi" 6 || true; }
+open_academy_tab() {
+  CONFIRM=0 tap_expect "Academia" "Entendi" 8 || true
+  dismiss_welcome
+  wait_text "ESTUDE COM O PORQUÊ" 30
+}
 # Menus (#507): every step checks a text that only that screen has. Labels come from strings.xml.
 body_menus() {
   step home 1 wait_text "Início" 30
-  step tab-aulas 1 tap_expect "Aulas" "Começar as aulas"
+  step tab-aulas 1 tap_expect "Aulas" "AULAS · 12 ANDARES"
   step tab-jogo-livre 1 tap_expect "Jogo livre" "Começar a partida"
-  step tab-academia 1 tap_expect "Academia" "ESTUDE COM O PORQUÊ"
+  step tab-academia 1 open_academy_tab
   step tab-colecionaveis 1 tap_expect "Colecionáveis" "SUAS CONQUISTAS"
   step tab-inicio 1 tap_expect "Início" "Oi"
 }
 # Aula 1 (Primeiros passos): intro video, presentation, then the positions until the lesson is done.
 lesson_to_end() {
-  local i
+  local i end=$(( $(date +%s) + 120 ))  # hard cap: never eat the job budget
   for i in $(seq 1 30); do
+    [ "$(date +%s)" -lt "$end" ] || break
     dump
     python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Lição concluída" >/dev/null && return 0
     if xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Concluir lição"); then tap $xy
@@ -357,8 +365,9 @@ body_lesson1() {
 }
 # Academia -> ficha -> Treinar -> pile -> end. Needs the first opening of the first family; the pile and
 # the end depend on playing the whole line, so they are optional steps until a first run confirms them.
+academy_home_ready() { wait_text "Entendi" 30 >/dev/null 2>&1; dismiss_welcome; wait_text "ESTUDE COM O PORQUÊ" 60; }
 body_academy_flow() {
-  step academy-home 1 wait_text "ESTUDE COM O PORQUÊ" 60
+  step academy-home 1 academy_home_ready
   step openings 1 tap_expect "Aberturas" "Aberturas" 30
   step family 1 scroll_tap "Abrir família" 30
   step ficha 1 wait_text "POR QUE EXISTE" 30
