@@ -51,10 +51,21 @@ fun MiddlegameRoute(itemId: String?, onBack: () -> Unit) {
         TrainingRoute("middlegame", subject, env.reviews, onBack = { training = false }, onFinished = env.onFinished)
         return
     }
-    FullScreenFrame(onBack = { if (lesson != null) lessonId = null else onBack() }) {
-        if (lesson != null) {
+    var completedId by remember { mutableStateOf<String?>(null) }
+    val completed = completedId?.let { id -> MiddlegameCatalog.lessons.firstOrNull { it.id == id } }
+    FullScreenFrame(onBack = { if (completed != null) { completedId = null; lessonId = null } else if (lesson != null) lessonId = null else onBack() }) {
+        if (completed != null) {
+            val texts = MiddlegameTexts.of(completed.id)
+            app.chesstier.ui.lessons.LessonCompleteScreen(
+                lessonName = texts?.let { stringResource(it.title) }.orEmpty(),
+                elo = null,
+                footer = null,
+                summary = texts?.let { stringResource(it.explanation) },
+                onContinue = { completedId = null; lessonId = null },
+            )
+        } else if (lesson != null) {
             MiddlegameLessonScreen(
-                lesson, onFinished = { progress.markDone(lesson.id); refresh++; lessonId = null },
+                lesson, onFinished = { progress.markDone(lesson.id); refresh++; completedId = lesson.id },
                 onTrain = { training = true }.takeIf { canTrain },
             )
         } else {

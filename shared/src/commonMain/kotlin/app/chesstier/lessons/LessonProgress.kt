@@ -44,3 +44,6 @@ data class LessonProgress(val completed: Int = 0, val positionsSolved: Int = 0) 
         return if (stop.kind is LessonFormat.Puzzles) null else LessonProgress(completed + 1)
     }
 }
+
+/** A lesson finished right now: which one, and the Elo it gave (null when the tank was already full). */
+data class LessonCompletion(val tutorId: String, val number: Int, val elo: app.chesstier.journey.EloChange?)

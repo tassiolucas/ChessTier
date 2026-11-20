@@ -52,6 +52,9 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
     var wrong by remember { mutableStateOf(false) }
     var solvedTo by remember { mutableStateOf<String?>(null) }
     val finished = progress.completed >= stop.number
+    // Opened already done = review (#512); finished while here = the completion screen (#531).
+    val openedDone = remember { progress.completed >= stop.number }
+    val completion by facade.lessonCompletion.collectAsState()
     /** Index of the position being redone (#512); null = not redoing. Redo is free practice: nothing is counted. */
     var redoIndex by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(stop, progress.completed, progress.positionsSolved) {
@@ -59,6 +62,16 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
     }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { scope.launch { facade.endPuzzle() } } }
 
+    if (finished && !openedDone && redoIndex == null) {
+        LessonCompleteScreen(
+            lessonName = stop.name,
+            elo = completion?.takeIf { it.number == stop.number && it.tutorId == trail.tutorId }?.elo,
+            footer = (stop.number + 1).takeIf { it <= trail.lessons.size }
+                ?.let { stringResource(Res.string.lesson_complete_next_unlocked, it) } ?: stringResource(Res.string.lesson_complete_all_done),
+            onContinue = { facade.dismissLessonCompletion(); onBack() },
+        )
+        return
+    }
     val total = (stop.kind as? LessonFormat.Puzzles)?.positions ?: 0
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
