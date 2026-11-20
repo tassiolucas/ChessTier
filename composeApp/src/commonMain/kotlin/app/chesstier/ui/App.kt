@@ -41,6 +41,7 @@ import app.chesstier.lessons.tutorCardEntry
 import kotlinx.coroutines.launch
 import app.chesstier.journey.board
 import app.chesstier.ui.lessons.LessonPuzzleScreen
+import app.chesstier.ui.lessons.firststeps.FirstStepsScreen
 import app.chesstier.ui.home.HomeHubScreen
 import app.chesstier.ui.lessons.LessonsContent
 import app.chesstier.ui.intro.IntroScreen
@@ -129,7 +130,7 @@ fun ChessTierApp(
     ChessTierTheme {
       val animationSpeed by facade.animationSpeed.speed.collectAsState()
       var homeMenuOpen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-      androidx.compose.runtime.CompositionLocalProvider(LocalSlideMs provides animationSpeed.slideMs, app.chesstier.academy.LocalJourney provides journey) {
+      androidx.compose.runtime.CompositionLocalProvider(LocalReduceMotion provides rememberSystemReduceMotion(), LocalAppMuted provides facade.voiceMuted.collectAsState().value, LocalSlideMs provides animationSpeed.slideMs, app.chesstier.academy.LocalJourney provides journey) {
       ProvidePlayerBoard(facade.boardPreference, app.chesstier.badge.unlockedTutorBoards(journey)) {
       androidx.compose.runtime.CompositionLocalProvider(
         LocalCoach provides CoachCharacters.byId(profile.coachId),
@@ -189,7 +190,16 @@ fun ChessTierApp(
                                     LaunchedEffect(Unit) { stack = stack.pop() }
                                 } else {
                                     // Puzzles wear the player's board, the ambient one (ProvidePlayerBoard).
-                                    LessonPuzzleScreen(facade, tutor, stop, onBack = goBack)
+                                    if (tutor == TutorLessons.SARAH && stop.number == 1) {
+                                        // Aula 1 is "Primeiros passos" (#477); the puzzles of the old lesson 1 are re-fitted later.
+                                        FirstStepsScreen(
+                                            facade, onBack = goBack,
+                                            onNextLesson = {
+                                                goBack()
+                                                TutorLessons.SARAH.lessons.getOrNull(1)?.let { enterStop(it, TutorLessons.SARAH) }
+                                            },
+                                        )
+                                    } else LessonPuzzleScreen(facade, tutor, stop, onBack = goBack)
                                 }
                             }
                             Destination.LessonReview -> app.chesstier.ui.lessons.LessonReviewScreen(facade, onBack = goBack)
@@ -197,8 +207,13 @@ fun ChessTierApp(
                                 val rating by facade.profile.collectAsState()
                                 app.chesstier.academy.openings.rememberOpeningsCatalogLoaded(facade.openingsArea)
                                 val home = facade.academyCatalog.home(rating.estimatedRating, facade.academyStore, journey)
+                                var welcome by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(facade.academyWelcome.onEntry()) }
                                 AcademyHomeScreen(
                                     home,
+                                    welcome = welcome,
+                                    onHelp = { welcome = facade.academyWelcome.onHelp() },
+                                    onWelcomeToggle = { welcome = facade.academyWelcome.onToggle(welcome) },
+                                    onWelcomeConfirm = { welcome = facade.academyWelcome.onConfirm(welcome) },
                                     onOpenArea = { stack = stack.push(Destination.forArea(it)) },
                                     onContinue = { resume -> Destination.forResume(resume)?.let { stack = stack.push(it) } },
                                 )
@@ -221,10 +236,12 @@ fun ChessTierApp(
                                 }
                                 app.chesstier.ui.badge.CollectiblesScreen(
                                     journey, devMode = facade.devMode.collectAsState().value,
-                                    seenVideos = seenVideos, boardPreference = facade.boardPreference,
+                                    seenVideos = seenVideos,
                                     onPlayVideo = { stack = stack.push(Destination.IntroVideo(it, replay = true)) },
+                                    onOpenBoards = { stack = stack.push(Destination.TutorBoards) },
                                 )
                             }
+                            Destination.TutorBoards -> app.chesstier.ui.badge.TutorBoardsScreen(journey, facade.boardPreference, onBack = goBack)
                             Destination.FreePlay -> {
                                 val gameActive by facade.gameActive.collectAsState()
                                 when (FreePlayEntry.of(gameActive)) {
@@ -292,7 +309,6 @@ fun ChessTierApp(
                             Destination.BoardPicker -> BoardPickerRoute(
                                 facade.boardPreference,
                                 onBack = goBack,
-                                onDone = { stack = stack.pop() },
                             )
                             is Destination.Intro -> {
                                 val opponent = Roster.byId(destination.opponentId)
@@ -339,6 +355,7 @@ fun ChessTierApp(
                                 // Launched on the app scope so leaving the screen when the film ends does not cancel the download.
                                 LaunchedEffect(destination.tutorId) { scope.launch { facade.introVideoPath(destination.tutorId) } }
                                 val voiceMuted by facade.voiceMuted.collectAsState()
+                                val packProgress by facade.assets.progress.collectAsState()
                                 ImmersiveEffect(destination.immersive)
                                 IntroVideoPlayer(
                                     source = source,
@@ -346,6 +363,7 @@ fun ChessTierApp(
                                     onFinished = { scope.launch { facade.markIntroVideoSeen(destination.tutorId); next() } },
                                     // No player on this platform: go on without marking the video as seen.
                                     onUnavailable = next,
+                                    downloadProgress = packProgress,
                                 )
                             }
                             Destination.BadgeEarned -> {

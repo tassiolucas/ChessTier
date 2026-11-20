@@ -101,6 +101,17 @@ class PuzzleSessionTest {
         assertEquals(emptyList(), (session(p).hint() as PuzzleHint.Goal).worth)
     }
 
+    @Test fun goalSortsByValueEvenWhenTheMoverIsTheCheaperPiece() {
+        val p = Puzzle("s1", "4k3/8/8/8/8/8/q7/R3K3 w - - 0 1", listOf("a1a2"), 900, emptySet())
+        val pieces = (session(p).hint() as PuzzleHint.Goal).worth
+        assertEquals(listOf(9 to "QUEEN", 5 to "ROOK"), pieces.map { it.points to it.piece.name })
+    }
+
+    @Test fun goalOfAPromotionWithoutMateIsPromote() {
+        val p = Puzzle("pr1", "7k/P7/8/8/8/8/8/4K3 w - - 0 1", listOf("a7a8q"), 900, emptySet())
+        assertEquals(PuzzleObjective.PROMOTE, (session(p).hint() as PuzzleHint.Goal).objective)
+    }
+
     @Test fun conceptfulPuzzleKeepsTheThemeRung() {
         assertIs<PuzzleHint.Theme>(session(mateIn1).hint())
     }

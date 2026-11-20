@@ -173,6 +173,8 @@ class TrainingFacade(
         if (visualPause) kotlinx.coroutines.delay(app.chesstier.game.OpponentPause.puzzleTargetMs(opponentPace.selected))
     }
     val academyStore = app.chesstier.academy.AcademyStore(boardStore)
+    /** Display rule of the Academia welcome sheet (#481). */
+    val academyWelcome = app.chesstier.academy.AcademyWelcome(boardStore)
     val endgamesArea = app.chesstier.academy.endgames.EndgamesArea(boardStore)
     private val academyAreas = app.chesstier.academy.registeredAcademyAreas(boardStore)
     val academyCatalog = app.chesstier.academy.AcademyCatalog(academyAreas)
@@ -589,6 +591,7 @@ class TrainingFacade(
     val puzzleTableNotice: StateFlow<app.chesstier.puzzle.PuzzleTableNotice?> = puzzleTable.notice
 
     private suspend fun attachTable(session: app.chesstier.puzzle.PuzzleSession) {
+        practiceOnly = false // every start counts, except a redo, which sets it again right after
         puzzleTable.close()
         if (physicalReady) puzzleTable.open(session.fen())
     }
@@ -652,6 +655,28 @@ class TrainingFacade(
         if (started) trailPuzzle = trail to stop
         return started
     }
+
+    /**
+     * "Refazer a aula" (#512): free practice over a stop already done. [restart] begins again at position 1; false
+     * continues with the next one. Nothing is counted: no Elo, no review queue, no solved set, no lesson progress.
+     * false = stop not done yet, a game is on, or no puzzle available.
+     */
+    suspend fun startLessonRedo(
+        stop: app.chesstier.lessons.Lesson, trail: app.chesstier.lessons.TutorLessons, restart: Boolean,
+    ): Boolean {
+        val kind = stop.kind as? app.chesstier.lessons.LessonFormat.Puzzles ?: return false
+        val done = progress.getLessonProgress(trail.tutorId).completed >= stop.number
+        if (!done && !_devMode.value) return false
+        discardUnfinishedGame()
+        if (restart) stopPicker.reset("${trail.tutorId}-${stop.number}")
+        val started = startFromPack(trail, stop, kind)
+        // Set after the session opens: endPuzzle (which the screen calls between positions) clears it again.
+        if (started) practiceOnly = true
+        return started
+    }
+
+    /** True while the open puzzle is a redo of a done lesson: solving it changes nothing persistent. */
+    private var practiceOnly = false
 
     /** Drops the game in progress without recording a result; the puzzle takes the board. */
     private fun discardUnfinishedGame() {
@@ -734,7 +759,7 @@ class TrainingFacade(
         // A correct move resets the hint ladder; a wrong or illegal one keeps the hint on screen.
         publishPuzzle(session, reply = correct?.reply, hint = if (correct == null) _puzzleRun.value?.hint else null)
         if (correct?.solved == true) {
-            recordPuzzleResult(session, solved = true)
+            if (!practiceOnly) recordPuzzleResult(session, solved = true)
             trailPuzzle?.let { settleTrailPuzzle(it) }
         }
         return attempt
@@ -764,9 +789,11 @@ class TrainingFacade(
         val session = puzzleSession ?: return
         puzzleSession = null
         trailPuzzle = null
+        val practice = practiceOnly
+        practiceOnly = false
         puzzleTable.close()
         _puzzleRun.value = null
-        if (!session.isSolved) recordPuzzleResult(session, solved = false)
+        if (!session.isSolved && !practice) recordPuzzleResult(session, solved = false)
     }
 
     private suspend fun recordPuzzleResult(session: app.chesstier.puzzle.PuzzleSession, solved: Boolean) {
@@ -1231,6 +1258,14 @@ class TrainingFacade(
     fun introVideoSourceNow(tutorId: String): app.chesstier.lessons.IntroVideoSource = assets.introVideoSourceNow(tutorId)
 
     suspend fun markIntroVideoSeen(tutorId: String) = progress.markIntroVideoSeen(tutorId)
+
+    /** Aula 1 "Primeiros passos" finished, or skipped by the "Já sei jogar" test (#477): completes Sarah's stop 1 once. */
+    suspend fun completeFirstSteps() {
+        if (_devMode.value) return
+        val next = progress.getLessonProgress(SARAH_ID).completeFirstSteps() ?: return
+        progress.saveLessonProgress(SARAH_ID, next)
+        setTrail(SARAH_ID, next)
+    }
 
     suspend fun trailProgress(): app.chesstier.lessons.LessonProgress = progress.getLessonProgress(SARAH_ID)
 

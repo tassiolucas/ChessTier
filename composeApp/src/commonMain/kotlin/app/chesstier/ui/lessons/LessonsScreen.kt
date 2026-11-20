@@ -106,12 +106,12 @@ fun LessonRow(
     }
 }
 
-/** 15 segments, one per stop; the first [done] are filled. */
+/** [count] segments (15 = one per stop by default); the first [done] are filled. */
 @Composable
-private fun SegmentBar(done: Int, modifier: Modifier = Modifier) {
+internal fun SegmentBar(done: Int, modifier: Modifier = Modifier, count: Int = TutorLessons.STOPS) {
     val colors = ChessTier.colors
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-        repeat(TutorLessons.STOPS) { i ->
+        repeat(count) { i ->
             val fill = if (i < done) Modifier.background(colors.ink) else Modifier.hairline(colors.line, 1.dp)
             Box(Modifier.weight(1f).height(8.dp).then(fill))
         }

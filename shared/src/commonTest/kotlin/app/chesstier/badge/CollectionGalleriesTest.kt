@@ -48,4 +48,34 @@ class CollectionGalleriesTest {
         assertEquals(null, pref.selectedTutorId)
         assertEquals(BoardLook.Common(CommonBoardSet.FIRI), pref.look(listOf("sarah")))
     }
+
+    @Test fun `tutor board list has only the 12 tutors, locked until beaten`() {
+        val entries = tutorBoardEntries(journeyWon(2), selectedTutorId = null)
+        assertEquals(Roster.all.map { it.id }, entries.map { it.opponentId })
+        assertEquals(12, entries.size)
+        assertEquals(listOf(true, true) + List(10) { false }, entries.map { it.unlocked })
+        assertEquals(listOf(1, 2), entries.take(2).map { it.floor })
+    }
+
+    @Test fun `only an unlocked selected tutor board is in use`() {
+        assertEquals(listOf("sarah"), tutorBoardEntries(journeyWon(2), "sarah").filter { it.inUse }.map { it.opponentId })
+        assertEquals(emptyList(), tutorBoardEntries(journeyWon(1), "raffi").filter { it.inUse })
+        assertEquals(emptyList(), tutorBoardEntries(journeyWon(2), null).filter { it.inUse })
+    }
+
+    @Test fun `tutors without own palette are flagged for the silhouette`() {
+        val byId = tutorBoardEntries(journeyWon(12), null).associateBy { it.opponentId }
+        assertEquals(true, byId.getValue("sarah").hasPalette)
+        assertEquals(false, byId.getValue("lygia").hasPalette)
+    }
+
+    @Test fun `picking a tutor board is observable app-wide and dropped by a common set`() {
+        val pref = BoardPreference(InMemoryKeyValueStore())
+        pref.selectTutor("raffi", unlocked = listOf("sarah"))
+        assertEquals(null, pref.tutorChanges.value)
+        pref.selectTutor("sarah", unlocked = listOf("sarah"))
+        assertEquals("sarah", pref.tutorChanges.value)
+        pref.select(CommonBoardSet.FIRI)
+        assertEquals(null, pref.tutorChanges.value)
+    }
 }

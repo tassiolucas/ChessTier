@@ -1,5 +1,8 @@
 package app.chesstier.ui.lessons
 
+import app.chesstier.ui.SolvePhase
+import app.chesstier.ui.rememberSolvePhase
+import app.chesstier.resources.solve_bubble
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,6 +44,7 @@ fun LessonReviewScreen(facade: TrainingFacade, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     var unavailable by remember { mutableStateOf(false) }
     var wrong by remember { mutableStateOf(false) }
+    var solvedTo by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { if (facade.puzzleRun.value == null) unavailable = !facade.startLessonReview() }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { scope.launch { facade.endPuzzle() } } }
 
@@ -54,7 +58,7 @@ fun LessonReviewScreen(facade: TrainingFacade, onBack: () -> Unit) {
         val current = run ?: return@Column
         val opening = rememberPuzzleOpening(current)
         val shownFen = opening.fenToShow(current.fen)
-        val shown = remember(shownFen) { ChessGame.fromFen(shownFen) }
+        val shownGame = remember(shownFen) { ChessGame.fromFen(shownFen) }
         val game = remember(current.fen) { ChessGame.fromFen(current.fen) }
         val startFen = remember(current.puzzleId) { current.fen }
         val white = game.fen().split(' ').getOrNull(1) != "b"
@@ -64,13 +68,18 @@ fun LessonReviewScreen(facade: TrainingFacade, onBack: () -> Unit) {
                 targetsFrom = { sq -> game.legalMoves().filter { it.from == sq }.map { it.to }.toSet() },
                 onMove = { from, to ->
                     val promo = game.promotionChoices(from, to).firstOrNull { it.lowercaseChar() == 'q' }
-                    scope.launch { wrong = facade.puzzleMove(from + to + (promo?.lowercaseChar() ?: "")) == PuzzleAttempt.Wrong }
+                    scope.launch {
+                        val attempt = facade.puzzleMove(from + to + (promo?.lowercaseChar() ?: ""))
+                        wrong = attempt == PuzzleAttempt.Wrong
+                        if ((attempt as? PuzzleAttempt.Correct)?.solved == true) solvedTo = to
+                    }
                 },
             )
         }
         val hint = current.hint
+        val phase = rememberSolvePhase(current.solved, current.fen)
         ChessBoardView(
-            placement = shown.placement,
+            placement = shownGame.placement,
             userColor = if (white) PlayerColor.WHITE else PlayerColor.BLACK,
             orientation = null,
             highlight = opening.highlight(current.fen, startFen)?.let { MoveHighlight(it.first, it.second, awaitingBoard = false) },
@@ -78,19 +87,21 @@ fun LessonReviewScreen(facade: TrainingFacade, onBack: () -> Unit) {
             flashSquares = (hint as? PuzzleHint.FromSquare)?.let { setOf(it.square) } ?: emptySet(),
             interaction = interaction,
             modifier = Modifier.fillMaxWidth(),
+            solvedSquare = solvedTo.takeIf { current.solved },
         )
         val message = when {
             !opening.ready -> stringResource(Res.string.lesson_puzzle_opponent_move)
+            current.solved && phase == SolvePhase.CELEBRATING -> stringResource(Res.string.solve_bubble)
             current.solved -> stringResource(Res.string.lesson_puzzle_right)
             wrong -> stringResource(Res.string.lesson_puzzle_wrong)
             hint != null -> lessonPuzzleHintText(hint).orEmpty()
             else -> stringResource(Res.string.lesson_puzzle_prompt)
         }
         Text(message, color = ChessTier.colors.ink)
-        if (current.solved) {
+        if (phase == SolvePhase.READY) {
             DsButton(
                 stringResource(Res.string.lesson_puzzle_next),
-                { scope.launch { facade.endPuzzle(); wrong = false; unavailable = !facade.startLessonReview() } },
+                { scope.launch { facade.endPuzzle(); wrong = false; solvedTo = null; unavailable = !facade.startLessonReview() } },
                 Modifier.fillMaxWidth(), primary = true,
             )
         } else {

@@ -110,6 +110,10 @@ fun ChessBoardView(
     flashSquares: Set<String> = emptySet(),
     /** Answer mode (e.g. "where is the threat?"): a tap on any square reports it; moves are off. */
     onSquareTap: ((String) -> Unit)? = null,
+    /** Destination square of the solving move (#478): DS success tint, outline and ✓; the pulse is skipped on "reduce motion". */
+    solvedSquare: String? = null,
+    /** Lesson drawings (tints, dots, stars, value badges) of Aula 1 (#477); empty everywhere else. */
+    marks: List<BoardMark> = emptyList(),
 ) {
     val gamePlacement = remember(placement, orientation) {
         placement?.let { if (orientation == BoardOrientation.Rotated) rotatePlacement180(it) else it }
@@ -122,6 +126,8 @@ fun ChessBoardView(
     val accent = ChessTier.colors.accent
     val feedbackGood = ChessTier.colors.good
     val feedbackBad = ChessTier.colors.bad
+    val markInk = ChessTier.colors.ink
+    val markBadge = ChessTier.colors.bubble
     val textMeasurer = rememberTextMeasurer()
     val scope = rememberCoroutineScope()
 
@@ -138,6 +144,14 @@ fun ChessBoardView(
     val highlightAlpha = remember { Animatable(0f) }
     val arrowsProgress = remember { Animatable(0f) }
     val flash = remember { Animatable(0f) }
+    val reduceMotion = LocalReduceMotion.current
+    val solvedStrength = remember { Animatable(0f) }
+    LaunchedEffect(solvedSquare, reduceMotion) {
+        solvedStrength.snapTo(0f)
+        if (solvedSquare != null) {
+            if (reduceMotion) solvedStrength.snapTo(1f) else solvedStrength.animateTo(1f, tween(SOLVED_MS))
+        }
+    }
     LaunchedEffect(flashSquares) {
         flash.snapTo(0f)
         if (flashSquares.isNotEmpty()) repeat(FLASH_PULSES) {
@@ -365,6 +379,12 @@ fun ChessBoardView(
                 tint(h.from, color.copy(alpha = color.alpha * a))
                 tint(h.to, color.copy(alpha = color.alpha * a))
             }
+            val markCorner: (String) -> Offset = { sq -> screenOf(sq, flip).let { (c, r) -> Offset(c * cell, r * cell) } }
+            drawMarksUnder(marks, cell, feedbackGood, BoardFeedback.LastMove, markCorner)
+            solvedSquare?.let { sq ->
+                val (c, r) = screenOf(sq, flip)
+                drawSolvedSquare(c, r, cell, feedbackGood, solvedStrength.value)
+            }
             for (sq in flashSquares) {
                 tint(sq, BoardFeedback.NotationSquare.copy(alpha = 0.7f * flash.value))
                 val (c, r) = screenOf(sq, flip)
@@ -443,6 +463,8 @@ fun ChessBoardView(
                 val b = center(s.to)
                 drawPiece(pieceSet, s.piece, Offset(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t), cell)
             }
+
+            drawMarksOver(marks, cell, feedbackGood, markInk, markBadge, textMeasurer, markCorner)
 
             // Destinos legais: círculos vazados discretos
             for (tg in targets) {
@@ -573,6 +595,8 @@ internal fun slideProgressFor(plan: Any?, started: Any?, value: Float): Float =
     if (plan === started) value else 0f
 
 private fun dist(a: String, b: String) = abs(a[0] - b[0]) + abs(a[1] - b[1])
+
+private const val SOLVED_MS = 320
 
 private fun screenOf(square: String, flip: Boolean): Pair<Int, Int> {
     val file = square[0] - 'a'
