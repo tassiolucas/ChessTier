@@ -116,7 +116,7 @@ class LessonPuzzleWithGameOnTest {
 
     @Test
     fun lessonOpensEvenWithAnUnfinishedGameOnTheBoard() = runTest {
-        val f = TrainingFacade(board = MockChessnutBoard(), random = Random(1), puzzleBank = bank).also { it.initialize() }
+        val f = TrainingFacade(board = MockChessnutBoard(), random = Random(1), puzzleBank = bank).also { it.initialize(); it.completeFirstSteps() }
         f.startGame(app.chesstier.game.PlayerColor.WHITE)
         assertTrue(f.gameActive.value, "precondition: a game is on")
         assertTrue(f.startTrailPuzzle(stop, trail), "lesson 1 must open with a game left open")

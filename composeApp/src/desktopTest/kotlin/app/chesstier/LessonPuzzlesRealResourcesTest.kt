@@ -18,10 +18,10 @@ class LessonPuzzlesRealResourcesTest {
     )
 
     @Test fun sarahFirstLessonOpensForAFreshPlayer() = runBlocking {
-        val facade = facade().also { it.initialize() }
+        val facade = facade().also { it.initialize(); it.completeFirstSteps() }
         val trail = TutorLessons.SARAH
         val stop = trail.lessons.first()
-        assertTrue(facade.startTrailPuzzle(stop, trail), "Sarah lesson 1 must open without Dev Mode")
+        assertTrue(facade.startTrailPuzzle(stop, trail), "Sarah lesson 1 must open without Dev Mode once Primeiros passos is done")
     }
 
     @Test fun everyPuzzleLessonOfEveryTutorDeliversItsPositions() = runBlocking {
