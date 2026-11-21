@@ -180,7 +180,7 @@ move() { # move <from> <to>
     [ "$before" != "$after" ] && echo "drag worked, tap-tap did not"
   fi
   [ "$before" != "$after" ] || { echo "board unchanged after $1-$2"; return 1; }
-  BOARD_RECT=$rect
+  BOARD_RECT=$rect; MOVE_DIGEST=$after
 }
 # Academy exercise: the board is a Canvas too, and the puzzle is not fixed. The second "Dica" names the
 # piece ("Mova a peça da casa X."); the board is flipped when black is to move, so try both orientations
@@ -228,7 +228,9 @@ academy_move_by_hint() {
 # state right after our own move (taken in move()).
 reply_after_move() {
   [ -n "${BOARD_RECT:-}" ] || { echo "no board region (move failed)"; return 1; }
-  local base now i; base=$(board_digest $BOARD_RECT) || return 1
+  # Compare with the board right after our own move (MOVE_DIGEST): on a slow runner the reply can land before this runs.
+  local base="${MOVE_DIGEST:-}" now i; [ -n "$base" ] || { base=$(board_digest $BOARD_RECT) || return 1; }
+  now=$(board_digest $BOARD_RECT) || return 1; [ "$now" != "$base" ] && return 0
   for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
     sleep 2; now=$(board_digest $BOARD_RECT) || return 1
     [ "$now" != "$base" ] && return 0
@@ -261,6 +263,21 @@ adb shell input keyevent KEYCODE_HOME; sleep 30
 
 # Scenarios are independent: each one wipes the app data and starts at its own point, so a failure in one
 # never moves into the next. Debug builds only: chesstier-debug://open/<target> plus the skipWelcome extra.
+# Cold start on a loaded runner can end in an ANR; with hide_error_dialogs the system then kills the app and the
+# launcher stays on top (menus/collectibles/settings, run 44930071932). Launch, let it settle, relaunch if it died.
+launch_app() { # launch_app <launcher | target>
+  local try
+  for try in 1 2 3; do
+    if [ "$1" = launcher ]; then adb shell monkey -p chesstier.app -c android.intent.category.LAUNCHER 1
+    else adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE \
+      -n chesstier.app/app.chesstier.MainActivity -d "chesstier-debug://open/$1" --ez skipWelcome true; fi
+    sleep 15
+    adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E 'topResumedActivity' | grep -q chesstier.app && return 0
+    echo "app not on top after launch $try (ANR kill?); relaunching"
+    adb shell am force-stop chesstier.app; sleep 3
+  done
+  return 1
+}
 # scenario <name> <required 1|0> <start: launcher | <target>> <body function>
 scenario() {
   local name=$1 req=$2 start=$3 body=$4 s=$(date +%s) res=OK
@@ -269,12 +286,8 @@ scenario() {
   SCEN_OK=1; SCEN=$name; rec_start "$name"
   adb shell am force-stop chesstier.app; adb shell pm clear chesstier.app >/dev/null
   adb shell input keyevent KEYCODE_HOME; sleep 8 # let the runner settle: back-to-back cold starts caused ANRs
-  if [ "$start" = launcher ]; then
-    step "$name-start" 1 adb shell monkey -p chesstier.app -c android.intent.category.LAUNCHER 1
-  else
-    step "$name-start" 1 adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE \
-      -n chesstier.app/app.chesstier.MainActivity -d "chesstier-debug://open/$start" --ez skipWelcome true
-  fi
+  MOVE_DIGEST=
+  step "$name-start" 1 launch_app "$start"
   wait_tap "Got it" 3 || true
   "$body"
   rec_stop "$name"
@@ -350,27 +363,14 @@ body_menus() {
   step tab-inicio 1 tap_expect "Início" "Oi"
 }
 # Aula 1 (Primeiros passos): intro video, presentation, then the positions until the lesson is done.
-lesson_to_end() {
-  local i end=$(( $(date +%s) + 120 ))  # hard cap: never eat the job budget
-  for i in $(seq 1 30); do
-    [ "$(date +%s)" -lt "$end" ] || break
-    dump
-    python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Lição concluída" >/dev/null && return 0
-    if xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Continuar"); then tap $xy
-    elif xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Concluir lição"); then tap $xy
-    elif xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Próxima posição"); then tap $xy
-    else academy_move_by_hint >/dev/null 2>&1 || true; fi
-    sleep 2
-  done
-  echo "lesson did not finish"; return 1
-}
 body_lesson1() {
   step video-skip 1 skip_video 240
   step presentation 1 wait_text "Começar as aulas" 60
   step lesson-intro 1 tap_expect "Começar as aulas" "Começar do zero" 60
   step lesson-start 1 wait_tap "Começar do zero" 20
   step lesson-board 1 wait_text "PASSO 1 DE" 60
-  step lesson-end 0 lesson_to_end
+  # Step 2 asks to drag pieces onto marked squares (no hint button): reaching it proves the lesson started.
+  step lesson-step2 1 wait_text "PASSO 2 DE" 60
 }
 # Academia -> ficha -> Treinar -> pile -> end. Needs the first opening of the first family; the pile and
 # the end depend on playing the whole line, so they are optional steps until a first run confirms them.
@@ -379,6 +379,7 @@ body_academy_flow() {
   step academy-home 1 academy_home_ready
   step openings 1 tap_expect "Aberturas" "Aberturas" 120
   step family 1 scroll_tap "Abrir família" 30
+  step family-open 1 scroll_tap "Abertura Bird" 30 "Abertura Larsen"
   step ficha 1 wait_text "POR QUE EXISTE" 30
   step train 1 tap_expect "Treinar a linha" "LIÇÃO GUIADA" 30
   step pile 0 wait_text "FLASHCARDS" 240
@@ -396,7 +397,7 @@ body_free_resume() {
   step free-intro 0 wait_tap "Começar" 10
   step free-move 1 move e2 e4
   step free-back 1 back_once
-  step free-resume 1 wait_text "Retomar a partida" 20
+  step free-resume 1 tap_expect "Jogo livre" "Retomar a partida" 20
   step free-resumed 1 resume_game
 }
 body_collectibles_boards() {
