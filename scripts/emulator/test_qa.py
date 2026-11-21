@@ -56,6 +56,13 @@ class ReportTest(unittest.TestCase):
             for f in ("resumo.txt", "index.html", "contact-menus.png"):
                 self.assertTrue(os.path.exists(os.path.join(out, f)), f)
 
+    def test_build_survives_truncated_utf8(self):
+        # `cut -c1-300` in scenarios.sh can split a multibyte character (run 44946640887).
+        with tempfile.TemporaryDirectory() as out:
+            open(os.path.join(out, "steps.tsv"), "wb").write(TSV.encode("utf-8") + "x\tÃ".encode("utf-8")[:-1] + b"\n")
+            qa_report.build(out)
+            self.assertTrue(os.path.exists(os.path.join(out, "resumo.txt")))
+
 
 class StoreTest(unittest.TestCase):
     def setUp(self):

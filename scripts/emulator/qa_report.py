@@ -146,7 +146,7 @@ def index_html(scenarios, files, title):
 
 
 def build(out, title="Emulador QA"):
-    with open(os.path.join(out, "steps.tsv"), encoding="utf-8") as f:
+    with open(os.path.join(out, "steps.tsv"), encoding="utf-8", errors="replace") as f:
         scenarios = parse_steps(f.read())
 
     def files(s):
