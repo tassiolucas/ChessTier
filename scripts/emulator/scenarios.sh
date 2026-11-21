@@ -380,8 +380,8 @@ body_menus() {
 lesson_step2() { wait_tap "Continuar" 40 && wait_text "PASSO 2 DE" 40; }
 body_lesson1() {
   step video-skip 1 skip_video 240
-  step presentation 1 wait_text "Começar as aulas" 60
-  step lesson-intro 1 tap_expect "Começar as aulas" "Começar do zero" 60
+  step presentation 1 wait_text "Começar as lições" 60
+  step lesson-intro 1 tap_expect "Começar as lições" "Começar do zero" 60
   step lesson-start 1 wait_tap "Começar do zero" 20
   step lesson-board 1 wait_text "PASSO 1 DE" 60
   # Step 2 asks to drag pieces onto marked squares (no hint button): reaching it proves the lesson started.
