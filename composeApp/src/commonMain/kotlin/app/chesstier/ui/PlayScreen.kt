@@ -135,8 +135,6 @@ fun PlayScreen(
     initialBadge: BadgeEvent? = null,
     /** Opens the board picker ("Tabuleiro" in the options menu). */
     onOpenBoardPicker: () -> Unit = {},
-    /** Who speaks for floor 1's Sarah slot (Tutor Tássio before exam day, #528); null keeps the roster name. */
-    floorOneSpeaker: app.chesstier.lessons.Speaker? = null,
 ) {
     val feed by facade.coachFeed.collectAsState()
     val placement by facade.placement.collectAsState()
@@ -254,7 +252,7 @@ fun PlayScreen(
         ?: Roster.all.first()
     val color = userColor ?: PlayerColor.WHITE
     val rv = review
-    val shownName = floorOneSpeaker?.takeIf { opponent.id == app.chesstier.lessons.FloorOneGuide.SARAH.id }?.name ?: opponent.name
+    val shownName = opponent.name
     val playedUci by facade.playedUci.collectAsState()
     val bookTrail = remember(playedUci, facade.inOpeningBookMatch) { facade.bookTrail(playedUci) }
     val state = MatchUiState.of(opponent.floor, shownName, color, gameActive, fen, whiteMs, blackMs, moves, reviewing = rv != null)
@@ -269,7 +267,7 @@ fun PlayScreen(
         !cursor.isLive -> stringResource(Res.string.match_viewing_history)
         // Before the first move of a challenge or proof game: who, which level, and that the strength adapts.
         opponentId != null && gameActive && moves.isEmpty() ->
-            stringResource(Res.string.match_challenge_notice, shownName, opponent.eloMin, opponent.eloMax)
+            stringResource(Res.string.match_challenge_notice, opponent.name, opponent.eloMin, opponent.eloMax)
         spoken != null -> spoken
         state.pose == MatchPose.Thinking -> stringResource(Res.string.match_bubble_thinking)
         else -> stringResource(Res.string.match_bubble_idle)

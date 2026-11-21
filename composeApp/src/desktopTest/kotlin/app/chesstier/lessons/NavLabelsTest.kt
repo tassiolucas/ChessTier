@@ -5,7 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
-/** Bar labels for #286: Jogo livre, Aulas, Academia, Colecionáveis; the old names never label a tab. */
+/** Bar labels for #286: Jogo livre, Lições, Academia, Colecionáveis; the old names never label a tab. */
 class NavLabelsTest {
     private val strings: Map<String, String> =
         Regex("<string name=\"([^\"]+)\"[^>]*>(.*?)</string>", RegexOption.DOT_MATCHES_ALL)
