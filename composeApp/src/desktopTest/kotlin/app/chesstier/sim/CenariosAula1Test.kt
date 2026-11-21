@@ -8,7 +8,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** #477: scenario through Aula 1 as a player who never played: only taps, no shortcuts. */
+/** #477: scenario through lição 1 as a player who never played: only taps, no shortcuts. */
 class CenariosAula1Test {
     private fun FirstStepsFlow.takeAllStars(): FirstStepsFlow {
         var f = this

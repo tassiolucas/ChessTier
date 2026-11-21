@@ -11,7 +11,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.jetbrains.skia.EncodedImageFormat
 
-/** #548 prints: the lessons list shows the number and the lesson name (no "Aula N"), 360×640, day/night, font 1.0 and 1.3. */
+/** #548 prints: the lessons list shows the number and the lesson name (no "lição N"), 360×640, day/night, font 1.0 and 1.3. */
 class LessonsListNumbersAndNamesScreenshotTest {
     private val out = File("build/screenshots/548").apply { mkdirs() }
 

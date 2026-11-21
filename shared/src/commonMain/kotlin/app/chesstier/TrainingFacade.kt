@@ -1311,7 +1311,7 @@ class TrainingFacade(
 
     suspend fun markIntroVideoSeen(tutorId: String) = progress.markIntroVideoSeen(tutorId)
 
-    /** Aula 1 "Primeiros passos" finished, or skipped by the "Já sei jogar" test (#477): completes Sarah's stop 1 once. */
+    /** lição 1 "Primeiros passos" finished, or skipped by the "Já sei jogar" test (#477): completes Sarah's stop 1 once. */
     suspend fun completeFirstSteps() {
         if (_devMode.value) return
         val next = progress.getLessonProgress(SARAH_ID).completeFirstSteps() ?: return

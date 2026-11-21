@@ -8,7 +8,7 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Aula 1 "Primeiros passos" (#477): the facade saves stop 1 once, and never in Dev Mode. */
+/** lição 1 "Primeiros passos" (#477): the facade saves stop 1 once, and never in Dev Mode. */
 class CompleteFirstStepsFacadeTest {
     private val SARAH_ID = app.chesstier.lessons.TutorLessons.SARAH.tutorId
 

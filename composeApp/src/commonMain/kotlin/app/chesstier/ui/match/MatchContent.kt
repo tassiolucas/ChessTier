@@ -155,7 +155,7 @@ private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermCl
 
 /**
  * The coach line of the game screens: portrait (same art and size everywhere, never stretched), name, and her bubble.
- * Shared by the match and the Aula 1 lesson so the portrait and the bubble look the same on every screen.
+ * Shared by the match and the lição 1 lesson so the portrait and the bubble look the same on every screen.
  */
 @Composable
 fun CoachRow(

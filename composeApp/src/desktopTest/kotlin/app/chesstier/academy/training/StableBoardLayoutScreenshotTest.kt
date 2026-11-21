@@ -30,7 +30,7 @@ import kotlin.test.assertTrue
 
 /**
  * #519: the board never changes place or size between the states of one screen. The header and the instruction keep their
- * room while the board moves (hidden, not removed), and Aula 1 sizes the board for its tallest speech.
+ * room while the board moves (hidden, not removed), and lição 1 sizes the board for its tallest speech.
  * Each test lists every state of a screen, measures the board in the root, and wants one single rectangle.
  */
 class StableBoardLayoutScreenshotTest {
@@ -144,7 +144,7 @@ class StableBoardLayoutScreenshotTest {
         assertOneBoard(states)
     }
 
-    // ---- Aula 1 ----
+    // ---- lição 1 ----
 
     private fun aula1(flow: FirstStepsFlow) = boardAt(listOf(0, 16)) { FirstStepsContent(flow, {}, {}, {}) }
 

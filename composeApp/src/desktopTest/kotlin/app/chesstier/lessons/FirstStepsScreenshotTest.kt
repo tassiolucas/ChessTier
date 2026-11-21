@@ -16,7 +16,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.jetbrains.skia.EncodedImageFormat
 
-/** Aula 1 "Primeiros passos" (#477): every screen in day/night, 360×640 at font 1.0 and 1.3. Prints go to build/screenshots/aula1. */
+/** lição 1 "Primeiros passos" (#477): every screen in day/night, 360×640 at font 1.0 and 1.3. Prints go to build/screenshots/aula1. */
 class FirstStepsScreenshotTest {
     private val out = File("build/screenshots/aula1").apply { mkdirs() }
 
