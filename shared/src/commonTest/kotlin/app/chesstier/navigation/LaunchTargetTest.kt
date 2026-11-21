@@ -41,6 +41,14 @@ class LaunchTargetTest {
     }
 
     @Test
+    fun `academy theme keys are camelCase like the Lichess ones`() {
+        assertEquals(
+            listOf("academy", "academy-tactics", "academy-tactics:theme:hangingPiece"),
+            LaunchTarget.resolve("academy/hangingPiece")?.toKeys(),
+        )
+    }
+
+    @Test
     fun `anything unknown or malformed resolves to nothing`() {
         listOf(null, "", " ", "nope", "lessons/2", "lessons/", "academy/", "academy/a:b", "academy/fork/x", "LESSONS")
             .forEach { assertNull(LaunchTarget.resolve(it), "target '$it'") }
