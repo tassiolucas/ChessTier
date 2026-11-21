@@ -293,6 +293,8 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 # Let the freshly booted system settle (launcher ANRs on first boot).
 adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
+# The Google app (googlequicksearchbox) ANRs on the loaded runner and freezes the launcher (run 44941382266): disable it.
+adb shell pm disable-user --user 0 com.google.android.googlequicksearchbox || true
 adb shell input keyevent KEYCODE_HOME; sleep 30
 
 # Scenarios are independent: each one wipes the app data and starts at its own point, so a failure in one
