@@ -1008,6 +1008,9 @@ class TrainingFacade(
 
     /** Lances da partida atual em UCI, atualizados a cada evento do jogo antes de pedir análise. */
     private val movesUci = MutableStateFlow<List<String>>(emptyList())
+
+    /** Moves of the game in progress, in UCI. */
+    val playedUci: StateFlow<List<String>> get() = movesUci
     private val analysisTrigger = Channel<Unit>(Channel.CONFLATED)
     private val analysisRequested = MutableStateFlow(0)
     private val analysisCompleted = MutableStateFlow(0)
@@ -1260,6 +1263,11 @@ class TrainingFacade(
 
     /** The marked game is an Academy opening game played against the book (#522): Academy header, no tutor greeting. */
     val inOpeningBookMatch: Boolean get() = freeMatch?.book != null
+
+    /** The opening strip of the book match after the moves played ([movesUci] from the start); empty outside one. */
+    fun bookTrail(movesUci: List<String>): app.chesstier.openings.book.BookTrail =
+        freeMatch?.book?.let { app.chesstier.openings.book.BookTrail.of(it.tree, it.studiedLine, movesUci) }
+            ?: app.chesstier.openings.book.BookTrail.EMPTY
     private var freeColor: PlayerColor? = null
 
     /** Marks the next game as the match against the resident of [stop] on [trail]. */
