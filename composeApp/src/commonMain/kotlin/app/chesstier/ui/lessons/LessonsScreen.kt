@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -82,6 +83,9 @@ fun LessonRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     kindLabel: String = "",
+    /** Replaces the number in the frame (the tutorial card has none). */
+    mark: String? = null,
+    showLevel: Boolean = true,
     highlightLabel: String? = null,
 ) {
     val colors = ChessTier.colors
@@ -97,7 +101,7 @@ fun LessonRow(
         // The number sits with the icon: puzzle stops show a square frame, game stops a filled one.
         val frame = if (kind == LessonRowKind.Puzzle) Modifier.hairline(ink) else Modifier.background(ink)
         Box(Modifier.size(NUMBER_FRAME).then(frame), contentAlignment = Alignment.Center) {
-            val text = if (state == LessonRowState.Done) stringResource(Res.string.lesson_done_mark) else number.toString()
+            val text = if (state == LessonRowState.Done) stringResource(Res.string.lesson_done_mark) else mark ?: number.toString()
             val numberColor = if (kind == LessonRowKind.Puzzle) ink else colors.background
             Text(text, style = ChessTier.type.plate.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold), color = numberColor)
         }
@@ -111,7 +115,7 @@ fun LessonRow(
             if (state == LessonRowState.Current) {
                 ChessButton(playLabel, ButtonKind.Primary, onClick)
             }
-            Text(level.dots(), style = ChessTier.type.plate.copy(fontSize = 12.sp), color = ink)
+            if (showLevel) Text(level.dots(), style = ChessTier.type.plate.copy(fontSize = 12.sp), color = ink)
         }
     }
 }
@@ -171,9 +175,18 @@ fun ExamRow(tutorName: String, eloMin: Int, eloMax: Int, unlocked: Boolean, onCh
     }
 }
 
+/** Test tag of the "Primeiros passos" card of the list. */
+const val FIRST_STEPS_CARD_TAG = "lessons-first-steps-card"
+
 /** Lessons of one tutor (board 5b): the Dia da prova row on top, then lessons 15 to 1. */
 @Composable
-fun LessonsContent(trail: TutorLessons, progress: LessonProgress, onOpenStop: (Lesson) -> Unit, onBack: () -> Unit, onOpenBoss: () -> Unit = {}) {
+fun LessonsContent(
+    trail: TutorLessons, progress: LessonProgress, onOpenStop: (Lesson) -> Unit, onBack: () -> Unit, onOpenBoss: () -> Unit = {},
+    /** Sarah's trail only (#527): opens "Primeiros passos", the tutorial card that sits before the 15 lessons. */
+    onOpenFirstSteps: (() -> Unit)? = null,
+    /** A short line on top of the list (passing the "Já sei jogar" test lands here). */
+    notice: String? = null,
+) {
     val colors = ChessTier.colors
     val play = stringResource(Res.string.lesson_play)
     val next = progress.nextToHighlight(trail)
@@ -191,6 +204,7 @@ fun LessonsContent(trail: TutorLessons, progress: LessonProgress, onOpenStop: (L
         LessonHeader(trail, progress, onBack)
         Column(Modifier.padding(start = 16.dp, end = 21.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val tutor = Roster.byId(trail.tutorId)
+            if (notice != null) Text(notice, Modifier.fillMaxWidth().then(cardSurface(unlocked = true)).padding(12.dp), style = ChessTier.type.speech.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), color = colors.ink)
             ExamRow(trail.tutorName, tutor?.eloMin ?: 0, tutor?.eloMax ?: 0, progress.examUnlocked(trail), onOpenBoss)
             trail.lessons.reversed().forEach { stop ->
                 val state = progress.stateOf(trail, stop.number).toRow()
@@ -206,6 +220,17 @@ fun LessonsContent(trail: TutorLessons, progress: LessonProgress, onOpenStop: (L
                     kindLabel = lessonKindLabel(stop, state == LessonRowState.Done),
                     highlightLabel = if (stop.number == next) stringResource(Res.string.lesson_next_badge, stop.number) else null,
                     modifier = if (stop.number == next) Modifier.onGloballyPositioned { nextTop = it.positionInRoot().y } else Modifier,
+                )
+            }
+            if (onOpenFirstSteps != null) {
+                LessonRow(
+                    number = 0, mark = "★",
+                    title = stringResource(Res.string.lesson_first_steps_title),
+                    subtitle = stringResource(Res.string.lesson_first_steps_desc),
+                    level = LessonLevel.EASY, showLevel = false,
+                    state = if (progress.firstStepsDone) LessonRowState.Done else LessonRowState.Current,
+                    kind = LessonRowKind.Puzzle, playLabel = play, onClick = onOpenFirstSteps,
+                    modifier = Modifier.testTag(FIRST_STEPS_CARD_TAG),
                 )
             }
             Text(if (trail.tutorId == FloorOneGuide.SARAH.id) stringResource(Res.string.lesson_note_tutor_tassio) else stringResource(Res.string.lesson_note, trail.tutorName), Modifier.padding(top = 8.dp), style = ChessTier.type.speech.copy(fontSize = 13.sp), color = colors.ink)

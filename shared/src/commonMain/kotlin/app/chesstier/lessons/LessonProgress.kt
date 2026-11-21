@@ -9,14 +9,18 @@ enum class LessonState { DONE, CURRENT, LOCKED }
  * [positionsSolved] counts solved positions of the current puzzle stop. Never touches the rating.
  */
 @Serializable
-data class LessonProgress(val completed: Int = 0, val positionsSolved: Int = 0) {
+data class LessonProgress(val completed: Int = 0, val positionsSolved: Int = 0, val firstSteps: Boolean = false) {
     init {
         require(completed in 0..TutorLessons.STOPS) { "invalid completed stops: $completed" }
         require(positionsSolved >= 0) { "invalid solved positions: $positionsSolved" }
         require(completed < TutorLessons.STOPS || positionsSolved == 0) { "finished trail has no stop in progress" }
     }
 
+    /** "Primeiros passos" (outside the 15 lessons) done or skipped; saves from before it existed count as done once any lesson is. */
+    val firstStepsDone: Boolean get() = firstSteps || completed > 0
+
     fun stateOf(trail: TutorLessons, number: Int): LessonState = when {
+        trail.tutorId == FloorOneGuide.SARAH.id && !firstStepsDone -> LessonState.LOCKED
         number <= completed -> LessonState.DONE
         number == completed + 1 && number <= trail.lessons.size -> LessonState.CURRENT
         else -> LessonState.LOCKED
@@ -38,8 +42,8 @@ data class LessonProgress(val completed: Int = 0, val positionsSolved: Int = 0) 
         return if (solved >= kind.positions) LessonProgress(completed + 1) else copy(positionsSolved = solved)
     }
 
-    /** Aula 1 "Primeiros passos" done (or skipped by the test): stop 1 is complete. Null when stop 1 is no longer the current one. */
-    fun completeFirstSteps(): LessonProgress? = if (completed == 0) LessonProgress(1) else null
+    /** "Primeiros passos" done (or skipped by the test): Aula 1 opens. Null when it was already done. */
+    fun completeFirstSteps(): LessonProgress? = if (firstStepsDone) null else copy(firstSteps = true)
 
     /** Finishes the current game stop. Null if there is none (puzzle stops finish through [solvePosition]). */
     fun completeStop(trail: TutorLessons): LessonProgress? {
