@@ -52,7 +52,7 @@ fun clockText(seconds: Int): String = stringResource(Res.string.academy_tactics_
 /** Plays a tactics session: [mode] is `theme:<key>`, `daily` or `cycle`. The facade store keeps rating, solved and cycles. */
 @Composable
 fun TacticsPlayScreen(facade: TrainingFacade, mode: String, onBack: () -> Unit) {
-    val pool by produceState<List<LessonPosition>?>(null) { value = TacticsPool.shared.load() }
+    val pool by produceState<List<LessonPosition>?>(null, mode) { value = TacticsPool.shared.load(mode.takeIf { it.startsWith("theme:") }?.removePrefix("theme:")) }
     val loaded = pool
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (loaded == null) {

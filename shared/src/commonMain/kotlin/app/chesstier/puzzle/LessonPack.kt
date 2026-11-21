@@ -36,15 +36,19 @@ class LessonPack(val floor: Int, val ratingBand: IntRange, val positions: List<L
         /**
          * Boundary. First line `#floor<TAB>n<TAB>min<TAB>max`; rows `id fen moves rating themes setup`, where
          * `setup` is how many leading moves belong to the opponent (1 for Lichess rows, 0 for built positions).
-         * Rows that are malformed or illegal are dropped.
+         * Rows that are malformed or illegal are dropped. With [onlyTheme], only rows carrying that theme are parsed.
          */
-        fun parse(tsv: String): LessonPack? {
+        fun parse(tsv: String, onlyTheme: String? = null): LessonPack? {
             val lines = tsv.lines().filter { it.isNotBlank() }
             val head = lines.firstOrNull()?.split('\t') ?: return null
             if (head.size != 4 || head[0] != HEADER) return null
             val (floor, min, max) = head.drop(1).map { it.toIntOrNull() ?: return null }
-            return LessonPack(floor, min..max, lines.drop(1).mapNotNull(::parseRow))
+            return LessonPack(floor, min..max, lines.drop(1).filter { onlyTheme == null || hasTheme(it, onlyTheme) }.mapNotNull(::parseRow))
         }
+
+        /** Cheap pre-check on the themes column, so rows of other themes skip the move replay (the costly part of [parseRow]). */
+        private fun hasTheme(line: String, theme: String): Boolean =
+            line.split('\t').getOrNull(4)?.split(' ')?.contains(theme) == true
 
         private fun parseRow(line: String): LessonPosition? {
             val cols = line.split('\t')

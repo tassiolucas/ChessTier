@@ -21,7 +21,7 @@ class TacticsPoolTest {
 
     @Test fun poolIsReadOffTheCallingThread() = runBlocking {
         val readers = mutableSetOf<String>()
-        val pool = TacticsPool(readFloor = { floor -> readers += Thread.currentThread().name; app.chesstier.ui.readLessonPack(floor) })
+        val pool = TacticsPool(readFloor = { floor, theme -> readers += Thread.currentThread().name; app.chesstier.ui.readLessonPack(floor, theme) })
         withContext(main) { pool.load() }
         assertTrue(readers.isNotEmpty())
         assertTrue("fake-main" !in readers, "pool was read on $readers")
@@ -29,22 +29,27 @@ class TacticsPoolTest {
 
     @Test fun poolIsReadOnlyOnce() = runBlocking {
         var reads = 0
-        val pool = TacticsPool(readFloor = { reads++; app.chesstier.ui.readLessonPack(it) })
+        val pool = TacticsPool(readFloor = { floor, theme -> reads++; app.chesstier.ui.readLessonPack(floor, theme) })
         val first = pool.load()
         val second = pool.load()
         assertEquals(12, reads)
         assertTrue(first === second)
     }
 
+    @Test fun aThemeLoadHoldsExactlyThePositionsOfThatTheme() = runBlocking {
+        val all = TacticsPool().load()
+        val fork = TacticsPool().load("fork")
+        assertEquals(all.filter { "fork" in it.themes }.map { it.id }.toSet(), fork.map { it.id }.toSet())
+    }
+
     @Test fun everyCatalogThemeOpensAndItsFirstPositionIsSolvableInTime() = runBlocking {
         val pool = TacticsPool()
-        val pooled = pool.load()
         val rating = TacticsState().rating.rating.toInt()
         val slow = mutableListOf<String>()
         val total = measureTimeMillis {
             for (theme in TacticsCatalog.themes) {
                 val took = measureTimeMillis {
-                    val positions = TacticsSelector.select(pooled, theme.key, rating, emptySet()).take(10)
+                    val positions = TacticsSelector.select(pool.load(theme.key), theme.key, rating, emptySet()).take(10)
                     // A theme with no packaged puzzle opens the "empty" message (data gap, not a crash); motives must have some.
                     if (positions.isEmpty()) {
                         println("EMPTY theme: ${theme.key}")
@@ -70,14 +75,16 @@ class TacticsPoolTest {
 
     @Test fun poolLoadStaysWithinTheBudget() = runBlocking {
         val took = measureTimeMillis { TacticsPool().load() }
-        println("TacticsPool cold load: $took ms")
+        val themeTook = measureTimeMillis { TacticsPool().load("sacrifice") }
+        println("TacticsPool cold load: all=$took ms, biggest theme (sacrifice)=$themeTook ms")
+        assertTrue(themeTook * 4 < took, "theme load $themeTook ms vs full $took ms")
         assertTrue(took < LOAD_MS, "cold load took $took ms")
         assertNotEquals(0, TacticsPool().load().size)
     }
 
     private companion object {
-        const val PER_THEME_MS = 500L
-        const val ALL_THEMES_MS = 5_000L
+        const val PER_THEME_MS = 3_000L
+        const val ALL_THEMES_MS = 30_000L
         const val LOAD_MS = 10_000L
     }
 }
