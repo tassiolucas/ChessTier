@@ -222,7 +222,7 @@ reply_after_move() {
 
 # Bird training (#491), following bird-plan.txt (a test keeps that file equal to the shipped pack). The release build has
 # no deep link (DebugLaunch is a stub there), so the scenario reaches the ficha through the UI: Academia > Aberturas >
-# search "Bird" > ficha > "Treinar a linha". Every move waits for a text that only the screen waiting for the student
+# family A (Flanco e irregulares) > ficha > "Treinar a linha". Every move waits for a text that only the screen waiting for the student
 # shows (the board settling after a move hides its texts, #519), so a tap never lands on a board that is still moving.
 # Order played: guided; alone with one wrong move on purpose (it feeds "Os difíceis"); the hard one; the alone run again;
 # then the pile. Card 1 is turned over with "Pedir ajuda" and comes back after two others: 1 2 3 1 4 5.
@@ -240,10 +240,9 @@ bird_to_ficha() {
   wait_tap_exact "Academia" 30 || return 1
   CONFIRM=0 wait_tap "Entendi" 8 || true # first-open sheet of the Academia
   wait_tap "Treine a linha, lance a lance" 30 || return 1 # card Aberturas
-  wait_text "Buscar abertura" 30 || return 1
-  CONFIRM=0 wait_tap "Buscar abertura" 5 || return 1; sleep 1
-  adb shell input text Bird; sleep 2
-  wait_tap "Abertura Bird" 20 || return 1
+  # No typing: the soft keyboard of the emulator garbles `input text` (run 44931497899: "Birdf gt gt ..."). Bird is in family A.
+  scroll_tap "Abrir família Flanco" 40 "Abrir família Flanco" || return 1
+  scroll_tap "Abertura Bird" 40 "Buscar abertura" || return 1
   scroll_tap "Treinar a linha" 40 "Treinar a linha"
 }
 bird_intro() { wait_text "Novo treino" 30 && scroll_tap "Começar" 60 "Novo treino"; }
