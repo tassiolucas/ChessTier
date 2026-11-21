@@ -16,14 +16,4 @@ object FloorOneGuide {
     fun speaker(examDay: Boolean): Speaker = if (examDay) SARAH else TUTOR_TASSIO
 
     fun speaker(progress: LessonProgress): Speaker = speaker(progress.examUnlocked(TutorLessons.SARAH))
-
-    /**
-     * Who speaks in a match whose floor opponent is Sarah: she only plays the exam ([examMatch], the challenge against her);
-     * lesson matches are against the resident with Tutor Tássio coaching, and anything else follows [progress].
-     */
-    fun matchSpeaker(examMatch: Boolean, lessonMatch: Boolean, progress: LessonProgress): Speaker = when {
-        examMatch -> SARAH
-        lessonMatch -> TUTOR_TASSIO
-        else -> speaker(progress)
-    }
 }

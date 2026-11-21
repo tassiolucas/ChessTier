@@ -118,7 +118,7 @@
     <string name="intro_challenge">Desafiar %1$s</string>
     <string name="intro_greeting_sarah">Oi! Eu sou a Sarah. Aqui a gente começa devagar, igual gato chegando em casa nova. Primeiro: como cada peça anda.</string>
     <!-- Tutor Tássio (#528): provisional lines reused from the lessons, neutral and calm; UX Writer reviews. -->
-    <string name="lesson_note_tutor_tassio">Todas as aulas são com o Tutor Tássio. Depois delas vem o Dia da prova, e vencer libera o próximo tutor.</string>
+    <string name="lesson_note_tutor_tassio">Todas as aulas são com o Tutor Tássio. Depois delas vem o Dia da prova, com a Sarah, e vencer libera o próximo tutor.</string>
     <string name="tutor_tassio_title">Tutor Tássio</string>
     <string name="intro_greeting_tutor_tassio">Oi! Eu sou o Tutor Tássio. Aqui a gente começa devagar, um passo de cada vez. Primeiro: como cada peça anda.</string>
     <string name="intro_greeting_exam_sarah">Chegou o Dia da prova. Mostre o que você aprendeu nas aulas.</string>
@@ -545,7 +545,6 @@
     <string name="lesson_boss_name">Dia da prova</string>
     <string name="lesson_boss_challenge">Desafiar %1$s</string>
     <string name="lesson_boss_ready">%1$s te espera. Desafie quando quiser.</string>
-    <string name="lesson_exam_desc_unnamed">Partida completa. Vale Elo.</string>
     <string name="lesson_exam_desc">Partida completa contra %1$s. Vale Elo.</string>
     <string name="lesson_exam_elo">Elo %1$d–%2$d</string>
     <string name="lesson_title">Aula %1$d</string>
