@@ -976,7 +976,7 @@
     <string name="academy_training_again">Treinar de novo</string>
     <string name="academy_training_not_found">Esta abertura ainda não tem treino.</string>
 
-    <!-- Aula 1 · Primeiros passos (#477) -->
+    <!-- lição 1 · Primeiros passos (#477) -->
     <string name="fs_plate">PRIMEIROS PASSOS</string>
     <string name="fs_plate_test">TESTE · JÁ SEI JOGAR</string>
     <string name="fs_step">PASSO %1$d DE 10</string>

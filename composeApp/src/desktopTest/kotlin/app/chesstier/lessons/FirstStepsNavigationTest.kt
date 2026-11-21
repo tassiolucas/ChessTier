@@ -25,7 +25,7 @@ import kotlin.random.Random
 import kotlin.test.Test
 
 /**
- * #527: "Primeiros passos" is its own card on the list; passing the "Já sei jogar" test goes straight back to the list with Aula 1 open.
+ * #527: "Primeiros passos" is its own card on the list; passing the "Já sei jogar" test goes straight back to the list with lição 1 open.
  */
 @OptIn(ExperimentalTestApi::class)
 class FirstStepsNavigationTest {

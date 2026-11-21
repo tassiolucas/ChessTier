@@ -86,7 +86,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Test tag of the Aula 1 board (the navigation test taps squares on it). */
+/** Test tag of the lição 1 board (the navigation test taps squares on it). */
 internal const val BOARD_TAG = "first-steps-board"
 private const val STEPS = 10
 private const val TEST_POSITIONS = 3
@@ -108,7 +108,7 @@ fun FirstStepsScreen(facade: TrainingFacade, onBack: () -> Unit, onNextLesson: (
     FirstStepsContent(flow, { flow = it }, onBack, onNextLesson)
 }
 
-/** Stateless Aula 1: the same header, title, step bar, coach line and fixed footer of the lesson match. */
+/** Stateless lição 1: the same header, title, step bar, coach line and fixed footer of the lesson match. */
 @Composable
 fun FirstStepsContent(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit, onBack: () -> Unit, onNextLesson: () -> Unit) {
     val plate = stringResource(if (flow.stage == FirstStepsStage.TEST) Res.string.fs_plate_test else Res.string.fs_plate)

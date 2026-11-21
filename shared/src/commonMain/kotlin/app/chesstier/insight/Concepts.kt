@@ -13,7 +13,7 @@ enum class Concept(
     val displayName: String,
     /** Termo do glossário (sublinhado nas falas, #10). */
     val term: String,
-    /** Aula relacionada (id da aula; vazio enquanto as Aulas não existem). */
+    /** Lição relacionada (id da lição; vazio enquanto as lições não existem). */
     val lesson: String,
     val category: Category,
     /** Peso base para ordenar a relevância. */

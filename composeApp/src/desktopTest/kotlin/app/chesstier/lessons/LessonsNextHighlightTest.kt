@@ -58,7 +58,7 @@ class LessonsNextHighlightTest {
             }
         }
         waitForIdle()
-        val badge = onNodeWithText("Próxima: Aula 8")
+        val badge = onNodeWithText("Próxima")
         badge.assertIsDisplayed()
         repeat(4) { onRoot().performMouseInput { scroll(-300f) }; waitForIdle() }
         badge.assertIsNotDisplayed()

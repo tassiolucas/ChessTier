@@ -256,7 +256,7 @@ fun ChessTierApp(
                                     goBack()
                                     TutorLessons.SARAH.lessons.firstOrNull()?.let { enterStop(it, TutorLessons.SARAH) }
                                 },
-                                // Passed the "Já sei jogar" test: straight to the list, Aula 1 open, a short notice there.
+                                // Passed the "Já sei jogar" test: straight to the list, lição 1 open, a short notice there.
                                 onTestPassed = {
                                     firstStepsNotice = true
                                     goBack()
