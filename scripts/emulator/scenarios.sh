@@ -141,9 +141,9 @@ go_home() {
   return 1
 }
 env_confirm0() { CONFIRM=0 "$@"; }
-# step <name> <required 1|0> <command...>
+# step <name> <command...>: a failed step always fails its scenario (no "optional" steps that hide a red).
 step() {
-  local name=$1 req=$2; shift 2; N=$((N + 1))
+  local name=$1; shift; N=$((N + 1))
   local s=$(date +%s) res=OK read=''; EXPECT_NOW=
   if [ "$SCEN_OK" = 0 ]; then
     # An earlier step of this scenario failed: the rest depends on it, so it is not run (other scenarios still are).
@@ -151,7 +151,7 @@ step() {
     printf '%s\t%d\t%s\tPULADO\t\t\n' "$SCEN" "$N" "$name" >> "$OUT/steps.tsv"; return 0
   fi
   if ! "$@"; then
-    res=FALHOU; [ "$req" = 1 ] && SCEN_OK=0
+    res=FALHOU; SCEN_OK=0
     # Artifact storage can be unavailable: print what the screen showed in the job log.
     echo "::group::diag $name"; dump
     grep -oE '(text|content-desc)="[^"]+"' "$OUT/ui.xml" 2>/dev/null | sort -u | head -40
@@ -297,7 +297,7 @@ scenario() {
   adb shell am force-stop chesstier.app; adb shell pm clear chesstier.app >/dev/null
   adb shell input keyevent KEYCODE_HOME; sleep 8 # let the runner settle: back-to-back cold starts caused ANRs
   MOVE_DIGEST=
-  step "$name-start" 1 launch_app "$start"
+  step "$name-start" launch_app "$start"
   wait_tap "Got it" 3 || true
   "$body"
   rec_stop "$name"
@@ -306,19 +306,19 @@ scenario() {
   echo "::endgroup::"; echo "scenario $name: $res"
 }
 body_open_app() {
-  step welcome 1 scroll_tap "Começar" 90 "Boas-vindas"
+  step welcome scroll_tap "Começar" 90 "Boas-vindas"
   # Optional: the flow may go straight to the home screen after "Começar".
-  step choose-board 0 choose_board
+  step choose-board choose_board
   # Already on the home tab after the board picker: the tap changes nothing, so it is not confirmed.
-  step home 1 env_confirm0 wait_tap "Início" 30
+  step home env_confirm0 wait_tap "Início" 30
 }
 body_lessons() {
-  step video-skip 1 skip_video 240
-  step presentation 1 wait_text "Começar as lições" 60
+  step video-skip skip_video 240
+  step presentation wait_text "Começar as lições" 60
   # Lição 1 is "Primeiros passos" (#477): intro, then the first lesson screen.
-  step first-steps-intro 1 tap_until "Começar as lições" "Vamos do zero"
-  step first-steps-start 1 wait_tap "Começar do zero" 20
-  step first-steps-board 1 wait_text "O tabuleiro" 20
+  step first-steps-intro tap_until "Começar as lições" "Vamos do zero"
+  step first-steps-start wait_tap "Começar do zero" 20
+  step first-steps-board wait_text "O tabuleiro" 20
 }
 # First open of the tutor video with a cleared cache (#476): the screen must not stay black. Samples every 2 s for
 # 20 s; every sample is kept as a screenshot and the fraction of near-black pixels goes to the log.
@@ -345,18 +345,18 @@ video_not_black() {
   [ "$best" = 0 ] || { echo "screen stayed black for 20 s"; return 1; }
 }
 body_video_first_open() {
-  step video-first-frame 1 video_not_black
-  step video-loading-or-playing 1 skip_video 120
+  step video-first-frame video_not_black
+  step video-loading-or-playing skip_video 120
 }
 body_free_play() {
-  step free-start 1 wait_tap "Começar a partida" 90 # slow runner: am start can time out (13 s) and one dump takes up to 30 s
-  step free-intro 0 wait_tap "Começar" 10 # first-game dialog ("Primeira partida")
-  step free-move 1 move e2 e4
-  step free-reply 1 reply_after_move
+  step free-start wait_tap "Começar a partida" 90 # slow runner: am start can time out (13 s) and one dump takes up to 30 s
+  step free-intro wait_tap "Começar" 10 # first-game dialog ("Primeira partida")
+  step free-move move e2 e4
+  step free-reply reply_after_move
 }
 body_academy() {
-  step academy-exercise 1 wait_text "Puzzle 1 de" 240 # cold start: the pool of 12 lesson packs is parsed on the first open (GC churn), over 90 s on the runner
-  step academy-move 1 academy_move_by_hint
+  step academy-exercise wait_text "Puzzle 1 de" 240 # cold start: the pool of 12 lesson packs is parsed on the first open (GC churn), over 90 s on the runner
+  step academy-move academy_move_by_hint
 }
 
 # First visit to Academia shows the "Como funciona" dialog (Entendi / Não exibir mais): close it, then check the home.
@@ -368,39 +368,39 @@ open_academy_tab() {
 }
 # Menus (#507): every step checks a text that only that screen has. Labels come from strings.xml.
 body_menus() {
-  step home 1 wait_text "Início" 30
-  step tab-lessons 1 tap_expect "Lições" "LIÇÕES · 12 ANDARES"
-  step tab-jogo-livre 1 tap_expect "Jogo livre" "Começar a partida"
-  step tab-academia 1 open_academy_tab
-  step tab-colecionaveis 1 tap_expect "Colecionáveis" "SUAS CONQUISTAS"
-  step tab-inicio 1 tap_expect "Início" "Oi"
+  step home wait_text "Início" 30
+  step tab-lessons tap_expect "Lições" "LIÇÕES · 12 ANDARES"
+  step tab-jogo-livre tap_expect "Jogo livre" "Começar a partida"
+  step tab-academia open_academy_tab
+  step tab-colecionaveis tap_expect "Colecionáveis" "SUAS CONQUISTAS"
+  step tab-inicio tap_expect "Início" "Oi"
 }
 # Aula 1 (Primeiros passos): intro video, presentation, then the positions until the lesson is done.
 # Step 1 ends with "Continuar"; step 2 (drag the pieces onto the marked squares) has no hint to follow.
 lesson_step2() { wait_tap "Continuar" 40 && wait_text "PASSO 2 DE" 40; }
 body_lesson1() {
-  step video-skip 1 skip_video 240
-  step presentation 1 wait_text "Começar as lições" 60
-  step lesson-intro 1 tap_expect "Começar as lições" "Começar do zero" 60
-  step lesson-start 1 wait_tap "Começar do zero" 20
-  step lesson-board 1 wait_text "PASSO 1 DE" 60
+  step video-skip skip_video 240
+  step presentation wait_text "Começar as lições" 60
+  step lesson-intro tap_expect "Começar as lições" "Começar do zero" 60
+  step lesson-start wait_tap "Começar do zero" 20
+  step lesson-board wait_text "PASSO 1 DE" 60
   # Step 2 asks to drag pieces onto marked squares (no hint button): reaching it proves the lesson started.
-  step lesson-step2 1 lesson_step2
+  step lesson-step2 lesson_step2
 }
-# Academia -> ficha -> Treinar -> pile -> end. Needs the first opening of the first family; the pile and
-# the end depend on playing the whole line, so they are optional steps until a first run confirms them.
+# Academia -> ficha -> Treinar -> start of the guided phase. The later stages (4 · FLASHCARDS "pile", "Linha
+# dominada" "done") are NOT covered: they need the whole line played (guided, arrows, linear), which this
+# scenario cannot do yet (diag of run 44959151743: the screen stayed on "LANCE 1 DE 3 / Siga a seta verde", the
+# expected texts exist in strings.xml, so it is the scenario, not the app). Tracked in the issue linked in the PR.
 academy_home_ready() { wait_text "Entendi" 30 >/dev/null 2>&1; dismiss_welcome; wait_text "ESTUDE COM O PORQUÊ" 60; }
 body_academy_flow() {
-  step academy-home 1 academy_home_ready
-  step openings 1 tap_expect "Aberturas" "Aberturas" 120
-  step family 1 scroll_tap "Abrir família" 30
-  step family-open 1 scroll_tap "Abertura Bird" 30 "Abertura Larsen"
-  step ficha 1 wait_text "POR QUE EXISTE" 30
-  step train-open 1 scroll_tap "Treinar a linha" 40 "POR QUE EXISTE" # button sits below the fold
-  step train 1 wait_text "NOVO TREINO" 30 # mode picker: GUIADO / SOZINHO
-  step train-start 1 tap_expect "Começar" "FASE 1 · GUIADO" 30
-  step pile 0 wait_text "FLASHCARDS" 240
-  step done 0 wait_text "Linha dominada" 240
+  step academy-home academy_home_ready
+  step openings tap_expect "Aberturas" "Aberturas" 120
+  step family scroll_tap "Abrir família" 30
+  step family-open scroll_tap "Abertura Bird" 30 "Abertura Larsen"
+  step ficha wait_text "POR QUE EXISTE" 30
+  step train-open scroll_tap "Treinar a linha" 40 "POR QUE EXISTE" # button sits below the fold
+  step train wait_text "NOVO TREINO" 30 # mode picker: GUIADO / SOZINHO
+  step train-start tap_expect "Começar" "FASE 1 · GUIADO" 30
 }
 back_once() { adb shell input keyevent KEYCODE_BACK; sleep 2; }
 # There is no "resume" button: the Jogo livre tab shows the saved game again. Require the board and no setup screen.
@@ -412,20 +412,20 @@ resume_game() {
 }
 # Free play: start a game, move, go back, resume.
 body_free_resume() {
-  step free-start 1 wait_tap "Começar a partida" 20
-  step free-intro 0 wait_tap "Começar" 10
-  step free-move 1 move e2 e4
-  step free-back 1 back_once
-  step free-resumed 1 resume_game
+  step free-start wait_tap "Começar a partida" 20
+  step free-intro wait_tap "Começar" 10
+  step free-move move e2 e4
+  step free-back back_once
+  step free-resumed resume_game
 }
 body_collectibles_boards() {
-  step collectibles 1 tap_expect "Colecionáveis" "SUAS CONQUISTAS" 30
-  step boards 1 scroll_tap "Abrir tabuleiros dos tutores" 30
-  step boards-screen 1 wait_text "Os 12 tabuleiros dos tutores" 20
+  step collectibles tap_expect "Colecionáveis" "SUAS CONQUISTAS" 30
+  step boards scroll_tap "Abrir tabuleiros dos tutores" 30
+  step boards-screen wait_text "Os 12 tabuleiros dos tutores" 20
 }
 body_settings() {
-  step home 1 wait_text "Início" 30
-  step settings 1 tap_expect "Menu" "Ajustes do jogo" 20
+  step home wait_text "Início" 30
+  step settings tap_expect "Menu" "Ajustes do jogo" 20
 }
 
 # A loaded runner makes SystemUI/system_server miss the ANR deadline and a dialog covers the app (open-app/home in

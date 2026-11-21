@@ -1,22 +1,26 @@
 name: Emulador limpeza
 
 # Removes the PR's QA folder (/qa/pr-<n>) from the server when the PR is closed or merged.
+# Only PRs that had the "emulador" label ever published there, so the others do not even take the runner.
 on:
   pull_request:
     types: [closed]
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   limpar:
+    if: contains(github.event.pull_request.labels.*.name, 'emulador')
     runs-on: [self-hosted, kvm]
     timeout-minutes: 5
     env:
       PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }} # the merge ref may be gone once the PR is closed
+          sparse-checkout: scripts/emulator
+          persist-credentials: false
       - name: Delete /qa/pr-<n>
-        run: |
-          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]] || { echo "::error::bad PR number"; exit 1; }
-          [ -d /qa ] || { echo "::error::/qa is not mounted on this runner (needs the kvm label and the /qa mount)"; exit 1; }
-          rm -rf "/qa/pr-$PR_NUMBER"
-          echo "removed /qa/pr-$PR_NUMBER"
+        run: python3 -I scripts/emulator/qa_store.py clean-pr "$PR_NUMBER"

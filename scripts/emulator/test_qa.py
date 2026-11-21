@@ -92,6 +92,22 @@ class StoreTest(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.root, "pr-7")))
         self.assertFalse(qa_store.clean_pr("7"))
 
+    def test_branch_publish_never_touches_main(self):
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as out:
+            open(os.path.join(out, "resumo.txt"), "w").write("x")
+            with mock.patch.dict(os.environ, {"QA_ROOT": root}):
+                for run in ("1", "2", "3", "4", "5"):
+                    qa_store.publish(out, "main", "2026-11-21", run)
+                d = qa_store.publish(out, "branch", "feat/507-visual-qa", "10")
+                qa_store.publish(out, "branch", "feat/507-visual-qa", "11")
+                self.assertEqual(os.path.relpath(d, root), "branch-feat-507-visual-qa/10")
+                self.assertEqual(os.listdir(os.path.join(root, "branch-feat-507-visual-qa")), ["11"])
+                self.assertEqual(len(os.listdir(os.path.join(root, "main"))), 5)
+                with self.assertRaises(qa_store.QaError):
+                    qa_store.publish(out, "branch", "main", "12")
+                with self.assertRaises(qa_store.QaError):
+                    qa_store.publish(out, "branch", "..", "12")
+
     def test_rejects_path_tricks(self):
         for args in (("pr", "../x", "1"), ("pr", "7", "1/../.."), ("main", "today", "1")):
             with self.assertRaises(qa_store.QaError):

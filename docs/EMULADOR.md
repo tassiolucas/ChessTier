@@ -15,18 +15,19 @@ Passos obrigatórios (abrir app, Início, as três abas) reprovam a rodada; os d
 ## Artefatos e pasta do servidor (#507)
 Os runners `kvm` (runner-4 e runner-6) montam a pasta do servidor em `/qa` (sem a montagem o passo "Publish" falha com mensagem clara). Cada rodada grava em:
 - PR: `/qa/pr-<n>/<run_id>/` (só a última rodada do PR fica);
-- main/dispatch: `/qa/main/<AAAA-MM-DD>-<run_id>/` (ficam as 5 últimas).
+- só a `main` (noturno ou dispatch na main): `/qa/main/<AAAA-MM-DD>-<run_id>/` (ficam as 5 últimas; é de onde o promo tira os vídeos).
+- dispatch/rodada em outra branch (`github.ref_name`): `/qa/branch-<nome>/<run_id>/` (só a última; `/` vira `-`), sem tocar em `/qa/main`.
 
 Conteúdo: `index.html` (cenários, passos ✓/✗, prints, vídeos), `resumo.txt` (passo, ✓/✗, esperado, texto lido), `contact-<cenário>.png` (uma folha por cenário, ≤1600 px), `shots/<cenário>/NN-<passo>.png`, `video/<cenário>-<i>.mp4` (720x1600, 4 Mbps, partes de até 170 s), `logcat.txt`, `summary.md`.
 O artefato do GitHub leva só texto e folhas de contato (sem vídeos, para não gastar cota).
 
 **Regra para o QA (economia de tokens):** ler `resumo.txt`, abrir no máximo a folha de contato dos cenários afetados e os prints dos passos que falharam. Nunca abrir vídeos nem todos os prints. Os vídeos são para o Tássio e para promo. Citar no veredito o caminho da pasta.
 
-Cenários novos: `menus` (Início → cada aba), `lesson1` (Aula 1 inteira), `academy-flow` (Academia → ficha → Treinar → monte → fim), `free-resume` (partida → voltar → retomar), `collectibles-boards`, `settings`. Os passos `lesson-end`, `pile` e `done` são opcionais até a primeira rodada confirmar o caminho; os textos esperados vêm de `strings.xml` e não foram vistos num emulador ao escrever (sem KVM no devbox), ajustar na primeira rodada.
+Cenários novos: `menus` (Início → cada aba), `lesson1` (Aula 1 inteira), `academy-flow` (Academia → ficha → Treinar → início da fase guiada; monte e fim ainda não cobertos), `free-resume` (partida → voltar → retomar), `collectibles-boards`, `settings`. Não há passo opcional: a falha de qualquer passo marca o cenário como falho. Os passos `pile` e `done` saíram do academy-flow porque o cenário ainda não joga a linha inteira (ver issue no PR). Os textos esperados vêm de `strings.xml` e não foram vistos num emulador ao escrever (sem KVM no devbox), ajustar na primeira rodada.
 Só a variante debug (os cenários usam o deep link `chesstier-debug://`); a variante release fica para outra issue.
 
 ## Limpeza
-- `emulador-limpeza.yml`: ao fechar/mesclar o PR, num runner `kvm`, apaga `/qa/pr-<n>`.
+- `emulador-limpeza.yml`: ao fechar/mesclar um PR que tinha a label `emulador`, num runner `kvm`, roda `qa_store.py clean-pr <n>` (apaga `/qa/pr-<n>`).
 - `qa_store.py publish` mantém só as 5 últimas em `/qa/main`.
 
 ## Promo

@@ -145,6 +145,11 @@ def index_html(scenarios, files, title):
     return "\n".join(parts) + "\n"
 
 
+def _read_bytes(path):
+    with open(path, "rb") as f:
+        return f.read()
+
+
 def build(out, title="Emulador QA"):
     with open(os.path.join(out, "steps.tsv"), encoding="utf-8", errors="replace") as f:
         scenarios = parse_steps(f.read())
@@ -158,12 +163,13 @@ def build(out, title="Emulador QA"):
     for s in scenarios:
         shots, _ = files(s)
         try:
-            sheet = contact_sheet([open(os.path.join(out, p), "rb").read() for p in shots])
+            sheet = contact_sheet([_read_bytes(os.path.join(out, p)) for p in shots])
         except (ValueError, zlib.error) as err:
             print("contact sheet of %s skipped: %s" % (s, err))
             sheet = None
         if sheet:
-            open(os.path.join(out, "contact-%s.png" % s), "wb").write(sheet)
+            with open(os.path.join(out, "contact-%s.png" % s), "wb") as f:
+                f.write(sheet)
     with open(os.path.join(out, "resumo.txt"), "w", encoding="utf-8") as f:
         f.write(resumo(scenarios))
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:

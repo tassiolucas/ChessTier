@@ -1,9 +1,9 @@
 """Server-side QA folder (mounted at /qa on the kvm runners): publish, prune, clean, promo.
 
-Layout: <root>/pr-<n>/<run_id>/  |  <root>/main/<date>-<run_id>/  |  <root>/promo/<versionName>/
+Layout: <root>/pr-<n>/<run_id>/  |  <root>/branch-<name>/<run_id>/  |  <root>/main/<date>-<run_id>/  |  <root>/promo/<versionName>/
 Root defaults to /qa (env QA_ROOT overrides it, used by the tests). Nothing outside the root is touched,
 except the optional promo target in QA_PROMO_DIR (the "Vídeos promo" folder) when it is mounted.
-Usage: qa_store.py publish <out> pr <n> <run> | publish <out> main <date> <run> | clean-pr <n> | prune-main [keep] | promo <versionName>
+Usage: qa_store.py publish <out> pr <n> <run> | publish <out> main <date> <run> | publish <out> branch <name> <run> | clean-pr <n> | prune-main [keep] | promo <versionName>
 """
 import os
 import re
@@ -31,10 +31,22 @@ def _num(v, what):
     return v
 
 
+def branch_slug(name):
+    """Folder-safe branch name (feat/x -> feat-x). `main` is refused: it has its own, pruned, folder."""
+    slug = re.sub(r"[^0-9A-Za-z._-]+", "-", name).strip(".-")
+    if not slug or name == "main":
+        raise QaError("bad branch name for a branch folder: %r" % name)
+    return slug
+
+
 def run_dir(kind, a, run):
     _num(run, "run id")
     if kind == "pr":
         return "pr-%s/%s" % (_num(a, "PR number"), run)
+    if kind == "branch":
+        return "branch-%s/%s" % (branch_slug(a), run)
+    if kind != "main":
+        raise QaError("unknown kind: %r" % kind)
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", a):
         raise QaError("date must be YYYY-MM-DD: %r" % a)
     return "main/%s-%s" % (a, run)
@@ -58,7 +70,7 @@ def publish(out, kind, a, run):
     if os.path.isdir(dest):
         shutil.rmtree(dest)
     shutil.copytree(out, dest, ignore=shutil.ignore_patterns("raw.bin", "ui.xml", "small.png", ".stop"))
-    if kind == "pr":  # a re-run of the same PR replaces older runs: only the latest is useful
+    if kind in ("pr", "branch"):  # a re-run of the same PR/branch replaces older runs: only the latest is useful
         for old in _newest_first(os.path.dirname(dest))[1:]:
             shutil.rmtree(old)
     else:

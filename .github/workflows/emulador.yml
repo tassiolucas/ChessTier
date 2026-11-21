@@ -84,10 +84,14 @@ jobs:
         if: always()
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
           # Fails with a clear message when /qa is not mounted on this runner.
+          # PR -> pr-<n>; only a run on the default branch (main) goes to /qa/main (it prunes and feeds the promo);
+          # any other branch or dispatch goes to /qa/branch-<name>, so it never evicts main runs.
           if [ -n "$PR_NUMBER" ]; then dest=$(python3 -I scripts/emulator/qa_store.py publish emulator-out pr "$PR_NUMBER" "$GITHUB_RUN_ID")
-          else dest=$(python3 -I scripts/emulator/qa_store.py publish emulator-out main "$(date -u +%F)" "$GITHUB_RUN_ID"); fi
+          elif [ "$REF_NAME" = main ]; then dest=$(python3 -I scripts/emulator/qa_store.py publish emulator-out main "$(date -u +%F)" "$GITHUB_RUN_ID")
+          else dest=$(python3 -I scripts/emulator/qa_store.py publish emulator-out branch "$REF_NAME" "$GITHUB_RUN_ID"); fi
           echo "$dest"
           echo "## QA visual: $dest (abrir resumo.txt e as folhas contact-*.png)" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload artifacts
