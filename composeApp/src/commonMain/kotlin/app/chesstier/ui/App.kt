@@ -315,6 +315,7 @@ fun ChessTierApp(
                                 FreePlayEntry.Match -> MatchRoute(null)
                                 FreePlayEntry.Setup -> FreeSetupRoute(
                                     boardPreference = facade.boardPreference,
+                                    playerElo = EloRules.clamp(facade.profile.value.estimatedRating, journey),
                                     onBack = null,
                                     onPickBoard = { stack = stack.push(Destination.BoardPicker) },
                                     onStart = {
