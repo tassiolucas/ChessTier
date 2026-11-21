@@ -13,7 +13,7 @@ SUMMARY="$OUT/summary.md"
 printf '| # | Passo | Resultado | Segundos |\n|---|---|---|---|\n' > "$SUMMARY"
 T0=$(date +%s)
 
-dump_raw() { rm -f "$OUT/ui.xml"; adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull -q /sdcard/ui.xml "$OUT/ui.xml" 2>/dev/null || echo '<hierarchy rotation="0"/>' > "$OUT/ui.xml"; }
+dump_raw() { rm -f "$OUT/ui.xml"; adb shell rm -f /sdcard/ui.xml; timeout 30 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull -q /sdcard/ui.xml "$OUT/ui.xml" 2>/dev/null || echo '<hierarchy rotation="0"/>' > "$OUT/ui.xml"; }
 # System "isn't responding" dialogs (slow first boot) cover the app: press Wait / Got it.
 dump() {
   local xy i
@@ -263,6 +263,7 @@ adb shell input keyevent KEYCODE_HOME; sleep 30
 # scenario <name> <required 1|0> <start: launcher | <target>> <body function>
 scenario() {
   local name=$1 req=$2 start=$3 body=$4 s=$(date +%s) res=OK
+  [ -z "${ONLY:-}" ] || [ "$ONLY" = "$name" ] || return 0
   echo "::group::scenario $name"
   SCEN_OK=1
   adb shell am force-stop chesstier.app; adb shell pm clear chesstier.app >/dev/null
@@ -289,10 +290,38 @@ body_open_app() {
 body_lessons() {
   step video-skip 1 skip_video 240
   step presentation 1 wait_tap "Começar as aulas" 60
-  step lesson-exercise 1 wait_text "Posição 1 de" 30
+  # Aula 1 is "Primeiros passos" (#477): intro, then the first lesson screen.
+  step first-steps-intro 1 wait_text "Vamos do zero" 30
+  step first-steps-start 1 wait_tap "Começar do zero" 20
+  step first-steps-board 1 wait_text "O tabuleiro" 20
+}
+# First open of the tutor video with a cleared cache (#476): the screen must not stay black. Samples every 2 s for
+# 20 s; every sample is kept as a screenshot and the fraction of near-black pixels goes to the log.
+video_not_black() {
+  local i d best=1 failed_video=0
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    adb exec-out screencap > "$OUT/raw.bin"; d=$(UI dark "$OUT/raw.bin")
+    adb exec-out screencap -p > "$OUT/shots/video-first-open-$i.png"
+    echo "t=$((i * 2))s dark=$d"
+    dump; UI texts "$OUT/ui.xml" | tr '\n' '|'; echo
+    python3 -I -c "import sys; sys.exit(not float(sys.argv[1]) < 0.9)" "$d" && best=0
+    # Since #509 the film is only in the R2 pack: a dark screen with the loading/error text and "Pular" is the
+    # designed state (not the blank black screen of #476), so the player UI on screen also counts.
+    python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Pular" >/dev/null && best=0
+    # ...but the error text is a failure (#476: the manifest was rejected, so the film never downloaded).
+    python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Não foi possível abrir o vídeo" >/dev/null && { echo "video error screen shown"; failed_video=1; }
+    sleep 2
+  done
+  echo "::group::player log"; adb logcat -d -s IntroVideo:V | tail -30; echo "::endgroup::"
+  [ "$failed_video" = 0 ] || { echo "the video could not be opened (download/verification failed)"; return 1; }
+  [ "$best" = 0 ] || { echo "screen stayed black for 20 s"; return 1; }
+}
+body_video_first_open() {
+  step video-first-frame 1 video_not_black
+  step video-loading-or-playing 1 skip_video 120
 }
 body_free_play() {
-  step free-start 1 wait_tap "Começar a partida" 20
+  step free-start 1 wait_tap "Começar a partida" 90 # slow runner: am start can time out (13 s) and one dump takes up to 30 s
   step free-intro 0 wait_tap "Começar" 10 # first-game dialog ("Primeira partida")
   step free-move 1 move e2 e4
   step free-reply 1 reply_after_move
@@ -312,7 +341,11 @@ body_bird() {
   step bird-alive 1 app_alive
 }
 
+# A loaded runner makes SystemUI/system_server miss the ANR deadline and a dialog covers the app (open-app/home in
+# runs 44670033561 and 44675691928); the per-dump "Wait" tap loses to the reopening dialog, so hide them.
+adb shell settings put global hide_error_dialogs 1 || true
 adb install -r -g "$APK" >/dev/null || { echo "install failed"; FAILED=1; }
+scenario video-first-open 1 lessons/1 body_video_first_open
 scenario open-app 1 launcher body_open_app
 scenario lessons 1 lessons/1 body_lessons
 scenario free-play 1 free-play body_free_play

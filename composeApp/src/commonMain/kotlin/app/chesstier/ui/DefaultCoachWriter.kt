@@ -33,6 +33,14 @@ private val openingIdeasLoader = OpeningIdeasLoader(
     dispatcher = Dispatchers.Default,
 )
 
+/** Livro de aberturas por posição (#522): o embutido, gerado por `tools/openings/build_book.py`; o `openings/book` do R2 entra à frente quando houver leitor. */
+const val OPENING_BOOK_PATH = "files/openings/book.txt"
+
+@OptIn(ExperimentalResourceApi::class)
+val openingBookSources = app.chesstier.openings.book.OpeningBookSources(
+    listOf({ Res.readBytes(OPENING_BOOK_PATH).decodeToString() }),
+)
+
 /** Dispara a carga do livro em segundo plano (idempotente). */
 fun installOpeningBook() = openingBookLoader.start()
 

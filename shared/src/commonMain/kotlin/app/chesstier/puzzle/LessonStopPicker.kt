@@ -10,10 +10,22 @@ import app.chesstier.platform.logInfo
 class LessonStopPicker(private val log: (String) -> Unit = ::logInfo) {
     private val used = mutableMapOf<String, MutableSet<String>>()
 
-    /** Next position for [stopKey] or null when the pack has none of the theme at all. */
-    fun next(stopKey: String, pack: LessonPack, themes: Set<String>, count: Int): LessonPosition? {
-        val themed = pack.select(themes, Int.MIN_VALUE..Int.MAX_VALUE)
-        if (themed.isEmpty()) return null
+    /** Forgets the positions already drawn for [stopKey]: the next draw is the easiest again (redo of a lesson). */
+    fun reset(stopKey: String) {
+        used.remove(stopKey)
+    }
+
+    /**
+     * Next position for [stopKey] or null when the pack has none of the theme at all. [reserved] are the positions of
+     * the floor's earlier stops (#536): they are skipped, unless that would leave the stop with nothing to draw.
+     */
+    fun next(stopKey: String, pack: LessonPack, themes: Set<String>, count: Int, reserved: Set<String> = emptySet()): LessonPosition? {
+        val all = pack.select(themes, Int.MIN_VALUE..Int.MAX_VALUE)
+        if (all.isEmpty()) return null
+        val fresh = all.filter { it.id !in reserved }
+        if (fresh.isEmpty()) log("lesson $stopKey: every position of the theme belongs to an earlier lesson, sharing")
+        val themed = fresh.ifEmpty { all }
+        val allowed = themed.mapTo(HashSet()) { it.id }
         var seen = used.getOrPut(stopKey) { mutableSetOf() }
         if (themed.all { it.id in seen }) {
             log("lesson $stopKey: every position of the theme was used, starting over")
@@ -23,8 +35,8 @@ class LessonStopPicker(private val log: (String) -> Unit = ::logInfo) {
         while (true) {
             val band = (pack.ratingBand.first - margin)..(pack.ratingBand.last + margin)
             val inBand = pack.select(themes, band)
-            val pick = inBand.firstOrNull { it.id !in seen }
-            if (pick != null && (inBand.size >= count || inBand.size == themed.size)) {
+            val pick = inBand.firstOrNull { it.id in allowed && it.id !in seen }
+            if (pick != null && (inBand.size >= count || inBand.size == all.size)) {
                 if (margin > 0) log("lesson $stopKey: widened the band $band (+-$margin) to reach $count positions, found ${inBand.size}")
                 seen += pick.id
                 return pick
@@ -33,7 +45,20 @@ class LessonStopPicker(private val log: (String) -> Unit = ::logInfo) {
         }
     }
 
-    private companion object {
-        const val STEP = 100
+    companion object {
+        private const val STEP = 100
+
+        /**
+         * The positions the [earlier] stops of a floor (theme, position count, in lesson order) draw from [pack], so a
+         * later stop can skip them whatever order the stops are opened in.
+         */
+        fun reservedBy(pack: LessonPack, earlier: List<Pair<Set<String>, Int>>): Set<String> {
+            val picker = LessonStopPicker {}
+            val taken = LinkedHashSet<String>()
+            earlier.forEachIndexed { i, (themes, count) ->
+                repeat(count) { picker.next("#$i", pack, themes, count, taken.toSet())?.let { taken += it.id } }
+            }
+            return taken
+        }
     }
 }

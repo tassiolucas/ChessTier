@@ -17,9 +17,8 @@ import app.chesstier.game.FreeMatchSetup
 import app.chesstier.game.PlayerColor
 import app.chesstier.game.TimeControl
 import app.chesstier.game.freeOpponentSpec
-import app.chesstier.game.parseFreeElo
 import app.chesstier.game.presetFreeElo
-import app.chesstier.game.stepFreeElo
+import app.chesstier.game.snapFreeElo
 import app.chesstier.journey.CommonBoardSet
 import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
@@ -97,17 +96,24 @@ class FreeMatchTest {
 
 class FreeMatchPickerTest {
     @Test
-    fun eloStepsStayInsideTheEngineRange() {
-        assertEquals(1900, stepFreeElo(EngineKind.HUMAN_MAIA, 1900, 1))
-        assertEquals(1100, stepFreeElo(EngineKind.HUMAN_MAIA, 1100, -3))
-        assertEquals(0, stepFreeElo(EngineKind.STOCKFISH, 50, -1))
-        assertEquals(3190, stepFreeElo(EngineKind.STOCKFISH, 3150, 2))
-        assertEquals(1600, stepFreeElo(EngineKind.STOCKFISH, 1500, 1))
+    fun sliderSnapsToStepsOf50InsideTheEngineRange() {
+        assertEquals(1500, snapFreeElo(EngineKind.STOCKFISH, 1512f))
+        assertEquals(1550, snapFreeElo(EngineKind.STOCKFISH, 1526f))
+        assertEquals(1100, snapFreeElo(EngineKind.HUMAN_MAIA, 600f))
+        assertEquals(1900, snapFreeElo(EngineKind.HUMAN_MAIA, 2500f))
+        assertEquals(0, snapFreeElo(EngineKind.STOCKFISH, -30f))
+        assertEquals(3150, snapFreeElo(EngineKind.STOCKFISH, 3170f))
+    }
+
+    @Test
+    fun sliderTopOfStockfishIsReachable() {
+        assertEquals(3190, snapFreeElo(EngineKind.STOCKFISH, 3200f))
+        assertEquals(3190, snapFreeElo(EngineKind.STOCKFISH, 3190f))
     }
 
     @Test
     fun switchingToMaiaPullsTheEloIntoItsRange() {
-        assertEquals(1100, stepFreeElo(EngineKind.HUMAN_MAIA, 600, 0))
+        assertEquals(1100, snapFreeElo(EngineKind.HUMAN_MAIA, 600f))
     }
 
     @Test
@@ -118,26 +124,6 @@ class FreeMatchPickerTest {
 
 /** Editable Elo and clock categories of the free match picker (#308, board 5f). */
 class FreeMatchEloAndClockTest {
-    @Test
-    fun typedEloIsAcceptedInsideTheEngineRange() {
-        assertEquals(1500, parseFreeElo(EngineKind.STOCKFISH, "1500"))
-        assertEquals(0, parseFreeElo(EngineKind.STOCKFISH, "0"))
-        assertEquals(3190, parseFreeElo(EngineKind.STOCKFISH, " 3190 "))
-        assertEquals(1100, parseFreeElo(EngineKind.HUMAN_MAIA, "1100"))
-        assertEquals(1900, parseFreeElo(EngineKind.HUMAN_MAIA, "1900"))
-    }
-
-    @Test
-    fun typedEloOutsideTheRangeOrNotANumberIsRejected() {
-        assertNull(parseFreeElo(EngineKind.STOCKFISH, ""))
-        assertNull(parseFreeElo(EngineKind.STOCKFISH, "abc"))
-        assertNull(parseFreeElo(EngineKind.STOCKFISH, "15x0"))
-        assertNull(parseFreeElo(EngineKind.STOCKFISH, "-100"))
-        assertNull(parseFreeElo(EngineKind.STOCKFISH, "3191"))
-        assertNull(parseFreeElo(EngineKind.HUMAN_MAIA, "1099"))
-        assertNull(parseFreeElo(EngineKind.HUMAN_MAIA, "1901"))
-    }
-
     @Test
     fun shortcutsPickBeginnerTrainingAndChallengeElo() {
         assertEquals(600, presetFreeElo(EngineKind.STOCKFISH, FreeEloPreset.BEGINNER))

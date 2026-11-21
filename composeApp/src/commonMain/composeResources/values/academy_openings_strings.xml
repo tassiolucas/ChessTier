@@ -34,6 +34,10 @@
     <string name="academy_openings_traps">ARMADILHAS</string>
     <string name="academy_openings_prev">Lance anterior</string>
     <string name="academy_openings_next">Próximo lance</string>
+    <string name="academy_openings_replay_pause">Pausar</string>
+    <string name="academy_openings_replay_resume">Continuar</string>
+    <string name="academy_openings_replay_restart">Rever do início</string>
+    <string name="academy_openings_replay_again">Ver de novo</string>
     <string name="academy_openings_train">Treinar a linha</string>
     <string name="academy_openings_play_here">Jogar a partir daqui</string>
     <string name="academy_openings_due">Revisão marcada para hoje</string>

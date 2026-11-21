@@ -64,6 +64,9 @@ sealed interface Destination {
         override val key = "tutor-trail:$tutorId"
     }
 
+    /** "Primeiros passos" (#527): the tutorial that opens the game, outside the 15 lessons. */
+    data object FirstSteps : FullScreen { override val key = "first-steps" }
+
     /** Plays the puzzle lesson [number] (1-based) of [tutorId] (Sarah by default). */
     data class PlayLesson(val number: Int, val tutorId: String = "sarah") : FullScreen {
         init {
@@ -87,6 +90,9 @@ sealed interface Destination {
 
     /** Board picker (design 2k), reached from the match options. */
     data object BoardPicker : FullScreen { override val key = "board-picker" }
+
+    /** Colecionáveis > Tabuleiros dos tutores (#495): a real screen, so the system back returns to the grid. */
+    data object TutorBoards : FullScreen { override val key = "tutor-boards" }
 
     /** Opens one study area of the Academia ([areaId] is an `AcademyAreaId.key`); unknown or unfinished areas show "Em breve". */
     data class AcademyArea(val areaId: String, val itemId: String? = null) : FullScreen {
@@ -194,7 +200,9 @@ sealed interface Destination {
             key == "lessons" -> Lessons
             key == "badge-earned" -> BadgeEarned
             key == "tutor-lessons" || key == "trail" -> TutorLessons
+            key == "first-steps" -> FirstSteps
             key == "board-picker" -> BoardPicker
+            key == "tutor-boards" -> TutorBoards
             key == "welcome" -> Welcome
             key == "free-setup" -> FreeSetup
             key.startsWith("academy-area:") -> parseAcademyArea(key)

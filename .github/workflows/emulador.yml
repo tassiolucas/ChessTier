@@ -10,6 +10,9 @@ on:
         type: choice
         options: [debug, release]
         default: debug
+      only:
+        description: "Run a single scenario by name"
+        required: false
   pull_request:
     types: [labeled, synchronize]
   schedule:
@@ -29,13 +32,24 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
+      - name: Free the root disk (regenerable emulator files only)
+        run: |
+          df -h / | cat
+          du -xsh /tmp "$HOME/.android" "$HOME/.gradle" /opt/android-sdk/system-images/* 2>/dev/null | sort -h | tail -8 || true
+          rm -rf "$HOME"/.android/avd/*.avd "$HOME"/.android/avd/*.ini 2>/dev/null || true
+          find /opt/android-sdk/system-images -mindepth 1 -maxdepth 1 ! -name 'android-34' -exec rm -rf {} + 2>/dev/null || true
+          find /tmp -maxdepth 1 -user "$(id -u)" -mtime +0 -exec rm -rf {} + 2>/dev/null || true
+          df -h / | cat
       - name: AVD cache in the runner volume
         run: |
-          echo "ANDROID_AVD_HOME=$RUNNER_TOOL_CACHE/avd" >> "$GITHUB_ENV"
-          # The emulator action ignores ANDROID_AVD_HOME and uses ~/.android/avd (only ~4 GB free there):
-          # point that path at the big volume too.
-          mkdir -p "$RUNNER_TOOL_CACHE/avd" "$HOME/.android"
-          rm -rf "$HOME/.android/avd"; ln -s "$RUNNER_TOOL_CACHE/avd" "$HOME/.android/avd"
+          # The runner's root disk can be full while _work has room: keep the AVD and temp files in _work.
+          mkdir -p "$RUNNER_TOOL_CACHE/android-home" "$RUNNER_TOOL_CACHE/tmp"
+          {
+            echo "ANDROID_USER_HOME=$RUNNER_TOOL_CACHE/android-home"
+            echo "ANDROID_EMULATOR_HOME=$RUNNER_TOOL_CACHE/android-home"
+            echo "ANDROID_AVD_HOME=$RUNNER_TOOL_CACHE/avd"
+            echo "TMPDIR=$RUNNER_TOOL_CACHE/tmp"
+          } >> "$GITHUB_ENV"
       - name: Helper tests
         run: cd scripts/emulator && python3 -m unittest test_uidump
       - uses: ./.github/actions/setup-ci
@@ -62,7 +76,11 @@ jobs:
           mkdir -p "$ANDROID_AVD_HOME"
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64"
+      - name: Disk space
+        run: df -h "$HOME" "$RUNNER_TOOL_CACHE" /opt/android-sdk | cat
       - name: Scenarios on the emulator
+        env:
+          ONLY: ${{ inputs.only }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34

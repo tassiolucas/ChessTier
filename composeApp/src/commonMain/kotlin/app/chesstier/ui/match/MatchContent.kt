@@ -1,9 +1,13 @@
 package app.chesstier.ui.match
 
+import app.chesstier.lessons.FloorOneGuide
+import app.chesstier.ui.kit.CharacterPortrait
+import app.chesstier.ui.kit.characterPortraitArt
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -26,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.game.PlayerColor
@@ -56,6 +61,15 @@ import org.jetbrains.compose.resources.stringResource
 
 private val PORTRAIT_WIDTH = 104.dp
 private val PORTRAIT_HEIGHT = 124.dp
+// Same 104:124 proportion at about half the size.
+private val PORTRAIT_WIDTH_COMPACT = 56.dp
+private val PORTRAIT_HEIGHT_COMPACT = 67.dp
+
+/** Below this available height (360×640 with the bottom bar, #494) the portrait shrinks so the whole board fits. */
+private val COMPACT_HEIGHT = 600.dp
+private const val COMPACT_SCALE = 0.72f
+/** Narrowest opponent column, so the clock stays on one line. */
+private val CLOCK_COLUMN_MIN = 96.dp
 
 /**
  * Fixed structure of the match for all 12 floors (redesign 2f/2g): plate, opponent portrait with name,
@@ -79,15 +93,19 @@ fun MatchContent(
     /** Tap on a move or square written in the bubble. */
     onNotationTap: ((String) -> Unit)? = null,
     aboveBoard: @Composable ColumnScope.() -> Unit = {},
+    /** Header text replacing the floor plate (the Academy opening game has no floor). */
+    plate: String? = null,
     board: @Composable () -> Unit,
 ) {
-    Column(modifier.fillMaxSize()) {
-        MatchHeader(state.floor, state.opponentName, onBack, onMenu)
+    BoxWithConstraints(modifier.fillMaxSize()) {
+    val scale = if (maxHeight < COMPACT_HEIGHT) COMPACT_SCALE else 1f
+    Column(Modifier.fillMaxSize()) {
+        if (plate != null) GameHeader(plate, onBack, onMenu) else MatchHeader(state.floor, state.opponentName, onBack, onMenu)
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap)
+            OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap, scale)
             aboveBoard()
             board()
             PlayerRow(state, gameOver)
@@ -95,10 +113,16 @@ fun MatchContent(
             Spacer(Modifier.height(8.dp))
         }
     }
+    }
 }
 
 @Composable
-private fun MatchHeader(floor: Int, name: String, onBack: () -> Unit, onMenu: () -> Unit) {
+private fun MatchHeader(floor: Int, name: String, onBack: () -> Unit, onMenu: () -> Unit) =
+    GameHeader(stringResource(Res.string.match_plate, floor, name.uppercase()), onBack, onMenu)
+
+/** Top bar of the game screens: back arrow, centred plate and, when [onMenu] is given, the menu icon. */
+@Composable
+fun GameHeader(plate: String, onBack: () -> Unit, onMenu: (() -> Unit)? = null) {
     val colors = ChessTier.colors
     val back = stringResource(Res.string.match_back)
     val menu = stringResource(Res.string.match_menu)
@@ -109,13 +133,8 @@ private fun MatchHeader(floor: Int, name: String, onBack: () -> Unit, onMenu: ()
                 .clickable(role = Role.Button, onClick = onBack),
             contentAlignment = Alignment.Center,
         ) { LineIcon(LineIconKind.Back, colors.ink, size = 24.dp) }
-        Text(
-            stringResource(Res.string.match_plate, floor, name.uppercase()),
-            style = ChessTier.type.plate,
-            color = colors.ink,
-            textAlign = TextAlign.Center,
-        )
-        Box(
+        Text(plate, style = ChessTier.type.plate, color = colors.ink, textAlign = TextAlign.Center)
+        if (onMenu != null) Box(
             Modifier.align(Alignment.CenterEnd).defaultMinSize(48.dp, 48.dp)
                 .semantics { contentDescription = menu }
                 .clickable(role = Role.Button, onClick = onMenu),
@@ -125,35 +144,70 @@ private fun MatchHeader(floor: Int, name: String, onBack: () -> Unit, onMenu: ()
 }
 
 @Composable
-private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermClick: ((String) -> Unit)?, onBubbleTap: () -> Unit, onNotationTap: ((String) -> Unit)?) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-        Column(Modifier.width(PORTRAIT_WIDTH), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Portrait(state.opponentName, state.pose)
-            Text(state.opponentName, style = ChessTier.type.speech.copy(fontSize = 20.sp), color = ChessTier.colors.ink)
-            if (state.showClocks) GameClock(state.opponentClockSeconds, state.opponentClockRunning)
+private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermClick: ((String) -> Unit)?, onBubbleTap: () -> Unit, onNotationTap: ((String) -> Unit)?, scale: Float) {
+    CoachRow(
+        name = state.opponentName,
+        pose = state.pose,
+        scale = scale,
+        minColumnWidth = CLOCK_COLUMN_MIN,
+        below = { if (state.showClocks) GameClock(state.opponentClockSeconds, state.opponentClockRunning) },
+    ) {
+        TypingSpeechBubble(bubblePages, tailSide = TailSide.Start, onTermClick = onTermClick, onFinishedTap = onBubbleTap, onMove = onNotationTap)
+    }
+}
+
+/**
+ * The coach line of the game screens: portrait (same art and size everywhere, never stretched), name, and her bubble.
+ * Shared by the match and the Aula 1 lesson so the portrait and the bubble look the same on every screen.
+ */
+@Composable
+fun CoachRow(
+    name: String,
+    pose: MatchPose,
+    modifier: Modifier = Modifier,
+    below: @Composable ColumnScope.() -> Unit = {},
+    /** Same art in the same proportion, smaller: for screens whose board must stay in the first view (#477). */
+    compact: Boolean = false,
+    /** Shrinks the portrait on short screens so the whole board fits (#494). */
+    scale: Float = 1f,
+    /** Keeps the column wide enough for a clock on one line. */
+    minColumnWidth: Dp = 0.dp,
+    bubble: @Composable () -> Unit,
+) {
+    val width = maxOf((if (compact) PORTRAIT_WIDTH_COMPACT else PORTRAIT_WIDTH) * scale, minColumnWidth)
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        Column(Modifier.width(width), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 6.dp)) {
+            Portrait(name, pose, compact, scale)
+            Text(name, style = ChessTier.type.speech.copy(fontSize = if (compact) 14.sp else if (scale < 1f) 16.sp else 20.sp), color = ChessTier.colors.ink)
+            below()
         }
-        Box(Modifier.weight(1f).padding(start = 6.dp)) {
-            TypingSpeechBubble(bubblePages, tailSide = TailSide.Start, onTermClick = onTermClick, onFinishedTap = onBubbleTap, onMove = onNotationTap)
-        }
+        Box(Modifier.weight(1f).padding(start = 6.dp)) { bubble() }
     }
 }
 
 /** Pose art when the opponent has it (issue #243); otherwise a dashed placeholder carries the name and the pose (#127). */
 @Composable
-private fun Portrait(name: String, pose: MatchPose) {
+private fun Portrait(name: String, pose: MatchPose, compact: Boolean = false, scale: Float = 1f) {
+    val width = (if (compact) PORTRAIT_WIDTH_COMPACT else PORTRAIT_WIDTH) * scale
+    val height = (if (compact) PORTRAIT_HEIGHT_COMPACT else PORTRAIT_HEIGHT) * scale
     val colors = ChessTier.colors
+    if (name == FloorOneGuide.TUTOR_TASSIO.name) {
+        // Tutor Tássio: photo comes later as an asset; until then the empty DS frame, with no label (#528).
+        CharacterPortrait(characterPortraitArt(FloorOneGuide.TUTOR_TASSIO.id), Modifier.size(width, height))
+        return
+    }
     val art = matchPortrait(name, pose)
     if (art != null) {
         Image(
             painterResource(art),
             contentDescription = null,
-            modifier = Modifier.size(PORTRAIT_WIDTH, PORTRAIT_HEIGHT),
+            modifier = Modifier.size(width, height),
             contentScale = ContentScale.Fit,
         )
         return
     }
     Column(
-        Modifier.size(PORTRAIT_WIDTH, PORTRAIT_HEIGHT).dashedBorder(colors.ink),
+        Modifier.size(width, height).dashedBorder(colors.ink),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

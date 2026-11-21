@@ -39,6 +39,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.StrokeCap
@@ -53,6 +54,11 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.MoveHighlight
+import app.chesstier.board.BoardPalette
+import app.chesstier.board.MarkColor
+import app.chesstier.journey.SquareColors
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.drawscope.clipPath
 import app.chesstier.chess.BoardOrientation
 import app.chesstier.chess.rotatePlacement180
 import app.chesstier.game.PlayerColor
@@ -112,6 +118,8 @@ fun ChessBoardView(
     onSquareTap: ((String) -> Unit)? = null,
     /** Destination square of the solving move (#478): DS success tint, outline and ✓; the pulse is skipped on "reduce motion". */
     solvedSquare: String? = null,
+    /** Lesson drawings (tints, dots, stars, value badges) of Aula 1 (#477); empty everywhere else. */
+    marks: List<BoardMark> = emptyList(),
 ) {
     val gamePlacement = remember(placement, orientation) {
         placement?.let { if (orientation == BoardOrientation.Rotated) rotatePlacement180(it) else it }
@@ -121,9 +129,16 @@ fun ChessBoardView(
     val style = LocalChessStyle.current
     val theme = style.board
     val pieceSet = style.pieces
-    val accent = ChessTier.colors.accent
     val feedbackGood = ChessTier.colors.good
     val feedbackBad = ChessTier.colors.bad
+    val night = ChessTier.colors === NightColors
+    // Highlight tokens of this board, each at 3:1 on both squares (#529).
+    val palette = remember(theme.light, theme.dark, night) {
+        BoardPalette.build(SquareColors(theme.light.toArgb().toLong() and 0xFFFFFFFFL, theme.dark.toArgb().toLong() and 0xFFFFFFFFL), night)
+    }
+    // Lesson marks sit on the board squares, not on the page: ink and badge follow the board, so they read at night too (#527).
+    val markInk = BoardFeedback.coordinateInk(theme.light)
+    val markBadge = if (markInk.luminance() < 0.5f) theme.light else theme.dark
     val textMeasurer = rememberTextMeasurer()
     val scope = rememberCoroutineScope()
 
@@ -359,22 +374,42 @@ fun ChessBoardView(
                 val (c, r) = screenOf(sq, flip)
                 return Offset(c * cell + cell / 2, r * cell + cell / 2)
             }
-            fun outline(sq: String, color: Color, dashed: Boolean = false) {
+            fun lightSquare(c: Int, r: Int) = (r + c) % 2 == 0
+            fun outline(sq: String, mark: MarkColor, dashed: Boolean = false) {
                 val (c, r) = screenOf(sq, flip)
-                outlineSquare(c, r, cell, color, dashed)
+                outlineSquare(c, r, cell, mark.on(lightSquare(c, r)).toComposeColor(), dashed)
             }
             fun tint(sq: String, color: Color) {
                 val (c, r) = screenOf(sq, flip)
                 drawRect(color, Offset(c * cell, r * cell), Size(cell, cell))
             }
+            fun tint(sq: String, mark: MarkColor, alpha: Float = 1f) {
+                val (c, r) = screenOf(sq, flip)
+                drawRect(mark.on(lightSquare(c, r)).toComposeColor().copy(alpha = alpha), Offset(c * cell, r * cell), Size(cell, cell))
+            }
+            /** Runs [body] once per square colour, clipped to the squares of that colour, so a mark that crosses both stays at 3:1 on each. */
+            fun perSquareKind(body: (lightSquare: Boolean) -> Unit) {
+                for (light in listOf(true, false)) {
+                    val squares = Path().apply {
+                        for (c in 0 until 8) for (r in 0 until 8) if (lightSquare(c, r) == light) addRect(Rect(c * cell, r * cell, (c + 1) * cell, (r + 1) * cell))
+                    }
+                    clipPath(squares) { body(light) }
+                }
+            }
 
             // Destaques
             highlight?.let { h ->
-                val color = if (h.awaitingBoard) theme.awaiting else BoardFeedback.LastMove
                 val a = highlightAlpha.value
-                tint(h.from, color.copy(alpha = color.alpha * a))
-                tint(h.to, color.copy(alpha = color.alpha * a))
+                if (h.awaitingBoard) {
+                    tint(h.from, theme.awaiting.copy(alpha = theme.awaiting.alpha * a))
+                    tint(h.to, theme.awaiting.copy(alpha = theme.awaiting.alpha * a))
+                } else {
+                    tint(h.from, palette.lastMoveFrom, a)
+                    tint(h.to, palette.lastMoveTo, a)
+                }
             }
+            val markCorner: (String) -> Offset = { sq -> screenOf(sq, flip).let { (c, r) -> Offset(c * cell, r * cell) } }
+            drawMarksUnder(marks, cell, feedbackGood, BoardFeedback.LastMove, markCorner)
             solvedSquare?.let { sq ->
                 val (c, r) = screenOf(sq, flip)
                 drawSolvedSquare(c, r, cell, feedbackGood, solvedStrength.value)
@@ -403,21 +438,22 @@ fun ChessBoardView(
             }
             checkSquare?.let { sq ->
                 val c = center(sq)
+                val (kc, kr) = screenOf(sq, flip)
                 drawCircle(
-                    Brush.radialGradient(listOf(theme.check, Color.Transparent), center = c, radius = cell * 0.72f),
+                    Brush.radialGradient(listOf(palette.check.on(lightSquare(kc, kr)).toComposeColor(), Color.Transparent), center = c, radius = cell * 0.72f),
                     radius = cell * 0.72f,
                     center = c,
                 )
             }
             val dragging = drag
             val origin = dragging?.from ?: selected
-            origin?.let { outline(it, accent) }
+            origin?.let { outline(it, palette.selected) }
             if (dragging != null && dragging.moved) {
                 val (c, r) = (dragging.pos.x / cell).toInt().coerceIn(0, 7) to (dragging.pos.y / cell).toInt().coerceIn(0, 7)
                 val hover = squareAt(c, r)
-                if (hover in targets && hover != dragging.from) outline(hover, accent)
+                if (hover in targets && hover != dragging.from) outline(hover, palette.selected)
                 // Halo sob o dedo
-                drawCircle(accent.copy(alpha = 0.22f), radius = cell * 1.15f, center = dragging.pos)
+                drawCircle(palette.selected.on(true).toComposeColor().copy(alpha = 0.22f), radius = cell * 1.15f, center = dragging.pos)
             }
 
             // Coordenadas nos cantos: fileira à esquerda no topo da casa, coluna à direita embaixo.
@@ -458,11 +494,14 @@ fun ChessBoardView(
                 drawPiece(pieceSet, s.piece, Offset(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t), cell)
             }
 
+            drawMarksOver(marks, cell, feedbackGood, markInk, markBadge, textMeasurer, markCorner)
+
             // Destinos legais: círculos vazados discretos
             for (tg in targets) {
                 val occupied = pieceAt(pieces, tg) != null
+                val (tc, tr) = screenOf(tg, flip)
                 drawCircle(
-                    accent.copy(alpha = 0.6f),
+                    palette.possibleMoves.on(lightSquare(tc, tr)).toComposeColor(),
                     radius = if (occupied) cell * 0.44f else cell * 0.13f,
                     center = center(tg),
                     style = Stroke(cell * if (occupied) 0.06f else 0.045f),
@@ -470,8 +509,8 @@ fun ChessBoardView(
             }
 
             hintArrow?.let { (from, to) ->
-                outline(from, accent, dashed = true)
-                outline(to, accent, dashed = true)
+                outline(from, palette.hintArrow, dashed = true)
+                outline(to, palette.hintArrow, dashed = true)
             }
             arrows.forEachIndexed { index, ar ->
                 // Desenho progressivo: cada seta cresce da origem ao destino, uma depois da outra.
@@ -479,17 +518,19 @@ fun ChessBoardView(
                 if (p > 0f) {
                     val a = center(ar.from)
                     val b = center(ar.to)
-                    val color = when (ar.style) {
-                        app.chesstier.coach.director.ArrowStyle.THREAT -> THREAT_ARROW
-                        app.chesstier.coach.director.ArrowStyle.HINT -> accent.copy(alpha = 0.8f)
-                        app.chesstier.coach.director.ArrowStyle.IDEA -> IDEA_ARROW
-                        app.chesstier.coach.director.ArrowStyle.PLAYED -> PLAYED_ARROW
-                        app.chesstier.coach.director.ArrowStyle.BEST -> BEST_ARROW
-                        app.chesstier.coach.director.ArrowStyle.LINE_RIGHT -> feedbackGood
-                        app.chesstier.coach.director.ArrowStyle.LINE_WRONG -> feedbackBad
+                    val mark = when (ar.style) {
+                        app.chesstier.coach.director.ArrowStyle.THREAT -> palette.errorArrow
+                        app.chesstier.coach.director.ArrowStyle.HINT -> palette.hintArrow
+                        app.chesstier.coach.director.ArrowStyle.IDEA -> palette.lastMoveTo
+                        app.chesstier.coach.director.ArrowStyle.PLAYED -> palette.selected
+                        app.chesstier.coach.director.ArrowStyle.BEST -> palette.hintArrow
+                        app.chesstier.coach.director.ArrowStyle.LINE_RIGHT -> palette.hintArrow
+                        app.chesstier.coach.director.ArrowStyle.LINE_WRONG -> palette.errorArrow
                     }
                     val line = ar.style == app.chesstier.coach.director.ArrowStyle.LINE_RIGHT || ar.style == app.chesstier.coach.director.ArrowStyle.LINE_WRONG
-                    arrow(a, b, cell, color.copy(alpha = color.alpha * p), if (line) TRAINING_ARROW_WIDTH else ARROW_WIDTH, p)
+                    perSquareKind { light ->
+                        arrow(a, b, cell, mark.on(light).toComposeColor().copy(alpha = p), if (line) TRAINING_ARROW_WIDTH else ARROW_WIDTH, p)
+                    }
                 }
             }
 
@@ -598,10 +639,7 @@ private fun screenOf(square: String, flip: Boolean): Pair<Int, Int> {
 
 private const val FLASH_PULSES = 3
 private const val FLASH_HALF_MS = 280
-private val THREAT_ARROW = Color(0xD9B23A2E)
-private val IDEA_ARROW = Color(0x996B5B45)
-private val PLAYED_ARROW = Color(0xD9D98E1F)
-private val BEST_ARROW = Color(0xD92E8B57)
+private fun Long.toComposeColor() = Color(this.toInt())
 
 private const val ARROW_WIDTH = 0.13f
 private const val TRAINING_ARROW_WIDTH = 0.19f

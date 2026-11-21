@@ -74,4 +74,45 @@ class PuzzleSessionTest {
     @Test fun invalidPuzzleYieldsNoSession() {
         assertEquals(null, PuzzleSession.of(Puzzle("bad", fen, listOf("a1a1"), 1000, setOf(Concept.PIN))))
     }
+
+    // Qxd8 takes a rook (the queen is traded back, but the capture is the point)
+    private val winRook = Puzzle("w1", "3r2k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1", listOf("d1d8"), 900, emptySet())
+
+    @Test fun lessonPuzzleWithoutConceptsStartsWithTheGoalAndPieceValues() {
+        val s = session(Puzzle("l1", fen, listOf("a1a8"), 800, emptySet()))
+        assertEquals(PuzzleHint.Goal(PuzzleObjective.MATE, listOf(PieceWorth(app.chesstier.insight.PieceType.ROOK, 5))), s.hint())
+        assertEquals(PuzzleHint.FromSquare("a1"), s.hint())
+        assertEquals(PuzzleHint.FullMove(mv("a1a8")), s.hint())
+        assertEquals(null, s.hint())
+    }
+
+    @Test fun goalListsMoverAndCapturedPieceWorthMostValuableFirst() {
+        val pieces = (session(winRook).hint() as PuzzleHint.Goal).worth
+        assertEquals(listOf(9 to "QUEEN", 5 to "ROOK"), pieces.map { it.points to it.piece.name })
+    }
+
+    @Test fun goalOfAPlainCaptureIsWinningMaterial() {
+        val p = Puzzle("w2", "4k3/8/8/3p4/8/8/3R4/4K3 w - - 0 1", listOf("d2d5"), 900, emptySet())
+        assertEquals(PuzzleObjective.WIN_MATERIAL, (session(p).hint() as PuzzleHint.Goal).objective)
+    }
+
+    @Test fun kingHasNoWorthInTheGoal() {
+        val p = Puzzle("k1", "4k3/8/8/8/8/8/8/4K2R w - - 0 1", listOf("e1e2"), 900, emptySet())
+        assertEquals(emptyList(), (session(p).hint() as PuzzleHint.Goal).worth)
+    }
+
+    @Test fun goalSortsByValueEvenWhenTheMoverIsTheCheaperPiece() {
+        val p = Puzzle("s1", "4k3/8/8/8/8/8/q7/R3K3 w - - 0 1", listOf("a1a2"), 900, emptySet())
+        val pieces = (session(p).hint() as PuzzleHint.Goal).worth
+        assertEquals(listOf(9 to "QUEEN", 5 to "ROOK"), pieces.map { it.points to it.piece.name })
+    }
+
+    @Test fun goalOfAPromotionWithoutMateIsPromote() {
+        val p = Puzzle("pr1", "7k/P7/8/8/8/8/8/4K3 w - - 0 1", listOf("a7a8q"), 900, emptySet())
+        assertEquals(PuzzleObjective.PROMOTE, (session(p).hint() as PuzzleHint.Goal).objective)
+    }
+
+    @Test fun conceptfulPuzzleKeepsTheThemeRung() {
+        assertIs<PuzzleHint.Theme>(session(mateIn1).hint())
+    }
 }

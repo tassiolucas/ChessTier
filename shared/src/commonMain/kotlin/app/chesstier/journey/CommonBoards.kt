@@ -6,7 +6,7 @@ package app.chesstier.journey
  * otherwise a darkened tint. Pieces are each set's own art.
  */
 object CommonBoards {
-    private const val DAY_WASH = 0.82
+    private const val DAY_WASH = 0.6
     private const val NIGHT_DARKEN = 0.72
 
     private fun mix(color: Long, toward: Int, amount: Double): Long {

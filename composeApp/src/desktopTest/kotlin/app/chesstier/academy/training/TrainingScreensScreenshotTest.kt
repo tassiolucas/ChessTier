@@ -38,20 +38,21 @@ class TrainingScreensScreenshotTest {
     private companion object { const val ARROW_SETTLE_NS = 1_000_000_000L }
 
     private fun flow() = TrainingFlow(pack, checkNotNull(TrainingSession.of(pack)))
-    private fun TrainingFlow.play(range: IntRange) = range.forEach { play(line[it].first, line[it].second) }
+    private fun TrainingFlow.rest() { while (settling != null) settled() }
+    private fun TrainingFlow.play(range: IntRange) = range.forEach { play(line[it].first, line[it].second); rest() }
     private fun TrainingFlow.guided() = also { start(); play(line.indices) }
 
     private val ctx = TrainingContext(
         "Italiana", TrainingHeading.moves("e4 e5 Nf3 Nc6 Bc4 Bc5"), true, TrainingHeading.levels(1, 3), eloBefore = 612, eloAfter = 624, reviewDays = 1,
     )
-    private val actions = TrainingActions({}, {}, {}, {}, {}, {}, {}, {})
+    private val actions = TrainingActions({}, {}, {}, {}, {}, {}, {}, {}, {})
 
     private fun shoot(name: String, flow: TrainingFlow, ctx: TrainingContext = this.ctx) {
         listOf(false, true).forEach { night ->
             val scene = ImageComposeScene(390 * 2, 844 * 2, Density(2f)) {
                 ChessTierTheme(night = night) {
                     PaperBackground {
-                        TrainingScreen(flow.view(), ctx, true, BoardInteraction({ false }, { emptySet() }, { _, _ -> }), actions)
+                        TrainingScreen(flow.view(), ctx, BoardInteraction({ false }, { emptySet() }, { _, _ -> }), actions)
                     }
                 }
             }
@@ -102,7 +103,7 @@ class TrainingScreensScreenshotTest {
         val answers = TrainingCards.of(pack).associate { it.fen to it.answerSan }
         while (f.view() is TrainingView.Card && guard++ < 60) {
             val move = ChessGame.fromFen(f.fen).let { g -> g.parseMove(answers.getValue(f.fen))!! }
-            f.play(move.from, move.to)
+            f.play(move.from, move.to); f.rest()
         }
         val done = assertIs<TrainingView.Done>(f.view())
         assertEquals(line.size, done.moves)
@@ -140,7 +141,7 @@ class TrainingScreensScreenshotTest {
     @Test fun themeFixturesCanBeTrainedAndRunToTheEnd() {
         listOf("coluna-aberta-torre", "regra-do-quadrado").forEach { id ->
             val p = fixture(id); val f = themeFlow(p); f.start()
-            firstLine(p).forEach { (from, to) -> f.play(from, to) }
+            firstLine(p).forEach { (from, to) -> f.play(from, to); while (f.settling != null) f.settled() }
             assertIs<TrainingView.Run>(f.view())
         }
     }

@@ -67,6 +67,7 @@ import app.chesstier.ui.ChessTierColors
 import app.chesstier.ui.NightColors
 import app.chesstier.journey.FloorProgress
 import app.chesstier.lessons.TutorLessons
+import app.chesstier.lessons.FloorOneGuide
 import app.chesstier.lessons.LessonProgress
 import app.chesstier.lessons.LessonsProgress
 import app.chesstier.ui.HAIRLINE_WIDTH
@@ -165,21 +166,21 @@ private fun StopRow(
             Box(Modifier.background(colors.background)) { MapStop(stop.floor, stop.status.toKit()) }
         }
         Column(Modifier.weight(1f).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp)) {
-            StopHeader(stop, neighborhood, tap)
+            StopHeader(stop, neighborhood, tap, mapSpeakerName(stop, trail))
             if (expanded) StopCard(stop, trail, onOpenLessons)
         }
     }
 }
 
 @Composable
-private fun StopHeader(stop: MapStopUi, neighborhood: String, tap: Modifier) {
+private fun StopHeader(stop: MapStopUi, neighborhood: String, tap: Modifier, speakerName: String) {
     val colors = ChessTier.colors
     val locked = stop.status == StopStatus.Locked
     val muted = colors.support.copy(alpha = LOCKED_TEXT_ALPHA)
     val heading = if (locked) muted else colors.ink
     val night = colors === NightColors
     val theme = opponentString("opponent_${stop.opponent.id}_theme")
-    val caption = if (stop.revealed) stringResource(Res.string.map_stop_caption, stop.opponent.name, theme) else stringResource(Res.string.map_hidden_caption, opponentString("opponent_${stop.opponent.id}_hint"))
+    val caption = if (stop.revealed) stringResource(Res.string.map_stop_caption, speakerName, theme) else stringResource(Res.string.map_hidden_caption, opponentString("opponent_${stop.opponent.id}_hint"))
     val elo = stringResource(Res.string.map_elo_band, stop.opponent.eloMin, stop.opponent.eloMax)
     Column(tap.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -205,7 +206,7 @@ private fun StopCard(stop: MapStopUi, trail: LessonProgress, onOpenLessons: () -
     if (stop.actions == null || !hasLessons) return
     val colors = ChessTier.colors
     val message = AnnotatedString(
-        stringResource(if (stop.progress == FloorProgress.Won) Res.string.map_beaten_lead else Res.string.map_here_lessons, stop.opponent.name),
+        stringResource(if (stop.progress == FloorProgress.Won) Res.string.map_beaten_lead else Res.string.map_here_lessons, mapSpeakerName(stop, trail)),
     )
     val link = stringResource(Res.string.map_lesson_link, (trail.completed + 1).coerceAtMost(TutorLessons.STOPS), TutorLessons.STOPS)
     Column(
@@ -244,3 +245,7 @@ fun LessonsMapTab(facade: app.chesstier.TrainingFacade, onOpenLessons: () -> Uni
     val lessons by facade.tutorLessons.collectAsState()
     key(journey, lessons) { LessonsMapScreen(journey, onOpenLessons, trail = trail, lessons = lessons, onOpenTutor = onOpenTutor) }
 }
+
+/** Floor 1 is taught by Tutor Tássio until exam day; only then does the map name Sarah (#528). Other floors keep their opponent. */
+internal fun mapSpeakerName(stop: MapStopUi, trail: LessonProgress): String =
+    if (stop.opponent.id == FloorOneGuide.SARAH.id) FloorOneGuide.speaker(trail).name else stop.opponent.name
