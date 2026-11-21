@@ -56,6 +56,18 @@ class LessonsListScreenshotTest {
         }
     }
 
+    @Test fun sarahChallengeCardInDayAndNight() {
+        val t = checkNotNull(Roster.byId("sarah"))
+        val title = app.chesstier.lessons.challengeCardTitle(t)
+        assertTrue(title.startsWith("Desafio"), "Sarah's card must read 'Desafio...': $title")
+        for (night in listOf(false, true)) {
+            val tag = if (night) "night" else "day"
+            val locked = shoot("exam-row-sarah-locked-$tag", night) { ExamRow(title, t.name, t.eloMin, t.eloMax, false, {}) }
+            val open = shoot("exam-row-sarah-open-$tag", night) { ExamRow(title, t.name, t.eloMin, t.eloMax, true, {}) }
+            assertFalse(locked.contentEquals(open), "sarah $tag: unlocked exam must differ")
+        }
+    }
+
     @Test fun examIntroInDayAndNight() {
         for (id in tutors.keys) {
             val t = checkNotNull(Roster.byId(id))
