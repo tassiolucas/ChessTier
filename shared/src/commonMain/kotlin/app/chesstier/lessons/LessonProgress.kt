@@ -20,7 +20,7 @@ data class LessonProgress(val completed: Int = 0, val positionsSolved: Int = 0, 
     val firstStepsDone: Boolean get() = firstSteps || completed > 0
 
     fun stateOf(trail: TutorLessons, number: Int): LessonState = when {
-        trail.tutorId == FloorOneGuide.SARAH.id && !firstStepsDone -> LessonState.LOCKED
+        trail.tutorId == TutorLessons.SARAH.tutorId && !firstStepsDone -> LessonState.LOCKED
         number <= completed -> LessonState.DONE
         number == completed + 1 && number <= trail.lessons.size -> LessonState.CURRENT
         else -> LessonState.LOCKED
