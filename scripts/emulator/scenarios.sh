@@ -298,6 +298,16 @@ adb shell input keyevent KEYCODE_HOME; sleep 30
 # Scenarios are independent: each one wipes the app data and starts at its own point, so a failure in one
 # never moves into the next. Debug builds only: chesstier-debug://open/<target> plus the skipWelcome extra.
 # scenario <name> <required 1|0> <start: launcher | <target>> <body function>
+# monkey injects 0 events while a freshly booted system is busy (run 44937048121): retry until the app process exists.
+launch_app() {
+  local i
+  for i in 1 2 3 4; do
+    adb shell monkey -p chesstier.app -c android.intent.category.LAUNCHER 1 && sleep 4
+    adb shell pidof chesstier.app >/dev/null && return 0
+    echo "app did not start (attempt $i of 4)"; sleep 5
+  done
+  return 1
+}
 scenario() {
   local name=$1 req=$2 start=$3 body=$4 s=$(date +%s) res=OK
   [ -z "${ONLY:-}" ] || [ "$ONLY" = "$name" ] || return 0
@@ -306,7 +316,7 @@ scenario() {
   adb shell am force-stop chesstier.app; adb shell pm clear chesstier.app >/dev/null
   adb shell input keyevent KEYCODE_HOME; sleep 1
   if [ "$start" = launcher ]; then
-    step "$name-start" 1 adb shell monkey -p chesstier.app -c android.intent.category.LAUNCHER 1
+    step "$name-start" 1 launch_app
   else
     step "$name-start" 1 adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE \
       -n chesstier.app/app.chesstier.MainActivity -d "chesstier-debug://open/$start" --ez skipWelcome true
