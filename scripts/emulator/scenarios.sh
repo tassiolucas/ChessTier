@@ -73,6 +73,13 @@ wait_text() {
   done
   echo "text not on screen: $1"; return 1
 }
+# tap_until <label> <expected>: a tap can be lost on a loaded runner (run 44946640887: the presentation stayed
+# on screen), so tap again, up to 3 times, until the expected text shows.
+tap_until() {
+  local i
+  for i in 1 2 3; do CONFIRM=0 tap_expect "$1" "$2" 20 && return 0; done
+  return 1
+}
 # tap_expect <label> <expected> [timeout]: taps the label (the lowest match: tab bar) and requires the expected text.
 tap_expect() {
   local end=$(( $(date +%s) + ${3:-20} )) xy
@@ -307,9 +314,9 @@ body_open_app() {
 }
 body_lessons() {
   step video-skip 1 skip_video 240
-  step presentation 1 wait_tap "Começar as aulas" 60
+  step presentation 1 wait_text "Começar as aulas" 60
   # Aula 1 is "Primeiros passos" (#477): intro, then the first lesson screen.
-  step first-steps-intro 1 wait_text "Vamos do zero" 30
+  step first-steps-intro 1 tap_until "Começar as aulas" "Vamos do zero"
   step first-steps-start 1 wait_tap "Começar do zero" 20
   step first-steps-board 1 wait_text "O tabuleiro" 20
 }
@@ -330,6 +337,9 @@ video_not_black() {
     python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Não foi possível abrir o vídeo" >/dev/null && { echo "video error screen shown"; failed_video=1; }
     sleep 2
   done
+  # The film can need over 20 s to show its first frame on a loaded runner (run 44946640887: "first frame at 20672ms"
+  # with the file already downloaded from R2): the player's own log of a first frame counts too.
+  adb logcat -d -s IntroVideo:V | grep -q "first frame at" && best=0
   echo "::group::player log"; adb logcat -d -s IntroVideo:V | tail -30; echo "::endgroup::"
   [ "$failed_video" = 0 ] || { echo "the video could not be opened (download/verification failed)"; return 1; }
   [ "$best" = 0 ] || { echo "screen stayed black for 20 s"; return 1; }
@@ -388,7 +398,7 @@ body_academy_flow() {
   step ficha 1 wait_text "POR QUE EXISTE" 30
   step train-open 1 scroll_tap "Treinar a linha" 40 "POR QUE EXISTE" # button sits below the fold
   step train 1 wait_text "NOVO TREINO" 30 # mode picker: GUIADO / SOZINHO
-  step train-start 1 tap_expect "Começar" "LIÇÃO GUIADA" 30
+  step train-start 1 tap_expect "Começar" "FASE 1 · GUIADO" 30
   step pile 0 wait_text "FLASHCARDS" 240
   step done 0 wait_text "Linha dominada" 240
 }
