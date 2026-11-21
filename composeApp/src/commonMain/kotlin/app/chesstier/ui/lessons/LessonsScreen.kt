@@ -195,9 +195,14 @@ fun LessonsContent(
     var nextTop by remember { mutableStateOf<Float?>(null) }
     // Back from a finished lesson: roll to the one just unlocked (#531), keeping a little of the row above in view.
     val margin = with(androidx.compose.ui.platform.LocalDensity.current) { 16.dp.toPx() }
-    LaunchedEffect(next, listTop, nextTop) {
+    // Once per highlighted lesson (#546): nextTop is a position in root, so it changes with every scrolled pixel and
+    // must not be an effect key (that re-ran scrollTo and pinned the list to the highlight).
+    var autoScrolledFor by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(next, listTop != null, nextTop != null) {
         val top = listTop ?: return@LaunchedEffect
         val row = nextTop ?: return@LaunchedEffect
+        if (autoScrolledFor == next) return@LaunchedEffect
+        autoScrolledFor = next
         scroll.scrollTo((scroll.value + row - top - margin).toInt().coerceAtLeast(0))
     }
     Column(Modifier.fillMaxWidth().onGloballyPositioned { listTop = it.positionInRoot().y }.verticalScroll(scroll)) {
