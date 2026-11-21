@@ -8,8 +8,6 @@ import app.chesstier.journey.JourneyProgress
 import app.chesstier.journey.LESSONS_PER_FLOOR
 import app.chesstier.journey.Opponent
 import app.chesstier.journey.Roster
-import app.chesstier.lessons.FloorOneGuide
-import app.chesstier.lessons.Speaker
 import app.chesstier.lessons.TutorLessons
 import app.chesstier.lessons.LessonProgress
 
@@ -60,13 +58,6 @@ data class HomeUiState(
     val showTraining: Boolean get() = puzzlesSolved > 0
     /** The tutor card appears only after the first entry into the lessons. */
     val showTutorCard: Boolean get() = lessonsEntered || trailDone > 0 || puzzlesSolved > 0
-
-    /** Who is on the chapter card: Tutor Tássio on floor 1 until exam day, then Sarah (#528); the opponent elsewhere. */
-    val chapterSpeaker: Speaker
-        get() = chapter.opponent.let { o ->
-            if (o.id == FloorOneGuide.SARAH.id) FloorOneGuide.speaker(examDay = trailDone >= TutorLessons.STOPS)
-            else Speaker(o.id, o.name, o.feminine)
-        }
 
     /** "Tier" is the number of the current floor. */
     val tier: Int get() = chapter.opponent.floor

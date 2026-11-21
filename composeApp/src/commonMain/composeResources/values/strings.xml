@@ -117,10 +117,6 @@
     <string name="intro_video_seek">Avançar ou retroceder o vídeo</string>
     <string name="intro_challenge">Desafiar %1$s</string>
     <string name="intro_greeting_sarah">Oi! Eu sou a Sarah. Aqui a gente começa devagar, igual gato chegando em casa nova. Primeiro: como cada peça anda.</string>
-    <!-- Tutor Tássio (#528): provisional lines reused from the lessons, neutral and calm; UX Writer reviews. -->
-    <string name="lesson_note_tutor_tassio">Todas as aulas são com o Tutor Tássio. Depois delas vem o Dia da prova, com a Sarah, e vencer libera o próximo tutor.</string>
-    <string name="tutor_tassio_title">Tutor Tássio</string>
-    <string name="intro_greeting_tutor_tassio">Oi! Eu sou o Tutor Tássio. Aqui a gente começa devagar, um passo de cada vez. Primeiro: como cada peça anda.</string>
     <string name="intro_greeting_exam_sarah">Chegou o Dia da prova. Mostre o que você aprendeu nas aulas.</string>
     <string name="collectibles_title">Colecionáveis</string>
     <string name="collectibles_eyebrow">SUAS CONQUISTAS</string>
@@ -574,7 +570,7 @@
     <string name="lesson_sarah_stop_11">partida curta · dama a mais: vença sem afogar o rei</string>
     <string name="lesson_sarah_stop_12">partida curta · dama e rei contra rei: o método da caixa</string>
     <string name="lesson_sarah_stop_13">partida completa · centro, cavalos e bispos para fora, roque</string>
-    <string name="lesson_sarah_stop_14">partida completa · o adversário deixa peças soltas de propósito: ache todas</string>
+    <string name="lesson_sarah_stop_14">partida completa · a tutora deixa peças soltas de propósito: ache todas</string>
     <string name="lesson_sarah_stop_15">partida completa · muita vantagem: converta em mate sem afogar</string>
     <string name="board_picker_title">Tabuleiro</string>
     <string name="board_picker_subtitle">Os 11 conjuntos comuns, usados nas aulas, nos desafiantes e no treino livre. Só na prova contra um tutor o tabuleiro é o dele.</string>
@@ -990,7 +986,7 @@
     <string name="fs_step_challenge">PASSO %1$d DE 10 · DESAFIO</string>
     <string name="fs_piece_counter">%1$s %2$d DE 6 PEÇAS</string>
     <string name="fs_intro_title">Vamos do zero.</string>
-    <string name="fs_intro_speech">Você não precisa saber nada de xadrez. Eu mostro tudo, um passo de cada vez.</string>
+    <string name="fs_intro_speech">Oi, eu sou a Sarah! Você não precisa saber nada de xadrez. Eu mostro tudo, um passo de cada vez.</string>
     <string name="fs_intro_see">O QUE VAMOS VER</string>
     <string name="fs_intro_1">O tabuleiro e as casas</string>
     <string name="fs_intro_2">Como cada peça anda</string>

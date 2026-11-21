@@ -1,8 +1,5 @@
 package app.chesstier.ui.lessons.firststeps
 
-import app.chesstier.lessons.FloorOneGuide
-import app.chesstier.ui.kit.CharacterPortrait
-import app.chesstier.ui.kit.characterPortraitArt
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -226,8 +223,8 @@ private fun Steps(step: Int, label: String) {
 }
 
 @Composable
-private fun Tutor(text: String, compact: Boolean = false) =
-    CoachRow(FloorOneGuide.TUTOR_TASSIO.name, MatchPose.Idle, compact = compact) { SpeechBubble(text, hasMore = false) }
+private fun Sarah(text: String, compact: Boolean = false) =
+    CoachRow(TutorLessons.SARAH.tutorName, MatchPose.Idle, compact = compact) { SpeechBubble(text, hasMore = false) }
 
 /** Compact header of the board screens: title and step label on one line, then the step bar. */
 @Composable
@@ -308,7 +305,7 @@ private fun IntroStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) =
     },
 ) {
     Title(stringResource(Res.string.fs_intro_title))
-    Tutor(stringResource(Res.string.fs_intro_speech))
+    Sarah(stringResource(Res.string.fs_intro_speech))
     Card(strong = true) {
         SectionLabel(stringResource(Res.string.fs_intro_see))
         listOf(Res.string.fs_intro_1, Res.string.fs_intro_2, Res.string.fs_intro_3, Res.string.fs_intro_4).forEachIndexed { i, item ->
@@ -331,7 +328,7 @@ private fun BoardStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) =
     top = {
         HeadLine(stringResource(Res.string.fs_board_title), stringResource(Res.string.fs_step, flow.step))
         SegmentBar(flow.step, count = STEPS)
-        Tutor(stringResource(Res.string.fs_board_speech), compact = true)
+        Sarah(stringResource(Res.string.fs_board_speech), compact = true)
     },
     bottom = {
         Text(stringResource(Res.string.fs_board_legend), style = ChessTier.type.plate, color = ChessTier.colors.support)
@@ -434,7 +431,7 @@ private fun SetupStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) {
 private fun setupTop(flow: FirstStepsFlow, speech: StringResource): @Composable ColumnScope.() -> Unit = {
     HeadLine(stringResource(Res.string.fs_setup_title), stringResource(Res.string.fs_step, flow.step))
     SegmentBar(flow.step, count = STEPS)
-    Tutor(stringResource(speech), compact = true)
+    Sarah(stringResource(speech), compact = true)
 }
 
 /** The pieces of the step, one slot per kind with a count badge; empty once the group is placed. */
@@ -602,7 +599,7 @@ private fun pieceTop(flow: FirstStepsFlow, challenge: Boolean, speech: StringRes
         }
     }
     SegmentBar(flow.step, count = STEPS)
-    Tutor(stringResource(speech), compact = true)
+    Sarah(stringResource(speech), compact = true)
 }
 
 @Composable
@@ -627,7 +624,7 @@ private fun ValuesStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) 
 ) {
     Title(stringResource(Res.string.fs_values_title))
     Steps(flow.step, stringResource(Res.string.fs_step, flow.step))
-    Tutor(stringResource(Res.string.fs_values_speech), compact = true)
+    Sarah(stringResource(Res.string.fs_values_speech), compact = true)
     val order = listOf(FirstPiece.PAWN, FirstPiece.KNIGHT, FirstPiece.BISHOP, FirstPiece.ROOK, FirstPiece.QUEEN, FirstPiece.KING)
     order.chunked(2).forEach { pair ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -709,7 +706,7 @@ private fun captureTop(flow: FirstStepsFlow, speech: StringResource): @Composabl
     HeadLine(stringResource(Res.string.fs_capture_title), stringResource(Res.string.fs_step, flow.step))
     SegmentBar(flow.step, count = STEPS)
     Subtitle(stringResource(Res.string.fs_capture_subtitle))
-    Tutor(stringResource(speech), compact = true)
+    Sarah(stringResource(speech), compact = true)
 }
 
 @Composable
@@ -729,11 +726,11 @@ private fun FinishStage(onBack: () -> Unit, onNextLesson: () -> Unit) = Frame(
     },
 ) {
     Title(stringResource(Res.string.fs_done_title))
-    // Tutor Tássio's photo, kept in the picture's own proportion (never stretched); empty frame until the asset exists.
-    Box(Modifier.fillMaxWidth().height(180.dp).background(floorColor()), contentAlignment = Alignment.Center) {
-        CharacterPortrait(characterPortraitArt(FloorOneGuide.TUTOR_TASSIO.id), Modifier.fillMaxSize())
+    // Her profile photo, kept in the picture's own proportion (never stretched), on the Sarah floor colour.
+    Box(Modifier.fillMaxWidth().height(180.dp).background(sarahFloor()), contentAlignment = Alignment.Center) {
+        Image(painterResource(Res.drawable.sarah_profile), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
     }
-    Tutor(stringResource(Res.string.fs_done_speech))
+    Sarah(stringResource(Res.string.fs_done_speech))
     Card(strong = true) {
         SectionLabel(stringResource(Res.string.fs_done_learned))
         listOf(Res.string.fs_intro_1, Res.string.fs_done_pieces, Res.string.fs_intro_3, Res.string.fs_intro_4).forEach {
@@ -749,7 +746,7 @@ private fun FinishStage(onBack: () -> Unit, onNextLesson: () -> Unit) = Frame(
 }
 
 @Composable
-private fun floorColor(): Color = if (ChessTier.colors.background.red < 0.5f) Color(0xFF8A9E94) else Color(0xFFB6C4B3)
+private fun sarahFloor(): Color = if (ChessTier.colors.background.red < 0.5f) Color(0xFF8A9E94) else Color(0xFFB6C4B3)
 
 @Composable
 private fun TestStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit, onBack: () -> Unit, onNextLesson: () -> Unit) {
@@ -758,7 +755,7 @@ private fun TestStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit, on
         footer = { DsButton(stringResource(Res.string.fs_start_from_zero), { onFlow(flow.restartFromBoard()) }, Modifier.fillMaxWidth(), primary = true) },
     ) {
         Title(stringResource(Res.string.fs_test_wrong_title))
-        Tutor(stringResource(Res.string.fs_test_wrong_speech), compact = true)
+        Sarah(stringResource(Res.string.fs_test_wrong_speech), compact = true)
     }
     BoardFrame(
         footer = { DsButton(stringResource(Res.string.fs_back_to_lessons), onBack, Modifier.fillMaxWidth()) },
