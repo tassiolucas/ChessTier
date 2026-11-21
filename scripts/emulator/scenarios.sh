@@ -387,7 +387,8 @@ body_academy_flow() {
   step family-open 1 scroll_tap "Abertura Bird" 30 "Abertura Larsen"
   step ficha 1 wait_text "POR QUE EXISTE" 30
   step train-open 1 scroll_tap "Treinar a linha" 40 "POR QUE EXISTE" # button sits below the fold
-  step train 1 wait_text "LIÇÃO GUIADA" 30
+  step train 1 wait_text "NOVO TREINO" 30 # mode picker: GUIADO / SOZINHO
+  step train-start 1 tap_expect "Começar" "LIÇÃO GUIADA" 30
   step pile 0 wait_text "FLASHCARDS" 240
   step done 0 wait_text "Linha dominada" 240
 }
