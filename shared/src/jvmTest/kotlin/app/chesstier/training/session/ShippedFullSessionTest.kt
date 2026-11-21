@@ -25,11 +25,14 @@ private enum class Policy {
 private fun wrongMove(fen: String, avoid: Move): Move? =
     ChessGame.fromFen(fen).legalMoves().firstOrNull { it != avoid }
 
+/** The screen plays each board sequence and calls settled(); until then the flow answers NotNow to moves. */
+private fun TrainingFlow.letBoardSettle() { var n = 0; while (settling != null) { check(n++ < 1_000) { "board never settles ($stage)" }; view(); settled() }; view() }
+
 /** Plays the whole session through [TrainingFlow], reading the view after every action as the screen does. Returns the actions taken. */
 private fun walk(pack: TrainingPack, policy: Policy): Int {
     val session = assertNotNull(TrainingSession.of(pack), "no session")
     val flow = TrainingFlow(pack, session)
-    flow.view(); flow.start(); flow.view()
+    flow.view(); flow.start(); flow.letBoardSettle()
     var actions = 0
     var seen = 0
     val missesByStage = mutableMapOf<TrainingStage, Int>()
@@ -53,12 +56,12 @@ private fun walk(pack: TrainingPack, policy: Policy): Int {
         // A student that misses at most twice per stage, so every stage can end.
         if (misses && flow.stage != TrainingStage.GUIDED && n % 2 == 0 && (missesByStage[flow.stage] ?: 0) < 2) {
             missesByStage.merge(flow.stage, 1, Int::plus)
-            if (mode == 0 || mode == 2) wrongMove(fen, assertNotNull(session.lineMove))?.let { assertIs<TrainingAnswer.Wrong>(flow.play(it.from, it.to, it.promotion), "$fen played $it"); flow.view() }
-            if (mode == 1 || mode == 2) { flow.askForHelp(); flow.view() }
+            if (mode == 0 || mode == 2) wrongMove(fen, assertNotNull(session.lineMove))?.let { assertIs<TrainingAnswer.Wrong>(flow.play(it.from, it.to, it.promotion), "$fen played $it"); flow.letBoardSettle() }
+            if (mode == 1 || mode == 2) { flow.askForHelp(); flow.letBoardSettle() }
         }
         val line = assertNotNull(session.lineMove)
-        assertIs<TrainingAnswer.Right>(flow.play(line.from, line.to, line.promotion))
-        flow.view()
+        assertIs<TrainingAnswer.Right>(flow.play(line.from, line.to, line.promotion), "${pack.title} [$policy] stage ${flow.stage} at ${flow.fen}: $line")
+        flow.letBoardSettle()
     }
     assertIs<TrainingView.Done>(flow.view())
     assertTrue(flow.claimCompletion()); assertTrue(!flow.claimCompletion())
@@ -71,7 +74,7 @@ class ShippedFullSessionTest {
     @Test fun everyShippedPackRunsToTheEndInEveryCombination() {
         val failures = mutableListOf<String>()
         for ((path, pack) in packs()) for (policy in Policy.entries) {
-            try { walk(pack, policy) } catch (e: Throwable) { failures += "$path [$policy]: $e\n" + e.stackTraceToString().lines().take(8).joinToString("\n") }
+            try { walk(pack, policy) } catch (e: Throwable) { failures += "pacote $path, política $policy: $e\n" + e.stackTraceToString().lines().take(8).joinToString("\n") }
         }
         assertTrue(failures.isEmpty(), failures.joinToString("\n---\n"))
     }

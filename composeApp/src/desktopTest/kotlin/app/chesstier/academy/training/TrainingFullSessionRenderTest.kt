@@ -27,7 +27,7 @@ class TrainingFullSessionRenderTest {
     private val dir = File("src/commonMain/composeResources/files/training")
     /** Drawing is slow (about 6 s a pack): the Bird of the report and one pack of each other phase; the session test covers all 69. */
     private val SAMPLE = listOf("openings/bird.json", "middlegame/aperto-de-maroczy.json", "endgames/mate-de-torre.json")
-    private val actions = TrainingActions({}, {}, {}, {}, {}, {}, {}, {})
+    private val actions = TrainingActions({}, {}, {}, {}, {}, {}, {}, {}, {})
 
     private fun packs(): List<Pair<String, TrainingPack>> =
         dir.walkTopDown().filter { it.extension == "json" }.sortedBy { it.path }
@@ -47,23 +47,25 @@ class TrainingFullSessionRenderTest {
         val ctx = TrainingContext(pack.title, "", true, null, eloBefore = 600, eloAfter = 610, reviewDays = 1)
         val scene = ImageComposeScene(390 * 2, 844 * 2, Density(2f)) {
             ChessTierTheme(night = false) {
-                PaperBackground { TrainingScreen(view, ctx, true, BoardInteraction({ false }, { emptySet() }, { _, _ -> }), actions) }
+                PaperBackground { TrainingScreen(view, ctx, BoardInteraction({ false }, { emptySet() }, { _, _ -> }), actions) }
             }
         }
         var t = 0L
         fun draw() { view = flow.view(); scene.render(t).close(); t += 100_000_000L }
+        // The screen calls settled() when the board stops moving; until then the flow answers NotNow to moves.
+        fun settle() { while (flow.settling != null) { draw(); flow.settled() }; draw() }
         try {
-            draw(); flow.start(); draw()
+            draw(); flow.start(); settle()
             var n = 0; var misses = 0
             while (flow.stage != TrainingStage.DONE) {
                 check(n++ < 5_000) { "does not end" }
                 val line = checkNotNull(flow.session.lineMove)
                 if (mode != 0 && misses < 4 && n % 2 == 0 && flow.stage != TrainingStage.GUIDED) {
                     misses++
-                    if (mode == 1 || mode == 3) { flow.wrongMoveHere()?.let { w -> assertIs<TrainingAnswer.Wrong>(flow.play(w.from, w.to, w.promotion)); draw() } }
-                    if (mode == 2 || mode == 3) { flow.askForHelp(); draw() }
+                    if (mode == 1 || mode == 3) { flow.wrongMoveHere()?.let { w -> assertIs<TrainingAnswer.Wrong>(flow.play(w.from, w.to, w.promotion)); settle() } }
+                    if (mode == 2 || mode == 3) { flow.askForHelp(); settle() }
                 }
-                assertIs<TrainingAnswer.Right>(flow.play(line.from, line.to, line.promotion)); draw()
+                assertIs<TrainingAnswer.Right>(flow.play(line.from, line.to, line.promotion)); settle()
             }
             assertIs<TrainingView.Done>(view)
         } finally { scene.close() }
