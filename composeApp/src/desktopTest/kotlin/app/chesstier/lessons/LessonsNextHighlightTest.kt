@@ -13,8 +13,8 @@ import app.chesstier.ui.lessons.LessonsContent
 import kotlin.test.Test
 
 /**
- * #531: after finishing a lesson the list shows "Próxima: Aula N" on the unlocked row AND rolls to it.
- * Aula 8 sits below the fold of a 390×700 viewport, so only the scroll makes the badge visible;
+ * #531: after finishing a lesson the list shows "Próxima" on the unlocked row AND rolls to it.
+ * Lesson 8 sits below the fold of a 390×700 viewport, so only the scroll makes the badge visible;
  * dropping highlightLabel removes the node, dropping scrollTo leaves it off screen.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -29,6 +29,7 @@ class LessonsNextHighlightTest {
             }
         }
         waitForIdle()
-        onNodeWithText("Próxima: Aula 8").assertIsDisplayed()
+        onNodeWithText("Próxima").assertIsDisplayed()
+        onNodeWithText("O peão vira dama").assertIsDisplayed()
     }
 }

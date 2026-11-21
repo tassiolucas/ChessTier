@@ -958,7 +958,7 @@ class TrainingFacade(
         val book = runner.complete(_knowledge.value, isoTimestamp())
         if (book == _knowledge.value) return
         _knowledge.value = book
-        runCatching { progress.saveKnowledge(book) }.onFailure { logError("Falha ao salvar o conhecimento da aula", it) }
+        runCatching { progress.saveKnowledge(book) }.onFailure { logError("Falha ao salvar o conhecimento da lição", it) }
     }
 
     /** Nome do motor de análise em uso (para log/diagnóstico). */

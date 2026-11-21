@@ -36,7 +36,7 @@ class FirstStepsNavigationTest {
         setContent { ChessTierApp(facade, initialStack = BackStack().push(Destination.TutorLessons), introEnabled = false) }
 
         until("Primeiros passos")
-        check(!shown("Quebra-cabeça · Aula 1") && !shown("Aula 0"))
+        check(!shown("Quebra-cabeça · Lição 1") && !shown("Lição 0"))
         // the card is at the foot of the long list: swipe the list up (the clock is manual, so no performScrollTo)
         onAllNodes(hasScrollAction()).onFirst().performTouchInput { swipeUp(); swipeUp() }
         mainClock.advanceTimeBy(500)
@@ -51,9 +51,9 @@ class FirstStepsNavigationTest {
             tapSquare(puzzle.target)
         }
         // No "Você já sabe jogar!" screen: the list, with a short notice, and lesson one open.
-        until("Acertou as 3! A primeira aula está liberada.")
+        until("Acertou as 3! A primeira lição está liberada.")
         check(!shown("Você já sabe jogar!")) { "the intermediate screen is gone" }
-        check(!shown("Ir para a primeira aula"))
+        check(!shown("Ir para a primeira lição"))
         check(facade.trail.value.firstStepsDone)
         check(facade.trail.value.completed == 0)
     }

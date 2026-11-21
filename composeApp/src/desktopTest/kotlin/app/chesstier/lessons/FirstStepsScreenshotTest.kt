@@ -71,7 +71,7 @@ class FirstStepsScreenshotTest {
     fun theListShowsThePrimeirosPassosCardOutsideTheFifteen() {
         for ((name, progress, notice) in listOf(
             Triple("lista-nova", LessonProgress(), null),
-            Triple("lista-pulou", LessonProgress(firstSteps = true), "Acertou as 3! A primeira aula está liberada."),
+            Triple("lista-pulou", LessonProgress(firstSteps = true), "Acertou as 3! A primeira lição está liberada."),
         )) for (night in listOf(false, true)) {
             val density = 1.5f
             // 360 dp wide and tall enough for the whole list: the card sits at the foot, under lesson 1

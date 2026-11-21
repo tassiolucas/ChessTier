@@ -207,7 +207,7 @@ fun LessonsContent(
                 val state = progress.stateOf(trail, stop.number).toRow()
                 LessonRow(
                     number = stop.number,
-                    title = stringResource(Res.string.lesson_title, stop.number),
+                    title = stop.name,
                     subtitle = stopSubtitle(stop),
                     level = stop.level,
                     state = state,
@@ -215,7 +215,7 @@ fun LessonsContent(
                     playLabel = play,
                     onClick = { onOpenStop(stop) },
                     kindLabel = lessonKindLabel(stop, state == LessonRowState.Done),
-                    highlightLabel = if (stop.number == next) stringResource(Res.string.lesson_next_badge, stop.number) else null,
+                    highlightLabel = if (stop.number == next) stringResource(Res.string.lesson_next_badge) else null,
                     modifier = if (stop.number == next) Modifier.onGloballyPositioned { nextTop = it.positionInRoot().y } else Modifier,
                 )
             }

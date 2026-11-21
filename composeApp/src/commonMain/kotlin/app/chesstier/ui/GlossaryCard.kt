@@ -33,7 +33,7 @@ fun GlossaryCard(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             DsButton("Fechar", onDismiss, Modifier.weight(1f))
             if (entry.lessonId.isNotEmpty()) {
-                DsButton("Ver aula", { onOpenLesson(entry.lessonId) }, Modifier.weight(1f), primary = true)
+                DsButton("Ver lição", { onOpenLesson(entry.lessonId) }, Modifier.weight(1f), primary = true)
             }
         }
     }
