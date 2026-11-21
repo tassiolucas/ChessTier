@@ -98,7 +98,7 @@
     <string name="map_stop_caption">%1$s · %2$s</string>
     <string name="map_elo_band">%1$d–%2$d</string>
     <string name="map_beaten_lead">Você venceu %1$s. Reveja as lições quando quiser.</string>
-    <string name="map_here_lessons">Você está aqui. Lições com %1$s e, no fim, o Dia da prova.</string>
+    <string name="map_here_lessons">Você está aqui. Lições com %1$s e, no fim, o desafio.</string>
     <string name="map_lesson_link">Lição %1$d de %2$d ›</string>
     <string name="map_hidden_caption">%1$s</string>
     <string name="map_challenge">Desafiar</string>
@@ -117,7 +117,7 @@
     <string name="intro_video_seek">Avançar ou retroceder o vídeo</string>
     <string name="intro_challenge">Desafiar %1$s</string>
     <string name="intro_greeting_sarah">Oi! Eu sou a Sarah. Aqui a gente começa devagar, igual gato chegando em casa nova. Primeiro: como cada peça anda.</string>
-    <string name="intro_greeting_exam_sarah">Chegou o Dia da prova. Mostre o que você aprendeu nas lições.</string>
+    <string name="intro_greeting_exam_sarah">Chegou o seu desafio. Mostre o que você aprendeu nas lições.</string>
     <string name="collectibles_title">Colecionáveis</string>
     <string name="collectibles_eyebrow">SUAS CONQUISTAS</string>
     <string name="collectibles_subtitle">Uma insígnia por andar, dada pelo tutor.</string>
@@ -186,12 +186,12 @@
     <string name="lesson_sarah_2_title">Xeque e xeque-mate</string>
     <string name="lesson_sarah_3_title">Roque e en passant</string>
     <string name="lesson_sarah_4_title">Promoção do peão</string>
-    <string name="lesson_sarah_5_title">Prova da Rua dos Gatos</string>
+    <string name="lesson_sarah_5_title">Desafio da Rua dos Gatos</string>
     <string name="lesson_raffi_1_title">Quanto vale cada peça</string>
     <string name="lesson_raffi_2_title">Trocas boas e ruins</string>
     <string name="lesson_raffi_3_title">Peça pendurada</string>
     <string name="lesson_raffi_4_title">Capturar com xeque</string>
-    <string name="lesson_raffi_5_title">Prova do Píer</string>
+    <string name="lesson_raffi_5_title">Desafio do Píer</string>
     <string name="lesson_sarah_1_prompt">Capture a peça do adversário.</string>
     <string name="lesson_sarah_2_prompt">Dê xeque-mate em um lance.</string>
     <string name="lesson_sarah_3_prompt">Faça o lance especial: roque ou en passant.</string>
@@ -538,7 +538,6 @@
     <string name="lesson_kicker">ANDAR 1 · ELO 0–400</string>
     <string name="lesson_provisional">provisório</string>
     <string name="lesson_progress">Lição %1$d de %2$d</string>
-    <string name="lesson_boss_name">Dia da prova</string>
     <string name="lesson_boss_challenge">Desafiar %1$s</string>
     <string name="lesson_boss_ready">%1$s te espera. Desafie quando quiser.</string>
     <string name="lesson_exam_desc">Partida completa contra %1$s. Vale Elo.</string>
@@ -551,8 +550,8 @@
     <string name="lesson_match_footer">LIÇÃO %1$d DE %2$d</string>
     <string name="lesson_play">Jogar</string>
     <string name="lesson_done_mark">✓</string>
-    <string name="lesson_note">Todas as lições são com %1$s. Depois delas vem o Dia da prova, e vencer libera o próximo tutor.</string>
-    <string name="lesson_legend">Cada treinador tem 15 desafios: 8 quebra-cabeças, 4 partidas do meio do jogo e 3 desde o início. Os Primeiros passos são o tutorial e não entram na conta. Nível: ●○○ fácil · ●●○ médio · ●●● difícil.</string>
+    <string name="lesson_note">Todas as lições são com %1$s. Depois delas vem o desafio, e vencer libera o próximo tutor.</string>
+    <string name="lesson_legend">Cada treinador tem 15 lições: 8 quebra-cabeças, 4 partidas do meio do jogo e 3 desde o início, e fecha com o desafio dele. Os Primeiros passos são o tutorial e não entram na conta. Nível: ●○○ fácil · ●●○ médio · ●●● difícil.</string>
     <string name="lesson_first_steps_title">Primeiros passos</string>
     <string name="lesson_first_steps_desc">Tabuleiro, como cada peça anda, valor das peças e captura.</string>
     <string name="lesson_first_steps_passed">Acertou as 3! A primeira lição está liberada.</string>
@@ -572,7 +571,7 @@
     <string name="lesson_sarah_stop_14">partida completa · a tutora deixa peças soltas de propósito: ache todas</string>
     <string name="lesson_sarah_stop_15">partida completa · muita vantagem: converta em mate sem afogar</string>
     <string name="board_picker_title">Tabuleiro</string>
-    <string name="board_picker_subtitle">Os 11 conjuntos comuns, usados nas lições, nos desafiantes e no treino livre. Só na prova contra um tutor o tabuleiro é o dele.</string>
+    <string name="board_picker_subtitle">Os 11 conjuntos comuns, usados nas lições, nos desafiantes e no treino livre. Só no desafio contra um tutor o tabuleiro é o dele.</string>
     <string name="welcome_title">Boas-vindas ao ChessTier</string>
     <string name="welcome_subtitle">Escolha o tabuleiro em que você vai jogar e estudar. Dá para trocar depois, nas opções.</string>
     <string name="welcome_start">Começar</string>
@@ -604,7 +603,7 @@
     <string name="lesson_puzzle_next">Próxima posição</string>
     <string name="lesson_complete_summary">Você terminou %1$s.</string>
     <string name="lesson_complete_next_unlocked">Lição %1$d liberada</string>
-    <string name="lesson_complete_all_done">Todas as lições concluídas. O Dia da prova está liberado.</string>
+    <string name="lesson_complete_all_done">Todas as lições concluídas. O desafio está liberado.</string>
     <string name="lesson_next_badge">Próxima</string>
     <string name="lesson_done_review_title">Lição concluída</string>
     <string name="lesson_redo">Refazer a lição</string>
@@ -629,7 +628,7 @@
     <string name="dev_badge">DEV MODE</string>
     <string name="dev_off">Desligar</string>
     <string name="dev_confirm_title">Ligar o Dev Mode?</string>
-    <string name="dev_confirm_body">Libera todas as fases, lições, provas e oponentes para teste. Nada disso é gravado no progresso real.</string>
+    <string name="dev_confirm_body">Libera todas as fases, lições, desafios e oponentes para teste. Nada disso é gravado no progresso real.</string>
     <string name="dev_confirm_yes">Ligar</string>
     <string name="dev_confirm_no">Cancelar</string>
     <string name="free_title">Partida livre</string>

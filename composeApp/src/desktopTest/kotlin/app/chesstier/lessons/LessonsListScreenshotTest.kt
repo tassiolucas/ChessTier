@@ -49,8 +49,8 @@ class LessonsListScreenshotTest {
             val t = checkNotNull(Roster.byId(id))
             for (night in listOf(false, true)) {
                 val tag = if (night) "night" else "day"
-                val locked = shoot("exam-row-$id-locked-$tag", night) { ExamRow(t.name, t.eloMin, t.eloMax, false, {}) }
-                val open = shoot("exam-row-$id-open-$tag", night) { ExamRow(t.name, t.eloMin, t.eloMax, true, {}) }
+                val locked = shoot("exam-row-$id-locked-$tag", night) { ExamRow(app.chesstier.lessons.challengeCardTitle(t), t.name, t.eloMin, t.eloMax, false, {}) }
+                val open = shoot("exam-row-$id-open-$tag", night) { ExamRow(app.chesstier.lessons.challengeCardTitle(t), t.name, t.eloMin, t.eloMax, true, {}) }
                 assertFalse(locked.contentEquals(open), "$id $tag: unlocked exam must differ")
             }
         }

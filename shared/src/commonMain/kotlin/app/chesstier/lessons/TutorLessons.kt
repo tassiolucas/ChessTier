@@ -369,7 +369,7 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
                 short(12, "Ataque sem volta", LessonLevel.HARD, "r1b2rk1/pp1nqppp/2pbpn2/3p4/2PP4/1PN1PN1P/PB1Q1PP1/R3KB1R w KQ - 0 1"),
                 full(13, "Repertório completo de brancas", LessonLevel.HARD),
                 full(14, "Repertório completo de pretas", LessonLevel.HARD),
-                full(15, "O ensaio da prova", LessonLevel.HARD),
+                full(15, "O ensaio do desafio", LessonLevel.HARD),
             ),
         )
         /**
