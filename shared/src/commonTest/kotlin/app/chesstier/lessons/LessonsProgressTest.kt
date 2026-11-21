@@ -65,7 +65,7 @@ class LessonsProgressTest {
     }
 }
 
-/** #531: which lesson the list highlights as "Próxima: Aula N" and scrolls to. */
+/** #531: which lesson the list highlights as "Próxima" and scrolls to. */
 class NextToHighlightTest {
     private val trail = TutorLessons.SARAH
 

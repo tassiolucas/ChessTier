@@ -30,9 +30,9 @@ class LessonTermsTest {
 
     @Test
     fun mapAndLessonHeadersUseTheFloorWording() {
-        assertEquals("AULAS · 12 ANDARES", strings["map_plate"])
+        assertEquals("LIÇÕES · 12 ANDARES", strings["map_plate"])
         assertEquals("Doze tutores, um por andar.", (strings["map_title_lead"].orEmpty() + strings["map_title_italic"].orEmpty()).trim())
         assertEquals("ANDAR 1 · ELO 0–400", strings["lesson_kicker"])
-        assertEquals("Aula %1\$d de %2\$d", strings["home_stop_progress"])
+        assertEquals("Lição %1\$d de %2\$d", strings["home_stop_progress"])
     }
 }

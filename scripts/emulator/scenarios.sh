@@ -113,7 +113,7 @@ skip_video() {
   local end=$(( $(date +%s) + ${1:-40} )) xy
   while [ "$(date +%s)" -lt "$end" ]; do
     dump
-    python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Começar as aulas" >/dev/null && return 0
+    python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Começar as lições" >/dev/null && return 0
     if xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Pular"); then tap $xy; sleep 2; continue; fi
     tap 540 1200; sleep 1
   done
@@ -314,9 +314,9 @@ body_open_app() {
 }
 body_lessons() {
   step video-skip 1 skip_video 240
-  step presentation 1 wait_text "Começar as aulas" 60
-  # Aula 1 is "Primeiros passos" (#477): intro, then the first lesson screen.
-  step first-steps-intro 1 tap_until "Começar as aulas" "Vamos do zero"
+  step presentation 1 wait_text "Começar as lições" 60
+  # Lição 1 is "Primeiros passos" (#477): intro, then the first lesson screen.
+  step first-steps-intro 1 tap_until "Começar as lições" "Vamos do zero"
   step first-steps-start 1 wait_tap "Começar do zero" 20
   step first-steps-board 1 wait_text "O tabuleiro" 20
 }

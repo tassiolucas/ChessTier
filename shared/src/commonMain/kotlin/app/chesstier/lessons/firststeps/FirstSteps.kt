@@ -1,6 +1,6 @@
 package app.chesstier.lessons.firststeps
 
-/** Where the player is in the Aula 1 "Primeiros passos" flow. */
+/** Where the player is in the lição 1 "Primeiros passos" flow. */
 enum class FirstStepsStage { INTRO, BOARD, START_POSITION, PIECE, CHALLENGE, VALUES, CAPTURE, FINISH, TEST }
 
 /** The five groups of the starting-position builder, in the order they are placed. */
@@ -29,7 +29,7 @@ enum class SetupHint { PAWN, ROOK, KNIGHT, BISHOP, QUEEN, KING, SIDE }
 enum class CaptureOutcome { NONE, RIGHT, WRONG }
 
 /**
- * The whole Aula 1 as one immutable state with pure transitions, so the screen only renders it and forwards taps.
+ * The whole lição 1 as one immutable state with pure transitions, so the screen only renders it and forwards taps.
  * Progress is "step n of 10": board 1, starting position 2, the six pieces 3-8, values 9, capture 10.
  */
 data class FirstStepsFlow(

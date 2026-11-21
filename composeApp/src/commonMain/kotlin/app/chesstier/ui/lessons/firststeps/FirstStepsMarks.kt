@@ -5,7 +5,7 @@ import app.chesstier.lessons.firststeps.FirstStepsStage
 import app.chesstier.ui.BoardMark
 import app.chesstier.ui.MarkKind
 
-/** What the board draws in each stage of Aula 1. Pure: the screen only passes the result to the board. */
+/** What the board draws in each stage of lição 1. Pure: the screen only passes the result to the board. */
 fun firstStepsMarks(flow: FirstStepsFlow): List<BoardMark> = when (flow.stage) {
     FirstStepsStage.BOARD -> {
         val file = flow.boardSquare[0]

@@ -958,7 +958,7 @@ class TrainingFacade(
         val book = runner.complete(_knowledge.value, isoTimestamp())
         if (book == _knowledge.value) return
         _knowledge.value = book
-        runCatching { progress.saveKnowledge(book) }.onFailure { logError("Falha ao salvar o conhecimento da aula", it) }
+        runCatching { progress.saveKnowledge(book) }.onFailure { logError("Falha ao salvar o conhecimento da lição", it) }
     }
 
     /** Nome do motor de análise em uso (para log/diagnóstico). */
@@ -1311,7 +1311,7 @@ class TrainingFacade(
 
     suspend fun markIntroVideoSeen(tutorId: String) = progress.markIntroVideoSeen(tutorId)
 
-    /** Aula 1 "Primeiros passos" finished, or skipped by the "Já sei jogar" test (#477): completes Sarah's stop 1 once. */
+    /** lição 1 "Primeiros passos" finished, or skipped by the "Já sei jogar" test (#477): completes Sarah's stop 1 once. */
     suspend fun completeFirstSteps() {
         if (_devMode.value) return
         val next = progress.getLessonProgress(SARAH_ID).completeFirstSteps() ?: return

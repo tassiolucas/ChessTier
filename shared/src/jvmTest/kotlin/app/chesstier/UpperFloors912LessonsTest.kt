@@ -51,7 +51,7 @@ class UpperFloors912LessonsTest {
         12 to listOf(
             "O puzzle mais difícil", "Mate longo de elite", "Zugzwang de elite", "Defesa impossível", "Subpromoção difícil", "Interferência e desvio juntos",
             "Final de torre de elite", "Lance quieto decisivo", "Converta a vantagem mínima", "Troque uma vantagem por outra", "Salve o final perdido",
-            "Ataque sem volta", "Repertório completo de brancas", "Repertório completo de pretas", "O ensaio da prova",
+            "Ataque sem volta", "Repertório completo de brancas", "Repertório completo de pretas", "O ensaio do desafio",
         ),
     )
 
