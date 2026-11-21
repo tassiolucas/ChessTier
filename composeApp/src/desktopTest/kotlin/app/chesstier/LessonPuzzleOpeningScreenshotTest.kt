@@ -25,7 +25,7 @@ class LessonPuzzleOpeningScreenshotTest {
         val facade = TrainingFacade(
             board = MockChessnutBoard(), random = Random(1),
             puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = ::readLessonPack,
-        ).also { it.initialize() }
+        ).also { it.initialize(); it.completeFirstSteps() } // #527: lesson 1 stays locked until Primeiros passos is done
         val trail = TutorLessons.SARAH
         val stop = trail.lessons.first { it.kind is LessonFormat.Puzzles }
         var lead: app.chesstier.puzzle.PuzzleLead? = null
