@@ -265,16 +265,19 @@ adb shell input keyevent KEYCODE_HOME; sleep 30
 # never moves into the next. Debug builds only: chesstier-debug://open/<target> plus the skipWelcome extra.
 # Cold start on a loaded runner can end in an ANR; with hide_error_dialogs the system then kills the app and the
 # launcher stays on top (menus/collectibles/settings, run 44930071932). Launch, let it settle, relaunch if it died.
+app_on_top() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E 'topResumedActivity' | grep -q chesstier.app; }
+# A killed cold start may leave a half-downloaded pack: start again from the same clean state the scenario began with.
+relaunch_clean() { adb shell am force-stop chesstier.app; adb shell pm clear chesstier.app >/dev/null; sleep 3; }
 launch_app() { # launch_app <launcher | target>
   local try
   for try in 1 2 3; do
     if [ "$1" = launcher ]; then adb shell monkey -p chesstier.app -c android.intent.category.LAUNCHER 1
     else adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE \
       -n chesstier.app/app.chesstier.MainActivity -d "chesstier-debug://open/$1" --ez skipWelcome true; fi
-    sleep 15
-    adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E 'topResumedActivity' | grep -q chesstier.app && return 0
-    echo "app not on top after launch $try (ANR kill?); relaunching"
-    adb shell am force-stop chesstier.app; sleep 3
+    # The ANR of a loaded cold start lands 25-50 s after the launch: check again once past that window.
+    sleep 15; app_on_top || { echo "app not on top after launch $try (ANR kill?); relaunching"; relaunch_clean; continue; }
+    sleep 20; app_on_top && return 0
+    echo "app killed after launch $try (ANR kill?); relaunching"; relaunch_clean
   done
   return 1
 }
@@ -363,6 +366,8 @@ body_menus() {
   step tab-inicio 1 tap_expect "Início" "Oi"
 }
 # Aula 1 (Primeiros passos): intro video, presentation, then the positions until the lesson is done.
+# Step 1 ends with "Continuar"; step 2 (drag the pieces onto the marked squares) has no hint to follow.
+lesson_step2() { wait_tap "Continuar" 40 && wait_text "PASSO 2 DE" 40; }
 body_lesson1() {
   step video-skip 1 skip_video 240
   step presentation 1 wait_text "Começar as aulas" 60
@@ -370,7 +375,7 @@ body_lesson1() {
   step lesson-start 1 wait_tap "Começar do zero" 20
   step lesson-board 1 wait_text "PASSO 1 DE" 60
   # Step 2 asks to drag pieces onto marked squares (no hint button): reaching it proves the lesson started.
-  step lesson-step2 1 wait_text "PASSO 2 DE" 60
+  step lesson-step2 1 lesson_step2
 }
 # Academia -> ficha -> Treinar -> pile -> end. Needs the first opening of the first family; the pile and
 # the end depend on playing the whole line, so they are optional steps until a first run confirms them.
@@ -381,15 +386,18 @@ body_academy_flow() {
   step family 1 scroll_tap "Abrir família" 30
   step family-open 1 scroll_tap "Abertura Bird" 30 "Abertura Larsen"
   step ficha 1 wait_text "POR QUE EXISTE" 30
-  step train 1 tap_expect "Treinar a linha" "LIÇÃO GUIADA" 30
+  step train-open 1 scroll_tap "Treinar a linha" 40 "POR QUE EXISTE" # button sits below the fold
+  step train 1 wait_text "LIÇÃO GUIADA" 30
   step pile 0 wait_text "FLASHCARDS" 240
   step done 0 wait_text "Linha dominada" 240
 }
 back_once() { adb shell input keyevent KEYCODE_BACK; sleep 2; }
-# Resume: tap the button, then the board must be on screen again (it is a Canvas, found by color).
+# There is no "resume" button: the Jogo livre tab shows the saved game again. Require the board and no setup screen.
 resume_game() {
-  wait_tap "Retomar a partida" 20 || return 1
-  sleep 2; adb exec-out screencap > "$OUT/raw.bin"; EXPECT_NOW='(tabuleiro na tela)'; UI boardpx "$OUT/raw.bin" >/dev/null || { echo "no board after resume"; return 1; }
+  CONFIRM=0 wait_tap "Jogo livre" 20 || return 1
+  sleep 3; adb exec-out screencap > "$OUT/raw.bin"; EXPECT_NOW='(tabuleiro na tela)'
+  UI boardpx "$OUT/raw.bin" >/dev/null || { echo "no board after returning to Jogo livre"; return 1; }
+  dump; ! python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Começar a partida" >/dev/null || { echo "setup screen instead of the saved game"; return 1; }
 }
 # Free play: start a game, move, go back, resume.
 body_free_resume() {
@@ -397,7 +405,6 @@ body_free_resume() {
   step free-intro 0 wait_tap "Começar" 10
   step free-move 1 move e2 e4
   step free-back 1 back_once
-  step free-resume 1 tap_expect "Jogo livre" "Retomar a partida" 20
   step free-resumed 1 resume_game
 }
 body_collectibles_boards() {

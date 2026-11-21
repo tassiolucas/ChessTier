@@ -24,7 +24,7 @@ jobs:
   emulador:
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'emulador')
     runs-on: [self-hosted, kvm]
-    timeout-minutes: 50
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
       - name: Free the root disk (regenerable emulator files only)
