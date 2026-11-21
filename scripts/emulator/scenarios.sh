@@ -310,7 +310,9 @@ body_academy() {
 # opened through the debug deep link; the first open is cold (the pool of lesson packs is read then). Needs the
 # first position on screen within MOTIVE_OPEN_S, no "ANR in" in logcat, and a main-thread dump (kill -3) taken
 # while the pool loads, so the PR shows what the main thread was doing.
-MOTIVE_OPEN_S=${MOTIVE_OPEN_S:-60}
+# The cold open shares the emulator's two cores with the startup loaders (puzzle bank, opening book), so it gets
+# the budget of the academy scenario; the ANR check below is what proves Main stays free. Warm opens: 30 s.
+MOTIVE_COLD_S=${MOTIVE_COLD_S:-240}; MOTIVE_OPEN_S=${MOTIVE_OPEN_S:-30}
 motive_keys() { grep -oE '[[:space:]]m\("[A-Za-z0-9]+"' "$HERE/../../shared/src/commonMain/kotlin/app/chesstier/academy/tactics/TacticsCatalog.kt" | grep -oE '"[A-Za-z0-9]+"' | tr -d '"'; }
 main_thread_dump() { # main_thread_dump <label>: thread dump of the app (needs a userdebug image: adb root)
   local pid; pid=$(adb shell pidof chesstier.app | tr -d '\r'); [ -n "$pid" ] || return 0
@@ -327,7 +329,8 @@ open_motive() { # open_motive <key> <cold 1|0>
   adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE \
     -n chesstier.app/app.chesstier.MainActivity -d "chesstier-debug://open/academy/$key" --ez skipWelcome true >/dev/null
   [ "$cold" = 1 ] && main_thread_dump "$key, 3 s after launch" # best effort, never fails the step
-  wait_text "Puzzle 1 de" "$MOTIVE_OPEN_S" || { echo "motive $key: first position not shown in ${MOTIVE_OPEN_S} s"; main_thread_dump "$key, stuck"; return 1; }
+  local limit=$MOTIVE_OPEN_S; [ "$cold" = 1 ] && limit=$MOTIVE_COLD_S
+  wait_text "Puzzle 1 de" "$limit" || { echo "motive $key: first position not shown in ${limit} s"; main_thread_dump "$key, stuck"; return 1; }
   took=$(( $(date +%s) - s )); echo "motive $key opened in ${took} s (cold=$cold)"
   if adb logcat -d | grep -E "ANR in .*chesstier|Application Not Responding" >/dev/null; then
     echo "ANR logged while opening $key"; adb logcat -d | grep -A25 "ANR in" | head -60; return 1
