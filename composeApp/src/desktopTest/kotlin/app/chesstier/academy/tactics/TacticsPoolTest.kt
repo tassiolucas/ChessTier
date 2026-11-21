@@ -24,7 +24,7 @@ class TacticsPoolTest {
         val pool = TacticsPool(readFloor = { floor, theme -> readers += Thread.currentThread().name; app.chesstier.ui.readLessonPack(floor, theme) })
         withContext(main) { pool.load() }
         assertTrue(readers.isNotEmpty())
-        assertTrue("fake-main" !in readers, "pool was read on $readers")
+        assertTrue(readers.none { it.startsWith("fake-main") }, "pool was read on $readers")
     }
 
     @Test fun poolIsReadOnlyOnce() = runBlocking {
