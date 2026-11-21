@@ -317,7 +317,8 @@ main_thread_dump() { # main_thread_dump <label>: thread dump of the app (needs a
   adb root >/dev/null 2>&1; sleep 1
   adb shell kill -3 "$pid"; sleep 2
   echo "::group::main thread ($1)"
-  adb shell 'f=$(ls -t /data/anr/* 2>/dev/null | head -1); [ -n "$f" ] && sed -n "/^\"main\"/,/^$/p" "$f" | head -40' || true
+  # Thread names plus the app frames of every thread (main and the background workers).
+  adb shell 'f=$(ls -t /data/anr/* 2>/dev/null | head -1); [ -n "$f" ] && grep -E "^\"|app\.chesstier|kotlinx" "$f" | cut -c1-180 | head -60' || true
   echo "::endgroup::"
 }
 open_motive() { # open_motive <key> <cold 1|0>
