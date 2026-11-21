@@ -220,27 +220,65 @@ reply_after_move() {
   done; return 1
 }
 
-# Bird training (#491): plays the whole session of the pack by tapping the board, following bird-plan.txt
-# (a test keeps that file equal to the shipped pack). Runs: guided, alone, repeat; then the five cards of the pile,
-# the first one after "Pedir ajuda" (it comes back after two others), then "Continuar" on the end screen.
-bird_run() { # the three moves of the line
-  local m; for m in $(grep '^run ' "$HERE/bird-plan.txt" | cut -d' ' -f2-); do
-    move "${m:0:2}" "${m:2:2}" || return 1; sleep 1
+# Bird training (#491), following bird-plan.txt (a test keeps that file equal to the shipped pack). The release build has
+# no deep link (DebugLaunch is a stub there), so the scenario reaches the ficha through the UI: Academia > Aberturas >
+# search "Bird" > ficha > "Treinar a linha". Every move waits for a text that only the screen waiting for the student
+# shows (the board settling after a move hides its texts, #519), so a tap never lands on a board that is still moving.
+# Order played: guided; alone with one wrong move on purpose (it feeds "Os difíceis"); the hard one; the alone run again;
+# then the pile. Card 1 is turned over with "Pedir ajuda" and comes back after two others: 1 2 3 1 4 5.
+BIRD_WRONG=e2e4
+wait_tap_exact() { # wait_tap_exact <label> [timeout]: like wait_tap, but the whole text must equal the label
+  local end=$(( $(date +%s) + ${2:-20} )) xy
+  while [ "$(date +%s)" -lt "$end" ]; do
+    dump
+    if xy=$(python3 -I "$HERE/uidump.py" exact "$OUT/ui.xml" "$1"); then tap_confirmed $xy; return; fi
+    sleep 1
+  done
+  echo "text not on screen: $1"; return 1
+}
+bird_to_ficha() {
+  wait_tap_exact "Academia" 30 || return 1
+  CONFIRM=0 wait_tap "Entendi" 8 || true # first-open sheet of the Academia
+  wait_tap "Treine a linha, lance a lance" 30 || return 1 # card Aberturas
+  wait_text "Buscar abertura" 30 || return 1
+  CONFIRM=0 wait_tap "Buscar abertura" 5 || return 1; sleep 1
+  adb shell input text Bird; sleep 2
+  wait_tap "Abertura Bird" 20 || return 1
+  scroll_tap "Treinar a linha" 40 "Treinar a linha"
+}
+bird_intro() { wait_text "Novo treino" 30 && scroll_tap "Começar" 60 "Novo treino"; }
+bird_play() { # bird_play <wait-for-text> <uci>: waits for the screen that takes the move, then plays it
+  wait_text "$1" 40 || return 1
+  move "${2:0:2}" "${2:2:2}"; sleep 1
+}
+bird_run() { # bird_run <wait-for-text>: the three moves of the line
+  local m; for m in $(grep '^run ' "$HERE/bird-plan.txt" | cut -d' ' -f2-); do bird_play "$1" "$m" || return 1; done
+}
+bird_alone_with_error() { # first move wrong: "Jogar de novo" puts the line back, then the right moves
+  local m first=1
+  for m in $(grep '^run ' "$HERE/bird-plan.txt" | cut -d' ' -f2-); do
+    if [ "$first" = 1 ]; then
+      first=0
+      bird_play "Sua vez" "$BIRD_WRONG" || return 1
+      wait_tap "Jogar de novo" 20 || return 1
+    fi
+    bird_play "Sua vez" "$m" || return 1
   done
 }
-bird_card() { # bird_card <uci> [help]: waits for a card, optionally turns it over, plays its move
-  wait_text "Carta do monte" 20 || return 1
-  [ "${2:-}" = help ] && { wait_tap "Pedir ajuda" 10 || return 1; sleep 1; }
+bird_hardest() { # the position that caught the student: "Ver dica", then the line's move
+  wait_text "Os difíceis" 60 || return 1
+  wait_tap "Ver dica" 20 || return 1
+  move "$(grep '^run ' "$HERE/bird-plan.txt" | cut -d' ' -f2 | cut -c1-2)" "$(grep '^run ' "$HERE/bird-plan.txt" | cut -d' ' -f2 | cut -c3-4)"
+}
+bird_card() { # bird_card <uci> [help]: waits for the card on the table, optionally turns it over, plays its move
+  wait_text "E agora, o que você joga" 30 || return 1
+  if [ "${2:-}" = help ]; then wait_tap "Pedir ajuda" 10 || return 1; wait_text "Agora jogue esse lance" 10 || return 1; fi
   move "${1:0:2}" "${1:2:2}"; sleep 1
 }
 bird_pile() {
-  local plan i=0 uci; plan=$(grep '^card ' "$HERE/bird-plan.txt" | cut -d' ' -f2)
-  for uci in $plan; do
-    i=$((i + 1))
-    if [ "$i" = 1 ]; then bird_card "$uci" help || return 1; else bird_card "$uci" || return 1; fi
-  done
-  # the first card came back after two others
-  bird_card "$(echo "$plan" | head -1)"
+  local plan c; plan=($(grep '^card ' "$HERE/bird-plan.txt" | cut -d' ' -f2))
+  # 1 (with help, it comes back after two others), 2, 3, 1 again, 4, 5
+  for c in 0:help 1: 2: 0: 3: 4:; do bird_card "${plan[${c%%:*}]}" "${c##*:}" || return 1; done
 }
 app_alive() { sleep 3; adb shell pidof chesstier.app >/dev/null || { echo "app process is gone"; return 1; }; ! grep -q "FATAL EXCEPTION" <(adb logcat -d -v brief -b crash 2>/dev/null); }
 
@@ -331,13 +369,18 @@ body_academy() {
   step academy-move 1 academy_move_by_hint
 }
 body_bird() {
-  step bird-intro 1 scroll_tap "Começar" 60 "Novo treino"
-  step bird-guided 1 bird_run
-  step bird-alone 1 bird_run
-  step bird-repeat 1 bird_run
+  step bird-welcome 1 scroll_tap "Começar" 90 "Boas-vindas"
+  step bird-board 0 choose_board
+  step bird-home 1 env_confirm0 wait_tap "Início" 30
+  step bird-ficha 1 bird_to_ficha
+  step bird-intro 1 bird_intro
+  step bird-guided 1 bird_run "Siga a seta verde"
+  step bird-alone 1 bird_alone_with_error
+  step bird-hardest 1 bird_hardest
+  step bird-repeat 1 bird_run "Sua vez"
   step bird-pile 1 bird_pile
-  step bird-done 1 wait_text "Agora é sua" 20
-  step bird-continue 1 wait_tap "Continuar" 10
+  step bird-done 1 wait_text "Agora é sua" 30
+  step bird-continue 1 scroll_tap "Continuar" 30 "Agora é sua"
   step bird-alive 1 app_alive
 }
 
@@ -350,7 +393,7 @@ scenario open-app 1 launcher body_open_app
 scenario lessons 1 lessons/1 body_lessons
 scenario free-play 1 free-play body_free_play
 scenario academy 1 academy/fork body_academy
-scenario bird-training 1 academy-opening-train:bird body_bird
+scenario bird-training 1 launcher body_bird
 
 touch "$OUT/.stop"; adb shell pkill -2 screenrecord 2>/dev/null; sleep 3
 kill "$LOG" 2>/dev/null; wait "$REC" 2>/dev/null
