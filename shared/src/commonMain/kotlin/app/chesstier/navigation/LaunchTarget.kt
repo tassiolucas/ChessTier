@@ -10,7 +10,7 @@ data class LaunchRequest(val stack: BackStack, val skipWelcome: Boolean)
  * Targets: `home`, `lessons`, `lessons/1`, `free-play`, `academy`, `academy/<theme key>`.
  */
 object LaunchTarget {
-    private val themeKey = Regex("[a-z0-9]+")
+    private val themeKey = Regex("[A-Za-z0-9]+")
 
     fun resolve(target: String?): BackStack? {
         val parts = target?.split('/') ?: return null

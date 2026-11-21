@@ -306,6 +306,38 @@ body_academy() {
   step academy-exercise 1 wait_text "Puzzle 1 de" 240 # cold start: the pool of 12 lesson packs is parsed on the first open (GC churn), over 90 s on the runner
   step academy-move 1 academy_move_by_hint
 }
+# #547: opening a tactic theme froze the app ("ChessTier não está respondendo"). Every motive of the catalog is
+# opened through the debug deep link; the first open is cold (the pool of lesson packs is read then). Needs the
+# first position on screen within MOTIVE_OPEN_S, no "ANR in" in logcat, and a main-thread dump (kill -3) taken
+# while the pool loads, so the PR shows what the main thread was doing.
+MOTIVE_OPEN_S=${MOTIVE_OPEN_S:-60}
+motive_keys() { grep -oE '[[:space:]]m\("[A-Za-z0-9]+"' "$HERE/../../shared/src/commonMain/kotlin/app/chesstier/academy/tactics/TacticsCatalog.kt" | grep -oE '"[A-Za-z0-9]+"' | tr -d '"'; }
+main_thread_dump() { # main_thread_dump <label>: thread dump of the app (needs a userdebug image: adb root)
+  local pid; pid=$(adb shell pidof chesstier.app | tr -d '\r'); [ -n "$pid" ] || return 0
+  adb root >/dev/null 2>&1; sleep 1
+  adb shell kill -3 "$pid"; sleep 2
+  echo "::group::main thread ($1)"
+  adb shell 'f=$(ls -t /data/anr/* 2>/dev/null | head -1); [ -n "$f" ] && sed -n "/^\"main\"/,/^$/p" "$f" | head -40' || true
+  echo "::endgroup::"
+}
+open_motive() { # open_motive <key> <cold 1|0>
+  local key=$1 cold=$2 s=$(date +%s) took
+  [ "$cold" = 1 ] && { adb shell am force-stop chesstier.app; adb logcat -c; }
+  adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE \
+    -n chesstier.app/app.chesstier.MainActivity -d "chesstier-debug://open/academy/$key" --ez skipWelcome true >/dev/null
+  [ "$cold" = 1 ] && main_thread_dump "$key, 3 s after launch" # best effort, never fails the step
+  wait_text "Puzzle 1 de" "$MOTIVE_OPEN_S" || { echo "motive $key: first position not shown in ${MOTIVE_OPEN_S} s"; main_thread_dump "$key, stuck"; return 1; }
+  took=$(( $(date +%s) - s )); echo "motive $key opened in ${took} s (cold=$cold)"
+  if adb logcat -d | grep -E "ANR in .*chesstier|Application Not Responding" >/dev/null; then
+    echo "ANR logged while opening $key"; adb logcat -d | grep -A25 "ANR in" | head -60; return 1
+  fi
+}
+body_tactics_motives() {
+  local key first=1
+  for key in $(motive_keys); do
+    step "motive-$key" 1 open_motive "$key" $first; first=0
+  done
+}
 
 # A loaded runner makes SystemUI/system_server miss the ANR deadline and a dialog covers the app (open-app/home in
 # runs 44670033561 and 44675691928); the per-dump "Wait" tap loses to the reopening dialog, so hide them.
@@ -316,6 +348,7 @@ scenario open-app 1 launcher body_open_app
 scenario lessons 1 lessons/1 body_lessons
 scenario free-play 1 free-play body_free_play
 scenario academy 1 academy/fork body_academy
+scenario tactics-motives 1 home body_tactics_motives
 
 touch "$OUT/.stop"; adb shell pkill -2 screenrecord 2>/dev/null; sleep 3
 kill "$LOG" 2>/dev/null; wait "$REC" 2>/dev/null
