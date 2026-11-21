@@ -7,7 +7,7 @@ import qa_report
 import qa_store
 
 TSV = ("menus\t1\tmenus-start\tOK\t\tInício|Aulas\n"
-       "menus\t2\ttab-aulas\tFALHOU\tAulas\tInício\n"
+       "menus\t2\ttab-licoes\tFALHOU\tLições\tInício\n"
        "free\t3\tfree-start\tPULADO\t\t\n")
 
 
@@ -21,9 +21,9 @@ class ReportTest(unittest.TestCase):
         self.assertEqual(list(s), ["menus", "free"])
         txt = qa_report.resumo(s)
         self.assertIn("1 passo(s) falharam", txt)
-        self.assertIn("✗ menus / tab-aulas", txt)
+        self.assertIn("✗ menus / tab-licoes", txt)
         self.assertIn("✓ 1 menus-start | lido: Início|Aulas", txt)
-        self.assertIn("✗ 2 tab-aulas | esperado: Aulas | lido: Início", txt)
+        self.assertIn("✗ 2 tab-licoes | esperado: Lições | lido: Início", txt)
 
     def test_resumo_all_ok(self):
         self.assertIn("TUDO OK", qa_report.resumo(qa_report.parse_steps("a\t1\tx\tOK\t\t\n")))

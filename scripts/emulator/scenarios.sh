@@ -369,7 +369,7 @@ open_academy_tab() {
 # Menus (#507): every step checks a text that only that screen has. Labels come from strings.xml.
 body_menus() {
   step home 1 wait_text "Início" 30
-  step tab-aulas 1 tap_expect "Aulas" "AULAS · 12 ANDARES"
+  step tab-lessons 1 tap_expect "Lições" "LIÇÕES · 12 ANDARES"
   step tab-jogo-livre 1 tap_expect "Jogo livre" "Começar a partida"
   step tab-academia 1 open_academy_tab
   step tab-colecionaveis 1 tap_expect "Colecionáveis" "SUAS CONQUISTAS"
