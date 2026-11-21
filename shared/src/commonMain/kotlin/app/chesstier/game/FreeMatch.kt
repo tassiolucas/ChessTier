@@ -10,6 +10,7 @@ import app.chesstier.engine.maiaBinFor
 import app.chesstier.engine.opponentFor
 import app.chesstier.journey.CommonBoardSet
 import app.chesstier.openings.book.BookPlan
+import kotlin.math.roundToInt
 
 /** Colour the player asks for in a free match; [RANDOM] is resolved when the match is marked. */
 enum class FreeMatchColor { WHITE, BLACK, RANDOM }
@@ -52,10 +53,13 @@ fun freeOpponentSpec(kind: EngineKind, elo: Int): OpponentSpec = when (kind) {
 
 /** Elo shown when the picker opens. */
 const val FREE_ELO_DEFAULT = 1500
-const val FREE_ELO_STEP = 100
 
-/** Elo after pressing "+"/"-" [steps] times, kept inside what [kind] can play. */
-fun stepFreeElo(kind: EngineKind, elo: Int, steps: Int): Int = (elo + steps * FREE_ELO_STEP).coerceIn(freeEloRange(kind))
+/** The Elo slider moves in steps of this size; the ends of [freeEloRange] are always reachable (#544). */
+const val FREE_ELO_STEP = 50
+
+/** Elo the slider lands on for a raw [value]: the nearest multiple of [FREE_ELO_STEP], kept inside what [kind] can play. */
+fun snapFreeElo(kind: EngineKind, value: Float): Int =
+    ((value / FREE_ELO_STEP).roundToInt() * FREE_ELO_STEP).coerceIn(freeEloRange(kind))
 
 /** Elo shortcuts of the picker; the value is clamped to what the engine can play. */
 enum class FreeEloPreset(val elo: Int) { BEGINNER(600), TRAINING(1200), CHALLENGE(1800) }
@@ -69,10 +73,6 @@ enum class FreeClockCategory(val rhythms: List<TimeControl>) {
 }
 
 private fun rhythm(minutes: Int, incrementSeconds: Int) = TimeControl(minutes * 60_000L, incrementSeconds * 1_000L)
-
-/** Elo typed in the text field: null when it is not a whole number inside what [kind] can play. */
-fun parseFreeElo(kind: EngineKind, text: String): Int? =
-    text.trim().takeIf { it.isNotEmpty() && it.all(Char::isDigit) }?.toIntOrNull()?.takeIf { it in freeEloRange(kind) }
 
 /** Elo a shortcut selects for [kind]. */
 fun presetFreeElo(kind: EngineKind, preset: FreeEloPreset): Int = preset.elo.coerceIn(freeEloRange(kind))

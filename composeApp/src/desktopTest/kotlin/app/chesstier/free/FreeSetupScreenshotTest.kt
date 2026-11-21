@@ -14,16 +14,16 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/** Board 5f, day and night: editable Elo with shortcuts and the Blitz category with its rhythms (#308). */
+/** Board 5f, day and night: the Elo slider (#544) with the level shortcuts and the Blitz category with its rhythms (#308). */
 class FreeSetupScreenshotTest {
-    private fun shoot(night: Boolean, name: String) {
+    private fun shoot(night: Boolean, name: String, widthDp: Int = 412, heightDp: Int = 800, fontScale: Float = 1f) {
         val density = 2.5f
-        val scene = ImageComposeScene((412 * density).toInt(), (800 * density).toInt(), Density(density)) {
+        val scene = ImageComposeScene((widthDp * density).toInt(), (heightDp * density).toInt(), Density(density, fontScale)) {
             ChessTierTheme(night) {
                 PaperBackground {
                     FreeSetupContent(
-                        EngineKind.STOCKFISH, "1500", true, FreeMatchColor.RANDOM, FreeClockCategory.BLITZ, FreeClockCategory.BLITZ.rhythms[1],
-                        CommonBoardSet.CLASSICO, {}, {}, {}, {}, {}, {}, {}, {}, {},
+                        EngineKind.STOCKFISH, 1500, FreeMatchColor.RANDOM, FreeClockCategory.BLITZ, FreeClockCategory.BLITZ.rhythms[1],
+                        CommonBoardSet.CLASSICO, {}, {}, {}, {}, {}, {}, {}, {},
                     )
                 }
             }
@@ -39,4 +39,12 @@ class FreeSetupScreenshotTest {
     @Test fun day() = shoot(false, "free-setup-5f-day.png")
 
     @Test fun night() = shoot(true, "free-setup-5f-night.png")
+
+    @Test fun smallPhoneDay() = shoot(false, "free-setup-544-360-day.png", 360, 640)
+
+    @Test fun smallPhoneNight() = shoot(true, "free-setup-544-360-night.png", 360, 640)
+
+    @Test fun largeFontDay() = shoot(false, "free-setup-544-font13-day.png", 360, 640, 1.3f)
+
+    @Test fun largeFontNight() = shoot(true, "free-setup-544-font13-night.png", 360, 640, 1.3f)
 }
