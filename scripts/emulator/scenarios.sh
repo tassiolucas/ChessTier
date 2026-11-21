@@ -279,7 +279,18 @@ bird_pile() {
   # 1 (with help, it comes back after two others), 2, 3, 1 again, 4, 5
   for c in 0:help 1: 2: 0: 3: 4:; do bird_card "${plan[${c%%:*}]}" "${c##*:}" || return 1; done
 }
-app_alive() { sleep 3; adb shell pidof chesstier.app >/dev/null || { echo "app process is gone"; return 1; }; ! grep -q "FATAL EXCEPTION" <(adb logcat -d -v brief -b crash 2>/dev/null); }
+# Artifact storage can be unavailable: the diagnosis goes to the step log. The crash buffer is cleared at the start of
+# every scenario, so a FATAL found here belongs to this scenario.
+app_alive() {
+  local pid crash; sleep 3
+  pid=$(adb shell pidof chesstier.app | tr -d '\r'); echo "pidof chesstier.app: '${pid}'"
+  crash=$(adb logcat -b crash -d -v brief 2>/dev/null | tail -40)
+  if [ -z "$pid" ] || grep -q "FATAL EXCEPTION" <<<"$crash"; then
+    echo "app_alive failed: $([ -z "$pid" ] && echo 'process is gone' || echo 'process alive')"
+    echo "::group::crash buffer (last 40 lines)"; printf '%s\n' "$crash"; echo "::endgroup::"
+    return 1
+  fi
+}
 
 # Screenrecord is capped at 180 s per file: record in segments until stopped.
 ( i=0; while [ ! -e "$OUT/.stop" ]; do
@@ -316,6 +327,7 @@ scenario() {
   echo "::group::scenario $name"
   SCEN_OK=1
   adb shell am force-stop chesstier.app; adb shell pm clear chesstier.app >/dev/null
+  adb logcat -b crash -c # an old FATAL (earlier scenario) must not count in app_alive
   adb shell input keyevent KEYCODE_HOME; sleep 1
   if [ "$start" = launcher ]; then
     step "$name-start" 1 launch_app
