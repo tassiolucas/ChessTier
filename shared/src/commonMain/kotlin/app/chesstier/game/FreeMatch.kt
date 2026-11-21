@@ -9,6 +9,8 @@ import app.chesstier.engine.STOCKFISH_ELO_MIN
 import app.chesstier.engine.maiaBinFor
 import app.chesstier.engine.opponentFor
 import app.chesstier.journey.CommonBoardSet
+import app.chesstier.openings.book.BookPlan
+import kotlin.math.roundToInt
 
 /** Colour the player asks for in a free match; [RANDOM] is resolved when the match is marked. */
 enum class FreeMatchColor { WHITE, BLACK, RANDOM }
@@ -22,6 +24,8 @@ data class FreeMatchSetup(
     val clock: TimeControl? = null,
     /** FEN to start from ("Jogar a partir daqui", #303); null = the usual starting position. */
     val startFen: String? = null,
+    /** Opening book the bot answers from while it has a move (#522); null = the engine plays from move one. */
+    val book: BookPlan? = null,
 )
 
 /** Elo range [kind] can be offered at in the free match picker. */
@@ -49,10 +53,13 @@ fun freeOpponentSpec(kind: EngineKind, elo: Int): OpponentSpec = when (kind) {
 
 /** Elo shown when the picker opens. */
 const val FREE_ELO_DEFAULT = 1500
-const val FREE_ELO_STEP = 100
 
-/** Elo after pressing "+"/"-" [steps] times, kept inside what [kind] can play. */
-fun stepFreeElo(kind: EngineKind, elo: Int, steps: Int): Int = (elo + steps * FREE_ELO_STEP).coerceIn(freeEloRange(kind))
+/** The Elo slider moves in steps of this size; the ends of [freeEloRange] are always reachable (#544). */
+const val FREE_ELO_STEP = 50
+
+/** Elo the slider lands on for a raw [value]: the nearest multiple of [FREE_ELO_STEP], kept inside what [kind] can play. */
+fun snapFreeElo(kind: EngineKind, value: Float): Int =
+    ((value / FREE_ELO_STEP).roundToInt() * FREE_ELO_STEP).coerceIn(freeEloRange(kind))
 
 /** Elo shortcuts of the picker; the value is clamped to what the engine can play. */
 enum class FreeEloPreset(val elo: Int) { BEGINNER(600), TRAINING(1200), CHALLENGE(1800) }
@@ -67,10 +74,6 @@ enum class FreeClockCategory(val rhythms: List<TimeControl>) {
 
 private fun rhythm(minutes: Int, incrementSeconds: Int) = TimeControl(minutes * 60_000L, incrementSeconds * 1_000L)
 
-/** Elo typed in the text field: null when it is not a whole number inside what [kind] can play. */
-fun parseFreeElo(kind: EngineKind, text: String): Int? =
-    text.trim().takeIf { it.isNotEmpty() && it.all(Char::isDigit) }?.toIntOrNull()?.takeIf { it in freeEloRange(kind) }
-
 /** Elo a shortcut selects for [kind]. */
 fun presetFreeElo(kind: EngineKind, preset: FreeEloPreset): Int = preset.elo.coerceIn(freeEloRange(kind))
 
@@ -80,13 +83,39 @@ enum class FreeLevel(val offset: Int) { EASIER(-100), SAME(0), HARDER(100) }
 /** Elo the free-match picker offers for [level]: the player's Elo plus the offset, kept inside what [kind] can play. */
 fun levelFreeElo(kind: EngineKind, playerElo: Int, level: FreeLevel): Int = (playerElo + level.offset).coerceIn(freeEloRange(kind))
 
-/** What the "Jogo livre" tab does when opened (#356). */
+/** What the "Jogo livre" tab shows (#356, #494): the match itself, or the setup of a new one. No intermediate screen. */
 enum class FreePlayEntry {
-    Setup, Resume;
+    Setup, Match;
 
     companion object {
-        fun of(gameActive: Boolean): FreePlayEntry = if (gameActive) Resume else Setup
+        /** The match shows while a game runs or the tab holds one (just started, or finished and still on display). */
+        fun of(gameActive: Boolean, matchOpen: Boolean): FreePlayEntry = if (gameActive || matchOpen) Match else Setup
     }
+}
+
+/** What the free-play tab does to the game clock when it appears or disappears (#494). */
+enum class FreePlayClock {
+    Pause, Resume, Keep;
+
+    companion object {
+        /** Leaving the tab pauses a running game; coming back resumes it straight away (the choice recorded in #494). */
+        fun on(wasShown: Boolean, shown: Boolean, gameActive: Boolean): FreePlayClock = when {
+            !gameActive || wasShown == shown -> Keep
+            shown -> Resume
+            else -> Pause
+        }
+    }
+}
+
+/** Whether the tab holds a match on display; [leave] drops a finished one so the next visit opens the setup. */
+data class FreePlayTab(val matchOpen: Boolean = false) {
+    fun start(): FreePlayTab = copy(matchOpen = true)
+
+    /** A game in progress stays; a finished or never-started one is released. */
+    fun leave(gameActive: Boolean): FreePlayTab = if (gameActive) this else copy(matchOpen = false)
+
+    /** A saved unfinished game opens the tab on the match (cold start). */
+    fun withSavedGame(saved: Boolean): FreePlayTab = if (saved) copy(matchOpen = true) else this
 }
 
 /** Colours offered in the free-match setup: the player picks one, no draw (#356). */

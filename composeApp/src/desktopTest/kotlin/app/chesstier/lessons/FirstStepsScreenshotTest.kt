@@ -26,7 +26,8 @@ class FirstStepsScreenshotTest {
         return linkedMapOf(
             "1-abertura" to FirstStepsFlow(),
             "2a-tabuleiro" to FirstStepsFlow(stage = FirstStepsStage.BOARD),
-            "2b-posicao-inicial" to FirstStepsFlow(stage = FirstStepsStage.START_POSITION, placed = 2),
+            "2a2-posicao-inicial-peoes" to FirstStepsFlow(stage = FirstStepsStage.START_POSITION),
+            "2b-posicao-inicial" to FirstStepsFlow(stage = FirstStepsStage.START_POSITION, placed = 2, groupPlaced = mapOf("b1" to 'N', "g8" to 'n')),
             "3-torre" to FirstStepsFlow(stage = FirstStepsStage.PIECE, run = rook),
             "4-desafio-torre" to FirstStepsFlow(stage = FirstStepsStage.CHALLENGE, run = challenge),
             "5-valores" to FirstStepsFlow(stage = FirstStepsStage.VALUES, compared = listOf(
@@ -62,6 +63,30 @@ class FirstStepsScreenshotTest {
             val night = shoot("$name.noite$tag", flow, night = true, font = font)
             assertTrue(day.isNotEmpty(), name)
             assertFalse(day.contentEquals(night), "$name: day and night must differ")
+        }
+    }
+
+    /** The lesson list with the "Primeiros passos" card (open, then done with the "Já sei jogar" notice) in day/night. */
+    @Test
+    fun theListShowsThePrimeirosPassosCardOutsideTheFifteen() {
+        for ((name, progress, notice) in listOf(
+            Triple("lista-nova", LessonProgress(), null),
+            Triple("lista-pulou", LessonProgress(firstSteps = true), "Acertou as 3! A primeira aula está liberada."),
+        )) for (night in listOf(false, true)) {
+            val density = 1.5f
+            // 360 dp wide and tall enough for the whole list: the card sits at the foot, under lesson 1
+            val scene = ImageComposeScene((360 * density).toInt(), (2700 * density).toInt(), Density(density, 1f)) {
+                ChessTierTheme(night = night) {
+                    PaperBackground {
+                        app.chesstier.ui.lessons.LessonsContent(TutorLessons.SARAH, progress, {}, {}, onOpenFirstSteps = {}, notice = notice)
+                    }
+                }
+            }
+            scene.render(0)
+            val image = scene.render(16_000_000)
+            File(out, "$name.${if (night) "noite" else "dia"}.png").writeBytes((image.encodeToData(EncodedImageFormat.PNG) ?: error("empty PNG")).bytes)
+            image.close()
+            scene.close()
         }
     }
 

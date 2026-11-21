@@ -708,7 +708,9 @@ class TrainingFacade(
         if (_gameActive.value) return false
         val floor = app.chesstier.journey.Roster.all.firstOrNull { it.id == trail.tutorId }?.floor ?: return false
         val pack = lessonPacks(floor) ?: return false
-        val position = stopPicker.next("${trail.tutorId}-${stop.number}", pack, kind.theme.lichess, kind.positions) ?: return false
+        val earlier = trail.lessons.filter { it.number < stop.number }.mapNotNull { (it.kind as? app.chesstier.lessons.LessonFormat.Puzzles)?.let { k -> k.theme.lichess to k.positions } }
+        val reserved = app.chesstier.puzzle.LessonStopPicker.reservedBy(pack, earlier)
+        val position = stopPicker.next("${trail.tutorId}-${stop.number}", pack, kind.theme.lichess, kind.positions, reserved) ?: return false
         val puzzle = position.toPuzzle()
         val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
         puzzleSession = session
@@ -1006,6 +1008,9 @@ class TrainingFacade(
 
     /** Lances da partida atual em UCI, atualizados a cada evento do jogo antes de pedir análise. */
     private val movesUci = MutableStateFlow<List<String>>(emptyList())
+
+    /** Moves of the game in progress, in UCI. */
+    val playedUci: StateFlow<List<String>> get() = movesUci
     private val analysisTrigger = Channel<Unit>(Channel.CONFLATED)
     private val analysisRequested = MutableStateFlow(0)
     private val analysisCompleted = MutableStateFlow(0)
@@ -1196,6 +1201,20 @@ class TrainingFacade(
         _resident.value = null
     }
 
+    /** True when an unfinished game is saved, so the free-play tab can open on it (#494). */
+    fun hasResumableGame(): Boolean = _gameActive.value || sessions.load()?.finished == false
+
+    /** The game screen went away without ending the game (tab change, back): freezes the clock (#494). */
+    suspend fun pauseGame() {
+        loop?.takeIf { it.phase != GamePhase.GAME_OVER }?.pauseClock()
+    }
+
+    /** The game screen is back: the clock runs again, unless a teaching choice holds it (#494). */
+    suspend fun resumeGame() {
+        if (_teaching.value != null) return
+        loop?.takeIf { it.phase != GamePhase.GAME_OVER }?.resumeClock()
+    }
+
     /** The player left the match screen: without a game in progress, a pending challenge or proof mark is dropped. */
     fun leaveMatch() {
         if (!_gameActive.value) beginChallenge(null)
@@ -1241,6 +1260,14 @@ class TrainingFacade(
     }
 
     private var freeMatch: app.chesstier.game.FreeMatchSetup? = null
+
+    /** The marked game is an Academy opening game played against the book (#522): Academy header, no tutor greeting. */
+    val inOpeningBookMatch: Boolean get() = freeMatch?.book != null
+
+    /** The opening strip of the book match after the moves played ([movesUci] from the start); empty outside one. */
+    fun bookTrail(movesUci: List<String>): app.chesstier.openings.book.BookTrail =
+        freeMatch?.book?.let { app.chesstier.openings.book.BookTrail.of(it.tree, it.studiedLine, movesUci) }
+            ?: app.chesstier.openings.book.BookTrail.EMPTY
     private var freeColor: PlayerColor? = null
 
     /** Marks the next game as the match against the resident of [stop] on [trail]. */
@@ -1784,6 +1811,7 @@ class TrainingFacade(
 
     /** #438: at the start of a game, the introduction (first game with this tutor) or a drawn line, never the previous one. */
     private suspend fun openGame() {
+        if (inOpeningBookMatch) return // #522: the Academy opening game has no tutor greeting
         val tutorId = _profile.value.coachId
         when {
             !progress.tutorGreeted(tutorId) -> introduceCoach(tutorId)
@@ -1947,7 +1975,8 @@ class TrainingFacade(
         _moves.value = emptyList()
         _gameActive.value = true
         loop = GameLoop(
-            activeBoard, engine, userColor, opponentName = opponentName, startFen = trailFen,
+            activeBoard, freeMatch?.book?.let { app.chesstier.openings.book.BookEngine(engine, it.tree, it.studiedLine) } ?: engine,
+            userColor, opponentName = opponentName, startFen = trailFen,
             timeControl = if (freeMatch != null) freeMatch?.clock
                 else ClockPolicy.timeControlFor(currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.floor }),
             replyPauseMs = { engineMs ->

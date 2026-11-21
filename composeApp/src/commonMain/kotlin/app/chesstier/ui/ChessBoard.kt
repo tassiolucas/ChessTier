@@ -39,6 +39,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.StrokeCap
@@ -135,8 +136,9 @@ fun ChessBoardView(
     val palette = remember(theme.light, theme.dark, night) {
         BoardPalette.build(SquareColors(theme.light.toArgb().toLong() and 0xFFFFFFFFL, theme.dark.toArgb().toLong() and 0xFFFFFFFFL), night)
     }
-    val markInk = ChessTier.colors.ink
-    val markBadge = ChessTier.colors.bubble
+    // Lesson marks sit on the board squares, not on the page: ink and badge follow the board, so they read at night too (#527).
+    val markInk = BoardFeedback.coordinateInk(theme.light)
+    val markBadge = if (markInk.luminance() < 0.5f) theme.light else theme.dark
     val textMeasurer = rememberTextMeasurer()
     val scope = rememberCoroutineScope()
 

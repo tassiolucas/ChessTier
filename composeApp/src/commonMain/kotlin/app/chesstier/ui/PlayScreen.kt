@@ -47,6 +47,8 @@ import app.chesstier.match.MatchPose
 import app.chesstier.match.MatchUiState
 import app.chesstier.match.placementAtPly
 import app.chesstier.resources.Res
+import app.chesstier.resources.match_plate_academy
+import app.chesstier.ui.match.OpeningStrip
 import app.chesstier.resources.match_review_moment
 import app.chesstier.resources.match_review_previous
 import app.chesstier.resources.match_review_next
@@ -253,6 +255,8 @@ fun PlayScreen(
     val color = userColor ?: PlayerColor.WHITE
     val rv = review
     val shownName = floorOneSpeaker?.takeIf { opponent.id == app.chesstier.lessons.FloorOneGuide.SARAH.id }?.name ?: opponent.name
+    val playedUci by facade.playedUci.collectAsState()
+    val bookTrail = remember(playedUci, facade.inOpeningBookMatch) { facade.bookTrail(playedUci) }
     val state = MatchUiState.of(opponent.floor, shownName, color, gameActive, fen, whiteMs, blackMs, moves, reviewing = rv != null)
     val history = remember(moves, cursor.viewed) {
         cursor.viewed?.let { ply -> placementAtPly(moves, ply) }
@@ -282,7 +286,9 @@ fun PlayScreen(
         onTermClick = { glossaryTerm = it },
         onBubbleTap = { historyOpen = true },
         onNotationTap = { token -> notationFocus = NotationTarget.resolve(token, fen) },
+        plate = if (facade.inOpeningBookMatch) stringResource(Res.string.match_plate_academy) else null,
         aboveBoard = {
+            if (facade.inOpeningBookMatch) OpeningStrip(bookTrail)
             resident?.let { ResidentBadge(it, playerScore = gameOver?.let { o -> app.chesstier.data.playerScore(o.result, (userColor ?: app.chesstier.game.PlayerColor.WHITE).name.lowercase()) }, finished = gameOver != null) }
             if (rv != null) {
                 // Review: walks the key moments (read only).
