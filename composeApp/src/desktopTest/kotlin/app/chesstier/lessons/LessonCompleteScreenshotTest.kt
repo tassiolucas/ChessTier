@@ -35,7 +35,7 @@ class LessonCompleteScreenshotTest {
     }
 
     @Test fun complete() = shoot("conclusao") {
-        LessonCompleteScreen("Aula 2", EloChange(612, 622, false), "Próxima aula liberada: Aula 3", onContinue = {})
+        LessonCompleteScreen("Lição 2", EloChange(612, 622, false), "Lição 3 liberada", onContinue = {})
     }
 
     @Test fun listShowsTheNextOneInView() = shoot("lista-proxima") {

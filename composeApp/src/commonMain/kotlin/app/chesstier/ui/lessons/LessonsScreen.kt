@@ -1,6 +1,6 @@
 package app.chesstier.ui.lessons
 
-import app.chesstier.lessons.FloorOneGuide
+import app.chesstier.lessons.challengeCardTitle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -151,9 +151,9 @@ private fun LessonHeader(trail: TutorLessons, progress: LessonProgress, onBack: 
     }
 }
 
-/** "Dia da prova" row (components-aulas): first of the list, locked until the 15 lessons are done, then "Desafiar". */
+/** Last card of the list, titled "Desafio do(a) <Tutor(a)>" (#548): first of the list, locked until the 15 lessons are done, then "Desafiar". */
 @Composable
-fun ExamRow(tutorName: String, eloMin: Int, eloMax: Int, unlocked: Boolean, onChallenge: () -> Unit, modifier: Modifier = Modifier) {
+fun ExamRow(title: String, tutorName: String, eloMin: Int, eloMax: Int, unlocked: Boolean, onChallenge: () -> Unit, modifier: Modifier = Modifier) {
     val colors = ChessTier.colors
     val ink = if (unlocked) colors.ink else colors.support
     val surface = cardSurface(unlocked)
@@ -163,10 +163,8 @@ fun ExamRow(tutorName: String, eloMin: Int, eloMax: Int, unlocked: Boolean, onCh
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(stringResource(Res.string.lesson_boss_name), style = ChessTier.type.speech.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = ink)
-            // Floor 1's exam opponent stays unnamed until exam day: before it, Tutor Tássio is the only one on the floor (#528).
-            val desc = if (!unlocked && tutorName == FloorOneGuide.SARAH.name) stringResource(Res.string.lesson_exam_desc_unnamed) else stringResource(Res.string.lesson_exam_desc, tutorName)
-            Text(desc, style = ChessTier.type.speech.copy(fontSize = 12.sp), color = colors.support)
+            Text(title, style = ChessTier.type.speech.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = ink)
+            Text(stringResource(Res.string.lesson_exam_desc, tutorName), style = ChessTier.type.speech.copy(fontSize = 12.sp), color = colors.support)
         }
         Column(horizontalAlignment = Alignment.End) {
             if (unlocked) ChessButton(stringResource(Res.string.lesson_boss_challenge, tutorName), ButtonKind.Primary, onChallenge)
@@ -210,12 +208,12 @@ fun LessonsContent(
         Column(Modifier.padding(start = 16.dp, end = 21.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val tutor = Roster.byId(trail.tutorId)
             if (notice != null) Text(notice, Modifier.fillMaxWidth().then(cardSurface(unlocked = true)).padding(12.dp), style = ChessTier.type.speech.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), color = colors.ink)
-            ExamRow(trail.tutorName, tutor?.eloMin ?: 0, tutor?.eloMax ?: 0, progress.examUnlocked(trail), onOpenBoss)
+            ExamRow(tutor?.let(::challengeCardTitle) ?: "Desafio ${trail.tutorName}", trail.tutorName, tutor?.eloMin ?: 0, tutor?.eloMax ?: 0, progress.examUnlocked(trail), onOpenBoss)
             trail.lessons.reversed().forEach { stop ->
                 val state = progress.stateOf(trail, stop.number).toRow()
                 LessonRow(
                     number = stop.number,
-                    title = stringResource(Res.string.lesson_title, stop.number),
+                    title = stop.name,
                     subtitle = stopSubtitle(stop),
                     level = stop.level,
                     state = state,
@@ -223,7 +221,7 @@ fun LessonsContent(
                     playLabel = play,
                     onClick = { onOpenStop(stop) },
                     kindLabel = lessonKindLabel(stop, state == LessonRowState.Done),
-                    highlightLabel = if (stop.number == next) stringResource(Res.string.lesson_next_badge, stop.number) else null,
+                    highlightLabel = if (stop.number == next) stringResource(Res.string.lesson_next_badge) else null,
                     modifier = if (stop.number == next) Modifier.onGloballyPositioned { nextTop = it.positionInRoot().y } else Modifier,
                 )
             }
@@ -238,7 +236,7 @@ fun LessonsContent(
                     modifier = Modifier.testTag(FIRST_STEPS_CARD_TAG),
                 )
             }
-            Text(if (trail.tutorId == FloorOneGuide.SARAH.id) stringResource(Res.string.lesson_note_tutor_tassio) else stringResource(Res.string.lesson_note, trail.tutorName), Modifier.padding(top = 8.dp), style = ChessTier.type.speech.copy(fontSize = 13.sp), color = colors.ink)
+            Text(stringResource(Res.string.lesson_note, trail.tutorName), Modifier.padding(top = 8.dp), style = ChessTier.type.speech.copy(fontSize = 13.sp), color = colors.ink)
             Text(stringResource(Res.string.lesson_legend), Modifier.padding(bottom = 24.dp), style = ChessTier.type.speech.copy(fontSize = 12.sp), color = colors.support)
         }
     }

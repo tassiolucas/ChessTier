@@ -39,16 +39,11 @@ import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.kit.DsButton
-import app.chesstier.ui.readLessonPack
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 
 private const val THEME_SESSION_SIZE = 10
 private const val MS_PER_DAY = 86_400_000L
-
-/** Every position of every floor pack: the pool tactics sessions draw from (#289). */
-private suspend fun readTacticsPool(): List<LessonPosition> =
-    (1..12).mapNotNull { readLessonPack(it) }.flatMap { it.positions }.distinctBy { it.id }
 
 /** Formats seconds as m:ss. */
 @Composable
@@ -57,7 +52,7 @@ fun clockText(seconds: Int): String = stringResource(Res.string.academy_tactics_
 /** Plays a tactics session: [mode] is `theme:<key>`, `daily` or `cycle`. The facade store keeps rating, solved and cycles. */
 @Composable
 fun TacticsPlayScreen(facade: TrainingFacade, mode: String, onBack: () -> Unit) {
-    val pool by produceState<List<LessonPosition>?>(null) { value = readTacticsPool() }
+    val pool by produceState<List<LessonPosition>?>(null, mode) { value = TacticsPool.shared.load(mode.takeIf { it.startsWith("theme:") }?.removePrefix("theme:")) }
     val loaded = pool
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (loaded == null) {

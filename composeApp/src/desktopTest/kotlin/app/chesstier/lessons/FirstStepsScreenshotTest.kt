@@ -16,7 +16,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.jetbrains.skia.EncodedImageFormat
 
-/** Aula 1 "Primeiros passos" (#477): every screen in day/night, 360×640 at font 1.0 and 1.3. Prints go to build/screenshots/aula1. */
+/** lição 1 "Primeiros passos" (#477): every screen in day/night, 360×640 at font 1.0 and 1.3. Prints go to build/screenshots/aula1. */
 class FirstStepsScreenshotTest {
     private val out = File("build/screenshots/aula1").apply { mkdirs() }
 
@@ -71,7 +71,7 @@ class FirstStepsScreenshotTest {
     fun theListShowsThePrimeirosPassosCardOutsideTheFifteen() {
         for ((name, progress, notice) in listOf(
             Triple("lista-nova", LessonProgress(), null),
-            Triple("lista-pulou", LessonProgress(firstSteps = true), "Acertou as 3! A primeira aula está liberada."),
+            Triple("lista-pulou", LessonProgress(firstSteps = true), "Acertou as 3! A primeira lição está liberada."),
         )) for (night in listOf(false, true)) {
             val density = 1.5f
             // 360 dp wide and tall enough for the whole list: the card sits at the foot, under lesson 1

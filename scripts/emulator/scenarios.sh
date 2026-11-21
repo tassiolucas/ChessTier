@@ -94,7 +94,7 @@ skip_video() {
   local end=$(( $(date +%s) + ${1:-40} )) xy
   while [ "$(date +%s)" -lt "$end" ]; do
     dump
-    python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Começar as aulas" >/dev/null && return 0
+    python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Começar as lições" >/dev/null && return 0
     if xy=$(python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Pular"); then tap $xy; sleep 2; continue; fi
     tap 540 1200; sleep 1
   done
@@ -321,10 +321,28 @@ launch_app() {
   done
   return 1
 }
+# The crash buffer is cleared at scenario start (and before a cold motive open), which would hide a crash that
+# happened after the last app_alive of the previous scenario. Before any clear, look for a FATAL EXCEPTION of
+# chesstier.app: if there is one, the scenario that was running fails and the FATAL is printed.
+CUR_SCEN=''; CUR_REQ=0
+crash_gate() {
+  local crash; [ -n "$CUR_SCEN" ] || return 0
+  crash=$(adb logcat -b crash -d -v brief 2>/dev/null)
+  grep -A6 "FATAL EXCEPTION" <<<"$crash" | grep -q "Process: chesstier\.app" || return 0
+  echo "::group::FATAL EXCEPTION chesstier.app in scenario $CUR_SCEN"
+  grep -A25 "FATAL EXCEPTION" <<<"$crash" | head -60
+  echo "::endgroup::"
+  echo "scenario $CUR_SCEN: FALHOU (FATAL EXCEPTION de chesstier.app no buffer crash)"
+  SCEN_ROWS=${SCEN_ROWS/"| $CUR_SCEN | $([ "$CUR_REQ" = 1 ] && echo sim || echo não) | OK |"/"| $CUR_SCEN | $([ "$CUR_REQ" = 1 ] && echo sim || echo não) | FALHOU (FATAL) |"}
+  [ "$CUR_REQ" = 1 ] && FAILED=1
+  return 0
+}
 scenario() {
   local name=$1 req=$2 start=$3 body=$4 s=$(date +%s) res=OK
   [ -z "${ONLY:-}" ] || [ "$ONLY" = "$name" ] || return 0
   echo "::group::scenario $name"
+  crash_gate # FATAL of the previous scenario, before the buffer is cleared
+  CUR_SCEN=$name; CUR_REQ=$req
   SCEN_OK=1
   adb shell am force-stop chesstier.app; adb shell pm clear chesstier.app >/dev/null
   adb logcat -b crash -c # an old FATAL (earlier scenario) must not count in app_alive
@@ -350,8 +368,8 @@ body_open_app() {
 }
 body_lessons() {
   step video-skip 1 skip_video 240
-  step presentation 1 wait_tap "Começar as aulas" 60
-  # Aula 1 is "Primeiros passos" (#477): intro, then the first lesson screen.
+  step presentation 1 wait_tap "Começar as lições" 60
+  # Lição 1 is "Primeiros passos" (#477): intro, then the first lesson screen.
   step first-steps-intro 1 wait_text "Vamos do zero" 30
   step first-steps-start 1 wait_tap "Começar do zero" 20
   step first-steps-board 1 wait_text "O tabuleiro" 20
@@ -406,6 +424,42 @@ body_bird() {
   step bird-continue 1 scroll_tap "Continuar" 30 "Agora é sua"
   step bird-alive 1 app_alive
 }
+# #547: opening a tactic theme froze the app ("ChessTier não está respondendo"). Every motive of the catalog is
+# opened through the debug deep link; the first open is cold (the pool of lesson packs is read then). Needs the
+# first position on screen within MOTIVE_OPEN_S, no "ANR in" in logcat, and a main-thread dump (kill -3) taken
+# while the pool loads, so the PR shows what the main thread was doing.
+# The cold open shares the emulator's two cores with the startup loaders (puzzle bank, opening book), so it gets
+# the budget of the academy scenario; the ANR check below is what proves Main stays free. Warm opens: 30 s.
+MOTIVE_COLD_S=${MOTIVE_COLD_S:-240}; MOTIVE_OPEN_S=${MOTIVE_OPEN_S:-30}
+motive_keys() { grep -oE '[[:space:]]m\("[A-Za-z0-9]+"' "$HERE/../../shared/src/commonMain/kotlin/app/chesstier/academy/tactics/TacticsCatalog.kt" | grep -oE '"[A-Za-z0-9]+"' | tr -d '"'; }
+main_thread_dump() { # main_thread_dump <label>: thread dump of the app (needs a userdebug image: adb root)
+  local pid; pid=$(adb shell pidof chesstier.app | tr -d '\r'); [ -n "$pid" ] || return 0
+  adb root >/dev/null 2>&1; sleep 1
+  adb shell kill -3 "$pid"; sleep 2
+  echo "::group::main thread ($1)"
+  # Thread names plus the app frames of every thread (main and the background workers).
+  adb shell 'f=$(ls -t /data/anr/* 2>/dev/null | head -1); [ -n "$f" ] && grep -E "^\"|app\.chesstier|kotlinx" "$f" | cut -c1-180 | head -60' || true
+  echo "::endgroup::"
+}
+open_motive() { # open_motive <key> <cold 1|0>
+  local key=$1 cold=$2 s=$(date +%s) took
+  [ "$cold" = 1 ] && { crash_gate; adb shell am force-stop chesstier.app; adb logcat -c; }
+  adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE \
+    -n chesstier.app/app.chesstier.MainActivity -d "chesstier-debug://open/academy/$key" --ez skipWelcome true >/dev/null
+  [ "$cold" = 1 ] && main_thread_dump "$key, 3 s after launch" # best effort, never fails the step
+  local limit=$MOTIVE_OPEN_S; [ "$cold" = 1 ] && limit=$MOTIVE_COLD_S
+  wait_text "Puzzle 1 de" "$limit" || { echo "motive $key: first position not shown in ${limit} s"; main_thread_dump "$key, stuck"; return 1; }
+  took=$(( $(date +%s) - s )); echo "motive $key opened in ${took} s (cold=$cold)"
+  if adb logcat -d | grep -E "ANR in .*chesstier|Application Not Responding" >/dev/null; then
+    echo "ANR logged while opening $key"; adb logcat -d | grep -A25 "ANR in" | head -60; return 1
+  fi
+}
+body_tactics_motives() {
+  local key first=1
+  for key in $(motive_keys); do
+    step "motive-$key" 1 open_motive "$key" $first; first=0
+  done
+}
 
 # A loaded runner makes SystemUI/system_server miss the ANR deadline and a dialog covers the app (open-app/home in
 # runs 44670033561 and 44675691928); the per-dump "Wait" tap loses to the reopening dialog, so hide them.
@@ -417,7 +471,9 @@ scenario lessons 1 lessons/1 body_lessons
 scenario free-play 1 free-play body_free_play
 scenario academy 1 academy/fork body_academy
 scenario bird-training 1 launcher body_bird
+scenario tactics-motives 1 home body_tactics_motives
 
+crash_gate # the last scenario has no next one to check it
 touch "$OUT/.stop"; adb shell pkill -2 screenrecord 2>/dev/null; sleep 3
 kill "$LOG" 2>/dev/null; wait "$REC" 2>/dev/null
 for f in $(adb shell ls /sdcard/ | tr -d '\r' | grep '^seg.*mp4$'); do adb pull -q "/sdcard/$f" "$OUT/video/$f"; done

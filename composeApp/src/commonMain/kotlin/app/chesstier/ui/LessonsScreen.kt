@@ -59,7 +59,7 @@ fun LessonsScreen() {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         ScreenTitle("Biblioteca", "$total temas para construir seu xadrez")
-        Text("As aulas estão em preparação. Durante a partida, os conceitos já aparecem nas orientações do coach.",
+        Text("As lições estão em preparação. Durante a partida, os conceitos já aparecem nas orientações do coach.",
             style = MaterialTheme.typography.bodyMedium.copy(color = ChessTier.colors.support))
         for ((level, lessons) in CURRICULUM) {
             Spacer(Modifier.height(18.dp))

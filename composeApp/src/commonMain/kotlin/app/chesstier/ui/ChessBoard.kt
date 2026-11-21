@@ -118,7 +118,7 @@ fun ChessBoardView(
     onSquareTap: ((String) -> Unit)? = null,
     /** Destination square of the solving move (#478): DS success tint, outline and ✓; the pulse is skipped on "reduce motion". */
     solvedSquare: String? = null,
-    /** Lesson drawings (tints, dots, stars, value badges) of Aula 1 (#477); empty everywhere else. */
+    /** Lesson drawings (tints, dots, stars, value badges) of lição 1 (#477); empty everywhere else. */
     marks: List<BoardMark> = emptyList(),
 ) {
     val gamePlacement = remember(placement, orientation) {

@@ -220,12 +220,13 @@ dependencies {
 
 // Heap limitado: o container e o runner do CI têm pouca memória e o Skia dos prints usa memória nativa à parte.
 // Screen tests (screenshots, app tour, heavy simulator scenarios) are told apart by a stable naming convention:
-//   *ScreenshotTest, *TourTest, package app.chesstier.sim, plus the legacy classes listed below.
+//   *ScreenshotTest, *TourTest, *HeavyTest (cold loads of the big packs), package app.chesstier.sim,
+//   plus the legacy classes listed below.
 // New screen tests must follow the convention (see CLAUDE.md, "Build e testes").
 // -PscreenTests=exclude  per-PR CI: logic tests only (default is "all", so a bare run keeps everything)
 // -PscreenTests=only     regression workflow: screen tests only
 val screenTestPatterns = listOf(
-    "*ScreenshotTest", "*TourTest", "app.chesstier.sim.*",
+    "*ScreenshotTest", "*TourTest", "*HeavyTest", "app.chesstier.sim.*",
     "app.chesstier.MapScreenTest", "app.chesstier.ThemeTokensTest",
     "app.chesstier.kit.KitGalleryTest", "app.chesstier.match.CoachBubbleTest",
     "app.chesstier.intro.IntroRestoredStateTest",
