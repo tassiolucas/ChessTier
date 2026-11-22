@@ -116,11 +116,7 @@ private fun TrainingContent(
             scope.launch { eloChange = onFinished() }
         }
     }
-    val interaction = BoardInteraction(
-        canPick = { flow.canPick(it) },
-        targetsFrom = { flow.targets(it) },
-        onMove = { from, to -> act { flow.play(from, to) } },
-    )
+    val interaction = trainingInteraction(flow) { act(it) }
     val ctx = trainingContext(subject, flow, eloChange, reviewDays)
     val actions = TrainingActions(
         onBack = onBack, onStart = { act(flow::start) }, onTryAgain = { act(flow::tryAgain) }, onSeeMove = { act(flow::askForHelp) },
@@ -129,6 +125,13 @@ private fun TrainingContent(
     )
     TrainingScreen(view, ctx, interaction.takeIf { flow.acceptsMoves }, actions)
 }
+
+/** The board's hands for [flow]: the move goes with no piece, so a promotion becomes a queen inside [TrainingFlow.play] (#557). [act] runs it and redraws. */
+internal fun trainingInteraction(flow: TrainingFlow, act: (() -> Unit) -> Unit) = BoardInteraction(
+    canPick = { flow.canPick(it) },
+    targetsFrom = { flow.targets(it) },
+    onMove = { from, to -> act { flow.play(from, to) } },
+)
 
 /** The "Treinar posições" / "Treinar o final" button of a theme page; it only appears once the theme has a pack to train. */
 @Composable

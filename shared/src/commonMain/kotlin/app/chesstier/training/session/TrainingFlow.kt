@@ -106,10 +106,14 @@ class TrainingFlow(private val pack: TrainingPack, private val session: Training
 
     fun start() = session.acknowledgeIntro().also { clear(); collectSettles() }
 
-    /** The student moved [from]→[to]. Returns the engine's answer so the screen can react (haptics, sound). */
+    /**
+     * The student moved [from]→[to]. Returns the engine's answer so the screen can react (haptics, sound).
+     * A pawn reaching the last rank with no [promotion] becomes a queen, as in the other Academy screens (#557).
+     */
     fun play(from: String, to: String, promotion: Char? = null): TrainingAnswer {
         if (!acceptsMoves) return TrainingAnswer.NotNow
         val before = session.fen
+        val promotion = promotion ?: ChessGame.fromFen(before).promotionChoices(from, to).firstOrNull { it.lowercaseChar() == 'q' }
         val onCard = session.stage == TrainingStage.PILE
         val expected = session.lineMove
         return session.play(Move(from, to, promotion)).also { answer ->
