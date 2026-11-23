@@ -31,6 +31,8 @@ class BoardPalette private constructor(
     val selected: MarkColor,
     val possibleMoves: MarkColor,
     val check: MarkColor,
+    /** One opaque colour for the whole hint/move arrow, whatever square it crosses, with a thin outline only where needed (#571). */
+    val moveArrow: BoardContrast.ArrowInk,
 ) {
     /** Every token by name, for the contrast test and the grid tool. */
     val tokens: Map<String, MarkColor> = linkedMapOf(
@@ -68,6 +70,7 @@ class BoardPalette private constructor(
                 selected = token(inks.accent),
                 possibleMoves = token(if (night) VIOLET_NIGHT else VIOLET_DAY),
                 check = token(if (night) CRIMSON_NIGHT else CRIMSON_DAY),
+                moveArrow = BoardContrast.arrowInk(squares),
             )
         }
     }

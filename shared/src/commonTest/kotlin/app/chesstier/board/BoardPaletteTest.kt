@@ -113,4 +113,50 @@ class BoardPaletteTest {
         val tinteiro = CommonBoards.of(CommonBoardSet.TINTEIRO).skin.day
         assertTrue(BoardContrast.ratio(legacy, tinteiro.light) < 1.5, "amber vanishes on the Tinteiro light square")
     }
+
+    /** #571: the hint/move arrow is ONE opaque colour per board theme; each square sees 3:1 from the fill (or, where no single colour can, from its thin outline). */
+    @Test
+    fun moveArrowIsOneOpaqueColourWithThreeToOneOnBothSquaresOfEveryTheme() {
+        val failures = mutableListOf<String>()
+        for ((name, night, sq) in allBoards()) {
+            val ink = BoardPalette.build(sq, night).moveArrow
+            if (ink.fill ushr 24 != 0xFFL || (ink.outline != null && ink.outline ushr 24 != 0xFFL)) failures += "$name night=$night arrow not opaque"
+            for ((kind, square) in listOf("light" to sq.light, "dark" to sq.dark)) {
+                val seen = ink.visibleRatio(square)
+                if (seen < BoardContrast.MIN_RATIO) failures += "$name night=$night arrow on $kind ${"%.2f".format(seen)}:1"
+            }
+            if (ink.outline != null && BoardContrast.ratio(ink.fill, ink.outline) < BoardContrast.MIN_RATIO) failures += "$name night=$night outline too close to fill"
+        }
+        assertTrue(failures.isEmpty(), failures.joinToString("\n"))
+    }
+
+    /** Where a single colour can reach 3:1 on both squares, the arrow has no outline; the fill alone does it. */
+    @Test
+    fun moveArrowNeedsNoOutlineWhenOneColourReachesBothSquares() {
+        val failures = mutableListOf<String>()
+        for ((name, night, sq) in allBoards()) {
+            val ink = BoardPalette.build(sq, night).moveArrow
+            if (ink.outline == null && (BoardContrast.ratio(ink.fill, sq.light) < 3.0 || BoardContrast.ratio(ink.fill, sq.dark) < 3.0)) failures += "$name night=$night"
+        }
+        assertTrue(failures.isEmpty(), failures.joinToString())
+    }
+
+    @Test
+    fun moveArrowContrastsWithTheMajorityColourAtLeastAsMuchAsTheOldGreen() {
+        val failures = mutableListOf<String>()
+        for ((name, night, sq) in allBoards()) {
+            val major = BoardContrast.majority(sq)
+            val p = BoardPalette.build(sq, night)
+            val best = BoardContrast.ratio(p.moveArrow.fill, major)
+            val old = maxOf(BoardContrast.ratio(p.hintArrow.onLight, major), BoardContrast.ratio(p.hintArrow.onDark, major))
+            // boards that need an outline are limited by feasibility; the rest must beat the old green
+            if (p.moveArrow.outline == null && best + 1e-9 < old) failures += "$name night=$night arrow ${"%.2f".format(best)} < old green ${"%.2f".format(old)} vs majority"
+        }
+        assertTrue(failures.isEmpty(), failures.joinToString("\n"))
+    }
+
+    @Test
+    fun majorityIsTheAverageOfTheTwoSquares() {
+        assertEquals(0xFF7F7F7F, BoardContrast.majority(SquareColors(0xFFFFFFFF, 0xFF000000)))
+    }
 }

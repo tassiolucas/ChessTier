@@ -518,6 +518,13 @@ fun ChessBoardView(
                 if (p > 0f) {
                     val a = center(ar.from)
                     val b = center(ar.to)
+                    // Hint / move arrows (#571): one colour for the whole arrow, picked per board theme.
+                    val single = when (ar.style) {
+                        app.chesstier.coach.director.ArrowStyle.HINT,
+                        app.chesstier.coach.director.ArrowStyle.BEST,
+                        app.chesstier.coach.director.ArrowStyle.LINE_RIGHT -> palette.moveArrow
+                        else -> null
+                    }
                     val mark = when (ar.style) {
                         app.chesstier.coach.director.ArrowStyle.THREAT -> palette.errorArrow
                         app.chesstier.coach.director.ArrowStyle.HINT -> palette.hintArrow
@@ -528,9 +535,9 @@ fun ChessBoardView(
                         app.chesstier.coach.director.ArrowStyle.LINE_WRONG -> palette.errorArrow
                     }
                     val line = ar.style == app.chesstier.coach.director.ArrowStyle.LINE_RIGHT || ar.style == app.chesstier.coach.director.ArrowStyle.LINE_WRONG
-                    perSquareKind { light ->
-                        arrow(a, b, cell, mark.on(light).toComposeColor().copy(alpha = p), if (line) TRAINING_ARROW_WIDTH else ARROW_WIDTH, p)
-                    }
+                    val width = if (line) TRAINING_ARROW_WIDTH else ARROW_WIDTH
+                    if (single != null) arrow(a, b, cell, single.fill.toComposeColor(), width, p, single.outline?.toComposeColor()) // one opaque colour, fade-in is the growth
+                    else perSquareKind { light -> arrow(a, b, cell, mark.on(light).toComposeColor().copy(alpha = p), width, p) }
                 }
             }
 
@@ -643,6 +650,7 @@ private fun Long.toComposeColor() = Color(this.toInt())
 
 private const val ARROW_WIDTH = 0.13f
 private const val TRAINING_ARROW_WIDTH = 0.19f
+private const val ARROW_OUTLINE = 0.025f
 
 /** Knight move (1×2 cells) as the approved "L": long leg first, then the short one. */
 internal fun isKnightMove(a: Offset, b: Offset, cell: Float): Boolean {
@@ -660,7 +668,7 @@ internal fun arrowPath(a: Offset, b: Offset, cell: Float): List<Offset> =
     } else listOf(a, b)
 
 /** Draws the arrow grown to [progress] (0..1) of its length; same stroke width for straight and L arrows. */
-private fun DrawScope.arrow(a: Offset, b: Offset, cell: Float, color: Color, width: Float = ARROW_WIDTH, progress: Float = 1f) {
+private fun DrawScope.arrow(a: Offset, b: Offset, cell: Float, color: Color, width: Float = ARROW_WIDTH, progress: Float = 1f, outline: Color? = null) {
     val pts = arrowPath(a, b, cell)
     val lens = pts.zipWithNext { p, q -> hypot(q.x - p.x, q.y - p.y) }
     val drawn = lens.sum() * progress.coerceIn(0f, 1f)
@@ -686,10 +694,17 @@ private fun DrawScope.arrow(a: Offset, b: Offset, cell: Float, color: Color, wid
             if (left <= 0f) break
         }
     }
-    drawPath(shaft, color, style = Stroke(cell * width, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    val edge = cell * ARROW_OUTLINE
     val l = Offset(tip.x - cos(angle - 0.5f) * head, tip.y - sin(angle - 0.5f) * head)
     val r = Offset(tip.x - cos(angle + 0.5f) * head, tip.y - sin(angle + 0.5f) * head)
-    drawPath(Path().apply { moveTo(tip.x, tip.y); lineTo(l.x, l.y); lineTo(r.x, r.y); close() }, color)
+    val headPath = Path().apply { moveTo(tip.x, tip.y); lineTo(l.x, l.y); lineTo(r.x, r.y); close() }
+    // Outline first (shaft and head), then the single fill on top, so the outline never cuts into the fill.
+    if (outline != null) {
+        drawPath(shaft, outline, style = Stroke(cell * width + 2 * edge, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(headPath, outline, style = Stroke(2 * edge, join = StrokeJoin.Round))
+    }
+    drawPath(shaft, color, style = Stroke(cell * width, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawPath(headPath, color)
 }
 
 private fun parseGrid(placement: String): List<List<Char?>> =
