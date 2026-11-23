@@ -392,7 +392,7 @@ review_next() { # review_next <n>: tap "Próxima posição"; the next board must
 }
 body_free_review() {
   step review-seed 1 seed_review
-  step review-open 1 wait_text "Dica" 90 # the first open reads the 12 packs: slow on the runner, but never an ANR
+  step review-open 1 wait_text "Dica" 240 # cold: the 12 packs are read once, sharing the 2 cores with the startup loaders (126 s in #553)
   local i
   for i in 1 2 3 4 5; do
     step "review-play-$i" 1 review_play_one
