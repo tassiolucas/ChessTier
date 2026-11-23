@@ -232,6 +232,8 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 # Let the freshly booted system settle (launcher ANRs on first boot).
 adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
+# A slow runner leaves minutes without a tap (dumps take up to 30 s each) and the screen went black mid-scenario (#568): keep it on.
+adb shell svc power stayawake true || true; adb shell settings put system screen_off_timeout 1800000 || true
 adb shell input keyevent KEYCODE_HOME; sleep 30
 
 # Scenarios are independent: each one wipes the app data and starts at its own point, so a failure in one
