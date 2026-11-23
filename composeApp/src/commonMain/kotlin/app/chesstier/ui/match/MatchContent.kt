@@ -1,5 +1,7 @@
 package app.chesstier.ui.match
 
+import app.chesstier.ui.BoardColumn
+import app.chesstier.ui.BoardColumnScope
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -89,26 +91,25 @@ fun MatchContent(
     onBubbleTap: () -> Unit = {},
     /** Tap on a move or square written in the bubble. */
     onNotationTap: ((String) -> Unit)? = null,
-    aboveBoard: @Composable ColumnScope.() -> Unit = {},
+    aboveBoard: @Composable () -> Unit = {},
     /** Header text replacing the floor plate (the Academy opening game has no floor). */
     plate: String? = null,
-    board: @Composable () -> Unit,
+    board: @Composable BoardColumnScope.() -> Unit,
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {
     val scale = if (maxHeight < COMPACT_HEIGHT) COMPACT_SCALE else 1f
-    Column(Modifier.fillMaxSize()) {
-        if (plate != null) GameHeader(plate, onBack, onMenu) else MatchHeader(state.floor, state.opponentName, onBack, onMenu)
-        Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
+    // Portrait: header pinned over the scrolling column. Landscape (#570): the board is the square of the height, the rest beside it.
+    BoardColumn(
+        Modifier.padding(horizontal = 16.dp),
+        spacing = 10.dp,
+        top = { if (plate != null) GameHeader(plate, onBack, onMenu) else MatchHeader(state.floor, state.opponentName, onBack, onMenu) },
+    ) {
             OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap, scale)
             aboveBoard()
             board()
             PlayerRow(state, gameOver)
             if (state.showMoveBar) MoveBar(state.moves, cursor.shownPly, onNavigate)
             Spacer(Modifier.height(8.dp))
-        }
     }
     }
 }
@@ -130,7 +131,7 @@ fun GameHeader(plate: String, onBack: () -> Unit, onMenu: (() -> Unit)? = null) 
                 .clickable(role = Role.Button, onClick = onBack),
             contentAlignment = Alignment.Center,
         ) { LineIcon(LineIconKind.Back, colors.ink, size = 24.dp) }
-        Text(plate, style = ChessTier.type.plate, color = colors.ink, textAlign = TextAlign.Center)
+        Text(plate, Modifier.padding(horizontal = 52.dp, vertical = 8.dp), style = ChessTier.type.plate, color = colors.ink, textAlign = TextAlign.Center)
         if (onMenu != null) Box(
             Modifier.align(Alignment.CenterEnd).defaultMinSize(48.dp, 48.dp)
                 .semantics { contentDescription = menu }

@@ -1,5 +1,7 @@
 package app.chesstier.ui.academy.tactics
 
+import app.chesstier.ui.BoardColumn
+import app.chesstier.ui.BoardColumnScope
 import app.chesstier.ui.SolvePhase
 import app.chesstier.ui.rememberSolvePhase
 import app.chesstier.resources.solve_bubble
@@ -54,10 +56,10 @@ fun clockText(seconds: Int): String = stringResource(Res.string.academy_tactics_
 fun TacticsPlayScreen(facade: TrainingFacade, mode: String, onBack: () -> Unit) {
     val pool by produceState<List<LessonPosition>?>(null, mode) { value = TacticsPool.shared.load(mode.takeIf { it.startsWith("theme:") }?.removePrefix("theme:")) }
     val loaded = pool
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    BoardColumn(Modifier.padding(16.dp)) {
         if (loaded == null) {
             Text(stringResource(Res.string.academy_tactics_play_loading), color = ChessTier.colors.support)
-            return@Column
+            return@BoardColumn
         }
         val state = remember(mode) { facade.tacticsStore.load() }
         val positions = remember(loaded, mode) {
@@ -72,14 +74,14 @@ fun TacticsPlayScreen(facade: TrainingFacade, mode: String, onBack: () -> Unit) 
         if (positions.isEmpty()) {
             Text(stringResource(Res.string.academy_tactics_play_empty), color = ChessTier.colors.support)
             DsButton(stringResource(Res.string.academy_tactics_back), onBack, Modifier.fillMaxWidth())
-            return@Column
+            return@BoardColumn
         }
         Session(facade, mode, positions, onBack)
     }
 }
 
 @Composable
-private fun Session(facade: TrainingFacade, mode: String, positions: List<LessonPosition>, onBack: () -> Unit) {
+private fun BoardColumnScope.Session(facade: TrainingFacade, mode: String, positions: List<LessonPosition>, onBack: () -> Unit) {
     val saved = remember(mode) { facade.tacticsStore.load() }
     val isTheme = mode.startsWith("theme:")
     RecordResume(
@@ -157,7 +159,7 @@ private fun Session(facade: TrainingFacade, mode: String, positions: List<Lesson
         highlight = null,
         hintArrow = (hint as? PuzzleHint.FullMove)?.let { it.move.from to it.move.to },
         interaction = interaction,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.board(),
         solvedSquare = solvedTo.takeIf { current.isSolved },
     )
     val h = hint

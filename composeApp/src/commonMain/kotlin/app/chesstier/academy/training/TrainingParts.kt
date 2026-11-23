@@ -1,5 +1,9 @@
 package app.chesstier.academy.training
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
+import app.chesstier.ui.LocalBoardPortal
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -143,12 +147,13 @@ internal fun Divider() = Box(Modifier.fillMaxWidth().height(BORDER).background(C
 /** Header of the design: back chevron, centered caps label, no bottom bar. */
 @Composable
 internal fun TrainingHeader(label: String, onBack: () -> Unit, backLabel: String) {
-    Box(Modifier.fillMaxWidth().height(48.dp)) {
+    Box(Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
         Box(
             Modifier.size(48.dp).clickable(role = Role.Button, onClickLabel = backLabel, onClick = onBack),
             contentAlignment = Alignment.CenterStart,
         ) { LineIcon(LineIconKind.Back, ChessTier.colors.ink, size = 22.dp, modifier = Modifier.padding(start = 12.dp)) }
-        Text(label.uppercase(), Modifier.align(Alignment.Center), style = ChessTier.type.plate.copy(color = ChessTier.colors.ink, fontSize = 12.sp))
+        // Clear of the back button (48 dp each side), so a narrow panel or a big font wraps the label instead of going under it (#570).
+        Text(label.uppercase(), Modifier.align(Alignment.Center).padding(horizontal = 48.dp, vertical = 8.dp), style = ChessTier.type.plate.copy(color = ChessTier.colors.ink, fontSize = 12.sp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
@@ -184,6 +189,23 @@ private const val FEW_DOTS = 4
 internal fun TrainingBoard(
     fen: String, white: Boolean, arrows: List<TrainingArrow>, interaction: BoardInteraction?, modifier: Modifier = Modifier,
     lastMove: Pair<String, String>? = null, frame: Color = ChessTier.colors.ink,
+    /** False for the small boards that are not the screen's board (intro, cards waiting behind): they stay in place (#570). */
+    portal: Boolean = true,
+) {
+    val landscape = LocalBoardPortal.current.takeIf { portal }
+    if (landscape != null) {
+        // Landscape: the board is drawn beside the controls by the BoardColumn; here it only registers and takes no room.
+        SideEffect { landscape.content = { m -> TrainingBoardBody(fen, white, arrows, interaction, m, lastMove, frame) } }
+        DisposableEffect(landscape) { onDispose { landscape.content = null } }
+        return
+    }
+    TrainingBoardBody(fen, white, arrows, interaction, modifier, lastMove, frame)
+}
+
+@Composable
+private fun TrainingBoardBody(
+    fen: String, white: Boolean, arrows: List<TrainingArrow>, interaction: BoardInteraction?, modifier: Modifier,
+    lastMove: Pair<String, String>?, frame: Color,
 ) {
     Box(modifier.border(BORDER, frame).reportBoardBounds()) {
         ChessBoardView(

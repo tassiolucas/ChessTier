@@ -1,5 +1,6 @@
 package app.chesstier.academy.training
 
+import app.chesstier.ui.BoardColumn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import kotlin.math.ceil
@@ -98,9 +99,9 @@ private fun san(s: String) = PortugueseNotation.fromSan(s)
 
 @Composable
 private fun Screen(header: String, a: TrainingActions, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
+    BoardColumn(Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp), spacing = 14.dp) {
         TrainingHeader(header, a.onBack, stringResource(Res.string.nav_back))
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) { content() }
+        content()
     }
 }
 
@@ -512,7 +513,7 @@ private fun PileUnderlay(upcoming: List<UpcomingCard>, layers: Float, white: Boo
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Overline(stringResource(Res.string.academy_training_card_label, moveNumberOf(card.fen)))
                     // Decoration under the front card: not the board being played, so the #519 probe skips it.
-                    CompositionLocalProvider(LocalBoardProbe provides null) { TrainingBoard(card.fen, white, emptyList(), null) }
+                    CompositionLocalProvider(LocalBoardProbe provides null) { TrainingBoard(card.fen, white, emptyList(), null, portal = false) }
                 }
                 Box(Modifier.matchParentSize().background(c.ink.copy(alpha = (SCRIM * depth).coerceIn(0f, SCRIM * UPCOMING_MAX))))
             }

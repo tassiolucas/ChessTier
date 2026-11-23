@@ -129,7 +129,7 @@ private fun MoveList(moves: List<String>, currentPly: Int, onNavigate: (Int) -> 
                     .padding(horizontal = 6.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(san, style = ChessTier.type.action, color = if (current) colors.background else colors.ink)
+                Text(san, style = ChessTier.type.action, color = if (current) colors.background else colors.ink, softWrap = false)
             }
         }
     }

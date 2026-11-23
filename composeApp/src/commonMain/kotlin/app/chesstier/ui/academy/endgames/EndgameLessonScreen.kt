@@ -1,5 +1,6 @@
 package app.chesstier.ui.academy.endgames
 
+import app.chesstier.ui.BoardColumn
 import app.chesstier.academy.TutorBands
 import app.chesstier.academy.eloSpanText
 import androidx.compose.foundation.background
@@ -104,11 +105,11 @@ fun EndgameLessonScreen(lesson: EndgameLesson, env: EndgamesEnvironment, onCompl
     LaunchedEffect(session.achieved) { if (session.achieved) onCompleted() }
 
     val playerWhite = lesson.playerIsWhite
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    BoardColumn(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         Text(stringResource(lessonTitle.getValue(lesson.id)), style = ChessTier.type.characterName.copy(color = colors.ink, fontSize = 30.sp, lineHeight = 34.sp))
         val goal = if (lesson.goal == EndgameGoal.WIN) Res.string.academy_endgames_goal_win else Res.string.academy_endgames_goal_draw
         Text("${eloSpanText(TutorBands.eloSpan(lesson.level.number..lesson.level.number))} · ${stringResource(goal)}", style = ChessTier.type.plate.copy(color = colors.support))
-        Box(Modifier.fillMaxWidth()) {
+        Box(Modifier.board()) {
             ChessBoardView(
                 placement = if (cursor.isLive) session.game.placement else session.placementAt(cursor.shownPly),
                 userColor = if (playerWhite) PlayerColor.WHITE else PlayerColor.BLACK,
