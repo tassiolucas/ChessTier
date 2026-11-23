@@ -37,11 +37,20 @@ jobs:
             sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           else
             # Runner proprio sem ffmpeg: build estatica em RUNNER_TEMP, sem root.
+            # (sem xz no runner: extrai com o tarfile do Python)
             dir="$RUNNER_TEMP/ffmpeg-static"; mkdir -p "$dir"
-            curl -fsSL https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz \
-              | tar -xJ -C "$dir" --strip-components=1
+            python3 -I - "$dir" <<'PY'
+          import sys, tarfile, urllib.request
+          url = "https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz"
+          with urllib.request.urlopen(url, timeout=120) as r, tarfile.open(fileobj=r, mode="r|xz") as t:
+              for m in t:
+                  parts = m.name.split("/", 1)
+                  if m.isfile() and len(parts) == 2 and parts[1] in ("ffmpeg", "ffprobe"):
+                      m.name = parts[1]
+                      t.extract(m, sys.argv[1])
+          PY
             echo "$dir" >> "$GITHUB_PATH"
-            "$dir/ffmpeg" -version | head -1
+            "$dir/ffmpeg" -version | head -1; "$dir/ffprobe" -version | head -1
           fi
       - name: Testes Python
         run: python -I -m unittest discover -s tools/voice-gen/tests
@@ -57,7 +66,7 @@ jobs:
         run: |
           if [ -f tools/voice-gen/worker/package.json ]; then echo "present=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-node@v5
-        if: steps.worker.outputs.present == 'true' && runner.environment == 'github-hosted'
+        if: steps.worker.outputs.present == 'true'
         with:
           node-version: "20"
       - name: Testes do Worker
