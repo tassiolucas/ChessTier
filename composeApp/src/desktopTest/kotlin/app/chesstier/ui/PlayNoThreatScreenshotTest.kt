@@ -1,6 +1,8 @@
 package app.chesstier.ui
 
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import app.chesstier.TrainingFacade
 import app.chesstier.board.MockChessnutBoard
@@ -34,6 +36,14 @@ class PlayNoThreatScreenshotTest {
                 for (f in 1..30) { Thread.sleep(40); val n = scene.render(f * 40_000_000L); image.close(); image = n }
                 File(out, "play-$tag.png").writeBytes((image.encodeToData(EncodedImageFormat.PNG) ?: error("empty PNG")).bytes)
                 image.close()
+                if (scale > 1f) {
+                    // Proof that the base text is only below the fold: the page scrolls and the bottom shows whole.
+                    scene.sendPointerEvent(PointerEventType.Scroll, Offset(360f, 900f), scrollDelta = Offset(0f, 2000f))
+                    var scrolled = scene.render(40 * 40_000_000L)
+                    for (f in 1..20) { Thread.sleep(40); val n = scene.render((40 + f) * 40_000_000L); scrolled.close(); scrolled = n }
+                    File(out, "play-$tag-rolada.png").writeBytes((scrolled.encodeToData(EncodedImageFormat.PNG) ?: error("empty PNG")).bytes)
+                    scrolled.close()
+                }
             } finally { scene.close() }
         }
     }
