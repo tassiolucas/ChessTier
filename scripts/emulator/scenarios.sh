@@ -387,10 +387,10 @@ body_lesson1() {
   # Step 2 asks to drag pieces onto marked squares (no hint button): reaching it proves the lesson started.
   step lesson-step2 lesson_step2
 }
-# Academia -> ficha -> Treinar -> start of the guided phase. The later stages (4 · FLASHCARDS "pile", "Linha
-# dominada" "done") are NOT covered: they need the whole line played (guided, arrows, linear), which this
-# scenario cannot do yet (diag of run 44959151743: the screen stayed on "LANCE 1 DE 3 / Siga a seta verde", the
-# expected texts exist in strings.xml, so it is the scenario, not the app). Tracked in the issue linked in the PR.
+# Academia -> ficha -> Treinar -> the whole Bird line: three runs of the main line (guided, alone, repeat), the five
+# cards of the pile ("Carta do monte · Lance N") and the end screen ("Agora é sua!"). #556: the old "pile"/"done" steps
+# waited for "4 · FLASHCARDS" and "Linha dominada!", strings no screen uses (the app was fine, the scenario was stale),
+# and never played a move. The moves are the ones of training/openings/bird.json, pinned by BirdEmulatorLineTest.
 academy_home_ready() { wait_text "Entendi" 30 >/dev/null 2>&1; dismiss_welcome; wait_text "ESTUDE COM O PORQUÊ" 60; }
 body_academy_flow() {
   step academy-home academy_home_ready
@@ -401,6 +401,47 @@ body_academy_flow() {
   step train-open scroll_tap "Treinar a linha" 40 "POR QUE EXISTE" # button sits below the fold
   step train wait_text "NOVO TREINO" 30 # mode picker: GUIADO / SOZINHO
   step train-start tap_expect "Começar" "FASE 1 · GUIADO" 30
+  step run-guided bird_run "FASE 1 · GUIADO"
+  step run-alone bird_run "FASE 2 · SOZINHO"
+  step run-repeat bird_run "FASE 2 · SOZINHO"
+  step pile wait_text "Carta do monte" 60
+  step pile-cards bird_cards
+  step done wait_text "Agora é sua" 60
+}
+# One run of the main line: 3 moves. The counter ("Lance n de 3") only exists once the board is at rest again
+# (while the replies and the "Fase concluída" settle play, that header is hidden from the accessibility tree), so waiting
+# for it is what makes the next move safe to play.
+bird_run() { # bird_run <phase label>
+  local n sq
+  for n in 1 2 3; do
+    wait_text "LANCE $n DE 3" 60 || return 1
+    [ "$n" != 1 ] || python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "$1" >/dev/null || { echo "phase not on screen: $1"; return 1; }
+    case $n in 1) sq="f2 f4";; 2) sq="g1 f3";; 3) sq="e2 e3";; esac
+    move $sq || return 1
+  done
+}
+# The pile asks the student's moves of both lines of the pack in line order: f4, Cf3, e3, Be2, O-O (cards 1 to 5).
+# The cards waiting under the one on the table are drawn with their own "Carta do monte · Lance N" label and are in the
+# accessibility tree, so "Lance n" alone does not say card n is on top. With no mistakes the cards under it are the
+# following ones, so card n is on top when "Lance n" is there and "Lance n-1" (the one that just left) is gone.
+card_on_top() { # card_on_top <n>
+  local end=$(( $(date +%s) + 60 ))
+  EXPECT_NOW="Carta do monte · Lance $1"
+  while [ "$(date +%s)" -lt "$end" ]; do
+    dump
+    python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Carta do monte · Lance $1" >/dev/null &&
+      { [ "$1" = 1 ] || ! python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "Carta do monte · Lance $(( $1 - 1 ))" >/dev/null; } && return 0
+    sleep 1
+  done
+  echo "card $1 never on top"; return 1
+}
+bird_cards() {
+  local n sq
+  for n in 1 2 3 4 5; do
+    card_on_top $n || return 1
+    case $n in 1) sq="f2 f4";; 2) sq="g1 f3";; 3) sq="e2 e3";; 4) sq="f1 e2";; 5) sq="e1 g1";; esac
+    move $sq || return 1
+  done
 }
 back_once() { adb shell input keyevent KEYCODE_BACK; sleep 2; }
 # There is no "resume" button: the Jogo livre tab shows the saved game again. Require the board and no setup screen.
