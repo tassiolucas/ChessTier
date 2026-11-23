@@ -65,7 +65,12 @@ sealed interface TrainingView {
  * little UI state the engine does not own (the mistake on the table, a revealed move, the card back, the hint).
  * Call [view] after every action; the screen reads it again with its own tick counter.
  */
-class TrainingFlow(private val pack: TrainingPack, private val session: TrainingSession) {
+class TrainingFlow(
+    private val pack: TrainingPack,
+    private val session: TrainingSession,
+    /** Called with the position and the line's move (UCI) each time the student plays a wrong move (#569). */
+    private val onMistake: (fen: String, expectedUci: String) -> Unit = { _, _ -> },
+) {
     private var mistake: TrainingAnswer.Wrong? = null
     private var revealed = false
     private var hintShown = false
@@ -121,6 +126,7 @@ class TrainingFlow(private val pack: TrainingPack, private val session: Training
                 is TrainingAnswer.Right -> { clear(); collectSettles() }
                 is TrainingAnswer.Wrong -> {
                     mistake = answer
+                    expected?.let { onMistake(before, it.uci()) }
                     if (onCard && expected != null) cardBack = backOf(before, expected.from to expected.to)
                 }
                 else -> Unit

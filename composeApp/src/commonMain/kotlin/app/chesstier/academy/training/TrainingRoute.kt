@@ -74,7 +74,11 @@ val LocalThemeTraining = staticCompositionLocalOf<ThemeTrainingEnv?> { null }
  * No bottom bar. The decisions live in [TrainingFlow]; this only wires the screen to it and credits the Elo and the review once.
  */
 @Composable
-fun TrainingRoute(track: String, subject: TrainingSubject, reviews: ReviewBook, onBack: () -> Unit, onFinished: suspend () -> EloChange?) {
+fun TrainingRoute(
+    track: String, subject: TrainingSubject, reviews: ReviewBook, onBack: () -> Unit, onFinished: suspend () -> EloChange?,
+    /** The student played a wrong move: the position and the line's move (UCI), for the mistake log (#569). */
+    onMistake: (fen: String, expectedUci: String) -> Unit = { _, _ -> },
+) {
     var round by remember { mutableStateOf(0) }
     var pack by remember(round) { mutableStateOf<TrainingPack?>(null) }
     var missing by remember(round) { mutableStateOf(false) }
@@ -89,7 +93,7 @@ fun TrainingRoute(track: String, subject: TrainingSubject, reviews: ReviewBook, 
             Text(stringResource(Res.string.academy_training_not_found), style = ChessTier.type.speech.copy(color = ChessTier.colors.support))
         }
         loaded != null -> {
-            val flow = remember(loaded) { TrainingSession.of(loaded)?.let { TrainingFlow(loaded, it) } }
+            val flow = remember(loaded) { TrainingSession.of(loaded)?.let { TrainingFlow(loaded, it, onMistake) } }
             if (flow == null) Box(Modifier.fillMaxSize().padding(24.dp)) {
                 Text(stringResource(Res.string.academy_training_not_found), style = ChessTier.type.speech.copy(color = ChessTier.colors.support))
             } else TrainingContent(flow, subject, reviews, onBack, onFinished, onTrainAgain = { round++ })

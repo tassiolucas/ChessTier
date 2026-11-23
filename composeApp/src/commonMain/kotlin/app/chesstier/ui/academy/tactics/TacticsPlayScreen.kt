@@ -22,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.TrainingFacade
+import app.chesstier.academy.tactics.TacticsCatalog
+import app.chesstier.mistakes.MistakeOrigin
 import app.chesstier.ui.academy.RecordResume
 import app.chesstier.academy.tactics.CycleRun
 import app.chesstier.academy.tactics.DailyPuzzle
@@ -87,7 +89,14 @@ private fun Session(facade: TrainingFacade, mode: String, positions: List<Lesson
         if (isTheme) tacticsThemeText(mode.removePrefix("theme:"), "name") else stringResource(Res.string.academy_resume_tactics_cycle_title),
         stringResource(if (isTheme) Res.string.academy_resume_tactics_theme else Res.string.academy_resume_tactics_cycle),
     )
-    val run = remember(positions) { TacticsRun(positions, saved.rating) }
+    val themeNames = TacticsCatalog.themes.associate { it.key to tacticsThemeText(it.key, "name") }
+    val tacticsLabel = stringResource(Res.string.mistake_theme_tactics)
+    val sourceLabel = if (isTheme) tacticsThemeText(mode.removePrefix("theme:"), "name") else stringResource(Res.string.academy_resume_tactics_cycle_title)
+    val run = remember(positions) {
+        TacticsRun(positions, saved.rating) { fen, best, themes ->
+            facade.reportMistake(MistakeOrigin.TACTICS, fen, best, sourceLabel, themes.firstNotNullOfOrNull { themeNames[it] } ?: tacticsLabel)
+        }
+    }
     val startedAt = remember(positions) { currentTimeMillis() }
     var tick by remember { mutableStateOf(0) }
     var wrong by remember { mutableStateOf(false) }

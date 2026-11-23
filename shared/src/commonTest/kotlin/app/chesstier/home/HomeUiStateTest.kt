@@ -143,6 +143,12 @@ class HomeUiStateTest {
     }
 
     @Test
+    fun `training appears when a mistake is on record, even before any puzzle`() {
+        assertTrue(HomeUiState.from(profile, JourneyProgress(), null, mistakesPending = 1).showTraining)
+        assertFalse(HomeUiState.from(profile, JourneyProgress(), null, mistakesPending = 0).showTraining)
+    }
+
+    @Test
     fun `training appears after a puzzle is solved in the lessons`() {
         val midStop = HomeUiState.from(profile, JourneyProgress(), null, LessonProgress(completed = 0, positionsSolved = 1))
         val oneDone = HomeUiState.from(profile, JourneyProgress(), null, LessonProgress(completed = 1))
