@@ -1,6 +1,27 @@
 # Tutor comentarista: spec do épico #561
 
-Status: **rascunho para o Tássio aprovar**. Autor: arquiteto (devbox 3), 23/11/2026. Issue: #561. Depois de aprovada, vira as issues da seção 9.
+Status: **aprovada para experimento (23/11/2026)**. Autor: arquiteto (devbox 3). Issue: #561. As issues de implementação da seção 9 foram abertas (I1–I13, "Parte do #561").
+
+### Decisões do Tássio (23/11/2026)
+
+Aprovadas com as recomendações das seções 0 e 10.
+
+| # | Decisão | Resultado |
+|---|---|---|
+| D1 | Voz = catálogo de frases inteiras, sem casa/peça/nome no áudio | Aprovada |
+| D2 | Frequência alvo ~1 fala a cada 4 meios-lances; alertas e erros graves sempre falam | Aprovada |
+| D3 | Tutor joga como o adversário (1ª pessoa) | Aprovada |
+| D4 | Dica de tática antes do lance só no modo "Sempre" | Aprovada |
+| D5 | Sarah e Phael primeiro; os outros 10 tutores na etapa seguinte | Aprovada |
+| D6 | Créditos da fase 1 (Sarah), após aprovar a amostra de 10 falas | Aprovada; gasto só com OK na amostra |
+| D7 | Na revisão, o porquê só é falado se o motivo aparece na linha do motor (até 2 lances) | Aprovada |
+| Q1 | Tutor sempre como adversário, inclusive no jogo livre | (a) sim |
+| Q2 | Dica de tática antes do lance (T2) | (a) só no modo "Sempre" |
+| Q3 | Gerar a amostra de 10 falas da Sarah antes do lote | Sim |
+| Q4 | Phael: manter o banco atual e preencher lacunas | (a) |
+| Q5 | Posição perdida | (b) silêncio da simulação; ajusta com o uso |
+| Q6 | Lia só em texto nesta fase | Sim |
+| Q7 | Nome do jogador fora do áudio (#98) | Sim |
 Nada aqui foi implementado nem gerou crédito de voz. Os exemplos vêm do código atual rodando de verdade (seção 8 e Anexo C).
 
 ---
