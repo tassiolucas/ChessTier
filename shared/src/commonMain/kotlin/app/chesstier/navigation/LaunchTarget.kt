@@ -7,7 +7,7 @@ data class LaunchRequest(val stack: BackStack, val skipWelcome: Boolean)
  * Maps a scripted start point to a back stack. Pure logic; the entry point that feeds it
  * (deep link or intent extras) exists only in the debug build of the Android app.
  *
- * Targets: `home`, `lessons`, `lessons/1`, `free-play`, `academy`, `academy/<theme key>`.
+ * Targets: `home`, `lessons`, `lessons/1`, `free-play`, `academy`, `academy/<theme key>`, `review` (free training, #568).
  */
 object LaunchTarget {
     private val themeKey = Regex("[A-Za-z0-9]+")
@@ -21,6 +21,7 @@ object LaunchTarget {
                 listOf("1") -> BackStack(Destination.LessonsMap).push(Destination.IntroVideo("sarah"))
                 else -> null
             }
+            "review" -> BackStack().push(Destination.LessonReview).takeIf { parts.size == 1 }
             "free-play" -> BackStack(Destination.FreePlay).takeIf { parts.size == 1 }
             "academy" -> when (parts.size) {
                 1 -> BackStack(Destination.Academy)
