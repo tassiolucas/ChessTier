@@ -2,7 +2,7 @@
 
 Usage:
   walkmap.py validate <map> [repo-root]
-  walkmap.py list <map> [only-id]            TSV: id dev manual fluxo expect(|-joined) ref0
+  walkmap.py list <map> [only-id]            TSV: id dev manual fluxo expect(|-joined) espera(s, 0 = padrão) ref0
   walkmap.py report <map> <results.tsv> <out-dir> [repo-root]
 results.tsv: id<TAB>status<TAB>note, status in OK FALHOU CRASH ANR MANUAL.
 """
@@ -34,6 +34,8 @@ def validate(m, root="."):
         for r in t.get("ref", []):
             if not os.path.isfile(os.path.join(root, r)):
                 errors.append(f"{i}: print de referência não existe: {r}")
+        if not t.get("manual") and not [e for e in t.get("expect", []) if e.strip() not in ("", "-")]:
+            errors.append(f"{i}: tela não manual sem expect (qualquer tela passaria)")
         if not t.get("origem"):
             errors.append(f"{i}: sem issue/aprovação de origem")
     for aba in m["abas"]:
@@ -47,7 +49,7 @@ def rows(m, only=None):
         if only and t["id"] != only:
             continue
         yield [t["id"], t.get("dev") or "-", "1" if t.get("manual") else "0", "1" if t.get("fluxo") else "0",
-               "|".join(t.get("expect", [])) or "-", (t.get("ref") or ["-"])[0]]
+               "|".join(t.get("expect", [])) or "-", str(t.get("espera", 0)), (t.get("ref") or ["-"])[0]]
 
 
 def read_results(path):

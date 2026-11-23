@@ -89,7 +89,9 @@
    "aba": "Jogo livre",
    "dev": "free-play/setup",
    "passos": [],
-   "expect": [],
+   "expect": [
+    "Relógio"
+   ],
    "estados": [
     "Elo no slider",
     "fonte 1.3x"
@@ -111,7 +113,9 @@
     "Se aparecer 'Primeira partida', tocar 'Começar'",
     "Jogar e2-e4 e esperar a resposta"
    ],
-   "expect": [],
+   "expect": [
+    "Sem lances ainda"
+   ],
    "estados": [],
    "ref": [
     "docs/design/board-highlights/board-highlights-day.png"
@@ -203,7 +207,9 @@
    "aba": "Lições",
    "dev": "lessons/trail",
    "passos": [],
-   "expect": [],
+   "expect": [
+    "Lição 1,"
+   ],
    "estados": [],
    "ref": [
     "docs/design/lessons-slice2/trail-day.png"
@@ -218,7 +224,9 @@
    "aba": "Lições",
    "dev": "lessons/trail/raffi",
    "passos": [],
-   "expect": [],
+   "expect": [
+    "Lição 1,"
+   ],
    "estados": [
     "bloqueada",
     "aberta"
@@ -239,7 +247,9 @@
     "Tocar a lição 1 da trilha",
     "Resolver o primeiro lance"
    ],
-   "expect": [],
+   "expect": [
+    "Lição 1,"
+   ],
    "estados": [
     "sem dica",
     "dica 1..3",
@@ -316,7 +326,9 @@
    "aba": "Academia",
    "dev": "academy/openings",
    "passos": [],
-   "expect": [],
+   "expect": [
+    "Aberturas"
+   ],
    "estados": [],
    "ref": [
     "docs/screenshots/412/openings-6c-day.png"
@@ -331,7 +343,9 @@
    "aba": "Academia",
    "dev": "academy/tactics",
    "passos": [],
-   "expect": [],
+   "expect": [
+    "Táticas"
+   ],
    "estados": [],
    "ref": [],
    "origem": "#304",
@@ -359,12 +373,15 @@
    "aba": "Academia",
    "dev": "academy/daily",
    "passos": [],
-   "expect": [],
+   "expect": [
+    "Puzzle 1 de"
+   ],
    "estados": [],
    "ref": [],
    "origem": "#304",
    "fluxo": false,
-   "manual": false
+   "manual": false,
+   "espera": 120
   },
   {
    "id": "tactics-cycle",
@@ -372,12 +389,15 @@
    "aba": "Academia",
    "dev": "academy/cycle",
    "passos": [],
-   "expect": [],
+   "expect": [
+    "Puzzle 1 de"
+   ],
    "estados": [],
    "ref": [],
    "origem": "#304",
    "fluxo": false,
-   "manual": false
+   "manual": false,
+   "espera": 120
   },
   {
    "id": "area-middlegame",
@@ -385,7 +405,9 @@
    "aba": "Academia",
    "dev": "academy/area/middlegame",
    "passos": [],
-   "expect": [],
+   "expect": [
+    "Meio de jogo"
+   ],
    "estados": [
     "Em breve"
    ],
@@ -400,7 +422,9 @@
    "aba": "Academia",
    "dev": "academy/area/endgames",
    "passos": [],
-   "expect": [],
+   "expect": [
+    "Finais"
+   ],
    "estados": [
     "Em breve"
    ],

@@ -141,7 +141,7 @@ fun FreeSetupContent(
                 Choice(stringResource(Res.string.free_clock_none), category == null) { onCategory(null) }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FreeClockCategory.entries.forEach { option -> Choice(categoryLabel(option), option == category) { onCategory(option) } }
+                FreeClockCategory.entries.forEach { option -> Choice(categoryLabel(option), option == category, compact = true) { onCategory(option) } }
             }
             category?.let { chosen ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -162,8 +162,8 @@ private fun Section(title: org.jetbrains.compose.resources.StringResource, conte
 }
 
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.Choice(label: String, selected: Boolean, onClick: () -> Unit) {
-    DsButton(label, onClick, Modifier.weight(1f), primary = selected)
+private fun androidx.compose.foundation.layout.RowScope.Choice(label: String, selected: Boolean, compact: Boolean = false, onClick: () -> Unit) {
+    DsButton(label, onClick, Modifier.weight(1f), primary = selected, compact = compact)
 }
 
 @Composable

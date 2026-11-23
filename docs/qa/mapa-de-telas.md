@@ -64,7 +64,7 @@ Aprovação: pendente: fabrica/reports/aprovacoes.json não existe neste reposit
 
 ## Regra de manutenção
 
-Toda issue de UI aprovada acrescenta ou atualiza a entrada da tela em `mapa-de-telas.json` no mesmo PR: `id`, `aba`, `dev` (acrescente o alvo em `LaunchTarget` e em `LaunchTargetTest` se faltar), `expect` (texto que prova a tela), `ref` (print aprovado em `docs/`) e `origem` (issue/aprovação). `python3 -I -m unittest discover -s scripts/qa` e `QaScreenMapTest` reprovam id repetido, aba sem tela, print inexistente e deeplink que não resolve.
+Toda issue de UI aprovada acrescenta ou atualiza a entrada da tela em `mapa-de-telas.json` no mesmo PR: `id`, `aba`, `dev` (acrescente o alvo em `LaunchTarget` e em `LaunchTargetTest` se faltar), `expect` (texto que prova a tela; obrigatório em toda tela não manual), `espera` (opcional: segundos para o expect aparecer, em telas lentas como o Desafio do dia), `ref` (print aprovado em `docs/`) e `origem` (issue/aprovação). `python3 -I -m unittest discover -s scripts/qa` e `QaScreenMapTest` reprovam id repetido, aba sem tela, print inexistente e deeplink que não resolve.
 
 ## Rodar o walk
 

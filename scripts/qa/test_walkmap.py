@@ -34,6 +34,24 @@ class RealMapTest(unittest.TestCase):
                 self.assertIn(head, src, t["id"])
 
 
+class ExpectRequiredTest(unittest.TestCase):
+    def test_every_non_manual_screen_has_a_real_expect(self):
+        m = walkmap.load(MAP)
+        for t in m["telas"]:
+            if not t.get("manual"):
+                self.assertTrue([e for e in t["expect"] if e.strip() not in ("", "-")], t["id"])
+
+    def test_validate_rejects_empty_expect_on_non_manual(self):
+        base = {"abas": ["A"], "telas": [{"id": "x", "aba": "A", "dev": "home", "origem": "#1", "ref": []}]}
+        for ex in ([], ["-"], [" "]):
+            base["telas"][0]["expect"] = ex
+            self.assertIn("sem expect", "\n".join(walkmap.validate(base, ".")))
+        base["telas"][0]["expect"] = ["Início"]
+        self.assertEqual(walkmap.validate(base, "."), [])
+        base["telas"][0].update(expect=[], manual=True)
+        self.assertEqual(walkmap.validate(base, "."), [])
+
+
 class MarkdownInStepTest(unittest.TestCase):
     def test_md_lists_every_screen_and_the_right_counts(self):
         m = walkmap.load(MAP)
@@ -78,7 +96,8 @@ FAKE_ADB = r"""#!/usr/bin/env bash
 # Fake adb: logs every call; serves canned screens.
 echo "$*" >> "$FAKE_LOG"
 case "$1 $2" in
-  "pull -q") cp "$FAKE_UI" "$4";;
+  "pull -q") if [ -n "${FAKE_EMPTY_FIRST:-}" ] && [ ! -e "$FAKE_LOG.empty" ]; then : > "$4"; touch "$FAKE_LOG.empty"; else cp "$FAKE_UI" "$4"; fi;;
+  "shell settings") [ "$3" = get ] && { [ "$5" = hide_error_dialogs ] && echo null || echo 1.0; };;
   "exec-out screencap") printf 'PNG';;
   "logcat -b") [ -n "${FAKE_CRASH:-}" ] && echo "FATAL EXCEPTION: main";;
 esac
@@ -90,15 +109,17 @@ UI_XML = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy r
 
 
 class WalkScriptTest(unittest.TestCase):
-    def run_walk(self, *args, crash=False):
+    def run_walk(self, *args, crash=False, empty_first=False):
         d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d)
         bindir = os.path.join(d, "bin"); os.makedirs(bindir)
         adb = os.path.join(bindir, "adb"); open(adb, "w").write(FAKE_ADB); os.chmod(adb, os.stat(adb).st_mode | stat.S_IEXEC)
         ui = os.path.join(d, "ui.xml"); open(ui, "w", encoding="utf-8").write(UI_XML)
         env = dict(os.environ, PATH=bindir + os.pathsep + os.environ["PATH"], FAKE_LOG=os.path.join(d, "adb.log"),
-                   FAKE_UI=ui, WALK_SETTLE="0", WALK_EXPECT_S="2")
+                   FAKE_UI=ui, WALK_SETTLE="0", WALK_EXPECT_S="2", WALK_ESPERA_MAX="2", FLOW_S="2")
         if crash:
             env["FAKE_CRASH"] = "1"
+        if empty_first:
+            env["FAKE_EMPTY_FIRST"] = "1"
         out = os.path.join(d, "out")
         p = subprocess.run(["bash", os.path.join(HERE, "walk.sh"), "-o", out, *args], env=env, capture_output=True, text=True)
         return p, out, open(env["FAKE_LOG"]).read() if os.path.exists(env["FAKE_LOG"]) else ""
@@ -129,6 +150,33 @@ class WalkScriptTest(unittest.TestCase):
         p, out, _ = self.run_walk("--only", "home", crash=True)
         self.assertNotEqual(p.returncode, 0)
         self.assertIn("home\tCRASH", open(os.path.join(out, "results.tsv"), encoding="utf-8").read())
+
+    def test_settings_are_restored_at_the_end(self):
+        p, _, log = self.run_walk("--only", "collectibles")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        lines = log.splitlines()
+        self.assertIn("shell settings put global hide_error_dialogs 1", lines)
+        self.assertIn("shell settings put global window_animation_scale 0", lines)
+        self.assertEqual(lines[-1 - lines[::-1].index("shell settings delete global hide_error_dialogs")], "shell settings delete global hide_error_dialogs")
+        self.assertGreater(len(lines) - 1 - lines[::-1].index("shell settings put global animator_duration_scale 1.0"), lines.index("shell settings put global animator_duration_scale 0"))
+
+    def test_settings_are_restored_when_the_walk_fails(self):
+        p, _, log = self.run_walk("--only", "intro-video")
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("shell settings delete global hide_error_dialogs", log)
+
+    def test_empty_ui_dump_is_retried(self):
+        p, out, _ = self.run_walk("--only", "collectibles", empty_first=True)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertNotIn("ParseError", p.stderr + p.stdout)
+        self.assertIn("collectibles\tOK", open(os.path.join(out, "results.tsv"), encoding="utf-8").read())
+
+    def test_flows_never_pass_on_a_screen_that_did_not_change(self):
+        for tela in ("free-match", "play-lesson", "tactics-daily"):
+            p, out, log = self.run_walk("--only", tela)
+            self.assertNotEqual(p.returncode, 0, tela)
+            self.assertIn(tela + "\tFALHOU", open(os.path.join(out, "results.tsv"), encoding="utf-8").read())
+            self.assertNotIn("input tap 540", log)  # nada de coordenada fixa
 
     def test_manual_screens_are_marked_not_walked(self):
         p, out, _ = self.run_walk("--only", "collectible-detail")
