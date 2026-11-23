@@ -123,7 +123,7 @@ class MainActivity : ComponentActivity() {
             ContextCompat.checkSelfPermission(this, permission) != PackageManager.PERMISSION_GRANTED
         }
         if (missing.isEmpty()) {
-            lifecycleScope.launch { facade.connectBoard() }
+            lifecycleScope.launch { facade?.connectBoard() }
         } else {
             permissionLauncher.launch(missing.toTypedArray())
         }
