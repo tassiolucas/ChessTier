@@ -6,7 +6,6 @@ import app.chesstier.coach.CoachPhase
 import app.chesstier.coach.CoachVoice
 import app.chesstier.coach.read.MaterialClass
 import app.chesstier.coach.read.PositionRead
-import app.chesstier.coach.read.WinState
 import app.chesstier.coach.threat.ThreatAlertLimiter
 import app.chesstier.coach.threat.ThreatFinder
 import app.chesstier.insight.Concept
@@ -149,6 +148,7 @@ class CommentaryDirector(
     private var wonStreak = 0
     private val namedFamilies = mutableSetOf<String>()
     private var bookSeen = false
+    private var previousWasBook = false
     private var leftBookSaid = false
     private val castled = mutableSetOf<Side>()
     private var lastAlertedThreat: String? = null
@@ -186,6 +186,7 @@ class CommentaryDirector(
         wonStreak = 0
         namedFamilies.clear()
         bookSeen = false
+        previousWasBook = false
         leftBookSaid = false
         castled.clear()
         lastAlertedThreat = null
@@ -271,7 +272,6 @@ class CommentaryDirector(
 
     private fun arbitrate(i: MoveInsight, all: List<Candidate>): Candidate? {
         val ply = i.ply
-        val state = i.read?.state ?: WinState.BALANCED
         val sinceSpeech = ply - lastSpeakPly
         val window = rules.routineWindowPlies * effectiveFrequency.percent / 100
         val burstNow = burst.count { ply - it < rules.burstWindowPlies }
@@ -285,7 +285,7 @@ class CommentaryDirector(
                     EventClass.A -> true
                     EventClass.L -> sinceSpeech >= rules.minGapPlies
                     EventClass.B -> sinceSpeech >= minGapFor(it) && burstNow < rules.burstMax
-                    EventClass.C -> sinceSpeech >= window && (state != WinState.LOST || it.event == CommentaryEvent.F2)
+                    EventClass.C -> sinceSpeech >= window
                     EventClass.F -> ply - maxOf(lastSpeakPly, 0) >= rules.silenceBeforePhaseTipPlies
                 }
             }
@@ -310,7 +310,7 @@ class CommentaryDirector(
 
     private fun candidates(i: MoveInsight, analysed: Boolean): List<Candidate> = buildList {
         if (i.isPlayer) playerMoves++
-        if (i.has(Concept.BOOK_OPENING)) bookSeen = true
+        if (isBook(i)) bookSeen = true
         if (i.isPlayer) addAll(playerEvents(i, analysed)) else addAll(tutorEvents(i))
         addAll(commonEvents(i))
     }
@@ -457,10 +457,10 @@ class CommentaryDirector(
 
     // ---------- Alertas (A1, A2) ----------
 
-    /** A1: mate contra o jogador em 1 a 3, com defesa (a posição dele não está perdida). */
+    /** A1: mate contra o jogador em 1 a 3, com defesa (a melhor linha dele não é mate contra: a chance fica acima de ~0%). */
     private fun mateAlert(i: MoveInsight, r: PositionRead): Candidate? {
         val n = r.threat?.mateIn?.takeIf { it in 1..MotifClassifier.MAX_MATE } ?: return null
-        if (r.winPct <= LOST_WIN || !ready(CommentaryEvent.A1, i.ply, rules.mateAlertGapPlies)) return null
+        if (r.winPct <= MATED_WIN || !ready(CommentaryEvent.A1, i.ply, rules.mateAlertGapPlies)) return null
         val built = spec(Intent.ALERT_MATE, i, null, Tone.STERN, CommentaryEvent.A1.priority).copy(detail = "mate$n", event = CommentaryEvent.A1)
         return Candidate(CommentaryEvent.A1, EventClass.A, built)
     }
@@ -547,9 +547,11 @@ class CommentaryDirector(
         return Candidate(CommentaryEvent.P6, EventClass.C, built) { namedFamilies += family }
     }
 
-    /** P7: o primeiro lance do jogador depois que o livro acaba. */
+    private fun isBook(i: MoveInsight) = i.has(Concept.BOOK_OPENING) || i.quality == MoveQuality.BOOK
+
+    /** P7: o primeiro lance do jogador depois que o livro acaba (o lance anterior, do tutor, também já saiu dele). */
     private fun leftBook(i: MoveInsight): Candidate? {
-        if (!bookSeen || leftBookSaid || i.has(Concept.BOOK_OPENING) || (i.read?.phase ?: i.phase) != CoachPhase.OPENING) return null
+        if (!bookSeen || leftBookSaid || previousWasBook || isBook(i) || (i.read?.phase ?: i.phase) != CoachPhase.OPENING) return null
         val built = spec(Intent.OUT_OF_BOOK, i, null, Tone.NEUTRAL, CommentaryEvent.P7.priority).copy(event = CommentaryEvent.P7)
         return Candidate(CommentaryEvent.P7, EventClass.C, built) { leftBookSaid = true }
     }
@@ -639,6 +641,7 @@ class CommentaryDirector(
     /** Grava o que vale para os próximos lances, tenha falado ou não. */
     private fun track(i: MoveInsight) {
         previous = i
+        previousWasBook = isBook(i)
         val r = i.read ?: return
         winByPly[i.ply] = r.winPct
         materialByPly[i.ply] = r.materialPawns
@@ -678,7 +681,7 @@ class CommentaryDirector(
         val ALWAYS_SPEAK = setOf(CommentaryEvent.A1, CommentaryEvent.A2, CommentaryEvent.E1)
         const val DEFAULT_WIN = 50.0
         const val LOW_WIN = 25.0
-        const val LOST_WIN = 10.0
+        const val MATED_WIN = 0.5
         const val LOST_BEFORE = 5.0
         const val WORSENED = -3.0
         const val RECOVERED = 6.0

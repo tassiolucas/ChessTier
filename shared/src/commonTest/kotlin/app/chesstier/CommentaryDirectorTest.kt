@@ -110,8 +110,9 @@ class CommentaryDirectorTest {
     }
 
     @Test fun a1NeedsADefense() {
-        // Chance de 5%: a posição já está perdida, não há o que evitar.
-        assertNotEvent(director().onMove(mv(2, read = read(win = 5.0, threat = threat(mateIn = 1)))), A1)
+        // Chance de 0%: a melhor linha do jogador já é mate contra, não há o que evitar. Perdido mas com defesa (5%) ainda avisa.
+        assertNotEvent(director().onMove(mv(2, read = read(win = 0.0, threat = threat(mateIn = 1)))), A1)
+        assertEvent(director().onMove(mv(2, read = read(win = 5.0, threat = threat(mateIn = 1)))), A1)
     }
 
     @Test fun a1SpeaksEvenInNeverMode() {
@@ -392,10 +393,20 @@ class CommentaryDirectorTest {
         assertNull(d.onMove(mv(9, Concept.BOOK_OPENING, details = mapOf(Concept.BOOK_OPENING to "Defesa Italiana: Giuoco Piano"), read = read(phase = CoachPhase.OPENING))))
     }
 
+    @Test fun p7NeedsTwoMovesOutOfTheBookInARow() {
+        // O livro do app pode pular um lance e voltar (1...d5 fora, 2...Dxd5 dentro): um lance fora do livro ainda não é "saiu".
+        val d = director()
+        val opening = read(phase = CoachPhase.OPENING)
+        d.onMove(mv(1, quality = MoveQuality.BOOK, read = opening))
+        assertNotEvent(d.onMove(mv(2, read = opening)), P7)
+        assertNotEvent(d.onMove(mv(3, quality = MoveQuality.BOOK, read = opening)), P7)
+    }
+
     @Test fun p7LeavingTheBookSpeaksOnce() {
         val d = director()
         val opening = read(phase = CoachPhase.OPENING)
         d.onMove(mv(1, Concept.BOOK_OPENING, details = mapOf(Concept.BOOK_OPENING to "Defesa Italiana"), read = opening))
+        assertNull(d.onMove(mv(8, read = opening)))
         assertEvent(d.onMove(mv(9, read = opening)), P7, Intent.OUT_OF_BOOK, 45)
         assertNull(d.onMove(mv(13, read = opening)))
     }
@@ -531,8 +542,10 @@ class CommentaryDirectorTest {
         assertNull(director().onMove(mv(2)))
     }
 
-    @Test fun lostPositionSilencesRoutineSpeech() {
-        assertNotEvent(director().onMove(mv(1, Concept.ROOK_OPEN_FILE, read = read(win = 5.0, swing = 0.0))), P1)
+    @Test fun lostPositionStillGetsRoutineSpeechButNoPraise() {
+        // A simulação da seção 8 comenta plano, troca e fase mesmo com o jogador a 8% (partida B); só o elogio de lance neutro some.
+        assertEvent(director().onMove(mv(1, Concept.ROOK_OPEN_FILE, read = read(win = 5.0, swing = 0.0))), P1)
+        assertNotEvent(director().onMove(mv(1, Concept.FORK, read = read(win = 5.0, swing = 0.0))), T1)
     }
 
     @Test fun neverModeKeepsOnlyAlertsAndSevereErrors() {
