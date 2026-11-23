@@ -343,6 +343,63 @@ body_tactics_motives() {
   done
 }
 
+# #568: free training ("Treino livre") froze the app after "Isso! Posição resolvida." when "Próxima posição" was
+# tapped: every tap parsed the 12 lesson packs on Main. Five solved positions are seeded into the debug app's
+# preferences (seed_review.py: distinct from-squares, one player move each), then five positions are played in a row:
+# the second "Dica" names the piece's square, the seeded map gives the destination, and "Próxima posição" must show
+# the next board within REVIEW_NEXT_S without an "ANR in" in logcat. A main-thread dump (kill -3) is taken at the
+# first "Próxima posição" so the PR shows what Main was doing.
+REVIEW_NEXT_S=${REVIEW_NEXT_S:-60}
+REVIEW_MOVES=""
+seed_review() {
+  REVIEW_MOVES=$(python3 -I "$HERE/seed_review.py" "$HERE/../../composeApp/src/commonMain/composeResources/files/lessons/floor-01.tsv" 5 "$OUT/chesstier.xml") || return 1
+  echo "$REVIEW_MOVES"
+  adb shell am force-stop chesstier.app
+  adb push "$OUT/chesstier.xml" /data/local/tmp/chesstier.xml >/dev/null || return 1
+  adb shell "run-as chesstier.app sh -c 'mkdir -p shared_prefs && cp /data/local/tmp/chesstier.xml shared_prefs/chesstier.xml'" || return 1
+  adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE \
+    -n chesstier.app/app.chesstier.MainActivity -d "chesstier-debug://open/review" --ez skipWelcome true >/dev/null
+}
+review_play_one() { # play the position on screen with its seeded move; ends on "Isso! Posição resolvida."
+  local rect sq dst a b i
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    adb exec-out screencap > "$OUT/raw.bin"; rect=$(UI boardpx "$OUT/raw.bin") && break
+    rect=""; sleep 2
+  done
+  [ -n "$rect" ] || { echo "no board on screen (20 s)"; return 1; }
+  for i in 1 2 3; do
+    wait_tap "Dica" 15 || return 1
+    sq=$(UI texts "$OUT/ui.xml" | grep -oE 'casa [a-h][1-8]' | head -1 | cut -d' ' -f2); [ -n "$sq" ] && break
+  done
+  [ -n "$sq" ] || { echo "hint never named a square"; return 1; }
+  dst=$(echo "$REVIEW_MOVES" | awk -v f="$sq" '$1 == f { print $2 }')
+  [ -n "$dst" ] || { echo "square $sq is not one of the seeded positions"; return 1; }
+  a=$(UI squarepx $rect "$sq"); b=$(UI squarepx $rect "$dst")
+  echo "playing $sq-$dst (board $rect)"
+  tap $a; sleep 1; tap $b
+  wait_text "Posição resolvida" 20
+}
+review_next() { # review_next <n>: tap "Próxima posição"; the next board must come without an ANR
+  local s=$(date +%s)
+  [ "$1" = 1 ] && main_thread_dump "review, before the first Próxima posição"
+  wait_tap "Próxima posição" 30 || return 1
+  [ "$1" = 1 ] && main_thread_dump "review, 1 s after the first Próxima posição"
+  wait_text "Dica" "$REVIEW_NEXT_S" || { main_thread_dump "review, stuck after Próxima posição $1"; return 1; }
+  echo "next position $1 shown in $(( $(date +%s) - s )) s"
+  if adb logcat -d | grep -E "ANR in .*chesstier|Application Not Responding" >/dev/null; then
+    echo "ANR logged after Próxima posição $1"; adb logcat -d | grep -A25 "ANR in" | head -60; return 1
+  fi
+}
+body_free_review() {
+  step review-seed 1 seed_review
+  step review-open 1 wait_text "Dica" 90 # the first open reads the 12 packs: slow on the runner, but never an ANR
+  local i
+  for i in 1 2 3 4 5; do
+    step "review-play-$i" 1 review_play_one
+    step "review-next-$i" 1 review_next "$i"
+  done
+}
+
 # A loaded runner makes SystemUI/system_server miss the ANR deadline and a dialog covers the app (open-app/home in
 # runs 44670033561 and 44675691928); the per-dump "Wait" tap loses to the reopening dialog, so hide them.
 adb shell settings put global hide_error_dialogs 1 || true
@@ -353,6 +410,7 @@ scenario lessons 1 lessons/1 body_lessons
 scenario free-play 1 free-play body_free_play
 scenario academy 1 academy/fork body_academy
 scenario tactics-motives 1 home body_tactics_motives
+scenario free-review 1 review body_free_review
 
 touch "$OUT/.stop"; adb shell pkill -2 screenrecord 2>/dev/null; sleep 3
 kill "$LOG" 2>/dev/null; wait "$REC" 2>/dev/null

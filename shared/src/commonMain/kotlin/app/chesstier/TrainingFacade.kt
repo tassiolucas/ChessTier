@@ -147,6 +147,8 @@ class TrainingFacade(
     private val puzzleBankLoader: app.chesstier.puzzle.PuzzleBankLoader? = null,
     /** Position pack of a floor (pack plus built endgames); null = none, then lesson puzzles fall back to the bank. */
     private val lessonPacks: suspend (Int) -> app.chesstier.puzzle.LessonPack? = { null },
+    /** Where [lessonPacks] runs: parsing a pack replays every row's moves, so it never runs on the caller (Main, #568). */
+    private val packDispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Default,
     private val time: app.chesstier.platform.TimeSource = app.chesstier.platform.SystemTimeSource,
     /** Where lessons come from; tests inject their own. */
     private val lessons: (String) -> app.chesstier.lesson.Lesson? = app.chesstier.lesson.LessonLibrary::find,
@@ -690,13 +692,24 @@ class TrainingFacade(
 
     private val stopPicker = app.chesstier.puzzle.LessonStopPicker()
 
+    private val packLock = kotlinx.coroutines.sync.Mutex()
+    private val packCache = HashMap<Int, app.chesstier.puzzle.LessonPack>()
+
+    /**
+     * The pack of [floor], read on [packDispatcher] and kept: free training asks for all 12 floors on every
+     * "Próxima posição", and parsing them on Main froze the app (#568, same cause as #547). Absent packs are not kept.
+     */
+    private suspend fun packOf(floor: Int): app.chesstier.puzzle.LessonPack? = packLock.withLock {
+        packCache[floor] ?: kotlinx.coroutines.withContext(packDispatcher) { lessonPacks(floor) }?.also { packCache[floor] = it }
+    }
+
     /** Opens the next position of the stop's theme and the floor's band from the floor pack; false = no pack or none of the theme. */
     private suspend fun startFromPack(
         trail: app.chesstier.lessons.TutorLessons, stop: app.chesstier.lessons.Lesson, kind: app.chesstier.lessons.LessonFormat.Puzzles,
     ): Boolean {
         if (_gameActive.value) return false
         val floor = app.chesstier.journey.Roster.all.firstOrNull { it.id == trail.tutorId }?.floor ?: return false
-        val pack = lessonPacks(floor) ?: return false
+        val pack = packOf(floor) ?: return false
         val earlier = trail.lessons.filter { it.number < stop.number }.mapNotNull { (it.kind as? app.chesstier.lessons.LessonFormat.Puzzles)?.let { k -> k.theme.lichess to k.positions } }
         val reserved = app.chesstier.puzzle.LessonStopPicker.reservedBy(pack, earlier)
         val position = stopPicker.next("${trail.tutorId}-${stop.number}", pack, kind.theme.lichess, kind.positions, reserved) ?: return false
@@ -714,7 +727,7 @@ class TrainingFacade(
      */
     suspend fun startLessonReview(): Boolean {
         if (_gameActive.value) return false
-        val packs = app.chesstier.journey.Roster.all.mapNotNull { lessonPacks(it.floor) }
+        val packs = app.chesstier.journey.Roster.all.mapNotNull { packOf(it.floor) }
         val position = app.chesstier.puzzle.LessonReview.pick(packs, _puzzleTraining.value.solved, random) ?: return false
         val puzzle = position.toPuzzle()
         val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
