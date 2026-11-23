@@ -85,17 +85,16 @@ class PlayBoardAcceptsTapTest {
             repeat(10) { scene.pump() }
             val top = scene.boardTopAndCell()
             fun dump() = "board=$top moves=${facade.moves.value} feed=${facade.coachFeed.value.size} teaching=${facade.teaching.value != null} active=${facade.gameActive.value} screen=${facade.screenMode.value}"
-            var tutorLines = facade.coachFeed.value.size
             for ((i, move) in listOf("e2e4", "b1c3", "h2h3", "a2a3").withIndex()) {
                 val before = facade.moves.value.size
                 scene.until("tutor line / board ready before move ${i + 1}", ::dump) { facade.moves.value.size == before }
                 scene.tapSquare(top, move.substring(0, 2))
                 scene.tapSquare(top, move.substring(2, 4))
                 scene.until("move ${i + 1} ($move) accepted by the board and the opponent replied", ::dump) { facade.moves.value.size == before + 2 }
-                scene.until("tutor line after move ${i + 1}", ::dump) { facade.coachFeed.value.size > tutorLines }
-                tutorLines = facade.coachFeed.value.size
+                // The tutor does not speak after every move: give a line time to land, then touch again.
+                repeat(40) { scene.pump() }
             }
-            assertTrue(facade.coachFeed.value.any { "Cuidado" in it }, "the threat alert was one of the tutor lines")
+            assertTrue(facade.coachFeed.value.any { "Cuidado" in it }, "the threat alert was one of the tutor lines: ${facade.coachFeed.value}")
         } finally { scene.close() }
     }
 }
