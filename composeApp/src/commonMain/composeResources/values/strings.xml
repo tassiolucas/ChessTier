@@ -275,9 +275,6 @@
     <string name="match_review_previous">Anterior</string>
     <string name="match_review_next">Próximo</string>
     <string name="match_review_close">Fechar</string>
-    <string name="match_threat_ask">O que ele ameaça?</string>
-    <string name="match_threat_nothing">Nada</string>
-    <string name="match_threat_prompt">Toque na casa da peça ameaçada, ou em “Nada”.</string>
     <string name="promotion_title">Promover o peão para</string>
     <string name="promotion_cancel">Cancelar</string>
     <string name="promotion_queen">Dama</string>

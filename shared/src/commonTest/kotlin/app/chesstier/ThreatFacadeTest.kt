@@ -12,8 +12,6 @@ import kotlinx.coroutines.withTimeout
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** 1.e4 d5 2.Nc3 d4: the pawn on d4 threatens the knight on c3 (#62). */
@@ -31,35 +29,6 @@ class ThreatFacadeTest {
     }
 
     private fun TrainingFacade.alerts() = coachFeed.value.count { "Cuidado" in it }
-
-    @Test
-    fun askThreatNamesTheAttackedPiece() = runTest {
-        val f = facade("d7d5", "d5d4")
-        f.startGame(PlayerColor.WHITE)
-        f.play("e2e4", "b1c3")
-        assertEquals("c3", f.askThreat()?.target)
-        assertTrue(f.coachFeed.value.first().contains("c3"), f.coachFeed.value.toString())
-    }
-
-    @Test
-    fun askThreatInAQuietPositionSaysThereIsNone() = runTest {
-        val f = facade("d7d5")
-        f.startGame(PlayerColor.WHITE)
-        f.play("e2e4")
-        assertNull(f.askThreat())
-        assertTrue("não ameaça" in f.coachFeed.value.first())
-    }
-
-    @Test
-    fun guessingTheRightSquareIsConfirmedAndAWrongOneIsCorrected() = runTest {
-        val f = facade("d7d5", "d5d4")
-        f.startGame(PlayerColor.WHITE)
-        f.play("e2e4", "b1c3")
-        assertFalse(f.guessThreat("e4"))
-        assertTrue("Não é aí" in f.coachFeed.value.first() && "c3" in f.coachFeed.value.first())
-        assertTrue(f.guessThreat("c3"))
-        assertTrue(f.coachFeed.value.first().startsWith("Isso!"))
-    }
 
     @Test
     fun theCriticalMomentIsAlertedOnceNotOnEveryMove() = runTest {
