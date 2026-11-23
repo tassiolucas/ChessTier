@@ -1336,6 +1336,11 @@ class TrainingFacade(
         _eloChange.value = null
     }
 
+    /** Raises the Elo celebration; [applyElo] goes through here, and screen tests use it to open the dialog. */
+    fun celebrateElo(change: app.chesstier.journey.EloChange) {
+        _eloChange.value = change
+    }
+
     /** Applies [rule] to the Elo held inside the tutor's band, saves it and raises [eloChange] when it went up. */
     private suspend fun applyElo(celebrate: Boolean = true, rule: (Int) -> Int): app.chesstier.journey.EloChange? {
         val journey = _journey.value
@@ -1347,7 +1352,7 @@ class TrainingFacade(
         _profile.value = progress.getProfile()
         if (after <= before) return null
         val change = app.chesstier.journey.EloChange(before, after, after >= app.chesstier.journey.EloRules.ceiling(journey))
-        if (celebrate) _eloChange.value = change
+        if (celebrate) celebrateElo(change)
         return change
     }
 
