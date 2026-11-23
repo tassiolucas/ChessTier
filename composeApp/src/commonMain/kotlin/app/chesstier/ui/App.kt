@@ -21,6 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import app.chesstier.TrainingFacade
 import app.chesstier.navigation.BackStack
 import app.chesstier.journey.EloRules
@@ -107,10 +108,15 @@ fun ChessTierApp(
     var freeTab by rememberSaveable(stateSaver = FreePlayTabSaver) { mutableStateOf(FreePlayTab()) }
     val freeGameActive by facade.gameActive.collectAsState()
     val freeMatchShown = stack.current == Destination.FreePlay && FreePlayEntry.of(freeGameActive, freeTab.matchOpen) == FreePlayEntry.Match
+    // The Elo celebration (#560) is a modal dialog: Back is "Continuar", and what is behind it is hidden from the screen reader.
+    val eloChange by facade.eloChange.collectAsState()
+    val celebrating = eloChange?.takeIf { stack.current !is Destination.Match && stack.current != Destination.BadgeEarned }
     val goBack: () -> Unit = {
+      if (celebrating != null) facade.dismissEloChange() else {
         if (stack.current == Destination.BadgeEarned) facade.dismissBadgeEarned()
         if (stack.current is Destination.Match) facade.leaveMatch()
         stack = if (freeMatchShown) stack.leaveFreePlay() else FirstRun.back(stack, facade.boardPreference)
+      }
     }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var firstStepsNotice by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
@@ -142,7 +148,7 @@ fun ChessTierApp(
             enterStop(stop, tutor)
         }
     }
-    PlatformBackHandler(enabled = stack.canGoBack || freeMatchShown, onBack = goBack)
+    PlatformBackHandler(enabled = stack.canGoBack || freeMatchShown || celebrating != null, onBack = goBack)
     // Free play: a saved unfinished game opens the tab on it; leaving the tab pauses, coming back resumes (#494).
     val freeTabShown = stack.tab == Destination.FreePlay
     var freeWasShown by remember { mutableStateOf(false) }
@@ -190,7 +196,7 @@ fun ChessTierApp(
         LocalCoach provides CoachCharacters.byId(profile.coachId),
       ) {
         PaperBackground {
-            Column(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().then(if (celebrating != null) Modifier.clearAndSetSemantics {} else Modifier)) {
                 Box(Modifier.weight(1f).fillMaxWidth().then(if (stack.current.immersive) Modifier else Modifier.windowInsetsPadding(WindowInsets.displayCutout))) {
                     // Each destination keeps its own saved state while it is off screen.
                     stateHolder.SaveableStateProvider(stack.current.key) {
@@ -474,12 +480,8 @@ fun ChessTierApp(
             if (homeMenuOpen) {
                 HomeSettingsMenu(facade, onBoardPicker = { stack = stack.push(Destination.BoardPicker) }, onDismiss = { homeMenuOpen = false })
             }
-            val eloChange by facade.eloChange.collectAsState()
-            val celebrating = eloChange
-            if (celebrating != null && stack.current !is Destination.Match && stack.current != Destination.BadgeEarned) {
-                Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.BottomCenter) {
-                    app.chesstier.ui.home.EloCelebration(celebrating, onContinue = facade::dismissEloChange)
-                }
+            if (celebrating != null) {
+                app.chesstier.ui.home.EloCelebration(celebrating, onContinue = facade::dismissEloChange)
             }
         }
       }

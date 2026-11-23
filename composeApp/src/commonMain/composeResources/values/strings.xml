@@ -870,8 +870,9 @@
     <string name="academy_middlegame_calc_staged_option3">Trocar as damas e jogar sem plano.</string>
     <string name="academy_middlegame_calc_staged_explanation">Sem tática, comece pelo plano geral e divida em planos menores: desenvolver, ocupar a coluna aberta e só então calcular os lances. Calcular sem plano gasta tempo e leva a lances sem direção.</string>
     <string name="elo_tank_label">Elo %1$d de %2$d</string>
-    <string name="elo_celebration_title">+%1$d de Elo! Agora você tem %2$d.</string>
-    <string name="elo_celebration_ceiling">Tanque cheio. Para passar deste teto, vença o desafio do tutor.</string>
+    <string name="elo_celebration_gain">+%1$d</string>
+    <string name="elo_celebration_now">Agora você tem %1$d.</string>
+    <string name="elo_celebration_ceiling">Tanque cheio. Vença o tutor para passar do teto.</string>
     <string name="elo_celebration_continue">Continuar</string>
     <string name="free_level_easier">Um pouco mais fácil</string>
     <string name="free_level_same">No meu nível</string>
