@@ -49,8 +49,13 @@ class LaunchTargetTest {
     }
 
     @Test
+    fun `review opens free training over home`() {
+        assertEquals(listOf("home", "lesson-review"), LaunchTarget.resolve("review")?.toKeys())
+    }
+
+    @Test
     fun `anything unknown or malformed resolves to nothing`() {
-        listOf(null, "", " ", "nope", "lessons/2", "lessons/", "academy/", "academy/a:b", "academy/fork/x", "LESSONS")
+        listOf(null, "", " ", "nope", "lessons/2", "lessons/", "academy/", "academy/a:b", "academy/fork/x", "review/1", "LESSONS")
             .forEach { assertNull(LaunchTarget.resolve(it), "target '$it'") }
     }
 

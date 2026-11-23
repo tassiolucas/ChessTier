@@ -14,7 +14,8 @@ data class LaunchRequest(val stack: BackStack, val skipWelcome: Boolean)
  * `home`, `lessons`, `lessons/1`, `lessons/trail`, `lessons/trail/<tutor id>`, `lessons/first-steps`,
  * `free-play`, `free-play/setup`, `free-play/review`, `collectibles`, `collectibles/boards`,
  * `academy`, `academy/tactics`, `academy/openings`, `academy/area/<middlegame|endgames>`,
- * `academy/daily`, `academy/cycle`, `academy/<theme key>`.
+ * `academy/daily`, `academy/cycle`, `academy/<theme key>`,
+ * `review` (free training, #568).
  */
 object LaunchTarget {
     private val themeKey = Regex("[A-Za-z0-9]+")
@@ -30,6 +31,7 @@ object LaunchTarget {
                 listOf("review") -> BackStack(Destination.FreePlay).push(Destination.LessonReview)
                 else -> null
             }
+            "review" -> BackStack().push(Destination.LessonReview).takeIf { parts.size == 1 }
             "collectibles" -> when (parts.drop(1)) {
                 emptyList<String>() -> BackStack(Destination.Collectibles)
                 listOf("boards") -> BackStack(Destination.Collectibles).push(Destination.TutorBoards)
