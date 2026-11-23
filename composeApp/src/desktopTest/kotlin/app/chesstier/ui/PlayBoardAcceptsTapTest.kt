@@ -35,10 +35,10 @@ class PlayBoardAcceptsTapTest {
         render(frame).close()
     }
 
-    private fun ImageComposeScene.until(what: String, timeoutMs: Int = 15_000, cond: () -> Boolean) {
+    private fun ImageComposeScene.until(what: String, state: () -> String, timeoutMs: Int = 15_000, cond: () -> Boolean) {
         var waited = 0
         while (!cond()) {
-            if (waited >= timeoutMs) fail("timeout waiting for: $what")
+            if (waited >= timeoutMs) fail("timeout waiting for: $what; ${state()}")
             pump(); waited += 30
         }
     }
@@ -84,14 +84,15 @@ class PlayBoardAcceptsTapTest {
         try {
             repeat(10) { scene.pump() }
             val top = scene.boardTopAndCell()
+            fun dump() = "board=$top moves=${facade.moves.value} feed=${facade.coachFeed.value.size} teaching=${facade.teaching.value != null} active=${facade.gameActive.value} screen=${facade.screenMode.value}"
             var tutorLines = facade.coachFeed.value.size
             for ((i, move) in listOf("e2e4", "b1c3", "h2h3", "a2a3").withIndex()) {
                 val before = facade.moves.value.size
-                scene.until("tutor line / board ready before move ${i + 1}") { facade.moves.value.size == before }
+                scene.until("tutor line / board ready before move ${i + 1}", ::dump) { facade.moves.value.size == before }
                 scene.tapSquare(top, move.substring(0, 2))
                 scene.tapSquare(top, move.substring(2, 4))
-                scene.until("move ${i + 1} ($move) accepted by the board and the opponent replied") { facade.moves.value.size == before + 2 }
-                scene.until("tutor line after move ${i + 1}") { facade.coachFeed.value.size > tutorLines }
+                scene.until("move ${i + 1} ($move) accepted by the board and the opponent replied", ::dump) { facade.moves.value.size == before + 2 }
+                scene.until("tutor line after move ${i + 1}", ::dump) { facade.coachFeed.value.size > tutorLines }
                 tutorLines = facade.coachFeed.value.size
             }
             assertTrue(facade.coachFeed.value.any { "Cuidado" in it }, "the threat alert was one of the tutor lines")
