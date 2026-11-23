@@ -1,0 +1,464 @@
+{
+ "versao": 1,
+ "pacote": "chesstier.app",
+ "deeplink": "chesstier-debug://open/<alvo> (extra --ez skipWelcome true)",
+ "abas": [
+  "Início",
+  "Jogo livre",
+  "Lições",
+  "Academia",
+  "Colecionáveis"
+ ],
+ "aprovacao": "pendente: fabrica/reports/aprovacoes.json não existe neste repositório (pedir ao Gestor); 'origem' vem das issues citadas em docs/design e no código.",
+ "telas": [
+  {
+   "id": "welcome",
+   "nome": "Boas-vindas / escolha do tabuleiro",
+   "aba": "Início",
+   "dev": null,
+   "passos": [
+    "Instalação limpa (pm clear), abrir pelo ícone, sem skipWelcome",
+    "Rolar até 'Começar'"
+   ],
+   "expect": [
+    "Boas-vindas"
+   ],
+   "estados": [
+    "primeira abertura"
+   ],
+   "ref": [],
+   "origem": "#346",
+   "fluxo": true,
+   "manual": false
+  },
+  {
+   "id": "home",
+   "nome": "Início",
+   "aba": "Início",
+   "dev": "home",
+   "passos": [],
+   "expect": [
+    "Início"
+   ],
+   "estados": [
+    "primeira abertura",
+    "com progresso"
+   ],
+   "ref": [
+    "docs/design/548-licoes/home-hub-day.png"
+   ],
+   "origem": "#548",
+   "fluxo": false,
+   "manual": false
+  },
+  {
+   "id": "board-picker",
+   "nome": "Escolha do tabuleiro",
+   "aba": "Início",
+   "dev": null,
+   "passos": [
+    "Início > menu de configurações > Tabuleiro"
+   ],
+   "expect": [
+    "Tabuleiro"
+   ],
+   "estados": [],
+   "ref": [],
+   "origem": "#346",
+   "fluxo": false,
+   "manual": true
+  },
+  {
+   "id": "free-play",
+   "nome": "Jogo livre",
+   "aba": "Jogo livre",
+   "dev": "free-play",
+   "passos": [],
+   "expect": [
+    "Começar a partida"
+   ],
+   "estados": [],
+   "ref": [],
+   "origem": "#35",
+   "fluxo": false,
+   "manual": false
+  },
+  {
+   "id": "free-setup",
+   "nome": "Preparar a partida (motor, Elo, cor, tabuleiro, relógio)",
+   "aba": "Jogo livre",
+   "dev": "free-play/setup",
+   "passos": [],
+   "expect": [],
+   "estados": [
+    "Elo no slider",
+    "fonte 1.3x"
+   ],
+   "ref": [
+    "docs/design/544-elo-slider/free-setup-544-360-day.png"
+   ],
+   "origem": "#544",
+   "fluxo": false,
+   "manual": false
+  },
+  {
+   "id": "free-match",
+   "nome": "Partida (lance e resposta do motor)",
+   "aba": "Jogo livre",
+   "dev": "free-play",
+   "passos": [
+    "Tocar 'Começar a partida'",
+    "Se aparecer 'Primeira partida', tocar 'Começar'",
+    "Jogar e2-e4 e esperar a resposta"
+   ],
+   "expect": [],
+   "estados": [],
+   "ref": [
+    "docs/design/board-highlights/board-highlights-day.png"
+   ],
+   "origem": "#35",
+   "fluxo": true,
+   "manual": false
+  },
+  {
+   "id": "mistake-review",
+   "nome": "Treino livre (revisão dos erros)",
+   "aba": "Jogo livre",
+   "dev": "free-play/review",
+   "passos": [],
+   "expect": [
+    "Treino livre"
+   ],
+   "estados": [
+    "vazio",
+    "com posição",
+    "revisão de hoje concluída"
+   ],
+   "ref": [
+    "docs/screenshots/569-treino-livre/posicao-360x640-dia.png"
+   ],
+   "origem": "#569",
+   "fluxo": false,
+   "manual": false
+  },
+  {
+   "id": "lessons-map",
+   "nome": "Lições (os 12 andares)",
+   "aba": "Lições",
+   "dev": "lessons",
+   "passos": [],
+   "expect": [
+    "Lições"
+   ],
+   "estados": [],
+   "ref": [
+    "docs/design/lessons-slice3/5b-aulas-day.png"
+   ],
+   "origem": "#301",
+   "fluxo": false,
+   "manual": false
+  },
+  {
+   "id": "intro-video",
+   "nome": "Vídeo de apresentação da Sarah",
+   "aba": "Lições",
+   "dev": "lessons/1",
+   "passos": [],
+   "expect": [
+    "Pular"
+   ],
+   "estados": [
+    "baixando",
+    "tocando",
+    "erro"
+   ],
+   "ref": [],
+   "origem": "#283, #476, #509",
+   "fluxo": true,
+   "manual": false
+  },
+  {
+   "id": "first-steps",
+   "nome": "Primeiros passos",
+   "aba": "Lições",
+   "dev": "lessons/first-steps",
+   "passos": [],
+   "expect": [
+    "Primeiros passos"
+   ],
+   "estados": [
+    "nova",
+    "pulou"
+   ],
+   "ref": [
+    "docs/design/527-primeiros-passos/lista-nova-dia.png"
+   ],
+   "origem": "#527",
+   "fluxo": false,
+   "manual": false
+  },
+  {
+   "id": "trail-sarah",
+   "nome": "Trilha da Sarah (15 lições)",
+   "aba": "Lições",
+   "dev": "lessons/trail",
+   "passos": [],
+   "expect": [],
+   "estados": [],
+   "ref": [
+    "docs/design/lessons-slice2/trail-day.png"
+   ],
+   "origem": "#301",
+   "fluxo": false,
+   "manual": false
+  },
+  {
+   "id": "trail-raffi",
+   "nome": "Trilha do Raffi (andar 2)",
+   "aba": "Lições",
+   "dev": "lessons/trail/raffi",
+   "passos": [],
+   "expect": [],
+   "estados": [
+    "bloqueada",
+    "aberta"
+   ],
+   "ref": [
+    "docs/design/548-desafio/exam-row-raffi-open-day.png"
+   ],
+   "origem": "#548",
+   "fluxo": false,
+   "manual": false
+  },
+  {
+   "id": "play-lesson",
+   "nome": "Lição de quebra-cabeças (resolver)",
+   "aba": "Lições",
+   "dev": "lessons/trail",
+   "passos": [
+    "Tocar a lição 1 da trilha",
+    "Resolver o primeiro lance"
+   ],
+   "expect": [],
+   "estados": [
+    "sem dica",
+    "dica 1..3",
+    "acerto",
+    "erro"
+   ],
+   "ref": [
+    "docs/design/aula1-477/1-abertura.dia.png",
+    "docs/design/478-solve-feedback/celebrating-day-1x.png"
+   ],
+   "origem": "#477, #478",
+   "fluxo": true,
+   "manual": false
+  },
+  {
+   "id": "lesson-complete",
+   "nome": "Conclusão da lição",
+   "aba": "Lições",
+   "dev": null,
+   "passos": [
+    "Resolver todas as posições de uma lição"
+   ],
+   "expect": [],
+   "estados": [],
+   "ref": [
+    "docs/design/531-lesson-complete/conclusao-dia.png"
+   ],
+   "origem": "#531",
+   "fluxo": false,
+   "manual": true
+  },
+  {
+   "id": "exam",
+   "nome": "Prova do andar (desafio contra o tutor)",
+   "aba": "Lições",
+   "dev": null,
+   "passos": [
+    "Chegar ao fim da trilha (modo dev libera o desafio)",
+    "Tocar a linha da prova"
+   ],
+   "expect": [],
+   "estados": [],
+   "ref": [
+    "docs/design/exam-day/5h-prova-day.png",
+    "docs/design/548-desafio/exam-row-sarah-locked-day.png"
+   ],
+   "origem": "#548",
+   "fluxo": false,
+   "manual": true
+  },
+  {
+   "id": "academy",
+   "nome": "Academia",
+   "aba": "Academia",
+   "dev": "academy",
+   "passos": [],
+   "expect": [
+    "Academia"
+   ],
+   "estados": [
+    "boas-vindas",
+    "continuar de onde parou"
+   ],
+   "ref": [
+    "docs/screenshots/412/academy-home-day.png"
+   ],
+   "origem": "#301, #412",
+   "fluxo": false,
+   "manual": false
+  },
+  {
+   "id": "openings-list",
+   "nome": "Aberturas (lista)",
+   "aba": "Academia",
+   "dev": "academy/openings",
+   "passos": [],
+   "expect": [],
+   "estados": [],
+   "ref": [
+    "docs/screenshots/412/openings-6c-day.png"
+   ],
+   "origem": "#303",
+   "fluxo": false,
+   "manual": false
+  },
+  {
+   "id": "tactics-hub",
+   "nome": "Táticas (temas, desafio do dia, ciclo)",
+   "aba": "Academia",
+   "dev": "academy/tactics",
+   "passos": [],
+   "expect": [],
+   "estados": [],
+   "ref": [],
+   "origem": "#304",
+   "fluxo": false,
+   "manual": false
+  },
+  {
+   "id": "tactics-theme",
+   "nome": "Tática por tema (fork)",
+   "aba": "Academia",
+   "dev": "academy/fork",
+   "passos": [],
+   "expect": [
+    "Puzzle 1 de"
+   ],
+   "estados": [],
+   "ref": [],
+   "origem": "#304, #547",
+   "fluxo": true,
+   "manual": false
+  },
+  {
+   "id": "tactics-daily",
+   "nome": "Desafio do dia",
+   "aba": "Academia",
+   "dev": "academy/daily",
+   "passos": [],
+   "expect": [],
+   "estados": [],
+   "ref": [],
+   "origem": "#304",
+   "fluxo": false,
+   "manual": false
+  },
+  {
+   "id": "tactics-cycle",
+   "nome": "Ciclo Woodpecker",
+   "aba": "Academia",
+   "dev": "academy/cycle",
+   "passos": [],
+   "expect": [],
+   "estados": [],
+   "ref": [],
+   "origem": "#304",
+   "fluxo": false,
+   "manual": false
+  },
+  {
+   "id": "area-middlegame",
+   "nome": "Meio de jogo",
+   "aba": "Academia",
+   "dev": "academy/area/middlegame",
+   "passos": [],
+   "expect": [],
+   "estados": [
+    "Em breve"
+   ],
+   "ref": [],
+   "origem": "#301",
+   "fluxo": false,
+   "manual": false
+  },
+  {
+   "id": "area-endgames",
+   "nome": "Finais",
+   "aba": "Academia",
+   "dev": "academy/area/endgames",
+   "passos": [],
+   "expect": [],
+   "estados": [
+    "Em breve"
+   ],
+   "ref": [],
+   "origem": "#301",
+   "fluxo": false,
+   "manual": false
+  },
+  {
+   "id": "collectibles",
+   "nome": "Colecionáveis (insígnias)",
+   "aba": "Colecionáveis",
+   "dev": "collectibles",
+   "passos": [],
+   "expect": [
+    "Colecionáveis"
+   ],
+   "estados": [],
+   "ref": [
+    "docs/design/collectibles/8a-collectibles-day.png"
+   ],
+   "origem": "#301",
+   "fluxo": false,
+   "manual": false
+  },
+  {
+   "id": "tutor-boards",
+   "nome": "Tabuleiros dos tutores",
+   "aba": "Colecionáveis",
+   "dev": "collectibles/boards",
+   "passos": [],
+   "expect": [
+    "Tabuleiros"
+   ],
+   "estados": [],
+   "ref": [
+    "docs/design/495/8a-collectibles-boards-day.png"
+   ],
+   "origem": "#495",
+   "fluxo": false,
+   "manual": false
+  },
+  {
+   "id": "collectible-detail",
+   "nome": "Detalhe da insígnia",
+   "aba": "Colecionáveis",
+   "dev": null,
+   "passos": [
+    "Tocar numa insígnia conquistada (precisa de progresso)"
+   ],
+   "expect": [],
+   "estados": [],
+   "ref": [
+    "docs/design/collectibles/8b-collectible-detail-day.png"
+   ],
+   "origem": "#301",
+   "fluxo": false,
+   "manual": true
+  }
+ ]
+}

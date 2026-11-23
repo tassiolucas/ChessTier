@@ -21,3 +21,6 @@ A medir na primeira rodada (a tabela sai em `summary.md` e no resumo do job). Es
 ## Limites conhecidos
 - Sem Chessnut: o app roda sem tabuleiro físico; o `SimulatedChessnutBoard` (#35) não é usado aqui, os lances são toques na tela.
 - Os rótulos vêm de `strings.xml`; mudou o texto, ajuste `scenarios.sh`. A posição do tabuleiro é o maior nó quadrado do dump.
+
+## Walk do regressivo (#593)
+`scripts/qa/walk.sh` percorre o mapa `docs/qa/mapa-de-telas.json` (leitura humana em `mapa-de-telas.md`) num emulador local: print por tela, vídeo por fluxo, crash/ANR e relatório HTML/MD com a referência aprovada ao lado. Os deeplinks de dev são os do `LaunchTarget`. Toda issue de UI aprovada acrescenta ou atualiza a entrada do mapa.
