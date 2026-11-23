@@ -141,6 +141,7 @@ class CommentaryDirector(
     private val winByPly = mutableMapOf<Int, Double>()
     private val materialByPly = mutableMapOf<Int, Int>()
     private var lastPhase: CoachPhase? = null
+    private var pendingPhase: CoachPhase? = null
     private val phasesAnnounced = mutableSetOf<CoachPhase>()
     private var armedHigh = true
     private var armedLow = true
@@ -179,6 +180,7 @@ class CommentaryDirector(
         winByPly.clear()
         materialByPly.clear()
         lastPhase = null
+        pendingPhase = null
         phasesAnnounced.clear()
         armedHigh = true
         armedLow = true
@@ -526,7 +528,8 @@ class CommentaryDirector(
         if ('x' !in i.san || 'x' !in first.san || first.to != i.to || first.ply != i.ply - 1) return null
         if (r.materialClass != MaterialClass.EQUAL || r.pieces < EXCHANGE_MIN_PIECES) return null
         if (!keyReady("P5", i.ply, EXCHANGE_COOLDOWN)) return null
-        val queens = i.piece == PieceType.QUEEN || first.piece == PieceType.QUEEN
+        // Damas trocadas: dama captura e dama recaptura (dama que só recaptura um peão é uma troca comum).
+        val queens = i.piece == PieceType.QUEEN && first.piece == PieceType.QUEEN
         val detail = when {
             queens -> "queen"
             r.winPct >= AHEAD -> "ahead"
@@ -558,12 +561,12 @@ class CommentaryDirector(
 
     // ---------- Estado da partida (F1–F6) ----------
 
-    /** F1: a fase mudou. Cada fase só é anunciada uma vez. */
+    /** F1: a fase mudou. Cada fase só é anunciada uma vez; se a janela da rotina estava fechada na hora, a fala espera a vez. */
     private fun phaseChange(i: MoveInsight, r: PositionRead): Candidate? {
-        val before = lastPhase
-        if (before == null || before == r.phase || r.phase == CoachPhase.OPENING || r.phase in phasesAnnounced) return null
+        val changed = lastPhase != null && lastPhase != r.phase
+        if (r.phase == CoachPhase.OPENING || r.phase in phasesAnnounced || !(changed || pendingPhase == r.phase)) return null
         val built = spec(Intent.PHASE_CHANGE, i, null, Tone.NEUTRAL, CommentaryEvent.F1.priority).copy(detail = r.phase.name, event = CommentaryEvent.F1)
-        return Candidate(CommentaryEvent.F1, EventClass.C, built) { phasesAnnounced += r.phase }
+        return Candidate(CommentaryEvent.F1, EventClass.C, built) { phasesAnnounced += r.phase; pendingPhase = null }
     }
 
     /** F2: a chance do jogador cruzou 70% ou 30% pela primeira vez (com histerese); em posição ruim repete a cada 22 plies. */
@@ -645,6 +648,7 @@ class CommentaryDirector(
         val r = i.read ?: return
         winByPly[i.ply] = r.winPct
         materialByPly[i.ply] = r.materialPawns
+        if (lastPhase != null && lastPhase != r.phase) pendingPhase = r.phase.takeIf { it != CoachPhase.OPENING }
         lastPhase = r.phase
         if (r.winPct in REARM_FROM..REARM_UNTIL) { armedHigh = true; armedLow = true }
         wonStreak = if (r.winPct >= WINNING) wonStreak + 1 else 0
