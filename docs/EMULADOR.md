@@ -23,7 +23,7 @@ O artefato do GitHub leva só texto e folhas de contato (sem vídeos, para não 
 
 **Regra para o QA (economia de tokens):** ler `resumo.txt`, abrir no máximo a folha de contato dos cenários afetados e os prints dos passos que falharam. Nunca abrir vídeos nem todos os prints. Os vídeos são para o Tássio e para promo. Citar no veredito o caminho da pasta.
 
-Cenários novos: `menus` (Início → cada aba), `lesson1` (Aula 1 inteira), `academy-flow` (Academia → ficha → Treinar → início da fase guiada; monte e fim ainda não cobertos), `free-resume` (partida → voltar → retomar), `collectibles-boards`, `settings`. Não há passo opcional: a falha de qualquer passo marca o cenário como falho. Os passos `pile` e `done` saíram do academy-flow porque o cenário ainda não joga a linha inteira (ver issue no PR). Os textos esperados vêm de `strings.xml` e não foram vistos num emulador ao escrever (sem KVM no devbox), ajustar na primeira rodada.
+Cenários novos: `menus` (Início → cada aba), `lesson1` (Aula 1 inteira), `academy-flow` (Academia → ficha → Treinar → linha Bird inteira: 3 rodadas, 5 cartas do monte e a tela final), `free-resume` (partida → voltar → retomar), `collectibles-boards`, `settings`. Não há passo opcional: a falha de qualquer passo marca o cenário como falho. Os passos `pile` e `done` voltaram ao academy-flow no #556 (o cenário joga a linha inteira; os textos esperados eram strings sem uso). Os textos esperados vêm de `strings.xml` e não foram vistos num emulador ao escrever (sem KVM no devbox), ajustar na primeira rodada.
 Só a variante debug (os cenários usam o deep link `chesstier-debug://`); a variante release fica para outra issue.
 
 ## Limpeza
