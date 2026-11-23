@@ -477,9 +477,7 @@ fun ChessTierApp(
             val eloChange by facade.eloChange.collectAsState()
             val celebrating = eloChange
             if (celebrating != null && stack.current !is Destination.Match && stack.current != Destination.BadgeEarned) {
-                Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.BottomCenter) {
-                    app.chesstier.ui.home.EloCelebration(celebrating, onContinue = facade::dismissEloChange)
-                }
+                app.chesstier.ui.home.EloCelebration(celebrating, onContinue = facade::dismissEloChange)
             }
         }
       }
