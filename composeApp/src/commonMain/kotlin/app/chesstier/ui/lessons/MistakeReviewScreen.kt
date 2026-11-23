@@ -37,6 +37,7 @@ import app.chesstier.ui.kit.DsButton
 import androidx.compose.foundation.border
 import app.chesstier.mistakes.MistakeEntry
 import app.chesstier.mistakes.MistakeOrigin
+import app.chesstier.mistakes.MistakeOriginLabel
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -132,7 +133,7 @@ fun MistakeOriginCard(entry: MistakeEntry, modifier: Modifier = Modifier) {
 
 @Composable
 private fun mistakeOriginText(entry: MistakeEntry): String = when (entry.origin) {
-    MistakeOrigin.GAME -> stringResource(Res.string.mistake_origin_game, entry.source)
+    MistakeOrigin.GAME, MistakeOrigin.FREE_GAME -> MistakeOriginLabel.of(entry.origin, entry.source)
     MistakeOrigin.LESSON -> if (entry.source.isBlank()) stringResource(Res.string.mistake_origin_lesson_plain) else stringResource(Res.string.mistake_origin_lesson, entry.source)
     MistakeOrigin.PUZZLE -> stringResource(Res.string.mistake_origin_puzzle)
     MistakeOrigin.OPENING -> stringResource(Res.string.mistake_origin_opening, entry.source)

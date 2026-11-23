@@ -1068,7 +1068,8 @@ class TrainingFacade(
     /** A mistake or blunder of the player becomes a position to review (#569). */
     private fun recordGameMistake(result: MoveAnalysis) {
         val opponent = currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.name } ?: currentOpponentName
-        app.chesstier.mistakes.MistakeCandidate.fromGame(result, opponent)?.let { saveMistakes(_mistakes.value.recordMiss(it, today())) }
+        val tutor = if (currentGameFree) app.chesstier.coach.CoachPersonas.byId(_profile.value.coachId).name else null
+        app.chesstier.mistakes.MistakeCandidate.fromGame(result, opponent, tutor)?.let { saveMistakes(_mistakes.value.recordMiss(it, today())) }
     }
 
     /** Tática da posição do jogador (#65): guarda no progresso e avisa; só lance novo, como o selo. */
@@ -1833,6 +1834,8 @@ class TrainingFacade(
 
     private var currentOpponentName: String = "Oponente"
     private var currentOpponentId: String? = null
+    /** The game in progress is a free game against the engine (#597): its mistakes name the engine and the tutor who commented it. */
+    private var currentGameFree = false
 
     private fun saveSession(gl: GameLoop, finished: Boolean = false) {
         val snap = gl.snapshot()
@@ -2062,6 +2065,7 @@ class TrainingFacade(
         val opponentName = if (spec.kind == EngineKind.HUMAN_MAIA) "Maia ${spec.maiaBin}" else "Stockfish ${spec.elo}"
         currentOpponentName = opponentName
         currentOpponentId = opponentId?.takeIf { app.chesstier.journey.Roster.byId(it) != null }
+        currentGameFree = freeMatch != null
         _moves.value = emptyList()
         _gameActive.value = true
         loop = GameLoop(
