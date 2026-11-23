@@ -9,16 +9,16 @@ import seed_review
 ROWS = [
     "#floor\t1\t400\t800\n",
     "a1\t3r3k/p4ppp/1p3b2/8/6Q1/7R/1P4PP/2Br3K w - - 1 28\tg4d1 d8d1\t403\tmateIn1\t1\n",
-    "a2\t3r3k/p4ppp/1p3b2/8/6Q1/7R/1P4PP/2Br3K w - - 1 28\tg4d1 d8d1\t403\tmateIn1\t1\n",  # same from-square
+    "a2\t3r3k/p4ppp/1p3b2/8/6Q1/7R/1P4PP/2Br3K w - - 1 28\tg4d1 d8d1\t403\tmateIn1\t1\n",  # same player from-square (d8)
     "b1\t3r3k/p4ppp/1p3b2/8/6Q1/7R/1P4PP/2Br3K b - - 1 28\th8g8 h3h8\t403\tmateIn1\t1\n",  # black to move
-    "c1\t3r3k/p4ppp/1p3b2/8/6Q1/7R/1P4PP/2Br3K w - - 1 28\th3h8 g8h8 g4d1\t403\tmateIn1\t1\n",  # two player moves
-    "d1\t3r3k/p4ppp/1p3b2/8/6Q1/7R/1P4PP/2Br3K w - - 1 28\th3d3 d8d3\t403\tmateIn1\t1\n",
+    "c1\t3r3k/p4ppp/1p3b2/8/6Q1/7R/1P4PP/2Br3K w - - 1 28\th3h8 g8h8 g4d1\t403\tmateIn1\t1\n",  # longer solution
+    "d1\t3r3k/p4ppp/1p3b2/8/6Q1/7R/1P4PP/2Br3K w - - 1 28\th3d3 f6d4\t403\tmateIn1\t1\n",
 ]
 
 
 class SeedReviewTest(unittest.TestCase):
     def test_picks_distinct_from_squares_white_to_move_one_player_move(self):
-        self.assertEqual([("a1", "g4", "d1"), ("d1", "h3", "d3")], seed_review.pick(ROWS, 2))
+        self.assertEqual([("a1", "d8", "d1"), ("d1", "f6", "d4")], seed_review.pick(ROWS, 2))
 
     def test_too_few_positions_fails(self):
         with self.assertRaises(SystemExit):

@@ -345,7 +345,7 @@ body_tactics_motives() {
 
 # #568: free training ("Treino livre") froze the app after "Isso! Posição resolvida." when "Próxima posição" was
 # tapped: every tap parsed the 12 lesson packs on Main. Five solved positions are seeded into the debug app's
-# preferences (seed_review.py: distinct from-squares, one player move each), then five positions are played in a row:
+# preferences (seed_review.py: distinct from-squares, one player move each, the player has black), then five positions are played in a row:
 # the second "Dica" names the piece's square, the seeded map gives the destination, and "Próxima posição" must show
 # the next board within REVIEW_NEXT_S without an "ANR in" in logcat. A main-thread dump (kill -3) is taken at the
 # first "Próxima posição" so the PR shows what Main was doing.
@@ -361,7 +361,7 @@ seed_review() {
     -n chesstier.app/app.chesstier.MainActivity -d "chesstier-debug://open/review" --ez skipWelcome true >/dev/null
 }
 review_play_one() { # play the position on screen with its seeded move; ends on "Isso! Posição resolvida."
-  local rect sq dst a b i
+  local rect sq dst a b i flip before sel
   for i in 1 2 3 4 5 6 7 8 9 10; do
     adb exec-out screencap > "$OUT/raw.bin"; rect=$(UI boardpx "$OUT/raw.bin") && break
     rect=""; sleep 2
@@ -374,10 +374,20 @@ review_play_one() { # play the position on screen with its seeded move; ends on 
   [ -n "$sq" ] || { echo "hint never named a square"; return 1; }
   dst=$(echo "$REVIEW_MOVES" | awk -v f="$sq" '$1 == f { print $2 }')
   [ -n "$dst" ] || { echo "square $sq is not one of the seeded positions"; return 1; }
-  a=$(UI squarepx $rect "$sq"); b=$(UI squarepx $rect "$dst")
-  echo "playing $sq-$dst (board $rect)"
-  tap $a; sleep 1; tap $b
-  wait_text "Posição resolvida" 20
+  # The player has black here (the pack's first move is the opponent's), so the board is flipped; try both
+  # orientations like academy_move_by_hint: the right one selects the piece (the board region changes).
+  before=$(board_digest $rect) || return 1
+  for flip in flip ""; do
+    a=$(UI squarepx $rect "$sq" $flip); b=$(UI squarepx $rect "$dst" $flip)
+    tap $a; sleep 1
+    sel=$(board_digest $rect) || return 1
+    [ "$sel" != "$before" ] || { echo "orientation '${flip}': nothing selected on $sq"; continue; }
+    echo "playing $sq-$dst (board $rect, flip='${flip}')"
+    tap $b
+    wait_text "Posição resolvida" 20 && return 0
+    tap $a; sleep 1 # wrong orientation moved something else: deselect and try the other
+  done
+  return 1
 }
 review_next() { # review_next <n>: tap "Próxima posição"; the next board must come without an ANR
   local s=$(date +%s)

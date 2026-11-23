@@ -1,8 +1,9 @@
 """Seeds free training (#568): picks N solved lesson positions the scenario can play blind.
 
 Usage: seed_review.py <floor-tsv> <n> <prefs-xml-out>
-Picks white-to-move positions whose solution is one player move plus the reply, each with a different
-from-square (the app's second hint names that square, so the scenario learns which position is on screen).
+Picks positions whose solution is the opponent's opening move plus one player move (the Lichess layout: the
+player moves second, so white to move in the FEN means the player has black), each with a different from-square
+of the player's move (the app's hint names that square, so the scenario learns which position is on screen).
 Writes the `chesstier` SharedPreferences file with those ids as solved; prints one `<from> <to>` line per position.
 """
 import json
@@ -19,10 +20,10 @@ def pick(rows, n):
         if len(cols) < 3:
             continue
         pid, fen, moves = cols[0], cols[1], cols[2].split()
-        if len(moves) != 2 or fen.split()[1] != "w" or moves[0][:2] in froms:
+        if len(moves) != 2 or fen.split()[1] != "w" or moves[1][:2] in froms:
             continue
-        froms.add(moves[0][:2])
-        chosen.append((pid, moves[0][:2], moves[0][2:4]))
+        froms.add(moves[1][:2])
+        chosen.append((pid, moves[1][:2], moves[1][2:4]))
         if len(chosen) == n:
             return chosen
     raise SystemExit("not enough positions")
