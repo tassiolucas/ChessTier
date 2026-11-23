@@ -124,20 +124,21 @@ fun GameHeader(plate: String, onBack: () -> Unit, onMenu: (() -> Unit)? = null) 
     val colors = ChessTier.colors
     val back = stringResource(Res.string.match_back)
     val menu = stringResource(Res.string.match_menu)
-    Box(Modifier.fillMaxWidth().padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+    // A Row, not a centred title over the buttons: in a narrow panel (landscape, #570) the title never goes under the back button.
+    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.align(Alignment.CenterStart).defaultMinSize(48.dp, 48.dp)
+            Modifier.defaultMinSize(48.dp, 48.dp)
                 .semantics { contentDescription = back }
                 .clickable(role = Role.Button, onClick = onBack),
             contentAlignment = Alignment.Center,
         ) { LineIcon(LineIconKind.Back, colors.ink, size = 24.dp) }
-        Text(plate, Modifier.padding(horizontal = 52.dp, vertical = 8.dp), style = ChessTier.type.plate, color = colors.ink, textAlign = TextAlign.Center)
+        Text(plate, Modifier.weight(1f).padding(horizontal = 4.dp, vertical = 8.dp), style = ChessTier.type.plate, color = colors.ink, textAlign = TextAlign.Center)
         if (onMenu != null) Box(
-            Modifier.align(Alignment.CenterEnd).defaultMinSize(48.dp, 48.dp)
+            Modifier.defaultMinSize(48.dp, 48.dp)
                 .semantics { contentDescription = menu }
                 .clickable(role = Role.Button, onClick = onMenu),
             contentAlignment = Alignment.Center,
-        ) { LineIcon(LineIconKind.Menu, colors.ink, size = 24.dp) }
+        ) { LineIcon(LineIconKind.Menu, colors.ink, size = 24.dp) } else Spacer(Modifier.width(48.dp))
     }
 }
 

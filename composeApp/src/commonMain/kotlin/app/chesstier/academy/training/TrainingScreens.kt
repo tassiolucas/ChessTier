@@ -99,9 +99,11 @@ private fun san(s: String) = PortugueseNotation.fromSan(s)
 
 @Composable
 private fun Screen(header: String, a: TrainingActions, content: @Composable () -> Unit) {
-    BoardColumn(Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp), spacing = 14.dp) {
+    // The content stays in ONE column with its own spacing, as before: BoardColumn spaces every direct child, and a state with more
+    // children than another moved the board (#519).
+    BoardColumn(Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp), spacing = 0.dp) {
         TrainingHeader(header, a.onBack, stringResource(Res.string.nav_back))
-        content()
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) { content() }
     }
 }
 
@@ -200,7 +202,13 @@ private fun IntroScreen(v: TrainingView.Intro, ctx: TrainingContext, a: Training
 private val INTRO_BOARD = 256.dp
 
 @Composable
-private fun introOverline(ctx: TrainingContext): String = when (ctx.kind) {
+private fun introOverline(ctx: TrainingContext): String = unbreakableRanges(introOverlineRaw(ctx))
+
+/** A level range ("N1–N3", "400–800") must not break at its dash (#570): word joiners glue both sides. */
+private fun unbreakableRanges(text: String): String = text.replace("–", "\u2060–\u2060")
+
+@Composable
+private fun introOverlineRaw(ctx: TrainingContext): String = when (ctx.kind) {
     PackPhase.OPENING -> {
         val side = stringResource(if (ctx.white) Res.string.academy_training_side_white else Res.string.academy_training_side_black)
         stringResource(Res.string.academy_training_intro_overline, side, ctx.levels.orEmpty()).removeSuffix(" · ")

@@ -117,6 +117,8 @@ private fun ChipBox(selected: Boolean, modifier: Modifier, onClick: () -> Unit, 
             .border(BorderStroke(1.5.dp, c.ink))
             .clickable(role = Role.Tab, onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 4.dp),
+        // The label sits in the middle of the chip, never glued to its top edge (#570).
+        verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) { content(if (selected) c.bubble else c.ink) }
 }

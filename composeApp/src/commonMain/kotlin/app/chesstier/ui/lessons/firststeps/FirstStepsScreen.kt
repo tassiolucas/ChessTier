@@ -225,7 +225,7 @@ private fun LandscapeBoardFrame(
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(side)) { board() }
         Column(Modifier.weight(1f).fillMaxHeight()) {
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) { top(); bottom() }
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) { top(); bottom(); Box(Modifier.height(BODY_TAIL)) } // tail: the last label never touches the divider (#570)
             Box(Modifier.fillMaxWidth().height(2.dp).background(ChessTier.colors.ink))
             Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { footer() }
         }
@@ -329,7 +329,7 @@ private fun IntroStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) =
     },
 ) {
     Title(stringResource(Res.string.fs_intro_title))
-    Sarah(stringResource(Res.string.fs_intro_speech))
+    Sarah(stringResource(Res.string.fs_intro_speech), compact = true) // compact: her name is not cut by the fade at the foot (#570)
     Card(strong = true) {
         SectionLabel(stringResource(Res.string.fs_intro_see))
         listOf(Res.string.fs_intro_1, Res.string.fs_intro_2, Res.string.fs_intro_3, Res.string.fs_intro_4).forEachIndexed { i, item ->
