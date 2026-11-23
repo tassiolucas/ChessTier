@@ -49,6 +49,7 @@ import app.chesstier.training.session.TrainingArrow
 import app.chesstier.training.session.TrainingArrowKind
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessBoardView
+import app.chesstier.ui.DropMemo
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.reportBoardBounds
 import app.chesstier.ui.LocalReduceMotion
@@ -179,12 +180,18 @@ internal fun ProgressDots(done: Int, total: Int, modifier: Modifier = Modifier) 
 
 private const val FEW_DOTS = 4
 
+/** Where the last drag landed, shared by the boards of one training screen so the next board does not slide it again (#589). */
+internal val LocalTrainingDrop = androidx.compose.runtime.compositionLocalOf<DropMemo?> { null }
+
 /** Board with the 2 dp ink frame of the design; arrows come from the training (green line move, red move played). */
 @Composable
 internal fun TrainingBoard(
     fen: String, white: Boolean, arrows: List<TrainingArrow>, interaction: BoardInteraction?, modifier: Modifier = Modifier,
     lastMove: Pair<String, String>? = null, frame: Color = ChessTier.colors.ink,
+    /** Position before the student's move when this board replaces the one it was played on (#589). */
+    enterFrom: String? = null,
 ) {
+    val drop = LocalTrainingDrop.current
     Box(modifier.border(BORDER, frame).reportBoardBounds()) {
         ChessBoardView(
             placement = fen.substringBefore(' '),
@@ -192,6 +199,7 @@ internal fun TrainingBoard(
             orientation = BoardOrientation.Normal, highlight = lastMove?.let { MoveHighlight(it.first, it.second, awaitingBoard = false) },
             arrows = arrows.map { BoardArrow(it.from, it.to, if (it.kind == TrainingArrowKind.RIGHT) ArrowStyle.LINE_RIGHT else ArrowStyle.LINE_WRONG) },
             modifier = Modifier.fillMaxWidth().aspectRatio(1f), interaction = interaction,
+            enterFrom = enterFrom, dropMemo = drop.takeIf { interaction != null || enterFrom != null },
         )
     }
 }
