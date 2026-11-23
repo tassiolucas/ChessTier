@@ -4,7 +4,7 @@ import app.chesstier.coach.director.Intent
 import app.chesstier.insight.Concept
 
 /**
- * Chaves (intent, conceito) que o [app.chesstier.coach.director.CoachDirector] pode produzir
+ * Chaves (intent, conceito) que o [app.chesstier.coach.director.CommentaryDirector] pode produzir
  * e que, portanto, o banco precisa cobrir com frases específicas.
  *
  * `MISSED_HANGING` nunca aparece em `MoveInsight.concepts` (só em `missed`), por isso só entra

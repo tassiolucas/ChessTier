@@ -6,7 +6,7 @@ import app.chesstier.coach.CoachPersona
 import app.chesstier.coach.CoachPersonas
 import app.chesstier.coach.CoachPhase
 import app.chesstier.coach.CoachVoice
-import app.chesstier.coach.director.CoachDirector
+import app.chesstier.coach.director.CommentaryDirector
 import app.chesstier.coach.director.Intent
 import app.chesstier.coach.director.Tone
 import app.chesstier.coach.director.UtteranceSpec
@@ -297,7 +297,7 @@ abstract class PhraseBankContract(private val persona: CoachPersona) {
         for (seed in 1..6) {
             val voice = if (seed % 2 == 0) persona.voice else CoachVoice(warmth = 0.2f, humor = 0.1f, strictness = 0.9f)
             val rnd = Random(seed)
-            val director = CoachDirector(voice, random = Random(seed + 100))
+            val director = CommentaryDirector(voice, random = Random(seed + 100))
             val writer = TemplateWriter(realBank, Random(seed + 200))
             val conceptsInMoves = Concept.entries.filter { it != Concept.MISSED_HANGING }
             val spoken = mutableListOf<String>()

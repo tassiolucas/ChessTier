@@ -13,7 +13,7 @@ import app.chesstier.chess.Move
 import app.chesstier.coach.CoachPersonas
 import app.chesstier.coach.CoachVoice
 import app.chesstier.coach.director.BasicCoachWriter
-import app.chesstier.coach.director.CoachDirector
+import app.chesstier.coach.director.CommentaryDirector
 import app.chesstier.coach.director.Intent
 import app.chesstier.coach.director.TeachingChoice
 import app.chesstier.coach.director.UtteranceSpec
@@ -111,7 +111,7 @@ class ReasonsSpeechTest {
             "_":["Esse lance dá ao adversário uma resposta forte."]}}}""",
     )
     private val ctx = WriterContext("", CoachPersonas.Lia)
-    private fun director() = CoachDirector(CoachVoice(), random = Random(3))
+    private fun director() = CommentaryDirector(CoachVoice(), random = Random(3))
     private suspend fun fala(spec: UtteranceSpec) = TemplateWriter(bank, Random(1)).writeOrNull(spec, ctx)
 
     @Test
@@ -155,7 +155,7 @@ class LongGameCoverageTest {
 
     @Test
     fun everySpokenMoveWithAReasonSaysIt() = runTest {
-        val director = CoachDirector(CoachVoice(), random = Random(5))
+        val director = CommentaryDirector(CoachVoice(), random = Random(5))
         val replay = ChessGame()
         var withReason = 0
         var spokenWithReason = 0

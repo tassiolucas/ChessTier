@@ -17,18 +17,18 @@ data class BoardArrow(val from: String, val to: String, val style: ArrowStyle)
 enum class TeachingChoice { CONTINUE, TAKEBACK, RETRY }
 
 /** Quando mostrar o momento de ensino (configuração do jogador). */
-enum class TeachMode(val id: String, val label: String, val whyWindowPlies: Int) {
-    // whyWindowPlies: meios-lances entre duas falas do porquê de lance bom (6 = 1 a cada 3 lances); erro e ameaça do adversário ignoram.
-    ALWAYS("always", "Sempre", 6),
-    BLUNDERS("blunders", "Só erros graves", 12),
-    NEVER("never", "Nunca", 12);
+enum class TeachMode(val id: String, val label: String) {
+    // O que cada modo deixa falar está no CommentaryDirector (spec #561, seção 3.3).
+    ALWAYS("always", "Sempre"),
+    BLUNDERS("blunders", "Só erros graves"),
+    NEVER("never", "Nunca");
 
     companion object {
         fun byId(id: String?): TeachMode = entries.firstOrNull { it.id == id } ?: ALWAYS
     }
 }
 
-/** Frequência das falas do coach (#241): escala a janela do porquê de [TeachMode]. [percent] = % da janela; AUTO decide pelos erros (#259). */
+/** Frequência das falas do coach (#241): escala a janela da classe C (rotina) do comentarista. [percent] = % da janela; AUTO decide pelos erros (#259). */
 enum class CoachFrequency(val id: String, val percent: Int) {
     AUTO("auto", 100),
     FEW("few", 200),

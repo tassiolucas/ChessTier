@@ -17,7 +17,7 @@ import app.chesstier.journey.AdaptiveStrength
 import app.chesstier.journey.Opponent
 import app.chesstier.coach.CoachPersonas
 import app.chesstier.coach.director.BasicCoachWriter
-import app.chesstier.coach.director.CoachDirector
+import app.chesstier.coach.director.CommentaryDirector
 import app.chesstier.coach.director.CoachWriter
 import app.chesstier.coach.director.UtteranceSpec
 import app.chesstier.coach.director.ArrowStyle
@@ -34,7 +34,6 @@ import app.chesstier.coach.director.Hint
 import app.chesstier.coach.director.CoachLines
 import app.chesstier.coach.director.HintLadder
 import app.chesstier.coach.threat.Threat
-import app.chesstier.coach.threat.ThreatAlertLimiter
 import app.chesstier.coach.threat.ThreatFinder
 import app.chesstier.coach.director.RetryJudge
 import app.chesstier.coach.director.RetryVerdict
@@ -236,7 +235,7 @@ class TrainingFacade(
         loop?.resign()
     }
 
-    private var director = CoachDirector(CoachPersonas.Lia.voice, random = random)
+    private var director = CommentaryDirector(CoachPersonas.Lia.voice, random = random)
 
     /** Cada fala decidida pelo diretor (para voz, momento de ensino e testes). */
     val utterances: SharedFlow<UtteranceSpec> = MutableSharedFlow(extraBufferCapacity = 16)
@@ -266,7 +265,7 @@ class TrainingFacade(
     }
 
     private fun newDirector() {
-        director = CoachDirector(CoachPersonas.byId(_profile.value.coachId).voice, random = random).also {
+        director = CommentaryDirector(CoachPersonas.byId(_profile.value.coachId).voice, random = random).also {
             it.setMemory(memory)
             it.teachMode = TeachMode.byId(_profile.value.teachMode)
             it.frequency = CoachFrequency.byId(_profile.value.coachFrequency)
@@ -532,23 +531,12 @@ class TrainingFacade(
         override suspend fun analyse(fen: String, multiPv: Int, movetimeMs: Long) =
             analysis.position(fen) ?: error("no analysis for $fen")
     })
-    private val threatLimiter = ThreatAlertLimiter()
 
-    /** The opponent's current threat in the position on the board; null = none (or no answer from the engine). */
-    private suspend fun currentThreat(): Threat? {
-        val fen = runCatching { replayFen(movesUci.value) }.getOrNull() ?: return null
-        return runCatching { threatFinder.threatAfter(fen) }.getOrNull()
-    }
+    /** The opponent's threat in [fen] (player to move); null = none (or no answer from the engine). */
+    private suspend fun threatIn(fen: String): Threat? = runCatching { threatFinder.threatAfter(fen) }.getOrNull()
 
     private fun replayFen(moves: List<String>): String =
         ChessGame().also { g -> moves.forEach { g.applyMove(app.chesstier.chess.Move.fromUci(it) ?: error("Lance inválido: $it")) } }.fen()
-
-    /** Critical-moment alert after the opponent's move [ply], at most once per quiet period. */
-    private suspend fun maybeAlertThreat(ply: Int) {
-        if (movesUci.value.size != ply) return
-        val threat = currentThreat() ?: return
-        if (movesUci.value.size == ply && threatLimiter.tryAlert(ply)) say(CoachLines.threatAlert(threat))
-    }
 
     /** Análise de cada lance da partida atual, na ordem dos lances (índice = ply - 1). */
     private val _analyses = MutableStateFlow<List<MoveAnalysis>>(emptyList())
@@ -1109,7 +1097,6 @@ class TrainingFacade(
     /** Descarta análises em andamento e as dos lances depois de [keepPlies] (takeback, nova partida). */
     private fun resetAnalyses(keepPlies: Int = 0) {
         analysis.invalidate()
-        if (keepPlies == 0) threatLimiter.reset()
         decided.value = Decision(keepPlies, null, null)
         lastSpokenPly = minOf(lastSpokenPly, keepPlies)
         _analyses.value = _analyses.value.filter { it.ply <= keepPlies }
@@ -1155,7 +1142,13 @@ class TrainingFacade(
     /** Conceitos do lance (#4), a partir da análise já publicada. */
     private suspend fun publishInsight(result: MoveAnalysis) {
         val isPlayer = _userColor.value?.let { (it == PlayerColor.WHITE) == (result.mover == app.chesstier.analysis.Side.WHITE) } ?: true
-        val insight = runCatching { InsightBuilder.build(result, isPlayer, movesUci.value.take(result.ply)) }
+        // A leitura da posição (#561) pede o histórico da chance do jogador e, depois do lance do tutor, a ameaça dele.
+        val history = _analyses.value.filter { it.ply < result.ply }.map { a ->
+            val mine = _userColor.value?.let { (it == PlayerColor.WHITE) == (a.mover == app.chesstier.analysis.Side.WHITE) } ?: true
+            if (mine) a.winPctAfter else 100.0 - a.winPctAfter
+        }
+        val threat = if (!isPlayer && result.ply == movesUci.value.size) threatIn(result.fenAfter) else null
+        val insight = runCatching { InsightBuilder.build(result, isPlayer, movesUci.value.take(result.ply), history, threat) }
             .onFailure { logError("Falha nos detectores", it) }
             .getOrNull() ?: return
         _insights.update { current -> (current.filter { it.ply != insight.ply } + insight).sortedBy { it.ply } }
@@ -1170,7 +1163,6 @@ class TrainingFacade(
         awardBadge(insight)
         if (insight.isPlayer) { recordGamePuzzle(result); recordGameMistake(result) }
         direct(insight, analysed = true)
-        if (!insight.isPlayer) maybeAlertThreat(insight.ply)
     }
 
     /** Motor sem resposta: os detectores de conceito não dependem dele, então o lance ainda vira insight para o diretor. */
