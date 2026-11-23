@@ -300,7 +300,7 @@ class CommentaryDirector(
      * Alertas (A1, A2) e erros graves (E1) falam em todos os modos (DoD da #574 e D2; a seção 3.3 da spec dizia que "Nunca"
      * só deixava G1 e A1, mas o erro grave sempre falou e continua). "Só erros graves" mantém a classe A; a dica T2 é só do "Sempre" (D4).
      */
-    private fun allowedByMode(c: Candidate): Boolean = when (teachMode) {
+    private fun allowedByMode(c: Candidate): Boolean = c.event == null || when (teachMode) { // sem evento: memória, correção gradual, comentário simples (não dependem do modo)
         TeachMode.ALWAYS -> true
         TeachMode.BLUNDERS -> c.event != CommentaryEvent.T2 && (c.eventClass == EventClass.A || c.event == CommentaryEvent.A2)
         TeachMode.NEVER -> c.event in ALWAYS_SPEAK
@@ -323,10 +323,10 @@ class CommentaryDirector(
         auto.record(severe)
         val focusBad = if (severe) i.concepts.firstOrNull { it.concept == Concept.HANGS_PIECE } ?: i.missed.firstOrNull() else null
         val carried = (listOfNotNull(focusBad) + i.concepts).firstOrNull { it.concept in memory.recurring }
-        if (carried != null && recurringSaid.add(carried.concept)) {
-            add(Candidate(null, EventClass.A, spec(Intent.RECURRING_MISTAKE, i, carried, Tone.WARM, 95)))
-        }
-        if (severe) errorCandidate(i, hangs, focusBad)?.let(::add)
+        val reminder = carried != null && recurringSaid.add(carried.concept)
+        if (reminder) add(Candidate(null, EventClass.A, spec(Intent.RECURRING_MISTAKE, i, carried, Tone.WARM, 95)))
+        // O lembrete do erro recorrente (uma vez por partida e conceito) fala no lugar do erro grave daquele lance.
+        if (severe && !reminder) errorCandidate(i, hangs, focusBad)?.let(::add)
         errorCommit(i, severe)
         if (!severe) {
             inaccuracy(i)?.let(::add)

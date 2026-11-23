@@ -83,7 +83,7 @@ class DirectorMemoryTest {
         val d = CommentaryDirector(CoachVoice(), random = Random(3)).also { it.setMemory(memory) }
         d.onGameStart(resumed = false)
         assertEquals(Intent.RECURRING_MISTAKE, d.onMove(mi(5, MoveQuality.MISTAKE, listOf(Concept.HANGS_PIECE)))?.intent)
-        assertEquals(Intent.WARN, d.onMove(mi(9, MoveQuality.MISTAKE, listOf(Concept.HANGS_PIECE)))?.intent)
+        assertEquals(Intent.WARN, d.onMove(mi(11, MoveQuality.MISTAKE, listOf(Concept.HANGS_PIECE)))?.intent) // E1: um erro 4 plies depois do outro ficaria em silêncio
         d.onGameStart(resumed = false) // nova partida
         assertEquals(Intent.RECURRING_MISTAKE, d.onMove(mi(5, MoveQuality.MISTAKE, listOf(Concept.HANGS_PIECE)))?.intent)
     }
