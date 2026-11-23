@@ -116,7 +116,7 @@ class DryRunTest(unittest.TestCase):
         code = gp.main(["lia", "--dry-run", "--out", tempfile.gettempdir() + "/never_created_pack",
                         "--voice-file", "nope.json"], env={}, out=out, err=err)
         self.assertEqual(code, 0, err.getvalue())
-        self.assertIn("Falas no banco: 508", out.getvalue())
+        self.assertIn("Falas no banco: 698", out.getvalue())
         self.assertNotIn("Traceback", err.getvalue())
 
 

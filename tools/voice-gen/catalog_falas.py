@@ -301,6 +301,8 @@ KOTLIN = [
      "Mova a peça indicada.", [], True, "alta"),
     ("TrainingFacade.kt", "Lance desfeito.", "Partida", "lance desfeito", "Lance desfeito.", [], True, "baixa"),
     ("TrainingFacade.kt", "Confira a posição no tabuleiro.", "Partida", "peça não reconhecida / vez errada", "Confira a posição no tabuleiro.", [], True, "baixa"),
+    ("TrainingFacade.kt", "Última partida terminada (${session.result ?: \"*\"}). Escolha a cor e começamos outra.", "Partida",
+     "abrir o app com a última partida já terminada", "Última partida terminada ({resultado}). Escolha a cor e começamos outra.", ["resultado"], True, "baixa"),
     ("TrainingFacade.kt", "Fim de partida: $result", "Partida", "fim da partida (resultado)", "Fim de partida: {resultado} ({motivo}).", ["resultado", "motivo"], True, "alta"),
     ("coach/LessonCoach.kt", "A partida acabou. Revise se o rei ficou seguro", "Revisão", "revisão simples (sem banco de frases)",
      "A partida acabou. Revise se o rei ficou seguro, se as peças menores saíram e se algum peão podia correr.", [], True, "baixa"),
@@ -444,7 +446,8 @@ def summarize(lines):
         npcs[t] = agg(nl)
     sarah_plus_common = agg([l for l in real if l["tutor"] in ("sarah", "all") and l["role"] != "npc"])
     return {
-        "total": agg(real), "por_tutor": per, "npcs_por_andar": npcs, "sarah_mais_comuns": sarah_plus_common,
+        "total": agg(real), "por_tutor": per, "npcs_por_andar": npcs,
+        "npcs_total": agg([l for l in real if l["role"] == "npc"]), "sarah_mais_comuns": sarah_plus_common,
         "fragmentos": {"total": len(frags), "caracteres": sum(l["chars"] for l in frags)},
         "frequencia": dict(Counter(l["frequency"] for l in real)),
         "por_fonte": {g: {"falas": len(ls), "caracteres": sum(l["chars"] for l in ls)}
@@ -496,9 +499,12 @@ def render_md(data):
         label = "comuns (todos os tutores)" if name == "all" else name.capitalize() + (" (coach)" if name in PICKABLE else "")
         w(f"| {label} | {a['falas']} | {a['caracteres']} | {a['dinamicas']} | {a['caracteres_dinamicas']} | {a['estaticas']} | "
           f"{a['base']} | {a['caracteres_base']} | {a['sob_demanda']} | {a['caracteres_sob_demanda']} |")
+    npc_all = s["npcs_total"]
+    w(f"| NPCs (12 andares, voz do NPC) | {npc_all['falas']} | {npc_all['caracteres']} | {npc_all['dinamicas']} | {npc_all['caracteres_dinamicas']} | {npc_all['estaticas']} | "
+      f"{npc_all['base']} | {npc_all['caracteres_base']} | {npc_all['sob_demanda']} | {npc_all['caracteres_sob_demanda']} |")
     w(f"| **Total** | **{t['falas']}** | **{t['caracteres']}** | **{t['dinamicas']}** | **{t['caracteres_dinamicas']}** | **{t['estaticas']}** | "
       f"**{t['base']}** | **{t['caracteres_base']}** | **{t['sob_demanda']}** | **{t['caracteres_sob_demanda']}** |\n")
-    w("NPCs (moradores, 4 por andar; `challenge`/`win`/`lose` cada um) ficam fora da tabela acima porque falam com a voz do NPC, não a do tutor:\n")
+    w("A linha NPCs entra no total da tabela. Detalhe por andar (moradores, 4 por andar; `challenge`/`win`/`lose` cada um; falam com a voz do NPC, não a do tutor):\n")
     w("| Andar (tutor) | Falas de NPC | Caracteres |")
     w("|---|---:|---:|")
     for tname, a in s["npcs_por_andar"].items():

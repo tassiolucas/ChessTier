@@ -1,21 +1,21 @@
 # Catálogo de falas dos tutores (voz da Sarah, épico #562, etapa 1)
 
-Gerado por `tools/voice-gen/catalog_falas.py` a partir do commit `9df0ae99`. **Não chama o ElevenLabs nem gasta créditos**: só lê o repositório. Dados completos em `catalogo-falas.json` (uma entrada por fala: id, tutor, contexto, texto, dinâmica, frequência).
+Gerado por `tools/voice-gen/catalog_falas.py` a partir do commit `c7fdef18`. **Não chama o ElevenLabs nem gasta créditos**: só lê o repositório. Dados completos em `catalogo-falas.json` (uma entrada por fala: id, tutor, contexto, texto, dinâmica, frequência).
 
 ## Resumo
 
-- **3042 falas** e **188.530 caracteres** no total (texto limpo como o app fala; dinâmicas contadas pelo molde, sem os espaços preenchidos).
-- **Dinâmicas** (com casa, peça, lance, número, motivo etc.): 879 falas (29%), 56.998 caracteres (30%). Fixas: 2163. Vocativo `{nome}` sozinho conta como fixa (versão sem nome, como no `generate_pack`): 439 falas.
-- **Falas hoje em voz alta (TTS)**: 1430; o resto só aparece no balão ou na tela. Hoje o banco de opinião (Sarah e os 11 tutores) é só texto (#259); só Lia e Phael falam em voz alta.
-- **Sarah** (própria): 210 falas, 13.513 caracteres; com as 43 falas comuns a todos os tutores: **253 falas, 15.471 caracteres**.
+- **3043 falas** e **188.602 caracteres** no total (texto limpo como o app fala; dinâmicas contadas pelo molde, sem os espaços preenchidos).
+- **Dinâmicas** (com casa, peça, lance, número, motivo etc.): 880 falas (29%), 57.070 caracteres (30%). Fixas: 2163. Vocativo `{nome}` sozinho conta como fixa (versão sem nome, como no `generate_pack`): 439 falas.
+- **Falas hoje em voz alta (TTS)**: 1431; o resto só aparece no balão ou na tela. Hoje o banco de opinião (Sarah e os 11 tutores) é só texto (#259); só Lia e Phael falam em voz alta.
+- **Sarah** (própria): 210 falas, 13.513 caracteres; com as 44 falas comuns a todos os tutores: **254 falas, 15.543 caracteres**.
 - Fragmentos que entram dentro de outras falas (razões, nomes de peça, ideias de abertura): 106 trechos, 5.340 caracteres, fora da conta acima.
-- Frequência estimada: alta 52, baixa 1853, média 1137.
+- Frequência estimada: alta 52, baixa 1854, média 1137.
 
 ## Por tutor
 
 | Tutor | Falas | Caracteres | Dinâmicas | Chars dinâmicas | Fixas | Base | Chars base | Sob demanda | Chars sob demanda |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| comuns (todos os tutores) | 43 | 1958 | 20 | 831 | 23 | 0 | 0 | 23 | 1127 |
+| comuns (todos os tutores) | 44 | 2030 | 21 | 903 | 23 | 0 | 0 | 23 | 1127 |
 | Sarah | 210 | 13513 | 24 | 1832 | 186 | 180 | 11445 | 6 | 236 |
 | Raffi | 136 | 8574 | 19 | 1394 | 117 | 112 | 6974 | 5 | 206 |
 | Carol | 130 | 8997 | 18 | 1451 | 112 | 112 | 7546 | 0 | 0 |
@@ -30,9 +30,10 @@ Gerado por `tools/voice-gen/catalog_falas.py` a partir do commit `9df0ae99`. **N
 | Fabiano | 115 | 6106 | 18 | 1133 | 97 | 97 | 4973 | 0 | 0 |
 | Phael (coach) | 699 | 50688 | 311 | 21953 | 388 | 237 | 16291 | 151 | 12444 |
 | Lia (coach) | 698 | 37579 | 319 | 17286 | 379 | 226 | 10512 | 153 | 9781 |
-| **Total** | **3042** | **188530** | **879** | **56998** | **2163** | **1681** | **101814** | **482** | **29718** |
+| NPCs (12 andares, voz do NPC) | 144 | 5924 | 0 | 0 | 144 | 0 | 0 | 144 | 5924 |
+| **Total** | **3043** | **188602** | **880** | **57070** | **2163** | **1681** | **101814** | **482** | **29718** |
 
-NPCs (moradores, 4 por andar; `challenge`/`win`/`lose` cada um) ficam fora da tabela acima porque falam com a voz do NPC, não a do tutor:
+A linha NPCs entra no total da tabela. Detalhe por andar (moradores, 4 por andar; `challenge`/`win`/`lose` cada um; falam com a voz do NPC, não a do tutor):
 
 | Andar (tutor) | Falas de NPC | Caracteres |
 |---|---:|---:|
@@ -103,7 +104,7 @@ Por origem (todos os tutores):
 | `elo` | 1 | 63 |
 | `first-steps` | 39 | 2265 |
 | `intro` | 24 | 2782 |
-| `kotlin` | 35 | 1670 |
+| `kotlin` | 36 | 1742 |
 | `lesson-hint` | 3 | 89 |
 | `lesson-prompt` | 10 | 319 |
 | `npc` | 144 | 5924 |
@@ -134,7 +135,7 @@ Para remover o TTS (etapa 6): `AndroidSpeechEngine`, `IosSpeechEngine`, `NoopSpe
 
 ## Decisões em aberto (para o Tássio, etapa 2)
 
-- **Falas dinâmicas** (879 falas, 29%): ficam em texto, ou geramos em tempo real pela API (custo recorrente), ou montamos a fala por segmentos (frase + peça + casa pré-gerados)? Hoje 64 casas × 6 peças cobrem peça e casa, mas lance, número e motivo não.
+- **Falas dinâmicas** (880 falas, 29%): ficam em texto, ou geramos em tempo real pela API (custo recorrente), ou montamos a fala por segmentos (frase + peça + casa pré-gerados)? Hoje 64 casas × 6 peças cobrem peça e casa, mas lance, número e motivo não.
 - **Voz**: o `voice_id` RGymW84CSmfVugnA5tvA do épico é provável, não confirmado. Não foi usado.
 - **Tutores além da Sarah**: o épico fala em pacote por tutor; a voz dos outros 11 e dos NPCs é a mesma da Sarah ou outra? Muda o custo (tabela acima).
 - **Lia e Phael** têm bancos grandes (~700 falas, mais de 80% dos caracteres de tutores) e hoje são os únicos com TTS em partida. Entram na voz da Sarah?

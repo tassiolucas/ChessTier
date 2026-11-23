@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "sourceCommit": "9df0ae99",
+ "sourceCommit": "c7fdef18",
  "baseCoverage": 0.8,
  "eventsPerGame": {
   "OPINION": 7.0,
@@ -39,31 +39,31 @@
  },
  "summary": {
   "total": {
-   "falas": 3042,
-   "caracteres": 188530,
-   "dinamicas": 879,
-   "caracteres_dinamicas": 56998,
+   "falas": 3043,
+   "caracteres": 188602,
+   "dinamicas": 880,
+   "caracteres_dinamicas": 57070,
    "estaticas": 2163,
    "base": 1681,
    "caracteres_base": 101814,
    "sob_demanda": 482,
    "caracteres_sob_demanda": 29718,
    "vocativo_sem_nome": 439,
-   "ja_falada_hoje": 1430
+   "ja_falada_hoje": 1431
   },
   "por_tutor": {
    "all": {
-    "falas": 43,
-    "caracteres": 1958,
-    "dinamicas": 20,
-    "caracteres_dinamicas": 831,
+    "falas": 44,
+    "caracteres": 2030,
+    "dinamicas": 21,
+    "caracteres_dinamicas": 903,
     "estaticas": 23,
     "base": 0,
     "caracteres_base": 0,
     "sob_demanda": 23,
     "caracteres_sob_demanda": 1127,
     "vocativo_sem_nome": 0,
-    "ja_falada_hoje": 33
+    "ja_falada_hoje": 34
    },
    "sarah": {
     "falas": 210,
@@ -406,25 +406,38 @@
     "ja_falada_hoje": 0
    }
   },
+  "npcs_total": {
+   "falas": 144,
+   "caracteres": 5924,
+   "dinamicas": 0,
+   "caracteres_dinamicas": 0,
+   "estaticas": 144,
+   "base": 0,
+   "caracteres_base": 0,
+   "sob_demanda": 144,
+   "caracteres_sob_demanda": 5924,
+   "vocativo_sem_nome": 0,
+   "ja_falada_hoje": 0
+  },
   "sarah_mais_comuns": {
-   "falas": 253,
-   "caracteres": 15471,
-   "dinamicas": 44,
-   "caracteres_dinamicas": 2663,
+   "falas": 254,
+   "caracteres": 15543,
+   "dinamicas": 45,
+   "caracteres_dinamicas": 2735,
    "estaticas": 209,
    "base": 180,
    "caracteres_base": 11445,
    "sob_demanda": 29,
    "caracteres_sob_demanda": 1363,
    "vocativo_sem_nome": 23,
-   "ja_falada_hoje": 33
+   "ja_falada_hoje": 34
   },
   "fragmentos": {
    "total": 106,
    "caracteres": 5340
   },
   "frequencia": {
-   "baixa": 1853,
+   "baixa": 1854,
    "média": 1137,
    "alta": 52
   },
@@ -582,8 +595,8 @@
     "caracteres": 2782
    },
    "kotlin": {
-    "falas": 35,
-    "caracteres": 1670
+    "falas": 36,
+    "caracteres": 1742
    },
    "lesson-hint": {
     "falas": 3,
@@ -85012,6 +85025,33 @@
    "kind": "line",
    "source": "shared/.../TrainingFacade.kt",
    "screen": "Partida",
+   "event": "abrir o app com a última partida já terminada",
+   "text": "Última partida terminada ({resultado}). Escolha a cor e começamos outra.",
+   "spoken_text": "Última partida terminada ({resultado}). Escolha a cor e começamos outra.",
+   "chars": 72,
+   "dynamic": true,
+   "slots": [
+    "resultado"
+   ],
+   "slot_kinds": [
+    "resultado"
+   ],
+   "pack_kind": "outside",
+   "spoken_today": true,
+   "frequency": "baixa",
+   "uses_per_100_games": null,
+   "once": false,
+   "group": "kotlin",
+   "pack": "dinamica"
+  },
+  {
+   "id": "all.kotlin.35",
+   "tutor": "all",
+   "speaker": "all",
+   "role": "tutor",
+   "kind": "line",
+   "source": "shared/.../TrainingFacade.kt",
+   "screen": "Partida",
    "event": "fim da partida (resultado)",
    "text": "Fim de partida: {resultado} ({motivo}).",
    "spoken_text": "Fim de partida: {resultado} ({motivo}).",
@@ -85034,7 +85074,7 @@
    "pack": "dinamica"
   },
   {
-   "id": "all.kotlin.35",
+   "id": "all.kotlin.36",
    "tutor": "all",
    "speaker": "all",
    "role": "tutor",
