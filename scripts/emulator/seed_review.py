@@ -1,44 +1,28 @@
-"""Seeds free training (#568): picks N solved lesson positions the scenario can play blind.
+"""Seeds Treino livre (#568, #569): writes the app's `chesstier` SharedPreferences with the mistake log of
+mistake_log.json (five white-to-move positions with one legal best move each, all due), and prints one
+`<from> <to>` line per position. The second hint names the piece's square, which tells the scenario which
+position is on screen.
 
-Usage: seed_review.py <floor-tsv> <n> <prefs-xml-out>
-Picks positions whose solution is the opponent's opening move plus one player move (the Lichess layout: the
-player moves second, so white to move in the FEN means the player has black), each with a different from-square
-of the player's move (the app's hint names that square, so the scenario learns which position is on screen).
-Writes the `chesstier` SharedPreferences file with those ids as solved; prints one `<from> <to>` line per position.
+Usage: seed_review.py <mistake_log.json> <prefs-xml-out>
 """
 import json
 import sys
 from xml.sax.saxutils import escape
 
 
-def pick(rows, n):
-    chosen, froms = [], set()
-    for row in rows:
-        if row.startswith("#") or not row.strip():
-            continue
-        cols = row.rstrip("\n").split("\t")
-        if len(cols) < 3:
-            continue
-        pid, fen, moves = cols[0], cols[1], cols[2].split()
-        if len(moves) != 2 or fen.split()[1] != "w" or moves[1][:2] in froms:
-            continue
-        froms.add(moves[1][:2])
-        chosen.append((pid, moves[1][:2], moves[1][2:4]))
-        if len(chosen) == n:
-            return chosen
-    raise SystemExit("not enough positions")
-
-
-def main(path, n, out):
+def main(path, out):
     with open(path, encoding="utf-8") as f:
-        chosen = pick(f, int(n))
-    training = json.dumps({"solved": [c[0] for c in chosen]}, separators=(",", ":"))
+        log = json.load(f)
+    moves = [(e["bestUci"][:2], e["bestUci"][2:4]) for e in log["entries"]]
+    if len({a for a, _ in moves}) != len(moves):
+        raise SystemExit("every position needs its own from-square")
+    text = json.dumps(log, separators=(",", ":"))
     with open(out, "w", encoding="utf-8") as f:
         f.write("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n")
-        f.write('    <string name="puzzle-training.v1">%s</string>\n</map>\n' % escape(training, {'"': "&quot;"}))
-    for _, a, b in chosen:
+        f.write('    <string name="mistake_log">%s</string>\n</map>\n' % escape(text, {'"': "&quot;"}))
+    for a, b in moves:
         print(a, b)
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:3])

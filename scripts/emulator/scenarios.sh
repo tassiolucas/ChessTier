@@ -345,16 +345,15 @@ body_tactics_motives() {
   done
 }
 
-# #568: free training ("Treino livre") froze the app after "Isso! Posição resolvida." when "Próxima posição" was
-# tapped: every tap parsed the 12 lesson packs on Main. Five solved positions are seeded into the debug app's
-# preferences (seed_review.py: distinct from-squares, one player move each, the player has black), then five positions are played in a row:
-# the second "Dica" names the piece's square, the seeded map gives the destination, and "Próxima posição" must show
-# the next board within REVIEW_NEXT_S without an "ANR in" in logcat. A main-thread dump (kill -3) is taken at the
-# first "Próxima posição" so the PR shows what Main was doing.
+# #568: after "Isso! Posição resolvida." the app froze ("ChessTier não está respondendo") near "Próxima posição": the
+# lesson-pack parse ran on Main on every tap (#547's cause). Treino livre (#569) is seeded with five due mistakes
+# (mistake_log.json, via run-as), then five positions are played in a row: the hint names the piece's square, the
+# seeded map gives the destination, and "Próxima posição" must show the next board within REVIEW_NEXT_S with no
+# "ANR in" in logcat. Main-thread dumps (kill -3) are taken around the first "Próxima posição".
 REVIEW_NEXT_S=${REVIEW_NEXT_S:-60}
 REVIEW_MOVES=""
 seed_review() {
-  REVIEW_MOVES=$(python3 -I "$HERE/seed_review.py" "$HERE/../../composeApp/src/commonMain/composeResources/files/lessons/floor-01.tsv" 5 "$OUT/chesstier.xml") || return 1
+  REVIEW_MOVES=$(python3 -I "$HERE/seed_review.py" "$HERE/mistake_log.json" "$OUT/chesstier.xml") || return 1
   echo "$REVIEW_MOVES"
   adb shell am force-stop chesstier.app
   adb push "$OUT/chesstier.xml" /data/local/tmp/chesstier.xml >/dev/null || return 1
@@ -376,10 +375,9 @@ review_play_one() { # play the position on screen with its seeded move; ends on 
   [ -n "$sq" ] || { echo "hint never named a square"; return 1; }
   dst=$(echo "$REVIEW_MOVES" | awk -v f="$sq" '$1 == f { print $2 }')
   [ -n "$dst" ] || { echo "square $sq is not one of the seeded positions"; return 1; }
-  # The player has black here (the pack's first move is the opponent's), so the board is flipped; try both
-  # orientations like academy_move_by_hint: the right one selects the piece (the board region changes).
+  # White moves in every seeded position (board not flipped); both orientations are tried anyway, like academy_move_by_hint.
   before=$(board_digest $rect) || return 1
-  for flip in flip ""; do
+  for flip in "" flip; do
     a=$(UI squarepx $rect "$sq" $flip); b=$(UI squarepx $rect "$dst" $flip)
     tap $a; sleep 1
     sel=$(board_digest $rect) || return 1
@@ -404,11 +402,12 @@ review_next() { # review_next <n>: tap "Próxima posição"; the next board must
 }
 body_free_review() {
   step review-seed 1 seed_review
-  step review-open 1 wait_text "Dica" 240 # cold: the 12 packs are read once, sharing the 2 cores with the startup loaders (126 s in #553)
+  step review-open 1 wait_text "Dica" 240
   local i
   for i in 1 2 3 4 5; do
     step "review-play-$i" 1 review_play_one
-    step "review-next-$i" 1 review_next "$i"
+    # The fifth answer empties today's queue: it has no next position, only the empty state.
+    [ "$i" = 5 ] || step "review-next-$i" 1 review_next "$i"
   done
 }
 

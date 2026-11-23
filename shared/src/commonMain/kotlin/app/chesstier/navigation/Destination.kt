@@ -76,7 +76,7 @@ sealed interface Destination {
         override val key = if (tutorId == "sarah") "play-lesson:$number" else "play-lesson:$tutorId:$number"
     }
 
-    /** Free training: random review of the lesson positions already solved (#355). */
+    /** Treino livre: review of the player's own mistakes in spaced repetition (#569; was a random lesson review, #355). */
     data object LessonReview : FullScreen { override val key = "lesson-review" }
 
     /** Academy > Táticas (6e): themes, daily puzzle and the Woodpecker cycle (#304). */
