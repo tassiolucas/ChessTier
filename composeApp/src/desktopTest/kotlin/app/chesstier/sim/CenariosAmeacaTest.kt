@@ -35,29 +35,5 @@ class CenariosAmeacaTest {
         print("depois-do-alerta")
     }
 
-    /** #559: depois de cada fala do tutor o lance seguinte entra; nada além de ensino/revisão silencia o tabuleiro. */
-    @Test
-    fun tabuleiroAceitaLanceDepoisDeCadaFalaDoTutor() = simular(
-        "ameaca-tabuleiro-aceita-lance",
-        oponente = listOf("d7d5", "d5d4", "a7a6", "a6a5", "b7b6"),
-    ) {
-        abrirJogar()
-        novaPartida(PlayerColor.WHITE)
-        var falas = facade.coachFeed.value.size
-        for ((i, lance) in listOf("e2e4", "b1c3", "h2h3", "a2a3").withIndex()) {
-            val antes = lances.size
-            conferir("sem ensino/revisão a tela entrega o tabuleiro jogável") {
-                app.chesstier.ui.boardInput(PLAY, null, swapOpen = false, teaching = facade.teaching.value != null, reviewing = facade.review.value != null) === PLAY
-            }
-            tocar(lance)
-            esperar("lance ${i + 1} e resposta do oponente", timeoutMs = 15_000) { lances.size == antes + 2 }
-            esperar("a fala do tutor", timeoutMs = 15_000) { facade.coachFeed.value.size > falas }
-            falas = facade.coachFeed.value.size
-        }
-        print("tabuleiro-jogavel")
-    }
-
-    private companion object {
-        val PLAY = app.chesstier.ui.BoardInteraction({ true }, { emptySet() }, { _, _ -> })
-    }
+    // #559: "o toque entra depois de cada fala do tutor" é testado na tela real: ui/PlayBoardAcceptsTapTest (roda no PR).
 }
