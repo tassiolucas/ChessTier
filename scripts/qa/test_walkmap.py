@@ -4,6 +4,7 @@ import shutil
 import stat
 import subprocess
 import tempfile
+import time
 import unittest
 
 import walkmap
@@ -93,36 +94,67 @@ class ReportTest(unittest.TestCase):
 
 
 FAKE_ADB = r"""#!/usr/bin/env bash
-# Fake adb: logs every call; serves canned screens.
+# Fake adb: logs every call; serves canned screens. Knobs (env): FAKE_CRASH=app|other, FAKE_ANR=always|once|other,
+# FAKE_NOPID=1 (processo morto), FAKE_UI2/FAKE_UI_AFTER_SWIPES (a 2ª tela aparece depois de N swipes).
 echo "$*" >> "$FAKE_LOG"
 case "$1 $2" in
-  "pull -q") if [ -n "${FAKE_EMPTY_FIRST:-}" ] && [ ! -e "$FAKE_LOG.empty" ]; then : > "$4"; touch "$FAKE_LOG.empty"; else cp "$FAKE_UI" "$4"; fi;;
+  "pull -q")
+    if [ -n "${FAKE_EMPTY_FIRST:-}" ] && [ ! -e "$FAKE_LOG.empty" ]; then : > "$4"; touch "$FAKE_LOG.empty"
+    elif [ -n "${FAKE_UI_AFTER_SWIPES:-}" ] && [ "$(grep -c '^shell input swipe' "$FAKE_LOG")" -ge "$FAKE_UI_AFTER_SWIPES" ]; then cp "$FAKE_UI2" "$4"
+    else cp "$FAKE_UI" "$4"; fi;;
   "shell settings") [ "$3" = get ] && { [ "$5" = hide_error_dialogs ] && echo null || echo 1.0; };;
+  "shell pidof") [ -z "${FAKE_NOPID:-}" ] && echo 1234;;
   "exec-out screencap") printf 'PNG';;
-  "logcat -b") [ -n "${FAKE_CRASH:-}" ] && echo "FATAL EXCEPTION: main";;
+esac
+case "$*" in
+  "logcat -b crash -d")
+    case "${FAKE_CRASH:-}" in
+      app) printf 'E AndroidRuntime: FATAL EXCEPTION: main\nE AndroidRuntime: Process: chesstier.app, PID: 99\n';;
+      other) printf 'E AndroidRuntime: FATAL EXCEPTION: main\nE AndroidRuntime: Process: com.android.commands.uiautomator, PID: 7\n';;
+    esac;;
+  "logcat -d")
+    n=$(grep -c '^logcat -c$' "$FAKE_LOG")
+    case "${FAKE_ANR:-}" in
+      always) echo "E ActivityManager: ANR in chesstier.app (chesstier.app/app.chesstier.MainActivity)";;
+      once) [ "$n" -le 1 ] && echo "E ActivityManager: ANR in chesstier.app (chesstier.app/app.chesstier.MainActivity)";;
+      other) echo "E ActivityManager: ANR in com.other.app (com.other.app/.Main)";;
+    esac;;
 esac
 exit 0
 """
 UI_XML = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0">
 <node text="Início" content-desc="" bounds="[0,2200][270,2400]" />
 <node text="Colecionáveis" content-desc="" bounds="[800,2200][1080,2400]" /></hierarchy>"""
+UI_DIALOG = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0">
+<node text="ChessTier isn't responding" content-desc="" bounds="[100,900][980,1000]" />
+<node text="Início" content-desc="" bounds="[0,2200][270,2400]" /></hierarchy>"""
+UI_TRAIL_TOP = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0">
+<node text="" content-desc="Lição 15, Xeque-mate, em andamento" bounds="[0,400][1080,600]" /></hierarchy>"""
+UI_TRAIL_LESSON1 = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0">
+<node text="" content-desc="Lição 1, Como cada peça anda, concluída" bounds="[0,400][1080,600]" /></hierarchy>"""
 
 
 class WalkScriptTest(unittest.TestCase):
-    def run_walk(self, *args, crash=False, empty_first=False):
+    def run_walk(self, *args, crash=None, empty_first=False, ui=UI_XML, **extra):
         d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d)
         bindir = os.path.join(d, "bin"); os.makedirs(bindir)
         adb = os.path.join(bindir, "adb"); open(adb, "w").write(FAKE_ADB); os.chmod(adb, os.stat(adb).st_mode | stat.S_IEXEC)
-        ui = os.path.join(d, "ui.xml"); open(ui, "w", encoding="utf-8").write(UI_XML)
+        uip = os.path.join(d, "ui.xml"); open(uip, "w", encoding="utf-8").write(ui)
         env = dict(os.environ, PATH=bindir + os.pathsep + os.environ["PATH"], FAKE_LOG=os.path.join(d, "adb.log"),
-                   FAKE_UI=ui, WALK_SETTLE="0", WALK_EXPECT_S="2", WALK_ESPERA_MAX="2", FLOW_S="2")
+                   FAKE_UI=uip, WALK_SETTLE="0", WALK_EXPECT_S="2", WALK_ESPERA_MAX="2", FLOW_S="2", WALK_RETRY_WAIT="0")
         if crash:
-            env["FAKE_CRASH"] = "1"
+            env["FAKE_CRASH"] = crash
         if empty_first:
             env["FAKE_EMPTY_FIRST"] = "1"
+        env.update(extra)
+        if "ui2" in extra:
+            ui2 = os.path.join(d, "ui2.xml"); open(ui2, "w", encoding="utf-8").write(env.pop("ui2")); env["FAKE_UI2"] = ui2
         out = os.path.join(d, "out")
         p = subprocess.run(["bash", os.path.join(HERE, "walk.sh"), "-o", out, *args], env=env, capture_output=True, text=True)
         return p, out, open(env["FAKE_LOG"]).read() if os.path.exists(env["FAKE_LOG"]) else ""
+
+    def results(self, out):
+        return open(os.path.join(out, "results.tsv"), encoding="utf-8").read()
 
     def test_syntax(self):
         self.assertEqual(subprocess.run(["bash", "-n", os.path.join(HERE, "walk.sh")]).returncode, 0)
@@ -147,15 +179,82 @@ class WalkScriptTest(unittest.TestCase):
         self.assertIn("intro-video\tFALHOU\ttexto ausente: Pular", open(os.path.join(out, "results.tsv"), encoding="utf-8").read())
 
     def test_crash_in_logcat_fails_the_walk(self):
-        p, out, _ = self.run_walk("--only", "home", crash=True)
+        p, out, _ = self.run_walk("--only", "home", crash="app")
         self.assertNotEqual(p.returncode, 0)
-        self.assertIn("home\tCRASH", open(os.path.join(out, "results.tsv"), encoding="utf-8").read())
+        self.assertIn("home\tCRASH\tFATAL EXCEPTION", self.results(out))
+        self.assertTrue(os.path.isfile(os.path.join(out, "shots", "home.png")))
+        self.assertTrue(os.path.isfile(os.path.join(out, "logcat-home.txt")))
+
+    def test_fatal_exception_of_another_process_is_not_a_crash(self):  # ex.: o NPE do próprio uiautomator dump
+        p, out, _ = self.run_walk("--only", "home", crash="other")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("home\tOK", self.results(out))
+
+    def test_anr_of_another_app_is_ignored(self):
+        p, out, _ = self.run_walk("--only", "home", FAKE_ANR="other")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("home\tOK", self.results(out))
+
+    def test_dead_process_is_a_crash_with_its_own_screenshot(self):
+        p, out, _ = self.run_walk("--only", "home", FAKE_NOPID="1")
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("home\tCRASH\tprocesso chesstier.app morreu", self.results(out))
+        self.assertTrue(os.path.isfile(os.path.join(out, "shots", "home.png")))
+
+    def test_anr_dialog_is_kept_as_the_screenshot_and_marks_anr(self):
+        p, out, log = self.run_walk("--only", "home", ui=UI_DIALOG, WALK_RETRY_WAIT="0")
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("home\tANR", self.results(out))
+        self.assertTrue(os.path.isfile(os.path.join(out, "shots", "home.png")))
+        self.assertTrue(os.path.isfile(os.path.join(out, "shots", "home.ui.xml")))
+        self.assertIn("isn't responding", open(os.path.join(out, "shots", "home.ui.xml"), encoding="utf-8").read())
+        self.assertIn("hide_error_dialogs 0", log)  # o diálogo precisa aparecer para ser fotografado
+
+    def test_cold_start_anr_is_retried_once_and_fails_if_it_repeats(self):
+        p, out, log = self.run_walk("--only", "home", FAKE_ANR="always")
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("home\tANR\tANR nas 2 tentativas", self.results(out))
+        self.assertEqual(log.count("chesstier-debug://open/home"), 2)
+        self.assertTrue(os.path.isfile(os.path.join(out, "shots", "home.anr1.png")))
+
+    def test_cold_start_anr_that_passes_on_retry_is_ok_but_recorded(self):
+        p, out, log = self.run_walk("--only", "home", FAKE_ANR="once")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual(log.count("chesstier-debug://open/home"), 2)
+        self.assertIn("home\tOK\t[ANR recuperado] ANR no cold start na 1ª tentativa", self.results(out))
+        self.assertIn("ANR no cold start recuperado na 2ª tentativa: 1 (home)", open(os.path.join(out, "report.md"), encoding="utf-8").read())
+
+    def test_screen_timeout_cuts_a_stuck_screen(self):
+        t0 = time.time()
+        p, out, _ = self.run_walk("--only", "intro-video", "--screen-timeout", "1", WALK_EXPECT_S="60")
+        self.assertLess(time.time() - t0, 20)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("limite de 1s da tela", self.results(out))
+
+    def test_total_timeout_leaves_the_rest_not_run_and_fails(self):
+        p, out, _ = self.run_walk("--total-timeout", "2", WALK_SETTLE="3")
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("NAO-RODOU\tlimite total de 2s", self.results(out))
+
+    def test_timeouts_must_be_numbers(self):
+        p, _, _ = self.run_walk("--only", "home", "--screen-timeout", "abc")
+        self.assertEqual(p.returncode, 2)
+
+    def test_play_lesson_scrolls_the_trail_to_lesson_1_before_tapping(self):
+        p, out, log = self.run_walk("--only", "play-lesson", ui=UI_TRAIL_TOP, ui2=UI_TRAIL_LESSON1, FAKE_UI_AFTER_SWIPES="2")
+        lines = log.splitlines()
+        swipes = [i for i, l in enumerate(lines) if l.startswith("shell input swipe")]
+        taps = [i for i, l in enumerate(lines) if l.startswith("shell input tap")]
+        self.assertEqual(len(swipes), 2, log)
+        self.assertTrue(taps and taps[0] > swipes[-1], "tocou antes de rolar até a Lição 1")
+        self.assertIn("input tap 540 500", log)  # centro da Lição 1, achada pelo texto
+        self.assertNotIn("play-lesson\tOK", self.results(out))  # a tela não muda no fake: não pode dar falso-OK
 
     def test_settings_are_restored_at_the_end(self):
         p, _, log = self.run_walk("--only", "collectibles")
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         lines = log.splitlines()
-        self.assertIn("shell settings put global hide_error_dialogs 1", lines)
+        self.assertIn("shell settings put global hide_error_dialogs 0", lines)
         self.assertIn("shell settings put global window_animation_scale 0", lines)
         self.assertEqual(lines[-1 - lines[::-1].index("shell settings delete global hide_error_dialogs")], "shell settings delete global hide_error_dialogs")
         self.assertGreater(len(lines) - 1 - lines[::-1].index("shell settings put global animator_duration_scale 1.0"), lines.index("shell settings put global animator_duration_scale 0"))

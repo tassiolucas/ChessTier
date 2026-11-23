@@ -2,15 +2,23 @@
 # Regressivo no emulador (qabox-reg): percorre docs/qa/mapa-de-telas.json num emulador local (adb), tira um
 # print de cada tela, grava um vídeo por fluxo, detecta crash/ANR e gera report.md/report.html com o print
 # ao lado da referência aprovada. Só debug (usa o deeplink chesstier-debug://open/<alvo>, ver LaunchTarget).
-# Uso: walk.sh [-a apk] [-o out-dir] [-m mapa.json] [--only <id>] [--list] [--validate]
-# Saída: 0 se nenhuma tela caiu (FALHOU/CRASH/ANR); telas manuais ficam como MANUAL.
+# Uso: walk.sh [-a apk] [-o out-dir] [-m mapa.json] [--only <id>] [--screen-timeout s] [--total-timeout s]
+#              [--retry-wait s] [--list] [--validate]
+#   --screen-timeout s  limite de cada tela (por tentativa), em segundos (env WALK_SCREEN_S, padrão 300)
+#   --total-timeout s   limite do walk inteiro (env WALK_TOTAL_S, padrão 0 = sem limite); as telas que sobrarem
+#                       ficam NAO-RODOU e o walk reprova. Sem limite fixo: dimensione por telas x cold start.
+#   --retry-wait s      espera antes de repetir uma tela com ANR no cold start (env WALK_RETRY_WAIT, padrão 20)
+# Saída: 0 se nenhuma tela caiu (FALHOU/CRASH/ANR); telas manuais ficam como MANUAL. ANR no cold start é
+# repetido uma vez; se passar na 2ª, a tela fica OK com o ANR registrado na nota ("[ANR recuperado]").
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
 MAP=$ROOT/docs/qa/mapa-de-telas.json; OUT=; APK=; ONLY=; MODE=walk
+SCREEN_S=${WALK_SCREEN_S:-300}; TOTAL_S=${WALK_TOTAL_S:-0}; RETRY_WAIT=${WALK_RETRY_WAIT:-20}
 while [ $# -gt 0 ]; do
   case $1 in
     -a) APK=$2; shift 2;; -o) OUT=$2; shift 2;; -m) MAP=$2; shift 2;; --only) ONLY=$2; shift 2;;
+    --screen-timeout) SCREEN_S=$2; shift 2;; --total-timeout) TOTAL_S=$2; shift 2;; --retry-wait) RETRY_WAIT=$2; shift 2;;
     --list) MODE=list; shift;; --validate) MODE=validate; shift;;
     -h|--help) sed -n 2,6p "$0"; exit 0;; *) echo "argumento desconhecido: $1" >&2; exit 2;;
   esac
@@ -22,6 +30,9 @@ UI() { python3 -I "$ROOT/scripts/emulator/uidump.py" "$@"; }
 OUT=${OUT:-$ROOT/build/qa-walk/$(date +%Y%m%d-%H%M%S)}
 PKG=chesstier.app
 SETTLE=${WALK_SETTLE:-3}; EXPECT_S=${WALK_EXPECT_S:-30}; ESPERA_MAX=${WALK_ESPERA_MAX:-600}
+for v in SCREEN_S TOTAL_S RETRY_WAIT; do case ${!v} in ''|*[!0-9]*) echo "$v inválido: ${!v} (segundos, inteiro)" >&2; exit 2;; esac; done
+[ "$SCREEN_S" -gt 0 ] || { echo "SCREEN_S precisa ser > 0" >&2; exit 2; }
+APP_LABEL=${WALK_APP_LABEL:-ChessTier}  # nome que aparece nos diálogos "<app> isn't responding" / "keeps stopping"
 mkdir -p "$OUT/shots" "$OUT/video"
 RES="$OUT/results.tsv"; : > "$RES"
 MAPPY validate "$MAP" "$ROOT" || { echo "mapa inválido" >&2; exit 2; }
@@ -38,13 +49,41 @@ dump() { # até 3 tentativas: o uiautomator às vezes deixa o ui.xml vazio; sem 
 }
 has_text() { UI text "$OUT/ui.xml" "$1" >/dev/null; }
 tap_text() { local xy; xy=$(UI text "$OUT/ui.xml" "$1") && adb shell input tap $xy; }
-wait_text() { local end=$(( $(date +%s) + ${2:-$EXPECT_S} ))
-  while [ "$(date +%s)" -lt "$end" ]; do dump; has_text "$1" && return 0; sleep 1; done; return 1; }
+now() { date +%s; }
+SCREEN_END=0; TOTAL_END=0; [ "$TOTAL_S" -gt 0 ] && TOTAL_END=$(( $(now) + TOTAL_S ))
+cap_end() { # cap_end <epoch>: limita ao fim da tela (e do walk, se houver limite total)
+  local e=$1; [ "$SCREEN_END" -gt 0 ] && [ "$e" -gt "$SCREEN_END" ] && e=$SCREEN_END; echo "$e"; }
+timed_out() { [ "$SCREEN_END" -gt 0 ] && [ "$(now)" -ge "$SCREEN_END" ]; }
+# Diálogo do sistema sobre o app (ANR ou "parou"): sem sentido seguir esperando texto da tela.
+dialog_up() { local t
+  for t in "$APP_LABEL isn't responding" "$APP_LABEL isn’t responding" "$APP_LABEL keeps stopping" "$APP_LABEL has stopped" \
+           "$APP_LABEL não está respondendo" "$APP_LABEL parou"; do has_text "$t" && return 0; done; return 1; }
+wait_text() { local end; end=$(cap_end $(( $(now) + ${2:-$EXPECT_S} )))
+  while [ "$(now)" -lt "$end" ]; do dump; has_text "$1" && return 0; dialog_up && return 1; sleep 1; done; return 1; }
 tap_exact() { local xy; xy=$(UI exact "$OUT/ui.xml" "$1") && adb shell input tap $xy; }
-wait_gone() { local end=$(( $(date +%s) + ${2:-10} )) # espera o texto sumir da tela
-  while [ "$(date +%s)" -lt "$end" ]; do dump; has_text "$1" || return 0; sleep 1; done; return 1; }
-wait_any() { local end=$(( $(date +%s) + ${1:-$EXPECT_S} )) t; shift # espera qualquer um dos textos
-  while [ "$(date +%s)" -lt "$end" ]; do dump; for t in "$@"; do has_text "$t" && return 0; done; sleep 1; done; return 1; }
+wait_gone() { local end; end=$(cap_end $(( $(now) + ${2:-10} ))) # espera o texto sumir da tela
+  while [ "$(now)" -lt "$end" ]; do dump; dialog_up && return 1; has_text "$1" || return 0; sleep 1; done; return 1; }
+wait_any() { local end t; end=$(cap_end $(( $(now) + ${1:-$EXPECT_S} ))); shift # espera qualquer um dos textos
+  while [ "$(now)" -lt "$end" ]; do dump; for t in "$@"; do has_text "$t" && return 0; done; dialog_up && return 1; sleep 1; done; return 1; }
+# Rola a lista até o texto aparecer (nunca toque por coordenada fixa): primeiro para o topo, depois para o fim.
+SW=; SH=
+screen_size() { [ -n "$SW" ] && return 0
+  local wh; wh=$(adb shell wm size 2>/dev/null | tr -d '\r' | grep -oE '[0-9]+x[0-9]+' | tail -1)
+  SW=${wh%x*}; SH=${wh#*x}; [ -n "$SW" ] && [ -n "$SH" ] || { SW=1080; SH=2400; }; }
+scroll_to_text() { # scroll_to_text <texto> [máx. de rolagens por sentido]
+  local max=${2:-12} dir i prev cur x y1 y2
+  screen_size; x=$((SW / 2))
+  dump; has_text "$1" && return 0
+  for dir in top bottom; do
+    if [ $dir = top ]; then y1=$((SH * 30 / 100)); y2=$((SH * 75 / 100)); else y1=$((SH * 75 / 100)); y2=$((SH * 30 / 100)); fi
+    prev=
+    for i in $(seq "$max"); do
+      timed_out && return 1
+      adb shell input swipe $x $y1 $x $y2 300; sleep 1; dump; has_text "$1" && return 0
+      cur=$(md5sum < "$OUT/ui.xml"); [ "$cur" = "$prev" ] && break; prev=$cur  # a lista parou de andar: chegou na ponta
+    done
+  done
+  return 1; }
 # O tabuleiro do jogo livre é um Canvas (sem nós): acha-se pelas cores no screencap. Sem tabuleiro, falha sem tocar.
 board_move() { # board_move <de> <para>
   local rect a b
@@ -67,19 +106,26 @@ flow_free_match() { wait_tap "Começar a partida" "${FLOW_S:-60}" || { echo "sem
   has_text "Primeira partida" && { tap_exact "Começar"; wait_text "Sem lances ainda" 30 || { echo "a partida não abriu" >&2; return 1; }; }
   board_move e2 e4 || return 1
   wait_gone "Sem lances ainda" 15 || { echo "o lance e2-e4 não aconteceu (histórico segue vazio)" >&2; return 1; }; }
-flow_play_lesson() { wait_text "Lição 1," "${FLOW_S:-30}" || return 1
-  tap_text "em andamento" || tap_text "Lição 1," || return 1  # a lição atual (ou a 1) pelo texto, nunca por coordenada
+# A trilha pode abrir rolada para a lição atual: rola até a Lição 1 e toca nela (pelo texto), nunca na lição atual.
+flow_play_lesson() { wait_text "Lição" "${FLOW_S:-30}" || return 1
+  scroll_to_text "Lição 1," || { echo "a Lição 1 não apareceu na trilha mesmo rolando" >&2; return 1; }
+  tap_text "Lição 1," || return 1
   wait_any 30 "Vamos do zero" "Posição 1 de" || { echo "a lição não abriu (a trilha continua na tela)" >&2; return 1; }
   has_text "Lição 1," && ! has_text "Vamos do zero" && ! has_text "Posição 1 de" && return 1; return 0; }
-# crash/ANR desde o logcat -c do início da tela: buffer crash, "ANR in" e o diálogo "isn't responding".
+# crash/ANR do chesstier.app desde o logcat -c do início da tela. Só conta o nosso processo: o "FATAL EXCEPTION" de
+# outro (ex.: o próprio uiautomator dump) e o "ANR in" de outro app não reprovam a tela.
+PKG_RE=${PKG//./\\.}
 health() {
-  local crash anr
-  crash=$(adb logcat -b crash -d 2>/dev/null | grep -E "FATAL EXCEPTION|Process: $PKG" | head -3)
-  anr=$(adb logcat -d 2>/dev/null | grep -E "ANR in $PKG|ANR in .*chesstier|Application Not Responding" | head -2)
-  dump; has_text "not responding" && anr="${anr:-dialog not responding}"
-  has_text "isn't responding" && anr="${anr:-dialog isnt responding}"
+  local crash anr pid
+  crash=$(adb logcat -b crash -d 2>/dev/null | awk -v p="Process: $PKG," '
+    /FATAL EXCEPTION/ { f = 4; l = $0; sub(/^.*FATAL EXCEPTION/, "FATAL EXCEPTION", l); next }
+    f > 0 { f--; if (index($0, p)) { print l " (" p ")"; f = 0; n++; if (n >= 3) exit } }')
+  anr=$(adb logcat -d 2>/dev/null | grep -E "ANR in $PKG_RE([^.A-Za-z0-9_]|$)" | head -2)
+  dump; dialog_up && anr="${anr:-diálogo de ANR/parou do $APP_LABEL na tela}"
   [ -n "$crash" ] && { echo "CRASH	$crash"; return; }
   [ -n "$anr" ] && { echo "ANR	$anr"; return; }
+  pid=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')
+  [ -z "$pid" ] && { echo "CRASH	processo $PKG morreu (sem FATAL EXCEPTION do app no logcat; ver logcat-<tela>.txt)"; return; }
   echo "OK	"
 }
 [ -n "$APK" ] && { adb install -r -g "$APK" >/dev/null || { echo "install falhou" >&2; exit 2; }; }
@@ -96,28 +142,59 @@ trap cleanup EXIT; trap 'exit 130' INT TERM
 for k in immersive_mode_confirmations; do save_setting secure $k; done
 for k in hide_error_dialogs window_animation_scale transition_animation_scale animator_duration_scale; do save_setting global $k; done
 adb shell settings put secure immersive_mode_confirmations confirmed
-adb shell settings put global hide_error_dialogs 1 || true
+# Diálogos de ANR/crash ficam visíveis (WALK_HIDE_DIALOGS=1 os esconde): é o print do diálogo que prova a falha.
+adb shell settings put global hide_error_dialogs "${WALK_HIDE_DIALOGS:-0}" || true
 for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s 0; done
+
+shoot() { adb exec-out screencap -p > "$OUT/shots/$1.png"; }
+# Uma tentativa da tela: abre, espera o expect, roda o fluxo, checa saúde e tira o print (o diálogo, se houver).
+# Define status/note e cold_anr (1 = o app tomou ANR/caiu ainda na abertura, antes do fluxo).
+attempt() {
+  SCREEN_END=$(( $(now) + SCREEN_S )); [ "$TOTAL_END" -gt 0 ] && [ "$SCREEN_END" -gt "$TOTAL_END" ] && SCREEN_END=$TOTAL_END
+  adb logcat -c; adb logcat -b crash -c 2>/dev/null
+  launch "$target"; sleep "$SETTLE"
+  status=OK; note=; cold_anr=0
+  if [ "$expect" != "-" ]; then
+    IFS='|' read -ra want <<< "$expect"
+    for w in "${want[@]}"; do wait_text "$w" "$([ "${espera:-0}" -gt 0 ] && echo "$((espera < ESPERA_MAX ? espera : ESPERA_MAX))" || echo "$EXPECT_S")" || {
+      status=FALHOU; note="texto ausente: $w"; has_text "Carregando" && note="$note (ainda 'Carregando…' após ${espera:-$EXPECT_S}s)"
+      timed_out && note="$note (limite de ${SCREEN_S}s da tela)"; break; }; done
+  fi
+  if [ "$status" != OK ]; then # a abertura falhou: foi ANR/queda no cold start?
+    h=$(health); [ "${h%%	*}" = ANR ] && cold_anr=1
+  fi
+  flow_ran=0
+  if [ "$status" = OK ] && declare -F "$fn" >/dev/null; then flow_ran=1; "$fn" || { status=FALHOU; note="fluxo $fn falhou"; timed_out && note="$note (limite de ${SCREEN_S}s da tela)"; }; fi
+  sleep 1; h=$(health); hs=${h%%	*}; hn=${h#*	}
+  shoot "$id"  # depois da saúde: com o diálogo de ANR/crash na tela, o print é o diálogo, não o launcher
+  if [ "$hs" != OK ]; then
+    [ "$hs" = ANR ] && [ "$flow_ran" = 0 ] && cold_anr=1  # ANR sem ter chegado ao fluxo = cold start
+    status=$hs; note=$hn; adb logcat -d > "$OUT/logcat-$id.txt" 2>/dev/null; cp "$OUT/ui.xml" "$OUT/shots/$id.ui.xml" 2>/dev/null
+    foco=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | sed 's/^ *//'); [ -n "$foco" ] && note="$note [$foco]"
+  fi
+}
 
 FAILED=0
 while IFS=$'\t' read -r -u 3 id dev manual fluxo expect espera ref; do
   echo "== $id ($dev)"
   if [ "$manual" = 1 ]; then printf '%s\tMANUAL\tsem deeplink: ver passos no mapa\n' "$id" >> "$RES"; continue; fi
-  adb logcat -c; adb logcat -b crash -c 2>/dev/null
+  if [ "$TOTAL_END" -gt 0 ] && [ "$(now)" -ge "$TOTAL_END" ]; then
+    printf '%s\tNAO-RODOU\tlimite total de %ss do walk esgotado antes desta tela\n' "$id" "$TOTAL_S" >> "$RES"; FAILED=1; continue; fi
   adb shell rm -f /sdcard/walk.mp4
-  adb shell screenrecord --time-limit 60 /sdcard/walk.mp4 & REC=$!
+  adb shell screenrecord --time-limit 180 /sdcard/walk.mp4 & REC=$!
   target=$dev; [ "$id" = welcome ] && target=launcher
-  launch "$target"; sleep "$SETTLE"
-  fn=flow_${id//-/_}; status=OK; note=
-  if [ "$expect" != "-" ]; then
-    IFS='|' read -ra want <<< "$expect"
-    for w in "${want[@]}"; do wait_text "$w" "$([ "${espera:-0}" -gt 0 ] && echo "$((espera < ESPERA_MAX ? espera : ESPERA_MAX))" || echo "$EXPECT_S")" || {
-      status=FALHOU; note="texto ausente: $w"; has_text "Carregando" && note="$note (ainda 'Carregando…' após ${espera:-$EXPECT_S}s)"; break; }; done
+  fn=flow_${id//-/_}
+  attempt
+  if [ "$status" = ANR ] && [ "$cold_anr" = 1 ]; then # ANR no cold start: espera e repete uma vez, registrando o ANR
+    first=$note; cp "$OUT/shots/$id.png" "$OUT/shots/$id.anr1.png"; cp "$OUT/logcat-$id.txt" "$OUT/logcat-$id.anr1.txt" 2>/dev/null
+    echo "   ANR no cold start; esperando ${RETRY_WAIT}s e tentando de novo"; sleep "$RETRY_WAIT"
+    attempt
+    case $status in
+      OK) note="[ANR recuperado] ANR no cold start na 1ª tentativa ($first); passou na 2ª após ${RETRY_WAIT}s (print: shots/$id.anr1.png)";;
+      ANR) note="ANR nas 2 tentativas. 1ª: $first | 2ª: $note";;
+      *) note="ANR no cold start na 1ª tentativa ($first); 2ª tentativa: $note";;
+    esac
   fi
-  if [ "$status" = OK ] && declare -F "$fn" >/dev/null; then "$fn" || { status=FALHOU; note="fluxo $fn falhou"; }; fi
-  sleep 1; adb exec-out screencap -p > "$OUT/shots/$id.png"
-  h=$(health); hs=${h%%	*}; hn=${h#*	}
-  [ "$hs" != OK ] && { status=$hs; note=$hn; }
   adb shell pkill -2 screenrecord 2>/dev/null; wait "$REC" 2>/dev/null
   [ "$fluxo" = 1 ] && adb pull -q /sdcard/walk.mp4 "$OUT/video/$id.mp4" 2>/dev/null
   printf '%s\t%s\t%s\n' "$id" "$status" "$note" >> "$RES"

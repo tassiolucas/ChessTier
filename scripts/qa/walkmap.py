@@ -4,7 +4,8 @@ Usage:
   walkmap.py validate <map> [repo-root]
   walkmap.py list <map> [only-id]            TSV: id dev manual fluxo expect(|-joined) espera(s, 0 = padrão) ref0
   walkmap.py report <map> <results.tsv> <out-dir> [repo-root]
-results.tsv: id<TAB>status<TAB>note, status in OK FALHOU CRASH ANR MANUAL.
+results.tsv: id<TAB>status<TAB>note, status in OK FALHOU CRASH ANR MANUAL NAO-RODOU.
+Uma tela OK cuja nota começa com "[ANR recuperado]" aparece no resumo (ANR do cold start registrado).
 """
 import html
 import json
@@ -13,6 +14,7 @@ import shutil
 import sys
 
 FAIL = {"FALHOU", "CRASH", "ANR"}
+RECOVERED = "[ANR recuperado]"  # nota de uma tela OK que tomou ANR no cold start e passou na 2ª tentativa
 
 
 def load(path):
@@ -65,10 +67,12 @@ def read_results(path):
 def report(m, results, out, root="."):
     os.makedirs(os.path.join(out, "ref"), exist_ok=True)
     md = ["# Walk do regressivo", "", "| Tela | Aba | Resultado | Nota |", "|---|---|---|---|"]
-    cards, counts = [], {}
+    cards, counts, recovered = [], {}, []
     for t in m["telas"]:
         st, note = results.get(t["id"], ("NAO-RODOU", ""))
         counts[st] = counts.get(st, 0) + 1
+        if st == "OK" and note.startswith(RECOVERED):
+            recovered.append(t["id"])
         md.append(f"| {t['id']} | {t['aba']} | {st} | {note} |")
         refs = []
         for r in t.get("ref", [])[:1]:
@@ -88,6 +92,8 @@ def report(m, results, out, root="."):
             + (f"<figure><img src='{refs[0]}'><figcaption>referência aprovada</figcaption></figure>" if refs else "<figure>sem referência</figure>")
             + "</div></section>")
     summary = ", ".join(f"{k}: {v}" for k, v in sorted(counts.items()))
+    if recovered:
+        summary += f" | ANR no cold start recuperado na 2ª tentativa: {len(recovered)} ({', '.join(recovered)})"
     md.insert(1, f"\n{summary}\n")
     with open(os.path.join(out, "report.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(md) + "\n")

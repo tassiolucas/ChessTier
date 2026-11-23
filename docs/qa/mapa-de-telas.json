@@ -244,11 +244,11 @@
    "aba": "Lições",
    "dev": "lessons/trail",
    "passos": [
-    "Tocar a lição 1 da trilha",
+    "Rolar a trilha até a Lição 1 e tocar nela",
     "Resolver o primeiro lance"
    ],
    "expect": [
-    "Lição 1,"
+    "Lição"
    ],
    "estados": [
     "sem dica",
