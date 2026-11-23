@@ -69,7 +69,9 @@ class EloCelebrationScreenshotTest {
     fun ceilingNoteFitsToo() {
         for (shape in shapes) for (night in listOf(false, true)) {
             val layouts = shoot(shape, night, EloChange(180, 200, true), "elo-teto")
-            assertTrue(layouts.none { it.lineCount > 4 || it.didOverflowWidth }, "ceiling note too long at ${shape.name}")
+            val bad = layouts.filter { it.lineCount > 2 || it.didOverflowWidth }
+                .joinToString { "'${it.layoutInput.text.text}' ${it.lineCount} lines overflow=${it.didOverflowWidth}" }
+            assertTrue(bad.isEmpty(), "ceiling note too long at ${shape.name} night=$night: $bad")
         }
     }
 }
