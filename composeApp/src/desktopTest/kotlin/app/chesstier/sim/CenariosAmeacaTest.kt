@@ -2,17 +2,15 @@ package app.chesstier.sim
 
 import app.chesstier.game.PlayerColor
 import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
-/** #62: "o que o adversário ameaça?" e o alerta de momento crítico, que não se repete a cada lance. */
+/** #62/#559: o alerta de momento crítico, que não se repete a cada lance. */
 class CenariosAmeacaTest {
 
     /** 1.e4 d5 2.Cc3 d4: o peão de d4 ameaça o cavalo de c3. */
     @Test
-    fun alertaDeAmeacaUmaVezEPerguntaDeAmeaca() = simular(
-        "ameaca-alerta-e-pergunta",
-        oponente = listOf("d7d5", "d5d4", "a7a6", "a6a5"),
+    fun alertaDeAmeacaUmaVezESemPergunta() = simular(
+        "ameaca-alerta-sem-pergunta",
+        oponente = listOf("d7d5", "d5d4", "a7a6", "a6a5", "e7e6"),
     ) {
         abrirJogar()
         novaPartida(PlayerColor.WHITE)
@@ -31,12 +29,11 @@ class CenariosAmeacaTest {
             facade.coachFeed.value.count { "Cuidado" in it } == 1
         }
 
-        esperar("a resposta da pergunta de ameaça", timeoutMs = 15_000) {
-            kotlinx.coroutines.runBlocking { facade.askThreat() }?.target == "c3"
-        }
-        conferir("o coach diz onde está a ameaça") { facade.coachFeed.value.first().contains("c3") }
-        assertTrue(kotlinx.coroutines.runBlocking { facade.guessThreat("c3") })
-        assertEquals(false, kotlinx.coroutines.runBlocking { facade.guessThreat("h3") })
-        print("pergunta-de-ameaca")
+        // #559: o alerta é a fala do tutor; não há mais botão nem pergunta. O tabuleiro segue aceitando lance.
+        tocar("g1f3")
+        esperar("e7e6... o oponente responde", timeoutMs = 15_000) { lances.size == 8 }
+        print("depois-do-alerta")
     }
+
+    // #559: "o toque entra depois de cada fala do tutor" é testado na tela real: ui/PlayBoardAcceptsTapTest (roda no PR).
 }

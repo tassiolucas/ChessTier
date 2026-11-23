@@ -235,6 +235,8 @@ val screenTestPatterns = listOf(
 tasks.matching { it.name == "desktopTest" }.configureEach {
     val test = this as Test
     test.maxHeapSize = "1g"
+    // The CI log shows why a test failed (message and cause), not only the exception class.
+    test.testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
     when (val mode = providers.gradleProperty("screenTests").getOrElse("all")) {
         "exclude" -> screenTestPatterns.forEach { test.filter.excludeTestsMatching(it) }
         "only" -> screenTestPatterns.forEach { test.filter.includeTestsMatching(it) }

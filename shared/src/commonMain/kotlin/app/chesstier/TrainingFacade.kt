@@ -521,17 +521,6 @@ class TrainingFacade(
     private fun replayFen(moves: List<String>): String =
         ChessGame().also { g -> moves.forEach { g.applyMove(app.chesstier.chess.Move.fromUci(it) ?: error("Lance inválido: $it")) } }.fen()
 
-    /** "What is the opponent threatening?": the coach answers out loud. Null = nothing real. */
-    suspend fun askThreat(): Threat? = currentThreat().also { say(CoachLines.threatAnswer(it)) }
-
-    /** The player says where the threat is ([square] null = "nothing"); true = right. The coach confirms or corrects. */
-    suspend fun guessThreat(square: String?): Boolean {
-        val threat = currentThreat()
-        val right = threat?.target == square
-        say(if (right) CoachLines.threatGuessRight(threat) else CoachLines.threatGuessWrong(threat))
-        return right
-    }
-
     /** Critical-moment alert after the opponent's move [ply], at most once per quiet period. */
     private suspend fun maybeAlertThreat(ply: Int) {
         if (movesUci.value.size != ply) return
