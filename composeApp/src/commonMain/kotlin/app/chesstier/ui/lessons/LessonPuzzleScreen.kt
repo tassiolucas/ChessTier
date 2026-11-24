@@ -1,5 +1,6 @@
 package app.chesstier.ui.lessons
 
+import app.chesstier.coach.reaction.Expression
 import app.chesstier.ui.SolvePhase
 import app.chesstier.ui.rememberSolvePhase
 import app.chesstier.resources.solve_bubble
@@ -94,7 +95,7 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
         }
         Text(stop.name, style = MaterialTheme.typography.titleLarge.copy(color = ChessTier.colors.ink))
         if (finished && redoIndex == null) {
-            SarahSays(lines.pick(stop.number, LessonMoment.REVIEW).orEmpty(), mood = LessonMood.WELCOMING)
+            SarahSays(lines.pick(stop.number, LessonMoment.REVIEW).orEmpty(), mood = Expression.WELCOMING)
             LessonDoneReview(
                 onRedo = { scope.launch { unavailable = !facade.startLessonRedo(stop, trail, restart = true); wrong = false; solvedTo = null; redoIndex = 0 } },
                 onBack = onBack,
@@ -149,21 +150,21 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
         val first = redoIndex == null && progress.positionsSolved == 0
         val solvedSeed = progress.positionsSolved + (redoIndex ?: 0)
         val (message, mood, aloud) = when {
-            !opening.ready -> Triple(stringResource(Res.string.lesson_puzzle_opponent_move), LessonMood.NEUTRAL, false)
+            !opening.ready -> Triple(stringResource(Res.string.lesson_puzzle_opponent_move), Expression.NEUTRAL, false)
             current.solved -> Triple(
                 lines.pick(stop.number, LessonMoment.RIGHT, solvedSeed)
                     ?: stringResource(if (phase == SolvePhase.CELEBRATING) Res.string.solve_bubble else Res.string.lesson_puzzle_right),
-                LessonMood.CELEBRATING, true,
+                Expression.CELEBRATING, true,
             )
-            tableNotice == PuzzleTableNotice.SET_UP -> Triple(stringResource(Res.string.lesson_puzzle_table_setup), LessonMood.NEUTRAL, false)
-            tableNotice == PuzzleTableNotice.UNDO -> Triple(stringResource(Res.string.lesson_puzzle_table_undo), LessonMood.NEUTRAL, false)
-            tableNotice == PuzzleTableNotice.PLAY_REPLY -> Triple(stringResource(Res.string.lesson_puzzle_table_reply), LessonMood.NEUTRAL, false)
-            wrong -> Triple(lines.pick(stop.number, LessonMoment.HELP) ?: stringResource(Res.string.lesson_puzzle_wrong), LessonMood.WORRIED, true)
-            hint != null -> Triple(lessonPuzzleHintText(hint).orEmpty(), LessonMood.NEUTRAL, false)
+            tableNotice == PuzzleTableNotice.SET_UP -> Triple(stringResource(Res.string.lesson_puzzle_table_setup), Expression.NEUTRAL, false)
+            tableNotice == PuzzleTableNotice.UNDO -> Triple(stringResource(Res.string.lesson_puzzle_table_undo), Expression.NEUTRAL, false)
+            tableNotice == PuzzleTableNotice.PLAY_REPLY -> Triple(stringResource(Res.string.lesson_puzzle_table_reply), Expression.NEUTRAL, false)
+            wrong -> Triple(lines.pick(stop.number, LessonMoment.HELP) ?: stringResource(Res.string.lesson_puzzle_wrong), Expression.WORRIED, true)
+            hint != null -> Triple(lessonPuzzleHintText(hint).orEmpty(), Expression.NEUTRAL, false)
             first -> lines.pick(stop.number, LessonMoment.OPEN)
-                ?.let { Triple(it, LessonMood.WELCOMING, true) }
-                ?: Triple(stringResource(Res.string.lesson_puzzle_prompt), LessonMood.NEUTRAL, false)
-            else -> Triple(stringResource(Res.string.lesson_puzzle_prompt), LessonMood.NEUTRAL, false)
+                ?.let { Triple(it, Expression.WELCOMING, true) }
+                ?: Triple(stringResource(Res.string.lesson_puzzle_prompt), Expression.NEUTRAL, false)
+            else -> Triple(stringResource(Res.string.lesson_puzzle_prompt), Expression.NEUTRAL, false)
         }
         SarahSays(message, mood = mood, compact = true, speak = aloud, replay = attempts)
         if (phase == SolvePhase.READY) {

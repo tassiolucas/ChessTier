@@ -1,5 +1,6 @@
 package app.chesstier.ui.lessons
 
+import app.chesstier.coach.reaction.Expression
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -60,14 +61,6 @@ fun ProvideLessonVoice(facade: TrainingFacade, content: @Composable () -> Unit) 
 }
 
 /**
- * O humor do rosto da tutora numa lição. Hoje todos usam o neutro; o motor de reações (#622) liga cada um a uma
- * `Expression` num ponto só: [pose].
- */
-enum class LessonMood { NEUTRAL, WELCOMING, CELEBRATING, WORRIED }
-
-internal fun LessonMood.pose(): MatchPose = MatchPose.Idle
-
-/**
  * O balão de uma fala de lição. Com [LocalLessonVoice] e [speak], a fala toca pela fila de voz e o balão segue o áudio
  * ([replay] muda para repetir a mesma fala, ex.: segundo erro); sem voz (testes de tela), balão estático.
  */
@@ -84,15 +77,15 @@ fun LessonSpeechBubble(text: String, speak: Boolean = true, replay: Any? = null)
 }
 
 /**
- * A Sarah numa tela de lição: retrato com [mood] e o [LessonSpeechBubble]. [speak] false = o balão mostra o texto sem
+ * A Sarah numa tela de lição: retrato com a expressão [mood] (#622) e o [LessonSpeechBubble]. [speak] false = o balão mostra o texto sem
  * tocar nada (estado da tela, dica); fala vazia = só o retrato.
  */
 @Composable
 fun SarahSays(
     text: String,
     modifier: Modifier = Modifier,
-    mood: LessonMood = LessonMood.NEUTRAL,
+    mood: Expression = Expression.NEUTRAL,
     compact: Boolean = false,
     speak: Boolean = true,
     replay: Any? = null,
-) = CoachRow(TutorLessons.SARAH.tutorName, mood.pose(), modifier, compact = compact) { LessonSpeechBubble(text, speak, replay) }
+) = CoachRow(TutorLessons.SARAH.tutorName, MatchPose.Idle, modifier, expression = mood, compact = compact) { LessonSpeechBubble(text, speak, replay) }

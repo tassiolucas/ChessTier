@@ -1,5 +1,6 @@
 package app.chesstier.ui.lessons
 
+import app.chesstier.coach.reaction.Expression
 import app.chesstier.ui.BoardColumn
 import app.chesstier.ui.SolvePhase
 import app.chesstier.ui.rememberSolvePhase
@@ -108,14 +109,14 @@ private fun MistakeReviewBody(facade: TrainingFacade, onBack: () -> Unit, onPlay
         )
         // Falas gerais da Sarah (#623): a revisão não é de uma lição só. O resto é estado da tela.
         val (message, mood, aloud) = when {
-            !opening.ready -> Triple(stringResource(Res.string.lesson_puzzle_opponent_move), LessonMood.NEUTRAL, false)
+            !opening.ready -> Triple(stringResource(Res.string.lesson_puzzle_opponent_move), Expression.NEUTRAL, false)
             current.solved -> Triple(
                 lines.pick(0, LessonMoment.RIGHT, log.pending.size) ?: stringResource(if (phase == SolvePhase.CELEBRATING) Res.string.solve_bubble else Res.string.lesson_puzzle_right),
-                LessonMood.CELEBRATING, true,
+                Expression.CELEBRATING, true,
             )
-            wrong -> Triple(lines.pick(0, LessonMoment.HELP) ?: stringResource(Res.string.lesson_puzzle_wrong), LessonMood.WORRIED, true)
-            hint != null -> Triple(lessonPuzzleHintText(hint).orEmpty(), LessonMood.NEUTRAL, false)
-            else -> Triple(stringResource(Res.string.lesson_puzzle_prompt), LessonMood.NEUTRAL, false)
+            wrong -> Triple(lines.pick(0, LessonMoment.HELP) ?: stringResource(Res.string.lesson_puzzle_wrong), Expression.WORRIED, true)
+            hint != null -> Triple(lessonPuzzleHintText(hint).orEmpty(), Expression.NEUTRAL, false)
+            else -> Triple(stringResource(Res.string.lesson_puzzle_prompt), Expression.NEUTRAL, false)
         }
         SarahSays(message, mood = mood, compact = true, speak = aloud, replay = attempts)
         if (phase == SolvePhase.READY) {

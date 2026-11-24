@@ -1,5 +1,6 @@
 package app.chesstier.ui.lessons
 
+import app.chesstier.coach.reaction.Expression
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -66,7 +67,7 @@ fun LessonCompleteScreen(
                 )
                 BodyText(summary ?: stringResource(Res.string.lesson_complete_summary, lessonName), size = 15, color = colors.support)
             }
-            if (tutorLine != null) SarahSays(tutorLine, mood = LessonMood.CELEBRATING, compact = true)
+            if (tutorLine != null) SarahSays(tutorLine, mood = Expression.CELEBRATING, compact = true)
             if (elo != null && elo.delta > 0) {
                 val bar = EloBar.of(elo.before, elo.after)
                 HardCard(Modifier.fillMaxWidth().entering(0)) {
