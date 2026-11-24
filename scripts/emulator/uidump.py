@@ -11,13 +11,15 @@ def _rect(node):
     return tuple(int(g) for g in m.groups()) if m else None
 
 
-def find_center(xml, text, exact=False):
+def find_center(xml, text, exact=False, lowest=False):
     """Center of the first node whose text or content-desc contains `text`.
 
     The match ignores case: the UI may render labels in upper case ("INÍCIO").
     With `exact`, the whole text or content-desc must equal `text`.
+    With `lowest`, the match lowest on screen wins (the tab bar, not a title with the same word).
     """
     needle = text.casefold()
+    best = None
     for node in ET.fromstring(xml).iter("node"):
         r = _rect(node)
         if not r:
@@ -28,8 +30,12 @@ def find_center(xml, text, exact=False):
         else:
             hit = needle in "\n".join(fields).casefold()
         if hit:
-            return ((r[0] + r[2]) // 2, (r[1] + r[3]) // 2)
-    return None
+            c = ((r[0] + r[2]) // 2, (r[1] + r[3]) // 2)
+            if not lowest:
+                return c
+            if best is None or c[1] > best[1]:
+                best = c
+    return best
 
 
 def texts(xml):
@@ -170,7 +176,7 @@ def thumbnail_png(raw, step=3):
 
 
 if __name__ == "__main__":
-    # usage: uidump.py text|exact <xml> <label> | board <xml> [min_frac] | square <xml> <sq>
+    # usage: uidump.py text|exact|low <xml> <label> | board <xml> [min_frac] | square <xml> <sq>
     #        | squares <xml> | texts <xml> | boardpx <raw> | squarepx <x0> <y0> <x1> <y1> <sq> [flip] | thumb <raw> <png> | digest <raw> <x0> <y0> <x1> <y1>
     cmd = sys.argv[1]
     if cmd == "boardpx":
@@ -192,8 +198,8 @@ if __name__ == "__main__":
         print(region_digest(open(sys.argv[2], "rb").read(), tuple(int(v) for v in sys.argv[3:7])))
         sys.exit(0)
     xml = open(sys.argv[2], encoding="utf-8").read()
-    if cmd in ("text", "exact"):
-        res = find_center(xml, sys.argv[3], exact=cmd == "exact")
+    if cmd in ("text", "exact", "low"):
+        res = find_center(xml, sys.argv[3], exact=cmd == "exact", lowest=cmd == "low")
     elif cmd == "board":
         res = board_rect(xml, float(sys.argv[3]) if len(sys.argv) > 3 else 0.0)
     elif cmd == "squares":
