@@ -16,7 +16,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/** #579: o chip "Ver aula: Garfo" aparece sob o balão (dia e noite). Teste de tela: roda no regressivo, fora do PR. */
+/** #579: o chip "Ver lição: Garfo" aparece sob o balão (dia e noite). Teste de tela: roda no regressivo, fora do PR. */
 class LessonChipScreenshotTest {
     private val out = File("build/screenshots").apply { mkdirs() }
     private val fen = "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3"
@@ -30,7 +30,7 @@ class LessonChipScreenshotTest {
                     MatchContent(
                         state, listOf("Isso é um [[garfo]]: dois alvos, um golpe só. Bem visto."), HistoryCursor(moves.size),
                         gameOver = false, onBack = {}, onMenu = {}, onNavigate = {},
-                        underBubble = { DsButton("Ver aula: Garfo", {}) },
+                        underBubble = { DsButton("Ver lição: Garfo", {}) },
                     ) { ChessBoardView(ChessGame.fromFen(fen).placement, PlayerColor.WHITE, null, null, Modifier.fillMaxWidth()) }
                 }
             }

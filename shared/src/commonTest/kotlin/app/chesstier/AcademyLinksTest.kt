@@ -35,7 +35,7 @@ class AcademyLinksTest {
 
     @Test fun aTacticPraiseGetsAChipToItsTheme() {
         val chip = AcademyLinks.chipFor(spec(Concept.FORK))
-        assertEquals("Ver aula: Garfo", chip?.label)
+        assertEquals("Ver lição: Garfo", chip?.label)
         assertEquals(Destination.AcademyTacticsPlay("theme:fork"), chip?.destination)
         assertEquals(Destination.AcademyArea("middlegame", "fund-open-file"), AcademyLinks.chipFor(spec(Concept.ROOK_OPEN_FILE, CommentaryEvent.P1, Intent.EXPLAIN_CONCEPT))?.destination)
         assertEquals(Destination.AcademyArea("endgames", "lucena"), AcademyLinks.chipFor(spec(Concept.LUCENA_BRIDGE, CommentaryEvent.P1, Intent.EXPLAIN_CONCEPT))?.destination)

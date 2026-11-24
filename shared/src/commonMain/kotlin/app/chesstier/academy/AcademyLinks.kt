@@ -9,7 +9,7 @@ import app.chesstier.coach.explain.MoveExplanation
 import app.chesstier.insight.Concept
 import app.chesstier.navigation.Destination
 
-/** O chip "Ver aula: Garfo" sob o balão: o texto e para onde ele leva. */
+/** O chip "Ver lição: Garfo" sob o balão: o texto e para onde ele leva. */
 data class AcademyChip(val label: String, val destination: Destination.FullScreen)
 
 /**
@@ -66,7 +66,7 @@ object AcademyLinks {
         if (spec.event == CommentaryEvent.P6) return openingChip(spec, fichaIdFor)
         val concept = conceptOf(spec) ?: return null
         val destination = table[concept]?.takeIf(::exists) ?: return null
-        return AcademyChip("Ver aula: " + concept.term.replaceFirstChar { it.uppercase() }, destination)
+        return AcademyChip("Ver lição: " + concept.term.replaceFirstChar { it.uppercase() }, destination)
     }
 
     private fun conceptOf(spec: UtteranceSpec): Concept? {
@@ -81,6 +81,6 @@ object AcademyLinks {
     private fun openingChip(spec: UtteranceSpec, fichaIdFor: (String) -> String?): AcademyChip? {
         val name = spec.focus?.detail ?: return null
         val id = fichaIdFor(name) ?: return null
-        return AcademyChip("Ver aula: " + name.substringBefore(',').substringBefore(':').trim(), Destination.OpeningFicha(id))
+        return AcademyChip("Ver lição: " + name.substringBefore(',').substringBefore(':').trim(), Destination.OpeningFicha(id))
     }
 }
