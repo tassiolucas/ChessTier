@@ -71,4 +71,11 @@ class TrainingFlowRestoreTest {
         val f = fresh().also { it.restore("s,pe2e4,zzz,p?") }
         assertEquals(fresh().also { it.start(); it.play("e2", "e4") }.fen, f.fen)
     }
+
+    @Test fun restoresTheMistakeAfterARightMoveAloneAndAnExtraSettle() {
+        val before = fresh().also { it.start(); it.clean(); it.play("e2", "e4"); it.rest(); it.settled(); assertIs<TrainingAnswer.Wrong>(it.play("d2", "d4")) }
+        val after = fresh().also { it.restore(before.saved) }
+        assertEquals(before.view(), after.view())
+        assertTrue(assertIs<TrainingView.Run>(after.view()).mistake != null)
+    }
 }

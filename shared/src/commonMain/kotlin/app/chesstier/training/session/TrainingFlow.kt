@@ -78,6 +78,10 @@ class TrainingFlow(
     private var mistake: TrainingAnswer.Wrong? = null
     private val actions = mutableListOf<String>()
     private var replaying = false
+
+    /** A mistake that was on the table when [restore] ran: the screen keeps it until the student acts instead of retrying by itself (#609). */
+    var mistakeHeld = false
+        private set
     private var revealed = false
     private var hintShown = false
     private var cardBack: CardBack? = null
@@ -114,6 +118,7 @@ class TrainingFlow(
                 }
             }
         } finally { replaying = false }
+        mistakeHeld = mistake != null
     }
 
     private fun collectSettles() { settles += session.drainSettles() }
@@ -149,6 +154,7 @@ class TrainingFlow(
     fun play(from: String, to: String, promotion: Char? = null): TrainingAnswer {
         if (!acceptsMoves) return TrainingAnswer.NotNow
         actions += "p$from$to${promotion ?: ""}"
+        mistakeHeld = false
         val before = session.fen
         val promotion = promotion ?: ChessGame.fromFen(before).promotionChoices(from, to).firstOrNull { it.lowercaseChar() == 'q' }
         val onCard = session.stage == TrainingStage.PILE
@@ -169,6 +175,7 @@ class TrainingFlow(
     /** "Pedir ajuda" (or "Ver o lance" after a mistake): shows the line's move and why; on a card, turns it over. */
     fun askForHelp() {
         actions += "h"
+        mistakeHeld = false
         val before = session.fen
         val onCard = session.stage == TrainingStage.PILE
         val expected = session.lineMove
@@ -178,7 +185,7 @@ class TrainingFlow(
     }
 
     /** "Jogar de novo": clears the mistake so the student tries the same position again. */
-    fun tryAgain() { actions += "t"; mistake = null; revealed = false }
+    fun tryAgain() { actions += "t"; mistakeHeld = false; mistake = null; revealed = false }
 
     /** "Ver dica" on a hard position. */
     fun showHint() { actions += "i"; hintShown = true }
@@ -247,7 +254,7 @@ class TrainingFlow(
         return CardBack(fen, moveNumberOf(fen), whiteToMove(fen), why, arrow)
     }
 
-    private fun clear() { mistake = null; revealed = false; hintShown = false; cardBack = null }
+    private fun clear() { mistakeHeld = false; mistake = null; revealed = false; hintShown = false; cardBack = null }
 
     private fun whiteToMove(fen: String) = ChessGame.fromFen(fen).sideToMove == 'w'
     private fun moveNumberOf(fen: String) = fen.split(' ').getOrNull(5)?.toIntOrNull() ?: 1

@@ -107,6 +107,11 @@ fun TrainingRoute(
     }
 }
 
+private val EloChangeSaver: Saver<EloChange?, Any> = Saver(
+    save = { it?.let { c -> listOf(c.before, c.after, c.reachedCeiling) } ?: "none" },
+    restore = { v -> (v as? List<*>)?.let { EloChange(it[0] as Int, it[1] as Int, it[2] as Boolean) } },
+)
+
 private fun newFlow(pack: TrainingPack, onMistake: (fen: String, expectedUci: String) -> Unit): TrainingFlow? =
     TrainingSession.of(pack)?.let { TrainingFlow(pack, it, onMistake) }
 
@@ -115,13 +120,14 @@ internal fun trainingFlowSaver(pack: TrainingPack, onMistake: (fen: String, expe
     Saver(save = { it.saved }, restore = { log -> newFlow(pack, onMistake)?.also { it.restore(log) } })
 
 @Composable
-private fun TrainingContent(
+internal fun TrainingContent(
     flow: TrainingFlow, subject: TrainingSubject, reviews: ReviewBook, onBack: () -> Unit, onFinished: suspend () -> EloChange?, onTrainAgain: () -> Unit,
 ) {
     // The session is plain mutable state: this counter makes the screen read the flow again after each action.
     var tick by remember { mutableStateOf(0) }
-    var eloChange by remember { mutableStateOf<EloChange?>(null) }
-    var reviewDays by remember { mutableStateOf<Int?>(null) }
+    // Kept across a configuration change: the completion is claimed once, so the "ELO GANHO" card cannot be rebuilt (#609).
+    var eloChange by rememberSaveable(stateSaver = EloChangeSaver) { mutableStateOf<EloChange?>(null) }
+    var reviewDays by rememberSaveable { mutableStateOf<Int?>(null) }
     val scope = rememberCoroutineScope()
     val view = remember(tick) { flow.view() }
     fun act(block: () -> Unit) { block(); tick++ }
@@ -138,7 +144,7 @@ private fun TrainingContent(
     val actions = TrainingActions(
         onBack = onBack, onStart = { act(flow::start) }, onTryAgain = { act(flow::tryAgain) }, onSeeMove = { act(flow::askForHelp) },
         onHint = { act(flow::showHint) }, onHelp = { act(flow::askForHelp) },
-        onContinue = onBack, onTrainAgain = onTrainAgain, onSettled = { act(flow::settled) },
+        onContinue = onBack, onTrainAgain = onTrainAgain, onSettled = { act(flow::settled) }, holdMistake = flow.mistakeHeld,
     )
     TrainingScreen(view, ctx, interaction.takeIf { flow.acceptsMoves }, actions)
 }

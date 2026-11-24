@@ -16,6 +16,9 @@ import androidx.compose.ui.test.runComposeUiTest
 import app.chesstier.academy.training.trainingFlowSaver
 import app.chesstier.resources.Res
 import app.chesstier.resources.academy_endgames_play_title
+import app.chesstier.resources.fs_intro_title
+import app.chesstier.resources.fs_start_from_zero
+import app.chesstier.resources.academy_training_elo_gained
 import app.chesstier.training.pack.PackIntro
 import app.chesstier.training.pack.PackLine
 import app.chesstier.training.pack.PackMove
@@ -98,5 +101,81 @@ class ConfigChangeRestorationTest {
         val second = assertNotNull(flow)
         assertEquals(fenBefore, second.fen)
         assertEquals(first.saved, second.saved)
+    }
+
+    private fun TrainingFlow.rest() { while (settling != null) settled() }
+
+    @Test
+    fun theMistakePanelSurvivesARecreation() = runComposeUiTest {
+        var flow: TrainingFlow? = null
+        val tester = RecreationTester(this)
+        tester.setContent {
+            ChessTierTheme(night = false) {
+                val f = rememberSaveable(pack, saver = trainingFlowSaver(pack) { _, _ -> }) {
+                    TrainingFlow(pack, checkNotNull(app.chesstier.training.session.TrainingSession.of(pack)))
+                }
+                flow = f
+                app.chesstier.academy.training.TrainingContent(
+                    f, app.chesstier.academy.training.TrainingSubject("t", null, null, ""), app.chesstier.academy.openings.ReviewBook(app.chesstier.data.InMemoryKeyValueStore()), {}, { null }, {},
+                )
+            }
+        }
+        val f = assertNotNull(flow)
+        f.start(); f.rest(); f.play("e2", "e4"); f.rest(); f.play("g1", "f3"); f.rest(); f.play("f1", "c4"); f.rest()
+        f.play("e2", "e4"); f.rest()
+        f.play("d2", "d4")
+        tester.emulateSaveAndRestore()
+        mainClock.advanceTimeBy(app.chesstier.training.session.SettleTiming.AUTO_RETRY_MS * 2) // the auto-retry would have cleared it by now
+        waitForIdle()
+        assertEquals(f.saved, assertNotNull(flow).saved, "no retry on its own")
+        assertEquals(1, onAllNodesWithText("A linha pede", substring = true).fetchSemanticsNodes().size, "the mistake panel was lost")
+    }
+
+    @Test
+    fun theEloCardSurvivesARecreation() = runComposeUiTest {
+        var flow: TrainingFlow? = null
+        val tester = RecreationTester(this)
+        tester.setContent {
+            ChessTierTheme(night = false) {
+                val f = rememberSaveable(pack, saver = trainingFlowSaver(pack) { _, _ -> }) {
+                    TrainingFlow(pack, checkNotNull(app.chesstier.training.session.TrainingSession.of(pack)))
+                }
+                flow = f
+                app.chesstier.academy.training.TrainingContent(
+                    f, app.chesstier.academy.training.TrainingSubject("t", null, null, ""), app.chesstier.academy.openings.ReviewBook(app.chesstier.data.InMemoryKeyValueStore()), {},
+                    { app.chesstier.journey.EloChange(100, 108, false) }, {},
+                )
+            }
+        }
+        val f = assertNotNull(flow)
+        var guard = 0
+        f.start()
+        while (f.view() !is app.chesstier.training.session.TrainingView.Done && guard++ < 60) {
+            f.rest()
+            val line = listOf("e2" to "e4", "g1" to "f3", "f1" to "c4")
+            line.forEach { (a, b) -> f.play(a, b); f.rest() }
+        }
+        tester.emulateSaveAndRestore() // finishes: claims the completion and credits the Elo
+        waitForIdle()
+        val label = runBlocking { getString(Res.string.academy_training_elo_gained) }
+        assertEquals(1, onAllNodesWithText(label, ignoreCase = true).fetchSemanticsNodes().size, "the card shows once")
+        tester.emulateSaveAndRestore() // the completion was already claimed: the card must not depend on claiming again
+        waitForIdle()
+        assertEquals(1, onAllNodesWithText(label, ignoreCase = true).fetchSemanticsNodes().size, "the Elo card was lost")
+    }
+
+    @Test
+    fun theFirstStepsLessonKeepsItsStepAfterARecreation() = runComposeUiTest {
+        val intro = runBlocking { getString(Res.string.fs_intro_title) }
+        val fromZero = runBlocking { getString(Res.string.fs_start_from_zero) }
+        val facade = app.chesstier.TrainingFacade(random = kotlin.random.Random(1), board = app.chesstier.board.MockChessnutBoard())
+        val tester = RecreationTester(this)
+        tester.setContent { ChessTierTheme(night = false) { app.chesstier.ui.lessons.firststeps.FirstStepsScreen(facade, {}, {}) } }
+        onNodeWithText(fromZero).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        waitForIdle()
+        assertEquals(0, onAllNodesWithText(intro).fetchSemanticsNodes().size, "the lesson left the intro")
+        tester.emulateSaveAndRestore()
+        waitForIdle()
+        assertEquals(0, onAllNodesWithText(intro).fetchSemanticsNodes().size, "back on the intro: the step was lost")
     }
 }
