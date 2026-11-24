@@ -112,6 +112,8 @@ import app.chesstier.platform.pgnDate
 import app.chesstier.platform.logError
 import app.chesstier.platform.logInfo
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -303,8 +305,19 @@ class TrainingFacade(
         reactions.onUtterance(spec, line)
         say(text, if (spec.priority >= HIGH_SPEECH_FROM) SpeechPriority.HIGH else SpeechPriority.NORMAL, aloud)
         _coachChip.value = app.chesstier.academy.AcademyLinks.chipFor(spec)
+        _coachDetail.value = line?.detail?.takeIf { it.isNotBlank() }
         return text
     }
+
+    /** Casa e peça da última fala do catálogo (#627): vai em texto menor sob o balão e nunca é falado. */
+    private val _coachDetail = MutableStateFlow<String?>(null)
+    val coachDetail: StateFlow<String?> = _coachDetail
+
+    private fun writerContext() = WriterContext(
+        playerName = nameForSpeech(),
+        coach = CoachPersonas.byId(_profile.value.coachId),
+        recent = _coachFeed.value.take(10),
+    )
 
     /** O chip "Ver aula" da fala que está no balão (#579); null quando a fala não tem destino real. */
     private val _coachChip = MutableStateFlow<app.chesstier.academy.AcademyChip?>(null)
@@ -328,15 +341,11 @@ class TrainingFacade(
     /** O texto que o redator escreve para a intenção; null se falhar ou vier vazio. */
     private suspend fun writeText(spec: UtteranceSpec): String? = writeVoice(spec)?.first
 
-    /** O texto e, quando o redator é por catálogo, a [VoiceLine] amarrada às ids (de onde sai a expressão da fala, #622). */
+    /** O texto e, quando o redator é por catálogo, a [VoiceLine] amarrada às ids (expressão da fala, #622) e ao detalhe silencioso (#627). Linha em branco cai no redator comum. */
     private suspend fun writeVoice(spec: UtteranceSpec): Pair<String, VoiceLine?>? {
-        val ctx = WriterContext(
-            playerName = nameForSpeech(),
-            coach = CoachPersonas.byId(_profile.value.coachId),
-            recent = _coachFeed.value.take(10),
-        )
+        val ctx = writerContext()
         return runCatching {
-            val line = (writer as? LineWriter)?.writeLine(spec, ctx)
+            val line = (writer as? LineWriter)?.writeLine(spec, ctx)?.takeIf { it.text.isNotBlank() }
             (line?.text ?: writer.write(spec, ctx))?.takeIf { it.isNotBlank() }?.let { it to line }
         }.onFailure { logError("Falha no redator", it) }.getOrNull()
     }
@@ -384,6 +393,7 @@ class TrainingFacade(
         if (record != null) {
             _coachFeed.value = emptyList()
             _coachText.value = ""
+            _coachDetail.value = null
         }
         speakReview(review.moments.first())
         return true
@@ -468,6 +478,7 @@ class TrainingFacade(
         _teaching.value = moment
         _prompt.value = "Escolha: seguir jogando ou voltar o lance."
         say(moment.explanation)
+        _coachDetail.value = moment.detail
         gl.showSquares(moment.arrows.take(1).flatMap { listOf(it.from, it.to) }.toSet())
         gl.pauseClock() // #242: nobody is thinking while the choice is open
         val choice = try {
@@ -1625,6 +1636,7 @@ class TrainingFacade(
         if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
         _coachChip.value = null // speak() põe o chip da fala depois, se ela tiver um
         _coachText.value = text
+        _coachDetail.value = null
         _coachFeed.value = (listOf(text) + _coachFeed.value).take(MAX_FEED)
         if (aloud) speech.speak(text, priority)
     }
@@ -2151,7 +2163,15 @@ class TrainingFacade(
         openGame()
     }
 
+    /**
+     * Plays an on-screen move. The reply (including the wait on a teaching moment) is not cancellable by the caller, so the
+     * screen's scope being cancelled by an Activity recreation (font, theme) does not drop the pending choice (#632).
+     */
     suspend fun simulateUci(uci: String) {
+        withContext(NonCancellable) { playScreenMove(uci) }
+    }
+
+    private suspend fun playScreenMove(uci: String) {
         val mock = activeBoard as? MockChessnutBoard ?: return
         val gl = loop
         if (gl == null) {

@@ -53,6 +53,8 @@ data class TeachingMoment(
     ),
     /** What the best move did and the played one did not (#63): feeds the idea rung of the hint ladder. */
     val hintReason: Concept? = null,
+    /** Os lances da refutação ("Cxd5 exd5"): só texto menor sob o balão, nunca falado (#627). */
+    val detail: String? = null,
 )
 
 object TeachingMoments {
@@ -77,24 +79,25 @@ object TeachingMoments {
         val first = Move.fromUci(line.first()) ?: return null
         val captured = game.pieceAt(first.to)?.let { PieceType.of(it) }
         val hangs = insight.concepts.firstOrNull { it.concept == Concept.HANGS_PIECE }
+        // D1: a frase falada não traz casa nem lance; eles vão para o detalhe silencioso e para as setas.
         val explanation = when {
             captured != null && hangs != null && hangs.squares.firstOrNull() == first.to ->
-                "Com ${sans[0]}, eu capturo ${article(captured)} que ficou sem defesa em ${first.to}."
-            captured != null -> "Com ${sans[0]}, eu ganho ${article(captured)} em ${first.to}."
-            game.copy().also { it.applyMove(first) }.isCheckmate() ->
-                "Com ${sans[0]}, é xeque-mate."
-            sans.size > 1 -> "Eu respondo ${sans[0]} e depois ${sans[1]}, e sua posição fica difícil."
-            else -> "Eu respondo ${sans[0]} e sua posição fica difícil."
+                "Eu capturo ${article(captured)} que ficou sem defesa."
+            captured != null -> "Eu ganho ${article(captured)}."
+            game.copy().also { it.applyMove(first) }.isCheckmate() -> "Dali sai xeque-mate."
+            sans.size > 1 -> "Eu respondo e sua posição fica difícil."
+            else -> "Eu respondo e sua posição fica difícil."
         }
+        val detail = sans.take(2).joinToString(" ")
         val hintReason = insight.explanations.filterIsInstance<MoveExplanation.BetterWas>().firstOrNull()?.reason
-        return TeachingMoment(insight.ply, question, withBetter(explanation, insight), arrows, hintReason = hintReason)
+        return TeachingMoment(insight.ply, question, withBetter(explanation, insight), arrows, hintReason = hintReason, detail = detail)
     }
 
     /** A razão (#83): o que o melhor lance fazia e o jogado não, em vez de só dizer que a posição piorou. */
     private fun withBetter(explanation: String, insight: MoveInsight): String {
         val better = insight.explanations.filterIsInstance<MoveExplanation.BetterWas>().firstOrNull() ?: return explanation
         val reason = BetterReasons.text(better.reason) ?: return explanation
-        return "$explanation O melhor era ${article(better.best.piece)} para ${better.best.to}, que $reason."
+        return "$explanation O melhor era ${article(better.best.piece)}, que $reason."
     }
 
     private fun article(p: PieceType): String = when (p) {
