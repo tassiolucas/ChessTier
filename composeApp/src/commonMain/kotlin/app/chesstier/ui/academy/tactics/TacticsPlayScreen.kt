@@ -28,10 +28,8 @@ import app.chesstier.academy.tactics.TacticsCatalog
 import app.chesstier.mistakes.MistakeOrigin
 import app.chesstier.ui.academy.RecordResume
 import app.chesstier.academy.tactics.CycleRun
-import app.chesstier.academy.tactics.DailyPuzzle
 import app.chesstier.academy.tactics.TacticsRun
 import app.chesstier.academy.tactics.TacticsSelector
-import app.chesstier.academy.tactics.WoodpeckerSet
 import app.chesstier.chess.ChessGame
 import app.chesstier.game.PlayerColor
 import app.chesstier.platform.currentTimeMillis
@@ -56,18 +54,29 @@ fun clockText(seconds: Int): String = stringResource(Res.string.academy_tactics_
 /** Plays a tactics session: [mode] is `theme:<key>`, `daily` or `cycle`. The facade store keeps rating, solved and cycles. */
 @Composable
 fun TacticsPlayScreen(facade: TrainingFacade, mode: String, onBack: () -> Unit) {
-    val pool by produceState<List<LessonPosition>?>(null, mode) { value = TacticsPool.shared.load(mode.takeIf { it.startsWith("theme:") }?.removePrefix("theme:")) }
+    var progress by remember(mode) { mutableStateOf(0 to 0) }
+    val pool by produceState<List<LessonPosition>?>(null, mode) {
+        val onProgress: LoadProgress = { done, total -> progress = done to total }
+        value = when {
+            mode == "daily" -> listOfNotNull(TacticsPool.shared.daily(currentTimeMillis() / MS_PER_DAY, onProgress))
+            mode == "cycle" -> TacticsPool.shared.cycle(onProgress)
+            else -> TacticsPool.shared.load(mode.takeIf { it.startsWith("theme:") }?.removePrefix("theme:"), onProgress)
+        }
+    }
     val loaded = pool
     BoardColumn(Modifier.padding(16.dp)) {
         if (loaded == null) {
-            Text(stringResource(Res.string.academy_tactics_play_loading), color = ChessTier.colors.support)
+            val (done, total) = progress
+            Text(
+                if (total > 0) stringResource(Res.string.academy_tactics_play_loading_progress, done, total) else stringResource(Res.string.academy_tactics_play_loading),
+                color = ChessTier.colors.support,
+            )
             return@BoardColumn
         }
         val state = remember(mode) { facade.tacticsStore.load() }
         val positions = remember(loaded, mode) {
             when {
-                mode == "daily" -> listOfNotNull(DailyPuzzle.pick(loaded, currentTimeMillis() / MS_PER_DAY))
-                mode == "cycle" -> WoodpeckerSet.of(loaded)
+                mode == "daily" || mode == "cycle" -> loaded
                 mode.startsWith("theme:") ->
                     TacticsSelector.select(loaded, mode.removePrefix("theme:"), state.rating.rating.roundToInt(), state.solved).take(THEME_SESSION_SIZE)
                 else -> emptyList()
