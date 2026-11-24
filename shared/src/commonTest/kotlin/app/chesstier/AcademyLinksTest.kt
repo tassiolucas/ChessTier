@@ -63,6 +63,18 @@ class AcademyLinksTest {
         assertNull(AcademyLinks.chipFor(UtteranceSpec(Intent.EXPLAIN_WHY, why = capture, event = CommentaryEvent.E1)))
     }
 
+    /** N5: erro só leva chip quando a resposta do adversário ensina o garfo; qualquer outra razão (mesmo com aula) não. */
+    @Test fun anErrorWithAnyOtherReasonGetsNoChip() {
+        for (event in listOf(CommentaryEvent.E1, CommentaryEvent.E2)) {
+            for (reason in Concept.entries.filter { it != Concept.FORK }) {
+                val why = MoveExplanation.AllowsReply(MoveRef(PieceType.KNIGHT, "c3", "e4"), null, reason)
+                assertNull(AcademyLinks.chipFor(UtteranceSpec(Intent.EXPLAIN_WHY, why = why, event = event, focus = ConceptHit(reason))), "$event $reason")
+            }
+            val fork = MoveExplanation.AllowsReply(MoveRef(PieceType.KNIGHT, "c3", "e4"), null, Concept.FORK)
+            assertNotNull(AcademyLinks.chipFor(UtteranceSpec(Intent.EXPLAIN_WHY, why = fork, event = event)), "$event garfo")
+        }
+    }
+
     @Test fun theOpeningChipNeedsTheFichaLookup() {
         val hit = ConceptHit(Concept.BOOK_OPENING, detail = "Italian Game")
         val s = UtteranceSpec(Intent.NAME_OPENING, focus = hit, event = CommentaryEvent.P6)

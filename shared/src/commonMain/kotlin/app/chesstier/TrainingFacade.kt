@@ -284,8 +284,8 @@ class TrainingFacade(
         return if (packVoice) "" else _profile.value.name
     }
 
-    /** Fala a decisão e devolve o texto dito (null = silêncio ou redator sem texto). */
-    private suspend fun speak(spec: UtteranceSpec?): String? {
+    /** Fala a decisão e devolve o texto dito (null = silêncio ou redator sem texto). `internal` para o teste do chip (#579) dirigir a fala sem montar uma partida tática. */
+    internal suspend fun speak(spec: UtteranceSpec?): String? {
         spec ?: return null
         (utterances as MutableSharedFlow).emit(spec)
         if (spec.intent == app.chesstier.coach.director.Intent.INTRODUCE_KNOWLEDGE) {
