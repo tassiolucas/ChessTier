@@ -196,7 +196,13 @@ android {
         versionName = System.getenv("ANDROID_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "0.1.0"
         // Os motores embutidos são só arm64 (praticamente todos os celulares atuais).
         ndk { abiFilters += "arm64-v8a" }
+        // Base URL of the coach voice pack (the read-only Worker in front of R2, no trailing slash). Empty = no voice:
+        // the coach speaks only as text. CI/QA set -PvoiceBaseUrl=... or VOICE_BASE_URL; nothing secret goes here.
+        val voiceBaseUrl = (project.findProperty("voiceBaseUrl") as String? ?: System.getenv("VOICE_BASE_URL") ?: "").trim().trimEnd('/')
+        require(voiceBaseUrl.isEmpty() || Regex("https://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~/-]*)?").matches(voiceBaseUrl)) { "voiceBaseUrl must be an https URL" }
+        buildConfigField("String", "VOICE_BASE_URL", "\"$voiceBaseUrl\"")
     }
+    buildFeatures { buildConfig = true }
     if (releaseSigning != null) {
         signingConfigs.create("release") {
             storeFile = releaseSigning.storeFile

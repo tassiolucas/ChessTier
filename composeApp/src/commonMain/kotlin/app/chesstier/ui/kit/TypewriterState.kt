@@ -36,6 +36,9 @@ data class TypewriterState(
         return copy(revealedChars = next, carry = total % MS_PER_SECOND)
     }
 
+    /** Shows exactly [chars] characters of the page (driven by the voice clock, not by time). */
+    fun revealTo(chars: Int): TypewriterState = copy(revealedChars = chars.coerceIn(0, currentText.length), carry = 0)
+
     /** First tap completes the page; a tap on a complete page with more text turns the page. */
     fun tap(): TypewriterState = when {
         !isPageComplete -> copy(revealedChars = currentText.length, carry = 0)

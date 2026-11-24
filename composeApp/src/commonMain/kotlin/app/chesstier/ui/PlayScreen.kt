@@ -135,6 +135,8 @@ fun PlayScreen(
     onOpenBoardPicker: () -> Unit = {},
 ) {
     val feed by facade.coachFeed.collectAsState()
+    val speechCue by facade.speechCue.collectAsState()
+    val showAllAtOnce = facade.profile.collectAsState().value.showFullTextAtOnce
     val placement by facade.placement.collectAsState()
     val userColor by facade.userColor.collectAsState()
     val highlight by facade.highlight.collectAsState()
@@ -267,6 +269,8 @@ fun PlayScreen(
     MatchContent(
         state = state,
         bubblePages = listOf(bubble),
+        speechCue = speechCue,
+        showAllAtOnce = showAllAtOnce,
         cursor = cursor,
         gameOver = gameOver != null,
         onBack = onBack,

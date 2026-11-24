@@ -37,6 +37,8 @@ class SpeechQueue(
         class Done(val token: Int) : Command
         class Mute(val muted: Boolean) : Command
         class Voice(val spec: VoiceSpec) : Command
+        class Foreground(val foreground: Boolean) : Command
+        class Volume(val volume: Float) : Command
         object Stop : Command
     }
 
@@ -54,17 +56,24 @@ class SpeechQueue(
 
     private val _speaking = MutableStateFlow(false)
 
+    private val _cue = MutableStateFlow<SpeechCue?>(null)
+
+    /** A fala gravada que está tocando (texto e alinhamento), para o balão acompanhar; null se não há. */
+    val cue: StateFlow<SpeechCue?> = _cue
+
     /** true enquanto uma fala está sendo dita. */
     val speaking: StateFlow<Boolean> = _speaking
 
     // Estado interno: só a corrotina do canal mexe aqui.
     private var voice = VoiceSpec()
     private var mutedNow = false
+    private var foreground = true
     private var currentPriority = -1
     private var currentToken = 0
     private val pending = mutableListOf<Pending>()
 
     init {
+        engine.setCueListener { _cue.value = it }
         scope.launch {
             for (command in commands) {
                 runCatching { handle(command) }
@@ -90,6 +99,16 @@ class SpeechQueue(
         commands.trySend(Command.Voice(spec))
     }
 
+    /** Volume da voz gravada (0 a 1) nas próximas falas. */
+    fun setVolume(volume: Float) {
+        commands.trySend(Command.Volume(volume.coerceIn(0f, 1f)))
+    }
+
+    /** Com o app em segundo plano ([foreground] false) a fala atual é cortada e nenhuma nova toca. */
+    fun setForeground(foreground: Boolean) {
+        commands.trySend(Command.Foreground(foreground))
+    }
+
     /** Corta a fala atual e descarta o que estava esperando. */
     fun stop() {
         commands.trySend(Command.Stop)
@@ -107,13 +126,18 @@ class SpeechQueue(
                 mutedNow = command.muted
                 if (command.muted) silence()
             }
-            is Command.Voice -> voice = command.spec
+            is Command.Voice -> voice = command.spec.copy(volume = voice.volume)
+            is Command.Volume -> voice = voice.copy(volume = command.volume)
+            is Command.Foreground -> {
+                foreground = command.foreground
+                if (!foreground) silence()
+            }
             Command.Stop -> silence()
         }
     }
 
     private fun onSpeak(command: Command.Speak) {
-        if (mutedNow || !engine.available) return
+        if (mutedNow || !foreground || !engine.available) return
         // O jogo andou: o que esperava com prioridade menor ficou obsoleto.
         pending.removeAll { it.priority < command.priority }
         val interrupts = _speaking.value && command.priority > currentPriority

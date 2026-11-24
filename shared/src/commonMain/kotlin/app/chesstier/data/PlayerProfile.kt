@@ -37,6 +37,8 @@ data class PlayerProfile(
     /** Retry after a mistake (#63): good move found with no hint / after at least one hint. */
     val retriesFoundAlone: Int = 0,
     val retriesFoundWithHint: Int = 0,
+    /** Acessibilidade: true = o balão mostra a fala inteira de uma vez, sem revelar palavra a palavra com a voz. */
+    val showFullTextAtOnce: Boolean = false,
 )
 
 @Serializable

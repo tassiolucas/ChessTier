@@ -88,6 +88,17 @@ class MainActivity : ComponentActivity() {
         shakeListener.start()
     }
 
+    // Em segundo plano o coach não fala (#612): o áudio é cortado e o texto continua no balão.
+    override fun onStart() {
+        super.onStart()
+        facade?.onAppForeground()
+    }
+
+    override fun onStop() {
+        facade?.onAppBackground()
+        super.onStop()
+    }
+
     override fun onPause() {
         shakeListener.stop()
         super.onPause()
