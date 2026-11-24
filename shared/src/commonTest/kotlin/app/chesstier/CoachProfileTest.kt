@@ -37,9 +37,10 @@ class CoachProfileTest {
     }
 
     @Test
-    fun newProfileStartsWithPhael() = runTest {
-        assertEquals("phael", PlayerProfile().coachId)
-        assertEquals("phael", LocalProgressRepository(InMemoryKeyValueStore()).getProfile().coachId)
+    fun newProfileStartsWithSarah() = runTest {
+        assertEquals("sarah", PlayerProfile().coachId)
+        assertEquals("sarah", LocalProgressRepository(InMemoryKeyValueStore()).getProfile().coachId)
+        assertEquals(CoachPersonas.Sarah, CoachPersonas.byId(PlayerProfile().coachId))
     }
 
     @Test

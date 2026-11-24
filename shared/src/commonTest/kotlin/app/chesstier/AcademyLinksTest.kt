@@ -41,6 +41,12 @@ class AcademyLinksTest {
         assertEquals(Destination.AcademyArea("endgames", "lucena"), AcademyLinks.chipFor(spec(Concept.LUCENA_BRIDGE, CommentaryEvent.P1, Intent.EXPLAIN_CONCEPT))?.destination)
     }
 
+    @Test fun theHangingPieceChipUsesTheAcademyLessonName() {
+        for (c in listOf(Concept.CAPTURES_HANGING, Concept.MISSED_HANGING, Concept.HANGS_PIECE)) {
+            assertEquals("Ver lição: Peça pendurada", AcademyLinks.chipFor(spec(c))?.label, "$c")
+        }
+    }
+
     @Test fun noChipWithoutARealDestination() {
         assertNull(AcademyLinks.chipFor(spec(Concept.CASTLES, CommentaryEvent.P1, Intent.EXPLAIN_CONCEPT)))
         assertNull(AcademyLinks.chipFor(spec(Concept.CHECKMATE)))
