@@ -139,7 +139,7 @@ fun ChessTierApp(
             else -> {
                 facade.beginTrailMatch(stop, tutor)
                 // #623: the lesson opens with Sarah saying what it is about (the greeting of the game stays text only).
-                if (tutor == TutorLessons.SARAH) sarahLessonLines.pick(stop.number, app.chesstier.lessons.LessonMoment.OPEN)?.let(facade::speakLesson)
+                if (tutor == TutorLessons.SARAH) sarahLessonLines.pick(stop.number, app.chesstier.lessons.LessonMoment.OPEN)?.let(facade::speakLessonOpening)
                 // Sarah's matches keep following the current floor; the other tutors name themselves.
                 stack = stack.push(if (tutor == TutorLessons.SARAH) Destination.Match() else Destination.Match(tutor.tutorId))
             }

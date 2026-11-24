@@ -1136,6 +1136,8 @@ class TrainingFacade(
 
     /** Moves of the game in progress, in UCI. */
     val playedUci: StateFlow<List<String>> get() = movesUci
+    /** FEN de onde a partida atual parte (lição de partida); null = posição inicial. Os lances em [movesUci] são relativos a ele. */
+    @Volatile private var gameStartFen: String? = null
     private val analysisTrigger = Channel<Unit>(Channel.CONFLATED)
     private val analysisRequested = MutableStateFlow(0)
     private val analysisCompleted = MutableStateFlow(0)
@@ -1182,7 +1184,7 @@ class TrainingFacade(
             var analysed = false
             for (attempt in 1..ANALYSIS_ATTEMPTS) {
                 if (movesUci.value != moves) return
-                val result = analysis.analyseLastMove(moves.take(ply))
+                val result = analysis.analyseLastMove(moves.take(ply), gameStartFen)
                 if (result != null) {
                     publishAnalysis(result)
                     analysed = true
@@ -1213,7 +1215,7 @@ class TrainingFacade(
             if (mine) a.winPctAfter else 100.0 - a.winPctAfter
         }
         val threat = if (!isPlayer && result.ply == movesUci.value.size) threatIn(result.fenAfter) else null
-        val insight = runCatching { InsightBuilder.build(result, isPlayer, movesUci.value.take(result.ply), history, threat) }
+        val insight = runCatching { InsightBuilder.build(result, isPlayer, movesUci.value.take(result.ply), history, threat, gameStartFen) }
             .onFailure { logError("Falha nos detectores", it) }
             .getOrNull() ?: return
         _insights.update { current -> (current.filter { it.ply != insight.ply } + insight).sortedBy { it.ply } }
@@ -1235,9 +1237,9 @@ class TrainingFacade(
         if (ply <= lastSpokenPly) return
         val isPlayer = _userColor.value?.let { (it == PlayerColor.WHITE) == (ply % 2 == 1) } ?: true
         val fenBefore = runCatching {
-            ChessGame().also { g -> moves.take(ply - 1).forEach { g.applyMove(app.chesstier.chess.Move.fromUci(it) ?: error("Lance inválido: $it")) } }.fen()
+            (gameStartFen?.let { ChessGame.fromFen(it) } ?: ChessGame()).also { g -> moves.take(ply - 1).forEach { g.applyMove(app.chesstier.chess.Move.fromUci(it) ?: error("Lance inválido: $it")) } }.fen()
         }.getOrNull() ?: return
-        val insight = runCatching { InsightBuilder.build(fenBefore, moves[ply - 1], isPlayer, movesUci = moves.take(ply), ply = ply) }
+        val insight = runCatching { InsightBuilder.build(fenBefore, moves[ply - 1], isPlayer, movesUci = moves.take(ply), ply = ply, startFen = gameStartFen) }
             .onFailure { logError("Falha no lance sem análise", it) }
             .getOrNull() ?: return
         // De propósito: uma análise que chegar depois deste comentário não gera nova fala nem selo (lastSpokenPly já cobre o lance).
@@ -1649,8 +1651,18 @@ class TrainingFacade(
         if (text.isNotBlank()) speech.speak(text, SpeechPriority.NORMAL)
     }
 
+    /** A abertura da lição de partida foi falada e o início do jogo ainda não; a fala do início espera ela acabar (#625). */
+    @Volatile private var lessonOpeningPending = false
+
+    /** Abertura de uma lição de partida: como [speakLesson], mas a fala do início do jogo entra só depois dela. */
+    fun speakLessonOpening(text: String) {
+        if (text.isBlank()) return
+        lessonOpeningPending = true
+        speakLesson(text)
+    }
+
     /** Sai da tela da lição: corta a fala que ainda toca. */
-    fun stopLessonSpeech() = speech.stop()
+    fun stopLessonSpeech() { lessonOpeningPending = false; speech.stop() }
 
     /** Entrar no andar ou na trilha de [tutorId] refaz o prefetch do pacote base dele, se é a voz escolhida (só baixa o que falta). */
     fun prefetchTutorVoice(tutorId: String) {
@@ -1806,6 +1818,7 @@ class TrainingFacade(
         orientation: BoardOrientation,
     ) {
         guidingSetup = false
+        gameStartFen = null // sessão salva só guarda partida da posição inicial
         if (target === screenBoard) {
             screenBoard.connect()
             screenBoard.clearLeds()
@@ -2125,6 +2138,7 @@ class TrainingFacade(
         restoreAttempted = true
         sessions.clear()
         resetAnalyses()
+        gameStartFen = trailFen
         movesUci.value = emptyList()
         engine.setStatusListener { _prompt.value = it }
         try {
@@ -2275,7 +2289,17 @@ class TrainingFacade(
                 if (event.kind == "ready") {
                     _coachPhase.value = phase
                     newDirector()
-                    speak(director.onGameStart(resumed = false))
+                    val spec = director.onGameStart(resumed = false)
+                    if (lessonOpeningPending && trailMatch != null) {
+                        lessonOpeningPending = false
+                        // A abertura da lição termina antes: falar agora trocaria o balão por cima dela. Sem pressa nem trava no jogo.
+                        scope.launch {
+                            withTimeoutOrNull(OPENING_WAIT_MS) { speech.awaitIdle() }
+                            if (lastSpokenPly == 0) speak(spec)
+                        }
+                    } else {
+                        speak(spec)
+                    }
                 }
             }
             "takeback" -> {
@@ -2409,6 +2433,9 @@ class TrainingFacade(
         const val MAX_FEED = 100
         /** Prioridade do diretor a partir da qual a fala interrompe a de rotina (blunder = 95). */
         const val HIGH_SPEECH_FROM = 90
+
+        /** Quanto esperar a abertura da lição acabar antes de falar o início do jogo. */
+        const val OPENING_WAIT_MS = 30_000L
         const val DECISION_TIMEOUT_MS = 3_000L
         /** Quanto o fim de partida espera as análises antes de gravar o que houver. */
         const val GAME_OVER_ANALYSIS_TIMEOUT_MS = 8_000L
