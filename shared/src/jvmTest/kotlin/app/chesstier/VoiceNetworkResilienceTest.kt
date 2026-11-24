@@ -105,7 +105,10 @@ class VoiceNetworkResilienceTest {
 
     private fun url(path: String) = "http://127.0.0.1:${server.address.port}$path"
 
-    private fun source() = KtorVoicePackSource(voiceHttpClient(policy), policy)
+    private fun source(p: VoiceNetPolicy = policy) = KtorVoicePackSource(voiceHttpClient(p), p)
+
+    /** Same retries, but timeouts far from the load of a busy runner: for tests that need no hang detection. */
+    private val relaxedPolicy = policy.copy(connectTimeoutMs = 10_000, socketTimeoutMs = 10_000, requestTimeoutMs = 30_000)
 
     @Test
     fun aResponseThatNeverComesTimesOutAndRetriesUntilItGivesUp() = runBlocking {
@@ -127,9 +130,9 @@ class VoiceNetworkResilienceTest {
 
     @Test
     fun serverErrorsAreRetriedButNotFoundIsNot() = runBlocking {
-        assertNotNull(source().fetchBytes(url("/unavailable")))
+        assertNotNull(source(relaxedPolicy).fetchBytes(url("/unavailable")))
         assertEquals(3, hits.getValue("/unavailable").get())
-        assertNull(source().fetchBytes(url("/missing")))
+        assertNull(source(relaxedPolicy).fetchBytes(url("/missing")))
         assertEquals(1, hits.getValue("/missing").get(), "404 não é repetido")
     }
 
