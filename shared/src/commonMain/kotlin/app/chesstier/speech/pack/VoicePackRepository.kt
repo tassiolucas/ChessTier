@@ -1,11 +1,17 @@
 package app.chesstier.speech.pack
 
+import app.chesstier.platform.logError
 import app.chesstier.platform.logInfo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 
 /**
  * Pacote de voz do coach atual: manifest validado + MP3 em cache local.
@@ -13,7 +19,10 @@ import kotlinx.coroutines.sync.withLock
  * - [select] prepara o pacote em segundo plano: usa o manifest em cache na hora (funciona offline),
  *   tenta atualizá-lo pela rede e baixa os MP3 que faltam.
  * - [lookup] nunca toca a rede nem bloqueia: só responde com o que já está em disco.
- * - Qualquer falha (rede, JSON ruim, schema desconhecido) deixa o coach sem pacote: quem fala é o TTS.
+ * - Qualquer falha (rede, JSON ruim, schema desconhecido) deixa o coach sem pacote: quem fala é o TTS. Toda falha
+ *   vai para o log `ChessTier/Voice` (sem dados sensíveis); o prefetch registra início e fim com a contagem baixada.
+ * - Os MP3 baixam em paralelo (até [VoicePackConfig.maxParallelDownloads]); cada arquivo é gravado de forma atômica
+ *   pelo [VoicePackStore] (temporário + rename) e conferido contra o tamanho do manifest.
  */
 class VoicePackRepository(
     private val config: VoicePackConfig,
@@ -27,7 +36,11 @@ class VoicePackRepository(
     @Volatile
     private var selected: String? = null
     private var job: Job? = null
-    private val mutex = Mutex()
+    private val limit = Semaphore(config.maxParallelDownloads.coerceAtLeast(1))
+
+    // Um lock por fala: o prefetch e o pedido sob demanda ([ensure]) nunca baixam o mesmo MP3 ao mesmo tempo.
+    private val guard = Mutex()
+    private val locks = mutableMapOf<String, Mutex>()
 
     /** true se há pacote carregado para [coachId]; é a regra de renderizar as falas "para voz". */
     fun isActive(coachId: String): Boolean {
@@ -72,37 +85,61 @@ class VoicePackRepository(
             manifest = parsed
         } else if (fresh != null) {
             // A rede respondeu com algo inválido: não confiar no cache antigo também.
+            logError("manifest de $coachId/$version inválido (JSON, schema, coach ou versão); coach fica sem pacote", tag = VOICE_TAG)
             manifest = null
             return
+        } else {
+            logInfo("manifest de $coachId/$version indisponível na rede; ${if (cached != null) "usando o cache" else "sem cache, coach sem pacote"}", VOICE_TAG)
         }
         val active = manifest ?: return
         downloadBase(active)
     }
 
-    /** Pré-baixa só o pacote `base`; as falas sob demanda esperam o primeiro pedido ([ensure]). */
+    /** Pré-baixa só o pacote `base`, em paralelo; as falas sob demanda esperam o primeiro pedido ([ensure]). */
     private suspend fun downloadBase(pack: VoicePackManifest) {
-        var base = 0
-        for ((hash, entry) in pack.entries) {
-            if (!entry.isBase) continue
-            base++
-            download(pack, hash, entry)
+        val base = pack.entries.filter { it.value.isBase }
+        logInfo("prefetch de ${pack.coachId}/${pack.voiceVersion}: início, ${base.size} falas base de ${pack.entries.size}", VOICE_TAG)
+        val results = coroutineScope {
+            base.map { (hash, entry) -> async { download(pack, hash, entry) } }.awaitAll()
         }
-        logInfo("Pacote de voz ${pack.coachId}: $base falas base de ${pack.entries.size}")
+        val downloaded = results.count { it == Download.FETCHED }
+        val cached = results.count { it == Download.CACHED }
+        val failed = results.count { it == Download.FAILED }
+        logInfo(
+            "prefetch de ${pack.coachId}/${pack.voiceVersion}: fim, baixadas=$downloaded já_em_disco=$cached falhas=$failed de ${base.size}",
+            VOICE_TAG,
+        )
     }
 
-    /** Baixa o MP3 (e o alinhamento) de uma fala se faltarem em disco. true = o MP3 está em disco. */
-    private suspend fun download(pack: VoicePackManifest, hash: String, entry: VoiceEntry): Boolean = mutex.withLock {
-        val mp3 = lineName(pack.coachId, pack.voiceVersion, hash)
-        if (store.pathOf(mp3) == null) {
-            val bytes = source.fetchBytes(urlOf(pack.coachId, "$hash.mp3"))
-            if (bytes == null || bytes.isEmpty()) return@withLock false
-            store.write(mp3, bytes)
+    private enum class Download { FETCHED, CACHED, FAILED }
+
+    /** Baixa o MP3 (e o alinhamento) de uma fala se faltarem em disco, respeitando o limite de downloads paralelos. */
+    private suspend fun download(pack: VoicePackManifest, hash: String, entry: VoiceEntry): Download {
+        val lock = guard.withLock { locks.getOrPut(hash) { Mutex() } }
+        return lock.withLock {
+            val mp3 = lineName(pack.coachId, pack.voiceVersion, hash)
+            var result = Download.CACHED
+            if (store.pathOf(mp3) == null) {
+                val bytes = limit.withPermit { source.fetchBytes(urlOf(pack.coachId, "$hash.mp3")) }
+                if (bytes == null || bytes.isEmpty()) return@withLock Download.FAILED
+                if (entry.bytes > 0 && bytes.size.toLong() != entry.bytes) {
+                    logError("MP3 ${hash.take(8)} de ${pack.coachId} com tamanho ${bytes.size}, esperado ${entry.bytes}; descartado", tag = VOICE_TAG)
+                    return@withLock Download.FAILED
+                }
+                if (store.write(mp3, bytes) == null) {
+                    logError("não consegui gravar o MP3 ${hash.take(8)} de ${pack.coachId} no disco", tag = VOICE_TAG)
+                    return@withLock Download.FAILED
+                }
+                result = Download.FETCHED
+            }
+            val align = entry.alignment
+            if (align != null && store.pathOf(alignName(pack, align)) == null) {
+                limit.withPermit { source.fetchBytes(urlOf(pack.coachId, align)) }
+                    ?.takeIf { it.isNotEmpty() }
+                    ?.let { store.write(alignName(pack, align), it) }
+            }
+            result
         }
-        val align = entry.alignment
-        if (align != null && store.pathOf(alignName(pack, align)) == null) {
-            source.fetchBytes(urlOf(pack.coachId, align))?.takeIf { it.isNotEmpty() }?.let { store.write(alignName(pack, align), it) }
-        }
-        true
     }
 
     /**
@@ -114,7 +151,7 @@ class VoicePackRepository(
         val pack = manifest ?: return null
         val hash = voiceLineHash(pack.coachId, pack.voiceVersion, text)
         val entry = pack.entries[hash] ?: return null
-        if (!download(pack, hash, entry)) return null
+        if (download(pack, hash, entry) == Download.FAILED) return null
         return lookup(text)
     }
 

@@ -12,6 +12,8 @@ data class VoicePackConfig(
     val voiceVersion: Int = 1,
     /** Coaches que nunca usam o TTS da plataforma: sem áudio (ou sem rede), a fala fica só em texto. */
     val ttsFreeCoaches: Set<String> = emptySet(),
+    /** Downloads simultâneos do prefetch/sob demanda. */
+    val maxParallelDownloads: Int = 4,
 ) {
     val enabled: Boolean get() = baseUrl.isNotBlank()
 }
@@ -60,6 +62,8 @@ internal class ManifestLine(
     val pack: String = PACK_BASE,
     /** Nome do JSON de alinhamento, ao lado do MP3. */
     val alignment: String? = null,
+    /** Tamanho do MP3 em bytes; 0 (manifest antigo) = sem conferência. */
+    val bytes: Long = 0,
 )
 
 @Serializable
@@ -73,7 +77,7 @@ internal class ManifestDto(
 const val PACK_BASE = "base"
 
 /** Uma fala do manifest. [alignment] é o nome do JSON de alinhamento, já validado como nome simples. */
-class VoiceEntry(val id: String, val pack: String, val durationMs: Long, val alignment: String?) {
+class VoiceEntry(val id: String, val pack: String, val durationMs: Long, val alignment: String?, val bytes: Long = 0) {
     val isBase: Boolean get() = pack == PACK_BASE
 }
 
@@ -96,7 +100,7 @@ class VoicePackManifest internal constructor(
             val dto = runCatching { json.decodeFromString<ManifestDto>(text) }.getOrNull() ?: return null
             if (dto.schema != SCHEMA || dto.coachId != coachId || dto.voiceVersion != voiceVersion) return null
             val entries = dto.lines.mapValues { (_, l) ->
-                VoiceEntry(l.id, l.pack, l.durationMs, l.alignment?.takeIf { SAFE_NAME.matches(it) })
+                VoiceEntry(l.id, l.pack, l.durationMs, l.alignment?.takeIf { SAFE_NAME.matches(it) }, l.bytes)
             }
             return VoicePackManifest(coachId, voiceVersion, entries)
         }
