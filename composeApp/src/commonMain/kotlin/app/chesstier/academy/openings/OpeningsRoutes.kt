@@ -1,5 +1,6 @@
 package app.chesstier.academy.openings
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -77,7 +78,7 @@ private fun Loading(onBack: () -> Unit, message: Int) = FullScreenFrame(onBack) 
 fun OpeningsListRoute(onBack: () -> Unit, onOpen: (String) -> Unit) {
     val book = rememberFichaBook() ?: return Loading(onBack, 0)
     val notation = app.chesstier.ui.academy.LocalNotationProgress.current
-    var inCourse by remember { mutableStateOf(false) }
+    var inCourse by rememberSaveable { mutableStateOf(false) }
     var exercise by remember { mutableStateOf<app.chesstier.academy.notation.NotationExercise?>(null) }
     var refresh by remember { mutableStateOf(0) }
     FullScreenFrame(onBack = { if (exercise != null) exercise = null else if (inCourse) inCourse = false else onBack() }) {
