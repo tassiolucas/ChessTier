@@ -296,30 +296,7 @@ class TrainingFacade(
         // Erro grave e momentos de ensino (prioridade alta do diretor) interrompem a fala de rotina (#8).
         val aloud = CoachPersonas.byId(_profile.value.coachId).speaksAloud(spec.intent)
         say(text, if (spec.priority >= HIGH_SPEECH_FROM) SpeechPriority.HIGH else SpeechPriority.NORMAL, aloud)
-<<<<<<< HEAD
         _coachChip.value = app.chesstier.academy.AcademyLinks.chipFor(spec)
-        return text
-    }
-
-    /** O chip "Ver aula" da fala que está no balão (#579); null quando a fala não tem destino real. */
-    private val _coachChip = MutableStateFlow<app.chesstier.academy.AcademyChip?>(null)
-    val coachChip: StateFlow<app.chesstier.academy.AcademyChip?> = _coachChip
-
-    private var pausedForLesson = false
-
-    /** A pessoa tocou no chip: a partida fica em pausa enquanto ela estuda (o relógio para). */
-    suspend fun pauseForLesson() {
-        pausedForLesson = true
-        pauseGame()
-    }
-
-    /** De volta da aula: o relógio anda de novo, se foi o chip que o parou. */
-    suspend fun resumeFromLesson() {
-        if (!pausedForLesson) return
-        pausedForLesson = false
-        resumeGame()
-    }
-=======
         _coachDetail.value = line.second
         return text
     }
@@ -343,7 +320,25 @@ class TrainingFacade(
         coach = CoachPersonas.byId(_profile.value.coachId),
         recent = _coachFeed.value.take(10),
     )
->>>>>>> 4f2d211e (wip: pontos 1-3 (#627))
+
+    /** O chip "Ver aula" da fala que está no balão (#579); null quando a fala não tem destino real. */
+    private val _coachChip = MutableStateFlow<app.chesstier.academy.AcademyChip?>(null)
+    val coachChip: StateFlow<app.chesstier.academy.AcademyChip?> = _coachChip
+
+    private var pausedForLesson = false
+
+    /** A pessoa tocou no chip: a partida fica em pausa enquanto ela estuda (o relógio para). */
+    suspend fun pauseForLesson() {
+        pausedForLesson = true
+        pauseGame()
+    }
+
+    /** De volta da aula: o relógio anda de novo, se foi o chip que o parou. */
+    suspend fun resumeFromLesson() {
+        if (!pausedForLesson) return
+        pausedForLesson = false
+        resumeGame()
+    }
 
     /** O texto que o redator escreve para a intenção; null se falhar ou vier vazio. */
     private suspend fun writeText(spec: UtteranceSpec): String? {
