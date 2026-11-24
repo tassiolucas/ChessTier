@@ -59,6 +59,17 @@
       ]
     },
     "PRAISE": {
+      "_": [
+        "Muito bem, {nome}. Você fechou as brechas e manteve o plano.",
+        "Boa! Cada lance seu tem um propósito.",
+        "@warm Gostei. Você está jogando com calma.",
+        "Preciso: sua peça ficou mais ativa. Continue assim.",
+        "Muito bem. Sem pressa e com ideia.",
+        "@funny Esse lance eu respeito: tem plano por trás.",
+        "@funny Bom lance. Quase não sobrou nada para eu reclamar.",
+        "Isso aí, {nome}. Cada peça no seu lugar.",
+        "@funny Ótimo lance. Estou ficando {g:preocupada|preocupado}."
+      ],
       "CHECKMATE": [
         "Xeque-mate! Parabéns, {nome}, que final!",
         "Mate! Você me pegou direitinho.",

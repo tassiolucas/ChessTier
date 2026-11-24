@@ -44,7 +44,7 @@ object PhraseCoverage {
         for (k in TemplateWriter.PLAIN_KEYS) add(Intent.PLAIN_COMMENT to k)
         // Intenções gerais (sem conceito).
         for (i in listOf(
-            Intent.EXPLAIN_CONCEPT, Intent.NAME_OPENING, Intent.WARN, Intent.MISSED, Intent.TEACH, Intent.EXPLAIN_WHY,
+            Intent.PRAISE, Intent.EXPLAIN_CONCEPT, Intent.NAME_OPENING, Intent.WARN, Intent.MISSED, Intent.TEACH, Intent.EXPLAIN_WHY,
             Intent.OPPONENT_INTENT, Intent.OPPONENT_SLIP,
             Intent.START, Intent.RESUME, Intent.TAKEBACK, Intent.PHASE_TIP, Intent.PLAIN_COMMENT,
         )) add(i to PhraseBank.GENERIC)

@@ -158,6 +158,17 @@
       ]
     },
     "PRAISE": {
+      "_": [
+        "Boa, {nome}. Lance com ideia: melhora a peça e não deixa fraqueza. É assim que se constrói posição.",
+        "Muito bem. Você cobriu os pontos fracos e manteve o plano, e isso aparece lá na frente.",
+        "Boa! Cada lance seu tem um motivo, e dá pra ver.",
+        "@warm Gostei, {nome}. Jogar com calma e plano ganha de jogar com pressa.",
+        "Esse foi sólido. Quando a posição tá boa, o melhor lance costuma ser o que não estraga nada.",
+        "@warm Mandou bem. Você pensou no que eu ia responder antes de jogar, e isso é metade do jogo.",
+        "Bom lance, {nome}. Peça melhor posicionada vale mais que peça solta fazendo bagunça.",
+        "Boa. Ataque sem plano raramente funciona, e o seu lance tem plano por trás.",
+        "@warm Bonito. Lance simples e eficiente é o que mais ganha partida."
+      ],
       "CHECKMATE": [
         "Xeque-mate! Parabéns, {nome}, que final! O rei ficou sem casa e sem defesa.",
         "Mate! Você me pegou direitinho. O rei não tinha pra onde ir.",

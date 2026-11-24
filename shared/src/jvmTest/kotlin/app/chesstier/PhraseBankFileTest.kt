@@ -287,7 +287,7 @@ abstract class PhraseBankContract(private val persona: CoachPersona) {
 
     @Test
     fun generalPoolsAreBigEnoughToAvoidRepeatsWhenAConceptRunsOut() {
-        for (intent in listOf(Intent.EXPLAIN_CONCEPT, Intent.OPPONENT_INTENT, Intent.WARN)) {
+        for (intent in listOf(Intent.PRAISE, Intent.EXPLAIN_CONCEPT, Intent.OPPONENT_INTENT, Intent.WARN)) {
             assertTrue(realBank.all(intent, "_").size >= 6, "$intent/_")
         }
     }
