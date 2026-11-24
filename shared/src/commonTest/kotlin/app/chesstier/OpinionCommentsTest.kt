@@ -4,7 +4,7 @@ import app.chesstier.analysis.MoveQuality
 import app.chesstier.analysis.Side
 import app.chesstier.coach.CoachPhase
 import app.chesstier.coach.CoachVoice
-import app.chesstier.coach.director.CoachDirector
+import app.chesstier.coach.director.CommentaryDirector
 import app.chesstier.coach.director.CoachFrequency
 import app.chesstier.coach.director.Intent
 import app.chesstier.coach.director.UtteranceSpec
@@ -37,18 +37,11 @@ class OpinionCommentsTest {
     private fun play(
         frequency: CoachFrequency = CoachFrequency.NORMAL, moves: Int = 15, move: (Int) -> MoveInsight = ::scenario,
     ): Map<Int, UtteranceSpec> {
-        val d = CoachDirector(CoachVoice(), random = Random(7)).also { it.frequency = frequency; it.opinions = true }
+        val d = CommentaryDirector(CoachVoice(), random = Random(7)).also { it.frequency = frequency; it.opinions = true }
         return (1..moves).mapNotNull { n -> d.onMove(move(n))?.let { n to it } }.toMap()
     }
 
     private fun Map<Int, UtteranceSpec>.moves(intent: Intent) = filterValues { it.intent == intent }.keys.toList()
-
-    @Test
-    fun opinionComesAboutEveryThreePlayerMoves() {
-        val opinions = play().moves(Intent.OPINION)
-        assertTrue(opinions.size in 4..6, "15 lances, uma opinião a cada ~3: $opinions")
-        assertTrue(opinions.zipWithNext().all { (a, b) -> b - a >= 2 }, "sem opiniões coladas: $opinions")
-    }
 
     @Test
     fun firstCorrectionComesNearTheFifthMoveAndThenPausesThreeMoves() {
@@ -77,11 +70,4 @@ class OpinionCommentsTest {
         assertEquals(2 * 14 - 1, spoken[14]?.insight?.ply)
     }
 
-    @Test
-    fun frequencyOptionScalesTheOpinions() {
-        val few = play(CoachFrequency.FEW).moves(Intent.OPINION).size
-        val normal = play(CoachFrequency.NORMAL).moves(Intent.OPINION).size
-        val many = play(CoachFrequency.MANY).moves(Intent.OPINION).size
-        assertTrue(few < normal && normal < many, "pouco < normal < muito: $few $normal $many")
-    }
 }

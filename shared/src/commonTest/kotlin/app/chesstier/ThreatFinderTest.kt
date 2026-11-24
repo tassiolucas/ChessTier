@@ -71,12 +71,13 @@ class ThreatFinderTest {
         assertNull(ThreatFinder(FakeEngine(Eval(mate = 2), listOf("a8a1"))).threatAfter(mateFen))
     }
 
-    // ALERT_MIN_GAIN_CP (300) is the spoken-alert cutoff from spec #561; I2 adopts it. Until then the default stays 200.
-    @Test fun alertCutoffIsPinnedAndTheDefaultStaysAt200UntilI2() = runTest {
+    // ALERT_MIN_GAIN_CP (300) is the spoken-alert cutoff from spec #561 and, since I2 (#574), the default.
+    @Test fun alertCutoffIsTheDefault() = runTest {
         assertEquals(300, ThreatFinder.ALERT_MIN_GAIN_CP)
         val equalMaterial = "6k1/5ppp/8/8/8/8/5PPP/6K1 w - - 0 1"
         val engine = FakeEngine(Eval(cp = -250), listOf("g7g5"))
-        assertNotNull(ThreatFinder(engine).threatAfter(equalMaterial)) // 250 >= 200 (current default)
-        assertNull(ThreatFinder(engine, ThreatFinder.ALERT_MIN_GAIN_CP).threatAfter(equalMaterial)) // 250 < 300
+        assertNull(ThreatFinder(engine).threatAfter(equalMaterial)) // 250 < 300
+        assertNotNull(ThreatFinder(engine, minGainCp = 200).threatAfter(equalMaterial))
+        assertNotNull(ThreatFinder(FakeEngine(Eval(cp = -350), listOf("g7g5"))).threatAfter(equalMaterial)) // 350 >= 300
     }
 }
