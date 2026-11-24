@@ -303,7 +303,7 @@ class TrainingFacade(
         val aloud = CoachPersonas.byId(_profile.value.coachId).speaksAloud(spec.intent)
         // A expressão troca no instante em que a fala começa (#622).
         reactions.onUtterance(spec, line)
-        say(text, if (spec.priority >= HIGH_SPEECH_FROM) SpeechPriority.HIGH else SpeechPriority.NORMAL, aloud)
+        say(text, if (spec.priority >= HIGH_SPEECH_FROM) SpeechPriority.HIGH else SpeechPriority.NORMAL, aloud, line?.ids.orEmpty())
         _coachChip.value = app.chesstier.academy.AcademyLinks.chipFor(spec)
         _coachDetail.value = line?.detail?.takeIf { it.isNotBlank() }
         return text
@@ -1616,14 +1616,45 @@ class TrainingFacade(
     /** true enquanto o coach está falando em voz alta. */
     val speaking: StateFlow<Boolean> get() = speech.speaking
 
+    /** A fala gravada que toca agora (texto e alinhamento): o balão revela as palavras no ritmo dela. */
+    val speechCue: StateFlow<app.chesstier.speech.SpeechCue?> get() = speech.cue
+
+    /** App em segundo plano: a fala atual é cortada e nada toca até voltar (o texto continua no balão). */
+    fun onAppBackground() = speech.setForeground(false)
+
+    fun onAppForeground() = speech.setForeground(true)
+
+    /** Acessibilidade: mostra a fala inteira de uma vez no balão e guarda a escolha no perfil. */
+    suspend fun setShowFullTextAtOnce(value: Boolean) {
+        val updated = _profile.value.copy(showFullTextAtOnce = value)
+        progress.saveProfile(updated)
+        _profile.value = updated
+    }
+
     /** [aloud] false = só no balão do coach, sem TTS. */
-    private fun say(text: String, priority: Int = SpeechPriority.NORMAL, aloud: Boolean = true) {
+    private fun say(text: String, priority: Int = SpeechPriority.NORMAL, aloud: Boolean = true, ids: List<String> = emptyList()) {
         if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
         _coachChip.value = null // speak() põe o chip da fala depois, se ela tiver um
         _coachText.value = text
         _coachDetail.value = null
         _coachFeed.value = (listOf(text) + _coachFeed.value).take(MAX_FEED)
-        if (aloud) speech.speak(text, priority)
+        if (aloud) speech.speak(text, priority, ids)
+    }
+
+    /**
+     * Fala da tutora numa lição (#612): vai para a mesma fila de voz do coach (mudo, volume, segundo plano, corte da fala
+     * anterior e o [speechCue] do balão valem igual), mas não entra no feed do coach da partida.
+     */
+    fun speakLesson(text: String) {
+        if (text.isNotBlank()) speech.speak(text, SpeechPriority.NORMAL)
+    }
+
+    /** Sai da tela da lição: corta a fala que ainda toca. */
+    fun stopLessonSpeech() = speech.stop()
+
+    /** Entrar no andar ou na trilha de [tutorId] refaz o prefetch do pacote base dele, se é a voz escolhida (só baixa o que falta). */
+    fun prefetchTutorVoice(tutorId: String) {
+        if (_profile.value.coachId == tutorId) voicePack?.prefetch()
     }
 
     /** Jeito de falar da personagem atual (velocidade e tom). */
@@ -2046,6 +2077,7 @@ class TrainingFacade(
 
     /** [opponentId] is the journey opponent (Roster id) of this game; null or an unknown id means a free game. */
     suspend fun startGame(userColor: PlayerColor, opponentId: String? = null) = boardSwitch.withLock {
+        voicePack?.prefetch() // entrar na partida refaz o prefetch do pacote base do tutor (rede que voltou)
         puzzleTable.close()
         val raw = board.lastPlacement.value
         val trailFen = trailMatch?.second?.startFen() ?: freeMatch?.startFen

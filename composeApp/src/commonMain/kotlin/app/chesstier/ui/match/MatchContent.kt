@@ -97,6 +97,10 @@ fun MatchContent(
     onBubbleTap: () -> Unit = {},
     /** Tap on a move or square written in the bubble. */
     onNotationTap: ((String) -> Unit)? = null,
+    /** The recorded coach line playing now: the bubble reveals its words at the voice's pace (#612). */
+    speechCue: app.chesstier.speech.SpeechCue? = null,
+    /** Accessibility: show the whole line at once instead of following the voice. */
+    showAllAtOnce: Boolean = false,
     /** Slot right under the coach bubble (the "Ver aula" chip, #579). */
     underBubble: @Composable () -> Unit = {},
     aboveBoard: @Composable () -> Unit = {},
@@ -112,7 +116,7 @@ fun MatchContent(
         spacing = 10.dp,
         top = { if (plate != null) GameHeader(plate, onBack, onMenu) else MatchHeader(state.floor, state.opponentName, onBack, onMenu) },
     ) {
-            OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap, scale)
+            OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap, scale, speechCue, showAllAtOnce)
             underBubble()
             aboveBoard()
             board()
@@ -152,7 +156,7 @@ fun GameHeader(plate: String, onBack: () -> Unit, onMenu: (() -> Unit)? = null) 
 }
 
 @Composable
-private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermClick: ((String) -> Unit)?, onBubbleTap: () -> Unit, onNotationTap: ((String) -> Unit)?, scale: Float) {
+private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermClick: ((String) -> Unit)?, onBubbleTap: () -> Unit, onNotationTap: ((String) -> Unit)?, scale: Float, speechCue: app.chesstier.speech.SpeechCue?, showAllAtOnce: Boolean) {
     CoachRow(
         name = state.opponentName,
         pose = state.pose,
@@ -161,7 +165,7 @@ private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermCl
         minColumnWidth = CLOCK_COLUMN_MIN,
         below = { if (state.showClocks) GameClock(state.opponentClockSeconds, state.opponentClockRunning) },
     ) {
-        TypingSpeechBubble(bubblePages, tailSide = TailSide.Start, onTermClick = onTermClick, onFinishedTap = onBubbleTap, onMove = onNotationTap)
+        TypingSpeechBubble(bubblePages, tailSide = TailSide.Start, onTermClick = onTermClick, onFinishedTap = onBubbleTap, onMove = onNotationTap, cue = speechCue, showAllAtOnce = showAllAtOnce)
     }
 }
 

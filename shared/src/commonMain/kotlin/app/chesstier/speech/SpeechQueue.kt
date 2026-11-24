@@ -33,14 +33,16 @@ class SpeechQueue(
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
 ) {
     private sealed interface Command {
-        class Speak(val text: String, val priority: Int) : Command
+        class Speak(val text: String, val priority: Int, val ids: List<String>) : Command
         class Done(val token: Int) : Command
         class Mute(val muted: Boolean) : Command
         class Voice(val spec: VoiceSpec) : Command
+        class Foreground(val foreground: Boolean) : Command
+        class Volume(val volume: Float) : Command
         object Stop : Command
     }
 
-    private class Pending(val text: String, val priority: Int)
+    private class Pending(val text: String, val priority: Int, val ids: List<String>)
 
     private val commands = Channel<Command>(Channel.UNLIMITED)
 
@@ -54,17 +56,24 @@ class SpeechQueue(
 
     private val _speaking = MutableStateFlow(false)
 
+    private val _cue = MutableStateFlow<SpeechCue?>(null)
+
+    /** A fala gravada que está tocando (texto e alinhamento), para o balão acompanhar; null se não há. */
+    val cue: StateFlow<SpeechCue?> = _cue
+
     /** true enquanto uma fala está sendo dita. */
     val speaking: StateFlow<Boolean> = _speaking
 
     // Estado interno: só a corrotina do canal mexe aqui.
     private var voice = VoiceSpec()
     private var mutedNow = false
+    private var foreground = true
     private var currentPriority = -1
     private var currentToken = 0
     private val pending = mutableListOf<Pending>()
 
     init {
+        engine.setCueListener { _cue.value = it }
         scope.launch {
             for (command in commands) {
                 runCatching { handle(command) }
@@ -72,11 +81,11 @@ class SpeechQueue(
         }
     }
 
-    /** Enfileira [text] para ser falado. Não bloqueia. */
-    fun speak(text: String, priority: Int = SpeechPriority.NORMAL) {
+    /** Enfileira [text] para ser falado. [ids] são as entradas do catálogo da fala (#612), para achar o áudio mesmo se o texto mudou. Não bloqueia. */
+    fun speak(text: String, priority: Int = SpeechPriority.NORMAL, ids: List<String> = emptyList()) {
         val clean = cleanForSpeech(text)
         if (clean.isEmpty()) return
-        commands.trySend(Command.Speak(clean, priority))
+        commands.trySend(Command.Speak(clean, priority, ids))
     }
 
     /** Liga/desliga a voz. Ao silenciar, corta a fala atual e esvazia a fila. */
@@ -88,6 +97,16 @@ class SpeechQueue(
     /** Muda o jeito de falar das próximas falas. */
     fun setVoice(spec: VoiceSpec) {
         commands.trySend(Command.Voice(spec))
+    }
+
+    /** Volume da voz gravada (0 a 1) nas próximas falas. */
+    fun setVolume(volume: Float) {
+        commands.trySend(Command.Volume(volume.coerceIn(0f, 1f)))
+    }
+
+    /** Com o app em segundo plano ([foreground] false) a fala atual é cortada e nenhuma nova toca. */
+    fun setForeground(foreground: Boolean) {
+        commands.trySend(Command.Foreground(foreground))
     }
 
     /** Corta a fala atual e descarta o que estava esperando. */
@@ -107,21 +126,26 @@ class SpeechQueue(
                 mutedNow = command.muted
                 if (command.muted) silence()
             }
-            is Command.Voice -> voice = command.spec
+            is Command.Voice -> voice = command.spec.copy(volume = voice.volume)
+            is Command.Volume -> voice = voice.copy(volume = command.volume)
+            is Command.Foreground -> {
+                foreground = command.foreground
+                if (!foreground) silence()
+            }
             Command.Stop -> silence()
         }
     }
 
     private fun onSpeak(command: Command.Speak) {
-        if (mutedNow || !engine.available) return
+        if (mutedNow || !foreground || !engine.available) return
         // O jogo andou: o que esperava com prioridade menor ficou obsoleto.
         pending.removeAll { it.priority < command.priority }
         val interrupts = _speaking.value && command.priority > currentPriority
         if (interrupts || (!_speaking.value && pending.isEmpty())) {
-            startNow(command.text, command.priority)
+            startNow(command.text, command.priority, command.ids)
             return
         }
-        pending += Pending(command.text, command.priority)
+        pending += Pending(command.text, command.priority, command.ids)
         // Fila curta: descarta a mais antiga entre as de menor prioridade.
         while (pending.size > MAX_PENDING) {
             val lowest = pending.minOf { it.priority }
@@ -134,14 +158,14 @@ class SpeechQueue(
         val top = pending.maxOfOrNull { it.priority } ?: return
         val next = pending.first { it.priority == top }
         pending.remove(next)
-        startNow(next.text, next.priority)
+        startNow(next.text, next.priority, next.ids)
     }
 
-    private fun startNow(text: String, priority: Int) {
+    private fun startNow(text: String, priority: Int, ids: List<String>) {
         val token = ++currentToken
         currentPriority = priority
         _speaking.value = true
-        engine.speak(text, voice) { commands.trySend(Command.Done(token)) }
+        engine.speak(text, voice, ids) { commands.trySend(Command.Done(token)) }
     }
 
     private fun silence() {

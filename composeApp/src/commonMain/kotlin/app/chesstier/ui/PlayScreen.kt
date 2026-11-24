@@ -138,6 +138,8 @@ fun PlayScreen(
     onOpenAcademy: (app.chesstier.navigation.Destination.FullScreen) -> Unit = {},
 ) {
     val feed by facade.coachFeed.collectAsState()
+    val speechCue by facade.speechCue.collectAsState()
+    val showAllAtOnce = facade.profile.collectAsState().value.showFullTextAtOnce
     val chip by facade.coachChip.collectAsState()
     val chipScope = androidx.compose.runtime.rememberCoroutineScope()
     // Back from the lesson: the clock the chip stopped runs again.
@@ -278,6 +280,8 @@ fun PlayScreen(
     MatchContent(
         state = state,
         bubblePages = listOf(bubble),
+        speechCue = speechCue,
+        showAllAtOnce = showAllAtOnce,
         cursor = cursor,
         gameOver = gameOver != null,
         onBack = onBack,
