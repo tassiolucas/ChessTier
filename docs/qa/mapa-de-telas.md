@@ -32,7 +32,7 @@ Aprovação: pendente: fabrica/reports/aprovacoes.json não existe neste reposit
 | Primeiros passos (`first-steps`) | `lessons/first-steps` | nova, pulou | docs/design/527-primeiros-passos/lista-nova-dia.png | #527 |
 | Trilha da Sarah (15 lições) (`trail-sarah`) | `lessons/trail` | - | docs/design/lessons-slice2/trail-day.png | #301 |
 | Trilha do Raffi (andar 2) (`trail-raffi`) | `lessons/trail/raffi` | bloqueada, aberta | docs/design/548-desafio/exam-row-raffi-open-day.png | #548 |
-| Lição de quebra-cabeças (resolver) (`play-lesson`) | `lessons/trail` + Rolar a trilha até a Lição 1 e tocar nela; Resolver o primeiro lance | sem dica, dica 1..3, acerto, erro | docs/design/aula1-477/1-abertura.dia.png, docs/design/478-solve-feedback/celebrating-day-1x.png | #477, #478 |
+| Lição de quebra-cabeças (resolver) (`play-lesson`) | `lessons/trail` + Rolar a trilha até a Lição 1 ('Como andam torre, bispo e dama') e tocar nela; Resolver o primeiro lance | sem dica, dica 1..3, acerto, erro | docs/design/aula1-477/1-abertura.dia.png, docs/design/478-solve-feedback/celebrating-day-1x.png | #477, #478 |
 | Conclusão da lição (`lesson-complete`) | Resolver todas as posições de uma lição (manual) | - | docs/design/531-lesson-complete/conclusao-dia.png | #531 |
 | Prova do andar (desafio contra o tutor) (`exam`) | Chegar ao fim da trilha (modo dev libera o desafio); Tocar a linha da prova (manual) | - | docs/design/exam-day/5h-prova-day.png, docs/design/548-desafio/exam-row-sarah-locked-day.png | #548 |
 

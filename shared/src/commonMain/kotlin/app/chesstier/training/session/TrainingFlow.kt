@@ -27,12 +27,16 @@ sealed interface TrainingView {
     data class Run(
         val phase: RunPhase, val step: Int, val total: Int, val fen: String,
         val arrows: List<TrainingArrow>, val why: MoveWhy?, val mistake: MoveDifference?,
+        /** After a mistake: the position with the wrong move played, so the board shows it and "Jogar de novo" slides it back (#589). */
+        val played: String? = null,
     ) : TrainingView
 
     /** A position that caught the student before ("Os difíceis"). [hint] is the concept tag once "Ver dica" was tapped. */
     data class Hardest(
         val position: Int, val total: Int, val fen: String, val hint: String?,
         val arrows: List<TrainingArrow>, val why: MoveWhy?, val mistake: MoveDifference?,
+        /** After a mistake: the position with the wrong move played, so the board shows it and "Jogar de novo" slides it back (#589). */
+        val played: String? = null,
     ) : TrainingView
 
     /** A card of the pile; [back] is set once it was missed or help was asked. */
@@ -180,7 +184,7 @@ class TrainingFlow(
         val shown = mistake != null || revealed || phase == RunPhase.GUIDED
         return TrainingView.Run(
             phase, step = (p.done + 1).coerceAtMost(p.total), total = p.total, fen = session.fen,
-            arrows = arrows(shown), why = session.currentWhy.takeIf { shown }, mistake = mistake?.difference,
+            arrows = arrows(shown), why = session.currentWhy.takeIf { shown }, mistake = mistake?.difference, played = mistake?.playedFen?.takeIf { it.isNotEmpty() },
         )
     }
 
@@ -190,7 +194,7 @@ class TrainingFlow(
         val hint = cardsByFen[session.fen]?.tags?.firstOrNull().takeIf { hintShown }
         return TrainingView.Hardest(
             position = (p.done + 1).coerceAtMost(p.total), total = p.total, fen = session.fen, hint = hint,
-            arrows = arrows(shown), why = session.currentWhy.takeIf { shown }, mistake = mistake?.difference,
+            arrows = arrows(shown), why = session.currentWhy.takeIf { shown }, mistake = mistake?.difference, played = mistake?.playedFen?.takeIf { it.isNotEmpty() },
         )
     }
 

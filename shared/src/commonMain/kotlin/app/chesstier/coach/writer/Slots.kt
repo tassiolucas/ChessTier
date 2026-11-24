@@ -28,7 +28,7 @@ import app.chesstier.insight.PieceType
  */
 internal object SlotSyntax {
     /** Grupos: 1 e 2 = feminino|masculino de `{g:…}`; 3 = nome do espaço. */
-    val TOKEN = Regex("""\{(?:g:([^{}|]*)\|([^{}]*)|([a-z_0-9]+))}""")
+    val TOKEN = Regex("""\{(?:g:([^{}|]*)\|([^{}]*)|([a-z_0-9]+))\}""")
     private val PIECE = Regex("""^(seu_|meu_)?peca([23])?(_art)?$""")
     private val FIXED = setOf(
         "nome", "alvos", "seus_alvos", "meus_alvos", "casa", "casa2", "abertura", "lado", "coluna", "titulo",

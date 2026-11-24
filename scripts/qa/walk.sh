@@ -106,12 +106,13 @@ flow_free_match() { wait_tap "Começar a partida" "${FLOW_S:-60}" || { echo "sem
   has_text "Primeira partida" && { tap_exact "Começar"; wait_text "Sem lances ainda" 30 || { echo "a partida não abriu" >&2; return 1; }; }
   board_move e2 e4 || return 1
   wait_gone "Sem lances ainda" 15 || { echo "o lance e2-e4 não aconteceu (histórico segue vazio)" >&2; return 1; }; }
-# A trilha pode abrir rolada para a lição atual: rola até a Lição 1 e toca nela (pelo texto), nunca na lição atual.
-flow_play_lesson() { wait_text "Lição" "${FLOW_S:-30}" || return 1
-  scroll_to_text "Lição 1," || { echo "a Lição 1 não apareceu na trilha mesmo rolando" >&2; return 1; }
-  tap_text "Lição 1," || return 1
-  wait_any 30 "Vamos do zero" "Posição 1 de" || { echo "a lição não abriu (a trilha continua na tela)" >&2; return 1; }
-  has_text "Lição 1," && ! has_text "Vamos do zero" && ! has_text "Posição 1 de" && return 1; return 0; }
+# Na trilha as linhas mostram só número e nome (#548): não há o texto "Lição 1,". A Lição 1 da Sarah se acha pelo nome.
+# A trilha pode abrir rolada para a lição atual: rola até esse nome e toca nele, nunca na lição atual.
+LESSON1_TITLE="Como andam torre, bispo e dama"
+flow_play_lesson() { wait_text "Rua dos Gatos" "${FLOW_S:-30}" || return 1
+  scroll_to_text "$LESSON1_TITLE" || { echo "a Lição 1 ('$LESSON1_TITLE') não apareceu na trilha mesmo rolando" >&2; return 1; }
+  tap_text "$LESSON1_TITLE" || return 1
+  wait_any 30 "Vamos do zero" "Posição 1 de" || { echo "a lição não abriu (a trilha continua na tela)" >&2; return 1; }; }
 # crash/ANR do chesstier.app desde o logcat -c do início da tela. Só conta o nosso processo: o "FATAL EXCEPTION" de
 # outro (ex.: o próprio uiautomator dump) e o "ANR in" de outro app não reprovam a tela.
 PKG_RE=${PKG//./\\.}

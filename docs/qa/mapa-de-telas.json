@@ -114,7 +114,7 @@
     "Jogar e2-e4 e esperar a resposta"
    ],
    "expect": [
-    "Sem lances ainda"
+    "Começar a partida"
    ],
    "estados": [],
    "ref": [
@@ -208,7 +208,8 @@
    "dev": "lessons/trail",
    "passos": [],
    "expect": [
-    "Lição 1,"
+    "Rua dos Gatos",
+    "Lição 1 de 15"
    ],
    "estados": [],
    "ref": [
@@ -225,7 +226,8 @@
    "dev": "lessons/trail/raffi",
    "passos": [],
    "expect": [
-    "Lição 1,"
+    "Praia dos Mil Passos",
+    "Lição 1 de 15"
    ],
    "estados": [
     "bloqueada",
@@ -244,11 +246,11 @@
    "aba": "Lições",
    "dev": "lessons/trail",
    "passos": [
-    "Rolar a trilha até a Lição 1 e tocar nela",
+    "Rolar a trilha até a Lição 1 ('Como andam torre, bispo e dama') e tocar nela",
     "Resolver o primeiro lance"
    ],
    "expect": [
-    "Lição"
+    "Rua dos Gatos"
    ],
    "estados": [
     "sem dica",

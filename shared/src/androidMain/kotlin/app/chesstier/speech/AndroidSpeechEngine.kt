@@ -69,10 +69,6 @@ class AndroidSpeechEngine(context: Context) : SpeechEngine {
             return
         }
         engine.language = locale
-        pickBestVoice(engine)?.let { voice ->
-            engine.voice = voice
-            logInfo("Voz do coach: ${voice.name} (qualidade ${voice.quality}, rede=${voice.isNetworkConnectionRequired})")
-        }
         engine.setAudioAttributes(attributes)
         engine.setOnUtteranceProgressListener(
             object : UtteranceProgressListener() {
@@ -90,9 +86,19 @@ class AndroidSpeechEngine(context: Context) : SpeechEngine {
             waiting.also { waiting = null }
         }
         toSpeak?.let { speak(it.text, it.voice, it.onDone) }
+        // getVoices() é binder síncrono: fora da Main (#607). Até a voz chegar, fala com a padrão; vale da próxima fala em diante.
+        BackgroundVoicePicker(
+            load = { pickBestVoice(engine) },
+            onPicked = { voice ->
+                if (voice != null) {
+                    engine.voice = voice
+                    logInfo("Voz do coach: ${voice.name} (qualidade ${voice.quality}, rede=${voice.isNetworkConnectionRequired})")
+                }
+            },
+        ).start()
     }
 
-    /** Maior qualidade primeiro; entre iguais, a que não precisa de rede. */
+    /** Maior qualidade primeiro; entre iguais, a que não precisa de rede. Chamar só fora da Main. */
     private fun pickBestVoice(engine: TextToSpeech): Voice? = runCatching {
         engine.voices.orEmpty()
             .filter { it.locale.language == locale.language && it.locale.country == locale.country }

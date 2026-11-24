@@ -129,9 +129,11 @@ UI_DIALOG = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarch
 <node text="ChessTier isn't responding" content-desc="" bounds="[100,900][980,1000]" />
 <node text="Início" content-desc="" bounds="[0,2200][270,2400]" /></hierarchy>"""
 UI_TRAIL_TOP = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0">
-<node text="" content-desc="Lição 15, Xeque-mate, em andamento" bounds="[0,400][1080,600]" /></hierarchy>"""
+<node text="Rua dos Gatos" content-desc="" bounds="[0,100][1080,200]" />
+<node text="Termine com mate" content-desc="" bounds="[0,400][1080,600]" /></hierarchy>"""
 UI_TRAIL_LESSON1 = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0">
-<node text="" content-desc="Lição 1, Como cada peça anda, concluída" bounds="[0,400][1080,600]" /></hierarchy>"""
+<node text="Rua dos Gatos" content-desc="" bounds="[0,100][1080,200]" />
+<node text="1&#10;Como andam torre, bispo e dama" content-desc="" bounds="[0,400][1080,600]" /></hierarchy>"""
 
 
 class WalkScriptTest(unittest.TestCase):

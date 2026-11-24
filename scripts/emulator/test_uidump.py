@@ -21,6 +21,11 @@ class UiDumpTest(unittest.TestCase):
         self.assertEqual(uidump.find_center(XML, "INÍCIO"), (135, 2300))
         self.assertEqual(uidump.find_center(XML, "jogo LIVRE"), (405, 2300))
 
+    def test_find_center_lowest(self):
+        xml = '<hierarchy><node text="Aulas" bounds="[0,100][100,200]"/><node text="Aulas" bounds="[0,2200][100,2400]"/></hierarchy>'
+        self.assertEqual(uidump.find_center(xml, "Aulas", lowest=True), (50, 2300))
+        self.assertEqual(uidump.find_center(xml, "Aulas"), (50, 150))
+
     def test_find_center_missing(self):
         self.assertIsNone(uidump.find_center(XML, "Academia"))
 
