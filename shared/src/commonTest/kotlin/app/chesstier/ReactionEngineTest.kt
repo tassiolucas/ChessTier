@@ -66,6 +66,22 @@ class ReactionEngineTest {
         for ((name, i, expected) in cases) assertEquals(expected, first(ReactionRules.forMove(i)), name)
     }
 
+    /** #625: lance bom do jogador não tem fala (sem elogio genérico), mas o rosto reage por ~1,2 s e volta ao neutro. */
+    @Test
+    fun aGoodPlayerMoveReactsForAboutAsecondAndAHalfWithoutSpeech() {
+        for (q in listOf(MoveQuality.BEST, MoveQuality.EXCELLENT, MoveQuality.ONLY_MOVE)) {
+            val cue = ReactionRules.forMove(insight(quality = q))
+            assertTrue(first(cue) == CELEBRATING || first(cue) == SURPRISED, "$q: ${first(cue)}")
+            val engine = ReactionEngine()
+            engine.onMove(insight(quality = q), 0)
+            assertTrue(engine.expressionAt(100) != NEUTRAL, "$q reage logo")
+            assertTrue(engine.expressionAt(1_100) != NEUTRAL, "$q ainda reage perto de 1,2 s")
+            assertEquals(NEUTRAL, engine.expressionAt(2_500), "$q volta ao neutro")
+        }
+        assertNull(ReactionRules.forMove(insight(quality = MoveQuality.GOOD)))
+        assertNull(ReactionRules.forMove(insight(isPlayer = false, quality = MoveQuality.BEST)))
+    }
+
     @Test
     fun theSeverePlayerErrorBeatsTheAdvantageMood() {
         val cue = ReactionRules.forMove(insight(quality = MoveQuality.BLUNDER, read = read(20.0)))

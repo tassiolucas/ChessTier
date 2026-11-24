@@ -3,6 +3,7 @@ package app.chesstier.speech
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -39,6 +40,7 @@ class SpeechQueue(
         class Voice(val spec: VoiceSpec) : Command
         class Foreground(val foreground: Boolean) : Command
         class Volume(val volume: Float) : Command
+        class Barrier(val reached: CompletableDeferred<Unit>) : Command
         object Stop : Command
     }
 
@@ -71,12 +73,14 @@ class SpeechQueue(
     private var currentPriority = -1
     private var currentToken = 0
     private val pending = mutableListOf<Pending>()
+    private val barriers = mutableListOf<CompletableDeferred<Unit>>()
 
     init {
         engine.setCueListener { _cue.value = it }
         scope.launch {
             for (command in commands) {
                 runCatching { handle(command) }
+                releaseBarriers()
             }
         }
     }
@@ -86,6 +90,16 @@ class SpeechQueue(
         val clean = cleanForSpeech(text)
         if (clean.isEmpty()) return
         commands.trySend(Command.Speak(clean, priority, ids))
+    }
+
+    /**
+     * Espera a fila esvaziar: tudo que foi pedido antes desta chamada já falou (ou foi cortado/descartado). Sem voz, volta já.
+     * Serve para uma fala nova não trocar o balão por cima de uma que ainda toca (abertura da lição de partida, #625).
+     */
+    suspend fun awaitIdle() {
+        val reached = CompletableDeferred<Unit>()
+        commands.trySend(Command.Barrier(reached))
+        reached.await()
     }
 
     /** Liga/desliga a voz. Ao silenciar, corta a fala atual e esvazia a fila. */
@@ -132,8 +146,15 @@ class SpeechQueue(
                 foreground = command.foreground
                 if (!foreground) silence()
             }
+            is Command.Barrier -> barriers += command.reached
             Command.Stop -> silence()
         }
+    }
+
+    private fun releaseBarriers() {
+        if (_speaking.value || pending.isNotEmpty()) return
+        barriers.forEach { it.complete(Unit) }
+        barriers.clear()
     }
 
     private fun onSpeak(command: Command.Speak) {

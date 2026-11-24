@@ -1,5 +1,6 @@
 package app.chesstier.ui.lessons
 
+import app.chesstier.coach.reaction.Expression
 import app.chesstier.ui.SolvePhase
 import app.chesstier.ui.rememberSolvePhase
 import app.chesstier.resources.solve_bubble
@@ -34,6 +35,7 @@ import app.chesstier.resources.*
 import app.chesstier.lessons.LessonFormat
 import app.chesstier.lessons.TutorLessons
 import app.chesstier.lessons.Lesson
+import app.chesstier.lessons.LessonMoment
 import app.chesstier.ui.BoardColumn
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessBoardView
@@ -45,7 +47,14 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Plays the positions of one puzzle stop; the facade owns the progress, this screen only shows it. */
 @Composable
-fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson, onBack: () -> Unit) {
+fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson, onBack: () -> Unit) =
+    ProvideLessonVoice(facade) { LessonPuzzleBody(facade, trail, stop, onBack) }
+
+@Composable
+private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: Lesson, onBack: () -> Unit) {
+    val lines = LocalLessonLines.current
+    /** Tentativas nesta lição: faz a ajuda tocar de novo no segundo erro, que é o mesmo texto. */
+    var attempts by remember(stop) { mutableStateOf(0) }
     val all by facade.tutorLessons.collectAsState()
     val progress = all.of(trail.tutorId)
     val run by facade.puzzleRun.collectAsState()
@@ -75,6 +84,7 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
             footer = (stop.number + 1).takeIf { it <= trail.lessons.size }
                 ?.let { stringResource(Res.string.lesson_complete_next_unlocked, it) } ?: stringResource(Res.string.lesson_complete_all_done),
             onContinue = { facade.dismissLessonCompletion(); onBack() },
+            tutorLine = lines.pick(stop.number, LessonMoment.CLOSE),
         )
         return
     }
@@ -85,6 +95,7 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
         }
         Text(stop.name, style = MaterialTheme.typography.titleLarge.copy(color = ChessTier.colors.ink))
         if (finished && redoIndex == null) {
+            SarahSays(lines.pick(stop.number, LessonMoment.REVIEW).orEmpty(), mood = Expression.WELCOMING)
             LessonDoneReview(
                 onRedo = { scope.launch { unavailable = !facade.startLessonRedo(stop, trail, restart = true); wrong = false; solvedTo = null; redoIndex = 0 } },
                 onBack = onBack,
@@ -115,6 +126,7 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
                     scope.launch {
                         val attempt = facade.puzzleMove(from + to + (promo?.lowercaseChar() ?: ""))
                         wrong = attempt == PuzzleAttempt.Wrong
+                        attempts++
                         if ((attempt as? PuzzleAttempt.Correct)?.solved == true) solvedTo = to
                     }
                 },
@@ -134,18 +146,27 @@ fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson
             modifier = Modifier.board(),
             solvedSquare = solvedTo.takeIf { current.solved },
         )
-        val message = when {
-            !opening.ready -> stringResource(Res.string.lesson_puzzle_opponent_move)
-            current.solved && phase == SolvePhase.CELEBRATING -> stringResource(Res.string.solve_bubble)
-            current.solved -> stringResource(Res.string.lesson_puzzle_right)
-            tableNotice == PuzzleTableNotice.SET_UP -> stringResource(Res.string.lesson_puzzle_table_setup)
-            tableNotice == PuzzleTableNotice.UNDO -> stringResource(Res.string.lesson_puzzle_table_undo)
-            tableNotice == PuzzleTableNotice.PLAY_REPLY -> stringResource(Res.string.lesson_puzzle_table_reply)
-            wrong -> stringResource(Res.string.lesson_puzzle_wrong)
-            hint != null -> lessonPuzzleHintText(hint).orEmpty()
-            else -> stringResource(Res.string.lesson_puzzle_prompt)
+        // Sarah fala a abertura, o acerto e a ajuda (catálogo, #623); o resto é estado da tela e só aparece no balão.
+        val first = redoIndex == null && progress.positionsSolved == 0
+        val solvedSeed = progress.positionsSolved + (redoIndex ?: 0)
+        val (message, mood, aloud) = when {
+            !opening.ready -> Triple(stringResource(Res.string.lesson_puzzle_opponent_move), Expression.NEUTRAL, false)
+            current.solved -> Triple(
+                lines.pick(stop.number, LessonMoment.RIGHT, solvedSeed)
+                    ?: stringResource(if (phase == SolvePhase.CELEBRATING) Res.string.solve_bubble else Res.string.lesson_puzzle_right),
+                Expression.CELEBRATING, true,
+            )
+            tableNotice == PuzzleTableNotice.SET_UP -> Triple(stringResource(Res.string.lesson_puzzle_table_setup), Expression.NEUTRAL, false)
+            tableNotice == PuzzleTableNotice.UNDO -> Triple(stringResource(Res.string.lesson_puzzle_table_undo), Expression.NEUTRAL, false)
+            tableNotice == PuzzleTableNotice.PLAY_REPLY -> Triple(stringResource(Res.string.lesson_puzzle_table_reply), Expression.NEUTRAL, false)
+            wrong -> Triple(lines.pick(stop.number, LessonMoment.HELP) ?: stringResource(Res.string.lesson_puzzle_wrong), Expression.WORRIED, true)
+            hint != null -> Triple(lessonPuzzleHintText(hint).orEmpty(), Expression.NEUTRAL, false)
+            first -> lines.pick(stop.number, LessonMoment.OPEN)
+                ?.let { Triple(it, Expression.WELCOMING, true) }
+                ?: Triple(stringResource(Res.string.lesson_puzzle_prompt), Expression.NEUTRAL, false)
+            else -> Triple(stringResource(Res.string.lesson_puzzle_prompt), Expression.NEUTRAL, false)
         }
-        Text(message, color = ChessTier.colors.ink)
+        SarahSays(message, mood = mood, compact = true, speak = aloud, replay = attempts)
         if (phase == SolvePhase.READY) {
             DsButton(
                 stringResource(Res.string.lesson_puzzle_next),
