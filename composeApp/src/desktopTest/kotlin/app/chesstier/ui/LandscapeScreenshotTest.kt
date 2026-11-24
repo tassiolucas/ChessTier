@@ -1,6 +1,7 @@
 package app.chesstier.ui
 
 import androidx.compose.runtime.CompositionLocalProvider
+import app.chesstier.mistakes.MistakeOrigin
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
@@ -115,10 +116,20 @@ class LandscapeScreenshotTest {
             FirstStepsContent(FirstStepsFlow(stage = stage, run = when (stage) { FirstStepsStage.PIECE -> StarRun.demo(FirstPiece.entries[0]); FirstStepsStage.CHALLENGE -> StarRun.challenge(FirstPiece.entries[0]); else -> null }), {}, {}, {})
         })
     } + listOf(
+        // #570, achados das qaboxes: o Treino livre (revisão dos erros), a partida da aba Jogo livre e a barra inferior com fonte 1,3x.
+        Screen("treino-livre", full(Destination.LessonReview), board = true) { it.reportMistake(MistakeOrigin.GAME, SCHOLAR_MATE_IN_ONE, "h5f7", "Sarah", "Erro grave na partida") },
+        Screen("jogo-livre-aba", BackStack(tab = Destination.FreePlay), board = true) { it.startGame(PlayerColor.WHITE); it.simulateUci("e2e4"); it.simulateUci("g1f3") },
+        Screen("aba-inicio", BackStack(tab = Destination.Home), board = false),
+        Screen("aba-jogo-livre", BackStack(tab = Destination.FreePlay), board = false),
+        Screen("aba-licoes", BackStack(tab = Destination.LessonsMap), board = false),
+        Screen("aba-academia", BackStack(tab = Destination.Academy), board = false, taps = listOf("Entendi")),
+        Screen("aba-colecionaveis", BackStack(tab = Destination.Collectibles), board = false),
         Screen("aberturas-treino-cartas", full(Destination.OpeningTrain("italiana")), board = true, taps = listOf("Começar")),
         Screen("final-treino", full(Destination.AcademyArea("endgames", "kqk")), board = true, taps = listOf("Treinar o final")),
         Screen("meio-jogo-treino", full(Destination.AcademyArea("middlegame", MiddlegameCatalog.lessons.first().id)), board = true, taps = listOf("Treinar posições")),
     )
+
+    private val SCHOLAR_MATE_IN_ONE = "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4"
 
     private val lessonMatchUi = LessonMatchUi(
         name = "Sarah", elo = 125, kicker = "LIÇÃO 5 · PARTIDA PELO MEIO",
