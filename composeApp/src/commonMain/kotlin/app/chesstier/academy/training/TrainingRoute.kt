@@ -8,6 +8,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -79,7 +81,7 @@ fun TrainingRoute(
     /** The student played a wrong move: the position and the line's move (UCI), for the mistake log (#569). */
     onMistake: (fen: String, expectedUci: String) -> Unit = { _, _ -> },
 ) {
-    var round by remember { mutableStateOf(0) }
+    var round by rememberSaveable { mutableStateOf(0) }
     var pack by remember(round) { mutableStateOf<TrainingPack?>(null) }
     var missing by remember(round) { mutableStateOf(false) }
     LaunchedEffect(round) {
@@ -93,13 +95,24 @@ fun TrainingRoute(
             Text(stringResource(Res.string.academy_training_not_found), style = ChessTier.type.speech.copy(color = ChessTier.colors.support))
         }
         loaded != null -> {
-            val flow = remember(loaded) { TrainingSession.of(loaded)?.let { TrainingFlow(loaded, it, onMistake) } }
-            if (flow == null) Box(Modifier.fillMaxSize().padding(24.dp)) {
+            // A configuration change (font scale, theme, language, density) recreates the screen: the flow is saved as its action log and replayed (#609).
+            val playable = remember(loaded) { TrainingSession.of(loaded) != null }
+            if (!playable) Box(Modifier.fillMaxSize().padding(24.dp)) {
                 Text(stringResource(Res.string.academy_training_not_found), style = ChessTier.type.speech.copy(color = ChessTier.colors.support))
-            } else TrainingContent(flow, subject, reviews, onBack, onFinished, onTrainAgain = { round++ })
+            } else {
+                val flow = rememberSaveable(loaded, saver = trainingFlowSaver(loaded, onMistake)) { checkNotNull(newFlow(loaded, onMistake)) }
+                TrainingContent(flow, subject, reviews, onBack, onFinished, onTrainAgain = { round++ })
+            }
         }
     }
 }
+
+private fun newFlow(pack: TrainingPack, onMistake: (fen: String, expectedUci: String) -> Unit): TrainingFlow? =
+    TrainingSession.of(pack)?.let { TrainingFlow(pack, it, onMistake) }
+
+/** Saves a [TrainingFlow] as its action log ([TrainingFlow.saved]) and rebuilds it by replaying it on a fresh flow of [pack]. */
+internal fun trainingFlowSaver(pack: TrainingPack, onMistake: (fen: String, expectedUci: String) -> Unit): Saver<TrainingFlow, String> =
+    Saver(save = { it.saved }, restore = { log -> newFlow(pack, onMistake)?.also { it.restore(log) } })
 
 @Composable
 private fun TrainingContent(

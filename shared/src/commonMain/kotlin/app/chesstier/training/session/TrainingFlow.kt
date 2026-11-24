@@ -76,6 +76,8 @@ class TrainingFlow(
     private val onMistake: (fen: String, expectedUci: String) -> Unit = { _, _ -> },
 ) {
     private var mistake: TrainingAnswer.Wrong? = null
+    private val actions = mutableListOf<String>()
+    private var replaying = false
     private var revealed = false
     private var hintShown = false
     private var cardBack: CardBack? = null
@@ -87,7 +89,32 @@ class TrainingFlow(
     val settling: Settle? get() = settles.firstOrNull()
 
     /** The screen finished playing [settling]; whatever comes next is shown. */
-    fun settled() { settles.removeFirstOrNull() }
+    fun settled() { actions += "z"; settles.removeFirstOrNull() }
+
+    /**
+     * The student's actions so far, as one string that survives a configuration change (#609). The session is deterministic,
+     * so [restore] on a fresh flow of the same pack replays them and lands on the same stage, piles, mistake and card.
+     */
+    val saved: String get() = actions.joinToString(",")
+
+    /** Replays [saved] (from an earlier flow of the same pack); mistakes are not logged again. Unreadable input leaves what was replayed up to there. */
+    fun restore(saved: String) {
+        replaying = true
+        try {
+            saved.split(',').filter { it.isNotEmpty() }.forEach { step ->
+                when {
+                    step == "s" -> start()
+                    step == "z" -> settled()
+                    step == "h" -> askForHelp()
+                    step == "t" -> tryAgain()
+                    step == "i" -> showHint()
+                    step == "c" -> claimCompletion()
+                    step.startsWith("p") && step.length >= 5 ->
+                        play(step.substring(1, 3), step.substring(3, 5), step.getOrNull(5))
+                }
+            }
+        } finally { replaying = false }
+    }
 
     private fun collectSettles() { settles += session.drainSettles() }
 
@@ -113,7 +140,7 @@ class TrainingFlow(
     fun targets(from: String): Set<String> =
         if (acceptsMoves) ChessGame.fromFen(session.fen).legalMoves().filter { it.from == from }.map { it.to }.toSet() else emptySet()
 
-    fun start() = session.acknowledgeIntro().also { clear(); collectSettles() }
+    fun start() = session.acknowledgeIntro().also { actions += "s"; clear(); collectSettles() }
 
     /**
      * The student moved [from]→[to]. Returns the engine's answer so the screen can react (haptics, sound).
@@ -121,6 +148,7 @@ class TrainingFlow(
      */
     fun play(from: String, to: String, promotion: Char? = null): TrainingAnswer {
         if (!acceptsMoves) return TrainingAnswer.NotNow
+        actions += "p$from$to${promotion ?: ""}"
         val before = session.fen
         val promotion = promotion ?: ChessGame.fromFen(before).promotionChoices(from, to).firstOrNull { it.lowercaseChar() == 'q' }
         val onCard = session.stage == TrainingStage.PILE
@@ -130,7 +158,7 @@ class TrainingFlow(
                 is TrainingAnswer.Right -> { clear(); collectSettles() }
                 is TrainingAnswer.Wrong -> {
                     mistake = answer
-                    expected?.let { onMistake(before, it.uci()) }
+                    if (!replaying) expected?.let { onMistake(before, it.uci()) }
                     if (onCard && expected != null) cardBack = backOf(before, expected.from to expected.to)
                 }
                 else -> Unit
@@ -140,6 +168,7 @@ class TrainingFlow(
 
     /** "Pedir ajuda" (or "Ver o lance" after a mistake): shows the line's move and why; on a card, turns it over. */
     fun askForHelp() {
+        actions += "h"
         val before = session.fen
         val onCard = session.stage == TrainingStage.PILE
         val expected = session.lineMove
@@ -149,13 +178,13 @@ class TrainingFlow(
     }
 
     /** "Jogar de novo": clears the mistake so the student tries the same position again. */
-    fun tryAgain() { mistake = null; revealed = false }
+    fun tryAgain() { actions += "t"; mistake = null; revealed = false }
 
     /** "Ver dica" on a hard position. */
-    fun showHint() { hintShown = true }
+    fun showHint() { actions += "i"; hintShown = true }
 
     /** True exactly once at the end: credit the Elo and the review on that single true. */
-    fun claimCompletion(): Boolean = session.claimCompletion()
+    fun claimCompletion(): Boolean = session.claimCompletion().also { if (it) actions += "c" }
 
     val unaidedErrors: Int get() = session.unaidedErrors
     val cardsInPlay: Int get() = session.cardsInPlay
