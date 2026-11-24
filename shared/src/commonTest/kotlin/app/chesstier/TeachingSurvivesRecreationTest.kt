@@ -9,7 +9,7 @@ import app.chesstier.game.PlayerColor
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
-import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -42,7 +42,7 @@ class TeachingSurvivesRecreationTest {
             f.simulateUci("e2e4")
             val screenScope = async(Dispatchers.Default, start = CoroutineStart.UNDISPATCHED) { f.simulateUci("d1g4") }
             real { f.teaching.first { it != null } }
-            screenScope.cancelAndJoin() // Activity recreated
+            screenScope.cancel() // Activity recreated: the screen scope is gone, the move must go on
             real { delay(300) }
             assertNotNull(f.teaching.value, "the teaching moment was lost")
             val frozen = PlayerColor.entries.map { assertNotNull(f.remainingMs(it)) }
