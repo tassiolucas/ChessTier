@@ -1,5 +1,7 @@
 package app.chesstier.academy.notation
 
+import app.chesstier.ui.BoardColumn
+import app.chesstier.ui.BoardColumnScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -115,10 +117,10 @@ fun NotationExerciseScreen(exercise: NotationExercise, onSolved: () -> Unit, mod
         if (solved) return
         if (exercise.isCorrect(a)) { solved = true; wrong = false } else wrong = true
     }
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    BoardColumn(modifier.padding(horizontal = 20.dp, vertical = 8.dp), spacing = 14.dp) {
         NotationText(prompt(exercise), style = MaterialTheme.typography.headlineSmall.copy(color = ChessTier.colors.ink))
         when (exercise) {
-            is TapSquare -> Box {
+            is TapSquare -> Box(Modifier.board()) {
                 ChessBoardView(placement = EMPTY_BOARD, userColor = null, orientation = null, highlight = null, modifier = Modifier.fillMaxWidth())
                 SquareGrid { answer(NotationAnswer.Square(it)) }
             }
@@ -133,7 +135,7 @@ fun NotationExerciseScreen(exercise: NotationExercise, onSolved: () -> Unit, mod
             is ChooseNotation -> {
                 ChessBoardView(
                     placement = ChessGame.fromFen(exercise.fen).fen().substringBefore(' '), userColor = null, orientation = null, highlight = null,
-                    hintArrow = exercise.move.from to exercise.move.to, modifier = Modifier.fillMaxWidth(),
+                    hintArrow = exercise.move.from to exercise.move.to, modifier = Modifier.board(),
                 )
                 exercise.options.forEachIndexed { i, option -> OptionRow(option) { answer(NotationAnswer.Choice(i)) } }
             }
@@ -170,7 +172,7 @@ private fun SquareGrid(onTap: (String) -> Unit) {
 }
 
 @Composable
-private fun PlayMoveBoard(e: PlayMove, enabled: Boolean, onPlayed: (Move) -> Unit) {
+private fun BoardColumnScope.PlayMoveBoard(e: PlayMove, enabled: Boolean, onPlayed: (Move) -> Unit) {
     val game = remember(e.fen) { ChessGame.fromFen(e.fen) }
     val white = e.fen.split(" ").getOrNull(1) != "b"
     val interaction = remember(e.id, enabled) {
@@ -184,7 +186,7 @@ private fun PlayMoveBoard(e: PlayMove, enabled: Boolean, onPlayed: (Move) -> Uni
     ChessBoardView(
         placement = game.fen().substringBefore(' '),
         userColor = if (white) app.chesstier.game.PlayerColor.WHITE else app.chesstier.game.PlayerColor.BLACK,
-        orientation = null, highlight = null, interaction = interaction, modifier = Modifier.fillMaxWidth(),
+        orientation = null, highlight = null, interaction = interaction, modifier = Modifier.board(),
     )
 }
 
@@ -198,7 +200,7 @@ private fun OptionRow(text: String, onClick: () -> Unit) {
 
 /** Plays the written game on the board, one step at a time (both colors); a step that is not the next written move is refused. */
 @Composable
-private fun SequenceBoard(e: PlaySequence, enabled: Boolean, onWrongStep: () -> Unit, onDone: (List<Move>) -> Unit) {
+private fun BoardColumnScope.SequenceBoard(e: PlaySequence, enabled: Boolean, onWrongStep: () -> Unit, onDone: (List<Move>) -> Unit) {
     val game = remember(e.id) { ChessGame.fromFen(e.fen) }
     var played by remember(e.id) { mutableStateOf(emptyList<Move>()) }
     var placement by remember(e.id) { mutableStateOf(game.fen().substringBefore(' ')) }
@@ -222,6 +224,6 @@ private fun SequenceBoard(e: PlaySequence, enabled: Boolean, onWrongStep: () -> 
     Text(stringResource(Res.string.academy_notation_sequence_step, minOf(played.size + 1, e.sans.size), e.sans.size), style = MaterialTheme.typography.labelMedium.copy(color = ChessTier.colors.support))
     ChessBoardView(
         placement = placement, userColor = app.chesstier.game.PlayerColor.WHITE,
-        orientation = null, highlight = null, interaction = interaction, modifier = Modifier.fillMaxWidth(),
+        orientation = null, highlight = null, interaction = interaction, modifier = Modifier.board(),
     )
 }

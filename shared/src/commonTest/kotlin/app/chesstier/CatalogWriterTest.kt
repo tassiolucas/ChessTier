@@ -100,7 +100,7 @@ class CatalogWriterTest {
         assertTrue(later in first)
     }
 
-    @Test fun noRepeatAcrossAWholeMixedGameOnTheSameKey() = runTest {
+    @Test fun noRepeatOfTheForkKeyAcrossALongGame() = runTest {
         val w = writer(seed = 3)
         val seen = ArrayDeque<Pair<String, Int>>()
         for (ply in 1..120 step 8) {
@@ -150,6 +150,11 @@ class CatalogWriterTest {
         // Alerta de mate (A1): sem bordão, a fala vai direto.
         val mate = UtteranceSpec(Intent.ALERT_MATE, insight(5), detail = "mate1", event = CommentaryEvent.A1)
         assertNull(flourishOf(mate))
+        // Acerto vem no roque (P4, spec 7.2), não no peão passado (P2).
+        val castle = UtteranceSpec(Intent.CASTLE_NOTE, insight(5), detail = "tutor", event = CommentaryEvent.P4)
+        assertEquals("BORDAO.acerto", flourishOf(castle))
+        val passed = UtteranceSpec(Intent.PASSED_PAWN, insight(5), detail = "advance", event = CommentaryEvent.P2)
+        assertNull(flourishOf(passed))
     }
 
     @Test fun mapsTheIntentsToTheirFamilies() = runTest {
@@ -215,5 +220,53 @@ class CatalogWriterTest {
         assertNotEquals("", line.text)
         val w2 = BankLoadingWriter(Random(5), loadCatalog = { EventCatalog.parse(CATALOG) }) { bank }
         assertEquals(line.text, w2.write(fork(3), ctx))
+    }
+
+    // --- Mutações que o QA do #615 achou vivas: M6 (bordão fora da janela), M2 (fronteira) e M13 (fallback). ---
+
+    private val twoForks = """{"eventos":[{"id":"TATICA.garfo.1","texto":"Garfo um."},{"id":"TATICA.garfo.2","texto":"Garfo dois."}],"bordoes":[]}"""
+    private suspend fun idAt(w: CatalogWriter, ply: Int) = w.writeLine(fork(ply, event = null), ctx)!!.lineId
+
+    /** M6: o bordão também conta na janela; com outro fresco, o mesmo não volta em 30 plies. */
+    @Test fun aFlourishDoesNotRepeatWithinThirtyPlies() = runTest {
+        for (seed in 0 until 25) {
+            // flourishOneIn = 1: todo bordão possível sai (nunca dois seguidos), então ele vem nos plies 1, 5, 9...
+            val w = CatalogWriter(EventCatalog.parse(CATALOG), Random(seed), flourishOneIn = 1)
+            val first = w.writeLine(fork(1), ctx)!!
+            val none = w.writeLine(fork(3), ctx)!!
+            val second = w.writeLine(fork(5), ctx)!!
+            assertEquals(2, first.clips.size, "seed $seed")
+            assertEquals(1, none.clips.size, "seed $seed")
+            assertEquals(2, second.clips.size, "seed $seed")
+            assertNotEquals(first.ids.first(), second.ids.first(), "bordão repetido em 4 plies (seed $seed)")
+        }
+    }
+
+    /** M13: sem variação fresca, volta a dita há mais tempo (e não a mais recente). */
+    @Test fun whenEverythingWasSaidInTheWindowTheOldestComesBack() = runTest {
+        for (seed in 0 until 10) {
+            val w = writer(seed, twoForks)
+            val a = idAt(w, 1)
+            val b = idAt(w, 3)
+            assertNotEquals(a, b, "seed $seed")
+            assertEquals(a, idAt(w, 5), "a mais antiga é $a (seed $seed)")
+            assertEquals(b, idAt(w, 7), "agora a mais antiga é $b (seed $seed)")
+            assertEquals(a, idAt(w, 9), "seed $seed")
+        }
+    }
+
+    /** M2: com exatamente 30 plies a variação já está fresca; com 29 ainda não. */
+    @Test fun theThirtyPlyBoundaryIsInclusive() = runTest {
+        val at29 = mutableSetOf<String>()
+        val at30 = mutableSetOf<String>()
+        for (seed in 0 until 40) {
+            val first = idAt(writer(seed, twoForks), 1)
+            val w29 = writer(seed, twoForks).also { idAt(it, 1) }
+            val w30 = writer(seed, twoForks).also { idAt(it, 1) }
+            if (idAt(w29, 30) == first) at29 += "seed$seed"
+            if (idAt(w30, 31) == first) at30 += "seed$seed"
+        }
+        assertTrue(at29.isEmpty(), "com 29 plies ainda não pode repetir: $at29")
+        assertTrue(at30.isNotEmpty(), "com 30 plies a primeira já pode voltar")
     }
 }

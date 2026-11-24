@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -176,7 +177,10 @@ private fun BoardFrame(
     board: @Composable () -> Unit,
     topStates: List<@Composable ColumnScope.() -> Unit> = emptyList(),
     bottomStates: List<@Composable ColumnScope.() -> Unit> = emptyList(),
-) = FrameShell(footer) { viewport ->
+) = BoxWithConstraints(Modifier.fillMaxSize()) {
+  if (maxWidth > maxHeight) {
+    LandscapeBoardFrame(footer, top, bottom, board)
+  } else FrameShell(footer) { viewport ->
     // #519: the board is sized from the tallest top and bottom the screen can show (every speech, hint and counter), never from
     // the current one, so it keeps its size and place whatever the state. The other states are measured, never placed.
     Layout(
@@ -204,6 +208,26 @@ private fun BoardFrame(
             head.place(0, 0)
             grid.place((width - side) / 2, headRoom + gap)
             foot.place(0, headRoom + gap + side + gap)
+        }
+    }
+  }
+}
+
+/** Landscape (#570): the board is the square of the screen height on the left; the texts scroll beside it over the fixed footer. */
+@Composable
+private fun LandscapeBoardFrame(
+    footer: @Composable ColumnScope.() -> Unit,
+    top: @Composable ColumnScope.() -> Unit,
+    bottom: @Composable ColumnScope.() -> Unit,
+    board: @Composable () -> Unit,
+) = BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
+    val side = minOf(maxHeight, maxWidth * 0.58f)
+    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(side)) { board() }
+        Column(Modifier.weight(1f).fillMaxHeight()) {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) { top(); bottom(); Box(Modifier.height(BODY_TAIL)) } // tail: the last label never touches the divider (#570)
+            Box(Modifier.fillMaxWidth().height(2.dp).background(ChessTier.colors.ink))
+            Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { footer() }
         }
     }
 }
@@ -305,7 +329,7 @@ private fun IntroStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) =
     },
 ) {
     Title(stringResource(Res.string.fs_intro_title))
-    Sarah(stringResource(Res.string.fs_intro_speech))
+    Sarah(stringResource(Res.string.fs_intro_speech), compact = true) // compact: her name is not cut by the fade at the foot (#570)
     Card(strong = true) {
         SectionLabel(stringResource(Res.string.fs_intro_see))
         listOf(Res.string.fs_intro_1, Res.string.fs_intro_2, Res.string.fs_intro_3, Res.string.fs_intro_4).forEachIndexed { i, item ->

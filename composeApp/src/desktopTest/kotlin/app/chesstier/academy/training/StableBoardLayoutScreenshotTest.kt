@@ -3,6 +3,7 @@ package app.chesstier.academy.training
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.unit.Density
 import app.chesstier.chess.ChessGame
 import app.chesstier.lessons.firststeps.CaptureOutcome
@@ -20,6 +21,7 @@ import app.chesstier.training.session.TrainingView
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.LocalBoardProbe
+import app.chesstier.ui.boardRect
 import app.chesstier.ui.PaperBackground
 import app.chesstier.ui.lessons.firststeps.FirstStepsContent
 import java.io.File
@@ -59,12 +61,19 @@ class StableBoardLayoutScreenshotTest {
     /** Where the board is, in the root, at each of the [times] (ms) of the screen drawn by [content]. */
     private fun boardAt(times: List<Long> = listOf(0, 300, 900, 1500), restOnly: Boolean = false, content: @androidx.compose.runtime.Composable () -> Unit): Set<Rect> {
         val seen = mutableSetOf<Rect>()
+        val boards = mutableSetOf<LayoutCoordinates>()
         val scene = ImageComposeScene(390 * 2, 844 * 2, Density(2f)) {
             ChessTierTheme(night = false) {
-                PaperBackground { CompositionLocalProvider(LocalBoardProbe provides { seen += it }) { content() } }
+                PaperBackground { CompositionLocalProvider(LocalBoardProbe provides { boards += it }) { content() } }
             }
         }
-        times.forEachIndexed { i, t -> if (restOnly && i == times.lastIndex) seen.clear(); scene.render(t * 1_000_000L) }
+        // Read where each board is AFTER each frame, not when it laid out: a card sliding in moves by graphicsLayer, with no new layout (#570).
+        times.forEachIndexed { i, t ->
+            if (restOnly && i == times.lastIndex) seen.clear()
+            scene.render(t * 1_000_000L)
+            boards.removeAll { !it.isAttached }
+            boards.forEach { seen += it.boardRect() }
+        }
         scene.close()
         return seen
     }

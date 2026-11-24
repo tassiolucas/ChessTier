@@ -326,7 +326,7 @@ fun PlayScreen(
             gameOver?.let { outcome -> GameOverBar(outcome, onNewGame = { c -> scope.launch { facade.startGame(c, opponentId) } }) }
         },
     ) {
-        Box(Modifier.fillMaxWidth()) {
+        Box(Modifier.board()) {
             ChessBoardView(
                 placement = rv?.placement?.let { p -> if (orientation == BoardOrientation.Rotated) rotatePlacement180(p) else p }
                     ?: history ?: placement,
