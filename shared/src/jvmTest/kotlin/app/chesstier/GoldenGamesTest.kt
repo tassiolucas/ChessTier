@@ -109,23 +109,20 @@ internal object Golden {
 
 /** As metas da seção 3.6 da spec, medidas no nível do diretor (o texto final vem do catálogo, I4/I5). */
 internal class Section36(val replays: List<GoldenReplay>) {
-    private val generic = setOf(Intent.BANTER, Intent.OPINION, Intent.OPPONENT_INTENT, Intent.OPPONENT_SLIP)
+    private val generic = setOf(Intent.OPINION, Intent.OPPONENT_INTENT, Intent.OPPONENT_SLIP)
     val plies = replays.sumOf { it.plies }
     val spoken = replays.flatMap { r -> r.spoken.map { r.game.id to it } }
 
     /** Falas por meio-lance (meta 20% a 30%). */
     val rate: Double get() = spoken.size.toDouble() / plies
 
-    /** Elogio sem conceito, piada, opinião solta e outras falas de relógio (meta 0). F6 é evento da spec e fica de fora. */
+    /** Elogio sem conceito, opinião solta e outras falas de relógio (meta 0). F6 é evento da spec e fica de fora. */
     val genericCount get() = spoken.count { (_, s) -> s.spec.intent in generic || (s.spec.intent == Intent.PRAISE && s.spec.focus == null) }
 
-    /** Elogio ou piada com o jogador ≤ 15% e sem melhora de pelo menos 6 pontos (meta 0). */
+    /** Elogio com o jogador ≤ 15% e sem melhora de pelo menos 6 pontos (meta 0). */
     val praiseWhenLost get() = spoken.count { (_, s) ->
-        s.spec.intent in setOf(Intent.PRAISE, Intent.BANTER) && s.winPct <= 15.0 && s.swing < 6.0
+        s.spec.intent == Intent.PRAISE && s.winPct <= 15.0 && s.swing < 6.0
     }
-
-    /** Alerta depois do fato: a intenção antiga "Cuidado… levei seu peão" (meta 0). */
-    val alertAfterTheFact get() = spoken.count { (_, s) -> s.spec.intent == Intent.OPPONENT_THREAT }
 
     /** A mesma fala (intenção, conceito, detalhe) de novo em até 30 meios-lances na mesma partida (meta 0; a variação do texto é do catálogo). */
     val repeatedWithin30 get() = replays.sumOf { r ->
@@ -140,7 +137,7 @@ internal class Section36(val replays: List<GoldenReplay>) {
     fun summary(): String = buildString {
         for (r in replays) appendLine("${r.game.id}: ${r.spoken.size} falas em ${r.plies} meios-lances (${"%.0f".format(r.spoken.size * 100.0 / r.plies)}%)")
         appendLine("total: ${spoken.size} falas em $plies meios-lances (${"%.1f".format(rate * 100)}%)")
-        appendLine("genéricas: $genericCount · elogio com jogador ≤15% sem melhora: $praiseWhenLost · alerta depois do fato: $alertAfterTheFact")
+        appendLine("genéricas: $genericCount · elogio com jogador ≤15% sem melhora: $praiseWhenLost")
         appendLine("mesma fala em ≤30 plies: $repeatedWithin30 · eventos com razão explícita: ${withExplicitReason * 100 / spoken.size}%")
     }
 
@@ -184,7 +181,6 @@ class GoldenGamesTest {
         for (r in m.replays) assertTrue(r.spoken.size.toDouble() / r.plies in 0.05..0.35, "${r.game.id}: ${r.spoken.size} falas em ${r.plies}")
         assertEquals(0, m.genericCount, "fala genérica")
         assertEquals(0, m.praiseWhenLost, "elogio com o jogador quase perdido")
-        assertEquals(0, m.alertAfterTheFact, "alerta depois do fato")
     }
 
     /** O pacote de casos de ouro da seção 8.4: cada um é uma linha da tabela da spec reproduzida com as análises reais. */

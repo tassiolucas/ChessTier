@@ -20,7 +20,7 @@ import kotlin.random.Random
 /** O que o coach quer dizer (sem o texto final, que é papel do redator). */
 enum class Intent {
     // Lance do jogador
-    PRAISE, EXPLAIN_CONCEPT, NAME_OPENING, WARN, MISSED, TEACH, BANTER,
+    PRAISE, EXPLAIN_CONCEPT, NAME_OPENING, WARN, MISSED, TEACH,
     // O porquê de um lance fraco (#61): a resposta que pune ou o que o melhor lance fazia
     EXPLAIN_WHY,
     // Dica da fase da partida (abertura/meio/final), fala de baixa prioridade
@@ -28,7 +28,7 @@ enum class Intent {
     // Comentário simples quando a análise não saiu (detail: CAPTURE, CHECK, CASTLE ou nada)
     PLAIN_COMMENT,
     // Lance do oponente (o coach é o oponente, como no Dr. Wolf)
-    OPPONENT_INTENT, OPPONENT_THREAT, OPPONENT_SLIP,
+    OPPONENT_INTENT, OPPONENT_SLIP,
     // Momentos fora do lance
     START, RESUME, TAKEBACK, GAME_OVER,
     // Memória entre partidas (#12)

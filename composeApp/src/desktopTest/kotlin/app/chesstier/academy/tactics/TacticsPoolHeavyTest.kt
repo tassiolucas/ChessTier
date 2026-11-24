@@ -62,7 +62,44 @@ class TacticsPoolHeavyTest {
         assertNotEquals(0, TacticsPool().load().size)
     }
 
+
+    // --- #610: daily and cycle from the index, judged against the full load as the oracle ---
+
+    @Test fun dailyAndCycleFromTheIndexEqualThePickOverTheFullPool() = runBlocking {
+        val all = TacticsPool().load()
+        val pool = TacticsPool()
+        for (day in 20_400L..20_460L) assertEquals(DailyPuzzle.pick(all, day)?.id, pool.daily(day)?.id, "day $day")
+        val expected = WoodpeckerSet.of(all)
+        val got = pool.cycle()
+        assertEquals(expected.map { it.id }, got.map { it.id })
+        for ((a, b) in expected.zip(got)) assertEquals(listOf(a.fen, a.solution, a.rating, a.themes), listOf(b.fen, b.solution, b.rating, b.themes), a.id)
+    }
+
+    @Test fun theIndexCoversExactlyTheValidPositionsOfThePacks() = runBlocking {
+        val all = TacticsPool().load()
+        val index = assertNotNull(app.chesstier.ui.readTacticsIndex())
+        val packed = all.map { it.id }.toSet()
+        val indexed = index.entries.map { it.id }.toSet()
+        assertEquals(
+            packed, indexed,
+            "index drifted from the packs (run tools/puzzles/build_tactics_index.py): only in packs ${(packed - indexed).take(5)} (${(packed - indexed).size}), only in index ${(indexed - packed).take(5)} (${(indexed - packed).size})",
+        )
+        assertEquals(all.associate { it.id to it.rating }, index.entries.associate { it.id to it.rating })
+    }
+
+    /** Time budget by ratio (the runner speed cancels out): daily plus cycle, cold, cost a small fraction of the full load. */
+    @Test fun dailyAndCycleCostAFractionOfTheFullLoad() = runBlocking {
+        val full = measureTimeMillis { TacticsPool().load() }
+        val pool = TacticsPool()
+        val indexed = measureTimeMillis { pool.daily(20_407L); pool.cycle() }
+        println("TacticsPool cold: full=$full ms, daily+cycle from the index=$indexed ms, ratio=${full.toDouble() / indexed.coerceAtLeast(1)}")
+        assertTrue(indexed * RATIO_BUDGET < full, "daily+cycle took $indexed ms against $full ms for the full load")
+    }
+
     private companion object {
+        /** The index path must be at least this many times cheaper than the full load (measured ~100x; leaves room for noise). */
+        const val RATIO_BUDGET = 10
+
         /** Not a performance budget: only trips when something hangs. */
         const val HANG_CEILING_MS = 300_000L
     }
