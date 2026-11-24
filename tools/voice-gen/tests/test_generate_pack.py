@@ -347,3 +347,174 @@ class RealFfmpegTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ------------------------------------------------------------ eventos mode (#580)
+
+SPEC = """
+| Tutor | Tema | Acerto | Alerta | Calma | Car. |
+|---|---|---|---|---|---:|
+| Sarah (andar 1) | Gatos | A1. · A2. · A3. · A4. | B1. · B2. · B3. · B4. | C1. · C2. · C3. · C4. | 20 |
+| Phael (coach) | Nerd | X. · X. · X. · X. | X. · X. · X. · X. | X. · X. · X. · X. | 1 |
+"""
+EVENTS_BANK = {"coach": "sarah", "frases": {}, "eventos": [
+    {"id": "ALERTA.mate1.1", "texto": "Cuidado com o [[mate]]."},
+    {"id": "TATICA.garfo.1", "texto": "Que garfo."},
+    {"id": "PLANO.setima.1", "texto": "A sétima fileira é ótima."},
+    {"id": "REV.licao.1", "texto": "Revise o que passou."},
+    {"id": "FIM.vitoria_mate.1", "texto": "Mate dado."},
+    {"id": "ESTADO.pior.1", "texto": "Calma, não acabou."},
+]}
+
+
+class TimedClient:
+    """Fake /with-timestamps: the alignment covers exactly the text it received."""
+
+    def __init__(self, fail_at=None, error=None):
+        self.sent, self.fail_at, self.error = [], fail_at, error
+
+    def tts_with_timestamps(self, voice_id, model_id, text, voice_settings=None):
+        if self.fail_at is not None and len(self.sent) == self.fail_at:
+            raise self.error
+        self.sent.append(text)
+        n = len(text)
+        return {"audio_base64": "cmF3OnR4dA==",
+                "alignment": {"characters": list(text),
+                              "character_start_times_seconds": [i * 0.05 for i in range(n)],
+                              "character_end_times_seconds": [(i + 1) * 0.05 for i in range(n)]}}
+
+
+class EventsEnv(Env):
+    def __init__(self, test):
+        super().__init__(test, EVENTS_BANK)
+        self.spec = self.root / "spec.md"
+        self.spec.write_text(SPEC, encoding="utf-8")
+        self.folder = self.out / "sarah" / "1"
+
+    def run_events(self, *args, client=None, env=ENV):
+        out, err = io.StringIO(), io.StringIO()
+        services = gp.Services(make_client=lambda key: client, media=FakeMedia(), sleep=self.sleeps.append)
+        argv = ["sarah", "--eventos", "--bank", str(self.bank_path), "--spec", str(self.spec), "--out", str(self.out),
+                "--voice-file", str(self.root / "none.json"), "--voice-id", "v1", "--model", "m1", *args]
+        code = gp.main(argv, env=env, services=services, out=out, err=err)
+        return code, out.getvalue(), err.getvalue()
+
+
+class EventsTest(unittest.TestCase):
+    def test_dry_run_counts_chars_with_tags_and_splits_packs_without_network_or_key(self):
+        env = EventsEnv(self)
+        code, out, _ = env.run_events("--dry-run", client=None, env={})
+        self.assertEqual(code, 0)
+        # 6 events + greeting + 12 bordões; PLANO and REV are on demand, the rest is base.
+        self.assertIn("MP3 únicos: 19", out)
+        self.assertIn("pacote base: 17 falas", out)
+        self.assertIn("pacote sob-demanda: 2 falas", out)
+        self.assertIn("Nada foi gasto.", out)
+        self.assertFalse(env.folder.exists())
+        spoken = [t for _, t in gp.read_events(env.bank_path, "sarah")]
+        self.assertEqual(len(spoken), 6)
+
+    def test_tag_and_pack_by_family(self):
+        self.assertEqual(gp.tag_for("ALERTA.mate1.2"), "concerned")
+        self.assertEqual(gp.tag_for("FIM.vitoria_mate.2"), "happy")
+        self.assertEqual(gp.tag_for("FIM.derrota.1"), "warm")
+        self.assertEqual(gp.tag_for("DICA_FASE.final.1"), "thoughtful")
+        self.assertEqual(gp.tag_for("BORDAO.calma.3"), "calm")
+        self.assertEqual(gp.tag_for("REV.resultado.vit.1"), "happy")
+        with self.assertRaises(spike.SpikeError):
+            gp.tag_for("XYZ.1")
+        self.assertEqual(gp.frequency_for("PLANO.setima.1"), "baixa")
+        self.assertEqual(gp.frequency_for("ESTADO.pior.1"), "média")
+
+    def test_generates_mp3_alignment_json_and_manifest_with_two_packs(self):
+        env = EventsEnv(self)
+        client = TimedClient()
+        code, out, _ = env.run_events("--yes", client=client)
+        self.assertEqual(code, 0)
+        self.assertEqual(len(client.sent), 19)
+        self.assertIn("[concerned] Cuidado com o mate.", client.sent)
+        self.assertIn("[warm] Olá! Eu sou a Sarah, da Rua dos Gatos. Vamos jogar com calma?", client.sent)
+        manifest = env.manifest()
+        self.assertEqual(len(manifest["lines"]), 19)
+        self.assertEqual(len(manifest["packs"]["base"]) + len(manifest["packs"]["sob-demanda"]), 19)
+        h = gp.speech_hash("sarah", 1, "Cuidado com o mate.")
+        self.assertIn(h, manifest["packs"]["base"])
+        self.assertEqual(manifest["lines"][h]["alignment"], f"{h}.json")
+        self.assertTrue((env.folder / f"{h}.mp3").is_file())
+        alignment = json.loads((env.folder / f"{h}.json").read_text(encoding="utf-8"))
+        self.assertEqual(alignment["text"], "Cuidado com o mate.")
+        self.assertTrue(alignment["alignmentMatchesSentText"])
+        self.assertAlmostEqual(alignment["tagSpanSeconds"], 0.05 * len("[concerned] "), places=3)
+        self.assertEqual([w["w"] for w in alignment["words"]], ["Cuidado", "com", "o", "mate."])
+        self.assertEqual(alignment["durationMs"], 1234)
+
+    def test_hash_ignores_the_tag(self):
+        env = EventsEnv(self)
+        plan = gp.build_events_plan([("TATICA.garfo.1", "Que garfo.")], "sarah", 1)
+        self.assertEqual(plan.utterances[0].hash, gp.speech_hash("sarah", 1, "Que garfo."))
+        self.assertEqual(gp.sent_text(plan.utterances[0]), "[excited] Que garfo.")
+
+    def test_limit_error_stops_keeps_progress_and_resume_skips_done_and_cached(self):
+        env = EventsEnv(self)
+        limited = urllib.error.HTTPError("u", 429, "limit", {}, io.BytesIO(b"{}"))
+        first = TimedClient(fail_at=5, error=spike.ApiError("limite", 429))
+        code, out, err = env.run_events("--yes", client=first)
+        self.assertEqual(code, gp.EXIT_STOPPED)
+        self.assertEqual(len(env.manifest()["lines"]), 5)
+        second = TimedClient()
+        code, out, _ = env.run_events("--yes", client=second)
+        self.assertEqual(code, 0)
+        self.assertEqual(len(second.sent), 14)  # only what was missing
+        self.assertEqual(len(env.manifest()["lines"]), 19)
+
+    def test_api_cache_prevents_a_second_paid_call_after_a_media_failure(self):
+        env = EventsEnv(self)
+
+        class BrokenMedia(FakeMedia):
+            def finish(self, raw, dest):
+                raise spike.SpikeError("ffmpeg falhou")
+
+        client = TimedClient()
+        services = gp.Services(make_client=lambda key: client, media=BrokenMedia(), sleep=lambda s: None)
+        argv = ["sarah", "--eventos", "--bank", str(env.bank_path), "--spec", str(env.spec), "--out", str(env.out),
+                "--voice-file", str(env.root / "none.json"), "--voice-id", "v1", "--model", "m1", "--yes", "--limit", "1"]
+        code = gp.main(argv, env=ENV, services=services, out=io.StringIO(), err=io.StringIO())
+        self.assertEqual(code, gp.EXIT_ERROR)
+        self.assertEqual(len(client.sent), 1)
+        again = TimedClient()
+        code, out, _ = env.run_events("--yes", "--limit", "1", client=again)
+        self.assertEqual(again.sent, [])  # served from the cache, no new charge
+        self.assertEqual(code, 0)
+
+    def test_dry_run_reports_cached_lines_as_free(self):
+        env = EventsEnv(self)
+        env.run_events("--yes", "--limit", "2", client=TimedClient())
+        shutil.rmtree(env.folder)  # lost output, API cache kept
+        code, out, _ = env.run_events("--dry-run")
+        self.assertIn("(2 já no cache da API, sem custo)", out)
+
+    def test_spec_without_the_tutor_row_or_wrong_count_fails(self):
+        with self.assertRaises(spike.SpikeError):
+            gp.parse_spec_bordoes(SPEC, "Raffi")
+        with self.assertRaises(spike.SpikeError):
+            gp.parse_spec_bordoes(SPEC.replace("A4. ", "", 1).replace(" · A4.", ""), "Sarah")
+
+    def test_bank_of_another_coach_or_without_eventos_fails(self):
+        env = EventsEnv(self)
+        env.set_bank({"coach": "lia", "frases": {}, "eventos": []})
+        code, _, err = env.run_events("--dry-run")
+        self.assertEqual(code, gp.EXIT_ERROR)
+        env.set_bank({"coach": "sarah", "frases": {}})
+        code, _, err = env.run_events("--dry-run")
+        self.assertEqual(code, gp.EXIT_ERROR)
+        self.assertIn("eventos", err)
+
+    def test_real_sarah_catalog_and_spec_plan(self):
+        pairs = gp.read_events(gp.default_bank_path("sarah"), "sarah")
+        groups = gp.parse_spec_bordoes(gp.SPEC_PATH.read_text(encoding="utf-8"), "Sarah")
+        self.assertEqual({k: len(v) for k, v in groups.items()}, {"acerto": 4, "alerta": 4, "calma": 4})
+        pairs += [(gp.GREETING_ID, gp.GREETING)]
+        pairs += [(f"BORDAO.{g}.{n}", t) for g in gp.BORDAO_GROUPS for n, t in enumerate(groups[g], 1)]
+        plan = gp.build_events_plan(pairs, "sarah", 1)
+        self.assertEqual(len(plan.utterances), 349)
+        self.assertEqual(plan.duplicates, 0)

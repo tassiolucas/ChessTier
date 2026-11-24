@@ -147,3 +147,18 @@ cd tools/voice-gen
 python -m unittest discover -s tests
 cd worker; npm test
 ```
+
+## Pacote da Sarah (modo `--eventos`, issue #580)
+
+Lê a seção `eventos` do banco da coach, os bordões do Anexo B da spec (`docs/specs/tutor-comentarista.md`) e a saudação
+aprovada, e usa o endpoint `/v1/text-to-speech/<voz>/with-timestamps`. Cada fala sai como `<hash>.mp3` (mono, 24 kHz, 96 kbps,
+com o filtro do CONTEXTO.md) e `<hash>.json` (alinhamento por caractere e por palavra) lado a lado, mais o `manifest.json`
+com `packs.base` (frequência alta ou média) e `packs.sob-demanda` (baixa). O hash é o mesmo de sempre
+(`coachId|voiceVersion|texto limpo`); a tag de emoção (`[warm]`, `[calm]`...) vai só para a API e não entra no hash.
+
+    python generate_pack.py sarah --eventos --dry-run --out /caminho    # custo; sem rede e sem chave
+    python generate_pack.py sarah --eventos --yes --out /caminho        # gera e retoma de onde parou
+
+As respostas pagas ficam em `<out>/sarah/.api-cache` (chave = voz + modelo + texto enviado): nunca se paga duas vezes pela mesma
+fala, mesmo se o ffmpeg falhar. Erro 401/402/429 interrompe a execução e mantém o que já saiu; rodar de novo continua.
+Os caracteres contam o texto enviado, **com a tag**.
