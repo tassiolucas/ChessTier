@@ -197,6 +197,13 @@ fun PlayScreen(
         facade.startMarkedGame(opponentId)
     }
 
+    // O relógio não anda por trás do diálogo "Primeira partida": para enquanto ele cobre a tela, volta ao "Começar" (#625).
+    var pausedForIntro by remember { mutableStateOf(false) }
+    LaunchedEffect(showIntro, gameActive) {
+        if (showIntro && gameActive) { facade.pauseGame(); pausedForIntro = true }
+        else if (!showIntro && pausedForIntro) { pausedForIntro = false; facade.resumeGame() }
+    }
+
     val game = remember(fen) { fen?.let { runCatching { ChessGame.fromFen(it) }.getOrNull() } }
     val checkSquare = remember(game) {
         game?.takeIf { it.inCheck() }?.let { g ->

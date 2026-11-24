@@ -27,6 +27,7 @@ object ReactionRules {
     private const val P_FREE_PIECE = 60
     private const val P_WELCOME = 50
     private const val P_LESSON = 40
+    private const val P_GOOD_MOVE = 35
     private const val P_MOOD = 30
 
     private const val SHORT = 1_200L
@@ -51,6 +52,9 @@ object ReactionRules {
             i.isPlayer && i.has(Concept.CAPTURES_HANGING) && !severe -> Cue.of(ANGRY, SHORT, P_FREE_PIECE)
             // Erro grave da própria Sarah.
             !i.isPlayer && severe -> Cue.of(WORRIED, MEDIUM, P_FREE_PIECE)
+            // Lance bom do jogador (sem fala): comemora, ou se surpreende quando era o único lance.
+            i.isPlayer && i.quality == MoveQuality.ONLY_MOVE -> Cue.of(SURPRISED, SHORT, P_GOOD_MOVE)
+            i.isPlayer && (i.quality == MoveQuality.BEST || i.quality == MoveQuality.EXCELLENT) -> Cue.of(CELEBRATING, SHORT, P_GOOD_MOVE)
             win != null && win <= CLEAR_TUTOR_AHEAD -> Cue.of(CONFIDENT, LONG, P_MOOD)
             win != null && win >= CLEAR_PLAYER_AHEAD -> Cue.of(WORRIED, MEDIUM, P_MOOD)
             else -> null

@@ -272,6 +272,11 @@ class TrainingFacade(
         return app.chesstier.memory.CoachMemory.from(stats).copy(introduce = next?.lead?.let { next.title to it })
     }
 
+    /** O assunto de uma partida de lição é o tema da própria lição, não o próximo conhecimento da árvore (#625). */
+    private fun lessonStartSpec(stop: app.chesstier.lessons.Lesson) = UtteranceSpec(
+        Intent.INTRODUCE_KNOWLEDGE, tone = app.chesstier.coach.director.Tone.WARM, priority = 45, detail = stop.name,
+    )
+
     private fun newDirector() {
         reactions.reset()
         director = CommentaryDirector(CoachPersonas.byId(_profile.value.coachId).voice, random = random).also {
@@ -295,7 +300,7 @@ class TrainingFacade(
     internal suspend fun speak(spec: UtteranceSpec?): String? {
         spec ?: return null
         (utterances as MutableSharedFlow).emit(spec)
-        if (spec.intent == app.chesstier.coach.director.Intent.INTRODUCE_KNOWLEDGE) {
+        if (spec.intent == app.chesstier.coach.director.Intent.INTRODUCE_KNOWLEDGE && trailMatch == null) {
             offeredNodeId?.let { presentedThisGame += it }
         }
         val (text, line) = writeVoice(spec) ?: return null
@@ -1372,7 +1377,10 @@ class TrainingFacade(
      * without the menu. Keeps the mark; does nothing without one or while a game is running.
      */
     suspend fun startMarkedGame(opponentId: String?, userColor: PlayerColor = PlayerColor.WHITE) {
-        if (!hasPendingMatchMark || _gameActive.value) return
+        if (!hasPendingMatchMark) return
+        // Um jogo ainda aberto de OUTRA lição da trilha (voltar e entrar noutra) é descartado: a nova abre na posição dela (#625).
+        val staleTrailGame = _gameActive.value && trailMatch?.let { (trail, stop) -> activeTrailStop != trail.tutorId to stop.number } == true
+        if (_gameActive.value && !staleTrailGame) return
         startGame(freeColor.takeIf { freeMatch != null } ?: userColor, opponentId)
     }
 
@@ -1411,6 +1419,9 @@ class TrainingFacade(
         trailMatch = trail to stop
         _resident.value = app.chesstier.lessons.ResidentRoster.forStop(trail, stop)
     }
+
+    /** A parada da trilha (tutor, número) a que pertence a partida em curso; null fora de partida de lição. */
+    private var activeTrailStop: Pair<String, Int>? = null
 
     private val _resident = MutableStateFlow<app.chesstier.lessons.Resident?>(null)
 
@@ -1658,6 +1669,8 @@ class TrainingFacade(
     fun speakLessonOpening(text: String) {
         if (text.isBlank()) return
         lessonOpeningPending = true
+        // O balão da partida mostra o feed do coach: a abertura entra nele, senão o "Bom te ver de volta" ocupa o lugar (#625).
+        say(text, aloud = false)
         speakLesson(text)
     }
 
@@ -2111,6 +2124,7 @@ class TrainingFacade(
         _review.value = null
         _userColor.value = userColor
         _highlight.value = null
+        activeTrailStop = trailMatch?.let { (trail, stop) -> trail.tutorId to stop.number }
         if (usePhysical) {
             logInfo("Partida no Chessnut (posição=${board.lastPlacement.value})")
             useBoard(board)
@@ -2289,7 +2303,7 @@ class TrainingFacade(
                 if (event.kind == "ready") {
                     _coachPhase.value = phase
                     newDirector()
-                    val spec = director.onGameStart(resumed = false)
+                    val spec = trailMatch?.second?.let(::lessonStartSpec) ?: director.onGameStart(resumed = false)
                     if (lessonOpeningPending && trailMatch != null) {
                         lessonOpeningPending = false
                         // A abertura da lição termina antes: falar agora trocaria o balão por cima dela. Sem pressa nem trava no jogo.
