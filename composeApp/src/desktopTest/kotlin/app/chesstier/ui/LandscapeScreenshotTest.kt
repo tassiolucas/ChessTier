@@ -199,7 +199,7 @@ class LandscapeScreenshotTest {
             // Screens animate forever (typing bubble, pulses): the clock is stepped by hand, never waited to idle.
             mainClock.autoAdvance = false
             setContent {
-                CompositionLocalProvider(LocalBoardProbe provides { boards += it }) {
+                CompositionLocalProvider(LocalBoardProbe provides { boards += it.boardRect() }) {
                     if (screen.direct != null) ChessTierTheme(night = night) { PaperBackground { screen.direct.invoke() } }
                     else ChessTierApp(facade, initialStack = screen.stack, introEnabled = false, skipWelcome = true, night = night)
                 }
