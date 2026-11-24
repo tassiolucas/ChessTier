@@ -99,7 +99,7 @@ wait_tap() { wait_text "$1" "${2:-$EXPECT_S}" && tap_text "$1"; }
 launch() { # launch <alvo|launcher>
   adb shell am force-stop $PKG; adb shell pm clear $PKG >/dev/null
   adb shell input keyevent KEYCODE_HOME; sleep 1
-  if [ "$1" = launcher ]; then adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
+  if [ "$1" = launcher ]; then adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
   else adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE \
     -n $PKG/app.chesstier.MainActivity -d "chesstier-debug://open/$1" --ez skipWelcome true >/dev/null; fi
 }
@@ -116,7 +116,10 @@ LESSON1_TITLE="Como andam torre, bispo e dama"
 flow_play_lesson() { wait_text "Rua dos Gatos" "${FLOW_S:-30}" || return 1
   scroll_to_text "$LESSON1_TITLE" || { echo "a Lição 1 ('$LESSON1_TITLE') não apareceu na trilha mesmo rolando" >&2; return 1; }
   tap_text "$LESSON1_TITLE" || return 1
-  wait_any 30 "Vamos do zero" "Posição 1 de" || { echo "a lição não abriu (a trilha continua na tela)" >&2; return 1; }; }
+  # A lição abriu se aparece qualquer marca dela (intro "Vamos do zero.", cabeçalho "AULA 1", botões da intro ou a
+  # contagem de passos); a trilha ainda existir por baixo não reprova.
+  wait_any 30 "Vamos do zero" "Começar do zero" "Já sei jogar" "Aula 1" "Posição 1 de" \
+    || { echo "nenhuma marca da lição apareceu (ui.xml guardado em lesson-open.ui.xml)" >&2; cp "$OUT/ui.xml" "$OUT/lesson-open.ui.xml" 2>/dev/null; return 1; }; }
 # crash/ANR do chesstier.app desde o logcat -c do início da tela. Só conta o nosso processo: o "FATAL EXCEPTION" de
 # outro (ex.: o próprio uiautomator dump) e o "ANR in" de outro app não reprovam a tela.
 PKG_RE=${PKG//./\\.}
