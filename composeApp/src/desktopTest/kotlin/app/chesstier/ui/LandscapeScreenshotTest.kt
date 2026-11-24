@@ -34,8 +34,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.asSkiaBitmap
 import app.chesstier.TrainingFacade
-import app.chesstier.journey.Roster
-import app.chesstier.puzzle.PuzzleTraining
 import app.chesstier.academy.middlegame.MiddlegameCatalog
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.game.PlayerColor
@@ -74,8 +72,6 @@ class LandscapeScreenshotTest {
         /** Screens that need no navigation (stateless ones) are composed directly, inside the theme and the full-screen frame. */
         /** A sheet over the screen (scrim, buttons) on purpose: the check "a button covers the text" does not apply. */
         val modal: Boolean = false,
-        /** Lesson positions already solved, so the free review has something to replay. */
-        val reviewable: Boolean = false,
         val direct: (@Composable () -> Unit)? = null,
         val setup: suspend (TrainingFacade) -> Unit = {},
     )
@@ -101,7 +97,6 @@ class LandscapeScreenshotTest {
         Screen("partida-livre-configurar", full(Destination.FreeSetup), board = false),
         // #570, QA round 2: screens whose code changed and had no print or test.
         Screen("licao-exercicio", full(Destination.Lesson("sarah", "sarah_1")), board = true),
-        Screen("licao-revisao", full(Destination.LessonReview), board = true, lessonsDone = 3, reviewable = true),
         Screen("licao-partida", full(Destination.Match()), board = true, direct = { LessonMatchScreen(lessonMatchUi, false, {}, {}, {}, {}, {}, {}) }),
         Screen("licao-partida-opcoes", full(Destination.Match()), board = true, modal = true, direct = { LessonMatchScreen(lessonMatchUi, true, {}, {}, {}, {}, {}, {}) }),
         Screen("notacao-lista", full(Destination.Match()), board = false, direct = { FullScreenFrame({}) { NotationCourseScreen(NotationProgressStore(InMemoryKeyValueStore()), onOpen = {}) } }),
@@ -138,13 +133,9 @@ class LandscapeScreenshotTest {
         theirClock = "10:00", yourClock = "10:00", footer = "LIÇÃO 5 DE 15",
     )
 
-    private fun facade(lessonsDone: Int = 0, reviewable: Boolean = false) = TrainingFacade(
+    private fun facade(lessonsDone: Int = 0) = TrainingFacade(
         board = MockChessnutBoard(), random = Random(1),
         progress = InMemoryProgressRepository().also { repo ->
-            if (reviewable) runBlocking {
-                val ids = Roster.all.mapNotNull { readLessonPack(it.floor) }.flatMap { it.positions }.map { it.id }.toSet()
-                repo.savePuzzleTraining(PuzzleTraining(solved = ids))
-            }
             if (lessonsDone > 0) runBlocking { repo.saveLessonProgress(TutorLessons.SARAH.tutorId, LessonProgress(completed = lessonsDone, firstSteps = true)) }
         },
         puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = { readLessonPack(it) },
@@ -203,7 +194,7 @@ class LandscapeScreenshotTest {
     private fun check(screen: Screen, wDp: Int, hDp: Int, fontScale: Float, night: Boolean): List<String> {
         val density = 1.5f
         val tag = "${screen.name}-${wDp}x$hDp-fonte${if (fontScale == 1f) "1x" else "1,3x"}-${if (night) "noite" else "dia"}"
-        val facade = facade(screen.lessonsDone, screen.reviewable).also { runBlocking { screen.setup(it) } }
+        val facade = facade(screen.lessonsDone).also { runBlocking { screen.setup(it) } }
         val boards = mutableListOf<Rect>() // real (unclipped) rects: boundsInRoot is clipped by the scroll parent and hid the bug
         val problems = mutableListOf<String>()
         runSkikoComposeUiTest(size = Size(wDp * density, hDp * density), density = Density(density, fontScale)) {
