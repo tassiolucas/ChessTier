@@ -110,16 +110,14 @@ flow_free_match() { wait_tap "Começar a partida" "${FLOW_S:-60}" || { echo "sem
   has_text "Primeira partida" && { tap_exact "Começar"; wait_text "Sem lances ainda" 30 || { echo "a partida não abriu" >&2; return 1; }; }
   board_move e2 e4 || return 1
   wait_gone "Sem lances ainda" 15 || { echo "o lance e2-e4 não aconteceu (histórico segue vazio)" >&2; return 1; }; }
-# Na trilha as linhas mostram só número e nome (#548): não há o texto "Lição 1,". A Lição 1 da Sarah se acha pelo nome.
-# A trilha pode abrir rolada para a lição atual: rola até esse nome e toca nele, nunca na lição atual.
-LESSON1_TITLE="Como andam torre, bispo e dama"
+# A Lição 1 fica bloqueada até concluir "Primeiros passos" (#527): tocar nela não abre nada. A primeira linha da trilha é
+# "Primeiros passos", no fim da lista; só a linha atual tem o botão "Jogar", e ele abre a intro "Vamos do zero.".
+FIRST_STEPS_TITLE="Primeiros passos"
 flow_play_lesson() { wait_text "Rua dos Gatos" "${FLOW_S:-30}" || return 1
-  scroll_to_text "$LESSON1_TITLE" || { echo "a Lição 1 ('$LESSON1_TITLE') não apareceu na trilha mesmo rolando" >&2; return 1; }
-  tap_text "$LESSON1_TITLE" || return 1
-  # A lição abriu se aparece qualquer marca dela (intro "Vamos do zero.", cabeçalho "AULA 1", botões da intro ou a
-  # contagem de passos); a trilha ainda existir por baixo não reprova.
-  wait_any 30 "Vamos do zero" "Começar do zero" "Já sei jogar" "Aula 1" "Posição 1 de" \
-    || { echo "nenhuma marca da lição apareceu (ui.xml guardado em lesson-open.ui.xml)" >&2; cp "$OUT/ui.xml" "$OUT/lesson-open.ui.xml" 2>/dev/null; return 1; }; }
+  scroll_to_text "$FIRST_STEPS_TITLE" || { echo "'$FIRST_STEPS_TITLE' não apareceu na trilha mesmo rolando" >&2; return 1; }
+  tap_exact "Jogar" || { echo "sem o botão 'Jogar' em '$FIRST_STEPS_TITLE' (ui.xml guardado em lesson-open.ui.xml)" >&2; cp "$OUT/ui.xml" "$OUT/lesson-open.ui.xml" 2>/dev/null; return 1; }
+  wait_text "Vamos do zero" 30 \
+    || { echo "a intro 'Vamos do zero.' não abriu (ui.xml guardado em lesson-open.ui.xml)" >&2; cp "$OUT/ui.xml" "$OUT/lesson-open.ui.xml" 2>/dev/null; return 1; }; }
 # crash/ANR do chesstier.app desde o logcat -c do início da tela. Só conta o nosso processo: o "FATAL EXCEPTION" de
 # outro (ex.: o próprio uiautomator dump) e o "ANR in" de outro app não reprovam a tela.
 PKG_RE=${PKG//./\\.}

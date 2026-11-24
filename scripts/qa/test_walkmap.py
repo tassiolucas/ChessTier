@@ -101,6 +101,7 @@ case "$1 $2" in
   "pull -q")
     if [ -n "${FAKE_EMPTY_FIRST:-}" ] && [ ! -e "$FAKE_LOG.empty" ]; then : > "$4"; touch "$FAKE_LOG.empty"
     elif [ -n "${FAKE_UI_AFTER_SWIPES:-}" ] && [ "$(grep -c '^shell input swipe' "$FAKE_LOG")" -ge "$FAKE_UI_AFTER_SWIPES" ]; then cp "$FAKE_UI2" "$4"
+    elif [ -n "${FAKE_UI_AFTER_TAPS:-}" ] && [ "$(grep -c '^shell input tap' "$FAKE_LOG")" -ge "$FAKE_UI_AFTER_TAPS" ]; then cp "$FAKE_UI2" "$4"
     else cp "$FAKE_UI" "$4"; fi;;
   "shell settings") [ "$3" = get ] && { [ "$5" = hide_error_dialogs ] && echo null || echo 1.0; };;
   "shell pidof") [ -z "${FAKE_NOPID:-}" ] && echo 1234;;
@@ -131,10 +132,14 @@ UI_DIALOG = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarch
 UI_TRAIL_TOP = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0">
 <node text="Rua dos Gatos" content-desc="" bounds="[0,100][1080,200]" />
 <node text="Termine com mate" content-desc="" bounds="[0,400][1080,600]" /></hierarchy>"""
-UI_TRAIL_LESSON1 = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0">
+UI_TRAIL_FIRST_STEPS = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0">
 <node text="Rua dos Gatos" content-desc="" bounds="[0,100][1080,200]" />
-<node text="1&#10;Como andam torre, bispo e dama" content-desc="" bounds="[0,400][1080,600]" /></hierarchy>"""
-UI_TRAIL_LESSON1_EDGE = UI_TRAIL_LESSON1.replace("[0,400][1080,600]", "[0,2330][1080,2470]")
+<node text="Como andam torre, bispo e dama" content-desc="" bounds="[0,300][1080,380]" />
+<node text="Primeiros passos" content-desc="" bounds="[0,400][700,600]" />
+<node text="Jogar" content-desc="" bounds="[760,440][1040,560]" /></hierarchy>"""
+UI_TRAIL_FIRST_STEPS_EDGE = UI_TRAIL_FIRST_STEPS.replace("[0,400][700,600]", "[0,2330][700,2470]")
+UI_INTRO = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0">
+<node text="Vamos do zero." content-desc="" bounds="[0,400][1080,600]" /></hierarchy>"""
 
 
 class WalkScriptTest(unittest.TestCase):
@@ -243,26 +248,33 @@ class WalkScriptTest(unittest.TestCase):
         p, _, _ = self.run_walk("--only", "home", "--screen-timeout", "abc")
         self.assertEqual(p.returncode, 2)
 
-    def test_play_lesson_scrolls_the_trail_to_lesson_1_before_tapping(self):
-        p, out, log = self.run_walk("--only", "play-lesson", ui=UI_TRAIL_TOP, ui2=UI_TRAIL_LESSON1, FAKE_UI_AFTER_SWIPES="2")
+    def test_play_lesson_scrolls_to_first_steps_and_taps_its_jogar_not_lesson_1(self):
+        p, out, log = self.run_walk("--only", "play-lesson", ui=UI_TRAIL_TOP, ui2=UI_TRAIL_FIRST_STEPS, FAKE_UI_AFTER_SWIPES="2")
         lines = log.splitlines()
         swipes = [i for i, l in enumerate(lines) if l.startswith("shell input swipe")]
         taps = [i for i, l in enumerate(lines) if l.startswith("shell input tap")]
         self.assertEqual(len(swipes), 2, log)
-        self.assertTrue(taps and taps[0] > swipes[-1], "tocou antes de rolar até a Lição 1")
-        self.assertIn("input tap 540 500", log)  # centro da Lição 1, achada pelo texto
+        self.assertTrue(taps and taps[0] > swipes[-1], "tocou antes de rolar até Primeiros passos")
+        self.assertIn("input tap 900 500", log)  # centro do botão "Jogar" da linha Primeiros passos
+        self.assertNotIn("input tap 540 340", log)  # a Lição 1 está bloqueada: nunca tocar nela
         self.assertNotIn("play-lesson\tOK", self.results(out))  # a tela não muda no fake: não pode dar falso-OK
 
-    def test_play_lesson_keeps_scrolling_while_lesson_1_is_only_peeking_at_the_edge(self):
-        # r4 do #594: a linha da Lição 1 aparecia cortada na borda; o toque no centro (y>2400) caía fora da tela
-        p, out, log = self.run_walk("--only", "play-lesson", ui=UI_TRAIL_LESSON1_EDGE, ui2=UI_TRAIL_LESSON1, FAKE_UI_AFTER_SWIPES="3")
+    def test_play_lesson_passes_only_when_the_intro_vamos_do_zero_opens(self):
+        p, out, log = self.run_walk("--only", "play-lesson", ui=UI_TRAIL_FIRST_STEPS, ui2=UI_INTRO, FAKE_UI_AFTER_TAPS="1")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("input tap 900 500", log)
+        self.assertIn("play-lesson\tOK", self.results(out))
+
+    def test_play_lesson_keeps_scrolling_while_first_steps_is_only_peeking_at_the_edge(self):
+        # r4 do #594: a linha aparecia cortada na borda; o toque no centro (y>2400) caía fora da tela
+        p, out, log = self.run_walk("--only", "play-lesson", ui=UI_TRAIL_FIRST_STEPS_EDGE, ui2=UI_TRAIL_FIRST_STEPS, FAKE_UI_AFTER_SWIPES="3")
         lines = log.splitlines()
         swipes = [i for i, l in enumerate(lines) if l.startswith("shell input swipe")]
         taps = [i for i, l in enumerate(lines) if l.startswith("shell input tap")]
         self.assertGreaterEqual(len(swipes), 3, log)
         self.assertNotIn("input tap 540 2400", log)
         self.assertTrue(taps and taps[0] > swipes[2], "tocou na linha cortada na borda")
-        self.assertIn("input tap 540 500", log)
+        self.assertIn("input tap 900 500", log)
 
     def test_settings_are_restored_at_the_end(self):
         p, _, log = self.run_walk("--only", "collectibles")

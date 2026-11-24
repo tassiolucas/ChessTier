@@ -246,8 +246,8 @@
    "aba": "Lições",
    "dev": "lessons/trail",
    "passos": [
-    "Rolar a trilha até a Lição 1 ('Como andam torre, bispo e dama') e tocar nela",
-    "Resolver o primeiro lance"
+    "Rolar a trilha até a primeira linha (Primeiros passos) e tocar no 'Jogar' dela; a Lição 1 fica bloqueada até concluir Primeiros passos",
+    "Confirmar a intro 'Vamos do zero.'"
    ],
    "expect": [
     "Rua dos Gatos"
