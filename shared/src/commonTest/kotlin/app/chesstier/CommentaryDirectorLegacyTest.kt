@@ -263,6 +263,11 @@ class BasicCoachWriterTest {
         val named = writer.write(UtteranceSpec(Intent.TAKEBACK, addressByName = true), ctx)
         assertTrue(named!!.startsWith("Tássio, "))
     }
+
+    @Test
+    fun praiseWithoutAConceptStaysSilent() = runTest {
+        assertEquals(null, BasicCoachWriter().write(UtteranceSpec(Intent.PRAISE), WriterContext("Tássio", CoachPersonas.Lia)))
+    }
 }
 
 private class Replies(vararg moves: String) : ChessEngine {

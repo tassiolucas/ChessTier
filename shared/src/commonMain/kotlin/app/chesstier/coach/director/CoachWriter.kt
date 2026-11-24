@@ -42,7 +42,7 @@ class BasicCoachWriter : CoachWriter {
                 "empate" -> "Empate. Partida equilibrada."
                 else -> "Fim de partida."
             }
-            Intent.PRAISE -> if (concept != null) "Boa: ${concept.term}." else "Bom lance."
+            Intent.PRAISE -> concept?.let { "Boa: ${it.term}." }
             Intent.EXPLAIN_CONCEPT -> concept?.let { "${i?.let { m -> "${Pecas.nome(m.piece)} para ${m.to}: " }.orEmpty()}${it.displayName.lowercase()}." }
             Intent.NAME_OPENING -> spec.focus?.detail?.let { "Isso é a $it." }
             Intent.WARN -> if (concept == Concept.HANGS_PIECE) {
@@ -65,9 +65,7 @@ class BasicCoachWriter : CoachWriter {
                 "CASTLE" -> "Roque feito. Rei mais seguro."
                 else -> "Lance anotado."
             }
-            Intent.BANTER -> "Hmm, deixa eu pensar nessa."
             Intent.OPPONENT_INTENT -> concept?.let { "Meu lance: ${it.displayName.lowercase()}." }
-            Intent.OPPONENT_THREAT -> concept?.let { "Atenção: ${it.term}." }
             Intent.OPPONENT_SLIP -> "Opa, esse lance meu não foi dos melhores."
             Intent.RECURRING_MISTAKE -> "De novo: ${concept?.displayName?.lowercase() ?: "o mesmo erro"}. Vamos prestar atenção nisso."
             Intent.IMPROVEMENT -> "${spec.detail ?: "Algumas"} partidas seguidas sem esse erro: ${concept?.displayName?.lowercase()}. Evolução!"

@@ -41,7 +41,7 @@ class CenariosPorqueLongaTest {
         nota("feed: ${facade.coachFeed.value.joinToString(" | ")}")
         val doLance = falas.filter { it.insight != null }
         conferir("toda fala de lance nasce de um evento da spec #561 (nada de elogio genérico, piada ou opinião solta)") {
-            doLance.all { it.event != null || it.intent in EXTRAS } && doLance.none { it.intent in setOf(Intent.BANTER, Intent.OPINION, Intent.OPPONENT_INTENT, Intent.OPPONENT_SLIP) }
+            doLance.all { it.event != null || it.intent in EXTRAS } && doLance.none { it.intent in setOf(Intent.OPINION, Intent.OPPONENT_INTENT, Intent.OPPONENT_SLIP) }
         }
         conferir("nenhuma fala do porquê usa 'para <casa>' como descrição") {
             facade.coachFeed.value.none { Regex("""\blance d[oa]s? \w+ para [a-h][1-8]\b""").containsMatchIn(it) }
