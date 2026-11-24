@@ -112,6 +112,8 @@ import app.chesstier.platform.pgnDate
 import app.chesstier.platform.logError
 import app.chesstier.platform.logInfo
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -2129,7 +2131,15 @@ class TrainingFacade(
         openGame()
     }
 
+    /**
+     * Plays an on-screen move. The reply (including the wait on a teaching moment) is not cancellable by the caller, so the
+     * screen's scope being cancelled by an Activity recreation (font, theme) does not drop the pending choice (#632).
+     */
     suspend fun simulateUci(uci: String) {
+        withContext(NonCancellable) { playScreenMove(uci) }
+    }
+
+    private suspend fun playScreenMove(uci: String) {
         val mock = activeBoard as? MockChessnutBoard ?: return
         val gl = loop
         if (gl == null) {
