@@ -58,33 +58,7 @@
         "Partida encerrada. Volte quando quiser, o tabuleiro fica aqui."
       ]
     },
-    "BANTER": {
-      "_": [
-        "@funny As coisas estão ficando muito boas. Para mim.",
-        "@funny Hmm. Estou começando a gostar desta posição.",
-        "@stern Cuidado agora.",
-        "@stern Olho aberto.",
-        "@dry Interessante. Muito interessante.",
-        "@funny Tenho um plano. Só não vou contar qual.",
-        "Esta posição está ficando divertida, não acha?",
-        "Sem pressa, {nome}. Pense bem.",
-        "@funny Gosto de partidas assim: cheias de armadilhas.",
-        "@funny Se eu fosse você, olhava duas vezes.",
-        "A coisa vai esquentar por aqui."
-      ]
-    },
     "PRAISE": {
-      "_": [
-        "Muito bem, {nome}. Você fechou as brechas e manteve o plano.",
-        "Boa! Cada lance seu tem um propósito.",
-        "@warm Gostei. Você está jogando com calma.",
-        "Preciso: sua peça ficou mais ativa. Continue assim.",
-        "Muito bem. Sem pressa e com ideia.",
-        "@funny Esse lance eu respeito: tem plano por trás.",
-        "@funny Bom lance. Quase não sobrou nada para eu reclamar.",
-        "Isso aí, {nome}. Cada peça no seu lugar.",
-        "@funny Ótimo lance. Estou ficando {g:preocupada|preocupado}."
-      ],
       "CHECKMATE": [
         "Xeque-mate! Parabéns, {nome}, que final!",
         "Mate! Você me pegou direitinho.",
@@ -599,61 +573,6 @@
         "Troco {meu_peca} por {seu_peca2}. Na frente, simplificar ajuda.",
         "Vou [[trocar peças]]. Quando se está melhor, é um bom plano.",
         "Troca de peças, {nome}. Menos peças, menos riscos para mim."
-      ]
-    },
-    "OPPONENT_THREAT": {
-      "_": [
-        "Cuidado, tem coisa vindo aí.",
-        "Atenção ao tabuleiro, {nome}.",
-        "Tenho uma ameaça. Olhe bem.",
-        "Fique atento: a coisa esquentou.",
-        "@funny Hmm... isso deve incomodar.",
-        "Olho no tabuleiro, {nome}.",
-        "@stern Isso é sério. Defenda com calma.",
-        "Está esquentando por aqui."
-      ],
-      "CAPTURES_HANGING": [
-        "Cuidado agora! Levei {seu_peca}, que estava sem proteção.",
-        "Levei {seu_peca}. Era uma [[peça solta]], {nome}.",
-        "Captura sem custo: {seu_peca} não tinha defesa.",
-        "Olho aberto, {nome}. {seu_peca} precisava de proteção."
-      ],
-      "FORK": [
-        "Cuidado! {meu_peca} ataca {seus_alvos} num [[garfo]].",
-        "[[Garfo]]! {seus_alvos} estão na mira de {meu_peca}.",
-        "@funny Que beleza de garfo. Para mim, claro.",
-        "Tenho um garfo, {nome}. Qual peça você prefere salvar?"
-      ],
-      "PIN": [
-        "Cuidado, {nome}: {meu_peca} crava {seu_peca2}.",
-        "[[Cravada]]! {seu_peca2} não pode sair sem prejuízo.",
-        "Atrás de {peca2_art} está {peca3_art}, e eu vejo os dois."
-      ],
-      "SKEWER": [
-        "[[Espeto]], {nome}! {seu_peca2} tem que correr, e {peca3_art} fica na mira.",
-        "Cuidado agora: {meu_peca} ataca {seu_peca2}, com {peca3_art} atrás.",
-        "Isso é um espeto. A peça maior vai ter que sair."
-      ],
-      "DISCOVERED_ATTACK": [
-        "[[Ataque descoberto]]! {meu_peca} agora ataca {seu_peca2}.",
-        "Cuidado, {nome}: abri a linha de {meu_peca}.",
-        "Descobri o ataque. Duas ameaças e um lance seu."
-      ],
-      "CHECK": [
-        "Xeque! Cuidado com o rei.",
-        "[[Xeque]] de {meu_peca}. Responda, {nome}.",
-        "Xeque. Concentração!",
-        "Meu xeque, sua vez de pensar bem."
-      ],
-      "MATE_THREAT": [
-        "Cuidado agora! Tem [[ameaça de mate]] no tabuleiro.",
-        "Se não defender, é mate, {nome}.",
-        "Sua posição está perigosa: ameaço mate no próximo lance."
-      ],
-      "CHECKMATE": [
-        "Xeque-mate! {g:Obrigada|Obrigado} pela partida, {nome}.",
-        "É mate. Foi uma boa luta.",
-        "Mate. Vamos analisar onde ela virou?"
       ]
     },
     "OPPONENT_SLIP": {

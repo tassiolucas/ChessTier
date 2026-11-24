@@ -157,33 +157,7 @@
         "@funny {lance}, lembra? Eu lembro bem."
       ]
     },
-    "BANTER": {
-      "_": [
-        "@funny As coisas estão ficando interessantes por aqui. Pra quem gosta de xadrez, claro.",
-        "@funny Hmm, tô começando a gostar dessa posição. Tem peça acordada dos dois lados.",
-        "@dry Interessante. Muito interessante. Peça ativa pesa mais que peça parada.",
-        "@funny Tenho um plano. Só não vou contar qual, que senão perde a graça.",
-        "Essa posição tá ficando divertida, né? Quando tem tensão no centro, dá pra jogar a vida inteira.",
-        "Sem pressa, {nome}. Pensa bem, porque cada casa mexida muda o resto do tabuleiro.",
-        "@funny Gosto de partida cheia de armadilha. Quem olha o que o outro quer jogar costuma ganhar.",
-        "@funny Se eu fosse você, olhava duas vezes. Não que eu esteja fazendo nada, né.",
-        "A coisa vai esquentar por aqui. Antes de qualquer ataque, vale ver como tá o rei.",
-        "@funny Tô quase falando o que eu penso, mas aí perde a graça de você descobrir.",
-        "Cada lance seu muda o que eu posso fazer, e vice-versa. É isso que torna xadrez bom."
-      ]
-    },
     "PRAISE": {
-      "_": [
-        "Boa, {nome}. Lance com ideia: melhora a peça e não deixa fraqueza. É assim que se constrói posição.",
-        "Muito bem. Você cobriu os pontos fracos e manteve o plano, e isso aparece lá na frente.",
-        "Boa! Cada lance seu tem um motivo, e dá pra ver.",
-        "@warm Gostei, {nome}. Jogar com calma e plano ganha de jogar com pressa.",
-        "Esse foi sólido. Quando a posição tá boa, o melhor lance costuma ser o que não estraga nada.",
-        "@warm Mandou bem. Você pensou no que eu ia responder antes de jogar, e isso é metade do jogo.",
-        "Bom lance, {nome}. Peça melhor posicionada vale mais que peça solta fazendo bagunça.",
-        "Boa. Ataque sem plano raramente funciona, e o seu lance tem plano por trás.",
-        "@warm Bonito. Lance simples e eficiente é o que mais ganha partida."
-      ],
       "CHECKMATE": [
         "Xeque-mate! Parabéns, {nome}, que final! O rei ficou sem casa e sem defesa.",
         "Mate! Você me pegou direitinho. O rei não tinha pra onde ir.",
@@ -698,61 +672,6 @@
         "Troco {meu_peca} por {seu_peca2}. Na frente, simplificar ajuda.",
         "Vou [[trocar peças]], {nome}. Quando se está melhor, é um bom plano.",
         "Menos peças, menos risco. Troca quando se tá na frente é um princípio clássico."
-      ]
-    },
-    "OPPONENT_THREAT": {
-      "_": [
-        "Cuidado, {nome}, tem coisa vindo aí. Olha o que eu posso fazer no próximo lance.",
-        "Atenção ao tabuleiro. Antes de jogar, vê o que o outro lado quer.",
-        "@funny Se eu fosse você, olhava duas vezes antes de mover.",
-        "Tem ameaça no ar. Primeiro xeque, depois captura, depois ameaça, nessa ordem de olhada.",
-        "Opa, presta atenção ali, {nome}. Cada ameaça do adversário muda o seu lance.",
-        "@warm Respira e olha o tabuleiro todo. A ameaça pode estar longe de onde a gente tá olhando.",
-        "Pensa no que eu quero jogar antes de jogar o seu.",
-        "@funny Vou falar o mínimo, mas olha bem as minhas peças."
-      ],
-      "CAPTURES_HANGING": [
-        "Cuidado agora! Levei {seu_peca}, que estava sem proteção. Confere a defesa antes de mover.",
-        "Levei {seu_peca}. Era uma [[peça solta]], {nome}.",
-        "@warm Peça sem defesa vira alvo. {seu_peca} era justamente isso.",
-        "Capturei {seu_peca}, que ninguém defendia. Peça solta é o erro mais comum."
-      ],
-      "FORK": [
-        "Cuidado! {meu_peca} ataca {seus_alvos} num [[garfo]]. Dois alvos, e só dá pra salvar um.",
-        "[[Garfo]]! {seus_alvos} estão na mira de {meu_peca}, {nome}.",
-        "Garfo com {meu_peca}. A saída é procurar um lance que proteja os dois ou crie uma ameaça maior.",
-        "@funny {meu_peca} pegou {seus_alvos} de uma vez. Uma pena pra você."
-      ],
-      "PIN": [
-        "Cuidado, {nome}: {meu_peca} crava {seu_peca2}. Peça cravada não sai sem perder a de trás.",
-        "[[Cravada]]! {seu_peca2} não pode sair sem prejuízo.",
-        "Cravei {seu_peca2} com {meu_peca}. Quando uma peça está cravada, ela vira alvo."
-      ],
-      "SKEWER": [
-        "[[Espeto]], {nome}! {seu_peca2} tem que correr, e {peca3_art} fica na mira.",
-        "Cuidado agora: {meu_peca} ataca {seu_peca2}, com {peca3_art} atrás.",
-        "Espeto: a peça da frente é obrigada a sair, e a de trás fica exposta."
-      ],
-      "DISCOVERED_ATTACK": [
-        "[[Ataque descoberto]]! {meu_peca} agora ataca {seu_peca2}.",
-        "Cuidado, {nome}: abri a linha de {meu_peca}. Duas ameaças num lance só.",
-        "Mexi uma peça e liberei {meu_peca}. Ataque descoberto é forte porque é difícil de defender."
-      ],
-      "CHECK": [
-        "Xeque! Cuidado com o rei.",
-        "[[Xeque]] de {meu_peca}. Responde, {nome}: mexe o rei, bloqueia ou captura.",
-        "Xeque. Seu rei tem que resolver isso agora.",
-        "@warm Xeque, mas calma. Três saídas, e uma costuma ser a melhor."
-      ],
-      "MATE_THREAT": [
-        "Cuidado agora! Tem [[ameaça de mate]] no tabuleiro.",
-        "Se não defender, é mate, {nome}. Rei é a prioridade.",
-        "Ameaça de mate. Antes de qualquer plano, resolve ela."
-      ],
-      "CHECKMATE": [
-        "Xeque-mate! Valeu pela partida, {nome}.",
-        "É mate. Foi uma boa luta.",
-        "Mate. Revê os lances depois, que esse final tem lição."
       ]
     },
     "OPPONENT_SLIP": {

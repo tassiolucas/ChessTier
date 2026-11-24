@@ -34,7 +34,6 @@ object PhraseCoverage {
         add(Intent.EXPLAIN_CONCEPT to TemplateWriter.PIN_RECOGNITION_KEY)
         for (c in explainable) add(Intent.OPPONENT_INTENT to c.name)
         add(Intent.OPPONENT_INTENT to TemplateWriter.PIN_RECOGNITION_KEY)
-        for (c in tactics) add(Intent.OPPONENT_THREAT to c.name)
         add(Intent.NAME_OPENING to Concept.BOOK_OPENING.name)
         add(Intent.WARN to Concept.HANGS_PIECE.name)
         for (c in listOf(Concept.MISSED_HANGING, Concept.FORK)) add(Intent.MISSED to c.name)
@@ -45,8 +44,8 @@ object PhraseCoverage {
         for (k in TemplateWriter.PLAIN_KEYS) add(Intent.PLAIN_COMMENT to k)
         // Intenções gerais (sem conceito).
         for (i in listOf(
-            Intent.PRAISE, Intent.EXPLAIN_CONCEPT, Intent.NAME_OPENING, Intent.WARN, Intent.MISSED, Intent.TEACH, Intent.EXPLAIN_WHY,
-            Intent.BANTER, Intent.OPPONENT_INTENT, Intent.OPPONENT_THREAT, Intent.OPPONENT_SLIP,
+            Intent.EXPLAIN_CONCEPT, Intent.NAME_OPENING, Intent.WARN, Intent.MISSED, Intent.TEACH, Intent.EXPLAIN_WHY,
+            Intent.OPPONENT_INTENT, Intent.OPPONENT_SLIP,
             Intent.START, Intent.RESUME, Intent.TAKEBACK, Intent.PHASE_TIP, Intent.PLAIN_COMMENT,
         )) add(i to PhraseBank.GENERIC)
         for (r in TemplateWriter.GAME_RESULTS) add(Intent.GAME_OVER to r)
