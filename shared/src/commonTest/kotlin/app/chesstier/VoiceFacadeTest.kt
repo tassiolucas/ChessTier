@@ -116,4 +116,40 @@ class VoiceFacadeTest {
         assertTrue(facade.profile.value.showFullTextAtOnce)
         assertTrue(PlayerProfile().copy(showFullTextAtOnce = true).showFullTextAtOnce)
     }
+
+    @Test
+    fun enteringTheTutorFloorOrTrailRetriesThePrefetchOfThatTutorOnly() = runTest {
+        val (facade, net, _) = rig()
+        facade.initialize()
+        val tutor = facade.profile.value.coachId
+        val afterInit = net.manifestFetches.size
+        facade.prefetchTutorVoice("outro-tutor")
+        assertEquals(afterInit, net.manifestFetches.size, "outro tutor não é a voz escolhida")
+        facade.prefetchTutorVoice(tutor)
+        assertTrue(net.manifestFetches.size > afterInit, "entrar no andar/trilha do tutor refaz o prefetch")
+    }
+
+    @Test
+    fun aLessonLineGoesThroughTheSameVoiceQueueWithoutTouchingTheCoachFeed() = runTest {
+        val (facade, _, engine) = rig()
+        facade.initialize()
+        val feed = facade.coachFeed.value
+        facade.speakLesson("Este é o tabuleiro.")
+        kotlinx.coroutines.withContext(Dispatchers.Default) { kotlinx.coroutines.delay(150) }
+        assertEquals(listOf("Este é o tabuleiro."), engine.spoken)
+        assertEquals(feed, facade.coachFeed.value)
+    }
+
+    @Test
+    fun aLessonLineRespectsMuteAndBackground() = runTest {
+        val (facade, _, engine) = rig()
+        facade.initialize()
+        facade.setMuted(true)
+        facade.speakLesson("Muda.")
+        facade.setMuted(false)
+        facade.onAppBackground()
+        facade.speakLesson("Segundo plano.")
+        kotlinx.coroutines.withContext(Dispatchers.Default) { kotlinx.coroutines.delay(150) }
+        assertTrue(engine.spoken.isEmpty(), "falou: ${engine.spoken}")
+    }
 }

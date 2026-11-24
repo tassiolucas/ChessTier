@@ -125,6 +125,7 @@ class VoicePackRepository(
     }
 
     /** MP3 da fala [text] (já limpa por `cleanForSpeech`) do coach selecionado, se estiver em disco. */
+    // TODO(#612): buscar a fala por id do catálogo (VoiceLine) em vez do hash do texto, depois que o PR #615 (CatalogWriter/VoiceLine) for mesclado.
     fun lookup(text: String): AudioRef? {
         val pack = manifest ?: return null
         val hash = voiceLineHash(pack.coachId, pack.voiceVersion, text)

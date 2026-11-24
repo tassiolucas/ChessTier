@@ -24,7 +24,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,6 +81,9 @@ import app.chesstier.ui.kit.ButtonKind
 import app.chesstier.ui.kit.ChessButton
 import app.chesstier.ui.kit.DsButton
 import app.chesstier.ui.kit.SpeechBubble
+import app.chesstier.ui.kit.TypingSpeechBubble
+import app.chesstier.ui.lessons.LessonVoice
+import app.chesstier.ui.lessons.LocalLessonVoice
 import app.chesstier.ui.lessons.SegmentBar
 import app.chesstier.ui.match.CoachRow
 import app.chesstier.ui.match.GameHeader
@@ -99,13 +105,20 @@ private const val MANY_MOVES = 99
 @Composable
 fun FirstStepsScreen(facade: TrainingFacade, onBack: () -> Unit, onNextLesson: () -> Unit, onTestPassed: () -> Unit = onBack) {
     var flow by remember { mutableStateOf(FirstStepsFlow()) }
+    LaunchedEffect(Unit) { facade.prefetchTutorVoice(TutorLessons.SARAH.tutorId) }
     val finished = flow.stage == FirstStepsStage.FINISH || flow.testPassed
     LaunchedEffect(finished) {
         if (!finished) return@LaunchedEffect
         facade.completeFirstSteps()
         if (flow.testPassed) onTestPassed()
     }
-    FirstStepsContent(flow, { flow = it }, onBack, onNextLesson)
+    val cue by facade.speechCue.collectAsState()
+    val showAllAtOnce = facade.profile.collectAsState().value.showFullTextAtOnce
+    val voice = remember(cue, showAllAtOnce) { LessonVoice(facade::speakLesson, cue, showAllAtOnce) }
+    DisposableEffect(Unit) { onDispose { facade.stopLessonSpeech() } }
+    CompositionLocalProvider(LocalLessonVoice provides voice) {
+        FirstStepsContent(flow, { flow = it }, onBack, onNextLesson)
+    }
 }
 
 /** Stateless lição 1: the same header, title, step bar, coach line and fixed footer of the lesson match. */
@@ -222,9 +235,18 @@ private fun Steps(step: Int, label: String) {
     }
 }
 
+/** A fala da Sarah na lição: com [LocalLessonVoice] ela toca pela fila de voz e o balão segue o áudio; sem ele (testes de tela), balão estático. */
 @Composable
 private fun Sarah(text: String, compact: Boolean = false) =
-    CoachRow(TutorLessons.SARAH.tutorName, MatchPose.Idle, compact = compact) { SpeechBubble(text, hasMore = false) }
+    CoachRow(TutorLessons.SARAH.tutorName, MatchPose.Idle, compact = compact) {
+        val voice = LocalLessonVoice.current
+        if (voice == null) {
+            SpeechBubble(text, hasMore = false)
+        } else {
+            LaunchedEffect(text) { voice.speak(text) }
+            TypingSpeechBubble(listOf(text), cue = voice.cue, showAllAtOnce = voice.showAllAtOnce)
+        }
+    }
 
 /** Compact header of the board screens: title and step label on one line, then the step bar. */
 @Composable

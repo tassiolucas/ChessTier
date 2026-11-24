@@ -226,6 +226,7 @@ fun ChessTierApp(
                                     // Locked floor or a tutor without lessons (restored state): nothing to show.
                                     LaunchedEffect(Unit) { stack = stack.pop() }
                                 } else {
+                                    LaunchedEffect(tutor.tutorId) { facade.prefetchTutorVoice(tutor.tutorId) }
                                     val progress = lessons.of(tutor.tutorId)
                                     LessonsContent(
                                         tutor, progress,
@@ -236,6 +237,7 @@ fun ChessTierApp(
                                 }
                             }
                             Destination.TutorLessons -> {
+                                LaunchedEffect(Unit) { facade.prefetchTutorVoice(TutorLessons.SARAH.tutorId) }
                                 val trailProgress by facade.trail.collectAsState()
                                 LessonsContent(
                                     TutorLessons.SARAH, trailProgress,

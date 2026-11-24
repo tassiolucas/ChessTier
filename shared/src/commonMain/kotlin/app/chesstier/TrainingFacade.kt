@@ -1586,6 +1586,22 @@ class TrainingFacade(
         if (aloud) speech.speak(text, priority)
     }
 
+    /**
+     * Fala da tutora numa lição (#612): vai para a mesma fila de voz do coach (mudo, volume, segundo plano, corte da fala
+     * anterior e o [speechCue] do balão valem igual), mas não entra no feed do coach da partida.
+     */
+    fun speakLesson(text: String) {
+        if (text.isNotBlank()) speech.speak(text, SpeechPriority.NORMAL)
+    }
+
+    /** Sai da tela da lição: corta a fala que ainda toca. */
+    fun stopLessonSpeech() = speech.stop()
+
+    /** Entrar no andar ou na trilha de [tutorId] refaz o prefetch do pacote base dele, se é a voz escolhida (só baixa o que falta). */
+    fun prefetchTutorVoice(tutorId: String) {
+        if (_profile.value.coachId == tutorId) voicePack?.prefetch()
+    }
+
     /** Jeito de falar da personagem atual (velocidade e tom). */
     fun setVoice(spec: VoiceSpec) {
         speech.setVoice(spec)
