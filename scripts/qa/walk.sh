@@ -70,16 +70,20 @@ SW=; SH=
 screen_size() { [ -n "$SW" ] && return 0
   local wh; wh=$(adb shell wm size 2>/dev/null | tr -d '\r' | grep -oE '[0-9]+x[0-9]+' | tail -1)
   SW=${wh%x*}; SH=${wh#*x}; [ -n "$SW" ] && [ -n "$SH" ] || { SW=1080; SH=2400; }; }
+# O Compose mantém no ui.xml a linha parcialmente à mostra na borda: achar o texto não basta, o centro tem de estar
+# na área tocável (senão o toque cai na borda/barra do sistema e a tela não muda).
+visible_text() { local xy; xy=$(UI text "$OUT/ui.xml" "$1") || return 1
+  local y=${xy#* }; [ "$y" -ge $((SH * 8 / 100)) ] && [ "$y" -le $((SH * 88 / 100)) ]; }
 scroll_to_text() { # scroll_to_text <texto> [máx. de rolagens por sentido]
   local max=${2:-12} dir i prev cur x y1 y2
   screen_size; x=$((SW / 2))
-  dump; has_text "$1" && return 0
+  dump; visible_text "$1" && return 0
   for dir in top bottom; do
     if [ $dir = top ]; then y1=$((SH * 30 / 100)); y2=$((SH * 75 / 100)); else y1=$((SH * 75 / 100)); y2=$((SH * 30 / 100)); fi
     prev=
     for i in $(seq "$max"); do
       timed_out && return 1
-      adb shell input swipe $x $y1 $x $y2 300; sleep 1; dump; has_text "$1" && return 0
+      adb shell input swipe $x $y1 $x $y2 300; sleep 1; dump; visible_text "$1" && return 0
       cur=$(md5sum < "$OUT/ui.xml"); [ "$cur" = "$prev" ] && break; prev=$cur  # a lista parou de andar: chegou na ponta
     done
   done
