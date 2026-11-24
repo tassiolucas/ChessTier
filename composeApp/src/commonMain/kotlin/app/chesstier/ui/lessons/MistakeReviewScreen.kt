@@ -30,6 +30,7 @@ import app.chesstier.game.PlayerColor
 import app.chesstier.puzzle.PuzzleAttempt
 import app.chesstier.puzzle.PuzzleHint
 import app.chesstier.resources.*
+import app.chesstier.lessons.LessonMoment
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
@@ -45,7 +46,13 @@ import org.jetbrains.compose.resources.stringResource
  * it came from and its theme; a right answer on a new day moves it along, a wrong one starts it over. Never touches lesson progress.
  */
 @Composable
-fun MistakeReviewScreen(facade: TrainingFacade, onBack: () -> Unit, onPlay: () -> Unit) {
+fun MistakeReviewScreen(facade: TrainingFacade, onBack: () -> Unit, onPlay: () -> Unit) =
+    ProvideLessonVoice(facade) { MistakeReviewBody(facade, onBack, onPlay) }
+
+@Composable
+private fun MistakeReviewBody(facade: TrainingFacade, onBack: () -> Unit, onPlay: () -> Unit) {
+    val lines = LocalLessonLines.current
+    var attempts by remember { mutableStateOf(0) }
     val run by facade.puzzleRun.collectAsState()
     val log by facade.mistakes.collectAsState()
     val scope = rememberCoroutineScope()
@@ -78,6 +85,7 @@ fun MistakeReviewScreen(facade: TrainingFacade, onBack: () -> Unit, onPlay: () -
                     scope.launch {
                         val attempt = facade.puzzleMove(from + to + (promo?.lowercaseChar() ?: ""))
                         wrong = attempt == PuzzleAttempt.Wrong
+                        attempts++
                         if ((attempt as? PuzzleAttempt.Correct)?.solved == true) solvedTo = to
                     }
                 },
@@ -97,15 +105,18 @@ fun MistakeReviewScreen(facade: TrainingFacade, onBack: () -> Unit, onPlay: () -
             modifier = Modifier.fillMaxWidth(),
             solvedSquare = solvedTo.takeIf { current.solved },
         )
-        val message = when {
-            !opening.ready -> stringResource(Res.string.lesson_puzzle_opponent_move)
-            current.solved && phase == SolvePhase.CELEBRATING -> stringResource(Res.string.solve_bubble)
-            current.solved -> stringResource(Res.string.lesson_puzzle_right)
-            wrong -> stringResource(Res.string.lesson_puzzle_wrong)
-            hint != null -> lessonPuzzleHintText(hint).orEmpty()
-            else -> stringResource(Res.string.lesson_puzzle_prompt)
+        // Falas gerais da Sarah (#623): a revisão não é de uma lição só. O resto é estado da tela.
+        val (message, mood, aloud) = when {
+            !opening.ready -> Triple(stringResource(Res.string.lesson_puzzle_opponent_move), LessonMood.NEUTRAL, false)
+            current.solved -> Triple(
+                lines.pick(0, LessonMoment.RIGHT, log.pending.size) ?: stringResource(if (phase == SolvePhase.CELEBRATING) Res.string.solve_bubble else Res.string.lesson_puzzle_right),
+                LessonMood.CELEBRATING, true,
+            )
+            wrong -> Triple(lines.pick(0, LessonMoment.HELP) ?: stringResource(Res.string.lesson_puzzle_wrong), LessonMood.WORRIED, true)
+            hint != null -> Triple(lessonPuzzleHintText(hint).orEmpty(), LessonMood.NEUTRAL, false)
+            else -> Triple(stringResource(Res.string.lesson_puzzle_prompt), LessonMood.NEUTRAL, false)
         }
-        Text(message, color = ChessTier.colors.ink)
+        SarahSays(message, mood = mood, compact = true, speak = aloud, replay = attempts)
         if (phase == SolvePhase.READY) {
             DsButton(
                 stringResource(Res.string.lesson_puzzle_next),

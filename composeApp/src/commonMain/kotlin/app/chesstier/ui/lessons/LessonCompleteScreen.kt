@@ -44,6 +44,8 @@ fun LessonCompleteScreen(
     onContinue: () -> Unit,
     modifier: Modifier = Modifier,
     summary: String? = null,
+    /** Fechamento da tutora (#623): fala e balão sob o título; null = sem tutora (conclusão da Academia). */
+    tutorLine: String? = null,
 ) {
     val colors = ChessTier.colors
     val kind = CelebrationKind.LESSON
@@ -64,6 +66,7 @@ fun LessonCompleteScreen(
                 )
                 BodyText(summary ?: stringResource(Res.string.lesson_complete_summary, lessonName), size = 15, color = colors.support)
             }
+            if (tutorLine != null) SarahSays(tutorLine, mood = LessonMood.CELEBRATING, compact = true)
             if (elo != null && elo.delta > 0) {
                 val bar = EloBar.of(elo.before, elo.after)
                 HardCard(Modifier.fillMaxWidth().entering(0)) {

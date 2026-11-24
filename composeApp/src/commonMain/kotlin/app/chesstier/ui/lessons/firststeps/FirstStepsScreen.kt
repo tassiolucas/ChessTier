@@ -83,7 +83,8 @@ import app.chesstier.ui.kit.DsButton
 import app.chesstier.ui.kit.SpeechBubble
 import app.chesstier.ui.kit.TypingSpeechBubble
 import app.chesstier.ui.lessons.LessonVoice
-import app.chesstier.ui.lessons.LocalLessonVoice
+import app.chesstier.ui.lessons.ProvideLessonVoice
+import app.chesstier.ui.lessons.SarahSays
 import app.chesstier.ui.lessons.SegmentBar
 import app.chesstier.ui.match.CoachRow
 import app.chesstier.ui.match.GameHeader
@@ -112,11 +113,7 @@ fun FirstStepsScreen(facade: TrainingFacade, onBack: () -> Unit, onNextLesson: (
         facade.completeFirstSteps()
         if (flow.testPassed) onTestPassed()
     }
-    val cue by facade.speechCue.collectAsState()
-    val showAllAtOnce = facade.profile.collectAsState().value.showFullTextAtOnce
-    val voice = remember(cue, showAllAtOnce) { LessonVoice(facade::speakLesson, cue, showAllAtOnce) }
-    DisposableEffect(Unit) { onDispose { facade.stopLessonSpeech() } }
-    CompositionLocalProvider(LocalLessonVoice provides voice) {
+    ProvideLessonVoice(facade) {
         FirstStepsContent(flow, { flow = it }, onBack, onNextLesson)
     }
 }
@@ -235,18 +232,9 @@ private fun Steps(step: Int, label: String) {
     }
 }
 
-/** A fala da Sarah na lição: com [LocalLessonVoice] ela toca pela fila de voz e o balão segue o áudio; sem ele (testes de tela), balão estático. */
+/** A fala da Sarah na lição (#612): o balão e a voz são do [SarahSays], compartilhado com as demais telas de lição (#623). */
 @Composable
-private fun Sarah(text: String, compact: Boolean = false) =
-    CoachRow(TutorLessons.SARAH.tutorName, MatchPose.Idle, compact = compact) {
-        val voice = LocalLessonVoice.current
-        if (voice == null) {
-            SpeechBubble(text, hasMore = false)
-        } else {
-            LaunchedEffect(text) { voice.speak(text) }
-            TypingSpeechBubble(listOf(text), cue = voice.cue, showAllAtOnce = voice.showAllAtOnce)
-        }
-    }
+private fun Sarah(text: String, compact: Boolean = false) = SarahSays(text, compact = compact)
 
 /** Compact header of the board screens: title and step label on one line, then the step bar. */
 @Composable

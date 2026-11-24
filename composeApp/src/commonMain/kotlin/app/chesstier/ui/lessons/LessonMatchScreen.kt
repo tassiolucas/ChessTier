@@ -30,7 +30,6 @@ import app.chesstier.resources.*
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.kit.DsButton
-import app.chesstier.ui.SpeechBubble
 import app.chesstier.ui.match.lessonBust
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -65,7 +64,7 @@ fun LessonMatchScreen(
         Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(ui.kicker, style = MaterialTheme.typography.labelMedium.copy(color = ChessTier.colors.accent))
             ResidentHeader(ui)
-            SpeechBubble(ui.speech, Modifier.fillMaxWidth())
+            LessonSpeechBubble(ui.speech)
             ChessBoardView(
                 placement = ui.placement, userColor = PlayerColor.WHITE, orientation = null, highlight = null,
                 modifier = Modifier.fillMaxWidth().aspectRatio(1f),
