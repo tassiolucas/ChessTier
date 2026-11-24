@@ -103,6 +103,8 @@ data class MoveInsight(
     val phase: CoachPhase,
     /** O porquê do lance (#61), da mais importante para a menos; vazio sem análise do motor ou sem razão clara. */
     val explanations: List<app.chesstier.coach.explain.MoveExplanation> = emptyList(),
+    /** Leitura da posição depois do lance (#561), do ponto de vista do jogador; null sem análise do motor. */
+    val read: app.chesstier.coach.read.PositionRead? = null,
 ) {
     fun has(concept: Concept): Boolean = concepts.any { it.concept == concept }
 }

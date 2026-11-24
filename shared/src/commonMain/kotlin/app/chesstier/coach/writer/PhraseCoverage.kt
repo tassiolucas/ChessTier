@@ -4,7 +4,7 @@ import app.chesstier.coach.director.Intent
 import app.chesstier.insight.Concept
 
 /**
- * Chaves (intent, conceito) que o [app.chesstier.coach.director.CoachDirector] pode produzir
+ * Chaves (intent, conceito) que o [app.chesstier.coach.director.CommentaryDirector] pode produzir
  * e que, portanto, o banco precisa cobrir com frases específicas.
  *
  * `MISSED_HANGING` nunca aparece em `MoveInsight.concepts` (só em `missed`), por isso só entra
@@ -21,6 +21,12 @@ object PhraseCoverage {
     private val explainable = Concept.entries.filter {
         it != Concept.BOOK_OPENING && it != Concept.HANGS_PIECE && it != Concept.MISSED_HANGING
     }
+
+    /** Intenções do comentarista (#561, I2): falam pelo redator básico até o catálogo de frases (I4/I5). */
+    val catalogIntents: Set<Intent> = setOf(
+        Intent.ALERT_MATE, Intent.ALERT_THREAT, Intent.HINT_TACTIC, Intent.LESSON_TACTIC, Intent.PASSED_PAWN, Intent.CASTLE_NOTE,
+        Intent.EXCHANGE, Intent.OUT_OF_BOOK, Intent.PHASE_CHANGE, Intent.GAME_STATE, Intent.TURNAROUND, Intent.SEESAW, Intent.CONVERT,
+    )
 
     val required: List<Pair<Intent, String>> = buildList {
         for (c in tactics) add(Intent.PRAISE to c.name)

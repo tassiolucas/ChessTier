@@ -12,7 +12,7 @@ data class Threat(val target: String, val move: Move, val gainCp: Int, val mate:
  * Threat = null-move analysis: same position with the turn handed to the opponent.
  * The gain is his best line's eval minus the static material he has now.
  */
-class ThreatFinder(private val engine: AnalysisEngine, private val minGainCp: Int = 200) {
+class ThreatFinder(private val engine: AnalysisEngine, private val minGainCp: Int = ALERT_MIN_GAIN_CP) {
     /** [fen] is the position after the opponent's move (player to move). Null when there is no real threat. */
     suspend fun threatAfter(fen: String): Threat? {
         val game = ChessGame.fromFen(fen)
@@ -51,7 +51,7 @@ class ThreatFinder(private val engine: AnalysisEngine, private val minGainCp: In
         }
 
     companion object {
-        /** Corte de ganho para o alerta falado do comentarista (spec #561); o `minGainCp` padrão segue em 200 até a I2. */
+        /** Corte de ganho para o alerta falado do comentarista (spec #561); é o padrão do [ThreatFinder] desde a I2. */
         const val ALERT_MIN_GAIN_CP = 300
         private val VALUES = mapOf('p' to 100, 'n' to 300, 'b' to 320, 'r' to 500, 'q' to 900)
     }

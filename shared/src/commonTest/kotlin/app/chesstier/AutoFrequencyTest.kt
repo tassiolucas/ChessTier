@@ -4,7 +4,7 @@ import app.chesstier.analysis.MoveQuality
 import app.chesstier.analysis.Side
 import app.chesstier.coach.CoachPhase
 import app.chesstier.coach.CoachVoice
-import app.chesstier.coach.director.CoachDirector
+import app.chesstier.coach.director.CommentaryDirector
 import app.chesstier.coach.director.CoachFrequency
 import app.chesstier.coach.director.Intent
 import app.chesstier.data.InMemoryKeyValueStore
@@ -27,9 +27,9 @@ class AutoFrequencyTest {
         phase = CoachPhase.OPENING,
     )
 
-    private fun auto() = CoachDirector(CoachVoice(), random = Random(5)).also { it.frequency = CoachFrequency.AUTO; it.opinions = true }
+    private fun auto() = CommentaryDirector(CoachVoice(), random = Random(5)).also { it.frequency = CoachFrequency.AUTO; it.opinions = true }
 
-    private fun CoachDirector.play(qualities: List<MoveQuality>, from: Int = 1) =
+    private fun CommentaryDirector.play(qualities: List<MoveQuality>, from: Int = 1) =
         qualities.forEachIndexed { k, q -> onMove(insight(from + k, q)) }
 
     private val good = MoveQuality.GOOD
@@ -82,7 +82,7 @@ class AutoFrequencyTest {
 
     @Test
     fun fixedChoiceIgnoresErrors() {
-        val d = CoachDirector(CoachVoice(), random = Random(5)).also { it.frequency = CoachFrequency.FEW }
+        val d = CommentaryDirector(CoachVoice(), random = Random(5)).also { it.frequency = CoachFrequency.FEW }
         d.play(listOf(bad, bad, bad))
         assertEquals(CoachFrequency.FEW, d.effectiveFrequency)
     }
