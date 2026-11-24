@@ -55,7 +55,7 @@ internal object CatalogKeys {
 
     /** O bordão que combina com o evento (seção 7.2); null = esta fala não leva bordão. Alerta de mate nunca leva (A1 interrompe). */
     fun flourish(spec: UtteranceSpec): FlourishKind? = when (spec.event) {
-        CommentaryEvent.T1, CommentaryEvent.P2 -> FlourishKind.WIN
+        CommentaryEvent.T1, CommentaryEvent.P4 -> FlourishKind.WIN
         CommentaryEvent.A2, CommentaryEvent.E1, CommentaryEvent.E2, CommentaryEvent.T3, CommentaryEvent.T4 -> FlourishKind.ALERT
         CommentaryEvent.F2 -> if (spec.detail == "better") FlourishKind.WIN else FlourishKind.CALM
         CommentaryEvent.F3 -> if (spec.detail == "good") FlourishKind.WIN else FlourishKind.CALM
