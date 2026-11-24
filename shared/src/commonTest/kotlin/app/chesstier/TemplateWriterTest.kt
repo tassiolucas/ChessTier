@@ -120,9 +120,9 @@ class PhraseBankParseTest {
     @Test
     fun validatorCatchesUnknownSlotsAndLongPhrases() {
         val b = bank(
-            """{"coach":"x","frases":{"BANTER":{"_":["Oi {inexistente}.","palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra.", "Uma fala instrutiva de vinte palavras ou mais, que explica o porquê do lance, o plano por trás dele e o que isso lembra num final clássico.","Marca [[aberta."]}}}""",
+            """{"coach":"x","frases":{"RESUME":{"_":["Oi {inexistente}.","palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra.", "Uma fala instrutiva de vinte palavras ou mais, que explica o porquê do lance, o plano por trás dele e o que isso lembra num final clássico.","Marca [[aberta."]}}}""",
         )
-        val problems = PhraseBankValidator.validate(b, required = listOf(Intent.BANTER to "_", Intent.TAKEBACK to "_"))
+        val problems = PhraseBankValidator.validate(b, required = listOf(Intent.RESUME to "_", Intent.TAKEBACK to "_"))
         assertTrue(problems.any { "inexistente" in it }, problems.toString())
         assertTrue(problems.any { "palavras" in it }, problems.toString())
         assertTrue(problems.any { "marcação" in it }, problems.toString())
@@ -244,12 +244,12 @@ class TemplateWriterTest {
 
     @Test
     fun toneAndVoiceWeightTheTaggedVariations() = runTest {
-        val b = bank("""{"coach":"x","frases":{"BANTER":{"_":["@funny Piada.","@dry Seca.","Neutra."]}}}""")
+        val b = bank("""{"coach":"x","frases":{"RESUME":{"_":["@funny Piada.","@dry Seca.","Neutra."]}}}""")
         suspend fun count(tone: Tone, voice: CoachVoice, text: String): Int {
             val persona = CoachPersona("x", "X", true, voice)
             var n = 0
             for (seed in 0 until 600) {
-                val out = TemplateWriter(b, Random(seed)).write(UtteranceSpec(Intent.BANTER, tone = tone), WriterContext("T", persona))
+                val out = TemplateWriter(b, Random(seed)).write(UtteranceSpec(Intent.RESUME, tone = tone), WriterContext("T", persona))
                 if (out == text) n++
             }
             return n
