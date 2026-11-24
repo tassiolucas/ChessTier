@@ -247,7 +247,10 @@ fun PlayScreen(
     val shownName = opponent.name
     val playedUci by facade.playedUci.collectAsState()
     val bookTrail = remember(playedUci, facade.inOpeningBookMatch) { facade.bookTrail(playedUci) }
-    val state = MatchUiState.of(opponent.floor, shownName, color, gameActive, fen, whiteMs, blackMs, moves, reviewing = rv != null)
+    val face by facade.expression.collectAsState()
+    val state = MatchUiState.of(opponent.floor, shownName, color, gameActive, fen, whiteMs, blackMs, moves, reviewing = rv != null).copy(expression = face)
+    // The engine thinking is the base face of the tutor (#622).
+    LaunchedEffect(state.pose) { facade.onOpponentThinking(state.pose == MatchPose.Thinking) }
     val history = remember(moves, cursor.viewed) {
         cursor.viewed?.let { ply -> placementAtPly(moves, ply) }
             ?.let { if (orientation == BoardOrientation.Rotated) rotatePlacement180(it) else it }

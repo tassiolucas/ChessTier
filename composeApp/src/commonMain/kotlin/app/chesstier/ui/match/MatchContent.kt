@@ -34,7 +34,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.game.PlayerColor
 import app.chesstier.match.HistoryCursor
+import app.chesstier.coach.reaction.Expression
 import app.chesstier.match.MatchPose
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import app.chesstier.ui.LocalReduceMotion
 import app.chesstier.match.MatchUiState
 import app.chesstier.resources.Res
 import app.chesstier.resources.match_back
@@ -62,6 +67,7 @@ private val PORTRAIT_WIDTH = 104.dp
 private val PORTRAIT_HEIGHT = 124.dp
 // Same 104:124 proportion at about half the size.
 private val PORTRAIT_WIDTH_COMPACT = 56.dp
+private const val FACE_FADE_MS = 160
 private val PORTRAIT_HEIGHT_COMPACT = 67.dp
 
 /** Below this available height (360×640 with the bottom bar, #494) the portrait shrinks so the whole board fits. */
@@ -147,6 +153,7 @@ private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermCl
     CoachRow(
         name = state.opponentName,
         pose = state.pose,
+        expression = state.expression,
         scale = scale,
         minColumnWidth = CLOCK_COLUMN_MIN,
         below = { if (state.showClocks) GameClock(state.opponentClockSeconds, state.opponentClockRunning) },
@@ -164,6 +171,8 @@ fun CoachRow(
     name: String,
     pose: MatchPose,
     modifier: Modifier = Modifier,
+    /** The face the reaction engine asks for (#622); null = the pose decides. */
+    expression: Expression? = null,
     below: @Composable ColumnScope.() -> Unit = {},
     /** Same art in the same proportion, smaller: for screens whose board must stay in the first view (#477). */
     compact: Boolean = false,
@@ -176,7 +185,7 @@ fun CoachRow(
     val width = maxOf((if (compact) PORTRAIT_WIDTH_COMPACT else PORTRAIT_WIDTH) * scale, minColumnWidth)
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         Column(Modifier.width(width), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 6.dp)) {
-            Portrait(name, pose, compact, scale)
+            Portrait(name, pose, expression, compact, scale)
             Text(name, style = ChessTier.type.speech.copy(fontSize = if (compact) 14.sp else if (scale < 1f) 16.sp else 20.sp), color = ChessTier.colors.ink)
             below()
         }
@@ -186,18 +195,16 @@ fun CoachRow(
 
 /** Pose art when the opponent has it (issue #243); otherwise a dashed placeholder carries the name and the pose (#127). */
 @Composable
-private fun Portrait(name: String, pose: MatchPose, compact: Boolean = false, scale: Float = 1f) {
+private fun Portrait(name: String, pose: MatchPose, expression: Expression?, compact: Boolean = false, scale: Float = 1f) {
     val width = (if (compact) PORTRAIT_WIDTH_COMPACT else PORTRAIT_WIDTH) * scale
     val height = (if (compact) PORTRAIT_HEIGHT_COMPACT else PORTRAIT_HEIGHT) * scale
     val colors = ChessTier.colors
-    val art = matchPortrait(name, pose)
+    val art = matchPortrait(name, pose, expression)
     if (art != null) {
-        Image(
-            painterResource(art),
-            contentDescription = null,
-            modifier = Modifier.size(width, height),
-            contentScale = ContentScale.Fit,
-        )
+        // Short crossfade between faces (#622); reduced motion swaps the face with no animation.
+        Crossfade(art, Modifier.size(width, height), animationSpec = if (LocalReduceMotion.current) snap() else tween(FACE_FADE_MS), label = "face") { face ->
+            Image(painterResource(face), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+        }
         return
     }
     Column(
