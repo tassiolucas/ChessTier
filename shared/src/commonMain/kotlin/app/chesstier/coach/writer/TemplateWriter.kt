@@ -229,8 +229,8 @@ class TemplateWriter(
             return out.toString()
         }
 
-        private val TRAILING_VOCATIVE = Regex("""\s*,\s*\{nome}""")
-        private val LEADING_VOCATIVE = Regex("""\{nome}\s*,\s*""")
+        private val TRAILING_VOCATIVE = Regex("""\s*,\s*\{nome\}""")
+        private val LEADING_VOCATIVE = Regex("""\{nome\}\s*,\s*""")
 
         /** A frase sem o vocativo (", {nome}" ou "{nome}, "); null se o nome fizer parte da frase. */
         internal fun withoutVocative(template: String): String? =

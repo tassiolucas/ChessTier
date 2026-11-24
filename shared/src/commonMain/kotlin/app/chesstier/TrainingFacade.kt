@@ -147,6 +147,8 @@ class TrainingFacade(
     private val puzzleBankLoader: app.chesstier.puzzle.PuzzleBankLoader? = null,
     /** Position pack of a floor (pack plus built endgames); null = none, then lesson puzzles fall back to the bank. */
     private val lessonPacks: suspend (Int) -> app.chesstier.puzzle.LessonPack? = { null },
+    /** Where [lessonPacks] runs: parsing a pack replays every row's moves, so it never runs on the caller (Main, #568). */
+    private val packDispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Default,
     private val time: app.chesstier.platform.TimeSource = app.chesstier.platform.SystemTimeSource,
     /** Where lessons come from; tests inject their own. */
     private val lessons: (String) -> app.chesstier.lesson.Lesson? = app.chesstier.lesson.LessonLibrary::find,
@@ -203,6 +205,28 @@ class TrainingFacade(
     val middlegameProgress = app.chesstier.academy.middlegame.MiddlegameProgressStore(boardStore)
     val notationProgress = app.chesstier.academy.notation.NotationProgressStore(boardStore)
     val tacticsStore = app.chesstier.academy.tactics.TacticsStore(boardStore)
+
+    private val mistakeStore = app.chesstier.mistakes.MistakeStore(boardStore)
+    private val _mistakes = MutableStateFlow(mistakeStore.load())
+
+    /** Everything the player got wrong in the app, with its spaced-repetition queue; the Treino livre reviews it (#569). */
+    val mistakes: StateFlow<app.chesstier.mistakes.MistakeLog> = _mistakes
+
+    private fun today(): Long = time.nowMs().floorDiv(86_400_000L)
+
+    /**
+     * Files a position the player got wrong, from any origin (lesson, puzzle, opening, tactics, game). Anything that is not a
+     * legal position with a legal right move is ignored. [bestUci] is the move that was right.
+     */
+    fun reportMistake(origin: app.chesstier.mistakes.MistakeOrigin, fen: String, bestUci: String, source: String, theme: String) {
+        val mistake = app.chesstier.mistakes.MistakeCandidate.of(origin, fen, bestUci, source, theme) ?: return
+        saveMistakes(_mistakes.value.recordMiss(mistake, today()))
+    }
+
+    private fun saveMistakes(log: app.chesstier.mistakes.MistakeLog) {
+        _mistakes.value = log
+        runCatching { mistakeStore.save(log) }.onFailure { logError("Falha ao salvar os erros do jogador", it) }
+    }
 
     /** Board that dresses the next or current match against [opponent]: the boss keeps its own, everyone else follows the choice. */
     fun boardLookFor(opponent: app.chesstier.journey.Opponent): app.chesstier.journey.BoardLook =
@@ -690,13 +714,24 @@ class TrainingFacade(
 
     private val stopPicker = app.chesstier.puzzle.LessonStopPicker()
 
+    private val packLock = kotlinx.coroutines.sync.Mutex()
+    private val packCache = HashMap<Int, app.chesstier.puzzle.LessonPack>()
+
+    /**
+     * The pack of [floor], read on [packDispatcher] and kept: every "Próxima posição" of a lesson stop asks for it again,
+     * and parsing it on Main froze the app (#568, same cause as #547). Absent packs are not kept.
+     */
+    private suspend fun packOf(floor: Int): app.chesstier.puzzle.LessonPack? = packLock.withLock {
+        packCache[floor] ?: kotlinx.coroutines.withContext(packDispatcher) { lessonPacks(floor) }?.also { packCache[floor] = it }
+    }
+
     /** Opens the next position of the stop's theme and the floor's band from the floor pack; false = no pack or none of the theme. */
     private suspend fun startFromPack(
         trail: app.chesstier.lessons.TutorLessons, stop: app.chesstier.lessons.Lesson, kind: app.chesstier.lessons.LessonFormat.Puzzles,
     ): Boolean {
         if (_gameActive.value) return false
         val floor = app.chesstier.journey.Roster.all.firstOrNull { it.id == trail.tutorId }?.floor ?: return false
-        val pack = lessonPacks(floor) ?: return false
+        val pack = packOf(floor) ?: return false
         val earlier = trail.lessons.filter { it.number < stop.number }.mapNotNull { (it.kind as? app.chesstier.lessons.LessonFormat.Puzzles)?.let { k -> k.theme.lichess to k.positions } }
         val reserved = app.chesstier.puzzle.LessonStopPicker.reservedBy(pack, earlier)
         val position = stopPicker.next("${trail.tutorId}-${stop.number}", pack, kind.theme.lichess, kind.positions, reserved) ?: return false
@@ -708,21 +743,46 @@ class TrainingFacade(
         return true
     }
 
+    /** The mistake the open Treino livre position comes from; null outside the review. */
+    private var reviewEntryId: String? = null
+
+    /** A position that was missed once in this showing counts as one miss, however many wrong tries follow. */
+    private var reviewMissed = false
+
     /**
-     * Free training: opens a random position among the lesson positions already solved, from every floor pack.
-     * A review never changes the lesson progress. false = a game is on or nothing was solved yet.
+     * Free training (#569): opens the first mistake of today's spaced-repetition queue, skipping [skip] (the one just seen).
+     * Answers change only the mistake log: no rating, no lesson progress, no puzzle queue.
+     * false = a game is on or nothing is due.
      */
-    suspend fun startLessonReview(): Boolean {
+    suspend fun startMistakeReview(skip: String? = null): Boolean {
         if (_gameActive.value) return false
-        val packs = app.chesstier.journey.Roster.all.mapNotNull { lessonPacks(it.floor) }
-        val position = app.chesstier.puzzle.LessonReview.pick(packs, _puzzleTraining.value.solved, random) ?: return false
-        val puzzle = position.toPuzzle()
+        val due = _mistakes.value.due(today())
+        val entry = due.firstOrNull { it.id != skip } ?: due.firstOrNull() ?: return false
+        val puzzle = app.chesstier.puzzle.Puzzle("mistake:${entry.id}", entry.fen, listOf(entry.bestUci), rating = 0, concepts = emptySet())
         val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
         puzzleSession = session
         trailPuzzle = null
         publishPuzzle(session)
         attachTable(session)
+        practiceOnly = true // after attachTable, which resets it
+        reviewEntryId = entry.id
+        reviewMissed = false
         return true
+    }
+
+    /** The mistake of the open Treino livre position, for the screen's origin and theme line; null outside the review. */
+    fun reviewedMistake(): app.chesstier.mistakes.MistakeEntry? = reviewEntryId?.let { _mistakes.value.find(it) }
+
+    /** Counts a Treino livre answer on the log: a right move on a new day moves the mistake along, a wrong one starts it over. */
+    private fun settleReview(id: String, attempt: app.chesstier.puzzle.PuzzleAttempt) {
+        val log = _mistakes.value
+        val entry = log.find(id) ?: return
+        when {
+            attempt is app.chesstier.puzzle.PuzzleAttempt.Correct && attempt.solved -> saveMistakes(log.recordCorrect(id, today()))
+            attempt == app.chesstier.puzzle.PuzzleAttempt.Wrong && !reviewMissed -> app.chesstier.mistakes.MistakeCandidate.of(entry.origin, entry.fen, entry.bestUci, entry.source, entry.theme)
+                ?.let { reviewMissed = true; saveMistakes(log.recordMiss(it, today())) }
+            else -> Unit
+        }
     }
 
     private suspend fun startAnyPuzzle(): Boolean {
@@ -769,8 +829,12 @@ class TrainingFacade(
     suspend fun puzzleMove(uci: String): app.chesstier.puzzle.PuzzleAttempt? {
         val session = puzzleSession ?: return null
         val move = app.chesstier.chess.Move.fromUci(uci) ?: return app.chesstier.puzzle.PuzzleAttempt.Illegal
+        val fenBefore = session.fen()
+        val expected = session.expectedMove()
         val attempt = session.attempt(move)
         val correct = attempt as? app.chesstier.puzzle.PuzzleAttempt.Correct
+        if (attempt == app.chesstier.puzzle.PuzzleAttempt.Wrong && expected != null) reportPuzzleMistake(fenBefore, expected.uci(), session)
+        reviewEntryId?.let { settleReview(it, attempt) }
         if (correct?.reply != null) pauseBeforePuzzleReply()
         // A correct move resets the hint ladder; a wrong or illegal one keeps the hint on screen.
         publishPuzzle(session, reply = correct?.reply, hint = if (correct == null) _puzzleRun.value?.hint else null)
@@ -779,6 +843,20 @@ class TrainingFacade(
             trailPuzzle?.let { settleTrailPuzzle(it) }
         }
         return attempt
+    }
+
+    /** A wrong move on the open puzzle becomes a mistake of its origin: the lesson stop it belongs to, or a loose puzzle. Redos and the review itself file nothing new. */
+    private fun reportPuzzleMistake(fen: String, bestUci: String, session: app.chesstier.puzzle.PuzzleSession) {
+        if (practiceOnly) return
+        val open = trailPuzzle
+        if (open != null) {
+            val (trail, stop) = open
+            val theme = (stop.kind as? app.chesstier.lessons.LessonFormat.Puzzles)?.theme?.concept?.displayName ?: stop.name
+            reportMistake(app.chesstier.mistakes.MistakeOrigin.LESSON, fen, bestUci, "${trail.tutorName} · ${stop.name}", theme)
+        } else {
+            val theme = session.puzzle.concepts.firstOrNull()?.displayName ?: "Quebra-cabeça"
+            reportMistake(app.chesstier.mistakes.MistakeOrigin.PUZZLE, fen, bestUci, "", theme)
+        }
     }
 
     /** Next step of help for the current move; null = no puzzle or nothing left to show. */
@@ -805,6 +883,7 @@ class TrainingFacade(
         val session = puzzleSession ?: return
         puzzleSession = null
         trailPuzzle = null
+        reviewEntryId = null
         val practice = practiceOnly
         practiceOnly = false
         puzzleTable.close()
@@ -869,8 +948,13 @@ class TrainingFacade(
     /** The player's answer on an ask step (screen or board, as UCI); null = not on an ask step. */
     suspend fun lessonMove(uci: String): app.chesstier.lesson.AskResult? {
         val runner = lessonRunner ?: return null
-        if (runner.step !is app.chesstier.lesson.LessonStep.Ask) return null
+        val ask = runner.step as? app.chesstier.lesson.LessonStep.Ask ?: return null
         val (next, result) = runner.answer(uci)
+        if (result is app.chesstier.lesson.AskResult.Wrong) {
+            ask.expected.firstOrNull()?.let {
+                reportMistake(app.chesstier.mistakes.MistakeOrigin.LESSON, ask.fen, it.uci(), runner.lesson.title, runner.lesson.title)
+            }
+        }
         lessonRunner = next
         settleLesson(result as? app.chesstier.lesson.AskResult.Wrong)
         return result
@@ -881,7 +965,13 @@ class TrainingFacade(
         val practice = lessonPractice ?: return null
         val session = practice.session ?: return null
         val move = app.chesstier.chess.Move.fromUci(uci) ?: return app.chesstier.puzzle.PuzzleAttempt.Illegal
+        val fenBefore = session.fen()
+        val expected = session.expectedMove()
         val attempt = practice.attempt(move)
+        if (attempt == app.chesstier.puzzle.PuzzleAttempt.Wrong && expected != null) {
+            val theme = session.puzzle.concepts.firstOrNull()?.displayName ?: lessonRunner?.lesson?.title ?: "Lição"
+            reportMistake(app.chesstier.mistakes.MistakeOrigin.LESSON, fenBefore, expected.uci(), lessonRunner?.lesson?.title.orEmpty(), theme)
+        }
         val correct = attempt as? app.chesstier.puzzle.PuzzleAttempt.Correct
         if (correct?.reply != null) pauseBeforePuzzleReply()
         _lessonPuzzle.value = puzzleRunOf(session, reply = correct?.reply, hint = if (correct == null) _lessonPuzzle.value?.hint else null)
@@ -973,6 +1063,12 @@ class TrainingFacade(
                 (badges as MutableSharedFlow).emit(BadgeEvent(hit.concept.id, insight.to, firstTime = firstTime, ply = insight.ply))
             }
         }.onFailure { logError("Falha ao registrar o selo", it) }
+    }
+
+    /** A mistake or blunder of the player becomes a position to review (#569). */
+    private fun recordGameMistake(result: MoveAnalysis) {
+        val opponent = currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.name } ?: currentOpponentName
+        app.chesstier.mistakes.MistakeCandidate.fromGame(result, opponent)?.let { saveMistakes(_mistakes.value.recordMiss(it, today())) }
     }
 
     /** Tática da posição do jogador (#65): guarda no progresso e avisa; só lance novo, como o selo. */
@@ -1085,7 +1181,7 @@ class TrainingFacade(
         lastSpokenPly = insight.ply
         // Selo só para lance novo: a análise de lances antigos (retomada) não conta uso de conceito de novo.
         awardBadge(insight)
-        if (insight.isPlayer) recordGamePuzzle(result)
+        if (insight.isPlayer) { recordGamePuzzle(result); recordGameMistake(result) }
         direct(insight, analysed = true)
         if (!insight.isPlayer) maybeAlertThreat(insight.ply)
     }

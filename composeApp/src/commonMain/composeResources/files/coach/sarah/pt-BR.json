@@ -249,5 +249,1351 @@
     "Tudo bem. O hábito que ajuda: depois de pensar no lance, confira quem fica sem defesa."
    ]
   }
- }
+ },
+ "eventos": [
+  {
+   "id": "ALERTA.mate1.1",
+   "texto": "Cuidado: eu tenho xeque-mate no próximo lance se você deixar. Defenda o rei agora."
+  },
+  {
+   "id": "ALERTA.mate1.2",
+   "texto": "Estou ameaçando mate em um. Antes de qualquer plano, resolva isso."
+  },
+  {
+   "id": "ALERTA.mate2.1",
+   "texto": "Atenção: tenho mate em dois se você não reagir. Procure como tirar o rei da mira."
+  },
+  {
+   "id": "ALERTA.mate2.2",
+   "texto": "Tem um mate em dois no ar, e é meu. Olhe os meus xeques antes de mover."
+  },
+  {
+   "id": "ALERTA.mate3.1",
+   "texto": "Seu rei corre perigo: vejo um mate em três. Abra uma saída ou tire as peças da mira."
+  },
+  {
+   "id": "ALERTA.captura.1",
+   "texto": "Cuidado: estou de olho numa peça sua. Veja qual é e quem a defende."
+  },
+  {
+   "id": "ALERTA.captura.2",
+   "texto": "Tem uma peça sua na minha mira. Defenda, afaste ou troque, mas não ignore."
+  },
+  {
+   "id": "ALERTA.captura.3",
+   "texto": "Estou ameaçando ganhar material. Olhe o que o meu último lance passou a atacar."
+  },
+  {
+   "id": "ALERTA.captura.4",
+   "texto": "Uma peça sua está em perigo. Pergunte: quem a protege?"
+  },
+  {
+   "id": "ALERTA.captura.5",
+   "texto": "Hora de olhar a defesa. Meu lance criou uma ameaça de captura."
+  },
+  {
+   "id": "ERRO.captura.1",
+   "texto": "Esse lance deixa uma peça sua de graça. Eu posso levá-la sem perder nada."
+  },
+  {
+   "id": "ERRO.captura.2",
+   "texto": "Repare: depois desse lance eu capturo uma peça sua. Peça sem defesa é convite."
+  },
+  {
+   "id": "ERRO.captura.3",
+   "texto": "Agora eu tenho uma captura boa. Antes de mover, confira o que cada peça sua protege."
+  },
+  {
+   "id": "ERRO.captura.4",
+   "texto": "Aqui o material escapou: o lance abriu uma captura para mim. Dá para tentar de novo."
+  },
+  {
+   "id": "ERRO.mate.1",
+   "texto": "Esse lance me deixa dar xeque-mate. Quando o rei está exposto, olhe os meus xeques primeiro."
+  },
+  {
+   "id": "ERRO.mate.2",
+   "texto": "Cuidado, essa posição permite o mate. Antes de mover, procure todos os meus xeques."
+  },
+  {
+   "id": "ERRO.mate.3",
+   "texto": "Eu consigo o mate depois desse lance. Veja o que pode proteger o rei."
+  },
+  {
+   "id": "ERRO.garfo.1",
+   "texto": "Depois desse lance eu faço um [[garfo]]: uma peça minha ataca duas das suas e você salva uma."
+  },
+  {
+   "id": "ERRO.garfo.2",
+   "texto": "Olhe o garfo que eu ganhei. Dois alvos na mesma jogada, e só dá para salvar um."
+  },
+  {
+   "id": "ERRO.garfo.3",
+   "texto": "Esse lance deixou duas peças suas no alcance de uma só peça minha. É o desenho do garfo."
+  },
+  {
+   "id": "ERRO.posicional.1",
+   "texto": "Não perdeu peça, mas o outro lance fazia mais pela sua posição. Compare com a ideia dele."
+  },
+  {
+   "id": "ERRO.posicional.2",
+   "texto": "Esse lance é jogável, mas existia um melhor. Vale ver o que ele fazia pelas suas peças."
+  },
+  {
+   "id": "ERRO.posicional.3",
+   "texto": "A posição piorou um pouco aqui. Olhe o que o outro lance melhorava."
+  },
+  {
+   "id": "ERRO.posicional.4",
+   "texto": "Quando não há tática, costuma ganhar quem melhora a peça mais parada. Esse lance não fez isso."
+  },
+  {
+   "id": "ERRO.solta.1",
+   "texto": "Essa peça ficou sem ninguém defendendo. Peça solta é material de graça para quem ataca."
+  },
+  {
+   "id": "ERRO.solta.2",
+   "texto": "Atenção: sua peça está solta. Antes de cada lance, olhe quem defende o quê."
+  },
+  {
+   "id": "ERRO.solta.3",
+   "texto": "Uma peça sua ficou desprotegida e eu ataco. Dá para defender ou tirar de lá."
+  },
+  {
+   "id": "ERRO.solta.4",
+   "texto": "Peça solta de novo. Respire e use este hábito: antes de mover, confira as defesas."
+  },
+  {
+   "id": "ERRO.geral.1",
+   "texto": "Esse lance custou caro. Vamos ver o que mudou na posição."
+  },
+  {
+   "id": "ERRO.geral.2",
+   "texto": "Aqui a posição virou contra você. Olhe com calma o que eu passei a ter."
+  },
+  {
+   "id": "ERRO.geral.3",
+   "texto": "Esse foi um lance pesado. Calma: errar faz parte e a gente aprende rápido com o erro."
+  },
+  {
+   "id": "ERRO.leve.1",
+   "texto": "Dá para jogar melhor aqui, mas nada grave. Vale ver a ideia do outro lance depois."
+  },
+  {
+   "id": "ERRO.leve.2",
+   "texto": "Um lance um pouco fraco. Nada de pânico, a posição ainda se sustenta."
+  },
+  {
+   "id": "ERRO.leve.3",
+   "texto": "Não foi o melhor, mas dá para seguir. Guarde a ideia para a revisão."
+  },
+  {
+   "id": "ERRO.leve.4",
+   "texto": "Pequena imprecisão. Continue com calma e procure a peça mais parada."
+  },
+  {
+   "id": "TATICA.garfo.1",
+   "texto": "Isso é um [[garfo]]: uma peça só ataca duas. Eu salvo uma e você leva a outra."
+  },
+  {
+   "id": "TATICA.garfo.2",
+   "texto": "Que garfo. Dois alvos num só lance, e eu não consigo defender os dois."
+  },
+  {
+   "id": "TATICA.garfo.3",
+   "texto": "Boa. O garfo funciona porque eu só movo uma peça por vez."
+  },
+  {
+   "id": "TATICA.garfo.4",
+   "texto": "Garfo certeiro. Procure sempre peças minhas que ficam na mesma mira."
+  },
+  {
+   "id": "TATICA.cravada.1",
+   "texto": "Isso é uma [[cravada]]: a peça da frente não pode sair porque deixaria a de trás exposta."
+  },
+  {
+   "id": "TATICA.cravada.2",
+   "texto": "Boa cravada. Peça presa vira alvo: agora ataque ela de novo."
+  },
+  {
+   "id": "TATICA.cravada.3",
+   "texto": "A cravada deixou minha peça sem liberdade. Quem fica preso perde opções."
+  },
+  {
+   "id": "TATICA.espeto.1",
+   "texto": "Isso é um [[espeto]]: a peça valiosa sai da frente e a de trás fica no ataque."
+  },
+  {
+   "id": "TATICA.espeto.2",
+   "texto": "Bom espeto. Eu preciso mover a peça mais importante e perco a de trás."
+  },
+  {
+   "id": "TATICA.espeto.3",
+   "texto": "O espeto é o contrário da cravada. Aqui a peça valiosa fica na frente e é forçada a sair."
+  },
+  {
+   "id": "TATICA.descoberto.1",
+   "texto": "Isso é um [[ataque descoberto]]: ao mover uma peça, outra passa a atacar. São duas ameaças num lance."
+  },
+  {
+   "id": "TATICA.descoberto.2",
+   "texto": "Muito bem. O ataque descoberto cria um problema que eu não resolvo de uma vez."
+  },
+  {
+   "id": "TATICA.descoberto.3",
+   "texto": "Boa ideia: você abriu a linha da peça de trás. Duas ameaças ao mesmo tempo dão trabalho."
+  },
+  {
+   "id": "TATICA.solta.1",
+   "texto": "Bem visto. Minha peça estava sem defesa, e material de graça a gente aceita."
+  },
+  {
+   "id": "TATICA.solta.2",
+   "texto": "Olho bom. [[Peça solta]] é o erro mais comum, e você aproveitou."
+  },
+  {
+   "id": "TATICA.solta.3",
+   "texto": "Boa captura. Conferir quem defende o quê dos dois lados é o hábito que mais rende."
+  },
+  {
+   "id": "TATICA.solta.4",
+   "texto": "Você viu primeiro. Peça sem defesa é presente."
+  },
+  {
+   "id": "TATICA.ameaca.1",
+   "texto": "Boa. Esse lance ameaça o mate, e agora eu preciso me defender."
+  },
+  {
+   "id": "TATICA.ameaca.2",
+   "texto": "Ameaça de mate: eu perco a iniciativa e tenho de responder."
+  },
+  {
+   "id": "TATICA.ameaca.3",
+   "texto": "Quem ameaça o rei escolhe o ritmo. Bom lance."
+  },
+  {
+   "id": "TATICA.mate.1",
+   "texto": "Xeque-mate: meu rei não tem para onde ir. Belo jogo."
+  },
+  {
+   "id": "TATICA.mate.2",
+   "texto": "Mate! Você terminou a partida com precisão."
+  },
+  {
+   "id": "TATICA.mate.3",
+   "texto": "Xeque-mate, sem saída e sem defesa. Parabéns."
+  },
+  {
+   "id": "TATICA.mate.4",
+   "texto": "É mate. Cada lance dessa sequência tinha um motivo."
+  },
+  {
+   "id": "TATICA.material.1",
+   "texto": "Boa sequência: você saiu ganhando material."
+  },
+  {
+   "id": "TATICA.material.2",
+   "texto": "Esse lance rendeu material. Quando a tática funciona, vale guardar o desenho."
+  },
+  {
+   "id": "TATICA.material.3",
+   "texto": "Você calculou direito e ficou na frente. Agora é manter a calma."
+  },
+  {
+   "id": "DICA.geral.1",
+   "texto": "Tem uma tática boa nessa posição. Procure xeques, capturas e peças soltas."
+  },
+  {
+   "id": "DICA.geral.2",
+   "texto": "Antes de mover, olhe de novo: existe um lance forte aqui para você."
+  },
+  {
+   "id": "DICA.geral.3",
+   "texto": "Calma e olho vivo: a posição tem um golpe escondido. O que está sem defesa?"
+  },
+  {
+   "id": "DICA.geral.4",
+   "texto": "Tem uma oportunidade aqui. Comece pelos lances que dão xeque ou capturam."
+  },
+  {
+   "id": "DICA.mate1.1",
+   "texto": "Tem mate em um nessa posição. Procure o xeque que não deixa saída."
+  },
+  {
+   "id": "DICA.mate1.2",
+   "texto": "O meu rei está sem saída: existe um lance que dá mate agora."
+  },
+  {
+   "id": "DICA.mate2.1",
+   "texto": "Tem mate em dois aqui. Pense primeiro nos xeques."
+  },
+  {
+   "id": "DICA.mate2.2",
+   "texto": "Dá para dar mate em dois lances. Qual xeque tira as minhas saídas?"
+  },
+  {
+   "id": "DICA.mate3.1",
+   "texto": "Existe um mate em três. Vale calcular os xeques com calma."
+  },
+  {
+   "id": "DICA.mate3.2",
+   "texto": "A posição pede cálculo: tem mate em três para quem procurar os xeques."
+  },
+  {
+   "id": "PERDIDA.solta.1",
+   "texto": "Tinha uma peça solta para pegar. Primeiro olhe o que está sem defesa nos dois lados."
+  },
+  {
+   "id": "PERDIDA.solta.2",
+   "texto": "Dava para levar uma peça de graça. Confira as defesas dos dois lados a cada lance."
+  },
+  {
+   "id": "PERDIDA.solta.3",
+   "texto": "Minha peça estava desprotegida. Na próxima, olhe isso antes de planejar."
+  },
+  {
+   "id": "PERDIDA.garfo.1",
+   "texto": "Tinha um [[garfo]] aqui: uma peça atacava duas de uma vez. Procure peças minhas na mesma mira."
+  },
+  {
+   "id": "PERDIDA.garfo.2",
+   "texto": "Deixou passar um garfo. Uma peça só atacando duas escapa fácil; olhe de novo da próxima vez."
+  },
+  {
+   "id": "PERDIDA.garfo.3",
+   "texto": "Existia um lance que atacava duas peças. Lembre do desenho do garfo."
+  },
+  {
+   "id": "PERDIDA.mate.1",
+   "texto": "Tinha um mate disponível. Quando o rei adversário está apertado, procure os xeques primeiro."
+  },
+  {
+   "id": "PERDIDA.mate.2",
+   "texto": "Havia um xeque-mate. Comece sempre pelos xeques, depois capturas, depois ameaças."
+  },
+  {
+   "id": "PERDIDA.mate.3",
+   "texto": "Passou um mate batido. Sem estresse: faça a lista de xeques toda vez."
+  },
+  {
+   "id": "PERDIDA.geral.1",
+   "texto": "Existia uma tática nessa posição. Vamos ver na revisão qual era."
+  },
+  {
+   "id": "PERDIDA.geral.2",
+   "texto": "Dava para ganhar material aqui. Quem procura xeques e capturas acha."
+  },
+  {
+   "id": "PERDIDA.geral.3",
+   "texto": "Tinha mais para tirar dessa posição. A revisão mostra o lance."
+  },
+  {
+   "id": "ADVERSARIO.garfo.1",
+   "texto": "Eu fiz um [[garfo]]. Da próxima vez, olhe onde uma peça minha alcança duas das suas."
+  },
+  {
+   "id": "ADVERSARIO.garfo.2",
+   "texto": "Esse foi um garfo meu. Dá para evitar mantendo as peças protegidas e longe da mesma mira."
+  },
+  {
+   "id": "ADVERSARIO.cravada.1",
+   "texto": "Eu criei uma [[cravada]]. Quando uma peça fica presa, vale atacar de volta ou desfazer a linha."
+  },
+  {
+   "id": "ADVERSARIO.cravada.2",
+   "texto": "Sua peça ficou presa: ela não sai sem deixar outra cair. Tire o rei ou a peça mais forte dessa linha."
+  },
+  {
+   "id": "ADVERSARIO.espeto.1",
+   "texto": "Foi um [[espeto]]: sua peça valiosa foi forçada a sair e a de trás ficou exposta."
+  },
+  {
+   "id": "ADVERSARIO.espeto.2",
+   "texto": "Cuidado com peças valiosas alinhadas. É nesse desenho que eu ganho material."
+  },
+  {
+   "id": "ADVERSARIO.descoberto.1",
+   "texto": "Eu fiz um [[ataque descoberto]]: mexi uma peça e outra passou a atacar."
+  },
+  {
+   "id": "ADVERSARIO.descoberto.2",
+   "texto": "Duas ameaças ao mesmo tempo. Dá para evitar vendo o que está atrás da peça que eu posso mover."
+  },
+  {
+   "id": "ADVERSARIO.mate.1",
+   "texto": "Criei uma ameaça de mate. Quando isso acontece, resolva o rei antes de qualquer plano."
+  },
+  {
+   "id": "ADVERSARIO.mate.2",
+   "texto": "Foi uma ameaça de mate minha. Procure sempre uma casa de fuga para o rei."
+  },
+  {
+   "id": "PLANO.colunaaberta.1",
+   "texto": "Torre em coluna aberta chega longe: nenhum peão atrapalha o caminho até o campo adversário."
+  },
+  {
+   "id": "PLANO.colunaaberta.2",
+   "texto": "Coluna aberta é estrada de torre. Quem a ocupa primeiro ganha pressão."
+  },
+  {
+   "id": "PLANO.colunaaberta.3",
+   "texto": "Quando as colunas se abrem, a torre sai do canto e vira peça de ataque."
+  },
+  {
+   "id": "PLANO.semiaberta.1",
+   "texto": "Coluna semiaberta: a torre pressiona o peão adversário que ainda está ali."
+  },
+  {
+   "id": "PLANO.semiaberta.2",
+   "texto": "A torre numa coluna semiaberta aponta direto para um peão do adversário. Procure atacá-lo mais."
+  },
+  {
+   "id": "PLANO.posto.1",
+   "texto": "Cavalo em [[posto avançado]]: nenhum peão adversário consegue tirá-lo de lá."
+  },
+  {
+   "id": "PLANO.posto.2",
+   "texto": "Um posto avançado vale ouro. A peça fica forte e nenhum peão consegue expulsá-la."
+  },
+  {
+   "id": "PLANO.posto.3",
+   "texto": "Cavalo bem colocado vale mais que cavalo na borda. Esse fica difícil de incomodar."
+  },
+  {
+   "id": "PLANO.bispos.1",
+   "texto": "O par de bispos é uma vantagem: um de cada cor de casa, cobrindo o tabuleiro todo."
+  },
+  {
+   "id": "PLANO.bispos.2",
+   "texto": "Com os dois bispos, abrir a posição ajuda. As linhas livres favorecem quem os tem."
+  },
+  {
+   "id": "PLANO.bispos.3",
+   "texto": "Ficar com o par de bispos costuma valer um pouco mais que o par de cavalos."
+  },
+  {
+   "id": "PLANO.setima.1",
+   "texto": "Torre na sétima fileira ataca os peões que ficaram em casa e aperta o rei."
+  },
+  {
+   "id": "PLANO.setima.2",
+   "texto": "A sétima fileira é território ótimo para a torre. Ali ela incomoda tudo."
+  },
+  {
+   "id": "PLANO.setima.3",
+   "texto": "Torre na sétima: os peões do outro lado ficam presos à defesa e o rei tem pouco espaço."
+  },
+  {
+   "id": "PLANO.isolado.1",
+   "texto": "O peão ficou [[peão isolado]]: nenhum peão vizinho o protege, então só peça pode defendê-lo."
+  },
+  {
+   "id": "PLANO.isolado.2",
+   "texto": "Peão isolado é alvo. Quem o ataca prende as peças de quem defende."
+  },
+  {
+   "id": "PLANO.reiexposto.1",
+   "texto": "O escudo de peões do rei se abriu. Peças atacando por ali ficam bem mais fortes."
+  },
+  {
+   "id": "PLANO.reiexposto.2",
+   "texto": "Rei sem peões na frente é rei em risco. Quem ataca ganha tempo e linhas."
+  },
+  {
+   "id": "PLANO.reiexposto.3",
+   "texto": "Quando o escudo some, o rei fica exposto. Esse é o momento de trazer mais peças."
+  },
+  {
+   "id": "PLANO.casafraca.1",
+   "texto": "Uma casa fraca perto do rei: nenhum peão adversário a protege mais. Peça ali incomoda muito."
+  },
+  {
+   "id": "PLANO.casafraca.2",
+   "texto": "Casa fraca é uma casa que nenhum peão do outro lado alcança mais. Uma peça sua ali pesa."
+  },
+  {
+   "id": "PLANO.passado.1",
+   "texto": "Isso criou um [[peão passado]]: nenhum peão adversário o barra. No final ele vale ouro."
+  },
+  {
+   "id": "PLANO.passado.2",
+   "texto": "Peão passado é um trunfo. Proteja e empurre quando o caminho estiver livre."
+  },
+  {
+   "id": "PLANO.passado.3",
+   "texto": "Agora existe um peão que só peça consegue parar. Um plano claro para o final."
+  },
+  {
+   "id": "PLANO.avanca.1",
+   "texto": "O peão passado chegou perto da coroação. Quem defende precisa se preocupar com ele."
+  },
+  {
+   "id": "PLANO.avanca.2",
+   "texto": "Peão avançado cria ameaça por si só: a peça adversária fica presa a parar a coroação."
+  },
+  {
+   "id": "PLANO.avanca.3",
+   "texto": "Quanto mais perto de coroar, mais o peão passado pesa. Mantenha ele protegido."
+  },
+  {
+   "id": "PLANO.coroa.1",
+   "texto": "Peão coroado! A dama nova muda o jogo de vez."
+  },
+  {
+   "id": "PLANO.coroa.2",
+   "texto": "Promoção. Um peão que chega ao fim do tabuleiro vira peça, e essa foi a dama."
+  },
+  {
+   "id": "PLANO.coroa.3",
+   "texto": "Coroação feita. Toda a partida levava a este plano: peão passado empurrado até o fim."
+  },
+  {
+   "id": "PLANO.reiativo.1",
+   "texto": "No final o rei vira peça de ataque. Traga ele para o centro e perto dos peões."
+  },
+  {
+   "id": "PLANO.reiativo.2",
+   "texto": "Com poucas peças, o rei deixa de correr perigo e passa a ajudar. Esse lance o ativa."
+  },
+  {
+   "id": "PLANO.reiativo.3",
+   "texto": "Rei ativo vale uma peça nos finais. Bom lugar para ele."
+  },
+  {
+   "id": "PLANO.oposicao.1",
+   "texto": "A oposição: os reis ficam frente a frente e quem precisa mover cede espaço ao outro."
+  },
+  {
+   "id": "PLANO.oposicao.2",
+   "texto": "Tomar a oposição ajuda quem tem peão: o rei adversário não consegue passar."
+  },
+  {
+   "id": "PLANO.quadrado.1",
+   "texto": "A regra do quadrado diz se o rei alcança o peão. Imagine o quadrado até a última fileira."
+  },
+  {
+   "id": "PLANO.quadrado.2",
+   "texto": "Se o rei adversário não entra no quadrado do peão, o peão coroa sem ajuda."
+  },
+  {
+   "id": "PLANO.reifrente.1",
+   "texto": "Rei na frente do próprio peão abre caminho e atrapalha o rei adversário."
+  },
+  {
+   "id": "PLANO.reifrente.2",
+   "texto": "O rei na frente do peão decide muitos finais. Aqui ele está bem colocado."
+  },
+  {
+   "id": "PLANO.peaotorre.1",
+   "texto": "Peão de torre é traiçoeiro: se o rei de quem defende chega ao canto, o final costuma empatar."
+  },
+  {
+   "id": "PLANO.lucena.1",
+   "texto": "É a [[posição de Lucena]]: peão na sétima e rei na frente, a torre faz a ponte e protege dos xeques."
+  },
+  {
+   "id": "PLANO.philidor.1",
+   "texto": "É a defesa de Philidor: a torre fica na terceira fileira e o defensor busca o empate."
+  },
+  {
+   "id": "ROQUE.eu.1",
+   "texto": "Bom [[roque]]: o rei sai do centro e a torre entra no jogo. Dois ganhos de uma vez."
+  },
+  {
+   "id": "ROQUE.eu.2",
+   "texto": "Rei seguro e torre em jogo. Roque feito na hora certa."
+  },
+  {
+   "id": "ROQUE.eu.3",
+   "texto": "Esse roque protege seu rei e liga as torres. Ótimo para quem quer jogar sem susto."
+  },
+  {
+   "id": "ROQUE.ele.1",
+   "texto": "Eu fiz o roque: rei protegido e torre ativa. Agora meu jogo no centro fica mais fácil."
+  },
+  {
+   "id": "ROQUE.ele.2",
+   "texto": "Roque meu. Isso tira o meu rei da linha de fogo e mostra onde posso atacar."
+  },
+  {
+   "id": "TROCA.frente.1",
+   "texto": "Quem está na frente ganha com trocas: com menos peças, quem está atrás tem menos recursos."
+  },
+  {
+   "id": "TROCA.frente.2",
+   "texto": "Boa hora de trocar. A vantagem pesa mais quando o tabuleiro esvazia."
+  },
+  {
+   "id": "TROCA.frente.3",
+   "texto": "Troca de peças ajuda quem lidera. Simplifique e mantenha o controle."
+  },
+  {
+   "id": "TROCA.atras.1",
+   "texto": "Quem está atrás deve evitar muitas trocas. Mantenha as peças para criar problemas."
+  },
+  {
+   "id": "TROCA.atras.2",
+   "texto": "Cuidado com trocar demais quando a posição está pior. Procure complicar."
+  },
+  {
+   "id": "TROCA.atras.3",
+   "texto": "Troca nem sempre ajuda: quem está atrás precisa de peças para atacar de novo."
+  },
+  {
+   "id": "TROCA.igual.1",
+   "texto": "Troca equilibrada. O que importa agora é como ficou a estrutura dos peões."
+  },
+  {
+   "id": "TROCA.igual.2",
+   "texto": "Trocaram peças parecidas. Veja qual lado ficou com a posição mais ativa."
+  },
+  {
+   "id": "TROCA.igual.3",
+   "texto": "Depois de uma troca, confira o que mudou: quem ganhou espaço, quem ficou com a coluna aberta."
+  },
+  {
+   "id": "TROCA.damas.1",
+   "texto": "As damas saíram. Sem elas o rei fica menos exposto, e a técnica pesa mais."
+  },
+  {
+   "id": "TROCA.damas.2",
+   "texto": "Troca de damas muda o jogo: finais e estrutura passam a mandar."
+  },
+  {
+   "id": "TROCA.damas.3",
+   "texto": "Sem as damas, o plano é outro: ative o rei e procure peões fracos."
+  },
+  {
+   "id": "ABERTURA.livro.1",
+   "texto": "Essa linha é uma abertura conhecida. Mais que decorar, vale entender a ideia de cada lance."
+  },
+  {
+   "id": "ABERTURA.livro.2",
+   "texto": "Você está na teoria. Quando um lance tem nome, existe uma razão por trás."
+  },
+  {
+   "id": "ABERTURA.livro.3",
+   "texto": "Abertura com nome, com muito jogo atrás. Foque no centro, nas peças e no roque."
+  },
+  {
+   "id": "ABERTURA.saiu.1",
+   "texto": "A partir daqui saímos da teoria. Jogue pelas ideias: centro, peças e rei seguro."
+  },
+  {
+   "id": "ABERTURA.saiu.2",
+   "texto": "Fora do livro agora. Sem decorar, o que ajuda é desenvolver e proteger o rei."
+  },
+  {
+   "id": "ABERTURA.saiu.3",
+   "texto": "A teoria acabou. Faça perguntas simples: qual peça minha ainda não jogou?"
+  },
+  {
+   "id": "NOME.01",
+   "texto": "Essa é a Abertura Italiana: as brancas miram o ponto fraco do roque preto e preparam o centro."
+  },
+  {
+   "id": "NOME.02",
+   "texto": "Esse é o Ruy Lopez: pressão sobre o cavalo que defende o peão central, uma abertura clássica."
+  },
+  {
+   "id": "NOME.03",
+   "texto": "Essa é a Defesa Siciliana: as pretas trocam o peão lateral por um central e jogam pela coluna aberta."
+  },
+  {
+   "id": "NOME.04",
+   "texto": "Essa é a Defesa Francesa: as pretas fecham o centro e depois atacam a base da cadeia de peões."
+  },
+  {
+   "id": "NOME.05",
+   "texto": "Esse é o Gambito da Dama Recusado: as pretas seguram o centro com firmeza e desenvolvem sem pressa."
+  },
+  {
+   "id": "NOME.06",
+   "texto": "Essa é a Abertura Inglesa: as brancas controlam o centro de longe, com o peão da ala da dama."
+  },
+  {
+   "id": "NOME.07",
+   "texto": "Esse é o Gambito do Rei Aceito: as brancas oferecem um peão para abrir linhas contra o rei."
+  },
+  {
+   "id": "NOME.08",
+   "texto": "Essa é a Defesa Índia do Rei: as pretas deixam o centro para as brancas e atacam por trás depois."
+  },
+  {
+   "id": "NOME.09",
+   "texto": "Essa é a Caro-Kann: uma defesa sólida que prepara o centro sem prender o bispo."
+  },
+  {
+   "id": "NOME.10",
+   "texto": "Essa é a Nimzo-Índia: as pretas prendem o cavalo para controlar o centro sem ocupá-lo com peões."
+  },
+  {
+   "id": "NOME.11",
+   "texto": "Essa é a Semi-Eslava: as pretas montam uma estrutura firme no centro e preparam um contra-ataque."
+  },
+  {
+   "id": "NOME.12",
+   "texto": "Essa é a Defesa Holandesa: as pretas lutam pelo controle de uma casa central com o peão do flanco."
+  },
+  {
+   "id": "NOME.13",
+   "texto": "Essa é a Benoni: as pretas aceitam uma estrutura desigual em troca de jogo ativo nas colunas laterais."
+  },
+  {
+   "id": "NOME.14",
+   "texto": "Esse é o Gambito da Dama Aceito: as pretas aceitam o peão e devolvem o material para ganhar o centro."
+  },
+  {
+   "id": "NOME.15",
+   "texto": "Essa é a Grünfeld: as pretas deixam as brancas ocuparem o centro e depois o atacam com as peças."
+  },
+  {
+   "id": "NOME.16",
+   "texto": "Essa é a Índia da Dama: as pretas controlam o centro com o bispo na grande diagonal."
+  },
+  {
+   "id": "NOME.17",
+   "texto": "Essa é a Defesa Alekhine: as pretas provocam o avanço dos peões brancos para atacá-los depois."
+  },
+  {
+   "id": "NOME.18",
+   "texto": "Essa é a Abertura Escocesa: as brancas abrem o centro cedo para jogar com as peças ativas."
+  },
+  {
+   "id": "NOME.19",
+   "texto": "Esse é o Gambito do Rei Recusado: as pretas não aceitam o peão e jogam pelo centro."
+  },
+  {
+   "id": "NOME.20",
+   "texto": "Essa é a Defesa Eslava: as pretas sustentam o centro com peões e mantêm o bispo livre."
+  },
+  {
+   "id": "NOME.21",
+   "texto": "Essa é a Defesa Petrov: as pretas respondem com simetria e contra-atacam o peão central."
+  },
+  {
+   "id": "NOME.22",
+   "texto": "Esse é o Jogo dos Quatro Cavalos: desenvolvimento simples, sem pressa de abrir o centro."
+  },
+  {
+   "id": "NOME.23",
+   "texto": "Essa é a Abertura Zukertort: desenvolvimento flexível, sem comprometer a estrutura de peões cedo."
+  },
+  {
+   "id": "NOME.24",
+   "texto": "Essa é a Defesa Escandinava: as pretas desafiam o peão central logo no começo, com a dama em jogo cedo."
+  },
+  {
+   "id": "NOME.25",
+   "texto": "Essa é a Defesa Philidor: as pretas sustentam o centro com solidez e abrem mão de espaço."
+  },
+  {
+   "id": "NOME.26",
+   "texto": "Essa é a Abertura Réti: as brancas controlam o centro com peças, sem ocupá-lo com peões."
+  },
+  {
+   "id": "NOME.27",
+   "texto": "Essa é a Abertura de Viena: as brancas desenvolvem o cavalo e preparam o avanço do peão do bispo."
+  },
+  {
+   "id": "NOME.28",
+   "texto": "Essa é a Abertura do Bispo: desenvolvimento rápido, mirando o ponto fraco do roque."
+  },
+  {
+   "id": "NOME.29",
+   "texto": "Essa é a Defesa Pirc: as pretas deixam as brancas ocuparem o centro e depois o atacam."
+  },
+  {
+   "id": "NOME.30",
+   "texto": "Essa é a Abertura Catalã: o bispo fica na grande diagonal, pressionando o centro e a ala da dama."
+  },
+  {
+   "id": "NOME.31",
+   "texto": "Essa é a Abertura Bird: as brancas controlam uma casa central com o peão do flanco do rei."
+  },
+  {
+   "id": "NOME.32",
+   "texto": "Essa é a Defesa Tarrasch: as pretas aceitam um peão isolado em troca de atividade das peças."
+  },
+  {
+   "id": "NOME.33",
+   "texto": "Esse é o Ataque Trompowsky: as brancas atacam o cavalo cedo com o bispo, sem esperar a abertura."
+  },
+  {
+   "id": "NOME.34",
+   "texto": "Esse é o Ataque da Torre: um esquema sólido com o bispo fora da cadeia de peões."
+  },
+  {
+   "id": "NOME.35",
+   "texto": "Essa é a Abertura Ponziani: as brancas preparam o avanço do peão da dama com um peão de apoio."
+  },
+  {
+   "id": "NOME.36",
+   "texto": "Esse é o Jogo do Centro: as brancas abrem o centro cedo e trazem a dama para o jogo."
+  },
+  {
+   "id": "NOME.37",
+   "texto": "Esse é o Sistema Londres: um esquema sólido, com o bispo fora da cadeia de peões e jogo tranquilo."
+  },
+  {
+   "id": "NOME.38",
+   "texto": "Essa é a Abertura do Peão da Dama: as brancas ocupam o centro com um peão e desenvolvem com calma."
+  },
+  {
+   "id": "NOME.39",
+   "texto": "Essa é a Abertura do Rei Cavalo: as brancas desenvolvem o cavalo e atacam o peão central das pretas."
+  },
+  {
+   "id": "FASE.meio.1",
+   "texto": "A abertura passou. No meio-jogo, ache a sua peça pior e melhore-a."
+  },
+  {
+   "id": "FASE.meio.2",
+   "texto": "Meio-jogo: agora a pergunta é onde atacar. Olhe o rei, as colunas e os peões fracos."
+  },
+  {
+   "id": "FASE.meio.3",
+   "texto": "Entramos no meio-jogo. Táticas aparecem: procure xeques, capturas e ameaças."
+  },
+  {
+   "id": "FASE.final.1",
+   "texto": "Poucas peças no tabuleiro: é o final. O rei vira peça de ataque."
+  },
+  {
+   "id": "FASE.final.2",
+   "texto": "No final, cada peão conta. Procure o peão passado e ative o rei."
+  },
+  {
+   "id": "FASE.final.3",
+   "texto": "Fase de final. Menos peças, menos perigo de mate e mais técnica."
+  },
+  {
+   "id": "ESTADO.melhor.1",
+   "texto": "Você está melhor agora. Evite pressa: troque peças e mantenha o rei seguro."
+  },
+  {
+   "id": "ESTADO.melhor.2",
+   "texto": "Posição boa para você. Procure o caminho mais simples para converter."
+  },
+  {
+   "id": "ESTADO.melhor.3",
+   "texto": "Você ficou na frente. Calma: vantagem se transforma com paciência."
+  },
+  {
+   "id": "ESTADO.pior.1",
+   "texto": "A posição ficou difícil, mas ainda há jogo. Procure xeques e ameaças para complicar."
+  },
+  {
+   "id": "ESTADO.pior.2",
+   "texto": "Está mais complicado agora. Defenda com atenção e espere uma chance."
+  },
+  {
+   "id": "ESTADO.pior.3",
+   "texto": "O jogo apertou. Respire, proteja o que está solto e crie problemas para mim."
+  },
+  {
+   "id": "ESTADO.pior.4",
+   "texto": "Calma, ainda não acabou. Quem defende bem costuma ganhar chances."
+  },
+  {
+   "id": "ESTADO.virada_boa.1",
+   "texto": "A partida virou a seu favor. Continue com calma para não devolver."
+  },
+  {
+   "id": "ESTADO.virada_boa.2",
+   "texto": "Virou! A vantagem agora é sua; evite riscos."
+  },
+  {
+   "id": "ESTADO.virada_boa.3",
+   "texto": "Boa virada. Agora cuidado com as minhas ameaças."
+  },
+  {
+   "id": "ESTADO.virada_ruim.1",
+   "texto": "O jogo virou para o meu lado, mas você ainda pode lutar. Defenda com calma."
+  },
+  {
+   "id": "ESTADO.virada_ruim.2",
+   "texto": "A vantagem passou para mim. Respire e proteja as peças soltas."
+  },
+  {
+   "id": "ESTADO.virada_ruim.3",
+   "texto": "A posição mudou de dono. Ainda dá para lutar: procure xeques e ameaças."
+  },
+  {
+   "id": "ESTADO.gangorra.1",
+   "texto": "Partida de gangorra: os dois erram e acertam. Calcule dois lances antes de mover."
+  },
+  {
+   "id": "ESTADO.gangorra.2",
+   "texto": "O jogo está oscilando. Nesses momentos, quem confere as defesas a cada lance sai na frente."
+  },
+  {
+   "id": "ESTADO.converter.1",
+   "texto": "Vantagem grande. Troque peças, proteja o rei e empurre o peão passado."
+  },
+  {
+   "id": "ESTADO.converter.2",
+   "texto": "Hora de converter: simplifique e evite complicações. Cada troca ajuda."
+  },
+  {
+   "id": "ESTADO.converter.3",
+   "texto": "A vantagem é grande. Jogue lances seguros, um de cada vez."
+  },
+  {
+   "id": "DICA_FASE.abertura.1",
+   "texto": "Na abertura, três coisas: controlar o centro, tirar as peças menores e fazer o roque."
+  },
+  {
+   "id": "DICA_FASE.abertura.2",
+   "texto": "Peça em jogo vale mais que peça parada. Cavalos e bispos primeiro, dama depois."
+  },
+  {
+   "id": "DICA_FASE.abertura.3",
+   "texto": "Evite mexer a mesma peça duas vezes na abertura sem motivo. Cada lance deve trazer uma peça nova."
+  },
+  {
+   "id": "DICA_FASE.meio.1",
+   "texto": "No meio-jogo, escolha um plano: onde estão as fraquezas do outro lado? Aponte as peças para lá."
+  },
+  {
+   "id": "DICA_FASE.meio.2",
+   "texto": "Antes de mover, faça três perguntas: o que eu ameaço, o que está solto, qual peça está pior."
+  },
+  {
+   "id": "DICA_FASE.meio.3",
+   "texto": "Peça ativa vale mais que peça parada. Qual das suas está pior colocada?"
+  },
+  {
+   "id": "DICA_FASE.meio.4",
+   "texto": "Procure colunas abertas e casas fracas. É assim que o meio-jogo se ganha."
+  },
+  {
+   "id": "DICA_FASE.final.1",
+   "texto": "No final, empurre o peão passado com o rei por perto."
+  },
+  {
+   "id": "DICA_FASE.final.2",
+   "texto": "Traga o rei para o jogo: no final ele é uma peça forte."
+  },
+  {
+   "id": "DICA_FASE.final.3",
+   "texto": "Final: conte os lances até a coroação, os seus e os meus. Quem chega primeiro decide."
+  },
+  {
+   "id": "FIM.vitoria_mate.1",
+   "texto": "Xeque-mate, vitória sua. Quando quiser, a gente revê os lances decisivos."
+  },
+  {
+   "id": "FIM.vitoria_mate.2",
+   "texto": "Mate dado e partida ganha. Parabéns, foi bem jogado."
+  },
+  {
+   "id": "FIM.vitoria_mate.3",
+   "texto": "Vitória! A revisão mostra onde você acertou e como repetir."
+  },
+  {
+   "id": "FIM.vitoria_mate.4",
+   "texto": "Boa partida: você chegou ao mate com um plano. Vale rever o caminho."
+  },
+  {
+   "id": "FIM.vitoria.1",
+   "texto": "Vitória sua. Depois dê uma olhada na revisão: ela mostra o que funcionou."
+  },
+  {
+   "id": "FIM.vitoria.2",
+   "texto": "Partida ganha. Quando quiser, revejo os lances decisivos com você."
+  },
+  {
+   "id": "FIM.vitoria.3",
+   "texto": "Você venceu com bom plano e boa calma. Foi uma bela partida."
+  },
+  {
+   "id": "FIM.derrota_mate.1",
+   "texto": "Essa foi minha, mas teve lance bom seu. Vamos rever onde a partida virou?"
+  },
+  {
+   "id": "FIM.derrota_mate.2",
+   "texto": "Xeque-mate meu. Perder ensina: a revisão mostra o ponto em que dá para melhorar."
+  },
+  {
+   "id": "FIM.derrota_mate.3",
+   "texto": "Não foi hoje. Vamos ver juntos o lance que decidiu?"
+  },
+  {
+   "id": "FIM.derrota_mate.4",
+   "texto": "Partida difícil. Quer rever os lances-chave e achar o que ajuda na próxima?"
+  },
+  {
+   "id": "FIM.derrota.1",
+   "texto": "Essa ficou comigo. Dá para aprender bastante: vamos rever os lances-chave?"
+  },
+  {
+   "id": "FIM.derrota.2",
+   "texto": "Perdemos essa. Respire e vamos à revisão: sempre sai uma lição."
+  },
+  {
+   "id": "FIM.derrota.3",
+   "texto": "Dessa vez não deu. Reveja o lance que mudou o jogo e tente de novo."
+  },
+  {
+   "id": "FIM.empate.1",
+   "texto": "Empate. Nenhum dos dois deu vantagem fácil, e isso já diz muito do seu jogo."
+  },
+  {
+   "id": "FIM.empate.2",
+   "texto": "Partida empatada, com boa defesa. Na revisão vemos se dava para ir além."
+  },
+  {
+   "id": "FIM.empate.3",
+   "texto": "Pontos divididos. Quando quiser, a revisão mostra onde estava a chance."
+  },
+  {
+   "id": "FIM.afogamento.1",
+   "texto": "Afogado: sem xeque e sem lance legal, a partida empata. Cuide disso quando estiver na frente."
+  },
+  {
+   "id": "REV.resultado.vit.1",
+   "texto": "Você venceu. Vamos ver os lances que decidiram, começando pelo seu melhor."
+  },
+  {
+   "id": "REV.resultado.vit.2",
+   "texto": "Vitória sua. Antes de comemorar, veja o que funcionou, para repetir na próxima."
+  },
+  {
+   "id": "REV.resultado.der.1",
+   "texto": "Essa foi minha, mas dá para aprender muito. Vamos pelos lances que mudaram o jogo."
+  },
+  {
+   "id": "REV.resultado.der.2",
+   "texto": "Perder faz parte. A revisão mostra onde a posição virou e como evitar."
+  },
+  {
+   "id": "REV.resultado.emp.1",
+   "texto": "Empate. Vamos ver os momentos em que dava para ir além."
+  },
+  {
+   "id": "REV.resultado.emp.2",
+   "texto": "Partida equilibrada. Os lances-chave mostram onde estava o desequilíbrio."
+  },
+  {
+   "id": "REV.cena.ganho.1",
+   "texto": "Aqui você foi bem: esse lance subiu muito a sua chance."
+  },
+  {
+   "id": "REV.cena.ganho.2",
+   "texto": "Esse foi o seu melhor momento. Veja o que o lance fez pela posição."
+  },
+  {
+   "id": "REV.cena.ganho.3",
+   "texto": "Boa jogada. Olhe com calma o que ela criou na posição."
+  },
+  {
+   "id": "REV.cena.perdido.1",
+   "texto": "Aqui havia uma jogada melhor, e ela pedia olhar o que estava na mesa."
+  },
+  {
+   "id": "REV.cena.perdido.2",
+   "texto": "Esse é um lance-chave: existia uma oportunidade que passou."
+  },
+  {
+   "id": "REV.cena.perdido.3",
+   "texto": "A posição oferecia mais. Vamos ver o que era."
+  },
+  {
+   "id": "REV.cena.custou.1",
+   "texto": "Esse lance custou caro. A seta verde mostra o que era melhor."
+  },
+  {
+   "id": "REV.cena.custou.2",
+   "texto": "Foi aqui que a partida mudou contra você. Veja o lance que seguraria a posição."
+  },
+  {
+   "id": "REV.cena.custou.3",
+   "texto": "Um lance pesado. O melhor era outro, e a revisão mostra por quê."
+  },
+  {
+   "id": "REV.cena.deslize.1",
+   "texto": "Aqui eu escorreguei, e você ganhou terreno."
+  },
+  {
+   "id": "REV.cena.deslize.2",
+   "texto": "Eu errei nesse lance. Veja o que deixei para você."
+  },
+  {
+   "id": "REV.cena.deslize.3",
+   "texto": "Um lance fraco meu abriu a porta. Vamos ver como aproveitar."
+  },
+  {
+   "id": "REV.cena.forte.1",
+   "texto": "Aqui eu joguei bem. Vale entender a ideia para reconhecer da próxima vez."
+  },
+  {
+   "id": "REV.cena.forte.2",
+   "texto": "Um bom lance meu. Veja o que passei a ameaçar."
+  },
+  {
+   "id": "REV.cena.forte.3",
+   "texto": "Esse foi um lance forte meu. A ideia aparece em muitas partidas."
+  },
+  {
+   "id": "REV.cena.pior.1",
+   "texto": "A posição piorou aqui. Vamos ver o que o lance melhor fazia."
+  },
+  {
+   "id": "REV.cena.pior.2",
+   "texto": "Esse lance deixou a posição mais difícil. Compare com a alternativa."
+  },
+  {
+   "id": "REV.porque.captura.1",
+   "texto": "O melhor lance levava uma peça de graça. Peça sem defesa é material parado na mesa."
+  },
+  {
+   "id": "REV.porque.captura.2",
+   "texto": "O lance melhor capturava material sem risco. Procure sempre o que está sem defesa."
+  },
+  {
+   "id": "REV.porque.mate.1",
+   "texto": "O melhor lance dava xeque-mate ou preparava o mate. Os xeques são o primeiro lugar para olhar."
+  },
+  {
+   "id": "REV.porque.mate.2",
+   "texto": "Havia um caminho para o mate. Em posições abertas, conte todos os xeques."
+  },
+  {
+   "id": "REV.porque.garfo.1",
+   "texto": "O melhor lance atacava duas peças de uma vez, um [[garfo]]. Ele salvava uma só."
+  },
+  {
+   "id": "REV.porque.garfo.2",
+   "texto": "A ideia era um garfo: uma peça mirando duas. Procure essas duplas na mesma linha."
+  },
+  {
+   "id": "REV.porque.cravada.1",
+   "texto": "O melhor lance prendia uma peça com uma [[cravada]]. Peça presa vira alvo."
+  },
+  {
+   "id": "REV.porque.cravada.2",
+   "texto": "A ideia era uma cravada: a peça da frente não podia sair sem custo."
+  },
+  {
+   "id": "REV.porque.espeto.1",
+   "texto": "O melhor lance fazia um [[espeto]]: a peça valiosa sai e a de trás cai."
+  },
+  {
+   "id": "REV.porque.espeto.2",
+   "texto": "A ideia era um espeto, o contrário da cravada. A peça forte é forçada a sair."
+  },
+  {
+   "id": "REV.porque.descoberto.1",
+   "texto": "O melhor lance era um [[ataque descoberto]]: mexer uma peça e liberar outra."
+  },
+  {
+   "id": "REV.porque.descoberto.2",
+   "texto": "A ideia era abrir a linha de uma peça de trás. Duas ameaças num lance só."
+  },
+  {
+   "id": "REV.porque.solta.1",
+   "texto": "O lance jogado deixava uma peça sem defesa. O melhor mantinha tudo protegido."
+  },
+  {
+   "id": "REV.porque.solta.2",
+   "texto": "A peça ficou solta, e é o primeiro tipo de erro a eliminar. O melhor lance a protegia."
+  },
+  {
+   "id": "REV.porque.ameaca.1",
+   "texto": "O melhor lance criava uma ameaça e forçava a resposta. Iniciativa vale ouro."
+  },
+  {
+   "id": "REV.porque.ameaca.2",
+   "texto": "A ideia era ameaçar algo: quem ameaça decide o ritmo."
+  },
+  {
+   "id": "REV.porque.defende.1",
+   "texto": "O melhor lance defendia o que estava em perigo. Primeiro proteger, depois atacar."
+  },
+  {
+   "id": "REV.porque.defende.2",
+   "texto": "A peça atacada precisava de ajuda. O melhor lance a protegia."
+  },
+  {
+   "id": "REV.porque.desenvolve.1",
+   "texto": "O melhor lance colocava uma peça nova no jogo. Peça parada não ajuda."
+  },
+  {
+   "id": "REV.porque.desenvolve.2",
+   "texto": "A ideia era desenvolver: quanto antes as peças entram, melhor."
+  },
+  {
+   "id": "REV.porque.centro.1",
+   "texto": "O melhor lance disputava o centro. Dali as peças alcançam os dois lados."
+  },
+  {
+   "id": "REV.porque.centro.2",
+   "texto": "A ideia era o controle do centro. Quem manda no meio joga com mais folga."
+  },
+  {
+   "id": "REV.porque.rei.1",
+   "texto": "O melhor lance cuidava do rei: segurança antes de aventura."
+  },
+  {
+   "id": "REV.porque.rei.2",
+   "texto": "O rei precisava de proteção. O melhor lance dava isso."
+  },
+  {
+   "id": "REV.porque.coluna.1",
+   "texto": "O melhor lance punha a torre numa coluna aberta, onde ela é mais forte."
+  },
+  {
+   "id": "REV.porque.coluna.2",
+   "texto": "A ideia era usar a coluna aberta. Torre ativa vale mais que torre no canto."
+  },
+  {
+   "id": "REV.porque.passado.1",
+   "texto": "O melhor lance empurrava o peão passado. Peão livre é trunfo no final."
+  },
+  {
+   "id": "REV.porque.passado.2",
+   "texto": "A ideia era avançar o peão passado, apoiado pelo rei."
+  },
+  {
+   "id": "REV.porque.troca.1",
+   "texto": "O melhor lance trocava peças. Quem está na frente ganha quando o tabuleiro esvazia."
+  },
+  {
+   "id": "REV.porque.troca.2",
+   "texto": "A ideia era simplificar com uma troca. Menos peças, menos risco."
+  },
+  {
+   "id": "REV.porque.atividade.1",
+   "texto": "O melhor lance deixava uma peça mais ativa. Em posição parecida, ganha quem tem peças mais ativas."
+  },
+  {
+   "id": "REV.porque.atividade.2",
+   "texto": "O lance melhor melhorava a peça mais parada. Esse costuma ser o plano certo."
+  },
+  {
+   "id": "REV.porque.unica.1",
+   "texto": "Era o único lance que segurava a posição. Em momentos assim, só uma defesa funciona."
+  },
+  {
+   "id": "REV.porque.unica.2",
+   "texto": "Aqui havia só uma boa defesa. Achar lances únicos é treino de cálculo."
+  },
+  {
+   "id": "REV.porque.mate1.1",
+   "texto": "Tinha mate em um. Cheque sempre os xeques antes de qualquer plano."
+  },
+  {
+   "id": "REV.porque.mate2.1",
+   "texto": "Tinha mate em dois. Primeiro o xeque, depois a rede que fecha as saídas."
+  },
+  {
+   "id": "REV.porque.mate3.1",
+   "texto": "Existia um mate em três. Calcule os xeques até o fim."
+  },
+  {
+   "id": "REV.porque.geral.1",
+   "texto": "O melhor lance fazia mais pelas peças e pela segurança do rei. A diferença era pequena, mas contou."
+  },
+  {
+   "id": "REV.porque.geral.2",
+   "texto": "Os dois lances parecem parecidos, mas o melhor deixava a posição mais firme."
+  },
+  {
+   "id": "REV.plano.1",
+   "texto": "O plano da posição era melhorar a peça mais parada e manter o rei seguro."
+  },
+  {
+   "id": "REV.plano.2",
+   "texto": "O plano pedido era atacar o ponto fraco do outro lado com as peças em jogo."
+  },
+  {
+   "id": "REV.plano.3",
+   "texto": "O plano era simples: proteger o que estava solto e só depois atacar."
+  },
+  {
+   "id": "REV.plano.4",
+   "texto": "Aqui o plano era trocar as minhas peças que mais incomodavam."
+  },
+  {
+   "id": "REV.plano.5",
+   "texto": "O plano era usar a coluna que se abriu para a torre."
+  },
+  {
+   "id": "REV.plano.6",
+   "texto": "O plano era empurrar o peão passado com apoio do rei."
+  },
+  {
+   "id": "REV.licao.1",
+   "texto": "Para levar daqui: antes de mover, confira quem defende o quê."
+  },
+  {
+   "id": "REV.licao.2",
+   "texto": "Para levar daqui: procure primeiro xeques, depois capturas, depois ameaças."
+  },
+  {
+   "id": "REV.licao.3",
+   "texto": "Para levar daqui: uma peça parada é uma peça a melhorar."
+  },
+  {
+   "id": "REV.licao.4",
+   "texto": "Para levar daqui: olhe a minha resposta antes de mover, não só o seu plano."
+  },
+  {
+   "id": "REV.licao.5",
+   "texto": "Para levar daqui: no final, o rei é peça de ataque."
+  },
+  {
+   "id": "REV.licao.6",
+   "texto": "Para levar daqui: quando estiver na frente, simplifique."
+  },
+  {
+   "id": "REV.licao.7",
+   "texto": "Para levar daqui: quando estiver atrás, procure ameaças e não troque à toa."
+  },
+  {
+   "id": "REV.licao.8",
+   "texto": "Para levar daqui: todo lance tem uma razão. Diga a sua antes de jogar."
+  },
+  {
+   "id": "REV.licao.9",
+   "texto": "Para levar daqui: o centro é o coração do tabuleiro."
+  },
+  {
+   "id": "REV.licao.10",
+   "texto": "Para levar daqui: segurança do rei primeiro, aventura depois."
+  },
+  {
+   "id": "REV.licao.11",
+   "texto": "Para levar daqui: cada tática tem desenho. Reconheça o garfo, a cravada, o espeto."
+  },
+  {
+   "id": "REV.licao.12",
+   "texto": "Para levar daqui: calma e conta dos lances do outro lado valem mais que pressa."
+  },
+  {
+   "id": "REV.foco.pecasolta.1",
+   "texto": "Para a próxima, o foco é peça solta: antes de mover, confira as defesas."
+  },
+  {
+   "id": "REV.foco.garfo.1",
+   "texto": "Para a próxima, o foco é garfo: procure peças minhas na mesma mira."
+  },
+  {
+   "id": "REV.foco.abertura.1",
+   "texto": "Para a próxima, o foco é a abertura: centro, peças e roque."
+  },
+  {
+   "id": "REV.foco.final.1",
+   "texto": "Para a próxima, o foco é o final: rei ativo e peão passado."
+  },
+  {
+   "id": "REV.foco.calculo.1",
+   "texto": "Para a próxima, o foco é calcular: xeques, capturas e ameaças, nessa ordem."
+  },
+  {
+   "id": "REV.foco.geral.1",
+   "texto": "Para a próxima, o foco é jogar com calma e conferir a defesa a cada lance."
+  }
+ ]
 }

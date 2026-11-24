@@ -49,6 +49,7 @@ import app.chesstier.ui.lessons.LessonPuzzleScreen
 import app.chesstier.ui.lessons.firststeps.FirstStepsScreen
 import app.chesstier.resources.Res
 import app.chesstier.resources.lesson_first_steps_passed
+import app.chesstier.resources.mistake_theme_opening
 import org.jetbrains.compose.resources.stringResource
 import app.chesstier.ui.home.HomeHubScreen
 import app.chesstier.ui.lessons.LessonsContent
@@ -150,6 +151,7 @@ fun ChessTierApp(
             enterStop(stop, tutor)
         }
     }
+    val openingThemeLabel = stringResource(Res.string.mistake_theme_opening)
     PlatformBackHandler(enabled = stack.canGoBack || freeMatchShown || celebrating != null, onBack = goBack)
     // Free play: a saved unfinished game opens the tab on it; leaving the tab pauses, coming back resumes (#494).
     val freeTabShown = stack.tab == Destination.FreePlay
@@ -270,7 +272,7 @@ fun ChessTierApp(
                                     goBack()
                                 },
                             )
-                            Destination.LessonReview -> app.chesstier.ui.lessons.LessonReviewScreen(facade, onBack = goBack)
+                            Destination.LessonReview -> app.chesstier.ui.lessons.MistakeReviewScreen(facade, onBack = goBack, onPlay = { stack = stack.selectTab(Destination.FreePlay) })
                             Destination.Academy -> {
                                 val rating by facade.profile.collectAsState()
                                 app.chesstier.academy.openings.rememberOpeningsCatalogLoaded(facade.openingsArea)
@@ -335,7 +337,8 @@ fun ChessTierApp(
                                 onPlayHere = { openingStudy = destination.id; stack = stack.push(Destination.FreeSetup) },
                             )
                             is Destination.OpeningTrain -> app.chesstier.academy.openings.TrainRoute(destination.id, facade.openingReviews, openingsResume, onBack = goBack,
-                                onFinished = { facade.awardAcademyTraining() })
+                                onFinished = { facade.awardAcademyTraining() },
+                                onMistake = { fen, uci, name -> facade.reportMistake(app.chesstier.mistakes.MistakeOrigin.OPENING, fen, uci, name, openingThemeLabel) })
                             Destination.FreeSetup -> FreeSetupRoute(
                                 boardPreference = facade.boardPreference,
                                 playerElo = EloRules.clamp(facade.profile.value.estimatedRating, journey),
