@@ -17,12 +17,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.random.Random
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -58,33 +63,75 @@ private const val REVEAL_STEP_MS = 700L
 @Composable
 fun clockText(seconds: Int): String = stringResource(Res.string.academy_tactics_clock, seconds / 60, seconds % 60)
 
+/**
+ * What a tactics screen keeps outside the composition (#619): the loaded pool, its progress, the run and the UI state.
+ * An Activity recreation (font scale, theme, language, a rotation the manifest does not absorb) drops the composition, not this.
+ * One entry only, keyed by the token the screen saves: opening another session replaces it, so a new entry never resumes an old run.
+ */
+class TacticsPlaySessions(private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)) {
+    class Entry internal constructor(val token: String) {
+        var pool by mutableStateOf<List<LessonPosition>?>(null)
+            internal set
+        var progress by mutableStateOf(0 to 0)
+            internal set
+        internal val held = PlayHeld()
+        internal var job: Job? = null
+    }
+
+    private var current: Entry? = null
+
+    /** The entry of [token], created (and its load started in this scope, not in the composition) when it is the first time. */
+    fun enter(token: String, load: suspend (LoadProgress) -> List<LessonPosition>): Entry {
+        current?.takeIf { it.token == token }?.let { return it }
+        current?.job?.cancel()
+        val entry = Entry(token)
+        current = entry
+        entry.job = scope.launch { entry.pool = load { done, total -> entry.progress = done to total } }
+        return entry
+    }
+
+    companion object { val shared = TacticsPlaySessions() }
+}
+
 /** Plays a tactics session: [mode] is `theme:<key>`, `daily` or `cycle`. The facade store keeps rating, solved and cycles. */
 @Composable
-fun TacticsPlayScreen(facade: TrainingFacade, mode: String, onBack: () -> Unit) {
-    var progress by remember(mode) { mutableStateOf(0 to 0) }
-    val pool by produceState<List<LessonPosition>?>(null, mode) {
-        val onProgress: LoadProgress = { done, total -> progress = done to total }
-        value = when {
-            mode == "daily" -> listOfNotNull(TacticsPool.shared.daily(currentTimeMillis() / MS_PER_DAY, onProgress))
-            mode == "cycle" -> TacticsPool.shared.cycle(onProgress)
-            else -> TacticsPool.shared.load(mode.takeIf { it.startsWith("theme:") }?.removePrefix("theme:"), onProgress)
+fun TacticsPlayScreen(
+    facade: TrainingFacade,
+    mode: String,
+    onBack: () -> Unit,
+    pools: TacticsPool = TacticsPool.shared,
+    sessions: TacticsPlaySessions = TacticsPlaySessions.shared,
+) {
+    // Saved with the instance state: a recreation finds the same entry, a new visit gets a new one (the seed of the session).
+    val token = rememberSaveable(mode) { "$mode#${Random.nextLong()}" }
+    val entry = sessions.enter(token) { onProgress ->
+        when {
+            mode == "daily" -> listOfNotNull(pools.daily(currentTimeMillis() / MS_PER_DAY, onProgress))
+            mode == "cycle" -> pools.cycle(onProgress)
+            else -> pools.load(mode.takeIf { it.startsWith("theme:") }?.removePrefix("theme:"), onProgress)
         }
     }
-    val loaded = pool
+    val loaded = entry.pool
     if (loaded == null) BoardColumn(Modifier.padding(16.dp)) {
-        val (done, total) = progress
+        val (done, total) = entry.progress
         Text(
             if (total > 0) stringResource(Res.string.academy_tactics_play_loading_progress, done, total) else stringResource(Res.string.academy_tactics_play_loading),
             color = ChessTier.colors.support,
         )
     }
-    else TacticsPlayContent(facade, mode, loaded, onBack)
+    else TacticsPlayContent(facade, mode, loaded, onBack, entry.held)
 }
 
 /** Screen state that is not the run: it must outlive [BoardColumn] switching between its portrait and landscape trees. */
-private class PlayUi {
+internal class PlayUi {
     var tick by mutableStateOf(0)
     var revealedMoves by mutableStateOf(0)
+}
+
+/** The run and its UI state, kept by [TacticsPlaySessions] across recreations; empty until the first composition builds the run. */
+internal class PlayHeld {
+    var run: TacticsRun? = null
+    val ui = PlayUi()
 }
 
 /**
@@ -92,7 +139,7 @@ private class PlayUi {
  * The run and the UI state are held here, above [BoardColumn]: rotating swaps the column's two trees, which drops what is remembered below it (#619).
  */
 @Composable
-internal fun TacticsPlayContent(facade: TrainingFacade, mode: String, pool: List<LessonPosition>, onBack: () -> Unit) {
+internal fun TacticsPlayContent(facade: TrainingFacade, mode: String, pool: List<LessonPosition>, onBack: () -> Unit, held: PlayHeld = remember { PlayHeld() }) {
     val isTheme = mode.startsWith("theme:")
     val themeNames = TacticsCatalog.themes.associate { it.key to tacticsThemeText(it.key, "name") }
     val tacticsLabel = stringResource(Res.string.mistake_theme_tactics)
@@ -100,12 +147,13 @@ internal fun TacticsPlayContent(facade: TrainingFacade, mode: String, pool: List
     val onMiss: (String, String, Set<String>) -> Unit = { fen, best, themes ->
         facade.reportMistake(MistakeOrigin.TACTICS, fen, best, sourceLabel, themes.firstNotNullOfOrNull { themeNames[it] } ?: tacticsLabel)
     }
-    // Saved as the run's snapshot (#619): a font-scale, theme or language change recreates the Activity and replays it, same positions, rating and clock.
-    val run = rememberSaveable(mode, saver = tacticsRunSaver(pool, onMiss)) {
+    // The retained run wins; the saved snapshot only rebuilds it when the process died (#619). The snapshot lists the picked ids, so the set is never drawn again.
+    rememberSaveable(mode, saver = heldSaver(held, pool, onMiss)) { held }
+    val run = held.run ?: run {
         val state = facade.tacticsStore.load()
         TacticsRun(pickPositions(mode, pool, state), state.rating, currentTimeMillis(), state.woodpecker.nextCycle, onMiss)
-    }
-    val ui = remember(run) { PlayUi() }
+    }.also { held.run = it }
+    val ui = held.ui
     BoardColumn(Modifier.padding(16.dp)) { Session(facade, mode, run, ui, onBack) }
 }
 
@@ -117,9 +165,12 @@ private fun pickPositions(mode: String, pool: List<LessonPosition>, state: Tacti
     else -> emptyList()
 }
 
-/** Saves the run as its [TacticsRun.snapshot], so a rotation or font change replays it instead of starting over (#619). */
-private fun tacticsRunSaver(pool: List<LessonPosition>, onMiss: (String, String, Set<String>) -> Unit): Saver<TacticsRun, String> =
-    Saver(save = { it.snapshot }, restore = { TacticsRun.restore(it, pool, onMiss) })
+/** Saves the held run as its [TacticsRun.snapshot]; restoring fills the held run only when nothing was retained. */
+private fun heldSaver(held: PlayHeld, pool: List<LessonPosition>, onMiss: (String, String, Set<String>) -> Unit): Saver<PlayHeld, String> =
+    Saver(
+        save = { it.run?.snapshot },
+        restore = { snapshot -> held.also { if (it.run == null) it.run = TacticsRun.restore(snapshot, pool, onMiss) } },
+    )
 
 @Composable
 private fun BoardColumnScope.Session(facade: TrainingFacade, mode: String, run: TacticsRun, ui: PlayUi, onBack: () -> Unit) {

@@ -26,7 +26,12 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import app.chesstier.TrainingFacade
 import app.chesstier.board.MockChessnutBoard
+import app.chesstier.puzzle.LessonPack
 import app.chesstier.puzzle.LessonPosition
+import app.chesstier.resources.academy_tactics_play_loading
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import app.chesstier.resources.Res
 import app.chesstier.resources.academy_tactics_play_give_up
 import app.chesstier.resources.academy_tactics_play_hint
@@ -71,6 +76,9 @@ class TacticsPlayTest {
         var landscape by mutableStateOf(false)
         val boards = mutableListOf<Rect>()
 
+        /** Set to host the whole screen (with its load) instead of the already loaded content. */
+        var screen: Pair<TacticsPool, TacticsPlaySessions>? = null
+
         @Composable fun Host(facade: TrainingFacade, pool: List<LessonPosition>) {
             if (!alive) return
             val d = LocalDensity.current
@@ -81,7 +89,9 @@ class TacticsPlayTest {
             ) {
                 ChessTierTheme(night = false) {
                     Box(Modifier.size(if (landscape) 640.dp else 360.dp, if (landscape) 360.dp else 640.dp)) {
-                        TacticsPlayContent(facade, "cycle", pool, onBack = {})
+                        val s = screen
+                        if (s == null) TacticsPlayContent(facade, "cycle", pool, onBack = {})
+                        else TacticsPlayScreen(facade, "theme:backRankMate", onBack = {}, pools = s.first, sessions = s.second)
                     }
                 }
             }
@@ -195,5 +205,54 @@ class TacticsPlayTest {
             }
             assertEquals(true, r.boards.last().let { it.width <= 360f && it.height <= 360f }, "landscape board is a square no taller than the screen")
         }
+    }
+
+    // ---- the whole screen, with its load (#619, QA of c50fa100): a recreation must not load again nor draw another set ----
+
+    /** A bank that gives another set of ids every time it is read, as a reload after the process lost its cache would. */
+    private class DrawingBank {
+        var reads = 0
+        fun pool() = TacticsPool(Dispatchers.Unconfined, readFloor = { floor, _ ->
+            if (floor != 1) null else LessonPack(1, 0..4000, listOf(
+                LessonPosition("a${++reads}", "6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1", listOf("a1a8"), 1500, setOf("backRankMate")),
+                LessonPosition("b$reads", "6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1", listOf("a1a8"), 1600, setOf("backRankMate")),
+            ))
+        })
+    }
+
+    private fun runScreen(body: SkikoComposeUiTest.(Recreation, DrawingBank, TacticsPlaySessions) -> Unit) {
+        val facade = TrainingFacade(board = MockChessnutBoard(), random = Random(1)).also { runBlocking { it.initialize() } }
+        val bank = DrawingBank()
+        val sessions = TacticsPlaySessions(CoroutineScope(SupervisorJob() + Dispatchers.Unconfined))
+        runSkikoComposeUiTest(size = Size(800f, 800f)) {
+            mainClock.autoAdvance = false
+            val r = Recreation().also { it.screen = bank.pool() to sessions }
+            setContent { r.Host(facade, pool) }
+            settle()
+            body(r, bank, sessions)
+        }
+    }
+
+    @Test fun recreatingTheScreenKeepsTheStepAndTheSetWithoutLoadingAgain() = runScreen { r, bank, sessions ->
+        solveByShowing()
+        assertTrue(has(progress2), "puzzle 2 after the first")
+        r.screen = bank.pool() to sessions // the bank is read afresh if anything asks for it
+        recreate(r)
+        assertFalse(has(str(Res.string.academy_tactics_play_loading)), "it went back to loading")
+        assertTrue(has(progress2), "the recreation went back to puzzle 1 or drew another set")
+        assertEquals(1, bank.reads, "the bank was read again after the recreation")
+    }
+
+    @Test fun recreatingTheScreenWithTheSolutionOpenKeepsItAndAFontChangeToo() = runScreen { r, bank, sessions ->
+        tap(str(Res.string.academy_tactics_play_give_up))
+        settle(3_000)
+        r.screen = bank.pool() to sessions
+        recreate(r)
+        r.fontScale = 1.3f
+        recreate(r)
+        settle(3_000)
+        assertTrue(has(progress1))
+        assertTrue(has(str(Res.string.academy_tactics_play_solution_done)), "the open solution was lost")
+        assertEquals(1, bank.reads)
     }
 }
