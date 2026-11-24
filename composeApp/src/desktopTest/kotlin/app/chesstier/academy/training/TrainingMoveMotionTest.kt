@@ -35,51 +35,7 @@ import kotlin.test.assertTrue
  * The board reports each slide it starts through [LocalSlideProbe]; the clock is the test's, no real waiting.
  */
 @OptIn(ExperimentalTestApi::class)
-class TrainingMoveMotionTest {
-    private data class Glide(val piece: Char, val from: String, val to: String)
-
-    private val pack = TrainingPackReader.parse(File("src/commonMain/composeResources/files/training/openings/italiana.json").readText())!!
-    private val ctx = TrainingContext("Italiana", "", true, null, null, null, null)
-
-    private class Rig(val flow: TrainingFlow, val session: TrainingSession, val glides: MutableList<Glide>, val ticks: () -> Unit)
-
-    private fun runRig(body: androidx.compose.ui.test.ComposeUiTest.(Rig) -> Unit) = runComposeUiTest {
-        mainClock.autoAdvance = false
-        val session = checkNotNull(TrainingSession.of(pack))
-        val flow = TrainingFlow(pack, session).also { it.start() }
-        val glides = mutableListOf<Glide>()
-        var tick by mutableStateOf(0)
-        setContent {
-            // Same wiring as TrainingContent: the flow is plain mutable state and the tick makes the screen read it again.
-            val view = remember(tick) { flow.view() }
-            fun act(block: () -> Unit) { block(); tick++ }
-            val actions = TrainingActions({}, {}, { act(flow::tryAgain) }, { act(flow::askForHelp) }, { act(flow::showHint) }, { act(flow::askForHelp) }, {}, {}, { act(flow::settled) })
-            CompositionLocalProvider(LocalSlideProbe provides { from, to, piece -> glides += Glide(piece, from, to) }) {
-                ChessTierTheme(night = false) {
-                    androidx.compose.foundation.layout.Box(Modifier.width(360.dp)) { TrainingScreen(view, ctx, trainingInteraction(flow) { act(it) }.takeIf { flow.acceptsMoves }, actions) } // a phone-wide board, so every square is inside the test window
-                }
-            }
-        }
-        body(Rig(flow, session, glides) { tick++ })
-    }
-
-    private fun androidx.compose.ui.test.ComposeUiTest.settle(flow: TrainingFlow) {
-        var guard = 0
-        while (flow.settling != null && guard++ < 200) mainClock.advanceTimeBy(100)
-        mainClock.advanceTimeBy(50)
-    }
-
-    private fun androidx.compose.ui.test.ComposeUiTest.tapMove(rig: Rig, from: String, to: String) {
-        rig.glides.clear()
-        trainingInteraction(rig.flow) { it(); rig.ticks() }.onMove(from, to)
-        mainClock.advanceTimeBy(50)
-        waitForIdle()
-    }
-
-    private fun Rig.lineMove() = checkNotNull(session.lineMove).let { it.from to it.to }
-
-    private fun TrainingFlow.mistakeOrNull() = when (val v = view()) { is TrainingView.Run -> v.mistake; is TrainingView.Hardest -> v.mistake; else -> null }
-
+class TrainingMoveMotionTest : TrainingMotionRig() {
     @Test fun theStudentsMoveGlidesFromItsOriginToItsDestinationOnEveryScreenOfTheTraining() = runRig { rig ->
         val flow = rig.flow
         val seen = mutableSetOf<String>()
@@ -135,36 +91,6 @@ class TrainingMoveMotionTest {
         assertEquals(before, flow.fen)
         assertIs<TrainingView.Run>(flow.view())
         assertTrue(piece != '.')
-    }
-
-    private fun androidx.compose.ui.test.ComposeUiTest.squareCenter(square: String): Offset {
-        val cell = onNodeWithTag(TRAINING_BOARD_TAG).fetchSemanticsNode().size.width / 8f // white at the bottom
-        return Offset((square[0] - 'a' + 0.5f) * cell, (8 - (square[1] - '0') + 0.5f) * cell)
-    }
-
-    /** The finger: picks the piece on [from], carries it and lets go on [to]; the board is not told anything else. */
-    private fun androidx.compose.ui.test.ComposeUiTest.dragPiece(from: String, to: String) {
-        val a = squareCenter(from)
-        val b = squareCenter(to)
-        // the gesture's coroutine only runs when the test clock ticks, so each event gets its own tick
-        val board = onNodeWithTag(TRAINING_BOARD_TAG)
-        board.performTouchInput { down(a) }
-        mainClock.advanceTimeBy(16)
-        board.performTouchInput { moveTo((a + b) / 2f) }
-        mainClock.advanceTimeBy(16)
-        board.performTouchInput { moveTo(b) }
-        mainClock.advanceTimeBy(16)
-        board.performTouchInput { up() }
-        mainClock.advanceTimeBy(50)
-        waitForIdle()
-    }
-
-    private fun androidx.compose.ui.test.ComposeUiTest.toPhaseTwo(rig: Rig) {
-        while (rig.flow.stage.name == "GUIDED") { settle(rig.flow); val (f, t) = rig.lineMove(); tapMove(rig, f, t) }
-        settle(rig.flow)
-        rig.ticks() // the screen reads the flow again: the board is live for the finger
-        mainClock.advanceTimeBy(100)
-        waitForIdle()
     }
 
     /** #589 (QA): a WRONG move let go by hand stays where it fell; the board must not bring the piece back to the origin and slide it again. */
