@@ -25,6 +25,7 @@ fun DsButton(
     modifier: Modifier = Modifier,
     primary: Boolean = false,
     enabled: Boolean = true,
+    compact: Boolean = false,
 ) {
     val colors = ChessTier.colors
     val look = if (primary) Modifier.flatShadow(colors.ink, 3.dp).background(colors.ink)
@@ -34,9 +35,10 @@ fun DsButton(
             .defaultMinSize(minHeight = MIN_TOUCH_TARGET)
             .then(look)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = if (compact) 4.dp else 12.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = ChessTier.type.action, color = if (primary) colors.background else colors.ink, textAlign = TextAlign.Center)
+        Text(label, style = ChessTier.type.action, color = if (primary) colors.background else colors.ink, textAlign = TextAlign.Center,
+        maxLines = if (compact) 1 else Int.MAX_VALUE, softWrap = !compact)
     }
 }
