@@ -70,11 +70,11 @@ class PlayBoardAcceptsTapTest {
 
     @Test
     fun touchOnAPieceIsAcceptedAfterEveryTutorLine() {
-        // 1.e4 d5 2.Nc3 d4 (the tutor warns about the threat on c3) 3.h3 a6 4.a3 a5
+        // 1.a4 b5 2.Ra3 b4 (the tutor warns about the threat on a3: a pawn for a rook is above the 300 cp cutoff) 3.h3 a6 4.g3 a5
         val facade = TrainingFacade(
             random = Random(1),
             board = MockChessnutBoard(),
-            engine = OponenteRoteirizado(listOf("d7d5", "d5d4", "a7a6", "a6a5")),
+            engine = OponenteRoteirizado(listOf("b7b5", "b5b4", "a7a6", "a6a5")),
             sessions = SessionRepository(InMemoryKeyValueStore()),
         )
         runBlocking { facade.initialize(); facade.setTeachMode(TeachMode.NEVER); facade.startGame(PlayerColor.WHITE) }
@@ -85,7 +85,7 @@ class PlayBoardAcceptsTapTest {
             repeat(10) { scene.pump() }
             val top = scene.boardTopAndCell()
             fun dump() = "board=$top moves=${facade.moves.value} feed=${facade.coachFeed.value.size} teaching=${facade.teaching.value != null} active=${facade.gameActive.value} screen=${facade.screenMode.value}"
-            for ((i, move) in listOf("e2e4", "b1c3", "h2h3", "a2a3").withIndex()) {
+            for ((i, move) in listOf("a2a4", "a1a3", "h2h3", "g2g3").withIndex()) {
                 val before = facade.moves.value.size
                 scene.until("tutor line / board ready before move ${i + 1}", ::dump) { facade.moves.value.size == before }
                 scene.tapSquare(top, move.substring(0, 2))

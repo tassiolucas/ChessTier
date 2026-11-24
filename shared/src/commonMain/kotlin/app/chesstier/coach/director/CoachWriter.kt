@@ -42,7 +42,7 @@ class BasicCoachWriter : CoachWriter {
                 "empate" -> "Empate. Partida equilibrada."
                 else -> "Fim de partida."
             }
-            Intent.PRAISE -> if (concept != null) "Boa: ${concept.term}." else "Bom lance."
+            Intent.PRAISE -> concept?.let { "Boa: ${it.term}." }
             Intent.EXPLAIN_CONCEPT -> concept?.let { "${i?.let { m -> "${Pecas.nome(m.piece)} para ${m.to}: " }.orEmpty()}${it.displayName.lowercase()}." }
             Intent.NAME_OPENING -> spec.focus?.detail?.let { "Isso é a $it." }
             Intent.WARN -> if (concept == Concept.HANGS_PIECE) {
@@ -65,9 +65,7 @@ class BasicCoachWriter : CoachWriter {
                 "CASTLE" -> "Roque feito. Rei mais seguro."
                 else -> "Lance anotado."
             }
-            Intent.BANTER -> "Hmm, deixa eu pensar nessa."
             Intent.OPPONENT_INTENT -> concept?.let { "Meu lance: ${it.displayName.lowercase()}." }
-            Intent.OPPONENT_THREAT -> concept?.let { "Atenção: ${it.term}." }
             Intent.OPPONENT_SLIP -> "Opa, esse lance meu não foi dos melhores."
             Intent.RECURRING_MISTAKE -> "De novo: ${concept?.displayName?.lowercase() ?: "o mesmo erro"}. Vamos prestar atenção nisso."
             Intent.IMPROVEMENT -> "${spec.detail ?: "Algumas"} partidas seguidas sem esse erro: ${concept?.displayName?.lowercase()}. Evolução!"
@@ -85,6 +83,24 @@ class BasicCoachWriter : CoachWriter {
             Intent.CORRECT_FIRST -> "Uma dica: traga mais peças para o jogo."
             Intent.CORRECT_AGAIN -> "Só lembrando: ainda há peças esperando para entrar."
             Intent.CORRECT_ACK -> "Gostei do ajuste."
+            Intent.ALERT_MATE, Intent.ALERT_THREAT -> i?.read?.threat?.let(CoachLines::threatAlert) ?: "Cuidado! Tenho uma ameaça contra você."
+            Intent.HINT_TACTIC -> if (spec.detail?.startsWith("mate") == true) "Tem um mate à vista para você." else "Tem uma tática boa na posição. Procure."
+            Intent.LESSON_TACTIC -> concept?.let { "Essa foi minha: ${it.term}." }
+            Intent.PASSED_PAWN -> if (spec.detail == "promote") "Coroação!" else "Seu peão passado está chegando perto."
+            Intent.CASTLE_NOTE -> if (spec.detail == "tutor") "Rocei: rei mais seguro." else "Roque feito. Rei mais seguro."
+            Intent.EXCHANGE -> if (spec.detail == "queen") "Trocamos as damas." else "Trocamos peças."
+            Intent.OUT_OF_BOOK -> "Saímos da teoria. Agora vale o que você entende da posição."
+            Intent.PHASE_CHANGE -> when (spec.detail) {
+                "ENDGAME" -> "Entramos no final."
+                else -> "Chegamos ao meio-jogo."
+            }
+            Intent.GAME_STATE -> when (spec.detail) {
+                "better" -> "Sua posição está melhor agora."
+                else -> "Sua posição ficou difícil. Resista com calma."
+            }
+            Intent.TURNAROUND -> if (spec.detail == "good") "A partida virou a seu favor." else "A partida virou contra você."
+            Intent.SEESAW -> "A vantagem está trocando de lado."
+            Intent.CONVERT -> "Você está com a vantagem: simplifique e converta."
         } ?: return null
         return name + if (name.isNotEmpty()) text.replaceFirstChar { it.lowercase() } else text
     }

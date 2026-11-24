@@ -107,7 +107,7 @@ fun BoardPickerScreen(
     val applied = stringResource(Res.string.board_picker_applied, current.displayName)
     val colors = ChessTier.colors
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 17.dp)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 17.dp, end = 17.dp, top = 12.dp)) { // top: the title never touches the screen edge in landscape (#570)
             Text(title, style = ChessTier.type.characterName.copy(color = colors.ink))
             Text(
                 subtitle,
