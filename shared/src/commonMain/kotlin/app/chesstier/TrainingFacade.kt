@@ -16,6 +16,10 @@ import app.chesstier.insight.InsightBuilder
 import app.chesstier.journey.AdaptiveStrength
 import app.chesstier.journey.Opponent
 import app.chesstier.coach.CoachPersonas
+import app.chesstier.coach.reaction.Expression
+import app.chesstier.coach.reaction.ReactionDriver
+import app.chesstier.coach.writer.LineWriter
+import app.chesstier.coach.writer.VoiceLine
 import app.chesstier.coach.director.BasicCoachWriter
 import app.chesstier.coach.director.CommentaryDirector
 import app.chesstier.coach.director.CoachWriter
@@ -267,6 +271,7 @@ class TrainingFacade(
     }
 
     private fun newDirector() {
+        reactions.reset()
         director = CommentaryDirector(CoachPersonas.byId(_profile.value.coachId).voice, random = random).also {
             it.setMemory(memory)
             it.teachMode = TeachMode.byId(_profile.value.teachMode)
@@ -284,29 +289,65 @@ class TrainingFacade(
         return if (packVoice) "" else _profile.value.name
     }
 
-    /** Fala a decisão e devolve o texto dito (null = silêncio ou redator sem texto). */
-    private suspend fun speak(spec: UtteranceSpec?): String? {
+    /** Fala a decisão e devolve o texto dito (null = silêncio ou redator sem texto). `internal` para o teste do chip (#579) dirigir a fala sem montar uma partida tática. */
+    internal suspend fun speak(spec: UtteranceSpec?): String? {
         spec ?: return null
         (utterances as MutableSharedFlow).emit(spec)
         if (spec.intent == app.chesstier.coach.director.Intent.INTRODUCE_KNOWLEDGE) {
             offeredNodeId?.let { presentedThisGame += it }
         }
-        val text = writeText(spec) ?: return null
+        val (text, line) = writeVoice(spec) ?: return null
         // Erro grave e momentos de ensino (prioridade alta do diretor) interrompem a fala de rotina (#8).
         val aloud = CoachPersonas.byId(_profile.value.coachId).speaksAloud(spec.intent)
+        // A expressão troca no instante em que a fala começa (#622).
+        reactions.onUtterance(spec, line)
         say(text, if (spec.priority >= HIGH_SPEECH_FROM) SpeechPriority.HIGH else SpeechPriority.NORMAL, aloud)
+        _coachChip.value = app.chesstier.academy.AcademyLinks.chipFor(spec)
         return text
     }
 
+    /** O chip "Ver aula" da fala que está no balão (#579); null quando a fala não tem destino real. */
+    private val _coachChip = MutableStateFlow<app.chesstier.academy.AcademyChip?>(null)
+    val coachChip: StateFlow<app.chesstier.academy.AcademyChip?> = _coachChip
+
+    private var pausedForLesson = false
+
+    /** A pessoa tocou no chip: a partida fica em pausa enquanto ela estuda (o relógio para). */
+    suspend fun pauseForLesson() {
+        pausedForLesson = true
+        pauseGame()
+    }
+
+    /** De volta da aula: o relógio anda de novo, se foi o chip que o parou. */
+    suspend fun resumeFromLesson() {
+        if (!pausedForLesson) return
+        pausedForLesson = false
+        resumeGame()
+    }
+
     /** O texto que o redator escreve para a intenção; null se falhar ou vier vazio. */
-    private suspend fun writeText(spec: UtteranceSpec): String? {
+    private suspend fun writeText(spec: UtteranceSpec): String? = writeVoice(spec)?.first
+
+    /** O texto e, quando o redator é por catálogo, a [VoiceLine] amarrada às ids (de onde sai a expressão da fala, #622). */
+    private suspend fun writeVoice(spec: UtteranceSpec): Pair<String, VoiceLine?>? {
         val ctx = WriterContext(
             playerName = nameForSpeech(),
             coach = CoachPersonas.byId(_profile.value.coachId),
             recent = _coachFeed.value.take(10),
         )
-        return runCatching { writer.write(spec, ctx) }.onFailure { logError("Falha no redator", it) }.getOrNull()?.takeIf { it.isNotBlank() }
+        return runCatching {
+            val line = (writer as? LineWriter)?.writeLine(spec, ctx)
+            (line?.text ?: writer.write(spec, ctx))?.takeIf { it.isNotBlank() }?.let { it to line }
+        }.onFailure { logError("Falha no redator", it) }.getOrNull()
     }
+
+    /** Expressão do tutor na partida (#622), pelo [ReactionEngine]; o balão e o áudio seguem o texto, o rosto segue o jogo. */
+    private val _expression = MutableStateFlow(Expression.NEUTRAL)
+    private val reactions = ReactionDriver(time) { _expression.value = it }
+    val expression: StateFlow<Expression> = _expression
+
+    /** A tela diz quando o oponente começa e termina de pensar (a base do rosto vira "pensando"). */
+    fun onOpponentThinking(on: Boolean) = reactions.onThinking(on)
 
     /** Revisão da última partida terminada nesta sessão (para o botão "Rever com a coach"). */
     private val _lastReview = MutableStateFlow<GameReview?>(null)
@@ -1195,6 +1236,7 @@ class TrainingFacade(
     }
 
     private suspend fun direct(insight: MoveInsight, analysed: Boolean) {
+        reactions.onMove(insight)
         var spec = director.onMove(insight, analysed)
         if (spec?.intent == Intent.TEACH && !teachAllowed(spec)) spec = spec.copy(intent = if (spec.why != null) Intent.EXPLAIN_WHY else Intent.WARN)
         var text: String? = null
@@ -1566,6 +1608,7 @@ class TrainingFacade(
     /** [aloud] false = só no balão do coach, sem TTS. */
     private fun say(text: String, priority: Int = SpeechPriority.NORMAL, aloud: Boolean = true) {
         if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
+        _coachChip.value = null // speak() põe o chip da fala depois, se ela tiver um
         _coachText.value = text
         _coachFeed.value = (listOf(text) + _coachFeed.value).take(MAX_FEED)
         if (aloud) speech.speak(text, priority)

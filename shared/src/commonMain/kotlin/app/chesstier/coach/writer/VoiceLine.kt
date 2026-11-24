@@ -4,8 +4,11 @@ import app.chesstier.coach.director.CoachWriter
 import app.chesstier.coach.director.UtteranceSpec
 import app.chesstier.coach.director.WriterContext
 
-/** Uma entrada do pacote de voz: o [id] estável do catálogo (`TATICA.garfo.2`) e o texto que ela diz. */
-data class VoiceClip(val id: String, val text: String)
+/**
+ * Uma entrada do pacote de voz: o [id] estável do catálogo (`TATICA.garfo.2`) e o texto que ela diz.
+ * [tag] é a tag de voz (`warm`, `concerned`...) e [expression] a expressão explícita do rosto (#622); ambas opcionais.
+ */
+data class VoiceClip(val id: String, val text: String, val tag: String? = null, val expression: String? = null)
 
 /**
  * Uma fala do comentarista (spec #561, seção 6.3): uma ou duas entradas do pacote (o bordão, opcional, e a frase),

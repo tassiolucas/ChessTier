@@ -133,8 +133,14 @@ fun PlayScreen(
     initialBadge: BadgeEvent? = null,
     /** Opens the board picker ("Tabuleiro" in the options menu). */
     onOpenBoardPicker: () -> Unit = {},
+    /** Opens an Academia item from the "Ver aula" chip (#579); the match is paused meanwhile. */
+    onOpenAcademy: (app.chesstier.navigation.Destination.FullScreen) -> Unit = {},
 ) {
     val feed by facade.coachFeed.collectAsState()
+    val chip by facade.coachChip.collectAsState()
+    val chipScope = androidx.compose.runtime.rememberCoroutineScope()
+    // Back from the lesson: the clock the chip stopped runs again.
+    LaunchedEffect(Unit) { facade.resumeFromLesson() }
     val placement by facade.placement.collectAsState()
     val userColor by facade.userColor.collectAsState()
     val highlight by facade.highlight.collectAsState()
@@ -247,7 +253,10 @@ fun PlayScreen(
     val shownName = opponent.name
     val playedUci by facade.playedUci.collectAsState()
     val bookTrail = remember(playedUci, facade.inOpeningBookMatch) { facade.bookTrail(playedUci) }
-    val state = MatchUiState.of(opponent.floor, shownName, color, gameActive, fen, whiteMs, blackMs, moves, reviewing = rv != null)
+    val face by facade.expression.collectAsState()
+    val state = MatchUiState.of(opponent.floor, shownName, color, gameActive, fen, whiteMs, blackMs, moves, reviewing = rv != null).copy(expression = face)
+    // The engine thinking is the base face of the tutor (#622).
+    LaunchedEffect(state.pose) { facade.onOpponentThinking(state.pose == MatchPose.Thinking) }
     val history = remember(moves, cursor.viewed) {
         cursor.viewed?.let { ply -> placementAtPly(moves, ply) }
             ?.let { if (orientation == BoardOrientation.Rotated) rotatePlacement180(it) else it }
@@ -276,6 +285,12 @@ fun PlayScreen(
         onBubbleTap = { historyOpen = true },
         onNotationTap = { token -> notationFocus = NotationTarget.resolve(token, fen) },
         plate = if (facade.inOpeningBookMatch) stringResource(Res.string.match_plate_academy) else null,
+        underBubble = {
+            val c = chip
+            if (c != null && cursor.isLive && spoken != null) {
+                DsButton(c.label, { chipScope.launch { facade.pauseForLesson(); onOpenAcademy(c.destination) } })
+            }
+        },
         aboveBoard = {
             if (facade.inOpeningBookMatch) OpeningStrip(bookTrail)
             resident?.let { ResidentBadge(it, playerScore = gameOver?.let { o -> app.chesstier.data.playerScore(o.result, (userColor ?: app.chesstier.game.PlayerColor.WHITE).name.lowercase()) }, finished = gameOver != null) }
