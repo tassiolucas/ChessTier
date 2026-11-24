@@ -12,6 +12,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -58,16 +62,20 @@ fun FullScreenFrame(onBack: () -> Unit, content: @Composable () -> Unit) {
             contentAlignment = Alignment.Center,
         ) { LineIcon(LineIconKind.Back, ChessTier.colors.ink, size = 24.dp) }
     }
+    // The two branches below are different trees: without this, turning the window (no Activity recreation) disposes the content
+    // and recomposes it from scratch, dropping every remember/rememberSaveable under it (#619: the cycle went back to puzzle 1).
+    val current by rememberUpdatedState(content)
+    val kept = remember { movableContentOf { current() } }
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth > maxHeight) {
             Row(Modifier.fillMaxSize()) {
                 Box(Modifier.padding(horizontal = 4.dp)) { back() }
-                Box(Modifier.weight(1f).fillMaxHeight()) { content() }
+                Box(Modifier.weight(1f).fillMaxHeight()) { kept() }
             }
         } else {
             Column(Modifier.fillMaxSize()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) { back() }
-                Box(Modifier.weight(1f).fillMaxWidth()) { content() }
+                Box(Modifier.weight(1f).fillMaxWidth()) { kept() }
             }
         }
     }
