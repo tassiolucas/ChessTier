@@ -289,8 +289,8 @@ class TrainingFacade(
         return if (packVoice) "" else _profile.value.name
     }
 
-    /** Fala a decisão e devolve o texto dito (null = silêncio ou redator sem texto). */
-    private suspend fun speak(spec: UtteranceSpec?): String? {
+    /** Fala a decisão e devolve o texto dito (null = silêncio ou redator sem texto). `internal` para o teste do chip (#579) dirigir a fala sem montar uma partida tática. */
+    internal suspend fun speak(spec: UtteranceSpec?): String? {
         spec ?: return null
         (utterances as MutableSharedFlow).emit(spec)
         if (spec.intent == app.chesstier.coach.director.Intent.INTRODUCE_KNOWLEDGE) {
@@ -302,7 +302,27 @@ class TrainingFacade(
         // A expressão troca no instante em que a fala começa (#622).
         reactions.onUtterance(spec, line)
         say(text, if (spec.priority >= HIGH_SPEECH_FROM) SpeechPriority.HIGH else SpeechPriority.NORMAL, aloud)
+        _coachChip.value = app.chesstier.academy.AcademyLinks.chipFor(spec)
         return text
+    }
+
+    /** O chip "Ver aula" da fala que está no balão (#579); null quando a fala não tem destino real. */
+    private val _coachChip = MutableStateFlow<app.chesstier.academy.AcademyChip?>(null)
+    val coachChip: StateFlow<app.chesstier.academy.AcademyChip?> = _coachChip
+
+    private var pausedForLesson = false
+
+    /** A pessoa tocou no chip: a partida fica em pausa enquanto ela estuda (o relógio para). */
+    suspend fun pauseForLesson() {
+        pausedForLesson = true
+        pauseGame()
+    }
+
+    /** De volta da aula: o relógio anda de novo, se foi o chip que o parou. */
+    suspend fun resumeFromLesson() {
+        if (!pausedForLesson) return
+        pausedForLesson = false
+        resumeGame()
     }
 
     /** O texto que o redator escreve para a intenção; null se falhar ou vier vazio. */
@@ -1588,6 +1608,7 @@ class TrainingFacade(
     /** [aloud] false = só no balão do coach, sem TTS. */
     private fun say(text: String, priority: Int = SpeechPriority.NORMAL, aloud: Boolean = true) {
         if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
+        _coachChip.value = null // speak() põe o chip da fala depois, se ela tiver um
         _coachText.value = text
         _coachFeed.value = (listOf(text) + _coachFeed.value).take(MAX_FEED)
         if (aloud) speech.speak(text, priority)
