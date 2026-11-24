@@ -246,8 +246,8 @@
     <string name="match_menu_connect_note">Feche o app oficial do Chessnut: o tabuleiro aceita uma conexão por vez.</string>
     <string name="match_menu_board_screen">Tabuleiro na tela</string>
     <string name="match_menu_voice_on">Voz ligada: desligar</string>
-    <string name="match_menu_text_all_at_once_on">Texto de uma vez: ligado (acessibilidade)</string>
-    <string name="match_menu_text_all_at_once_off">Texto de uma vez: desligado (acompanha a voz)</string>
+    <string name="match_menu_text_all_at_once_on">Texto inteiro: ligado</string>
+    <string name="match_menu_text_all_at_once_off">Texto inteiro: desligado</string>
     <string name="match_menu_voice_off">Voz desligada: ligar</string>
     <string name="match_menu_voice_unavailable">Sem voz pt-BR</string>
     <string name="match_menu_close">Fechar</string>
