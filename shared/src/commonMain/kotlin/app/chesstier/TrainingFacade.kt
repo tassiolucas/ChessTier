@@ -291,10 +291,12 @@ class TrainingFacade(
         if (spec.intent == app.chesstier.coach.director.Intent.INTRODUCE_KNOWLEDGE) {
             offeredNodeId?.let { presentedThisGame += it }
         }
-        val text = writeText(spec) ?: return null
+        val line = writeLine(spec)
+        val text = line?.first ?: return null
         // Erro grave e momentos de ensino (prioridade alta do diretor) interrompem a fala de rotina (#8).
         val aloud = CoachPersonas.byId(_profile.value.coachId).speaksAloud(spec.intent)
         say(text, if (spec.priority >= HIGH_SPEECH_FROM) SpeechPriority.HIGH else SpeechPriority.NORMAL, aloud)
+<<<<<<< HEAD
         _coachChip.value = app.chesstier.academy.AcademyLinks.chipFor(spec)
         return text
     }
@@ -317,14 +319,35 @@ class TrainingFacade(
         pausedForLesson = false
         resumeGame()
     }
+=======
+        _coachDetail.value = line.second
+        return text
+    }
+
+    /** Casa e peça da última fala do catálogo (#627): vai em texto menor sob o balão e nunca é falado. */
+    private val _coachDetail = MutableStateFlow<String?>(null)
+    val coachDetail: StateFlow<String?> = _coachDetail
+
+    /** O texto e o detalhe silencioso: o redator por catálogo devolve os dois; os outros só o texto. */
+    private suspend fun writeLine(spec: UtteranceSpec): Pair<String, String?>? {
+        val lw = writer as? app.chesstier.coach.writer.LineWriter ?: return writeText(spec)?.let { it to null }
+        val ctx = writerContext()
+        val line = runCatching { lw.writeLine(spec, ctx) }.onFailure { logError("Falha no redator", it) }.getOrNull()
+            ?.takeIf { it.text.isNotBlank() }
+            ?: return writeText(spec)?.let { it to null }
+        return line.text to line.detail?.takeIf { it.isNotBlank() }
+    }
+
+    private fun writerContext() = WriterContext(
+        playerName = nameForSpeech(),
+        coach = CoachPersonas.byId(_profile.value.coachId),
+        recent = _coachFeed.value.take(10),
+    )
+>>>>>>> 4f2d211e (wip: pontos 1-3 (#627))
 
     /** O texto que o redator escreve para a intenção; null se falhar ou vier vazio. */
     private suspend fun writeText(spec: UtteranceSpec): String? {
-        val ctx = WriterContext(
-            playerName = nameForSpeech(),
-            coach = CoachPersonas.byId(_profile.value.coachId),
-            recent = _coachFeed.value.take(10),
-        )
+        val ctx = writerContext()
         return runCatching { writer.write(spec, ctx) }.onFailure { logError("Falha no redator", it) }.getOrNull()?.takeIf { it.isNotBlank() }
     }
 
@@ -363,6 +386,7 @@ class TrainingFacade(
         if (record != null) {
             _coachFeed.value = emptyList()
             _coachText.value = ""
+            _coachDetail.value = null
         }
         speakReview(review.moments.first())
         return true
@@ -447,6 +471,7 @@ class TrainingFacade(
         _teaching.value = moment
         _prompt.value = "Escolha: seguir jogando ou voltar o lance."
         say(moment.explanation)
+        _coachDetail.value = moment.detail
         gl.showSquares(moment.arrows.take(1).flatMap { listOf(it.from, it.to) }.toSet())
         gl.pauseClock() // #242: nobody is thinking while the choice is open
         val choice = try {
@@ -1588,6 +1613,7 @@ class TrainingFacade(
         if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
         _coachChip.value = null // speak() põe o chip da fala depois, se ela tiver um
         _coachText.value = text
+        _coachDetail.value = null
         _coachFeed.value = (listOf(text) + _coachFeed.value).take(MAX_FEED)
         if (aloud) speech.speak(text, priority)
     }

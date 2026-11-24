@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import app.chesstier.TrainingFacade
 import app.chesstier.badge.BadgeEvent
@@ -141,6 +142,7 @@ fun PlayScreen(
     val chipScope = androidx.compose.runtime.rememberCoroutineScope()
     // Back from the lesson: the clock the chip stopped runs again.
     LaunchedEffect(Unit) { facade.resumeFromLesson() }
+    val coachDetail by facade.coachDetail.collectAsState()
     val placement by facade.placement.collectAsState()
     val userColor by facade.userColor.collectAsState()
     val highlight by facade.highlight.collectAsState()
@@ -289,6 +291,8 @@ fun PlayScreen(
             }
         },
         aboveBoard = {
+            // Casa e peça da fala do catálogo: só texto, nunca falado (#627).
+            if (cursor.isLive) coachDetail?.let { Text(it, style = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support), modifier = Modifier.testTag("coach-detail")) }
             if (facade.inOpeningBookMatch) OpeningStrip(bookTrail)
             resident?.let { ResidentBadge(it, playerScore = gameOver?.let { o -> app.chesstier.data.playerScore(o.result, (userColor ?: app.chesstier.game.PlayerColor.WHITE).name.lowercase()) }, finished = gameOver != null) }
             if (rv != null) {
