@@ -179,7 +179,7 @@ Eventos que dizem respeito à mesma ideia (mesmo motivo, mesmo conceito) respeit
 **Desvios da I2 (#574) em relação ao texto original da seção 3** (registrados; o primeiro foi aprovado pelo Tássio via D2, os outros dois são limites de escopo):
 
 1. **Modo "Nunca".** Fala A1, A2 e E1, além de G1, conforme a D2. O texto anterior dizia "só G1 e A1".
-2. **T3 por mate deixado passar não existe ainda.** A regra T3 cobre só peça solta e garfo (`missed`); o mate deixado passar precisa do mate da posição *antes* do lance, que o `PositionRead` do lance não traz. Fica para quando a leitura da posição anterior estiver disponível (I13).
+2. **T3 por mate deixado passar não existe ainda.** A regra T3 cobre só peça solta e garfo (`missed`); o mate deixado passar precisa do mate da posição *antes* do lance, que hoje não chega ao diretor. Fica sem issue definida até alguém decidir onde essa leitura entra.
 3. **O porquê de lance bom sai.** Não é um dos 21 eventos e não tem família no catálogo (seção 6), então não há como falá-lo sem TTS. Saíram junto `OPINION` genérica, `OPPONENT_SLIP`/`OPPONENT_INTENT`, `BANTER` e elogio genérico. O erro grave mantém o porquê (`AllowsReply`/`BetterWas`).
 
 ### 3.4 Estado e tom
