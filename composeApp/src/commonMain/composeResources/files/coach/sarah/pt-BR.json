@@ -1595,5 +1595,215 @@
    "id": "REV.foco.geral.1",
    "texto": "Para a próxima, o foco é jogar com calma e conferir a defesa a cada lance."
   }
+ ],
+ "licoes": [
+  {
+   "id": "LICAO.l01_abertura.1",
+   "texto": "Hoje vamos ver como andam a torre, o bispo e a dama. Cada uma tem o seu caminho."
+  },
+  {
+   "id": "LICAO.l01_acerto.1",
+   "texto": "Isso mesmo, esse é o caminho da peça. Vamos para a próxima."
+  },
+  {
+   "id": "LICAO.l01_acerto.2",
+   "texto": "Muito bem. Você já enxerga por onde ela passa."
+  },
+  {
+   "id": "LICAO.l01_ajuda.1",
+   "texto": "Quase. Olhe a peça com calma: ela anda em linha reta ou na diagonal?"
+  },
+  {
+   "id": "LICAO.l01_fechamento.1",
+   "texto": "Você já sabe como a torre, o bispo e a dama se movem. Bom trabalho."
+  },
+  {
+   "id": "LICAO.l02_abertura.1",
+   "texto": "Agora o cavalo, o rei e o peão. O cavalo pula, o rei dá um passo e o peão segue em frente."
+  },
+  {
+   "id": "LICAO.l02_acerto.1",
+   "texto": "Certo. Cada peça tem o seu jeito de andar, e você acertou o dela."
+  },
+  {
+   "id": "LICAO.l02_acerto.2",
+   "texto": "Isso. Você já conhece o passo do cavalo, do rei e do peão."
+  },
+  {
+   "id": "LICAO.l02_ajuda.1",
+   "texto": "Quase. Lembre: o cavalo pula em L, o rei anda uma casa e o peão vai para a frente."
+  },
+  {
+   "id": "LICAO.l02_fechamento.1",
+   "texto": "Você já sabe mover o cavalo, o rei e o peão. Falta pouco para jogar de verdade."
+  },
+  {
+   "id": "LICAO.l03_abertura.1",
+   "texto": "Hoje o treino é achar a peça que ninguém protege. Pergunte sempre: quem defende essa peça?"
+  },
+  {
+   "id": "LICAO.l03_acerto.1",
+   "texto": "Boa. Essa peça estava sem defesa, e você viu isso a tempo."
+  },
+  {
+   "id": "LICAO.l03_acerto.2",
+   "texto": "Isso. Peça solta é presente: você pegou sem perder nada."
+  },
+  {
+   "id": "LICAO.l03_ajuda.1",
+   "texto": "Essa peça tem defensor. Procure outra que ninguém proteja e tente de novo."
+  },
+  {
+   "id": "LICAO.l03_fechamento.1",
+   "texto": "Você aprendeu a caçar peça sem defesa. Antes de capturar, olhe sempre quem a protege."
+  },
+  {
+   "id": "LICAO.l04_abertura.1",
+   "texto": "Agora o contrário: proteger o que é seu. Veja qual peça está ameaçada e dê a ela um defensor."
+  },
+  {
+   "id": "LICAO.l04_acerto.1",
+   "texto": "Muito bem. A peça agora tem proteção e a ameaça perdeu a graça."
+  },
+  {
+   "id": "LICAO.l04_acerto.2",
+   "texto": "Certo. Defender faz parte do jogo, e você fez isso com calma."
+  },
+  {
+   "id": "LICAO.l04_ajuda.1",
+   "texto": "Ainda há uma peça em perigo. Olhe quem a ataca e quem pode defendê-la, e tente de novo."
+  },
+  {
+   "id": "LICAO.l04_fechamento.1",
+   "texto": "Você já sabe proteger as suas peças. É um hábito que salva muitas partidas."
+  },
+  {
+   "id": "LICAO.l05_abertura.1",
+   "texto": "Rei em xeque precisa reagir. Hoje vemos as três saídas: mover o rei, capturar quem ataca ou bloquear."
+  },
+  {
+   "id": "LICAO.l05_acerto.1",
+   "texto": "Isso. O rei saiu do xeque e a partida segue."
+  },
+  {
+   "id": "LICAO.l05_acerto.2",
+   "texto": "Certo. Você escolheu uma das saídas do xeque e o rei está a salvo."
+  },
+  {
+   "id": "LICAO.l05_ajuda.1",
+   "texto": "O rei ainda está em xeque. Lembre das saídas: mover, capturar quem ataca ou bloquear."
+  },
+  {
+   "id": "LICAO.l05_fechamento.1",
+   "texto": "Agora você sabe sair do xeque de três jeitos. Isso protege o seu rei em toda partida."
+  },
+  {
+   "id": "LICAO.l06_abertura.1",
+   "texto": "Hoje é dia de dar xeque-mate com a dama. Procure o lance que ataca o rei e não deixa saída."
+  },
+  {
+   "id": "LICAO.l06_acerto.1",
+   "texto": "Xeque-mate! O rei não tem para onde ir, e você achou o lance."
+  },
+  {
+   "id": "LICAO.l06_acerto.2",
+   "texto": "Isso mesmo. A dama atacou o rei e fechou todas as saídas."
+  },
+  {
+   "id": "LICAO.l06_ajuda.1",
+   "texto": "Quase. Confira se o rei ainda tem uma casa livre para fugir e tente de novo."
+  },
+  {
+   "id": "LICAO.l06_fechamento.1",
+   "texto": "Você deu mate em um com a dama. Ela é a peça mais forte, mas pede cuidado."
+  },
+  {
+   "id": "LICAO.l07_abertura.1",
+   "texto": "Hoje o mate da última fileira: o rei preso atrás dos próprios peões e um golpe de torre ou dama."
+  },
+  {
+   "id": "LICAO.l07_acerto.1",
+   "texto": "Isso. O rei estava preso pelos próprios peões e não teve saída."
+  },
+  {
+   "id": "LICAO.l07_acerto.2",
+   "texto": "Certo. A última fileira é uma armadilha clássica, e você a viu."
+  },
+  {
+   "id": "LICAO.l07_ajuda.1",
+   "texto": "Olhe o rei: os próprios peões fecham a fuga. Qual lance dá xeque na última fileira?"
+  },
+  {
+   "id": "LICAO.l07_fechamento.1",
+   "texto": "Você dominou o mate da última fileira. No seu jogo, abra uma saída para o seu rei."
+  },
+  {
+   "id": "LICAO.l08_abertura.1",
+   "texto": "Hoje o peão faz a viagem inteira até o fim do tabuleiro. Lá ele vira dama, e isso muda o jogo."
+  },
+  {
+   "id": "LICAO.l08_acerto.1",
+   "texto": "Boa! O peão chegou ao fim do tabuleiro e virou dama."
+  },
+  {
+   "id": "LICAO.l08_acerto.2",
+   "texto": "Certo. O caminho livre levou o peão até a promoção."
+  },
+  {
+   "id": "LICAO.l08_ajuda.1",
+   "texto": "Ainda não. Veja se o caminho do peão está livre e se algo o impede de avançar."
+  },
+  {
+   "id": "LICAO.l08_fechamento.1",
+   "texto": "Você promoveu o peão a dama. Lembre: peão avançado vale mais do que parece."
+  },
+  {
+   "id": "LICAO.l09_abertura.1",
+   "texto": "Nesta partida você pensa no valor das peças. Antes de trocar, some o que dá e o que recebe."
+  },
+  {
+   "id": "LICAO.l10_abertura.1",
+   "texto": "Nesta partida você faz o roque. Leve o rei para um canto seguro e a torre para o jogo."
+  },
+  {
+   "id": "LICAO.l11_abertura.1",
+   "texto": "Nesta partida, cuidado com o afogado. Se o adversário não tem lance e não está em xeque, empata."
+  },
+  {
+   "id": "LICAO.l12_abertura.1",
+   "texto": "Nesta partida você dá mate com a dama e o rei. Feche o rei adversário aos poucos, com calma."
+  },
+  {
+   "id": "LICAO.l13_abertura.1",
+   "texto": "Nesta partida abra o jogo: ocupe o centro e tire as peças para fora. Depois pense no roque."
+  },
+  {
+   "id": "LICAO.l14_abertura.1",
+   "texto": "Nesta partida caça às peças soltas. Olhe sempre qual peça do adversário está sem defesa."
+  },
+  {
+   "id": "LICAO.l15_abertura.1",
+   "texto": "Nesta partida termine com mate. Junte as peças perto do rei adversário e procure o xeque final."
+  },
+  {
+   "id": "LICAO.geral_abertura.1",
+   "texto": "Vamos treinar posições em que você errou antes. Sem pressa, uma de cada vez."
+  },
+  {
+   "id": "LICAO.geral_acerto.1",
+   "texto": "Isso mesmo. Era esse o lance, e agora ele fica com você."
+  },
+  {
+   "id": "LICAO.geral_acerto.2",
+   "texto": "Muito bem. Errar faz parte, e você acabou de acertar."
+  },
+  {
+   "id": "LICAO.geral_ajuda.1",
+   "texto": "Não foi esse. Olhe a posição com calma e tente outra vez."
+  },
+  {
+   "id": "LICAO.geral_revisao.1",
+   "texto": "Esta lição já está feita. Pode treinar de novo quando quiser, sem pressa."
+  }
  ]
 }
