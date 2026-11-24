@@ -1,5 +1,6 @@
 package app.chesstier.academy.middlegame
 
+import app.chesstier.ui.BoardColumn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -131,7 +132,7 @@ fun MiddlegameLessonScreen(
     var choice by remember(lesson.id) { mutableStateOf<Int?>(null) }
     val game = remember(lesson.fen) { ChessGame.fromFen(lesson.fen) }
     val whiteToMove = lesson.fen.split(" ").getOrNull(1) != "b"
-    Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    BoardColumn(modifier.padding(horizontal = 20.dp, vertical = 8.dp), spacing = 14.dp) {
         Text(stringResource(lesson.section.title), style = MaterialTheme.typography.labelSmall.copy(color = ChessTier.colors.support))
         Text(stringResource(texts.title), style = MaterialTheme.typography.headlineMedium)
         ChessBoardView(
@@ -139,7 +140,7 @@ fun MiddlegameLessonScreen(
             userColor = if (whiteToMove) PlayerColor.WHITE else PlayerColor.BLACK,
             orientation = null,
             highlight = null,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.board(),
         )
         NotationText(stringResource(texts.intro), style = MaterialTheme.typography.bodyLarge)
         Text(stringResource(Res.string.academy_middlegame_question), style = MaterialTheme.typography.titleMedium)

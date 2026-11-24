@@ -40,4 +40,18 @@ class PhraseBankResourceTest {
             assertTrue(text != "Sem problemas. Pense de novo com calma.")
         }
     }
+
+    @Test
+    fun sarahSpeaksFromTheCatalogByDefaultAndOthersFromTheBank() = runBlocking {
+        val catalog = app.chesstier.coach.writer.EventCatalog.parse(Res.readBytes(phraseBankPath("sarah")).decodeToString())
+        val castle = UtteranceSpec(Intent.CASTLE_NOTE, detail = "tutor")
+        val lines = catalog.variants("ROQUE", "ele").map { it.text }
+        val sarah = CoachPersonas.Sarah
+        val ctx = WriterContext("Tássio", sarah)
+        val withCatalog = createDefaultCoachWriter(kotlin.random.Random(1)).write(castle, ctx)
+        assertNotNull(withCatalog)
+        assertTrue(lines.any { withCatalog.endsWith(it) }, "Sarah deveria falar pelo catálogo: $withCatalog")
+        val without = createDefaultCoachWriter(kotlin.random.Random(1), useCatalog = false).write(castle, ctx)
+        assertTrue(lines.none { without?.endsWith(it) == true }, "sem catálogo a Sarah volta ao banco: $without")
+    }
 }

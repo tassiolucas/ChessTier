@@ -127,19 +127,22 @@ private fun TrainingSoon(opponent: Opponent, onBack: () -> Unit, modifier: Modif
 @Composable
 internal fun TopBar(name: String, onBack: () -> Unit) {
     val back = stringResource(Res.string.training_back)
-    Box(Modifier.fillMaxWidth().padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+    // A Row, so the title never goes under the back button in a narrow panel (landscape, #570).
+    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.align(Alignment.CenterStart).defaultMinSize(48.dp, 48.dp)
+            Modifier.defaultMinSize(48.dp, 48.dp)
                 .semantics { contentDescription = back }
                 .clickable(role = Role.Button, onClick = onBack),
             contentAlignment = Alignment.Center,
         ) { LineIcon(LineIconKind.Back, ChessTier.colors.ink, size = 24.dp) }
         Text(
             stringResource(Res.string.training_plate, name.uppercase()),
+            Modifier.weight(1f).padding(horizontal = 4.dp),
             style = ChessTier.type.plate,
             color = ChessTier.colors.ink,
             textAlign = TextAlign.Center,
         )
+        androidx.compose.foundation.layout.Spacer(Modifier.width(48.dp))
     }
 }
 

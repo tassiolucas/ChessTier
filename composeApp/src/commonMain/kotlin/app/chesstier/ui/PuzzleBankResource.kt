@@ -1,6 +1,8 @@
 package app.chesstier.ui
 
+import app.chesstier.academy.tactics.TacticsIndex
 import app.chesstier.puzzle.LessonPack
+import app.chesstier.puzzle.LessonPosition
 import app.chesstier.puzzle.PuzzleBankLoader
 import app.chesstier.resources.Res
 import kotlinx.coroutines.Dispatchers
@@ -31,4 +33,25 @@ private suspend fun readPack(path: String, onlyTheme: String?): LessonPack? = tr
     throw e
 } catch (e: Exception) {
     null
+}
+
+/** Light index of every lesson position (`tools/puzzles/build_tactics_index.py`); null if missing or invalid. */
+@OptIn(ExperimentalResourceApi::class)
+suspend fun readTacticsIndex(): TacticsIndex? = try {
+    TacticsIndex.parse(Res.readBytes("files/lessons/tactics-index.tsv").decodeToString())
+} catch (e: kotlinx.coroutines.CancellationException) {
+    throw e
+} catch (e: Exception) {
+    null
+}
+
+/** The positions of [entries] (all from one pack), read by offset: one file read, no scan of the other rows, no replay of the solution. */
+@OptIn(ExperimentalResourceApi::class)
+suspend fun readIndexedPositions(file: String, entries: List<TacticsIndex.Entry>): List<LessonPosition> = try {
+    val pack = Res.readBytes("files/lessons/floor-$file.tsv")
+    entries.mapNotNull { e -> TacticsIndex.rowAt(pack, e.offset)?.let(LessonPack::parseTrusted)?.takeIf { it.id == e.id } }
+} catch (e: kotlinx.coroutines.CancellationException) {
+    throw e
+} catch (e: Exception) {
+    emptyList()
 }
