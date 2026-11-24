@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
@@ -24,6 +25,7 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -70,10 +72,10 @@ fun clockText(seconds: Int): String = stringResource(Res.string.academy_tactics_
  */
 class TacticsPlaySessions(private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)) {
     class Entry internal constructor(val token: String) {
-        var pool by mutableStateOf<List<LessonPosition>?>(null)
-            internal set
-        var progress by mutableStateOf(0 to 0)
-            internal set
+        // Flows, not snapshot state: the load runs off Main and the screen collects inside its own composition, so the
+        // result reaches it even when no global snapshot notification does (it did not in the landscape screenshot run).
+        internal val poolFlow = MutableStateFlow<List<LessonPosition>?>(null)
+        internal val progressFlow = MutableStateFlow(0 to 0)
         internal val held = PlayHeld()
         internal var job: Job? = null
     }
@@ -86,7 +88,7 @@ class TacticsPlaySessions(private val scope: CoroutineScope = CoroutineScope(Sup
         current?.job?.cancel()
         val entry = Entry(token)
         current = entry
-        entry.job = scope.launch { entry.pool = load { done, total -> entry.progress = done to total } }
+        entry.job = scope.launch { entry.poolFlow.value = load { done, total -> entry.progressFlow.value = done to total } }
         return entry
     }
 
@@ -111,9 +113,9 @@ fun TacticsPlayScreen(
             else -> pools.load(mode.takeIf { it.startsWith("theme:") }?.removePrefix("theme:"), onProgress)
         }
     }
-    val loaded = entry.pool
+    val loaded = entry.poolFlow.collectAsState().value
     if (loaded == null) BoardColumn(Modifier.padding(16.dp)) {
-        val (done, total) = entry.progress
+        val (done, total) = entry.progressFlow.collectAsState().value
         Text(
             if (total > 0) stringResource(Res.string.academy_tactics_play_loading_progress, done, total) else stringResource(Res.string.academy_tactics_play_loading),
             color = ChessTier.colors.support,
