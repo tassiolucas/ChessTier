@@ -1,5 +1,6 @@
 package app.chesstier.sim
 
+import app.chesstier.coach.director.CoachFrequency
 import app.chesstier.data.ActiveGameSession
 import app.chesstier.insight.Concept
 import kotlin.test.Test
@@ -17,10 +18,14 @@ class CenariosEstrategiaTest {
     @Test
     fun partidaPosicionalComTresIdeias() = simular(
         "estrategia-partida-posicional",
+        momentoDeEnsino = true,
         sessaoSalva = ActiveGameSession(movesUci = abertura),
         oponente = respostas,
     ) {
         abrirJogar()
+        // Spec #561 (D2): uma fala a cada ~4 meios-lances em frequência Normal; o roteiro joga um lance a cada 2, então
+        // pede a frequência Muito (janela de 2 meios-lances) para o diretor comentar uma ideia por lance.
+        facade.setCoachFrequency(CoachFrequency.MANY)
         val sans = listOf("Nd5", "Nxe7", "Qd2", "Rd1")
         for ((n, uci) in plano.withIndex()) {
             val total = lances.size

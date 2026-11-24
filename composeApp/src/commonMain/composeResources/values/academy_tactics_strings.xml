@@ -100,6 +100,9 @@
     <string name="academy_tactics_play_next">Próximo puzzle</string>
     <string name="academy_tactics_play_hint_theme">Tema: %1$s</string>
     <string name="academy_tactics_play_hint_piece">Mova a peça da casa %1$s.</string>
+    <string name="academy_tactics_play_hint_move">Jogue de %1$s para %2$s.</string>
+    <string name="academy_tactics_play_solution_showing">Veja a solução no tabuleiro…</string>
+    <string name="academy_tactics_play_solution_done">Essa é a solução. Toque em Próximo puzzle quando quiser seguir.</string>
     <string name="academy_tactics_play_done">Sessão concluída</string>
     <string name="academy_tactics_play_done_rating">Seu nível em táticas: %1$d</string>
     <string name="academy_tactics_play_done_clean">Acertos limpos: %1$d de %2$d</string>

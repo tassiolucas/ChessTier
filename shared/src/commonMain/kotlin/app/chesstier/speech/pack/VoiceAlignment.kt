@@ -40,6 +40,10 @@ class VoiceAlignment internal constructor(val words: List<AlignedWord>) {
         return if (ratio >= 1.0) plain.length else if (approx == 0) 0 else end
     }
 
+    /** Este alinhamento seguido de [next], que começa [offsetMs] depois (duas entradas tocadas em sequência, bordão + frase). */
+    fun followedBy(next: VoiceAlignment, offsetMs: Long): VoiceAlignment =
+        VoiceAlignment(words + next.words.map { it.copy(startMs = it.startMs + offsetMs, endMs = it.endMs + offsetMs) })
+
     companion object {
         private val TOKEN = Regex("""\S+""")
         private val json = Json { ignoreUnknownKeys = true }

@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 const val LEGACY_DEFAULT_NAME = "Jogador"
 
 /** Coach de quem cria o perfil agora. */
-const val NEW_PROFILE_COACH_ID = "phael"
+const val NEW_PROFILE_COACH_ID = "sarah"
 
 /** Coach de perfis salvos antes de o campo existir (a única que havia então): leitura nunca troca o coach de quem já joga. */
 const val LEGACY_COACH_ID = "lia"

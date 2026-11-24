@@ -66,4 +66,53 @@ class LaunchTargetTest {
         assertEquals(listOf("home", "welcome"), FirstRun.initialStack(base, fresh).toKeys())
         assertEquals(base, FirstRun.initialStack(base, fresh, skipWelcome = true))
     }
+
+    private fun keys(target: String) = LaunchTarget.resolve(target)?.toKeys()
+
+    @Test
+    fun `collectibles and its boards screen`() {
+        assertEquals(listOf("collectibles"), keys("collectibles"))
+        assertEquals(listOf("collectibles", "tutor-boards"), keys("collectibles/boards"))
+    }
+
+    @Test
+    fun `lessons sub-screens`() {
+        assertEquals(listOf("lessons-map", "first-steps"), keys("lessons/first-steps"))
+        assertEquals(listOf("lessons-map", "tutor-lessons"), keys("lessons/trail"))
+        assertEquals(listOf("lessons-map", "tutor-trail:raffi"), keys("lessons/trail/raffi"))
+    }
+
+    @Test
+    fun `trail of an unknown tutor, or of Sarah (who has her own screen), resolves to nothing`() {
+        listOf("lessons/trail/nobody", "lessons/trail/sarah", "lessons/trail/raffi/x").forEach { assertNull(keys(it), it) }
+    }
+
+    @Test
+    fun `free play setup and mistake review`() {
+        assertEquals(listOf("free-play", "free-setup"), keys("free-play/setup"))
+        assertEquals(listOf("free-play", "lesson-review"), keys("free-play/review"))
+    }
+
+    @Test
+    fun `academy hubs, areas and tactics sessions`() {
+        assertEquals(listOf("academy", "academy-tactics"), keys("academy/tactics"))
+        assertEquals(listOf("academy", "academy-openings"), keys("academy/openings"))
+        assertEquals(listOf("academy", "academy-area:middlegame"), keys("academy/area/middlegame"))
+        assertEquals(listOf("academy", "academy-area:endgames"), keys("academy/area/endgames"))
+        assertEquals(listOf("academy", "academy-tactics", "academy-tactics:daily"), keys("academy/daily"))
+        assertEquals(listOf("academy", "academy-tactics", "academy-tactics:cycle"), keys("academy/cycle"))
+    }
+
+    @Test
+    fun `reserved academy words are never read as a theme key`() {
+        listOf("academy/area", "academy/area/nope", "academy/area/tactics", "academy/area/openings", "academy/area/")
+            .forEach { assertNull(keys(it), it) }
+    }
+
+    @Test
+    fun `no tactics theme of the catalog collides with a reserved word`() {
+        val reserved = setOf("tactics", "openings", "area", "daily", "cycle")
+        val themes = app.chesstier.academy.tactics.TacticsCatalog.themes.map { it.key }
+        assertEquals(emptySet(), themes.toSet() intersect reserved)
+    }
 }

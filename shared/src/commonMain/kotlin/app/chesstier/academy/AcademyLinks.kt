@@ -41,6 +41,13 @@ object AcademyLinks {
         Concept.PHILIDOR_DEFENSE to endgame("philidor"),
     )
 
+    /** O chip leva o nome que a lição tem na Academia (#627), quando difere do termo do glossário ("peça solta" x "Peça pendurada"). */
+    private val LESSON_NAMES = mapOf(
+        Concept.CAPTURES_HANGING to "peça pendurada",
+        Concept.MISSED_HANGING to "peça pendurada",
+        Concept.HANGS_PIECE to "peça pendurada",
+    )
+
     /** Falas de motivo (T1, T3, T4, erro) e de plano (P1, P2, P6) levam chip; as outras não. */
     private val EVENTS = setOf(
         CommentaryEvent.T1, CommentaryEvent.T3, CommentaryEvent.T4, CommentaryEvent.E1, CommentaryEvent.E2,
@@ -66,7 +73,8 @@ object AcademyLinks {
         if (spec.event == CommentaryEvent.P6) return openingChip(spec, fichaIdFor)
         val concept = conceptOf(spec) ?: return null
         val destination = table[concept]?.takeIf(::exists) ?: return null
-        return AcademyChip("Ver lição: " + concept.term.replaceFirstChar { it.uppercase() }, destination)
+        val name = LESSON_NAMES[concept] ?: concept.term
+        return AcademyChip("Ver lição: " + name.replaceFirstChar { it.uppercase() }, destination)
     }
 
     private fun conceptOf(spec: UtteranceSpec): Concept? {

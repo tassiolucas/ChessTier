@@ -30,6 +30,9 @@ interface SpeechEngine {
      */
     fun speak(text: String, voice: VoiceSpec, onDone: () -> Unit)
 
+    /** Como [speak], dizendo também os [ids] do catálogo da fala (#612); só o motor de pacote os usa. */
+    fun speak(text: String, voice: VoiceSpec, ids: List<String>, onDone: () -> Unit) = speak(text, voice, onDone)
+
     /** Corta a fala atual, se houver. */
     fun stop()
 

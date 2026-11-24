@@ -24,7 +24,8 @@ class CenariosRevisaoTest {
         conferir("o lance decisivo (g4??) está entre os momentos-chave") { revisao.moments.any { it.san == "g4" && it.byPlayer } }
         conferir("o resumo cita o g4 (casa ou número falado do lance)") { "g4" in revisao.summary || "segundo lance" in revisao.summary }
         conferir("o resumo não traz número de lance nem símbolos") {
-            !Regex("""\d+\.|[+#]|\?\?""").containsMatchIn(revisao.summary)
+            // O número do lance ("2. g4"); a casa no fim da frase ("para g4.") não conta.
+            !Regex("""(?<![a-h])\d+\.|[+#]|\?\?""").containsMatchIn(revisao.summary)
         }
         conferir("a revisão numera o g4 como 2. g4 (o diretor e a linha do tempo usam o mesmo formatador)") {
             revisao.moments.first { it.san == "g4" }.label == "2. g4"
