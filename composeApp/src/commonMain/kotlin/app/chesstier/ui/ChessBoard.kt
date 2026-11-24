@@ -165,7 +165,7 @@ fun ChessBoardView(
     val slideProbe = LocalSlideProbe.current
     val slideProgress = remember { Animatable(1f) }
     val previousGrid = remember { Ref<List<List<Char?>>?>(enterFrom?.let(::parseGrid)) }
-    val memo = remember(dropMemo) { dropMemo ?: DropMemo() }
+    val memo = remember { dropMemo ?: DropMemo() } // the memo of the first composition lasts: swapping it would lose a drop in flight
     val highlightAlpha = remember { Animatable(0f) }
     val arrowsProgress = remember { Animatable(0f) }
     val flash = remember { Animatable(0f) }

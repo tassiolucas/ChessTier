@@ -1,11 +1,17 @@
 package app.chesstier.academy.training
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
 import app.chesstier.chess.ChessGame
 import app.chesstier.training.pack.TrainingPackReader
@@ -50,7 +56,7 @@ class TrainingMoveMotionTest {
             val actions = TrainingActions({}, {}, { act(flow::tryAgain) }, { act(flow::askForHelp) }, { act(flow::showHint) }, { act(flow::askForHelp) }, {}, {}, { act(flow::settled) })
             CompositionLocalProvider(LocalSlideProbe provides { from, to, piece -> glides += Glide(piece, from, to) }) {
                 ChessTierTheme(night = false) {
-                    TrainingScreen(view, ctx, trainingInteraction(flow) { act(it) }.takeIf { flow.acceptsMoves }, actions)
+                    androidx.compose.foundation.layout.Box(Modifier.width(360.dp)) { TrainingScreen(view, ctx, trainingInteraction(flow) { act(it) }.takeIf { flow.acceptsMoves }, actions) } // a phone-wide board, so every square is inside the test window
                 }
             }
         }
@@ -129,5 +135,69 @@ class TrainingMoveMotionTest {
         assertEquals(before, flow.fen)
         assertIs<TrainingView.Run>(flow.view())
         assertTrue(piece != '.')
+    }
+
+    private fun androidx.compose.ui.test.ComposeUiTest.squareCenter(square: String): Offset {
+        val cell = onNodeWithTag(TRAINING_BOARD_TAG).fetchSemanticsNode().size.width / 8f // white at the bottom
+        return Offset((square[0] - 'a' + 0.5f) * cell, (8 - (square[1] - '0') + 0.5f) * cell)
+    }
+
+    /** The finger: picks the piece on [from], carries it and lets go on [to]; the board is not told anything else. */
+    private fun androidx.compose.ui.test.ComposeUiTest.dragPiece(from: String, to: String) {
+        val a = squareCenter(from)
+        val b = squareCenter(to)
+        // the gesture's coroutine only runs when the test clock ticks, so each event gets its own tick
+        val board = onNodeWithTag(TRAINING_BOARD_TAG)
+        board.performTouchInput { down(a) }
+        mainClock.advanceTimeBy(16)
+        board.performTouchInput { moveTo((a + b) / 2f) }
+        mainClock.advanceTimeBy(16)
+        board.performTouchInput { moveTo(b) }
+        mainClock.advanceTimeBy(16)
+        board.performTouchInput { up() }
+        mainClock.advanceTimeBy(50)
+        waitForIdle()
+    }
+
+    private fun androidx.compose.ui.test.ComposeUiTest.toPhaseTwo(rig: Rig) {
+        while (rig.flow.stage.name == "GUIDED") { settle(rig.flow); val (f, t) = rig.lineMove(); tapMove(rig, f, t) }
+        settle(rig.flow)
+        rig.ticks() // the screen reads the flow again: the board is live for the finger
+        mainClock.advanceTimeBy(100)
+        waitForIdle()
+    }
+
+    /** #589 (QA): a WRONG move let go by hand stays where it fell; the board must not bring the piece back to the origin and slide it again. */
+    @Test fun aWrongMoveDraggedByHandDoesNotSlideAgainButTheRetryStillSlidesItHome() = runRig { rig ->
+        toPhaseTwo(rig)
+        val (from, to) = rig.lineMove()
+        val before = rig.flow.fen
+        val wrong = ChessGame.fromFen(before).legalMoves().first { it.from != from || it.to != to }
+        val wrongPiece = checkNotNull(ChessGame.fromFen(before).pieceAt(wrong.from))
+
+        rig.glides.clear()
+        dragPiece(wrong.from, wrong.to)
+        assertNotNull(rig.flow.mistakeOrNull(), "the wrong move was played")
+        mainClock.advanceTimeBy(SettleTiming.AUTO_RETRY_MS - 1000) // the whole time the explanation is on screen
+        waitForIdle()
+        assertEquals(emptyList(), rig.glides, "a piece let go by hand must not slide again, not even on the mistake path")
+
+        mainClock.advanceTimeBy(1200)
+        waitForIdle()
+        mainClock.advanceTimeBy(50)
+        assertNull(rig.flow.mistakeOrNull())
+        assertTrue(Glide(wrongPiece, wrong.to, wrong.from) in rig.glides, "\"Jogar de novo\" still slides it home: ${rig.glides}")
+    }
+
+    @Test fun aRightMoveDraggedByHandDoesNotSlideAgainEither() = runRig { rig ->
+        toPhaseTwo(rig)
+        val (from, to) = rig.lineMove()
+        val before = rig.flow.fen
+        rig.glides.clear()
+        dragPiece(from, to)
+        assertTrue(rig.flow.fen != before || rig.flow.settling != null, "the right move was played")
+        mainClock.advanceTimeBy(300)
+        waitForIdle()
+        assertTrue(rig.glides.none { it.from == from && it.to == to }, "the dragged move must not glide: ${rig.glides}")
     }
 }
