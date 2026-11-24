@@ -7,12 +7,26 @@ import app.chesstier.speech.pack.VoicePackManifest
 import app.chesstier.speech.pack.VoicePackRepository
 import app.chesstier.speech.pack.VoicePackStore
 import app.chesstier.speech.pack.voiceHttpClient
+import app.chesstier.speech.pack.installVoiceTimeouts
 import app.chesstier.speech.pack.voiceLineHash
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.MockEngineConfig
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import io.ktor.utils.io.writer
+import io.ktor.utils.io.writeFully
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runTest
 import java.net.InetSocketAddress
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
@@ -119,13 +133,33 @@ class VoiceNetworkResilienceTest {
         assertEquals(1, hits.getValue("/missing").get(), "404 não é repetido")
     }
 
+    /**
+     * Tempo virtual (sem servidor nem relógio de parede): o motor falso manda os cabeçalhos e 100 dos 1000 bytes e
+     * trava. Só o timeout total da política tira o cliente daí; o relógio é o do `runTest`, então a conta é exata e
+     * não depende da carga do runner.
+     */
     @Test
-    fun aBodyThatStallsMidwayTimesOutInsteadOfHangingForever() = runBlocking {
-        val started = System.nanoTime()
-        assertNull(source().fetchBytes(url("/stalled")))
-        // A 3ª tentativa pode morrer numa conexão reaproveitada que o servidor falso já fechou, sem chegar ao handler.
-        assertTrue(hits.getValue("/stalled").get() in 2..3)
-        assertTrue((System.nanoTime() - started) / 1_000_000 < 8_000)
+    fun aBodyThatStallsMidwayTimesOutInsteadOfHangingForever() = runTest {
+        var attempts = 0
+        val engine = MockEngine { _ ->
+            attempts++
+            // O corpo vive no contexto da chamada (como num motor real): cortar a chamada fecha o canal com a causa.
+            val channel = CoroutineScope(currentCoroutineContext()).writer {
+                channel.writeFully(body, 0, 100)
+                channel.flush()
+                awaitCancellation() // nunca fecha: o corpo trava no meio
+            }.channel
+            respond(channel, HttpStatusCode.OK, headersOf(HttpHeaders.ContentLength, body.size.toString()))
+        }.also { (it.config as MockEngineConfig).dispatcher = StandardTestDispatcher(testScheduler) }
+        val http = HttpClient(engine) { installVoiceTimeouts(policy) }
+
+        val result = KtorVoicePackSource(http, policy).fetchBytes("http://voz.test/stalled")
+
+        assertNull(result)
+        assertEquals(policy.maxAttempts, attempts, "cada tentativa travada é cortada e repetida até maxAttempts")
+        // 3 x requestTimeout (1000ms) + esperas de backoff (50 + 100ms), exatos no relógio virtual.
+        assertEquals(3 * policy.requestTimeoutMs + 50 + 100, testScheduler.currentTime)
+        http.close()
     }
 
     @Test
