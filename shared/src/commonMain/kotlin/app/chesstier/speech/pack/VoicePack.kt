@@ -21,6 +21,9 @@ data class VoicePackConfig(
 /** Áudio pronto para tocar: caminho de um arquivo local e, se houver, o alinhamento palavra a palavra. */
 data class AudioRef(val path: String, val durationMs: Long = 0, val alignment: VoiceAlignment? = null)
 
+/** Uma entrada do pacote pronta para tocar: o [id] do catálogo (vazio em manifest antigo), o [hash] do MP3 e o [audio]. */
+class ResolvedClip(val id: String, val hash: String, val audio: AudioRef)
+
 /** Rede (porta): devolve null em qualquer falha. */
 interface VoicePackSource {
     suspend fun fetchText(url: String): String?
@@ -89,6 +92,13 @@ class VoicePackManifest internal constructor(
 ) {
     /** hash -> duração em ms. */
     val lines: Map<String, Long> get() = entries.mapValues { it.value.durationMs }
+
+    /** id do catálogo (`TATICA.garfo.2`) -> hash do MP3 (#612). Id vazio fica de fora; id repetido vale o primeiro. */
+    val hashById: Map<String, String> by lazy(LazyThreadSafetyMode.NONE) {
+        val out = LinkedHashMap<String, String>()
+        for ((hash, entry) in entries) if (entry.id.isNotBlank()) out.getOrPut(entry.id) { hash }
+        out
+    }
 
     companion object {
         const val SCHEMA = 1

@@ -146,40 +146,66 @@ class VoicePackRepository(
      * Garante a fala [text] em disco, baixando-a se ela está no manifest mas ainda não veio (sob demanda).
      * Quem chama limita a espera; sem rede, devolve null e a fala fica só em texto.
      */
-    suspend fun ensure(text: String): AudioRef? {
-        lookup(text)?.let { return it }
+    suspend fun ensure(text: String): AudioRef? = ensureClips(emptyList(), text)?.singleOrNull()?.audio
+
+    /** Como [ensure], para a fala de [ids] (ou, sem id no manifest, do texto): devolve todas as entradas em disco, ou null. */
+    suspend fun ensureClips(ids: List<String>, text: String): List<ResolvedClip>? {
         val pack = manifest ?: return null
-        val hash = voiceLineHash(pack.coachId, pack.voiceVersion, text)
-        val entry = pack.entries[hash] ?: return null
-        if (download(pack, hash, entry) == Download.FAILED) return null
-        return lookup(text)
+        val hashes = hashesFor(pack, ids, text) ?: return null
+        for (hash in hashes) if (download(pack, hash, pack.entries.getValue(hash)) == Download.FAILED) return null
+        return resolve(pack, hashes)
     }
 
     /** true se [text] está no manifest do coach atual (ainda que o MP3 não esteja em disco). */
-    fun hasPending(text: String): Boolean {
+    fun hasPending(text: String): Boolean = hasPendingClips(emptyList(), text)
+
+    /** true se a fala de [ids] (ou o texto) está inteira no manifest do coach atual. */
+    fun hasPendingClips(ids: List<String>, text: String): Boolean {
         val pack = manifest ?: return false
-        return voiceLineHash(pack.coachId, pack.voiceVersion, text) in pack.entries
+        return hashesFor(pack, ids, text) != null
     }
 
-    // TODO(#612): buscar a fala por id do catálogo (VoiceLine) em vez do hash do texto, depois que o PR #615 (CatalogWriter/VoiceLine) for mesclado.
     /** MP3 da fala [text] (já limpa por `cleanForSpeech`) do coach selecionado, se estiver em disco. */
-    fun lookup(text: String): AudioRef? {
+    fun lookup(text: String): AudioRef? = lookupClips(emptyList(), text)?.singleOrNull()?.audio
+
+    /**
+     * As entradas da fala em disco, na ordem em que tocam. Procura pelos [ids] do catálogo (#612), que seguem valendo se o texto
+     * mudou um pouco desde a geração do pacote; só se algum id não está no manifest cai para o hash do [text]. Tudo ou nada.
+     */
+    fun lookupClips(ids: List<String>, text: String): List<ResolvedClip>? {
         val pack = manifest ?: return null
+        return resolve(pack, hashesFor(pack, ids, text) ?: return null)
+    }
+
+    /** Os hashes da fala: pelos [ids] se todos estão no manifest; senão pelo hash do [text]; null se nada casa. */
+    private fun hashesFor(pack: VoicePackManifest, ids: List<String>, text: String): List<String>? {
+        if (ids.isNotEmpty()) {
+            val byId = ids.map { pack.hashById[it] }
+            if (byId.all { it != null }) return byId.filterNotNull()
+        }
         val hash = voiceLineHash(pack.coachId, pack.voiceVersion, text)
+        return if (hash in pack.entries) listOf(hash) else null
+    }
+
+    private fun resolve(pack: VoicePackManifest, hashes: List<String>): List<ResolvedClip>? = hashes.map { hash ->
         val entry = pack.entries[hash] ?: return null
         val path = store.pathOf(lineName(pack.coachId, pack.voiceVersion, hash)) ?: return null
         val alignment = entry.alignment
             ?.let { store.read(alignName(pack, it)) }
             ?.let { VoiceAlignment.parse(it.decodeToString()) }
-        return AudioRef(path, entry.durationMs, alignment)
+        ResolvedClip(entry.id, hash, AudioRef(path, entry.durationMs, alignment))
     }
 
     /** O MP3 de [text] não tocou: apaga do cache para ser baixado de novo na próxima preparação. */
-    fun discard(text: String) {
+    fun discard(text: String) = discardClips(emptyList(), text)
+
+    /** Como [discard], para todas as entradas da fala de [ids] (ou do texto). */
+    fun discardClips(ids: List<String>, text: String) {
         val pack = manifest ?: return
-        val hash = voiceLineHash(pack.coachId, pack.voiceVersion, text)
-        store.delete(lineName(pack.coachId, pack.voiceVersion, hash))
-        pack.entries[hash]?.alignment?.let { store.delete(alignName(pack, it)) }
+        for (hash in hashesFor(pack, ids, text).orEmpty()) {
+            store.delete(lineName(pack.coachId, pack.voiceVersion, hash))
+            pack.entries[hash]?.alignment?.let { store.delete(alignName(pack, it)) }
+        }
     }
 
     private fun urlOf(coachId: String, file: String) =

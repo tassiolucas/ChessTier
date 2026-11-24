@@ -303,7 +303,7 @@ class TrainingFacade(
         val aloud = CoachPersonas.byId(_profile.value.coachId).speaksAloud(spec.intent)
         // A expressão troca no instante em que a fala começa (#622).
         reactions.onUtterance(spec, line)
-        say(text, if (spec.priority >= HIGH_SPEECH_FROM) SpeechPriority.HIGH else SpeechPriority.NORMAL, aloud)
+        say(text, if (spec.priority >= HIGH_SPEECH_FROM) SpeechPriority.HIGH else SpeechPriority.NORMAL, aloud, line?.ids.orEmpty())
         _coachChip.value = app.chesstier.academy.AcademyLinks.chipFor(spec)
         _coachDetail.value = line?.detail?.takeIf { it.isNotBlank() }
         return text
@@ -1632,13 +1632,13 @@ class TrainingFacade(
     }
 
     /** [aloud] false = só no balão do coach, sem TTS. */
-    private fun say(text: String, priority: Int = SpeechPriority.NORMAL, aloud: Boolean = true) {
+    private fun say(text: String, priority: Int = SpeechPriority.NORMAL, aloud: Boolean = true, ids: List<String> = emptyList()) {
         if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
         _coachChip.value = null // speak() põe o chip da fala depois, se ela tiver um
         _coachText.value = text
         _coachDetail.value = null
         _coachFeed.value = (listOf(text) + _coachFeed.value).take(MAX_FEED)
-        if (aloud) speech.speak(text, priority)
+        if (aloud) speech.speak(text, priority, ids)
     }
 
     /**

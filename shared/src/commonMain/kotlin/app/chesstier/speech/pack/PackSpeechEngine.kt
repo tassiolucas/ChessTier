@@ -1,5 +1,6 @@
 package app.chesstier.speech.pack
 
+import app.chesstier.platform.logInfo
 import app.chesstier.speech.SpeechCue
 import app.chesstier.speech.SpeechEngine
 import app.chesstier.speech.VoiceSpec
@@ -20,6 +21,8 @@ class PackSpeechEngine(
     private val repository: VoicePackRepository,
     private val player: AudioPlayer,
     private val scope: CoroutineScope? = null,
+    /** Log `ChessTier/Voice`; injetável para os testes lerem. */
+    private val log: (String) -> Unit = { logInfo(it, VOICE_TAG) },
 ) : SpeechEngine {
     @Volatile
     private var generation = 0
@@ -34,19 +37,21 @@ class PackSpeechEngine(
         cueListener = listener
     }
 
-    override fun speak(text: String, voice: VoiceSpec, onDone: () -> Unit) {
+    override fun speak(text: String, voice: VoiceSpec, onDone: () -> Unit) = speak(text, voice, emptyList(), onDone)
+
+    override fun speak(text: String, voice: VoiceSpec, ids: List<String>, onDone: () -> Unit) {
         val mine = ++generation
         player.stop()
         cueListener(null)
         player.setVolume(voice.volume)
-        val ref = repository.lookup(text)
+        val clips = repository.lookupClips(ids, text)
         when {
-            ref != null -> play(mine, ref, text, voice, onDone)
-            scope != null && repository.hasPending(text) -> scope.launch {
-                val fetched = withTimeoutOrNull(ON_DEMAND_WAIT_MS) { repository.ensure(text) }
+            clips != null -> play(mine, clips, text, ids, voice, onDone)
+            scope != null && repository.hasPendingClips(ids, text) -> scope.launch {
+                val fetched = withTimeoutOrNull(ON_DEMAND_WAIT_MS) { repository.ensureClips(ids, text) }
                 when {
                     mine != generation -> onDone() // cortada enquanto baixava; o SpeechQueue ignora o aviso
-                    fetched != null -> play(mine, fetched, text, voice, onDone)
+                    fetched != null -> play(mine, fetched, text, ids, voice, onDone)
                     else -> fallback(text, voice, onDone)
                 }
             }
@@ -54,25 +59,53 @@ class PackSpeechEngine(
         }
     }
 
-    private fun play(mine: Int, ref: AudioRef, text: String, voice: VoiceSpec, onDone: () -> Unit) {
+    /** Toca as [clips] da fala em sequência (bordão e frase); o balão acompanha o alinhamento das duas juntas. */
+    private fun play(mine: Int, clips: List<ResolvedClip>, text: String, ids: List<String>, voice: VoiceSpec, onDone: () -> Unit) {
         delegate.stop()
-        cueListener(SpeechCue(text, ref.alignment))
-        player.play(ref) { played ->
-            if (mine == generation) cueListener(null)
+        cueListener(SpeechCue(text, joinedAlignment(clips)))
+        playFrom(mine, clips, 0, text, ids, voice, onDone)
+    }
+
+    private fun playFrom(mine: Int, clips: List<ResolvedClip>, index: Int, text: String, ids: List<String>, voice: VoiceSpec, onDone: () -> Unit) {
+        val clip = clips[index]
+        log("play ${clip.id.ifBlank { "-" }} ${clip.hash.take(HASH_IN_LOG)}")
+        player.play(clip.audio) { played ->
             when {
                 mine != generation -> onDone() // cortada por outra fala; o SpeechQueue ignora o aviso
-                played -> onDone()
+                played && index < clips.lastIndex -> playFrom(mine, clips, index + 1, text, ids, voice, onDone)
+                played -> {
+                    cueListener(null)
+                    onDone()
+                }
                 else -> {
-                    repository.discard(text)
+                    cueListener(null)
+                    repository.discardClips(ids, text)
                     fallback(text, voice, onDone)
                 }
             }
         }
     }
 
+    /** O alinhamento da fala inteira: o de cada entrada, uma depois da outra; sem o de alguma, null (o balão digita normal). */
+    private fun joinedAlignment(clips: List<ResolvedClip>): VoiceAlignment? {
+        var joined: VoiceAlignment? = null
+        var offset = 0L
+        for (clip in clips) {
+            val next = clip.audio.alignment ?: return null
+            joined = joined?.followedBy(next, offset) ?: next
+            offset += clip.audio.durationMs.takeIf { it > 0 } ?: next.words.last().endMs
+        }
+        return joined
+    }
+
     /** Sem áudio: TTS da plataforma, ou só o texto do balão para quem nunca usa TTS. */
     private fun fallback(text: String, voice: VoiceSpec, onDone: () -> Unit) {
-        if (repository.ttsFree) onDone() else delegate.speak(text, voice, onDone)
+        if (repository.ttsFree) {
+            log("miss ${text.take(MISS_IN_LOG)}")
+            onDone()
+        } else {
+            delegate.speak(text, voice, onDone)
+        }
     }
 
     override fun stop() {
@@ -84,5 +117,7 @@ class PackSpeechEngine(
 
     companion object {
         const val ON_DEMAND_WAIT_MS = 1_500L
+        private const val HASH_IN_LOG = 8
+        private const val MISS_IN_LOG = 40
     }
 }
