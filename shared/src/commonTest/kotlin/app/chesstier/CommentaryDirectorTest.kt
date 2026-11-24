@@ -333,6 +333,14 @@ class CommentaryDirectorTest {
         assertNull(director().onMove(mv(1, Concept.PASSED_PAWN_PUSH, san = "e4", to = "e4", piece = PieceType.PAWN)))
     }
 
+    @Test fun p2AdvanceCooldownOfTenPliesKeepsTheSecondOneSilent() {
+        // Gap de 6 plies: a janela da rotina (Normal = 4) já abriu, então só o cooldown de 10 do P2 segura o segundo avanço.
+        val d = director()
+        assertEvent(d.onMove(mv(1, Concept.PASSED_PAWN_PUSH, san = "e6", to = "e6", piece = PieceType.PAWN)), P2)
+        assertNull(d.onMove(mv(7, Concept.PASSED_PAWN_PUSH, san = "d6", to = "d6", piece = PieceType.PAWN)), "2º avanço dentro de 10 plies")
+        assertEvent(d.onMove(mv(11, Concept.PASSED_PAWN_PUSH, san = "d7", to = "d7", piece = PieceType.PAWN)), P2)
+    }
+
     @Test fun p2PromotionHasPriority85AndAShortCooldown() {
         val d = director()
         assertEvent(d.onMove(mv(1, san = "e8=Q", to = "e8", piece = PieceType.PAWN)), P2, Intent.PASSED_PAWN, 85)
@@ -453,6 +461,19 @@ class CommentaryDirectorTest {
         d.onMove(mv(1, read = read(win = 35.0)))
         d.onMove(mv(2, read = read(win = 36.0)))
         assertEvent(d.onMove(mv(3, read = read(win = 62.0))), F3, Intent.TURNAROUND, 78)
+    }
+
+    @Test fun f3CooldownOfEightPliesKeepsTheSecondTurnaroundSilent() {
+        // Virada boa no ply 3 e virada ruim no ply 5 (2 plies depois: o mínimo da classe B já passou); só o cooldown de 8 do F3 segura a segunda.
+        val d = director()
+        d.onMove(mv(1, read = read(win = 35.0)))
+        d.onMove(mv(2, read = read(win = 36.0)))
+        assertEvent(d.onMove(mv(3, read = read(win = 62.0))), F3)
+        d.onMove(mv(4, read = read(win = 61.0)))
+        assertNull(d.onMove(mv(5, read = read(win = 38.0))), "2ª virada dentro de 8 plies")
+        d.onMove(mv(9, read = read(win = 37.0)))
+        d.onMove(mv(10, read = read(win = 37.0)))
+        assertEvent(d.onMove(mv(11, read = read(win = 63.0))), F3)
     }
 
     @Test fun f3IsSilentWhenASpecificEventSpokeOnTheSameMove() {
