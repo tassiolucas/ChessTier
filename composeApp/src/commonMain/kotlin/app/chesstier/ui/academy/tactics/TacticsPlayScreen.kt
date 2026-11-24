@@ -19,7 +19,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -31,8 +34,11 @@ import app.chesstier.academy.tactics.CycleRun
 import app.chesstier.academy.tactics.DailyPuzzle
 import app.chesstier.academy.tactics.TacticsRun
 import app.chesstier.academy.tactics.TacticsSelector
+import app.chesstier.academy.tactics.TacticsState
 import app.chesstier.academy.tactics.WoodpeckerSet
 import app.chesstier.chess.ChessGame
+import app.chesstier.coach.director.ArrowStyle
+import app.chesstier.coach.director.BoardArrow
 import app.chesstier.game.PlayerColor
 import app.chesstier.platform.currentTimeMillis
 import app.chesstier.puzzle.LessonPosition
@@ -48,6 +54,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val THEME_SESSION_SIZE = 10
 private const val MS_PER_DAY = 86_400_000L
+private const val REVEAL_STEP_MS = 700L
 
 /** Formats seconds as m:ss. */
 @Composable
@@ -58,51 +65,65 @@ fun clockText(seconds: Int): String = stringResource(Res.string.academy_tactics_
 fun TacticsPlayScreen(facade: TrainingFacade, mode: String, onBack: () -> Unit) {
     val pool by produceState<List<LessonPosition>?>(null, mode) { value = TacticsPool.shared.load(mode.takeIf { it.startsWith("theme:") }?.removePrefix("theme:")) }
     val loaded = pool
-    BoardColumn(Modifier.padding(16.dp)) {
-        if (loaded == null) {
-            Text(stringResource(Res.string.academy_tactics_play_loading), color = ChessTier.colors.support)
-            return@BoardColumn
-        }
-        val state = remember(mode) { facade.tacticsStore.load() }
-        val positions = remember(loaded, mode) {
-            when {
-                mode == "daily" -> listOfNotNull(DailyPuzzle.pick(loaded, currentTimeMillis() / MS_PER_DAY))
-                mode == "cycle" -> WoodpeckerSet.of(loaded)
-                mode.startsWith("theme:") ->
-                    TacticsSelector.select(loaded, mode.removePrefix("theme:"), state.rating.rating.roundToInt(), state.solved).take(THEME_SESSION_SIZE)
-                else -> emptyList()
-            }
-        }
-        if (positions.isEmpty()) {
-            Text(stringResource(Res.string.academy_tactics_play_empty), color = ChessTier.colors.support)
-            DsButton(stringResource(Res.string.academy_tactics_back), onBack, Modifier.fillMaxWidth())
-            return@BoardColumn
-        }
-        Session(facade, mode, positions, onBack)
-    }
+    if (loaded == null) BoardColumn(Modifier.padding(16.dp)) { Text(stringResource(Res.string.academy_tactics_play_loading), color = ChessTier.colors.support) }
+    else TacticsPlayContent(facade, mode, loaded, onBack)
 }
 
+/** Screen state that is not the run: it must outlive [BoardColumn] switching between its portrait and landscape trees. */
+private class PlayUi {
+    var tick by mutableStateOf(0)
+    var revealedMoves by mutableStateOf(0)
+}
+
+/**
+ * The session over an already loaded [pool] (the part of the screen that does not wait for the bank; tests give it a small one).
+ * The run and the UI state are held here, above [BoardColumn]: rotating swaps the column's two trees, which drops what is remembered below it (#619).
+ */
 @Composable
-private fun BoardColumnScope.Session(facade: TrainingFacade, mode: String, positions: List<LessonPosition>, onBack: () -> Unit) {
-    val saved = remember(mode) { facade.tacticsStore.load() }
+internal fun TacticsPlayContent(facade: TrainingFacade, mode: String, pool: List<LessonPosition>, onBack: () -> Unit) {
     val isTheme = mode.startsWith("theme:")
+    val themeNames = TacticsCatalog.themes.associate { it.key to tacticsThemeText(it.key, "name") }
+    val tacticsLabel = stringResource(Res.string.mistake_theme_tactics)
+    val sourceLabel = if (isTheme) tacticsThemeText(mode.removePrefix("theme:"), "name") else stringResource(Res.string.academy_resume_tactics_cycle_title)
+    val onMiss: (String, String, Set<String>) -> Unit = { fen, best, themes ->
+        facade.reportMistake(MistakeOrigin.TACTICS, fen, best, sourceLabel, themes.firstNotNullOfOrNull { themeNames[it] } ?: tacticsLabel)
+    }
+    // Saved as the run's snapshot (#619): a font-scale, theme or language change recreates the Activity and replays it, same positions, rating and clock.
+    val run = rememberSaveable(mode, saver = tacticsRunSaver(pool, onMiss)) {
+        val state = facade.tacticsStore.load()
+        TacticsRun(pickPositions(mode, pool, state), state.rating, currentTimeMillis(), state.woodpecker.nextCycle, onMiss)
+    }
+    val ui = remember(run) { PlayUi() }
+    BoardColumn(Modifier.padding(16.dp)) { Session(facade, mode, run, ui, onBack) }
+}
+
+/** The positions of the session: the daily puzzle, the fixed cycle set, or the theme's pick for the current rating. */
+private fun pickPositions(mode: String, pool: List<LessonPosition>, state: TacticsState): List<LessonPosition> = when {
+    mode == "daily" -> listOfNotNull(DailyPuzzle.pick(pool, currentTimeMillis() / MS_PER_DAY))
+    mode == "cycle" -> WoodpeckerSet.of(pool)
+    mode.startsWith("theme:") ->
+        TacticsSelector.select(pool, mode.removePrefix("theme:"), state.rating.rating.roundToInt(), state.solved).take(THEME_SESSION_SIZE)
+    else -> emptyList()
+}
+
+/** Saves the run as its [TacticsRun.snapshot], so a rotation or font change replays it instead of starting over (#619). */
+private fun tacticsRunSaver(pool: List<LessonPosition>, onMiss: (String, String, Set<String>) -> Unit): Saver<TacticsRun, String> =
+    Saver(save = { it.snapshot }, restore = { TacticsRun.restore(it, pool, onMiss) })
+
+@Composable
+private fun BoardColumnScope.Session(facade: TrainingFacade, mode: String, run: TacticsRun, ui: PlayUi, onBack: () -> Unit) {
+    val isTheme = mode.startsWith("theme:")
+    val positions = run.positions
+    if (positions.isEmpty()) {
+        Text(stringResource(Res.string.academy_tactics_play_empty), color = ChessTier.colors.support)
+        DsButton(stringResource(Res.string.academy_tactics_back), onBack, Modifier.fillMaxWidth())
+        return
+    }
     RecordResume(
         remember(facade) { app.chesstier.ui.academy.ResumeTarget(facade.tacticsArea, facade.academyStore) }, mode,
         if (isTheme) tacticsThemeText(mode.removePrefix("theme:"), "name") else stringResource(Res.string.academy_resume_tactics_cycle_title),
         stringResource(if (isTheme) Res.string.academy_resume_tactics_theme else Res.string.academy_resume_tactics_cycle),
     )
-    val themeNames = TacticsCatalog.themes.associate { it.key to tacticsThemeText(it.key, "name") }
-    val tacticsLabel = stringResource(Res.string.mistake_theme_tactics)
-    val sourceLabel = if (isTheme) tacticsThemeText(mode.removePrefix("theme:"), "name") else stringResource(Res.string.academy_resume_tactics_cycle_title)
-    val run = remember(positions) {
-        TacticsRun(positions, saved.rating) { fen, best, themes ->
-            facade.reportMistake(MistakeOrigin.TACTICS, fen, best, sourceLabel, themes.firstNotNullOfOrNull { themeNames[it] } ?: tacticsLabel)
-        }
-    }
-    val startedAt = remember(positions) { currentTimeMillis() }
-    var tick by remember { mutableStateOf(0) }
-    var wrong by remember { mutableStateOf(false) }
-    var summary by remember { mutableStateOf<String?>(null) }
     val doneText = stringResource(Res.string.academy_tactics_play_done)
 
     fun persist() {
@@ -112,23 +133,26 @@ private fun BoardColumnScope.Session(facade: TrainingFacade, mode: String, posit
         facade.tacticsStore.save(state)
     }
 
-    if (mode.startsWith("theme:")) {
+    if (isTheme) {
         Text(tacticsThemeText(mode.removePrefix("theme:"), "name"), style = ChessTier.type.speech.copy(color = ChessTier.colors.ink, fontSize = 24.sp))
         Text(tacticsThemeText(mode.removePrefix("theme:"), "def"), color = ChessTier.colors.support)
     }
     val current = run.current
-    val version = tick
+    val version = ui.tick
     if (current == null) {
         val clean = run.results.count { it.second }
-        val seconds = remember { ((currentTimeMillis() - startedAt) / 1000).toInt() }
-        val before = saved.woodpecker
-        val after = remember { before.record(CycleRun(before.nextCycle, seconds, clean, positions.size)) }
+        val seconds = remember { ((currentTimeMillis() - run.startedAt) / 1000).toInt() }
+        // After a recreation the cycle may already be in the store: it is not recorded twice.
+        val before = remember { facade.tacticsStore.load().woodpecker }
+        val already = before.runs.firstOrNull { it.number == run.cycleNumber }
+        val after = remember { if (already != null) before else before.record(CycleRun(run.cycleNumber, seconds, clean, positions.size)) }
         LaunchedEffect(Unit) {
             persist()
             if (mode == "cycle" && after != before) facade.tacticsStore.save(facade.tacticsStore.load().copy(woodpecker = after))
         }
         val cycleMessage = if (mode == "cycle") {
-            if (after != before) stringResource(Res.string.academy_tactics_cycle_done_ok, before.nextCycle, clockText(seconds), clockText(after.targetSeconds ?: 0))
+            if (already != null || after != before)
+                stringResource(Res.string.academy_tactics_cycle_done_ok, run.cycleNumber, clockText(already?.seconds ?: seconds), clockText(after.targetSeconds ?: 0))
             else stringResource(Res.string.academy_tactics_cycle_done_retry)
         } else null
         Text(doneText, style = ChessTier.type.speech.copy(color = ChessTier.colors.ink, fontSize = 24.sp))
@@ -141,50 +165,61 @@ private fun BoardColumnScope.Session(facade: TrainingFacade, mode: String, posit
     val game = remember(current.fen(), version) { ChessGame.fromFen(current.fen()) }
     val white = game.fen().split(' ').getOrNull(1) != "b"
     Text(stringResource(Res.string.academy_tactics_play_progress, run.results.size + 1, positions.size), color = ChessTier.colors.support)
-    var hint by remember(current) { mutableStateOf<PuzzleHint?>(null) }
-    var solvedTo by remember(current) { mutableStateOf<String?>(null) }
+    val hint = run.shownHint
+    val revealed = run.revealed
+    // "Ver a solução": the line plays on the board, one move at a time, and waits for Next (#619).
+    LaunchedEffect(current, revealed) {
+        if (!revealed) ui.revealedMoves = 0
+        else for (i in ui.revealedMoves until run.solutionLine.size) { delay(REVEAL_STEP_MS); ui.revealedMoves = i + 1 }
+    }
+    val lineShown = revealed && ui.revealedMoves >= run.solutionLine.size
+    val board = remember(game, revealed, ui.revealedMoves) {
+        if (!revealed) game else game.copy().also { g -> run.solutionLine.take(ui.revealedMoves).forEach { g.applyMove(it) } }
+    }
     val phase = rememberSolvePhase(current.isSolved, current)
-    val interaction = remember(current.fen(), current.isSolved, version) {
+    val interaction = remember(current.fen(), current.isSolved, revealed, version) {
         BoardInteraction(
-            canPick = { sq -> !current.isSolved && game.pieceAt(sq)?.let { it.isUpperCase() == white } == true },
+            canPick = { sq -> !current.isSolved && !revealed && game.pieceAt(sq)?.let { it.isUpperCase() == white } == true },
             targetsFrom = { sq -> game.legalMoves().filter { it.from == sq }.map { it.to }.toSet() },
             onMove = { from, to ->
                 val promo = game.promotionChoices(from, to).firstOrNull { it.lowercaseChar() == 'q' }
                 val move = app.chesstier.chess.Move.fromUci(from + to + (promo?.lowercaseChar() ?: ""))
                 if (move != null) {
-                    val attempt = run.attempt(move)
-                    wrong = attempt == PuzzleAttempt.Wrong
-                    if ((attempt as? PuzzleAttempt.Correct)?.solved == true) solvedTo = to
-                    hint = null
-                    tick++
+                    run.attempt(move)
+                    ui.tick++
                 }
             },
         )
     }
     ChessBoardView(
-        placement = game.placement,
+        placement = board.placement,
         userColor = if (white) PlayerColor.WHITE else PlayerColor.BLACK,
         orientation = null,
         highlight = null,
-        hintArrow = (hint as? PuzzleHint.FullMove)?.let { it.move.from to it.move.to },
+        hintSquare = when (hint) {
+            is PuzzleHint.FromSquare -> hint.square
+            is PuzzleHint.FullMove -> hint.move.from
+            else -> null
+        },
+        arrows = (hint as? PuzzleHint.FullMove)?.let { listOf(BoardArrow(it.move.from, it.move.to, ArrowStyle.HINT)) }.orEmpty(),
         interaction = interaction,
         modifier = Modifier.board(),
-        solvedSquare = solvedTo.takeIf { current.isSolved },
+        solvedSquare = run.solvedSquare.takeIf { current.isSolved },
     )
-    val h = hint
     val message = when {
         current.isSolved && phase == SolvePhase.CELEBRATING -> stringResource(Res.string.solve_bubble)
         current.isSolved -> stringResource(Res.string.academy_tactics_play_right)
-        wrong -> stringResource(Res.string.academy_tactics_play_wrong)
-        h is PuzzleHint.FromSquare -> stringResource(Res.string.academy_tactics_play_hint_piece, h.square)
-        h is PuzzleHint.Theme -> stringResource(Res.string.academy_tactics_play_hint_theme, h.concepts.joinToString { it.name.lowercase().replace('_', ' ') })
+        revealed -> stringResource(if (lineShown) Res.string.academy_tactics_play_solution_done else Res.string.academy_tactics_play_solution_showing)
+        run.missed -> stringResource(Res.string.academy_tactics_play_wrong)
+        hint is PuzzleHint.FullMove -> stringResource(Res.string.academy_tactics_play_hint_move, hint.move.from, hint.move.to)
+        hint is PuzzleHint.FromSquare -> stringResource(Res.string.academy_tactics_play_hint_piece, hint.square)
         else -> stringResource(Res.string.academy_tactics_play_prompt)
     }
     Text(message, color = ChessTier.colors.ink)
-    if (phase == SolvePhase.READY) {
-        DsButton(stringResource(Res.string.academy_tactics_play_next), { run.advance(); wrong = false; persist(); tick++ }, Modifier.fillMaxWidth(), primary = true)
-    } else if (!current.isSolved) {
-        DsButton(stringResource(Res.string.academy_tactics_play_hint), { hint = run.hint(); wrong = false }, Modifier.fillMaxWidth())
-        DsButton(stringResource(Res.string.academy_tactics_play_give_up), { run.giveUp(); wrong = false; persist(); tick++ }, Modifier.fillMaxWidth())
+    if (phase == SolvePhase.READY || lineShown) {
+        DsButton(stringResource(Res.string.academy_tactics_play_next), { run.advance(); persist(); ui.tick++ }, Modifier.fillMaxWidth(), primary = true)
+    } else if (!current.isSolved && !revealed) {
+        DsButton(stringResource(Res.string.academy_tactics_play_hint), { run.hint(); ui.tick++ }, Modifier.fillMaxWidth())
+        DsButton(stringResource(Res.string.academy_tactics_play_give_up), { run.showSolution(); ui.tick++ }, Modifier.fillMaxWidth())
     }
 }

@@ -90,6 +90,7 @@ private class Ref<T>(var value: T)
 
 private const val LIFT_SCALE = 0.42f
 private const val LIFT_UP = 0.62f
+private const val HINT_SQUARE_ALPHA = 0.5f
 
 /**
  * Tabuleiro "papel impresso" com movimento suave:
@@ -107,6 +108,8 @@ fun ChessBoardView(
     modifier: Modifier = Modifier,
     checkSquare: String? = null,
     hintArrow: Pair<String, String>? = null,
+    /** Square of the piece a hint points at (#619): tinted and outlined under the piece. */
+    hintSquare: String? = null,
     interaction: BoardInteraction? = null,
     /** Setas de ensino (ameaça em vermelho, ideia/dica mais suaves), com entrada em fade. */
     arrows: List<app.chesstier.coach.director.BoardArrow> = emptyList(),
@@ -407,6 +410,10 @@ fun ChessBoardView(
                     tint(h.from, palette.lastMoveFrom, a)
                     tint(h.to, palette.lastMoveTo, a)
                 }
+            }
+            hintSquare?.let { sq ->
+                tint(sq, palette.hintArrow, HINT_SQUARE_ALPHA)
+                outline(sq, palette.hintArrow)
             }
             val markCorner: (String) -> Offset = { sq -> screenOf(sq, flip).let { (c, r) -> Offset(c * cell, r * cell) } }
             drawMarksUnder(marks, cell, feedbackGood, BoardFeedback.LastMove, markCorner)

@@ -1,0 +1,199 @@
+package app.chesstier.ui.academy.tactics
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
+import androidx.compose.runtime.saveable.SaveableStateRegistry
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.runSkikoComposeUiTest
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import app.chesstier.TrainingFacade
+import app.chesstier.board.MockChessnutBoard
+import app.chesstier.puzzle.LessonPosition
+import app.chesstier.resources.Res
+import app.chesstier.resources.academy_tactics_play_give_up
+import app.chesstier.resources.academy_tactics_play_hint
+import app.chesstier.resources.academy_tactics_play_hint_move
+import app.chesstier.resources.academy_tactics_play_hint_piece
+import app.chesstier.resources.academy_tactics_play_next
+import app.chesstier.resources.academy_tactics_play_progress
+import app.chesstier.resources.academy_tactics_play_solution_done
+import app.chesstier.ui.ChessTierTheme
+import app.chesstier.ui.LocalBoardProbe
+import app.chesstier.ui.boardRect
+import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.getString
+
+/**
+ * #619, the four defects of the tactics cycle: (1) rotating or changing the font scale kept losing the step, (2) "Ver a solução"
+ * jumped to the next puzzle without showing it, (3) "Dica" had no visible effect, (4) in landscape the buttons left the screen.
+ * The cycle runs on two tiny puzzles (back-rank mate in one) so no bank has to load.
+ */
+@OptIn(ExperimentalTestApi::class)
+class TacticsPlayTest {
+    private val fen = "6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1"
+    private val pool = listOf(
+        LessonPosition("a", fen, listOf("a1a8"), 1500, setOf("backRankMate")),
+        LessonPosition("b", fen, listOf("a1a8"), 1600, setOf("backRankMate")),
+    )
+
+    private fun str(res: org.jetbrains.compose.resources.StringResource, vararg args: Any) = runBlocking { getString(res, *args) }
+    private val progress1 get() = str(Res.string.academy_tactics_play_progress, 1, 2)
+    private val progress2 get() = str(Res.string.academy_tactics_play_progress, 2, 2)
+
+    /** Same as StateRestorationTester, whose registry desktop lacks: saves, drops the whole composition and composes again from the saved map. */
+    private class Recreation {
+        var registry by mutableStateOf(SaveableStateRegistry(null) { true })
+        var alive by mutableStateOf(true)
+        var fontScale by mutableStateOf(1f)
+        var landscape by mutableStateOf(false)
+        val boards = mutableListOf<Rect>()
+
+        @Composable fun Host(facade: TrainingFacade, pool: List<LessonPosition>) {
+            if (!alive) return
+            val d = LocalDensity.current
+            CompositionLocalProvider(
+                LocalSaveableStateRegistry provides registry,
+                LocalDensity provides Density(d.density, fontScale),
+                LocalBoardProbe provides { boards += it.boardRect() },
+            ) {
+                ChessTierTheme(night = false) {
+                    Box(Modifier.size(if (landscape) 640.dp else 360.dp, if (landscape) 360.dp else 640.dp)) {
+                        TacticsPlayContent(facade, "cycle", pool, onBack = {})
+                    }
+                }
+            }
+        }
+    }
+
+    // The board animates for ever: the clock is stepped by hand, never waited to idle.
+    private fun SkikoComposeUiTest.settle(ms: Long = 2_000) { repeat((ms / 250).toInt()) { mainClock.advanceTimeBy(250) } }
+    private fun SkikoComposeUiTest.recreate(r: Recreation) {
+        val saved = r.registry.performSave()
+        r.alive = false
+        settle()
+        r.registry = SaveableStateRegistry(saved) { true }
+        r.alive = true
+        settle()
+    }
+    private fun SkikoComposeUiTest.has(text: String) = onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+    private fun SkikoComposeUiTest.tap(text: String) { onNodeWithText(text).performClick(); settle() }
+
+    private fun run(body: SkikoComposeUiTest.(Recreation, TrainingFacade) -> Unit) {
+        val facade = TrainingFacade(board = MockChessnutBoard(), random = Random(1)).also { runBlocking { it.initialize() } }
+        runSkikoComposeUiTest(size = Size(800f, 800f)) {
+            mainClock.autoAdvance = false
+            val r = Recreation()
+            setContent { r.Host(facade, pool) }
+            settle()
+            body(r, facade)
+        }
+    }
+
+    /** Pixels of the board only, so a text that changes with the state does not count as a change of the board. */
+    private fun SkikoComposeUiTest.boardPixels(r: Recreation): List<Int> {
+        val b = r.boards.last()
+        val map = onRoot().captureToImage().toPixelMap(b.left.toInt(), b.top.toInt(), b.width.toInt(), b.height.toInt())
+        return map.buffer.toList()
+    }
+
+    private fun SkikoComposeUiTest.solveByShowing() {
+        tap(str(Res.string.academy_tactics_play_give_up))
+        settle(3_000)
+        tap(str(Res.string.academy_tactics_play_next))
+    }
+
+    @Test fun rotatingKeepsTheStepOfTheCycle() = run { r, _ ->
+        solveByShowing()
+        assertTrue(has(progress2), "puzzle 2 after the first")
+        r.landscape = true
+        settle()
+        assertTrue(has(progress2), "rotation to landscape went back to the first puzzle")
+        assertFalse(has(progress1))
+        r.landscape = false
+        settle()
+        assertTrue(has(progress2), "rotation back to portrait lost the step")
+    }
+
+    @Test fun aFontScaleChangeKeepsTheStepOfTheCycle() = run { r, _ ->
+        solveByShowing()
+        recreate(r)
+        r.fontScale = 1.3f
+        settle()
+        assertTrue(has(progress2), "the cycle came back at puzzle 1 after the font change")
+        assertFalse(has(progress1))
+    }
+
+    @Test fun aRecreationWhileTheSolutionIsOnTheBoardKeepsItThere() = run { r, _ ->
+        tap(str(Res.string.academy_tactics_play_give_up))
+        recreate(r)
+        settle(3_000)
+        assertTrue(has(str(Res.string.academy_tactics_play_solution_done)))
+        assertTrue(has(progress1))
+    }
+
+    @Test fun showingTheSolutionAnimatesTheLineAndWaitsForNext() = run { r, _ ->
+        val before = boardPixels(r)
+        onNodeWithText(str(Res.string.academy_tactics_play_give_up)).performClick()
+        mainClock.advanceTimeBy(100)
+        assertTrue(has(progress1), "it must not jump to the next puzzle")
+        assertFalse(has(str(Res.string.academy_tactics_play_next)), "Next only once the line is on the board")
+        settle(3_000)
+        assertTrue(has(progress1), "it waits for the student")
+        assertTrue(has(str(Res.string.academy_tactics_play_solution_done)))
+        assertTrue(has(str(Res.string.academy_tactics_play_next)))
+        assertTrue(boardPixels(r) != before, "the rook goes to a8 on the board")
+        tap(str(Res.string.academy_tactics_play_next))
+        assertTrue(has(progress2))
+    }
+
+    @Test fun theHintMarksThePieceFirstAndThenTheMove() = run { r, _ ->
+        val plain = boardPixels(r)
+        tap(str(Res.string.academy_tactics_play_hint))
+        assertTrue(has(str(Res.string.academy_tactics_play_hint_piece, "a1")))
+        val piece = boardPixels(r)
+        assertTrue(piece != plain, "the first tap shows the piece on the board")
+        tap(str(Res.string.academy_tactics_play_hint))
+        assertTrue(has(str(Res.string.academy_tactics_play_hint_move, "a1", "a8")))
+        assertTrue(boardPixels(r) != piece, "the second tap adds the arrow")
+    }
+
+    @Test fun inLandscapeTheBoardKeepsItsHeightAndTheButtonsStayOnScreen() = run { r, _ ->
+        for (font in listOf(1f, 1.3f)) {
+            r.fontScale = font
+            r.landscape = true
+            settle()
+            val board = r.boards.last()
+            assertTrue(board.height <= 360f * r.boards.size.coerceAtLeast(1) && board.bottom <= 800f)
+            for (label in listOf(str(Res.string.academy_tactics_play_hint), str(Res.string.academy_tactics_play_give_up))) {
+                // The panel scrolls, but the buttons are reachable beside the board: inside the 640x360 box, not under the board's column.
+                val node = onNodeWithText(label).fetchSemanticsNode()
+                assertTrue(node.boundsInRoot.right <= 640f + 1f, "\"$label\" leaves the width at font $font: ${node.boundsInRoot}")
+                assertTrue(node.boundsInRoot.left >= board.right - 1f, "\"$label\" sits under the board at font $font")
+            }
+            assertEquals(true, r.boards.last().let { it.width <= 360f && it.height <= 360f }, "landscape board is a square no taller than the screen")
+        }
+    }
+}
