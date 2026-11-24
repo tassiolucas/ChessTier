@@ -172,9 +172,15 @@ Cada evento tem uma **classe**. Vale o evento de maior prioridade entre os que p
 | **C** (rotina) | T4, P1, P2, P4, P5, P6, P7, F1, F2, F5 | ≥ **janela** plies desde a última fala. Janela = 4 plies × frequência (**Pouco 8 · Normal 4 · Muito 2**; `CoachFrequency` já existe e o modo Automático continua decidindo pelos erros). |
 | **F** (silêncio longo) | F6 | Só depois de ≥ 14 plies sem fala. |
 
-Modos de ensino (`TeachMode`): **Sempre** = tudo; **Só erros graves** = classe A mais A2; **Nunca** = só G1 e A1. A dica T2 só existe em "Sempre" (D4).
+Modos de ensino (`TeachMode`): **Sempre** = tudo; **Só erros graves** = classe A mais A2; **Nunca** = G1, A1, A2 e E1 (a D2 manda que "alertas e erros graves sempre falam"; o erro grave sempre falou, então nenhum modo cala A1, A2 e E1). A dica T2 só existe em "Sempre" (D4).
 
 Eventos que dizem respeito à mesma ideia (mesmo motivo, mesmo conceito) respeitam o cooldown da tabela; a correção gradual de abertura (`GradualCorrection`: dama cedo, mesma peça, desenvolvimento) continua como está e usa as 118 falas de opinião da Sarah que já existem.
+
+**Desvios da I2 (#574) em relação ao texto original da seção 3** (registrados; o primeiro foi aprovado pelo Tássio via D2, os outros dois são limites de escopo):
+
+1. **Modo "Nunca".** Fala A1, A2 e E1, além de G1, conforme a D2. O texto anterior dizia "só G1 e A1".
+2. **T3 por mate deixado passar não existe ainda.** A regra T3 cobre só peça solta e garfo (`missed`); o mate deixado passar precisa do mate da posição *antes* do lance, que o `PositionRead` do lance não traz. Fica para quando a leitura da posição anterior estiver disponível (I13).
+3. **O porquê de lance bom sai.** Não é um dos 21 eventos e não tem família no catálogo (seção 6), então não há como falá-lo sem TTS. Saíram junto `OPINION` genérica, `OPPONENT_SLIP`/`OPPONENT_INTENT`, `BANTER` e elogio genérico. O erro grave mantém o porquê (`AllowsReply`/`BetterWas`).
 
 ### 3.4 Estado e tom
 
