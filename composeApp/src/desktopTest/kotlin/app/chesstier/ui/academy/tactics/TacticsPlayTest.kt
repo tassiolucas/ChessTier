@@ -41,6 +41,7 @@ import app.chesstier.resources.academy_tactics_play_next
 import app.chesstier.resources.academy_tactics_play_progress
 import app.chesstier.resources.academy_tactics_play_solution_done
 import app.chesstier.ui.ChessTierTheme
+import app.chesstier.ui.FullScreenFrame
 import app.chesstier.ui.LocalBoardProbe
 import app.chesstier.ui.boardRect
 import kotlin.random.Random
@@ -79,6 +80,9 @@ class TacticsPlayTest {
         /** Set to host the whole screen (with its load) instead of the already loaded content. */
         var screen: Pair<TacticsPool, TacticsPlaySessions>? = null
 
+        /** Wraps the screen in the app's FullScreenFrame, which swaps its own Row/Column trees with the window shape. */
+        var framed by mutableStateOf(false)
+
         @Composable fun Host(facade: TrainingFacade, pool: List<LessonPosition>) {
             if (!alive) return
             val d = LocalDensity.current
@@ -88,9 +92,12 @@ class TacticsPlayTest {
                 LocalBoardProbe provides { boards += it.boardRect() },
             ) {
                 ChessTierTheme(night = false) {
-                    Box(Modifier.size(if (landscape) 640.dp else 360.dp, if (landscape) 360.dp else 640.dp)) {
+                    Box(Modifier.size(if (landscape) 640.dp else 360.dp, if (landscape) 360.dp else if (framed) 780.dp else 640.dp)) {
                         val s = screen
                         if (s == null) TacticsPlayContent(facade, "cycle", pool, onBack = {})
+                        else if (framed) FullScreenFrame(onBack = {}) {
+                            TacticsPlayScreen(facade, "theme:backRankMate", onBack = {}, pools = s.first, sessions = s.second)
+                        }
                         else TacticsPlayScreen(facade, "theme:backRankMate", onBack = {}, pools = s.first, sessions = s.second)
                     }
                 }
@@ -220,13 +227,13 @@ class TacticsPlayTest {
         })
     }
 
-    private fun runScreen(body: SkikoComposeUiTest.(Recreation, DrawingBank, TacticsPlaySessions) -> Unit) {
+    private fun runScreen(framed: Boolean = false, body: SkikoComposeUiTest.(Recreation, DrawingBank, TacticsPlaySessions) -> Unit) {
         val facade = TrainingFacade(board = MockChessnutBoard(), random = Random(1)).also { runBlocking { it.initialize() } }
         val bank = DrawingBank()
         val sessions = TacticsPlaySessions(CoroutineScope(SupervisorJob() + Dispatchers.Unconfined))
         runSkikoComposeUiTest(size = Size(800f, 800f)) {
             mainClock.autoAdvance = false
-            val r = Recreation().also { it.screen = bank.pool() to sessions }
+            val r = Recreation().also { it.screen = bank.pool() to sessions; it.framed = framed }
             setContent { r.Host(facade, pool) }
             settle()
             body(r, bank, sessions)
@@ -254,5 +261,33 @@ class TacticsPlayTest {
         assertTrue(has(progress1))
         assertTrue(has(str(Res.string.academy_tactics_play_solution_done)), "the open solution was lost")
         assertEquals(1, bank.reads)
+    }
+
+    // ---- the window changes shape with no recreation (manifest configChanges=orientation|screenSize), inside the app's frame (#619, QA of adc32730) ----
+
+    @Test fun turningTheWindowInsideTheFrameKeepsTheStepAndTheOpenSolution() = runScreen(framed = true) { r, bank, _ ->
+        solveByShowing()
+        assertTrue(has(progress2), "puzzle 2 after the first")
+        tap(str(Res.string.academy_tactics_play_give_up))
+        settle(3_000)
+        assertTrue(has(str(Res.string.academy_tactics_play_solution_done)))
+        for (landscape in listOf(true, false, true)) {
+            r.landscape = landscape // wider than tall, the Activity is not recreated: only the frame and the column swap trees
+            settle(3_000)
+            val shape = if (landscape) "landscape" else "portrait"
+            assertTrue(has(progress2), "turning to $shape went back to puzzle 1")
+            assertFalse(has(progress1))
+            assertTrue(has(str(Res.string.academy_tactics_play_solution_done)), "turning to $shape lost the open solution")
+            assertFalse(has(str(Res.string.academy_tactics_play_loading)))
+        }
+        assertEquals(1, bank.reads, "the bank was read again")
+    }
+
+    @Test fun turningTheWindowWithoutTheFrameKeepsTheStepOfTheScreen() = runScreen { r, _, _ ->
+        solveByShowing()
+        assertTrue(has(progress2), "puzzle 2 after the first")
+        r.landscape = true
+        settle()
+        assertTrue(has(progress2), "turning to landscape went back to puzzle 1")
     }
 }
