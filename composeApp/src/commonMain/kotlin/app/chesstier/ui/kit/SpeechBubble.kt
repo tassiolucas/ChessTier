@@ -130,8 +130,10 @@ fun TypingSpeechBubble(
     // The sync follows the audio only if the cue is this page's line and has timings; otherwise normal typing.
     val synced = cue?.takeIf { !showAllAtOnce && it.alignment != null && cleanForSpeech(pages[state.page]) == it.text }
     LaunchedEffect(showAllAtOnce) { if (showAllAtOnce) state = state.tap() }
-    LaunchedEffect(pages, charsPerSecond, synced == null) {
-        if (synced != null || showAllAtOnce) return@LaunchedEffect
+    // The frame loops stop when the page is complete (and start again on the next page): a loop that never ends keeps the UI busy.
+    val pageDone = state.isPageComplete
+    LaunchedEffect(pages, charsPerSecond, synced == null, state.page, pageDone) {
+        if (synced != null || showAllAtOnce || pageDone) return@LaunchedEffect
         var last = 0L
         while (true) {
             withFrameMillis { now ->
@@ -141,7 +143,7 @@ fun TypingSpeechBubble(
         }
     }
     var wasSynced by remember(pages) { mutableStateOf(false) }
-    LaunchedEffect(synced) {
+    LaunchedEffect(synced, state.page, pageDone) {
         val alignment = synced?.alignment
         if (alignment == null) {
             // The voice ended (or was cut): never leave the page half written.
@@ -150,6 +152,7 @@ fun TypingSpeechBubble(
             return@LaunchedEffect
         }
         wasSynced = true
+        if (pageDone) return@LaunchedEffect
         var startMs = -1L
         while (true) {
             withFrameMillis { now ->
