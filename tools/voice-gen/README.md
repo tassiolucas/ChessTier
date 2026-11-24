@@ -162,3 +162,20 @@ com `packs.base` (frequência alta ou média) e `packs.sob-demanda` (baixa). O h
 As respostas pagas ficam em `<out>/sarah/.api-cache` (chave = voz + modelo + texto enviado): nunca se paga duas vezes pela mesma
 fala, mesmo se o ffmpeg falhar. Erro 401/402/429 interrompe a execução e mantém o que já saiu; rodar de novo continua.
 Os caracteres contam o texto enviado, **com a tag**.
+
+### Publicar o pacote da Sarah (`publish_pack.py`)
+
+O `publish_pack.py` publica também o JSON de alinhamento de cada fala (`<hash>.json`, ao lado do MP3, `application/json`).
+Vale para as falas cujo manifest tem o campo `alignment`; pacotes antigos (sem o campo) seguem só com MP3.
+
+- **Ordem**: MP3s, depois os JSON, e o `manifest.json` por último (falha no meio mantém o manifest antigo).
+- **Só o que falta**: compara com o manifest remoto. Fala que o remoto já lista com `alignment` não reenvia nada; fala listada
+  sem `alignment` (publicada antes do JSON existir) reenvia só o JSON. Publicar duas vezes seguidas não envia nada.
+- **Validação local antes de qualquer envio**: se o manifest aponta `alignment` e o `<hash>.json` não existe (ou o nome não é
+  `<hash>.json`), aborta sem tocar a rede.
+- **`--dry-run`**: sem rede nem credenciais, imprime o resumo (inclui o total de JSON) e lista os arquivos locais
+  (`<coach>/<versão>/<hash>.mp3` e `.json`). Quais deles já estão no R2 só se sabe com a rede, numa execução com `--yes`.
+
+```powershell
+python tools/voice-gen/publish_pack.py sarah --dry-run --out /caminho
+```
