@@ -644,7 +644,7 @@
     <string name="dev_confirm_yes">Ligar</string>
     <string name="dev_confirm_no">Cancelar</string>
     <string name="free_title">Partida livre</string>
-    <string name="free_subtitle">Fora da história: não muda as lições, mas o resultado mexe no seu Elo.</string>
+    <string name="free_subtitle">Fora da história: não muda seu Elo nem as lições.</string>
     <string name="free_engine">Motor</string>
     <string name="free_engine_maia">Maia</string>
     <string name="free_engine_stockfish">Stockfish</string>
