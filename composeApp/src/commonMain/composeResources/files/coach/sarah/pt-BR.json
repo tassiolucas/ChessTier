@@ -1595,5 +1595,55 @@
    "id": "REV.foco.geral.1",
    "texto": "Para a próxima, o foco é jogar com calma e conferir a defesa a cada lance."
   }
+ ],
+ "bordoes": [
+  {
+   "id": "BORDAO.acerto.1",
+   "texto": "Miau, olha só."
+  },
+  {
+   "id": "BORDAO.acerto.2",
+   "texto": "Pulo certeiro."
+  },
+  {
+   "id": "BORDAO.acerto.3",
+   "texto": "Ronrom de aprovação."
+  },
+  {
+   "id": "BORDAO.acerto.4",
+   "texto": "Esse foi de gata esperta."
+  },
+  {
+   "id": "BORDAO.alerta.1",
+   "texto": "Orelha em pé."
+  },
+  {
+   "id": "BORDAO.alerta.2",
+   "texto": "Bigode atento."
+  },
+  {
+   "id": "BORDAO.alerta.3",
+   "texto": "Cuidado com a pata."
+  },
+  {
+   "id": "BORDAO.alerta.4",
+   "texto": "Gato no telhado, olha."
+  },
+  {
+   "id": "BORDAO.calma.1",
+   "texto": "Calma, um passo de cada vez."
+  },
+  {
+   "id": "BORDAO.calma.2",
+   "texto": "Sem pressa, a gente pensa."
+  },
+  {
+   "id": "BORDAO.calma.3",
+   "texto": "Respire fundo, a gente resolve."
+  },
+  {
+   "id": "BORDAO.calma.4",
+   "texto": "Gato cai de pé, você também."
+  }
  ]
 }
