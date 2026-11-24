@@ -50,7 +50,15 @@ class LessonPack(val floor: Int, val ratingBand: IntRange, val positions: List<L
         private fun hasTheme(line: String, theme: String): Boolean =
             line.split('\t').getOrNull(4)?.split(' ')?.contains(theme) == true
 
-        private fun parseRow(line: String): LessonPosition? {
+        /**
+         * One row of a pack the tests already validated (`LessonPackResourceTest`, `TacticsIndexTest`): only the
+         * opponent's setup move is applied, to reach the position; the solution is not replayed for legality.
+         */
+        fun parseTrusted(line: String): LessonPosition? = parseRow(line, replaySolution = false)
+
+        private fun parseRow(line: String): LessonPosition? = parseRow(line, replaySolution = true)
+
+        private fun parseRow(line: String, replaySolution: Boolean): LessonPosition? {
             val cols = line.split('\t')
             if (cols.size != 6) return null
             val id = cols[0]; val fen = cols[1]; val moves = cols[2]; val ratingText = cols[3]; val themes = cols[4]; val setupText = cols[5]
@@ -61,7 +69,7 @@ class LessonPack(val floor: Int, val ratingBand: IntRange, val positions: List<L
             val start = replayMoves(uci.take(setup), fen)?.game?.fen() ?: return null
             val lead = if (setup == 1) Move.fromUci(uci.first())?.let { PuzzleLead(fen, it) } else null
             val solution = uci.drop(setup)
-            if (replayMoves(solution, start) == null) return null
+            if (replaySolution && replayMoves(solution, start) == null) return null
             return LessonPosition(id, start, solution, rating, themes.split(' ').filter { it.isNotEmpty() }.toSet(), lead)
         }
     }

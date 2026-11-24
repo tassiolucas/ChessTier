@@ -59,6 +59,8 @@ data class PositionRead(
     val availableMotif: MotifHit?,
     /** Mate do jogador na melhor linha (qualquer N). */
     val mateIn: Int?,
+    /** Peças maiores e menores no tabuleiro (as duas cores), para o evento de troca. */
+    val pieces: Int = 0,
 ) {
     companion object {
         const val OPENING_UNTIL_PLY = 16
@@ -98,6 +100,7 @@ data class PositionRead(
                 motif = played?.let { MotifClassifier.classify(it.fenBefore, it.uci) },
                 availableMotif = if (toMove == player) available(fen, toMove, lines) else null,
                 mateIn = best?.eval?.forSide(player)?.mate?.takeIf { it > 0 },
+                pieces = placement.count { it.lowercaseChar() in "nbrq" },
             )
         }
 

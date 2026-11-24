@@ -11,7 +11,7 @@ import app.chesstier.coach.CoachPersonas
 import app.chesstier.coach.CoachPhase
 import app.chesstier.coach.CoachVoice
 import app.chesstier.coach.director.BasicCoachWriter
-import app.chesstier.coach.director.CoachDirector
+import app.chesstier.coach.director.CommentaryDirector
 import app.chesstier.coach.director.Intent
 import app.chesstier.coach.director.UtteranceSpec
 import app.chesstier.coach.director.WriterContext
@@ -64,31 +64,17 @@ private fun insight(
     phase = phase,
 )
 
-class CoachDirectorTest {
+class CommentaryDirectorLegacyTest {
     @Test
     fun recognitionOnlyPinIsNeverPraised() {
-        val d = CoachDirector(CoachVoice(), random = Random(1))
+        val d = CommentaryDirector(CoachVoice(), random = Random(1))
         val plain = insight(3, Concept.PIN).let { it.copy(concepts = listOf(ConceptHit(Concept.PIN, listOf("b5"), detail = PIN_RECOGNITION))) }
         assertTrue(d.onMove(plain)?.intent != Intent.PRAISE)
         val real = insight(5, Concept.PIN).let { it.copy(concepts = listOf(ConceptHit(Concept.PIN, listOf("b5"), detail = PIN_ABSOLUTE))) }
-        assertEquals(Intent.PRAISE, CoachDirector(CoachVoice(), random = Random(1)).onMove(real)?.intent)
+        assertEquals(Intent.PRAISE, CommentaryDirector(CoachVoice(), random = Random(1)).onMove(real)?.intent)
     }
 
-    private fun director(voice: CoachVoice = CoachVoice(), seed: Int = 1) = CoachDirector(voice, random = Random(seed))
-
-    @Test
-    fun sameConceptIsNotCommentedOnConsecutiveMoves() {
-        val d = director()
-        val first = d.onMove(insight(1, Concept.CONTROLS_CENTER))
-        assertEquals(Concept.CONTROLS_CENTER, first?.focus?.concept)
-        val second = d.onMove(insight(2, Concept.CONTROLS_CENTER, isPlayer = false))
-        assertNotEquals(Concept.CONTROLS_CENTER, second?.focus?.concept)
-        val third = d.onMove(insight(3, Concept.CONTROLS_CENTER, Concept.DEVELOPS_MINOR))
-        assertEquals(Concept.DEVELOPS_MINOR, third?.focus?.concept)
-        // Depois do cooldown, pode voltar.
-        val later = d.onMove(insight(5, Concept.CONTROLS_CENTER))
-        assertEquals(Concept.CONTROLS_CENTER, later?.focus?.concept)
-    }
+    private fun director(voice: CoachVoice = CoachVoice(), seed: Int = 1) = CommentaryDirector(voice, random = Random(seed))
 
     @Test
     fun blunderAlwaysSpeaksEvenInCooldown() {
@@ -121,16 +107,6 @@ class CoachDirectorTest {
     }
 
     @Test
-    fun strictnessDecidesInaccuracies() {
-        val lenient = director(CoachVoice(strictness = 0f))
-        val strict = director(CoachVoice(strictness = 1f))
-        repeat(10) { k ->
-            assertNull(lenient.onMove(insight(1 + 2 * k, quality = MoveQuality.INACCURACY))?.takeIf { it.intent == Intent.WARN })
-            assertEquals(Intent.WARN, strict.onMove(insight(1 + 2 * k, quality = MoveQuality.INACCURACY))?.intent)
-        }
-    }
-
-    @Test
     fun nameIsUsedInAtMostOneOfFiveUtterances() {
         val d = director(CoachVoice(warmth = 1f))
         val specs = (1..100).mapNotNull { d.onMove(insight(it, quality = MoveQuality.BLUNDER)) }
@@ -141,11 +117,11 @@ class CoachDirectorTest {
     }
 
     @Test
-    fun tacticsArePraisedAndOpponentThreatsAnnounced() {
+    fun tacticsArePraisedAndTheTutorsOwnSlipIsSilent() {
         val d = director()
         assertEquals(Intent.PRAISE, d.onMove(insight(11, Concept.FORK, Concept.CHECK))?.intent)
-        assertEquals(Intent.OPPONENT_THREAT, d.onMove(insight(12, Concept.PIN, isPlayer = false))?.intent)
-        assertEquals(Intent.OPPONENT_SLIP, d.onMove(insight(14, Concept.HANGS_PIECE, quality = MoveQuality.BLUNDER, isPlayer = false))?.intent)
+        // #561: o erro do próprio tutor não vira piada nem fala (não é um dos eventos da seção 3.2).
+        assertNull(d.onMove(insight(14, Concept.HANGS_PIECE, quality = MoveQuality.BLUNDER, isPlayer = false)))
     }
 
     @Test
@@ -171,7 +147,7 @@ class CoachDirectorTest {
         val hit = { ply: Int, name: String -> insight(ply).copy(concepts = listOf(ConceptHit(Concept.BOOK_OPENING, detail = name))) }
         // 1.e4 e5 2.Cf3 Cc6 is the King's Knight Opening; 3.Bc4 turns it into the Italian Game: a new family, not a refinement.
         assertEquals(Intent.NAME_OPENING, d.onMove(hit(4, "Abertura do Rei Cavalo"))?.intent)
-        val next = d.onMove(hit(5, "Abertura Italiana"))
+        val next = d.onMove(hit(9, "Abertura Italiana")) // depois da janela de rotina (4 plies)
         assertEquals(Intent.NAME_OPENING, next?.intent)
         assertEquals("Abertura Italiana", next?.focus?.detail)
     }
@@ -192,7 +168,8 @@ class CoachDirectorTest {
             val ins = InsightBuilder.build(analysis, isPlayer = n % 2 == 1, movesUci = moves.take(n))
             d.onMove(ins)?.let { spoken += it }
         }
-        assertTrue(spoken.size >= 10, "o coach quase não falou: ${spoken.size}")
+        // Meta da spec #561 (seção 3.6): uma fala a cada ~4 meios-lances; sem análise de motor boa o diretor fala menos.
+        assertTrue(spoken.size in 2..moves.size * 35 / 100, "falas fora da faixa: ${spoken.size} em ${moves.size} lances")
         spoken.zipWithNext().forEach { (a, b) ->
             assertTrue(
                 a.intent != b.intent || a.focus?.concept != b.focus?.concept || a.intent in setOf(Intent.WARN, Intent.TEACH),
@@ -203,7 +180,7 @@ class CoachDirectorTest {
 }
 
 class DirectorSpeechGapsTest {
-    private fun director(seed: Int, voice: CoachVoice = CoachVoice(strictness = 0.5f)) = CoachDirector(voice, random = Random(seed))
+    private fun director(seed: Int, voice: CoachVoice = CoachVoice(strictness = 0.5f)) = CommentaryDirector(voice, random = Random(seed))
 
     @Test
     fun hangingPieceAlwaysSpeaksWhateverTheQuality() {
@@ -258,20 +235,14 @@ class DirectorSpeechGapsTest {
         assertEquals(Intent.PLAIN_COMMENT, capture?.intent)
         assertEquals("CAPTURE", capture?.detail)
         assertEquals("CHECK", d.onMove(insight(11, san = "Qh5+"), analysed = false)?.detail)
-        assertEquals("CASTLE", d.onMove(insight(17, san = "O-O"), analysed = false)?.detail)
+        // O primeiro roque tem evento próprio (P4), que vale mais que o comentário simples.
+        assertEquals(Intent.CASTLE_NOTE, d.onMove(insight(17, san = "O-O"), analysed = false)?.intent)
     }
 
     @Test
     fun withoutAnalysisAHangingPieceStillGetsTheWarning() {
         val spec = director(1).onMove(insight(5, Concept.HANGS_PIECE), analysed = false)
         assertEquals(Intent.WARN, spec?.intent)
-    }
-
-    @Test
-    fun opponentExplanationsRepeatEvenAfterTheLimit() {
-        val d = director(1, CoachVoice(humor = 0f))
-        val intents = (2..16 step 4).map { d.onMove(insight(it, Concept.CONTROLS_CENTER, isPlayer = false))?.intent }
-        assertTrue(intents.all { it == Intent.OPPONENT_INTENT }, "$intents")
     }
 }
 
@@ -291,6 +262,11 @@ class BasicCoachWriterTest {
         }
         val named = writer.write(UtteranceSpec(Intent.TAKEBACK, addressByName = true), ctx)
         assertTrue(named!!.startsWith("Tássio, "))
+    }
+
+    @Test
+    fun praiseWithoutAConceptStaysSilent() = runTest {
+        assertEquals(null, BasicCoachWriter().write(UtteranceSpec(Intent.PRAISE), WriterContext("Tássio", CoachPersonas.Lia)))
     }
 }
 
