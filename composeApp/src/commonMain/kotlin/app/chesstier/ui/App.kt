@@ -83,6 +83,8 @@ fun ChessTierApp(
     initialBadge: app.chesstier.badge.BadgeEvent? = null,
     /** Scripted launches (debug build) start without the first-run welcome. */
     skipWelcome: Boolean = false,
+    /** Theme of the app; follows the system unless a screen test pins it (#570). */
+    night: Boolean = androidx.compose.foundation.isSystemInDarkTheme(),
 ) {
     var stack by rememberSaveable(stateSaver = BackStackSaver) { mutableStateOf(if (introEnabled) FirstRun.initialStack(initialStack, facade.boardPreference, skipWelcome) else initialStack) }
     // FEN chosen by "Jogar a partir daqui" (#303) for the next free match; null = the usual start.
@@ -192,7 +194,7 @@ fun ChessTierApp(
         }
     }
 
-    ChessTierTheme {
+    ChessTierTheme(night) {
       val animationSpeed by facade.animationSpeed.speed.collectAsState()
       var homeMenuOpen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
       androidx.compose.runtime.CompositionLocalProvider(LocalReduceMotion provides rememberSystemReduceMotion(), LocalAppMuted provides facade.voiceMuted.collectAsState().value, LocalSlideMs provides animationSpeed.slideMs, app.chesstier.academy.LocalJourney provides journey) {

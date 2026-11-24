@@ -241,7 +241,7 @@ fun ChessBoardView(
         interaction?.targetsFrom?.invoke(from) ?: emptySet()
     }
 
-    BoxWithConstraints(modifier) {
+    BoxWithConstraints(modifier.reportBoardBounds()) {
         val side = maxWidth
         Canvas(
             Modifier

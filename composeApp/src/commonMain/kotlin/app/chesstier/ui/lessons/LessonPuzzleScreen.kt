@@ -35,6 +35,7 @@ import app.chesstier.lessons.LessonFormat
 import app.chesstier.lessons.TutorLessons
 import app.chesstier.lessons.Lesson
 import app.chesstier.lessons.LessonMoment
+import app.chesstier.ui.BoardColumn
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
@@ -86,7 +87,7 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
         return
     }
     val total = (stop.kind as? LessonFormat.Puzzles)?.positions ?: 0
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    BoardColumn(Modifier.padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             DsButton(stringResource(Res.string.lesson_back), onBack)
         }
@@ -97,16 +98,16 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
                 onRedo = { scope.launch { unavailable = !facade.startLessonRedo(stop, trail, restart = true); wrong = false; solvedTo = null; redoIndex = 0 } },
                 onBack = onBack,
             )
-            return@Column
+            return@BoardColumn
         }
         if (redoIndex != null) Text(stringResource(Res.string.lesson_redo_notice), color = ChessTier.colors.support)
         if (unavailable) {
             Text(stringResource(Res.string.lesson_puzzle_unavailable), color = ChessTier.colors.support)
-            return@Column
+            return@BoardColumn
         }
         val shown = redoIndex?.plus(1) ?: (progress.positionsSolved + if (run?.solved == true && mounted) 0 else 1)
         Text(stringResource(Res.string.lesson_puzzle_counter, shown, total), color = ChessTier.colors.support)
-        val current = run?.takeIf { mounted } ?: return@Column
+        val current = run?.takeIf { mounted } ?: return@BoardColumn
         val opening = rememberPuzzleOpening(current)
         val shownFen = opening.fenToShow(current.fen)
         val shownGame = remember(shownFen) { ChessGame.fromFen(shownFen) }
@@ -140,7 +141,7 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
             hintArrow = (hint as? PuzzleHint.FullMove)?.let { it.move.from to it.move.to },
             flashSquares = (hint as? PuzzleHint.FromSquare)?.let { setOf(it.square) } ?: emptySet(),
             interaction = interaction,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.board(),
             solvedSquare = solvedTo.takeIf { current.solved },
         )
         // Sarah fala a abertura, o acerto e a ajuda (catálogo, #623); o resto é estado da tela e só aparece no balão.
