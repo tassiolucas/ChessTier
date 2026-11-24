@@ -21,12 +21,30 @@ class ReactionEngine(private val minHoldMs: Long = MIN_HOLD_MS) {
     private var shown = Expression.NEUTRAL
     private var shownAt = 0L
 
+    /** Reação do lance (erro grave, mate) que ainda espera a fala dele: o comentário vem depois da análise e da voz. */
+    private var pendingMove: Cue? = null
+    private var pendingAt = 0L
+    private var pendingPly = -1
+
     private val baseline: Expression get() = if (thinking) Expression.THINKING else Expression.NEUTRAL
 
-    fun onMove(insight: MoveInsight, nowMs: Long) = react(ReactionRules.forMove(insight), nowMs)
+    fun onMove(insight: MoveInsight, nowMs: Long) {
+        val cue = ReactionRules.forMove(insight)
+        pendingMove = cue?.takeIf { it.priority >= ReactionRules.P_ERROR }
+        pendingAt = nowMs
+        pendingPly = insight.ply
+        react(cue, nowMs)
+    }
 
     /** Chamar no instante em que o áudio da fala começa: a expressão troca junto com ele. */
-    fun onUtterance(spec: UtteranceSpec, line: VoiceLine?, nowMs: Long) = react(ReactionRules.forUtterance(spec, line), nowMs)
+    fun onUtterance(spec: UtteranceSpec, line: VoiceLine?, nowMs: Long) {
+        // O comentário do erro grave é o momento da reação: ela recomeça com a fala e vence o "pensando" do motor.
+        val pending = pendingMove?.takeIf { nowMs - pendingAt <= PENDING_WINDOW_MS && spec.insight?.ply == pendingPly }
+        pendingMove = null
+        val cue = ReactionRules.forUtterance(spec, line)
+        if (pending != null && (cue == null || cue.priority <= pending.priority)) react(pending.copy(steps = pending.steps.map { it.copy(holdMs = maxOf(it.holdMs, SPEECH_HOLD_MS)) }), nowMs)
+        else react(cue, nowMs)
+    }
 
     fun onGameOver(playerScore: Double?, nowMs: Long) = react(ReactionRules.forGameOver(playerScore), nowMs)
 
@@ -48,6 +66,7 @@ class ReactionEngine(private val minHoldMs: Long = MIN_HOLD_MS) {
     /** Partida nova ou tela nova: volta ao neutro, sem reação em curso. */
     fun reset(nowMs: Long) {
         active = null
+        pendingMove = null
         thinking = false
         shown = Expression.NEUTRAL
         shownAt = nowMs
@@ -68,5 +87,7 @@ class ReactionEngine(private val minHoldMs: Long = MIN_HOLD_MS) {
 
     companion object {
         const val MIN_HOLD_MS = 1_200L
+        private const val PENDING_WINDOW_MS = 20_000L
+        private const val SPEECH_HOLD_MS = 5_000L
     }
 }

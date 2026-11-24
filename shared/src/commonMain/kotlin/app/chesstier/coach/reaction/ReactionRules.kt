@@ -21,7 +21,7 @@ object ReactionRules {
     // Prioridades (0–100): mate e fim de partida passam por cima de humor de vantagem.
     private const val P_MATE = 90
     private const val P_GAME_OVER = 85
-    private const val P_ERROR = 80
+    const val P_ERROR = 80
     private const val P_TACTIC = 80
     private const val P_PRESSURE = 70
     private const val P_FREE_PIECE = 60
@@ -88,6 +88,7 @@ object ReactionRules {
         s.event == CommentaryEvent.T4 -> Cue.of(CONFIDENT, MEDIUM, P_LESSON)
         s.event == CommentaryEvent.F3 -> if (s.detail == "good") Cue.of(SURPRISED, MEDIUM, P_PRESSURE) else Cue.of(CONFIDENT, MEDIUM, P_PRESSURE)
         s.event == CommentaryEvent.F2 && s.detail == "worse" -> Cue.of(CONFIDENT, LONG, P_LESSON)
+        s.intent == Intent.TAKEBACK -> Cue.of(WELCOMING, MEDIUM, P_WELCOME)
         s.intent == Intent.START || s.intent == Intent.RESUME -> Cue.of(WELCOMING, LONG, P_WELCOME)
         s.intent == Intent.GAME_OVER -> forGameOver(
             when (s.detail?.substringBefore(':')) { "vitoria" -> 1.0; "derrota" -> 0.0; "empate" -> 0.5; else -> null },
