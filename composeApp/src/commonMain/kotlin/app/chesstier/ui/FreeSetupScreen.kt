@@ -1,5 +1,7 @@
 package app.chesstier.ui
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -110,46 +112,76 @@ fun FreeSetupContent(
 ) {
     val colors = ChessTier.colors
     val engineRange = freeEloRange(engine)
-    Column(Modifier.fillMaxSize().padding(horizontal = 17.dp)) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(stringResource(Res.string.free_title), style = ChessTier.type.characterName.copy(color = colors.ink))
-            Text(stringResource(Res.string.free_subtitle), style = ChessTier.type.speech.copy(color = colors.support))
-            Section(Res.string.free_engine) {
-                Choice(stringResource(Res.string.free_engine_maia), engine == EngineKind.HUMAN_MAIA) { onEngine(EngineKind.HUMAN_MAIA) }
-                Choice(stringResource(Res.string.free_engine_stockfish), engine == EngineKind.STOCKFISH) { onEngine(EngineKind.STOCKFISH) }
-            }
-            Section(Res.string.free_elo) {
-                FreeLevel.entries.forEach { level -> Choice(levelLabel(level), false) { onLevel(level) } }
-            }
-            DsSlider(
-                value = elo.toFloat(),
-                range = engineRange.first.toFloat()..engineRange.last.toFloat(),
-                onValueChange = onElo,
-                valueText = stringResource(Res.string.free_elo_value, elo),
-                description = stringResource(Res.string.free_elo),
-                minText = engineRange.first.toString(),
-                maxText = engineRange.last.toString(),
-            )
-            Section(Res.string.free_color) {
-                FREE_COLOR_CHOICES.forEach { option -> Choice(colorLabel(option), color == option) { onColor(option) } }
-            }
-            Section(Res.string.free_board) {
-                Text(board.displayName, style = ChessTier.type.action.copy(color = colors.ink), modifier = Modifier.weight(1f))
-                DsButton(stringResource(Res.string.free_board_change), onPickBoard, Modifier.weight(1f))
-            }
-            Section(Res.string.free_clock) {
-                Choice(stringResource(Res.string.free_clock_none), category == null) { onCategory(null) }
-            }
+    val start: @Composable (Modifier) -> Unit = { m ->
+        DsButton(stringResource(Res.string.free_start), onStart, m.fillMaxWidth().padding(top = 12.dp, bottom = 16.dp, end = 3.dp), primary = true)
+    }
+    val heading: @Composable () -> Unit = {
+        Text(stringResource(Res.string.free_title), style = ChessTier.type.characterName.copy(color = colors.ink))
+        Text(stringResource(Res.string.free_subtitle), style = ChessTier.type.speech.copy(color = colors.support))
+    }
+    val opponent: @Composable () -> Unit = {
+        Section(Res.string.free_engine) {
+            Choice(stringResource(Res.string.free_engine_maia), engine == EngineKind.HUMAN_MAIA) { onEngine(EngineKind.HUMAN_MAIA) }
+            Choice(stringResource(Res.string.free_engine_stockfish), engine == EngineKind.STOCKFISH) { onEngine(EngineKind.STOCKFISH) }
+        }
+        Section(Res.string.free_elo) {
+            FreeLevel.entries.forEach { level -> Choice(levelLabel(level), false) { onLevel(level) } }
+        }
+        DsSlider(
+            value = elo.toFloat(),
+            range = engineRange.first.toFloat()..engineRange.last.toFloat(),
+            onValueChange = onElo,
+            valueText = stringResource(Res.string.free_elo_value, elo),
+            description = stringResource(Res.string.free_elo),
+            minText = engineRange.first.toString(),
+            maxText = engineRange.last.toString(),
+        )
+    }
+    val game: @Composable (perRow: Int) -> Unit = { perRow ->
+        Section(Res.string.free_color) {
+            FREE_COLOR_CHOICES.forEach { option -> Choice(colorLabel(option), color == option) { onColor(option) } }
+        }
+        Section(Res.string.free_board) {
+            Text(board.displayName, style = ChessTier.type.action.copy(color = colors.ink), modifier = Modifier.weight(1f))
+            DsButton(stringResource(Res.string.free_board_change), onPickBoard, Modifier.weight(1f))
+        }
+        Section(Res.string.free_clock) {
+            Choice(stringResource(Res.string.free_clock_none), category == null) { onCategory(null) }
+        }
+        // Few buttons per row on a narrow panel, so a label never breaks in the middle of a word (#570).
+        FreeClockCategory.entries.chunked(perRow).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FreeClockCategory.entries.forEach { option -> Choice(categoryLabel(option), option == category) { onCategory(option) } }
+                row.forEach { option -> Choice(categoryLabel(option), option == category) { onCategory(option) } }
+                repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
             }
-            category?.let { chosen ->
+        }
+        category?.let { chosen ->
+            chosen.rhythms.withIndex().toList().chunked(perRow).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    chosen.rhythms.forEachIndexed { index, rhythm -> Choice(clockLabel(rhythm), rhythm == clock) { onRhythm(index) } }
+                    row.forEach { (index, rhythm) -> Choice(clockLabel(rhythm), rhythm == clock) { onRhythm(index) } }
+                    repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
-        DsButton(stringResource(Res.string.free_start), onStart, Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 16.dp, end = 3.dp), primary = true)
+    }
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 17.dp)) {
+        if (maxWidth > maxHeight) {
+            // Landscape (#570): the opponent on the left, the game on the right with "Começar" pinned under it; nothing hides the Elo.
+            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    heading(); opponent()
+                }
+                Column(Modifier.weight(1f).fillMaxHeight()) {
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) { game(2) }
+                    start(Modifier)
+                }
+            }
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) { heading(); opponent(); game(4) }
+                start(Modifier)
+            }
+        }
     }
 }
 

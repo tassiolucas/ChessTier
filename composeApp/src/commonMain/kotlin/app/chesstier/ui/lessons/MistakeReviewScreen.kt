@@ -1,5 +1,6 @@
 package app.chesstier.ui.lessons
 
+import app.chesstier.ui.BoardColumn
 import app.chesstier.ui.SolvePhase
 import app.chesstier.ui.rememberSolvePhase
 import app.chesstier.resources.solve_bubble
@@ -55,14 +56,14 @@ fun MistakeReviewScreen(facade: TrainingFacade, onBack: () -> Unit, onPlay: () -
     LaunchedEffect(Unit) { if (facade.puzzleRun.value == null) unavailable = !facade.startMistakeReview() }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { scope.launch { facade.endPuzzle() } } }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    BoardColumn(Modifier.padding(16.dp)) {
         DsButton(stringResource(Res.string.lesson_back), onBack)
         Text(stringResource(Res.string.review_title), style = MaterialTheme.typography.titleLarge.copy(color = ChessTier.colors.ink))
         if (unavailable) {
             MistakeReviewEmpty(hasPending = log.pending.isNotEmpty(), onPlay = onPlay)
-            return@Column
+            return@BoardColumn
         }
-        val current = run ?: return@Column
+        val current = run ?: return@BoardColumn
         val opening = rememberPuzzleOpening(current)
         val shownFen = opening.fenToShow(current.fen)
         val shownGame = remember(shownFen) { ChessGame.fromFen(shownFen) }
@@ -94,7 +95,7 @@ fun MistakeReviewScreen(facade: TrainingFacade, onBack: () -> Unit, onPlay: () -
             hintArrow = (hint as? PuzzleHint.FullMove)?.let { it.move.from to it.move.to },
             flashSquares = (hint as? PuzzleHint.FromSquare)?.let { setOf(it.square) } ?: emptySet(),
             interaction = interaction,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.board(),
             solvedSquare = solvedTo.takeIf { current.solved },
         )
         val message = when {

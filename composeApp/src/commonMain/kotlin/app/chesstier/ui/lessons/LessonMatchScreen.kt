@@ -1,5 +1,6 @@
 package app.chesstier.ui.lessons
 
+import app.chesstier.ui.BoardColumn
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -62,13 +63,13 @@ fun LessonMatchScreen(
     onResign: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        BoardColumn(Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
             Text(ui.kicker, style = MaterialTheme.typography.labelMedium.copy(color = ChessTier.colors.accent))
             ResidentHeader(ui)
             SpeechBubble(ui.speech, Modifier.fillMaxWidth())
             ChessBoardView(
                 placement = ui.placement, userColor = PlayerColor.WHITE, orientation = null, highlight = null,
-                modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+                modifier = Modifier.board().aspectRatio(1f),
             )
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
