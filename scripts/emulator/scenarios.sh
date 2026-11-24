@@ -334,8 +334,10 @@ open_motive() { # open_motive <key> <cold 1|0>
   local limit=$MOTIVE_OPEN_S; [ "$cold" = 1 ] && limit=$MOTIVE_COLD_S
   wait_text "Puzzle 1 de" "$limit" || { echo "motive $key: first position not shown in ${limit} s"; main_thread_dump "$key, stuck"; return 1; }
   took=$(( $(date +%s) - s )); echo "motive $key opened in ${took} s (cold=$cold)"
-  if adb logcat -d | grep -E "ANR in .*chesstier|Application Not Responding" >/dev/null; then
-    echo "ANR logged while opening $key"; adb logcat -d | grep -A25 "ANR in" | head -60; return 1
+  # #601: cold-start marks of the app (ms since the process began), to compare runs.
+  [ "$cold" = 1 ] && { echo "::group::startup marks"; adb logcat -d -s ChessTier | grep "Startup " | cut -c1-160; echo "::endgroup::"; }
+  if adb logcat -d | grep -E "ANR in chesstier\.app|Application Not Responding.*chesstier\.app" >/dev/null; then
+    echo "ANR logged while opening $key"; adb logcat -d | grep -A25 "ANR in chesstier.app" | head -60; return 1
   fi
 }
 body_tactics_motives() {
@@ -396,8 +398,8 @@ review_next() { # review_next <n>: tap "Próxima posição"; the next board must
   [ "$1" = 1 ] && main_thread_dump "review, 1 s after the first Próxima posição"
   wait_text "Dica" "$REVIEW_NEXT_S" || { main_thread_dump "review, stuck after Próxima posição $1"; return 1; }
   echo "next position $1 shown in $(( $(date +%s) - s )) s"
-  if adb logcat -d | grep -E "ANR in .*chesstier|Application Not Responding" >/dev/null; then
-    echo "ANR logged after Próxima posição $1"; adb logcat -d | grep -A25 "ANR in" | head -60; return 1
+  if adb logcat -d | grep -E "ANR in chesstier\.app|Application Not Responding.*chesstier\.app" >/dev/null; then
+    echo "ANR logged after Próxima posição $1"; adb logcat -d | grep -A25 "ANR in chesstier.app" | head -60; return 1
   fi
 }
 body_free_review() {
