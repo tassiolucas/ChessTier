@@ -40,6 +40,7 @@ import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.kit.DsButton
+import androidx.compose.runtime.saveable.rememberSaveable
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -59,8 +60,8 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
     val scope = rememberCoroutineScope()
     var unavailable by remember { mutableStateOf(false) }
     // Everything the screen remembers is keyed by the stop: nothing of one lesson survives into another (#493).
-    var wrong by remember(stop) { mutableStateOf(false) }
-    var solvedTo by remember(stop) { mutableStateOf<String?>(null) }
+    var wrong by rememberSaveable(trail.tutorId, stop.number) { mutableStateOf(false) }
+    var solvedTo by rememberSaveable(trail.tutorId, stop.number) { mutableStateOf<String?>(null) }
     // Until this stop's own position is mounted, a run left by the previous lesson must not be drawn.
     var mounted by remember(stop) { mutableStateOf(false) }
     val finished = progress.completed >= stop.number
@@ -68,7 +69,7 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
     val openedDone = remember { progress.completed >= stop.number }
     val completion by facade.lessonCompletion.collectAsState()
     /** Index of the position being redone (#512); null = not redoing. Redo is free practice: nothing is counted. */
-    var redoIndex by remember { mutableStateOf<Int?>(null) }
+    var redoIndex by rememberSaveable(trail.tutorId, stop.number) { mutableStateOf<Int?>(null) }
     LaunchedEffect(stop, progress.completed, progress.positionsSolved) {
         if (!finished) unavailable = !facade.ensureTrailPuzzle(stop, trail)
         mounted = true

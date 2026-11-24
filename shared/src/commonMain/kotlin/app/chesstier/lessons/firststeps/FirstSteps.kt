@@ -193,6 +193,34 @@ data class FirstStepsFlow(
     val testFailed: Boolean get() = stage == FirstStepsStage.TEST && outcome == CaptureOutcome.WRONG
 
     fun restartFromBoard(): FirstStepsFlow = FirstStepsFlow(stage = FirstStepsStage.BOARD)
+
+    /** The whole state as one string that survives a configuration change (#609); [restore] reads it back. */
+    val saved: String get() = listOf(
+        stage.ordinal, boardSquare, placed, groupPlaced.entries.joinToString(",") { "${it.key}:${it.value}" }, setupHint?.ordinal ?: "-", pieceIndex,
+        run?.let { r -> listOf(r.piece.ordinal, r.at, r.remaining.sorted().joinToString(","), r.total, r.moves).joinToString(";") } ?: "-",
+        compared.joinToString(",") { it.ordinal.toString() }, hints, outcome.ordinal, testIndex, if (challengeHint) 1 else 0,
+    ).joinToString("|")
+
+    companion object {
+        /** Reads [saved]; null when it is not a state this version wrote, so the lesson starts over instead of crashing. */
+        fun restore(saved: String): FirstStepsFlow? = runCatching {
+            val p = saved.split('|')
+            require(p.size == 12)
+            val stage = FirstStepsStage.entries[p[0].toInt()]
+            val run = p[6].takeIf { it != "-" }?.split(';')?.let { r ->
+                StarRun(FirstPiece.entries[r[0].toInt()], r[1], r[2].split(',').filter { it.isNotEmpty() }.toSet(), r[3].toInt(), r[4].toInt())
+            }
+            val flow = FirstStepsFlow(
+                stage = stage, boardSquare = p[1], placed = p[2].toInt().also { require(it in 0..SetupGroup.entries.size) },
+                groupPlaced = p[3].split(',').filter { it.isNotEmpty() }.associate { it.substringBefore(':') to it.substringAfter(':').single() },
+                setupHint = p[4].takeIf { it != "-" }?.let { SetupHint.entries[it.toInt()] }, pieceIndex = FirstPiece.entries.indices.let { r -> p[5].toInt().also { require(it in r) } },
+                run = run, compared = p[7].split(',').filter { it.isNotEmpty() }.map { FirstPiece.entries[it.toInt()] },
+                hints = p[8].toInt(), outcome = CaptureOutcome.entries[p[9].toInt()],
+                testIndex = p[10].toInt().also { require(it in CapturePuzzle.TEST.indices) }, challengeHint = p[11] == "1",
+            )
+            flow
+        }.getOrNull()
+    }
 }
 
 /** FEN piece-placement field from a square -> piece map. */

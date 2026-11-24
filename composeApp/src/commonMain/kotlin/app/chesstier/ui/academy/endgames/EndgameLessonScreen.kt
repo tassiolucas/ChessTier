@@ -1,5 +1,7 @@
 package app.chesstier.ui.academy.endgames
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.Saver
 import app.chesstier.ui.BoardColumn
 import app.chesstier.academy.TutorBands
 import app.chesstier.academy.eloSpanText
@@ -76,12 +78,16 @@ private fun judgementText(j: EndgameJudgement.Worsened): StringResource? = when 
     else -> null
 }
 
+internal fun endgameSessionSaver(lesson: EndgameLesson, env: EndgamesEnvironment): Saver<EndgameSession, String> =
+    Saver(save = { it.saved }, restore = { EndgameSession(lesson.fen, lesson.goal, EndgameJudge(env.oracle)).also { s -> s.restore(it) } })
+
 /** One lesson: the theory, the start position and the game against the engine, with the tablebase judging each move. */
 @Composable
 fun EndgameLessonScreen(lesson: EndgameLesson, env: EndgamesEnvironment, onCompleted: () -> Unit, onTrain: (() -> Unit)? = null) {
     val colors = ChessTier.colors
     val scope = rememberCoroutineScope()
-    val session = remember(lesson.id) { EndgameSession(lesson.fen, lesson.goal, EndgameJudge(env.oracle)) }
+    // The game in progress is saved as its moves, so a font/theme/language change does not lose it (#609).
+    val session = rememberSaveable(lesson.id, saver = endgameSessionSaver(lesson, env)) { EndgameSession(lesson.fen, lesson.goal, EndgameJudge(env.oracle)) }
     val engine = remember(lesson.id) { env.newEngine() }
     var tick by remember(lesson.id) { mutableIntStateOf(0) }
     var worsened by remember(lesson.id) { mutableStateOf<EndgameJudgement.Worsened?>(null) }
