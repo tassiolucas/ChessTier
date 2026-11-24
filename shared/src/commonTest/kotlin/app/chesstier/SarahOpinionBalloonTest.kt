@@ -35,8 +35,10 @@ private class SpokenLog : SpeechEngine {
 
 /** #259, end to end through the facade: with Sarah the opinion phrases reach the balloon but never the TTS. */
 class SarahOpinionBalloonTest {
-    private val white = listOf("e2e4", "g1f3", "f1c4", "d2d3", "b1c3", "c1e3")
-    private val black = listOf("e7e5", "b8c6", "g8f6", "d7d6", "f8e7", "e8g8")
+    // 1.e4 d5 2.Dh5 Cc6 3.Df3 Cf6 ...: dama cedo e a mesma peça duas vezes, num lance que ainda é bom (perde só o exd5) e numa posição aberta:
+    // a Sarah corrige com a correção gradual (CORRECT_*), uma opinião que fica no balão e não vai para o TTS.
+    private val white = listOf("e2e4", "d1h5", "h5f3", "d2d3", "b1c3", "c1e3")
+    private val black = listOf("d7d5", "b8c6", "g8f6", "e7e6", "f8b4", "e8g8")
     private val opinionIntents = setOf(Intent.OPINION, Intent.CORRECT_FIRST, Intent.CORRECT_AGAIN, Intent.CORRECT_ACK, Intent.HANGING)
 
     /** Remembers the text written for each intent, so a test can ask what was said for an opinion. */
@@ -63,7 +65,17 @@ class SarahOpinionBalloonTest {
         facade.initialize()
         CoroutineScope(SupervisorJob() + Dispatchers.Unconfined).launch { facade.utterances.collect { specs += it } }
         facade.startGame(PlayerColor.WHITE)
-        withContext(Dispatchers.Default) { withTimeout(30_000) { white.forEach { facade.simulateUci(it) } } }
+        withContext(Dispatchers.Default) {
+            withTimeout(30_000) {
+                // As falas saem quando a análise de cada lance chega (o diretor fala do lance mais novo): espera cada uma.
+                white.forEach { move ->
+                    facade.simulateUci(move)
+                    while (facade.analyses.value.size < facade.moves.value.size) kotlinx.coroutines.delay(20)
+                }
+                while (facade.insights.value.size < white.size + black.size) kotlinx.coroutines.delay(20)
+                kotlinx.coroutines.delay(300)
+            }
+        }
         return Run(facade, speech, specs.toList(), writer)
     }
 

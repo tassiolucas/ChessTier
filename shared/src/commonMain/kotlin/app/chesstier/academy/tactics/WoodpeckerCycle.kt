@@ -26,8 +26,11 @@ object WoodpeckerSet {
     const val SIZE = 12
 
     /** The fixed set of a cycle: [SIZE] positions spread evenly over the pool by rating, so every cycle repeats the same ones. */
-    fun of(pool: List<app.chesstier.puzzle.LessonPosition>): List<app.chesstier.puzzle.LessonPosition> {
-        val sorted = pool.sortedWith(compareBy({ it.rating }, { it.id }))
+    fun of(pool: List<app.chesstier.puzzle.LessonPosition>): List<app.chesstier.puzzle.LessonPosition> = of(pool, { it.rating }, { it.id })
+
+    /** Same choice over anything with a rating and an id, so the index picks without loading the positions. */
+    fun <T> of(pool: List<T>, rating: (T) -> Int, id: (T) -> String): List<T> {
+        val sorted = pool.sortedWith(compareBy(rating, id))
         if (sorted.size <= SIZE) return sorted
         return (0 until SIZE).map { sorted[it * sorted.size / SIZE] }
     }

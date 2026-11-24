@@ -12,8 +12,8 @@ data class Threat(val target: String, val move: Move, val gainCp: Int, val mate:
  * Threat = null-move analysis: same position with the turn handed to the opponent.
  * The gain is his best line's eval minus the static material he has now.
  */
-class ThreatFinder(private val engine: AnalysisEngine, private val minGainCp: Int = 200) {
-    /** [fen] is the position after the opponent's move (player to move). Null when there is no real threat. */
+class ThreatFinder(private val engine: AnalysisEngine, private val minGainCp: Int = ALERT_MIN_GAIN_CP) {
+    /** [fen] is the position after the opponent's move (player to move). Null when there is no real threat or it takes no piece of the player's. */
     suspend fun threatAfter(fen: String): Threat? {
         val game = ChessGame.fromFen(fen)
         if (game.inCheck()) return null // the player cannot "pass" while in check
@@ -27,7 +27,7 @@ class ThreatFinder(private val engine: AnalysisEngine, private val minGainCp: In
         val mate = mateIn != null
         val gain = eval.asCp() - material(game, opponent)
         if (!mate && gain < minGainCp) return null
-        val target = if (mate) kingSquare(game, player) else move.to
+        val target = if (mate) kingSquare(game, player) else attackedPieceSquare(passed, move, player)
         return target?.let { Threat(it, move, gain, mate, mateIn) }
     }
 
@@ -42,6 +42,24 @@ class ThreatFinder(private val engine: AnalysisEngine, private val minGainCp: In
         row.mapIndexed { f, cell -> "${'a' + f}${8 - r}" to cell }
     }.filter { it.second.isNotEmpty() }
 
+    /**
+     * #604: the alert says "he takes the piece on <square>", so the square must hold a piece of the player's. The best line's
+     * destination is that piece when the move captures; when it is quiet (a pawn push, a rook lift) the destination is empty,
+     * so name the most valuable player piece the moved piece attacks from there, or null when it attacks none.
+     */
+    private fun attackedPieceSquare(passed: ChessGame, move: Move, player: Side): String? {
+        if (holdsPieceOf(passed, move.to, player)) return move.to
+        val moved = passed.copy()
+        if (!moved.applyMove(move)) return null
+        val again = ChessGame.fromFen(passTurn(moved.fen())) // the opponent's turn again: what can that piece take next?
+        return again.legalMoves()
+            .filter { it.from == move.to && holdsPieceOf(again, it.to, player) }
+            .maxByOrNull { VALUES[again.pieceAt(it.to)!!.lowercaseChar()] ?: 0 }?.to
+    }
+
+    private fun holdsPieceOf(game: ChessGame, square: String, side: Side): Boolean =
+        game.pieceAt(square)?.let { it.isUpperCase() == (side == Side.WHITE) } == true
+
     private fun kingSquare(game: ChessGame, side: Side): String? =
         squares(game).firstOrNull { it.second[0] == if (side == Side.WHITE) 'K' else 'k' }?.first
 
@@ -51,7 +69,7 @@ class ThreatFinder(private val engine: AnalysisEngine, private val minGainCp: In
         }
 
     companion object {
-        /** Corte de ganho para o alerta falado do comentarista (spec #561); o `minGainCp` padrão segue em 200 até a I2. */
+        /** Corte de ganho para o alerta falado do comentarista (spec #561); é o padrão do [ThreatFinder] desde a I2. */
         const val ALERT_MIN_GAIN_CP = 300
         private val VALUES = mapOf('p' to 100, 'n' to 300, 'b' to 320, 'r' to 500, 'q' to 900)
     }

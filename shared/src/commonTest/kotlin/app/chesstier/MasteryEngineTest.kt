@@ -5,7 +5,7 @@ import app.chesstier.analysis.MoveQuality
 import app.chesstier.analysis.Side
 import app.chesstier.coach.CoachPhase
 import app.chesstier.coach.CoachVoice
-import app.chesstier.coach.director.CoachDirector
+import app.chesstier.coach.director.CommentaryDirector
 import app.chesstier.coach.director.Intent
 import app.chesstier.data.InMemoryKeyValueStore
 import app.chesstier.data.LocalProgressRepository
@@ -168,7 +168,7 @@ class MasteryEngineTest {
 
     @Test
     fun coachIntroducesTheNextKnowledgeAtStart() {
-        val d = CoachDirector(CoachVoice(), random = Random(1)).also {
+        val d = CommentaryDirector(CoachVoice(), random = Random(1)).also {
             it.setMemory(CoachMemory(introduce = "Garfo" to Concept.FORK))
         }
         val spec = d.onGameStart(resumed = false)

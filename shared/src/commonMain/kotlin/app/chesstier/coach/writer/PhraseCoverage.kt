@@ -4,7 +4,7 @@ import app.chesstier.coach.director.Intent
 import app.chesstier.insight.Concept
 
 /**
- * Chaves (intent, conceito) que o [app.chesstier.coach.director.CoachDirector] pode produzir
+ * Chaves (intent, conceito) que o [app.chesstier.coach.director.CommentaryDirector] pode produzir
  * e que, portanto, o banco precisa cobrir com frases específicas.
  *
  * `MISSED_HANGING` nunca aparece em `MoveInsight.concepts` (só em `missed`), por isso só entra
@@ -22,13 +22,18 @@ object PhraseCoverage {
         it != Concept.BOOK_OPENING && it != Concept.HANGS_PIECE && it != Concept.MISSED_HANGING
     }
 
+    /** Intenções do comentarista (#561, I2): falam pelo redator básico até o catálogo de frases (I4/I5). */
+    val catalogIntents: Set<Intent> = setOf(
+        Intent.ALERT_MATE, Intent.ALERT_THREAT, Intent.HINT_TACTIC, Intent.LESSON_TACTIC, Intent.PASSED_PAWN, Intent.CASTLE_NOTE,
+        Intent.EXCHANGE, Intent.OUT_OF_BOOK, Intent.PHASE_CHANGE, Intent.GAME_STATE, Intent.TURNAROUND, Intent.SEESAW, Intent.CONVERT,
+    )
+
     val required: List<Pair<Intent, String>> = buildList {
         for (c in tactics) add(Intent.PRAISE to c.name)
         for (c in explainable) add(Intent.EXPLAIN_CONCEPT to c.name)
         add(Intent.EXPLAIN_CONCEPT to TemplateWriter.PIN_RECOGNITION_KEY)
         for (c in explainable) add(Intent.OPPONENT_INTENT to c.name)
         add(Intent.OPPONENT_INTENT to TemplateWriter.PIN_RECOGNITION_KEY)
-        for (c in tactics) add(Intent.OPPONENT_THREAT to c.name)
         add(Intent.NAME_OPENING to Concept.BOOK_OPENING.name)
         add(Intent.WARN to Concept.HANGS_PIECE.name)
         for (c in listOf(Concept.MISSED_HANGING, Concept.FORK)) add(Intent.MISSED to c.name)
@@ -40,7 +45,7 @@ object PhraseCoverage {
         // Intenções gerais (sem conceito).
         for (i in listOf(
             Intent.PRAISE, Intent.EXPLAIN_CONCEPT, Intent.NAME_OPENING, Intent.WARN, Intent.MISSED, Intent.TEACH, Intent.EXPLAIN_WHY,
-            Intent.BANTER, Intent.OPPONENT_INTENT, Intent.OPPONENT_THREAT, Intent.OPPONENT_SLIP,
+            Intent.OPPONENT_INTENT, Intent.OPPONENT_SLIP,
             Intent.START, Intent.RESUME, Intent.TAKEBACK, Intent.PHASE_TIP, Intent.PLAIN_COMMENT,
         )) add(i to PhraseBank.GENERIC)
         for (r in TemplateWriter.GAME_RESULTS) add(Intent.GAME_OVER to r)
