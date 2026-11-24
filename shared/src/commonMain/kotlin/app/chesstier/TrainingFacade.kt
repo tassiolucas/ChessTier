@@ -2119,7 +2119,15 @@ class TrainingFacade(
         openGame()
     }
 
+    /**
+     * Plays an on-screen move. The reply (including the wait on a teaching moment) runs in the facade's own scope, so the
+     * screen's scope being cancelled by an Activity recreation (font, theme) does not drop the pending choice (#632).
+     */
     suspend fun simulateUci(uci: String) {
+        scope.launch { playScreenMove(uci) }.join()
+    }
+
+    private suspend fun playScreenMove(uci: String) {
         val mock = activeBoard as? MockChessnutBoard ?: return
         val gl = loop
         if (gl == null) {
