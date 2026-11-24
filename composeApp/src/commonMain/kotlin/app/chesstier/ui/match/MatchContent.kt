@@ -89,6 +89,8 @@ fun MatchContent(
     onBubbleTap: () -> Unit = {},
     /** Tap on a move or square written in the bubble. */
     onNotationTap: ((String) -> Unit)? = null,
+    /** Slot right under the coach bubble (the "Ver aula" chip, #579). */
+    underBubble: @Composable ColumnScope.() -> Unit = {},
     aboveBoard: @Composable ColumnScope.() -> Unit = {},
     /** Header text replacing the floor plate (the Academy opening game has no floor). */
     plate: String? = null,
@@ -103,6 +105,7 @@ fun MatchContent(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap, scale)
+            underBubble()
             aboveBoard()
             board()
             PlayerRow(state, gameOver)

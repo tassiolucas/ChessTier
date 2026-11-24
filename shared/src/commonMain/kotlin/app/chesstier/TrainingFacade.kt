@@ -295,7 +295,27 @@ class TrainingFacade(
         // Erro grave e momentos de ensino (prioridade alta do diretor) interrompem a fala de rotina (#8).
         val aloud = CoachPersonas.byId(_profile.value.coachId).speaksAloud(spec.intent)
         say(text, if (spec.priority >= HIGH_SPEECH_FROM) SpeechPriority.HIGH else SpeechPriority.NORMAL, aloud)
+        _coachChip.value = app.chesstier.academy.AcademyLinks.chipFor(spec)
         return text
+    }
+
+    /** O chip "Ver aula" da fala que está no balão (#579); null quando a fala não tem destino real. */
+    private val _coachChip = MutableStateFlow<app.chesstier.academy.AcademyChip?>(null)
+    val coachChip: StateFlow<app.chesstier.academy.AcademyChip?> = _coachChip
+
+    private var pausedForLesson = false
+
+    /** A pessoa tocou no chip: a partida fica em pausa enquanto ela estuda (o relógio para). */
+    suspend fun pauseForLesson() {
+        pausedForLesson = true
+        pauseGame()
+    }
+
+    /** De volta da aula: o relógio anda de novo, se foi o chip que o parou. */
+    suspend fun resumeFromLesson() {
+        if (!pausedForLesson) return
+        pausedForLesson = false
+        resumeGame()
     }
 
     /** O texto que o redator escreve para a intenção; null se falhar ou vier vazio. */
@@ -1566,6 +1586,7 @@ class TrainingFacade(
     /** [aloud] false = só no balão do coach, sem TTS. */
     private fun say(text: String, priority: Int = SpeechPriority.NORMAL, aloud: Boolean = true) {
         if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
+        _coachChip.value = null // speak() põe o chip da fala depois, se ela tiver um
         _coachText.value = text
         _coachFeed.value = (listOf(text) + _coachFeed.value).take(MAX_FEED)
         if (aloud) speech.speak(text, priority)
