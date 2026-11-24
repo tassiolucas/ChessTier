@@ -1,5 +1,6 @@
 package app.chesstier.coach.writer
 
+import app.chesstier.coach.reaction.Expression
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -43,7 +44,10 @@ class EventCatalog private constructor(
                 val o = element.jsonObject
                 val id = (o["id"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() } ?: bad("$section: item sem id")
                 val text = (o["texto"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() } ?: bad("$section/$id: texto vazio")
-                if (out.put(id, VoiceClip(id, text)) != null) bad("$section: id repetido $id")
+                val tag = (o["tag"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
+                val expression = (o["expressao"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+                if (expression != null && Expression.byId(expression) == null) bad("$section/$id: expressão desconhecida \"$expression\"")
+                if (out.put(id, VoiceClip(id, text, tag, expression)) != null) bad("$section: id repetido $id")
             }
             return out
         }

@@ -187,6 +187,7 @@ fun ChessTierApp(
                 opponentId = opponentId,
                 initialBadge = initialBadge,
                 onOpenBoardPicker = { stack = stack.push(Destination.BoardPicker) },
+                onOpenAcademy = { stack = stack.push(it) },
             )
         }
     }

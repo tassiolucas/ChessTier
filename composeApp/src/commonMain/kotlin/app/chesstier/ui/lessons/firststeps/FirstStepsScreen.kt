@@ -54,6 +54,8 @@ import app.chesstier.lessons.TutorLessons
 import app.chesstier.lessons.firststeps.CaptureOutcome
 import app.chesstier.lessons.firststeps.FirstPiece
 import app.chesstier.lessons.firststeps.FirstStepsFlow
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import app.chesstier.lessons.firststeps.FirstStepsStage
 import app.chesstier.lessons.firststeps.SetupGroup
 import app.chesstier.match.MatchPose
@@ -99,13 +101,16 @@ private const val STEPS = 10
 private const val TEST_POSITIONS = 3
 private const val MANY_MOVES = 99
 
+internal val FirstStepsFlowSaver: Saver<FirstStepsFlow, Any> = Saver(save = { it.saved }, restore = { (it as? String)?.let(FirstStepsFlow::restore) })
+
 /**
  * "Primeiros passos" (#477, #527): holds the flow state; finishing (or passing the test) opens the first lesson.
  * Passing the test goes straight to the lessons through [onTestPassed], with no screen in between.
  */
 @Composable
 fun FirstStepsScreen(facade: TrainingFacade, onBack: () -> Unit, onNextLesson: () -> Unit, onTestPassed: () -> Unit = onBack) {
-    var flow by remember { mutableStateOf(FirstStepsFlow()) }
+    // A font/theme/language change recreates the screen: the step is saved and read back (#609).
+    var flow by rememberSaveable(stateSaver = FirstStepsFlowSaver) { mutableStateOf(FirstStepsFlow()) }
     LaunchedEffect(Unit) { facade.prefetchTutorVoice(TutorLessons.SARAH.tutorId) }
     val finished = flow.stage == FirstStepsStage.FINISH || flow.testPassed
     LaunchedEffect(finished) {

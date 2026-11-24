@@ -87,6 +87,8 @@ class TrainingActions(
     val onTrainAgain: () -> Unit,
     /** The board finished moving on its own; the next instruction may show. */
     val onSettled: () -> Unit,
+    /** A mistake brought back by a configuration change stays until the student acts: no automatic retry (#609). */
+    val holdMistake: Boolean = false,
 )
 
 /** What the end screen needs that the session does not know: the pack's names, the Elo gain and the next review. */
@@ -316,7 +318,7 @@ private fun WhyCard(why: MoveWhy, kind: PackPhase, withTitle: Boolean) = HardCar
 @Composable
 private fun Mistake(d: MoveDifference, a: TrainingActions) {
     // Time to read the explanation, then the position goes back by itself; the button is for whoever wants to go sooner (#589).
-    LaunchedEffect(d) { delay(SettleTiming.AUTO_RETRY_MS); a.onTryAgain() }
+    if (!a.holdMistake) LaunchedEffect(d) { delay(SettleTiming.AUTO_RETRY_MS); a.onTryAgain() }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         ConceptChip(stringResource(Res.string.academy_training_you_played, san(d.playedSan)), color = ChessTier.colors.bad)
         ConceptChip(stringResource(Res.string.academy_training_line_asks, san(d.expectedSan)), color = ChessTier.colors.good)
