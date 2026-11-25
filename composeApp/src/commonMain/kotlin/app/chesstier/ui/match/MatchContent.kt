@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,12 +24,19 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import app.chesstier.ui.kit.LocalBubbleLines
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -63,18 +71,17 @@ import app.chesstier.ui.kit.dashedBorder
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private val PORTRAIT_WIDTH = 104.dp
-private val PORTRAIT_HEIGHT = 124.dp
-// Same 104:124 proportion at about half the size.
-private val PORTRAIT_WIDTH_COMPACT = 56.dp
+// HD art is 512×772 (#644): the box keeps that proportion. The bust is 128 dp tall on every screen where Sarah speaks (#647).
+private val PORTRAIT_WIDTH = 85.dp
+private val PORTRAIT_HEIGHT = 128.dp
+/** Name under the bust: its line height is fixed, so the Sarah area has the same height at any text length. */
+private val NAME_SIZE = 18.sp
+private val NAME_GAP = 6.dp
+/** The bubble shows at most this many lines and scrolls inside (#647). */
+private const val BUBBLE_LINES = 4
+/** Below this width (landscape panel, #647) the bubble goes under the bust, with the whole width. */
+private val NARROW_PANEL = 300.dp
 private const val FACE_FADE_MS = 160
-private val PORTRAIT_HEIGHT_COMPACT = 67.dp
-
-/** Below this available height (360×640 with the bottom bar, #494) the portrait shrinks so the whole board fits. */
-private val COMPACT_HEIGHT = 600.dp
-private const val COMPACT_SCALE = 0.72f
-/** Narrowest opponent column, so the clock stays on one line. */
-private val CLOCK_COLUMN_MIN = 96.dp
 
 /**
  * Fixed structure of the match for all 12 floors (redesign 2f/2g): plate, opponent portrait with name,
@@ -101,28 +108,37 @@ fun MatchContent(
     speechCue: app.chesstier.speech.SpeechCue? = null,
     /** Accessibility: show the whole line at once instead of following the voice. */
     showAllAtOnce: Boolean = false,
-    /** Slot right under the coach bubble (the "Ver aula" chip, #579). */
+    /** Slot under the coach bubble, inside the Sarah area (the "Ver lição" chip, #579): it never pushes the board (#647). */
     underBubble: @Composable () -> Unit = {},
     aboveBoard: @Composable () -> Unit = {},
+    /** Overlay fixed at the foot of the viewport, over the move bar (the teaching-moment choice, #647): the board never moves and the buttons are always visible. */
+    inPlaceOfMoveBar: (@Composable () -> Unit)? = null,
     /** Header text replacing the floor plate (the Academy opening game has no floor). */
     plate: String? = null,
     board: @Composable BoardColumnScope.() -> Unit,
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {
-    val scale = if (maxHeight < COMPACT_HEIGHT) COMPACT_SCALE else 1f
     // Portrait: header pinned over the scrolling column. Landscape (#570): the board is the square of the height, the rest beside it.
     BoardColumn(
         Modifier.padding(horizontal = 16.dp),
         spacing = 10.dp,
         top = { if (plate != null) GameHeader(plate, onBack, onMenu) else MatchHeader(state.floor, state.opponentName, onBack, onMenu) },
     ) {
-            OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap, scale, speechCue, showAllAtOnce)
-            underBubble()
+            OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap, speechCue, showAllAtOnce, underBubble)
             aboveBoard()
             board()
             PlayerRow(state, gameOver)
             if (state.showMoveBar) MoveBar(state.moves, cursor.shownPly, onNavigate)
             Spacer(Modifier.height(8.dp))
+    }
+    // The teaching choice is an overlay fixed at the foot of the viewport (just above the navigation bar): it sits over the move bar, is
+    // visible without scrolling, and the column under it keeps its layout, so the board never moves (#647).
+    if (inPlaceOfMoveBar != null) {
+        Box(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(ChessTier.colors.background)
+                .pointerInput(Unit) { detectTapGestures { } } // the move bar under it does not take the taps
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        ) { inPlaceOfMoveBar() }
     }
     }
 }
@@ -156,14 +172,14 @@ fun GameHeader(plate: String, onBack: () -> Unit, onMenu: (() -> Unit)? = null) 
 }
 
 @Composable
-private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermClick: ((String) -> Unit)?, onBubbleTap: () -> Unit, onNotationTap: ((String) -> Unit)?, scale: Float, speechCue: app.chesstier.speech.SpeechCue?, showAllAtOnce: Boolean) {
+private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermClick: ((String) -> Unit)?, onBubbleTap: () -> Unit, onNotationTap: ((String) -> Unit)?, speechCue: app.chesstier.speech.SpeechCue?, showAllAtOnce: Boolean, underBubble: @Composable () -> Unit) {
     CoachRow(
         name = state.opponentName,
         pose = state.pose,
         expression = state.expression,
-        scale = scale,
-        minColumnWidth = CLOCK_COLUMN_MIN,
-        below = { if (state.showClocks) GameClock(state.opponentClockSeconds, state.opponentClockRunning) },
+        // Her clock sits beside the bust, under the bubble, so it takes no height from the board (#647).
+        beside = { if (state.showClocks) GameClock(state.opponentClockSeconds, state.opponentClockRunning) },
+        underBubble = underBubble,
     ) {
         TypingSpeechBubble(bubblePages, tailSide = TailSide.Start, onTermClick = onTermClick, onFinishedTap = onBubbleTap, onMove = onNotationTap, cue = speechCue, showAllAtOnce = showAllAtOnce)
     }
@@ -180,36 +196,61 @@ fun CoachRow(
     modifier: Modifier = Modifier,
     /** The face the reaction engine asks for (#622); null = the pose decides. */
     expression: Expression? = null,
-    below: @Composable ColumnScope.() -> Unit = {},
-    /** Same art in the same proportion, smaller: for screens whose board must stay in the first view (#477). */
-    compact: Boolean = false,
-    /** Shrinks the portrait on short screens so the whole board fits (#494). */
-    scale: Float = 1f,
-    /** Keeps the column wide enough for a clock on one line. */
-    minColumnWidth: Dp = 0.dp,
+    /** Slot to the right of the bust, under the bubble (her clock in the match). */
+    beside: @Composable () -> Unit = {},
+    /** Slot under the bubble, before [beside] (the "Ver lição" chip). */
+    underBubble: @Composable () -> Unit = {},
     bubble: @Composable () -> Unit,
 ) {
-    val width = maxOf((if (compact) PORTRAIT_WIDTH_COMPACT else PORTRAIT_WIDTH) * scale, minColumnWidth)
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-        Column(Modifier.width(width), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 6.dp)) {
-            Portrait(name, pose, expression, compact, scale)
-            Text(name, style = ChessTier.type.speech.copy(fontSize = if (compact) 14.sp else if (scale < 1f) 16.sp else 20.sp), color = ChessTier.colors.ink)
-            below()
+    val nameStyle = ChessTier.type.speech.copy(fontSize = NAME_SIZE, lineHeight = NAME_SIZE * 1.2f)
+    val nameHeight = with(LocalDensity.current) { nameStyle.lineHeight.toDp() }
+    // Fixed height: bust + name. A long line or the chip scroll/share this room; the board below never moves (#647).
+    val height = PORTRAIT_HEIGHT + NAME_GAP + nameHeight
+    val portrait: @Composable () -> Unit = { Portrait(name, pose, expression) }
+    val label: @Composable () -> Unit = { Text(name, style = nameStyle, color = ChessTier.colors.ink) }
+    val below: @Composable () -> Unit = {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.weight(1f, fill = false)) { underBubble() }
+            beside()
         }
-        Box(Modifier.weight(1f).padding(start = 6.dp)) { bubble() }
+    }
+    BoxWithConstraints(modifier.fillMaxWidth().testTag("sarah-area")) {
+        if (maxWidth < NARROW_PANEL) {
+            // Narrow panel (landscape): bust and name on top, the bubble under them with the whole width.
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    portrait()
+                    Column(verticalArrangement = Arrangement.spacedBy(NAME_GAP)) { label(); beside() }
+                }
+                CompositionLocalProvider(LocalBubbleLines provides BUBBLE_LINES) { bubble() }
+                Box { underBubble() }
+            }
+        } else {
+            Row(Modifier.fillMaxWidth().height(height), verticalAlignment = Alignment.Top) {
+                Column(Modifier.width(PORTRAIT_WIDTH), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(NAME_GAP)) {
+                    portrait()
+                    label()
+                }
+                Column(Modifier.weight(1f).fillMaxHeight().padding(start = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    // The bubble takes what the chip and the clock leave, up to 4 lines, and scrolls inside.
+                    Box(Modifier.weight(1f, fill = false)) { CompositionLocalProvider(LocalBubbleLines provides BUBBLE_LINES) { bubble() } }
+                    below()
+                }
+            }
+        }
     }
 }
 
 /** Pose art when the opponent has it (issue #243); otherwise a dashed placeholder carries the name and the pose (#127). */
 @Composable
-private fun Portrait(name: String, pose: MatchPose, expression: Expression?, compact: Boolean = false, scale: Float = 1f) {
-    val width = (if (compact) PORTRAIT_WIDTH_COMPACT else PORTRAIT_WIDTH) * scale
-    val height = (if (compact) PORTRAIT_HEIGHT_COMPACT else PORTRAIT_HEIGHT) * scale
+private fun Portrait(name: String, pose: MatchPose, expression: Expression?) {
+    val width = PORTRAIT_WIDTH
+    val height = PORTRAIT_HEIGHT
     val colors = ChessTier.colors
     val art = matchPortrait(name, pose, expression)
     if (art != null) {
         // Short crossfade between faces (#622); reduced motion swaps the face with no animation.
-        Crossfade(art, Modifier.size(width, height), animationSpec = if (LocalReduceMotion.current) snap() else tween(FACE_FADE_MS), label = "face") { face ->
+        Crossfade(art, Modifier.size(width, height).testTag("sarah-bust"), animationSpec = if (LocalReduceMotion.current) snap() else tween(FACE_FADE_MS), label = "face") { face ->
             Image(painterResource(face), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
         }
         return

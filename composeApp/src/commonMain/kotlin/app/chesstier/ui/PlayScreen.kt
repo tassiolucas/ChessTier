@@ -299,14 +299,16 @@ fun PlayScreen(
         onNotationTap = { token -> notationFocus = NotationTarget.resolve(token, fen) },
         plate = if (facade.inOpeningBookMatch) stringResource(Res.string.match_plate_academy) else null,
         underBubble = {
-            val c = chip
-            if (c != null && cursor.isLive && spoken != null) {
-                DsButton(c.label, { chipScope.launch { facade.pauseForLesson(); onOpenAcademy(c.destination) } })
+            // All that comes with the speech lives in the fixed Sarah area, never above the board (#647): the silent detail (square and piece, #627) and the chip.
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (cursor.isLive) coachDetail?.let { Text(it, style = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support), modifier = Modifier.testTag("coach-detail")) }
+                val c = chip
+                if (c != null && cursor.isLive && spoken != null) {
+                    DsButton(c.label, { chipScope.launch { facade.pauseForLesson(); onOpenAcademy(c.destination) } })
+                }
             }
         },
         aboveBoard = {
-            // Casa e peça da fala do catálogo: só texto, nunca falado (#627).
-            if (cursor.isLive) coachDetail?.let { Text(it, style = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support), modifier = Modifier.testTag("coach-detail")) }
             if (facade.inOpeningBookMatch) OpeningStrip(bookTrail)
             resident?.let { ResidentBadge(it, playerScore = gameOver?.let { o -> app.chesstier.data.playerScore(o.result, (userColor ?: app.chesstier.game.PlayerColor.WHITE).name.lowercase()) }, finished = gameOver != null) }
             if (rv != null) {
@@ -329,8 +331,12 @@ fun PlayScreen(
                     onContinue = { facade.leaveSwap(app.chesstier.coach.director.TeachingChoice.CONTINUE) },
                 )
             }
-            if (swap == null) teaching?.let { moment ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            gameOver?.let { outcome -> GameOverBar(outcome, onNewGame = { c -> scope.launch { facade.startGame(c, opponentId) } }) }
+        },
+        inPlaceOfMoveBar = teaching.takeIf { swap == null }?.let { moment ->
+            {
+                // Under the board, where the move bar was: the choice after a mistake never pushes the board off the screen (#647).
+                Row(Modifier.fillMaxWidth().testTag("teaching-choice"), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for ((choice, label) in moment.options) {
                         DsButton(
                             label,
@@ -341,10 +347,9 @@ fun PlayScreen(
                     }
                 }
             }
-            gameOver?.let { outcome -> GameOverBar(outcome, onNewGame = { c -> scope.launch { facade.startGame(c, opponentId) } }) }
         },
     ) {
-        Box(Modifier.board()) {
+        Box(Modifier.board().testTag("play-board")) {
             ChessBoardView(
                 placement = rv?.placement?.let { p -> if (orientation == BoardOrientation.Rotated) rotatePlacement180(p) else p }
                     ?: history ?: placement,

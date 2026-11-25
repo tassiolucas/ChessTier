@@ -7,6 +7,7 @@ import app.chesstier.resources.solve_bubble
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -89,12 +90,17 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
         return
     }
     val total = (stop.kind as? LessonFormat.Puzzles)?.positions ?: 0
-    BoardColumn(Modifier.padding(16.dp)) {
+    BoardColumn(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), spacing = 8.dp) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             DsButton(stringResource(Res.string.lesson_back), onBack)
         }
-        Text(stop.name, style = MaterialTheme.typography.titleLarge.copy(color = ChessTier.colors.ink))
+        // Title and "Posição N de M" share one line, so Sarah can sit right under it (#647).
+        @Composable fun TitleLine(counter: String? = null) = Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(stop.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium.copy(color = ChessTier.colors.ink))
+            if (counter != null) Text(counter, Modifier.padding(start = 8.dp), color = ChessTier.colors.support)
+        }
         if (finished && redoIndex == null) {
+            TitleLine()
             SarahSays(lines.pick(stop.number, LessonMoment.REVIEW).orEmpty(), mood = Expression.WELCOMING)
             LessonDoneReview(
                 onRedo = { scope.launch { unavailable = !facade.startLessonRedo(stop, trail, restart = true); wrong = false; solvedTo = null; redoIndex = 0 } },
@@ -104,11 +110,12 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
         }
         if (redoIndex != null) Text(stringResource(Res.string.lesson_redo_notice), color = ChessTier.colors.support)
         if (unavailable) {
+            TitleLine()
             Text(stringResource(Res.string.lesson_puzzle_unavailable), color = ChessTier.colors.support)
             return@BoardColumn
         }
         val shown = redoIndex?.plus(1) ?: (progress.positionsSolved + if (run?.solved == true && mounted) 0 else 1)
-        Text(stringResource(Res.string.lesson_puzzle_counter, shown, total), color = ChessTier.colors.support)
+        TitleLine(stringResource(Res.string.lesson_puzzle_counter, shown, total))
         val current = run?.takeIf { mounted } ?: return@BoardColumn
         val opening = rememberPuzzleOpening(current)
         val shownFen = opening.fenToShow(current.fen)
@@ -135,17 +142,6 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
         val hint = current.hint
         val phase = rememberSolvePhase(current.solved, current.fen)
         val tableNotice by facade.puzzleTableNotice.collectAsState()
-        ChessBoardView(
-            placement = shownGame.placement,
-            userColor = if (white) PlayerColor.WHITE else PlayerColor.BLACK,
-            orientation = null,
-            highlight = opening.highlight(current.fen, startFen)?.let { MoveHighlight(it.first, it.second, awaitingBoard = false) },
-            hintArrow = (hint as? PuzzleHint.FullMove)?.let { it.move.from to it.move.to },
-            flashSquares = (hint as? PuzzleHint.FromSquare)?.let { setOf(it.square) } ?: emptySet(),
-            interaction = interaction,
-            modifier = Modifier.board(),
-            solvedSquare = solvedTo.takeIf { current.solved },
-        )
         // Sarah fala a abertura, o acerto e a ajuda (catálogo, #623); o resto é estado da tela e só aparece no balão.
         val first = redoIndex == null && progress.positionsSolved == 0
         val solvedSeed = progress.positionsSolved + (redoIndex ?: 0)
@@ -166,7 +162,18 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
                 ?: Triple(stringResource(Res.string.lesson_puzzle_prompt), Expression.NEUTRAL, false)
             else -> Triple(stringResource(Res.string.lesson_puzzle_prompt), Expression.NEUTRAL, false)
         }
-        SarahSays(message, mood = mood, compact = true, speak = aloud, replay = attempts)
+        SarahSays(message, mood = mood, speak = aloud, replay = attempts)
+        ChessBoardView(
+            placement = shownGame.placement,
+            userColor = if (white) PlayerColor.WHITE else PlayerColor.BLACK,
+            orientation = null,
+            highlight = opening.highlight(current.fen, startFen)?.let { MoveHighlight(it.first, it.second, awaitingBoard = false) },
+            hintArrow = (hint as? PuzzleHint.FullMove)?.let { it.move.from to it.move.to },
+            flashSquares = (hint as? PuzzleHint.FromSquare)?.let { setOf(it.square) } ?: emptySet(),
+            interaction = interaction,
+            modifier = Modifier.board(),
+            solvedSquare = solvedTo.takeIf { current.solved },
+        )
         if (phase == SolvePhase.READY) {
             DsButton(
                 stringResource(Res.string.lesson_puzzle_next),

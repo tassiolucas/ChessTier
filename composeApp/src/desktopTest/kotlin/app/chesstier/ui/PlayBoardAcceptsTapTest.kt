@@ -52,7 +52,10 @@ class PlayBoardAcceptsTapTest {
         fun dark(c: Int) = ((c shr 16 and 255) + (c shr 8 and 255) + (c and 255)) / 3 < 90
         val rows = (300 until h).filter { y -> (20 until w - 20).count { x -> dark(bmp.getColor(x, y)) } > (w - 40) * 0.9 }
         if (rows.size < 2) fail("board frame not found on screen")
-        return rows.first() to (rows.last() - rows.first()) / 8f
+        // The cell comes from the frame's width, not from the last dark row: with the 128 dp bust the move bar's border is on screen too (#647).
+        val top = rows.first()
+        val xs = (0 until w).filter { x -> dark(bmp.getColor(x, top)) }
+        return top to (xs.last() - xs.first() + 1) / 8f
     }
 
     private fun ImageComposeScene.tap(x: Float, y: Float) {

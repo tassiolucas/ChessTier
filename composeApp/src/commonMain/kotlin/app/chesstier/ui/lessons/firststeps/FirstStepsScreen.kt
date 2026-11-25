@@ -263,7 +263,7 @@ private fun Steps(step: Int, label: String) {
 
 /** A fala da Sarah na lição (#612): o balão e a voz são do [SarahSays], compartilhado com as demais telas de lição (#623). */
 @Composable
-private fun Sarah(text: String, compact: Boolean = false) = SarahSays(text, compact = compact)
+private fun Sarah(text: String) = SarahSays(text)
 
 /** Compact header of the board screens: title and step label on one line, then the step bar. */
 @Composable
@@ -344,7 +344,7 @@ private fun IntroStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) =
     },
 ) {
     Title(stringResource(Res.string.fs_intro_title))
-    Sarah(stringResource(Res.string.fs_intro_speech), compact = true) // compact: her name is not cut by the fade at the foot (#570)
+    Sarah(stringResource(Res.string.fs_intro_speech))
     Card(strong = true) {
         SectionLabel(stringResource(Res.string.fs_intro_see))
         listOf(Res.string.fs_intro_1, Res.string.fs_intro_2, Res.string.fs_intro_3, Res.string.fs_intro_4).forEachIndexed { i, item ->
@@ -367,7 +367,7 @@ private fun BoardStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) =
     top = {
         HeadLine(stringResource(Res.string.fs_board_title), stringResource(Res.string.fs_step, flow.step))
         SegmentBar(flow.step, count = STEPS)
-        Sarah(stringResource(Res.string.fs_board_speech), compact = true)
+        Sarah(stringResource(Res.string.fs_board_speech))
     },
     bottom = {
         Text(stringResource(Res.string.fs_board_legend), style = ChessTier.type.plate, color = ChessTier.colors.support)
@@ -470,7 +470,7 @@ private fun SetupStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) {
 private fun setupTop(flow: FirstStepsFlow, speech: StringResource): @Composable ColumnScope.() -> Unit = {
     HeadLine(stringResource(Res.string.fs_setup_title), stringResource(Res.string.fs_step, flow.step))
     SegmentBar(flow.step, count = STEPS)
-    Sarah(stringResource(speech), compact = true)
+    Sarah(stringResource(speech))
 }
 
 /** The pieces of the step, one slot per kind with a count badge; empty once the group is placed. */
@@ -638,7 +638,7 @@ private fun pieceTop(flow: FirstStepsFlow, challenge: Boolean, speech: StringRes
         }
     }
     SegmentBar(flow.step, count = STEPS)
-    Sarah(stringResource(speech), compact = true)
+    Sarah(stringResource(speech))
 }
 
 @Composable
@@ -663,7 +663,7 @@ private fun ValuesStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) 
 ) {
     Title(stringResource(Res.string.fs_values_title))
     Steps(flow.step, stringResource(Res.string.fs_step, flow.step))
-    Sarah(stringResource(Res.string.fs_values_speech), compact = true)
+    Sarah(stringResource(Res.string.fs_values_speech))
     val order = listOf(FirstPiece.PAWN, FirstPiece.KNIGHT, FirstPiece.BISHOP, FirstPiece.ROOK, FirstPiece.QUEEN, FirstPiece.KING)
     order.chunked(2).forEach { pair ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -745,7 +745,7 @@ private fun captureTop(flow: FirstStepsFlow, speech: StringResource): @Composabl
     HeadLine(stringResource(Res.string.fs_capture_title), stringResource(Res.string.fs_step, flow.step))
     SegmentBar(flow.step, count = STEPS)
     Subtitle(stringResource(Res.string.fs_capture_subtitle))
-    Sarah(stringResource(speech), compact = true)
+    Sarah(stringResource(speech))
 }
 
 @Composable
@@ -794,7 +794,7 @@ private fun TestStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit, on
         footer = { DsButton(stringResource(Res.string.fs_start_from_zero), { onFlow(flow.restartFromBoard()) }, Modifier.fillMaxWidth(), primary = true) },
     ) {
         Title(stringResource(Res.string.fs_test_wrong_title))
-        Sarah(stringResource(Res.string.fs_test_wrong_speech), compact = true)
+        Sarah(stringResource(Res.string.fs_test_wrong_speech))
     }
     BoardFrame(
         footer = { DsButton(stringResource(Res.string.fs_back_to_lessons), onBack, Modifier.fillMaxWidth()) },
