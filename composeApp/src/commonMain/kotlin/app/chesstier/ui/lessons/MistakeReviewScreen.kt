@@ -118,7 +118,7 @@ private fun MistakeReviewBody(facade: TrainingFacade, onBack: () -> Unit, onPlay
             hint != null -> Triple(lessonPuzzleHintText(hint).orEmpty(), Expression.NEUTRAL, false)
             else -> Triple(stringResource(Res.string.lesson_puzzle_prompt), Expression.NEUTRAL, false)
         }
-        SarahSays(message, mood = mood, compact = true, speak = aloud, replay = attempts)
+        SarahSays(message, mood = mood, speak = aloud, replay = attempts)
         if (phase == SolvePhase.READY) {
             DsButton(
                 stringResource(Res.string.lesson_puzzle_next),

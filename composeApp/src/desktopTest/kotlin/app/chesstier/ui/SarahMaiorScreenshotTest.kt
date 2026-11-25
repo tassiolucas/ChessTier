@@ -27,7 +27,7 @@ import org.jetbrains.skia.Image
 
 /**
  * #644: Sarah's HD art on the match, the training line and the lessons, at 360×640 (day/night, font 1× and 1,3×) and in
- * landscape (640×360). In portrait the avatar is 96..120 dp tall and the board stays whole inside the screen; the prints
+ * landscape (640×360). In portrait the bust is 128 dp tall and the board stays whole inside the screen; the prints
  * go to `docs/design/644-sarah-maior/`.
  */
 @OptIn(ExperimentalTestApi::class)
