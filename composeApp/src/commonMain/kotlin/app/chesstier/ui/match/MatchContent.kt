@@ -63,16 +63,17 @@ import app.chesstier.ui.kit.dashedBorder
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private val PORTRAIT_WIDTH = 104.dp
-private val PORTRAIT_HEIGHT = 124.dp
-// Same 104:124 proportion at about half the size.
-private val PORTRAIT_WIDTH_COMPACT = 56.dp
+// HD art is 512×772 (#644): the box keeps that proportion. Never under 96 dp tall on 360×640, never over 120 dp.
+private val PORTRAIT_WIDTH = 80.dp
+private val PORTRAIT_HEIGHT = 120.dp
+// Same proportion, for screens whose board must stay in the first view (#477): the 96 dp floor.
+private val PORTRAIT_WIDTH_COMPACT = 64.dp
 private const val FACE_FADE_MS = 160
-private val PORTRAIT_HEIGHT_COMPACT = 67.dp
+private val PORTRAIT_HEIGHT_COMPACT = 96.dp
 
-/** Below this available height (360×640 with the bottom bar, #494) the portrait shrinks so the whole board fits. */
+/** Below this available height (360×640 with the bottom bar, #494) the portrait shrinks to 96 dp so the whole board fits. */
 private val COMPACT_HEIGHT = 600.dp
-private const val COMPACT_SCALE = 0.72f
+private const val COMPACT_SCALE = 0.8f // 120 dp × 0.8 = 96 dp
 /** Narrowest opponent column, so the clock stays on one line. */
 private val CLOCK_COLUMN_MIN = 96.dp
 

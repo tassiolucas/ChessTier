@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import app.chesstier.match.MatchPose
+import app.chesstier.ui.match.CoachRow
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -148,15 +150,9 @@ internal fun TopBar(name: String, onBack: () -> Unit) {
 
 @Composable
 private fun CharacterLine(opponent: Opponent) {
-    val colors = ChessTier.colors
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.Top) {
-        // No versioned portrait art yet: a dashed placeholder with the name.
-        Box(Modifier.size(width = 72.dp, height = 84.dp).dashedBorder(colors.ink), contentAlignment = Alignment.Center) {
-            Text(opponent.name, style = ChessTier.type.action.copy(fontSize = 14.sp), color = colors.ink)
-        }
-        Box(Modifier.weight(1f).padding(start = 8.dp)) {
-            SpeechBubble(text = opponentString("opponent_${opponent.id}_training_line"), hasMore = false)
-        }
+    // Same portrait, size and crossfade as the match and the lessons (#644); a tutor without art keeps the dashed placeholder.
+    CoachRow(opponent.name, MatchPose.Idle, Modifier.padding(horizontal = 16.dp, vertical = 12.dp), compact = true) {
+        SpeechBubble(text = opponentString("opponent_${opponent.id}_training_line"), hasMore = false)
     }
 }
 
