@@ -33,12 +33,12 @@ class MatchPortraitsTest {
         assertNull(matchPortrait("Raffi", MatchPose.Idle, Expression.CELEBRATING))
     }
 
-    /** #622: the ten faces together stay near 575 KB (the issue's budget, with a little room). */
+    /** #622, #644: the ten HD WebP faces (about 75 KB each, 745 KB in all) stay within 800 KB (the #622 budget of 640 KB was for the 128×193 PNGs). */
     @Test
     fun theTenFacesFitTheSizeBudget() {
         val dir = File("src/commonMain/composeResources/drawable")
-        val total = Expression.entries.sumOf { File(dir, "sarah_${it.id}.png").also { f -> assertTrue(f.exists(), "missing ${f.name}") }.length() }
-        assertTrue(total <= 640 * 1024, "faces weigh ${total / 1024} KB")
+        val total = Expression.entries.sumOf { File(dir, "sarah_${it.id}.webp").also { f -> assertTrue(f.exists(), "missing ${f.name}") }.length() }
+        assertTrue(total <= 800 * 1024, "faces weigh ${total / 1024} KB")
     }
 
     @Test
