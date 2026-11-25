@@ -8,8 +8,8 @@ const val LEGACY_DEFAULT_NAME = "Jogador"
 /** Coach de quem cria o perfil agora. */
 const val NEW_PROFILE_COACH_ID = "sarah"
 
-/** Coach de perfis salvos antes de o campo existir (a única que havia então): leitura nunca troca o coach de quem já joga. */
-const val LEGACY_COACH_ID = "lia"
+/** Coach de perfis salvos sem o campo `coachId` (quem nunca escolheu um coach): migram para a Sarah, a primeira tutora (#548, #629, #643). */
+const val LEGACY_COACH_ID = NEW_PROFILE_COACH_ID
 
 @Serializable
 data class PlayerProfile(

@@ -51,11 +51,11 @@ class CoachProfileTest {
     }
 
     @Test
-    fun savedProfileWithoutCoachFieldKeepsLia() = runTest {
+    fun savedProfileWithoutCoachFieldMigratesToSarah() = runTest {
         val store = InMemoryKeyValueStore()
         store.putString("profile.v1", """{"name":"Tássio","gamesPlayed":3}""")
         val profile = LocalProgressRepository(store).getProfile()
-        assertEquals("lia", profile.coachId)
+        assertEquals("sarah", profile.coachId)
         assertEquals(3, profile.gamesPlayed)
     }
 
