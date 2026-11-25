@@ -481,6 +481,7 @@ class TrainingFacade(
         val answer = CompletableDeferred<TeachingChoice>()
         teachingAnswer = answer
         _teaching.value = moment
+        reactions.onTeaching(true) // #647: o motor espera a resposta; a reação ao erro vence o "pensando"
         _prompt.value = "Escolha: seguir jogando ou voltar o lance."
         say(moment.explanation)
         _coachDetail.value = moment.detail
@@ -490,6 +491,7 @@ class TrainingFacade(
             answer.await().also { if (it == TeachingChoice.RETRY) startRetry(moves) }
         } finally {
             _teaching.value = null
+            reactions.onTeaching(false)
             _swap.value = null
             _ladderHint.value = null
             ladder = emptyList()

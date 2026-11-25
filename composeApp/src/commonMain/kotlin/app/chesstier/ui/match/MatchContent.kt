@@ -108,6 +108,8 @@ fun MatchContent(
     /** Slot under the coach bubble, inside the Sarah area (the "Ver lição" chip, #579): it never pushes the board (#647). */
     underBubble: @Composable () -> Unit = {},
     aboveBoard: @Composable () -> Unit = {},
+    /** Takes the place of the move bar, under the board (the teaching-moment choice, #647): the board never moves. */
+    inPlaceOfMoveBar: (@Composable () -> Unit)? = null,
     /** Header text replacing the floor plate (the Academy opening game has no floor). */
     plate: String? = null,
     board: @Composable BoardColumnScope.() -> Unit,
@@ -123,7 +125,8 @@ fun MatchContent(
             aboveBoard()
             board()
             PlayerRow(state, gameOver)
-            if (state.showMoveBar) MoveBar(state.moves, cursor.shownPly, onNavigate)
+            if (inPlaceOfMoveBar != null) inPlaceOfMoveBar()
+            else if (state.showMoveBar) MoveBar(state.moves, cursor.shownPly, onNavigate)
             Spacer(Modifier.height(8.dp))
     }
     }

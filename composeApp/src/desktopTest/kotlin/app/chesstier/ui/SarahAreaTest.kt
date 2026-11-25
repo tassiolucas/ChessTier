@@ -1,6 +1,8 @@
 package app.chesstier.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
@@ -44,7 +46,7 @@ class SarahAreaTest {
         "Pense em qual peça protege essa casa antes de mexer, e lembre que trocar de graça nunca vale a pena aqui."
 
     /** Where the board lands (dp, root coordinates) for a line and a chip, at 360×640 and [fontScale]. */
-    private fun boardAt(line: String, chip: Boolean, fontScale: Float, expression: Expression? = null): Rect {
+    private fun boardAt(line: String, chip: Boolean, fontScale: Float, expression: Expression? = null, choice: Boolean = false): Rect {
         val density = 2f
         var board: Rect? = null
         runSkikoComposeUiTest(size = Size(360 * density, 640 * density), density = Density(density, fontScale)) {
@@ -57,6 +59,11 @@ class SarahAreaTest {
                             state, listOf(line), HistoryCursor(moves.size), gameOver = false, onBack = {}, onMenu = {}, onNavigate = {},
                             speechCue = null, showAllAtOnce = true,
                             underBubble = { if (chip) DsButton("Ver lição: Peça pendurada", {}) },
+                            inPlaceOfMoveBar = if (!choice) null else ({
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    for (label in listOf("Seguir jogando", "Tentar de novo", "Voltar meu lance")) DsButton(label, {}, Modifier.weight(1f))
+                                }
+                            }),
                         ) {
                             ChessBoardView(ChessGame.fromFen(fen).placement, PlayerColor.WHITE, null, null, Modifier.fillMaxWidth().onGloballyPositioned { board = it.boundsInRoot() })
                         }
@@ -76,6 +83,18 @@ class SarahAreaTest {
             val busy = boardAt(long, chip = true, fontScale = font)
             assertEquals(rest.top, busy.top, "font $font: the board moved ${busy.top - rest.top} dp with a long line and the chip")
             assertTrue(busy.bottom <= 640f - 2f || font > 1f, "font $font: board cut off (bottom ${busy.bottom} of 640)")
+        }
+    }
+
+    /** #647: after a mistake the 3 choice buttons take the move bar's place under the board; the board stays and fits. */
+    @Test
+    fun theTeachingChoiceDoesNotMoveTheBoard() {
+        for (font in listOf(1f, 1.3f)) {
+            val rest = boardAt(short, chip = false, fontScale = font)
+            val asking = boardAt(long, chip = false, fontScale = font, choice = true)
+            assertEquals(rest.top, asking.top, "font $font: the board moved ${asking.top - rest.top} dp with the choice panel")
+            assertEquals(rest.bottom, asking.bottom, "font $font: the board changed size with the choice panel")
+            if (font == 1f) assertTrue(asking.bottom <= 640f - 2f, "board cut off (bottom ${asking.bottom} of 640)")
         }
     }
 

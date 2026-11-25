@@ -30,6 +30,7 @@ class ReactionDriver @OptIn(ExperimentalCoroutinesApi::class) constructor(
     fun onUtterance(spec: UtteranceSpec, line: VoiceLine?) = run { onUtterance(spec, line, it) }
     fun onGameOver(playerScore: Double?) = run { onGameOver(playerScore, it) }
     fun onThinking(on: Boolean) = run { onThinking(on, it) }
+    fun onTeaching(on: Boolean) = run { onPaused(on, it) }
     fun reset() = run { reset(it) }
 
     private fun run(block: ReactionEngine.(Long) -> Unit) {

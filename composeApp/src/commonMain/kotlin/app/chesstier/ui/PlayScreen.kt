@@ -329,8 +329,12 @@ fun PlayScreen(
                     onContinue = { facade.leaveSwap(app.chesstier.coach.director.TeachingChoice.CONTINUE) },
                 )
             }
-            if (swap == null) teaching?.let { moment ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            gameOver?.let { outcome -> GameOverBar(outcome, onNewGame = { c -> scope.launch { facade.startGame(c, opponentId) } }) }
+        },
+        inPlaceOfMoveBar = teaching.takeIf { swap == null }?.let { moment ->
+            {
+                // Under the board, where the move bar was: the choice after a mistake never pushes the board off the screen (#647).
+                Row(Modifier.fillMaxWidth().testTag("teaching-choice"), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for ((choice, label) in moment.options) {
                         DsButton(
                             label,
@@ -341,7 +345,6 @@ fun PlayScreen(
                     }
                 }
             }
-            gameOver?.let { outcome -> GameOverBar(outcome, onNewGame = { c -> scope.launch { facade.startGame(c, opponentId) } }) }
         },
     ) {
         Box(Modifier.board()) {
