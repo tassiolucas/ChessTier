@@ -63,19 +63,13 @@ import app.chesstier.ui.kit.dashedBorder
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-// HD art is 512×772 (#644): the box keeps that proportion. Never under 96 dp tall on 360×640, never over 120 dp.
-private val PORTRAIT_WIDTH = 80.dp
-private val PORTRAIT_HEIGHT = 120.dp
-// Same proportion, for screens whose board must stay in the first view (#477): the 96 dp floor.
+// HD art is 512×772 (#644): the box keeps that proportion. The bust is 128 dp tall everywhere Sarah leads the screen (#647).
+private val PORTRAIT_WIDTH = 85.dp
+private val PORTRAIT_HEIGHT = 128.dp
+// Same proportion at 96 dp, for the screens that still keep the board in the first view with a long bubble (#477).
 private val PORTRAIT_WIDTH_COMPACT = 64.dp
-private const val FACE_FADE_MS = 160
 private val PORTRAIT_HEIGHT_COMPACT = 96.dp
-
-/** Below this available height (360×640 with the bottom bar, #494) the portrait shrinks to 96 dp so the whole board fits. */
-private val COMPACT_HEIGHT = 600.dp
-private const val COMPACT_SCALE = 0.8f // 120 dp × 0.8 = 96 dp
-/** Narrowest opponent column, so the clock stays on one line. */
-private val CLOCK_COLUMN_MIN = 96.dp
+private const val FACE_FADE_MS = 160
 
 /**
  * Fixed structure of the match for all 12 floors (redesign 2f/2g): plate, opponent portrait with name,
@@ -110,14 +104,13 @@ fun MatchContent(
     board: @Composable BoardColumnScope.() -> Unit,
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {
-    val scale = if (maxHeight < COMPACT_HEIGHT) COMPACT_SCALE else 1f
     // Portrait: header pinned over the scrolling column. Landscape (#570): the board is the square of the height, the rest beside it.
     BoardColumn(
         Modifier.padding(horizontal = 16.dp),
         spacing = 10.dp,
         top = { if (plate != null) GameHeader(plate, onBack, onMenu) else MatchHeader(state.floor, state.opponentName, onBack, onMenu) },
     ) {
-            OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap, scale, speechCue, showAllAtOnce)
+            OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap, speechCue, showAllAtOnce)
             underBubble()
             aboveBoard()
             board()
@@ -157,14 +150,13 @@ fun GameHeader(plate: String, onBack: () -> Unit, onMenu: (() -> Unit)? = null) 
 }
 
 @Composable
-private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermClick: ((String) -> Unit)?, onBubbleTap: () -> Unit, onNotationTap: ((String) -> Unit)?, scale: Float, speechCue: app.chesstier.speech.SpeechCue?, showAllAtOnce: Boolean) {
+private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermClick: ((String) -> Unit)?, onBubbleTap: () -> Unit, onNotationTap: ((String) -> Unit)?, speechCue: app.chesstier.speech.SpeechCue?, showAllAtOnce: Boolean) {
     CoachRow(
         name = state.opponentName,
         pose = state.pose,
         expression = state.expression,
-        scale = scale,
-        minColumnWidth = CLOCK_COLUMN_MIN,
-        below = { if (state.showClocks) GameClock(state.opponentClockSeconds, state.opponentClockRunning) },
+        // Her clock sits beside the bust, under the bubble, so it takes no height from the board (#647).
+        beside = { if (state.showClocks) GameClock(state.opponentClockSeconds, state.opponentClockRunning) },
     ) {
         TypingSpeechBubble(bubblePages, tailSide = TailSide.Start, onTermClick = onTermClick, onFinishedTap = onBubbleTap, onMove = onNotationTap, cue = speechCue, showAllAtOnce = showAllAtOnce)
     }
@@ -181,31 +173,30 @@ fun CoachRow(
     modifier: Modifier = Modifier,
     /** The face the reaction engine asks for (#622); null = the pose decides. */
     expression: Expression? = null,
-    below: @Composable ColumnScope.() -> Unit = {},
-    /** Same art in the same proportion, smaller: for screens whose board must stay in the first view (#477). */
+    /** Slot to the right of the bust, under the bubble (her clock in the match). */
+    beside: @Composable () -> Unit = {},
+    /** Same art in the same proportion at 96 dp: for screens whose board must stay in the first view (#477). */
     compact: Boolean = false,
-    /** Shrinks the portrait on short screens so the whole board fits (#494). */
-    scale: Float = 1f,
-    /** Keeps the column wide enough for a clock on one line. */
-    minColumnWidth: Dp = 0.dp,
     bubble: @Composable () -> Unit,
 ) {
-    val width = maxOf((if (compact) PORTRAIT_WIDTH_COMPACT else PORTRAIT_WIDTH) * scale, minColumnWidth)
+    val width = if (compact) PORTRAIT_WIDTH_COMPACT else PORTRAIT_WIDTH
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         Column(Modifier.width(width), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 6.dp)) {
-            Portrait(name, pose, expression, compact, scale)
-            Text(name, style = ChessTier.type.speech.copy(fontSize = if (compact) 14.sp else if (scale < 1f) 16.sp else 20.sp), color = ChessTier.colors.ink)
-            below()
+            Portrait(name, pose, expression, compact)
+            Text(name, style = ChessTier.type.speech.copy(fontSize = if (compact) 14.sp else 18.sp), color = ChessTier.colors.ink)
         }
-        Box(Modifier.weight(1f).padding(start = 6.dp)) { bubble() }
+        Column(Modifier.weight(1f).padding(start = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            bubble()
+            beside()
+        }
     }
 }
 
 /** Pose art when the opponent has it (issue #243); otherwise a dashed placeholder carries the name and the pose (#127). */
 @Composable
-private fun Portrait(name: String, pose: MatchPose, expression: Expression?, compact: Boolean = false, scale: Float = 1f) {
-    val width = (if (compact) PORTRAIT_WIDTH_COMPACT else PORTRAIT_WIDTH) * scale
-    val height = (if (compact) PORTRAIT_HEIGHT_COMPACT else PORTRAIT_HEIGHT) * scale
+private fun Portrait(name: String, pose: MatchPose, expression: Expression?, compact: Boolean = false) {
+    val width = if (compact) PORTRAIT_WIDTH_COMPACT else PORTRAIT_WIDTH
+    val height = if (compact) PORTRAIT_HEIGHT_COMPACT else PORTRAIT_HEIGHT
     val colors = ChessTier.colors
     val art = matchPortrait(name, pose, expression)
     if (art != null) {

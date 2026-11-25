@@ -69,7 +69,7 @@ class SarahMaiorScreenshotTest {
             val board = boards.lastOrNull()
             if (screen.board) {
                 if (board == null) problems += "no board"
-                else if (wDp < hDp && fontScale == 1f && board.bottom > root.bottom + 1f) problems += "board pushed off the screen: ${board.bottom} of ${root.bottom}"
+                else if (wDp < hDp && fontScale == 1f && board.bottom > root.bottom - 2f * density) problems += "board cut or pushed off the screen: ${board.bottom} of ${root.bottom} (needs 2 dp of air under it)"
             }
             val image = onRoot().captureToImage().asSkiaBitmap().let { Image.makeFromBitmap(it) }
             File(out, "$tag.png").writeBytes((image.encodeToData(EncodedImageFormat.PNG) ?: error("empty PNG")).bytes)

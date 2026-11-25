@@ -151,7 +151,7 @@ internal fun TopBar(name: String, onBack: () -> Unit) {
 @Composable
 private fun CharacterLine(opponent: Opponent) {
     // Same portrait, size and crossfade as the match and the lessons (#644); a tutor without art keeps the dashed placeholder.
-    CoachRow(opponent.name, MatchPose.Idle, Modifier.padding(horizontal = 16.dp, vertical = 12.dp), compact = true) {
+    CoachRow(opponent.name, MatchPose.Idle, Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
         SpeechBubble(text = opponentString("opponent_${opponent.id}_training_line"), hasMore = false)
     }
 }
