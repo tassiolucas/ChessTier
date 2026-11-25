@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,7 +25,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,6 +54,8 @@ import app.chesstier.lessons.TutorLessons
 import app.chesstier.lessons.firststeps.CaptureOutcome
 import app.chesstier.lessons.firststeps.FirstPiece
 import app.chesstier.lessons.firststeps.FirstStepsFlow
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import app.chesstier.lessons.firststeps.FirstStepsStage
 import app.chesstier.lessons.firststeps.SetupGroup
 import app.chesstier.match.MatchPose
@@ -78,6 +84,10 @@ import app.chesstier.ui.kit.ButtonKind
 import app.chesstier.ui.kit.ChessButton
 import app.chesstier.ui.kit.DsButton
 import app.chesstier.ui.kit.SpeechBubble
+import app.chesstier.ui.kit.TypingSpeechBubble
+import app.chesstier.ui.lessons.LessonVoice
+import app.chesstier.ui.lessons.ProvideLessonVoice
+import app.chesstier.ui.lessons.SarahSays
 import app.chesstier.ui.lessons.SegmentBar
 import app.chesstier.ui.match.CoachRow
 import app.chesstier.ui.match.GameHeader
@@ -92,20 +102,26 @@ private const val STEPS = 10
 private const val TEST_POSITIONS = 3
 private const val MANY_MOVES = 99
 
+internal val FirstStepsFlowSaver: Saver<FirstStepsFlow, Any> = Saver(save = { it.saved }, restore = { (it as? String)?.let(FirstStepsFlow::restore) })
+
 /**
  * "Primeiros passos" (#477, #527): holds the flow state; finishing (or passing the test) opens the first lesson.
  * Passing the test goes straight to the lessons through [onTestPassed], with no screen in between.
  */
 @Composable
 fun FirstStepsScreen(facade: TrainingFacade, onBack: () -> Unit, onNextLesson: () -> Unit, onTestPassed: () -> Unit = onBack) {
-    var flow by remember { mutableStateOf(FirstStepsFlow()) }
+    // A font/theme/language change recreates the screen: the step is saved and read back (#609).
+    var flow by rememberSaveable(stateSaver = FirstStepsFlowSaver) { mutableStateOf(FirstStepsFlow()) }
+    LaunchedEffect(Unit) { facade.prefetchTutorVoice(TutorLessons.SARAH.tutorId) }
     val finished = flow.stage == FirstStepsStage.FINISH || flow.testPassed
     LaunchedEffect(finished) {
         if (!finished) return@LaunchedEffect
         facade.completeFirstSteps()
         if (flow.testPassed) onTestPassed()
     }
-    FirstStepsContent(flow, { flow = it }, onBack, onNextLesson)
+    ProvideLessonVoice(facade) {
+        FirstStepsContent(flow, { flow = it }, onBack, onNextLesson)
+    }
 }
 
 /** Stateless lição 1: the same header, title, step bar, coach line and fixed footer of the lesson match. */
@@ -176,7 +192,10 @@ private fun BoardFrame(
     board: @Composable () -> Unit,
     topStates: List<@Composable ColumnScope.() -> Unit> = emptyList(),
     bottomStates: List<@Composable ColumnScope.() -> Unit> = emptyList(),
-) = FrameShell(footer) { viewport ->
+) = BoxWithConstraints(Modifier.fillMaxSize()) {
+  if (maxWidth > maxHeight) {
+    LandscapeBoardFrame(footer, top, bottom, board)
+  } else FrameShell(footer) { viewport ->
     // #519: the board is sized from the tallest top and bottom the screen can show (every speech, hint and counter), never from
     // the current one, so it keeps its size and place whatever the state. The other states are measured, never placed.
     Layout(
@@ -206,6 +225,26 @@ private fun BoardFrame(
             foot.place(0, headRoom + gap + side + gap)
         }
     }
+  }
+}
+
+/** Landscape (#570): the board is the square of the screen height on the left; the texts scroll beside it over the fixed footer. */
+@Composable
+private fun LandscapeBoardFrame(
+    footer: @Composable ColumnScope.() -> Unit,
+    top: @Composable ColumnScope.() -> Unit,
+    bottom: @Composable ColumnScope.() -> Unit,
+    board: @Composable () -> Unit,
+) = BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
+    val side = minOf(maxHeight, maxWidth * 0.58f)
+    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(side)) { board() }
+        Column(Modifier.weight(1f).fillMaxHeight()) {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) { top(); bottom(); Box(Modifier.height(BODY_TAIL)) } // tail: the last label never touches the divider (#570)
+            Box(Modifier.fillMaxWidth().height(2.dp).background(ChessTier.colors.ink))
+            Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { footer() }
+        }
+    }
 }
 
 @Composable
@@ -222,9 +261,9 @@ private fun Steps(step: Int, label: String) {
     }
 }
 
+/** A fala da Sarah na lição (#612): o balão e a voz são do [SarahSays], compartilhado com as demais telas de lição (#623). */
 @Composable
-private fun Sarah(text: String, compact: Boolean = false) =
-    CoachRow(TutorLessons.SARAH.tutorName, MatchPose.Idle, compact = compact) { SpeechBubble(text, hasMore = false) }
+private fun Sarah(text: String, compact: Boolean = false) = SarahSays(text, compact = compact)
 
 /** Compact header of the board screens: title and step label on one line, then the step bar. */
 @Composable
@@ -305,7 +344,7 @@ private fun IntroStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) =
     },
 ) {
     Title(stringResource(Res.string.fs_intro_title))
-    Sarah(stringResource(Res.string.fs_intro_speech))
+    Sarah(stringResource(Res.string.fs_intro_speech), compact = true) // compact: her name is not cut by the fade at the foot (#570)
     Card(strong = true) {
         SectionLabel(stringResource(Res.string.fs_intro_see))
         listOf(Res.string.fs_intro_1, Res.string.fs_intro_2, Res.string.fs_intro_3, Res.string.fs_intro_4).forEachIndexed { i, item ->

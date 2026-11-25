@@ -35,6 +35,8 @@ import app.chesstier.chess.NotationSpan
 import app.chesstier.coach.writer.ParsedSpeech
 import app.chesstier.coach.writer.TermSpan
 import app.chesstier.coach.writer.parseTermMarks
+import app.chesstier.speech.SpeechCue
+import app.chesstier.speech.cleanForSpeech
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.HAIRLINE_WIDTH
 import app.chesstier.ui.hairline
@@ -118,15 +120,45 @@ fun TypingSpeechBubble(
     onFinishedTap: () -> Unit = {},
     /** Tap on a move or square written in the text (as written, e.g. "Bxf7+" or "f7"). */
     onMove: ((String) -> Unit)? = null,
+    /** The recorded line being played: while it matches the page, the words appear when they are spoken. */
+    cue: SpeechCue? = null,
+    /** Accessibility: the whole page at once, no typing and no sync with the voice. */
+    showAllAtOnce: Boolean = false,
 ) {
     val parsed = remember(pages) { pages.map(::parseTermMarks) }
-    var state by remember(pages) { mutableStateOf(TypewriterState(parsed.map { it.plain })) }
-    LaunchedEffect(pages, charsPerSecond) {
+    var state by remember(pages) { mutableStateOf(TypewriterState(parsed.map { it.plain }).let { if (showAllAtOnce) it.tap() else it }) }
+    // The sync follows the audio only if the cue is this page's line and has timings; otherwise normal typing.
+    val synced = cue?.takeIf { !showAllAtOnce && it.alignment != null && cleanForSpeech(pages[state.page]) == it.text }
+    LaunchedEffect(showAllAtOnce) { if (showAllAtOnce) state = state.tap() }
+    // The frame loops stop when the page is complete (and start again on the next page): a loop that never ends keeps the UI busy.
+    val pageDone = state.isPageComplete
+    LaunchedEffect(pages, charsPerSecond, synced == null, state.page, pageDone) {
+        if (synced != null || showAllAtOnce || pageDone) return@LaunchedEffect
         var last = 0L
         while (true) {
             withFrameMillis { now ->
                 if (last != 0L) state = state.advance(now - last, charsPerSecond)
                 last = now
+            }
+        }
+    }
+    var wasSynced by remember(pages) { mutableStateOf(false) }
+    LaunchedEffect(synced, state.page, pageDone) {
+        val alignment = synced?.alignment
+        if (alignment == null) {
+            // The voice ended (or was cut): never leave the page half written.
+            if (wasSynced && !state.isPageComplete) state = state.tap()
+            wasSynced = false
+            return@LaunchedEffect
+        }
+        wasSynced = true
+        if (pageDone) return@LaunchedEffect
+        var startMs = -1L
+        while (true) {
+            withFrameMillis { now ->
+                if (startMs < 0) startMs = now
+                // A tap that completed the page wins over the clock.
+                if (!state.isPageComplete) state = state.revealTo(alignment.revealedChars(state.currentText, now - startMs))
             }
         }
     }

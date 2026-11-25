@@ -1,5 +1,6 @@
 package app.chesstier.academy.training
 
+import app.chesstier.ui.BoardColumn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import kotlin.math.ceil
@@ -86,6 +87,8 @@ class TrainingActions(
     val onTrainAgain: () -> Unit,
     /** The board finished moving on its own; the next instruction may show. */
     val onSettled: () -> Unit,
+    /** A mistake brought back by a configuration change stays until the student acts: no automatic retry (#609). */
+    val holdMistake: Boolean = false,
 )
 
 /** What the end screen needs that the session does not know: the pack's names, the Elo gain and the next review. */
@@ -100,7 +103,9 @@ private fun san(s: String) = PortugueseNotation.fromSan(s)
 
 @Composable
 private fun Screen(header: String, a: TrainingActions, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
+    // The content stays in ONE column with its own spacing, as before: BoardColumn spaces every direct child, and a state with more
+    // children than another moved the board (#519).
+    BoardColumn(Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp), spacing = 0.dp) {
         TrainingHeader(header, a.onBack, stringResource(Res.string.nav_back))
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) { content() }
     }
@@ -207,7 +212,13 @@ private fun IntroScreen(v: TrainingView.Intro, ctx: TrainingContext, a: Training
 private val INTRO_BOARD = 256.dp
 
 @Composable
-private fun introOverline(ctx: TrainingContext): String = when (ctx.kind) {
+private fun introOverline(ctx: TrainingContext): String = unbreakableRanges(introOverlineRaw(ctx))
+
+/** A level range ("N1–N3", "400–800") must not break at its dash (#570): word joiners glue both sides. */
+private fun unbreakableRanges(text: String): String = text.replace("–", "\u2060–\u2060")
+
+@Composable
+private fun introOverlineRaw(ctx: TrainingContext): String = when (ctx.kind) {
     PackPhase.OPENING -> {
         val side = stringResource(if (ctx.white) Res.string.academy_training_side_white else Res.string.academy_training_side_black)
         stringResource(Res.string.academy_training_intro_overline, side, ctx.levels.orEmpty()).removeSuffix(" · ")
@@ -307,7 +318,7 @@ private fun WhyCard(why: MoveWhy, kind: PackPhase, withTitle: Boolean) = HardCar
 @Composable
 private fun Mistake(d: MoveDifference, a: TrainingActions) {
     // Time to read the explanation, then the position goes back by itself; the button is for whoever wants to go sooner (#589).
-    LaunchedEffect(d) { delay(SettleTiming.AUTO_RETRY_MS); a.onTryAgain() }
+    if (!a.holdMistake) LaunchedEffect(d) { delay(SettleTiming.AUTO_RETRY_MS); a.onTryAgain() }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         ConceptChip(stringResource(Res.string.academy_training_you_played, san(d.playedSan)), color = ChessTier.colors.bad)
         ConceptChip(stringResource(Res.string.academy_training_line_asks, san(d.expectedSan)), color = ChessTier.colors.good)
@@ -522,7 +533,7 @@ private fun PileUnderlay(upcoming: List<UpcomingCard>, layers: Float, white: Boo
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Overline(stringResource(Res.string.academy_training_card_label, moveNumberOf(card.fen)))
                     // Decoration under the front card: not the board being played, so the #519 probe skips it.
-                    CompositionLocalProvider(LocalBoardProbe provides null) { TrainingBoard(card.fen, white, emptyList(), null) }
+                    CompositionLocalProvider(LocalBoardProbe provides null) { TrainingBoard(card.fen, white, emptyList(), null, portal = false) }
                 }
                 Box(Modifier.matchParentSize().background(c.ink.copy(alpha = (SCRIM * depth).coerceIn(0f, SCRIM * UPCOMING_MAX))))
             }

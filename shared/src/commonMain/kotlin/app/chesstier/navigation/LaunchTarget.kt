@@ -1,5 +1,8 @@
 package app.chesstier.navigation
 
+import app.chesstier.academy.AcademyAreaId
+import app.chesstier.journey.Roster
+
 /** Where a scripted launch starts: the stack, and whether the first-run welcome is skipped. */
 data class LaunchRequest(val stack: BackStack, val skipWelcome: Boolean)
 
@@ -7,7 +10,12 @@ data class LaunchRequest(val stack: BackStack, val skipWelcome: Boolean)
  * Maps a scripted start point to a back stack. Pure logic; the entry point that feeds it
  * (deep link or intent extras) exists only in the debug build of the Android app.
  *
- * Targets: `home`, `lessons`, `lessons/1`, `free-play`, `academy`, `academy/<theme key>`, `review` (free training, #568).
+ * Targets (the QA map `docs/qa/mapa-de-telas.json` lists the ones each screen uses; keep both in step):
+ * `home`, `lessons`, `lessons/1`, `lessons/trail`, `lessons/trail/<tutor id>`, `lessons/first-steps`,
+ * `free-play`, `free-play/setup`, `free-play/review`, `collectibles`, `collectibles/boards`,
+ * `academy`, `academy/tactics`, `academy/openings`, `academy/area/<middlegame|endgames>`,
+ * `academy/daily`, `academy/cycle`, `academy/<theme key>`,
+ * `review` (free training, #568).
  */
 object LaunchTarget {
     private val themeKey = Regex("[A-Za-z0-9]+")
@@ -16,23 +24,57 @@ object LaunchTarget {
         val parts = target?.split('/') ?: return null
         return when (parts.first()) {
             "home" -> BackStack().takeIf { parts.size == 1 }
-            "lessons" -> when (parts.drop(1)) {
-                emptyList<String>() -> BackStack(Destination.LessonsMap)
-                listOf("1") -> BackStack(Destination.LessonsMap).push(Destination.IntroVideo("sarah"))
+            "lessons" -> lessons(parts.drop(1))
+            "free-play" -> when (parts.drop(1)) {
+                emptyList<String>() -> BackStack(Destination.FreePlay)
+                listOf("setup") -> BackStack(Destination.FreePlay).push(Destination.FreeSetup)
+                listOf("review") -> BackStack(Destination.FreePlay).push(Destination.LessonReview)
                 else -> null
             }
             "review" -> BackStack().push(Destination.LessonReview).takeIf { parts.size == 1 }
-            "free-play" -> BackStack(Destination.FreePlay).takeIf { parts.size == 1 }
-            "academy" -> when (parts.size) {
-                1 -> BackStack(Destination.Academy)
-                2 -> parts[1].takeIf(themeKey::matches)?.let {
-                    BackStack(Destination.Academy)
-                        .push(Destination.AcademyTactics)
-                        .push(Destination.AcademyTacticsPlay("theme:$it"))
-                }
+            "collectibles" -> when (parts.drop(1)) {
+                emptyList<String>() -> BackStack(Destination.Collectibles)
+                listOf("boards") -> BackStack(Destination.Collectibles).push(Destination.TutorBoards)
                 else -> null
+            }
+            "academy" -> academy(parts.drop(1))
+            else -> null
+        }
+    }
+
+    private fun lessons(rest: List<String>): BackStack? {
+        val base = BackStack(Destination.LessonsMap)
+        return when {
+            rest.isEmpty() -> base
+            rest == listOf("1") -> base.push(Destination.IntroVideo("sarah"))
+            rest == listOf("first-steps") -> base.push(Destination.FirstSteps)
+            rest == listOf("trail") -> base.push(Destination.TutorLessons)
+            rest.size == 2 && rest[0] == "trail" ->
+                Roster.byId(rest[1])?.takeIf { it.id != "sarah" }?.let { base.push(Destination.TutorTrail(it.id)) }
+            else -> null
+        }
+    }
+
+    private fun academy(rest: List<String>): BackStack? {
+        val base = BackStack(Destination.Academy)
+        return when {
+            rest.isEmpty() -> base
+            rest == listOf("tactics") -> base.push(Destination.AcademyTactics)
+            rest == listOf("openings") -> base.push(Destination.OpeningsList)
+            rest == listOf("daily") || rest == listOf("cycle") ->
+                base.push(Destination.AcademyTactics).push(Destination.AcademyTacticsPlay(rest[0]))
+            rest.size == 2 && rest[0] == "area" ->
+                AcademyAreaId.fromKey(rest[1])
+                    ?.takeIf { it != AcademyAreaId.OPENINGS && it != AcademyAreaId.TACTICS }
+                    ?.let { base.push(Destination.AcademyArea(it.key)) }
+            rest.size == 1 && rest[0] in RESERVED -> null
+            rest.size == 1 -> rest[0].takeIf(themeKey::matches)?.let {
+                base.push(Destination.AcademyTactics).push(Destination.AcademyTacticsPlay("theme:$it"))
             }
             else -> null
         }
     }
+
+    /** First path segments of `academy/...` that are not a tactics theme key. */
+    private val RESERVED = setOf("tactics", "openings", "area", "daily", "cycle")
 }

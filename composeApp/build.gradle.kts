@@ -196,7 +196,14 @@ android {
         versionName = System.getenv("ANDROID_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "0.1.0"
         // Os motores embutidos são só arm64 (praticamente todos os celulares atuais).
         ndk { abiFilters += "arm64-v8a" }
+        // Base URL of the coach voice pack (public R2 host, same as KtorAssetSource.MANIFEST_URL; no trailing slash).
+        // Default = the public host, so no -P is needed. -PvoiceBaseUrl=... / VOICE_BASE_URL override it; an explicit
+        // empty value turns the voice off (text only). Nothing secret goes here.
+        val voiceBaseUrl = (project.findProperty("voiceBaseUrl") as String? ?: System.getenv("VOICE_BASE_URL") ?: "https://pub-5c1f24bd7127460f93ad539d4927bad2.r2.dev").trim().trimEnd('/')
+        require(voiceBaseUrl.isEmpty() || Regex("https://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~/-]*)?").matches(voiceBaseUrl)) { "voiceBaseUrl must be an https URL" }
+        buildConfigField("String", "VOICE_BASE_URL", "\"$voiceBaseUrl\"")
     }
+    buildFeatures { buildConfig = true }
     if (releaseSigning != null) {
         signingConfigs.create("release") {
             storeFile = releaseSigning.storeFile

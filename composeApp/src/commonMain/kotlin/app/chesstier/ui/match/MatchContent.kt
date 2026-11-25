@@ -1,5 +1,7 @@
 package app.chesstier.ui.match
 
+import app.chesstier.ui.BoardColumn
+import app.chesstier.ui.BoardColumnScope
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,7 +34,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.game.PlayerColor
 import app.chesstier.match.HistoryCursor
+import app.chesstier.coach.reaction.Expression
 import app.chesstier.match.MatchPose
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import app.chesstier.ui.LocalReduceMotion
 import app.chesstier.match.MatchUiState
 import app.chesstier.resources.Res
 import app.chesstier.resources.match_back
@@ -60,6 +67,7 @@ private val PORTRAIT_WIDTH = 104.dp
 private val PORTRAIT_HEIGHT = 124.dp
 // Same 104:124 proportion at about half the size.
 private val PORTRAIT_WIDTH_COMPACT = 56.dp
+private const val FACE_FADE_MS = 160
 private val PORTRAIT_HEIGHT_COMPACT = 67.dp
 
 /** Below this available height (360×640 with the bottom bar, #494) the portrait shrinks so the whole board fits. */
@@ -89,26 +97,32 @@ fun MatchContent(
     onBubbleTap: () -> Unit = {},
     /** Tap on a move or square written in the bubble. */
     onNotationTap: ((String) -> Unit)? = null,
-    aboveBoard: @Composable ColumnScope.() -> Unit = {},
+    /** The recorded coach line playing now: the bubble reveals its words at the voice's pace (#612). */
+    speechCue: app.chesstier.speech.SpeechCue? = null,
+    /** Accessibility: show the whole line at once instead of following the voice. */
+    showAllAtOnce: Boolean = false,
+    /** Slot right under the coach bubble (the "Ver aula" chip, #579). */
+    underBubble: @Composable () -> Unit = {},
+    aboveBoard: @Composable () -> Unit = {},
     /** Header text replacing the floor plate (the Academy opening game has no floor). */
     plate: String? = null,
-    board: @Composable () -> Unit,
+    board: @Composable BoardColumnScope.() -> Unit,
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {
     val scale = if (maxHeight < COMPACT_HEIGHT) COMPACT_SCALE else 1f
-    Column(Modifier.fillMaxSize()) {
-        if (plate != null) GameHeader(plate, onBack, onMenu) else MatchHeader(state.floor, state.opponentName, onBack, onMenu)
-        Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap, scale)
+    // Portrait: header pinned over the scrolling column. Landscape (#570): the board is the square of the height, the rest beside it.
+    BoardColumn(
+        Modifier.padding(horizontal = 16.dp),
+        spacing = 10.dp,
+        top = { if (plate != null) GameHeader(plate, onBack, onMenu) else MatchHeader(state.floor, state.opponentName, onBack, onMenu) },
+    ) {
+            OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap, scale, speechCue, showAllAtOnce)
+            underBubble()
             aboveBoard()
             board()
             PlayerRow(state, gameOver)
             if (state.showMoveBar) MoveBar(state.moves, cursor.shownPly, onNavigate)
             Spacer(Modifier.height(8.dp))
-        }
     }
     }
 }
@@ -123,33 +137,35 @@ fun GameHeader(plate: String, onBack: () -> Unit, onMenu: (() -> Unit)? = null) 
     val colors = ChessTier.colors
     val back = stringResource(Res.string.match_back)
     val menu = stringResource(Res.string.match_menu)
-    Box(Modifier.fillMaxWidth().padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+    // A Row, not a centred title over the buttons: in a narrow panel (landscape, #570) the title never goes under the back button.
+    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.align(Alignment.CenterStart).defaultMinSize(48.dp, 48.dp)
+            Modifier.defaultMinSize(48.dp, 48.dp)
                 .semantics { contentDescription = back }
                 .clickable(role = Role.Button, onClick = onBack),
             contentAlignment = Alignment.Center,
         ) { LineIcon(LineIconKind.Back, colors.ink, size = 24.dp) }
-        Text(plate, style = ChessTier.type.plate, color = colors.ink, textAlign = TextAlign.Center)
+        Text(plate, Modifier.weight(1f).padding(horizontal = 4.dp, vertical = 8.dp), style = ChessTier.type.plate, color = colors.ink, textAlign = TextAlign.Center)
         if (onMenu != null) Box(
-            Modifier.align(Alignment.CenterEnd).defaultMinSize(48.dp, 48.dp)
+            Modifier.defaultMinSize(48.dp, 48.dp)
                 .semantics { contentDescription = menu }
                 .clickable(role = Role.Button, onClick = onMenu),
             contentAlignment = Alignment.Center,
-        ) { LineIcon(LineIconKind.Menu, colors.ink, size = 24.dp) }
+        ) { LineIcon(LineIconKind.Menu, colors.ink, size = 24.dp) } else Spacer(Modifier.width(48.dp))
     }
 }
 
 @Composable
-private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermClick: ((String) -> Unit)?, onBubbleTap: () -> Unit, onNotationTap: ((String) -> Unit)?, scale: Float) {
+private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermClick: ((String) -> Unit)?, onBubbleTap: () -> Unit, onNotationTap: ((String) -> Unit)?, scale: Float, speechCue: app.chesstier.speech.SpeechCue?, showAllAtOnce: Boolean) {
     CoachRow(
         name = state.opponentName,
         pose = state.pose,
+        expression = state.expression,
         scale = scale,
         minColumnWidth = CLOCK_COLUMN_MIN,
         below = { if (state.showClocks) GameClock(state.opponentClockSeconds, state.opponentClockRunning) },
     ) {
-        TypingSpeechBubble(bubblePages, tailSide = TailSide.Start, onTermClick = onTermClick, onFinishedTap = onBubbleTap, onMove = onNotationTap)
+        TypingSpeechBubble(bubblePages, tailSide = TailSide.Start, onTermClick = onTermClick, onFinishedTap = onBubbleTap, onMove = onNotationTap, cue = speechCue, showAllAtOnce = showAllAtOnce)
     }
 }
 
@@ -162,6 +178,8 @@ fun CoachRow(
     name: String,
     pose: MatchPose,
     modifier: Modifier = Modifier,
+    /** The face the reaction engine asks for (#622); null = the pose decides. */
+    expression: Expression? = null,
     below: @Composable ColumnScope.() -> Unit = {},
     /** Same art in the same proportion, smaller: for screens whose board must stay in the first view (#477). */
     compact: Boolean = false,
@@ -174,7 +192,7 @@ fun CoachRow(
     val width = maxOf((if (compact) PORTRAIT_WIDTH_COMPACT else PORTRAIT_WIDTH) * scale, minColumnWidth)
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         Column(Modifier.width(width), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 6.dp)) {
-            Portrait(name, pose, compact, scale)
+            Portrait(name, pose, expression, compact, scale)
             Text(name, style = ChessTier.type.speech.copy(fontSize = if (compact) 14.sp else if (scale < 1f) 16.sp else 20.sp), color = ChessTier.colors.ink)
             below()
         }
@@ -184,18 +202,16 @@ fun CoachRow(
 
 /** Pose art when the opponent has it (issue #243); otherwise a dashed placeholder carries the name and the pose (#127). */
 @Composable
-private fun Portrait(name: String, pose: MatchPose, compact: Boolean = false, scale: Float = 1f) {
+private fun Portrait(name: String, pose: MatchPose, expression: Expression?, compact: Boolean = false, scale: Float = 1f) {
     val width = (if (compact) PORTRAIT_WIDTH_COMPACT else PORTRAIT_WIDTH) * scale
     val height = (if (compact) PORTRAIT_HEIGHT_COMPACT else PORTRAIT_HEIGHT) * scale
     val colors = ChessTier.colors
-    val art = matchPortrait(name, pose)
+    val art = matchPortrait(name, pose, expression)
     if (art != null) {
-        Image(
-            painterResource(art),
-            contentDescription = null,
-            modifier = Modifier.size(width, height),
-            contentScale = ContentScale.Fit,
-        )
+        // Short crossfade between faces (#622); reduced motion swaps the face with no animation.
+        Crossfade(art, Modifier.size(width, height), animationSpec = if (LocalReduceMotion.current) snap() else tween(FACE_FADE_MS), label = "face") { face ->
+            Image(painterResource(face), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+        }
         return
     }
     Column(

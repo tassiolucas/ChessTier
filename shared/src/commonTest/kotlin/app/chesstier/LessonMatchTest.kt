@@ -56,6 +56,42 @@ class LessonMatchTest {
         assertEquals(mateInOne, facade.fen.value)
     }
 
+    /** #625: 11 → voltar → 12 abria a 12 com a posição da 11 (o jogo aberto da outra lição era mantido). */
+    @Test
+    fun enteringAnotherLessonMatchStartsFromItsOwnPosition() = runTest {
+        val facade = facade(ElosEngine())
+        val trail = TutorLessons.SARAH
+        val eleven = trail.lessons.first { it.number == 11 }
+        val twelve = trail.lessons.first { it.number == 12 }
+        facade.beginTrailMatch(eleven, trail)
+        facade.startMarkedGame(null)
+        assertEquals((eleven.kind as LessonFormat.ShortGame).startFen, facade.fen.value)
+        facade.leaveMatch() // voltar: o jogo da 11 continua aberto
+        facade.beginTrailMatch(twelve, trail)
+        facade.startMarkedGame(null)
+        assertEquals((twelve.kind as LessonFormat.ShortGame).startFen, facade.fen.value)
+        assertEquals(app.chesstier.lessons.ResidentRoster.forStop(trail, twelve), facade.resident.value, "o oponente é o da 12")
+    }
+
+    /** #625: o "Assunto novo" é o tema da lição, não o próximo conhecimento da árvore; a abertura aparece no balão. */
+    @Test
+    fun theLessonGameOpensWithItsOwnTopicAndTheOpeningLine() = runTest {
+        val facade = facade(ElosEngine())
+        val trail = TutorLessons.SARAH
+        val stop = trail.lessons.first { it.number == 11 }
+        facade.beginTrailMatch(stop, trail)
+        facade.speakLessonOpening("Abertura da lição.")
+        assertEquals("Abertura da lição.", facade.coachFeed.value.first(), "a abertura é o que o balão mostra")
+        facade.startMarkedGame(null)
+        val said = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            kotlinx.coroutines.withTimeout(20_000) {
+                while (facade.coachFeed.value.none { it.startsWith("Assunto novo") }) kotlinx.coroutines.delay(20)
+                facade.coachFeed.value.first { it.startsWith("Assunto novo") }
+            }
+        }
+        assertEquals("Assunto novo para hoje: ${stop.name}.", said)
+    }
+
     @Test
     fun theMarkedMatchNamesItsResidentUntilAnotherMatchIsMarked() = runTest {
         val facade = facade(ElosEngine())

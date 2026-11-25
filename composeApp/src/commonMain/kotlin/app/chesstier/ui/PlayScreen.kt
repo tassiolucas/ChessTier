@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import app.chesstier.TrainingFacade
 import app.chesstier.badge.BadgeEvent
@@ -133,8 +134,17 @@ fun PlayScreen(
     initialBadge: BadgeEvent? = null,
     /** Opens the board picker ("Tabuleiro" in the options menu). */
     onOpenBoardPicker: () -> Unit = {},
+    /** Opens an Academia item from the "Ver aula" chip (#579); the match is paused meanwhile. */
+    onOpenAcademy: (app.chesstier.navigation.Destination.FullScreen) -> Unit = {},
 ) {
     val feed by facade.coachFeed.collectAsState()
+    val speechCue by facade.speechCue.collectAsState()
+    val showAllAtOnce = facade.profile.collectAsState().value.showFullTextAtOnce
+    val chip by facade.coachChip.collectAsState()
+    val chipScope = androidx.compose.runtime.rememberCoroutineScope()
+    // Back from the lesson: the clock the chip stopped runs again.
+    LaunchedEffect(Unit) { facade.resumeFromLesson() }
+    val coachDetail by facade.coachDetail.collectAsState()
     val placement by facade.placement.collectAsState()
     val userColor by facade.userColor.collectAsState()
     val highlight by facade.highlight.collectAsState()
@@ -185,6 +195,13 @@ fun PlayScreen(
         facade.restoreLastSession()
         // A challenge or proof starts its own game: the board must be playable without the menu.
         facade.startMarkedGame(opponentId)
+    }
+
+    // O relógio não anda por trás do diálogo "Primeira partida": para enquanto ele cobre a tela, volta ao "Começar" (#625).
+    var pausedForIntro by remember { mutableStateOf(false) }
+    LaunchedEffect(showIntro, gameActive) {
+        if (showIntro && gameActive) { facade.pauseGame(); pausedForIntro = true }
+        else if (!showIntro && pausedForIntro) { pausedForIntro = false; facade.resumeGame() }
     }
 
     val game = remember(fen) { fen?.let { runCatching { ChessGame.fromFen(it) }.getOrNull() } }
@@ -247,7 +264,10 @@ fun PlayScreen(
     val shownName = opponent.name
     val playedUci by facade.playedUci.collectAsState()
     val bookTrail = remember(playedUci, facade.inOpeningBookMatch) { facade.bookTrail(playedUci) }
-    val state = MatchUiState.of(opponent.floor, shownName, color, gameActive, fen, whiteMs, blackMs, moves, reviewing = rv != null)
+    val face by facade.expression.collectAsState()
+    val state = MatchUiState.of(opponent.floor, shownName, color, gameActive, fen, whiteMs, blackMs, moves, reviewing = rv != null).copy(expression = face)
+    // The engine thinking is the base face of the tutor (#622).
+    LaunchedEffect(state.pose) { facade.onOpponentThinking(state.pose == MatchPose.Thinking) }
     val history = remember(moves, cursor.viewed) {
         cursor.viewed?.let { ply -> placementAtPly(moves, ply) }
             ?.let { if (orientation == BoardOrientation.Rotated) rotatePlacement180(it) else it }
@@ -267,6 +287,8 @@ fun PlayScreen(
     MatchContent(
         state = state,
         bubblePages = listOf(bubble),
+        speechCue = speechCue,
+        showAllAtOnce = showAllAtOnce,
         cursor = cursor,
         gameOver = gameOver != null,
         onBack = onBack,
@@ -276,7 +298,15 @@ fun PlayScreen(
         onBubbleTap = { historyOpen = true },
         onNotationTap = { token -> notationFocus = NotationTarget.resolve(token, fen) },
         plate = if (facade.inOpeningBookMatch) stringResource(Res.string.match_plate_academy) else null,
+        underBubble = {
+            val c = chip
+            if (c != null && cursor.isLive && spoken != null) {
+                DsButton(c.label, { chipScope.launch { facade.pauseForLesson(); onOpenAcademy(c.destination) } })
+            }
+        },
         aboveBoard = {
+            // Casa e peça da fala do catálogo: só texto, nunca falado (#627).
+            if (cursor.isLive) coachDetail?.let { Text(it, style = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support), modifier = Modifier.testTag("coach-detail")) }
             if (facade.inOpeningBookMatch) OpeningStrip(bookTrail)
             resident?.let { ResidentBadge(it, playerScore = gameOver?.let { o -> app.chesstier.data.playerScore(o.result, (userColor ?: app.chesstier.game.PlayerColor.WHITE).name.lowercase()) }, finished = gameOver != null) }
             if (rv != null) {
@@ -314,7 +344,7 @@ fun PlayScreen(
             gameOver?.let { outcome -> GameOverBar(outcome, onNewGame = { c -> scope.launch { facade.startGame(c, opponentId) } }) }
         },
     ) {
-        Box(Modifier.fillMaxWidth()) {
+        Box(Modifier.board()) {
             ChessBoardView(
                 placement = rv?.placement?.let { p -> if (orientation == BoardOrientation.Rotated) rotatePlacement180(p) else p }
                     ?: history ?: placement,

@@ -161,8 +161,8 @@ const val FREE_PIECE_NET = 200
  * Serve para não tratar uma recaptura como peça solta: Bxg5 Cxg5 deixa o bispo "sem defesa", mas ele acabou de
  * levar um cavalo; o saldo da troca é o que importa (en passant e promoção são aproximados).
  */
-fun priorExchangeBalance(movesUci: List<String>, square: String): Int {
-    val replay = replayMoves(movesUci) ?: return 0
+fun priorExchangeBalance(movesUci: List<String>, square: String, startFen: String? = null): Int {
+    val replay = replayMoves(movesUci, startFen ?: ChessGame.STARTING_FEN) ?: return 0
     var balance = 0
     var sign = -1
     for (i in movesUci.indices.reversed()) {

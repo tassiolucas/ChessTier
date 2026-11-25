@@ -104,7 +104,7 @@ private fun specFor(intent: Intent, key: String, tone: Tone, name: Boolean): Utt
         why = if (intent == Intent.EXPLAIN_WHY) whyFor(key) else null,
         extraWhy = if (key.endsWith("_TWO")) app.chesstier.coach.explain.MoveExplanation.ControlsSquare(PieceType.KNIGHT, listOf("d5")) else null,
         intent = intent,
-        insight = insightWith(9, intent !in setOf(Intent.OPPONENT_INTENT, Intent.OPPONENT_THREAT, Intent.OPPONENT_SLIP) && !key.startsWith("OPPONENT_"), MoveQuality.GOOD, listOfNotNull(focus)),
+        insight = insightWith(9, intent !in setOf(Intent.OPPONENT_INTENT, Intent.OPPONENT_SLIP) && !key.startsWith("OPPONENT_"), MoveQuality.GOOD, listOfNotNull(focus)),
         focus = focus,
         tone = tone,
         addressByName = name,
@@ -287,7 +287,7 @@ abstract class PhraseBankContract(private val persona: CoachPersona) {
 
     @Test
     fun generalPoolsAreBigEnoughToAvoidRepeatsWhenAConceptRunsOut() {
-        for (intent in listOf(Intent.PRAISE, Intent.EXPLAIN_CONCEPT, Intent.OPPONENT_INTENT, Intent.OPPONENT_THREAT, Intent.WARN, Intent.BANTER)) {
+        for (intent in listOf(Intent.PRAISE, Intent.EXPLAIN_CONCEPT, Intent.OPPONENT_INTENT, Intent.WARN)) {
             assertTrue(realBank.all(intent, "_").size >= 6, "$intent/_")
         }
     }
@@ -354,7 +354,7 @@ abstract class PhraseBankContract(private val persona: CoachPersona) {
         val samples = listOf(
             Intent.START to "_", Intent.EXPLAIN_CONCEPT to "DEVELOPS_MINOR", Intent.PRAISE to "CAPTURES_HANGING",
             Intent.WARN to "HANGS_PIECE", Intent.OPPONENT_INTENT to "CONTROLS_CENTER", Intent.PRAISE to "FORK",
-            Intent.TEACH to "_", Intent.OPPONENT_THREAT to "CHECK", Intent.BANTER to "_", Intent.GAME_OVER to "vitoria",
+            Intent.TEACH to "_", Intent.PRAISE to "CHECK", Intent.PHASE_TIP to "OPENING", Intent.GAME_OVER to "vitoria",
         )
         for ((i, s) in samples.withIndex()) {
             val text = writer.write(specFor(s.first, s.second, Tone.WARM, i % 3 == 0), WriterContext("Tássio", persona))!!
@@ -444,7 +444,7 @@ abstract class PhraseBankContract(private val persona: CoachPersona) {
             val single = PhraseBank(persona.id, mapOf(e.intent to mapOf(e.key to mapOf(e.tone to listOf(e.phrase)))))
             val intent = Intent.valueOf(e.intent)
             for (base in insights) {
-                val insight = base.copy(isPlayer = intent !in setOf(Intent.OPPONENT_INTENT, Intent.OPPONENT_THREAT, Intent.OPPONENT_SLIP))
+                val insight = base.copy(isPlayer = intent !in setOf(Intent.OPPONENT_INTENT, Intent.OPPONENT_SLIP))
                 val focus = insight.concepts.firstOrNull { it.concept.name == e.key }
                 val detail = when (intent) {
                     Intent.GAME_OVER -> "${e.key}:xeque-mate"

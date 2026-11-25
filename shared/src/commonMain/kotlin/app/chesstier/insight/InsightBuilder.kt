@@ -19,6 +19,7 @@ object InsightBuilder {
         history: List<Double> = emptyList(),
         /** Ameaça do adversário na posição depois do lance (só depois do lance do tutor). */
         threat: app.chesstier.coach.threat.Threat? = null,
+        startFen: String? = null,
     ): MoveInsight {
         val refutation = if (analysis.quality == MoveQuality.MISTAKE || analysis.quality == MoveQuality.BLUNDER) {
             analysis.after.best?.pvUci?.take(3)
@@ -34,6 +35,7 @@ object InsightBuilder {
             movesUci = movesUci,
             ply = analysis.ply,
             refutation = refutation,
+            startFen = startFen,
         )
         return insight.copy(
             explanations = app.chesstier.coach.explain.ExplanationBuilder.build(analysis, isPlayer),
@@ -72,11 +74,12 @@ object InsightBuilder {
         movesUci: List<String>? = null,
         ply: Int? = null,
         refutation: List<String>? = null,
+        startFen: String? = null,
     ): MoveInsight {
         val before = ChessGame.fromFen(fenBefore)
         val move = Move.fromUci(uci) ?: error("Lance inválido: $uci")
         require(before.isLegal(move)) { "Lance ilegal na posição: $uci" }
-        val ctx = MoveContext(before, move, movesUci, ply ?: plyOf(fenBefore), quality, bestUci)
+        val ctx = MoveContext(before, move, movesUci, ply ?: plyOf(fenBefore), quality, bestUci, startFen)
         val concepts = detectors.flatMap { d -> runCatching { d.detect(ctx) }.getOrDefault(emptyList()) }
             .sortedByDescending { it.weight }
         return MoveInsight(
@@ -114,7 +117,7 @@ object InsightBuilder {
         if (target != null && see(c.boardBefore, best) >= value(target)) {
             out += ConceptHit(Concept.MISSED_HANGING, listOf(best.from, best.to), listOf(PieceType.of(target)))
         }
-        val alt = MoveContext(c.before, best, c.movesUci, c.ply, MoveQuality.BEST, null)
+        val alt = MoveContext(c.before, best, c.movesUci, c.ply, MoveQuality.BEST, null, c.startFen)
         out += TacticDetectors.fork(alt)
         return out
     }

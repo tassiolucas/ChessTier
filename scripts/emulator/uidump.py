@@ -6,6 +6,27 @@ import xml.etree.ElementTree as ET
 _BOUNDS = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
 
 
+class EmptyDump(ValueError):
+    """The `uiautomator dump` left an empty or truncated ui.xml (it fails now and then)."""
+
+
+def _root(xml):
+    if not xml.strip():
+        raise EmptyDump("ui.xml vazio")
+    try:
+        return ET.fromstring(xml)
+    except ET.ParseError as e:
+        raise EmptyDump(f"ui.xml inválido: {e}") from e
+
+
+def is_valid(xml):
+    """True when `xml` parses and holds a hierarchy (a failed dump is empty or truncated)."""
+    try:
+        return _root(xml).tag == "hierarchy"
+    except EmptyDump:
+        return False
+
+
 def _rect(node):
     m = _BOUNDS.match(node.get("bounds", ""))
     return tuple(int(g) for g in m.groups()) if m else None
@@ -20,7 +41,7 @@ def find_center(xml, text, exact=False, lowest=False):
     """
     needle = text.casefold()
     best = None
-    for node in ET.fromstring(xml).iter("node"):
+    for node in _root(xml).iter("node"):
         r = _rect(node)
         if not r:
             continue
@@ -41,7 +62,7 @@ def find_center(xml, text, exact=False, lowest=False):
 def texts(xml):
     """Sorted unique texts and content-descs on screen (to detect UI changes)."""
     out = set()
-    for node in ET.fromstring(xml).iter("node"):
+    for node in _root(xml).iter("node"):
         for k in ("text", "content-desc"):
             if node.get(k):
                 out.add(node.get(k))
@@ -50,7 +71,7 @@ def texts(xml):
 
 def has_squares(xml):
     """True when all 64 square names (a1..h8) are exposed as content-desc."""
-    names = {n.get("content-desc") for n in ET.fromstring(xml).iter("node")}
+    names = {n.get("content-desc") for n in _root(xml).iter("node")}
     return all(f"{f}{r}" in names for f in "abcdefgh" for r in "12345678")
 
 
@@ -76,7 +97,7 @@ def board_rect(xml, min_frac=0.0):
     `min_frac` rejects squares narrower than that fraction of the screen width, so a
     card or an icon on a non-board screen is not mistaken for the board.
     """
-    nodes = [_rect(n) for n in ET.fromstring(xml).iter("node")]
+    nodes = [_rect(n) for n in _root(xml).iter("node")]
     nodes = [r for r in nodes if r]
     screen_w = max((r[2] for r in nodes), default=0)
     best, best_w = None, 0
@@ -198,6 +219,13 @@ if __name__ == "__main__":
         print(region_digest(open(sys.argv[2], "rb").read(), tuple(int(v) for v in sys.argv[3:7])))
         sys.exit(0)
     xml = open(sys.argv[2], encoding="utf-8").read()
+    if cmd == "valid":
+        sys.exit(0 if is_valid(xml) else 3)
+    try:
+        _root(xml)
+    except EmptyDump as e:
+        print(f"uidump: {e}", file=sys.stderr)
+        sys.exit(3)  # not 1: "text not found" is a different answer from "no dump to look at"
     if cmd in ("text", "exact", "low"):
         res = find_center(xml, sys.argv[3], exact=cmd == "exact", lowest=cmd == "low")
     elif cmd == "board":
