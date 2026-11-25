@@ -34,7 +34,7 @@ class SpeechQueue(
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
 ) {
     private sealed interface Command {
-        class Speak(val text: String, val priority: Int, val ids: List<String>) : Command
+        class Speak(val text: String, val priority: Int, val ids: List<String>, val owner: String?) : Command
         class Done(val token: Int) : Command
         class Mute(val muted: Boolean) : Command
         class Voice(val spec: VoiceSpec) : Command
@@ -44,7 +44,7 @@ class SpeechQueue(
         object Stop : Command
     }
 
-    private class Pending(val text: String, val priority: Int, val ids: List<String>)
+    private class Pending(val text: String, val priority: Int, val ids: List<String>, val owner: String?)
 
     private val commands = Channel<Command>(Channel.UNLIMITED)
 
@@ -86,10 +86,10 @@ class SpeechQueue(
     }
 
     /** Enfileira [text] para ser falado. [ids] são as entradas do catálogo da fala (#612), para achar o áudio mesmo se o texto mudou. Não bloqueia. */
-    fun speak(text: String, priority: Int = SpeechPriority.NORMAL, ids: List<String> = emptyList()) {
+    fun speak(text: String, priority: Int = SpeechPriority.NORMAL, ids: List<String> = emptyList(), owner: String? = null) {
         val clean = cleanForSpeech(text)
         if (clean.isEmpty()) return
-        commands.trySend(Command.Speak(clean, priority, ids))
+        commands.trySend(Command.Speak(clean, priority, ids, owner))
     }
 
     /**
@@ -163,10 +163,10 @@ class SpeechQueue(
         pending.removeAll { it.priority < command.priority }
         val interrupts = _speaking.value && command.priority > currentPriority
         if (interrupts || (!_speaking.value && pending.isEmpty())) {
-            startNow(command.text, command.priority, command.ids)
+            startNow(command.text, command.priority, command.ids, command.owner)
             return
         }
-        pending += Pending(command.text, command.priority, command.ids)
+        pending += Pending(command.text, command.priority, command.ids, command.owner)
         // Fila curta: descarta a mais antiga entre as de menor prioridade.
         while (pending.size > MAX_PENDING) {
             val lowest = pending.minOf { it.priority }
@@ -179,14 +179,14 @@ class SpeechQueue(
         val top = pending.maxOfOrNull { it.priority } ?: return
         val next = pending.first { it.priority == top }
         pending.remove(next)
-        startNow(next.text, next.priority, next.ids)
+        startNow(next.text, next.priority, next.ids, next.owner)
     }
 
-    private fun startNow(text: String, priority: Int, ids: List<String>) {
+    private fun startNow(text: String, priority: Int, ids: List<String>, owner: String?) {
         val token = ++currentToken
         currentPriority = priority
         _speaking.value = true
-        engine.speak(text, voice, ids) { commands.trySend(Command.Done(token)) }
+        engine.speak(text, voice, ids, owner) { commands.trySend(Command.Done(token)) }
     }
 
     private fun silence() {

@@ -39,48 +39,50 @@ class PackSpeechEngine(
 
     override fun speak(text: String, voice: VoiceSpec, onDone: () -> Unit) = speak(text, voice, emptyList(), onDone)
 
-    override fun speak(text: String, voice: VoiceSpec, ids: List<String>, onDone: () -> Unit) {
+    override fun speak(text: String, voice: VoiceSpec, ids: List<String>, onDone: () -> Unit) = speak(text, voice, ids, null, onDone)
+
+    override fun speak(text: String, voice: VoiceSpec, ids: List<String>, owner: String?, onDone: () -> Unit) {
         val mine = ++generation
         player.stop()
         cueListener(null)
         player.setVolume(voice.volume)
-        val clips = repository.lookupClips(ids, text)
+        val clips = repository.lookupClips(ids, text, owner)
         when {
-            clips != null -> play(mine, clips, text, ids, voice, onDone)
-            scope != null && repository.hasPendingClips(ids, text) -> scope.launch {
-                val fetched = withTimeoutOrNull(ON_DEMAND_WAIT_MS) { repository.ensureClips(ids, text) }
+            clips != null -> play(mine, clips, text, ids, owner, voice, onDone)
+            scope != null && repository.hasPendingClips(ids, text, owner) -> scope.launch {
+                val fetched = withTimeoutOrNull(ON_DEMAND_WAIT_MS) { repository.ensureClips(ids, text, owner) }
                 when {
                     mine != generation -> onDone() // cortada enquanto baixava; o SpeechQueue ignora o aviso
-                    fetched != null -> play(mine, fetched, text, ids, voice, onDone)
-                    else -> fallback(text, voice, onDone)
+                    fetched != null -> play(mine, fetched, text, ids, owner, voice, onDone)
+                    else -> fallback(text, voice, owner, onDone)
                 }
             }
-            else -> fallback(text, voice, onDone)
+            else -> fallback(text, voice, owner, onDone)
         }
     }
 
     /** Toca as [clips] da fala em sequência (bordão e frase); o balão acompanha o alinhamento das duas juntas. */
-    private fun play(mine: Int, clips: List<ResolvedClip>, text: String, ids: List<String>, voice: VoiceSpec, onDone: () -> Unit) {
+    private fun play(mine: Int, clips: List<ResolvedClip>, text: String, ids: List<String>, owner: String?, voice: VoiceSpec, onDone: () -> Unit) {
         delegate.stop()
         cueListener(SpeechCue(text, joinedAlignment(clips)))
-        playFrom(mine, clips, 0, text, ids, voice, onDone)
+        playFrom(mine, clips, 0, text, ids, owner, voice, onDone)
     }
 
-    private fun playFrom(mine: Int, clips: List<ResolvedClip>, index: Int, text: String, ids: List<String>, voice: VoiceSpec, onDone: () -> Unit) {
+    private fun playFrom(mine: Int, clips: List<ResolvedClip>, index: Int, text: String, ids: List<String>, owner: String?, voice: VoiceSpec, onDone: () -> Unit) {
         val clip = clips[index]
         log("play ${clip.id.ifBlank { "-" }} ${clip.hash.take(HASH_IN_LOG)}")
         player.play(clip.audio) { played ->
             when {
                 mine != generation -> onDone() // cortada por outra fala; o SpeechQueue ignora o aviso
-                played && index < clips.lastIndex -> playFrom(mine, clips, index + 1, text, ids, voice, onDone)
+                played && index < clips.lastIndex -> playFrom(mine, clips, index + 1, text, ids, owner, voice, onDone)
                 played -> {
                     cueListener(null)
                     onDone()
                 }
                 else -> {
                     cueListener(null)
-                    repository.discardClips(ids, text)
-                    fallback(text, voice, onDone)
+                    repository.discardClips(ids, text, owner)
+                    fallback(text, voice, owner, onDone)
                 }
             }
         }
@@ -99,8 +101,8 @@ class PackSpeechEngine(
     }
 
     /** Sem áudio: TTS da plataforma, ou só o texto do balão para quem nunca usa TTS. */
-    private fun fallback(text: String, voice: VoiceSpec, onDone: () -> Unit) {
-        if (repository.ttsFree) {
+    private fun fallback(text: String, voice: VoiceSpec, owner: String?, onDone: () -> Unit) {
+        if (repository.isTtsFree(owner)) {
             log("miss ${text.take(MISS_IN_LOG)}")
             onDone()
         } else {

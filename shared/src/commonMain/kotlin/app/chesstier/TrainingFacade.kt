@@ -1651,7 +1651,7 @@ class TrainingFacade(
         _coachText.value = text
         _coachDetail.value = null
         _coachFeed.value = (listOf(text) + _coachFeed.value).take(MAX_FEED)
-        if (aloud) speech.speak(text, priority, ids)
+        if (aloud) speech.speak(text, priority, ids, _profile.value.coachId)
     }
 
     /**
@@ -1659,7 +1659,10 @@ class TrainingFacade(
      * anterior e o [speechCue] do balão valem igual), mas não entra no feed do coach da partida.
      */
     fun speakLesson(text: String) {
-        if (text.isNotBlank()) speech.speak(text, SpeechPriority.NORMAL)
+        if (text.isBlank()) return
+        // A lição é da Sarah: voz e pacote dela, qualquer que seja o coach ativo; sem áudio fica só em texto, nunca no TTS (#643).
+        voicePack?.prefetch(app.chesstier.lessons.TutorLessons.SARAH.tutorId)
+        speech.speak(text, SpeechPriority.NORMAL, owner = app.chesstier.lessons.TutorLessons.SARAH.tutorId)
     }
 
     /** A abertura da lição de partida foi falada e o início do jogo ainda não; a fala do início espera ela acabar (#625). */
@@ -1679,7 +1682,7 @@ class TrainingFacade(
 
     /** Entrar no andar ou na trilha de [tutorId] refaz o prefetch do pacote base dele, se é a voz escolhida (só baixa o que falta). */
     fun prefetchTutorVoice(tutorId: String) {
-        if (_profile.value.coachId == tutorId) voicePack?.prefetch()
+        if (_profile.value.coachId == tutorId) voicePack?.prefetch() else voicePack?.takeIf { it.isTtsFree(tutorId) }?.prefetch(tutorId)
     }
 
     /** Jeito de falar da personagem atual (velocidade e tom). */

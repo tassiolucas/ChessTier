@@ -30,12 +30,14 @@ class VoicePackRepository(
     private val store: VoicePackStore,
     private val scope: CoroutineScope,
 ) {
+    // Um manifest por coach: a Sarah fala com o pacote dela mesmo quando o coach ativo é outro (#643).
     @Volatile
-    private var manifest: VoicePackManifest? = null
+    private var manifests: Map<String, VoicePackManifest> = emptyMap()
 
     @Volatile
     private var selected: String? = null
     private var job: Job? = null
+    private val extraJobs = mutableMapOf<String, Job>()
     private val limit = Semaphore(config.maxParallelDownloads.coerceAtLeast(1))
 
     // Um lock por fala: o prefetch e o pedido sob demanda ([ensure]) nunca baixam o mesmo MP3 ao mesmo tempo.
@@ -43,30 +45,38 @@ class VoicePackRepository(
     private val locks = mutableMapOf<String, Mutex>()
 
     /** true se há pacote carregado para [coachId]; é a regra de renderizar as falas "para voz". */
-    fun isActive(coachId: String): Boolean {
-        val current = manifest ?: return false
-        return current.coachId == coachId && current.lines.isNotEmpty()
-    }
+    fun isActive(coachId: String): Boolean = manifests[coachId]?.lines?.isNotEmpty() == true
 
     /** true se algum pacote está carregado (o motor de pacote pode falar mesmo sem TTS). */
-    val hasPack: Boolean get() = manifest?.lines?.isNotEmpty() == true
+    val hasPack: Boolean get() = manifests.values.any { it.lines.isNotEmpty() }
 
     /** true se o coach escolhido nunca usa o TTS do sistema: sem áudio, a fala fica só em texto. */
-    val ttsFree: Boolean get() = selected?.let { it in config.ttsFreeCoaches } == true
+    val ttsFree: Boolean get() = isTtsFree(selected)
 
-    /** Escolhe o coach atual e prepara o pacote dele em segundo plano. */
+    /** true se [coachId] (a voz que fala; nulo = o coach escolhido) nunca usa o TTS do sistema, qualquer que seja o coach ativo. */
+    fun isTtsFree(coachId: String?): Boolean = (coachId ?: selected)?.let { it in config.ttsFreeCoaches } == true
+
+    /** Escolhe o coach atual e prepara o pacote dele em segundo plano (os coaches sem TTS também, para falarem em qualquer tela). */
     fun select(coachId: String) {
         job?.cancel()
         selected = coachId
-        if (manifest?.coachId != coachId) manifest = null
         if (!config.enabled) return
         job = scope.launch { prepare(coachId) }
+        config.ttsFreeCoaches.filter { it != coachId }.forEach(::prefetch)
+    }
+
+    /** Prepara em segundo plano o pacote de [coachId] (a voz de uma lição, por exemplo), sem mexer no coach escolhido. */
+    fun prefetch(coachId: String) {
+        if (!config.enabled || coachId == selected) return
+        if (extraJobs[coachId]?.isActive == true) return
+        extraJobs[coachId] = scope.launch { prepare(coachId) }
     }
 
     /** Refaz o prefetch do pacote base do coach escolhido (ao entrar no andar ou na partida): só baixa o que falta. */
     fun prefetch() {
         val coach = selected ?: return
         if (!config.enabled) return
+        config.ttsFreeCoaches.forEach(::prefetch)
         if (job?.isActive == true) return
         job = scope.launch { prepare(coach) }
     }
@@ -77,22 +87,32 @@ class VoicePackRepository(
         val version = config.voiceVersion
         val cached = store.read(manifestName(coachId))?.decodeToString()
             ?.let { VoicePackManifest.parse(it, coachId, version) }
-        if (cached != null) manifest = cached
+        if (cached != null) setManifest(coachId, cached)
         val fresh = source.fetchText(urlOf(coachId, "manifest.json"))
         val parsed = fresh?.let { VoicePackManifest.parse(it, coachId, version) }
         if (parsed != null) {
             store.write(manifestName(coachId), fresh.encodeToByteArray())
-            manifest = parsed
+            setManifest(coachId, parsed)
         } else if (fresh != null) {
             // A rede respondeu com algo inválido: não confiar no cache antigo também.
             logError("manifest de $coachId/$version inválido (JSON, schema, coach ou versão); coach fica sem pacote", tag = VOICE_TAG)
-            manifest = null
+            setManifest(coachId, null)
             return
         } else {
             logInfo("manifest de $coachId/$version indisponível na rede; ${if (cached != null) "usando o cache" else "sem cache, coach sem pacote"}", VOICE_TAG)
         }
-        val active = manifest ?: return
+        val active = manifests[coachId] ?: return
         downloadBase(active)
+    }
+
+    private fun setManifest(coachId: String, value: VoicePackManifest?) {
+        manifests = if (value == null) manifests - coachId else manifests + (coachId to value)
+    }
+
+    /** O pacote que fala: o de [owner] (a voz dona da fala) ou, sem dono, o do coach escolhido. */
+    private fun packFor(owner: String?): VoicePackManifest? {
+        val who = owner ?: selected ?: return if (owner == null) manifests.values.singleOrNull() else null
+        return manifests[who]
     }
 
     /** Pré-baixa só o pacote `base`, em paralelo; as falas sob demanda esperam o primeiro pedido ([ensure]). */
@@ -146,34 +166,34 @@ class VoicePackRepository(
      * Garante a fala [text] em disco, baixando-a se ela está no manifest mas ainda não veio (sob demanda).
      * Quem chama limita a espera; sem rede, devolve null e a fala fica só em texto.
      */
-    suspend fun ensure(text: String): AudioRef? = ensureClips(emptyList(), text)?.singleOrNull()?.audio
+    suspend fun ensure(text: String, owner: String? = null): AudioRef? = ensureClips(emptyList(), text, owner)?.singleOrNull()?.audio
 
     /** Como [ensure], para a fala de [ids] (ou, sem id no manifest, do texto): devolve todas as entradas em disco, ou null. */
-    suspend fun ensureClips(ids: List<String>, text: String): List<ResolvedClip>? {
-        val pack = manifest ?: return null
+    suspend fun ensureClips(ids: List<String>, text: String, owner: String? = null): List<ResolvedClip>? {
+        val pack = packFor(owner) ?: return null
         val hashes = hashesFor(pack, ids, text) ?: return null
         for (hash in hashes) if (download(pack, hash, pack.entries.getValue(hash)) == Download.FAILED) return null
         return resolve(pack, hashes)
     }
 
     /** true se [text] está no manifest do coach atual (ainda que o MP3 não esteja em disco). */
-    fun hasPending(text: String): Boolean = hasPendingClips(emptyList(), text)
+    fun hasPending(text: String, owner: String? = null): Boolean = hasPendingClips(emptyList(), text, owner)
 
     /** true se a fala de [ids] (ou o texto) está inteira no manifest do coach atual. */
-    fun hasPendingClips(ids: List<String>, text: String): Boolean {
-        val pack = manifest ?: return false
+    fun hasPendingClips(ids: List<String>, text: String, owner: String? = null): Boolean {
+        val pack = packFor(owner) ?: return false
         return hashesFor(pack, ids, text) != null
     }
 
     /** MP3 da fala [text] (já limpa por `cleanForSpeech`) do coach selecionado, se estiver em disco. */
-    fun lookup(text: String): AudioRef? = lookupClips(emptyList(), text)?.singleOrNull()?.audio
+    fun lookup(text: String, owner: String? = null): AudioRef? = lookupClips(emptyList(), text, owner)?.singleOrNull()?.audio
 
     /**
      * As entradas da fala em disco, na ordem em que tocam. Procura pelos [ids] do catálogo (#612), que seguem valendo se o texto
      * mudou um pouco desde a geração do pacote; só se algum id não está no manifest cai para o hash do [text]. Tudo ou nada.
      */
-    fun lookupClips(ids: List<String>, text: String): List<ResolvedClip>? {
-        val pack = manifest ?: return null
+    fun lookupClips(ids: List<String>, text: String, owner: String? = null): List<ResolvedClip>? {
+        val pack = packFor(owner) ?: return null
         return resolve(pack, hashesFor(pack, ids, text) ?: return null)
     }
 
@@ -197,11 +217,11 @@ class VoicePackRepository(
     }
 
     /** O MP3 de [text] não tocou: apaga do cache para ser baixado de novo na próxima preparação. */
-    fun discard(text: String) = discardClips(emptyList(), text)
+    fun discard(text: String, owner: String? = null) = discardClips(emptyList(), text, owner)
 
     /** Como [discard], para todas as entradas da fala de [ids] (ou do texto). */
-    fun discardClips(ids: List<String>, text: String) {
-        val pack = manifest ?: return
+    fun discardClips(ids: List<String>, text: String, owner: String? = null) {
+        val pack = packFor(owner) ?: return
         for (hash in hashesFor(pack, ids, text).orEmpty()) {
             store.delete(lineName(pack.coachId, pack.voiceVersion, hash))
             pack.entries[hash]?.alignment?.let { store.delete(alignName(pack, it)) }
