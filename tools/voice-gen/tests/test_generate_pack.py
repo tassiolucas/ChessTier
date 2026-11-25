@@ -116,7 +116,7 @@ class DryRunTest(unittest.TestCase):
         code = gp.main(["lia", "--dry-run", "--out", tempfile.gettempdir() + "/never_created_pack",
                         "--voice-file", "nope.json"], env={}, out=out, err=err)
         self.assertEqual(code, 0, err.getvalue())
-        self.assertIn("Falas no banco: 698", out.getvalue())
+        self.assertIn("Falas no banco: 652", out.getvalue())
         self.assertNotIn("Traceback", err.getvalue())
 
 
@@ -414,6 +414,49 @@ class EventsTest(unittest.TestCase):
         spoken = [t for _, t in gp.read_events(env.bank_path, "sarah")]
         self.assertEqual(len(spoken), 6)
 
+    def test_lessons_are_read_tagged_and_go_to_the_base_pack(self):
+        env = EventsEnv(self)
+        env.set_bank({**EVENTS_BANK, "licoes": [
+            {"id": "LICAO.l01_abertura.1", "texto": "Hoje vamos ver a torre."},
+            {"id": "LICAO.l01_acerto.1", "texto": "Isso mesmo."},
+            {"id": "LICAO.l01_ajuda.1", "texto": "Quase. Olhe com calma."},
+            {"id": "LICAO.l01_fechamento.1", "texto": "Bom trabalho."},
+            {"id": "LICAO.l15_revisao.1", "texto": "Vamos rever tudo."}]})
+        code, out, _ = env.run_events("--dry-run", client=None, env={})
+        self.assertEqual(code, 0)
+        self.assertIn("MP3 únicos: 24", out)  # 19 from the events bank + 5 lessons
+        self.assertIn("pacote base: 22 falas", out)
+        self.assertIn("pacote sob-demanda: 2 falas", out)
+        client = TimedClient()
+        code, _, _ = env.run_events("--yes", "--limit", "40", client=client)
+        self.assertEqual(code, 0)
+        self.assertEqual(len(client.sent), 24)
+        self.assertIn("[happy] Isso mesmo.", client.sent)
+        self.assertIn("[calm] Quase. Olhe com calma.", client.sent)
+        self.assertIn("[warm] Bom trabalho.", client.sent)
+        self.assertIn("[thoughtful] Vamos rever tudo.", client.sent)
+        manifest = json.loads((env.folder / "manifest.json").read_text(encoding="utf-8"))["lines"]
+        lessons = [e for e in manifest.values() if e["id"].startswith("LICAO.")]
+        self.assertEqual({e["pack"] for e in lessons}, {"base"})
+        self.assertTrue(all(e["alignment"] for e in lessons))
+        # second run: the 19 old lines and the lessons are all done, nothing is sent again
+        again = TimedClient()
+        env.run_events("--yes", client=again)
+        self.assertEqual(again.sent, [])
+
+    def test_lesson_hash_is_the_same_scheme_and_unknown_lesson_kind_fails(self):
+        self.assertEqual(gp.speech_hash("sarah", 1, "Isso mesmo."), gp.build_events_plan(
+            [("LICAO.l01_acerto.1", "Isso mesmo.")], "sarah", 1).utterances[0].hash)
+        with self.assertRaises(gp.SpikeError):
+            gp.tag_for("LICAO.l01_xyz.1")
+
+    def test_duplicate_id_between_eventos_and_licoes_fails(self):
+        env = EventsEnv(self)
+        env.set_bank({**EVENTS_BANK, "licoes": [{"id": "TATICA.garfo.1", "texto": "Outra."}]})
+        code, _, err = env.run_events("--dry-run")
+        self.assertEqual(code, gp.EXIT_ERROR)
+        self.assertIn("repetidos", err)
+
     def test_tag_and_pack_by_family(self):
         self.assertEqual(gp.tag_for("ALERTA.mate1.2"), "concerned")
         self.assertEqual(gp.tag_for("FIM.vitoria_mate.2"), "happy")
@@ -516,5 +559,10 @@ class EventsTest(unittest.TestCase):
         pairs += [(gp.GREETING_ID, gp.GREETING)]
         pairs += [(f"BORDAO.{g}.{n}", t) for g in gp.BORDAO_GROUPS for n, t in enumerate(groups[g], 1)]
         plan = gp.build_events_plan(pairs, "sarah", 1)
-        self.assertEqual(len(plan.utterances), 349)
+        self.assertEqual(len(plan.utterances), 349 + 52)  # lote 1 (#580) + the 52 lessons (#625/#637)
         self.assertEqual(plan.duplicates, 0)
+        lessons = [u for u in plan.utterances if u.line_id.startswith("LICAO.")]
+        self.assertEqual(len(lessons), 52)
+        self.assertEqual({u.pack for u in lessons}, {"base"})
+        self.assertEqual(sum(1 for u in plan.utterances if u.pack == "base"), 349 - 0 + 52 - sum(
+            1 for u in plan.utterances if u.pack == "sob-demanda"))
