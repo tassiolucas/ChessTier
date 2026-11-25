@@ -30,17 +30,17 @@ class ReactionDriver @OptIn(ExperimentalCoroutinesApi::class) constructor(
     fun onUtterance(spec: UtteranceSpec, line: VoiceLine?) = run { onUtterance(spec, line, it) }
     fun onGameOver(playerScore: Double?) = run { onGameOver(playerScore, it) }
     fun onThinking(on: Boolean) = run { onThinking(on, it) }
-    fun onTeaching(on: Boolean) = run { onPaused(on, it) }
+    /** Suspends until the engine has applied the pause and the face is published (#647): the panel opens only after, never over a stale "pensando". */
+    suspend fun onTeaching(on: Boolean) = run { onPaused(on, it) }.join()
     fun reset() = run { reset(it) }
 
-    private fun run(block: ReactionEngine.(Long) -> Unit) {
+    private fun run(block: ReactionEngine.(Long) -> Unit): Job =
         scope.launch {
             val now = time.nowMs()
             engine.block(now)
             emit(now)
             if (ticker?.isActive != true && !engine.idle(now)) ticker = scope.launch { tick() }
         }
-    }
 
     private suspend fun tick() {
         while (true) {

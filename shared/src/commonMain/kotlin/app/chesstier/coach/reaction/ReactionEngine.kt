@@ -88,8 +88,8 @@ class ReactionEngine(private val minHoldMs: Long = MIN_HOLD_MS) {
         // A reação do erro grave espera a fala dele: até ela chegar (ou a janela fechar) o rosto fica, sem cair no "pensando" (#647).
         val step = cue?.stepAt(nowMs - startedAt) ?: cue?.takeIf { it === pendingMove && nowMs - pendingAt <= WAIT_SPEECH_MS }?.steps?.last()?.expression
         val wanted = step ?: baseline.also { active = null }
-        // Sair do neutro é imediato, e a reação vence o "pensando" sem esperar o tempo mínimo (#647).
-        val leavesBase = shown == Expression.NEUTRAL || (shown == Expression.THINKING && step != null)
+        // Sair do neutro é imediato; a reação e o momento de ensino aberto (o motor parou) vencem o "pensando" sem esperar o tempo mínimo (#647).
+        val leavesBase = shown == Expression.NEUTRAL || (shown == Expression.THINKING && (step != null || paused))
         if (wanted != shown && (leavesBase || nowMs - shownAt >= minHoldMs)) {
             shown = wanted
             shownAt = nowMs

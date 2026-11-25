@@ -480,22 +480,23 @@ class TrainingFacade(
         val moment = TeachingMoments.build(insight, fenAfter, question = decision.text.orEmpty()) ?: return true
         val answer = CompletableDeferred<TeachingChoice>()
         teachingAnswer = answer
-        _teaching.value = moment
-        reactions.onTeaching(true) // #647: o motor espera a resposta; a reação ao erro vence o "pensando"
+        // #647: o rosto, a fala e o detalhe já estão prontos no instante em que o painel abre (o painel é a última coisa a mudar).
+        withContext(NonCancellable) { reactions.onTeaching(true) } // o motor espera a resposta; a reação ao erro vence o "pensando"
         _prompt.value = "Escolha: seguir jogando ou voltar o lance."
         say(moment.explanation)
         _coachDetail.value = moment.detail
+        _teaching.value = moment
         gl.showSquares(moment.arrows.take(1).flatMap { listOf(it.from, it.to) }.toSet())
         gl.pauseClock() // #242: nobody is thinking while the choice is open
         val choice = try {
             answer.await().also { if (it == TeachingChoice.RETRY) startRetry(moves) }
         } finally {
             _teaching.value = null
-            reactions.onTeaching(false)
             _swap.value = null
             _ladderHint.value = null
             ladder = emptyList()
             teachingAnswer = null
+            withContext(NonCancellable) { reactions.onTeaching(false) }
         }
         if (choice == TeachingChoice.CONTINUE) gl.resumeClock() // take-back restarts it in GameLoop.undo
         return choice == TeachingChoice.CONTINUE

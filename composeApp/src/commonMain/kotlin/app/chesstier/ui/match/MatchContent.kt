@@ -24,6 +24,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
@@ -108,7 +111,7 @@ fun MatchContent(
     /** Slot under the coach bubble, inside the Sarah area (the "Ver lição" chip, #579): it never pushes the board (#647). */
     underBubble: @Composable () -> Unit = {},
     aboveBoard: @Composable () -> Unit = {},
-    /** Takes the place of the move bar, under the board (the teaching-moment choice, #647): the board never moves. */
+    /** Overlay fixed at the foot of the viewport, over the move bar (the teaching-moment choice, #647): the board never moves and the buttons are always visible. */
     inPlaceOfMoveBar: (@Composable () -> Unit)? = null,
     /** Header text replacing the floor plate (the Academy opening game has no floor). */
     plate: String? = null,
@@ -125,9 +128,17 @@ fun MatchContent(
             aboveBoard()
             board()
             PlayerRow(state, gameOver)
-            if (inPlaceOfMoveBar != null) inPlaceOfMoveBar()
-            else if (state.showMoveBar) MoveBar(state.moves, cursor.shownPly, onNavigate)
+            if (state.showMoveBar) MoveBar(state.moves, cursor.shownPly, onNavigate)
             Spacer(Modifier.height(8.dp))
+    }
+    // The teaching choice is an overlay fixed at the foot of the viewport (just above the navigation bar): it sits over the move bar, is
+    // visible without scrolling, and the column under it keeps its layout, so the board never moves (#647).
+    if (inPlaceOfMoveBar != null) {
+        Box(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(ChessTier.colors.background)
+                .pointerInput(Unit) { detectTapGestures { } } // the move bar under it does not take the taps
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        ) { inPlaceOfMoveBar() }
     }
     }
 }
@@ -203,7 +214,7 @@ fun CoachRow(
             beside()
         }
     }
-    BoxWithConstraints(modifier.fillMaxWidth()) {
+    BoxWithConstraints(modifier.fillMaxWidth().testTag("sarah-area")) {
         if (maxWidth < NARROW_PANEL) {
             // Narrow panel (landscape): bust and name on top, the bubble under them with the whole width.
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

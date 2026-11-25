@@ -24,8 +24,21 @@ import app.chesstier.game.PlayerColor
 import app.chesstier.match.HistoryCursor
 import app.chesstier.match.MatchPose
 import app.chesstier.match.MatchUiState
+import app.chesstier.TrainingFacade
+import app.chesstier.board.MockChessnutBoard
+import app.chesstier.coach.director.TeachMode
+import app.chesstier.coach.reaction.Expression as Face
+import app.chesstier.data.InMemoryKeyValueStore
+import app.chesstier.data.SessionRepository
+import app.chesstier.navigation.Destination
+import app.chesstier.sim.OponenteRoteirizado
+import androidx.compose.foundation.layout.Column
+import kotlinx.coroutines.runBlocking
+import kotlin.random.Random
 import app.chesstier.ui.kit.DsButton
 import app.chesstier.ui.match.CoachRow
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.onAllNodesWithTag
 import app.chesstier.ui.match.MatchContent
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -138,5 +151,81 @@ class SarahAreaTest {
             textWidth = onNodeWithTag("bubble-text", useUnmergedTree = true).fetchSemanticsNode().size.width / density
         }
         assertTrue(textWidth >= 190f, "bubble text only $textWidth dp wide in a 260 dp panel")
+    }
+
+    /**
+     * #647 (real scenario): the real facade, the queen handed over (1.e3 e6 2.Qh5 a6 3.Qxh7??) and the teaching moment with its silent
+     * detail. With the navigation bar under the screen (360×640): the board does not move, the detail and the chip stay inside the Sarah
+     * area, the three buttons are visible above the navigation bar, and the face is not "pensando" when the panel opens.
+     */
+    @Test
+    fun theQueenHandedOverTeachingMomentStaysInsideTheSarahArea() {
+        val density = 2f
+        for (font in listOf(1f, 1.3f)) {
+            val facade = TrainingFacade(
+                random = Random(1), board = MockChessnutBoard(),
+                engine = OponenteRoteirizado(listOf("e7e6", "a7a6", "b7b6")),
+                sessions = SessionRepository(InMemoryKeyValueStore()),
+                writer = createDefaultCoachWriter(Random(1001)),
+            )
+            runBlocking { facade.initialize(); facade.setTeachMode(TeachMode.ALWAYS); facade.startGame(PlayerColor.WHITE) }
+            var restBoard: Rect? = null
+            runSkikoComposeUiTest(size = Size(360 * density, 640 * density), density = Density(density, font)) {
+                mainClock.autoAdvance = false // the screen has endless animations: the test drives the clock itself
+                fun until(what: String, ms: Long = 20_000, cond: () -> Boolean) {
+                    val end = System.currentTimeMillis() + ms
+                    while (!cond()) {
+                        check(System.currentTimeMillis() < end) { "timeout: $what; moves=${facade.moves.value} teaching=${facade.teaching.value != null}" }
+                        Thread.sleep(20); mainClock.advanceTimeBy(50)
+                    }
+                }
+                setContent {
+                    ChessTierTheme(night = false) {
+                        PaperBackground {
+                            Column {
+                                Box(Modifier.weight(1f)) { PlayScreen(facade, {}, false, {}, {}) }
+                                BottomBar(Destination.FreePlay, onSelect = {}, modifier = Modifier.testTag("nav"))
+                            }
+                        }
+                    }
+                }
+                fun bounds(tag: String) = onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.let {
+                    Rect(it.left / density, it.top / density, it.right / density, it.bottom / density)
+                }
+                repeat(6) { mainClock.advanceTimeBy(250) }
+                restBoard = bounds("play-board")
+                runBlocking {
+                    facade.simulateUci("e2e3"); waitUntilMoves(facade, 2)
+                    facade.simulateUci("d1h5"); waitUntilMoves(facade, 4)
+                }
+                val play = Thread { runBlocking { facade.simulateUci("h5h7") } }.also { it.start() }
+                until("teaching moment") { facade.teaching.value != null }
+                // The first frame with the panel open: the face is already the reaction, never "pensando" (bubble text comes with the same state).
+                assertNotEquals(Face.THINKING, facade.expression.value, "font $font: the panel opened with Sarah still thinking")
+                assertTrue(facade.coachFeed.value.isNotEmpty(), "font $font: the panel opened with an empty bubble")
+                until("panel on screen") { onAllNodesWithTag("teaching-choice").fetchSemanticsNodes().isNotEmpty() }
+                repeat(6) { mainClock.advanceTimeBy(250) }
+                val board = bounds("play-board")
+                val area = bounds("sarah-area")
+                val nav = bounds("nav")
+                val choice = bounds("teaching-choice")
+                assertEquals(restBoard!!.top, board.top, "font $font: the board moved with the teaching moment")
+                assertTrue(choice.bottom <= nav.top + 0.5f, "font $font: the three buttons are under the navigation bar (bottom ${choice.bottom}, nav top ${nav.top})")
+                assertTrue(choice.top >= board.top, "font $font: the buttons are above the board")
+                val detail = onAllNodesWithTag("coach-detail", useUnmergedTree = true).fetchSemanticsNodes()
+                assertTrue(detail.isNotEmpty(), "font $font: the scenario must show the silent detail")
+                val d = bounds("coach-detail")
+                assertTrue(d.top >= area.top - 0.5f && d.bottom <= area.bottom + 0.5f, "font $font: the detail is outside the Sarah area ($d vs $area)")
+                assertTrue(area.bottom <= board.top, "font $font: the Sarah area overlaps the board")
+                runBlocking { facade.resolveTeaching(app.chesstier.coach.director.TeachingChoice.CONTINUE) }
+                play.join(15_000)
+            }
+        }
+    }
+
+    private suspend fun waitUntilMoves(facade: TrainingFacade, n: Int) {
+        val end = System.currentTimeMillis() + 15_000
+        while (facade.moves.value.size < n && System.currentTimeMillis() < end) kotlinx.coroutines.delay(20)
+        check(facade.moves.value.size >= n) { "moves ${facade.moves.value}" }
     }
 }
