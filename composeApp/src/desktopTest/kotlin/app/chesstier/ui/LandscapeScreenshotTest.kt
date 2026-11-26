@@ -1,5 +1,12 @@
 package app.chesstier.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.runtime.CompositionLocalProvider
 import app.chesstier.mistakes.MistakeOrigin
 import androidx.compose.ui.geometry.Rect
@@ -50,6 +57,8 @@ import kotlinx.coroutines.runBlocking
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 
+private const val BUBBLE_START = "Essa dama saiu cedo"
+
 /**
  * #570: every screen with a board and every setup screen in landscape (640×360 and 800×360 dp), font 1× and 1.3×, day and night.
  * The test FAILS when a board is taller than the screen (or does not use its height) or when any text is cut: its layout
@@ -73,6 +82,10 @@ class LandscapeScreenshotTest {
         /** A sheet over the screen (scrim, buttons) on purpose: the check "a button covers the text" does not apply. */
         val modal: Boolean = false,
         val direct: (@Composable () -> Unit)? = null,
+        /** #648: a bar fixed at the foot (the teaching choice) carries this tag; it must not overlap the board. */
+        val choiceTag: String? = null,
+    /** #649: the start of the coach bubble; it must be on screen, whole, in the semantics tree (not only the tail arrow). */
+    val bubbleStart: String? = null,
         val setup: suspend (TrainingFacade) -> Unit = {},
     )
 
@@ -81,14 +94,10 @@ class LandscapeScreenshotTest {
     private val screens = listOf(
         Screen("partida-livre", full(Destination.Match()), board = true) { it.startGame(PlayerColor.WHITE); it.simulateUci("e2e4"); it.simulateUci("g1f3") },
         // #632: the coach explaining a teaching moment is a long bubble; in landscape at 1.3x it must show whole (the panel scrolls).
-        Screen("partida-balao-longo", full(Destination.Match()), board = true, direct = {
-            val moves = listOf("e4", "e5", "Qh5", "Nc6", "Qxf7")
-            app.chesstier.ui.match.MatchContent(
-                app.chesstier.match.MatchUiState.of(2, "Sarah", PlayerColor.WHITE, true, "r1bqkbnr/pppp1Qpp/2n5/4p3/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 0 3", 582_000, 541_000, moves),
-                listOf("Essa dama saiu cedo demais e o peão de f7 estava protegido pelo rei. Antes de capturar, pergunte: quem defende a casa? Quer voltar o lance e procurar outro plano, ou seguir jogando para ver a resposta?"),
-                app.chesstier.match.HistoryCursor(moves.size), gameOver = false, onBack = {}, onMenu = {}, onNavigate = {},
-            ) { app.chesstier.ui.ChessBoardView(app.chesstier.chess.ChessGame.STARTING_PLACEMENT, PlayerColor.WHITE, null, null, androidx.compose.ui.Modifier.board()) }
-        }),
+        Screen("partida-balao-longo", full(Destination.Match()), board = true, direct = { LongBubbleMatch(withChoice = false) }),
+        // #648: the same match with the teaching-moment panel open: the three buttons must not cover the board.
+        Screen("partida-ensino-painel", full(Destination.Match()), board = true, choiceTag = "teaching-choice", bubbleStart = BUBBLE_START, direct = { LongBubbleMatch(withChoice = true) }),
+
         Screen("pegue-a-peca-sem-defesa", full(Destination.PlayLesson(3)), board = true, lessonsDone = 2) { f -> check(f.startTrailPuzzle(TutorLessons.SARAH.lessons[2], TutorLessons.SARAH)) },
         Screen("licao-1-torre-bispo-dama", full(Destination.PlayLesson(1)), board = true) { f -> check(f.startTrailPuzzle(TutorLessons.SARAH.lessons[0], TutorLessons.SARAH)) },
         Screen("primeiros-passos", full(Destination.FirstSteps), board = false),
@@ -132,6 +141,21 @@ class LandscapeScreenshotTest {
         Screen("final-treino", full(Destination.AcademyArea("endgames", "kqk")), board = true, taps = listOf("Treinar o final")),
         Screen("meio-jogo-treino", full(Destination.AcademyArea("middlegame", MiddlegameCatalog.lessons.first().id)), board = true, taps = listOf("Treinar posições")),
     )
+
+    @Composable
+    private fun LongBubbleMatch(withChoice: Boolean) {
+            val moves = listOf("e4", "e5", "Qh5", "Nc6", "Qxf7")
+            app.chesstier.ui.match.MatchContent(
+                app.chesstier.match.MatchUiState.of(2, "Sarah", PlayerColor.WHITE, true, "r1bqkbnr/pppp1Qpp/2n5/4p3/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 0 3", 582_000, 541_000, moves),
+                listOf("Essa dama saiu cedo demais e o peão de f7 estava protegido pelo rei. Antes de capturar, pergunte: quem defende a casa? Quer voltar o lance e procurar outro plano, ou seguir jogando para ver a resposta?"),
+                app.chesstier.match.HistoryCursor(moves.size), gameOver = false, onBack = {}, onMenu = {}, onNavigate = {},
+                inPlaceOfMoveBar = if (withChoice) ({
+                    Row(Modifier.fillMaxWidth().testTag("teaching-choice"), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        for ((label, primary) in listOf("Seguir jogando" to true, "Tentar de novo" to false, "Voltar meu lance" to false)) app.chesstier.ui.kit.DsButton(label, {}, Modifier.weight(1f), primary = primary)
+                    }
+                }) else null,
+            ) { app.chesstier.ui.ChessBoardView(app.chesstier.chess.ChessGame.STARTING_PLACEMENT, PlayerColor.WHITE, null, null, androidx.compose.ui.Modifier.board()) }
+        }
 
     private val SCHOLAR_MATE_IN_ONE = "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4"
 
@@ -236,6 +260,19 @@ class LandscapeScreenshotTest {
                 }
             } else if (board != null && (board.bottom > root.bottom + 1f || board.top < root.top - 1f)) {
                 problems += "tabuleiro passa da altura"
+            }
+            if (screen.choiceTag != null && board != null) {
+                val bar = onAllNodesWithTag(screen.choiceTag, useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()?.boundsInRoot
+                if (bar == null) problems += "painel \"${screen.choiceTag}\" não apareceu"
+                else if (intersect(bar, board) != null) problems += "o painel de ensino cobre o tabuleiro (painel $bar, tabuleiro $board)"
+                else if (bar.bottom > root.bottom + 1f || bar.right > root.right + 1f) problems += "o painel de ensino passa da borda da tela"
+            }
+            if (screen.bubbleStart != null) {
+                // #649: the teaching bubble must exist, be on screen and not be cut (cutTexts below checks the cut).
+                val bubble = nodes.filter { n -> n.config.getOrNull(SemanticsProperties.Text)?.any { it.text.contains(screen.bubbleStart) } == true }
+                if (bubble.isEmpty()) problems += "o texto do balão \"${screen.bubbleStart}\" não está na árvore de acessibilidade"
+                else if (bubble.none { it.config.contains(SemanticsActions.GetTextLayoutResult) && intersect(it.boundsInRoot, root) != null }) problems += "o balão \"${screen.bubbleStart}\" está fora da tela"
+                else if (bubble.none { b -> b.boundsInRoot.height > 8f && ancestors(b).filter { it.config.contains(SemanticsProperties.VerticalScrollAxisRange) }.none { intersect(b.boundsInRoot, it.boundsInRoot) == null } }) problems += "o balão \"${screen.bubbleStart}\" está fora da área visível"
             }
             problems += cutTexts(nodes, root, screen.modal)
             val image = onRoot().captureToImage().asSkiaBitmap().let { Image.makeFromBitmap(it) }

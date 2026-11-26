@@ -36,6 +36,18 @@ class ReactionDriverTest {
         assertEquals(listOf(Expression.WORRIED, Expression.NEUTRAL), seen)
     }
 
+    /** #647: when the panel opens the face is already out of "pensando": opening the panel waits for the published face, no runCurrent in between. */
+    @Test
+    fun theFaceLeavesThinkingBeforeTheTeachingPanelOpens() = runTest {
+        val seen = mutableListOf<Expression>()
+        val driver = ReactionDriver(TimeSource { testScheduler.currentTime }, scope = TestScope(testScheduler), publish = { seen += it })
+        driver.onThinking(true)
+        runCurrent()
+        assertEquals(Expression.THINKING, seen.last())
+        driver.onTeaching(true) // returns only when the pause is applied: the caller opens the panel right after
+        assertEquals(Expression.NEUTRAL, seen.last(), "first frame of the panel: $seen")
+    }
+
     @Test
     fun thinkingThatEndsBeforeTheMinimumHoldIsReleasedByTheTicker() = runTest {
         val seen = mutableListOf<Expression>()
