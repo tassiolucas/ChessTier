@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Publishes a coach voice pack (out_pack/<coachId>/<voiceVersion>) to Cloudflare R2.
 
-Sends only the MP3s missing from the remote manifest, and the manifest LAST, so the published manifest never
+Sends only the MP3s (and, for lines that carry one, the alignment JSON next to the MP3) missing from the remote
+manifest, and the manifest LAST, so the published manifest never
 points to an absent file. Talks to R2 through its S3-compatible API using only the standard library (SigV4 below),
 with credentials read from environment variables and never printed or written.
 """
@@ -134,6 +135,11 @@ class Pack:
         return f"{self.coach_id}/{self.voice_version}"
 
 
+def has_alignment(entry) -> bool:
+    """Lines generated with timestamps list their alignment JSON; older packs have none."""
+    return isinstance(entry, dict) and bool(entry.get("alignment"))
+
+
 def load_pack(root: Path, coach_id: str, voice_version: int) -> Pack:
     """Reads and validates the local pack: every manifest line must have its MP3, with the recorded size."""
     folder = root / coach_id / str(voice_version)
@@ -158,6 +164,11 @@ def load_pack(root: Path, coach_id: str, voice_version: int) -> Pack:
         file = folder / f"{name}.mp3"
         if not file.is_file() or file.stat().st_size != entry.get("bytes"):
             raise PublishError(f"O MP3 {name[:12]}… falta ou não tem o tamanho do manifest. Rode generate_pack.py de novo.")
+        if has_alignment(entry):
+            if entry["alignment"] != f"{name}.json":
+                raise PublishError(f"A fala {name[:12]}… aponta para um alinhamento que não é {name[:12]}….json.")
+            if not (folder / f"{name}.json").is_file():
+                raise PublishError(f"O JSON de alinhamento {name[:12]}… falta. Rode generate_pack.py de novo.")
     return Pack(coach_id, voice_version, folder, raw, lines)
 
 
@@ -179,20 +190,28 @@ def read_remote_lines(store: ObjectStore, pack: Pack) -> Optional[dict]:
 class Diff:
     missing_mp3: list  # hashes to upload
     manifest_changed: bool
+    missing_json: tuple = ()  # hashes whose alignment JSON must be uploaded
 
 
 def diff_pack(pack: Pack, remote_lines: Optional[dict]) -> Diff:
     """Published manifest = what was fully uploaded, so anything it lists is already there."""
     published = remote_lines or {}
     missing = sorted(name for name in pack.lines if name not in published)
-    return Diff(missing, remote_lines is None or remote_lines != pack.lines)
+    # A remote line without "alignment" was published before the JSON existed, so its JSON is still missing.
+    missing_json = tuple(sorted(name for name, entry in pack.lines.items()
+                                if has_alignment(entry) and not has_alignment(published.get(name))))
+    return Diff(missing, remote_lines is None or remote_lines != pack.lines, missing_json)
 
 
 def publish(store: ObjectStore, pack: Pack, diff: Diff, say: Callable[[str], None]) -> int:
-    """MP3s first, manifest last: a failure in between leaves the old manifest, which never points to a missing file."""
+    """MP3s, then alignment JSONs, manifest last: a failure in between leaves the old manifest, which never points
+    to a missing file. Returns the number of MP3s sent."""
     for index, name in enumerate(diff.missing_mp3, 1):
         store.put_object(f"{pack.prefix}/{name}.mp3", (pack.folder / f"{name}.mp3").read_bytes(), MP3_TYPE)
         say(f"  [{index}/{len(diff.missing_mp3)}] {name[:12]}….mp3")
+    for index, name in enumerate(diff.missing_json, 1):
+        store.put_object(f"{pack.prefix}/{name}.json", (pack.folder / f"{name}.json").read_bytes(), JSON_TYPE)
+        say(f"  [{index}/{len(diff.missing_json)}] {name[:12]}….json")
     if diff.manifest_changed:
         store.put_object(f"{pack.prefix}/manifest.json", pack.manifest_bytes, JSON_TYPE)
         say("  manifest.json publicado (por último)")
@@ -220,7 +239,15 @@ def read_credentials(env: dict) -> R2Credentials:
 
 
 def format_plan(pack: Pack, total_bytes: int) -> str:
-    return (f"Pacote {pack.prefix}: {len(pack.lines)} falas, {total_bytes / 1_048_576:.1f} MB no total.")
+    aligned = sum(1 for e in pack.lines.values() if has_alignment(e))
+    return (f"Pacote {pack.prefix}: {len(pack.lines)} falas, {total_bytes / 1_048_576:.1f} MB no total, "
+            f"{aligned} JSON de alinhamento.")
+
+
+def format_listing(pack: Pack) -> str:
+    """Local files a real run would consider (the remote diff needs the network, so --dry-run omits it)."""
+    names = [f"{n}.mp3" for n in sorted(pack.lines)] + [f"{n}.json" for n in sorted(pack.lines) if has_alignment(pack.lines[n])]
+    return "Arquivos (MP3, depois JSON; o manifest vai por último):\n" + "\n".join(f"  {pack.prefix}/{n}" for n in names)
 
 
 def main(argv: Optional[list] = None, env: Optional[dict] = None,
@@ -236,18 +263,20 @@ def main(argv: Optional[list] = None, env: Optional[dict] = None,
             raise PublishError("--voice-version precisa ser maior que zero.")
         pack = load_pack(args.out, args.coach_id, args.voice_version)
         say(format_plan(pack, sum(e["bytes"] for e in pack.lines.values())))
+        if args.dry_run:
+            say(format_listing(pack))
         if args.dry_run or not args.yes:
             say("\nNada foi enviado e a rede não foi tocada."
                 + ("" if args.dry_run else " Rode de novo com --yes para publicar."))
             return EXIT_OK
         store = store_factory(read_credentials(env))
         diff = diff_pack(pack, read_remote_lines(store, pack))
-        if not diff.missing_mp3 and not diff.manifest_changed:
+        if not diff.missing_mp3 and not diff.missing_json and not diff.manifest_changed:
             say("Nada a enviar: o R2 já está atualizado.")
             return EXIT_OK
-        say(f"Enviando {len(diff.missing_mp3)} MP3 novos (de {len(pack.lines)}).")
+        say(f"Enviando {len(diff.missing_mp3)} MP3 e {len(diff.missing_json)} JSON novos (de {len(pack.lines)} falas).")
         sent = publish(store, pack, diff, say)
-        say(f"\nPronto: {sent} MP3 e o manifest publicados em {pack.prefix}/.")
+        say(f"\nPronto: {sent} MP3, {len(diff.missing_json)} JSON e o manifest publicados em {pack.prefix}/.")
         return EXIT_OK
     except PublishError as error:
         print(f"Erro: {error}", file=err)
