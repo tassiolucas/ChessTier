@@ -36,7 +36,15 @@ class SpeechQueue(
 ) {
     private sealed interface Command {
         /** Uma fala nova. [shown] = o balão já foi apresentado por quem chamou (áudio pronto ou sem espera). */
-        class Say(val text: String, val ids: List<String>, val owner: String?, val shown: Boolean, val onPresent: () -> Unit) : Command
+        class Say(
+            val text: String,
+            val ids: List<String>,
+            val owner: String?,
+            val shown: Boolean,
+            val onPresent: () -> Unit,
+            /** Balão de texto (estado da tela, dica): não tem voz, mas passa pela fila e entra na cobertura como "sem áudio". */
+            val textOnly: Boolean = false,
+        ) : Command
 
         /** O áudio de uma fala que esperava ficou pronto (ou o prazo acabou): só vale se ela ainda é a última. */
         class Present(val ticket: Int, val say: Say, val ready: Boolean) : Command
@@ -105,6 +113,17 @@ class SpeechQueue(
         val waits = voiced && engine.audioState(clean, ids, owner) == AudioState.PENDING
         if (!waits) onPresent()
         commands.trySend(Command.Say(clean, ids, owner, shown = !waits, onPresent = onPresent))
+    }
+
+    /**
+     * Balão só de texto (estado da tela, dica, aviso): corta a fala atual como qualquer balão novo, aparece já e entra na
+     * [coverage] como "sem áudio" (miss). Todo balão de tutor passa pela fila, com voz ([speak]) ou por aqui (#650).
+     */
+    fun showText(text: String, owner: String? = null, onPresent: () -> Unit = {}) {
+        val clean = cleanForSpeech(text)
+        onPresent()
+        if (clean.isNotEmpty()) commands.trySend(Command.Say(clean, emptyList(), owner, shown = true, onPresent = onPresent, textOnly = true))
+        else commands.trySend(Command.Stop)
     }
 
     /** Pré-carrega o áudio de [lines] de [owner] (a próxima fala, enquanto a atual toca). */
@@ -186,8 +205,8 @@ class SpeechQueue(
     private fun onSay(say: Command.Say) {
         silence() // o balão mudou: o áudio velho para agora e nenhum outro dele toca depois
         val mine = ++ticket
-        if (mutedNow || !foregroundNow) return
-        if (!engine.available) {
+        if (say.textOnly || mutedNow || !foregroundNow || !engine.available) {
+            // Sem voz (texto, mudo, segundo plano, motor ausente): o balão continua contado, como "sem áudio".
             coverage.record(say.owner, label(say), withAudio = false)
             return
         }

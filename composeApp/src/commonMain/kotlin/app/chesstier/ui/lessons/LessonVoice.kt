@@ -28,7 +28,7 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
  * A voz da tutora nas lições (#612): [speak] manda a fala para a mesma fila de voz do coach; [cue] é a fala gravada
  * que toca agora, que o balão segue palavra a palavra. Ausente (testes de tela), a lição mostra o balão sem voz.
  */
-class LessonVoice(val speak: (String) -> Unit, val cue: SpeechCue?, val showAllAtOnce: Boolean, val shown: String? = null, val preload: (List<String>) -> Unit = {})
+class LessonVoice(val speak: (String, Boolean) -> Unit, val cue: SpeechCue?, val showAllAtOnce: Boolean, val shown: String? = null, val preload: (List<String>) -> Unit = {})
 
 val LocalLessonVoice = compositionLocalOf<LessonVoice?> { null }
 
@@ -72,9 +72,10 @@ fun LessonSpeechBubble(text: String, speak: Boolean = true, replay: Any? = null)
     if (voice == null) {
         SpeechBubble(text, hasMore = false)
     } else {
-        if (speak) LaunchedEffect(text, replay) { voice.speak(text) }
+        // Todo balão da Sarah passa pela fila: com voz, ou como texto ("sem áudio") quando [speak] é false (#650).
+        LaunchedEffect(text, replay, speak) { voice.speak(text, speak) }
         // O balão só aparece com o áudio dele pronto (ou sem voz): espera curta, nunca o texto de uma fala e o áudio de outra (#650).
-        if (!speak || voice.shown == text) {
+        if (voice.shown == text) {
             TypingSpeechBubble(listOf(text), cue = voice.cue.takeIf { speak }, showAllAtOnce = voice.showAllAtOnce)
         }
     }

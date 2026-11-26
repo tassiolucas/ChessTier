@@ -47,7 +47,7 @@ class LessonVoiceBubbleTest {
             ChessTierTheme(night = false) {
                 PaperBackground {
                     // O áudio está pronto: a fila já liberou o balão desta fala (#650).
-                    CompositionLocalProvider(LocalLessonVoice provides LessonVoice({ spoken += it }, cue, false, shown = intro)) {
+                    CompositionLocalProvider(LocalLessonVoice provides LessonVoice({ text, _ -> spoken += text }, cue, false, shown = intro)) {
                         FirstStepsContent(FirstStepsFlow(), {}, {}, {})
                     }
                 }
@@ -76,7 +76,7 @@ class LessonVoiceBubbleTest {
         setContent {
             ChessTierTheme(night = false) {
                 PaperBackground {
-                    CompositionLocalProvider(LocalLessonVoice provides LessonVoice({}, null, true, shown = shown)) {
+                    CompositionLocalProvider(LocalLessonVoice provides LessonVoice({ _, _ -> }, null, true, shown = shown)) {
                         FirstStepsContent(FirstStepsFlow(), {}, {}, {})
                     }
                 }

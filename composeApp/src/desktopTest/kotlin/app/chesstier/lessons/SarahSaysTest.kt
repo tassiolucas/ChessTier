@@ -13,12 +13,12 @@ import kotlin.test.assertEquals
 /** A Sarah nas telas de lição (#623): a fala vai para a fila de voz uma vez por texto, e só quando é para falar. */
 @OptIn(ExperimentalTestApi::class)
 class SarahSaysTest {
-    private fun spoken(vararg texts: Pair<String, Boolean>): List<String> {
-        val said = mutableListOf<String>()
+    private fun spoken(vararg texts: Pair<String, Boolean>): List<Pair<String, Boolean>> {
+        val said = mutableListOf<Pair<String, Boolean>>()
         runComposeUiTest {
             setContent {
                 ChessTierTheme(night = false) {
-                    CompositionLocalProvider(LocalLessonVoice provides LessonVoice({ said += it }, cue = null, showAllAtOnce = true)) {
+                    CompositionLocalProvider(LocalLessonVoice provides LessonVoice({ text, aloud -> said += text to aloud }, cue = null, showAllAtOnce = true)) {
                         texts.forEach { (text, speak) -> SarahSays(text, speak = speak) }
                     }
                 }
@@ -29,9 +29,10 @@ class SarahSaysTest {
     }
 
     @Test fun speaksTheLineOnce() =
-        assertEquals(listOf("Hoje vamos ver a torre."), spoken("Hoje vamos ver a torre." to true))
+        assertEquals(listOf("Hoje vamos ver a torre." to true), spoken("Hoje vamos ver a torre." to true))
 
-    @Test fun screenStateTextIsShownButNotSpoken() = assertEquals(emptyList(), spoken("Sua vez: ache o lance." to false))
+    @Test fun screenStateTextGoesThroughTheQueueWithoutVoice() =
+        assertEquals(listOf("Sua vez: ache o lance." to false), spoken("Sua vez: ache o lance." to false))
 
     @Test fun withoutVoiceTheBubbleIsStaticAndNothingIsSpoken() {
         runComposeUiTest {

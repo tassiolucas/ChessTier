@@ -1373,6 +1373,7 @@ class TrainingFacade(
 
     /** The player left the match screen: without a game in progress, a pending challenge or proof mark is dropped. */
     fun leaveMatch() {
+        speech.endSession("partida") // o resumo de cobertura sai ao sair da tela, não só ao começar outra partida
         if (!_gameActive.value) beginChallenge(null)
     }
 
@@ -1684,8 +1685,7 @@ class TrainingFacade(
             voicePack?.prefetch(owner) // o pacote do tutor exibido pode não ser o do coach escolhido (#654)
             speech.speak(text, ids, owner, show)
         } else {
-            speech.stop()
-            show()
+            speech.showText(text, owner, show) // texto sem voz também passa pela fila: corta o áudio velho e entra na cobertura
         }
     }
 
@@ -1693,8 +1693,13 @@ class TrainingFacade(
      * Fala da tutora numa lição (#612): vai para a mesma fila de voz do coach (mudo, volume, segundo plano, corte da fala
      * anterior e o [speechCue] do balão valem igual), mas não entra no feed do coach da partida.
      */
-    fun speakLesson(text: String) {
+    fun speakLesson(text: String, aloud: Boolean = true) {
         if (text.isBlank()) return
+        if (!aloud) {
+            // Estado da tela, dica, aviso: só texto, mas pela mesma fila (corta o áudio velho e entra na cobertura como "sem áudio").
+            speech.showText(text, SARAH_ID) { _lessonShown.value = text }
+            return
+        }
         // A lição é da Sarah: voz e pacote dela, qualquer que seja o coach ativo; sem áudio fica só em texto, nunca no TTS (#643).
         voicePack?.prefetch(app.chesstier.lessons.TutorLessons.SARAH.tutorId)
         speech.speak(text, owner = SARAH_ID) { _lessonShown.value = text }
