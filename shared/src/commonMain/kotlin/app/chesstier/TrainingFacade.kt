@@ -292,9 +292,21 @@ class TrainingFacade(
      * Voz desligada, coach sem pacote ou pacote ainda indisponível: o nome continua como sempre.
      */
     private fun nameForSpeech(): String {
-        val packVoice = voicePack?.isActive(_profile.value.coachId) == true && !speech.muted.value
+        val packVoice = voicePack?.isActive(speakerId()) == true && !speech.muted.value
         return if (packVoice) "" else _profile.value.name
     }
+
+    /** O tutor que o cabeçalho da partida mostra: o oponente da jornada, ou o do andar atual no Jogo livre (a mesma regra da tela). */
+    private fun displayedTutorId(): String =
+        (currentOpponentId?.let(app.chesstier.journey.Roster::byId)
+            ?: app.chesstier.journey.Roster.forFloor(_journey.value.currentFloor)
+            ?: app.chesstier.journey.Roster.all.first()).id
+
+    /**
+     * Quem fala na partida é o tutor exibido (#654): se ele nunca usa o TTS (a Sarah), a voz, o pacote e a persona são os dele,
+     * qualquer que seja o coach do perfil. Os demais tutores seguem o coach escolhido.
+     */
+    private fun speakerId(): String = displayedTutorId().takeIf { voicePack?.isTtsFree(it) == true } ?: _profile.value.coachId
 
     /** Fala a decisão e devolve o texto dito (null = silêncio ou redator sem texto). `internal` para o teste do chip (#579) dirigir a fala sem montar uma partida tática. */
     internal suspend fun speak(spec: UtteranceSpec?): String? {
@@ -305,7 +317,7 @@ class TrainingFacade(
         }
         val (text, line) = writeVoice(spec) ?: return null
         // Erro grave e momentos de ensino (prioridade alta do diretor) interrompem a fala de rotina (#8).
-        val aloud = CoachPersonas.byId(_profile.value.coachId).speaksAloud(spec.intent)
+        val aloud = CoachPersonas.byId(speakerId()).speaksAloud(spec.intent)
         // A expressão troca no instante em que a fala começa (#622).
         reactions.onUtterance(spec, line)
         say(text, if (spec.priority >= HIGH_SPEECH_FROM) SpeechPriority.HIGH else SpeechPriority.NORMAL, aloud, line?.ids.orEmpty())
@@ -320,7 +332,7 @@ class TrainingFacade(
 
     private fun writerContext() = WriterContext(
         playerName = nameForSpeech(),
-        coach = CoachPersonas.byId(_profile.value.coachId),
+        coach = CoachPersonas.byId(speakerId()),
         recent = _coachFeed.value.take(10),
     )
 
@@ -1654,7 +1666,11 @@ class TrainingFacade(
         _coachText.value = text
         _coachDetail.value = null
         _coachFeed.value = (listOf(text) + _coachFeed.value).take(MAX_FEED)
-        if (aloud) speech.speak(text, priority, ids, _profile.value.coachId)
+        if (aloud) {
+            val speaker = speakerId()
+            voicePack?.prefetch(speaker) // o pacote do tutor exibido pode não ser o do coach escolhido
+            speech.speak(text, priority, ids, speaker)
+        }
     }
 
     /**
