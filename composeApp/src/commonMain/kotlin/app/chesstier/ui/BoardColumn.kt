@@ -43,6 +43,9 @@ class BoardPortal {
     var content by mutableStateOf<(@Composable (Modifier) -> Unit)?>(null)
 }
 
+/** True inside the landscape layout of a [BoardColumn]: the panel scrolls as a whole, so nothing in it needs its own fixed height or inner scroll (#648). */
+val LocalBoardLandscape = compositionLocalOf { false }
+
 /** Null in portrait and outside a [BoardColumn]: boards then draw in place. */
 val LocalBoardPortal = compositionLocalOf<BoardPortal?> { null }
 
@@ -84,7 +87,7 @@ fun BoardColumn(
             // The scroll moves the whole layout; the board is placed back by the scroll offset, so only the panel moves.
             val portal = remember { BoardPortal() }
             val body: @Composable () -> Unit = {
-                CompositionLocalProvider(LocalBoardPortal provides portal) {
+                CompositionLocalProvider(LocalBoardPortal provides portal, LocalBoardLandscape provides true) {
                     portal.content?.let { drawn -> Box(with(scope) { Modifier.board() }) { drawn(Modifier.fillMaxSize()) } }
                     top()
                     scope.content()
