@@ -28,7 +28,7 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
  * A voz da tutora nas lições (#612): [speak] manda a fala para a mesma fila de voz do coach; [cue] é a fala gravada
  * que toca agora, que o balão segue palavra a palavra. Ausente (testes de tela), a lição mostra o balão sem voz.
  */
-class LessonVoice(val speak: (String) -> Unit, val cue: SpeechCue?, val showAllAtOnce: Boolean)
+class LessonVoice(val speak: (String) -> Unit, val cue: SpeechCue?, val showAllAtOnce: Boolean, val shown: String? = null, val preload: (List<String>) -> Unit = {})
 
 val LocalLessonVoice = compositionLocalOf<LessonVoice?> { null }
 
@@ -54,7 +54,8 @@ fun rememberSarahLessonLines(): LessonLines {
 fun ProvideLessonVoice(facade: TrainingFacade, content: @Composable () -> Unit) {
     val cue by facade.speechCue.collectAsState()
     val showAllAtOnce = facade.profile.collectAsState().value.showFullTextAtOnce
-    val voice = remember(cue, showAllAtOnce) { LessonVoice(facade::speakLesson, cue, showAllAtOnce) }
+    val shown by facade.lessonShown.collectAsState()
+    val voice = remember(cue, showAllAtOnce, shown) { LessonVoice(facade::speakLesson, cue, showAllAtOnce, shown, facade::preloadLessonSpeech) }
     val lines = rememberSarahLessonLines()
     DisposableEffect(Unit) { onDispose { facade.stopLessonSpeech() } }
     CompositionLocalProvider(LocalLessonVoice provides voice, LocalLessonLines provides lines, content = content)
@@ -72,7 +73,10 @@ fun LessonSpeechBubble(text: String, speak: Boolean = true, replay: Any? = null)
         SpeechBubble(text, hasMore = false)
     } else {
         if (speak) LaunchedEffect(text, replay) { voice.speak(text) }
-        TypingSpeechBubble(listOf(text), cue = voice.cue.takeIf { speak }, showAllAtOnce = voice.showAllAtOnce)
+        // O balão só aparece com o áudio dele pronto (ou sem voz): espera curta, nunca o texto de uma fala e o áudio de outra (#650).
+        if (!speak || voice.shown == text) {
+            TypingSpeechBubble(listOf(text), cue = voice.cue.takeIf { speak }, showAllAtOnce = voice.showAllAtOnce)
+        }
     }
 }
 

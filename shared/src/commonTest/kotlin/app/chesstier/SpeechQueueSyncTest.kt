@@ -1,0 +1,209 @@
+package app.chesstier
+
+import app.chesstier.speech.AudioState
+import app.chesstier.speech.SpeechEngine
+import app.chesstier.speech.SpeechQueue
+import app.chesstier.speech.VoiceCoverage
+import app.chesstier.speech.VoiceSpec
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/**
+ * #650: fila única de fala por tela, com relógio virtual: o balão novo corta o áudio, nenhum áudio velho toca depois,
+ * e o balão só aparece com o áudio pronto (espera curta; sem áudio, texto sem voz).
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class SpeechQueueSyncTest {
+    /** Motor de pacote falso: cada fala tem um estado e, se a caminho, chega depois de [arrivesAt] ms virtuais. */
+    private class PackEngine(private val scope: TestScope) : SpeechEngine {
+        override val available = true
+        val events = mutableListOf<String>()
+        val states = mutableMapOf<String, AudioState>()
+        val arrivesAt = mutableMapOf<String, Long>()
+        private var done: (() -> Unit)? = null
+
+        override fun audioState(text: String, ids: List<String>, owner: String?) = states[text] ?: AudioState.NONE
+
+        override suspend fun awaitAudio(text: String, ids: List<String>, owner: String?): Boolean {
+            val at = arrivesAt[text] ?: return false
+            kotlinx.coroutines.delay((at - scope.testScheduler.currentTime).coerceAtLeast(0))
+            return true
+        }
+
+        override fun speak(text: String, voice: VoiceSpec, onDone: () -> Unit) {
+            events += "play@${scope.testScheduler.currentTime}:$text"
+            done = onDone
+        }
+
+        override fun stop() {
+            events += "stop@${scope.testScheduler.currentTime}"
+            done = null
+        }
+
+        fun finish() = done?.also { done = null }?.invoke()
+    }
+
+    private fun TestScope.setup(waitMs: Long = 1_200, log: MutableList<String> = mutableListOf()): Triple<PackEngine, SpeechQueue, MutableList<String>> {
+        val engine = PackEngine(this)
+        return Triple(engine, SpeechQueue(engine, backgroundScope, waitMs, VoiceCoverage { log += it }), log)
+    }
+
+    @Test
+    fun readyAudioShowsTheBalloonAndStartsTheVoiceTogether() = runTest {
+        val (engine, q, _) = setup()
+        engine.states["Oi"] = AudioState.READY
+        val shown = mutableListOf<String>()
+        q.speak("Oi") { shown += "Oi@${testScheduler.currentTime}" }
+        assertEquals(listOf("Oi@0"), shown, "no wait when the audio is ready")
+        runCurrent()
+        assertEquals(listOf("play@0:Oi"), engine.events)
+    }
+
+    @Test
+    fun balloonWaitsForItsAudioAndAppearsWithIt() = runTest {
+        val (engine, q, _) = setup()
+        engine.states["Bem-vindo"] = AudioState.PENDING
+        engine.arrivesAt["Bem-vindo"] = 400
+        val shown = mutableListOf<Long>()
+        q.speak("Bem-vindo") { shown += testScheduler.currentTime }
+        runCurrent()
+        assertTrue(shown.isEmpty(), "the balloon does not appear before its audio")
+        advanceTimeBy(399); runCurrent()
+        assertTrue(shown.isEmpty())
+        advanceTimeBy(1); runCurrent()
+        assertEquals(listOf(400L), shown)
+        assertEquals(listOf("play@400:Bem-vindo"), engine.events, "the voice starts at the same virtual instant as the balloon")
+    }
+
+    @Test
+    fun audioThatNeverComesShowsTheTextWithoutVoiceAfterTheShortWait() = runTest {
+        val (engine, q, log) = setup(waitMs = 1_200)
+        engine.states["Sem áudio"] = AudioState.PENDING
+        engine.arrivesAt["Sem áudio"] = 60_000
+        val shown = mutableListOf<Long>()
+        q.speak("Sem áudio", owner = "sarah") { shown += testScheduler.currentTime }
+        advanceTimeBy(1_199); runCurrent()
+        assertTrue(shown.isEmpty())
+        advanceTimeBy(1); runCurrent()
+        assertEquals(listOf(1_200L), shown)
+        assertTrue(engine.events.none { it.startsWith("play") }, "no late audio after the text appeared")
+        advanceTimeBy(60_000); runCurrent()
+        assertTrue(engine.events.none { it.startsWith("play") })
+        assertFalse(q.speaking.value)
+        q.endSession("teste")
+        runCurrent()
+        assertTrue(log.any { it.contains("sarah 0/1") }, log.toString())
+    }
+
+    @Test
+    fun aNewBalloonCutsTheAudioWaitingAndPlayingAndNoOldAudioPlaysLater() = runTest {
+        val (engine, q, _) = setup()
+        engine.states["A"] = AudioState.READY
+        engine.states["B"] = AudioState.PENDING
+        engine.arrivesAt["B"] = 500
+        engine.states["C"] = AudioState.READY
+        val shown = mutableListOf<String>()
+        q.speak("A") { shown += "A" }
+        runCurrent()
+        advanceTimeBy(100)
+        q.speak("B") { shown += "B" } // A is still playing: it is cut now, while B's audio is on its way
+        runCurrent()
+        assertEquals(listOf("play@0:A", "stop@100"), engine.events)
+        advanceTimeBy(100) // before B arrives, the player moves on to C
+        q.speak("C") { shown += "C" }
+        runCurrent()
+        advanceTimeBy(10_000); runCurrent()
+        assertEquals(listOf("A", "C"), shown, "B never appeared: it was replaced before its audio came")
+        assertEquals(listOf("play@0:A", "stop@100", "play@200:C"), engine.events)
+    }
+
+    @Test
+    fun speechesPlayInTheOrderTheBalloonsAppear() = runTest {
+        val (engine, q, _) = setup()
+        val order = mutableListOf<String>()
+        for (t in listOf("1", "2", "3")) {
+            engine.states[t] = AudioState.PENDING
+            engine.arrivesAt[t] = testScheduler.currentTime + 300
+            q.speak(t) { order += t }
+            runCurrent()
+            advanceTimeBy(300); runCurrent()
+            engine.finish()
+            runCurrent()
+        }
+        assertEquals(listOf("1", "2", "3"), order)
+        assertEquals(listOf("play@300:1", "play@600:2", "play@900:3"), engine.events)
+    }
+
+    @Test
+    fun muteShowsTheBalloonAtOnceWithoutWaitingOrVoice() = runTest {
+        val (engine, q, _) = setup()
+        engine.states["X"] = AudioState.PENDING
+        engine.arrivesAt["X"] = 800
+        q.setMuted(true)
+        val shown = mutableListOf<Long>()
+        q.speak("X") { shown += testScheduler.currentTime }
+        assertEquals(listOf(0L), shown)
+        advanceTimeBy(2_000); runCurrent()
+        assertTrue(engine.events.none { it.startsWith("play") })
+    }
+
+    @Test
+    fun stopCancelsTheBalloonThatWasWaiting() = runTest {
+        val (engine, q, _) = setup()
+        engine.states["Y"] = AudioState.PENDING
+        engine.arrivesAt["Y"] = 500
+        val shown = mutableListOf<Long>()
+        q.speak("Y") { shown += testScheduler.currentTime }
+        runCurrent()
+        q.stop()
+        advanceTimeBy(2_000); runCurrent()
+        assertTrue(shown.isEmpty())
+        assertTrue(engine.events.none { it.startsWith("play") })
+    }
+
+    @Test
+    fun awaitIdleAlsoWaitsForTheBalloonStillWaitingForAudio() = runTest {
+        val (engine, q, _) = setup()
+        engine.states["Z"] = AudioState.PENDING
+        engine.arrivesAt["Z"] = 300
+        q.speak("Z")
+        runCurrent()
+        val idle = CompletableDeferred<Unit>()
+        backgroundScope.launchIdle(q, idle)
+        runCurrent()
+        assertFalse(idle.isCompleted)
+        advanceTimeBy(300); runCurrent()
+        assertFalse(idle.isCompleted, "still playing")
+        engine.finish(); runCurrent()
+        assertTrue(idle.isCompleted)
+    }
+
+    @Test
+    fun coverageCountsBalloonsWithAudioPerSession() = runTest {
+        val (engine, q, log) = setup()
+        engine.states["a"] = AudioState.READY
+        engine.states["b"] = AudioState.READY
+        engine.states["c"] = AudioState.NONE
+        for (t in listOf("a", "b", "c")) { q.speak(t, owner = "sarah"); runCurrent() }
+        q.endSession("partida"); runCurrent()
+        val summary = log.single { it.startsWith("cobertura da sessão (partida)") }
+        assertTrue(summary.contains("sarah 2/3 balões com áudio (66%)"), summary)
+        assertTrue(summary.contains("sem áudio: c"), summary)
+        q.speak("a", owner = "sarah"); runCurrent()
+        q.endSession("lição"); runCurrent()
+        assertTrue(log.last().contains("sarah 1/1"), "the count restarts with the session: ${log.last()}")
+    }
+
+    private fun kotlinx.coroutines.CoroutineScope.launchIdle(q: SpeechQueue, done: CompletableDeferred<Unit>) {
+        this.launch { q.awaitIdle(); done.complete(Unit) }
+    }
+}

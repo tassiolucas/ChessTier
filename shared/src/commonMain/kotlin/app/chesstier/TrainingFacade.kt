@@ -104,7 +104,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import app.chesstier.platform.currentTimeMillis
-import app.chesstier.speech.SpeechPriority
 import app.chesstier.speech.SpeechQueue
 import app.chesstier.speech.VoiceSpec
 import app.chesstier.platform.isoTimestamp
@@ -117,6 +116,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
@@ -308,9 +308,13 @@ class TrainingFacade(
         val aloud = CoachPersonas.byId(_profile.value.coachId).speaksAloud(spec.intent)
         // A expressão troca no instante em que a fala começa (#622).
         reactions.onUtterance(spec, line)
-        say(text, if (spec.priority >= HIGH_SPEECH_FROM) SpeechPriority.HIGH else SpeechPriority.NORMAL, aloud, line?.ids.orEmpty())
-        _coachChip.value = app.chesstier.academy.AcademyLinks.chipFor(spec)
-        _coachDetail.value = line?.detail?.takeIf { it.isNotBlank() }
+        val detail = line?.detail?.takeIf { it.isNotBlank() }
+        val chip = app.chesstier.academy.AcademyLinks.chipFor(spec)
+        say(text, aloud, line?.ids.orEmpty()) {
+            // Chip e casa/peça pertencem a este balão: entram junto com ele, com o áudio pronto (#650).
+            _coachChip.value = chip
+            _coachDetail.value = detail
+        }
         return text
     }
 
@@ -1648,13 +1652,23 @@ class TrainingFacade(
     }
 
     /** [aloud] false = só no balão do coach, sem TTS. */
-    private fun say(text: String, priority: Int = SpeechPriority.NORMAL, aloud: Boolean = true, ids: List<String> = emptyList()) {
+    private fun say(
+        text: String,
+        aloud: Boolean = true,
+        ids: List<String> = emptyList(),
+        owner: String = _profile.value.coachId,
+        onShown: () -> Unit = {},
+    ) {
         if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
-        _coachChip.value = null // speak() põe o chip da fala depois, se ela tiver um
-        _coachText.value = text
-        _coachDetail.value = null
-        _coachFeed.value = (listOf(text) + _coachFeed.value).take(MAX_FEED)
-        if (aloud) speech.speak(text, priority, ids, _profile.value.coachId)
+        // O balão entra quando o áudio dele está pronto (ou já, sem voz); o balão novo corta a fala anterior (#650).
+        val show = {
+            _coachChip.value = null
+            _coachText.value = text
+            _coachDetail.value = null
+            _coachFeed.value = (listOf(text) + _coachFeed.value).take(MAX_FEED)
+            onShown()
+        }
+        if (aloud) speech.speak(text, ids, owner, show) else { speech.stop(); show() }
     }
 
     /**
@@ -1665,8 +1679,19 @@ class TrainingFacade(
         if (text.isBlank()) return
         // A lição é da Sarah: voz e pacote dela, qualquer que seja o coach ativo; sem áudio fica só em texto, nunca no TTS (#643).
         voicePack?.prefetch(app.chesstier.lessons.TutorLessons.SARAH.tutorId)
-        speech.speak(text, SpeechPriority.NORMAL, owner = app.chesstier.lessons.TutorLessons.SARAH.tutorId)
+        speech.speak(text, owner = SARAH_ID) { _lessonShown.value = text }
     }
+
+    private val _lessonShown = MutableStateFlow<String?>(null)
+
+    /** A fala da lição cujo balão já pode aparecer: a última com áudio pronto (ou sem voz); null fora de uma lição (#650). */
+    val lessonShown: StateFlow<String?> = _lessonShown
+
+    /** Pré-carrega o áudio das [texts] da Sarah (a próxima fala da lição enquanto a atual toca). */
+    fun preloadLessonSpeech(texts: List<String>) = speech.preload(texts.map { app.chesstier.speech.SpeechLine(it) }, SARAH_ID)
+
+    /** Entrou numa lição ou partida: baixa antes as falas do começo (boas-vindas, abertura, primeiras falas) da voz de [owner]. */
+    fun warmUpVoice(owner: String = SARAH_ID) = speech.warmUp(owner)
 
     /** A abertura da lição de partida foi falada e o início do jogo ainda não; a fala do início espera ela acabar (#625). */
     @Volatile private var lessonOpeningPending = false
@@ -1676,12 +1701,18 @@ class TrainingFacade(
         if (text.isBlank()) return
         lessonOpeningPending = true
         // O balão da partida mostra o feed do coach: a abertura entra nele, senão o "Bom te ver de volta" ocupa o lugar (#625).
-        say(text, aloud = false)
-        speakLesson(text)
+        speech.warmUp(SARAH_ID)
+        voicePack?.prefetch(SARAH_ID)
+        say(text, owner = SARAH_ID)
     }
 
     /** Sai da tela da lição: corta a fala que ainda toca. */
-    fun stopLessonSpeech() { lessonOpeningPending = false; speech.stop() }
+    fun stopLessonSpeech() {
+        lessonOpeningPending = false
+        speech.stop()
+        _lessonShown.value = null
+        speech.endSession("lição")
+    }
 
     /** Entrar no andar ou na trilha de [tutorId] refaz o prefetch do pacote base dele, se é a voz escolhida (só baixa o que falta). */
     fun prefetchTutorVoice(tutorId: String) {
@@ -2307,6 +2338,9 @@ class TrainingFacade(
                 _highlight.value = _highlight.value?.copy(awaitingBoard = false)
                 _prompt.value = event.detail["message"] ?: "Sua vez."
                 if (event.kind == "ready") {
+                    speech.endSession("partida")
+                    speech.warmUp(_profile.value.coachId)
+                    if (trailMatch != null) speech.warmUp(SARAH_ID)
                     _coachPhase.value = phase
                     newDirector()
                     val spec = trailMatch?.second?.let(::lessonStartSpec) ?: director.onGameStart(resumed = false)
@@ -2357,8 +2391,9 @@ class TrainingFacade(
                 val reason = event.detail["reason"].orEmpty()
                 _gameOver.value = GameOutcome(result.ifEmpty { "*" }, reason.ifEmpty { null })
                 _prompt.value = "Fim de partida: $result${if (reason.isNotEmpty()) " ($reason)" else ""}."
-                say(_prompt.value, SpeechPriority.HIGH)
+                say(_prompt.value)
                 speak(director.onGameOver(app.chesstier.data.playerScore(result, userColor.name.lowercase()), reason))
+                scope.launch { delay(END_SESSION_DELAY_MS); withTimeoutOrNull(OPENING_WAIT_MS) { speech.awaitIdle() }; speech.endSession("partida") }
                 // Marks are taken here, before any wait: leaving the screen while the analysis runs cannot drop them.
                 val settledFloor = challengeFloor
                 val proofOpponent = proofOpponentId
@@ -2451,11 +2486,12 @@ class TrainingFacade(
     private companion object {
         val SARAH_ID = app.chesstier.lessons.TutorLessons.SARAH.tutorId
         const val MAX_FEED = 100
-        /** Prioridade do diretor a partir da qual a fala interrompe a de rotina (blunder = 95). */
-        const val HIGH_SPEECH_FROM = 90
 
         /** Quanto esperar a abertura da lição acabar antes de falar o início do jogo. */
         const val OPENING_WAIT_MS = 30_000L
+
+        /** Folga para o balão do fim de partida esperar o áudio antes de fechar a cobertura da sessão. */
+        const val END_SESSION_DELAY_MS = 2_000L
         const val DECISION_TIMEOUT_MS = 3_000L
         /** Quanto o fim de partida espera as análises antes de gravar o que houver. */
         const val GAME_OVER_ANALYSIS_TIMEOUT_MS = 8_000L

@@ -1,8 +1,10 @@
 package app.chesstier.speech.pack
 
 import app.chesstier.platform.logInfo
+import app.chesstier.speech.AudioState
 import app.chesstier.speech.SpeechCue
 import app.chesstier.speech.SpeechEngine
+import app.chesstier.speech.SpeechLine
 import app.chesstier.speech.VoiceSpec
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -24,6 +26,7 @@ class PackSpeechEngine(
     /** Log `ChessTier/Voice`; injetável para os testes lerem. */
     private val log: (String) -> Unit = { logInfo(it, VOICE_TAG) },
 ) : SpeechEngine {
+    // Pacote ainda carregando conta como voz disponível: a primeira fala da partida espera por ele em vez de ir muda (#650).
     @Volatile
     private var generation = 0
 
@@ -31,11 +34,22 @@ class PackSpeechEngine(
     private var cueListener: (SpeechCue?) -> Unit = {}
 
     override val available: Boolean
-        get() = if (repository.ttsFree) repository.hasPack else delegate.available || repository.hasPack
+        get() = if (repository.ttsFree) repository.hasPack || repository.loadingPack else delegate.available || repository.hasPack
 
     override fun setCueListener(listener: (SpeechCue?) -> Unit) {
         cueListener = listener
     }
+
+    override fun audioState(text: String, ids: List<String>, owner: String?): AudioState = repository.audioState(ids, text, owner)
+
+    override suspend fun awaitAudio(text: String, ids: List<String>, owner: String?): Boolean {
+        repository.awaitPack(owner)
+        return repository.lookupClips(ids, text, owner) != null || repository.ensureClips(ids, text, owner) != null
+    }
+
+    override fun preload(lines: List<SpeechLine>, owner: String?) = repository.preload(lines.map { it.ids to it.text }, owner)
+
+    override fun warmUp(owner: String?) = repository.warmUp(owner)
 
     override fun speak(text: String, voice: VoiceSpec, onDone: () -> Unit) = speak(text, voice, emptyList(), onDone)
 

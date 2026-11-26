@@ -46,7 +46,8 @@ class LessonVoiceBubbleTest {
         setContent {
             ChessTierTheme(night = false) {
                 PaperBackground {
-                    CompositionLocalProvider(LocalLessonVoice provides LessonVoice({ spoken += it }, cue, false)) {
+                    // O áudio está pronto: a fila já liberou o balão desta fala (#650).
+                    CompositionLocalProvider(LocalLessonVoice provides LessonVoice({ spoken += it }, cue, false, shown = intro)) {
                         FirstStepsContent(FirstStepsFlow(), {}, {}, {})
                     }
                 }
@@ -66,5 +67,29 @@ class LessonVoiceBubbleTest {
         mainClock.advanceTimeByFrame()
         assertEquals(intro, bubbleText())
         assertEquals(1, spoken.size, "a mudança do cue não repete a fala")
+    }
+
+    @Test
+    fun theBubbleOnlyAppearsOnceItsAudioIsReady() = runComposeUiTest {
+        mainClock.autoAdvance = false
+        var shown by mutableStateOf<String?>(null)
+        setContent {
+            ChessTierTheme(night = false) {
+                PaperBackground {
+                    CompositionLocalProvider(LocalLessonVoice provides LessonVoice({}, null, true, shown = shown)) {
+                        FirstStepsContent(FirstStepsFlow(), {}, {}, {})
+                    }
+                }
+            }
+        }
+        mainClock.advanceTimeByFrame()
+        assertEquals("", bubbleText(), "sem o áudio pronto o balão não aparece")
+        shown = "outra fala" // o áudio de uma fala antiga não libera este balão
+        mainClock.advanceTimeByFrame()
+        assertEquals("", bubbleText())
+        shown = intro
+        mainClock.advanceTimeByFrame()
+        mainClock.advanceTimeByFrame()
+        assertEquals(intro, bubbleText())
     }
 }
