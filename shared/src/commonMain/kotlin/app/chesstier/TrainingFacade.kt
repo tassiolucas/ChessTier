@@ -1346,7 +1346,11 @@ class TrainingFacade(
 
     /** The game screen went away without ending the game (tab change, back): freezes the clock (#494). */
     suspend fun pauseGame() {
-        loop?.takeIf { it.phase != GamePhase.GAME_OVER }?.pauseClock()
+        loop?.takeIf { it.phase != GamePhase.GAME_OVER }?.let { gl ->
+            gl.pauseClock()
+            // #653: o tempo corrido desde o último lance fica salvo; o app pode ser fechado nesta tela.
+            saveSession(gl)
+        }
     }
 
     /** The game screen is back: the clock runs again, unless a teaching choice holds it (#494). */
@@ -1844,7 +1848,7 @@ class TrainingFacade(
         }
         currentOpponentId = session.opponentId?.takeIf { app.chesstier.journey.Roster.byId(it) != null }
         val floor = currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.floor }
-        val gl = GameLoop(target, engine, color, opponentName = session.opponentName, timeControl = ClockPolicy.timeControlFor(floor))
+        val gl = GameLoop(target, engine, color, opponentName = session.opponentName, timeControl = session.savedTimeControl { ClockPolicy.timeControlFor(floor) })
         gl.onEvent { event -> handleEvent(event, gl, color) }
         gl.beforeEngineReply = { moves -> gateEngineReply(gl, moves) }
         loop = gl
@@ -1962,6 +1966,9 @@ class TrainingFacade(
                     clockWhiteMs = snap.whiteMs,
                     clockBlackMs = snap.blackMs,
                     opponentId = currentOpponentId,
+                    clockMode = ActiveGameSession.clockModeOf(gl.timeControl),
+                    clockInitialMs = gl.timeControl?.initialMs,
+                    clockIncrementMs = gl.timeControl?.incrementMs,
                 ),
             )
         }.onFailure { logError("Falha ao salvar a sessão", it) }
