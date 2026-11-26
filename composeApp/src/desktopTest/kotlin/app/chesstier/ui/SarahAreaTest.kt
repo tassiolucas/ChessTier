@@ -106,7 +106,8 @@ class SarahAreaTest {
             val rest = boardAt(short, chip = false, fontScale = font)
             val asking = boardAt(long, chip = false, fontScale = font, choice = true)
             assertEquals(rest.top, asking.top, "font $font: the board moved ${asking.top - rest.top} dp with the choice panel")
-            assertEquals(rest.bottom, asking.bottom, "font $font: the board changed size with the choice panel")
+            // #648: the panel is a bar under the column (no overlay), so the board only loses the scroll edge the bar takes: never more than 8 dp.
+            assertTrue(rest.bottom - asking.bottom in 0f..8f, "font $font: the board changed size with the choice panel (${rest.bottom} -> ${asking.bottom})")
             if (font == 1f) assertTrue(asking.bottom <= 640f - 2f, "board cut off (bottom ${asking.bottom} of 640)")
         }
     }
@@ -212,6 +213,8 @@ class SarahAreaTest {
                 assertEquals(restBoard!!.top, board.top, "font $font: the board moved with the teaching moment")
                 assertTrue(choice.bottom <= nav.top + 0.5f, "font $font: the three buttons are under the navigation bar (bottom ${choice.bottom}, nav top ${nav.top})")
                 assertTrue(choice.top >= board.top, "font $font: the buttons are above the board")
+                // #648: the panel is a bar under the column, not an overlay: the visible part of the board ends where the panel starts.
+                assertTrue(bounds("play-board").let { it.top >= board.top } && choice.top >= board.top + 1f, "font $font: the panel starts inside the board")
                 val detail = onAllNodesWithTag("coach-detail", useUnmergedTree = true).fetchSemanticsNodes()
                 assertTrue(detail.isNotEmpty(), "font $font: the scenario must show the silent detail")
                 val d = bounds("coach-detail")

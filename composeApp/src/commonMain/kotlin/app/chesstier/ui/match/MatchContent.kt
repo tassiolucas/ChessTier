@@ -118,9 +118,11 @@ fun MatchContent(
     board: @Composable BoardColumnScope.() -> Unit,
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {
-    // Portrait: header pinned over the scrolling column. Landscape (#570): the board is the square of the height, the rest beside it.
+    // The teaching choice (#647, #648) never covers the board: it is a bar under the column, which ends where the bar starts. Portrait, the
+    // column scrolls above it; landscape, the board is a little smaller while the choice is open (the square of the height left).
+    Column(Modifier.fillMaxSize()) {
     BoardColumn(
-        Modifier.padding(horizontal = 16.dp),
+        Modifier.padding(horizontal = 16.dp).weight(1f),
         spacing = 10.dp,
         top = { if (plate != null) GameHeader(plate, onBack, onMenu) else MatchHeader(state.floor, state.opponentName, onBack, onMenu) },
     ) {
@@ -131,14 +133,13 @@ fun MatchContent(
             if (state.showMoveBar) MoveBar(state.moves, cursor.shownPly, onNavigate)
             Spacer(Modifier.height(8.dp))
     }
-    // The teaching choice is an overlay fixed at the foot of the viewport (just above the navigation bar): it sits over the move bar, is
-    // visible without scrolling, and the column under it keeps its layout, so the board never moves (#647).
     if (inPlaceOfMoveBar != null) {
         Box(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(ChessTier.colors.background)
-                .pointerInput(Unit) { detectTapGestures { } } // the move bar under it does not take the taps
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().background(ChessTier.colors.background)
+                .pointerInput(Unit) { detectTapGestures { } }
+                .padding(horizontal = 16.dp, vertical = 4.dp),
         ) { inPlaceOfMoveBar() }
+    }
     }
     }
 }
@@ -214,6 +215,8 @@ fun CoachRow(
             beside()
         }
     }
+    // Landscape: the panel scrolls as a whole and the board does not depend on this area, so the bubble shows the whole text (#632, #648).
+    val free = app.chesstier.ui.LocalBoardLandscape.current
     BoxWithConstraints(modifier.fillMaxWidth().testTag("sarah-area")) {
         if (maxWidth < NARROW_PANEL) {
             // Narrow panel (landscape): bust and name on top, the bubble under them with the whole width.
@@ -222,18 +225,20 @@ fun CoachRow(
                     portrait()
                     Column(verticalArrangement = Arrangement.spacedBy(NAME_GAP)) { label(); beside() }
                 }
-                CompositionLocalProvider(LocalBubbleLines provides BUBBLE_LINES) { bubble() }
+                // In landscape the panel scrolls as a whole (#632): the bubble shows the whole text, never a window of 4 lines cut mid-line.
+                if (free) bubble() else CompositionLocalProvider(LocalBubbleLines provides BUBBLE_LINES) { bubble() }
                 Box { underBubble() }
             }
         } else {
-            Row(Modifier.fillMaxWidth().height(height), verticalAlignment = Alignment.Top) {
+            Row(Modifier.fillMaxWidth().let { if (free) it.defaultMinSize(minHeight = height) else it.height(height) }, verticalAlignment = Alignment.Top) {
                 Column(Modifier.width(PORTRAIT_WIDTH), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(NAME_GAP)) {
                     portrait()
                     label()
                 }
-                Column(Modifier.weight(1f).fillMaxHeight().padding(start = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(Modifier.weight(1f).let { if (free) it else it.fillMaxHeight() }.padding(start = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     // The bubble takes what the chip and the clock leave, up to 4 lines, and scrolls inside.
-                    Box(Modifier.weight(1f, fill = false)) { CompositionLocalProvider(LocalBubbleLines provides BUBBLE_LINES) { bubble() } }
+                    // Landscape (free): the panel scrolls, so the height is unbounded and a weight would collapse the bubble to 0 (#649): no weight.
+                    Box(if (free) Modifier else Modifier.weight(1f, fill = false)) { if (free) bubble() else CompositionLocalProvider(LocalBubbleLines provides BUBBLE_LINES) { bubble() } }
                     below()
                 }
             }
