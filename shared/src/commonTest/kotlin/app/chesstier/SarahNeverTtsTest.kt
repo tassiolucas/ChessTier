@@ -2,7 +2,18 @@ package app.chesstier
 
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.analysis.MaterialAnalysisEngine
+import app.chesstier.chess.ChessGame
+import app.chesstier.chess.Move
+import app.chesstier.coach.director.CoachWriter
+import app.chesstier.coach.director.CommentaryEvent
+import app.chesstier.coach.director.Intent
+import app.chesstier.coach.director.UtteranceSpec
+import app.chesstier.coach.director.WriterContext
 import app.chesstier.data.InMemoryKeyValueStore
+import app.chesstier.engine.ChessEngine
+import app.chesstier.engine.EngineAnalysis
+import app.chesstier.engine.EngineSettings
+import app.chesstier.game.PlayerColor
 import app.chesstier.data.LocalProgressRepository
 import app.chesstier.data.PlayerProfile
 import app.chesstier.speech.SpeechEngine
@@ -58,7 +69,19 @@ class SarahNeverTtsTest {
 
     private class Rig(val facade: TrainingFacade, val repo: VoicePackRepository, val tts: Tts, val logs: List<String>)
 
-    private suspend fun rig(coach: String): Rig {
+    private class StubEngine : ChessEngine {
+        override suspend fun start(settings: EngineSettings) {}
+        override suspend fun stop() {}
+        override suspend fun bestMove(game: ChessGame): Move = Move.fromUci("e7e5")!!
+        override suspend fun analyse(game: ChessGame, depth: Int) = EngineAnalysis(null, emptyList())
+    }
+
+    /** Redator fixo: devolve sempre a fala que a Sarah tem gravada. */
+    private class FixedWriter(val text: String) : CoachWriter {
+        override suspend fun write(spec: UtteranceSpec, ctx: WriterContext): String? = text
+    }
+
+    private suspend fun rig(coach: String, writer: CoachWriter? = null): Rig {
         val logs = mutableListOf<String>()
         val scope = CoroutineScope(Dispatchers.Unconfined)
         val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, ttsFreeCoaches = setOf("sarah")), Net(), Disk(), scope)
@@ -69,6 +92,7 @@ class SarahNeverTtsTest {
         val facade = TrainingFacade(
             random = Random(1), board = MockChessnutBoard(), analyst = MaterialAnalysisEngine(1), progress = progress,
             speech = SpeechQueue(engine, CoroutineScope(Dispatchers.Unconfined)), voicePack = repo,
+            engine = StubEngine(), writer = writer ?: app.chesstier.coach.director.BasicCoachWriter(),
         )
         facade.initialize()
         repo.prepare("sarah")
@@ -109,6 +133,32 @@ class SarahNeverTtsTest {
         val r = rig("lia")
         val engine = PackSpeechEngine(r.tts, r.repo, Player(), null) {}
         engine.speak("Sem áudio.", VoiceSpec(), emptyList(), "sarah") {}
+        assertTrue(r.tts.spoken.isEmpty(), "foi para o TTS: ${r.tts.spoken}")
+    }
+
+    /** #654: o Jogo livre mostra a Sarah (andar 1) e quem fala é ela, mesmo com o Phael no perfil: pacote dela, nunca o TTS. */
+    private fun freePlayIntents() = listOf(
+        Intent.PRAISE, Intent.TEACH, Intent.WARN, Intent.EXPLAIN_WHY, Intent.GAME_OVER, Intent.START,
+    )
+
+    @Test
+    fun freePlayWithSarahInTheHeaderSpeaksHerPackNotTheTtsForEveryIntent() = runBlocking {
+        for (intent in freePlayIntents()) {
+            val r = rig("phael", FixedWriter("Pulo certeiro."))
+            r.facade.startGame(PlayerColor.WHITE) // Jogo livre: sem oponente da jornada, o cabeçalho mostra a Sarah
+            r.facade.speak(UtteranceSpec(intent, event = CommentaryEvent.T1))
+            settle()
+            assertTrue(r.tts.spoken.isEmpty(), "$intent foi para o TTS: ${r.tts.spoken}")
+            assertTrue(r.logs.any { it.startsWith("play BORDAO.acerto.2") }, "$intent não tocou o MP3 da Sarah: ${r.logs}")
+        }
+    }
+
+    @Test
+    fun freePlayWithSarahAndNoRecordingStaysTextOnly() = runBlocking {
+        val r = rig("phael", FixedWriter("Essa fala ainda não tem áudio."))
+        r.facade.startGame(PlayerColor.WHITE)
+        r.facade.speak(UtteranceSpec(Intent.PRAISE, event = CommentaryEvent.T1))
+        settle()
         assertTrue(r.tts.spoken.isEmpty(), "foi para o TTS: ${r.tts.spoken}")
     }
 }
