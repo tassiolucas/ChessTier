@@ -33,6 +33,12 @@ interface SpeechEngine {
     /** Como [speak], dizendo também os [ids] do catálogo da fala (#612); só o motor de pacote os usa. */
     fun speak(text: String, voice: VoiceSpec, ids: List<String>, onDone: () -> Unit) = speak(text, voice, onDone)
 
+    /**
+     * Como [speak], dizendo também de quem é a fala ([owner], o id do coach; nulo = o coach ativo). A Sarah fala sempre com o
+     * pacote dela e nunca pelo TTS, qualquer que seja o coach ativo (#643); só o motor de pacote usa o [owner].
+     */
+    fun speak(text: String, voice: VoiceSpec, ids: List<String>, owner: String?, onDone: () -> Unit) = speak(text, voice, ids, onDone)
+
     /** Corta a fala atual, se houver. */
     fun stop()
 

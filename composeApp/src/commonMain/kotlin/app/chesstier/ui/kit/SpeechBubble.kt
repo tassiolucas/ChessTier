@@ -8,7 +8,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,6 +49,9 @@ import app.chesstier.ui.hairline
 
 /** Which side of the bubble the tail points to (where the portrait is). */
 enum class TailSide { Start, End }
+
+/** Max visible lines of the text; longer text scrolls inside the bubble (the coach area has a fixed height, #647). Null = grows freely. */
+val LocalBubbleLines = compositionLocalOf<Int?> { null }
 
 private val TAIL_WIDTH = 14.dp
 private val TAIL_HEIGHT = 12.dp
@@ -89,9 +98,19 @@ fun SpeechBubble(
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onTap)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
-            Text(text, style = ChessTier.type.speech, color = colors.ink, modifier = Modifier.padding(end = if (hasMore) 20.dp else 0.dp))
+            val lines = LocalBubbleLines.current
+            val scroll = rememberScrollState()
+            val style = ChessTier.type.speech
+            val maxText = lines?.let { with(LocalDensity.current) { style.lineHeight.toDp() * it } }
+            // Typing grows the text: keep the last line in view.
+            LaunchedEffect(text.length, scroll.maxValue) { if (maxText != null) scroll.scrollTo(scroll.maxValue) }
+            Text(
+                text, style = style, color = colors.ink,
+                modifier = (if (maxText != null) Modifier.heightIn(max = maxText).verticalScroll(scroll).testTag("bubble-text") else Modifier)
+                    .padding(end = if (hasMore) 20.dp else 0.dp),
+            )
             if (hasMore) {
-                Text("▼", style = ChessTier.type.speech, color = colors.ink, modifier = Modifier.align(Alignment.BottomEnd))
+                Text("▼", style = style, color = colors.ink, modifier = Modifier.align(Alignment.BottomEnd))
             }
         }
     }

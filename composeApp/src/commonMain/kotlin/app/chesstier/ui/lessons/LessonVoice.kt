@@ -85,7 +85,6 @@ fun SarahSays(
     text: String,
     modifier: Modifier = Modifier,
     mood: Expression = Expression.NEUTRAL,
-    compact: Boolean = false,
     speak: Boolean = true,
     replay: Any? = null,
-) = CoachRow(TutorLessons.SARAH.tutorName, MatchPose.Idle, modifier, expression = mood, compact = compact) { LessonSpeechBubble(text, speak, replay) }
+) = CoachRow(TutorLessons.SARAH.tutorName, MatchPose.Idle, modifier, expression = mood) { LessonSpeechBubble(text, speak, replay) }

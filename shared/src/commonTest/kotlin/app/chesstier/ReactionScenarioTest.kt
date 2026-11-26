@@ -12,6 +12,8 @@ import app.chesstier.coach.reaction.ReactionDriver
 import app.chesstier.insight.Concept
 import app.chesstier.insight.InsightBuilder
 import app.chesstier.insight.MoveInsight
+import app.chesstier.coach.writer.VoiceClip
+import app.chesstier.coach.writer.VoiceLine
 import app.chesstier.platform.TimeSource
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -59,6 +61,35 @@ class ReactionScenarioTest {
         advanceTimeBy(4_000) // o comentário e a revisão ainda falam
         assertEquals(Expression.WORRIED, h.last)
         advanceTimeBy(5_000) // acabou, o motor ainda pensa
+        assertEquals(Expression.THINKING, h.last)
+    }
+
+    /**
+     * #647: fluxo do momento de ensino. O jogador joga g4?? (mate em 1), o motor "pensa" (a vez é da Sarah), a análise e a fala TEACH
+     * chegam segundos depois (a tag de voz é "thoughtful") e o painel fica aberto até o jogador responder: o motor está parado.
+     */
+    @Test
+    fun theTeachingMomentKeepsTheWorryAndNeverShowsThinkingWhileOpen() = runTest {
+        val h = Harness(testScheduler)
+        val blunder = real("f2f3 e7e5 g2g4", MoveQuality.BLUNDER)
+        val teach = spec(blunder, Intent.TEACH)
+        val line = VoiceLine(listOf(VoiceClip("ENSINO.erro.1", "Posso te mostrar uma coisa?", tag = "thoughtful")))
+        h.driver.onThinking(true)
+        h.driver.onMove(blunder)
+        runCurrent()
+        assertEquals(Expression.WORRIED, h.last)
+        advanceTimeBy(3_000) // análise + voz
+        h.driver.onUtterance(teach, line)
+        h.driver.onTeaching(true) // o painel abre; o relógio e o motor pausam
+        runCurrent()
+        assertEquals(Expression.WORRIED, h.last)
+        advanceTimeBy(4_000) // o comentário ainda fala
+        assertEquals(Expression.WORRIED, h.last)
+        advanceTimeBy(30_000) // o jogador lê o painel
+        assertTrue(Expression.THINKING !in h.seen.drop(1), "pensando durante o painel: ${h.seen}")
+        h.driver.onTeaching(false)
+        runCurrent()
+        advanceTimeBy(2_000) // seguiu jogando: o motor volta a pensar
         assertEquals(Expression.THINKING, h.last)
     }
 
