@@ -57,6 +57,8 @@ import kotlinx.coroutines.runBlocking
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 
+private const val BUBBLE_START = "Essa dama saiu cedo"
+
 /**
  * #570: every screen with a board and every setup screen in landscape (640×360 and 800×360 dp), font 1× and 1.3×, day and night.
  * The test FAILS when a board is taller than the screen (or does not use its height) or when any text is cut: its layout
@@ -82,6 +84,8 @@ class LandscapeScreenshotTest {
         val direct: (@Composable () -> Unit)? = null,
         /** #648: a bar fixed at the foot (the teaching choice) carries this tag; it must not overlap the board. */
         val choiceTag: String? = null,
+    /** #649: the start of the coach bubble; it must be on screen, whole, in the semantics tree (not only the tail arrow). */
+    val bubbleStart: String? = null,
         val setup: suspend (TrainingFacade) -> Unit = {},
     )
 
@@ -92,7 +96,7 @@ class LandscapeScreenshotTest {
         // #632: the coach explaining a teaching moment is a long bubble; in landscape at 1.3x it must show whole (the panel scrolls).
         Screen("partida-balao-longo", full(Destination.Match()), board = true, direct = { LongBubbleMatch(withChoice = false) }),
         // #648: the same match with the teaching-moment panel open: the three buttons must not cover the board.
-        Screen("partida-ensino-painel", full(Destination.Match()), board = true, choiceTag = "teaching-choice", direct = { LongBubbleMatch(withChoice = true) }),
+        Screen("partida-ensino-painel", full(Destination.Match()), board = true, choiceTag = "teaching-choice", bubbleStart = BUBBLE_START, direct = { LongBubbleMatch(withChoice = true) }),
 
         Screen("pegue-a-peca-sem-defesa", full(Destination.PlayLesson(3)), board = true, lessonsDone = 2) { f -> check(f.startTrailPuzzle(TutorLessons.SARAH.lessons[2], TutorLessons.SARAH)) },
         Screen("licao-1-torre-bispo-dama", full(Destination.PlayLesson(1)), board = true) { f -> check(f.startTrailPuzzle(TutorLessons.SARAH.lessons[0], TutorLessons.SARAH)) },
@@ -262,6 +266,13 @@ class LandscapeScreenshotTest {
                 if (bar == null) problems += "painel \"${screen.choiceTag}\" não apareceu"
                 else if (intersect(bar, board) != null) problems += "o painel de ensino cobre o tabuleiro (painel $bar, tabuleiro $board)"
                 else if (bar.bottom > root.bottom + 1f || bar.right > root.right + 1f) problems += "o painel de ensino passa da borda da tela"
+            }
+            if (screen.bubbleStart != null) {
+                // #649: the teaching bubble must exist, be on screen and not be cut (cutTexts below checks the cut).
+                val bubble = nodes.filter { n -> n.config.getOrNull(SemanticsProperties.Text)?.any { it.text.contains(screen.bubbleStart) } == true }
+                if (bubble.isEmpty()) problems += "o texto do balão \"${screen.bubbleStart}\" não está na árvore de acessibilidade"
+                else if (bubble.none { it.config.contains(SemanticsActions.GetTextLayoutResult) && intersect(it.boundsInRoot, root) != null }) problems += "o balão \"${screen.bubbleStart}\" está fora da tela"
+                else if (bubble.none { b -> b.boundsInRoot.height > 8f && ancestors(b).filter { it.config.contains(SemanticsProperties.VerticalScrollAxisRange) }.none { intersect(b.boundsInRoot, it.boundsInRoot) == null } }) problems += "o balão \"${screen.bubbleStart}\" está fora da área visível"
             }
             problems += cutTexts(nodes, root, screen.modal)
             val image = onRoot().captureToImage().asSkiaBitmap().let { Image.makeFromBitmap(it) }

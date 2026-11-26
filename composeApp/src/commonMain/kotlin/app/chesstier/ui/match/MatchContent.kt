@@ -237,7 +237,8 @@ fun CoachRow(
                 }
                 Column(Modifier.weight(1f).let { if (free) it else it.fillMaxHeight() }.padding(start = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     // The bubble takes what the chip and the clock leave, up to 4 lines, and scrolls inside.
-                    Box(Modifier.weight(1f, fill = false)) { if (free) bubble() else CompositionLocalProvider(LocalBubbleLines provides BUBBLE_LINES) { bubble() } }
+                    // Landscape (free): the panel scrolls, so the height is unbounded and a weight would collapse the bubble to 0 (#649): no weight.
+                    Box(if (free) Modifier else Modifier.weight(1f, fill = false)) { if (free) bubble() else CompositionLocalProvider(LocalBubbleLines provides BUBBLE_LINES) { bubble() } }
                     below()
                 }
             }
