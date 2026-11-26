@@ -284,6 +284,9 @@ FAMILY_FREQUENCY = {
     "DICA": "média", "PERDIDA": "média", "ADVERSARIO": "média", "ROQUE": "média", "TROCA": "média",
     "FASE": "média", "ESTADO": "média", "DICA_FASE": "média",
     "PLANO": "baixa", "NOME": "baixa", "REV": "baixa",
+    # Cobertura total da Sarah (#651): fala fixa de mapa, partida e revisão; a tag de cada fala vem do próprio catálogo.
+    "MAPA": "alta", "PASSOS": "alta", "PARTIDA": "alta", "TENTE": "alta", "ENSINO": "alta", "REVISAO": "alta", "COMENTA": "média",
+    "OPINIAO": "média", "CORRIGE": "média", "LEMBRA": "média", "SOLTA": "média", "MEMORIA": "baixa",
     "LICAO": "alta",  # lessons are the first contact with the app (#637): always in the base pack
 }
 BASE_FREQUENCIES = frozenset({"alta", "média"})
@@ -342,20 +345,21 @@ def parse_spec_bordoes(spec: str, tutor_label: str) -> dict[str, list[str]]:
     raise SpikeError(f"Não achei a linha de bordões de '{tutor_label}' na spec (Anexo B).")
 
 
-def read_events(bank_path: Path, coach_id: str) -> list[tuple[str, str]]:
+def read_events(bank_path: Path, coach_id: str) -> list[tuple]:
     """Catalog lines of the bank in order: "eventos" (required), then "licoes" (optional, #637)."""
     try:
         data = json.loads(bank_path.read_text(encoding="utf-8"))
         coach = data["coach"]
         pairs = [(e["id"], e["texto"]) for e in data["eventos"]]
         pairs += [(e["id"], e["texto"]) for e in data.get("licoes", [])]
+        pairs += [(e["id"], e["texto"], e["tag"]) for e in data.get("falas", [])]  # #651: a tag vem do catálogo
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         raise SpikeError(f"{bank_path.name} não tem as seções 'eventos'/'licoes' no formato esperado.") from None
     if coach != coach_id:
         raise SpikeError(f"O banco {bank_path.name} é da coach '{coach}', não de '{coach_id}'.")
-    ids = [i for i, _ in pairs]
+    ids = [p[0] for p in pairs]
     if len(set(ids)) != len(ids):
-        raise SpikeError("Há ids repetidos nas seções 'eventos' e 'licoes'.")
+        raise SpikeError("Há ids repetidos nas seções 'eventos', 'licoes' e 'falas'.")
     return pairs
 
 
@@ -363,7 +367,7 @@ def build_events_plan(pairs: list[tuple[str, str]], coach_id: str, voice_version
     """pairs = [(id, text)] in catalog order. Same spoken text twice = one MP3 (the first id keeps it)."""
     seen: dict[str, Utterance] = {}
     duplicates = 0
-    for line_id, raw in pairs:
+    for line_id, raw, *own_tag in pairs:
         text = vt_clean(raw)
         if not text:
             raise SpikeError(f"A fala {line_id} ficou vazia depois da limpeza.")
@@ -372,7 +376,7 @@ def build_events_plan(pairs: list[tuple[str, str]], coach_id: str, voice_version
             duplicates += 1
             continue
         pack = "base" if frequency_for(line_id) in BASE_FREQUENCIES else "sob-demanda"
-        seen[digest] = Utterance(digest, text, line_id.split(".")[0], line_id, KIND_NO_SLOT, line_id, tag_for(line_id), pack)
+        seen[digest] = Utterance(digest, text, line_id.split(".")[0], line_id, KIND_NO_SLOT, line_id, own_tag[0] if own_tag else tag_for(line_id), pack)
     return Plan(len(pairs), 0, duplicates, tuple(seen.values()))
 
 

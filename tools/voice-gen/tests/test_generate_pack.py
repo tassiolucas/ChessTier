@@ -559,10 +559,10 @@ class EventsTest(unittest.TestCase):
         pairs += [(gp.GREETING_ID, gp.GREETING)]
         pairs += [(f"BORDAO.{g}.{n}", t) for g in gp.BORDAO_GROUPS for n, t in enumerate(groups[g], 1)]
         plan = gp.build_events_plan(pairs, "sarah", 1)
-        self.assertEqual(len(plan.utterances), 349 + 52)  # lote 1 (#580) + the 52 lessons (#625/#637)
+        self.assertEqual(len(plan.utterances), 349 + 52 + 212)  # lote 1 (#580) + the 52 lessons (#625/#637) + 212 fixed lines (#651)
         self.assertEqual(plan.duplicates, 0)
         lessons = [u for u in plan.utterances if u.line_id.startswith("LICAO.")]
         self.assertEqual(len(lessons), 52)
         self.assertEqual({u.pack for u in lessons}, {"base"})
-        self.assertEqual(sum(1 for u in plan.utterances if u.pack == "base"), 349 - 0 + 52 - sum(
+        self.assertEqual(sum(1 for u in plan.utterances if u.pack == "base"), len(plan.utterances) - sum(
             1 for u in plan.utterances if u.pack == "sob-demanda"))

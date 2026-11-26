@@ -32,4 +32,7 @@ data class VoiceLine(val clips: List<VoiceClip>, val detail: String? = null) {
 interface LineWriter : CoachWriter {
     /** Null quando o catálogo não cobre a fala (o chamador cai no banco de frases). */
     suspend fun writeLine(spec: UtteranceSpec, ctx: WriterContext): VoiceLine?
+
+    /** Fala fixa do catálogo (`FAMILIA.chave`, sem espaços) de [coachId], sem repetir [avoid]; null se o coach não tem catálogo ou a chave (#651). */
+    suspend fun fixedClip(coachId: String, family: String, key: String, avoid: String? = null): VoiceClip? = null
 }
