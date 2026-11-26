@@ -1353,6 +1353,26 @@ class TrainingFacade(
         }
     }
 
+    private var pausedForBackground = false
+
+    /**
+     * #653: o app saiu de cena (HOME, ON_STOP). O processo pode morrer sem aviso, então o relógio para e a sessão
+     * é salva agora, com o tempo corrido desde o último salvamento. Só conta como pausa daqui se o relógio corria.
+     */
+    suspend fun pauseForBackground() {
+        val gl = loop?.takeIf { it.phase != GamePhase.GAME_OVER && it.clockRunning } ?: return
+        pausedForBackground = true
+        gl.pauseClock()
+        saveSession(gl)
+    }
+
+    /** De volta ao primeiro plano: o relógio anda de novo, se foi o segundo plano que o parou. */
+    suspend fun resumeFromBackground() {
+        if (!pausedForBackground) return
+        pausedForBackground = false
+        resumeGame()
+    }
+
     /** The game screen is back: the clock runs again, unless a teaching choice holds it (#494). */
     suspend fun resumeGame() {
         if (_teaching.value != null) return

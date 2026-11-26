@@ -123,3 +123,47 @@ class LessonChipFacadeTest {
         assertNull(f.coachChip.value)
     }
 }
+
+/** #653: HOME + force-stop — o ON_STOP salva a sessão com o relógio parado. */
+class BackgroundSaveTest {
+    private fun facade(sessions: SessionRepository) = TrainingFacade(
+        random = Random(1), board = MockChessnutBoard(), engine = LessonChipEngine(),
+        analyst = MaterialAnalysisEngine(), sessions = sessions,
+        writer = app.chesstier.coach.director.BasicCoachWriter(),
+    )
+
+    private suspend fun realTime(ms: Long = 80) = withContext(Dispatchers.Default) { delay(ms) }
+
+    @Test fun stoppingSavesTheElapsedTimeAndPausesTheClock() = runTest {
+        val sessions = SessionRepository(InMemoryKeyValueStore())
+        val f = facade(sessions)
+        f.startGame(PlayerColor.WHITE)
+        realTime()
+        f.pauseForBackground()
+        val saved = sessions.load()!!
+        val frozen = f.remainingMs(PlayerColor.WHITE)!!
+        assertEquals(frozen, saved.clockWhiteMs, "a sessão guarda o tempo corrido até o ON_STOP")
+        realTime()
+        assertEquals(frozen, f.remainingMs(PlayerColor.WHITE), "o relógio fica parado em segundo plano")
+        f.resumeFromBackground()
+        realTime()
+        assertNotEquals(frozen, f.remainingMs(PlayerColor.WHITE), "o relógio volta no primeiro plano")
+    }
+
+    @Test fun returningDoesNotResumeAClockTheTabAlreadyPaused() = runTest {
+        val f = facade(SessionRepository(InMemoryKeyValueStore()))
+        f.startGame(PlayerColor.WHITE)
+        f.pauseGame() // saiu da aba antes do HOME
+        f.pauseForBackground()
+        val frozen = f.remainingMs(PlayerColor.WHITE)
+        f.resumeFromBackground()
+        realTime()
+        assertEquals(frozen, f.remainingMs(PlayerColor.WHITE), "quem parou foi a aba, não o segundo plano")
+    }
+
+    @Test fun backgroundWithoutAGameIsSafe() = runTest {
+        val f = facade(SessionRepository(InMemoryKeyValueStore()))
+        f.pauseForBackground()
+        f.resumeFromBackground()
+    }
+}

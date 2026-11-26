@@ -681,6 +681,9 @@ class GameLoop(
         return ended
     }
 
+    /** True enquanto o relógio de algum lado está correndo. */
+    val clockRunning: Boolean get() = clock.runningSide != null
+
     /** Congela o relógio (app em segundo plano). Idempotente. */
     suspend fun pauseClock() = mutex.withLock { clock.pause() }
 

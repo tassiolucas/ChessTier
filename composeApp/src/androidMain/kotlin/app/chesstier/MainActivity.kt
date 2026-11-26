@@ -92,10 +92,13 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         facade?.onAppForeground()
+        lifecycleScope.launch { facade?.resumeFromBackground() }
     }
 
     override fun onStop() {
         facade?.onAppBackground()
+        // #653: HOME + force-stop não passam por onDestroy; salva a sessão e para o relógio aqui.
+        lifecycleScope.launch { facade?.pauseForBackground() }
         super.onStop()
     }
 
