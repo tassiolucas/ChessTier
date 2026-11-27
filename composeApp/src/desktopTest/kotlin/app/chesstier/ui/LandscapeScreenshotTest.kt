@@ -36,6 +36,8 @@ import app.chesstier.ui.lessons.LessonMatchUi
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runSkikoComposeUiTest
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.geometry.Size
@@ -86,6 +88,8 @@ class LandscapeScreenshotTest {
         val choiceTag: String? = null,
     /** #649: the start of the coach bubble; it must be on screen, whole, in the semantics tree (not only the tail arrow). */
     val bubbleStart: String? = null,
+        /** #660: the panel is scrolled to the end and this button must then be whole on screen (not under the edge). */
+        val lastButton: String? = null,
         val setup: suspend (TrainingFacade) -> Unit = {},
     )
 
@@ -97,6 +101,9 @@ class LandscapeScreenshotTest {
         Screen("partida-balao-longo", full(Destination.Match()), board = true, direct = { LongBubbleMatch(withChoice = false) }),
         // #648: the same match with the teaching-moment panel open: the three buttons must not cover the board.
         Screen("partida-ensino-painel", full(Destination.Match()), board = true, choiceTag = "teaching-choice", bubbleStart = BUBBLE_START, direct = { LongBubbleMatch(withChoice = true) }),
+
+        // #660: the post-game review with the "Brancas / Pretas" new-game buttons under it: the last button must not be cut at the foot.
+        Screen("partida-revisao-fim", full(Destination.Match()), board = true, lastButton = "Pretas", direct = { ReviewEndMatch() }),
 
         Screen("pegue-a-peca-sem-defesa", full(Destination.PlayLesson(3)), board = true, lessonsDone = 2) { f -> check(f.startTrailPuzzle(TutorLessons.SARAH.lessons[2], TutorLessons.SARAH)) },
         Screen("licao-1-torre-bispo-dama", full(Destination.PlayLesson(1)), board = true) { f -> check(f.startTrailPuzzle(TutorLessons.SARAH.lessons[0], TutorLessons.SARAH)) },
@@ -156,6 +163,22 @@ class LandscapeScreenshotTest {
                 }) else null,
             ) { app.chesstier.ui.ChessBoardView(app.chesstier.chess.ChessGame.STARTING_PLACEMENT, PlayerColor.WHITE, null, null, androidx.compose.ui.Modifier.board()) }
         }
+
+    @Composable
+    private fun ReviewEndMatch() {
+        val moves = listOf("f3", "e5", "g4", "Qh4#")
+        app.chesstier.ui.match.MatchContent(
+            app.chesstier.match.MatchUiState.of(2, "Sarah", PlayerColor.WHITE, false, "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3", 582_000, 541_000, moves),
+            listOf("Foi aqui que a partida mudou contra você. Veja o lance que seguraria a posição."),
+            app.chesstier.match.HistoryCursor(moves.size), gameOver = true, onBack = {}, onMenu = {}, onNavigate = {},
+            aboveBoard = {
+                androidx.compose.material3.Text("LANCE 2 DE 2 · 2. g4")
+                app.chesstier.ui.ReviewDetailCard(app.chesstier.review.ReviewDetail(emptyList(), listOf("d4", "exd4", "Dxd4", "Cc6", "Dd1"), listOf("Dh4#"), 41.2, 0.0))
+                app.chesstier.ui.ReviewButtons(hasPrevious = true, hasNext = true, onPrevious = {}, onNext = {}, onClose = {})
+                app.chesstier.ui.GameOverBar(app.chesstier.game.GameOutcome("0-1", "xeque-mate"), onNewGame = {})
+            },
+        ) { app.chesstier.ui.ChessBoardView(app.chesstier.chess.ChessGame.STARTING_PLACEMENT, PlayerColor.WHITE, null, null, androidx.compose.ui.Modifier.board()) }
+    }
 
     private val SCHOLAR_MATE_IN_ONE = "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4"
 
@@ -248,7 +271,16 @@ class LandscapeScreenshotTest {
                 onNodeWithText(label).performClick()
                 repeat(10) { mainClock.advanceTimeBy(250); Thread.sleep(40) }
             }
+            if (screen.lastButton != null) repeat(6) { onRoot().performTouchInput { swipeUp(startY = height * 0.9f, endY = height * 0.1f) }; repeat(4) { mainClock.advanceTimeBy(250); Thread.sleep(30) } }
             val root = onRoot().fetchSemanticsNode().boundsInRoot
+            if (screen.lastButton != null) {
+                val btn = onAllNodesWithText(screen.lastButton).fetchSemanticsNodes().firstOrNull()
+                if (btn == null) problems += "botão \"${screen.lastButton}\" não encontrado"
+                else {
+                    val real = Rect(btn.positionInRoot, Size(btn.size.width.toFloat(), btn.size.height.toFloat()))
+                    if (real.bottom > root.bottom + 1f || btn.boundsInRoot.height < real.height - 1f) problems += "botão \"${screen.lastButton}\" cortado na borda de baixo (botão $real, tela $root)"
+                }
+            }
             val nodes = onAllNodes(SemanticsMatcher("any") { true }, useUnmergedTree = true).fetchSemanticsNodes()
             val board = boards.lastOrNull()
             if (screen.board) {

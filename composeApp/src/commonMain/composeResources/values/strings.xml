@@ -277,7 +277,7 @@
     <string name="match_review_previous">Anterior</string>
     <string name="match_review_next">Próximo</string>
     <string name="match_review_close">Fechar</string>
-    <string name="match_review_win">Chance de vitória: %1$d%% → %2$d%%</string>
+    <string name="match_review_win">Chance de vitória: %1$d% → %2$d%</string>
     <string name="match_review_engine">Linha do motor: %1$s</string>
     <string name="match_review_punish">O que vem depois do seu lance: %1$s</string>
     <string name="promotion_title">Promover o peão para</string>

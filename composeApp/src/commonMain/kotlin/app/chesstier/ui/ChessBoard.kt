@@ -543,8 +543,8 @@ fun ChessBoardView(
                     // Hint / move arrows (#571): one colour for the whole arrow, picked per board theme.
                     val single = when (ar.style) {
                         app.chesstier.coach.director.ArrowStyle.HINT,
-                        app.chesstier.coach.director.ArrowStyle.BEST,
                         app.chesstier.coach.director.ArrowStyle.LINE_RIGHT -> palette.moveArrow
+                        app.chesstier.coach.director.ArrowStyle.BEST -> palette.bestArrow // theme colour, kept apart from the amber PLAYED arrow (#660)
                         else -> null
                     }
                     val mark = when (ar.style) {

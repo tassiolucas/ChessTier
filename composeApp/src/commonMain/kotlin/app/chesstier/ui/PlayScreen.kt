@@ -323,17 +323,8 @@ fun PlayScreen(
                 )
                 // Detalhe silencioso (#578): nunca é falado; as setas âmbar e verde estão no tabuleiro.
                 val detail = rv.detail
-                val small = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support)
-                Column(Modifier.testTag("review-detail"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(stringResource(Res.string.match_review_win, detail.winBefore.roundToInt(), detail.winAfter.roundToInt()), style = small)
-                    if (detail.engineLine.isNotEmpty()) Text(stringResource(Res.string.match_review_engine, detail.engineLine.joinToString(" ")), style = small)
-                    if (detail.punishLine.isNotEmpty()) Text(stringResource(Res.string.match_review_punish, detail.punishLine.joinToString(" ")), style = small)
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    DsButton(stringResource(Res.string.match_review_previous), { facade.reviewStep(-1) }, Modifier.weight(1f), enabled = rv.hasPrevious)
-                    DsButton(stringResource(Res.string.match_review_next), { facade.reviewStep(1) }, Modifier.weight(1f), primary = true, enabled = rv.hasNext)
-                    DsButton(stringResource(Res.string.match_review_close), { facade.closeReview() }, Modifier.weight(1f))
-                }
+                ReviewDetailCard(detail)
+                ReviewButtons(rv.hasPrevious, rv.hasNext, onPrevious = { facade.reviewStep(-1) }, onNext = { facade.reviewStep(1) }, onClose = { facade.closeReview() })
             } else if (!gameActive && teaching == null && lastReview?.moments?.isNotEmpty() == true) {
                 DsButton(stringResource(Res.string.match_review_open, LocalCoach.current.withArticle), { facade.openReview() }, Modifier.fillMaxWidth())
             }
@@ -451,7 +442,7 @@ fun PlayScreen(
 
 /** Game end on display: the result and the color choice for the next game, right above the board. */
 @Composable
-private fun GameOverBar(outcome: GameOutcome, onNewGame: (PlayerColor) -> Unit) {
+internal fun GameOverBar(outcome: GameOutcome, onNewGame: (PlayerColor) -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             listOfNotNull(stringResource(Res.string.match_game_over_title), outcome.result, outcome.reason).joinToString(" · "),
@@ -605,3 +596,37 @@ internal fun ResidentBadge(resident: app.chesstier.lessons.Resident, playerScore
 @OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
 @Composable
 private fun residentText(key: String): String = Res.allStringResources[key]?.let { stringResource(it) } ?: key
+
+/** Silent detail of a key moment (#578): win chance before/after, engine line and punish line. Never spoken. */
+@Composable
+internal fun ReviewDetailCard(detail: app.chesstier.review.ReviewDetail) {
+    val small = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support)
+    Column(Modifier.testTag("review-detail"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(stringResource(Res.string.match_review_win, detail.winBefore.roundToInt(), detail.winAfter.roundToInt()), style = small)
+        if (detail.engineLine.isNotEmpty()) Text(stringResource(Res.string.match_review_engine, detail.engineLine.joinToString(" ")), style = small)
+        if (detail.punishLine.isNotEmpty()) Text(stringResource(Res.string.match_review_punish, detail.punishLine.joinToString(" ")), style = small)
+    }
+}
+
+/** Previous / next / close of the review. In the narrow landscape panel three buttons side by side broke the words ("Anteri/or"), so "Fechar" goes under the other two (#660). */
+@Composable
+internal fun ReviewButtons(hasPrevious: Boolean, hasNext: Boolean, onPrevious: () -> Unit, onNext: () -> Unit, onClose: () -> Unit) {
+    val previous = stringResource(Res.string.match_review_previous)
+    val next = stringResource(Res.string.match_review_next)
+    val close = stringResource(Res.string.match_review_close)
+    if (app.chesstier.ui.LocalBoardLandscape.current) {
+        Column(Modifier.fillMaxWidth().testTag("review-buttons"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DsButton(previous, onPrevious, Modifier.weight(1f), enabled = hasPrevious)
+                DsButton(next, onNext, Modifier.weight(1f), primary = true, enabled = hasNext)
+            }
+            DsButton(close, onClose, Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(Modifier.fillMaxWidth().testTag("review-buttons"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DsButton(previous, onPrevious, Modifier.weight(1f), enabled = hasPrevious)
+            DsButton(next, onNext, Modifier.weight(1f), primary = true, enabled = hasNext)
+            DsButton(close, onClose, Modifier.weight(1f))
+        }
+    }
+}

@@ -64,6 +64,17 @@ object BoardContrast {
         return 0xFF000000 or (ch(r) shl 16) or (ch(g) shl 8) or ch(b)
     }
 
+    /** Hue gap, in degrees, that tells two saturated colours apart (the best arrow from the amber played arrow, #660). */
+    const val DISTINCT_HUE_GAP = 40.0
+    private const val MIN_CHROMA = 0.15
+
+    /** Two ink colours are told apart by hue when both are really coloured, otherwise (near black, near white, grey) by 3:1 of contrast. */
+    fun distinct(a: Long, b: Long): Boolean {
+        fun chroma(c: Long) = toHsl(c).let { it.s * (1 - abs(2 * it.l - 1)) }
+        val byHue = chroma(a) >= MIN_CHROMA && chroma(b) >= MIN_CHROMA && hueDistance(a, b) >= DISTINCT_HUE_GAP
+        return byHue || ratio(a, b) >= MIN_RATIO
+    }
+
     /** Smallest angle between two hues, in degrees (0..180). */
     fun hueDistance(a: Long, b: Long): Double {
         val d = abs(toHsl(a).h - toHsl(b).h)
@@ -122,7 +133,7 @@ object BoardContrast {
      * Some boards have squares so far apart in luminance that no single colour reaches 3:1 on both (Tinteiro, Roberto…):
      * there the fill needs a black or white outline at 3:1 against it, and each square must see 3:1 from fill or outline.
      */
-    fun arrowInk(squares: SquareColors): ArrowInk {
+    fun arrowInk(squares: SquareColors, avoid: List<Long> = emptyList()): ArrowInk {
         val major = majority(squares)
         fun search(outlines: List<Long?>): ArrowInk? {
             for (band in ARROW_BANDS) {
@@ -134,6 +145,7 @@ object BoardContrast {
                     while (l <= band.endInclusive + 1e-9) {
                         val fill = fromHsl(h.toDouble(), ARROW_SATURATION, l)
                         for (outline in outlines) {
+                            if (avoid.any { !distinct(fill, it) }) continue
                             val ink = ArrowInk(fill, outline)
                             val ok = ink.visibleRatio(squares.light) >= MIN_RATIO && ink.visibleRatio(squares.dark) >= MIN_RATIO &&
                                 (outline == null || ratio(fill, outline) >= MIN_RATIO)
