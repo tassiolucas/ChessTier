@@ -101,6 +101,53 @@ class FooterScreensScreenshotTest {
     fun welcomeConfirmButtonIsInsideTheVisibleAreaAtNight() =
         assertInsideVisibleArea(lowestTapThatConfirms(true, "welcome-small-night") { welcome(it) })
 
+    /**
+     * Issue #475, critério 3 (sem id AC-…: não há livro em docs/aceite): botão de confirmar dentro da área visível,
+     * agora em paisagem (640x360 dp, fonte 1,3x), onde sobram só 288 dp de altura entre as barras.
+     */
+    private fun landscape() {
+        widthDp = 640
+        heightDp = 360
+    }
+
+    @Test
+    fun welcomeConfirmButtonIsInsideTheVisibleAreaInLandscapeDay() {
+        landscape()
+        assertInsideVisibleArea(lowestTapThatConfirms(false, "welcome-landscape-day") { welcome(it) })
+    }
+
+    @Test
+    fun welcomeConfirmButtonIsInsideTheVisibleAreaInLandscapeAtNight() {
+        landscape()
+        assertInsideVisibleArea(lowestTapThatConfirms(true, "welcome-landscape-night") { welcome(it) })
+    }
+
+    @Test
+    fun welcomeGridScrollsInLandscape() {
+        landscape()
+        withScene(false, welcome {}) { scene ->
+            scene.render(0).close()
+            val before = scene.render(1_000_000L).let { it.encodeToData()!!.bytes.also { _ -> it.close() } }
+            scene.sendPointerEvent(PointerEventType.Scroll, Offset(widthDp / 2 * density, 150 * density), scrollDelta = Offset(0f, 40f))
+            scene.render(2_000_000L).close()
+            val after = scene.render(3_000_000L).let { it.encodeToData()!!.bytes.also { _ -> it.close() } }
+            assertTrue(!before.contentEquals(after), "the board grid did not move on scroll in landscape")
+            scene.print("welcome-landscape-scrolled")
+        }
+    }
+
+    @Test
+    fun tutorPresentationButtonIsReachableInLandscape() {
+        landscape()
+        val sarah = checkNotNull(Roster.byId("sarah"))
+        listOf(false, true).forEach { night ->
+            val y = lowestTapThatConfirms(night, "intro-landscape-${if (night) "night" else "day"}", scrollFirst = true) { onChallenge ->
+                { IntroFrame(sarah, IntroTimeline().stateAt(4000), false, onChallenge) }
+            }
+            assertInsideVisibleArea(y)
+        }
+    }
+
     @Test
     fun welcomeGridScrollsToTheLastBoard() {
         withScene(false, welcome {}) { scene ->
