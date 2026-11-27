@@ -451,6 +451,7 @@ class TrainingFacade(
 
     fun closeReview() {
         reviewJob?.cancel()
+        if (_review.value != null) speech.discard() // fechar ou sair da tela: a fala atual para e a sequência pendente nunca toca
         _reviewScript.value = emptyList()
         _review.value = null
     }

@@ -72,6 +72,7 @@ class SpeechQueue(
         class EndSession(val session: String) : Command
         object Begin : Command
         object Stop : Command
+        object Discard : Command
     }
 
     private val commands = Channel<Command>(Channel.UNLIMITED)
@@ -233,6 +234,11 @@ class SpeechQueue(
         commands.trySend(Command.Stop)
     }
 
+    /** Corta a fala atual e descarta a sequência pendente sem mostrar o texto dela (a tela que a pedia já fechou). */
+    fun discard() {
+        commands.trySend(Command.Discard)
+    }
+
     private fun handle(command: Command) {
         when (command) {
             is Command.Say -> onSay(command)
@@ -261,6 +267,7 @@ class SpeechQueue(
             }
             Command.Begin -> firstOfSession = true
             Command.Stop -> silence(flush = true)
+            Command.Discard -> { dropBacklog(flush = false); silence(flush = false) }
         }
     }
 

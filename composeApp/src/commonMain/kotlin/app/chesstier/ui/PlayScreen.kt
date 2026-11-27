@@ -149,6 +149,8 @@ fun PlayScreen(
     val chipScope = androidx.compose.runtime.rememberCoroutineScope()
     // Back from the lesson: the clock the chip stopped runs again.
     LaunchedEffect(Unit) { facade.resumeFromLesson() }
+    // Leaving the screen (Voltar) ends the review: the current line stops and the pending scene → why → lesson never plays over another screen.
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { facade.closeReview() } }
     val coachDetail by facade.coachDetail.collectAsState()
     val placement by facade.placement.collectAsState()
     val userColor by facade.userColor.collectAsState()

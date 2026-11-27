@@ -231,6 +231,7 @@ class FacadeReviewTest {
             assertTrue(facade.openReview(record))
             val script = withTimeout(10_000) { facade.reviewScript.first { it.size == 3 } }
             assertEquals(listOf("Esse lance custou caro.", "O melhor era mais firme.", "Para levar daqui: olhe a minha resposta."), script)
+            withTimeout(10_000) { facade.coachFeed.first { it.size == 3 } } // o balão entra quando a fala da vez chega, não quando entra na fila
             assertEquals(script.reversed(), facade.coachFeed.value, "o feed começa limpo e só tem as três falas da revisão")
             facade.closeReview()
             assertEquals(emptyList(), facade.reviewScript.value)
@@ -322,4 +323,75 @@ class FacadeGameOverMemoryTest {
             assertEquals(app.chesstier.insight.Concept.EARLY_QUEEN, improvement?.focus?.concept)
         }
     }
+}
+
+/** Fechar a revisão ("Fechar") ou sair da tela (Voltar → dispose) para a fala atual e descarta cena → porquê → lição que esperavam (relógio virtual). */
+@kotlin.OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+class FacadeReviewSpeechStopTest {
+    /** Relógio virtual próprio da voz: o do runTest avançaria sozinho enquanto o teste espera a fachada (que roda no Default). */
+    private class TimedEngine(val clock: kotlinx.coroutines.test.TestCoroutineScheduler, private val scope: kotlinx.coroutines.CoroutineScope) : app.chesstier.speech.SpeechEngine {
+        override val available = true
+        val events = mutableListOf<String>()
+        private var job: kotlinx.coroutines.Job? = null
+        override fun audioState(text: String, ids: List<String>, owner: String?) = app.chesstier.speech.AudioState.READY
+        override fun speak(text: String, voice: app.chesstier.speech.VoiceSpec, onDone: () -> Unit) {
+            events += "play@${clock.currentTime}"
+            job = scope.launch { kotlinx.coroutines.delay(LINE_MS); events += "end@${clock.currentTime}"; onDone() }
+        }
+        override fun stop() { job?.cancel(); events += "stop@${clock.currentTime}" }
+    }
+
+    /** Partida terminada e revisão aberta; a fala da cena já tocou e as outras esperam na fila. */
+    private suspend fun openedReview(engine: TimedEngine, voiceScope: kotlinx.coroutines.CoroutineScope): TrainingFacade {
+        val speech = app.chesstier.speech.SpeechQueue(engine, voiceScope)
+        val catalog = app.chesstier.coach.writer.EventCatalog.parse(
+            """{"eventos":[{"id":"REV.cena.custou.1","texto":"Esse lance custou caro."},{"id":"REV.porque.geral.1","texto":"O melhor era mais firme."},{"id":"REV.licao.4","texto":"Para levar daqui: olhe a minha resposta."}]}""",
+        )
+        val facade = TrainingFacade(
+            random = Random(1), board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine(), speech = speech,
+            writer = app.chesstier.coach.writer.CatalogWriter(catalog, Random(1)),
+        )
+        val moment = KeyMoment(9, "Qg4", "d1g4", true, AFTER_E3_E5, bestUci = "g1f3", bestSan = "Nf3", quality = "BLUNDER", playerWinBefore = 80.0, playerWinAfter = 30.0)
+        withContext(Dispatchers.Default) {
+            assertTrue(facade.openReview(app.chesstier.data.GameRecord(id = "g", result = "0-1", keyMoments = listOf(moment))))
+            withTimeout(10_000) { facade.reviewScript.first { it.size == 3 } }
+        }
+        engine.clock.runCurrent()
+        assertEquals(listOf("play@0"), engine.events.take(1), "só a cena toca; porquê e lição esperam: ${engine.events}")
+        return facade
+    }
+
+    @Test
+    fun closingTheReviewStopsTheCurrentLineAndDropsTheRest() = runTest {
+        val clock = kotlinx.coroutines.test.TestCoroutineScheduler()
+        val voiceScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.test.StandardTestDispatcher(clock))
+        val engine = TimedEngine(clock, voiceScope)
+        val facade = openedReview(engine, voiceScope)
+        val feedBefore = facade.coachFeed.value
+        engine.clock.advanceTimeBy(1_000); engine.clock.runCurrent()
+        facade.closeReview(); engine.clock.runCurrent()
+        engine.clock.advanceTimeBy(LINE_MS * 10); engine.clock.runCurrent()
+        assertEquals(listOf("play@0", "stop@1000"), engine.events)
+        assertFalse(facade.speaking.value)
+        assertEquals(null, facade.review.value)
+        assertEquals(feedBefore, facade.coachFeed.value, "a sequência descartada não entra no balão depois de fechar")
+    }
+
+    @Test
+    fun leavingTheScreenBetweenLinesNeverPlaysThePendingOnes() = runTest {
+        val clock = kotlinx.coroutines.test.TestCoroutineScheduler()
+        val voiceScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.test.StandardTestDispatcher(clock))
+        val engine = TimedEngine(clock, voiceScope)
+        val facade = openedReview(engine, voiceScope)
+        engine.clock.advanceTimeBy(LINE_MS + 500); engine.clock.runCurrent() // a cena acabou, o porquê já toca
+        assertEquals(listOf("play@0", "end@$LINE_MS", "play@$LINE_MS"), engine.events)
+        facade.closeReview() // o dispose da tela chama o mesmo caminho
+        facade.closeReview() // e é idempotente
+        engine.clock.runCurrent()
+        engine.clock.advanceTimeBy(LINE_MS * 10); engine.clock.runCurrent()
+        assertEquals(listOf("play@0", "end@$LINE_MS", "play@$LINE_MS", "stop@${LINE_MS + 500}"), engine.events)
+        assertFalse(facade.speaking.value)
+    }
+
+    private companion object { const val LINE_MS = 3_000L }
 }
