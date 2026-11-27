@@ -29,6 +29,8 @@ import app.chesstier.coach.director.BoardArrow
 import app.chesstier.review.GameReview
 import app.chesstier.review.KeyMoment
 import app.chesstier.review.KeyMomentPicker
+import app.chesstier.review.ReviewDetail
+import app.chesstier.review.ReviewExplainer
 import app.chesstier.review.MoveSummary
 import app.chesstier.review.PostGameSummary
 import app.chesstier.coach.director.Intent
@@ -387,13 +389,10 @@ class TrainingFacade(
 
         /** Posição antes do lance, com o lance jogado e o melhor lance como setas. */
         val placement: String get() = ChessGame.fromFen(moment.fenBefore).placement
-        val arrows: List<BoardArrow>
-            get() {
-                val played = BoardArrow(moment.uci.substring(0, 2), moment.uci.substring(2, 4), ArrowStyle.PLAYED)
-                val best = moment.bestUci?.takeIf { it.take(4) != moment.uci.take(4) }
-                    ?.let { BoardArrow(it.substring(0, 2), it.substring(2, 4), ArrowStyle.BEST) }
-                return listOfNotNull(played, best)
-            }
+
+        /** O detalhe silencioso do momento (#578): setas âmbar e verde, linha do motor, linha de punição e chance de vitória. */
+        val detail: ReviewDetail get() = ReviewExplainer.explain(moment).detail
+        val arrows: List<BoardArrow> get() = detail.arrows
     }
 
     private val _review = MutableStateFlow<ReviewState?>(null)
@@ -418,10 +417,20 @@ class TrainingFacade(
 
     private var reviewJob: Job? = null
 
-    /** A fala do momento sai pelo redator; uma fala nova substitui a que ainda estava sendo escrita. */
+    /** As falas escritas do momento aberto (cena, porquê, lição), para o card; vazio se o tutor não tem fala para elas. */
+    private val _reviewScript = MutableStateFlow<List<String>>(emptyList())
+    val reviewScript: StateFlow<List<String>> = _reviewScript
+
+    /** O momento fala cena, porquê e lição, nessa ordem, pelo redator; um momento novo substitui o que ainda estava sendo dito. */
     private fun speakReview(moment: KeyMoment) {
         reviewJob?.cancel()
-        reviewJob = scope.launch { speak(KeyMomentPicker.specFor(moment)) }
+        _reviewScript.value = emptyList()
+        reviewJob = scope.launch {
+            for (spec in ReviewExplainer.explain(moment).specs) {
+                val text = speak(spec) ?: continue
+                _reviewScript.value = _reviewScript.value + text
+            }
+        }
     }
 
     fun reviewStep(delta: Int) {
@@ -434,6 +443,7 @@ class TrainingFacade(
 
     fun closeReview() {
         reviewJob?.cancel()
+        _reviewScript.value = emptyList()
         _review.value = null
     }
 

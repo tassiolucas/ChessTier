@@ -1013,50 +1013,6 @@
         "Tarefa de casa: {conceito}. Pense nisso a cada lance.",
         "Treine o olhar para {conceito}, {nome}."
       ]
-    },
-    "REVIEW_MOMENT": {
-      "player_gain": [
-        "@warm {no_lance} você acertou em cheio. Daí a partida virou.",
-        "Olha {lance}: foi aqui que você tomou a frente.",
-        "@funny Você me surpreendeu {no_lance}, {nome}. Doeu, mas foi bonito.",
-        "Aqui, {lance}, você achou: {conceito}. Foi a virada."
-      ],
-      "player_missed": [
-        "{no_lance} faltou ver: {conceito}. O certo era {melhor}.",
-        "Passou batido {no_lance}: {conceito}. Teria sido {melhor}.",
-        "@warm Calma, {lance} engana. Faltou {conceito}; jogue {melhor}.",
-        "@stern Havia {conceito} na mesa, {no_lance}. {melhor} resolvia."
-      ],
-      "player_costly": [
-        "{no_lance} o preço foi alto. {melhor} era melhor.",
-        "@warm {lance} pesou. Com {melhor} você segurava a posição.",
-        "Foi {no_lance} que a coisa complicou. Da próxima, {melhor}.",
-        "@stern {lance} custou caro, {nome}. {melhor} resolvia."
-      ],
-      "player_worse": [
-        "{no_lance} a posição piorou bastante.",
-        "@warm {lance} deixou você pior. Acontece, vamos aprender com ele.",
-        "Aqui, {no_lance}, a balança pendeu para o meu lado.",
-        "@funny {lance} me deixou muito feliz. Vamos ver por quê, {nome}."
-      ],
-      "opp_slip": [
-        "Eu errei {no_lance} e você ganhou terreno.",
-        "@funny Escorreguei {no_lance}. Você aproveitou, e fez bem.",
-        "Devia ter jogado {melhor} {no_lance}. Você agradece.",
-        "@warm Aqui eu vacilei, {no_lance}. Boa chance sua."
-      ],
-      "opp_strong": [
-        "{no_lance} eu achei {conceito}. Foi forte.",
-        "@funny Confesso: {lance} foi um lance bonito meu.",
-        "Aqui, {lance}, eu apertei você. Veja o que mudou.",
-        "@warm {lance} foi meu melhor, {nome}. Fique de olho nesse padrão."
-      ],
-      "_": [
-        "{lance} mudou a partida.",
-        "@warm Vamos ver {lance} com calma.",
-        "Olhe só, {lance}. Foi aqui que virou.",
-        "@funny Lembra de {lance}? Eu lembro."
-      ]
     }
   }
 }

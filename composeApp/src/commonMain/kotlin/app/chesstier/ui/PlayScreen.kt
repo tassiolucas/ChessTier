@@ -4,6 +4,7 @@ import app.chesstier.ui.kit.DsButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
@@ -54,6 +55,9 @@ import app.chesstier.resources.match_review_moment
 import app.chesstier.resources.match_review_previous
 import app.chesstier.resources.match_review_next
 import app.chesstier.resources.match_review_close
+import app.chesstier.resources.match_review_engine
+import app.chesstier.resources.match_review_punish
+import app.chesstier.resources.match_review_win
 import app.chesstier.resources.match_review_open
 import app.chesstier.resources.allStringResources
 import androidx.compose.foundation.background
@@ -317,6 +321,14 @@ fun PlayScreen(
                     stringResource(Res.string.match_review_moment, rv.index + 1, rv.review.moments.size, rv.moment.label),
                     style = MaterialTheme.typography.labelMedium.copy(color = ChessTier.colors.support),
                 )
+                // Detalhe silencioso (#578): nunca é falado; as setas âmbar e verde estão no tabuleiro.
+                val detail = rv.detail
+                val small = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support)
+                Column(Modifier.testTag("review-detail"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(stringResource(Res.string.match_review_win, detail.winBefore.roundToInt(), detail.winAfter.roundToInt()), style = small)
+                    if (detail.engineLine.isNotEmpty()) Text(stringResource(Res.string.match_review_engine, detail.engineLine.joinToString(" ")), style = small)
+                    if (detail.punishLine.isNotEmpty()) Text(stringResource(Res.string.match_review_punish, detail.punishLine.joinToString(" ")), style = small)
+                }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     DsButton(stringResource(Res.string.match_review_previous), { facade.reviewStep(-1) }, Modifier.weight(1f), enabled = rv.hasPrevious)
                     DsButton(stringResource(Res.string.match_review_next), { facade.reviewStep(1) }, Modifier.weight(1f), primary = true, enabled = rv.hasNext)

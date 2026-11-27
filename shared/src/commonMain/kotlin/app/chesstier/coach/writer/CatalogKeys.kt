@@ -3,6 +3,7 @@ package app.chesstier.coach.writer
 import app.chesstier.analysis.OpeningNames
 import app.chesstier.coach.director.CommentaryEvent
 import app.chesstier.coach.director.Intent
+import app.chesstier.review.ReviewExplainer
 import app.chesstier.coach.director.UtteranceSpec
 import app.chesstier.coach.explain.MoveExplanation
 import app.chesstier.insight.Concept
@@ -41,6 +42,9 @@ internal object CatalogKeys {
             Intent.CONVERT -> listOf("ESTADO.converter")
             Intent.PHASE_TIP -> listOf("DICA_FASE." + when (d) { "OPENING" -> "abertura"; "ENDGAME" -> "final"; else -> "meio" })
             Intent.GAME_OVER -> gameOverKey(d).let { listOf("FIM.$it", "FIM.${it.substringBefore('_')}") }.distinct()
+            Intent.REVIEW_SCENE -> listOfNotNull(ReviewExplainer.sceneKeyOf(d)?.let { "REV.cena.$it" })
+            Intent.REVIEW_WHY -> listOfNotNull(d?.let { "REV.porque.$it" })
+            Intent.REVIEW_LESSON -> listOfNotNull(d?.let { "REV.licao.$it" })
             else -> emptyList()
         }
     }
@@ -145,6 +149,7 @@ internal object CatalogKeys {
             addAll(listOf("ROQUE.eu", "ROQUE.ele", "TROCA.damas", "TROCA.frente", "TROCA.atras", "TROCA.igual", "ABERTURA.saiu"))
             addAll(listOf("FASE.meio", "FASE.final", "ESTADO.melhor", "ESTADO.pior", "ESTADO.virada_boa", "ESTADO.virada_ruim"))
             addAll(listOf("ESTADO.gangorra", "ESTADO.converter", "DICA_FASE.abertura", "DICA_FASE.meio", "DICA_FASE.final"))
+            addAll(ReviewExplainer.catalogIds())
             addAll(listOf("vitoria_mate", "vitoria", "derrota_mate", "derrota", "empate", "afogamento").map { "FIM.$it" })
         }
     }

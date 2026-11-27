@@ -77,7 +77,8 @@ class BasicCoachWriter : CoachWriter {
             Intent.REVIEW_BEST -> "Seu melhor momento foi ${spec.facts["lance"] ?: "um dos lances-chave"}."
             Intent.REVIEW_TURNING -> "A partida mudou ${spec.facts["no_lance"] ?: "em um dos lances-chave"}."
             Intent.REVIEW_FOCUS -> "Para a próxima, foco em ${spec.facts["conceito"] ?: "jogar com calma"}."
-            Intent.REVIEW_MOMENT -> "Olhe ${spec.facts["lance"] ?: "o lance seguinte"}."
+            // Cena, porquê e lição da revisão só existem no catálogo (#578); sem catálogo, o card mostra só o detalhe silencioso.
+            Intent.REVIEW_SCENE, Intent.REVIEW_WHY, Intent.REVIEW_LESSON -> null
             Intent.HANGING -> "Atenção: ${pieceName(spec.focus?.pieces?.firstOrNull())} está sem defesa e sob ataque."
             Intent.OPINION -> "Lance anotado."
             Intent.CORRECT_FIRST -> "Uma dica: traga mais peças para o jogo."

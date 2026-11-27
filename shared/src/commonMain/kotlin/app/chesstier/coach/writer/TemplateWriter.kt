@@ -177,8 +177,7 @@ class TemplateWriter(
         val PLAIN_KEYS = listOf("CAPTURE", "CHECK", "CASTLE")
 
         /** Revisão pós-partida: a chave vem de `UtteranceSpec.detail` (REVIEW_RESULT usa [GAME_RESULTS]). */
-        val REVIEW_INTENTS = setOf(Intent.REVIEW_RESULT, Intent.REVIEW_BEST, Intent.REVIEW_TURNING, Intent.REVIEW_FOCUS, Intent.REVIEW_MOMENT)
-        val REVIEW_MOMENT_KEYS = listOf("player_gain", "player_missed", "player_costly", "player_worse", "opp_slip", "opp_strong")
+        val REVIEW_INTENTS = setOf(Intent.REVIEW_RESULT, Intent.REVIEW_BEST, Intent.REVIEW_TURNING, Intent.REVIEW_FOCUS)
         val REVIEW_TURNING_KEYS = listOf("player", "opponent")
 
         /** Chaves de EXPLAIN_WHY: uma por tipo de razão (#61). */

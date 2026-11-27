@@ -30,6 +30,8 @@ class CatalogWriter(
         val ply = spec.insight?.ply ?: (lastPly + 1)
         val phrase = CatalogKeys.openingName(spec, catalog)?.let { pick(listOf(it), ply) }
             ?: CatalogKeys.candidates(spec).firstNotNullOfOrNull { key ->
+                // Id exato (a lição `REV.licao.11` é uma fala só, ligada ao motivo); senão, as variações da chave.
+                catalog[key]?.let { return@firstNotNullOfOrNull pick(listOf(it), ply) }
                 val (family, name) = key.substringBefore('.') to key.substringAfter('.')
                 catalog.variants(family, name).takeIf { it.isNotEmpty() }?.let { pick(it, ply) }
             }
