@@ -55,6 +55,10 @@ data class TeachingMoment(
     val hintReason: Concept? = null,
     /** Os lances da refutação ("Cxd5 exd5"): só texto menor sob o balão, nunca falado (#627). */
     val detail: String? = null,
+    /** Chave `ENSINO.<chave>` da fala fixa do catálogo (#651); o que a explicação tem de dinâmico vai em [betterNote]. */
+    val key: String = "resposta",
+    /** "O melhor era o cavalo, que…": texto da explicação que não entra na voz (tem peça), só no detalhe silencioso. */
+    val betterNote: String? = null,
 )
 
 object TeachingMoments {
@@ -80,17 +84,20 @@ object TeachingMoments {
         val captured = game.pieceAt(first.to)?.let { PieceType.of(it) }
         val hangs = insight.concepts.firstOrNull { it.concept == Concept.HANGS_PIECE }
         // D1: a frase falada não traz casa nem lance; eles vão para o detalhe silencioso e para as setas.
-        val explanation = when {
+        val (key, explanation) = when {
             captured != null && hangs != null && hangs.squares.firstOrNull() == first.to ->
-                "Eu capturo ${article(captured)} que ficou sem defesa."
-            captured != null -> "Eu ganho ${article(captured)}."
-            game.copy().also { it.applyMove(first) }.isCheckmate() -> "Dali sai xeque-mate."
-            sans.size > 1 -> "Eu respondo e sua posição fica difícil."
-            else -> "Eu respondo e sua posição fica difícil."
+                "captura" to "Eu capturo ${article(captured)} que ficou sem defesa."
+            captured != null -> "ganho" to "Eu ganho ${article(captured)}."
+            game.copy().also { it.applyMove(first) }.isCheckmate() -> "mate" to "Dali sai xeque-mate."
+            else -> "resposta" to "Eu respondo e sua posição fica difícil."
         }
         val detail = sans.take(2).joinToString(" ")
         val hintReason = insight.explanations.filterIsInstance<MoveExplanation.BetterWas>().firstOrNull()?.reason
-        return TeachingMoment(insight.ply, question, withBetter(explanation, insight), arrows, hintReason = hintReason, detail = detail)
+        val full = withBetter(explanation, insight)
+        return TeachingMoment(
+            insight.ply, question, full, arrows, hintReason = hintReason, detail = detail,
+            key = key, betterNote = full.removePrefix(explanation).trim().takeIf { it.isNotEmpty() },
+        )
     }
 
     /** A razão (#83): o que o melhor lance fazia e o jogado não, em vez de só dizer que a posição piorou. */

@@ -179,3 +179,9 @@ Vale para as falas cujo manifest tem o campo `alignment`; pacotes antigos (sem o
 ```powershell
 python tools/voice-gen/publish_pack.py sarah --dry-run --out /caminho
 ```
+
+## Falas fixas da Sarah (`falas`, #651)
+
+O catálogo `coach/sarah/pt-BR.json` tem a seção `falas` (id `FAMILIA.chave.N`, `texto`, `tag`, `expressao`) com toda fala da Sarah fora de `eventos`/`licoes`/`bordoes`:
+mapa e primeiros passos (`MAPA`, `PASSOS`), partida (`PARTIDA`), tentar de novo (`TENTE`), momento de ensino (`ENSINO`), revisão (`REVISAO`), memória (`MEMORIA`), comentário simples (`COMENTA`) e o banco antigo reescrito (`OPINIAO`, `CORRIGE`, `LEMBRA`, `SOLTA`). Sem casa, lance, peça nem espaço: o que era dinâmico vai no texto menor (`coachDetail`).
+O gerador (`--eventos`) lê a seção e usa a `tag` do próprio catálogo. O teste `SarahVoiceCoverageTest` falha se uma fala da fachada ou uma string falada não tiver id.
