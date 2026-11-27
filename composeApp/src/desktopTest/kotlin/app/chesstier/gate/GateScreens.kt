@@ -39,6 +39,8 @@ internal class GateScreen(
     /** Screens that need no navigation are composed directly, inside the theme and the paper. */
     val direct: (@Composable () -> Unit)? = null,
     val modal: Boolean = false,
+    /** The opponent answers off the main thread (game in progress): the print waits until it and the coach's face are stable (#682). */
+    val awaitsOpponent: Boolean = false,
     val setup: suspend (TrainingFacade) -> Unit = {},
 )
 
@@ -84,10 +86,10 @@ internal object GateScreens {
         )
         add(GateScreen("board-picker", "padrao", full(Destination.BoardPicker)))
 
-        deep("free-play", "free-play", extra = listOf(GateScreen("free-play", "com-partida", link("free-play"), setup = scholarOpening)))
+        deep("free-play", "free-play", extra = listOf(GateScreen("free-play", "com-partida", link("free-play"), setup = scholarOpening, awaitsOpponent = true)))
         deep("free-setup", "free-play/setup")
         add(
-            GateScreen("free-match", "com-lances", full(Destination.Match()), board = true, setup = scholarOpening),
+            GateScreen("free-match", "com-lances", full(Destination.Match()), board = true, setup = scholarOpening, awaitsOpponent = true),
             GateScreen("free-match", "balao-longo", full(Destination.Match()), board = true, direct = { LongBubbleMatch() }),
         )
         add(

@@ -155,7 +155,7 @@ internal object PrintGate {
                 onNodeWithText(label).performClick()
                 step(10)
             }
-            if (screen.direct == null) settle(facade)
+            if (screen.awaitsOpponent) settle(facade)
             val root = onRoot().fetchSemanticsNode().boundsInRoot
             fun inspect(scrolledToEnd: Boolean) {
                 val unmerged = onAllNodes(SemanticsMatcher("any") { true }, useUnmergedTree = true).fetchSemanticsNodes()
