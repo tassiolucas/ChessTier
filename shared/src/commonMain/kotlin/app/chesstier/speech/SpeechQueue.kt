@@ -17,8 +17,11 @@ import kotlinx.coroutines.launch
 /**
  * Fila única de fala do coach por tela (#650), comum às plataformas.
  *
- * - O balão novo corta o áudio atual na hora e toca o seu; nenhum áudio velho toca depois que o balão mudou
- *   (não há espera de fala antiga: a fila tem no máximo uma fala).
+ * - O balão novo corta o áudio atual na hora e toca o seu; nenhum áudio velho toca depois que o balão mudou.
+ * - Falas que formam uma sequência ([speak] com `follow = true`: cena → porquê → lição) entram atrás da que toca e vão
+ *   uma depois da outra; só um balão novo (sem `follow`) corta a fala e esvazia o que esperava.
+ * - A cobertura só conta "com áudio" quando o áudio tocou até o fim ou foi cortado por um balão novo / pela pessoa;
+ *   fala que esperava na fila e foi descartada sem tocar não conta.
  * - O balão só aparece com o áudio dele pronto: [speak] chama [onPresent] no instante em que a fala começa. Se o áudio
  *   está a caminho (pacote carregando, fala sob demanda), espera até [waitMs]; passado o prazo o texto aparece sem voz.
  * - O texto é limpo antes de falar (marcadores de termo, markdown simples, emojis).
@@ -51,6 +54,8 @@ class SpeechQueue(
             val onPresent: () -> Unit,
             /** Balão de texto (estado da tela, dica): não tem voz, mas passa pela fila e entra na cobertura como "sem áudio". */
             val textOnly: Boolean = false,
+            /** Continuação do balão atual (cena → porquê → lição): espera a fala em curso acabar em vez de cortá-la. */
+            val follow: Boolean = false,
         ) : Command
 
         /** O áudio de uma fala que esperava ficou pronto (ou o prazo acabou): só vale se ela ainda é a última. */
@@ -67,6 +72,7 @@ class SpeechQueue(
         class EndSession(val session: String) : Command
         object Begin : Command
         object Stop : Command
+        object Discard : Command
     }
 
     private val commands = Channel<Command>(Channel.UNLIMITED)
@@ -98,6 +104,12 @@ class SpeechQueue(
     private var ticket = 0
     private var gate: Job? = null
 
+    /** A sequência (cena → porquê → lição) que espera a fala em curso acabar. */
+    private val backlog = ArrayDeque<Command.Say>()
+
+    /** A fala com áudio gravado que toca agora e ainda não entrou na cobertura. */
+    private var playing: Command.Say? = null
+
     /** A próxima fala com voz é a primeira da partida ou lição: espera até [firstWaitMs] pelo pacote. */
     private var firstOfSession = false
 
@@ -128,10 +140,15 @@ class SpeechQueue(
      * [onPresent] mostra o balão e é chamado quando a fala começa: já, se o áudio está pronto ou não vai existir; depois do
      * áudio chegar (até [waitMs]), se está a caminho. Sem voz (mudo, segundo plano) ou sem áudio, o balão aparece na hora. Não bloqueia.
      */
-    fun speak(text: String, ids: List<String> = emptyList(), owner: String? = null, onPresent: () -> Unit = {}) {
+    fun speak(text: String, ids: List<String> = emptyList(), owner: String? = null, follow: Boolean = false, onPresent: () -> Unit = {}) {
         val clean = cleanForSpeech(text)
         if (clean.isEmpty()) {
             onPresent()
+            return
+        }
+        if (follow) {
+            // Continuação: pode ter de esperar a fala em curso; quem apresenta é a fila, na vez dela.
+            commands.trySend(Command.Say(clean, ids, owner, shown = false, onPresent = onPresent, follow = true))
             return
         }
         val voiced = !_muted.value && foregroundNow && engine.available
@@ -144,11 +161,15 @@ class SpeechQueue(
      * Balão só de texto (estado da tela, dica, aviso): corta a fala atual como qualquer balão novo, aparece já e entra na
      * [coverage] como "sem áudio" (miss). Todo balão de tutor passa pela fila, com voz ([speak]) ou por aqui (#650).
      */
-    fun showText(text: String, owner: String? = null, onPresent: () -> Unit = {}) {
+    fun showText(text: String, owner: String? = null, follow: Boolean = false, onPresent: () -> Unit = {}) {
         val clean = cleanForSpeech(text)
-        onPresent()
-        if (clean.isNotEmpty()) commands.trySend(Command.Say(clean, emptyList(), owner, shown = true, onPresent = onPresent, textOnly = true))
-        else commands.trySend(Command.Stop)
+        if (clean.isEmpty()) {
+            onPresent()
+            commands.trySend(Command.Stop)
+            return
+        }
+        if (!follow) onPresent()
+        commands.trySend(Command.Say(clean, emptyList(), owner, shown = !follow, onPresent = onPresent, textOnly = true, follow = follow))
     }
 
     /** Pré-carrega o áudio de [lines] de [owner] (a próxima fala, enquanto a atual toca). */
@@ -213,12 +234,24 @@ class SpeechQueue(
         commands.trySend(Command.Stop)
     }
 
+    /** Corta a fala atual e descarta a sequência pendente sem mostrar o texto dela (a tela que a pedia já fechou). */
+    fun discard() {
+        commands.trySend(Command.Discard)
+    }
+
     private fun handle(command: Command) {
         when (command) {
             is Command.Say -> onSay(command)
-            is Command.Present -> if (command.ticket == ticket) present(command.say, speak = command.ready, withAudio = command.ready)
+            is Command.Present -> if (command.ticket == ticket) {
+                present(command.say, speak = command.ready, withAudio = command.ready)
+                if (!command.ready) playNext() // sem voz: o texto já está na tela, a próxima da sequência segue
+            }
             is Command.Late -> onLate(command)
-            is Command.Done -> if (command.token == currentToken && _speaking.value) _speaking.value = false
+            is Command.Done -> if (command.token == currentToken && _speaking.value) {
+                _speaking.value = false
+                finishPlaying()
+                playNext()
+            }
             is Command.Mute -> {
                 mutedNow = command.muted
                 if (command.muted) silence(flush = true)
@@ -228,11 +261,13 @@ class SpeechQueue(
             is Command.Foreground -> if (!command.foreground) silence(flush = true)
             is Command.Barrier -> barriers += command.reached
             is Command.EndSession -> {
+                finishPlaying()
                 closeLate()
                 coverage.endSession(command.session)
             }
             Command.Begin -> firstOfSession = true
             Command.Stop -> silence(flush = true)
+            Command.Discard -> { dropBacklog(flush = false); silence(flush = false) }
         }
     }
 
@@ -242,10 +277,19 @@ class SpeechQueue(
         barriers.clear()
     }
 
+    /** Tem fala tocando ou esperando o áudio: uma continuação ([Command.Say.follow]) entra atrás dela. */
+    private fun busy() = _speaking.value || gate != null
+
     private fun onSay(say: Command.Say) {
+        if (say.follow && busy()) {
+            backlog += say
+            return
+        }
+        if (!say.follow) dropBacklog(flush = false) // balão novo: o que esperava na sequência nunca toca
         silence(flush = false) // o balão mudou: o áudio velho para agora e nenhum outro dele toca depois
         val mine = ++ticket
         if (say.textOnly || mutedNow || !foregroundNow || !engine.available) {
+            if (!say.shown) say.onPresent()
             // Sem voz (texto, mudo, segundo plano, motor ausente): o balão continua contado, como "sem áudio".
             val why = when {
                 say.textOnly -> "só texto (aloud=false)"
@@ -255,13 +299,15 @@ class SpeechQueue(
             }
             logSay(say, "none", why)
             coverage.record(say.owner, label(say), withAudio = false)
+            playNext() // sem voz não há fala para esperar: a sequência segue
             return
         }
         val first = firstOfSession
         firstOfSession = false
-        if (say.shown) {
+        val state = engine.audioState(say.text, say.ids, say.owner)
+        if (say.shown || (say.follow && state != AudioState.PENDING)) {
             // Sem espera: o motor fala o que tiver (áudio, TTS) ou deixa só o texto.
-            present(say, speak = true, withAudio = engine.audioState(say.text, say.ids, say.owner) == AudioState.READY, alreadyShown = true)
+            present(say, speak = true, withAudio = state == AudioState.READY, alreadyShown = say.shown)
             return
         }
         // O download vive fora do gate: se o balão já está na tela e o áudio chega depois, ainda toca (não se descarta).
@@ -283,8 +329,9 @@ class SpeechQueue(
     private fun onLate(command: Command.Late) {
         if (late !== command.say) return
         late = null
-        coverage.record(command.say.owner, label(command.say), command.ready)
-        if (command.ready && !mutedNow && foregroundNow) startNow(command.say)
+        val plays = command.ready && !mutedNow && foregroundNow
+        if (!plays) coverage.record(command.say.owner, label(command.say), command.ready)
+        if (command.ready && !mutedNow && foregroundNow) startNow(command.say, countWhenDone = true)
         else if (!command.ready) logSay(command.say, "none", "áudio não chegou em ${lateMs}ms; fica só o texto")
     }
 
@@ -306,8 +353,35 @@ class SpeechQueue(
             logSay(say, "none", "áudio sob demanda não chegou em ${waitMs}ms (ou ${firstWaitMs}ms na primeira); espera mais ${lateMs}ms")
             return
         }
-        coverage.record(say.owner, label(say), withAudio)
-        if (speak) startNow(say)
+        val counted = speak && withAudio // com áudio gravado só conta quando ele acaba ou é cortado
+        if (!counted) coverage.record(say.owner, label(say), withAudio)
+        if (speak) startNow(say, countWhenDone = counted)
+    }
+
+    /** A fala com áudio que tocava acabou ou foi cortada: agora ela entra na cobertura como "com áudio". */
+    private fun finishPlaying() {
+        val done = playing ?: return
+        playing = null
+        coverage.record(done.owner, label(done), withAudio = true)
+    }
+
+    /** A fala acabou: toca a próxima da sequência, se houver. */
+    private fun playNext() {
+        if (busy()) return
+        val next = backlog.removeFirstOrNull() ?: return
+        onSay(next)
+    }
+
+    /** Descarta a sequência que esperava. [flush] (mudo, parada): o texto aparece, sem áudio; senão (balão novo) só vai para o log. */
+    private fun dropBacklog(flush: Boolean) {
+        val dropped = backlog.toList()
+        backlog.clear()
+        dropped.forEach {
+            if (flush) {
+                it.onPresent()
+                coverage.record(it.owner, label(it), withAudio = false)
+            } else coverage.skipped(it.owner, label(it))
+        }
     }
 
     /** Uma linha por fala que a fila decide sem chegar ao motor (mudo, texto, motor ausente, áudio que não veio). */
@@ -317,7 +391,8 @@ class SpeechQueue(
 
     private fun label(say: Command.Say) = say.ids.joinToString("+").ifEmpty { say.text.take(LABEL_CHARS) }
 
-    private fun startNow(say: Command.Say) {
+    private fun startNow(say: Command.Say, countWhenDone: Boolean = false) {
+        playing = if (countWhenDone) say else null
         val token = ++currentToken
         _speaking.value = true
         engine.speak(say.text, voice, say.ids, say.owner) { commands.trySend(Command.Done(token)) }
@@ -325,6 +400,7 @@ class SpeechQueue(
 
     /** Corta o que toca e cancela o que esperava áudio. */
     private fun silence(flush: Boolean) {
+        if (flush) dropBacklog(flush = true)
         closeLate()
         // Mudo, segundo plano ou parada: o balão que esperava o áudio aparece como texto em vez de sumir.
         _waiting.value = false
@@ -343,6 +419,7 @@ class SpeechQueue(
         currentToken++ // o aviso de fim da fala cortada fica obsoleto
         if (_speaking.value) {
             _speaking.value = false
+            finishPlaying() // cortada pela pessoa ou por um balão novo: conta como ouvida
             engine.stop()
         }
     }
