@@ -38,6 +38,8 @@ class SpeechQueue(
     private val lateMs: Long = LATE_WAIT_MS,
     /** Espera do balão pela primeira fala da partida ou lição: o pacote ainda pode estar baixando (cache frio). */
     private val firstWaitMs: Long = FIRST_WAIT_MS,
+    /** Log `ChessTier/Voice`; injetável para os testes lerem. */
+    private val log: (String) -> Unit = { logInfo(it, VOICE_TAG) },
 ) {
     private sealed interface Command {
         /** Uma fala nova. [shown] = o balão já foi apresentado por quem chamou (áudio pronto ou sem espera). */
@@ -245,6 +247,13 @@ class SpeechQueue(
         val mine = ++ticket
         if (say.textOnly || mutedNow || !foregroundNow || !engine.available) {
             // Sem voz (texto, mudo, segundo plano, motor ausente): o balão continua contado, como "sem áudio".
+            val why = when {
+                say.textOnly -> "só texto (aloud=false)"
+                mutedNow -> "mudo"
+                !foregroundNow -> "segundo plano"
+                else -> "motor indisponível"
+            }
+            logSay(say, "none", why)
             coverage.record(say.owner, label(say), withAudio = false)
             return
         }
@@ -276,6 +285,7 @@ class SpeechQueue(
         late = null
         coverage.record(command.say.owner, label(command.say), command.ready)
         if (command.ready && !mutedNow && foregroundNow) startNow(command.say)
+        else if (!command.ready) logSay(command.say, "none", "áudio não chegou em ${lateMs}ms; fica só o texto")
     }
 
     /** Fecha o balão sem voz que esperava o áudio atrasado: conta como "sem áudio". */
@@ -293,10 +303,16 @@ class SpeechQueue(
         if (!alreadyShown) say.onPresent()
         if (!alreadyShown && !withAudio && !speak) {
             late = say // o texto já está na tela; o registro sai quando o áudio chegar ou o balão for trocado
+            logSay(say, "none", "áudio sob demanda não chegou em ${waitMs}ms (ou ${firstWaitMs}ms na primeira); espera mais ${lateMs}ms")
             return
         }
         coverage.record(say.owner, label(say), withAudio)
         if (speak) startNow(say)
+    }
+
+    /** Uma linha por fala que a fila decide sem chegar ao motor (mudo, texto, motor ausente, áudio que não veio). */
+    private fun logSay(say: Command.Say, motor: String, why: String) {
+        log("fala owner=${say.owner ?: "-"} ids=${say.ids.joinToString("+").ifEmpty { "-" }} motor=$motor available=${engine.available} motivo=$why")
     }
 
     private fun label(say: Command.Say) = say.ids.joinToString("+").ifEmpty { say.text.take(LABEL_CHARS) }

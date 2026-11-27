@@ -116,6 +116,9 @@ class VoiceCatalogIdTest {
     private val disk = RealDisk()
     private val repo = VoicePackRepository(VoicePackConfig(baseUrl = "https://x/sarah", ttsFreeCoaches = setOf("sarah")), RealNet(), disk, scope)
     private val logs = mutableListOf<String>()
+
+    /** As linhas `play`/`miss`; a linha `fala …` (uma por fala, #665) tem os testes dela abaixo. */
+    private val playLogs get() = logs.filterNot { it.startsWith("fala ") }
     private val player = Recorder()
     private val platform = Platform()
     private val engine = PackSpeechEngine(platform, repo, player, scope) { logs += it }
@@ -144,12 +147,12 @@ class VoiceCatalogIdTest {
         var cue: SpeechCue? = null
         engine.setCueListener { cue = it }
         engine.speak(cleanForSpeech(line.text), VoiceSpec(), line.ids) { done = true }
-        assertEquals(listOf("play BORDAO.acerto.2 ${PULO.take(8)}"), logs)
+        assertEquals(listOf("play BORDAO.acerto.2 ${PULO.take(8)}"), playLogs)
         assertNotNull(cue, "o balão acompanha a fala inteira")
         assertEquals(4, cue!!.alignment!!.words.size)
         assertEquals(1584 + 500, cue!!.alignment!!.words[3].startMs, "a frase começa depois do bordão")
         player.end()
-        assertEquals(listOf("play BORDAO.acerto.2 ${PULO.take(8)}", "play TATICA.garfo.1 ${GARFO.take(8)}"), logs)
+        assertEquals(listOf("play BORDAO.acerto.2 ${PULO.take(8)}", "play TATICA.garfo.1 ${GARFO.take(8)}"), playLogs)
         assertEquals(2, player.played.size)
         player.end()
         assertTrue(done)
@@ -161,7 +164,8 @@ class VoiceCatalogIdTest {
         repo.select("sarah"); repo.prepare("sarah")
         var done = false
         engine.speak("Essa fala não está no pacote e é bem comprida, passa de quarenta letras.", VoiceSpec(), listOf("NAO.existe.9")) { done = true }
-        assertEquals(listOf("miss Essa fala não está no pacote e é bem com"), logs)
+        assertEquals(listOf("miss Essa fala não está no pacote e é bem com"), playLogs)
+        assertTrue(logs.any { it.startsWith("fala ") && "ids=NAO.existe.9" in it && "motor=text" in it && "hasPack=true" in it }, "a fala sem clipe não deixou a linha de diagnóstico: $logs")
         assertTrue(done)
         assertTrue(player.played.isEmpty())
         assertTrue(platform.spoken.isEmpty())
@@ -171,6 +175,6 @@ class VoiceCatalogIdTest {
         repo.select("sarah"); repo.prepare("sarah")
         assertNotNull(repo.lookup("Pulo certeiro."))
         engine.speak("Pulo certeiro.", VoiceSpec()) {}
-        assertEquals(listOf("play BORDAO.acerto.2 ${PULO.take(8)}"), logs)
+        assertEquals(listOf("play BORDAO.acerto.2 ${PULO.take(8)}"), playLogs)
     }
 }

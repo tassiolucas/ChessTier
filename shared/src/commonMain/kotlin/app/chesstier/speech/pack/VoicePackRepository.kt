@@ -51,6 +51,12 @@ class VoicePackRepository(
     private val extraJobs = mutableMapOf<String, Job>()
     private val limit = Semaphore(config.maxParallelDownloads.coerceAtLeast(1))
 
+    // Prioridade dos downloads (#665): 0 = a fala que vai tocar agora, 1 = as do contexto (começo da partida, revisão), 2 = o lote `base`.
+    // Cada nível só segue quando nenhum nível mais urgente tem download esperando; quem cede não segura permissão nem lock.
+    private val waiting = MutableStateFlow(List(PRIORITIES) { 0 })
+
+    private fun blocked(priority: Int, counts: List<Int> = waiting.value) = (0 until priority).any { counts[it] > 0 }
+
     // Um lock por fala: o prefetch e o pedido sob demanda ([ensure]) nunca baixam o mesmo MP3 ao mesmo tempo.
     private val guard = Mutex()
     private val locks = mutableMapOf<String, Mutex>()
@@ -167,7 +173,7 @@ class VoicePackRepository(
         if (!config.enabled) return
         scope.launch {
             awaitPack(owner)
-            for ((ids, text) in lines) runCatching { ensureClips(ids, text, owner) }
+            for ((ids, text) in lines) runCatching { ensureClips(ids, text, owner, PRIO_CONTEXT) }
         }
     }
 
@@ -178,7 +184,7 @@ class VoicePackRepository(
             awaitPack(owner)
             val pack = packFor(owner) ?: return@launch
             val start = pack.entries.filter { it.value.id.substringBefore('.') in START_INTENTS }
-            start.forEach { (hash, entry) -> launch { download(pack, hash, entry) } }
+            start.forEach { (hash, entry) -> launch { download(pack, hash, entry, priority = PRIO_CONTEXT) } }
         }
     }
 
@@ -189,7 +195,7 @@ class VoicePackRepository(
             awaitPack(owner)
             val pack = packFor(owner) ?: return@launch
             pack.entries.filter { it.value.id.substringBefore('.') in families }
-                .forEach { (hash, entry) -> launch { download(pack, hash, entry) } }
+                .forEach { (hash, entry) -> launch { download(pack, hash, entry, priority = PRIO_CONTEXT) } }
         }
     }
 
@@ -218,10 +224,31 @@ class VoicePackRepository(
         )
     }
 
-    private enum class Download { FETCHED, CACHED, FAILED }
+    private enum class Download { FETCHED, CACHED, FAILED, RETRY }
 
     /** Baixa o MP3 (e o alinhamento) de uma fala se faltarem em disco, respeitando o limite de downloads paralelos. */
-    private suspend fun download(pack: VoicePackManifest, hash: String, entry: VoiceEntry): Download {
+    private suspend fun download(pack: VoicePackManifest, hash: String, entry: VoiceEntry, priority: Int = PRIO_BULK): Download {
+        waiting.update { c -> c.mapIndexed { i, n -> if (i == priority) n + 1 else n } }
+        try {
+            return downloadNow(pack, hash, entry, priority)
+        } finally {
+            waiting.update { c -> c.mapIndexed { i, n -> if (i == priority) n - 1 else n } }
+        }
+    }
+
+    /** Cede a vez (devolve a permissão e o lock com [Download.RETRY]) se um download mais urgente espera. */
+    private suspend fun permit(priority: Int, block: suspend () -> Download): Download =
+        limit.withPermit { if (blocked(priority)) Download.RETRY else block() }
+
+    private suspend fun downloadNow(pack: VoicePackManifest, hash: String, entry: VoiceEntry, priority: Int): Download {
+        while (true) {
+            if (priority > PRIO_SPOKEN) waiting.first { !blocked(priority, it) }
+            val result = downloadLocked(pack, hash, entry, priority)
+            if (result != Download.RETRY) return result
+        }
+    }
+
+    private suspend fun downloadLocked(pack: VoicePackManifest, hash: String, entry: VoiceEntry, priority: Int): Download {
         val lock = guard.withLock { locks.getOrPut(hash) { Mutex() } }
         return lock.withLock {
             val mp3 = lineName(pack.coachId, pack.voiceVersion, hash)
@@ -231,17 +258,17 @@ class VoicePackRepository(
             if (!needMp3 && !needAlign) return@withLock Download.CACHED
             // Uma permissão só para o MP3 e o alinhamento da fala: com o lote inteiro na fila, pedir a segunda de novo deixava o
             // lock do hash preso (e quem espera a fala, parada) até o alinhamento chegar no fim da fila (#664).
-            limit.withPermit {
+            permit(priority) {
                 if (needMp3) {
                     val bytes = source.fetchBytes(urlOf(pack.coachId, "$hash.mp3"))
-                    if (bytes == null || bytes.isEmpty()) return@withPermit Download.FAILED
+                    if (bytes == null || bytes.isEmpty()) return@permit Download.FAILED
                     if (entry.bytes > 0 && bytes.size.toLong() != entry.bytes) {
                         logError("MP3 ${hash.take(8)} de ${pack.coachId} com tamanho ${bytes.size}, esperado ${entry.bytes}; descartado", tag = VOICE_TAG)
-                        return@withPermit Download.FAILED
+                        return@permit Download.FAILED
                     }
                     if (store.write(mp3, bytes) == null) {
                         logError("não consegui gravar o MP3 ${hash.take(8)} de ${pack.coachId} no disco", tag = VOICE_TAG)
-                        return@withPermit Download.FAILED
+                        return@permit Download.FAILED
                     }
                 }
                 if (needAlign && align != null) {
@@ -261,10 +288,10 @@ class VoicePackRepository(
     suspend fun ensure(text: String, owner: String? = null): AudioRef? = ensureClips(emptyList(), text, owner)?.singleOrNull()?.audio
 
     /** Como [ensure], para a fala de [ids] (ou, sem id no manifest, do texto): devolve todas as entradas em disco, ou null. */
-    suspend fun ensureClips(ids: List<String>, text: String, owner: String? = null): List<ResolvedClip>? {
+    suspend fun ensureClips(ids: List<String>, text: String, owner: String? = null, priority: Int = PRIO_SPOKEN): List<ResolvedClip>? {
         val pack = packFor(owner) ?: return null
         val hashes = hashesFor(pack, ids, text) ?: return null
-        for (hash in hashes) if (download(pack, hash, pack.entries.getValue(hash)) == Download.FAILED) return null
+        for (hash in hashes) if (download(pack, hash, pack.entries.getValue(hash), priority) == Download.FAILED) return null
         return resolve(pack, hashes)
     }
 
@@ -328,6 +355,11 @@ class VoicePackRepository(
     private fun lineName(coachId: String, version: Int, hash: String) = "$coachId/$version/$hash.mp3"
 
     private companion object {
+        const val PRIO_SPOKEN = 0
+        const val PRIO_CONTEXT = 1
+        const val PRIO_BULK = 2
+        const val PRIORITIES = 3
+
         /** Intenções do catálogo da Sarah que abrem uma partida ou lição: boas-vindas, mapa, abertura, fase, lição, memória do aluno, nome e passos (prefixo do id). */
         /** As primeiras falas que a pessoa ouve, na ordem em que baixam. */
         val OPENING_FAMILIES = listOf("SAUDA", "MAPA", "MEMORIA", "NOME")
