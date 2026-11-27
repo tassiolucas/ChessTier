@@ -97,7 +97,9 @@ internal object PrintGate {
                 step(4, 30)
                 if (!atEnd(index)) {
                     val b = areas()[index].boundsInRoot
-                    onRoot().performTouchInput { swipe(Offset(b.center.x, b.top + b.height * 0.85f), Offset(b.center.x, b.top + b.height * 0.15f)) }
+                    // Start on the right margin, never at the middle: over the history "‹" (landscape) the touch leaves it highlighted in the print.
+                    val x = b.right - 6f
+                    onRoot().performTouchInput { swipe(Offset(x, b.top + b.height * 0.85f), Offset(x, b.top + b.height * 0.15f)) }
                     step(4, 30)
                 }
             }
