@@ -72,7 +72,7 @@ data class HomeUiState(
             val progress = journey.floor(floor)
             val meter = app.chesstier.journey.EloRules.meter(profile.estimatedRating, journey)
             return HomeUiState(
-                playerName = profile.name.trim(),
+                playerName = app.chesstier.data.effectiveName(profile.name),
                 elo = meter.elo,
                 chapter = ChapterState(opponent, progress.lessonsDone(), progress is FloorProgress.ChallengeOpen),
                 badges = badgeSlots(journey),

@@ -1,0 +1,98 @@
+# Jogo livre e partida livre
+
+Área do livro de aceite do ChessTier. Formato e status: [README](README.md). Estado por item: [status.json](status.json).
+
+### AC-JOG-01: partida livre contra o motor, escolhendo Elo, motor e tabuleiro
+- **Pedido:** "uma tela de jogo clássica, onde a pessoa selecionasse ali o elo, … qual motor de IA vai usar …, escolheu o tipo de tabuleiro" (2026-11-15)
+- **Critério:** a tela de configuração tem o Elo, o motor e o tabuleiro, e a partida começa com essas escolhas.
+- **Prova:** print da configuração e log do motor e do Elo usados.
+- **Roteiro:** desktop-print e maestro
+- **Issue/PR:** #269 (PR #429)
+- **Status conhecido:** entregue (PR).
+
+### AC-JOG-02: a aba se chama "Jogo Livre"
+- **Pedido:** "Aqui poderia ser Jogo Livre" (2026-11-15)
+- **Critério:** o rótulo da aba é "Jogo livre".
+- **Prova:** print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #286
+- **Status conhecido:** fechada s/ PR (provavelmente entrou por integração).
+
+### AC-JOG-03: ritmos Bullet, Blitz, Rápido e Clássico, e Elo editável
+- **Pedido:**
+  - "Coloque aqui as opções de xadrez do mundo conhecido … Blitz Bullet e Xadrez pensado" (2026-11-15)
+  - "Esse cara aqui pode ser um texto editável do Elo Rating" (2026-11-15)
+- **Critério:** os 4 ritmos aparecem e o relógio segue o ritmo escolhido. O Elo é editável.
+- **Prova:** print em retrato, em paisagem e com fonte 1,3.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #308, #670 (PR #673, #676)
+- **Status conhecido:** parcial. O walk de 27/11 viu Bullet e Blitz e o "Elo 1100" cortados em paisagem com fonte 1,3.
+
+### AC-JOG-04: Elo do adversário em slider
+- **Pedido:** "Vamos mudar isso para um slider" (2026-11-21)
+- **Critério:** "Menos 100 / Mais 100" deu lugar a um slider.
+- **Prova:** print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #544 (PR #551)
+- **Status conhecido:** entregue (1106).
+
+### AC-JOG-05: "No meu nível" usa o meu Elo atual
+- **Pedido:** "No meu nível não está pegando o perfil do Elo Rating meu atual." (2026-11-21)
+- **Critério:** com um perfil semeado com Elo 640, "No meu nível" põe o adversário em 640.
+- **Prova:** unit e print.
+- **Roteiro:** unit
+- **Issue/PR:** #545 (PR #551)
+- **Status conhecido:** entregue (1106).
+
+### AC-JOG-06: a aba Jogo livre é a própria partida, no design system, retomando a partida em andamento
+- **Pedido:** "Quando a pessoa clica em jogo livre … retomar a partida que ela tava jogando" (2026-11-16, Code Review)
+- **Critério:**
+  - Com uma partida em andamento, abrir a aba mostra a partida no lance em que parou.
+  - Não há blocos laranja.
+- **Prova:** print e vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #356 (PR #373)
+- **Status conhecido:** entregue (PR).
+
+### AC-JOG-07: sem a tela "Retomar a partida"; voltar só pausa e a barra de navegação fica embaixo
+- **Pedido:** "Não precisa ter essa tela. Se ao voltar voce sai da tela deveria ser so um pause … E deveria só ter a barra de navegação em baixo" (2026-11-19)
+- **Critério:**
+  - Não existe a tela intermediária.
+  - O botão Voltar pausa o relógio.
+  - A barra inferior aparece na partida livre.
+- **Prova:** print e vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #494 (PR #500, #618)
+- **Status conhecido:** entregue (PR).
+
+### AC-JOG-08: ao fechar e reabrir o app, a partida livre mantém o tempo
+- **Pedido:** "quando eu volto a partida finaliza por causa do tempo zerado … mesmo quando o tempo é infinito" (2026-11-26)
+- **Critério:** jogar 3 lances, apertar HOME e fazer force-stop. Ao reabrir, a partida continua com o relógio no valor salvo, inclusive no modo que conta para a frente.
+- **Prova:** vídeo e log.
+- **Roteiro:** maestro
+- **Issue/PR:** #653 (PR #656)
+- **Status conhecido:** entregue. O walk de 27/11 confirmou ("relógio sobrevive a HOME + force-stop").
+
+### AC-JOG-09: escolher brancas ou pretas antes de jogar (inferido)
+- **Pedido:** "primeiro poderia ter uma seleção de brancas ou pretas" (2026-11-16, Code Review, sobre "Jogar a partir daqui")
+- **Critério:** a configuração da partida tem um seletor de cor.
+- **Prova:** print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** não identificada
+- **Status conhecido:** desconhecido.
+
+### AC-JOG-10: o Jogo livre mexe no Elo? (decisão pendente)
+- **Pedido:** a decisão está com o Tássio ("Jogo livre: deve mexer no Elo?", em `aguardando-po.json`). O pedido original do Code Review (2026-11-16) foi: "No jogo, se ela enfrentar um bot e perder, ela vai perder a Hello8".
+- **Critério:** o texto do fim de partida e o Elo creditado são coerentes com a decisão dele.
+- **Prova:** unit e print.
+- **Roteiro:** unit
+- **Issue/PR:** #626 (fechada s/ PR)
+- **Status conhecido:** desconhecido. Aguarda a decisão.
+
+### AC-JOG-11: a partida livre não mostra o cabeçalho "ANDAR 1" nem repete o aviso de primeira partida
+- **Pedido:** inferido da queixa de 27/11 sobre pontas soltas na Partida Livre
+- **Critério:** a partida livre não tem rótulo de andar, e o aviso de primeira partida só sai uma vez.
+- **Prova:** print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #677 (aberta)
+- **Status conhecido:** não feito.

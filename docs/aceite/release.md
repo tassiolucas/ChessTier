@@ -1,0 +1,95 @@
+# Infra de release e QA
+
+Área do livro de aceite do ChessTier. Formato e status: [README](README.md). Estado por item: [status.json](status.json).
+
+### AC-REL-01: um APK único de integração por rodada
+- **Pedido:** "Tudo o que foi entregue é melhor fazer um app unico … junta tudo numa branch paralela e gere um novo apk" (2026-11-14)
+- **Critério:** cada rodada entrega um único build com todas as entregas dela.
+- **Prova:** log (relatório da versão listando os PRs).
+- **Roteiro:** unit (script)
+- **Issue/PR:** PR #225 e #258 (integração)
+- **Status conhecido:** entregue. Foi substituído pela Play interna.
+
+### AC-REL-02: APK de teste em pasta por data e hora, com roteiro
+- **Pedido:** "Eh vai criando por data e hora pra eu saber" (2026-11-14)
+- **Critério:** a pasta se chama `Testes APKs/ChessTier <data> <HHhMM>/` e tem um `ROTEIRO-DE-TESTE.md`.
+- **Prova:** listagem da pasta.
+- **Roteiro:** unit
+- **Issue/PR:** — (processo)
+- **Status conhecido:** entregue.
+
+### AC-REL-03: envio automático para o teste interno da Google Play, com o pacote `chesstier.app` e targetSdk 36
+- **Pedido:**
+  - "vamos configurar o envio automático para a area de testes da google play" (2026-11-18)
+  - "precisa ter o nome de pacote chesstier.app" (2026-11-18)
+  - o erro do nível de API 35 (2026-11-18)
+- **Critério:** depois do gate verde, o workflow `play-internal.yml` sobe o AAB com versionCode crescente no track interno. A Play aceita o envio, sem erro de targetSdk.
+- **Prova:** log do workflow e da versão no console.
+- **Roteiro:** unit (workflow)
+- **Issue/PR:** #470 (PR #471–#474)
+- **Status conhecido:** entregue. As versões 1101 a 1115 foram publicadas.
+
+### AC-REL-04: a versão só sobe depois do walk aprovado no mesmo SHA
+- **Pedido:** "Se tudo der certo ele gera uma versao geral e vai perpassanso para o regressivo em uma quinta máquina" (2026-11-23)
+- **Critério:** a Play só recebe um SHA cujo walk da qabox-reg foi aprovado.
+- **Prova:** log (o relatório da versão cita o walk e o SHA).
+- **Roteiro:** unit
+- **Issue/PR:** #593 (PR #594); regra do Gestor
+- **Status conhecido:** entregue. Houve uma falha na 1112, que saiu antes do walk.
+
+### AC-REL-05: QA por emulador fora dos devboxes, testando só o escopo do PR
+- **Pedido:** "a gente abre outras 4 VMs com emuladores para testar … nelas os QAs só testam o escopo desenvolvidos" (2026-11-23)
+- **Critério:** todo PR com UI tem um comentário de QA de uma qabox, com o vídeo e os prints em `/qa/pr-N/`.
+- **Prova:** log (comentário no PR).
+- **Roteiro:** —
+- **Issue/PR:** processo (qabox-1..4)
+- **Status conhecido:** entregue.
+
+### AC-REL-06: QA visual com prints e vídeo, entregues e limpos no fim
+- **Pedido:** "estamos testando com prints das telas … Importante ir limpando o resultado desses testes … Se quiser pode gravar vídeo também" (2026-11-19)
+- **Critério:** cada cenário gera prints e um vídeo no servidor, e a pasta é limpa ao fechar a tarefa.
+- **Prova:** listagem da pasta.
+- **Roteiro:** —
+- **Issue/PR:** #507 (PR #513)
+- **Status conhecido:** entregue.
+
+### AC-REL-07: o QA percorre em Dev Mode todas as telas já liberadas
+- **Pedido:** "Por que a gente não tem um esquema de testes que próprio QA passa pelos fluxos em Dev Mode e vai testanto todas as telas já liberada?" (2026-11-19)
+- **Critério:** o mapa de telas (`docs/qa/mapa-de-telas`) é percorrido inteiro no walk, sem crash nem ANR.
+- **Prova:** log do walk.
+- **Roteiro:** maestro
+- **Issue/PR:** #593 (PR #594)
+- **Status conhecido:** entregue.
+
+### AC-REL-08: relatório da fábrica ao Dono a cada versão da Play interna
+- **Pedido:**
+  - "A gente tá fazendo relatório da Fábrica de Software em si pro Dono?"
+  - "Pra cada versão rodada no teste interno" (2026-11-19)
+- **Critério:** cada versão tem uma página com o que foi entregue, o que aguarda o Dono e as aprovações.
+- **Prova:** link da página por versionCode.
+- **Roteiro:** —
+- **Issue/PR:** processo
+- **Status conhecido:** entregue.
+
+### AC-REL-09: livro de aceite, roteiros reproduzíveis e gate de regressão por item
+- **Pedido:** "Vamos criar um processo de testes que seja por emulador ou pela web … para voce revisar o que foi feito gerar imagens … e você mesmo fazer a regressão disso para nao entregar nada mais de ponta solta." (2026-11-27)
+- **Critério:**
+  - Cada item deste livro tem um roteiro.
+  - O gate da qabox-reg roda o livro inteiro, e um item que estava verde e ficou vermelho bloqueia a versão.
+- **Prova:** relatório "pedido × entregue × evidência".
+- **Roteiro:** —
+- **Issue/PR:** `fabrica/AGENTS.md` §4.1
+- **Status conhecido:** em andamento (este rascunho é o passo 1).
+
+### AC-REL-10: app leve, com os assets pesados no R2 e o motor sob demanda
+- **Pedido:**
+  - "Sobre onde essas partes pesadas, audios videos a gente pode subir pro meu Cloud Flare" (2026-11-15)
+  - "verifica os assets também. Às vezes vale a pena a gente cadastrar e subir os assets para o Cloudflare." (2026-11-19)
+- **Critério:**
+  - O AAB não leva vídeo, nem as redes Maia e NNUE, nem as vozes.
+  - O R8 está ligado.
+  - O tamanho é informado no relatório da versão.
+- **Prova:** log (tamanho do AAB).
+- **Roteiro:** unit
+- **Issue/PR:** #509 (aberta; PR #514, #542), #311 (aberta); PR #540 (motor sob demanda, 112 → 82 MB) aguarda o OK dele
+- **Status conhecido:** parcial.

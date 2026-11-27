@@ -2,7 +2,7 @@ package app.chesstier.coach.director
 
 import app.chesstier.coach.CoachPersona
 import app.chesstier.coach.writer.Pecas
-import app.chesstier.data.LEGACY_DEFAULT_NAME
+import app.chesstier.data.effectiveName
 import app.chesstier.insight.Concept
 import app.chesstier.insight.PieceType
 
@@ -15,7 +15,7 @@ data class WriterContext(
     val recent: List<String> = emptyList(),
 ) {
     /** O nome para o vocativo, ou null quando não há nome cadastrado: nesse caso nenhuma fala chama ninguém pelo nome. */
-    val addressName: String? = playerName.trim().takeUnless { it.isEmpty() || it.equals(LEGACY_DEFAULT_NAME, ignoreCase = true) }
+    val addressName: String? = effectiveName(playerName).takeUnless { it.isEmpty() }
 }
 
 /** Transforma a intenção em texto. Implementações: templates offline (#6), LLM (#16). */

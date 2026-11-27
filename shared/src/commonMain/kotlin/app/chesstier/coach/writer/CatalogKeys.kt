@@ -66,7 +66,7 @@ internal object CatalogKeys {
             Intent.REVIEW_BEST -> listOf("REVISAO.melhor")
             Intent.REVIEW_TURNING -> listOf(if (d == "opponent") "REVISAO.virada_adversario" else "REVISAO.virada_jogador")
             Intent.REVIEW_FOCUS -> listOf("REVISAO.foco")
-            Intent.NAME_OPENING -> emptyList() // pelo nome da família, em [openingName]
+            Intent.NAME_OPENING -> listOf("ABERTURA.livro") // o nome da família com clipe NOME vem de [openingName]; sem ele, a fala fixa "abertura conhecida" e o nome vai no detalhe
         }
     }
 
@@ -122,6 +122,7 @@ internal object CatalogKeys {
         Intent.IMPROVEMENT -> listOfNotNull(spec.detail?.let { "$it partidas seguidas" }, spec.focus?.concept?.displayName).joinToString(": ").ifEmpty { null }
         Intent.INTRODUCE_KNOWLEDGE, Intent.KNOWLEDGE_MASTERED -> spec.detail ?: spec.focus?.concept?.displayName
         Intent.TIER_UP -> spec.detail
+        Intent.NAME_OPENING -> spec.focus?.detail
         else -> null
     }
 
@@ -183,7 +184,7 @@ internal object CatalogKeys {
             addAll(missedKey.values.map { "PERDIDA.$it" } + "PERDIDA.geral")
             addAll(listOf("mate", "captura", "garfo", "posicional", "leve", "solta", "geral").map { "ERRO.$it" })
             addAll(planKey.values.map { "PLANO.$it" } + listOf("PLANO.coroa", "PLANO.avanca"))
-            addAll(listOf("ROQUE.eu", "ROQUE.ele", "TROCA.damas", "TROCA.frente", "TROCA.atras", "TROCA.igual", "ABERTURA.saiu"))
+            addAll(listOf("ABERTURA.livro", "ROQUE.eu", "ROQUE.ele", "TROCA.damas", "TROCA.frente", "TROCA.atras", "TROCA.igual", "ABERTURA.saiu"))
             addAll(listOf("FASE.meio", "FASE.final", "ESTADO.melhor", "ESTADO.pior", "ESTADO.virada_boa", "ESTADO.virada_ruim"))
             addAll(listOf("ESTADO.gangorra", "ESTADO.converter", "DICA_FASE.abertura", "DICA_FASE.meio", "DICA_FASE.final"))
             addAll(ReviewExplainer.catalogIds())

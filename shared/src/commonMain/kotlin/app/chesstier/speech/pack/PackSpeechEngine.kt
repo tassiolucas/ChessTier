@@ -32,6 +32,12 @@ class PackSpeechEngine(
     @Volatile
     private var cueListener: (SpeechCue?) -> Unit = {}
 
+    // Contagem de gate da sessão (partida ou lição): quantas falas saíram por cada motor e quantas foram para o TTS de um coach que tinha pacote.
+    private var byPack = 0
+    private var byTts = 0
+    private var byText = 0
+    private var ttsWithPack = 0
+
     // Pacote ainda carregando conta como voz disponível, qualquer que seja o coach escolhido: a Sarah fala nas lições com o
     // pacote dela mesmo quando o coach é outro, e a fala que chega antes do manifest espera por ele em vez de ir muda (#650).
     override val available: Boolean
@@ -65,17 +71,47 @@ class PackSpeechEngine(
         player.setVolume(voice.volume)
         val clips = repository.lookupClips(ids, text, owner)
         when {
-            clips != null -> play(mine, clips, text, ids, owner, voice, onDone)
+            clips != null -> {
+                logChoice(owner, ids, MOTOR_PACK, "ok")
+                play(mine, clips, text, ids, owner, voice, onDone)
+            }
             scope != null && repository.hasPendingClips(ids, text, owner) -> scope.launch {
                 val fetched = withTimeoutOrNull(ON_DEMAND_WAIT_MS) { repository.ensureClips(ids, text, owner) }
                 when {
                     mine != generation -> onDone() // cortada enquanto baixava; o SpeechQueue ignora o aviso
-                    fetched != null -> play(mine, fetched, text, ids, owner, voice, onDone)
-                    else -> fallback(text, voice, owner, onDone)
+                    fetched != null -> {
+                        logChoice(owner, ids, MOTOR_PACK, "baixou sob demanda")
+                        play(mine, fetched, text, ids, owner, voice, onDone)
+                    }
+                    else -> {
+                        logChoice(owner, ids, fallbackEngine(owner), "sob demanda não chegou em ${ON_DEMAND_WAIT_MS}ms")
+                        fallback(text, voice, owner, onDone)
+                    }
                 }
             }
-            else -> fallback(text, voice, owner, onDone)
+            else -> {
+                logChoice(owner, ids, fallbackEngine(owner), if (repository.hasPack || repository.loadingPack) "sem clipe no pacote do owner" else "sem pacote")
+                fallback(text, voice, owner, onDone)
+            }
         }
+    }
+
+    override fun noteTextOnly(text: String, ids: List<String>, owner: String?, why: String): Boolean {
+        logChoice(owner, ids, MOTOR_TEXT, why)
+        return true
+    }
+
+    private fun fallbackEngine(owner: String?) = if (repository.isTtsFree(owner)) MOTOR_TEXT else MOTOR_TTS
+
+    /** Uma linha por fala: quem fala, os ids, o motor escolhido e o estado que decidiu (permanente, `ChessTier/Voice`). */
+    private fun logChoice(owner: String?, ids: List<String>, engine: String, why: String) {
+        val withPack = repository.hasPackFor(owner)
+        when (engine) {
+            MOTOR_PACK -> byPack++
+            MOTOR_TTS -> { byTts++; if (withPack) ttsWithPack++ }
+            else -> byText++
+        }
+        log("fala owner=${owner ?: "-"} ids=${ids.joinToString("+").ifEmpty { "-" }} motor=$engine pacote=$withPack available=$available hasPack=${repository.hasPack} loadingPack=${repository.loadingPack} motivo=$why")
     }
 
     /** Toca as [clips] da fala em sequência (bordão e frase); o balão acompanha o alinhamento das duas juntas. */
@@ -127,6 +163,16 @@ class PackSpeechEngine(
         }
     }
 
+    /**
+     * Fecha a sessão [session]: uma linha com as falas por motor e, a que importa no gate, `tts_com_pacote` (falas que foram para o TTS
+     * embora o coach tivesse pacote; tem de ser 0 para a Sarah). Zera a contagem; sem falas na sessão, não loga.
+     */
+    override fun endSession(session: String) {
+        if (byPack + byTts + byText == 0) return
+        log("motores da sessão ($session): pack=$byPack tts=$byTts texto=$byText tts_com_pacote=$ttsWithPack")
+        byPack = 0; byTts = 0; byText = 0; ttsWithPack = 0
+    }
+
     override fun stop() {
         generation++
         player.stop()
@@ -136,6 +182,11 @@ class PackSpeechEngine(
 
     companion object {
         const val ON_DEMAND_WAIT_MS = 1_500L
+
+        /** Valores de `motor=` no log de cada fala (`ChessTier/Voice`): MP3 do pacote, TTS da plataforma ou só o texto do balão. */
+        const val MOTOR_PACK = "pack"
+        const val MOTOR_TTS = "tts"
+        const val MOTOR_TEXT = "texto"
         private const val HASH_IN_LOG = 8
         private const val MISS_IN_LOG = 40
     }

@@ -1,0 +1,116 @@
+package app.chesstier.qa
+
+import app.chesstier.data.InMemoryKeyValueStore
+import app.chesstier.data.LocalProgressRepository
+import app.chesstier.engine.EngineKind
+import app.chesstier.game.AnimationSpeed
+import app.chesstier.game.AnimationSpeedPreference
+import app.chesstier.game.FreeMatchColor
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class DebugSeedTest {
+    @Test
+    fun `parses every key`() {
+        val seed = DebugSeed.parse(mapOf(
+            "name" to "Ana", "coach" to "sarah", "elo" to "900", "games" to "7",
+            "firstSteps" to "1", "completed" to "10", "anim" to "fast", "lastGame" to "true",
+        ))
+        assertEquals(DebugSeed("Ana", "sarah", 900, 7, true, 10, AnimationSpeed.FAST, true), seed)
+    }
+
+    @Test
+    fun `no parameter is an empty seed`() {
+        assertTrue(DebugSeed.parse(emptyMap())!!.isEmpty)
+    }
+
+    @Test
+    fun `an invalid value rejects the whole seed`() {
+        listOf(
+            mapOf("elo" to "abc"), mapOf("elo" to "9999"), mapOf("completed" to "16"), mapOf("completed" to "-1"),
+            mapOf("firstSteps" to "maybe"), mapOf("anim" to "warp"), mapOf("coach" to "Sarah Lia"),
+        ).forEach { assertNull(DebugSeed.parse(it), it.toString()) }
+    }
+
+    @Test
+    fun `apply writes what the app reads`() = runTest {
+        val store = InMemoryKeyValueStore()
+        DebugSeed("Ana", "sarah", 900, 7, completed = 10, animation = AnimationSpeed.SLOW, lastGame = true).apply(store)
+        val repo = LocalProgressRepository(store)
+        val profile = repo.getProfile()
+        assertEquals(listOf("Ana", "sarah", 900, 7), listOf(profile.name, profile.coachId, profile.estimatedRating, profile.gamesPlayed))
+        val progress = repo.getLessonProgress("sarah")
+        assertEquals(10, progress.completed)
+        assertTrue(progress.firstStepsDone)
+        assertEquals(AnimationSpeed.SLOW, AnimationSpeedPreference(store).selected)
+        assertEquals("debug-seed-game", repo.recentGames(1).single().id)
+        assertEquals(7, profile.gamesPlayed) // the sample game does not count for the rating
+    }
+
+    @Test
+    fun `first steps alone unlocks lesson 1 and leaves the rest`() = runTest {
+        val store = InMemoryKeyValueStore()
+        DebugSeed(firstSteps = true).apply(store)
+        val repo = LocalProgressRepository(store)
+        assertTrue(repo.getLessonProgress("sarah").firstSteps)
+        assertEquals(0, repo.getLessonProgress("sarah").completed)
+        assertFalse(repo.recentGames(1).isNotEmpty())
+    }
+
+    @Test
+    fun `free match defaults and validation`() {
+        val setup = debugFreeMatch(emptyMap())!!
+        assertEquals(listOf(EngineKind.HUMAN_MAIA, 1200, FreeMatchColor.WHITE, null), listOf(setup.engine, setup.elo, setup.color, setup.startFen))
+        val fen = "7k/8/5K2/8/8/8/8/6Q1 w - - 0 1"
+        assertEquals(fen, debugFreeMatch(mapOf("fen" to fen))!!.startFen)
+        assertNull(debugFreeMatch(mapOf("fen" to "not a fen")))
+        assertNull(debugFreeMatch(mapOf("color" to "green")))
+        assertNull(debugFreeMatch(mapOf("elo" to "-5")))
+    }
+
+    /** QA #678: `elo=1500` showed 400 (clamped to Sarah's band) and `coach=lia` showed Sarah (the floor character). */
+    @Test
+    fun `an elo seed shows that elo on the home meter, on the floor whose band holds it`() = runTest {
+        val store = InMemoryKeyValueStore()
+        DebugSeed.parse(mapOf("elo" to "1500", "coach" to "lia", "games" to "4"))!!.apply(store)
+        val f = app.chesstier.TrainingFacade(
+            board = app.chesstier.board.MockChessnutBoard(), progress = LocalProgressRepository(store), random = kotlin.random.Random(1),
+        ).also { it.initialize() }
+        val journey = f.journey.value
+        assertEquals(1500, app.chesstier.journey.EloRules.meter(f.profile.value.estimatedRating, journey).elo)
+        assertEquals("vitor", app.chesstier.journey.Roster.forFloor(journey.currentFloor)!!.id)
+        // The chosen coach and the games survive the facade start; the character on screen is the floor's, the coach is the profile's.
+        assertEquals("lia", f.profile.value.coachId)
+        assertEquals(4, f.profile.value.gamesPlayed)
+    }
+
+    @Test
+    fun `elo without a floor picks the band and the edges land on the next floor`() {
+        assertEquals(1, DebugSeed.floorForElo(0))
+        assertEquals(1, DebugSeed.floorForElo(399))
+        assertEquals(2, DebugSeed.floorForElo(400))
+        assertEquals(6, DebugSeed.floorForElo(1500))
+        assertEquals(12, DebugSeed.floorForElo(3000))
+    }
+
+    @Test
+    fun `floor seeds the journey and rejects an elo outside its band`() = runTest {
+        val store = InMemoryKeyValueStore()
+        DebugSeed.parse(mapOf("floor" to "3"))!!.apply(store)
+        assertEquals(3, LocalProgressRepository(store).getJourney().currentFloor)
+        assertNull(DebugSeed.parse(mapOf("floor" to "3", "elo" to "400")))
+        assertNull(DebugSeed.parse(mapOf("floor" to "13")))
+        assertEquals(3, DebugSeed.parse(mapOf("floor" to "3", "elo" to "900"))!!.floor)
+    }
+
+    @Test
+    fun `games above zero is what hides the first-match dialog`() = runTest {
+        val store = InMemoryKeyValueStore()
+        DebugSeed.parse(mapOf("games" to "4"))!!.apply(store)
+        assertTrue(LocalProgressRepository(store).getProfile().gamesPlayed > 0)
+    }
+}

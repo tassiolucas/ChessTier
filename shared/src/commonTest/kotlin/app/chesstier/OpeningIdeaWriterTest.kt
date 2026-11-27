@@ -146,8 +146,8 @@ class OpeningIdeaWriterTest {
 
     @Test
     fun withoutAnIdeaLineInTheCatalogOrWithAFlourishTheLineStaysAsTheCatalogWroteIt() = runTest {
-        // Sem a fala da família no catálogo, volta ao comportamento antigo (texto com a ideia, sem ids): null em writeLine.
-        assertEquals(null, OpeningIdeaWriter(CatalogDouble(ideaIds = emptySet())) { ideas }.writeLine(opening("Abertura Italiana"), ctx))
+        // Sem a fala da família no catálogo a fala sai só com o clipe do nome: nunca sem id (a Sarah ficava muda, #665).
+        assertEquals(listOf("NOME.01"), OpeningIdeaWriter(CatalogDouble(ideaIds = emptySet())) { ideas }.writeLine(opening("Abertura Italiana"), ctx)!!.ids)
         // Uma fala só leva até dois clipes: com bordão não cabe a ideia, e a família não é gasta.
         val w = OpeningIdeaWriter(CatalogDouble(clips = 2)) { ideas }
         assertEquals(listOf("BORDAO.acerto.1", "NOME.01"), w.writeLine(opening("Abertura Italiana"), ctx)!!.ids)

@@ -233,7 +233,7 @@ class SpeechQueueSyncTest {
         advanceTimeBy(2_000); runCurrent() // o clipe atrasado chega e começa a tocar
         assertEquals(listOf("play@2000:A"), engine.events)
         advanceTimeBy(130); runCurrent()
-        q.speak("B", owner = "sarah") { shownB += testScheduler.currentTime } // a fala de evento chega 130 ms depois
+        q.speak("B", owner = "sarah", follow = true) { shownB += testScheduler.currentTime } // a fala de evento chega 130 ms depois
         runCurrent()
         assertEquals(listOf("play@2000:A"), engine.events, "A is not cut: ${engine.events}")
         assertTrue(shownB.isEmpty(), "B's balloon waits for A's voice")
@@ -251,8 +251,10 @@ class SpeechQueueSyncTest {
         for (t in listOf("a", "b", "c")) { q.speak(t, owner = "sarah"); runCurrent() }
         q.endSession("partida"); runCurrent()
         val summary = log.single { it.startsWith("cobertura da sessão (partida)") }
-        assertTrue(summary.contains("sarah 2/3 balões com áudio (66%)"), summary)
+        // a e b foram cortadas pelo balão seguinte (#674): contam no total como "cortadas", não como "com áudio".
+        assertTrue(summary.contains("sarah 0/3 balões com áudio (0%)"), summary)
         assertTrue(summary.contains("sem áudio: c"), summary)
+        assertTrue(summary.contains("2 cortadas: a | b"), summary)
         q.speak("a", owner = "sarah"); runCurrent()
         q.endSession("lição"); runCurrent()
         assertTrue(log.last().contains("sarah 1/1"), "the count restarts with the session: ${log.last()}")
