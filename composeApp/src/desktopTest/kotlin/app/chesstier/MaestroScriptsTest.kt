@@ -20,9 +20,13 @@ class MaestroScriptsTest {
     private fun steps(f: File) = f.readLines().filter { !it.trimStart().startsWith("#") }
 
     @Test
-    fun `the five scripts of the acceptance book exist`() {
+    fun `the scripts of the acceptance book exist`() {
         assertEquals(
-            listOf("jogo-livre-revisao", "licao-11-partida", "paisagem-fonte13", "primeiros-passos", "puzzle-1"),
+            listOf(
+                "ac-jog-01", "ac-jog-07", "ac-rev-02", "ac-voz-01", "ac-voz-03", "ac-voz-04", "ac-voz-05", "ac-voz-05-sem-corte",
+                "ac-voz-06", "ac-voz-07", "ac-voz-08", "ac-voz-11", "ac-voz-12",
+                "jogo-livre-revisao", "licao-11-partida", "paisagem-fonte13", "primeiros-passos", "puzzle-1",
+            ),
             scripts.map { it.nameWithoutExtension },
         )
     }
@@ -149,6 +153,20 @@ class MaestroScriptsTest {
                 assertTrue("direction: UP" in block && "ANDAR 1 · ELO 0–400" in block, "${f.name}: o scrollUntilVisible tem de ser direction: UP até o cabeçalho")
                 assertTrue(next.take(header).none { it.startsWith("- extendedWaitUntil") || it.startsWith("- assertVisible") } || up < header, "${f.name}: cabeçalho esperado antes de rolar")
             }
+        }
+    }
+
+    // AC-VOZ-01..12, AC-REV-02, AC-JOG-01/07: cada roteiro `ac-*` cita o id no cabeçalho, nomeia os prints com o id e, se for de voz,
+    // declara a checagem do log (`# voz:`) que o run-maestro.sh executa.
+    @Test
+    fun `ac scripts cite their id, name prints after the id and voice scripts declare the log check`() {
+        scripts.filter { it.name.startsWith("ac-") }.forEach { f ->
+            val id = f.nameWithoutExtension.removeSuffix("-sem-corte").uppercase()
+            assertTrue(f.readLines().first().startsWith("# $id"), "${f.name}: a primeira linha tem de citar $id")
+            steps(f).mapNotNull { Regex("""takeScreenshot:\s*(\S+)""").find(it)?.groupValues?.get(1) }
+                .forEach { assertTrue(it.startsWith(f.nameWithoutExtension + "-"), "${f.name}: print fora do padrão <id>-NN: $it") }
+            val voice = f.readLines().any { Regex("""^#\s*voz:\s*\S""").containsMatchIn(it) }
+            assertEquals(f.name.startsWith("ac-voz") || f.name.startsWith("ac-rev"), voice, "${f.name}: roteiro de voz sem '# voz:' (ou o contrário)")
         }
     }
 }

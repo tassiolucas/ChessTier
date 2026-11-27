@@ -1,0 +1,141 @@
+"""voice_check.py e os roteiros `ac-*` (livro de aceite: AC-VOZ-01/03/04/05/06/07/08/11/12, AC-REV-02, AC-JOG-01/07).
+
+Cada teste de log monta o logcat com o DEFEITO que o item descreve (deve reprovar) e com o log correto (deve passar).
+"""
+import json
+import os
+import re
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, HERE)
+import voice_check as vc  # noqa: E402
+
+
+def L(t, msg):  # t = "12:00:00.100"
+    return f"11-27 {t} I/ChessTier/Voice( 4242): {msg}"
+
+
+def fala(t, ids, motor="pack", owner="sarah", extra="hasPack=true motivo=ok"):
+    return L(t, f"fala owner={owner} ids={ids} motor={motor} pacote=true available=true {extra}")
+
+
+def run(lines, *tokens):
+    return vc.check("\n".join(lines), list(tokens))
+
+
+class VoiceCheckTest(unittest.TestCase):
+    # AC-VOZ-01 / AC-VOZ-07: nenhuma fala da Sarah pelo TTS.
+    def test_ac_voz_01_sarah_tts_fails_and_pack_passes(self):
+        self.assertTrue(run([fala("12:00:00.000", "PARTIDA.inicio.1", motor="tts")], "sem-tts-sarah"))
+        self.assertFalse(run([fala("12:00:00.000", "PARTIDA.inicio.1")], "sem-tts-sarah"))
+        self.assertFalse(run([fala("12:00:00.000", "X", motor="tts", owner="phael")], "sem-tts-sarah"))  # outro dono pode usar TTS
+
+    def test_ac_voz_07_miss_fails(self):
+        self.assertTrue(run([L("12:00:00.000", "miss Barnes Opening")], "sem-miss"))
+        self.assertFalse(run([fala("12:00:00.000", "A")], "sem-miss"))
+
+    # AC-VOZ-04: primeira fala com motor=pack e play.
+    def test_ac_voz_04_first_fala_needs_pack_and_play(self):
+        self.assertTrue(run([fala("12:00:00.000", "A", motor="texto")], "primeiras-pack=1"))
+        self.assertTrue(run([fala("12:00:00.000", "A")], "primeiras-pack=1"))  # sem play
+        self.assertFalse(run([fala("12:00:00.000", "A"), L("12:00:00.200", "play A 1234")], "primeiras-pack=1"))
+        self.assertTrue(run([], "primeiras-pack=1"))  # nenhuma fala
+
+    # AC-VOZ-03: balão/áudio em até 1,2 s (4 s na primeira).
+    def test_ac_voz_03_play_delay(self):
+        ok = [fala("12:00:00.000", "A"), L("12:00:00.900", "play A 1"), fala("12:00:05.000", "B"), L("12:00:05.800", "play B 1")]
+        self.assertFalse(run(ok, "fala-play-ms=1200"))
+        slow = [fala("12:00:00.000", "A"), L("12:00:00.900", "play A 1"), fala("12:00:05.000", "B"), L("12:00:07.000", "play B 1")]
+        self.assertTrue(run(slow, "fala-play-ms=1200"))
+        first = [fala("12:00:00.000", "A"), L("12:00:03.500", "play A 1")]  # 3,5 s: vale só na primeira
+        self.assertFalse(run(first, "fala-play-ms=1200"))
+
+    # AC-VOZ-05: tocar em avançar corta e a próxima toca em até 300 ms; sem toque, nada é cortado.
+    def test_ac_voz_05_cut_then_play_within_300ms(self):
+        good = [L("12:00:00.000", "balão sarah cortada [A] 0/1 (cortadas 1)"), L("12:00:00.200", "play B 1")]
+        bad = [L("12:00:00.000", "balão sarah cortada [A] 0/1 (cortadas 1)"), L("12:00:00.900", "play B 1")]
+        self.assertFalse(run(good, "cortada-play-ms=300", "min-cortada=1"))
+        self.assertTrue(run(bad, "cortada-play-ms=300"))
+        self.assertTrue(run([L("12:00:00.000", "play A 1")], "min-cortada=1"))  # o toque não cortou nada
+        self.assertTrue(run(good, "sem-cortada"))
+        self.assertFalse(run([L("12:00:00.000", "play A 1")], "sem-cortada"))
+
+    # AC-REV-02: cena, porquê e lição em sequência, sem corte (o defeito do walk de 27/11: só a lição tocava).
+    def test_ac_rev_02_three_plays_in_order(self):
+        ok = [L("12:00:00.0" + "00", "play REV.cena.custou.1 a"), L("12:00:05.000", "play REV.porque.mate1.1 b"), L("12:00:10.000", "play REV.licao.11 c")]
+        self.assertFalse(run(ok, "ordem=REV.cena,REV.porque,REV.licao", "sem-cortada"))
+        only_licao = [L("12:00:10.000", "play REV.licao.11 c")]
+        self.assertTrue(run(only_licao, "ordem=REV.cena,REV.porque,REV.licao"))
+        cut = ok + [L("12:00:01.000", "balão sarah cortada [REV.cena.custou.1] 0/1 (cortadas 1)")]
+        self.assertTrue(run(cut, "sem-cortada"))
+        swapped = [ok[2], ok[0], ok[1]]
+        self.assertTrue(run(swapped, "ordem=REV.cena,REV.porque,REV.licao"))
+
+    # AC-VOZ-06 / AC-VOZ-11 / AC-VOZ-08 / AC-VOZ-12
+    def test_ac_voz_06_first_fala_needs_pack_loaded(self):
+        self.assertTrue(run([fala("12:00:00.000", "A", extra="hasPack=false motivo=x")], "primeira-fala-haspack"))
+        self.assertFalse(run([fala("12:00:00.000", "A")], "primeira-fala-haspack"))
+
+    def test_ac_voz_11_first_fala_not_tts(self):
+        self.assertTrue(run([fala("12:00:00.000", "PARTIDA.inicio.1", motor="tts", owner="coach")], "primeira-fala-sem-tts"))
+        self.assertFalse(run([fala("12:00:00.000", "PARTIDA.inicio.1"), fala("12:00:01.000", "B", motor="tts")], "primeira-fala-sem-tts"))
+
+    def test_ac_voz_08_no_uncovered_or_dropped_balloon(self):
+        self.assertTrue(run([L("12:00:00.000", "balão sarah sem áudio [X] 0/1")], "sem-balao-sem-audio-sarah"))
+        self.assertTrue(run([L("12:00:00.000", "balão sarah trocado antes de aparecer [X]")], "sem-descartada"))
+        self.assertFalse(run([L("12:00:00.000", "balão sarah com áudio [X] 1/1")], "sem-balao-sem-audio-sarah", "sem-descartada"))
+
+    def test_ac_voz_12_play_after_mute_fails(self):
+        muted = fala("12:00:01.000", "A", motor="texto", extra="hasPack=true motivo=mudo")
+        self.assertFalse(run([L("12:00:00.000", "play A 1"), muted], "mudo-sem-play"))  # play antes de desligar é normal
+        self.assertTrue(run([muted, L("12:00:02.000", "play B 1")], "mudo-sem-play"))
+        self.assertTrue(run([L("12:00:00.000", "play A 1")], "mudo-sem-play"))  # a voz nunca ficou desligada
+
+    def test_unknown_token_and_non_voice_lines_ignored(self):
+        self.assertTrue(run([], "inventado"))
+        noise = ["11-27 12:00:00.000 I/ChessTier( 1): fala owner=sarah motor=tts", "garbage"]
+        self.assertFalse(run(noise, "sem-tts-sarah"))  # outra tag não conta
+
+
+class AcScriptsTest(unittest.TestCase):
+    ac = sorted(f for f in os.listdir(os.path.join(ROOT, ".maestro")) if f.startswith("ac-"))
+    book = {k: v for k, v in json.load(open(os.path.join(ROOT, "docs", "aceite", "status.json"))).items()}
+
+    def test_scripts_exist_and_each_voice_token_is_known(self):
+        self.assertEqual(len(self.ac), 13)
+        for f in self.ac:
+            toks = vc.tokens_of_script(os.path.join(ROOT, ".maestro", f))
+            for t in toks:  # token desconhecido reprova com a mensagem "token desconhecido"
+                self.assertFalse(any("desconhecido" in m for m in vc.check("", [t])), f"{f}: {t}")
+
+    def test_every_script_is_listed_in_status_json_for_its_id(self):
+        for f in self.ac:
+            ac_id = re.match(r"(ac-[a-z]+-\d+)", f).group(1).upper()
+            self.assertIn(ac_id, self.book)
+            self.assertIn(f[:-5], self.book[ac_id]["roteiro"], f"{ac_id}: status.json não cita {f[:-5]}")
+
+    def test_asserted_balloon_texts_exist_in_the_sarah_catalog(self):
+        cat = json.load(open(os.path.join(ROOT, "composeApp/src/commonMain/composeResources/files/coach/sarah/pt-BR.json")))
+        texts = [x["texto"] for k in cat.values() if isinstance(k, list) for x in k if isinstance(x, dict) and "texto" in x]
+        for f in self.ac:
+            for m in re.finditer(r'visible:\s*"([^"]*\.\*[^"]*)"', open(os.path.join(ROOT, ".maestro", f), encoding="utf-8").read()):
+                alts = m.group(1).split("|")
+                if not any(a.startswith(("Posição", "Lance-chave", "Lição")) for a in alts):
+                    for a in alts:
+                        self.assertTrue(any(re.fullmatch(a, t, re.S) for t in texts), f"{f}: nenhuma fala do catálogo casa com {a!r}")
+
+    def test_asserted_ui_texts_exist_in_strings_xml(self):
+        xml = open(os.path.join(ROOT, "composeApp/src/commonMain/composeResources/values/strings.xml"), encoding="utf-8").read()
+        for f in self.ac:
+            for m in re.finditer(r'(?:visible|tapOn|assertVisible|text):\s*"([^"]+)"', open(os.path.join(ROOT, ".maestro", f), encoding="utf-8").read()):
+                t = m.group(1)
+                if ".*" in t or t in ("§espera§", "ANDAR 1 · SARAH") or "|" in t:  # a placa da partida é montada por match_plate
+                    continue
+                self.assertIn(">" + t + "<", xml.replace("&amp;", "&"), f"{f}: texto fora do strings.xml: {t!r}")
+
+
+if __name__ == "__main__":
+    unittest.main()

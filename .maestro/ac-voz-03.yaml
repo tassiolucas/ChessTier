@@ -1,0 +1,40 @@
+# AC-VOZ-03: balão junto com o áudio
+# Critério do livro (docs/aceite/voz.md): cada fala da Sarah com áudio do pacote toca em até 1,2 s (4 s na primeira) da decisão de falar, que é quando o balão sai.
+# Limite: o log `balão ... com áudio` sai quando o áudio ACABA, então a sincronia é medida de `fala` a `play`; o alinhamento texto-voz é conferido no vídeo.
+# `§espera§` (optional) é só uma pausa: o Maestro espera o timeout inteiro para a fala correr.
+# Atalhos de debug: docs/qa/atalhos.md. A semente só vale na partida do processo (troca de tela = stopApp + openLink). Prints: <roteiro>-NN-<passo>.
+# voz: min-fala-sarah=2 fala-play-ms=1200
+appId: chesstier.app
+---
+- clearState
+- openLink: chesstier-debug://open/free-match?name=Teste&coach=sarah&firstSteps=1&games=4&elo=800&color=white&anim=fast
+- extendedWaitUntil:
+    visible: "Sem lances ainda"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "Primeira partida"
+    commands:
+      - tapOn: "Começar"
+- assertNotVisible: "Primeira partida"
+- assertVisible: "Sem lances ainda"
+- extendedWaitUntil:
+    visible: "Peças no lugar.*|Respira fundo.*|Sem pressa.*|Hoje vale.*|Estou aqui.*|Centro, desenvolvimento.*|Vamos treinar.*|Mais uma partida.*|Confio no seu jogo.*"
+    timeout: 30000
+- takeScreenshot: ac-voz-03-01-jogo-livre-saudacao
+- stopApp
+- openLink: chesstier-debug://open/lesson-match/11?name=Teste&coach=sarah&firstSteps=1&games=4&completed=10&anim=fast
+- extendedWaitUntil:
+    visible: "ANDAR 1 · SARAH"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "Primeira partida"
+    commands:
+      - tapOn: "Começar"
+- assertNotVisible: "Primeira partida"
+- extendedWaitUntil:
+    visible: "§espera§"
+    timeout: 10000
+    optional: true
+- takeScreenshot: ac-voz-03-02-licao-partida

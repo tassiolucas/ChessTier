@@ -7,6 +7,7 @@
 #   --only nomes    só esses roteiros (sem .yaml), separados por vírgula
 #   --maestro bin   binário do Maestro (env MAESTRO; padrão: o do PATH, senão /work/.home-maestro/.maestro/bin/maestro nas qaboxes)
 #   --no-install    não instala (APK já no aparelho)
+# Voz: a linha `# voz: <tokens>` de um roteiro liga a checagem do logcat ChessTier/Voice (scripts/qa/voice_check.py; tokens no cabeçalho dele); violação FALHA o roteiro.
 # Saída: <out>/<roteiro>/{prints/<nome>.png, logcat.txt, maestro.log, resultado.txt} e <out>/resumo.md. Código 0 se todos passaram.
 # Prints: cada `takeScreenshot: <nome>` do roteiro vira prints/<nome>.png (o Maestro os grava em ~/.maestro/tests/<ts>/<roteiro>/ ou em
 # --test-output-dir; o runner procura nos dois). O resumo mostra "achados/esperados"; print faltando FALHA o roteiro.
@@ -101,7 +102,7 @@ done
 [ ${#FLOWS[@]} -gt 0 ] || { echo "nenhum roteiro em .maestro/ para: ${ONLY:-todos}" >&2; exit 2; }
 
 FAIL=0
-printf '# Resumo Maestro\n\nAPK: %s\n\n| Roteiro | Resultado | Prints (achados/esperados) | Linhas ChessTier/Voice | Segundos | ANRs do System UI |\n|---|---|---|---|---|---|\n' "${APK:-(já instalado)}" > "$OUT/resumo.md"
+printf '# Resumo Maestro\n\nAPK: %s\n\n| Roteiro | Resultado | Prints (achados/esperados) | Linhas ChessTier/Voice | Segundos | ANRs do System UI | Checagem de voz |\n|---|---|---|---|---|---|---|\n' "${APK:-(já instalado)}" > "$OUT/resumo.md"
 # --test-output-dir existe nas versões novas do Maestro; sem ele o runner cai no ~/.maestro/tests.
 adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1 || true
 OUTDIR_FLAG=; "$MAESTRO" test --help 2>&1 | grep -q -- '--test-output-dir' && OUTDIR_FLAG=1
@@ -125,14 +126,21 @@ for n in "${FLOWS[@]}"; do
   crash=$(grep -c 'Process: chesstier\.app,' "$dir/logcat.txt")
   res=PASSOU
   [ $rc -eq 0 ] || res=FALHOU
+  # Checagem do log ChessTier/Voice: a linha `# voz: <tokens>` do roteiro diz o que o log tem de provar (scripts/qa/voice_check.py).
+  vozres=-
+  vtokens=$(sed -n 's/^#[[:space:]]*voz:[[:space:]]*//p' "$ROOT/.maestro/$n.yaml" | head -1)
+  if [ -n "$vtokens" ]; then
+    if python3 -I "$HERE/voice_check.py" "$dir/logcat.txt" "$vtokens" >> "$dir/maestro.log" 2>&1; then vozres=OK
+    else vozres=FALHOU; res=FALHOU; fi
+  fi
   [ "$crash" -eq 0 ] || { res=FALHOU; echo "crash de chesstier.app no logcat (FATAL EXCEPTION)" >> "$dir/maestro.log"; }
   [ "$appanr" -eq 0 ] || { res=FALHOU; echo "ANR de chesstier.app no logcat" >> "$dir/maestro.log"; }
   [ "$rotfail" -eq 0 ] || { res=FALHOU; echo "rotação em paisagem não aplicou (dumpsys window sem mRotation 1/3)" >> "$dir/maestro.log"; }
   case $n in paisagem-*) for png in "$dir"/prints/*.png; do [ -f "$png" ] && ! is_landscape_png "$png" && { res=FALHOU; echo "print em retrato: $png (paisagem exige largura > altura)" >> "$dir/maestro.log"; }; done;; esac
   [ "$shots" -eq "$want" ] && [ "$want" -gt 0 ] || { res=FALHOU; echo "prints: $shots de $want esperados" >> "$dir/maestro.log"; }
   [ "$res" = PASSOU ] || FAIL=1
-  printf '%s\nroteiro=%s\nprints=%s\nesperados=%s\nvoice=%s\nsegundos=%s\nanrs=%s\n' "$res" "$n" "$shots" "$want" "$voice" "$secs" "$anrs" > "$dir/resultado.txt"
-  printf '| %s | %s | %s/%s | %s | %s | %s |\n' "$n" "$res" "$shots" "$want" "$voice" "$secs" "$anrs" >> "$OUT/resumo.md"
+  printf '%s\nroteiro=%s\nprints=%s\nesperados=%s\nvoice=%s\nsegundos=%s\nanrs=%s\nvoz=%s\n' "$res" "$n" "$shots" "$want" "$voice" "$secs" "$anrs" "$vozres" > "$dir/resultado.txt"
+  printf '| %s | %s | %s/%s | %s | %s | %s | %s |\n' "$n" "$res" "$shots" "$want" "$voice" "$secs" "$anrs" "$vozres" >> "$OUT/resumo.md"
   echo "$n: $res ($shots/$want prints, $secs s)"
 done
 echo "saída: $OUT (resumo.md)"
