@@ -1362,7 +1362,31 @@ class TrainingFacade(
 
     /** The game screen went away without ending the game (tab change, back): freezes the clock (#494). */
     suspend fun pauseGame() {
-        loop?.takeIf { it.phase != GamePhase.GAME_OVER }?.pauseClock()
+        loop?.takeIf { it.phase != GamePhase.GAME_OVER }?.let { gl ->
+            gl.pauseClock()
+            // #653: o tempo corrido desde o último lance fica salvo; o app pode ser fechado nesta tela.
+            saveSession(gl, durable = true)
+        }
+    }
+
+    private var pausedForBackground = false
+
+    /**
+     * #653: o app perdeu o foco (HOME, ON_PAUSE). O processo pode morrer sem aviso, então o relógio para e a sessão
+     * é salva agora, com o tempo corrido desde o último salvamento. Só conta como pausa daqui se o relógio corria.
+     */
+    suspend fun pauseForBackground() {
+        val gl = loop?.takeIf { it.phase != GamePhase.GAME_OVER && it.clockRunning } ?: return
+        pausedForBackground = true
+        gl.pauseClock()
+        saveSession(gl, durable = true)
+    }
+
+    /** De volta ao primeiro plano: o relógio anda de novo, se foi o segundo plano que o parou. */
+    suspend fun resumeFromBackground() {
+        if (!pausedForBackground) return
+        pausedForBackground = false
+        resumeGame()
     }
 
     /** The game screen is back: the clock runs again, unless a teaching choice holds it (#494). */
@@ -1888,7 +1912,7 @@ class TrainingFacade(
         }
         currentOpponentId = session.opponentId?.takeIf { app.chesstier.journey.Roster.byId(it) != null }
         val floor = currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.floor }
-        val gl = GameLoop(target, engine, color, opponentName = session.opponentName, timeControl = ClockPolicy.timeControlFor(floor), startFen = startFen)
+        val gl = GameLoop(target, engine, color, opponentName = session.opponentName, timeControl = session.savedTimeControl { ClockPolicy.timeControlFor(floor) }, startFen = startFen)
         gl.onEvent { event -> handleEvent(event, gl, color) }
         gl.beforeEngineReply = { moves -> gateEngineReply(gl, moves) }
         loop = gl
@@ -1990,7 +2014,7 @@ class TrainingFacade(
     private var currentOpponentName: String = "Oponente"
     private var currentOpponentId: String? = null
 
-    private fun saveSession(gl: GameLoop, finished: Boolean = false) {
+    private fun saveSession(gl: GameLoop, finished: Boolean = false, durable: Boolean = false) {
         val snap = gl.snapshot()
         runCatching {
             sessions.save(
@@ -2009,7 +2033,11 @@ class TrainingFacade(
                     clockWhiteMs = snap.whiteMs,
                     clockBlackMs = snap.blackMs,
                     opponentId = currentOpponentId,
+                    clockMode = ActiveGameSession.clockModeOf(gl.timeControl),
+                    clockInitialMs = gl.timeControl?.initialMs,
+                    clockIncrementMs = gl.timeControl?.incrementMs,
                 ),
+                durable,
             )
         }.onFailure { logError("Falha ao salvar a sessão", it) }
     }

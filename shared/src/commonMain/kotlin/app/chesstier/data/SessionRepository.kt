@@ -1,5 +1,6 @@
 package app.chesstier.data
 
+import app.chesstier.game.TimeControl
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.replayMoves
 import kotlinx.serialization.Serializable
@@ -32,9 +33,29 @@ data class ActiveGameSession(
     val clockBlackMs: Long? = null,
     /** Oponente do roteiro (define o controle de tempo ao retomar); null em partidas livres e antigas. */
     val opponentId: String? = null,
+    /** Modo do relógio (#653): "RISING" (crescente, sem derrota por tempo) ou "TIMED"; null em partidas salvas antes. */
+    val clockMode: String? = null,
+    val clockInitialMs: Long? = null,
+    val clockIncrementMs: Long? = null,
 ) {
+    /**
+     * Controle de tempo salvo na sessão. [legacy] vale só quando o modo não foi gravado (sessão antiga).
+     * Sem relógio devolve null (crescente); com relógio, o tempo salvo de cada lado segue valendo
+     * sem descontar o tempo em que o app ficou fechado.
+     */
+    fun savedTimeControl(legacy: () -> TimeControl?): TimeControl? = when (clockMode) {
+        "RISING" -> null
+        "TIMED" -> {
+            val initial = clockInitialMs?.takeIf { it > 0 }
+            if (initial == null) legacy() else TimeControl(initial, (clockIncrementMs ?: 0L).coerceAtLeast(0))
+        }
+        else -> legacy()
+    }
+
     companion object {
         const val VERSION = 1
+
+        fun clockModeOf(timeControl: TimeControl?): String = if (timeControl == null) "RISING" else "TIMED"
     }
 }
 
@@ -42,8 +63,10 @@ data class ActiveGameSession(
 class SessionRepository(private val store: KeyValueStore = InMemoryKeyValueStore()) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
-    fun save(session: ActiveGameSession) {
-        store.putString(KEY, json.encodeToString(ActiveGameSession.serializer(), session))
+    /** [durable]: grava de forma síncrona (commit), para quando o processo pode morrer logo depois. */
+    fun save(session: ActiveGameSession, durable: Boolean = false) {
+        val raw = json.encodeToString(ActiveGameSession.serializer(), session)
+        if (durable) store.putStringDurable(KEY, raw) else store.putString(KEY, raw)
     }
 
     /** null quando não há sessão, ou quando ela é ilegível, de outra versão ou tem lances inválidos. */
