@@ -26,11 +26,16 @@ appId: chesstier.app
 - stopApp
 - openLink: chesstier-debug://open/lessons/trail?name=Teste&coach=sarah&firstSteps=1&completed=3&games=4
 - setOrientation: LANDSCAPE_LEFT
-- extendedWaitUntil:
-    visible: "ANDAR 1 · ELO 0–400"
-    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000
+# Com completed=3 a lista abre rolada até a lição 4 (#531) e o cabeçalho sai da tela: rola para CIMA até ele aparecer inteiro.
+- scrollUntilVisible:
+    element:
+      text: "ANDAR 1 · ELO 0–400"
+    direction: UP
+    visibilityPercentage: 100
+    timeout: 30000
+- assertVisible: "ANDAR 1 · ELO 0–400"
 - takeScreenshot: paisagem-fonte13-02-licoes
 # O cartão "Primeiros passos" é o último da lista (depois das 15 lições): só aparece depois de rolar.
 - scrollUntilVisible:

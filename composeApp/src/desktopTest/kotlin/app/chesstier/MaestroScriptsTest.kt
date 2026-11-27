@@ -129,4 +129,26 @@ class MaestroScriptsTest {
             assertTrue(lines.getOrNull(i + 1) == "- setOrientation: LANDSCAPE_LEFT", "paisagem-fonte13: falta setOrientation LANDSCAPE_LEFT logo depois da linha ${i + 1}")
         }
     }
+
+    // Reteste 4 #678 (sem id AC-…: o livro docs/aceite não existe no checkout): com completed>0 a lista de 15 lições abre rolada até a
+    // próxima lição (#531) e o cabeçalho "ANDAR 1 · ELO 0–400" sai da tela; o roteiro tem de rolar para CIMA até ele antes de esperá-lo/afirmá-lo.
+    @Test
+    fun `lesson list that opens scrolled is scrolled up to its header before the header is awaited`() {
+        scripts.forEach { f ->
+            val lines = steps(f).map { it.trim() }
+            lines.forEachIndexed { i, line ->
+                val m = Regex("""openLink:\s*chesstier-debug://open/lessons/trail\?(\S*)""").find(line) ?: return@forEachIndexed
+                val completed = Regex("""completed=(\d+)""").find(m.groupValues[1])?.groupValues?.get(1)?.toInt() ?: 0
+                if (completed == 0) return@forEachIndexed
+                val next = lines.drop(i + 1).takeWhile { !it.startsWith("- openLink:") && it != "- stopApp" }
+                val header = next.indexOfFirst { "ANDAR 1 · ELO 0–400" in it && ("visible" in it || "text:" in it) }
+                assertTrue(header >= 0, "${f.name}: lista com completed=$completed sem referência ao cabeçalho")
+                val up = next.indexOfFirst { it.startsWith("- scrollUntilVisible") }
+                assertTrue(up in 0..header, "${f.name}: falta scrollUntilVisible antes do cabeçalho da lista que abre rolada")
+                val block = next.drop(up).take(8).joinToString("\n")
+                assertTrue("direction: UP" in block && "ANDAR 1 · ELO 0–400" in block, "${f.name}: o scrollUntilVisible tem de ser direction: UP até o cabeçalho")
+                assertTrue(next.take(header).none { it.startsWith("- extendedWaitUntil") || it.startsWith("- assertVisible") } || up < header, "${f.name}: cabeçalho esperado antes de rolar")
+            }
+        }
+    }
 }
