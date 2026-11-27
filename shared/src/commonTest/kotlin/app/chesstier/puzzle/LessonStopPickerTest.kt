@@ -60,4 +60,12 @@ class LessonStopPickerTest {
         val picked = LessonStopPicker {}.next("k", small, setOf("fork"), 3, setOf("x"))
         assertEquals("y", picked?.id)
     }
+
+    // #639: a lição de 12 posições com 11 livres repetia a posição 12; antes de recomeçar, usa as reservadas por lições anteriores.
+    @Test fun lastPositionTakesAReservedOneInsteadOfRepeating() {
+        val picker = LessonStopPicker {}
+        val reserved = setOf("a", "b")
+        val ids = (1..5).map { picker.next("carol-2", pack, setOf("fork"), 5, reserved)?.id }
+        assertEquals(5, ids.toSet().size, ids.toString())
+    }
 }

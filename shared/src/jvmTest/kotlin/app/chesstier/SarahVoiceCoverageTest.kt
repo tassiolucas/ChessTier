@@ -43,7 +43,7 @@ class SarahVoiceCoverageTest {
                 if (o["expressao"] == null) add("$id: sem expressão")
                 if (t.any { it.isDigit() } || "{" in t) add("$id: algarismo ou espaço para preencher")
                 if (Regex("""(?U)\b[a-h][1-8]\b""").containsMatchIn(t)) add("$id: casa no áudio")
-                if (t.length !in 10..160) add("$id: tamanho ${t.length}")
+                if (t.length !in 8..160) add("$id: tamanho ${t.length}")
             }
         }
         assertTrue(problems.isEmpty(), problems.joinToString("\n"))

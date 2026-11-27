@@ -1725,11 +1725,11 @@ class TrainingFacade(
      * Fala da tutora numa lição (#612): vai para a mesma fila de voz do coach (mudo, volume, segundo plano, corte da fala
      * anterior e o [speechCue] do balão valem igual), mas não entra no feed do coach da partida.
      */
-    fun speakLesson(text: String) {
+    fun speakLesson(text: String, ids: List<String> = emptyList()) {
         if (text.isBlank()) return
         // A lição é da Sarah: voz e pacote dela, qualquer que seja o coach ativo; sem áudio fica só em texto, nunca no TTS (#643).
         voicePack?.prefetch(app.chesstier.lessons.TutorLessons.SARAH.tutorId)
-        speech.speak(text, SpeechPriority.NORMAL, owner = app.chesstier.lessons.TutorLessons.SARAH.tutorId)
+        speech.speak(text, SpeechPriority.NORMAL, ids, owner = app.chesstier.lessons.TutorLessons.SARAH.tutorId)
     }
 
     /** A abertura da lição de partida foi falada e o início do jogo ainda não; a fala do início espera ela acabar (#625). */
@@ -1871,7 +1871,7 @@ class TrainingFacade(
         if (session.finished) {
             // A posição final fica na tela mesmo com o Chessnut conectado; o tabuleiro físico vai para a próxima.
             showOnScreen()
-            _moves.value = sanList(session.movesUci)
+            _moves.value = sanList(session.movesUci, session.startFen)
             _gameActive.value = false
             _gameOver.value = GameOutcome(session.result ?: "*", session.resultReason)
             _prompt.value = "Última partida terminada (${session.result ?: "*"}). Escolha a cor e começamos outra."
@@ -1890,7 +1890,9 @@ class TrainingFacade(
         _gameActive.value = true
         newDirector()
         speak(director.onGameStart(resumed = true))
-        resumeOn(if (physicalReady) board else screenBoard, session, color, orientation)
+        // Posição de lição só joga na tela: o Chessnut não arruma meio-jogo (#639).
+        val onPhysical = physicalReady && session.startFen == ChessGame.STARTING_FEN
+        resumeOn(if (onPhysical) board else screenBoard, session, color, orientation)
     }
 
     /** Retoma a partida salva em [target] (Chessnut, que pede a arrumação pelos LEDs, ou a tela). */
@@ -1901,14 +1903,16 @@ class TrainingFacade(
         orientation: BoardOrientation,
     ) {
         guidingSetup = false
-        gameStartFen = null // sessão salva só guarda partida da posição inicial
+        // Partida de lição sai de uma posição: a sessão guarda o FEN inicial (#639); só a posição padrão vira null.
+        val startFen = session.startFen.takeIf { it != ChessGame.STARTING_FEN }
+        gameStartFen = startFen
         if (target === screenBoard) {
             screenBoard.connect()
             screenBoard.clearLeds()
         }
         currentOpponentId = session.opponentId?.takeIf { app.chesstier.journey.Roster.byId(it) != null }
         val floor = currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.floor }
-        val gl = GameLoop(target, engine, color, opponentName = session.opponentName, timeControl = session.savedTimeControl { ClockPolicy.timeControlFor(floor) })
+        val gl = GameLoop(target, engine, color, opponentName = session.opponentName, timeControl = session.savedTimeControl { ClockPolicy.timeControlFor(floor) }, startFen = startFen)
         gl.onEvent { event -> handleEvent(event, gl, color) }
         gl.beforeEngineReply = { moves -> gateEngineReply(gl, moves) }
         loop = gl
@@ -2000,8 +2004,8 @@ class TrainingFacade(
         setupIncomplete = missing.isNotEmpty()
     }
 
-    private fun sanList(movesUci: List<String>): List<String> {
-        val g = ChessGame()
+    private fun sanList(movesUci: List<String>, startFen: String = ChessGame.STARTING_FEN): List<String> {
+        val g = ChessGame.fromFen(startFen)
         return movesUci.mapNotNull { uci ->
             app.chesstier.chess.Move.fromUci(uci)?.let { m -> g.san(m).also { g.applyMove(m) } }
         }
@@ -2015,6 +2019,7 @@ class TrainingFacade(
         runCatching {
             sessions.save(
                 ActiveGameSession(
+                    startFen = gameStartFen ?: ChessGame.STARTING_FEN,
                     movesUci = snap.movesUci,
                     userColor = snap.userColor.name,
                     orientation = snap.orientation.name,
@@ -2430,6 +2435,8 @@ class TrainingFacade(
                 _prompt.value = event.detail["message"] ?: "Mova a peça indicada."
                 _coachPhase.value = phase
                 if (!_screenMode.value) sayFixed("PARTIDA", "mova", _prompt.value, detail = _prompt.value)
+                // Na tela o lance do oponente não avisava a vez: na lição a Sarah diz "Sua vez" (#639), com o id do catálogo.
+                else if (trailMatch != null && snap.phase != app.chesstier.game.GamePhase.GAME_OVER) speakLesson(LESSON_YOUR_TURN, listOf(LESSON_YOUR_TURN_ID))
             }
             "game_over" -> {
                 saveSession(gl, finished = true)
@@ -2544,6 +2551,9 @@ class TrainingFacade(
 
         /** Quanto esperar a abertura da lição acabar antes de falar o início do jogo. */
         const val OPENING_WAIT_MS = 30_000L
+        const val LESSON_YOUR_TURN = "Sua vez."
+        /** Id da "Sua vez." no catálogo da Sarah (família LICAO); o áudio entra no lote 4. */
+        const val LESSON_YOUR_TURN_ID = "LICAO.sua_vez.1"
         const val DECISION_TIMEOUT_MS = 3_000L
         /** Quanto o fim de partida espera as análises antes de gravar o que houver. */
         const val GAME_OVER_ANALYSIS_TIMEOUT_MS = 8_000L
