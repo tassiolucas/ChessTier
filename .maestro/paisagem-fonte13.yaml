@@ -1,33 +1,70 @@
 # Paisagem com fonte 1.3x: o runner liga a rotação e o font_scale (adb) antes do roteiro e restaura depois.
-# Atalhos de debug: docs/qa/atalhos.md (a semente só vale na partida do processo: troca de tela = stopApp + openLink). Roda pelo scripts/qa/run-maestro.sh, que limpa o logcat antes e grava
-# ChessTier/Voice (e ChessTier) em logcat.txt da pasta do roteiro; os prints saem com o nome do takeScreenshot.
+# Em cada tela o roteiro rola até o elemento-chave aparecer INTEIRO (visibilityPercentage 100), não só existir na hierarquia.
+# Atalhos de debug: docs/qa/atalhos.md (a semente só vale na partida do processo: troca de tela = stopApp + openLink). Roda pelo scripts/qa/run-maestro.sh,
+# que limpa o logcat antes, grava ChessTier/Voice (e ChessTier) em logcat.txt da pasta do roteiro e copia os prints com o nome do takeScreenshot.
+# Cada passo afirma texto concreto da tela esperada (título, botão, balão): tela vazia ou errada FALHA o roteiro (nada de assertVisible ".*").
 appId: chesstier.app
 ---
 - clearState
 - openLink: chesstier-debug://open/home?name=Teste&coach=sarah&firstSteps=1&completed=3&elo=600&games=4
 - extendedWaitUntil:
-    visible: ".*"
+    visible: "Oi, Teste."
     timeout: 60000
+- assertVisible: "TIER 2.*ELO 600.*"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: paisagem-fonte13-01-inicio
+- scrollUntilVisible:
+    element:
+      text: "INSÍGNIAS"
+    visibilityPercentage: 100
+    timeout: 20000
+- takeScreenshot: paisagem-fonte13-01b-inicio-rolado
 - stopApp
-- openLink: chesstier-debug://open/lessons?name=Teste&coach=sarah&firstSteps=1&completed=3
+- openLink: chesstier-debug://open/lessons?name=Teste&coach=sarah&firstSteps=1&completed=3&games=4
+- extendedWaitUntil:
+    visible: "Rua dos Gatos"
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: paisagem-fonte13-02-licoes
+- scrollUntilVisible:
+    element:
+      text: "Primeiros passos"
+    visibilityPercentage: 100
+    timeout: 20000
 - stopApp
-- openLink: chesstier-debug://open/free-play/setup?name=Teste&coach=sarah&firstSteps=1
+- openLink: chesstier-debug://open/free-play/setup?name=Teste&coach=sarah&firstSteps=1&games=4
+- extendedWaitUntil:
+    visible: "Partida livre"
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: paisagem-fonte13-03-preparar-partida
+- scrollUntilVisible:
+    element:
+      text: "Começar a partida"
+    visibilityPercentage: 100
+    timeout: 20000
 - stopApp
-- openLink: chesstier-debug://open/academy?name=Teste&coach=sarah&firstSteps=1
+- openLink: chesstier-debug://open/academy?name=Teste&coach=sarah&firstSteps=1&games=4
+- extendedWaitUntil:
+    visible: "Academia"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "Entendi"
+    commands:
+      - tapOn: "Entendi"
+- assertVisible: "Academia"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: paisagem-fonte13-04-academia
 - stopApp
-- openLink: chesstier-debug://open/collectibles?name=Teste&coach=sarah&firstSteps=1
+- openLink: chesstier-debug://open/collectibles?name=Teste&coach=sarah&firstSteps=1&games=4
+- extendedWaitUntil:
+    visible: "Colecionáveis"
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: paisagem-fonte13-05-colecionaveis

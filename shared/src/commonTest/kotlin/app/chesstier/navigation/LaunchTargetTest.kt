@@ -149,4 +149,14 @@ class LaunchTargetTest {
         assertNull(LaunchTarget.action("free-match"))
         assertNull(LaunchTarget.action("lessons"))
     }
+
+    @Test
+    fun `solve asks to play the puzzle only on puzzle stops`() {
+        assertEquals(LaunchAction.SolvePuzzle, LaunchTarget.action("puzzle/1", solve = true))
+        assertEquals(LaunchAction.SolvePuzzle, LaunchTarget.action("lesson/3", solve = true))
+        assertNull(LaunchTarget.action("puzzle/1"))
+        assertNull(LaunchTarget.action("puzzle/9", solve = true))
+        assertNull(LaunchTarget.action("lessons", solve = true))
+        assertEquals(LaunchAction.StartTrailMatch(11), LaunchTarget.action("lesson-match/11", solve = true))
+    }
 }

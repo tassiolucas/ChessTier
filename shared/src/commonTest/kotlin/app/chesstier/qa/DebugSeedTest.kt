@@ -71,4 +71,46 @@ class DebugSeedTest {
         assertNull(debugFreeMatch(mapOf("color" to "green")))
         assertNull(debugFreeMatch(mapOf("elo" to "-5")))
     }
+
+    /** QA #678: `elo=1500` showed 400 (clamped to Sarah's band) and `coach=lia` showed Sarah (the floor character). */
+    @Test
+    fun `an elo seed shows that elo on the home meter, on the floor whose band holds it`() = runTest {
+        val store = InMemoryKeyValueStore()
+        DebugSeed.parse(mapOf("elo" to "1500", "coach" to "lia", "games" to "4"))!!.apply(store)
+        val f = app.chesstier.TrainingFacade(
+            board = app.chesstier.board.MockChessnutBoard(), progress = LocalProgressRepository(store), random = kotlin.random.Random(1),
+        ).also { it.initialize() }
+        val journey = f.journey.value
+        assertEquals(1500, app.chesstier.journey.EloRules.meter(f.profile.value.estimatedRating, journey).elo)
+        assertEquals("vitor", app.chesstier.journey.Roster.forFloor(journey.currentFloor)!!.id)
+        // The chosen coach and the games survive the facade start; the character on screen is the floor's, the coach is the profile's.
+        assertEquals("lia", f.profile.value.coachId)
+        assertEquals(4, f.profile.value.gamesPlayed)
+    }
+
+    @Test
+    fun `elo without a floor picks the band and the edges land on the next floor`() {
+        assertEquals(1, DebugSeed.floorForElo(0))
+        assertEquals(1, DebugSeed.floorForElo(399))
+        assertEquals(2, DebugSeed.floorForElo(400))
+        assertEquals(6, DebugSeed.floorForElo(1500))
+        assertEquals(12, DebugSeed.floorForElo(3000))
+    }
+
+    @Test
+    fun `floor seeds the journey and rejects an elo outside its band`() = runTest {
+        val store = InMemoryKeyValueStore()
+        DebugSeed.parse(mapOf("floor" to "3"))!!.apply(store)
+        assertEquals(3, LocalProgressRepository(store).getJourney().currentFloor)
+        assertNull(DebugSeed.parse(mapOf("floor" to "3", "elo" to "400")))
+        assertNull(DebugSeed.parse(mapOf("floor" to "13")))
+        assertEquals(3, DebugSeed.parse(mapOf("floor" to "3", "elo" to "900"))!!.floor)
+    }
+
+    @Test
+    fun `games above zero is what hides the first-match dialog`() = runTest {
+        val store = InMemoryKeyValueStore()
+        DebugSeed.parse(mapOf("games" to "4"))!!.apply(store)
+        assertTrue(LocalProgressRepository(store).getProfile().gamesPlayed > 0)
+    }
 }

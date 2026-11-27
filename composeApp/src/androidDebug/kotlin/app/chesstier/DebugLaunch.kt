@@ -15,7 +15,7 @@ private const val EXTRA_SKIP_WELCOME = "skipWelcome"
 
 /** Launch parameters: the URI query (`?elo=900&completed=10`) over the intent extras of the same name (`-e elo 900`). */
 private fun paramsOf(intent: Intent): Map<String, String> {
-    val keys = DebugSeed.KEYS + setOf("fen", "color", "engine", "board")
+    val keys = DebugSeed.KEYS + setOf("fen", "color", "engine", "board", "solve")
     val fromExtras = keys.mapNotNull { k -> intent.extras?.get(k)?.toString()?.let { k to it } }.toMap()
     val uri = intent.data?.takeIf { it.scheme == SCHEME }
     val fromUri = uri?.queryParameterNames?.associateWith { uri.getQueryParameter(it).orEmpty() }.orEmpty()
@@ -34,7 +34,7 @@ internal fun debugLaunchFrom(intent: Intent?): LaunchRequest? {
     val target = if (uri?.host == "seed") "home" else uri?.path?.trim('/') ?: intent.getStringExtra(EXTRA_TARGET)
     val stack = LaunchTarget.resolve(target) ?: return null
     val params = paramsOf(intent)
-    val action = LaunchTarget.action(target, debugFreeMatch(params))
+    val action = LaunchTarget.action(target, debugFreeMatch(params), solve = params["solve"] == "1")
     // A `free-match` with an invalid setup is no launch at all, rather than an empty free play.
     if (target == "free-match" && action == null) return null
     return LaunchRequest(stack, intent.getBooleanExtra(EXTRA_SKIP_WELCOME, false) || uri?.host == "seed" || params.isNotEmpty(), action)

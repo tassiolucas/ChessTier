@@ -20,9 +20,10 @@ adb shell am start -n chesstier.app/app.chesstier.MainActivity -e target puzzle/
 | Parâmetro | Efeito | Valores |
 |---|---|---|
 | `name` | nome do perfil | texto (vazio = sem nome) |
-| `coach` | coach do perfil | id (`sarah`, `lia`, `phael`…) |
-| `elo` | Elo estimado do jogador | 0..3000 |
-| `games` | `gamesPlayed` | 0..100000 |
+| `coach` | coach do perfil (`profile.coachId`: voz e escolha em Opções > Coach). Na jornada o personagem **em cena** é o do andar (Sarah no 1, Vitor no 6…), então `coach=lia` não troca o rosto da home; para outro personagem em cena, use `floor`/`elo` | id (`sarah`, `lia`, `phael`…) |
+| `elo` | Elo estimado do jogador. A tela mostra o Elo preso à faixa do andar atual, então sem `floor` o andar é o da faixa que contém o Elo (`elo=1500` = "TIER 6 · ELO 1500", andar do Vitor) | 0..3000 |
+| `floor` | andar da torre (os de baixo ficam vencidos); com `elo`, o Elo tem de caber na faixa do andar (senão a semente é recusada) | 1..12 |
+| `games` | `gamesPlayed`. Com `> 0` o diálogo "Primeira partida" não aparece (só `gamesPlayed == 0` o mostra) | 0..100000 |
 | `firstSteps` | "Primeiros passos" feito (lição 1 abre) | `1`/`0` |
 | `completed` | lições da trilha da Sarah concluídas; `>0` implica `firstSteps` | 0..15 |
 | `anim` | velocidade das animações (a preferência do menu da partida) | `slow` (450 ms), `normal` (260), `fast` (130) |
@@ -35,7 +36,7 @@ Essa partida semeada não conta para o Elo nem para `games`.
 | Alvo | Abre |
 |---|---|
 | `home`, `lessons`, `lessons/first-steps`, `lessons/trail`, `lessons/trail/<tutor>`, `lessons/1` (vídeo da Sarah) | início, mapa de lições, Primeiros passos, trilhas |
-| `puzzle/<N>` ou `lesson/<N>` | a lição de **quebra-cabeças** N da Sarah, direto na tela de resolver (N = 1..8). Libere antes: `completed`/`firstSteps` |
+| `puzzle/<N>` ou `lesson/<N>` | a lição de **quebra-cabeças** N da Sarah, direto na tela de resolver (N = 1..8). Libere antes: `completed`/`firstSteps`. Com `solve=1` o app joga os lances certos da primeira posição (contam como solução de verdade) e o botão "Próxima posição" aparece com a fala ainda correndo |
 | `lesson-match/<N>` | a **partida da lição** N (N = 9..15), já começada com a fala de abertura |
 | `free-play`, `free-play/setup`, `free-play/review`, `review` | jogo livre, preparar a partida, treino livre |
 | `free-match` | **jogo livre com setup**, já em partida. Parâmetros: `elo` (padrão 1200), `color` (`white`/`black`/`random`), `engine` (`human_maia`/`stockfish`), `board` (id do tabuleiro, padrão `classico`), `fen` (posição inicial, URL-encoded) |
@@ -69,7 +70,9 @@ scripts/qa/run-maestro.sh -a composeApp/build/outputs/apk/debug/composeApp-debug
 
 Nas qaboxes o Maestro está em `/work/.home-maestro/.maestro/bin/maestro` (o script usa esse caminho se `maestro` não estiver no PATH; `--maestro`/`MAESTRO=` troca). Saída: `<saida>/<roteiro>/{prints/, logcat.txt, maestro.log, resultado.txt}` e `<saida>/resumo.md` (resultado, nº de prints, linhas `ChessTier/Voice`, segundos). `paisagem-fonte13` roda com rotação em paisagem e `font_scale` 1.3; o runner restaura os dois.
 
-Limite conhecido: `puzzle-1` só toca em "Próxima posição" se o botão já estiver na tela (depois do lance certo). A posição vem do banco, então o roteiro não sabe a solução; ele registra o print e segue.
+Os roteiros afirmam texto concreto de cada tela (título, botão, balão) e **falham** com tela vazia ou errada; nenhum usa `assertVisible ".*"` (`MaestroScriptsTest` confere). `puzzle-1` abre `puzzle/1?solve=1`, espera "Próxima posição" durante a fala, toca nele e exige "Posição 2 de …". Os que abrem partida passam `games=4` e, por garantia, dispensam "Primeira partida" se ele aparecer. `paisagem-fonte13` rola até o elemento-chave aparecer inteiro (`visibilityPercentage: 100`).
+
+Prints: o runner procura cada `takeScreenshot: <nome>` em `--test-output-dir`, em `~/.maestro/tests/<ts>/` e na pasta de prints, copia para `prints/<nome>.png` e o resumo mostra `achados/esperados`; print faltando **falha** o roteiro. ANR do System UI: o runner toca em "Wait"/"Aguardar" antes do roteiro e a cada 3 s durante ele (`ANR_POLL` muda o intervalo); o resumo conta quantos tratou. O runner é testado com adb e Maestro de mentira (`scripts/qa/test_run_maestro.py`).
 
 ## Como o release fica de fora
 

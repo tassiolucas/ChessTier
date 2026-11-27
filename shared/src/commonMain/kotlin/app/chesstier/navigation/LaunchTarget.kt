@@ -21,6 +21,9 @@ sealed interface LaunchAction {
 
     /** Opens the review of the last saved game. */
     data object OpenLastReview : LaunchAction
+
+    /** Solves the first position of the puzzle stop on screen (`puzzle/<N>?solve=1`), so the script reaches "Próxima posição". */
+    data object SolvePuzzle : LaunchAction
 }
 
 /**
@@ -32,7 +35,7 @@ sealed interface LaunchAction {
  * `free-play`, `free-play/setup`, `free-play/review`, `collectibles`, `collectibles/boards`,
  * `academy`, `academy/tactics`, `academy/openings`, `academy/area/<middlegame|endgames>`,
  * `academy/daily`, `academy/cycle`, `academy/<theme key>`,
- * `review` (free training, #568), `lesson/<N>` and `puzzle/<N>` (puzzle stop N of Sarah's trail, straight in),
+ * `review` (free training, #568), `lesson/<N>` and `puzzle/<N>` (puzzle stop N of Sarah's trail, straight in; `solve=1` also plays the right moves of its first position),
  * `lesson-match/<N>` (game stop N), `free-match` (free match, set up by the caller), `review/last` (last saved game).
  * The last three also need a [LaunchAction], see [action].
  */
@@ -69,9 +72,10 @@ object LaunchTarget {
     }
 
     /** The action [target] needs once the app is up, built from [freeMatch] for `free-match`; null when it only needs the stack. */
-    fun action(target: String?, freeMatch: app.chesstier.game.FreeMatchSetup? = null): LaunchAction? {
+    fun action(target: String?, freeMatch: app.chesstier.game.FreeMatchSetup? = null, solve: Boolean = false): LaunchAction? {
         val parts = target?.split('/') ?: return null
         return when {
+            solve && parts.first() in setOf("puzzle", "lesson") && stop(parts, puzzle = true) != null -> LaunchAction.SolvePuzzle
             parts == listOf("review", "last") -> LaunchAction.OpenLastReview
             parts == listOf("free-match") -> freeMatch?.let(LaunchAction::StartFreeMatch)
             parts.first() == "lesson-match" -> stop(parts, puzzle = false)?.let { LaunchAction.StartTrailMatch(it.number) }
