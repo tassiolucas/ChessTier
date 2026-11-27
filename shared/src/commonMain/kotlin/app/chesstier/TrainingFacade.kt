@@ -1161,7 +1161,8 @@ class TrainingFacade(
     private suspend fun awardBadge(insight: MoveInsight) {
         val hit = BadgePolicy.pick(insight) ?: return
         runCatching {
-            val total = progress.recordConceptUse(hit.concept.id)
+            // Na partida livre o selo aparece, mas o uso do conceito não é gravado (#677).
+            val total = if (freeMatch != null) (progress.conceptUses()[hit.concept.id] ?: 0) + 1 else progress.recordConceptUse(hit.concept.id)
             val firstTime = total <= 1
             if (badgeThrottle.allow(insight.ply, firstTime)) {
                 (badges as MutableSharedFlow).emit(BadgeEvent(hit.concept.id, insight.to, firstTime = firstTime, ply = insight.ply))
@@ -1487,6 +1488,9 @@ class TrainingFacade(
 
     /** The marked game is an Academy opening game played against the book (#522): Academy header, no tutor greeting. */
     val inOpeningBookMatch: Boolean get() = freeMatch?.book != null
+
+    /** Partida livre (inclui o jogo de estudo de abertura): fora da história, sem rótulo de andar nem progresso de lições (#677). */
+    val inFreeMatch: Boolean get() = freeMatch != null
 
     /** The opening strip of the book match after the moves played ([movesUci] from the start); empty outside one. */
     fun bookTrail(movesUci: List<String>): app.chesstier.openings.book.BookTrail =
@@ -2629,30 +2633,33 @@ class TrainingFacade(
                     countsForRating = proofOpponent == null && trailSettled == null && !freeSettled,
                 )
                 progress.addCoachNote("post_game", review)
-                // Memória do coach: estatísticas por conceito, erros recorrentes e evolução.
-                val update = app.chesstier.memory.StatsUpdater.apply(
-                    progress.getStats(), _insights.value, app.chesstier.analysis.OpeningBook.name(snap.movesUci),
-                    app.chesstier.data.playerScore(result, userColor.name.lowercase()), isoTimestamp(),
-                )
-                progress.saveStats(update.stats)
-                // Árvore de conhecimentos: domínio, apresentados nesta partida e tier.
-                val mastery = app.chesstier.knowledge.MasteryEngine.applyGame(_knowledge.value, _insights.value, presentedThisGame.toSet(), isoTimestamp())
-                presentedThisGame.clear()
-                _knowledge.value = mastery.book
-                progress.saveKnowledge(mastery.book)
-                memory = buildMemory(update.stats)
-                mastery.events.filterIsInstance<app.chesstier.knowledge.KnowledgeEvent.Mastered>().firstOrNull()?.let { ev ->
-                    ev.node.lead?.let { speak(director.onMastered(it, ev.node.title)) }
-                }
-                mastery.events.filterIsInstance<app.chesstier.knowledge.KnowledgeEvent.TierUp>().lastOrNull()?.let {
-                    _tierUp.value = it.to
-                    speak(director.onTierUp(it.to.title))
-                }
-                progress.saveProfile(
-                    progress.getProfile().copy(recurringMistakes = app.chesstier.memory.StatsUpdater.recurring(update.stats).map { it.id }),
-                )
-                update.events.filterIsInstance<app.chesstier.memory.MemoryEvent.Improvement>().firstOrNull()?.let {
-                    speak(director.onImprovement(it.concept, it.games))
+                // A partida livre não muda as lições: sem estatísticas por conceito, conhecimento nem erros recorrentes (#677).
+                if (freeSettled) presentedThisGame.clear() else {
+                    // Memória do coach: estatísticas por conceito, erros recorrentes e evolução.
+                    val update = app.chesstier.memory.StatsUpdater.apply(
+                        progress.getStats(), _insights.value, app.chesstier.analysis.OpeningBook.name(snap.movesUci),
+                        app.chesstier.data.playerScore(result, userColor.name.lowercase()), isoTimestamp(),
+                    )
+                    progress.saveStats(update.stats)
+                    // Árvore de conhecimentos: domínio, apresentados nesta partida e tier.
+                    val mastery = app.chesstier.knowledge.MasteryEngine.applyGame(_knowledge.value, _insights.value, presentedThisGame.toSet(), isoTimestamp())
+                    presentedThisGame.clear()
+                    _knowledge.value = mastery.book
+                    progress.saveKnowledge(mastery.book)
+                    memory = buildMemory(update.stats)
+                    mastery.events.filterIsInstance<app.chesstier.knowledge.KnowledgeEvent.Mastered>().firstOrNull()?.let { ev ->
+                        ev.node.lead?.let { speak(director.onMastered(it, ev.node.title)) }
+                    }
+                    mastery.events.filterIsInstance<app.chesstier.knowledge.KnowledgeEvent.TierUp>().lastOrNull()?.let {
+                        _tierUp.value = it.to
+                        speak(director.onTierUp(it.to.title))
+                    }
+                    progress.saveProfile(
+                        progress.getProfile().copy(recurringMistakes = app.chesstier.memory.StatsUpdater.recurring(update.stats).map { it.id }),
+                    )
+                    update.events.filterIsInstance<app.chesstier.memory.MemoryEvent.Improvement>().firstOrNull()?.let {
+                        speak(director.onImprovement(it.concept, it.games))
+                    }
                 }
                 _profile.value = progress.getProfile()
                 _recentGames.value = progress.recentGames(20)

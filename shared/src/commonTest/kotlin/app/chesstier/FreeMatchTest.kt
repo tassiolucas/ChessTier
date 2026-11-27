@@ -75,6 +75,33 @@ class FreeMatchTest {
         assertEquals(1, facade.recentGames.value.size)
     }
 
+    /** AC-JOG-11 / #677: a partida livre não mexe em lições (conhecimento, estatísticas por conceito); o subtítulo promete isso. */
+    @Test
+    fun freeMatchLeavesLessonProgressUntouched() = runTest {
+        val progress = LocalProgressRepository(InMemoryKeyValueStore())
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = FreeMatchEngine(), progress = progress)
+            .also { it.setTeachMode(TeachMode.NEVER); it.initialize() }
+        val stats = progress.getStats()
+        val knowledge = progress.getKnowledge()
+        val concepts = progress.conceptUses()
+        facade.beginFreeMatch(setup)
+        facade.startMarkedGame(null)
+        facade.resign()
+        assertEquals(1, facade.recentGames.value.size)
+        assertEquals(stats, progress.getStats(), "stats.v1 mudou na partida livre")
+        assertEquals(knowledge, progress.getKnowledge(), "knowledge.v1 mudou na partida livre")
+        assertEquals(concepts, progress.conceptUses(), "concepts.v1 mudou na partida livre")
+    }
+
+    /** AC-JOG-11 / #677: a UI precisa saber que a partida é livre para tirar "ANDAR" e o aviso de primeira partida. */
+    @Test
+    fun knowsWhenTheMatchIsFree() = runTest {
+        val facade = facade(FreeMatchEngine())
+        assertTrue(!facade.inFreeMatch)
+        facade.beginFreeMatch(setup)
+        assertTrue(facade.inFreeMatch)
+    }
+
     @Test
     fun maiaOnlyPlaysItsBins() {
         assertEquals(EngineKind.HUMAN_MAIA, freeOpponentSpec(EngineKind.HUMAN_MAIA, 400).kind)
