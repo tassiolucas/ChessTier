@@ -69,10 +69,79 @@ jobs:
           ./gradlew :composeApp:bundleRelease :composeApp:assembleRelease --no-daemon
           scripts/ci/measure-size.sh composeApp/build/outputs >> "$GITHUB_STEP_SUMMARY"
 
+  # Gate de prints (docs/qa/mapa-de-telas): todas as telas do mapa em retrato, paisagem e fonte 1,3, com checagem de layout e
+  # comparação com as goldens versionadas. Uma matriz de 4 jobs em paralelo, cada um com um grupo de abas (meta: < 6 min).
+  prints:
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [Inicio, JogoLivre, Licoes, Academia]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-ci
+        with:
+          google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      - name: Gate de prints (${{ matrix.group }})
+        run: ./gradlew :composeApp:desktopTest -PscreenTests=all --tests '*PrintGate${{ matrix.group }}ScreenshotTest' --no-daemon --continue
+      - uses: ./.github/actions/report
+        if: always()
+        with:
+          name: prints-${{ matrix.group }}
+      - name: Prints deste grupo
+        id: shots
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v6
+        with:
+          name: prints-${{ matrix.group }}
+          path: composeApp/build/reports/prints/
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: ./.github/actions/upload-warning
+        if: always()
+        with:
+          outcome: ${{ steps.shots.outcome }}
+          what: prints-${{ matrix.group }}
+
+  # Junta os 4 grupos numa galeria só (index.html agrupado por tela e orientação) para o Gestor revisar.
+  galeria:
+    if: always()
+    needs: [prints]
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        continue-on-error: true
+        with:
+          pattern: prints-*
+          path: galeria
+          merge-multiple: true
+      - name: Montar a galeria
+        run: |
+          mkdir -p galeria
+          python3 -I scripts/qa/prints-gallery.py galeria | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Galeria de prints
+        id: gallery
+        continue-on-error: true
+        uses: actions/upload-artifact@v6
+        with:
+          name: galeria-prints
+          path: galeria/
+          if-no-files-found: warn
+          retention-days: 14
+      - uses: ./.github/actions/upload-warning
+        if: always()
+        with:
+          outcome: ${{ steps.gallery.outcome }}
+          what: galeria-prints (abra index.html)
+
   # Required check used by the manager for merge. Keep the name `testes`.
   testes:
     if: always()
-    needs: [shared, compose-unit, apk]
+    needs: [shared, compose-unit, apk, prints, galeria]
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 5
     steps:

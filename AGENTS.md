@@ -22,6 +22,7 @@
 ## Testes e CI
 
 - Dev roda só os testes da tarefa; a suíte completa é do CI (`testes` agrega `shared`, `compose-unit`, `apk`).
+- Exceção: o **gate de prints** (`PrintGate*ScreenshotTest`, job `prints`) roda em todo PR e publica a galeria (`galeria-prints`); ver `CLAUDE.md`.
 - Testes de tela (`*ScreenshotTest`, `*TourTest`, pacote `sim`) saem do PR e rodam no workflow `regression.yml` (manual/agendado). Detalhes em `CLAUDE.md`.
 
 ## Fábrica (processo aprovado pelo Tássio)

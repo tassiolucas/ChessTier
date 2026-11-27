@@ -239,9 +239,21 @@ val screenTestPatterns = listOf(
     "app.chesstier.intro.IntroRestoredStateTest",
 )
 
+val printsGallery = tasks.register<Exec>("printsGallery") {
+    description = "Builds build/reports/prints/index.html from the print gate results."
+    onlyIf { layout.buildDirectory.dir("reports/prints/data").get().asFile.isDirectory }
+    isIgnoreExitValue = true
+    commandLine("python3", "-I", rootProject.file("scripts/qa/prints-gallery.py").path, layout.buildDirectory.dir("reports/prints").get().asFile.path)
+}
+
 tasks.matching { it.name == "desktopTest" }.configureEach {
     val test = this as Test
     test.maxHeapSize = "1g"
+    // Print gate (app.chesstier.gate): -PupdateGoldens regrava as goldens de propósito, -PbaselineKnown regrava os defeitos aceitos.
+    test.systemProperty("prints.update", providers.gradleProperty("updateGoldens").isPresent.toString())
+    test.systemProperty("prints.baseline", providers.gradleProperty("baselineKnown").isPresent.toString())
+    // The gallery (build/reports/prints/index.html) is built from what the gate wrote, pass or fail.
+    test.finalizedBy(printsGallery)
     // The CI log shows why a test failed (message and cause), not only the exception class.
     test.testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
     when (val mode = providers.gradleProperty("screenTests").getOrElse("all")) {

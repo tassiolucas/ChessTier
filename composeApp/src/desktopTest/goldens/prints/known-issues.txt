@@ -1,0 +1,517 @@
+# Defeitos de layout conhecidos (aceitos até serem corrigidos). Regravar: -PbaselineKnown. Cada linha: tela/estado/viewport: problema.
+academy/boas-vindas-paisagem-fonte13: no fim da rolagem "Entendi" fica sob "Finais Lição, posição e jogo contra o mo" (botão ou barra fixa)
+academy/boas-vindas-paisagem-fonte13: no fim da rolagem "Finais Lição, posição e jogo contra o mo" fica sob "ACADEMIA Como funciona O QUE TEM AQUI Ab" (botão ou barra fixa)
+academy/boas-vindas-paisagem-fonte13: no fim da rolagem "Finais Lição, posição e jogo contra o mo" fica sob "Entendi" (botão ou barra fixa)
+academy/boas-vindas-paisagem-fonte13: no fim da rolagem "Finais Lição, posição e jogo contra o mo" fica sob "Não exibir mais" (botão ou barra fixa)
+academy/boas-vindas-paisagem-fonte13: no fim da rolagem "Não exibir mais" fica sob "Finais Lição, posição e jogo contra o mo" (botão ou barra fixa)
+academy/boas-vindas-paisagem-fonte13: no fim da rolagem "Táticas Puzzles por tema, perto do seu n" fica sob "ACADEMIA Como funciona O QUE TEM AQUI Ab" (botão ou barra fixa)
+academy/boas-vindas-paisagem-fonte13: no fim da rolagem "Táticas Puzzles por tema, perto do seu n" fica sob "×" (botão ou barra fixa)
+academy/boas-vindas-paisagem-fonte13: no fim da rolagem "×" fica sob "Táticas Puzzles por tema, perto do seu n" (botão ou barra fixa)
+academy/boas-vindas-paisagem: no fim da rolagem "Entendi" fica sob "Finais Lição, posição e jogo contra o mo" (botão ou barra fixa)
+academy/boas-vindas-paisagem: no fim da rolagem "Finais Lição, posição e jogo contra o mo" fica sob "ACADEMIA Como funciona O QUE TEM AQUI Ab" (botão ou barra fixa)
+academy/boas-vindas-paisagem: no fim da rolagem "Finais Lição, posição e jogo contra o mo" fica sob "Entendi" (botão ou barra fixa)
+academy/boas-vindas-paisagem: no fim da rolagem "Finais Lição, posição e jogo contra o mo" fica sob "Não exibir mais" (botão ou barra fixa)
+academy/boas-vindas-paisagem: no fim da rolagem "Meio de jogo Qual é o plano aqui? Lição " fica sob "ACADEMIA Como funciona O QUE TEM AQUI Ab" (botão ou barra fixa)
+academy/boas-vindas-paisagem: no fim da rolagem "Não exibir mais" fica sob "Finais Lição, posição e jogo contra o mo" (botão ou barra fixa)
+academy/boas-vindas-paisagem: no fim da rolagem "Táticas Puzzles por tema, perto do seu n" fica sob "ACADEMIA Como funciona O QUE TEM AQUI Ab" (botão ou barra fixa)
+academy/boas-vindas-paisagem: no fim da rolagem "Táticas Puzzles por tema, perto do seu n" fica sob "×" (botão ou barra fixa)
+academy/boas-vindas-paisagem: no fim da rolagem "×" fica sob "Táticas Puzzles por tema, perto do seu n" (botão ou barra fixa)
+academy/boas-vindas-retrato-fonte13: no fim da rolagem "Aberturas Treine a linha, lance a lance," fica sob "ACADEMIA Como funciona O QUE TEM AQUI Ab" (botão ou barra fixa)
+academy/boas-vindas-retrato-fonte13: no fim da rolagem "Entendi" fica sob "Finais Lição, posição e jogo contra o mo" (botão ou barra fixa)
+academy/boas-vindas-retrato-fonte13: no fim da rolagem "Finais Lição, posição e jogo contra o mo" fica sob "ACADEMIA Como funciona O QUE TEM AQUI Ab" (botão ou barra fixa)
+academy/boas-vindas-retrato-fonte13: no fim da rolagem "Finais Lição, posição e jogo contra o mo" fica sob "Entendi" (botão ou barra fixa)
+academy/boas-vindas-retrato-fonte13: no fim da rolagem "Finais Lição, posição e jogo contra o mo" fica sob "Não exibir mais" (botão ou barra fixa)
+academy/boas-vindas-retrato-fonte13: no fim da rolagem "Meio de jogo Qual é o plano aqui? Lição " fica sob "ACADEMIA Como funciona O QUE TEM AQUI Ab" (botão ou barra fixa)
+academy/boas-vindas-retrato-fonte13: no fim da rolagem "Meio de jogo Qual é o plano aqui? Lição " fica sob "×" (botão ou barra fixa)
+academy/boas-vindas-retrato-fonte13: no fim da rolagem "Não exibir mais" fica sob "Finais Lição, posição e jogo contra o mo" (botão ou barra fixa)
+academy/boas-vindas-retrato-fonte13: no fim da rolagem "Táticas Puzzles por tema, perto do seu n" fica sob "ACADEMIA Como funciona O QUE TEM AQUI Ab" (botão ou barra fixa)
+academy/boas-vindas-retrato-fonte13: no fim da rolagem "×" fica sob "Meio de jogo Qual é o plano aqui? Lição " (botão ou barra fixa)
+academy/boas-vindas-retrato: no fim da rolagem "Aberturas Treine a linha, lance a lance," fica sob "ACADEMIA Como funciona O QUE TEM AQUI Ab" (botão ou barra fixa)
+academy/boas-vindas-retrato: no fim da rolagem "Aberturas Treine a linha, lance a lance," fica sob "×" (botão ou barra fixa)
+academy/boas-vindas-retrato: no fim da rolagem "Aberturas, meio de jogo, táticas e finai" fica sob "ACADEMIA Como funciona O QUE TEM AQUI Ab" (botão ou barra fixa)
+academy/boas-vindas-retrato: no fim da rolagem "Entendi" fica sob "Finais Lição, posição e jogo contra o mo" (botão ou barra fixa)
+academy/boas-vindas-retrato: no fim da rolagem "Finais Lição, posição e jogo contra o mo" fica sob "ACADEMIA Como funciona O QUE TEM AQUI Ab" (botão ou barra fixa)
+academy/boas-vindas-retrato: no fim da rolagem "Finais Lição, posição e jogo contra o mo" fica sob "Entendi" (botão ou barra fixa)
+academy/boas-vindas-retrato: no fim da rolagem "Finais Lição, posição e jogo contra o mo" fica sob "Não exibir mais" (botão ou barra fixa)
+academy/boas-vindas-retrato: no fim da rolagem "Meio de jogo Qual é o plano aqui? Lição " fica sob "ACADEMIA Como funciona O QUE TEM AQUI Ab" (botão ou barra fixa)
+academy/boas-vindas-retrato: no fim da rolagem "Não exibir mais" fica sob "Finais Lição, posição e jogo contra o mo" (botão ou barra fixa)
+academy/boas-vindas-retrato: no fim da rolagem "Táticas Puzzles por tema, perto do seu n" fica sob "ACADEMIA Como funciona O QUE TEM AQUI Ab" (botão ou barra fixa)
+academy/boas-vindas-retrato: no fim da rolagem "×" fica sob "Aberturas Treine a linha, lance a lance," (botão ou barra fixa)
+area-endgames/vazio-paisagem: alvo de toque pequeno: "Dama e outros" 712x46dp (mínimo 48dp)
+area-endgames/vazio-paisagem: alvo de toque pequeno: "Mates básicos" 712x46dp (mínimo 48dp)
+area-endgames/vazio-paisagem: alvo de toque pequeno: "Peças menores" 712x46dp (mínimo 48dp)
+area-endgames/vazio-retrato: alvo de toque pequeno: "Dama e outros" 328x46dp (mínimo 48dp)
+area-endgames/vazio-retrato: alvo de toque pequeno: "Finais de peões" 328x46dp (mínimo 48dp)
+area-endgames/vazio-retrato: alvo de toque pequeno: "Finais de torre" 328x46dp (mínimo 48dp)
+area-endgames/vazio-retrato: alvo de toque pequeno: "Mates básicos" 328x46dp (mínimo 48dp)
+area-endgames/vazio-retrato: alvo de toque pequeno: "Peças menores" 328x46dp (mínimo 48dp)
+collectible-detail/conquistada-paisagem-fonte13: alvo de toque pequeno: ""Você caça igual gato. Agora o Raffi te " 754x47dp (mínimo 48dp)
+collectible-detail/conquistada-paisagem-fonte13: alvo de toque pequeno: "‹" 27x36dp (mínimo 48dp)
+collectible-detail/conquistada-paisagem: alvo de toque pequeno: ""Você caça igual gato. Agora o Raffi te " 754x42dp (mínimo 48dp)
+collectible-detail/conquistada-paisagem: alvo de toque pequeno: "‹" 25x28dp (mínimo 48dp)
+collectible-detail/conquistada-retrato-fonte13: alvo de toque pequeno: "‹" 27x36dp (mínimo 48dp)
+collectible-detail/conquistada-retrato: alvo de toque pequeno: "‹" 25x28dp (mínimo 48dp)
+collectibles/com-progresso-retrato-fonte13: "Andar 1 · conquistada": o texto não cabe na própria caixa (linha 86 de 90px, altura 28 de 16px, reticências=false)
+collectibles/com-progresso-retrato-fonte13: "Andar 2 · em jogo": o texto não cabe na própria caixa (linha 87 de 89px, altura 28 de 16px, reticências=false)
+collectibles/vazio-retrato-fonte13: "Andar 1 · em jogo": o texto não cabe na própria caixa (linha 87 de 90px, altura 28 de 16px, reticências=false)
+exam/abertura-da-prova-paisagem-fonte13: alvo de toque pequeno: "Desafiar Sarah" 768x44dp (mínimo 48dp)
+exam/abertura-da-prova-paisagem: alvo de toque pequeno: "Desafiar Sarah" 768x44dp (mínimo 48dp)
+exam/abertura-da-prova-retrato-fonte13: alvo de toque pequeno: "Desafiar Sarah" 328x44dp (mínimo 48dp)
+exam/abertura-da-prova-retrato: alvo de toque pequeno: "Desafiar Sarah" 328x44dp (mínimo 48dp)
+first-steps/vazio-paisagem-fonte13: alvo de toque pequeno: "Começar do zero" 768x44dp (mínimo 48dp)
+first-steps/vazio-paisagem-fonte13: alvo de toque pequeno: "Já sei jogar" 768x44dp (mínimo 48dp)
+first-steps/vazio-paisagem-fonte13: alvo de toque pequeno: "Oi, eu sou a Sarah! Você não precisa sab" 663x47dp (mínimo 48dp)
+first-steps/vazio-paisagem: alvo de toque pequeno: "Começar do zero" 768x44dp (mínimo 48dp)
+first-steps/vazio-paisagem: alvo de toque pequeno: "Já sei jogar" 768x44dp (mínimo 48dp)
+first-steps/vazio-paisagem: alvo de toque pequeno: "Oi, eu sou a Sarah! Você não precisa sab" 663x42dp (mínimo 48dp)
+first-steps/vazio-retrato-fonte13: alvo de toque pequeno: "Começar do zero" 328x44dp (mínimo 48dp)
+first-steps/vazio-retrato-fonte13: alvo de toque pequeno: "Já sei jogar" 328x44dp (mínimo 48dp)
+first-steps/vazio-retrato: alvo de toque pequeno: "Começar do zero" 328x44dp (mínimo 48dp)
+first-steps/vazio-retrato: alvo de toque pequeno: "Já sei jogar" 328x44dp (mínimo 48dp)
+free-match/balao-longo-paisagem-fonte13: alvo de toque pequeno: "Nc6" 51x44dp (mínimo 48dp)
+free-match/balao-longo-paisagem-fonte13: alvo de toque pequeno: "Qh5" 53x44dp (mínimo 48dp)
+free-match/balao-longo-paisagem-fonte13: alvo de toque pequeno: "Qxf7" 59x44dp (mínimo 48dp)
+free-match/balao-longo-paisagem-fonte13: alvo de toque pequeno: "Seguir jogando" 250x44dp (mínimo 48dp)
+free-match/balao-longo-paisagem-fonte13: alvo de toque pequeno: "Tentar de novo" 249x44dp (mínimo 48dp)
+free-match/balao-longo-paisagem-fonte13: alvo de toque pequeno: "Voltar meu lance" 249x44dp (mínimo 48dp)
+free-match/balao-longo-paisagem-fonte13: alvo de toque pequeno: "e4" 36x44dp (mínimo 48dp)
+free-match/balao-longo-paisagem-fonte13: alvo de toque pequeno: "e5" 36x44dp (mínimo 48dp)
+free-match/balao-longo-paisagem-fonte13: alvo de toque pequeno: "sem rótulo" 44x48dp (mínimo 48dp)
+free-match/balao-longo-paisagem: alvo de toque pequeno: "Nc6" 42x44dp (mínimo 48dp)
+free-match/balao-longo-paisagem: alvo de toque pequeno: "Qh5" 44x44dp (mínimo 48dp)
+free-match/balao-longo-paisagem: alvo de toque pequeno: "Qxf7" 48x44dp (mínimo 48dp)
+free-match/balao-longo-paisagem: alvo de toque pequeno: "Seguir jogando" 250x44dp (mínimo 48dp)
+free-match/balao-longo-paisagem: alvo de toque pequeno: "Tentar de novo" 249x44dp (mínimo 48dp)
+free-match/balao-longo-paisagem: alvo de toque pequeno: "Voltar meu lance" 249x44dp (mínimo 48dp)
+free-match/balao-longo-paisagem: alvo de toque pequeno: "e4" 31x44dp (mínimo 48dp)
+free-match/balao-longo-paisagem: alvo de toque pequeno: "e5" 31x44dp (mínimo 48dp)
+free-match/balao-longo-paisagem: alvo de toque pequeno: "sem rótulo" 44x48dp (mínimo 48dp)
+free-match/balao-longo-retrato-fonte13: "Essa dama saiu cedo demais e o peão de f": o texto não cabe na própria caixa (linha 188 de 191px, altura 127 de 82px, reticências=false)
+free-match/balao-longo-retrato-fonte13: alvo de toque pequeno: "Nc6" 51x44dp (mínimo 48dp)
+free-match/balao-longo-retrato-fonte13: alvo de toque pequeno: "Qh5" 53x44dp (mínimo 48dp)
+free-match/balao-longo-retrato-fonte13: alvo de toque pequeno: "Qxf7" 59x44dp (mínimo 48dp)
+free-match/balao-longo-retrato-fonte13: alvo de toque pequeno: "sem rótulo" 44x48dp (mínimo 48dp)
+free-match/balao-longo-retrato: "Essa dama saiu cedo demais e o peão de f": o texto não cabe na própria caixa (linha 180 de 191px, altura 98 de 82px, reticências=false)
+free-match/balao-longo-retrato: alvo de toque pequeno: "Nc6" 42x44dp (mínimo 48dp)
+free-match/balao-longo-retrato: alvo de toque pequeno: "Qh5" 44x44dp (mínimo 48dp)
+free-match/balao-longo-retrato: alvo de toque pequeno: "Qxf7" 48x44dp (mínimo 48dp)
+free-match/balao-longo-retrato: alvo de toque pequeno: "e4" 31x44dp (mínimo 48dp)
+free-match/balao-longo-retrato: alvo de toque pequeno: "e5" 31x44dp (mínimo 48dp)
+free-match/balao-longo-retrato: alvo de toque pequeno: "sem rótulo" 44x48dp (mínimo 48dp)
+free-match/com-lances-paisagem-fonte13: alvo de toque pequeno: "Nf3" 46x44dp (mínimo 48dp)
+free-match/com-lances-paisagem-fonte13: alvo de toque pequeno: "Nf6" 46x44dp (mínimo 48dp)
+free-match/com-lances-paisagem-fonte13: alvo de toque pequeno: "d6" 37x44dp (mínimo 48dp)
+free-match/com-lances-paisagem-fonte13: alvo de toque pequeno: "e4" 36x44dp (mínimo 48dp)
+free-match/com-lances-paisagem-fonte13: alvo de toque pequeno: "sem rótulo" 44x48dp (mínimo 48dp)
+free-match/com-lances-paisagem: alvo de toque pequeno: "Nf3" 38x44dp (mínimo 48dp)
+free-match/com-lances-paisagem: alvo de toque pequeno: "Nf6" 38x44dp (mínimo 48dp)
+free-match/com-lances-paisagem: alvo de toque pequeno: "d6" 31x44dp (mínimo 48dp)
+free-match/com-lances-paisagem: alvo de toque pequeno: "e4" 31x44dp (mínimo 48dp)
+free-match/com-lances-paisagem: alvo de toque pequeno: "sem rótulo" 44x48dp (mínimo 48dp)
+free-match/com-lances-retrato-fonte13: "Saímos da teoria. Agora vale o que você ": o texto não cabe na própria caixa (linha 159 de 191px, altura 125 de 82px, reticências=false)
+free-match/com-lances-retrato-fonte13: alvo de toque pequeno: "Nf3" 46x44dp (mínimo 48dp)
+free-match/com-lances-retrato-fonte13: alvo de toque pequeno: "Nf6" 46x44dp (mínimo 48dp)
+free-match/com-lances-retrato-fonte13: alvo de toque pequeno: "d6" 37x44dp (mínimo 48dp)
+free-match/com-lances-retrato-fonte13: alvo de toque pequeno: "e4" 36x44dp (mínimo 48dp)
+free-match/com-lances-retrato-fonte13: alvo de toque pequeno: "sem rótulo" 44x48dp (mínimo 48dp)
+free-match/com-lances-retrato: alvo de toque pequeno: "Nf3" 38x44dp (mínimo 48dp)
+free-match/com-lances-retrato: alvo de toque pequeno: "Nf6" 38x44dp (mínimo 48dp)
+free-match/com-lances-retrato: alvo de toque pequeno: "d6" 31x44dp (mínimo 48dp)
+free-match/com-lances-retrato: alvo de toque pequeno: "e4" 31x44dp (mínimo 48dp)
+free-match/com-lances-retrato: alvo de toque pequeno: "sem rótulo" 44x48dp (mínimo 48dp)
+free-play/com-partida-paisagem-fonte13: alvo de toque pequeno: "Nf3" 46x44dp (mínimo 48dp)
+free-play/com-partida-paisagem-fonte13: alvo de toque pequeno: "Nf6" 46x44dp (mínimo 48dp)
+free-play/com-partida-paisagem-fonte13: alvo de toque pequeno: "d6" 37x44dp (mínimo 48dp)
+free-play/com-partida-paisagem-fonte13: alvo de toque pequeno: "e4" 36x44dp (mínimo 48dp)
+free-play/com-partida-paisagem-fonte13: alvo de toque pequeno: "sem rótulo" 44x48dp (mínimo 48dp)
+free-play/com-partida-paisagem: alvo de toque pequeno: "Nf3" 38x44dp (mínimo 48dp)
+free-play/com-partida-paisagem: alvo de toque pequeno: "Nf6" 38x44dp (mínimo 48dp)
+free-play/com-partida-paisagem: alvo de toque pequeno: "d6" 31x44dp (mínimo 48dp)
+free-play/com-partida-paisagem: alvo de toque pequeno: "e4" 31x44dp (mínimo 48dp)
+free-play/com-partida-paisagem: alvo de toque pequeno: "sem rótulo" 44x48dp (mínimo 48dp)
+free-play/com-partida-retrato-fonte13: "Saímos da teoria. Agora vale o que você ": o texto não cabe na própria caixa (linha 159 de 191px, altura 125 de 82px, reticências=false)
+free-play/com-partida-retrato-fonte13: alvo de toque pequeno: "Nf3" 46x44dp (mínimo 48dp)
+free-play/com-partida-retrato-fonte13: alvo de toque pequeno: "Nf6" 46x44dp (mínimo 48dp)
+free-play/com-partida-retrato-fonte13: alvo de toque pequeno: "d6" 37x44dp (mínimo 48dp)
+free-play/com-partida-retrato-fonte13: alvo de toque pequeno: "e4" 36x44dp (mínimo 48dp)
+free-play/com-partida-retrato-fonte13: alvo de toque pequeno: "sem rótulo" 44x48dp (mínimo 48dp)
+free-play/com-partida-retrato: alvo de toque pequeno: "Nf3" 38x44dp (mínimo 48dp)
+free-play/com-partida-retrato: alvo de toque pequeno: "Nf6" 38x44dp (mínimo 48dp)
+free-play/com-partida-retrato: alvo de toque pequeno: "d6" 31x44dp (mínimo 48dp)
+free-play/com-partida-retrato: alvo de toque pequeno: "e4" 31x44dp (mínimo 48dp)
+free-play/com-partida-retrato: alvo de toque pequeno: "sem rótulo" 44x48dp (mínimo 48dp)
+free-play/vazio-paisagem-fonte13: alvo de toque pequeno: "Blitz" 184x44dp (mínimo 48dp)
+free-play/vazio-paisagem-fonte13: alvo de toque pequeno: "Brancas" 183x44dp (mínimo 48dp)
+free-play/vazio-paisagem-fonte13: alvo de toque pequeno: "Bullet" 183x44dp (mínimo 48dp)
+free-play/vazio-paisagem-fonte13: alvo de toque pequeno: "Clássico" 184x44dp (mínimo 48dp)
+free-play/vazio-paisagem-fonte13: alvo de toque pequeno: "Começar a partida" 372x44dp (mínimo 48dp)
+free-play/vazio-paisagem-fonte13: alvo de toque pequeno: "Maia" 183x44dp (mínimo 48dp)
+free-play/vazio-paisagem-fonte13: alvo de toque pequeno: "Pretas" 184x44dp (mínimo 48dp)
+free-play/vazio-paisagem-fonte13: alvo de toque pequeno: "Rápido" 183x44dp (mínimo 48dp)
+free-play/vazio-paisagem-fonte13: alvo de toque pequeno: "Sem relógio" 375x44dp (mínimo 48dp)
+free-play/vazio-paisagem-fonte13: alvo de toque pequeno: "Stockfish" 184x44dp (mínimo 48dp)
+free-play/vazio-paisagem-fonte13: alvo de toque pequeno: "Trocar" 184x44dp (mínimo 48dp)
+free-play/vazio-paisagem: alvo de toque pequeno: "Blitz" 184x44dp (mínimo 48dp)
+free-play/vazio-paisagem: alvo de toque pequeno: "Brancas" 183x44dp (mínimo 48dp)
+free-play/vazio-paisagem: alvo de toque pequeno: "Bullet" 183x44dp (mínimo 48dp)
+free-play/vazio-paisagem: alvo de toque pequeno: "Clássico" 184x44dp (mínimo 48dp)
+free-play/vazio-paisagem: alvo de toque pequeno: "Começar a partida" 372x44dp (mínimo 48dp)
+free-play/vazio-paisagem: alvo de toque pequeno: "Maia" 183x44dp (mínimo 48dp)
+free-play/vazio-paisagem: alvo de toque pequeno: "No meu nível" 120x44dp (mínimo 48dp)
+free-play/vazio-paisagem: alvo de toque pequeno: "Pretas" 184x44dp (mínimo 48dp)
+free-play/vazio-paisagem: alvo de toque pequeno: "Rápido" 183x44dp (mínimo 48dp)
+free-play/vazio-paisagem: alvo de toque pequeno: "Sem relógio" 375x44dp (mínimo 48dp)
+free-play/vazio-paisagem: alvo de toque pequeno: "Stockfish" 184x44dp (mínimo 48dp)
+free-play/vazio-paisagem: alvo de toque pequeno: "Trocar" 184x44dp (mínimo 48dp)
+free-play/vazio-retrato-fonte13: "Bullet": palavra quebrada no meio em 2 linhas
+free-play/vazio-retrato-fonte13: "Clássico": palavra quebrada no meio em 2 linhas
+free-play/vazio-retrato-fonte13: "Rápido": palavra quebrada no meio em 2 linhas
+free-play/vazio-retrato-fonte13: alvo de toque pequeno: "Blitz" 75x44dp (mínimo 48dp)
+free-play/vazio-retrato-fonte13: alvo de toque pequeno: "Brancas" 159x44dp (mínimo 48dp)
+free-play/vazio-retrato-fonte13: alvo de toque pequeno: "Começar a partida" 323x44dp (mínimo 48dp)
+free-play/vazio-retrato-fonte13: alvo de toque pequeno: "Maia" 159x44dp (mínimo 48dp)
+free-play/vazio-retrato-fonte13: alvo de toque pequeno: "Pretas" 159x44dp (mínimo 48dp)
+free-play/vazio-retrato-fonte13: alvo de toque pequeno: "Sem relógio" 326x44dp (mínimo 48dp)
+free-play/vazio-retrato-fonte13: alvo de toque pequeno: "Stockfish" 159x44dp (mínimo 48dp)
+free-play/vazio-retrato-fonte13: alvo de toque pequeno: "Trocar" 159x44dp (mínimo 48dp)
+free-play/vazio-retrato: "Clássico": palavra quebrada no meio em 2 linhas
+free-play/vazio-retrato: "Rápido": palavra quebrada no meio em 2 linhas
+free-play/vazio-retrato: alvo de toque pequeno: "Blitz" 75x44dp (mínimo 48dp)
+free-play/vazio-retrato: alvo de toque pequeno: "Brancas" 159x44dp (mínimo 48dp)
+free-play/vazio-retrato: alvo de toque pequeno: "Bullet" 75x44dp (mínimo 48dp)
+free-play/vazio-retrato: alvo de toque pequeno: "Começar a partida" 323x44dp (mínimo 48dp)
+free-play/vazio-retrato: alvo de toque pequeno: "Maia" 159x44dp (mínimo 48dp)
+free-play/vazio-retrato: alvo de toque pequeno: "Pretas" 159x44dp (mínimo 48dp)
+free-play/vazio-retrato: alvo de toque pequeno: "Sem relógio" 326x44dp (mínimo 48dp)
+free-play/vazio-retrato: alvo de toque pequeno: "Stockfish" 159x44dp (mínimo 48dp)
+free-play/vazio-retrato: alvo de toque pequeno: "Trocar" 159x44dp (mínimo 48dp)
+free-setup/vazio-paisagem-fonte13: alvo de toque pequeno: "Blitz" 170x44dp (mínimo 48dp)
+free-setup/vazio-paisagem-fonte13: alvo de toque pequeno: "Brancas" 169x44dp (mínimo 48dp)
+free-setup/vazio-paisagem-fonte13: alvo de toque pequeno: "Bullet" 169x44dp (mínimo 48dp)
+free-setup/vazio-paisagem-fonte13: alvo de toque pequeno: "Clássico" 170x44dp (mínimo 48dp)
+free-setup/vazio-paisagem-fonte13: alvo de toque pequeno: "Começar a partida" 344x44dp (mínimo 48dp)
+free-setup/vazio-paisagem-fonte13: alvo de toque pequeno: "Maia" 169x44dp (mínimo 48dp)
+free-setup/vazio-paisagem-fonte13: alvo de toque pequeno: "Pretas" 170x44dp (mínimo 48dp)
+free-setup/vazio-paisagem-fonte13: alvo de toque pequeno: "Rápido" 169x44dp (mínimo 48dp)
+free-setup/vazio-paisagem-fonte13: alvo de toque pequeno: "Sem relógio" 347x44dp (mínimo 48dp)
+free-setup/vazio-paisagem-fonte13: alvo de toque pequeno: "Stockfish" 170x44dp (mínimo 48dp)
+free-setup/vazio-paisagem-fonte13: alvo de toque pequeno: "Trocar" 170x44dp (mínimo 48dp)
+free-setup/vazio-paisagem: alvo de toque pequeno: "Blitz" 170x44dp (mínimo 48dp)
+free-setup/vazio-paisagem: alvo de toque pequeno: "Brancas" 169x44dp (mínimo 48dp)
+free-setup/vazio-paisagem: alvo de toque pequeno: "Bullet" 169x44dp (mínimo 48dp)
+free-setup/vazio-paisagem: alvo de toque pequeno: "Clássico" 170x44dp (mínimo 48dp)
+free-setup/vazio-paisagem: alvo de toque pequeno: "Começar a partida" 344x44dp (mínimo 48dp)
+free-setup/vazio-paisagem: alvo de toque pequeno: "Maia" 169x44dp (mínimo 48dp)
+free-setup/vazio-paisagem: alvo de toque pequeno: "Pretas" 170x44dp (mínimo 48dp)
+free-setup/vazio-paisagem: alvo de toque pequeno: "Rápido" 169x44dp (mínimo 48dp)
+free-setup/vazio-paisagem: alvo de toque pequeno: "Sem relógio" 347x44dp (mínimo 48dp)
+free-setup/vazio-paisagem: alvo de toque pequeno: "Stockfish" 170x44dp (mínimo 48dp)
+free-setup/vazio-paisagem: alvo de toque pequeno: "Trocar" 170x44dp (mínimo 48dp)
+free-setup/vazio-retrato-fonte13: "Bullet": palavra quebrada no meio em 2 linhas
+free-setup/vazio-retrato-fonte13: "Clássico": palavra quebrada no meio em 2 linhas
+free-setup/vazio-retrato-fonte13: "Rápido": palavra quebrada no meio em 2 linhas
+free-setup/vazio-retrato-fonte13: alvo de toque pequeno: "Blitz" 75x44dp (mínimo 48dp)
+free-setup/vazio-retrato-fonte13: alvo de toque pequeno: "Brancas" 159x44dp (mínimo 48dp)
+free-setup/vazio-retrato-fonte13: alvo de toque pequeno: "Começar a partida" 323x44dp (mínimo 48dp)
+free-setup/vazio-retrato-fonte13: alvo de toque pequeno: "Maia" 159x44dp (mínimo 48dp)
+free-setup/vazio-retrato-fonte13: alvo de toque pequeno: "Pretas" 159x44dp (mínimo 48dp)
+free-setup/vazio-retrato-fonte13: alvo de toque pequeno: "Sem relógio" 326x44dp (mínimo 48dp)
+free-setup/vazio-retrato-fonte13: alvo de toque pequeno: "Stockfish" 159x44dp (mínimo 48dp)
+free-setup/vazio-retrato-fonte13: alvo de toque pequeno: "Trocar" 159x44dp (mínimo 48dp)
+free-setup/vazio-retrato: "Clássico": palavra quebrada no meio em 2 linhas
+free-setup/vazio-retrato: "Rápido": palavra quebrada no meio em 2 linhas
+free-setup/vazio-retrato: alvo de toque pequeno: "Blitz" 75x44dp (mínimo 48dp)
+free-setup/vazio-retrato: alvo de toque pequeno: "Brancas" 159x44dp (mínimo 48dp)
+free-setup/vazio-retrato: alvo de toque pequeno: "Bullet" 75x44dp (mínimo 48dp)
+free-setup/vazio-retrato: alvo de toque pequeno: "Começar a partida" 323x44dp (mínimo 48dp)
+free-setup/vazio-retrato: alvo de toque pequeno: "Maia" 159x44dp (mínimo 48dp)
+free-setup/vazio-retrato: alvo de toque pequeno: "Pretas" 159x44dp (mínimo 48dp)
+free-setup/vazio-retrato: alvo de toque pequeno: "Sem relógio" 326x44dp (mínimo 48dp)
+free-setup/vazio-retrato: alvo de toque pequeno: "Stockfish" 159x44dp (mínimo 48dp)
+free-setup/vazio-retrato: alvo de toque pequeno: "Trocar" 159x44dp (mínimo 48dp)
+intro-video/vazio-paisagem: alvo de toque pequeno: "Pular" 73x41dp (mínimo 48dp)
+intro-video/vazio-retrato: alvo de toque pequeno: "Pular" 73x41dp (mínimo 48dp)
+lesson-complete/conclusao-paisagem-fonte13: alvo de toque pequeno: "Voltar às lições" 768x46dp (mínimo 48dp)
+lesson-complete/conclusao-paisagem: alvo de toque pequeno: "Voltar às lições" 768x46dp (mínimo 48dp)
+lesson-complete/conclusao-retrato-fonte13: alvo de toque pequeno: "Voltar às lições" 328x46dp (mínimo 48dp)
+lesson-complete/conclusao-retrato: alvo de toque pequeno: "Voltar às lições" 328x46dp (mínimo 48dp)
+lessons-map/com-progresso-paisagem-fonte13: "1000–1200": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "1200–1400": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "1400–1600": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "1600–1800": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "1800–2000": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "2000–2200": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "2200–2400": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "2400–2800": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "2800–3000": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "800–1000": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "A torcida já está de pé.": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "Alguém balança o rabo à sua espera.": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "Ao som da música, todos por igual.": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "Aqui as máquinas pensam sozinhas.": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "Cada peça no lugar, cada plano em ordem.": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "Estádio da Colina": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "Floresta das Lendas": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "Fortaleza do Estrategista": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "Ginásio do Último Round": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "Jardim Escondido": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "Laboratório das Cores": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "Mirante das Nuvens": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "Misture com cuidado: tudo muda de cor.": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "Oficina Eletrizante": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "Olhe para cima: algo zumbe lá no alto.": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "Parque do Latido": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "Respire fundo. A campainha vai tocar.": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "Salão da Praça Vermelha": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: "Tudo aqui cresce, respira e se transform": um botão cobre o texto
+lessons-map/com-progresso-paisagem-fonte13: no fim da rolagem "10 Floresta das Lendas 2200–2400 Um cami" fica abaixo da área visível (325 > 298px)
+lessons-map/com-progresso-paisagem: "2200–2400": um botão cobre o texto
+lessons-map/com-progresso-paisagem: "2400–2800": um botão cobre o texto
+lessons-map/com-progresso-paisagem: "2800–3000": um botão cobre o texto
+lessons-map/com-progresso-paisagem: "A torcida já está de pé.": um botão cobre o texto
+lessons-map/com-progresso-paisagem: "Ao som da música, todos por igual.": um botão cobre o texto
+lessons-map/com-progresso-paisagem: "Aqui as máquinas pensam sozinhas.": um botão cobre o texto
+lessons-map/com-progresso-paisagem: "Cada peça no lugar, cada plano em ordem.": um botão cobre o texto
+lessons-map/com-progresso-paisagem: "Estádio da Colina": um botão cobre o texto
+lessons-map/com-progresso-paisagem: "Floresta das Lendas": um botão cobre o texto
+lessons-map/com-progresso-paisagem: "Fortaleza do Estrategista": um botão cobre o texto
+lessons-map/com-progresso-paisagem: "Ginásio do Último Round": um botão cobre o texto
+lessons-map/com-progresso-paisagem: "Jardim Escondido": um botão cobre o texto
+lessons-map/com-progresso-paisagem: "Laboratório das Cores": um botão cobre o texto
+lessons-map/com-progresso-paisagem: "Mirante das Nuvens": um botão cobre o texto
+lessons-map/com-progresso-paisagem: "Misture com cuidado: tudo muda de cor.": um botão cobre o texto
+lessons-map/com-progresso-paisagem: "Oficina Eletrizante": um botão cobre o texto
+lessons-map/com-progresso-paisagem: "Olhe para cima: algo zumbe lá no alto.": um botão cobre o texto
+lessons-map/com-progresso-paisagem: "Parque do Latido": um botão cobre o texto
+lessons-map/com-progresso-paisagem: "Respire fundo. A campainha vai tocar.": um botão cobre o texto
+lessons-map/com-progresso-paisagem: "Salão da Praça Vermelha": um botão cobre o texto
+lessons-map/com-progresso-paisagem: "Tudo aqui cresce, respira e se transform": um botão cobre o texto
+lessons-map/com-progresso-paisagem: "Um caminho longo, uma aventura maior.": um botão cobre o texto
+lessons-map/com-progresso-paisagem: no fim da rolagem "9 Parque do Latido 2000–2200 Alguém bala" fica abaixo da área visível (339 > 301px)
+lessons-map/com-progresso-retrato-fonte13: "2000–2200": um botão cobre o texto
+lessons-map/com-progresso-retrato-fonte13: "2200–2400": um botão cobre o texto
+lessons-map/com-progresso-retrato-fonte13: "2400–2800": um botão cobre o texto
+lessons-map/com-progresso-retrato-fonte13: "Alguém balança o rabo à sua espera.": um botão cobre o texto
+lessons-map/com-progresso-retrato-fonte13: "Aqui as máquinas pensam sozinhas.": um botão cobre o texto
+lessons-map/com-progresso-retrato-fonte13: "Floresta das Lendas": um botão cobre o texto
+lessons-map/com-progresso-retrato-fonte13: "Oficina Eletrizante": um botão cobre o texto
+lessons-map/com-progresso-retrato-fonte13: "Parque do Latido": um botão cobre o texto
+lessons-map/com-progresso-retrato-fonte13: "Salão da Praça Vermelha": um botão cobre o texto
+lessons-map/com-progresso-retrato-fonte13: "Um caminho longo, uma aventura maior.": um botão cobre o texto
+lessons-map/com-progresso-retrato-fonte13: no fim da rolagem "8 Salão da Praça Vermelha 1800–2000 Ao s" fica abaixo da área visível (865 > 738px)
+lessons-map/com-progresso-retrato: "1200–1400": um botão cobre o texto
+lessons-map/com-progresso-retrato: "1400–1600": um botão cobre o texto
+lessons-map/com-progresso-retrato: "1600–1800": um botão cobre o texto
+lessons-map/com-progresso-retrato: "1800–2000": um botão cobre o texto
+lessons-map/com-progresso-retrato: "Ao som da música, todos por igual.": um botão cobre o texto
+lessons-map/com-progresso-retrato: "Estádio da Colina": um botão cobre o texto
+lessons-map/com-progresso-retrato: "Jardim Escondido": um botão cobre o texto
+lessons-map/com-progresso-retrato: "Mirante das Nuvens": um botão cobre o texto
+lessons-map/com-progresso-retrato: "Olhe para cima: algo zumbe lá no alto.": um botão cobre o texto
+lessons-map/com-progresso-retrato: "Salão da Praça Vermelha": um botão cobre o texto
+lessons-map/com-progresso-retrato: "Tudo aqui cresce, respira e se transform": um botão cobre o texto
+lessons-map/com-progresso-retrato: alvo de toque pequeno: "Praia dos Mil Passos 400–800 Raffi · Car" 264x40dp (mínimo 48dp)
+lessons-map/com-progresso-retrato: no fim da rolagem "5 Estádio da Colina 1200–1400 A torcida " fica abaixo da área visível (771 > 741px)
+lessons-map/vazio-paisagem-fonte13: "2200–2400": um botão cobre o texto
+lessons-map/vazio-paisagem-fonte13: "2400–2800": um botão cobre o texto
+lessons-map/vazio-paisagem-fonte13: "2800–3000": um botão cobre o texto
+lessons-map/vazio-paisagem-fonte13: "A torcida já está de pé.": um botão cobre o texto
+lessons-map/vazio-paisagem-fonte13: "Alguém balança o rabo à sua espera.": um botão cobre o texto
+lessons-map/vazio-paisagem-fonte13: "Ao som da música, todos por igual.": um botão cobre o texto
+lessons-map/vazio-paisagem-fonte13: "Aqui as máquinas pensam sozinhas.": um botão cobre o texto
+lessons-map/vazio-paisagem-fonte13: "Cada peça no lugar, cada plano em ordem.": um botão cobre o texto
+lessons-map/vazio-paisagem-fonte13: "Estádio da Colina": um botão cobre o texto
+lessons-map/vazio-paisagem-fonte13: "Floresta das Lendas": um botão cobre o texto
+lessons-map/vazio-paisagem-fonte13: "Fortaleza do Estrategista": um botão cobre o texto
+lessons-map/vazio-paisagem-fonte13: "Ginásio do Último Round": um botão cobre o texto
+lessons-map/vazio-paisagem-fonte13: "Jardim Escondido": um botão cobre o texto
+lessons-map/vazio-paisagem-fonte13: "Laboratório das Cores": um botão cobre o texto
+lessons-map/vazio-paisagem-fonte13: "Mirante das Nuvens": um botão cobre o texto
+lessons-map/vazio-paisagem-fonte13: "Misture com cuidado: tudo muda de cor.": um botão cobre o texto
+lessons-map/vazio-paisagem-fonte13: "Oficina Eletrizante": um botão cobre o texto
+lessons-map/vazio-paisagem-fonte13: "Olhe para cima: algo zumbe lá no alto.": um botão cobre o texto
+lessons-map/vazio-paisagem-fonte13: "Parque do Latido": um botão cobre o texto
+lessons-map/vazio-paisagem-fonte13: "Respire fundo. A campainha vai tocar.": um botão cobre o texto
+lessons-map/vazio-paisagem-fonte13: "Salão da Praça Vermelha": um botão cobre o texto
+lessons-map/vazio-paisagem-fonte13: "Tudo aqui cresce, respira e se transform": um botão cobre o texto
+lessons-map/vazio-paisagem-fonte13: no fim da rolagem "10 Floresta das Lendas 2200–2400 Um cami" fica abaixo da área visível (325 > 298px)
+lessons-map/vazio-paisagem: "2200–2400": um botão cobre o texto
+lessons-map/vazio-paisagem: "2400–2800": um botão cobre o texto
+lessons-map/vazio-paisagem: "Aqui as máquinas pensam sozinhas.": um botão cobre o texto
+lessons-map/vazio-paisagem: "Floresta das Lendas": um botão cobre o texto
+lessons-map/vazio-paisagem: "Oficina Eletrizante": um botão cobre o texto
+lessons-map/vazio-paisagem: "Parque do Latido": um botão cobre o texto
+lessons-map/vazio-paisagem: "Um caminho longo, uma aventura maior.": um botão cobre o texto
+lessons-map/vazio-paisagem: alvo de toque pequeno: "Rua dos Gatos 0–400 Sarah · Gatos" 704x40dp (mínimo 48dp)
+lessons-map/vazio-paisagem: no fim da rolagem "9 Parque do Latido 2000–2200 Alguém bala" fica abaixo da área visível (339 > 301px)
+lessons-map/vazio-retrato-fonte13: "2000–2200": um botão cobre o texto
+lessons-map/vazio-retrato-fonte13: "Alguém balança o rabo à sua espera.": um botão cobre o texto
+lessons-map/vazio-retrato-fonte13: "Floresta das Lendas": um botão cobre o texto
+lessons-map/vazio-retrato-fonte13: "Parque do Latido": um botão cobre o texto
+lessons-map/vazio-retrato-fonte13: "Salão da Praça Vermelha": um botão cobre o texto
+lessons-map/vazio-retrato-fonte13: "Um caminho longo, uma aventura maior.": um botão cobre o texto
+lessons-map/vazio-retrato-fonte13: no fim da rolagem "8 Salão da Praça Vermelha 1800–2000 Ao s" fica abaixo da área visível (865 > 738px)
+lessons-map/vazio-retrato: "1200–1400": um botão cobre o texto
+lessons-map/vazio-retrato: "1400–1600": um botão cobre o texto
+lessons-map/vazio-retrato: "1600–1800": um botão cobre o texto
+lessons-map/vazio-retrato: "Estádio da Colina": um botão cobre o texto
+lessons-map/vazio-retrato: "Jardim Escondido": um botão cobre o texto
+lessons-map/vazio-retrato: "Mirante das Nuvens": um botão cobre o texto
+lessons-map/vazio-retrato: "Olhe para cima: algo zumbe lá no alto.": um botão cobre o texto
+lessons-map/vazio-retrato: "Tudo aqui cresce, respira e se transform": um botão cobre o texto
+lessons-map/vazio-retrato: alvo de toque pequeno: "Rua dos Gatos 0–400 Sarah · Gatos" 264x40dp (mínimo 48dp)
+lessons-map/vazio-retrato: no fim da rolagem "5 Estádio da Colina 1200–1400 A torcida " fica abaixo da área visível (771 > 741px)
+mistake-review/com-posicao-paisagem-fonte13: alvo de toque pequeno: "Dica" 424x44dp (mínimo 48dp)
+mistake-review/com-posicao-paisagem-fonte13: alvo de toque pequeno: "Sua vez. Ache o melhor lance." 319x47dp (mínimo 48dp)
+mistake-review/com-posicao-paisagem-fonte13: alvo de toque pequeno: "Voltar" 81x44dp (mínimo 48dp)
+mistake-review/com-posicao-paisagem: alvo de toque pequeno: "Dica" 424x44dp (mínimo 48dp)
+mistake-review/com-posicao-paisagem: alvo de toque pequeno: "Sua vez. Ache o melhor lance." 319x42dp (mínimo 48dp)
+mistake-review/com-posicao-paisagem: alvo de toque pequeno: "Voltar" 68x44dp (mínimo 48dp)
+mistake-review/com-posicao-retrato-fonte13: alvo de toque pequeno: "Dica" 328x44dp (mínimo 48dp)
+mistake-review/com-posicao-retrato-fonte13: alvo de toque pequeno: "Voltar" 81x44dp (mínimo 48dp)
+mistake-review/com-posicao-retrato: alvo de toque pequeno: "Dica" 328x44dp (mínimo 48dp)
+mistake-review/com-posicao-retrato: alvo de toque pequeno: "Voltar" 68x44dp (mínimo 48dp)
+mistake-review/vazio-paisagem-fonte13: alvo de toque pequeno: "Jogar uma partida" 768x44dp (mínimo 48dp)
+mistake-review/vazio-paisagem-fonte13: alvo de toque pequeno: "Voltar" 81x44dp (mínimo 48dp)
+mistake-review/vazio-paisagem: alvo de toque pequeno: "Jogar uma partida" 768x44dp (mínimo 48dp)
+mistake-review/vazio-paisagem: alvo de toque pequeno: "Voltar" 68x44dp (mínimo 48dp)
+mistake-review/vazio-retrato-fonte13: alvo de toque pequeno: "Jogar uma partida" 328x44dp (mínimo 48dp)
+mistake-review/vazio-retrato-fonte13: alvo de toque pequeno: "Voltar" 81x44dp (mínimo 48dp)
+mistake-review/vazio-retrato: alvo de toque pequeno: "Jogar uma partida" 328x44dp (mínimo 48dp)
+mistake-review/vazio-retrato: alvo de toque pequeno: "Voltar" 68x44dp (mínimo 48dp)
+openings-list/vazio-paisagem-fonte13: alvo de toque pequeno: "Brancas" 237x44dp (mínimo 48dp)
+openings-list/vazio-paisagem-fonte13: alvo de toque pequeno: "Buscar abertura" 688x22dp (mínimo 48dp)
+openings-list/vazio-paisagem-fonte13: alvo de toque pequeno: "Pretas" 237x44dp (mínimo 48dp)
+openings-list/vazio-paisagem-fonte13: alvo de toque pequeno: "Todas" 238x44dp (mínimo 48dp)
+openings-list/vazio-paisagem: alvo de toque pequeno: "Brancas" 237x44dp (mínimo 48dp)
+openings-list/vazio-paisagem: alvo de toque pequeno: "Buscar abertura" 688x17dp (mínimo 48dp)
+openings-list/vazio-paisagem: alvo de toque pequeno: "Pretas" 237x44dp (mínimo 48dp)
+openings-list/vazio-paisagem: alvo de toque pequeno: "Todas" 238x44dp (mínimo 48dp)
+openings-list/vazio-retrato-fonte13: alvo de toque pequeno: "Brancas" 109x44dp (mínimo 48dp)
+openings-list/vazio-retrato-fonte13: alvo de toque pequeno: "Buscar abertura" 304x22dp (mínimo 48dp)
+openings-list/vazio-retrato-fonte13: alvo de toque pequeno: "Pretas" 109x44dp (mínimo 48dp)
+openings-list/vazio-retrato-fonte13: alvo de toque pequeno: "Todas" 110x44dp (mínimo 48dp)
+openings-list/vazio-retrato: alvo de toque pequeno: "Brancas" 109x44dp (mínimo 48dp)
+openings-list/vazio-retrato: alvo de toque pequeno: "Buscar abertura" 304x17dp (mínimo 48dp)
+openings-list/vazio-retrato: alvo de toque pequeno: "Pretas" 109x44dp (mínimo 48dp)
+openings-list/vazio-retrato: alvo de toque pequeno: "Todas" 110x44dp (mínimo 48dp)
+play-lesson/sem-dica-paisagem-fonte13: alvo de toque pequeno: "Dica" 408x44dp (mínimo 48dp)
+play-lesson/sem-dica-paisagem-fonte13: alvo de toque pequeno: "Hoje vamos" 303x47dp (mínimo 48dp)
+play-lesson/sem-dica-paisagem-fonte13: alvo de toque pequeno: "Voltar" 81x44dp (mínimo 48dp)
+play-lesson/sem-dica-paisagem: alvo de toque pequeno: "Dica" 408x44dp (mínimo 48dp)
+play-lesson/sem-dica-paisagem: alvo de toque pequeno: "Hoje vamos" 303x42dp (mínimo 48dp)
+play-lesson/sem-dica-paisagem: alvo de toque pequeno: "Voltar" 68x44dp (mínimo 48dp)
+play-lesson/sem-dica-retrato-fonte13: alvo de toque pequeno: "Dica" 328x44dp (mínimo 48dp)
+play-lesson/sem-dica-retrato-fonte13: alvo de toque pequeno: "Hoje vamos" 223x47dp (mínimo 48dp)
+play-lesson/sem-dica-retrato-fonte13: alvo de toque pequeno: "Voltar" 81x44dp (mínimo 48dp)
+play-lesson/sem-dica-retrato: alvo de toque pequeno: "Dica" 328x44dp (mínimo 48dp)
+play-lesson/sem-dica-retrato: alvo de toque pequeno: "Hoje vamos" 223x42dp (mínimo 48dp)
+play-lesson/sem-dica-retrato: alvo de toque pequeno: "Voltar" 68x44dp (mínimo 48dp)
+tactics-cycle/ciclo-paisagem-fonte13: alvo de toque pequeno: "Dica" 368x44dp (mínimo 48dp)
+tactics-cycle/ciclo-paisagem-fonte13: alvo de toque pequeno: "Ver a solução" 368x44dp (mínimo 48dp)
+tactics-cycle/ciclo-paisagem: alvo de toque pequeno: "Dica" 368x44dp (mínimo 48dp)
+tactics-cycle/ciclo-paisagem: alvo de toque pequeno: "Ver a solução" 368x44dp (mínimo 48dp)
+tactics-cycle/ciclo-retrato-fonte13: alvo de toque pequeno: "Dica" 328x44dp (mínimo 48dp)
+tactics-cycle/ciclo-retrato-fonte13: alvo de toque pequeno: "Ver a solução" 328x44dp (mínimo 48dp)
+tactics-cycle/ciclo-retrato: alvo de toque pequeno: "Dica" 328x44dp (mínimo 48dp)
+tactics-cycle/ciclo-retrato: alvo de toque pequeno: "Ver a solução" 328x44dp (mínimo 48dp)
+tactics-daily/desafio-do-dia-paisagem-fonte13: alvo de toque pequeno: "Dica" 368x44dp (mínimo 48dp)
+tactics-daily/desafio-do-dia-paisagem-fonte13: alvo de toque pequeno: "Ver a solução" 368x44dp (mínimo 48dp)
+tactics-daily/desafio-do-dia-paisagem: alvo de toque pequeno: "Dica" 368x44dp (mínimo 48dp)
+tactics-daily/desafio-do-dia-paisagem: alvo de toque pequeno: "Ver a solução" 368x44dp (mínimo 48dp)
+tactics-daily/desafio-do-dia-retrato-fonte13: alvo de toque pequeno: "Dica" 328x44dp (mínimo 48dp)
+tactics-daily/desafio-do-dia-retrato-fonte13: alvo de toque pequeno: "Ver a solução" 328x44dp (mínimo 48dp)
+tactics-daily/desafio-do-dia-retrato: alvo de toque pequeno: "Dica" 328x44dp (mínimo 48dp)
+tactics-daily/desafio-do-dia-retrato: alvo de toque pequeno: "Ver a solução" 328x44dp (mínimo 48dp)
+tactics-hub/vazio-paisagem-fonte13: alvo de toque pequeno: "Puzzle do dia" 151x44dp (mínimo 48dp)
+tactics-hub/vazio-paisagem: alvo de toque pequeno: "Puzzle do dia" 122x44dp (mínimo 48dp)
+tactics-hub/vazio-retrato-fonte13: alvo de toque pequeno: "Puzzle do dia" 151x44dp (mínimo 48dp)
+tactics-hub/vazio-retrato: alvo de toque pequeno: "Puzzle do dia" 122x44dp (mínimo 48dp)
+tactics-theme/tema-fork-paisagem-fonte13: alvo de toque pequeno: "Dica" 368x44dp (mínimo 48dp)
+tactics-theme/tema-fork-paisagem-fonte13: alvo de toque pequeno: "Ver a solução" 368x44dp (mínimo 48dp)
+tactics-theme/tema-fork-paisagem: alvo de toque pequeno: "Dica" 368x44dp (mínimo 48dp)
+tactics-theme/tema-fork-paisagem: alvo de toque pequeno: "Ver a solução" 368x44dp (mínimo 48dp)
+tactics-theme/tema-fork-retrato-fonte13: alvo de toque pequeno: "Dica" 328x44dp (mínimo 48dp)
+tactics-theme/tema-fork-retrato-fonte13: alvo de toque pequeno: "Ver a solução" 328x44dp (mínimo 48dp)
+tactics-theme/tema-fork-retrato: alvo de toque pequeno: "Dica" 328x44dp (mínimo 48dp)
+tactics-theme/tema-fork-retrato: alvo de toque pequeno: "Ver a solução" 328x44dp (mínimo 48dp)
+trail-raffi/aberta-paisagem-fonte13: alvo de toque pequeno: "Jogar" 104x44dp (mínimo 48dp)
+trail-raffi/aberta-paisagem-fonte13: alvo de toque pequeno: "‹" 26x40dp (mínimo 48dp)
+trail-raffi/aberta-paisagem: alvo de toque pequeno: "Jogar" 92x44dp (mínimo 48dp)
+trail-raffi/aberta-paisagem: alvo de toque pequeno: "‹" 22x30dp (mínimo 48dp)
+trail-raffi/aberta-retrato-fonte13: "QUEBRA-CABEÇA": palavra quebrada no meio em 2 linhas
+trail-raffi/aberta-retrato-fonte13: alvo de toque pequeno: "Jogar" 104x44dp (mínimo 48dp)
+trail-raffi/aberta-retrato-fonte13: alvo de toque pequeno: "‹" 26x40dp (mínimo 48dp)
+trail-raffi/aberta-retrato: alvo de toque pequeno: "Jogar" 92x44dp (mínimo 48dp)
+trail-raffi/aberta-retrato: alvo de toque pequeno: "‹" 22x30dp (mínimo 48dp)
+trail-raffi/bloqueada-paisagem-fonte13: "2200–2400": um botão cobre o texto
+trail-raffi/bloqueada-paisagem-fonte13: "2400–2800": um botão cobre o texto
+trail-raffi/bloqueada-paisagem-fonte13: "2800–3000": um botão cobre o texto
+trail-raffi/bloqueada-paisagem-fonte13: "A torcida já está de pé.": um botão cobre o texto
+trail-raffi/bloqueada-paisagem-fonte13: "Alguém balança o rabo à sua espera.": um botão cobre o texto
+trail-raffi/bloqueada-paisagem-fonte13: "Ao som da música, todos por igual.": um botão cobre o texto
+trail-raffi/bloqueada-paisagem-fonte13: "Aqui as máquinas pensam sozinhas.": um botão cobre o texto
+trail-raffi/bloqueada-paisagem-fonte13: "Cada peça no lugar, cada plano em ordem.": um botão cobre o texto
+trail-raffi/bloqueada-paisagem-fonte13: "Estádio da Colina": um botão cobre o texto
+trail-raffi/bloqueada-paisagem-fonte13: "Floresta das Lendas": um botão cobre o texto
+trail-raffi/bloqueada-paisagem-fonte13: "Fortaleza do Estrategista": um botão cobre o texto
+trail-raffi/bloqueada-paisagem-fonte13: "Ginásio do Último Round": um botão cobre o texto
+trail-raffi/bloqueada-paisagem-fonte13: "Jardim Escondido": um botão cobre o texto
+trail-raffi/bloqueada-paisagem-fonte13: "Laboratório das Cores": um botão cobre o texto
+trail-raffi/bloqueada-paisagem-fonte13: "Mirante das Nuvens": um botão cobre o texto
+trail-raffi/bloqueada-paisagem-fonte13: "Misture com cuidado: tudo muda de cor.": um botão cobre o texto
+trail-raffi/bloqueada-paisagem-fonte13: "Oficina Eletrizante": um botão cobre o texto
+trail-raffi/bloqueada-paisagem-fonte13: "Olhe para cima: algo zumbe lá no alto.": um botão cobre o texto
+trail-raffi/bloqueada-paisagem-fonte13: "Parque do Latido": um botão cobre o texto
+trail-raffi/bloqueada-paisagem-fonte13: "Respire fundo. A campainha vai tocar.": um botão cobre o texto
+trail-raffi/bloqueada-paisagem-fonte13: "Salão da Praça Vermelha": um botão cobre o texto
+trail-raffi/bloqueada-paisagem-fonte13: "Tudo aqui cresce, respira e se transform": um botão cobre o texto
+trail-raffi/bloqueada-paisagem-fonte13: no fim da rolagem "10 Floresta das Lendas 2200–2400 Um cami" fica abaixo da área visível (325 > 298px)
+trail-raffi/bloqueada-paisagem: "2200–2400": um botão cobre o texto
+trail-raffi/bloqueada-paisagem: "2400–2800": um botão cobre o texto
+trail-raffi/bloqueada-paisagem: "Aqui as máquinas pensam sozinhas.": um botão cobre o texto
+trail-raffi/bloqueada-paisagem: "Floresta das Lendas": um botão cobre o texto
+trail-raffi/bloqueada-paisagem: "Oficina Eletrizante": um botão cobre o texto
+trail-raffi/bloqueada-paisagem: "Parque do Latido": um botão cobre o texto
+trail-raffi/bloqueada-paisagem: "Um caminho longo, uma aventura maior.": um botão cobre o texto
+trail-raffi/bloqueada-paisagem: alvo de toque pequeno: "Rua dos Gatos 0–400 Sarah · Gatos" 704x40dp (mínimo 48dp)
+trail-raffi/bloqueada-paisagem: no fim da rolagem "9 Parque do Latido 2000–2200 Alguém bala" fica abaixo da área visível (339 > 301px)
+trail-raffi/bloqueada-retrato-fonte13: "2000–2200": um botão cobre o texto
+trail-raffi/bloqueada-retrato-fonte13: "Alguém balança o rabo à sua espera.": um botão cobre o texto
+trail-raffi/bloqueada-retrato-fonte13: "Floresta das Lendas": um botão cobre o texto
+trail-raffi/bloqueada-retrato-fonte13: "Parque do Latido": um botão cobre o texto
+trail-raffi/bloqueada-retrato-fonte13: "Salão da Praça Vermelha": um botão cobre o texto
+trail-raffi/bloqueada-retrato-fonte13: "Um caminho longo, uma aventura maior.": um botão cobre o texto
+trail-raffi/bloqueada-retrato-fonte13: no fim da rolagem "8 Salão da Praça Vermelha 1800–2000 Ao s" fica abaixo da área visível (865 > 738px)
+trail-raffi/bloqueada-retrato: "1200–1400": um botão cobre o texto
+trail-raffi/bloqueada-retrato: "1400–1600": um botão cobre o texto
+trail-raffi/bloqueada-retrato: "1600–1800": um botão cobre o texto
+trail-raffi/bloqueada-retrato: "Estádio da Colina": um botão cobre o texto
+trail-raffi/bloqueada-retrato: "Jardim Escondido": um botão cobre o texto
+trail-raffi/bloqueada-retrato: "Mirante das Nuvens": um botão cobre o texto
+trail-raffi/bloqueada-retrato: "Olhe para cima: algo zumbe lá no alto.": um botão cobre o texto
+trail-raffi/bloqueada-retrato: "Tudo aqui cresce, respira e se transform": um botão cobre o texto
+trail-raffi/bloqueada-retrato: alvo de toque pequeno: "Rua dos Gatos 0–400 Sarah · Gatos" 264x40dp (mínimo 48dp)
+trail-raffi/bloqueada-retrato: no fim da rolagem "5 Estádio da Colina 1200–1400 A torcida " fica abaixo da área visível (771 > 741px)
+trail-sarah/com-progresso-paisagem-fonte13: alvo de toque pequeno: "Jogar" 104x44dp (mínimo 48dp)
+trail-sarah/com-progresso-paisagem: alvo de toque pequeno: "Jogar" 92x44dp (mínimo 48dp)
+trail-sarah/com-progresso-retrato-fonte13: "QUEBRA-CABEÇA": palavra quebrada no meio em 2 linhas
+trail-sarah/com-progresso-retrato-fonte13: alvo de toque pequeno: "Jogar" 104x44dp (mínimo 48dp)
+trail-sarah/com-progresso-retrato: alvo de toque pequeno: "Jogar" 92x44dp (mínimo 48dp)
+trail-sarah/vazio-paisagem-fonte13: alvo de toque pequeno: "Jogar" 104x44dp (mínimo 48dp)
+trail-sarah/vazio-paisagem-fonte13: alvo de toque pequeno: "‹" 26x40dp (mínimo 48dp)
+trail-sarah/vazio-paisagem: alvo de toque pequeno: "Jogar" 92x44dp (mínimo 48dp)
+trail-sarah/vazio-paisagem: alvo de toque pequeno: "‹" 22x30dp (mínimo 48dp)
+trail-sarah/vazio-retrato-fonte13: "QUEBRA-CABEÇA": palavra quebrada no meio em 2 linhas
+trail-sarah/vazio-retrato-fonte13: alvo de toque pequeno: "Jogar" 104x44dp (mínimo 48dp)
+trail-sarah/vazio-retrato-fonte13: alvo de toque pequeno: "‹" 26x40dp (mínimo 48dp)
+trail-sarah/vazio-retrato: alvo de toque pequeno: "Jogar" 92x44dp (mínimo 48dp)
+trail-sarah/vazio-retrato: alvo de toque pequeno: "‹" 22x30dp (mínimo 48dp)
+tutor-boards/vazio-paisagem-fonte13: alvo de toque pequeno: "‹" 27x36dp (mínimo 48dp)
+tutor-boards/vazio-paisagem: alvo de toque pequeno: "‹" 25x28dp (mínimo 48dp)
+tutor-boards/vazio-retrato-fonte13: alvo de toque pequeno: "‹" 27x36dp (mínimo 48dp)
+tutor-boards/vazio-retrato: alvo de toque pequeno: "‹" 25x28dp (mínimo 48dp)
+welcome/primeira-abertura-paisagem-fonte13: alvo de toque pequeno: "Começar" 710x44dp (mínimo 48dp)
+welcome/primeira-abertura-paisagem: alvo de toque pequeno: "Começar" 710x44dp (mínimo 48dp)
+welcome/primeira-abertura-retrato-fonte13: alvo de toque pequeno: "Começar" 326x44dp (mínimo 48dp)
+welcome/primeira-abertura-retrato: alvo de toque pequeno: "Começar" 326x44dp (mínimo 48dp)
