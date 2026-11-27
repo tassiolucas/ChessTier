@@ -1691,6 +1691,9 @@ class TrainingFacade(
     /** A fala gravada que toca agora (texto e alinhamento): o balão revela as palavras no ritmo dela. */
     val speechCue: StateFlow<app.chesstier.speech.SpeechCue?> get() = speech.cue
 
+    /** true enquanto o balão espera o áudio a caminho (pacote de voz ainda baixando): a tela mostra "pensando". */
+    val speechWaiting: StateFlow<Boolean> get() = speech.waiting
+
     /** App em segundo plano: a fala atual é cortada e nada toca até voltar (o texto continua no balão). */
     fun onAppBackground() = speech.setForeground(false)
 
@@ -1773,7 +1776,10 @@ class TrainingFacade(
     fun preloadLessonSpeech(texts: List<String>) = speech.preload(texts.map { app.chesstier.speech.SpeechLine(it) }, SARAH_ID)
 
     /** Entrou numa lição ou partida: baixa antes as falas do começo (boas-vindas, abertura, primeiras falas) da voz de [owner]. */
-    fun warmUpVoice(owner: String = SARAH_ID) = speech.warmUp(owner)
+    fun warmUpVoice(owner: String = SARAH_ID) {
+        speech.beginSession() // a primeira fala da lição pode esperar até 4 s pelo pacote
+        speech.warmUp(owner)
+    }
 
     /** A abertura da lição de partida foi falada e o início do jogo ainda não; a fala do início espera ela acabar (#625). */
     @Volatile private var lessonOpeningPending = false
@@ -2100,6 +2106,8 @@ class TrainingFacade(
         _profile.value = p
         speech.setMuted(p.voiceMuted)
         voicePack?.select(p.coachId)
+        // Cache frio: o pacote base e as falas do começo baixam já ao abrir o app, em segundo plano, não só ao entrar na partida.
+        setOf(p.coachId, SARAH_ID).forEach { speech.warmUp(it); speech.preloadFamilies(it, APP_OPEN_FAMILIES) }
         _knowledge.value = progress.getKnowledge()
         memory = buildMemory(progress.getStats())
         newDirector()
@@ -2242,6 +2250,7 @@ class TrainingFacade(
 
     /** [opponentId] is the journey opponent (Roster id) of this game; null or an unknown id means a free game. */
     suspend fun startGame(userColor: PlayerColor, opponentId: String? = null) = boardSwitch.withLock {
+        speech.beginSession() // a primeira fala da partida pode esperar até 4 s pelo pacote
         voicePack?.prefetch() // entrar na partida refaz o prefetch do pacote base do tutor (rede que voltou)
         // O "Assunto novo…" abre a partida e é sob demanda: o áudio dele e o das falas do começo baixam já, antes de o jogo ficar pronto.
         voiceOwners().forEach { speech.warmUp(it); speech.preloadFamilies(it, MATCH_ENTRY_FAMILIES) }
@@ -2615,6 +2624,7 @@ class TrainingFacade(
         const val MAX_FEED = 100
         const val DEFAULT_SETUP_INTRO = "Tabuleiro conectado."
         val MATCH_ENTRY_FAMILIES = setOf("MEMORIA", "NOME")
+        val APP_OPEN_FAMILIES = setOf("SAUDA", "MAPA", "MEMORIA", "NOME", "PASSOS")
         val REVIEW_FAMILIES = setOf("REV")
         val MIDDLEGAME_FAMILIES = setOf("PLANO")
 

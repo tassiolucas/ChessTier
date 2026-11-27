@@ -55,4 +55,23 @@ class VoicePackFamilyPreloadTest {
         assertEquals(null, repo.lookup(text("PLANO.coroa.1")))
         assertEquals(null, repo.lookup(text("ERRO.captura.1")))
     }
+
+    @Test
+    fun startFamiliesFromTheAppOpeningAreDownloadedFirstInTheBase() = runTest {
+        val startIds = listOf("SAUDA.oi.1", "MAPA.volta.1", "PASSOS.intro.1", "ERRO.captura.1")
+        val lines = startIds.joinToString(",") { id ->
+            """"${voiceLineHash("sarah", 1, text(id))}":{"id":"$id","text":"${text(id)}","pack":"base","durationMs":1000,"bytes":3}"""
+        }
+        val json = """{"schema":1,"coachId":"sarah","voiceVersion":1,"lines":{$lines}}"""
+        val fetched = mutableListOf<String>()
+        val source = object : VoicePackSource {
+            override suspend fun fetchText(url: String): String? = json
+            override suspend fun fetchBytes(url: String): ByteArray? = byteArrayOf(1, 2, 3).also { fetched += url }
+        }
+        val repo = VoicePackRepository(VoicePackConfig("https://x.test", 1, setOf("sarah"), maxParallelDownloads = 1), source, Store(), CoroutineScope(StandardTestDispatcher(testScheduler)))
+        repo.select("sarah")
+        advanceUntilIdle()
+        val order = fetched.map { url -> startIds.first { voiceLineHash("sarah", 1, text(it)) in url } }
+        assertEquals("ERRO.captura.1", order.last(), "SAUDA, MAPA and PASSOS come before the rest of the base")
+    }
 }

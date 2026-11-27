@@ -143,6 +143,7 @@ fun PlayScreen(
 ) {
     val feed by facade.coachFeed.collectAsState()
     val speechCue by facade.speechCue.collectAsState()
+    val speechWaiting by facade.speechWaiting.collectAsState()
     val showAllAtOnce = facade.profile.collectAsState().value.showFullTextAtOnce
     val chip by facade.coachChip.collectAsState()
     val chipScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -280,6 +281,8 @@ fun PlayScreen(
     val spoken = feed.firstOrNull()
     val bubble = when {
         !cursor.isLive -> stringResource(Res.string.match_viewing_history)
+        // The first speech waits up to 4 s for a cold voice pack: show "thinking" instead of a stale balloon (#657).
+        speechWaiting -> stringResource(Res.string.match_bubble_thinking)
         // Before the first move of a challenge or proof game: who, which level, and that the strength adapts.
         opponentId != null && gameActive && moves.isEmpty() ->
             stringResource(Res.string.match_challenge_notice, opponent.name, opponent.eloMin, opponent.eloMax)

@@ -314,7 +314,7 @@ class VoicePackRepository(
     private fun lineName(coachId: String, version: Int, hash: String) = "$coachId/$version/$hash.mp3"
 
     private companion object {
-        /** Intenções do catálogo da Sarah que abrem uma partida ou lição: boas-vindas, abertura, fase, lição, memória do aluno e nome (prefixo do id). */
-        val START_INTENTS = setOf("SAUDA", "ABERTURA", "FASE", "LICAO", "MEMORIA", "NOME")
+        /** Intenções do catálogo da Sarah que abrem uma partida ou lição: boas-vindas, mapa, abertura, fase, lição, memória do aluno, nome e passos (prefixo do id). */
+        val START_INTENTS = setOf("SAUDA", "MAPA", "ABERTURA", "FASE", "LICAO", "MEMORIA", "NOME", "PASSOS")
     }
 }

@@ -238,4 +238,40 @@ class SpeechQueueSyncTest {
     private fun kotlinx.coroutines.CoroutineScope.launchIdle(q: SpeechQueue, done: CompletableDeferred<Unit>) {
         this.launch { q.awaitIdle(); done.complete(Unit) }
     }
+
+    @Test
+    fun firstSpeechOfASessionWaitsUpToFourSecondsForTheColdPack() = runTest {
+        val (engine, q, _) = setup()
+        engine.states["Assunto novo"] = AudioState.PENDING
+        engine.arrivesAt["Assunto novo"] = 3_500
+        q.beginSession()
+        val shown = mutableListOf<Long>()
+        q.speak("Assunto novo") { shown += testScheduler.currentTime }
+        runCurrent()
+        assertTrue(q.waiting.value, "the screen shows thinking/ellipsis while the pack downloads")
+        advanceTimeBy(3_499); runCurrent()
+        assertTrue(shown.isEmpty(), "no timeout at the short 1.2 s wait")
+        advanceTimeBy(1); runCurrent()
+        assertEquals(listOf(3_500L), shown)
+        assertEquals(listOf("play@3500:Assunto novo"), engine.events, "balloon and voice start together")
+        assertFalse(q.waiting.value)
+    }
+
+    @Test
+    fun firstSpeechGivesUpAtFourSecondsAndLaterSpeechesKeepTheShortWait() = runTest {
+        val (engine, q, _) = setup()
+        engine.states["A"] = AudioState.PENDING
+        engine.arrivesAt["A"] = 600_000
+        engine.states["B"] = AudioState.PENDING
+        engine.arrivesAt["B"] = 600_000
+        q.beginSession()
+        val shownA = mutableListOf<Long>()
+        q.speak("A") { shownA += testScheduler.currentTime }
+        advanceTimeBy(4_000); runCurrent()
+        assertEquals(listOf(4_000L), shownA)
+        val shownB = mutableListOf<Long>()
+        q.speak("B") { shownB += testScheduler.currentTime }
+        advanceTimeBy(1_200); runCurrent()
+        assertEquals(listOf(5_200L), shownB, "only the first speech of the session waits 4 s")
+    }
 }
