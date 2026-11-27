@@ -1,5 +1,6 @@
 # AC-VOZ-12: voz desligada: sem áudio, balões continuam
 # Critério do livro (docs/aceite/voz.md): com a voz desligada, nenhum `play` depois do desligamento e o balão segue aparecendo.
+# O botão de voz fica na aba "Coach" do menu da partida (a aba "Partida" abre primeiro).
 # Limite: o desligamento é provado no log pela 1ª fala `motivo=mudo`; "Opções da partida" é a descrição de acessibilidade do botão ⋯.
 # `§espera§` (optional) é só uma pausa: o Maestro espera o timeout inteiro para a fala correr.
 # Atalhos de debug: docs/qa/atalhos.md. A semente só vale na partida do processo (troca de tela = stopApp + openLink). Prints: <roteiro>-NN-<passo>.
@@ -7,7 +8,7 @@
 appId: chesstier.app
 ---
 - clearState
-- openLink: chesstier-debug://open/free-match?name=Teste&coach=sarah&firstSteps=1&games=4&elo=800&color=white&anim=fast
+- openLink: chesstier-debug://open/free-match?name=Teste&coach=sarah&firstSteps=1&games=4&floor=1&oelo=800&color=white&anim=fast
 - extendedWaitUntil:
     visible: "Sem lances ainda"
     timeout: 60000
@@ -22,6 +23,7 @@ appId: chesstier.app
     visible: "Peças no lugar.*|Respira fundo.*|Sem pressa.*|Hoje vale.*|Estou aqui.*|Centro, desenvolvimento.*|Vamos treinar.*|Mais uma partida.*|Confio no seu jogo.*"
     timeout: 30000
 - tapOn: "Opções da partida"
+- tapOn: "Coach"
 - extendedWaitUntil:
     visible: "Voz ligada: desligar"
     timeout: 10000
@@ -33,7 +35,7 @@ appId: chesstier.app
 - takeScreenshot: ac-voz-12-02-menu-voz-desligada
 - tapOn: "Fechar"
 - stopApp
-- openLink: chesstier-debug://open/free-match?name=Teste&coach=sarah&firstSteps=1&games=4&elo=800&color=white&anim=fast
+- openLink: chesstier-debug://open/free-match?name=Teste&coach=sarah&firstSteps=1&games=4&floor=1&oelo=800&color=white&anim=fast
 - extendedWaitUntil:
     visible: "Sem lances ainda"
     timeout: 60000

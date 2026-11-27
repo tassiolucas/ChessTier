@@ -169,4 +169,54 @@ class MaestroScriptsTest {
             assertEquals(f.name.startsWith("ac-voz") || f.name.startsWith("ac-rev"), voice, "${f.name}: roteiro de voz sem '# voz:' (ou o contrário)")
         }
     }
+
+    private fun body(name: String) = steps(File("../.maestro/$name.yaml")).map { it.trim() }
+
+    // AC-JOG-07 (QA #685): "Jogo livre" não existe na partida aberta; o cabeçalho é "ANDAR <n> · <TUTOR>" e a Sarah entra por floor=1.
+    @Test
+    fun `ac-jog-07 asserts the real match header, not the missing Jogo livre title`() {
+        val lines = body("ac-jog-07")
+        assertTrue(lines.none { it == "- assertVisible: \"Jogo livre\"" })
+        assertTrue("- assertVisible: \"ANDAR 1 · SARAH\"" in lines)
+    }
+
+    // AC-VOZ-12 (QA #685): "Voz ligada: desligar" fica na aba Coach do menu da partida.
+    @Test
+    fun `ac-voz-12 opens the Coach tab before the voice button`() {
+        val lines = body("ac-voz-12")
+        val menu = lines.indexOf("- tapOn: \"Opções da partida\"")
+        val button = lines.indexOfFirst { it.startsWith("visible: \"Voz ligada: desligar\"") }
+        assertTrue(menu >= 0 && button > menu)
+        assertTrue("- tapOn: \"Coach\"" in lines.subList(menu, button), "falta abrir a aba Coach antes do botão de voz")
+    }
+
+    // AC-VOZ-01/03/11 (QA #685): o openLink seguinte à partida livre reabria a livre salva; entre as telas, clearState e nunca stopApp.
+    @Test
+    fun `ac-voz-01, 03 and 11 clear the state before every later openLink`() {
+        listOf("ac-voz-01", "ac-voz-03", "ac-voz-11").forEach { n ->
+            val lines = body(n)
+            assertTrue("- stopApp" !in lines, "$n: stopApp guarda a partida livre")
+            lines.indices.filter { lines[it].startsWith("- openLink:") }.forEach { i ->
+                assertEquals("- clearState", lines.getOrNull(i - 1), "$n: openLink da linha ${i + 1} sem clearState antes")
+            }
+        }
+    }
+
+    // AC-VOZ-08 (QA #685): o balão MAPA.volta.2 cobre "Para levar daqui"; o roteiro afirma o lance-chave da revisão.
+    @Test
+    fun `ac-voz-08 does not assert the fragile Para levar daqui`() {
+        val lines = body("ac-voz-08")
+        assertTrue(lines.none { "Para levar daqui" in it })
+        assertTrue("- assertVisible: \"Lance-chave 1 de 1.*\"" in lines)
+    }
+
+    // A Sarah em cena na partida livre (achado QA #685): o Elo 800 é do oponente (oelo) e o andar vem de floor=1.
+    @Test
+    fun `free match links put sarah on scene with floor and take the opponent elo from oelo`() {
+        scripts.filter { it.name.startsWith("ac-") }.forEach { f ->
+            steps(f).filter { "open/free-match" in it }.forEach {
+                assertTrue("floor=1" in it && "oelo=800" in it && "&elo=" !in it, "${f.name}: free-match sem floor=1&oelo=800: $it")
+            }
+        }
+    }
 }

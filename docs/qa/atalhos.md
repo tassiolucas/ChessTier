@@ -39,10 +39,12 @@ Essa partida semeada não conta para o Elo nem para `games`.
 | `puzzle/<N>` ou `lesson/<N>` | a lição de **quebra-cabeças** N da Sarah, direto na tela de resolver (N = 1..8). Libere antes: `completed`/`firstSteps`. Com `solve=1` o app joga os lances certos da primeira posição (contam como solução de verdade) e o botão "Próxima posição" aparece com a fala ainda correndo |
 | `lesson-match/<N>` | a **partida da lição** N (N = 9..15), já começada com a fala de abertura |
 | `free-play`, `free-play/setup`, `free-play/review`, `review` | jogo livre, preparar a partida, treino livre |
-| `free-match` | **jogo livre com setup**, já em partida. Parâmetros: `elo` (padrão 1200), `color` (`white`/`black`/`random`), `engine` (`human_maia`/`stockfish`), `board` (id do tabuleiro, padrão `classico`), `fen` (posição inicial, URL-encoded) |
+| `free-match` | **jogo livre com setup**, já em partida. Parâmetros: `oelo` (Elo do oponente; sem ele vale `elo`; padrão 1200), `elo` (também é o Elo da semente, que escolhe o andar: ver abaixo), `color` (`white`/`black`/`random`), `engine` (`human_maia`/`stockfish`), `board` (id do tabuleiro, padrão `classico`), `fen` (posição inicial, URL-encoded) |
 | `review/last` | **revisão da última partida** salva (use `lastGame=1` para ter uma) |
 | `academy`, `academy/tactics`, `academy/openings`, `academy/area/<middlegame\|endgames>`, `academy/daily`, `academy/cycle`, `academy/<tema>` | academia e áreas |
 | `collectibles`, `collectibles/boards` | colecionáveis e tabuleiros dos tutores |
+
+**Quem está em cena na partida livre.** O cabeçalho da partida é `ANDAR <n> · <TUTOR>` (ex.: `ANDAR 1 · SARAH`) e o tutor é o do **andar** da semente, não o `coach` (que só troca a voz/escolha em Opções). Sem `floor`, o andar sai do `elo` da semente: `elo=800` abria a Carol. Para a Sarah em cena contra um oponente de Elo 800: `free-match?coach=sarah&floor=1&oelo=800`. `floor=1&elo=800` é recusado (Elo fora da faixa 0–400 do andar). Coberto por `DebugSeedTest` (`free match opponent elo has its own key…`) e, nos roteiros, por `MaestroScriptsTest`.
 
 Alvo com parâmetros inválidos (`free-match` com `fen` ruim, `puzzle/9`, `lesson-match/3`) não abre nada além do início.
 

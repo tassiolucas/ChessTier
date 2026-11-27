@@ -61,6 +61,23 @@ class DebugSeedTest {
         assertFalse(repo.recentGames(1).isNotEmpty())
     }
 
+    // #685 (AC-JOG-07, AC-VOZ-12): `elo` é o da semente E o do oponente; sem `oelo` não há como pôr a Sarah (andar 1, Elo 0..400)
+    // em cena numa partida livre contra um oponente de Elo 800 (o `elo=800` levava ao andar da Carol).
+    @Test
+    fun `free match opponent elo has its own key so the floor can put sarah on scene`() = runTest {
+        val params = mapOf("coach" to "sarah", "floor" to "1", "oelo" to "800")
+        assertEquals(800, debugFreeMatch(params)!!.elo)
+        assertEquals(700, debugFreeMatch(mapOf("elo" to "900", "oelo" to "700"))!!.elo)
+        assertEquals(900, debugFreeMatch(mapOf("elo" to "900"))!!.elo) // sem oelo, o `elo` de sempre
+        assertNull(debugFreeMatch(mapOf("oelo" to "abc")))
+        val store = InMemoryKeyValueStore()
+        DebugSeed.parse(params.filterKeys { it in DebugSeed.KEYS })!!.apply(store)
+        assertEquals("sarah", LocalProgressRepository(store).getProfile().coachId)
+        val journey = LocalProgressRepository(store).getJourney()
+        assertEquals(1, journey.currentFloor)
+        assertNull(DebugSeed.parse(mapOf("floor" to "1", "elo" to "800"))) // a semente que mente continua recusada
+    }
+
     @Test
     fun `free match defaults and validation`() {
         val setup = debugFreeMatch(emptyMap())!!

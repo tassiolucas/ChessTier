@@ -17,7 +17,7 @@ appId: chesstier.app
     timeout: 15000
     optional: true
 - stopApp
-- openLink: chesstier-debug://open/free-match?name=Teste&coach=sarah&firstSteps=1&games=4&elo=800&color=white&anim=fast
+- openLink: chesstier-debug://open/free-match?name=Teste&coach=sarah&firstSteps=1&games=4&floor=1&oelo=800&color=white&anim=fast
 - extendedWaitUntil:
     visible: "Sem lances ainda"
     timeout: 60000

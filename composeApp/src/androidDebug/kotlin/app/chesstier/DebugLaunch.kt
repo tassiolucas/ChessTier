@@ -15,7 +15,7 @@ private const val EXTRA_SKIP_WELCOME = "skipWelcome"
 
 /** Launch parameters: the URI query (`?elo=900&completed=10`) over the intent extras of the same name (`-e elo 900`). */
 private fun paramsOf(intent: Intent): Map<String, String> {
-    val keys = DebugSeed.KEYS + setOf("fen", "color", "engine", "board", "solve")
+    val keys = DebugSeed.KEYS + setOf("fen", "color", "engine", "board", "solve", "oelo")
     val fromExtras = keys.mapNotNull { k -> intent.extras?.get(k)?.toString()?.let { k to it } }.toMap()
     val uri = intent.data?.takeIf { it.scheme == SCHEME }
     val fromUri = uri?.queryParameterNames?.associateWith { uri.getQueryParameter(it).orEmpty() }.orEmpty()

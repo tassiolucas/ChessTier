@@ -46,7 +46,10 @@ appId: chesstier.app
     commands:
       - tapOn: "Começar"
 - assertNotVisible: "Primeira partida"
+# Não se afirma "Para levar daqui": o balão MAPA.volta.2 pode cobri-lo. O que é estável é o lance-chave da revisão.
 - extendedWaitUntil:
-    visible: "Para levar daqui.*"
-    timeout: 90000
+    visible: "§espera§"
+    timeout: 15000
+    optional: true
+- assertVisible: "Lance-chave 1 de 1.*"
 - takeScreenshot: ac-voz-08-03-revisao
