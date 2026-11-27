@@ -158,6 +158,30 @@ class VoiceGateInvariantsTest {
         assertTrue(logs.any { it.startsWith("motores da sessão (lição): pack=1") }, "$logs")
     }
 
+    /** AC voz-gate: bolha de opinião só-texto (#259) também gera a linha "fala" (motor=texto + motivo) e conta no resumo. */
+    @Test
+    fun textOnlyOpinionBubbleLogsAFalaLineAndCountsInTheSummary() {
+        val logs = mutableListOf<String>()
+        val e = engine(ttsFree = setOf("sarah"), logs)
+        val queue = SpeechQueue(e, CoroutineScope(Dispatchers.Unconfined), log = { logs += it })
+        queue.showText("A minha resposta leva material.", "sarah", reason = SpeechQueue.OPINION_TEXT_ONLY)
+        queue.endSession("partida")
+        runBlocking { queue.awaitIdle() }
+        val falas = logs.filter { it.startsWith("fala ") && "motor=texto" in it }
+        assertEquals(1, falas.size, "$logs")
+        assertTrue("owner=sarah" in falas[0] && "motivo=opiniao-so-texto-259" in falas[0], falas[0])
+        assertTrue(logs.any { it == "motores da sessão (partida): pack=0 tts=0 texto=1 tts_com_pacote=0" }, "$logs")
+    }
+
+    /** AC voz-gate: sem pacote baixado, a fala da Sarah que cai em texto aparece no log e no resumo (sem-clipe / pacote-baixando). */
+    @Test
+    fun textFallbackReasonsAreLogged() {
+        val logs = mutableListOf<String>()
+        val e = engine(ttsFree = setOf("sarah"), logs)
+        e.speak("Frase sem clipe.", VoiceSpec(), emptyList(), "sarah") {}
+        assertTrue(logs.any { "motor=texto" in it && "motivo=sem clipe" in it }, "$logs")
+    }
+
     private companion object {
         const val KNOWN_FAMILIES_WITHOUT_NAME = 110 // dívida conhecida (lote 5 / docs/aceite/voz-inventario-tts.md); só pode cair
         val PACK: String = """{"schema":1,"coachId":"sarah","voiceVersion":1,"lines":{

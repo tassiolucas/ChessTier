@@ -96,6 +96,11 @@ class PackSpeechEngine(
         }
     }
 
+    override fun noteTextOnly(text: String, ids: List<String>, owner: String?, why: String): Boolean {
+        logChoice(owner, ids, MOTOR_TEXT, why)
+        return true
+    }
+
     private fun fallbackEngine(owner: String?) = if (repository.isTtsFree(owner)) MOTOR_TEXT else MOTOR_TTS
 
     /** Uma linha por fala: quem fala, os ids, o motor escolhido e o estado que decidiu (permanente, `ChessTier/Voice`). */

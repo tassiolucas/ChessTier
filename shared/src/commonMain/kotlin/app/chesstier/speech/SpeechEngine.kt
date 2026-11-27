@@ -63,6 +63,12 @@ interface SpeechEngine {
     /** Pré-carrega as falas sob demanda das [families] (prefixo do id no catálogo) de [owner]; só o motor de pacote usa. */
     fun preloadFamilies(owner: String?, families: Set<String>) {}
 
+    /**
+     * Um balão que aparece sem voz por decisão do app (opinião #259, dica, aviso) e nunca chega ao [speak]: o motor de pacote o loga
+     * como `motor=texto` com o [why] e o conta no resumo. Devolve true se logou (a fila então não repete a linha).
+     */
+    fun noteTextOnly(text: String, ids: List<String>, owner: String?, why: String): Boolean = false
+
     /** Fecha a sessão [session] (partida, lição): o motor de pacote loga a contagem de falas por motor. */
     fun endSession(session: String) {}
 
