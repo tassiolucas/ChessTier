@@ -324,7 +324,7 @@ class TrainingFacade(
         reactions.onUtterance(spec, line)
         val detail = line?.detail?.takeIf { it.isNotBlank() }
         val chip = app.chesstier.academy.AcademyLinks.chipFor(spec)
-        say(text, aloud, line?.ids.orEmpty(), follow = follow, keep = keepsTurn(spec)) {
+        say(text, aloud, line?.ids.orEmpty(), follow = follow, keep = keepsTurn(spec), reason = if (aloud) SpeechQueue.TEXT_ONLY else SpeechQueue.OPINION_TEXT_ONLY) {
             // Chip e casa/peça pertencem a este balão: entram junto com ele, com o áudio pronto (#650).
             _coachChip.value = chip
             _coachDetail.value = detail
@@ -1723,6 +1723,8 @@ class TrainingFacade(
         owner: String = speakerId(),
         follow: Boolean = true,
         keep: Boolean = false,
+        /** Motivo do balão sem voz, para o log `fala` (`motivo=`). */
+        reason: String = SpeechQueue.TEXT_ONLY,
         onShown: () -> Unit = {},
     ) {
         if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
@@ -1738,7 +1740,7 @@ class TrainingFacade(
             voicePack?.prefetch(owner) // o pacote do tutor exibido pode não ser o do coach escolhido (#654)
             speech.speak(text, ids, owner, follow, keep, show)
         } else {
-            speech.showText(text, owner, follow, keep, show) // texto sem voz também passa pela fila: corta o áudio velho e entra na cobertura
+            speech.showText(text, owner, follow, keep, reason, show) // texto sem voz também passa pela fila: corta o áudio velho e entra na cobertura
         }
     }
 

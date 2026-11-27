@@ -64,6 +64,9 @@ class VoicePackRepository(
     /** true se há pacote carregado para [coachId]; é a regra de renderizar as falas "para voz". */
     fun isActive(coachId: String): Boolean = manifests[coachId]?.lines?.isNotEmpty() == true
 
+    /** true se a voz [owner] (nulo = o coach escolhido) tem pacote carregado: o TTS não deveria falar por ela. */
+    fun hasPackFor(owner: String?): Boolean = packFor(owner)?.lines?.isNotEmpty() == true
+
     /** true se algum pacote está carregado (o motor de pacote pode falar mesmo sem TTS). */
     val hasPack: Boolean get() = manifests.values.any { it.lines.isNotEmpty() }
 
