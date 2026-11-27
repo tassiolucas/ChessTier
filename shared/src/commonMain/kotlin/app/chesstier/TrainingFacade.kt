@@ -311,7 +311,7 @@ class TrainingFacade(
     private fun speakerId(): String = displayedTutorId().takeIf { voicePack?.isTtsFree(it) == true } ?: _profile.value.coachId
 
     /** Fala a decisão e devolve o texto dito (null = silêncio ou redator sem texto). `internal` para o teste do chip (#579) dirigir a fala sem montar uma partida tática. */
-    internal suspend fun speak(spec: UtteranceSpec?): String? {
+    internal suspend fun speak(spec: UtteranceSpec?, follow: Boolean = false): String? {
         spec ?: return null
         (utterances as MutableSharedFlow).emit(spec)
         if (spec.intent == app.chesstier.coach.director.Intent.INTRODUCE_KNOWLEDGE && trailMatch == null) {
@@ -324,7 +324,7 @@ class TrainingFacade(
         reactions.onUtterance(spec, line)
         val detail = line?.detail?.takeIf { it.isNotBlank() }
         val chip = app.chesstier.academy.AcademyLinks.chipFor(spec)
-        say(text, aloud, line?.ids.orEmpty()) {
+        say(text, aloud, line?.ids.orEmpty(), follow = follow) {
             // Chip e casa/peça pertencem a este balão: entram junto com ele, com o áudio pronto (#650).
             _coachChip.value = chip
             _coachDetail.value = detail
@@ -431,8 +431,11 @@ class TrainingFacade(
         reviewJob?.cancel()
         _reviewScript.value = emptyList()
         reviewJob = scope.launch {
+            // Cena, porquê e lição são um só balão em três tempos: entram na fila e tocam uma depois da outra (só a cena corta o que veio antes).
+            var first = true
             for (spec in ReviewExplainer.explain(moment).specs) {
-                val text = speak(spec) ?: continue
+                val text = speak(spec, follow = !first) ?: continue
+                first = false
                 _reviewScript.value = _reviewScript.value + text
             }
         }
@@ -1712,6 +1715,7 @@ class TrainingFacade(
         aloud: Boolean = true,
         ids: List<String> = emptyList(),
         owner: String = speakerId(),
+        follow: Boolean = false,
         onShown: () -> Unit = {},
     ) {
         if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
@@ -1725,9 +1729,9 @@ class TrainingFacade(
         }
         if (aloud) {
             voicePack?.prefetch(owner) // o pacote do tutor exibido pode não ser o do coach escolhido (#654)
-            speech.speak(text, ids, owner, show)
+            speech.speak(text, ids, owner, follow, show)
         } else {
-            speech.showText(text, owner, show) // texto sem voz também passa pela fila: corta o áudio velho e entra na cobertura
+            speech.showText(text, owner, follow, show) // texto sem voz também passa pela fila: corta o áudio velho e entra na cobertura
         }
     }
 
