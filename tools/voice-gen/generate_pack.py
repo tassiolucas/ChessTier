@@ -284,6 +284,7 @@ FAMILY_FREQUENCY = {
     "DICA": "média", "PERDIDA": "média", "ADVERSARIO": "média", "ROQUE": "média", "TROCA": "média",
     "FASE": "média", "ESTADO": "média", "DICA_FASE": "média",
     "PLANO": "baixa", "NOME": "baixa", "REV": "baixa",
+    "LICAO": "alta",  # lessons are the first contact with the app (#637): always in the base pack
 }
 BASE_FREQUENCIES = frozenset({"alta", "média"})
 # Audio tag per id prefix (longest prefix wins). Same tags the approved sample used.
@@ -298,9 +299,19 @@ TAG_PATTERN = re.compile(r"\[[a-z ]+\]\s*")
 TAG_MAX_SECONDS = 0.4  # a spoken tag takes >0.5 s; the silent ones in the sample take ~0.1 s
 
 
+# Lesson ids look like LICAO.l01_abertura.1 or LICAO.geral_acerto.1; the tag follows the moment of the lesson (#637).
+LESSON_TAGS = {"abertura": "warm", "acerto": "happy", "ajuda": "calm", "fechamento": "warm", "revisao": "thoughtful"}
+LESSON_ID = re.compile(r"LICAO\.(?:l\d+|geral)_([a-z]+)\.\d+")
+
+
 def tag_for(line_id: str) -> str:
     if line_id.startswith("BORDAO."):
         return BORDAO_TAGS[line_id.split(".")[1]]
+    if line_id.startswith("LICAO."):
+        match = LESSON_ID.fullmatch(line_id)
+        if not match or match.group(1) not in LESSON_TAGS:
+            raise SpikeError(f"Sem tag de emoção para a fala de lição {line_id}.")
+        return LESSON_TAGS[match.group(1)]
     best = max((p for p in TAG_BY_PREFIX if line_id == p or line_id.startswith(p + ".") or line_id.startswith(p + "_")),
                key=len, default=None)
     if best is None:
@@ -332,18 +343,19 @@ def parse_spec_bordoes(spec: str, tutor_label: str) -> dict[str, list[str]]:
 
 
 def read_events(bank_path: Path, coach_id: str) -> list[tuple[str, str]]:
+    """Catalog lines of the bank in order: "eventos" (required), then "licoes" (optional, #637)."""
     try:
         data = json.loads(bank_path.read_text(encoding="utf-8"))
-        events = data["eventos"]
         coach = data["coach"]
-        pairs = [(e["id"], e["texto"]) for e in events]
-    except (OSError, ValueError, KeyError, TypeError):
-        raise SpikeError(f"{bank_path.name} não tem a seção 'eventos' no formato esperado.") from None
+        pairs = [(e["id"], e["texto"]) for e in data["eventos"]]
+        pairs += [(e["id"], e["texto"]) for e in data.get("licoes", [])]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        raise SpikeError(f"{bank_path.name} não tem as seções 'eventos'/'licoes' no formato esperado.") from None
     if coach != coach_id:
         raise SpikeError(f"O banco {bank_path.name} é da coach '{coach}', não de '{coach_id}'.")
     ids = [i for i, _ in pairs]
     if len(set(ids)) != len(ids):
-        raise SpikeError("Há ids repetidos na seção 'eventos'.")
+        raise SpikeError("Há ids repetidos nas seções 'eventos' e 'licoes'.")
     return pairs
 
 
@@ -492,7 +504,7 @@ def format_events_report(plan: Plan, done: list[Utterance], pending: list[Uttera
     spoken = lambda items: sum(len(u.text) for u in items)  # noqa: E731
     by_pack = lambda items, name: [u for u in items if u.pack == name]  # noqa: E731
     uncached = [u for u in pending if u not in cached]
-    lines = [f"Falas no catálogo (eventos + bordões + saudação): {plan.total}",
+    lines = [f"Falas no catálogo (eventos + lições + bordões + saudação): {plan.total}",
              f"  repetidas (mesmo texto falado): {plan.duplicates}", f"  MP3 únicos: {len(plan.utterances)}"]
     for name in PACKS:
         items = by_pack(plan.utterances, name)
