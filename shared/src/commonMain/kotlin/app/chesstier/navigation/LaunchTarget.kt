@@ -4,7 +4,24 @@ import app.chesstier.academy.AcademyAreaId
 import app.chesstier.journey.Roster
 
 /** Where a scripted launch starts: the stack, and whether the first-run welcome is skipped. */
-data class LaunchRequest(val stack: BackStack, val skipWelcome: Boolean)
+data class LaunchRequest(
+    val stack: BackStack,
+    val skipWelcome: Boolean,
+    /** What the app does once up (starts a match, opens the review); null = just show [stack]. */
+    val action: LaunchAction? = null,
+)
+
+/** A scripted start that needs the facade (a match to begin, a review to open), not only a back stack. */
+sealed interface LaunchAction {
+    /** Begins the game stop [number] of Sarah's trail and shows the match. */
+    data class StartTrailMatch(val number: Int) : LaunchAction
+
+    /** Begins a free match with [setup] and shows it. */
+    data class StartFreeMatch(val setup: app.chesstier.game.FreeMatchSetup) : LaunchAction
+
+    /** Opens the review of the last saved game. */
+    data object OpenLastReview : LaunchAction
+}
 
 /**
  * Maps a scripted start point to a back stack. Pure logic; the entry point that feeds it
@@ -15,7 +32,9 @@ data class LaunchRequest(val stack: BackStack, val skipWelcome: Boolean)
  * `free-play`, `free-play/setup`, `free-play/review`, `collectibles`, `collectibles/boards`,
  * `academy`, `academy/tactics`, `academy/openings`, `academy/area/<middlegame|endgames>`,
  * `academy/daily`, `academy/cycle`, `academy/<theme key>`,
- * `review` (free training, #568).
+ * `review` (free training, #568), `lesson/<N>` and `puzzle/<N>` (puzzle stop N of Sarah's trail, straight in),
+ * `lesson-match/<N>` (game stop N), `free-match` (free match, set up by the caller), `review/last` (last saved game).
+ * The last three also need a [LaunchAction], see [action].
  */
 object LaunchTarget {
     private val themeKey = Regex("[A-Za-z0-9]+")
@@ -31,7 +50,14 @@ object LaunchTarget {
                 listOf("review") -> BackStack(Destination.FreePlay).push(Destination.LessonReview)
                 else -> null
             }
-            "review" -> BackStack().push(Destination.LessonReview).takeIf { parts.size == 1 }
+            "review" -> when (parts.drop(1)) {
+                emptyList<String>() -> BackStack().push(Destination.LessonReview)
+                listOf("last") -> BackStack()
+                else -> null
+            }
+            "lesson", "puzzle" -> stop(parts, puzzle = true)?.let { BackStack(Destination.LessonsMap).push(Destination.PlayLesson(it.number)) }
+            "lesson-match" -> stop(parts, puzzle = false)?.let { BackStack(Destination.LessonsMap) }
+            "free-match" -> BackStack(Destination.FreePlay).takeIf { parts.size == 1 }
             "collectibles" -> when (parts.drop(1)) {
                 emptyList<String>() -> BackStack(Destination.Collectibles)
                 listOf("boards") -> BackStack(Destination.Collectibles).push(Destination.TutorBoards)
@@ -40,6 +66,25 @@ object LaunchTarget {
             "academy" -> academy(parts.drop(1))
             else -> null
         }
+    }
+
+    /** The action [target] needs once the app is up, built from [freeMatch] for `free-match`; null when it only needs the stack. */
+    fun action(target: String?, freeMatch: app.chesstier.game.FreeMatchSetup? = null): LaunchAction? {
+        val parts = target?.split('/') ?: return null
+        return when {
+            parts == listOf("review", "last") -> LaunchAction.OpenLastReview
+            parts == listOf("free-match") -> freeMatch?.let(LaunchAction::StartFreeMatch)
+            parts.first() == "lesson-match" -> stop(parts, puzzle = false)?.let { LaunchAction.StartTrailMatch(it.number) }
+            else -> null
+        }
+    }
+
+    /** Stop `<N>` of Sarah's trail in `<kind>/<N>`; [puzzle] says which kind of stop the target accepts. */
+    private fun stop(parts: List<String>, puzzle: Boolean): app.chesstier.lessons.Lesson? {
+        if (parts.size != 2) return null
+        val stop = parts[1].toIntOrNull()?.let { app.chesstier.lessons.TutorLessons.SARAH.lessons.getOrNull(it - 1) } ?: return null
+        val isPuzzle = stop.kind is app.chesstier.lessons.LessonFormat.Puzzles
+        return stop.takeIf { isPuzzle == puzzle }
     }
 
     private fun lessons(rest: List<String>): BackStack? {

@@ -1,0 +1,22 @@
+# Jogo livre a partir de uma posição (dama contra rei) e revisão da última partida semeada.
+# Atalhos de debug: docs/qa/atalhos.md (a semente só vale na partida do processo: troca de tela = stopApp + openLink). Roda pelo scripts/qa/run-maestro.sh, que limpa o logcat antes e grava
+# ChessTier/Voice (e ChessTier) em logcat.txt da pasta do roteiro; os prints saem com o nome do takeScreenshot.
+appId: chesstier.app
+---
+- clearState
+- openLink: chesstier-debug://open/free-match?name=Teste&coach=sarah&firstSteps=1&elo=800&color=white&fen=7k%2F8%2F5K2%2F8%2F8%2F8%2F8%2F6Q1%20w%20-%20-%200%201&anim=fast
+- extendedWaitUntil:
+    visible: ".*"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: jogo-livre-01-partida-com-setup
+- pressKey: back
+- stopApp
+- openLink: chesstier-debug://open/review/last?name=Teste&coach=sarah&firstSteps=1&lastGame=1
+- extendedWaitUntil:
+    visible: ".*"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: jogo-livre-02-revisao-ultima-partida

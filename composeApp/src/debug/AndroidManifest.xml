@@ -9,6 +9,12 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="chesstier-debug" android:host="open" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="chesstier-debug" android:host="seed" />
+            </intent-filter>
         </activity>
     </application>
 </manifest>

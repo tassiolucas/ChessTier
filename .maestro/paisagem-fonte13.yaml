@@ -1,0 +1,33 @@
+# Paisagem com fonte 1.3x: o runner liga a rotação e o font_scale (adb) antes do roteiro e restaura depois.
+# Atalhos de debug: docs/qa/atalhos.md (a semente só vale na partida do processo: troca de tela = stopApp + openLink). Roda pelo scripts/qa/run-maestro.sh, que limpa o logcat antes e grava
+# ChessTier/Voice (e ChessTier) em logcat.txt da pasta do roteiro; os prints saem com o nome do takeScreenshot.
+appId: chesstier.app
+---
+- clearState
+- openLink: chesstier-debug://open/home?name=Teste&coach=sarah&firstSteps=1&completed=3&elo=600&games=4
+- extendedWaitUntil:
+    visible: ".*"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: paisagem-fonte13-01-inicio
+- stopApp
+- openLink: chesstier-debug://open/lessons?name=Teste&coach=sarah&firstSteps=1&completed=3
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: paisagem-fonte13-02-licoes
+- stopApp
+- openLink: chesstier-debug://open/free-play/setup?name=Teste&coach=sarah&firstSteps=1
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: paisagem-fonte13-03-preparar-partida
+- stopApp
+- openLink: chesstier-debug://open/academy?name=Teste&coach=sarah&firstSteps=1
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: paisagem-fonte13-04-academia
+- stopApp
+- openLink: chesstier-debug://open/collectibles?name=Teste&coach=sarah&firstSteps=1
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: paisagem-fonte13-05-colecionaveis

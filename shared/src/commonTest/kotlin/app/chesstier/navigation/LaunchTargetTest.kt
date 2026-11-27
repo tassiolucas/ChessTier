@@ -115,4 +115,38 @@ class LaunchTargetTest {
         val themes = app.chesstier.academy.tactics.TacticsCatalog.themes.map { it.key }
         assertEquals(emptySet(), themes.toSet() intersect reserved)
     }
+
+    @Test
+    fun `puzzle and lesson targets open the puzzle stop straight in`() {
+        assertEquals(listOf("lessons-map", "play-lesson:3"), LaunchTarget.resolve("puzzle/3")?.toKeys())
+        assertEquals(listOf("lessons-map", "play-lesson:8"), LaunchTarget.resolve("lesson/8")?.toKeys())
+        assertNull(LaunchTarget.resolve("puzzle/9"))
+        assertNull(LaunchTarget.resolve("puzzle/0"))
+        assertNull(LaunchTarget.resolve("puzzle/16"))
+        assertNull(LaunchTarget.resolve("puzzle/x"))
+    }
+
+    @Test
+    fun `lesson match accepts only game stops and carries its action`() {
+        assertEquals(listOf("lessons-map"), LaunchTarget.resolve("lesson-match/11")?.toKeys())
+        assertEquals(LaunchAction.StartTrailMatch(11), LaunchTarget.action("lesson-match/11"))
+        assertNull(LaunchTarget.resolve("lesson-match/3"))
+        assertNull(LaunchTarget.action("lesson-match/3"))
+    }
+
+    @Test
+    fun `review last opens home and asks for the last review`() {
+        assertEquals(BackStack(), LaunchTarget.resolve("review/last"))
+        assertEquals(LaunchAction.OpenLastReview, LaunchTarget.action("review/last"))
+        assertEquals(listOf("home", "lesson-review"), LaunchTarget.resolve("review")?.toKeys())
+    }
+
+    @Test
+    fun `free match needs a setup for its action`() {
+        val setup = app.chesstier.qa.debugFreeMatch(mapOf("elo" to "900", "color" to "black"))!!
+        assertEquals(listOf("free-play"), LaunchTarget.resolve("free-match")?.toKeys())
+        assertEquals(LaunchAction.StartFreeMatch(setup), LaunchTarget.action("free-match", setup))
+        assertNull(LaunchTarget.action("free-match"))
+        assertNull(LaunchTarget.action("lessons"))
+    }
 }

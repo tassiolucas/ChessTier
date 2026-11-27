@@ -1,0 +1,17 @@
+# Primeiros passos: instalação limpa, primeira lição bloqueada até concluir ou pular os Primeiros passos.
+# Atalhos de debug: docs/qa/atalhos.md (a semente só vale na partida do processo: troca de tela = stopApp + openLink). Roda pelo scripts/qa/run-maestro.sh, que limpa o logcat antes e grava
+# ChessTier/Voice (e ChessTier) em logcat.txt da pasta do roteiro; os prints saem com o nome do takeScreenshot.
+appId: chesstier.app
+---
+- clearState
+- openLink: chesstier-debug://open/lessons/first-steps?name=Teste&coach=sarah
+- extendedWaitUntil:
+    visible: ".*[Pp]rimeiros passos.*"
+    timeout: 60000
+- takeScreenshot: primeiros-passos-01-abertura
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: primeiros-passos-02-depois-da-fala
+- pressKey: back
+- assertVisible: "Lições"
+- takeScreenshot: primeiros-passos-03-lista-de-licoes

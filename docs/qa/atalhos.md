@@ -1,0 +1,79 @@
+# Atalhos de debug (QA e Maestro)
+
+Só no **build debug**. O release não tem o filtro do deeplink, nem a semente, nem as ações (`DebugLaunchReleaseGuardTest` garante). Servem para os roteiros `.maestro/` e para o `scripts/qa/walk.sh`: abrir qualquer tela do [mapa de telas](mapa-de-telas.md) já no ponto, sem passar pelo progresso das lições nem semear `shared_prefs` à mão.
+
+## Forma
+
+```
+adb shell am start -a android.intent.action.VIEW -d 'chesstier-debug://open/<alvo>?<parametros>' chesstier.app
+adb shell am start -a android.intent.action.VIEW -d 'chesstier-debug://seed?<parametros>' chesstier.app   # só semeia, abre o início
+adb shell am start -n chesstier.app/app.chesstier.MainActivity -e target puzzle/1 -e completed 0 --ez skipWelcome true
+```
+
+- Os parâmetros vêm da query do URI ou dos extras do intent (mesmo nome; a query vence). Qualquer parâmetro já pula as boas-vindas.
+- **A semente é gravada na partida do processo**, antes de o app ler o disco. Para trocar de estado: `am force-stop chesstier.app` (ou `stopApp` no Maestro) e abrir de novo. Intent para app já aberto não semeia.
+- Valor inválido de semente derruba a abertura com `chesstier-debug: parâmetro de semente inválido` no logcat (nada é semeado pela metade). Alvo inválido abre o início normal.
+- A semente **sobrescreve** só o que foi pedido; o resto do estado fica. Para partir do zero: `pm clear` / `clearState`.
+
+## Semente (perfil, progresso, animações)
+
+| Parâmetro | Efeito | Valores |
+|---|---|---|
+| `name` | nome do perfil | texto (vazio = sem nome) |
+| `coach` | coach do perfil | id (`sarah`, `lia`, `phael`…) |
+| `elo` | Elo estimado do jogador | 0..3000 |
+| `games` | `gamesPlayed` | 0..100000 |
+| `firstSteps` | "Primeiros passos" feito (lição 1 abre) | `1`/`0` |
+| `completed` | lições da trilha da Sarah concluídas; `>0` implica `firstSteps` | 0..15 |
+| `anim` | velocidade das animações (a preferência do menu da partida) | `slow` (450 ms), `normal` (260), `fast` (130) |
+| `lastGame` | grava uma partida perdida (mate do louco, 1 lance-chave) para a revisão | `1`/`0` |
+
+Essa partida semeada não conta para o Elo nem para `games`.
+
+## Alvos (`chesstier-debug://open/<alvo>`)
+
+| Alvo | Abre |
+|---|---|
+| `home`, `lessons`, `lessons/first-steps`, `lessons/trail`, `lessons/trail/<tutor>`, `lessons/1` (vídeo da Sarah) | início, mapa de lições, Primeiros passos, trilhas |
+| `puzzle/<N>` ou `lesson/<N>` | a lição de **quebra-cabeças** N da Sarah, direto na tela de resolver (N = 1..8). Libere antes: `completed`/`firstSteps` |
+| `lesson-match/<N>` | a **partida da lição** N (N = 9..15), já começada com a fala de abertura |
+| `free-play`, `free-play/setup`, `free-play/review`, `review` | jogo livre, preparar a partida, treino livre |
+| `free-match` | **jogo livre com setup**, já em partida. Parâmetros: `elo` (padrão 1200), `color` (`white`/`black`/`random`), `engine` (`human_maia`/`stockfish`), `board` (id do tabuleiro, padrão `classico`), `fen` (posição inicial, URL-encoded) |
+| `review/last` | **revisão da última partida** salva (use `lastGame=1` para ter uma) |
+| `academy`, `academy/tactics`, `academy/openings`, `academy/area/<middlegame\|endgames>`, `academy/daily`, `academy/cycle`, `academy/<tema>` | academia e áreas |
+| `collectibles`, `collectibles/boards` | colecionáveis e tabuleiros dos tutores |
+
+Alvo com parâmetros inválidos (`free-match` com `fen` ruim, `puzzle/9`, `lesson-match/3`) não abre nada além do início.
+
+### Onde cada tela do mapa cai
+
+| Tela do mapa (`id`) | Atalho |
+|---|---|
+| `home`, `lessons-map`, `first-steps`, `trail-sarah`, `trail-raffi`, `intro-video` | `home`, `lessons`, `lessons/first-steps`, `lessons/trail`, `lessons/trail/raffi`, `lessons/1` |
+| `play-lesson` | `puzzle/<N>` |
+| partida da lição | `lesson-match/<N>` |
+| `free-play`, `free-setup`, `free-match`, `mistake-review` | `free-play`, `free-play/setup`, `free-match?...`, `free-play/review` |
+| revisão da última partida | `review/last?lastGame=1` |
+| `academy`, `openings-list`, `tactics-*`, `area-*` | `academy`, `academy/openings`, `academy/tactics`, `academy/daily`, `academy/cycle`, `academy/area/<área>` |
+| `collectibles`, `tutor-boards` | `collectibles`, `collectibles/boards` |
+
+(`welcome`, `board-picker` e as telas de fim de lição continuam manuais, como no mapa.)
+
+## Roteiros Maestro
+
+`.maestro/`: `primeiros-passos`, `puzzle-1`, `licao-11-partida`, `jogo-livre-revisao`, `paisagem-fonte13`. Cada um começa com `clearState` + `openLink` do atalho, tira prints com nome estável (`takeScreenshot: <roteiro>-NN-<passo>`) e, pelo runner, tem o logcat `ChessTier`/`ChessTier/Voice` gravado.
+
+```
+scripts/qa/run-maestro.sh -a composeApp/build/outputs/apk/debug/composeApp-debug.apk [-o saida] [--only puzzle-1,licao-11-partida]
+```
+
+Nas qaboxes o Maestro está em `/work/.home-maestro/.maestro/bin/maestro` (o script usa esse caminho se `maestro` não estiver no PATH; `--maestro`/`MAESTRO=` troca). Saída: `<saida>/<roteiro>/{prints/, logcat.txt, maestro.log, resultado.txt}` e `<saida>/resumo.md` (resultado, nº de prints, linhas `ChessTier/Voice`, segundos). `paisagem-fonte13` roda com rotação em paisagem e `font_scale` 1.3; o runner restaura os dois.
+
+Limite conhecido: `puzzle-1` só toca em "Próxima posição" se o botão já estiver na tela (depois do lance certo). A posição vem do banco, então o roteiro não sabe a solução; ele registra o print e segue.
+
+## Como o release fica de fora
+
+- O filtro do deeplink (`chesstier-debug`, hosts `open` e `seed`) está só em `composeApp/src/debug/AndroidManifest.xml`.
+- `debugLaunchFrom` e `debugSeedFrom` têm implementação em `androidDebug` e um stub em `androidRelease` (`null` / `Unit`, sem referência a semente nem alvos).
+- `DebugSeed` e `debugFreeMatch` (`shared/.../qa/DebugSeed.kt`) são dados inertes, testados em `DebugSeedTest`; nenhum código de produção os chama fora do `androidDebug`.
+- `DebugLaunchReleaseGuardTest` (desktopTest) confere tudo isso nos fontes; ao criar atalho novo, mantenha o ponto de entrada em `androidDebug`.

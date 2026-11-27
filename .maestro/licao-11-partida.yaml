@@ -1,0 +1,18 @@
+# Lição 11 (partida: Cuidado com o afogado), com 10 lições concluídas pela semente.
+# Atalhos de debug: docs/qa/atalhos.md (a semente só vale na partida do processo: troca de tela = stopApp + openLink). Roda pelo scripts/qa/run-maestro.sh, que limpa o logcat antes e grava
+# ChessTier/Voice (e ChessTier) em logcat.txt da pasta do roteiro; os prints saem com o nome do takeScreenshot.
+appId: chesstier.app
+---
+- clearState
+- openLink: chesstier-debug://open/lesson-match/11?name=Teste&coach=sarah&firstSteps=1&completed=10&anim=fast
+- extendedWaitUntil:
+    visible: ".*"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: licao-11-01-partida-aberta
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: licao-11-02-fala-da-licao
+- pressKey: back
+- takeScreenshot: licao-11-03-saida-da-partida
