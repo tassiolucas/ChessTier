@@ -1162,7 +1162,7 @@ class TrainingFacade(
         val hit = BadgePolicy.pick(insight) ?: return
         runCatching {
             // Na partida livre o selo aparece, mas o uso do conceito não é gravado (#677).
-            val total = if (freeMatch != null) (progress.conceptUses()[hit.concept.id] ?: 0) + 1 else progress.recordConceptUse(hit.concept.id)
+            val total = if (freeMode) (progress.conceptUses()[hit.concept.id] ?: 0) + 1 else progress.recordConceptUse(hit.concept.id)
             val firstTime = total <= 1
             if (badgeThrottle.allow(insight.ply, firstTime)) {
                 (badges as MutableSharedFlow).emit(BadgeEvent(hit.concept.id, insight.to, firstTime = firstTime, ply = insight.ply))
@@ -1392,6 +1392,7 @@ class TrainingFacade(
     /** Marks the next game as the challenge of [floor] (null: a regular game). Consumed when that game ends. */
     fun beginChallenge(floor: Int?) {
         freeMatch = null
+        endedFreeMatch = false
         challengeFloor = floor
         proofOpponentId = null
         trailMatch = null
@@ -1448,6 +1449,7 @@ class TrainingFacade(
     /** Marks the next game as the training proof against [opponentId]: finishing it completes the lesson, Elo untouched. */
     fun beginProof(opponentId: String) {
         freeMatch = null
+        endedFreeMatch = false
         challengeFloor = null
         proofOpponentId = opponentId
         trailMatch = null
@@ -1471,6 +1473,7 @@ class TrainingFacade(
 
     /** Marks the next game as a free match (#269): chosen strength, engine, colour, board and clock; never rates the player. */
     fun beginFreeMatch(setup: app.chesstier.game.FreeMatchSetup) {
+        endedFreeMatch = false
         challengeFloor = null
         proofOpponentId = null
         trailMatch = null
@@ -1490,7 +1493,15 @@ class TrainingFacade(
     val inOpeningBookMatch: Boolean get() = freeMatch?.book != null
 
     /** Partida livre (inclui o jogo de estudo de abertura): fora da história, sem rótulo de andar nem progresso de lições (#677). */
-    val inFreeMatch: Boolean get() = freeMatch != null
+    val inFreeMatch: Boolean get() = freeMode
+
+    /**
+     * A partida livre que acabou de terminar ainda vale como livre até a tela de fim ser fechada (#677): o fim zera [freeMatch]
+     * antes da análise assíncrona, e o cabeçalho, o aviso e os selos dessa janela não podem voltar ao modo história.
+     * Limpo ao marcar outra partida, ao iniciar uma e ao sair da tela de fim ([leaveMatch]).
+     */
+    private var endedFreeMatch = false
+    private val freeMode: Boolean get() = freeMatch != null || endedFreeMatch
 
     /** The opening strip of the book match after the moves played ([movesUci] from the start); empty outside one. */
     fun bookTrail(movesUci: List<String>): app.chesstier.openings.book.BookTrail =
@@ -1502,6 +1513,7 @@ class TrainingFacade(
     fun beginTrailMatch(stop: app.chesstier.lessons.Lesson, trail: app.chesstier.lessons.TutorLessons = app.chesstier.lessons.TutorLessons.SARAH) {
         require(stop.kind !is app.chesstier.lessons.LessonFormat.Puzzles) { "stop ${stop.number} is a puzzle stop, not a match" }
         freeMatch = null
+        endedFreeMatch = false
         challengeFloor = null
         proofOpponentId = null
         trailMatch = trail to stop
@@ -2323,6 +2335,7 @@ class TrainingFacade(
         guidingSetup = false
         pendingBoardSwitch = false
         _gameOver.value = null
+        endedFreeMatch = false
         presentedThisGame.clear()
         badgeThrottle.reset()
         _review.value = null
@@ -2588,6 +2601,7 @@ class TrainingFacade(
                 val trailSettled = trailMatch
                 val freeSetup = freeMatch
                 val freeSettled = freeSetup != null
+                endedFreeMatch = freeSettled // antes de zerar o modo vivo: a tela de fim e os selos da análise seguem livres
                 trailMatch = null
                 freeMatch = null
                 challengeFloor = null

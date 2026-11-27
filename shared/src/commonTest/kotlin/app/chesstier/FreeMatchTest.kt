@@ -1,5 +1,6 @@
 package app.chesstier
 
+import app.chesstier.analysis.MaterialAnalysisEngine
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
@@ -20,7 +21,12 @@ import app.chesstier.game.freeOpponentSpec
 import app.chesstier.game.presetFreeElo
 import app.chesstier.game.snapFreeElo
 import app.chesstier.journey.CommonBoardSet
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -100,6 +106,78 @@ class FreeMatchTest {
         assertTrue(!facade.inFreeMatch)
         facade.beginFreeMatch(setup)
         assertTrue(facade.inFreeMatch)
+    }
+
+    /** Engine (white) that walks into the fool's mate: f3, g4, then the player (black) mates with ...Qh4#. */
+    private class FoolsMateEngine : ChessEngine {
+        private val replies = ArrayDeque(listOf("f2f3", "g2g4"))
+        override suspend fun start(settings: EngineSettings) {}
+        override suspend fun stop() {}
+        override suspend fun bestMove(game: ChessGame): Move = Move.fromUci(replies.removeFirst())!!
+        override suspend fun analyse(game: ChessGame, depth: Int) = EngineAnalysis(null, emptyList())
+    }
+
+    private suspend fun <T> real(block: suspend () -> T): T = withContext(Dispatchers.Default) { block() }
+
+    private suspend fun freshFacade(engine: ChessEngine, progress: LocalProgressRepository) =
+        TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = engine, progress = progress, analyst = MaterialAnalysisEngine(1))
+            .also { it.setTeachMode(TeachMode.NEVER); it.initialize() }
+
+    /** AC-JOG-11 / #677: com a análise assíncrona do fim, a partida livre segue livre (UI e progresso) até a tela de fim fechar. */
+    private suspend fun assertFreeUntilEndScreenCloses(engine: ChessEngine, free: FreeMatchSetup, finish: suspend (TrainingFacade) -> Unit) {
+        val progress = LocalProgressRepository(InMemoryKeyValueStore())
+        val facade = freshFacade(engine, progress)
+        val stats = progress.getStats()
+        val knowledge = progress.getKnowledge()
+        val concepts = progress.conceptUses()
+        facade.beginFreeMatch(free)
+        facade.startMarkedGame(null)
+        finish(facade)
+        real { withTimeout(15_000) { facade.gameOver.first { it != null } } }
+        assertTrue(facade.inFreeMatch, "fim de partida: já não é livre antes de a análise terminar")
+        real { withTimeout(20_000) { facade.recentGames.first { it.isNotEmpty() } } }
+        real { delay(300) }
+        assertTrue(facade.inFreeMatch, "fim de partida: deixou de ser livre com a tela de fim aberta")
+        assertEquals(concepts, progress.conceptUses(), "concepts.v1 mudou ao fim da partida livre")
+        assertEquals(stats, progress.getStats(), "stats.v1 mudou ao fim da partida livre")
+        assertEquals(knowledge, progress.getKnowledge(), "knowledge.v1 mudou ao fim da partida livre")
+        facade.leaveMatch()
+        assertTrue(!facade.inFreeMatch, "fechada a tela de fim, o modo livre tem de acabar")
+    }
+
+    private val blackSetup = FreeMatchSetup(EngineKind.STOCKFISH, 1500, FreeMatchColor.BLACK, CommonBoardSet.FIRI, TimeControl(300_000))
+
+    @Test
+    fun freeStaysFreeWhenTheGameEndsByCheckmate() = runTest {
+        assertFreeUntilEndScreenCloses(FoolsMateEngine(), blackSetup) { f ->
+            real { withTimeout(15_000) { f.moves.first { it.isNotEmpty() } } }
+            f.simulateUci("e7e5")
+            real { withTimeout(15_000) { f.moves.first { it.size >= 3 } } }
+            f.simulateUci("d8h4")
+        }
+    }
+
+    @Test
+    fun freeStaysFreeWhenTheGameEndsByResignation() = runTest {
+        assertFreeUntilEndScreenCloses(FreeMatchEngine(), setup) { it.resign() }
+    }
+
+    @Test
+    fun freeStaysFreeWhenTheGameEndsOnTime() = runTest {
+        val quick = setup.copy(clock = TimeControl(300))
+        assertFreeUntilEndScreenCloses(FreeMatchEngine(), quick) { f ->
+            real { delay(600) }
+            f.checkFlag()
+        }
+    }
+
+    /** O controle: fora da livre, a partida terminada não vira livre. */
+    @Test
+    fun storyGameIsNeverFree() = runTest {
+        val facade = facade(FreeMatchEngine())
+        facade.startGame(PlayerColor.WHITE)
+        facade.resign()
+        assertTrue(!facade.inFreeMatch)
     }
 
     @Test
