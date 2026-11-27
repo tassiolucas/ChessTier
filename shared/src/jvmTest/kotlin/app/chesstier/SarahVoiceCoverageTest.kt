@@ -132,7 +132,7 @@ class SarahVoiceCoverageTest {
         val SAY_FIXED = Regex("""sayFixed\(\s*"([A-Z_]+)",\s*"([a-z0-9_]+)"""")
         val SAY_CALL = Regex("""(?<![A-Za-z.])say\(""")
         // say( que o teste aceita: a abertura da lição (texto do catálogo de lições, achado pelo texto), a definição, o eco de sayFixed (já com o id) e as falas de texto de outro coach/lição.
-        val ALLOWED_SAY = listOf("line?.ids.orEmpty())", "say(clip.text", "say(fallback", "say(review, ids = reviewIds)", "say(message.text)", "say(text, aloud = false)", "say(it, aloud = false)", "say(text, owner = SARAH_ID)")
+        val ALLOWED_SAY = listOf("line?.ids.orEmpty())", "line?.ids.orEmpty(), follow = follow)", "say(clip.text", "say(fallback", "say(review, ids = reviewIds)", "say(message.text)", "say(text, aloud = false)", "say(it, aloud = false)", "say(text, owner = SARAH_ID)")
         val SPOKEN_NAME = Regex("""(_speech|^fs_setup_hint_|^fs_speech_|^intro_greeting_sarah$|^fs_capture_(wrong|right)$|^lesson_puzzle_(opponent_move|prompt|goal_(mate|win_material|promote|best_move)|hint_(piece|path|theme))$)""")
         /** Strings que a Sarah fala (nome do recurso → id da fala no catálogo); o texto das duas tem de ser igual. */
         val SPOKEN_STRINGS: Map<String, String> = mapOf(
