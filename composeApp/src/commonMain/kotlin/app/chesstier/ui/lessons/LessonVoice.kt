@@ -33,7 +33,7 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
  * A voz da tutora nas lições (#612): [speak] manda a fala para a mesma fila de voz do coach; [cue] é a fala gravada
  * que toca agora, que o balão segue palavra a palavra. Ausente (testes de tela), a lição mostra o balão sem voz.
  */
-class LessonVoice(val speak: (String, Boolean) -> Unit, val cue: SpeechCue?, val showAllAtOnce: Boolean, val shown: String? = null, val preload: (List<String>) -> Unit = {})
+class LessonVoice(val speak: (String, Boolean) -> Unit, val cue: SpeechCue?, val showAllAtOnce: Boolean, val shown: String? = null, val preload: (List<String>) -> Unit = {}, val cut: () -> Unit = {})
 
 val LocalLessonVoice = compositionLocalOf<LessonVoice?> { null }
 
@@ -63,7 +63,7 @@ fun ProvideLessonVoice(facade: TrainingFacade, content: @Composable () -> Unit) 
     val cue by facade.speechCue.collectAsState()
     val showAllAtOnce = facade.profile.collectAsState().value.showFullTextAtOnce
     val shown by facade.lessonShown.collectAsState()
-    val voice = remember(cue, showAllAtOnce, shown) { LessonVoice(facade::speakLesson, cue, showAllAtOnce, shown, facade::preloadLessonSpeech) }
+    val voice = remember(cue, showAllAtOnce, shown) { LessonVoice({ text, aloud -> facade.speakLesson(text, aloud) }, cue, showAllAtOnce, shown, facade::preloadLessonSpeech, facade::cutSpeech) }
     val lines = rememberSarahLessonLines()
     DisposableEffect(Unit) { onDispose { facade.stopLessonSpeech() } }
     CompositionLocalProvider(LocalLessonVoice provides voice, LocalLessonLines provides lines, content = content)
@@ -85,6 +85,8 @@ fun LessonSpeechBubble(text: String, speak: Boolean = true, replay: Any? = null)
         val spoken = rememberSaveable { mutableStateOf<String?>(null) }
         LaunchedEffect(text, replay, speak) {
             if (LessonSpeechOnce.shouldSpeak(spoken.value, text, replay)) {
+                // Trocar o texto do balão não corta: toda fala entra em sequência atrás da que toca (adversário jogou → sua vez, abertura → 1ª instrução).
+                // Só a ação da pessoa corta, e quem corta é o handler dela (lance, próxima posição, dica, sair; #674).
                 spoken.value = LessonSpeechOnce.mark(text, replay)
                 voice.speak(text, speak)
             }

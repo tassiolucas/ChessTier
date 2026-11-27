@@ -12,16 +12,20 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.launch
 
 /**
  * Fila única de fala do coach por tela (#650), comum às plataformas.
  *
- * - O balão novo corta o áudio atual na hora e toca o seu; nenhum áudio velho toca depois que o balão mudou.
- * - Falas que formam uma sequência ([speak] com `follow = true`: cena → porquê → lição) entram atrás da que toca e vão
- *   uma depois da outra; só um balão novo (sem `follow`) corta a fala e esvazia o que esperava.
- * - A cobertura só conta "com áudio" quando o áudio tocou até o fim ou foi cortado por um balão novo / pela pessoa;
- *   fala que esperava na fila e foi descartada sem tocar não conta.
+ * - Fala disparada por EVENTO do jogo ou do app ([speak] com `follow = true`: cena → porquê → lição, ameaça → sua vez, abertura
+ *   → primeira pergunta) entra atrás da que toca e vai uma depois da outra, sem cortar (#674).
+ * - Só uma AÇÃO da pessoa (avançar, próxima posição, novo lance, sair) corta: [speak] sem `follow` ou [discard] cortam a fala
+ *   atual na hora e descartam o que esperava.
+ * - A fila não cresce sem fim: com mais de [MAX_PENDING] falas esperando, as mais antigas de baixa prioridade são descartadas;
+ *   as marcadas `keep` (fim de partida, xeque-mate, erro) ficam.
+ * - A cobertura separa "com áudio" (tocou até o fim) de "cortada" (começou e foi cortada); fala descartada da fila sem tocar
+ *   não entra no total, mas aparece como "descartada".
  * - O balão só aparece com o áudio dele pronto: [speak] chama [onPresent] no instante em que a fala começa. Se o áudio
  *   está a caminho (pacote carregando, fala sob demanda), espera até [waitMs]; passado o prazo o texto aparece sem voz.
  * - O texto é limpo antes de falar (marcadores de termo, markdown simples, emojis).
@@ -56,6 +60,10 @@ class SpeechQueue(
             val textOnly: Boolean = false,
             /** Continuação do balão atual (cena → porquê → lição): espera a fala em curso acabar em vez de cortá-la. */
             val follow: Boolean = false,
+            /** Fim de partida, xeque-mate ou erro: nunca é descartada para a fila não passar de [MAX_PENDING]. */
+            val keep: Boolean = false,
+            /** Entrou na contagem de falas com voz a caminho ([inflightVoiced]): sai dela quando a fila a processa. */
+            val counted: Boolean = false,
         ) : Command
 
         /** O áudio de uma fala que esperava ficou pronto (ou o prazo acabou): só vale se ela ainda é a última. */
@@ -125,12 +133,33 @@ class SpeechQueue(
     private var pendingPresent: Command.Say? = null
     private val barriers = mutableListOf<CompletableDeferred<Unit>>()
 
+    // Quem chama de fora precisa saber, sem esperar a corrotina, se a fila está parada: uma fala de evento com a fila parada aparece
+    // na hora (como antes), em vez de só quando a corrotina a pegar. Só fala com voz a caminho ([inflightVoiced]) ou a fila ocupada
+    // ([busyHint]) seguram a seguinte; texto sem voz passa direto. Ficam sob [lock].
+    private val lock = Mutex()
+    private var inflightVoiced = 0
+    private var busyHint = false
+
+    private inline fun <T> locked(block: () -> T): T {
+        while (!lock.tryLock()) { /* seção crítica de poucas linhas: gira */ }
+        try { return block() } finally { lock.unlock() }
+    }
+
+    /** Diz se a fila estava parada (nada tocando, esperando áudio, na fila ou com voz a caminho) e, sendo [voiced], conta a fala nova. */
+    private fun claimIdle(voiced: Boolean): Boolean = locked { (inflightVoiced == 0 && !busyHint).also { if (voiced) inflightVoiced++ } }
+
+    private fun willBeVoiced() = !_muted.value && foregroundNow && engine.available
+
     init {
         engine.setCueListener { _cue.value = it }
         scope.launch {
             for (command in commands) {
                 runCatching { handle(command) }
                 releaseBarriers()
+                locked {
+                    if (command is Command.Say && command.counted) inflightVoiced--
+                    busyHint = busy() || backlog.isNotEmpty()
+                }
             }
         }
     }
@@ -140,36 +169,39 @@ class SpeechQueue(
      * [onPresent] mostra o balão e é chamado quando a fala começa: já, se o áudio está pronto ou não vai existir; depois do
      * áudio chegar (até [waitMs]), se está a caminho. Sem voz (mudo, segundo plano) ou sem áudio, o balão aparece na hora. Não bloqueia.
      */
-    fun speak(text: String, ids: List<String> = emptyList(), owner: String? = null, follow: Boolean = false, onPresent: () -> Unit = {}) {
+    fun speak(text: String, ids: List<String> = emptyList(), owner: String? = null, follow: Boolean = false, keep: Boolean = false, onPresent: () -> Unit = {}) {
         val clean = cleanForSpeech(text)
         if (clean.isEmpty()) {
             onPresent()
             return
         }
-        if (follow) {
-            // Continuação: pode ter de esperar a fala em curso; quem apresenta é a fila, na vez dela.
-            commands.trySend(Command.Say(clean, ids, owner, shown = false, onPresent = onPresent, follow = true))
+        // Fila parada: a fala de evento age como balão novo (aparece já, nada a cortar). Ocupada: espera a vez e a fila a apresenta.
+        val voiced = willBeVoiced()
+        val idle = claimIdle(voiced)
+        if (follow && !idle) {
+            commands.trySend(Command.Say(clean, ids, owner, shown = false, onPresent = onPresent, follow = true, keep = keep, counted = voiced))
             return
         }
-        val voiced = !_muted.value && foregroundNow && engine.available
         val waits = voiced && engine.audioState(clean, ids, owner) == AudioState.PENDING
         if (!waits) onPresent()
-        commands.trySend(Command.Say(clean, ids, owner, shown = !waits, onPresent = onPresent))
+        commands.trySend(Command.Say(clean, ids, owner, shown = !waits, onPresent = onPresent, keep = keep, counted = voiced))
     }
 
     /**
      * Balão só de texto (estado da tela, dica, aviso): corta a fala atual como qualquer balão novo, aparece já e entra na
      * [coverage] como "sem áudio" (miss). Todo balão de tutor passa pela fila, com voz ([speak]) ou por aqui (#650).
      */
-    fun showText(text: String, owner: String? = null, follow: Boolean = false, onPresent: () -> Unit = {}) {
+    fun showText(text: String, owner: String? = null, follow: Boolean = false, keep: Boolean = false, onPresent: () -> Unit = {}) {
         val clean = cleanForSpeech(text)
         if (clean.isEmpty()) {
             onPresent()
             commands.trySend(Command.Stop)
             return
         }
-        if (!follow) onPresent()
-        commands.trySend(Command.Say(clean, emptyList(), owner, shown = !follow, onPresent = onPresent, textOnly = true, follow = follow))
+        val idle = claimIdle(voiced = false) // texto sem voz nunca segura a seguinte
+        val queued = follow && !idle
+        if (!queued) onPresent()
+        commands.trySend(Command.Say(clean, emptyList(), owner, shown = !queued, onPresent = onPresent, textOnly = true, follow = queued, keep = keep))
     }
 
     /** Pré-carrega o áudio de [lines] de [owner] (a próxima fala, enquanto a atual toca). */
@@ -234,7 +266,10 @@ class SpeechQueue(
         commands.trySend(Command.Stop)
     }
 
-    /** Corta a fala atual e descarta a sequência pendente sem mostrar o texto dela (a tela que a pedia já fechou). */
+    /**
+     * Ação da pessoa (avançar, próxima posição, novo lance, sair): corta a fala atual e descarta a sequência pendente sem mostrar
+     * o texto dela (a tela que a pedia já fechou ou o balão ficou velho). Falas de evento que chegam depois entram normalmente.
+     */
     fun discard() {
         commands.trySend(Command.Discard)
     }
@@ -283,6 +318,7 @@ class SpeechQueue(
     private fun onSay(say: Command.Say) {
         if (say.follow && busy()) {
             backlog += say
+            trimBacklog()
             return
         }
         if (!say.follow) dropBacklog(flush = false) // balão novo: o que esperava na sequência nunca toca
@@ -358,11 +394,11 @@ class SpeechQueue(
         if (speak) startNow(say, countWhenDone = counted)
     }
 
-    /** A fala com áudio que tocava acabou ou foi cortada: agora ela entra na cobertura como "com áudio". */
-    private fun finishPlaying() {
+    /** A fala com áudio que tocava entra na cobertura: "com áudio" se tocou até o fim, "cortada" se foi cortada ([cut]). */
+    private fun finishPlaying(cut: Boolean = false) {
         val done = playing ?: return
         playing = null
-        coverage.record(done.owner, label(done), withAudio = true)
+        if (cut) coverage.cut(done.owner, label(done)) else coverage.record(done.owner, label(done), withAudio = true)
     }
 
     /** A fala acabou: toca a próxima da sequência, se houver. */
@@ -370,6 +406,16 @@ class SpeechQueue(
         if (busy()) return
         val next = backlog.removeFirstOrNull() ?: return
         onSay(next)
+    }
+
+    /** Fila com mais de [MAX_PENDING] falas esperando: descarta as mais antigas de baixa prioridade; `keep` nunca sai. */
+    private fun trimBacklog() {
+        while (backlog.size > MAX_PENDING) {
+            val victim = backlog.firstOrNull { !it.keep } ?: return
+            backlog.remove(victim)
+            logSay(victim, "none", "fila com mais de $MAX_PENDING falas: a mais antiga de baixa prioridade foi descartada")
+            coverage.skipped(victim.owner, label(victim))
+        }
     }
 
     /** Descarta a sequência que esperava. [flush] (mudo, parada): o texto aparece, sem áudio; senão (balão novo) só vai para o log. */
@@ -419,7 +465,7 @@ class SpeechQueue(
         currentToken++ // o aviso de fim da fala cortada fica obsoleto
         if (_speaking.value) {
             _speaking.value = false
-            finishPlaying() // cortada pela pessoa ou por um balão novo: conta como ouvida
+            finishPlaying(cut = true) // cortada pela pessoa ou por um balão novo: conta como "cortada", não como "com áudio"
             engine.stop()
         }
     }
@@ -427,6 +473,9 @@ class SpeechQueue(
     companion object {
         /** Espera máxima do balão pelo áudio a caminho: curta, para o texto não ficar parado (#650). */
         const val READY_WAIT_MS = 1_200L
+
+        /** Quantas falas podem esperar atrás da que toca; passando disso, as mais antigas de baixa prioridade saem (#674). */
+        const val MAX_PENDING = 3
         const val FIRST_WAIT_MS = 4_000L
         const val LATE_WAIT_MS = 30_000L
         private const val LABEL_CHARS = 40
