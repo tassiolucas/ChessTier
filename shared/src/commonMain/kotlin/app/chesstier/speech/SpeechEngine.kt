@@ -60,6 +60,9 @@ interface SpeechEngine {
     /** Pré-carrega as falas prováveis do começo de uma partida ou lição de [owner] (abertura, boas-vindas, primeiras falas). */
     fun warmUp(owner: String?) {}
 
+    /** Pré-carrega as falas sob demanda das [families] (prefixo do id no catálogo) de [owner]; só o motor de pacote usa. */
+    fun preloadFamilies(owner: String?, families: Set<String>) {}
+
     /** Quem quer saber quando uma fala gravada começa e termina (só o motor de pacote avisa). */
     fun setCueListener(listener: (SpeechCue?) -> Unit) {}
 }

@@ -5,7 +5,11 @@ import androidx.compose.ui.test.runComposeUiTest
 import app.chesstier.TrainingFacade
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.journey.Roster
+import app.chesstier.speech.AudioState
+import app.chesstier.speech.NoopSpeechEngine
+import app.chesstier.speech.SpeechEngine
 import app.chesstier.speech.SpeechQueue
+import app.chesstier.speech.VoiceSpec
 import app.chesstier.speech.VoiceCoverage
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.PaperBackground
@@ -31,11 +35,30 @@ class LessonPuzzleVoiceQueueTest {
     private val trail = TutorLessons.SARAH
     private val stop = trail.lessons.first { it.kind is LessonFormat.Puzzles }
 
-    @Test fun everyBalloonOfPuzzleLesson1GoesThroughTheQueue() = runComposeUiTest {
+    /** Motor de pacote lento: todo áudio está "a caminho" e chega depois de [delayMs]; sem alcance de rede, nunca ([arrives] false). */
+    private class SlowPackEngine(private val delayMs: Long, private val arrives: Boolean) : SpeechEngine {
+        override val available = true
+        override fun speak(text: String, voice: VoiceSpec, onDone: () -> Unit) = onDone()
+        override fun stop() {}
+        override fun audioState(text: String, ids: List<String>, owner: String?) = AudioState.PENDING
+        override suspend fun awaitAudio(text: String, ids: List<String>, owner: String?): Boolean {
+            kotlinx.coroutines.delay(delayMs)
+            return arrives
+        }
+    }
+
+    @Test fun everyBalloonOfPuzzleLesson1GoesThroughTheQueue() = lessonRun(NoopSpeechEngine)
+
+    /** #658: com o pacote ainda baixando (áudio a caminho), abertura e acerto também passam pela fila e entram na cobertura. */
+    @Test fun everyBalloonGoesThroughTheQueueWhileTheAudioIsOnItsWay() = lessonRun(SlowPackEngine(delayMs = 400, arrives = true))
+
+    @Test fun everyBalloonGoesThroughTheQueueWhenTheAudioNeverComes() = lessonRun(SlowPackEngine(delayMs = 100, arrives = false))
+
+    private fun lessonRun(engine: SpeechEngine) = runComposeUiTest {
         val log = CopyOnWriteArrayList<String>()
         val facade = TrainingFacade(
             board = MockChessnutBoard(), random = Random(1),
-            speech = SpeechQueue(coverage = VoiceCoverage { log += it }),
+            speech = SpeechQueue(engine, coverage = VoiceCoverage { log += it }),
             puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = { readLessonPack(it) },
         )
         runBlocking { facade.initialize(); facade.completeFirstSteps() }

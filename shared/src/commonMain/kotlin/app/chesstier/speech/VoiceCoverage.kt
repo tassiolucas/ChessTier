@@ -18,6 +18,11 @@ class VoiceCoverage(private val log: (String) -> Unit = {}) {
         log("balão $who ${if (withAudio) "com áudio" else "sem áudio"} [$label] ${tally.withAudio}/${tally.total}")
     }
 
+    /** Um balão foi trocado por outro antes de aparecer (esperava o áudio): só vai para o log, não conta. */
+    fun skipped(owner: String?, label: String) {
+        log("balão ${owner ?: UNKNOWN_OWNER} trocado antes de aparecer [$label]")
+    }
+
     /** Linha de resumo da sessão; vazia se nenhum balão foi apresentado. */
     fun summary(): String = byOwner.entries.joinToString("; ") { (who, t) ->
         val pct = if (t.total == 0) 0 else t.withAudio * PERCENT / t.total

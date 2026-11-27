@@ -85,23 +85,54 @@ class SpeechQueueSyncTest {
     }
 
     @Test
-    fun audioThatNeverComesShowsTheTextWithoutVoiceAfterTheShortWait() = runTest {
+    fun audioThatNeverComesLeavesTheTextWithoutVoiceAndCountsAsMiss() = runTest {
         val (engine, q, log) = setup(waitMs = 1_200)
         engine.states["Sem áudio"] = AudioState.PENDING
-        engine.arrivesAt["Sem áudio"] = 60_000
+        engine.arrivesAt["Sem áudio"] = 600_000
         val shown = mutableListOf<Long>()
         q.speak("Sem áudio", owner = "sarah") { shown += testScheduler.currentTime }
         advanceTimeBy(1_199); runCurrent()
         assertTrue(shown.isEmpty())
         advanceTimeBy(1); runCurrent()
         assertEquals(listOf(1_200L), shown)
-        assertTrue(engine.events.none { it.startsWith("play") }, "no late audio after the text appeared")
-        advanceTimeBy(60_000); runCurrent()
+        advanceTimeBy(SpeechQueue.LATE_WAIT_MS); runCurrent()
         assertTrue(engine.events.none { it.startsWith("play") })
         assertFalse(q.speaking.value)
         q.endSession("teste")
         runCurrent()
         assertTrue(log.any { it.contains("sarah 0/1") }, log.toString())
+    }
+
+    @Test
+    fun audioThatArrivesAfterTheShortWaitStillPlaysWhileTheBalloonIsOnScreen() = runTest {
+        val (engine, q, log) = setup(waitMs = 1_200)
+        engine.states["Tarde"] = AudioState.PENDING
+        engine.arrivesAt["Tarde"] = 4_000
+        val shown = mutableListOf<Long>()
+        q.speak("Tarde", listOf("MEMORIA.novo.1"), "sarah") { shown += testScheduler.currentTime }
+        advanceTimeBy(1_200); runCurrent()
+        assertEquals(listOf(1_200L), shown, "the text appears after the short wait, without voice")
+        assertTrue(engine.events.isEmpty())
+        advanceTimeBy(2_800); runCurrent()
+        assertEquals(listOf("play@4000:Tarde"), engine.events, "late audio is not discarded: it plays from its arrival")
+        assertEquals(listOf(1_200L), shown, "the balloon is not shown twice")
+        q.endSession("teste"); runCurrent()
+        assertTrue(log.any { it.contains("sarah 1/1") }, "counted once, with audio: $log")
+    }
+
+    @Test
+    fun lateAudioOfABalloonThatWasReplacedNeverPlays() = runTest {
+        val (engine, q, log) = setup(waitMs = 1_200)
+        engine.states["Velha"] = AudioState.PENDING
+        engine.arrivesAt["Velha"] = 5_000
+        engine.states["Nova"] = AudioState.NONE
+        q.speak("Velha", owner = "sarah"); runCurrent()
+        advanceTimeBy(2_000); runCurrent()
+        q.speak("Nova", owner = "sarah"); runCurrent()
+        advanceTimeBy(10_000); runCurrent()
+        assertTrue(engine.events.none { it.contains("Velha") }, engine.events.toString())
+        q.endSession("teste"); runCurrent()
+        assertTrue(log.any { it.contains("sarah 0/2") }, log.toString())
     }
 
     @Test
@@ -157,17 +188,18 @@ class SpeechQueueSyncTest {
     }
 
     @Test
-    fun stopCancelsTheBalloonThatWasWaiting() = runTest {
-        val (engine, q, _) = setup()
+    fun stopShowsTheBalloonThatWasWaitingAsTextInsteadOfLosingIt() = runTest {
+        val (engine, q, log) = setup()
         engine.states["Y"] = AudioState.PENDING
         engine.arrivesAt["Y"] = 500
         val shown = mutableListOf<Long>()
-        q.speak("Y") { shown += testScheduler.currentTime }
+        q.speak("Y", owner = "sarah") { shown += testScheduler.currentTime }
         runCurrent()
         q.stop()
         advanceTimeBy(2_000); runCurrent()
-        assertTrue(shown.isEmpty())
+        assertEquals(listOf(0L), shown, "never an invisible balloon")
         assertTrue(engine.events.none { it.startsWith("play") })
+        assertTrue(log.any { it.contains("sarah sem áudio") }, log.toString())
     }
 
     @Test

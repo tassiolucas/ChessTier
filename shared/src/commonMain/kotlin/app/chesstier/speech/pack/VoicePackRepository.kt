@@ -182,6 +182,17 @@ class VoicePackRepository(
         }
     }
 
+    /** Baixa as falas de [owner] cujo id começa por uma das [families] (as sob demanda de um contexto), as que faltam em disco. */
+    fun preloadFamilies(owner: String?, families: Set<String>) {
+        if (!config.enabled) return
+        scope.launch {
+            awaitPack(owner)
+            val pack = packFor(owner) ?: return@launch
+            pack.entries.filter { it.value.id.substringBefore('.') in families }
+                .forEach { (hash, entry) -> launch { download(pack, hash, entry) } }
+        }
+    }
+
     /** Pré-baixa só o pacote `base`, em paralelo; as falas sob demanda esperam o primeiro pedido ([ensure]). */
     private suspend fun downloadBase(pack: VoicePackManifest) {
         val base = pack.entries.filter { it.value.isBase }.entries.sortedBy { startPriority(it.value.id) }.map { it.key to it.value }

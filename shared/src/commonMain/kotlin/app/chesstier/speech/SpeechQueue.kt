@@ -6,6 +6,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.channels.Channel
@@ -33,6 +34,8 @@ class SpeechQueue(
     private val waitMs: Long = READY_WAIT_MS,
     /** Cobertura de voz da sessão; por padrão vai para o log `ChessTier/Voice`. */
     val coverage: VoiceCoverage = VoiceCoverage { logInfo(it, VOICE_TAG) },
+    /** Depois do prazo, até quando ainda vale tocar o áudio que chega com o balão na tela (o texto já está lá, sem voz). */
+    private val lateMs: Long = LATE_WAIT_MS,
 ) {
     private sealed interface Command {
         /** Uma fala nova. [shown] = o balão já foi apresentado por quem chamou (áudio pronto ou sem espera). */
@@ -48,6 +51,9 @@ class SpeechQueue(
 
         /** O áudio de uma fala que esperava ficou pronto (ou o prazo acabou): só vale se ela ainda é a última. */
         class Present(val ticket: Int, val say: Say, val ready: Boolean) : Command
+
+        /** O áudio de um balão que já estava na tela sem voz chegou (ou o prazo longo acabou). */
+        class Late(val say: Say, val ready: Boolean) : Command
         class Done(val token: Int) : Command
         class Mute(val muted: Boolean) : Command
         class Voice(val spec: VoiceSpec) : Command
@@ -86,6 +92,12 @@ class SpeechQueue(
     private var currentToken = 0
     private var ticket = 0
     private var gate: Job? = null
+
+    /** Balão já na tela, sem voz, esperando o áudio atrasado: ainda não entrou na cobertura. */
+    private var late: Command.Say? = null
+
+    /** O balão que ainda não apareceu porque espera o áudio. */
+    private var pendingPresent: Command.Say? = null
     private val barriers = mutableListOf<CompletableDeferred<Unit>>()
 
     init {
@@ -136,6 +148,11 @@ class SpeechQueue(
         if (!_muted.value) engine.warmUp(owner)
     }
 
+    /** Baixa, sem esperar, as falas sob demanda das [families] (prefixo do id) de [owner]: pré-carga por contexto (partida, revisão, meio-jogo). */
+    fun preloadFamilies(owner: String?, families: Set<String>) {
+        if (!_muted.value) engine.preloadFamilies(owner, families)
+    }
+
     /** Fecha a sessão [session] (partida, lição): loga a cobertura de voz dela e zera a contagem. */
     fun endSession(session: String) {
         commands.trySend(Command.EndSession(session))
@@ -182,17 +199,21 @@ class SpeechQueue(
         when (command) {
             is Command.Say -> onSay(command)
             is Command.Present -> if (command.ticket == ticket) present(command.say, speak = command.ready, withAudio = command.ready)
+            is Command.Late -> onLate(command)
             is Command.Done -> if (command.token == currentToken && _speaking.value) _speaking.value = false
             is Command.Mute -> {
                 mutedNow = command.muted
-                if (command.muted) silence()
+                if (command.muted) silence(flush = true)
             }
             is Command.Voice -> voice = command.spec.copy(volume = voice.volume)
             is Command.Volume -> voice = voice.copy(volume = command.volume)
-            is Command.Foreground -> if (!command.foreground) silence()
+            is Command.Foreground -> if (!command.foreground) silence(flush = true)
             is Command.Barrier -> barriers += command.reached
-            is Command.EndSession -> coverage.endSession(command.session)
-            Command.Stop -> silence()
+            is Command.EndSession -> {
+                closeLate()
+                coverage.endSession(command.session)
+            }
+            Command.Stop -> silence(flush = true)
         }
     }
 
@@ -203,7 +224,7 @@ class SpeechQueue(
     }
 
     private fun onSay(say: Command.Say) {
-        silence() // o balão mudou: o áudio velho para agora e nenhum outro dele toca depois
+        silence(flush = false) // o balão mudou: o áudio velho para agora e nenhum outro dele toca depois
         val mine = ++ticket
         if (say.textOnly || mutedNow || !foregroundNow || !engine.available) {
             // Sem voz (texto, mudo, segundo plano, motor ausente): o balão continua contado, como "sem áudio".
@@ -215,16 +236,43 @@ class SpeechQueue(
             present(say, speak = true, withAudio = engine.audioState(say.text, say.ids, say.owner) == AudioState.READY, alreadyShown = true)
             return
         }
+        // O download vive fora do gate: se o balão já está na tela e o áudio chega depois, ainda toca (não se descarta).
+        val audio = scope.async { runCatching { engine.awaitAudio(say.text, say.ids, say.owner) }.getOrDefault(false) }
+        pendingPresent = say
         gate = scope.launch {
-            val ready = withTimeoutOrNull(waitMs) { engine.awaitAudio(say.text, say.ids, say.owner) } == true
+            val ready = withTimeoutOrNull(waitMs) { audio.await() } == true
             commands.trySend(Command.Present(mine, say, ready))
+            if (!ready) {
+                val arrived = withTimeoutOrNull(lateMs) { audio.await() } == true
+                commands.trySend(Command.Late(say, arrived))
+            }
         }
+    }
+
+    /** O áudio atrasado chegou: se o balão ainda é o da tela, toca a partir daqui e o balão acompanha a voz. */
+    private fun onLate(command: Command.Late) {
+        if (late !== command.say) return
+        late = null
+        coverage.record(command.say.owner, label(command.say), command.ready)
+        if (command.ready && !mutedNow && foregroundNow) startNow(command.say)
+    }
+
+    /** Fecha o balão sem voz que esperava o áudio atrasado: conta como "sem áudio". */
+    private fun closeLate() {
+        val pending = late ?: return
+        late = null
+        coverage.record(pending.owner, label(pending), withAudio = false)
     }
 
     /** Apresenta o balão (se ainda não) e toca a fala; [speak] false = texto sem voz (o áudio não chegou a tempo). */
     private fun present(say: Command.Say, speak: Boolean, withAudio: Boolean, alreadyShown: Boolean = false) {
         gate = null
+        pendingPresent = null
         if (!alreadyShown) say.onPresent()
+        if (!alreadyShown && !withAudio && !speak) {
+            late = say // o texto já está na tela; o registro sai quando o áudio chegar ou o balão for trocado
+            return
+        }
         coverage.record(say.owner, label(say), withAudio)
         if (speak) startNow(say)
     }
@@ -238,9 +286,21 @@ class SpeechQueue(
     }
 
     /** Corta o que toca e cancela o que esperava áudio. */
-    private fun silence() {
+    private fun silence(flush: Boolean) {
+        closeLate()
+        // Mudo, segundo plano ou parada: o balão que esperava o áudio aparece como texto em vez de sumir.
+        val waiting = gate != null && flush
+        val pendingSay = pendingPresent
         gate?.cancel()
         gate = null
+        if (waiting && pendingSay != null) {
+            pendingPresent = null
+            pendingSay.onPresent()
+            coverage.record(pendingSay.owner, label(pendingSay), withAudio = false)
+        } else if (pendingSay != null && !flush) {
+            pendingPresent = null
+            coverage.skipped(pendingSay.owner, label(pendingSay))
+        }
         currentToken++ // o aviso de fim da fala cortada fica obsoleto
         if (_speaking.value) {
             _speaking.value = false
@@ -251,6 +311,7 @@ class SpeechQueue(
     companion object {
         /** Espera máxima do balão pelo áudio a caminho: curta, para o texto não ficar parado (#650). */
         const val READY_WAIT_MS = 1_200L
+        const val LATE_WAIT_MS = 30_000L
         private const val LABEL_CHARS = 40
     }
 }

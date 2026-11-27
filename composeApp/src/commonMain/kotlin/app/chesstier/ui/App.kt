@@ -381,6 +381,8 @@ fun ChessTierApp(
                                             opponent = opponent,
                                             rematch = destination.rematch,
                                             startsLessons = destination.startsLessons,
+                                            onSpeak = { facade.speakLesson(it) },
+                                            onLeave = facade::stopLessonSpeech,
                                             onReplayVideo = if (destination.startsLessons) {
                                                 { stack = stack.push(Destination.IntroVideo(TutorLessons.SARAH.tutorId, replay = true)) }
                                             } else null,

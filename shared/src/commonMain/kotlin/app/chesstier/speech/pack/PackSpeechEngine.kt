@@ -51,6 +51,8 @@ class PackSpeechEngine(
 
     override fun warmUp(owner: String?) = repository.warmUp(owner)
 
+    override fun preloadFamilies(owner: String?, families: Set<String>) = repository.preloadFamilies(owner, families)
+
     override fun speak(text: String, voice: VoiceSpec, onDone: () -> Unit) = speak(text, voice, emptyList(), onDone)
 
     override fun speak(text: String, voice: VoiceSpec, ids: List<String>, onDone: () -> Unit) = speak(text, voice, ids, null, onDone)

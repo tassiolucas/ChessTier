@@ -410,6 +410,7 @@ class TrainingFacade(
         val color = record?.let { if (it.userColor == "black") PlayerColor.BLACK else PlayerColor.WHITE }
             ?: _userColor.value ?: PlayerColor.WHITE
         _review.value = ReviewState(review, 0, color)
+        voiceOwners().forEach { speech.preloadFamilies(it, REVIEW_FAMILIES) } // as falas da revisão baixam enquanto o primeiro lance abre
         // Partida do histórico: o feed começa limpo, sem as falas da sessão misturadas à revisão.
         if (record != null) {
             _coachFeed.value = emptyList()
@@ -2402,6 +2403,8 @@ class TrainingFacade(
                     speech.endSession("partida")
                     speech.warmUp(_profile.value.coachId)
                     if (trailMatch != null) speech.warmUp(SARAH_ID)
+                    // Falas sob demanda por contexto (#658): a memória do aluno e o nome ao entrar na partida.
+                    voiceOwners().forEach { speech.preloadFamilies(it, MATCH_ENTRY_FAMILIES) }
                     _coachPhase.value = phase
                     newDirector()
                     val spec = trailMatch?.second?.let(::lessonStartSpec) ?: director.onGameStart(resumed = false)
@@ -2432,7 +2435,7 @@ class TrainingFacade(
             "user_move" -> {
                 _highlight.value = event.detail["uci"]?.let(::highlightFromUci)
                 _prompt.value = "Lance ${event.detail["san"] ?: event.detail["uci"]} recebido. O oponente está pensando."
-                _coachPhase.value = phase
+                enterPhase(phase)
             }
             "engine_move" -> {
                 val from = event.detail["from"]
@@ -2441,7 +2444,7 @@ class TrainingFacade(
                     _highlight.value = MoveHighlight(from, to, awaitingBoard = !_screenMode.value)
                 }
                 _prompt.value = event.detail["message"] ?: "Mova a peça indicada."
-                _coachPhase.value = phase
+                enterPhase(phase)
                 if (!_screenMode.value) sayFixed("PARTIDA", "mova", _prompt.value, detail = _prompt.value)
             }
             "game_over" -> {
@@ -2544,6 +2547,16 @@ class TrainingFacade(
         }
     }
 
+    /** As vozes que podem falar na partida: a do coach e, numa lição de partida, a da Sarah. */
+    private fun voiceOwners(): Set<String> = setOfNotNull(_profile.value.coachId, SARAH_ID.takeIf { trailMatch != null })
+
+    /** Fase nova da partida; ao entrar no meio-jogo, as falas de plano (sob demanda) já vão para o disco. */
+    private fun enterPhase(phase: CoachPhase) {
+        val entering = phase == CoachPhase.MIDDLEGAME && _coachPhase.value != CoachPhase.MIDDLEGAME
+        _coachPhase.value = phase
+        if (entering) voiceOwners().forEach { speech.preloadFamilies(it, MIDDLEGAME_FAMILIES) }
+    }
+
     private fun applyCoach(message: CoachMessage) {
         _coachPhase.value = runCatching { CoachPhase.valueOf(message.phase) }.getOrDefault(CoachPhase.OPENING)
         say(message.text)
@@ -2553,6 +2566,9 @@ class TrainingFacade(
         val SARAH_ID = app.chesstier.lessons.TutorLessons.SARAH.tutorId
         const val MAX_FEED = 100
         const val DEFAULT_SETUP_INTRO = "Tabuleiro conectado."
+        val MATCH_ENTRY_FAMILIES = setOf("MEMORIA", "NOME")
+        val REVIEW_FAMILIES = setOf("REV")
+        val MIDDLEGAME_FAMILIES = setOf("PLANO")
 
         /** Quanto esperar a abertura da lição acabar antes de falar o início do jogo. */
         const val OPENING_WAIT_MS = 30_000L

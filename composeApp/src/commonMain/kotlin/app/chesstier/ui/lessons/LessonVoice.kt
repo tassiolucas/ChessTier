@@ -32,6 +32,9 @@ class LessonVoice(val speak: (String, Boolean) -> Unit, val cue: SpeechCue?, val
 
 val LocalLessonVoice = compositionLocalOf<LessonVoice?> { null }
 
+/** true nas cópias que só servem para medir o layout (#519): o balão delas aparece estático e nunca fala. */
+val LocalMeasureOnly = compositionLocalOf { false }
+
 /** As falas das lições da Sarah (#623); vazio até o catálogo carregar ou em teste de tela. */
 val LocalLessonLines = compositionLocalOf { LessonLines.EMPTY }
 
@@ -69,7 +72,7 @@ fun ProvideLessonVoice(facade: TrainingFacade, content: @Composable () -> Unit) 
 fun LessonSpeechBubble(text: String, speak: Boolean = true, replay: Any? = null) {
     val voice = LocalLessonVoice.current
     if (text.isBlank()) return
-    if (voice == null) {
+    if (voice == null || LocalMeasureOnly.current) {
         SpeechBubble(text, hasMore = false)
     } else {
         // Todo balão da Sarah passa pela fila: com voz, ou como texto ("sem áudio") quando [speak] é false (#650).
