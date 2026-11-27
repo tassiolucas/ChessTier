@@ -193,18 +193,27 @@ class VoicePackRepository(
         }
     }
 
-    /** Pré-baixa só o pacote `base`, em paralelo; as falas sob demanda esperam o primeiro pedido ([ensure]). */
+    /**
+     * Cache frio (#663): primeiro as falas de abertura ([OPENING_FAMILIES]: SAUDA, MAPA, MEMORIA, NOME; poucos KB, mesmo as sob
+     * demanda), uma a uma e nessa ordem, para a rede lenta não ser dividida com as ~440 do lote; só depois o pacote `base`, em
+     * paralelo. As demais sob demanda esperam o primeiro pedido ([ensure]).
+     */
     private suspend fun downloadBase(pack: VoicePackManifest) {
-        val base = pack.entries.filter { it.value.isBase }.entries.sortedBy { startPriority(it.value.id) }.map { it.key to it.value }
-        logInfo("prefetch de ${pack.coachId}/${pack.voiceVersion}: início, ${base.size} falas base de ${pack.entries.size}", VOICE_TAG)
-        val results = coroutineScope {
+        val opening = pack.entries.entries.filter { it.value.id.substringBefore('.') in OPENING_FAMILIES }
+            .sortedBy { OPENING_FAMILIES.indexOf(it.value.id.substringBefore('.')) }.map { it.key to it.value }
+        val openingHashes = opening.map { it.first }.toSet()
+        val base = pack.entries.filter { it.value.isBase && it.key !in openingHashes }.entries
+            .sortedBy { startPriority(it.value.id) }.map { it.key to it.value }
+        logInfo("prefetch de ${pack.coachId}/${pack.voiceVersion}: início, ${opening.size} de abertura e ${base.size} falas base de ${pack.entries.size}", VOICE_TAG)
+        val first = opening.map { (hash, entry) -> download(pack, hash, entry) }
+        val results = first + coroutineScope {
             base.map { (hash, entry) -> async { download(pack, hash, entry) } }.awaitAll()
         }
         val downloaded = results.count { it == Download.FETCHED }
         val cached = results.count { it == Download.CACHED }
         val failed = results.count { it == Download.FAILED }
         logInfo(
-            "prefetch de ${pack.coachId}/${pack.voiceVersion}: fim, baixadas=$downloaded já_em_disco=$cached falhas=$failed de ${base.size}",
+            "prefetch de ${pack.coachId}/${pack.voiceVersion}: fim, baixadas=$downloaded já_em_disco=$cached falhas=$failed de ${results.size}",
             VOICE_TAG,
         )
     }
@@ -315,6 +324,8 @@ class VoicePackRepository(
 
     private companion object {
         /** Intenções do catálogo da Sarah que abrem uma partida ou lição: boas-vindas, mapa, abertura, fase, lição, memória do aluno, nome e passos (prefixo do id). */
+        /** As primeiras falas que a pessoa ouve, na ordem em que baixam. */
+        val OPENING_FAMILIES = listOf("SAUDA", "MAPA", "MEMORIA", "NOME")
         val START_INTENTS = setOf("SAUDA", "MAPA", "ABERTURA", "FASE", "LICAO", "MEMORIA", "NOME", "PASSOS")
     }
 }
