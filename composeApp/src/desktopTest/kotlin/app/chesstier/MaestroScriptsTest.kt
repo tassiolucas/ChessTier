@@ -23,7 +23,7 @@ class MaestroScriptsTest {
     fun `the scripts of the acceptance book exist`() {
         assertEquals(
             listOf(
-                "ac-jog-01", "ac-jog-07", "ac-rev-02", "ac-voz-01", "ac-voz-03", "ac-voz-04", "ac-voz-05", "ac-voz-05-sem-corte",
+                "ac-jog-01", "ac-jog-07", "ac-rev-02", "ac-voz-01", "ac-voz-03", "ac-voz-04", "ac-voz-05-sem-corte", "ac-voz-05",
                 "ac-voz-06", "ac-voz-07", "ac-voz-08", "ac-voz-11", "ac-voz-12",
                 "jogo-livre-revisao", "licao-11-partida", "paisagem-fonte13", "primeiros-passos", "puzzle-1",
             ),
