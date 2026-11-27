@@ -1,6 +1,8 @@
 package app.chesstier.ui.lessons
 
 import app.chesstier.coach.reaction.Expression
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -13,12 +15,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import app.chesstier.TrainingFacade
 import app.chesstier.lessons.LessonLines
 import app.chesstier.lessons.TutorLessons
 import app.chesstier.match.MatchPose
 import app.chesstier.resources.Res
 import app.chesstier.speech.SpeechCue
+import app.chesstier.ui.ChessTier
 import app.chesstier.ui.kit.SpeechBubble
 import app.chesstier.ui.kit.TypingSpeechBubble
 import app.chesstier.ui.match.CoachRow
@@ -103,7 +107,14 @@ fun SarahSays(
     mood: Expression = Expression.NEUTRAL,
     speak: Boolean = true,
     replay: Any? = null,
-) = CoachRow(TutorLessons.SARAH.tutorName, MatchPose.Idle, modifier, expression = mood) { LessonSpeechBubble(text, speak, replay) }
+    detail: String? = null,
+) = CoachRow(
+    TutorLessons.SARAH.tutorName, MatchPose.Idle, modifier, expression = mood,
+    underBubble = { detail?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support), modifier = Modifier.testTag("coach-detail")) } },
+) { LessonSpeechBubble(text, speak, replay) }
+
+/** What the lesson screen shows in Sarah's bubble: the [message] she says (when [aloud]), her [mood] and a silent [detail] under the bubble (square, move, values; #651). */
+internal data class Bubble(val message: String, val mood: Expression, val aloud: Boolean, val detail: String? = null)
 
 /** Decide se uma fala de lição toca: a mesma fala e o mesmo [replay] já tocados (guardados pela tela) não repetem ao girar (#639). */
 object LessonSpeechOnce {

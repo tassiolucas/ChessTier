@@ -108,17 +108,18 @@ private fun MistakeReviewBody(facade: TrainingFacade, onBack: () -> Unit, onPlay
             solvedSquare = solvedTo.takeIf { current.solved },
         )
         // Falas gerais da Sarah (#623): a revisão não é de uma lição só. O resto é estado da tela.
-        val (message, mood, aloud) = when {
-            !opening.ready -> Triple(stringResource(Res.string.lesson_puzzle_opponent_move), Expression.NEUTRAL, false)
-            current.solved -> Triple(
+        val hintLine = lessonPuzzleHint(current.hint)
+        val (message, mood, aloud, detail) = when {
+            !opening.ready -> Bubble(stringResource(Res.string.lesson_puzzle_opponent_move), Expression.NEUTRAL, true)
+            current.solved -> Bubble(
                 lines.pick(0, LessonMoment.RIGHT, log.pending.size) ?: stringResource(if (phase == SolvePhase.CELEBRATING) Res.string.solve_bubble else Res.string.lesson_puzzle_right),
                 Expression.CELEBRATING, true,
             )
-            wrong -> Triple(lines.pick(0, LessonMoment.HELP) ?: stringResource(Res.string.lesson_puzzle_wrong), Expression.WORRIED, true)
-            hint != null -> Triple(lessonPuzzleHintText(hint).orEmpty(), Expression.NEUTRAL, false)
-            else -> Triple(stringResource(Res.string.lesson_puzzle_prompt), Expression.NEUTRAL, false)
+            wrong -> Bubble(lines.pick(0, LessonMoment.HELP) ?: stringResource(Res.string.lesson_puzzle_wrong), Expression.WORRIED, true)
+            hintLine != null -> Bubble(hintLine.spoken, Expression.NEUTRAL, true, hintLine.detail)
+            else -> Bubble(stringResource(Res.string.lesson_puzzle_prompt), Expression.NEUTRAL, true)
         }
-        SarahSays(message, mood = mood, speak = aloud, replay = attempts)
+        SarahSays(message, mood = mood, speak = aloud, replay = attempts, detail = detail)
         if (phase == SolvePhase.READY) {
             DsButton(
                 stringResource(Res.string.lesson_puzzle_next),

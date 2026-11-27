@@ -286,6 +286,7 @@ FAMILY_FREQUENCY = {
     "PLANO": "baixa", "NOME": "baixa", "REV": "baixa",
     # Cobertura total da Sarah (#651): fala fixa de mapa, partida e revisão; a tag de cada fala vem do próprio catálogo.
     "MAPA": "alta", "PASSOS": "alta", "PARTIDA": "alta", "TENTE": "alta", "ENSINO": "alta", "REVISAO": "alta", "COMENTA": "média",
+    "PUZZLE": "alta", "IDEIA": "média",  # lote 4: falas de lição e ideia da abertura por família
     "OPINIAO": "média", "CORRIGE": "média", "LEMBRA": "média", "SOLTA": "média", "MEMORIA": "baixa",
     "LICAO": "alta",  # lessons are the first contact with the app (#637): always in the base pack
 }

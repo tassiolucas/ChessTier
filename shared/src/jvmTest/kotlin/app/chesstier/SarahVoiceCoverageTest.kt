@@ -1,5 +1,6 @@
 package app.chesstier
 
+import app.chesstier.analysis.OpeningIdeas
 import app.chesstier.coach.reaction.Expression
 import app.chesstier.coach.writer.EventCatalog
 import kotlinx.serialization.json.Json
@@ -95,6 +96,24 @@ class SarahVoiceCoverageTest {
         assertTrue(gaps.isEmpty(), "falas do banco antigo sem id no catálogo: $gaps")
     }
 
+    /** Cada família do `ideas.json` tem a sua fala falada (`IDEIA.<chave>.1`); a ideia concreta, com casas, só vai no detalhe (#651, lote 4). */
+    @Test fun everyOpeningFamilyHasASpokenIdeaLine() {
+        val catalog = EventCatalog.parse(bankFile.readText())
+        val ideas = OpeningIdeas.parse(File("../composeApp/src/commonMain/composeResources/files/openings/ideas.json").readText())
+        assertTrue(ideas.ideas.size >= 36 && ideas.rejected == 0, "esperava as 36 famílias, achei ${ideas.ideas.size}")
+        val missing = ideas.ideas.filter { catalog["IDEIA.${it.voiceKey}.1"] == null }.map { it.family }
+        assertTrue(missing.isEmpty(), "família sem fala falada no catálogo: $missing")
+        val extra = catalog.family("IDEIA").map { it.id } - ideas.ideas.map { "IDEIA.${it.voiceKey}.1" }.toSet()
+        assertTrue(extra.isEmpty(), "fala de ideia sem família no ideas.json: $extra")
+    }
+
+    /** As falas de lição que antes eram texto de tela (adversário, vez, objetivo, dica) existem no catálogo e a tela pede pelo id. */
+    @Test fun lessonPuzzleLinesAreCatalogLines() {
+        val ids = listOf("adversario", "sua_vez", "objetivo_mate", "objetivo_material", "objetivo_promover", "objetivo_melhor", "dica_peca", "dica_lance", "dica_tema")
+        val lines = allLines()
+        assertEquals(emptyList(), ids.filter { "PUZZLE.$it.1" !in lines })
+    }
+
     @Test fun fixedLinesVaryAndAvoidTheLastOne() {
         val catalog = EventCatalog.parse(bankFile.readText())
         val all = catalog.variants("PARTIDA", "inicio")
@@ -114,7 +133,7 @@ class SarahVoiceCoverageTest {
         val SAY_CALL = Regex("""(?<![A-Za-z.])say\(""")
         // say( que o teste aceita: a abertura da lição (texto do catálogo de lições, achado pelo texto), a definição, o eco de sayFixed (já com o id) e as falas de texto de outro coach/lição.
         val ALLOWED_SAY = listOf("line?.ids.orEmpty())", "say(clip.text", "say(fallback", "say(review, ids = reviewIds)", "say(message.text)", "say(text, aloud = false)", "say(it, aloud = false)", "say(text, owner = SARAH_ID)")
-        val SPOKEN_NAME = Regex("""(_speech|^fs_setup_hint_|^fs_speech_|^intro_greeting_sarah$|^fs_capture_(wrong|right)$)""")
+        val SPOKEN_NAME = Regex("""(_speech|^fs_setup_hint_|^fs_speech_|^intro_greeting_sarah$|^fs_capture_(wrong|right)$|^lesson_puzzle_(opponent_move|prompt|goal_(mate|win_material|promote|best_move)|hint_(piece|path|theme))$)""")
         /** Strings que a Sarah fala (nome do recurso → id da fala no catálogo); o texto das duas tem de ser igual. */
         val SPOKEN_STRINGS: Map<String, String> = mapOf(
             "intro_greeting_sarah" to "MAPA.intro.1",
@@ -130,6 +149,15 @@ class SarahVoiceCoverageTest {
             "fs_capture_speech_2" to "PASSOS.captura_luz.1",
             "fs_capture_wrong" to "PASSOS.captura_quase.1",
             "fs_capture_right" to "PASSOS.captura_certa.1",
+            "lesson_puzzle_opponent_move" to "PUZZLE.adversario.1",
+            "lesson_puzzle_prompt" to "PUZZLE.sua_vez.1",
+            "lesson_puzzle_goal_mate" to "PUZZLE.objetivo_mate.1",
+            "lesson_puzzle_goal_win_material" to "PUZZLE.objetivo_material.1",
+            "lesson_puzzle_goal_promote" to "PUZZLE.objetivo_promover.1",
+            "lesson_puzzle_goal_best_move" to "PUZZLE.objetivo_melhor.1",
+            "lesson_puzzle_hint_piece" to "PUZZLE.dica_peca.1",
+            "lesson_puzzle_hint_path" to "PUZZLE.dica_lance.1",
+            "lesson_puzzle_hint_theme" to "PUZZLE.dica_tema.1",
             "fs_setup_speech_0" to "PASSOS.arrume_0.1",
             "fs_setup_speech_1" to "PASSOS.arrume_1.1",
             "fs_setup_speech_2" to "PASSOS.arrume_2.1",
