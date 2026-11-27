@@ -12,6 +12,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.launch
 
 /**
@@ -61,6 +62,8 @@ class SpeechQueue(
             val follow: Boolean = false,
             /** Fim de partida, xeque-mate ou erro: nunca é descartada para a fila não passar de [MAX_PENDING]. */
             val keep: Boolean = false,
+            /** Entrou na contagem de falas com voz a caminho ([inflightVoiced]): sai dela quando a fila a processa. */
+            val counted: Boolean = false,
         ) : Command
 
         /** O áudio de uma fala que esperava ficou pronto (ou o prazo acabou): só vale se ela ainda é a última. */
@@ -130,12 +133,33 @@ class SpeechQueue(
     private var pendingPresent: Command.Say? = null
     private val barriers = mutableListOf<CompletableDeferred<Unit>>()
 
+    // Quem chama de fora precisa saber, sem esperar a corrotina, se a fila está parada: uma fala de evento com a fila parada aparece
+    // na hora (como antes), em vez de só quando a corrotina a pegar. Só fala com voz a caminho ([inflightVoiced]) ou a fila ocupada
+    // ([busyHint]) seguram a seguinte; texto sem voz passa direto. Ficam sob [lock].
+    private val lock = Mutex()
+    private var inflightVoiced = 0
+    private var busyHint = false
+
+    private inline fun <T> locked(block: () -> T): T {
+        while (!lock.tryLock()) { /* seção crítica de poucas linhas: gira */ }
+        try { return block() } finally { lock.unlock() }
+    }
+
+    /** Diz se a fila estava parada (nada tocando, esperando áudio, na fila ou com voz a caminho) e, sendo [voiced], conta a fala nova. */
+    private fun claimIdle(voiced: Boolean): Boolean = locked { (inflightVoiced == 0 && !busyHint).also { if (voiced) inflightVoiced++ } }
+
+    private fun willBeVoiced() = !_muted.value && foregroundNow && engine.available
+
     init {
         engine.setCueListener { _cue.value = it }
         scope.launch {
             for (command in commands) {
                 runCatching { handle(command) }
                 releaseBarriers()
+                locked {
+                    if (command is Command.Say && command.counted) inflightVoiced--
+                    busyHint = busy() || backlog.isNotEmpty()
+                }
             }
         }
     }
@@ -151,15 +175,16 @@ class SpeechQueue(
             onPresent()
             return
         }
-        if (follow) {
-            // Continuação: pode ter de esperar a fala em curso; quem apresenta é a fila, na vez dela.
-            commands.trySend(Command.Say(clean, ids, owner, shown = false, onPresent = onPresent, follow = true, keep = keep))
+        // Fila parada: a fala de evento age como balão novo (aparece já, nada a cortar). Ocupada: espera a vez e a fila a apresenta.
+        val voiced = willBeVoiced()
+        val idle = claimIdle(voiced)
+        if (follow && !idle) {
+            commands.trySend(Command.Say(clean, ids, owner, shown = false, onPresent = onPresent, follow = true, keep = keep, counted = voiced))
             return
         }
-        val voiced = !_muted.value && foregroundNow && engine.available
         val waits = voiced && engine.audioState(clean, ids, owner) == AudioState.PENDING
         if (!waits) onPresent()
-        commands.trySend(Command.Say(clean, ids, owner, shown = !waits, onPresent = onPresent, keep = keep))
+        commands.trySend(Command.Say(clean, ids, owner, shown = !waits, onPresent = onPresent, keep = keep, counted = voiced))
     }
 
     /**
@@ -173,8 +198,10 @@ class SpeechQueue(
             commands.trySend(Command.Stop)
             return
         }
-        if (!follow) onPresent()
-        commands.trySend(Command.Say(clean, emptyList(), owner, shown = !follow, onPresent = onPresent, textOnly = true, follow = follow, keep = keep))
+        val idle = claimIdle(voiced = false) // texto sem voz nunca segura a seguinte
+        val queued = follow && !idle
+        if (!queued) onPresent()
+        commands.trySend(Command.Say(clean, emptyList(), owner, shown = !queued, onPresent = onPresent, textOnly = true, follow = queued, keep = keep))
     }
 
     /** Pré-carrega o áudio de [lines] de [owner] (a próxima fala, enquanto a atual toca). */

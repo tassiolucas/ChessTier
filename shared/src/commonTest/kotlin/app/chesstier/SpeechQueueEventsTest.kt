@@ -97,6 +97,19 @@ class SpeechQueueEventsTest {
     }
 
     @Test
+    fun anEventOnAnIdleQueueAppearsAtOnceAndOneBehindAPlayingLineWaitsItsTurn() = runTest {
+        val r = rig()
+        val shown = mutableListOf<String>()
+        r.queue.speak("Primeira.", listOf("A"), "sarah", follow = true) { shown += "A@${testScheduler.currentTime}" }
+        assertEquals(listOf("A@0"), shown, "fila parada: o balão aparece na hora, sem esperar a corrotina")
+        r.queue.speak("Segunda.", listOf("B"), "sarah", follow = true) { shown += "B@${testScheduler.currentTime}" }
+        runCurrent()
+        assertEquals(listOf("A@0"), shown, "a segunda espera a vez")
+        advanceTimeBy(DURATION); runCurrent()
+        assertEquals(listOf("A@0", "B@3000"), shown)
+    }
+
+    @Test
     fun aUserActionCutsTheCurrentLineAndDropsThePending() = runTest {
         val r = rig()
         r.queue.speak("Cena.", listOf("A"), "sarah", follow = true)

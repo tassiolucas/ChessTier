@@ -518,9 +518,10 @@ class TrainingFacade(
         // #647: o rosto, a fala e o detalhe já estão prontos no instante em que o painel abre (o painel é a última coisa a mudar).
         withContext(NonCancellable) { reactions.onTeaching(true) } // o motor espera a resposta; a reação ao erro vence o "pensando"
         _prompt.value = "Escolha: seguir jogando ou voltar o lance."
-        val fixed = sayFixed("ENSINO", moment.key, moment.explanation)
         // Com a frase fixa, a peça do "melhor era…" só aparece no texto menor (D1: nada de peça na voz).
-        _coachDetail.value = if (fixed) listOfNotNull(moment.betterNote, moment.detail).joinToString(" · ").ifEmpty { null } else moment.detail
+        val fixedDetail = listOfNotNull(moment.betterNote, moment.detail).joinToString(" · ").ifEmpty { null }
+        val fixed = sayFixed("ENSINO", moment.key, moment.explanation, fixedDetail = fixedDetail)
+        _coachDetail.value = if (fixed) fixedDetail else moment.detail
         _teaching.value = moment
         gl.showSquares(moment.arrows.take(1).flatMap { listOf(it.from, it.to) }.toSet())
         gl.pauseClock() // #242: nobody is thinking while the choice is open
@@ -1748,7 +1749,7 @@ class TrainingFacade(
      */
     private suspend fun sayFixed(
         family: String, key: String, fallback: String, detail: String? = null,
-        fallbackAloud: Boolean = true, skipWhenCatalog: Boolean = false, avoid: String? = null,
+        fallbackAloud: Boolean = true, skipWhenCatalog: Boolean = false, avoid: String? = null, fixedDetail: String? = null,
     ): Boolean {
         val clip = (writer as? LineWriter)?.fixedClip(speakerId(), family, key, avoid) // o catálogo é da voz que fala (a Sarah no Jogo livre), não do coach do perfil (#654)
         if (clip == null) {
@@ -1756,8 +1757,10 @@ class TrainingFacade(
             return false
         }
         if (skipWhenCatalog) return true
-        say(clip.text, true, listOf(clip.id))
-        _coachDetail.value = detail?.takeIf { it.isNotBlank() }
+        // O detalhe entra junto com o balão: se a fala espera a vez na fila de voz, o balão (que zera o detalhe) vem depois da escrita daqui (#674).
+        val shownDetail = (fixedDetail ?: detail)?.takeIf { it.isNotBlank() }
+        say(clip.text, true, listOf(clip.id)) { _coachDetail.value = shownDetail }
+        _coachDetail.value = shownDetail
         return true
     }
 
@@ -2563,7 +2566,7 @@ class TrainingFacade(
                     )
                 }.getOrDefault("[]")
                 _coachPhase.value = CoachPhase.POST_GAME
-                say(review, ids = reviewIds)
+                say(review, ids = reviewIds) { _coachDetail.value = reviewDetail }
                 _coachDetail.value = reviewDetail
                 // A challenge replaces the regular Elo update: it is computed over the rating before this game.
                 val ratingBeforeGame = _profile.value.estimatedRating
