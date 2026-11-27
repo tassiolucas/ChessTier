@@ -83,6 +83,8 @@ fun ChessTierApp(
     initialBadge: app.chesstier.badge.BadgeEvent? = null,
     /** Scripted launches (debug build) start without the first-run welcome. */
     skipWelcome: Boolean = false,
+    /** Scripted launches (debug build): what to start once the app is up (a match, the last review). */
+    launchAction: app.chesstier.navigation.LaunchAction? = null,
     /** Theme of the app; follows the system unless a screen test pins it (#570). */
     night: Boolean = androidx.compose.foundation.isSystemInDarkTheme(),
 ) {
@@ -103,6 +105,25 @@ fun ChessTierApp(
         if (badgeEarned != null && stack.current != Destination.BadgeEarned) stack = stack.push(Destination.BadgeEarned)
     }
     val connect: () -> Unit = onConnectBoard ?: { }
+    var launchActionDone by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(launchAction) {
+        if (launchAction == null || launchActionDone) return@LaunchedEffect
+        launchActionDone = true
+        when (launchAction) {
+            is app.chesstier.navigation.LaunchAction.StartFreeMatch -> {
+                facade.beginFreeMatch(launchAction.setup)
+                stack = stack.push(Destination.Match())
+            }
+            is app.chesstier.navigation.LaunchAction.StartTrailMatch -> TutorLessons.SARAH.lessons.getOrNull(launchAction.number - 1)?.let {
+                facade.beginTrailMatch(it, TutorLessons.SARAH)
+                stack = stack.push(Destination.Match())
+            }
+            app.chesstier.navigation.LaunchAction.OpenLastReview ->
+                if (facade.openReview(facade.recentGames.value.firstOrNull())) stack = stack.push(Destination.Match())
+            // The puzzle screen reads it (autoSolve below): nothing to start here.
+            app.chesstier.navigation.LaunchAction.SolvePuzzle -> Unit
+        }
+    }
     val coach = CoachCharacters.byId(profile.coachId)
     LaunchedEffect(coach.id) { facade.setVoice(coach.voice.toVoiceSpec()) }
     val stateHolder = rememberSaveableStateHolder()
@@ -263,7 +284,7 @@ fun ChessTierApp(
                                     LaunchedEffect(Unit) { stack = stack.pop() }
                                 } else {
                                     // Puzzles wear the player's board, the ambient one (ProvidePlayerBoard).
-                                    LessonPuzzleScreen(facade, tutor, stop, onBack = goBack)
+                                    LessonPuzzleScreen(facade, tutor, stop, onBack = goBack, autoSolve = launchAction == app.chesstier.navigation.LaunchAction.SolvePuzzle)
                                 }
                             }
                             Destination.FirstSteps -> FirstStepsScreen(

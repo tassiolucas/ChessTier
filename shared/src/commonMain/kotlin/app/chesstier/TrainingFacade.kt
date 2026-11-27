@@ -913,6 +913,22 @@ class TrainingFacade(
         setTrail(trail.tutorId, next)
     }
 
+    /**
+     * QA shortcut (debug launch `solve=1`, #678): plays the expected moves of the open position, answers included,
+     * until it is solved. Returns the square of the last move the player made, or null when nothing was played.
+     * Goes through [puzzleMove], so the Elo, the review queue and the lesson progress count as for a real solve.
+     */
+    suspend fun solveOpenPuzzle(): String? {
+        var last: String? = null
+        repeat(MAX_QA_SOLVE_STEPS) {
+            val session = puzzleSession ?: return last
+            val move = session.expectedMove() ?: return last
+            if (puzzleMove(move.uci()) !is app.chesstier.puzzle.PuzzleAttempt.Correct) return last
+            last = move.to
+        }
+        return last
+    }
+
     /** Judges a move on the puzzle; null = no puzzle open. Solving it records rating and review right away. */
     suspend fun puzzleMove(uci: String): app.chesstier.puzzle.PuzzleAttempt? {
         val session = puzzleSession ?: return null
@@ -2669,6 +2685,8 @@ class TrainingFacade(
     private companion object {
         val SARAH_ID = app.chesstier.lessons.TutorLessons.SARAH.tutorId
         const val MAX_FEED = 100
+        /** A puzzle line is a few moves long; the cap only keeps a corrupt one from looping. */
+        const val MAX_QA_SOLVE_STEPS = 30
         const val DEFAULT_SETUP_INTRO = "Tabuleiro conectado."
         val MATCH_ENTRY_FAMILIES = setOf("MEMORIA", "NOME")
         val APP_OPEN_FAMILIES = setOf("SAUDA", "MAPA", "MEMORIA", "NOME", "PASSOS")

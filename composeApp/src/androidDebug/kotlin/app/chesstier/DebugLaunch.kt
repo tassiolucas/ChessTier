@@ -1,21 +1,53 @@
 package app.chesstier
 
+import android.content.Context
 import android.content.Intent
+import app.chesstier.data.SharedPreferencesStore
+import app.chesstier.qa.DebugSeed
+import app.chesstier.qa.debugFreeMatch
 import app.chesstier.navigation.LaunchRequest
 import app.chesstier.navigation.LaunchTarget
+import kotlinx.coroutines.runBlocking
 
 private const val SCHEME = "chesstier-debug"
 private const val EXTRA_TARGET = "target"
 private const val EXTRA_SKIP_WELCOME = "skipWelcome"
 
+/** Launch parameters: the URI query (`?elo=900&completed=10`) over the intent extras of the same name (`-e elo 900`). */
+private fun paramsOf(intent: Intent): Map<String, String> {
+    val keys = DebugSeed.KEYS + setOf("fen", "color", "engine", "board", "solve")
+    val fromExtras = keys.mapNotNull { k -> intent.extras?.get(k)?.toString()?.let { k to it } }.toMap()
+    val uri = intent.data?.takeIf { it.scheme == SCHEME }
+    val fromUri = uri?.queryParameterNames?.associateWith { uri.getQueryParameter(it).orEmpty() }.orEmpty()
+    return fromExtras + fromUri
+}
+
 /**
- * Debug builds only (emulator scenarios): `chesstier-debug://open/<target>` or the `target` extra,
- * plus the boolean extra `skipWelcome`. The release build has a stub that always returns null.
+ * Debug builds only (emulator scenarios and Maestro scripts, see docs/qa/atalhos.md):
+ * `chesstier-debug://open/<target>?<params>` or the `target` extra, plus the boolean extra `skipWelcome`.
+ * `chesstier-debug://seed?<params>` only seeds (profile, lessons, animation), then opens the home.
+ * The release build has a stub that always returns null.
  */
 internal fun debugLaunchFrom(intent: Intent?): LaunchRequest? {
     intent ?: return null
-    val uri = intent.data?.takeIf { it.scheme == SCHEME && it.host == "open" }
-    val target = uri?.path?.trim('/') ?: intent.getStringExtra(EXTRA_TARGET)
+    val uri = intent.data?.takeIf { it.scheme == SCHEME && (it.host == "open" || it.host == "seed") }
+    val target = if (uri?.host == "seed") "home" else uri?.path?.trim('/') ?: intent.getStringExtra(EXTRA_TARGET)
     val stack = LaunchTarget.resolve(target) ?: return null
-    return LaunchRequest(stack, intent.getBooleanExtra(EXTRA_SKIP_WELCOME, false))
+    val params = paramsOf(intent)
+    val action = LaunchTarget.action(target, debugFreeMatch(params), solve = params["solve"] == "1")
+    // A `free-match` with an invalid setup is no launch at all, rather than an empty free play.
+    if (target == "free-match" && action == null) return null
+    return LaunchRequest(stack, intent.getBooleanExtra(EXTRA_SKIP_WELCOME, false) || uri?.host == "seed" || params.isNotEmpty(), action)
+}
+
+/**
+ * Writes the seed of [intent] (if any) before the facade reads its stores. Called on the startup thread, once per launch.
+ * An invalid parameter aborts the launch with a clear error instead of seeding half a state.
+ */
+internal fun debugSeedFrom(context: Context, intent: Intent?) {
+    intent ?: return
+    val params = paramsOf(intent).filterKeys { it in DebugSeed.KEYS }
+    if (params.isEmpty()) return
+    val seed = DebugSeed.parse(params) ?: error("chesstier-debug: parâmetro de semente inválido: $params")
+    runBlocking { seed.apply(SharedPreferencesStore(context)) }
 }

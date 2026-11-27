@@ -106,6 +106,24 @@ class LessonPuzzleTest {
         }
         assertEquals(3, ids.toSet().size)
     }
+
+    // QA #678 (atalho puzzle/N?solve=1): o roteiro precisa chegar em "Próxima posição" sem saber a posição sorteada.
+    @Test
+    fun solveOpenPuzzlePlaysTheWholeLineAndCountsAsSolved() = runTest {
+        val line = PuzzleBank(listOf(Puzzle("two", FEN, listOf("b2b7", "h7h6", "a1a8"), 800, setOf(Concept.CHECKMATE))))
+        val f = facade(bank = line)
+        assertTrue(f.startTrailPuzzle(stop, trail))
+        assertEquals("a8", f.solveOpenPuzzle())
+        assertTrue(f.puzzleRun.value!!.solved)
+        assertEquals(1, f.trail.value.positionsSolved)
+    }
+
+    @Test
+    fun solveOpenPuzzleWithoutAnOpenPuzzleDoesNothing() = runTest {
+        val f = facade()
+        assertEquals(null, f.solveOpenPuzzle())
+        assertEquals(0, f.trail.value.positionsSolved)
+    }
 }
 
 /** #353: an unfinished game (e.g. restored at launch) must not make a lesson say "no puzzles available". */

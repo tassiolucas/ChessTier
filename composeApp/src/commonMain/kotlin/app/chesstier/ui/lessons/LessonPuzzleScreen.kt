@@ -55,11 +55,11 @@ internal const val PUZZLE_BOARD_TAG = "lesson-puzzle-board"
 
 /** Plays the positions of one puzzle stop; the facade owns the progress, this screen only shows it. */
 @Composable
-fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson, onBack: () -> Unit) =
-    ProvideLessonVoice(facade) { LessonPuzzleBody(facade, trail, stop, onBack) }
+fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson, autoSolve: Boolean = false, onBack: () -> Unit) =
+    ProvideLessonVoice(facade) { LessonPuzzleBody(facade, trail, stop, onBack, autoSolve) }
 
 @Composable
-private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: Lesson, onBack: () -> Unit) {
+private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: Lesson, onBack: () -> Unit, autoSolve: Boolean) {
     val lines = LocalLessonLines.current
     /** Tentativas nesta lição: faz a ajuda tocar de novo no segundo erro, que é o mesmo texto. */
     var attempts by remember(stop) { mutableStateOf(0) }
@@ -147,6 +147,16 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
                 game, white, canMove = opening.ready && !current.solved,
                 onPromotion = { from, to, choices -> promotion.begin(PromotionRequest(from, to, choices, white)) },
             ) { uci, to -> playMove(uci, to) }
+        }
+        // Debug launch `solve=1` (#678): the first position solves itself once its opening is done, so a script reaches "Próxima posição".
+        var autoSolved by rememberSaveable(trail.tutorId, stop.number) { mutableStateOf(false) }
+        // The effect stays in the composition while the flag flips, or setting it would cancel the solve in flight.
+        if (autoSolve) {
+            LaunchedEffect(current.puzzleId, opening.ready) {
+                if (!opening.ready || autoSolved || current.solved) return@LaunchedEffect
+                autoSolved = true
+                facade.solveOpenPuzzle()?.let { solvedTo = it; wrong = false }
+            }
         }
         val hint = current.hint
         val phase = rememberSolvePhase(current.solved, current.fen)
