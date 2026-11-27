@@ -13,7 +13,7 @@
 # Diálogo "System UI isn't responding": o runner liga global hide_error_dialogs durante a suíte (nenhum diálogo de ANR/crash cobre a tela) e
 # NÃO usa uiautomator (o dump colidia com o UiAutomation do Maestro e gerava um FATAL falso do processo uiautomator). A vigilância é por logcat:
 # só "FATAL EXCEPTION" com "Process: chesstier.app," e "ANR in chesstier.app" reprovam; ANR do System UI é só contado.
-# O roteiro paisagem-fonte13 roda com rotação TRAVADA em paisagem (accelerometer_rotation 0 + user_rotation 1, conferida no dumpsys) e
+# O roteiro paisagem-fonte13 roda com rotação TRAVADA em paisagem (accelerometer_rotation 0 + user_rotation 1, conferida por mRotation do dumpsys window; o roteiro repete a paisagem com setOrientation, pois o Maestro zera user_rotation) e
 # font_scale 1.3; o runner exige prints mais largos que altos e restaura tudo ao fim.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -64,10 +64,10 @@ set_display() { # set_display <paisagem|retrato> <font_scale>
   if [ "$1" = paisagem ]; then adb shell settings put system user_rotation 1; else adb shell settings put system user_rotation 0; fi
   adb shell settings put system font_scale "$2"
   [ "$1" = paisagem ] || return 0
-  # Confere que a rotação pegou (SurfaceOrientation 1 ou 3 no dumpsys input); sem isso os prints sairiam em retrato.
+  # Confere que a rotação pegou (mRotation 1 ou 3 no dumpsys window; o dumpsys input do Android 14 não tem SurfaceOrientation).
   local i
   for i in 1 2 3 4 5 6 7 8 9 10; do
-    adb shell dumpsys input 2>/dev/null | grep -Eq 'SurfaceOrientation: [13]' && return 0
+    adb shell dumpsys window 2>/dev/null | grep -Eq 'mRotation=[13]' && return 0
     sleep 1
   done
   return 1
@@ -127,7 +127,7 @@ for n in "${FLOWS[@]}"; do
   [ $rc -eq 0 ] || res=FALHOU
   [ "$crash" -eq 0 ] || { res=FALHOU; echo "crash de chesstier.app no logcat (FATAL EXCEPTION)" >> "$dir/maestro.log"; }
   [ "$appanr" -eq 0 ] || { res=FALHOU; echo "ANR de chesstier.app no logcat" >> "$dir/maestro.log"; }
-  [ "$rotfail" -eq 0 ] || { res=FALHOU; echo "rotação em paisagem não aplicou (dumpsys input sem SurfaceOrientation 1/3)" >> "$dir/maestro.log"; }
+  [ "$rotfail" -eq 0 ] || { res=FALHOU; echo "rotação em paisagem não aplicou (dumpsys window sem mRotation 1/3)" >> "$dir/maestro.log"; }
   case $n in paisagem-*) for png in "$dir"/prints/*.png; do [ -f "$png" ] && ! is_landscape_png "$png" && { res=FALHOU; echo "print em retrato: $png (paisagem exige largura > altura)" >> "$dir/maestro.log"; }; done;; esac
   [ "$shots" -eq "$want" ] && [ "$want" -gt 0 ] || { res=FALHOU; echo "prints: $shots de $want esperados" >> "$dir/maestro.log"; }
   [ "$res" = PASSOU ] || FAIL=1

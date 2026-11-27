@@ -16,9 +16,9 @@ appId: chesstier.app
 - takeScreenshot: primeiros-passos-02-depois-da-fala
 - pressKey: back
 - extendedWaitUntil:
-    visible: "Rua dos Gatos"
+    visible: "ANDAR 1 · ELO 0–400"
     timeout: 15000
-# O cartão "Primeiros passos" é o ÚLTIMO da lista (depois das 15 lições): fora da tela, não aparece na hierarquia até rolar.
+# O cartão "Primeiros passos" é o ÚLTIMO da lista (depois das 15 lições, em TutorLessons; o Voltar de lessons/first-steps cai nela): fora da tela, não aparece na hierarquia até rolar.
 - scrollUntilVisible:
     element:
       text: "Primeiros passos"

@@ -35,7 +35,7 @@ Essa partida semeada não conta para o Elo nem para `games`.
 
 | Alvo | Abre |
 |---|---|
-| `home`, `lessons`, `lessons/first-steps`, `lessons/trail`, `lessons/trail/<tutor>`, `lessons/1` (vídeo da Sarah) | início, mapa de lições, Primeiros passos, trilhas |
+| `home`, `lessons`, `lessons/first-steps`, `lessons/trail`, `lessons/trail/<tutor>`, `lessons/1` (vídeo da Sarah) | início, torre de 12 andares (`lessons`), Primeiros passos (Voltar cai na lista de 15), **lista das 15 lições da Sarah** (`lessons/trail`), trilhas |
 | `puzzle/<N>` ou `lesson/<N>` | a lição de **quebra-cabeças** N da Sarah, direto na tela de resolver (N = 1..8). Libere antes: `completed`/`firstSteps`. Com `solve=1` o app joga os lances certos da primeira posição (contam como solução de verdade) e o botão "Próxima posição" aparece com a fala ainda correndo |
 | `lesson-match/<N>` | a **partida da lição** N (N = 9..15), já começada com a fala de abertura |
 | `free-play`, `free-play/setup`, `free-play/review`, `review` | jogo livre, preparar a partida, treino livre |

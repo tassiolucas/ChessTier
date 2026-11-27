@@ -77,7 +77,8 @@ class LaunchTargetTest {
 
     @Test
     fun `lessons sub-screens`() {
-        assertEquals(listOf("lessons-map", "first-steps"), keys("lessons/first-steps"))
+        // Reteste 3 #678: Primeiros passos abre a partir da lista de 15 lições; o Voltar tem de cair nela, não na torre.
+        assertEquals(listOf("lessons-map", "tutor-lessons", "first-steps"), keys("lessons/first-steps"))
         assertEquals(listOf("lessons-map", "tutor-lessons"), keys("lessons/trail"))
         assertEquals(listOf("lessons-map", "tutor-trail:raffi"), keys("lessons/trail/raffi"))
     }

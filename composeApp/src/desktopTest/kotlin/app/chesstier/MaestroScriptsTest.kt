@@ -99,12 +99,34 @@ class MaestroScriptsTest {
     fun `scripts only look for the first steps card on the lesson list after scrolling to it`() {
         listOf("primeiros-passos", "paisagem-fonte13").forEach { n ->
             val lines = File("../.maestro/$n.yaml").readLines().filter { !it.trimStart().startsWith("#") }
-            val listStart = lines.indexOfFirst { "Rua dos Gatos" in it }
+            val listStart = lines.indexOfFirst { "ANDAR 1 · ELO 0–400" in it }
+            assertTrue(listStart >= 0, "$n: espera o cabeçalho da lista de 15 lições (TutorLessons) antes de procurar o cartão")
             val after = lines.drop(listStart + 1)
             val scroll = after.indexOfFirst { "scrollUntilVisible" in it }
             val firstSteps = after.indexOfFirst { it.contains("\"Primeiros passos\"") && "text:" in it }
             assertTrue(scroll in 0 until firstSteps, "$n: 'Primeiros passos' na lista exige scrollUntilVisible antes")
             assertTrue(after.none { it.trim() == "- assertVisible: \"Primeiros passos\"" }, "$n: assertVisible direto na lista (fora da tela)")
+        }
+    }
+
+    // Reteste 3 #678: `open/lessons` abre a torre de 12 andares ("Rua dos Gatos"), onde o cartão não existe.
+    @Test
+    fun `scripts reach the 15 lessons list and never wait for the tower there`() {
+        listOf("primeiros-passos", "paisagem-fonte13").forEach { n ->
+            val text = File("../.maestro/$n.yaml").readLines().filter { !it.trimStart().startsWith("#") }.joinToString("\n")
+            assertTrue("Rua dos Gatos" !in text, "$n: 'Rua dos Gatos' é a torre, não a lista de 15 lições")
+            assertTrue(Regex("""open/lessons\?""").containsMatchIn(text).not(), "$n: open/lessons cai na torre; use lessons/trail ou lessons/first-steps")
+        }
+    }
+
+    // Reteste 3 #678: o Maestro zera user_rotation no clearState/stopApp; a paisagem tem de ser pedida no roteiro depois de cada openLink.
+    @Test
+    fun `landscape script sets the orientation after every openLink`() {
+        val lines = File("../.maestro/paisagem-fonte13.yaml").readLines().filter { !it.trimStart().startsWith("#") }.map { it.trim() }
+        val opens = lines.indices.filter { lines[it].startsWith("- openLink:") }
+        assertTrue(opens.size >= 5)
+        opens.forEach { i ->
+            assertTrue(lines.getOrNull(i + 1) == "- setOrientation: LANDSCAPE_LEFT", "paisagem-fonte13: falta setOrientation LANDSCAPE_LEFT logo depois da linha ${i + 1}")
         }
     }
 }

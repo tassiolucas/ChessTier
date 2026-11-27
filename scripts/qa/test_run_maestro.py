@@ -15,7 +15,7 @@ case "$1 $2" in
   "get-state "*) echo device;;
   "shell pm") echo "Scheme: chesstier-debug";;
   "shell settings") [ "$3" = get ] && echo 1;;
-  "shell dumpsys") echo "  SurfaceOrientation: ${FAKE_ROT:-1}";;
+  "shell dumpsys") echo "    mRotation=${FAKE_ROT:-1}";;  # Android 14: sem SurfaceOrientation no dumpsys input
   "logcat -d") [ -n "${FAKE_LOGCAT:-}" ] && cat "$FAKE_LOGCAT";;
   "pull -q") cp "${FAKE_UI}" "$4";;
 esac
@@ -121,6 +121,11 @@ class RunMaestroTest(unittest.TestCase):
         p, out, _ = self.run_runner(flow="paisagem-demo", FAKE_W="1080", FAKE_H="2400")
         self.assertEqual(p.returncode, 1)
         self.assertIn("print em retrato", open(os.path.join(out, "paisagem-demo", "maestro.log")).read())
+
+    def test_rotation_is_checked_by_mrotation_of_dumpsys_window(self):
+        p, _, log = self.run_runner(flow="paisagem-demo", FAKE_W="2400", FAKE_H="1080")
+        self.assertIn("shell dumpsys window", log)
+        self.assertNotIn("dumpsys input", log)
 
     def test_landscape_flow_fails_when_rotation_does_not_apply(self):
         p, out, _ = self.run_runner(flow="paisagem-demo", FAKE_ROT="0", FAKE_W="2400", FAKE_H="1080")

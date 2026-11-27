@@ -96,7 +96,8 @@ object LaunchTarget {
         return when {
             rest.isEmpty() -> base
             rest == listOf("1") -> base.push(Destination.IntroVideo("sarah"))
-            rest == listOf("first-steps") -> base.push(Destination.FirstSteps)
+            // Like the real navigation: Primeiros passos opens from the 15 lessons list, and Back returns to it.
+            rest == listOf("first-steps") -> base.push(Destination.TutorLessons).push(Destination.FirstSteps)
             rest == listOf("trail") -> base.push(Destination.TutorLessons)
             rest.size == 2 && rest[0] == "trail" ->
                 Roster.byId(rest[1])?.takeIf { it.id != "sarah" }?.let { base.push(Destination.TutorTrail(it.id)) }
