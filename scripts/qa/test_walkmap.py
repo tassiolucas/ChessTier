@@ -186,6 +186,13 @@ class WalkScriptTest(unittest.TestCase):
         self.assertNotEqual(p.returncode, 0)
         self.assertIn("intro-video\tFALHOU\ttexto ausente: Pular", open(os.path.join(out, "results.tsv"), encoding="utf-8").read())
 
+    def test_intro_video_walk_taps_the_screen_until_the_transparent_pular_shows(self):  # #638
+        ui_pular = UI_XML.replace("</hierarchy>", '<node text="Pular" content-desc="" bounds="[800,100][1000,200]" /></hierarchy>')
+        p, out, log = self.run_walk("--only", "intro-video", ui=UI_XML, ui2=ui_pular, FAKE_UI_AFTER_TAPS="2")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("input tap 540 1200", log)  # centro da tela (1080x2400 padrão), nunca coordenada de botão
+        self.assertIn("intro-video\tOK", self.results(out))
+
     def test_crash_in_logcat_fails_the_walk(self):
         p, out, _ = self.run_walk("--only", "home", crash="app")
         self.assertNotEqual(p.returncode, 0)
