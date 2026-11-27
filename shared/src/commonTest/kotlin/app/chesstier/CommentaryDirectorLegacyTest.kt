@@ -252,7 +252,9 @@ class BasicCoachWriterTest {
         val writer = BasicCoachWriter()
         val ctx = WriterContext("Tássio", CoachPersonas.Lia)
         val ins = insight(5, Concept.FORK)
-        for (intent in Intent.entries) {
+        // Cena, porquê e lição da revisão (#578) só existem no catálogo: o redator básico fica calado.
+        val catalogOnly = setOf(Intent.REVIEW_SCENE, Intent.REVIEW_WHY, Intent.REVIEW_LESSON)
+        for (intent in Intent.entries - catalogOnly) {
             val focus = when (intent) {
                 Intent.NAME_OPENING -> ConceptHit(Concept.BOOK_OPENING, detail = "Italiana")
                 else -> ConceptHit(Concept.FORK, listOf("c7"), listOf(PieceType.KNIGHT))
@@ -262,6 +264,13 @@ class BasicCoachWriterTest {
         }
         val named = writer.write(UtteranceSpec(Intent.TAKEBACK, addressByName = true), ctx)
         assertTrue(named!!.startsWith("Tássio, "))
+    }
+
+    @Test
+    fun reviewMomentPartsStaySilentWithoutTheCatalog() = runTest {
+        for (intent in listOf(Intent.REVIEW_SCENE, Intent.REVIEW_WHY, Intent.REVIEW_LESSON)) {
+            assertEquals(null, BasicCoachWriter().write(UtteranceSpec(intent, detail = "x"), WriterContext("Tássio", CoachPersonas.Lia)))
+        }
     }
 
     @Test
