@@ -28,7 +28,7 @@ internal object CatalogKeys {
             Intent.MISSED -> listOf("PERDIDA." + (missedKey[concept] ?: "geral"), "PERDIDA.geral")
             Intent.EXPLAIN_WHY, Intent.TEACH -> errorKeys(spec)
             Intent.WARN -> listOf(if (concept == Concept.HANGS_PIECE) "ERRO.solta" else "ERRO.geral", "ERRO.geral")
-            Intent.HANGING -> listOf("ERRO.solta", "ERRO.geral")
+            Intent.HANGING -> if (d == "lost") listOf("SOLTA.perdida") else listOf("ERRO.solta", "ERRO.geral")
             Intent.EXPLAIN_CONCEPT -> listOfNotNull(planKey[concept]?.let { "PLANO.$it" })
             Intent.PASSED_PAWN -> listOf(if (d == "promote") "PLANO.coroa" else "PLANO.avanca")
             Intent.CASTLE_NOTE -> listOf(if (d == "tutor") "ROQUE.ele" else "ROQUE.eu")
@@ -41,9 +41,34 @@ internal object CatalogKeys {
             Intent.CONVERT -> listOf("ESTADO.converter")
             Intent.PHASE_TIP -> listOf("DICA_FASE." + when (d) { "OPENING" -> "abertura"; "ENDGAME" -> "final"; else -> "meio" })
             Intent.GAME_OVER -> gameOverKey(d).let { listOf("FIM.$it", "FIM.${it.substringBefore('_')}") }.distinct()
-            else -> emptyList()
+            // Banco antigo, memória e revisão (#651): frase fixa; o que era dinâmico (peça, lance, tema) vai em [detail].
+            Intent.OPINION -> listOfNotNull(d?.let { "OPINIAO.$it" }, "OPINIAO.generic_neutral")
+            Intent.CORRECT_FIRST -> listOf("CORRIGE.${d ?: "dev"}")
+            Intent.CORRECT_AGAIN -> listOf("LEMBRA.${d ?: "dev"}")
+            Intent.CORRECT_ACK -> listOf("CORRIGE.ok")
+            Intent.TAKEBACK -> listOf("PARTIDA.desfeito")
+            Intent.START -> listOf("PARTIDA.inicio")
+            Intent.RESUME -> listOf("MAPA.volta")
+            Intent.PLAIN_COMMENT -> listOf("COMENTA." + plainKey(d))
+            Intent.OPPONENT_INTENT -> listOf("ADVERSARIO.meu_lance")
+            Intent.OPPONENT_SLIP -> listOf("ADVERSARIO.escorreguei")
+            Intent.RECURRING_MISTAKE -> listOf("MEMORIA.repete")
+            Intent.IMPROVEMENT -> listOf("MEMORIA.melhora")
+            Intent.SESSION_FOCUS -> listOf("MEMORIA.foco")
+            Intent.INTRODUCE_KNOWLEDGE -> listOf("MEMORIA.novo")
+            Intent.KNOWLEDGE_MASTERED -> listOf("MEMORIA.dominado")
+            Intent.TIER_UP -> listOf("MEMORIA.nivel")
+            Intent.REVIEW_RESULT -> listOf("REVISAO." + (d?.substringBefore(':')?.takeIf { it in RESULTS } ?: "fim"))
+            Intent.REVIEW_BEST -> listOf("REVISAO.melhor")
+            Intent.REVIEW_TURNING -> listOf(if (d == "opponent") "REVISAO.virada_adversario" else "REVISAO.virada_jogador")
+            Intent.REVIEW_FOCUS -> listOf("REVISAO.foco")
+            Intent.REVIEW_MOMENT -> listOf("REVISAO.lance")
+            Intent.NAME_OPENING -> emptyList() // pelo nome da família, em [openingName]
         }
     }
+
+    private val RESULTS = setOf("vitoria", "derrota", "empate")
+    private fun plainKey(d: String?) = when (d) { "CAPTURE" -> "captura"; "CHECK" -> "xeque"; "CASTLE" -> "roque"; else -> "anotado" }
 
     /** A fala da abertura (`NOME.NN`): a família pelo nome em português no texto. Null se o catálogo não tem a família. */
     fun openingName(spec: UtteranceSpec, catalog: EventCatalog): VoiceClip? {
@@ -69,6 +94,7 @@ internal object CatalogKeys {
 
     /** O detalhe silencioso: onde e qual peça. Nunca é falado (D1). */
     fun detail(spec: UtteranceSpec): String? {
+        factsDetail(spec)?.let { return it }
         val why = spec.why
         if (why is MoveExplanation.AllowsReply) return "${Pecas.nome(why.reply.piece)} ${why.reply.from}→${why.reply.to}"
         if (why is MoveExplanation.BetterWas) return "melhor: ${why.best.from}→${why.best.to}"
@@ -82,6 +108,18 @@ internal object CatalogKeys {
             spec.insight?.read?.threat?.let { return "ameaça em ${it.target}" }
         }
         return null
+    }
+
+    /** Detalhe das falas fixas novas: o tema, o lance ou o nível que a frase não diz (#651). */
+    private fun factsDetail(spec: UtteranceSpec): String? = when (spec.intent) {
+        Intent.REVIEW_BEST, Intent.REVIEW_MOMENT -> spec.facts["lance"]
+        Intent.REVIEW_TURNING -> spec.facts["no_lance"]
+        Intent.REVIEW_FOCUS -> spec.facts["conceito"]
+        Intent.RECURRING_MISTAKE, Intent.SESSION_FOCUS, Intent.OPPONENT_INTENT -> spec.focus?.concept?.displayName
+        Intent.IMPROVEMENT -> listOfNotNull(spec.detail?.let { "$it partidas seguidas" }, spec.focus?.concept?.displayName).joinToString(": ").ifEmpty { null }
+        Intent.INTRODUCE_KNOWLEDGE, Intent.KNOWLEDGE_MASTERED -> spec.detail ?: spec.focus?.concept?.displayName
+        Intent.TIER_UP -> spec.detail
+        else -> null
     }
 
     private fun errorKeys(spec: UtteranceSpec): List<String> {
@@ -146,6 +184,11 @@ internal object CatalogKeys {
             addAll(listOf("FASE.meio", "FASE.final", "ESTADO.melhor", "ESTADO.pior", "ESTADO.virada_boa", "ESTADO.virada_ruim"))
             addAll(listOf("ESTADO.gangorra", "ESTADO.converter", "DICA_FASE.abertura", "DICA_FASE.meio", "DICA_FASE.final"))
             addAll(listOf("vitoria_mate", "vitoria", "derrota_mate", "derrota", "empate", "afogamento").map { "FIM.$it" })
+            addAll(listOf("generic_neutral", "dev", "king", "queen", "repeat").map { if (it.startsWith("generic")) "OPINIAO.$it" else "CORRIGE.$it" })
+            addAll(listOf("dev", "king", "queen", "repeat").map { "LEMBRA.$it" } + listOf("CORRIGE.ok", "SOLTA.perdida", "PARTIDA.desfeito", "PARTIDA.inicio", "MAPA.volta"))
+            addAll(listOf("captura", "xeque", "roque", "anotado").map { "COMENTA.$it" } + listOf("ADVERSARIO.meu_lance", "ADVERSARIO.escorreguei"))
+            addAll(listOf("repete", "melhora", "foco", "novo", "dominado", "nivel").map { "MEMORIA.$it" })
+            addAll(listOf("vitoria", "derrota", "empate", "fim", "melhor", "virada_jogador", "virada_adversario", "foco", "lance").map { "REVISAO.$it" })
         }
     }
 }

@@ -41,6 +41,9 @@ class CatalogWriter(
         VoiceLine(listOfNotNull(flourish, phrase), CatalogKeys.detail(spec))
     }
 
+    /** Fala fixa fora do diretor (aviso, boas-vindas, dica de tela): variação sorteada que não repete [avoid]. */
+    fun fixed(family: String, key: String, avoid: String? = null): VoiceClip? = catalog.fixed(family, key, avoid) { random.nextInt(it) }
+
     /** Uma variação que não saiu na janela; sem nenhuma assim, a dita há mais tempo. */
     private fun pick(options: List<VoiceClip>, ply: Int): VoiceClip {
         val fresh = options.filter { usedAt[it.id]?.let { at -> ply - at >= window } ?: true }
