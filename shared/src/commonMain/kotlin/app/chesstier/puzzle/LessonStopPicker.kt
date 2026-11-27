@@ -24,9 +24,10 @@ class LessonStopPicker(private val log: (String) -> Unit = ::logInfo) {
         if (all.isEmpty()) return null
         val fresh = all.filter { it.id !in reserved }
         if (fresh.isEmpty()) log("lesson $stopKey: every position of the theme belongs to an earlier lesson, sharing")
-        val themed = fresh.ifEmpty { all }
-        val allowed = themed.mapTo(HashSet()) { it.id }
         var seen = used.getOrPut(stopKey) { mutableSetOf() }
+        // Esgotadas as livres, as reservadas por lições anteriores entram antes de recomeçar: a última posição não repete (#639).
+        val themed = fresh.takeIf { f -> f.isNotEmpty() && f.any { it.id !in seen } } ?: all.takeIf { a -> a.any { it.id !in seen } } ?: fresh.ifEmpty { all }
+        val allowed = themed.mapTo(HashSet()) { it.id }
         if (themed.all { it.id in seen }) {
             log("lesson $stopKey: every position of the theme was used, starting over")
             seen = mutableSetOf<String>().also { used[stopKey] = it }

@@ -165,7 +165,7 @@ class GameLoop(
     }
 
     /**
-     * Retoma uma partida salva reproduzindo [movesUci] a partir da posição inicial.
+     * Retoma uma partida salva reproduzindo [movesUci] a partir da posição inicial (a [startFen] do laço, se houver).
      *
      * Simulador: coloca as peças na posição e segue. Tabuleiro físico: entra em
      * arrumação (`sync_needed`), acendendo os LEDs das casas que diferem; nenhum lance
@@ -181,7 +181,7 @@ class GameLoop(
         blackMs: Long? = null,
     ): Boolean {
         val target = mutex.withLock {
-            val replay = replayMoves(movesUci) ?: return false
+            val replay = replayMoves(movesUci, startFen ?: ChessGame.STARTING_FEN) ?: return false
             this.orientation = orientation
             game = replay.game
             history.clear(); history += replay.history
