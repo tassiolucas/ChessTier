@@ -1740,7 +1740,7 @@ class TrainingFacade(
         family: String, key: String, fallback: String, detail: String? = null,
         fallbackAloud: Boolean = true, skipWhenCatalog: Boolean = false, avoid: String? = null,
     ): Boolean {
-        val clip = (writer as? LineWriter)?.fixedClip(_profile.value.coachId, family, key, avoid)
+        val clip = (writer as? LineWriter)?.fixedClip(speakerId(), family, key, avoid) // o catálogo é da voz que fala (a Sarah no Jogo livre), não do coach do perfil (#654)
         if (clip == null) {
             say(fallback, fallbackAloud)
             return false
@@ -2150,7 +2150,7 @@ class TrainingFacade(
             introducedThisOpen -> {} // the introduction on screen already opened this game
             else -> {
                 val last = progress.lastOpeningLine(tutorId)
-                val clip = (writer as? LineWriter)?.fixedClip(tutorId, "PARTIDA", "inicio", last)
+                val clip = (writer as? LineWriter)?.fixedClip(speakerId(), "PARTIDA", "inicio", last)
                 if (clip != null) {
                     say(clip.text, ids = listOf(clip.id))
                     progress.saveLastOpeningLine(tutorId, clip.text)
@@ -2456,8 +2456,7 @@ class TrainingFacade(
                 if (event.kind == "ready") {
                     // O que foi falado até aqui (mapa, abertura da lição) é a sessão de antes: a da partida começa agora e fecha ao sair da tela.
                     speech.endSession("antes da partida")
-                    speech.warmUp(_profile.value.coachId)
-                    if (trailMatch != null) speech.warmUp(SARAH_ID)
+                    voiceOwners().forEach(speech::warmUp)
                     // Falas sob demanda por contexto (#658): a memória do aluno e o nome ao entrar na partida.
                     voiceOwners().forEach { speech.preloadFamilies(it, MATCH_ENTRY_FAMILIES) }
                     _coachPhase.value = phase
@@ -2604,8 +2603,8 @@ class TrainingFacade(
         }
     }
 
-    /** As vozes que podem falar na partida: a do coach e, numa lição de partida, a da Sarah. */
-    private fun voiceOwners(): Set<String> = setOfNotNull(_profile.value.coachId, SARAH_ID.takeIf { trailMatch != null })
+    /** As vozes que podem falar na partida: a do coach, a do tutor exibido (a Sarah no Jogo livre, #654) e, numa lição de partida, a da Sarah. */
+    private fun voiceOwners(): Set<String> = setOfNotNull(_profile.value.coachId, speakerId(), SARAH_ID.takeIf { trailMatch != null })
 
     /** Fase nova da partida; ao entrar no meio-jogo, as falas de plano (sob demanda) já vão para o disco. */
     private fun enterPhase(phase: CoachPhase) {
