@@ -169,6 +169,25 @@ class SpeechQueueEventsTest {
         // A que tocava mais as 3 mais novas.
         assertEquals(listOf("Tocando.", "Fala 6.", "Fala 7.", "Fala 8."), r.engine.heardToEnd)
     }
+    @Test
+    fun opponentMovedPlaysWholeThenYourTurnFollowsAndNextPositionStillCuts() = runTest {
+        val r = rig()
+        // O balão trocar de "O adversário jogou…" para "sua vez" é evento do app: as duas entram em sequência (A1).
+        r.queue.speak("O adversário jogou…", listOf("PUZZLE.adversario.1"), "sarah", follow = true)
+        r.queue.speak("Sua vez.", listOf("PUZZLE.sua_vez.1"), "sarah", follow = true)
+        runCurrent()
+        advanceTimeBy(DURATION - 1); runCurrent()
+        assertEquals(emptyList(), r.engine.heardToEnd, "a primeira ainda toca")
+        advanceTimeBy(1); runCurrent()
+        assertEquals(listOf("O adversário jogou…"), r.engine.heardToEnd, "a primeira toca inteira")
+        assertEquals(listOf("O adversário jogou…@0", "Sua vez.@3000"), r.engine.played)
+        advanceTimeBy(1_000)
+        r.queue.discard() // Próxima posição: ação da pessoa corta
+        r.queue.speak("Outra posição.", listOf("PUZZLE.adversario.1"), "sarah", follow = true)
+        runCurrent()
+        assertEquals(listOf("O adversário jogou…@0", "Sua vez.@3000", "Outra posição.@4000"), r.engine.played)
+        assertEquals(listOf("O adversário jogou…"), r.engine.heardToEnd, "sua vez foi cortada pela ação")
+    }
 }
 
 private const val DURATION = 3_000L

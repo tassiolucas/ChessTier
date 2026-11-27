@@ -83,12 +83,10 @@ fun LessonSpeechBubble(text: String, speak: Boolean = true, replay: Any? = null)
         // Todo balão da Sarah passa pela fila: com voz, ou como texto ("sem áudio") quando [speak] é false (#650).
         // Girar a tela recria a composição: quem já falou esta fala (e este replay) não fala de novo (#639).
         val spoken = rememberSaveable { mutableStateOf<String?>(null) }
-        val mounted = remember { booleanArrayOf(false) }
         LaunchedEffect(text, replay, speak) {
             if (LessonSpeechOnce.shouldSpeak(spoken.value, text, replay)) {
-                // A fala de quando a tela abre é de evento e entra atrás do que toca; trocar o texto depois é ação da pessoa (avançar, responder) e corta (#674).
-                if (mounted[0]) voice.cut()
-                mounted[0] = true
+                // Trocar o texto do balão não corta: toda fala entra em sequência atrás da que toca (adversário jogou → sua vez, abertura → 1ª instrução).
+                // Só a ação da pessoa corta, e quem corta é o handler dela (lance, próxima posição, dica, sair; #674).
                 spoken.value = LessonSpeechOnce.mark(text, replay)
                 voice.speak(text, speak)
             }

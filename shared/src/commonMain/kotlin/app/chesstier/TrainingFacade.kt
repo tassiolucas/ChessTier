@@ -2418,6 +2418,15 @@ class TrainingFacade(
         }
     }
 
+    /** A fala de abertura ("Faça o primeiro lance") é um convite: depois do lance da pessoa ela sai do balão, que volta ao estado de espera até a próxima fala. */
+    private suspend fun retireOpeningBubble() {
+        val head = _coachFeed.value.firstOrNull() ?: return
+        val tutorId = _profile.value.coachId
+        if (head !in OpeningLines.forTutor(tutorId) && head != progress.lastOpeningLine(tutorId)) return
+        _coachFeed.value = _coachFeed.value.drop(1)
+        _coachText.value = _coachFeed.value.firstOrNull().orEmpty()
+    }
+
     private suspend fun handleEvent(event: GameEvent, gl: GameLoop, userColor: PlayerColor) {
         logInfo("Evento ${event.kind} ${event.detail.filterKeys { it != "pgn" }}")
         (events as MutableSharedFlow).emit(event)
@@ -2427,7 +2436,10 @@ class TrainingFacade(
         arrangingTo.value = if (gl.syncing) ChessGame.fromFen(snap.fen).placement else null
         movesUci.value = snap.movesUci
         // Novo lance da pessoa é ação: corta a fala velha e descarta o que esperava, antes da análise (que gera a fala deste lance) começar (#674).
-        if (event.kind == "user_move") cutSpeech()
+        if (event.kind == "user_move") {
+            cutSpeech()
+            retireOpeningBubble()
+        }
         if (event.kind in ANALYSIS_EVENTS) syncAnalyses()
         if (event.kind in SAVE_EVENTS && snap.phase != app.chesstier.game.GamePhase.GAME_OVER) saveSession(gl)
         // Depois de salvar: a troca para o Chessnut retoma da sessão, que já tem o lance do motor.
