@@ -117,12 +117,12 @@ class LessonVoiceRealManifestTest {
 
     @Test fun theNewSubjectLineOfTheMatchPlays() = speakAll("MEMORIA", listOf("MEMORIA.novo.1"))
 
-    /** O "Assunto novo…" é sob demanda: o aquecimento do começo da partida o deixa em disco antes da primeira fala. */
+    /** O "Assunto novo…" é sob demanda, mas MEMORIA é abertura (#663): o prefetch já o deixa em disco, e o aquecimento da partida o mantém. */
     @Test fun warmUpPutsTheNewSubjectLineOnDisk() = runBlocking {
         val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, ttsFreeCoaches = setOf("sarah")), Net(), Disk(), CoroutineScope(Dispatchers.Default))
         repo.prepare("sarah")
         val text = app.chesstier.speech.cleanForSpeech(catalog().getValue("MEMORIA.novo.1"))
-        assertEquals(app.chesstier.speech.AudioState.PENDING, repo.audioState(emptyList(), text, "sarah"))
+        assertEquals(app.chesstier.speech.AudioState.READY, repo.audioState(emptyList(), text, "sarah"))
         repo.warmUp("sarah")
         withContext(Dispatchers.Default) { delay(500) }
         assertEquals(app.chesstier.speech.AudioState.READY, repo.audioState(emptyList(), text, "sarah"))

@@ -44,9 +44,9 @@ class VoicePackFamilyPreloadTest {
         val store = Store()
         val repo = VoicePackRepository(VoicePackConfig("https://x.test", 1, setOf("sarah")), Source(manifest()), store, CoroutineScope(StandardTestDispatcher(testScheduler)))
         repo.prepare("sarah")
-        assertEquals(0, store.files.keys.count { it.endsWith(".mp3") }, "nothing is base: nothing came yet")
-        repo.preloadFamilies("sarah", setOf("MEMORIA", "NOME"))
-        advanceUntilIdle()
+        // #663: MEMORIA e NOME são abertura e baixam já no prefetch, mesmo sob demanda; o resto espera o contexto.
+        assertTrue(repo.lookup(text("MEMORIA.novo.1")) != null && repo.lookup(text("NOME.chama.1")) != null)
+        assertEquals(2, store.files.keys.count { it.endsWith(".mp3") }, "only the opening lines came")
         assertTrue(repo.lookup(text("MEMORIA.novo.1")) != null && repo.lookup(text("NOME.chama.1")) != null)
         assertEquals(null, repo.lookup(text("REV.abertura.1")), "other contexts wait for their own moment")
         repo.preloadFamilies("sarah", setOf("REV"))

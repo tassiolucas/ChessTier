@@ -193,18 +193,27 @@ class VoicePackRepository(
         }
     }
 
-    /** Pré-baixa só o pacote `base`, em paralelo; as falas sob demanda esperam o primeiro pedido ([ensure]). */
+    /**
+     * Cache frio (#663): primeiro as falas de abertura ([OPENING_FAMILIES]: SAUDA, MAPA, MEMORIA, NOME; poucos KB, mesmo as sob
+     * demanda), uma a uma e nessa ordem, para a rede lenta não ser dividida com as ~440 do lote; só depois o pacote `base`, em
+     * paralelo. As demais sob demanda esperam o primeiro pedido ([ensure]).
+     */
     private suspend fun downloadBase(pack: VoicePackManifest) {
-        val base = pack.entries.filter { it.value.isBase }.entries.sortedBy { startPriority(it.value.id) }.map { it.key to it.value }
-        logInfo("prefetch de ${pack.coachId}/${pack.voiceVersion}: início, ${base.size} falas base de ${pack.entries.size}", VOICE_TAG)
-        val results = coroutineScope {
+        val opening = pack.entries.entries.filter { it.value.id.substringBefore('.') in OPENING_FAMILIES }
+            .sortedBy { OPENING_FAMILIES.indexOf(it.value.id.substringBefore('.')) }.map { it.key to it.value }
+        val openingHashes = opening.map { it.first }.toSet()
+        val base = pack.entries.filter { it.value.isBase && it.key !in openingHashes }.entries
+            .sortedBy { startPriority(it.value.id) }.map { it.key to it.value }
+        logInfo("prefetch de ${pack.coachId}/${pack.voiceVersion}: início, ${opening.size} de abertura e ${base.size} falas base de ${pack.entries.size}", VOICE_TAG)
+        val first = opening.map { (hash, entry) -> download(pack, hash, entry) }
+        val results = first + coroutineScope {
             base.map { (hash, entry) -> async { download(pack, hash, entry) } }.awaitAll()
         }
         val downloaded = results.count { it == Download.FETCHED }
         val cached = results.count { it == Download.CACHED }
         val failed = results.count { it == Download.FAILED }
         logInfo(
-            "prefetch de ${pack.coachId}/${pack.voiceVersion}: fim, baixadas=$downloaded já_em_disco=$cached falhas=$failed de ${base.size}",
+            "prefetch de ${pack.coachId}/${pack.voiceVersion}: fim, baixadas=$downloaded já_em_disco=$cached falhas=$failed de ${results.size}",
             VOICE_TAG,
         )
     }
@@ -216,27 +225,32 @@ class VoicePackRepository(
         val lock = guard.withLock { locks.getOrPut(hash) { Mutex() } }
         return lock.withLock {
             val mp3 = lineName(pack.coachId, pack.voiceVersion, hash)
-            var result = Download.CACHED
-            if (store.pathOf(mp3) == null) {
-                val bytes = limit.withPermit { source.fetchBytes(urlOf(pack.coachId, "$hash.mp3")) }
-                if (bytes == null || bytes.isEmpty()) return@withLock Download.FAILED
-                if (entry.bytes > 0 && bytes.size.toLong() != entry.bytes) {
-                    logError("MP3 ${hash.take(8)} de ${pack.coachId} com tamanho ${bytes.size}, esperado ${entry.bytes}; descartado", tag = VOICE_TAG)
-                    return@withLock Download.FAILED
-                }
-                if (store.write(mp3, bytes) == null) {
-                    logError("não consegui gravar o MP3 ${hash.take(8)} de ${pack.coachId} no disco", tag = VOICE_TAG)
-                    return@withLock Download.FAILED
-                }
-                result = Download.FETCHED
-            }
             val align = entry.alignment
-            if (align != null && store.pathOf(alignName(pack, align)) == null) {
-                limit.withPermit { source.fetchBytes(urlOf(pack.coachId, align)) }
-                    ?.takeIf { it.isNotEmpty() }
-                    ?.let { store.write(alignName(pack, align), it) }
+            val needMp3 = store.pathOf(mp3) == null
+            val needAlign = align != null && store.pathOf(alignName(pack, align)) == null
+            if (!needMp3 && !needAlign) return@withLock Download.CACHED
+            // Uma permissão só para o MP3 e o alinhamento da fala: com o lote inteiro na fila, pedir a segunda de novo deixava o
+            // lock do hash preso (e quem espera a fala, parada) até o alinhamento chegar no fim da fila (#664).
+            limit.withPermit {
+                if (needMp3) {
+                    val bytes = source.fetchBytes(urlOf(pack.coachId, "$hash.mp3"))
+                    if (bytes == null || bytes.isEmpty()) return@withPermit Download.FAILED
+                    if (entry.bytes > 0 && bytes.size.toLong() != entry.bytes) {
+                        logError("MP3 ${hash.take(8)} de ${pack.coachId} com tamanho ${bytes.size}, esperado ${entry.bytes}; descartado", tag = VOICE_TAG)
+                        return@withPermit Download.FAILED
+                    }
+                    if (store.write(mp3, bytes) == null) {
+                        logError("não consegui gravar o MP3 ${hash.take(8)} de ${pack.coachId} no disco", tag = VOICE_TAG)
+                        return@withPermit Download.FAILED
+                    }
+                }
+                if (needAlign && align != null) {
+                    source.fetchBytes(urlOf(pack.coachId, align))
+                        ?.takeIf { it.isNotEmpty() }
+                        ?.let { store.write(alignName(pack, align), it) }
+                }
+                if (needMp3) Download.FETCHED else Download.CACHED
             }
-            result
         }
     }
 
@@ -315,6 +329,8 @@ class VoicePackRepository(
 
     private companion object {
         /** Intenções do catálogo da Sarah que abrem uma partida ou lição: boas-vindas, mapa, abertura, fase, lição, memória do aluno, nome e passos (prefixo do id). */
+        /** As primeiras falas que a pessoa ouve, na ordem em que baixam. */
+        val OPENING_FAMILIES = listOf("SAUDA", "MAPA", "MEMORIA", "NOME")
         val START_INTENTS = setOf("SAUDA", "MAPA", "ABERTURA", "FASE", "LICAO", "MEMORIA", "NOME", "PASSOS")
     }
 }
