@@ -225,27 +225,32 @@ class VoicePackRepository(
         val lock = guard.withLock { locks.getOrPut(hash) { Mutex() } }
         return lock.withLock {
             val mp3 = lineName(pack.coachId, pack.voiceVersion, hash)
-            var result = Download.CACHED
-            if (store.pathOf(mp3) == null) {
-                val bytes = limit.withPermit { source.fetchBytes(urlOf(pack.coachId, "$hash.mp3")) }
-                if (bytes == null || bytes.isEmpty()) return@withLock Download.FAILED
-                if (entry.bytes > 0 && bytes.size.toLong() != entry.bytes) {
-                    logError("MP3 ${hash.take(8)} de ${pack.coachId} com tamanho ${bytes.size}, esperado ${entry.bytes}; descartado", tag = VOICE_TAG)
-                    return@withLock Download.FAILED
-                }
-                if (store.write(mp3, bytes) == null) {
-                    logError("não consegui gravar o MP3 ${hash.take(8)} de ${pack.coachId} no disco", tag = VOICE_TAG)
-                    return@withLock Download.FAILED
-                }
-                result = Download.FETCHED
-            }
             val align = entry.alignment
-            if (align != null && store.pathOf(alignName(pack, align)) == null) {
-                limit.withPermit { source.fetchBytes(urlOf(pack.coachId, align)) }
-                    ?.takeIf { it.isNotEmpty() }
-                    ?.let { store.write(alignName(pack, align), it) }
+            val needMp3 = store.pathOf(mp3) == null
+            val needAlign = align != null && store.pathOf(alignName(pack, align)) == null
+            if (!needMp3 && !needAlign) return@withLock Download.CACHED
+            // Uma permissão só para o MP3 e o alinhamento da fala: com o lote inteiro na fila, pedir a segunda de novo deixava o
+            // lock do hash preso (e quem espera a fala, parada) até o alinhamento chegar no fim da fila (#664).
+            limit.withPermit {
+                if (needMp3) {
+                    val bytes = source.fetchBytes(urlOf(pack.coachId, "$hash.mp3"))
+                    if (bytes == null || bytes.isEmpty()) return@withPermit Download.FAILED
+                    if (entry.bytes > 0 && bytes.size.toLong() != entry.bytes) {
+                        logError("MP3 ${hash.take(8)} de ${pack.coachId} com tamanho ${bytes.size}, esperado ${entry.bytes}; descartado", tag = VOICE_TAG)
+                        return@withPermit Download.FAILED
+                    }
+                    if (store.write(mp3, bytes) == null) {
+                        logError("não consegui gravar o MP3 ${hash.take(8)} de ${pack.coachId} no disco", tag = VOICE_TAG)
+                        return@withPermit Download.FAILED
+                    }
+                }
+                if (needAlign && align != null) {
+                    source.fetchBytes(urlOf(pack.coachId, align))
+                        ?.takeIf { it.isNotEmpty() }
+                        ?.let { store.write(alignName(pack, align), it) }
+                }
+                if (needMp3) Download.FETCHED else Download.CACHED
             }
-            result
         }
     }
 
