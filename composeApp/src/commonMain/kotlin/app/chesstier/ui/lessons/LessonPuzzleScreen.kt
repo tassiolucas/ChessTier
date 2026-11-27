@@ -5,6 +5,7 @@ import app.chesstier.ui.SolvePhase
 import app.chesstier.ui.rememberSolvePhase
 import app.chesstier.resources.solve_bubble
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Alignment
@@ -24,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import app.chesstier.MoveHighlight
 import app.chesstier.TrainingFacade
@@ -41,10 +43,15 @@ import app.chesstier.ui.BoardColumn
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
+import app.chesstier.ui.PromotionFlow
+import app.chesstier.ui.PromotionPicker
+import app.chesstier.ui.PromotionRequest
 import app.chesstier.ui.kit.DsButton
 import androidx.compose.runtime.saveable.rememberSaveable
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+
+internal const val PUZZLE_BOARD_TAG = "lesson-puzzle-board"
 
 /** Plays the positions of one puzzle stop; the facade owns the progress, this screen only shows it. */
 @Composable
@@ -124,20 +131,21 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
         val startFen = remember(current.puzzleId) { current.fen }
         // The side comes from the run, fixed for the position: the live FEN flips once the solving move is played (#493).
         val white = current.userWhite
+        // The pawn that reaches the last rank asks which piece: the answer can be a knight, never only a queen.
+        val promotion = remember(current.fen) { PromotionFlow() }
+        fun playMove(uci: String, to: String) {
+            scope.launch {
+                val attempt = facade.puzzleMove(uci)
+                wrong = attempt == PuzzleAttempt.Wrong
+                attempts++
+                if ((attempt as? PuzzleAttempt.Correct)?.solved == true) solvedTo = to
+            }
+        }
         val interaction = remember(current.fen, current.solved, opening.ready) {
-            BoardInteraction(
-                canPick = { sq -> opening.ready && !current.solved && game.pieceAt(sq)?.let { it.isUpperCase() == white } == true },
-                targetsFrom = { sq -> game.legalMoves().filter { it.from == sq }.map { it.to }.toSet() },
-                onMove = { from, to ->
-                    val promo = game.promotionChoices(from, to).firstOrNull { it.lowercaseChar() == 'q' }
-                    scope.launch {
-                        val attempt = facade.puzzleMove(from + to + (promo?.lowercaseChar() ?: ""))
-                        wrong = attempt == PuzzleAttempt.Wrong
-                        attempts++
-                        if ((attempt as? PuzzleAttempt.Correct)?.solved == true) solvedTo = to
-                    }
-                },
-            )
+            puzzleBoardInteraction(
+                game, white, canMove = opening.ready && !current.solved,
+                onPromotion = { from, to, choices -> promotion.begin(PromotionRequest(from, to, choices, white)) },
+            ) { uci, to -> playMove(uci, to) }
         }
         val hint = current.hint
         val phase = rememberSolvePhase(current.solved, current.fen)
@@ -175,6 +183,7 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
             )
         }
                 SarahSays(message, mood = mood, speak = aloud, replay = attempts, detail = detail)
+        Box(Modifier.board()) {
         ChessBoardView(
             placement = shownGame.placement,
             userColor = if (white) PlayerColor.WHITE else PlayerColor.BLACK,
@@ -183,9 +192,18 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
             hintArrow = (hint as? PuzzleHint.FullMove)?.let { it.move.from to it.move.to },
             flashSquares = (hint as? PuzzleHint.FromSquare)?.let { setOf(it.square) } ?: emptySet(),
             interaction = interaction,
-            modifier = Modifier.board(),
+            modifier = Modifier.fillMaxWidth().testTag(PUZZLE_BOARD_TAG),
             solvedSquare = solvedTo.takeIf { current.solved },
         )
+        promotion.pending?.let { request ->
+            PromotionPicker(
+                request,
+                onPick = { piece -> promotion.pick(piece)?.let { playMove(it.from + it.to + it.promotion, it.to) } },
+                onCancel = promotion::cancel,
+                modifier = Modifier.matchParentSize(),
+            )
+        }
+        }
         if (phase == SolvePhase.READY) {
             DsButton(
                 stringResource(Res.string.lesson_puzzle_next),
@@ -210,6 +228,23 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
         }
     }
 }
+
+/**
+ * The touch path of a puzzle board: picks the player's pieces, offers the legal targets and hands the chosen move over as UCI.
+ * A pawn reaching the last rank goes to [onPromotion] so the player picks the piece (a puzzle's answer can be a knight).
+ */
+internal fun puzzleBoardInteraction(
+    game: ChessGame, white: Boolean, canMove: Boolean,
+    onPromotion: (from: String, to: String, choices: List<Char>) -> Unit,
+    submit: (uci: String, to: String) -> Unit,
+) = BoardInteraction(
+    canPick = { sq -> canMove && game.pieceAt(sq)?.let { it.isUpperCase() == white } == true },
+    targetsFrom = { sq -> game.legalMoves().filter { it.from == sq }.map { it.to }.toSet() },
+    onMove = { from, to ->
+        val choices = game.promotionChoices(from, to)
+        if (choices.isEmpty()) submit(from + to, to) else onPromotion(from, to, choices)
+    },
+)
 
 /** A done lesson opens here, never empty: it can be redone as free practice or left (#512). */
 @Composable
