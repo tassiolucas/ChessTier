@@ -29,9 +29,12 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
  * A voz da tutora nas lições (#612): [speak] manda a fala para a mesma fila de voz do coach; [cue] é a fala gravada
  * que toca agora, que o balão segue palavra a palavra. Ausente (testes de tela), a lição mostra o balão sem voz.
  */
-class LessonVoice(val speak: (String) -> Unit, val cue: SpeechCue?, val showAllAtOnce: Boolean)
+class LessonVoice(val speak: (String, Boolean) -> Unit, val cue: SpeechCue?, val showAllAtOnce: Boolean, val shown: String? = null, val preload: (List<String>) -> Unit = {})
 
 val LocalLessonVoice = compositionLocalOf<LessonVoice?> { null }
+
+/** true nas cópias que só servem para medir o layout (#519): o balão delas aparece estático e nunca fala. */
+val LocalMeasureOnly = compositionLocalOf { false }
 
 /** As falas das lições da Sarah (#623); vazio até o catálogo carregar ou em teste de tela. */
 val LocalLessonLines = compositionLocalOf { LessonLines.EMPTY }
@@ -55,7 +58,8 @@ fun rememberSarahLessonLines(): LessonLines {
 fun ProvideLessonVoice(facade: TrainingFacade, content: @Composable () -> Unit) {
     val cue by facade.speechCue.collectAsState()
     val showAllAtOnce = facade.profile.collectAsState().value.showFullTextAtOnce
-    val voice = remember(cue, showAllAtOnce) { LessonVoice(facade::speakLesson, cue, showAllAtOnce) }
+    val shown by facade.lessonShown.collectAsState()
+    val voice = remember(cue, showAllAtOnce, shown) { LessonVoice(facade::speakLesson, cue, showAllAtOnce, shown, facade::preloadLessonSpeech) }
     val lines = rememberSarahLessonLines()
     DisposableEffect(Unit) { onDispose { facade.stopLessonSpeech() } }
     CompositionLocalProvider(LocalLessonVoice provides voice, LocalLessonLines provides lines, content = content)
@@ -69,18 +73,22 @@ fun ProvideLessonVoice(facade: TrainingFacade, content: @Composable () -> Unit) 
 fun LessonSpeechBubble(text: String, speak: Boolean = true, replay: Any? = null) {
     val voice = LocalLessonVoice.current
     if (text.isBlank()) return
-    if (voice == null) {
+    if (voice == null || LocalMeasureOnly.current) {
         SpeechBubble(text, hasMore = false)
     } else {
+        // Todo balão da Sarah passa pela fila: com voz, ou como texto ("sem áudio") quando [speak] é false (#650).
         // Girar a tela recria a composição: quem já falou esta fala (e este replay) não fala de novo (#639).
         val spoken = rememberSaveable { mutableStateOf<String?>(null) }
-        if (speak) LaunchedEffect(text, replay) {
+        LaunchedEffect(text, replay, speak) {
             if (LessonSpeechOnce.shouldSpeak(spoken.value, text, replay)) {
                 spoken.value = LessonSpeechOnce.mark(text, replay)
-                voice.speak(text)
+                voice.speak(text, speak)
             }
         }
-        TypingSpeechBubble(listOf(text), cue = voice.cue.takeIf { speak }, showAllAtOnce = voice.showAllAtOnce)
+        // O balão só aparece com o áudio dele pronto (ou sem voz): espera curta, nunca o texto de uma fala e o áudio de outra (#650).
+        if (voice.shown == text) {
+            TypingSpeechBubble(listOf(text), cue = voice.cue.takeIf { speak }, showAllAtOnce = voice.showAllAtOnce)
+        }
     }
 }
 

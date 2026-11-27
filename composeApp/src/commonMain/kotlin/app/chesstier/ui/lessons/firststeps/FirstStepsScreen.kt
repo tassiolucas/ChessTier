@@ -86,6 +86,7 @@ import app.chesstier.ui.kit.DsButton
 import app.chesstier.ui.kit.SpeechBubble
 import app.chesstier.ui.kit.TypingSpeechBubble
 import app.chesstier.ui.lessons.LessonVoice
+import app.chesstier.ui.lessons.LocalMeasureOnly
 import app.chesstier.ui.lessons.ProvideLessonVoice
 import app.chesstier.ui.lessons.SarahSays
 import app.chesstier.ui.lessons.SegmentBar
@@ -180,6 +181,13 @@ private val FADE_FROM = 24.dp
 private fun Frame(footer: @Composable ColumnScope.() -> Unit, body: @Composable ColumnScope.() -> Unit) =
     FrameShell(footer) { body() }
 
+/** A state copy composed only to be measured: no semantics and no speech (#519, #650). */
+@Composable
+private fun MeasureOnly(content: @Composable ColumnScope.() -> Unit) =
+    androidx.compose.runtime.CompositionLocalProvider(LocalMeasureOnly provides true) {
+        Column(Modifier.clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+    }
+
 /**
  * Screens with the board: [top] (compact header) and [bottom] (the goal) are measured first and the board takes the
  * height that is left in the first view, never wider than the screen. Below [MIN_BOARD] the board takes the full width and the body scrolls.
@@ -203,8 +211,7 @@ private fun BoardFrame(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = top)
             Box { board() }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = bottom)
-            topStates.forEach { Column(Modifier.clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(8.dp), content = it) }
-            bottomStates.forEach { Column(Modifier.clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(8.dp), content = it) }
+            (topStates + bottomStates).forEach { MeasureOnly(it) }
         },
     ) { measurables, constraints ->
         val width = constraints.maxWidth

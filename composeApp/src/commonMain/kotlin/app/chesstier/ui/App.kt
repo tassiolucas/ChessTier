@@ -117,7 +117,7 @@ fun ChessTierApp(
     val goBack: () -> Unit = {
       if (celebrating != null) facade.dismissEloChange() else {
         if (stack.current == Destination.BadgeEarned) facade.dismissBadgeEarned()
-        if (stack.current is Destination.Match) facade.leaveMatch()
+        if (stack.current is Destination.Match || freeMatchShown) facade.leaveMatch() // fecha a cobertura da partida também no Jogo livre
         stack = if (freeMatchShown) stack.leaveFreePlay() else FirstRun.back(stack, facade.boardPreference)
       }
     }
@@ -381,6 +381,8 @@ fun ChessTierApp(
                                             opponent = opponent,
                                             rematch = destination.rematch,
                                             startsLessons = destination.startsLessons,
+                                            onSpeak = { facade.speakLesson(it) },
+                                            onLeave = facade::stopLessonSpeech,
                                             onReplayVideo = if (destination.startsLessons) {
                                                 { stack = stack.push(Destination.IntroVideo(TutorLessons.SARAH.tutorId, replay = true)) }
                                             } else null,
