@@ -33,7 +33,7 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
  * A voz da tutora nas lições (#612): [speak] manda a fala para a mesma fila de voz do coach; [cue] é a fala gravada
  * que toca agora, que o balão segue palavra a palavra. Ausente (testes de tela), a lição mostra o balão sem voz.
  */
-class LessonVoice(val speak: (String, Boolean) -> Unit, val cue: SpeechCue?, val showAllAtOnce: Boolean, val shown: String? = null, val preload: (List<String>) -> Unit = {})
+class LessonVoice(val speak: (String, Boolean) -> Unit, val cue: SpeechCue?, val showAllAtOnce: Boolean, val shown: String? = null, val preload: (List<String>) -> Unit = {}, val cut: () -> Unit = {})
 
 val LocalLessonVoice = compositionLocalOf<LessonVoice?> { null }
 
@@ -63,7 +63,7 @@ fun ProvideLessonVoice(facade: TrainingFacade, content: @Composable () -> Unit) 
     val cue by facade.speechCue.collectAsState()
     val showAllAtOnce = facade.profile.collectAsState().value.showFullTextAtOnce
     val shown by facade.lessonShown.collectAsState()
-    val voice = remember(cue, showAllAtOnce, shown) { LessonVoice(facade::speakLesson, cue, showAllAtOnce, shown, facade::preloadLessonSpeech) }
+    val voice = remember(cue, showAllAtOnce, shown) { LessonVoice({ text, aloud -> facade.speakLesson(text, aloud) }, cue, showAllAtOnce, shown, facade::preloadLessonSpeech, facade::cutSpeech) }
     val lines = rememberSarahLessonLines()
     DisposableEffect(Unit) { onDispose { facade.stopLessonSpeech() } }
     CompositionLocalProvider(LocalLessonVoice provides voice, LocalLessonLines provides lines, content = content)
@@ -83,8 +83,12 @@ fun LessonSpeechBubble(text: String, speak: Boolean = true, replay: Any? = null)
         // Todo balão da Sarah passa pela fila: com voz, ou como texto ("sem áudio") quando [speak] é false (#650).
         // Girar a tela recria a composição: quem já falou esta fala (e este replay) não fala de novo (#639).
         val spoken = rememberSaveable { mutableStateOf<String?>(null) }
+        val mounted = remember { booleanArrayOf(false) }
         LaunchedEffect(text, replay, speak) {
             if (LessonSpeechOnce.shouldSpeak(spoken.value, text, replay)) {
+                // A fala de quando a tela abre é de evento e entra atrás do que toca; trocar o texto depois é ação da pessoa (avançar, responder) e corta (#674).
+                if (mounted[0]) voice.cut()
+                mounted[0] = true
                 spoken.value = LessonSpeechOnce.mark(text, replay)
                 voice.speak(text, speak)
             }

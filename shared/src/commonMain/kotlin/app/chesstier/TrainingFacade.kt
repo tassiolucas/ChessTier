@@ -311,7 +311,7 @@ class TrainingFacade(
     private fun speakerId(): String = displayedTutorId().takeIf { voicePack?.isTtsFree(it) == true } ?: _profile.value.coachId
 
     /** Fala a decisão e devolve o texto dito (null = silêncio ou redator sem texto). `internal` para o teste do chip (#579) dirigir a fala sem montar uma partida tática. */
-    internal suspend fun speak(spec: UtteranceSpec?, follow: Boolean = false): String? {
+    internal suspend fun speak(spec: UtteranceSpec?, follow: Boolean = true): String? {
         spec ?: return null
         (utterances as MutableSharedFlow).emit(spec)
         if (spec.intent == app.chesstier.coach.director.Intent.INTRODUCE_KNOWLEDGE && trailMatch == null) {
@@ -324,13 +324,17 @@ class TrainingFacade(
         reactions.onUtterance(spec, line)
         val detail = line?.detail?.takeIf { it.isNotBlank() }
         val chip = app.chesstier.academy.AcademyLinks.chipFor(spec)
-        say(text, aloud, line?.ids.orEmpty(), follow = follow) {
+        say(text, aloud, line?.ids.orEmpty(), follow = follow, keep = keepsTurn(spec)) {
             // Chip e casa/peça pertencem a este balão: entram junto com ele, com o áudio pronto (#650).
             _coachChip.value = chip
             _coachDetail.value = detail
         }
         return text
     }
+
+    /** Fim de partida, xeque-mate e erro grave nunca saem da fila de voz quando ela enche (#674). */
+    private fun keepsTurn(spec: UtteranceSpec) =
+        spec.intent == Intent.GAME_OVER || spec.intent == Intent.ALERT_MATE || spec.priority >= KEEP_PRIORITY
 
     /** Casa e peça da última fala do catálogo (#627): vai em texto menor sob o balão e nunca é falado. */
     private val _coachDetail = MutableStateFlow<String?>(null)
@@ -434,7 +438,7 @@ class TrainingFacade(
             // Cena, porquê e lição são um só balão em três tempos: entram na fila e tocam uma depois da outra (só a cena corta o que veio antes).
             var first = true
             for (spec in ReviewExplainer.explain(moment).specs) {
-                val text = speak(spec, follow = !first) ?: continue
+                val text = speak(spec, follow = !first) ?: continue // só a cena corta: abrir ou avançar o momento é ação da pessoa
                 first = false
                 _reviewScript.value = _reviewScript.value + text
             }
@@ -1716,7 +1720,8 @@ class TrainingFacade(
         aloud: Boolean = true,
         ids: List<String> = emptyList(),
         owner: String = speakerId(),
-        follow: Boolean = false,
+        follow: Boolean = true,
+        keep: Boolean = false,
         onShown: () -> Unit = {},
     ) {
         if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
@@ -1730,9 +1735,9 @@ class TrainingFacade(
         }
         if (aloud) {
             voicePack?.prefetch(owner) // o pacote do tutor exibido pode não ser o do coach escolhido (#654)
-            speech.speak(text, ids, owner, follow, show)
+            speech.speak(text, ids, owner, follow, keep, show)
         } else {
-            speech.showText(text, owner, follow, show) // texto sem voz também passa pela fila: corta o áudio velho e entra na cobertura
+            speech.showText(text, owner, follow, keep, show) // texto sem voz também passa pela fila: corta o áudio velho e entra na cobertura
         }
     }
 
@@ -1764,13 +1769,19 @@ class TrainingFacade(
         if (text.isBlank()) return
         if (!aloud) {
             // Estado da tela, dica, aviso: só texto, mas pela mesma fila (corta o áudio velho e entra na cobertura como "sem áudio").
-            speech.showText(text, SARAH_ID) { _lessonShown.value = text }
+            speech.showText(text, SARAH_ID, follow = true) { _lessonShown.value = text }
             return
         }
         // A lição é da Sarah: voz e pacote dela, qualquer que seja o coach ativo; sem áudio fica só em texto, nunca no TTS (#643).
         voicePack?.prefetch(app.chesstier.lessons.TutorLessons.SARAH.tutorId)
-        speech.speak(text, ids, owner = SARAH_ID) { _lessonShown.value = text }
+        speech.speak(text, ids, owner = SARAH_ID, follow = true) { _lessonShown.value = text }
     }
+
+    /**
+     * Ação da pessoa (avançar, próxima posição, novo lance): corta a fala que toca e descarta o que esperava na fila (#674).
+     * As falas de evento que vierem depois entram em sequência, sem cortar.
+     */
+    fun cutSpeech() = speech.discard()
 
     private val _lessonShown = MutableStateFlow<String?>(null)
 
@@ -1802,7 +1813,7 @@ class TrainingFacade(
     /** Sai da tela da lição: corta a fala que ainda toca. */
     fun stopLessonSpeech() {
         lessonOpeningPending = false
-        speech.stop()
+        speech.discard() // sair: corta e descarta a sequência pendente sem mostrar o texto dela
         _lessonShown.value = null
         speech.endSession("lição")
     }
@@ -2492,6 +2503,7 @@ class TrainingFacade(
                 sayFixed("PARTIDA", "confira", _prompt.value, detail = _prompt.value)
             }
             "user_move" -> {
+                cutSpeech() // novo lance da pessoa: a fala velha e o que esperava na fila ficaram para trás
                 _highlight.value = event.detail["uci"]?.let(::highlightFromUci)
                 _prompt.value = "Lance ${event.detail["san"] ?: event.detail["uci"]} recebido. O oponente está pensando."
                 enterPhase(phase)
@@ -2634,6 +2646,9 @@ class TrainingFacade(
 
         /** Quanto esperar a abertura da lição acabar antes de falar o início do jogo. */
         const val OPENING_WAIT_MS = 30_000L
+
+        /** Prioridade do diretor a partir da qual a fala (erro grave 95, mate 98-100) é mantida na fila de voz cheia (#674). */
+        const val KEEP_PRIORITY = 90
 
         /** Folga para o balão do fim de partida esperar o áudio antes de fechar a cobertura da sessão. */
         const val END_SESSION_DELAY_MS = 2_000L
