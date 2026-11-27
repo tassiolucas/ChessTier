@@ -42,6 +42,47 @@ interface VoicePackStore {
     fun delete(name: String)
 }
 
+/**
+ * Arquivos que já vêm dentro do app (assets do APK): o pacote inicial de voz. Os nomes são os do cache (`sarah/1/<hash>.mp3`,
+ * `sarah/1/manifest.json`), para o clipe do APK e o baixado serem o mesmo arquivo.
+ */
+interface VoicePackSeed {
+    /** Nomes dos arquivos embutidos; consultado a cada pedido, então tem de ser barato (lista lida uma vez). */
+    val names: Set<String>
+    fun read(name: String): ByteArray?
+}
+
+/**
+ * Cache em disco com o pacote inicial do APK por baixo: o que o disco não tem e o APK tem é copiado para o disco no primeiro
+ * uso (o player toca arquivo) e segue como qualquer clipe baixado. As primeiras falas nunca dependem de rede.
+ * Clipe apagado ([delete], porque não tocou) não volta do APK na mesma execução: não entra em laço com um MP3 ruim.
+ */
+class SeededVoicePackStore(private val disk: VoicePackStore, private val seed: VoicePackSeed) : VoicePackStore {
+    @Volatile
+    private var discarded: Set<String> = emptySet()
+
+    private fun seeded(name: String) = name in seed.names && name !in discarded
+
+    override fun read(name: String): ByteArray? = disk.read(name) ?: if (seeded(name)) seed.read(name) else null
+
+    override fun write(name: String, bytes: ByteArray): String? {
+        discarded = discarded - name
+        return disk.write(name, bytes)
+    }
+
+    override fun pathOf(name: String): String? {
+        disk.pathOf(name)?.let { return it }
+        if (!seeded(name)) return null
+        val bytes = seed.read(name) ?: return null
+        return disk.write(name, bytes)
+    }
+
+    override fun delete(name: String) {
+        disk.delete(name)
+        discarded = discarded + name
+    }
+}
+
 /** Toca um arquivo de áudio local. */
 interface AudioPlayer {
     /** [onFinished] recebe true se tocou até o fim, false se falhou (arquivo ruim). Pode vir de outra thread. */

@@ -60,6 +60,9 @@ interface SpeechEngine {
     /** Pré-carrega as falas prováveis do começo de uma partida ou lição de [owner] (abertura, boas-vindas, primeiras falas). */
     fun warmUp(owner: String?) {}
 
+    /** Os ids do catálogo da fala [text] quando quem chamou não os deu (saudação, abertura de lição); vazio se o texto não é do catálogo. */
+    fun resolveIds(text: String, owner: String?): List<String> = emptyList()
+
     /** Pré-carrega as falas sob demanda das [families] (prefixo do id no catálogo) de [owner]; só o motor de pacote usa. */
     fun preloadFamilies(owner: String?, families: Set<String>) {}
 
