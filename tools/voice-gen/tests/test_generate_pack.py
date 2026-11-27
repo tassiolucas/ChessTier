@@ -116,7 +116,7 @@ class DryRunTest(unittest.TestCase):
         code = gp.main(["lia", "--dry-run", "--out", tempfile.gettempdir() + "/never_created_pack",
                         "--voice-file", "nope.json"], env={}, out=out, err=err)
         self.assertEqual(code, 0, err.getvalue())
-        self.assertIn("Falas no banco: 652", out.getvalue())
+        self.assertIn("Falas no banco: 624", out.getvalue())
         self.assertNotIn("Traceback", err.getvalue())
 
 
@@ -559,10 +559,10 @@ class EventsTest(unittest.TestCase):
         pairs += [(gp.GREETING_ID, gp.GREETING)]
         pairs += [(f"BORDAO.{g}.{n}", t) for g in gp.BORDAO_GROUPS for n, t in enumerate(groups[g], 1)]
         plan = gp.build_events_plan(pairs, "sarah", 1)
-        self.assertEqual(len(plan.utterances), 349 + 52 + 212)  # lote 1 (#580) + the 52 lessons (#625/#637) + 212 fixed lines (#651)
+        self.assertEqual(len(plan.utterances), 349 + 53 + 212 + 45)  # lote 1 (#580) + the 53 lessons (#625/#637/#639) + 212 fixed lines (#651) + 45 of lote 4 (lesson puzzles, opening ideas)
         self.assertEqual(plan.duplicates, 0)
         lessons = [u for u in plan.utterances if u.line_id.startswith("LICAO.")]
-        self.assertEqual(len(lessons), 52)
+        self.assertEqual(len(lessons), 53)
         self.assertEqual({u.pack for u in lessons}, {"base"})
         self.assertEqual(sum(1 for u in plan.utterances if u.pack == "base"), len(plan.utterances) - sum(
             1 for u in plan.utterances if u.pack == "sob-demanda"))

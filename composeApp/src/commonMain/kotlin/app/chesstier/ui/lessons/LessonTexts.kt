@@ -38,9 +38,12 @@ fun lessonKindLabel(stop: Lesson, done: Boolean): String {
     return if (done) stringResource(Res.string.lesson_kind_done, kind) else kind
 }
 
-/** The words of one rung of the lesson puzzle Dica (#63, #480); never empty. null = no hint shown. */
+/** One rung of the lesson puzzle Dica (#63, #480): [spoken] is the fixed catalog line Sarah says, [detail] the silent part (square, move, theme, values). */
+data class LessonHint(val spoken: String, val detail: String? = null)
+
+/** The words of one rung of the lesson puzzle Dica; null = no hint shown. The square, the move and the theme never go in [LessonHint.spoken] (#651). */
 @Composable
-fun lessonPuzzleHintText(hint: PuzzleHint?): String? = when (hint) {
+fun lessonPuzzleHint(hint: PuzzleHint?): LessonHint? = when (hint) {
     null -> null
     is PuzzleHint.Goal -> {
         val goal = stringResource(
@@ -52,11 +55,14 @@ fun lessonPuzzleHintText(hint: PuzzleHint?): String? = when (hint) {
             },
         )
         val worth = hint.worth.map { stringResource(Res.string.lesson_puzzle_worth_item, pieceName(it.piece), it.points) }
-        if (worth.isEmpty()) goal else goal + " " + stringResource(Res.string.lesson_puzzle_goal_worth, worth.joinToString(", "))
+        LessonHint(goal, worth.takeIf { it.isNotEmpty() }?.let { stringResource(Res.string.lesson_puzzle_goal_worth, it.joinToString(", ")) })
     }
-    is PuzzleHint.Theme -> stringResource(Res.string.lesson_puzzle_hint_theme, hint.concepts.joinToString { it.name.lowercase().replace('_', ' ') })
-    is PuzzleHint.FromSquare -> stringResource(Res.string.lesson_puzzle_hint_piece, hint.square)
-    is PuzzleHint.FullMove -> stringResource(Res.string.lesson_puzzle_hint_path, hint.move.from, hint.move.to)
+    is PuzzleHint.Theme -> LessonHint(
+        stringResource(Res.string.lesson_puzzle_hint_theme),
+        stringResource(Res.string.lesson_puzzle_detail_theme, hint.concepts.joinToString { it.name.lowercase().replace('_', ' ') }),
+    )
+    is PuzzleHint.FromSquare -> LessonHint(stringResource(Res.string.lesson_puzzle_hint_piece), stringResource(Res.string.lesson_puzzle_detail_piece, hint.square))
+    is PuzzleHint.FullMove -> LessonHint(stringResource(Res.string.lesson_puzzle_hint_path), stringResource(Res.string.lesson_puzzle_detail_path, hint.move.from, hint.move.to))
 }
 
 @Composable

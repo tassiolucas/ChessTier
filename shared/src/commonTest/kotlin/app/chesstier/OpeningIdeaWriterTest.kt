@@ -7,7 +7,10 @@ import app.chesstier.coach.director.CoachWriter
 import app.chesstier.coach.director.Intent
 import app.chesstier.coach.director.UtteranceSpec
 import app.chesstier.coach.director.WriterContext
+import app.chesstier.coach.writer.LineWriter
 import app.chesstier.coach.writer.OpeningIdeaWriter
+import app.chesstier.coach.writer.VoiceClip
+import app.chesstier.coach.writer.VoiceLine
 import app.chesstier.coach.CoachPhase
 import app.chesstier.insight.Concept
 import app.chesstier.insight.ConceptHit
@@ -112,5 +115,41 @@ class OpeningIdeaWriterTest {
     fun otherIntentsPassThrough() = runTest {
         val spec = UtteranceSpec(Intent.PRAISE)
         assertEquals(base.write(spec, ctx), writer().write(spec, ctx))
+    }
+
+    /** Redator por catálogo de mentira: a fala do nome (um clipe) e as falas fixas `IDEIA.<chave>.1`. */
+    private class CatalogDouble(val clips: Int = 1, val ideaIds: Set<String> = setOf("IDEIA.italian_game.1")) : LineWriter {
+        val name = VoiceClip("NOME.01", "Essa é a Abertura Italiana: as brancas miram o ponto fraco.")
+        override suspend fun write(spec: UtteranceSpec, ctx: WriterContext): String? = writeLine(spec, ctx)?.text
+        override suspend fun writeLine(spec: UtteranceSpec, ctx: WriterContext): VoiceLine? =
+            VoiceLine(listOf(VoiceClip("BORDAO.acerto.1", "Boa!").takeIf { clips == 2 }, name).filterNotNull())
+        override suspend fun fixedClip(coachId: String, family: String, key: String, avoid: String?): VoiceClip? =
+            "$family.$key.1".takeIf { it in ideaIds }?.let { VoiceClip(it, "A ideia é desenvolver rápido.") }
+    }
+
+    @Test
+    fun catalogCoachSpeaksAGenericIdeaLineAndKeepsTheSquaresInTheSilentDetail() = runTest {
+        val line = OpeningIdeaWriter(CatalogDouble()) { ideas }.writeLine(opening("Abertura Italiana"), ctx)!!
+        assertEquals(listOf("NOME.01", "IDEIA.italian_game.1"), line.ids)
+        assertEquals("Brancas: bispo em c4 mirando f7.", line.detail)
+        assertFalse(line.text.contains("c4"), "a casa nunca entra no que é falado")
+    }
+
+    @Test
+    fun theIdeaLineIsSpokenOncePerFamilyPerGame() = runTest {
+        val w = OpeningIdeaWriter(CatalogDouble()) { ideas }
+        w.writeLine(opening("Abertura Italiana"), ctx)
+        assertEquals(listOf("NOME.01"), w.writeLine(opening("Abertura Italiana"), ctx)!!.ids)
+        w.writeLine(UtteranceSpec(Intent.START), ctx)
+        assertEquals(2, w.writeLine(opening("Abertura Italiana"), ctx)!!.ids.size)
+    }
+
+    @Test
+    fun withoutAnIdeaLineInTheCatalogOrWithAFlourishTheLineStaysAsTheCatalogWroteIt() = runTest {
+        // Sem a fala da família no catálogo, volta ao comportamento antigo (texto com a ideia, sem ids): null em writeLine.
+        assertEquals(null, OpeningIdeaWriter(CatalogDouble(ideaIds = emptySet())) { ideas }.writeLine(opening("Abertura Italiana"), ctx))
+        // Uma fala só leva até dois clipes: com bordão não cabe a ideia, e a família não é gasta.
+        val w = OpeningIdeaWriter(CatalogDouble(clips = 2)) { ideas }
+        assertEquals(listOf("BORDAO.acerto.1", "NOME.01"), w.writeLine(opening("Abertura Italiana"), ctx)!!.ids)
     }
 }

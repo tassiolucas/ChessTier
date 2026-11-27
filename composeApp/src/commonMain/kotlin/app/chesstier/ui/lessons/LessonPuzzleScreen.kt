@@ -145,24 +145,25 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
         // Sarah fala a abertura, o acerto e a ajuda (catálogo, #623); o resto é estado da tela e só aparece no balão.
         val first = redoIndex == null && progress.positionsSolved == 0
         val solvedSeed = progress.positionsSolved + (redoIndex ?: 0)
-        val (message, mood, aloud) = when {
-            !opening.ready -> Triple(stringResource(Res.string.lesson_puzzle_opponent_move), Expression.NEUTRAL, false)
-            current.solved -> Triple(
+        val hintLine = lessonPuzzleHint(current.hint)
+        val (message, mood, aloud, detail) = when {
+            !opening.ready -> Bubble(stringResource(Res.string.lesson_puzzle_opponent_move), Expression.NEUTRAL, true)
+            current.solved -> Bubble(
                 lines.pick(stop.number, LessonMoment.RIGHT, solvedSeed)
                     ?: stringResource(if (phase == SolvePhase.CELEBRATING) Res.string.solve_bubble else Res.string.lesson_puzzle_right),
                 Expression.CELEBRATING, true,
             )
-            tableNotice == PuzzleTableNotice.SET_UP -> Triple(stringResource(Res.string.lesson_puzzle_table_setup), Expression.NEUTRAL, false)
-            tableNotice == PuzzleTableNotice.UNDO -> Triple(stringResource(Res.string.lesson_puzzle_table_undo), Expression.NEUTRAL, false)
-            tableNotice == PuzzleTableNotice.PLAY_REPLY -> Triple(stringResource(Res.string.lesson_puzzle_table_reply), Expression.NEUTRAL, false)
-            wrong -> Triple(lines.pick(stop.number, LessonMoment.HELP) ?: stringResource(Res.string.lesson_puzzle_wrong), Expression.WORRIED, true)
-            hint != null -> Triple(lessonPuzzleHintText(hint).orEmpty(), Expression.NEUTRAL, false)
+            tableNotice == PuzzleTableNotice.SET_UP -> Bubble(stringResource(Res.string.lesson_puzzle_table_setup), Expression.NEUTRAL, false)
+            tableNotice == PuzzleTableNotice.UNDO -> Bubble(stringResource(Res.string.lesson_puzzle_table_undo), Expression.NEUTRAL, false)
+            tableNotice == PuzzleTableNotice.PLAY_REPLY -> Bubble(stringResource(Res.string.lesson_puzzle_table_reply), Expression.NEUTRAL, false)
+            wrong -> Bubble(lines.pick(stop.number, LessonMoment.HELP) ?: stringResource(Res.string.lesson_puzzle_wrong), Expression.WORRIED, true)
+            hintLine != null -> Bubble(hintLine.spoken, Expression.NEUTRAL, true, hintLine.detail)
             first -> lines.pick(stop.number, LessonMoment.OPEN)
-                ?.let { Triple(it, Expression.WELCOMING, true) }
-                ?: Triple(stringResource(Res.string.lesson_puzzle_prompt), Expression.NEUTRAL, false)
-            else -> Triple(stringResource(Res.string.lesson_puzzle_prompt), Expression.NEUTRAL, false)
+                ?.let { Bubble(it, Expression.WELCOMING, true) }
+                ?: Bubble(stringResource(Res.string.lesson_puzzle_prompt), Expression.NEUTRAL, true)
+            else -> Bubble(stringResource(Res.string.lesson_puzzle_prompt), Expression.NEUTRAL, true)
         }
-        SarahSays(message, mood = mood, speak = aloud, replay = attempts)
+        SarahSays(message, mood = mood, speak = aloud, replay = attempts, detail = detail)
         ChessBoardView(
             placement = shownGame.placement,
             userColor = if (white) PlayerColor.WHITE else PlayerColor.BLACK,

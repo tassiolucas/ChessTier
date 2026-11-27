@@ -627,8 +627,10 @@
     <string name="lesson_back_to_lessons">Voltar às lições</string>
     <string name="lesson_redo_notice">Treino livre: não vale Elo</string>
     <string name="lesson_puzzle_unavailable">Não há quebra-cabeças disponíveis agora. Tente de novo em instantes.</string>
-    <string name="lesson_puzzle_hint_theme">O tema é: %1$s.</string>
-    <string name="lesson_puzzle_hint_piece">Mova a peça da casa %1$s.</string>
+    <string name="lesson_puzzle_hint_theme">Olhe o tema desta posição.</string>
+    <string name="lesson_puzzle_detail_theme">O tema é: %1$s.</string>
+    <string name="lesson_puzzle_hint_piece">Mova a peça que está acesa no tabuleiro.</string>
+    <string name="lesson_puzzle_detail_piece">Casa da peça: %1$s.</string>
     <string name="lesson_puzzle_goal_mate">Seu objetivo aqui é dar xeque-mate.</string>
     <string name="lesson_puzzle_goal_win_material">Seu objetivo aqui é ganhar material: tem uma peça para pegar.</string>
     <string name="lesson_puzzle_goal_promote">Seu objetivo aqui é promover o peão.</string>
@@ -641,7 +643,8 @@
     <string name="lesson_puzzle_piece_rook">Torre</string>
     <string name="lesson_puzzle_piece_queen">Dama</string>
     <string name="lesson_puzzle_piece_king">Rei</string>
-    <string name="lesson_puzzle_hint_path">É este lance: as casas acesas, de %1$s para %2$s.</string>
+    <string name="lesson_puzzle_hint_path">É este lance: as casas acesas mostram o caminho.</string>
+    <string name="lesson_puzzle_detail_path">De %1$s para %2$s.</string>
     <string name="dev_badge">DEV MODE</string>
     <string name="dev_off">Desligar</string>
     <string name="dev_confirm_title">Ligar o Dev Mode?</string>

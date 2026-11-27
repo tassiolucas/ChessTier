@@ -3485,6 +3485,276 @@
    "texto": "Opa, esse lance meu não foi dos melhores.",
    "tag": "playful",
    "expressao": "surprised"
+  },
+  {
+   "id": "PUZZLE.adversario.1",
+   "texto": "O adversário jogou…",
+   "tag": "calm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PUZZLE.sua_vez.1",
+   "texto": "Sua vez. Ache o melhor lance.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "PUZZLE.objetivo_mate.1",
+   "texto": "Seu objetivo aqui é dar xeque-mate.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "PUZZLE.objetivo_material.1",
+   "texto": "Seu objetivo aqui é ganhar material: tem uma peça para pegar.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "PUZZLE.objetivo_promover.1",
+   "texto": "Seu objetivo aqui é promover o peão.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "PUZZLE.objetivo_melhor.1",
+   "texto": "Seu objetivo aqui é achar o lance mais forte da posição.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "PUZZLE.dica_peca.1",
+   "texto": "Mova a peça que está acesa no tabuleiro.",
+   "tag": "calm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PUZZLE.dica_lance.1",
+   "texto": "É este lance: as casas acesas mostram o caminho.",
+   "tag": "calm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PUZZLE.dica_tema.1",
+   "texto": "Olhe o tema desta posição.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.italian_game.1",
+   "texto": "A ideia é desenvolver rápido e mirar o ponto fraco do rei adversário.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.ruy_lopez.1",
+   "texto": "A ideia é pressionar o cavalo que defende o centro, com paciência.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.sicilian_defense.1",
+   "texto": "A ideia é trocar um peão do lado por um do centro e jogar numa coluna aberta.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.french_defense.1",
+   "texto": "A ideia é montar uma base firme e atacar o centro adversário com peões.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.queen_s_gambit_declined.1",
+   "texto": "A ideia é segurar o centro com firmeza e soltar o bispo preso depois.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.english_opening.1",
+   "texto": "A ideia é controlar o centro de longe e escolher a estrutura mais tarde.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.king_s_gambit_accepted.1",
+   "texto": "A ideia é dar um peão em troca de um ataque rápido pelo flanco do rei.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.king_s_indian_defense.1",
+   "texto": "A ideia é deixar o centro avançar e atacá-lo depois com peões e peças.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.caro_kann_defense.1",
+   "texto": "A ideia é uma base sólida, tirando o bispo da dama para fora da corrente de peões.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.nimzo_indian_defense.1",
+   "texto": "A ideia é cravar o cavalo e brigar pelo centro com as peças.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.semi_slav_defense.1",
+   "texto": "A ideia é uma base sólida no centro, com uma ruptura de peão na hora certa.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.dutch_defense.1",
+   "texto": "A ideia é controlar uma casa central com um peão do flanco do rei e atacar por ali.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.benoni_defense.1",
+   "texto": "A ideia é aceitar um centro adversário grande e jogar com peças ativas no outro lado.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.queen_s_gambit_accepted.1",
+   "texto": "A ideia é devolver o peão em troca de desenvolvimento rápido e jogo ativo.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.grunfeld_defense.1",
+   "texto": "A ideia é deixar o adversário construir um centro enorme e depois atacá-lo.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.queen_s_indian_defense.1",
+   "texto": "A ideia é um jogo seguro, com o bispo na grande diagonal vigiando o centro.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.alekhine_defense.1",
+   "texto": "A ideia é provocar o avanço dos peões adversários para minar o centro depois.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.scotch_game.1",
+   "texto": "A ideia é abrir o centro cedo e jogar com as peças bem ativas.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.king_s_gambit_declined.1",
+   "texto": "A ideia é recusar o peão e contra-atacar no centro.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.slav_defense.1",
+   "texto": "A ideia é uma base sólida de peões, deixando o bispo livre para sair.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.petrov_s_defense.1",
+   "texto": "A ideia é contra-atacar o peão central e manter a posição sólida e simétrica.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.four_knights_game.1",
+   "texto": "A ideia é desenvolver os dois cavalos e manter a posição equilibrada e simétrica.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.zukertort_opening.1",
+   "texto": "A ideia é abrir com o cavalo e escolher a estrutura só depois de ver a resposta.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.scandinavian_defense.1",
+   "texto": "A ideia é trazer a dama cedo e desenvolver as peças sem criar fraquezas.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.philidor_defense.1",
+   "texto": "A ideia é uma defesa firme no centro, esperando a hora de atacar.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.reti_opening.1",
+   "texto": "A ideia é controlar o centro à distância, com peças em vez de peões.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.vienna_game.1",
+   "texto": "A ideia é desenvolver o cavalo e preparar um ataque pelo flanco do rei.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.bishop_s_opening.1",
+   "texto": "A ideia é sair com o bispo antes do cavalo e guardar as opções abertas.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.pirc_defense.1",
+   "texto": "A ideia é esperar, desenvolver e atacar o centro adversário mais tarde.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.catalan_opening.1",
+   "texto": "A ideia é pressionar a grande diagonal com o bispo e manter o jogo sólido.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.bird_opening.1",
+   "texto": "A ideia é controlar uma casa central com o peão do flanco do rei e atacar por ali.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.tarrasch_defense.1",
+   "texto": "A ideia é jogar ativo em troca de um peão isolado no centro.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.trompowsky_attack.1",
+   "texto": "A ideia é atacar o cavalo cedo com o bispo e quebrar a estrutura do adversário.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.torre_attack.1",
+   "texto": "A ideia é um esquema fácil de aprender, com o bispo fora e o centro firme.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.ponziani_opening.1",
+   "texto": "A ideia é preparar o avanço do peão central com um peão de apoio.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "IDEIA.center_game.1",
+   "texto": "A ideia é abrir o centro cedo e jogar com as peças ativas, sem expor a dama.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
   }
  ]
 }
