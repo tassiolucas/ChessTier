@@ -2423,6 +2423,8 @@ class TrainingFacade(
         _fen.value = snap.fen
         arrangingTo.value = if (gl.syncing) ChessGame.fromFen(snap.fen).placement else null
         movesUci.value = snap.movesUci
+        // Novo lance da pessoa é ação: corta a fala velha e descarta o que esperava, antes da análise (que gera a fala deste lance) começar (#674).
+        if (event.kind == "user_move") cutSpeech()
         if (event.kind in ANALYSIS_EVENTS) syncAnalyses()
         if (event.kind in SAVE_EVENTS && snap.phase != app.chesstier.game.GamePhase.GAME_OVER) saveSession(gl)
         // Depois de salvar: a troca para o Chessnut retoma da sessão, que já tem o lance do motor.
@@ -2503,7 +2505,6 @@ class TrainingFacade(
                 sayFixed("PARTIDA", "confira", _prompt.value, detail = _prompt.value)
             }
             "user_move" -> {
-                cutSpeech() // novo lance da pessoa: a fala velha e o que esperava na fila ficaram para trás
                 _highlight.value = event.detail["uci"]?.let(::highlightFromUci)
                 _prompt.value = "Lance ${event.detail["san"] ?: event.detail["uci"]} recebido. O oponente está pensando."
                 enterPhase(phase)
