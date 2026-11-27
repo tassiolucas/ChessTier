@@ -282,9 +282,11 @@ class SpeechQueueSyncTest {
         assertFalse(q.waiting.value)
     }
 
+    /** AC-VOZ-03: o teto da primeira fala subiu de 4 s para [SpeechQueue.FIRST_WAIT_MS] (gate de 27/11: o pacote ainda baixava e a fala virava texto mudo). */
     @Test
-    fun firstSpeechGivesUpAtFourSecondsAndLaterSpeechesKeepTheShortWait() = runTest {
+    fun firstSpeechGivesUpAtTheFirstCeilingAndLaterSpeechesKeepTheShortWait() = runTest {
         val (engine, q, _) = setup()
+        val first = SpeechQueue.FIRST_WAIT_MS
         engine.states["A"] = AudioState.PENDING
         engine.arrivesAt["A"] = 600_000
         engine.states["B"] = AudioState.PENDING
@@ -292,11 +294,11 @@ class SpeechQueueSyncTest {
         q.beginSession()
         val shownA = mutableListOf<Long>()
         q.speak("A") { shownA += testScheduler.currentTime }
-        advanceTimeBy(4_000); runCurrent()
-        assertEquals(listOf(4_000L), shownA)
+        advanceTimeBy(first); runCurrent()
+        assertEquals(listOf(first), shownA)
         val shownB = mutableListOf<Long>()
         q.speak("B") { shownB += testScheduler.currentTime }
         advanceTimeBy(1_200); runCurrent()
-        assertEquals(listOf(5_200L), shownB, "only the first speech of the session waits 4 s")
+        assertEquals(listOf(first + 1_200), shownB, "only the first speech of the session waits the long first ceiling")
     }
 }

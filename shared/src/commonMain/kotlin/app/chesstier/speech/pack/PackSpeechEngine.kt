@@ -16,7 +16,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * fica só em texto. O `SpeechQueue` não sabe a diferença: a interface é a mesma.
  *
  * Fala sob demanda (no manifest, mas ainda não baixada) espera até [ON_DEMAND_WAIT_MS] pela rede,
- * se houver [scope]; passado o prazo ou sem rede, cai para texto (ou TTS, nos outros coaches).
+ * se houver [scope]; só sem rede (o download falhou) ou passado o teto cai para texto (ou TTS, nos outros coaches), com o motivo no log.
  */
 class PackSpeechEngine(
     private val delegate: SpeechEngine,
@@ -54,6 +54,8 @@ class PackSpeechEngine(
         return repository.lookupClips(ids, text, owner) != null || repository.ensureClips(ids, text, owner) != null
     }
 
+    override fun resolveIds(text: String, owner: String?): List<String> = repository.idsOf(text, owner)
+
     override fun preload(lines: List<SpeechLine>, owner: String?) = repository.preload(lines.map { it.ids to it.text }, owner)
 
     override fun warmUp(owner: String?) = repository.warmUp(owner)
@@ -66,31 +68,33 @@ class PackSpeechEngine(
 
     override fun speak(text: String, voice: VoiceSpec, ids: List<String>, owner: String?, onDone: () -> Unit) {
         val mine = ++generation
+        val clipIds = ids.ifEmpty { repository.idsOf(text, owner) } // a fala sem id (saudação, abertura de lição) acha o do catálogo pelo texto
         player.stop()
         cueListener(null)
         player.setVolume(voice.volume)
-        val clips = repository.lookupClips(ids, text, owner)
+        val clips = repository.lookupClips(clipIds, text, owner)
         when {
             clips != null -> {
-                logChoice(owner, ids, MOTOR_PACK, "ok")
-                play(mine, clips, text, ids, owner, voice, onDone)
+                logChoice(owner, clipIds, MOTOR_PACK, "ok")
+                play(mine, clips, text, clipIds, owner, voice, onDone)
             }
-            scope != null && repository.hasPendingClips(ids, text, owner) -> scope.launch {
-                val fetched = withTimeoutOrNull(ON_DEMAND_WAIT_MS) { repository.ensureClips(ids, text, owner) }
+            scope != null && repository.hasPendingClips(clipIds, text, owner) -> scope.launch {
+                var timedOut = true
+                val fetched = withTimeoutOrNull(ON_DEMAND_WAIT_MS) { repository.ensureClips(clipIds, text, owner).also { timedOut = false } }
                 when {
                     mine != generation -> onDone() // cortada enquanto baixava; o SpeechQueue ignora o aviso
                     fetched != null -> {
-                        logChoice(owner, ids, MOTOR_PACK, "baixou sob demanda")
-                        play(mine, fetched, text, ids, owner, voice, onDone)
+                        logChoice(owner, clipIds, MOTOR_PACK, "baixou sob demanda")
+                        play(mine, fetched, text, clipIds, owner, voice, onDone)
                     }
                     else -> {
-                        logChoice(owner, ids, fallbackEngine(owner), "sob demanda não chegou em ${ON_DEMAND_WAIT_MS}ms")
+                        logChoice(owner, clipIds, fallbackEngine(owner), if (timedOut) "sob demanda não chegou em ${ON_DEMAND_WAIT_MS}ms" else NO_CLIP_NO_NETWORK)
                         fallback(text, voice, owner, onDone)
                     }
                 }
             }
             else -> {
-                logChoice(owner, ids, fallbackEngine(owner), if (repository.hasPack || repository.loadingPack) "sem clipe no pacote do owner" else "sem pacote")
+                logChoice(owner, clipIds, fallbackEngine(owner), if (repository.hasPack || repository.loadingPack) "sem clipe no pacote do owner" else "sem pacote")
                 fallback(text, voice, owner, onDone)
             }
         }
@@ -181,7 +185,11 @@ class PackSpeechEngine(
     }
 
     companion object {
-        const val ON_DEMAND_WAIT_MS = 1_500L
+        /** Teto da espera pelo clipe sob demanda: o mesmo do balão ([app.chesstier.speech.SpeechQueue.READY_WAIT_MS]); só sem rede e sem clipe cai antes. */
+        const val ON_DEMAND_WAIT_MS = 8_000L
+
+        /** Motivo do texto sem voz quando o download falhou (sem rede) e o clipe não está em disco. */
+        const val NO_CLIP_NO_NETWORK = app.chesstier.speech.SpeechQueue.NO_CLIP_NO_NETWORK
 
         /** Valores de `motor=` no log de cada fala (`ChessTier/Voice`): MP3 do pacote, TTS da plataforma ou só o texto do balão. */
         const val MOTOR_PACK = "pack"

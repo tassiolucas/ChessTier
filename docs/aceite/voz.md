@@ -23,7 +23,7 @@
 
 ### AC-VOZ-03: texto do balão em sincronia com a voz
 - **Pedido:** "gostaria que sincronizasse o texto dela … com a voz dela quando ela for ler" (2026-11-23)
-- **Critério:** o balão aparece junto com o início do áudio, e o texto acompanha o alinhamento. Nenhum balão fica mais de 1,2 s sem áudio (4 s na primeira fala).
+- **Critério:** o balão aparece junto com o início do áudio, e o texto acompanha o alinhamento. ~~Nenhum balão fica mais de 1,2 s sem áudio (4 s na primeira fala).~~ (substituído em 27/11, gate v1) O balão espera o clipe, com indicador de espera, até 8 s (12 s na primeira fala da sessão): o áudio atrasado não vira texto mudo, e se o clipe chegar depois do teto ainda toca. Só sem rede e sem clipe em disco o texto sai na hora, com o motivo `sem rede e sem clipe em disco` no log.
 - **Prova:** vídeo e log. A linha `balão` e a linha `play` da mesma fala saem com diferença de até 1,2 s.
 - **Roteiro:** maestro
 - **Issue/PR:** #650 (PR #657), #612
@@ -54,10 +54,11 @@
 ### AC-VOZ-06: pré-carregamento das falas do tutor atual, baixadas sob demanda do R2
 - **Pedido:** "deixasse essas vozes … no Cloudflare para ficar leve o aplicativo … baixar uma prévia das falas ali que mais usa … do tutor que está jogando" (2026-11-23)
 - **Critério:**
-  - O MP3 das falas não vai dentro do APK.
+  - ~~O MP3 das falas não vai dentro do APK.~~ (substituído em 27/11, gate v1: o Dono reprovou a versão por fala muda no começo) O pacote inicial (famílias de `composeApp/voice-seed-families.txt`: SAUDA, MAPA, MEMORIA, PASSOS, ABERTURA, FASE, PARTIDA, BORDAO, REV; ~10,6 MB no APK) vai em `assets/voz-inicial` e nunca depende de rede; o resto do pacote segue na R2, sob demanda.
+  - Partida (PARTIDA, BORDAO) e revisão (REV) entram na prioridade 1 do prefetch, antes do lote base.
   - Com rede, ao entrar no mapa da Sarah, as falas de abertura e as do lote base são baixadas antes da primeira partida.
   - Sem rede, o app segue sem travar.
-- **Prova:** log. Aparece `hasPack=true` antes da primeira fala. O tamanho do AAB não cresce com as vozes.
+- **Prova:** log. Aparece `hasPack=true` antes da primeira fala. ~~O tamanho do AAB não cresce com as vozes.~~ (substituído) O tamanho que o pacote inicial soma ao APK está no PR, medido por build.
 - **Roteiro:** maestro
 - **Issue/PR:** #562, #663 (PR #664), #650
 - **Status conhecido:** entregue (PR).

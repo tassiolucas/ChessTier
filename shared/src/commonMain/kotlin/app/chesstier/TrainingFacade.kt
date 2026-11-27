@@ -455,7 +455,7 @@ class TrainingFacade(
 
     fun closeReview() {
         reviewJob?.cancel()
-        if (_review.value != null) speech.discard() // fechar ou sair da tela: a fala atual para e a sequência pendente nunca toca
+        if (_review.value != null) speech.discard(SpeechQueue.CAUSE_LEAVE) // fechar ou sair da tela: a fala atual para e a sequência pendente nunca toca
         _reviewScript.value = emptyList()
         _review.value = null
     }
@@ -1850,7 +1850,7 @@ class TrainingFacade(
     /** Sai da tela da lição: corta a fala que ainda toca. */
     fun stopLessonSpeech() {
         lessonOpeningPending = false
-        speech.discard() // sair: corta e descarta a sequência pendente sem mostrar o texto dela
+        speech.discard(SpeechQueue.CAUSE_LEAVE) // sair: corta e descarta a sequência pendente sem mostrar o texto dela
         _lessonShown.value = null
         speech.endSession("lição")
     }
@@ -2308,7 +2308,7 @@ class TrainingFacade(
         teachingAnswer?.complete(TeachingChoice.CONTINUE)
         loop?.close()
         loop = null
-        speech.stop()
+        speech.stop(SpeechQueue.CAUSE_STOP)
         engine.stop()
         analysis.stop()
         board.disconnect()
@@ -2709,7 +2709,7 @@ class TrainingFacade(
         /** A puzzle line is a few moves long; the cap only keeps a corrupt one from looping. */
         const val MAX_QA_SOLVE_STEPS = 30
         const val DEFAULT_SETUP_INTRO = "Tabuleiro conectado."
-        val MATCH_ENTRY_FAMILIES = setOf("MEMORIA", "NOME")
+        val MATCH_ENTRY_FAMILIES = setOf("MEMORIA", "NOME", "REV") // a revisão baixa já na entrada da partida, não só quando abre (AC-REV-02)
         val APP_OPEN_FAMILIES = setOf("SAUDA", "MAPA", "MEMORIA", "NOME", "PASSOS")
         val REVIEW_FAMILIES = setOf("REV")
         val MIDDLEGAME_FAMILIES = setOf("PLANO")

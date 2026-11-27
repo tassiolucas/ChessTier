@@ -567,7 +567,7 @@
     "issue": "#650; o conserto está em andamento (pendência do walk de 27/11)",
     "roteiro": "maestro",
     "status": "vermelho",
-    "ultima_evidencia": "**regrediu.** É o bloqueio da versão em 27/11."
+    "ultima_evidencia": "**regrediu.** Conserto no PR do pacote inicial: REV.* embutido no APK e na prioridade 1 do prefetch. Falta confirmar no aparelho (3 `play` sem `cortada`)."
   },
   "AC-REV-03": {
     "issue": "#355 (PR #370, #389, #429)",
@@ -837,7 +837,7 @@
     "issue": "#650 (PR #657), #612",
     "roteiro": "maestro",
     "status": "vermelho",
-    "ultima_evidencia": "parcial. Entregue no #650, mas o walk de 27/11 achou falas cortadas na revisão (AC-VOZ-05)."
+    "ultima_evidencia": "Corrigido no PR do pacote inicial (teto de espera 8 s/12 s, clipe atrasado toca, sem rede cai na hora com motivo). Falta o gate no aparelho (log sem `motor=texto` nas famílias do APK; scripts/qa/check-voz-log.sh)."
   },
   "AC-VOZ-04": {
     "issue": "#650 (PR #657), #663 (PR #664)",
@@ -855,7 +855,7 @@
     "issue": "#562, #663 (PR #664), #650",
     "roteiro": "maestro",
     "status": "pendente",
-    "ultima_evidencia": "entregue (PR)."
+    "ultima_evidencia": "Critério mudou em 27/11: o pacote inicial vai no APK (substitui \"o MP3 não vai no APK\"). Entregue no PR do pacote inicial; falta o gate no aparelho."
   },
   "AC-VOZ-07": {
     "issue": "#654 (PR #655), #651 (PR #658, #660, #662), #637 (aberto: falas fora do catálogo, aberturas e frases compostas)",
@@ -867,7 +867,7 @@
     "issue": "#651 (PR #658, #660, #662), #637 (aberta)",
     "roteiro": "unit e maestro",
     "status": "vermelho",
-    "ultima_evidencia": "parcial. Lotes 1 a 4 gerados (659 falas). Os nomes de abertura (\"Barnes\" sem fala de NOME) e o `PARTIDA.encerrada` ficaram de fora."
+    "ultima_evidencia": "parcial. Lotes 1 a 4 gerados (659 falas). Os nomes de abertura (\"Barnes\" sem fala de NOME) e o `PARTIDA.encerrada` ficaram de fora. Fala sem id (saudação, abertura de lição) agora acha o id do catálogo pelo texto, no log e na cobertura; `intro_greeting_exam_sarah` ainda não tem clipe no pacote."
   },
   "AC-VOZ-09": {
     "issue": "#652 (aberta; PR #658 parcial)",
