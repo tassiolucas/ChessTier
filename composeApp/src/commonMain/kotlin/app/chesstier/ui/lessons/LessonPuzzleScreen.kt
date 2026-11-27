@@ -163,7 +163,18 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
                 ?: Bubble(stringResource(Res.string.lesson_puzzle_prompt), Expression.NEUTRAL, true)
             else -> Bubble(stringResource(Res.string.lesson_puzzle_prompt), Expression.NEUTRAL, true)
         }
-        SarahSays(message, mood = mood, speak = aloud, replay = attempts, detail = detail)
+        // A próxima fala (acerto, ajuda, revisão) já vai para o disco enquanto a atual toca (#650).
+        val voice = LocalLessonVoice.current
+        LaunchedEffect(stop.number, solvedSeed) {
+            voice?.preload?.invoke(
+                listOfNotNull(
+                    lines.pick(stop.number, LessonMoment.RIGHT, solvedSeed),
+                    lines.pick(stop.number, LessonMoment.HELP),
+                    lines.pick(stop.number, LessonMoment.REVIEW),
+                ),
+            )
+        }
+                SarahSays(message, mood = mood, speak = aloud, replay = attempts, detail = detail)
         ChessBoardView(
             placement = shownGame.placement,
             userColor = if (white) PlayerColor.WHITE else PlayerColor.BLACK,

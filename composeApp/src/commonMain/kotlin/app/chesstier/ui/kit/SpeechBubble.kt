@@ -162,7 +162,9 @@ fun TypingSpeechBubble(
         }
     }
     var wasSynced by remember(pages) { mutableStateOf(false) }
-    LaunchedEffect(synced, state.page, pageDone) {
+    // The page was completed by a tap: the late voice (audio that arrived after the text) leaves it alone.
+    var tapped by remember(pages, state.page) { mutableStateOf(false) }
+    LaunchedEffect(synced, state.page) {
         val alignment = synced?.alignment
         if (alignment == null) {
             // The voice ended (or was cut): never leave the page half written.
@@ -171,13 +173,14 @@ fun TypingSpeechBubble(
             return@LaunchedEffect
         }
         wasSynced = true
-        if (pageDone) return@LaunchedEffect
+        if (state.isPageComplete && tapped) return@LaunchedEffect
+        // Voice that arrives after the text was typed: the words follow it again from the start.
         var startMs = -1L
         while (true) {
             withFrameMillis { now ->
                 if (startMs < 0) startMs = now
                 // A tap that completed the page wins over the clock.
-                if (!state.isPageComplete) state = state.revealTo(alignment.revealedChars(state.currentText, now - startMs))
+                if (!tapped) state = state.revealTo(alignment.revealedChars(state.currentText, now - startMs))
             }
         }
     }
@@ -205,5 +208,5 @@ fun TypingSpeechBubble(
             }
         }
     }
-    SpeechBubble(text, state.hasMore, modifier, tailSide, onTap = { if (state.isFinished) onFinishedTap() else state = state.tap() })
+    SpeechBubble(text, state.hasMore, modifier, tailSide, onTap = { if (state.isFinished) onFinishedTap() else { if (!state.isPageComplete) tapped = true; state = state.tap() } })
 }

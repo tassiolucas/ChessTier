@@ -1,13 +1,19 @@
 package app.chesstier.speech.pack
 
+import app.chesstier.speech.AudioState
 import app.chesstier.platform.logError
 import app.chesstier.platform.logInfo
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
@@ -31,8 +37,13 @@ class VoicePackRepository(
     private val scope: CoroutineScope,
 ) {
     // Um manifest por coach: a Sarah fala com o pacote dela mesmo quando o coach ativo é outro (#643).
-    @Volatile
-    private var manifests: Map<String, VoicePackManifest> = emptyMap()
+    private val manifestsFlow = MutableStateFlow<Map<String, VoicePackManifest>>(emptyMap())
+    private var manifests: Map<String, VoicePackManifest>
+        get() = manifestsFlow.value
+        set(value) { manifestsFlow.value = value }
+
+    // Coaches cujo manifest ainda está sendo carregado (cache + rede): a fala deles espera um pouco em vez de ir muda (#650).
+    private val loading = MutableStateFlow<Map<String, Int>>(emptyMap())
 
     @Volatile
     private var selected: String? = null
@@ -50,6 +61,9 @@ class VoicePackRepository(
     /** true se algum pacote está carregado (o motor de pacote pode falar mesmo sem TTS). */
     val hasPack: Boolean get() = manifests.values.any { it.lines.isNotEmpty() }
 
+    /** true enquanto algum manifest ainda está carregando (cache + rede). */
+    val loadingPack: Boolean get() = loading.value.isNotEmpty()
+
     /** true se o coach escolhido nunca usa o TTS do sistema: sem áudio, a fala fica só em texto. */
     val ttsFree: Boolean get() = isTtsFree(selected)
 
@@ -61,7 +75,7 @@ class VoicePackRepository(
         job?.cancel()
         selected = coachId
         if (!config.enabled) return
-        job = scope.launch { prepare(coachId) }
+        job = launchPrepare(coachId)
         config.ttsFreeCoaches.filter { it != coachId }.forEach(::prefetch)
     }
 
@@ -69,7 +83,7 @@ class VoicePackRepository(
     fun prefetch(coachId: String) {
         if (!config.enabled || coachId == selected) return
         if (extraJobs[coachId]?.isActive == true) return
-        extraJobs[coachId] = scope.launch { prepare(coachId) }
+        extraJobs[coachId] = launchPrepare(coachId)
     }
 
     /** Refaz o prefetch do pacote base do coach escolhido (ao entrar no andar ou na partida): só baixa o que falta. */
@@ -78,12 +92,29 @@ class VoicePackRepository(
         if (!config.enabled) return
         config.ttsFreeCoaches.forEach(::prefetch)
         if (job?.isActive == true) return
-        job = scope.launch { prepare(coach) }
+        job = launchPrepare(coach)
     }
 
     /** Baixa/valida o manifest e os MP3 base de [coachId]. Idempotente: o que já está em disco não é baixado de novo. */
     suspend fun prepare(coachId: String) {
         if (!config.enabled) return
+        loadManifest(coachId)?.let { downloadBase(it) }
+    }
+
+    /** Prepara [coachId] em segundo plano, já marcado como carregando (antes de a corrotina começar) até acabar ou ser cancelado. */
+    private fun launchPrepare(coachId: String): Job {
+        loading.update { it + (coachId to (it[coachId] ?: 0) + 1) }
+        return scope.launch(start = CoroutineStart.ATOMIC) {
+            try {
+                prepare(coachId)
+            } finally {
+                loading.update { m -> (m[coachId] ?: 1).let { n -> if (n <= 1) m - coachId else m + (coachId to n - 1) } }
+            }
+        }
+    }
+
+    /** Lê o manifest do cache, tenta atualizá-lo pela rede e o devolve (null = coach sem pacote). */
+    private suspend fun loadManifest(coachId: String): VoicePackManifest? {
         val version = config.voiceVersion
         val cached = store.read(manifestName(coachId))?.decodeToString()
             ?.let { VoicePackManifest.parse(it, coachId, version) }
@@ -97,12 +128,11 @@ class VoicePackRepository(
             // A rede respondeu com algo inválido: não confiar no cache antigo também.
             logError("manifest de $coachId/$version inválido (JSON, schema, coach ou versão); coach fica sem pacote", tag = VOICE_TAG)
             setManifest(coachId, null)
-            return
+            return null
         } else {
             logInfo("manifest de $coachId/$version indisponível na rede; ${if (cached != null) "usando o cache" else "sem cache, coach sem pacote"}", VOICE_TAG)
         }
-        val active = manifests[coachId] ?: return
-        downloadBase(active)
+        return manifests[coachId]
     }
 
     private fun setManifest(coachId: String, value: VoicePackManifest?) {
@@ -115,9 +145,57 @@ class VoicePackRepository(
         return manifests[who]
     }
 
+    /** As falas do começo (boas-vindas, abertura, lição) baixam primeiro: a primeira fala da partida tem voz (#650). */
+    private fun startPriority(id: String): Int = if (id.substringBefore('.') in START_INTENTS) 0 else 1
+
+    /** Espera (quem chama limita o tempo) o manifest de [owner] carregar; volta já se ele está carregado ou não vai carregar. */
+    suspend fun awaitPack(owner: String?) {
+        val who = owner ?: selected ?: return
+        manifestsFlow.combine(loading) { loaded, busy -> who in loaded || who !in busy.keys }.first { it }
+    }
+
+    /** O estado do áudio da fala: em disco; a caminho (no manifest sem arquivo, ou manifest ainda carregando); ou sem áudio. */
+    fun audioState(ids: List<String>, text: String, owner: String? = null): AudioState = when {
+        lookupClips(ids, text, owner) != null -> AudioState.READY
+        packFor(owner) == null -> if ((owner ?: selected) in loading.value.keys) AudioState.PENDING else AudioState.NONE
+        hasPendingClips(ids, text, owner) -> AudioState.PENDING
+        else -> AudioState.NONE
+    }
+
+    /** Baixa em segundo plano as falas ([ids] e texto) de [owner], as que faltam em disco: a próxima fala enquanto a atual toca. */
+    fun preload(lines: List<Pair<List<String>, String>>, owner: String? = null) {
+        if (!config.enabled) return
+        scope.launch {
+            awaitPack(owner)
+            for ((ids, text) in lines) runCatching { ensureClips(ids, text, owner) }
+        }
+    }
+
+    /** Baixa primeiro as falas do começo de [owner] (e de sob-demanda, só as de abertura): chamado ao entrar na partida ou na lição. */
+    fun warmUp(owner: String? = null) {
+        if (!config.enabled) return
+        scope.launch {
+            awaitPack(owner)
+            val pack = packFor(owner) ?: return@launch
+            val start = pack.entries.filter { it.value.id.substringBefore('.') in START_INTENTS }
+            start.forEach { (hash, entry) -> launch { download(pack, hash, entry) } }
+        }
+    }
+
+    /** Baixa as falas de [owner] cujo id começa por uma das [families] (as sob demanda de um contexto), as que faltam em disco. */
+    fun preloadFamilies(owner: String?, families: Set<String>) {
+        if (!config.enabled) return
+        scope.launch {
+            awaitPack(owner)
+            val pack = packFor(owner) ?: return@launch
+            pack.entries.filter { it.value.id.substringBefore('.') in families }
+                .forEach { (hash, entry) -> launch { download(pack, hash, entry) } }
+        }
+    }
+
     /** Pré-baixa só o pacote `base`, em paralelo; as falas sob demanda esperam o primeiro pedido ([ensure]). */
     private suspend fun downloadBase(pack: VoicePackManifest) {
-        val base = pack.entries.filter { it.value.isBase }
+        val base = pack.entries.filter { it.value.isBase }.entries.sortedBy { startPriority(it.value.id) }.map { it.key to it.value }
         logInfo("prefetch de ${pack.coachId}/${pack.voiceVersion}: início, ${base.size} falas base de ${pack.entries.size}", VOICE_TAG)
         val results = coroutineScope {
             base.map { (hash, entry) -> async { download(pack, hash, entry) } }.awaitAll()
@@ -234,4 +312,9 @@ class VoicePackRepository(
     private fun alignName(pack: VoicePackManifest, file: String) = "${pack.coachId}/${pack.voiceVersion}/$file"
     private fun manifestName(coachId: String) = "$coachId/${config.voiceVersion}/manifest.json"
     private fun lineName(coachId: String, version: Int, hash: String) = "$coachId/$version/$hash.mp3"
+
+    private companion object {
+        /** Intenções do catálogo da Sarah que abrem uma partida ou lição: boas-vindas, mapa, abertura, fase, lição, memória do aluno, nome e passos (prefixo do id). */
+        val START_INTENTS = setOf("SAUDA", "MAPA", "ABERTURA", "FASE", "LICAO", "MEMORIA", "NOME", "PASSOS")
+    }
 }
