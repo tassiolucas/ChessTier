@@ -306,9 +306,19 @@ class TrainingFacade(
 
     /**
      * Quem fala na partida é o tutor exibido (#654): se ele nunca usa o TTS (a Sarah), a voz, o pacote e a persona são os dele,
-     * qualquer que seja o coach do perfil. Os demais tutores seguem o coach escolhido.
+     * qualquer que seja o coach do perfil. Os demais tutores seguem o coach escolhido, exceto se ele for outro personagem sem TTS (#686).
      */
-    private fun speakerId(): String = displayedTutorId().takeIf { voicePack?.isTtsFree(it) == true } ?: _profile.value.coachId
+    private fun speakerId(): String {
+        val shown = displayedTutorId()
+        val coach = _profile.value.coachId
+        return when {
+            voicePack?.isTtsFree(shown) == true -> shown
+            // Coach do perfil que é um personagem com pacote próprio (a Sarah, perfil migrado #643) só fala quando está em cena (#686):
+            // com a Carol ou a Lygia no cabeçalho a voz é a delas (sem pacote: TTS ou texto), nunca o clipe da Sarah.
+            voicePack?.isTtsFree(coach) == true -> shown
+            else -> coach // perfil antigo (phael, lia): a voz dele nos tutores sem pacote
+        }
+    }
 
     /** Fala a decisão e devolve o texto dito (null = silêncio ou redator sem texto). `internal` para o teste do chip (#579) dirigir a fala sem montar uma partida tática. */
     internal suspend fun speak(spec: UtteranceSpec?, follow: Boolean = true): String? {
