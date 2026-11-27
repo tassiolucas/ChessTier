@@ -126,7 +126,7 @@ class LessonChipFacadeTest {
     }
 }
 
-/** #653: HOME + force-stop — o ON_STOP salva a sessão com o relógio parado. */
+/** #653: HOME + force-stop — o ON_PAUSE salva a sessão com o relógio parado. */
 class BackgroundSaveTest {
     private fun facade(sessions: SessionRepository) = TrainingFacade(
         random = Random(1), board = MockChessnutBoard(), engine = LessonChipEngine(),
@@ -136,7 +136,7 @@ class BackgroundSaveTest {
 
     private suspend fun realTime(ms: Long = 80) = withContext(Dispatchers.Default) { delay(ms) }
 
-    @Test fun stoppingSavesTheElapsedTimeAndPausesTheClock() = runTest {
+    @Test fun pausingSavesTheElapsedTimeAndPausesTheClock() = runTest {
         val sessions = SessionRepository(InMemoryKeyValueStore())
         val f = facade(sessions)
         f.startGame(PlayerColor.WHITE)
@@ -144,7 +144,7 @@ class BackgroundSaveTest {
         f.pauseForBackground()
         val saved = sessions.load()!!
         val frozen = f.remainingMs(PlayerColor.WHITE)!!
-        assertEquals(frozen, saved.clockWhiteMs, "a sessão guarda o tempo corrido até o ON_STOP")
+        assertEquals(frozen, saved.clockWhiteMs, "a sessão guarda o tempo corrido até o ON_PAUSE")
         realTime()
         assertEquals(frozen, f.remainingMs(PlayerColor.WHITE), "o relógio fica parado em segundo plano")
         f.resumeFromBackground()
@@ -161,7 +161,7 @@ class BackgroundSaveTest {
         override fun putStringDurable(key: String, value: String) { map[key] = value; durable[key] = value }
     }
 
-    @Test fun risingClockElapsedTimeIsWrittenSynchronouslyOnStop() = runTest {
+    @Test fun risingClockElapsedTimeIsWrittenSynchronouslyOnPause() = runTest {
         val store = DurabilityStore()
         val f = facade(SessionRepository(store))
         f.beginFreeMatch(app.chesstier.game.FreeMatchSetup(
@@ -175,7 +175,7 @@ class BackgroundSaveTest {
         realTime(120)
         f.pauseForBackground()
         val raw = store.durable[SessionRepository.KEY]
-        assertNotNull(raw, "o ON_STOP grava com commit, não apply")
+        assertNotNull(raw, "o ON_PAUSE grava com commit, não apply")
         val saved = SessionRepository(InMemoryKeyValueStore().also { it.putString(SessionRepository.KEY, raw) }).load()!!
         assertEquals("RISING", saved.clockMode)
         assertEquals(f.remainingMs(PlayerColor.WHITE), saved.clockWhiteMs, "inclui o tempo corrido do relógio crescente")

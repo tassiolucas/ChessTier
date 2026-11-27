@@ -86,24 +86,26 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         shakeListener.start()
+        // #653: volta ao primeiro plano (também de diálogo/multi-janela): o relógio anda de novo.
+        lifecycleScope.launch { facade?.resumeFromBackground() }
     }
 
     // Em segundo plano o coach não fala (#612): o áudio é cortado e o texto continua no balão.
     override fun onStart() {
         super.onStart()
         facade?.onAppForeground()
-        lifecycleScope.launch { facade?.resumeFromBackground() }
     }
 
     override fun onStop() {
         facade?.onAppBackground()
-        // #653: HOME + force-stop não passam por onDestroy; salva a sessão e para o relógio aqui.
-        lifecycleScope.launch { facade?.pauseForBackground() }
         super.onStop()
     }
 
     override fun onPause() {
         shakeListener.stop()
+        // #653: o onStop chega ~1 s depois do HOME e o force-stop o antecede; salva (commit síncrono) e para o relógio já
+        // no onPause. Diálogo ou multi-janela também passam por aqui: pausar o relógio nesses casos é aceitável.
+        lifecycleScope.launch { facade?.pauseForBackground() }
         super.onPause()
     }
 

@@ -1356,7 +1356,7 @@ class TrainingFacade(
     private var pausedForBackground = false
 
     /**
-     * #653: o app saiu de cena (HOME, ON_STOP). O processo pode morrer sem aviso, então o relógio para e a sessão
+     * #653: o app perdeu o foco (HOME, ON_PAUSE). O processo pode morrer sem aviso, então o relógio para e a sessão
      * é salva agora, com o tempo corrido desde o último salvamento. Só conta como pausa daqui se o relógio corria.
      */
     suspend fun pauseForBackground() {
