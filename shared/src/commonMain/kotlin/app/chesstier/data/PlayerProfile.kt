@@ -5,6 +5,10 @@ import kotlinx.serialization.Serializable
 /** Nome que o perfil usava antes de existir "sem nome": perfis salvos ainda o trazem e valem como sem nome. */
 const val LEGACY_DEFAULT_NAME = "Jogador"
 
+/** Nome para tratar o jogador, ou "" quando não há: vazio, só espaços ou o [LEGACY_DEFAULT_NAME] antigo valem como sem nome. */
+fun effectiveName(name: String): String =
+    name.trim().takeUnless { it.isEmpty() || it.equals(LEGACY_DEFAULT_NAME, ignoreCase = true) }.orEmpty()
+
 /** Coach de quem cria o perfil agora. */
 const val NEW_PROFILE_COACH_ID = "sarah"
 
