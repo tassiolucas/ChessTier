@@ -217,16 +217,34 @@ class FacadeReviewTest {
     }
 
     @Test
-    fun reopeningFromHistoryStartsACleanFeedWithTheWriterLine() = runTest {
+    fun reopeningFromHistorySpeaksSceneWhyAndLessonFromTheCatalogOnACleanFeed() = runTest {
         withContext(Dispatchers.Default) {
-            val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine())
-            val before = facade.coachFeed.value
-            assertTrue(before.isNotEmpty())
+            val catalog = app.chesstier.coach.writer.EventCatalog.parse(
+                """{"eventos":[{"id":"REV.cena.custou.1","texto":"Esse lance custou caro."},{"id":"REV.porque.geral.1","texto":"O melhor era mais firme."},{"id":"REV.licao.4","texto":"Para levar daqui: olhe a minha resposta."}]}""",
+            )
+            val facade = TrainingFacade(
+                random = Random(1), board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine(),
+                writer = app.chesstier.coach.writer.CatalogWriter(catalog, Random(1)),
+            )
             val moment = KeyMoment(9, "Qg4", "d1g4", true, AFTER_E3_E5, bestUci = "g1f3", bestSan = "Nf3", quality = "BLUNDER", playerWinBefore = 80.0, playerWinAfter = 30.0)
             val record = app.chesstier.data.GameRecord(id = "g", result = "0-1", keyMoments = listOf(moment))
             assertTrue(facade.openReview(record))
-            val feed = withTimeout(10_000) { facade.coachFeed.first { it.size == 1 && it.single() !in before } }
-            assertTrue("dama para g4" in feed.single() && "5." !in feed.single(), feed.single())
+            val script = withTimeout(10_000) { facade.reviewScript.first { it.size == 3 } }
+            assertEquals(listOf("Esse lance custou caro.", "O melhor era mais firme.", "Para levar daqui: olhe a minha resposta."), script)
+            assertEquals(script.reversed(), facade.coachFeed.value, "o feed começa limpo e só tem as três falas da revisão")
+            facade.closeReview()
+            assertEquals(emptyList(), facade.reviewScript.value)
+        }
+    }
+
+    @Test
+    fun tutorWithoutCatalogReviewsInSilenceAndKeepsTheDetail() = runTest {
+        withContext(Dispatchers.Default) {
+            val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine())
+            val moment = KeyMoment(9, "Qg4", "d1g4", true, AFTER_E3_E5, bestUci = "g1f3", bestSan = "Nf3", quality = "BLUNDER", playerWinBefore = 80.0, playerWinAfter = 30.0, bestPv = listOf("g1f3", "b8c6"))
+            assertTrue(facade.openReview(app.chesstier.data.GameRecord(id = "g", result = "0-1", keyMoments = listOf(moment))))
+            assertEquals(emptyList(), facade.reviewScript.value)
+            assertEquals(listOf("Nf3", "Nc6"), facade.review.value!!.detail.engineLine)
         }
     }
 
