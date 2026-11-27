@@ -10,8 +10,11 @@
 # Saída: <out>/<roteiro>/{prints/<nome>.png, logcat.txt, maestro.log, resultado.txt} e <out>/resumo.md. Código 0 se todos passaram.
 # Prints: cada `takeScreenshot: <nome>` do roteiro vira prints/<nome>.png (o Maestro os grava em ~/.maestro/tests/<ts>/<roteiro>/ ou em
 # --test-output-dir; o runner procura nos dois). O resumo mostra "achados/esperados"; print faltando FALHA o roteiro.
-# Diálogo "System UI isn't responding": o runner toca em "Wait"/"Aguardar" antes de cada roteiro e a cada 3 s durante ele.
-# O roteiro paisagem-fonte13 roda com rotação ligada e font_scale 1.3; o runner restaura os dois ao fim.
+# Diálogo "System UI isn't responding": o runner liga global hide_error_dialogs durante a suíte (nenhum diálogo de ANR/crash cobre a tela) e
+# NÃO usa uiautomator (o dump colidia com o UiAutomation do Maestro e gerava um FATAL falso do processo uiautomator). A vigilância é por logcat:
+# só "FATAL EXCEPTION" com "Process: chesstier.app," e "ANR in chesstier.app" reprovam; ANR do System UI é só contado.
+# O roteiro paisagem-fonte13 roda com rotação TRAVADA em paisagem (accelerometer_rotation 0 + user_rotation 1, conferida no dumpsys) e
+# font_scale 1.3; o runner exige prints mais largos que altos e restaura tudo ao fim.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
@@ -44,7 +47,10 @@ adb shell pm dump $PKG 2>/dev/null | grep -q "chesstier-debug" || { echo "este A
 
 ORIG_ROT=$(adb shell settings get system accelerometer_rotation | tr -d '\r')
 ORIG_FONT=$(adb shell settings get system font_scale | tr -d '\r')
+ORIG_HIDE=$(adb shell settings get global hide_error_dialogs | tr -d '\r')
 restore() {
+  if [ "$ORIG_HIDE" = null ] || [ -z "$ORIG_HIDE" ]; then adb shell settings delete global hide_error_dialogs >/dev/null 2>&1 || true
+  else adb shell settings put global hide_error_dialogs "$ORIG_HIDE" >/dev/null 2>&1 || true; fi
   [ "$ORIG_ROT" != null ] && adb shell settings put system accelerometer_rotation "$ORIG_ROT" >/dev/null 2>&1 || true
   adb shell settings put system user_rotation 0 >/dev/null 2>&1 || true
   if [ "$ORIG_FONT" = null ]; then adb shell settings delete system font_scale >/dev/null 2>&1 || true
@@ -57,26 +63,18 @@ set_display() { # set_display <paisagem|retrato> <font_scale>
   adb shell settings put system accelerometer_rotation 0
   if [ "$1" = paisagem ]; then adb shell settings put system user_rotation 1; else adb shell settings put system user_rotation 0; fi
   adb shell settings put system font_scale "$2"
-}
-
-UI() { python3 -I "$ROOT/scripts/emulator/uidump.py" "$@"; }
-# ANR do System UI (ou de qualquer app) cobre a tela e derruba o roteiro: toca em "Wait"/"Aguardar" quando o diálogo aparece.
-# Devolve 0 se tocou, 1 se não havia diálogo.
-dismiss_anr() {
-  local ui=$OUT/.anr-ui.xml xy w
-  rm -f "$ui"; adb shell rm -f /sdcard/anr-ui.xml >/dev/null 2>&1
-  timeout 20 adb shell uiautomator dump /sdcard/anr-ui.xml >/dev/null 2>&1
-  adb pull -q /sdcard/anr-ui.xml "$ui" 2>/dev/null || return 1
-  UI text "$ui" "isn't responding" >/dev/null 2>&1 || UI text "$ui" "isn’t responding" >/dev/null 2>&1 \
-    || UI text "$ui" "não está respondendo" >/dev/null 2>&1 || return 1
-  for w in "Wait" "Aguardar"; do
-    if xy=$(UI exact "$ui" "$w" 2>/dev/null); then adb shell input tap $xy; ANRS=$((ANRS + 1)); return 0; fi
+  [ "$1" = paisagem ] || return 0
+  # Confere que a rotação pegou (SurfaceOrientation 1 ou 3 no dumpsys input); sem isso os prints sairiam em retrato.
+  local i
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    adb shell dumpsys input 2>/dev/null | grep -Eq 'SurfaceOrientation: [13]' && return 0
+    sleep 1
   done
   return 1
 }
-ANRS=0
-# Vigia que roda ao lado do Maestro; o arquivo de contagem leva o total para fora do subshell.
-watch_anr() { while :; do dismiss_anr && echo x >> "$OUT/.anr-count"; sleep "${ANR_POLL:-3}"; done; }
+
+# Largura > altura de um PNG (cabeçalho IHDR, sem depender de ferramenta externa).
+is_landscape_png() { python3 -I -c 'import struct,sys;d=open(sys.argv[1],"rb").read(24);w,h=struct.unpack(">II",d[16:24]);sys.exit(0 if w>h else 1)' "$1" 2>/dev/null; }
 # Nomes dos prints que o roteiro promete (takeScreenshot: <nome>), um por linha.
 expected_shots() { sed -n 's/^[[:space:]]*-[[:space:]]*takeScreenshot:[[:space:]]*\([^[:space:]#]*\).*/\1/p' "$1"; }
 # collect_shots <roteiro.yaml> <pasta-prints> <marca> <test-output-dir>: copia cada print esperado, com o nome do takeScreenshot.
@@ -103,31 +101,34 @@ done
 [ ${#FLOWS[@]} -gt 0 ] || { echo "nenhum roteiro em .maestro/ para: ${ONLY:-todos}" >&2; exit 2; }
 
 FAIL=0
-printf '# Resumo Maestro\n\nAPK: %s\n\n| Roteiro | Resultado | Prints (achados/esperados) | Linhas ChessTier/Voice | Segundos | ANRs tratados |\n|---|---|---|---|---|---|\n' "${APK:-(já instalado)}" > "$OUT/resumo.md"
+printf '# Resumo Maestro\n\nAPK: %s\n\n| Roteiro | Resultado | Prints (achados/esperados) | Linhas ChessTier/Voice | Segundos | ANRs do System UI |\n|---|---|---|---|---|---|\n' "${APK:-(já instalado)}" > "$OUT/resumo.md"
 # --test-output-dir existe nas versões novas do Maestro; sem ele o runner cai no ~/.maestro/tests.
+adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1 || true
 OUTDIR_FLAG=; "$MAESTRO" test --help 2>&1 | grep -q -- '--test-output-dir' && OUTDIR_FLAG=1
 for n in "${FLOWS[@]}"; do
   dir="$OUT/$n"; mkdir -p "$dir/prints" "$dir/maestro-out"
-  case $n in paisagem-*) set_display paisagem 1.3;; *) set_display retrato 1.0;; esac
-  dismiss_anr; : > "$OUT/.anr-count"
+  rotfail=0
+  case $n in paisagem-*) set_display paisagem 1.3 || rotfail=1;; *) set_display retrato 1.0;; esac
   adb logcat -c
   mark="$dir/.inicio"; touch "$mark"; sleep 1
   t0=$(date +%s)
-  watch_anr & watcher=$!
   if [ -n "$OUTDIR_FLAG" ]; then ( cd "$dir/prints" && "$MAESTRO" test --test-output-dir "$dir/maestro-out" "$ROOT/.maestro/$n.yaml" ) > "$dir/maestro.log" 2>&1
   else ( cd "$dir/prints" && "$MAESTRO" test "$ROOT/.maestro/$n.yaml" ) > "$dir/maestro.log" 2>&1; fi
   rc=$?
-  kill "$watcher" 2>/dev/null; wait "$watcher" 2>/dev/null
   secs=$(( $(date +%s) - t0 ))
-  adb logcat -d -v time -s 'ChessTier:*' 'ChessTier/Voice:*' 'AndroidRuntime:E' > "$dir/logcat.txt" 2>&1
+  adb logcat -d -v time -s 'ChessTier:*' 'ChessTier/Voice:*' 'AndroidRuntime:E' 'ActivityManager:E' > "$dir/logcat.txt" 2>&1
   want=$(expected_shots "$ROOT/.maestro/$n.yaml" | grep -c .)
   shots=$(collect_shots "$ROOT/.maestro/$n.yaml" "$dir/prints" "$mark" "$dir/maestro-out")
-  anrs=$(grep -c x "$OUT/.anr-count" 2>/dev/null)
+  anrs=$(grep -c 'ANR in com.android.systemui' "$dir/logcat.txt")
+  appanr=$(grep -c 'ANR in chesstier.app' "$dir/logcat.txt")
   voice=$(grep -c 'ChessTier/Voice' "$dir/logcat.txt")
-  crash=$(grep -c 'FATAL EXCEPTION' "$dir/logcat.txt")
+  crash=$(grep -c 'Process: chesstier\.app,' "$dir/logcat.txt")
   res=PASSOU
   [ $rc -eq 0 ] || res=FALHOU
-  [ "$crash" -eq 0 ] || { res=FALHOU; echo "crash no logcat (FATAL EXCEPTION)" >> "$dir/maestro.log"; }
+  [ "$crash" -eq 0 ] || { res=FALHOU; echo "crash de chesstier.app no logcat (FATAL EXCEPTION)" >> "$dir/maestro.log"; }
+  [ "$appanr" -eq 0 ] || { res=FALHOU; echo "ANR de chesstier.app no logcat" >> "$dir/maestro.log"; }
+  [ "$rotfail" -eq 0 ] || { res=FALHOU; echo "rotação em paisagem não aplicou (dumpsys input sem SurfaceOrientation 1/3)" >> "$dir/maestro.log"; }
+  case $n in paisagem-*) for png in "$dir"/prints/*.png; do [ -f "$png" ] && ! is_landscape_png "$png" && { res=FALHOU; echo "print em retrato: $png (paisagem exige largura > altura)" >> "$dir/maestro.log"; }; done;; esac
   [ "$shots" -eq "$want" ] && [ "$want" -gt 0 ] || { res=FALHOU; echo "prints: $shots de $want esperados" >> "$dir/maestro.log"; }
   [ "$res" = PASSOU ] || FAIL=1
   printf '%s\nroteiro=%s\nprints=%s\nesperados=%s\nvoice=%s\nsegundos=%s\nanrs=%s\n' "$res" "$n" "$shots" "$want" "$voice" "$secs" "$anrs" > "$dir/resultado.txt"

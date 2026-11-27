@@ -85,4 +85,26 @@ class MaestroScriptsTest {
         assertTrue(Regex("""visible:\s*"Próxima posição"""").containsMatchIn(text) && "tapOn: \"Próxima posição\"" in text)
         assertTrue(Regex("""Posição 2 de""").containsMatchIn(text), "tem de provar que a segunda posição abriu")
     }
+
+    // Reteste #678: asserts têm de existir na tela real. Cabeçalho da partida da lição = match_plate "ANDAR 1 · SARAH".
+    @Test
+    fun `lesson match script asserts the real header and not a LIÇÃO 11 title`() {
+        val text = File("../.maestro/licao-11-partida.yaml").readLines().filter { !it.trimStart().startsWith("#") }.joinToString("\n")
+        assertTrue("ANDAR 1 · SARAH" in text)
+        assertTrue("LIÇÃO 11" !in text, "a tela não mostra 'LIÇÃO 11' no cabeçalho")
+    }
+
+    // O cartão "Primeiros passos" é o último da lista: sem rolar, não está na hierarquia.
+    @Test
+    fun `scripts only look for the first steps card on the lesson list after scrolling to it`() {
+        listOf("primeiros-passos", "paisagem-fonte13").forEach { n ->
+            val lines = File("../.maestro/$n.yaml").readLines().filter { !it.trimStart().startsWith("#") }
+            val listStart = lines.indexOfFirst { "Rua dos Gatos" in it }
+            val after = lines.drop(listStart + 1)
+            val scroll = after.indexOfFirst { "scrollUntilVisible" in it }
+            val firstSteps = after.indexOfFirst { it.contains("\"Primeiros passos\"") && "text:" in it }
+            assertTrue(scroll in 0 until firstSteps, "$n: 'Primeiros passos' na lista exige scrollUntilVisible antes")
+            assertTrue(after.none { it.trim() == "- assertVisible: \"Primeiros passos\"" }, "$n: assertVisible direto na lista (fora da tela)")
+        }
+    }
 }

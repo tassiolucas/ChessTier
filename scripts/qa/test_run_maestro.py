@@ -1,4 +1,4 @@
-"""run-maestro.sh com adb e maestro de mentira: prints com nome estável, contagem no resumo e tratamento do ANR (#678)."""
+"""run-maestro.sh com adb e maestro de mentira: prints com nome estável, contagem no resumo vigia por logcat, crash só do app e paisagem travada (#678)."""
 import os
 import shutil
 import stat
@@ -15,6 +15,8 @@ case "$1 $2" in
   "get-state "*) echo device;;
   "shell pm") echo "Scheme: chesstier-debug";;
   "shell settings") [ "$3" = get ] && echo 1;;
+  "shell dumpsys") echo "  SurfaceOrientation: ${FAKE_ROT:-1}";;
+  "logcat -d") [ -n "${FAKE_LOGCAT:-}" ] && cat "$FAKE_LOGCAT";;
   "pull -q") cp "${FAKE_UI}" "$4";;
 esac
 exit 0
@@ -26,34 +28,26 @@ yaml=${@: -1}; n=$(basename "$yaml" .yaml)
 [ -n "${FAKE_SLOW:-}" ] && sleep "$FAKE_SLOW"
 d="$HOME/.maestro/tests/2026-11-27_120000/$n/takeScreenshot"; mkdir -p "$d"
 for s in $(sed -n 's/^[[:space:]]*-[[:space:]]*takeScreenshot:[[:space:]]*\([^[:space:]#]*\).*/\1/p' "$yaml"); do
-  [ "$s" = "${FAKE_SKIP:-}" ] || printf 'PNG' > "$d/screenshot-$s-1732.png"
+  [ "$s" = "${FAKE_SKIP:-}" ] || python3 -I -c 'import struct,sys;open(sys.argv[1],"wb").write(b"\x89PNG\r\n\x1a\n"+struct.pack(">I",13)+b"IHDR"+struct.pack(">II",int(sys.argv[2]),int(sys.argv[3])))' "$d/screenshot-$s-1732.png" "${FAKE_W:-1080}" "${FAKE_H:-2400}"
 done
 exit ${FAKE_RC:-0}
 """
-UI_ANR = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0">
-<node text="System UI isn't responding" content-desc="" bounds="[100,900][980,1000]" />
-<node text="Close app" content-desc="" bounds="[100,1100][980,1200]" />
-<node text="Wait" content-desc="" bounds="[100,1300][980,1400]" /></hierarchy>"""
-UI_PLAIN = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0">
-<node text="Wait for it" content-desc="" bounds="[0,0][10,10]" /></hierarchy>"""
-
 YAML = "appId: chesstier.app\n---\n- clearState\n- takeScreenshot: demo-01-abertura\n- takeScreenshot: demo-02-fim\n"
 
 
 class RunMaestroTest(unittest.TestCase):
-    def run_runner(self, ui=UI_PLAIN, **env_extra):
+    def run_runner(self, flow="demo", **env_extra):
         d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d)
         repo = os.path.join(d, "repo"); os.makedirs(os.path.join(repo, "scripts", "qa")); os.makedirs(os.path.join(repo, "scripts", "emulator")); os.makedirs(os.path.join(repo, ".maestro"))
         shutil.copy(os.path.join(HERE, "run-maestro.sh"), os.path.join(repo, "scripts", "qa"))
-        shutil.copy(os.path.join(ROOT, "scripts", "emulator", "uidump.py"), os.path.join(repo, "scripts", "emulator"))
-        open(os.path.join(repo, ".maestro", "demo.yaml"), "w").write(YAML)
+        open(os.path.join(repo, ".maestro", flow + ".yaml"), "w").write(YAML)
         bindir = os.path.join(d, "bin"); os.makedirs(bindir)
         for name, body in (("adb", FAKE_ADB), ("maestro", FAKE_MAESTRO)):
             p = os.path.join(bindir, name); open(p, "w").write(body); os.chmod(p, os.stat(p).st_mode | stat.S_IEXEC)
-        uip = os.path.join(d, "ui.xml"); open(uip, "w", encoding="utf-8").write(ui)
         home = os.path.join(d, "home"); os.makedirs(home)
         env = dict(os.environ, PATH=bindir + os.pathsep + os.environ["PATH"], HOME=home, FAKE_LOG=os.path.join(d, "adb.log"),
-                   FAKE_UI=uip, ANR_POLL="0.2")
+                   FAKE_LOGCAT=os.path.join(d, "logcat.txt"))
+        if "FAKE_LOGCAT_TEXT" in env_extra: open(env["FAKE_LOGCAT"], "w").write(env_extra.pop("FAKE_LOGCAT_TEXT"))
         env.update(env_extra)
         out = os.path.join(d, "out")
         p = subprocess.run(["bash", os.path.join(repo, "scripts", "qa", "run-maestro.sh"), "--no-install", "-o", out], env=env, capture_output=True, text=True)
@@ -82,19 +76,61 @@ class RunMaestroTest(unittest.TestCase):
         self.assertEqual(p.returncode, 1)
         self.assertIn("| demo | FALHOU | 2/2 |", open(os.path.join(out, "resumo.md")).read())
 
-    def test_system_ui_anr_gets_a_tap_on_wait_before_and_during_the_script(self):
-        p, out, log = self.run_runner(ui=UI_ANR, FAKE_SLOW="1")
+    # AC (reteste #678): o vigia de ANR rodava `uiautomator dump` a cada 3 s e colidia com o Maestro.
+    def test_runner_never_calls_uiautomator(self):
+        p, _, log = self.run_runner()
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        taps = [l for l in log.splitlines() if l.startswith("shell input tap")]
-        self.assertTrue(taps, log)
-        self.assertTrue(all(l == "shell input tap 540 1350" for l in taps), taps)  # centro do botão Wait, não o de "Close app"
-        self.assertGreaterEqual(len(taps), 2)  # antes do roteiro e pelo menos uma vez durante
-        with open(os.path.join(out, "demo", "resultado.txt")) as f:
-            self.assertRegex(f.read(), r"anrs=[1-9]")
+        self.assertNotIn("uiautomator", log)
+        self.assertNotIn("uiautomator", open(os.path.join(HERE, "run-maestro.sh")).read().replace("uiautomator dump colidia", "").split("set -u")[1])
 
-    def test_no_dialog_no_tap(self):
-        _, _, log = self.run_runner(ui=UI_PLAIN)
-        self.assertNotIn("shell input tap", log)
+    def test_error_dialogs_are_hidden_during_the_suite_and_restored(self):
+        _, _, log = self.run_runner()
+        lines = [l for l in log.splitlines() if "hide_error_dialogs" in l]
+        self.assertIn("shell settings put global hide_error_dialogs 1", lines)
+        self.assertTrue(lines[-1].startswith("shell settings put global hide_error_dialogs"), lines)  # restaurado ao fim
+
+    def test_a_fatal_of_another_process_is_not_an_app_crash(self):
+        fatal_uia = "E/AndroidRuntime( 99): FATAL EXCEPTION: main\nE/AndroidRuntime( 99): Process: uiautomator, PID: 99\nE/AndroidRuntime( 99): java.lang.IllegalStateException: UiAutomationService already registered!\n"
+        p, out, _ = self.run_runner(FAKE_LOGCAT_TEXT=fatal_uia)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("| demo | PASSOU |", open(os.path.join(out, "resumo.md")).read())
+
+    def test_a_fatal_of_the_app_fails(self):
+        fatal = "E/AndroidRuntime(123): FATAL EXCEPTION: main\nE/AndroidRuntime(123): Process: chesstier.app, PID: 123\n"
+        p, out, _ = self.run_runner(FAKE_LOGCAT_TEXT=fatal)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("crash de chesstier.app", open(os.path.join(out, "demo", "maestro.log")).read())
+
+    def test_system_ui_anr_is_counted_but_does_not_fail(self):
+        p, out, _ = self.run_runner(FAKE_LOGCAT_TEXT="E/ActivityManager( 1): ANR in com.android.systemui\n")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("anrs=1", open(os.path.join(out, "demo", "resultado.txt")).read())
+
+    def test_app_anr_fails(self):
+        p, _, _ = self.run_runner(FAKE_LOGCAT_TEXT="E/ActivityManager( 1): ANR in chesstier.app (chesstier.app/.MainActivity)\n")
+        self.assertEqual(p.returncode, 1)
+
+    # AC (reteste #678): paisagem-fonte13 saía 1080x2400 (retrato).
+    def test_landscape_flow_locks_rotation_and_requires_wide_prints(self):
+        p, _, log = self.run_runner(flow="paisagem-demo", FAKE_W="2400", FAKE_H="1080")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("shell settings put system accelerometer_rotation 0", log)
+        self.assertIn("shell settings put system user_rotation 1", log)
+
+    def test_landscape_flow_fails_on_portrait_prints(self):
+        p, out, _ = self.run_runner(flow="paisagem-demo", FAKE_W="1080", FAKE_H="2400")
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("print em retrato", open(os.path.join(out, "paisagem-demo", "maestro.log")).read())
+
+    def test_landscape_flow_fails_when_rotation_does_not_apply(self):
+        p, out, _ = self.run_runner(flow="paisagem-demo", FAKE_ROT="0", FAKE_W="2400", FAKE_H="1080")
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("rotação em paisagem não aplicou", open(os.path.join(out, "paisagem-demo", "maestro.log")).read())
+
+    def test_portrait_flow_does_not_require_wide_prints(self):
+        p, _, log = self.run_runner()
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("shell settings put system user_rotation 0", log)
 
 
 if __name__ == "__main__":

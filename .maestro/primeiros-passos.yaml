@@ -18,5 +18,9 @@ appId: chesstier.app
 - extendedWaitUntil:
     visible: "Rua dos Gatos"
     timeout: 15000
-- assertVisible: "Primeiros passos"
+# O cartão "Primeiros passos" é o ÚLTIMO da lista (depois das 15 lições): fora da tela, não aparece na hierarquia até rolar.
+- scrollUntilVisible:
+    element:
+      text: "Primeiros passos"
+    timeout: 30000
 - takeScreenshot: primeiros-passos-03-lista-de-licoes
