@@ -37,7 +37,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runSkikoComposeUiTest
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.geometry.Size
@@ -90,6 +90,10 @@ class LandscapeScreenshotTest {
     val bubbleStart: String? = null,
         /** #660: the panel is scrolled to the end and this button must then be whole on screen (not under the edge). */
         val lastButton: String? = null,
+        /** Where (fraction of the width) the scroll swipe lands: 0.75 reaches the right panel of a two-column screen. */
+        val scrollAtX: Float = 0.5f,
+        /** #667: buttons that must be whole on screen WITHOUT scrolling (a row under the panel edge reads as cut). */
+        val wholeButtons: List<String> = emptyList(),
         val setup: suspend (TrainingFacade) -> Unit = {},
     )
 
@@ -119,7 +123,7 @@ class LandscapeScreenshotTest {
         Screen("tabuleiros-dos-tutores", full(Destination.TutorBoards), board = false),
         Screen("escolher-tabuleiro", full(Destination.BoardPicker), board = false),
         Screen("boas-vindas", full(Destination.Welcome), board = false),
-        Screen("partida-livre-configurar", full(Destination.FreeSetup), board = false),
+        Screen("partida-livre-configurar", full(Destination.FreeSetup), board = false, lastButton = "Rápido", scrollAtX = 0.75f),
         // #570, QA round 2: screens whose code changed and had no print or test.
         Screen("licao-exercicio", full(Destination.Lesson("sarah", "sarah_1")), board = true),
         Screen("licao-partida", full(Destination.Match()), board = true, direct = { LessonMatchScreen(lessonMatchUi, false, {}, {}, {}, {}, {}, {}) }),
@@ -271,7 +275,7 @@ class LandscapeScreenshotTest {
                 onNodeWithText(label).performClick()
                 repeat(10) { mainClock.advanceTimeBy(250); Thread.sleep(40) }
             }
-            if (screen.lastButton != null) repeat(6) { onRoot().performTouchInput { swipeUp(startY = height * 0.9f, endY = height * 0.1f) }; repeat(4) { mainClock.advanceTimeBy(250); Thread.sleep(30) } }
+            if (screen.lastButton != null) repeat(6) { onRoot().performTouchInput { swipe(start = androidx.compose.ui.geometry.Offset(width * screen.scrollAtX, height * (if (screen.scrollAtX == 0.5f) 0.9f else 0.6f)), end = androidx.compose.ui.geometry.Offset(width * screen.scrollAtX, height * 0.1f)) }; repeat(4) { mainClock.advanceTimeBy(250); Thread.sleep(30) } }
             val root = onRoot().fetchSemanticsNode().boundsInRoot
             if (screen.lastButton != null) {
                 val btn = onAllNodesWithText(screen.lastButton).fetchSemanticsNodes().firstOrNull()
@@ -282,6 +286,12 @@ class LandscapeScreenshotTest {
                 }
             }
             val nodes = onAllNodes(SemanticsMatcher("any") { true }, useUnmergedTree = true).fetchSemanticsNodes()
+            for (label in screen.wholeButtons) {
+                val btn = onAllNodes(SemanticsMatcher("button $label") { n -> n.config.getOrNull(SemanticsProperties.Role) == Role.Button && n.config.getOrNull(SemanticsProperties.Text)?.any { it.text == label } == true }).fetchSemanticsNodes().firstOrNull()
+                if (btn == null) { problems += "botão \"$label\" não encontrado"; continue }
+                val real = Rect(btn.positionInRoot, Size(btn.size.width.toFloat(), btn.size.height.toFloat()))
+                if (btn.boundsInRoot.height < real.height - 1f || real.bottom > root.bottom + 1f) problems += "botão \"$label\" cortado sem rolar (visível ${btn.boundsInRoot.height.toInt()} de ${real.height.toInt()}px)"
+            }
             val board = boards.lastOrNull()
             if (screen.board) {
                 if (board == null) problems += "nenhum tabuleiro na tela"
