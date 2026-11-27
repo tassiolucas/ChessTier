@@ -20,3 +20,16 @@ fun coverSize(containerWidth: Int, containerHeight: Int, videoWidth: Float, vide
         height = max(containerHeight, kotlin.math.ceil(videoHeight * scale).toInt()),
     )
 }
+
+/** Scale factors for a view of the container's size that shows the video stretched into it; (1, 1) when the size is unknown. */
+data class CoverScale(val x: Float, val y: Float)
+
+/**
+ * Centered scale that turns a video stretched into the container back to its own aspect and covers the container
+ * (#638): applied around the view's center, the overflow is cropped evenly on both sides.
+ */
+fun coverScale(containerWidth: Int, containerHeight: Int, videoWidth: Float, videoHeight: Float): CoverScale {
+    if (containerWidth <= 0 || containerHeight <= 0 || videoWidth <= 0f || videoHeight <= 0f) return CoverScale(1f, 1f)
+    val cover = coverSize(containerWidth, containerHeight, videoWidth, videoHeight)
+    return CoverScale(cover.width / containerWidth.toFloat(), cover.height / containerHeight.toFloat())
+}

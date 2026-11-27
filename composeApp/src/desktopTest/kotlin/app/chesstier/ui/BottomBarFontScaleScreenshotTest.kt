@@ -12,6 +12,9 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.font.createFontFamilyResolver
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import app.chesstier.navigation.Destination
@@ -26,7 +29,7 @@ class BottomBarFontScaleScreenshotTest {
 
     private fun assertLabelsFit(fontScale: Float) = runComposeUiTest {
         setContent {
-            CompositionLocalProvider(LocalDensity provides Density(1f, fontScale)) {
+            CompositionLocalProvider(LocalDensity provides Density(2f, fontScale)) {
                 ChessTierTheme(night = false) {
                     Box(Modifier.size(360.dp, 640.dp), contentAlignment = Alignment.BottomCenter) {
                         BottomBar(current = Destination.Home, onSelect = {})
@@ -43,9 +46,13 @@ class BottomBarFontScaleScreenshotTest {
         }
         val checked = layouts.filter { it.layoutInput.text.text in labels }
         assertEquals(labels.size, checked.size, "rótulos achados: ${layouts.map { it.layoutInput.text.text }}")
+        val column = 360.dp.value * 2f / 5f // px of one of the five columns, same as the device (360dp, density 2)
+        val measurer = TextMeasurer(createFontFamilyResolver(), Density(2f, fontScale), LayoutDirection.Ltr)
         for (l in checked) {
-            // didOverflowWidth is not reliable with softWrap = false: compare the natural width of the text with the column.
-            assertTrue(l.multiParagraph.maxIntrinsicWidth <= l.size.width + 0.5f, "'${l.layoutInput.text.text}' cortado com fonte ${fontScale}x")
+            // Independent of the layout result (unreliable with softWrap = false): measure the text again, unconstrained,
+            // with the style that was actually drawn, and compare with the column.
+            val natural = measurer.measure(l.layoutInput.text.text, l.layoutInput.style, maxLines = 1, softWrap = false).size.width
+            assertTrue(natural <= column, "'${l.layoutInput.text.text}' cortado com fonte ${fontScale}x: $natural px > coluna $column px")
             assertEquals(1, l.lineCount, "'${l.layoutInput.text.text}' quebrou linha com fonte ${fontScale}x")
         }
     }

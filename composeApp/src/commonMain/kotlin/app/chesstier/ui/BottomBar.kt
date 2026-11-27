@@ -11,10 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -43,10 +43,34 @@ private val TabItems = listOf(
 )
 
 private const val MIN_LABEL_FIT = 0.5f
+private val LABEL_SIDE_PADDING = 2.dp
 
 /** Factor (<= 1) that makes a label of natural width [textWidth] fit a column of [boxWidth] pixels; 1 when it already fits. */
 internal fun labelFitFactor(textWidth: Float, boxWidth: Int): Float =
-    if (textWidth <= boxWidth || textWidth <= 0f || boxWidth <= 0) 1f else boxWidth / textWidth * 0.98f
+    if (textWidth <= boxWidth || textWidth <= 0f || boxWidth <= 0) 1f else boxWidth / textWidth * 0.96f
+
+/**
+ * One tab label, shrunk before drawing so it fits its column (#642). The natural width is measured up front with a
+ * [TextMeasurer] at the real density and font scale; no layout-feedback loop, so it does not depend on what
+ * `onTextLayout` reports for a `softWrap = false` text (the previous attempt still cut COLECIONÁVEIS on a device).
+ */
+@Composable
+private fun FitLabel(text: String, color: Color) {
+    val measurer = rememberTextMeasurer()
+    val base = ChessTier.type.action.copy(color = color, fontSize = 9.sp, letterSpacing = 0.2.sp, textAlign = TextAlign.Center)
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp)) {
+        val available = (constraints.maxWidth - with(LocalDensity.current) { (LABEL_SIDE_PADDING * 2).toPx() }).toInt()
+        val natural = measurer.measure(text, base, maxLines = 1, softWrap = false).size.width
+        val factor = labelFitFactor(natural.toFloat(), available).coerceAtLeast(MIN_LABEL_FIT)
+        Text(
+            text,
+            style = base.copy(fontSize = base.fontSize * factor),
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
 
 /** V2 bottom bar (board 2a, five equal columns since #286): 2px rule on top, line icon + uppercase label, ink stroke over the active tab. */
 @Composable
@@ -65,16 +89,7 @@ fun BottomBar(current: Destination.Tab, onSelect: (Destination.Tab) -> Unit, mod
                 ) {
                     Box(Modifier.fillMaxWidth().height(3.dp).background(if (active) colors.ink else colors.background))
                     LineIcon(item.icon, color, Modifier.padding(top = 8.dp), size = 24.dp)
-                    // Shrinks to fit its column: with the system font at 1.3x COLECIONÁVEIS was cut at the right edge (#642).
-                    var fit by remember(item.label) { mutableFloatStateOf(1f) }
-                    Text(
-                        stringResource(item.label).uppercase(),
-                        style = ChessTier.type.action.copy(color = color, fontSize = 9.sp * fit, letterSpacing = 0.2.sp, textAlign = TextAlign.Center),
-                        maxLines = 1,
-                        softWrap = false,
-                        onTextLayout = { fit = (fit * labelFitFactor(it.multiParagraph.maxIntrinsicWidth, it.size.width)).coerceAtLeast(MIN_LABEL_FIT) },
-                        modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp),
-                    )
+                    FitLabel(stringResource(item.label).uppercase(), color)
                 }
             }
         }
