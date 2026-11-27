@@ -2209,6 +2209,12 @@
  ],
  "falas": [
   {
+   "id": "LICAO.sua_vez.1",
+   "texto": "Sua vez.",
+   "tag": "calm",
+   "expressao": "neutral"
+  },
+  {
    "id": "OPINIAO.develop_good.1",
    "texto": "Boa. Peça em jogo vale mais do que peça dormindo no canto.",
    "tag": "warm",

@@ -28,7 +28,7 @@ Aprovação: pendente: fabrica/reports/aprovacoes.json não existe neste reposit
 | Tela | Como chegar (dev) | Estados | Referência aprovada | Origem |
 |---|---|---|---|---|
 | Lições (os 12 andares) (`lessons-map`) | `lessons` | - | docs/design/lessons-slice3/5b-aulas-day.png | #301 |
-| Vídeo de apresentação da Sarah (`intro-video`) | `lessons/1` | baixando, tocando, erro | a anexar | #283, #476, #509 |
+| Vídeo de apresentação da Sarah (`intro-video`) | `lessons/1` | baixando, tocando, erro | a anexar | #283, #476, #509, #638 |
 | Primeiros passos (`first-steps`) | `lessons/first-steps` | nova, pulou | docs/design/527-primeiros-passos/lista-nova-dia.png | #527 |
 | Trilha da Sarah (15 lições) (`trail-sarah`) | `lessons/trail` | - | docs/design/lessons-slice2/trail-day.png | #301 |
 | Trilha do Raffi (andar 2) (`trail-raffi`) | `lessons/trail/raffi` | bloqueada, aberta | docs/design/548-desafio/exam-row-raffi-open-day.png | #548 |

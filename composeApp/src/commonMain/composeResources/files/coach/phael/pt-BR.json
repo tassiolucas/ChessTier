@@ -113,50 +113,6 @@
         "Treina o olhar pra {conceito}, {nome}. Com o tempo vira automático."
       ]
     },
-    "REVIEW_MOMENT": {
-      "player_gain": [
-        "@warm {no_lance} você acertou em cheio. Foi aí que a partida virou pro seu lado.",
-        "Olha {lance}: foi aqui que você tomou a frente, e deu pra ver o plano.",
-        "@funny Você me surpreendeu {no_lance}, {nome}. Doeu, mas foi bonito.",
-        "Aqui, {no_lance}, você achou {conceito}. Foi a virada."
-      ],
-      "player_missed": [
-        "{no_lance} faltou ver {conceito}. O certo era {melhor}.",
-        "Passou batido {no_lance}: {conceito}. {melhor} teria funcionado.",
-        "@warm Calma, {lance} engana mesmo. Faltou {conceito}; jogando {melhor} dava.",
-        "Tinha {conceito} na mesa {no_lance}, {nome}. {melhor} resolvia."
-      ],
-      "player_costly": [
-        "{no_lance} o preço foi alto. {melhor} era bem melhor.",
-        "@warm {lance} pesou. Com {melhor} você segurava a posição.",
-        "Foi {no_lance} que a coisa complicou. Da próxima, tenta {melhor}.",
-        "{lance} custou caro, {nome}. {melhor} resolvia o problema."
-      ],
-      "player_worse": [
-        "{no_lance} a posição piorou bastante pra você.",
-        "@warm {lance} te deixou pior. Acontece, vamo aprender com ele.",
-        "Aqui, {no_lance}, a balança pendeu pro meu lado. Repara por quê.",
-        "@funny {lance} me deixou bem feliz. Vamo ver por quê, {nome}."
-      ],
-      "opp_slip": [
-        "Eu errei {no_lance} e você ganhou terreno.",
-        "@funny Escorreguei {no_lance}. Você aproveitou, e fez bem.",
-        "Devia ter jogado {melhor} {no_lance}. Você agradece.",
-        "@warm Aqui eu vacilei, {no_lance}. Boa chance sua, {nome}."
-      ],
-      "opp_strong": [
-        "{no_lance} eu achei {conceito}. Foi um lance forte.",
-        "@funny Confesso: {lance} foi um lance bonito meu.",
-        "Aqui, {no_lance}, eu te apertei. Repara no que mudou na posição.",
-        "@warm {lance} foi meu melhor, {nome}. Fica de olho nesse padrão."
-      ],
-      "_": [
-        "{lance} mudou a partida. Vamo olhar com calma.",
-        "@warm Bora ver {lance} juntos, sem pressa.",
-        "Olha só, {lance}. Foi aqui que virou.",
-        "@funny {lance}, lembra? Eu lembro bem."
-      ]
-    },
     "PRAISE": {
       "_": [
         "Boa, {nome}. Lance com ideia: melhora a peça e não deixa fraqueza. É assim que se constrói posição.",

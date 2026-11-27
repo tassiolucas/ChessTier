@@ -26,15 +26,16 @@ class PackSpeechEngine(
     /** Log `ChessTier/Voice`; injetável para os testes lerem. */
     private val log: (String) -> Unit = { logInfo(it, VOICE_TAG) },
 ) : SpeechEngine {
-    // Pacote ainda carregando conta como voz disponível: a primeira fala da partida espera por ele em vez de ir muda (#650).
     @Volatile
     private var generation = 0
 
     @Volatile
     private var cueListener: (SpeechCue?) -> Unit = {}
 
+    // Pacote ainda carregando conta como voz disponível, qualquer que seja o coach escolhido: a Sarah fala nas lições com o
+    // pacote dela mesmo quando o coach é outro, e a fala que chega antes do manifest espera por ele em vez de ir muda (#650).
     override val available: Boolean
-        get() = if (repository.ttsFree) repository.hasPack || repository.loadingPack else delegate.available || repository.hasPack
+        get() = repository.hasPack || repository.loadingPack || (!repository.ttsFree && delegate.available)
 
     override fun setCueListener(listener: (SpeechCue?) -> Unit) {
         cueListener = listener

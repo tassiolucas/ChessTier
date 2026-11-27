@@ -3,6 +3,7 @@ package app.chesstier.coach.writer
 import app.chesstier.analysis.OpeningNames
 import app.chesstier.coach.director.CommentaryEvent
 import app.chesstier.coach.director.Intent
+import app.chesstier.review.ReviewExplainer
 import app.chesstier.coach.director.UtteranceSpec
 import app.chesstier.coach.explain.MoveExplanation
 import app.chesstier.insight.Concept
@@ -41,6 +42,9 @@ internal object CatalogKeys {
             Intent.CONVERT -> listOf("ESTADO.converter")
             Intent.PHASE_TIP -> listOf("DICA_FASE." + when (d) { "OPENING" -> "abertura"; "ENDGAME" -> "final"; else -> "meio" })
             Intent.GAME_OVER -> gameOverKey(d).let { listOf("FIM.$it", "FIM.${it.substringBefore('_')}") }.distinct()
+            Intent.REVIEW_SCENE -> listOfNotNull(ReviewExplainer.sceneKeyOf(d)?.let { "REV.cena.$it" })
+            Intent.REVIEW_WHY -> listOfNotNull(d?.let { "REV.porque.$it" })
+            Intent.REVIEW_LESSON -> listOfNotNull(d?.let { "REV.licao.$it" })
             // Banco antigo, memória e revisão (#651): frase fixa; o que era dinâmico (peça, lance, tema) vai em [detail].
             Intent.OPINION -> listOfNotNull(d?.let { "OPINIAO.$it" }, "OPINIAO.generic_neutral")
             Intent.CORRECT_FIRST -> listOf("CORRIGE.${d ?: "dev"}")
@@ -62,7 +66,6 @@ internal object CatalogKeys {
             Intent.REVIEW_BEST -> listOf("REVISAO.melhor")
             Intent.REVIEW_TURNING -> listOf(if (d == "opponent") "REVISAO.virada_adversario" else "REVISAO.virada_jogador")
             Intent.REVIEW_FOCUS -> listOf("REVISAO.foco")
-            Intent.REVIEW_MOMENT -> listOf("REVISAO.lance")
             Intent.NAME_OPENING -> emptyList() // pelo nome da família, em [openingName]
         }
     }
@@ -112,7 +115,7 @@ internal object CatalogKeys {
 
     /** Detalhe das falas fixas novas: o tema, o lance ou o nível que a frase não diz (#651). */
     private fun factsDetail(spec: UtteranceSpec): String? = when (spec.intent) {
-        Intent.REVIEW_BEST, Intent.REVIEW_MOMENT -> spec.facts["lance"]
+        Intent.REVIEW_BEST -> spec.facts["lance"]
         Intent.REVIEW_TURNING -> spec.facts["no_lance"]
         Intent.REVIEW_FOCUS -> spec.facts["conceito"]
         Intent.RECURRING_MISTAKE, Intent.SESSION_FOCUS, Intent.OPPONENT_INTENT -> spec.focus?.concept?.displayName
@@ -183,6 +186,7 @@ internal object CatalogKeys {
             addAll(listOf("ROQUE.eu", "ROQUE.ele", "TROCA.damas", "TROCA.frente", "TROCA.atras", "TROCA.igual", "ABERTURA.saiu"))
             addAll(listOf("FASE.meio", "FASE.final", "ESTADO.melhor", "ESTADO.pior", "ESTADO.virada_boa", "ESTADO.virada_ruim"))
             addAll(listOf("ESTADO.gangorra", "ESTADO.converter", "DICA_FASE.abertura", "DICA_FASE.meio", "DICA_FASE.final"))
+            addAll(ReviewExplainer.catalogIds())
             addAll(listOf("vitoria_mate", "vitoria", "derrota_mate", "derrota", "empate", "afogamento").map { "FIM.$it" })
             addAll(listOf("generic_neutral", "dev", "king", "queen", "repeat").map { if (it.startsWith("generic")) "OPINIAO.$it" else "CORRIGE.$it" })
             addAll(listOf("dev", "king", "queen", "repeat").map { "LEMBRA.$it" } + listOf("CORRIGE.ok", "SOLTA.perdida", "PARTIDA.desfeito", "PARTIDA.inicio", "MAPA.volta"))

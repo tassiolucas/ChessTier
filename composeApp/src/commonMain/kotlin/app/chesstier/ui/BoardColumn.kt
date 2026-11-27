@@ -30,6 +30,8 @@ import androidx.compose.ui.unit.dp
 /** Share of the width the board may take in landscape; the rest is the controls panel (#570). */
 private const val BOARD_MAX_WIDTH_SHARE = 0.62f
 private val LANDSCAPE_GAP = 16.dp
+/** Room under the last control of the landscape panel, so a button (and its offset shadow) is never flush with the screen edge (#660). */
+private val LANDSCAPE_FOOT = 16.dp
 
 private object BoardTag : ParentDataModifier {
     override fun Density.modifyParentData(parentData: Any?): Any = BoardTag
@@ -83,6 +85,7 @@ fun BoardColumn(
             val viewportW = constraints.maxWidth
             val gap = with(LocalDensity.current) { LANDSCAPE_GAP.roundToPx() }
             val space = with(LocalDensity.current) { spacing.roundToPx() }
+            val foot = with(LocalDensity.current) { LANDSCAPE_FOOT.roundToPx() }
             val side = minOf(viewportH, (viewportW * BOARD_MAX_WIDTH_SHARE).toInt())
             // The scroll moves the whole layout; the board is placed back by the scroll offset, so only the panel moves.
             val portal = remember { BoardPortal() }
@@ -103,7 +106,7 @@ fun BoardColumn(
                 val loose = Constraints(maxWidth = panelW)
                 val placeables = rest.map { it.measure(loose) }
                 val boardP = boardM?.measure(Constraints.fixed(side, side))
-                val panelH = placeables.sumOf { it.height } + space * (placeables.size - 1).coerceAtLeast(0)
+                val panelH = placeables.sumOf { it.height } + space * (placeables.size - 1).coerceAtLeast(0) + foot
                 val height = maxOf(viewportH, panelH)
                 layout(viewportW, height) {
                     val offset = scroll.value

@@ -21,7 +21,7 @@ class SarahCatalogWriterTest {
     private val catalog = EventCatalog.parse(File("../composeApp/src/commonMain/composeResources/files/coach/sarah/pt-BR.json").readText())
 
     @Test fun everyKeyTheMapAsksForExistsInTheCatalog() {
-        val missing = CatalogKeys.allKeys.filter { catalog.variants(it.substringBefore('.'), it.substringAfter('.')).isEmpty() }
+        val missing = CatalogKeys.allKeys.filter { catalog[it] == null && catalog.variants(it.substringBefore('.'), it.substringAfter('.')).isEmpty() }
         assertEquals(emptyList(), missing, "chaves sem fala no catálogo")
     }
 
@@ -41,5 +41,31 @@ class SarahCatalogWriterTest {
         val ctx = WriterContext("", CoachPersonas.Sarah)
         val line = w.writeLine(UtteranceSpec(Intent.NAME_OPENING, focus = ConceptHit(Concept.BOOK_OPENING, detail = "Sicilian Defense")), ctx)
         assertTrue(line?.lineId?.startsWith("NOME.") == true, "Sicilian Defense sem fala de abertura: $line")
+    }
+}
+
+/** A revisão explicada (#578): toda fala que o `ReviewExplainer` pode pedir existe no catálogo da Sarah, com id e tag de voz. */
+class SarahReviewCatalogTest {
+    private val raw = File("../composeApp/src/commonMain/composeResources/files/coach/sarah/pt-BR.json").readText()
+    private val catalog = EventCatalog.parse(raw)
+
+    @Test fun everyReviewLineTheExplainerCanAskForExistsWithIdAndVoice() {
+        val ids = app.chesstier.review.ReviewExplainer.catalogIds()
+        val missing = ids.filter { catalog[it] == null && catalog.variants(it.substringBefore('.'), it.substringAfter('.')).isEmpty() }
+        assertEquals(emptyList(), missing, "falas sem entrada no catálogo (vão para o próximo lote)")
+        val noVoice = ids.flatMap { id -> catalog[id]?.let { listOf(it) } ?: catalog.variants(id.substringBefore('.'), id.substringAfter('.')) }
+            .filter { it.tag.isNullOrBlank() }.map { it.id }
+        assertEquals(emptyList(), noVoice, "falas sem tag de voz")
+    }
+
+    @Test fun explainerWritesVoiceLinesFromTheReviewFamilies() = kotlinx.coroutines.test.runTest {
+        val writer = CatalogWriter(catalog, kotlin.random.Random(1))
+        val m = app.chesstier.review.KeyMoment(3, "Kd1", "e1d1", true, "r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1", "b5c7", "Nc7+", "BLUNDER", 60.0, 20.0, bestPv = listOf("b5c7", "e8d7"))
+        val ctx = app.chesstier.coach.director.WriterContext("Tássio", app.chesstier.coach.CoachPersona("sarah", "Sarah", feminine = true, voice = app.chesstier.coach.CoachVoice()))
+        val lines = app.chesstier.review.ReviewExplainer.explain(m).specs.map { writer.writeLine(it, ctx)!! }
+        assertTrue(lines[0].lineId.startsWith("REV.cena.custou."), lines[0].lineId)
+        assertTrue(lines[1].lineId.startsWith("REV.porque.garfo."), lines[1].lineId)
+        assertEquals("REV.licao.11", lines[2].lineId)
+        assertTrue(lines.all { it.clips.size == 1 }, "revisão não leva bordão")
     }
 }

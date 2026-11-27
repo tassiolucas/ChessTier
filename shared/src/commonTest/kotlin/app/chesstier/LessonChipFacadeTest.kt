@@ -25,7 +25,9 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 private class LessonChipEngine : ChessEngine {
     override suspend fun start(settings: EngineSettings) {}
@@ -121,5 +123,79 @@ class LessonChipFacadeTest {
         assertNull(f.coachChip.value, "redator mudo: nada no balão, nenhum chip")
         assertNull(f.speak(null))
         assertNull(f.coachChip.value)
+    }
+}
+
+/** #653: HOME + force-stop — o ON_PAUSE salva a sessão com o relógio parado. */
+class BackgroundSaveTest {
+    private fun facade(sessions: SessionRepository) = TrainingFacade(
+        random = Random(1), board = MockChessnutBoard(), engine = LessonChipEngine(),
+        analyst = MaterialAnalysisEngine(), sessions = sessions,
+        writer = app.chesstier.coach.director.BasicCoachWriter(),
+    )
+
+    private suspend fun realTime(ms: Long = 80) = withContext(Dispatchers.Default) { delay(ms) }
+
+    @Test fun pausingSavesTheElapsedTimeAndPausesTheClock() = runTest {
+        val sessions = SessionRepository(InMemoryKeyValueStore())
+        val f = facade(sessions)
+        f.startGame(PlayerColor.WHITE)
+        realTime()
+        f.pauseForBackground()
+        val saved = sessions.load()!!
+        val frozen = f.remainingMs(PlayerColor.WHITE)!!
+        assertEquals(frozen, saved.clockWhiteMs, "a sessão guarda o tempo corrido até o ON_PAUSE")
+        realTime()
+        assertEquals(frozen, f.remainingMs(PlayerColor.WHITE), "o relógio fica parado em segundo plano")
+        f.resumeFromBackground()
+        realTime()
+        assertNotEquals(frozen, f.remainingMs(PlayerColor.WHITE), "o relógio volta no primeiro plano")
+    }
+
+    /** Guarda quais gravações foram síncronas: só essas sobrevivem a um force-stop logo após o HOME. */
+    private class DurabilityStore : app.chesstier.data.KeyValueStore {
+        val map = mutableMapOf<String, String>()
+        val durable = mutableMapOf<String, String>()
+        override fun getString(key: String) = map[key]
+        override fun putString(key: String, value: String) { map[key] = value }
+        override fun putStringDurable(key: String, value: String) { map[key] = value; durable[key] = value }
+    }
+
+    @Test fun risingClockElapsedTimeIsWrittenSynchronouslyOnPause() = runTest {
+        val store = DurabilityStore()
+        val f = facade(SessionRepository(store))
+        f.beginFreeMatch(app.chesstier.game.FreeMatchSetup(
+            app.chesstier.engine.EngineKind.STOCKFISH, 1100, app.chesstier.game.FreeMatchColor.WHITE,
+            app.chesstier.journey.CommonBoardSet.CLASSICO, clock = null,
+        )) // sem relógio: modo crescente
+        f.startGame(PlayerColor.WHITE)
+        f.pauseGame()
+        store.durable.clear()
+        f.resumeGame()
+        realTime(120)
+        f.pauseForBackground()
+        val raw = store.durable[SessionRepository.KEY]
+        assertNotNull(raw, "o ON_PAUSE grava com commit, não apply")
+        val saved = SessionRepository(InMemoryKeyValueStore().also { it.putString(SessionRepository.KEY, raw) }).load()!!
+        assertEquals("RISING", saved.clockMode)
+        assertEquals(f.remainingMs(PlayerColor.WHITE), saved.clockWhiteMs, "inclui o tempo corrido do relógio crescente")
+        assertTrue(saved.clockWhiteMs!! >= 100, "o tempo corrido desde o último lance foi salvo")
+    }
+
+    @Test fun returningDoesNotResumeAClockTheTabAlreadyPaused() = runTest {
+        val f = facade(SessionRepository(InMemoryKeyValueStore()))
+        f.startGame(PlayerColor.WHITE)
+        f.pauseGame() // saiu da aba antes do HOME
+        f.pauseForBackground()
+        val frozen = f.remainingMs(PlayerColor.WHITE)
+        f.resumeFromBackground()
+        realTime()
+        assertEquals(frozen, f.remainingMs(PlayerColor.WHITE), "quem parou foi a aba, não o segundo plano")
+    }
+
+    @Test fun backgroundWithoutAGameIsSafe() = runTest {
+        val f = facade(SessionRepository(InMemoryKeyValueStore()))
+        f.pauseForBackground()
+        f.resumeFromBackground()
     }
 }

@@ -36,7 +36,9 @@ enum class Intent {
     // Árvore de conhecimentos (#11)
     INTRODUCE_KNOWLEDGE, KNOWLEDGE_MASTERED, TIER_UP,
     // Revisão pós-partida (#48): resumo (resultado, melhor momento, virada, foco) e um lance-chave
-    REVIEW_RESULT, REVIEW_BEST, REVIEW_TURNING, REVIEW_FOCUS, REVIEW_MOMENT,
+    REVIEW_RESULT, REVIEW_BEST, REVIEW_TURNING, REVIEW_FOCUS,
+    // Lance-chave da revisão explicada (#578): cena, porquê e lição, cada uma uma fala inteira do catálogo
+    REVIEW_SCENE, REVIEW_WHY, REVIEW_LESSON,
     // Opinião a cada ~3 lances (#241), correção gradual, reconhecimento e peça pendurada (aviso imediato)
     OPINION, CORRECT_FIRST, CORRECT_AGAIN, CORRECT_ACK, HANGING,
     // Comentarista (#561, I2): alertas, dica e lição de tática, estrutura, estado da partida. O subtipo vai em `detail`.

@@ -480,18 +480,9 @@ abstract class PhraseBankContract(private val persona: CoachPersona) {
     fun reviewSpeechesComeFromTheBankInLiaTone() = runTest {
         val writer = TemplateWriter(realBank, Random(3))
         val ctx = WriterContext("", CoachPersonas.Lia)
-        val missed = UtteranceSpec(Intent.REVIEW_MOMENT, detail = "player_missed", facts = mapOf("lance" to "o lance do peão para e4", "no_lance" to "no lance do peão para e4", "melhor" to "cavalo para f3", "conceito" to "garfo"))
-        val text = assertNotNull(writer.writeOrNull(missed, ctx))
-        assertEquals("REVIEW_MOMENT/player_missed", writer.lastKey)
-        assertTrue("peão para e4" in text && "cavalo para f3" in text && "garfo" in text, text)
-        assertTrue(text.split(Regex("""[.!?]""")).filter { it.isNotBlank() }.size <= 3 && PhraseBankValidator.wordCount(text) <= 15 + 6, text)
-
-        // Sem melhor lance nem conceito, as frases que precisam deles saem de cena e a chave segue válida.
-        val slip = UtteranceSpec(Intent.REVIEW_MOMENT, detail = "opp_slip", facts = mapOf("lance" to "o lance do peão para g4", "no_lance" to "no lance do peão para g4"))
-        repeat(10) {
-            val t = assertNotNull(TemplateWriter(realBank, Random(it)).writeOrNull(slip, ctx))
-            assertTrue("cavalo para f3" !in t && "{" !in t, t)
-        }
+        // O lance-chave da revisão não vem mais do banco: é cena, porquê e lição do catálogo (#578).
+        assertTrue("REVIEW_MOMENT" !in File("../composeApp/src/commonMain/composeResources/files/coach/lia/pt-BR.json").readText())
+        assertTrue("REVIEW_MOMENT" !in File("../composeApp/src/commonMain/composeResources/files/coach/phael/pt-BR.json").readText())
 
         // Sem motivo, nenhuma fala de resultado diz "por" solto.
         repeat(10) {

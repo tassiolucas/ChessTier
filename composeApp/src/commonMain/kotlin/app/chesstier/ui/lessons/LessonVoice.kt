@@ -10,6 +10,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.chesstier.TrainingFacade
@@ -76,7 +77,14 @@ fun LessonSpeechBubble(text: String, speak: Boolean = true, replay: Any? = null)
         SpeechBubble(text, hasMore = false)
     } else {
         // Todo balão da Sarah passa pela fila: com voz, ou como texto ("sem áudio") quando [speak] é false (#650).
-        LaunchedEffect(text, replay, speak) { voice.speak(text, speak) }
+        // Girar a tela recria a composição: quem já falou esta fala (e este replay) não fala de novo (#639).
+        val spoken = rememberSaveable { mutableStateOf<String?>(null) }
+        LaunchedEffect(text, replay, speak) {
+            if (LessonSpeechOnce.shouldSpeak(spoken.value, text, replay)) {
+                spoken.value = LessonSpeechOnce.mark(text, replay)
+                voice.speak(text, speak)
+            }
+        }
         // O balão só aparece com o áudio dele pronto (ou sem voz): espera curta, nunca o texto de uma fala e o áudio de outra (#650).
         if (voice.shown == text) {
             TypingSpeechBubble(listOf(text), cue = voice.cue.takeIf { speak }, showAllAtOnce = voice.showAllAtOnce)
@@ -96,3 +104,9 @@ fun SarahSays(
     speak: Boolean = true,
     replay: Any? = null,
 ) = CoachRow(TutorLessons.SARAH.tutorName, MatchPose.Idle, modifier, expression = mood) { LessonSpeechBubble(text, speak, replay) }
+
+/** Decide se uma fala de lição toca: a mesma fala e o mesmo [replay] já tocados (guardados pela tela) não repetem ao girar (#639). */
+object LessonSpeechOnce {
+    fun mark(text: String, replay: Any?): String = "$replay|$text"
+    fun shouldSpeak(lastMark: String?, text: String, replay: Any?): Boolean = lastMark != mark(text, replay)
+}
