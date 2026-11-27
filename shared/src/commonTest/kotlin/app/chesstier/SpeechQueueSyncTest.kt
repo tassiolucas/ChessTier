@@ -228,8 +228,10 @@ class SpeechQueueSyncTest {
         for (t in listOf("a", "b", "c")) { q.speak(t, owner = "sarah"); runCurrent() }
         q.endSession("partida"); runCurrent()
         val summary = log.single { it.startsWith("cobertura da sessão (partida)") }
-        assertTrue(summary.contains("sarah 2/3 balões com áudio (66%)"), summary)
+        // a e b foram cortadas pelo balão seguinte (#674): contam no total como "cortadas", não como "com áudio".
+        assertTrue(summary.contains("sarah 0/3 balões com áudio (0%)"), summary)
         assertTrue(summary.contains("sem áudio: c"), summary)
+        assertTrue(summary.contains("2 cortadas: a | b"), summary)
         q.speak("a", owner = "sarah"); runCurrent()
         q.endSession("lição"); runCurrent()
         assertTrue(log.last().contains("sarah 1/1"), "the count restarts with the session: ${log.last()}")

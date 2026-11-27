@@ -5,7 +5,14 @@ package app.chesstier.speech
  * Só a corrotina do [SpeechQueue] mexe aqui. Cada balão e o resumo da sessão vão para o log `ChessTier/Voice` via [log].
  */
 class VoiceCoverage(private val log: (String) -> Unit = {}) {
-    private class Tally { var withAudio = 0; var total = 0; val missed = mutableListOf<String>() }
+    private class Tally {
+        var withAudio = 0
+        var cut = 0
+        var dropped = 0
+        var total = 0
+        val missed = mutableListOf<String>()
+        val cutLabels = mutableListOf<String>()
+    }
 
     private val byOwner = linkedMapOf<String, Tally>()
 
@@ -18,16 +25,33 @@ class VoiceCoverage(private val log: (String) -> Unit = {}) {
         log("balão $who ${if (withAudio) "com áudio" else "sem áudio"} [$label] ${tally.withAudio}/${tally.total}")
     }
 
-    /** Um balão foi trocado por outro antes de aparecer (esperava o áudio): só vai para o log, não conta. */
+    /**
+     * O áudio de um balão começou e foi cortado antes do fim (balão novo, ação da pessoa, mudo): entra no total como "cortada",
+     * separada de "com áudio" (que só vale para o áudio que tocou até o fim, #674).
+     */
+    fun cut(owner: String?, label: String) {
+        val who = owner ?: UNKNOWN_OWNER
+        val tally = byOwner.getOrPut(who) { Tally() }
+        tally.total++
+        tally.cut++
+        if (tally.cutLabels.size < MAX_MISSED) tally.cutLabels += label
+        log("balão $who cortada [$label] ${tally.withAudio}/${tally.total} (cortadas ${tally.cut})")
+    }
+
+    /** Um balão foi trocado por outro, ou descartado da fila, antes de aparecer: vai para o log e para a contagem de descartadas, fora do total. */
     fun skipped(owner: String?, label: String) {
-        log("balão ${owner ?: UNKNOWN_OWNER} trocado antes de aparecer [$label]")
+        val who = owner ?: UNKNOWN_OWNER
+        byOwner.getOrPut(who) { Tally() }.dropped++
+        log("balão $who trocado antes de aparecer [$label]")
     }
 
     /** Linha de resumo da sessão; vazia se nenhum balão foi apresentado. */
     fun summary(): String = byOwner.entries.joinToString("; ") { (who, t) ->
         val pct = if (t.total == 0) 0 else t.withAudio * PERCENT / t.total
         val missed = if (t.missed.isEmpty()) "" else ", sem áudio: ${t.missed.joinToString(" | ")}"
-        "$who ${t.withAudio}/${t.total} balões com áudio ($pct%)$missed"
+        val cut = if (t.cut == 0) "" else ", ${t.cut} cortadas: ${t.cutLabels.joinToString(" | ")}"
+        val dropped = if (t.dropped == 0) "" else ", ${t.dropped} descartadas da fila"
+        "$who ${t.withAudio}/${t.total} balões com áudio ($pct%)$missed$cut$dropped"
     }
 
     /** Fecha a sessão [session]: loga o resumo (se houve balões) e zera a contagem. */
