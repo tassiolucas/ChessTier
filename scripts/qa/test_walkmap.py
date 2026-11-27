@@ -101,7 +101,8 @@ case "$1 $2" in
   "pull -q")
     if [ -n "${FAKE_EMPTY_FIRST:-}" ] && [ ! -e "$FAKE_LOG.empty" ]; then : > "$4"; touch "$FAKE_LOG.empty"
     elif [ -n "${FAKE_UI_AFTER_SWIPES:-}" ] && [ "$(grep -c '^shell input swipe' "$FAKE_LOG")" -ge "$FAKE_UI_AFTER_SWIPES" ]; then cp "$FAKE_UI2" "$4"
-    elif [ -n "${FAKE_UI_AFTER_TAPS:-}" ] && [ "$(grep -c '^shell input tap' "$FAKE_LOG")" -ge "$FAKE_UI_AFTER_TAPS" ]; then cp "$FAKE_UI2" "$4"
+    elif [ -n "${FAKE_UI_AFTER_TAPS:-}" ] && [ "$(grep -c '^shell input tap' "$FAKE_LOG")" -ge "$FAKE_UI_AFTER_TAPS" ] \
+         && { [ -z "${FAKE_UI2_ONCE:-}" ] || [ ! -e "$FAKE_LOG.once" ]; }; then cp "$FAKE_UI2" "$4"; touch "$FAKE_LOG.once"
     else cp "$FAKE_UI" "$4"; fi;;
   "shell settings") [ "$3" = get ] && { [ "$5" = hide_error_dialogs ] && echo null || echo 1.0; };;
   "shell pidof") [ -z "${FAKE_NOPID:-}" ] && echo 1234;;
@@ -191,6 +192,12 @@ class WalkScriptTest(unittest.TestCase):
         p, out, log = self.run_walk("--only", "intro-video", ui=UI_XML, ui2=ui_pular, FAKE_UI_AFTER_TAPS="2")
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertIn("input tap 540 1200", log)  # centro da tela (1080x2400 padrão), nunca coordenada de botão
+        self.assertIn("intro-video\tOK", self.results(out))
+
+    def test_intro_video_pular_that_hides_right_after_being_seen_still_passes(self):  # #661: os controles somem em ~3s
+        ui_pular = UI_XML.replace("</hierarchy>", '<node text="Pular" content-desc="" bounds="[800,100][1000,200]" /></hierarchy>')
+        p, out, _ = self.run_walk("--only", "intro-video", ui=UI_XML, ui2=ui_pular, FAKE_UI_AFTER_TAPS="2", FAKE_UI2_ONCE="1")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertIn("intro-video\tOK", self.results(out))
 
     def test_crash_in_logcat_fails_the_walk(self):

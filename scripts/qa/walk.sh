@@ -114,13 +114,16 @@ flow_free_match() { wait_tap "Começar a partida" "${FLOW_S:-60}" || { echo "sem
 # "Primeiros passos", no fim da lista; só a linha atual tem o botão "Jogar", e ele abre a intro "Vamos do zero.".
 FIRST_STEPS_TITLE="Primeiros passos"
 # O "Pular" do vídeo da Sarah é transparente e só existe na tela depois de um toque (#638): toca no centro até ele
-# aparecer no ui.xml. Os controles somem sozinhos em ~3s, então cada toque só vale por uma conferência.
-reveal_flow_intro_video() { screen_size; local i
-  for i in 1 2 3 4 5 6 7 8; do
-    timed_out && return 1
+# aparecer no ui.xml. Os controles somem sozinhos em ~3s, então a conferência é esta mesma (o expect não repete o dump,
+# senão o "Pular" já sumiu: #661 achava e perdia). Tenta até o fim da espera da tela (o pacote do vídeo pode baixar
+# por minutos): sem o toque o vídeo só mostra o "Pular" durante o carregamento. Retorna 0 = "Pular" visto agora.
+reveal_flow_intro_video() { screen_size; local end
+  end=$(cap_end $(( $(now) + $([ "${espera:-0}" -gt 0 ] && echo "$((espera < ESPERA_MAX ? espera : ESPERA_MAX))" || echo "$EXPECT_S") )))
+  while [ "$(now)" -lt "$end" ]; do
     dump; has_text "Pular" && return 0
+    dialog_up && return 1
     adb shell input tap $((SW / 2)) $((SH / 2)); sleep 1
-  done; dump; has_text "Pular"; }
+  done; return 1; }
 flow_play_lesson() { wait_text "Rua dos Gatos" "${FLOW_S:-30}" || return 1
   scroll_to_text "$FIRST_STEPS_TITLE" || { echo "'$FIRST_STEPS_TITLE' não apareceu na trilha mesmo rolando" >&2; return 1; }
   tap_exact "Jogar" || { echo "sem o botão 'Jogar' em '$FIRST_STEPS_TITLE' (ui.xml guardado em lesson-open.ui.xml)" >&2; cp "$OUT/ui.xml" "$OUT/lesson-open.ui.xml" 2>/dev/null; return 1; }
@@ -168,8 +171,9 @@ attempt() {
   adb logcat -c; adb logcat -b crash -c 2>/dev/null
   launch "$target"; sleep "$SETTLE"
   status=OK; note=; cold_anr=0
-  declare -F "reveal_$fn" >/dev/null && "reveal_$fn" # telas cujo texto esperado só aparece depois de um toque
-  if [ "$expect" != "-" ]; then
+  revealed=0 # telas cujo texto esperado só aparece depois de um toque: o reveal já conferiu, sem novo dump
+  declare -F "reveal_$fn" >/dev/null && "reveal_$fn" && revealed=1
+  if [ "$expect" != "-" ] && [ "$revealed" = 0 ]; then
     IFS='|' read -ra want <<< "$expect"
     for w in "${want[@]}"; do wait_text "$w" "$([ "${espera:-0}" -gt 0 ] && echo "$((espera < ESPERA_MAX ? espera : ESPERA_MAX))" || echo "$EXPECT_S")" || {
       status=FALHOU; note="texto ausente: $w"; has_text "Carregando" && note="$note (ainda 'Carregando…' após ${espera:-$EXPECT_S}s)"
