@@ -505,8 +505,9 @@ class TrainingFacade(
         // #647: o rosto, a fala e o detalhe já estão prontos no instante em que o painel abre (o painel é a última coisa a mudar).
         withContext(NonCancellable) { reactions.onTeaching(true) } // o motor espera a resposta; a reação ao erro vence o "pensando"
         _prompt.value = "Escolha: seguir jogando ou voltar o lance."
-        say(moment.explanation)
-        _coachDetail.value = moment.detail
+        val fixed = sayFixed("ENSINO", moment.key, moment.explanation)
+        // Com a frase fixa, a peça do "melhor era…" só aparece no texto menor (D1: nada de peça na voz).
+        _coachDetail.value = if (fixed) listOfNotNull(moment.betterNote, moment.detail).joinToString(" · ").ifEmpty { null } else moment.detail
         _teaching.value = moment
         gl.showSquares(moment.arrows.take(1).flatMap { listOf(it.from, it.to) }.toSet())
         gl.pauseClock() // #242: nobody is thinking while the choice is open
@@ -540,10 +541,13 @@ class TrainingFacade(
         retry = null
         if (moves.dropLast(1) != pending.prefix) return
         when (pending.judge.judge(moves.last())) {
-            RetryVerdict.WORSE -> say(CoachLines.notYet(pending.judge.bestSan, pending.judge.whyBetter(moves.last())))
+            RetryVerdict.WORSE -> {
+                val full = CoachLines.notYet(pending.judge.bestSan, pending.judge.whyBetter(moves.last()))
+                sayFixed("TENTE", "ainda_nao", full, detail = "melhor: ${pending.judge.bestSan}")
+            }
             RetryVerdict.BEST, RetryVerdict.GOOD -> {
                 val alone = pending.hintsUsed == 0
-                say(if (alone) CoachLines.FOUND_ALONE else CoachLines.FOUND_WITH_HINT)
+                if (alone) sayFixed("TENTE", "sozinho", CoachLines.FOUND_ALONE) else sayFixed("TENTE", "com_dica", CoachLines.FOUND_WITH_HINT)
                 val p = _profile.value
                 val updated = if (alone) p.copy(retriesFoundAlone = p.retriesFoundAlone + 1)
                 else p.copy(retriesFoundWithHint = p.retriesFoundWithHint + 1)
@@ -1684,6 +1688,26 @@ class TrainingFacade(
     }
 
     /**
+     * Fala fixa do catálogo do coach (#651): frase inteira com id, sem casa nem lance; o que era dinâmico vai em [detail], texto menor sob o balão.
+     * Coach sem catálogo (todos menos a Sarah) fala o [fallback] como sempre ([fallbackAloud] false = só balão). [skipWhenCatalog]: a fala só existia
+     * como eco de um aviso que o diretor já cobre com outra fala do catálogo. Devolve true se falou pelo catálogo.
+     */
+    private suspend fun sayFixed(
+        family: String, key: String, fallback: String, priority: Int = SpeechPriority.NORMAL, detail: String? = null,
+        fallbackAloud: Boolean = true, skipWhenCatalog: Boolean = false, avoid: String? = null,
+    ): Boolean {
+        val clip = (writer as? LineWriter)?.fixedClip(_profile.value.coachId, family, key, avoid)
+        if (clip == null) {
+            say(fallback, priority, fallbackAloud)
+            return false
+        }
+        if (skipWhenCatalog) return true
+        say(clip.text, priority, true, listOf(clip.id))
+        _coachDetail.value = detail?.takeIf { it.isNotBlank() }
+        return true
+    }
+
+    /**
      * Fala da tutora numa lição (#612): vai para a mesma fila de voz do coach (mudo, volume, segundo plano, corte da fala
      * anterior e o [speechCue] do balão valem igual), mas não entra no feed do coach da partida.
      */
@@ -1837,7 +1861,7 @@ class TrainingFacade(
             _gameActive.value = false
             _gameOver.value = GameOutcome(session.result ?: "*", session.resultReason)
             _prompt.value = "Última partida terminada (${session.result ?: "*"}). Escolha a cor e começamos outra."
-            say(_prompt.value)
+            sayFixed("PARTIDA", "encerrada", _prompt.value, detail = "resultado: ${session.result ?: "*"}")
             if (physicalReady) guideToStartingPosition()
             return@withLock
         }
@@ -1918,7 +1942,7 @@ class TrainingFacade(
         if (activeBoard !== board) return@withLock
         val gl = loop
         if (gl != null && gl.phase != GamePhase.GAME_OVER) {
-            say("O tabuleiro desconectou. Seguimos na tela: toque na peça e depois na casa.")
+            sayFixed("PARTIDA", "desconectou", "O tabuleiro desconectou. Seguimos na tela: toque na peça e depois na casa.")
             moveGameTo(screenBoard)
         } else {
             showOnScreen()
@@ -1938,14 +1962,16 @@ class TrainingFacade(
      * Sem partida em andamento e com o Chessnut conectado: acende as casas que faltam para a posição inicial
      * (normal ou girada, a que o jogador estiver montando) e apaga conforme ele arruma.
      */
-    private suspend fun guideToStartingPosition(intro: String = "Tabuleiro conectado.") {
+    private suspend fun guideToStartingPosition(intro: String = DEFAULT_SETUP_INTRO) {
         val raw = board.lastPlacement.value ?: return
         guidingSetup = true
         setupIncomplete = false
         board.setPlacementListener { placement -> updateSetupLeds(placement) }
         board.startPositionStream()
         val ready = detectStartingOrientation(raw) != null
-        say(
+        val key = when { ready -> "tabuleiro_pronto"; intro == DEFAULT_SETUP_INTRO -> "tabuleiro_arrume"; else -> "antes_arrume" }
+        sayFixed(
+            "PARTIDA", key,
             if (ready) "$intro Já está na posição inicial: escolha a cor e começamos."
             else "$intro Arrume a posição inicial nas casas acesas e escolha a cor.",
         )
@@ -1956,7 +1982,7 @@ class TrainingFacade(
         if (!guidingSetup) return
         val missing = differingSquares(raw, nearestStartingPlacement(raw)).orEmpty()
         if (missing.isEmpty()) board.clearLeds() else board.setLeds(missing)
-        if (missing.isEmpty() && setupIncomplete) say("Tudo pronto. Escolha a cor e começamos.")
+        if (missing.isEmpty() && setupIncomplete) sayFixed("PARTIDA", "tudo_pronto", "Tudo pronto. Escolha a cor e começamos.")
         setupIncomplete = missing.isNotEmpty()
     }
 
@@ -2016,7 +2042,7 @@ class TrainingFacade(
         // Com partida salva para retomar, a fala de abertura é a de retomada; a saudação brigaria com ela.
         if (!hasGameToResume()) {
             if (progress.tutorGreeted(p.coachId)) {
-                say("Bom te ver de volta. Pronto para mais uma?", aloud = false) // #265: the greeting is text only
+                sayFixed("MAPA", "volta", "Bom te ver de volta. Pronto para mais uma?", fallbackAloud = false) // #265: text only, except for a tutor with a voice catalog (#651)
             } else {
                 introduceCoach(p.coachId)
                 introducedThisOpen = true
@@ -2031,7 +2057,7 @@ class TrainingFacade(
 
     /** #438: the one-time "Prazer em te conhecer" of this tutor, persisted. */
     private suspend fun introduceCoach(tutorId: String) {
-        say("Prazer em te conhecer. Faça qualquer lance e eu vou ensinando no caminho.", aloud = false)
+        sayFixed("MAPA", "conhecer", "Prazer em te conhecer. Faça qualquer lance e eu vou ensinando no caminho.", fallbackAloud = false)
         progress.markTutorGreeted(tutorId)
     }
 
@@ -2042,9 +2068,18 @@ class TrainingFacade(
         when {
             !progress.tutorGreeted(tutorId) -> introduceCoach(tutorId)
             introducedThisOpen -> {} // the introduction on screen already opened this game
-            else -> OpeningLines.pick(tutorId, progress.lastOpeningLine(tutorId), random)?.let {
-                say(it, aloud = false)
-                progress.saveLastOpeningLine(tutorId, it)
+            else -> {
+                val last = progress.lastOpeningLine(tutorId)
+                val clip = (writer as? LineWriter)?.fixedClip(tutorId, "PARTIDA", "inicio", last)
+                if (clip != null) {
+                    say(clip.text, ids = listOf(clip.id))
+                    progress.saveLastOpeningLine(tutorId, clip.text)
+                } else {
+                    OpeningLines.pick(tutorId, last, random)?.let {
+                        say(it, aloud = false)
+                        progress.saveLastOpeningLine(tutorId, it)
+                    }
+                }
             }
         }
         introducedThisOpen = false
@@ -2250,7 +2285,7 @@ class TrainingFacade(
     suspend fun requestHint() {
         val gl = loop
         if (gl == null) {
-            say("Comece uma partida pelo menu e eu te dou dicas a cada lance.")
+            sayFixed("PARTIDA", "sem_jogo", "Comece uma partida pelo menu e eu te dou dicas a cada lance.")
             return
         }
         val snap = gl.snapshot()
@@ -2267,14 +2302,17 @@ class TrainingFacade(
             CoachPhase.MIDDLEGAME -> coach.middlegameTip(request)
             else -> coach.endgameTip(request)
         }
-        applyCoach(tip)
+        // Coach com catálogo: a dica da fase é a fala fixa (DICA_FASE); o texto dinâmico do provedor vai no texto menor.
+        val key = when (phase) { CoachPhase.OPENING -> "abertura"; CoachPhase.MIDDLEGAME -> "meio"; else -> "final" }
+        sayFixed("DICA_FASE", key, tip.text, detail = tip.text)
+        _coachPhase.value = runCatching { CoachPhase.valueOf(tip.phase) }.getOrDefault(CoachPhase.OPENING)
     }
 
     /** Desfaz o seu último lance e a resposta do oponente (botão de voltar). */
     suspend fun takeBack() {
         val gl = loop
         if (gl == null || !gl.takeBack()) {
-            say("Agora não dá para voltar. Espere a sua vez ou o oponente terminar o lance.")
+            sayFixed("PARTIDA", "sem_volta", "Agora não dá para voltar. Espere a sua vez ou o oponente terminar o lance.")
         }
     }
 
@@ -2320,14 +2358,14 @@ class TrainingFacade(
             }
             "sync_needed" -> {
                 _prompt.value = "Arrumando o tabuleiro: coloque as peças nas casas acesas."
-                say("Coloque as peças nas casas acesas e a gente continua.")
+                sayFixed("PARTIDA", "ajuste", "Coloque as peças nas casas acesas e a gente continua.")
             }
             "sync_done" -> {
                 _prompt.value = event.detail["message"] ?: "Posição conferida."
             }
             "setup_needed", "engine_error" -> {
                 _prompt.value = event.detail["message"] ?: _prompt.value
-                say(_prompt.value)
+                sayFixed("PARTIDA", "problema", _prompt.value, detail = _prompt.value)
             }
             "ready", "your_turn" -> {
                 _highlight.value = _highlight.value?.copy(awaitingBoard = false)
@@ -2353,12 +2391,12 @@ class TrainingFacade(
                 _highlight.value = null
                 _gameActive.value = true
                 _prompt.value = event.detail["message"] ?: "Lance desfeito."
-                say(_prompt.value)
+                sayFixed("PARTIDA", "desfeito", _prompt.value, skipWhenCatalog = true) // o diretor fala o TAKEBACK logo abaixo
                 speak(director.onTakeback(remainingPlies = snap.movesUci.size))
             }
             "placement_unrecognized", "wrong_turn", "engine_move_mismatch" -> {
                 _prompt.value = event.detail["message"] ?: "Confira a posição no tabuleiro."
-                say(_prompt.value)
+                sayFixed("PARTIDA", "confira", _prompt.value, detail = _prompt.value)
             }
             "user_move" -> {
                 _highlight.value = event.detail["uci"]?.let(::highlightFromUci)
@@ -2373,7 +2411,7 @@ class TrainingFacade(
                 }
                 _prompt.value = event.detail["message"] ?: "Mova a peça indicada."
                 _coachPhase.value = phase
-                if (!_screenMode.value) say(_prompt.value)
+                if (!_screenMode.value) sayFixed("PARTIDA", "mova", _prompt.value, detail = _prompt.value)
             }
             "game_over" -> {
                 saveSession(gl, finished = true)
@@ -2383,7 +2421,7 @@ class TrainingFacade(
                 val reason = event.detail["reason"].orEmpty()
                 _gameOver.value = GameOutcome(result.ifEmpty { "*" }, reason.ifEmpty { null })
                 _prompt.value = "Fim de partida: $result${if (reason.isNotEmpty()) " ($reason)" else ""}."
-                say(_prompt.value, SpeechPriority.HIGH)
+                sayFixed("PARTIDA", "encerrada", _prompt.value, SpeechPriority.HIGH, skipWhenCatalog = true) // o diretor fala o FIM logo abaixo
                 speak(director.onGameOver(app.chesstier.data.playerScore(result, userColor.name.lowercase()), reason))
                 // Marks are taken here, before any wait: leaving the screen while the analysis runs cannot drop them.
                 val settledFloor = challengeFloor
@@ -2403,7 +2441,11 @@ class TrainingFacade(
                 val playerSide = if (userColor == PlayerColor.WHITE) app.chesstier.analysis.Side.WHITE else app.chesstier.analysis.Side.BLACK
                 val moments = KeyMomentPicker.pick(analyses, insights, playerSide)
                 val score = app.chesstier.data.playerScore(result, userColor.name.lowercase())
-                val review = PostGameSummary.specs(score, reason, moments, insights).mapNotNull { writeText(it) }.joinToString(" ")
+                val reviewVoices = PostGameSummary.specs(score, reason, moments, insights).mapNotNull { writeVoice(it) }
+                val review = reviewVoices.joinToString(" ") { it.first }
+                // Todas as frases da revisão vindas do catálogo: toca cada id em sequência e a casa/lance fica no texto menor (#651).
+                val reviewIds = if (reviewVoices.isNotEmpty() && reviewVoices.all { it.second != null }) reviewVoices.flatMap { it.second!!.ids } else emptyList()
+                val reviewDetail = reviewVoices.mapNotNull { it.second?.detail }.joinToString(" · ").ifEmpty { null }
                 _lastReview.value = GameReview(review, moments)
                 val gameAnalysis = runCatching {
                     kotlinx.serialization.json.Json.encodeToString(
@@ -2412,7 +2454,8 @@ class TrainingFacade(
                     )
                 }.getOrDefault("[]")
                 _coachPhase.value = CoachPhase.POST_GAME
-                say(review)
+                say(review, ids = reviewIds)
+                _coachDetail.value = reviewDetail
                 // A challenge replaces the regular Elo update: it is computed over the rating before this game.
                 val ratingBeforeGame = _profile.value.estimatedRating
                 progress.addGame(
@@ -2477,6 +2520,7 @@ class TrainingFacade(
     private companion object {
         val SARAH_ID = app.chesstier.lessons.TutorLessons.SARAH.tutorId
         const val MAX_FEED = 100
+        const val DEFAULT_SETUP_INTRO = "Tabuleiro conectado."
         /** Prioridade do diretor a partir da qual a fala interrompe a de rotina (blunder = 95). */
         const val HIGH_SPEECH_FROM = 90
 

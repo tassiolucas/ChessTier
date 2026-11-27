@@ -2206,5 +2206,1279 @@
    "texto": "Gato cai de pé, você também.",
    "tag": "calm"
   }
+ ],
+ "falas": [
+  {
+   "id": "OPINIAO.develop_good.1",
+   "texto": "Boa. Peça em jogo vale mais do que peça dormindo no canto.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.develop_neutral.1",
+   "texto": "Peça fora de casa, ponto para você. Ainda dá para melhorar o lugar dela.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.develop_neutral.2",
+   "texto": "Uma peça saiu. Agora veja se ela tem espaço para ir mais longe.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.develop_poor.1",
+   "texto": "Quase. Colocar peça em jogo é certo, só repare onde ela fica mais livre.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.develop_poor.2",
+   "texto": "Mexer uma peça é certo, só repare onde ela fica mais livre.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.center_good.1",
+   "texto": "Boa. O centro é o coração do tabuleiro, e daí suas peças vão para todo lado.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.center_good.2",
+   "texto": "Isso, centro! Do meio, as peças alcançam os dois lados.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.center_good.3",
+   "texto": "Lance de quem entendeu o jogo: centro primeiro, o resto depois.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.center_neutral.1",
+   "texto": "O lance mexe com o centro, mas pouco. Veja se dá para ocupar as casas do meio de verdade.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.center_neutral.2",
+   "texto": "Está chegando perto do centro. Mais um passo e fica ótimo.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.center_neutral.3",
+   "texto": "Boa direção. Lembre: peças no centro enxergam mais casas.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.center_poor.1",
+   "texto": "Quase. O centro ainda está com o adversário. Tente trazer uma peça para perto dele.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.center_poor.2",
+   "texto": "Olhe o meio do tabuleiro: ele está mais cheio do lado do adversário. Vale disputar.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.center_poor.3",
+   "texto": "Calma, o centro ainda dá tempo. Mova um peão ou peça para lá no próximo lance.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.castle_prep_good.1",
+   "texto": "Bom! Você abriu caminho para o roque. Ele põe o rei em segurança e a torre em jogo, dois ganhos num lance.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.castle_prep_good.2",
+   "texto": "Gostei. Falta pouco para o roque, que é o rei indo para o canto, bem protegido.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.castle_prep_good.3",
+   "texto": "Isso, caminho livre. Agora dá para rocar quando quiser.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.castle_prep_neutral.1",
+   "texto": "Falta pouca coisa para o roque. Confira se o caminho do rei está livre.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.castle_prep_neutral.2",
+   "texto": "Está se ajeitando para rocar. Repare se alguma peça ainda atrapalha.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.castle_prep_neutral.3",
+   "texto": "Seguimos com o plano do roque, sem pressa.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.castle_prep_poor.1",
+   "texto": "Ainda tem uma peça entre o rei e a torre. Libere esse caminho para o roque.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.castle_prep_poor.2",
+   "texto": "O rei está no meio, onde fica exposto. Pense em rocar logo.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.castle_prep_poor.3",
+   "texto": "Cuidado com o rei parado no centro: as linhas abrem rápido ali. O roque resolve.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.castle_done.1",
+   "texto": "Roque feito! Rei no canto, protegido, e a torre pronta para jogar.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.castle_done.2",
+   "texto": "Muito bem. Agora o rei está seguro e dá para atacar com tranquilidade.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.castle_done.3",
+   "texto": "Esse é um lance que eu amo ver. O rei fora do meio da confusão.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.attack_good.1",
+   "texto": "Gostei da pressão. Ameaçar faz o adversário jogar o que você quer.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.attack_good.2",
+   "texto": "Você está com a iniciativa, ou seja, é você quem decide o ritmo. Bonito.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.attack_good.3",
+   "texto": "Gato na espreita, adversário na defensiva. Gostei.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.attack_neutral.1",
+   "texto": "É uma ameaça pequena. Vale pensar se ela leva a algo.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.attack_neutral.2",
+   "texto": "Está atacando, ok. Antes de continuar, olhe se suas peças estão seguras também.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.attack_neutral.3",
+   "texto": "Ataque simples. Veja se dá para juntar mais uma peça nele.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.attack_poor.1",
+   "texto": "Atacar é bom, só confira antes se a peça não vira alvo. Peça sozinha no ataque costuma ser capturada.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.attack_poor.2",
+   "texto": "A ameaça existe, mas o adversário defende fácil. Procure uma que ele não consiga parar.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.attack_poor.3",
+   "texto": "Calma. Atacar com uma peça só raramente dá certo. Chame reforço.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.trade_good.1",
+   "texto": "Boa troca. Quem está na frente ganha com menos peças no tabuleiro.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.trade_good.2",
+   "texto": "Gostei. Trocar simplificou o jogo e você segue na frente.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.trade_good.3",
+   "texto": "Troca certa na hora certa. Menos peças, menos susto.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.trade_neutral.1",
+   "texto": "Troca igual: uma peça de cada lado. Agora confira se sua posição ficou boa.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.trade_neutral.2",
+   "texto": "Trocou, e ficou empatado em material. Veja quem tem as peças mais ativas.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.trade_neutral.3",
+   "texto": "Troca justa. O que importa agora é para onde sua peça vai.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.trade_poor.1",
+   "texto": "Essa troca custou mais do que você ganhou. Antes de trocar, some o valor das duas peças.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.trade_poor.2",
+   "texto": "Tudo bem, acontece. Peça maior por peça menor perde pontos. Repare no valor delas da próxima vez.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.trade_poor.3",
+   "texto": "Trocou, mas deu uma peça melhor por uma pior. Vale contar antes.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.capture_free.1",
+   "texto": "Boa captura. A peça estava sozinha e você aproveitou.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.capture_free.2",
+   "texto": "Gostei de ver. Peça solta é presente, e você abriu.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.capture_free.3",
+   "texto": "Material de graça, sem risco. Perfeito.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.passive_neutral.1",
+   "texto": "Lance tranquilo. Quando puder, procure algo que faça a posição andar.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.passive_neutral.2",
+   "texto": "Está seguro, mas parado. Pense no que sua peça poderia atacar.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.passive_neutral.3",
+   "texto": "Sem pressa, mas lembre: peça ativa vale mais que peça escondida.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.passive_poor.1",
+   "texto": "Esse lance não mudou muito a posição. Tente achar um que ameace ou melhore uma peça.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.passive_poor.2",
+   "texto": "O jogo está pedindo ação. Que tal levar uma peça para onde ela enxerga mais?",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.passive_poor.3",
+   "texto": "Quase parado. Procure uma peça que ainda não saiu e coloque em jogo.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.repeat_poor.1",
+   "texto": "Você já mexeu nele. Que tal trazer outra peça para brincar?",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.repeat_poor.2",
+   "texto": "Calma. No começo o ideal é mexer cada peça uma vez antes de repetir.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.repeat_poor.3",
+   "texto": "Mover a mesma peça duas vezes dá tempo para o adversário se ajeitar. Tente outra.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.queen_early_neutral.1",
+   "texto": "A dama saiu cedo. Ela é forte, mas fica exposta. Cuide dela.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.queen_early_neutral.2",
+   "texto": "Dama em jogo. Cuidado para não ser atacada por uma peça menor.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.queen_early_neutral.3",
+   "texto": "Ela está segura por enquanto. Cavalos e bispos primeiro costuma ser melhor.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.queen_early_poor.1",
+   "texto": "Dama cedo vira alvo, porque o adversário ataca com uma peça menor e você tem de fugir. Cavalo e bispo antes.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.queen_early_poor.2",
+   "texto": "Cuidado. A dama é a peça mais valiosa e não deve ficar na linha de frente tão cedo.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.queen_early_poor.3",
+   "texto": "Quase. Deixe a dama para depois e traga os cavalos e bispos primeiro.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.pawn_neutral.1",
+   "texto": "Lance de peão. Ok, mas as peças ainda têm trabalho a fazer.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.pawn_neutral.2",
+   "texto": "Pode ser útil mais tarde. Por agora, olhe se alguma peça pode sair.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.pawn_neutral.3",
+   "texto": "Peão andou. Repare se isso ajuda seu cavalo ou bispo.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.pawn_poor.1",
+   "texto": "Peão da beirada anda devagar e pouco ajuda agora. Dê preferência a cavalos e bispos.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.pawn_poor.2",
+   "texto": "Peão não volta. Antes de mexer, pergunte se uma peça ainda parada não precisa mais.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.pawn_poor.3",
+   "texto": "Por agora, tem coisa mais urgente do que esse peão. Olhe as peças que ainda estão em casa.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.lag_neutral.1",
+   "texto": "Ainda tem várias peças em casa. Quando puder, traga mais uma para jogar.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.lag_neutral.2",
+   "texto": "Vale lembrar: cavalos e bispos ainda esperam sua vez de sair.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.lag_neutral.3",
+   "texto": "Seu time está meio dormindo. Aos poucos, vá acordando as peças.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.check_good.1",
+   "texto": "Xeque com ideia. Agora o adversário tem de responder, e você escolhe o ritmo.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.check_good.2",
+   "texto": "Muito bem. O xeque obrigou o adversário e abriu algo para você.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.check_good.3",
+   "texto": "Boa. Xeque que ajuda de verdade.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.check_neutral.1",
+   "texto": "Xeque! O adversário vai se mexer, mas antes confira se você ganha algo com isso.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.check_neutral.2",
+   "texto": "Dá xeque, mas o adversário escapa fácil. Veja se a sua peça fica segura.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.check_neutral.3",
+   "texto": "Xeque dado. Lembre que ele só vale se levar a alguma vantagem.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.check_poor.1",
+   "texto": "Xeque por xeque não ganha nada. Pense no que vem depois dele.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.check_poor.2",
+   "texto": "Calma. Dar xeque é bonito, mas só vale se a sua peça continuar segura.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.generic_good.1",
+   "texto": "Boa jogada. Cada lance com um motivo, é assim que se joga.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.generic_good.2",
+   "texto": "Gostei do lance. A posição está firme.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.generic_good.3",
+   "texto": "Muito bem. Continue pensando assim.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "OPINIAO.generic_neutral.1",
+   "texto": "Lance ok. Antes do próximo, olhe o que o adversário pode fazer.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.generic_neutral.2",
+   "texto": "Segue o jogo. Fique de olho nas peças sem defesa, as suas e as dele.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.generic_neutral.3",
+   "texto": "Sem problemas. O que será que o adversário quer fazer agora?",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "OPINIAO.generic_poor.1",
+   "texto": "Tinha um lance melhor. Antes de jogar, olhe as ameaças do adversário.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.generic_poor.2",
+   "texto": "Esse lance não ajudou muito. Procure um que melhore uma peça ou crie uma ameaça.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "OPINIAO.generic_poor.3",
+   "texto": "Calma, acontece. Da próxima vez, pergunte: o que esse lance faz de bom?",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "CORRIGE.dev.1",
+   "texto": "Uma dica: ainda tem peças em casa. Cavalos e bispos rendem mais quando saem cedo.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "CORRIGE.dev.2",
+   "texto": "Reparou que seus cavalos e bispos ainda não saíram? Quando puder, traga um para jogar.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "CORRIGE.king.1",
+   "texto": "Uma dica: o rei no meio do tabuleiro fica exposto. O roque põe ele no canto, protegido.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "CORRIGE.king.2",
+   "texto": "Seu rei ainda está no centro. Quando der, prepare o roque. Ele resolve duas coisas de uma vez.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "CORRIGE.queen.1",
+   "texto": "Uma dica: dama cedo vira alvo. Cavalo e bispo primeiro costuma ser mais seguro.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "CORRIGE.queen.2",
+   "texto": "A dama é muito valiosa. Por ora, mantenha ela por perto e traga as peças menores.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "CORRIGE.repeat.1",
+   "texto": "Uma dica: no começo, mexer outra peça costuma render mais do que repetir a mesma.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "CORRIGE.repeat.2",
+   "texto": "Você já mexeu muito nesta peça. Dê a vez para as que ainda estão em casa.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "LEMBRA.dev.1",
+   "texto": "Só lembrando, sem cobrança: ainda tem peça esperando para entrar. Mas o jogo é seu.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "LEMBRA.dev.2",
+   "texto": "Última dica sobre isso: peças em jogo ajudam. Daqui para a frente, confio em você.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "LEMBRA.king.1",
+   "texto": "O rei ainda está no meio. Se quiser rocar, o caminho é esse. A decisão é sua.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "LEMBRA.king.2",
+   "texto": "Última lembrança do roque. Depois disso, deixo você jogar à vontade.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "LEMBRA.queen.1",
+   "texto": "A dama ainda está lá na frente. Só fique de olho nela.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "LEMBRA.queen.2",
+   "texto": "Sem sermão: apenas cuide da dama, que vale muito.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "LEMBRA.repeat.1",
+   "texto": "Mesma peça outra vez. Tudo bem, é seu jogo. Só lembrei.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "LEMBRA.repeat.2",
+   "texto": "Última vez que falo disso: trazer outra peça ajuda. O resto é por sua conta.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "CORRIGE.ok.1",
+   "texto": "Viu como ficou melhor? Gostei de ver.",
+   "tag": "happy",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "CORRIGE.ok.2",
+   "texto": "Isso. A posição já está bem mais redonda.",
+   "tag": "happy",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "CORRIGE.ok.3",
+   "texto": "Bom ajuste. Dá para sentir a diferença.",
+   "tag": "happy",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "SOLTA.perdida.1",
+   "texto": "Foi a peça sem defesa. Acontece. Da próxima vez, confira o que fica sozinho.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "SOLTA.perdida.2",
+   "texto": "Peça solta vira presente. Vale revisar sempre as duas pontas.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "PARTIDA.inicio.1",
+   "texto": "Peças no lugar? Então vamos jogar.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "PARTIDA.inicio.2",
+   "texto": "Respira fundo e boa partida.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "PARTIDA.inicio.3",
+   "texto": "Sem pressa: pense antes de cada lance.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "PARTIDA.inicio.4",
+   "texto": "Hoje vale tentar algo novo, certo?",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "PARTIDA.inicio.5",
+   "texto": "Estou aqui do seu lado. Pode começar.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "PARTIDA.inicio.6",
+   "texto": "Centro, desenvolvimento, rei seguro. Vamos lá!",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "PARTIDA.inicio.7",
+   "texto": "Vamos treinar! Errar também ensina.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "PARTIDA.inicio.8",
+   "texto": "Mais uma partida boa pela frente.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "PARTIDA.inicio.9",
+   "texto": "Confio no seu jogo. Faça o primeiro lance.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "PARTIDA.sem_jogo.1",
+   "texto": "Comece uma partida pelo menu e eu dou dicas a cada lance.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "PARTIDA.sem_jogo.2",
+   "texto": "Assim que a partida começar, eu ajudo com dicas.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "PARTIDA.sem_volta.1",
+   "texto": "Agora não dá para voltar. Espere a sua vez.",
+   "tag": "calm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PARTIDA.sem_volta.2",
+   "texto": "Ainda não dá para voltar o lance. Espere um instante.",
+   "tag": "calm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PARTIDA.ajuste.1",
+   "texto": "Coloque as peças nas casas acesas e a gente continua.",
+   "tag": "calm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PARTIDA.desconectou.1",
+   "texto": "O tabuleiro desconectou. Seguimos na tela: toque na peça e depois na casa.",
+   "tag": "concerned",
+   "expressao": "worried"
+  },
+  {
+   "id": "PARTIDA.tabuleiro_pronto.1",
+   "texto": "Tabuleiro conectado. Já está na posição inicial: escolha a cor e começamos.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "PARTIDA.tabuleiro_arrume.1",
+   "texto": "Tabuleiro conectado. Arrume a posição inicial nas casas acesas e escolha a cor.",
+   "tag": "calm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PARTIDA.antes_arrume.1",
+   "texto": "Antes de começar, arrume a posição inicial nas casas acesas e escolha a cor.",
+   "tag": "calm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PARTIDA.tudo_pronto.1",
+   "texto": "Tudo pronto. Escolha a cor e começamos.",
+   "tag": "happy",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "PARTIDA.encerrada.1",
+   "texto": "A última partida terminou. Escolha a cor e começamos outra.",
+   "tag": "warm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PARTIDA.escolha_cor.1",
+   "texto": "Escolha brancas ou pretas para começar.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "PARTIDA.desfeito.1",
+   "texto": "Lance desfeito. Pode jogar de novo.",
+   "tag": "calm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PARTIDA.desfeito.2",
+   "texto": "Voltamos um lance. Agora é com você.",
+   "tag": "calm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PARTIDA.confira.1",
+   "texto": "Confira a posição no tabuleiro, por favor.",
+   "tag": "calm",
+   "expressao": "thinking"
+  },
+  {
+   "id": "PARTIDA.mova.1",
+   "texto": "Joguei. Mova a peça no tabuleiro, nas casas acesas.",
+   "tag": "calm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PARTIDA.mova.2",
+   "texto": "Meu lance está nas casas acesas. Mova a peça por mim.",
+   "tag": "calm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PARTIDA.problema.1",
+   "texto": "Algo não saiu como esperado. Veja o aviso abaixo e tente de novo.",
+   "tag": "concerned",
+   "expressao": "worried"
+  },
+  {
+   "id": "MAPA.volta.1",
+   "texto": "Bom te ver de volta. Pronto para mais uma?",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "MAPA.volta.2",
+   "texto": "Que bom que voltou. Vamos jogar?",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "MAPA.conhecer.1",
+   "texto": "Prazer em te conhecer. Faça qualquer lance e eu vou ensinando no caminho.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "MAPA.conhecer.2",
+   "texto": "Muito prazer. Pode começar, eu explico tudo no caminho.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "MAPA.intro.1",
+   "texto": "Oi! Eu sou a Sarah. Aqui a gente começa devagar, igual gato chegando em casa nova. Primeiro: como cada peça anda.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "PASSOS.intro.1",
+   "texto": "Oi, eu sou a Sarah! Você não precisa saber nada de xadrez. Eu mostro tudo, um passo de cada vez.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "PASSOS.tabuleiro.1",
+   "texto": "Ele tem sessenta e quatro casas, em oito colunas e oito fileiras. Cada casa tem um nome.",
+   "tag": "warm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PASSOS.arrume_0.1",
+   "texto": "Vamos arrumar as peças. Segure um peão e arraste até uma casa marcada, ou toque no peão e na casa.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "PASSOS.arrume_1.1",
+   "texto": "Peões no lugar. Agora as torres: arraste cada uma até uma casa marcada.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "PASSOS.arrume_2.1",
+   "texto": "Agora os cavalos. Arraste cada um até uma casa marcada.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "PASSOS.arrume_3.1",
+   "texto": "Agora os bispos, ao lado dos cavalos.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "PASSOS.arrume_4.1",
+   "texto": "Falta a dama, na casa da sua cor, e o rei ao lado dela.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "PASSOS.arrume_5.1",
+   "texto": "Pronto! É assim que toda partida começa.",
+   "tag": "happy",
+   "expressao": "celebrating"
+  },
+  {
+   "id": "PASSOS.dica_peao.1",
+   "texto": "O peão fica na segunda fileira, bem na frente das outras peças.",
+   "tag": "calm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PASSOS.dica_torre.1",
+   "texto": "A torre fica no canto.",
+   "tag": "calm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PASSOS.dica_cavalo.1",
+   "texto": "O cavalo fica ao lado da torre.",
+   "tag": "calm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PASSOS.dica_bispo.1",
+   "texto": "O bispo fica ao lado do cavalo.",
+   "tag": "calm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PASSOS.dica_dama.1",
+   "texto": "A dama fica na casa da sua própria cor.",
+   "tag": "calm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PASSOS.dica_rei.1",
+   "texto": "O rei fica ao lado da dama.",
+   "tag": "calm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PASSOS.dica_lado.1",
+   "texto": "As brancas ficam embaixo e as pretas em cima.",
+   "tag": "calm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PASSOS.anda_torre.1",
+   "texto": "A torre anda em linha reta: para a frente, para trás e para os lados.",
+   "tag": "thoughtful",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PASSOS.anda_bispo.1",
+   "texto": "O bispo anda na diagonal, quantas casas quiser. Ele fica sempre na mesma cor de casa.",
+   "tag": "thoughtful",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PASSOS.anda_dama.1",
+   "texto": "A dama anda como a torre e o bispo juntos: em linha reta e na diagonal.",
+   "tag": "thoughtful",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PASSOS.anda_cavalo.1",
+   "texto": "O cavalo anda em L: duas casas numa direção e uma para o lado. Só ele pula por cima das peças.",
+   "tag": "thoughtful",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PASSOS.anda_rei.1",
+   "texto": "O rei anda uma casa para qualquer lado. É a peça mais importante: sem ele, não há jogo.",
+   "tag": "thoughtful",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PASSOS.anda_peao.1",
+   "texto": "O peão anda para a frente, uma casa de cada vez. No primeiro lance, pode andar duas.",
+   "tag": "thoughtful",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PASSOS.desafio_torre.1",
+   "texto": "Agora é com você. Pegue as três estrelas com a torre.",
+   "tag": "playful",
+   "expressao": "challenging"
+  },
+  {
+   "id": "PASSOS.desafio_bispo.1",
+   "texto": "Agora é com você. Pegue as três estrelas com o bispo.",
+   "tag": "playful",
+   "expressao": "challenging"
+  },
+  {
+   "id": "PASSOS.desafio_dama.1",
+   "texto": "Agora é com você. Pegue as três estrelas com a dama.",
+   "tag": "playful",
+   "expressao": "challenging"
+  },
+  {
+   "id": "PASSOS.desafio_cavalo.1",
+   "texto": "Agora é com você. Pegue as três estrelas com o cavalo.",
+   "tag": "playful",
+   "expressao": "challenging"
+  },
+  {
+   "id": "PASSOS.desafio_rei.1",
+   "texto": "Agora é com você. Pegue as três estrelas com o rei.",
+   "tag": "playful",
+   "expressao": "challenging"
+  },
+  {
+   "id": "PASSOS.desafio_peao.1",
+   "texto": "Agora é com você. Pegue as três estrelas com o peão.",
+   "tag": "playful",
+   "expressao": "challenging"
+  },
+  {
+   "id": "PASSOS.desafio_dica.1",
+   "texto": "Olhe a casa marcada: dá para chegar até a estrela por ali.",
+   "tag": "calm",
+   "expressao": "thinking"
+  },
+  {
+   "id": "PASSOS.desafio_fim.1",
+   "texto": "Isso! Você pegou todas as estrelas.",
+   "tag": "happy",
+   "expressao": "celebrating"
+  },
+  {
+   "id": "PASSOS.valores.1",
+   "texto": "Cada peça vale pontos. Quem fica com mais pontos está na frente. Toque em duas peças para comparar.",
+   "tag": "thoughtful",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PASSOS.captura_pense.1",
+   "texto": "Antes de capturar, pense: quanto vale cada uma?",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "PASSOS.captura_luz.1",
+   "texto": "Vou acender o caminho da torre até o alvo.",
+   "tag": "calm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "PASSOS.captura_quase.1",
+   "texto": "Quase! Essa não é a mais valiosa. Olhe de novo.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "PASSOS.captura_certa.1",
+   "texto": "Isso! A dama é a peça mais valiosa ao alcance.",
+   "tag": "happy",
+   "expressao": "celebrating"
+  },
+  {
+   "id": "PASSOS.fim.1",
+   "texto": "Muito bem! Agora você sabe como as peças andam e quanto elas valem.",
+   "tag": "happy",
+   "expressao": "celebrating"
+  },
+  {
+   "id": "PASSOS.teste_errou.1",
+   "texto": "Tudo bem! Vamos começar do zero, um passo de cada vez. Eu estou com você.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "TENTE.sozinho.1",
+   "texto": "Isso! Você achou sozinho um lance bom.",
+   "tag": "happy",
+   "expressao": "celebrating"
+  },
+  {
+   "id": "TENTE.sozinho.2",
+   "texto": "Excelente! Esse lance bom foi todo seu.",
+   "tag": "happy",
+   "expressao": "celebrating"
+  },
+  {
+   "id": "TENTE.com_dica.1",
+   "texto": "Muito bem! Com a dica, você achou um lance bom.",
+   "tag": "happy",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "TENTE.com_dica.2",
+   "texto": "Boa! A dica ajudou e você acertou.",
+   "tag": "happy",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "TENTE.ainda_nao.1",
+   "texto": "Ainda não foi esse. O melhor lance está na seta.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "TENTE.ainda_nao.2",
+   "texto": "Ainda não. Veja qual era o melhor lance.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "ENSINO.captura.1",
+   "texto": "Eu capturo uma peça que ficou sem defesa.",
+   "tag": "thoughtful",
+   "expressao": "confident"
+  },
+  {
+   "id": "ENSINO.captura.2",
+   "texto": "Essa peça ficou sozinha, e eu a capturo.",
+   "tag": "thoughtful",
+   "expressao": "confident"
+  },
+  {
+   "id": "ENSINO.ganho.1",
+   "texto": "Eu ganho material com a minha resposta.",
+   "tag": "thoughtful",
+   "expressao": "confident"
+  },
+  {
+   "id": "ENSINO.ganho.2",
+   "texto": "A minha resposta leva material.",
+   "tag": "thoughtful",
+   "expressao": "confident"
+  },
+  {
+   "id": "ENSINO.mate.1",
+   "texto": "Dali sai xeque-mate.",
+   "tag": "concerned",
+   "expressao": "confident"
+  },
+  {
+   "id": "ENSINO.mate.2",
+   "texto": "A minha resposta dá xeque-mate.",
+   "tag": "concerned",
+   "expressao": "confident"
+  },
+  {
+   "id": "ENSINO.resposta.1",
+   "texto": "Eu respondo e a sua posição fica difícil.",
+   "tag": "thoughtful",
+   "expressao": "confident"
+  },
+  {
+   "id": "ENSINO.resposta.2",
+   "texto": "A minha resposta deixa a sua posição difícil.",
+   "tag": "thoughtful",
+   "expressao": "confident"
+  },
+  {
+   "id": "REVISAO.vitoria.1",
+   "texto": "Partida encerrada, e você venceu. Parabéns.",
+   "tag": "happy",
+   "expressao": "celebrating"
+  },
+  {
+   "id": "REVISAO.derrota.1",
+   "texto": "Partida encerrada. Hoje não deu, mas cada partida ensina.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "REVISAO.empate.1",
+   "texto": "Partida encerrada em empate. Foi equilibrada.",
+   "tag": "warm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "REVISAO.fim.1",
+   "texto": "Partida encerrada.",
+   "tag": "warm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "REVISAO.melhor.1",
+   "texto": "Seu melhor momento está marcado na revisão.",
+   "tag": "happy",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "REVISAO.virada_jogador.1",
+   "texto": "A partida mudou num lance seu. Vale rever com calma.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "REVISAO.virada_adversario.1",
+   "texto": "A partida mudou num lance meu. Veja como aconteceu.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "REVISAO.foco.1",
+   "texto": "Para a próxima, vamos focar num ponto só: o tema da revisão.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "REVISAO.lance.1",
+   "texto": "Olhe este lance: ele guarda uma boa lição.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "MEMORIA.repete.1",
+   "texto": "De novo o mesmo erro. Vamos prestar atenção nisso.",
+   "tag": "thoughtful",
+   "expressao": "thinking"
+  },
+  {
+   "id": "MEMORIA.melhora.1",
+   "texto": "Algumas partidas seguidas sem esse erro. Evolução!",
+   "tag": "happy",
+   "expressao": "celebrating"
+  },
+  {
+   "id": "MEMORIA.foco.1",
+   "texto": "Hoje o foco é um tema só. Vamos com calma.",
+   "tag": "warm",
+   "expressao": "confident"
+  },
+  {
+   "id": "MEMORIA.novo.1",
+   "texto": "Assunto novo para hoje. Vou te mostrar com calma.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
+   "id": "MEMORIA.dominado.1",
+   "texto": "Conhecimento dominado! Bom trabalho.",
+   "tag": "happy",
+   "expressao": "celebrating"
+  },
+  {
+   "id": "MEMORIA.nivel.1",
+   "texto": "Você subiu de nível! Parabéns.",
+   "tag": "happy",
+   "expressao": "celebrating"
+  },
+  {
+   "id": "COMENTA.captura.1",
+   "texto": "Captura feita. Confira se não deixou nada solto.",
+   "tag": "calm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "COMENTA.xeque.1",
+   "texto": "Xeque! Veja o que ele tem como resposta.",
+   "tag": "concerned",
+   "expressao": "surprised"
+  },
+  {
+   "id": "COMENTA.roque.1",
+   "texto": "Roque feito. Rei mais seguro.",
+   "tag": "warm",
+   "expressao": "confident"
+  },
+  {
+   "id": "COMENTA.anotado.1",
+   "texto": "Lance anotado.",
+   "tag": "calm",
+   "expressao": "neutral"
+  },
+  {
+   "id": "ADVERSARIO.meu_lance.1",
+   "texto": "Esse foi o meu lance. Repare no plano.",
+   "tag": "playful",
+   "expressao": "confident"
+  },
+  {
+   "id": "ADVERSARIO.escorreguei.1",
+   "texto": "Opa, esse lance meu não foi dos melhores.",
+   "tag": "playful",
+   "expressao": "surprised"
+  }
  ]
 }

@@ -44,7 +44,8 @@ class SarahEventCatalogTest {
 
     @Test fun theCatalogParserExposesTagsAndExpressions() {
         val catalog = EventCatalog.parse(file.readText())
-        assertEquals(336, catalog.size)
+        val falas = (Json.parseToJsonElement(file.readText()).jsonObject["falas"] as JsonArray).size
+        assertEquals(336 + falas, catalog.size, "eventos + falas fixas (#651)")
         assertEquals(0, catalog.family("ESTADO").count { it.tag == null })
         assertEquals(listOf("confident"), catalog.variants("ESTADO", "virada_ruim").map { it.expression }.distinct())
         assertEquals(setOf("playful", "concerned", "calm"), listOf("acerto", "alerta", "calma").flatMap { catalog.flourishes(it) }.map { it.tag }.toSet())
