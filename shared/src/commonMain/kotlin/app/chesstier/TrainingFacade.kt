@@ -159,6 +159,8 @@ class TrainingFacade(
     private val time: app.chesstier.platform.TimeSource = app.chesstier.platform.SystemTimeSource,
     /** Time of the game clock (GameLoop); the print gate freezes it so the clock in the print is always the same (#682). */
     private val gameTime: app.chesstier.platform.TimeSource = app.chesstier.platform.SystemTimeSource,
+    /** Time of the coach's facial reactions (they fade back to neutral by wall clock); frozen by the print gate so the face never depends on runner speed (#682). */
+    reactionTime: app.chesstier.platform.TimeSource = time,
     /** Where lessons come from; tests inject their own. */
     private val lessons: (String) -> app.chesstier.lesson.Lesson? = app.chesstier.lesson.LessonLibrary::find,
     /** Where the player's board choice is saved (Options, #255). */
@@ -377,7 +379,7 @@ class TrainingFacade(
 
     /** Expressão do tutor na partida (#622), pelo [ReactionEngine]; o balão e o áudio seguem o texto, o rosto segue o jogo. */
     private val _expression = MutableStateFlow(Expression.NEUTRAL)
-    private val reactions = ReactionDriver(time) { _expression.value = it }
+    private val reactions = ReactionDriver(reactionTime) { _expression.value = it }
     val expression: StateFlow<Expression> = _expression
 
     /** A tela diz quando o oponente começa e termina de pensar (a base do rosto vira "pensando"). */

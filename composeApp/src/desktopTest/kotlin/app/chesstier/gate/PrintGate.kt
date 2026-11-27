@@ -61,6 +61,8 @@ internal class CaseResult(
 @OptIn(ExperimentalTestApi::class, ExperimentalComposeUiApi::class)
 internal object PrintGate {
     private const val DENSITY = 1f
+    private const val STABLE_FRAMES = 6
+    private const val MAX_SETTLE_STEPS = 60
 
     /** Game clock frozen: the print never shows a tick (clock and avatar are fixed in the gate, #682). */
     private const val FROZEN_NOW_MS = 1_800_000_000_000L
@@ -78,7 +80,7 @@ internal object PrintGate {
                 screen.journey?.let { repo.saveJourney(it) }
             }
         },
-        gameTime = { FROZEN_NOW_MS }, puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = { readLessonPack(it) },
+        gameTime = { FROZEN_NOW_MS }, reactionTime = { FROZEN_NOW_MS }, puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = { readLessonPack(it) },
     ).also { runBlocking { it.initialize(); it.completeFirstSteps(); screen.setup(it) } }
 
     private fun SkikoComposeUiTest.step(times: Int, sleepMs: Long = 40) = repeat(times) { mainClock.advanceTimeBy(250); Thread.sleep(sleepMs) }
@@ -110,6 +112,23 @@ internal object PrintGate {
         return moved
     }
 
+    /**
+     * The opponent's reply and the coach's face arrive off the main thread, at the speed of the runner. Steps frames until the print
+     * (and the face) is the same [STABLE_FRAMES] times in a row, so a slow runner prints the same as a fast one (#682). Capped: a
+     * screen that animates forever is captured as it is.
+     */
+    private fun SkikoComposeUiTest.settle(facade: TrainingFacade) {
+        var last: List<Any?>? = null
+        var same = 0
+        for (i in 0 until MAX_SETTLE_STEPS) {
+            val now = listOf(facade.expression.value, png(this).contentHashCode())
+            same = if (now == last) same + 1 else 0
+            if (same >= STABLE_FRAMES) return
+            last = now
+            mainClock.advanceTimeBy(250); Thread.sleep(100)
+        }
+    }
+
     private fun png(test: SkikoComposeUiTest): ByteArray =
         (Image.makeFromBitmap(test.onRoot().captureToImage().asSkiaBitmap()).encodeToData(EncodedImageFormat.PNG) ?: error("PNG vazio")).bytes
 
@@ -136,6 +155,7 @@ internal object PrintGate {
                 onNodeWithText(label).performClick()
                 step(10)
             }
+            if (screen.direct == null) settle(facade)
             val root = onRoot().fetchSemanticsNode().boundsInRoot
             fun inspect(scrolledToEnd: Boolean) {
                 val unmerged = onAllNodes(SemanticsMatcher("any") { true }, useUnmergedTree = true).fetchSemanticsNodes()
