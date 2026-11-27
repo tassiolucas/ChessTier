@@ -40,7 +40,7 @@ class OpeningIdeaWriter(
      *
      * A ideia da abertura (#651): a fala do nome ganha um segundo clipe, a fala falada da família (`IDEIA.<chave>.1`, sem casa nem lance), e o plano
      * concreto do lado da pessoa, com as casas, vai no detalhe silencioso. Uma fala só leva dois clipes: com bordão não há lugar e a família
-     * continua livre. Sem a fala da família no catálogo, devolve null e a fala sai por [write], como antes.
+     * continua livre. Sem a fala da família no catálogo, a fala sai só com o clipe do nome.
      */
     override suspend fun writeLine(spec: UtteranceSpec, ctx: WriterContext): VoiceLine? {
         val line = (delegate as? LineWriter)?.writeLine(spec, ctx) ?: return null
@@ -48,7 +48,7 @@ class OpeningIdeaWriter(
         if (spec.intent != Intent.NAME_OPENING) return line
         return mutex.withLock {
             val telling = ideaToTell(spec) ?: return@withLock line
-            val clip = (delegate as LineWriter).fixedClip(ctx.coach.id, "IDEIA", telling.idea.voiceKey) ?: return@withLock null
+            val clip = (delegate as LineWriter).fixedClip(ctx.coach.id, "IDEIA", telling.idea.voiceKey) ?: return@withLock line // sem a fala da família, o nome sai com o clipe dele (antes saía sem id e a Sarah ficava muda)
             if (line.clips.size > 1) return@withLock line
             told += telling.idea.family
             VoiceLine(line.clips + clip, telling.sentence)

@@ -65,17 +65,36 @@ class PackSpeechEngine(
         player.setVolume(voice.volume)
         val clips = repository.lookupClips(ids, text, owner)
         when {
-            clips != null -> play(mine, clips, text, ids, owner, voice, onDone)
+            clips != null -> {
+                logChoice(owner, ids, "pack", "ok")
+                play(mine, clips, text, ids, owner, voice, onDone)
+            }
             scope != null && repository.hasPendingClips(ids, text, owner) -> scope.launch {
                 val fetched = withTimeoutOrNull(ON_DEMAND_WAIT_MS) { repository.ensureClips(ids, text, owner) }
                 when {
                     mine != generation -> onDone() // cortada enquanto baixava; o SpeechQueue ignora o aviso
-                    fetched != null -> play(mine, fetched, text, ids, owner, voice, onDone)
-                    else -> fallback(text, voice, owner, onDone)
+                    fetched != null -> {
+                        logChoice(owner, ids, "pack", "baixou sob demanda")
+                        play(mine, fetched, text, ids, owner, voice, onDone)
+                    }
+                    else -> {
+                        logChoice(owner, ids, fallbackEngine(owner), "sob demanda não chegou em ${ON_DEMAND_WAIT_MS}ms")
+                        fallback(text, voice, owner, onDone)
+                    }
                 }
             }
-            else -> fallback(text, voice, owner, onDone)
+            else -> {
+                logChoice(owner, ids, fallbackEngine(owner), if (repository.hasPack || repository.loadingPack) "sem clipe no pacote do owner" else "sem pacote")
+                fallback(text, voice, owner, onDone)
+            }
         }
+    }
+
+    private fun fallbackEngine(owner: String?) = if (repository.isTtsFree(owner)) "text" else "tts"
+
+    /** Uma linha por fala: quem fala, os ids, o motor escolhido e o estado que decidiu (permanente, `ChessTier/Voice`). */
+    private fun logChoice(owner: String?, ids: List<String>, engine: String, why: String) {
+        log("fala owner=${owner ?: "-"} ids=${ids.joinToString("+").ifEmpty { "-" }} motor=$engine available=$available hasPack=${repository.hasPack} loadingPack=${repository.loadingPack} motivo=$why")
     }
 
     /** Toca as [clips] da fala em sequência (bordão e frase); o balão acompanha o alinhamento das duas juntas. */
