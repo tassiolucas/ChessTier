@@ -87,7 +87,7 @@ class TutorLessonsTest {
     }
 
     @Test fun newProgressStartsAtStopOneWithTheRestLocked() {
-        val p = LessonProgress()
+        val p = LessonProgress(firstSteps = true)
         assertEquals(1, p.currentStop(trail)?.number)
         assertEquals(LessonState.CURRENT, p.stateOf(trail, 1))
         assertEquals(LessonState.LOCKED, p.stateOf(trail, 2))

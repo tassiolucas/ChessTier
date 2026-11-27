@@ -6,6 +6,7 @@ import app.chesstier.coach.CoachVoice
 import app.chesstier.resources.Res
 import app.chesstier.resources.coach_lia
 import app.chesstier.resources.coach_phael
+import app.chesstier.resources.coach_sara
 import app.chesstier.speech.VoiceSpec
 import org.jetbrains.compose.resources.DrawableResource
 
@@ -71,9 +72,18 @@ object CoachCharacters {
         voice = app.chesstier.coach.CoachPersonas.Phael.voice,
     )
 
+    /** A Sarah é a primeira tutora (#548) e o padrão do perfil novo (#627); ainda não é escolhível, então fica fora de [all]. */
+    val Sarah = CoachCharacter(
+        id = "sarah",
+        name = "Sarah",
+        portrait = Res.drawable.coach_sara,
+        tagline = "A primeira tutora da Rua dos Gatos. Paciente e direta.",
+        voice = app.chesstier.coach.CoachPersonas.Sarah.voice,
+    )
+
     val all: List<CoachCharacter> = listOf(Phael, Lia)
 
-    fun byId(id: String?): CoachCharacter = all.firstOrNull { it.id == id } ?: Lia
+    fun byId(id: String?): CoachCharacter = (all + Sarah).firstOrNull { it.id == id } ?: Lia
 }
 
 /** Personagem atual (fornecida pelo App a partir do perfil do jogador). */

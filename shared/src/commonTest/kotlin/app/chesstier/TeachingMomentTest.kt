@@ -96,6 +96,10 @@ class TeachingMomentsTest {
         assertEquals(BoardArrow("c8", "g4", ArrowStyle.THREAT), moment.arrows.first())
         assertEquals(ArrowStyle.IDEA, moment.arrows[1].style)
         assertTrue(moment.explanation.contains("a dama"), moment.explanation)
+        // D1 (#627): a frase falada não traz casa nem lance; eles vão para o detalhe silencioso.
+        val squareOrSan = Regex("""\b[a-h][1-8]\b|\b[KQRBN]?[a-h]?x?[a-h][1-8]\b""")
+        assertFalse(squareOrSan.containsMatchIn(moment.explanation), moment.explanation)
+        assertTrue(squareOrSan.containsMatchIn(assertNotNull(moment.detail)), "o lance vai para o detalhe: ${moment.detail}")
         assertEquals(listOf(TeachingChoice.CONTINUE, TeachingChoice.RETRY, TeachingChoice.TAKEBACK), moment.options.map { it.first })
     }
 
@@ -123,6 +127,7 @@ class FacadeTeachingTest {
         val moment = real { facade.teaching.first { it != null } }!!
         assertEquals("g4", moment.arrows.first().to)
         assertEquals(1, engine.calls, "o oponente espera durante o momento de ensino")
+        assertEquals(moment.detail, real { facade.coachDetail.first { it != null } }, "o lance aparece no detalhe silencioso")
         facade.resolveTeaching(TeachingChoice.TAKEBACK)
         real { play.await() }
         assertEquals(listOf("e4", "d5"), facade.moves.value)

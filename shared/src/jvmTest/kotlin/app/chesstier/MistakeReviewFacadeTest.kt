@@ -1,0 +1,145 @@
+package app.chesstier
+
+import app.chesstier.board.MockChessnutBoard
+import app.chesstier.chess.ChessGame
+import app.chesstier.chess.Move
+import app.chesstier.data.InMemoryKeyValueStore
+import app.chesstier.insight.Concept
+import app.chesstier.journey.Roster
+import app.chesstier.lesson.Lesson
+import app.chesstier.lesson.LessonStep
+import app.chesstier.lessons.LessonFormat
+import app.chesstier.lessons.TutorLessons
+import app.chesstier.mistakes.MistakeOrigin
+import app.chesstier.platform.TimeSource
+import app.chesstier.puzzle.LessonPack
+import app.chesstier.puzzle.Puzzle
+import app.chesstier.puzzle.PuzzleAttempt
+import app.chesstier.puzzle.PuzzleBank
+import kotlinx.coroutines.runBlocking
+import java.io.File
+import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+/** #569: mistakes of lessons and puzzles reach the log, and the Treino livre walks the spaced queue over several days. */
+class MistakeReviewFacadeTest {
+    private val day = 86_400_000L
+    private val scholar = "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4"
+    private var now = 100 * day
+    private val store = InMemoryKeyValueStore()
+    private val dir = "../composeApp/src/commonMain/composeResources/files/lessons/"
+    private fun pack(floor: Int): LessonPack? =
+        File(dir + "floor-${floor.toString().padStart(2, '0')}.tsv").takeIf { it.exists() }?.let { LessonPack.parse(it.readText()) }
+
+    private val askLesson = Lesson("t1", "O mate do pastor", listOf(LessonStep.Ask(scholar, "Qual lance?", setOf(Move.fromUci("h5f7")!!), listOf("Olhe f7"), "Isso")))
+
+    private suspend fun newFacade() = TrainingFacade(
+        board = MockChessnutBoard(), random = Random(7), boardStore = store, time = TimeSource { now },
+        lessonPacks = { pack(it) }, lessons = { if (it == "t1") askLesson else null },
+        puzzleBank = PuzzleBank(listOf(Puzzle("p1", scholar, listOf("h5f7"), 1000, setOf(Concept.CHECKMATE)))),
+    ).also { it.initialize(); it.onDevShake(); it.confirmDevMode() }
+
+    private fun wrongMove(fen: String, right: String): String =
+        ChessGame.fromFen(fen).legalMoves().map { it.uci() }.first { it != right && !ChessGame.fromFen(fen).copy().also { g -> g.applyMove(Move.fromUci(it)!!) }.isCheckmate() }
+
+    @Test fun `a wrong answer in a lesson step is filed with the lesson as origin`() = runBlocking {
+        val facade = newFacade()
+        assertTrue(facade.startLesson("t1"))
+        facade.lessonMove(wrongMove(scholar, "h5f7"))
+        val entry = facade.mistakes.value.entries.single()
+        assertEquals(MistakeOrigin.LESSON, entry.origin)
+        assertEquals("h5f7", entry.bestUci)
+        assertEquals(scholar, entry.fen)
+        assertEquals("O mate do pastor", entry.source)
+    }
+
+    @Test fun `a right answer in a lesson step files nothing`() = runBlocking {
+        val facade = newFacade()
+        facade.startLesson("t1")
+        facade.lessonMove("h5f7")
+        assertTrue(facade.mistakes.value.entries.isEmpty())
+    }
+
+    @Test fun `a wrong move on a lesson stop puzzle is filed as a lesson mistake with the tutor and theme`() = runBlocking {
+        val facade = newFacade()
+        val tutor = Roster.all.first()
+        val trail = TutorLessons.all.first { it.tutorId == tutor.id }
+        val stop = trail.lessons.first { it.kind is LessonFormat.Puzzles }
+        assertTrue(facade.startTrailPuzzle(stop, trail))
+        val run = assertNotNull(facade.puzzleRun.value)
+        val right = assertNotNull(pack(tutor.floor)).positions.first { it.id == run.puzzleId }.solution.first()
+        assertEquals(PuzzleAttempt.Wrong, facade.puzzleMove(wrongMove(run.fen, right)))
+        val entry = facade.mistakes.value.entries.single()
+        assertEquals(MistakeOrigin.LESSON, entry.origin)
+        assertEquals(right, entry.bestUci)
+        assertTrue(trail.tutorName in entry.source && stop.name in entry.source, entry.source)
+    }
+
+    @Test fun `a wrong move on a loose puzzle is filed as a puzzle mistake with its concept`() = runBlocking {
+        val facade = newFacade()
+        assertTrue(facade.startPuzzle(Concept.CHECKMATE))
+        facade.puzzleMove(wrongMove(scholar, "h5f7"))
+        val entry = facade.mistakes.value.entries.single()
+        assertEquals(MistakeOrigin.PUZZLE, entry.origin)
+        assertEquals(Concept.CHECKMATE.displayName, entry.theme)
+    }
+
+    @Test fun `the log survives a restart`() = runBlocking {
+        val first = newFacade()
+        first.startPuzzle(Concept.CHECKMATE)
+        first.puzzleMove(wrongMove(scholar, "h5f7"))
+        val again = newFacade()
+        assertEquals(first.mistakes.value.entries, again.mistakes.value.entries)
+    }
+
+    @Test fun `without mistakes there is nothing to review`() = runBlocking {
+        assertFalse(newFacade().startMistakeReview())
+    }
+
+    @Test fun `the review shows the mistake, and two right answers on different days master it`() = runBlocking {
+        val facade = newFacade()
+        facade.reportMistake(MistakeOrigin.GAME, scholar, "h5f7", "Sarah", "Erro na partida")
+        assertTrue(facade.startMistakeReview())
+        assertEquals(scholar, facade.puzzleRun.value!!.fen)
+        assertEquals("Sarah", facade.reviewedMistake()!!.source)
+        facade.puzzleMove("h5f7") // same day as the miss: does not count, waits for tomorrow
+        facade.endPuzzle()
+        assertFalse(facade.startMistakeReview(), "nothing left today")
+        now += day
+        assertTrue(facade.startMistakeReview()); facade.puzzleMove("h5f7"); facade.endPuzzle()
+        assertEquals(1, facade.mistakes.value.entries.single().correctDays.size)
+        assertFalse(facade.startMistakeReview(), "after a right answer it waits for another day")
+        now += day
+        assertTrue(facade.startMistakeReview()); facade.puzzleMove("h5f7"); facade.endPuzzle()
+        assertTrue(facade.mistakes.value.entries.single().mastered)
+        assertFalse(facade.startMistakeReview())
+    }
+
+    @Test fun `two wrong tries in the review count one miss and the puzzle rating stays`() = runBlocking {
+        val facade = newFacade()
+        facade.reportMistake(MistakeOrigin.PUZZLE, scholar, "h5f7", "", "Mate")
+        val ratingBefore = facade.puzzleTraining.value.rating
+        assertTrue(facade.startMistakeReview())
+        facade.puzzleMove("a2a3"); facade.puzzleMove("b2b3")
+        facade.endPuzzle()
+        assertEquals(2, facade.mistakes.value.entries.single().misses)
+        assertEquals(ratingBefore, facade.puzzleTraining.value.rating)
+        assertTrue(facade.puzzleTraining.value.solved.isEmpty())
+    }
+
+    @Test fun `a wrong answer on a later day wipes the right answers so far`() = runBlocking {
+        val facade = newFacade()
+        facade.reportMistake(MistakeOrigin.PUZZLE, scholar, "h5f7", "", "Mate")
+        now += day
+        facade.startMistakeReview(); facade.puzzleMove("h5f7"); facade.endPuzzle()
+        now += 3 * day
+        facade.startMistakeReview(); facade.puzzleMove("a2a3"); facade.endPuzzle()
+        val entry = facade.mistakes.value.entries.single()
+        assertEquals(emptyList(), entry.correctDays)
+        assertEquals(3, entry.required, "a repeated mistake now needs three days")
+    }
+}

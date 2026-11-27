@@ -23,7 +23,7 @@ data class MoveDifference(val playedSan: String, val expectedSan: String, val li
 sealed interface TrainingAnswer {
     /** [opponentReply] is the line's answer in English SAN, null when none or when a card/hard position is answered. */
     data class Right(val san: String, val why: MoveWhy, val opponentReply: String?) : TrainingAnswer
-    data class Wrong(val difference: MoveDifference, val playedArrow: Pair<String, String>, val expectedArrow: Pair<String, String>) : TrainingAnswer
+    data class Wrong(val difference: MoveDifference, val playedArrow: Pair<String, String>, val expectedArrow: Pair<String, String>, val playedFen: String = "") : TrainingAnswer
     /** Not a legal move here: nothing changed. */
     data object Illegal : TrainingAnswer
     /** No move is expected now (intro or end). */
@@ -33,6 +33,11 @@ sealed interface TrainingAnswer {
 data class TrainingProgress(val done: Int, val total: Int)
 
 /** [answers] and [whys] are parallel: the first is the line's main answer; [why] is the main answer's. */
+/** A card of the pile waiting under the top one: its real position, drawn before it is needed (#520). */
+data class UpcomingCard(val fen: String)
+
+const val UPCOMING_MAX = 2
+
 private class Challenge(val key: String, val fen: String, val answers: List<Move>, val whys: List<MoveWhy>) {
     val why: MoveWhy get() = whys.first()
     /** The why of the answer played (the main one's when [move] is not an answer). */
@@ -100,6 +105,10 @@ class TrainingSession private constructor(
     val cardsBehind: Int get() = if (stage == TrainingStage.PILE) (queue.size - 1).coerceAtLeast(0) else 0
     /** Pile of the card that just left (the next one is not on the table yet): what is still queued. */
     val cardsQueued: Int get() = if (stage == TrainingStage.PILE) queue.size else 0
+    /** The cards under the one on the table (when [skipTable]) or the next ones to come (after a card left), loaded ahead: at most [UPCOMING_MAX]. */
+    fun upcoming(skipTable: Boolean): List<UpcomingCard> =
+        if (stage != TrainingStage.PILE) emptyList()
+        else queue.drop(if (skipTable) 1 else 0).take(UPCOMING_MAX).map { UpcomingCard(cards[it].fen) }
     val pileCounts: Map<PileSlot, Int> get() = PileSlot.entries.associateWith { s -> slots.values.count { it == s } }
     /** Cards that had to reach "Na cabeça" when the pile began (those already there from before are not counted). */
     var cardsInPlay = 0
@@ -162,7 +171,7 @@ class TrainingSession private constructor(
             }
             else -> { reply = steps[index].replySan; advance() }
         }
-        settles += settleOf(played, studentFen, replySan, completed = stage != before, exit = exit)
+        settles += settleOf(c.fen, played, studentFen, replySan, completed = stage != before, exit = exit)
         return TrainingAnswer.Right(why.san, why, reply)
     }
 
@@ -178,7 +187,8 @@ class TrainingSession private constructor(
             TrainingStage.PILE -> missCard()
             else -> Unit // hardest and runs: the position stays until the student plays the line's move
         }
-        return TrainingAnswer.Wrong(difference, move.from to move.to, expected.from to expected.to)
+        val playedFen = ChessGame.fromFen(c.fen).also { it.applyMove(move) }.fen()
+        return TrainingAnswer.Wrong(difference, move.from to move.to, expected.from to expected.to, playedFen)
     }
 
     /** A miss or a request for help on the card: it goes to "Voltam logo" now, but stays on the table until the line's move is played. */
@@ -204,7 +214,7 @@ class TrainingSession private constructor(
         }
     }
 
-    private fun settleOf(played: Move, studentFen: String, replySan: String?, completed: Boolean, exit: CardExit? = null): Settle {
+    private fun settleOf(fenBefore: String, played: Move, studentFen: String, replySan: String?, completed: Boolean, exit: CardExit? = null): Settle {
         val reply = replySan?.let { san -> ChessGame.fromFen(studentFen).let { g -> g.parseMove(san)?.also { g.applyMove(it) }?.let { m -> m to g.fen() } } }
         val closing = when {
             completed -> SettleTiming.COMPLETED_MS
@@ -216,7 +226,7 @@ class TrainingSession private constructor(
             BoardFrame(studentFen, played.from to played.to, SettleTiming.BEFORE_REPLY_MS),
             BoardFrame(reply.second, reply.first.from to reply.first.to, closing),
         )
-        return Settle(frames, completed, exit)
+        return Settle(frames, completed, exit, from = fenBefore)
     }
 
     private fun startRun(next: TrainingStage) {

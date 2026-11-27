@@ -10,7 +10,15 @@ data class OpeningIdea(
     val black: String,
     val breaks: String,
     val mistakes: String,
-)
+) {
+    /** A chave da fala falada da família no catálogo de voz (`IDEIA.<chave>.1`, #651): o plano concreto vai só no detalhe silencioso. */
+    val voiceKey: String
+        get() = family.lowercase().map { ACCENTS[it] ?: it }.joinToString("").replace(Regex("[^a-z0-9]+"), "_").trim('_')
+
+    private companion object {
+        val ACCENTS = mapOf('ü' to 'u', 'é' to 'e')
+    }
+}
 
 /** Ideias lidas do `ideas.json` (fronteira: entrada inválida é descartada e contada, nunca lança). */
 class OpeningIdeas(val ideas: List<OpeningIdea>, val rejected: Int) {

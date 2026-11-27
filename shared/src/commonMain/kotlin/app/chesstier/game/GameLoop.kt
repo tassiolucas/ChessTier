@@ -69,7 +69,7 @@ class GameLoop(
     private val ambiguityGraceMs: Long = if (board is MockChessnutBoard) 0 else DEFAULT_GRACE_MS,
     private val opponentName: String = "Oponente",
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
-    private val timeControl: TimeControl? = TimeControl.DEFAULT,
+    val timeControl: TimeControl? = TimeControl.DEFAULT,
     private val timeSource: TimeSource = SystemTimeSource,
     /** Position the game starts from; null = the initial one. A custom one is only played on the screen board. */
     private val startFen: String? = null,
@@ -165,7 +165,7 @@ class GameLoop(
     }
 
     /**
-     * Retoma uma partida salva reproduzindo [movesUci] a partir da posição inicial.
+     * Retoma uma partida salva reproduzindo [movesUci] a partir da posição inicial (a [startFen] do laço, se houver).
      *
      * Simulador: coloca as peças na posição e segue. Tabuleiro físico: entra em
      * arrumação (`sync_needed`), acendendo os LEDs das casas que diferem; nenhum lance
@@ -181,7 +181,7 @@ class GameLoop(
         blackMs: Long? = null,
     ): Boolean {
         val target = mutex.withLock {
-            val replay = replayMoves(movesUci) ?: return false
+            val replay = replayMoves(movesUci, startFen ?: ChessGame.STARTING_FEN) ?: return false
             this.orientation = orientation
             game = replay.game
             history.clear(); history += replay.history
@@ -680,6 +680,9 @@ class GameLoop(
         if (ended) announceGameOver()
         return ended
     }
+
+    /** True enquanto o relógio de algum lado está correndo. */
+    val clockRunning: Boolean get() = clock.runningSide != null
 
     /** Congela o relógio (app em segundo plano). Idempotente. */
     suspend fun pauseClock() = mutex.withLock { clock.pause() }

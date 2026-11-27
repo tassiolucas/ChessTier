@@ -10,6 +10,15 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 private val assetFile = File("../composeApp/src/commonMain/composeResources/files/openings/openings.tsv")
+private const val LOAD_RUNS = 3
+private const val CALIBRATION_RUNS = 9
+private const val MAX_LOAD_TO_BASELINE = 40.0 // observed 4-17 on a runner at load average ~50
+/** Fixed allocation, hashing and sorting workload: it scales with the machine speed like the catalog load does. */
+private fun calibrationWork() {
+    val map = HashMap<String, Int>()
+    for (i in 0 until 400_000) map["k${i * 7919 % 200_003}-${i % 31}"] = i
+    check(map.keys.sorted().size == map.size)
+}
 private fun String.uci(): List<String> = split(' ')
 
 class OpeningCatalogTest {
@@ -32,13 +41,22 @@ class OpeningCatalogTest {
         assertEquals(0, catalog.rejected)
     }
 
+    /**
+     * Stable regression guard: the load is compared with a baseline measured in the same test (a fixed CPU/allocation
+     * workload that does not touch the code under test), so a loaded runner slows both and the ratio holds. Best of several runs of each
+     * drops scheduler spikes. Only a real regression (e.g. quadratic indexing) breaks the ratio.
+     */
     @Test
     fun loadTimeIsMeasuredAndBounded() {
-        val start = System.nanoTime()
-        OpeningIndex(OpeningCatalog.parse(assetFile.readText()))
-        val ms = (System.nanoTime() - start) / 1_000_000
-        println("opening book load: $ms ms")
-        assertTrue(ms < 10_000, "carga lenta: $ms ms")
+        val text = assetFile.readText()
+        fun bestMs(runs: Int, block: () -> Unit): Double =
+            (1..runs).minOf { val t = System.nanoTime(); block(); (System.nanoTime() - t) / 1e6 }
+        calibrationWork() // warm-up (JIT)
+        val baseline = bestMs(CALIBRATION_RUNS, ::calibrationWork)
+        val load = bestMs(LOAD_RUNS) { OpeningIndex(OpeningCatalog.parse(text)) }
+        val ratio = load / maxOf(baseline, 1.0)
+        println("opening book load: $load ms, baseline: $baseline ms, ratio: $ratio")
+        assertTrue(ratio < MAX_LOAD_TO_BASELINE, "carga lenta: $load ms contra linha de base $baseline ms (razão $ratio)")
     }
 
     @Test

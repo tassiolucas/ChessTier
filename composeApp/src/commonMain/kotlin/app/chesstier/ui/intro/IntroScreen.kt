@@ -85,6 +85,9 @@ fun IntroScreen(
     startsLessons: Boolean = false,
     onReplayVideo: (() -> Unit)? = null,
     onPlateImpact: () -> Unit = {},
+    /** Sarah's presentation card is her voice (#650): called with the greeting when the card appears; [onLeave] cuts it. */
+    onSpeak: (String) -> Unit = {},
+    onLeave: () -> Unit = {},
 ) {
     val timeline = remember(rematch) { IntroTimeline(rematch) }
     // Saved so a rotation resumes where the intro was instead of replaying it.
@@ -100,9 +103,16 @@ fun IntroScreen(
         if (!animated) return@LaunchedEffect
         snapshotFlow { elapsedMs >= IntroMarker.PlateSlams.atMs }.collect { if (it) onPlateImpact() }
     }
+    val state = timeline.stateAt(elapsedMs)
+    if (opponent.id == SARAH_ID) {
+        val greeting = stringResource(if (!startsLessons && !rematch) Res.string.intro_greeting_exam_sarah else Res.string.intro_greeting_sarah)
+        val cardShown = state.bubble > 0f
+        LaunchedEffect(greeting, cardShown) { if (cardShown) onSpeak(greeting) }
+        androidx.compose.runtime.DisposableEffect(Unit) { onDispose(onLeave) }
+    }
     IntroFrame(
         opponent = opponent,
-        state = timeline.stateAt(elapsedMs),
+        state = state,
         rematch = rematch,
         onChallenge = onChallenge,
         modifier = modifier,

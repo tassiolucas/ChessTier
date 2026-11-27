@@ -8,7 +8,7 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Aula 1 "Primeiros passos" (#477): the facade saves stop 1 once, and never in Dev Mode. */
+/** lição 1 "Primeiros passos" (#477): the facade saves stop 1 once, and never in Dev Mode. */
 class CompleteFirstStepsFacadeTest {
     private val SARAH_ID = app.chesstier.lessons.TutorLessons.SARAH.tutorId
 
@@ -16,14 +16,15 @@ class CompleteFirstStepsFacadeTest {
         TrainingFacade(random = Random(1), board = MockChessnutBoard(), progress = repo).also { it.initialize() }
 
     @Test
-    fun completesStopOneAndSavesItOnce() = runTest {
+    fun opensLessonOneWithoutCountingAsALesson() = runTest {
         val repo = LocalProgressRepository(InMemoryKeyValueStore())
         val facade = open(repo)
         facade.completeFirstSteps()
-        assertEquals(1, repo.getLessonProgress(SARAH_ID).completed)
+        assertEquals(true, repo.getLessonProgress(SARAH_ID).firstStepsDone)
+        assertEquals(0, repo.getLessonProgress(SARAH_ID).completed)
         facade.completeFirstSteps()
-        assertEquals(1, repo.getLessonProgress(SARAH_ID).completed)
-        assertEquals(1, open(repo).trailProgress().completed)
+        assertEquals(0, repo.getLessonProgress(SARAH_ID).completed)
+        assertEquals(true, open(repo).trailProgress().firstStepsDone)
     }
 
     @Test
@@ -32,6 +33,6 @@ class CompleteFirstStepsFacadeTest {
         val facade = open(repo)
         facade.confirmDevMode()
         facade.completeFirstSteps()
-        assertEquals(0, repo.getLessonProgress(SARAH_ID).completed)
+        assertEquals(false, repo.getLessonProgress(SARAH_ID).firstStepsDone)
     }
 }

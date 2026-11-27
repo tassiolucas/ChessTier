@@ -64,7 +64,9 @@ class FirstStepsTest {
         assertEquals(1, f.step)
         f = f.next()
         assertEquals(2, f.step)
-        repeat(SetupGroup.entries.size) { f = f.next() }
+        repeat(SetupGroup.entries.size) { f = f.next() } // locked until the group is placed
+        assertEquals(0, f.placed)
+        f = placeAll(f)
         assertEquals("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR", f.placement)
         f = f.next()
         assertEquals(FirstStepsStage.PIECE, f.stage)
@@ -86,6 +88,57 @@ class FirstStepsTest {
         f = f.capture("d4", "d8")
         assertTrue(f.canContinue)
         assertEquals(FirstStepsStage.FINISH, f.next().stage)
+    }
+
+    /** Drops every tray piece of every group on its own square, then takes the last "Continuar". */
+    private fun placeAll(start: FirstStepsFlow): FirstStepsFlow {
+        var f = start
+        for (g in SetupGroup.entries) {
+            for ((sq, letter) in g.pieceMap) f = f.dropPiece(letter, sq)
+            f = f.next()
+        }
+        assertEquals(SetupGroup.entries.size, f.placed)
+        return f
+    }
+
+    @Test fun startPositionIsEmptyWithIndicatorsAndATrayPerGroup() {
+        val f = FirstStepsFlow().start().next()
+        assertEquals("8/8/8/8/8/8/8/8", f.placement)
+        assertEquals(16, f.nextSquares.size)
+        assertEquals(mapOf('P' to 8, 'p' to 8), f.tray)
+        assertFalse(f.canContinue)
+    }
+
+    @Test fun aWrongSquareKeepsThePieceInTheTrayWithAHintAndBlocksAdvance() {
+        var f = FirstStepsFlow().start().next()
+        f = f.dropPiece('P', "e4")
+        assertEquals(SetupHint.PAWN, f.setupHint)
+        assertEquals(8, f.tray['P'])
+        f = f.dropPiece('P', "e7")
+        assertEquals(SetupHint.SIDE, f.setupHint)
+        assertEquals("8/8/8/8/8/8/8/8", f.placement)
+        assertEquals(f, f.next())
+    }
+
+    @Test fun aRightDropSnapsInAndTheGroupOnlyAdvancesWhenComplete() {
+        var f = FirstStepsFlow().start().next()
+        for ((sq, letter) in SetupGroup.PAWNS.pieceMap.entries.drop(1)) f = f.dropPiece(letter, sq)
+        assertFalse(f.canContinue)
+        val (sq, letter) = SetupGroup.PAWNS.pieceMap.entries.first()
+        f = f.dropPiece(letter, sq)
+        assertNull(f.setupHint)
+        assertTrue(f.canContinue)
+        assertEquals(1, f.next().placed)
+        assertEquals(mapOf('R' to 2, 'r' to 2), f.next().tray)
+    }
+
+    @Test fun aPieceOfTheGroupGoesOnEitherOfItsSquares() {
+        var f = FirstStepsFlow().start().next()
+        for ((sq, letter) in SetupGroup.PAWNS.pieceMap) f = f.dropPiece(letter, sq)
+        f = f.next()
+        f = f.dropPiece('R', "h1").dropPiece('R', "h1")
+        assertEquals(1, f.tray['R'])
+        assertEquals(SetupHint.ROOK, f.setupHint)
     }
 
     private fun winChallenge(start: FirstStepsFlow): FirstStepsFlow {
@@ -124,9 +177,18 @@ class FirstStepsTest {
     }
 
     @Test fun finishingStopOneCompletesOnlyTheFirstStop() {
-        assertEquals(LessonProgress(1), LessonProgress().completeFirstSteps())
+        assertEquals(LessonProgress(firstSteps = true), LessonProgress().completeFirstSteps())
         assertNotNull(LessonProgress())
         assertNull(LessonProgress(3).completeFirstSteps())
+        assertNull(LessonProgress(firstSteps = true).completeFirstSteps())
+    }
+
+    @Test fun sarahsLessonsStayLockedUntilFirstStepsAreDone() {
+        val sarah = app.chesstier.lessons.TutorLessons.SARAH
+        assertEquals(app.chesstier.lessons.LessonState.LOCKED, LessonProgress().stateOf(sarah, 1))
+        assertEquals(app.chesstier.lessons.LessonState.CURRENT, LessonProgress(firstSteps = true).stateOf(sarah, 1))
+        assertEquals(app.chesstier.lessons.LessonState.DONE, LessonProgress(2).stateOf(sarah, 1))
+        assertTrue(LessonProgress(1).firstStepsDone, "saves from before the card count as done")
     }
 
     @Test fun tappingAComparedCardAgainTakesItBackOut() {

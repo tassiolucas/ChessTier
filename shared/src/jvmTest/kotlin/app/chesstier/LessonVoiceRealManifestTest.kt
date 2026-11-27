@@ -1,0 +1,130 @@
+package app.chesstier
+
+import app.chesstier.analysis.MaterialAnalysisEngine
+import app.chesstier.board.MockChessnutBoard
+import app.chesstier.data.InMemoryKeyValueStore
+import app.chesstier.data.LocalProgressRepository
+import app.chesstier.speech.SpeechEngine
+import app.chesstier.speech.SpeechQueue
+import app.chesstier.speech.VoiceSpec
+import app.chesstier.speech.pack.AudioPlayer
+import app.chesstier.speech.pack.AudioRef
+import app.chesstier.speech.pack.PackSpeechEngine
+import app.chesstier.speech.pack.VoicePackConfig
+import app.chesstier.speech.pack.VoicePackRepository
+import app.chesstier.speech.pack.VoicePackSource
+import app.chesstier.speech.pack.VoicePackStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import java.io.File
+import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/**
+ * #650, regressão da fila de voz: com o manifest real da Sarah (fixture), cada fala de Primeiros passos, da lição 1 e da
+ * revisão, falada como a tela fala (`speakLesson` só com o texto, sem ids), toca o clipe do catálogo (`play <id>`), nunca `miss`.
+ */
+class LessonVoiceRealManifestTest {
+    private val manifest = this::class.java.getResource("/fixtures/sarah-manifest-1.json")!!.readText()
+    private val catalogFile = File("../composeApp/src/commonMain/composeResources/files/coach/sarah/pt-BR.json")
+
+    private inner class Net(val latency: Long = 0) : VoicePackSource {
+        override suspend fun fetchText(url: String): String? = delayed().let { null } ?: if (url.endsWith("manifest.json")) manifest else null
+        // O MP3 vem com o tamanho que o manifest declara (senão o repositório o descarta).
+        private val sizes = Json.parseToJsonElement(manifest).jsonObject.getValue("lines").jsonObject
+            .mapValues { it.value.jsonObject["bytes"]?.jsonPrimitive?.content?.toIntOrNull() ?: 10 }
+        private suspend fun delayed() { if (latency > 0) delay(latency) }
+        override suspend fun fetchBytes(url: String): ByteArray? = when {
+            url.endsWith(".mp3") -> ByteArray(sizes[url.substringAfterLast('/').removeSuffix(".mp3")] ?: 10) { 1 }
+            url.endsWith(".json") -> ByteArray(10) { 1 }
+            else -> null
+        }
+    }
+
+    private class Disk : VoicePackStore {
+        val files: MutableMap<String, ByteArray> = java.util.concurrent.ConcurrentHashMap()
+        override fun read(name: String) = files[name]
+        override fun write(name: String, bytes: ByteArray): String? = "/cache/$name".also { files[name] = bytes }
+        override fun pathOf(name: String) = if (name in files) "/cache/$name" else null
+        override fun delete(name: String) { files.remove(name) }
+    }
+
+    private class Player : AudioPlayer {
+        override fun play(ref: AudioRef, onFinished: (Boolean) -> Unit) = onFinished(true)
+        override fun stop() {}
+    }
+
+    private object NoTts : SpeechEngine {
+        override val available = false
+        override fun speak(text: String, voice: VoiceSpec, onDone: () -> Unit) = onDone()
+        override fun stop() {}
+    }
+
+    private fun catalog(): Map<String, String> =
+        (Json.parseToJsonElement(catalogFile.readText()).jsonObject.let { root ->
+            listOf("eventos", "bordoes", "licoes", "falas").flatMap { (root[it] as? JsonArray).orEmpty() }
+        }).associate { it.jsonObject.getValue("id").jsonPrimitive.content to it.jsonObject.getValue("texto").jsonPrimitive.content }
+
+    private fun speakAll(prefix: String, ids: List<String>, coach: String = "sarah", prepared: Boolean = true, slowNet: Boolean = false) = runBlocking {
+        val logs = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val scope = CoroutineScope(if (slowNet) Dispatchers.Default else Dispatchers.Unconfined)
+        val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, ttsFreeCoaches = setOf("sarah")), Net(if (slowNet) 200 else 0), Disk(), scope)
+        val engine = PackSpeechEngine(NoTts, repo, Player(), scope) { logs += it }
+        val progress = LocalProgressRepository(InMemoryKeyValueStore())
+        progress.saveProfile(app.chesstier.data.PlayerProfile().copy(coachId = coach))
+        val facade = TrainingFacade(
+            random = Random(1), board = MockChessnutBoard(), analyst = MaterialAnalysisEngine(1), progress = progress,
+            speech = SpeechQueue(engine, CoroutineScope(Dispatchers.Unconfined)), voicePack = repo,
+        )
+        facade.initialize()
+        if (prepared) repo.prepare("sarah")
+        val lines = catalog()
+        val missing = ids.filter { it !in lines }
+        assertTrue(missing.isEmpty(), "$prefix: ids fora do catálogo $missing")
+        val failed = mutableListOf<String>()
+        for (id in ids) {
+            val before = logs.size
+            facade.speakLesson(lines.getValue(id))
+            withContext(Dispatchers.Default) { delay(if (slowNet) 1600 else 150) }
+            val got = logs.drop(before)
+            if (got.none { it.startsWith("play $id") }) failed += "$id -> $got"
+        }
+        assertEquals(emptyList<String>(), failed, "$prefix: falas sem play com id")
+    }
+
+    private fun idsOf(prefix: String): List<String> =
+        Json.parseToJsonElement(manifest).jsonObject.getValue("lines").jsonObject.values
+            .map { it.jsonObject.getValue("id").jsonPrimitive.content }.filter { it.startsWith(prefix) }.sorted()
+
+    @Test fun firstStepsLinesPlayWithTheirIds() = speakAll("PASSOS", idsOf("PASSOS."))
+
+    @Test fun lessonOneLinesPlayWithTheirIds() = speakAll("LICAO", idsOf("LICAO.l01_").ifEmpty { idsOf("LICAO.geral_") })
+
+    @Test fun reviewLinesPlayWithTheirIds() = speakAll("REV", idsOf("REV."))
+
+    /** Coach escolhido que não é a Sarah, sem TTS no aparelho e o pacote dela ainda carregando (primeira abertura): a lição toca. */
+    @Test fun lessonLinesPlayWhenTheChosenCoachIsNotSarahAndThePackIsStillLoading() =
+        speakAll("PASSOS", idsOf("PASSOS.").take(12), coach = "phael", prepared = false, slowNet = true)
+
+    @Test fun theNewSubjectLineOfTheMatchPlays() = speakAll("MEMORIA", listOf("MEMORIA.novo.1"))
+
+    /** O "Assunto novo…" é sob demanda, mas MEMORIA é abertura (#663): o prefetch já o deixa em disco, e o aquecimento da partida o mantém. */
+    @Test fun warmUpPutsTheNewSubjectLineOnDisk() = runBlocking {
+        val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, ttsFreeCoaches = setOf("sarah")), Net(), Disk(), CoroutineScope(Dispatchers.Default))
+        repo.prepare("sarah")
+        val text = app.chesstier.speech.cleanForSpeech(catalog().getValue("MEMORIA.novo.1"))
+        assertEquals(app.chesstier.speech.AudioState.READY, repo.audioState(emptyList(), text, "sarah"))
+        repo.warmUp("sarah")
+        withContext(Dispatchers.Default) { delay(500) }
+        assertEquals(app.chesstier.speech.AudioState.READY, repo.audioState(emptyList(), text, "sarah"))
+    }
+}

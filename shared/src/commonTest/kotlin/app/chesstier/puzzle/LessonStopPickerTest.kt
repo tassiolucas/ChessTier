@@ -37,4 +37,35 @@ class LessonStopPickerTest {
         assertNull(LessonStopPicker {}.next("k", pack, setOf("nope"), 3))
         assertNotNull(LessonStopPicker {}.next("k", pack, emptySet(), 3))
     }
+
+    @Test fun skipsPositionsReservedByEarlierStopsOfTheFloor() {
+        val picker = LessonStopPicker {}
+        val reserved = LessonStopPicker.reservedBy(pack, listOf(setOf("fork") to 2))
+        assertEquals(setOf("a", "b"), reserved)
+        assertEquals("d", picker.next("carol-2", pack, setOf("fork"), 3, reserved)?.id)
+    }
+
+    @Test fun anEarlyStopWithoutThemeDoesNotStealTheNextStopsFirstPosition() {
+        val reserved = LessonStopPicker.reservedBy(pack, listOf(emptySet<String>() to 2, setOf("fork") to 1))
+        assertEquals(setOf("a", "b", "d"), reserved)
+    }
+
+    @Test fun fallsBackToReservedPositionsWhenTheThemeHasNothingElse() {
+        val picker = LessonStopPicker {}
+        assertEquals("c", picker.next("k", pack, setOf("pin"), 1, setOf("c"))?.id)
+    }
+
+    @Test fun terminatesWhenFewerThemedPositionsThanTheCountAndSomeAreReserved() {
+        val small = LessonPack(3, 800..1000, listOf(pos("x", 850, "fork"), pos("y", 900, "fork")))
+        val picked = LessonStopPicker {}.next("k", small, setOf("fork"), 3, setOf("x"))
+        assertEquals("y", picked?.id)
+    }
+
+    // #639: a lição de 12 posições com 11 livres repetia a posição 12; antes de recomeçar, usa as reservadas por lições anteriores.
+    @Test fun lastPositionTakesAReservedOneInsteadOfRepeating() {
+        val picker = LessonStopPicker {}
+        val reserved = setOf("a", "b")
+        val ids = (1..5).map { picker.next("carol-2", pack, setOf("fork"), 5, reserved)?.id }
+        assertEquals(5, ids.toSet().size, ids.toString())
+    }
 }

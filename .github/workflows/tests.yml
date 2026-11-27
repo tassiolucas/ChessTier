@@ -63,6 +63,11 @@ jobs:
           google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
       - name: assembleDebug
         run: ./gradlew :composeApp:assembleDebug --no-daemon
+      # Size of what ships (#509): the release AAB and the arm64 APK (the only ABI packaged), in the job summary.
+      - name: Measure AAB and APK
+        run: |
+          ./gradlew :composeApp:bundleRelease :composeApp:assembleRelease --no-daemon
+          scripts/ci/measure-size.sh composeApp/build/outputs >> "$GITHUB_STEP_SUMMARY"
 
   # Required check used by the manager for merge. Keep the name `testes`.
   testes:

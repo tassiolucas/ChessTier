@@ -177,8 +177,7 @@ class TemplateWriter(
         val PLAIN_KEYS = listOf("CAPTURE", "CHECK", "CASTLE")
 
         /** Revisão pós-partida: a chave vem de `UtteranceSpec.detail` (REVIEW_RESULT usa [GAME_RESULTS]). */
-        val REVIEW_INTENTS = setOf(Intent.REVIEW_RESULT, Intent.REVIEW_BEST, Intent.REVIEW_TURNING, Intent.REVIEW_FOCUS, Intent.REVIEW_MOMENT)
-        val REVIEW_MOMENT_KEYS = listOf("player_gain", "player_missed", "player_costly", "player_worse", "opp_slip", "opp_strong")
+        val REVIEW_INTENTS = setOf(Intent.REVIEW_RESULT, Intent.REVIEW_BEST, Intent.REVIEW_TURNING, Intent.REVIEW_FOCUS)
         val REVIEW_TURNING_KEYS = listOf("player", "opponent")
 
         /** Chaves de EXPLAIN_WHY: uma por tipo de razão (#61). */
@@ -229,8 +228,8 @@ class TemplateWriter(
             return out.toString()
         }
 
-        private val TRAILING_VOCATIVE = Regex("""\s*,\s*\{nome}""")
-        private val LEADING_VOCATIVE = Regex("""\{nome}\s*,\s*""")
+        private val TRAILING_VOCATIVE = Regex("""\s*,\s*\{nome\}""")
+        private val LEADING_VOCATIVE = Regex("""\{nome\}\s*,\s*""")
 
         /** A frase sem o vocativo (", {nome}" ou "{nome}, "); null se o nome fizer parte da frase. */
         internal fun withoutVocative(template: String): String? =
@@ -246,37 +245,53 @@ class TemplateWriter(
 }
 
 /**
- * Redator que carrega o banco de frases na primeira fala de cada coach (a leitura de recursos é suspend).
- * Sem banco para a coach (ou com erro de leitura), usa o [fallback].
+ * Redator que carrega o banco de frases (e o catálogo de falas, #577) na primeira fala de cada coach (a leitura de recursos é suspend).
+ * Com catálogo, a fala que ele cobre sai como [VoiceLine] amarrada às ids; o que o catálogo não cobre cai no [TemplateWriter].
+ * Sem banco para a coach (ou com erro de leitura), usa o [fallback]; sem catálogo, tudo sai como antes.
  */
 class BankLoadingWriter(
     private val random: Random,
     private val fallback: CoachWriter = BasicCoachWriter(),
     private val warn: (String) -> Unit = { logError(it) },
+    private val loadCatalog: suspend (coachId: String) -> EventCatalog? = { null },
     private val loadBank: suspend (coachId: String) -> PhraseBank?,
-) : CoachWriter {
+) : LineWriter {
+    private class Loaded(val template: TemplateWriter?, val catalog: CatalogWriter?)
+
     private val mutex = Mutex()
-    private val writers = mutableMapOf<String, TemplateWriter?>()
+    private val loaded = mutableMapOf<String, Loaded>()
+
+    private suspend fun forCoach(id: String): Loaded = mutex.withLock {
+        loaded.getOrPut(id) {
+            val bank = try {
+                loadBank(id)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logError("Banco de frases '$id' indisponível", e)
+                null
+            }
+            // Uma vez por coach: quem não tem banco fala com o redator básico, e isso não pode passar em silêncio.
+            if (bank == null) warn("AVISO: sem banco de frases para a coach '$id'; usando o redator básico (falas genéricas)")
+            val catalog = try {
+                loadCatalog(id)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logError("Catálogo de falas '$id' indisponível", e)
+                null
+            }
+            Loaded(bank?.let { TemplateWriter(it, random, fallback) }, catalog?.let { CatalogWriter(it, random) })
+        }
+    }
+
+    override suspend fun writeLine(spec: UtteranceSpec, ctx: WriterContext): VoiceLine? = forCoach(ctx.coach.id).catalog?.writeLine(spec, ctx)
+
+    override suspend fun fixedClip(coachId: String, family: String, key: String, avoid: String?): VoiceClip? =
+        forCoach(coachId).catalog?.fixed(family, key, avoid)
 
     override suspend fun write(spec: UtteranceSpec, ctx: WriterContext): String? {
-        val writer = mutex.withLock {
-            val id = ctx.coach.id
-            if (id in writers) {
-                writers[id]
-            } else {
-                val bank = try {
-                    loadBank(id)
-                } catch (e: kotlinx.coroutines.CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    logError("Banco de frases '$id' indisponível", e)
-                    null
-                }
-                // Uma vez por coach: quem não tem banco fala com o redator básico, e isso não pode passar em silêncio.
-                if (bank == null) warn("AVISO: sem banco de frases para a coach '$id'; usando o redator básico (falas genéricas)")
-                bank?.let { TemplateWriter(it, random, fallback) }.also { writers[id] = it }
-            }
-        }
-        return (writer ?: fallback).write(spec, ctx)
+        val l = forCoach(ctx.coach.id)
+        return l.catalog?.writeLine(spec, ctx)?.text ?: (l.template ?: fallback).write(spec, ctx)
     }
 }

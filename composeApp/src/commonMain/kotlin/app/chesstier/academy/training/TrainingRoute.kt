@@ -8,6 +8,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -66,7 +68,7 @@ class TrainingSubject(
 }
 
 /** Reviews and Elo of the themes, provided by App (null only in isolated previews, where the training is not offered). */
-class ThemeTrainingEnv(val reviews: ReviewBook, val onFinished: suspend () -> EloChange?)
+class ThemeTrainingEnv(val reviews: ReviewBook, val onFinished: suspend () -> EloChange?, val onLessonDone: suspend () -> EloChange? = { null })
 val LocalThemeTraining = staticCompositionLocalOf<ThemeTrainingEnv?> { null }
 
 /**
@@ -74,8 +76,12 @@ val LocalThemeTraining = staticCompositionLocalOf<ThemeTrainingEnv?> { null }
  * No bottom bar. The decisions live in [TrainingFlow]; this only wires the screen to it and credits the Elo and the review once.
  */
 @Composable
-fun TrainingRoute(track: String, subject: TrainingSubject, reviews: ReviewBook, onBack: () -> Unit, onFinished: suspend () -> EloChange?) {
-    var round by remember { mutableStateOf(0) }
+fun TrainingRoute(
+    track: String, subject: TrainingSubject, reviews: ReviewBook, onBack: () -> Unit, onFinished: suspend () -> EloChange?,
+    /** The student played a wrong move: the position and the line's move (UCI), for the mistake log (#569). */
+    onMistake: (fen: String, expectedUci: String) -> Unit = { _, _ -> },
+) {
+    var round by rememberSaveable { mutableStateOf(0) }
     var pack by remember(round) { mutableStateOf<TrainingPack?>(null) }
     var missing by remember(round) { mutableStateOf(false) }
     LaunchedEffect(round) {
@@ -89,22 +95,39 @@ fun TrainingRoute(track: String, subject: TrainingSubject, reviews: ReviewBook, 
             Text(stringResource(Res.string.academy_training_not_found), style = ChessTier.type.speech.copy(color = ChessTier.colors.support))
         }
         loaded != null -> {
-            val flow = remember(loaded) { TrainingSession.of(loaded)?.let { TrainingFlow(loaded, it) } }
-            if (flow == null) Box(Modifier.fillMaxSize().padding(24.dp)) {
+            // A configuration change (font scale, theme, language, density) recreates the screen: the flow is saved as its action log and replayed (#609).
+            val playable = remember(loaded) { TrainingSession.of(loaded) != null }
+            if (!playable) Box(Modifier.fillMaxSize().padding(24.dp)) {
                 Text(stringResource(Res.string.academy_training_not_found), style = ChessTier.type.speech.copy(color = ChessTier.colors.support))
-            } else TrainingContent(flow, subject, reviews, onBack, onFinished, onTrainAgain = { round++ })
+            } else {
+                val flow = rememberSaveable(loaded, saver = trainingFlowSaver(loaded, onMistake)) { checkNotNull(newFlow(loaded, onMistake)) }
+                TrainingContent(flow, subject, reviews, onBack, onFinished, onTrainAgain = { round++ })
+            }
         }
     }
 }
 
+private val EloChangeSaver: Saver<EloChange?, Any> = Saver(
+    save = { it?.let { c -> listOf(c.before, c.after, c.reachedCeiling) } ?: "none" },
+    restore = { v -> (v as? List<*>)?.let { EloChange(it[0] as Int, it[1] as Int, it[2] as Boolean) } },
+)
+
+private fun newFlow(pack: TrainingPack, onMistake: (fen: String, expectedUci: String) -> Unit): TrainingFlow? =
+    TrainingSession.of(pack)?.let { TrainingFlow(pack, it, onMistake) }
+
+/** Saves a [TrainingFlow] as its action log ([TrainingFlow.saved]) and rebuilds it by replaying it on a fresh flow of [pack]. */
+internal fun trainingFlowSaver(pack: TrainingPack, onMistake: (fen: String, expectedUci: String) -> Unit): Saver<TrainingFlow, String> =
+    Saver(save = { it.saved }, restore = { log -> newFlow(pack, onMistake)?.also { it.restore(log) } })
+
 @Composable
-private fun TrainingContent(
+internal fun TrainingContent(
     flow: TrainingFlow, subject: TrainingSubject, reviews: ReviewBook, onBack: () -> Unit, onFinished: suspend () -> EloChange?, onTrainAgain: () -> Unit,
 ) {
     // The session is plain mutable state: this counter makes the screen read the flow again after each action.
     var tick by remember { mutableStateOf(0) }
-    var eloChange by remember { mutableStateOf<EloChange?>(null) }
-    var reviewDays by remember { mutableStateOf<Int?>(null) }
+    // Kept across a configuration change: the completion is claimed once, so the "ELO GANHO" card cannot be rebuilt (#609).
+    var eloChange by rememberSaveable(stateSaver = EloChangeSaver) { mutableStateOf<EloChange?>(null) }
+    var reviewDays by rememberSaveable { mutableStateOf<Int?>(null) }
     val scope = rememberCoroutineScope()
     val view = remember(tick) { flow.view() }
     fun act(block: () -> Unit) { block(); tick++ }
@@ -116,19 +139,22 @@ private fun TrainingContent(
             scope.launch { eloChange = onFinished() }
         }
     }
-    val interaction = BoardInteraction(
-        canPick = { flow.canPick(it) },
-        targetsFrom = { flow.targets(it) },
-        onMove = { from, to -> act { flow.play(from, to) } },
-    )
+    val interaction = trainingInteraction(flow) { act(it) }
     val ctx = trainingContext(subject, flow, eloChange, reviewDays)
     val actions = TrainingActions(
         onBack = onBack, onStart = { act(flow::start) }, onTryAgain = { act(flow::tryAgain) }, onSeeMove = { act(flow::askForHelp) },
         onHint = { act(flow::showHint) }, onHelp = { act(flow::askForHelp) },
-        onContinue = onBack, onTrainAgain = onTrainAgain, onSettled = { act(flow::settled) },
+        onContinue = onBack, onTrainAgain = onTrainAgain, onSettled = { act(flow::settled) }, holdMistake = flow.mistakeHeld,
     )
     TrainingScreen(view, ctx, interaction.takeIf { flow.acceptsMoves }, actions)
 }
+
+/** The board's hands for [flow]: the move goes with no piece, so a promotion becomes a queen inside [TrainingFlow.play] (#557). [act] runs it and redraws. */
+internal fun trainingInteraction(flow: TrainingFlow, act: (() -> Unit) -> Unit) = BoardInteraction(
+    canPick = { flow.canPick(it) },
+    targetsFrom = { flow.targets(it) },
+    onMove = { from, to -> act { flow.play(from, to) } },
+)
 
 /** The "Treinar posições" / "Treinar o final" button of a theme page; it only appears once the theme has a pack to train. */
 @Composable

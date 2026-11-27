@@ -1,5 +1,6 @@
 package app.chesstier.academy.middlegame
 
+import app.chesstier.ui.BoardColumn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import app.chesstier.chess.ChessGame
 import app.chesstier.game.PlayerColor
 import app.chesstier.resources.Res
-import app.chesstier.resources.academy_middlegame_done
 import app.chesstier.academy.TutorBands
 import app.chesstier.academy.eloSpanText
 import app.chesstier.resources.academy_middlegame_progress
@@ -131,7 +132,7 @@ fun MiddlegameLessonScreen(
     var choice by remember(lesson.id) { mutableStateOf<Int?>(null) }
     val game = remember(lesson.fen) { ChessGame.fromFen(lesson.fen) }
     val whiteToMove = lesson.fen.split(" ").getOrNull(1) != "b"
-    Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    BoardColumn(modifier.padding(horizontal = 20.dp, vertical = 8.dp), spacing = 14.dp) {
         Text(stringResource(lesson.section.title), style = MaterialTheme.typography.labelSmall.copy(color = ChessTier.colors.support))
         Text(stringResource(texts.title), style = MaterialTheme.typography.headlineMedium)
         ChessBoardView(
@@ -139,7 +140,7 @@ fun MiddlegameLessonScreen(
             userColor = if (whiteToMove) PlayerColor.WHITE else PlayerColor.BLACK,
             orientation = null,
             highlight = null,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.board(),
         )
         NotationText(stringResource(texts.intro), style = MaterialTheme.typography.bodyLarge)
         Text(stringResource(Res.string.academy_middlegame_question), style = MaterialTheme.typography.titleMedium)
@@ -153,7 +154,8 @@ fun MiddlegameLessonScreen(
                 style = MaterialTheme.typography.titleMedium,
             )
             NotationText(stringResource(texts.explanation))
-            if (right) ChessButton(stringResource(Res.string.academy_middlegame_done), ButtonKind.Primary, onFinished, Modifier.fillMaxWidth())
+            // The right answer finishes the lesson at once: the completion screen replaces the old "Concluir aula" step (#531).
+            if (right) LaunchedEffect(lesson.id) { onFinished() }
         }
         onTrain?.let { app.chesstier.academy.training.TrainThemeButton(endgame = false, onClick = it, Modifier.fillMaxWidth()) }
     }

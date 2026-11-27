@@ -51,6 +51,23 @@ class EndgameSession(private val startFen: String, val goal: EndgameGoal, privat
         played += move to game.san(move)
     }
 
+    /** The game so far as one string (given-away flag, then the moves in UCI) that survives a configuration change (#609). */
+    val saved: String get() = (if (gaveAway) "1" else "0") + played.joinToString("") { " " + it.first.uci() }
+
+    /** Replays [saved] on a fresh session of the same lesson; stops at the first move that is not legal. The tablebase is not asked again. */
+    fun restore(saved: String) {
+        reset()
+        val parts = saved.split(' ')
+        for (uci in parts.drop(1).filter { it.isNotEmpty() }) {
+            val move = Move.fromUci(uci)?.takeIf { game.isLegal(it) } ?: break
+            if (game.sideToMove == playerSide) heldMoves++
+            record(move)
+            game.applyMove(move)
+            refreshStatus()
+        }
+        gaveAway = parts.firstOrNull() == "1"
+    }
+
     fun reset() {
         game = ChessGame.fromFen(startFen)
         played.clear()

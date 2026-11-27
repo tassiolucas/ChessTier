@@ -109,7 +109,7 @@ fun BoardPickerScreen(
     Box(Modifier.fillMaxSize()) {
     // The grid scrolls; the confirm button is a fixed footer, so it is on screen at any height or font scale (#475).
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 17.dp)) {
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 17.dp, end = 17.dp, top = 12.dp)) { // top: the title never touches the screen edge in landscape (#570)
             Text(title, style = ChessTier.type.characterName.copy(color = colors.ink))
             Text(
                 subtitle,

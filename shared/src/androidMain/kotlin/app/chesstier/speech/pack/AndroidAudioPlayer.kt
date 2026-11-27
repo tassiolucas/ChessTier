@@ -23,6 +23,9 @@ class AndroidAudioPlayer(context: Context) : AudioPlayer {
     private var token = 0
     private var focusRequest: AudioFocusRequest? = null
 
+    @Volatile
+    private var volume = 1f
+
     override fun play(ref: AudioRef, onFinished: (Boolean) -> Unit) {
         val mine = synchronized(lock) {
             releaseLocked()
@@ -38,6 +41,7 @@ class AndroidAudioPlayer(context: Context) : AudioPlayer {
                 finish(mine, player, false, onFinished)
                 true
             }
+            player.setVolume(volume, volume)
             player.setOnPreparedListener {
                 if (synchronized(lock) { token == mine }) it.start()
             }
@@ -50,6 +54,11 @@ class AndroidAudioPlayer(context: Context) : AudioPlayer {
             logError("Não consegui tocar ${ref.path}", e)
             finish(mine, player, false, onFinished)
         }
+    }
+
+    override fun setVolume(volume: Float) {
+        this.volume = volume.coerceIn(0f, 1f)
+        synchronized(lock) { current?.let { runCatching { it.setVolume(this.volume, this.volume) } } }
     }
 
     override fun stop() {

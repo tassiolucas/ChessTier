@@ -17,10 +17,10 @@ class LessonMatchScreenshotTest {
     private val out = File("build/screenshots").apply { mkdirs() }
     private val density = 2.5f
     private val ui = LessonMatchUi(
-        name = "Sarah", elo = 125, kicker = "AULA 5 · PARTIDA PELO MEIO",
+        name = "Sarah", elo = 125, kicker = "LIÇÃO 5 · PARTIDA PELO MEIO",
         speech = "Parou no meu carrinho? Pegamos a partida no meio, você tá na frente, mas não relaxa.",
         turn = "SUA VEZ · BRANCAS", placement = "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R",
-        theirClock = "10:00", yourClock = "10:00", footer = "AULA 5 DE 15",
+        theirClock = "10:00", yourClock = "10:00", footer = "LIÇÃO 5 DE 15",
     )
 
     private fun shoot(name: String, night: Boolean, options: Boolean): ByteArray {

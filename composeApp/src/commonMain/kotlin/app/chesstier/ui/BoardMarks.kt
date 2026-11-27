@@ -14,7 +14,7 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** What a lesson draws on a square of the board (Aula 1 "Primeiros passos"). Plain data: the board only paints it. */
+/** What a lesson draws on a square of the board (lição 1 "Primeiros passos"). Plain data: the board only paints it. */
 enum class MarkKind {
     /** Square the piece may go to now: soft tint and a dot. */
     Lit,

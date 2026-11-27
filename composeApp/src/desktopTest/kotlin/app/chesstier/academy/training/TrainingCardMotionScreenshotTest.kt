@@ -120,7 +120,16 @@ class TrainingCardMotionScreenshotTest {
         assertEquals(CardExit.SOLVED, s.settle.exit)
         val frame = s.settle.frames.last()
         shoot("carta-resolvida") { Column(Modifier_pad) { CardLeaving(s, frame.fen, frame.moved, true, CardExit.SOLVED, 0f) } }
+        assertEquals(2, s.upcoming.size)
         shoot("carta-saindo") { Column(Modifier_pad) { CardLeaving(s, frame.fen, frame.moved, true, CardExit.SOLVED, 0.5f) } }
+    }
+
+    @Test fun stackedCards_midTransition() { // #520: the next card is under it with its own board
+        val f = onPile(); f.answer()
+        val s = assertIs<TrainingView.Settling>(f.view())
+        val frame = s.settle.frames.last()
+        shoot("monte-empilhado-meio") { Column(Modifier_pad) { CardLeaving(s, frame.fen, frame.moved, true, CardExit.SOLVED, 0.4f) } }
+        shoot("monte-empilhado-reduzir", reduce = true) { Column(Modifier_pad) { CardLeaving(s, frame.fen, frame.moved, true, CardExit.SOLVED, 0.5f) } }
     }
 
     @Test fun missedCard_slidesToTheBottom() {
