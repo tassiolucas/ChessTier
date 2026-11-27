@@ -1923,11 +1923,21 @@ class TrainingFacade(
         _fen.value = game.fen()
         _highlight.value = session.movesUci.lastOrNull()?.let(::highlightFromUci)
         currentOpponentElo = session.engineElo
+        // Partida livre retomada continua livre: o modo vem da sessão salva, não da memória do processo morto.
+        val freeEngine = session.freeEngine?.let { name -> runCatching { app.chesstier.engine.EngineKind.valueOf(name) }.getOrNull() }
+        if (!session.finished && freeEngine != null) {
+            freeMatch = app.chesstier.game.FreeMatchSetup(
+                freeEngine, session.engineElo,
+                if (color == PlayerColor.WHITE) app.chesstier.game.FreeMatchColor.WHITE else app.chesstier.game.FreeMatchColor.BLACK,
+                boardPreference.selected, session.savedTimeControl { null },
+            )
+        }
         if (session.finished) {
             // A posição final fica na tela mesmo com o Chessnut conectado; o tabuleiro físico vai para a próxima.
             showOnScreen()
             _moves.value = sanList(session.movesUci, session.startFen)
             _gameActive.value = false
+            freeMatch = null
             _gameOver.value = GameOutcome(session.result ?: "*", session.resultReason)
             _prompt.value = "Última partida terminada (${session.result ?: "*"}). Escolha a cor e começamos outra."
             sayFixed("PARTIDA", "encerrada", _prompt.value, detail = "resultado: ${session.result ?: "*"}")
@@ -1939,6 +1949,7 @@ class TrainingFacade(
             engine.start(engineSettings())
         } catch (error: Exception) {
             logError("Falha ao iniciar oponente na retomada", error)
+            freeMatch = null
             _prompt.value = error.message ?: "Não foi possível iniciar o oponente."
             return@withLock
         }
@@ -1982,6 +1993,7 @@ class TrainingFacade(
             loop = null
             sessions.clear()
             _gameActive.value = false
+            freeMatch = null
         }
         // Só agora a tela troca de tabuleiro: o laço novo já está ouvindo, nenhum toque se perde no meio.
         useBoard(target)
@@ -2091,6 +2103,7 @@ class TrainingFacade(
                     clockMode = ActiveGameSession.clockModeOf(gl.timeControl),
                     clockInitialMs = gl.timeControl?.initialMs,
                     clockIncrementMs = gl.timeControl?.incrementMs,
+                    freeEngine = freeMatch?.engine?.name,
                 ),
                 durable,
             )
