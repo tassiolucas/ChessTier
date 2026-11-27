@@ -11,10 +11,10 @@ object OpeningLines {
         "Peças no lugar? Então vamos jogar.",
         "Respira fundo e boa partida.",
         "Sem pressa: pense antes de cada lance.",
-        "Hoje vale tentar algo novo, tá?",
+        "Hoje vale tentar algo novo, certo?",
         "Estou aqui do seu lado. Pode começar.",
         "Centro, desenvolvimento, rei seguro. Vamos lá!",
-        "Bora treinar! Errar também ensina.",
+        "Vamos treinar! Errar também ensina.",
         "Mais uma partida boa pela frente.",
         "Confio no seu jogo. Faça o primeiro lance.",
     )

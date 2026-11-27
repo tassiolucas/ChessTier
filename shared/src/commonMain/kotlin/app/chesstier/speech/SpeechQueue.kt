@@ -107,6 +107,12 @@ class SpeechQueue(
     /** Balão já na tela, sem voz, esperando o áudio atrasado: ainda não entrou na cobertura. */
     private var late: Command.Say? = null
 
+    /** #681: a fala que toca agora chegou atrasada (balão já na tela sem voz); a próxima entra depois dela em vez de cortá-la. */
+    @Volatile private var lateSpeaking = false
+
+    /** #681: a fala que espera a atrasada acabar (só a última vale; a anterior ficou obsoleta). */
+    private var deferred: Command.Say? = null
+
     /** O balão que ainda não apareceu porque espera o áudio. */
     private var pendingPresent: Command.Say? = null
     private val barriers = mutableListOf<CompletableDeferred<Unit>>()
@@ -133,7 +139,8 @@ class SpeechQueue(
             return
         }
         val voiced = !_muted.value && foregroundNow && engine.available
-        val waits = voiced && engine.audioState(clean, ids, owner) == AudioState.PENDING
+        // #681: atrás de uma fala atrasada que acabou de começar, o balão novo espera a vez (não corta nem troca o balão por cima dela).
+        val waits = voiced && (lateSpeaking || engine.audioState(clean, ids, owner) == AudioState.PENDING)
         if (!waits) onPresent()
         commands.trySend(Command.Say(clean, ids, owner, shown = !waits, onPresent = onPresent))
     }
@@ -216,7 +223,11 @@ class SpeechQueue(
             is Command.Say -> onSay(command)
             is Command.Present -> if (command.ticket == ticket) present(command.say, speak = command.ready, withAudio = command.ready)
             is Command.Late -> onLate(command)
-            is Command.Done -> if (command.token == currentToken && _speaking.value) _speaking.value = false
+            is Command.Done -> if (command.token == currentToken && _speaking.value) {
+                _speaking.value = false
+                lateSpeaking = false
+                deferred?.let { deferred = null; onSay(it) }
+            }
             is Command.Mute -> {
                 mutedNow = command.muted
                 if (command.muted) silence(flush = true)
@@ -235,12 +246,17 @@ class SpeechQueue(
     }
 
     private fun releaseBarriers() {
-        if (_speaking.value || gate?.isActive == true) return
+        if (_speaking.value || gate?.isActive == true || deferred != null) return
         barriers.forEach { it.complete(Unit) }
         barriers.clear()
     }
 
     private fun onSay(say: Command.Say) {
+        if (lateSpeaking && _speaking.value && !say.shown && !say.textOnly && !mutedNow && foregroundNow) {
+            deferred?.let { coverage.skipped(it.owner, label(it)) }
+            deferred = say
+            return
+        }
         silence(flush = false) // o balão mudou: o áudio velho para agora e nenhum outro dele toca depois
         val mine = ++ticket
         if (say.textOnly || mutedNow || !foregroundNow || !engine.available) {
@@ -275,7 +291,7 @@ class SpeechQueue(
         if (late !== command.say) return
         late = null
         coverage.record(command.say.owner, label(command.say), command.ready)
-        if (command.ready && !mutedNow && foregroundNow) startNow(command.say)
+        if (command.ready && !mutedNow && foregroundNow) startNow(command.say, late = true)
     }
 
     /** Fecha o balão sem voz que esperava o áudio atrasado: conta como "sem áudio". */
@@ -301,7 +317,8 @@ class SpeechQueue(
 
     private fun label(say: Command.Say) = say.ids.joinToString("+").ifEmpty { say.text.take(LABEL_CHARS) }
 
-    private fun startNow(say: Command.Say) {
+    private fun startNow(say: Command.Say, late: Boolean = false) {
+        lateSpeaking = late
         val token = ++currentToken
         _speaking.value = true
         engine.speak(say.text, voice, say.ids, say.owner) { commands.trySend(Command.Done(token)) }
@@ -310,6 +327,16 @@ class SpeechQueue(
     /** Corta o que toca e cancela o que esperava áudio. */
     private fun silence(flush: Boolean) {
         closeLate()
+        lateSpeaking = false
+        deferred?.let {
+            deferred = null
+            if (flush) {
+                it.onPresent() // parada: o balão que esperava aparece como texto
+                coverage.record(it.owner, label(it), withAudio = false)
+            } else {
+                coverage.skipped(it.owner, label(it))
+            }
+        }
         // Mudo, segundo plano ou parada: o balão que esperava o áudio aparece como texto em vez de sumir.
         _waiting.value = false
         val waiting = gate != null && flush

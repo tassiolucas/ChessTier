@@ -219,6 +219,29 @@ class SpeechQueueSyncTest {
         assertTrue(idle.isCompleted)
     }
 
+    /** #681 (B1): sem id AC-… em docs/aceite; critério da issue: a fala de evento seguinte não corta a atrasada, entra em sequência. */
+    @Test
+    fun eventSpeechAfterALateOnDemandClipWaitsItsTurnInsteadOfCuttingIt() = runTest {
+        val (engine, q, _) = setup()
+        engine.states["A"] = AudioState.PENDING
+        engine.arrivesAt["A"] = 2_000 // passa do prazo de 1,2 s: o balão de A já está na tela, sem voz
+        engine.states["B"] = AudioState.READY
+        engine.arrivesAt["B"] = 0
+        val shownB = mutableListOf<Long>()
+        q.speak("A", owner = "sarah")
+        runCurrent()
+        advanceTimeBy(2_000); runCurrent() // o clipe atrasado chega e começa a tocar
+        assertEquals(listOf("play@2000:A"), engine.events)
+        advanceTimeBy(130); runCurrent()
+        q.speak("B", owner = "sarah") { shownB += testScheduler.currentTime } // a fala de evento chega 130 ms depois
+        runCurrent()
+        assertEquals(listOf("play@2000:A"), engine.events, "A is not cut: ${engine.events}")
+        assertTrue(shownB.isEmpty(), "B's balloon waits for A's voice")
+        engine.finish(); runCurrent() // A termina
+        assertEquals(listOf("play@2000:A", "play@2130:B"), engine.events)
+        assertEquals(listOf(2_130L), shownB)
+    }
+
     @Test
     fun coverageCountsBalloonsWithAudioPerSession() = runTest {
         val (engine, q, log) = setup()
