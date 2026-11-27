@@ -147,8 +147,8 @@ class LandscapeScreenshotTest {
         Screen("jogo-livre-aba", BackStack(tab = Destination.FreePlay), board = true) { it.startGame(PlayerColor.WHITE); it.simulateUci("e2e4"); it.simulateUci("g1f3") },
         Screen("aba-inicio", BackStack(tab = Destination.Home), board = false),
         Screen("aba-jogo-livre", BackStack(tab = Destination.FreePlay), board = false, endTexts = listOf("Elo 1" to 0.25f, "Clássico" to 0.75f)),
-        // #670: preparação do Jogo livre; Elo e Bullet/Blitz têm de aparecer inteiros ao rolar o painel até o fim.
-        Screen("partida-livre-configurar-ritmo", full(Destination.FreeSetup), board = false, endTexts = listOf("Elo 1" to 0.25f, "Blitz" to 0.75f)),
+        // #670: preparação do Jogo livre; Elo e Bullet/Blitz/Rápido/Clássico têm de aparecer inteiros ao rolar o painel até o fim.
+        Screen("partida-livre-configurar-ritmo", full(Destination.FreeSetup), board = false, endTexts = listOf("Elo 1" to 0.25f, "Blitz" to 0.75f, "Clássico" to 0.75f)),
         Screen("aba-licoes", BackStack(tab = Destination.LessonsMap), board = false),
         Screen("aba-academia", BackStack(tab = Destination.Academy), board = false, taps = listOf("Entendi")),
         Screen("aba-colecionaveis", BackStack(tab = Destination.Collectibles), board = false),
