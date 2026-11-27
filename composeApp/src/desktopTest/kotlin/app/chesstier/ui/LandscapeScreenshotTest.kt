@@ -94,6 +94,8 @@ class LandscapeScreenshotTest {
         val scrollAtX: Float = 0.5f,
         /** #667: buttons that must be whole on screen WITHOUT scrolling (a row under the panel edge reads as cut). */
         val wholeButtons: List<String> = emptyList(),
+        /** #670: (text, fraction of the width) pairs: the panel at that x is scrolled to the end and the text must then be whole inside every scroll area and the screen. */
+        val endTexts: List<Pair<String, Float>> = emptyList(),
         val setup: suspend (TrainingFacade) -> Unit = {},
     )
 
@@ -112,7 +114,7 @@ class LandscapeScreenshotTest {
         Screen("pegue-a-peca-sem-defesa", full(Destination.PlayLesson(3)), board = true, lessonsDone = 2) { f -> check(f.startTrailPuzzle(TutorLessons.SARAH.lessons[2], TutorLessons.SARAH)) },
         Screen("licao-1-torre-bispo-dama", full(Destination.PlayLesson(1)), board = true) { f -> check(f.startTrailPuzzle(TutorLessons.SARAH.lessons[0], TutorLessons.SARAH)) },
         Screen("primeiros-passos", full(Destination.FirstSteps), board = false),
-        Screen("primeiros-passos-tabuleiro", full(Destination.FirstSteps), board = true, taps = listOf("Começar do zero")),
+        Screen("primeiros-passos-tabuleiro", full(Destination.FirstSteps), board = true, taps = listOf("Começar do zero"), endTexts = listOf("cada casa" to 0.75f)),
         Screen("tatica-diaria", full(Destination.AcademyTacticsPlay("daily")), board = true),
         Screen("tatica-tema", full(Destination.AcademyTacticsPlay("theme:fork")), board = true),
         Screen("final-aula", full(Destination.AcademyArea("endgames", "kqk")), board = true),
@@ -123,7 +125,7 @@ class LandscapeScreenshotTest {
         Screen("tabuleiros-dos-tutores", full(Destination.TutorBoards), board = false),
         Screen("escolher-tabuleiro", full(Destination.BoardPicker), board = false),
         Screen("boas-vindas", full(Destination.Welcome), board = false),
-        Screen("partida-livre-configurar", full(Destination.FreeSetup), board = false, lastButton = "Rápido", scrollAtX = 0.75f),
+        Screen("partida-livre-configurar", full(Destination.FreeSetup), board = false, lastButton = "Rápido", scrollAtX = 0.75f, endTexts = listOf("Elo 1" to 0.25f)),
         // #570, QA round 2: screens whose code changed and had no print or test.
         Screen("licao-exercicio", full(Destination.Lesson("sarah", "sarah_1")), board = true),
         Screen("licao-partida", full(Destination.Match()), board = true, direct = { LessonMatchScreen(lessonMatchUi, false, {}, {}, {}, {}, {}, {}) }),
@@ -133,10 +135,10 @@ class LandscapeScreenshotTest {
         Screen("notacao-$id", full(Destination.Match()), board = id != "gm-reply", // gm-reply is answered from a list: no board
              direct = { FullScreenFrame({}) { NotationExerciseScreen(NotationCourse.exercises.first { it.id == id }, onSolved = {}) } })
     } + listOf(
-        FirstStepsStage.START_POSITION to true, FirstStepsStage.PIECE to true, FirstStepsStage.CHALLENGE to true,
+        FirstStepsStage.BOARD to true, FirstStepsStage.START_POSITION to true, FirstStepsStage.PIECE to true, FirstStepsStage.CHALLENGE to true,
         FirstStepsStage.VALUES to false, FirstStepsStage.CAPTURE to true, FirstStepsStage.FINISH to false, FirstStepsStage.TEST to true,
     ).map { (stage, board) ->
-        Screen("primeiros-passos-${stage.name.lowercase().replace('_', '-')}", full(Destination.Match()), board = board, direct = {
+        Screen("primeiros-passos-${stage.name.lowercase().replace('_', '-')}", full(Destination.Match()), board = board, endTexts = if (stage == FirstStepsStage.BOARD) listOf("cada casa" to 0.75f) else emptyList(), direct = {
             FirstStepsContent(FirstStepsFlow(stage = stage, run = when (stage) { FirstStepsStage.PIECE -> StarRun.demo(FirstPiece.entries[0]); FirstStepsStage.CHALLENGE -> StarRun.challenge(FirstPiece.entries[0]); else -> null }), {}, {}, {})
         })
     } + listOf(
@@ -144,7 +146,9 @@ class LandscapeScreenshotTest {
         Screen("treino-livre", full(Destination.LessonReview), board = true) { it.reportMistake(MistakeOrigin.GAME, SCHOLAR_MATE_IN_ONE, "h5f7", "Sarah", "Erro grave na partida") },
         Screen("jogo-livre-aba", BackStack(tab = Destination.FreePlay), board = true) { it.startGame(PlayerColor.WHITE); it.simulateUci("e2e4"); it.simulateUci("g1f3") },
         Screen("aba-inicio", BackStack(tab = Destination.Home), board = false),
-        Screen("aba-jogo-livre", BackStack(tab = Destination.FreePlay), board = false),
+        Screen("aba-jogo-livre", BackStack(tab = Destination.FreePlay), board = false, endTexts = listOf("Elo 1" to 0.25f, "Clássico" to 0.75f)),
+        // #670: preparação do Jogo livre; Elo e Bullet/Blitz têm de aparecer inteiros ao rolar o painel até o fim.
+        Screen("partida-livre-configurar-ritmo", full(Destination.FreeSetup), board = false, endTexts = listOf("Elo 1" to 0.25f, "Blitz" to 0.75f)),
         Screen("aba-licoes", BackStack(tab = Destination.LessonsMap), board = false),
         Screen("aba-academia", BackStack(tab = Destination.Academy), board = false, taps = listOf("Entendi")),
         Screen("aba-colecionaveis", BackStack(tab = Destination.Collectibles), board = false),
@@ -276,6 +280,16 @@ class LandscapeScreenshotTest {
                 repeat(10) { mainClock.advanceTimeBy(250); Thread.sleep(40) }
             }
             if (screen.lastButton != null) repeat(6) { onRoot().performTouchInput { swipe(start = androidx.compose.ui.geometry.Offset(width * screen.scrollAtX, height * (if (screen.scrollAtX == 0.5f) 0.9f else 0.6f)), end = androidx.compose.ui.geometry.Offset(width * screen.scrollAtX, height * 0.1f)) }; repeat(4) { mainClock.advanceTimeBy(250); Thread.sleep(30) } }
+            for ((text, atX) in screen.endTexts) {
+                repeat(6) { onRoot().performTouchInput { swipe(start = androidx.compose.ui.geometry.Offset(width * atX, height * 0.6f), end = androidx.compose.ui.geometry.Offset(width * atX, height * 0.15f)) }; repeat(4) { mainClock.advanceTimeBy(250); Thread.sleep(30) } }
+                val rootNow = onRoot().fetchSemanticsNode().boundsInRoot
+                val node = onAllNodes(SemanticsMatcher("text $text") { n -> n.config.getOrNull(SemanticsProperties.Text)?.any { it.text.contains(text) } == true }).fetchSemanticsNodes().firstOrNull()
+                if (node == null) { problems += "texto \"$text\" não encontrado"; continue }
+                val real = Rect(node.positionInRoot, Size(node.size.width.toFloat(), node.size.height.toFloat()))
+                var area = rootNow
+                for (sc in ancestors(node).filter { it.config.contains(SemanticsProperties.VerticalScrollAxisRange) }) area = intersect(area, sc.boundsInRoot) ?: area
+                if (real.bottom > area.bottom + 1f || real.top < area.top - 1f) problems += "texto \"$text\" cortado no fim da rolagem (texto $real, área visível $area)"
+            }
             val root = onRoot().fetchSemanticsNode().boundsInRoot
             if (screen.lastButton != null) {
                 val btn = onAllNodesWithText(screen.lastButton).fetchSemanticsNodes().firstOrNull()
@@ -328,8 +342,8 @@ class LandscapeScreenshotTest {
         val failures = buildList {
             // LANDSCAPE_ONLY=a,b limits the run to screens whose name contains one of them (quick local checks, mutations); CI runs all.
             val only = System.getenv("LANDSCAPE_ONLY")?.split(',')?.filter { it.isNotBlank() }
-            for (screen in screens.filter { only == null || only.any { o -> o in it.name } }) for (w in listOf(640, 800)) for (font in listOf(1f, 1.3f)) for (night in listOf(false, true)) {
-                addAll(check(screen, w, 360, font, night))
+            for (screen in screens.filter { only == null || only.any { o -> o in it.name } }) for (w in (System.getenv("LANDSCAPE_W")?.split(',')?.map { it.toInt() } ?: listOf(640, 800))) for (font in listOf(1f, 1.3f)) for (night in listOf(false, true)) {
+                addAll(check(screen, w, System.getenv("LANDSCAPE_H")?.toInt() ?: 360, font, night))
             }
         }
         assertTrue(failures.isEmpty(), "paisagem com defeito (${failures.size}):\n" + failures.joinToString("\n"))
