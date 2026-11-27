@@ -6,6 +6,7 @@ import app.chesstier.ui.SolvePhase
 import app.chesstier.ui.rememberSolvePhase
 import app.chesstier.resources.solve_bubble
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -50,7 +51,11 @@ import app.chesstier.puzzle.LessonPosition
 import app.chesstier.puzzle.PuzzleAttempt
 import app.chesstier.puzzle.PuzzleHint
 import app.chesstier.resources.*
-import app.chesstier.ui.BoardInteraction
+import app.chesstier.ui.PromotionFlow
+import app.chesstier.ui.PromotionPicker
+import app.chesstier.ui.PromotionRequest
+import app.chesstier.ui.lessons.puzzleBoardInteraction
+import androidx.compose.ui.platform.testTag
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.kit.DsButton
@@ -123,6 +128,8 @@ fun TacticsPlayScreen(
     }
     else TacticsPlayContent(facade, mode, loaded, onBack, entry.held)
 }
+
+internal const val TACTICS_BOARD_TAG = "tactics-board"
 
 /** Screen state that is not the run: it must outlive [BoardColumn] switching between its portrait and landscape trees. */
 internal class PlayUi {
@@ -241,35 +248,43 @@ private fun BoardColumnScope.Session(facade: TrainingFacade, mode: String, run: 
         if (!revealed) game else game.copy().also { g -> run.solutionLine.take(ui.revealedMoves).forEach { g.applyMove(it) } }
     }
     val phase = rememberSolvePhase(current.isSolved, current)
-    val interaction = remember(current.fen(), current.isSolved, revealed, version) {
-        BoardInteraction(
-            canPick = { sq -> !current.isSolved && !revealed && game.pieceAt(sq)?.let { it.isUpperCase() == white } == true },
-            targetsFrom = { sq -> game.legalMoves().filter { it.from == sq }.map { it.to }.toSet() },
-            onMove = { from, to ->
-                val promo = game.promotionChoices(from, to).firstOrNull { it.lowercaseChar() == 'q' }
-                val move = app.chesstier.chess.Move.fromUci(from + to + (promo?.lowercaseChar() ?: ""))
-                if (move != null) {
-                    run.attempt(move)
-                    ui.tick++
-                }
-            },
-        )
+    // The pawn that reaches the last rank asks which piece: the answer can be a knight or a rook, never only a queen (#667).
+    val promotion = remember(current.fen(), version) { PromotionFlow() }
+    fun play(move: app.chesstier.chess.Move) {
+        run.attempt(move)
+        ui.tick++
     }
-    ChessBoardView(
-        placement = board.placement,
-        userColor = if (white) PlayerColor.WHITE else PlayerColor.BLACK,
-        orientation = null,
-        highlight = null,
-        hintSquare = when (hint) {
-            is PuzzleHint.FromSquare -> hint.square
-            is PuzzleHint.FullMove -> hint.move.from
-            else -> null
-        },
-        arrows = (hint as? PuzzleHint.FullMove)?.let { listOf(BoardArrow(it.move.from, it.move.to, ArrowStyle.HINT)) }.orEmpty(),
-        interaction = interaction,
-        modifier = Modifier.board(),
-        solvedSquare = run.solvedSquare.takeIf { current.isSolved },
-    )
+    val interaction = remember(current.fen(), current.isSolved, revealed, version) {
+        puzzleBoardInteraction(
+            game, white, canMove = !current.isSolved && !revealed,
+            onPromotion = { from, to, choices -> promotion.begin(PromotionRequest(from, to, choices, white)) },
+        ) { uci, _ -> app.chesstier.chess.Move.fromUci(uci)?.let(::play) }
+    }
+    Box(Modifier.board()) {
+        ChessBoardView(
+            placement = board.placement,
+            userColor = if (white) PlayerColor.WHITE else PlayerColor.BLACK,
+            orientation = null,
+            highlight = null,
+            hintSquare = when (hint) {
+                is PuzzleHint.FromSquare -> hint.square
+                is PuzzleHint.FullMove -> hint.move.from
+                else -> null
+            },
+            arrows = (hint as? PuzzleHint.FullMove)?.let { listOf(BoardArrow(it.move.from, it.move.to, ArrowStyle.HINT)) }.orEmpty(),
+            interaction = interaction,
+            modifier = Modifier.fillMaxWidth().testTag(TACTICS_BOARD_TAG),
+            solvedSquare = run.solvedSquare.takeIf { current.isSolved },
+        )
+        promotion.pending?.let { request ->
+            PromotionPicker(
+                request,
+                onPick = { piece -> promotion.pick(piece)?.let(::play) },
+                onCancel = promotion::cancel,
+                modifier = Modifier.matchParentSize(),
+            )
+        }
+    }
     val message = when {
         current.isSolved && phase == SolvePhase.CELEBRATING -> stringResource(Res.string.solve_bubble)
         current.isSolved -> stringResource(Res.string.academy_tactics_play_right)
