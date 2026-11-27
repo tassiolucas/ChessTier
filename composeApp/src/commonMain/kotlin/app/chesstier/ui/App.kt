@@ -85,6 +85,8 @@ fun ChessTierApp(
     skipWelcome: Boolean = false,
     /** Theme of the app; follows the system unless a screen test pins it (#570). */
     night: Boolean = androidx.compose.foundation.isSystemInDarkTheme(),
+    /** Motion off (faces swap with no crossfade); defaults to the system setting. The print gate pins it on (#682). */
+    reduceMotion: Boolean = rememberSystemReduceMotion(),
 ) {
     var stack by rememberSaveable(stateSaver = BackStackSaver) { mutableStateOf(if (introEnabled) FirstRun.initialStack(initialStack, facade.boardPreference, skipWelcome) else initialStack) }
     // FEN chosen by "Jogar a partir daqui" (#303) for the next free match; null = the usual start.
@@ -198,7 +200,7 @@ fun ChessTierApp(
     ChessTierTheme(night) {
       val animationSpeed by facade.animationSpeed.speed.collectAsState()
       var homeMenuOpen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-      androidx.compose.runtime.CompositionLocalProvider(LocalReduceMotion provides rememberSystemReduceMotion(), LocalAppMuted provides facade.voiceMuted.collectAsState().value, LocalSlideMs provides animationSpeed.slideMs, app.chesstier.academy.LocalJourney provides journey) {
+      androidx.compose.runtime.CompositionLocalProvider(LocalReduceMotion provides reduceMotion, LocalAppMuted provides facade.voiceMuted.collectAsState().value, LocalSlideMs provides animationSpeed.slideMs, app.chesstier.academy.LocalJourney provides journey) {
       ProvidePlayerBoard(facade.boardPreference, app.chesstier.badge.unlockedTutorBoards(journey)) {
       androidx.compose.runtime.CompositionLocalProvider(
         LocalCoach provides CoachCharacters.byId(profile.coachId),

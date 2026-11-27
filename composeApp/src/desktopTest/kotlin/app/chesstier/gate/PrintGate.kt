@@ -61,6 +61,9 @@ internal class CaseResult(
 @OptIn(ExperimentalTestApi::class, ExperimentalComposeUiApi::class)
 internal object PrintGate {
     private const val DENSITY = 1f
+
+    /** Game clock frozen: the print never shows a tick (clock and avatar are fixed in the gate, #682). */
+    private const val FROZEN_NOW_MS = 1_800_000_000_000L
     val reports = File("build/reports/prints")
     private val knownFile = File(Golden.dir, "known-issues.txt")
     private val recordKnown = System.getProperty("prints.baseline") == "true"
@@ -75,7 +78,7 @@ internal object PrintGate {
                 screen.journey?.let { repo.saveJourney(it) }
             }
         },
-        puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = { readLessonPack(it) },
+        gameTime = { FROZEN_NOW_MS }, puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = { readLessonPack(it) },
     ).also { runBlocking { it.initialize(); it.completeFirstSteps(); screen.setup(it) } }
 
     private fun SkikoComposeUiTest.step(times: Int, sleepMs: Long = 40) = repeat(times) { mainClock.advanceTimeBy(250); Thread.sleep(sleepMs) }
@@ -122,7 +125,7 @@ internal object PrintGate {
             setContent {
                 CompositionLocalProvider(LocalBoardProbe provides { boards += it.boardRect() }) {
                     if (screen.direct != null) ChessTierTheme(night = night) { PaperBackground { screen.direct.invoke() } }
-                    else ChessTierApp(facade, initialStack = checkNotNull(screen.stack), introEnabled = false, skipWelcome = true, night = night)
+                    else ChessTierApp(facade, initialStack = checkNotNull(screen.stack), introEnabled = false, skipWelcome = true, night = night, reduceMotion = true)
                 }
             }
             // Resources, puzzles and fichas load off the main thread: step frames until the board shows (at most ~20 s).

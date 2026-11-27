@@ -157,6 +157,8 @@ class TrainingFacade(
     /** Where [lessonPacks] runs: parsing a pack replays every row's moves, so it never runs on the caller (Main, #568). */
     private val packDispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Default,
     private val time: app.chesstier.platform.TimeSource = app.chesstier.platform.SystemTimeSource,
+    /** Time of the game clock (GameLoop); the print gate freezes it so the clock in the print is always the same (#682). */
+    private val gameTime: app.chesstier.platform.TimeSource = app.chesstier.platform.SystemTimeSource,
     /** Where lessons come from; tests inject their own. */
     private val lessons: (String) -> app.chesstier.lesson.Lesson? = app.chesstier.lesson.LessonLibrary::find,
     /** Where the player's board choice is saved (Options, #255). */
@@ -1983,7 +1985,7 @@ class TrainingFacade(
         }
         currentOpponentId = session.opponentId?.takeIf { app.chesstier.journey.Roster.byId(it) != null }
         val floor = currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.floor }
-        val gl = GameLoop(target, engine, color, opponentName = session.opponentName, timeControl = session.savedTimeControl { ClockPolicy.timeControlFor(floor) }, startFen = startFen)
+        val gl = GameLoop(target, engine, color, opponentName = session.opponentName, timeControl = session.savedTimeControl { ClockPolicy.timeControlFor(floor) }, startFen = startFen, timeSource = gameTime)
         gl.onEvent { event -> handleEvent(event, gl, color) }
         gl.beforeEngineReply = { moves -> gateEngineReply(gl, moves) }
         loop = gl
@@ -2341,7 +2343,7 @@ class TrainingFacade(
         _gameActive.value = true
         loop = GameLoop(
             activeBoard, freeMatch?.book?.let { app.chesstier.openings.book.BookEngine(engine, it.tree, it.studiedLine) } ?: engine,
-            userColor, opponentName = opponentName, startFen = trailFen,
+            userColor, opponentName = opponentName, startFen = trailFen, timeSource = gameTime,
             timeControl = if (freeMatch != null) freeMatch?.clock
                 else ClockPolicy.timeControlFor(currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.floor }),
             replyPauseMs = { engineMs ->

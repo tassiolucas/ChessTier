@@ -10,4 +10,4 @@ em `<tela>/<estado>-<viewport>.png` (`-fim` = depois de rolar até o fim). Quem 
 - **`known-issues.txt`**: defeitos de layout que já existiam quando o gate nasceu (texto cortado, alvo < 48dp...). Defeito novo reprova; os conhecidos
   aparecem em cinza na galeria. Corrigiu um? Apague a linha. Regerar: `-PbaselineKnown` (só para quem aceita a lista nova).
 - **Galeria**: `composeApp/build/reports/prints/index.html` (no CI, artefato `galeria-prints`), agrupada por tela e orientação.
-- Filtros locais: `PRINTS_ONLY=home,academy PRINTS_VP=retrato,paisagem`.
+- Filtros locais: `PRINTS_ONLY=home,academy PRINTS_VP=retrato,paisagem` (são inputs da task `desktopTest`; rodada que inclui o gate nunca vem de UP-TO-DATE/cache).

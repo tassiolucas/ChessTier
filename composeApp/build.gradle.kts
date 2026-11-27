@@ -252,6 +252,16 @@ tasks.matching { it.name == "desktopTest" }.configureEach {
     // Print gate (app.chesstier.gate): -PupdateGoldens regrava as goldens de propósito, -PbaselineKnown regrava os defeitos aceitos.
     test.systemProperty("prints.update", providers.gradleProperty("updateGoldens").isPresent.toString())
     test.systemProperty("prints.baseline", providers.gradleProperty("baselineKnown").isPresent.toString())
+    // O gate lê PRINTS_ONLY/PRINTS_VP do ambiente: sem declarar como input, mudar o filtro deixava a task UP-TO-DATE/FROM-CACHE
+    // e o "verde" era de outra rodada (#682). As goldens também são input. E como a galeria (build/reports/prints) não é output
+    // declarado, uma rodada que inclui o gate nunca é reaproveitada: sempre renderiza de verdade.
+    test.inputs.property("prints.only", providers.environmentVariable("PRINTS_ONLY").orElse(""))
+    test.inputs.property("prints.vp", providers.environmentVariable("PRINTS_VP").orElse(""))
+    test.inputs.dir("src/desktopTest/goldens").withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("printGoldens")
+    if (providers.gradleProperty("screenTests").getOrElse("all") != "exclude") {
+        test.outputs.cacheIf { false }
+        test.outputs.upToDateWhen { false }
+    }
     // The gallery (build/reports/prints/index.html) is built from what the gate wrote, pass or fail.
     test.finalizedBy(printsGallery)
     // The CI log shows why a test failed (message and cause), not only the exception class.
