@@ -37,6 +37,11 @@ data class ActiveGameSession(
     val clockMode: String? = null,
     val clockInitialMs: Long? = null,
     val clockIncrementMs: Long? = null,
+    /**
+     * Partida livre (#269): o tipo de motor escolhido (enum EngineKind); null = partida valendo Elo (jornada, desafio, antigas).
+     * Sem isto, retomar depois de matar o processo transformava a livre em partida valendo.
+     */
+    val freeEngine: String? = null,
 ) {
     /**
      * Controle de tempo salvo na sessão. [legacy] vale só quando o modo não foi gravado (sessão antiga).
