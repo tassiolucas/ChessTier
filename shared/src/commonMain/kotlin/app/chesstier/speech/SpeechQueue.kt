@@ -230,6 +230,7 @@ class SpeechQueue(
             is Command.EndSession -> {
                 closeLate()
                 coverage.endSession(command.session)
+                engine.endSession(command.session)
             }
             Command.Begin -> firstOfSession = true
             Command.Stop -> silence(flush = true)
@@ -253,7 +254,7 @@ class SpeechQueue(
                 !foregroundNow -> "segundo plano"
                 else -> "motor indisponível"
             }
-            logSay(say, "none", why)
+            logSay(say, "texto", why)
             coverage.record(say.owner, label(say), withAudio = false)
             return
         }
@@ -285,7 +286,7 @@ class SpeechQueue(
         late = null
         coverage.record(command.say.owner, label(command.say), command.ready)
         if (command.ready && !mutedNow && foregroundNow) startNow(command.say)
-        else if (!command.ready) logSay(command.say, "none", "áudio não chegou em ${lateMs}ms; fica só o texto")
+        else if (!command.ready) logSay(command.say, "texto", "áudio não chegou em ${lateMs}ms; fica só o texto")
     }
 
     /** Fecha o balão sem voz que esperava o áudio atrasado: conta como "sem áudio". */
@@ -303,7 +304,7 @@ class SpeechQueue(
         if (!alreadyShown) say.onPresent()
         if (!alreadyShown && !withAudio && !speak) {
             late = say // o texto já está na tela; o registro sai quando o áudio chegar ou o balão for trocado
-            logSay(say, "none", "áudio sob demanda não chegou em ${waitMs}ms (ou ${firstWaitMs}ms na primeira); espera mais ${lateMs}ms")
+            logSay(say, "texto", "áudio sob demanda não chegou em ${waitMs}ms (ou ${firstWaitMs}ms na primeira); espera mais ${lateMs}ms")
             return
         }
         coverage.record(say.owner, label(say), withAudio)

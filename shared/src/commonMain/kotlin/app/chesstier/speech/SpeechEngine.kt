@@ -63,6 +63,9 @@ interface SpeechEngine {
     /** Pré-carrega as falas sob demanda das [families] (prefixo do id no catálogo) de [owner]; só o motor de pacote usa. */
     fun preloadFamilies(owner: String?, families: Set<String>) {}
 
+    /** Fecha a sessão [session] (partida, lição): o motor de pacote loga a contagem de falas por motor. */
+    fun endSession(session: String) {}
+
     /** Quem quer saber quando uma fala gravada começa e termina (só o motor de pacote avisa). */
     fun setCueListener(listener: (SpeechCue?) -> Unit) {}
 }
