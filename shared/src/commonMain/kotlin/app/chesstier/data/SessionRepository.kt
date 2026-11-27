@@ -63,8 +63,10 @@ data class ActiveGameSession(
 class SessionRepository(private val store: KeyValueStore = InMemoryKeyValueStore()) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
-    fun save(session: ActiveGameSession) {
-        store.putString(KEY, json.encodeToString(ActiveGameSession.serializer(), session))
+    /** [durable]: grava de forma síncrona (commit), para quando o processo pode morrer logo depois. */
+    fun save(session: ActiveGameSession, durable: Boolean = false) {
+        val raw = json.encodeToString(ActiveGameSession.serializer(), session)
+        if (durable) store.putStringDurable(KEY, raw) else store.putString(KEY, raw)
     }
 
     /** null quando não há sessão, ou quando ela é ilegível, de outra versão ou tem lances inválidos. */

@@ -1349,7 +1349,7 @@ class TrainingFacade(
         loop?.takeIf { it.phase != GamePhase.GAME_OVER }?.let { gl ->
             gl.pauseClock()
             // #653: o tempo corrido desde o último lance fica salvo; o app pode ser fechado nesta tela.
-            saveSession(gl)
+            saveSession(gl, durable = true)
         }
     }
 
@@ -1363,7 +1363,7 @@ class TrainingFacade(
         val gl = loop?.takeIf { it.phase != GamePhase.GAME_OVER && it.clockRunning } ?: return
         pausedForBackground = true
         gl.pauseClock()
-        saveSession(gl)
+        saveSession(gl, durable = true)
     }
 
     /** De volta ao primeiro plano: o relógio anda de novo, se foi o segundo plano que o parou. */
@@ -1968,7 +1968,7 @@ class TrainingFacade(
     private var currentOpponentName: String = "Oponente"
     private var currentOpponentId: String? = null
 
-    private fun saveSession(gl: GameLoop, finished: Boolean = false) {
+    private fun saveSession(gl: GameLoop, finished: Boolean = false, durable: Boolean = false) {
         val snap = gl.snapshot()
         runCatching {
             sessions.save(
@@ -1990,6 +1990,7 @@ class TrainingFacade(
                     clockInitialMs = gl.timeControl?.initialMs,
                     clockIncrementMs = gl.timeControl?.incrementMs,
                 ),
+                durable,
             )
         }.onFailure { logError("Falha ao salvar a sessão", it) }
     }

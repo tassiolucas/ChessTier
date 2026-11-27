@@ -25,7 +25,9 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 private class LessonChipEngine : ChessEngine {
     override suspend fun start(settings: EngineSettings) {}
@@ -148,6 +150,36 @@ class BackgroundSaveTest {
         f.resumeFromBackground()
         realTime()
         assertNotEquals(frozen, f.remainingMs(PlayerColor.WHITE), "o relógio volta no primeiro plano")
+    }
+
+    /** Guarda quais gravações foram síncronas: só essas sobrevivem a um force-stop logo após o HOME. */
+    private class DurabilityStore : app.chesstier.data.KeyValueStore {
+        val map = mutableMapOf<String, String>()
+        val durable = mutableMapOf<String, String>()
+        override fun getString(key: String) = map[key]
+        override fun putString(key: String, value: String) { map[key] = value }
+        override fun putStringDurable(key: String, value: String) { map[key] = value; durable[key] = value }
+    }
+
+    @Test fun risingClockElapsedTimeIsWrittenSynchronouslyOnStop() = runTest {
+        val store = DurabilityStore()
+        val f = facade(SessionRepository(store))
+        f.beginFreeMatch(app.chesstier.game.FreeMatchSetup(
+            app.chesstier.engine.EngineKind.STOCKFISH, 1100, app.chesstier.game.FreeMatchColor.WHITE,
+            app.chesstier.journey.CommonBoardSet.CLASSICO, clock = null,
+        )) // sem relógio: modo crescente
+        f.startGame(PlayerColor.WHITE)
+        f.pauseGame()
+        store.durable.clear()
+        f.resumeGame()
+        realTime(120)
+        f.pauseForBackground()
+        val raw = store.durable[SessionRepository.KEY]
+        assertNotNull(raw, "o ON_STOP grava com commit, não apply")
+        val saved = SessionRepository(InMemoryKeyValueStore().also { it.putString(SessionRepository.KEY, raw) }).load()!!
+        assertEquals("RISING", saved.clockMode)
+        assertEquals(f.remainingMs(PlayerColor.WHITE), saved.clockWhiteMs, "inclui o tempo corrido do relógio crescente")
+        assertTrue(saved.clockWhiteMs!! >= 100, "o tempo corrido desde o último lance foi salvo")
     }
 
     @Test fun returningDoesNotResumeAClockTheTabAlreadyPaused() = runTest {
