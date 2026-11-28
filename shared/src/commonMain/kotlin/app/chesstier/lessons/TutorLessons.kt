@@ -109,6 +109,10 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
         require(lessons.map { it.number } == (1..lessons.size).toList()) { "lessons must be numbered from 1 in order" }
     }
 
+    /** Copy of this trail whose game stop [number] starts from [fen] (debug shortcut `lesson-match/<N>?fen=`; the real trail is untouched). */
+    fun withStartFen(number: Int, fen: String) =
+        TutorLessons(tutorId, theme, tutorName, lessons.map { if (it.number == number) it.copy(kind = LessonFormat.ShortGame(fen)) else it })
+
     companion object {
         const val STOPS = 15
 

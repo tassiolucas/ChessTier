@@ -317,6 +317,42 @@
     "status": "substituido",
     "ultima_evidencia": "**substituído** pelo AC-AUL-08 em 2026-11-21. Não reimplementar."
   },
+  "AC-AUL-29": {
+    "issue": "#60",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR do lote 1), aguardando QA."
+  },
+  "AC-AUL-30": {
+    "issue": "#60",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR do lote 1), aguardando QA."
+  },
+  "AC-AUL-31": {
+    "issue": "#60",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR do lote 1), aguardando QA."
+  },
+  "AC-AUL-32": {
+    "issue": "#60",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR do lote 1), aguardando QA."
+  },
+  "AC-AUL-33": {
+    "issue": "#60",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR do lote 1), aguardando QA."
+  },
+  "AC-AUL-34": {
+    "issue": "#699",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "em desenvolvimento (PR #702, correção pós-QA)."
+  },
   "AC-DEV-01": {
     "issue": "#231 (aberta)",
     "roteiro": "maestro",
@@ -328,6 +364,12 @@
     "roteiro": "maestro",
     "status": "desconhecido",
     "ultima_evidencia": "fechada s/ PR."
+  },
+  "AC-DEV-03": {
+    "issue": "#699",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "em desenvolvimento (PR #702, correção pós-QA)."
   },
   "AC-JOG-01": {
     "issue": "#269 (PR #429)",

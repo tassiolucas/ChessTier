@@ -42,7 +42,7 @@ class MasteryEngineTest {
         KnowledgeTree.nodes.forEach { n ->
             assertTrue(n.prerequisites.all { it in ids }, "pré-requisito inexistente em ${n.id}")
             assertTrue(n.conceptIds.all { Concept.byId(it) != null } && n.masteryRule.opposites.all { Concept.byId(it) != null }, n.id)
-            assertTrue(n.lead != null, "nó sem conceito: ${n.id}")
+            assertTrue(n.lead != null || n.exerciseOnly, "nó sem conceito: ${n.id}")
         }
         assertEquals(KnowledgeTree.VERSION, KnowledgeTree.data.version)
     }

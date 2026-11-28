@@ -51,6 +51,7 @@ import app.chesstier.lessons.TutorLessons
 import app.chesstier.data.InMemoryProgressRepository
 import app.chesstier.navigation.BackStack
 import app.chesstier.navigation.Destination
+import app.chesstier.gate.LayoutChecks
 import java.io.File
 import kotlin.random.Random
 import kotlin.test.Test
@@ -205,55 +206,11 @@ class LandscapeScreenshotTest {
         puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = { readLessonPack(it) },
     ).also { runBlocking { it.initialize(); it.completeFirstSteps() } }
 
-    private fun intersect(a: Rect, b: Rect) = a.intersect(b).let { if (it.width > 0f && it.height > 0f) it else null }
+    private fun intersect(a: Rect, b: Rect) = LayoutChecks.intersect(a, b)
 
-    private fun ancestors(node: SemanticsNode) = generateSequence(node.parent) { it.parent }
+    private fun ancestors(node: SemanticsNode) = LayoutChecks.ancestors(node)
 
-    /** Text that is cut in the current frame, as readable lines. */
-    private fun cutTexts(nodes: List<SemanticsNode>, root: Rect, modal: Boolean): List<String> {
-        val problems = mutableListOf<String>()
-        val textNodes = nodes.filter { it.config.contains(SemanticsActions.GetTextLayoutResult) }
-        val buttons = nodes.filter { it.config.getOrNull(SemanticsProperties.Role) == Role.Button }
-        for (node in textNodes) {
-            val results = mutableListOf<TextLayoutResult>()
-            node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
-            val layout = results.firstOrNull() ?: continue
-            val text = layout.layoutInput.text.text.take(40)
-            // The part of the text a person can see: inside the screen and inside every scrolling parent.
-            val scrolls = ancestors(node).filter { it.config.contains(SemanticsProperties.VerticalScrollAxisRange) }.toList()
-            var visible: Rect? = intersect(node.boundsInRoot, root)
-            for (s in scrolls) visible = visible?.let { intersect(it, s.boundsInRoot) }
-            if (visible == null) continue // scrolled out: not on screen
-            // Clipped by something that is not a scroll or the screen (a bar of fixed height, a clipped box): boundsInRoot is
-            // the part left after every parent clip, the real rect is position + size. Less than the real one = cut.
-            val real = Rect(node.positionInRoot, Size(node.size.width.toFloat(), node.size.height.toFloat()))
-            var expected: Rect? = intersect(real, root)
-            for (s in scrolls) expected = expected?.let { intersect(it, s.boundsInRoot) }
-            val sidewaysScroll = ancestors(node).any { it.config.contains(SemanticsProperties.HorizontalScrollAxisRange) }
-            if (!sidewaysScroll && expected != null && expected.width * expected.height - visible.width * visible.height > 4f) {
-                problems += "\"$text\": cortado por um contêiner pai (visível ${visible.width.toInt()}x${visible.height.toInt()} de ${expected.width.toInt()}x${expected.height.toInt()}px)"
-            }
-            // didOverflow* fires on plain texts here, so the cut is measured: widest line vs its box, text height vs its box, "…".
-            val widest = (0 until layout.lineCount).maxOfOrNull { layout.getLineRight(it) - layout.getLineLeft(it) } ?: 0f
-            val ellipsized = (0 until layout.lineCount).any { layout.isLineEllipsized(it) }
-            // layout.size is already clamped to the box by the constraints: the bottom of the last line is the real text height.
-            val textBottom = if (layout.lineCount > 0) layout.getLineBottom(layout.lineCount - 1) else 0f
-            if (widest > node.size.width + 1f || textBottom > node.size.height + 1f || ellipsized) {
-                problems += "\"$text\": o texto não cabe na própria caixa (linha ${widest.toInt()} de ${node.size.width}px, altura ${textBottom.toInt()} de ${node.size.height}px, reticências=$ellipsized)"
-            }
-            // A single word on more than one line was broken in the middle ("Bul/let").
-            if (layout.lineCount > 1 && layout.layoutInput.text.text.none { it.isWhitespace() }) problems += "\"$text\": palavra quebrada no meio em ${layout.lineCount} linhas"
-            val b = node.boundsInRoot
-            if (b.left < root.left - 1f || b.right > root.right + 1f) problems += "\"$text\": passa da borda lateral da tela"
-            if (scrolls.isEmpty() && (b.top < root.top - 1f || b.bottom > root.bottom + 1f)) problems += "\"$text\": passa da borda de cima ou de baixo da tela"
-            if (!modal) for (button in buttons) {
-                if (button.id == node.id || ancestors(node).any { it.id == button.id } || ancestors(button).any { it.id == node.id }) continue
-                val covered = intersect(visible, button.boundsInRoot) ?: continue
-                if (covered.width * covered.height > 4f) problems += "\"$text\": um botão cobre o texto"
-            }
-        }
-        return problems.distinct()
-    }
+    private fun cutTexts(nodes: List<SemanticsNode>, root: Rect, modal: Boolean) = LayoutChecks.cutTexts(nodes, root, modal)
 
     private fun check(screen: Screen, wDp: Int, hDp: Int, fontScale: Float, night: Boolean): List<String> {
         val density = 1.5f

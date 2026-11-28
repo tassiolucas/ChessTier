@@ -86,6 +86,8 @@ fun ChessTierApp(
     launchAction: app.chesstier.navigation.LaunchAction? = null,
     /** Theme of the app; follows the system unless a screen test pins it (#570). */
     night: Boolean = androidx.compose.foundation.isSystemInDarkTheme(),
+    /** Motion off (faces swap with no crossfade); defaults to the system setting. The print gate pins it on (#682). */
+    reduceMotion: Boolean = rememberSystemReduceMotion(),
     /** Test hook (#475): simulate system bars; production leaves it at the system value. */
     insets: androidx.compose.foundation.layout.WindowInsets = androidx.compose.foundation.layout.WindowInsets.Companion.safeDrawing,
 ) {
@@ -119,7 +121,9 @@ fun ChessTierApp(
                 stack = stack.showFreeMatchOnTab() // AC-JOG-07: on the tab, with the bar; Voltar pauses
             }
             is app.chesstier.navigation.LaunchAction.StartTrailMatch -> TutorLessons.SARAH.lessons.getOrNull(launchAction.number - 1)?.let {
-                facade.beginTrailMatch(it, TutorLessons.SARAH)
+                // Debug `fen=`: a copy of the trail with the asked position; the stop does not count for the real progress.
+                val trail = launchAction.fen?.let { fen -> TutorLessons.SARAH.withStartFen(launchAction.number, fen) } ?: TutorLessons.SARAH
+                facade.beginTrailMatch(trail.lessons[launchAction.number - 1], trail)
                 stack = stack.push(Destination.Match())
             }
             app.chesstier.navigation.LaunchAction.OpenLastReview ->
@@ -223,7 +227,7 @@ fun ChessTierApp(
     ChessTierTheme(night) {
       val animationSpeed by facade.animationSpeed.speed.collectAsState()
       var homeMenuOpen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-      androidx.compose.runtime.CompositionLocalProvider(LocalReduceMotion provides rememberSystemReduceMotion(), LocalAppMuted provides facade.voiceMuted.collectAsState().value, LocalSlideMs provides animationSpeed.slideMs, app.chesstier.academy.LocalJourney provides journey) {
+      androidx.compose.runtime.CompositionLocalProvider(LocalReduceMotion provides reduceMotion, LocalAppMuted provides facade.voiceMuted.collectAsState().value, LocalSlideMs provides animationSpeed.slideMs, app.chesstier.academy.LocalJourney provides journey) {
       ProvidePlayerBoard(facade.boardPreference, app.chesstier.badge.unlockedTutorBoards(journey)) {
       androidx.compose.runtime.CompositionLocalProvider(
         LocalCoach provides CoachCharacters.byId(profile.coachId),
@@ -342,6 +346,7 @@ fun ChessTierApp(
                                     onOpenBoards = { stack = stack.push(Destination.TutorBoards) },
                                 )
                             }
+                            Destination.Progress -> app.chesstier.ui.progress.KnowledgeProgressScreen(facade, onBack = goBack)
                             Destination.TutorBoards -> app.chesstier.ui.badge.TutorBoardsScreen(journey, facade.boardPreference, onBack = goBack)
                             Destination.FreePlay -> when (FreePlayEntry.of(freeGameActive, freeTab.matchOpen)) {
                                 FreePlayEntry.Match -> MatchRoute(null)
@@ -517,7 +522,7 @@ fun ChessTierApp(
             }
             app.chesstier.ui.dev.DevOverlay(facade)
             if (homeMenuOpen) {
-                HomeSettingsMenu(facade, onBoardPicker = { stack = stack.push(Destination.BoardPicker) }, onDismiss = { homeMenuOpen = false })
+                HomeSettingsMenu(facade, onBoardPicker = { stack = stack.push(Destination.BoardPicker) }, onProgress = { stack = stack.push(Destination.Progress) }, onDismiss = { homeMenuOpen = false })
             }
             if (celebrating != null) {
                 app.chesstier.ui.home.EloCelebration(celebrating, onContinue = facade::dismissEloChange)
