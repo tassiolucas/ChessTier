@@ -20,9 +20,13 @@ class MaestroScriptsTest {
     private fun steps(f: File) = f.readLines().filter { !it.trimStart().startsWith("#") }
 
     @Test
-    fun `the five scripts of the acceptance book exist`() {
+    fun `the scripts of the acceptance book exist`() {
         assertEquals(
-            listOf("jogo-livre-revisao", "licao-11-partida", "paisagem-fonte13", "primeiros-passos", "puzzle-1"),
+            listOf(
+                "ac-jog-01", "ac-jog-07", "ac-rev-02", "ac-voz-01", "ac-voz-03", "ac-voz-04", "ac-voz-05-sem-corte", "ac-voz-05",
+                "ac-voz-06", "ac-voz-07", "ac-voz-08", "ac-voz-11", "ac-voz-12",
+                "jogo-livre-revisao", "licao-11-partida", "paisagem-fonte13", "paisagem-jogo-livre", "primeiros-passos", "puzzle-1",
+            ),
             scripts.map { it.nameWithoutExtension },
         )
     }
@@ -122,11 +126,13 @@ class MaestroScriptsTest {
     // Reteste 3 #678: o Maestro zera user_rotation no clearState/stopApp; a paisagem tem de ser pedida no roteiro depois de cada openLink.
     @Test
     fun `landscape script sets the orientation after every openLink`() {
-        val lines = File("../.maestro/paisagem-fonte13.yaml").readLines().filter { !it.trimStart().startsWith("#") }.map { it.trim() }
-        val opens = lines.indices.filter { lines[it].startsWith("- openLink:") }
-        assertTrue(opens.size >= 5)
-        opens.forEach { i ->
-            assertTrue(lines.getOrNull(i + 1) == "- setOrientation: LANDSCAPE_LEFT", "paisagem-fonte13: falta setOrientation LANDSCAPE_LEFT logo depois da linha ${i + 1}")
+        scripts.filter { it.name.startsWith("paisagem-") }.forEach { f ->
+            val lines = steps(f).map { it.trim() }
+            val opens = lines.indices.filter { lines[it].startsWith("- openLink:") }
+            assertTrue(opens.isNotEmpty() && (f.name != "paisagem-fonte13.yaml" || opens.size >= 5))
+            opens.forEach { i ->
+                assertTrue(lines.getOrNull(i + 1) == "- setOrientation: LANDSCAPE_LEFT", "${f.name}: falta setOrientation LANDSCAPE_LEFT logo depois da linha ${i + 1}")
+            }
         }
     }
 
@@ -148,6 +154,83 @@ class MaestroScriptsTest {
                 val block = next.drop(up).take(8).joinToString("\n")
                 assertTrue("direction: UP" in block && "ANDAR 1 · ELO 0–400" in block, "${f.name}: o scrollUntilVisible tem de ser direction: UP até o cabeçalho")
                 assertTrue(next.take(header).none { it.startsWith("- extendedWaitUntil") || it.startsWith("- assertVisible") } || up < header, "${f.name}: cabeçalho esperado antes de rolar")
+            }
+        }
+    }
+
+    // AC-VOZ-01..12, AC-REV-02, AC-JOG-01/07: cada roteiro `ac-*` cita o id no cabeçalho, nomeia os prints com o id e, se for de voz,
+    // declara a checagem do log (`# voz:`) que o run-maestro.sh executa.
+    @Test
+    fun `ac scripts cite their id, name prints after the id and voice scripts declare the log check`() {
+        scripts.filter { it.name.startsWith("ac-") }.forEach { f ->
+            val id = f.nameWithoutExtension.removeSuffix("-sem-corte").uppercase()
+            assertTrue(f.readLines().first().startsWith("# $id"), "${f.name}: a primeira linha tem de citar $id")
+            steps(f).mapNotNull { Regex("""takeScreenshot:\s*(\S+)""").find(it)?.groupValues?.get(1) }
+                .forEach { assertTrue(it.startsWith(f.nameWithoutExtension + "-"), "${f.name}: print fora do padrão <id>-NN: $it") }
+            val voice = f.readLines().any { Regex("""^#\s*voz:\s*\S""").containsMatchIn(it) }
+            assertEquals(f.name.startsWith("ac-voz") || f.name.startsWith("ac-rev"), voice, "${f.name}: roteiro de voz sem '# voz:' (ou o contrário)")
+        }
+    }
+
+    private fun body(name: String) = steps(File("../.maestro/$name.yaml")).map { it.trim() }
+
+    // AC-JOG-07 (reteste #685): desde o #677 o cabeçalho da partida livre é "JOGO LIVRE" (match_plate_free), não "ANDAR 1 · SARAH";
+    // e o roteiro prova "Voltar pausa o relógio" comparando duas leituras do relógio do jogador.
+    @Test
+    fun `ac-jog-07 asserts the free match header and that the clock is paused after Voltar`() {
+        val lines = body("ac-jog-07")
+        assertTrue(lines.none { it.contains("ANDAR") })
+        assertTrue("- assertVisible: \"JOGO LIVRE\"" in lines)
+        val back = lines.indexOf("- tapOn: \"Voltar\"")
+        val after = lines.drop(back + 1)
+        assertEquals(2, after.count { it.startsWith("- copyTextFrom") }, "duas leituras do relógio depois de Voltar")
+        assertTrue(after.any { it.startsWith("- assertTrue:") && "relogio1" in it })
+    }
+
+    // AC-REV-02 (reteste #685): a saudação do mapa cortada não reprova; só o corte de REV.* (a regra geral `sem-cortada` fica para os outros).
+    @Test
+    fun `ac-rev-02 checks cuts only for the review lines`() {
+        val voz = File("../.maestro/ac-rev-02.yaml").readLines().first { it.startsWith("# voz:") }
+        assertTrue("sem-cortada=REV" in voz && "sem-cortada " !in voz)
+        listOf("ac-voz-05-sem-corte").forEach { assertTrue(File("../.maestro/$it.yaml").readText().contains("sem-cortada")) }
+    }
+
+    // AC-VOZ-12 (QA #685): "Voz ligada: desligar" fica na aba Coach do menu da partida.
+    @Test
+    fun `ac-voz-12 opens the Coach tab before the voice button`() {
+        val lines = body("ac-voz-12")
+        val menu = lines.indexOf("- tapOn: \"Opções da partida\"")
+        val button = lines.indexOfFirst { it.startsWith("visible: \"Voz ligada: desligar\"") }
+        assertTrue(menu >= 0 && button > menu)
+        assertTrue("- tapOn: \"Coach\"" in lines.subList(menu, button), "falta abrir a aba Coach antes do botão de voz")
+    }
+
+    // AC-VOZ-01/03/11 (QA #685): o openLink seguinte à partida livre reabria a livre salva; entre as telas, clearState e nunca stopApp.
+    @Test
+    fun `ac-voz-01, 03 and 11 clear the state before every later openLink`() {
+        listOf("ac-voz-01", "ac-voz-03", "ac-voz-11").forEach { n ->
+            val lines = body(n)
+            assertTrue("- stopApp" !in lines, "$n: stopApp guarda a partida livre")
+            lines.indices.filter { lines[it].startsWith("- openLink:") }.forEach { i ->
+                assertEquals("- clearState", lines.getOrNull(i - 1), "$n: openLink da linha ${i + 1} sem clearState antes")
+            }
+        }
+    }
+
+    // AC-VOZ-08 (QA #685): o balão MAPA.volta.2 cobre "Para levar daqui"; o roteiro afirma o lance-chave da revisão.
+    @Test
+    fun `ac-voz-08 does not assert the fragile Para levar daqui`() {
+        val lines = body("ac-voz-08")
+        assertTrue(lines.none { "Para levar daqui" in it })
+        assertTrue("- assertVisible: \"Lance-chave 1 de 1.*\"" in lines)
+    }
+
+    // A Sarah em cena na partida livre (achado QA #685): o Elo 800 é do oponente (oelo) e o andar vem de floor=1.
+    @Test
+    fun `free match links put sarah on scene with floor and take the opponent elo from oelo`() {
+        scripts.filter { it.name.startsWith("ac-") }.forEach { f ->
+            steps(f).filter { "open/free-match" in it }.forEach {
+                assertTrue("floor=1" in it && "oelo=800" in it && "&elo=" !in it, "${f.name}: free-match sem floor=1&oelo=800: $it")
             }
         }
     }

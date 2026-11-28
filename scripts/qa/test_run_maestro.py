@@ -40,7 +40,8 @@ class RunMaestroTest(unittest.TestCase):
         d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d)
         repo = os.path.join(d, "repo"); os.makedirs(os.path.join(repo, "scripts", "qa")); os.makedirs(os.path.join(repo, "scripts", "emulator")); os.makedirs(os.path.join(repo, ".maestro"))
         shutil.copy(os.path.join(HERE, "run-maestro.sh"), os.path.join(repo, "scripts", "qa"))
-        open(os.path.join(repo, ".maestro", flow + ".yaml"), "w").write(YAML)
+        shutil.copy(os.path.join(HERE, "voice_check.py"), os.path.join(repo, "scripts", "qa"))
+        open(os.path.join(repo, ".maestro", flow + ".yaml"), "w").write(env_extra.pop("YAML_TEXT", YAML))
         bindir = os.path.join(d, "bin"); os.makedirs(bindir)
         for name, body in (("adb", FAKE_ADB), ("maestro", FAKE_MAESTRO)):
             p = os.path.join(bindir, name); open(p, "w").write(body); os.chmod(p, os.stat(p).st_mode | stat.S_IEXEC)
@@ -136,6 +137,27 @@ class RunMaestroTest(unittest.TestCase):
         p, _, log = self.run_runner()
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertIn("shell settings put system user_rotation 0", log)
+
+    # AC-VOZ-01 / AC-VOZ-07: a linha `# voz:` do roteiro liga a checagem do logcat; fala da Sarah pelo TTS reprova o roteiro.
+    VOZ_YAML = "# voz: sem-tts-sarah min-fala-sarah=1\n" + YAML
+    SARAH_TTS = "11-27 12:00:00.000 I/ChessTier/Voice( 1): fala owner=sarah ids=PARTIDA.inicio.1 motor=tts pacote=true available=true hasPack=true motivo=x\n"
+
+    def test_ac_voz_01_sarah_tts_in_the_log_fails_the_script(self):
+        p, out, _ = self.run_runner(YAML_TEXT=self.VOZ_YAML, FAKE_LOGCAT_TEXT=self.SARAH_TTS)
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertIn("VOZ FALHOU: sem-tts-sarah", open(os.path.join(out, "demo", "maestro.log")).read())
+        self.assertIn("voz=FALHOU", open(os.path.join(out, "demo", "resultado.txt")).read())
+
+    def test_ac_voz_01_sarah_pack_in_the_log_passes_the_script(self):
+        ok = self.SARAH_TTS.replace("motor=tts", "motor=pack")
+        p, out, _ = self.run_runner(YAML_TEXT=self.VOZ_YAML, FAKE_LOGCAT_TEXT=ok)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("| demo | PASSOU | 2/2 | 1 | 0 | 0 | OK |", open(os.path.join(out, "resumo.md")).read().replace("| 0 | 0 |", "| 0 | 0 |"))
+
+    def test_a_script_without_voice_line_is_not_checked(self):
+        p, out, _ = self.run_runner(FAKE_LOGCAT_TEXT=self.SARAH_TTS)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("voz=-", open(os.path.join(out, "demo", "resultado.txt")).read())
 
 
 if __name__ == "__main__":

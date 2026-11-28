@@ -58,6 +58,24 @@ class FreshChallengeStartTest {
         assertTrue(facade.moves.value.isEmpty())
     }
 
+    // #685 (AC-VOZ-01/03/11): `lesson-match/11` aberto com uma partida livre salva abre a partida da lição, não a livre.
+    @Test
+    fun trailMatchDeepLinkIgnoresTheSavedFreeSession() = runTest {
+        val store = InMemoryKeyValueStore()
+        SessionRepository(store).save(savedGame.copy(freeEngine = "HUMAN_MAIA"))
+        val facade = TrainingFacade(
+            random = Random(1), board = MockChessnutBoard(), engine = RecordingEngine(),
+            progress = LocalProgressRepository(InMemoryKeyValueStore()), sessions = SessionRepository(store),
+        ).also { it.initialize() }
+        val trail = app.chesstier.lessons.TutorLessons.SARAH
+        facade.beginTrailMatch(trail.lessons[10], trail)
+        facade.restoreLastSession()
+        facade.startMarkedGame(null)
+        assertTrue(facade.gameActive.value)
+        assertTrue(facade.resident.value != null)
+        assertTrue(facade.moves.value.isEmpty(), "a partida da lição começa limpa, sem os lances da livre salva")
+    }
+
     @Test
     fun challengeEngineStartsInTheMiddleOfTheFloorBand() = runTest {
         val engine = RecordingEngine()

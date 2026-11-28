@@ -131,9 +131,13 @@ data class DebugSeed(
     }
 }
 
-/** The free match a `free-match` launch sets up: [params] `elo`, `color`, `engine`, `board`, `fen`; null if one is invalid. */
+/**
+ * The free match a `free-match` launch sets up: [params] `oelo` (opponent Elo, falls back to `elo`), `color`, `engine`, `board`, `fen`;
+ * null if one is invalid. `elo` is also the seed's Elo, which picks the tower floor and so the character on scene: to play a
+ * 800 Elo opponent with Sarah on scene use `floor=1&oelo=800` (`floor=1&elo=800` is a seed that lies, refused).
+ */
 fun debugFreeMatch(params: Map<String, String>): FreeMatchSetup? {
-    val elo = params["elo"]?.let { it.toIntOrNull()?.takeIf { v -> v in 0..3000 } ?: return null } ?: 1200
+    val elo = (params["oelo"] ?: params["elo"])?.let { it.toIntOrNull()?.takeIf { v -> v in 0..3000 } ?: return null } ?: 1200
     val color = params["color"]?.let { c -> FreeMatchColor.entries.firstOrNull { it.name.equals(c, true) } ?: return null } ?: FreeMatchColor.WHITE
     val engine = params["engine"]?.let { e -> EngineKind.entries.firstOrNull { it.name.equals(e, true) } ?: return null } ?: EngineKind.HUMAN_MAIA
     val board = params["board"]?.let { b -> CommonBoardSet.entries.firstOrNull { it.id == b } ?: return null } ?: CommonBoardSet.CLASSICO
