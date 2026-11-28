@@ -64,6 +64,14 @@ class VoiceCheckTest(unittest.TestCase):
         self.assertFalse(run([L("12:00:00.000", "play A 1")], "sem-cortada"))
 
     # AC-REV-02: cena, porquê e lição em sequência, sem corte (o defeito do walk de 27/11: só a lição tocava).
+    # AC-REV-02 (reteste #685): MAPA.volta.1 cortada ao abrir a revisão não reprova; cortada de REV.* reprova; sem prefixo o rigor é geral.
+    def test_ac_rev_02_cut_check_scoped_to_review_prefix(self):
+        mapa = [L("12:00:00.000", "balão sarah cortada [MAPA.volta.1] 0/1 (cortadas 1)")]
+        rev = [L("12:00:00.000", "balão sarah cortada [REV.porque.geral.2] 0/1 (cortadas 1)")]
+        self.assertFalse(run(mapa, "sem-cortada=REV"))
+        self.assertTrue(run(rev, "sem-cortada=REV"))
+        self.assertTrue(run(mapa, "sem-cortada"))  # a regra geral não foi afrouxada
+
     def test_ac_rev_02_three_plays_in_order(self):
         ok = [L("12:00:00.0" + "00", "play REV.cena.custou.1 a"), L("12:00:05.000", "play REV.porque.mate1.1 b"), L("12:00:10.000", "play REV.licao.11 c")]
         self.assertFalse(run(ok, "ordem=REV.cena,REV.porque,REV.licao", "sem-cortada"))
@@ -132,7 +140,7 @@ class AcScriptsTest(unittest.TestCase):
         for f in self.ac:
             for m in re.finditer(r'(?:visible|tapOn|assertVisible|text):\s*"([^"]+)"', open(os.path.join(ROOT, ".maestro", f), encoding="utf-8").read()):
                 t = m.group(1)
-                if ".*" in t or t in ("§espera§", "ANDAR 1 · SARAH") or "|" in t:  # a placa da partida é montada por match_plate
+                if ".*" in t or t in ("§espera§", "ANDAR 1 · SARAH") or "|" in t or "[" in t:  # "[" = seletor regex (relógio m:ss)  # a placa da partida é montada por match_plate
                     continue
                 self.assertIn(">" + t + "<", xml.replace("&amp;", "&"), f"{f}: texto fora do strings.xml: {t!r}")
 

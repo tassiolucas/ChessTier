@@ -17,6 +17,7 @@ Tokens:
   sem-tts-sarah                 nenhuma `fala owner=sarah ... motor=tts` (AC-VOZ-01/07)
   sem-miss                      nenhuma linha `miss` (AC-VOZ-04/07)
   sem-cortada                   nenhuma `balão ... cortada` (roteiro sem toque do usuário; AC-VOZ-05/REV-02)
+  sem-cortada=PREFIXO           o mesmo, só para balões cujos ids começam por PREFIXO (ex.: REV; a saudação do mapa cortada ao abrir a revisão não conta)
   sem-descartada                nenhum `balão ... trocado antes de aparecer` da Sarah (AC-VOZ-08)
   sem-balao-sem-audio-sarah     nenhum `balão sarah sem áudio` (AC-VOZ-08)
   min-fala-sarah=N              ao menos N falas da Sarah (o roteiro de fato fez a Sarah falar)
@@ -73,7 +74,7 @@ def check(text, tokens):
         elif name == "sem-miss":
             fails += [f"{tok}: {m[:140]}" for _, (_, m) in enumerate(ev) if m.startswith("miss ")]
         elif name == "sem-cortada":
-            fails += [f"{tok}: {m[:140]}" for _, _, m in cortadas]
+            fails += [f"{tok}: {m[:140]}" for _, _, m in cortadas if not val or any(i.startswith(val) for i in re.split(r"[,\s]+", (re.search(r"\[([^\]]*)\]", m) or [None, ""])[1]))]
         elif name == "sem-descartada":
             fails += [f"{tok}: {m[:140]}" for _, m in ev if m.startswith("balão sarah trocado antes de aparecer")]
         elif name == "sem-balao-sem-audio-sarah":

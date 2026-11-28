@@ -25,7 +25,7 @@ class MaestroScriptsTest {
             listOf(
                 "ac-jog-01", "ac-jog-07", "ac-rev-02", "ac-voz-01", "ac-voz-03", "ac-voz-04", "ac-voz-05-sem-corte", "ac-voz-05",
                 "ac-voz-06", "ac-voz-07", "ac-voz-08", "ac-voz-11", "ac-voz-12",
-                "jogo-livre-revisao", "licao-11-partida", "paisagem-fonte13", "primeiros-passos", "puzzle-1",
+                "jogo-livre-revisao", "licao-11-partida", "paisagem-fonte13", "paisagem-jogo-livre", "primeiros-passos", "puzzle-1",
             ),
             scripts.map { it.nameWithoutExtension },
         )
@@ -126,11 +126,13 @@ class MaestroScriptsTest {
     // Reteste 3 #678: o Maestro zera user_rotation no clearState/stopApp; a paisagem tem de ser pedida no roteiro depois de cada openLink.
     @Test
     fun `landscape script sets the orientation after every openLink`() {
-        val lines = File("../.maestro/paisagem-fonte13.yaml").readLines().filter { !it.trimStart().startsWith("#") }.map { it.trim() }
-        val opens = lines.indices.filter { lines[it].startsWith("- openLink:") }
-        assertTrue(opens.size >= 5)
-        opens.forEach { i ->
-            assertTrue(lines.getOrNull(i + 1) == "- setOrientation: LANDSCAPE_LEFT", "paisagem-fonte13: falta setOrientation LANDSCAPE_LEFT logo depois da linha ${i + 1}")
+        scripts.filter { it.name.startsWith("paisagem-") }.forEach { f ->
+            val lines = steps(f).map { it.trim() }
+            val opens = lines.indices.filter { lines[it].startsWith("- openLink:") }
+            assertTrue(opens.isNotEmpty() && (f.name != "paisagem-fonte13.yaml" || opens.size >= 5))
+            opens.forEach { i ->
+                assertTrue(lines.getOrNull(i + 1) == "- setOrientation: LANDSCAPE_LEFT", "${f.name}: falta setOrientation LANDSCAPE_LEFT logo depois da linha ${i + 1}")
+            }
         }
     }
 
@@ -172,12 +174,25 @@ class MaestroScriptsTest {
 
     private fun body(name: String) = steps(File("../.maestro/$name.yaml")).map { it.trim() }
 
-    // AC-JOG-07 (QA #685): "Jogo livre" não existe na partida aberta; o cabeçalho é "ANDAR <n> · <TUTOR>" e a Sarah entra por floor=1.
+    // AC-JOG-07 (reteste #685): desde o #677 o cabeçalho da partida livre é "JOGO LIVRE" (match_plate_free), não "ANDAR 1 · SARAH";
+    // e o roteiro prova "Voltar pausa o relógio" comparando duas leituras do relógio do jogador.
     @Test
-    fun `ac-jog-07 asserts the real match header, not the missing Jogo livre title`() {
+    fun `ac-jog-07 asserts the free match header and that the clock is paused after Voltar`() {
         val lines = body("ac-jog-07")
-        assertTrue(lines.none { it == "- assertVisible: \"Jogo livre\"" })
-        assertTrue("- assertVisible: \"ANDAR 1 · SARAH\"" in lines)
+        assertTrue(lines.none { it.contains("ANDAR") })
+        assertTrue("- assertVisible: \"JOGO LIVRE\"" in lines)
+        val back = lines.indexOf("- tapOn: \"Voltar\"")
+        val after = lines.drop(back + 1)
+        assertEquals(2, after.count { it.startsWith("- copyTextFrom") }, "duas leituras do relógio depois de Voltar")
+        assertTrue(after.any { it.startsWith("- assertTrue:") && "relogio1" in it })
+    }
+
+    // AC-REV-02 (reteste #685): a saudação do mapa cortada não reprova; só o corte de REV.* (a regra geral `sem-cortada` fica para os outros).
+    @Test
+    fun `ac-rev-02 checks cuts only for the review lines`() {
+        val voz = File("../.maestro/ac-rev-02.yaml").readLines().first { it.startsWith("# voz:") }
+        assertTrue("sem-cortada=REV" in voz && "sem-cortada " !in voz)
+        listOf("ac-voz-05-sem-corte").forEach { assertTrue(File("../.maestro/$it.yaml").readText().contains("sem-cortada")) }
     }
 
     // AC-VOZ-12 (QA #685): "Voz ligada: desligar" fica na aba Coach do menu da partida.

@@ -3,7 +3,8 @@
 # Limite: a revisão semeada tem 1 lance-chave; o texto de cada balão varia por variante, então a prova é o log (ordem dos play), e a tela só prova a lição final.
 # `§espera§` (optional) é só uma pausa: o Maestro espera o timeout inteiro para a fala correr.
 # Atalhos de debug: docs/qa/atalhos.md. A semente só vale na partida do processo (troca de tela = stopApp + openLink). Prints: <roteiro>-NN-<passo>.
-# voz: ordem=REV.cena,REV.porque,REV.licao sem-cortada sem-tts-sarah
+# A saudação do mapa (MAPA.volta.*) ainda fala quando o atalho abre a revisão e é cortada por "balão novo": isso não é da revisão, então a checagem de corte vale só para as falas REV.* (`sem-cortada=REV`); nos demais roteiros `sem-cortada` segue valendo para todas.
+# voz: ordem=REV.cena,REV.porque,REV.licao sem-cortada=REV sem-tts-sarah
 appId: chesstier.app
 ---
 - clearState
