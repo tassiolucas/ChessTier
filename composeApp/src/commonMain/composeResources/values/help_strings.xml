@@ -18,7 +18,7 @@
     <string name="help_credits_p4">Os conjuntos extras de peças usam arte livre da coleção do Lichess, de autores como Maurizio Monge, Nikolay Anzarov e Colin M.L. Burnett. A lista completa de autores e licenças está no arquivo CREDITS do projeto.</string>
 
     <string name="help_teach_title">Como os tutores ensinam</string>
-    <string name="help_teach_intro">Os tutores seguem seis princípios de ensino conhecidos na prática de quem dá aula de xadrez.</string>
+    <string name="help_teach_intro">Os tutores seguem seis princípios de ensino conhecidos na prática de quem ensina xadrez.</string>
     <string name="help_principle_1_title">1. Perguntar antes de dizer</string>
     <string name="help_principle_1_body">Antes de mostrar o melhor lance, o tutor pergunta: o que você faria aqui? Quem tenta e erra aprende mais do que quem só lê a resposta.</string>
     <string name="help_principle_2_title">2. Dicas graduais</string>
