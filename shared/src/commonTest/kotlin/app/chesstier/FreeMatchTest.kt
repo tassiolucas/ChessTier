@@ -1,5 +1,6 @@
 package app.chesstier
 
+import app.chesstier.analysis.MaterialAnalysisEngine
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
@@ -17,11 +18,15 @@ import app.chesstier.game.FreeMatchSetup
 import app.chesstier.game.PlayerColor
 import app.chesstier.game.TimeControl
 import app.chesstier.game.freeOpponentSpec
-import app.chesstier.game.parseFreeElo
 import app.chesstier.game.presetFreeElo
-import app.chesstier.game.stepFreeElo
+import app.chesstier.game.snapFreeElo
 import app.chesstier.journey.CommonBoardSet
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -76,6 +81,105 @@ class FreeMatchTest {
         assertEquals(1, facade.recentGames.value.size)
     }
 
+    /** AC-JOG-11 / #677: a partida livre não mexe em lições (conhecimento, estatísticas por conceito); o subtítulo promete isso. */
+    @Test
+    fun freeMatchLeavesLessonProgressUntouched() = runTest {
+        val progress = LocalProgressRepository(InMemoryKeyValueStore())
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = FreeMatchEngine(), progress = progress)
+            .also { it.setTeachMode(TeachMode.NEVER); it.initialize() }
+        val stats = progress.getStats()
+        val knowledge = progress.getKnowledge()
+        val concepts = progress.conceptUses()
+        facade.beginFreeMatch(setup)
+        facade.startMarkedGame(null)
+        facade.resign()
+        assertEquals(1, facade.recentGames.value.size)
+        assertEquals(stats, progress.getStats(), "stats.v1 mudou na partida livre")
+        assertEquals(knowledge, progress.getKnowledge(), "knowledge.v1 mudou na partida livre")
+        assertEquals(concepts, progress.conceptUses(), "concepts.v1 mudou na partida livre")
+    }
+
+    /** AC-JOG-11 / #677: a UI precisa saber que a partida é livre para tirar "ANDAR" e o aviso de primeira partida. */
+    @Test
+    fun knowsWhenTheMatchIsFree() = runTest {
+        val facade = facade(FreeMatchEngine())
+        assertTrue(!facade.inFreeMatch)
+        facade.beginFreeMatch(setup)
+        assertTrue(facade.inFreeMatch)
+    }
+
+    /** Engine (white) that walks into the fool's mate: f3, g4, then the player (black) mates with ...Qh4#. */
+    private class FoolsMateEngine : ChessEngine {
+        private val replies = ArrayDeque(listOf("f2f3", "g2g4"))
+        override suspend fun start(settings: EngineSettings) {}
+        override suspend fun stop() {}
+        override suspend fun bestMove(game: ChessGame): Move = Move.fromUci(replies.removeFirst())!!
+        override suspend fun analyse(game: ChessGame, depth: Int) = EngineAnalysis(null, emptyList())
+    }
+
+    private suspend fun <T> real(block: suspend () -> T): T = withContext(Dispatchers.Default) { block() }
+
+    private suspend fun freshFacade(engine: ChessEngine, progress: LocalProgressRepository) =
+        TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = engine, progress = progress, analyst = MaterialAnalysisEngine(1))
+            .also { it.setTeachMode(TeachMode.NEVER); it.initialize() }
+
+    /** AC-JOG-11 / #677: com a análise assíncrona do fim, a partida livre segue livre (UI e progresso) até a tela de fim fechar. */
+    private suspend fun assertFreeUntilEndScreenCloses(engine: ChessEngine, free: FreeMatchSetup, finish: suspend (TrainingFacade) -> Unit) {
+        val progress = LocalProgressRepository(InMemoryKeyValueStore())
+        val facade = freshFacade(engine, progress)
+        val stats = progress.getStats()
+        val knowledge = progress.getKnowledge()
+        val concepts = progress.conceptUses()
+        facade.beginFreeMatch(free)
+        facade.startMarkedGame(null)
+        finish(facade)
+        real { withTimeout(15_000) { facade.gameOver.first { it != null } } }
+        assertTrue(facade.inFreeMatch, "fim de partida: já não é livre antes de a análise terminar")
+        real { withTimeout(20_000) { facade.recentGames.first { it.isNotEmpty() } } }
+        real { delay(300) }
+        assertTrue(facade.inFreeMatch, "fim de partida: deixou de ser livre com a tela de fim aberta")
+        assertEquals(concepts, progress.conceptUses(), "concepts.v1 mudou ao fim da partida livre")
+        assertEquals(stats, progress.getStats(), "stats.v1 mudou ao fim da partida livre")
+        assertEquals(knowledge, progress.getKnowledge(), "knowledge.v1 mudou ao fim da partida livre")
+        facade.leaveMatch()
+        assertTrue(!facade.inFreeMatch, "fechada a tela de fim, o modo livre tem de acabar")
+    }
+
+    private val blackSetup = FreeMatchSetup(EngineKind.STOCKFISH, 1500, FreeMatchColor.BLACK, CommonBoardSet.FIRI, TimeControl(300_000))
+
+    @Test
+    fun freeStaysFreeWhenTheGameEndsByCheckmate() = runTest {
+        assertFreeUntilEndScreenCloses(FoolsMateEngine(), blackSetup) { f ->
+            real { withTimeout(15_000) { f.moves.first { it.isNotEmpty() } } }
+            f.simulateUci("e7e5")
+            real { withTimeout(15_000) { f.moves.first { it.size >= 3 } } }
+            f.simulateUci("d8h4")
+        }
+    }
+
+    @Test
+    fun freeStaysFreeWhenTheGameEndsByResignation() = runTest {
+        assertFreeUntilEndScreenCloses(FreeMatchEngine(), setup) { it.resign() }
+    }
+
+    @Test
+    fun freeStaysFreeWhenTheGameEndsOnTime() = runTest {
+        val quick = setup.copy(clock = TimeControl(300))
+        assertFreeUntilEndScreenCloses(FreeMatchEngine(), quick) { f ->
+            real { delay(600) }
+            f.checkFlag()
+        }
+    }
+
+    /** O controle: fora da livre, a partida terminada não vira livre. */
+    @Test
+    fun storyGameIsNeverFree() = runTest {
+        val facade = facade(FreeMatchEngine())
+        facade.startGame(PlayerColor.WHITE)
+        facade.resign()
+        assertTrue(!facade.inFreeMatch)
+    }
+
     @Test
     fun maiaOnlyPlaysItsBins() {
         assertEquals(EngineKind.HUMAN_MAIA, freeOpponentSpec(EngineKind.HUMAN_MAIA, 400).kind)
@@ -97,17 +201,24 @@ class FreeMatchTest {
 
 class FreeMatchPickerTest {
     @Test
-    fun eloStepsStayInsideTheEngineRange() {
-        assertEquals(1900, stepFreeElo(EngineKind.HUMAN_MAIA, 1900, 1))
-        assertEquals(1100, stepFreeElo(EngineKind.HUMAN_MAIA, 1100, -3))
-        assertEquals(0, stepFreeElo(EngineKind.STOCKFISH, 50, -1))
-        assertEquals(3190, stepFreeElo(EngineKind.STOCKFISH, 3150, 2))
-        assertEquals(1600, stepFreeElo(EngineKind.STOCKFISH, 1500, 1))
+    fun sliderSnapsToStepsOf50InsideTheEngineRange() {
+        assertEquals(1500, snapFreeElo(EngineKind.STOCKFISH, 1512f))
+        assertEquals(1550, snapFreeElo(EngineKind.STOCKFISH, 1526f))
+        assertEquals(1100, snapFreeElo(EngineKind.HUMAN_MAIA, 600f))
+        assertEquals(1900, snapFreeElo(EngineKind.HUMAN_MAIA, 2500f))
+        assertEquals(0, snapFreeElo(EngineKind.STOCKFISH, -30f))
+        assertEquals(3150, snapFreeElo(EngineKind.STOCKFISH, 3170f))
+    }
+
+    @Test
+    fun sliderTopOfStockfishIsReachable() {
+        assertEquals(3190, snapFreeElo(EngineKind.STOCKFISH, 3200f))
+        assertEquals(3190, snapFreeElo(EngineKind.STOCKFISH, 3190f))
     }
 
     @Test
     fun switchingToMaiaPullsTheEloIntoItsRange() {
-        assertEquals(1100, stepFreeElo(EngineKind.HUMAN_MAIA, 600, 0))
+        assertEquals(1100, snapFreeElo(EngineKind.HUMAN_MAIA, 600f))
     }
 
     @Test
@@ -118,26 +229,6 @@ class FreeMatchPickerTest {
 
 /** Editable Elo and clock categories of the free match picker (#308, board 5f). */
 class FreeMatchEloAndClockTest {
-    @Test
-    fun typedEloIsAcceptedInsideTheEngineRange() {
-        assertEquals(1500, parseFreeElo(EngineKind.STOCKFISH, "1500"))
-        assertEquals(0, parseFreeElo(EngineKind.STOCKFISH, "0"))
-        assertEquals(3190, parseFreeElo(EngineKind.STOCKFISH, " 3190 "))
-        assertEquals(1100, parseFreeElo(EngineKind.HUMAN_MAIA, "1100"))
-        assertEquals(1900, parseFreeElo(EngineKind.HUMAN_MAIA, "1900"))
-    }
-
-    @Test
-    fun typedEloOutsideTheRangeOrNotANumberIsRejected() {
-        assertNull(parseFreeElo(EngineKind.STOCKFISH, ""))
-        assertNull(parseFreeElo(EngineKind.STOCKFISH, "abc"))
-        assertNull(parseFreeElo(EngineKind.STOCKFISH, "15x0"))
-        assertNull(parseFreeElo(EngineKind.STOCKFISH, "-100"))
-        assertNull(parseFreeElo(EngineKind.STOCKFISH, "3191"))
-        assertNull(parseFreeElo(EngineKind.HUMAN_MAIA, "1099"))
-        assertNull(parseFreeElo(EngineKind.HUMAN_MAIA, "1901"))
-    }
-
     @Test
     fun shortcutsPickBeginnerTrainingAndChallengeElo() {
         assertEquals(600, presetFreeElo(EngineKind.STOCKFISH, FreeEloPreset.BEGINNER))

@@ -1,0 +1,162 @@
+# Academia
+
+Área do livro de aceite do ChessTier. Formato e status: [README](README.md). Estado por item: [status.json](status.json).
+
+### AC-ACA-01: aba Academia com aberturas, meio de jogo, táticas e finais
+- **Pedido:** "outra seção que pode se chamar de Academia (de Xadrez) para esse outro tipo de jogador e fazer o icone de acesso da Nav bar" (2026-11-15)
+- **Critério:**
+  - A aba Academia tem as 4 áreas, cada uma com conteúdo.
+  - Ela pode ser usada sem passar pelo modo Aulas.
+- **Prova:** print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #278 (épico aberto), #301 (PR #258, #326), #302–#306
+- **Status conhecido:** entregue (PR) na base.
+
+### AC-ACA-02: o porquê das aberturas, do meio de jogo, das táticas e dos finais (literatura)
+- **Pedido:** "trazer também a literatura de abertura, o por que das aberturas o porque dos meio de jogos, táticas e finais" (2026-11-15)
+- **Critério:** cada ficha de abertura tem uma seção "Por que existe" com o plano, e cada lance da linha tem uma explicação.
+- **Prova:** print de 3 fichas.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #302, #365 (PR #381, #501)
+- **Status conhecido:** entregue (PR).
+
+### AC-ACA-03: motor de treino com porquês, no estilo Lotus mas sem copiar, e conteúdo no R2
+- **Pedido:**
+  - "Veja como esse jogo Lotus Chess faz … Eu gostaria de fazer essa dinâmica, mas com explicação do porque" (2026-11-17)
+  - "E outra cópia mas não faz igual por favor" (2026-11-17)
+- **Critério:**
+  - O treino baixa os pacotes do R2 pelo `assets.json`.
+  - Um pacote embutido funciona offline.
+  - Cada lance tem um porquê.
+- **Prova:** log do download e da leitura do pacote, e unit.
+- **Roteiro:** unit e maestro
+- **Issue/PR:** #442 (épico aberto; PR #450, #451, #453, #466), #443, #444, #445 (aberta), #446 (aberta), #456 (aberta)
+- **Status conhecido:** parcial.
+
+### AC-ACA-04: a Academia não tem personagem; os flashcards são uma conversa com o jogo, em balões
+- **Pedido:** "vamos tirar a personagem Sarah dessa parte da academia … os flashcards ficam como uma conversa mesmo com o próprio jogo … Só as explicações mesmo com os balões" (2026-11-18)
+- **Critério:** nenhuma tela da Academia mostra o retrato ou o nome de um tutor, e as explicações aparecem em balões neutros.
+- **Prova:** prints de todas as telas da Academia.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #447 e #456 (abertas)
+- **Status conhecido:** parcial / desconhecido.
+
+### AC-ACA-05: pop-up de boas-vindas da Academia com "Não exibir mais"
+- **Pedido:** "Isso poderia ser um pop inicial explicando como funciona a Academia … ter um Ok e Não exibir mais" (2026-11-19)
+- **Critério:**
+  - Na primeira entrada aparece o pop-up.
+  - Com "Não exibir mais" marcado, ele não aparece de novo.
+- **Prova:** vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #481 (PR #503)
+- **Status conhecido:** entregue (PR).
+
+### AC-ACA-06: a ficha de abertura reproduz a linha do zero até o último lance, devagar
+- **Pedido:** "Ao invés de mostrar o ultimo lance da posição poderia iniciar do 0 e ir, devagar e exemplar, ate o ultimo lance" (2026-11-19)
+- **Critério:** ao abrir a ficha, os lances são animados um a um a partir da posição inicial.
+- **Prova:** vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #483 (PR #501)
+- **Status conhecido:** entregue (PR).
+
+### AC-ACA-07: no fim da reprodução, o botão diz "Ver de novo", não "Continuar"
+- **Pedido:** "Esse botao continuar quando a abertura ja aconteceu … Deveria ta escrito Novamente ou algo do tipo." (2026-11-19)
+- **Critério:** no fim da reprodução, o rótulo é "Ver de novo".
+- **Prova:** print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #518 (PR #526)
+- **Status conhecido:** entregue (PR).
+
+### AC-ACA-08: "Por que existe" mostra no tabuleiro a posição explicada
+- **Pedido:** "O porque existe deveria mostrar a posição do bispo indo pra o exemplo explicado." (2026-11-19)
+- **Critério:** tocar no trecho explicativo leva o tabuleiro à posição citada, com a seta da peça.
+- **Prova:** vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #365 ou #359 (inferido)
+- **Status conhecido:** desconhecido.
+
+### AC-ACA-09: todas as variantes relevantes da abertura e um guia de variantes, alimentado pelo R2
+- **Pedido:**
+  - "Achei que poderíamos mostrar todas as variantes … Abrir issue para investigar isso e ir a fundo. Quero virar um super tutorial!!!" (2026-11-19)
+  - "vamos fazer também um guia de explicação das variantes … via Cloud Flare" (2026-11-18)
+- **Critério:** cada abertura principal lista as suas variantes com explicação, e o conteúdo vem de um pacote no R2.
+- **Prova:** print e log do pacote.
+- **Roteiro:** desktop-print e unit
+- **Issue/PR:** #485 (aberta; PR #498 de pesquisa), #467 (aberta)
+- **Status conhecido:** não feito.
+
+### AC-ACA-10: "Jogar a partir daqui" começa do zero, e o bot reconhece a variante e responde dentro dela
+- **Pedido:** "queria que dentro do que for feito no tabuleiro o bot saiba qual variante está sendo executada e reproduza apartir dai" (2026-11-19)
+- **Critério:** se o jogador joga os lances da Najdorf, o bot responde com os lances da Najdorf até o fim da linha conhecida.
+- **Prova:** unit (motor de aberturas) e vídeo.
+- **Roteiro:** unit
+- **Issue/PR:** #522 (PR #541, #543)
+- **Status conhecido:** entregue (PR).
+
+### AC-ACA-11: cards de abertura com a classificação ECO A–E explicada, chevron, expansão suave e carrossel por família
+- **Pedido:**
+  - "Poderia ter uma explicação melhor para o que é o eco … Poderia tirar esses ecos aqui e colocar só A, B, C, D e E … chevron … animação deles expandindo mais suave" (2026-11-16, Code Review)
+  - "Por que existe esse A B C nos cards de conteúdo?" e "Mas por que tem esse nome ECO?" (2026-11-16 e 2026-11-17)
+- **Critério:**
+  - O card explica o que é a letra ECO.
+  - Há um chevron, a expansão é animada sem piscar, e há um carrossel por família.
+- **Prova:** print e vídeo.
+- **Roteiro:** desktop-print e maestro
+- **Issue/PR:** #345 (PR #352), #364 (PR #371)
+- **Status conhecido:** entregue (PR).
+
+### AC-ACA-12: os níveis N1–N4 viram faixas de Elo dos tutores
+- **Pedido:** "Esses caras de N … não ficou claro o que eles são" (2026-11-16); "faltou o sistema de Elo Rating do personagem" (2026-11-17)
+- **Critério:** não aparece "N1–N4". Cada conteúdo mostra a faixa de Elo do tutor.
+- **Prova:** print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #412 (PR #416, #417)
+- **Status conhecido:** entregue (PR).
+
+### AC-ACA-13: o tabuleiro escolhido vale na Academia
+- **Pedido:** "quando eu seleciono um outro tabuleiro, deveria vir esse tabuleiro na academia" (2026-11-16, Code Review)
+- **Critério:** com o tabuleiro Tinteiro escolhido, as fichas e o treino usam o Tinteiro.
+- **Prova:** print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #354 (PR #379, #382, #505)
+- **Status conhecido:** entregue (PR).
+
+### AC-ACA-14: tática dentro de cada motivo não trava o app
+- **Pedido:** "Tática dentro de cada tática está crashando o app." (2026-11-21)
+- **Critério:** abrir cada motivo tático e uma tática dele sem ANR, carregando em menos de 3 s no emulador.
+- **Prova:** log (logcat sem ANR) e vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #547 (PR #553, #588, #614), #610
+- **Status conhecido:** entregue (1106).
+
+### AC-ACA-15: destaque da notação nos textos, e tocar destaca a casa ou o lance no tabuleiro
+- **Pedido:** "Sera que nao tem como colocar Highlights nos textos da nomenclatura de xadrez" (2026-11-16) e "clicar aqui no highlight poderia aparecer aonde tá indicando f7 … e aí brilhar" (2026-11-16, Code Review)
+- **Critério:** os lances e as casas nos textos aparecem destacados. Tocar faz a casa brilhar ou mostra a seta no tabuleiro, com cores diferentes para casa e lance.
+- **Prova:** vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #343 (PR #348, #351, #427), #359 (PR #376, #381, #501)
+- **Status conhecido:** entregue (PR).
+
+### AC-ACA-16: módulo "Como ler e escrever xadrez" (notação)
+- **Pedido:** "vamos também fazer um curso/modulo de entendimento dessa forma de escrita/leitura" (2026-11-16)
+- **Critério:** o módulo existe na Academia, com exercícios. O atalho a partir do lance destacado foi dispensado ("Ok", 17/11).
+- **Prova:** print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #344 (PR #351, #427)
+- **Status conhecido:** entregue (PR).
+
+### AC-ACA-17: na ficha, a barra de lances é navegável e as variantes são clicáveis
+- **Pedido:** "quando clicasse viajasse para elas e mostrasse elas como variante" (2026-11-16, Code Review)
+- **Critério:** tocar numa variante leva o tabuleiro a ela, e tocar num lance da barra volta a posição àquele lance.
+- **Prova:** vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #365 (PR #381, #501)
+- **Status conhecido:** entregue (PR).
+
+### AC-ACA-18: comemoração ao concluir o treino da linha, com som de trombetas
+- **Pedido:** "Vamos animar e fazer um barulho satisfatório de conclusão … Pode ser as trombetas de comemoração característica." (2026-11-19)
+- **Critério:** ao concluir, há uma animação e o som escolhido toca.
+- **Prova:** vídeo com áudio.
+- **Roteiro:** maestro
+- **Issue/PR:** #487 (PR #517, #537, #564)
+- **Status conhecido:** entregue (PR).

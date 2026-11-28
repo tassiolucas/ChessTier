@@ -5,7 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
-/** The bar says "Aulas", never "Mapa" (#276, decision by Tássio); the screen plate follows. */
+/** The bar says "Lições", never "Mapa" (#276, decision by Tássio); the screen plate follows. */
 class LessonsTabLabelTest {
     private val strings: Map<String, String> =
         Regex("<string name=\"([^\"]+)\"[^>]*>(.*?)</string>", RegexOption.DOT_MATCHES_ALL)
@@ -13,8 +13,8 @@ class LessonsTabLabelTest {
             .associate { it.groupValues[1] to it.groupValues[2] }
 
     @Test
-    fun barLabelIsAulas() {
-        assertEquals("Aulas", strings["nav_lessons"])
+    fun barLabelIsLições() {
+        assertEquals("Lições", strings["nav_lessons"])
     }
 
     @Test
@@ -24,7 +24,7 @@ class LessonsTabLabelTest {
     }
 
     @Test
-    fun screenPlateIsAulas() {
-        assertEquals("AULAS · 12 ANDARES", strings["map_plate"])
+    fun screenPlateIsLições() {
+        assertEquals("LIÇÕES · 12 ANDARES", strings["map_plate"])
     }
 }

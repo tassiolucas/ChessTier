@@ -202,6 +202,15 @@ class ElevenLabsClient:
             body["voice_settings"] = voice_settings
         return self._request("POST", f"/v1/text-to-speech/{voice_id}", body, {"output_format": OUTPUT_FORMAT})
 
+    def tts_with_timestamps(self, voice_id: str, model_id: str, text: str,
+                            voice_settings: Optional[dict] = None) -> dict:
+        """``/with-timestamps``: JSON with ``audio_base64`` (MP3) and the per-character ``alignment``."""
+        body = {"text": text, "model_id": model_id}
+        if voice_settings:
+            body["voice_settings"] = voice_settings
+        return self._json("POST", f"/v1/text-to-speech/{voice_id}/with-timestamps", body,
+                          {"output_format": OUTPUT_FORMAT})
+
     def design_voice(self, description: str) -> str:
         data = self._json("POST", "/v1/text-to-voice/design",
                           {"voice_description": description, "auto_generate_text": True})

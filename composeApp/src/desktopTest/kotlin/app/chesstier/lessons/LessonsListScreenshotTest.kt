@@ -49,10 +49,22 @@ class LessonsListScreenshotTest {
             val t = checkNotNull(Roster.byId(id))
             for (night in listOf(false, true)) {
                 val tag = if (night) "night" else "day"
-                val locked = shoot("exam-row-$id-locked-$tag", night) { ExamRow(t.name, t.eloMin, t.eloMax, false, {}) }
-                val open = shoot("exam-row-$id-open-$tag", night) { ExamRow(t.name, t.eloMin, t.eloMax, true, {}) }
+                val locked = shoot("exam-row-$id-locked-$tag", night) { ExamRow(app.chesstier.lessons.challengeCardTitle(t), t.name, t.eloMin, t.eloMax, false, {}) }
+                val open = shoot("exam-row-$id-open-$tag", night) { ExamRow(app.chesstier.lessons.challengeCardTitle(t), t.name, t.eloMin, t.eloMax, true, {}) }
                 assertFalse(locked.contentEquals(open), "$id $tag: unlocked exam must differ")
             }
+        }
+    }
+
+    @Test fun sarahChallengeCardInDayAndNight() {
+        val t = checkNotNull(Roster.byId("sarah"))
+        val title = app.chesstier.lessons.challengeCardTitle(t)
+        assertTrue(title.startsWith("Desafio"), "Sarah's card must read 'Desafio...': $title")
+        for (night in listOf(false, true)) {
+            val tag = if (night) "night" else "day"
+            val locked = shoot("exam-row-sarah-locked-$tag", night) { ExamRow(title, t.name, t.eloMin, t.eloMax, false, {}) }
+            val open = shoot("exam-row-sarah-open-$tag", night) { ExamRow(title, t.name, t.eloMin, t.eloMax, true, {}) }
+            assertFalse(locked.contentEquals(open), "sarah $tag: unlocked exam must differ")
         }
     }
 

@@ -1,0 +1,29 @@
+# Partida e Chessnut
+
+Área do livro de aceite do ChessTier. Formato e status: [README](README.md). Estado por item: [status.json](status.json).
+
+### AC-PAR-01: reiniciar a partida não deixa um estado velho, e as brancas jogam
+- **Pedido:**
+  - "quando reinicio a partida fica assim"
+  - "Ta no momento das pretas e nao ta jogando minhas brancas quando volto" (2026-11-14)
+- **Critério:** com uma partida nova, inclusive com o Chessnut na posição inicial, a vez é das brancas, sem peça fantasma e sem histórico antigo.
+- **Prova:** unit e vídeo.
+- **Roteiro:** unit
+- **Issue/PR:** #226 (PR #227), #230
+- **Status conhecido:** entregue (PR). O reteste dele com o Chessnut nunca foi feito.
+
+### AC-PAR-02: promoção com escolha de peça em partida, lições, táticas e revisão
+- **Pedido:** promoção aprovada no aparelho ("OK!", 2026-11-14), com a observação de que o tutorial deve manter o sentido se a peça escolhida for outra
+- **Critério:** em todo lugar onde há promoção aparece o seletor de peça, e uma escolha diferente da esperada não trava.
+- **Prova:** unit e vídeo.
+- **Roteiro:** unit e maestro
+- **Issue/PR:** #185, #667 (PR #668), #666, #557 (PR #558), #175 (aberta)
+- **Status conhecido:** entregue (PR). #175 segue aberta, provavelmente duplicada.
+
+### AC-PAR-03: relógio que conta para a frente nos primeiros andares
+- **Pedido:** "o tempo ta contanto certo de 0 pra frente" (2026-11-14, aprovado)
+- **Critério:** no andar 1, o relógio conta para a frente e a partida não acaba por tempo.
+- **Prova:** unit.
+- **Roteiro:** unit
+- **Issue/PR:** #191, #177 (aberta)
+- **Status conhecido:** entregue (aprovado no aparelho em 14/11).

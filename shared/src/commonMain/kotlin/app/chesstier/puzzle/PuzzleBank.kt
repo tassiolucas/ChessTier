@@ -5,7 +5,18 @@ import app.chesstier.insight.Concept
 import kotlin.math.abs
 
 /** A validated puzzle. [fen] is the position with the player to move; [solution] starts with the player's move. */
-class Puzzle(val id: String, val fen: String, val solution: List<String>, val rating: Int, val concepts: Set<Concept>)
+class Puzzle(
+    val id: String,
+    val fen: String,
+    val solution: List<String>,
+    val rating: Int,
+    val concepts: Set<Concept>,
+    /** The opponent's move that built [fen], when the source has it (Lichess rows); the screen plays it first (#480). */
+    val lead: PuzzleLead? = null,
+)
+
+/** The opponent's move that sets the puzzle up: the board shows [fenBefore], plays [move], and lands on the puzzle's fen. */
+class PuzzleLead(val fenBefore: String, val move: app.chesstier.chess.Move)
 
 /** Lichess theme tag -> the coach's [Concept]. Themes without a concept (yet) map to null and are ignored. */
 object LichessThemes {

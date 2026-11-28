@@ -30,6 +30,12 @@ data class KeyMoment(
     val playerWinAfter: Double,
     val conceptIds: List<String> = emptyList(),
     val missedIds: List<String> = emptyList(),
+    /** A linha do motor do melhor lance (UCI, até 5 lances), para o porquê e a linha do card (#578). */
+    val bestPv: List<String> = emptyList(),
+    /** Mate em N do melhor lance, do ponto de vista de quem jogou; null se não há. */
+    val bestMate: Int? = null,
+    /** O que o tutor joga depois de um lance do jogador (UCI, até 3 lances). */
+    val punishPv: List<String> = emptyList(),
 ) {
     val delta: Double get() = playerWinAfter - playerWinBefore
     val label: String get() = app.chesstier.chess.MoveNotation.label(ply, san)
@@ -81,6 +87,13 @@ object KeyMomentPicker {
                 playerWinAfter = round1(after),
                 conceptIds = ins?.concepts?.map { it.concept.id }.orEmpty(),
                 missedIds = ins?.missed?.map { it.concept.id }.orEmpty(),
+                bestPv = a.before.best?.pvUci.orEmpty().take(ReviewExplainer.ENGINE_LINE_PLIES),
+                bestMate = a.before.best?.eval?.forSide(a.mover)?.mate?.takeIf { it > 0 },
+                punishPv = if (a.mover == playerSide && after < before) {
+                    (ins?.refutation ?: a.after.best?.pvUci).orEmpty().take(ReviewExplainer.PUNISH_LINE_PLIES)
+                } else {
+                    emptyList()
+                },
             )
         }.sortedByDescending { abs(it.delta) }
         // Os lances decisivos dos dois lados, mesmo em partida curta.
@@ -114,7 +127,7 @@ object KeyMomentPicker {
             best?.let { put("melhor", it.melhor()) }
             slotConcept?.let { put("conceito", it.displayName.lowercase()) }
         }
-        return UtteranceSpec(Intent.REVIEW_MOMENT, detail = key, facts = facts)
+        return UtteranceSpec(Intent.REVIEW_SCENE, detail = key, facts = facts)
     }
 
     /** `{lance}`, `{no_lance}` and `{numero}` of the moment, said by piece and square (never SAN). */

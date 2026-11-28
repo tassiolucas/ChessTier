@@ -27,12 +27,16 @@ sealed interface TrainingView {
     data class Run(
         val phase: RunPhase, val step: Int, val total: Int, val fen: String,
         val arrows: List<TrainingArrow>, val why: MoveWhy?, val mistake: MoveDifference?,
+        /** After a mistake: the position with the wrong move played, so the board shows it and "Jogar de novo" slides it back (#589). */
+        val played: String? = null,
     ) : TrainingView
 
     /** A position that caught the student before ("Os difíceis"). [hint] is the concept tag once "Ver dica" was tapped. */
     data class Hardest(
         val position: Int, val total: Int, val fen: String, val hint: String?,
         val arrows: List<TrainingArrow>, val why: MoveWhy?, val mistake: MoveDifference?,
+        /** After a mistake: the position with the wrong move played, so the board shows it and "Jogar de novo" slides it back (#589). */
+        val played: String? = null,
     ) : TrainingView
 
     /** A card of the pile; [back] is set once it was missed or help was asked. */
@@ -40,6 +44,8 @@ sealed interface TrainingView {
         val counts: Map<PileSlot, Int>, val moveNumber: Int, val white: Boolean, val fen: String, val back: CardBack?,
         /** Cards waiting behind this one: the main pile draws [PileLayers.of] layers for it. */
         val behind: Int = 0,
+        /** The next cards of the pile (up to [UPCOMING_MAX]) with their positions, drawn under this one. */
+        val upcoming: List<UpcomingCard> = emptyList(),
     ) : TrainingView
 
     /** The board moving on its own before the next instruction (#486): [settle] frames one after the other; [Settle.completed] says "Fase concluída". */
@@ -47,6 +53,8 @@ sealed interface TrainingView {
         val settle: Settle, val next: String,
         /** Piles after the move (a card leaving already counts in its new pile) and the cards still queued behind the table. */
         val counts: Map<PileSlot, Int> = emptyMap(), val queued: Int = 0,
+        /** The cards that come up once the leaving one is gone (already counted in [queued]): the next on top, then the following. */
+        val upcoming: List<UpcomingCard> = emptyList(),
     ) : TrainingView {
         /** The next picture is not one move away (new line, phase or card): the board fades to it instead of cutting. */
         val fadesToNext: Boolean get() = next != settle.lastFen
@@ -61,8 +69,19 @@ sealed interface TrainingView {
  * little UI state the engine does not own (the mistake on the table, a revealed move, the card back, the hint).
  * Call [view] after every action; the screen reads it again with its own tick counter.
  */
-class TrainingFlow(private val pack: TrainingPack, private val session: TrainingSession) {
+class TrainingFlow(
+    private val pack: TrainingPack,
+    private val session: TrainingSession,
+    /** Called with the position and the line's move (UCI) each time the student plays a wrong move (#569). */
+    private val onMistake: (fen: String, expectedUci: String) -> Unit = { _, _ -> },
+) {
     private var mistake: TrainingAnswer.Wrong? = null
+    private val actions = mutableListOf<String>()
+    private var replaying = false
+
+    /** A mistake that was on the table when [restore] ran: the screen keeps it until the student acts instead of retrying by itself (#609). */
+    var mistakeHeld = false
+        private set
     private var revealed = false
     private var hintShown = false
     private var cardBack: CardBack? = null
@@ -74,7 +93,33 @@ class TrainingFlow(private val pack: TrainingPack, private val session: Training
     val settling: Settle? get() = settles.firstOrNull()
 
     /** The screen finished playing [settling]; whatever comes next is shown. */
-    fun settled() { settles.removeFirstOrNull() }
+    fun settled() { actions += "z"; settles.removeFirstOrNull() }
+
+    /**
+     * The student's actions so far, as one string that survives a configuration change (#609). The session is deterministic,
+     * so [restore] on a fresh flow of the same pack replays them and lands on the same stage, piles, mistake and card.
+     */
+    val saved: String get() = actions.joinToString(",")
+
+    /** Replays [saved] (from an earlier flow of the same pack); mistakes are not logged again. Unreadable input leaves what was replayed up to there. */
+    fun restore(saved: String) {
+        replaying = true
+        try {
+            saved.split(',').filter { it.isNotEmpty() }.forEach { step ->
+                when {
+                    step == "s" -> start()
+                    step == "z" -> settled()
+                    step == "h" -> askForHelp()
+                    step == "t" -> tryAgain()
+                    step == "i" -> showHint()
+                    step == "c" -> claimCompletion()
+                    step.startsWith("p") && step.length >= 5 ->
+                        play(step.substring(1, 3), step.substring(3, 5), step.getOrNull(5))
+                }
+            }
+        } finally { replaying = false }
+        mistakeHeld = mistake != null
+    }
 
     private fun collectSettles() { settles += session.drainSettles() }
 
@@ -100,12 +145,18 @@ class TrainingFlow(private val pack: TrainingPack, private val session: Training
     fun targets(from: String): Set<String> =
         if (acceptsMoves) ChessGame.fromFen(session.fen).legalMoves().filter { it.from == from }.map { it.to }.toSet() else emptySet()
 
-    fun start() = session.acknowledgeIntro().also { clear(); collectSettles() }
+    fun start() = session.acknowledgeIntro().also { actions += "s"; clear(); collectSettles() }
 
-    /** The student moved [from]→[to]. Returns the engine's answer so the screen can react (haptics, sound). */
+    /**
+     * The student moved [from]→[to]. Returns the engine's answer so the screen can react (haptics, sound).
+     * A pawn reaching the last rank with no [promotion] becomes a queen, as in the other Academy screens (#557).
+     */
     fun play(from: String, to: String, promotion: Char? = null): TrainingAnswer {
         if (!acceptsMoves) return TrainingAnswer.NotNow
+        actions += "p$from$to${promotion ?: ""}"
+        mistakeHeld = false
         val before = session.fen
+        val promotion = promotion ?: ChessGame.fromFen(before).promotionChoices(from, to).firstOrNull { it.lowercaseChar() == 'q' }
         val onCard = session.stage == TrainingStage.PILE
         val expected = session.lineMove
         return session.play(Move(from, to, promotion)).also { answer ->
@@ -113,6 +164,7 @@ class TrainingFlow(private val pack: TrainingPack, private val session: Training
                 is TrainingAnswer.Right -> { clear(); collectSettles() }
                 is TrainingAnswer.Wrong -> {
                     mistake = answer
+                    if (!replaying) expected?.let { onMistake(before, it.uci()) }
                     if (onCard && expected != null) cardBack = backOf(before, expected.from to expected.to)
                 }
                 else -> Unit
@@ -122,6 +174,8 @@ class TrainingFlow(private val pack: TrainingPack, private val session: Training
 
     /** "Pedir ajuda" (or "Ver o lance" after a mistake): shows the line's move and why; on a card, turns it over. */
     fun askForHelp() {
+        actions += "h"
+        mistakeHeld = false
         val before = session.fen
         val onCard = session.stage == TrainingStage.PILE
         val expected = session.lineMove
@@ -131,24 +185,24 @@ class TrainingFlow(private val pack: TrainingPack, private val session: Training
     }
 
     /** "Jogar de novo": clears the mistake so the student tries the same position again. */
-    fun tryAgain() { mistake = null; revealed = false }
+    fun tryAgain() { actions += "t"; mistakeHeld = false; mistake = null; revealed = false }
 
     /** "Ver dica" on a hard position. */
-    fun showHint() { hintShown = true }
+    fun showHint() { actions += "i"; hintShown = true }
 
     /** True exactly once at the end: credit the Elo and the review on that single true. */
-    fun claimCompletion(): Boolean = session.claimCompletion()
+    fun claimCompletion(): Boolean = session.claimCompletion().also { if (it) actions += "c" }
 
     val unaidedErrors: Int get() = session.unaidedErrors
     val cardsInPlay: Int get() = session.cardsInPlay
 
-    fun view(): TrainingView = settling?.let { TrainingView.Settling(it, settles.getOrNull(1)?.frames?.first()?.fen ?: session.fen, session.pileCounts, session.cardsQueued) } ?: when (session.stage) {
+    fun view(): TrainingView = settling?.let { TrainingView.Settling(it, settles.getOrNull(1)?.frames?.first()?.fen ?: session.fen, session.pileCounts, session.cardsQueued, session.upcoming(skipTable = false)) } ?: when (session.stage) {
         TrainingStage.INTRO -> intro()
         TrainingStage.GUIDED -> run(RunPhase.GUIDED)
         TrainingStage.ALONE, TrainingStage.REPEAT -> run(RunPhase.ALONE)
         TrainingStage.HARDEST -> hardest()
         TrainingStage.PILE -> TrainingView.Card(
-            session.pileCounts, moveNumberOf(session.fen), whiteToMove(session.fen), session.fen, cardBack, session.cardsBehind,
+            session.pileCounts, moveNumberOf(session.fen), whiteToMove(session.fen), session.fen, cardBack, session.cardsBehind, session.upcoming(skipTable = true),
         )
         TrainingStage.DONE -> TrainingView.Done(session.progress.total.coerceAtLeast(totalMoves()), session.cardsInPlay, session.hardSans.size, session.unaidedErrors)
     }
@@ -166,7 +220,7 @@ class TrainingFlow(private val pack: TrainingPack, private val session: Training
         val shown = mistake != null || revealed || phase == RunPhase.GUIDED
         return TrainingView.Run(
             phase, step = (p.done + 1).coerceAtMost(p.total), total = p.total, fen = session.fen,
-            arrows = arrows(shown), why = session.currentWhy.takeIf { shown }, mistake = mistake?.difference,
+            arrows = arrows(shown), why = session.currentWhy.takeIf { shown }, mistake = mistake?.difference, played = mistake?.playedFen?.takeIf { it.isNotEmpty() },
         )
     }
 
@@ -176,7 +230,7 @@ class TrainingFlow(private val pack: TrainingPack, private val session: Training
         val hint = cardsByFen[session.fen]?.tags?.firstOrNull().takeIf { hintShown }
         return TrainingView.Hardest(
             position = (p.done + 1).coerceAtMost(p.total), total = p.total, fen = session.fen, hint = hint,
-            arrows = arrows(shown), why = session.currentWhy.takeIf { shown }, mistake = mistake?.difference,
+            arrows = arrows(shown), why = session.currentWhy.takeIf { shown }, mistake = mistake?.difference, played = mistake?.playedFen?.takeIf { it.isNotEmpty() },
         )
     }
 
@@ -200,7 +254,7 @@ class TrainingFlow(private val pack: TrainingPack, private val session: Training
         return CardBack(fen, moveNumberOf(fen), whiteToMove(fen), why, arrow)
     }
 
-    private fun clear() { mistake = null; revealed = false; hintShown = false; cardBack = null }
+    private fun clear() { mistakeHeld = false; mistake = null; revealed = false; hintShown = false; cardBack = null }
 
     private fun whiteToMove(fen: String) = ChessGame.fromFen(fen).sideToMove == 'w'
     private fun moveNumberOf(fen: String) = fen.split(' ').getOrNull(5)?.toIntOrNull() ?: 1

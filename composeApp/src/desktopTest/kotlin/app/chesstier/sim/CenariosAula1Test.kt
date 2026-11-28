@@ -4,11 +4,12 @@ import app.chesstier.lessons.firststeps.CapturePuzzle
 import app.chesstier.lessons.firststeps.FirstPiece
 import app.chesstier.lessons.firststeps.FirstStepsFlow
 import app.chesstier.lessons.firststeps.FirstStepsStage
+import app.chesstier.lessons.firststeps.SetupGroup
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** #477: scenario through Aula 1 as a player who never played: only taps, no shortcuts. */
+/** #477: scenario through lição 1 as a player who never played: only taps, no shortcuts. */
 class CenariosAula1Test {
     private fun FirstStepsFlow.takeAllStars(): FirstStepsFlow {
         var f = this
@@ -18,7 +19,9 @@ class CenariosAula1Test {
 
     @Test fun beginnerWalksTheWholeLesson() {
         var f = FirstStepsFlow().next().nameSquare("e4").next()
-        repeat(6) { f = f.next() }
+        // #527: the starting position is built by dropping every piece on its square, group by group.
+        SetupGroup.entries.forEach { g -> g.pieceMap.forEach { (sq, letter) -> f = f.dropPiece(letter, sq) }; f = f.next() }
+        f = f.next()
         repeat(FirstPiece.entries.size) { f = f.next().takeAllStars().next() }
         assertEquals(FirstStepsStage.VALUES, f.stage)
         f = f.compare(FirstPiece.ROOK).compare(FirstPiece.KNIGHT).next().hint().hint()

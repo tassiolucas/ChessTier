@@ -41,14 +41,13 @@ class SwapInteractionTest {
 
     @Test
     fun theChallengeBoardWorksWhileTheTeachingMomentIsStillOpen() {
-        assertEquals(swap, boardInput(play, swap, swapOpen = true, teaching = true, reviewing = false, askingThreat = false))
+        assertEquals(swap, boardInput(play, swap, swapOpen = true, teaching = true, reviewing = false))
     }
 
     @Test
-    fun teachingReviewAndThreatQuestionStillSilenceTheBoardWithoutTheChallenge() {
-        assertNull(boardInput(play, swap, swapOpen = false, teaching = true, reviewing = false, askingThreat = false))
-        assertNull(boardInput(play, swap, swapOpen = false, teaching = false, reviewing = true, askingThreat = false))
-        assertNull(boardInput(play, swap, swapOpen = false, teaching = false, reviewing = false, askingThreat = true))
-        assertEquals(play, boardInput(play, swap, swapOpen = false, teaching = false, reviewing = false, askingThreat = false))
+    fun teachingAndReviewStillSilenceTheBoardWithoutTheChallenge() {
+        assertNull(boardInput(play, swap, swapOpen = false, teaching = true, reviewing = false))
+        assertNull(boardInput(play, swap, swapOpen = false, teaching = false, reviewing = true))
+        assertEquals(play, boardInput(play, swap, swapOpen = false, teaching = false, reviewing = false))
     }
 }

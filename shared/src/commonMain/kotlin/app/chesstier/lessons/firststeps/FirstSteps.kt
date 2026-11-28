@@ -1,6 +1,6 @@
 package app.chesstier.lessons.firststeps
 
-/** Where the player is in the Aula 1 "Primeiros passos" flow. */
+/** Where the player is in the lição 1 "Primeiros passos" flow. */
 enum class FirstStepsStage { INTRO, BOARD, START_POSITION, PIECE, CHALLENGE, VALUES, CAPTURE, FINISH, TEST }
 
 /** The five groups of the starting-position builder, in the order they are placed. */
@@ -22,11 +22,14 @@ enum class SetupGroup(private val whiteFiles: String, private val whiteRank: Int
     }.toMap()
 }
 
+/** Why a dropped piece went back to the tray in the starting-position step: the piece kind, or the wrong side of the board. */
+enum class SetupHint { PAWN, ROOK, KNIGHT, BISHOP, QUEEN, KING, SIDE }
+
 /** What the player did on the capture position (lesson or test). */
 enum class CaptureOutcome { NONE, RIGHT, WRONG }
 
 /**
- * The whole Aula 1 as one immutable state with pure transitions, so the screen only renders it and forwards taps.
+ * The whole lição 1 as one immutable state with pure transitions, so the screen only renders it and forwards taps.
  * Progress is "step n of 10": board 1, starting position 2, the six pieces 3-8, values 9, capture 10.
  */
 data class FirstStepsFlow(
@@ -35,6 +38,10 @@ data class FirstStepsFlow(
     val boardSquare: String = "e4",
     /** Groups already placed in the starting-position builder (0..5). */
     val placed: Int = 0,
+    /** Pieces of the group being placed that already sit on their square (square -> letter). */
+    val groupPlaced: Map<String, Char> = emptyMap(),
+    /** The last drop that missed: the hint the teacher gives, until the next drop. */
+    val setupHint: SetupHint? = null,
     val pieceIndex: Int = 0,
     val run: StarRun? = null,
     /** Pieces tapped on the values screen (at most two, oldest first). */
@@ -57,12 +64,18 @@ data class FirstStepsFlow(
         FirstStepsStage.FINISH, FirstStepsStage.TEST -> 0
     }
 
-    /** Squares of the group being placed now (dashed), empty once everything is placed. */
-    val nextSquares: List<String> get() = SetupGroup.entries.getOrNull(placed)?.squares.orEmpty()
+    private val group: SetupGroup? get() = SetupGroup.entries.getOrNull(placed)
+
+    /** Empty target squares of the group being placed now (the outlined indicators), none once everything is placed. */
+    val nextSquares: List<String> get() = group?.squares.orEmpty().filter { it !in groupPlaced }
+
+    /** Pieces of the group still in the tray, letter -> how many (white first). */
+    val tray: Map<Char, Int> get() = group?.pieceMap.orEmpty().filterKeys { it !in groupPlaced }.values
+        .groupingBy { it }.eachCount().toSortedMap(compareBy({ it.isLowerCase() }, { it }))
 
     /** FEN placement of what is on the board in this stage. */
     val placement: String get() = when (stage) {
-        FirstStepsStage.START_POSITION -> fenOf(SetupGroup.entries.take(placed).flatMap { it.pieceMap.entries }.associate { it.key to it.value })
+        FirstStepsStage.START_POSITION -> fenOf(SetupGroup.entries.take(placed).flatMap { it.pieceMap.entries }.associate { it.key to it.value } + groupPlaced)
         FirstStepsStage.PIECE, FirstStepsStage.CHALLENGE -> run?.let { fenOf(mapOf(it.at to it.piece.symbol)) } ?: ""
         FirstStepsStage.CAPTURE, FirstStepsStage.TEST -> puzzle.placement
         else -> fenOf(emptyMap())
@@ -74,6 +87,7 @@ data class FirstStepsFlow(
     val canContinue: Boolean get() = when (stage) {
         FirstStepsStage.CHALLENGE -> run?.done == true
         FirstStepsStage.PIECE -> true
+        FirstStepsStage.START_POSITION -> group == null || nextSquares.isEmpty()
         FirstStepsStage.CAPTURE -> outcome == CaptureOutcome.RIGHT
         else -> true
     }
@@ -87,7 +101,8 @@ data class FirstStepsFlow(
         FirstStepsStage.INTRO -> start()
         FirstStepsStage.BOARD -> copy(stage = FirstStepsStage.START_POSITION, placed = 0)
         FirstStepsStage.START_POSITION ->
-            if (placed < SetupGroup.entries.size) copy(placed = placed + 1)
+            if (!canContinue) this
+            else if (placed < SetupGroup.entries.size) copy(placed = placed + 1, groupPlaced = emptyMap(), setupHint = null)
             else copy(stage = FirstStepsStage.PIECE, pieceIndex = 0, run = StarRun.demo(FirstPiece.entries[0]))
         FirstStepsStage.PIECE -> copy(stage = FirstStepsStage.CHALLENGE, run = StarRun.challenge(piece))
         FirstStepsStage.CHALLENGE ->
@@ -97,6 +112,30 @@ data class FirstStepsFlow(
         FirstStepsStage.VALUES -> copy(stage = FirstStepsStage.CAPTURE, hints = 0, outcome = CaptureOutcome.NONE)
         FirstStepsStage.CAPTURE -> if (canContinue) copy(stage = FirstStepsStage.FINISH) else this
         FirstStepsStage.FINISH, FirstStepsStage.TEST -> this
+    }
+
+    /**
+     * A tray piece [letter] dropped on [square] (by dragging or by tap-tap). On its own square it snaps in; anywhere else
+     * it goes back to the tray with a hint ([setupHint]). Ignored outside the starting-position step.
+     */
+    fun dropPiece(letter: Char, square: String): FirstStepsFlow {
+        val g = group
+        if (stage != FirstStepsStage.START_POSITION || g == null || tray[letter] == null) return this
+        if (square !in groupPlaced && g.pieceMap[square] == letter) return copy(groupPlaced = groupPlaced + (square to letter), setupHint = null)
+        return copy(setupHint = missHint(letter, square))
+    }
+
+    private fun missHint(letter: Char, square: String): SetupHint {
+        val onOwnSide = (square[1] <= '4') == letter.isUpperCase()
+        if (!onOwnSide) return SetupHint.SIDE
+        return when (letter.uppercaseChar()) {
+            'P' -> SetupHint.PAWN
+            'R' -> SetupHint.ROOK
+            'N' -> SetupHint.KNIGHT
+            'B' -> SetupHint.BISHOP
+            'Q' -> SetupHint.QUEEN
+            else -> SetupHint.KING
+        }
     }
 
     /** Tap on a square of the single-piece board; ignored when the piece cannot go there. */
@@ -154,6 +193,34 @@ data class FirstStepsFlow(
     val testFailed: Boolean get() = stage == FirstStepsStage.TEST && outcome == CaptureOutcome.WRONG
 
     fun restartFromBoard(): FirstStepsFlow = FirstStepsFlow(stage = FirstStepsStage.BOARD)
+
+    /** The whole state as one string that survives a configuration change (#609); [restore] reads it back. */
+    val saved: String get() = listOf(
+        stage.ordinal, boardSquare, placed, groupPlaced.entries.joinToString(",") { "${it.key}:${it.value}" }, setupHint?.ordinal ?: "-", pieceIndex,
+        run?.let { r -> listOf(r.piece.ordinal, r.at, r.remaining.sorted().joinToString(","), r.total, r.moves).joinToString(";") } ?: "-",
+        compared.joinToString(",") { it.ordinal.toString() }, hints, outcome.ordinal, testIndex, if (challengeHint) 1 else 0,
+    ).joinToString("|")
+
+    companion object {
+        /** Reads [saved]; null when it is not a state this version wrote, so the lesson starts over instead of crashing. */
+        fun restore(saved: String): FirstStepsFlow? = runCatching {
+            val p = saved.split('|')
+            require(p.size == 12)
+            val stage = FirstStepsStage.entries[p[0].toInt()]
+            val run = p[6].takeIf { it != "-" }?.split(';')?.let { r ->
+                StarRun(FirstPiece.entries[r[0].toInt()], r[1], r[2].split(',').filter { it.isNotEmpty() }.toSet(), r[3].toInt(), r[4].toInt())
+            }
+            val flow = FirstStepsFlow(
+                stage = stage, boardSquare = p[1], placed = p[2].toInt().also { require(it in 0..SetupGroup.entries.size) },
+                groupPlaced = p[3].split(',').filter { it.isNotEmpty() }.associate { it.substringBefore(':') to it.substringAfter(':').single() },
+                setupHint = p[4].takeIf { it != "-" }?.let { SetupHint.entries[it.toInt()] }, pieceIndex = FirstPiece.entries.indices.let { r -> p[5].toInt().also { require(it in r) } },
+                run = run, compared = p[7].split(',').filter { it.isNotEmpty() }.map { FirstPiece.entries[it.toInt()] },
+                hints = p[8].toInt(), outcome = CaptureOutcome.entries[p[9].toInt()],
+                testIndex = p[10].toInt().also { require(it in CapturePuzzle.TEST.indices) }, challengeHint = p[11] == "1",
+            )
+            flow
+        }.getOrNull()
+    }
 }
 
 /** FEN piece-placement field from a square -> piece map. */

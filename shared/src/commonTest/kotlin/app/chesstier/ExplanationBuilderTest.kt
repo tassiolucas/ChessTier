@@ -10,7 +10,7 @@ import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
 import app.chesstier.coach.CoachPersonas
 import app.chesstier.coach.CoachVoice
-import app.chesstier.coach.director.CoachDirector
+import app.chesstier.coach.director.CommentaryDirector
 import app.chesstier.coach.director.Intent
 import app.chesstier.coach.director.UtteranceSpec
 import app.chesstier.coach.director.WriterContext
@@ -167,7 +167,7 @@ class ExplanationSpeechTest {
 }
 
 class DirectorExplanationTest {
-    private fun director() = CoachDirector(CoachVoice(), random = Random(3))
+    private fun director() = CommentaryDirector(CoachVoice(), random = Random(3))
 
     @Test
     fun erroComRefutacaoTaticaFalaOPorque() {

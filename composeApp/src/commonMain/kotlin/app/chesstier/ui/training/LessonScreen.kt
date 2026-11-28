@@ -1,5 +1,6 @@
 package app.chesstier.ui.training
 
+import app.chesstier.ui.BoardColumn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,6 +10,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.graphicsLayer
+import app.chesstier.academy.training.DiamondConfetti
+import app.chesstier.celebration.CelebrationKind
+import app.chesstier.ui.rememberCelebration
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -115,12 +120,21 @@ fun LessonDrillContent(
             }
         }
     }
-    Column(modifier.fillMaxSize()) {
-        TopBar(opponentName, onBack)
-        Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+    BoardColumn(
+        modifier.padding(horizontal = 16.dp),
+        top = { TopBar(opponentName, onBack) },
+        bottom = {
+            if (drill.solved) {
+                val last = step.index + 1 == step.total
+                ChessButton(
+                    stringResource(if (last) Res.string.lesson_finish else Res.string.lesson_next),
+                    ButtonKind.Primary,
+                    onNext,
+                    Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                )
+            }
+        },
+    ) {
             Text(lessonString(step.lesson.titleKey), style = ChessTier.type.action.copy(fontSize = 18.sp), color = colors.ink)
             Text(
                 stringResource(Res.string.lesson_position_counter, step.index + 1, step.total),
@@ -132,7 +146,7 @@ fun LessonDrillContent(
                 style = ChessTier.type.speech.copy(fontSize = 26.sp, lineHeight = 32.sp),
                 color = colors.ink,
             )
-            Box(Modifier.fillMaxWidth()) {
+            Box(Modifier.board()) {
                 ChessBoardView(
                     placement = drill.placement,
                     userColor = drill.userColor,
@@ -152,16 +166,6 @@ fun LessonDrillContent(
                 }
             }
             Feedback(drill)
-        }
-        if (drill.solved) {
-            val last = step.index + 1 == step.total
-            ChessButton(
-                stringResource(if (last) Res.string.lesson_finish else Res.string.lesson_next),
-                ButtonKind.Primary,
-                onNext,
-                Modifier.fillMaxWidth().padding(16.dp),
-            )
-        }
     }
 }
 
@@ -181,12 +185,20 @@ private fun Feedback(drill: PositionDrill) {
 @Composable
 fun LessonDone(opponentName: String, challengeOpen: Boolean, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val colors = ChessTier.colors
+    val kind = CelebrationKind.LESSON
+    val frame = rememberCelebration(kind, cardCount = 1)
     Column(modifier.fillMaxSize()) {
         TopBar(opponentName, onBack)
+        DiamondConfetti(Modifier.padding(top = 12.dp), frame.confetti, kind.intensity)
         Column(Modifier.weight(1f).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(Res.string.lesson_done_title), style = ChessTier.type.speech.copy(fontSize = 30.sp, lineHeight = 38.sp), color = colors.ink)
             Text(
-                stringResource(if (challengeOpen) Res.string.lesson_done_challenge_open else Res.string.lesson_done_more),
+                stringResource(Res.string.lesson_done_title),
+                style = ChessTier.type.speech.copy(fontSize = 30.sp, lineHeight = 38.sp), color = colors.ink,
+                modifier = Modifier.graphicsLayer { scaleX = frame.titleScale; scaleY = frame.titleScale },
+            )
+            Text(
+                modifier = Modifier.graphicsLayer { alpha = frame.cards[0]; translationY = (1f - frame.cards[0]) * 24.dp.toPx() },
+                text = stringResource(if (challengeOpen) Res.string.lesson_done_challenge_open else Res.string.lesson_done_more),
                 style = ChessTier.type.speech,
                 color = colors.support,
             )

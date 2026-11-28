@@ -49,6 +49,12 @@ class LessonPackTest {
         assertEquals(listOf("L1", "B1", "L2"), pack.select(emptySet(), 400..800).map { it.id })
     }
 
+    @Test fun onlyThemeParsesJustTheRowsOfThatTheme() {
+        assertEquals(listOf("L2"), LessonPack.parse(tsv, "promotion")!!.positions.map { it.id })
+        assertEquals(listOf("L1", "B1"), LessonPack.parse(tsv, "mateIn1")!!.positions.map { it.id })
+        assertEquals(emptyList(), LessonPack.parse(tsv, "nope")!!.positions.map { it.id })
+    }
+
     @Test fun rejectsAPackWithoutHeader() {
         assertNull(LessonPack.parse("L1\t$mateIn1Fen\tg1g7\t450\tmateIn1\t0"))
     }

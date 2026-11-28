@@ -11,7 +11,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
@@ -83,6 +87,9 @@ fun IntroScreen(
     startsLessons: Boolean = false,
     onReplayVideo: (() -> Unit)? = null,
     onPlateImpact: () -> Unit = {},
+    /** Sarah's presentation card is her voice (#650): called with the greeting when the card appears; [onLeave] cuts it. */
+    onSpeak: (String) -> Unit = {},
+    onLeave: () -> Unit = {},
 ) {
     val timeline = remember(rematch) { IntroTimeline(rematch) }
     // Saved so a rotation resumes where the intro was instead of replaying it.
@@ -98,9 +105,16 @@ fun IntroScreen(
         if (!animated) return@LaunchedEffect
         snapshotFlow { elapsedMs >= IntroMarker.PlateSlams.atMs }.collect { if (it) onPlateImpact() }
     }
+    val state = timeline.stateAt(elapsedMs)
+    if (opponent.id == SARAH_ID) {
+        val greeting = stringResource(if (!startsLessons && !rematch) Res.string.intro_greeting_exam_sarah else Res.string.intro_greeting_sarah)
+        val cardShown = state.bubble > 0f
+        LaunchedEffect(greeting, cardShown) { if (cardShown) onSpeak(greeting) }
+        androidx.compose.runtime.DisposableEffect(Unit) { onDispose(onLeave) }
+    }
     IntroFrame(
         opponent = opponent,
-        state = timeline.stateAt(elapsedMs),
+        state = state,
         rematch = rematch,
         onChallenge = onChallenge,
         modifier = modifier,
@@ -140,26 +154,32 @@ fun InteractionScreen(
     portrait: DrawableResource? = interactionPortrait(opponent.id),
 ) {
     val colors = ChessTier.colors
-    Column(modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            if (portrait != null) {
-                BustHero(portrait, state.character.eased())
-            } else {
-                Scene(state.scene.eased())
-                Character(opponent, state.character, Modifier.align(Alignment.BottomCenter).fillMaxHeight(0.92f))
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        // The text block scrolls past 65% of the height, so the scene keeps a strip and the button stays reachable (#475).
+        val textMax = maxHeight * 0.65f
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                if (portrait != null) {
+                    BustHero(portrait, state.character.eased())
+                } else {
+                    Scene(state.scene.eased())
+                    Character(opponent, state.character, Modifier.align(Alignment.BottomCenter).fillMaxHeight(0.92f))
+                }
             }
-        }
-        Box(Modifier.fillMaxWidth().height(2.dp).background(colors.ink))
-        Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 16.dp)) {
-            Greeting(opponent, state.bubble, examDay = !startsLessons && !rematch, Modifier.padding(top = 84.dp))
-            Plate(opponent, state, Modifier.align(Alignment.TopStart))
-        }
-        Choice(opponent, rematch, startsLessons, state.choices, onChallenge)
-        if (startsLessons && onReplayVideo != null) {
-            ChessButton(
-                stringResource(Res.string.intro_replay_video), ButtonKind.Text, onReplayVideo,
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp).graphicsLayer { alpha = state.choices.eased() },
-            )
+            Box(Modifier.fillMaxWidth().height(2.dp).background(colors.ink))
+            Column(Modifier.heightIn(max = textMax).verticalScroll(rememberScrollState())) {
+                Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 16.dp)) {
+                    Greeting(opponent, state.bubble, examDay = !startsLessons && !rematch, Modifier.padding(top = 84.dp))
+                    Plate(opponent, state, Modifier.align(Alignment.TopStart))
+                }
+                Choice(opponent, rematch, startsLessons, state.choices, onChallenge)
+                if (startsLessons && onReplayVideo != null) {
+                    ChessButton(
+                        stringResource(Res.string.intro_replay_video), ButtonKind.Text, onReplayVideo,
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp).graphicsLayer { alpha = state.choices.eased() },
+                    )
+                }
+            }
         }
     }
 }

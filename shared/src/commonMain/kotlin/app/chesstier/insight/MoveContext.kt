@@ -15,6 +15,8 @@ class MoveContext(
     val ply: Int,
     val quality: MoveQuality,
     val bestUci: String?,
+    /** FEN de onde [movesUci] partiu (lição de partida); null = posição inicial. */
+    val startFen: String? = null,
 ) {
     val after: ChessGame = before.copy().also { it.applyMove(move) }
     val mover: Side = Side.ofSideToMove(before.sideToMove)
@@ -30,10 +32,10 @@ class MoveContext(
      * Saldo das capturas seguidas em [square] antes deste lance, para quem joga [move] (veja [priorExchangeBalance]).
      * 0 sem histórico.
      */
-    fun priorBalanceAt(square: String): Int = playedMoves()?.let { priorExchangeBalance(it.dropLast(1), square) } ?: 0
+    fun priorBalanceAt(square: String): Int = playedMoves()?.let { priorExchangeBalance(it.dropLast(1), square, startFen) } ?: 0
 
     /** O mesmo saldo logo depois deste lance, para quem responde (o adversário de quem jogou). */
-    fun priorBalanceAfterAt(square: String): Int = playedMoves()?.let { priorExchangeBalance(it, square) } ?: 0
+    fun priorBalanceAfterAt(square: String): Int = playedMoves()?.let { priorExchangeBalance(it, square, startFen) } ?: 0
 
     /** [movesUci] só vale quando termina neste lance. */
     private fun playedMoves(): List<String>? = movesUci?.takeIf { it.lastOrNull() == move.uci() }

@@ -91,6 +91,8 @@ object OpeningNames {
         "Hungarian" to Adj("Húngaro", "Húngara"), "Danish" to Adj("Dinamarquês", "Dinamarquesa"),
         "Portuguese" to Adj("Português", "Portuguesa"), "Austrian" to Adj("Austríaco", "Austríaca"),
         "Latvian" to Adj("Letão", "Letã"), "Czech" to Adj("Tcheco", "Tcheca"), "Norwegian" to Adj("Norueguês", "Norueguesa"),
+        "Scandinavian" to Adj("Escandinavo", "Escandinava"), "London" to Adj("de Londres"),
+        "Catalan" to Adj("Catalão", "Catalã"),
         "Classical" to Adj("Clássico", "Clássica"), "Modern" to Adj("Moderno", "Moderna"),
         "Exchange" to Adj("de Troca"), "Closed" to Adj("Fechado", "Fechada"), "Open" to Adj("Aberto", "Aberta"),
         "Main" to Adj("Principal"), "Normal" to Adj("Normal"), "Advance" to Adj("do Avanço"),

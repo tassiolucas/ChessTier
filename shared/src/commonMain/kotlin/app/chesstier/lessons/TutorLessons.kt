@@ -10,12 +10,12 @@ enum class LessonLevel { EASY, MEDIUM, HARD }
 enum class LessonTheme(val concept: Concept?, val lichess: Set<String> = emptySet()) {
     PIECE_LINES(null),
     KNIGHT_MOVES(null),
-    LOOSE_PIECE(Concept.CAPTURES_HANGING),
+    LOOSE_PIECE(Concept.CAPTURES_HANGING, setOf("hangingPiece")),
     PROTECT_PIECE(null),
     ESCAPE_CHECK(null),
-    MATE_IN_ONE(Concept.CHECKMATE),
-    BACK_RANK_MATE(Concept.CHECKMATE),
-    PROMOTION(null),
+    MATE_IN_ONE(Concept.CHECKMATE, setOf("mateIn1")),
+    BACK_RANK_MATE(Concept.CHECKMATE, setOf("backRankMate")),
+    PROMOTION(null, setOf("promotion")),
     FORK(null, setOf("fork")),
     PIN(null, setOf("pin")),
     SKEWER(null, setOf("skewer")),
@@ -369,7 +369,7 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
                 short(12, "Ataque sem volta", LessonLevel.HARD, "r1b2rk1/pp1nqppp/2pbpn2/3p4/2PP4/1PN1PN1P/PB1Q1PP1/R3KB1R w KQ - 0 1"),
                 full(13, "Repertório completo de brancas", LessonLevel.HARD),
                 full(14, "Repertório completo de pretas", LessonLevel.HARD),
-                full(15, "O ensaio da prova", LessonLevel.HARD),
+                full(15, "O ensaio do desafio", LessonLevel.HARD),
             ),
         )
         /**

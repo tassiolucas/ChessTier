@@ -1,0 +1,25 @@
+# AC-VOZ-05 (critério 2): sem toque, nenhuma fala é cortada por outra
+# Critério do livro (docs/aceite/voz.md): sem ação do usuário, zero `balão ... cortada`.
+# Limite: cobre a partida da lição 11; a revisão está em ac-rev-02.
+# `§espera§` (optional) é só uma pausa: o Maestro espera o timeout inteiro para a fala correr.
+# Atalhos de debug: docs/qa/atalhos.md. A semente só vale na partida do processo (troca de tela = stopApp + openLink). Prints: <roteiro>-NN-<passo>.
+# voz: sem-cortada min-fala-sarah=1
+appId: chesstier.app
+---
+- clearState
+- openLink: chesstier-debug://open/lesson-match/11?name=Teste&coach=sarah&firstSteps=1&games=4&completed=10&anim=fast
+- extendedWaitUntil:
+    visible: "ANDAR 1 · SARAH"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "Primeira partida"
+    commands:
+      - tapOn: "Começar"
+- assertNotVisible: "Primeira partida"
+- takeScreenshot: ac-voz-05-sem-corte-01-abertura
+- extendedWaitUntil:
+    visible: "§espera§"
+    timeout: 20000
+    optional: true
+- takeScreenshot: ac-voz-05-sem-corte-02-apos-falas

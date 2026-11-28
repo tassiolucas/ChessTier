@@ -58,21 +58,6 @@
         "Partida encerrada. Volte quando quiser, o tabuleiro fica aqui."
       ]
     },
-    "BANTER": {
-      "_": [
-        "@funny As coisas estão ficando muito boas. Para mim.",
-        "@funny Hmm. Estou começando a gostar desta posição.",
-        "@stern Cuidado agora.",
-        "@stern Olho aberto.",
-        "@dry Interessante. Muito interessante.",
-        "@funny Tenho um plano. Só não vou contar qual.",
-        "Esta posição está ficando divertida, não acha?",
-        "Sem pressa, {nome}. Pense bem.",
-        "@funny Gosto de partidas assim: cheias de armadilhas.",
-        "@funny Se eu fosse você, olhava duas vezes.",
-        "A coisa vai esquentar por aqui."
-      ]
-    },
     "PRAISE": {
       "_": [
         "Muito bem, {nome}. Você fechou as brechas e manteve o plano.",
@@ -601,61 +586,6 @@
         "Troca de peças, {nome}. Menos peças, menos riscos para mim."
       ]
     },
-    "OPPONENT_THREAT": {
-      "_": [
-        "Cuidado, tem coisa vindo aí.",
-        "Atenção ao tabuleiro, {nome}.",
-        "Tenho uma ameaça. Olhe bem.",
-        "Fique atento: a coisa esquentou.",
-        "@funny Hmm... isso deve incomodar.",
-        "Olho no tabuleiro, {nome}.",
-        "@stern Isso é sério. Defenda com calma.",
-        "Está esquentando por aqui."
-      ],
-      "CAPTURES_HANGING": [
-        "Cuidado agora! Levei {seu_peca}, que estava sem proteção.",
-        "Levei {seu_peca}. Era uma [[peça solta]], {nome}.",
-        "Captura sem custo: {seu_peca} não tinha defesa.",
-        "Olho aberto, {nome}. {seu_peca} precisava de proteção."
-      ],
-      "FORK": [
-        "Cuidado! {meu_peca} ataca {seus_alvos} num [[garfo]].",
-        "[[Garfo]]! {seus_alvos} estão na mira de {meu_peca}.",
-        "@funny Que beleza de garfo. Para mim, claro.",
-        "Tenho um garfo, {nome}. Qual peça você prefere salvar?"
-      ],
-      "PIN": [
-        "Cuidado, {nome}: {meu_peca} crava {seu_peca2}.",
-        "[[Cravada]]! {seu_peca2} não pode sair sem prejuízo.",
-        "Atrás de {peca2_art} está {peca3_art}, e eu vejo os dois."
-      ],
-      "SKEWER": [
-        "[[Espeto]], {nome}! {seu_peca2} tem que correr, e {peca3_art} fica na mira.",
-        "Cuidado agora: {meu_peca} ataca {seu_peca2}, com {peca3_art} atrás.",
-        "Isso é um espeto. A peça maior vai ter que sair."
-      ],
-      "DISCOVERED_ATTACK": [
-        "[[Ataque descoberto]]! {meu_peca} agora ataca {seu_peca2}.",
-        "Cuidado, {nome}: abri a linha de {meu_peca}.",
-        "Descobri o ataque. Duas ameaças e um lance seu."
-      ],
-      "CHECK": [
-        "Xeque! Cuidado com o rei.",
-        "[[Xeque]] de {meu_peca}. Responda, {nome}.",
-        "Xeque. Concentração!",
-        "Meu xeque, sua vez de pensar bem."
-      ],
-      "MATE_THREAT": [
-        "Cuidado agora! Tem [[ameaça de mate]] no tabuleiro.",
-        "Se não defender, é mate, {nome}.",
-        "Sua posição está perigosa: ameaço mate no próximo lance."
-      ],
-      "CHECKMATE": [
-        "Xeque-mate! {g:Obrigada|Obrigado} pela partida, {nome}.",
-        "É mate. Foi uma boa luta.",
-        "Mate. Vamos analisar onde ela virou?"
-      ]
-    },
     "OPPONENT_SLIP": {
       "_": [
         "Esse lance saiu mal. Olhe com calma o que ele deixou na posição.",
@@ -1082,50 +1012,6 @@
         "@warm Na próxima, preste atenção em {conceito}.",
         "Tarefa de casa: {conceito}. Pense nisso a cada lance.",
         "Treine o olhar para {conceito}, {nome}."
-      ]
-    },
-    "REVIEW_MOMENT": {
-      "player_gain": [
-        "@warm {no_lance} você acertou em cheio. Daí a partida virou.",
-        "Olha {lance}: foi aqui que você tomou a frente.",
-        "@funny Você me surpreendeu {no_lance}, {nome}. Doeu, mas foi bonito.",
-        "Aqui, {lance}, você achou: {conceito}. Foi a virada."
-      ],
-      "player_missed": [
-        "{no_lance} faltou ver: {conceito}. O certo era {melhor}.",
-        "Passou batido {no_lance}: {conceito}. Teria sido {melhor}.",
-        "@warm Calma, {lance} engana. Faltou {conceito}; jogue {melhor}.",
-        "@stern Havia {conceito} na mesa, {no_lance}. {melhor} resolvia."
-      ],
-      "player_costly": [
-        "{no_lance} o preço foi alto. {melhor} era melhor.",
-        "@warm {lance} pesou. Com {melhor} você segurava a posição.",
-        "Foi {no_lance} que a coisa complicou. Da próxima, {melhor}.",
-        "@stern {lance} custou caro, {nome}. {melhor} resolvia."
-      ],
-      "player_worse": [
-        "{no_lance} a posição piorou bastante.",
-        "@warm {lance} deixou você pior. Acontece, vamos aprender com ele.",
-        "Aqui, {no_lance}, a balança pendeu para o meu lado.",
-        "@funny {lance} me deixou muito feliz. Vamos ver por quê, {nome}."
-      ],
-      "opp_slip": [
-        "Eu errei {no_lance} e você ganhou terreno.",
-        "@funny Escorreguei {no_lance}. Você aproveitou, e fez bem.",
-        "Devia ter jogado {melhor} {no_lance}. Você agradece.",
-        "@warm Aqui eu vacilei, {no_lance}. Boa chance sua."
-      ],
-      "opp_strong": [
-        "{no_lance} eu achei {conceito}. Foi forte.",
-        "@funny Confesso: {lance} foi um lance bonito meu.",
-        "Aqui, {lance}, eu apertei você. Veja o que mudou.",
-        "@warm {lance} foi meu melhor, {nome}. Fique de olho nesse padrão."
-      ],
-      "_": [
-        "{lance} mudou a partida.",
-        "@warm Vamos ver {lance} com calma.",
-        "Olhe só, {lance}. Foi aqui que virou.",
-        "@funny Lembra de {lance}? Eu lembro."
       ]
     }
   }

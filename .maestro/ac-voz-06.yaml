@@ -1,0 +1,34 @@
+# AC-VOZ-06: pacote da Sarah baixado ao entrar no mapa, antes da primeira partida
+# Critério do livro (docs/aceite/voz.md): a primeira fala da Sarah sai com `hasPack=true`.
+# Limite: precisa de rede no emulador; sem rede o app só não trava (não medido aqui); o tamanho do AAB não é medido por Maestro.
+# `§espera§` (optional) é só uma pausa: o Maestro espera o timeout inteiro para a fala correr.
+# Atalhos de debug: docs/qa/atalhos.md. A semente só vale na partida do processo (troca de tela = stopApp + openLink). Prints: <roteiro>-NN-<passo>.
+# voz: primeira-fala-haspack min-fala-sarah=1
+appId: chesstier.app
+---
+- clearState
+- openLink: chesstier-debug://open/lessons/trail?name=Teste&coach=sarah&firstSteps=1&games=4
+- extendedWaitUntil:
+    visible: "Lição 1 de 15.*"
+    timeout: 60000
+- takeScreenshot: ac-voz-06-01-mapa-da-sarah
+- extendedWaitUntil:
+    visible: "§espera§"
+    timeout: 15000
+    optional: true
+- stopApp
+- openLink: chesstier-debug://open/free-match?name=Teste&coach=sarah&firstSteps=1&games=4&floor=1&oelo=800&color=white&anim=fast
+- extendedWaitUntil:
+    visible: "Sem lances ainda"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "Primeira partida"
+    commands:
+      - tapOn: "Começar"
+- assertNotVisible: "Primeira partida"
+- assertVisible: "Sem lances ainda"
+- extendedWaitUntil:
+    visible: "Peças no lugar.*|Respira fundo.*|Sem pressa.*|Hoje vale.*|Estou aqui.*|Centro, desenvolvimento.*|Vamos treinar.*|Mais uma partida.*|Confio no seu jogo.*"
+    timeout: 30000
+- takeScreenshot: ac-voz-06-02-primeira-partida

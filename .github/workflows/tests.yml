@@ -32,6 +32,11 @@ jobs:
           google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
       - name: shared jvmTest
         run: ./gradlew :shared:jvmTest --no-daemon --continue
+      # Mapa de telas e walk do regressivo (#593): sintaxe do script e testes com adb falso, sem emulador.
+      - name: QA walk (bash -n e unittest)
+        run: |
+          bash -n scripts/qa/walk.sh
+          python3 -I -m unittest discover -s scripts/qa
       - uses: ./.github/actions/report
         if: always()
         with:
@@ -63,6 +68,11 @@ jobs:
           google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
       - name: assembleDebug
         run: ./gradlew :composeApp:assembleDebug --no-daemon
+      # Size of what ships (#509): the release AAB and the arm64 APK (the only ABI packaged), in the job summary.
+      - name: Measure AAB and APK
+        run: |
+          ./gradlew :composeApp:bundleRelease :composeApp:assembleRelease --no-daemon
+          scripts/ci/measure-size.sh composeApp/build/outputs >> "$GITHUB_STEP_SUMMARY"
 
   # Required check used by the manager for merge. Keep the name `testes`.
   testes:

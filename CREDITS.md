@@ -18,6 +18,11 @@ Usamos o catálogo inteiro (colunas ECO, nome e lances em PGN; os nomes são tra
 em `composeApp/src/commonMain/composeResources/files/openings/openings.tsv`.
 Gerado por `tools/openings/fetch.sh` (fonte e commit também no cabeçalho do TSV). CC0 não exige atribuição; registramos por transparência.
 
+**Livro por posição (#522).** `tools/openings/build_book.py build` junta esse catálogo (licença conferida em 2026-11-20: o repositório declara CC0-1.0 na API do GitHub)
+com as linhas das fichas (principal, variantes e armadilhas) no arquivo compacto `composeApp/src/commonMain/composeResources/files/openings/book.txt`
+(formato em `BookFile.kt`; o cabeçalho do arquivo repete a fonte e o commit). `build_book.py publish` envia o mesmo arquivo ao R2 como `openings/book`
+(simulação por padrão); o app usa a cópia embutida como reserva.
+
 ## Fichas da Academia (aberturas)
 As 47 fichas de `composeApp/src/commonMain/composeResources/files/academy/openings/fichas.json` (porquê, planos das Brancas e das Pretas,
 estrutura, armadilhas, nível N1–N4) são **texto original do ChessTier** em pt-BR: ideias e lances, sem trechos copiados de livros.

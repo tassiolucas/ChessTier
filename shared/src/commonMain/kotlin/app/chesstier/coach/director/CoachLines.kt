@@ -41,18 +41,9 @@ object CoachLines {
         PieceType.KING -> "o rei"
     }
 
-    // Threats (#62): "what is the opponent threatening?"
+    // Threats (#62): the alert comes from the tutor on its own; there is no "what does he threaten?" button (#559).
     fun threatAlert(t: Threat) =
         if (t.mate) "Cuidado! O adversário ameaça dar mate no seu rei, em ${t.target}."
         else "Cuidado! O adversário ameaça levar a peça em ${t.target}."
 
-    fun threatAnswer(t: Threat?) =
-        if (t == null) "Calma, ele não ameaça nada agora."
-        else if (t.mate) "Ele ameaça dar mate no seu rei, em ${t.target}."
-        else "Ele ameaça levar a peça em ${t.target}."
-
-    fun threatGuessRight(t: Threat?) =
-        if (t == null) "Isso! Ele não ameaça nada agora." else "Isso! É em ${t.target} mesmo que ele ameaça."
-
-    fun threatGuessWrong(t: Threat?) = "Não é aí. " + threatAnswer(t)
 }
