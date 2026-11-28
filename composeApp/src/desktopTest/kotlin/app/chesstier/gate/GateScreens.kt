@@ -86,6 +86,7 @@ internal object GateScreens {
         )
         add(GateScreen("board-picker", "padrao", full(Destination.BoardPicker)))
 
+        deep("progress", "progress")
         deep("free-play", "free-play", extra = listOf(GateScreen("free-play", "com-partida", link("free-play"), setup = scholarOpening, awaitsOpponent = true)))
         deep("free-setup", "free-play/setup")
         add(
