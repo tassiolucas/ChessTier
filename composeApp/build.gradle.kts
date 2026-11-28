@@ -1,3 +1,5 @@
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.util.Base64
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -85,13 +87,23 @@ compose.desktop {
 }
 
 // ---------------------------------------------------------------------------
-// Motores embutidos no APK (Stockfish, Lc0 e pesos Maia 1100–1900).
+// Motores embutidos no APK (Stockfish e Lc0). As redes (Maia 1100–1900 e NNUE do Stockfish) NÃO vão no pacote:
+// baixam do R2 sob demanda (#509, engines/ no assets.json); enquanto isso o app joga com o motor leve embutido.
 // Baixados uma vez no build (cache em ~/.gradle/chesstier-engines) e empacotados como
 // bibliotecas nativas: o Android só permite executar binários a partir da pasta de libs do app.
 // ---------------------------------------------------------------------------
 val engineCache = File(gradle.gradleUserHomeDir, "chesstier-engines")
 val engineOut = layout.buildDirectory.dir("engines")
-val maiaBins = (1100..1900 step 100).toList()
+// Stockfish sem NNUE embutida (-DNNUE_EMBEDDING_OFF) exige o NDK; sem -PengineNetsOnDemand fica o binário oficial completo.
+val engineNetsOnDemand = providers.gradleProperty("engineNetsOnDemand").orNull == "true"
+val ndkDir: File? = (System.getenv("ANDROID_NDK_HOME") ?: System.getenv("ANDROID_NDK_ROOT"))?.let(::File)
+    ?: File(System.getenv("ANDROID_HOME") ?: "", "ndk").listFiles()?.maxOrNull()
+
+/** End of the ELF (section header table). liblc0.so ships its default 18 MB net gzipped after it; we always pass --weights. */
+fun elfEnd(f: File): Long {
+    val h = ByteBuffer.wrap(f.inputStream().use { it.readNBytes(64) }).order(ByteOrder.LITTLE_ENDIAN)
+    return h.getLong(0x28) + h.getShort(0x3A).toLong() * h.getShort(0x3C).toLong()
+}
 
 fun download(url: String, target: File) {
     if (target.exists() && target.length() > 0) return
@@ -119,17 +131,33 @@ val prepareEngines by tasks.registering {
             includeEmptyDirs = false
             into(libs)
         }
+        val lc0Full = File(root, "lc0-full.so")
         copy {
             from(zipTree(lc0Apk)) { include("lib/arm64-v8a/liblc0.so") }
-            eachFile { path = "liblc0.so" }
+            eachFile { path = lc0Full.name }
             includeEmptyDirs = false
-            into(libs)
+            into(root)
         }
-        val maiaDir = File(root, "assets/maia").apply { mkdirs() }
-        for (bin in maiaBins) {
-            val cached = File(engineCache, "maia-$bin.pb.gz")
-            download("https://github.com/CSSLab/maia-chess/releases/download/v1.0/maia-$bin.pb.gz", cached)
-            cached.copyTo(File(maiaDir, cached.name), overwrite = true)
+        val lc0Out = File(libs, "liblc0.so")
+        val end = elfEnd(lc0Full)
+        val trailingGzip = lc0Full.length() > end && lc0Full.inputStream().use { it.skip(end); it.read() == 0x1f && it.read() == 0x8b }
+        if (trailingGzip) lc0Full.inputStream().use { i -> lc0Out.outputStream().use { o -> i.readNBytes(end.toInt()).let(o::write) } }
+        else lc0Full.copyTo(lc0Out, overwrite = true)
+        lc0Full.delete()
+        File(root, "assets/maia").deleteRecursively() // Maia nets no longer ship in the package
+        File(root, "assets/engines").apply { deleteRecursively(); mkdirs() }
+        if (engineNetsOnDemand) {
+            val ndk = checkNotNull(ndkDir) { "-PengineNetsOnDemand=true needs the Android NDK (ANDROID_NDK_HOME)" }
+            val srcDir = File(engineCache, "stockfish-16.1-src").apply { deleteRecursively() }
+            copy { from(tarTree(sfTar)) { include("stockfish/src/**") }; into(srcDir) }
+            val bin = File(ndk, "toolchains/llvm/prebuilt/linux-x86_64/bin")
+            exec {
+                workingDir = File(srcDir, "stockfish/src")
+                environment("PATH", "$bin${File.pathSeparator}${System.getenv("PATH")}")
+                commandLine("make", "-j4", "all", "ARCH=armv8", "COMP=ndk", "EXTRACXXFLAGS=-DNNUE_EMBEDDING_OFF")
+            }
+            File(srcDir, "stockfish/src/stockfish").copyTo(File(libs, "libstockfish.so"), overwrite = true)
+            File(root, "assets/engines/lean-stockfish").writeText("libstockfish.so built with -DNNUE_EMBEDDING_OFF; nets come from engines/stockfish in assets.json\n")
         }
     }
 }

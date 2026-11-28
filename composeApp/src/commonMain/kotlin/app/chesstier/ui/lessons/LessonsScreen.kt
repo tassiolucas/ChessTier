@@ -93,8 +93,16 @@ fun LessonRow(
     val tap = if (state != LessonRowState.Locked) Modifier.clickable(onClick = onClick) else Modifier
     val surface = if (highlightLabel != null) Modifier.flatShadow(colors.ink, 5.dp).background(colors.bubble).hairline(colors.accent, 3.dp) else cardSurface(unlocked = !locked)
     val ink = if (locked) colors.support else colors.ink
+    // The current card (the one with "Jogar") puts its labels on a full-width line above the row: beside the button the column is too narrow and
+    // "QUEBRA-CABEÇA" broke in the middle at font 1,3 (AC-LAY-01).
+    val labelsOnTop = state == LessonRowState.Current || highlightLabel != null
+    Column(modifier.fillMaxWidth().then(surface).then(tap).padding(12.dp)) {
+    if (labelsOnTop) {
+        if (highlightLabel != null) Text(highlightLabel, style = ChessTier.type.plate.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold), color = colors.accent)
+        if (kindLabel.isNotEmpty()) Text(kindLabel, style = ChessTier.type.plate.copy(fontSize = 11.sp), color = colors.support)
+    }
     Row(
-        modifier.fillMaxWidth().then(surface).then(tap).padding(12.dp),
+        Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -106,8 +114,7 @@ fun LessonRow(
             Text(text, style = ChessTier.type.plate.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold), color = numberColor)
         }
         Column(Modifier.weight(1f)) {
-            if (highlightLabel != null) Text(highlightLabel, style = ChessTier.type.plate.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold), color = colors.accent)
-            if (kindLabel.isNotEmpty()) Text(kindLabel, style = ChessTier.type.plate.copy(fontSize = 11.sp), color = colors.support)
+            if (!labelsOnTop && kindLabel.isNotEmpty()) Text(kindLabel, style = ChessTier.type.plate.copy(fontSize = 11.sp), color = colors.support)
             Text(title, style = ChessTier.type.speech.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = ink)
             Text(subtitle, style = ChessTier.type.speech.copy(fontSize = 12.sp), color = colors.support)
         }
@@ -117,6 +124,7 @@ fun LessonRow(
             }
             if (showLevel) Text(level.dots(), style = ChessTier.type.plate.copy(fontSize = 12.sp), color = ink)
         }
+    }
     }
 }
 
