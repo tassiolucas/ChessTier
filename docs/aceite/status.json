@@ -479,6 +479,12 @@
     "status": "pendente",
     "ultima_evidencia": "entregue (PR)."
   },
+  "AC-LAY-15": {
+    "issue": "#695",
+    "roteiro": "desktop-print e unit",
+    "status": "pendente",
+    "ultima_evidencia": "entregue no PR do #695; prints em docs/design/695-ajuda/."
+  },
   "AC-PAR-01": {
     "issue": "#226 (PR #227), #230",
     "roteiro": "unit",

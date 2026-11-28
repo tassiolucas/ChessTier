@@ -31,7 +31,7 @@ sealed interface LaunchAction {
  * (deep link or intent extras) exists only in the debug build of the Android app.
  *
  * Targets (the QA map `docs/qa/mapa-de-telas.json` lists the ones each screen uses; keep both in step):
- * `home`, `lessons`, `lessons/1`, `lessons/trail`, `lessons/trail/<tutor id>`, `lessons/first-steps`,
+ * `home`, `help`, `lessons`, `lessons/1`, `lessons/trail`, `lessons/trail/<tutor id>`, `lessons/first-steps`,
  * `free-play`, `free-play/setup`, `free-play/review`, `collectibles`, `collectibles/boards`,
  * `academy`, `academy/tactics`, `academy/openings`, `academy/area/<middlegame|endgames>`,
  * `academy/daily`, `academy/cycle`, `academy/<theme key>`,
@@ -67,6 +67,7 @@ object LaunchTarget {
                 else -> null
             }
             "academy" -> academy(parts.drop(1))
+            "help" -> BackStack().push(Destination.Help).takeIf { parts.size == 1 }
             else -> null
         }
     }

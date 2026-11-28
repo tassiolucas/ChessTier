@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AC-LAY-15 (#695): "Ajuda e documentação". Texto nosso, em linguagem de jogador, a partir de docs/conteudo/FONTES.md, PEDAGOGIA.md e CREDITS.md. -->
+<resources>
+    <string name="help_menu_row">Ajuda e documentação</string>
+    <string name="help_title">Ajuda e documentação</string>
+    <string name="help_intro">Aqui você descobre de onde vem o que o ChessTier ensina, quem merece crédito e como os tutores pensam.</string>
+
+    <string name="help_sources_title">De onde vêm as aberturas e os quebra-cabeças</string>
+    <string name="help_sources_p1">As aberturas vêm do catálogo aberto do Lichess: o código ECO, o nome e os lances de cada linha. Esse catálogo é de domínio público (licença CC0), então qualquer pessoa pode usá-lo.</string>
+    <string name="help_sources_p2">Os quebra-cabeças vêm do banco do Lichess, com mais de 6 milhões de posições, também em domínio público (CC0). Guardamos só a posição, a solução e o tema de cada um, e eles funcionam sem internet.</string>
+    <string name="help_sources_p3">Lances, posições e partidas são fatos, e fatos podem ser usados. Texto e diagramas de livro são obra de alguém, então não copiamos nem traduzimos. Tudo o que você lê no app foi escrito por nós, em português.</string>
+    <string name="help_sources_p4">Para os conceitos de finais e de meio-jogo, consultamos clássicos de domínio público, como Capablanca, Lasker e Nimzowitsch. Dos livros modernos aproveitamos só a ideia de como ensinar, nunca o texto.</string>
+
+    <string name="help_credits_title">Créditos</string>
+    <string name="help_credits_p1">Obrigado ao Lichess e à comunidade que cria, classifica e compartilha aberturas e quebra-cabeças de graça.</string>
+    <string name="help_credits_p2">As peças do tabuleiro Clássico, a coach Caíssa e o visual de papel e nanquim são originais do ChessTier. As fichas da Academia são texto nosso.</string>
+    <string name="help_credits_p3">Os textos usam as fontes Newsreader (Production Type) e Archivo (Omnibus-Type), ambas sob a licença livre SIL Open Font License 1.1.</string>
+    <string name="help_credits_p4">Os conjuntos extras de peças usam arte livre da coleção do Lichess, de autores como Maurizio Monge, Nikolay Anzarov e Colin M.L. Burnett. A lista completa de autores e licenças está no arquivo CREDITS do projeto.</string>
+
+    <string name="help_teach_title">Como os tutores ensinam</string>
+    <string name="help_teach_intro">Os tutores seguem seis princípios de ensino conhecidos na prática de quem dá aula de xadrez.</string>
+    <string name="help_principle_1_title">1. Perguntar antes de dizer</string>
+    <string name="help_principle_1_body">Antes de mostrar o melhor lance, o tutor pergunta: o que você faria aqui? Quem tenta e erra aprende mais do que quem só lê a resposta.</string>
+    <string name="help_principle_2_title">2. Dicas graduais</string>
+    <string name="help_principle_2_body">A ajuda sobe em degraus: primeiro a área ou o tema, depois a peça envolvida, por último o lance. Você escolhe quando pedir o próximo degrau.</string>
+    <string name="help_principle_3_title">3. Padrão antes de cálculo</string>
+    <string name="help_principle_3_body">Primeiro você aprende a reconhecer o tema (garfo, cravada, peça pendurada, mate em 2), depois a calcular linhas longas. Os temas dos quebra-cabeças organizam o treino.</string>
+    <string name="help_principle_4_title">4. Prática espaçada</string>
+    <string name="help_principle_4_body">O que você errou volta depois de 1 dia, 3 dias, 1 semana. Acertou, o intervalo cresce. Errou de novo, volta ao começo.</string>
+    <string name="help_principle_5_title">5. Refazer o momento crítico</string>
+    <string name="help_principle_5_body">No fim da partida, o tutor leva você ao lance em que a avaliação virou e pede para jogar de novo daquela posição.</string>
+    <string name="help_principle_6_title">6. Rotina de pensamento</string>
+    <string name="help_principle_6_body">Antes de cada lance: xeques, capturas, ameaças, e o que o adversário quer? O tutor lembra a rotina, sem impor.</string>
+    <string name="help_teach_tone">O tom é sempre curto, encorajador e sem julgar o erro.</string>
+</resources>

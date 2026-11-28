@@ -43,6 +43,7 @@ Essa partida semeada não conta para o Elo nem para `games`.
 | `review/last` | **revisão da última partida** salva (use `lastGame=1` para ter uma) |
 | `academy`, `academy/tactics`, `academy/openings`, `academy/area/<middlegame\|endgames>`, `academy/daily`, `academy/cycle`, `academy/<tema>` | academia e áreas |
 | `collectibles`, `collectibles/boards` | colecionáveis e tabuleiros dos tutores |
+| `help` | Ajuda e documentação (fontes, créditos, como os tutores ensinam), sobre o Início (#695) |
 
 **Quem está em cena na partida livre.** O cabeçalho da partida é `ANDAR <n> · <TUTOR>` (ex.: `ANDAR 1 · SARAH`) e o tutor é o do **andar** da semente, não o `coach` (que só troca a voz/escolha em Opções). Sem `floor`, o andar sai do `elo` da semente: `elo=800` abria a Carol. Para a Sarah em cena contra um oponente de Elo 800: `free-match?coach=sarah&floor=1&oelo=800`. `floor=1&elo=800` é recusado (Elo fora da faixa 0–400 do andar). Coberto por `DebugSeedTest` (`free match opponent elo has its own key…`) e, nos roteiros, por `MaestroScriptsTest`.
 
@@ -59,6 +60,7 @@ Alvo com parâmetros inválidos (`free-match` com `fen` ruim, `puzzle/9`, `lesso
 | revisão da última partida | `review/last?lastGame=1` |
 | `academy`, `openings-list`, `tactics-*`, `area-*` | `academy`, `academy/openings`, `academy/tactics`, `academy/daily`, `academy/cycle`, `academy/area/<área>` |
 | `collectibles`, `tutor-boards` | `collectibles`, `collectibles/boards` |
+| `help` | `help` |
 
 (`welcome`, `board-picker` e as telas de fim de lição continuam manuais, como no mapa.)
 

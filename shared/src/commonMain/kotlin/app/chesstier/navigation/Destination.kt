@@ -91,6 +91,9 @@ sealed interface Destination {
     /** Board picker (design 2k), reached from the match options. */
     data object BoardPicker : FullScreen { override val key = "board-picker" }
 
+    /** Ajustes > "Ajuda e documentação" (#695, AC-LAY-15): sources, credits and how the tutors teach. */
+    data object Help : FullScreen { override val key = "help" }
+
     /** Colecionáveis > Tabuleiros dos tutores (#495): a real screen, so the system back returns to the grid. */
     data object TutorBoards : FullScreen { override val key = "tutor-boards" }
 
@@ -203,6 +206,7 @@ sealed interface Destination {
             key == "first-steps" -> FirstSteps
             key == "board-picker" -> BoardPicker
             key == "tutor-boards" -> TutorBoards
+            key == "help" -> Help
             key == "welcome" -> Welcome
             key == "free-setup" -> FreeSetup
             key.startsWith("academy-area:") -> parseAcademyArea(key)
