@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -144,7 +145,7 @@ private fun MoveList(moves: List<String>, currentPly: Int, onNavigate: (Int) -> 
             val current = index == currentPly - 1
             Box(
                 Modifier.onGloballyPositioned { offsets[index] = it.positionInParent().x.toInt() }
-                    .height(MIN_TOUCH_TARGET)
+                    .defaultMinSize(minWidth = MIN_TOUCH_TARGET, minHeight = MIN_TOUCH_TARGET) // AC-LAY-01: short moves ("e4") were 31dp wide
                     .clickable(role = Role.Button) { onNavigate(index + 1) }
                     .background(if (current) colors.ink else Color.Transparent)
                     .padding(horizontal = 6.dp),
