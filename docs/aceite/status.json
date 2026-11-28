@@ -758,8 +758,8 @@
   "AC-TRE-16": {
     "issue": "#694",
     "roteiro": "unit e desktop-print",
-    "status": "vermelho",
-    "ultima_evidencia": "em implementação (PR da #694)."
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR da #694); prints mistake-review/por-tema no gate."
   },
   "AC-TUT-01": {
     "issue": "#561 (épico, aberto): PR #567, #587, #591, #595, #600, #606, #615, #636, #660. Abertas: #573, #576, #581, #583, #585, #631.",

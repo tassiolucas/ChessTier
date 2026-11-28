@@ -872,11 +872,11 @@ class TrainingFacade(
     /**
      * Free training (#569): opens the first mistake of today's spaced-repetition queue, skipping [skip] (the one just seen).
      * Answers change only the mistake log: no rating, no lesson progress, no puzzle queue.
-     * false = a game is on or nothing is due.
+     * [theme] limits it to one theme of the list (#694); null = all. false = a game is on or nothing is due.
      */
-    suspend fun startMistakeReview(skip: String? = null): Boolean {
+    suspend fun startMistakeReview(skip: String? = null, theme: String? = null): Boolean {
         if (_gameActive.value) return false
-        val due = _mistakes.value.due(today())
+        val due = app.chesstier.mistakes.MistakeThemes.dueOf(_mistakes.value, theme, today())
         val entry = due.firstOrNull { it.id != skip } ?: due.firstOrNull() ?: return false
         val puzzle = app.chesstier.puzzle.Puzzle("mistake:${entry.id}", entry.fen, listOf(entry.bestUci), rating = 0, concepts = emptySet())
         val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
@@ -889,6 +889,9 @@ class TrainingFacade(
         reviewMissed = false
         return true
     }
+
+    /** The theme rows of the Treino livre list (#694). */
+    fun mistakeThemes(): List<app.chesstier.mistakes.ThemeGroup> = app.chesstier.mistakes.MistakeThemes.of(_mistakes.value, today())
 
     /** The mistake of the open Treino livre position, for the screen's origin and theme line; null outside the review. */
     fun reviewedMistake(): app.chesstier.mistakes.MistakeEntry? = reviewEntryId?.let { _mistakes.value.find(it) }

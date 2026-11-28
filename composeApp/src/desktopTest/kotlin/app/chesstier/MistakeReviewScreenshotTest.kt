@@ -14,6 +14,16 @@ import app.chesstier.ui.PaperBackground
 import app.chesstier.ui.lessons.MistakeOriginCard
 import app.chesstier.ui.lessons.MistakeReviewEmpty
 import app.chesstier.ui.lessons.MistakeReviewScreen
+import app.chesstier.ui.lessons.MistakeThemeList
+import app.chesstier.ui.lessons.REVIEW_ALL_TAG
+import app.chesstier.ui.lessons.themeRowTag
+import app.chesstier.mistakes.ThemeGroup
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.runComposeUiTest
+import kotlin.test.assertEquals
 import java.io.File
 import kotlin.random.Random
 import kotlin.test.Test
@@ -22,6 +32,7 @@ import kotlinx.coroutines.runBlocking
 import org.jetbrains.skia.EncodedImageFormat
 
 /** #569: Treino livre screens (empty, done for today, and a position with its origin and theme), day and night, 360x640 at 1x and 1.3x font. */
+@OptIn(ExperimentalTestApi::class)
 class MistakeReviewScreenshotTest {
     private val out = File("build/screenshots/treino-livre").apply { mkdirs() }
     private val scholar = "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4"
@@ -63,6 +74,26 @@ class MistakeReviewScreenshotTest {
         val facade = TrainingFacade(board = MockChessnutBoard(), random = Random(1)).also { it.initialize() }
         facade.reportMistake(MistakeOrigin.GAME, scholar, "h5f7", "Sarah", "Erro grave na partida")
         check(facade.startMistakeReview())
-        everyShape("posicao") { MistakeReviewScreen(facade, onBack = {}, onPlay = {}) }
+        everyShape("posicao") { MistakeReviewScreen(facade, onBack = {}, onPlay = {}, startReviewing = true) }
+    }
+
+    private val groups = listOf(
+        ThemeGroup("Garfo", pending = 3, due = 2), ThemeGroup("Mate em 1", pending = 1, due = 1), ThemeGroup("Peça solta", pending = 4, due = 0),
+    )
+
+    /** AC-TRE-16 (#694): the theme list, day and night, 1x and 1.3x font. */
+    @Test fun themeListShowsDueAndUpToDate() =
+        everyShape("por-tema") { Column(Modifier.padding(16.dp)) { MistakeThemeList(groups, onPick = {}) } }
+
+    /** AC-TRE-16: a theme with something due is tappable and picks that theme; "Revisar tudo" picks none; an up-to-date theme does nothing. */
+    @Test fun tappingRowsPicksTheTheme() = runComposeUiTest {
+        val picked = mutableListOf<String?>()
+        setContent { ChessTierTheme(night = false) { PaperBackground { MistakeThemeList(groups, onPick = { picked += it }) } } }
+        onNodeWithTag(themeRowTag("Garfo")).performClick()
+        onNodeWithTag(themeRowTag("Peça solta")).performClick()
+        onNodeWithTag(REVIEW_ALL_TAG).performClick()
+        assertEquals(listOf<String?>("Garfo", null), picked)
+        onNodeWithText("Revisar tudo (3)").assertExists()
+        onNodeWithText("Em dia ✓").assertExists()
     }
 }

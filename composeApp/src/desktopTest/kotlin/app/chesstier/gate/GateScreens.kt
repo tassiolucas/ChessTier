@@ -67,6 +67,15 @@ private fun LongBubbleMatch() {
     ) { app.chesstier.ui.ChessBoardView(app.chesstier.chess.ChessGame.STARTING_PLACEMENT, PlayerColor.WHITE, null, null, Modifier.board()) }
 }
 
+private const val START_PLACEMENT_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+
+/** Three mistakes in two themes, for the Treino livre theme list (AC-TRE-16). */
+private fun TrainingFacade.seedThemedMistakes() {
+    reportMistake(MistakeOrigin.PUZZLE, SCHOLAR_MATE_IN_ONE, "h5f7", "", "Mate em 1")
+    reportMistake(MistakeOrigin.PUZZLE, START_PLACEMENT_FEN, "e2e4", "", "Garfo")
+    reportMistake(MistakeOrigin.PUZZLE, START_PLACEMENT_FEN, "d2d4", "", "Garfo")
+}
+
 /** The screens of `docs/qa/mapa-de-telas.json` and their relevant states. Every id of the map must be here (see [PrintGateMapTest]). */
 internal object GateScreens {
     private fun link(target: String) = checkNotNull(LaunchTarget.resolve(target)) { "deeplink $target não resolve" }
@@ -99,7 +108,9 @@ internal object GateScreens {
         )
         add(
             GateScreen("mistake-review", "vazio", link("free-play/review")),
-            GateScreen("mistake-review", "com-posicao", link("free-play/review"), board = true) { it.reportMistake(MistakeOrigin.GAME, SCHOLAR_MATE_IN_ONE, "h5f7", "Sarah", "Erro grave na partida") },
+            // AC-TRE-16 (#694): the list of themes comes first; "Revisar tudo" opens the position.
+            GateScreen("mistake-review", "por-tema", link("free-play/review")) { it.seedThemedMistakes() },
+            GateScreen("mistake-review", "com-posicao", link("free-play/review"), board = true, taps = listOf("Revisar tudo (3)")) { it.seedThemedMistakes() },
         )
 
         add(

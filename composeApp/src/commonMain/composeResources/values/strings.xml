@@ -614,6 +614,12 @@
     <string name="mistake_empty_done_title">Revisão de hoje concluída</string>
     <string name="mistake_empty_done_body">Os erros que sobraram voltam em outros dias, no tempo certo para fixar. Que tal jogar uma partida agora?</string>
     <string name="mistake_empty_play">Jogar uma partida</string>
+    <string name="mistake_themes_title">Seus erros por tema</string>
+    <string name="mistake_themes_bubble">Vamos treinar! Errar também ensina.</string>
+    <string name="mistake_theme_due">%1$d para revisar</string>
+    <string name="mistake_theme_up_to_date">Em dia ✓</string>
+    <string name="mistake_theme_row_total">%1$d no total</string>
+    <string name="mistake_review_all">Revisar tudo (%1$d)</string>
     <string name="lesson_puzzle_table_setup">Arrume as peças na posição do quebra-cabeça: siga as casas acesas.</string>
     <string name="lesson_puzzle_table_undo">Esse não. Desfaça o lance na mesa: volte a peça para a casa acesa.</string>
     <string name="lesson_puzzle_table_reply">Isso! Agora jogue a resposta do adversário nas casas acesas.</string>
