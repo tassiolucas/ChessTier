@@ -106,6 +106,8 @@ fun ChessTierApp(
         if (badgeEarned != null && stack.current != Destination.BadgeEarned) stack = stack.push(Destination.BadgeEarned)
     }
     val connect: () -> Unit = onConnectBoard ?: { }
+    // Free play tab (#494): holds whether the match is on display.
+    var freeTab by rememberSaveable(stateSaver = FreePlayTabSaver) { mutableStateOf(FreePlayTab()) }
     var launchActionDone by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(launchAction) {
         if (launchAction == null || launchActionDone) return@LaunchedEffect
@@ -113,7 +115,8 @@ fun ChessTierApp(
         when (launchAction) {
             is app.chesstier.navigation.LaunchAction.StartFreeMatch -> {
                 facade.beginFreeMatch(launchAction.setup)
-                stack = stack.push(Destination.Match())
+                freeTab = freeTab.start()
+                stack = stack.showFreeMatchOnTab() // AC-JOG-07: on the tab, with the bar; Voltar pauses
             }
             is app.chesstier.navigation.LaunchAction.StartTrailMatch -> TutorLessons.SARAH.lessons.getOrNull(launchAction.number - 1)?.let {
                 facade.beginTrailMatch(it, TutorLessons.SARAH)
@@ -130,7 +133,6 @@ fun ChessTierApp(
     val stateHolder = rememberSaveableStateHolder()
     val openingsResume = androidx.compose.runtime.remember(facade) { app.chesstier.ui.academy.ResumeTarget(facade.openingsArea, facade.academyStore) }
     // Free play tab (#494): the tab is the match itself; this holds whether it is on display.
-    var freeTab by rememberSaveable(stateSaver = FreePlayTabSaver) { mutableStateOf(FreePlayTab()) }
     val freeGameActive by facade.gameActive.collectAsState()
     val freeMatchShown = stack.current == Destination.FreePlay && FreePlayEntry.of(freeGameActive, freeTab.matchOpen) == FreePlayEntry.Match
     // The Elo celebration (#560) is a modal dialog: Back is "Continuar", and what is behind it is hidden from the screen reader.
@@ -382,7 +384,8 @@ fun ChessTierApp(
                                                 ?.let { app.chesstier.openings.book.BookPlan(it.tree, id) }
                                         }
                                         facade.beginFreeMatch(setup.copy(book = book))
-                                        stack = stack.replaceTop(Destination.Match())
+                                        freeTab = freeTab.start()
+                                        stack = stack.showFreeMatchOnTab() // AC-JOG-07
                                     }
                                 },
                             )
