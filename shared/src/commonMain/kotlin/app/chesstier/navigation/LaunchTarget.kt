@@ -36,11 +36,14 @@ sealed interface LaunchAction {
  * `academy`, `academy/tactics`, `academy/openings`, `academy/area/<middlegame|endgames>`,
  * `academy/daily`, `academy/cycle`, `academy/<theme key>`, `progress` (Meu progresso, #60),
  * `review` (free training, #568), `lesson/<N>` and `puzzle/<N>` (puzzle stop N of Sarah's trail, straight in; `solve=1` also plays the right moves of its first position),
- * `lesson-match/<N>` (game stop N; `fen=` starts it from that position, debug), `free-match` (free match, set up by the caller), `review/last` (last saved game).
+ * `lesson-match/<N>` (game stop N; `fen=` starts it from that position, `fen=startpos` from the initial one, debug), `free-match` (free match, set up by the caller), `review/last` (last saved game).
  * The last three also need a [LaunchAction], see [action].
  */
 object LaunchTarget {
     private val themeKey = Regex("[A-Za-z0-9]+")
+
+    /** Debug `fen=` value standing for the initial position. */
+    private const val START_POSITION = "startpos"
 
     fun resolve(target: String?): BackStack? {
         val parts = target?.split('/') ?: return null
@@ -80,9 +83,11 @@ object LaunchTarget {
             parts == listOf("review", "last") -> LaunchAction.OpenLastReview
             parts == listOf("free-match") -> freeMatch?.let(LaunchAction::StartFreeMatch)
             parts.first() == "lesson-match" -> {
+                // `fen=startpos` (UCI's word for the initial position) is a normal game from move 1, even on the short-game stops.
+                val start = fen?.let { if (it == START_POSITION) app.chesstier.chess.ChessGame.STARTING_FEN else it }
                 // A `fen` that does not parse is no launch at all, like a bad free-match setup.
-                if (fen != null && runCatching { app.chesstier.chess.ChessGame.fromFen(fen) }.isFailure) null
-                else stop(parts, puzzle = false)?.let { LaunchAction.StartTrailMatch(it.number, fen) }
+                if (start != null && runCatching { app.chesstier.chess.ChessGame.fromFen(start) }.isFailure) null
+                else stop(parts, puzzle = false)?.let { LaunchAction.StartTrailMatch(it.number, start) }
             }
             else -> null
         }

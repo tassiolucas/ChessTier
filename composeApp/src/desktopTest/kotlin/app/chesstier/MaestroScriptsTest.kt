@@ -183,6 +183,10 @@ class MaestroScriptsTest {
         assertTrue("- assertVisible: \"JOGO LIVRE\"" in lines)
         val back = lines.indexOf("- tapOn: \"Voltar\"")
         val after = lines.drop(back + 1)
+        // Voltar deixa o Início por cima: o roteiro volta à aba Jogo livre (onde o relógio está na tela) antes de ler o relógio.
+        val tab = after.indexOf("- tapOn: \"Jogo livre\"")
+        assertTrue(tab >= 0, "depois de Voltar o roteiro abre a aba Jogo livre")
+        assertTrue(after.indexOfFirst { it.startsWith("- copyTextFrom") } > tab, "o relógio só é lido depois de voltar à aba Jogo livre")
         assertEquals(2, after.count { it.startsWith("- copyTextFrom") }, "duas leituras do relógio depois de Voltar")
         assertTrue(after.any { it.startsWith("- assertTrue:") && "relogio1" in it })
     }
