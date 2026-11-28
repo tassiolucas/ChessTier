@@ -19,3 +19,4 @@ val LocalMiddlegameResume = staticCompositionLocalOf<ResumeTarget?> { null }
 fun RecordResume(target: ResumeTarget?, itemId: String?, title: String, detail: String) {
     LaunchedEffect(target, itemId, title, detail) { if (itemId != null) target?.record(itemId, title, detail) }
 }
+// prova do gate de prints (sem efeito)
