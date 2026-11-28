@@ -34,6 +34,26 @@ runs:
       with:
         packages: platform-tools platforms;android-36 build-tools;36.0.0
 
+    # Stockfish enxuto (-PengineNetsOnDemand=true) compila com o NDK e o make. Versão fixa, igual à do Dockerfile do runner.
+    # Self-hosted: já vêm na imagem (sem root aqui, então só confere); se faltar, o erro diz como corrigir.
+    - name: NDK e make (Stockfish enxuto)
+      shell: bash
+      env:
+        NDK_VERSION: 27.2.12479018
+      run: |
+        sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+        ndk="$sdk/ndk/$NDK_VERSION"
+        if [ ! -d "$ndk" ]; then
+          if [ "$RUNNER_ENVIRONMENT" != "github-hosted" ]; then
+            echo "::error::NDK $NDK_VERSION ausente na imagem do runner; reconstrua infra/spacecloud/runner (Dockerfile)"
+            exit 1
+          fi
+          sdkmanager "ndk;$NDK_VERSION" >/dev/null
+        fi
+        echo "ANDROID_NDK_HOME=$ndk" >> "$GITHUB_ENV"
+        command -v make >/dev/null || { echo "::error::make ausente no runner (apt install make / Dockerfile)"; exit 1; }
+        make --version | head -1
+
     - name: Firebase (opcional)
       shell: bash
       env:
