@@ -48,6 +48,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import app.chesstier.ui.kit.MIN_TOUCH_TARGET
 import app.chesstier.ui.kit.NotationText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -112,7 +113,7 @@ private fun Chip(label: String, selected: Boolean, modifier: Modifier = Modifier
 private fun ChipBox(selected: Boolean, modifier: Modifier, onClick: () -> Unit, content: @Composable ColumnScope.(Color) -> Unit) {
     val c = ChessTier.colors
     Column(
-        modifier.defaultMinSize(minHeight = 44.dp)
+        modifier.defaultMinSize(minHeight = MIN_TOUCH_TARGET)
             .background(if (selected) c.ink else c.bubble)
             .border(BorderStroke(1.5.dp, c.ink))
             .clickable(role = Role.Tab, onClick = onClick)

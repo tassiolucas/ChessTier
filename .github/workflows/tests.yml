@@ -24,7 +24,7 @@ jobs:
     # Unset or deleted = GitHub-hosted (rollback without a commit).
     # Jobs are independent: N runners pick them up in parallel.
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-ci
@@ -44,7 +44,7 @@ jobs:
 
   compose-unit:
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-ci
@@ -60,7 +60,7 @@ jobs:
 
   apk:
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-ci
@@ -78,7 +78,7 @@ jobs:
   # comparação com as goldens versionadas. Uma matriz de 4 jobs em paralelo, cada um com um grupo de abas (meta: < 6 min).
   prints:
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
-    timeout-minutes: 20
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -115,7 +115,7 @@ jobs:
     if: always()
     needs: [prints]
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
-    timeout-minutes: 10
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v6

@@ -319,9 +319,10 @@ class VoicePackBalloonTest {
 
     @Test
     fun balloonTextIsTheTextWhoseAudioKeyIsLookedUp() = runTest {
-        val (feed, player) = play("phael", muted = false, withPack = true)
+        // AC-VOZ-07 / #690: a voz é do personagem em cena (andar 1 = Sarah), não do coach antigo do perfil.
+        val (feed, player) = play("sarah", muted = false, withPack = true)
         assertTrue(spoken in feed, "o balão não leva o nome: $feed")
-        assertEquals(1, player.played.count { it.path.endsWith(voiceLineHash("phael", 1, spoken) + ".mp3") })
+        assertEquals(1, player.played.count { it.path.endsWith(voiceLineHash("sarah", 1, spoken) + ".mp3") })
     }
 
     @Test

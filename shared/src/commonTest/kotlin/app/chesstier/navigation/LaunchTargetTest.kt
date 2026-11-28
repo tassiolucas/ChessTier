@@ -171,4 +171,16 @@ class LaunchTargetTest {
         assertNull(LaunchTarget.action("lesson-match/3", fen = fen)) // lição de quebra-cabeça continua recusada
         assertNull(LaunchTarget.action("free-match", fen = fen)) // free-match tem o fen dentro do setup
     }
+
+    /** AC-DEV-03: `fen=startpos` abre a partida da lição desde a posição inicial (QA prova "Desenvolver as peças" numa partida normal, #706). */
+    @Test
+    fun `lesson match accepts startpos as the initial position`() {
+        val start = app.chesstier.chess.ChessGame.STARTING_FEN
+        listOf(9, 11, 13, 15).forEach {
+            assertEquals(LaunchAction.StartTrailMatch(it, start), LaunchTarget.action("lesson-match/$it", fen = "startpos"), "lesson-match/$it")
+        }
+        assertEquals(LaunchAction.StartTrailMatch(11, start), LaunchTarget.action("lesson-match/11", fen = start)) // o FEN inicial por extenso é o mesmo
+        assertNull(LaunchTarget.action("lesson-match/3", fen = "startpos")) // quebra-cabeça continua recusado
+        assertNull(LaunchTarget.action("lesson-match/11", fen = "startpos2"))
+    }
 }
