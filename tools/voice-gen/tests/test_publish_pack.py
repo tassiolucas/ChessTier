@@ -31,7 +31,7 @@ class FakeStore:
         self.objects[key] = data
 
 
-def make_pack(root: Path, hashes, coach="phael", version=1):
+def make_pack(root: Path, hashes, coach="phael", version=1, aligned=()):
     folder = root / coach / str(version)
     folder.mkdir(parents=True)
     lines = {}
@@ -39,6 +39,9 @@ def make_pack(root: Path, hashes, coach="phael", version=1):
         data = bytes([i]) * (10 + i)
         (folder / f"{h}.mp3").write_bytes(data)
         lines[h] = {"text": f"t{i}", "bytes": len(data)}
+        if h in aligned:
+            (folder / f"{h}.json").write_text(json.dumps({"words": [i]}), encoding="utf-8")
+            lines[h]["alignment"] = f"{h}.json"
     doc = {"schema": 1, "coachId": coach, "voiceVersion": version, "generatedAt": "x", "lines": lines}
     (folder / "manifest.json").write_text(json.dumps(doc), encoding="utf-8")
     return folder
@@ -154,6 +157,82 @@ class PublishTest(unittest.TestCase):
         pack = pp.load_pack(self.root, "phael", 1)
         self.assertEqual(pp.diff_pack(pack, None), pp.Diff(sorted(H), True))
         self.assertEqual(pp.diff_pack(pack, dict(pack.lines)), pp.Diff([], False))
+
+
+class AlignmentPublishTest(PublishTest):
+    """Reuses the PublishTest fixture; the inherited tests are dropped right after the class body."""
+
+    def test_json_goes_after_mp3s_and_before_manifest_with_json_type(self):
+        make_pack(self.root, H, aligned=H[:2])
+        code, _, _ = self.run_main("--yes")
+        self.assertEqual(code, 0)
+        keys = [k for k, _ in self.store.puts]
+        self.assertEqual(len(keys), 6)
+        self.assertEqual({k for k in keys[:3]}, {f"phael/1/{h}.mp3" for h in H})
+        self.assertEqual(keys[3:5], [f"phael/1/{h}.json" for h in sorted(H[:2])])
+        self.assertEqual(keys[5], "phael/1/manifest.json")
+        types = dict(self.store.puts)
+        self.assertEqual(types[f"phael/1/{H[0]}.json"], "application/json")
+        self.assertEqual(types[f"phael/1/{H[0]}.mp3"], "audio/mpeg")
+        self.assertNotIn(f"phael/1/{H[2]}.json", types)
+
+    def test_only_missing_json_is_sent_and_republish_is_noop(self):
+        make_pack(self.root, H, aligned=H)
+        self.run_main("--yes")
+        self.store.puts.clear()
+        self.assertIn("Nada a enviar", self.run_main("--yes")[1])
+        self.assertEqual(self.store.puts, [])
+
+    def test_remote_published_before_json_existed_gets_only_the_json(self):
+        folder = make_pack(self.root, H, aligned=H)
+        old = {"schema": 1, "coachId": "phael", "voiceVersion": 1, "lines":
+               {h: {k: v for k, v in e.items() if k != "alignment"} for h, e in json.loads((folder / "manifest.json").read_text())["lines"].items()}}
+        store = FakeStore({"phael/1/manifest.json": json.dumps(old).encode()})
+        code, _, _ = self.run_main("--yes", store=store)
+        self.assertEqual(code, 0)
+        keys = [k for k, _ in store.puts]
+        self.assertEqual(keys, [f"phael/1/{h}.json" for h in sorted(H)] + ["phael/1/manifest.json"])
+
+    def test_json_failure_keeps_manifest_unpublished(self):
+        make_pack(self.root, H, aligned=H)
+        failing = FakeStore(fail_on=".json")
+        code, _, err = self.run_main("--yes", store=failing)
+        self.assertEqual(code, 1)
+        self.assertNotIn("phael/1/manifest.json", failing.objects)
+        self.assertIn("falha simulada", err)
+
+    def test_missing_local_json_aborts_before_any_upload(self):
+        folder = make_pack(self.root, H, aligned=H)
+        (folder / f"{H[1]}.json").unlink()
+        code, _, err = self.run_main("--yes")
+        self.assertEqual(code, 1)
+        self.assertEqual(self.store.puts, [])
+        self.assertIn("alinhamento", err)
+
+    def test_alignment_pointing_elsewhere_is_refused(self):
+        folder = make_pack(self.root, H, aligned=H)
+        doc = json.loads((folder / "manifest.json").read_text())
+        doc["lines"][H[0]]["alignment"] = "outro.json"
+        (folder / "manifest.json").write_text(json.dumps(doc))
+        self.assertEqual(self.run_main("--yes")[0], 1)
+
+    def test_dry_run_lists_json_and_never_touches_network(self):
+        make_pack(self.root, H, aligned=H[:2])
+        def boom(_):
+            raise AssertionError("network layer touched")
+        out = io.StringIO()
+        code = pp.main(["phael", "--out", str(self.root), "--dry-run"], env={}, store_factory=boom, out=out, err=io.StringIO())
+        self.assertEqual(code, 0)
+        text = out.getvalue()
+        self.assertIn("2 JSON de alinhamento", text)
+        for h in H[:2]:
+            self.assertIn(f"phael/1/{h}.json", text)
+        self.assertNotIn(f"phael/1/{H[2]}.json", text)
+        self.assertIn(f"phael/1/{H[2]}.mp3", text)
+
+
+for _name in [n for n in dir(PublishTest) if n.startswith("test_") and n not in AlignmentPublishTest.__dict__]:
+    setattr(AlignmentPublishTest, _name, None)
 
 
 class SigV4Test(unittest.TestCase):

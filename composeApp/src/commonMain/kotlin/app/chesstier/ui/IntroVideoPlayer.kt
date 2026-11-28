@@ -30,6 +30,9 @@ import androidx.compose.foundation.shape.CircleShape
 import kotlinx.coroutines.delay
 import app.chesstier.lessons.SeekRequest
 import app.chesstier.resources.intro_video_skip
+import app.chesstier.resources.intro_video_error
+import app.chesstier.resources.intro_video_loading
+import androidx.compose.material3.CircularProgressIndicator
 import app.chesstier.resources.intro_video_seek
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -67,8 +70,13 @@ fun IntroVideoPlayer(
     onFinished: () -> Unit,
     onUnavailable: () -> Unit,
     modifier: Modifier = Modifier,
+    downloadProgress: Float = 0f,
+    downloadFailed: Boolean = false,
 ) {
     var playback by remember { mutableStateOf(IntroVideoPlayback()) }
+    LaunchedEffect(downloadProgress) { playback = playback.downloading(downloadProgress) }
+    // No file and the download gave up (offline, wrong checksum): the error state with "Pular".
+    LaunchedEffect(downloadFailed, source) { if (downloadFailed && source == IntroVideoSource.Pending) playback = playback.failed() }
     // Any touch on a control restarts the idle timer.
     var interactions by remember { mutableStateOf(0) }
     LaunchedEffect(playback.controlsVisible, playback.paused, interactions) {
@@ -83,17 +91,24 @@ fun IntroVideoPlayer(
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { playback = playback.tap() },
         contentAlignment = Alignment.Center,
     ) {
-        NativeIntroVideo(
+        // The film is only in the R2 pack: nothing plays until the verified file exists.
+        if (source is IntroVideoSource.LocalFile) NativeIntroVideo(
             source = source,
             volume = volume,
             paused = playback.paused,
             seek = playback.seek,
             onProgress = { position, duration -> playback = playback.progress(position, duration) },
+            onFirstFrame = { playback = playback.firstFrameShown() },
             onFinished = finish,
-            onUnavailable = onUnavailable,
+            onUnavailable = { playback = playback.failed() },
             modifier = Modifier.fillMaxSize(),
         )
-        if (playback.controlsVisible) {
+        // Until the first frame is on screen: a loading state (or the error) with "Pular", never a mute black screen (#476).
+        if (playback.showsLoading || playback.showsError) {
+            Status(playback)
+            SkipButton(onClick = if (playback.showsError) onUnavailable else finish)
+        }
+        if (playback.controlsVisible && !playback.showsLoading && !playback.showsError) {
             Controls(
                 playback = playback,
                 onSkip = finish,
@@ -106,16 +121,7 @@ fun IntroVideoPlayer(
 
 @Composable
 private fun BoxScope.Controls(playback: IntroVideoPlayback, onSkip: () -> Unit, onTogglePause: () -> Unit, onSeek: (Float) -> Unit) {
-    val skip = stringResource(Res.string.intro_video_skip)
-    Text(
-        skip,
-        color = Color.White,
-        modifier = Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp)
-            .clip(RoundedCornerShape(50)).background(SCRIM)
-            .border(1.dp, Color.White.copy(alpha = 0.6f), RoundedCornerShape(50))
-            .clickable(onClickLabel = skip, onClick = onSkip)
-            .padding(horizontal = 18.dp, vertical = 8.dp),
-    )
+    SkipButton(onSkip)
     Column(
         Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(SCRIM).windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(horizontal = 20.dp, vertical = 16.dp),
@@ -142,6 +148,34 @@ private fun BoxScope.Controls(playback: IntroVideoPlayback, onSkip: () -> Unit, 
                 drawRect(Color.White, Offset(size.width * 0.55f, size.height * 0.28f), bar)
             }
         }
+    }
+}
+
+@Composable
+private fun BoxScope.SkipButton(onClick: () -> Unit) {
+    val skip = stringResource(Res.string.intro_video_skip)
+    Text(
+        skip,
+        color = Color.White,
+        modifier = Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp)
+            .clip(RoundedCornerShape(50)).background(SCRIM)
+            .border(1.dp, Color.White.copy(alpha = 0.6f), RoundedCornerShape(50))
+            .clickable(onClickLabel = skip, onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 8.dp),
+    )
+}
+
+@Composable
+private fun BoxScope.Status(playback: IntroVideoPlayback) {
+    Column(Modifier.align(Alignment.Center).padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        if (playback.showsLoading) {
+            if (playback.downloadFraction > 0f) CircularProgressIndicator(progress = { playback.downloadFraction }, color = Color.White)
+            else CircularProgressIndicator(color = Color.White)
+        }
+        Text(
+            stringResource(if (playback.showsError) Res.string.intro_video_error else Res.string.intro_video_loading),
+            color = Color.White,
+        )
     }
 }
 
@@ -174,6 +208,7 @@ expect fun NativeIntroVideo(
     paused: Boolean,
     seek: SeekRequest?,
     onProgress: (positionMs: Long, durationMs: Long) -> Unit,
+    onFirstFrame: () -> Unit,
     onFinished: () -> Unit,
     onUnavailable: () -> Unit,
     modifier: Modifier,

@@ -1,5 +1,11 @@
 package app.chesstier.academy.training
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
+import app.chesstier.ui.LocalBoardPortal
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -20,12 +26,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.semantics.Role
@@ -34,44 +42,70 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.ceil
+import app.chesstier.MoveHighlight
 import app.chesstier.chess.BoardOrientation
 import app.chesstier.coach.director.ArrowStyle
 import app.chesstier.coach.director.BoardArrow
 import app.chesstier.game.PlayerColor
+import app.chesstier.training.session.PileLayers
 import app.chesstier.training.session.TrainingArrow
 import app.chesstier.training.session.TrainingArrowKind
+import androidx.compose.ui.platform.testTag
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessBoardView
+import app.chesstier.ui.DropMemo
 import app.chesstier.ui.ChessTier
+import app.chesstier.ui.reportBoardBounds
+import app.chesstier.ui.LocalReduceMotion
 import app.chesstier.ui.LineIcon
 import app.chesstier.ui.LineIconKind
 import app.chesstier.ui.bad
 import app.chesstier.ui.good
 
-private val BORDER = 2.dp
+internal val BORDER = 2.dp
 private val SHADOW = 5.dp
 
-/** Card of the design: square corners, 2 dp ink border and a hard shadow. [stack] draws that many cards peeking out behind it. */
+/**
+ * Card of the design: square corners, 2 dp ink border and a hard shadow. [stack] draws that many cards peeking out behind it;
+ * [layers] is the same as a fraction so a pile can grow and shrink with animation (#489).
+ */
 @Composable
-internal fun HardCard(modifier: Modifier = Modifier, shadow: Dp = SHADOW, stack: Int = 0, content: @Composable ColumnScope.() -> Unit) {
+internal fun HardCard(modifier: Modifier = Modifier, shadow: Dp = SHADOW, stack: Int = 0, layers: Float = stack.toFloat(), content: @Composable ColumnScope.() -> Unit) {
     val c = ChessTier.colors
-    val reach = if (stack > 0) STACK_STEP * stack else shadow
+    val reach = if (layers > 0f) STACK_STEP * layers else shadow
     Column(
         modifier.padding(end = reach, bottom = reach)
             .drawBehind {
-                val step = STACK_STEP.toPx()
-                if (stack == 0) drawRect(c.ink, Offset(shadow.toPx(), shadow.toPx()), size)
-                else for (i in stack downTo 1) {
-                    drawRect(c.bubble, Offset(step * i, step * i), size)
-                    drawRect(c.ink, Offset(step * i, step * i), size, style = Stroke(BORDER.toPx()))
-                }
+                if (layers <= 0f) drawRect(c.ink, Offset(shadow.toPx(), shadow.toPx()), size)
+                else drawStack(layers, c.bubble, c.ink)
             }
             .background(c.bubble).border(BORDER, c.ink).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) { content() }
 }
 
-private val STACK_STEP = 6.dp
+/** The cards behind a front card: [layers] sheets, each [STACK_STEP] further down-right; a new one grows in from the front card. */
+internal fun DrawScope.drawStack(layers: Float, fill: Color, line: Color) {
+    val step = STACK_STEP.toPx()
+    for (i in ceil(layers).toInt() downTo 1) {
+        val f = (layers - (i - 1)).coerceIn(0f, 1f)
+        drawRect(fill, Offset(step * i * f, step * i * f), size)
+        drawRect(line, Offset(step * i * f, step * i * f), size, style = Stroke(BORDER.toPx()))
+    }
+}
+
+/** [layers] cards drawn behind a front card, as an animated number (snaps when motion is reduced). */
+@Composable
+internal fun animatedLayers(layers: Int): Float {
+    val target = layers.toFloat()
+    val animated by animateFloatAsState(target, tween(PILE_MS), label = "pile")
+    return if (LocalReduceMotion.current) target else animated
+}
+
+internal const val PILE_MS = 350
+
+internal val STACK_STEP = 6.dp
 
 /** Button of the design: square, 46 dp, one line. [primary] fills with ink. */
 @Composable
@@ -115,12 +149,13 @@ internal fun Divider() = Box(Modifier.fillMaxWidth().height(BORDER).background(C
 /** Header of the design: back chevron, centered caps label, no bottom bar. */
 @Composable
 internal fun TrainingHeader(label: String, onBack: () -> Unit, backLabel: String) {
-    Box(Modifier.fillMaxWidth().height(48.dp)) {
+    Box(Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
         Box(
             Modifier.size(48.dp).clickable(role = Role.Button, onClickLabel = backLabel, onClick = onBack),
             contentAlignment = Alignment.CenterStart,
         ) { LineIcon(LineIconKind.Back, ChessTier.colors.ink, size = 22.dp, modifier = Modifier.padding(start = 12.dp)) }
-        Text(label.uppercase(), Modifier.align(Alignment.Center), style = ChessTier.type.plate.copy(color = ChessTier.colors.ink, fontSize = 12.sp))
+        // Clear of the back button (48 dp each side), so a narrow panel or a big font wraps the label instead of going under it (#570).
+        Text(label.uppercase(), Modifier.align(Alignment.Center).padding(horizontal = 48.dp, vertical = 8.dp), style = ChessTier.type.plate.copy(color = ChessTier.colors.ink, fontSize = 12.sp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
@@ -151,18 +186,46 @@ internal fun ProgressDots(done: Int, total: Int, modifier: Modifier = Modifier) 
 
 private const val FEW_DOTS = 4
 
+/** Test tag of the training board, so a test can drag a piece on it (#589). */
+internal const val TRAINING_BOARD_TAG = "training-board"
+
+/** Where the last drag landed, shared by the boards of one training screen so the next board does not slide it again (#589). */
+internal val LocalTrainingDrop = androidx.compose.runtime.compositionLocalOf<DropMemo?> { null }
+
 /** Board with the 2 dp ink frame of the design; arrows come from the training (green line move, red move played). */
 @Composable
 internal fun TrainingBoard(
     fen: String, white: Boolean, arrows: List<TrainingArrow>, interaction: BoardInteraction?, modifier: Modifier = Modifier,
+    lastMove: Pair<String, String>? = null, frame: Color = ChessTier.colors.ink,
+    /** Position before the student's move when this board replaces the one it was played on (#589). */
+    enterFrom: String? = null,
+    /** False for the small boards that are not the screen's board (intro, cards waiting behind): they stay in place (#570). */
+    portal: Boolean = true,
 ) {
-    Box(modifier.border(BORDER, ChessTier.colors.ink)) {
+    val landscape = LocalBoardPortal.current.takeIf { portal }
+    if (landscape != null) {
+        // Landscape: the board is drawn beside the controls by the BoardColumn; here it only registers and takes no room.
+        SideEffect { landscape.content = { m -> TrainingBoardBody(fen, white, arrows, interaction, m, lastMove, frame, enterFrom) } }
+        DisposableEffect(landscape) { onDispose { landscape.content = null } }
+        return
+    }
+    TrainingBoardBody(fen, white, arrows, interaction, modifier, lastMove, frame, enterFrom)
+}
+
+@Composable
+private fun TrainingBoardBody(
+    fen: String, white: Boolean, arrows: List<TrainingArrow>, interaction: BoardInteraction?, modifier: Modifier,
+    lastMove: Pair<String, String>?, frame: Color, enterFrom: String?,
+) {
+    val drop = LocalTrainingDrop.current
+    Box(modifier.border(BORDER, frame).reportBoardBounds().testTag(TRAINING_BOARD_TAG)) {
         ChessBoardView(
             placement = fen.substringBefore(' '),
             userColor = if (white) PlayerColor.WHITE else PlayerColor.BLACK,
-            orientation = BoardOrientation.Normal, highlight = null,
+            orientation = BoardOrientation.Normal, highlight = lastMove?.let { MoveHighlight(it.first, it.second, awaitingBoard = false) },
             arrows = arrows.map { BoardArrow(it.from, it.to, if (it.kind == TrainingArrowKind.RIGHT) ArrowStyle.LINE_RIGHT else ArrowStyle.LINE_WRONG) },
             modifier = Modifier.fillMaxWidth().aspectRatio(1f), interaction = interaction,
+            enterFrom = enterFrom, dropMemo = drop, // always: on a mistake the board loses its interaction, and a new memo would forget the drop (#589)
         )
     }
 }
@@ -179,35 +242,53 @@ internal fun InstructionStrip(text: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** One of the three small piles ("No monte" / "Voltam logo" / "Na cabeça"): stacked card with a coloured dot and the count. */
+/**
+ * One of the three small piles ("No monte" / "Voltam logo" / "Na cabeça"): one drawn card per counted card up to
+ * [PileLayers.MAX]; 0 draws no pile, only an empty slot. The layers grow and shrink as the count changes (#489).
+ */
 @Composable
 internal fun PileCounter(count: Int, label: String, dot: Color, modifier: Modifier = Modifier) {
+    val behind = animatedLayers((PileLayers.of(count) - 1).coerceAtLeast(0))
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        HardCard(Modifier.fillMaxWidth(), stack = 2) {
-            Box(Modifier.fillMaxWidth().defaultMinSize(minHeight = 28.dp), contentAlignment = Alignment.Center) {
-                Box(Modifier.align(Alignment.TopStart).size(8.dp).background(dot, CircleShape))
-                Text(count.toString(), style = ChessTier.type.characterName.copy(color = ChessTier.colors.ink, fontSize = 28.sp, lineHeight = 30.sp))
-            }
-        }
+        if (count == 0) EmptySlot(Modifier.fillMaxWidth()) { PileNumber(count, dot) }
+        else HardCard(Modifier.fillMaxWidth(), layers = behind) { PileNumber(count, dot) }
         Overline(label, color = ChessTier.colors.ink)
     }
 }
 
-/** Confetti of diamonds at the top of the end screen (fixed layout, no animation). */
 @Composable
-internal fun DiamondConfetti(modifier: Modifier = Modifier) {
+private fun PileNumber(count: Int, dot: Color) = Box(Modifier.fillMaxWidth().defaultMinSize(minHeight = 28.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.align(Alignment.TopStart).size(8.dp).background(dot, CircleShape))
+    Text(count.toString(), style = ChessTier.type.characterName.copy(color = ChessTier.colors.ink, fontSize = 28.sp, lineHeight = 30.sp))
+}
+
+/** An empty pile: only an outline, no cards. It keeps the height of a card with one layer so nothing jumps. */
+@Composable
+private fun EmptySlot(modifier: Modifier, content: @Composable () -> Unit) =
+    Box(modifier.padding(end = STACK_STEP, bottom = STACK_STEP).border(BORDER, ChessTier.colors.support).padding(16.dp)) { content() }
+
+/**
+ * Confetti of diamonds at the top of the end screen. [progress] 0..1 is the fall (1 = settled, also the "reduce motion" picture);
+ * [intensity] 2 doubles the pieces and the area (exam day, #487).
+ */
+@Composable
+internal fun DiamondConfetti(modifier: Modifier = Modifier, progress: Float = 1f, intensity: Int = 1) {
     val c = ChessTier.colors
     val gold = Color(0xFFE8A838)
     val colors = listOf(c.accent, c.good, c.ink, gold)
-    Canvas(modifier.fillMaxWidth().height(72.dp)) {
-        CONFETTI.forEachIndexed { i, (x, y, s) ->
-            val color = colors[i % colors.size]
-            val side = s.dp.toPx()
-            val center = Offset(size.width * x, size.height * y)
-            rotate(45f, center) {
-                val topLeft = Offset(center.x - side / 2, center.y - side / 2)
-                if (i % 3 == 0) drawRect(color, topLeft, Size(side, side), style = Stroke(1.5.dp.toPx()))
-                else drawRect(color, topLeft, Size(side, side))
+    Canvas(modifier.fillMaxWidth().height((72 * intensity).dp)) {
+        val fall = (1f - progress) * size.height * 0.8f
+        repeat(intensity) { layer ->
+            CONFETTI.forEachIndexed { i, (x, y, s) ->
+                val color = colors[(i + layer) % colors.size]
+                val side = s.dp.toPx()
+                val fx = if (layer == 0) x else (x + 0.5f / CONFETTI.size * (i + 1)).mod(1f)
+                val center = Offset(size.width * fx, (size.height / intensity) * (y + layer) - fall * (1f + i % 3 * 0.2f))
+                rotate(45f + (1f - progress) * 180f, center) {
+                    val topLeft = Offset(center.x - side / 2, center.y - side / 2)
+                    if (i % 3 == 0) drawRect(color, topLeft, Size(side, side), style = Stroke(1.5.dp.toPx()), alpha = progress.coerceAtLeast(0.2f))
+                    else drawRect(color, topLeft, Size(side, side), alpha = progress.coerceAtLeast(0.2f))
+                }
             }
         }
     }

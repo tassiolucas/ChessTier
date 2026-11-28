@@ -19,6 +19,9 @@ object SeenIntroVideos {
     fun encode(seen: Set<String>): String = Json.encodeToString(serializer, seen)
 }
 
+/** Where the film is: getting ready (file or first frame pending), on screen, or unplayable. */
+enum class VideoPhase { Preparing, Playing, Failed }
+
 /** A request to move the film to [positionMs]; [id] makes two seeks to the same spot distinct for the player. */
 data class SeekRequest(val id: Int, val positionMs: Long)
 
@@ -27,6 +30,8 @@ data class SeekRequest(val id: Int, val positionMs: Long)
  * them (Pular, the seek bar and pause). [finished] hands over to the next screen.
  */
 data class IntroVideoPlayback(
+    val phase: VideoPhase = VideoPhase.Preparing,
+    val downloadFraction: Float = 0f,
     val paused: Boolean = false,
     val finished: Boolean = false,
     val controlsVisible: Boolean = false,
@@ -36,6 +41,20 @@ data class IntroVideoPlayback(
 ) {
     /** Progress of the film from 0 to 1; 0 while the length is unknown. */
     val fraction: Float get() = if (durationMs <= 0) 0f else (positionMs.toFloat() / durationMs).coerceIn(0f, 1f)
+
+    /** Until the first frame is on screen the viewer sees a loading state, never a bare black screen (#476). */
+    val showsLoading: Boolean get() = !finished && phase == VideoPhase.Preparing
+
+    val showsError: Boolean get() = !finished && phase == VideoPhase.Failed
+
+    /** "Pular" is always there while the film is not playing, so a stuck or failed film never traps the viewer. */
+    val skipVisible: Boolean get() = showsLoading || showsError || controlsVisible
+
+    fun downloading(fraction: Float): IntroVideoPlayback = copy(downloadFraction = fraction.coerceIn(0f, 1f))
+
+    fun firstFrameShown(): IntroVideoPlayback = if (phase == VideoPhase.Preparing) copy(phase = VideoPhase.Playing) else this
+
+    fun failed(): IntroVideoPlayback = if (finished) this else copy(phase = VideoPhase.Failed)
 
     fun tap(): IntroVideoPlayback = if (finished) this else copy(controlsVisible = !controlsVisible)
 
@@ -58,14 +77,11 @@ data class IntroVideoPlayback(
 /** The video follows the voice setting: muted voice means a silent film. */
 fun introVideoVolume(voiceMuted: Boolean): Float = if (voiceMuted) 0f else 1f
 
-/** Where the film comes from: the app bundle today, a file of the tutor pack (AssetStore, #311) once it exists. */
+/** Where the film comes from: nowhere yet (the R2 pack is still downloading) or a verified file of the tutor pack (AssetStore). */
 sealed interface IntroVideoSource {
-    data object Bundled : IntroVideoSource
+    data object Pending : IntroVideoSource
     data class LocalFile(val path: String) : IntroVideoSource
 }
-
-fun introVideoSource(localPath: String?, exists: (String) -> Boolean): IntroVideoSource =
-    localPath?.takeIf(exists)?.let(IntroVideoSource::LocalFile) ?: IntroVideoSource.Bundled
 
 /** Where the stack goes when the film ends: null means back to the screen below (a replay from the presentation). */
 fun afterIntroVideo(replay: Boolean, presentation: Destination.FullScreen?): Destination.FullScreen? =

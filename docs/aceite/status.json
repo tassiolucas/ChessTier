@@ -1,0 +1,896 @@
+{
+  "AC-ACA-01": {
+    "issue": "#278 (épico aberto), #301 (PR #258, #326), #302–#306",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR) na base."
+  },
+  "AC-ACA-02": {
+    "issue": "#302, #365 (PR #381, #501)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-ACA-03": {
+    "issue": "#442 (épico aberto; PR #450, #451, #453, #466), #443, #444, #445 (aberta), #446 (aberta), #456 (aberta)",
+    "roteiro": "unit e maestro",
+    "status": "vermelho",
+    "ultima_evidencia": "parcial."
+  },
+  "AC-ACA-04": {
+    "issue": "#447 e #456 (abertas)",
+    "roteiro": "desktop-print",
+    "status": "vermelho",
+    "ultima_evidencia": "parcial / desconhecido."
+  },
+  "AC-ACA-05": {
+    "issue": "#481 (PR #503)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-ACA-06": {
+    "issue": "#483 (PR #501)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-ACA-07": {
+    "issue": "#518 (PR #526)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-ACA-08": {
+    "issue": "#365 ou #359 (inferido)",
+    "roteiro": "maestro",
+    "status": "desconhecido",
+    "ultima_evidencia": "desconhecido."
+  },
+  "AC-ACA-09": {
+    "issue": "#485 (aberta; PR #498 de pesquisa), #467 (aberta)",
+    "roteiro": "desktop-print e unit",
+    "status": "vermelho",
+    "ultima_evidencia": "não feito."
+  },
+  "AC-ACA-10": {
+    "issue": "#522 (PR #541, #543)",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-ACA-11": {
+    "issue": "#345 (PR #352), #364 (PR #371)",
+    "roteiro": "desktop-print e maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-ACA-12": {
+    "issue": "#412 (PR #416, #417)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-ACA-13": {
+    "issue": "#354 (PR #379, #382, #505)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-ACA-14": {
+    "issue": "#547 (PR #553, #588, #614), #610",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (1106)."
+  },
+  "AC-ACA-15": {
+    "issue": "#343 (PR #348, #351, #427), #359 (PR #376, #381, #501)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-ACA-16": {
+    "issue": "#344 (PR #351, #427)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-ACA-17": {
+    "issue": "#365 (PR #381, #501)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-ACA-18": {
+    "issue": "#487 (PR #517, #537, #564)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-ANI-01": {
+    "issue": "#347 (PR #349, #387), #358 (PR #377, #387)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-ANI-02": {
+    "issue": "#529 (PR #534, #535)",
+    "roteiro": "desktop-print e unit",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (1104)."
+  },
+  "AC-ANI-03": {
+    "issue": "#571 (PR #586, #660)",
+    "roteiro": "desktop-print e unit",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-ANI-04": {
+    "issue": "#560 (PR #564)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (1108)."
+  },
+  "AC-ANI-05": {
+    "issue": "#487 (PR #517)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (1104)."
+  },
+  "AC-ANI-06": {
+    "issue": "#516 (aberta)",
+    "roteiro": "desktop-print",
+    "status": "vermelho",
+    "ultima_evidencia": "não feito. O design foi ajustado, mas o código está pendente."
+  },
+  "AC-ANI-07": {
+    "issue": "não identificada",
+    "roteiro": "desktop-print",
+    "status": "desconhecido",
+    "ultima_evidencia": "desconhecido."
+  },
+  "AC-AUL-01": {
+    "issue": "#276 (PR #277, #415, #549), #285 (épico aberto), #270 (fechada, recusado)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue para a Sarah. Os andares 2–11 estão fechados e o andar 12 (#300) segue aberto."
+  },
+  "AC-AUL-02": {
+    "issue": "#289, #290–#299 (fechadas), #300 (aberta)",
+    "roteiro": "unit",
+    "status": "vermelho",
+    "ultima_evidencia": "parcial. Falta o andar 12."
+  },
+  "AC-AUL-03": {
+    "issue": "#287",
+    "roteiro": "desktop-print",
+    "status": "desconhecido",
+    "ultima_evidencia": "fechada s/ PR."
+  },
+  "AC-AUL-04": {
+    "issue": "#527 (PR #539, #549, #555), #477 (aberta, duplicada?)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR). A #477 segue aberta."
+  },
+  "AC-AUL-05": {
+    "issue": "#527 (PR #539)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-AUL-06": {
+    "issue": "#527 (PR #539)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-AUL-07": {
+    "issue": "#527",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-AUL-08": {
+    "issue": "#548 (PR #549, #550, #618, #625). Substitui a #528 (aberta, deve ser fechada como substituída).",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (1106)."
+  },
+  "AC-AUL-09": {
+    "issue": "#548 (PR #550)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (1106)."
+  },
+  "AC-AUL-10": {
+    "issue": "#516, #361 (PR #391)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (pilha e cards)."
+  },
+  "AC-AUL-11": {
+    "issue": "#516 (aberta), #368 (fechada; PR #415, #418)",
+    "roteiro": "desktop-print e unit",
+    "status": "vermelho",
+    "ultima_evidencia": "**não feito.** Ele relatou duas vezes que os NPCs não aparecem, e a #516 espera a composição do andar 1."
+  },
+  "AC-AUL-12": {
+    "issue": "#516 (aberta)",
+    "roteiro": "desktop-print",
+    "status": "vermelho",
+    "ultima_evidencia": "não feito. Aguarda a composição do andar 1."
+  },
+  "AC-AUL-13": {
+    "issue": "#516, #398–#411 (abertas)",
+    "roteiro": "desktop-print",
+    "status": "vermelho",
+    "ultima_evidencia": "não feito."
+  },
+  "AC-AUL-14": {
+    "issue": "#546 (PR #552)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (1106)."
+  },
+  "AC-AUL-15": {
+    "issue": "#493 (PR #506, #515)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (1104)."
+  },
+  "AC-AUL-16": {
+    "issue": "#493 (PR #506)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-AUL-17": {
+    "issue": "#536 (PR #538)",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-AUL-18": {
+    "issue": "#512 (PR #515)",
+    "roteiro": "unit e maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-AUL-19": {
+    "issue": "#531 (PR #537)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (1104)."
+  },
+  "AC-AUL-20": {
+    "issue": "#480 (PR #490), #63 (fechada)",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR). Não foi revalidado pelo Tássio depois da 1104."
+  },
+  "AC-AUL-21": {
+    "issue": "#478 (PR #484)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-AUL-22": {
+    "issue": "não identificada (inferido: #527 ou #478)",
+    "roteiro": "maestro",
+    "status": "desconhecido",
+    "ultima_evidencia": "desconhecido."
+  },
+  "AC-AUL-23": {
+    "issue": "#623 (PR #625)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (1112/1113)."
+  },
+  "AC-AUL-24": {
+    "issue": "#639 (PR #661)",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-AUL-25": {
+    "issue": "#367 (PR #372, #378, #415, #418, #441), #412 (PR #416, #417), #448 (fechada)",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-AUL-26": {
+    "issue": "#367",
+    "roteiro": "unit",
+    "status": "desconhecido",
+    "ultima_evidencia": "desconhecido. Depende do AC-JOG-10."
+  },
+  "AC-AUL-27": {
+    "issue": "#288",
+    "roteiro": "maestro",
+    "status": "desconhecido",
+    "ultima_evidencia": "fechada s/ PR."
+  },
+  "AC-AUL-28": {
+    "issue": "",
+    "roteiro": "",
+    "status": "substituido",
+    "ultima_evidencia": "**substituído** pelo AC-AUL-08 em 2026-11-21. Não reimplementar."
+  },
+  "AC-DEV-01": {
+    "issue": "#231 (aberta)",
+    "roteiro": "maestro",
+    "status": "vermelho",
+    "ultima_evidencia": "parcial. A issue segue aberta."
+  },
+  "AC-DEV-02": {
+    "issue": "#266",
+    "roteiro": "maestro",
+    "status": "desconhecido",
+    "ultima_evidencia": "fechada s/ PR."
+  },
+  "AC-JOG-01": {
+    "issue": "#269 (PR #429)",
+    "roteiro": "desktop-print e maestro (.maestro/ac-jog-01.yaml)",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-JOG-02": {
+    "issue": "#286",
+    "roteiro": "desktop-print",
+    "status": "desconhecido",
+    "ultima_evidencia": "fechada s/ PR (provavelmente entrou por integração)."
+  },
+  "AC-JOG-03": {
+    "issue": "#308, #670 (PR #673, #676)",
+    "roteiro": "desktop-print",
+    "status": "vermelho",
+    "ultima_evidencia": "parcial. O walk de 27/11 viu Bullet e Blitz e o \"Elo 1100\" cortados em paisagem com fonte 1,3."
+  },
+  "AC-JOG-04": {
+    "issue": "#544 (PR #551)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (1106)."
+  },
+  "AC-JOG-05": {
+    "issue": "#545 (PR #551)",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (1106)."
+  },
+  "AC-JOG-06": {
+    "issue": "#356 (PR #373)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-JOG-07": {
+    "issue": "#494 (PR #500, #618)",
+    "roteiro": "maestro (.maestro/ac-jog-07.yaml)",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-JOG-08": {
+    "issue": "#653 (PR #656)",
+    "roteiro": "maestro",
+    "status": "verde",
+    "ultima_evidencia": "entregue. O walk de 27/11 confirmou (\"relógio sobrevive a HOME + force-stop\")."
+  },
+  "AC-JOG-09": {
+    "issue": "não identificada",
+    "roteiro": "desktop-print",
+    "status": "desconhecido",
+    "ultima_evidencia": "desconhecido."
+  },
+  "AC-JOG-10": {
+    "issue": "#626 (fechada s/ PR)",
+    "roteiro": "unit",
+    "status": "desconhecido",
+    "ultima_evidencia": "desconhecido. Aguarda a decisão."
+  },
+  "AC-JOG-11": {
+    "issue": "#677 (aberta)",
+    "roteiro": "desktop-print",
+    "status": "vermelho",
+    "ultima_evidencia": "não feito."
+  },
+  "AC-LAY-01": {
+    "issue": "#521 (aberta), #570 (PR #590), #670 (PR #673, #676)",
+    "roteiro": "desktop-print",
+    "status": "vermelho",
+    "ultima_evidencia": "**parcial.** - O walk de 27/11 viu cortes com fonte 1,3: \"…cada casa.\" em Primeiros passos, e Elo, Bullet e Blitz no Jogo livre. - A aprovação dele do #521 está pendente."
+  },
+  "AC-LAY-02": {
+    "issue": "#521",
+    "roteiro": "desktop-print",
+    "status": "vermelho",
+    "ultima_evidencia": "parcial. A ficha foi corrigida; falta a aprovação dele."
+  },
+  "AC-LAY-03": {
+    "issue": "#479 (PR #482)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR). Ele precisou repetir o pedido no mesmo dia."
+  },
+  "AC-LAY-04": {
+    "issue": "#396 (PR #413)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-LAY-05": {
+    "issue": "#357 (PR #377, #379, #387)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-LAY-06": {
+    "issue": "#286, #642 (PR #661)",
+    "roteiro": "desktop-print",
+    "status": "vermelho",
+    "ultima_evidencia": "parcial. O walk de 27/11 viu \"COLECIONÁVEIS\" com cerca de 60% do tamanho dos outros rótulos."
+  },
+  "AC-LAY-07": {
+    "issue": "não identificada (QA no Penpot)",
+    "roteiro": "desktop-print",
+    "status": "desconhecido",
+    "ultima_evidencia": "desconhecido no app."
+  },
+  "AC-LAY-08": {
+    "issue": "#239",
+    "roteiro": "desktop-print",
+    "status": "desconhecido",
+    "ultima_evidencia": "fechada s/ PR."
+  },
+  "AC-LAY-09": {
+    "issue": "#419 (PR #421, #423, #428)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-LAY-10": {
+    "issue": "não identificada (inferido: #511 e #644)",
+    "roteiro": "desktop-print",
+    "status": "desconhecido",
+    "ultima_evidencia": "desconhecido."
+  },
+  "AC-LAY-11": {
+    "issue": "#644 (PR #647)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (1115)."
+  },
+  "AC-LAY-12": {
+    "issue": "#648 (PR #649)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-LAY-13": {
+    "issue": "#355 (PR #370, #389, #429)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-LAY-14": {
+    "issue": "#375 (PR #383, #433)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-PAR-01": {
+    "issue": "#226 (PR #227), #230",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR). O reteste dele com o Chessnut nunca foi feito."
+  },
+  "AC-PAR-02": {
+    "issue": "#185, #667 (PR #668), #666, #557 (PR #558), #175 (aberta)",
+    "roteiro": "unit e maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR). #175 segue aberta, provavelmente duplicada."
+  },
+  "AC-PAR-03": {
+    "issue": "#191, #177 (aberta)",
+    "roteiro": "unit",
+    "status": "verde",
+    "ultima_evidencia": "entregue (aprovado no aparelho em 14/11)."
+  },
+  "AC-REL-01": {
+    "issue": "PR #225 e #258 (integração)",
+    "roteiro": "unit (script)",
+    "status": "pendente",
+    "ultima_evidencia": "entregue. Foi substituído pela Play interna."
+  },
+  "AC-REL-02": {
+    "issue": "— (processo)",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "entregue."
+  },
+  "AC-REL-03": {
+    "issue": "#470 (PR #471–#474)",
+    "roteiro": "unit (workflow)",
+    "status": "pendente",
+    "ultima_evidencia": "entregue. As versões 1101 a 1115 foram publicadas."
+  },
+  "AC-REL-04": {
+    "issue": "#593 (PR #594); regra do Gestor",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "entregue. Houve uma falha na 1112, que saiu antes do walk."
+  },
+  "AC-REL-05": {
+    "issue": "processo (qabox-1..4)",
+    "roteiro": "—",
+    "status": "pendente",
+    "ultima_evidencia": "entregue."
+  },
+  "AC-REL-06": {
+    "issue": "#507 (PR #513)",
+    "roteiro": "—",
+    "status": "pendente",
+    "ultima_evidencia": "entregue."
+  },
+  "AC-REL-07": {
+    "issue": "#593 (PR #594)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue."
+  },
+  "AC-REL-08": {
+    "issue": "processo",
+    "roteiro": "—",
+    "status": "pendente",
+    "ultima_evidencia": "entregue."
+  },
+  "AC-REL-09": {
+    "issue": "`fabrica/AGENTS.md` §4.1",
+    "roteiro": "—",
+    "status": "desconhecido",
+    "ultima_evidencia": "em andamento (este rascunho é o passo 1)."
+  },
+  "AC-REL-10": {
+    "issue": "#509 (aberta; PR #514, #542), #311 (aberta); PR #540 (motor sob demanda, 112 → 82 MB) aguarda o OK dele",
+    "roteiro": "unit",
+    "status": "vermelho",
+    "ultima_evidencia": "parcial."
+  },
+  "AC-REV-01": {
+    "issue": "#578 (PR #660, #662)",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR), com o defeito de voz do AC-REV-02."
+  },
+  "AC-REV-02": {
+    "issue": "#650; o conserto está em andamento (pendência do walk de 27/11)",
+    "roteiro": "maestro (.maestro/ac-rev-02.yaml)",
+    "status": "vermelho",
+    "ultima_evidencia": "**regrediu.** Conserto no PR do pacote inicial: REV.* embutido no APK e na prioridade 1 do prefetch. Falta confirmar no aparelho (3 `play` sem `cortada`)."
+  },
+  "AC-REV-03": {
+    "issue": "#355 (PR #370, #389, #429)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-TAB-01": {
+    "issue": "#346 (PR #350), #475 (aberta: \"não rola; botão Começar fica fora da tela\")",
+    "roteiro": "desktop-print e maestro",
+    "status": "vermelho",
+    "ultima_evidencia": "**parcial.** O bug de rolagem segue aberto (\"Teve problema de UX acho que a tela não ta scrolável\", 19/11)."
+  },
+  "AC-TAB-02": {
+    "issue": "#346 (PR #350), #268 (PR #429)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-TAB-03": {
+    "issue": "#268 (PR #429)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-TAB-04": {
+    "issue": "#508 (PR #510)",
+    "roteiro": "maestro",
+    "status": "verde",
+    "ultima_evidencia": "entregue (1104), aprovado por ele (\"Aprovo a escolha de tabuleiro sem botão\", 19/11). Ele relatou de novo na 1103, antes do PR entrar."
+  },
+  "AC-TAB-05": {
+    "issue": "#530 (PR #534)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-TAB-06": {
+    "issue": "#495 (PR #505)",
+    "roteiro": "desktop-print",
+    "status": "verde",
+    "ultima_evidencia": "entregue (PR), aprovado por ele (\"Aprovo a tela de tabuleiros dos tutores em Colecionáveis\", 19/11)."
+  },
+  "AC-TAB-07": {
+    "issue": "#532 (aberta), #369 (PR #382)",
+    "roteiro": "desktop-print",
+    "status": "vermelho",
+    "ultima_evidencia": "**não feito** na forma pedida. #369 entregou a galeria genérica."
+  },
+  "AC-TAB-08": {
+    "issue": "#267 (PR #429), #310 (PR #336)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-TRE-01": {
+    "issue": "#569 (PR #588, #592)",
+    "roteiro": "unit e maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR). A #597 (aberta) diz que a origem mostra \"contra Maia 1100\" quando a partida era com a Sarah."
+  },
+  "AC-TRE-02": {
+    "issue": "#568 (PR #588)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-TRE-03": {
+    "issue": "#589 (PR #598)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-TRE-04": {
+    "issue": "#589 (PR #598)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-TRE-05": {
+    "issue": "#491 (aberta), #557 (PR #558, promoção), PR #504 (cenário no emulador, espera o OK do Tássio)",
+    "roteiro": "maestro",
+    "status": "vermelho",
+    "ultima_evidencia": "**parcial / não reproduzido.** A issue segue aberta."
+  },
+  "AC-TRE-06": {
+    "issue": "#520 (PR #524)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-TRE-07": {
+    "issue": "#520 (PR #524)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-TRE-08": {
+    "issue": "issue não identificada (inferido: #445 ou #456)",
+    "roteiro": "maestro",
+    "status": "desconhecido",
+    "ultima_evidencia": "desconhecido."
+  },
+  "AC-TRE-09": {
+    "issue": "#489 (PR #492, #497)",
+    "roteiro": "unit e maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-TRE-10": {
+    "issue": "#520 (inferido)",
+    "roteiro": "maestro",
+    "status": "desconhecido",
+    "ultima_evidencia": "desconhecido."
+  },
+  "AC-TRE-11": {
+    "issue": "#486 (PR #492)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-TRE-12": {
+    "issue": "#478 (PR #484), inferido",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-TRE-13": {
+    "issue": "#519 (PR #523, #524)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-TRE-14": {
+    "issue": "#366 (PR #378, #381, #441), #445 (aberta)",
+    "roteiro": "unit e maestro",
+    "status": "vermelho",
+    "ultima_evidencia": "parcial. #366 está fechada, mas o motor completo (#445) segue aberto."
+  },
+  "AC-TRE-15": {
+    "issue": "#467 (aberta), #485 (aberta)",
+    "roteiro": "unit",
+    "status": "vermelho",
+    "ultima_evidencia": "não feito."
+  },
+  "AC-TUT-01": {
+    "issue": "#561 (épico, aberto): PR #567, #587, #591, #595, #600, #606, #615, #636, #660. Abertas: #573, #576, #581, #583, #585, #631.",
+    "roteiro": "unit e maestro",
+    "status": "vermelho",
+    "ultima_evidencia": "parcial. - Entregues: o diretor, a leitura de posição, o catálogo e o chip. - Faltam: a tradução de abertura (#581), as personalidades dos outros tutores (#583) e o \"peça de graça\" falso numa troca igual (#631)."
+  },
+  "AC-TUT-02": {
+    "issue": "#241 (aberta; PR #339), #183 (aberta)",
+    "roteiro": "unit",
+    "status": "vermelho",
+    "ultima_evidencia": "parcial. A issue continua aberta."
+  },
+  "AC-TUT-03": {
+    "issue": "#259 (PR #339, #429)",
+    "roteiro": "desktop-print e unit",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-TUT-04": {
+    "issue": "#438 (PR #440, #464)",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-TUT-05": {
+    "issue": "#240 (PR #429), #178 (aberta)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR). #178 segue aberta e é provavelmente duplicada."
+  },
+  "AC-TUT-06": {
+    "issue": "#228 (fechada), #637 (aberta), #581 (aberta)",
+    "roteiro": "maestro",
+    "status": "desconhecido",
+    "ultima_evidencia": "**não confirmado.** - Ele nunca ouviu no aparelho em 14/11. - Hoje os nomes de abertura estão fora do catálogo de voz."
+  },
+  "AC-TUT-07": {
+    "issue": "#242 (PR #244)",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-TUT-08": {
+    "issue": "#559 (PR #565)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (versão 1108)."
+  },
+  "AC-TUT-09": {
+    "issue": "#622 (PR #624, #625, #630)",
+    "roteiro": "unit e maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR). Sobras na #639 (\"expressão fora do puzzle\", \"posição 12 repetindo\")."
+  },
+  "AC-TUT-10": {
+    "issue": "#583 (aberta), #127 (aberta)",
+    "roteiro": "unit",
+    "status": "vermelho",
+    "ultima_evidencia": "não feito."
+  },
+  "AC-VID-01": {
+    "issue": "#283, #282 (aberta, duplicada?), #397 (PR #414, #499)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-VID-02": {
+    "issue": "#363 (PR #385, #414), #638 (PR #661)",
+    "roteiro": "maestro",
+    "status": "verde",
+    "ultima_evidencia": "entregue. O walk de 27/11 confirmou \"sem faixa preta\"."
+  },
+  "AC-VID-03": {
+    "issue": "#476 (PR #499, #542)",
+    "roteiro": "maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR). Ele reportou duas vezes; falta a confirmação no aparelho."
+  },
+  "AC-VID-04": {
+    "issue": "#311 (aberta), #509 (aberta; PR #514, #542)",
+    "roteiro": "unit e maestro",
+    "status": "vermelho",
+    "ultima_evidencia": "parcial."
+  },
+  "AC-VID-05": {
+    "issue": "#511 (aberta; PR #525 em espera)",
+    "roteiro": "maestro",
+    "status": "vermelho",
+    "ultima_evidencia": "**não feito.** Ficou em espera pela mudança de persona e não foi retomado depois do #548."
+  },
+  "AC-VID-06": {
+    "issue": "#243 (PR #263), #644 (PR #647)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-VID-07": {
+    "issue": "#362 (PR #384)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR). Pode conflitar com o AC-VID-05 (busto). O Tássio precisa dizer qual vale onde."
+  },
+  "AC-VID-08": {
+    "issue": "#238",
+    "roteiro": "desktop-print",
+    "status": "desconhecido",
+    "ultima_evidencia": "fechada s/ PR."
+  },
+  "AC-VOZ-01": {
+    "issue": "#562 (épico), #612 (PR #615, #617), #643 (PR #646), #640",
+    "roteiro": "maestro (.maestro/ac-voz-01.yaml)",
+    "status": "vermelho",
+    "ultima_evidencia": "**regrediu.** - Na versão 1113 (25/11) o Tássio ainda ouviu TTS. - #643 foi entregue na 1115. - Em 26/11 e 27/11 ele ainda relata TTS no Jogo livre (ver AC-VOZ-07)."
+  },
+  "AC-VOZ-02": {
+    "issue": "#562, #580 (PR #613, #625)",
+    "roteiro": "unit",
+    "status": "verde",
+    "ultima_evidencia": "entregue. Amostra aprovada: \"Aprovado o pacode da Sarah\" (24/11)."
+  },
+  "AC-VOZ-03": {
+    "issue": "#650 (PR #657), #612",
+    "roteiro": "maestro (.maestro/ac-voz-03.yaml)",
+    "status": "vermelho",
+    "ultima_evidencia": "Corrigido no PR do pacote inicial (teto de espera 8 s/12 s, clipe atrasado toca, sem rede cai na hora com motivo). Falta o gate no aparelho (log sem `motor=texto` nas famílias do APK; scripts/qa/check-voz-log.sh)."
+  },
+  "AC-VOZ-04": {
+    "issue": "#650 (PR #657), #663 (PR #664)",
+    "roteiro": "maestro (.maestro/ac-voz-04.yaml)",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR). O walk de 27/11 registrou \"Jogo livre 6/6\". Falta a confirmação no aparelho dele."
+  },
+  "AC-VOZ-05": {
+    "issue": "#650 (PR #657)",
+    "roteiro": "maestro (.maestro/ac-voz-05.yaml, .maestro/ac-voz-05-sem-corte.yaml)",
+    "status": "vermelho",
+    "ultima_evidencia": "**regrediu.** - O walk da qabox-reg em `add199cd` (27/11) mostrou que, na revisão, as três falas se cortam e só a lição é ouvida. - A métrica escondia o corte."
+  },
+  "AC-VOZ-06": {
+    "issue": "#562, #663 (PR #664), #650",
+    "roteiro": "maestro (.maestro/ac-voz-06.yaml)",
+    "status": "pendente",
+    "ultima_evidencia": "Critério mudou em 27/11: o pacote inicial vai no APK (substitui \"o MP3 não vai no APK\"). Entregue no PR do pacote inicial; falta o gate no aparelho."
+  },
+  "AC-VOZ-07": {
+    "issue": "#654 (PR #655), #651 (PR #658, #660, #662), #637 (aberto: falas fora do catálogo, aberturas e frases compostas)",
+    "roteiro": "maestro (.maestro/ac-voz-07.yaml)",
+    "status": "vermelho",
+    "ultima_evidencia": "**regrediu / parcial.** - #654 foi fechada. - O Tássio relatou o problema de novo em 27/11. - Os nomes de abertura e as frases compostas continuam fora do catálogo (#637 aberta)."
+  },
+  "AC-VOZ-08": {
+    "issue": "#651 (PR #658, #660, #662), #637 (aberta)",
+    "roteiro": "unit e maestro (.maestro/ac-voz-08.yaml)",
+    "status": "vermelho",
+    "ultima_evidencia": "parcial. Lotes 1 a 4 gerados (659 falas). Os nomes de abertura (\"Barnes\" sem fala de NOME) e o `PARTIDA.encerrada` ficaram de fora. Fala sem id (saudação, abertura de lição) agora acha o id do catálogo pelo texto, no log e na cobertura; `intro_greeting_exam_sarah` ainda não tem clipe no pacote."
+  },
+  "AC-VOZ-09": {
+    "issue": "#652 (aberta; PR #658 parcial)",
+    "roteiro": "unit (manifest) e escuta do Dono",
+    "status": "vermelho",
+    "ultima_evidencia": "não feito. Espera a escolha dele no A/B (artifact `VQZcLrYXYotSxzFa5ZtBmZ`)."
+  },
+  "AC-VOZ-10": {
+    "issue": "#576 (PR #595)",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-VOZ-11": {
+    "issue": "#265 (PR #275, #440)",
+    "roteiro": "maestro (.maestro/ac-voz-11.yaml)",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR). Foi refinado no AC-TUT-04."
+  },
+  "AC-VOZ-12": {
+    "issue": "#180 (aberta), #207",
+    "roteiro": "maestro (.maestro/ac-voz-12.yaml)",
+    "status": "desconhecido",
+    "ultima_evidencia": "desconhecido. #207 foi aprovado no aparelho em 14/11, mas #180 segue aberta."
+  }
+}

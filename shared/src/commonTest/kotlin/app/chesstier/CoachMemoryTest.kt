@@ -4,7 +4,7 @@ import app.chesstier.analysis.MoveQuality
 import app.chesstier.analysis.Side
 import app.chesstier.coach.CoachPhase
 import app.chesstier.coach.CoachVoice
-import app.chesstier.coach.director.CoachDirector
+import app.chesstier.coach.director.CommentaryDirector
 import app.chesstier.coach.director.Intent
 import app.chesstier.data.InMemoryKeyValueStore
 import app.chesstier.data.LocalProgressRepository
@@ -80,10 +80,10 @@ class DirectorMemoryTest {
 
     @Test
     fun recurringMistakeIsCalledOutOncePerGame() {
-        val d = CoachDirector(CoachVoice(), random = Random(3)).also { it.setMemory(memory) }
+        val d = CommentaryDirector(CoachVoice(), random = Random(3)).also { it.setMemory(memory) }
         d.onGameStart(resumed = false)
         assertEquals(Intent.RECURRING_MISTAKE, d.onMove(mi(5, MoveQuality.MISTAKE, listOf(Concept.HANGS_PIECE)))?.intent)
-        assertEquals(Intent.WARN, d.onMove(mi(9, MoveQuality.MISTAKE, listOf(Concept.HANGS_PIECE)))?.intent)
+        assertEquals(Intent.WARN, d.onMove(mi(11, MoveQuality.MISTAKE, listOf(Concept.HANGS_PIECE)))?.intent) // E1: um erro 4 plies depois do outro ficaria em silêncio
         d.onGameStart(resumed = false) // nova partida
         assertEquals(Intent.RECURRING_MISTAKE, d.onMove(mi(5, MoveQuality.MISTAKE, listOf(Concept.HANGS_PIECE)))?.intent)
     }
@@ -91,7 +91,7 @@ class DirectorMemoryTest {
     private val earlyQueen = CoachMemory(recurring = listOf(Concept.EARLY_QUEEN), gamesCounted = 5)
 
     private fun directorWith(m: CoachMemory) =
-        CoachDirector(CoachVoice(), random = Random(3)).also { it.setMemory(m); it.onGameStart(resumed = false) }
+        CommentaryDirector(CoachVoice(), random = Random(3)).also { it.setMemory(m); it.onGameStart(resumed = false) }
 
     @Test
     fun excellentMoveCarryingRecurringConceptRemindsInsteadOfPraising() {
@@ -132,18 +132,18 @@ class DirectorMemoryTest {
 
     @Test
     fun sessionFocusOnlyWithEnoughData() {
-        val d = CoachDirector(CoachVoice(), random = Random(1)).also { it.setMemory(memory) }
+        val d = CommentaryDirector(CoachVoice(), random = Random(1)).also { it.setMemory(memory) }
         val start = d.onGameStart(resumed = false)
         assertEquals(Intent.SESSION_FOCUS, start.intent)
         assertEquals(Concept.HANGS_PIECE, start.focus?.concept)
-        val fresh = CoachDirector(CoachVoice(), random = Random(1)).also { it.setMemory(memory.copy(gamesCounted = 1)) }
+        val fresh = CommentaryDirector(CoachVoice(), random = Random(1)).also { it.setMemory(memory.copy(gamesCounted = 1)) }
         assertEquals(Intent.START, fresh.onGameStart(resumed = false).intent)
         assertEquals(Intent.RESUME, d.onGameStart(resumed = true).intent)
     }
 
     @Test
     fun improvementSpec() {
-        val spec = CoachDirector(random = Random(1)).onImprovement(Concept.HANGS_PIECE, 3)
+        val spec = CommentaryDirector(random = Random(1)).onImprovement(Concept.HANGS_PIECE, 3)
         assertEquals(Intent.IMPROVEMENT, spec.intent)
         assertEquals("3", spec.detail)
     }

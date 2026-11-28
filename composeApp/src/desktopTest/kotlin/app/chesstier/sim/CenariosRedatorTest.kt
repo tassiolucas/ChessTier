@@ -10,7 +10,7 @@ class CenariosRedatorTest {
     private val pretas = listOf("e7e5", "b8c6", "f8c5", "g8f6", "e5d4", "c5b4", "f6e4", "b4c3", "c3f6", "c6e7", "d7d6", "f6g5", "h7h6")
 
     @Test
-    fun partidaLongaComFrasesVariadas() = simular("redator-partida-longa", oponente = pretas) {
+    fun partidaLongaComFrasesVariadas() = simular("redator-partida-longa", oponente = pretas, momentoDeEnsino = true) {
         abrirJogar()
         novaPartida(PlayerColor.WHITE)
         brancas.forEachIndexed { i, uci ->
@@ -32,7 +32,11 @@ class CenariosRedatorTest {
         nota("falas repetidas numa janela de 10: $repetidas")
         conferir("nenhuma frase se repete numa janela de 10 falas") { repetidas.isEmpty() }
         val deLance = falas.filter { it.insight != null }
-        conferir("o diretor falou ao longo da partida") { deLance.size >= 8 }
+        // Spec #561 (seção 3.6): alvo de 20% a 30% dos meios-lances com fala (antes ~70%); 35% de folga no teto.
+        nota("falas de lance: ${deLance.size} em ${lances.size} meios-lances")
+        conferir("o diretor falou ao longo da partida, no ritmo da spec (20% a 35% dos meios-lances)") {
+            deLance.size in (lances.size * 20 / 100)..(lances.size * 35 / 100)
+        }
         conferir("nenhuma fala caiu no texto genérico de reserva") { feed.none { it.isBlank() } }
         print("feed-da-partida-longa")
     }

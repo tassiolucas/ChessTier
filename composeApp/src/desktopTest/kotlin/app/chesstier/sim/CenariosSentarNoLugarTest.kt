@@ -37,7 +37,6 @@ class CenariosSentarNoLugarTest {
             swapOpen = true,
             teaching = facade.teaching.value != null,
             reviewing = facade.review.value != null,
-            askingThreat = false,
         ) ?: error("o tabuleiro da tela está inerte durante o desafio")
         conferir("a peça pode ser pega na tela") { entrada.canPick(de) && para in entrada.targetsFrom(de) }
         entrada.onMove(de, para)

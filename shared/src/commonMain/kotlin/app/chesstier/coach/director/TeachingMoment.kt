@@ -17,18 +17,18 @@ data class BoardArrow(val from: String, val to: String, val style: ArrowStyle)
 enum class TeachingChoice { CONTINUE, TAKEBACK, RETRY }
 
 /** Quando mostrar o momento de ensino (configuração do jogador). */
-enum class TeachMode(val id: String, val label: String, val whyWindowPlies: Int) {
-    // whyWindowPlies: meios-lances entre duas falas do porquê de lance bom (6 = 1 a cada 3 lances); erro e ameaça do adversário ignoram.
-    ALWAYS("always", "Sempre", 6),
-    BLUNDERS("blunders", "Só erros graves", 12),
-    NEVER("never", "Nunca", 12);
+enum class TeachMode(val id: String, val label: String) {
+    // O que cada modo deixa falar está no CommentaryDirector (spec #561, seção 3.3).
+    ALWAYS("always", "Sempre"),
+    BLUNDERS("blunders", "Só erros graves"),
+    NEVER("never", "Nunca");
 
     companion object {
         fun byId(id: String?): TeachMode = entries.firstOrNull { it.id == id } ?: ALWAYS
     }
 }
 
-/** Frequência das falas do coach (#241): escala a janela do porquê de [TeachMode]. [percent] = % da janela; AUTO decide pelos erros (#259). */
+/** Frequência das falas do coach (#241): escala a janela da classe C (rotina) do comentarista. [percent] = % da janela; AUTO decide pelos erros (#259). */
 enum class CoachFrequency(val id: String, val percent: Int) {
     AUTO("auto", 100),
     FEW("few", 200),
@@ -53,6 +53,12 @@ data class TeachingMoment(
     ),
     /** What the best move did and the played one did not (#63): feeds the idea rung of the hint ladder. */
     val hintReason: Concept? = null,
+    /** Os lances da refutação ("Cxd5 exd5"): só texto menor sob o balão, nunca falado (#627). */
+    val detail: String? = null,
+    /** Chave `ENSINO.<chave>` da fala fixa do catálogo (#651); o que a explicação tem de dinâmico vai em [betterNote]. */
+    val key: String = "resposta",
+    /** "O melhor era o cavalo, que…": texto da explicação que não entra na voz (tem peça), só no detalhe silencioso. */
+    val betterNote: String? = null,
 )
 
 object TeachingMoments {
@@ -77,24 +83,28 @@ object TeachingMoments {
         val first = Move.fromUci(line.first()) ?: return null
         val captured = game.pieceAt(first.to)?.let { PieceType.of(it) }
         val hangs = insight.concepts.firstOrNull { it.concept == Concept.HANGS_PIECE }
-        val explanation = when {
+        // D1: a frase falada não traz casa nem lance; eles vão para o detalhe silencioso e para as setas.
+        val (key, explanation) = when {
             captured != null && hangs != null && hangs.squares.firstOrNull() == first.to ->
-                "Com ${sans[0]}, eu capturo ${article(captured)} que ficou sem defesa em ${first.to}."
-            captured != null -> "Com ${sans[0]}, eu ganho ${article(captured)} em ${first.to}."
-            game.copy().also { it.applyMove(first) }.isCheckmate() ->
-                "Com ${sans[0]}, é xeque-mate."
-            sans.size > 1 -> "Eu respondo ${sans[0]} e depois ${sans[1]}, e sua posição fica difícil."
-            else -> "Eu respondo ${sans[0]} e sua posição fica difícil."
+                "captura" to "Eu capturo ${article(captured)} que ficou sem defesa."
+            captured != null -> "ganho" to "Eu ganho ${article(captured)}."
+            game.copy().also { it.applyMove(first) }.isCheckmate() -> "mate" to "Dali sai xeque-mate."
+            else -> "resposta" to "Eu respondo e sua posição fica difícil."
         }
+        val detail = sans.take(2).joinToString(" ")
         val hintReason = insight.explanations.filterIsInstance<MoveExplanation.BetterWas>().firstOrNull()?.reason
-        return TeachingMoment(insight.ply, question, withBetter(explanation, insight), arrows, hintReason = hintReason)
+        val full = withBetter(explanation, insight)
+        return TeachingMoment(
+            insight.ply, question, full, arrows, hintReason = hintReason, detail = detail,
+            key = key, betterNote = full.removePrefix(explanation).trim().takeIf { it.isNotEmpty() },
+        )
     }
 
     /** A razão (#83): o que o melhor lance fazia e o jogado não, em vez de só dizer que a posição piorou. */
     private fun withBetter(explanation: String, insight: MoveInsight): String {
         val better = insight.explanations.filterIsInstance<MoveExplanation.BetterWas>().firstOrNull() ?: return explanation
         val reason = BetterReasons.text(better.reason) ?: return explanation
-        return "$explanation O melhor era ${article(better.best.piece)} para ${better.best.to}, que $reason."
+        return "$explanation O melhor era ${article(better.best.piece)}, que $reason."
     }
 
     private fun article(p: PieceType): String = when (p) {

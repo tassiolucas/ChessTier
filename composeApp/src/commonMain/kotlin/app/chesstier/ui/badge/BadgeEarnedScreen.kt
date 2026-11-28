@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -36,6 +38,11 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.badge.BadgeEarnedUiState
+import app.chesstier.academy.training.DiamondConfetti
+import app.chesstier.celebration.CelebrationFrame
+import app.chesstier.celebration.CelebrationKind
+import app.chesstier.ui.rememberCelebration
+import androidx.compose.ui.graphics.graphicsLayer
 import app.chesstier.resources.Res
 import app.chesstier.resources.badge_back_to_map
 import app.chesstier.resources.badge_delivered_by_lead
@@ -70,10 +77,15 @@ private const val ENTRY_START_SCALE = 0.4f
 fun BadgeEarnedScreen(state: BadgeEarnedUiState, onContinue: () -> Unit, modifier: Modifier = Modifier) {
     val colors = ChessTier.colors
     val texts = BadgeEarnedTexts
-    Column(
-        modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+    val next = state.next
+    val nextName = next?.let { texts.opponentName(it.opponentId) }
+    val kind = CelebrationKind.EXAM // exam day: the biggest celebration (#487)
+    val frame = rememberCelebration(kind, cardCount = 1)
+    Box(modifier.fillMaxSize()) {
+    DiamondConfetti(Modifier.align(Alignment.TopCenter), frame.confetti, kind.intensity)
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 24.dp)) {
+      // Content scrolls; the continue button is a fixed footer (#475).
+      Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(40.dp))
         Text(stringResource(Res.string.badge_plate, state.floor), style = ChessTier.type.plate, color = colors.support)
         Spacer(Modifier.height(32.dp))
@@ -86,6 +98,7 @@ fun BadgeEarnedScreen(state: BadgeEarnedUiState, onContinue: () -> Unit, modifie
             style = ChessTier.type.speech.copy(fontSize = 36.sp, lineHeight = 42.sp),
             color = colors.ink,
             textAlign = TextAlign.Center,
+            modifier = Modifier.graphicsLayer { scaleX = frame.titleScale; scaleY = frame.titleScale },
         )
         Spacer(Modifier.height(6.dp))
         Text(
@@ -97,32 +110,31 @@ fun BadgeEarnedScreen(state: BadgeEarnedUiState, onContinue: () -> Unit, modifie
             color = colors.support,
         )
         Spacer(Modifier.height(24.dp))
-        val next = state.next
-        val nextName = next?.let { texts.opponentName(it.opponentId) }
         SpeechBubble(
             text = texts.farewell(state.opponentId, nextName),
             hasMore = false,
             tailSide = TailSide.Start,
         )
         Spacer(Modifier.height(24.dp))
-        StatBlocks(state, nextName)
-        Spacer(Modifier.weight(1f))
+        StatBlocks(state, nextName, frame)
+      }
         ChessButton(
             label = next?.let { stringResource(texts.goTo(it.opponentId)) } ?: stringResource(Res.string.badge_back_to_map),
             kind = ButtonKind.Primary,
             onClick = onContinue,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
         )
+    }
     }
 }
 
 @Composable
-private fun StatBlocks(state: BadgeEarnedUiState, nextName: String?) {
+private fun StatBlocks(state: BadgeEarnedUiState, nextName: String?, frame: CelebrationFrame) {
     val colors = ChessTier.colors
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).hairline(colors.ink)) {
+    Row(Modifier.fillMaxWidth().graphicsLayer { alpha = frame.cards[0]; translationY = (1f - frame.cards[0]) * 24.dp.toPx() }.height(IntrinsicSize.Min).hairline(colors.ink)) {
         StatCell(
             label = stringResource(Res.string.badge_elo_label),
-            value = stringResource(Res.string.badge_elo_value, signed(state.eloDelta), state.newElo),
+            value = stringResource(Res.string.badge_elo_value, signed(frame.eloShown(0, state.eloDelta)), state.newElo - state.eloDelta + frame.eloShown(0, state.eloDelta)),
             modifier = Modifier.weight(1f),
         )
         Box(Modifier.width(1.dp).fillMaxHeight().background(colors.ink))

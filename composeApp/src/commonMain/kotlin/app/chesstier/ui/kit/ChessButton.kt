@@ -7,6 +7,10 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -21,6 +25,8 @@ enum class ButtonKind { Primary, Secondary, Text, Locked }
 
 /** Test hook: receives the text layout of every [ChessButton] label (null in production). */
 val LocalButtonTextAudit = androidx.compose.runtime.staticCompositionLocalOf<((androidx.compose.ui.text.TextLayoutResult) -> Unit)?> { null }
+
+private const val MIN_LABEL_FIT = 0.7f
 
 @Composable
 fun ChessButton(
@@ -48,10 +54,17 @@ fun ChessButton(
             .padding(horizontal = horizontalPadding, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
+        // Shrinks until the label fits the button, so a large system font never clips it (#475).
+        var fit by remember(label) { mutableStateOf(1f) }
+        val audit = LocalButtonTextAudit.current
+        val action = ChessTier.type.action
         Text(
             label,
-            onTextLayout = LocalButtonTextAudit.current ?: {},
-            style = ChessTier.type.action,
+            onTextLayout = { layout ->
+                audit?.invoke(layout)
+                if (layout.didOverflowWidth && fit > MIN_LABEL_FIT) fit -= 0.05f
+            },
+            style = if (fit < 1f && action.fontSize.isSp) action.copy(fontSize = action.fontSize * fit.toDouble()) else action,
             color = textColor,
             maxLines = 1,
             softWrap = false,

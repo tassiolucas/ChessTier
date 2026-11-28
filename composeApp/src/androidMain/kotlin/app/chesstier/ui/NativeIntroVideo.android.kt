@@ -1,7 +1,17 @@
 package app.chesstier.ui
 
 import android.net.Uri
+import android.os.SystemClock
+import android.util.Log
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.platform.LocalDensity
+import androidx.media3.common.VideoSize
+import app.chesstier.lessons.coverScale
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -17,20 +27,18 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.ui.AspectRatioFrameLayout
-import androidx.media3.ui.PlayerView
+import android.view.TextureView
 import app.chesstier.lessons.IntroVideoSource
 import app.chesstier.lessons.SeekRequest
 import kotlinx.coroutines.delay
 import java.io.File
 
-/** Compose resources are packed as APK assets under this folder (see the composeResources/files source set). */
-private const val BUNDLED_ASSET = "asset:///composeResources/app.chesstier.resources/files/sarah_intro.mp4"
-
+private const val TAG = "IntroVideo"
 private const val PROGRESS_POLL_MS = 250L
 
-internal fun IntroVideoSource.toUri(): Uri = when (this) {
-    IntroVideoSource.Bundled -> Uri.parse(BUNDLED_ASSET)
+/** Only a downloaded file is playable; [IntroVideoSource.Pending] has no Uri. */
+internal fun IntroVideoSource.toUri(): Uri? = when (this) {
+    IntroVideoSource.Pending -> null
     is IntroVideoSource.LocalFile -> Uri.fromFile(File(path))
 }
 
@@ -41,25 +49,40 @@ actual fun NativeIntroVideo(
     paused: Boolean,
     seek: SeekRequest?,
     onProgress: (positionMs: Long, durationMs: Long) -> Unit,
+    onFirstFrame: () -> Unit,
     onFinished: () -> Unit,
     onUnavailable: () -> Unit,
     modifier: Modifier,
 ) {
     val context = LocalContext.current
+    val opened = remember { SystemClock.elapsedRealtime() }
     val player = remember { ExoPlayer.Builder(context).build() }
+    val firstFrame by rememberUpdatedState(onFirstFrame)
     val finished by rememberUpdatedState(onFinished)
     val unavailable by rememberUpdatedState(onUnavailable)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val progress by rememberUpdatedState(onProgress)
     val wantsPlaying by rememberUpdatedState(!paused)
+    var videoSize by remember { mutableStateOf(VideoSize.UNKNOWN) }
 
     DisposableEffect(player, lifecycle) {
         val listener = object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {
+                Log.i(TAG, "state=$state at ${SystemClock.elapsedRealtime() - opened}ms source=$source")
                 if (state == Player.STATE_ENDED) finished()
             }
 
-            override fun onPlayerError(error: PlaybackException) = unavailable()
+            override fun onVideoSizeChanged(size: VideoSize) { videoSize = size }
+
+            override fun onRenderedFirstFrame() {
+                Log.i(TAG, "first frame at ${SystemClock.elapsedRealtime() - opened}ms")
+                firstFrame()
+            }
+
+            override fun onPlayerError(error: PlaybackException) {
+                Log.e(TAG, "player error ${error.errorCodeName}", error)
+                unavailable()
+            }
         }
         // Leaving the app pauses the film; coming back resumes it unless the player had paused it.
         val observer = LifecycleEventObserver { _, event ->
@@ -78,7 +101,8 @@ actual fun NativeIntroVideo(
         }
     }
     LaunchedEffect(source) {
-        player.setMediaItem(MediaItem.fromUri(source.toUri()))
+        val uri = source.toUri() ?: return@LaunchedEffect
+        player.setMediaItem(MediaItem.fromUri(uri))
         player.prepare()
     }
     LaunchedEffect(paused) { player.playWhenReady = !paused }
@@ -91,12 +115,23 @@ actual fun NativeIntroVideo(
             delay(PROGRESS_POLL_MS)
         }
     }
-    AndroidView(
-        factory = { PlayerView(it).apply {
-            useController = false
-            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM // fill the screen, crop the edges: no black bands
-            this.player = player
-        } },
-        modifier = modifier,
-    )
+    // Cover fit (#638). The previous attempts sized the PlayerView/SurfaceView larger than the screen (requiredSize or
+    // RESIZE_MODE_ZOOM) and, on a 9:20 screen, left a black band on the right with the picture shifted left: a view
+    // bigger than its parent is not centered reliably and a SurfaceView ignores the clip. Here the TextureView is exactly
+    // the size of the box (the player stretches the frame into it) and a centered scale puts the aspect back and crops
+    // the overflow evenly, so the view never leaves its parent's bounds.
+    BoxWithConstraints(modifier.clipToBounds()) {
+        val w = with(LocalDensity.current) { maxWidth.roundToPx() }
+        val h = with(LocalDensity.current) { maxHeight.roundToPx() }
+        val scale = coverScale(w, h, videoSize.width * videoSize.pixelWidthHeightRatio, videoSize.height.toFloat())
+        AndroidView(
+            factory = { ctx -> TextureView(ctx).also { player.setVideoTextureView(it) } },
+            update = { view ->
+                // The default pivot of a View is its center, which is what the crop needs.
+                view.scaleX = scale.x
+                view.scaleY = scale.y
+            },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
 }

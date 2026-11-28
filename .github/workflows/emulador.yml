@@ -1,9 +1,13 @@
 name: Emulador
 
 # Android emulator on the self-hosted runner with KVM (no GitHub-minutes cost).
-# Triggers: manual, PR label "emulador", nightly on main.
+# Output goes to the server folder /qa (see docs/EMULADOR.md). Triggers: manual, PR label "emulador", nightly on main.
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: "Run a single scenario by name"
+        required: false
   pull_request:
     types: [labeled, synchronize]
   schedule:
@@ -20,13 +24,31 @@ jobs:
   emulador:
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'emulador')
     runs-on: [self-hosted, kvm]
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
+      - name: Free the root disk (regenerable emulator files only)
+        run: |
+          df -h / | cat
+          du -xsh /tmp "$HOME/.android" "$HOME/.gradle" /opt/android-sdk/system-images/* 2>/dev/null | sort -h | tail -8 || true
+          rm -rf "$HOME"/.android/avd/*.avd "$HOME"/.android/avd/*.ini 2>/dev/null || true
+          find /opt/android-sdk/system-images -mindepth 1 -maxdepth 1 ! -name 'android-34' -exec rm -rf {} + 2>/dev/null || true
+          find /tmp -maxdepth 1 -user "$(id -u)" -mtime +0 -exec rm -rf {} + 2>/dev/null || true
+          df -h / | cat
       - name: AVD cache in the runner volume
-        run: echo "ANDROID_AVD_HOME=$RUNNER_TOOL_CACHE/avd" >> "$GITHUB_ENV"
+        run: |
+          # The runner's root disk can be full while _work has room: keep the AVD and temp files in _work.
+          mkdir -p "$RUNNER_TOOL_CACHE/android-home" "$RUNNER_TOOL_CACHE/tmp"
+          {
+            echo "ANDROID_USER_HOME=$RUNNER_TOOL_CACHE/android-home"
+            echo "ANDROID_EMULATOR_HOME=$RUNNER_TOOL_CACHE/android-home"
+            echo "ANDROID_AVD_HOME=$RUNNER_TOOL_CACHE/avd"
+            echo "TMPDIR=$RUNNER_TOOL_CACHE/tmp"
+          } >> "$GITHUB_ENV"
       - name: Helper tests
-        run: cd scripts/emulator && python3 -m unittest test_uidump
+        run: |
+          (cd scripts/emulator && python3 -m unittest test_uidump test_qa)
+          (cd scripts/qa && python3 -m unittest test_run_maestro)
       - uses: ./.github/actions/setup-ci
         with:
           google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
@@ -37,7 +59,11 @@ jobs:
           mkdir -p "$ANDROID_AVD_HOME"
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64"
+      - name: Disk space
+        run: df -h "$HOME" "$RUNNER_TOOL_CACHE" /opt/android-sdk | cat
       - name: Scenarios on the emulator
+        env:
+          ONLY: ${{ inputs.only }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -53,12 +79,23 @@ jobs:
         if: always()
         run: |
           { echo "## Emulador: tempo da rodada"; cat emulator-out/summary.md; } >> "$GITHUB_STEP_SUMMARY" || true
-      - name: Keep artifacts on the runner
-        if: always() && runner.environment == 'self-hosted'
-        continue-on-error: true
+      - name: QA report (resumo.txt, contact sheets, index.html)
+        if: always()
+        run: python3 -I scripts/emulator/qa_report.py emulator-out "Emulador QA, run $GITHUB_RUN_ID"
+      - name: Publish to the server QA folder (/qa)
+        if: always()
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          dest="$CI_ARTIFACTS_DIR/emulador-${GITHUB_RUN_ID}"
-          mkdir -p "$dest" && cp -r emulator-out/. "$dest/"
+          # Fails with a clear message when /qa is not mounted on this runner.
+          # PR -> pr-<n>; only a run on the default branch (main) goes to /qa/main (it prunes and feeds the promo);
+          # any other branch or dispatch goes to /qa/branch-<name>, so it never evicts main runs.
+          if [ -n "$PR_NUMBER" ]; then dest=$(python3 -I scripts/emulator/qa_store.py publish emulator-out pr "$PR_NUMBER" "$GITHUB_RUN_ID")
+          elif [ "$REF_NAME" = main ]; then dest=$(python3 -I scripts/emulator/qa_store.py publish emulator-out main "$(date -u +%F)" "$GITHUB_RUN_ID")
+          else dest=$(python3 -I scripts/emulator/qa_store.py publish emulator-out branch "$REF_NAME" "$GITHUB_RUN_ID"); fi
+          echo "$dest"
+          echo "## QA visual: $dest (abrir resumo.txt e as folhas contact-*.png)" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload artifacts
         if: always()
         continue-on-error: true
@@ -68,6 +105,7 @@ jobs:
           path: |
             emulator-out/logcat.txt
             emulator-out/summary.md
-            emulator-out/shots/
-            emulator-out/video/
+            emulator-out/resumo.txt
+            emulator-out/index.html
+            emulator-out/contact-*.png
           retention-days: 7

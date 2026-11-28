@@ -25,6 +25,18 @@ data class BackStack(
     /** Swaps the top full screen for [screen] (back skips the replaced one); at the root it just pushes. */
     fun replaceTop(screen: Destination.FullScreen): BackStack = pop().push(screen)
 
+    /**
+     * Back from the free-play tab while it shows the match (#494): leaves for Home; the clock pauses with the tab.
+     * Anywhere else it is this stack unchanged.
+     */
+    fun leaveFreePlay(): BackStack = if (screens.isEmpty() && tab == Destination.FreePlay) copy(tab = Destination.Home) else this
+
+    /**
+     * AC-JOG-07: a free match always lives on the "Jogo livre" tab (bottom bar visible), never as a full screen,
+     * so leaving it is a tab change that pauses the clock instead of a pop that leaves it running.
+     */
+    fun showFreeMatchOnTab(): BackStack = copy(tab = Destination.FreePlay, screens = emptyList())
+
     /** Pops the top full screen; at the root returns this unchanged (see [canGoBack]). */
     fun pop(): BackStack = if (screens.isEmpty()) this else copy(screens = screens.dropLast(1))
 

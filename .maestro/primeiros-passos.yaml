@@ -1,0 +1,26 @@
+# Primeiros passos: instalação limpa, primeira lição bloqueada até concluir ou pular os Primeiros passos.
+# Atalhos de debug: docs/qa/atalhos.md (a semente só vale na partida do processo: troca de tela = stopApp + openLink). Roda pelo scripts/qa/run-maestro.sh,
+# que limpa o logcat antes, grava ChessTier/Voice (e ChessTier) em logcat.txt da pasta do roteiro e copia os prints com o nome do takeScreenshot.
+# Cada passo afirma texto concreto da tela esperada (título, botão, balão): tela vazia ou errada FALHA o roteiro (nada de assertVisible ".*").
+appId: chesstier.app
+---
+- clearState
+- openLink: chesstier-debug://open/lessons/first-steps?name=Teste&coach=sarah
+- extendedWaitUntil:
+    visible: "Primeiros passos"
+    timeout: 60000
+- takeScreenshot: primeiros-passos-01-abertura
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: "Primeiros passos"
+- takeScreenshot: primeiros-passos-02-depois-da-fala
+- pressKey: back
+- extendedWaitUntil:
+    visible: "ANDAR 1 · ELO 0–400"
+    timeout: 15000
+# O cartão "Primeiros passos" é o ÚLTIMO da lista (depois das 15 lições, em TutorLessons; o Voltar de lessons/first-steps cai nela): fora da tela, não aparece na hierarquia até rolar.
+- scrollUntilVisible:
+    element:
+      text: "Primeiros passos"
+    timeout: 30000
+- takeScreenshot: primeiros-passos-03-lista-de-licoes

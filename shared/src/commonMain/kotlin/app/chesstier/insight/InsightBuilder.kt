@@ -11,7 +11,16 @@ object InsightBuilder {
         OpeningDetectors.all + TacticDetectors.material + PinSkewerDetector.all + TacticDetectors.forcing + StructureDetectors.all + StrategyDetectors.all + EndgameDetectors.all
 
     /** A partir da análise do motor (#3). */
-    fun build(analysis: MoveAnalysis, isPlayer: Boolean, movesUci: List<String>? = null): MoveInsight {
+    fun build(
+        analysis: MoveAnalysis,
+        isPlayer: Boolean,
+        movesUci: List<String>? = null,
+        /** Chances de vitória do jogador nos lances anteriores (para a oscilação). */
+        history: List<Double> = emptyList(),
+        /** Ameaça do adversário na posição depois do lance (só depois do lance do tutor). */
+        threat: app.chesstier.coach.threat.Threat? = null,
+        startFen: String? = null,
+    ): MoveInsight {
         val refutation = if (analysis.quality == MoveQuality.MISTAKE || analysis.quality == MoveQuality.BLUNDER) {
             analysis.after.best?.pvUci?.take(3)
         } else {
@@ -26,9 +35,35 @@ object InsightBuilder {
             movesUci = movesUci,
             ply = analysis.ply,
             refutation = refutation,
+            startFen = startFen,
         )
-        return insight.copy(explanations = app.chesstier.coach.explain.ExplanationBuilder.build(analysis, isPlayer))
+        return insight.copy(
+            explanations = app.chesstier.coach.explain.ExplanationBuilder.build(analysis, isPlayer),
+            read = readOf(analysis, isPlayer, history, threat),
+        )
     }
+
+    /** A leitura da posição depois do lance, do ponto de vista do jogador (a análise vem do ponto de vista de quem jogou). */
+    private fun readOf(
+        a: MoveAnalysis,
+        isPlayer: Boolean,
+        history: List<Double>,
+        threat: app.chesstier.coach.threat.Threat?,
+    ): app.chesstier.coach.read.PositionRead? = runCatching {
+        val player = if (isPlayer) a.mover else if (a.mover == app.chesstier.analysis.Side.WHITE) app.chesstier.analysis.Side.BLACK else app.chesstier.analysis.Side.WHITE
+        fun mine(pct: Double) = if (isPlayer) pct else 100.0 - pct
+        app.chesstier.coach.read.PositionRead.of(
+            fen = a.fenAfter,
+            ply = a.ply,
+            player = player,
+            winPctBefore = mine(a.winPctBefore),
+            winPctAfter = mine(a.winPctAfter),
+            history = history,
+            lines = a.after.lines,
+            threat = threat,
+            played = app.chesstier.coach.read.PlayedMove(a.fenBefore, a.uci),
+        )
+    }.getOrNull()
 
     fun build(
         fenBefore: String,
@@ -39,11 +74,12 @@ object InsightBuilder {
         movesUci: List<String>? = null,
         ply: Int? = null,
         refutation: List<String>? = null,
+        startFen: String? = null,
     ): MoveInsight {
         val before = ChessGame.fromFen(fenBefore)
         val move = Move.fromUci(uci) ?: error("Lance inválido: $uci")
         require(before.isLegal(move)) { "Lance ilegal na posição: $uci" }
-        val ctx = MoveContext(before, move, movesUci, ply ?: plyOf(fenBefore), quality, bestUci)
+        val ctx = MoveContext(before, move, movesUci, ply ?: plyOf(fenBefore), quality, bestUci, startFen)
         val concepts = detectors.flatMap { d -> runCatching { d.detect(ctx) }.getOrDefault(emptyList()) }
             .sortedByDescending { it.weight }
         return MoveInsight(
@@ -81,7 +117,7 @@ object InsightBuilder {
         if (target != null && see(c.boardBefore, best) >= value(target)) {
             out += ConceptHit(Concept.MISSED_HANGING, listOf(best.from, best.to), listOf(PieceType.of(target)))
         }
-        val alt = MoveContext(c.before, best, c.movesUci, c.ply, MoveQuality.BEST, null)
+        val alt = MoveContext(c.before, best, c.movesUci, c.ply, MoveQuality.BEST, null, c.startFen)
         out += TacticDetectors.fork(alt)
         return out
     }

@@ -22,6 +22,7 @@ Regra do Tássio: tudo que for pesado de processamento roda aqui no PC local, n�
 - Pendente de decisão do Tássio: a coach atual é a **Lia** (mulher). Com voz masculina, criar um coach homem novo
   no registro (Coaches.kt) ou manter a Lia só em texto.
 - ElevenLabs foi descartado por enquanto: ele quer modelos abertos.
+- **Atualização (épico #562)**: o épico volta a usar o **ElevenLabs** (voz da Sarah). A linha acima fica como histórico da decisão de modelos abertos. O catálogo de falas (etapa 1, `catalog_falas.py`) não chama a API nem gasta créditos.
 
 ## O que foi testado (na VM da nuvem, só CPU, por isso qualidade/velocidade inferiores)
 | Modelo | Licença | Resultado |

@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.chesstier.academy.AcademyResume
 import app.chesstier.academy.AcademyAreaId
@@ -30,7 +31,7 @@ import org.jetbrains.compose.resources.getString
 @Composable
 fun EndgamesRoute(itemId: String?, onBack: () -> Unit) {
     val env = LocalEndgamesEnvironment.current ?: remember { EndgamesEnvironment.isolated() }
-    var lessonId by remember { mutableStateOf(itemId?.takeIf { EndgameCatalog.byId(it) != null }) }
+    var lessonId by rememberSaveable { mutableStateOf(itemId?.takeIf { EndgameCatalog.byId(it) != null }) }
     var progress by remember { mutableIntStateOf(0) }
     val lesson = lessonId?.let(EndgameCatalog::byId)
 
@@ -46,9 +47,9 @@ fun EndgamesRoute(itemId: String?, onBack: () -> Unit) {
     val themes = LocalThemeTraining.current
     val packId = lesson?.let { TrainingThemes.packFor(TrainingTrack.ENDGAMES, it.id) }
     val canTrain = themes != null && packId != null && rememberHasTrainingPack("endgames", packId)
-    var training by remember(lessonId) { mutableStateOf(false) }
+    var training by rememberSaveable(lessonId) { mutableStateOf(false) }
     if (training && lesson != null && packId != null && themes != null) {
-        val subject = TrainingSubject(packId, null, null, null, TrainingHeading.levels(lesson.level.number, lesson.level.number), stringResource(groupTitle(lesson.group)))
+        val subject = TrainingSubject(packId, null, null, TrainingHeading.levels(lesson.level.number, lesson.level.number), stringResource(groupTitle(lesson.group)))
         TrainingRoute("endgames", subject, themes.reviews, onBack = { training = false }, onFinished = themes.onFinished)
         return
     }

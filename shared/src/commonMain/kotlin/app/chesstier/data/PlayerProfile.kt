@@ -5,11 +5,15 @@ import kotlinx.serialization.Serializable
 /** Nome que o perfil usava antes de existir "sem nome": perfis salvos ainda o trazem e valem como sem nome. */
 const val LEGACY_DEFAULT_NAME = "Jogador"
 
-/** Coach de quem cria o perfil agora. */
-const val NEW_PROFILE_COACH_ID = "phael"
+/** Nome para tratar o jogador, ou "" quando não há: vazio, só espaços ou o [LEGACY_DEFAULT_NAME] antigo valem como sem nome. */
+fun effectiveName(name: String): String =
+    name.trim().takeUnless { it.isEmpty() || it.equals(LEGACY_DEFAULT_NAME, ignoreCase = true) }.orEmpty()
 
-/** Coach de perfis salvos antes de o campo existir (a única que havia então): leitura nunca troca o coach de quem já joga. */
-const val LEGACY_COACH_ID = "lia"
+/** Coach de quem cria o perfil agora. */
+const val NEW_PROFILE_COACH_ID = "sarah"
+
+/** Coach de perfis salvos sem o campo `coachId` (quem nunca escolheu um coach): migram para a Sarah, a primeira tutora (#548, #629, #643). */
+const val LEGACY_COACH_ID = NEW_PROFILE_COACH_ID
 
 @Serializable
 data class PlayerProfile(
@@ -37,6 +41,8 @@ data class PlayerProfile(
     /** Retry after a mistake (#63): good move found with no hint / after at least one hint. */
     val retriesFoundAlone: Int = 0,
     val retriesFoundWithHint: Int = 0,
+    /** Acessibilidade: true = o balão mostra a fala inteira de uma vez, sem revelar palavra a palavra com a voz. */
+    val showFullTextAtOnce: Boolean = false,
 )
 
 @Serializable

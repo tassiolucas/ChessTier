@@ -4,14 +4,14 @@ import app.chesstier.ui.academy.AcademyAreaRoute
 import app.chesstier.ui.academy.AcademyHomeScreen
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,12 +20,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import app.chesstier.TrainingFacade
 import app.chesstier.navigation.BackStack
 import app.chesstier.journey.EloRules
 import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.Roster
+import app.chesstier.game.FreePlayClock
 import app.chesstier.game.FreePlayEntry
+import app.chesstier.game.FreePlayTab
 import app.chesstier.navigation.Destination
 import app.chesstier.ui.badge.BadgeEarnedScreen
 import app.chesstier.ui.home.HomeHubActions
@@ -35,12 +38,18 @@ import app.chesstier.lessons.Lesson
 import app.chesstier.lessons.intro
 import app.chesstier.lessons.afterIntroVideo
 import app.chesstier.navigation.immersive
-import app.chesstier.lessons.introVideoSource
 import app.chesstier.lessons.introVideoVolume
 import app.chesstier.lessons.tutorCardEntry
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import app.chesstier.journey.board
 import app.chesstier.ui.lessons.LessonPuzzleScreen
+import app.chesstier.ui.lessons.firststeps.FirstStepsScreen
+import app.chesstier.resources.Res
+import app.chesstier.resources.lesson_first_steps_passed
+import app.chesstier.resources.mistake_theme_opening
+import org.jetbrains.compose.resources.stringResource
 import app.chesstier.ui.home.HomeHubScreen
 import app.chesstier.ui.lessons.LessonsContent
 import app.chesstier.ui.intro.IntroScreen
@@ -55,6 +64,8 @@ import app.chesstier.ui.training.TrainingScreen
 import app.chesstier.ui.training.currentOpponentId
 
 expect fun createDefaultFacade(): TrainingFacade
+
+private val FreePlayTabSaver = Saver<FreePlayTab, Boolean>(save = { it.matchOpen }, restore = { FreePlayTab(it) })
 
 private val BackStackSaver = Saver<BackStack, List<String>>(
     save = { it.toKeys() },
@@ -71,10 +82,17 @@ fun ChessTierApp(
     initialBadge: app.chesstier.badge.BadgeEvent? = null,
     /** Scripted launches (debug build) start without the first-run welcome. */
     skipWelcome: Boolean = false,
+    /** Scripted launches (debug build): what to start once the app is up (a match, the last review). */
+    launchAction: app.chesstier.navigation.LaunchAction? = null,
+    /** Theme of the app; follows the system unless a screen test pins it (#570). */
+    night: Boolean = androidx.compose.foundation.isSystemInDarkTheme(),
+    /** Test hook (#475): simulate system bars; production leaves it at the system value. */
+    insets: androidx.compose.foundation.layout.WindowInsets = androidx.compose.foundation.layout.WindowInsets.Companion.safeDrawing,
 ) {
     var stack by rememberSaveable(stateSaver = BackStackSaver) { mutableStateOf(if (introEnabled) FirstRun.initialStack(initialStack, facade.boardPreference, skipWelcome) else initialStack) }
     // FEN chosen by "Jogar a partir daqui" (#303) for the next free match; null = the usual start.
-    var openingStartFen by rememberSaveable { mutableStateOf<String?>(null) }
+    // The ficha whose "Jogar a partir daqui" opened the free setup: the game starts at move one and the bot follows the book (#522).
+    var openingStudy by rememberSaveable { mutableStateOf<String?>(null) }
     var introDismissed by rememberSaveable { mutableStateOf(!introEnabled) }
     // Opponents whose intro already played this session (ids joined by ","): they reopen on the final frame.
     var seenIntros by rememberSaveable { mutableStateOf("") }
@@ -88,16 +106,47 @@ fun ChessTierApp(
         if (badgeEarned != null && stack.current != Destination.BadgeEarned) stack = stack.push(Destination.BadgeEarned)
     }
     val connect: () -> Unit = onConnectBoard ?: { }
+    // Free play tab (#494): holds whether the match is on display.
+    var freeTab by rememberSaveable(stateSaver = FreePlayTabSaver) { mutableStateOf(FreePlayTab()) }
+    var launchActionDone by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(launchAction) {
+        if (launchAction == null || launchActionDone) return@LaunchedEffect
+        launchActionDone = true
+        when (launchAction) {
+            is app.chesstier.navigation.LaunchAction.StartFreeMatch -> {
+                facade.beginFreeMatch(launchAction.setup)
+                freeTab = freeTab.start()
+                stack = stack.showFreeMatchOnTab() // AC-JOG-07: on the tab, with the bar; Voltar pauses
+            }
+            is app.chesstier.navigation.LaunchAction.StartTrailMatch -> TutorLessons.SARAH.lessons.getOrNull(launchAction.number - 1)?.let {
+                facade.beginTrailMatch(it, TutorLessons.SARAH)
+                stack = stack.push(Destination.Match())
+            }
+            app.chesstier.navigation.LaunchAction.OpenLastReview ->
+                if (facade.openReview(facade.recentGames.value.firstOrNull())) stack = stack.push(Destination.Match())
+            // The puzzle screen reads it (autoSolve below): nothing to start here.
+            app.chesstier.navigation.LaunchAction.SolvePuzzle -> Unit
+        }
+    }
     val coach = CoachCharacters.byId(profile.coachId)
     LaunchedEffect(coach.id) { facade.setVoice(coach.voice.toVoiceSpec()) }
     val stateHolder = rememberSaveableStateHolder()
     val openingsResume = androidx.compose.runtime.remember(facade) { app.chesstier.ui.academy.ResumeTarget(facade.openingsArea, facade.academyStore) }
+    // Free play tab (#494): the tab is the match itself; this holds whether it is on display.
+    val freeGameActive by facade.gameActive.collectAsState()
+    val freeMatchShown = stack.current == Destination.FreePlay && FreePlayEntry.of(freeGameActive, freeTab.matchOpen) == FreePlayEntry.Match
+    // The Elo celebration (#560) is a modal dialog: Back is "Continuar", and what is behind it is hidden from the screen reader.
+    val eloChange by facade.eloChange.collectAsState()
+    val celebrating = eloChange?.takeIf { stack.current !is Destination.Match && stack.current != Destination.BadgeEarned }
     val goBack: () -> Unit = {
+      if (celebrating != null) facade.dismissEloChange() else {
         if (stack.current == Destination.BadgeEarned) facade.dismissBadgeEarned()
-        if (stack.current is Destination.Match) facade.leaveMatch()
-        stack = FirstRun.back(stack, facade.boardPreference)
+        if (stack.current is Destination.Match || freeMatchShown) facade.leaveMatch() // fecha a cobertura da partida também no Jogo livre
+        stack = if (freeMatchShown) stack.leaveFreePlay() else FirstRun.back(stack, facade.boardPreference)
+      }
     }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var firstStepsNotice by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     // The tutor's card: her video the first time, the lessons afterwards (#283).
     val openTutorCard: () -> Unit = {
         scope.launch {
@@ -105,11 +154,17 @@ fun ChessTierApp(
             stack = stack.push(tutorCardEntry(id, facade.introVideoSeen(id)))
         }
     }
+    val sarahLessonLines = app.chesstier.ui.lessons.rememberSarahLessonLines()
     val enterStop: (Lesson, TutorLessons) -> Unit = { stop, tutor ->
-        when (stop.kind) {
+        // The game starts with "Primeiros passos" (#527): until it is done (or skipped) Sarah's trail opens there.
+        if (opensFirstSteps(tutor, facade.trail.value.firstStepsDone, facade.devMode.value)) stack = stack.push(Destination.FirstSteps)
+        else when (stop.kind) {
             is LessonFormat.Puzzles -> stack = stack.push(Destination.PlayLesson(stop.number, tutor.tutorId))
             else -> {
+                facade.cutSpeech() // tocar na lição é ação da pessoa: o que ainda falava do mapa não segura a abertura (#674)
                 facade.beginTrailMatch(stop, tutor)
+                // #623: the lesson opens with Sarah saying what it is about (the greeting of the game stays text only).
+                if (tutor == TutorLessons.SARAH) sarahLessonLines.pick(stop.number, app.chesstier.lessons.LessonMoment.OPEN)?.let(facade::speakLessonOpening)
                 // Sarah's matches keep following the current floor; the other tutors name themselves.
                 stack = stack.push(if (tutor == TutorLessons.SARAH) Destination.Match() else Destination.Match(tutor.tutorId))
             }
@@ -124,19 +179,58 @@ fun ChessTierApp(
             enterStop(stop, tutor)
         }
     }
-    PlatformBackHandler(enabled = stack.canGoBack, onBack = goBack)
+    val openingThemeLabel = stringResource(Res.string.mistake_theme_opening)
+    PlatformBackHandler(enabled = stack.canGoBack || freeMatchShown || celebrating != null, onBack = goBack)
+    // Free play: a saved unfinished game opens the tab on it; leaving the tab pauses, coming back resumes (#494).
+    val freeTabShown = stack.tab == Destination.FreePlay
+    var freeWasShown by remember { mutableStateOf(false) }
+    LaunchedEffect(freeTabShown) {
+        if (freeTabShown) freeTab = freeTab.withSavedGame(facade.hasResumableGame())
+        when (FreePlayClock.on(freeWasShown, freeTabShown, facade.gameActive.value)) {
+            FreePlayClock.Pause -> facade.pauseGame()
+            FreePlayClock.Resume -> facade.resumeGame()
+            FreePlayClock.Keep -> Unit
+        }
+        if (!freeTabShown && freeWasShown) freeTab = freeTab.leave(facade.gameActive.value)
+        freeWasShown = freeTabShown
+    }
 
-    ChessTierTheme {
+    val MatchRoute: @Composable (String?) -> Unit = { opponentId ->
+        // Every match belongs to a journey floor; its character coaches here.
+        val floorOpponent = Roster.byId(opponentId.orEmpty()) ?: Roster.forFloor(journey.currentFloor)
+        // Observed so a board change made on screen restyles the match too (#354).
+        facade.boardPreference.changes.collectAsState().value
+        val boardStyle = rememberBoardStyle(facade.boardLookFor(floorOpponent ?: LocalOpponent.current).board())
+        androidx.compose.runtime.CompositionLocalProvider(
+            LocalCoach provides momentCoach(coach, floorOpponent),
+            LocalChessStyle provides boardStyle,
+        ) {
+            PlayScreen(
+                facade = facade,
+                onConnectBoard = connect,
+                showIntro = !introDismissed && profile.gamesPlayed == 0,
+                onIntroDismissed = { introDismissed = true },
+                onBack = goBack,
+                onOpenLessons = { stack = stack.push(Destination.Lessons) },
+                opponentId = opponentId,
+                initialBadge = initialBadge,
+                onOpenBoardPicker = { stack = stack.push(Destination.BoardPicker) },
+                onOpenAcademy = { stack = stack.push(it) },
+            )
+        }
+    }
+
+    ChessTierTheme(night) {
       val animationSpeed by facade.animationSpeed.speed.collectAsState()
       var homeMenuOpen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-      androidx.compose.runtime.CompositionLocalProvider(LocalReduceMotion provides rememberSystemReduceMotion(), LocalSlideMs provides animationSpeed.slideMs, app.chesstier.academy.LocalJourney provides journey) {
+      androidx.compose.runtime.CompositionLocalProvider(LocalReduceMotion provides rememberSystemReduceMotion(), LocalAppMuted provides facade.voiceMuted.collectAsState().value, LocalSlideMs provides animationSpeed.slideMs, app.chesstier.academy.LocalJourney provides journey) {
       ProvidePlayerBoard(facade.boardPreference, app.chesstier.badge.unlockedTutorBoards(journey)) {
       androidx.compose.runtime.CompositionLocalProvider(
         LocalCoach provides CoachCharacters.byId(profile.coachId),
       ) {
         PaperBackground {
-            Column(Modifier.fillMaxSize()) {
-                Box(Modifier.weight(1f).fillMaxWidth().then(if (stack.current.immersive) Modifier else Modifier.windowInsetsPadding(WindowInsets.displayCutout))) {
+            Column(Modifier.fillMaxSize().then(if (celebrating != null) Modifier.clearAndSetSemantics {} else Modifier)) {
+                ScreenInsetsFrame(stack.current.immersive, stack.showsBottomBar, Modifier.weight(1f).fillMaxWidth(), insets) {
                     // Each destination keeps its own saved state while it is off screen.
                     stateHolder.SaveableStateProvider(stack.current.key) {
                         when (val destination = stack.current) {
@@ -163,6 +257,7 @@ fun ChessTierApp(
                                     // Locked floor or a tutor without lessons (restored state): nothing to show.
                                     LaunchedEffect(Unit) { stack = stack.pop() }
                                 } else {
+                                    LaunchedEffect(tutor.tutorId) { facade.prefetchTutorVoice(tutor.tutorId) }
                                     val progress = lessons.of(tutor.tutorId)
                                     LessonsContent(
                                         tutor, progress,
@@ -173,11 +268,14 @@ fun ChessTierApp(
                                 }
                             }
                             Destination.TutorLessons -> {
+                                LaunchedEffect(Unit) { facade.prefetchTutorVoice(TutorLessons.SARAH.tutorId) }
                                 val trailProgress by facade.trail.collectAsState()
                                 LessonsContent(
                                     TutorLessons.SARAH, trailProgress,
-                                    onOpenStop = { stop -> openStop(TutorLessons.SARAH, trailProgress, stop) },
-                                    onBack = goBack,
+                                    onOpenStop = { stop -> firstStepsNotice = false; openStop(TutorLessons.SARAH, trailProgress, stop) },
+                                    onBack = { firstStepsNotice = false; goBack() },
+                                    onOpenFirstSteps = { firstStepsNotice = false; stack = stack.push(Destination.FirstSteps) },
+                                    notice = if (firstStepsNotice) stringResource(Res.string.lesson_first_steps_passed) else null,
                                     // Only the boss, and only once every stop is done (bossIntro is null before that).
                                     onOpenBoss = { trailProgress.intro(TutorLessons.SARAH)?.let { stack = stack.push(it) } },
                                 )
@@ -189,16 +287,34 @@ fun ChessTierApp(
                                     LaunchedEffect(Unit) { stack = stack.pop() }
                                 } else {
                                     // Puzzles wear the player's board, the ambient one (ProvidePlayerBoard).
-                                    LessonPuzzleScreen(facade, tutor, stop, onBack = goBack)
+                                    LessonPuzzleScreen(facade, tutor, stop, onBack = goBack, autoSolve = launchAction == app.chesstier.navigation.LaunchAction.SolvePuzzle)
                                 }
                             }
-                            Destination.LessonReview -> app.chesstier.ui.lessons.LessonReviewScreen(facade, onBack = goBack)
+                            Destination.FirstSteps -> FirstStepsScreen(
+                                facade, onBack = goBack,
+                                // Done: leave the tutorial for the first lesson, which is open now.
+                                onNextLesson = {
+                                    goBack()
+                                    TutorLessons.SARAH.lessons.firstOrNull()?.let { enterStop(it, TutorLessons.SARAH) }
+                                },
+                                // Passed the "Já sei jogar" test: straight to the list, lição 1 open, a short notice there.
+                                onTestPassed = {
+                                    firstStepsNotice = true
+                                    goBack()
+                                },
+                            )
+                            Destination.LessonReview -> app.chesstier.ui.lessons.MistakeReviewScreen(facade, onBack = goBack, onPlay = { stack = stack.selectTab(Destination.FreePlay) })
                             Destination.Academy -> {
                                 val rating by facade.profile.collectAsState()
                                 app.chesstier.academy.openings.rememberOpeningsCatalogLoaded(facade.openingsArea)
                                 val home = facade.academyCatalog.home(rating.estimatedRating, facade.academyStore, journey)
+                                var welcome by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(facade.academyWelcome.onEntry()) }
                                 AcademyHomeScreen(
                                     home,
+                                    welcome = welcome,
+                                    onHelp = { welcome = facade.academyWelcome.onHelp() },
+                                    onWelcomeToggle = { welcome = facade.academyWelcome.onToggle(welcome) },
+                                    onWelcomeConfirm = { welcome = facade.academyWelcome.onConfirm(welcome) },
                                     onOpenArea = { stack = stack.push(Destination.forArea(it)) },
                                     onContinue = { resume -> Destination.forResume(resume)?.let { stack = stack.push(it) } },
                                 )
@@ -208,7 +324,7 @@ fun ChessTierApp(
                                 androidx.compose.runtime.CompositionLocalProvider(
                                     app.chesstier.ui.academy.endgames.LocalEndgamesEnvironment provides endgamesEnv,
                                     app.chesstier.ui.academy.LocalMiddlegameProgress provides facade.middlegameProgress,
-                                    app.chesstier.academy.training.LocalThemeTraining provides androidx.compose.runtime.remember(facade) { app.chesstier.academy.training.ThemeTrainingEnv(facade.themeReviews) { facade.awardAcademyTraining() } },
+                                    app.chesstier.academy.training.LocalThemeTraining provides androidx.compose.runtime.remember(facade) { app.chesstier.academy.training.ThemeTrainingEnv(facade.themeReviews, onFinished = { facade.awardAcademyTraining() }, onLessonDone = { facade.awardLessonWin() }) },
                                     app.chesstier.ui.academy.LocalNotationProgress provides facade.notationProgress,
                                     app.chesstier.ui.academy.LocalMiddlegameResume provides androidx.compose.runtime.remember(facade) { app.chesstier.ui.academy.ResumeTarget(facade.middlegameArea, facade.academyStore) },
                                 ) {
@@ -221,49 +337,27 @@ fun ChessTierApp(
                                 }
                                 app.chesstier.ui.badge.CollectiblesScreen(
                                     journey, devMode = facade.devMode.collectAsState().value,
-                                    seenVideos = seenVideos, boardPreference = facade.boardPreference,
+                                    seenVideos = seenVideos,
                                     onPlayVideo = { stack = stack.push(Destination.IntroVideo(it, replay = true)) },
+                                    onOpenBoards = { stack = stack.push(Destination.TutorBoards) },
                                 )
                             }
-                            Destination.FreePlay -> {
-                                val gameActive by facade.gameActive.collectAsState()
-                                when (FreePlayEntry.of(gameActive)) {
-                                    FreePlayEntry.Resume -> FreePlayResume(onResume = { stack = stack.push(Destination.Match()) })
-                                    FreePlayEntry.Setup -> FreeSetupRoute(
-                                        boardPreference = facade.boardPreference,
-                                        onBack = null,
-                                        onPickBoard = { stack = stack.push(Destination.BoardPicker) },
-                                        onStart = {
-                                            facade.beginFreeMatch(it)
-                                            stack = stack.push(Destination.Match())
-                                        },
-                                    )
-                                }
+                            Destination.TutorBoards -> app.chesstier.ui.badge.TutorBoardsScreen(journey, facade.boardPreference, onBack = goBack)
+                            Destination.FreePlay -> when (FreePlayEntry.of(freeGameActive, freeTab.matchOpen)) {
+                                FreePlayEntry.Match -> MatchRoute(null)
+                                FreePlayEntry.Setup -> FreeSetupRoute(
+                                    boardPreference = facade.boardPreference,
+                                    playerElo = EloRules.clamp(facade.profile.value.estimatedRating, journey),
+                                    onBack = null,
+                                    onPickBoard = { stack = stack.push(Destination.BoardPicker) },
+                                    onStart = {
+                                        facade.beginFreeMatch(it)
+                                        freeTab = freeTab.start()
+                                    },
+                                )
                             }
                             is Destination.Tab -> TabPlaceholder(destination)
-                            is Destination.Match -> {
-                                // Every match belongs to a journey floor; its character coaches here.
-                                val floorOpponent = Roster.byId(destination.opponentId.orEmpty()) ?: Roster.forFloor(journey.currentFloor)
-                                // Observed so a board change made on screen restyles the match too (#354).
-                                facade.boardPreference.changes.collectAsState().value
-                                val boardStyle = rememberBoardStyle(facade.boardLookFor(floorOpponent ?: LocalOpponent.current).board())
-                                androidx.compose.runtime.CompositionLocalProvider(
-                                    LocalCoach provides momentCoach(coach, floorOpponent),
-                                    LocalChessStyle provides boardStyle,
-                                ) {
-                                    PlayScreen(
-                                        facade = facade,
-                                        onConnectBoard = connect,
-                                        showIntro = !introDismissed && profile.gamesPlayed == 0,
-                                        onIntroDismissed = { introDismissed = true },
-                                        onBack = goBack,
-                                        onOpenLessons = { stack = stack.push(Destination.Lessons) },
-                                        opponentId = destination.opponentId,
-                                        initialBadge = initialBadge,
-                                        onOpenBoardPicker = { stack = stack.push(Destination.BoardPicker) },
-                                    )
-                                }
-                            }
+                            is Destination.Match -> MatchRoute(destination.opponentId)
                             Destination.OpeningsList -> app.chesstier.academy.openings.OpeningsListRoute(
                                 onBack = goBack,
                                 onOpen = { stack = stack.push(Destination.OpeningFicha(it)) },
@@ -271,19 +365,28 @@ fun ChessTierApp(
                             is Destination.OpeningFicha -> app.chesstier.academy.openings.FichaRoute(
                                 destination.id, facade.openingReviews, openingsResume, onBack = goBack,
                                 onTrain = { stack = stack.push(Destination.OpeningTrain(destination.id)) },
-                                onPlayHere = { fen -> openingStartFen = fen; stack = stack.push(Destination.FreeSetup) },
+                                onPlayHere = { openingStudy = destination.id; stack = stack.push(Destination.FreeSetup) },
                             )
                             is Destination.OpeningTrain -> app.chesstier.academy.openings.TrainRoute(destination.id, facade.openingReviews, openingsResume, onBack = goBack,
-                                onFinished = { facade.awardAcademyTraining() })
+                                onFinished = { facade.awardAcademyTraining() },
+                                onMistake = { fen, uci, name -> facade.reportMistake(app.chesstier.mistakes.MistakeOrigin.OPENING, fen, uci, name, openingThemeLabel) })
                             Destination.FreeSetup -> FreeSetupRoute(
                                 boardPreference = facade.boardPreference,
                                 playerElo = EloRules.clamp(facade.profile.value.estimatedRating, journey),
                                 onBack = goBack,
                                 onPickBoard = { stack = stack.push(Destination.BoardPicker) },
-                                onStart = {
-                                    facade.beginFreeMatch(it.copy(startFen = openingStartFen))
-                                    openingStartFen = null
-                                    stack = stack.replaceTop(Destination.Match())
+                                onStart = { setup ->
+                                    val study = openingStudy
+                                    openingStudy = null
+                                    scope.launch {
+                                        val book = study?.let { id ->
+                                            withContext(Dispatchers.Default) { openingBookSources.load() }
+                                                ?.let { app.chesstier.openings.book.BookPlan(it.tree, id) }
+                                        }
+                                        facade.beginFreeMatch(setup.copy(book = book))
+                                        freeTab = freeTab.start()
+                                        stack = stack.showFreeMatchOnTab() // AC-JOG-07
+                                    }
                                 },
                             )
                             Destination.Welcome -> FullScreenFrame(onBack = goBack) {
@@ -292,7 +395,6 @@ fun ChessTierApp(
                             Destination.BoardPicker -> BoardPickerRoute(
                                 facade.boardPreference,
                                 onBack = goBack,
-                                onDone = { stack = stack.pop() },
                             )
                             is Destination.Intro -> {
                                 val opponent = Roster.byId(destination.opponentId)
@@ -305,6 +407,8 @@ fun ChessTierApp(
                                             opponent = opponent,
                                             rematch = destination.rematch,
                                             startsLessons = destination.startsLessons,
+                                            onSpeak = { facade.speakLesson(it) },
+                                            onLeave = facade::stopLessonSpeech,
                                             onReplayVideo = if (destination.startsLessons) {
                                                 { stack = stack.push(Destination.IntroVideo(TutorLessons.SARAH.tutorId, replay = true)) }
                                             } else null,
@@ -333,12 +437,19 @@ fun ChessTierApp(
                                     val target = afterIntroVideo(destination.replay, presentation)
                                     stack = if (target == null) stack.pop() else stack.replaceTop(target)
                                 }
-                                // Plays at once: the cached pack file if there is one, else the bundled film. The pack downloads
-                                // in the background for next time; it never blocks the first showing (#397).
-                                val source = androidx.compose.runtime.remember(destination.tutorId) { facade.introVideoSourceNow(destination.tutorId) }
-                                // Launched on the app scope so leaving the screen when the film ends does not cancel the download.
-                                LaunchedEffect(destination.tutorId) { scope.launch { facade.introVideoPath(destination.tutorId) } }
+                                // The film lives only in the R2 pack: the cached file plays at once; else the pack downloads
+                                // (progress and "Pular" show meanwhile) and the film starts when it is verified.
+                                var source by androidx.compose.runtime.remember(destination.tutorId) { androidx.compose.runtime.mutableStateOf(facade.introVideoSourceNow(destination.tutorId)) }
+                                var downloadFailed by androidx.compose.runtime.remember(destination.tutorId) { androidx.compose.runtime.mutableStateOf(false) }
+                                // Launched on the app scope so leaving the screen does not cancel the download.
+                                LaunchedEffect(destination.tutorId) {
+                                    scope.launch {
+                                        val path = facade.introVideoPath(destination.tutorId)
+                                        if (path != null) source = app.chesstier.lessons.IntroVideoSource.LocalFile(path) else downloadFailed = true
+                                    }
+                                }
                                 val voiceMuted by facade.voiceMuted.collectAsState()
+                                val packProgress by facade.assets.progress.collectAsState()
                                 ImmersiveEffect(destination.immersive)
                                 IntroVideoPlayer(
                                     source = source,
@@ -346,6 +457,8 @@ fun ChessTierApp(
                                     onFinished = { scope.launch { facade.markIntroVideoSeen(destination.tutorId); next() } },
                                     // No player on this platform: go on without marking the video as seen.
                                     onUnavailable = next,
+                                    downloadProgress = packProgress,
+                                    downloadFailed = downloadFailed,
                                 )
                             }
                             Destination.BadgeEarned -> {
@@ -406,12 +519,8 @@ fun ChessTierApp(
             if (homeMenuOpen) {
                 HomeSettingsMenu(facade, onBoardPicker = { stack = stack.push(Destination.BoardPicker) }, onDismiss = { homeMenuOpen = false })
             }
-            val eloChange by facade.eloChange.collectAsState()
-            val celebrating = eloChange
-            if (celebrating != null && stack.current !is Destination.Match && stack.current != Destination.BadgeEarned) {
-                Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.BottomCenter) {
-                    app.chesstier.ui.home.EloCelebration(celebrating, onContinue = facade::dismissEloChange)
-                }
+            if (celebrating != null) {
+                app.chesstier.ui.home.EloCelebration(celebrating, onContinue = facade::dismissEloChange)
             }
         }
       }
@@ -419,3 +528,7 @@ fun ChessTierApp(
       }
     }
 }
+
+/** Sarah's trail starts at "Primeiros passos" (#527) until it is done or skipped; Dev Mode goes straight to the lessons. */
+internal fun opensFirstSteps(tutor: TutorLessons, firstStepsDone: Boolean, devMode: Boolean): Boolean =
+    tutor == TutorLessons.SARAH && !firstStepsDone && !devMode

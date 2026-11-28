@@ -1,12 +1,14 @@
 package app.chesstier.sim
 
+import app.chesstier.coach.director.CoachFrequency
+import app.chesstier.coach.director.Intent
 import app.chesstier.data.ActiveGameSession
 import app.chesstier.insight.Concept
 import kotlin.test.Test
 
 /**
  * Detectores de final da #69 numa partida que chega a um final de rei e peão contra rei: com o rei adversário
- * fora do quadrado, o avanço do peão é comentado pela regra do quadrado. A partida é uma sequência de capturas
+ * fora do quadrado, o lance f7 é detectado como regra do quadrado e o diretor comenta o avanço do peão passado (P2). A partida é uma sequência de capturas
  * legais até sobrar o peão f das brancas (o simulador retoma partidas a partir da posição inicial). As três
  * ideias de final (quadrado, rei na frente do peão, oposição) são provadas sem a UI em KingPawnGameInsightTest
  * (shared/commonTest), com posições clássicas em EndgameDetectorsTest.
@@ -23,21 +25,28 @@ class CenariosFinalTest {
     @Test
     fun finalDeReiEPeaoComentado() = simular(
         "final-rei-e-peao",
+        momentoDeEnsino = true,
         sessaoSalva = ActiveGameSession(movesUci = partida),
         oponente = listOf("f5g6"),
     ) {
         abrirJogar()
+        // Spec #561 (D2): em frequência Normal a classe C espera 4 meios-lances desde a última fala; o roteiro joga o
+        // lance 2 meios-lances depois da dica de fase, então pede a frequência Muito.
+        facade.setCoachFrequency(CoachFrequency.MANY)
         val total = lances.size
         tocar("f6f7")
         esperar("lance f6f7 feito", timeoutMs = 10_000) { lances.size > total }
         esperar("análise de f7", timeoutMs = 15_000) { facade.insights.value.any { it.isPlayer && it.san == "f7" } }
-        esperar("fala sobre o final", timeoutMs = 15_000) { falas.any { it.focus?.concept == Concept.SQUARE_RULE } }
+        // Spec #561: no mesmo lance P2 (peão passado chega à 7ª, prioridade 60) e P1 (regra do quadrado, 55) disputam a
+        // única fala, e vence a de maior prioridade. A regra do quadrado segue detectada (abaixo) e provada sem a UI.
+        esperar("fala sobre o avanço do peão passado", timeoutMs = 15_000) { falas.any { it.intent == Intent.PASSED_PAWN } }
         val insights = facade.insights.value
         for (i in insights) nota("${i.san}: ${i.concepts.joinToString { it.concept.id }}")
         nota("falas: ${falas.joinToString { "${it.intent}/${it.focus?.concept}" }}")
         conferir("f7 é regra do quadrado") { insights.first { it.isPlayer && it.san == "f7" }.concepts.any { it.concept == Concept.SQUARE_RULE } }
-        conferir("o diretor fala a regra do quadrado uma vez") { falas.count { it.focus?.concept == Concept.SQUARE_RULE } == 1 }
-        conferir("o peão passado não rouba a fala de final") { falas.none { it.focus?.concept == Concept.PASSED_PAWN_PUSH } }
+        conferir("o diretor fala o avanço do peão uma vez, sem segunda fala no lance") {
+            falas.count { it.intent == Intent.PASSED_PAWN } == 1 && falas.count { it.insight?.san == "f7" } == 1
+        }
         print("fim")
     }
 }

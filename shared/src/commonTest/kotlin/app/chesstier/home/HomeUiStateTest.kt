@@ -21,6 +21,16 @@ class HomeUiStateTest {
     private val floorTwoLesson3 = journey(FloorProgress.Won, FloorProgress.Training(2))
 
     @Test
+    fun `legacy Jogador and blank names count as no name on the home greeting`() {
+        for (name in listOf("", "   ", "Jogador", " jogador ", "JOGADOR")) {
+            val state = HomeUiState.from(PlayerProfile(name = name), JourneyProgress(), null)
+            assertEquals("", state.playerName, "name='$name'")
+        }
+        assertEquals("Tássio", HomeUiState.from(profile, JourneyProgress(), null).playerName)
+        assertEquals("Jogadora", HomeUiState.from(PlayerProfile(name = "Jogadora"), JourneyProgress(), null).playerName)
+    }
+
+    @Test
     fun `fresh journey shows floor one with no lessons and everything else locked`() {
         val state = HomeUiState.from(profile, JourneyProgress(), null)
         assertEquals(1, state.tier)
@@ -140,6 +150,12 @@ class HomeUiStateTest {
     @Test
     fun `review appears with a saved game`() {
         assertTrue(HomeUiState.from(profile, JourneyProgress(), someGame).showReview)
+    }
+
+    @Test
+    fun `training appears when a mistake is on record, even before any puzzle`() {
+        assertTrue(HomeUiState.from(profile, JourneyProgress(), null, mistakesPending = 1).showTraining)
+        assertFalse(HomeUiState.from(profile, JourneyProgress(), null, mistakesPending = 0).showTraining)
     }
 
     @Test

@@ -13,7 +13,10 @@ import app.chesstier.engine.NativeChessEngine
 import app.chesstier.speech.AndroidSpeechEngine
 import app.chesstier.speech.SpeechQueue
 import app.chesstier.speech.pack.AndroidAudioPlayer
+import app.chesstier.BuildConfig
+import app.chesstier.speech.pack.AssetVoicePackSeed
 import app.chesstier.speech.pack.FileVoicePackStore
+import app.chesstier.speech.pack.SeededVoicePackStore
 import app.chesstier.speech.pack.PackSpeechEngine
 import app.chesstier.speech.pack.VoicePackConfig
 import app.chesstier.speech.pack.VoicePackRepository
@@ -45,18 +48,20 @@ actual fun createDefaultFacade(): TrainingFacade {
         ?: error("Contexto Android ausente")
     val app = context.applicationContext
     Lc0Runtime.context = app
-    // baseUrl vazio até a #93 publicar o pacote: nada muda, o coach fala só pelo TTS.
+    // VOICE_BASE_URL vazio (build sem -PvoiceBaseUrl): sem pacote. A Sarah nunca usa o TTS do sistema (#612):
+    // sem áudio ou sem rede, ela fica só em texto; os outros coaches seguem com o TTS como antes.
+    val voiceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val voicePack = VoicePackRepository(
-        config = VoicePackConfig(),
+        config = VoicePackConfig(baseUrl = BuildConfig.VOICE_BASE_URL, ttsFreeCoaches = setOf("sarah")),
         source = defaultVoicePackSource(),
-        store = FileVoicePackStore(File(app.filesDir, "voicepack")),
-        scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+        store = SeededVoicePackStore(FileVoicePackStore(File(app.filesDir, "voicepack")), AssetVoicePackSeed(app.assets)), // pacote inicial no APK: as primeiras falas nunca dependem de rede
+        scope = voiceScope,
     )
     return TrainingFacade(
         board = AndroidChessnutBoard(app),
         engine = NativeChessEngine(),
         progress = LocalProgressRepository(SharedPreferencesStore(app)),
-        speech = SpeechQueue(PackSpeechEngine(AndroidSpeechEngine(app), voicePack, AndroidAudioPlayer(app))),
+        speech = SpeechQueue(PackSpeechEngine(AndroidSpeechEngine(app), voicePack, AndroidAudioPlayer(app), voiceScope)),
         voicePack = voicePack,
         sessions = SessionRepository(SharedPreferencesStore(app)),
         writer = createDefaultCoachWriter(Random.Default),

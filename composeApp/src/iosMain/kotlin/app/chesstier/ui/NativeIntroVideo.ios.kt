@@ -34,16 +34,13 @@ import platform.QuartzCore.CATransaction
 import platform.QuartzCore.kCATransactionDisableActions
 import platform.UIKit.UIView
 
-/** Compose resources are copied into the app bundle under this folder. */
-private const val BUNDLED_PATH = "compose-resources/composeResources/app.chesstier.resources/files/sarah_intro.mp4"
-
 private const val PROGRESS_POLL_MS = 250L
 private const val MS_PER_SECOND = 1000.0
 private const val PREFERRED_TIMESCALE = 600
 
 private fun IntroVideoSource.toUrl(): NSURL? {
     val path = when (this) {
-        IntroVideoSource.Bundled -> NSBundle.mainBundle.resourcePath?.let { "$it/$BUNDLED_PATH" }
+        IntroVideoSource.Pending -> null
         is IntroVideoSource.LocalFile -> path
     }
     return path?.takeIf { NSFileManager.defaultManager.fileExistsAtPath(it) }?.let { NSURL.fileURLWithPath(it) }
@@ -57,6 +54,7 @@ actual fun NativeIntroVideo(
     paused: Boolean,
     seek: SeekRequest?,
     onProgress: (positionMs: Long, durationMs: Long) -> Unit,
+    onFirstFrame: () -> Unit,
     onFinished: () -> Unit,
     onUnavailable: () -> Unit,
     modifier: Modifier,
@@ -64,6 +62,7 @@ actual fun NativeIntroVideo(
     val url = remember(source) { source.toUrl() }
     val finished = rememberUpdatedState(onFinished)
     val unavailable = rememberUpdatedState(onUnavailable)
+    val firstFrame = rememberUpdatedState(onFirstFrame)
     val progress = rememberUpdatedState(onProgress)
     if (url == null) {
         LaunchedEffect(Unit) { unavailable.value() }
@@ -88,6 +87,7 @@ actual fun NativeIntroVideo(
         while (true) {
             val duration = player.currentItem?.duration?.let { CMTimeGetSeconds(it) }?.takeIf { it.isFinite() } ?: 0.0 // NaN until loaded
             val position = CMTimeGetSeconds(player.currentTime()).takeIf { it.isFinite() } ?: 0.0
+            if (position > 0.0) firstFrame.value()
             progress.value((position * MS_PER_SECOND).toLong(), (duration * MS_PER_SECOND).toLong())
             delay(PROGRESS_POLL_MS)
         }
