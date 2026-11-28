@@ -68,6 +68,8 @@ private fun walk(pack: TrainingPack, policy: Policy): Int {
     return actions
 }
 
+// AC-TRE-05 (docs/aceite/treino.md, #491): o monte não fecha o app ao tocar Continuar. Os 69 pacotes rodam a sessão
+// inteira (intro, guiado, sozinho, difíceis, repetir, monte, fim) chamando view() como a tela; qualquer exceção reprova.
 class ShippedFullSessionTest {
     @Test fun thereAre69Packs() = assertEquals(69, packs().size)
 

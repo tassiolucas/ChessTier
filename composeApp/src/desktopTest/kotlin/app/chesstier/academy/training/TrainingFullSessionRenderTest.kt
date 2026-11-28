@@ -23,6 +23,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /** #491: every view of a full session of every shipped pack is drawn by the real screen, with hits, misses and help. */
+// AC-TRE-05 (#491): cada TrainingView da sessão completa é desenhada pela tela real, sem exceção.
 class TrainingFullSessionRenderTest {
     private val dir = File("src/commonMain/composeResources/files/training")
     /** Drawing is slow (about 6 s a pack): the Bird of the report and one pack of each other phase; the session test covers all 69. */

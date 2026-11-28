@@ -11,6 +11,7 @@ import kotlin.test.assertNotNull
  * one line "run <from><to>..." for the guided, alone and repeat runs (the same moves) and one "card <from><to>" per card of the pile, in pile order.
  * This test keeps the file equal to what the shipped pack asks for.
  */
+// AC-TRE-05 (#491): o roteiro do emulador (bird-plan.txt) tem de ser igual ao pacote da Bird que vai no APK.
 class BirdPlanTest {
     private val pack = assertNotNull(TrainingPackReader.parse(File("../composeApp/src/commonMain/composeResources/files/training/openings/bird.json").readText()))
 

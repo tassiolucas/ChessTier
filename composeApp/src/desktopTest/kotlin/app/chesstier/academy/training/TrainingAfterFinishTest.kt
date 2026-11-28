@@ -13,6 +13,7 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /** #491: the screens the student lands on after "Continuar" (ficha, list, Academia) draw with the Bird review saved. */
+// AC-TRE-05 (#491): as telas de destino do "Continuar" (ficha da Bird, lista, Academia) desenham sem exceção.
 class TrainingAfterFinishTest {
     @Test fun screensAfterFinishingBirdDraw() {
         listOf(Grade.PASS, Grade.FAIL).forEach { grade ->
