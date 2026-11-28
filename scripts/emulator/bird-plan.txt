@@ -1,0 +1,6 @@
+run f2f4 g1f3 e2e3
+card f2f4
+card g1f3
+card e2e3
+card f1e2
+card e1g1

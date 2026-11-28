@@ -828,6 +828,76 @@
         "@warm Assunto novo pra hoje: {titulo}.",
         "Vamos aprender uma coisa nova: {titulo}.",
         "@warm Tema novo, {nome}: {titulo}. Vamos devagar, uma ideia por vez."
+      ],
+      "CONTROLS_CENTER": [
+        "@warm Assunto novo: {titulo}. Veja só: o centro manda no tabuleiro.",
+        "Vamos treinar {titulo}: o centro manda no tabuleiro.",
+        "@warm Tema novo, {nome}: {titulo}. O centro manda no tabuleiro, e eu te mostro com calma."
+      ],
+      "EARLY_QUEEN": [
+        "@warm Assunto novo: {titulo}. Veja só: a dama só sai depois das outras peças.",
+        "Vamos treinar {titulo}: a dama só sai depois das outras peças.",
+        "@warm Tema novo, {nome}: {titulo}. A dama só sai depois das outras peças, e eu te mostro com calma."
+      ],
+      "CHECKMATE": [
+        "@warm Assunto novo: {titulo}. Veja só: achar o xeque-mate.",
+        "Vamos treinar {titulo}: achar o xeque-mate.",
+        "@warm Tema novo, {nome}: {titulo}. Achar o xeque-mate, e eu te mostro com calma."
+      ],
+      "SEMI_OPEN_FILE": [
+        "@warm Assunto novo: {titulo}. Veja só: a torre na coluna semiaberta aponta para o peão dele.",
+        "Vamos treinar {titulo}: a torre na coluna semiaberta aponta para o peão dele.",
+        "@warm Tema novo, {nome}: {titulo}. A torre na coluna semiaberta aponta para o peão dele, e eu te mostro com calma."
+      ],
+      "ROOK_ON_SEVENTH": [
+        "@warm Assunto novo: {titulo}. Veja só: a torre na sétima fileira pressiona os peões.",
+        "Vamos treinar {titulo}: a torre na sétima fileira pressiona os peões.",
+        "@warm Tema novo, {nome}: {titulo}. A torre na sétima fileira pressiona os peões, e eu te mostro com calma."
+      ],
+      "KNIGHT_OUTPOST": [
+        "@warm Assunto novo: {titulo}. Veja só: o cavalo apoiado num posto avançado incomoda muito.",
+        "Vamos treinar {titulo}: o cavalo apoiado num posto avançado incomoda muito.",
+        "@warm Tema novo, {nome}: {titulo}. O cavalo apoiado num posto avançado incomoda muito, e eu te mostro com calma."
+      ],
+      "HOLE_NEAR_KING": [
+        "@warm Assunto novo: {titulo}. Veja só: a casa fraca perto do rei é um bom alvo.",
+        "Vamos treinar {titulo}: a casa fraca perto do rei é um bom alvo.",
+        "@warm Tema novo, {nome}: {titulo}. A casa fraca perto do rei é um bom alvo, e eu te mostro com calma."
+      ],
+      "BISHOP_PAIR_GAINED": [
+        "@warm Assunto novo: {titulo}. Veja só: os dois bispos juntos cobrem todas as casas.",
+        "Vamos treinar {titulo}: os dois bispos juntos cobrem todas as casas.",
+        "@warm Tema novo, {nome}: {titulo}. Os dois bispos juntos cobrem todas as casas, e eu te mostro com calma."
+      ],
+      "ISOLATES_ENEMY_PAWN": [
+        "@warm Assunto novo: {titulo}. Veja só: o peão isolado fica sem ajuda para se defender.",
+        "Vamos treinar {titulo}: o peão isolado fica sem ajuda para se defender.",
+        "@warm Tema novo, {nome}: {titulo}. O peão isolado fica sem ajuda para se defender, e eu te mostro com calma."
+      ],
+      "SQUARE_RULE": [
+        "@warm Assunto novo: {titulo}. Veja só: o quadrado mostra se o rei alcança o peão.",
+        "Vamos treinar {titulo}: o quadrado mostra se o rei alcança o peão.",
+        "@warm Tema novo, {nome}: {titulo}. O quadrado mostra se o rei alcança o peão, e eu te mostro com calma."
+      ],
+      "OPPOSITION": [
+        "@warm Assunto novo: {titulo}. Veja só: a oposição decide quem manda no final de peões.",
+        "Vamos treinar {titulo}: a oposição decide quem manda no final de peões.",
+        "@warm Tema novo, {nome}: {titulo}. A oposição decide quem manda no final de peões, e eu te mostro com calma."
+      ],
+      "KING_IN_FRONT_OF_PAWN": [
+        "@warm Assunto novo: {titulo}. Veja só: o rei na frente do peão abre caminho para ele.",
+        "Vamos treinar {titulo}: o rei na frente do peão abre caminho para ele.",
+        "@warm Tema novo, {nome}: {titulo}. O rei na frente do peão abre caminho para ele, e eu te mostro com calma."
+      ],
+      "LUCENA_BRIDGE": [
+        "@warm Assunto novo: {titulo}. Veja só: a ponte da Lucena protege o rei dos xeques e coroa o peão.",
+        "Vamos treinar {titulo}: a ponte da Lucena protege o rei dos xeques e coroa o peão.",
+        "@warm Tema novo, {nome}: {titulo}. A ponte da Lucena protege o rei dos xeques e coroa o peão, e eu te mostro com calma."
+      ],
+      "PHILIDOR_DEFENSE": [
+        "@warm Assunto novo: {titulo}. Veja só: a defesa de Philidor segura o empate contra torre e peão.",
+        "Vamos treinar {titulo}: a defesa de Philidor segura o empate contra torre e peão.",
+        "@warm Tema novo, {nome}: {titulo}. A defesa de Philidor segura o empate contra torre e peão, e eu te mostro com calma."
       ]
     },
     "KNOWLEDGE_MASTERED": {
@@ -900,6 +970,76 @@
         "@warm Conhecimento dominado: {titulo}! Você joga isso sem pensar.",
         "Pronto: {titulo} já é seu. Parabéns, {nome}!",
         "@warm Mais um tema dominado: {titulo}. Tudo isso vem de prática."
+      ],
+      "CONTROLS_CENTER": [
+        "@warm Você dominou: {titulo}! Agora você controla o centro.",
+        "{titulo}: dominado. Dá pra ver: você controla o centro.",
+        "@warm Mandou bem, {nome}: você controla o centro. {titulo} já faz parte do seu jogo."
+      ],
+      "EARLY_QUEEN": [
+        "@warm Você dominou: {titulo}! Agora sua dama espera a hora certa.",
+        "{titulo}: dominado. Dá pra ver: sua dama espera a hora certa.",
+        "@warm Mandou bem, {nome}: sua dama espera a hora certa. {titulo} já faz parte do seu jogo."
+      ],
+      "CHECKMATE": [
+        "@warm Você dominou: {titulo}! Agora você acha o xeque-mate.",
+        "{titulo}: dominado. Dá pra ver: você acha o xeque-mate.",
+        "@warm Mandou bem, {nome}: você acha o xeque-mate. {titulo} já faz parte do seu jogo."
+      ],
+      "SEMI_OPEN_FILE": [
+        "@warm Você dominou: {titulo}! Agora sua torre usa a coluna semiaberta.",
+        "{titulo}: dominado. Dá pra ver: sua torre usa a coluna semiaberta.",
+        "@warm Mandou bem, {nome}: sua torre usa a coluna semiaberta. {titulo} já faz parte do seu jogo."
+      ],
+      "ROOK_ON_SEVENTH": [
+        "@warm Você dominou: {titulo}! Agora sua torre chega à sétima fileira.",
+        "{titulo}: dominado. Dá pra ver: sua torre chega à sétima fileira.",
+        "@warm Mandou bem, {nome}: sua torre chega à sétima fileira. {titulo} já faz parte do seu jogo."
+      ],
+      "KNIGHT_OUTPOST": [
+        "@warm Você dominou: {titulo}! Agora seu cavalo ocupa o posto avançado.",
+        "{titulo}: dominado. Dá pra ver: seu cavalo ocupa o posto avançado.",
+        "@warm Mandou bem, {nome}: seu cavalo ocupa o posto avançado. {titulo} já faz parte do seu jogo."
+      ],
+      "HOLE_NEAR_KING": [
+        "@warm Você dominou: {titulo}! Agora você ocupa a casa fraca.",
+        "{titulo}: dominado. Dá pra ver: você ocupa a casa fraca.",
+        "@warm Mandou bem, {nome}: você ocupa a casa fraca. {titulo} já faz parte do seu jogo."
+      ],
+      "BISHOP_PAIR_GAINED": [
+        "@warm Você dominou: {titulo}! Agora você fica com o par de bispos.",
+        "{titulo}: dominado. Dá pra ver: você fica com o par de bispos.",
+        "@warm Mandou bem, {nome}: você fica com o par de bispos. {titulo} já faz parte do seu jogo."
+      ],
+      "ISOLATES_ENEMY_PAWN": [
+        "@warm Você dominou: {titulo}! Agora você isola o peão dele.",
+        "{titulo}: dominado. Dá pra ver: você isola o peão dele.",
+        "@warm Mandou bem, {nome}: você isola o peão dele. {titulo} já faz parte do seu jogo."
+      ],
+      "SQUARE_RULE": [
+        "@warm Você dominou: {titulo}! Agora você aplica a regra do quadrado.",
+        "{titulo}: dominado. Dá pra ver: você aplica a regra do quadrado.",
+        "@warm Mandou bem, {nome}: você aplica a regra do quadrado. {titulo} já faz parte do seu jogo."
+      ],
+      "OPPOSITION": [
+        "@warm Você dominou: {titulo}! Agora você toma a oposição.",
+        "{titulo}: dominado. Dá pra ver: você toma a oposição.",
+        "@warm Mandou bem, {nome}: você toma a oposição. {titulo} já faz parte do seu jogo."
+      ],
+      "KING_IN_FRONT_OF_PAWN": [
+        "@warm Você dominou: {titulo}! Agora você põe o rei na frente do peão.",
+        "{titulo}: dominado. Dá pra ver: você põe o rei na frente do peão.",
+        "@warm Mandou bem, {nome}: você põe o rei na frente do peão. {titulo} já faz parte do seu jogo."
+      ],
+      "LUCENA_BRIDGE": [
+        "@warm Você dominou: {titulo}! Agora você constrói a ponte da Lucena.",
+        "{titulo}: dominado. Dá pra ver: você constrói a ponte da Lucena.",
+        "@warm Mandou bem, {nome}: você constrói a ponte da Lucena. {titulo} já faz parte do seu jogo."
+      ],
+      "PHILIDOR_DEFENSE": [
+        "@warm Você dominou: {titulo}! Agora você segura o empate com a defesa de Philidor.",
+        "{titulo}: dominado. Dá pra ver: você segura o empate com a defesa de Philidor.",
+        "@warm Mandou bem, {nome}: você segura o empate com a defesa de Philidor. {titulo} já faz parte do seu jogo."
       ]
     },
     "PHASE_TIP": {

@@ -267,6 +267,8 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
 # A slow runner leaves minutes without a tap (dumps take up to 30 s each) and the screen went black mid-scenario (#568): keep it on.
+# The Google app (googlequicksearchbox) ANRs on the loaded runner and freezes the launcher (run 44941382266): disable it.
+adb shell pm disable-user --user 0 com.google.android.googlequicksearchbox || true
 adb shell svc power stayawake true || true; adb shell settings put system screen_off_timeout 1800000 || true
 adb shell input keyevent KEYCODE_HOME; sleep 30
 
@@ -290,13 +292,104 @@ launch_app() { # launch_app <launcher | target>
   done
   return 1
 }
+# Bird training (#491), following bird-plan.txt (a test keeps that file equal to the shipped pack). The release build has
+# no deep link (DebugLaunch is a stub there), so the scenario reaches the ficha through the UI: Academia > Aberturas >
+# family A (Flanco e irregulares) > ficha > "Treinar a linha". Every move waits for a text that only the screen waiting for the student
+# shows (the board settling after a move hides its texts, #519), so a tap never lands on a board that is still moving.
+# Order played: guided; alone with one wrong move on purpose (it feeds "Os difíceis"); the hard one; the alone run again;
+# then the pile. Card 1 is turned over with "Pedir ajuda" and comes back after two others: 1 2 3 1 4 5.
+BIRD_WRONG=e2e4
+wait_tap_exact() { # wait_tap_exact <label> [timeout]: like wait_tap, but the whole text must equal the label
+  local end=$(( $(date +%s) + ${2:-20} )) xy
+  while [ "$(date +%s)" -lt "$end" ]; do
+    dump
+    if xy=$(python3 -I "$HERE/uidump.py" exact "$OUT/ui.xml" "$1"); then tap_confirmed $xy; return; fi
+    sleep 1
+  done
+  echo "text not on screen: $1"; return 1
+}
+bird_to_ficha() {
+  wait_tap_exact "Academia" 30 || return 1
+  CONFIRM=0 wait_tap "Entendi" 8 || true # first-open sheet of the Academia
+  wait_tap "Treine a linha, lance a lance" 30 || return 1 # card Aberturas
+  # No typing: the soft keyboard of the emulator garbles `input text` (run 44931497899: "Birdf gt gt ..."). Bird is in family A.
+  scroll_tap "Abrir família Flanco" 40 "Abrir família Flanco" || return 1
+  scroll_tap "Abertura Bird" 40 "Buscar abertura" || return 1
+  scroll_tap "Treinar a linha" 40 "Treinar a linha"
+}
+bird_intro() { wait_text "Novo treino" 30 && scroll_tap "Começar" 60 "Novo treino"; }
+bird_play() { # bird_play <wait-for-text> <uci>: waits for the screen that takes the move, then plays it
+  wait_text "$1" 40 || return 1
+  move "${2:0:2}" "${2:2:2}"; sleep 1
+}
+bird_run() { # bird_run <wait-for-text>: the three moves of the line
+  local m; for m in $(grep '^run ' "$HERE/bird-plan.txt" | cut -d' ' -f2-); do bird_play "$1" "$m" || return 1; done
+}
+bird_alone_with_error() { # first move wrong: "Jogar de novo" puts the line back, then the right moves
+  local m first=1
+  for m in $(grep '^run ' "$HERE/bird-plan.txt" | cut -d' ' -f2-); do
+    if [ "$first" = 1 ]; then
+      first=0
+      bird_play "Sua vez" "$BIRD_WRONG" || return 1
+      wait_tap "Jogar de novo" 20 || return 1
+    fi
+    bird_play "Sua vez" "$m" || return 1
+  done
+}
+bird_hardest() { # the position that caught the student: "Ver dica", then the line's move
+  wait_text "Os difíceis" 60 || return 1
+  wait_tap "Ver dica" 20 || return 1
+  move "$(grep '^run ' "$HERE/bird-plan.txt" | cut -d' ' -f2 | cut -c1-2)" "$(grep '^run ' "$HERE/bird-plan.txt" | cut -d' ' -f2 | cut -c3-4)"
+}
+bird_card() { # bird_card <uci> [help]: waits for the card on the table, optionally turns it over, plays its move
+  wait_text "E agora, o que você joga" 30 || return 1
+  if [ "${2:-}" = help ]; then wait_tap "Pedir ajuda" 10 || return 1; wait_text "Agora jogue esse lance" 10 || return 1; fi
+  move "${1:0:2}" "${1:2:2}"; sleep 1
+}
+bird_pile() {
+  local plan c; plan=($(grep '^card ' "$HERE/bird-plan.txt" | cut -d' ' -f2))
+  # 1 (with help, it comes back after two others), 2, 3, 1 again, 4, 5
+  for c in 0:help 1: 2: 0: 3: 4:; do bird_card "${plan[${c%%:*}]}" "${c##*:}" || return 1; done
+}
+# Artifact storage can be unavailable: the diagnosis goes to the step log. The crash buffer is cleared at the start of
+# every scenario, so a FATAL found here belongs to this scenario.
+app_alive() {
+  local pid crash; sleep 3
+  pid=$(adb shell pidof chesstier.app | tr -d '\r'); echo "pidof chesstier.app: '${pid}'"
+  crash=$(adb logcat -b crash -d -v brief 2>/dev/null | tail -40)
+  if [ -z "$pid" ] || grep -q "FATAL EXCEPTION" <<<"$crash"; then
+    echo "app_alive failed: $([ -z "$pid" ] && echo 'process is gone' || echo 'process alive')"
+    echo "::group::crash buffer (last 40 lines)"; printf '%s\n' "$crash"; echo "::endgroup::"
+    return 1
+  fi
+}
+
+# The crash buffer is cleared at scenario start (and before a cold motive open), which would hide a crash that
+# happened after the last app_alive of the previous scenario. Before any clear, look for a FATAL EXCEPTION of
+# chesstier.app: if there is one, the scenario that was running fails and the FATAL is printed.
+CUR_SCEN=''; CUR_REQ=0
+crash_gate() {
+  local crash; [ -n "$CUR_SCEN" ] || return 0
+  crash=$(adb logcat -b crash -d -v brief 2>/dev/null)
+  grep -A6 "FATAL EXCEPTION" <<<"$crash" | grep -q "Process: chesstier\.app" || return 0
+  echo "::group::FATAL EXCEPTION chesstier.app in scenario $CUR_SCEN"
+  grep -A25 "FATAL EXCEPTION" <<<"$crash" | head -60
+  echo "::endgroup::"
+  echo "scenario $CUR_SCEN: FALHOU (FATAL EXCEPTION de chesstier.app no buffer crash)"
+  SCEN_ROWS=${SCEN_ROWS/"| $CUR_SCEN | $([ "$CUR_REQ" = 1 ] && echo sim || echo não) | OK |"/"| $CUR_SCEN | $([ "$CUR_REQ" = 1 ] && echo sim || echo não) | FALHOU (FATAL) |"}
+  [ "$CUR_REQ" = 1 ] && FAILED=1
+  return 0
+}
 # scenario <name> <required 1|0> <start: launcher | <target>> <body function>
 scenario() {
   local name=$1 req=$2 start=$3 body=$4 s=$(date +%s) res=OK
   [ -z "${ONLY:-}" ] || [ "$ONLY" = "$name" ] || return 0
   echo "::group::scenario $name"
+  crash_gate # FATAL of the previous scenario, before the buffer is cleared
+  CUR_SCEN=$name; CUR_REQ=$req
   SCEN_OK=1; SCEN=$name; rec_start "$name"
   adb shell am force-stop chesstier.app; adb shell pm clear chesstier.app >/dev/null
+  adb logcat -b crash -c # an old FATAL (earlier scenario) must not count in app_alive
   adb shell input keyevent KEYCODE_HOME; sleep 8 # let the runner settle: back-to-back cold starts caused ANRs
   MOVE_DIGEST=
   step "$name-start" launch_app "$start"
@@ -470,6 +563,21 @@ body_settings() {
   step home wait_text "Início" 30
   step settings tap_expect "Menu" "Ajustes do jogo" 20
 }
+body_bird() {
+  step bird-welcome scroll_tap "Começar" 90 "Boas-vindas"
+  step bird-board choose_board
+  step bird-home env_confirm0 wait_tap "Início" 30
+  step bird-ficha bird_to_ficha
+  step bird-intro bird_intro
+  step bird-guided bird_run "Siga a seta verde"
+  step bird-alone bird_alone_with_error
+  step bird-hardest bird_hardest
+  step bird-repeat bird_run "Sua vez"
+  step bird-pile bird_pile
+  step bird-done wait_text "Agora é sua" 30
+  step bird-continue scroll_tap "Continuar" 30 "Agora é sua"
+  step bird-alive app_alive
+}
 # #547: opening a tactic theme froze the app ("ChessTier não está respondendo"). Every motive of the catalog is
 # opened through the debug deep link; the first open is cold (the pool of lesson packs is read then). Needs the
 # first position on screen within MOTIVE_OPEN_S, no "ANR in" in logcat, and a main-thread dump (kill -3) taken
@@ -489,7 +597,7 @@ main_thread_dump() { # main_thread_dump <label>: thread dump of the app (needs a
 }
 open_motive() { # open_motive <key> <cold 1|0>
   local key=$1 cold=$2 s=$(date +%s) took
-  [ "$cold" = 1 ] && { adb shell am force-stop chesstier.app; adb logcat -c; }
+  [ "$cold" = 1 ] && { crash_gate; adb shell am force-stop chesstier.app; adb logcat -c; }
   adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE \
     -n chesstier.app/app.chesstier.MainActivity -d "chesstier-debug://open/academy/$key" --ez skipWelcome true >/dev/null
   [ "$cold" = 1 ] && main_thread_dump "$key, 3 s after launch" # best effort, never fails the step
@@ -584,6 +692,7 @@ scenario open-app 1 launcher body_open_app
 scenario lessons 1 lessons/1 body_lessons
 scenario free-play 1 free-play body_free_play
 scenario academy 1 academy/fork body_academy
+scenario bird-training 1 launcher body_bird
 scenario menus 1 home body_menus
 scenario lesson1 1 lessons/1 body_lesson1
 scenario academy-flow 1 academy body_academy_flow
@@ -593,6 +702,7 @@ scenario settings 1 home body_settings
 scenario tactics-motives 1 home body_tactics_motives
 scenario free-review 1 review body_free_review
 
+crash_gate # the last scenario has no next one to check it
 kill "$LOG" 2>/dev/null
 { printf '\n| Cenário | Obrigatório | Resultado | Segundos |\n|---|---|---|---|\n'; printf "$SCEN_ROWS"
   printf '\nTotal dos cenários: %d s\n' $(( $(date +%s) - T0 )); } >> "$SUMMARY"

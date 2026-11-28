@@ -121,7 +121,9 @@ fun ChessTierApp(
                 stack = stack.showFreeMatchOnTab() // AC-JOG-07: on the tab, with the bar; Voltar pauses
             }
             is app.chesstier.navigation.LaunchAction.StartTrailMatch -> TutorLessons.SARAH.lessons.getOrNull(launchAction.number - 1)?.let {
-                facade.beginTrailMatch(it, TutorLessons.SARAH)
+                // Debug `fen=`: a copy of the trail with the asked position; the stop does not count for the real progress.
+                val trail = launchAction.fen?.let { fen -> TutorLessons.SARAH.withStartFen(launchAction.number, fen) } ?: TutorLessons.SARAH
+                facade.beginTrailMatch(trail.lessons[launchAction.number - 1], trail)
                 stack = stack.push(Destination.Match())
             }
             app.chesstier.navigation.LaunchAction.OpenLastReview ->
@@ -344,6 +346,7 @@ fun ChessTierApp(
                                     onOpenBoards = { stack = stack.push(Destination.TutorBoards) },
                                 )
                             }
+                            Destination.Progress -> app.chesstier.ui.progress.KnowledgeProgressScreen(facade, onBack = goBack)
                             Destination.TutorBoards -> app.chesstier.ui.badge.TutorBoardsScreen(journey, facade.boardPreference, onBack = goBack)
                             Destination.FreePlay -> when (FreePlayEntry.of(freeGameActive, freeTab.matchOpen)) {
                                 FreePlayEntry.Match -> MatchRoute(null)
@@ -519,7 +522,7 @@ fun ChessTierApp(
             }
             app.chesstier.ui.dev.DevOverlay(facade)
             if (homeMenuOpen) {
-                HomeSettingsMenu(facade, onBoardPicker = { stack = stack.push(Destination.BoardPicker) }, onDismiss = { homeMenuOpen = false })
+                HomeSettingsMenu(facade, onBoardPicker = { stack = stack.push(Destination.BoardPicker) }, onProgress = { stack = stack.push(Destination.Progress) }, onDismiss = { homeMenuOpen = false })
             }
             if (celebrating != null) {
                 app.chesstier.ui.home.EloCelebration(celebrating, onContinue = facade::dismissEloChange)

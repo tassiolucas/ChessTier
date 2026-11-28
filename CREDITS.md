@@ -73,3 +73,9 @@ licenças de cada um precisam ser conferidas e registradas aqui e em `licenses/`
 Os pacotes por andar do modo aulas (`composeApp/.../files/lessons/`, gerados por `tools/puzzles/build_floors.py`)
 vêm do mesmo [Lichess puzzle database](https://database.lichess.org/#puzzles), dedicado ao domínio público (CC0 1.0).
 As posições "construídas" (`tools/puzzles/constructed.tsv`) são escritas por nós.
+
+## Obras de domínio público consultadas
+Como referência de conceitos e posições clássicas, sem copiar texto: José Raúl Capablanca, *Chess Fundamentals*
+([Project Gutenberg #33870](https://www.gutenberg.org/ebooks/33870)); Aron Nimzowitsch, *Meu Sistema* (original, 1925);
+Emanuel Lasker, Wilhelm Steinitz, Howard Staunton e Philidor. Detalhes e política em
+[`docs/conteudo/FONTES.md`](docs/conteudo/FONTES.md).
