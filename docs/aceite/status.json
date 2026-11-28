@@ -353,6 +353,12 @@
     "status": "pendente",
     "ultima_evidencia": "em desenvolvimento (PR #702, correção pós-QA)."
   },
+  "AC-AUL-35": {
+    "issue": "#705",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "em desenvolvimento."
+  },
   "AC-DEV-01": {
     "issue": "#231 (aberta)",
     "roteiro": "maestro",

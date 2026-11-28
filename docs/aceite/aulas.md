@@ -312,3 +312,14 @@
 - **Roteiro:** unit
 - **Issue/PR:** #699
 - **Status conhecido:** em desenvolvimento.
+
+### AC-AUL-35: "Libera com" sem ambiguidade e partida de FEN não conta conceito de abertura
+- **Pedido:** achados baixos do QA do #702: "'Libera com: Garfo, Contar atacantes e defensores (exercícios)' faz o '(exercícios)' parecer valer para os dois; marcar por item." e "Partida iniciada de FEN de meio-jogo conta 'Desenvolver as peças' por lances que não são de abertura; o detector deveria ignorar posições que não começam na inicial." (issue #705, 2026-11-28)
+- **Critério:**
+  - No cartão "Libera com", cada pré-requisito leva a própria marca quando a lista mistura os dois tipos: "(partidas)" para o que se pratica em partida e "(exercícios)" para o praticado só por exercício. Ex.: "Libera com: Garfo (partidas), Contar atacantes e defensores (exercícios)".
+  - Lista só com pré-requisito de exercício e um item só continuam como em AC-AUL-34 ("Libera com: Desvio (exercícios)"); sem pré-requisito de exercício, o cartão não ganha a linha.
+  - Partida que começa de um FEN diferente da posição inicial (lição de partida, "jogar a partir daqui", trilha) não marca nenhum conceito da trilha de abertura: Desenvolver peças menores, Controlar o centro, Rocar, Dama cedo demais, Mesma peça duas vezes e Lance de teoria. Partida da posição inicial segue marcando como antes (inclusive quando o FEN informado é o da posição inicial).
+- **Prova:** unit (`ProgressTextsTest` e `OpeningFromFenTest`).
+- **Roteiro:** unit
+- **Issue/PR:** #705
+- **Status conhecido:** em desenvolvimento. O início a frio de ~70 s após `pm clear` com semente (item 3 da issue) é investigação no aparelho, fora deste critério.
