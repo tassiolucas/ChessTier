@@ -1,6 +1,8 @@
 # Currículo do ChessTier — rascunho para aprovação (#60)
 
-Status: **RASCUNHO — aguardando aprovação do Tássio.** Nada aqui virou JSON ainda.
+Status: **APROVADO em 28/11 (Mesa de aprovação); lote 1 implementado (37 nós) no PR da #60.**
+Decisões: (1) só `[ok]`/`[#68]`/`[#69]`, os `[—]` ficam para o lote 2; (2) sem detector = "praticado só por exercício"; (3) ideias por abertura vão para a #58; (4) maestria 2 na tática, 3 no resto (nós novos).
+Ajustes do lote 1: `profilaxia` e `seguranca-do-rei` perderam o pré-requisito `rotina-pensamento` (é `[—]`); `posto-avancado`, `par-de-bispos`, `bispo-bom-ruim` e `quando-trocar` dependem de `peca-boa-ma`, que é só exercício e não trava (AC-AUL-30).
 Depois de aprovado, vira `KnowledgeTree` (`shared/.../knowledge/Knowledge.kt`), com testes de integridade.
 
 ## Como ler
