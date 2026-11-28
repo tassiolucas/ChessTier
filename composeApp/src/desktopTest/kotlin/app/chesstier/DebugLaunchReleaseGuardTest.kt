@@ -61,6 +61,13 @@ class DebugLaunchReleaseGuardTest {
         )
     }
 
+    // AC-DEV-03: o atalho `fen=startpos` só existe no resolvedor inerte (shared) e no código debug; o stub de release nem o conhece.
+    @Test
+    fun `the startpos shortcut is known only to the launch resolver and the debug source set`() {
+        assertEquals(listOf("shared/src/commonMain/kotlin/app/chesstier/navigation/LaunchTarget.kt"), mentions("startpos"))
+        assertTrue("startpos" !in File(src, "androidRelease/kotlin/app/chesstier/DebugLaunch.kt").readText())
+    }
+
     @Test
     fun `the release stub neither seeds nor resolves anything`() {
         val stub = File(src, "androidRelease/kotlin/app/chesstier/DebugLaunch.kt").readText()
