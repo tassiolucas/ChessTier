@@ -38,6 +38,9 @@ object ProgressTexts {
         KnowledgeState.PRACTICING -> "Praticando"
         KnowledgeState.MASTERED -> "Dominado"
     }
+    const val AVAILABLE = "Disponível"
+    /** Rótulo do nó: "Disponível" quando está bloqueado só no estado gravado mas os pré-requisitos já estão dominados (AC-AUL-34). */
+    fun label(book: KnowledgeBook, node: KnowledgeNode) = if (book.isAvailable(node)) AVAILABLE else state(book.state(node.id))
     fun summary(tier: Tier, mastered: Int, total: Int) = "Nível ${tier.title} · $mastered de $total dominados"
     fun trackCount(mastered: Int, total: Int) = "$mastered/$total"
 }
@@ -69,12 +72,13 @@ private fun TrackSection(track: Track, nodes: List<KnowledgeNode>, book: Knowled
             Text(track.title, style = MaterialTheme.typography.titleLarge)
             Text(ProgressTexts.trackCount(mastered, nodes.size), style = MaterialTheme.typography.labelLarge.copy(color = ChessTier.colors.support))
         }
-        nodes.forEach { NodeRow(it, book.state(it.id)) }
+        nodes.forEach { NodeRow(it, book) }
     }
 }
 
 @Composable
-private fun NodeRow(node: KnowledgeNode, state: KnowledgeState) {
+private fun NodeRow(node: KnowledgeNode, book: KnowledgeBook) {
+    val state = book.state(node.id)
     Row(
         Modifier.fillMaxWidth().hairline(ChessTier.colors.line).padding(horizontal = 10.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -86,6 +90,6 @@ private fun NodeRow(node: KnowledgeNode, state: KnowledgeState) {
                 Text(ProgressTexts.EXERCISE_ONLY, style = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support))
             }
         }
-        Tag(ProgressTexts.state(state), if (state == KnowledgeState.MASTERED) ChessTier.colors.accent else ChessTier.colors.support)
+        Tag(ProgressTexts.label(book, node), if (state == KnowledgeState.MASTERED || book.isAvailable(node)) ChessTier.colors.accent else ChessTier.colors.support)
     }
 }

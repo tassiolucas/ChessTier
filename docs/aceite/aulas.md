@@ -297,3 +297,15 @@
 - **Roteiro:** desktop-print
 - **Issue/PR:** #60
 - **Status conhecido:** entregue no PR do lote 1.
+
+### AC-AUL-34: perfil novo mostra os nós sem pré-requisito como "Disponível", não "Bloqueado"
+- **Pedido:** achado do QA do #697: "Perfil novo: todos os nós aparecem 'Bloqueado', inclusive os sem pré-requisito. Os raiz deveriam aparecer disponíveis." (issue #699, 2026-11-28)
+- **Critério:**
+  - Num perfil novo (livro vazio), todo nó sem pré-requisito aparece "Disponível" em "Meu progresso".
+  - Nó com pré-requisito ainda não dominado continua "Bloqueado"; ao dominar o pré-requisito, o nó passa a "Disponível".
+  - Nó já apresentado, praticando ou dominado mantém o estado dele.
+  - O estado gravado no livro não muda (só a exibição): o motor de maestria segue apresentando o nó pela regra de hoje.
+- **Prova:** unit.
+- **Roteiro:** unit
+- **Issue/PR:** #699
+- **Status conhecido:** em desenvolvimento.

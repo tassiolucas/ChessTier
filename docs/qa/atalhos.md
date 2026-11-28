@@ -27,6 +27,7 @@ adb shell am start -n chesstier.app/app.chesstier.MainActivity -e target puzzle/
 | `firstSteps` | "Primeiros passos" feito (lição 1 abre) | `1`/`0` |
 | `completed` | lições da trilha da Sarah concluídas; `>0` implica `firstSteps` | 0..15 |
 | `anim` | velocidade das animações (a preferência do menu da partida) | `slow` (450 ms), `normal` (260), `fast` (130) |
+| `mastered` | conceitos da árvore já **dominados** (aparecem "Dominado" em Meu progresso; quem depende deles vira "Disponível"). Ids separados por vírgula, de `KnowledgeTree` (ex.: `pecas-soltas,garfo`); id inexistente recusa a semente inteira. Não semeia pré-requisitos sozinho: liste-os. Só no debug (`DebugLaunchReleaseGuardTest`, AC-DEV-03) | ids (`pecas-soltas,garfo`) |
 | `lastGame` | grava uma partida perdida (mate do louco, 1 lance-chave) para a revisão | `1`/`0` |
 
 Essa partida semeada não conta para o Elo nem para `games`.

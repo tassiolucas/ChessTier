@@ -19,3 +19,15 @@
 - **Roteiro:** maestro
 - **Issue/PR:** #266
 - **Status conhecido:** fechada s/ PR.
+
+### AC-DEV-03: a semente de debug `mastered=<ids>` semeia conceitos dominados, e só no debug
+- **Pedido:** achado do QA do #697: "Falta semente de debug mastered=<ids> no DebugSeed para provar conceitos que dependem de outros (ex.: Trocar quando está na frente depende de pecas-soltas)" (issue #699, 2026-11-28)
+- **Critério:**
+  - `mastered=pecas-soltas,garfo` deixa esses nós "Dominado" em "Meu progresso", e quem depende deles passa a "Disponível".
+  - Id que não existe na árvore recusa a semente inteira (nada é semeado pela metade).
+  - Documentado em `docs/qa/atalhos.md`.
+  - O release não contém o parâmetro nem o código que o aplica (`DebugLaunchReleaseGuardTest`).
+- **Prova:** unit.
+- **Roteiro:** unit
+- **Issue/PR:** #699
+- **Status conhecido:** em desenvolvimento.
