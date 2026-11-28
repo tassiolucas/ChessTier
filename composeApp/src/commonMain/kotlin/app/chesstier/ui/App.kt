@@ -4,11 +4,10 @@ import app.chesstier.ui.academy.AcademyAreaRoute
 import app.chesstier.ui.academy.AcademyHomeScreen
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.produceState
@@ -87,6 +86,8 @@ fun ChessTierApp(
     launchAction: app.chesstier.navigation.LaunchAction? = null,
     /** Theme of the app; follows the system unless a screen test pins it (#570). */
     night: Boolean = androidx.compose.foundation.isSystemInDarkTheme(),
+    /** Test hook (#475): simulate system bars; production leaves it at the system value. */
+    insets: androidx.compose.foundation.layout.WindowInsets = androidx.compose.foundation.layout.WindowInsets.Companion.safeDrawing,
 ) {
     var stack by rememberSaveable(stateSaver = BackStackSaver) { mutableStateOf(if (introEnabled) FirstRun.initialStack(initialStack, facade.boardPreference, skipWelcome) else initialStack) }
     // FEN chosen by "Jogar a partir daqui" (#303) for the next free match; null = the usual start.
@@ -227,7 +228,7 @@ fun ChessTierApp(
       ) {
         PaperBackground {
             Column(Modifier.fillMaxSize().then(if (celebrating != null) Modifier.clearAndSetSemantics {} else Modifier)) {
-                Box(Modifier.weight(1f).fillMaxWidth().then(if (stack.current.immersive) Modifier else Modifier.windowInsetsPadding(WindowInsets.displayCutout))) {
+                ScreenInsetsFrame(stack.current.immersive, stack.showsBottomBar, Modifier.weight(1f).fillMaxWidth(), insets) {
                     // Each destination keeps its own saved state while it is off screen.
                     stateHolder.SaveableStateProvider(stack.current.key) {
                         when (val destination = stack.current) {

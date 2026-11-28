@@ -11,7 +11,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
@@ -131,22 +135,28 @@ fun IntroFrame(
     onReplayVideo: (() -> Unit)? = null,
 ) {
     val colors = ChessTier.colors
-    Column(modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            Scene(state.scene.eased())
-            Character(opponent, state.character, Modifier.align(Alignment.BottomCenter).fillMaxHeight(0.92f))
-        }
-        Box(Modifier.fillMaxWidth().height(2.dp).background(colors.ink))
-        Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 16.dp)) {
-            Greeting(opponent, state.bubble, examDay = !startsLessons && !rematch, Modifier.padding(top = 84.dp))
-            Plate(opponent, state, Modifier.align(Alignment.TopStart))
-        }
-        Choice(opponent, rematch, startsLessons, state.choices, onChallenge)
-        if (startsLessons && onReplayVideo != null) {
-            ChessButton(
-                stringResource(Res.string.intro_replay_video), ButtonKind.Text, onReplayVideo,
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp).graphicsLayer { alpha = state.choices.eased() },
-            )
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        // The text block scrolls past 65% of the height, so the scene keeps a strip and the button stays reachable (#475).
+        val textMax = maxHeight * 0.65f
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                Scene(state.scene.eased())
+                Character(opponent, state.character, Modifier.align(Alignment.BottomCenter).fillMaxHeight(0.92f))
+            }
+            Box(Modifier.fillMaxWidth().height(2.dp).background(colors.ink))
+            Column(Modifier.heightIn(max = textMax).verticalScroll(rememberScrollState())) {
+                Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 16.dp)) {
+                    Greeting(opponent, state.bubble, examDay = !startsLessons && !rematch, Modifier.padding(top = 84.dp))
+                    Plate(opponent, state, Modifier.align(Alignment.TopStart))
+                }
+                Choice(opponent, rematch, startsLessons, state.choices, onChallenge)
+                if (startsLessons && onReplayVideo != null) {
+                    ChessButton(
+                        stringResource(Res.string.intro_replay_video), ButtonKind.Text, onReplayVideo,
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp).graphicsLayer { alpha = state.choices.eased() },
+                    )
+                }
+            }
         }
     }
 }
