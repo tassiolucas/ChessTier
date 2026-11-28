@@ -253,6 +253,11 @@
     <string name="match_menu_voice_unavailable">Sem voz pt-BR</string>
     <string name="match_menu_close">Fechar</string>
     <string name="settings_game_title">Ajustes do jogo</string>
+    <string name="settings_heavy_title">Baixar conteúdo pesado</string>
+    <string name="settings_heavy_wifi">Só no Wi-Fi</string>
+    <string name="settings_heavy_mobile">Wi-Fi e dados móveis</string>
+    <string name="settings_heavy_hint">Redes do motor, vozes e vídeos. Sem Wi-Fi, o app usa o motor básico e a voz fica só em texto.</string>
+    <string name="settings_heavy_held">Sem Wi-Fi: a voz está só em texto até você conectar ou liberar os dados móveis.</string>
     <string name="settings_animation_speed">Velocidade da animação das peças</string>
     <string name="match_menu_new_game">Nova partida</string>
     <string name="match_menu_tab_game">Partida</string>

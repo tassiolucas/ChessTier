@@ -94,10 +94,11 @@ compose.desktop {
 // ---------------------------------------------------------------------------
 val engineCache = File(gradle.gradleUserHomeDir, "chesstier-engines")
 val engineOut = layout.buildDirectory.dir("engines")
-// Stockfish sem NNUE embutida (-DNNUE_EMBEDDING_OFF) exige o NDK; sem -PengineNetsOnDemand fica o binário oficial completo.
-val engineNetsOnDemand = providers.gradleProperty("engineNetsOnDemand").orNull == "true"
-val ndkDir: File? = (System.getenv("ANDROID_NDK_HOME") ?: System.getenv("ANDROID_NDK_ROOT"))?.let(::File)
+// Stockfish sem NNUE embutida (-DNNUE_EMBEDDING_OFF) exige o NDK. Padrão (AC-REL-11, peso-do-app.md): ligado quando há NDK, para a rede
+// de 65 MB ficar no R2 e não no APK; -PengineNetsOnDemand=false força o binário oficial completo, =true exige o NDK.
+val ndkDir: File? = (System.getenv("ANDROID_NDK_HOME") ?: System.getenv("ANDROID_NDK_ROOT"))?.let(::File)?.takeIf { it.isDirectory }
     ?: File(System.getenv("ANDROID_HOME") ?: "", "ndk").listFiles()?.maxOrNull()
+val engineNetsOnDemand = providers.gradleProperty("engineNetsOnDemand").orNull?.let { it == "true" } ?: (ndkDir != null)
 
 /** End of the ELF (section header table). liblc0.so ships its default 18 MB net gzipped after it; we always pass --weights. */
 fun elfEnd(f: File): Long {

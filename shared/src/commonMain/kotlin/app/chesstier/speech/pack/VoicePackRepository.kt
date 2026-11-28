@@ -35,7 +35,14 @@ class VoicePackRepository(
     private val source: VoicePackSource,
     private val store: VoicePackStore,
     private val scope: CoroutineScope,
+    /** AC-REL-11: false = só Wi-Fi e o aparelho está em dados móveis; os MP3 não baixam e a fala fica só em texto. O manifest (texto) segue. */
+    private val heavyAllowed: () -> Boolean = { true },
 ) {
+    private val _heldForWifi = MutableStateFlow(false)
+
+    /** true quando um MP3 deixou de baixar por causa da regra "só Wi-Fi" (AC-REL-11): a UI pode avisar. */
+    val heldForWifi: kotlinx.coroutines.flow.StateFlow<Boolean> = _heldForWifi
+
     // Um manifest por coach: a Sarah fala com o pacote dela mesmo quando o coach ativo é outro (#643).
     private val manifestsFlow = MutableStateFlow<Map<String, VoicePackManifest>>(emptyMap())
     private var manifests: Map<String, VoicePackManifest>
@@ -275,6 +282,11 @@ class VoicePackRepository(
             // Uma permissão só para o MP3 e o alinhamento da fala: com o lote inteiro na fila, pedir a segunda de novo deixava o
             // lock do hash preso (e quem espera a fala, parada) até o alinhamento chegar no fim da fila (#664).
             permit(priority) {
+                if (!heavyAllowed()) {
+                    _heldForWifi.value = true
+                    return@permit Download.FAILED
+                }
+                _heldForWifi.value = false
                 if (needMp3) {
                     val bytes = source.fetchBytes(urlOf(pack.coachId, "$hash.mp3"))
                     if (bytes == null || bytes.isEmpty()) return@permit Download.FAILED

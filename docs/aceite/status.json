@@ -599,6 +599,12 @@
     "status": "vermelho",
     "ultima_evidencia": "parcial."
   },
+  "AC-REL-11": {
+    "issue": "PR desta entrega (download pesado: Wi-Fi ou dados móveis)",
+    "roteiro": "unit e desktop-print",
+    "status": "desconhecido",
+    "ultima_evidencia": "em andamento."
+  },
   "AC-REV-01": {
     "issue": "#578 (PR #660, #662)",
     "roteiro": "unit e desktop-print",
