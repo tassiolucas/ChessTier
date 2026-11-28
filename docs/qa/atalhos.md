@@ -27,6 +27,7 @@ adb shell am start -n chesstier.app/app.chesstier.MainActivity -e target puzzle/
 | `firstSteps` | "Primeiros passos" feito (lição 1 abre) | `1`/`0` |
 | `completed` | lições da trilha da Sarah concluídas; `>0` implica `firstSteps` | 0..15 |
 | `anim` | velocidade das animações (a preferência do menu da partida) | `slow` (450 ms), `normal` (260), `fast` (130) |
+| `mastered` | conceitos da árvore já **dominados** (aparecem "Dominado" em Meu progresso; quem depende deles vira "Disponível"). Ids separados por vírgula, de `KnowledgeTree` (ex.: `pecas-soltas,garfo`); id inexistente recusa a semente inteira. Não semeia pré-requisitos sozinho: liste-os. Só no debug (`DebugLaunchReleaseGuardTest`, AC-DEV-03) | ids (`pecas-soltas,garfo`) |
 | `lastGame` | grava uma partida perdida (mate do louco, 1 lance-chave) para a revisão | `1`/`0` |
 
 Essa partida semeada não conta para o Elo nem para `games`.
@@ -37,7 +38,7 @@ Essa partida semeada não conta para o Elo nem para `games`.
 |---|---|
 | `home`, `lessons`, `lessons/first-steps`, `lessons/trail`, `lessons/trail/<tutor>`, `lessons/1` (vídeo da Sarah) | início, torre de 12 andares (`lessons`), Primeiros passos (Voltar cai na lista de 15), **lista das 15 lições da Sarah** (`lessons/trail`), trilhas |
 | `puzzle/<N>` ou `lesson/<N>` | a lição de **quebra-cabeças** N da Sarah, direto na tela de resolver (N = 1..8). Libere antes: `completed`/`firstSteps`. Com `solve=1` o app joga os lances certos da primeira posição (contam como solução de verdade) e o botão "Próxima posição" aparece com a fala ainda correndo |
-| `lesson-match/<N>` | a **partida da lição** N (N = 9..15), já começada com a fala de abertura |
+| `lesson-match/<N>` | a **partida da lição** N (N = 9..15), já começada com a fala de abertura. Com `fen=<FEN>` (URL-encoded) a partida começa nessa posição, ex. uma troca em vantagem; `fen` inválido não abre nada, e a partida com `fen` não avança a trilha real (AC-DEV-03) |
 | `free-play`, `free-play/setup`, `free-play/review`, `review` | jogo livre, preparar a partida, treino livre |
 | `free-match` | **jogo livre com setup**, já em partida. Parâmetros: `oelo` (Elo do oponente; sem ele vale `elo`; padrão 1200), `elo` (também é o Elo da semente, que escolhe o andar: ver abaixo), `color` (`white`/`black`/`random`), `engine` (`human_maia`/`stockfish`), `board` (id do tabuleiro, padrão `classico`), `fen` (posição inicial, URL-encoded) |
 | `review/last` | **revisão da última partida** salva (use `lastGame=1` para ter uma) |

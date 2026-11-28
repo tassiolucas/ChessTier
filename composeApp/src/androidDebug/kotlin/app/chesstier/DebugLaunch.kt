@@ -34,9 +34,9 @@ internal fun debugLaunchFrom(intent: Intent?): LaunchRequest? {
     val target = if (uri?.host == "seed") "home" else uri?.path?.trim('/') ?: intent.getStringExtra(EXTRA_TARGET)
     val stack = LaunchTarget.resolve(target) ?: return null
     val params = paramsOf(intent)
-    val action = LaunchTarget.action(target, debugFreeMatch(params), solve = params["solve"] == "1")
-    // A `free-match` with an invalid setup is no launch at all, rather than an empty free play.
-    if (target == "free-match" && action == null) return null
+    val action = LaunchTarget.action(target, debugFreeMatch(params), solve = params["solve"] == "1", fen = params["fen"])
+    // A `free-match` with an invalid setup (or a `lesson-match` with a bad `fen`) is no launch at all, rather than an empty screen.
+    if ((target == "free-match" || target?.startsWith("lesson-match/") == true) && action == null) return null
     return LaunchRequest(stack, intent.getBooleanExtra(EXTRA_SKIP_WELCOME, false) || uri?.host == "seed" || params.isNotEmpty(), action)
 }
 

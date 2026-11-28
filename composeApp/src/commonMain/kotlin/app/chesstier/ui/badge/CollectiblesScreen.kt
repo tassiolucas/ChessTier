@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -130,8 +131,9 @@ private fun CollectiblesGrid(items: List<Collectible>, onOpen: (Collectible) -> 
             Text(stringResource(Res.string.collectibles_count, items.count { it.earned }, items.size), style = ChessTier.type.plate, color = colors.ink)
         }
         items.chunked(PER_ROW).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                row.forEach { item -> CollectibleCard(item, onOpen, Modifier.weight(1f)) }
+            // Cards grow with the text (font 1,3 wraps the floor caption); the row evens them out to the tallest.
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                row.forEach { item -> CollectibleCard(item, onOpen, Modifier.weight(1f).fillMaxHeight()) }
             }
         }
         sections()
@@ -154,7 +156,7 @@ private fun CollectibleCard(item: Collectible, onOpen: (Collectible) -> Unit, mo
     }
     val tap = if (item.earned) Modifier.clickable { onOpen(item) } else Modifier
     Column(
-        modifier.height(CARD_HEIGHT).then(frame).then(tap).padding(6.dp),
+        modifier.heightIn(min = CARD_HEIGHT).then(frame).then(tap).padding(6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
     ) {

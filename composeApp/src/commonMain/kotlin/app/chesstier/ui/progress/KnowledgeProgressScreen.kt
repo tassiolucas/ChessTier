@@ -25,19 +25,33 @@ import app.chesstier.knowledge.Track
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.FullScreenFrame
 import app.chesstier.ui.ScreenTitle
-import app.chesstier.ui.Tag
 import app.chesstier.ui.hairline
 
 /** Textos da tela de progresso (#60, AC-AUL-33). */
 object ProgressTexts {
     const val TITLE = "Meu progresso"
     const val EXERCISE_ONLY = "praticado só por exercício"
+    const val EXERCISE_SUFFIX = " (exercícios)"
+
+    /**
+     * "Libera com: Desvio (exercícios)": o que libera o nó, marcando o pré-requisito praticado só por exercício. Esse conta como
+     * cumprido (o motor não o trava, AC-AUL-30), então o cartão do dependente precisa dizer isso para não parecer contradição (AC-AUL-34).
+     * Null quando nenhum pré-requisito é só de exercício.
+     */
+    fun unlockedWith(node: KnowledgeNode): String? {
+        val pre = node.prerequisites.mapNotNull { KnowledgeTree.byId(it) }
+        if (pre.none { it.exerciseOnly }) return null
+        return "Libera com: " + pre.joinToString(", ") { if (it.exerciseOnly) it.title + EXERCISE_SUFFIX else it.title }
+    }
     fun state(state: KnowledgeState) = when (state) {
         KnowledgeState.LOCKED -> "Bloqueado"
         KnowledgeState.PRESENTED -> "Apresentado"
         KnowledgeState.PRACTICING -> "Praticando"
         KnowledgeState.MASTERED -> "Dominado"
     }
+    const val AVAILABLE = "Disponível"
+    /** Rótulo do nó: "Disponível" quando está bloqueado só no estado gravado mas os pré-requisitos já estão dominados (AC-AUL-34). */
+    fun label(book: KnowledgeBook, node: KnowledgeNode) = if (book.isAvailable(node)) AVAILABLE else state(book.state(node.id))
     fun summary(tier: Tier, mastered: Int, total: Int) = "Nível ${tier.title} · $mastered de $total dominados"
     fun trackCount(mastered: Int, total: Int) = "$mastered/$total"
 }
@@ -69,12 +83,12 @@ private fun TrackSection(track: Track, nodes: List<KnowledgeNode>, book: Knowled
             Text(track.title, style = MaterialTheme.typography.titleLarge)
             Text(ProgressTexts.trackCount(mastered, nodes.size), style = MaterialTheme.typography.labelLarge.copy(color = ChessTier.colors.support))
         }
-        nodes.forEach { NodeRow(it, book.state(it.id)) }
+        nodes.forEach { NodeRow(it, book) }
     }
 }
 
 @Composable
-private fun NodeRow(node: KnowledgeNode, state: KnowledgeState) {
+private fun NodeRow(node: KnowledgeNode, book: KnowledgeBook) {
     Row(
         Modifier.fillMaxWidth().hairline(ChessTier.colors.line).padding(horizontal = 10.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -85,7 +99,8 @@ private fun NodeRow(node: KnowledgeNode, state: KnowledgeState) {
             if (node.exerciseOnly) {
                 Text(ProgressTexts.EXERCISE_ONLY, style = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support))
             }
+            ProgressTexts.unlockedWith(node)?.let { Text(it, style = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support)) }
         }
-        Tag(ProgressTexts.state(state), if (state == KnowledgeState.MASTERED) ChessTier.colors.accent else ChessTier.colors.support)
+        StatusTag(ProgressTexts.label(book, node), NodeStatus.of(book, node))
     }
 }

@@ -17,6 +17,7 @@ import kotlin.random.Random
 import app.chesstier.journey.EloRules
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 private class ElosEngine(private vararg val replies: String) : ChessEngine {
     val elos = mutableListOf<Int>()
@@ -195,5 +196,21 @@ class LessonMatchTest {
         facade.simulateUci("a1a8")
         assertEquals(before, facade.profile.value.estimatedRating)
         assertEquals(0, facade.trailProgress().completed)
+    }
+
+    /** AC-DEV-03: a partida de lição aberta com `fen=` começa nessa posição, sem mexer na lição real. */
+    @Test
+    fun aLessonMatchCanStartFromAGivenFenForQa() = runTest {
+        val fen = "6k1/8/8/8/8/8/3q4/R3K2R w - - 0 1"
+        val facade = facade(ElosEngine())
+        val real = TutorLessons.SARAH
+        val stop = real.lessons.first { it.number == 11 }
+        val trail = real.withStartFen(11, fen)
+        facade.beginTrailMatch(trail.lessons.first { it.number == 11 }, trail)
+        facade.startMarkedGame(null)
+        assertEquals(fen, facade.fen.value)
+        assertEquals(stop.name, trail.lessons.first { it.number == 11 }.name)
+        assertEquals(real.lessons.size, trail.lessons.size)
+        assertTrue(real.lessons.first { it.number == 11 } === stop, "a trilha real não muda")
     }
 }

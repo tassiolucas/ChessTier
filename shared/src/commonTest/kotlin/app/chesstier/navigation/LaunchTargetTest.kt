@@ -167,4 +167,15 @@ class LaunchTargetTest {
         assertNull(LaunchTarget.action("lessons", solve = true))
         assertEquals(LaunchAction.StartTrailMatch(11), LaunchTarget.action("lesson-match/11", solve = true))
     }
+
+    /** AC-DEV-03: `lesson-match/<N>?fen=` joga a partida da lição a partir da posição pedida (QA prova a troca em vantagem). */
+    @Test
+    fun `lesson match carries an optional start fen and refuses a bad one`() {
+        val fen = "6k1/8/8/8/8/8/3q4/R3K2R w - - 0 1"
+        assertEquals(LaunchAction.StartTrailMatch(11, fen), LaunchTarget.action("lesson-match/11", fen = fen))
+        assertEquals(LaunchAction.StartTrailMatch(11), LaunchTarget.action("lesson-match/11", fen = null))
+        assertNull(LaunchTarget.action("lesson-match/11", fen = "isto não é fen"))
+        assertNull(LaunchTarget.action("lesson-match/3", fen = fen)) // lição de quebra-cabeça continua recusada
+        assertNull(LaunchTarget.action("free-match", fen = fen)) // free-match tem o fen dentro do setup
+    }
 }
