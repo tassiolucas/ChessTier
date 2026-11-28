@@ -194,6 +194,8 @@ lessons-map/vazio-retrato: alvo de toque pequeno: "Rua dos Gatos 0–400 Sarah �
 lessons-map/vazio-retrato: no fim da rolagem "5 Estádio da Colina 1200–1400 A torcida " fica abaixo da área visível (771 > 741px)
 mistake-review/com-posicao-paisagem-fonte13: alvo de toque pequeno: "Sua vez. Ache o melhor lance." 309x47dp (mínimo 48dp)
 mistake-review/com-posicao-paisagem: alvo de toque pequeno: "Sua vez. Ache o melhor lance." 309x42dp (mínimo 48dp)
+mistake-review/por-tema-paisagem-fonte13: alvo de toque pequeno: "Vamos treinar! Errar também ensina." 653x47dp (mínimo 48dp)
+mistake-review/por-tema-paisagem: alvo de toque pequeno: "Vamos treinar! Errar também ensina." 653x42dp (mínimo 48dp)
 openings-list/vazio-paisagem-fonte13: alvo de toque pequeno: "Buscar abertura" 688x22dp (mínimo 48dp)
 openings-list/vazio-paisagem: alvo de toque pequeno: "Buscar abertura" 688x17dp (mínimo 48dp)
 openings-list/vazio-retrato-fonte13: alvo de toque pequeno: "Buscar abertura" 304x22dp (mínimo 48dp)
