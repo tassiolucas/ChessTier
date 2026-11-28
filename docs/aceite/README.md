@@ -78,3 +78,4 @@ Estado inicial (2026-11-27), derivado do campo "Status conhecido" do rascunho: `
   - #175 parece coberta pela #667.
   - Antes de fechá-las, é preciso conferir com ele.
 - **Itens "fechada s/ PR"** (#238, #239, #266, #286, #287, #288, #308): falta conferir no código se de fato entraram pelas integrações #258 e #429.
+
