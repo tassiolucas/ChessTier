@@ -153,8 +153,8 @@ internal object PrintGate {
             while (n < 8 || (screen.board && screen.taps.isEmpty() && boards.isEmpty() && n < 200)) { mainClock.advanceTimeBy(250); Thread.sleep(100); n++ }
             for (label in screen.taps) {
                 if (onAllNodesWithText(label).fetchSemanticsNodes().isEmpty()) { problems += "botão \"$label\" não encontrado"; continue }
-                // In landscape the button can be below the fold: the click action runs wherever the node is.
-                onNodeWithText(label).performSemanticsAction(SemanticsActions.OnClick)
+                // Other screens keep the pointer click (their goldens carry its hover state); "Revisar tudo" sits below the fold in landscape, where only the semantic click action reaches it.
+                if (screen.id == "mistake-review") onNodeWithText(label).performSemanticsAction(SemanticsActions.OnClick) else onNodeWithText(label).performClick()
                 step(10)
             }
             if (screen.taps.isNotEmpty()) while (screen.board && boards.isEmpty() && n < 200) { mainClock.advanceTimeBy(250); Thread.sleep(100); n++ }
