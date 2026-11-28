@@ -1,5 +1,6 @@
 package app.chesstier.academy.openings
 
+import app.chesstier.ui.BoardColumn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -115,6 +117,8 @@ private fun ChipBox(selected: Boolean, modifier: Modifier, onClick: () -> Unit, 
             .border(BorderStroke(1.5.dp, c.ink))
             .clickable(role = Role.Tab, onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 4.dp),
+        // The label sits in the middle of the chip, never glued to its top edge (#570).
+        verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) { content(if (selected) c.bubble else c.ink) }
 }
@@ -130,10 +134,10 @@ private fun BandChip(band: TutorBand, selected: Boolean, onClick: () -> Unit) {
         band.floor in TutorBands.unlockedFloors(journey) -> BadgeState.InPlay
         else -> BadgeState.Locked
     }
-    ChipBox(selected, Modifier.width(96.dp), onClick) { ink ->
+    ChipBox(selected, Modifier.widthIn(min = 96.dp), onClick) { ink ->
         Badge(badge, size = 28.dp)
         Text(tutorName(band, journey), style = MaterialTheme.typography.labelMedium.copy(color = ink, fontWeight = FontWeight.Bold))
-        Text(stringResource(Res.string.academy_openings_band_chip, band.minElo, band.maxElo), style = MaterialTheme.typography.labelSmall.copy(color = ink))
+        Text(stringResource(Res.string.academy_openings_band_chip, band.minElo, band.maxElo), style = MaterialTheme.typography.labelSmall.copy(color = ink), softWrap = false)
     }
 }
 
@@ -398,7 +402,7 @@ fun FichaContent(
     LaunchedEffect(player.playing, player.ply) {
         if (player.playing) { delay(FichaReplay.STEP_MS); player = player.tick(shown.sans.size) }
     }
-    Column(modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    BoardColumn(modifier.padding(horizontal = 16.dp, vertical = 8.dp), scroll = scroll) {
         Caption("${ficha.eco} · ${sideText(ficha.side)} · ${levelsText(ficha)}".uppercase())
         Text(ficha.name, style = MaterialTheme.typography.headlineMedium)
         ChessBoardView(
@@ -409,7 +413,7 @@ fun FichaContent(
                 planArrow?.let { BoardArrow(it.first, it.second, ArrowStyle.IDEA) },
             ),
             flashSquares = flash?.let { setOf(it) }.orEmpty(),
-            modifier = Modifier.fillMaxWidth().aspectRatio(1f).clickable(interactionSource = null, indication = null) { player = player.touch() },
+            modifier = Modifier.board().aspectRatio(1f).clickable(interactionSource = null, indication = null) { player = player.touch() },
         )
         MoveBar(shown.sans, ply, onPly = { planArrow = null; flash = null; walk?.cancel(); player = player.seek(it, shown.sans.size) })
         if (autoplay) ReplayControls(
@@ -485,7 +489,7 @@ private fun IntentDialogue(talk: List<MoveIntent>) {
         talk.forEach { t ->
             val who = stringResource(if (t.white) Res.string.academy_openings_side_white_says else Res.string.academy_openings_side_black_says)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(who, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold, color = c.ink), modifier = Modifier.width(64.dp))
+                Text(who, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold, color = c.ink), modifier = Modifier.widthIn(min = 64.dp))
                 Text(intentText(t), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             }
         }
@@ -522,7 +526,7 @@ private fun LineList(title: String, lines: List<FichaLine>) = InkBox {
 /** Labels follow the state (see [FichaReplay.controls]): Pausar / Continuar + Rever do início, and at the end a single Ver de novo. */
 @Composable
 private fun ReplayControls(player: FichaReplay, total: Int, onToggle: () -> Unit, onRestart: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    val buttons: @Composable (Modifier) -> Unit = { each ->
         player.controls(total).forEach { control ->
             val toggle = control == ReplayControl.PAUSE || control == ReplayControl.RESUME
             val label = when (control) {
@@ -531,8 +535,13 @@ private fun ReplayControls(player: FichaReplay, total: Int, onToggle: () -> Unit
                 ReplayControl.RESTART -> Res.string.academy_openings_replay_restart
                 ReplayControl.AGAIN -> Res.string.academy_openings_replay_again
             }
-            DsButton(stringResource(label), onClick = if (toggle) onToggle else onRestart, primary = toggle || control == ReplayControl.AGAIN, modifier = Modifier.weight(1f))
+            DsButton(stringResource(label), onClick = if (toggle) onToggle else onRestart, primary = toggle || control == ReplayControl.AGAIN, modifier = each)
         }
+    }
+    // Side by side while there is room; stacked in the narrow panel of the landscape screen, so no label breaks (#570).
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (maxWidth < 340.dp) Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) { buttons(Modifier.fillMaxWidth()) }
+        else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) { buttons(Modifier.weight(1f)) }
     }
 }
 
@@ -549,7 +558,7 @@ private fun MoveBar(sans: List<String>, ply: Int, onPly: (Int) -> Unit) {
     val next = stringResource(Res.string.academy_openings_next)
     Row(Modifier.fillMaxWidth().border(BorderStroke(1.5.dp, c.ink)).background(c.bubble), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.defaultMinSize(48.dp, 48.dp).semantics { contentDescription = prev }.clickable(role = Role.Button, enabled = ply > 0) { onPly(ply - 1) }, contentAlignment = Alignment.Center) { Text("‹", style = MaterialTheme.typography.titleLarge) }
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             val firstShown = if (ply >= 1) ((ply - 1) / 2) * 2 else 0
             sans.withIndex().filter { it.index in firstShown until firstShown + 4 }.forEach { (i, san) ->
                 val label = (if (i % 2 == 0) "${i / 2 + 1}. " else "") + PortugueseNotation.fromSan(san)
@@ -558,6 +567,7 @@ private fun MoveBar(sans: List<String>, ply: Int, onPly: (Int) -> Unit) {
                     label,
                     Modifier.background(if (current) c.ink else c.bubble).padding(horizontal = 6.dp, vertical = 4.dp),
                     style = MaterialTheme.typography.labelLarge.copy(color = if (current) c.bubble else c.ink, fontWeight = if (current) FontWeight.Bold else FontWeight.Normal),
+                    softWrap = false,
                 )
             }
         }

@@ -1,5 +1,8 @@
 package app.chesstier.ui.academy.endgames
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.Saver
+import app.chesstier.ui.BoardColumn
 import app.chesstier.academy.TutorBands
 import app.chesstier.academy.eloSpanText
 import androidx.compose.foundation.background
@@ -75,12 +78,16 @@ private fun judgementText(j: EndgameJudgement.Worsened): StringResource? = when 
     else -> null
 }
 
+internal fun endgameSessionSaver(lesson: EndgameLesson, env: EndgamesEnvironment): Saver<EndgameSession, String> =
+    Saver(save = { it.saved }, restore = { EndgameSession(lesson.fen, lesson.goal, EndgameJudge(env.oracle)).also { s -> s.restore(it) } })
+
 /** One lesson: the theory, the start position and the game against the engine, with the tablebase judging each move. */
 @Composable
 fun EndgameLessonScreen(lesson: EndgameLesson, env: EndgamesEnvironment, onCompleted: () -> Unit, onTrain: (() -> Unit)? = null) {
     val colors = ChessTier.colors
     val scope = rememberCoroutineScope()
-    val session = remember(lesson.id) { EndgameSession(lesson.fen, lesson.goal, EndgameJudge(env.oracle)) }
+    // The game in progress is saved as its moves, so a font/theme/language change does not lose it (#609).
+    val session = rememberSaveable(lesson.id, saver = endgameSessionSaver(lesson, env)) { EndgameSession(lesson.fen, lesson.goal, EndgameJudge(env.oracle)) }
     val engine = remember(lesson.id) { env.newEngine() }
     var tick by remember(lesson.id) { mutableIntStateOf(0) }
     var worsened by remember(lesson.id) { mutableStateOf<EndgameJudgement.Worsened?>(null) }
@@ -104,11 +111,11 @@ fun EndgameLessonScreen(lesson: EndgameLesson, env: EndgamesEnvironment, onCompl
     LaunchedEffect(session.achieved) { if (session.achieved) onCompleted() }
 
     val playerWhite = lesson.playerIsWhite
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    BoardColumn(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         Text(stringResource(lessonTitle.getValue(lesson.id)), style = ChessTier.type.characterName.copy(color = colors.ink, fontSize = 30.sp, lineHeight = 34.sp))
         val goal = if (lesson.goal == EndgameGoal.WIN) Res.string.academy_endgames_goal_win else Res.string.academy_endgames_goal_draw
         Text("${eloSpanText(TutorBands.eloSpan(lesson.level.number..lesson.level.number))} · ${stringResource(goal)}", style = ChessTier.type.plate.copy(color = colors.support))
-        Box(Modifier.fillMaxWidth()) {
+        Box(Modifier.board()) {
             ChessBoardView(
                 placement = if (cursor.isLive) session.game.placement else session.placementAt(cursor.shownPly),
                 userColor = if (playerWhite) PlayerColor.WHITE else PlayerColor.BLACK,

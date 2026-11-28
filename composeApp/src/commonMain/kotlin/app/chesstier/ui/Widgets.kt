@@ -76,10 +76,7 @@ fun CoachPortrait(modifier: Modifier = Modifier, coach: CoachCharacter = LocalCo
             .background(ChessTier.colors.bubble)
             .border(2.dp, ChessTier.colors.accent),
     ) {
-        if (coach.id == app.chesstier.lessons.FloorOneGuide.TUTOR_TASSIO.id) {
-            // Tutor Tássio: the photo is an optional asset; without it the empty DS frame, never Sarah's art (#528).
-            app.chesstier.ui.kit.CharacterPortrait(app.chesstier.ui.kit.characterPortraitArt(coach.id), Modifier.fillMaxSize().padding(2.dp))
-        } else Image(
+        Image(
             painter = painterResource(coach.portrait),
             contentDescription = "Retrato de ${coach.name}",
             contentScale = ContentScale.Crop,

@@ -47,6 +47,12 @@ class PuzzleSession private constructor(val puzzle: Puzzle, private val script: 
 
     fun fen(): String = game.fen()
 
+    /** The move the puzzle waits for now (the player's next scripted move); null once solved. */
+    fun expectedMove(): Move? = if (isSolved) null else script.getOrNull(ply)
+
+    /** The moves left in the line, the player's and the scripted replies, in play order; empty once solved (#619). */
+    fun remainingLine(): List<Move> = if (isSolved) emptyList() else script.drop(ply)
+
     /** The side the player moves for: fixed by the puzzle's first position, so it never flips as plies are played (#493). */
     val playerIsWhite: Boolean = puzzle.fen.split(' ').getOrNull(1) != "b"
 

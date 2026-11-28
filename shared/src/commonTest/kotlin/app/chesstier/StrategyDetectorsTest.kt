@@ -4,7 +4,7 @@ import app.chesstier.analysis.MoveQuality
 import app.chesstier.analysis.Side
 import app.chesstier.coach.CoachPhase
 import app.chesstier.coach.CoachVoice
-import app.chesstier.coach.director.CoachDirector
+import app.chesstier.coach.director.CommentaryDirector
 import app.chesstier.insight.Concept
 import app.chesstier.insight.ConceptHit
 import app.chesstier.insight.InsightBuilder
@@ -149,7 +149,7 @@ class StrategyDetectorsTest {
     )
 
     @Test fun coachDoesNotRepeatAnOutpostComment() {
-        val d = CoachDirector(CoachVoice(), random = Random(1))
+        val d = CommentaryDirector(CoachVoice(), random = Random(1))
         val first = d.onMove(outpostInsight(11))
         assertEquals(Concept.KNIGHT_OUTPOST, first?.focus?.concept)
         val second = d.onMove(outpostInsight(13))

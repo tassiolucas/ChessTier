@@ -15,6 +15,10 @@
 - Merge e Done só com **todos** os critérios ticados.
 - Faltou algum (só o aparelho prova, arte ou texto pendente, ressalva): a issue fica em `status:review` com comentário do que falta, para o Tássio revisar.
 
+## Mapa de telas (QA)
+
+- Toda issue de UI aprovada acrescenta ou atualiza a entrada da tela em `docs/qa/mapa-de-telas.json` (e o `.md`) no mesmo PR: deeplink de dev (`LaunchTarget`), texto esperado, print aprovado e issue de origem. O `scripts/qa/walk.sh` (qabox-reg) percorre esse mapa antes de cada versão.
+
 ## Testes e CI
 
 - Dev roda só os testes da tarefa; a suíte completa é do CI (`testes` agrega `shared`, `compose-unit`, `apk`).

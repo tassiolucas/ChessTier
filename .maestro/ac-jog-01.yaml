@@ -1,0 +1,33 @@
+# AC-JOG-01: configurar Elo, motor e tabuleiro e começar a partida
+# Critério do livro (docs/aceite/jogo-livre.md): a tela de configuração tem Elo, motor, tabuleiro e relógio; a partida começa com essas escolhas.
+# Limite: não confere o motor/Elo usados no log (não há linha dedicada no logcat); só a configuração e a partida aberta.
+# `§espera§` (optional) é só uma pausa: o Maestro espera o timeout inteiro para a fala correr.
+# Atalhos de debug: docs/qa/atalhos.md. A semente só vale na partida do processo (troca de tela = stopApp + openLink). Prints: <roteiro>-NN-<passo>.
+appId: chesstier.app
+---
+- clearState
+- openLink: chesstier-debug://open/free-play/setup?name=Teste&coach=sarah&firstSteps=1&games=4&elo=800
+- extendedWaitUntil:
+    visible: "Relógio"
+    timeout: 60000
+- assertVisible: "Elo do adversário"
+- assertVisible: "Motor"
+- assertVisible: "Stockfish"
+- takeScreenshot: ac-jog-01-01-configuracao
+- tapOn: "Stockfish"
+- scrollUntilVisible:
+    element:
+      text: "Começar a partida"
+    timeout: 20000
+- tapOn: "Começar a partida"
+- extendedWaitUntil:
+    visible: "Sem lances ainda"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "Primeira partida"
+    commands:
+      - tapOn: "Começar"
+- assertNotVisible: "Primeira partida"
+- assertVisible: "Sem lances ainda"
+- takeScreenshot: ac-jog-01-02-partida-comecou

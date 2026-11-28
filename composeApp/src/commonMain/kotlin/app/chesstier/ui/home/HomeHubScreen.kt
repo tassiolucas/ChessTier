@@ -1,7 +1,5 @@
 package app.chesstier.ui.home
 
-import app.chesstier.ui.kit.CharacterPortrait
-import app.chesstier.ui.kit.characterPortraitArt
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -94,12 +92,13 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
     val journey by facade.journey.collectAsState()
     val trail by facade.trail.collectAsState()
     val games by facade.recentGames.collectAsState()
+    val mistakes by facade.mistakes.collectAsState()
     // Saveable: the tab's saved state restores it with the scroll, so the page keeps its height when returning to Início.
     var lessonsEntered by rememberSaveable { mutableStateOf(false) }
     // The intro video is marked seen when the person first enters the lessons (#283); re-read whenever Início is shown again.
     LaunchedEffect(trail) { lessonsEntered = facade.introVideoSeen(TutorLessons.SARAH.tutorId) }
-    val state = remember(profile, journey, games, trail, lessonsEntered) {
-        HomeUiState.from(profile, journey, games.firstOrNull(), trail, lessonsEntered)
+    val state = remember(profile, journey, games, trail, lessonsEntered, mistakes) {
+        HomeUiState.from(profile, journey, games.firstOrNull(), trail, lessonsEntered, mistakes.pending.size)
     }
     HomeHubContent(state, actions, modifier)
 }
@@ -162,26 +161,20 @@ private fun greeting(name: String): AnnotatedString {
 private fun ChapterCard(state: HomeUiState, actions: HomeHubActions) {
     val colors = ChessTier.colors
     val opponent = state.chapter.opponent
-    val speaker = state.chapterSpeaker
     val openLabel = stringResource(Res.string.home_stop_progress, state.trailStop, TutorLessons.STOPS)
     Column(Modifier.fillMaxWidth().hairline(colors.ink).clickable(role = Role.Button, onClick = actions.onOpenLessons)) {
         Row(Modifier.background(colors.bubble).padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             // Pending #127: portrait art (pose "Perfil") is not in the repo yet: dashed placeholder; "?" while the character is unmet.
-            if (speaker.id == opponent.id) {
-                Box(Modifier.size(width = 100.dp, height = 124.dp).dashedBorder(colors.ink), contentAlignment = Alignment.Center) {
-                    val shown = if (state.chapterRevealed) opponent.name else stringResource(Res.string.home_hidden_portrait)
-                    Text(shown, style = ChessTier.type.plate.copy(color = colors.ink))
-                }
-            } else {
-                // Tutor Tássio (#528): the photo is an asset added later; the frame stays empty until then.
-                CharacterPortrait(characterPortraitArt(speaker.id), Modifier.size(width = 100.dp, height = 124.dp))
+            Box(Modifier.size(width = 100.dp, height = 124.dp).dashedBorder(colors.ink), contentAlignment = Alignment.Center) {
+                val shown = if (state.chapterRevealed) opponent.name else stringResource(Res.string.home_hidden_portrait)
+                Text(shown, style = ChessTier.type.plate.copy(color = colors.ink))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     stringResource(Res.string.home_chapter_plate, opponent.floor, neighborhood(opponent.id).let { stringResource(it) }.uppercase()),
                     style = ChessTier.type.plate.copy(color = colors.support),
                 )
-                val name = if (state.chapterRevealed) speaker.name else stringResource(Res.string.home_hidden_name)
+                val name = if (state.chapterRevealed) opponent.name else stringResource(Res.string.home_hidden_name)
                 Text(name, style = ChessTier.type.speech.copy(fontSize = 34.sp, lineHeight = 38.sp, color = colors.ink))
                 Text(openLabel, style = ChessTier.type.speech.copy(fontSize = 16.sp, lineHeight = 22.sp, color = colors.ink))
                 Box(Modifier.height(8.dp))

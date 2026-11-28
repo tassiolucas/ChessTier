@@ -26,7 +26,7 @@ class LessonPuzzleTest {
 
     private suspend fun facade(completed: Int = 7, bank: PuzzleBank = this.bank): TrainingFacade {
         val repo = LocalProgressRepository(InMemoryKeyValueStore())
-        repo.saveLessonProgress("sarah", LessonProgress(completed))
+        repo.saveLessonProgress("sarah", LessonProgress(completed, firstSteps = true))
         return TrainingFacade(board = MockChessnutBoard(), progress = repo, random = Random(1), puzzleBank = bank)
             .also { it.initialize() }
     }
@@ -106,6 +106,24 @@ class LessonPuzzleTest {
         }
         assertEquals(3, ids.toSet().size)
     }
+
+    // QA #678 (atalho puzzle/N?solve=1): o roteiro precisa chegar em "Próxima posição" sem saber a posição sorteada.
+    @Test
+    fun solveOpenPuzzlePlaysTheWholeLineAndCountsAsSolved() = runTest {
+        val line = PuzzleBank(listOf(Puzzle("two", FEN, listOf("b2b7", "h7h6", "a1a8"), 800, setOf(Concept.CHECKMATE))))
+        val f = facade(bank = line)
+        assertTrue(f.startTrailPuzzle(stop, trail))
+        assertEquals("a8", f.solveOpenPuzzle())
+        assertTrue(f.puzzleRun.value!!.solved)
+        assertEquals(1, f.trail.value.positionsSolved)
+    }
+
+    @Test
+    fun solveOpenPuzzleWithoutAnOpenPuzzleDoesNothing() = runTest {
+        val f = facade()
+        assertEquals(null, f.solveOpenPuzzle())
+        assertEquals(0, f.trail.value.positionsSolved)
+    }
 }
 
 /** #353: an unfinished game (e.g. restored at launch) must not make a lesson say "no puzzles available". */
@@ -116,7 +134,7 @@ class LessonPuzzleWithGameOnTest {
 
     @Test
     fun lessonOpensEvenWithAnUnfinishedGameOnTheBoard() = runTest {
-        val f = TrainingFacade(board = MockChessnutBoard(), random = Random(1), puzzleBank = bank).also { it.initialize() }
+        val f = TrainingFacade(board = MockChessnutBoard(), random = Random(1), puzzleBank = bank).also { it.initialize(); it.completeFirstSteps() }
         f.startGame(app.chesstier.game.PlayerColor.WHITE)
         assertTrue(f.gameActive.value, "precondition: a game is on")
         assertTrue(f.startTrailPuzzle(stop, trail), "lesson 1 must open with a game left open")

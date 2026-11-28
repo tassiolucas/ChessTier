@@ -1,0 +1,119 @@
+# Voz da Sarah e TTS
+
+Área do livro de aceite do ChessTier. Formato e status: [README](README.md). Estado por item: [status.json](status.json).
+
+### AC-VOZ-01: falas da Sarah com a voz do ElevenLabs, não com TTS
+- **Pedido:** "vamos trocar esse TTS pela fala da Sara" (2026-11-23)
+- **Critério:** em qualquer tela onde a Sarah fala (lições, partida, Jogo livre, revisão), toda fala do catálogo toca o MP3 do pacote. Nenhuma fala da Sarah sai pelo TTS do Android.
+- **Prova:** log. Toda linha `ChessTier/Voice fala owner=sarah` traz `motor=pack`. Zero linhas com `owner=sarah motor=tts`.
+- **Roteiro:** maestro
+- **Issue/PR:** #562 (épico), #612 (PR #615, #617), #643 (PR #646), #640
+- **Status conhecido:** **regrediu.**
+  - Na versão 1113 (25/11) o Tássio ainda ouviu TTS.
+  - #643 foi entregue na 1115.
+  - Em 26/11 e 27/11 ele ainda relata TTS no Jogo livre (ver AC-VOZ-07).
+
+### AC-VOZ-02: a voz da Sarah é a mesma do filme
+- **Pedido:** "é a mesma do filme." (2026-11-23)
+- **Critério:** o pacote `sarah/1/manifest.json` foi gerado com a voz `RGymW84CSmfVugnA5tvA`.
+- **Prova:** log. O manifest do pacote traz o voiceId; a amostra aprovada está no artifact `1DjZF899JkBGHpPk27fdLd`.
+- **Roteiro:** unit
+- **Issue/PR:** #562, #580 (PR #613, #625)
+- **Status conhecido:** entregue. Amostra aprovada: "Aprovado o pacode da Sarah" (24/11).
+
+### AC-VOZ-03: texto do balão em sincronia com a voz
+- **Pedido:** "gostaria que sincronizasse o texto dela … com a voz dela quando ela for ler" (2026-11-23)
+- **Critério:** o balão aparece junto com o início do áudio, e o texto acompanha o alinhamento. ~~Nenhum balão fica mais de 1,2 s sem áudio (4 s na primeira fala).~~ (substituído em 27/11, gate v1) O balão espera o clipe, com indicador de espera, até 8 s (12 s na primeira fala da sessão): o áudio atrasado não vira texto mudo, e se o clipe chegar depois do teto ainda toca. Só sem rede e sem clipe em disco o texto sai na hora, com o motivo `sem rede e sem clipe em disco` no log.
+- **Prova:** vídeo e log. A linha `balão` e a linha `play` da mesma fala saem com diferença de até 1,2 s.
+- **Roteiro:** maestro
+- **Issue/PR:** #650 (PR #657), #612
+- **Status conhecido:** parcial. Entregue no #650, mas o walk de 27/11 achou falas cortadas na revisão (AC-VOZ-05).
+
+### AC-VOZ-04: a primeira fala da partida e os primeiros balões têm voz
+- **Pedido:** "Quando começa a partida, ela não emite nenhum som. E aí, nos primeiros balões, ela também não fala nada." (2026-11-26)
+- **Critério:**
+  - Partida nova com o cache frio: a saudação e os 3 primeiros balões tocam áudio.
+  - Repetir com o app recém-instalado.
+- **Prova:** log. Nos 4 primeiros `fala owner=sarah` há `motor=pack` e há `play` (sem `miss`). Junto, um vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #650 (PR #657), #663 (PR #664)
+- **Status conhecido:** entregue (PR). O walk de 27/11 registrou "Jogo livre 6/6". Falta a confirmação no aparelho dele.
+
+### AC-VOZ-05: ao avançar, a fala atual é cortada e a próxima toca; sem cortes que o usuário não pediu
+- **Pedido:** "quando a pessoa avançar, deveria cortar a voz do tutor e passar para a próxima fala, e não está passando" (2026-11-26)
+- **Critério:**
+  1. Tocar em avançar interrompe o áudio atual em até 300 ms e inicia o da fala seguinte.
+  2. Sem toque do usuário, nenhuma fala é cortada por outra. Exemplo: na revisão, cena, porquê e lição tocam em sequência.
+- **Prova:** log e vídeo. A métrica de cobertura conta à parte as falas cortadas e as descartadas. Zero `cortada` sem ação do usuário.
+- **Roteiro:** maestro
+- **Issue/PR:** #650 (PR #657)
+- **Status conhecido:** **regrediu.**
+  - O walk da qabox-reg em `add199cd` (27/11) mostrou que, na revisão, as três falas se cortam e só a lição é ouvida.
+  - A métrica escondia o corte.
+
+### AC-VOZ-06: pré-carregamento das falas do tutor atual, baixadas sob demanda do R2
+- **Pedido:** "deixasse essas vozes … no Cloudflare para ficar leve o aplicativo … baixar uma prévia das falas ali que mais usa … do tutor que está jogando" (2026-11-23)
+- **Critério:**
+  - ~~O MP3 das falas não vai dentro do APK.~~ (substituído em 27/11, gate v1: o Dono reprovou a versão por fala muda no começo) O pacote inicial (famílias de `composeApp/voice-seed-families.txt`: SAUDA, MAPA, MEMORIA, PASSOS, ABERTURA, FASE, PARTIDA, BORDAO, REV; ~10,6 MB no APK) vai em `assets/voz-inicial` e nunca depende de rede; o resto do pacote segue na R2, sob demanda.
+  - Partida (PARTIDA, BORDAO) e revisão (REV) entram na prioridade 1 do prefetch, antes do lote base.
+  - Com rede, ao entrar no mapa da Sarah, as falas de abertura e as do lote base são baixadas antes da primeira partida.
+  - Sem rede, o app segue sem travar.
+- **Prova:** log. Aparece `hasPack=true` antes da primeira fala. ~~O tamanho do AAB não cresce com as vozes.~~ (substituído) O tamanho que o pacote inicial soma ao APK está no PR, medido por build.
+- **Roteiro:** maestro
+- **Issue/PR:** #562, #663 (PR #664), #650
+- **Status conhecido:** entregue (PR).
+
+### AC-VOZ-07: Jogo livre com a Sarah sem TTS, inclusive nas falas dinâmicas (nome da abertura)
+- **Pedido:**
+  - "o treino livre, ou o jogo livre, né? Está com TTS ainda com a Sarah" (2026-11-26)
+  - "ficando pontas soltas igual a Partida Livre que continua com TTS" (2026-11-27)
+- **Critério:**
+  - Uma partida livre de 20 lances contra a Sarah, cobrindo uma abertura com nome (ex.: Italiana), lances comentados e fim de partida.
+  - Nenhuma fala da Sarah usa TTS. Fala sem áudio pronto é omitida, ou trocada por uma variante gravada; nunca vai para o TTS.
+- **Prova:** log. Zero `owner=sarah motor=tts` e nenhum `miss`. Junto, um vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #654 (PR #655), #651 (PR #658, #660, #662), #637 (aberto: falas fora do catálogo, aberturas e frases compostas)
+- **Status conhecido:** **regrediu / parcial.**
+  - #654 foi fechada.
+  - O Tássio relatou o problema de novo em 27/11.
+  - Os nomes de abertura e as frases compostas continuam fora do catálogo (#637 aberta).
+
+### AC-VOZ-08: todas as falas da Sarah no mapa dela com voz pronta
+- **Pedido:** "revisar todas as falas da tutora atual no jogo, quando tiver no mapa dela … modificar essas falas para as falas do Eleven Labs" (2026-11-26)
+- **Critério:** o catálogo cobre 100% das falas emitidas nas 15 lições, no Desafio da Sarah, na partida e na revisão. Um teste de unidade falha se surgir uma fala sem id de áudio.
+- **Prova:** log com a cobertura por fluxo (sem descartadas) e o teste `unit` de cobertura do catálogo.
+- **Roteiro:** unit e maestro
+- **Issue/PR:** #651 (PR #658, #660, #662), #637 (aberta)
+- **Status conhecido:** parcial. Lotes 1 a 4 gerados (659 falas). Os nomes de abertura ("Barnes" sem fala de NOME) e o `PARTIDA.encerrada` ficaram de fora.
+
+### AC-VOZ-09: voz menos estridente, "aveludada"
+- **Pedido:** "a voz da Sara está muito estridente … mais aveludada, como se fosse um diálogo mesmo para um celular" (2026-11-26)
+- **Critério:** o Tássio escolhe um tratamento no A/B (A, B, C ou D). As 659 falas são reprocessadas com um novo `voiceVersion`, e o app usa esse pacote.
+- **Prova:** o manifest do pacote com o novo `voiceVersion`, a escolha registrada em `aprovacoes.json` e a escuta dele.
+- **Roteiro:** unit (manifest) e escuta do Dono
+- **Issue/PR:** #652 (aberta; PR #658 parcial)
+- **Status conhecido:** não feito. Espera a escolha dele no A/B (artifact `VQZcLrYXYotSxzFa5ZtBmZ`).
+
+### AC-VOZ-10: frases de conceito podem citar o tipo de peça
+- **Pedido:** "Pode manter não tem problema." (2026-11-24), sobre frases como "torre na sétima"
+- **Critério:** as frases do catálogo que citam peça continuam no pacote, com áudio.
+- **Prova:** log com `play` de uma fala de conceito.
+- **Roteiro:** unit
+- **Issue/PR:** #576 (PR #595)
+- **Status conhecido:** entregue (PR).
+
+### AC-VOZ-11: remover "Prazer em te conhecer" falado pelo TTS
+- **Pedido:** "Vamos remover esse 'Prazer em te conhecer e blablabla no TTS'" (2026-11-15)
+- **Critério:** não há saudação pelo TTS no início da partida.
+- **Prova:** log sem `motor=tts` na primeira fala.
+- **Roteiro:** maestro
+- **Issue/PR:** #265 (PR #275, #440)
+- **Status conhecido:** entregue (PR). Foi refinado no AC-TUT-04.
+
+### AC-VOZ-12: ligar e desligar a voz funciona (inferido)
+- **Pedido:** "com a voz desligada, a coach segue falando no balão. 'Estou tranquilo'" (2026-11-14, roteiro anotado)
+- **Critério:** com a voz desligada nos ajustes, nenhum áudio toca e os balões continuam aparecendo.
+- **Prova:** log sem `play` depois do desligamento. Junto, um vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #180 (aberta), #207
+- **Status conhecido:** desconhecido. #207 foi aprovado no aparelho em 14/11, mas #180 segue aberta.

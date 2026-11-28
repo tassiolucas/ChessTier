@@ -147,3 +147,41 @@ cd tools/voice-gen
 python -m unittest discover -s tests
 cd worker; npm test
 ```
+
+## Pacote da Sarah (modo `--eventos`, issue #580)
+
+Lê a seção `eventos` do banco da coach, os bordões do Anexo B da spec (`docs/specs/tutor-comentarista.md`) e a saudação
+aprovada, e usa o endpoint `/v1/text-to-speech/<voz>/with-timestamps`. Cada fala sai como `<hash>.mp3` (mono, 24 kHz, 96 kbps,
+com o filtro do CONTEXTO.md) e `<hash>.json` (alinhamento por caractere e por palavra) lado a lado, mais o `manifest.json`
+com `packs.base` (frequência alta ou média) e `packs.sob-demanda` (baixa). O hash é o mesmo de sempre
+(`coachId|voiceVersion|texto limpo`); a tag de emoção (`[warm]`, `[calm]`...) vai só para a API e não entra no hash.
+
+    python generate_pack.py sarah --eventos --dry-run --out /caminho    # custo; sem rede e sem chave
+    python generate_pack.py sarah --eventos --yes --out /caminho        # gera e retoma de onde parou
+
+As respostas pagas ficam em `<out>/sarah/.api-cache` (chave = voz + modelo + texto enviado): nunca se paga duas vezes pela mesma
+fala, mesmo se o ffmpeg falhar. Erro 401/402/429 interrompe a execução e mantém o que já saiu; rodar de novo continua.
+Os caracteres contam o texto enviado, **com a tag**.
+
+### Publicar o pacote da Sarah (`publish_pack.py`)
+
+O `publish_pack.py` publica também o JSON de alinhamento de cada fala (`<hash>.json`, ao lado do MP3, `application/json`).
+Vale para as falas cujo manifest tem o campo `alignment`; pacotes antigos (sem o campo) seguem só com MP3.
+
+- **Ordem**: MP3s, depois os JSON, e o `manifest.json` por último (falha no meio mantém o manifest antigo).
+- **Só o que falta**: compara com o manifest remoto. Fala que o remoto já lista com `alignment` não reenvia nada; fala listada
+  sem `alignment` (publicada antes do JSON existir) reenvia só o JSON. Publicar duas vezes seguidas não envia nada.
+- **Validação local antes de qualquer envio**: se o manifest aponta `alignment` e o `<hash>.json` não existe (ou o nome não é
+  `<hash>.json`), aborta sem tocar a rede.
+- **`--dry-run`**: sem rede nem credenciais, imprime o resumo (inclui o total de JSON) e lista os arquivos locais
+  (`<coach>/<versão>/<hash>.mp3` e `.json`). Quais deles já estão no R2 só se sabe com a rede, numa execução com `--yes`.
+
+```powershell
+python tools/voice-gen/publish_pack.py sarah --dry-run --out /caminho
+```
+
+## Falas fixas da Sarah (`falas`, #651)
+
+O catálogo `coach/sarah/pt-BR.json` tem a seção `falas` (id `FAMILIA.chave.N`, `texto`, `tag`, `expressao`) com toda fala da Sarah fora de `eventos`/`licoes`/`bordoes`:
+mapa e primeiros passos (`MAPA`, `PASSOS`), partida (`PARTIDA`), tentar de novo (`TENTE`), momento de ensino (`ENSINO`), revisão (`REVISAO`), memória (`MEMORIA`), comentário simples (`COMENTA`) e o banco antigo reescrito (`OPINIAO`, `CORRIGE`, `LEMBRA`, `SOLTA`). Sem casa, lance, peça nem espaço: o que era dinâmico vai no texto menor (`coachDetail`).
+O gerador (`--eventos`) lê a seção e usa a `tag` do próprio catálogo. O teste `SarahVoiceCoverageTest` falha se uma fala da fachada ou uma string falada não tiver id.

@@ -1,5 +1,6 @@
 package app.chesstier.academy.training
 
+import app.chesstier.ui.BoardColumn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import kotlin.math.ceil
@@ -29,6 +30,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import app.chesstier.training.session.CardExit
+import app.chesstier.training.session.SettleTiming
+import app.chesstier.ui.DropMemo
 import app.chesstier.training.session.look
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -84,6 +87,8 @@ class TrainingActions(
     val onTrainAgain: () -> Unit,
     /** The board finished moving on its own; the next instruction may show. */
     val onSettled: () -> Unit,
+    /** A mistake brought back by a configuration change stays until the student acts: no automatic retry (#609). */
+    val holdMistake: Boolean = false,
 )
 
 /** What the end screen needs that the session does not know: the pack's names, the Elo gain and the next review. */
@@ -98,7 +103,9 @@ private fun san(s: String) = PortugueseNotation.fromSan(s)
 
 @Composable
 private fun Screen(header: String, a: TrainingActions, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
+    // The content stays in ONE column with its own spacing, as before: BoardColumn spaces every direct child, and a state with more
+    // children than another moved the board (#519).
+    BoardColumn(Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp), spacing = 0.dp) {
         TrainingHeader(header, a.onBack, stringResource(Res.string.nav_back))
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) { content() }
     }
@@ -110,6 +117,12 @@ fun TrainingScreen(view: TrainingView, ctx: TrainingContext, interaction: BoardI
     // The screen the board is moving away from: Settling keeps its room (#519), so the board never changes place.
     val held = remember { HeldScreen() }
     if (view is TrainingView.Run || view is TrainingView.Hardest) held.view = view
+    val drop = remember { DropMemo() }
+    CompositionLocalProvider(LocalTrainingDrop provides drop) { TrainingViews(view, ctx, interaction, a, header, held) }
+}
+
+@Composable
+private fun TrainingViews(view: TrainingView, ctx: TrainingContext, interaction: BoardInteraction?, a: TrainingActions, header: String, held: HeldScreen) {
     when (view) {
         is TrainingView.Intro -> IntroScreen(view, ctx, a)
         is TrainingView.Run -> Screen(header, a) { RunScreen(view, ctx.kind, ctx.white, interaction, a) }
@@ -159,12 +172,12 @@ private fun SettlingScreen(v: TrainingView.Settling, white: Boolean, from: Train
     val frame = settle.frames[shown]
     val exit = settle.exit
     if (exit != null) {
-        CardLeaving(v, frame.fen, frame.moved, white, exit, exitProgress.value)
+        CardLeaving(v, frame.fen, frame.moved, white, exit, exitProgress.value, settle.from)
         return
     }
     HeldHeader(from)
     Crossfade(fading, animationSpec = tween(FADE_MS)) { toNext ->
-        TrainingBoard(if (toNext) v.next else frame.fen, white, emptyList(), null, lastMove = frame.moved.takeIf { !toNext })
+        TrainingBoard(if (toNext) v.next else frame.fen, white, emptyList(), null, lastMove = frame.moved.takeIf { !toNext }, enterFrom = settle.from.takeIf { !toNext })
     }
     if (settle.completed && shown == settle.frames.lastIndex) InstructionStrip(stringResource(Res.string.academy_training_phase_done))
     else InstructionStrip(stringResource(Res.string.academy_training_your_turn), Modifier.held())
@@ -199,7 +212,13 @@ private fun IntroScreen(v: TrainingView.Intro, ctx: TrainingContext, a: Training
 private val INTRO_BOARD = 256.dp
 
 @Composable
-private fun introOverline(ctx: TrainingContext): String = when (ctx.kind) {
+private fun introOverline(ctx: TrainingContext): String = unbreakableRanges(introOverlineRaw(ctx))
+
+/** A level range ("N1–N3", "400–800") must not break at its dash (#570): word joiners glue both sides. */
+private fun unbreakableRanges(text: String): String = text.replace("–", "\u2060–\u2060")
+
+@Composable
+private fun introOverlineRaw(ctx: TrainingContext): String = when (ctx.kind) {
     PackPhase.OPENING -> {
         val side = stringResource(if (ctx.white) Res.string.academy_training_side_white else Res.string.academy_training_side_black)
         stringResource(Res.string.academy_training_intro_overline, side, ctx.levels.orEmpty()).removeSuffix(" · ")
@@ -276,7 +295,7 @@ private fun RunScreen(v: TrainingView.Run, kind: PackPhase, white: Boolean, inte
         Overline(stringResource(kind.stepCounter(), v.step, v.total))
         Overline(stringResource(if (v.phase == RunPhase.GUIDED) Res.string.academy_training_phase_guided else Res.string.academy_training_phase_alone))
     }
-    TrainingBoard(v.fen, white, v.arrows, interaction)
+    TrainingBoard(v.played ?: v.fen, white, v.arrows, interaction.takeIf { v.mistake == null })
     when {
         v.mistake != null -> Mistake(v.mistake!!, a)
         v.why != null -> {
@@ -298,6 +317,8 @@ private fun WhyCard(why: MoveWhy, kind: PackPhase, withTitle: Boolean) = HardCar
 
 @Composable
 private fun Mistake(d: MoveDifference, a: TrainingActions) {
+    // Time to read the explanation, then the position goes back by itself; the button is for whoever wants to go sooner (#589).
+    if (!a.holdMistake) LaunchedEffect(d) { delay(SettleTiming.AUTO_RETRY_MS); a.onTryAgain() }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         ConceptChip(stringResource(Res.string.academy_training_you_played, san(d.playedSan)), color = ChessTier.colors.bad)
         ConceptChip(stringResource(Res.string.academy_training_line_asks, san(d.expectedSan)), color = ChessTier.colors.good)
@@ -323,7 +344,7 @@ private fun HardestScreen(v: TrainingView.Hardest, kind: PackPhase, white: Boole
     Box(Modifier.background(ChessTier.colors.accent).padding(horizontal = 14.dp, vertical = 7.dp)) {
         Text(stringResource(Res.string.academy_training_hard_tag).uppercase(), style = ChessTier.type.plate.copy(color = ChessTier.colors.bubble, fontSize = 12.sp))
     }
-    TrainingBoard(v.fen, white, v.arrows, interaction)
+    TrainingBoard(v.played ?: v.fen, white, v.arrows, interaction.takeIf { v.mistake == null })
     when {
         v.mistake != null -> Mistake(v.mistake!!, a)
         v.why != null -> WhyCard(v.why!!, kind, withTitle = true)
@@ -435,7 +456,7 @@ private fun ColumnScope.CardBackFace(b: CardBack, white: Boolean, interaction: B
  * frame and a ✓; then a solved card flies out (to "Na cabeça") and a missed one slides down to the bottom of the pile.
  */
 @Composable
-internal fun CardLeaving(v: TrainingView.Settling, fen: String, moved: Pair<String, String>?, white: Boolean, exit: CardExit, progress: Float) {
+internal fun CardLeaving(v: TrainingView.Settling, fen: String, moved: Pair<String, String>?, white: Boolean, exit: CardExit, progress: Float, enterFrom: String? = null) {
     Counters(v.counts)
     val look = exit.look
     val behind = animatedLayers(layersBehind(if (exit == CardExit.SOLVED) v.queued else v.queued - 1))
@@ -448,7 +469,7 @@ internal fun CardLeaving(v: TrainingView.Settling, fen: String, moved: Pair<Stri
         Overline(stringResource(Res.string.academy_training_card_label, moveNumberOf(fen)))
         CardQuestion(Modifier.held()) // the front's question keeps its row: the board does not rise while the card leaves (#519)
         Box {
-            TrainingBoard(fen, white, emptyList(), null, lastMove = moved, frame = if (look.greenFrame) c.good else c.ink)
+            TrainingBoard(fen, white, emptyList(), null, lastMove = moved, frame = if (look.greenFrame) c.good else c.ink, enterFrom = enterFrom)
             if (look.check) Box(
                 Modifier.align(Alignment.TopEnd).padding(8.dp).size(CHECK_SIZE).background(c.good, CircleShape),
                 contentAlignment = Alignment.Center,
@@ -512,7 +533,7 @@ private fun PileUnderlay(upcoming: List<UpcomingCard>, layers: Float, white: Boo
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Overline(stringResource(Res.string.academy_training_card_label, moveNumberOf(card.fen)))
                     // Decoration under the front card: not the board being played, so the #519 probe skips it.
-                    CompositionLocalProvider(LocalBoardProbe provides null) { TrainingBoard(card.fen, white, emptyList(), null) }
+                    CompositionLocalProvider(LocalBoardProbe provides null) { TrainingBoard(card.fen, white, emptyList(), null, portal = false) }
                 }
                 Box(Modifier.matchParentSize().background(c.ink.copy(alpha = (SCRIM * depth).coerceIn(0f, SCRIM * UPCOMING_MAX))))
             }

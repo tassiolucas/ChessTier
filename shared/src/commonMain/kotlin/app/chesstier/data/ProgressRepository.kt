@@ -248,7 +248,7 @@ class LocalProgressRepository(
         store.putString(KEY_STATS, json.encodeToString(app.chesstier.memory.PlayerStats.serializer(), stats))
     }
 
-    /** Perfil salvo sem `coachId` pertence a quem jogou antes do Phael: fica com a Lia, não com o padrão de perfil novo. */
+    /** Perfil salvo sem `coachId` é de quem nunca escolheu coach: migra para a Sarah (#643). Quem escolheu (Lia, Phael…) fica como está. */
     private fun loadProfile(): PlayerProfile? = store.getString(KEY_PROFILE)?.let { raw ->
         runCatching {
             val obj = json.parseToJsonElement(raw).jsonObject

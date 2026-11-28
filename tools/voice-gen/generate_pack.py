@@ -12,6 +12,7 @@ environment (ELEVENLABS_API_KEY); it is never printed, logged or written to a fi
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -36,6 +37,7 @@ BACKOFF_SECONDS = (2.0, 5.0)
 # Out of credits / invalid key / rate limit: retrying does not help, so stop and keep what exists.
 STOP_STATUSES = frozenset({401, 402, 429})
 EXIT_OK, EXIT_ERROR, EXIT_STOPPED = 0, 2, 3
+PACKS = ("base", "sob-demanda")
 
 
 # ------------------------------------------------------------------ the plan
@@ -47,6 +49,9 @@ class Utterance:
     intent: str
     key: str
     kind: str
+    line_id: str = ""  # catalog id (eventos mode), e.g. TATICA.garfo.2
+    tag: str = ""      # ElevenLabs v4 audio tag sent before the text (not part of the hash)
+    pack: str = ""     # "base" or "sob-demanda" (eventos mode)
 
 
 @dataclass(frozen=True)
@@ -109,6 +114,9 @@ class Manifest:
     def to_json(self) -> str:
         document = {"schema": SCHEMA, "coachId": self.coach_id, "voiceVersion": self.voice_version,
                     "generatedAt": utc_now(), "lines": self.lines}
+        packs = {name: sorted(h for h, e in self.lines.items() if e.get("pack") == name) for name in PACKS}
+        if any(packs.values()):  # eventos mode: base vs on-demand, by hash (the app downloads "base" first)
+            document["packs"] = packs
         return json.dumps(document, indent=2, ensure_ascii=False) + "\n"
 
     def save(self, path: Path) -> None:
@@ -259,6 +267,260 @@ def run_pack(pending: list[Utterance], client, media, voice: Voice, folder: Path
     return RunResult(generated)
 
 
+# ------------------------------------------------- eventos mode (Sarah, issue #580)
+# Catalog "eventos" + spec bordões + approved greeting, with the /with-timestamps endpoint.
+
+GREETING_ID = "SAUDA.proposta.1"
+GREETING = "Olá! Eu sou a Sarah, da Rua dos Gatos. Vamos jogar com calma?"
+SPEC_PATH = REPO_ROOT / "docs/specs/tutor-comentarista.md"
+BORDAO_GROUPS = ("acerto", "alerta", "calma")
+BORDAO_TAGS = {"acerto": "playful", "alerta": "concerned", "calma": "calm"}
+BORDAO_PER_GROUP = 4
+BORDAO_SEPARATOR = " · "
+# Usage-frequency class per catalog family (spec 6.2): alta/média go to the base pack, baixa to on-demand.
+FAMILY_FREQUENCY = {
+    "SAUDA": "alta", "BORDAO": "alta",
+    "ALERTA": "alta", "ERRO": "alta", "TATICA": "alta", "ABERTURA": "alta", "FIM": "alta",
+    "DICA": "média", "PERDIDA": "média", "ADVERSARIO": "média", "ROQUE": "média", "TROCA": "média",
+    "FASE": "média", "ESTADO": "média", "DICA_FASE": "média",
+    "PLANO": "baixa", "NOME": "baixa", "REV": "baixa",
+    # Cobertura total da Sarah (#651): fala fixa de mapa, partida e revisão; a tag de cada fala vem do próprio catálogo.
+    "MAPA": "alta", "PASSOS": "alta", "PARTIDA": "alta", "TENTE": "alta", "ENSINO": "alta", "REVISAO": "alta", "COMENTA": "média",
+    "PUZZLE": "alta", "IDEIA": "média",  # lote 4: falas de lição e ideia da abertura por família
+    "OPINIAO": "média", "CORRIGE": "média", "LEMBRA": "média", "SOLTA": "média", "MEMORIA": "baixa",
+    "LICAO": "alta",  # lessons are the first contact with the app (#637): always in the base pack
+}
+BASE_FREQUENCIES = frozenset({"alta", "média"})
+# Audio tag per id prefix (longest prefix wins). Same tags the approved sample used.
+TAG_BY_PREFIX = {
+    "SAUDA": "warm", "ALERTA": "concerned", "ERRO": "calm", "TATICA": "excited", "DICA": "thoughtful",
+    "PERDIDA": "calm", "ADVERSARIO": "thoughtful", "PLANO": "thoughtful", "ROQUE": "calm",
+    "TROCA": "thoughtful", "ABERTURA": "warm", "NOME": "thoughtful", "FASE": "calm", "ESTADO": "warm",
+    "ESTADO.virada_boa": "happy", "DICA_FASE": "thoughtful", "FIM": "warm", "FIM.vitoria": "happy",
+    "REV": "thoughtful", "REV.resultado.vit": "happy", "REV.resultado.der": "warm", "REV.resultado.emp": "warm",
+}
+TAG_PATTERN = re.compile(r"\[[a-z ]+\]\s*")
+TAG_MAX_SECONDS = 0.4  # a spoken tag takes >0.5 s; the silent ones in the sample take ~0.1 s
+
+
+# Lesson ids look like LICAO.l01_abertura.1 or LICAO.geral_acerto.1; the tag follows the moment of the lesson (#637).
+LESSON_TAGS = {"abertura": "warm", "acerto": "happy", "ajuda": "calm", "fechamento": "warm", "revisao": "thoughtful"}
+LESSON_ID = re.compile(r"LICAO\.(?:l\d+|geral)_([a-z]+)\.\d+")
+
+
+def tag_for(line_id: str) -> str:
+    if line_id.startswith("BORDAO."):
+        return BORDAO_TAGS[line_id.split(".")[1]]
+    if line_id.startswith("LICAO."):
+        match = LESSON_ID.fullmatch(line_id)
+        if not match or match.group(1) not in LESSON_TAGS:
+            raise SpikeError(f"Sem tag de emoção para a fala de lição {line_id}.")
+        return LESSON_TAGS[match.group(1)]
+    best = max((p for p in TAG_BY_PREFIX if line_id == p or line_id.startswith(p + ".") or line_id.startswith(p + "_")),
+               key=len, default=None)
+    if best is None:
+        raise SpikeError(f"Sem tag de emoção para a fala {line_id}.")
+    return TAG_BY_PREFIX[best]
+
+
+def frequency_for(line_id: str) -> str:
+    family = line_id.split(".")[0]
+    if family not in FAMILY_FREQUENCY:
+        raise SpikeError(f"Sem frequência para a família {family} ({line_id}).")
+    return FAMILY_FREQUENCY[family]
+
+
+def parse_spec_bordoes(spec: str, tutor_label: str) -> dict[str, list[str]]:
+    """Bordões of a tutor from the Anexo B table of the spec: {group: [4 clips]}."""
+    for row in spec.splitlines():
+        cells = [c.strip() for c in row.strip().strip("|").split("|")]
+        if (len(cells) >= 5 and row.lstrip().startswith("|") and cells[0].lower().startswith(tutor_label.lower())
+                and BORDAO_SEPARATOR in cells[2]):  # skips the other tables that also start with the tutor name
+            groups = {}
+            for name, cell in zip(BORDAO_GROUPS, cells[2:5]):
+                clips = [c.strip() for c in cell.split(BORDAO_SEPARATOR) if c.strip()]
+                if len(clips) != BORDAO_PER_GROUP:
+                    raise SpikeError(f"Bordões '{name}' de {tutor_label} na spec: esperava {BORDAO_PER_GROUP}, achei {len(clips)}.")
+                groups[name] = clips
+            return groups
+    raise SpikeError(f"Não achei a linha de bordões de '{tutor_label}' na spec (Anexo B).")
+
+
+def read_events(bank_path: Path, coach_id: str) -> list[tuple]:
+    """Catalog lines of the bank in order: "eventos" (required), then "licoes" (optional, #637)."""
+    try:
+        data = json.loads(bank_path.read_text(encoding="utf-8"))
+        coach = data["coach"]
+        pairs = [(e["id"], e["texto"]) for e in data["eventos"]]
+        pairs += [(e["id"], e["texto"]) for e in data.get("licoes", [])]
+        pairs += [(e["id"], e["texto"], e["tag"]) for e in data.get("falas", [])]  # #651: a tag vem do catálogo
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        raise SpikeError(f"{bank_path.name} não tem as seções 'eventos'/'licoes' no formato esperado.") from None
+    if coach != coach_id:
+        raise SpikeError(f"O banco {bank_path.name} é da coach '{coach}', não de '{coach_id}'.")
+    ids = [p[0] for p in pairs]
+    if len(set(ids)) != len(ids):
+        raise SpikeError("Há ids repetidos nas seções 'eventos', 'licoes' e 'falas'.")
+    return pairs
+
+
+def build_events_plan(pairs: list[tuple[str, str]], coach_id: str, voice_version: int) -> Plan:
+    """pairs = [(id, text)] in catalog order. Same spoken text twice = one MP3 (the first id keeps it)."""
+    seen: dict[str, Utterance] = {}
+    duplicates = 0
+    for line_id, raw, *own_tag in pairs:
+        text = vt_clean(raw)
+        if not text:
+            raise SpikeError(f"A fala {line_id} ficou vazia depois da limpeza.")
+        digest = speech_hash(coach_id, voice_version, text)
+        if digest in seen:
+            duplicates += 1
+            continue
+        pack = "base" if frequency_for(line_id) in BASE_FREQUENCIES else "sob-demanda"
+        seen[digest] = Utterance(digest, text, line_id.split(".")[0], line_id, KIND_NO_SLOT, line_id, own_tag[0] if own_tag else tag_for(line_id), pack)
+    return Plan(len(pairs), 0, duplicates, tuple(seen.values()))
+
+
+def vt_clean(text: str) -> str:
+    from voice_text import clean_for_speech
+    return clean_for_speech(text)
+
+
+def sent_text(utterance: Utterance) -> str:
+    return f"[{utterance.tag}] {utterance.text}"
+
+
+def cache_key(voice: "Voice", sent: str) -> str:
+    return hashlib.sha256(f"{voice.voice_id}|{voice.model}|{sent}".encode("utf-8")).hexdigest()
+
+
+def read_cached(cache_dir: Path, voice: "Voice", utterance: Utterance) -> Optional[dict]:
+    path = cache_dir / f"{cache_key(voice, sent_text(utterance))}.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if "audio_base64" in data and "alignment" in data else None
+    except (OSError, ValueError):
+        return None
+
+
+def write_cache(cache_dir: Path, voice: "Voice", utterance: Utterance, data: dict) -> None:
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    write_atomic(cache_dir / f"{cache_key(voice, sent_text(utterance))}.json", json.dumps(data).encode("utf-8"))
+
+
+def words_from_alignment(alignment: dict, skip: int) -> list[dict]:
+    chars, starts, ends = alignment["characters"], alignment["character_start_times_seconds"], alignment["character_end_times_seconds"]
+    words, current = [], None
+    for i in range(skip, len(chars)):
+        if chars[i].isspace():
+            current = None
+            continue
+        if current is None:
+            current = {"w": "", "start": round(starts[i], 3), "end": round(ends[i], 3)}
+            words.append(current)
+        current["w"] += chars[i]
+        current["end"] = round(ends[i], 3)
+    return words
+
+
+def alignment_document(utterance: Utterance, voice: Voice, sent: str, alignment: dict) -> dict:
+    chars = alignment["characters"]
+    skip = len(sent) - len(utterance.text)
+    consistent = "".join(chars) == sent
+    tag_span = round(alignment["character_end_times_seconds"][skip - 1] - alignment["character_start_times_seconds"][0], 3) \
+        if consistent and skip else None
+    return {
+        "id": utterance.line_id, "hash": utterance.hash, "pack": utterance.pack, "model": voice.model,
+        "voiceId": voice.voice_id, "tag": utterance.tag, "sentText": sent, "text": utterance.text,
+        "alignmentMatchesSentText": consistent, "tagSpanSeconds": tag_span,
+        "characters": chars, "characterStartTimesSeconds": alignment["character_start_times_seconds"],
+        "characterEndTimesSeconds": alignment["character_end_times_seconds"],
+        "words": words_from_alignment(alignment, skip) if consistent else [],
+    }
+
+
+def fetch_timed(client, voice: Voice, utterance: Utterance, cache_dir: Path, sleep: Callable[[float], None]) -> tuple[dict, bool]:
+    """(response, from_cache). One call with limited retries; auth/credit/limit errors stop at once."""
+    cached = read_cached(cache_dir, voice, utterance)
+    if cached is not None:
+        return cached, True
+    sent = sent_text(utterance)
+    for attempt in range(MAX_ATTEMPTS):
+        try:
+            data = client.tts_with_timestamps(voice.voice_id, voice.model, sent, voice.settings)
+            break
+        except ApiError as error:
+            if error.status in STOP_STATUSES:
+                raise CreditsStop(str(error)) from None
+            if (error.status is not None and error.status < 500) or attempt == MAX_ATTEMPTS - 1:
+                raise
+            sleep(BACKOFF_SECONDS[min(attempt, len(BACKOFF_SECONDS) - 1)])
+    write_cache(cache_dir, voice, utterance, data)  # paid for: keep it even if ffmpeg fails below
+    return data, False
+
+
+def generate_timed_one(utterance: Utterance, client, media, voice: Voice, folder: Path, manifest: Manifest,
+                       cache_dir: Path, sleep: Callable[[float], None]) -> bool:
+    """MP3 + alignment JSON first (atomic renames), manifest last. Returns True when the API was called."""
+    data, cached = fetch_timed(client, voice, utterance, cache_dir, sleep)
+    sent = sent_text(utterance)
+    document = alignment_document(utterance, voice, sent, data["alignment"])
+    final, tmp = folder / f"{utterance.hash}.mp3", folder / f"{utterance.hash}.tmp.mp3"
+    try:
+        media.finish(base64.b64decode(data["audio_base64"]), tmp)
+        duration, size = media.duration_ms(tmp), tmp.stat().st_size
+        os.replace(tmp, final)
+    finally:
+        tmp.unlink(missing_ok=True)
+    document["durationMs"] = duration
+    write_atomic(folder / f"{utterance.hash}.json", (json.dumps(document, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
+    manifest.lines[utterance.hash] = {
+        "id": utterance.line_id, "text": utterance.text, "intent": utterance.intent, "key": utterance.key,
+        "kind": utterance.kind, "pack": utterance.pack, "tag": utterance.tag, "chars": len(sent),
+        "durationMs": duration, "bytes": size, "alignment": f"{utterance.hash}.json", "model": voice.model,
+        "createdAt": utc_now()}
+    manifest.save(folder / "manifest.json")
+    return not cached
+
+
+def run_timed_pack(pending: list[Utterance], client, media, voice: Voice, folder: Path, manifest: Manifest,
+                   cache_dir: Path, log: Callable[[str], None], sleep: Callable[[float], None] = time.sleep) -> RunResult:
+    folder.mkdir(parents=True, exist_ok=True)
+    for stale in folder.glob("*.tmp*"):
+        stale.unlink()
+    generated = 0
+    for index, utterance in enumerate(pending, 1):
+        log(f"[{index}/{len(pending)}] {utterance.line_id} {utterance.hash[:12]}")
+        try:
+            generate_timed_one(utterance, client, media, voice, folder, manifest, cache_dir, sleep)
+        except CreditsStop as stop:
+            return RunResult(generated, str(stop))
+        generated += 1
+    return RunResult(generated)
+
+
+def is_timed_done(manifest: Manifest, utterance: Utterance, folder: Path) -> bool:
+    entry = manifest.lines.get(utterance.hash)
+    return is_done(manifest, utterance, folder) and (folder / f"{utterance.hash}.json").is_file() and bool(entry.get("alignment"))
+
+
+def format_events_report(plan: Plan, done: list[Utterance], pending: list[Utterance], cached: list[Utterance]) -> str:
+    sent = lambda items: sum(len(sent_text(u)) for u in items)  # noqa: E731
+    spoken = lambda items: sum(len(u.text) for u in items)  # noqa: E731
+    by_pack = lambda items, name: [u for u in items if u.pack == name]  # noqa: E731
+    uncached = [u for u in pending if u not in cached]
+    lines = [f"Falas no catálogo (eventos + lições + bordões + saudação): {plan.total}",
+             f"  repetidas (mesmo texto falado): {plan.duplicates}", f"  MP3 únicos: {len(plan.utterances)}"]
+    for name in PACKS:
+        items = by_pack(plan.utterances, name)
+        lines.append(f"  pacote {name}: {len(items)} falas, {spoken(items)} caracteres falados, {sent(items)} enviados (com tag)")
+    lines += [f"Já existentes na saída: {len(done)}",
+              f"Novas a gerar: {len(pending)} ({len(cached)} já no cache da API, sem custo)",
+              f"Caracteres a gastar (enviados, com tag, só o que não está no cache): {sent(uncached)}",
+              f"Caracteres do pacote inteiro (enviados, com tag): {sent(plan.utterances)}"]
+    return "\n".join(lines)
+
+
 # ------------------------------------------------------------------------ CLI
 
 def format_report(plan: Plan, existing: int, pending: list[Utterance]) -> str:
@@ -285,9 +547,14 @@ def parse_args(argv: Optional[list[str]]) -> argparse.Namespace:
     parser.add_argument("--voice-version", type=int, default=1)
     parser.add_argument("--voice-id", help="sobrescreve o voice_id de phael-voice.json")
     parser.add_argument("--model", help="sobrescreve o model_id de phael-voice.json")
-    parser.add_argument("--voice-file", type=Path, default=HERE / "phael-voice.json")
+    parser.add_argument("--voice-file", type=Path, default=None, help="registro da voz (padrão: <coach>-voice.json, ou phael-voice.json)")
     parser.add_argument("--bank", type=Path, help="banco de frases (padrão: o do coach no composeApp)")
     parser.add_argument("--out", type=Path, default=HERE / "out_pack")
+    parser.add_argument("--eventos", action="store_true",
+                        help="modo catálogo: seção 'eventos' do banco + bordões da spec + saudação, via /with-timestamps")
+    parser.add_argument("--spec", type=Path, default=SPEC_PATH, help="spec com o Anexo B dos bordões (modo --eventos)")
+    parser.add_argument("--tutor-label", default=None, help="nome da linha de bordões na spec (padrão: coachId capitalizado)")
+    parser.add_argument("--cache-dir", type=Path, help="cache das respostas da API (padrão: <out>/<coach>/.api-cache)")
     return parser.parse_args(argv)
 
 
@@ -316,7 +583,12 @@ def main(argv: Optional[list[str]] = None, env: Optional[dict] = None,
     try:
         args = parse_args(argv)
         validate_args(args)
+        if args.voice_file is None:
+            own = HERE / f"{args.coach_id}-voice.json"
+            args.voice_file = own if own.exists() else HERE / "phael-voice.json"
         bank_path = args.bank or default_bank_path(args.coach_id)
+        if args.eventos:
+            return main_events(args, bank_path, env, services, out, err, say)
         bank_coach, phrases = load_bank(bank_path)
         if bank_coach != args.coach_id:
             raise SpikeError(f"O banco {bank_path.name} é da coach '{bank_coach}', não de '{args.coach_id}'.")
@@ -354,6 +626,51 @@ def main(argv: Optional[list[str]] = None, env: Optional[dict] = None,
     except (SpikeError, BankError) as error:
         print(f"Erro: {error}", file=err)
         return EXIT_ERROR
+
+
+def main_events(args, bank_path, env, services, out, err, say) -> int:
+    pairs = read_events(bank_path, args.coach_id)
+    try:
+        spec = args.spec.read_text(encoding="utf-8")
+    except OSError:
+        raise SpikeError(f"Não consegui ler a spec {args.spec}.") from None
+    groups = parse_spec_bordoes(spec, args.tutor_label or args.coach_id.capitalize())
+    pairs += [(GREETING_ID, GREETING)]
+    pairs += [(f"BORDAO.{group}.{n}", text) for group in BORDAO_GROUPS for n, text in enumerate(groups[group], 1)]
+    plan = build_events_plan(pairs, args.coach_id, args.voice_version)
+    folder = args.out / args.coach_id / str(args.voice_version)
+    cache_dir = args.cache_dir or args.out / args.coach_id / ".api-cache"
+    manifest = load_manifest(folder / "manifest.json", args.coach_id, args.voice_version)
+    record, warning = read_voice_record(args.voice_file, args.coach_id)
+    voice, missing = resolve_voice(record, args.voice_id, args.model)
+    todo = [u for u in plan.utterances if not is_timed_done(manifest, u, folder)]
+    done = [u for u in plan.utterances if u not in todo]
+    pending = todo[:args.limit] if args.limit else todo
+    cached = [u for u in pending if voice and read_cached(cache_dir, voice, u) is not None]
+    say(format_events_report(plan, done, pending, cached))
+    if args.dry_run or not args.yes:
+        if warning or missing:
+            say(f"Aviso: {warning or ''} Faltam {', '.join(missing)} para gerar de verdade.".replace("  ", " "))
+        say("\nNada foi gasto." + ("" if args.dry_run else " Rode de novo com --yes para gerar de verdade."))
+        return EXIT_OK
+    if voice is None:
+        raise SpikeError(f"Voz não definida: informe {' e '.join(missing)} ou registre a voz em {args.voice_file.name}.")
+    key = env.get(spike.ENV_KEY, "").strip()
+    if not key:
+        raise SpikeError(f"A variável de ambiente {spike.ENV_KEY} não está definida.")
+    if not pending:
+        say("\nNada a gerar: o pacote já está completo.")
+        return EXIT_OK
+    services = services or Services()
+    result = run_timed_pack(pending, services.make_client(key), services.media, voice, folder, manifest,
+                            cache_dir, say, services.sleep)
+    if result.stopped:
+        print(f"Erro: a API recusou a chamada e a geração parou ({result.stopped}). "
+              "O que já foi gerado foi mantido; rode de novo para continuar.", file=err)
+        say(f"Geradas nesta execução: {result.generated}")
+        return EXIT_STOPPED
+    say(f"\nPronto: {result.generated} falas geradas em {folder}")
+    return EXIT_OK
 
 
 if __name__ == "__main__":

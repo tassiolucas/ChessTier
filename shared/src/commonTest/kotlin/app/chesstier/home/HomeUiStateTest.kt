@@ -21,6 +21,16 @@ class HomeUiStateTest {
     private val floorTwoLesson3 = journey(FloorProgress.Won, FloorProgress.Training(2))
 
     @Test
+    fun `legacy Jogador and blank names count as no name on the home greeting`() {
+        for (name in listOf("", "   ", "Jogador", " jogador ", "JOGADOR")) {
+            val state = HomeUiState.from(PlayerProfile(name = name), JourneyProgress(), null)
+            assertEquals("", state.playerName, "name='$name'")
+        }
+        assertEquals("Tássio", HomeUiState.from(profile, JourneyProgress(), null).playerName)
+        assertEquals("Jogadora", HomeUiState.from(PlayerProfile(name = "Jogadora"), JourneyProgress(), null).playerName)
+    }
+
+    @Test
     fun `fresh journey shows floor one with no lessons and everything else locked`() {
         val state = HomeUiState.from(profile, JourneyProgress(), null)
         assertEquals(1, state.tier)
@@ -143,6 +153,12 @@ class HomeUiStateTest {
     }
 
     @Test
+    fun `training appears when a mistake is on record, even before any puzzle`() {
+        assertTrue(HomeUiState.from(profile, JourneyProgress(), null, mistakesPending = 1).showTraining)
+        assertFalse(HomeUiState.from(profile, JourneyProgress(), null, mistakesPending = 0).showTraining)
+    }
+
+    @Test
     fun `training appears after a puzzle is solved in the lessons`() {
         val midStop = HomeUiState.from(profile, JourneyProgress(), null, LessonProgress(completed = 0, positionsSolved = 1))
         val oneDone = HomeUiState.from(profile, JourneyProgress(), null, LessonProgress(completed = 1))
@@ -154,29 +170,5 @@ class HomeUiStateTest {
     fun `tutor card appears once the lessons were entered or progress exists`() {
         assertTrue(HomeUiState.from(profile, JourneyProgress(), null, lessonsEntered = true).showTutorCard)
         assertTrue(HomeUiState.from(profile, JourneyProgress(), null, LessonProgress(completed = 1)).showTutorCard)
-    }
-}
-
-class HomeUiStateGuideTest {
-    private val profile = PlayerProfile(name = "Ana", estimatedRating = 300)
-    private val fresh = JourneyProgress()
-
-    @Test
-    fun `floor one card shows tutor tassio with progress until exam day`() {
-        val state = HomeUiState.from(profile, fresh, null, LessonProgress(completed = 3))
-        assertEquals("Tássio", state.chapterSpeaker.name)
-        assertEquals(4, state.trailStop)
-    }
-
-    @Test
-    fun `floor one card shows sarah on exam day`() {
-        val state = HomeUiState.from(profile, fresh, null, LessonProgress(completed = TutorLessons.STOPS))
-        assertEquals("Sarah", state.chapterSpeaker.name)
-    }
-
-    @Test
-    fun `other floors keep their own character`() {
-        val floorTwo = JourneyProgress(listOf(FloorProgress.Won, FloorProgress.Unlocked) + List(10) { FloorProgress.Locked })
-        assertEquals("Raffi", HomeUiState.from(profile, floorTwo, null).chapterSpeaker.name)
     }
 }
