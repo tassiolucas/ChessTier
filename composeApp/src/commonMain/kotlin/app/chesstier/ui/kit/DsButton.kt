@@ -26,6 +26,8 @@ fun DsButton(
     primary: Boolean = false,
     enabled: Boolean = true,
     compact: Boolean = false,
+    /** Side padding of the label; rows of several buttons narrow it so a word never breaks in the middle (#715). */
+    horizontalPadding: androidx.compose.ui.unit.Dp = 12.dp,
 ) {
     val colors = ChessTier.colors
     val look = if (primary) Modifier.flatShadow(colors.ink, 3.dp).background(colors.ink)
@@ -35,7 +37,7 @@ fun DsButton(
             .defaultMinSize(minHeight = MIN_TOUCH_TARGET)
             .then(look)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = if (compact) 4.dp else 12.dp, vertical = 10.dp),
+            .padding(horizontal = if (compact) 4.dp else horizontalPadding, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(label, style = ChessTier.type.action, color = if (primary) colors.background else colors.ink, textAlign = TextAlign.Center,

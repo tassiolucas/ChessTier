@@ -7,6 +7,8 @@ area-endgames/vazio-retrato: alvo de toque pequeno: "Finais de peões" 328x46dp 
 area-endgames/vazio-retrato: alvo de toque pequeno: "Finais de torre" 328x46dp (mínimo 48dp)
 area-endgames/vazio-retrato: alvo de toque pequeno: "Mates básicos" 328x46dp (mínimo 48dp)
 area-endgames/vazio-retrato: alvo de toque pequeno: "Peças menores" 328x46dp (mínimo 48dp)
+area-middlegame/vazio-retrato: "Elo 1600–2000": palavra quebrada no meio: "160/0"
+area-middlegame/vazio-retrato: "Elo 1600–2000": palavra quebrada no meio: "200/0"
 collectible-detail/conquistada-paisagem-fonte13: alvo de toque pequeno: ""Você caça igual gato. Agora o Raffi te " 754x47dp (mínimo 48dp)
 collectible-detail/conquistada-paisagem-fonte13: alvo de toque pequeno: "‹" 27x36dp (mínimo 48dp)
 collectible-detail/conquistada-paisagem: alvo de toque pequeno: ""Você caça igual gato. Agora o Raffi te " 754x42dp (mínimo 48dp)
@@ -390,7 +392,9 @@ tactics-daily/desafio-do-dia-retrato: alvo de toque pequeno: "Dica" 328x44dp (m�
 tactics-daily/desafio-do-dia-retrato: alvo de toque pequeno: "Ver a solução" 328x44dp (mínimo 48dp)
 tactics-hub/vazio-paisagem-fonte13: alvo de toque pequeno: "Puzzle do dia" 151x44dp (mínimo 48dp)
 tactics-hub/vazio-paisagem: alvo de toque pequeno: "Puzzle do dia" 122x44dp (mínimo 48dp)
+tactics-hub/vazio-retrato-fonte13: "??? · 1400⁠–⁠1600": palavra quebrada no meio: "160/0"
 tactics-hub/vazio-retrato-fonte13: alvo de toque pequeno: "Puzzle do dia" 151x44dp (mínimo 48dp)
+tactics-hub/vazio-retrato: "??? · 1400⁠–⁠1600": palavra quebrada no meio: "160/0"
 tactics-hub/vazio-retrato: alvo de toque pequeno: "Puzzle do dia" 122x44dp (mínimo 48dp)
 tactics-theme/tema-fork-paisagem-fonte13: alvo de toque pequeno: "Dica" 368x44dp (mínimo 48dp)
 tactics-theme/tema-fork-paisagem-fonte13: alvo de toque pequeno: "Ver a solução" 368x44dp (mínimo 48dp)
