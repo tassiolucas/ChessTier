@@ -189,14 +189,14 @@ class WalkScriptTest(unittest.TestCase):
 
     def test_intro_video_walk_taps_the_screen_until_the_transparent_pular_shows(self):  # #638
         ui_pular = UI_XML.replace("</hierarchy>", '<node text="Pular" content-desc="" bounds="[800,100][1000,200]" /></hierarchy>')
-        p, out, log = self.run_walk("--only", "intro-video", ui=UI_XML, ui2=ui_pular, FAKE_UI_AFTER_TAPS="2")
+        p, out, log = self.run_walk("--only", "intro-video", ui=UI_XML, ui2=ui_pular, FAKE_UI_AFTER_TAPS="2", WALK_EXPECT_S="20", WALK_ESPERA_MAX="20")
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertIn("input tap 540 1200", log)  # centro da tela (1080x2400 padrão), nunca coordenada de botão
         self.assertIn("intro-video\tOK", self.results(out))
 
     def test_intro_video_pular_that_hides_right_after_being_seen_still_passes(self):  # #661: os controles somem em ~3s
         ui_pular = UI_XML.replace("</hierarchy>", '<node text="Pular" content-desc="" bounds="[800,100][1000,200]" /></hierarchy>')
-        p, out, _ = self.run_walk("--only", "intro-video", ui=UI_XML, ui2=ui_pular, FAKE_UI_AFTER_TAPS="2", FAKE_UI2_ONCE="1")
+        p, out, _ = self.run_walk("--only", "intro-video", ui=UI_XML, ui2=ui_pular, FAKE_UI_AFTER_TAPS="2", FAKE_UI2_ONCE="1", WALK_EXPECT_S="20", WALK_ESPERA_MAX="20")
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertIn("intro-video\tOK", self.results(out))
 
