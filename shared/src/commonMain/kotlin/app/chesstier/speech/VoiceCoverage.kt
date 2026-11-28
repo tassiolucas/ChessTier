@@ -27,15 +27,16 @@ class VoiceCoverage(private val log: (String) -> Unit = {}) {
 
     /**
      * O áudio de um balão começou e foi cortado antes do fim (balão novo, ação da pessoa, mudo): entra no total como "cortada",
-     * separada de "com áudio" (que só vale para o áudio que tocou até o fim, #674).
+     * separada de "com áudio" (que só vale para o áudio que tocou até o fim, #674). [cause] diz quem cortou (ação da pessoa, saída de tela,
+     * mudo, segundo plano, balão novo): o gate separa "cortada com ação" de "cortada sem ação" (AC-VOZ-05) por esse texto.
      */
-    fun cut(owner: String?, label: String) {
+    fun cut(owner: String?, label: String, cause: String = "") {
         val who = owner ?: UNKNOWN_OWNER
         val tally = byOwner.getOrPut(who) { Tally() }
         tally.total++
         tally.cut++
         if (tally.cutLabels.size < MAX_MISSED) tally.cutLabels += label
-        log("balão $who cortada [$label] ${tally.withAudio}/${tally.total} (cortadas ${tally.cut})")
+        log("balão $who cortada [$label] ${tally.withAudio}/${tally.total} (cortadas ${tally.cut})${if (cause.isEmpty()) "" else " por: $cause"}")
     }
 
     /** Um balão foi trocado por outro, ou descartado da fila, antes de aparecer: vai para o log e para a contagem de descartadas, fora do total. */

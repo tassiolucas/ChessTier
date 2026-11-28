@@ -94,5 +94,5 @@
 - **Critério:** a partida livre não tem rótulo de andar, e o aviso de primeira partida só sai uma vez.
 - **Prova:** print.
 - **Roteiro:** desktop-print
-- **Issue/PR:** #677 (aberta)
-- **Status conhecido:** não feito.
+- **Issue/PR:** #677
+- **Status conhecido:** corrigido no PR (cabeçalho "JOGO LIVRE", sem aviso de primeira partida; a livre também não altera knowledge/stats/concepts). Falta print.
