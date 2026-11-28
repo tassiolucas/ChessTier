@@ -55,6 +55,7 @@ class MistakeReviewFacadeTest {
         assertEquals("h5f7", entry.bestUci)
         assertEquals(scholar, entry.fen)
         assertEquals("O mate do pastor", entry.source)
+        assertEquals("Mate em 1", entry.theme) // AC-TRE-16: the tactic, not the lesson title
     }
 
     @Test fun `a right answer in a lesson step files nothing`() = runBlocking {
@@ -86,6 +87,17 @@ class MistakeReviewFacadeTest {
         val entry = facade.mistakes.value.entries.single()
         assertEquals(MistakeOrigin.PUZZLE, entry.origin)
         assertEquals(Concept.CHECKMATE.displayName, entry.theme)
+    }
+
+    @Test fun `AC-TRE-16 a wrong move on a puzzle files the tactical theme from the puzzle's own Lichess tags`() = runBlocking {
+        val tagged = Puzzle("p2", scholar, listOf("h5f7"), 1000, setOf(Concept.CHECKMATE), themes = listOf("mate", "mateIn1", "oneMove", "opening"))
+        val facade = TrainingFacade(
+            board = MockChessnutBoard(), random = Random(7), boardStore = InMemoryKeyValueStore(), time = TimeSource { now },
+            puzzleBank = PuzzleBank(listOf(tagged)),
+        ).also { it.initialize(); it.onDevShake(); it.confirmDevMode() }
+        assertTrue(facade.startPuzzle(Concept.CHECKMATE))
+        facade.puzzleMove(wrongMove(scholar, "h5f7"))
+        assertEquals("Mate em 1", facade.mistakes.value.entries.single().theme)
     }
 
     @Test fun `the log survives a restart`() = runBlocking {

@@ -990,10 +990,11 @@ class TrainingFacade(
         val open = trailPuzzle
         if (open != null) {
             val (trail, stop) = open
-            val theme = (stop.kind as? app.chesstier.lessons.LessonFormat.Puzzles)?.theme?.concept?.displayName ?: stop.name
+            val theme = app.chesstier.mistakes.TacticalThemes.ofPuzzle(session.puzzle)
+                ?: (stop.kind as? app.chesstier.lessons.LessonFormat.Puzzles)?.theme?.concept?.displayName ?: stop.name
             reportMistake(app.chesstier.mistakes.MistakeOrigin.LESSON, fen, bestUci, "${trail.tutorName} · ${stop.name}", theme)
         } else {
-            val theme = session.puzzle.concepts.firstOrNull()?.displayName ?: "Quebra-cabeça"
+            val theme = app.chesstier.mistakes.TacticalThemes.ofPuzzle(session.puzzle) ?: "Quebra-cabeça"
             reportMistake(app.chesstier.mistakes.MistakeOrigin.PUZZLE, fen, bestUci, "", theme)
         }
     }
@@ -1091,7 +1092,8 @@ class TrainingFacade(
         val (next, result) = runner.answer(uci)
         if (result is app.chesstier.lesson.AskResult.Wrong) {
             ask.expected.firstOrNull()?.let {
-                reportMistake(app.chesstier.mistakes.MistakeOrigin.LESSON, ask.fen, it.uci(), runner.lesson.title, runner.lesson.title)
+                reportMistake(app.chesstier.mistakes.MistakeOrigin.LESSON, ask.fen, it.uci(), runner.lesson.title,
+                    app.chesstier.mistakes.TacticalThemes.ofMissedMove(ask.fen, it.uci()) ?: runner.lesson.title)
             }
         }
         lessonRunner = next
@@ -1108,7 +1110,7 @@ class TrainingFacade(
         val expected = session.expectedMove()
         val attempt = practice.attempt(move)
         if (attempt == app.chesstier.puzzle.PuzzleAttempt.Wrong && expected != null) {
-            val theme = session.puzzle.concepts.firstOrNull()?.displayName ?: lessonRunner?.lesson?.title ?: "Lição"
+            val theme = app.chesstier.mistakes.TacticalThemes.ofPuzzle(session.puzzle) ?: lessonRunner?.lesson?.title ?: "Lição"
             reportMistake(app.chesstier.mistakes.MistakeOrigin.LESSON, fenBefore, expected.uci(), lessonRunner?.lesson?.title.orEmpty(), theme)
         }
         val correct = attempt as? app.chesstier.puzzle.PuzzleAttempt.Correct

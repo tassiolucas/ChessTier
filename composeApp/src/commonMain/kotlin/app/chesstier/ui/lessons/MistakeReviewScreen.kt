@@ -42,6 +42,7 @@ import app.chesstier.lessons.LessonMoment
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
+import app.chesstier.ui.PlatformBackHandler
 import app.chesstier.ui.kit.DsButton
 import androidx.compose.foundation.border
 import app.chesstier.mistakes.MistakeEntry
@@ -76,7 +77,9 @@ fun MistakeReviewScreen(facade: TrainingFacade, onBack: () -> Unit, onPlay: () -
         // false = on the list; true = reviewing [theme] (null = every theme). Saved so a rotation keeps the place.
         var reviewing by rememberSaveable { mutableStateOf(startReviewing) }
         var theme by rememberSaveable { mutableStateOf<String?>(null) }
-        if (reviewing) MistakeReviewBody(facade, theme, onBack, onPlay, onListDone = { reviewing = false })
+        // Voltar (the button and the system Back) in the middle of a theme goes to the list, not out of Treino livre.
+        PlatformBackHandler(enabled = reviewing) { reviewing = false }
+        if (reviewing) MistakeReviewBody(facade, theme, onBack = { reviewing = false }, onPlay, onListDone = { reviewing = false })
         else MistakeThemesScreen(facade, log, onBack, onPlay) { picked -> theme = picked; reviewing = true }
     }
 

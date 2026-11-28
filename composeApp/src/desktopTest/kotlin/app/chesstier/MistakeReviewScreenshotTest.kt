@@ -16,6 +16,9 @@ import app.chesstier.ui.lessons.MistakeReviewEmpty
 import app.chesstier.ui.lessons.MistakeReviewScreen
 import app.chesstier.ui.lessons.MistakeThemeList
 import app.chesstier.ui.lessons.REVIEW_ALL_TAG
+import app.chesstier.ui.lessons.REVIEW_BOARD_TAG
+import app.chesstier.ui.lessons.THEME_LIST_TAG
+import app.chesstier.ui.desktopBackHandler
 import app.chesstier.ui.lessons.themeRowTag
 import app.chesstier.mistakes.ThemeGroup
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -27,6 +30,8 @@ import kotlin.test.assertEquals
 import java.io.File
 import kotlin.random.Random
 import kotlin.test.Test
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.skia.EncodedImageFormat
@@ -95,5 +100,43 @@ class MistakeReviewScreenshotTest {
         assertEquals(listOf<String?>("Garfo", null), picked)
         onNodeWithText("Revisar tudo (3)").assertExists()
         onNodeWithText("Em dia ✓").assertExists()
+    }
+
+    private fun facadeWithGarfo() = runBlocking {
+        TrainingFacade(board = MockChessnutBoard(), random = Random(1)).also {
+            it.initialize()
+            it.reportMistake(MistakeOrigin.PUZZLE, scholar, "h5f7", "", "Garfo")
+        }
+    }
+
+    /** AC-TRE-16: "Voltar" da tela, no meio da revisão de um tema, volta à LISTA de temas e não sai do Treino livre. */
+    @Test fun screenBackInTheMiddleOfAThemeReturnsToTheList() = runComposeUiTest {
+        val facade = facadeWithGarfo()
+        var left = false
+        setContent { ChessTierTheme(night = false) { PaperBackground { MistakeReviewScreen(facade, onBack = { left = true }, onPlay = {}) } } }
+        onNodeWithTag(themeRowTag("Garfo")).performClick()
+        waitForIdle()
+        onNodeWithTag(REVIEW_BOARD_TAG).assertExists()
+        onNodeWithText("Voltar").performClick()
+        waitForIdle()
+        onNodeWithTag(THEME_LIST_TAG).assertExists()
+        assertEquals(false, left, "Voltar na revisão não pode sair do Treino livre")
+        onNodeWithText("Voltar").performClick() // na lista, Voltar sai de verdade
+        assertTrue(left)
+    }
+
+    /** AC-TRE-16: o Voltar do sistema (Back) no meio da revisão também volta à lista, e na lista cai para o Back da navegação. */
+    @Test fun systemBackInTheMiddleOfAThemeReturnsToTheList() = runComposeUiTest {
+        val facade = facadeWithGarfo()
+        desktopBackHandler = null
+        setContent { ChessTierTheme(night = false) { PaperBackground { MistakeReviewScreen(facade, onBack = {}, onPlay = {}) } } }
+        onNodeWithTag(themeRowTag("Garfo")).performClick()
+        waitForIdle()
+        onNodeWithTag(REVIEW_BOARD_TAG).assertExists()
+        val handler = assertNotNull(desktopBackHandler, "a revisão de um tema tem de tomar o Back do sistema")
+        handler()
+        waitForIdle()
+        onNodeWithTag(THEME_LIST_TAG).assertExists()
+        assertNull(desktopBackHandler, "na lista o Back é da navegação do app")
     }
 }
