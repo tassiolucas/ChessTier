@@ -7,6 +7,7 @@ import app.chesstier.ui.intro.interactionPortrait
 import app.chesstier.ui.intro.introArt
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 
 class IntroArtTest {
@@ -24,5 +25,12 @@ class IntroArtTest {
     fun interactionScreenUsesTheHighResolutionBustForSarahOnly() {
         assertEquals(Res.drawable.sarah_bust_hd, interactionPortrait("sarah"))
         assertNull(interactionPortrait("someone-else"))
+    }
+
+    /** AC-VID-05: the Tela das Interações shows the bust (not the full body used by the 5g presentation) for Sarah. */
+    @Test
+    fun acVid05InteractionPortraitIsTheBustNotTheFullBody() {
+        assertNotEquals(introArt("sarah"), interactionPortrait("sarah"))
+        assertEquals(Res.drawable.sarah_bust_hd, interactionPortrait("sarah"))
     }
 }
