@@ -297,3 +297,18 @@
 - **Roteiro:** desktop-print
 - **Issue/PR:** #60
 - **Status conhecido:** entregue no PR do lote 1.
+
+### AC-AUL-34: perfil novo mostra os nós sem pré-requisito como "Disponível", não "Bloqueado"
+- **Pedido:** achado do QA do #697: "Perfil novo: todos os nós aparecem 'Bloqueado', inclusive os sem pré-requisito. Os raiz deveriam aparecer disponíveis." (issue #699, 2026-11-28)
+- **Critério:**
+  - Num perfil novo (livro vazio), todo nó sem pré-requisito aparece "Disponível" em "Meu progresso".
+  - Nó com pré-requisito ainda não dominado continua "Bloqueado"; ao dominar o pré-requisito, o nó passa a "Disponível".
+  - Exceção, regra do motor (AC-AUL-30): pré-requisito praticado **só por exercício** (sem detector em partida, ex.: Desvio, Contar atacantes) conta como cumprido, senão o nó dependente ficaria bloqueado para sempre. Por isso Atração e Sobrecarga aparecem "Disponível" num perfil novo mesmo com o pré-requisito sem "Dominado".
+  - O cartão do nó dependente diz isso na tela: "Libera com: Desvio (exercícios)" (o pré-requisito de exercício leva "(exercícios)"; nó sem pré-requisito de exercício não ganha a linha).
+  - Os 4 estados têm cor e ícone próprios, em dia e noite: Bloqueado (cinza, cadeado), Disponível (azul, círculo), Praticando (laranja, meio círculo; "Apresentado" usa o mesmo estilo), Dominado (verde, visto). Texto do selo com contraste ≥ 4,5:1 e selo contra o cartão ≥ 3:1.
+  - Nó já apresentado, praticando ou dominado mantém o estado dele.
+  - O estado gravado no livro não muda (só a exibição): o motor de maestria segue apresentando o nó pela regra de hoje.
+- **Prova:** unit (cartão, estados e contraste em `ProgressTextsTest`; disponibilidade em `KnowledgeAvailabilityTest`) e print do QA (cores e ícones em dia e noite).
+- **Roteiro:** unit
+- **Issue/PR:** #699
+- **Status conhecido:** em desenvolvimento.

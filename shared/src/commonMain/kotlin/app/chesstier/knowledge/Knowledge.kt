@@ -125,6 +125,9 @@ data class KnowledgeBook(
     fun of(id: String): KnowledgeProgress = progress[id] ?: KnowledgeProgress(id)
     fun state(id: String): KnowledgeState = of(id).state
     val mastered: List<KnowledgeNode> get() = KnowledgeTree.nodes.filter { state(it.id) == KnowledgeState.MASTERED }
+
+    /** Ainda não começou, mas os pré-requisitos já estão dominados (raiz de perfil novo incluída). Só exibição: o estado gravado segue LOCKED (AC-AUL-34). */
+    fun isAvailable(node: KnowledgeNode): Boolean = state(node.id) == KnowledgeState.LOCKED && MasteryEngine.prerequisitesMet(this, node)
 }
 
 /** Tiers do jogador: sobem com conhecimentos dominados (e variedade de trilhas), não com pontos. */
@@ -160,7 +163,7 @@ object MasteryEngine {
     private val BAD = setOf(MoveQuality.INACCURACY, MoveQuality.MISTAKE, MoveQuality.BLUNDER)
 
     /** Pré-requisito "só exercício" não trava: nenhuma partida o domina (#60, AC-AUL-30). */
-    private fun prerequisitesMet(book: KnowledgeBook, node: KnowledgeNode) =
+    internal fun prerequisitesMet(book: KnowledgeBook, node: KnowledgeNode) =
         node.prerequisites.all { id -> KnowledgeTree.byId(id)?.exerciseOnly == true || book.state(id) == KnowledgeState.MASTERED }
 
     /** Próximo conhecimento a apresentar: pré-requisitos dominados e ainda bloqueado. */

@@ -169,6 +169,7 @@ fun PlayScreen(
     // Leaving the screen (Voltar) ends the review: the current line stops and the pending scene → why → lesson never plays over another screen.
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { facade.closeReview() } }
     val coachDetail by facade.coachDetail.collectAsState()
+    val engineNotice by facade.engineNotice.collectAsState()
     val placement by facade.placement.collectAsState()
     val userColor by facade.userColor.collectAsState()
     val highlight by facade.highlight.collectAsState()
@@ -332,6 +333,7 @@ fun PlayScreen(
         underBubble = {
             // All that comes with the speech lives in the fixed Sarah area, never above the board (#647): the silent detail (square and piece, #627) and the chip.
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                engineNotice?.let { Text(it, style = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support), modifier = Modifier.testTag("engine-notice")) }
                 if (cursor.isLive) coachDetail?.let { Text(it, style = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support), modifier = Modifier.testTag("coach-detail")) }
                 val c = chip
                 if (c != null && cursor.isLive && spoken != null) {

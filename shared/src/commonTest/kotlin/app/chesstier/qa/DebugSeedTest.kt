@@ -6,6 +6,8 @@ import app.chesstier.engine.EngineKind
 import app.chesstier.game.AnimationSpeed
 import app.chesstier.game.AnimationSpeedPreference
 import app.chesstier.game.FreeMatchColor
+import app.chesstier.knowledge.KnowledgeState
+import app.chesstier.knowledge.KnowledgeTree
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -129,5 +131,26 @@ class DebugSeedTest {
         val store = InMemoryKeyValueStore()
         DebugSeed.parse(mapOf("games" to "4"))!!.apply(store)
         assertTrue(LocalProgressRepository(store).getProfile().gamesPlayed > 0)
+    }
+
+    // AC-DEV-03: mastered=<ids> semeia conceitos dominados (achado do QA do #697).
+    @Test
+    fun `mastered seeds the listed knowledge nodes as mastered_ACDEV03`() = runTest {
+        val store = InMemoryKeyValueStore()
+        val seed = DebugSeed.parse(mapOf("mastered" to "pecas-soltas,garfo"))!!
+        assertEquals(listOf("pecas-soltas", "garfo"), seed.mastered)
+        seed.apply(store)
+        val book = LocalProgressRepository(store).getKnowledge()
+        assertEquals(KnowledgeState.MASTERED, book.state("pecas-soltas"))
+        assertEquals(KnowledgeState.MASTERED, book.state("garfo"))
+        assertEquals(KnowledgeState.LOCKED, book.state("trocas"))
+        assertTrue(book.isAvailable(KnowledgeTree.byId("trocas")!!)) // o dependente fica disponível
+    }
+
+    @Test
+    fun `an unknown mastered id rejects the whole seed_ACDEV03`() {
+        assertNull(DebugSeed.parse(mapOf("mastered" to "pecas-soltas,nao-existe", "elo" to "900")))
+        assertNull(DebugSeed.parse(mapOf("mastered" to "")))
+        assertTrue("mastered" in DebugSeed.KEYS)
     }
 }

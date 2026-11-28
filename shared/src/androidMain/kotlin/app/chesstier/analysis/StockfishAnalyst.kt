@@ -74,6 +74,7 @@ class StockfishAnalyst(private val context: android.content.Context) : AnalysisE
         writer = OutputStreamWriter(proc.outputStream)
         reader = BufferedReader(InputStreamReader(proc.inputStream))
         send("uci"); waitFor("uciok")
+        EnginePack(context) {}.stockfishNetOptions().forEach(::send)
         send("setoption name Threads value 1")
         send("setoption name Hash value 16")
         send("isready"); waitFor("readyok")

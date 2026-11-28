@@ -1,0 +1,110 @@
+package app.chesstier.engine
+
+import app.chesstier.assets.AssetManifest
+import app.chesstier.assets.FakeDisk
+import app.chesstier.assets.FakeSource
+import app.chesstier.chess.ChessGame
+import app.chesstier.chess.Move
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+private const val GOOD_SHA = "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882" // sha256("0123456789")
+private const val MAIA_PATH = "v1/engines/maia/maia-1500.pb.gz"
+
+private fun manifest(sha: String = GOOD_SHA, path: String = MAIA_PATH) =
+    """{"version":1,"base":"https://x.test/","packs":{},"engines":{"maia/1500":{"path":"$path","size":10,"sha256":"$sha"}}}"""
+
+private class RecordingEngine(val name: String) : ChessEngine {
+    var started = 0
+    var moves = 0
+    override suspend fun start(settings: EngineSettings) { started++ }
+    override suspend fun stop() {}
+    override suspend fun bestMove(game: ChessGame): Move { moves++; return game.legalMoves().first() }
+    override suspend fun analyse(game: ChessGame, depth: Int) = EngineAnalysis(0, emptyList())
+}
+
+private val MAIA_1500 = EngineSettings(kind = EngineKind.HUMAN_MAIA, maiaRatingBin = 1500)
+
+@OptIn(ExperimentalCoroutinesApi::class)
+// Sem AC-… no livro de aceite para as redes sob demanda (#509); critério do pedido do Tássio: 1ª partida baixa as redes sem travar; sem rede, mensagem clara.
+class OnDemandNetEngineTest {
+    private fun nets(source: FakeSource, disk: FakeDisk = FakeDisk(), wifiOnly: Boolean = false, onWifi: Boolean = true) =
+        EngineNets(source, disk, { wifiOnly }, { onWifi })
+
+    @Test fun manifestRejectsEngineNetOutsideItsConventionalPath() {
+        assertNotNull(AssetManifest.parse(manifest()))
+        assertNull(AssetManifest.parse(manifest(path = "v1/engines/maia/other.pb.gz")))
+        assertNull(AssetManifest.parse(manifest(path = "../x")))
+        assertNull(AssetManifest.parse(manifest(sha = "abc")))
+    }
+
+    @Test fun downloadWithRightShaCachesTheNet() = runTest {
+        val n = nets(FakeSource(manifest = manifest()))
+        assertEquals(NetResult.Ready, n.ensure(listOf("maia/1500")))
+        assertNotNull(n.cachedPath("maia/1500"))
+    }
+
+    @Test fun downloadWithWrongShaIsRejectedAndNotCached() = runTest {
+        val n = nets(FakeSource(manifest = manifest(sha = "0".repeat(64))))
+        assertTrue(n.ensure(listOf("maia/1500")) is NetResult.Failed)
+        assertNull(n.cachedPath("maia/1500"))
+    }
+
+    @Test fun wifiOnlyWaitsWithoutDownloading() = runTest {
+        val source = FakeSource(manifest = manifest())
+        val n = nets(source, wifiOnly = true, onWifi = false)
+        assertEquals(NetResult.WaitingForWifi, n.ensure(listOf("maia/1500")))
+        assertTrue(source.offsets.isEmpty())
+    }
+
+    @Test fun withoutNetworkTheLightEngineKeepsTheGameGoing() = runTest {
+        val real = RecordingEngine("real"); val light = RecordingEngine("light")
+        val messages = mutableListOf<String>()
+        val engine = OnDemandNetEngine(real, light, nets(FakeSource(manifest = null)), this)
+        engine.setStatusListener { messages += it }
+        engine.start(MAIA_1500)
+        advanceUntilIdle()
+        val move = engine.bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN))
+        assertNotNull(move)
+        assertEquals(1, light.moves)
+        assertEquals(0, real.started + real.moves)
+        assertEquals(OnDemandNetEngine.OFFLINE, messages.last())
+    }
+
+    @Test fun startDoesNotWaitForTheDownloadAndSwitchesWhenItEnds() = runTest {
+        val real = RecordingEngine("real"); val light = RecordingEngine("light")
+        val messages = mutableListOf<String>()
+        val engine = OnDemandNetEngine(real, light, nets(FakeSource(manifest = manifest())), this)
+        engine.setStatusListener { messages += it }
+        engine.start(MAIA_1500) // returns before the net is there
+        assertEquals(OnDemandNetEngine.DOWNLOADING, messages.first())
+        engine.bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN))
+        assertEquals(1, light.moves)
+        advanceUntilIdle()
+        engine.bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN))
+        assertEquals(1, real.moves)
+        assertEquals(OnDemandNetEngine.READY, messages.last())
+    }
+
+    @Test fun cachedNetStartsTheRealEngineRightAway() = runTest {
+        val disk = FakeDisk().also { it.done[MAIA_PATH] = "0123456789".encodeToByteArray() }
+        val real = RecordingEngine("real"); val light = RecordingEngine("light")
+        val engine = OnDemandNetEngine(real, light, nets(FakeSource(manifest = null), disk), this)
+        engine.start(MAIA_1500)
+        assertEquals(1, real.started)
+        assertEquals(0, light.started)
+    }
+
+    @Test fun lightEngineTakesAFreeQueenAndAlwaysAnswers() = runTest {
+        val game = ChessGame.fromFen("4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1")
+        assertEquals("d1d5", LightEngine().bestMove(game).uci())
+        assertFalse(LightEngine().bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN)).uci().isEmpty())
+    }
+}

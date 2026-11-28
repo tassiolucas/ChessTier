@@ -13,8 +13,8 @@ data class LaunchRequest(
 
 /** A scripted start that needs the facade (a match to begin, a review to open), not only a back stack. */
 sealed interface LaunchAction {
-    /** Begins the game stop [number] of Sarah's trail and shows the match. */
-    data class StartTrailMatch(val number: Int) : LaunchAction
+    /** Begins the game stop [number] of Sarah's trail and shows the match; [fen] (debug) replaces the stop's start position. */
+    data class StartTrailMatch(val number: Int, val fen: String? = null) : LaunchAction
 
     /** Begins a free match with [setup] and shows it. */
     data class StartFreeMatch(val setup: app.chesstier.game.FreeMatchSetup) : LaunchAction
@@ -36,7 +36,7 @@ sealed interface LaunchAction {
  * `academy`, `academy/tactics`, `academy/openings`, `academy/area/<middlegame|endgames>`,
  * `academy/daily`, `academy/cycle`, `academy/<theme key>`, `progress` (Meu progresso, #60),
  * `review` (free training, #568), `lesson/<N>` and `puzzle/<N>` (puzzle stop N of Sarah's trail, straight in; `solve=1` also plays the right moves of its first position),
- * `lesson-match/<N>` (game stop N), `free-match` (free match, set up by the caller), `review/last` (last saved game).
+ * `lesson-match/<N>` (game stop N; `fen=` starts it from that position, debug), `free-match` (free match, set up by the caller), `review/last` (last saved game).
  * The last three also need a [LaunchAction], see [action].
  */
 object LaunchTarget {
@@ -73,13 +73,17 @@ object LaunchTarget {
     }
 
     /** The action [target] needs once the app is up, built from [freeMatch] for `free-match`; null when it only needs the stack. */
-    fun action(target: String?, freeMatch: app.chesstier.game.FreeMatchSetup? = null, solve: Boolean = false): LaunchAction? {
+    fun action(target: String?, freeMatch: app.chesstier.game.FreeMatchSetup? = null, solve: Boolean = false, fen: String? = null): LaunchAction? {
         val parts = target?.split('/') ?: return null
         return when {
             solve && parts.first() in setOf("puzzle", "lesson") && stop(parts, puzzle = true) != null -> LaunchAction.SolvePuzzle
             parts == listOf("review", "last") -> LaunchAction.OpenLastReview
             parts == listOf("free-match") -> freeMatch?.let(LaunchAction::StartFreeMatch)
-            parts.first() == "lesson-match" -> stop(parts, puzzle = false)?.let { LaunchAction.StartTrailMatch(it.number) }
+            parts.first() == "lesson-match" -> {
+                // A `fen` that does not parse is no launch at all, like a bad free-match setup.
+                if (fen != null && runCatching { app.chesstier.chess.ChessGame.fromFen(fen) }.isFailure) null
+                else stop(parts, puzzle = false)?.let { LaunchAction.StartTrailMatch(it.number, fen) }
+            }
             else -> null
         }
     }

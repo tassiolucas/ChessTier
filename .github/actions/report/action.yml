@@ -26,7 +26,7 @@ runs:
         find . -path '*/build/reports/tests' -o -path '*/build/test-results' | while read -r d; do
           mkdir -p "$dest/$d" && cp -r "$d/." "$dest/$d/"
         done
-        for d in composeApp/build/screenshots composeApp/build/tour-screenshots composeApp/build/simulador; do
+        for d in composeApp/build/screenshots composeApp/build/tour-screenshots composeApp/build/simulador composeApp/build/reports/prints; do
           [ -d "$d" ] && mkdir -p "$dest/$d" && cp -r "$d/." "$dest/$d/"
         done
         echo "Artefatos em $dest" >> "$GITHUB_STEP_SUMMARY"

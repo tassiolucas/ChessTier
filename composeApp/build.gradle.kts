@@ -1,3 +1,5 @@
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.util.Base64
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -85,13 +87,23 @@ compose.desktop {
 }
 
 // ---------------------------------------------------------------------------
-// Motores embutidos no APK (Stockfish, Lc0 e pesos Maia 1100–1900).
+// Motores embutidos no APK (Stockfish e Lc0). As redes (Maia 1100–1900 e NNUE do Stockfish) NÃO vão no pacote:
+// baixam do R2 sob demanda (#509, engines/ no assets.json); enquanto isso o app joga com o motor leve embutido.
 // Baixados uma vez no build (cache em ~/.gradle/chesstier-engines) e empacotados como
 // bibliotecas nativas: o Android só permite executar binários a partir da pasta de libs do app.
 // ---------------------------------------------------------------------------
 val engineCache = File(gradle.gradleUserHomeDir, "chesstier-engines")
 val engineOut = layout.buildDirectory.dir("engines")
-val maiaBins = (1100..1900 step 100).toList()
+// Stockfish sem NNUE embutida (-DNNUE_EMBEDDING_OFF) exige o NDK; sem -PengineNetsOnDemand fica o binário oficial completo.
+val engineNetsOnDemand = providers.gradleProperty("engineNetsOnDemand").orNull == "true"
+val ndkDir: File? = (System.getenv("ANDROID_NDK_HOME") ?: System.getenv("ANDROID_NDK_ROOT"))?.let(::File)
+    ?: File(System.getenv("ANDROID_HOME") ?: "", "ndk").listFiles()?.maxOrNull()
+
+/** End of the ELF (section header table). liblc0.so ships its default 18 MB net gzipped after it; we always pass --weights. */
+fun elfEnd(f: File): Long {
+    val h = ByteBuffer.wrap(f.inputStream().use { it.readNBytes(64) }).order(ByteOrder.LITTLE_ENDIAN)
+    return h.getLong(0x28) + h.getShort(0x3A).toLong() * h.getShort(0x3C).toLong()
+}
 
 fun download(url: String, target: File) {
     if (target.exists() && target.length() > 0) return
@@ -119,17 +131,33 @@ val prepareEngines by tasks.registering {
             includeEmptyDirs = false
             into(libs)
         }
+        val lc0Full = File(root, "lc0-full.so")
         copy {
             from(zipTree(lc0Apk)) { include("lib/arm64-v8a/liblc0.so") }
-            eachFile { path = "liblc0.so" }
+            eachFile { path = lc0Full.name }
             includeEmptyDirs = false
-            into(libs)
+            into(root)
         }
-        val maiaDir = File(root, "assets/maia").apply { mkdirs() }
-        for (bin in maiaBins) {
-            val cached = File(engineCache, "maia-$bin.pb.gz")
-            download("https://github.com/CSSLab/maia-chess/releases/download/v1.0/maia-$bin.pb.gz", cached)
-            cached.copyTo(File(maiaDir, cached.name), overwrite = true)
+        val lc0Out = File(libs, "liblc0.so")
+        val end = elfEnd(lc0Full)
+        val trailingGzip = lc0Full.length() > end && lc0Full.inputStream().use { it.skip(end); it.read() == 0x1f && it.read() == 0x8b }
+        if (trailingGzip) lc0Full.inputStream().use { i -> lc0Out.outputStream().use { o -> i.readNBytes(end.toInt()).let(o::write) } }
+        else lc0Full.copyTo(lc0Out, overwrite = true)
+        lc0Full.delete()
+        File(root, "assets/maia").deleteRecursively() // Maia nets no longer ship in the package
+        File(root, "assets/engines").apply { deleteRecursively(); mkdirs() }
+        if (engineNetsOnDemand) {
+            val ndk = checkNotNull(ndkDir) { "-PengineNetsOnDemand=true needs the Android NDK (ANDROID_NDK_HOME)" }
+            val srcDir = File(engineCache, "stockfish-16.1-src").apply { deleteRecursively() }
+            copy { from(tarTree(sfTar)) { include("stockfish/src/**") }; into(srcDir) }
+            val bin = File(ndk, "toolchains/llvm/prebuilt/linux-x86_64/bin")
+            exec {
+                workingDir = File(srcDir, "stockfish/src")
+                environment("PATH", "$bin${File.pathSeparator}${System.getenv("PATH")}")
+                commandLine("make", "-j4", "all", "ARCH=armv8", "COMP=ndk", "EXTRACXXFLAGS=-DNNUE_EMBEDDING_OFF")
+            }
+            File(srcDir, "stockfish/src/stockfish").copyTo(File(libs, "libstockfish.so"), overwrite = true)
+            File(root, "assets/engines/lean-stockfish").writeText("libstockfish.so built with -DNNUE_EMBEDDING_OFF; nets come from engines/stockfish in assets.json\n")
         }
     }
 }
@@ -304,9 +332,31 @@ val screenTestPatterns = listOf(
     "app.chesstier.intro.IntroRestoredStateTest",
 )
 
+val printsGallery = tasks.register<Exec>("printsGallery") {
+    description = "Builds build/reports/prints/index.html from the print gate results."
+    onlyIf { layout.buildDirectory.dir("reports/prints/data").get().asFile.isDirectory }
+    isIgnoreExitValue = true
+    commandLine("python3", "-I", rootProject.file("scripts/qa/prints-gallery.py").path, layout.buildDirectory.dir("reports/prints").get().asFile.path)
+}
+
 tasks.matching { it.name == "desktopTest" }.configureEach {
     val test = this as Test
     test.maxHeapSize = "1g"
+    // Print gate (app.chesstier.gate): -PupdateGoldens regrava as goldens de propósito, -PbaselineKnown regrava os defeitos aceitos.
+    test.systemProperty("prints.update", providers.gradleProperty("updateGoldens").isPresent.toString())
+    test.systemProperty("prints.baseline", providers.gradleProperty("baselineKnown").isPresent.toString())
+    // O gate lê PRINTS_ONLY/PRINTS_VP do ambiente: sem declarar como input, mudar o filtro deixava a task UP-TO-DATE/FROM-CACHE
+    // e o "verde" era de outra rodada (#682). As goldens também são input. E como a galeria (build/reports/prints) não é output
+    // declarado, uma rodada que inclui o gate nunca é reaproveitada: sempre renderiza de verdade.
+    test.inputs.property("prints.only", providers.environmentVariable("PRINTS_ONLY").orElse(""))
+    test.inputs.property("prints.vp", providers.environmentVariable("PRINTS_VP").orElse(""))
+    test.inputs.dir("src/desktopTest/goldens").withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("printGoldens")
+    if (providers.gradleProperty("screenTests").getOrElse("all") != "exclude") {
+        test.outputs.cacheIf { false }
+        test.outputs.upToDateWhen { false }
+    }
+    // The gallery (build/reports/prints/index.html) is built from what the gate wrote, pass or fail.
+    test.finalizedBy(printsGallery)
     // The CI log shows why a test failed (message and cause), not only the exception class.
     test.testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
     when (val mode = providers.gradleProperty("screenTests").getOrElse("all")) {

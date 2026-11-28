@@ -71,6 +71,7 @@ import app.chesstier.data.PlayerProfile
 import app.chesstier.data.ProgressRepository
 import app.chesstier.data.ActiveGameSession
 import app.chesstier.data.SessionRepository
+import app.chesstier.engine.OnDemandNetEngine
 import app.chesstier.engine.ChessEngine
 import app.chesstier.engine.WeakeningEngine
 import app.chesstier.engine.EngineAnalysis
@@ -157,6 +158,10 @@ class TrainingFacade(
     /** Where [lessonPacks] runs: parsing a pack replays every row's moves, so it never runs on the caller (Main, #568). */
     private val packDispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Default,
     private val time: app.chesstier.platform.TimeSource = app.chesstier.platform.SystemTimeSource,
+    /** Time of the game clock (GameLoop); the print gate freezes it so the clock in the print is always the same (#682). */
+    private val gameTime: app.chesstier.platform.TimeSource = app.chesstier.platform.SystemTimeSource,
+    /** Time of the coach's facial reactions (they fade back to neutral by wall clock); frozen by the print gate so the face never depends on runner speed (#682). */
+    reactionTime: app.chesstier.platform.TimeSource = time,
     /** Where lessons come from; tests inject their own. */
     private val lessons: (String) -> app.chesstier.lesson.Lesson? = app.chesstier.lesson.LessonLibrary::find,
     /** Where the player's board choice is saved (Options, #255). */
@@ -351,6 +356,23 @@ class TrainingFacade(
     private val _coachDetail = MutableStateFlow<String?>(null)
     val coachDetail: StateFlow<String?> = _coachDetail
 
+    /** Aviso fixo do motor na tela de jogo (#509): "Baixando a rede…", "Sem rede: jogando com o motor básico."; null some quando a rede fica pronta. */
+    private val _engineNotice = MutableStateFlow<String?>(null)
+    val engineNotice: StateFlow<String?> = _engineNotice
+
+    private fun listenToEngine() {
+        _engineNotice.value = null
+        engine.setStatusListener(::onEngineStatus)
+    }
+
+    private fun onEngineStatus(text: String) {
+        _prompt.value = text
+        when (text) {
+            OnDemandNetEngine.READY -> _engineNotice.value = null
+            OnDemandNetEngine.DOWNLOADING, OnDemandNetEngine.WAITING_WIFI, OnDemandNetEngine.OFFLINE -> _engineNotice.value = text
+        }
+    }
+
     private fun writerContext() = WriterContext(
         playerName = nameForSpeech(),
         coach = CoachPersonas.byId(speakerId()),
@@ -390,7 +412,7 @@ class TrainingFacade(
 
     /** Expressão do tutor na partida (#622), pelo [ReactionEngine]; o balão e o áudio seguem o texto, o rosto segue o jogo. */
     private val _expression = MutableStateFlow(Expression.NEUTRAL)
-    private val reactions = ReactionDriver(time) { _expression.value = it }
+    private val reactions = ReactionDriver(reactionTime) { _expression.value = it }
     val expression: StateFlow<Expression> = _expression
 
     /** A tela diz quando o oponente começa e termina de pensar (a base do rosto vira "pensando"). */
@@ -2009,7 +2031,7 @@ class TrainingFacade(
             if (physicalReady) guideToStartingPosition()
             return@withLock
         }
-        engine.setStatusListener { _prompt.value = it }
+        listenToEngine()
         try {
             engine.start(engineSettings())
         } catch (error: Exception) {
@@ -2043,7 +2065,7 @@ class TrainingFacade(
         }
         currentOpponentId = session.opponentId?.takeIf { app.chesstier.journey.Roster.byId(it) != null }
         val floor = currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.floor }
-        val gl = GameLoop(target, engine, color, opponentName = session.opponentName, timeControl = session.savedTimeControl { ClockPolicy.timeControlFor(floor) }, startFen = startFen)
+        val gl = GameLoop(target, engine, color, opponentName = session.opponentName, timeControl = session.savedTimeControl { ClockPolicy.timeControlFor(floor) }, startFen = startFen, timeSource = gameTime)
         gl.onEvent { event -> handleEvent(event, gl, color) }
         gl.beforeEngineReply = { moves -> gateEngineReply(gl, moves) }
         loop = gl
@@ -2385,7 +2407,7 @@ class TrainingFacade(
         resetAnalyses()
         gameStartFen = trailFen
         movesUci.value = emptyList()
-        engine.setStatusListener { _prompt.value = it }
+        listenToEngine()
         try {
             logInfo("Iniciando oponente: ${spec.kind} elo=${spec.elo} maia=${spec.maiaBin}")
             engine.start(engineSettings())
@@ -2405,7 +2427,7 @@ class TrainingFacade(
         _gameActive.value = true
         loop = GameLoop(
             activeBoard, freeMatch?.book?.let { app.chesstier.openings.book.BookEngine(engine, it.tree, it.studiedLine) } ?: engine,
-            userColor, opponentName = opponentName, startFen = trailFen,
+            userColor, opponentName = opponentName, startFen = trailFen, timeSource = gameTime,
             timeControl = if (freeMatch != null) freeMatch?.clock
                 else ClockPolicy.timeControlFor(currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.floor }),
             replyPauseMs = { engineMs ->
