@@ -2,6 +2,7 @@ package app.chesstier.ui.home
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,6 +26,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -42,6 +45,9 @@ import app.chesstier.home.LastGame
 import app.chesstier.home.LastGameOutcome
 import app.chesstier.journey.OpponentBoards
 import app.chesstier.journey.Roster
+import app.chesstier.match.MatchPose
+import app.chesstier.ui.match.matchPortrait
+import org.jetbrains.compose.resources.painterResource
 import app.chesstier.resources.Res
 import app.chesstier.resources.home_badges_count
 import app.chesstier.resources.home_badges_title
@@ -164,10 +170,15 @@ private fun ChapterCard(state: HomeUiState, actions: HomeHubActions) {
     val openLabel = stringResource(Res.string.home_stop_progress, state.trailStop, TutorLessons.STOPS)
     Column(Modifier.fillMaxWidth().hairline(colors.ink).clickable(role = Role.Button, onClick = actions.onOpenLessons)) {
         Row(Modifier.background(colors.bubble).padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            // Pending #127: portrait art (pose "Perfil") is not in the repo yet: dashed placeholder; "?" while the character is unmet.
-            Box(Modifier.size(width = 100.dp, height = 124.dp).dashedBorder(colors.ink), contentAlignment = Alignment.Center) {
-                val shown = if (state.chapterRevealed) opponent.name else stringResource(Res.string.home_hidden_portrait)
-                Text(shown, style = ChessTier.type.plate.copy(color = colors.ink))
+            // #692: the tutor's art (when it exists and the character is met) replaces the dashed placeholder; "?" while unmet.
+            val art = if (state.chapterRevealed) matchPortrait(opponent.name, MatchPose.Idle) else null
+            if (art != null) {
+                Image(painterResource(art), contentDescription = null, modifier = Modifier.size(width = 100.dp, height = 124.dp).testTag("home-portrait"), contentScale = ContentScale.Fit)
+            } else {
+                Box(Modifier.size(width = 100.dp, height = 124.dp).dashedBorder(colors.ink), contentAlignment = Alignment.Center) {
+                    val shown = if (state.chapterRevealed) opponent.name else stringResource(Res.string.home_hidden_portrait)
+                    Text(shown, style = ChessTier.type.plate.copy(color = colors.ink))
+                }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
