@@ -353,6 +353,12 @@
     "status": "pendente",
     "ultima_evidencia": "em desenvolvimento (PR #702, correção pós-QA)."
   },
+  "AC-AUL-35": {
+    "issue": "#705",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "em desenvolvimento."
+  },
   "AC-DEV-01": {
     "issue": "#231 (aberta)",
     "roteiro": "maestro",
@@ -521,6 +527,12 @@
     "status": "pendente",
     "ultima_evidencia": "entregue (PR)."
   },
+  "AC-LAY-15": {
+    "issue": "#695",
+    "roteiro": "desktop-print e unit",
+    "status": "pendente",
+    "ultima_evidencia": "entregue no PR do #695; prints em docs/design/695-ajuda/."
+  },
   "AC-PAR-01": {
     "issue": "#226 (PR #227), #230",
     "roteiro": "unit",
@@ -598,6 +610,12 @@
     "roteiro": "unit",
     "status": "vermelho",
     "ultima_evidencia": "parcial."
+  },
+  "AC-REL-11": {
+    "issue": "PR desta entrega (download pesado: Wi-Fi ou dados móveis)",
+    "roteiro": "unit e desktop-print",
+    "status": "desconhecido",
+    "ultima_evidencia": "em andamento."
   },
   "AC-REV-01": {
     "issue": "#578 (PR #660, #662)",

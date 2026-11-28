@@ -48,13 +48,15 @@ jobs:
       - uses: ./.github/actions/setup-ci
         with:
           google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          ndk: "true"
       - name: Version
         id: version
         run: |
           scripts/ci/play-version.sh "$GITHUB_RUN_NUMBER" "$(git rev-parse HEAD)" "$(git describe --tags --exact-match 2>/dev/null || true)" >> "$GITHUB_ENV"
           echo "name=$(scripts/ci/play-version.sh "$GITHUB_RUN_NUMBER" "$(git rev-parse HEAD)" "$(git describe --tags --exact-match 2>/dev/null || true)" | sed -n 's/^ANDROID_VERSION_NAME=//p')" >> "$GITHUB_OUTPUT"
       - name: Bundle release
-        run: ./gradlew :composeApp:bundleRelease --no-daemon
+        # Stockfish enxuto (#509): sem NNUE embutida, as redes baixam do R2; compila com o NDK (setup-ci).
+        run: ./gradlew :composeApp:bundleRelease -PengineNetsOnDemand=true --no-daemon
       - name: Locate AAB
         run: |
           aab=$(ls composeApp/build/outputs/bundle/release/*.aab)

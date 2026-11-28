@@ -20,14 +20,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import app.chesstier.TrainingFacade
+import app.chesstier.assets.HeavyDownloadMode
 import app.chesstier.coach.director.CoachFrequency
 import app.chesstier.coach.director.TeachMode
 import app.chesstier.game.AnimationSpeed
 import app.chesstier.game.OpponentPace
 import app.chesstier.resources.Res
+import app.chesstier.resources.help_menu_row
 import app.chesstier.resources.match_menu_board
 import app.chesstier.resources.match_menu_pace
 import app.chesstier.resources.match_menu_pace_fast
@@ -41,6 +44,11 @@ import app.chesstier.resources.match_menu_text_all_at_once_on
 import app.chesstier.resources.match_menu_voice_unavailable
 import app.chesstier.resources.match_menu_close
 import app.chesstier.resources.settings_animation_speed
+import app.chesstier.resources.settings_heavy_held
+import app.chesstier.resources.settings_heavy_hint
+import app.chesstier.resources.settings_heavy_mobile
+import app.chesstier.resources.settings_heavy_title
+import app.chesstier.resources.settings_heavy_wifi
 import app.chesstier.resources.settings_game_title
 import app.chesstier.resources.settings_coach_comments_title
 import app.chesstier.ui.kit.ButtonKind
@@ -146,6 +154,28 @@ fun VoiceAndCoachSettings(facade: TrainingFacade, scope: CoroutineScope) {
     )
 }
 
+/** "Baixar conteúdo pesado" (AC-REL-11): Wi-Fi only (default) or Wi-Fi and mobile data, for every heavy download. */
+@Composable
+fun HeavyDownloadSetting(facade: TrainingFacade) {
+    var mode by remember { mutableStateOf(facade.downloadSettings.mode) }
+    val held by facade.voiceHeldForWifi.collectAsState()
+    // Full-width stacked choices: "Wi-Fi e dados móveis" does not fit half a row at 360 dp (SheetButtonsOneLineTest).
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(Res.string.settings_heavy_title), style = MaterialTheme.typography.titleMedium)
+        for (option in HeavyDownloadMode.entries) {
+            SettingButton(
+                stringResource(if (option == HeavyDownloadMode.WifiOnly) Res.string.settings_heavy_wifi else Res.string.settings_heavy_mobile),
+                option == mode, { facade.downloadSettings.mode = option; mode = option }, Modifier.fillMaxWidth(),
+            )
+        }
+    }
+    Text(
+        stringResource(if (held && mode == HeavyDownloadMode.WifiOnly) Res.string.settings_heavy_held else Res.string.settings_heavy_hint),
+        style = MaterialTheme.typography.bodySmall,
+        modifier = Modifier.testTag("heavy-download-hint"),
+    )
+}
+
 /** Card dialog of the design system: border and flat shadow, no rounded orange blocks. */
 @Composable
 fun CardDialog(title: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
@@ -171,20 +201,22 @@ internal fun CardPanel(title: String, content: @Composable ColumnScope.() -> Uni
 
 /** "Ajustes do jogo": menu of the Início "⋯" button. */
 @Composable
-fun HomeSettingsMenu(facade: TrainingFacade, onBoardPicker: () -> Unit, onDismiss: () -> Unit, onProgress: (() -> Unit)? = null) {
+fun HomeSettingsMenu(facade: TrainingFacade, onBoardPicker: () -> Unit, onDismiss: () -> Unit, onProgress: (() -> Unit)? = null, onHelp: () -> Unit = {}) {
     CardDialog(stringResource(Res.string.settings_game_title), onDismiss) {
         if (onProgress != null) ChessButton(app.chesstier.ui.progress.ProgressTexts.TITLE, ButtonKind.Secondary, { onDismiss(); onProgress() }, Modifier.fillMaxWidth())
-        HomeSettingsContent(facade, onBoardPicker, onDismiss)
+        HomeSettingsContent(facade, onBoardPicker, onDismiss, onHelp)
     }
 }
 
 /** Body of "Ajustes do jogo", without the dialog window. */
 @Composable
-internal fun ColumnScope.HomeSettingsContent(facade: TrainingFacade, onBoardPicker: () -> Unit, onDismiss: () -> Unit) {
+internal fun ColumnScope.HomeSettingsContent(facade: TrainingFacade, onBoardPicker: () -> Unit, onDismiss: () -> Unit, onHelp: () -> Unit = {}) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     run {
         GameAdjustments(facade) { onDismiss(); onBoardPicker() }
         VoiceAndCoachSettings(facade, scope)
+        HeavyDownloadSetting(facade)
+        ChessButton(stringResource(Res.string.help_menu_row), ButtonKind.Secondary, { onDismiss(); onHelp() }, Modifier.fillMaxWidth()) // AC-LAY-15
         ChessButton(stringResource(Res.string.match_menu_close), ButtonKind.Secondary, onDismiss, Modifier.fillMaxWidth())
     }
 }

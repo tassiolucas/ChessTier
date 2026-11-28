@@ -38,12 +38,13 @@ Essa partida semeada não conta para o Elo nem para `games`.
 |---|---|
 | `home`, `lessons`, `lessons/first-steps`, `lessons/trail`, `lessons/trail/<tutor>`, `lessons/1` (vídeo da Sarah) | início, torre de 12 andares (`lessons`), Primeiros passos (Voltar cai na lista de 15), **lista das 15 lições da Sarah** (`lessons/trail`), trilhas |
 | `puzzle/<N>` ou `lesson/<N>` | a lição de **quebra-cabeças** N da Sarah, direto na tela de resolver (N = 1..8). Libere antes: `completed`/`firstSteps`. Com `solve=1` o app joga os lances certos da primeira posição (contam como solução de verdade) e o botão "Próxima posição" aparece com a fala ainda correndo |
-| `lesson-match/<N>` | a **partida da lição** N (N = 9..15), já começada com a fala de abertura. Com `fen=<FEN>` (URL-encoded) a partida começa nessa posição, ex. uma troca em vantagem; `fen` inválido não abre nada, e a partida com `fen` não avança a trilha real (AC-DEV-03) |
+| `lesson-match/<N>` | a **partida da lição** N (N = 9..15), já começada com a fala de abertura. Com `fen=<FEN>` (URL-encoded) a partida começa nessa posição, ex. uma troca em vantagem; `fen=startpos` começa **desde a posição inicial** (partida normal, lance 1; vale também nas partidas 9–12, que normalmente nascem de uma posição montada; é o atalho para provar "Desenvolver as peças" avançando numa partida comum, #706). `fen` inválido (ou `startpos` com lixo) não abre nada, e a partida com `fen` não avança a trilha real (AC-DEV-03). Ex.: `chesstier-debug://open/lesson-match/11?fen=startpos&firstSteps=1&games=4` |
 | `free-play`, `free-play/setup`, `free-play/review`, `review` | jogo livre, preparar a partida, treino livre |
 | `free-match` | **jogo livre com setup**, já em partida. Parâmetros: `oelo` (Elo do oponente; sem ele vale `elo`; padrão 1200), `elo` (também é o Elo da semente, que escolhe o andar: ver abaixo), `color` (`white`/`black`/`random`), `engine` (`human_maia`/`stockfish`), `board` (id do tabuleiro, padrão `classico`), `fen` (posição inicial, URL-encoded) |
 | `review/last` | **revisão da última partida** salva (use `lastGame=1` para ter uma) |
 | `academy`, `academy/tactics`, `academy/openings`, `academy/area/<middlegame\|endgames>`, `academy/daily`, `academy/cycle`, `academy/<tema>` | academia e áreas |
 | `collectibles`, `collectibles/boards` | colecionáveis e tabuleiros dos tutores |
+| `help` | Ajuda e documentação (fontes, créditos, como os tutores ensinam), sobre o Início (#695) |
 
 **Quem está em cena na partida livre.** O cabeçalho da partida é `ANDAR <n> · <TUTOR>` (ex.: `ANDAR 1 · SARAH`) e o tutor é o do **andar** da semente, não o `coach` (que só troca a voz/escolha em Opções). Sem `floor`, o andar sai do `elo` da semente: `elo=800` abria a Carol. Para a Sarah em cena contra um oponente de Elo 800: `free-match?coach=sarah&floor=1&oelo=800`. `floor=1&elo=800` é recusado (Elo fora da faixa 0–400 do andar). Coberto por `DebugSeedTest` (`free match opponent elo has its own key…`) e, nos roteiros, por `MaestroScriptsTest`.
 
@@ -60,6 +61,7 @@ Alvo com parâmetros inválidos (`free-match` com `fen` ruim, `puzzle/9`, `lesso
 | revisão da última partida | `review/last?lastGame=1` |
 | `academy`, `openings-list`, `tactics-*`, `area-*` | `academy`, `academy/openings`, `academy/tactics`, `academy/daily`, `academy/cycle`, `academy/area/<área>` |
 | `collectibles`, `tutor-boards` | `collectibles`, `collectibles/boards` |
+| `help` | `help` |
 
 (`welcome`, `board-picker` e as telas de fim de lição continuam manuais, como no mapa.)
 

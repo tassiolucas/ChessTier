@@ -11,13 +11,15 @@ ARG CMDLINE_TOOLS_BUILD=11076708
 ARG CMDLINE_TOOLS_SHA256=2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258
 ARG ANDROID_PLATFORM=android-36
 ARG ANDROID_BUILD_TOOLS=36.0.0
+# NDK + make compile o Stockfish enxuto (-PengineNetsOnDemand=true); mantenha igual ao NDK_VERSION de .github/actions/setup-ci.
+ARG ANDROID_NDK=ndk;27.2.12479018
 # Unraid owns appdata as nobody:users (99:100); matching it avoids chown surprises on the volumes.
 ARG RUNNER_UID=99
 ARG RUNNER_GID=100
 
 # Base tools, headless rendering for Compose desktopTest (Skia: GL/EGL + fonts + X libs), python3 for the test summary step.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      ca-certificates curl wget gnupg git unzip zip jq tini python3 libicu74 libssl3t64 \
+      ca-certificates curl wget gnupg git unzip zip jq tini python3 make libicu74 libssl3t64 \
       fontconfig fonts-dejavu-core fonts-liberation libfreetype6 \
       libgl1 libegl1 libglx-mesa0 libgl1-mesa-dri libglu1-mesa \
       libx11-6 libxext6 libxrender1 libxtst6 libxi6 libxrandr2 libxxf86vm1 \
@@ -57,8 +59,9 @@ RUN mkdir -p ${ANDROID_HOME}/cmdline-tools \
     && mv ${ANDROID_HOME}/cmdline-tools/cmdline-tools ${ANDROID_HOME}/cmdline-tools/latest \
     && rm /tmp/cmdtools.zip \
     && (yes || true) | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null \
-    && ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;${ANDROID_PLATFORM}" "build-tools;${ANDROID_BUILD_TOOLS}" >/dev/null \
+    && ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;${ANDROID_PLATFORM}" "build-tools;${ANDROID_BUILD_TOOLS}" "${ANDROID_NDK}" >/dev/null \
     && chown -R ${RUNNER_UID}:${RUNNER_GID} ${ANDROID_HOME}
+ENV ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/27.2.12479018
 ENV PATH=${ANDROID_HOME}/cmdline-tools/latest/bin:${ANDROID_HOME}/platform-tools:${PATH}
 
 # GitHub Actions runner (pinned, checksum verified).
@@ -73,6 +76,8 @@ RUN curl -fsSL -o runner.tgz https://github.com/actions/runner/releases/download
 RUN java -version \
     && gh --version \
     && sdkmanager --list_installed | grep -E 'platforms;android-36|build-tools;36.0.0' \
+    && make --version \
+    && test -x ${ANDROID_NDK_HOME}/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android21-clang++ \
     && fc-list | grep -qi dejavu \
     && ldconfig -p | grep -q libGL.so.1 \
     && ldconfig -p | grep -q libicu \

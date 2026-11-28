@@ -34,8 +34,8 @@ class ProgressTextsTest {
     @Test fun dependentCardSaysThePrerequisiteIsPracticedByExercise_ACAUL34() {
         assertEquals("Libera com: Desvio (exercícios)", ProgressTexts.unlockedWith(node("atracao")))
         assertEquals("Libera com: Contar atacantes e defensores (exercícios)", ProgressTexts.unlockedWith(node("sobrecarga")))
-        // mistura: só o pré-requisito de exercício leva a nota
-        assertEquals("Libera com: Garfo, Contar atacantes e defensores (exercícios)", ProgressTexts.unlockedWith(node("desvio")))
+        // mistura: cada item leva a própria marca, senão "(exercícios)" parece valer para a lista toda (AC-AUL-35)
+        assertEquals("Libera com: Garfo (partidas), Contar atacantes e defensores (exercícios)", ProgressTexts.unlockedWith(node("desvio")))
         // sem pré-requisito de exercício, o cartão não ganha linha
         assertNull(ProgressTexts.unlockedWith(node("trocas")))
         assertNull(ProgressTexts.unlockedWith(node("pecas-soltas")))
