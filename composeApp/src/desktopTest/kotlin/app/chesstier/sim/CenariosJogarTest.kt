@@ -134,7 +134,8 @@ class CenariosJogarTest {
     @Test
     fun semPartidaSalvaSaudaComoDePrimeiraVez() = simular("saudacao-sem-partida-salva", oponente = emptyList()) {
         abrirJogar()
-        conferir("sem partida salva, a Lia dá as boas-vindas") { disse("Prazer em te conhecer") }
+        conferir("sem partida salva, a tutora dá as boas-vindas de primeira vez (AC-TUT-04)") { disseSaudacaoDePrimeiraVez() }
+        conferir("e não é o 'bom te ver de volta' de quem já foi saudado") { !disse("Bom te ver de volta") && !disse("Que bom que voltou") }
         conferir("e não fala de retomada") { falas.none { it.intent == app.chesstier.coach.director.Intent.RESUME } }
         conferir("a linha do tempo começa na tela") { primeiroRegistro("tabuleiro") == "na tela" }
         print("saudacao-primeira-vez")
@@ -146,8 +147,15 @@ class CenariosJogarTest {
         sessaoSalva = ActiveGameSession(movesUci = listOf("f2f3", "e7e5", "g2g4", "d8h4"), finished = true, result = "0-1"),
     ) {
         abrirJogar()
-        conferir("partida já terminada: a saudação normal sai") { disse("Prazer em te conhecer") }
+        conferir("partida já terminada: a saudação normal sai (AC-TUT-04)") { disseSaudacaoDePrimeiraVez() }
         conferir("não retoma a partida terminada") { falas.none { it.intent == app.chesstier.coach.director.Intent.RESUME } && !partidaAtiva }
         print("saudacao-partida-terminada")
     }
+
+    /**
+     * AC-TUT-04: a apresentação de primeira vez sai uma vez só. Desde o #658 a Sarah a sorteia no catálogo (MAPA.conhecer.1 ou .2,
+     * como diz o VoiceOpeningRealPathTest), então o teste aceita as duas variantes em vez de uma frase fixa.
+     */
+    private fun Simulacao.disseSaudacaoDePrimeiraVez(): Boolean =
+        disse("Prazer em te conhecer") || disse("Muito prazer")
 }
