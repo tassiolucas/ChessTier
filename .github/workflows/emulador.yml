@@ -5,6 +5,11 @@ name: Emulador
 on:
   workflow_dispatch:
     inputs:
+      variant:
+        description: "APK a testar: debug ou release (o build da Play, assinado aqui com chave de debug)"
+        type: choice
+        options: [debug, release]
+        default: debug
       only:
         description: "Run a single scenario by name"
         required: false
@@ -52,8 +57,22 @@ jobs:
       - uses: ./.github/actions/setup-ci
         with:
           google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
-      - name: Debug APK
-        run: ./gradlew :composeApp:assembleDebug --no-daemon
+      - name: APK (${{ inputs.variant || 'debug' }})
+        env:
+          VARIANT: ${{ inputs.variant || 'debug' }}
+        run: |
+          if [ "$VARIANT" = release ]; then
+            ./gradlew :composeApp:assembleRelease --no-daemon
+            # Same build type as the Play bundle (no secrets); signed with a throwaway debug key to be installable.
+            bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+            out=composeApp/build/outputs/apk/release
+            ks="$RUNNER_TEMP/debug.keystore"
+            keytool -genkeypair -keystore "$ks" -storepass android -keypass android -alias k -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=debug" >/dev/null 2>&1
+            "$bt/zipalign" -p -f 4 "$out/composeApp-release-unsigned.apk" "$out/composeApp-release-signed.apk"
+            "$bt/apksigner" sign --ks "$ks" --ks-pass pass:android --key-pass pass:android "$out/composeApp-release-signed.apk"
+          else
+            ./gradlew :composeApp:assembleDebug --no-daemon
+          fi
       - name: SDK packages for the emulator
         run: |
           mkdir -p "$ANDROID_AVD_HOME"
@@ -74,7 +93,7 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot-save -noaudio -no-boot-anim
           disable-animations: true
-          script: bash scripts/emulator/scenarios.sh "$(ls composeApp/build/outputs/apk/debug/*.apk | head -1)" emulator-out
+          script: bash scripts/emulator/scenarios.sh "$(ls composeApp/build/outputs/apk/${{ inputs.variant || 'debug' }}/*.apk | grep -v unsigned | head -1)" emulator-out
       - name: Round time
         if: always()
         run: |

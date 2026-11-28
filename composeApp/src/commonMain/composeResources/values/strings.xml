@@ -599,7 +599,6 @@
     <string name="lesson_puzzle_right">Isso! Posição resolvida.</string>
     <string name="lesson_puzzle_hint">Dica</string>
     <string name="review_title">Treino livre</string>
-    <string name="mistake_origin_game">Da sua partida contra %1$s</string>
     <string name="mistake_origin_lesson">Da lição: %1$s</string>
     <string name="mistake_origin_lesson_plain">De uma lição</string>
     <string name="mistake_origin_puzzle">De um quebra-cabeça</string>

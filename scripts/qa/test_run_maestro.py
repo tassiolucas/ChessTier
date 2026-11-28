@@ -152,7 +152,8 @@ class RunMaestroTest(unittest.TestCase):
         ok = self.SARAH_TTS.replace("motor=tts", "motor=pack")
         p, out, _ = self.run_runner(YAML_TEXT=self.VOZ_YAML, FAKE_LOGCAT_TEXT=ok)
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        self.assertIn("| demo | PASSOU | 2/2 | 1 | 0 | 0 | OK |", open(os.path.join(out, "resumo.md")).read().replace("| 0 | 0 |", "| 0 | 0 |"))
+        # a coluna "Segundos" é o relógio da execução (0 ou 1 conforme o instante): fora da asserção (flaky)
+        self.assertRegex(open(os.path.join(out, "resumo.md")).read(), r"\| demo \| PASSOU \| 2/2 \| 1 \| \d+ \| 0 \| OK \|")
 
     def test_a_script_without_voice_line_is_not_checked(self):
         p, out, _ = self.run_runner(FAKE_LOGCAT_TEXT=self.SARAH_TTS)
