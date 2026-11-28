@@ -148,7 +148,7 @@ fun FreeSetupContent(
         Section(Res.string.free_clock) {
             Choice(stringResource(Res.string.free_clock_none), category == null) { onCategory(null) }
         }
-        // Few buttons per row on a narrow panel, so a label never breaks in the middle of a word (#570).
+        // Two buttons per row (2x2) in both orientations, so a label such as "Clássico" never breaks in the middle of a word, at any font size (#570, gate v1 AC-JOG-03).
         FreeClockCategory.entries.chunked(perRow).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { option -> Choice(categoryLabel(option), option == category) { onCategory(option) } }
@@ -178,7 +178,7 @@ fun FreeSetupContent(
             }
         } else {
             Column(Modifier.fillMaxSize()) {
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) { heading(); opponent(); game(4) }
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) { heading(); opponent(); game(2) }
                 start(Modifier)
             }
         }
