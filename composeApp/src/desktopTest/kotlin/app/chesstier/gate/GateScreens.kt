@@ -60,9 +60,7 @@ private fun LongBubbleMatch() {
         listOf(LONG_BUBBLE),
         app.chesstier.match.HistoryCursor(moves.size), gameOver = false, onBack = {}, onMenu = {}, onNavigate = {},
         inPlaceOfMoveBar = {
-            Row(Modifier.fillMaxWidth().testTag("teaching-choice"), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                for ((label, primary) in listOf("Seguir jogando" to true, "Tentar de novo" to false, "Voltar meu lance" to false)) app.chesstier.ui.kit.DsButton(label, {}, Modifier.weight(1f), primary = primary)
-            }
+            app.chesstier.ui.TeachingChoiceRow(app.chesstier.coach.director.TeachingMoment(0, "", "", emptyList()).options) {}
         },
     ) { app.chesstier.ui.ChessBoardView(app.chesstier.chess.ChessGame.STARTING_PLACEMENT, PlayerColor.WHITE, null, null, Modifier.board()) }
 }

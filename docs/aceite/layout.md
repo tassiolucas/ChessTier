@@ -14,6 +14,7 @@
 - **Status conhecido:** **parcial.**
   - O walk de 27/11 viu cortes com fonte 1,3: "…cada casa." em Primeiros passos, e Elo, Bullet e Blitz no Jogo livre.
   - A aprovação dele do #521 está pendente.
+  - #715: o gate de prints agora reprova qualquer palavra quebrada no meio (antes só texto de uma palavra). Corrigido: "Seguir jogando" com fonte 1,3. Aceitos em known-issues: faixas de Elo "1600–2000" ("160/0") em area-middlegame e tactics-hub, retrato.
 
 ### AC-LAY-02: a Academia em paisagem não corta elementos
 - **Pedido:** "Academia em paisagem ainda está cortando alguns elementos de tela." (2026-11-20)

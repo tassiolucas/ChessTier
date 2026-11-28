@@ -7,6 +7,8 @@ area-endgames/vazio-retrato: alvo de toque pequeno: "Finais de peões" 328x46dp 
 area-endgames/vazio-retrato: alvo de toque pequeno: "Finais de torre" 328x46dp (mínimo 48dp)
 area-endgames/vazio-retrato: alvo de toque pequeno: "Mates básicos" 328x46dp (mínimo 48dp)
 area-endgames/vazio-retrato: alvo de toque pequeno: "Peças menores" 328x46dp (mínimo 48dp)
+area-middlegame/vazio-retrato: "Elo 1600–2000": palavra quebrada no meio: "160/0"
+area-middlegame/vazio-retrato: "Elo 1600–2000": palavra quebrada no meio: "200/0"
 collectible-detail/conquistada-paisagem-fonte13: alvo de toque pequeno: ""Você caça igual gato. Agora o Raffi te " 754x47dp (mínimo 48dp)
 collectible-detail/conquistada-paisagem-fonte13: alvo de toque pequeno: "‹" 27x36dp (mínimo 48dp)
 collectible-detail/conquistada-paisagem: alvo de toque pequeno: ""Você caça igual gato. Agora o Raffi te " 754x42dp (mínimo 48dp)
@@ -202,6 +204,8 @@ play-lesson/sem-dica-paisagem-fonte13: alvo de toque pequeno: "Hoje vamos" 293x4
 play-lesson/sem-dica-paisagem: alvo de toque pequeno: "Hoje vamos" 293x42dp (mínimo 48dp)
 play-lesson/sem-dica-retrato-fonte13: alvo de toque pequeno: "Hoje vamos" 213x47dp (mínimo 48dp)
 play-lesson/sem-dica-retrato: alvo de toque pequeno: "Hoje vamos" 213x42dp (mínimo 48dp)
+tactics-hub/vazio-retrato-fonte13: "??? · 1400⁠–⁠1600": palavra quebrada no meio: "160/0"
+tactics-hub/vazio-retrato: "??? · 1400⁠–⁠1600": palavra quebrada no meio: "160/0"
 trail-raffi/aberta-paisagem-fonte13: alvo de toque pequeno: "‹" 26x40dp (mínimo 48dp)
 trail-raffi/aberta-paisagem: alvo de toque pequeno: "‹" 22x30dp (mínimo 48dp)
 trail-raffi/aberta-retrato-fonte13: alvo de toque pequeno: "‹" 26x40dp (mínimo 48dp)
