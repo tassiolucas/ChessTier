@@ -122,3 +122,15 @@
 - **Roteiro:** maestro
 - **Issue/PR:** #375 (PR #383, #433)
 - **Status conhecido:** entregue (PR).
+
+### AC-LAY-15: seção "Ajuda e documentação" no menu de opções, com fontes, créditos e como os tutores ensinam
+- **Pedido:** "o conteúdo de docs/conteudo/FONTES.md, PEDAGOGIA.md e CREDITS.md deve aparecer no app, numa seção Ajuda/Documentação do menu Opções, em linguagem para o jogador" (2026-11-28, Mesa de aprovação, sobre o #162)
+- **Critério:**
+  - O menu de ajustes (⋯ do Início) tem a linha "Ajuda e documentação", que abre uma tela própria; Voltar leva de volta ao Início.
+  - A tela tem três seções em pt-BR, para o jogador: de onde vêm as aberturas e os quebra-cabeças (Lichess, domínio público CC0), os créditos, e como os tutores ensinam (os seis princípios de `PEDAGOGIA.md`, na mesma ordem).
+  - A tela rola até o fim: o último parágrafo fica visível acima da barra de gestos, em retrato e paisagem, com fonte 1,3, de dia e de noite, sem texto cortado.
+  - Nenhum texto é copiado de livro; todo o texto é nosso (regra de `FONTES.md`).
+- **Prova:** print (retrato, paisagem e fonte 1,3, dia e noite, começo e fim da rolagem) e unit (conteúdo e navegação).
+- **Roteiro:** desktop-print e unit
+- **Issue/PR:** #695
+- **Status conhecido:** entregue no PR do #695; prints em `docs/design/695-ajuda/`.

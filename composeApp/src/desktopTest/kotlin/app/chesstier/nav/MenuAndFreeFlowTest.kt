@@ -78,7 +78,7 @@ class MenuAndFreeFlowTest {
 
     private companion object {
         const val CONNECT_X = 182f
-        const val CONNECT_Y = 607f
+        const val CONNECT_Y = 637f // botões de 48 dp (antes 44 dp, 607f): o menu ficou ~30 dp mais alto
         const val START_Y = 795f
     }
 }
