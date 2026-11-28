@@ -119,6 +119,8 @@ val prepareEngines by tasks.registering {
     description = "Baixa Stockfish, Lc0 e Maia e prepara jniLibs/assets."
     val out = engineOut
     outputs.dir(out)
+    // Sem isto a task fica UP-TO-DATE ao trocar a flag e o AAB sairia com o Stockfish do build anterior.
+    inputs.property("engineNetsOnDemand", engineNetsOnDemand)
     doLast {
         val root = out.get().asFile
         val sfTar = File(engineCache, "stockfish-16.1-android-armv8.tar")
