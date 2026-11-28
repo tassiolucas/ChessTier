@@ -50,6 +50,7 @@ import app.chesstier.match.MatchUiState
 import app.chesstier.match.placementAtPly
 import app.chesstier.resources.Res
 import app.chesstier.resources.match_plate_academy
+import app.chesstier.resources.match_plate_free
 import app.chesstier.ui.match.OpeningStrip
 import app.chesstier.resources.match_review_moment
 import app.chesstier.resources.match_review_previous
@@ -122,6 +123,22 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val CLOCK_POLL_MS = 250L
+/**
+ * Cabeçalho e aviso de primeira partida (#677, AC-JOG-11): só a partida da história tem "ANDAR n" e o aviso "Primeira partida".
+ * A livre nunca soma partida jogada, então o aviso voltaria a cada abertura.
+ */
+object MatchPlate {
+    enum class Kind { Floor, Academy, Free }
+
+    fun of(openingBook: Boolean, free: Boolean): Kind = when {
+        openingBook -> Kind.Academy
+        free -> Kind.Free
+        else -> Kind.Floor
+    }
+
+    fun introShown(requested: Boolean, free: Boolean): Boolean = requested && !free
+}
+
 private const val DEFAULT_CLOCK_MS = 600_000L
 
 @Composable
@@ -207,8 +224,9 @@ fun PlayScreen(
     // O relógio não anda por trás do diálogo "Primeira partida": para enquanto ele cobre a tela, volta ao "Começar" (#625).
     var pausedForIntro by remember { mutableStateOf(false) }
     LaunchedEffect(showIntro, gameActive) {
-        if (showIntro && gameActive) { facade.pauseGame(); pausedForIntro = true }
-        else if (!showIntro && pausedForIntro) { pausedForIntro = false; facade.resumeGame() }
+        val intro = MatchPlate.introShown(showIntro, facade.inFreeMatch)
+        if (intro && gameActive) { facade.pauseGame(); pausedForIntro = true }
+        else if (!intro && pausedForIntro) { pausedForIntro = false; facade.resumeGame() }
     }
 
     val game = remember(fen) { fen?.let { runCatching { ChessGame.fromFen(it) }.getOrNull() } }
@@ -306,7 +324,11 @@ fun PlayScreen(
         onTermClick = { glossaryTerm = it },
         onBubbleTap = { historyOpen = true },
         onNotationTap = { token -> notationFocus = NotationTarget.resolve(token, fen) },
-        plate = if (facade.inOpeningBookMatch) stringResource(Res.string.match_plate_academy) else null,
+        plate = when (MatchPlate.of(facade.inOpeningBookMatch, facade.inFreeMatch)) {
+            MatchPlate.Kind.Academy -> stringResource(Res.string.match_plate_academy)
+            MatchPlate.Kind.Free -> stringResource(Res.string.match_plate_free)
+            MatchPlate.Kind.Floor -> null
+        },
         underBubble = {
             // All that comes with the speech lives in the fixed Sarah area, never above the board (#647): the silent detail (square and piece, #627) and the chip.
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -429,7 +451,7 @@ fun PlayScreen(
             DsButton(stringResource(Res.string.match_menu_close), { historyOpen = false }, Modifier.fillMaxWidth())
         }
     }
-    if (showIntro) {
+    if (MatchPlate.introShown(showIntro, facade.inFreeMatch)) {
         PaperDialog(title = stringResource(Res.string.match_intro_title), onDismiss = onIntroDismissed) {
             Text(
                 stringResource(Res.string.match_intro_coach_comments, LocalCoach.current.withArticleCap),

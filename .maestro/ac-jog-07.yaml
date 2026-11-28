@@ -1,0 +1,40 @@
+# AC-JOG-07: partida livre com a barra inferior e sem tela "Retomar a partida"
+# Critério do livro (docs/aceite/jogo-livre.md): a barra inferior aparece na partida livre; voltar não abre tela intermediária.
+# Desde o #677 o cabeçalho da partida livre é "JOGO LIVRE" (match_plate_free); "ANDAR <n> · <TUTOR>" é da partida de lição. A Sarah está em cena por `floor=1` (o Elo 800 é o do oponente, `oelo`).
+# Relógio: o do jogador ("Você", 2º texto m:ss da tela) conta sem lances; depois de Voltar ele tem de ficar parado (copyTextFrom duas vezes, 5 s entre elas). "Retomar a partida" não existe nos recursos, então só se afirma a ausência.
+# `§espera§` (optional) é só uma pausa: o Maestro espera o timeout inteiro para a fala correr.
+# Atalhos de debug: docs/qa/atalhos.md. A semente só vale na partida do processo (troca de tela = stopApp + openLink). Prints: <roteiro>-NN-<passo>.
+appId: chesstier.app
+---
+- clearState
+- openLink: chesstier-debug://open/free-match?name=Teste&coach=sarah&firstSteps=1&games=4&floor=1&oelo=800&color=white&anim=fast
+- extendedWaitUntil:
+    visible: "Sem lances ainda"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "Primeira partida"
+    commands:
+      - tapOn: "Começar"
+- assertNotVisible: "Primeira partida"
+- assertVisible: "Sem lances ainda"
+- assertVisible: "JOGO LIVRE"
+- assertVisible: "Início"
+- assertNotVisible: "Retomar.*"
+- takeScreenshot: ac-jog-07-01-partida-com-barra
+- tapOn: "Voltar"
+- assertNotVisible: "Retomar.*"
+- takeScreenshot: ac-jog-07-02-apos-voltar
+# Voltar pausa o relógio: duas leituras do relógio do jogador, 5 s separadas, têm de ser iguais.
+- copyTextFrom:
+    text: "[0-9]+:[0-9]{2}"
+    index: 1
+- evalScript: ${output.relogio1 = maestro.copiedText}
+- extendedWaitUntil:
+    visible: "§espera§"
+    timeout: 5000
+    optional: true
+- copyTextFrom:
+    text: "[0-9]+:[0-9]{2}"
+    index: 1
+- assertTrue: ${output.relogio1 == maestro.copiedText}

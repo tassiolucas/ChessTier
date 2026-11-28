@@ -64,6 +64,9 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val THEME_SESSION_SIZE = 10
 private const val MS_PER_DAY = 86_400_000L
+
+/** Test hook (#682): pins the day of the daily puzzle so the print gate is the same on every date; null (production) = today. */
+val LocalDailyEpochDay = androidx.compose.runtime.staticCompositionLocalOf<Long?> { null }
 private const val REVEAL_STEP_MS = 700L
 
 /** Formats seconds as m:ss. */
@@ -110,10 +113,11 @@ fun TacticsPlayScreen(
     sessions: TacticsPlaySessions = TacticsPlaySessions.shared,
 ) {
     // Saved with the instance state: a recreation finds the same entry, a new visit gets a new one (the seed of the session).
+    val pinnedDay = LocalDailyEpochDay.current
     val token = rememberSaveable(mode) { "$mode#${Random.nextLong()}" }
     val entry = sessions.enter(token) { onProgress ->
         when {
-            mode == "daily" -> listOfNotNull(pools.daily(currentTimeMillis() / MS_PER_DAY, onProgress))
+            mode == "daily" -> listOfNotNull(pools.daily(pinnedDay ?: (currentTimeMillis() / MS_PER_DAY), onProgress))
             mode == "cycle" -> pools.cycle(onProgress)
             else -> pools.load(mode.takeIf { it.startsWith("theme:") }?.removePrefix("theme:"), onProgress)
         }

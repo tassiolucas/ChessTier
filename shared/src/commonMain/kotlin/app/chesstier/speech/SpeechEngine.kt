@@ -60,8 +60,20 @@ interface SpeechEngine {
     /** Pré-carrega as falas prováveis do começo de uma partida ou lição de [owner] (abertura, boas-vindas, primeiras falas). */
     fun warmUp(owner: String?) {}
 
+    /** Os ids do catálogo da fala [text] quando quem chamou não os deu (saudação, abertura de lição); vazio se o texto não é do catálogo. */
+    fun resolveIds(text: String, owner: String?): List<String> = emptyList()
+
     /** Pré-carrega as falas sob demanda das [families] (prefixo do id no catálogo) de [owner]; só o motor de pacote usa. */
     fun preloadFamilies(owner: String?, families: Set<String>) {}
+
+    /**
+     * Um balão que aparece sem voz por decisão do app (opinião #259, dica, aviso) e nunca chega ao [speak]: o motor de pacote o loga
+     * como `motor=texto` com o [why] e o conta no resumo. Devolve true se logou (a fila então não repete a linha).
+     */
+    fun noteTextOnly(text: String, ids: List<String>, owner: String?, why: String): Boolean = false
+
+    /** Fecha a sessão [session] (partida, lição): o motor de pacote loga a contagem de falas por motor. */
+    fun endSession(session: String) {}
 
     /** Quem quer saber quando uma fala gravada começa e termina (só o motor de pacote avisa). */
     fun setCueListener(listener: (SpeechCue?) -> Unit) {}

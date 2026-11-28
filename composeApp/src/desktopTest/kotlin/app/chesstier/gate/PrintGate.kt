@@ -142,7 +142,7 @@ internal object PrintGate {
             // Screens animate forever (typing bubble, pulses): the clock is stepped by hand, never waited to idle.
             mainClock.autoAdvance = false
             setContent {
-                CompositionLocalProvider(LocalBoardProbe provides { boards += it.boardRect() }) {
+                CompositionLocalProvider(LocalBoardProbe provides { boards += it.boardRect() }, app.chesstier.ui.academy.tactics.LocalDailyEpochDay provides FROZEN_NOW_MS / 86_400_000L) {
                     if (screen.direct != null) ChessTierTheme(night = night) { PaperBackground { screen.direct.invoke() } }
                     else ChessTierApp(facade, initialStack = checkNotNull(screen.stack), introEnabled = false, skipWelcome = true, night = night, reduceMotion = true)
                 }

@@ -81,7 +81,7 @@ class SpeechQueueSequenceTest {
         q.speak("Próximo lance", owner = "sarah"); runCurrent()
         advanceTimeBy(DURATION * 2); runCurrent()
         assertEquals(listOf("play@0:Cena", "stop@1000", "play@1000:Próximo lance", "end@4000:Próximo lance"), engine.events)
-        assertTrue(log.any { it.contains("com áudio [Cena]") }, "cut by the user's new balloon still counts as heard: $log")
+        assertTrue(log.any { it.contains("cortada [Cena]") } && log.none { it.contains("com áudio [Cena]") }, "cut by the user's new balloon counts as cut, not heard: $log")
         assertTrue(log.any { it.contains("trocado antes de aparecer [Porquê]") } && log.any { it.contains("[Lição]") && it.contains("trocado") })
         assertFalse(log.any { it.contains("com áudio [Porquê]") || it.contains("com áudio [Lição]") }, "never-played lines are not counted: $log")
     }

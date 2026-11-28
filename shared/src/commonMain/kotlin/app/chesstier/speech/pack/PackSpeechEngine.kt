@@ -16,7 +16,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * fica só em texto. O `SpeechQueue` não sabe a diferença: a interface é a mesma.
  *
  * Fala sob demanda (no manifest, mas ainda não baixada) espera até [ON_DEMAND_WAIT_MS] pela rede,
- * se houver [scope]; passado o prazo ou sem rede, cai para texto (ou TTS, nos outros coaches).
+ * se houver [scope]; só sem rede (o download falhou) ou passado o teto cai para texto (ou TTS, nos outros coaches), com o motivo no log.
  */
 class PackSpeechEngine(
     private val delegate: SpeechEngine,
@@ -31,6 +31,12 @@ class PackSpeechEngine(
 
     @Volatile
     private var cueListener: (SpeechCue?) -> Unit = {}
+
+    // Contagem de gate da sessão (partida ou lição): quantas falas saíram por cada motor e quantas foram para o TTS de um coach que tinha pacote.
+    private var byPack = 0
+    private var byTts = 0
+    private var byText = 0
+    private var ttsWithPack = 0
 
     // Pacote ainda carregando conta como voz disponível, qualquer que seja o coach escolhido: a Sarah fala nas lições com o
     // pacote dela mesmo quando o coach é outro, e a fala que chega antes do manifest espera por ele em vez de ir muda (#650).
@@ -48,6 +54,8 @@ class PackSpeechEngine(
         return repository.lookupClips(ids, text, owner) != null || repository.ensureClips(ids, text, owner) != null
     }
 
+    override fun resolveIds(text: String, owner: String?): List<String> = repository.idsOf(text, owner)
+
     override fun preload(lines: List<SpeechLine>, owner: String?) = repository.preload(lines.map { it.ids to it.text }, owner)
 
     override fun warmUp(owner: String?) = repository.warmUp(owner)
@@ -60,41 +68,54 @@ class PackSpeechEngine(
 
     override fun speak(text: String, voice: VoiceSpec, ids: List<String>, owner: String?, onDone: () -> Unit) {
         val mine = ++generation
+        val clipIds = ids.ifEmpty { repository.idsOf(text, owner) } // a fala sem id (saudação, abertura de lição) acha o do catálogo pelo texto
         player.stop()
         cueListener(null)
         player.setVolume(voice.volume)
-        val clips = repository.lookupClips(ids, text, owner)
+        val clips = repository.lookupClips(clipIds, text, owner)
         when {
             clips != null -> {
-                logChoice(owner, ids, "pack", "ok")
-                play(mine, clips, text, ids, owner, voice, onDone)
+                logChoice(owner, clipIds, MOTOR_PACK, "ok")
+                play(mine, clips, text, clipIds, owner, voice, onDone)
             }
-            scope != null && repository.hasPendingClips(ids, text, owner) -> scope.launch {
-                val fetched = withTimeoutOrNull(ON_DEMAND_WAIT_MS) { repository.ensureClips(ids, text, owner) }
+            scope != null && repository.hasPendingClips(clipIds, text, owner) -> scope.launch {
+                var timedOut = true
+                val fetched = withTimeoutOrNull(ON_DEMAND_WAIT_MS) { repository.ensureClips(clipIds, text, owner).also { timedOut = false } }
                 when {
                     mine != generation -> onDone() // cortada enquanto baixava; o SpeechQueue ignora o aviso
                     fetched != null -> {
-                        logChoice(owner, ids, "pack", "baixou sob demanda")
-                        play(mine, fetched, text, ids, owner, voice, onDone)
+                        logChoice(owner, clipIds, MOTOR_PACK, "baixou sob demanda")
+                        play(mine, fetched, text, clipIds, owner, voice, onDone)
                     }
                     else -> {
-                        logChoice(owner, ids, fallbackEngine(owner), "sob demanda não chegou em ${ON_DEMAND_WAIT_MS}ms")
+                        logChoice(owner, clipIds, fallbackEngine(owner), if (timedOut) "sob demanda não chegou em ${ON_DEMAND_WAIT_MS}ms" else NO_CLIP_NO_NETWORK)
                         fallback(text, voice, owner, onDone)
                     }
                 }
             }
             else -> {
-                logChoice(owner, ids, fallbackEngine(owner), if (repository.hasPack || repository.loadingPack) "sem clipe no pacote do owner" else "sem pacote")
+                logChoice(owner, clipIds, fallbackEngine(owner), if (repository.hasPack || repository.loadingPack) "sem clipe no pacote do owner" else "sem pacote")
                 fallback(text, voice, owner, onDone)
             }
         }
     }
 
-    private fun fallbackEngine(owner: String?) = if (repository.isTtsFree(owner)) "text" else "tts"
+    override fun noteTextOnly(text: String, ids: List<String>, owner: String?, why: String): Boolean {
+        logChoice(owner, ids, MOTOR_TEXT, why)
+        return true
+    }
+
+    private fun fallbackEngine(owner: String?) = if (repository.isTtsFree(owner)) MOTOR_TEXT else MOTOR_TTS
 
     /** Uma linha por fala: quem fala, os ids, o motor escolhido e o estado que decidiu (permanente, `ChessTier/Voice`). */
     private fun logChoice(owner: String?, ids: List<String>, engine: String, why: String) {
-        log("fala owner=${owner ?: "-"} ids=${ids.joinToString("+").ifEmpty { "-" }} motor=$engine available=$available hasPack=${repository.hasPack} loadingPack=${repository.loadingPack} motivo=$why")
+        val withPack = repository.hasPackFor(owner)
+        when (engine) {
+            MOTOR_PACK -> byPack++
+            MOTOR_TTS -> { byTts++; if (withPack) ttsWithPack++ }
+            else -> byText++
+        }
+        log("fala owner=${owner ?: "-"} ids=${ids.joinToString("+").ifEmpty { "-" }} motor=$engine pacote=$withPack available=$available hasPack=${repository.hasPack} loadingPack=${repository.loadingPack} motivo=$why")
     }
 
     /** Toca as [clips] da fala em sequência (bordão e frase); o balão acompanha o alinhamento das duas juntas. */
@@ -146,6 +167,16 @@ class PackSpeechEngine(
         }
     }
 
+    /**
+     * Fecha a sessão [session]: uma linha com as falas por motor e, a que importa no gate, `tts_com_pacote` (falas que foram para o TTS
+     * embora o coach tivesse pacote; tem de ser 0 para a Sarah). Zera a contagem; sem falas na sessão, não loga.
+     */
+    override fun endSession(session: String) {
+        if (byPack + byTts + byText == 0) return
+        log("motores da sessão ($session): pack=$byPack tts=$byTts texto=$byText tts_com_pacote=$ttsWithPack")
+        byPack = 0; byTts = 0; byText = 0; ttsWithPack = 0
+    }
+
     override fun stop() {
         generation++
         player.stop()
@@ -154,7 +185,16 @@ class PackSpeechEngine(
     }
 
     companion object {
-        const val ON_DEMAND_WAIT_MS = 1_500L
+        /** Teto da espera pelo clipe sob demanda: o mesmo do balão ([app.chesstier.speech.SpeechQueue.READY_WAIT_MS]); só sem rede e sem clipe cai antes. */
+        const val ON_DEMAND_WAIT_MS = 8_000L
+
+        /** Motivo do texto sem voz quando o download falhou (sem rede) e o clipe não está em disco. */
+        const val NO_CLIP_NO_NETWORK = app.chesstier.speech.SpeechQueue.NO_CLIP_NO_NETWORK
+
+        /** Valores de `motor=` no log de cada fala (`ChessTier/Voice`): MP3 do pacote, TTS da plataforma ou só o texto do balão. */
+        const val MOTOR_PACK = "pack"
+        const val MOTOR_TTS = "tts"
+        const val MOTOR_TEXT = "texto"
         private const val HASH_IN_LOG = 8
         private const val MISS_IN_LOG = 40
     }

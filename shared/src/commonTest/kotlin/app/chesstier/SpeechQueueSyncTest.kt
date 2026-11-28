@@ -219,6 +219,29 @@ class SpeechQueueSyncTest {
         assertTrue(idle.isCompleted)
     }
 
+    /** #681 (B1): sem id AC-… em docs/aceite; critério da issue: a fala de evento seguinte não corta a atrasada, entra em sequência. */
+    @Test
+    fun eventSpeechAfterALateOnDemandClipWaitsItsTurnInsteadOfCuttingIt() = runTest {
+        val (engine, q, _) = setup()
+        engine.states["A"] = AudioState.PENDING
+        engine.arrivesAt["A"] = 2_000 // passa do prazo de 1,2 s: o balão de A já está na tela, sem voz
+        engine.states["B"] = AudioState.READY
+        engine.arrivesAt["B"] = 0
+        val shownB = mutableListOf<Long>()
+        q.speak("A", owner = "sarah")
+        runCurrent()
+        advanceTimeBy(2_000); runCurrent() // o clipe atrasado chega e começa a tocar
+        assertEquals(listOf("play@2000:A"), engine.events)
+        advanceTimeBy(130); runCurrent()
+        q.speak("B", owner = "sarah", follow = true) { shownB += testScheduler.currentTime } // a fala de evento chega 130 ms depois
+        runCurrent()
+        assertEquals(listOf("play@2000:A"), engine.events, "A is not cut: ${engine.events}")
+        assertTrue(shownB.isEmpty(), "B's balloon waits for A's voice")
+        engine.finish(); runCurrent() // A termina
+        assertEquals(listOf("play@2000:A", "play@2130:B"), engine.events)
+        assertEquals(listOf(2_130L), shownB)
+    }
+
     @Test
     fun coverageCountsBalloonsWithAudioPerSession() = runTest {
         val (engine, q, log) = setup()
@@ -228,8 +251,10 @@ class SpeechQueueSyncTest {
         for (t in listOf("a", "b", "c")) { q.speak(t, owner = "sarah"); runCurrent() }
         q.endSession("partida"); runCurrent()
         val summary = log.single { it.startsWith("cobertura da sessão (partida)") }
-        assertTrue(summary.contains("sarah 2/3 balões com áudio (66%)"), summary)
+        // a e b foram cortadas pelo balão seguinte (#674): contam no total como "cortadas", não como "com áudio".
+        assertTrue(summary.contains("sarah 0/3 balões com áudio (0%)"), summary)
         assertTrue(summary.contains("sem áudio: c"), summary)
+        assertTrue(summary.contains("2 cortadas: a | b"), summary)
         q.speak("a", owner = "sarah"); runCurrent()
         q.endSession("lição"); runCurrent()
         assertTrue(log.last().contains("sarah 1/1"), "the count restarts with the session: ${log.last()}")
@@ -257,9 +282,11 @@ class SpeechQueueSyncTest {
         assertFalse(q.waiting.value)
     }
 
+    /** AC-VOZ-03: o teto da primeira fala subiu de 4 s para [SpeechQueue.FIRST_WAIT_MS] (gate de 27/11: o pacote ainda baixava e a fala virava texto mudo). */
     @Test
-    fun firstSpeechGivesUpAtFourSecondsAndLaterSpeechesKeepTheShortWait() = runTest {
+    fun firstSpeechGivesUpAtTheFirstCeilingAndLaterSpeechesKeepTheShortWait() = runTest {
         val (engine, q, _) = setup()
+        val first = SpeechQueue.FIRST_WAIT_MS
         engine.states["A"] = AudioState.PENDING
         engine.arrivesAt["A"] = 600_000
         engine.states["B"] = AudioState.PENDING
@@ -267,11 +294,11 @@ class SpeechQueueSyncTest {
         q.beginSession()
         val shownA = mutableListOf<Long>()
         q.speak("A") { shownA += testScheduler.currentTime }
-        advanceTimeBy(4_000); runCurrent()
-        assertEquals(listOf(4_000L), shownA)
+        advanceTimeBy(first); runCurrent()
+        assertEquals(listOf(first), shownA)
         val shownB = mutableListOf<Long>()
         q.speak("B") { shownB += testScheduler.currentTime }
         advanceTimeBy(1_200); runCurrent()
-        assertEquals(listOf(5_200L), shownB, "only the first speech of the session waits 4 s")
+        assertEquals(listOf(first + 1_200), shownB, "only the first speech of the session waits the long first ceiling")
     }
 }

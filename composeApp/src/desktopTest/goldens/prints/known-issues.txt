@@ -166,22 +166,30 @@ free-play/vazio-paisagem: alvo de toque pequeno: "Trocar" 184x44dp (mínimo 48dp
 free-play/vazio-retrato-fonte13: "Bullet": palavra quebrada no meio em 2 linhas
 free-play/vazio-retrato-fonte13: "Clássico": palavra quebrada no meio em 2 linhas
 free-play/vazio-retrato-fonte13: "Rápido": palavra quebrada no meio em 2 linhas
+free-play/vazio-retrato-fonte13: alvo de toque pequeno: "Blitz" 159x44dp (mínimo 48dp)
 free-play/vazio-retrato-fonte13: alvo de toque pequeno: "Blitz" 75x44dp (mínimo 48dp)
 free-play/vazio-retrato-fonte13: alvo de toque pequeno: "Brancas" 159x44dp (mínimo 48dp)
+free-play/vazio-retrato-fonte13: alvo de toque pequeno: "Bullet" 159x44dp (mínimo 48dp)
+free-play/vazio-retrato-fonte13: alvo de toque pequeno: "Clássico" 159x44dp (mínimo 48dp)
 free-play/vazio-retrato-fonte13: alvo de toque pequeno: "Começar a partida" 323x44dp (mínimo 48dp)
 free-play/vazio-retrato-fonte13: alvo de toque pequeno: "Maia" 159x44dp (mínimo 48dp)
 free-play/vazio-retrato-fonte13: alvo de toque pequeno: "Pretas" 159x44dp (mínimo 48dp)
+free-play/vazio-retrato-fonte13: alvo de toque pequeno: "Rápido" 159x44dp (mínimo 48dp)
 free-play/vazio-retrato-fonte13: alvo de toque pequeno: "Sem relógio" 326x44dp (mínimo 48dp)
 free-play/vazio-retrato-fonte13: alvo de toque pequeno: "Stockfish" 159x44dp (mínimo 48dp)
 free-play/vazio-retrato-fonte13: alvo de toque pequeno: "Trocar" 159x44dp (mínimo 48dp)
 free-play/vazio-retrato: "Clássico": palavra quebrada no meio em 2 linhas
 free-play/vazio-retrato: "Rápido": palavra quebrada no meio em 2 linhas
+free-play/vazio-retrato: alvo de toque pequeno: "Blitz" 159x44dp (mínimo 48dp)
 free-play/vazio-retrato: alvo de toque pequeno: "Blitz" 75x44dp (mínimo 48dp)
 free-play/vazio-retrato: alvo de toque pequeno: "Brancas" 159x44dp (mínimo 48dp)
+free-play/vazio-retrato: alvo de toque pequeno: "Bullet" 159x44dp (mínimo 48dp)
 free-play/vazio-retrato: alvo de toque pequeno: "Bullet" 75x44dp (mínimo 48dp)
+free-play/vazio-retrato: alvo de toque pequeno: "Clássico" 159x44dp (mínimo 48dp)
 free-play/vazio-retrato: alvo de toque pequeno: "Começar a partida" 323x44dp (mínimo 48dp)
 free-play/vazio-retrato: alvo de toque pequeno: "Maia" 159x44dp (mínimo 48dp)
 free-play/vazio-retrato: alvo de toque pequeno: "Pretas" 159x44dp (mínimo 48dp)
+free-play/vazio-retrato: alvo de toque pequeno: "Rápido" 159x44dp (mínimo 48dp)
 free-play/vazio-retrato: alvo de toque pequeno: "Sem relógio" 326x44dp (mínimo 48dp)
 free-play/vazio-retrato: alvo de toque pequeno: "Stockfish" 159x44dp (mínimo 48dp)
 free-play/vazio-retrato: alvo de toque pequeno: "Trocar" 159x44dp (mínimo 48dp)
@@ -210,22 +218,30 @@ free-setup/vazio-paisagem: alvo de toque pequeno: "Trocar" 170x44dp (mínimo 48d
 free-setup/vazio-retrato-fonte13: "Bullet": palavra quebrada no meio em 2 linhas
 free-setup/vazio-retrato-fonte13: "Clássico": palavra quebrada no meio em 2 linhas
 free-setup/vazio-retrato-fonte13: "Rápido": palavra quebrada no meio em 2 linhas
+free-setup/vazio-retrato-fonte13: alvo de toque pequeno: "Blitz" 159x44dp (mínimo 48dp)
 free-setup/vazio-retrato-fonte13: alvo de toque pequeno: "Blitz" 75x44dp (mínimo 48dp)
 free-setup/vazio-retrato-fonte13: alvo de toque pequeno: "Brancas" 159x44dp (mínimo 48dp)
+free-setup/vazio-retrato-fonte13: alvo de toque pequeno: "Bullet" 159x44dp (mínimo 48dp)
+free-setup/vazio-retrato-fonte13: alvo de toque pequeno: "Clássico" 159x44dp (mínimo 48dp)
 free-setup/vazio-retrato-fonte13: alvo de toque pequeno: "Começar a partida" 323x44dp (mínimo 48dp)
 free-setup/vazio-retrato-fonte13: alvo de toque pequeno: "Maia" 159x44dp (mínimo 48dp)
 free-setup/vazio-retrato-fonte13: alvo de toque pequeno: "Pretas" 159x44dp (mínimo 48dp)
+free-setup/vazio-retrato-fonte13: alvo de toque pequeno: "Rápido" 159x44dp (mínimo 48dp)
 free-setup/vazio-retrato-fonte13: alvo de toque pequeno: "Sem relógio" 326x44dp (mínimo 48dp)
 free-setup/vazio-retrato-fonte13: alvo de toque pequeno: "Stockfish" 159x44dp (mínimo 48dp)
 free-setup/vazio-retrato-fonte13: alvo de toque pequeno: "Trocar" 159x44dp (mínimo 48dp)
 free-setup/vazio-retrato: "Clássico": palavra quebrada no meio em 2 linhas
 free-setup/vazio-retrato: "Rápido": palavra quebrada no meio em 2 linhas
+free-setup/vazio-retrato: alvo de toque pequeno: "Blitz" 159x44dp (mínimo 48dp)
 free-setup/vazio-retrato: alvo de toque pequeno: "Blitz" 75x44dp (mínimo 48dp)
 free-setup/vazio-retrato: alvo de toque pequeno: "Brancas" 159x44dp (mínimo 48dp)
+free-setup/vazio-retrato: alvo de toque pequeno: "Bullet" 159x44dp (mínimo 48dp)
 free-setup/vazio-retrato: alvo de toque pequeno: "Bullet" 75x44dp (mínimo 48dp)
+free-setup/vazio-retrato: alvo de toque pequeno: "Clássico" 159x44dp (mínimo 48dp)
 free-setup/vazio-retrato: alvo de toque pequeno: "Começar a partida" 323x44dp (mínimo 48dp)
 free-setup/vazio-retrato: alvo de toque pequeno: "Maia" 159x44dp (mínimo 48dp)
 free-setup/vazio-retrato: alvo de toque pequeno: "Pretas" 159x44dp (mínimo 48dp)
+free-setup/vazio-retrato: alvo de toque pequeno: "Rápido" 159x44dp (mínimo 48dp)
 free-setup/vazio-retrato: alvo de toque pequeno: "Sem relógio" 326x44dp (mínimo 48dp)
 free-setup/vazio-retrato: alvo de toque pequeno: "Stockfish" 159x44dp (mínimo 48dp)
 free-setup/vazio-retrato: alvo de toque pequeno: "Trocar" 159x44dp (mínimo 48dp)

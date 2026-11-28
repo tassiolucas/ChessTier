@@ -77,7 +77,8 @@ class LaunchTargetTest {
 
     @Test
     fun `lessons sub-screens`() {
-        assertEquals(listOf("lessons-map", "first-steps"), keys("lessons/first-steps"))
+        // Reteste 3 #678: Primeiros passos abre a partir da lista de 15 lições; o Voltar tem de cair nela, não na torre.
+        assertEquals(listOf("lessons-map", "tutor-lessons", "first-steps"), keys("lessons/first-steps"))
         assertEquals(listOf("lessons-map", "tutor-lessons"), keys("lessons/trail"))
         assertEquals(listOf("lessons-map", "tutor-trail:raffi"), keys("lessons/trail/raffi"))
     }
@@ -114,5 +115,49 @@ class LaunchTargetTest {
         val reserved = setOf("tactics", "openings", "area", "daily", "cycle")
         val themes = app.chesstier.academy.tactics.TacticsCatalog.themes.map { it.key }
         assertEquals(emptySet(), themes.toSet() intersect reserved)
+    }
+
+    @Test
+    fun `puzzle and lesson targets open the puzzle stop straight in`() {
+        assertEquals(listOf("lessons-map", "play-lesson:3"), LaunchTarget.resolve("puzzle/3")?.toKeys())
+        assertEquals(listOf("lessons-map", "play-lesson:8"), LaunchTarget.resolve("lesson/8")?.toKeys())
+        assertNull(LaunchTarget.resolve("puzzle/9"))
+        assertNull(LaunchTarget.resolve("puzzle/0"))
+        assertNull(LaunchTarget.resolve("puzzle/16"))
+        assertNull(LaunchTarget.resolve("puzzle/x"))
+    }
+
+    @Test
+    fun `lesson match accepts only game stops and carries its action`() {
+        assertEquals(listOf("lessons-map"), LaunchTarget.resolve("lesson-match/11")?.toKeys())
+        assertEquals(LaunchAction.StartTrailMatch(11), LaunchTarget.action("lesson-match/11"))
+        assertNull(LaunchTarget.resolve("lesson-match/3"))
+        assertNull(LaunchTarget.action("lesson-match/3"))
+    }
+
+    @Test
+    fun `review last opens home and asks for the last review`() {
+        assertEquals(BackStack(), LaunchTarget.resolve("review/last"))
+        assertEquals(LaunchAction.OpenLastReview, LaunchTarget.action("review/last"))
+        assertEquals(listOf("home", "lesson-review"), LaunchTarget.resolve("review")?.toKeys())
+    }
+
+    @Test
+    fun `free match needs a setup for its action`() {
+        val setup = app.chesstier.qa.debugFreeMatch(mapOf("elo" to "900", "color" to "black"))!!
+        assertEquals(listOf("free-play"), LaunchTarget.resolve("free-match")?.toKeys())
+        assertEquals(LaunchAction.StartFreeMatch(setup), LaunchTarget.action("free-match", setup))
+        assertNull(LaunchTarget.action("free-match"))
+        assertNull(LaunchTarget.action("lessons"))
+    }
+
+    @Test
+    fun `solve asks to play the puzzle only on puzzle stops`() {
+        assertEquals(LaunchAction.SolvePuzzle, LaunchTarget.action("puzzle/1", solve = true))
+        assertEquals(LaunchAction.SolvePuzzle, LaunchTarget.action("lesson/3", solve = true))
+        assertNull(LaunchTarget.action("puzzle/1"))
+        assertNull(LaunchTarget.action("puzzle/9", solve = true))
+        assertNull(LaunchTarget.action("lessons", solve = true))
+        assertEquals(LaunchAction.StartTrailMatch(11), LaunchTarget.action("lesson-match/11", solve = true))
     }
 }

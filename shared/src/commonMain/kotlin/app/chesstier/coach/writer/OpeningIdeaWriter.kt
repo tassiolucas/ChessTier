@@ -51,7 +51,7 @@ class OpeningIdeaWriter(
             val clip = (delegate as LineWriter).fixedClip(ctx.coach.id, "IDEIA", telling.idea.voiceKey) ?: return@withLock line // sem a fala da família, o nome sai com o clipe dele (antes saía sem id e a Sarah ficava muda)
             if (line.clips.size > 1) return@withLock line
             told += telling.idea.family
-            VoiceLine(line.clips + clip, telling.sentence)
+            VoiceLine(line.clips + clip, listOfNotNull(line.detail, telling.sentence).joinToString(" · "))
         }
     }
 

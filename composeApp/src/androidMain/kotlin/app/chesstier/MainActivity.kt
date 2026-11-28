@@ -56,6 +56,7 @@ class MainActivity : ComponentActivity() {
                     onConnectBoard = ::requestBoardConnection,
                     initialStack = request?.stack ?: app.chesstier.navigation.BackStack(),
                     skipWelcome = request?.skipWelcome ?: false,
+                    launchAction = request?.action,
                 )
             }
         }
@@ -71,7 +72,7 @@ class MainActivity : ComponentActivity() {
                 trace = trace,
                 dispatcher = Dispatchers.Default,
                 initFirebase = { app.chesstier.config.FirebaseBootstrap.init(applicationContext) },
-                createFacade = { AndroidBoardRegistry.facade() },
+                createFacade = { debugSeedFrom(applicationContext, intent); AndroidBoardRegistry.facade() },
             ).run()
             facade = started.facade
             trace.mark("facade-published")

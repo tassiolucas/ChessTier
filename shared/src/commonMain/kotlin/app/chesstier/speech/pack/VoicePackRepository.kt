@@ -64,6 +64,9 @@ class VoicePackRepository(
     /** true se há pacote carregado para [coachId]; é a regra de renderizar as falas "para voz". */
     fun isActive(coachId: String): Boolean = manifests[coachId]?.lines?.isNotEmpty() == true
 
+    /** true se a voz [owner] (nulo = o coach escolhido) tem pacote carregado: o TTS não deveria falar por ela. */
+    fun hasPackFor(owner: String?): Boolean = packFor(owner)?.lines?.isNotEmpty() == true
+
     /** true se algum pacote está carregado (o motor de pacote pode falar mesmo sem TTS). */
     val hasPack: Boolean get() = manifests.values.any { it.lines.isNotEmpty() }
 
@@ -177,15 +180,28 @@ class VoicePackRepository(
         }
     }
 
-    /** Baixa primeiro as falas do começo de [owner] (e de sob-demanda, só as de abertura): chamado ao entrar na partida ou na lição. */
+    /**
+     * Baixa primeiro as falas do começo de [owner]: chamado ao entrar na partida ou na lição, todas na prioridade 1, antes do lote
+     * base. Primeiro as de abertura, partida e bordão ([START_INTENTS], [MATCH_INTENTS]); depois as da revisão ([REVIEW_INTENTS],
+     * sob demanda) — a revisão fica a uma partida de distância, mas é a que o gate de 27/11 achou muda.
+     */
     fun warmUp(owner: String? = null) {
         if (!config.enabled) return
         scope.launch {
             awaitPack(owner)
             val pack = packFor(owner) ?: return@launch
-            val start = pack.entries.filter { it.value.id.substringBefore('.') in START_INTENTS }
-            start.forEach { (hash, entry) -> launch { download(pack, hash, entry, priority = PRIO_CONTEXT) } }
+            for (group in listOf(START_INTENTS + MATCH_INTENTS, REVIEW_INTENTS)) {
+                pack.entries.filter { it.value.id.substringBefore('.') in group }
+                    .map { (hash, entry) -> async { download(pack, hash, entry, priority = PRIO_CONTEXT) } }.awaitAll()
+            }
         }
+    }
+
+    /** Os ids do catálogo da fala [text] de [owner], achados pelo hash do texto no manifest (vazio se o texto não está no pacote). */
+    fun idsOf(text: String, owner: String? = null): List<String> {
+        val pack = packFor(owner) ?: return emptyList()
+        val entry = pack.entries[voiceLineHash(pack.coachId, pack.voiceVersion, text)] ?: return emptyList()
+        return listOf(entry.id).filter { it.isNotBlank() }
     }
 
     /** Baixa as falas de [owner] cujo id começa por uma das [families] (as sob demanda de um contexto), as que faltam em disco. */
@@ -364,5 +380,11 @@ class VoicePackRepository(
         /** As primeiras falas que a pessoa ouve, na ordem em que baixam. */
         val OPENING_FAMILIES = listOf("SAUDA", "MAPA", "MEMORIA", "NOME")
         val START_INTENTS = setOf("SAUDA", "MAPA", "ABERTURA", "FASE", "LICAO", "MEMORIA", "NOME", "PASSOS")
+
+        /** A partida em si: as falas de início (PARTIDA) e o bordão do balão (BORDAO). */
+        val MATCH_INTENTS = setOf("PARTIDA", "BORDAO")
+
+        /** A revisão da partida: cena, porquê e lição (AC-REV-02); sob demanda no pacote. */
+        val REVIEW_INTENTS = setOf("REV")
     }
 }

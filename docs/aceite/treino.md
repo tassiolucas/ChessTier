@@ -1,0 +1,129 @@
+# Treino livre, flash card e treino da Academia
+
+Área do livro de aceite do ChessTier. Formato e status: [README](README.md). Estado por item: [status.json](status.json).
+
+### AC-TRE-01: Treino livre é a revisão dos meus erros
+- **Pedido:** "O treino livre deveria ser a revisao das coisaa que errei no geral no app para serem revisadas." (2026-11-23)
+- **Critério:** com um perfil semeado com 5 erros (aula, partida e tática), o Treino livre propõe essas 5 posições. Com um perfil sem erros, o Treino livre fica escondido ou mostra um estado vazio.
+- **Prova:** print e unit.
+- **Roteiro:** unit e maestro
+- **Issue/PR:** #569 (PR #588, #592)
+- **Status conhecido:** entregue (PR). A #597 (aberta) diz que a origem mostra "contra Maia 1100" quando a partida era com a Sarah.
+
+### AC-TRE-02: Treino livre não trava (ANR)
+- **Pedido:** "O app está chashando en Treino Livre." (2026-11-23)
+- **Critério:** abrir o Treino livre e resolver 3 posições sem ANR e sem FATAL.
+- **Prova:** log (logcat sem `ANR in chesstier.app` nem `FATAL`) e vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #568 (PR #588)
+- **Status conhecido:** entregue (PR).
+
+### AC-TRE-03: no flash card, as minhas peças deslizam como as do adversário
+- **Pedido:** "As peças minhas no Treino Flash Card estão teletransportando … Deveria seguir com animação igual do inimigo." (2026-11-23)
+- **Critério:** o lance do jogador anima com a mesma duração do lance do adversário. Isso só pode ser verificado com as escalas de animação do emulador em 1.
+- **Prova:** vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #589 (PR #598)
+- **Status conhecido:** entregue (PR).
+
+### AC-TRE-04: "Jogar de novo" começa sozinho depois de um tempo
+- **Pedido:** "O repetir pra jogar poderia acontecer automaticamente depois se um tempo" (2026-11-23)
+- **Critério:** sem toque do usuário, a repetição começa sozinha em alguns segundos.
+- **Prova:** vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #589 (PR #598)
+- **Status conhecido:** entregue (PR).
+
+### AC-TRE-05: o monte não fecha o app ao tocar Continuar
+- **Pedido:** "Crashando depois do Continuar após resolver o Card de Flash Card da Academia!!!" (2026-11-19)
+- **Critério:** resolver 3 cartas do monte e tocar Continuar em cada uma, sem crash.
+- **Prova:** log (logcat sem FATAL) e vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #491 (aberta), #557 (PR #558, promoção), PR #504 (cenário no emulador, espera o OK do Tássio)
+- **Status conhecido:** **parcial / não reproduzido.** A issue segue aberta.
+
+### AC-TRE-06: a carta resolvida sai da tela, a errada volta para o fundo, e o monte diminui
+- **Pedido:** "animação do quando for flash card ele sair da tela e sumir quando for resolvido e voltar pro fundo quando não for. E o monte ir diminuindo os cards" (2026-11-19)
+- **Critério:**
+  - Acerto: a carta sai voando.
+  - Erro: a carta vai para baixo do monte.
+  - O contador e a altura do monte diminuem a cada acerto.
+- **Prova:** vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #520 (PR #524)
+- **Status conhecido:** entregue (PR).
+
+### AC-TRE-07: cartas empilhadas de verdade, com a próxima já carregada por baixo
+- **Pedido:** "pensei das posições estarem empilhadas e nao sair a do topo sem fundo … Vai precisar carregar a sequência do flash card antes" (2026-11-19)
+- **Critério:** quando a carta de cima sai, a de baixo já mostra a posição, sem quadro vazio.
+- **Prova:** vídeo quadro a quadro.
+- **Roteiro:** maestro
+- **Issue/PR:** #520 (PR #524)
+- **Status conhecido:** entregue (PR).
+
+### AC-TRE-08: o "por que" gira a carta e mostra a dica no verso
+- **Pedido:** "Esse por que poderia ter o efeito de girar o card / Pra ver a dica escondida atrás dele" (2026-11-19)
+- **Critério:** tocar em "Por quê" vira a carta em 3D e mostra a explicação no verso.
+- **Prova:** vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** issue não identificada (inferido: #445 ou #456)
+- **Status conhecido:** desconhecido.
+
+### AC-TRE-09: depois do erro ou da dica, o app não joga o lance pela pessoa
+- **Pedido:** "Depois do error e da dica ele ta resolvendo pra pessoa, não deveria, deveria esperar a pessoa fazer o movimento" (2026-11-19)
+- **Critério:** depois de um erro ou de "Pedir ajuda", o tabuleiro espera o lance do jogador.
+- **Prova:** unit e vídeo.
+- **Roteiro:** unit e maestro
+- **Issue/PR:** #489 (PR #492, #497)
+- **Status conhecido:** entregue (PR).
+
+### AC-TRE-10: animação de fim ao refazer depois do erro, e troca de carta fluida
+- **Pedido:** "fazer denovo depois do erro e acertar tb deveria ter animação de final pra ficar mais fluido a troca do card" (2026-11-19)
+- **Critério:** acertar uma carta refeita tem a mesma animação de acerto da primeira tentativa.
+- **Prova:** vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #520 (inferido)
+- **Status conhecido:** desconhecido.
+
+### AC-TRE-11: no treino guiado, o tabuleiro fica do lado estudado e os lances são animados
+- **Pedido:** "no estudo da linha deveria ta com o tabuleiro virado na posição de onde a abertura explica a linha … e não parado assim" (2026-11-19)
+- **Critério:** ao estudar uma linha das pretas, o tabuleiro fica com as pretas embaixo, e os lances da linha são animados.
+- **Prova:** print e vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #486 (PR #492)
+- **Status conhecido:** entregue (PR).
+
+### AC-TRE-12: pausa de animação antes do próximo passo da prática
+- **Pedido:** "Muito rapido a finalização da prática tb. Precisa de um delay de animação depois da movimentação" (2026-11-19)
+- **Critério:** depois do último lance, há uma pausa visível antes do próximo passo.
+- **Prova:** vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #478 (PR #484), inferido
+- **Status conhecido:** entregue (PR).
+
+### AC-TRE-13: o tabuleiro não "pula" na vertical a cada lance
+- **Pedido:** "Está flicando o tabuleiro no alinhamento vertical quando vc faz os lances, devido o hide da parte de cima." (2026-11-19)
+- **Critério:** a posição Y do tabuleiro é a mesma em todos os quadros do treino.
+- **Prova:** vídeo ou série de prints com o mesmo offset.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #519 (PR #523, #524)
+- **Status conhecido:** entregue (PR).
+
+### AC-TRE-14: treinar a linha em fases (lição, repetição com setas, sem setas, flashcards)
+- **Pedido:** "a primeira vez vai ser dando a lição … três vezes … sem mostrar a dica, se ela errar … card vai ficar repetindo com vermelho até ele ficar verde" (2026-11-16, Code Review)
+- **Critério:**
+  - Fases nesta ordem: guiada com seta, 3 repetições sem seta, depois flashcards.
+  - Carta errada volta em vermelho até ficar verde.
+  - A sessão só termina com todas as cartas verdes.
+- **Prova:** unit (motor de sessão) e vídeo.
+- **Roteiro:** unit e maestro
+- **Issue/PR:** #366 (PR #378, #381, #441), #445 (aberta)
+- **Status conhecido:** parcial. #366 está fechada, mas o motor completo (#445) segue aberto.
+
+### AC-TRE-15: o treino cobre as variantes e armadilhas, não só a primeira linha (inferido)
+- **Pedido:** "Essa variante é a unica dessa abertura? … mostrar todas as variantes" (2026-11-19)
+- **Critério:** a sessão guiada de uma abertura com 3 variantes treina as 3.
+- **Prova:** unit
+- **Roteiro:** unit
+- **Issue/PR:** #467 (aberta), #485 (aberta)
+- **Status conhecido:** não feito.

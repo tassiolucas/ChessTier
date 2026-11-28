@@ -4,11 +4,10 @@ import app.chesstier.ui.academy.AcademyAreaRoute
 import app.chesstier.ui.academy.AcademyHomeScreen
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.produceState
@@ -83,10 +82,14 @@ fun ChessTierApp(
     initialBadge: app.chesstier.badge.BadgeEvent? = null,
     /** Scripted launches (debug build) start without the first-run welcome. */
     skipWelcome: Boolean = false,
+    /** Scripted launches (debug build): what to start once the app is up (a match, the last review). */
+    launchAction: app.chesstier.navigation.LaunchAction? = null,
     /** Theme of the app; follows the system unless a screen test pins it (#570). */
     night: Boolean = androidx.compose.foundation.isSystemInDarkTheme(),
     /** Motion off (faces swap with no crossfade); defaults to the system setting. The print gate pins it on (#682). */
     reduceMotion: Boolean = rememberSystemReduceMotion(),
+    /** Test hook (#475): simulate system bars; production leaves it at the system value. */
+    insets: androidx.compose.foundation.layout.WindowInsets = androidx.compose.foundation.layout.WindowInsets.Companion.safeDrawing,
 ) {
     var stack by rememberSaveable(stateSaver = BackStackSaver) { mutableStateOf(if (introEnabled) FirstRun.initialStack(initialStack, facade.boardPreference, skipWelcome) else initialStack) }
     // FEN chosen by "Jogar a partir daqui" (#303) for the next free match; null = the usual start.
@@ -105,12 +108,33 @@ fun ChessTierApp(
         if (badgeEarned != null && stack.current != Destination.BadgeEarned) stack = stack.push(Destination.BadgeEarned)
     }
     val connect: () -> Unit = onConnectBoard ?: { }
+    // Free play tab (#494): holds whether the match is on display.
+    var freeTab by rememberSaveable(stateSaver = FreePlayTabSaver) { mutableStateOf(FreePlayTab()) }
+    var launchActionDone by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(launchAction) {
+        if (launchAction == null || launchActionDone) return@LaunchedEffect
+        launchActionDone = true
+        when (launchAction) {
+            is app.chesstier.navigation.LaunchAction.StartFreeMatch -> {
+                facade.beginFreeMatch(launchAction.setup)
+                freeTab = freeTab.start()
+                stack = stack.showFreeMatchOnTab() // AC-JOG-07: on the tab, with the bar; Voltar pauses
+            }
+            is app.chesstier.navigation.LaunchAction.StartTrailMatch -> TutorLessons.SARAH.lessons.getOrNull(launchAction.number - 1)?.let {
+                facade.beginTrailMatch(it, TutorLessons.SARAH)
+                stack = stack.push(Destination.Match())
+            }
+            app.chesstier.navigation.LaunchAction.OpenLastReview ->
+                if (facade.openReview(facade.recentGames.value.firstOrNull())) stack = stack.push(Destination.Match())
+            // The puzzle screen reads it (autoSolve below): nothing to start here.
+            app.chesstier.navigation.LaunchAction.SolvePuzzle -> Unit
+        }
+    }
     val coach = CoachCharacters.byId(profile.coachId)
     LaunchedEffect(coach.id) { facade.setVoice(coach.voice.toVoiceSpec()) }
     val stateHolder = rememberSaveableStateHolder()
     val openingsResume = androidx.compose.runtime.remember(facade) { app.chesstier.ui.academy.ResumeTarget(facade.openingsArea, facade.academyStore) }
     // Free play tab (#494): the tab is the match itself; this holds whether it is on display.
-    var freeTab by rememberSaveable(stateSaver = FreePlayTabSaver) { mutableStateOf(FreePlayTab()) }
     val freeGameActive by facade.gameActive.collectAsState()
     val freeMatchShown = stack.current == Destination.FreePlay && FreePlayEntry.of(freeGameActive, freeTab.matchOpen) == FreePlayEntry.Match
     // The Elo celebration (#560) is a modal dialog: Back is "Continuar", and what is behind it is hidden from the screen reader.
@@ -139,6 +163,7 @@ fun ChessTierApp(
         else when (stop.kind) {
             is LessonFormat.Puzzles -> stack = stack.push(Destination.PlayLesson(stop.number, tutor.tutorId))
             else -> {
+                facade.cutSpeech() // tocar na lição é ação da pessoa: o que ainda falava do mapa não segura a abertura (#674)
                 facade.beginTrailMatch(stop, tutor)
                 // #623: the lesson opens with Sarah saying what it is about (the greeting of the game stays text only).
                 if (tutor == TutorLessons.SARAH) sarahLessonLines.pick(stop.number, app.chesstier.lessons.LessonMoment.OPEN)?.let(facade::speakLessonOpening)
@@ -207,7 +232,7 @@ fun ChessTierApp(
       ) {
         PaperBackground {
             Column(Modifier.fillMaxSize().then(if (celebrating != null) Modifier.clearAndSetSemantics {} else Modifier)) {
-                Box(Modifier.weight(1f).fillMaxWidth().then(if (stack.current.immersive) Modifier else Modifier.windowInsetsPadding(WindowInsets.displayCutout))) {
+                ScreenInsetsFrame(stack.current.immersive, stack.showsBottomBar, Modifier.weight(1f).fillMaxWidth(), insets) {
                     // Each destination keeps its own saved state while it is off screen.
                     stateHolder.SaveableStateProvider(stack.current.key) {
                         when (val destination = stack.current) {
@@ -264,7 +289,7 @@ fun ChessTierApp(
                                     LaunchedEffect(Unit) { stack = stack.pop() }
                                 } else {
                                     // Puzzles wear the player's board, the ambient one (ProvidePlayerBoard).
-                                    LessonPuzzleScreen(facade, tutor, stop, onBack = goBack)
+                                    LessonPuzzleScreen(facade, tutor, stop, onBack = goBack, autoSolve = launchAction == app.chesstier.navigation.LaunchAction.SolvePuzzle)
                                 }
                             }
                             Destination.FirstSteps -> FirstStepsScreen(
@@ -361,7 +386,8 @@ fun ChessTierApp(
                                                 ?.let { app.chesstier.openings.book.BookPlan(it.tree, id) }
                                         }
                                         facade.beginFreeMatch(setup.copy(book = book))
-                                        stack = stack.replaceTop(Destination.Match())
+                                        freeTab = freeTab.start()
+                                        stack = stack.showFreeMatchOnTab() // AC-JOG-07
                                     }
                                 },
                             )

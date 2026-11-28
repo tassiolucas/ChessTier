@@ -32,6 +32,11 @@ jobs:
           google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
       - name: shared jvmTest
         run: ./gradlew :shared:jvmTest --no-daemon --continue
+      # Mapa de telas e walk do regressivo (#593): sintaxe do script e testes com adb falso, sem emulador.
+      - name: QA walk (bash -n e unittest)
+        run: |
+          bash -n scripts/qa/walk.sh
+          python3 -I -m unittest discover -s scripts/qa
       - uses: ./.github/actions/report
         if: always()
         with:
