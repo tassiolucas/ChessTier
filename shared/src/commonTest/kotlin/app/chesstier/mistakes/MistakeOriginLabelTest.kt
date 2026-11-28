@@ -11,7 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
-/** #597: the origin line of a game mistake says who commented the game, not only which engine played it. */
+/** AC-TRE-01 (docs/aceite/treino.md, #597): the origin line of a game mistake says who commented the game, not only which engine played it. */
 class MistakeOriginLabelTest {
     private val scholar = "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4"
 
