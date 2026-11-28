@@ -14,6 +14,9 @@ import app.chesstier.journey.CommonBoardSet
 import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.JourneyProgress
 import app.chesstier.journey.Roster
+import app.chesstier.knowledge.KnowledgeProgress
+import app.chesstier.knowledge.KnowledgeState
+import app.chesstier.knowledge.KnowledgeTree
 import app.chesstier.lessons.LessonProgress
 import app.chesstier.lessons.TutorLessons
 import app.chesstier.review.KeyMoment
@@ -42,6 +45,8 @@ data class DebugSeed(
      * whose band holds [elo] (`elo=1500` is "TIER 6 · ELO 1500", not 400 on Sarah's floor).
      */
     val floor: Int? = null,
+    /** Ids da árvore de conhecimento semeados como dominados (AC-DEV-03); a semente não semeia pré-requisitos por conta própria. */
+    val mastered: List<String>? = null,
 ) {
     val isEmpty: Boolean get() = this == DebugSeed()
 
@@ -63,12 +68,20 @@ data class DebugSeed(
                 LessonProgress(completed = done, firstSteps = firstSteps ?: (done > 0)),
             )
         }
+        mastered?.let { ids ->
+            val book = repo.getKnowledge()
+            val seeded = ids.associateWith { id ->
+                val games = KnowledgeTree.byId(id)!!.masteryRule.gamesToMaster
+                KnowledgeProgress(id, KnowledgeState.MASTERED, uses = games, gamesUsed = games)
+            }
+            repo.saveKnowledge(book.copy(progress = book.progress + seeded))
+        }
         animation?.let { AnimationSpeedPreference(store).select(it) }
         if (lastGame) repo.addGame(SAMPLE_GAME, countsForRating = false)
     }
 
     companion object {
-        /** Parses `name`, `coach`, `elo`, `games`, `floor`, `firstSteps`, `completed`, `anim`, `lastGame`; null if one is invalid. */
+        /** Parses `name`, `coach`, `elo`, `games`, `floor`, `firstSteps`, `completed`, `anim`, `lastGame`, `mastered`; null if one is invalid. */
         fun parse(params: Map<String, String>): DebugSeed? {
             val elo = optional(params, "elo") { it.toIntOrNull()?.takeIf { v -> v in 0..3000 } } ?: return null
             val games = optional(params, "games") { it.toIntOrNull()?.takeIf { v -> v in 0..100_000 } } ?: return null
@@ -78,12 +91,15 @@ data class DebugSeed(
             val floor = optional(params, "floor") { it.toIntOrNull()?.takeIf { v -> v in 1..Roster.FLOORS } } ?: return null
             // An Elo outside the band of the asked floor would be clamped on screen: a seed that lies is rejected instead.
             floor.value?.let { f -> elo.value?.let { e -> if (e !in Roster.forFloor(f)!!.let { o -> o.eloMin..o.eloMax }) return null } }
+            val mastered = optional(params, "mastered") { raw ->
+                raw.split(',').map { it.trim() }.takeIf { ids -> ids.all { id -> KnowledgeTree.byId(id) != null } }
+            } ?: return null
             val coach = optional(params, "coach") { it.takeIf(COACH_ID::matches) } ?: return null
             val anim = optional(params, "anim") { id -> AnimationSpeed.entries.firstOrNull { it.id == id } } ?: return null
             return DebugSeed(
                 name = params["name"], coachId = coach.value, elo = elo.value, gamesPlayed = games.value,
                 firstSteps = firstSteps.value, completed = completed.value, animation = anim.value,
-                lastGame = lastGame.value ?: false, floor = floor.value,
+                lastGame = lastGame.value ?: false, floor = floor.value, mastered = mastered.value,
             )
         }
 
@@ -106,7 +122,7 @@ data class DebugSeed(
         private fun flag(v: String): Boolean? = when (v.lowercase()) { "1", "true" -> true; "0", "false" -> false; else -> null }
 
         /** Parameters that make up a seed; any of them in a launch means "seed before starting". */
-        val KEYS = setOf("name", "coach", "elo", "games", "firstSteps", "completed", "anim", "lastGame", "floor")
+        val KEYS = setOf("name", "coach", "elo", "games", "firstSteps", "completed", "anim", "lastGame", "floor", "mastered")
 
         private val COACH_ID = Regex("[a-z0-9-]+")
 

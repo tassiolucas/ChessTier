@@ -76,4 +76,12 @@ class DebugLaunchReleaseGuardTest {
             .forEach { assertTrue("seed" !in it.readText() || "chesstier-debug" !in it.readText(), it.path) }
         assertTrue("android:host=\"seed\"" in File(src, "debug/AndroidManifest.xml").readText())
     }
+
+    /** AC-DEV-03: o parâmetro `mastered` e o código que o aplica não existem fora do DebugSeed (debug). */
+    @Test
+    fun `the mastered seed key exists only in the inert seed type_ACDEV03`() {
+        val offenders = (productionFiles(src) + productionFiles(File("../shared/src")))
+            .filter { it.readText().contains("\"mastered\"") }.map { it.invariantSeparatorsPath.removePrefix("../") }
+        assertEquals(listOf("shared/src/commonMain/kotlin/app/chesstier/qa/DebugSeed.kt"), offenders)
+    }
 }

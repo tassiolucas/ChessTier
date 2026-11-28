@@ -119,7 +119,9 @@ fun ChessTierApp(
                 stack = stack.showFreeMatchOnTab() // AC-JOG-07: on the tab, with the bar; Voltar pauses
             }
             is app.chesstier.navigation.LaunchAction.StartTrailMatch -> TutorLessons.SARAH.lessons.getOrNull(launchAction.number - 1)?.let {
-                facade.beginTrailMatch(it, TutorLessons.SARAH)
+                // Debug `fen=`: a copy of the trail with the asked position; the stop does not count for the real progress.
+                val trail = launchAction.fen?.let { fen -> TutorLessons.SARAH.withStartFen(launchAction.number, fen) } ?: TutorLessons.SARAH
+                facade.beginTrailMatch(trail.lessons[launchAction.number - 1], trail)
                 stack = stack.push(Destination.Match())
             }
             app.chesstier.navigation.LaunchAction.OpenLastReview ->
