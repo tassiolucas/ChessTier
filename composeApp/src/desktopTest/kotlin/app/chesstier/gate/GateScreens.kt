@@ -85,6 +85,11 @@ internal object GateScreens {
             GateScreen("home", "com-progresso", link("home"), lessonsDone = 3, journey = PROGRESS_JOURNEY),
         )
         add(GateScreen("board-picker", "padrao", full(Destination.BoardPicker)))
+        // Meu progresso (#60) entrou na main depois do mapa do gate; sem esta linha o PrintGateMapTest reprova.
+        add(
+            GateScreen("progress", "sem-progresso", link("progress")),
+            GateScreen("progress", "com-progresso", link("progress"), lessonsDone = 3, journey = PROGRESS_JOURNEY),
+        )
 
         deep("free-play", "free-play", extra = listOf(GateScreen("free-play", "com-partida", link("free-play"), setup = scholarOpening, awaitsOpponent = true)))
         deep("free-setup", "free-play/setup")
