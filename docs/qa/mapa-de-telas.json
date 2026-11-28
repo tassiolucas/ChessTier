@@ -52,6 +52,28 @@
    "manual": false
   },
   {
+   "id": "progress",
+   "nome": "Meu progresso (4 trilhas da árvore de conhecimento)",
+   "aba": "Início",
+   "dev": "progress",
+   "passos": [
+    "Início > menu ⋯ > Meu progresso"
+   ],
+   "expect": [
+    "Meu progresso"
+   ],
+   "estados": [
+    "sem progresso",
+    "com progresso"
+   ],
+   "ref": [
+    "docs/design/60-progresso/progresso-day.png"
+   ],
+   "origem": "#60",
+   "fluxo": false,
+   "manual": false
+  },
+  {
    "id": "board-picker",
    "nome": "Escolha do tabuleiro",
    "aba": "Início",

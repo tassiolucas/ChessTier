@@ -2,7 +2,7 @@
 
 Fonte da verdade do regressivo no emulador (qabox-reg, #593). O JSON é lido por `scripts/qa/walk.sh`; este arquivo é a leitura humana. Ao mudar um, mude o outro (a contagem e os ids são conferidos no teste).
 
-Telas e fluxos mapeados: **27**, das quais **22** abrem por deeplink (`chesstier-debug://open/<alvo>` com `--ez skipWelcome true`, só no build debug; semente e alvos novos em [atalhos.md](atalhos.md)) e **4** são manuais (sem deeplink, o walk só registra `MANUAL`).
+Telas e fluxos mapeados: **28**, das quais **23** abrem por deeplink (`chesstier-debug://open/<alvo>` com `--ez skipWelcome true`, só no build debug; semente e alvos novos em [atalhos.md](atalhos.md)) e **4** são manuais (sem deeplink, o walk só registra `MANUAL`).
 
 Aprovação: pendente: fabrica/reports/aprovacoes.json não existe neste repositório (pedir ao Gestor); 'origem' vem das issues citadas em docs/design e no código.
 
@@ -12,6 +12,7 @@ Aprovação: pendente: fabrica/reports/aprovacoes.json não existe neste reposit
 |---|---|---|---|---|
 | Boas-vindas / escolha do tabuleiro (`welcome`) | Instalação limpa (pm clear), abrir pelo ícone, sem skipWelcome; Rolar até 'Começar' | primeira abertura | a anexar | #346 |
 | Início (`home`) | `home` | primeira abertura, com progresso | docs/design/548-licoes/home-hub-day.png | #548 |
+| Meu progresso (`progress`) | `progress` | sem progresso, com progresso | docs/design/60-progresso/progresso-day.png | #60 |
 | Escolha do tabuleiro (`board-picker`) | Início > menu de configurações > Tabuleiro (manual) | - | a anexar | #346 |
 | Ajuda e documentação (`help`) | `help` | começo, fim da rolagem | docs/design/695-ajuda/ajuda-retrato-dia.png | #695 |
 

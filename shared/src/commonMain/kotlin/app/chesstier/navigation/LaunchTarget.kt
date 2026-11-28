@@ -34,7 +34,7 @@ sealed interface LaunchAction {
  * `home`, `help`, `lessons`, `lessons/1`, `lessons/trail`, `lessons/trail/<tutor id>`, `lessons/first-steps`,
  * `free-play`, `free-play/setup`, `free-play/review`, `collectibles`, `collectibles/boards`,
  * `academy`, `academy/tactics`, `academy/openings`, `academy/area/<middlegame|endgames>`,
- * `academy/daily`, `academy/cycle`, `academy/<theme key>`,
+ * `academy/daily`, `academy/cycle`, `academy/<theme key>`, `progress` (Meu progresso, #60),
  * `review` (free training, #568), `lesson/<N>` and `puzzle/<N>` (puzzle stop N of Sarah's trail, straight in; `solve=1` also plays the right moves of its first position),
  * `lesson-match/<N>` (game stop N), `free-match` (free match, set up by the caller), `review/last` (last saved game).
  * The last three also need a [LaunchAction], see [action].
@@ -68,6 +68,7 @@ object LaunchTarget {
             }
             "academy" -> academy(parts.drop(1))
             "help" -> BackStack().push(Destination.Help).takeIf { parts.size == 1 }
+            "progress" -> BackStack().push(Destination.Progress).takeIf { parts.size == 1 }
             else -> null
         }
     }

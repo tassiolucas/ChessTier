@@ -342,6 +342,7 @@ fun ChessTierApp(
                                     onOpenBoards = { stack = stack.push(Destination.TutorBoards) },
                                 )
                             }
+                            Destination.Progress -> app.chesstier.ui.progress.KnowledgeProgressScreen(facade, onBack = goBack)
                             Destination.TutorBoards -> app.chesstier.ui.badge.TutorBoardsScreen(journey, facade.boardPreference, onBack = goBack)
                             Destination.FreePlay -> when (FreePlayEntry.of(freeGameActive, freeTab.matchOpen)) {
                                 FreePlayEntry.Match -> MatchRoute(null)
@@ -518,7 +519,10 @@ fun ChessTierApp(
             }
             app.chesstier.ui.dev.DevOverlay(facade)
             if (homeMenuOpen) {
-                HomeSettingsMenu(facade, onBoardPicker = { stack = stack.push(Destination.BoardPicker) }, onDismiss = { homeMenuOpen = false }, onHelp = { stack = stack.push(Destination.Help) })
+                HomeSettingsMenu(
+                    facade, onBoardPicker = { stack = stack.push(Destination.BoardPicker) }, onProgress = { stack = stack.push(Destination.Progress) },
+                    onDismiss = { homeMenuOpen = false }, onHelp = { stack = stack.push(Destination.Help) },
+                )
             }
             if (celebrating != null) {
                 app.chesstier.ui.home.EloCelebration(celebrating, onContinue = facade::dismissEloChange)

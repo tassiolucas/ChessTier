@@ -172,8 +172,11 @@ internal fun CardPanel(title: String, content: @Composable ColumnScope.() -> Uni
 
 /** "Ajustes do jogo": menu of the Início "⋯" button. */
 @Composable
-fun HomeSettingsMenu(facade: TrainingFacade, onBoardPicker: () -> Unit, onDismiss: () -> Unit, onHelp: () -> Unit = {}) {
-    CardDialog(stringResource(Res.string.settings_game_title), onDismiss) { HomeSettingsContent(facade, onBoardPicker, onDismiss, onHelp) }
+fun HomeSettingsMenu(facade: TrainingFacade, onBoardPicker: () -> Unit, onDismiss: () -> Unit, onProgress: (() -> Unit)? = null, onHelp: () -> Unit = {}) {
+    CardDialog(stringResource(Res.string.settings_game_title), onDismiss) {
+        if (onProgress != null) ChessButton(app.chesstier.ui.progress.ProgressTexts.TITLE, ButtonKind.Secondary, { onDismiss(); onProgress() }, Modifier.fillMaxWidth())
+        HomeSettingsContent(facade, onBoardPicker, onDismiss, onHelp)
+    }
 }
 
 /** Body of "Ajustes do jogo", without the dialog window. */
