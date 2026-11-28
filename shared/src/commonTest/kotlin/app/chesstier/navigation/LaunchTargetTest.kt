@@ -54,6 +54,13 @@ class LaunchTargetTest {
     }
 
     @Test
+    fun `help opens the Ajuda e documentacao screen over home (AC-LAY-15)`() {
+        assertEquals(listOf("home", "help"), LaunchTarget.resolve("help")?.toKeys())
+        assertEquals(listOf("home", "help"), BackStack.fromKeys(listOf("home", "help")).toKeys())
+        assertNull(LaunchTarget.resolve("help/x"))
+    }
+
+    @Test
     fun `anything unknown or malformed resolves to nothing`() {
         listOf(null, "", " ", "nope", "lessons/2", "lessons/", "academy/", "academy/a:b", "academy/fork/x", "review/1", "LESSONS")
             .forEach { assertNull(LaunchTarget.resolve(it), "target '$it'") }

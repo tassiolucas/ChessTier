@@ -397,6 +397,7 @@ fun ChessTierApp(
                             Destination.Welcome -> FullScreenFrame(onBack = goBack) {
                                 WelcomeRoute(facade.boardPreference, onDone = { stack = stack.pop() })
                             }
+                            Destination.Help -> HelpScreen(onBack = goBack)
                             Destination.BoardPicker -> BoardPickerRoute(
                                 facade.boardPreference,
                                 onBack = goBack,
@@ -522,7 +523,10 @@ fun ChessTierApp(
             }
             app.chesstier.ui.dev.DevOverlay(facade)
             if (homeMenuOpen) {
-                HomeSettingsMenu(facade, onBoardPicker = { stack = stack.push(Destination.BoardPicker) }, onProgress = { stack = stack.push(Destination.Progress) }, onDismiss = { homeMenuOpen = false })
+                HomeSettingsMenu(
+                    facade, onBoardPicker = { stack = stack.push(Destination.BoardPicker) }, onProgress = { stack = stack.push(Destination.Progress) },
+                    onDismiss = { homeMenuOpen = false }, onHelp = { stack = stack.push(Destination.Help) },
+                )
             }
             if (celebrating != null) {
                 app.chesstier.ui.home.EloCelebration(celebrating, onContinue = facade::dismissEloChange)
