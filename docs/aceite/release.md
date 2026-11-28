@@ -93,3 +93,16 @@
 - **Roteiro:** unit
 - **Issue/PR:** #509 (aberta; PR #514, #542), #311 (aberta); PR #540 (motor sob demanda, 112 → 82 MB) aguarda o OK dele
 - **Status conhecido:** parcial.
+
+### AC-REL-11: download pesado só no Wi-Fi por padrão; o usuário escolhe Wi-Fi ou Wi-Fi e dados móveis
+- **Pedido:** "Pode colocar tudo que for pesado no CloudFlare e aí, caso o usuário permita, ele escolhe se vai ser no 5G ou no Wi-Fi." (2026-11-28, Mesa de aprovação)
+- **Critério:**
+  - Nas Opções há "Baixar conteúdo pesado": "Só no Wi-Fi" ou "Wi-Fi e dados móveis". O padrão é "Só no Wi-Fi".
+  - A escolha vale para todo download pesado: redes do motor (#509), pacotes de voz, vídeos e pacotes de treino.
+  - Em dados móveis com "Só no Wi-Fi", nada pesado é baixado, o app avisa e usa o fallback (motor básico, texto no lugar da voz, sem vídeo) sem travar.
+  - Com "Wi-Fi e dados móveis", os mesmos downloads acontecem em dados móveis.
+  - O que não é essencial na primeira abertura e é pesado fica no R2, não no APK; o pacote inicial de voz (#687) fica no APK. O inventário por item está em `docs/specs/peso-do-app.md`.
+- **Prova:** print (Opções em retrato, paisagem e fonte 1,3) e log (testes de rede bloqueada em dados móveis).
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** PR desta entrega
+- **Status conhecido:** entregue no PR (aguarda CI e o Dono no aparelho); iOS sem detector de rede (ver `docs/specs/peso-do-app.md`).

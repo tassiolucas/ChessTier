@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import app.chesstier.ui.HAIRLINE_WIDTH
 
 /** Minimum touch target of the kit, in dp. */
-val MIN_TOUCH_TARGET: Dp = 44.dp
+val MIN_TOUCH_TARGET: Dp = 48.dp
 
 internal fun dashPattern(width: Float): PathEffect = PathEffect.dashPathEffect(floatArrayOf(width * 4f, width * 3f))
 

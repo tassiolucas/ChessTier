@@ -60,9 +60,7 @@ private fun LongBubbleMatch() {
         listOf(LONG_BUBBLE),
         app.chesstier.match.HistoryCursor(moves.size), gameOver = false, onBack = {}, onMenu = {}, onNavigate = {},
         inPlaceOfMoveBar = {
-            Row(Modifier.fillMaxWidth().testTag("teaching-choice"), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                for ((label, primary) in listOf("Seguir jogando" to true, "Tentar de novo" to false, "Voltar meu lance" to false)) app.chesstier.ui.kit.DsButton(label, {}, Modifier.weight(1f), primary = primary)
-            }
+            app.chesstier.ui.TeachingChoiceRow(app.chesstier.coach.director.TeachingMoment(0, "", "", emptyList()).options) {}
         },
     ) { app.chesstier.ui.ChessBoardView(app.chesstier.chess.ChessGame.STARTING_PLACEMENT, PlayerColor.WHITE, null, null, Modifier.board()) }
 }
@@ -85,13 +83,14 @@ internal object GateScreens {
             GateScreen("home", "com-progresso", link("home"), lessonsDone = 3, journey = PROGRESS_JOURNEY),
         )
         add(GateScreen("board-picker", "padrao", full(Destination.BoardPicker)))
+        // Ajuda e documentação (#695, AC-LAY-15) entrou no mapa; sem esta linha o gate falha com "Key help is missing".
+        deep("help", "help")
         // Meu progresso (#60) entrou na main depois do mapa do gate; sem esta linha o PrintGateMapTest reprova.
         add(
             GateScreen("progress", "sem-progresso", link("progress")),
             GateScreen("progress", "com-progresso", link("progress"), lessonsDone = 3, journey = PROGRESS_JOURNEY),
         )
 
-        deep("progress", "progress")
         deep("free-play", "free-play", extra = listOf(GateScreen("free-play", "com-partida", link("free-play"), setup = scholarOpening, awaitsOpponent = true)))
         deep("free-setup", "free-play/setup")
         add(

@@ -8,26 +8,38 @@ import app.chesstier.engine.EngineNets
 import io.ktor.client.HttpClient
 import java.io.File
 
+/** Wi-Fi (or Ethernet) that is not metered: a hotspot or a metered Wi-Fi counts as mobile data (AC-REL-11). */
+fun androidOnWifi(context: Context): () -> Boolean {
+    val connectivity = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+    return {
+        val caps = connectivity.getNetworkCapabilities(connectivity.activeNetwork)
+        caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) &&
+            (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET))
+    }
+}
+
+/** The one gate of every heavy download on this device, reading the saved option at download time. */
+fun androidHeavyGate(context: Context): HeavyDownloadGate =
+    HeavyDownloadGate(AssetSettings(SharedPreferencesStore(context)), androidOnWifi(context))
+
 /** Public read-only URLs only (#311); "Wi-Fi only" is read at download time from the saved option. */
 fun androidAssetStore(context: Context): AssetStore {
     val settings = AssetSettings(SharedPreferencesStore(context))
-    val connectivity = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     return PackAssetStore(
         source = KtorAssetSource(HttpClient()),
         disk = FileAssetDisk(File(context.cacheDir, "assets")),
         wifiOnly = { settings.wifiOnly },
-        onWifi = { connectivity.getNetworkCapabilities(connectivity.activeNetwork)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true },
+        onWifi = androidOnWifi(context),
     )
 }
 
 /** Engine nets (#509) live in filesDir, not cacheDir: the system must not evict a 65 MB download. */
 fun androidEngineNets(context: Context): EngineNets {
     val settings = AssetSettings(SharedPreferencesStore(context))
-    val connectivity = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     return EngineNets(
         source = KtorAssetSource(HttpClient()),
         disk = FileAssetDisk(File(context.filesDir, "engine-nets")),
         wifiOnly = { settings.wifiOnly },
-        onWifi = { connectivity.getNetworkCapabilities(connectivity.activeNetwork)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true },
+        onWifi = androidOnWifi(context),
     )
 }

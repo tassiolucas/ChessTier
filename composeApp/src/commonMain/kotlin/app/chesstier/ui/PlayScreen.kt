@@ -368,16 +368,7 @@ fun PlayScreen(
         inPlaceOfMoveBar = teaching.takeIf { swap == null }?.let { moment ->
             {
                 // Under the board, where the move bar was: the choice after a mistake never pushes the board off the screen (#647).
-                Row(Modifier.fillMaxWidth().testTag("teaching-choice"), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    for ((choice, label) in moment.options) {
-                        DsButton(
-                            label,
-                            { facade.resolveTeaching(choice) },
-                            Modifier.weight(1f),
-                            primary = choice == app.chesstier.coach.director.TeachingChoice.CONTINUE,
-                        )
-                    }
-                }
+                TeachingChoiceRow(moment.options) { facade.resolveTeaching(it) }
             }
         },
     ) {
@@ -656,6 +647,25 @@ internal fun ReviewButtons(hasPrevious: Boolean, hasNext: Boolean, onPrevious: (
             DsButton(previous, onPrevious, Modifier.weight(1f), enabled = hasPrevious)
             DsButton(next, onNext, Modifier.weight(1f), primary = true, enabled = hasNext)
             DsButton(close, onClose, Modifier.weight(1f))
+        }
+    }
+}
+
+/**
+ * The choice after a mistake, under the board (#647). Three buttons share the width, so they use a narrow side padding:
+ * at font 1,3 on 360dp "Seguir jogando" broke as "jogand/o" (#715, AC-LAY-01).
+ */
+@Composable
+internal fun TeachingChoiceRow(options: List<Pair<app.chesstier.coach.director.TeachingChoice, String>>, onChoice: (app.chesstier.coach.director.TeachingChoice) -> Unit) {
+    Row(Modifier.fillMaxWidth().testTag("teaching-choice"), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        for ((choice, label) in options) {
+            DsButton(
+                label,
+                { onChoice(choice) },
+                Modifier.weight(1f),
+                primary = choice == app.chesstier.coach.director.TeachingChoice.CONTINUE,
+                horizontalPadding = 4.dp,
+            )
         }
     }
 }

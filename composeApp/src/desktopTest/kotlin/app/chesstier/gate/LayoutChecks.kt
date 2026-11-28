@@ -63,8 +63,8 @@ object LayoutChecks {
             if (widest > node.size.width + 1f || textBottom > node.size.height + 1f || ellipsized) {
                 problems += "\"$text\": o texto não cabe na própria caixa (linha ${widest.toInt()} de ${node.size.width}px, altura ${textBottom.toInt()} de ${node.size.height}px, reticências=$ellipsized)"
             }
-            // A single word on more than one line was broken in the middle ("Bul/let").
-            if (layout.lineCount > 1 && layout.layoutInput.text.text.none { it.isWhitespace() }) problems += "\"$text\": palavra quebrada no meio em ${layout.lineCount} linhas"
+            // Any word cut across two lines, in a single-word text or inside a phrase ("Bul/let", "jogand/o").
+            for (word in midWordBreaks(layout)) problems += "\"$text\": palavra quebrada no meio: $word"
             val b = node.boundsInRoot
             if (b.left < root.left - 1f || b.right > root.right + 1f) problems += "\"$text\": passa da borda lateral da tela"
             if (scrolls.isEmpty() && (b.top < root.top - 1f || b.bottom > root.bottom + 1f)) problems += "\"$text\": passa da borda de cima ou de baixo da tela"
@@ -75,6 +75,21 @@ object LayoutChecks {
             }
         }
         return problems.distinct()
+    }
+
+    /**
+     * Words the layout cut across two lines, as `jogand/o`. A line ends mid-word when the last char of the line and the first
+     * of the next are both letters or digits; a break at a space or hyphen (`guarda-/chuva`) is a normal wrap.
+     */
+    fun midWordBreaks(layout: TextLayoutResult): List<String> {
+        val text = layout.layoutInput.text.text
+        return (0 until layout.lineCount - 1).mapNotNull { line ->
+            val end = layout.getLineEnd(line)
+            if (end <= 0 || end >= text.length || !text[end - 1].isLetterOrDigit() || !text[end].isLetterOrDigit()) return@mapNotNull null
+            val start = (end - 1 downTo 0).firstOrNull { !text[it].isLetterOrDigit() }?.plus(1) ?: 0
+            val stop = (end until text.length).firstOrNull { !text[it].isLetterOrDigit() } ?: text.length
+            "\"${text.substring(start, end)}/${text.substring(end, stop)}\""
+        }
     }
 
     /** Every tappable element on screen must be at least 48dp on both sides (the real layout size, not the padded hit area). */

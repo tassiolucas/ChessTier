@@ -19,8 +19,8 @@ class TrainingPackRepository(
     private val source: AssetSource,
     private val disk: AssetDisk,
     private val embedded: EmbeddedTrainingPacks,
-    private val wifiOnly: () -> Boolean = { false },
-    private val onWifi: () -> Boolean = { true },
+    private val wifiOnly: () -> Boolean,
+    private val onWifi: () -> Boolean,
 ) {
     suspend fun load(track: String, id: String): TrainingPackContent? {
         val manifest = source.manifest()?.let(AssetManifest::parse)

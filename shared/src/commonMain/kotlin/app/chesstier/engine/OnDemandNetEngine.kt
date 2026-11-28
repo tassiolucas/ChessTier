@@ -70,7 +70,7 @@ class OnDemandNetEngine(
     companion object {
         const val DOWNLOADING = "Baixando a rede do nível… você já pode jogar."
         const val READY = "Rede pronta."
-        const val WAITING_WIFI = "Rede do nível espera o Wi-Fi."
+        const val WAITING_WIFI = "Sem Wi-Fi: jogando com o motor básico. Para baixar a rede do nível em dados móveis, mude em Opções."
         const val OFFLINE = "Sem rede: jogando com o motor básico."
     }
 }

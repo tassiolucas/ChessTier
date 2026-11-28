@@ -7,6 +7,9 @@ inputs:
   google-services-json:
     description: Base64 google-services.json (optional; without it the build runs without Firebase)
     default: ""
+  ndk:
+    description: '"true" garante NDK e make (Stockfish enxuto, -PengineNetsOnDemand=true); só quem compila o AAB precisa'
+    default: "false"
 runs:
   using: composite
   steps:
@@ -33,6 +36,27 @@ runs:
       uses: android-actions/setup-android@v4
       with:
         packages: platform-tools platforms;android-36 build-tools;36.0.0
+
+    # Stockfish enxuto (-PengineNetsOnDemand=true) compila com o NDK e o make. Versão fixa, igual à do Dockerfile do runner.
+    # Self-hosted: vêm na imagem; sem o NDK instala com sdkmanager, sem o make só dá para avisar (sem root).
+    - name: NDK e make (Stockfish enxuto)
+      if: inputs.ndk == 'true'
+      shell: bash
+      env:
+        NDK_VERSION: 27.2.12479018
+      run: |
+        sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+        ndk="$sdk/ndk/$NDK_VERSION"
+        if [ ! -d "$ndk" ]; then
+          # GitHub-hosted: instala. Self-hosted com imagem antiga: o SDK é do usuário do runner, instala também (por container);
+          # a imagem nova (Dockerfile) já traz o NDK e evita o download.
+          echo "NDK $NDK_VERSION ausente; instalando com sdkmanager"
+          sdkmanager "ndk;$NDK_VERSION" >/dev/null
+          [ -d "$ndk" ] || { echo "::error::NDK $NDK_VERSION não instalou; reconstrua infra/spacecloud/runner (Dockerfile)"; exit 1; }
+        fi
+        echo "ANDROID_NDK_HOME=$ndk" >> "$GITHUB_ENV"
+        command -v make >/dev/null || { echo "::error::make ausente no runner (apt install make / Dockerfile)"; exit 1; }
+        make --version | head -1
 
     - name: Firebase (opcional)
       shell: bash

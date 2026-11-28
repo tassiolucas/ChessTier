@@ -178,6 +178,12 @@ class TrainingFacade(
     val boardPreference = app.chesstier.journey.BoardPreference(boardStore)
 
     /** How long the opponent takes to show its move (Fast / Normal / Slow). */
+    /** Onde o conteúdo pesado pode baixar (AC-REL-11); as mesmas chaves que os downloads leem na hora de baixar. */
+    val downloadSettings = app.chesstier.assets.AssetSettings(boardStore)
+
+    /** true quando a voz ficou só em texto por causa de "Só no Wi-Fi" (AC-REL-11). */
+    val voiceHeldForWifi: kotlinx.coroutines.flow.StateFlow<Boolean> = voicePack?.heldForWifi ?: kotlinx.coroutines.flow.MutableStateFlow(false)
+
     val opponentPace = app.chesstier.game.OpponentPacePreference(boardStore)
 
     /** How fast pieces glide on the board (Slow / Normal / Fast); the UI and #358 read it from here. */
@@ -311,7 +317,7 @@ class TrainingFacade(
 
     /**
      * Quem fala na partida é o tutor exibido (#654): se ele nunca usa o TTS (a Sarah), a voz, o pacote e a persona são os dele,
-     * qualquer que seja o coach do perfil. Os demais tutores seguem o coach escolhido, exceto se ele for outro personagem sem TTS (#686).
+     * qualquer que seja o coach do perfil. Nos demais, a voz é sempre a do tutor em cena, qualquer que seja o coach do perfil (#686, #690).
      */
     private fun speakerId(): String {
         val shown = displayedTutorId()
@@ -321,7 +327,8 @@ class TrainingFacade(
             // Coach do perfil que é um personagem com pacote próprio (a Sarah, perfil migrado #643) só fala quando está em cena (#686):
             // com a Carol ou a Lygia no cabeçalho a voz é a delas (sem pacote: TTS ou texto), nunca o clipe da Sarah.
             voicePack?.isTtsFree(coach) == true -> shown
-            else -> coach // perfil antigo (phael, lia): a voz dele nos tutores sem pacote
+            // Perfil antigo (phael, lia): o balão e o rosto são do tutor em cena, então a voz também (#690); sem pacote, TTS ou texto.
+            else -> shown
         }
     }
 

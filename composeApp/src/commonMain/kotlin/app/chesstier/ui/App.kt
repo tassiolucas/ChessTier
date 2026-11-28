@@ -142,8 +142,13 @@ fun ChessTierApp(
     // The Elo celebration (#560) is a modal dialog: Back is "Continuar", and what is behind it is hidden from the screen reader.
     val eloChange by facade.eloChange.collectAsState()
     val celebrating = eloChange?.takeIf { stack.current !is Destination.Match && stack.current != Destination.BadgeEarned }
+    // Academia welcome pop-up (#481); lives here so the system Back can close it (#717).
+    var academyWelcome by remember { mutableStateOf(app.chesstier.academy.AcademyWelcomeUi()) }
+    val welcomeOpen = academyWelcome.visible && stack.current == Destination.Academy
     val goBack: () -> Unit = {
-      if (celebrating != null) facade.dismissEloChange() else {
+      if (celebrating != null) facade.dismissEloChange()
+      else if (welcomeOpen) academyWelcome = facade.academyWelcome.onConfirm(academyWelcome) // Back = "Entendi", as the scrim tap
+      else {
         if (stack.current == Destination.BadgeEarned) facade.dismissBadgeEarned()
         if (stack.current is Destination.Match || freeMatchShown) facade.leaveMatch() // fecha a cobertura da partida também no Jogo livre
         stack = if (freeMatchShown) stack.leaveFreePlay() else FirstRun.back(stack, facade.boardPreference)
@@ -184,7 +189,7 @@ fun ChessTierApp(
         }
     }
     val openingThemeLabel = stringResource(Res.string.mistake_theme_opening)
-    PlatformBackHandler(enabled = stack.canGoBack || freeMatchShown || celebrating != null, onBack = goBack)
+    PlatformBackHandler(enabled = stack.canGoBack || freeMatchShown || celebrating != null || welcomeOpen, onBack = goBack)
     // Free play: a saved unfinished game opens the tab on it; leaving the tab pauses, coming back resumes (#494).
     val freeTabShown = stack.tab == Destination.FreePlay
     var freeWasShown by remember { mutableStateOf(false) }
@@ -312,13 +317,14 @@ fun ChessTierApp(
                                 val rating by facade.profile.collectAsState()
                                 app.chesstier.academy.openings.rememberOpeningsCatalogLoaded(facade.openingsArea)
                                 val home = facade.academyCatalog.home(rating.estimatedRating, facade.academyStore, journey)
-                                var welcome by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(facade.academyWelcome.onEntry()) }
+                                LaunchedEffect(Unit) { academyWelcome = facade.academyWelcome.onEntry() }
+                                val welcome = academyWelcome
                                 AcademyHomeScreen(
                                     home,
                                     welcome = welcome,
-                                    onHelp = { welcome = facade.academyWelcome.onHelp() },
-                                    onWelcomeToggle = { welcome = facade.academyWelcome.onToggle(welcome) },
-                                    onWelcomeConfirm = { welcome = facade.academyWelcome.onConfirm(welcome) },
+                                    onHelp = { academyWelcome = facade.academyWelcome.onHelp() },
+                                    onWelcomeToggle = { academyWelcome = facade.academyWelcome.onToggle(academyWelcome) },
+                                    onWelcomeConfirm = { academyWelcome = facade.academyWelcome.onConfirm(academyWelcome) },
                                     onOpenArea = { stack = stack.push(Destination.forArea(it)) },
                                     onContinue = { resume -> Destination.forResume(resume)?.let { stack = stack.push(it) } },
                                 )
@@ -397,6 +403,7 @@ fun ChessTierApp(
                             Destination.Welcome -> FullScreenFrame(onBack = goBack) {
                                 WelcomeRoute(facade.boardPreference, onDone = { stack = stack.pop() })
                             }
+                            Destination.Help -> HelpScreen(onBack = goBack)
                             Destination.BoardPicker -> BoardPickerRoute(
                                 facade.boardPreference,
                                 onBack = goBack,
@@ -522,7 +529,10 @@ fun ChessTierApp(
             }
             app.chesstier.ui.dev.DevOverlay(facade)
             if (homeMenuOpen) {
-                HomeSettingsMenu(facade, onBoardPicker = { stack = stack.push(Destination.BoardPicker) }, onProgress = { stack = stack.push(Destination.Progress) }, onDismiss = { homeMenuOpen = false })
+                HomeSettingsMenu(
+                    facade, onBoardPicker = { stack = stack.push(Destination.BoardPicker) }, onProgress = { stack = stack.push(Destination.Progress) },
+                    onDismiss = { homeMenuOpen = false }, onHelp = { stack = stack.push(Destination.Help) },
+                )
             }
             if (celebrating != null) {
                 app.chesstier.ui.home.EloCelebration(celebrating, onContinue = facade::dismissEloChange)

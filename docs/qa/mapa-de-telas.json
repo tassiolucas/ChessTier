@@ -91,6 +91,26 @@
    "manual": true
   },
   {
+   "id": "help",
+   "nome": "Ajuda e documentação",
+   "aba": "Início",
+   "dev": "help",
+   "passos": [],
+   "expect": [
+    "De onde vêm as aberturas e os quebra-cabeças"
+   ],
+   "estados": [
+    "começo",
+    "fim da rolagem"
+   ],
+   "ref": [
+    "docs/design/695-ajuda/ajuda-retrato-dia.png"
+   ],
+   "origem": "#695",
+   "fluxo": false,
+   "manual": false
+  },
+  {
    "id": "free-play",
    "nome": "Jogo livre",
    "aba": "Jogo livre",

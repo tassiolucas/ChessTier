@@ -1,6 +1,7 @@
 package app.chesstier.insight
 
 import app.chesstier.analysis.OpeningBook
+import app.chesstier.chess.ChessGame
 import kotlin.math.abs
 
 /** Detectores da abertura: desenvolvimento, centro, roque, dama cedo, tempo e teoria. */
@@ -8,9 +9,17 @@ internal object OpeningDetectors {
     private val CENTER = setOf("d4", "e4", "d5", "e5")
 
     val all: List<Detector> = listOf(
-        Detector(::developsMinor), Detector(::controlsCenter), Detector(::castles),
-        Detector(::earlyQueen), Detector(::samePieceTwice), Detector(::bookOpening),
+        Detector(fromStart(::developsMinor)), Detector(fromStart(::controlsCenter)), Detector(fromStart(::castles)),
+        Detector(fromStart(::earlyQueen)), Detector(fromStart(::samePieceTwice)), Detector(fromStart(::bookOpening)),
     )
+
+    /**
+     * Conceito de abertura só vale em partida que começa da posição inicial (AC-AUL-35): de um FEN de meio-jogo as peças podem
+     * estar nas casas de origem e o "ply" não é da abertura, então o lance só parece de abertura.
+     */
+    private fun fromStart(detect: (MoveContext) -> List<ConceptHit>): (MoveContext) -> List<ConceptHit> = { c ->
+        if (c.startFen == null || c.startFen == ChessGame.STARTING_FEN) detect(c) else emptyList()
+    }
 
     private fun developsMinor(c: MoveContext): List<ConceptHit> {
         if (c.type != PieceType.KNIGHT && c.type != PieceType.BISHOP) return emptyList()

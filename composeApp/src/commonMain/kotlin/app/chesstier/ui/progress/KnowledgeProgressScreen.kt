@@ -32,16 +32,17 @@ object ProgressTexts {
     const val TITLE = "Meu progresso"
     const val EXERCISE_ONLY = "praticado só por exercício"
     const val EXERCISE_SUFFIX = " (exercícios)"
+    const val GAME_SUFFIX = " (partidas)"
 
     /**
-     * "Libera com: Desvio (exercícios)": o que libera o nó, marcando o pré-requisito praticado só por exercício. Esse conta como
+     * "Libera com: Desvio (exercícios)": o que libera o nó, marcando cada pré-requisito: "(exercícios)" no praticado só por exercício, "(partidas)" nos demais, para a marca não parecer valer para a lista toda (AC-AUL-35). O de exercício conta como
      * cumprido (o motor não o trava, AC-AUL-30), então o cartão do dependente precisa dizer isso para não parecer contradição (AC-AUL-34).
      * Null quando nenhum pré-requisito é só de exercício.
      */
     fun unlockedWith(node: KnowledgeNode): String? {
         val pre = node.prerequisites.mapNotNull { KnowledgeTree.byId(it) }
         if (pre.none { it.exerciseOnly }) return null
-        return "Libera com: " + pre.joinToString(", ") { if (it.exerciseOnly) it.title + EXERCISE_SUFFIX else it.title }
+        return "Libera com: " + pre.joinToString(", ") { it.title + if (it.exerciseOnly) EXERCISE_SUFFIX else GAME_SUFFIX }
     }
     fun state(state: KnowledgeState) = when (state) {
         KnowledgeState.LOCKED -> "Bloqueado"
