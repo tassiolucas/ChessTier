@@ -8,7 +8,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,12 +41,17 @@ import app.chesstier.chess.NotationSpan
 import app.chesstier.coach.writer.ParsedSpeech
 import app.chesstier.coach.writer.TermSpan
 import app.chesstier.coach.writer.parseTermMarks
+import app.chesstier.speech.SpeechCue
+import app.chesstier.speech.cleanForSpeech
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.HAIRLINE_WIDTH
 import app.chesstier.ui.hairline
 
 /** Which side of the bubble the tail points to (where the portrait is). */
 enum class TailSide { Start, End }
+
+/** Max visible lines of the text; longer text scrolls inside the bubble (the coach area has a fixed height, #647). Null = grows freely. */
+val LocalBubbleLines = compositionLocalOf<Int?> { null }
 
 private val TAIL_WIDTH = 14.dp
 private val TAIL_HEIGHT = 12.dp
@@ -87,9 +98,19 @@ fun SpeechBubble(
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onTap)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
-            Text(text, style = ChessTier.type.speech, color = colors.ink, modifier = Modifier.padding(end = if (hasMore) 20.dp else 0.dp))
+            val lines = LocalBubbleLines.current
+            val scroll = rememberScrollState()
+            val style = ChessTier.type.speech
+            val maxText = lines?.let { with(LocalDensity.current) { style.lineHeight.toDp() * it } }
+            // Typing grows the text: keep the last line in view.
+            LaunchedEffect(text.length, scroll.maxValue) { if (maxText != null) scroll.scrollTo(scroll.maxValue) }
+            Text(
+                text, style = style, color = colors.ink,
+                modifier = (if (maxText != null) Modifier.heightIn(max = maxText).verticalScroll(scroll).testTag("bubble-text") else Modifier)
+                    .padding(end = if (hasMore) 20.dp else 0.dp),
+            )
             if (hasMore) {
-                Text("▼", style = ChessTier.type.speech, color = colors.ink, modifier = Modifier.align(Alignment.BottomEnd))
+                Text("▼", style = style, color = colors.ink, modifier = Modifier.align(Alignment.BottomEnd))
             }
         }
     }
@@ -118,15 +139,48 @@ fun TypingSpeechBubble(
     onFinishedTap: () -> Unit = {},
     /** Tap on a move or square written in the text (as written, e.g. "Bxf7+" or "f7"). */
     onMove: ((String) -> Unit)? = null,
+    /** The recorded line being played: while it matches the page, the words appear when they are spoken. */
+    cue: SpeechCue? = null,
+    /** Accessibility: the whole page at once, no typing and no sync with the voice. */
+    showAllAtOnce: Boolean = false,
 ) {
     val parsed = remember(pages) { pages.map(::parseTermMarks) }
-    var state by remember(pages) { mutableStateOf(TypewriterState(parsed.map { it.plain })) }
-    LaunchedEffect(pages, charsPerSecond) {
+    var state by remember(pages) { mutableStateOf(TypewriterState(parsed.map { it.plain }).let { if (showAllAtOnce) it.tap() else it }) }
+    // The sync follows the audio only if the cue is this page's line and has timings; otherwise normal typing.
+    val synced = cue?.takeIf { !showAllAtOnce && it.alignment != null && cleanForSpeech(pages[state.page]) == it.text }
+    LaunchedEffect(showAllAtOnce) { if (showAllAtOnce) state = state.tap() }
+    // The frame loops stop when the page is complete (and start again on the next page): a loop that never ends keeps the UI busy.
+    val pageDone = state.isPageComplete
+    LaunchedEffect(pages, charsPerSecond, synced == null, state.page, pageDone) {
+        if (synced != null || showAllAtOnce || pageDone) return@LaunchedEffect
         var last = 0L
         while (true) {
             withFrameMillis { now ->
                 if (last != 0L) state = state.advance(now - last, charsPerSecond)
                 last = now
+            }
+        }
+    }
+    var wasSynced by remember(pages) { mutableStateOf(false) }
+    // The page was completed by a tap: the late voice (audio that arrived after the text) leaves it alone.
+    var tapped by remember(pages, state.page) { mutableStateOf(false) }
+    LaunchedEffect(synced, state.page) {
+        val alignment = synced?.alignment
+        if (alignment == null) {
+            // The voice ended (or was cut): never leave the page half written.
+            if (wasSynced && !state.isPageComplete) state = state.tap()
+            wasSynced = false
+            return@LaunchedEffect
+        }
+        wasSynced = true
+        if (state.isPageComplete && tapped) return@LaunchedEffect
+        // Voice that arrives after the text was typed: the words follow it again from the start.
+        var startMs = -1L
+        while (true) {
+            withFrameMillis { now ->
+                if (startMs < 0) startMs = now
+                // A tap that completed the page wins over the clock.
+                if (!tapped) state = state.revealTo(alignment.revealedChars(state.currentText, now - startMs))
             }
         }
     }
@@ -154,5 +208,5 @@ fun TypingSpeechBubble(
             }
         }
     }
-    SpeechBubble(text, state.hasMore, modifier, tailSide, onTap = { if (state.isFinished) onFinishedTap() else state = state.tap() })
+    SpeechBubble(text, state.hasMore, modifier, tailSide, onTap = { if (state.isFinished) onFinishedTap() else { if (!state.isPageComplete) tapped = true; state = state.tap() } })
 }

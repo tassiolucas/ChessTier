@@ -1,0 +1,247 @@
+# Aulas, mapa e tutores
+
+Área do livro de aceite do ChessTier. Formato e status: [README](README.md). Estado por item: [status.json](status.json).
+
+### AC-AUL-01: modo Aulas com 12 tutores, cada um com 15 lições e o desafio final; sem modo história (RPG)
+- **Pedido:**
+  - "sai o RPG e entra os 12 tutores … você está aprendendo xadrez com os tutores, só isso" (2026-11-15)
+  - "Não, não está aprovado. Achei muito complexo. Vamos … tirar essas telas aí de RPG" (2026-11-15)
+- **Critério:**
+  - O mapa mostra os 12 tutores.
+  - Cada tutor tem 15 lições e um desafio final.
+  - Não existe tela de passagem de história.
+- **Prova:** print do mapa e da lista.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #276 (PR #277, #415, #549), #285 (épico aberto), #270 (fechada, recusado)
+- **Status conhecido:** entregue para a Sarah. Os andares 2–11 estão fechados e o andar 12 (#300) segue aberto.
+
+### AC-AUL-02: conteúdo das lições pela literatura e pelo Elo (do início aos finais)
+- **Pedido:** "Vamos estruturar certinho as aulas de acordo com o Elo Ratings os conteúdos do LiChess e de acordo com a literatura … inicio, abertura, meio de jogo e finais." (2026-11-15)
+- **Critério:** o currículo dos 12 tutores cobre as faixas de Elo e as 4 fases, com o banco de posições por tema e faixa.
+- **Prova:** unit (o banco carrega o tema e a faixa de cada lição).
+- **Roteiro:** unit
+- **Issue/PR:** #289, #290–#299 (fechadas), #300 (aberta)
+- **Status conhecido:** parcial. Falta o andar 12.
+
+### AC-AUL-03: mapa com uma frase-dica do lugar, sem citar o tema do tutor
+- **Pedido:** "pode ter uma frase ou palavras dicas envolvendo os lugares … mas não precisa citar o tema em si" (2026-11-15)
+- **Critério:** cada card do mapa tem o nome do lugar e uma frase curta, sem o tema.
+- **Prova:** print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #287
+- **Status conhecido:** fechada s/ PR.
+
+### AC-AUL-04: o jogo começa na Aula 0 (Primeiros passos); pular é opcional
+- **Pedido:** "o jogo DEVE começar na Aula 0 e ai o usuário pode opitar de pular … o jogo PRECISA ensinar às pessoas que não sabem xadrez a jogar do 0." (2026-11-20)
+- **Critério:**
+  - Um perfil novo cai em Primeiros passos.
+  - Existe a opção "Já sei jogar", que pula para a lição 1.
+  - Primeiros passos ensina o tabuleiro, como cada peça anda e o valor das peças (inclusive "a dama é a mais poderosa").
+- **Prova:** vídeo do fluxo novo e print de cada passo.
+- **Roteiro:** maestro
+- **Issue/PR:** #527 (PR #539, #549, #555), #477 (aberta, duplicada?)
+- **Status conhecido:** entregue (PR). A #477 segue aberta.
+
+### AC-AUL-05: na Aula 0, as peças são arrastadas e o tabuleiro funciona como o da partida
+- **Pedido:** "A tela da Aula 0 não da pra segurar e arrastar as peças." (2026-11-20)
+- **Critério:** arrastar e tocar funcionam na Aula 0.
+- **Prova:** vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #527 (PR #539)
+- **Status conhecido:** entregue (PR).
+
+### AC-AUL-06: montagem guiada da posição inicial, com tabuleiro vazio e bandeja de peças
+- **Pedido:** "Poderia ter o tabuleiro vazio com os indicadores de onde colocar as peças e as peças soltas abaixo para a pessoa … arrastar" (2026-11-20)
+- **Critério:**
+  - O passo da posição inicial mostra o tabuleiro vazio com as marcas e a bandeja.
+  - Só avança com todas as peças nas casas certas.
+- **Prova:** vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #527 (PR #539)
+- **Status conhecido:** entregue (PR).
+
+### AC-AUL-07: tirar a tela "Você já sabe jogar!"
+- **Pedido:** "Remova essa tela. Ficou horroroso" (2026-11-20)
+- **Critério:** essa tela não existe. Depois do teste, o app vai direto para a lista com a lição 1 liberada.
+- **Prova:** vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #527
+- **Status conhecido:** entregue (PR).
+
+### AC-AUL-08: a Sarah é a primeira tutora (substitui o "Tutor Tássio" e o "Sarah só no fim")
+- **Pedido:** "Vamos voltar para o esquema que a Sarah é a primeira tutora." (2026-11-21)
+- **Critério:** o andar 1 é conduzido pela Sarah. Não aparece "Tutor Tássio" nem "Professor".
+- **Prova:** print das lições.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #548 (PR #549, #550, #618, #625). Substitui a #528 (aberta, deve ser fechada como substituída).
+- **Status conhecido:** entregue (1106).
+
+### AC-AUL-09: o mapa de dentro mostra só os números e os nomes das lições; o último card é "Desafio do(a) <Tutor(a)>"
+- **Pedido:** "mudar esse mapa interno para só os números (sem o conceito de Aula nem Prova) Só o nome das lições … 'Dia de Prova' podemos mudar para Desafio do(a) Tutor(a)." (2026-11-21)
+- **Critério:** nenhum card traz "Aula" ou "Prova", e o card 16 é "Desafio da Sarah".
+- **Prova:** print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #548 (PR #550)
+- **Status conhecido:** entregue (1106).
+
+### AC-AUL-10: o mapa de dentro em pilha de cards (a trilha foi recusada)
+- **Pedido:** "Mapa Interno RECUSADO não quero esse layout, prefiro manter o atual de vários cards um em cima do outro." (2026-11-20)
+- **Critério:** a lista é uma pilha vertical de cards do design system: desativado em cinza, sem pontilhado.
+- **Prova:** print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #516, #361 (PR #391)
+- **Status conhecido:** entregue (pilha e cards).
+
+### AC-AUL-11: os moradores (NPCs) aparecem no mapa de dentro como desafios, com tipos variados
+- **Pedido:**
+  - "Mapa de dentro deve continuar nesse formato de pilha mas precisa dos NPCs aqui e das aulas separadas entre quebra cabeças e desafios e meio de jogos e jogos do 0 com NPCs com elos menores" (2026-11-20)
+  - "ainda não está aparecendo os desafios do mapa de dentro … os personagens NPCs" (2026-11-19)
+- **Critério:** a pilha intercala cards de morador com nome, retrato (vazio por enquanto) e tipo (quebra-cabeça, meio de jogo ou partida do zero), com o Elo menor que o do tutor.
+- **Prova:** print e unit da composição.
+- **Roteiro:** desktop-print e unit
+- **Issue/PR:** #516 (aberta), #368 (fechada; PR #415, #418)
+- **Status conhecido:** **não feito.** Ele relatou duas vezes que os NPCs não aparecem, e a #516 espera a composição do andar 1.
+
+### AC-AUL-12: nomes dos cards: "Jogo contra <personagem>" e "Desafio da/do <personagem>"
+- **Pedido:** "Jogo contra (personagem) quando for jogos do 0 e meio de jogo / Desafio da (personagem) Quando for quebra cabeças" (2026-11-20)
+- **Critério:** os títulos dos cards seguem essa regra.
+- **Prova:** print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #516 (aberta)
+- **Status conhecido:** não feito. Aguarda a composição do andar 1.
+
+### AC-AUL-13: a imagem dos moradores fica com o espaço vazio até o Tássio criar
+- **Pedido:** "Vou criar as imagens dele assim como dos demais NPCs apenas deixe os lugares das fotos vazios" (2026-11-20)
+- **Critério:** os cards de morador têm um espaço de retrato neutro, sem foto da Sarah.
+- **Prova:** print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #516, #398–#411 (abertas)
+- **Status conhecido:** não feito.
+
+### AC-AUL-14: lista de lições rola livremente, mesmo com o foco na próxima
+- **Pedido:** "O foco não está deixando eu escrolar a tela livremente de aula." (2026-11-21)
+- **Critério:** ao abrir a lista com o foco na lição 7, é possível rolar até a 1 e até a 16.
+- **Prova:** vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #546 (PR #552)
+- **Status conhecido:** entregue (1106).
+
+### AC-AUL-15: sem inversão do tabuleiro ao acertar nas lições
+- **Pedido:** "Tira essa funcionalidade de inverter o tabuleiro quando acerta nas Aulas, deixa parado na perspectiva do jogador mesmo." (2026-11-20)
+- **Critério:** ao acertar, a orientação do tabuleiro não muda.
+- **Prova:** vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #493 (PR #506, #515)
+- **Status conhecido:** entregue (1104).
+
+### AC-AUL-16: quebra-cabeça da lição sem "teletransporte" para outra posição
+- **Pedido:** "quando faz um desafio da Aula ele teletransporta pra outras posições e fica esperando passar a posição resolvida." (2026-11-19)
+- **Critério:** depois do acerto, a posição seguinte entra por animação, sem saltos.
+- **Prova:** vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #493 (PR #506)
+- **Status conhecido:** entregue (PR).
+
+### AC-AUL-17: cada lição começa na sua própria posição
+- **Pedido:** "Bug. Começa a Aula 2 com a tela da Aula 1 final resolvida." (2026-11-19)
+- **Critério:** a lição N abre na posição 1 da lição N, e as lições 1, 2 e 3 não começam no mesmo puzzle.
+- **Prova:** unit e print.
+- **Roteiro:** unit
+- **Issue/PR:** #536 (PR #538)
+- **Status conhecido:** entregue (PR).
+
+### AC-AUL-18: lição já resolvida pode ser refeita, sem valer Elo
+- **Pedido:** "depois que vc resolve o quebra cabeça de uma aula ele fica com essa tela em branco. Deveria ser possivel refazer mas sem valer Elo point." (2026-11-19)
+- **Critério:** abrir uma lição concluída permite refazê-la, e o Elo não muda.
+- **Prova:** unit e vídeo.
+- **Roteiro:** unit e maestro
+- **Issue/PR:** #512 (PR #515)
+- **Status conhecido:** entregue (PR).
+
+### AC-AUL-19: tela de conclusão no fim da lição e volta ao mapa com a próxima liberada
+- **Pedido:** "Essa tela final das aulas tá horrorosa, colocar tela de conclusão aqui e voltar pro mapa com proxima aula liberada" (2026-11-20)
+- **Critério:** a conclusão mostra a comemoração e o Elo, e no mapa a lição seguinte aparece liberada.
+- **Prova:** vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #531 (PR #537)
+- **Status conhecido:** entregue (1104).
+
+### AC-AUL-20: a dica do quebra-cabeça ajuda de verdade
+- **Pedido:**
+  - "A dica não ajuda em nada. Não está dando informação registre esse bug" (2026-11-20)
+  - "A Dica não ta funcionando pra nada." (2026-11-19)
+- **Critério:** a dica nunca mostra "O tema é: .". Ela destaca a peça ou a casa, ou dá o tema com conteúdo.
+- **Prova:** print e unit.
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #480 (PR #490), #63 (fechada)
+- **Status conhecido:** entregue (PR). Não foi revalidado pelo Tássio depois da 1104.
+
+### AC-AUL-21: animação de acerto e pausa antes da próxima posição do quebra-cabeça
+- **Pedido:** "Ao resolver o quebra cabeça já vai para o proximo, deveria ter uma animação delay de acerto!" (2026-11-19)
+- **Critério:** depois do acerto, aparece uma animação e uma pausa de pelo menos 1 s antes da próxima posição.
+- **Prova:** vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #478 (PR #484)
+- **Status conhecido:** entregue (PR).
+
+### AC-AUL-22: highlight antes, e não depois, do pedido de mover
+- **Pedido:** "Primeiro pede pra mover depois da o highlight no tabuleiro? não faz sentido algum isso" (2026-11-19)
+- **Critério:** a casa ou a peça destacada aparece junto com a instrução, nunca depois do lance.
+- **Prova:** vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** não identificada (inferido: #527 ou #478)
+- **Status conhecido:** desconhecido.
+
+### AC-AUL-23: a Sarah nas 15 lições do mapa dela, com falas e reações
+- **Pedido:** "Vamos retomar a sara para as 15 partes dentro do mapa dela. E ai vamos casar isso com as falas dela." (2026-11-24)
+- **Critério:** em cada uma das 15 lições, a Sarah aparece, fala na voz dela e reage.
+- **Prova:** vídeo de 3 lições (puzzle, meio de jogo e partida) e log `motor=pack`.
+- **Roteiro:** maestro
+- **Issue/PR:** #623 (PR #625)
+- **Status conhecido:** entregue (1112/1113).
+
+### AC-AUL-24: as lições de partida retomam do FEN
+- **Pedido:** inferido do pedido da 24/11 ("deixar o jogo bem dinamico")
+- **Critério:** ao sair de uma lição de partida no meio e voltar, ela retoma a mesma posição.
+- **Prova:** unit
+- **Roteiro:** unit
+- **Issue/PR:** #639 (PR #661)
+- **Status conhecido:** entregue (PR).
+
+### AC-AUL-25: Elo próprio por tutor (faixas), e só o desafio final libera a faixa
+- **Pedido:**
+  - "faltou o sistema de Elo Rating do personagem" (2026-11-17)
+  - "Fica de fora isso não engaja. Melhor manter só a dinâmica do Elo Rating geral do usuário" (2026-11-18, sobre a streak)
+- **Critério:**
+  - O Elo começa em 0 e sobe estudando e jogando.
+  - O teto é a faixa do tutor até vencer o desafio.
+  - O medidor e a insígnia aparecem.
+  - Não há streak diária.
+- **Prova:** unit e print do medidor.
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #367 (PR #372, #378, #415, #418, #441), #412 (PR #416, #417), #448 (fechada)
+- **Status conhecido:** entregue (PR).
+
+### AC-AUL-26: Academia e lições não punem o Elo; bot no jogo pune (inferido)
+- **Pedido:** "A academia não deveria tirar o Hello Rate … No jogo, se ela enfrentar um bot e perder, ela vai perder" (2026-11-16, Code Review)
+- **Critério:** uma derrota na Academia ou na lição não baixa o Elo; uma derrota contra bot no jogo baixa.
+- **Prova:** unit
+- **Roteiro:** unit
+- **Issue/PR:** #367
+- **Status conhecido:** desconhecido. Depende do AC-JOG-10.
+
+### AC-AUL-27: Dia da prova e Desafio do tutor contra o tabuleiro dele, liberando o próximo andar
+- **Pedido:** "E aí enfrentar a Sarah por completo" (2026-11-15)
+- **Critério:**
+  - O desafio final usa o tabuleiro da Sarah.
+  - A vitória mostra a insígnia e libera o andar 2.
+- **Prova:** vídeo.
+- **Roteiro:** maestro
+- **Issue/PR:** #288
+- **Status conhecido:** fechada s/ PR.
+
+### AC-AUL-28 (substituído): o Tutor Tássio conduz o andar 1
+- **Pedido:**
+  - "Coloque o Tutor Tássio aqui e vamos tratar com ele até chegar na Sarah" (2026-11-20)
+  - "PARE DE USAR A SARAH PARA TODAS AS TELAS" (2026-11-20)
+- **Status conhecido:** **substituído** pelo AC-AUL-08 em 2026-11-21. Não reimplementar.

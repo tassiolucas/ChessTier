@@ -1,6 +1,7 @@
 package app.chesstier.academy.tactics
 
 import app.chesstier.chess.Move
+import app.chesstier.ui.readTacticsIndex
 import app.chesstier.puzzle.PuzzleAttempt
 import app.chesstier.ui.academy.tactics.TacticsPool
 import kotlinx.coroutines.CoroutineDispatcher
@@ -59,6 +60,57 @@ class TacticsPoolTest {
             }
             assertTrue(solved, "theme $key: first position not solved by its own solution")
         }
+    }
+
+
+    // --- #610: daily and cycle read the index and a handful of rows, never the full pool ---
+
+    @Test fun dailyAndCycleNeverParseTheFullPool() = runBlocking {
+        var floorReads = 0
+        val pool = TacticsPool(readFloor = { _, _ -> floorReads++; null })
+        val daily = pool.daily(20_407L)
+        val cycle = pool.cycle()
+        assertEquals(0, floorReads, "the 12 floor packs must not be parsed for daily or cycle")
+        assertNotNull(daily)
+        assertEquals(12, cycle.size)
+    }
+
+    @Test fun dailyAndCycleAreReadOffTheCallingThread() = runBlocking {
+        val readers = mutableSetOf<String>()
+        fun note() = synchronized(readers) { readers += Thread.currentThread().name }
+        val pool = TacticsPool(readIndex = { note(); readTacticsIndex() }, readRows = { _, _ -> note(); emptyList() })
+        withContext(main) { pool.daily(1L); pool.cycle() }
+        assertTrue(readers.isNotEmpty())
+        assertTrue(readers.none { it.startsWith("fake-main") }, "index and rows were read on $readers")
+    }
+
+    @Test fun theIndexIsReadOnceAndOnlyThePacksOfThePickedRowsAreOpened() = runBlocking {
+        var indexReads = 0
+        val packs = mutableListOf<String>()
+        val pool = TacticsPool(readIndex = { indexReads++; readTacticsIndex() }, readRows = { file, entries -> packs += file; app.chesstier.ui.readIndexedPositions(file, entries) })
+        pool.daily(20_407L); pool.cycle(); pool.daily(20_408L)
+        assertEquals(1, indexReads)
+        assertTrue(packs.size <= 1 + 12 + 1, "opened $packs")
+    }
+
+    @Test fun loadingReportsRealProgressUpToTheEnd() = runBlocking {
+        val daily = mutableListOf<Pair<Int, Int>>()
+        TacticsPool().daily(20_407L) { done, total -> daily += done to total }
+        assertEquals(listOf(0 to 2, 1 to 2, 2 to 2), daily)
+        val themed = mutableListOf<Pair<Int, Int>>()
+        TacticsPool(readFloor = { _, _ -> null }).load("fork") { done, total -> themed += done to total }
+        assertEquals((1..12).map { it to 12 }, themed)
+    }
+
+    @Test fun everyIndexRowPointsAtItsOwnRow() = runBlocking {
+        val index = assertNotNull(readTacticsIndex())
+        val packs = HashMap<String, ByteArray>()
+        for (e in index.entries) {
+            val pack = packs.getOrPut(e.file) { java.io.File("src/commonMain/composeResources/files/lessons/floor-${e.file}.tsv").readBytes() }
+            val cols = assertNotNull(app.chesstier.academy.tactics.TacticsIndex.rowAt(pack, e.offset), "${e.id}: no row").split('\t')
+            assertEquals(listOf(e.id, e.rating.toString()), listOf(cols[0], cols[3]), "index row of ${e.id} is stale: run tools/puzzles/build_tactics_index.py")
+        }
+        assertEquals(index.entries.size, index.entries.map { it.id }.toSet().size, "ids repeat in the index")
     }
 
     private companion object {

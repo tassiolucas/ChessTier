@@ -45,6 +45,7 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.ktor.client.mock)
         }
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)
@@ -98,4 +99,5 @@ tasks.named<Test>("jvmTest") {
     inputs.dir(res.resolve("files/coach")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("tutorLines")
     inputs.file(res.resolve("values/tutor_lines.xml")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("tutorLinesXml")
     inputs.file(rootProject.file("docs/specs/368-moradores.md")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("moradoresSpec")
+    inputs.dir(rootProject.file("docs/aceite")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("acceptanceBook")
 }

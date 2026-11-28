@@ -4,6 +4,9 @@ package app.chesstier.data
 interface KeyValueStore {
     fun getString(key: String): String?
     fun putString(key: String, value: String)
+
+    /** Grava de forma síncrona: ao voltar, o valor já está em disco (ON_STOP, onde o processo pode morrer). */
+    fun putStringDurable(key: String, value: String) = putString(key, value)
 }
 
 class InMemoryKeyValueStore : KeyValueStore {

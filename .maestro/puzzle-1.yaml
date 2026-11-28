@@ -1,0 +1,25 @@
+# Puzzle 1 da trilha da Sarah (lição 1 liberada pela semente). Com solve=1 o app joga o lance certo da primeira posição e o
+# roteiro confere que "Próxima posição" aparece e funciona com a fala ainda correndo (regressão: fala em curso escondia ou bloqueava o botão).
+# Atalhos de debug: docs/qa/atalhos.md (a semente só vale na partida do processo: troca de tela = stopApp + openLink). Roda pelo scripts/qa/run-maestro.sh,
+# que limpa o logcat antes, grava ChessTier/Voice (e ChessTier) em logcat.txt da pasta do roteiro e copia os prints com o nome do takeScreenshot.
+# Cada passo afirma texto concreto da tela esperada (título, botão, balão): tela vazia ou errada FALHA o roteiro (nada de assertVisible ".*").
+appId: chesstier.app
+---
+- clearState
+- openLink: chesstier-debug://open/puzzle/1?name=Teste&coach=sarah&firstSteps=1&completed=0&games=4&solve=1
+- extendedWaitUntil:
+    visible: "Posição 1 de .*"
+    timeout: 60000
+- takeScreenshot: puzzle-1-01-posicao-inicial
+# Sem waitForAnimationToEnd: o botão precisa estar tocável durante a fala, não depois dela.
+- extendedWaitUntil:
+    visible: "Próxima posição"
+    timeout: 60000
+- takeScreenshot: puzzle-1-02-proxima-posicao-durante-a-fala
+- tapOn: "Próxima posição"
+- extendedWaitUntil:
+    visible: "Posição 2 de .*"
+    timeout: 30000
+- takeScreenshot: puzzle-1-03-segunda-posicao
+- assertNotVisible: "Próxima posição"
+- takeScreenshot: puzzle-1-04-final

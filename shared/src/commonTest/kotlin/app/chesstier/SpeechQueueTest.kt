@@ -1,7 +1,6 @@
 package app.chesstier
 
 import app.chesstier.speech.SpeechEngine
-import app.chesstier.speech.SpeechPriority
 import app.chesstier.speech.SpeechQueue
 import app.chesstier.speech.VoiceSpec
 import app.chesstier.speech.cleanForSpeech
@@ -66,58 +65,28 @@ class SpeechQueueTest {
     }
 
     @Test
-    fun higherPriorityInterruptsCurrent() = runTest(UnconfinedTestDispatcher()) {
+    fun aNewSpeechCutsTheCurrentOneAtOnce() = runTest(UnconfinedTestDispatcher()) {
         val engine = FakeEngine()
         val q = queue(engine)
-        q.speak("Comentário de rotina", SpeechPriority.NORMAL)
-        q.speak("Cuidado, você perdeu a dama!", SpeechPriority.HIGH)
+        q.speak("Comentário de rotina")
+        q.speak("Cuidado, você perdeu a dama!")
         assertEquals(listOf("Comentário de rotina", "Cuidado, você perdeu a dama!"), engine.spoken)
+        assertEquals(1, engine.stops, "the old audio is stopped before the new one starts")
         assertTrue(q.speaking.value)
-        // O aviso da fala cortada, se vier, não encerra a nova.
         engine.finish()
         assertFalse(q.speaking.value)
     }
 
     @Test
-    fun lowerOrEqualPriorityWaitsForItsTurn() = runTest(UnconfinedTestDispatcher()) {
+    fun nothingWaitsBehindTheCurrentSpeech() = runTest(UnconfinedTestDispatcher()) {
         val engine = FakeEngine()
         val q = queue(engine)
-        q.speak("Primeira", SpeechPriority.NORMAL)
-        q.speak("Segunda", SpeechPriority.NORMAL)
-        q.speak("Terceira", SpeechPriority.LOW)
-        assertEquals(listOf("Primeira"), engine.spoken)
-        engine.finish()
-        assertEquals(listOf("Primeira", "Segunda"), engine.spoken)
-        engine.finish()
+        q.speak("Primeira")
+        q.speak("Segunda")
+        q.speak("Terceira")
         assertEquals(listOf("Primeira", "Segunda", "Terceira"), engine.spoken)
-        engine.finish()
-        assertFalse(q.speaking.value)
-    }
-
-    @Test
-    fun staleRoutineSpeechIsDropped() = runTest(UnconfinedTestDispatcher()) {
-        val engine = FakeEngine()
-        val q = queue(engine)
-        q.speak("Em andamento", SpeechPriority.NORMAL)
-        // Fila curta: só as duas mais recentes esperam.
-        q.speak("Antiga 1", SpeechPriority.NORMAL)
-        q.speak("Antiga 2", SpeechPriority.NORMAL)
-        q.speak("Recente", SpeechPriority.NORMAL)
-        engine.finish()
-        engine.finish()
-        engine.finish()
-        assertEquals(listOf("Em andamento", "Antiga 2", "Recente"), engine.spoken)
-    }
-
-    @Test
-    fun highPriorityDiscardsWaitingRoutine() = runTest(UnconfinedTestDispatcher()) {
-        val engine = FakeEngine()
-        val q = queue(engine)
-        q.speak("Em andamento", SpeechPriority.NORMAL)
-        q.speak("Esperando", SpeechPriority.NORMAL)
-        q.speak("Fim de partida", SpeechPriority.HIGH)
-        engine.finish()
-        assertEquals(listOf("Em andamento", "Fim de partida"), engine.spoken)
+        engine.finish() // the end of the last one
+        assertEquals(3, engine.spoken.size, "no old speech plays after the balloon changed")
         assertFalse(q.speaking.value)
     }
 
@@ -126,7 +95,6 @@ class SpeechQueueTest {
         val engine = FakeEngine()
         val q = queue(engine)
         q.speak("Falando")
-        q.speak("Esperando")
         q.setMuted(true)
         assertTrue(q.muted.value)
         assertFalse(q.speaking.value)

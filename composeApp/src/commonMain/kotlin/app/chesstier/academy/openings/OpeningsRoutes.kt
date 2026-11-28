@@ -1,5 +1,6 @@
 package app.chesstier.academy.openings
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -77,7 +78,7 @@ private fun Loading(onBack: () -> Unit, message: Int) = FullScreenFrame(onBack) 
 fun OpeningsListRoute(onBack: () -> Unit, onOpen: (String) -> Unit) {
     val book = rememberFichaBook() ?: return Loading(onBack, 0)
     val notation = app.chesstier.ui.academy.LocalNotationProgress.current
-    var inCourse by remember { mutableStateOf(false) }
+    var inCourse by rememberSaveable { mutableStateOf(false) }
     var exercise by remember { mutableStateOf<app.chesstier.academy.notation.NotationExercise?>(null) }
     var refresh by remember { mutableStateOf(0) }
     FullScreenFrame(onBack = { if (exercise != null) exercise = null else if (inCourse) inCourse = false else onBack() }) {
@@ -105,9 +106,13 @@ fun FichaRoute(id: String, reviews: ReviewBook, resume: ResumeTarget, onBack: ()
 }
 
 @Composable
-fun TrainRoute(id: String, reviews: ReviewBook, resume: ResumeTarget, onBack: () -> Unit, onFinished: suspend () -> EloChange? = { null }) {
+fun TrainRoute(
+    id: String, reviews: ReviewBook, resume: ResumeTarget, onBack: () -> Unit, onFinished: suspend () -> EloChange? = { null },
+    onMistake: (fen: String, expectedUci: String, openingName: String) -> Unit = { _, _, _ -> },
+) {
     val book = rememberFichaBook() ?: return Loading(onBack, 0)
     val ficha = book.fichas.firstOrNull { it.id == id } ?: return Loading(onBack, 1)
     RecordResume(resume, ficha.id, ficha.name, stringResource(Res.string.academy_resume_openings_train))
-    app.chesstier.academy.training.TrainingRoute("openings", app.chesstier.academy.training.TrainingSubject.of(ficha), reviews, onBack, onFinished)
+    app.chesstier.academy.training.TrainingRoute("openings", app.chesstier.academy.training.TrainingSubject.of(ficha), reviews, onBack, onFinished,
+        onMistake = { fen, uci -> onMistake(fen, uci, ficha.name) })
 }

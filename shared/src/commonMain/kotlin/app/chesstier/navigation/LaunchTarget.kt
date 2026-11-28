@@ -1,13 +1,43 @@
 package app.chesstier.navigation
 
+import app.chesstier.academy.AcademyAreaId
+import app.chesstier.journey.Roster
+
 /** Where a scripted launch starts: the stack, and whether the first-run welcome is skipped. */
-data class LaunchRequest(val stack: BackStack, val skipWelcome: Boolean)
+data class LaunchRequest(
+    val stack: BackStack,
+    val skipWelcome: Boolean,
+    /** What the app does once up (starts a match, opens the review); null = just show [stack]. */
+    val action: LaunchAction? = null,
+)
+
+/** A scripted start that needs the facade (a match to begin, a review to open), not only a back stack. */
+sealed interface LaunchAction {
+    /** Begins the game stop [number] of Sarah's trail and shows the match. */
+    data class StartTrailMatch(val number: Int) : LaunchAction
+
+    /** Begins a free match with [setup] and shows it. */
+    data class StartFreeMatch(val setup: app.chesstier.game.FreeMatchSetup) : LaunchAction
+
+    /** Opens the review of the last saved game. */
+    data object OpenLastReview : LaunchAction
+
+    /** Solves the first position of the puzzle stop on screen (`puzzle/<N>?solve=1`), so the script reaches "Próxima posição". */
+    data object SolvePuzzle : LaunchAction
+}
 
 /**
  * Maps a scripted start point to a back stack. Pure logic; the entry point that feeds it
  * (deep link or intent extras) exists only in the debug build of the Android app.
  *
- * Targets: `home`, `lessons`, `lessons/1`, `free-play`, `academy`, `academy/<theme key>`.
+ * Targets (the QA map `docs/qa/mapa-de-telas.json` lists the ones each screen uses; keep both in step):
+ * `home`, `lessons`, `lessons/1`, `lessons/trail`, `lessons/trail/<tutor id>`, `lessons/first-steps`,
+ * `free-play`, `free-play/setup`, `free-play/review`, `collectibles`, `collectibles/boards`,
+ * `academy`, `academy/tactics`, `academy/openings`, `academy/area/<middlegame|endgames>`,
+ * `academy/daily`, `academy/cycle`, `academy/<theme key>`,
+ * `review` (free training, #568), `lesson/<N>` and `puzzle/<N>` (puzzle stop N of Sarah's trail, straight in; `solve=1` also plays the right moves of its first position),
+ * `lesson-match/<N>` (game stop N), `free-match` (free match, set up by the caller), `review/last` (last saved game).
+ * The last three also need a [LaunchAction], see [action].
  */
 object LaunchTarget {
     private val themeKey = Regex("[A-Za-z0-9]+")
@@ -16,22 +46,85 @@ object LaunchTarget {
         val parts = target?.split('/') ?: return null
         return when (parts.first()) {
             "home" -> BackStack().takeIf { parts.size == 1 }
-            "lessons" -> when (parts.drop(1)) {
-                emptyList<String>() -> BackStack(Destination.LessonsMap)
-                listOf("1") -> BackStack(Destination.LessonsMap).push(Destination.IntroVideo("sarah"))
+            "lessons" -> lessons(parts.drop(1))
+            "free-play" -> when (parts.drop(1)) {
+                emptyList<String>() -> BackStack(Destination.FreePlay)
+                listOf("setup") -> BackStack(Destination.FreePlay).push(Destination.FreeSetup)
+                listOf("review") -> BackStack(Destination.FreePlay).push(Destination.LessonReview)
                 else -> null
             }
-            "free-play" -> BackStack(Destination.FreePlay).takeIf { parts.size == 1 }
-            "academy" -> when (parts.size) {
-                1 -> BackStack(Destination.Academy)
-                2 -> parts[1].takeIf(themeKey::matches)?.let {
-                    BackStack(Destination.Academy)
-                        .push(Destination.AcademyTactics)
-                        .push(Destination.AcademyTacticsPlay("theme:$it"))
-                }
+            "review" -> when (parts.drop(1)) {
+                emptyList<String>() -> BackStack().push(Destination.LessonReview)
+                listOf("last") -> BackStack()
                 else -> null
+            }
+            "lesson", "puzzle" -> stop(parts, puzzle = true)?.let { BackStack(Destination.LessonsMap).push(Destination.PlayLesson(it.number)) }
+            "lesson-match" -> stop(parts, puzzle = false)?.let { BackStack(Destination.LessonsMap) }
+            "free-match" -> BackStack(Destination.FreePlay).takeIf { parts.size == 1 }
+            "collectibles" -> when (parts.drop(1)) {
+                emptyList<String>() -> BackStack(Destination.Collectibles)
+                listOf("boards") -> BackStack(Destination.Collectibles).push(Destination.TutorBoards)
+                else -> null
+            }
+            "academy" -> academy(parts.drop(1))
+            else -> null
+        }
+    }
+
+    /** The action [target] needs once the app is up, built from [freeMatch] for `free-match`; null when it only needs the stack. */
+    fun action(target: String?, freeMatch: app.chesstier.game.FreeMatchSetup? = null, solve: Boolean = false): LaunchAction? {
+        val parts = target?.split('/') ?: return null
+        return when {
+            solve && parts.first() in setOf("puzzle", "lesson") && stop(parts, puzzle = true) != null -> LaunchAction.SolvePuzzle
+            parts == listOf("review", "last") -> LaunchAction.OpenLastReview
+            parts == listOf("free-match") -> freeMatch?.let(LaunchAction::StartFreeMatch)
+            parts.first() == "lesson-match" -> stop(parts, puzzle = false)?.let { LaunchAction.StartTrailMatch(it.number) }
+            else -> null
+        }
+    }
+
+    /** Stop `<N>` of Sarah's trail in `<kind>/<N>`; [puzzle] says which kind of stop the target accepts. */
+    private fun stop(parts: List<String>, puzzle: Boolean): app.chesstier.lessons.Lesson? {
+        if (parts.size != 2) return null
+        val stop = parts[1].toIntOrNull()?.let { app.chesstier.lessons.TutorLessons.SARAH.lessons.getOrNull(it - 1) } ?: return null
+        val isPuzzle = stop.kind is app.chesstier.lessons.LessonFormat.Puzzles
+        return stop.takeIf { isPuzzle == puzzle }
+    }
+
+    private fun lessons(rest: List<String>): BackStack? {
+        val base = BackStack(Destination.LessonsMap)
+        return when {
+            rest.isEmpty() -> base
+            rest == listOf("1") -> base.push(Destination.IntroVideo("sarah"))
+            // Like the real navigation: Primeiros passos opens from the 15 lessons list, and Back returns to it.
+            rest == listOf("first-steps") -> base.push(Destination.TutorLessons).push(Destination.FirstSteps)
+            rest == listOf("trail") -> base.push(Destination.TutorLessons)
+            rest.size == 2 && rest[0] == "trail" ->
+                Roster.byId(rest[1])?.takeIf { it.id != "sarah" }?.let { base.push(Destination.TutorTrail(it.id)) }
+            else -> null
+        }
+    }
+
+    private fun academy(rest: List<String>): BackStack? {
+        val base = BackStack(Destination.Academy)
+        return when {
+            rest.isEmpty() -> base
+            rest == listOf("tactics") -> base.push(Destination.AcademyTactics)
+            rest == listOf("openings") -> base.push(Destination.OpeningsList)
+            rest == listOf("daily") || rest == listOf("cycle") ->
+                base.push(Destination.AcademyTactics).push(Destination.AcademyTacticsPlay(rest[0]))
+            rest.size == 2 && rest[0] == "area" ->
+                AcademyAreaId.fromKey(rest[1])
+                    ?.takeIf { it != AcademyAreaId.OPENINGS && it != AcademyAreaId.TACTICS }
+                    ?.let { base.push(Destination.AcademyArea(it.key)) }
+            rest.size == 1 && rest[0] in RESERVED -> null
+            rest.size == 1 -> rest[0].takeIf(themeKey::matches)?.let {
+                base.push(Destination.AcademyTactics).push(Destination.AcademyTacticsPlay("theme:$it"))
             }
             else -> null
         }
     }
+
+    /** First path segments of `academy/...` that are not a tactics theme key. */
+    private val RESERVED = setOf("tactics", "openings", "area", "daily", "cycle")
 }

@@ -1,0 +1,12 @@
+# Pacote inicial de voz embutido no APK (assets/voz-inicial): as famílias de id do catálogo da Sarah que a primeira sessão usa.
+# O build (task prepareVoiceSeed) baixa estes clipes da R2 e o app os usa sem rede; o resto do pacote segue sob demanda.
+# Mexer aqui muda o tamanho do APK: o teste InitialPackFamiliesTest confere a cobertura e o orçamento de tamanho.
+SAUDA      # boas-vindas
+MAPA       # o mapa: conhecer, volta, intro
+MEMORIA    # o que ela lembra do aluno
+PASSOS     # Primeiros passos
+ABERTURA   # abertura da partida
+FASE       # troca de fase
+PARTIDA    # início da partida (PARTIDA.inicio.N)
+BORDAO     # bordão do balão
+REV        # revisão: cena, porquê e lição (AC-REV-02)

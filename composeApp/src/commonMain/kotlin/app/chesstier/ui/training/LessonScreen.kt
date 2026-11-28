@@ -1,5 +1,6 @@
 package app.chesstier.ui.training
 
+import app.chesstier.ui.BoardColumn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -119,12 +120,21 @@ fun LessonDrillContent(
             }
         }
     }
-    Column(modifier.fillMaxSize()) {
-        TopBar(opponentName, onBack)
-        Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+    BoardColumn(
+        modifier.padding(horizontal = 16.dp),
+        top = { TopBar(opponentName, onBack) },
+        bottom = {
+            if (drill.solved) {
+                val last = step.index + 1 == step.total
+                ChessButton(
+                    stringResource(if (last) Res.string.lesson_finish else Res.string.lesson_next),
+                    ButtonKind.Primary,
+                    onNext,
+                    Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                )
+            }
+        },
+    ) {
             Text(lessonString(step.lesson.titleKey), style = ChessTier.type.action.copy(fontSize = 18.sp), color = colors.ink)
             Text(
                 stringResource(Res.string.lesson_position_counter, step.index + 1, step.total),
@@ -136,7 +146,7 @@ fun LessonDrillContent(
                 style = ChessTier.type.speech.copy(fontSize = 26.sp, lineHeight = 32.sp),
                 color = colors.ink,
             )
-            Box(Modifier.fillMaxWidth()) {
+            Box(Modifier.board()) {
                 ChessBoardView(
                     placement = drill.placement,
                     userColor = drill.userColor,
@@ -156,16 +166,6 @@ fun LessonDrillContent(
                 }
             }
             Feedback(drill)
-        }
-        if (drill.solved) {
-            val last = step.index + 1 == step.total
-            ChessButton(
-                stringResource(if (last) Res.string.lesson_finish else Res.string.lesson_next),
-                ButtonKind.Primary,
-                onNext,
-                Modifier.fillMaxWidth().padding(16.dp),
-            )
-        }
     }
 }
 

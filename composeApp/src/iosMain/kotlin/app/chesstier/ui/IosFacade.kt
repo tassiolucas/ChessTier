@@ -21,7 +21,7 @@ import kotlinx.coroutines.SupervisorJob
 actual fun createDefaultFacade(): TrainingFacade {
     // baseUrl vazio até a #93 publicar o pacote: nada muda, o coach fala só pelo TTS.
     val voicePack = VoicePackRepository(
-        config = VoicePackConfig(),
+        config = VoicePackConfig(ttsFreeCoaches = setOf("sarah")), // a Sarah nunca usa o TTS (#643)
         source = defaultVoicePackSource(),
         store = IosVoicePackStore(),
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),

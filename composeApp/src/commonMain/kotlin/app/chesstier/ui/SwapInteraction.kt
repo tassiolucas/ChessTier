@@ -27,7 +27,7 @@ internal fun swapInteraction(
 
 /**
  * Which input the board gets. While the challenge is open the teaching moment is still open too, so the
- * challenge is checked first; otherwise a teaching moment, a review or a threat question silences the board.
+ * challenge is checked first; otherwise a teaching moment or a review silences the board.
  */
 internal fun boardInput(
     play: BoardInteraction?,
@@ -35,9 +35,8 @@ internal fun boardInput(
     swapOpen: Boolean,
     teaching: Boolean,
     reviewing: Boolean,
-    askingThreat: Boolean,
 ): BoardInteraction? = when {
     swapOpen -> swap
-    teaching || reviewing || askingThreat -> null
+    teaching || reviewing -> null
     else -> play
 }

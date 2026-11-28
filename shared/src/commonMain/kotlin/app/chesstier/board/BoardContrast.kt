@@ -1,5 +1,6 @@
 package app.chesstier.board
 
+import app.chesstier.journey.SquareColors
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -63,6 +64,17 @@ object BoardContrast {
         return 0xFF000000 or (ch(r) shl 16) or (ch(g) shl 8) or ch(b)
     }
 
+    /** Hue gap, in degrees, that tells two saturated colours apart (the best arrow from the amber played arrow, #660). */
+    const val DISTINCT_HUE_GAP = 40.0
+    private const val MIN_CHROMA = 0.15
+
+    /** Two ink colours are told apart by hue when both are really coloured, otherwise (near black, near white, grey) by 3:1 of contrast. */
+    fun distinct(a: Long, b: Long): Boolean {
+        fun chroma(c: Long) = toHsl(c).let { it.s * (1 - abs(2 * it.l - 1)) }
+        val byHue = chroma(a) >= MIN_CHROMA && chroma(b) >= MIN_CHROMA && hueDistance(a, b) >= DISTINCT_HUE_GAP
+        return byHue || ratio(a, b) >= MIN_RATIO
+    }
+
     /** Smallest angle between two hues, in degrees (0..180). */
     fun hueDistance(a: Long, b: Long): Double {
         val d = abs(toHsl(a).h - toHsl(b).h)
@@ -93,5 +105,65 @@ object BoardContrast {
         val black = 0xFF000000
         val white = 0xFFFFFFFF
         return if (ratio(black, square) >= ratio(white, square)) black else white
+    }
+
+    private const val ARROW_SATURATION = 0.85
+    private const val ARROW_HUE_STEP = 5
+    private const val ARROW_LIGHTNESS_STEP = 0.01
+
+    /** Lightness bands tried in order: a clearly coloured arrow first, wider only when the board leaves no room. */
+    private val ARROW_BANDS = listOf(0.25..0.75, 0.10..0.90, 0.0..1.0)
+
+    /** The colour a board is mostly made of: both square colours cover 32 squares each, so it is their average. */
+    fun majority(squares: SquareColors): Long {
+        fun avg(shift: Int) = ((((squares.light shr shift) and 0xFF) + ((squares.dark shr shift) and 0xFF)) / 2)
+        return 0xFF000000 or (avg(16) shl 16) or (avg(8) shl 8) or avg(0)
+    }
+
+    /** Hint/move arrow ink (#571): one opaque [fill] for the whole arrow, plus a thin [outline] only on boards where no single colour reaches 3:1 on both squares. */
+    data class ArrowInk(val fill: Long, val outline: Long?) {
+        /** What a player sees against a square: the best of the fill and (if any) the outline. */
+        fun visibleRatio(square: Long): Double = maxOf(ratio(fill, square), outline?.let { ratio(it, square) } ?: 0.0)
+    }
+
+    /**
+     * The ink of the hint/move arrow on a board (#571): of every saturated colour that reaches [MIN_RATIO] against BOTH
+     * squares, the one that contrasts most with the [majority] colour (ties: the farthest hue); no outline.
+     * Lightness stays in 0.25..0.75 so it reads as a colour, widening only if the board leaves no room.
+     * Some boards have squares so far apart in luminance that no single colour reaches 3:1 on both (Tinteiro, Roberto…):
+     * there the fill needs a black or white outline at 3:1 against it, and each square must see 3:1 from fill or outline.
+     */
+    fun arrowInk(squares: SquareColors, avoid: List<Long> = emptyList()): ArrowInk {
+        val major = majority(squares)
+        fun search(outlines: List<Long?>): ArrowInk? {
+            for (band in ARROW_BANDS) {
+                var best: ArrowInk? = null
+                var bestRatio = 0.0
+                var bestHue = 0.0
+                for (h in 0 until 360 step ARROW_HUE_STEP) {
+                    var l = band.start
+                    while (l <= band.endInclusive + 1e-9) {
+                        val fill = fromHsl(h.toDouble(), ARROW_SATURATION, l)
+                        for (outline in outlines) {
+                            if (avoid.any { !distinct(fill, it) }) continue
+                            val ink = ArrowInk(fill, outline)
+                            val ok = ink.visibleRatio(squares.light) >= MIN_RATIO && ink.visibleRatio(squares.dark) >= MIN_RATIO &&
+                                (outline == null || ratio(fill, outline) >= MIN_RATIO)
+                            if (!ok) continue
+                            val r = ratio(fill, major)
+                            val d = hueDistance(fill, major)
+                            if (r > bestRatio + 1e-9 || (abs(r - bestRatio) <= 1e-9 && d > bestHue)) {
+                                best = ink; bestRatio = r; bestHue = d
+                            }
+                        }
+                        l += ARROW_LIGHTNESS_STEP
+                    }
+                }
+                if (best != null) return best
+            }
+            return null
+        }
+        return search(listOf(null)) ?: search(listOf(0xFF000000, 0xFFFFFFFF))
+            ?: ArrowInk(0xFF000000, 0xFFFFFFFF)
     }
 }
