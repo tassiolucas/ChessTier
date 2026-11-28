@@ -2,7 +2,7 @@
 
 Fonte da verdade do regressivo no emulador (qabox-reg, #593). O JSON é lido por `scripts/qa/walk.sh`; este arquivo é a leitura humana. Ao mudar um, mude o outro (a contagem e os ids são conferidos no teste).
 
-Telas e fluxos mapeados: **26**, das quais **21** abrem por deeplink (`chesstier-debug://open/<alvo>` com `--ez skipWelcome true`, só no build debug; semente e alvos novos em [atalhos.md](atalhos.md)) e **4** são manuais (sem deeplink, o walk só registra `MANUAL`).
+Telas e fluxos mapeados: **27**, das quais **22** abrem por deeplink (`chesstier-debug://open/<alvo>` com `--ez skipWelcome true`, só no build debug; semente e alvos novos em [atalhos.md](atalhos.md)) e **4** são manuais (sem deeplink, o walk só registra `MANUAL`).
 
 Aprovação: pendente: fabrica/reports/aprovacoes.json não existe neste repositório (pedir ao Gestor); 'origem' vem das issues citadas em docs/design e no código.
 
