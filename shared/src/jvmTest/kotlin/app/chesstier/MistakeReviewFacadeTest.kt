@@ -119,6 +119,36 @@ class MistakeReviewFacadeTest {
         assertFalse(facade.startMistakeReview())
     }
 
+    private val startFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+
+    @Test fun `AC-TRE-16 the review of a theme opens only positions of that theme`() = runBlocking {
+        val facade = newFacade()
+        facade.reportMistake(MistakeOrigin.PUZZLE, startFen, "e2e4", "", "Cravada")
+        facade.reportMistake(MistakeOrigin.PUZZLE, scholar, "h5f7", "", "Garfo")
+        assertTrue(facade.startMistakeReview(theme = "garfo"))
+        assertEquals("Garfo", facade.reviewedMistake()!!.theme)
+        assertEquals(scholar, facade.puzzleRun.value!!.fen)
+        facade.endPuzzle()
+        assertTrue(facade.startMistakeReview(theme = "Cravada"))
+        assertEquals("Cravada", facade.reviewedMistake()!!.theme)
+    }
+
+    @Test fun `AC-TRE-16 a theme with nothing due today does not open, while the other themes still do`() = runBlocking {
+        val facade = newFacade()
+        facade.reportMistake(MistakeOrigin.PUZZLE, scholar, "h5f7", "", "Garfo")
+        assertFalse(facade.startMistakeReview(theme = "Cravada"))
+        assertTrue(facade.startMistakeReview())
+    }
+
+    @Test fun `AC-TRE-16 the facade lists the themes of the pending mistakes with what is due`() = runBlocking {
+        val facade = newFacade()
+        assertTrue(facade.mistakeThemes().isEmpty())
+        facade.reportMistake(MistakeOrigin.PUZZLE, startFen, "e2e4", "", "Cravada")
+        facade.reportMistake(MistakeOrigin.PUZZLE, scholar, "h5f7", "", "Garfo")
+        facade.reportMistake(MistakeOrigin.PUZZLE, startFen, "d2d4", "", "garfo")
+        assertEquals(listOf("Garfo" to 2, "Cravada" to 1), facade.mistakeThemes().map { it.theme to it.due })
+    }
+
     @Test fun `two wrong tries in the review count one miss and the puzzle rating stays`() = runBlocking {
         val facade = newFacade()
         facade.reportMistake(MistakeOrigin.PUZZLE, scholar, "h5f7", "", "Mate")

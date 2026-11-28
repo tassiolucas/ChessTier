@@ -127,3 +127,17 @@
 - **Roteiro:** unit
 - **Issue/PR:** #467 (aberta), #485 (aberta)
 - **Status conhecido:** não feito.
+
+### AC-TRE-16: o Treino livre mostra os meus erros agrupados por tema
+- **Pedido:** a revisão dos erros agrupada por tema (peças soltas, garfo, mate em 1), proposta no #337 para o Jogo livre, vai para a parte de Treinamento, "que é o lugar da revisão" (Mesa de aprovação, 2026-11-27). O desenho do #337 (quebra-cabeças por tema na aba Jogo livre) fica substituído por este item.
+- **Critério:**
+  - Com erros pendentes, o Treino livre abre numa lista de temas: uma linha por tema, com "n para revisar" (devidos hoje) ou "Em dia ✓", e os temas com mais posições devidas primeiro.
+  - Temas escritos de formas diferentes (maiúsculas, espaços nas pontas) são um tema só.
+  - Tocar num tema revisa só as posições devidas daquele tema; acabadas, volta para a lista.
+  - "Revisar tudo · n posições" revisa todas as devidas, como o Treino livre fazia, e n é a soma das linhas.
+  - Sem nenhum erro registrado, vale o estado vazio do AC-TRE-01.
+  - Posição dominada (acertou em dias diferentes) sai da contagem do tema.
+- **Prova:** print (lista por tema, retrato e paisagem, fonte 1,3) e unit.
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #694 (reaproveita a ideia do #337, PR fechado sem merge)
+- **Status conhecido:** em implementação. Os temas de erro de partida ainda são "Erro na partida" e "Erro grave na partida" (sem classificar o motivo, como peça solta ou garfo): fica para uma issue própria.
