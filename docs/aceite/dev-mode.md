@@ -25,6 +25,7 @@
 - **Critério:**
   - `mastered=pecas-soltas,garfo` deixa esses nós "Dominado" em "Meu progresso", e quem depende deles passa a "Disponível".
   - Id que não existe na árvore recusa a semente inteira (nada é semeado pela metade).
+  - `lesson-match/<N>?fen=<FEN>` joga a partida da lição N a partir dessa posição (para o QA provar troca em vantagem e o progresso por partida); `fen` inválido não abre nada; sem `fen` a partida segue como hoje. A partida com `fen` não avança a trilha real.
   - Documentado em `docs/qa/atalhos.md`.
   - O release não contém o parâmetro nem o código que o aplica (`DebugLaunchReleaseGuardTest`).
 - **Prova:** unit.

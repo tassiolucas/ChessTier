@@ -351,7 +351,7 @@
     "issue": "#699",
     "roteiro": "unit",
     "status": "pendente",
-    "ultima_evidencia": "em desenvolvimento (PR do #699)."
+    "ultima_evidencia": "em desenvolvimento (PR #702, correção pós-QA)."
   },
   "AC-DEV-01": {
     "issue": "#231 (aberta)",
@@ -369,7 +369,7 @@
     "issue": "#699",
     "roteiro": "unit",
     "status": "pendente",
-    "ultima_evidencia": "em desenvolvimento (PR do #699)."
+    "ultima_evidencia": "em desenvolvimento (PR #702, correção pós-QA)."
   },
   "AC-JOG-01": {
     "issue": "#269 (PR #429)",

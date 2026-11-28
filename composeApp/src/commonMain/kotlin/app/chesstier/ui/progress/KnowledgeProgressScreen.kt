@@ -25,13 +25,24 @@ import app.chesstier.knowledge.Track
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.FullScreenFrame
 import app.chesstier.ui.ScreenTitle
-import app.chesstier.ui.Tag
 import app.chesstier.ui.hairline
 
 /** Textos da tela de progresso (#60, AC-AUL-33). */
 object ProgressTexts {
     const val TITLE = "Meu progresso"
     const val EXERCISE_ONLY = "praticado só por exercício"
+    const val EXERCISE_SUFFIX = " (exercícios)"
+
+    /**
+     * "Libera com: Desvio (exercícios)": o que libera o nó, marcando o pré-requisito praticado só por exercício. Esse conta como
+     * cumprido (o motor não o trava, AC-AUL-30), então o cartão do dependente precisa dizer isso para não parecer contradição (AC-AUL-34).
+     * Null quando nenhum pré-requisito é só de exercício.
+     */
+    fun unlockedWith(node: KnowledgeNode): String? {
+        val pre = node.prerequisites.mapNotNull { KnowledgeTree.byId(it) }
+        if (pre.none { it.exerciseOnly }) return null
+        return "Libera com: " + pre.joinToString(", ") { if (it.exerciseOnly) it.title + EXERCISE_SUFFIX else it.title }
+    }
     fun state(state: KnowledgeState) = when (state) {
         KnowledgeState.LOCKED -> "Bloqueado"
         KnowledgeState.PRESENTED -> "Apresentado"
@@ -78,7 +89,6 @@ private fun TrackSection(track: Track, nodes: List<KnowledgeNode>, book: Knowled
 
 @Composable
 private fun NodeRow(node: KnowledgeNode, book: KnowledgeBook) {
-    val state = book.state(node.id)
     Row(
         Modifier.fillMaxWidth().hairline(ChessTier.colors.line).padding(horizontal = 10.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -89,7 +99,8 @@ private fun NodeRow(node: KnowledgeNode, book: KnowledgeBook) {
             if (node.exerciseOnly) {
                 Text(ProgressTexts.EXERCISE_ONLY, style = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support))
             }
+            ProgressTexts.unlockedWith(node)?.let { Text(it, style = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support)) }
         }
-        Tag(ProgressTexts.label(book, node), if (state == KnowledgeState.MASTERED || book.isAvailable(node)) ChessTier.colors.accent else ChessTier.colors.support)
+        StatusTag(ProgressTexts.label(book, node), NodeStatus.of(book, node))
     }
 }
