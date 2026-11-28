@@ -71,8 +71,8 @@ import app.chesstier.ui.kit.dashedBorder
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-// HD art is 512×772 (#644): the box keeps that proportion. The bust is 128 dp tall on every screen where Sarah speaks (#647).
-private val PORTRAIT_WIDTH = 85.dp
+// HD art is 512×692 (#644; the 80 px transparent top margin was cropped in #692): the box keeps that proportion. The bust is 128 dp tall on every screen where Sarah speaks (#647).
+private val PORTRAIT_WIDTH = 95.dp
 private val PORTRAIT_HEIGHT = 128.dp
 /** Name under the bust: its line height is fixed, so the Sarah area has the same height at any text length. */
 private val NAME_SIZE = 18.sp

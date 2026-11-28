@@ -137,6 +137,46 @@ class SarahAreaTest {
         assertNotEquals(neutral, worried, "the face did not change with the expression")
     }
 
+    /**
+     * AC-LAY-11 / #692: the visible bust (pixels that are not transparent) is at least 124 dp tall in the 128 dp space, for each of the
+     * ten faces. The art used to carry ~14 dp of transparent margin on top, leaving ~114 dp of bust.
+     */
+    @Test
+    fun visibleBustIsAtLeast124DpForEveryFace() {
+        val density = 2f
+        for (expression in Expression.entries) {
+            var visibleDp = 0f
+            runSkikoComposeUiTest(size = Size(360 * density, 640 * density), density = Density(density)) {
+                mainClock.autoAdvance = false
+                setContent { ChessTierTheme(night = false) { CoachRow("Sarah", MatchPose.Idle, expression = expression) { Box(Modifier.width(10.dp)) } } }
+                repeat(6) { mainClock.advanceTimeBy(250) }
+                val bmp = onNodeWithTag("sarah-bust").captureToImage().asSkiaBitmap()
+                val rows = (0 until bmp.height).filter { y -> (0 until bmp.width).any { x -> (bmp.getColor(x, y) ushr 24) > 8 } }
+                visibleDp = (rows.last() - rows.first() + 1) / density
+            }
+            assertTrue(visibleDp >= 124f, "${expression.id}: visible bust only $visibleDp dp of 128")
+        }
+    }
+
+    /** #692: the Início chapter card shows Sarah's art, not the dashed "Sarah" placeholder (the art was in the repo all along). */
+    @Test
+    fun homeChapterCardShowsSarahArtNotThePlaceholder() {
+        val state = app.chesstier.home.HomeUiState.from(
+            app.chesstier.data.PlayerProfile(name = "Tássio", estimatedRating = 512),
+            app.chesstier.journey.JourneyProgress(), null, app.chesstier.lessons.LessonProgress(completed = 4),
+        )
+        runSkikoComposeUiTest(size = Size(412 * 2f, 892 * 2f), density = Density(2f)) {
+            mainClock.autoAdvance = false
+            setContent {
+                ChessTierTheme(night = false) {
+                    PaperBackground { app.chesstier.ui.home.HomeHubContent(state, app.chesstier.ui.home.HomeHubActions({}, {}, {}, {})) }
+                }
+            }
+            repeat(4) { mainClock.advanceTimeBy(250) }
+            onNodeWithTag("home-portrait", useUnmergedTree = true).assertExists()
+        }
+    }
+
     @Test
     fun narrowPanelKeepsTheBubbleWide() {
         val density = 2f

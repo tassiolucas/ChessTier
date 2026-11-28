@@ -71,6 +71,7 @@ import app.chesstier.data.PlayerProfile
 import app.chesstier.data.ProgressRepository
 import app.chesstier.data.ActiveGameSession
 import app.chesstier.data.SessionRepository
+import app.chesstier.engine.OnDemandNetEngine
 import app.chesstier.engine.ChessEngine
 import app.chesstier.engine.WeakeningEngine
 import app.chesstier.engine.EngineAnalysis
@@ -353,6 +354,23 @@ class TrainingFacade(
     /** Casa e peça da última fala do catálogo (#627): vai em texto menor sob o balão e nunca é falado. */
     private val _coachDetail = MutableStateFlow<String?>(null)
     val coachDetail: StateFlow<String?> = _coachDetail
+
+    /** Aviso fixo do motor na tela de jogo (#509): "Baixando a rede…", "Sem rede: jogando com o motor básico."; null some quando a rede fica pronta. */
+    private val _engineNotice = MutableStateFlow<String?>(null)
+    val engineNotice: StateFlow<String?> = _engineNotice
+
+    private fun listenToEngine() {
+        _engineNotice.value = null
+        engine.setStatusListener(::onEngineStatus)
+    }
+
+    private fun onEngineStatus(text: String) {
+        _prompt.value = text
+        when (text) {
+            OnDemandNetEngine.READY -> _engineNotice.value = null
+            OnDemandNetEngine.DOWNLOADING, OnDemandNetEngine.WAITING_WIFI, OnDemandNetEngine.OFFLINE -> _engineNotice.value = text
+        }
+    }
 
     private fun writerContext() = WriterContext(
         playerName = nameForSpeech(),
@@ -2012,7 +2030,7 @@ class TrainingFacade(
             if (physicalReady) guideToStartingPosition()
             return@withLock
         }
-        engine.setStatusListener { _prompt.value = it }
+        listenToEngine()
         try {
             engine.start(engineSettings())
         } catch (error: Exception) {
@@ -2388,7 +2406,7 @@ class TrainingFacade(
         resetAnalyses()
         gameStartFen = trailFen
         movesUci.value = emptyList()
-        engine.setStatusListener { _prompt.value = it }
+        listenToEngine()
         try {
             logInfo("Iniciando oponente: ${spec.kind} elo=${spec.elo} maia=${spec.maiaBin}")
             engine.start(engineSettings())
