@@ -85,6 +85,8 @@ internal object GateScreens {
             GateScreen("home", "com-progresso", link("home"), lessonsDone = 3, journey = PROGRESS_JOURNEY),
         )
         add(GateScreen("board-picker", "padrao", full(Destination.BoardPicker)))
+        // Ajuda e documentação (#695, AC-LAY-15) entrou no mapa; sem esta linha o gate falha com "Key help is missing".
+        deep("help", "help")
         // Meu progresso (#60) entrou na main depois do mapa do gate; sem esta linha o PrintGateMapTest reprova.
         add(
             GateScreen("progress", "sem-progresso", link("progress")),

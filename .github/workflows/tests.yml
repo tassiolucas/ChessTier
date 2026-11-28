@@ -3,7 +3,9 @@ name: Testes
 # Roda em todo PR, em jobs paralelos: regras/coach (shared), testes de UI sem telas
 # (compose-unit) e compilação do APK (apk). O job agregador `testes` é o check exigido
 # no merge: depende dos três e falha se algum falhar.
-# Testes de tela (screenshots, tour, simulador) NÃO rodam aqui: ver regression.yml.
+# Gate de prints (jobs `prints` e `galeria`): só roda quando o PR muda UI ou recurso visual, e só nos grupos das
+# áreas tocadas (decisão em scripts/ci/prints-scope.py, job `changes`). O regressivo (regression.yml) roda o gate
+# inteiro antes de cada versão. Tour e simulador NÃO rodam aqui: ver regression.yml.
 on:
   pull_request:
   workflow_dispatch:
@@ -37,6 +39,9 @@ jobs:
         run: |
           bash -n scripts/qa/walk.sh
           python3 -I -m unittest discover -s scripts/qa
+      # Escopo do gate de prints (qual diff roda quais grupos).
+      - name: Escopo dos prints (unittest)
+        run: python3 -I -m unittest discover -s scripts/ci
       - uses: ./.github/actions/report
         if: always()
         with:
@@ -74,15 +79,47 @@ jobs:
           ./gradlew :composeApp:bundleRelease :composeApp:assembleRelease --no-daemon
           scripts/ci/measure-size.sh composeApp/build/outputs >> "$GITHUB_STEP_SUMMARY"
 
+  # Decide pelo diff do PR se o gate de prints roda e em quais grupos (sem ação de terceiros: só checkout e o script do repo).
+  # O checkout de PR é o commit de merge: HEAD^1 é a main de agora e HEAD o resultado, então o diff é o do PR. Sem diff
+  # confiável (disparo manual, erro de git) o script manda rodar tudo.
+  changes:
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.scope.outputs.run }}
+      groups: ${{ steps.scope.outputs.groups }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Escopo dos prints
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            python3 -I scripts/ci/prints-scope.py HEAD^1 HEAD | tee -a "$GITHUB_OUTPUT"
+          else
+            python3 -I scripts/ci/prints-scope.py --all | tee -a "$GITHUB_OUTPUT"
+          fi
+          {
+            echo "### Gate de prints"
+            grep '^motivo=' "$GITHUB_OUTPUT" | cut -d= -f2-
+            grep '^groups=' "$GITHUB_OUTPUT" | cut -d= -f2-
+          } >> "$GITHUB_STEP_SUMMARY"
+
   # Gate de prints (docs/qa/mapa-de-telas): todas as telas do mapa em retrato, paisagem e fonte 1,3, com checagem de layout e
-  # comparação com as goldens versionadas. Uma matriz de 4 jobs em paralelo, cada um com um grupo de abas (meta: < 6 min).
+  # comparação com as goldens versionadas. Uma matriz de até 4 jobs em paralelo, cada um com um grupo de abas (meta: < 6 min);
+  # só os grupos das áreas tocadas, e nenhum se o PR não muda UI nem recurso visual.
   prints:
+    needs: [changes]
+    if: needs.changes.outputs.run == 'true'
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        group: [Inicio, JogoLivre, Licoes, Academia]
+        group: ${{ fromJSON(needs.changes.outputs.groups) }}
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-ci
@@ -112,8 +149,8 @@ jobs:
 
   # Junta os 4 grupos numa galeria só (index.html agrupado por tela e orientação) para o Gestor revisar.
   galeria:
-    if: always()
-    needs: [prints]
+    if: always() && needs.changes.outputs.run == 'true'
+    needs: [changes, prints]
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 120
     steps:
@@ -146,7 +183,7 @@ jobs:
   # Required check used by the manager for merge. Keep the name `testes`.
   testes:
     if: always()
-    needs: [shared, compose-unit, apk, prints, galeria]
+    needs: [shared, compose-unit, apk, changes, prints, galeria]
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 5
     steps:
@@ -154,7 +191,8 @@ jobs:
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
+          # Job pulado conta como sucesso (prints e galeria pulam em PR sem UI); falha ou cancelamento reprova.
           echo "Resultados: $RESULTS"
           for r in $RESULTS; do
-            [ "$r" = "success" ] || { echo "Algum job não passou"; exit 1; }
+            [ "$r" = "success" ] || [ "$r" = "skipped" ] || { echo "Algum job não passou"; exit 1; }
           done

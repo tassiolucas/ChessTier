@@ -30,6 +30,7 @@ import app.chesstier.coach.director.TeachMode
 import app.chesstier.game.AnimationSpeed
 import app.chesstier.game.OpponentPace
 import app.chesstier.resources.Res
+import app.chesstier.resources.help_menu_row
 import app.chesstier.resources.match_menu_board
 import app.chesstier.resources.match_menu_pace
 import app.chesstier.resources.match_menu_pace_fast
@@ -200,21 +201,22 @@ internal fun CardPanel(title: String, content: @Composable ColumnScope.() -> Uni
 
 /** "Ajustes do jogo": menu of the Início "⋯" button. */
 @Composable
-fun HomeSettingsMenu(facade: TrainingFacade, onBoardPicker: () -> Unit, onDismiss: () -> Unit, onProgress: (() -> Unit)? = null) {
+fun HomeSettingsMenu(facade: TrainingFacade, onBoardPicker: () -> Unit, onDismiss: () -> Unit, onProgress: (() -> Unit)? = null, onHelp: () -> Unit = {}) {
     CardDialog(stringResource(Res.string.settings_game_title), onDismiss) {
         if (onProgress != null) ChessButton(app.chesstier.ui.progress.ProgressTexts.TITLE, ButtonKind.Secondary, { onDismiss(); onProgress() }, Modifier.fillMaxWidth())
-        HomeSettingsContent(facade, onBoardPicker, onDismiss)
+        HomeSettingsContent(facade, onBoardPicker, onDismiss, onHelp)
     }
 }
 
 /** Body of "Ajustes do jogo", without the dialog window. */
 @Composable
-internal fun ColumnScope.HomeSettingsContent(facade: TrainingFacade, onBoardPicker: () -> Unit, onDismiss: () -> Unit) {
+internal fun ColumnScope.HomeSettingsContent(facade: TrainingFacade, onBoardPicker: () -> Unit, onDismiss: () -> Unit, onHelp: () -> Unit = {}) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     run {
         GameAdjustments(facade) { onDismiss(); onBoardPicker() }
         VoiceAndCoachSettings(facade, scope)
         HeavyDownloadSetting(facade)
+        ChessButton(stringResource(Res.string.help_menu_row), ButtonKind.Secondary, { onDismiss(); onHelp() }, Modifier.fillMaxWidth()) // AC-LAY-15
         ChessButton(stringResource(Res.string.match_menu_close), ButtonKind.Secondary, onDismiss, Modifier.fillMaxWidth())
     }
 }

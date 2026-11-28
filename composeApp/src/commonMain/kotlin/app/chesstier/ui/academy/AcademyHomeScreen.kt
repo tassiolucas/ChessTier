@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import app.chesstier.academy.AcademyWelcomeUi
 import app.chesstier.resources.academy_home_help_cd
@@ -81,7 +82,10 @@ fun AcademyHomeScreen(
 ) {
     Box(Modifier.fillMaxSize()) {
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 20.dp),
+            Modifier.fillMaxSize()
+                // The sheet's scrim covers the screen: what is behind it is not reachable (touch, TalkBack, layout checks).
+                .then(if (welcome.visible) Modifier.clearAndSetSemantics {} else Modifier)
+                .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(verticalAlignment = Alignment.Top) {
