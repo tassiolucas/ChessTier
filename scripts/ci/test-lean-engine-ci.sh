@@ -18,6 +18,8 @@ grep -E 'gradlew .*:composeApp:bundleRelease' "$play" | grep -q -- '-PengineNets
 grep -E 'gradlew .*bundleRelease' "$tests" | grep -q -- '-PengineNetsOnDemand=true' \
   || fail "$tests: medição do AAB sem -PengineNetsOnDemand=true"
 
+grep -q 'ndk: "true"' "$play" || fail "$play: setup-ci sem ndk: \"true\""
+awk '/^  apk:/{f=1;next} /^  [a-z]/{f=0} f' "$tests" | grep -q 'ndk: "true"' || fail "$tests: job apk sem ndk: \"true\""
 ver='[0-9]+\.[0-9]+\.[0-9]+'
 sv=$(grep -Eo "NDK_VERSION: $ver" "$setup" | grep -Eo "$ver" | head -1)
 dv=$(grep -Eo "ANDROID_NDK=ndk;$ver" "$docker" | grep -Eo "$ver" | head -1)

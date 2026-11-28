@@ -69,6 +69,7 @@ jobs:
       - uses: ./.github/actions/setup-ci
         with:
           google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          ndk: "true"
       - name: assembleDebug
         run: ./gradlew :composeApp:assembleDebug --no-daemon
       - name: TEMP baseline size (sem a flag)

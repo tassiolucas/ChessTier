@@ -48,6 +48,7 @@ jobs:
       - uses: ./.github/actions/setup-ci
         with:
           google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          ndk: "true"
       - name: Version
         id: version
         run: |

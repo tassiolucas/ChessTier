@@ -7,6 +7,9 @@ inputs:
   google-services-json:
     description: Base64 google-services.json (optional; without it the build runs without Firebase)
     default: ""
+  ndk:
+    description: '"true" garante NDK e make (Stockfish enxuto, -PengineNetsOnDemand=true); só quem compila o AAB precisa'
+    default: "false"
 runs:
   using: composite
   steps:
@@ -37,6 +40,7 @@ runs:
     # Stockfish enxuto (-PengineNetsOnDemand=true) compila com o NDK e o make. Versão fixa, igual à do Dockerfile do runner.
     # Self-hosted: já vêm na imagem (sem root aqui, então só confere); se faltar, o erro diz como corrigir.
     - name: NDK e make (Stockfish enxuto)
+      if: inputs.ndk == 'true'
       shell: bash
       env:
         NDK_VERSION: 27.2.12479018
