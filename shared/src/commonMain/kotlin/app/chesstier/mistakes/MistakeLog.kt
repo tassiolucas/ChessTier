@@ -11,6 +11,8 @@ private const val MAX_SOURCE_LENGTH = 60
 @Serializable
 enum class MistakeOrigin(val key: String) {
     LESSON("lesson"), PUZZLE("puzzle"), OPENING("opening"), TACTICS("tactics"), GAME("game"),
+    /** A free game against the engine, commented by the player's tutor (#597); the source is "engine|tutor", see [MistakeOriginLabel]. */
+    FREE_GAME("free_game"),
 }
 
 /**
@@ -35,12 +37,15 @@ class MistakeCandidate private constructor(
         /**
          * The player's own mistake or blunder in a game: the position before the move and the engine's best move.
          * Null for any other quality, when the engine had no better move, or when the move played was already the best.
+         * [freeTutor] is the tutor who commented a free game against the engine [opponent] (#597); null for a tutor's own challenge.
          */
-        fun fromGame(result: app.chesstier.analysis.MoveAnalysis, opponent: String): MistakeCandidate? {
+        fun fromGame(result: app.chesstier.analysis.MoveAnalysis, opponent: String, freeTutor: String? = null): MistakeCandidate? {
             val blunder = result.quality == app.chesstier.analysis.MoveQuality.BLUNDER
             if (!blunder && result.quality != app.chesstier.analysis.MoveQuality.MISTAKE) return null
             val best = result.bestUci?.takeIf { it != result.uci } ?: return null
-            return of(MistakeOrigin.GAME, result.fenBefore, best, opponent, if (blunder) "Erro grave na partida" else "Erro na partida")
+            val (origin, source) = if (freeTutor.isNullOrBlank()) MistakeOrigin.GAME to opponent
+            else MistakeOrigin.FREE_GAME to MistakeOriginLabel.freeSource(opponent, freeTutor)
+            return of(origin, result.fenBefore, best, source, if (blunder) "Erro grave na partida" else "Erro na partida")
         }
 
         fun idOf(fen: String, bestUci: String): String = fen.trim().split(Regex("\\s+")).take(4).joinToString(" ") + "|" + bestUci
