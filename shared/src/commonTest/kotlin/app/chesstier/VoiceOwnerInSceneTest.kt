@@ -42,7 +42,7 @@ private const val SARAH_PACK = """{"schema":1,"coachId":"sarah","voiceVersion":1
 "$CLIP":{"id":"BORDAO.acerto.2","text":"Pulo certeiro.","pack":"base","durationMs":1584,"bytes":10}}}"""
 
 /**
- * AC-VOZ-07 / #686: a voz é do personagem em cena (cabeçalho). Andar 1 = Sarah, 3 = Carol, 5 = Lygia.
+ * AC-VOZ-07 / #686 e #690: a voz é do personagem em cena (cabeçalho). Andar 1 = Sarah, 3 = Carol, 5 = Lygia.
  * Só a Sarah tem pacote: Carol e Lygia nunca tocam o clipe dela, qualquer que seja o coach do perfil (sarah migrado ou phael antigo).
  */
 class VoiceOwnerInSceneTest {
@@ -118,7 +118,8 @@ class VoiceOwnerInSceneTest {
                     assertEquals(who, owner(log), "andar $floor, perfil $coach: $log")
                     assertTrue(log.none { it.startsWith("play ") }, "andar $floor tocou clipe da Sarah: $log")
                 } else {
-                    // perfil antigo (phael) nos andares sem pacote: nunca o clipe da Sarah
+                    // perfil antigo (phael) nos andares sem pacote: a voz é a do personagem em cena (AC-VOZ-07 / #690), nunca o phael nem o clipe da Sarah
+                    assertEquals(who, owner(log), "andar $floor, perfil $coach: fala com a voz de outro personagem: $log")
                     assertTrue(log.none { it.startsWith("play ") }, "andar $floor, perfil $coach tocou clipe da Sarah: $log")
                 }
             }
