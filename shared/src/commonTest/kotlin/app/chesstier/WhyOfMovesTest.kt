@@ -13,7 +13,7 @@ import app.chesstier.chess.Move
 import app.chesstier.coach.CoachPersonas
 import app.chesstier.coach.CoachVoice
 import app.chesstier.coach.director.BasicCoachWriter
-import app.chesstier.coach.director.CoachDirector
+import app.chesstier.coach.director.CommentaryDirector
 import app.chesstier.coach.director.Intent
 import app.chesstier.coach.director.TeachingChoice
 import app.chesstier.coach.director.UtteranceSpec
@@ -111,13 +111,17 @@ class ReasonsSpeechTest {
             "_":["Esse lance dá ao adversário uma resposta forte."]}}}""",
     )
     private val ctx = WriterContext("", CoachPersonas.Lia)
-    private fun director() = CoachDirector(CoachVoice(), random = Random(3))
+    /** O comentarista não fala mais o porquê de lance bom (#561); o redator continua pronto para a I12 decidir. */
+    private fun explain(insight: app.chesstier.insight.MoveInsight) = UtteranceSpec(
+        Intent.EXPLAIN_WHY, insight, why = insight.explanations.first(),
+        extraWhy = insight.explanations.filterIsInstance<MoveExplanation.Positive>().getOrNull(1),
+    )
     private suspend fun fala(spec: UtteranceSpec) = TemplateWriter(bank, Random(1)).writeOrNull(spec, ctx)
 
     @Test
     fun opponentThreatBecomesASpeechWithTheThreat() = runTest {
         val insight = InsightBuilder.build(analysisOf(DAMA_EM_F4, "d8e6"), isPlayer = false)
-        val spec = director().onMove(insight)!!
+        val spec = explain(insight)
         assertEquals(Intent.EXPLAIN_WHY, spec.intent)
         assertIs<MoveExplanation.Threatens>(spec.why)
         assertEquals("Repare: o lance dele ameaça a dama na casa f4 e controla a casa d4, os dois.", fala(spec))
@@ -127,7 +131,7 @@ class ReasonsSpeechTest {
     @Test
     fun twoReasonsAreRenderedTogetherInOrderOfImportance() = runTest {
         val insight = InsightBuilder.build(analysisOf(E4_ATACADO, "b1c3"), isPlayer = true)
-        val spec = director().onMove(insight)!!
+        val spec = explain(insight)
         assertEquals(Intent.EXPLAIN_WHY, spec.intent)
         assertEquals("O lance defende o peão na casa e4 e põe o cavalo em jogo, nessa ordem.", fala(spec))
     }
@@ -135,50 +139,16 @@ class ReasonsSpeechTest {
     @Test
     fun oneReasonUsesTheSingleReasonKey() = runTest {
         val insight = InsightBuilder.build(analysisOf(DAMA_EM_F5, "d1e3"), isPlayer = true)
-        val spec = director().onMove(insight)!!.copy(extraWhy = null)
+        val spec = explain(insight).copy(extraWhy = null)
         assertEquals("Esse lance ameaça a dama na casa f5.", fala(spec))
     }
 
     @Test
     fun theFallbackWriterNeverClaimsAReplyThatDoesNotExist() = runTest {
         val insight = InsightBuilder.build(analysisOf(E4_ATACADO, "b1c3"), isPlayer = true)
-        val spec = director().onMove(insight)!!
+        val spec = explain(insight)
         val text = BasicCoachWriter().write(spec, ctx)!!
         assertEquals("Esse lance defende o peão na casa e4 e põe o cavalo em jogo.", text)
-    }
-}
-
-/** Critério herdado da #61: numa partida longa nenhuma fala de lance fica só no "de X para Y" quando há razão. */
-class LongGameCoverageTest {
-    private val game = "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d4 e5d4 c3d4 c5b4 b1c3 f6e4 e1g1 e4c3 b2c3 b4c3 c1a3 d7d6"
-        .split(" ")
-
-    @Test
-    fun everySpokenMoveWithAReasonSaysIt() = runTest {
-        val director = CoachDirector(CoachVoice(), random = Random(5))
-        val replay = ChessGame()
-        var withReason = 0
-        var spokenWithReason = 0
-        for ((index, uci) in game.withIndex()) {
-            val analysis = analysisOf(replay.fen(), uci, ply = index + 1)
-            replay.applyMove(Move.fromUci(uci)!!)
-            val insight = InsightBuilder.build(analysis, isPlayer = index % 2 == 0)
-            val hasReason = insight.explanations.any { it is MoveExplanation.Positive }
-            val spec = director.onMove(insight)
-            if (hasReason) withReason++
-            if (spec == null || !hasReason) continue
-            if (spec.intent in setOf(Intent.EXPLAIN_CONCEPT, Intent.OPPONENT_INTENT)) {
-                error("lance ${insight.san} (${spec.intent}) fala só o conceito havendo razão: ${insight.explanations}")
-            }
-            if (spec.intent == Intent.EXPLAIN_WHY) {
-                spokenWithReason++
-                val text = BasicCoachWriter().write(spec, WriterContext("", CoachPersonas.Lia))!!
-                assertTrue(!Regex("""\bpara [a-h][1-8]\b""").containsMatchIn(text), text)
-                assertTrue(" e " in text || text.startsWith("Esse lance "), text)
-            }
-        }
-        assertTrue(withReason >= 8, "a partida tem de oferecer razões: $withReason")
-        assertTrue(spokenWithReason >= 3, "e o diretor tem de usá-las: $spokenWithReason")
     }
 }
 

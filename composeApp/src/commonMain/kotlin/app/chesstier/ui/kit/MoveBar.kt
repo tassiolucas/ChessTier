@@ -18,7 +18,11 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.Role
@@ -52,6 +56,7 @@ data class MoveBarNavigation(val moveCount: Int, val currentPly: Int) {
 }
 
 private const val DISABLED_ALPHA = 0.4f
+private val EDGE_FADE = 16.dp
 
 /** `|<  <  [ 1. e4 e5 2. Cf3 ... ]  >  >|`. The current move is filled with ink and scrolled into view. */
 @Composable
@@ -92,11 +97,14 @@ private fun NavArrow(icon: LineIconKind, enabled: Boolean, onClick: () -> Unit) 
 private fun MoveList(moves: List<String>, currentPly: Int, onNavigate: (Int) -> Unit, modifier: Modifier) {
     val colors = ChessTier.colors
     if (moves.isEmpty()) {
-        Box(modifier.fillMaxHeight().padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
+        Box(modifier.fillMaxHeight().padding(horizontal = 8.dp), contentAlignment = Alignment.CenterStart) {
+            // One line, never two: the bar has a fixed height (#570: it was cut at font 1.3x in landscape).
             Text(
                 stringResource(Res.string.move_bar_empty),
-                style = ChessTier.type.speech.copy(fontStyle = FontStyle.Italic),
+                style = ChessTier.type.speech.copy(fontStyle = FontStyle.Italic, fontSize = 14.sp),
                 color = colors.support,
+                maxLines = 1,
+                softWrap = false,
             )
         }
         return
@@ -107,8 +115,21 @@ private fun MoveList(moves: List<String>, currentPly: Int, onNavigate: (Int) -> 
     LaunchedEffect(currentPly, moves.size, target) {
         scroll.scrollTo(if (currentPly == 0) 0 else target ?: return@LaunchedEffect)
     }
+    val fade = colors.background
     Row(
-        modifier.fillMaxHeight().horizontalScroll(scroll).padding(horizontal = 8.dp),
+        modifier.fillMaxHeight()
+            // A move cut by the edge of the bar fades out instead of showing a fragment (#570).
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithContent {
+                drawContent()
+                val w = EDGE_FADE.toPx()
+                if (scroll.canScrollBackward) drawRect(Brush.horizontalGradient(listOf(fade, Color.Transparent), 0f, w), size = androidx.compose.ui.geometry.Size(w, size.height))
+                if (scroll.canScrollForward) drawRect(
+                    Brush.horizontalGradient(listOf(Color.Transparent, fade), size.width - w, size.width),
+                    topLeft = androidx.compose.ui.geometry.Offset(size.width - w, 0f), size = androidx.compose.ui.geometry.Size(w, size.height),
+                )
+            }
+            .horizontalScroll(scroll).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         moves.forEachIndexed { index, san ->
@@ -129,7 +150,7 @@ private fun MoveList(moves: List<String>, currentPly: Int, onNavigate: (Int) -> 
                     .padding(horizontal = 6.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(san, style = ChessTier.type.action, color = if (current) colors.background else colors.ink)
+                Text(san, style = ChessTier.type.action, color = if (current) colors.background else colors.ink, softWrap = false)
             }
         }
     }

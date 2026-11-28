@@ -1,0 +1,10 @@
+{
+  "coach": "sarah",
+  "voice_id": "RGymW84CSmfVugnA5tvA",
+  "model_id": "eleven_v4",
+  "voice_settings": null,
+  "output_format": "mp3_44100_128",
+  "source": "voz escolhida e amostra aprovada pelo Tássio (issue #580)",
+  "label": "Sarah",
+  "chosen_at": "2026-11-24"
+}

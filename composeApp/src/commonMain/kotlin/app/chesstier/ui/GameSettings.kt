@@ -36,6 +36,8 @@ import app.chesstier.resources.match_menu_pace_slow
 import app.chesstier.resources.match_menu_teach_title
 import app.chesstier.resources.match_menu_voice_off
 import app.chesstier.resources.match_menu_voice_on
+import app.chesstier.resources.match_menu_text_all_at_once_off
+import app.chesstier.resources.match_menu_text_all_at_once_on
 import app.chesstier.resources.match_menu_voice_unavailable
 import app.chesstier.resources.match_menu_close
 import app.chesstier.resources.settings_animation_speed
@@ -133,6 +135,13 @@ fun VoiceAndCoachSettings(facade: TrainingFacade, scope: CoroutineScope) {
         ),
         selected = !profile.voiceMuted && facade.voiceAvailable,
         onClick = { scope.launch { facade.setMuted(!profile.voiceMuted) } },
+        modifier = Modifier.fillMaxWidth(),
+    )
+    // Accessibility (#612): the bubble shows the whole line at once instead of revealing the words with the voice.
+    SettingButton(
+        stringResource(if (profile.showFullTextAtOnce) Res.string.match_menu_text_all_at_once_on else Res.string.match_menu_text_all_at_once_off),
+        selected = profile.showFullTextAtOnce,
+        onClick = { scope.launch { facade.setShowFullTextAtOnce(!profile.showFullTextAtOnce) } },
         modifier = Modifier.fillMaxWidth(),
     )
 }

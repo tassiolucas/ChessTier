@@ -22,6 +22,8 @@ data class MatchUiState(
     val moves: List<String>,
     /** Key-moment review on screen: the board shows a past position, so live game chrome (clocks, move bar) is hidden. */
     val reviewing: Boolean = false,
+    /** The face the reaction engine asks for (#622); null = the [pose] decides. */
+    val expression: app.chesstier.coach.reaction.Expression? = null,
 ) {
     val showClocks: Boolean get() = !reviewing
     val showMoveBar: Boolean get() = !reviewing

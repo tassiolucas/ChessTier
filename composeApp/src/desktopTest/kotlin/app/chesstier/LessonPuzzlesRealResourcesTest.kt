@@ -76,3 +76,33 @@ class LessonDistinctPositionsTest {
         assertTrue(failures.isEmpty(), failures.take(15).toString())
     }
 }
+
+/** #625: the 15 stops of Sarah's trail open, one by one: puzzle stops deliver a position, match stops start a game. */
+class SarahFifteenLessonsOpenTest {
+    private fun facade() = TrainingFacade(
+        board = MockChessnutBoard(), random = Random(1),
+        puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = ::readLessonPack,
+    )
+
+    @Test fun everyStopOfSarahOpens() = runBlocking {
+        val trail = TutorLessons.SARAH
+        assertTrue(trail.lessons.size == 15)
+        val failures = mutableListOf<String>()
+        for (stop in trail.lessons) {
+            val facade = facade().also { it.initialize(); it.onDevShake(); it.confirmDevMode() } // dev mode: the trail unlocks in sequence
+            when (stop.kind) {
+                is LessonFormat.Puzzles -> {
+                    if (!facade.startTrailPuzzle(stop, trail)) failures += "#${stop.number} ${stop.name}: no puzzle"
+                }
+                else -> {
+                    facade.beginTrailMatch(stop, trail)
+                    facade.startMarkedGame(null)
+                    if (!facade.gameActive.value) failures += "#${stop.number} ${stop.name}: game did not start"
+                    else if (facade.fen.value.isNullOrBlank()) failures += "#${stop.number} ${stop.name}: no position"
+                    facade.resign()
+                }
+            }
+        }
+        assertTrue(failures.isEmpty(), "stops that did not open: $failures")
+    }
+}

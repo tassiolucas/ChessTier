@@ -21,8 +21,40 @@ class UiDumpTest(unittest.TestCase):
         self.assertEqual(uidump.find_center(XML, "INÍCIO"), (135, 2300))
         self.assertEqual(uidump.find_center(XML, "jogo LIVRE"), (405, 2300))
 
+    def test_find_center_lowest(self):
+        xml = '<hierarchy><node text="Aulas" bounds="[0,100][100,200]"/><node text="Aulas" bounds="[0,2200][100,2400]"/></hierarchy>'
+        self.assertEqual(uidump.find_center(xml, "Aulas", lowest=True), (50, 2300))
+        self.assertEqual(uidump.find_center(xml, "Aulas"), (50, 150))
+
     def test_find_center_missing(self):
         self.assertIsNone(uidump.find_center(XML, "Academia"))
+
+    def test_empty_or_truncated_dump_is_not_a_parse_error(self):
+        for bad in ("", "  \n", "<hierarchy rotation=", "<?xml version='1.0' ?>"):
+            with self.assertRaises(uidump.EmptyDump):
+                uidump.find_center(bad, "Início")
+            self.assertFalse(uidump.is_valid(bad))
+        self.assertTrue(uidump.is_valid(XML))
+        self.assertTrue(uidump.is_valid('<hierarchy rotation="0"/>'))
+
+    def test_cli_exit_codes_separate_missing_text_from_empty_dump(self):
+        import os, subprocess, sys, tempfile
+        here = os.path.dirname(os.path.abspath(__file__))
+        def run(content, *args):
+            with tempfile.NamedTemporaryFile("w", suffix=".xml", delete=False, encoding="utf-8") as f:
+                f.write(content)
+            try:
+                return subprocess.run([sys.executable, "-I", os.path.join(here, "uidump.py"), args[0], f.name, *args[1:]],
+                                      capture_output=True, text=True)
+            finally:
+                os.unlink(f.name)
+        self.assertEqual(run(XML, "text", "Início").returncode, 0)
+        self.assertEqual(run(XML, "text", "Academia").returncode, 1)
+        r = run("", "text", "Início")
+        self.assertEqual(r.returncode, 3)
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertEqual(run("", "valid").returncode, 3)
+        self.assertEqual(run(XML, "valid").returncode, 0)
 
     def test_board_is_largest_square(self):
         self.assertEqual(uidump.board_rect(XML), (0, 400, 1080, 1480))

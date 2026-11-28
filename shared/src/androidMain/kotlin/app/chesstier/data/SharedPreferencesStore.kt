@@ -10,4 +10,9 @@ class SharedPreferencesStore(context: Context, name: String = "chesstier") : Key
     override fun putString(key: String, value: String) {
         prefs.edit().putString(key, value).apply()
     }
+
+    // #653: commit() bloqueia até o disco; apply() é assíncrono e o force-stop logo após o HOME o perdia.
+    override fun putStringDurable(key: String, value: String) {
+        prefs.edit().putString(key, value).commit()
+    }
 }

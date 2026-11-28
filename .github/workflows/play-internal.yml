@@ -22,6 +22,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 45
+    outputs:
+      version_name: ${{ steps.version.outputs.name }}
     env:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -47,8 +49,10 @@ jobs:
         with:
           google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
       - name: Version
+        id: version
         run: |
           scripts/ci/play-version.sh "$GITHUB_RUN_NUMBER" "$(git rev-parse HEAD)" "$(git describe --tags --exact-match 2>/dev/null || true)" >> "$GITHUB_ENV"
+          echo "name=$(scripts/ci/play-version.sh "$GITHUB_RUN_NUMBER" "$(git rev-parse HEAD)" "$(git describe --tags --exact-match 2>/dev/null || true)" | sed -n 's/^ANDROID_VERSION_NAME=//p')" >> "$GITHUB_OUTPUT"
       - name: Bundle release
         run: ./gradlew :composeApp:bundleRelease --no-daemon
       - name: Locate AAB
@@ -64,3 +68,18 @@ jobs:
           track: internal
           status: completed
           whatsNewDirectory: distribution/whatsnew
+
+  # Promo videos (#507): keep the newest main run's videos under the version just sent to Play.
+  promo:
+    needs: upload
+    continue-on-error: true # the upload already happened; a missing /qa must not turn the release red
+    runs-on: [self-hosted, kvm]
+    timeout-minutes: 10
+    env:
+      VERSION_NAME: ${{ needs.upload.outputs.version_name }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts/emulator
+      - name: Copy videos to Vídeos promo (or /qa/promo)
+        run: python3 -I scripts/emulator/qa_store.py promo "$VERSION_NAME"

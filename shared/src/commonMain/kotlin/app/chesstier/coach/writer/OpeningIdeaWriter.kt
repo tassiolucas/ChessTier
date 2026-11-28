@@ -19,7 +19,7 @@ import kotlinx.coroutines.sync.withLock
 class OpeningIdeaWriter(
     private val delegate: CoachWriter,
     private val ideas: () -> OpeningIdeas?,
-) : CoachWriter {
+) : LineWriter {
     private companion object { val HEADS = listOf("Abertura", "Defesa") }
 
     private val mutex = Mutex()
@@ -34,11 +34,44 @@ class OpeningIdeaWriter(
         }
     }
 
-    private suspend fun withIdea(text: String, spec: UtteranceSpec): String? {
+    /**
+     * A fala do catálogo com os ids das entradas do pacote de voz (#640). Sem este método o `TrainingFacade` não via um [LineWriter]
+     * aqui, escrevia só o texto e a voz achava o MP3 apenas por hash do texto inteiro: bordão + frase davam sempre "miss".
+     *
+     * A ideia da abertura (#651): a fala do nome ganha um segundo clipe, a fala falada da família (`IDEIA.<chave>.1`, sem casa nem lance), e o plano
+     * concreto do lado da pessoa, com as casas, vai no detalhe silencioso. Uma fala só leva dois clipes: com bordão não há lugar e a família
+     * continua livre. Sem a fala da família no catálogo, a fala sai só com o clipe do nome.
+     */
+    override suspend fun writeLine(spec: UtteranceSpec, ctx: WriterContext): VoiceLine? {
+        val line = (delegate as? LineWriter)?.writeLine(spec, ctx) ?: return null
+        if (spec.intent == Intent.START || spec.intent == Intent.RESUME) mutex.withLock { told.clear() }
+        if (spec.intent != Intent.NAME_OPENING) return line
+        return mutex.withLock {
+            val telling = ideaToTell(spec) ?: return@withLock line
+            val clip = (delegate as LineWriter).fixedClip(ctx.coach.id, "IDEIA", telling.idea.voiceKey) ?: return@withLock line // sem a fala da família, o nome sai com o clipe dele (antes saía sem id e a Sarah ficava muda)
+            if (line.clips.size > 1) return@withLock line
+            told += telling.idea.family
+            VoiceLine(line.clips + clip, listOfNotNull(line.detail, telling.sentence).joinToString(" · "))
+        }
+    }
+
+    override suspend fun fixedClip(coachId: String, family: String, key: String, avoid: String?): VoiceClip? =
+        (delegate as? LineWriter)?.fixedClip(coachId, family, key, avoid)
+
+    private suspend fun withIdea(text: String, spec: UtteranceSpec): String? = mutex.withLock {
+        val telling = ideaToTell(spec) ?: return@withLock null
+        told += telling.idea.family
+        "$text ${telling.sentence}"
+    }
+
+    private class Telling(val idea: OpeningIdea, val sentence: String)
+
+    /** A ideia e a frase do plano que ainda não foram ditas nesta partida; chamar com o [mutex] tomado. */
+    private fun ideaToTell(spec: UtteranceSpec): Telling? {
         val openingName = spec.focus?.detail ?: return null
         val idea = ideas()?.ideas?.firstOrNull { matches(openingName, it) } ?: return null
         val sentence = ownPlan(idea, spec) ?: return null
-        return mutex.withLock { if (told.add(idea.family)) "$text $sentence" else null }
+        return Telling(idea, sentence).takeIf { idea.family !in told }
     }
 
     /**

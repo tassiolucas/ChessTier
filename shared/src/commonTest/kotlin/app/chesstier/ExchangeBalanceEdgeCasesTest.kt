@@ -59,4 +59,12 @@ class ExchangeBalanceEdgeCasesTest {
         // Peça defendida (SEE abaixo do valor) nunca é solta, mesmo com saldo a favor.
         assertFalse(winsPieceFree(seeGain = 0, target = 300, prior = 300))
     }
+
+    @Test fun anEqualQueenTradeIsNotAFreePiece() {
+        // 3.Dxf6 gxf6 (#627): a dama levou a dama e foi tomada; troca igual, nada foi de graça, nem na recaptura.
+        val trade = "e2e4 e7e5 d1f3 d8f6 f3f6"
+        assertFalse(Concept.HANGS_PIECE in concepts(trade, MoveQuality.INACCURACY), "Dxf6")
+        assertFalse(Concept.HANGS_PIECE in concepts("$trade g7f6", MoveQuality.INACCURACY), "gxf6")
+        assertFalse(Concept.HANGS_PIECE in concepts("$trade g7f6", MoveQuality.MISTAKE), "gxf6 como erro")
+    }
 }

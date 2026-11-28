@@ -19,7 +19,11 @@ val CardExit.look: ExitLook get() = ExitLook(check = true, greenFrame = true, be
  * when the last frame is done does the instruction appear. [completed] marks the end of a phase, line or pile: the last
  * frame is then held longer and the screen says "Fase concluída".
  */
-data class Settle(val frames: List<BoardFrame>, val completed: Boolean = false, val exit: CardExit? = null) {
+data class Settle(
+    val frames: List<BoardFrame>, val completed: Boolean = false, val exit: CardExit? = null,
+    /** The position before the student's move when the first frame is that move's result (#589): the board slides it in like the opponent's. */
+    val from: String? = null,
+) {
     val lastFen: String get() = frames.last().fen
 
     /** "Reduce motion": no animation and no wait, only the final position. */
@@ -37,6 +41,8 @@ object SettleTiming {
     const val LOOK_MS = 350L
     /** Pause that closes a phase, a line or the pile. */
     const val COMPLETED_MS = 1500L
+    /** After a mistake the "Jogar de novo" happens by itself after this time, enough to read the explanation (#589). */
+    const val AUTO_RETRY_MS = 2500L
 }
 
 /** How many cards a pile of [count] draws (#489): 0 = no pile, 1 = one card, more = one layer each up to [MAX]. */

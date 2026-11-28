@@ -4,6 +4,7 @@ import app.chesstier.ui.kit.DsButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
@@ -24,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import app.chesstier.TrainingFacade
 import app.chesstier.badge.BadgeEvent
@@ -48,13 +50,15 @@ import app.chesstier.match.MatchUiState
 import app.chesstier.match.placementAtPly
 import app.chesstier.resources.Res
 import app.chesstier.resources.match_plate_academy
+import app.chesstier.resources.match_plate_free
 import app.chesstier.ui.match.OpeningStrip
 import app.chesstier.resources.match_review_moment
 import app.chesstier.resources.match_review_previous
 import app.chesstier.resources.match_review_next
 import app.chesstier.resources.match_review_close
-import app.chesstier.resources.match_threat_prompt
-import app.chesstier.ui.match.ThreatAskRow
+import app.chesstier.resources.match_review_engine
+import app.chesstier.resources.match_review_punish
+import app.chesstier.resources.match_review_win
 import app.chesstier.resources.match_review_open
 import app.chesstier.resources.allStringResources
 import androidx.compose.foundation.background
@@ -119,6 +123,22 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val CLOCK_POLL_MS = 250L
+/**
+ * Cabeçalho e aviso de primeira partida (#677, AC-JOG-11): só a partida da história tem "ANDAR n" e o aviso "Primeira partida".
+ * A livre nunca soma partida jogada, então o aviso voltaria a cada abertura.
+ */
+object MatchPlate {
+    enum class Kind { Floor, Academy, Free }
+
+    fun of(openingBook: Boolean, free: Boolean): Kind = when {
+        openingBook -> Kind.Academy
+        free -> Kind.Free
+        else -> Kind.Floor
+    }
+
+    fun introShown(requested: Boolean, free: Boolean): Boolean = requested && !free
+}
+
 private const val DEFAULT_CLOCK_MS = 600_000L
 
 @Composable
@@ -135,8 +155,20 @@ fun PlayScreen(
     initialBadge: BadgeEvent? = null,
     /** Opens the board picker ("Tabuleiro" in the options menu). */
     onOpenBoardPicker: () -> Unit = {},
+    /** Opens an Academia item from the "Ver aula" chip (#579); the match is paused meanwhile. */
+    onOpenAcademy: (app.chesstier.navigation.Destination.FullScreen) -> Unit = {},
 ) {
     val feed by facade.coachFeed.collectAsState()
+    val speechCue by facade.speechCue.collectAsState()
+    val speechWaiting by facade.speechWaiting.collectAsState()
+    val showAllAtOnce = facade.profile.collectAsState().value.showFullTextAtOnce
+    val chip by facade.coachChip.collectAsState()
+    val chipScope = androidx.compose.runtime.rememberCoroutineScope()
+    // Back from the lesson: the clock the chip stopped runs again.
+    LaunchedEffect(Unit) { facade.resumeFromLesson() }
+    // Leaving the screen (Voltar) ends the review: the current line stops and the pending scene → why → lesson never plays over another screen.
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { facade.closeReview() } }
+    val coachDetail by facade.coachDetail.collectAsState()
     val placement by facade.placement.collectAsState()
     val userColor by facade.userColor.collectAsState()
     val highlight by facade.highlight.collectAsState()
@@ -165,16 +197,10 @@ fun PlayScreen(
         ?.let { listOf(BoardArrow(it.from, it.to, ArrowStyle.HINT)) }.orEmpty()
     LaunchedEffect(notationFocus) { if (notationFocus != null) { delay(NOTATION_FOCUS_MS); notationFocus = null } }
     var badge by remember { mutableStateOf(initialBadge) }
-    // #62: after "O que ele ameaça?" the next board tap (or "Nada") is the player's answer.
-    val threatAsk = remember { ThreatAsk() }
     var storedCursor by remember { mutableStateOf(HistoryCursor()) }
     // Aligned with the move list in the same composition: the effect below runs one frame late, and a stale
     // cursor over a shorter list (new game, take back) made the move bar throw.
     val cursor = storedCursor.withMoveCount(moves.size)
-    val canAskThreat = gameActive && gameOver == null && review == null && teaching == null && cursor.isLive
-    // Same composition as the position, so a stale question never reaches the bubble or the board.
-    val askingThreat = threatAsk.asking && canAskThreat
-    LaunchedEffect(canAskThreat, moves.size) { threatAsk.sync(canAskThreat, moves.size) }
     var whiteMs by remember { mutableStateOf(DEFAULT_CLOCK_MS) }
     var blackMs by remember { mutableStateOf(DEFAULT_CLOCK_MS) }
     LaunchedEffect(facade) { facade.badges.collect { badge = it } }
@@ -193,6 +219,14 @@ fun PlayScreen(
         facade.restoreLastSession()
         // A challenge or proof starts its own game: the board must be playable without the menu.
         facade.startMarkedGame(opponentId)
+    }
+
+    // O relógio não anda por trás do diálogo "Primeira partida": para enquanto ele cobre a tela, volta ao "Começar" (#625).
+    var pausedForIntro by remember { mutableStateOf(false) }
+    LaunchedEffect(showIntro, gameActive) {
+        val intro = MatchPlate.introShown(showIntro, facade.inFreeMatch)
+        if (intro && gameActive) { facade.pauseGame(); pausedForIntro = true }
+        else if (!intro && pausedForIntro) { pausedForIntro = false; facade.resumeGame() }
     }
 
     val game = remember(fen) { fen?.let { runCatching { ChessGame.fromFen(it) }.getOrNull() } }
@@ -255,7 +289,10 @@ fun PlayScreen(
     val shownName = opponent.name
     val playedUci by facade.playedUci.collectAsState()
     val bookTrail = remember(playedUci, facade.inOpeningBookMatch) { facade.bookTrail(playedUci) }
-    val state = MatchUiState.of(opponent.floor, shownName, color, gameActive, fen, whiteMs, blackMs, moves, reviewing = rv != null)
+    val face by facade.expression.collectAsState()
+    val state = MatchUiState.of(opponent.floor, shownName, color, gameActive, fen, whiteMs, blackMs, moves, reviewing = rv != null).copy(expression = face)
+    // The engine thinking is the base face of the tutor (#622).
+    LaunchedEffect(state.pose) { facade.onOpponentThinking(state.pose == MatchPose.Thinking) }
     val history = remember(moves, cursor.viewed) {
         cursor.viewed?.let { ply -> placementAtPly(moves, ply) }
             ?.let { if (orientation == BoardOrientation.Rotated) rotatePlacement180(it) else it }
@@ -263,8 +300,9 @@ fun PlayScreen(
     // Marked terms ([[term]]) stay in the text: the bubble underlines them and opens the glossary.
     val spoken = feed.firstOrNull()
     val bubble = when {
-        askingThreat -> stringResource(Res.string.match_threat_prompt)
         !cursor.isLive -> stringResource(Res.string.match_viewing_history)
+        // The first speech waits up to 4 s for a cold voice pack: show "thinking" instead of a stale balloon (#657).
+        speechWaiting -> stringResource(Res.string.match_bubble_thinking)
         // Before the first move of a challenge or proof game: who, which level, and that the strength adapts.
         opponentId != null && gameActive && moves.isEmpty() ->
             stringResource(Res.string.match_challenge_notice, opponent.name, opponent.eloMin, opponent.eloMax)
@@ -276,15 +314,31 @@ fun PlayScreen(
     MatchContent(
         state = state,
         bubblePages = listOf(bubble),
+        speechCue = speechCue,
+        showAllAtOnce = showAllAtOnce,
         cursor = cursor,
         gameOver = gameOver != null,
         onBack = onBack,
-        onMenu = { threatAsk.reset(); menuOpen = true },
+        onMenu = { menuOpen = true },
         onNavigate = { ply -> storedCursor = cursor.navigateTo(ply) },
         onTermClick = { glossaryTerm = it },
         onBubbleTap = { historyOpen = true },
         onNotationTap = { token -> notationFocus = NotationTarget.resolve(token, fen) },
-        plate = if (facade.inOpeningBookMatch) stringResource(Res.string.match_plate_academy) else null,
+        plate = when (MatchPlate.of(facade.inOpeningBookMatch, facade.inFreeMatch)) {
+            MatchPlate.Kind.Academy -> stringResource(Res.string.match_plate_academy)
+            MatchPlate.Kind.Free -> stringResource(Res.string.match_plate_free)
+            MatchPlate.Kind.Floor -> null
+        },
+        underBubble = {
+            // All that comes with the speech lives in the fixed Sarah area, never above the board (#647): the silent detail (square and piece, #627) and the chip.
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (cursor.isLive) coachDetail?.let { Text(it, style = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support), modifier = Modifier.testTag("coach-detail")) }
+                val c = chip
+                if (c != null && cursor.isLive && spoken != null) {
+                    DsButton(c.label, { chipScope.launch { facade.pauseForLesson(); onOpenAcademy(c.destination) } })
+                }
+            }
+        },
         aboveBoard = {
             if (facade.inOpeningBookMatch) OpeningStrip(bookTrail)
             resident?.let { ResidentBadge(it, playerScore = gameOver?.let { o -> app.chesstier.data.playerScore(o.result, (userColor ?: app.chesstier.game.PlayerColor.WHITE).name.lowercase()) }, finished = gameOver != null) }
@@ -294,11 +348,10 @@ fun PlayScreen(
                     stringResource(Res.string.match_review_moment, rv.index + 1, rv.review.moments.size, rv.moment.label),
                     style = MaterialTheme.typography.labelMedium.copy(color = ChessTier.colors.support),
                 )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    DsButton(stringResource(Res.string.match_review_previous), { facade.reviewStep(-1) }, Modifier.weight(1f), enabled = rv.hasPrevious)
-                    DsButton(stringResource(Res.string.match_review_next), { facade.reviewStep(1) }, Modifier.weight(1f), primary = true, enabled = rv.hasNext)
-                    DsButton(stringResource(Res.string.match_review_close), { facade.closeReview() }, Modifier.weight(1f))
-                }
+                // Detalhe silencioso (#578): nunca é falado; as setas âmbar e verde estão no tabuleiro.
+                val detail = rv.detail
+                ReviewDetailCard(detail)
+                ReviewButtons(rv.hasPrevious, rv.hasNext, onPrevious = { facade.reviewStep(-1) }, onNext = { facade.reviewStep(1) }, onClose = { facade.closeReview() })
             } else if (!gameActive && teaching == null && lastReview?.moments?.isNotEmpty() == true) {
                 DsButton(stringResource(Res.string.match_review_open, LocalCoach.current.withArticle), { facade.openReview() }, Modifier.fillMaxWidth())
             }
@@ -308,8 +361,12 @@ fun PlayScreen(
                     onContinue = { facade.leaveSwap(app.chesstier.coach.director.TeachingChoice.CONTINUE) },
                 )
             }
-            if (swap == null) teaching?.let { moment ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            gameOver?.let { outcome -> GameOverBar(outcome, onNewGame = { c -> scope.launch { facade.startGame(c, opponentId) } }) }
+        },
+        inPlaceOfMoveBar = teaching.takeIf { swap == null }?.let { moment ->
+            {
+                // Under the board, where the move bar was: the choice after a mistake never pushes the board off the screen (#647).
+                Row(Modifier.fillMaxWidth().testTag("teaching-choice"), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for ((choice, label) in moment.options) {
                         DsButton(
                             label,
@@ -320,17 +377,9 @@ fun PlayScreen(
                     }
                 }
             }
-            if (canAskThreat) {
-                ThreatAskRow(
-                    asking = askingThreat,
-                    onAsk = threatAsk::ask,
-                    onNothing = { threatAsk.reset(); scope.launch { facade.guessThreat(null) } },
-                )
-            }
-            gameOver?.let { outcome -> GameOverBar(outcome, onNewGame = { c -> threatAsk.reset(); scope.launch { facade.startGame(c, opponentId) } }) }
         },
     ) {
-        Box(Modifier.fillMaxWidth()) {
+        Box(Modifier.board().testTag("play-board")) {
             ChessBoardView(
                 placement = rv?.placement?.let { p -> if (orientation == BoardOrientation.Rotated) rotatePlacement180(p) else p }
                     ?: history ?: placement,
@@ -338,8 +387,7 @@ fun PlayScreen(
                 orientation = orientation,
                 highlight = if (rv != null || !cursor.isLive) null else highlight,
                 checkSquare = if (cursor.isLive) checkSquare else null,
-                interaction = boardInput(interaction, swapInput, swapOpen = swap != null, teaching = teaching != null, reviewing = rv != null, askingThreat = askingThreat),
-                onSquareTap = if (askingThreat) { sq -> threatAsk.reset(); scope.launch { facade.guessThreat(sq) } } else null,
+                interaction = boardInput(interaction, swapInput, swapOpen = swap != null, teaching = teaching != null, reviewing = rv != null),
                 arrows = rv?.arrows ?: teaching?.arrows ?: notationArrow,
                 flashSquares = (notationFocus as? NotationFocus.Square)?.let { setOf(it.square) }.orEmpty(),
                 arrangeMarks = if (rv == null) arrangeMarks else emptySet(),
@@ -403,7 +451,7 @@ fun PlayScreen(
             DsButton(stringResource(Res.string.match_menu_close), { historyOpen = false }, Modifier.fillMaxWidth())
         }
     }
-    if (showIntro) {
+    if (MatchPlate.introShown(showIntro, facade.inFreeMatch)) {
         PaperDialog(title = stringResource(Res.string.match_intro_title), onDismiss = onIntroDismissed) {
             Text(
                 stringResource(Res.string.match_intro_coach_comments, LocalCoach.current.withArticleCap),
@@ -421,7 +469,7 @@ fun PlayScreen(
 
 /** Game end on display: the result and the color choice for the next game, right above the board. */
 @Composable
-private fun GameOverBar(outcome: GameOutcome, onNewGame: (PlayerColor) -> Unit) {
+internal fun GameOverBar(outcome: GameOutcome, onNewGame: (PlayerColor) -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             listOfNotNull(stringResource(Res.string.match_game_over_title), outcome.result, outcome.reason).joinToString(" · "),
@@ -575,3 +623,37 @@ internal fun ResidentBadge(resident: app.chesstier.lessons.Resident, playerScore
 @OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
 @Composable
 private fun residentText(key: String): String = Res.allStringResources[key]?.let { stringResource(it) } ?: key
+
+/** Silent detail of a key moment (#578): win chance before/after, engine line and punish line. Never spoken. */
+@Composable
+internal fun ReviewDetailCard(detail: app.chesstier.review.ReviewDetail) {
+    val small = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support)
+    Column(Modifier.testTag("review-detail"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(stringResource(Res.string.match_review_win, detail.winBefore.roundToInt(), detail.winAfter.roundToInt()), style = small)
+        if (detail.engineLine.isNotEmpty()) Text(stringResource(Res.string.match_review_engine, detail.engineLine.joinToString(" ")), style = small)
+        if (detail.punishLine.isNotEmpty()) Text(stringResource(Res.string.match_review_punish, detail.punishLine.joinToString(" ")), style = small)
+    }
+}
+
+/** Previous / next / close of the review. In the narrow landscape panel three buttons side by side broke the words ("Anteri/or"), so "Fechar" goes under the other two (#660). */
+@Composable
+internal fun ReviewButtons(hasPrevious: Boolean, hasNext: Boolean, onPrevious: () -> Unit, onNext: () -> Unit, onClose: () -> Unit) {
+    val previous = stringResource(Res.string.match_review_previous)
+    val next = stringResource(Res.string.match_review_next)
+    val close = stringResource(Res.string.match_review_close)
+    if (app.chesstier.ui.LocalBoardLandscape.current) {
+        Column(Modifier.fillMaxWidth().testTag("review-buttons"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DsButton(previous, onPrevious, Modifier.weight(1f), enabled = hasPrevious)
+                DsButton(next, onNext, Modifier.weight(1f), primary = true, enabled = hasNext)
+            }
+            DsButton(close, onClose, Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(Modifier.fillMaxWidth().testTag("review-buttons"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DsButton(previous, onPrevious, Modifier.weight(1f), enabled = hasPrevious)
+            DsButton(next, onNext, Modifier.weight(1f), primary = true, enabled = hasNext)
+            DsButton(close, onClose, Modifier.weight(1f))
+        }
+    }
+}

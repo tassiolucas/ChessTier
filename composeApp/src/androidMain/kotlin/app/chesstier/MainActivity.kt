@@ -12,6 +12,9 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import app.chesstier.ui.AndroidBoardRegistry
 import app.chesstier.ui.ChessTierApp
@@ -20,15 +23,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
-    private lateinit var facade: app.chesstier.TrainingFacade
+    /** Null while [app.chesstier.startup.AppStartup] runs off Main (#601); the window is blank until then. */
+    private var facade by mutableStateOf<app.chesstier.TrainingFacade?>(null)
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { result ->
         if (result.values.all { it }) {
-            lifecycleScope.launch { facade.connectBoard() }
+            lifecycleScope.launch { facade?.connectBoard() }
         } else {
-            facade.markBoardUnavailable("Permissão de Bluetooth necessária para achar o Chessnut.")
+            facade?.markBoardUnavailable("Permissão de Bluetooth necessária para achar o Chessnut.")
         }
     }
 
@@ -40,32 +44,69 @@ class MainActivity : ComponentActivity() {
                 android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
         hideSystemBars()
+        val trace = ChessTierApplication.trace
+        trace.mark("activity:onCreate")
         AndroidBoardRegistry.context = applicationContext
-        if (app.chesstier.config.FirebaseBootstrap.init(applicationContext)) {
-            lifecycleScope.launch { app.chesstier.config.platformAppConfig().refresh() }
-        }
-        facade = AndroidBoardRegistry.facade()
-        lifecycleScope.launch { facade.initialize() }
-        val launch = debugLaunchFrom(intent)
+        val request = debugLaunchFrom(intent)
         setContent {
-            ChessTierApp(
-                facade = facade,
-                onConnectBoard = ::requestBoardConnection,
-                initialStack = launch?.stack ?: app.chesstier.navigation.BackStack(),
-                skipWelcome = launch?.skipWelcome ?: false,
-            )
+            // Primeiro quadro sem o facade: nada de disco, JSON ou motor na main antes de a janela aparecer (#601).
+            facade?.let {
+                ChessTierApp(
+                    facade = it,
+                    onConnectBoard = ::requestBoardConnection,
+                    initialStack = request?.stack ?: app.chesstier.navigation.BackStack(),
+                    skipWelcome = request?.skipWelcome ?: false,
+                    launchAction = request?.action,
+                )
+            }
+        }
+        window.decorView.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                window.decorView.viewTreeObserver.removeOnPreDrawListener(this)
+                trace.mark("first-frame")
+                return true
+            }
+        })
+        lifecycleScope.launch {
+            val started = app.chesstier.startup.AppStartup(
+                trace = trace,
+                dispatcher = Dispatchers.Default,
+                initFirebase = { app.chesstier.config.FirebaseBootstrap.init(applicationContext) },
+                createFacade = { debugSeedFrom(applicationContext, intent); AndroidBoardRegistry.facade() },
+            ).run()
+            facade = started.facade
+            trace.mark("facade-published")
+            if (started.firebaseActive) {
+                launch(Dispatchers.Default) { app.chesstier.config.platformAppConfig().refresh() }
+            }
         }
     }
 
-    private val shakeListener by lazy { ShakeListener(this) { facade.onDevShake() } }
+    private val shakeListener by lazy { ShakeListener(this) { facade?.onDevShake() } }
 
     override fun onResume() {
         super.onResume()
         shakeListener.start()
+        // #653: volta ao primeiro plano (também de diálogo/multi-janela): o relógio anda de novo.
+        lifecycleScope.launch { facade?.resumeFromBackground() }
+    }
+
+    // Em segundo plano o coach não fala (#612): o áudio é cortado e o texto continua no balão.
+    override fun onStart() {
+        super.onStart()
+        facade?.onAppForeground()
+    }
+
+    override fun onStop() {
+        facade?.onAppBackground()
+        super.onStop()
     }
 
     override fun onPause() {
         shakeListener.stop()
+        // #653: o onStop chega ~1 s depois do HOME e o force-stop o antecede; salva (commit síncrono) e para o relógio já
+        // no onPause. Diálogo ou multi-janela também passam por aqui: pausar o relógio nesses casos é aceitável.
+        lifecycleScope.launch { facade?.pauseForBackground() }
         super.onPause()
     }
 
@@ -99,7 +140,7 @@ class MainActivity : ComponentActivity() {
             ContextCompat.checkSelfPermission(this, permission) != PackageManager.PERMISSION_GRANTED
         }
         if (missing.isEmpty()) {
-            lifecycleScope.launch { facade.connectBoard() }
+            lifecycleScope.launch { facade?.connectBoard() }
         } else {
             permissionLauncher.launch(missing.toTypedArray())
         }

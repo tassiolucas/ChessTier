@@ -31,6 +31,10 @@ class BoardPalette private constructor(
     val selected: MarkColor,
     val possibleMoves: MarkColor,
     val check: MarkColor,
+    /** One opaque colour for the whole hint/move arrow, whatever square it crosses, with a thin outline only where needed (#571). */
+    val moveArrow: BoardContrast.ArrowInk,
+    /** The review's best-move arrow (#660): the theme colour of [moveArrow], except where that is amber-like, so it never mixes with the amber arrow of the move played. */
+    val bestArrow: BoardContrast.ArrowInk,
 ) {
     /** Every token by name, for the contrast test and the grid tool. */
     val tokens: Map<String, MarkColor> = linkedMapOf(
@@ -59,15 +63,18 @@ class BoardPalette private constructor(
                 onLight = BoardContrast.suggest(base, squares.light),
                 onDark = BoardContrast.suggest(base, squares.dark),
             )
+            val selected = token(inks.accent)
             return BoardPalette(
                 squares = squares,
                 lastMoveFrom = token(BoardContrast.fromHsl(tint.h, NEUTRAL_FROM_SAT, mid)),
                 lastMoveTo = token(BoardContrast.fromHsl(tint.h, NEUTRAL_TO_SAT, mid)),
                 hintArrow = token(inks.good),
                 errorArrow = token(inks.bad),
-                selected = token(inks.accent),
+                selected = selected,
                 possibleMoves = token(if (night) VIOLET_NIGHT else VIOLET_DAY),
                 check = token(if (night) CRIMSON_NIGHT else CRIMSON_DAY),
+                moveArrow = BoardContrast.arrowInk(squares),
+                bestArrow = BoardContrast.arrowInk(squares, avoid = listOf(selected.onLight, selected.onDark)),
             )
         }
     }

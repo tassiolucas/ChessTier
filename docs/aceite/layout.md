@@ -1,0 +1,124 @@
+# Layout, paisagem, fonte e design system
+
+Área do livro de aceite do ChessTier. Formato e status: [README](README.md). Estado por item: [status.json](status.json).
+
+### AC-LAY-01: layout com o celular deitado (paisagem), com o tabuleiro pela altura
+- **Pedido:**
+  - "Vamos precisar de outra responsividade de layout no celular deitado." (2026-11-19)
+  - "Partida e Tablet partida está zuado layout em paisagem." (2026-11-19)
+  - "Layout de lado esta com alguns problemas de responsividade." (2026-11-23)
+- **Critério:** em 640×360 e em tablet, o tabuleiro fica à esquerda, dimensionado pela altura, e o conteúdo fica à direita. Nada é cortado em nenhuma tela do mapa de telas.
+- **Prova:** print de todas as telas em paisagem, com fonte 1,0 e 1,3.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #521 (aberta), #570 (PR #590), #670 (PR #673, #676)
+- **Status conhecido:** **parcial.**
+  - O walk de 27/11 viu cortes com fonte 1,3: "…cada casa." em Primeiros passos, e Elo, Bullet e Blitz no Jogo livre.
+  - A aprovação dele do #521 está pendente.
+
+### AC-LAY-02: a Academia em paisagem não corta elementos
+- **Pedido:** "Academia em paisagem ainda está cortando alguns elementos de tela." (2026-11-20)
+- **Critério:** todas as telas da Academia em paisagem cabem sem corte.
+- **Prova:** print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #521
+- **Status conhecido:** parcial. A ficha foi corrigida; falta a aprovação dele.
+
+### AC-LAY-03: botão comum é o azul padrão; nada de botão laranja
+- **Pedido:**
+  - "esse botão laranja foje do padrão aqui. Remover esse tipo de botão no PenPot. E ajustar esse DS. O botão comum é o Azul default." (2026-11-19)
+  - "Bota esse botão azul como Padrão do Design System pelo amor de Deus" (2026-11-19)
+- **Critério:** nenhuma tela tem um botão primário laranja. Um teste de print varre todas as telas atrás da cor do laranja em botão.
+- **Prova:** print de todas as telas.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #479 (PR #482)
+- **Status conhecido:** entregue (PR). Ele precisou repetir o pedido no mesmo dia.
+
+### AC-LAY-04: botões das bottom sheets em uma linha, sem quebrar palavra
+- **Pedido:** "Corrigir e deixar em uma linha corrigindo os botoes nas bottomsheep" (2026-11-17)
+- **Critério:** em "Seu jogo" e "Ajustes do jogo", com fonte 1,3, os botões ficam em uma linha e não quebram palavra.
+- **Prova:** print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #396 (PR #413)
+- **Status conhecido:** entregue (PR).
+
+### AC-LAY-05: menus no design system, com troca de tabuleiro e ajustes centralizados
+- **Pedido:** "Centralizar a troca de tabuleiro aqui no menu e no jogo … menu de opções de ajustes do jogo … velocidade de animação" (2026-11-16, Code Review)
+- **Critério:** o menu do Início e o "Seu jogo" da partida têm a troca de tabuleiro e os ajustes, no design system.
+- **Prova:** print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #357 (PR #377, #379, #387)
+- **Status conhecido:** entregue (PR).
+
+### AC-LAY-06: a barra de navegação tem Início, Jogo livre, Aulas, Academia e Colecionáveis
+- **Pedido:** "Aqui pode ser a ordem Inicio Jogo Livre Aulas Academia Colecionáveis (ao invés de insígnas)" (2026-11-15)
+- **Critério:** as 5 abas aparecem nessa ordem. Com fonte 1,3, "COLECIONÁVEIS" não é cortado e tem o mesmo tamanho das outras.
+- **Prova:** print em retrato e em paisagem, com fonte 1,3.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #286, #642 (PR #661)
+- **Status conhecido:** parcial. O walk de 27/11 viu "COLECIONÁVEIS" com cerca de 60% do tamanho dos outros rótulos.
+
+### AC-LAY-07: textos que não se sobrepõem
+- **Pedido:** "Reverifique partes no projeto que o texto está misturando na visualização." (2026-11-15)
+- **Critério:** zero colisão de textos nas telas do mapa, em retrato e em paisagem, com fonte 1,3.
+- **Prova:** print, com uma checagem automática de sobreposição.
+- **Roteiro:** desktop-print
+- **Issue/PR:** não identificada (QA no Penpot)
+- **Status conhecido:** desconhecido no app.
+
+### AC-LAY-08: tipografia segue o Penpot (Newsreader e Archivo)
+- **Pedido:** "Penpot governs typography" (resposta de 2026-11-14) e "pode colocar as fontes, sim" (2026-11-15)
+- **Critério:** o `Theme.kt` usa Newsreader 500 e Archivo 700 com o tracking do design system.
+- **Prova:** print comparado com a prancha.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #239
+- **Status conhecido:** fechada s/ PR.
+
+### AC-LAY-09: modo noite com contraste em todas as telas novas (inferido)
+- **Pedido:** inferido do roteiro de teste ("modo noite", 2026-11-14)
+- **Critério:** todas as telas no tema noite passam no contraste AA.
+- **Prova:** print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #419 (PR #421, #423, #428)
+- **Status conhecido:** entregue (PR).
+
+### AC-LAY-10: fotos dos personagens sem esticar e no tamanho padrão da tela
+- **Pedido:**
+  - "cuidado ao esticar a foto da Personagem" (2026-11-19)
+  - "Cuidado com o padrão da tela e a formatação de tamanho das fotos" (2026-11-19)
+- **Critério:** os retratos mantêm a proporção em todas as telas e tamanhos.
+- **Prova:** print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** não identificada (inferido: #511 e #644)
+- **Status conhecido:** desconhecido.
+
+### AC-LAY-11: a Sarah aparece maior na tela, com arte HD
+- **Pedido:** "E a imagem da Sarah esta muito pequena ainda" (2026-11-25)
+- **Critério:** o retrato na partida e nas lições tem pelo menos 128 dp, com arte de 512×772.
+- **Prova:** print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #644 (PR #647)
+- **Status conhecido:** entregue (1115).
+
+### AC-LAY-12: o painel do momento de ensino não cobre o tabuleiro
+- **Pedido:** inferido. O ledger diz "painel de ensino sem cobrir o tabuleiro".
+- **Critério:** em 360×640, o painel não cobre as fileiras 1 e 2.
+- **Prova:** print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #648 (PR #649)
+- **Status conhecido:** entregue (PR).
+
+### AC-LAY-13: o Início mostra o card do tutor só depois de entrar nas Aulas
+- **Pedido:** "esse cara aqui poderia aparecer só depois que a pessoa clica nas aulas aqui e entra" (2026-11-16, Code Review)
+- **Critério:** num perfil novo, o Início não mostra o card do tutor.
+- **Prova:** print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #355 (PR #370, #389, #429)
+- **Status conhecido:** entregue (PR).
+
+### AC-LAY-14: ícone do app (a torre do Tássio)
+- **Pedido:** "Não esquece de colocar o ícone do aplicativo pra mim." (2026-11-17)
+- **Critério:** o launcher mostra a arte `ChessTier Icon.png` em todas as densidades, inclusive no ícone adaptativo.
+- **Prova:** print do launcher.
+- **Roteiro:** maestro
+- **Issue/PR:** #375 (PR #383, #433)
+- **Status conhecido:** entregue (PR).

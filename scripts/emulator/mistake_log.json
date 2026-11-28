@@ -1,0 +1,64 @@
+{
+ "entries": [
+  {
+   "id": "4k3/8/8/8/8/8/8/R3K3 w - -|a1a8",
+   "fen": "4k3/8/8/8/8/8/8/R3K3 w - - 0 1",
+   "bestUci": "a1a8",
+   "origin": "GAME",
+   "source": "Emulador",
+   "theme": "Tema do cen\u00e1rio",
+   "misses": 1,
+   "lastMissedDay": 0,
+   "correctDays": [],
+   "dueDay": 0
+  },
+  {
+   "id": "4k3/8/8/8/8/8/4P3/4K3 w - -|e2e4",
+   "fen": "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1",
+   "bestUci": "e2e4",
+   "origin": "GAME",
+   "source": "Emulador",
+   "theme": "Tema do cen\u00e1rio",
+   "misses": 1,
+   "lastMissedDay": 0,
+   "correctDays": [],
+   "dueDay": 0
+  },
+  {
+   "id": "4k3/8/8/8/8/8/8/3QK3 w - -|d1d8",
+   "fen": "4k3/8/8/8/8/8/8/3QK3 w - - 0 1",
+   "bestUci": "d1d8",
+   "origin": "GAME",
+   "source": "Emulador",
+   "theme": "Tema do cen\u00e1rio",
+   "misses": 1,
+   "lastMissedDay": 0,
+   "correctDays": [],
+   "dueDay": 0
+  },
+  {
+   "id": "4k3/8/8/8/8/8/8/2B1K3 w - -|c1h6",
+   "fen": "4k3/8/8/8/8/8/8/2B1K3 w - - 0 1",
+   "bestUci": "c1h6",
+   "origin": "GAME",
+   "source": "Emulador",
+   "theme": "Tema do cen\u00e1rio",
+   "misses": 1,
+   "lastMissedDay": 0,
+   "correctDays": [],
+   "dueDay": 0
+  },
+  {
+   "id": "4k3/8/8/8/8/8/8/1N2K3 w - -|b1c3",
+   "fen": "4k3/8/8/8/8/8/8/1N2K3 w - - 0 1",
+   "bestUci": "b1c3",
+   "origin": "GAME",
+   "source": "Emulador",
+   "theme": "Tema do cen\u00e1rio",
+   "misses": 1,
+   "lastMissedDay": 0,
+   "correctDays": [],
+   "dueDay": 0
+  }
+ ]
+}

@@ -31,7 +31,7 @@ class LessonPuzzleScreenshotTest {
     private fun facade() = TrainingFacade(
         board = MockChessnutBoard(), random = Random(1),
         puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = { readLessonPack(it) },
-    ).also { runBlocking { it.initialize() } }
+    ).also { runBlocking { it.initialize(); it.completeFirstSteps() } } // #527: Aula 1 stays locked until Primeiros passos is done
 
     private fun solution(facade: TrainingFacade): List<String> {
         val run = facade.puzzleRun.value!!

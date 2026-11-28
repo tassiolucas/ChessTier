@@ -1,0 +1,74 @@
+# Inventário de fala por TTS e fala sem clipe (Sarah)
+
+Gerado em 27/11/2026 a partir do código da `main` (`add199cd`) e do pacote `sarah/1` (659 clipes). O gate que impede a volta da regressão está em `VoiceGateInvariantsTest`.
+
+## Como a fala chega ao TTS hoje
+
+Há **uma única saída** para o TTS: `PackSpeechEngine.fallback`, que só chama o `delegate.speak` quando `isTtsFree(owner)` é falso. A Sarah (`ttsFreeCoaches = {sarah}`) **nunca** chega lá: sem clipe a fala fica só em texto (log `motor=texto`). Por isso os casos abaixo são de duas naturezas:
+
+- **A. Sarah sem clipe** (texto no balão, sem voz): é o que o dono ouve como "a Sarah não falou".
+- **B. TTS de verdade**: só acontece quando quem fala **não é a Sarah**. Em Jogo livre, `speakerId()` devolve o tutor exibido se ele é `ttsFree`; do andar 2 em diante o tutor exibido (Raffi, Carol...) não tem pacote e a fala vai para o coach do perfil (Lia/Phael), que também não tem pacote: TTS. Não consegui confirmar no aparelho qual dos dois o dono ouviu; o log novo responde (`motor=` por fala e `tts_com_pacote` no resumo).
+
+## Casos
+
+| # | Caso | Onde é chamado | Frequência | Natureza | Proposta |
+|---|---|---|---|---|---|
+| 1 | Nome da abertura: 110 das 141 famílias do livro não têm clipe `NOME.NN` (31 têm). Antes: "Isso é a X." sem id | `CommentaryDirector.openingName` (P6, uma vez por família por partida) → `CoachWriter`/`CatalogKeys.openingName` | **Alta**: toda partida com abertura de livro | A | **Corrigido neste PR**: sem `NOME`, a Sarah fala `ABERTURA.livro.N` (clipe existente) e o nome vai no texto menor. Gerar clipe só do nome é melhoria (lote 5, caso 1) |
+| 2 | `LICAO.sua_vez.1` "Sua vez." sem MP3 (já no lote 4) | `speakLesson(LESSON_YOUR_TURN)`, lição de partida a cada lance do oponente | Alta nas lições de partida | A | Gerar clipe (lote 5, 8 caracteres) |
+| 3 | Banco antigo `frases` da Sarah: 24 frases fixas sem id e sem clipe (lista em `shared/src/jvmTest/resources/fixtures/sarah-frases-sem-clipe.txt`) | `PhraseBank`, só se o catálogo devolver null | **Nula para a Sarah**: `OPINIAO.generic_neutral`, `CORRIGE.*`, `ERRO.solta` sempre respondem | A | Não gerar. Compor do catálogo já cobre; remover as frases mortas é limpeza futura. A lista só pode encolher (teste) |
+| 4 | `OpeningLines.sarah`: 2 de 9 frases sem clipe | `openGame` quando `PARTIDA.inicio` não existe | Nula (a chave existe no pacote) | A | Nada |
+| 5 | Intenções de opinião (`OPINION`, `CORRECT_*`, `HANGING`) ficam só texto por `speaksAloud` (decisão #259), **embora os clipes existam** (OPINIAO 88, CORRIGE 11, LEMBRA 8) | `TrainingFacade.speak` | Alta (comentário mais frequente) | A, por decisão | **Decisão de produto**, não mexi: o teste `TextOnlyOpinionTest` trava isso. Sem clipe novo, ligar a voz dessas intenções para a Sarah dá voz a ~107 falas |
+| 6 | Tutores dos andares 2 a 12 e coaches Lia/Phael no Jogo livre/jornada: sem pacote | `speakerId()` → TTS | Alta fora do andar 1 | B | Decisão: gerar os pacotes dos outros tutores (fora do lote 5; `catalogo-falas.md` já dimensiona) ou aceitar TTS fora da Sarah |
+| 7 | Nome do jogador | `nameForSpeech()` | Nula com pacote ativo: vocativo é cortado (texto igual ao áudio) | — | Nada |
+| 8 | Números e lances (casa, peça, "N partidas seguidas") | Catálogo da Sarah | Nula no que se fala: vão no `detail` (texto menor, nunca falado) | — | Nada |
+
+## Lote 5 de voz (clipes novos)
+
+| Item | Textos | Caracteres |
+|---|---|---:|
+| Caso 2 | "Sua vez." | 8 |
+| Caso 1, 30 famílias mais frequentes | "Essa é a <Família>." | 837 |
+| Caso 1, as 110 famílias | idem | 3002 |
+
+**Total estimado do lote 5: 3010 caracteres** (todas as famílias + "Sua vez."); a versão enxuta (30 famílias) é 845. Texto curto de propósito (sem a explicação das `NOME.NN` longas, que já existem para 31 famílias). As 30 famílias mais frequentes:
+
+| Família | Linhas no livro | Caracteres |
+|---|---:|---:|
+| Defesa Caro-Kann | 110 | 26 |
+| Defesa Nimzo-Indiana | 104 | 30 |
+| Defesa Índia da Dama | 73 | 30 |
+| Defesa Semi-Eslava | 72 | 28 |
+| Defesa Benoni | 66 | 23 |
+| Defesa Grünfeld | 59 | 25 |
+| Defesa Indiana | 53 | 24 |
+| Abertura dos Quatro Cavalos | 49 | 37 |
+| Defesa Nimzowitsch | 43 | 28 |
+| Abertura Vienense | 41 | 27 |
+| Defesa Moderna | 39 | 24 |
+| Abertura do Peão do Rei | 38 | 33 |
+| Abertura Van Geet | 33 | 27 |
+| Defesa Pterodactyl | 33 | 28 |
+| Abertura Polonesa | 27 | 27 |
+| Ataque Índia do Rei | 27 | 29 |
+| Defesa Neo-Grünfeld | 25 | 29 |
+| Gambito Blackmar-Diemer Aceito | 22 | 40 |
+| Defesa Bogo-Indiana | 21 | 29 |
+| Abertura Grob | 20 | 23 |
+| Abertura Húngara | 20 | 26 |
+| Ataque Nimzo-Larsen | 18 | 29 |
+| Abertura do Centro | 18 | 28 |
+| Gambito Blackmar-Diemer | 18 | 33 |
+| Gambito Letão | 17 | 23 |
+| Gambito Vienense | 15 | 26 |
+| Defesa Antiga Indiana | 14 | 31 |
+| Defesa Rat | 11 | 20 |
+| Gambito Benko Aceito | 10 | 30 |
+| Abertura Kádas | 9 | 24 |
+
+A lista completa fica em `shared/build/voice-inventory/familias-abertura-sem-nome.tsv` a cada rodada do `VoiceGateInvariantsTest`.
+
+## Log e gate
+
+- Cada fala: `fala owner=... ids=... motor=pack|tts|texto pacote=true|false ...` (`ChessTier/Voice`).
+- Fim da sessão (partida, lição): `motores da sessão (partida): pack=N tts=N texto=N tts_com_pacote=N`. `tts_com_pacote` conta falas que foram ao TTS embora o dono tivesse pacote; para a Sarah tem de ser 0.
+- Testes: toda fala do catálogo da Sarah tem id e clipe em `sarah/1`; o banco antigo sem clipe só encolhe; as famílias sem `NOME` não crescem (110).
