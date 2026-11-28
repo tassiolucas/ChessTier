@@ -72,10 +72,6 @@ jobs:
           ndk: "true"
       - name: assembleDebug
         run: ./gradlew :composeApp:assembleDebug --no-daemon
-      - name: TEMP baseline size (sem a flag)
-        run: |
-          ./gradlew :composeApp:bundleRelease :composeApp:assembleRelease --no-daemon
-          echo "BASELINE (sem -PengineNetsOnDemand)"; scripts/ci/measure-size.sh composeApp/build/outputs
       # Size of what ships (#509): the release AAB and the arm64 APK (the only ABI packaged), in the job summary and the log.
       # Same flag as play-internal.yml: this is the Stockfish (no embedded NNUE, nets from R2) that goes to the Play.
       - name: Measure AAB and APK
