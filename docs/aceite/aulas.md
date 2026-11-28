@@ -245,3 +245,55 @@
   - "Coloque o Tutor Tássio aqui e vamos tratar com ele até chegar na Sarah" (2026-11-20)
   - "PARE DE USAR A SARAH PARA TODAS AS TELAS" (2026-11-20)
 - **Status conhecido:** **substituído** pelo AC-AUL-08 em 2026-11-21. Não reimplementar.
+
+
+### AC-AUL-29: o primeiro lote da árvore só tem conceitos com detector ou com detector a caminho
+- **Pedido:** "Primeiro lote: só os conceitos que já têm detector ([ok]) ou detector a caminho ([#68]/[#69]); os [—] ficam para o lote 2." (Mesa de aprovação, 2026-11-28, decisão 1 das 4 perguntas do currículo da #60)
+- **Critério:**
+  - A árvore tem 40 nós: Abertura 5, Tática 12, Estratégia 16, Finais 7 (os 13 antigos mantêm o id; 27 novos).
+  - Nenhum nó que continua `[—]` no `docs/conteudo/CURRICULO.md` está na árvore. `rei-e-peao`, `lucena` e `philidor` já têm detector no código (regra do Tássio: "só os que têm detector"), viraram `[ok]` e entram no lote 1.
+  - `profilaxia` e `seguranca-do-rei` ficam sem o pré-requisito `rotina-pensamento` enquanto ele for lote 2.
+  - O grafo é íntegro: ids únicos, sem ciclo, todo pré-requisito existe, todo conceito existe em `Concept`, as 4 trilhas não estão vazias.
+  - Todo nó tem `puzzleThemes` e `introLessonId` (id reservado para a #67) únicos.
+- **Prova:** unit (`KnowledgeTreeLote1Test`).
+- **Roteiro:** unit
+- **Issue/PR:** #60
+- **Status conhecido:** entregue no PR do lote 1 (40 nós). Lote 2 (os `[—]` restantes) segue na #60.
+
+### AC-AUL-30: conceito sem detector aparece como "praticado só por exercício"
+- **Pedido:** "Os conceitos sem detector aparecem na árvore como 'praticados só por exercício'." (Mesa de aprovação, 2026-11-28, decisão 2)
+- **Critério:**
+  - O nó sem conceito e sem oposto (detector ainda a caminho) é marcado `exerciseOnly` e visível na árvore.
+  - Partida nenhuma apresenta, pratica ou domina esse nó; ele também não trava os nós que dependem dele.
+  - Na tela de progresso o nó mostra o texto "praticado só por exercício".
+- **Prova:** unit e print da tela de progresso.
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #60
+- **Status conhecido:** entregue no PR do lote 1.
+
+### AC-AUL-31: as ideias por abertura saem da árvore e vão para a #58
+- **Pedido:** "As ideias por abertura (ideias-e4, ideias-d4, defesas-contra-e4, gambito, armadilhas-abertura) vão para a #58." (Mesa de aprovação, 2026-11-28, decisão 3)
+- **Critério:** os 5 ids não existem na árvore e a #58 recebeu um comentário com a lista e o texto de cada um.
+- **Prova:** unit (os ids ausentes) e o comentário na #58.
+- **Roteiro:** unit
+- **Issue/PR:** #60, #58
+- **Status conhecido:** entregue no PR do lote 1.
+
+### AC-AUL-32: maestria dos nós novos: 2 partidas na tática, 3 no resto
+- **Pedido:** "Maestria: 2 partidas para os conceitos de tática, 3 para o resto." (Mesa de aprovação, 2026-11-28, decisão 4)
+- **Critério:** todo nó novo da trilha Tática tem `gamesToMaster` 2 e todo nó novo das outras trilhas tem 3. Os 13 nós antigos ficam como estavam (#49).
+- **Prova:** unit.
+- **Roteiro:** unit
+- **Issue/PR:** #60
+- **Status conhecido:** entregue no PR do lote 1.
+
+### AC-AUL-33: tela de progresso com as 4 trilhas
+- **Pedido:** "Tela de progresso com as 4 trilhas" (plano pós-aprovação do currículo, #60; aprovado em 2026-11-28)
+- **Critério:**
+  - A tela mostra Abertura, Tática, Estratégia e Finais, cada uma com seus nós e o estado (bloqueado, apresentado, praticando, dominado).
+  - Nós `exerciseOnly` mostram "praticado só por exercício".
+  - Abre pelo menu do Início ("Meu progresso") e pelo alvo de dev `progress`.
+- **Prova:** print (retrato, dia e noite).
+- **Roteiro:** desktop-print
+- **Issue/PR:** #60
+- **Status conhecido:** entregue no PR do lote 1.

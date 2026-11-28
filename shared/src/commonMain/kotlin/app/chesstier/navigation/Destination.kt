@@ -100,6 +100,9 @@ sealed interface Destination {
         override val key = if (itemId == null) "academy-area:$areaId" else "academy-area:$areaId:$itemId"
     }
 
+    /** Meu progresso (#60): the 4 tracks of the knowledge tree and the state of each node. */
+    data object Progress : FullScreen { override val key = "progress" }
+
     /** Free match preparation (#269): engine, Elo, colour, board and clock. */
     data object FreeSetup : FullScreen { override val key = "free-setup" }
 
@@ -205,6 +208,7 @@ sealed interface Destination {
             key == "tutor-boards" -> TutorBoards
             key == "welcome" -> Welcome
             key == "free-setup" -> FreeSetup
+            key == "progress" -> Progress
             key.startsWith("academy-area:") -> parseAcademyArea(key)
             key == "academy-openings" -> OpeningsList
             key.startsWith("academy-opening:") -> key.removePrefix("academy-opening:").takeIf { it.isNotBlank() }?.let(::OpeningFicha)
