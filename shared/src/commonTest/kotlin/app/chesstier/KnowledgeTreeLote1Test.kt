@@ -70,10 +70,42 @@ class KnowledgeTreeLote1Test {
     // ---- AC-AUL-29: escopo do lote ----
 
     @Test fun lote1HasThe37NodesOfThe4Tracks_ACAUL29() {
-        assertEquals(37, nodes.size)
-        assertEquals(24, newNodes.size)
+        assertEquals(40, nodes.size)
+        assertEquals(27, newNodes.size)
         assertEquals(OLD, nodes.map { it.id }.filter { it in OLD }.toSet(), "os 13 nós antigos têm de manter o id")
-        assertEquals(mapOf(Track.OPENING to 5, Track.TACTICS to 12, Track.STRATEGY to 16, Track.ENDGAME to 4), nodes.groupingBy { it.track }.eachCount())
+        assertEquals(mapOf(Track.OPENING to 5, Track.TACTICS to 12, Track.STRATEGY to 16, Track.ENDGAME to 7), nodes.groupingBy { it.track }.eachCount())
+    }
+
+    // ---- AC-AUL-29: rei-e-peao, Lucena e Philidor têm detector e entram no lote 1 ----
+
+    @Test fun kingPawnLucenaPhilidorEnterLote1WithTheirDetectors_ACAUL29() {
+        mapOf(
+            "rei-e-peao" to listOf(Concept.KING_IN_FRONT_OF_PAWN, Concept.ROOK_PAWN_DRAW),
+            "lucena" to listOf(Concept.LUCENA_BRIDGE),
+            "philidor" to listOf(Concept.PHILIDOR_DEFENSE),
+        ).forEach { (id, concepts) ->
+            val n = assertNotNull(KnowledgeTree.byId(id), "nó $id ausente")
+            assertEquals(Track.ENDGAME, n.track, id)
+            assertEquals(concepts, n.concepts, "conceitos de $id")
+            assertTrue(!n.exerciseOnly, "$id tem detector, não é só exercício")
+            assertEquals(concepts.first(), n.lead, "conceito-líder de $id")
+        }
+    }
+
+    @Test fun lucenaAndPhilidorAreMasteredByTheirOwnDetector_ACAUL29() {
+        val peaoPassado = KnowledgeBook(progress = mapOf("peao-passado" to KnowledgeProgress("peao-passado", KnowledgeState.MASTERED)))
+        listOf("lucena" to Concept.LUCENA_BRIDGE, "philidor" to Concept.PHILIDOR_DEFENSE).forEach { (id, c) ->
+            var book = peaoPassado
+            repeat(3) { book = MasteryEngine.applyGame(book, listOf(good(61, c)), now = "t$it").book }
+            assertEquals(KnowledgeState.MASTERED, book.state(id), id)
+        }
+    }
+
+    @Test fun profilaxiaAndKingSafetyDropTheLote2Prerequisite_ACAUL29() {
+        // rotina-pensamento é [—] (lote 2): não pode ser pré-requisito de ninguém no lote 1.
+        assertNull(KnowledgeTree.byId("rotina-pensamento"))
+        assertEquals(emptyList(), KnowledgeTree.byId("profilaxia")!!.prerequisites)
+        assertEquals(listOf("roque"), KnowledgeTree.byId("seguranca-do-rei")!!.prerequisites)
     }
 
     @Test fun nodesWithoutDetectorStayForLote2_ACAUL29() {
@@ -154,11 +186,11 @@ class KnowledgeTreeLote1Test {
             "desenvolvimento", "roque", "tempo", "pecas-soltas", "xeque-e-mate", "garfo", "cravada-espeto", "descoberto",
             "coluna-aberta", "estrutura", "trocas", "rei-ativo", "peao-passado",
         )
-        /** Nós `[—]` do CURRICULO.md: lote 2. */
+        /** Nós `[—]` do CURRICULO.md: lote 2 (rei-e-peao, lucena e philidor têm detector e entraram no lote 1). */
         val LOTE2 = setOf(
             "nao-abrir-demais", "ruptura-central", "valor-das-pecas", "mate-em-2", "mate-sufocado", "interferencia", "peca-presa",
-            "calcular-lances", "rotina-pensamento", "plano-simples", "mate-dama-rei", "mate-torre-rei", "rei-e-peao", "afogamento",
-            "torre-atras-do-peao", "lucena", "philidor", "bispo-cavalo",
+            "calcular-lances", "rotina-pensamento", "plano-simples", "mate-dama-rei", "mate-torre-rei", "afogamento",
+            "torre-atras-do-peao", "bispo-cavalo",
         )
         val IDEIAS_POR_ABERTURA = setOf("ideias-e4", "ideias-d4", "defesas-contra-e4", "gambito", "armadilhas-abertura")
         /** `[#68]`/`[#69]` ainda sem `Concept` no código. */
@@ -168,7 +200,7 @@ class KnowledgeTreeLote1Test {
         )
         val LICHESS_THEMES = setOf(
             "opening", "middlegame", "endgame", "advantage", "hangingPiece", "capturingDefender", "mateIn1", "backRankMate", "fork", "pin", "skewer",
-            "discoveredAttack", "doubleCheck", "deflection", "attraction", "defensiveMove", "advancedPawn", "pawnEndgame", "exposedKing", "kingsideAttack",
+            "discoveredAttack", "doubleCheck", "deflection", "attraction", "defensiveMove", "advancedPawn", "pawnEndgame", "rookEndgame", "exposedKing", "kingsideAttack",
         )
     }
 }

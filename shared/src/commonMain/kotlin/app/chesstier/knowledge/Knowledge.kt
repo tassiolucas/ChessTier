@@ -93,7 +93,10 @@ object KnowledgeTree {
       {"id": "rei-ativo", "track": "ENDGAME", "title": "Rei ativo no final", "conceptIds": ["king_activation"], "introLessonId": "final-rei-ativo", "puzzleThemes": ["endgame"]},
       {"id": "peao-passado", "track": "ENDGAME", "title": "Peão passado", "conceptIds": ["passed_pawn_push"], "prerequisites": ["rei-ativo"], "introLessonId": "final-peao-passado", "puzzleThemes": ["pawnEndgame", "advancedPawn"]},
       {"id": "regra-do-quadrado", "track": "ENDGAME", "title": "Regra do quadrado", "conceptIds": ["square_rule"], "prerequisites": ["peao-passado"], "introLessonId": "final-quadrado", "puzzleThemes": ["pawnEndgame"], "masteryRule": {"gamesToMaster": 3}},
-      {"id": "oposicao", "track": "ENDGAME", "title": "Oposição", "conceptIds": ["opposition"], "prerequisites": ["rei-ativo"], "introLessonId": "final-oposicao", "puzzleThemes": ["pawnEndgame"], "masteryRule": {"gamesToMaster": 3}}
+      {"id": "oposicao", "track": "ENDGAME", "title": "Oposição", "conceptIds": ["opposition"], "prerequisites": ["rei-ativo"], "introLessonId": "final-oposicao", "puzzleThemes": ["pawnEndgame"], "masteryRule": {"gamesToMaster": 3}},
+      {"id": "rei-e-peao", "track": "ENDGAME", "title": "Rei e peão contra rei", "conceptIds": ["king_in_front_of_pawn", "rook_pawn_draw"], "prerequisites": ["oposicao"], "introLessonId": "final-rei-frente-peao", "puzzleThemes": ["pawnEndgame"], "masteryRule": {"gamesToMaster": 3}},
+      {"id": "lucena", "track": "ENDGAME", "title": "Posição de Lucena", "conceptIds": ["lucena_bridge"], "prerequisites": ["peao-passado"], "introLessonId": "final-lucena", "puzzleThemes": ["rookEndgame"], "masteryRule": {"gamesToMaster": 3}},
+      {"id": "philidor", "track": "ENDGAME", "title": "Defesa de Philidor", "conceptIds": ["philidor_defense"], "prerequisites": ["peao-passado"], "introLessonId": "final-philidor", "puzzleThemes": ["rookEndgame"], "masteryRule": {"gamesToMaster": 3}}
     ]}
     """.trimIndent()
 

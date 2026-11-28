@@ -1,8 +1,10 @@
 # Currículo do ChessTier — rascunho para aprovação (#60)
 
-Status: **APROVADO em 28/11 (Mesa de aprovação); lote 1 implementado (37 nós) no PR da #60.**
-Decisões: (1) só `[ok]`/`[#68]`/`[#69]`, os `[—]` ficam para o lote 2; (2) sem detector = "praticado só por exercício"; (3) ideias por abertura vão para a #58; (4) maestria 2 na tática, 3 no resto (nós novos).
+Status: **APROVADO em 28/11 (Mesa de aprovação); lote 1 implementado (40 nós) no PR da #60.**
+Decisões: (1) só `[ok]`/`[#68]`/`[#69]`, os `[—]` ficam para o lote 2 (exceção abaixo: `rei-e-peao`, `lucena` e `philidor`, que já têm detector no código); (2) sem detector = "praticado só por exercício"; (3) ideias por abertura vão para a #58; (4) maestria 2 na tática, 3 no resto (nós novos).
 Ajustes do lote 1: `profilaxia` e `seguranca-do-rei` perderam o pré-requisito `rotina-pensamento` (é `[—]`); `posto-avancado`, `par-de-bispos`, `bispo-bom-ruim` e `quando-trocar` dependem de `peca-boa-ma`, que é só exercício e não trava (AC-AUL-30).
+Decisão do Gestor (regra do Tássio, "só os que têm detector"): `rei-e-peao`, `lucena` e `philidor` já têm detector no código (`king_in_front_of_pawn`/`rook_pawn_draw`, `lucena_bridge`, `philidor_defense`), então entram no lote 1 e passam de `[—]` a `[ok]`. Pré-requisitos: `rei-e-peao` mantém `oposicao`; `lucena` e `philidor` perderam `torre-atras-do-peao` e `mate-torre-rei` (lote 2) e usam `peao-passado` (o que existe hoje na trilha).
+**Pré-requisito `rotina-pensamento` (lote 2):** enquanto ele não existir na árvore, `profilaxia` fica sem pré-requisito e `seguranca-do-rei` fica só com `roque`. Quando `rotina-pensamento` entrar (lote 2), devolver o pré-requisito aos dois.
 Depois de aprovado, vira `KnowledgeTree` (`shared/.../knowledge/Knowledge.kt`), com testes de integridade.
 
 ## Como ler
@@ -10,7 +12,7 @@ Depois de aprovado, vira `KnowledgeTree` (`shared/.../knowledge/Knowledge.kt`), 
 Cada nó tem: **id** (estável; os 13 já existentes mantêm o id), **objetivo** em uma frase, **pré-req.**,
 **demonstrado em jogo** (conceito/detector de domínio; `—` = ainda sem detector, vira "praticado só por exercício"),
 **praticado** (tema de quebra-cabeça; nomes dos temas do Lichess, tradução na UI) e **o tutor diz** (explicação curta).
-Os nós marcados ✅ já existem na árvore atual (13). Total proposto: **60 nós** (13 existentes + 47 novos).
+Os nós marcados ✅ já existem na árvore atual (13). Total proposto: **60 nós** (13 existentes + 47 novos); lote 1 entregue: **40**.
 
 Ordem em degraus: **padrão antes de cálculo** — primeiro reconhecer a forma, depois calcular variantes.
 Trilhas: Abertura (A), Tática (T), Estratégia (E), Finais (F). Pré-requisitos podem cruzar trilhas.
@@ -62,7 +64,7 @@ Legenda de detector: `[ok]` conceito existe hoje · `[#68]`/`[#69]` detector pre
 | id | Objetivo | Pré-req. | Demonstrado | Praticado | O tutor diz |
 |---|---|---|---|---|---|
 | rotina-pensamento | Antes de mover: xeques, capturas, ameaças dele | pecas-soltas | — [—] | `short` | "Três perguntas antes de cada lance." |
-| profilaxia | Perguntar "o que ele quer?" e impedir | rotina-pensamento | — [#69] | `defensiveMove` | "Às vezes o melhor lance é impedir o dele." |
+| profilaxia | Perguntar "o que ele quer?" e impedir | — (rotina-pensamento no lote 2) | — [#69] | `defensiveMove` | "Às vezes o melhor lance é impedir o dele." |
 | coluna-aberta ✅ | Torre em coluna aberta | roque | `rook_open_file` [ok] | `endgame`, `middlegame` | "Torre ama coluna sem peões." |
 | coluna-semiaberta | Torre na coluna semiaberta contra peça fraca | coluna-aberta | — [#68] | `middlegame` | "Aponte a torre para o peão dele." |
 | setima-fileira | Torre na sétima fileira | coluna-aberta | — [#68] | `middlegame`, `endgame` | "Torre na sétima come peões e prende o rei." |
@@ -77,7 +79,7 @@ Legenda de detector: `[ok]` conceito existe hoje · `[#68]`/`[#69]` detector pre
 | peao-passado-meio | Criar e apoiar peão passado no meio-jogo | estrutura | `passed_pawn_push` [ok] | `advancedPawn` | "Peão passado é plano pronto." |
 | trocas ✅ | Trocar peças quando está na frente | pecas-soltas | `trades_when_ahead` [ok] | `advantage` | "Na frente, trocar simplifica." |
 | quando-trocar | Quando trocar e quando evitar trocas | trocas, peca-boa-ma | — [#69] | `middlegame` | "Troque a peça dele que ataca, mantenha a sua boa." |
-| seguranca-do-rei | Ler ataque ao rei e se defender | roque, rotina-pensamento | — [#68] | `exposedKing`, `kingsideAttack` | "Conte quem ataca o seu rei e quem o defende." |
+| seguranca-do-rei | Ler ataque ao rei e se defender | roque (+ rotina-pensamento no lote 2) | — [#68] | `exposedKing`, `kingsideAttack` | "Conte quem ataca o seu rei e quem o defende." |
 | plano-simples | Montar plano de 3 lances a partir da estrutura | peca-boa-ma, casa-fraca | — [—] | `middlegame` | "Onde estão os peões? O plano está lá." |
 
 ## Finais (12)
@@ -90,11 +92,11 @@ Legenda de detector: `[ok]` conceito existe hoje · `[#68]`/`[#69]` detector pre
 | peao-passado ✅ | Avançar o peão passado | rei-ativo | `passed_pawn_push` [ok] | `pawnEndgame`, `advancedPawn` | "Quem é passado, corre." |
 | regra-do-quadrado | Ver se o rei alcança o peão | peao-passado | — [#68] | `pawnEndgame` | "Desenhe o quadrado: o rei entra nele ou não." |
 | oposicao | Oposição direta em finais de peão | rei-ativo | — [#68] | `pawnEndgame` | "Quem tem a oposição manda no rei adversário." |
-| rei-e-peao | Vencer/empatar R+P × R | oposicao | — [—] | `pawnEndgame` | "Rei à frente do peão e na oposição, vence." |
+| rei-e-peao | Vencer/empatar R+P × R | oposicao | `king_in_front_of_pawn`, `rook_pawn_draw` [ok] | `pawnEndgame` | "Rei à frente do peão e na oposição, vence." |
 | afogamento | Reconhecer e evitar/forçar afogamento | rei-e-peao | — [—] | `stalemate` | "Sem lance legal e sem xeque é empate." |
 | torre-atras-do-peao | Torre atrás do peão passado | peao-passado | — [—] | `rookEndgame` | "Torre atrás, sempre." |
-| lucena | Vencer a posição de Lucena (ponte) | torre-atras-do-peao, mate-torre-rei | — [—] | `rookEndgame` | "Faça a ponte: a torre protege o rei do xeque." |
-| philidor | Empatar a posição de Philidor | torre-atras-do-peao | — [—] | `rookEndgame` | "Torre na 6ª fileira; quando o peão avançar, xeques por trás." |
+| lucena | Vencer a posição de Lucena (ponte) | peao-passado (lote 1; originais: torre-atras-do-peao, mate-torre-rei) | `lucena_bridge` [ok] | `rookEndgame` | "Faça a ponte: a torre protege o rei do xeque." |
+| philidor | Empatar a posição de Philidor | peao-passado (lote 1; original: torre-atras-do-peao) | `philidor_defense` [ok] | `rookEndgame` | "Torre na 6ª fileira; quando o peão avançar, xeques por trás." |
 | bispo-cavalo | Valor relativo de B × C nos finais | rei-ativo | — [—] | `endgame` | "Bispo em campo aberto; cavalo em posição fechada." |
 
 ## Totais e pontos para decidir

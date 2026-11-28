@@ -250,14 +250,15 @@
 ### AC-AUL-29: o primeiro lote da árvore só tem conceitos com detector ou com detector a caminho
 - **Pedido:** "Primeiro lote: só os conceitos que já têm detector ([ok]) ou detector a caminho ([#68]/[#69]); os [—] ficam para o lote 2." (Mesa de aprovação, 2026-11-28, decisão 1 das 4 perguntas do currículo da #60)
 - **Critério:**
-  - A árvore tem 37 nós: Abertura 5, Tática 12, Estratégia 16, Finais 4 (os 13 antigos mantêm o id; 24 novos).
-  - Nenhum nó marcado `[—]` no `docs/conteudo/CURRICULO.md` está na árvore.
+  - A árvore tem 40 nós: Abertura 5, Tática 12, Estratégia 16, Finais 7 (os 13 antigos mantêm o id; 27 novos).
+  - Nenhum nó que continua `[—]` no `docs/conteudo/CURRICULO.md` está na árvore. `rei-e-peao`, `lucena` e `philidor` já têm detector no código (regra do Tássio: "só os que têm detector"), viraram `[ok]` e entram no lote 1.
+  - `profilaxia` e `seguranca-do-rei` ficam sem o pré-requisito `rotina-pensamento` enquanto ele for lote 2.
   - O grafo é íntegro: ids únicos, sem ciclo, todo pré-requisito existe, todo conceito existe em `Concept`, as 4 trilhas não estão vazias.
   - Todo nó tem `puzzleThemes` e `introLessonId` (id reservado para a #67) únicos.
 - **Prova:** unit (`KnowledgeTreeLote1Test`).
 - **Roteiro:** unit
 - **Issue/PR:** #60
-- **Status conhecido:** entregue no PR do lote 1. Lote 2 (os `[—]`) segue na #60.
+- **Status conhecido:** entregue no PR do lote 1 (40 nós). Lote 2 (os `[—]` restantes) segue na #60.
 
 ### AC-AUL-30: conceito sem detector aparece como "praticado só por exercício"
 - **Pedido:** "Os conceitos sem detector aparecem na árvore como 'praticados só por exercício'." (Mesa de aprovação, 2026-11-28, decisão 2)

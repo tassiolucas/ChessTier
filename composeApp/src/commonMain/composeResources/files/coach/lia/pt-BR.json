@@ -828,6 +828,21 @@
         "@warm Assunto novo: {titulo}. Veja só: a oposição decide quem manda no final de peões.",
         "Vamos treinar {titulo}: a oposição decide quem manda no final de peões.",
         "@funny Hoje o tema é {titulo}. A oposição decide quem manda no final de peões, e prometo que é divertido."
+      ],
+      "KING_IN_FRONT_OF_PAWN": [
+        "@warm Assunto novo: {titulo}. Veja só: o rei na frente do peão abre caminho para ele.",
+        "Vamos treinar {titulo}: o rei na frente do peão abre caminho para ele.",
+        "@funny Hoje o tema é {titulo}. O rei na frente do peão abre caminho para ele, e prometo que é divertido."
+      ],
+      "LUCENA_BRIDGE": [
+        "@warm Assunto novo: {titulo}. Veja só: a ponte da Lucena protege o rei dos xeques e coroa o peão.",
+        "Vamos treinar {titulo}: a ponte da Lucena protege o rei dos xeques e coroa o peão.",
+        "@funny Hoje o tema é {titulo}. A ponte da Lucena protege o rei dos xeques e coroa o peão, e prometo que é divertido."
+      ],
+      "PHILIDOR_DEFENSE": [
+        "@warm Assunto novo: {titulo}. Veja só: a defesa de Philidor segura o empate contra torre e peão.",
+        "Vamos treinar {titulo}: a defesa de Philidor segura o empate contra torre e peão.",
+        "@funny Hoje o tema é {titulo}. A defesa de Philidor segura o empate contra torre e peão, e prometo que é divertido."
       ]
     },
     "KNOWLEDGE_MASTERED": {
@@ -955,6 +970,21 @@
         "@warm Você dominou: {titulo}! Agora você toma a oposição.",
         "{titulo}: dominado. Dá para ver: você toma a oposição.",
         "@funny Pronto: você toma a oposição. {titulo} é seu. Que pena para mim!"
+      ],
+      "KING_IN_FRONT_OF_PAWN": [
+        "@warm Você dominou: {titulo}! Agora você põe o rei na frente do peão.",
+        "{titulo}: dominado. Dá para ver: você põe o rei na frente do peão.",
+        "@funny Pronto: você põe o rei na frente do peão. {titulo} é seu. Que pena para mim!"
+      ],
+      "LUCENA_BRIDGE": [
+        "@warm Você dominou: {titulo}! Agora você constrói a ponte da Lucena.",
+        "{titulo}: dominado. Dá para ver: você constrói a ponte da Lucena.",
+        "@funny Pronto: você constrói a ponte da Lucena. {titulo} é seu. Que pena para mim!"
+      ],
+      "PHILIDOR_DEFENSE": [
+        "@warm Você dominou: {titulo}! Agora você segura o empate com a defesa de Philidor.",
+        "{titulo}: dominado. Dá para ver: você segura o empate com a defesa de Philidor.",
+        "@funny Pronto: você segura o empate com a defesa de Philidor. {titulo} é seu. Que pena para mim!"
       ]
     },
     "PHASE_TIP": {
