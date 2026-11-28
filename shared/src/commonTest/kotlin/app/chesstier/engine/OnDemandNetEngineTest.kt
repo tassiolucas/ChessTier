@@ -33,6 +33,7 @@ private class RecordingEngine(val name: String) : ChessEngine {
 private val MAIA_1500 = EngineSettings(kind = EngineKind.HUMAN_MAIA, maiaRatingBin = 1500)
 
 @OptIn(ExperimentalCoroutinesApi::class)
+// Sem AC-… no livro de aceite para as redes sob demanda (#509); critério do pedido do Tássio: 1ª partida baixa as redes sem travar; sem rede, mensagem clara.
 class OnDemandNetEngineTest {
     private fun nets(source: FakeSource, disk: FakeDisk = FakeDisk(), wifiOnly: Boolean = false, onWifi: Boolean = true) =
         EngineNets(source, disk, { wifiOnly }, { onWifi })
