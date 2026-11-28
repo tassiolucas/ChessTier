@@ -442,7 +442,6 @@ trail-raffi/aberta-paisagem-fonte13: alvo de toque pequeno: "Jogar" 104x44dp (m�
 trail-raffi/aberta-paisagem-fonte13: alvo de toque pequeno: "‹" 26x40dp (mínimo 48dp)
 trail-raffi/aberta-paisagem: alvo de toque pequeno: "Jogar" 92x44dp (mínimo 48dp)
 trail-raffi/aberta-paisagem: alvo de toque pequeno: "‹" 22x30dp (mínimo 48dp)
-trail-raffi/aberta-retrato-fonte13: "QUEBRA-CABEÇA": palavra quebrada no meio em 2 linhas
 trail-raffi/aberta-retrato-fonte13: alvo de toque pequeno: "Jogar" 104x44dp (mínimo 48dp)
 trail-raffi/aberta-retrato-fonte13: alvo de toque pequeno: "‹" 26x40dp (mínimo 48dp)
 trail-raffi/aberta-retrato: alvo de toque pequeno: "Jogar" 92x44dp (mínimo 48dp)
@@ -498,14 +497,12 @@ trail-raffi/bloqueada-retrato: alvo de toque pequeno: "Rua dos Gatos 0–400 Sar
 trail-raffi/bloqueada-retrato: no fim da rolagem "5 Estádio da Colina 1200–1400 A torcida " fica abaixo da área visível (771 > 741px)
 trail-sarah/com-progresso-paisagem-fonte13: alvo de toque pequeno: "Jogar" 104x44dp (mínimo 48dp)
 trail-sarah/com-progresso-paisagem: alvo de toque pequeno: "Jogar" 92x44dp (mínimo 48dp)
-trail-sarah/com-progresso-retrato-fonte13: "QUEBRA-CABEÇA": palavra quebrada no meio em 2 linhas
 trail-sarah/com-progresso-retrato-fonte13: alvo de toque pequeno: "Jogar" 104x44dp (mínimo 48dp)
 trail-sarah/com-progresso-retrato: alvo de toque pequeno: "Jogar" 92x44dp (mínimo 48dp)
 trail-sarah/vazio-paisagem-fonte13: alvo de toque pequeno: "Jogar" 104x44dp (mínimo 48dp)
 trail-sarah/vazio-paisagem-fonte13: alvo de toque pequeno: "‹" 26x40dp (mínimo 48dp)
 trail-sarah/vazio-paisagem: alvo de toque pequeno: "Jogar" 92x44dp (mínimo 48dp)
 trail-sarah/vazio-paisagem: alvo de toque pequeno: "‹" 22x30dp (mínimo 48dp)
-trail-sarah/vazio-retrato-fonte13: "QUEBRA-CABEÇA": palavra quebrada no meio em 2 linhas
 trail-sarah/vazio-retrato-fonte13: alvo de toque pequeno: "Jogar" 104x44dp (mínimo 48dp)
 trail-sarah/vazio-retrato-fonte13: alvo de toque pequeno: "‹" 26x40dp (mínimo 48dp)
 trail-sarah/vazio-retrato: alvo de toque pequeno: "Jogar" 92x44dp (mínimo 48dp)
