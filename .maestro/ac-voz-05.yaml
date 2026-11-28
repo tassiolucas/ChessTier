@@ -1,0 +1,27 @@
+# AC-VOZ-05: avançar corta a fala atual e a próxima toca
+# Critério do livro (docs/aceite/voz.md): tocar em "Próxima posição" durante a fala corta o áudio e a fala seguinte começa em até 300 ms.
+# Limite: a parte 2 do critério (sem corte sem toque) está em ac-voz-05-sem-corte e ac-rev-02.
+# `§espera§` (optional) é só uma pausa: o Maestro espera o timeout inteiro para a fala correr.
+# Atalhos de debug: docs/qa/atalhos.md. A semente só vale na partida do processo (troca de tela = stopApp + openLink). Prints: <roteiro>-NN-<passo>.
+# voz: min-cortada=1 cortada-play-ms=300 sem-tts-sarah
+appId: chesstier.app
+---
+- clearState
+- openLink: chesstier-debug://open/puzzle/1?name=Teste&coach=sarah&firstSteps=1&games=4&completed=0&solve=1
+- extendedWaitUntil:
+    visible: "Posição 1 de .*"
+    timeout: 60000
+- takeScreenshot: ac-voz-05-01-posicao-inicial
+- extendedWaitUntil:
+    visible: "Próxima posição"
+    timeout: 60000
+- takeScreenshot: ac-voz-05-02-durante-a-fala
+- tapOn: "Próxima posição"
+- extendedWaitUntil:
+    visible: "Posição 2 de .*"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "§espera§"
+    timeout: 8000
+    optional: true
+- takeScreenshot: ac-voz-05-03-segunda-posicao

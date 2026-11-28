@@ -1,5 +1,6 @@
 package app.chesstier
 
+import app.chesstier.coach.writer.EventCatalog
 import app.chesstier.coach.writer.PhraseBank
 import app.chesstier.coach.writer.stripTermMarks
 import app.chesstier.coach.writer.termMarks
@@ -28,6 +29,26 @@ class SarahEventCatalogTest {
 
     @Test fun loadsAll336LinesFromTheJson() {
         assertEquals(336, catalog().size)
+    }
+
+    /** Eventos e bordões: toda fala do catálogo leva a tag de voz do pacote publicado (#622). */
+    @Test fun everyLineAndFlourishHasAVoiceTag() {
+        val root = Json.parseToJsonElement(file.readText()).jsonObject
+        val items = listOf("eventos", "bordoes").flatMap { section -> (root.getValue(section) as JsonArray).map { section to it.jsonObject } }
+        assertEquals(336 + 12, items.size, "eventos + bordões")
+        val untagged = items.filter { (_, o) -> o["tag"]?.jsonPrimitive?.content.isNullOrBlank() }.map { (s, o) -> "$s/${o.getValue("id").jsonPrimitive.content}" }
+        assertTrue(untagged.isEmpty(), "falas sem tag: $untagged")
+        val unknown = items.map { (_, o) -> o.getValue("tag").jsonPrimitive.content }.toSet() - KNOWN_TAGS
+        assertTrue(unknown.isEmpty(), "tags fora do vocabulário do pacote de voz: $unknown")
+    }
+
+    @Test fun theCatalogParserExposesTagsAndExpressions() {
+        val catalog = EventCatalog.parse(file.readText())
+        val falas = (Json.parseToJsonElement(file.readText()).jsonObject["falas"] as JsonArray).size
+        assertEquals(336 + falas, catalog.size, "eventos + falas fixas (#651)")
+        assertEquals(0, catalog.family("ESTADO").count { it.tag == null })
+        assertEquals(listOf("confident"), catalog.variants("ESTADO", "virada_ruim").map { it.expression }.distinct())
+        assertEquals(setOf("playful", "concerned", "calm"), listOf("acerto", "alerta", "calma").flatMap { catalog.flourishes(it) }.map { it.tag }.toSet())
     }
 
     @Test fun theLegacyPhraseBankStillParsesWithTheNewSection() {
@@ -89,6 +110,7 @@ class SarahEventCatalogTest {
 
     private companion object {
         val ID = Regex("""[A-Z_]+((\.[a-z0-9_]+)+\.\d+|\.\d+)""")
+        val KNOWN_TAGS = setOf("warm", "concerned", "excited", "happy", "thoughtful", "playful", "calm")
         // Famílias presas a um lance da partida: a peça vai na seta, não na voz. As demais (PLANO, NOME...) explicam um conceito.
         val EVENT_FAMILIES = setOf("ALERTA", "ERRO", "TATICA", "DICA", "PERDIDA", "ADVERSARIO")
         val PIECE = Regex("""(?U)\b(cavalos?|bispos?|torres?|damas?|pe[õã]o|pe[õo]es)\b""", RegexOption.IGNORE_CASE)

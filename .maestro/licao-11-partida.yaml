@@ -1,0 +1,24 @@
+# Lição 11 (partida: Cuidado com o afogado), com 10 lições concluídas pela semente.
+# Atalhos de debug: docs/qa/atalhos.md (a semente só vale na partida do processo: troca de tela = stopApp + openLink). Roda pelo scripts/qa/run-maestro.sh,
+# que limpa o logcat antes, grava ChessTier/Voice (e ChessTier) em logcat.txt da pasta do roteiro e copia os prints com o nome do takeScreenshot.
+# Cada passo afirma texto concreto da tela esperada (título, botão, balão): tela vazia ou errada FALHA o roteiro (nada de assertVisible ".*").
+# Cabeçalho real da partida da lição (match_plate = "ANDAR %1$d · %2$s"): "ANDAR 1 · SARAH" (QA reteste, manual/licao-11-tela.png); não existe "LIÇÃO 11" no topo.
+appId: chesstier.app
+---
+- clearState
+- openLink: chesstier-debug://open/lesson-match/11?name=Teste&coach=sarah&firstSteps=1&completed=10&games=4&anim=fast
+- extendedWaitUntil:
+    visible: "ANDAR 1 · SARAH"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "Primeira partida"
+    commands:
+      - tapOn: "Começar"
+- assertNotVisible: "Primeira partida"
+- assertVisible: "Sem lances ainda"
+- takeScreenshot: licao-11-01-partida-aberta
+- waitForAnimationToEnd:
+    timeout: 8000
+- assertVisible: "ANDAR 1 · SARAH"
+- takeScreenshot: licao-11-02-fala-da-licao

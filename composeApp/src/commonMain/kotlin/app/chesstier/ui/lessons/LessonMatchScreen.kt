@@ -1,5 +1,6 @@
 package app.chesstier.ui.lessons
 
+import app.chesstier.ui.BoardColumn
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,6 +13,8 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,7 +33,6 @@ import app.chesstier.resources.*
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.kit.DsButton
-import app.chesstier.ui.SpeechBubble
 import app.chesstier.ui.match.lessonBust
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -62,16 +64,16 @@ fun LessonMatchScreen(
     onResign: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        BoardColumn(Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
             Text(ui.kicker, style = MaterialTheme.typography.labelMedium.copy(color = ChessTier.colors.accent))
             ResidentHeader(ui)
-            SpeechBubble(ui.speech, Modifier.fillMaxWidth())
+            LessonSpeechBubble(ui.speech)
             ChessBoardView(
                 placement = ui.placement, userColor = PlayerColor.WHITE, orientation = null, highlight = null,
-                modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+                modifier = Modifier.board().aspectRatio(1f),
             )
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
+                Column(Modifier.weight(1f).padding(end = 8.dp)) {
                     Text(ui.turn, style = MaterialTheme.typography.labelLarge)
                     Text(stringResource(Res.string.lesson_match_no_moves), style = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support))
                 }

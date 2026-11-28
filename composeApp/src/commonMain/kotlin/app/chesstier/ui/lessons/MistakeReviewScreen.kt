@@ -1,5 +1,7 @@
 package app.chesstier.ui.lessons
 
+import app.chesstier.coach.reaction.Expression
+import app.chesstier.ui.BoardColumn
 import app.chesstier.ui.SolvePhase
 import app.chesstier.ui.rememberSolvePhase
 import app.chesstier.resources.solve_bubble
@@ -7,7 +9,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.platform.testTag
+import app.chesstier.ui.PromotionFlow
+import app.chesstier.ui.PromotionPicker
+import app.chesstier.ui.PromotionRequest
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -30,6 +37,7 @@ import app.chesstier.game.PlayerColor
 import app.chesstier.puzzle.PuzzleAttempt
 import app.chesstier.puzzle.PuzzleHint
 import app.chesstier.resources.*
+import app.chesstier.lessons.LessonMoment
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
@@ -45,8 +53,16 @@ import org.jetbrains.compose.resources.stringResource
  * Treino livre (#569): reviews the positions the player got wrong anywhere in the app, in spaced repetition. Each position says where
  * it came from and its theme; a right answer on a new day moves it along, a wrong one starts it over. Never touches lesson progress.
  */
+internal const val REVIEW_BOARD_TAG = "review-board"
+
 @Composable
-fun MistakeReviewScreen(facade: TrainingFacade, onBack: () -> Unit, onPlay: () -> Unit) {
+fun MistakeReviewScreen(facade: TrainingFacade, onBack: () -> Unit, onPlay: () -> Unit) =
+    ProvideLessonVoice(facade) { MistakeReviewBody(facade, onBack, onPlay) }
+
+@Composable
+private fun MistakeReviewBody(facade: TrainingFacade, onBack: () -> Unit, onPlay: () -> Unit) {
+    val lines = LocalLessonLines.current
+    var attempts by remember { mutableStateOf(0) }
     val run by facade.puzzleRun.collectAsState()
     val log by facade.mistakes.collectAsState()
     val scope = rememberCoroutineScope()
@@ -56,65 +72,82 @@ fun MistakeReviewScreen(facade: TrainingFacade, onBack: () -> Unit, onPlay: () -
     LaunchedEffect(Unit) { if (facade.puzzleRun.value == null) unavailable = !facade.startMistakeReview() }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { scope.launch { facade.endPuzzle() } } }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    BoardColumn(Modifier.padding(16.dp)) {
         DsButton(stringResource(Res.string.lesson_back), onBack)
         Text(stringResource(Res.string.review_title), style = MaterialTheme.typography.titleLarge.copy(color = ChessTier.colors.ink))
         if (unavailable) {
             MistakeReviewEmpty(hasPending = log.pending.isNotEmpty(), onPlay = onPlay)
-            return@Column
+            return@BoardColumn
         }
-        val current = run ?: return@Column
+        val current = run ?: return@BoardColumn
         val opening = rememberPuzzleOpening(current)
         val shownFen = opening.fenToShow(current.fen)
         val shownGame = remember(shownFen) { ChessGame.fromFen(shownFen) }
         val game = remember(current.fen) { ChessGame.fromFen(current.fen) }
         val startFen = remember(current.puzzleId) { current.fen }
         val white = game.fen().split(' ').getOrNull(1) != "b"
+        // The pawn that reaches the last rank asks which piece: the answer can be a knight or a rook (#667).
+        val promotion = remember(current.fen) { PromotionFlow() }
+        fun playMove(uci: String, to: String) {
+            facade.cutSpeech() // lance da pessoa corta o que toca (#674)
+            scope.launch {
+                val attempt = facade.puzzleMove(uci)
+                wrong = attempt == PuzzleAttempt.Wrong
+                attempts++
+                if ((attempt as? PuzzleAttempt.Correct)?.solved == true) solvedTo = to
+            }
+        }
         val interaction = remember(current.fen, current.solved, opening.ready) {
-            BoardInteraction(
-                canPick = { sq -> opening.ready && !current.solved && game.pieceAt(sq)?.let { it.isUpperCase() == white } == true },
-                targetsFrom = { sq -> game.legalMoves().filter { it.from == sq }.map { it.to }.toSet() },
-                onMove = { from, to ->
-                    val promo = game.promotionChoices(from, to).firstOrNull { it.lowercaseChar() == 'q' }
-                    scope.launch {
-                        val attempt = facade.puzzleMove(from + to + (promo?.lowercaseChar() ?: ""))
-                        wrong = attempt == PuzzleAttempt.Wrong
-                        if ((attempt as? PuzzleAttempt.Correct)?.solved == true) solvedTo = to
-                    }
-                },
-            )
+            puzzleBoardInteraction(
+                game, white, canMove = opening.ready && !current.solved,
+                onPromotion = { from, to, choices -> promotion.begin(PromotionRequest(from, to, choices, white)) },
+            ) { uci, to -> playMove(uci, to) }
         }
         facade.reviewedMistake()?.let { MistakeOriginCard(it) }
         val hint = current.hint
         val phase = rememberSolvePhase(current.solved, current.fen)
-        ChessBoardView(
-            placement = shownGame.placement,
-            userColor = if (white) PlayerColor.WHITE else PlayerColor.BLACK,
-            orientation = null,
-            highlight = opening.highlight(current.fen, startFen)?.let { MoveHighlight(it.first, it.second, awaitingBoard = false) },
-            hintArrow = (hint as? PuzzleHint.FullMove)?.let { it.move.from to it.move.to },
-            flashSquares = (hint as? PuzzleHint.FromSquare)?.let { setOf(it.square) } ?: emptySet(),
-            interaction = interaction,
-            modifier = Modifier.fillMaxWidth(),
-            solvedSquare = solvedTo.takeIf { current.solved },
-        )
-        val message = when {
-            !opening.ready -> stringResource(Res.string.lesson_puzzle_opponent_move)
-            current.solved && phase == SolvePhase.CELEBRATING -> stringResource(Res.string.solve_bubble)
-            current.solved -> stringResource(Res.string.lesson_puzzle_right)
-            wrong -> stringResource(Res.string.lesson_puzzle_wrong)
-            hint != null -> lessonPuzzleHintText(hint).orEmpty()
-            else -> stringResource(Res.string.lesson_puzzle_prompt)
+        Box(Modifier.board()) {
+            ChessBoardView(
+                placement = shownGame.placement,
+                userColor = if (white) PlayerColor.WHITE else PlayerColor.BLACK,
+                orientation = null,
+                highlight = opening.highlight(current.fen, startFen)?.let { MoveHighlight(it.first, it.second, awaitingBoard = false) },
+                hintArrow = (hint as? PuzzleHint.FullMove)?.let { it.move.from to it.move.to },
+                flashSquares = (hint as? PuzzleHint.FromSquare)?.let { setOf(it.square) } ?: emptySet(),
+                interaction = interaction,
+                modifier = Modifier.fillMaxWidth().testTag(REVIEW_BOARD_TAG),
+                solvedSquare = solvedTo.takeIf { current.solved },
+            )
+            promotion.pending?.let { request ->
+                PromotionPicker(
+                    request,
+                    onPick = { piece -> promotion.pick(piece)?.let { playMove(it.from + it.to + it.promotion, it.to) } },
+                    onCancel = promotion::cancel,
+                    modifier = Modifier.matchParentSize(),
+                )
+            }
         }
-        Text(message, color = ChessTier.colors.ink)
+        // Falas gerais da Sarah (#623): a revisão não é de uma lição só. O resto é estado da tela.
+        val hintLine = lessonPuzzleHint(current.hint)
+        val (message, mood, aloud, detail) = when {
+            !opening.ready -> Bubble(stringResource(Res.string.lesson_puzzle_opponent_move), Expression.NEUTRAL, true)
+            current.solved -> Bubble(
+                lines.pick(0, LessonMoment.RIGHT, log.pending.size) ?: stringResource(if (phase == SolvePhase.CELEBRATING) Res.string.solve_bubble else Res.string.lesson_puzzle_right),
+                Expression.CELEBRATING, true,
+            )
+            wrong -> Bubble(lines.pick(0, LessonMoment.HELP) ?: stringResource(Res.string.lesson_puzzle_wrong), Expression.WORRIED, true)
+            hintLine != null -> Bubble(hintLine.spoken, Expression.NEUTRAL, true, hintLine.detail)
+            else -> Bubble(stringResource(Res.string.lesson_puzzle_prompt), Expression.NEUTRAL, true)
+        }
+        SarahSays(message, mood = mood, speak = aloud, replay = attempts, detail = detail)
         if (phase == SolvePhase.READY) {
             DsButton(
                 stringResource(Res.string.lesson_puzzle_next),
-                { scope.launch { val seen = facade.reviewedMistake()?.id; facade.endPuzzle(); wrong = false; solvedTo = null; unavailable = !facade.startMistakeReview(skip = seen) } },
+                { facade.cutSpeech(); scope.launch { val seen = facade.reviewedMistake()?.id; facade.endPuzzle(); wrong = false; solvedTo = null; unavailable = !facade.startMistakeReview(skip = seen) } },
                 Modifier.fillMaxWidth(), primary = true,
             )
         } else {
-            DsButton(stringResource(Res.string.lesson_puzzle_hint), { if (opening.ready) facade.puzzleHint() }, Modifier.fillMaxWidth())
+            DsButton(stringResource(Res.string.lesson_puzzle_hint), { if (opening.ready) { facade.cutSpeech(); facade.puzzleHint() } }, Modifier.fillMaxWidth())
         }
     }
 }

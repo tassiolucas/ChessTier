@@ -107,7 +107,9 @@ fun BoardPickerScreen(
     val applied = stringResource(Res.string.board_picker_applied, current.displayName)
     val colors = ChessTier.colors
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 17.dp)) {
+    // The grid scrolls; the confirm button is a fixed footer, so it is on screen at any height or font scale (#475).
+    Column(Modifier.fillMaxSize()) {
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 17.dp, end = 17.dp, top = 12.dp)) { // top: the title never touches the screen edge in landscape (#570)
             Text(title, style = ChessTier.type.characterName.copy(color = colors.ink))
             Text(
                 subtitle,
@@ -129,15 +131,16 @@ fun BoardPickerScreen(
                     if (pair.size == 1) Box(Modifier.weight(1f))
                 }
             }
-            if (confirm != null) {
-                ChessButton(
-                    label = confirm.label,
-                    kind = ButtonKind.Primary,
-                    onClick = { confirm.onConfirm(current) },
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                )
-            }
         }
+        if (confirm != null) {
+            ChessButton(
+                label = confirm.label,
+                kind = ButtonKind.Primary,
+                onClick = { confirm.onConfirm(current) },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 17.dp, vertical = 8.dp),
+            )
+        }
+    }
         if (notice != null) {
             Text(
                 applied,

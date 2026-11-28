@@ -1,0 +1,29 @@
+# AC-VOZ-04: primeira fala da partida tem voz com cache frio
+# Critério do livro (docs/aceite/voz.md): a saudação toca áudio do pacote (`motor=pack` e `play`, sem `miss`).
+# Limite: o roteiro não joga lances, então só a saudação é medida (o critério pede também os 3 primeiros balões); rode com o app recém-instalado (run-maestro.sh instala o APK e o clearState limpa o cache).
+# `§espera§` (optional) é só uma pausa: o Maestro espera o timeout inteiro para a fala correr.
+# Atalhos de debug: docs/qa/atalhos.md. A semente só vale na partida do processo (troca de tela = stopApp + openLink). Prints: <roteiro>-NN-<passo>.
+# voz: primeiras-pack=1 sem-miss sem-tts-sarah
+appId: chesstier.app
+---
+- clearState
+- openLink: chesstier-debug://open/free-match?name=Teste&coach=sarah&firstSteps=1&games=4&floor=1&oelo=800&color=white&anim=fast
+- extendedWaitUntil:
+    visible: "Sem lances ainda"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "Primeira partida"
+    commands:
+      - tapOn: "Começar"
+- assertNotVisible: "Primeira partida"
+- assertVisible: "Sem lances ainda"
+- extendedWaitUntil:
+    visible: "Peças no lugar.*|Respira fundo.*|Sem pressa.*|Hoje vale.*|Estou aqui.*|Centro, desenvolvimento.*|Vamos treinar.*|Mais uma partida.*|Confio no seu jogo.*"
+    timeout: 30000
+- takeScreenshot: ac-voz-04-01-saudacao
+- extendedWaitUntil:
+    visible: "§espera§"
+    timeout: 10000
+    optional: true
+- takeScreenshot: ac-voz-04-02-apos-saudacao

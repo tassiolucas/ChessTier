@@ -154,6 +154,76 @@ android {
     }
 }
 
+// ---------------------------------------------------------------------------
+// Pacote inicial de voz dentro do APK (assets/voz-inicial): as falas das primeiras telas (famílias em voice-seed-families.txt)
+// nunca dependem de rede. Baixadas da R2 uma vez no build (cache em ~/.gradle/chesstier-voice-seed, por hash do clipe) e conferidas
+// contra o tamanho do manifest; sem rede no build, usa o cache. O MP3 não entra no Git (como os motores). Sem voiceBaseUrl, sem pacote.
+// ---------------------------------------------------------------------------
+// Base URL of the coach voice pack (public R2 host, same as KtorAssetSource.MANIFEST_URL; no trailing slash).
+// Default = the public host, so no -P is needed. -PvoiceBaseUrl=... / VOICE_BASE_URL override it; an explicit
+// empty value turns the voice off (text only). Nothing secret goes here.
+val voiceBaseUrl = (project.findProperty("voiceBaseUrl") as String? ?: System.getenv("VOICE_BASE_URL") ?: "https://pub-5c1f24bd7127460f93ad539d4927bad2.r2.dev").trim().trimEnd('/')
+require(voiceBaseUrl.isEmpty() || Regex("https://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~/-]*)?").matches(voiceBaseUrl)) { "voiceBaseUrl must be an https URL" }
+val voiceSeedCoach = "sarah"
+val voiceSeedVersion = 1
+val voiceSeedCache = File(gradle.gradleUserHomeDir, "chesstier-voice-seed")
+val voiceSeedOut = layout.buildDirectory.dir("voice-seed")
+val voiceSeedFamilies = file("voice-seed-families.txt").readLines().map { it.substringBefore('#').trim() }.filter { it.isNotEmpty() }.toSet()
+
+val prepareVoiceSeed by tasks.registering {
+    description = "Baixa o pacote inicial de voz (famílias de voice-seed-families.txt) para assets/voz-inicial."
+    val out = voiceSeedOut
+    val base = voiceBaseUrl
+    val families = voiceSeedFamilies
+    inputs.property("voiceBaseUrl", base)
+    inputs.property("families", families.sorted())
+    inputs.file("voice-seed-families.txt")
+    outputs.dir(out)
+    doLast {
+        val target = File(out.get().asFile, "assets/voz-inicial/$voiceSeedCoach/$voiceSeedVersion")
+        target.deleteRecursively()
+        if (base.isEmpty()) return@doLast // build sem voz: sem pacote inicial
+        target.mkdirs()
+        val cache = File(voiceSeedCache, "$voiceSeedCoach/$voiceSeedVersion").apply { mkdirs() }
+        val url = "$base/$voiceSeedCoach/$voiceSeedVersion"
+        val manifestCache = File(cache, "manifest.json")
+        val fresh = runCatching { uri("$url/manifest.json").toURL().readText() }.getOrNull()
+        if (fresh != null) manifestCache.writeText(fresh)
+        else if (!manifestCache.exists()) throw GradleException("Sem rede e sem cache do manifest de voz em $manifestCache: o APK precisa do pacote inicial (ou use -PvoiceBaseUrl= para um build sem voz).")
+        @Suppress("UNCHECKED_CAST")
+        val lines = (groovy.json.JsonSlurper().parseText(manifestCache.readText()) as Map<String, Any?>)["lines"] as Map<String, Map<String, Any?>>
+        // Manifest enxuto: todas as falas e só os campos que o app lê; as que não vêm no APK seguem "a caminho" e baixam sob demanda.
+        val slim = lines.toSortedMap().mapValues { (_, e) -> e.filterKeys { it in setOf("id", "pack", "durationMs", "alignment", "bytes") } }
+        File(target, "manifest.json").writeText(groovy.json.JsonOutput.toJson(mapOf("schema" to 1, "coachId" to voiceSeedCoach, "voiceVersion" to voiceSeedVersion, "lines" to slim)))
+        var n = 0
+        var total = 0L
+        for ((hash, e) in lines.toSortedMap()) {
+            if ((e["id"] as String).substringBefore('.') !in families) continue
+            val files = listOfNotNull("$hash.mp3", e["alignment"] as String?)
+            for (name in files) {
+                val cached = File(cache, name)
+                if (!cached.exists() || cached.length() == 0L) download("$url/$name", cached)
+                if (name.endsWith(".mp3")) {
+                    val expected = (e["bytes"] as Number?)?.toLong() ?: 0L
+                    if (expected > 0 && cached.length() != expected) { cached.delete(); throw GradleException("Clipe de voz ${e["id"]}: ${cached.length()} bytes, o manifest diz $expected") }
+                    n++
+                }
+                total += cached.length()
+                cached.copyTo(File(target, name), overwrite = true)
+            }
+        }
+        logger.lifecycle("Pacote inicial de voz: $n falas, ${"%.2f".format(total / 1e6)} MB (mp3 + alinhamento) em assets/voz-inicial")
+    }
+}
+
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.configureEach { dependsOn(prepareVoiceSeed) }
+tasks.matching { it.name.startsWith("generate") && it.name.endsWith("Assets") }.configureEach { dependsOn(prepareVoiceSeed) }
+tasks.matching { it.name.startsWith("lint") || it.name.contains("Lint") }.configureEach { dependsOn(prepareVoiceSeed) }
+
+android {
+    sourceSets["main"].assets.srcDir(voiceSeedOut.map { it.dir("assets") })
+}
+
 // Release signing (upload key) comes only from the environment. With none of the variables set,
 // release stays unsigned and local builds work; with only some set, fail fast.
 class ReleaseSigning(val storeFile: File, val storePassword: String, val keyAlias: String, val keyPassword: String)
@@ -196,7 +266,9 @@ android {
         versionName = System.getenv("ANDROID_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "0.1.0"
         // Os motores embutidos são só arm64 (praticamente todos os celulares atuais).
         ndk { abiFilters += "arm64-v8a" }
+        buildConfigField("String", "VOICE_BASE_URL", "\"$voiceBaseUrl\"")
     }
+    buildFeatures { buildConfig = true }
     if (releaseSigning != null) {
         signingConfigs.create("release") {
             storeFile = releaseSigning.storeFile

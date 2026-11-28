@@ -70,3 +70,64 @@ O teste `SarahEventCatalogTest` roda estas regras sobre as 336 falas. Qualquer f
 ## 7. Revisão deste catálogo
 
 A v1 saiu do rascunho do Anexo A. Foram reescritas 13 falas que violavam as regras 6.1 do rascunho: 3 fora de 40 a 110 caracteres, 7 com mais de 2 períodos, 2 com peça concreta em família de evento e 1 com "atento". O Anexo A da spec fica como histórico; **a fonte do texto passa a ser o JSON**.
+
+## 8. Falas das lições (lote 2, #623)
+
+Seção `licoes` do mesmo JSON, ids `LICAO.l<NN>_<momento>.<N>` (`geral` vale para qualquer lição). Valem as regras da seção 3. Lição de quebra-cabeça (1 a 8) tem abertura, dois acertos, ajuda e fechamento; lição de partida (9 a 15) só tem abertura, porque o acerto, o erro e o fim da partida já são do catálogo `eventos`, que tem voz no pacote 1. As falas abaixo **ainda não têm áudio**: entram no lote 2.
+
+Total: 52 falas, 3867 caracteres falados (cerca de 4387 enviados, com a tag de emoção de cada fala, ~10 caracteres).
+
+| id | fala |
+|---|---|
+| `LICAO.l01_abertura.1` | Hoje vamos ver como andam a torre, o bispo e a dama. Cada uma tem o seu caminho. |
+| `LICAO.l01_acerto.1` | Isso mesmo, esse é o caminho da peça. Vamos para a próxima. |
+| `LICAO.l01_acerto.2` | Muito bem. Você já enxerga por onde ela passa. |
+| `LICAO.l01_ajuda.1` | Quase. Olhe a peça com calma: ela anda em linha reta ou na diagonal? |
+| `LICAO.l01_fechamento.1` | Você já sabe como a torre, o bispo e a dama se movem. Bom trabalho. |
+| `LICAO.l02_abertura.1` | Agora o cavalo, o rei e o peão. O cavalo pula, o rei dá um passo e o peão segue em frente. |
+| `LICAO.l02_acerto.1` | Certo. Cada peça tem o seu jeito de andar, e você acertou o dela. |
+| `LICAO.l02_acerto.2` | Isso. Você já conhece o passo do cavalo, do rei e do peão. |
+| `LICAO.l02_ajuda.1` | Quase. Lembre: o cavalo pula em L, o rei anda uma casa e o peão vai para a frente. |
+| `LICAO.l02_fechamento.1` | Você já sabe mover o cavalo, o rei e o peão. Falta pouco para jogar de verdade. |
+| `LICAO.l03_abertura.1` | Hoje o treino é achar a peça que ninguém protege. Pergunte sempre: quem defende essa peça? |
+| `LICAO.l03_acerto.1` | Boa. Essa peça estava sem defesa, e você viu isso a tempo. |
+| `LICAO.l03_acerto.2` | Isso. Peça solta é presente: você pegou sem perder nada. |
+| `LICAO.l03_ajuda.1` | Essa peça tem defensor. Procure outra que ninguém proteja e tente de novo. |
+| `LICAO.l03_fechamento.1` | Você aprendeu a caçar peça sem defesa. Antes de capturar, olhe sempre quem a protege. |
+| `LICAO.l04_abertura.1` | Agora o contrário: proteger o que é seu. Veja qual peça está ameaçada e dê a ela um defensor. |
+| `LICAO.l04_acerto.1` | Muito bem. A peça agora tem proteção e a ameaça perdeu a graça. |
+| `LICAO.l04_acerto.2` | Certo. Defender faz parte do jogo, e você fez isso com calma. |
+| `LICAO.l04_ajuda.1` | Ainda há uma peça em perigo. Olhe quem a ataca e quem pode defendê-la, e tente de novo. |
+| `LICAO.l04_fechamento.1` | Você já sabe proteger as suas peças. É um hábito que salva muitas partidas. |
+| `LICAO.l05_abertura.1` | Rei em xeque precisa reagir. Hoje vemos as três saídas: mover o rei, capturar quem ataca ou bloquear. |
+| `LICAO.l05_acerto.1` | Isso. O rei saiu do xeque e a partida segue. |
+| `LICAO.l05_acerto.2` | Certo. Você escolheu uma das saídas do xeque e o rei está a salvo. |
+| `LICAO.l05_ajuda.1` | O rei ainda está em xeque. Lembre das saídas: mover, capturar quem ataca ou bloquear. |
+| `LICAO.l05_fechamento.1` | Agora você sabe sair do xeque de três jeitos. Isso protege o seu rei em toda partida. |
+| `LICAO.l06_abertura.1` | Hoje é dia de dar xeque-mate com a dama. Procure o lance que ataca o rei e não deixa saída. |
+| `LICAO.l06_acerto.1` | Xeque-mate! O rei não tem para onde ir, e você achou o lance. |
+| `LICAO.l06_acerto.2` | Isso mesmo. A dama atacou o rei e fechou todas as saídas. |
+| `LICAO.l06_ajuda.1` | Quase. Confira se o rei ainda tem uma casa livre para fugir e tente de novo. |
+| `LICAO.l06_fechamento.1` | Você deu mate em um com a dama. Ela é a peça mais forte, mas pede cuidado. |
+| `LICAO.l07_abertura.1` | Hoje o mate da última fileira: o rei preso atrás dos próprios peões e um golpe de torre ou dama. |
+| `LICAO.l07_acerto.1` | Isso. O rei estava preso pelos próprios peões e não teve saída. |
+| `LICAO.l07_acerto.2` | Certo. A última fileira é uma armadilha clássica, e você a viu. |
+| `LICAO.l07_ajuda.1` | Olhe o rei: os próprios peões fecham a fuga. Qual lance dá xeque na última fileira? |
+| `LICAO.l07_fechamento.1` | Você dominou o mate da última fileira. No seu jogo, abra uma saída para o seu rei. |
+| `LICAO.l08_abertura.1` | Hoje o peão faz a viagem inteira até o fim do tabuleiro. Lá ele vira dama, e isso muda o jogo. |
+| `LICAO.l08_acerto.1` | Boa! O peão chegou ao fim do tabuleiro e virou dama. |
+| `LICAO.l08_acerto.2` | Certo. O caminho livre levou o peão até a promoção. |
+| `LICAO.l08_ajuda.1` | Ainda não. Veja se o caminho do peão está livre e se algo o impede de avançar. |
+| `LICAO.l08_fechamento.1` | Você promoveu o peão a dama. Lembre: peão avançado vale mais do que parece. |
+| `LICAO.l09_abertura.1` | Nesta partida você pensa no valor das peças. Antes de trocar, some o que dá e o que recebe. |
+| `LICAO.l10_abertura.1` | Nesta partida você faz o roque. Leve o rei para um canto seguro e a torre para o jogo. |
+| `LICAO.l11_abertura.1` | Nesta partida, cuidado com o afogado. Se o adversário não tem lance e não está em xeque, empata. |
+| `LICAO.l12_abertura.1` | Nesta partida você dá mate com a dama e o rei. Feche o rei adversário aos poucos, com calma. |
+| `LICAO.l13_abertura.1` | Nesta partida abra o jogo: ocupe o centro e tire as peças para fora. Depois pense no roque. |
+| `LICAO.l14_abertura.1` | Nesta partida caça às peças soltas. Olhe sempre qual peça do adversário está sem defesa. |
+| `LICAO.l15_abertura.1` | Nesta partida termine com mate. Junte as peças perto do rei adversário e procure o xeque final. |
+| `LICAO.geral_abertura.1` | Vamos treinar posições em que você errou antes. Sem pressa, uma de cada vez. |
+| `LICAO.geral_acerto.1` | Isso mesmo. Era esse o lance, e agora ele fica com você. |
+| `LICAO.geral_acerto.2` | Muito bem. Errar faz parte, e você acabou de acertar. |
+| `LICAO.geral_ajuda.1` | Não foi esse. Olhe a posição com calma e tente outra vez. |
+| `LICAO.geral_revisao.1` | Esta lição já está feita. Pode treinar de novo quando quiser, sem pressa. |

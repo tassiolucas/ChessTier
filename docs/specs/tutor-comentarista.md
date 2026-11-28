@@ -172,9 +172,15 @@ Cada evento tem uma **classe**. Vale o evento de maior prioridade entre os que p
 | **C** (rotina) | T4, P1, P2, P4, P5, P6, P7, F1, F2, F5 | ≥ **janela** plies desde a última fala. Janela = 4 plies × frequência (**Pouco 8 · Normal 4 · Muito 2**; `CoachFrequency` já existe e o modo Automático continua decidindo pelos erros). |
 | **F** (silêncio longo) | F6 | Só depois de ≥ 14 plies sem fala. |
 
-Modos de ensino (`TeachMode`): **Sempre** = tudo; **Só erros graves** = classe A mais A2; **Nunca** = só G1 e A1. A dica T2 só existe em "Sempre" (D4).
+Modos de ensino (`TeachMode`): **Sempre** = tudo; **Só erros graves** = classe A mais A2; **Nunca** = G1, A1, A2 e E1 (a D2 manda que "alertas e erros graves sempre falam"; o erro grave sempre falou, então nenhum modo cala A1, A2 e E1). A dica T2 só existe em "Sempre" (D4).
 
 Eventos que dizem respeito à mesma ideia (mesmo motivo, mesmo conceito) respeitam o cooldown da tabela; a correção gradual de abertura (`GradualCorrection`: dama cedo, mesma peça, desenvolvimento) continua como está e usa as 118 falas de opinião da Sarah que já existem.
+
+**Desvios da I2 (#574) em relação ao texto original da seção 3** (registrados; o primeiro foi aprovado pelo Tássio via D2, os outros dois são limites de escopo):
+
+1. **Modo "Nunca".** Fala A1, A2 e E1, além de G1, conforme a D2. O texto anterior dizia "só G1 e A1".
+2. **T3 por mate deixado passar não existe ainda.** A regra T3 cobre só peça solta e garfo (`missed`); o mate deixado passar precisa do mate da posição *antes* do lance, que hoje não chega ao diretor. Fica sem issue definida até alguém decidir onde essa leitura entra.
+3. **O porquê de lance bom sai.** Não é um dos 21 eventos e não tem família no catálogo (seção 6), então não há como falá-lo sem TTS. Saíram junto `OPINION` genérica, `OPPONENT_SLIP`/`OPPONENT_INTENT`, `BANTER` e elogio genérico. O erro grave mantém o porquê (`AllowsReply`/`BetterWas`).
 
 ### 3.4 Estado e tom
 
@@ -242,7 +248,8 @@ O botão "Treinar" que a #456 já põe nos temas continua sendo o passo seguinte
 
 **Detalhe silencioso** (texto no card, não falado, sem limite de caracteres, pode ter casa e lance):
 
-- **Seta âmbar** no lance jogado e **seta verde** no melhor lance (`ArrowStyle.PLAYED` e `BEST` já existem).
+- **Seta âmbar** no lance jogado (`ArrowStyle.PLAYED`) e, no melhor lance, **uma cor só, a do tema do tabuleiro** (`ArrowStyle.BEST`, a de maior contraste com o tabuleiro, escolha do Tássio em #571), **não verde**. A cor do tema fica; só nos tabuleiros em que ela seria parecida com o âmbar (matiz a menos de 40°, ou cinza/branco/preto sem 3:1 contra o âmbar) usa-se a melhor cor que não confunde (`BoardPalette.bestArrow`, teste `BestArrowDistinctTest`).
+- **Pendência de áudio:** a fala `REV.cena.custou.1` (e as cópias nas tabelas da seção 8) ainda diz "A seta verde mostra o que era melhor." e já tem áudio publicado. Trocar para "A seta mostra o que era melhor." exige regravar a fala (crédito), então fica para o próximo lote de falas.
 - **Linha do motor** do melhor lance (PV, até 5 lances em notação do jogador).
 - **Linha de punição**: o que o tutor joga depois do seu lance (`MoveInsight.refutation`, 3 lances; ou a PV da posição seguinte).
 - Chance de vitória antes e depois (barra, como o resto da revisão).
@@ -420,13 +427,13 @@ Os 156 bordões estão no **Anexo B**. O guia de tom da Sarah (`docs/coach/sarah
 
 | Momento | Hoje (Sarah) | Proposto (três falas, na ordem) | Detalhe na tela (texto silencioso + setas) |
 |---|---|---|---|
-| 7. e6 (player_costly) | Olhe o lance do peão para e6. | 1. Esse lance custou caro. A seta verde mostra o que era melhor.<br>2. O lance jogado deixava uma peça sem defesa. O melhor mantinha tudo protegido.<br>3. Para levar daqui: antes de mover, confira quem defende o quê. | Jogado (seta âmbar): e6. Melhor (seta verde): g4. Linha do motor: g4 Dh4 Be3 c5 Dd1. Depois do lance jogado, a minha linha forte é: dxe6 Dxd8+ Rxd8 g3 b6. Chance de vitória 79.9% → 41.3%. |
+| 7. e6 (player_costly) | Olhe o lance do peão para e6. | 1. Esse lance custou caro. A seta verde mostra o que era melhor.<br>2. O lance jogado deixava uma peça sem defesa. O melhor mantinha tudo protegido.<br>3. Para levar daqui: antes de mover, confira quem defende o quê. | Jogado (seta âmbar): e6. Melhor (seta na cor do tema): g4. Linha do motor: g4 Dh4 Be3 c5 Dd1. Depois do lance jogado, a minha linha forte é: dxe6 Dxd8+ Rxd8 g3 b6. Chance de vitória 79.9% → 41.3%. |
 | 13...d4 (opp_slip) | Olhe o lance do peão para d4. | (fora da revisão falada: sem motivo claro; fica só a seta e o texto) | Jogado: d4. Melhor: a5. Chance 19.9% → 44.0%. |
 | 17...Dd6 (opp_slip) | Olhe o lance da dama para d6. | (fora da revisão falada: sem motivo claro; fica só a seta e o texto) | Jogado: Dd6. Melhor: De8. Chance 50.1% → 62.3%. |
 | 18...Tbe8 (opp_slip) | Olhe o lance da torre para e8. | (fora da revisão falada: sem motivo claro; fica só a seta e o texto) | Jogado: Tbe8. Melhor: d3. Chance 50.4% → 71.9%. |
-| 20...Dxe6 (opp_slip) | Olhe o dama capturando em e6. | 1. Aqui eu escorreguei, e você ganhou terreno.<br>2. O melhor lance atacava duas peças de uma vez, um **garfo**. Ele salvava uma só.<br>3. Para levar daqui: cada tática tem desenho. Reconheça o garfo, a cravada, o espeto. | Jogado (seta âmbar): Dxe6. Melhor (seta verde): Dxg2+. Linha do motor: Dxg2+ Dxg2 Bxg2 Rxg2 Txe6. Chance de vitória 68.8% → 82.7%. |
+| 20...Dxe6 (opp_slip) | Olhe o dama capturando em e6. | 1. Aqui eu escorreguei, e você ganhou terreno.<br>2. O melhor lance atacava duas peças de uma vez, um **garfo**. Ele salvava uma só.<br>3. Para levar daqui: cada tática tem desenho. Reconheça o garfo, a cravada, o espeto. | Jogado (seta âmbar): Dxe6. Melhor (seta na cor do tema): Dxg2+. Linha do motor: Dxg2+ Dxg2 Bxg2 Rxg2 Txe6. Chance de vitória 68.8% → 82.7%. |
 
-*Antes e depois, em uma frase:* hoje o jogador ouve "Boa: garfo." e "Olhe o lance do peão para e6."; no proposto ouve **por que** o garfo funciona, sabe que o erro foi deixar a peça solta, tem o botão da aula do garfo e vê a seta verde na revisão. O fim: hoje "Bela vitória." (e a revisão abre com "Partida encerrada."); proposto: "Xeque-mate! Meu rei não tem para onde ir. Belo jogo." e a revisão abre com "Você venceu. Vamos ver os lances que decidiram, começando pelo seu melhor."
+*Antes e depois, em uma frase:* hoje o jogador ouve "Boa: garfo." e "Olhe o lance do peão para e6."; no proposto ouve **por que** o garfo funciona, sabe que o erro foi deixar a peça solta, tem o botão da aula do garfo e vê a seta do melhor lance na revisão. O fim: hoje "Bela vitória." (e a revisão abre com "Partida encerrada."); proposto: "Xeque-mate! Meu rei não tem para onde ir. Belo jogo." e a revisão abre com "Você venceu. Vamos ver os lances que decidiram, começando pelo seu melhor."
 
 ### 8.2 Partida B: a derrota por uma peça solta no lance 8
 
@@ -458,9 +465,9 @@ Os 156 bordões estão no **Anexo B**. O guia de tom da Sarah (`docs/coach/sarah
 | Momento | Hoje (Sarah) | Proposto (três falas, na ordem) | Detalhe na tela (texto silencioso + setas) |
 |---|---|---|---|
 | 5. d3 (opp_slip) | Olhe o lance do peão para d3. | (fora da revisão falada: sem motivo claro; fica só a seta e o texto) | Jogado: d3. Melhor: Df3. Chance 38.8% → 46.6%. |
-| 8...Ce5 (player_costly) | Olhe o lance do cavalo para e5. | 1. Esse lance custou caro. A seta verde mostra o que era melhor.<br>2. O lance jogado deixava uma peça sem defesa. O melhor mantinha tudo protegido.<br>3. Para levar daqui: antes de mover, confira quem defende o quê. | Jogado (seta âmbar): Ce5. Melhor (seta verde): a6. Linha do motor: h6 Bb5 Ce7 Ce4 Bd6. Depois do lance jogado, a minha linha forte é: Txe5 Bd6 Te1 Cf6 Cb5. Chance de vitória 45.8% → 10.9%. |
+| 8...Ce5 (player_costly) | Olhe o lance do cavalo para e5. | 1. Esse lance custou caro. A seta verde mostra o que era melhor.<br>2. O lance jogado deixava uma peça sem defesa. O melhor mantinha tudo protegido.<br>3. Para levar daqui: antes de mover, confira quem defende o quê. | Jogado (seta âmbar): Ce5. Melhor (seta na cor do tema): a6. Linha do motor: h6 Bb5 Ce7 Ce4 Bd6. Depois do lance jogado, a minha linha forte é: Txe5 Bd6 Te1 Cf6 Cb5. Chance de vitória 45.8% → 10.9%. |
 
-*Antes e depois:* esta é a partida em que o tutor de hoje mais erra o tom. O Phael fez 20 elogios ou piadas com você praticamente perdido ("Bonito. Lance simples e eficiente é o que mais ganha partida.") e a Sarah falou em 82% dos lances. No proposto o tutor erra pelo lado do silêncio: fala o erro, **apoia** quando a posição aperta ("Calma, um passo de cada vez"), avisa do mate em dois quando ainda dá para evitar e ensina o final. A revisão mostra o lance 8 com a seta verde e a linha em que o cavalo cai.
+*Antes e depois:* esta é a partida em que o tutor de hoje mais erra o tom. O Phael fez 20 elogios ou piadas com você praticamente perdido ("Bonito. Lance simples e eficiente é o que mais ganha partida.") e a Sarah falou em 82% dos lances. No proposto o tutor erra pelo lado do silêncio: fala o erro, **apoia** quando a posição aperta ("Calma, um passo de cada vez"), avisa do mate em dois quando ainda dá para evitar e ensina o final. A revisão mostra o lance 8 com a seta do melhor lance e a linha em que o cavalo cai.
 
 ### 8.3 Partida C: a posição que vira e desvira
 
@@ -497,11 +504,11 @@ Os 156 bordões estão no **Anexo B**. O guia de tom da Sarah (`docs/coach/sarah
 
 | Momento | Hoje (Sarah) | Proposto (três falas, na ordem) | Detalhe na tela (texto silencioso + setas) |
 |---|---|---|---|
-| 19. Bxd5 (opp_slip) | Olhe o bispo capturando em d5. | 1. Aqui eu escorreguei, e você ganhou terreno.<br>2. O melhor lance prendia uma peça com uma **cravada**. Peça presa vira alvo.<br>3. Para levar daqui: cada tática tem desenho. Reconheça o garfo, a cravada, o espeto. | Jogado (seta âmbar): Bxd5. Melhor (seta verde): Bf3. Linha do motor: Bf3 Dc8 Te1 Te8 Cd3. Chance de vitória 26.3% → 50.0%. |
-| 22...Bd6 (player_costly) | Olhe o lance do bispo para d6. | 1. Esse lance custou caro. A seta verde mostra o que era melhor.<br>2. O melhor lance criava uma ameaça e forçava a resposta. Iniciativa vale ouro.<br>3. Para levar daqui: procure primeiro xeques, depois capturas, depois ameaças. | Jogado (seta âmbar): Bd6. Melhor (seta verde): Dd5. Linha do motor: Dd5 Cf3 Taf8 Te1 Txf3. Depois do lance jogado, a minha linha forte é: Db3 Dc7 e7+ c4 Cxc4. Chance de vitória 70.8% → 43.9%. |
+| 19. Bxd5 (opp_slip) | Olhe o bispo capturando em d5. | 1. Aqui eu escorreguei, e você ganhou terreno.<br>2. O melhor lance prendia uma peça com uma **cravada**. Peça presa vira alvo.<br>3. Para levar daqui: cada tática tem desenho. Reconheça o garfo, a cravada, o espeto. | Jogado (seta âmbar): Bxd5. Melhor (seta na cor do tema): Bf3. Linha do motor: Bf3 Dc8 Te1 Te8 Cd3. Chance de vitória 26.3% → 50.0%. |
+| 22...Bd6 (player_costly) | Olhe o lance do bispo para d6. | 1. Esse lance custou caro. A seta verde mostra o que era melhor.<br>2. O melhor lance criava uma ameaça e forçava a resposta. Iniciativa vale ouro.<br>3. Para levar daqui: procure primeiro xeques, depois capturas, depois ameaças. | Jogado (seta âmbar): Bd6. Melhor (seta na cor do tema): Dd5. Linha do motor: Dd5 Cf3 Taf8 Te1 Txf3. Depois do lance jogado, a minha linha forte é: Db3 Dc7 e7+ c4 Cxc4. Chance de vitória 70.8% → 43.9%. |
 | 27. Dg4 (opp_slip) | Olhe o lance da dama para g4. | (fora da revisão falada: sem motivo claro; fica só a seta e o texto) | Jogado: Dg4. Melhor: Cg3. Chance 44.3% → 81.1%. |
-| 28...Bxg2 (player_missed) | Olhe o bispo capturando em g2. | 1. Aqui havia uma jogada melhor, e ela pedia olhar o que estava na mesa.<br>2. O melhor lance levava uma peça de graça. Peça sem defesa é material parado na mesa.<br>3. Para levar daqui: antes de mover, confira quem defende o quê. | Jogado (seta âmbar): Bxg2. Melhor (seta verde): Txg2+. Linha do motor: Txg2+ Rf1 Tf8 b3 Txf4. Depois do lance jogado, a minha linha forte é: Te5 Txe5 Dxe5 Bf3 Cg3. Chance de vitória 86.8% → 62.4%. |
-| 30...Tf8 (player_costly) | Olhe o lance da torre para f8. | 1. Foi aqui que a partida mudou contra você. Veja o lance que seguraria a posição.<br>2. A ideia era uma cravada: a peça da frente não podia sair sem custo.<br>3. Para levar daqui: cada tática tem desenho. Reconheça o garfo, a cravada, o espeto. | Jogado (seta âmbar): Tf8. Melhor (seta verde): Tg6. Linha do motor: Tg6 Df7+ Dxf7 exf7+ Rxf7. Depois do lance jogado, a minha linha forte é: Dxg5 Dc7 e7 Te8 Cf5. Chance de vitória 67.9% → 11.3%. |
+| 28...Bxg2 (player_missed) | Olhe o bispo capturando em g2. | 1. Aqui havia uma jogada melhor, e ela pedia olhar o que estava na mesa.<br>2. O melhor lance levava uma peça de graça. Peça sem defesa é material parado na mesa.<br>3. Para levar daqui: antes de mover, confira quem defende o quê. | Jogado (seta âmbar): Bxg2. Melhor (seta na cor do tema): Txg2+. Linha do motor: Txg2+ Rf1 Tf8 b3 Txf4. Depois do lance jogado, a minha linha forte é: Te5 Txe5 Dxe5 Bf3 Cg3. Chance de vitória 86.8% → 62.4%. |
+| 30...Tf8 (player_costly) | Olhe o lance da torre para f8. | 1. Foi aqui que a partida mudou contra você. Veja o lance que seguraria a posição.<br>2. A ideia era uma cravada: a peça da frente não podia sair sem custo.<br>3. Para levar daqui: cada tática tem desenho. Reconheça o garfo, a cravada, o espeto. | Jogado (seta âmbar): Tf8. Melhor (seta na cor do tema): Tg6. Linha do motor: Tg6 Df7+ Dxf7 exf7+ Rxf7. Depois do lance jogado, a minha linha forte é: Dxg5 Dc7 e7 Te8 Cf5. Chance de vitória 67.9% → 11.3%. |
 
 *Antes e depois:* aqui aparecem as falas de **estado** (F2): o tutor avisa quando você passa a estar melhor (lance 28) e quando a posição aperta. Os dois erros do lance 28 e do lance 30 são explicados pela causa (peça de graça deixada, torre solta), não por "Posso te mostrar uma coisa? Esse lance tem uma resposta forte."
 

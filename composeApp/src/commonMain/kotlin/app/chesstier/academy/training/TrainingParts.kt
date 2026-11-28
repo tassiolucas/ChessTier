@@ -1,5 +1,9 @@
 package app.chesstier.academy.training
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
+import app.chesstier.ui.LocalBoardPortal
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -47,8 +51,10 @@ import app.chesstier.game.PlayerColor
 import app.chesstier.training.session.PileLayers
 import app.chesstier.training.session.TrainingArrow
 import app.chesstier.training.session.TrainingArrowKind
+import androidx.compose.ui.platform.testTag
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessBoardView
+import app.chesstier.ui.DropMemo
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.reportBoardBounds
 import app.chesstier.ui.LocalReduceMotion
@@ -143,12 +149,13 @@ internal fun Divider() = Box(Modifier.fillMaxWidth().height(BORDER).background(C
 /** Header of the design: back chevron, centered caps label, no bottom bar. */
 @Composable
 internal fun TrainingHeader(label: String, onBack: () -> Unit, backLabel: String) {
-    Box(Modifier.fillMaxWidth().height(48.dp)) {
+    Box(Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
         Box(
             Modifier.size(48.dp).clickable(role = Role.Button, onClickLabel = backLabel, onClick = onBack),
             contentAlignment = Alignment.CenterStart,
         ) { LineIcon(LineIconKind.Back, ChessTier.colors.ink, size = 22.dp, modifier = Modifier.padding(start = 12.dp)) }
-        Text(label.uppercase(), Modifier.align(Alignment.Center), style = ChessTier.type.plate.copy(color = ChessTier.colors.ink, fontSize = 12.sp))
+        // Clear of the back button (48 dp each side), so a narrow panel or a big font wraps the label instead of going under it (#570).
+        Text(label.uppercase(), Modifier.align(Alignment.Center).padding(horizontal = 48.dp, vertical = 8.dp), style = ChessTier.type.plate.copy(color = ChessTier.colors.ink, fontSize = 12.sp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
@@ -179,19 +186,46 @@ internal fun ProgressDots(done: Int, total: Int, modifier: Modifier = Modifier) 
 
 private const val FEW_DOTS = 4
 
+/** Test tag of the training board, so a test can drag a piece on it (#589). */
+internal const val TRAINING_BOARD_TAG = "training-board"
+
+/** Where the last drag landed, shared by the boards of one training screen so the next board does not slide it again (#589). */
+internal val LocalTrainingDrop = androidx.compose.runtime.compositionLocalOf<DropMemo?> { null }
+
 /** Board with the 2 dp ink frame of the design; arrows come from the training (green line move, red move played). */
 @Composable
 internal fun TrainingBoard(
     fen: String, white: Boolean, arrows: List<TrainingArrow>, interaction: BoardInteraction?, modifier: Modifier = Modifier,
     lastMove: Pair<String, String>? = null, frame: Color = ChessTier.colors.ink,
+    /** Position before the student's move when this board replaces the one it was played on (#589). */
+    enterFrom: String? = null,
+    /** False for the small boards that are not the screen's board (intro, cards waiting behind): they stay in place (#570). */
+    portal: Boolean = true,
 ) {
-    Box(modifier.border(BORDER, frame).reportBoardBounds()) {
+    val landscape = LocalBoardPortal.current.takeIf { portal }
+    if (landscape != null) {
+        // Landscape: the board is drawn beside the controls by the BoardColumn; here it only registers and takes no room.
+        SideEffect { landscape.content = { m -> TrainingBoardBody(fen, white, arrows, interaction, m, lastMove, frame, enterFrom) } }
+        DisposableEffect(landscape) { onDispose { landscape.content = null } }
+        return
+    }
+    TrainingBoardBody(fen, white, arrows, interaction, modifier, lastMove, frame, enterFrom)
+}
+
+@Composable
+private fun TrainingBoardBody(
+    fen: String, white: Boolean, arrows: List<TrainingArrow>, interaction: BoardInteraction?, modifier: Modifier,
+    lastMove: Pair<String, String>?, frame: Color, enterFrom: String?,
+) {
+    val drop = LocalTrainingDrop.current
+    Box(modifier.border(BORDER, frame).reportBoardBounds().testTag(TRAINING_BOARD_TAG)) {
         ChessBoardView(
             placement = fen.substringBefore(' '),
             userColor = if (white) PlayerColor.WHITE else PlayerColor.BLACK,
             orientation = BoardOrientation.Normal, highlight = lastMove?.let { MoveHighlight(it.first, it.second, awaitingBoard = false) },
             arrows = arrows.map { BoardArrow(it.from, it.to, if (it.kind == TrainingArrowKind.RIGHT) ArrowStyle.LINE_RIGHT else ArrowStyle.LINE_WRONG) },
             modifier = Modifier.fillMaxWidth().aspectRatio(1f), interaction = interaction,
+            enterFrom = enterFrom, dropMemo = drop, // always: on a mistake the board loses its interaction, and a new memo would forget the drop (#589)
         )
     }
 }

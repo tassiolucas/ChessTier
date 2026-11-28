@@ -41,13 +41,13 @@ class AnalysisQueue(
     }
 
     /**
-     * Analisa o último lance de [movesUci] (a partir da posição inicial).
+     * Analisa o último lance de [movesUci] (a partir de [startFen], ou da posição inicial quando null: lição de partida começa de um FEN).
      * null se a fila foi invalidada no meio ou se os lances são inválidos.
      */
-    suspend fun analyseLastMove(movesUci: List<String>): MoveAnalysis? {
+    suspend fun analyseLastMove(movesUci: List<String>, startFen: String? = null): MoveAnalysis? {
         if (movesUci.isEmpty()) return null
         val myGeneration = generation
-        val game = replayMoves(movesUci.dropLast(1))?.game ?: return null
+        val game = replayMoves(movesUci.dropLast(1), startFen ?: ChessGame.STARTING_FEN)?.game ?: return null
         val last = Move.fromUci(movesUci.last()) ?: return null
         if (!game.isLegal(last)) return null
         val fenBefore = game.fen()
@@ -62,7 +62,7 @@ class AnalysisQueue(
             uci = movesUci.last(),
             before = before,
             after = after,
-            isBook = OpeningBook.isBook(movesUci),
+            isBook = startFen == null && OpeningBook.isBook(movesUci),
         )
     }
 

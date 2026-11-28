@@ -88,8 +88,18 @@ internal data class Fade(val piece: Char, val square: String)
 private class SlidePlan(val slides: List<Slide>, val fades: List<Fade>)
 private class Ref<T>(var value: T)
 
+/**
+ * Where a move dropped by hand landed (#589): a board that replaces this one (the screen changes right after the move)
+ * reads it, so the piece that was dragged to its square does not slide again from the origin.
+ */
+class DropMemo { var move: Pair<String, String>? = null }
+
+/** Test hook (#589): called with each slide a board starts, so a test can prove the move glides from its origin to its destination. */
+internal val LocalSlideProbe = androidx.compose.runtime.compositionLocalOf<((String, String, Char) -> Unit)?> { null }
+
 private const val LIFT_SCALE = 0.42f
 private const val LIFT_UP = 0.62f
+private const val HINT_SQUARE_ALPHA = 0.5f
 
 /**
  * Tabuleiro "papel impresso" com movimento suave:
@@ -107,6 +117,8 @@ fun ChessBoardView(
     modifier: Modifier = Modifier,
     checkSquare: String? = null,
     hintArrow: Pair<String, String>? = null,
+    /** Square of the piece a hint points at (#619): tinted and outlined under the piece. */
+    hintSquare: String? = null,
     interaction: BoardInteraction? = null,
     /** Setas de ensino (ameaça em vermelho, ideia/dica mais suaves), com entrada em fade. */
     arrows: List<app.chesstier.coach.director.BoardArrow> = emptyList(),
@@ -120,6 +132,10 @@ fun ChessBoardView(
     solvedSquare: String? = null,
     /** Lesson drawings (tints, dots, stars, value badges) of lição 1 (#477); empty everywhere else. */
     marks: List<BoardMark> = emptyList(),
+    /** Placement before this board's first position (#589): the screen that holds the board was replaced by the move itself, and this move glides in like the opponent's. */
+    enterFrom: String? = null,
+    /** Shared with the board this one replaces; see [DropMemo]. */
+    dropMemo: DropMemo? = null,
 ) {
     val gamePlacement = remember(placement, orientation) {
         placement?.let { if (orientation == BoardOrientation.Rotated) rotatePlacement180(it) else it }
@@ -149,9 +165,10 @@ fun ChessBoardView(
     var returning by remember { mutableStateOf<Pair<Char, String>?>(null) }
     val returnPos = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
     val slideMs = LocalSlideMs.current
+    val slideProbe = LocalSlideProbe.current
     val slideProgress = remember { Animatable(1f) }
-    val previousGrid = remember { Ref<List<List<Char?>>?>(null) }
-    val suppressSlide = remember { Ref<Pair<String, String>?>(null) }
+    val previousGrid = remember { Ref<List<List<Char?>>?>(enterFrom?.let(::parseGrid)) }
+    val memo = remember { dropMemo ?: DropMemo() } // the memo of the first composition lasts: swapping it would lose a drop in flight
     val highlightAlpha = remember { Animatable(0f) }
     val arrowsProgress = remember { Animatable(0f) }
     val flash = remember { Animatable(0f) }
@@ -188,8 +205,8 @@ fun ChessBoardView(
         val before = previousGrid.value
         val after = grid
         previousGrid.value = after
-        val skip = suppressSlide.value
-        suppressSlide.value = null
+        val skip = memo.move
+        memo.move = null
         if (before == null || after == null) return@remember null
         val (moved, captured) = diffMoves(before, after)
         val toAnimate = moved.filterNot { skip != null && it.from == skip.first && it.to == skip.second }
@@ -204,6 +221,7 @@ fun ChessBoardView(
         if (plan == null) return@LaunchedEffect
         slideProgress.snapTo(0f)
         started = plan
+        slideProbe?.let { probe -> plan.slides.forEach { probe(it.from, it.to, it.piece) } }
         slideProgress.animateTo(1f, tween(slideMs, easing = FastOutSlowInEasing))
         finished = plan
     }
@@ -226,7 +244,7 @@ fun ChessBoardView(
         interaction?.targetsFrom?.invoke(from) ?: emptySet()
     }
 
-    BoxWithConstraints(modifier) {
+    BoxWithConstraints(modifier.reportBoardBounds()) {
         val side = maxWidth
         Canvas(
             Modifier
@@ -339,7 +357,7 @@ fun ChessBoardView(
                                 when {
                                     d.moved && dropSq in legal -> {
                                         // Soltou num destino legal: fica onde caiu (sem deslize).
-                                        suppressSlide.value = sq to dropSq
+                                        memo.move = sq to dropSq
                                         drag = null
                                         selected = null
                                         ia.onMove(sq, dropSq)
@@ -407,6 +425,10 @@ fun ChessBoardView(
                     tint(h.from, palette.lastMoveFrom, a)
                     tint(h.to, palette.lastMoveTo, a)
                 }
+            }
+            hintSquare?.let { sq ->
+                tint(sq, palette.hintArrow, HINT_SQUARE_ALPHA)
+                outline(sq, palette.hintArrow)
             }
             val markCorner: (String) -> Offset = { sq -> screenOf(sq, flip).let { (c, r) -> Offset(c * cell, r * cell) } }
             drawMarksUnder(marks, cell, feedbackGood, BoardFeedback.LastMove, markCorner)
@@ -521,8 +543,8 @@ fun ChessBoardView(
                     // Hint / move arrows (#571): one colour for the whole arrow, picked per board theme.
                     val single = when (ar.style) {
                         app.chesstier.coach.director.ArrowStyle.HINT,
-                        app.chesstier.coach.director.ArrowStyle.BEST,
                         app.chesstier.coach.director.ArrowStyle.LINE_RIGHT -> palette.moveArrow
+                        app.chesstier.coach.director.ArrowStyle.BEST -> palette.bestArrow // theme colour, kept apart from the amber PLAYED arrow (#660)
                         else -> null
                     }
                     val mark = when (ar.style) {

@@ -45,4 +45,16 @@ class OpeningGreetingTest {
         assertTrue(!facade(repo, 1).said("Prazer em te conhecer"))
         assertEquals(true, repo.tutorGreeted("sarah"))
     }
+
+    @Test
+    fun openingLineLeavesTheBubbleAfterTheFirstMove() = runTest {
+        val repo = InMemoryProgressRepository().also { it.saveProfile(PlayerProfile(coachId = "sarah", gamesPlayed = 5)); it.markTutorGreeted("sarah") }
+        val board = MockChessnutBoard()
+        val f = TrainingFacade(random = Random(3), board = board, analyst = MaterialAnalysisEngine(1), progress = repo).also { it.initialize() }
+        f.startGame(PlayerColor.WHITE)
+        assertTrue(OpeningLines.forTutor("sarah").any { f.said(it) }, "abertura no balão")
+        board.applyUciMove("e2e4")
+        kotlinx.coroutines.delay(300)
+        assertTrue(OpeningLines.forTutor("sarah").none { f.coachFeed.value.firstOrNull() == it }, "o convite sai depois do lance")
+    }
 }
