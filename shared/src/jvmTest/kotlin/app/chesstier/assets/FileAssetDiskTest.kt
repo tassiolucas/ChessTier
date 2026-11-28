@@ -32,10 +32,11 @@ class FileAssetDiskTest {
         assertFalse(root.exists())
     }
 
-    @Test fun downloadIsFreeOnAnyNetworkUntilTheUserOptsIn() {
+    // AC-REL-11: o padrão virou "só Wi-Fi"; dados móveis só depois de o usuário liberar.
+    @Test fun downloadIsWifiOnlyUntilTheUserAllowsMobileData() {
         val settings = AssetSettings(InMemoryKeyValueStore())
-        assertFalse(settings.wifiOnly)
-        settings.wifiOnly = true
         assertEquals(true, settings.wifiOnly)
+        settings.wifiOnly = false
+        assertFalse(settings.wifiOnly)
     }
 }

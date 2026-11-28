@@ -22,6 +22,6 @@ python3 -I tools/engine-nets/engine_nets.py publish --out /tmp/engine-nets --exe
 
 Publish BEFORE releasing a build without the Maia assets: with no `engines` entry in R2 every Maia level plays with the light engine.
 
-Build (`composeApp/build.gradle.kts`, `prepareEngines`): `liblc0.so` is cut at the end of the ELF (drops the 18.6 MB gzip net appended to it); Maia no longer goes to `assets/`. `-PengineNetsOnDemand=true` (needs the NDK) also compiles Stockfish from the release sources with `-DNNUE_EMBEDDING_OFF` and writes the `assets/engines/lean-stockfish` marker, which tells the app to download the nets and pass them with `EvalFile`/`EvalFileSmall`.
+Build (`composeApp/build.gradle.kts`, `prepareEngines`): `liblc0.so` is cut at the end of the ELF (drops the 18.6 MB gzip net appended to it); Maia no longer goes to `assets/`. With the NDK present (default; `-PengineNetsOnDemand=false` opts out) the build also compiles Stockfish from the release sources with `-DNNUE_EMBEDDING_OFF` and writes the `assets/engines/lean-stockfish` marker, which tells the app to download the nets and pass them with `EvalFile`/`EvalFileSmall`.
 
 Tests: `python3 -m unittest discover -s tools/engine-nets/tests`

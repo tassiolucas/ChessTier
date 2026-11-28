@@ -33,8 +33,8 @@ sealed interface NetResult {
 class EngineNets(
     private val source: AssetSource,
     private val disk: AssetDisk,
-    private val wifiOnly: () -> Boolean = { false },
-    private val onWifi: () -> Boolean = { true },
+    private val wifiOnly: () -> Boolean,
+    private val onWifi: () -> Boolean,
 ) {
     private val lock = Mutex()
     private val _progress = MutableStateFlow(0f)

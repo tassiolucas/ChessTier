@@ -178,6 +178,12 @@ class TrainingFacade(
     val boardPreference = app.chesstier.journey.BoardPreference(boardStore)
 
     /** How long the opponent takes to show its move (Fast / Normal / Slow). */
+    /** Onde o conteúdo pesado pode baixar (AC-REL-11); as mesmas chaves que os downloads leem na hora de baixar. */
+    val downloadSettings = app.chesstier.assets.AssetSettings(boardStore)
+
+    /** true quando a voz ficou só em texto por causa de "Só no Wi-Fi" (AC-REL-11). */
+    val voiceHeldForWifi: kotlinx.coroutines.flow.StateFlow<Boolean> = voicePack?.heldForWifi ?: kotlinx.coroutines.flow.MutableStateFlow(false)
+
     val opponentPace = app.chesstier.game.OpponentPacePreference(boardStore)
 
     /** How fast pieces glide on the board (Slow / Normal / Fast); the UI and #358 read it from here. */

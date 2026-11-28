@@ -11,6 +11,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.Density
@@ -67,8 +68,20 @@ class HelpDocsTest {
                 Box(Modifier.size(360.dp, 1400.dp)) { CardPanel("Ajustes") { HomeSettingsContent(facade, {}, {}, onHelp = { opened++ }) } }
             }
         }
-        onNodeWithText("Ajuda e documentação").performClick()
+        onNodeWithText("Ajuda e documentação").performScrollTo().performClick() // the card scrolls; HeavyDownloadSetting (AC-REL-11) pushed this row below the fold
         assertEquals(1, opened)
+    }
+
+    @Test
+    fun `AC-REL-11 AC-LAY-15 settings menu keeps both the heavy download option and the Ajuda row`() = runComposeUiTest {
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard())
+        setContent {
+            ChessTierTheme(night = false) {
+                Box(Modifier.size(360.dp, 1400.dp)) { CardPanel("Ajustes") { HomeSettingsContent(facade, {}, {}, onHelp = {}) } }
+            }
+        }
+        onNodeWithText(text("settings_heavy_title")).performScrollTo().assertIsDisplayed()
+        onNodeWithText("Ajuda e documentação").performScrollTo().assertIsDisplayed()
     }
 
     @Test
