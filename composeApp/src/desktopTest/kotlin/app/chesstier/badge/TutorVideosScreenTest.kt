@@ -39,6 +39,14 @@ class TutorVideosScreenTest {
     }
 
     @Test
+    fun `AC-TAB-07 beaten tutor without film shows Video em breve instead of Libere vencendo (#732)`() = runComposeUiTest {
+        val won = JourneyProgress(List(3) { FloorProgress.Won } + List(Roster.FLOORS - 3) { FloorProgress.Locked })
+        setContent { ChessTierTheme(night = false) { TutorVideosContent(tutorVideoEntries(won, seen = setOf("sarah")), onPlay = {}, onBack = {}) } }
+        onAllNodesWithText("Vídeo em breve").assertCountEquals(2) // floors 2 and 3 beaten, no film
+        onAllNodesWithText("Libere vencendo", substring = true).assertCountEquals(9)
+    }
+
+    @Test
     fun `AC-TAB-07 tapping a released video plays it and a locked one does nothing`() = runComposeUiTest {
         val played = mutableListOf<String>()
         setContent { ChessTierTheme(night = false) { TutorVideosContent(entries, onPlay = { played += it }, onBack = {}) } }

@@ -30,8 +30,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.badge.VideoEntry
+import app.chesstier.badge.VideoLockHint
 import app.chesstier.journey.Roster
 import app.chesstier.resources.Res
+import app.chesstier.resources.tutor_videos_coming_soon
 import app.chesstier.resources.tutor_videos_count
 import app.chesstier.resources.tutor_videos_floor
 import app.chesstier.resources.tutor_videos_lock_desc
@@ -83,7 +85,9 @@ private fun VideoCard(entry: VideoEntry, onPlay: (String) -> Unit, modifier: Mod
         Thumbnail(locked = !entry.unlocked, Modifier.fillMaxWidth())
         Text(name, style = ChessTier.type.characterName.copy(fontSize = 20.sp), color = if (entry.unlocked) colors.ink else colors.support)
         if (!entry.unlocked) {
-            Text(stringResource(Res.string.tutor_videos_locked, name), style = ChessTier.type.speech.copy(fontSize = 12.sp, lineHeight = 16.sp), color = colors.support)
+            val hint = if (entry.lockHint == VideoLockHint.ComingSoon) stringResource(Res.string.tutor_videos_coming_soon)
+            else stringResource(Res.string.tutor_videos_locked, name)
+            Text(hint, style = ChessTier.type.speech.copy(fontSize = 12.sp, lineHeight = 16.sp), color = colors.support)
         }
     }
 }

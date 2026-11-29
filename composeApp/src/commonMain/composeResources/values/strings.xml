@@ -915,6 +915,7 @@
     <string name="tutor_videos_count">%1$d DE %2$d LIBERADOS</string>
     <string name="tutor_videos_floor">ANDAR %1$d</string>
     <string name="tutor_videos_locked">Libere vencendo %1$s</string>
+    <string name="tutor_videos_coming_soon">Vídeo em breve</string>
     <string name="tutor_videos_play">Assistir</string>
     <string name="tutor_videos_thumb_desc">Vídeo de %1$s</string>
     <string name="tutor_videos_lock_desc">Bloqueado</string>
