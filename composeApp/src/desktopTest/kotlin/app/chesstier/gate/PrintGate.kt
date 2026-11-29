@@ -137,7 +137,20 @@ internal object PrintGate {
     private fun png(test: SkikoComposeUiTest): ByteArray =
         (Image.makeFromBitmap(test.onRoot().captureToImage().asSkiaBitmap()).encodeToData(EncodedImageFormat.PNG) ?: error("PNG vazio")).bytes
 
-    fun run(screen: GateScreen, tab: String, vp: Viewport, night: Boolean = false): CaseResult {
+    /**
+     * Um print sai sempre com o livro de aberturas embutido, que é o das goldens: o livro completo (Lichess) é estado do processo e
+     * qualquer teste do shard que monte o redator padrão o instala antes do gate, o que muda o balão ("Isso é a Defesa Pirc." no lugar de
+     * "Saímos da teoria", AC-REL-09, #741). Espera a carga em andamento acabar, para ela não pousar no meio do print, e devolve o que havia.
+     */
+    fun <T> withPinnedOpeningBook(block: () -> T): T {
+        runBlocking { app.chesstier.ui.awaitOpeningBook() }
+        return app.chesstier.analysis.OpeningBook.withEmbeddedBook(block)
+    }
+
+    fun run(screen: GateScreen, tab: String, vp: Viewport, night: Boolean = false): CaseResult =
+        withPinnedOpeningBook { runCase(screen, tab, vp, night) }
+
+    private fun runCase(screen: GateScreen, tab: String, vp: Viewport, night: Boolean): CaseResult {
         val facade = facade(screen)
         val boards = mutableListOf<Rect>()
         val problems = mutableListOf<String>()
