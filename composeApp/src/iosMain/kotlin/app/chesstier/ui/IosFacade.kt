@@ -7,6 +7,7 @@ import app.chesstier.board.MockChessnutBoard
 import app.chesstier.data.LocalProgressRepository
 import app.chesstier.data.UserDefaultsStore
 import app.chesstier.speech.IosSpeechEngine
+import app.chesstier.speech.ReadPacing
 import app.chesstier.speech.SpeechQueue
 import app.chesstier.speech.pack.IosAudioPlayer
 import app.chesstier.speech.pack.IosVoicePackStore
@@ -29,7 +30,7 @@ actual fun createDefaultFacade(): TrainingFacade {
     return TrainingFacade(
         board = MockChessnutBoard(),
         progress = LocalProgressRepository(UserDefaultsStore()),
-        speech = SpeechQueue(PackSpeechEngine(IosSpeechEngine(), voicePack, IosAudioPlayer()), pacing = app.chesstier.speech.ReadPacing.READING),
+        speech = SpeechQueue(PackSpeechEngine(IosSpeechEngine(), voicePack, IosAudioPlayer()), pacing = ReadPacing.READING),
         voicePack = voicePack,
         sessions = SessionRepository(UserDefaultsStore()),
         writer = createDefaultCoachWriter(Random.Default),
