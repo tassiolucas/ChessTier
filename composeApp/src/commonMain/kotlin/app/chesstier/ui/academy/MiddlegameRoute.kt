@@ -25,6 +25,7 @@ import app.chesstier.training.session.TrainingTrack
 import app.chesstier.resources.Res
 import app.chesstier.resources.academy_resume_middlegame
 import app.chesstier.ui.FullScreenFrame
+import app.chesstier.ui.PlatformBackHandler
 import org.jetbrains.compose.resources.stringResource
 
 /** Progress of the notation course, provided by App (null only in isolated previews). */
@@ -49,17 +50,25 @@ fun MiddlegameRoute(itemId: String?, onBack: () -> Unit) {
     val packId = lesson?.let { TrainingThemes.packFor(TrainingTrack.MIDDLEGAME, it.id) }
     val canTrain = env != null && packId != null && rememberHasTrainingPack("middlegame", packId)
     var training by rememberSaveable(lessonId) { mutableStateOf(false) }
+    var completedId by rememberSaveable { mutableStateOf<String?>(null) }
+    // Elo of the lesson just finished (first time only), like the puzzle lessons (#531).
+    var completedElo by remember { mutableStateOf<app.chesstier.journey.EloChange?>(null) }
+    // AC-ACA-17 / #735: the system Back takes the same step as the screen's arrow (training/lesson -> list -> Academia).
+    val stepBack: () -> Unit = {
+        if (training) training = false
+        else if (completedId != null) { completedId = null; completedElo = null; lessonId = null }
+        else if (lessonId != null) lessonId = null
+        else onBack()
+    }
+    PlatformBackHandler(enabled = training || completedId != null || lessonId != null, onBack = stepBack)
     if (training && lesson != null && packId != null && env != null) {
         val subject = TrainingSubject(packId, null, null, TrainingHeading.levels(lesson.section.levelFrom, lesson.section.levelTo))
         TrainingRoute("middlegame", subject, env.reviews, onBack = { training = false }, onFinished = env.onFinished)
         return
     }
-    var completedId by rememberSaveable { mutableStateOf<String?>(null) }
-    // Elo of the lesson just finished (first time only), like the puzzle lessons (#531).
-    var completedElo by remember { mutableStateOf<app.chesstier.journey.EloChange?>(null) }
     val scope = rememberCoroutineScope()
     val completed = completedId?.let { id -> MiddlegameCatalog.lessons.firstOrNull { it.id == id } }
-    FullScreenFrame(onBack = { if (completed != null) { completedId = null; completedElo = null; lessonId = null } else if (lesson != null) lessonId = null else onBack() }) {
+    FullScreenFrame(onBack = stepBack) {
         if (completed != null) {
             val texts = MiddlegameTexts.of(completed.id)
             app.chesstier.ui.lessons.LessonCompleteScreen(
