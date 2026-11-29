@@ -81,6 +81,7 @@ fun TacticsHubContent(
                         Text(
                             tutorBandLabel(band),
                             style = ChessTier.type.action.copy(fontSize = 12.sp, color = ChessTier.colors.ink),
+                            softWrap = false,
                             modifier = Modifier.padding(bottom = 6.dp),
                         )
                     }

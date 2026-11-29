@@ -22,7 +22,7 @@
     <string name="academy_openings_eco_explain">ECO é a classificação das aberturas da Encyclopaedia of Chess Openings (Chess Informant, 1974): 500 códigos, de A00 a E99. A letra diz a família: A, flancos e irregulares; B, semiabertas; C, e4 e5 e Francesa; D, d4 d5; E, indianas.</string>
     <string name="academy_openings_levels_what">o que são as faixas?</string>
     <string name="academy_openings_levels_hide">fechar</string>
-    <string name="academy_openings_levels_intro">Cada faixa de Elo é um andar, com o seu tutor. A abertura indica as faixas em que ela serve e a sua faixa atual é a recomendada. Isso recomenda, não bloqueia.</string>
+    <string name="academy_openings_levels_intro">Cada faixa de Elo é um andar da torre. A abertura indica as faixas em que ela serve e a sua faixa atual é a recomendada. Isso recomenda, não bloqueia.</string>
     <string name="academy_openings_expand">Abrir família %1$s</string>
     <string name="academy_openings_collapse">Fechar família %1$s</string>
     <string name="academy_openings_ficha_meta">%1$s · %2$s · %3$s</string>
