@@ -8,6 +8,7 @@ import app.chesstier.resources.solve_bubble
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,9 +42,15 @@ import app.chesstier.lessons.LessonMoment
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
+import app.chesstier.ui.PlatformBackHandler
 import app.chesstier.ui.kit.DsButton
 import androidx.compose.foundation.border
 import app.chesstier.mistakes.MistakeEntry
+import app.chesstier.mistakes.MistakeLog
+import app.chesstier.mistakes.MistakeThemes
+import app.chesstier.mistakes.ThemeGroup
+import androidx.compose.foundation.clickable
+import androidx.compose.runtime.saveable.rememberSaveable
 import app.chesstier.mistakes.MistakeOrigin
 import app.chesstier.mistakes.MistakeOriginLabel
 import kotlinx.coroutines.launch
@@ -55,30 +62,91 @@ import org.jetbrains.compose.resources.stringResource
  */
 internal const val REVIEW_BOARD_TAG = "review-board"
 
+internal const val THEME_LIST_TAG = "mistake-themes"
+internal const val REVIEW_ALL_TAG = "mistake-review-all"
+internal fun themeRowTag(theme: String) = "mistake-theme:${MistakeThemes.keyOf(theme)}"
+
+/**
+ * Treino livre opens on the player's mistakes grouped by theme (#694); a theme (or "Revisar tudo") starts the review of its due
+ * positions, and when they run out the screen comes back to the list. Without any mistake it explains the feature (#569).
+ */
 @Composable
-fun MistakeReviewScreen(facade: TrainingFacade, onBack: () -> Unit, onPlay: () -> Unit) =
-    ProvideLessonVoice(facade) { MistakeReviewBody(facade, onBack, onPlay) }
+fun MistakeReviewScreen(facade: TrainingFacade, onBack: () -> Unit, onPlay: () -> Unit, startReviewing: Boolean = false) =
+    ProvideLessonVoice(facade) {
+        val log by facade.mistakes.collectAsState()
+        // false = on the list; true = reviewing [theme] (null = every theme). Saved so a rotation keeps the place.
+        var reviewing by rememberSaveable { mutableStateOf(startReviewing) }
+        var theme by rememberSaveable { mutableStateOf<String?>(null) }
+        // Voltar (the button and the system Back) in the middle of a theme goes to the list, not out of Treino livre.
+        val scope = rememberCoroutineScope()
+        // The screen (not the body being left) closes the open position: the body's own cleanup can be cancelled with it (AC-TRE-16).
+        val toList = { reviewing = false; scope.launch { facade.endPuzzle() }; Unit }
+        PlatformBackHandler(enabled = reviewing) { toList() }
+        if (reviewing) MistakeReviewBody(facade, theme, onBack = toList, onPlay, onListDone = toList)
+        else MistakeThemesScreen(facade, log, onBack, onPlay) { picked -> theme = picked; reviewing = true }
+    }
 
 @Composable
-private fun MistakeReviewBody(facade: TrainingFacade, onBack: () -> Unit, onPlay: () -> Unit) {
+private fun MistakeThemesScreen(facade: TrainingFacade, log: MistakeLog, onBack: () -> Unit, onPlay: () -> Unit, onPick: (String?) -> Unit) {
+    val groups = remember(log) { facade.mistakeThemes() }
+    BoardColumn(Modifier.padding(16.dp)) {
+        DsButton(stringResource(Res.string.lesson_back), onBack)
+        Text(stringResource(Res.string.review_title), style = MaterialTheme.typography.titleLarge.copy(color = ChessTier.colors.ink))
+        if (groups.isEmpty()) {
+            MistakeReviewEmpty(hasPending = log.pending.isNotEmpty(), onPlay = onPlay)
+        } else {
+            // Fala do catálogo da Sarah (sarah.opening-lines.07); sem áudio gravado, o balão mostra só o texto.
+            SarahSays(stringResource(Res.string.mistake_themes_bubble), speak = false)
+            MistakeThemeList(groups, onPick)
+            if (groups.sumOf { it.due } == 0) MistakeReviewEmpty(hasPending = true, onPlay = onPlay)
+        }
+    }
+}
+
+/** One row per theme, "n para revisar" or "Em dia ✓", and "Revisar tudo" when anything is due. */
+@Composable
+fun MistakeThemeList(groups: List<ThemeGroup>, onPick: (String?) -> Unit, modifier: Modifier = Modifier) {
+    val colors = ChessTier.colors
+    val totalDue = groups.sumOf { it.due }
+    Column(modifier.fillMaxWidth().testTag(THEME_LIST_TAG), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(Res.string.mistake_themes_title), style = MaterialTheme.typography.titleMedium.copy(color = colors.ink))
+        for (group in groups) {
+            val due = group.due > 0
+            Row(
+                Modifier.fillMaxWidth().testTag(themeRowTag(group.theme)).border(1.dp, colors.ink.copy(alpha = 0.2f))
+                    .then(if (due) Modifier.clickable { onPick(group.theme) } else Modifier)
+                    .padding(horizontal = 12.dp, vertical = 14.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(group.theme, color = colors.ink, style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(Res.string.mistake_theme_row_total, group.pending), color = colors.support, style = MaterialTheme.typography.bodySmall)
+                }
+                Text(
+                    stringResource(if (due) Res.string.mistake_theme_due else Res.string.mistake_theme_up_to_date, group.due),
+                    color = if (due) colors.ink else colors.support, style = MaterialTheme.typography.titleSmall,
+                )
+            }
+        }
+        if (totalDue > 0) DsButton(stringResource(Res.string.mistake_review_all, totalDue), { onPick(null) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(REVIEW_ALL_TAG), primary = true)
+    }
+}
+
+@Composable
+private fun MistakeReviewBody(facade: TrainingFacade, theme: String?, onBack: () -> Unit, onPlay: () -> Unit, onListDone: () -> Unit) {
     val lines = LocalLessonLines.current
     var attempts by remember { mutableStateOf(0) }
     val run by facade.puzzleRun.collectAsState()
     val log by facade.mistakes.collectAsState()
     val scope = rememberCoroutineScope()
-    var unavailable by remember { mutableStateOf(false) }
     var wrong by remember { mutableStateOf(false) }
     var solvedTo by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) { if (facade.puzzleRun.value == null) unavailable = !facade.startMistakeReview() }
+    LaunchedEffect(Unit) { if (!facade.openMistakeReview(theme)) onListDone() }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { scope.launch { facade.endPuzzle() } } }
 
     BoardColumn(Modifier.padding(16.dp)) {
         DsButton(stringResource(Res.string.lesson_back), onBack)
         Text(stringResource(Res.string.review_title), style = MaterialTheme.typography.titleLarge.copy(color = ChessTier.colors.ink))
-        if (unavailable) {
-            MistakeReviewEmpty(hasPending = log.pending.isNotEmpty(), onPlay = onPlay)
-            return@BoardColumn
-        }
         val current = run ?: return@BoardColumn
         val opening = rememberPuzzleOpening(current)
         val shownFen = opening.fenToShow(current.fen)
@@ -143,7 +211,7 @@ private fun MistakeReviewBody(facade: TrainingFacade, onBack: () -> Unit, onPlay
         if (phase == SolvePhase.READY) {
             DsButton(
                 stringResource(Res.string.lesson_puzzle_next),
-                { facade.cutSpeech("proxima-posicao"); scope.launch { val seen = facade.reviewedMistake()?.id; facade.endPuzzle(); wrong = false; solvedTo = null; unavailable = !facade.startMistakeReview(skip = seen) } },
+                { facade.cutSpeech("proxima-posicao"); scope.launch { val seen = facade.reviewedMistake()?.id; facade.endPuzzle(); wrong = false; solvedTo = null; if (!facade.startMistakeReview(skip = seen, theme = theme)) onListDone() } },
                 Modifier.fillMaxWidth(), primary = true,
             )
         } else {

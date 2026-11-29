@@ -2,6 +2,7 @@ package app.chesstier
 
 import app.chesstier.analysis.MoveQuality
 import app.chesstier.chess.ChessGame
+import app.chesstier.chess.EngineWork
 import app.chesstier.chess.Move
 import app.chesstier.insight.Concept
 import app.chesstier.insight.Concept.*
@@ -17,7 +18,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.measureTime
 
 class SeeTest {
     @Test
@@ -354,11 +354,23 @@ class DetectorsTest {
         assertEquals(CAPTURES_HANGING, Concept.byId("captures_hanging"))
     }
 
+    /**
+     * Desempenho do InsightBuilder (#726; sem AC no livro de aceite, é guarda técnica). Antes media 20 ms de relógio e
+     * falhava em runner carregado. Agora mede trabalho: quantos lances pseudo-legais o núcleo testou. O número é
+     * determinístico (independe de CPU/carga) e cresce se um detector novo gerar lances demais ou repetir cálculo.
+     * Tempo de relógio fica para benchmark fora do CI.
+     */
     @Test fun insightIsFast() {
         val fen = "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 4 5"
         InsightBuilder.build(fen, "c1g5") // aquece
-        val elapsed = measureTime { repeat(10) { InsightBuilder.build(fen, "c1g5", quality = MoveQuality.INACCURACY, bestUci = "e1g1") } }
-        assertTrue(elapsed.inWholeMilliseconds / 10 < 20, "média ${elapsed.inWholeMilliseconds / 10} ms")
+        val before = EngineWork.legalityChecks
+        InsightBuilder.build(fen, "c1g5", quality = MoveQuality.INACCURACY, bestUci = "e1g1")
+        val work = EngineWork.legalityChecks - before
+        assertTrue(work <= INSIGHT_LEGALITY_BUDGET, "InsightBuilder testou $work lances (orçamento $INSIGHT_LEGALITY_BUDGET)")
         assertNotNull(InsightBuilder.build(fen, "e1g1").concepts.firstOrNull { it.concept == CASTLES })
+    }
+
+    private companion object {
+        const val INSIGHT_LEGALITY_BUDGET = 2_400L // medido: 2250 nesta posição
     }
 }

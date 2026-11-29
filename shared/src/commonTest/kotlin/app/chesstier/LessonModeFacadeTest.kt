@@ -109,6 +109,18 @@ class LessonModeFacadeTest {
         assertTrue("p1" in repo.getPuzzleTraining().solved)
     }
 
+    /** AC-TRE-16: a wrong move on a practice puzzle with no Lichess tags is filed under the tactic found on the position, never the lesson title. */
+    @Test
+    fun acTre16UntaggedPracticePuzzleMistakeUsesTheTacticNotTheLessonTitle() = runTest {
+        val f = facade() // `mate` carries a concept but no Lichess tags
+        f.toAsk(); f.lessonMove("d5c7")
+        assertEquals("p1", f.lessonPuzzle.value?.puzzleId)
+        assertEquals(PuzzleAttempt.Wrong, f.lessonPuzzleMove("b2b3"))
+        val entry = f.mistakes.value.entries.single { it.fen == MATE_FEN }
+        assertEquals("Mate em 1", entry.theme)
+        assertEquals("Garfo", entry.source, "the lesson stays as the origin, not as the theme")
+    }
+
     @Test
     fun practiceWithoutPuzzlesInTheBankIsSkipped() = runTest {
         val f = facade(bank = PuzzleBank(emptyList()))

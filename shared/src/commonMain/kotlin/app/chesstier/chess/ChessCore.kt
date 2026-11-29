@@ -27,6 +27,15 @@ data class Move(val from: String, val to: String, val promotion: Char? = null) {
     }
 }
 
+/**
+ * Contador de trabalho do núcleo, para testes de desempenho que não dependem da carga da máquina (#726).
+ * Só soma; quem mede lê a diferença antes/depois. Não é thread-safe de propósito (é diagnóstico).
+ */
+internal object EngineWork {
+    /** Quantas vezes um lance pseudo-legal foi testado (cópia do tabuleiro + aplicação + xeque): o custo dominante. */
+    var legalityChecks: Long = 0
+}
+
 class ChessGame private constructor(private val board: CharArray) {
     constructor(initialPlacement: String = STARTING_PLACEMENT) : this(parsePlacement(initialPlacement))
 
@@ -218,6 +227,7 @@ class ChessGame private constructor(private val board: CharArray) {
     }
 
     private fun wouldBeLegal(move: Move): Boolean {
+        EngineWork.legalityChecks++
         val copy = copy()
         val moverWhite = sideToMove == 'w'
         copy.applyUnchecked(move)
