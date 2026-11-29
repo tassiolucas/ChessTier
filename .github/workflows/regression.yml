@@ -51,6 +51,8 @@ jobs:
           google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
       # screenTests=all: logic + screens + tour + simulator, split in shards by test class.
       - name: desktopTest completo (shard ${{ matrix.shard }})
+        # Teto do passo (o shard leva ~30 min): estourou, o report e os uploads abaixo ainda rodam (if: always()). Por teste: -PperTestTimeoutSec.
+        timeout-minutes: 50
         run: >
           ./gradlew :composeApp:desktopTest -PscreenTests=all
           -PshardIndex=${{ matrix.shard }} -PshardCount=${{ strategy.job-total }}
