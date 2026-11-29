@@ -64,10 +64,12 @@ internal object PrintGate {
     private const val DENSITY = 1f
     private const val STABLE_FRAMES = 6
     private const val MAX_SETTLE_STEPS = 60
+    private const val REACH_TIMEOUT_MS = 120_000L
 
     /** Game clock frozen: the print never shows a tick (clock and avatar are fixed in the gate, #682). */
     private const val FROZEN_NOW_MS = 1_800_000_000_000L
     private const val GATE_ENGINE_SEED = 1
+    private const val GATE_DECISION_TIMEOUT_MS = 120_000L
     private const val GATE_DIRECTOR_SEED = 1
     val reports = File("build/reports/prints")
     private val knownFile = File(Golden.dir, "known-issues.txt")
@@ -85,6 +87,9 @@ internal object PrintGate {
                 screen.journey?.let { repo.saveJourney(it) }
             }
         },
+        // AC-REL-09: o adversário espera o diretor decidir o lance por até 3 s de relógio real; sob carga a análise passa disso, ele responde
+        // sem a decisão e a fala ("Saímos da teoria") se perde. No gate a espera é folgada: o resultado não depende da velocidade do runner.
+        decisionTimeoutMs = GATE_DECISION_TIMEOUT_MS,
         gameTime = { FROZEN_NOW_MS }, reactionTime = { FROZEN_NOW_MS }, puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = { readLessonPack(it) },
     ).also { runBlocking { it.initialize(); it.completeFirstSteps(); screen.setup(it) } }
 
@@ -134,6 +139,20 @@ internal object PrintGate {
         }
     }
 
+    /**
+     * AC-REL-09: waits (stepping the clock, no fixed sleep) until the facade shows the final state of the game: every move played,
+     * the board on the expected placement and the coach's balloon the expected one. Under load the opponent's reply, the placement
+     * mirror and the balloon land late, and a print taken on "the image stopped changing" caught the start position. Fails loud on timeout.
+     */
+    private fun SkikoComposeUiTest.awaitReached(facade: TrainingFacade, reach: Reach) {
+        val deadline = System.nanoTime() + REACH_TIMEOUT_MS * 1_000_000
+        while (!reach.reachedBy(facade)) {
+            check(System.nanoTime() < deadline) { "estado final do print não alcançado em ${REACH_TIMEOUT_MS / 1000} s: ${reach.describe(facade)}" }
+            mainClock.advanceTimeBy(250); Thread.sleep(20)
+        }
+        mainClock.advanceTimeBy(250) // one more frame: the UI reads the same flows
+    }
+
     private fun png(test: SkikoComposeUiTest): ByteArray =
         (Image.makeFromBitmap(test.onRoot().captureToImage().asSkiaBitmap()).encodeToData(EncodedImageFormat.PNG) ?: error("PNG vazio")).bytes
 
@@ -175,7 +194,10 @@ internal object PrintGate {
                 step(10)
             }
             if (screen.taps.isNotEmpty()) while (screen.board && boards.isEmpty() && n < 200) { mainClock.advanceTimeBy(250); Thread.sleep(100); n++ }
-            if (screen.awaitsOpponent) settle(facade)
+            if (screen.awaitsOpponent) {
+                screen.reaches?.let { awaitReached(facade, it) }
+                settle(facade)
+            }
             val root = onRoot().fetchSemanticsNode().boundsInRoot
             fun inspect(scrolledToEnd: Boolean) {
                 val unmerged = onAllNodes(SemanticsMatcher("any") { true }, useUnmergedTree = true).fetchSemanticsNodes()
