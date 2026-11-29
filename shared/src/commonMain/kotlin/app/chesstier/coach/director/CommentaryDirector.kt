@@ -549,7 +549,7 @@ class CommentaryDirector(
         val family = hit.detail!!.substringBefore(',').substringBefore(':')
         if (family in namedFamilies) return null
         val built = spec(Intent.NAME_OPENING, i, hit, Tone.NEUTRAL, CommentaryEvent.P6.priority).copy(event = CommentaryEvent.P6)
-        return Candidate(CommentaryEvent.P6, EventClass.C, built) { namedFamilies += family }
+        return Candidate(CommentaryEvent.P6, EventClass.L, built) { namedFamilies += family }
     }
 
     private fun isBook(i: MoveInsight) = i.has(Concept.BOOK_OPENING) || i.quality == MoveQuality.BOOK

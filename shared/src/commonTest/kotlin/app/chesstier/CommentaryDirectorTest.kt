@@ -401,6 +401,20 @@ class CommentaryDirectorTest {
         assertNull(d.onMove(mv(9, Concept.BOOK_OPENING, details = mapOf(Concept.BOOK_OPENING to "Defesa Italiana: Giuoco Piano"), read = read(phase = CoachPhase.OPENING))))
     }
 
+    // AC-TUT-06 (#740): ao entrar na família Italiana (3.Bc4, ply 5) o nome sai mesmo logo após o nome da família anterior (2.Cf3, ply 3);
+    // dentro da mesma família o nome não se repete a cada lance.
+    @Test fun ac_tut_06_p6NamesTheNewFamilyRightAfterThePreviousFamilyName() {
+        val d = director()
+        val opening = read(phase = CoachPhase.OPENING)
+        fun book(ply: Int, name: String) = mv(ply, Concept.BOOK_OPENING, details = mapOf(Concept.BOOK_OPENING to name), read = opening)
+        assertEvent(d.onMove(book(3, "Abertura do Cavalo do Rei")), P6, Intent.NAME_OPENING)
+        val italian = d.onMove(book(5, "Abertura Italiana"))
+        assertEvent(italian, P6, Intent.NAME_OPENING)
+        assertEquals("Abertura Italiana", italian?.focus?.detail)
+        assertNull(d.onMove(book(7, "Abertura Italiana: Giuoco Piano")))
+        assertNull(d.onMove(book(9, "Abertura Italiana: Giuoco Piano")))
+    }
+
     @Test fun p7NeedsTwoMovesOutOfTheBookInARow() {
         // O livro do app pode pular um lance e voltar (1...d5 fora, 2...Dxd5 dentro): um lance fora do livro ainda não é "saiu".
         val d = director()
