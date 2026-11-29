@@ -5,6 +5,7 @@ import app.chesstier.speech.AudioState
 import app.chesstier.speech.SpeechCue
 import app.chesstier.speech.SpeechEngine
 import app.chesstier.speech.SpeechLine
+import app.chesstier.speech.VoiceTrace
 import app.chesstier.speech.VoiceSpec
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -110,6 +111,7 @@ class PackSpeechEngine(
     /** Uma linha por fala: quem fala, os ids, o motor escolhido e o estado que decidiu (permanente, `ChessTier/Voice`). */
     private fun logChoice(owner: String?, ids: List<String>, engine: String, why: String) {
         val withPack = repository.hasPackFor(owner)
+        VoiceTrace.stage(VoiceTrace.FALA)
         when (engine) {
             MOTOR_PACK -> byPack++
             MOTOR_TTS -> { byTts++; if (withPack) ttsWithPack++ }
@@ -127,6 +129,7 @@ class PackSpeechEngine(
 
     private fun playFrom(mine: Int, clips: List<ResolvedClip>, index: Int, text: String, ids: List<String>, owner: String?, voice: VoiceSpec, onDone: () -> Unit) {
         val clip = clips[index]
+        VoiceTrace.stage(VoiceTrace.PLAY, fim = true)
         log("play ${clip.id.ifBlank { "-" }} ${clip.hash.take(HASH_IN_LOG)}")
         player.play(clip.audio) { played ->
             when {

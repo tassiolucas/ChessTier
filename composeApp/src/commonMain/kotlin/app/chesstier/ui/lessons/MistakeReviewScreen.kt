@@ -157,7 +157,7 @@ private fun MistakeReviewBody(facade: TrainingFacade, theme: String?, onBack: ()
         // The pawn that reaches the last rank asks which piece: the answer can be a knight or a rook (#667).
         val promotion = remember(current.fen) { PromotionFlow() }
         fun playMove(uci: String, to: String) {
-            facade.cutSpeech() // lance da pessoa corta o que toca (#674)
+            facade.cutSpeech("lance") // lance da pessoa corta o que toca (#674)
             scope.launch {
                 val attempt = facade.puzzleMove(uci)
                 wrong = attempt == PuzzleAttempt.Wrong
@@ -211,11 +211,11 @@ private fun MistakeReviewBody(facade: TrainingFacade, theme: String?, onBack: ()
         if (phase == SolvePhase.READY) {
             DsButton(
                 stringResource(Res.string.lesson_puzzle_next),
-                { facade.cutSpeech(); scope.launch { val seen = facade.reviewedMistake()?.id; facade.endPuzzle(); wrong = false; solvedTo = null; if (!facade.startMistakeReview(skip = seen, theme = theme)) onListDone() } },
+                { facade.cutSpeech("proxima-posicao"); scope.launch { val seen = facade.reviewedMistake()?.id; facade.endPuzzle(); wrong = false; solvedTo = null; if (!facade.startMistakeReview(skip = seen, theme = theme)) onListDone() } },
                 Modifier.fillMaxWidth(), primary = true,
             )
         } else {
-            DsButton(stringResource(Res.string.lesson_puzzle_hint), { if (opening.ready) { facade.cutSpeech(); facade.puzzleHint() } }, Modifier.fillMaxWidth())
+            DsButton(stringResource(Res.string.lesson_puzzle_hint), { if (opening.ready) { facade.cutSpeech("dica"); facade.puzzleHint() } }, Modifier.fillMaxWidth())
         }
     }
 }

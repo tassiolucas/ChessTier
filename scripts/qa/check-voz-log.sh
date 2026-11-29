@@ -6,15 +6,34 @@
 #   - alguma fala saiu sem id (`ids=-`) e foi para o pacote ou caiu por falta de clipe: tem de ligar a um id do catálogo (AC-VOZ-08);
 #   - o motivo do texto for "não chegou em": atraso de áudio virou texto mudo (o teto de espera é maior e o clipe atrasado toca; AC-VOZ-03).
 # Só avisa: falas `cortada` (confira se houve ação da pessoa; AC-VOZ-05) e texto por falta de rede ("sem rede e sem clipe em disco").
+# Mostra onde os ms entram entre o toque e a próxima fala (linhas `tempo <etapa> acao=<toque> dt=<ms>`, VoiceTrace; AC-VOZ-05, limite 300 ms):
+#   toque → corte → posicao → pedido → fala → play; marca com <<< a etapa que mais demorou.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 FAMS=$(sed 's/#.*//' "$HERE/../../composeApp/voice-seed-families.txt" | tr -s ' \t\n' '|' | sed 's/^|//; s/|$//')
-[ $# -gt 0 ] || { sed -n 2,9p "$0"; exit 2; }
+[ $# -gt 0 ] || { sed -n 2,11p "$0"; exit 2; }
 files=()
 for a in "$@"; do
   if [ -d "$a" ]; then while IFS= read -r f; do files+=("$f"); done < <(find "$a" -name logcat.txt | sort); else files+=("$a"); fi
 done
 [ ${#files[@]} -gt 0 ] || { echo "nenhum logcat.txt em: $*" >&2; exit 2; }
+# Uma linha por toque: ms de cada etapa (dt - dt anterior) e o total até o play; a maior etapa leva <<<.
+tempo_report() {
+  grep -o 'tempo [a-z]* acao=[^ ]* dt=[0-9-]*' "$1" | awk -v limit=300 '
+    function flush(   i, line, big, bi) {
+      if (!n) return
+      line = "  tempo " acao ":"; big = -1
+      for (i = 1; i <= n; i++) { line = line " " name[i] " +" step[i] "ms"; if (name[i] != "toque" && step[i] > big) { big = step[i]; bi = i } }
+      if (play) { line = line " | toque→play " total "ms" (total > limit ? " (limite " limit " ms: ESTOUROU)" : " (dentro de " limit " ms)") } else line = line " | sem play depois deste toque"
+      if (bi && n > 2) line = line " | maior etapa: " name[bi] " <<<"
+      print line; n = 0
+    }
+    { split($0, a, " "); stage = a[2]; sub("acao=", "", a[3]); d = a[4]; sub("dt=", "", d); d += 0
+      if (stage == "toque") { flush(); acao = a[3]; n = 0; prev = 0; play = 0; total = 0 }
+      n++; name[n] = stage; step[n] = d - prev; prev = d
+      if (stage == "play") { play = 1; total = d } }
+    END { flush() }'
+}
 fail=0
 for f in "${files[@]}"; do
   n=$(grep -c 'fala owner=' "$f")
@@ -24,6 +43,7 @@ for f in "${files[@]}"; do
   cut=$(grep -c 'balão .* cortada ' "$f")
   offline=$(grep 'fala owner=sarah' "$f" | grep -c 'sem rede e sem clipe em disco')
   printf '%s: %s falas, %s cortadas (conferir se houve ação), %s sem rede e sem clipe\n' "$f" "$n" "$cut" "$offline"
+  tempo_report "$f"
   [ -z "$mute" ] || { echo "REPROVADO: fala do pacote inicial em texto mudo:"; echo "$mute" | sed 's/^/  /'; fail=1; }
   [ -z "$late" ] || { echo "REPROVADO: áudio atrasado virou texto mudo:"; echo "$late" | sed 's/^/  /'; fail=1; }
   [ -z "$noid" ] || { echo "REPROVADO: fala sem id do catálogo:"; echo "$noid" | sed 's/^/  /'; fail=1; }
