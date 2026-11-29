@@ -103,7 +103,11 @@ class DebugLaunchReleaseGuardTest {
             ),
             mentions("DebugFreeSpeech"),
         )
-        assertEquals(listOf("shared/src/commonMain/kotlin/app/chesstier/qa/DebugSeed.kt"), mentions("\"fala\""))
+        // VoiceTrace.FALA = "fala" é o nome de um campo do log de voz (AC-VOZ-05), não o atalho de debug: a lista o reconhece.
+        assertEquals(
+            listOf("shared/src/commonMain/kotlin/app/chesstier/qa/DebugSeed.kt", "shared/src/commonMain/kotlin/app/chesstier/speech/VoiceTrace.kt"),
+            mentions("\"fala\""),
+        )
         val stub = File(src, "androidRelease/kotlin/app/chesstier/DebugLaunch.kt").readText()
         assertTrue("fala" !in stub && "DebugFreeSpeech" !in stub, "release stub must not know the forced speech")
         assertTrue("\"fala\"" in File(src, "androidDebug/kotlin/app/chesstier/DebugLaunch.kt").readText())
