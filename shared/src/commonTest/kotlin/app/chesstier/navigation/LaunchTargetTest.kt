@@ -80,6 +80,7 @@ class LaunchTargetTest {
     fun `collectibles and its boards screen`() {
         assertEquals(listOf("collectibles"), keys("collectibles"))
         assertEquals(listOf("collectibles", "tutor-boards"), keys("collectibles/boards"))
+        assertEquals(listOf("collectibles", "tutor-videos"), keys("collectibles/videos"))
     }
 
     @Test

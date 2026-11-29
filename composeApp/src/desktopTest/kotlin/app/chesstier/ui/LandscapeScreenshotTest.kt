@@ -124,6 +124,7 @@ class LandscapeScreenshotTest {
         Screen("aberturas-treino", full(Destination.OpeningTrain("italiana")), board = true),
         Screen("aberturas-lista", full(Destination.OpeningsList), board = false),
         Screen("tabuleiros-dos-tutores", full(Destination.TutorBoards), board = false),
+        Screen("videos-dos-tutores", full(Destination.TutorVideos), board = false),
         Screen("escolher-tabuleiro", full(Destination.BoardPicker), board = false),
         Screen("boas-vindas", full(Destination.Welcome), board = false),
         Screen("partida-livre-configurar", full(Destination.FreeSetup), board = false, lastButton = "Rápido", scrollAtX = 0.75f, endTexts = listOf("Elo 1" to 0.25f)),

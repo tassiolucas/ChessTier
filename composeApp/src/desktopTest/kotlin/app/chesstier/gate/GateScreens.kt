@@ -148,6 +148,7 @@ internal object GateScreens {
             GateScreen("collectibles", "com-progresso", link("collectibles"), journey = PROGRESS_JOURNEY),
         )
         deep("tutor-boards", "collectibles/boards")
+        deep("tutor-videos", "collectibles/videos")
         add(GateScreen("collectible-detail", "conquistada", direct = {
             CollectibleDetail(collectibles(PROGRESS_JOURNEY).first { it.opponentId == "sarah" }, 12, onBack = {}, modifier = Modifier)
         }))

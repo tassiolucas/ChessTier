@@ -2,7 +2,7 @@
 
 Fonte da verdade do regressivo no emulador (qabox-reg, #593). O JSON é lido por `scripts/qa/walk.sh`; este arquivo é a leitura humana. Ao mudar um, mude o outro (a contagem e os ids são conferidos no teste).
 
-Telas e fluxos mapeados: **28**, das quais **23** abrem por deeplink (`chesstier-debug://open/<alvo>` com `--ez skipWelcome true`, só no build debug; semente e alvos novos em [atalhos.md](atalhos.md)) e **4** são manuais (sem deeplink, o walk só registra `MANUAL`).
+Telas e fluxos mapeados: **29**, das quais **24** abrem por deeplink (`chesstier-debug://open/<alvo>` com `--ez skipWelcome true`, só no build debug; semente e alvos novos em [atalhos.md](atalhos.md)) e **4** são manuais (sem deeplink, o walk só registra `MANUAL`).
 
 Aprovação: pendente: fabrica/reports/aprovacoes.json não existe neste repositório (pedir ao Gestor); 'origem' vem das issues citadas em docs/design e no código.
 
@@ -57,6 +57,7 @@ Aprovação: pendente: fabrica/reports/aprovacoes.json não existe neste reposit
 |---|---|---|---|---|
 | Colecionáveis (insígnias) (`collectibles`) | `collectibles` | - | docs/design/collectibles/8a-collectibles-day.png | #301 |
 | Tabuleiros dos tutores (`tutor-boards`) | `collectibles/boards` | - | docs/design/495/8a-collectibles-boards-day.png | #495 |
+| Vídeos dos tutores (`tutor-videos`) | `collectibles/videos` | - | docs/design/532/532-videos-day.png | #532 |
 | Detalhe da insígnia (`collectible-detail`) | Tocar numa insígnia conquistada (precisa de progresso) (manual) | - | docs/design/collectibles/8b-collectible-detail-day.png | #301 |
 
 ## Fora do mapa (sem deeplink e sem passos automatizáveis)

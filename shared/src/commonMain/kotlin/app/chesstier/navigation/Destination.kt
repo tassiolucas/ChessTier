@@ -97,6 +97,9 @@ sealed interface Destination {
     /** Colecionáveis > Tabuleiros dos tutores (#495): a real screen, so the system back returns to the grid. */
     data object TutorBoards : FullScreen { override val key = "tutor-boards" }
 
+    /** Colecionáveis > Vídeos (#532, AC-TAB-07): a real screen, so the system back returns to Colecionáveis. */
+    data object TutorVideos : FullScreen { override val key = "tutor-videos" }
+
     /** Opens one study area of the Academia ([areaId] is an `AcademyAreaId.key`); unknown or unfinished areas show "Em breve". */
     data class AcademyArea(val areaId: String, val itemId: String? = null) : FullScreen {
         init { require(areaId.isNotBlank() && itemId?.isNotBlank() != false) { "ids must not be blank" } }
@@ -209,6 +212,7 @@ sealed interface Destination {
             key == "first-steps" -> FirstSteps
             key == "board-picker" -> BoardPicker
             key == "tutor-boards" -> TutorBoards
+            key == "tutor-videos" -> TutorVideos
             key == "help" -> Help
             key == "welcome" -> Welcome
             key == "free-setup" -> FreeSetup

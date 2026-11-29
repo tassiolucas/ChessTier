@@ -16,9 +16,18 @@ class CollectionGalleriesTest {
         List(count) { FloorProgress.Won } + List(Roster.FLOORS - count) { i -> if (i == 0) FloorProgress.Unlocked else FloorProgress.Locked },
     )
 
-    @Test fun `video gallery marks watched films from the saved set`() {
-        assertEquals(listOf(VideoEntry("sarah", true)), videoGallery(setOf("sarah")))
-        assertEquals(listOf(VideoEntry("sarah", false)), videoGallery(emptySet()))
+    // AC-TAB-07: the Vídeos screen lists one card per tutor (12); only released films are unlocked.
+    @Test fun `AC-TAB-07 video list has the 12 tutors and releases a film once seen or its tutor is beaten`() {
+        val none = tutorVideoEntries(journeyWon(0), emptySet())
+        assertEquals(Roster.all.map { it.id }, none.map { it.tutorId })
+        assertEquals(List(12) { false }, none.map { it.unlocked })
+        assertEquals(listOf("sarah"), tutorVideoEntries(journeyWon(0), setOf("sarah")).filter { it.unlocked }.map { it.tutorId })
+        assertEquals(listOf("sarah"), tutorVideoEntries(journeyWon(1), emptySet()).filter { it.unlocked }.map { it.tutorId })
+    }
+
+    @Test fun `AC-TAB-07 a beaten tutor without a film in the pack stays locked`() {
+        val entries = tutorVideoEntries(journeyWon(12), emptySet(), withVideo = listOf("sarah", "raffi"))
+        assertEquals(listOf("sarah", "raffi"), entries.filter { it.unlocked }.map { it.tutorId })
     }
 
     @Test fun `unlocked boards are the defeated tutors in floor order`() {
