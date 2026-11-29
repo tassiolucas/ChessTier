@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runSkikoComposeUiTest
 import androidx.compose.ui.test.swipe
@@ -149,12 +150,14 @@ internal object PrintGate {
             }
             // Resources, puzzles and fichas load off the main thread: step frames until the board shows (at most ~20 s).
             var n = 0
-            while (n < 8 || (screen.board && boards.isEmpty() && n < 200)) { mainClock.advanceTimeBy(250); Thread.sleep(100); n++ }
+            while (n < 8 || (screen.board && screen.taps.isEmpty() && boards.isEmpty() && n < 200)) { mainClock.advanceTimeBy(250); Thread.sleep(100); n++ }
             for (label in screen.taps) {
                 if (onAllNodesWithText(label).fetchSemanticsNodes().isEmpty()) { problems += "botão \"$label\" não encontrado"; continue }
-                onNodeWithText(label).performClick()
+                // Other screens keep the pointer click (their goldens carry its hover state); "Revisar tudo" sits below the fold in landscape, where only the semantic click action reaches it.
+                if (screen.id == "mistake-review") onNodeWithText(label).performSemanticsAction(SemanticsActions.OnClick) else onNodeWithText(label).performClick()
                 step(10)
             }
+            if (screen.taps.isNotEmpty()) while (screen.board && boards.isEmpty() && n < 200) { mainClock.advanceTimeBy(250); Thread.sleep(100); n++ }
             if (screen.awaitsOpponent) settle(facade)
             val root = onRoot().fetchSemanticsNode().boundsInRoot
             fun inspect(scrolledToEnd: Boolean) {

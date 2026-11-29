@@ -13,6 +13,8 @@ class Puzzle(
     val concepts: Set<Concept>,
     /** The opponent's move that built [fen], when the source has it (Lichess rows); the screen plays it first (#480). */
     val lead: PuzzleLead? = null,
+    /** The puzzle's own Lichess theme tags (#694), as in the source row. */
+    val themes: List<String> = emptyList(),
 )
 
 /** The opponent's move that sets the puzzle up: the board shows [fenBefore], plays [move], and lands on the puzzle's fen. */
@@ -68,7 +70,7 @@ class PuzzleBank(val puzzles: List<Puzzle>) {
             val start = setup.game.fen()
             val solution = uci.drop(1)
             if (replayMoves(solution, start) == null) return null
-            return Puzzle(id, start, solution, rating, concepts)
+            return Puzzle(id, start, solution, rating, concepts, themes = themes.split(' ').filter { it.isNotEmpty() })
         }
     }
 }
