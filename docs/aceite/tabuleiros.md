@@ -70,8 +70,8 @@
 - **Critério:** a tela lista os vídeos. Os vistos tocam; os não vistos aparecem ocultos.
 - **Prova:** print.
 - **Roteiro:** desktop-print
-- **Issue/PR:** #532 (aberta), #369 (PR #382)
-- **Status conhecido:** **não feito** na forma pedida. #369 entregou a galeria genérica.
+- **Issue/PR:** #532, #369 (PR #382)
+- **Status conhecido:** pendente de prova. Tela própria "Vídeos" (12 cards, "N de M liberados", cadeado e "Libere vencendo X"), card de entrada em "Coleções"; o card solto saiu. #369 entregou a galeria genérica, substituída.
 
 ### AC-TAB-08: insígnia da Sarah com a arte real, liberada no Dev Mode
 - **Pedido:** "a insígnia da Sara não fica liberada no Dev Mode … não aparece a insígnia dela liberada" (2026-11-15)

@@ -32,7 +32,7 @@ sealed interface LaunchAction {
  *
  * Targets (the QA map `docs/qa/mapa-de-telas.json` lists the ones each screen uses; keep both in step):
  * `home`, `help`, `lessons`, `lessons/1`, `lessons/trail`, `lessons/trail/<tutor id>`, `lessons/first-steps`,
- * `free-play`, `free-play/setup`, `free-play/review`, `collectibles`, `collectibles/boards`,
+ * `free-play`, `free-play/setup`, `free-play/review`, `collectibles`, `collectibles/boards`, `collectibles/videos`,
  * `academy`, `academy/tactics`, `academy/openings`, `academy/area/<middlegame|endgames>`,
  * `academy/daily`, `academy/cycle`, `academy/<theme key>`, `progress` (Meu progresso, #60),
  * `review` (free training, #568), `lesson/<N>` and `puzzle/<N>` (puzzle stop N of Sarah's trail, straight in; `solve=1` also plays the right moves of its first position),
@@ -67,6 +67,7 @@ object LaunchTarget {
             "collectibles" -> when (parts.drop(1)) {
                 emptyList<String>() -> BackStack(Destination.Collectibles)
                 listOf("boards") -> BackStack(Destination.Collectibles).push(Destination.TutorBoards)
+                listOf("videos") -> BackStack(Destination.Collectibles).push(Destination.TutorVideos)
                 else -> null
             }
             "academy" -> academy(parts.drop(1))

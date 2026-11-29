@@ -41,3 +41,21 @@ class TutorBoardsBackTest {
         assertEquals(stack, BackStack.fromKeys(stack.toKeys()))
     }
 }
+
+class TutorVideosBackTest {
+    // AC-TAB-07: "Voltar do sistema volta para Colecionáveis".
+    @Test
+    fun `AC-TAB-07 system back from Videos returns to Colecionaveis`() {
+        val stack = BackStack().selectTab(Destination.Collectibles).push(Destination.TutorVideos)
+        assertEquals(Destination.TutorVideos, stack.current)
+        val back = FirstRun.back(stack, app.chesstier.journey.BoardPreference(app.chesstier.data.InMemoryKeyValueStore()))
+        assertEquals(Destination.Collectibles, back.current)
+        assertEquals(false, back.canGoBack)
+    }
+
+    @Test
+    fun tutorVideosKeySurvivesSavedState() {
+        val stack = BackStack().selectTab(Destination.Collectibles).push(Destination.TutorVideos)
+        assertEquals(stack, BackStack.fromKeys(stack.toKeys()))
+    }
+}

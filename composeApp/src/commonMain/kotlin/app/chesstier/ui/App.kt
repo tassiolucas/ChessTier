@@ -347,13 +347,23 @@ fun ChessTierApp(
                                 }
                                 app.chesstier.ui.badge.CollectiblesScreen(
                                     journey, devMode = facade.devMode.collectAsState().value,
-                                    seenVideos = seenVideos,
-                                    onPlayVideo = { stack = stack.push(Destination.IntroVideo(it, replay = true)) },
+                                    videosUnlocked = app.chesstier.badge.tutorVideoEntries(journey, seenVideos).count { it.unlocked },
+                                    onOpenVideos = { stack = stack.push(Destination.TutorVideos) },
                                     onOpenBoards = { stack = stack.push(Destination.TutorBoards) },
                                 )
                             }
                             Destination.Progress -> app.chesstier.ui.progress.KnowledgeProgressScreen(facade, onBack = goBack)
                             Destination.TutorBoards -> app.chesstier.ui.badge.TutorBoardsScreen(journey, facade.boardPreference, onBack = goBack)
+                            Destination.TutorVideos -> {
+                                val seenVideos by produceState(emptySet<String>(), stack.current) {
+                                    value = app.chesstier.badge.TUTORS_WITH_VIDEO.filter { facade.introVideoSeen(it) }.toSet()
+                                }
+                                app.chesstier.ui.badge.TutorVideosScreen(
+                                    app.chesstier.badge.tutorVideoEntries(journey, seenVideos),
+                                    onPlay = { stack = stack.push(Destination.IntroVideo(it, replay = true)) },
+                                    onBack = goBack,
+                                )
+                            }
                             Destination.FreePlay -> when (FreePlayEntry.of(freeGameActive, freeTab.matchOpen)) {
                                 FreePlayEntry.Match -> MatchRoute(null)
                                 FreePlayEntry.Setup -> FreeSetupRoute(

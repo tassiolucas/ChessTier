@@ -39,15 +39,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.badge.Collectible
 import app.chesstier.badge.CollectibleState
-import app.chesstier.badge.VideoEntry
 import app.chesstier.badge.collectibles
 import app.chesstier.badge.unlockedTutorBoards
-import app.chesstier.badge.videoGallery
 import app.chesstier.journey.BoardPreference
 import app.chesstier.resources.collectibles_boards_progress
 import app.chesstier.resources.tutor_boards_open
-import app.chesstier.resources.collectibles_videos_hidden
-import app.chesstier.resources.collectibles_videos_replay
+import app.chesstier.resources.collectibles_videos_desc
+import app.chesstier.resources.collectibles_videos_open
 import app.chesstier.resources.collectibles_videos_title
 import app.chesstier.dev.released
 import app.chesstier.journey.JourneyProgress
@@ -102,8 +100,8 @@ fun CollectiblesScreen(
     journey: JourneyProgress,
     modifier: Modifier = Modifier,
     devMode: Boolean = false,
-    seenVideos: Set<String> = emptySet(),
-    onPlayVideo: (String) -> Unit = {},
+    videosUnlocked: Int = 0,
+    onOpenVideos: () -> Unit = {},
     onOpenBoards: () -> Unit = {},
 ) {
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
@@ -111,14 +109,15 @@ fun CollectiblesScreen(
     val open = items.firstOrNull { it.opponentId == selected && it.earned }
     when {
         open != null -> CollectibleDetail(open, items.size, onBack = { selected = null }, modifier)
-        else -> CollectiblesGrid(items, onOpen = { selected = it.opponentId }, onOpenBoards = onOpenBoards, boardsUnlocked = unlockedTutorBoards(journey).size, modifier = modifier) {
-            VideoGallerySection(videoGallery(seenVideos), onPlayVideo)
-        }
+        else -> CollectiblesGrid(
+            items, onOpen = { selected = it.opponentId }, onOpenBoards = onOpenBoards, boardsUnlocked = unlockedTutorBoards(journey).size,
+            onOpenVideos = onOpenVideos, videosUnlocked = videosUnlocked, modifier = modifier,
+        )
     }
 }
 
 @Composable
-private fun CollectiblesGrid(items: List<Collectible>, onOpen: (Collectible) -> Unit, onOpenBoards: () -> Unit, boardsUnlocked: Int, modifier: Modifier, sections: @Composable () -> Unit) {
+private fun CollectiblesGrid(items: List<Collectible>, onOpen: (Collectible) -> Unit, onOpenBoards: () -> Unit, boardsUnlocked: Int, onOpenVideos: () -> Unit, videosUnlocked: Int, modifier: Modifier) {
     val colors = ChessTier.colors
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -136,12 +135,15 @@ private fun CollectiblesGrid(items: List<Collectible>, onOpen: (Collectible) -> 
                 row.forEach { item -> CollectibleCard(item, onOpen, Modifier.weight(1f).fillMaxHeight()) }
             }
         }
-        sections()
         Text(stringResource(Res.string.collectibles_hint), style = ChessTier.type.plate.copy(fontSize = 12.sp), color = colors.support)
         Text(stringResource(Res.string.collectibles_future_title), style = ChessTier.type.plate, color = colors.ink)
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             BoardsEntryCard(boardsUnlocked, items.size, onOpenBoards, Modifier.weight(1f))
+            VideosEntryCard(videosUnlocked, items.size, onOpenVideos, Modifier.weight(1f))
+        }
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             FutureCard(Res.string.collectibles_future_portraits, Res.string.collectibles_future_portraits_desc, Modifier.weight(1f))
+            Box(Modifier.weight(1f))
         }
     }
 }
@@ -201,6 +203,22 @@ private fun BoardsEntryCard(unlocked: Int, total: Int, onOpen: () -> Unit, modif
     ) {
         Text(stringResource(Res.string.collectibles_future_boards), style = ChessTier.type.action.copy(fontSize = 15.sp), color = colors.ink)
         Text(stringResource(Res.string.collectibles_future_boards_desc), style = ChessTier.type.speech.copy(fontSize = 14.sp, lineHeight = 18.sp), color = colors.support, modifier = Modifier.weight(1f))
+        Text(stringResource(Res.string.collectibles_boards_progress, unlocked, total), style = ChessTier.type.plate, color = colors.ink)
+    }
+}
+
+/** Entry to Vídeos (#532, AC-TAB-07): a live collection like Tabuleiros, with "N DE M ›". */
+@Composable
+private fun VideosEntryCard(unlocked: Int, total: Int, onOpen: () -> Unit, modifier: Modifier) {
+    val colors = ChessTier.colors
+    val label = stringResource(Res.string.collectibles_videos_open)
+    Column(
+        modifier.fillMaxHeight().background(colors.bubble).border(2.dp, colors.ink).semantics { contentDescription = label }
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(stringResource(Res.string.collectibles_videos_title), style = ChessTier.type.action.copy(fontSize = 15.sp), color = colors.ink)
+        Text(stringResource(Res.string.collectibles_videos_desc), style = ChessTier.type.speech.copy(fontSize = 14.sp, lineHeight = 18.sp), color = colors.support, modifier = Modifier.weight(1f))
         Text(stringResource(Res.string.collectibles_boards_progress, unlocked, total), style = ChessTier.type.plate, color = colors.ink)
     }
 }
@@ -274,19 +292,3 @@ private fun DetailCell(label: String, value: String, modifier: Modifier) {
 /** The earned insignia as drawn in the grid: the real small art when the opponent has one, else the placeholder. */
 internal fun earnedBadge(opponentId: String, darkSquare: androidx.compose.ui.graphics.Color): BadgeState.Earned =
     BadgeState.Earned(darkSquare, InsigniaImages.small(opponentId))
-
-@Composable
-private fun VideoGallerySection(entries: List<VideoEntry>, onPlay: (String) -> Unit) {
-    val colors = ChessTier.colors
-    Text(stringResource(Res.string.collectibles_videos_title), style = ChessTier.type.plate, color = colors.ink)
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        entries.forEach { entry ->
-            val frame = if (entry.seen) Modifier.background(colors.bubble).hairline(colors.ink).clickable { onPlay(entry.tutorId) } else Modifier.dashedFrame()
-            Column(Modifier.weight(1f).height(CARD_HEIGHT).then(frame).padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                val name = Roster.byId(entry.tutorId)?.name.orEmpty()
-                Text(if (entry.seen) name else stringResource(Res.string.collectibles_unknown), style = ChessTier.type.action.copy(fontSize = 14.sp), color = if (entry.seen) colors.ink else colors.support)
-                Text(stringResource(if (entry.seen) Res.string.collectibles_videos_replay else Res.string.collectibles_videos_hidden), style = ChessTier.type.plate.copy(fontSize = 12.sp), color = colors.support)
-            }
-        }
-    }
-}

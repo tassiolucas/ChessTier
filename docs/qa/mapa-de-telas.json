@@ -512,6 +512,23 @@
    "manual": false
   },
   {
+   "id": "tutor-videos",
+   "nome": "Vídeos dos tutores",
+   "aba": "Colecionáveis",
+   "dev": "collectibles/videos",
+   "passos": [],
+   "expect": [
+    "Vídeos"
+   ],
+   "estados": [],
+   "ref": [
+    "docs/design/532/532-videos-day.png"
+   ],
+   "origem": "#532",
+   "fluxo": false,
+   "manual": false
+  },
+  {
    "id": "collectible-detail",
    "nome": "Detalhe da insígnia",
    "aba": "Colecionáveis",

@@ -672,10 +672,10 @@
     "ultima_evidencia": "entregue (PR), aprovado por ele (\"Aprovo a tela de tabuleiros dos tutores em Colecionáveis\", 19/11)."
   },
   "AC-TAB-07": {
-    "issue": "#532 (aberta), #369 (PR #382)",
+    "issue": "#532, #369 (PR #382)",
     "roteiro": "desktop-print",
-    "status": "vermelho",
-    "ultima_evidencia": "**não feito** na forma pedida. #369 entregou a galeria genérica."
+    "status": "pendente",
+    "ultima_evidencia": "pendente de prova. Tela própria \"Vídeos\" (12 cards, \"N de M liberados\", cadeado e \"Libere vencendo X\"), card de entrada em \"Coleções\"; o card solto saiu. #369 entregou a galeria genérica, substituída."
   },
   "AC-TAB-08": {
     "issue": "#267 (PR #429), #310 (PR #336)",
