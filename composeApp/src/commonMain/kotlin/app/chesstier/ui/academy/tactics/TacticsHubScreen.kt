@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.academy.tactics.TacticsCatalog
@@ -138,17 +139,22 @@ private fun GroupFilter(selected: TacticsGroup, onSelect: (TacticsGroup) -> Unit
     }
 }
 
+/** Test tag of the row of level squares of a theme card. */
+const val LEVEL_SQUARES_TAG = "tactics-level-squares"
+
 @Composable
 private fun ThemeCard(theme: TacticsTheme, solved: Int, onClick: () -> Unit, modifier: Modifier) {
     Frame(modifier.clickable(role = Role.Button, onClick = onClick)) {
-        Column(Modifier.padding(12.dp).heightIn(min = 56.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.fillMaxWidth().padding(12.dp).heightIn(min = 56.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(tacticsThemeText(theme.key, "name"), style = ChessTier.type.action.copy(color = ChessTier.colors.ink, fontSize = 15.sp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            // AC-LAY-07 / #735: the Elo text and the level squares do not fit side by side in a half-width card at font 1.3:
+            // the squares go on their own line, so nothing touches or is cut.
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     eloSpanText(TutorBands.eloSpan(theme.levels)),
                     style = ChessTier.type.plate.copy(color = ChessTier.colors.ink, fontSize = 11.sp),
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                Row(Modifier.testTag(LEVEL_SQUARES_TAG), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                     (1..4).forEach { n ->
                         Box(
                             Modifier.size(10.dp).border(1.5.dp, ChessTier.colors.ink)

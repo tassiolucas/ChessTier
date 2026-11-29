@@ -48,12 +48,15 @@ fun EndgamesRoute(itemId: String?, onBack: () -> Unit) {
     val packId = lesson?.let { TrainingThemes.packFor(TrainingTrack.ENDGAMES, it.id) }
     val canTrain = themes != null && packId != null && rememberHasTrainingPack("endgames", packId)
     var training by rememberSaveable(lessonId) { mutableStateOf(false) }
+    // AC-ACA-17 / #735: the system Back takes the same step as the screen's arrow (training/lesson -> list -> Academia).
+    val stepBack: () -> Unit = { if (training) training = false else if (lessonId != null) lessonId = null else onBack() }
+    app.chesstier.ui.PlatformBackHandler(enabled = training || lessonId != null, onBack = stepBack)
     if (training && lesson != null && packId != null && themes != null) {
         val subject = TrainingSubject(packId, null, null, TrainingHeading.levels(lesson.level.number, lesson.level.number), stringResource(groupTitle(lesson.group)))
         TrainingRoute("endgames", subject, themes.reviews, onBack = { training = false }, onFinished = themes.onFinished)
         return
     }
-    FullScreenFrame(onBack = { if (lessonId != null) lessonId = null else onBack() }) {
+    FullScreenFrame(onBack = stepBack) {
         if (lesson != null) {
             EndgameLessonScreen(lesson, env, onCompleted = { env.area.markDone(lesson.id); progress++ }, onTrain = { training = true }.takeIf { canTrain })
         } else {
