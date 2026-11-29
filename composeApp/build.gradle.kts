@@ -1,6 +1,7 @@
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.Base64
+import java.util.concurrent.atomic.AtomicReference
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -367,6 +368,44 @@ tasks.matching { it.name == "desktopTest" }.configureEach {
         "only" -> screenTestPatterns.forEach { test.filter.includeTestsMatching(it) }
         "all" -> Unit
         else -> error("screenTests must be all|only|exclude, got '$mode'")
+    }
+    // Timeout por teste (regressivo rc-20261129c: um teste do shard 2 não terminou em 2 h e o job só caiu no cancelamento).
+    // JUnit4 + kotlin.test não tem timeout global, então o build vigia: se UM teste passa de -PperTestTimeoutSec (padrão 1500 s;
+    // 0 desliga), imprime o nome dele e um jstack do executor e mata o executor. O Gradle reprova a tarefa nomeando o teste
+    // em vez de esperar o limite do job. Os testes que já rodavam inteiros têm folga (o maior, LandscapeScreenshotTest, leva ~15 min).
+    val perTestTimeoutSec = providers.gradleProperty("perTestTimeoutSec").map(String::toLong).getOrElse(1500L)
+    test.inputs.property("perTestTimeoutSec", perTestTimeoutSec)
+    test.inputs.property("watchdogSelfTest", providers.environmentVariable("WATCHDOG_SELFTEST").orElse(""))
+    if (perTestTimeoutSec > 0) {
+        val running = AtomicReference<Pair<String, Long>?>(null)
+        test.addTestListener(object : TestListener {
+            override fun beforeSuite(suite: TestDescriptor) {}
+            override fun afterSuite(suite: TestDescriptor, result: TestResult) {}
+            override fun beforeTest(testDescriptor: TestDescriptor) { running.set("${testDescriptor.className}.${testDescriptor.name}" to System.nanoTime()) }
+            override fun afterTest(testDescriptor: TestDescriptor, result: TestResult) { running.set(null) }
+        })
+        var watchdog: Thread? = null
+        test.doFirst {
+            watchdog = Thread {
+                try {
+                    while (true) {
+                        Thread.sleep(5_000)
+                        val cur = running.get() ?: continue
+                        val name = cur.first; val since = cur.second
+                        val secs = (System.nanoTime() - since) / 1_000_000_000L
+                        if (secs < perTestTimeoutSec) continue
+                        System.err.println("TESTE TRAVADO: $name rodando há ${secs}s (limite ${perTestTimeoutSec}s, -PperTestTimeoutSec). Matando o executor de testes.")
+                        ProcessHandle.current().descendants().filter { it.info().commandLine().orElse("").contains("Gradle Test Executor") }.forEach { h ->
+                            runCatching { ProcessBuilder("jstack", h.pid().toString()).redirectErrorStream(true).start().inputStream.bufferedReader().readText() }
+                                .onSuccess { System.err.println("jstack do executor ${h.pid()}:\n$it") }
+                            h.destroyForcibly()
+                        }
+                        return@Thread
+                    }
+                } catch (_: InterruptedException) {}
+            }.apply { isDaemon = true; name = "per-test-watchdog"; start() }
+        }
+        test.doLast { watchdog?.interrupt() }
     }
     // A shard of the suite: -PshardIndex=0 -PshardCount=3 (regression workflow), split by test class file.
     val shardCount = providers.gradleProperty("shardCount").map(String::toInt).getOrElse(1)
