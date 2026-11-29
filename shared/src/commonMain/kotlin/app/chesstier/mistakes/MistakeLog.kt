@@ -45,7 +45,9 @@ class MistakeCandidate private constructor(
             val best = result.bestUci?.takeIf { it != result.uci } ?: return null
             val (origin, source) = if (freeTutor.isNullOrBlank()) MistakeOrigin.GAME to opponent
             else MistakeOrigin.FREE_GAME to MistakeOriginLabel.freeSource(opponent, freeTutor)
-            return of(origin, result.fenBefore, best, source, if (blunder) "Erro grave na partida" else "Erro na partida")
+            // The theme is the tactic the player missed (Garfo, Mate em 1...); "Erro na partida" only when the position says nothing tactical.
+            val theme = TacticalThemes.ofMissedMove(result.fenBefore, best, result.before.best) ?: if (blunder) "Erro grave na partida" else "Erro na partida"
+            return of(origin, result.fenBefore, best, source, theme)
         }
 
         fun idOf(fen: String, bestUci: String): String = fen.trim().split(Regex("\\s+")).take(4).joinToString(" ") + "|" + bestUci

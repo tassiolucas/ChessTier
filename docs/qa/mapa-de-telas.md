@@ -23,7 +23,7 @@ Aprovação: pendente: fabrica/reports/aprovacoes.json não existe neste reposit
 | Jogo livre (`free-play`) | `free-play` | - | a anexar | #35 |
 | Preparar a partida (motor, Elo, cor, tabuleiro, relógio) (`free-setup`) | `free-play/setup` | Elo no slider, fonte 1.3x | docs/design/544-elo-slider/free-setup-544-360-day.png | #544 |
 | Partida (lance e resposta do motor) (`free-match`) | `free-play` + Tocar 'Começar a partida'; Se aparecer 'Primeira partida', tocar 'Começar'; Jogar e2-e4 e esperar a resposta | - | docs/design/board-highlights/board-highlights-day.png | #35 |
-| Treino livre (revisão dos erros) (`mistake-review`) | `free-play/review` | vazio, com posição, revisão de hoje concluída | docs/screenshots/569-treino-livre/posicao-360x640-dia.png | #569 |
+| Treino livre (revisão dos erros) (`mistake-review`) | `free-play/review` | vazio, por tema, com posição, revisão de hoje concluída | docs/screenshots/569-treino-livre/posicao-360x640-dia.png | #569 |
 
 ## Lições
 

@@ -736,7 +736,7 @@ class TrainingFacade(
     private suspend fun attachTable(session: app.chesstier.puzzle.PuzzleSession) {
         practiceOnly = false // every start counts, except a redo, which sets it again right after
         puzzleTable.close()
-        if (physicalReady) puzzleTable.open(session.fen())
+        if (physicalReady && !_gameActive.value) puzzleTable.open(session.fen()) // a game in progress keeps the physical board
     }
 
     private fun currentPuzzleBank() = puzzleBankLoader?.bank ?: puzzleBank
@@ -879,11 +879,11 @@ class TrainingFacade(
     /**
      * Free training (#569): opens the first mistake of today's spaced-repetition queue, skipping [skip] (the one just seen).
      * Answers change only the mistake log: no rating, no lesson progress, no puzzle queue.
-     * false = a game is on or nothing is due.
+     * [theme] limits it to one theme of the list (#694); null = all. false = nothing is due.
+     * A free game in progress does not block it (AC-TRE-16): it stays open and saved underneath, and the physical board is left to it.
      */
-    suspend fun startMistakeReview(skip: String? = null): Boolean {
-        if (_gameActive.value) return false
-        val due = _mistakes.value.due(today())
+    suspend fun startMistakeReview(skip: String? = null, theme: String? = null): Boolean {
+        val due = app.chesstier.mistakes.MistakeThemes.dueOf(_mistakes.value, theme, today())
         val entry = due.firstOrNull { it.id != skip } ?: due.firstOrNull() ?: return false
         val puzzle = app.chesstier.puzzle.Puzzle("mistake:${entry.id}", entry.fen, listOf(entry.bestUci), rating = 0, concepts = emptySet())
         val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
@@ -896,6 +896,22 @@ class TrainingFacade(
         reviewMissed = false
         return true
     }
+
+    /**
+     * Opens the review of [theme] (null = all) for the screen. The position still open from the same theme (a rotation) is kept;
+     * one left over from another theme (Voltar whose cleanup did not run) is dropped, so the tapped theme is the one that opens.
+     */
+    suspend fun openMistakeReview(theme: String? = null): Boolean {
+        val open = reviewedMistake()
+        val sameTheme = open != null && puzzleSession != null &&
+            (theme == null || app.chesstier.mistakes.MistakeThemes.keyOf(open.theme) == app.chesstier.mistakes.MistakeThemes.keyOf(theme))
+        if (sameTheme) return true
+        endPuzzle()
+        return startMistakeReview(theme = theme)
+    }
+
+    /** The theme rows of the Treino livre list (#694). */
+    fun mistakeThemes(): List<app.chesstier.mistakes.ThemeGroup> = app.chesstier.mistakes.MistakeThemes.of(_mistakes.value, today())
 
     /** The mistake of the open Treino livre position, for the screen's origin and theme line; null outside the review. */
     fun reviewedMistake(): app.chesstier.mistakes.MistakeEntry? = reviewEntryId?.let { _mistakes.value.find(it) }
@@ -994,10 +1010,12 @@ class TrainingFacade(
         val open = trailPuzzle
         if (open != null) {
             val (trail, stop) = open
-            val theme = (stop.kind as? app.chesstier.lessons.LessonFormat.Puzzles)?.theme?.concept?.displayName ?: stop.name
+            val theme = app.chesstier.mistakes.TacticalThemes.ofMistake( // AC-TRE-16: never the stop's name
+                session.puzzle, fen, bestUci, (stop.kind as? app.chesstier.lessons.LessonFormat.Puzzles)?.theme?.concept?.displayName,
+            )
             reportMistake(app.chesstier.mistakes.MistakeOrigin.LESSON, fen, bestUci, "${trail.tutorName} · ${stop.name}", theme)
         } else {
-            val theme = session.puzzle.concepts.firstOrNull()?.displayName ?: "Quebra-cabeça"
+            val theme = app.chesstier.mistakes.TacticalThemes.ofMistake(session.puzzle, fen, bestUci)
             reportMistake(app.chesstier.mistakes.MistakeOrigin.PUZZLE, fen, bestUci, "", theme)
         }
     }
@@ -1095,7 +1113,8 @@ class TrainingFacade(
         val (next, result) = runner.answer(uci)
         if (result is app.chesstier.lesson.AskResult.Wrong) {
             ask.expected.firstOrNull()?.let {
-                reportMistake(app.chesstier.mistakes.MistakeOrigin.LESSON, ask.fen, it.uci(), runner.lesson.title, runner.lesson.title)
+                reportMistake(app.chesstier.mistakes.MistakeOrigin.LESSON, ask.fen, it.uci(), runner.lesson.title,
+                    app.chesstier.mistakes.TacticalThemes.ofMissedMove(ask.fen, it.uci()) ?: app.chesstier.mistakes.TacticalThemes.GENERIC)
             }
         }
         lessonRunner = next
@@ -1112,7 +1131,7 @@ class TrainingFacade(
         val expected = session.expectedMove()
         val attempt = practice.attempt(move)
         if (attempt == app.chesstier.puzzle.PuzzleAttempt.Wrong && expected != null) {
-            val theme = session.puzzle.concepts.firstOrNull()?.displayName ?: lessonRunner?.lesson?.title ?: "Lição"
+            val theme = app.chesstier.mistakes.TacticalThemes.ofMistake(session.puzzle, fenBefore, expected.uci()) // AC-TRE-16: never the lesson title
             reportMistake(app.chesstier.mistakes.MistakeOrigin.LESSON, fenBefore, expected.uci(), lessonRunner?.lesson?.title.orEmpty(), theme)
         }
         val correct = attempt as? app.chesstier.puzzle.PuzzleAttempt.Correct
