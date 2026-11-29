@@ -76,15 +76,9 @@ fun TacticsHubContent(
             Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
                     Text(stringResource(Res.string.academy_tactics_your_level), style = ChessTier.type.plate.copy(color = ChessTier.colors.support))
-                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(rating.toString(), style = ChessTier.type.speech.copy(fontSize = 34.sp, color = ChessTier.colors.ink))
-                        Text(
-                            tutorBandLabel(band),
-                            style = ChessTier.type.action.copy(fontSize = 12.sp, color = ChessTier.colors.ink),
-                            softWrap = false,
-                            modifier = Modifier.padding(bottom = 6.dp),
-                        )
-                    }
+                    Text(rating.toString(), style = ChessTier.type.speech.copy(fontSize = 34.sp, color = ChessTier.colors.ink))
+                    // Own line: beside the rating it was squeezed by the button at font 1.3 and broke "1400–1600" (AC-ACA-12).
+                    Text(tutorBandLabel(band), style = ChessTier.type.action.copy(fontSize = 12.sp, color = ChessTier.colors.ink))
                 }
                 DsButton(stringResource(Res.string.academy_tactics_daily), onDaily, primary = true)
             }
