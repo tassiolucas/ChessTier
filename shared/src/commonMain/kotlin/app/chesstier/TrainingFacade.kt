@@ -147,6 +147,13 @@ class TrainingFacade(
     private val voicePack: app.chesstier.speech.pack.VoicePackRepository? = null,
     /** Fonte de sorteio do diretor e dos ids; `Random.Default` só na composição do app, testes passam semente fixa. */
     private val random: Random,
+    /**
+     * Sorteio do lance ao acaso do oponente fraco ([WeakeningEngine]). Por padrão é o mesmo [random] (comportamento do app real);
+     * o gate de prints passa uma semente própria para que o lance do adversário não dependa da ordem dos sorteios do diretor (#741).
+     */
+    engineRandom: Random = random,
+    /** Sorteio do diretor de comentários (tom, nome, falas). Padrão = [random]; o gate de prints passa uma semente própria (#741). */
+    private val directorRandom: Random = random,
     /** Quanto o oponente espera a decisão do diretor antes de responder sem ensinar; testes passam um valor curto. */
     private val decisionTimeoutMs: Long = DECISION_TIMEOUT_MS,
     /** Banco de quebra-cabeças (#59), para contar o que o desbloqueio de um tema libera; vazio = sem contagem. */
@@ -172,7 +179,7 @@ class TrainingFacade(
     private val visualPause: Boolean = false,
 ) {
     /** Opponent engine; wrapped so floors below Stockfish's own range can add random moves. */
-    private val engine: ChessEngine = WeakeningEngine(engine, random)
+    private val engine: ChessEngine = WeakeningEngine(engine, engineRandom)
 
     /** The player's chosen common board set. */
     val boardPreference = app.chesstier.journey.BoardPreference(boardStore)
@@ -256,7 +263,7 @@ class TrainingFacade(
         loop?.resign()
     }
 
-    private var director = CommentaryDirector(CoachPersonas.Lia.voice, random = random)
+    private var director = CommentaryDirector(CoachPersonas.Lia.voice, random = directorRandom)
 
     /** Cada fala decidida pelo diretor (para voz, momento de ensino e testes). */
     val utterances: SharedFlow<UtteranceSpec> = MutableSharedFlow(extraBufferCapacity = 16)
@@ -292,7 +299,7 @@ class TrainingFacade(
 
     private fun newDirector() {
         reactions.reset()
-        director = CommentaryDirector(CoachPersonas.byId(_profile.value.coachId).voice, random = random).also {
+        director = CommentaryDirector(CoachPersonas.byId(_profile.value.coachId).voice, random = directorRandom).also {
             it.setMemory(memory)
             it.teachMode = TeachMode.byId(_profile.value.teachMode)
             it.frequency = CoachFrequency.byId(_profile.value.coachFrequency)

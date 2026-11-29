@@ -67,6 +67,8 @@ internal object PrintGate {
 
     /** Game clock frozen: the print never shows a tick (clock and avatar are fixed in the gate, #682). */
     private const val FROZEN_NOW_MS = 1_800_000_000_000L
+    private const val GATE_ENGINE_SEED = 1
+    private const val GATE_DIRECTOR_SEED = 1
     val reports = File("build/reports/prints")
     private val knownFile = File(Golden.dir, "known-issues.txt")
     private val recordKnown = System.getProperty("prints.baseline") == "true"
@@ -75,6 +77,8 @@ internal object PrintGate {
 
     private fun facade(screen: GateScreen) = TrainingFacade(
         board = MockChessnutBoard(), random = Random(1),
+        // Uma semente por componente (#741): o lance ao acaso do adversário e o diretor de comentários não dividem o mesmo fluxo de sorteios.
+        engineRandom = Random(GATE_ENGINE_SEED), directorRandom = Random(GATE_DIRECTOR_SEED),
         progress = InMemoryProgressRepository().also { repo ->
             runBlocking {
                 if (screen.lessonsDone > 0) repo.saveLessonProgress(TutorLessons.SARAH.tutorId, LessonProgress(completed = screen.lessonsDone, firstSteps = true))
