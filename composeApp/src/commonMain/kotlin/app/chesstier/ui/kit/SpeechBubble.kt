@@ -225,9 +225,13 @@ fun TypingSpeechBubble(
 
 /** Caps the height at the bottom of line [lines] and, if the parent allows less, at the last whole line that fits ([bottoms] = bottom of each line). */
 private fun Modifier.wholeLines(bottoms: List<Int>, lines: Int): Modifier = layout { measurable, constraints ->
-    val cap = if (bottoms.size >= lines) bottoms[lines - 1] else Int.MAX_VALUE
-    val room = minOf(cap, constraints.maxHeight)
-    val height = if (room == Int.MAX_VALUE) room else bottoms.lastOrNull { it <= room } ?: room
+    val cap = if (bottoms.size >= lines) bottoms[lines - 1] else UNBOUNDED_BUBBLE_HEIGHT
+    // A parent with no height limit (a screen that scrolls) must not reach the verticalScroll below as "infinite": that is disallowed.
+    val room = minOf(cap, if (constraints.hasBoundedHeight) constraints.maxHeight else UNBOUNDED_BUBBLE_HEIGHT)
+    val height = if (room == UNBOUNDED_BUBBLE_HEIGHT) room else bottoms.lastOrNull { it <= room } ?: room
     val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = height))
     layout(placeable.width, placeable.height) { placeable.place(0, 0) }
 }
+
+/** Finite stand-in for "no limit" (65 536 px, the most a Constraints can carry next to a width): the scroll container needs a bounded height, and a bubble never gets near it. */
+private const val UNBOUNDED_BUBBLE_HEIGHT = 1 shl 16
