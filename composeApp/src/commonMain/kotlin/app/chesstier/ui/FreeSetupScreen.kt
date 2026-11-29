@@ -124,8 +124,15 @@ fun FreeSetupContent(
             Choice(stringResource(Res.string.free_engine_maia), engine == EngineKind.HUMAN_MAIA) { onEngine(EngineKind.HUMAN_MAIA) }
             Choice(stringResource(Res.string.free_engine_stockfish), engine == EngineKind.STOCKFISH) { onEngine(EngineKind.STOCKFISH) }
         }
-        Section(Res.string.free_elo) {
-            FreeLevel.entries.forEach { level -> Choice(levelLabel(level), false) { onLevel(level) } }
+        // Two per row, like the clock: three in a row broke "pouco" in the middle at 640x360 with font 1.3 (AC-LAY-01).
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(Res.string.free_elo), style = ChessTier.type.plate.copy(color = ChessTier.colors.support))
+            FreeLevel.entries.chunked(2).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    row.forEach { level -> Choice(levelLabel(level), false) { onLevel(level) } }
+                    repeat(2 - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
         }
         DsSlider(
             value = elo.toFloat(),
