@@ -91,4 +91,22 @@ class DebugLaunchReleaseGuardTest {
             .filter { it.readText().contains("\"mastered\"") }.map { it.invariantSeparatorsPath.removePrefix("../") }
         assertEquals(listOf("shared/src/commonMain/kotlin/app/chesstier/qa/DebugSeed.kt"), offenders)
     }
+
+    /** AC-LAY-01: o atalho `fala=` (fala longa / momento de ensino forçados) fica fora do release: o tipo é inerte, o stub não o conhece. */
+    @Test
+    fun `the forced speech shortcut is known only to the inert type, the launcher and the debug source set`() {
+        assertEquals(
+            listOf(
+                "shared/src/commonMain/kotlin/app/chesstier/TrainingFacade.kt",
+                "shared/src/commonMain/kotlin/app/chesstier/navigation/LaunchTarget.kt",
+                "shared/src/commonMain/kotlin/app/chesstier/qa/DebugSeed.kt",
+            ),
+            mentions("DebugFreeSpeech"),
+        )
+        assertEquals(listOf("shared/src/commonMain/kotlin/app/chesstier/qa/DebugSeed.kt"), mentions("\"fala\""))
+        val stub = File(src, "androidRelease/kotlin/app/chesstier/DebugLaunch.kt").readText()
+        assertTrue("fala" !in stub && "DebugFreeSpeech" !in stub, "release stub must not know the forced speech")
+        assertTrue("\"fala\"" in File(src, "androidDebug/kotlin/app/chesstier/DebugLaunch.kt").readText())
+    }
 }
+

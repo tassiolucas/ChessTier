@@ -158,6 +158,15 @@ class LaunchTargetTest {
         assertNull(LaunchTarget.action("lessons"))
     }
 
+    // AC-LAY-01: `free-match?fala=` leva a fala forçada junto da partida; só vale no free-match.
+    @Test
+    fun `free match carries the forced speech`() {
+        val setup = app.chesstier.qa.debugFreeMatch(emptyMap())!!
+        val long = app.chesstier.qa.DebugFreeSpeech.LONG
+        assertEquals(LaunchAction.StartFreeMatch(setup, long), LaunchTarget.action("free-match", setup, speech = long))
+        assertNull(LaunchTarget.action("lessons", setup, speech = long))
+    }
+
     @Test
     fun `solve asks to play the puzzle only on puzzle stops`() {
         assertEquals(LaunchAction.SolvePuzzle, LaunchTarget.action("puzzle/1", solve = true))

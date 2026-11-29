@@ -153,4 +153,14 @@ class DebugSeedTest {
         assertNull(DebugSeed.parse(mapOf("mastered" to "")))
         assertTrue("mastered" in DebugSeed.KEYS)
     }
+
+    // AC-LAY-01: `fala=longa|ensino` do free-match; valor desconhecido recusa a abertura em vez de ser ignorado.
+    @Test
+    fun `fala picks the forced speech and refuses unknown values`() {
+        assertEquals(null, DebugFreeSpeech.parse(emptyMap()).getOrThrow())
+        assertEquals(DebugFreeSpeech.LONG, DebugFreeSpeech.parse(mapOf("fala" to "longa")).getOrThrow())
+        assertEquals(DebugFreeSpeech.TEACHING, DebugFreeSpeech.parse(mapOf("fala" to "ensino")).getOrThrow())
+        assertTrue(DebugFreeSpeech.parse(mapOf("fala" to "curta")).isFailure)
+    }
 }
+

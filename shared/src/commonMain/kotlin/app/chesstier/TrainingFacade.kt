@@ -509,6 +509,40 @@ class TrainingFacade(
 
     private val decided = MutableStateFlow(Decision(0, null, null))
 
+    /**
+     * Atalho de debug `free-match?fala=` (QA do balão longo e do painel de ensino, docs/qa/atalhos.md): com a partida no ar e a
+     * saudação já no balão, força uma fala longa real da Sarah (com clipe de voz) ou abre o momento de ensino com os botões.
+     */
+    suspend fun playDebugSpeech(speech: app.chesstier.qa.DebugFreeSpeech) {
+        withTimeoutOrNull(60_000) { gameActive.first { it } } ?: return
+        withTimeoutOrNull(8_000) { coachFeed.first { it.isNotEmpty() } }
+        when (speech) {
+            app.chesstier.qa.DebugFreeSpeech.LONG -> {
+                val clip = (writer as? LineWriter)?.clipById(speakerId(), app.chesstier.qa.DebugFreeSpeech.LONG_LINE_ID) ?: return
+                say(clip.text, true, listOf(clip.id))
+            }
+            app.chesstier.qa.DebugFreeSpeech.TEACHING -> {
+                if (_teaching.value != null) return
+                val moment = TeachingMoment(
+                    ply = movesUci.value.size,
+                    question = "Posso te mostrar uma coisa?",
+                    explanation = "Eu respondo e sua posição fica difícil.",
+                    arrows = listOf(BoardArrow("e7", "e5", ArrowStyle.THREAT)),
+                    detail = "e5",
+                )
+                val answer = CompletableDeferred<TeachingChoice>()
+                teachingAnswer = answer
+                sayFixed("ENSINO", moment.key, moment.explanation, fixedDetail = moment.detail)
+                _teaching.value = moment
+                scope.launch {
+                    answer.await()
+                    _teaching.value = null
+                    teachingAnswer = null
+                }
+            }
+        }
+    }
+
     /** Resposta do jogador ao momento de ensino (botões "Seguir jogando" / "Voltar meu lance"). */
     fun resolveTeaching(choice: TeachingChoice) {
         teachingAnswer?.complete(choice)

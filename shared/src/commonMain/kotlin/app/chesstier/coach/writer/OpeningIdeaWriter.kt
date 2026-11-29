@@ -58,6 +58,8 @@ class OpeningIdeaWriter(
     override suspend fun fixedClip(coachId: String, family: String, key: String, avoid: String?): VoiceClip? =
         (delegate as? LineWriter)?.fixedClip(coachId, family, key, avoid)
 
+    override suspend fun clipById(coachId: String, id: String): VoiceClip? = (delegate as? LineWriter)?.clipById(coachId, id)
+
     private suspend fun withIdea(text: String, spec: UtteranceSpec): String? = mutex.withLock {
         val telling = ideaToTell(spec) ?: return@withLock null
         told += telling.idea.family

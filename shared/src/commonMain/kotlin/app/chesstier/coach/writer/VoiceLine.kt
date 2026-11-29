@@ -35,4 +35,7 @@ interface LineWriter : CoachWriter {
 
     /** Fala fixa do catálogo (`FAMILIA.chave`, sem espaços) de [coachId], sem repetir [avoid]; null se o coach não tem catálogo ou a chave (#651). */
     suspend fun fixedClip(coachId: String, family: String, key: String, avoid: String? = null): VoiceClip? = null
+
+    /** A fala do catálogo de [coachId] pelo id exato (`OPINIAO.queen_early_poor.1`); null se não existe. Só o atalho de debug usa. */
+    suspend fun clipById(coachId: String, id: String): VoiceClip? = null
 }

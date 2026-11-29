@@ -290,6 +290,8 @@ class BankLoadingWriter(
     override suspend fun fixedClip(coachId: String, family: String, key: String, avoid: String?): VoiceClip? =
         forCoach(coachId).catalog?.fixed(family, key, avoid)
 
+    override suspend fun clipById(coachId: String, id: String): VoiceClip? = forCoach(coachId).catalog?.byId(id)
+
     override suspend fun write(spec: UtteranceSpec, ctx: WriterContext): String? {
         val l = forCoach(ctx.coach.id)
         return l.catalog?.writeLine(spec, ctx)?.text ?: (l.template ?: fallback).write(spec, ctx)

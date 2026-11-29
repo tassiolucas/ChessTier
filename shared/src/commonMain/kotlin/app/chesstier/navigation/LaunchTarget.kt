@@ -16,8 +16,11 @@ sealed interface LaunchAction {
     /** Begins the game stop [number] of Sarah's trail and shows the match; [fen] (debug) replaces the stop's start position. */
     data class StartTrailMatch(val number: Int, val fen: String? = null) : LaunchAction
 
-    /** Begins a free match with [setup] and shows it. */
-    data class StartFreeMatch(val setup: app.chesstier.game.FreeMatchSetup) : LaunchAction
+    /** Begins a free match with [setup] and shows it; [speech] (debug `fala=`) then forces a coach line or the teaching panel. */
+    data class StartFreeMatch(
+        val setup: app.chesstier.game.FreeMatchSetup,
+        val speech: app.chesstier.qa.DebugFreeSpeech? = null,
+    ) : LaunchAction
 
     /** Opens the review of the last saved game. */
     data object OpenLastReview : LaunchAction
@@ -77,12 +80,12 @@ object LaunchTarget {
     }
 
     /** The action [target] needs once the app is up, built from [freeMatch] for `free-match`; null when it only needs the stack. */
-    fun action(target: String?, freeMatch: app.chesstier.game.FreeMatchSetup? = null, solve: Boolean = false, fen: String? = null): LaunchAction? {
+    fun action(target: String?, freeMatch: app.chesstier.game.FreeMatchSetup? = null, solve: Boolean = false, fen: String? = null, speech: app.chesstier.qa.DebugFreeSpeech? = null): LaunchAction? {
         val parts = target?.split('/') ?: return null
         return when {
             solve && parts.first() in setOf("puzzle", "lesson") && stop(parts, puzzle = true) != null -> LaunchAction.SolvePuzzle
             parts == listOf("review", "last") -> LaunchAction.OpenLastReview
-            parts == listOf("free-match") -> freeMatch?.let(LaunchAction::StartFreeMatch)
+            parts == listOf("free-match") -> freeMatch?.let { LaunchAction.StartFreeMatch(it, speech) }
             parts.first() == "lesson-match" -> {
                 // `fen=startpos` (UCI's word for the initial position) is a normal game from move 1, even on the short-game stops.
                 val start = fen?.let { if (it == START_POSITION) app.chesstier.chess.ChessGame.STARTING_FEN else it }
