@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -18,6 +17,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.layout.layout
+import kotlin.math.ceil
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
@@ -101,14 +102,25 @@ fun SpeechBubble(
             val lines = LocalBubbleLines.current
             val scroll = rememberScrollState()
             val style = ChessTier.type.speech
-            val maxText = lines?.let { with(LocalDensity.current) { style.lineHeight.toDp() * it } }
-            // Typing grows the text: keep the last line in view.
-            LaunchedEffect(text.length, scroll.maxValue) { if (maxText != null) scroll.scrollTo(scroll.maxValue) }
-            Text(
-                text, style = style, color = colors.ink,
-                modifier = (if (maxText != null) Modifier.heightIn(max = maxText).verticalScroll(scroll).testTag("bubble-text") else Modifier)
+            // AC-LAY-01: the window is as tall as the first [lines] lines AS RENDERED (notation, big fonts), never `lineHeight × lines`.
+            // When the parent leaves less room than that, the window shrinks to whole lines: no line is ever left half cut at the top.
+            var bottoms by remember { mutableStateOf<List<Int>>(emptyList()) }
+            // The text grows while it is typed (and the voice speaks): keep the last line in view. A text that appears whole starts at its first line.
+            var shown by remember { mutableStateOf(text.length) }
+            LaunchedEffect(text.length, scroll.maxValue) {
+                if (lines != null && text.length > shown) scroll.scrollTo(scroll.maxValue)
+                shown = text.length
+            }
+            // The scroll lives on the wrapper: the Text inside keeps its whole height, so no line of it is cut by its own box.
+            Box(
+                (if (lines != null) Modifier.wholeLines(bottoms, lines).verticalScroll(scroll).testTag("bubble-text") else Modifier)
                     .padding(end = if (hasMore) 20.dp else 0.dp),
-            )
+            ) {
+                Text(
+                    text, style = style, color = colors.ink,
+                    onTextLayout = { r -> if (lines != null) bottoms = (0 until minOf(r.lineCount, lines + 1)).map { ceil(r.getLineBottom(it)).toInt() }.takeIf { r.lineCount > lines } ?: emptyList() },
+                )
+            }
             if (hasMore) {
                 Text("▼", style = style, color = colors.ink, modifier = Modifier.align(Alignment.BottomEnd))
             }
@@ -209,4 +221,13 @@ fun TypingSpeechBubble(
         }
     }
     SpeechBubble(text, state.hasMore, modifier, tailSide, onTap = { if (state.isFinished) onFinishedTap() else { if (!state.isPageComplete) tapped = true; state = state.tap() } })
+}
+
+/** Caps the height at the bottom of line [lines] and, if the parent allows less, at the last whole line that fits ([bottoms] = bottom of each line). */
+private fun Modifier.wholeLines(bottoms: List<Int>, lines: Int): Modifier = layout { measurable, constraints ->
+    val cap = if (bottoms.size >= lines) bottoms[lines - 1] else Int.MAX_VALUE
+    val room = minOf(cap, constraints.maxHeight)
+    val height = if (room == Int.MAX_VALUE) room else bottoms.lastOrNull { it <= room } ?: room
+    val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = height))
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
 }

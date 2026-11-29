@@ -46,6 +46,15 @@ Essa partida semeada não conta para o Elo nem para `games`.
 | `collectibles`, `collectibles/boards` | colecionáveis e tabuleiros dos tutores |
 | `help` | Ajuda e documentação (fontes, créditos, como os tutores ensinam), sobre o Início (#695) |
 
+**Falas forçadas na partida (`fala=`, só `free-match`, AC-LAY-01, #714).** Para o QA provar o balão longo e o painel de ensino sem esperar a partida render:
+
+| Atalho | Efeito |
+|---|---|
+| `free-match?floor=1&oelo=800&fala=longa` | com a partida no ar e a saudação no balão, a Sarah diz a fala real `OPINIAO.queen_early_poor.1` do catálogo (108 caracteres, com clipe de voz): "Dama cedo vira alvo, porque o adversário ataca com uma peça menor e você tem de fugir. Cavalo e bispo antes." É a fala mais longa da partida no catálogo; o número de linhas depende da largura e da fonte (não medido aqui: confira no emulador em retrato com fonte 1,3 se passa das 4 linhas da janela e rola por dentro). |
+| `free-match?floor=1&oelo=800&fala=ensino` | abre o momento de ensino ("Posso te mostrar uma coisa?", seta e5, fala `ENSINO.resposta`) com "Seguir jogando", "Tentar de novo" e "Voltar meu lance". "Seguir jogando" fecha o painel; os outros dois só fecham também (não há lance real a desfazer). |
+
+`fala` com outro valor recusa a abertura (como `fen` inválido). Nos dois casos use `am force-stop` antes (a semente e a ação só valem na partida do processo). Os dois valem só no debug: `DebugFreeSpeech` é tipo inerte em `shared`, o parâmetro é lido só em `androidDebug/DebugLaunch.kt` e o stub de release não o conhece (`DebugLaunchReleaseGuardTest`). Cobertos por `FreeMatchLaunchScreenshotTest`, `LaunchTargetTest` e `DebugSeedTest`.
+
 **Quem está em cena na partida livre.** O cabeçalho da partida é `ANDAR <n> · <TUTOR>` (ex.: `ANDAR 1 · SARAH`) e o tutor é o do **andar** da semente, não o `coach` (que só troca a voz/escolha em Opções). Sem `floor`, o andar sai do `elo` da semente: `elo=800` abria a Carol. Para a Sarah em cena contra um oponente de Elo 800: `free-match?coach=sarah&floor=1&oelo=800`. `floor=1&elo=800` é recusado (Elo fora da faixa 0–400 do andar). Coberto por `DebugSeedTest` (`free match opponent elo has its own key…`) e, nos roteiros, por `MaestroScriptsTest`.
 
 Alvo com parâmetros inválidos (`free-match` com `fen` ruim, `puzzle/9`, `lesson-match/3`) não abre nada além do início.
