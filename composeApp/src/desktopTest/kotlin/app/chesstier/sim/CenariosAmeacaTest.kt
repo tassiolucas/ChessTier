@@ -22,7 +22,9 @@ class CenariosAmeacaTest {
         esperar("d5") { lances.size == 2 }
         tocar("f3e5")
         esperar("f6") { lances.size == 4 }
-        esperar("o coach alerta da ameaça em e5", timeoutMs = 15_000) { disse("Cuidado") && disse("e5") }
+        // AC-VOZ-07/08 (#690): quem fala é o tutor em cena, a Sarah no andar 1, só com falas do catálogo; o alerta dela
+        // ("Estou ameaçando ganhar material...") não nomeia a casa. O sim não tem pacote de voz, então antes valia o texto da Lia.
+        esperar("o coach alerta da ameaça", timeoutMs = 15_000) { disse("ameaçando ganhar material") }
         print("alerta-de-ameaca")
 
         tocar("h2h3")
@@ -30,7 +32,7 @@ class CenariosAmeacaTest {
         esperar("análise do lance 6", timeoutMs = 15_000) { analises.size == 6 }
         pausa(500)
         conferir("a ameaça continua, mas o alerta não se repete") {
-            facade.coachFeed.value.count { "Cuidado" in it } == 1
+            facade.coachFeed.value.count { "ameaçando ganhar material" in it } == 1
         }
 
         // #559: o alerta é a fala do tutor; não há mais botão nem pergunta. O tabuleiro segue aceitando lance.

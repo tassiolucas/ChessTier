@@ -25,9 +25,10 @@ class CenariosRedatorTest {
         // A apresentação ("Prazer em te conhecer") não vem do redator: é dita uma vez por tutor (#438) e o texto é o
         // mesmo para todos. O cenário abre o app com o tutor padrão e troca de coach antes da partida, então a
         // apresentação sai duas vezes na mesma janela por construção; a variedade medida aqui é a do redator.
-        val apresentacao = "Prazer em te conhecer"
+        // Com a Sarah em cena (AC-VOZ-07, #690) a apresentação do catálogo é "Muito prazer. Pode começar...".
+        val apresentacoes = listOf("Prazer em te conhecer", "Muito prazer")
         val repetidas = feed.windowed(10, partialWindows = true).flatMap { janela ->
-            janela.filterNot { it.startsWith(apresentacao) }.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
+            janela.filterNot { f -> apresentacoes.any(f::startsWith) }.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
         }.toSet()
         nota("falas repetidas numa janela de 10: $repetidas")
         conferir("nenhuma frase se repete numa janela de 10 falas") { repetidas.isEmpty() }

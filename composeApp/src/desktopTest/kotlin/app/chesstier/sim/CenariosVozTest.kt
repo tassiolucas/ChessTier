@@ -56,7 +56,8 @@ class CenariosVozTest {
             pausa(500)
             nota("faladas: ${voz.ditas.joinToString(" | ")} · perfil mudo=${facade.profile.value.voiceMuted} · fila muda=${facade.voiceMuted.value}")
             conferir("nenhum marcador [[ ]] é pronunciado") { voz.ditas.none { "[[" in it || "]]" in it } }
-            conferir("a fala do erro grave foi dita") { voz.ditas.any { "dama" in it } }
+            // AC-VOZ-07 (#690): o tutor em cena é a Sarah (catálogo); a fala do erro grave dela é "peça sua de graça", não a da Lia ("dama").
+            conferir("a fala do erro grave foi dita") { voz.ditas.any { "peça sua de graça" in it } }
         }
     }
 
