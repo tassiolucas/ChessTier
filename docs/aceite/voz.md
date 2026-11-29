@@ -119,3 +119,25 @@
 - **Status conhecido:** desconhecido. #207 foi aprovado no aparelho em 14/11, mas #180 segue aberta.
 - **Recriação da Activity (#724):** girar a tela e mudar a fonte não podem mudar "Voz ligada: desligar". `VoiceRecreationTest` trava isso no facade (AC-VOZ-12). Em 28/11 o QA do #716 viu o botão virar "Voz desligada: ligar" sem toque; **não reproduzido** no facade (só `setMuted` grava `voiceMuted=true`, e só o clique no botão o chama). Se voltar, anexar o logcat com a tag `ChessTier/Voice`.
 - **Manifest e "Só no Wi-Fi" (#724, intencional):** com "Só no Wi-Fi" em dados móveis o app ainda busca `manifest.json` da voz (texto pequeno, necessário para saber quais falas existem). O que o portão do AC-REL-11 segura são os MP3 e o alinhamento (pesados): a fala fica só em texto.
+
+### AC-VOZ-13: fila de fala sem corte entre falas
+- **Pedido:** "a Sarah descreve a primeira ação e, antes de terminar, já entra o comentário seguinte; o 'o adversário jogou…' atropela a fala de ideias" (2026-11-29, #753)
+- **Critério:**
+  1. Nenhuma fala interrompe outra. Só o toque da pessoa (avançar, próxima posição, lance, dica, sair) corta ou pula.
+  2. Na partida, a narração do lance do adversário é curta e entra na fila depois da fala da treinadora que já toca.
+  3. O comentário de ideia tem prioridade sobre a descrição do lance: uma descrição que ficou velha (já veio outra fala ou outro lance) pode ser descartada, e sai da fila como `trocado antes de aparecer`, nunca como `cortada`.
+- **Prova:** log. Na tag `ChessTier/Voice`, zero linhas `cortada [...] por:` com motivo diferente de `ação da pessoa`, `saiu da tela`, `parada`, `mudo` ou `segundo plano` (nunca `balão novo` nem `fala em sequência sem espera`), numa partida e numa sessão de treino. Junto, um vídeo.
+- **Roteiro:** unit (`SpeechQueuePacingTest`) e maestro
+- **Issue/PR:** #753
+- **Status conhecido:** em implementação (#753). Complementa o AC-VOZ-05.
+
+### AC-VOZ-14: tempo mínimo de legenda
+- **Pedido:** "a legenda passa rápido demais para ler" (2026-11-29, #753)
+- **Critério:**
+  - Cada legenda fica na tela o que for maior: o tempo de leitura (cerca de 180 ms por palavra, mínimo de 2 s) ou o fim do áudio.
+  - Entre uma fala e a seguinte há uma pausa curta (cerca de 0,4 s).
+  - O toque da pessoa corta a espera na hora (o AC-VOZ-05 vale: a próxima fala começa em até 300 ms).
+- **Prova:** unit com relógio virtual (início da fala seguinte ≥ max(leitura, fim do áudio) + pausa) e vídeo.
+- **Roteiro:** unit (`SpeechQueuePacingTest`) e maestro
+- **Issue/PR:** #753
+- **Status conhecido:** em implementação (#753).
