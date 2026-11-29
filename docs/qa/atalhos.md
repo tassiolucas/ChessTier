@@ -60,7 +60,7 @@ Alvo com parâmetros inválidos (`free-match` com `fen` ruim, `puzzle/9`, `lesso
 | `free-play`, `free-setup`, `free-match`, `mistake-review` | `free-play`, `free-play/setup`, `free-match?...`, `free-play/review` |
 | revisão da última partida | `review/last?lastGame=1` |
 | `academy`, `openings-list`, `tactics-*`, `area-*` | `academy`, `academy/openings`, `academy/tactics`, `academy/daily`, `academy/cycle`, `academy/area/<área>` |
-| `collectibles`, `tutor-boards` | `collectibles`, `collectibles/boards` |
+| `collectibles`, `tutor-boards`, `tutor-videos` | `collectibles`, `collectibles/boards`, `collectibles/videos` |
 | `help` | `help` |
 
 (`welcome`, `board-picker` e as telas de fim de lição continuam manuais, como no mapa.)
