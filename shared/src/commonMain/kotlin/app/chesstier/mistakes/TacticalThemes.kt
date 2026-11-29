@@ -57,4 +57,14 @@ object TacticalThemes {
             ?: MotifClassifier.classify(fen, bestUci)
         return hit?.let(::ofMotif)
     }
+
+    /** Name used when the position says nothing tactical and nothing else names it. */
+    const val GENERIC = "Tática"
+
+    /**
+     * The theme of a puzzle mistake, never a lesson title: the puzzle's Lichess tags, else the motive [MotifClassifier] finds on the
+     * missed move, else the coach concept of the puzzle or of its lesson stop ([stopConcept]), else [GENERIC].
+     */
+    fun ofMistake(puzzle: Puzzle, fen: String, bestUci: String, stopConcept: String? = null): String =
+        fromLichess(puzzle.themes) ?: ofMissedMove(fen, bestUci) ?: puzzle.concepts.firstOrNull()?.displayName ?: stopConcept ?: GENERIC
 }

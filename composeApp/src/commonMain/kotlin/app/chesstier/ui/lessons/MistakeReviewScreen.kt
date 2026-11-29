@@ -78,8 +78,11 @@ fun MistakeReviewScreen(facade: TrainingFacade, onBack: () -> Unit, onPlay: () -
         var reviewing by rememberSaveable { mutableStateOf(startReviewing) }
         var theme by rememberSaveable { mutableStateOf<String?>(null) }
         // Voltar (the button and the system Back) in the middle of a theme goes to the list, not out of Treino livre.
-        PlatformBackHandler(enabled = reviewing) { reviewing = false }
-        if (reviewing) MistakeReviewBody(facade, theme, onBack = { reviewing = false }, onPlay, onListDone = { reviewing = false })
+        val scope = rememberCoroutineScope()
+        // The screen (not the body being left) closes the open position: the body's own cleanup can be cancelled with it (AC-TRE-16).
+        val toList = { reviewing = false; scope.launch { facade.endPuzzle() }; Unit }
+        PlatformBackHandler(enabled = reviewing) { toList() }
+        if (reviewing) MistakeReviewBody(facade, theme, onBack = toList, onPlay, onListDone = toList)
         else MistakeThemesScreen(facade, log, onBack, onPlay) { picked -> theme = picked; reviewing = true }
     }
 
@@ -138,7 +141,7 @@ private fun MistakeReviewBody(facade: TrainingFacade, theme: String?, onBack: ()
     val scope = rememberCoroutineScope()
     var wrong by remember { mutableStateOf(false) }
     var solvedTo by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) { if (facade.puzzleRun.value == null && !facade.startMistakeReview(theme = theme)) onListDone() }
+    LaunchedEffect(Unit) { if (!facade.openMistakeReview(theme)) onListDone() }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { scope.launch { facade.endPuzzle() } } }
 
     BoardColumn(Modifier.padding(16.dp)) {

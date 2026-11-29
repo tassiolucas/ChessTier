@@ -78,15 +78,16 @@ class MistakeReviewFacadeTest {
         assertEquals(MistakeOrigin.LESSON, entry.origin)
         assertEquals(right, entry.bestUci)
         assertTrue(trail.tutorName in entry.source && stop.name in entry.source, entry.source)
+        assertTrue(entry.theme != stop.name && entry.theme.isNotBlank(), "AC-TRE-16: theme was the lesson title: ${entry.theme}")
     }
 
-    @Test fun `a wrong move on a loose puzzle is filed as a puzzle mistake with its concept`() = runBlocking {
+    @Test fun `a wrong move on a loose puzzle is filed as a puzzle mistake with its tactic`() = runBlocking {
         val facade = newFacade()
         assertTrue(facade.startPuzzle(Concept.CHECKMATE))
         facade.puzzleMove(wrongMove(scholar, "h5f7"))
         val entry = facade.mistakes.value.entries.single()
         assertEquals(MistakeOrigin.PUZZLE, entry.origin)
-        assertEquals(Concept.CHECKMATE.displayName, entry.theme)
+        assertEquals("Mate em 1", entry.theme) // AC-TRE-16: the motive on the position, not the concept name
     }
 
     @Test fun `AC-TRE-16 a wrong move on a puzzle files the tactical theme from the puzzle's own Lichess tags`() = runBlocking {
@@ -183,5 +184,44 @@ class MistakeReviewFacadeTest {
         val entry = facade.mistakes.value.entries.single()
         assertEquals(emptyList(), entry.correctDays)
         assertEquals(3, entry.required, "a repeated mistake now needs three days")
+    }
+
+    /**
+     * AC-TRE-16: Voltar, then another theme. The position of the first theme may still be open (its cleanup is async and can be lost),
+     * and opening the second theme must not hand that one back.
+     */
+    @Test fun `AC-TRE-16 opening another theme replaces a position left open by the previous one`() = runBlocking {
+        val facade = newFacade()
+        facade.reportMistake(MistakeOrigin.PUZZLE, startFen, "e2e4", "", "Cravada")
+        facade.reportMistake(MistakeOrigin.PUZZLE, scholar, "h5f7", "", "Garfo")
+        assertTrue(facade.openMistakeReview("Garfo"))
+        assertEquals("Garfo", facade.reviewedMistake()!!.theme)
+        // no endPuzzle(): the screen left the theme without its cleanup having run
+        assertTrue(facade.openMistakeReview("Cravada"))
+        assertEquals("Cravada", facade.reviewedMistake()!!.theme)
+        assertEquals(startFen, facade.puzzleRun.value!!.fen)
+    }
+
+    @Test fun `AC-TRE-16 reopening the same theme keeps the open position (rotation)`() = runBlocking {
+        val facade = newFacade()
+        facade.reportMistake(MistakeOrigin.PUZZLE, scholar, "h5f7", "", "Garfo")
+        assertTrue(facade.openMistakeReview("garfo"))
+        facade.puzzleMove("a2a3")
+        assertTrue(facade.openMistakeReview("Garfo"))
+        assertEquals(1, facade.puzzleRun.value!!.mistakes, "the position in progress is kept")
+    }
+
+    /** AC-TRE-16: a game in progress no longer blocks the review; the game stays open (saved) underneath. */
+    @Test fun `AC-TRE-16 the review opens with a free game open and the game stays`() = runBlocking {
+        val facade = newFacade()
+        facade.reportMistake(MistakeOrigin.PUZZLE, scholar, "h5f7", "", "Garfo")
+        facade.startGame(app.chesstier.game.PlayerColor.WHITE)
+        assertTrue(facade.gameActive.value)
+        assertTrue(facade.openMistakeReview("Garfo"))
+        assertEquals(scholar, facade.puzzleRun.value!!.fen)
+        assertTrue(facade.gameActive.value, "the game is still there")
+        assertTrue(facade.hasResumableGame())
+        facade.endPuzzle()
+        assertTrue(facade.gameActive.value)
     }
 }

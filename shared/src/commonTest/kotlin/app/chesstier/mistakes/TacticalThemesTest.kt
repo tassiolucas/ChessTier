@@ -66,4 +66,14 @@ class TacticalThemesTest {
         val mistake = quiet.copy(quality = MoveQuality.MISTAKE)
         assertEquals("Erro na partida", MistakeCandidate.fromGame(mistake, "Sarah")!!.theme)
     }
+
+    /** AC-TRE-16: tags first, then the tactic on the position, then the generic name: never a lesson title. */
+    @Test fun `AC-TRE-16 a puzzle without tags is named by the motive on its position, never by a lesson title`() {
+        val untagged = app.chesstier.puzzle.Puzzle("u", scholar, listOf("h5f7"), 800, emptySet())
+        assertEquals("Mate em 1", TacticalThemes.ofMistake(untagged, scholar, "h5f7"))
+        val tagged = app.chesstier.puzzle.Puzzle("t", scholar, listOf("h5f7"), 800, emptySet(), themes = listOf("pin"))
+        assertEquals("Cravada", TacticalThemes.ofMistake(tagged, scholar, "h5f7"))
+        val quiet = "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1"
+        assertEquals(TacticalThemes.GENERIC, TacticalThemes.ofMistake(app.chesstier.puzzle.Puzzle("q", quiet, listOf("e2e4"), 800, emptySet()), quiet, "e2e4"))
+    }
 }
