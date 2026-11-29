@@ -129,7 +129,7 @@
 - **Prova:** log. Na tag `ChessTier/Voice`, zero linhas `cortada [...] por:` com motivo diferente de `ação da pessoa`, `saiu da tela`, `parada`, `mudo` ou `segundo plano` (nunca `balão novo` nem `fala em sequência sem espera`), numa partida e numa sessão de treino. Junto, um vídeo.
 - **Roteiro:** unit (`SpeechQueuePacingTest`) e maestro
 - **Issue/PR:** #753
-- **Status conhecido:** em implementação (#753). Complementa o AC-VOZ-05.
+- **Status conhecido:** entregue (PR do #753), falta o vídeo no aparelho. `SpeechQueue` ganhou `narration` (a descrição do lance espera a vez, nunca corta e sai da fila se ficar velha). Complementa o AC-VOZ-05.
 
 ### AC-VOZ-14: tempo mínimo de legenda
 - **Pedido:** "a legenda passa rápido demais para ler" (2026-11-29, #753)
@@ -140,4 +140,4 @@
 - **Prova:** unit com relógio virtual (início da fala seguinte ≥ max(leitura, fim do áudio) + pausa) e vídeo.
 - **Roteiro:** unit (`SpeechQueuePacingTest`) e maestro
 - **Issue/PR:** #753
-- **Status conhecido:** em implementação (#753).
+- **Status conhecido:** entregue (PR do #753), falta o vídeo no aparelho. `ReadPacing.READING` (180 ms por palavra, mínimo 2 s, pausa 0,4 s) ligado no Android e no iOS; o desktop e os testes seguem sem espera.

@@ -152,4 +152,4 @@
 - **Prova:** log e print. Sem linha `fala … ids=PUZZLE.adversario.1` no `ChessTier/Voice` durante o treino; o balão fica vazio (só o retrato da Sarah) até a vez da pessoa.
 - **Roteiro:** unit e maestro
 - **Issue/PR:** #753
-- **Status conhecido:** em implementação (#753). Substitui a fala `PUZZLE.adversario.1` do #623/#650 (mantida no catálogo, sem uso).
+- **Status conhecido:** entregue (PR do #753). Enquanto o adversário joga, o balão fica vazio. Substitui a fala `PUZZLE.adversario.1` do #623/#650 (mantida no catálogo, sem uso).

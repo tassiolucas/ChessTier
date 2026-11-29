@@ -1,0 +1,177 @@
+package app.chesstier
+
+import app.chesstier.speech.AudioState
+import app.chesstier.speech.ReadPacing
+import app.chesstier.speech.SpeechEngine
+import app.chesstier.speech.SpeechQueue
+import app.chesstier.speech.VoiceCoverage
+import app.chesstier.speech.VoiceSpec
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/**
+ * #753. AC-VOZ-13 (fila sem corte entre falas; ideia com prioridade sobre a descrição do lance) e
+ * AC-VOZ-14 (legenda fica max(leitura, áudio) + pausa curta). Relógio virtual; o log é o da tag `ChessTier/Voice`:
+ * a prova de "nenhuma fala cortada" é não haver linha `cortada [...] por:` sem toque da pessoa.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class SpeechQueuePacingTest {
+    private class TimedEngine(private val scope: TestScope, private val durationOf: (String) -> Long) : SpeechEngine {
+        override val available = true
+        val played = mutableListOf<String>()
+        private var job: kotlinx.coroutines.Job? = null
+
+        override fun audioState(text: String, ids: List<String>, owner: String?) = AudioState.READY
+
+        override fun speak(text: String, voice: VoiceSpec, onDone: () -> Unit) {
+            played += "$text@${scope.testScheduler.currentTime}"
+            job = scope.backgroundScope.launch { delay(durationOf(text)); onDone() }
+        }
+
+        override fun stop() { job?.cancel() }
+    }
+
+    private class Rig(val engine: TimedEngine, val queue: SpeechQueue, val log: MutableList<String>) {
+        /** Linhas `cortada` do rastreio: cada uma traz `por: <motivo>`. */
+        val cuts get() = log.filter { it.contains("cortada") }
+    }
+
+    private fun TestScope.rig(pacing: ReadPacing = ReadPacing.OFF, durationOf: (String) -> Long = { 3_000 }): Rig {
+        val engine = TimedEngine(this, durationOf)
+        val log = mutableListOf<String>()
+        return Rig(engine, SpeechQueue(engine, backgroundScope, coverage = VoiceCoverage { log += it }, log = { log += it }, pacing = pacing), log)
+    }
+
+    // ---- AC-VOZ-13 ----
+
+    @Test
+    fun acVoz13_opponentNarrationWaitsForTheCoachSpeechInsteadOfCuttingIt() = runTest {
+        val r = rig()
+        r.queue.speak("Ideia da abertura.", owner = "sarah")
+        runCurrent()
+        advanceTimeBy(1_000)
+        r.queue.speak("O adversário jogou e5.", owner = "sarah", narration = true)
+        runCurrent()
+        assertEquals(listOf("Ideia da abertura.@0"), r.engine.played, "a narração espera a vez")
+        advanceTimeBy(2_000); runCurrent()
+        assertEquals(listOf("Ideia da abertura.@0", "O adversário jogou e5.@3000"), r.engine.played)
+        advanceTimeBy(3_000); runCurrent()
+        assertTrue(r.cuts.isEmpty(), "nenhuma fala cortada sem toque da pessoa: ${r.cuts}")
+        assertEquals(2, r.log.count { it.contains("com áudio") })
+    }
+
+    @Test
+    fun acVoz13_aStaleMoveDescriptionIsDroppedWhenAnIdeaArrivesAndTheIdeaPlaysNext() = runTest {
+        val r = rig()
+        r.queue.speak("Primeira ideia.", owner = "sarah")
+        r.queue.speak("O adversário jogou e5.", owner = "sarah", narration = true)
+        r.queue.speak("Segunda ideia.", owner = "sarah", follow = true)
+        runCurrent()
+        advanceTimeBy(3_000); runCurrent()
+        advanceTimeBy(3_000); runCurrent()
+        assertEquals(listOf("Primeira ideia.@0", "Segunda ideia.@3000"), r.engine.played, "a ideia passa na frente e a descrição velha não toca")
+        assertTrue(r.cuts.isEmpty(), "descartar da fila não é cortar: ${r.cuts}")
+        assertTrue(r.log.any { it.contains("trocado antes de aparecer [O adversário jogou e5.]") }, "a descrição velha vai para o log como descartada: ${r.log}")
+    }
+
+    @Test
+    fun acVoz13_aNewerNarrationReplacesAnOlderQueuedOne() = runTest {
+        val r = rig()
+        r.queue.speak("Ideia.", owner = "sarah")
+        r.queue.speak("O adversário jogou e5.", owner = "sarah", narration = true)
+        r.queue.speak("O adversário jogou d5.", owner = "sarah", narration = true)
+        runCurrent()
+        advanceTimeBy(6_000); runCurrent()
+        assertEquals(listOf("Ideia.@0", "O adversário jogou d5.@3000"), r.engine.played)
+        assertTrue(r.cuts.isEmpty(), "${r.cuts}")
+    }
+
+    @Test
+    fun acVoz13_onlyThePlayersTapCutsTheCurrentSpeech() = runTest {
+        val r = rig()
+        r.queue.speak("Ideia.", owner = "sarah")
+        runCurrent()
+        advanceTimeBy(1_000)
+        r.queue.discard() // toque do jogador
+        r.queue.speak("Próxima posição.", owner = "sarah")
+        runCurrent()
+        assertEquals(listOf("Ideia.@0", "Próxima posição.@1000"), r.engine.played)
+        assertEquals(1, r.cuts.size)
+        assertTrue(r.cuts.single().contains("por: ${SpeechQueue.CAUSE_USER}"), r.cuts.single())
+    }
+
+    // ---- AC-VOZ-14 ----
+
+    @Test
+    fun acVoz14_aShortClipKeepsItsSubtitleForTheMinimumTimeThenAShortPause() = runTest {
+        val r = rig(ReadPacing.READING) { 1_000 }
+        r.queue.speak("Vai lá.", owner = "sarah") // 2 palavras: o mínimo de 2 s vale
+        r.queue.speak("Sua vez.", owner = "sarah", follow = true)
+        runCurrent()
+        advanceTimeBy(2_300); runCurrent()
+        assertEquals(listOf("Vai lá.@0"), r.engine.played, "áudio acabou em 1 s, mas a legenda fica 2 s + pausa")
+        advanceTimeBy(100); runCurrent()
+        assertEquals(listOf("Vai lá.@0", "Sua vez.@2400"), r.engine.played)
+    }
+
+    @Test
+    fun acVoz14_aLongTextIsHeldFor180MsPerWord() = runTest {
+        val twenty = (1..20).joinToString(" ") { "palavra$it" }
+        val r = rig(ReadPacing.READING) { 1_000 }
+        r.queue.speak(twenty, owner = "sarah")
+        r.queue.speak("Seguinte.", owner = "sarah", follow = true)
+        runCurrent()
+        advanceTimeBy(3_900); runCurrent()
+        assertEquals(1, r.engine.played.size)
+        advanceTimeBy(100); runCurrent()
+        assertEquals("Seguinte.@4000", r.engine.played.last(), "20 palavras × 180 ms = 3,6 s + 0,4 s de pausa")
+    }
+
+    @Test
+    fun acVoz14_aLongClipHoldsUntilTheAudioEnds() = runTest {
+        val r = rig(ReadPacing.READING) { 5_000 }
+        r.queue.speak("Vai lá.", owner = "sarah")
+        r.queue.speak("Sua vez.", owner = "sarah", follow = true)
+        runCurrent()
+        advanceTimeBy(5_300); runCurrent()
+        assertEquals(1, r.engine.played.size)
+        advanceTimeBy(100); runCurrent()
+        assertEquals("Sua vez.@5400", r.engine.played.last())
+        assertTrue(r.cuts.isEmpty(), "${r.cuts}")
+    }
+
+    @Test
+    fun acVoz14_aTextOnlySubtitleAlsoStaysForTheMinimumTime() = runTest {
+        val r = rig(ReadPacing.READING)
+        r.queue.showText("Dica.", owner = "sarah")
+        runCurrent() // a fila processa o balão de texto antes da fala seguinte chegar
+        r.queue.speak("Sua vez.", owner = "sarah", follow = true)
+        runCurrent()
+        advanceTimeBy(2_300); runCurrent()
+        assertTrue(r.engine.played.isEmpty())
+        advanceTimeBy(100); runCurrent()
+        assertEquals(listOf("Sua vez.@2400"), r.engine.played)
+    }
+
+    @Test
+    fun acVoz14_theTapOfThePlayerEndsTheHoldAtOnce() = runTest {
+        val r = rig(ReadPacing.READING) { 1_000 }
+        r.queue.speak("Vai lá.", owner = "sarah")
+        runCurrent()
+        advanceTimeBy(1_500) // áudio acabou, legenda ainda no prazo mínimo
+        r.queue.discard()
+        r.queue.speak("Próxima posição.", owner = "sarah")
+        runCurrent()
+        assertEquals("Próxima posição.@1500", r.engine.played.last(), "o toque pula a espera, sem atraso")
+        assertFalse(r.log.any { it.contains("fala em sequência") })
+    }
+}

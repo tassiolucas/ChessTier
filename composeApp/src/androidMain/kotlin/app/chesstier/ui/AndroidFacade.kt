@@ -64,7 +64,7 @@ actual fun createDefaultFacade(): TrainingFacade {
         board = AndroidChessnutBoard(app),
         engine = NativeChessEngine(),
         progress = LocalProgressRepository(SharedPreferencesStore(app)),
-        speech = SpeechQueue(PackSpeechEngine(AndroidSpeechEngine(app), voicePack, AndroidAudioPlayer(app), voiceScope)),
+        speech = SpeechQueue(PackSpeechEngine(AndroidSpeechEngine(app), voicePack, AndroidAudioPlayer(app), voiceScope), pacing = app.chesstier.speech.ReadPacing.READING),
         voicePack = voicePack,
         sessions = SessionRepository(SharedPreferencesStore(app)),
         writer = createDefaultCoachWriter(Random.Default),

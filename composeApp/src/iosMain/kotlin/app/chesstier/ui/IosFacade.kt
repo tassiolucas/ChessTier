@@ -29,7 +29,7 @@ actual fun createDefaultFacade(): TrainingFacade {
     return TrainingFacade(
         board = MockChessnutBoard(),
         progress = LocalProgressRepository(UserDefaultsStore()),
-        speech = SpeechQueue(PackSpeechEngine(IosSpeechEngine(), voicePack, IosAudioPlayer())),
+        speech = SpeechQueue(PackSpeechEngine(IosSpeechEngine(), voicePack, IosAudioPlayer()), pacing = app.chesstier.speech.ReadPacing.READING),
         voicePack = voicePack,
         sessions = SessionRepository(UserDefaultsStore()),
         writer = createDefaultCoachWriter(Random.Default),

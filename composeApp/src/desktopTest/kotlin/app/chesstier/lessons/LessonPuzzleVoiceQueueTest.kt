@@ -87,7 +87,10 @@ class LessonPuzzleVoiceQueueTest {
         scope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
 
         val balloons = shown.distinct()
-        assertTrue(balloons.size >= 3 && balloons.any { it.startsWith("O adversário jogou") }, "a lição mostrou balões (inclusive o de estado): $balloons")
+        assertTrue(balloons.size >= 2, "a lição mostrou balões (inclusive o de estado): $balloons")
+        // AC-TRE-17 (#753): no treino o balão nunca narra o lance do adversário, nem em texto nem em voz.
+        assertTrue(balloons.none { it.startsWith("O adversário jogou") }, "o treino narrou o lance do adversário: $balloons")
+        assertTrue(log.none { it.contains("O adversário jogou") }, "o rastreio ChessTier/Voice tem a narração do adversário no treino: $log")
         val missing = balloons.filter { b -> log.none { it.startsWith("balão sarah") && it.contains("[" + b.take(40).trim()) } }
         assertTrue(missing.isEmpty(), "balões sem passar pela fila: $missing\nlog: $log")
     }

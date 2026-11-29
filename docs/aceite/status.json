@@ -963,18 +963,18 @@
     "issue": "#753",
     "roteiro": "unit (SpeechQueuePacingTest) e maestro",
     "status": "pendente",
-    "ultima_evidencia": "em implementação (#753)."
+    "ultima_evidencia": "entregue (PR do #753); falta o vídeo no aparelho."
   },
   "AC-VOZ-14": {
     "issue": "#753",
     "roteiro": "unit (SpeechQueuePacingTest) e maestro",
     "status": "pendente",
-    "ultima_evidencia": "em implementação (#753)."
+    "ultima_evidencia": "entregue (PR do #753); falta o vídeo no aparelho."
   },
   "AC-TRE-17": {
     "issue": "#753",
     "roteiro": "unit e maestro",
     "status": "pendente",
-    "ultima_evidencia": "em implementação (#753)."
+    "ultima_evidencia": "entregue (PR do #753); falta o vídeo no aparelho."
   }
 }

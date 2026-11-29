@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,6 +49,8 @@ class SpeechQueue(
     private val firstWaitMs: Long = FIRST_WAIT_MS,
     /** Log `ChessTier/Voice`; injetável para os testes lerem. */
     private val log: (String) -> Unit = { logInfo(it, VOICE_TAG) },
+    /** Tempo mínimo de legenda e pausa entre falas (AC-VOZ-14). Desligado por padrão; o app liga com [ReadPacing.READING]. */
+    private val pacing: ReadPacing = ReadPacing.OFF,
 ) {
     private sealed interface Command {
         /** Uma fala nova. [shown] = o balão já foi apresentado por quem chamou (áudio pronto ou sem espera). */
@@ -67,6 +70,8 @@ class SpeechQueue(
             val counted: Boolean = false,
             /** Motivo do balão sem voz, no log `fala` (só [textOnly]). */
             val reason: String = TEXT_ONLY,
+            /** Descrição do lance do adversário (AC-VOZ-13): nunca corta, tem menos prioridade que a ideia e sai da fila se ficar velha. */
+            val narration: Boolean = false,
         ) : Command
 
         /** O áudio de uma fala que esperava ficou pronto (ou o prazo acabou): só vale se ela ainda é a última. */
@@ -79,6 +84,11 @@ class SpeechQueue(
         class Voice(val spec: VoiceSpec) : Command
         class Foreground(val foreground: Boolean) : Command
         class Volume(val volume: Float) : Command
+        /** O tempo mínimo de leitura da legenda ([ReadPacing]) acabou. */
+        class ReadElapsed(val token: Int) : Command
+
+        /** A pausa entre falas acabou: a próxima da fila pode começar. */
+        class PauseElapsed(val token: Int) : Command
         class Barrier(val reached: CompletableDeferred<Unit>) : Command
         class EndSession(val session: String) : Command
         object Begin : Command
@@ -123,6 +133,14 @@ class SpeechQueue(
 
     /** A próxima fala com voz é a primeira da partida ou lição: espera até [firstWaitMs] pelo pacote. */
     private var firstOfSession = false
+
+    /** Legenda no tempo mínimo de leitura ou pausa entre falas (AC-VOZ-14): a fila ainda não solta a próxima. */
+    private var holding = false
+    private var audioDone = true
+    private var readDone = true
+    private var pausing = false
+    private var holdToken = 0
+    private var holdJob: Job? = null
 
     private val _waiting = MutableStateFlow(false)
 
@@ -172,7 +190,7 @@ class SpeechQueue(
      * [onPresent] mostra o balão e é chamado quando a fala começa: já, se o áudio está pronto ou não vai existir; depois do
      * áudio chegar (até [waitMs]), se está a caminho. Sem voz (mudo, segundo plano) ou sem áudio, o balão aparece na hora. Não bloqueia.
      */
-    fun speak(text: String, ids: List<String> = emptyList(), owner: String? = null, follow: Boolean = false, keep: Boolean = false, onPresent: () -> Unit = {}) {
+    fun speak(text: String, ids: List<String> = emptyList(), owner: String? = null, follow: Boolean = false, keep: Boolean = false, narration: Boolean = false, onPresent: () -> Unit = {}) {
         val clean = cleanForSpeech(text)
         if (clean.isEmpty()) {
             onPresent()
@@ -182,13 +200,14 @@ class SpeechQueue(
         val voiced = willBeVoiced()
         val idle = claimIdle(voiced)
         val ids = ids.ifEmpty { if (voiced) engine.resolveIds(clean, owner) else emptyList() } // fala sem id: o do catálogo vem pelo texto (log e cobertura)
+        val follow = follow || narration // a descrição do lance nunca corta quem fala (AC-VOZ-13)
         if (follow && !idle) {
-            commands.trySend(Command.Say(clean, ids, owner, shown = false, onPresent = onPresent, follow = true, keep = keep, counted = voiced))
+            commands.trySend(Command.Say(clean, ids, owner, shown = false, onPresent = onPresent, follow = true, keep = keep, counted = voiced, narration = narration))
             return
         }
         val waits = voiced && engine.audioState(clean, ids, owner) == AudioState.PENDING
         if (!waits) onPresent()
-        commands.trySend(Command.Say(clean, ids, owner, shown = !waits, onPresent = onPresent, keep = keep, counted = voiced))
+        commands.trySend(Command.Say(clean, ids, owner, shown = !waits, onPresent = onPresent, follow = narration, keep = keep, counted = voiced, narration = narration))
     }
 
     /**
@@ -283,12 +302,21 @@ class SpeechQueue(
             is Command.Say -> onSay(command)
             is Command.Present -> if (command.ticket == ticket) {
                 present(command.say, speak = command.ready, withAudio = command.ready, why = command.why, failed = command.failed)
-                if (!command.ready) playNext() // sem voz: o texto já está na tela, a próxima da sequência segue
+                if (!command.ready) { startHold(command.say, hasAudio = false); playNext() } // sem voz: o texto já está na tela, a próxima da sequência segue (depois do tempo de leitura)
             }
             is Command.Late -> onLate(command)
             is Command.Done -> if (command.token == currentToken && _speaking.value) {
                 _speaking.value = false
                 finishPlaying()
+                audioDone = true
+                if (holding) releaseIfRead() else playNext()
+            }
+            is Command.ReadElapsed -> if (command.token == holdToken && holding) {
+                readDone = true
+                releaseIfRead()
+            }
+            is Command.PauseElapsed -> if (command.token == holdToken && pausing) {
+                pausing = false
                 playNext()
             }
             is Command.Mute -> {
@@ -312,17 +340,57 @@ class SpeechQueue(
     }
 
     private fun releaseBarriers() {
-        if (_speaking.value || gate?.isActive == true) return
+        if (_speaking.value || gate?.isActive == true || holding || pausing) return
         barriers.forEach { it.complete(Unit) }
         barriers.clear()
     }
 
     /** Tem fala tocando ou esperando o áudio: uma continuação ([Command.Say.follow]) entra atrás dela. */
-    private fun busy() = _speaking.value || gate != null
+    private fun busy() = _speaking.value || gate != null || holding || pausing
+
+    /** A legenda de [say] entra no tempo mínimo de leitura (AC-VOZ-14); [hasAudio] false = só texto, sem fim de áudio a esperar. */
+    private fun startHold(say: Command.Say, hasAudio: Boolean) {
+        endHold()
+        if (pacing == ReadPacing.OFF) return
+        val token = ++holdToken
+        holding = true
+        readDone = false
+        audioDone = !hasAudio
+        val words = say.text.split(' ').count { it.isNotBlank() }
+        val readMs = maxOf(pacing.minMs, words * pacing.msPerWord)
+        holdJob = scope.launch {
+            delay(readMs)
+            commands.trySend(Command.ReadElapsed(token))
+        }
+    }
+
+    /** Leitura e áudio acabaram: espera a pausa curta e solta a próxima fala. */
+    private fun releaseIfRead() {
+        if (!holding || !readDone || !audioDone) return
+        holding = false
+        pausing = true
+        val token = holdToken
+        holdJob = scope.launch {
+            delay(pacing.pauseMs)
+            commands.trySend(Command.PauseElapsed(token))
+        }
+    }
+
+    /** O toque da pessoa (ou um balão novo) encerra a espera na hora. */
+    private fun endHold() {
+        holdJob?.cancel()
+        holdJob = null
+        holding = false
+        pausing = false
+        holdToken++
+    }
 
     private fun onSay(say: Command.Say) {
         if (say.follow && busy()) {
-            backlog += say
+            // Ideia tem prioridade sobre a descrição do lance: a descrição que esperava ficou velha e sai da fila (AC-VOZ-13).
+            // Uma descrição nova também substitui a anterior que ainda esperava.
+            dropStaleNarration()
+            if (say.narration) backlog += say else backlog.add(backlog.indexOfFirst { it.narration }.let { if (it < 0) backlog.size else it }, say)
             trimBacklog()
             return
         }
@@ -340,7 +408,8 @@ class SpeechQueue(
             }
             if (!say.textOnly || !engine.noteTextOnly(say.text, say.ids, say.owner, why)) logSay(say, "texto", why)
             coverage.record(say.owner, label(say), withAudio = false)
-            playNext() // sem voz não há fala para esperar: a sequência segue
+            startHold(say, hasAudio = false)
+            playNext() // sem voz não há fala para esperar: a sequência segue (depois do tempo de leitura)
             return
         }
         val first = firstOfSession
@@ -431,6 +500,17 @@ class SpeechQueue(
         }
     }
 
+    /** Descrições de lance que esperavam na fila ficam velhas quando chega outra fala: saem sem tocar (descartadas, nunca cortadas). */
+    private fun dropStaleNarration() {
+        val stale = backlog.filter { it.narration }
+        if (stale.isEmpty()) return
+        backlog.removeAll(stale.toSet())
+        stale.forEach {
+            logSay(it, "texto", "descrição de lance velha: outra fala chegou antes da vez dela")
+            coverage.skipped(it.owner, label(it))
+        }
+    }
+
     /** Descarta a sequência que esperava. [flush] (mudo, parada): o texto aparece, sem áudio; senão (balão novo) só vai para o log. */
     private fun dropBacklog(flush: Boolean) {
         val dropped = backlog.toList()
@@ -455,12 +535,14 @@ class SpeechQueue(
         playing = if (countWhenDone) say else null
         val token = ++currentToken
         _speaking.value = true
+        startHold(say, hasAudio = true)
         engine.speak(say.text, voice, say.ids, say.owner) { commands.trySend(Command.Done(token)) }
     }
 
     /** Corta o que toca e cancela o que esperava áudio. */
     private fun silence(flush: Boolean, cause: String) {
         if (flush) dropBacklog(flush = true)
+        endHold()
         closeLate()
         // Mudo, segundo plano ou parada: o balão que esperava o áudio aparece como texto em vez de sumir.
         _waiting.value = false
@@ -545,3 +627,11 @@ private fun isDecorative(c: Char): Boolean = c.code in 0x2190..0x21FF ||
     c.code in 0x2B00..0x2BFF ||
     c.code in 0xFE00..0xFE0F ||
     c.code == 0x200D
+
+/** Tempo mínimo da legenda: [msPerWord] por palavra, no mínimo [minMs]; depois [pauseMs] de pausa antes da fala seguinte. */
+data class ReadPacing(val msPerWord: Long, val minMs: Long, val pauseMs: Long) {
+    companion object {
+        val OFF = ReadPacing(0, 0, 0)
+        val READING = ReadPacing(msPerWord = 180, minMs = 2_000, pauseMs = 400)
+    }
+}

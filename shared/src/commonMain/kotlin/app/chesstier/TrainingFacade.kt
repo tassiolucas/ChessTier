@@ -1860,6 +1860,8 @@ class TrainingFacade(
         keep: Boolean = false,
         /** Motivo do balão sem voz, para o log `fala` (`motivo=`). */
         reason: String = SpeechQueue.TEXT_ONLY,
+        /** Descrição do lance do adversário: espera a vez, nunca corta e perde para a ideia (AC-VOZ-13, #753). */
+        narration: Boolean = false,
         onShown: () -> Unit = {},
     ) {
         if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
@@ -1873,7 +1875,7 @@ class TrainingFacade(
         }
         if (aloud) {
             voicePack?.prefetch(owner) // o pacote do tutor exibido pode não ser o do coach escolhido (#654)
-            speech.speak(text, ids, owner, follow, keep, show)
+            speech.speak(text, ids, owner, follow, keep, narration, onPresent = show)
         } else {
             speech.showText(text, owner, follow, keep, reason, show) // texto sem voz também passa pela fila: corta o áudio velho e entra na cobertura
         }
@@ -1887,16 +1889,17 @@ class TrainingFacade(
     private suspend fun sayFixed(
         family: String, key: String, fallback: String, detail: String? = null,
         fallbackAloud: Boolean = true, skipWhenCatalog: Boolean = false, avoid: String? = null, fixedDetail: String? = null,
+        narration: Boolean = false,
     ): Boolean {
         val clip = (writer as? LineWriter)?.fixedClip(speakerId(), family, key, avoid) // o catálogo é da voz que fala (a Sarah no Jogo livre), não do coach do perfil (#654)
         if (clip == null) {
-            say(fallback, fallbackAloud)
+            say(fallback, fallbackAloud, narration = narration)
             return false
         }
         if (skipWhenCatalog) return true
         // O detalhe entra junto com o balão: se a fala espera a vez na fila de voz, o balão (que zera o detalhe) vem depois da escrita daqui (#674).
         val shownDetail = (fixedDetail ?: detail)?.takeIf { it.isNotBlank() }
-        say(clip.text, true, listOf(clip.id)) { _coachDetail.value = shownDetail }
+        say(clip.text, true, listOf(clip.id), narration = narration) { _coachDetail.value = shownDetail }
         _coachDetail.value = shownDetail
         return true
     }
@@ -2690,7 +2693,7 @@ class TrainingFacade(
                 }
                 _prompt.value = event.detail["message"] ?: "Mova a peça indicada."
                 enterPhase(phase)
-                if (!_screenMode.value) sayFixed("PARTIDA", "mova", _prompt.value, detail = _prompt.value)
+                if (!_screenMode.value) sayFixed("PARTIDA", "mova", _prompt.value, detail = _prompt.value, narration = true) // AC-VOZ-13: o lance do adversário espera a fala da treinadora
                 // Na tela o lance do oponente não avisava a vez: na lição a Sarah diz "Sua vez" (#639), com o id do catálogo.
                 else if (trailMatch != null && snap.phase != app.chesstier.game.GamePhase.GAME_OVER) speakLesson(LESSON_YOUR_TURN, ids = listOf(LESSON_YOUR_TURN_ID))
             }

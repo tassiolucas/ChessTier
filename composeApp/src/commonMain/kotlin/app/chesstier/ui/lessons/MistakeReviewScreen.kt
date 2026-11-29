@@ -198,7 +198,7 @@ private fun MistakeReviewBody(facade: TrainingFacade, theme: String?, onBack: ()
         // Falas gerais da Sarah (#623): a revisão não é de uma lição só. O resto é estado da tela.
         val hintLine = lessonPuzzleHint(current.hint)
         val (message, mood, aloud, detail) = when {
-            !opening.ready -> Bubble(stringResource(Res.string.lesson_puzzle_opponent_move), Expression.NEUTRAL, true)
+            !opening.ready -> Bubble("", Expression.NEUTRAL, false) // AC-TRE-17: sem narração do lance do adversário; o tabuleiro já o mostra (#753)
             current.solved -> Bubble(
                 lines.pick(0, LessonMoment.RIGHT, log.pending.size) ?: stringResource(if (phase == SolvePhase.CELEBRATING) Res.string.solve_bubble else Res.string.lesson_puzzle_right),
                 Expression.CELEBRATING, true,
