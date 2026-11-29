@@ -53,7 +53,7 @@ jobs:
       - name: Helper tests
         run: |
           (cd scripts/emulator && python3 -m unittest test_uidump test_qa)
-          (cd scripts/qa && python3 -m unittest test_run_maestro)
+          (cd scripts/qa && python3 -m unittest test_run_maestro test_check_voz_log)
       - uses: ./.github/actions/setup-ci
         with:
           google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}

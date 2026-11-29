@@ -307,7 +307,7 @@ class SpeechQueue(
             }
             Command.Begin -> firstOfSession = true
             is Command.Stop -> silence(flush = true, cause = command.cause)
-            is Command.Discard -> { dropBacklog(flush = false); silence(flush = false, cause = command.cause) }
+            is Command.Discard -> { dropBacklog(flush = false); silence(flush = false, cause = command.cause); VoiceTrace.stage(VoiceTrace.CORTE) }
         }
     }
 
@@ -445,6 +445,7 @@ class SpeechQueue(
 
     /** Uma linha por fala que a fila decide sem chegar ao motor (mudo, texto, motor ausente, áudio que não veio). */
     private fun logSay(say: Command.Say, motor: String, why: String) {
+        VoiceTrace.stage(VoiceTrace.FALA)
         log("fala owner=${say.owner ?: "-"} ids=${say.ids.joinToString("+").ifEmpty { "-" }} motor=$motor available=${engine.available} motivo=$why")
     }
 

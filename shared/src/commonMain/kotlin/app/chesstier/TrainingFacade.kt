@@ -797,6 +797,7 @@ class TrainingFacade(
         val concept = kind.theme.concept
         val started = startFromPack(trail, stop, kind) || (if (concept != null) startPuzzle(concept) else startAnyPuzzle())
         if (started) trailPuzzle = trail to stop
+        if (started) app.chesstier.speech.VoiceTrace.stage(app.chesstier.speech.VoiceTrace.POSICAO)
         return started
     }
 
@@ -823,6 +824,7 @@ class TrainingFacade(
         val started = startFromPack(trail, stop, kind)
         // Set after the session opens: endPuzzle (which the screen calls between positions) clears it again.
         if (started) practiceOnly = true
+        if (started) app.chesstier.speech.VoiceTrace.stage(app.chesstier.speech.VoiceTrace.POSICAO)
         return started
     }
 
@@ -894,6 +896,7 @@ class TrainingFacade(
         practiceOnly = true // after attachTable, which resets it
         reviewEntryId = entry.id
         reviewMissed = false
+        app.chesstier.speech.VoiceTrace.stage(app.chesstier.speech.VoiceTrace.POSICAO)
         return true
     }
 
@@ -1851,6 +1854,7 @@ class TrainingFacade(
         }
         // A lição é da Sarah: voz e pacote dela, qualquer que seja o coach ativo; sem áudio fica só em texto, nunca no TTS (#643).
         voicePack?.prefetch(app.chesstier.lessons.TutorLessons.SARAH.tutorId)
+        app.chesstier.speech.VoiceTrace.stage(app.chesstier.speech.VoiceTrace.PEDIDO)
         speech.speak(text, ids, owner = SARAH_ID, follow = true) { _lessonShown.value = text }
     }
 
@@ -1858,7 +1862,10 @@ class TrainingFacade(
      * Ação da pessoa (avançar, próxima posição, novo lance): corta a fala que toca e descarta o que esperava na fila (#674).
      * As falas de evento que vierem depois entram em sequência, sem cortar.
      */
-    fun cutSpeech() = speech.discard()
+    fun cutSpeech(acao: String = "acao") {
+        app.chesstier.speech.VoiceTrace.tap(acao) // o relógio do AC-VOZ-05 começa no toque, antes do corte
+        speech.discard()
+    }
 
     private val _lessonShown = MutableStateFlow<String?>(null)
 

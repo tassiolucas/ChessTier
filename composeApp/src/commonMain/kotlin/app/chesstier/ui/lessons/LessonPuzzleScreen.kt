@@ -134,7 +134,7 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
         // The pawn that reaches the last rank asks which piece: the answer can be a knight, never only a queen.
         val promotion = remember(current.fen) { PromotionFlow() }
         fun playMove(uci: String, to: String) {
-            facade.cutSpeech() // lance da pessoa: ação dela corta o que toca (#674)
+            facade.cutSpeech("lance") // lance da pessoa: ação dela corta o que toca (#674)
             scope.launch {
                 val attempt = facade.puzzleMove(uci)
                 wrong = attempt == PuzzleAttempt.Wrong
@@ -219,7 +219,7 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
             DsButton(
                 stringResource(Res.string.lesson_puzzle_next),
                 {
-                    facade.cutSpeech() // próxima posição: ação da pessoa corta (#674)
+                    facade.cutSpeech("proxima-posicao") // próxima posição: ação da pessoa corta (#674)
                     scope.launch {
                         facade.endPuzzle()
                         wrong = false
@@ -236,7 +236,7 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
                 primary = true,
             )
         } else if (!current.solved) {
-            DsButton(stringResource(Res.string.lesson_puzzle_hint), { if (opening.ready) { facade.cutSpeech(); scope.launch { facade.puzzleHintOnTable() } } }, Modifier.fillMaxWidth())
+            DsButton(stringResource(Res.string.lesson_puzzle_hint), { if (opening.ready) { facade.cutSpeech("dica"); scope.launch { facade.puzzleHintOnTable() } } }, Modifier.fillMaxWidth())
         }
     }
 }
