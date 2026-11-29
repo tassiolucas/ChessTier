@@ -166,13 +166,14 @@ fun FreeSetupContent(
     }
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 17.dp)) {
         if (maxWidth > maxHeight) {
-            // Landscape (#570): the opponent on the left, the game on the right with "Começar" pinned under it; nothing hides the Elo.
+            // Landscape (#570): the opponent on the left, the game on the right with "Começar" at the end of it; nothing hides the Elo.
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     heading(); opponent()
                 }
-                Column(Modifier.weight(1f).fillMaxHeight()) {
-                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) { game(2) }
+                // #749: "Começar" scrolls with the game column (not pinned), so on 640x360 the clock buttons get the whole height instead of a sliver above a fixed bar.
+                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    game(2)
                     start(Modifier)
                 }
             }

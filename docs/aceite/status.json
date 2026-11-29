@@ -390,7 +390,7 @@
     "ultima_evidencia": "fechada s/ PR (provavelmente entrou por integração)."
   },
   "AC-JOG-03": {
-    "issue": "#308, #670 (PR #673, #676)",
+    "issue": "#308, #670 (PR #673, #676), #749 (botões do Relógio espremidos)",
     "roteiro": "desktop-print",
     "status": "vermelho",
     "ultima_evidencia": "parcial. O walk de 27/11 viu Bullet e Blitz e o \"Elo 1100\" cortados em paisagem com fonte 1,3."
