@@ -22,7 +22,8 @@ class CenariosRevisaoTest {
         nota("resumo: ${revisao.summary}")
         nota("momentos: ${revisao.moments.joinToString { "${it.label} ${it.quality}" }}")
         conferir("o lance decisivo (g4??) está entre os momentos-chave") { revisao.moments.any { it.san == "g4" && it.byPlayer } }
-        conferir("o resumo cita o g4 (casa ou número falado do lance)") { "g4" in revisao.summary || "segundo lance" in revisao.summary }
+        // AC-REV-01/AC-VOZ-08 (#690): o resumo é do catálogo da Sarah ("A partida mudou num lance seu"), sem a casa; o g4 está nos momentos-chave (acima).
+        conferir("o resumo diz que a partida mudou num lance do jogador") { "num lance seu" in revisao.summary }
         conferir("o resumo não traz número de lance nem símbolos") {
             // O número do lance ("2. g4"); a casa no fim da frase ("para g4.") não conta.
             !Regex("""(?<![a-h])\d+\.|[+#]|\?\?""").containsMatchIn(revisao.summary)

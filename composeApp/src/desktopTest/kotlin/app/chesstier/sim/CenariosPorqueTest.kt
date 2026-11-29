@@ -24,8 +24,10 @@ class CenariosPorqueTest {
         val fala = falas.first { it.intent == Intent.EXPLAIN_WHY && it.why?.key == "REPLY_CAPTURE" }
         nota("razão: ${fala.why} | fala: ${facade.coachFeed.value.firstOrNull { "h7" in it }}")
         conferir("a razão é a captura que pune") { fala.why?.key == "REPLY_CAPTURE" }
-        conferir("a fala cita a peça e a casa da resposta") {
-            facade.coachFeed.value.any { "h7" in it && ("torre" in it || "dama" in it) }
+        // AC-VOZ-07/08 (#690): a Sarah (tutor em cena no andar 1) só fala o catálogo; a fala dela explica a razão ("peça de graça")
+        // sem citar peça e casa (frases compostas seguem abertas na #637). A razão REPLY_CAPTURE acima é o dado que o porquê usa.
+        conferir("a fala explica que a peça fica de graça") {
+            facade.coachFeed.value.any { "peça sua de graça" in it }
         }
         conferir("nenhuma fala usa notação de lance") { facade.coachFeed.value.none { Regex("""\bQxh7\b|\bRxh7\b""").containsMatchIn(it) } }
         print("porque-do-lance")
