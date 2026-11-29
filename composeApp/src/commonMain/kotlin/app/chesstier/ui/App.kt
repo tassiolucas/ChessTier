@@ -119,6 +119,7 @@ fun ChessTierApp(
                 facade.beginFreeMatch(launchAction.setup)
                 freeTab = freeTab.start()
                 stack = stack.showFreeMatchOnTab() // AC-JOG-07: on the tab, with the bar; Voltar pauses
+                launchAction.speech?.let { launch { facade.playDebugSpeech(it) } } // debug `fala=`: a long line or the teaching panel
             }
             is app.chesstier.navigation.LaunchAction.StartTrailMatch -> TutorLessons.SARAH.lessons.getOrNull(launchAction.number - 1)?.let {
                 // Debug `fen=`: a copy of the trail with the asked position; the stop does not count for the real progress.

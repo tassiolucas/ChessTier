@@ -43,6 +43,8 @@ class CatalogWriter(
         VoiceLine(listOfNotNull(flourish, phrase), CatalogKeys.detail(spec))
     }
 
+    fun byId(id: String): VoiceClip? = catalog[id]
+
     /** Fala fixa fora do diretor (aviso, boas-vindas, dica de tela): variação sorteada que não repete [avoid]. */
     fun fixed(family: String, key: String, avoid: String? = null): VoiceClip? = catalog.fixed(family, key, avoid) { random.nextInt(it) }
 

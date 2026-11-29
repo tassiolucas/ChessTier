@@ -160,3 +160,25 @@ fun debugFreeMatch(params: Map<String, String>): FreeMatchSetup? {
     val fen = params["fen"]?.also { f -> if (runCatching { ChessGame.fromFen(f) }.isFailure) return null }
     return FreeMatchSetup(engine = engine, elo = elo, color = color, board = board, startFen = fen)
 }
+
+/** What a `free-match?fala=<x>` launch makes the coach do once the match is up (debug, QA of the long bubble and the teaching panel). */
+enum class DebugFreeSpeech(val param: String) {
+    /** The longest real Sarah line of the match catalog (`OPINIAO.queen_early_poor.1`, 108 chars, with voice clip). */
+    LONG("longa"),
+
+    /** Opens the teaching moment (question, explanation and the "Seguir jogando" / "Tentar de novo" / "Voltar meu lance" buttons). */
+    TEACHING("ensino"),
+    ;
+
+    companion object {
+        /** Catalog id of the line [LONG] speaks. */
+        const val LONG_LINE_ID = "OPINIAO.queen_early_poor.1"
+
+        /** Null = no `fala`; an unknown value is [Invalid] so the launch is refused instead of silently ignored. */
+        fun parse(params: Map<String, String>): Result<DebugFreeSpeech?> {
+            val raw = params["fala"] ?: return Result.success(null)
+            return entries.firstOrNull { it.param == raw }?.let { Result.success(it) }
+                ?: Result.failure(IllegalArgumentException("fala inválida: $raw"))
+        }
+    }
+}

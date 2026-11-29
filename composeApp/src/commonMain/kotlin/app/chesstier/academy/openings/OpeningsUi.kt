@@ -32,7 +32,6 @@ import app.chesstier.academy.LocalJourney
 import app.chesstier.academy.TutorBand
 import app.chesstier.academy.eloSpanText
 import app.chesstier.academy.tutorBandLabel
-import app.chesstier.academy.tutorName
 import app.chesstier.journey.Roster
 import app.chesstier.ui.NightColors
 import app.chesstier.ui.badge.InsigniaImages
@@ -124,7 +123,7 @@ private fun ChipBox(selected: Boolean, modifier: Modifier, onClick: () -> Unit, 
     ) { content(if (selected) c.bubble else c.ink) }
 }
 
-/** Band chip: the tutor's insignia once beaten (else a locked/empty diamond), the name or "???", and the Elo range. */
+/** Band chip: the tutor's insignia once beaten (else a locked/empty diamond), and the Elo range (no tutor name, AC-ACA-04). */
 @Composable
 private fun BandChip(band: TutorBand, selected: Boolean, onClick: () -> Unit) {
     val journey = LocalJourney.current
@@ -137,7 +136,6 @@ private fun BandChip(band: TutorBand, selected: Boolean, onClick: () -> Unit) {
     }
     ChipBox(selected, Modifier.widthIn(min = 96.dp), onClick) { ink ->
         Badge(badge, size = 28.dp)
-        Text(tutorName(band, journey), style = MaterialTheme.typography.labelMedium.copy(color = ink, fontWeight = FontWeight.Bold))
         Text(stringResource(Res.string.academy_openings_band_chip, band.minElo, band.maxElo), style = MaterialTheme.typography.labelSmall.copy(color = ink), softWrap = false)
     }
 }
