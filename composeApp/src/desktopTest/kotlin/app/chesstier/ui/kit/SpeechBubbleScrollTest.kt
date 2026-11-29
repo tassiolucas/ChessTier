@@ -1,6 +1,9 @@
 package app.chesstier.ui.kit
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
@@ -47,6 +50,15 @@ class SpeechBubbleScrollTest {
 
     private fun androidx.compose.ui.test.SkikoComposeUiTest.show(content: @androidx.compose.runtime.Composable () -> Unit) = setContent {
         ChessTierTheme(night = false) { CompositionLocalProvider(LocalBubbleLines provides LINES) { Box(Modifier.width(360.dp)) { content() } } }
+    }
+
+    @Test
+    fun `AC-LAY-01 balao curto numa tela que rola nao mede o rolante com altura infinita`() {
+        // Regressivo 1ec801bf: fala curta (<= LINES linhas) em pai sem limite de altura (Column com rolagem) derrubava a medida.
+        for (font in listOf(1f, 1.3f)) ui(font) {
+            show { Column(Modifier.verticalScroll(rememberScrollState())) { SpeechBubble("Boa jogada.", hasMore = false) } }
+            onNodeWithText("Boa jogada.", useUnmergedTree = true).assertExists()
+        }
     }
 
     @Test
