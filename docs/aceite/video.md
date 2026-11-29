@@ -54,10 +54,10 @@
   - A tela aparece uma única vez, depois do vídeo, e leva ao mapa de dentro.
   - O retrato é de busto e preenche o topo.
   - Ela não reaparece ao abrir a lição 1.
-- **Prova:** vídeo e print.
-- **Roteiro:** maestro
-- **Issue/PR:** #511 (aberta; PR #525 em espera)
-- **Status conhecido:** **não feito.** Ficou em espera pela mudança de persona e não foi retomado depois do #548.
+- **Prova:** vídeo e print (desktop: `docs/pr-525/interacoes-sarah-busto-dia.png`; paisagem 866×363 dp: `docs/pr-525/interacoes-paisagem-*.png`).
+- **Roteiro:** maestro; unit `IntroArtTest`, `IntroScreenshotTest` e `InteractionLandscapeScreenshotTest` (`AC-VID-05`)
+- **Issue/PR:** #511 (aberta; PR #525)
+- **Status conhecido:** entregue no PR #525 (busto HD da Sarah, `sarah_bust_hd`, a arte de perfil com o gato), falta a prova em vídeo no aparelho e a aprovação do Tássio.
 
 ### AC-VID-06: na partida, a Sarah aparece de busto ou rosto, não de corpo inteiro
 - **Pedido:**

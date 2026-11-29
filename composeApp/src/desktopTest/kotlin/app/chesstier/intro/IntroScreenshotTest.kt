@@ -73,4 +73,19 @@ class IntroScreenshotTest {
     fun rematchOpensOnTheFinalFrameAtTimeZero() {
         assertContentEquals(shoot(false, frame("sarah", 4000, rematch = true)), shoot(false, frame("sarah", 0, rematch = true)))
     }
+
+    /** AC-VID-05: the bust fills the top of the Tela das Interações (the scene fallback would leave it as paper and skyline). */
+    @Test
+    fun acVid05BustFillsTheTopOfTheScreen() {
+        val bytes = shoot(false, frame("sarah", 4000))
+        File(out, "interacoes-sarah-busto-dia.png").writeBytes(bytes)
+        val image = org.jetbrains.skia.Image.makeFromEncoded(bytes)
+        val bitmap = org.jetbrains.skia.Bitmap.makeFromImage(image)
+        val topRows = (height * 0.2f).toInt()
+        val centre = bitmap.getColor(width / 2, topRows / 2)
+        val colours = HashSet<Int>()
+        for (y in 0 until topRows step 8) for (x in 0 until width step 8) colours += bitmap.getColor(x, y)
+        // a flat paper/skyline top has a handful of colours; a photographic bust has hundreds
+        assertTrue(colours.size > 200, "top of the screen has only ${colours.size} colours (centre=$centre)")
+    }
 }
