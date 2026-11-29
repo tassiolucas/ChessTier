@@ -175,20 +175,21 @@ class MaestroScriptsTest {
     private fun body(name: String) = steps(File("../.maestro/$name.yaml")).map { it.trim() }
 
     // AC-JOG-07 (reteste #685): desde o #677 o cabeçalho da partida livre é "JOGO LIVRE" (match_plate_free), não "ANDAR 1 · SARAH";
-    // e o roteiro prova "Voltar pausa o relógio" comparando duas leituras do relógio do jogador.
+    // e o roteiro prova "Voltar pausa o relógio" comparando o relógio antes de Voltar e ao reabrir a aba (20 s fora não contam).
     @Test
     fun `ac-jog-07 asserts the free match header and that the clock is paused after Voltar`() {
         val lines = body("ac-jog-07")
         assertTrue(lines.none { it.contains("ANDAR") })
         assertTrue("- assertVisible: \"JOGO LIVRE\"" in lines)
         val back = lines.indexOf("- tapOn: \"Voltar\"")
+        // Uma leitura do relógio antes de Voltar e outra ao reabrir a aba Jogo livre (onde ele aparece, já retomado).
+        assertEquals(1, lines.take(back).count { it.startsWith("- copyTextFrom") }, "uma leitura do relógio antes de Voltar")
         val after = lines.drop(back + 1)
-        // Voltar deixa o Início por cima: o roteiro volta à aba Jogo livre (onde o relógio está na tela) antes de ler o relógio.
         val tab = after.indexOf("- tapOn: \"Jogo livre\"")
         assertTrue(tab >= 0, "depois de Voltar o roteiro abre a aba Jogo livre")
+        assertEquals(1, after.count { it.startsWith("- copyTextFrom") }, "uma leitura do relógio depois de Voltar")
         assertTrue(after.indexOfFirst { it.startsWith("- copyTextFrom") } > tab, "o relógio só é lido depois de voltar à aba Jogo livre")
-        assertEquals(2, after.count { it.startsWith("- copyTextFrom") }, "duas leituras do relógio depois de Voltar")
-        assertTrue(after.any { it.startsWith("- assertTrue:") && "relogio1" in it })
+        assertTrue(after.any { it.startsWith("- assertTrue:") && "antes" in it && "depois" in it }, "compara as duas leituras")
     }
 
     // AC-REV-02 (reteste #685): a saudação do mapa cortada não reprova; só o corte de REV.* (a regra geral `sem-cortada` fica para os outros).

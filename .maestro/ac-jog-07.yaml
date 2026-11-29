@@ -1,7 +1,7 @@
 # AC-JOG-07: partida livre com a barra inferior e sem tela "Retomar a partida"
 # Critério do livro (docs/aceite/jogo-livre.md): a barra inferior aparece na partida livre; voltar não abre tela intermediária.
 # Desde o #677 o cabeçalho da partida livre é "JOGO LIVRE" (match_plate_free); "ANDAR <n> · <TUTOR>" é da partida de lição. A Sarah está em cena por `floor=1` (o Elo 800 é o do oponente, `oelo`).
-# Relógio: o do jogador ("Você", 2º texto m:ss da tela) conta sem lances; depois de Voltar (que cai no Início) e de reabrir a aba Jogo livre ele tem de ficar parado (copyTextFrom duas vezes, 5 s entre elas). "Retomar a partida" não existe nos recursos, então só se afirma a ausência.
+# Relógio: o do jogador ("Você", 2º texto m:ss da tela) conta sem lances; Voltar (que cai no Início) pausa o relógio e reabrir a aba Jogo livre o retoma (#691): lê-se antes de Voltar, fica-se 20 s fora e lê-se de novo ao reabrir; a diferença tem de ser bem menor que os 20 s fora (o relógio não andou fora da aba). Reabrir a aba e esperar o relógio parado seria contradizer o desenho: na aba ele corre. "Retomar a partida" não existe nos recursos, então só se afirma a ausência.
 # `§espera§` (optional) é só uma pausa: o Maestro espera o timeout inteiro para a fala correr.
 # Atalhos de debug: docs/qa/atalhos.md. A semente só vale na partida do processo (troca de tela = stopApp + openLink). Prints: <roteiro>-NN-<passo>.
 appId: chesstier.app
@@ -22,24 +22,29 @@ appId: chesstier.app
 - assertVisible: "Início"
 - assertNotVisible: "Retomar.*"
 - takeScreenshot: ac-jog-07-01-partida-com-barra
-- tapOn: "Voltar"
-- assertNotVisible: "Retomar.*"
-- takeScreenshot: ac-jog-07-02-apos-voltar
-# Voltar deixa o Início por cima (o #691 pausa o relógio, a partida segue na aba): volta à aba Jogo livre, onde o relógio aparece, e só então o lê.
-- tapOn: "Jogo livre"
-- assertVisible: "JOGO LIVRE"
-- assertNotVisible: "Retomar.*"
-- takeScreenshot: ac-jog-07-03-aba-jogo-livre
-# Voltar pausa o relógio: duas leituras do relógio do jogador, 5 s separadas, têm de ser iguais.
-- copyTextFrom:
-    text: "[0-9]+:[0-9]{2}"
-    index: 1
-- evalScript: ${output.relogio1 = maestro.copiedText}
 - extendedWaitUntil:
     visible: "§espera§"
-    timeout: 5000
+    timeout: 3000
     optional: true
 - copyTextFrom:
     text: "[0-9]+:[0-9]{2}"
     index: 1
-- assertTrue: ${output.relogio1 == maestro.copiedText}
+- evalScript: ${output.antes = maestro.copiedText}
+- tapOn: "Voltar"
+- assertNotVisible: "Retomar.*"
+- takeScreenshot: ac-jog-07-02-apos-voltar
+# Fora da aba por 20 s (Início por cima): o relógio tem de estar parado.
+- extendedWaitUntil:
+    visible: "§espera§"
+    timeout: 20000
+    optional: true
+- tapOn: "Jogo livre"
+- assertVisible: "JOGO LIVRE"
+- assertNotVisible: "Retomar.*"
+- takeScreenshot: ac-jog-07-03-aba-jogo-livre
+- copyTextFrom:
+    text: "[0-9]+:[0-9]{2}"
+    index: 1
+- evalScript: ${output.depois = maestro.copiedText}
+# m:ss em segundos; contagem progressiva ou regressiva, só importa a distância. Os toques e a leitura levam poucos segundos; 20 s correndo passariam do limite de 12 s.
+- assertTrue: ${Math.abs((parseInt(output.depois.split(':')[0]) * 60 + parseInt(output.depois.split(':')[1])) - (parseInt(output.antes.split(':')[0]) * 60 + parseInt(output.antes.split(':')[1]))) < 12}
