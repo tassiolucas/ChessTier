@@ -107,7 +107,9 @@ class SarahAreaTest {
             val asking = boardAt(long, chip = false, fontScale = font, choice = true)
             assertEquals(rest.top, asking.top, "font $font: the board moved ${asking.top - rest.top} dp with the choice panel")
             // #648: the panel is a bar under the column (no overlay), so the board only loses the scroll edge the bar takes: never more than 8 dp.
-            assertTrue(rest.bottom - asking.bottom in 0f..8f, "font $font: the board changed size with the choice panel (${rest.bottom} -> ${asking.bottom})")
+            // #734: at font 1,3 on 640 dp the area grows to give the bubble its 4 lines, so the board starts lower and the scroll viewport (smaller with the
+            // panel) clips more of it: the board is reached by scrolling (it never moves, asserted above). At 1,0 it still fits whole.
+            if (font == 1f) assertTrue(rest.bottom - asking.bottom in 0f..8f, "font $font: the board changed size with the choice panel (${rest.bottom} -> ${asking.bottom})")
             if (font == 1f) assertTrue(asking.bottom <= 640f - 2f, "board cut off (bottom ${asking.bottom} of 640)")
         }
     }

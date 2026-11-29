@@ -79,6 +79,10 @@ private val NAME_SIZE = 18.sp
 private val NAME_GAP = 6.dp
 /** The bubble shows at most this many lines and scrolls inside (#647). */
 private const val BUBBLE_LINES = 4
+/** Vertical padding of the bubble box (12 dp top and bottom), the gap to the row under it and that row (chip, 48 dp touch target). */
+private val BUBBLE_PADDING = 24.dp
+private val BUBBLE_GAP = 6.dp
+private val UNDER_BUBBLE_ROW = 48.dp
 /** Below this width (landscape panel, #647) the bubble goes under the bust, with the whole width. */
 private val NARROW_PANEL = 300.dp
 private const val FACE_FADE_MS = 160
@@ -118,6 +122,7 @@ fun MatchContent(
     board: @Composable BoardColumnScope.() -> Unit,
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {
+    val landscape = maxWidth > maxHeight
     // The teaching choice (#647, #648) never covers the board: it is a bar under the column, which ends where the bar starts. Portrait, the
     // column scrolls above it; landscape, the board is a little smaller while the choice is open (the square of the height left).
     Column(Modifier.fillMaxSize()) {
@@ -126,11 +131,13 @@ fun MatchContent(
         spacing = 10.dp,
         top = { if (plate != null) GameHeader(plate, onBack, onMenu) else MatchHeader(state.floor, state.opponentName, onBack, onMenu) },
     ) {
+            // Landscape: the panel scrolls and is taller than the screen, so the move bar at its foot was cut or behind the buttons: it goes first, always in view (#734).
+            if (landscape && state.showMoveBar) MoveBar(state.moves, cursor.shownPly, onNavigate)
             OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap, speechCue, showAllAtOnce, underBubble)
             aboveBoard()
             board()
             PlayerRow(state, gameOver)
-            if (state.showMoveBar) MoveBar(state.moves, cursor.shownPly, onNavigate)
+            if (state.showMoveBar && !landscape) MoveBar(state.moves, cursor.shownPly, onNavigate)
             Spacer(Modifier.height(8.dp))
     }
     if (inPlaceOfMoveBar != null) {
@@ -206,7 +213,10 @@ fun CoachRow(
     val nameStyle = ChessTier.type.speech.copy(fontSize = NAME_SIZE, lineHeight = NAME_SIZE * 1.2f)
     val nameHeight = with(LocalDensity.current) { nameStyle.lineHeight.toDp() }
     // Fixed height: bust + name. A long line or the chip scroll/share this room; the board below never moves (#647).
-    val height = PORTRAIT_HEIGHT + NAME_GAP + nameHeight
+    // It also holds the bubble window (4 whole lines + its padding) and the row under it (chip/clock), so a long line really shows BUBBLE_LINES lines
+    // at any font scale (#734). The height depends on the font, never on the text, so the board still never moves with the line.
+    val speechLine = with(LocalDensity.current) { ChessTier.type.speech.lineHeight.toDp() }
+    val height = maxOf(PORTRAIT_HEIGHT + NAME_GAP + nameHeight, speechLine * BUBBLE_LINES + BUBBLE_PADDING + BUBBLE_GAP + UNDER_BUBBLE_ROW)
     val portrait: @Composable () -> Unit = { Portrait(name, pose, expression) }
     val label: @Composable () -> Unit = { Text(name, style = nameStyle, color = ChessTier.colors.ink) }
     val below: @Composable () -> Unit = {

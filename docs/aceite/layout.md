@@ -15,6 +15,7 @@
   - O walk de 27/11 viu cortes com fonte 1,3: "…cada casa." em Primeiros passos, e Elo, Bullet e Blitz no Jogo livre.
   - A aprovação dele do #521 está pendente.
   - #715: o gate de prints agora reprova qualquer palavra quebrada no meio (antes só texto de uma palavra). Corrigido: "Seguir jogando" com fonte 1,3. Aceitos em known-issues: faixas de Elo "1600–2000" ("160/0") em area-middlegame e tactics-hub, retrato.
+  - #734 (achados do QA do #714): a janela do balão longo da partida agora mostra 4 linhas em retrato, com fonte 1,0 e 1,3 (a área da Sarah cresce com a fonte, nunca com o texto); em paisagem a barra de lances vai para o topo do painel, sempre à vista (antes ficava no fim do painel, cortada com 1,0 e sob os botões ou sob a navegação inferior com 1,3). Teste: `LongBubbleLayoutTest`. Prints: goldens `free-match`, `free-play`, `play-lesson`, `mistake-review`, `first-steps` regravadas.
 
 ### AC-LAY-02: a Academia em paisagem não corta elementos
 - **Pedido:** "Academia em paisagem ainda está cortando alguns elementos de tela." (2026-11-20)
