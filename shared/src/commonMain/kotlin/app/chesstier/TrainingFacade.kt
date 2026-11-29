@@ -1843,6 +1843,8 @@ class TrainingFacade(
 
     fun onAppForeground() = speech.setForeground(true)
 
+    fun setAppForeground(foreground: Boolean) = speech.setForeground(foreground)
+
     /** Acessibilidade: mostra a fala inteira de uma vez no balão e guarda a escolha no perfil. */
     suspend fun setShowFullTextAtOnce(value: Boolean) {
         val updated = _profile.value.copy(showFullTextAtOnce = value)
