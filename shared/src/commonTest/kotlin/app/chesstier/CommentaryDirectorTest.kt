@@ -457,6 +457,15 @@ class CommentaryDirectorTest {
         assertNull(d.onMove(mv(13, read = opening)))
     }
 
+    // AC-TUT-06 (#740): P7 é classe L como o P6; uma fala 3 plies antes (aqui o nome da família) não pode engolir o "saiu do livro".
+    @Test fun ac_tut_06_p7LeavingTheBookIsNotSwallowedByASpeechThreePliesEarlier() {
+        val d = director()
+        val opening = read(phase = CoachPhase.OPENING)
+        assertEvent(d.onMove(mv(5, Concept.BOOK_OPENING, details = mapOf(Concept.BOOK_OPENING to "Abertura Italiana"), read = opening)), P6, Intent.NAME_OPENING)
+        assertNull(d.onMove(mv(6, read = opening)))
+        assertEvent(d.onMove(mv(7, read = opening)), P7, Intent.OUT_OF_BOOK, 45)
+    }
+
     // ---------- F1..F6 estado ----------
 
     @Test fun f1PhaseChangeSpeaksOncePerPhase() {
