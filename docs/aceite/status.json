@@ -961,7 +961,7 @@
   },
   "AC-VOZ-13": {
     "issue": "#753",
-    "roteiro": "unit (SpeechQueuePacingTest) e maestro",
+    "roteiro": "unit (SpeechQueuePacingTest), sim (CenariosPartidaLivreVozTest) e maestro (ac-voz-13-sequencia, ac-voz-13-erro-grave)",
     "status": "pendente",
     "ultima_evidencia": "entregue (PR do #753); exceção de 30/11: erro grave corta a fala de rotina (SpeechQueuePacingTest); falta o vídeo no aparelho."
   },

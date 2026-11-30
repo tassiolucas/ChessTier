@@ -129,7 +129,7 @@ class AcScriptsTest(unittest.TestCase):
     book = {k: v for k, v in json.load(open(os.path.join(ROOT, "docs", "aceite", "status.json"))).items()}
 
     def test_scripts_exist_and_each_voice_token_is_known(self):
-        self.assertEqual(len(self.ac), 13)
+        self.assertEqual(len(self.ac), 15)
         for f in self.ac:
             toks = vc.tokens_of_script(os.path.join(ROOT, ".maestro", f))
             for t in toks:  # token desconhecido reprova com a mensagem "token desconhecido"
