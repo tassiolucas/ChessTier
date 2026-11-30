@@ -653,6 +653,12 @@
     "status": "pendente",
     "ultima_evidencia": "entregue no PR do #771 (ReviewLessonsTest, ReviewLessonButtonTest, print free-match/revisao-com-licao)."
   },
+  "AC-REV-05": {
+    "issue": "#772",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "pedido registrado antes do código; teste vermelho/verde no PR do #771."
+  },
   "AC-TAB-01": {
     "issue": "#346 (PR #350), #475 (aberta: \"não rola; botão Começar fica fora da tela\")",
     "roteiro": "desktop-print e maestro",
