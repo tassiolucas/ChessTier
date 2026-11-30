@@ -14,9 +14,20 @@ data class VoicePackConfig(
     val ttsFreeCoaches: Set<String> = emptySet(),
     /** Downloads simultâneos do prefetch/sob demanda. */
     val maxParallelDownloads: Int = 4,
+    /** Versão do pacote por coach, quando difere de [voiceVersion] (a Sarah está em [SARAH_VOICE_VERSION]: tratamento B, #652). */
+    val voiceVersions: Map<String, Int> = emptyMap(),
 ) {
     val enabled: Boolean get() = baseUrl.isNotBlank()
+
+    fun versionOf(coachId: String): Int = voiceVersions[coachId] ?: voiceVersion
 }
+
+/**
+ * Versão do pacote de voz da Sarah (`sarah/<versão>` na R2). A 2 é o mesmo áudio da 1 com o tratamento de som B (AC-VOZ-09, #652);
+ * trocar o tratamento muda os hashes (o hash leva a versão), então é sempre uma versão nova. `voiceSeedVersion` do
+ * `composeApp/build.gradle.kts` (pacote inicial no APK) tem de ser igual: `SarahVoiceVersionTest` confere.
+ */
+const val SARAH_VOICE_VERSION = 2
 
 /** Áudio pronto para tocar: caminho de um arquivo local e, se houver, o alinhamento palavra a palavra. */
 data class AudioRef(val path: String, val durationMs: Long = 0, val alignment: VoiceAlignment? = null)

@@ -131,7 +131,7 @@ class VoicePackRepository(
 
     /** Lê o manifest do cache, tenta atualizá-lo pela rede e o devolve (null = coach sem pacote). */
     private suspend fun loadManifest(coachId: String): VoicePackManifest? {
-        val version = config.voiceVersion
+        val version = config.versionOf(coachId)
         val cached = store.read(manifestName(coachId))?.decodeToString()
             ?.let { VoicePackManifest.parse(it, coachId, version) }
         if (cached != null) setManifest(coachId, cached)
@@ -376,10 +376,10 @@ class VoicePackRepository(
     }
 
     private fun urlOf(coachId: String, file: String) =
-        "${config.baseUrl.trimEnd('/')}/$coachId/${config.voiceVersion}/$file"
+        "${config.baseUrl.trimEnd('/')}/$coachId/${config.versionOf(coachId)}/$file"
 
     private fun alignName(pack: VoicePackManifest, file: String) = "${pack.coachId}/${pack.voiceVersion}/$file"
-    private fun manifestName(coachId: String) = "$coachId/${config.voiceVersion}/manifest.json"
+    private fun manifestName(coachId: String) = "$coachId/${config.versionOf(coachId)}/manifest.json"
     private fun lineName(coachId: String, version: Int, hash: String) = "$coachId/$version/$hash.mp3"
 
     private companion object {

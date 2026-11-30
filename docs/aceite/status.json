@@ -936,10 +936,10 @@
     "ultima_evidencia": "parcial. Lotes 1 a 4 gerados (659 falas). Os nomes de abertura (\"Barnes\" sem fala de NOME) e o `PARTIDA.encerrada` ficaram de fora. Fala sem id (saudação, abertura de lição) agora acha o id do catálogo pelo texto, no log e na cobertura; `intro_greeting_exam_sarah` ainda não tem clipe no pacote."
   },
   "AC-VOZ-09": {
-    "issue": "#652 (aberta; PR #658 parcial)",
-    "roteiro": "unit (manifest) e escuta do Dono",
-    "status": "vermelho",
-    "ultima_evidencia": "não feito. Espera a escolha dele no A/B (artifact `VQZcLrYXYotSxzFa5ZtBmZ`)."
+    "issue": "#652 (PR #658 parcial; PR do tratamento B em revisão)",
+    "roteiro": "unit (cadeia e manifest) e escuta do Dono",
+    "status": "pendente",
+    "ultima_evidencia": "tratamento B escolhido pelo Tássio em 30/11. Pacote `sarah/2` gerado local do áudio bruto (sem créditos); app e pacote inicial do APK apontam para `sarah/2`. Falta o Gestor publicar na R2 e a escuta do Dono."
   },
   "AC-VOZ-10": {
     "issue": "#576 (PR #595)",

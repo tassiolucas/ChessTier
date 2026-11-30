@@ -198,7 +198,7 @@ android {
 val voiceBaseUrl = (project.findProperty("voiceBaseUrl") as String? ?: System.getenv("VOICE_BASE_URL") ?: "https://pub-5c1f24bd7127460f93ad539d4927bad2.r2.dev").trim().trimEnd('/')
 require(voiceBaseUrl.isEmpty() || Regex("https://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~/-]*)?").matches(voiceBaseUrl)) { "voiceBaseUrl must be an https URL" }
 val voiceSeedCoach = "sarah"
-val voiceSeedVersion = 1
+val voiceSeedVersion = 2 // = SARAH_VOICE_VERSION (shared/.../VoicePack.kt); SarahVoiceVersionTest confere
 val voiceSeedCache = File(gradle.gradleUserHomeDir, "chesstier-voice-seed")
 val voiceSeedOut = layout.buildDirectory.dir("voice-seed")
 val voiceSeedFamilies = file("voice-seed-families.txt").readLines().map { it.substringBefore('#').trim() }.filter { it.isNotEmpty() }.toSet()
