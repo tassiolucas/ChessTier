@@ -443,6 +443,12 @@
     "status": "vermelho",
     "ultima_evidencia": "não feito."
   },
+  "AC-JOG-12": {
+    "issue": "#771",
+    "roteiro": "unit",
+    "status": "vermelho",
+    "ultima_evidencia": "pedido novo de 30/11, ainda não feito."
+  },
   "AC-LAY-01": {
     "issue": "#521 (aberta), #570 (PR #590), #670 (PR #673, #676)",
     "roteiro": "desktop-print",
@@ -641,6 +647,12 @@
     "status": "pendente",
     "ultima_evidencia": "entregue (PR)."
   },
+  "AC-REV-04": {
+    "issue": "#771",
+    "roteiro": "unit",
+    "status": "vermelho",
+    "ultima_evidencia": "pedido novo de 30/11, ainda não feito."
+  },
   "AC-TAB-01": {
     "issue": "#346 (PR #350), #475 (aberta: \"não rola; botão Começar fica fora da tela\")",
     "roteiro": "desktop-print e maestro",
@@ -784,6 +796,12 @@
     "roteiro": "unit e desktop-print",
     "status": "pendente",
     "ultima_evidencia": "entregue (PR da #694, 3ª rodada após QA: tema tático nas lições da trilha, revisão com partida aberta, tema certo depois do Voltar); prints mistake-review/por-tema no gate."
+  },
+  "AC-TRE-17": {
+    "issue": "#771",
+    "roteiro": "desktop-print",
+    "status": "vermelho",
+    "ultima_evidencia": "pedido novo de 30/11, ainda não feito."
   },
   "AC-TUT-01": {
     "issue": "#561 (épico, aberto): PR #567, #587, #591, #595, #600, #606, #615, #636, #660. Abertas: #573, #576, #581, #583, #585, #631.",
