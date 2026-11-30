@@ -839,6 +839,12 @@
     "status": "vermelho",
     "ultima_evidencia": "não feito."
   },
+  "AC-TUT-11": {
+    "issue": "#758",
+    "roteiro": "unit e simulador (regressão)",
+    "status": "pendente",
+    "ultima_evidencia": "em PR: KingPawnCommentaryOrderTest (vermelho sem a correção, verde com ela)."
+  },
   "AC-VID-01": {
     "issue": "#283, #282 (aberta, duplicada?), #397 (PR #414, #499)",
     "roteiro": "maestro",
