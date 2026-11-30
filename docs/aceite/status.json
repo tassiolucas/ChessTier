@@ -551,6 +551,12 @@
     "status": "verde",
     "ultima_evidencia": "entregue (aprovado no aparelho em 14/11)."
   },
+  "AC-PAR-04": {
+    "issue": "#632 (PR #633)",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "teste de recriação da tela no PR do #632."
+  },
   "AC-REL-01": {
     "issue": "PR #225 e #258 (integração)",
     "roteiro": "unit (script)",
