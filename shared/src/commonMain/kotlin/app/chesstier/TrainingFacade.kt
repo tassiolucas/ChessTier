@@ -849,6 +849,12 @@ class TrainingFacade(
     suspend fun isTrailStopLocked(stop: app.chesstier.lessons.Lesson, trail: app.chesstier.lessons.TutorLessons = app.chesstier.lessons.TutorLessons.SARAH): Boolean =
         !_devMode.value && (!canEnterTutor(trail.tutorId) || progress.getLessonProgress(trail.tutorId).stateOf(trail, stop.number) == app.chesstier.lessons.LessonState.LOCKED)
 
+    /** True while the puzzle bank is still loading in the background (#704, cold open): "no puzzle" is then provisional. */
+    val puzzleBankLoading: Boolean get() = puzzleBankLoader?.isLoading == true
+
+    /** Suspends until the background puzzle bank load ends (loaded or failed). */
+    suspend fun awaitPuzzleBank() { puzzleBankLoader?.awaitLoaded() }
+
     /** Screen entry: keeps the run of this very stop, but a run left by another lesson is replaced, never shown (#493). */
     suspend fun ensureTrailPuzzle(stop: app.chesstier.lessons.Lesson, trail: app.chesstier.lessons.TutorLessons): Boolean {
         if (puzzleSession != null && trailPuzzle == (trail to stop)) return true

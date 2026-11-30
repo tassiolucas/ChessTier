@@ -77,6 +77,8 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
     val finished = progress.completed >= stop.number
     /** #704: a locked stop says so; "unavailable" is only for a stop that is open but whose pack or bank did not deliver. */
     var locked by remember(stop) { mutableStateOf(false) }
+    /** Cold open: the puzzle bank is still loading, so "none available" would be premature. */
+    var loading by remember(stop) { mutableStateOf(false) }
     // Opened already done = review (#512); finished while here = the completion screen (#531).
     val openedDone = remember { progress.completed >= stop.number }
     val completion by facade.lessonCompletion.collectAsState()
@@ -84,7 +86,18 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
     var redoIndex by rememberSaveable(trail.tutorId, stop.number) { mutableStateOf<Int?>(null) }
     LaunchedEffect(stop, progress.completed, progress.positionsSolved, retry) {
         locked = !finished && facade.isTrailStopLocked(stop, trail)
-        if (!finished) unavailable = !facade.ensureTrailPuzzle(stop, trail)
+        if (!finished) {
+            unavailable = false
+            var ok = facade.ensureTrailPuzzle(stop, trail)
+            // Cold open: the bank may still be loading; "no puzzle" only counts once the load has really ended.
+            if (!ok && !locked && facade.puzzleBankLoading) {
+                loading = true
+                facade.awaitPuzzleBank()
+                loading = false
+                ok = facade.ensureTrailPuzzle(stop, trail)
+            }
+            unavailable = !ok
+        }
         mounted = true
     }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { scope.launch { facade.endPuzzle() } } }
@@ -123,6 +136,11 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
         if (locked) {
             TitleLine()
             Text(stringResource(Res.string.lesson_puzzle_locked), Modifier.testTag("lesson-puzzle-locked"), color = ChessTier.colors.support)
+            return@BoardColumn
+        }
+        if (loading) {
+            TitleLine()
+            Text(stringResource(Res.string.lesson_puzzle_loading), Modifier.testTag("lesson-puzzle-loading"), color = ChessTier.colors.support)
             return@BoardColumn
         }
         if (unavailable) {

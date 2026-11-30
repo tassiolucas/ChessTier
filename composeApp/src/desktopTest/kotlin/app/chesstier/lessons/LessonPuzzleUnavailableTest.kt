@@ -43,11 +43,32 @@ class LessonPuzzleUnavailableTest {
         runBlocking { facade.initialize(); facade.completeFirstSteps() }
         setContent { ChessTierTheme(night = false) { PaperBackground { LessonPuzzleScreen(facade, trail, stops[0]) {} } } }
         // Pack missing and bank may still be loading: the screen must show a way out, never only a dead end.
-        check(await(10_000) { count(PUZZLE_BOARD_TAG) == 1 || count("lesson-puzzle-retry") == 1 }) { "neither the board nor a retry button" }
+        check(await(90_000) { count(PUZZLE_BOARD_TAG) == 1 || count("lesson-puzzle-retry") == 1 }) { "neither the board nor a retry button" }
         if (count(PUZZLE_BOARD_TAG) == 0) {
             onNodeWithTag("lesson-puzzle-retry").performClick()
-            check(await(10_000) { count(PUZZLE_BOARD_TAG) == 1 }) { "the board must open after the retry" }
+            check(await(90_000) { count(PUZZLE_BOARD_TAG) == 1 }) { "the board must open after the retry" }
         }
+    }
+
+    /**
+     * AC-AUL-36 (pista do QA do #754): abertura a frio, sem pacote da lição e com o banco de puzzles ainda carregando.
+     * Enquanto carrega a tela mostra "carregando" (nunca "não há quebra-cabeças"); ao terminar, a posição abre sozinha.
+     */
+    @OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
+    @Test fun coldOpenWhileBankLoadsShowsLoadingNotEmptyThenOpens() = runComposeUiTest {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val loader = app.chesstier.puzzle.PuzzleBankLoader(
+            read = { gate.await(); app.chesstier.resources.Res.readBytes(app.chesstier.ui.PUZZLES_PATH).decodeToString() },
+            dispatcher = kotlinx.coroutines.Dispatchers.Default,
+        )
+        val facade = TrainingFacade(board = MockChessnutBoard(), random = Random(1), puzzleBankLoader = loader, lessonPacks = { null })
+        runBlocking { facade.initialize(); facade.completeFirstSteps() }
+        setContent { ChessTierTheme(night = false) { PaperBackground { LessonPuzzleScreen(facade, trail, stops[0]) {} } } }
+        check(await(5_000) { count("lesson-puzzle-loading") == 1 }) { "cold open must show the loading state while the bank loads" }
+        check(count("lesson-puzzle-unavailable") == 0) { "must not claim there are no puzzles while the bank is still loading" }
+        gate.complete(Unit)
+        check(await(90_000) { count(PUZZLE_BOARD_TAG) == 1 }) { "the board must open by itself once the bank has loaded" }
+        check(count("lesson-puzzle-unavailable") == 0 && count("lesson-puzzle-loading") == 0)
     }
 
     /** Wall-clock deadline: the desktop `waitUntil` never times out when the condition cannot hold, so the test would hang instead of failing. */

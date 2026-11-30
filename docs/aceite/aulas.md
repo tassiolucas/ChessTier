@@ -331,6 +331,7 @@
   - Puzzle 2 ou 3 aberto numa instalação limpa (por atalho de debug ou tela antiga) sem ter feito a lição anterior está **bloqueado**: a tela mostra "Esta lição ainda está bloqueada. Termine a anterior para abri-la." e o botão Voltar. Nunca "Não há quebra-cabeças disponíveis".
   - Parada liberada cujo pacote de posições não carregou (leitura falhou, primeira abertura) mostra "Não há quebra-cabeças disponíveis agora…" **com o botão "Tentar de novo"**; ao tocar, a posição abre assim que o pacote carrega. Pacote ausente não fica guardado: a nova tentativa lê de novo.
   - Parada liberada com pacote ok abre a posição como antes.
+  - Abertura a frio com o banco de puzzles ainda carregando em segundo plano (sem pacote da lição): a tela mostra "Carregando os quebra-cabeças…", nunca "Não há quebra-cabeças disponíveis"; ao terminar o carregamento a posição abre sozinha. A mensagem de vazio (com "Tentar de novo") só aparece depois que o carregamento terminou de verdade. (Pista do QA do #754.)
 - **Prova:** unit (`TrailPuzzleLockedTest`, `LessonPuzzleUnavailableTest`).
 - **Roteiro:** unit
 - **Issue/PR:** #704
