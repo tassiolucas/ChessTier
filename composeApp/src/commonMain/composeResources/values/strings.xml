@@ -637,6 +637,8 @@
     <string name="lesson_redo">Refazer a lição</string>
     <string name="lesson_back_to_lessons">Voltar às lições</string>
     <string name="lesson_redo_notice">Treino livre: não vale Elo</string>
+    <string name="lesson_puzzle_locked">Esta lição ainda está bloqueada. Termine a anterior para abri-la.</string>
+    <string name="lesson_puzzle_retry">Tentar de novo</string>
     <string name="lesson_puzzle_unavailable">Não há quebra-cabeças disponíveis agora. Tente de novo em instantes.</string>
     <string name="lesson_puzzle_hint_theme">Olhe o tema desta posição.</string>
     <string name="lesson_puzzle_detail_theme">O tema é: %1$s.</string>
