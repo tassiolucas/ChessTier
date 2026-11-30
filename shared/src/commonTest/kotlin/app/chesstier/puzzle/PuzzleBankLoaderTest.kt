@@ -38,4 +38,15 @@ class PuzzleBankLoaderTest {
         advanceUntilIdle()
         assertEquals(1, reads)
     }
+
+    /** AC-AUL-36 (#704, cold open): "loading" is true only between start and the end of the read, failure included. */
+    @Test
+    fun isLoadingFromStartUntilTheReadEndsEvenOnFailure() = runTest {
+        val loader = PuzzleBankLoader(read = { error("no asset") }, dispatcher = StandardTestDispatcher(testScheduler))
+        assertEquals(false, loader.isLoading)
+        loader.start()
+        assertEquals(true, loader.isLoading)
+        loader.awaitLoaded()
+        assertEquals(false, loader.isLoading)
+    }
 }

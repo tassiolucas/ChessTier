@@ -359,6 +359,12 @@
     "status": "pendente",
     "ultima_evidencia": "em desenvolvimento."
   },
+  "AC-AUL-36": {
+    "issue": "#704",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "em desenvolvimento."
+  },
   "AC-DEV-01": {
     "issue": "#231 (aberta)",
     "roteiro": "maestro",

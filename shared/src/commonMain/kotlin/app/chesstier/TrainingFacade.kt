@@ -832,7 +832,7 @@ class TrainingFacade(
      */
     suspend fun startTrailPuzzle(stop: app.chesstier.lessons.Lesson, trail: app.chesstier.lessons.TutorLessons = app.chesstier.lessons.TutorLessons.SARAH): Boolean {
         val kind = stop.kind as? app.chesstier.lessons.LessonFormat.Puzzles ?: return false
-        if (!_devMode.value && (!canEnterTutor(trail.tutorId) || progress.getLessonProgress(trail.tutorId).stateOf(trail, stop.number) == app.chesstier.lessons.LessonState.LOCKED)) return false
+        if (isTrailStopLocked(stop, trail)) return false
         // An unfinished game (restored at launch, left with Back) must not block the lesson: same as startGame, it is replaced.
         discardUnfinishedGame()
         val concept = kind.theme.concept
@@ -841,6 +841,19 @@ class TrainingFacade(
         if (started) app.chesstier.speech.VoiceTrace.stage(app.chesstier.speech.VoiceTrace.POSICAO)
         return started
     }
+
+    /**
+     * True when [stop] cannot be opened yet (locked outside Dev Mode): the screen then explains it instead of claiming
+     * the bank is empty (#704: a deeplink or a stale screen into stop 2 or 3 of a clean install is locked, not "unavailable").
+     */
+    suspend fun isTrailStopLocked(stop: app.chesstier.lessons.Lesson, trail: app.chesstier.lessons.TutorLessons = app.chesstier.lessons.TutorLessons.SARAH): Boolean =
+        !_devMode.value && (!canEnterTutor(trail.tutorId) || progress.getLessonProgress(trail.tutorId).stateOf(trail, stop.number) == app.chesstier.lessons.LessonState.LOCKED)
+
+    /** True while the puzzle bank is still loading in the background (#704, cold open): "no puzzle" is then provisional. */
+    val puzzleBankLoading: Boolean get() = puzzleBankLoader?.isLoading == true
+
+    /** Suspends until the background puzzle bank load ends (loaded or failed). */
+    suspend fun awaitPuzzleBank() { puzzleBankLoader?.awaitLoaded() }
 
     /** Screen entry: keeps the run of this very stop, but a run left by another lesson is replaced, never shown (#493). */
     suspend fun ensureTrailPuzzle(stop: app.chesstier.lessons.Lesson, trail: app.chesstier.lessons.TutorLessons): Boolean {
