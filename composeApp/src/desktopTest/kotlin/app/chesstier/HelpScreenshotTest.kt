@@ -24,7 +24,7 @@ class HelpScreenshotTest {
 
     private fun shoot(name: String, widthDp: Int, heightDp: Int, font: Float, night: Boolean): Pair<ByteArray, ByteArray> {
         val bars = WindowInsets(top = 24.dp, bottom = 48.dp)
-        val scene = ImageComposeScene(widthDp * 2, heightDp * 2, Density(2f, fontScale = font)) {
+        val scene = ImageComposeScene(widthDp * 2, heightDp * 2, Density(2f, fontScale = font), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = night) { PaperBackground { ScreenInsetsFrame(false, false, insets = bars) { HelpScreen(onBack = {}) } } }
         }
         try {

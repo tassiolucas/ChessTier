@@ -69,7 +69,7 @@ class HomeHubScreenshotTest {
     @Test
     fun homeShowsSarahLesson5InDayAndNight() {
         for (night in listOf(false, true)) {
-            val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density)) {
+            val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
                 ChessTierTheme(night = night) { PaperBackground { HomeHubContent(sarahLesson5, noActions) } }
             }
             val bytes = try { renderBytes(scene) } finally { scene.close() }
@@ -79,7 +79,7 @@ class HomeHubScreenshotTest {
     }
 
     private fun shootContent(name: String, night: Boolean) {
-        val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density)) {
+        val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = night) { PaperBackground { HomeHubContent(sample, noActions) } }
         }
         val bytes = try { renderBytes(scene) } finally { scene.close() }
@@ -92,7 +92,7 @@ class HomeHubScreenshotTest {
         val released = JourneyProgress().released(devMode = true)
         val dev = HomeUiState.from(PlayerProfile(name = "Tássio"), released, null, lessonsEntered = true)
         for (night in listOf(false, true)) {
-            val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density)) {
+            val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
                 ChessTierTheme(night = night) { PaperBackground { HomeHubContent(dev, noActions) } }
             }
             val bytes = try { renderBytes(scene) } finally { scene.close() }
@@ -123,7 +123,7 @@ class HomeHubScreenshotTest {
         runBlocking { facade.initialize() }
         val width = (412 * density).toInt()
         val height = (420 * density).toInt() // short on purpose: the hub must scroll; the wheel stays in the page margin so the clickable card shows no hover
-        val scene = ImageComposeScene(width, height, Density(density)) { ChessTierApp(facade, initialStack = BackStack(), introEnabled = false) }
+        val scene = ImageComposeScene(width, height, Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) { ChessTierApp(facade, initialStack = BackStack(), introEnabled = false) }
         try {
             val top = renderBytes(scene)
             scene.sendPointerEvent(PointerEventType.Scroll, Offset(10f, height / 3f), scrollDelta = Offset(0f, 8f))

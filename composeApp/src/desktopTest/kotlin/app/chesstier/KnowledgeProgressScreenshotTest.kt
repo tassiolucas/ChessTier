@@ -33,7 +33,7 @@ class KnowledgeProgressScreenshotTest {
 
     @Test fun fourTracks_ACAUL33() {
         for (night in listOf(false, true)) {
-            val scene = ImageComposeScene(420, 2250, Density(1f)) {
+            val scene = ImageComposeScene(420, 2250, Density(1f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
                 ChessTierTheme(night = night) { PaperBackground { KnowledgeProgressContent(book) } }
             }
             val png = scene.render(0L).encodeToData(EncodedImageFormat.PNG)!!.bytes

@@ -26,7 +26,7 @@ class ConceptBadgeAlignmentTest {
 
     private fun render(square: String, flip: Boolean): Bitmap {
         val event = BadgeEvent("captures_hanging", square, firstTime = false, ply = 1)
-        val scene = ImageComposeScene(size, size, Density(1f)) {
+        val scene = ImageComposeScene(size, size, Density(1f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme {
                 Box(Modifier.fillMaxSize().background(Color.White)) {
                     ConceptBadgeOverlay(event, flip, Modifier.fillMaxSize(), holdMs = 600_000)

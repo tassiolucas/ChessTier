@@ -50,7 +50,7 @@ class MapScreenTest {
     }
 
     private fun shoot(name: String, night: Boolean, journey: JourneyProgress): ByteArray {
-        val scene = ImageComposeScene(width = (412 * density).toInt(), height = (800 * density).toInt(), density = Density(density)) {
+        val scene = ImageComposeScene(width = (412 * density).toInt(), height = (800 * density).toInt(), density = Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = night) { PaperBackground { LessonsMapScreen(journey, onOpenLessons = {}) } }
         }
         val bytes = settle(scene)
@@ -69,7 +69,7 @@ class MapScreenTest {
     @Test
     fun opensOnTheCurrentStop() {
         var list: LazyListState? = null
-        val scene = ImageComposeScene(width = (412 * density).toInt(), height = (400 * density).toInt(), density = Density(density)) {
+        val scene = ImageComposeScene(width = (412 * density).toInt(), height = (400 * density).toInt(), density = Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme { LessonsMapScreen(journeyAt(*Array(5) { FloorProgress.Won }, FloorProgress.Unlocked), {}, onListState = { list = it }) }
         }
         settle(scene)
@@ -84,7 +84,7 @@ class MapScreenTest {
         var list: LazyListState? = null
         var onMap by mutableStateOf(true)
         var scrollTo by mutableStateOf<Int?>(null)
-        val scene = ImageComposeScene(width = (412 * density).toInt(), height = (400 * density).toInt(), density = Density(density)) {
+        val scene = ImageComposeScene(width = (412 * density).toInt(), height = (400 * density).toInt(), density = Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             val holder = rememberSaveableStateHolder()
             ChessTierTheme {
                 holder.SaveableStateProvider(if (onMap) "map" else "other") {
@@ -121,7 +121,7 @@ class MapScreenTest {
     fun lessonsRunUpToTheHeaderRule() {
         var list: LazyListState? = null
         var toTop by mutableStateOf(false)
-        val scene = ImageComposeScene(width = (412 * density).toInt(), height = (800 * density).toInt(), density = Density(density)) {
+        val scene = ImageComposeScene(width = (412 * density).toInt(), height = (800 * density).toInt(), density = Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = false) { PaperBackground { LessonsMapScreen(sample, {}, onListState = { list = it }) } }
             LaunchedEffect(toTop, list) { if (toTop) list?.scrollToItem(11) }
         }

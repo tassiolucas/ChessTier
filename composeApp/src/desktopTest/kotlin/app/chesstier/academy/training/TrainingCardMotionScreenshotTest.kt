@@ -51,7 +51,7 @@ class TrainingCardMotionScreenshotTest {
 
     private fun shoot(name: String, reduce: Boolean = false, atMs: Long = 1000, content: @androidx.compose.runtime.Composable () -> Unit) {
         listOf(false, true).forEach { night ->
-            val scene = ImageComposeScene(390 * 2, 844 * 2, Density(2f)) {
+            val scene = ImageComposeScene(390 * 2, 844 * 2, Density(2f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
                 ChessTierTheme(night = night) { PaperBackground { CompositionLocalProvider(LocalReduceMotion provides reduce) { content() } } }
             }
             scene.render(0)

@@ -62,7 +62,7 @@ class KitGalleryTest {
 
     private fun shoot(name: String, night: Boolean): ByteArray {
         val density = 2.5f
-        val scene = ImageComposeScene(width = (412 * density).toInt(), height = (820 * density).toInt(), density = Density(density)) {
+        val scene = ImageComposeScene(width = (412 * density).toInt(), height = (820 * density).toInt(), density = Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = night) { PaperBackground { Gallery() } }
         }
         var image = scene.render(0)

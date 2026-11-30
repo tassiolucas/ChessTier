@@ -18,7 +18,7 @@ import kotlin.test.assertTrue
 class FreeSetupScreenshotTest {
     private fun shoot(night: Boolean, name: String, widthDp: Int = 412, heightDp: Int = 800, fontScale: Float = 1f) {
         val density = 2.5f
-        val scene = ImageComposeScene((widthDp * density).toInt(), (heightDp * density).toInt(), Density(density, fontScale)) {
+        val scene = ImageComposeScene((widthDp * density).toInt(), (heightDp * density).toInt(), Density(density, fontScale), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night) {
                 PaperBackground {
                     FreeSetupContent(

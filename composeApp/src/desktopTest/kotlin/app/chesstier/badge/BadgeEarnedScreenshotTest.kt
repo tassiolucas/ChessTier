@@ -28,7 +28,7 @@ class BadgeEarnedScreenshotTest {
     )
 
     private fun shoot(name: String, state: BadgeEarnedUiState, night: Boolean): ByteArray {
-        val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density)) {
+        val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = night) { PaperBackground { BadgeEarnedScreen(state, onContinue = {}) } }
         }
         var image = scene.render(0)

@@ -24,7 +24,7 @@ class IntroScreenshotTest {
 
     /** Renders a few frames so asynchronous resources (images, fonts) are loaded before the shot. */
     private fun shoot(night: Boolean = false, content: @Composable () -> Unit): ByteArray {
-        val scene = ImageComposeScene(width, height, Density(density)) {
+        val scene = ImageComposeScene(width, height, Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = night) { PaperBackground { content() } }
         }
         try {

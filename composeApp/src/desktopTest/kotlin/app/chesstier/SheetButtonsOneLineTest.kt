@@ -27,7 +27,7 @@ class SheetButtonsOneLineTest {
         val layouts = mutableListOf<TextLayoutResult>()
         val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard())
         val density = 2.5f
-        val scene = ImageComposeScene((widthDp * density).toInt(), (1400 * density).toInt(), Density(density)) {
+        val scene = ImageComposeScene((widthDp * density).toInt(), (1400 * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = night) {
                 CompositionLocalProvider(LocalButtonTextAudit provides { layouts += it }) {
                     // The dialog is inset 24 dp per side on a phone.

@@ -29,7 +29,7 @@ class HeavyDownloadSettingScreenshotTest {
         val layouts = mutableListOf<TextLayoutResult>()
         val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard())
         val density = 2.5f
-        val scene = ImageComposeScene((widthDp * density).toInt(), (heightDp * density).toInt(), Density(density, fontScale)) {
+        val scene = ImageComposeScene((widthDp * density).toInt(), (heightDp * density).toInt(), Density(density, fontScale), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = false) {
                 PaperBackground {
                     Box(Modifier.padding(24.dp)) {

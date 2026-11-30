@@ -36,7 +36,7 @@ class SmallScreensScreenshotTest {
     private val bars = WindowInsets(top = 24.dp, bottom = 48.dp)
 
     private fun shoot(name: String, night: Boolean, frames: Int = 30, scrollDown: Boolean = false, content: @Composable () -> Unit) {
-        val scene = ImageComposeScene(720, 1280, Density(2f, fontScale = 1.3f)) { content() }
+        val scene = ImageComposeScene(720, 1280, Density(2f, fontScale = 1.3f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) { content() }
         try {
             var image = scene.render(0)
             for (frame in 1..frames) {

@@ -35,7 +35,7 @@ class MapTabLoadTest {
     }
 
     private fun scene(content: @androidx.compose.runtime.Composable () -> Unit) =
-        ImageComposeScene((412 * density).toInt(), (400 * density).toInt(), Density(density)) {
+        ImageComposeScene((412 * density).toInt(), (400 * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme { PaperBackground { content() } }
         }
 

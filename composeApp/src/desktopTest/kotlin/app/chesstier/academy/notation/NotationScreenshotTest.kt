@@ -18,7 +18,7 @@ class NotationScreenshotTest {
     private val progress = NotationProgressStore(InMemoryKeyValueStore()).also { it.markDone("sq-e4") }
 
     private fun shoot(name: String, night: Boolean, height: Int = 1100, content: @androidx.compose.runtime.Composable () -> Unit): ByteArray {
-        val scene = ImageComposeScene((392 * density).toInt(), (height * density).toInt(), Density(density)) {
+        val scene = ImageComposeScene((392 * density).toInt(), (height * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = night) { PaperBackground { content() } }
         }
         val image = scene.render(0)

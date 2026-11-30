@@ -25,7 +25,7 @@ class CollectiblesScreenshotTest {
     private val density = 2.5f
 
     private fun shoot(name: String, night: Boolean, w: Int = 392, h: Int = 846, fontScale: Float = 1f, content: @Composable () -> Unit) {
-        val scene = ImageComposeScene((w * density).toInt(), (h * density).toInt(), Density(density, fontScale)) {
+        val scene = ImageComposeScene((w * density).toInt(), (h * density).toInt(), Density(density, fontScale), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = night) { PaperBackground { content() } }
         }
         var image = scene.render(0)

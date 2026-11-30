@@ -16,7 +16,7 @@ class EndgamesScreenshotTest {
 
     private fun shoot(name: String, night: Boolean): ByteArray {
         val density = 2f
-        val scene = ImageComposeScene(width = (392 * density).toInt(), height = (1300 * density).toInt(), density = Density(density)) {
+        val scene = ImageComposeScene(width = (392 * density).toInt(), height = (1300 * density).toInt(), density = Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = night) { PaperBackground { EndgamesScreen(done = setOf("krk"), onOpen = {}, onPlay = {}) } }
         }
         var image = scene.render(0)

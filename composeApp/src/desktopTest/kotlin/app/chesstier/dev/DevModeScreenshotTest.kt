@@ -20,7 +20,7 @@ class DevModeScreenshotTest {
 
     private fun shoot(name: String, night: Boolean): ByteArray {
         val d = 2.5f
-        val scene = ImageComposeScene((412 * d).toInt(), (820 * d).toInt(), Density(d)) {
+        val scene = ImageComposeScene((412 * d).toInt(), (820 * d).toInt(), Density(d), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = night) {
                 PaperBackground { Box(Modifier.fillMaxSize()) { DevBanner({}); DevConfirm({}, {}) } }
             }

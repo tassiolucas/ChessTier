@@ -20,7 +20,7 @@ class IntroChoicesGatingTest {
 
     private fun tapButtonTwice(atMs: Long): Int {
         var challenge = 0
-        val scene = ImageComposeScene(width, height, Density(density)) {
+        val scene = ImageComposeScene(width, height, Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = false) {
                 PaperBackground {
                     IntroFrame(sarah, IntroTimeline().stateAt(atMs), false, { challenge++ })

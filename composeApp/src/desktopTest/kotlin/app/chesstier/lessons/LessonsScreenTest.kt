@@ -50,7 +50,7 @@ class LessonsScreenTest {
 
     private fun tapRow(state: LessonRowState): Int {
         var taps = 0
-        val scene = ImageComposeScene(width, (96 * density).toInt(), Density(density)) {
+        val scene = ImageComposeScene(width, (96 * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = false) {
                 PaperBackground {
                     LessonRow(5, "Quanto vale cada peça", "partida curta", LessonLevel.EASY, state, LessonRowKind.Game, "Jogar", { taps++ })
@@ -86,7 +86,7 @@ class LessonsScreenTest {
     private fun openedStops(progress: LessonProgress): Set<Int> {
         val opened = mutableListOf<Int>()
         val height = (4000 * density).toInt() // tall enough for every row, so nothing scrolls
-        val scene = ImageComposeScene(width, height, Density(density)) {
+        val scene = ImageComposeScene(width, height, Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = false) {
                 PaperBackground { LessonsContent(TutorLessons.SARAH, progress, { opened += it.number }, {}) }
             }
@@ -106,7 +106,7 @@ class LessonsScreenTest {
     private val captureHeightDp = 1838
 
     private fun shoot(name: String, night: Boolean): ByteArray {
-        val scene = ImageComposeScene(width, (captureHeightDp * density).toInt(), Density(density)) {
+        val scene = ImageComposeScene(width, (captureHeightDp * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = night) { PaperBackground { LessonsContent(TutorLessons.SARAH, inProgress, {}, {}) } }
         }
         val bytes = try { settle(scene) } finally { scene.close() }
@@ -118,7 +118,7 @@ class LessonsScreenTest {
     private fun firstOpenY(night: Boolean): Pair<Float, Int>? {
         var hit: Pair<Float, Int>? = null
         val height = (captureHeightDp * density).toInt()
-        val scene = ImageComposeScene(width, height, Density(density)) {
+        val scene = ImageComposeScene(width, height, Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = night) {
                 PaperBackground { LessonsContent(TutorLessons.SARAH, inProgress, { s -> if (hit == null) hit = currentY to s.number }, {}) }
             }
@@ -160,7 +160,7 @@ class LessonsScreenTest {
 
     /** Renders one row alone on the paper background and returns the decoded pixels. */
     private fun rowBitmap(state: LessonRowState, night: Boolean = false): org.jetbrains.skia.Bitmap {
-        val scene = ImageComposeScene(width, (96 * density).toInt(), Density(density)) {
+        val scene = ImageComposeScene(width, (96 * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = night) {
                 PaperBackground {
                     Box(Modifier.padding(16.dp)) {

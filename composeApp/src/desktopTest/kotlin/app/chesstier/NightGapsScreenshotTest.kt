@@ -28,7 +28,7 @@ class NightGapsScreenshotTest {
     private val density = 2.5f
 
     private fun shoot(name: String, widthDp: Int, heightDp: Int, night: Boolean, content: @androidx.compose.runtime.Composable () -> Unit) {
-        val scene = ImageComposeScene((widthDp * density).toInt(), (heightDp * density).toInt(), Density(density)) {
+        val scene = ImageComposeScene((widthDp * density).toInt(), (heightDp * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = night) { PaperBackground { Box(Modifier.padding(24.dp)) { content() } } }
         }
         val bytes = try {

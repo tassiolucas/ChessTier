@@ -28,7 +28,7 @@ class PlayNoThreatScreenshotTest {
         runBlocking { facade.initialize(); facade.startGame(PlayerColor.WHITE); facade.simulateUci("e2e4") }
         for (night in listOf(false, true)) for (scale in listOf(1f, 1.3f)) {
             val tag = "${if (night) "night" else "day"}-${if (scale == 1f) "1x" else "1.3x"}"
-            val scene = ImageComposeScene(720, 1280, Density(2f, scale)) {
+            val scene = ImageComposeScene(720, 1280, Density(2f, scale), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
                 ChessTierTheme(night = night) { PaperBackground { PlayScreen(facade, {}, false, {}, {}) } }
             }
             try {

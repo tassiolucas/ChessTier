@@ -47,7 +47,7 @@ class KnightArrowTest {
         )
         val out = File("build/screenshots/training").apply { mkdirs() }
         listOf(false, true).forEach { night ->
-            val scene = ImageComposeScene(390 * 2, 390 * 2, Density(2f)) {
+            val scene = ImageComposeScene(390 * 2, 390 * 2, Density(2f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
                 ChessTierTheme(night = night) {
                     PaperBackground {
                         Box(Modifier.fillMaxSize().padding(16.dp)) {

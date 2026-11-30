@@ -26,7 +26,7 @@ class RotatedBoardScreenshotTest {
     private val cell = size / 8
 
     private fun shoot(seenBy: PlayerColor, night: Boolean, name: String): Bitmap {
-        val scene = ImageComposeScene(size, size, Density(1f)) {
+        val scene = ImageComposeScene(size, size, Density(1f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = night) {
                 PaperBackground {
                     ChessBoardView(

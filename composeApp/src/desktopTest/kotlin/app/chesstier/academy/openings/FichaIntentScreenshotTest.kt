@@ -17,7 +17,7 @@ class FichaIntentScreenshotTest {
 
     private fun shoot(name: String, f: Ficha, ply: Int): ByteArray {
         val replay = assertNotNull(PlayFromHere.replay(f))
-        val scene = ImageComposeScene((392 * 2.5f).toInt(), (2000 * 2.5f).toInt(), Density(2.5f)) {
+        val scene = ImageComposeScene((392 * 2.5f).toInt(), (2000 * 2.5f).toInt(), Density(2.5f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = false) { PaperBackground { FichaContent(f, replay, onTrain = {}, onPlayHere = {}, initialPly = ply) } }
         }
         val image = scene.render(0)

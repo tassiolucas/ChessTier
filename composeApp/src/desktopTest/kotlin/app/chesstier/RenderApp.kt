@@ -64,17 +64,27 @@ fun renderApp(facade: TrainingFacade, stack: BackStack, file: File, intro: Boole
 }
 
 /**
- * Despachante da cena de print que NUNCA executa nada na thread de quem acorda a corrotina. Com o `Dispatchers.Unconfined` padrão do
- * `ImageComposeScene`, o `delay` do selo (tempo real) retomava a animação na thread `kotlinx.coroutines.DefaultExecutor`, em paralelo
- * com o `scene.render` da thread de teste: as duas travavam os monitores do relógio de quadros e do `FlushCoroutineDispatcher` em
- * ordem inversa (deadlock; AC-REL-09, regressivo 46317321408, CenariosOponenteTest.jogaOSeuAntesDeExecutarODele, 1500 s). Aqui os
- * despertares só entram numa fila e quem os executa é a própria thread que chama [drenar] / `render`.
+ * Despachante das cenas de print/teste que NUNCA executa nada na thread de quem acorda a corrotina. Com o `Dispatchers.Unconfined`
+ * padrão do `ImageComposeScene`, um `delay` em tempo real (o do selo, por exemplo) retomava a animação na thread
+ * `kotlinx.coroutines.DefaultExecutor`, em paralelo com o `scene.render` da thread de teste: as duas travavam os monitores do relógio
+ * de quadros e do `FlushCoroutineDispatcher` em ordem inversa (deadlock; AC-REL-09, regressivo 46317321408
+ * `CenariosOponenteTest.jogaOSeuAntesDeExecutarODele` e 46322342259 `StableBoardLayoutScreenshotTest`, 1500 s).
+ * Na thread que criou a cena roda direto (como o Unconfined); de qualquer outra, só enfileira, e a thread dona executa no próximo
+ * despacho ou em [drenar].
  */
 class DespachoNaThreadDoRender : CoroutineDispatcher() {
+    private val dona = Thread.currentThread()
     private val fila = ConcurrentLinkedQueue<Runnable>()
-    override fun dispatch(context: CoroutineContext, block: Runnable) { fila.add(block) }
+    override fun dispatch(context: CoroutineContext, block: Runnable) {
+        if (Thread.currentThread() !== dona) { fila.add(block); return }
+        drenar()
+        block.run()
+    }
     fun drenar() { while (true) (fila.poll() ?: return).run() }
 }
+
+/** Contexto de corrotinas para `ImageComposeScene(..., coroutineContext = cenaNaThreadDoTeste())`. */
+fun cenaNaThreadDoTeste(): CoroutineContext = DespachoNaThreadDoRender()
 
 /** 16 quadros de 50 ms (~0,8 s reais): o selo de primeira vez fica 2,2 s e está opaco a partir de 0,14 s. */
 private const val QUADROS_COM_SELO = 16

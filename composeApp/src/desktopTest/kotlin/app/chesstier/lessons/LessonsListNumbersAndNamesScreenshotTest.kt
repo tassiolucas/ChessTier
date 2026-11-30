@@ -17,7 +17,7 @@ class LessonsListNumbersAndNamesScreenshotTest {
 
     private fun shoot(name: String, night: Boolean, font: Float): ByteArray {
         val density = 2f
-        val scene = ImageComposeScene((360 * density).toInt(), (640 * density).toInt(), Density(density, font)) {
+        val scene = ImageComposeScene((360 * density).toInt(), (640 * density).toInt(), Density(density, font), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = night) {
                 PaperBackground { LessonsContent(TutorLessons.SARAH, LessonProgress(completed = 2, firstSteps = true), {}, {}, onOpenFirstSteps = {}) }
             }

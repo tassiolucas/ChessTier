@@ -62,7 +62,7 @@ class StableBoardLayoutScreenshotTest {
     private fun boardAt(times: List<Long> = listOf(0, 300, 900, 1500), restOnly: Boolean = false, content: @androidx.compose.runtime.Composable () -> Unit): Set<Rect> {
         val seen = mutableSetOf<Rect>()
         val boards = mutableSetOf<LayoutCoordinates>()
-        val scene = ImageComposeScene(390 * 2, 844 * 2, Density(2f)) {
+        val scene = ImageComposeScene(390 * 2, 844 * 2, Density(2f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = false) {
                 PaperBackground { CompositionLocalProvider(LocalBoardProbe provides { boards += it }) { content() } }
             }

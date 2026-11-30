@@ -29,7 +29,7 @@ class BoardPickerScreenshotTest {
     private val density = 2.5f
 
     private fun shoot(name: String, night: Boolean, chosen: CommonBoardSet = CommonBoardSet.CLASSICO): ByteArray {
-        val scene = ImageComposeScene((392 * density).toInt(), (846 * density).toInt(), Density(density)) {
+        val scene = ImageComposeScene((392 * density).toInt(), (846 * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = night) {
                 PaperBackground { BoardPickerScreen(chosen, onPick = {}) }
             }

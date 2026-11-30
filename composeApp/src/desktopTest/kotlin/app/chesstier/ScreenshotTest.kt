@@ -60,7 +60,7 @@ class ScreenshotTest {
     /** Renderiza só [content] no tema do app, com [frames] quadros de 50 ms (o selo precisa estar na tela). */
     private fun shootContent(name: String, frames: Int = 16, content: @Composable () -> Unit): ByteArray {
         val density = 2.5f
-        val scene = ImageComposeScene(width = (412 * density).toInt(), height = (700 * density).toInt(), density = Density(density)) {
+        val scene = ImageComposeScene(width = (412 * density).toInt(), height = (700 * density).toInt(), density = Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme { PaperBackground { content() } }
         }
         var image = scene.render(0)

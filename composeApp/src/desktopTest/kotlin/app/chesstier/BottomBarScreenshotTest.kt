@@ -21,7 +21,7 @@ class BottomBarScreenshotTest {
 
     private fun shoot(name: String, night: Boolean, active: Destination.Tab): ByteArray {
         val density = 2.5f
-        val scene = ImageComposeScene(width = (412 * density).toInt(), height = (140 * density).toInt(), density = Density(density)) {
+        val scene = ImageComposeScene(width = (412 * density).toInt(), height = (140 * density).toInt(), density = Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = night) {
                 PaperBackground {
                     Column {

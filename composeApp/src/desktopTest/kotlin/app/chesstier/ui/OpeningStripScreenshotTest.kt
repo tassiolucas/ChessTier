@@ -26,7 +26,7 @@ class OpeningStripScreenshotTest {
         val main = Recognition("D02", "Sistema Londres", "londres", LineKind.MAIN)
         val variant = Recognition("D02", "Variante do Bispo Cedo", "londres", LineKind.VARIATION)
         for (night in listOf(false, true)) {
-            val scene = ImageComposeScene(720, 520, Density(2f)) {
+            val scene = ImageComposeScene(720, 520, Density(2f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
                 ChessTierTheme(night = night) {
                     PaperBackground {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

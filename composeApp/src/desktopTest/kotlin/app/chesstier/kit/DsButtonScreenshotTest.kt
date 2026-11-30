@@ -24,7 +24,7 @@ class DsButtonScreenshotTest {
 
     private fun shoot(name: String, night: Boolean, fontScale: Float) {
         val density = 2f
-        val scene = ImageComposeScene(360 * 2, 640 * 2, Density(density, fontScale)) {
+        val scene = ImageComposeScene(360 * 2, 640 * 2, Density(density, fontScale), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = night) {
                 PaperBackground {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

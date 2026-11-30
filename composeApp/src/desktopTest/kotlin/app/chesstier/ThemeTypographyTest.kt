@@ -25,7 +25,7 @@ class ThemeTypographyTest {
 
     private fun readType(pick: @androidx.compose.runtime.Composable () -> TextStyle): TextStyle {
         var seen: TextStyle? = null
-        val scene = ImageComposeScene(100, 100) { ChessTierTheme(night = false) { seen = pick() } }
+        val scene = ImageComposeScene(100, 100, coroutineContext = app.chesstier.cenaNaThreadDoTeste()) { ChessTierTheme(night = false) { seen = pick() } }
         scene.render(0)
         scene.close()
         return seen ?: error("theme not composed")
@@ -47,7 +47,7 @@ class ThemeTypographyTest {
 
     @Test
     fun flatShadowReachesFivePixels() {
-        val scene = ImageComposeScene(120, 80, density = Density(1f)) {
+        val scene = ImageComposeScene(120, 80, density = Density(1f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             Box(Modifier.padding(20.dp).size(80.dp, 40.dp).flatShadow(Color.Black).background(Color.White))
         }
         val image = scene.render(0)

@@ -24,7 +24,7 @@ class LessonHintLadderScreenshotTest {
         val trail = TutorLessons.SARAH
         val stop = trail.lessons.first { it.kind is LessonFormat.Puzzles }
         facade.startTrailPuzzle(stop, trail)
-        val scene = ImageComposeScene(420, 760, Density(1f)) {
+        val scene = ImageComposeScene(420, 760, Density(1f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = night) { PaperBackground { LessonPuzzleScreen(facade, trail, stop, onBack = {}) } }
         }
         var clock = 0L

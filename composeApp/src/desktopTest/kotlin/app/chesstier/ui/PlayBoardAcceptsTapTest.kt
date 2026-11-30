@@ -81,7 +81,7 @@ class PlayBoardAcceptsTapTest {
             sessions = SessionRepository(InMemoryKeyValueStore()),
         )
         runBlocking { facade.initialize(); facade.setTeachMode(TeachMode.NEVER); facade.startGame(PlayerColor.WHITE) }
-        val scene = ImageComposeScene(w, h, Density(2f)) {
+        val scene = ImageComposeScene(w, h, Density(2f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme { PaperBackground { PlayScreen(facade, {}, false, {}, {}) } }
         }
         try {

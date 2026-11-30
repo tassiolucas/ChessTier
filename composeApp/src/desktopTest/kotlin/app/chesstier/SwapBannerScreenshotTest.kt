@@ -26,7 +26,7 @@ class SwapBannerScreenshotTest {
 
     private fun shoot(name: String, night: Boolean, widthDp: Int, layouts: MutableList<TextLayoutResult>, taps: IntArray? = null): ByteArray {
         val density = 2.5f
-        val scene = ImageComposeScene((widthDp * density).toInt(), (widthDp * 1.45 * density).toInt(), Density(density)) {
+        val scene = ImageComposeScene((widthDp * density).toInt(), (widthDp * 1.45 * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = night) {
                 CompositionLocalProvider(LocalButtonTextAudit provides { layouts += it }) {
                     PaperBackground {

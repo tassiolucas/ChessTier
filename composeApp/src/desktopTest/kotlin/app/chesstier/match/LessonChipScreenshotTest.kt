@@ -24,7 +24,7 @@ class LessonChipScreenshotTest {
 
     private fun shoot(name: String, night: Boolean) {
         val state = MatchUiState.of(2, "Raffi", PlayerColor.WHITE, true, fen, whiteMs = 582_000, blackMs = 541_000, moves = moves)
-        val scene = ImageComposeScene(720, 1280, Density(2f)) {
+        val scene = ImageComposeScene(720, 1280, Density(2f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
             ChessTierTheme(night = night) {
                 PaperBackground {
                     MatchContent(
