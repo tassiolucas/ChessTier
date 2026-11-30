@@ -158,11 +158,11 @@
    "expect": [
     "Começar a partida"
    ],
-   "estados": ["revisao-com-licao"],
+   "estados": ["revisao-com-licao", "revisao-chance-perdida"],
    "ref": [
     "docs/design/board-highlights/board-highlights-day.png"
    ],
-   "origem": "#35, #771",
+   "origem": "#35, #771, #772",
    "fluxo": true,
    "manual": false
   },

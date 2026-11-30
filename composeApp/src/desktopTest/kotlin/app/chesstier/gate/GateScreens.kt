@@ -84,6 +84,16 @@ private fun LongBubbleMatch() {
 
 private const val START_PLACEMENT_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 
+/** AC-REV-05 (#772): the player's reply that let the opponent's loose bishop go, with the "chance perdida" line and only the player's arrows. */
+private fun TrainingFacade.openMissedChanceReview() {
+    val moment = app.chesstier.review.KeyMoment(
+        ply = 5, san = "Bb5", uci = "f1b5", byPlayer = true, fenBefore = "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+        bestUci = "f3e5", bestSan = "Nxe5", quality = "MISTAKE", playerWinBefore = 70.0, playerWinAfter = 48.0,
+        missedChance = app.chesstier.review.MissedChance("Bc5", "f8c5", "BISHOP"),
+    )
+    openReview(app.chesstier.data.GameRecord(id = "gate-chance", result = "0-1", keyMoments = listOf(moment)))
+}
+
 /** Three mistakes in two themes, for the Treino livre theme list (AC-TRE-16). */
 private fun TrainingFacade.openHangingReview() {
     val moment = app.chesstier.review.KeyMoment(
@@ -152,6 +162,8 @@ internal object GateScreens {
             GateScreen("free-match", "balao-longo", full(Destination.Match()), board = true, direct = { LongBubbleMatch() }),
             // AC-REV-04 (#771): the review of a key moment offers "Ver lição: <tema>" next to the reasons that showed up.
             GateScreen("free-match", "revisao-com-licao", full(Destination.Match()), board = true, setup = { it.openHangingReview() }),
+            // AC-REV-05 (#772): key moments are the player's only; the opponent's slip shows as "chance perdida" on the player's next move.
+            GateScreen("free-match", "revisao-chance-perdida", full(Destination.Match()), board = true, setup = { it.openMissedChanceReview() }),
         )
         add(
             GateScreen("mistake-review", "vazio", link("free-play/review")),

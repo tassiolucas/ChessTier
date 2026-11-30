@@ -57,6 +57,10 @@ import app.chesstier.resources.match_review_previous
 import app.chesstier.resources.match_review_next
 import app.chesstier.resources.match_review_close
 import app.chesstier.resources.match_review_engine
+import app.chesstier.resources.match_review_chance
+import app.chesstier.resources.match_review_chance_best
+import app.chesstier.resources.match_review_chance_piece
+import app.chesstier.resources.match_review_chance_piece_best
 import app.chesstier.resources.match_review_punish
 import app.chesstier.resources.match_review_win
 import app.chesstier.resources.match_review_open
@@ -619,6 +623,17 @@ internal fun ReviewDetailCard(detail: app.chesstier.review.ReviewDetail) {
     val small = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support)
     Column(Modifier.testTag("review-detail"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(stringResource(Res.string.match_review_win, detail.winBefore.roundToInt(), detail.winAfter.roundToInt()), style = small)
+        detail.missedChance?.let { chance ->
+            val piece = chance.piece
+            val best = chance.bestSan
+            val text = when {
+                piece != null && best != null -> stringResource(Res.string.match_review_chance_piece_best, piece, best)
+                piece != null -> stringResource(Res.string.match_review_chance_piece, piece)
+                best != null -> stringResource(Res.string.match_review_chance_best, best)
+                else -> stringResource(Res.string.match_review_chance)
+            }
+            Text(text, style = small, modifier = Modifier.testTag("review-missed-chance"))
+        }
         if (detail.engineLine.isNotEmpty()) Text(stringResource(Res.string.match_review_engine, detail.engineLine.joinToString(" ")), style = small)
         if (detail.punishLine.isNotEmpty()) Text(stringResource(Res.string.match_review_punish, detail.punishLine.joinToString(" ")), style = small)
     }
