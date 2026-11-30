@@ -2790,9 +2790,8 @@ class TrainingFacade(
                 _profile.value = progress.getProfile()
                 _recentGames.value = progress.recentGames(20)
                 settleChallenge(settledFloor, score, ratingBeforeGame)
-                if (freeSetup != null && score != null && !_devMode.value) {
-                    applyElo { elo -> app.chesstier.journey.EloRules.afterGame(elo, currentOpponentElo, score, freeSetup.clock, _journey.value) }
-                } else if (proofOpponent == null && trailSettled == null) applyElo { it } // plain games keep the old rule, still held inside the tutor's band
+                // A partida livre não dá nem tira Elo (AC-JOG-10, decisão do Dono em 30/11, #757): nada de applyElo nem celebração.
+                if (!freeSettled && proofOpponent == null && trailSettled == null) applyElo { it } // plain games keep the old rule, still held inside the tutor's band
                 // Any finished game completes the proof (a result, not a win, is what the lesson asks for).
                 if (proofOpponent != null && score != null) completeLessonPosition(proofOpponent)
                 trailSettled?.let { settleTrailMatch(it, score) }

@@ -81,13 +81,13 @@
 - **Issue/PR:** não identificada
 - **Status conhecido:** desconhecido.
 
-### AC-JOG-10: o Jogo livre mexe no Elo? (decisão pendente)
-- **Pedido:** a decisão está com o Tássio ("Jogo livre: deve mexer no Elo?", em `aguardando-po.json`). O pedido original do Code Review (2026-11-16) foi: "No jogo, se ela enfrentar um bot e perder, ela vai perder a Hello8".
-- **Critério:** o texto do fim de partida e o Elo creditado são coerentes com a decisão dele.
+### AC-JOG-10: a partida livre não dá Elo
+- **Pedido:** decisão do Tássio na Mesa (2026-11-30): "a partida livre NÃO dá Elo". Vale o texto da tela, "Fora da história: não muda seu Elo". O pedido original do Code Review (2026-11-16) foi: "No jogo, se ela enfrentar um bot e perder, ela vai perder a Hello8".
+- **Critério:** ao fim da partida livre (vitória, derrota ou empate) o Elo do jogador não muda e a tela final não mostra "ELO GANHO +N".
 - **Prova:** unit e print.
 - **Roteiro:** unit
-- **Issue/PR:** #626 (fechada s/ PR)
-- **Status conhecido:** desconhecido. Aguarda a decisão.
+- **Issue/PR:** #626 (fechada s/ PR), #757
+- **Status conhecido:** verde por unit (`FreeMatchTest.winningAFreeMatchNeitherChangesEloNorShowsEloGained`). A decisão substitui o pedido do Code Review de perder Elo contra bot, no Jogo livre.
 
 ### AC-JOG-11: a partida livre não mostra o cabeçalho "ANDAR 1" nem repete o aviso de primeira partida
 - **Pedido:** inferido da queixa de 27/11 sobre pontas soltas na Partida Livre
