@@ -46,13 +46,14 @@ class TrainingFullSessionRenderTest {
         val flow = TrainingFlow(pack, checkNotNull(TrainingSession.of(pack)))
         var view by mutableStateOf(flow.view())
         val ctx = TrainingContext(pack.title, "", true, null, eloBefore = 600, eloAfter = 610, reviewDays = 1)
-        val scene = ImageComposeScene(390 * 2, 844 * 2, Density(2f)) {
+        val despacho = app.chesstier.DespachoNaThreadDoRender() // AC-REL-09: sem Unconfined, o delay acorda o Compose na DefaultExecutor (deadlock)
+        val scene = ImageComposeScene(390 * 2, 844 * 2, Density(2f), coroutineContext = despacho) {
             ChessTierTheme(night = false) {
                 PaperBackground { TrainingScreen(view, ctx, BoardInteraction({ false }, { emptySet() }, { _, _ -> }), actions) }
             }
         }
         var t = 0L
-        fun draw() { view = flow.view(); scene.render(t).close(); t += 100_000_000L }
+        fun draw() { view = flow.view(); despacho.drenar(); scene.render(t).close(); t += 100_000_000L }
         // The screen calls settled() when the board stops moving; until then the flow answers NotNow to moves.
         fun settle() { while (flow.settling != null) { draw(); flow.settled() }; draw() }
         try {
