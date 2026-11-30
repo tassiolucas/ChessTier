@@ -26,6 +26,7 @@ import app.chesstier.match.MatchPose
 import app.chesstier.match.MatchUiState
 import app.chesstier.TrainingFacade
 import app.chesstier.board.MockChessnutBoard
+import app.chesstier.coach.director.CoachWriter
 import app.chesstier.coach.director.TeachMode
 import app.chesstier.coach.reaction.Expression as Face
 import app.chesstier.data.InMemoryKeyValueStore
@@ -207,13 +208,16 @@ class SarahAreaTest {
                 random = Random(1), board = MockChessnutBoard(),
                 engine = OponenteRoteirizado(listOf("e7e6", "a7a6", "b7b6")),
                 sessions = SessionRepository(InMemoryKeyValueStore()),
-                writer = createDefaultCoachWriter(Random(1001)),
+                writer = createDefaultCoachWriter(Random(1001)).let { real -> CoachWriter { spec, ctx -> if (INJECTED_WRITER_DELAY_MS > 0) kotlinx.coroutines.delay(INJECTED_WRITER_DELAY_MS); real.write(spec, ctx) } },
+                // #763 (AC-LAY-12): the opponent waits the director's decision up to this; production keeps 3 s, but a loaded CI runner
+                // took longer, the gate let the opponent answer without the teaching moment (teaching=false). Same cure as the print gate (#741).
+                decisionTimeoutMs = 120_000,
             )
             runBlocking { facade.initialize(); facade.setTeachMode(TeachMode.ALWAYS); facade.startGame(PlayerColor.WHITE) }
             var restBoard: Rect? = null
             runSkikoComposeUiTest(size = Size(360 * density, 640 * density), density = Density(density, font)) {
                 mainClock.autoAdvance = false // the screen has endless animations: the test drives the clock itself
-                fun until(what: String, ms: Long = 20_000, cond: () -> Boolean) {
+                fun until(what: String, ms: Long = 120_000, cond: () -> Boolean) {
                     val end = System.currentTimeMillis() + ms
                     while (!cond()) {
                         check(System.currentTimeMillis() < end) { "timeout: $what; moves=${facade.moves.value} teaching=${facade.teaching.value != null}" }
@@ -266,8 +270,13 @@ class SarahAreaTest {
         }
     }
 
+    private companion object {
+        /** #763: proof by injected delay: SARAH_INJECT_WRITER_DELAY_MS slows the coach's writing past the production 3 s decision window. */
+        val INJECTED_WRITER_DELAY_MS = System.getenv("SARAH_INJECT_WRITER_DELAY_MS")?.toLong() ?: 0L
+    }
+
     private suspend fun waitUntilMoves(facade: TrainingFacade, n: Int) {
-        val end = System.currentTimeMillis() + 15_000
+        val end = System.currentTimeMillis() + 120_000
         while (facade.moves.value.size < n && System.currentTimeMillis() < end) kotlinx.coroutines.delay(20)
         check(facade.moves.value.size >= n) { "moves ${facade.moves.value}" }
     }

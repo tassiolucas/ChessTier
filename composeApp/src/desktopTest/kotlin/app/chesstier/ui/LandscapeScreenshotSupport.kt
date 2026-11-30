@@ -61,6 +61,9 @@ import org.jetbrains.skia.Image
 
 private const val BUBBLE_START = "Essa dama saiu cedo"
 
+/** #763: how long a screen may take to load before it counts as "no board" / "button missing" (a loaded CI runner, not a defect). */
+private const val LOAD_DEADLINE_MS = 120_000L
+
 /**
  * #570: every screen with a board and every setup screen in landscape (640×360 and 800×360 dp), font 1× and 1.3×, day and night.
  * The test FAILS when a board is taller than the screen (or does not use its height) or when any text is cut: its layout
@@ -202,12 +205,15 @@ abstract class LandscapeScreenshotSupport {
         theirClock = "10:00", yourClock = "10:00", footer = "LIÇÃO 5 DE 15",
     )
 
+    /** #763: prova por injeção de atraso: LANDSCAPE_INJECT_LOAD_DELAY_MS atrasa o carregamento de puzzles e pacotes, como uma CI carregada. */
+    private val injectedLoadDelayMs = System.getenv("LANDSCAPE_INJECT_LOAD_DELAY_MS")?.toLong() ?: 0L
+
     private fun facade(lessonsDone: Int = 0) = TrainingFacade(
         board = MockChessnutBoard(), random = Random(1),
         progress = InMemoryProgressRepository().also { repo ->
             if (lessonsDone > 0) runBlocking { repo.saveLessonProgress(TutorLessons.SARAH.tutorId, LessonProgress(completed = lessonsDone, firstSteps = true)) }
         },
-        puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = { readLessonPack(it) },
+        puzzleBankLoader = if (injectedLoadDelayMs > 0) app.chesstier.puzzle.PuzzleBankLoader(read = { kotlinx.coroutines.delay(injectedLoadDelayMs); createPuzzleBankLoaderRead() }, dispatcher = kotlinx.coroutines.Dispatchers.Default) else createPuzzleBankLoader(), lessonPacks = { if (injectedLoadDelayMs > 0) kotlinx.coroutines.delay(injectedLoadDelayMs); readLessonPack(it) },
     ).also { runBlocking { it.initialize(); it.completeFirstSteps() } }
 
     private fun intersect(a: Rect, b: Rect) = LayoutChecks.intersect(a, b)
@@ -232,11 +238,13 @@ abstract class LandscapeScreenshotSupport {
                 }
             }
             // Resources, puzzles and fichas load off the main thread: step frames until the board shows (at most ~20 s: the tactics bank is big).
-            var step = 0
-            while (step < 8 || (screen.board && boards.isEmpty() && step < 200)) { mainClock.advanceTimeBy(250); Thread.sleep(100); step++ }
+            // #763: waits on the STATE (board reported, button composed) with a generous deadline, never on a fixed number of frames:
+            // a loaded CI runner took longer than the old 20 s / zero wait and the screen was judged "without board" / "button missing".
+            repeat(8) { mainClock.advanceTimeBy(250) }
+            if (screen.board) awaitState(LOAD_DEADLINE_MS) { boards.isNotEmpty() }
             for (label in screen.taps) {
-                // A button that is not there is a defect of the screen (it cannot be reached in landscape), not a crash of the test.
-                if (onAllNodesWithText(label).fetchSemanticsNodes().isEmpty()) { problems += "botão \"$label\" não encontrado"; continue }
+                // A button that is not there (after the screen had time to load) is a defect of the screen, not a crash of the test.
+                if (!awaitState(LOAD_DEADLINE_MS) { onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty() }) { problems += "botão \"$label\" não encontrado"; continue }
                 // A button under the fold of a scrolling panel is reached the way a person does: scroll to it, then tap.
                 repeat(3) { onRoot().performTouchInput { swipe(start = androidx.compose.ui.geometry.Offset(width * 0.5f, height * 0.7f), end = androidx.compose.ui.geometry.Offset(width * 0.5f, height * 0.1f)) }; repeat(3) { mainClock.advanceTimeBy(250); Thread.sleep(30) } }
                 onNodeWithText(label).performClick()
@@ -304,6 +312,17 @@ abstract class LandscapeScreenshotSupport {
         return problems.map { "$tag: $it" }
     }
 
+    /** Steps the virtual clock until [cond] holds (loads run off the main thread, in real time) or [deadlineMs] passes; false = deadline. */
+    private fun androidx.compose.ui.test.SkikoComposeUiTest.awaitState(deadlineMs: Long, cond: () -> Boolean): Boolean {
+        val end = System.nanoTime() + deadlineMs * 1_000_000
+        while (!cond()) {
+            if (System.nanoTime() > end) return false
+            mainClock.advanceTimeBy(50)
+            java.util.concurrent.locks.LockSupport.parkNanos(5_000_000)
+        }
+        return true
+    }
+
     /** Every screen of the list, by name: [LandscapeScreenListTest] checks that the area classes cover all of them, once. */
     internal fun allScreenNames() = screens.map { it.name }
 
@@ -318,3 +337,7 @@ abstract class LandscapeScreenshotSupport {
         assertTrue(failures.isEmpty(), "paisagem com defeito (${failures.size}):\n" + failures.joinToString("\n"))
     }
 }
+
+/** The real puzzle-bank read, for the delay injection (#763). */
+@OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
+private suspend fun createPuzzleBankLoaderRead(): String = app.chesstier.resources.Res.readBytes(PUZZLES_PATH).decodeToString()
