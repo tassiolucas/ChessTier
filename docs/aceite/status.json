@@ -432,10 +432,10 @@
     "ultima_evidencia": "desconhecido."
   },
   "AC-JOG-10": {
-    "issue": "#626 (fechada s/ PR)",
+    "issue": "#626 (fechada s/ PR), #757",
     "roteiro": "unit",
-    "status": "desconhecido",
-    "ultima_evidencia": "desconhecido. Aguarda a decisão."
+    "status": "verde",
+    "ultima_evidencia": "FreeMatchTest.winningAFreeMatchNeitherChangesEloNorShowsEloGained (vermelho sem a correção: Elo 0 -> 48; verde com ela)."
   },
   "AC-JOG-11": {
     "issue": "#677 (aberta)",
