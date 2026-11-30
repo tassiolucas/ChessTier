@@ -158,19 +158,17 @@ class VoiceGateInvariantsTest {
         assertTrue(logs.any { it.startsWith("motores da sessão (lição): pack=1") }, "$logs")
     }
 
-    /** AC voz-gate: bolha de opinião só-texto (#259) também gera a linha "fala" (motor=texto + motivo) e conta no resumo. */
+    /** AC-VOZ-15 (#756): opinião da Sarah sem clipe vai para o TTS (e o log diz); a fala comum sem clipe segue só em texto (AC-VOZ-01). */
     @Test
-    fun textOnlyOpinionBubbleLogsAFalaLineAndCountsInTheSummary() {
+    fun acVoz15_anOpinionWithoutAClipUsesTtsAndOtherSarahLinesStayText() {
         val logs = mutableListOf<String>()
         val e = engine(ttsFree = setOf("sarah"), logs)
-        val queue = SpeechQueue(e, CoroutineScope(Dispatchers.Unconfined), log = { logs += it })
-        queue.showText("A minha resposta leva material.", "sarah", reason = SpeechQueue.OPINION_TEXT_ONLY)
-        queue.endSession("partida")
-        runBlocking { queue.awaitIdle() }
-        val falas = logs.filter { it.startsWith("fala ") && "motor=texto" in it }
-        assertEquals(1, falas.size, "$logs")
-        assertTrue("owner=sarah" in falas[0] && "motivo=opiniao-so-texto-259" in falas[0], falas[0])
-        assertTrue(logs.any { it == "motores da sessão (partida): pack=0 tts=0 texto=1 tts_com_pacote=0" }, "$logs")
+        e.speak("Peça solta.", VoiceSpec(), emptyList(), "sarah", true) {}
+        e.speak("Frase comum sem clipe.", VoiceSpec(), emptyList(), "sarah", false) {}
+        e.speak("Pulo certeiro.", VoiceSpec(), listOf("BORDAO.acerto.2"), "sarah", true) {}
+        assertTrue(logs.any { "owner=sarah" in it && "motor=tts" in it && "motivo=opiniao-sem-clipe" in it }, "$logs")
+        assertTrue(logs.any { "owner=sarah" in it && "motor=texto" in it }, "$logs")
+        assertEquals(1, logs.count { "motor=pack" in it }, "com clipe, o clipe vence o TTS: $logs")
     }
 
     /** AC voz-gate: sem pacote baixado, a fala da Sarah que cai em texto aparece no log e no resumo (sem-clipe / pacote-baixando). */

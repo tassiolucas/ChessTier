@@ -353,7 +353,7 @@ class TrainingFacade(
         reactions.onUtterance(spec, line)
         val detail = line?.detail?.takeIf { it.isNotBlank() }
         val chip = app.chesstier.academy.AcademyLinks.chipFor(spec)
-        say(text, aloud, line?.ids.orEmpty(), follow = follow, keep = keepsTurn(spec), alert = isSevereMistake(spec), reason = if (aloud) SpeechQueue.TEXT_ONLY else SpeechQueue.OPINION_TEXT_ONLY) {
+        say(text, aloud, line?.ids.orEmpty(), follow = follow, keep = keepsTurn(spec), alert = isSevereMistake(spec), ttsFallback = CoachPersonas.byId(speakerId()).ttsWhenNoClip(spec.intent)) {
             // Chip e casa/peça pertencem a este balão: entram junto com ele, com o áudio pronto (#650).
             _coachChip.value = chip
             _coachDetail.value = detail
@@ -1868,6 +1868,8 @@ class TrainingFacade(
         narration: Boolean = false,
         /** Erro grave: corta a fala de rotina que toca, as demais esperam a vez (AC-VOZ-13). */
         alert: Boolean = false,
+        /** Opinião da Sarah sem clipe: cai no TTS (AC-VOZ-15). */
+        ttsFallback: Boolean = false,
         onShown: () -> Unit = {},
     ) {
         if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
@@ -1881,7 +1883,7 @@ class TrainingFacade(
         }
         if (aloud) {
             voicePack?.prefetch(owner) // o pacote do tutor exibido pode não ser o do coach escolhido (#654)
-            speech.speak(text, ids, owner, follow, keep, narration, alert, onPresent = show)
+            speech.speak(text, ids, owner, follow, keep, narration, alert, ttsFallback, onPresent = show)
         } else {
             speech.showText(text, owner, follow, keep, reason, show) // texto sem voz também passa pela fila: corta o áudio velho e entra na cobertura
         }
