@@ -9,18 +9,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import app.chesstier.DespachoNaThreadDoRender
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /**
  * AC-REL-09 (gate de regressão): o print de um cenário não pode travar em deadlock entre o `scene.render` da thread de teste e o
  * `delay` em tempo real que acorda o Compose na thread DefaultExecutor (BroadcastFrameClock x FlushCoroutineDispatcher, exit 137).
  * Estresse: muitos `delay` curtos mudando estado animado enquanto a thread de teste renderiza sem pausa. Sem a correção
- * (`Dispatchers.Unconfined`, o padrão) trava; com [DespachoNaThreadDoRender] termina. O render roda numa thread separada com prazo,
+ * (`coroutineContext = Dispatchers.Unconfined`, o padrão do ImageComposeScene) trava; com [DespachoNaThreadDoRender] termina. A prova vermelha
+ * (trocar o despacho por Unconfined) está no PR; o controle não fica na suíte porque deixaria threads em deadlock na JVM de teste. O render roda numa thread separada com prazo,
  * para o teste falhar com mensagem em vez de ficar pendurado.
  */
 class RenderSemDeadlockTest {
@@ -39,11 +38,6 @@ class RenderSemDeadlockTest {
         }.apply { isDaemon = true; start() }
         t.join(TimeUnit.SECONDS.toMillis(20))
         return !t.isAlive
-    }
-
-    @Test fun semACorrecaoOStressTravaEmDeadlock() {
-        val terminou = estresse({ c -> ImageComposeScene(100, 100, Density(1f), coroutineContext = Dispatchers.Unconfined, content = c) }) { }
-        assertTrue(!terminou, "controle: com o despachante padrão (Unconfined) o estresse devia travar")
     }
 
     @Test fun comODespachoDoPrintOStressTermina() {
