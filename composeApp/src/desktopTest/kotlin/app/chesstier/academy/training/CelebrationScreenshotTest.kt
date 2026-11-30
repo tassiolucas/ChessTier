@@ -22,7 +22,7 @@ class CelebrationScreenshotTest {
     private val out = File("build/screenshots/celebration").apply { mkdirs() }
 
     private fun shoot(name: String, content: @Composable () -> Unit) = listOf(false, true).forEach { night ->
-        val scene = ImageComposeScene(390 * 2, 844 * 2, Density(2f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene(390 * 2, 844 * 2, Density(2f)) {
             ChessTierTheme(night = night) {
                 CompositionLocalProvider(LocalReduceMotion provides true) { PaperBackground { content() } }
             }

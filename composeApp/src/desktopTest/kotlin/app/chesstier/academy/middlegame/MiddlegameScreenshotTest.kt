@@ -18,7 +18,7 @@ class MiddlegameScreenshotTest {
     private val density = 2.5f
 
     private fun shoot(name: String, night: Boolean, content: @Composable () -> Unit): ByteArray {
-        val scene = ImageComposeScene((392 * density).toInt(), (846 * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene((392 * density).toInt(), (846 * density).toInt(), Density(density)) {
             ChessTierTheme(night = night) { PaperBackground { content() } }
         }
         val image = scene.render(0)

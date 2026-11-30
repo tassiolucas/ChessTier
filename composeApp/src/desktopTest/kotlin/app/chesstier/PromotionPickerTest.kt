@@ -39,7 +39,7 @@ class PromotionPickerTest {
         val flow = PromotionFlow().also { it.begin(request) }
         val played = mutableListOf<Move>()
         val tick = mutableStateOf(0)
-        val scene = ImageComposeScene((width * density).toInt(), (height * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene((width * density).toInt(), (height * density).toInt(), Density(density)) {
             ChessTierTheme(night = night) {
                 PaperBackground {
                     Box(Modifier.fillMaxSize()) {

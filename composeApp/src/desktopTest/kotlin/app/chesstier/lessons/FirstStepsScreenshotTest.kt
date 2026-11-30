@@ -41,7 +41,7 @@ class FirstStepsScreenshotTest {
 
     private fun shoot(name: String, flow: FirstStepsFlow, night: Boolean, font: Float): ByteArray {
         val density = 2.5f
-        val scene = ImageComposeScene((360 * density).toInt(), (640 * density).toInt(), Density(density, font), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene((360 * density).toInt(), (640 * density).toInt(), Density(density, font)) {
             ChessTierTheme(night = night) {
                 PaperBackground { FirstStepsContent(flow, {}, {}, {}) }
             }
@@ -75,7 +75,7 @@ class FirstStepsScreenshotTest {
         )) for (night in listOf(false, true)) {
             val density = 1.5f
             // 360 dp wide and tall enough for the whole list: the card sits at the foot, under lesson 1
-            val scene = ImageComposeScene((360 * density).toInt(), (2700 * density).toInt(), Density(density, 1f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+            val scene = ImageComposeScene((360 * density).toInt(), (2700 * density).toInt(), Density(density, 1f)) {
                 ChessTierTheme(night = night) {
                     PaperBackground {
                         app.chesstier.ui.lessons.LessonsContent(TutorLessons.SARAH, progress, {}, {}, onOpenFirstSteps = {}, notice = notice)

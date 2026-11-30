@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 class TacticsProgressTextTest {
     private fun <T> read(block: @Composable () -> T): T {
         var out: T? = null
-        val scene = ImageComposeScene(width = 100, height = 100, density = Density(1f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) { ChessTierTheme(night = false) { out = block() } }
+        val scene = ImageComposeScene(width = 100, height = 100, density = Density(1f)) { ChessTierTheme(night = false) { out = block() } }
         scene.render(0).close()
         scene.close()
         @Suppress("UNCHECKED_CAST") return out as T

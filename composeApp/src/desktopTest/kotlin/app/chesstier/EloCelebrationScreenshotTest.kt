@@ -32,7 +32,7 @@ class EloCelebrationScreenshotTest {
     private fun shoot(shape: Shape, night: Boolean, change: EloChange, tag: String): List<TextLayoutResult> {
         val layouts = mutableListOf<TextLayoutResult>()
         val density = 2f
-        val scene = ImageComposeScene((shape.wDp * density).toInt(), (shape.hDp * density).toInt(), Density(density, shape.fontScale), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene((shape.wDp * density).toInt(), (shape.hDp * density).toInt(), Density(density, shape.fontScale)) {
             ChessTierTheme(night = night) {
                 CompositionLocalProvider(LocalReduceMotion provides true, LocalButtonTextAudit provides { layouts += it }) {
                     PaperBackground { EloCelebration(change, onContinue = {}) }

@@ -46,7 +46,7 @@ class MenuAndFreeFlowTest {
     fun gameMenuOffersTheBoardConnectionWhenDisconnected() {
         val facade = TrainingFacade(random = Random(1), board = SimulatedChessnutBoard(connected = false))
         var connects = 0
-        val scene = ImageComposeScene((412 * density).toInt(), (1400 * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene((412 * density).toInt(), (1400 * density).toInt(), Density(density)) {
             ChessTierTheme {
                 Box(Modifier.width(364.dp)) {
                     CardPanel("t") {
@@ -66,7 +66,7 @@ class MenuAndFreeFlowTest {
     @Test
     fun freePlayTabStartsAMatch() {
         val facade = TrainingFacade(random = Random(1), board = SimulatedChessnutBoard(connected = false))
-        val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density)) {
             ChessTierApp(facade, initialStack = BackStack().selectTab(Destination.FreePlay), introEnabled = false)
         }
         settle(scene, "free-tab.png")

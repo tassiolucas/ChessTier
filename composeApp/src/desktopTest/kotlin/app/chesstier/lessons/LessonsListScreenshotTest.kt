@@ -23,7 +23,7 @@ class LessonsListScreenshotTest {
     private val tutors = TutorLessons.all.filter { it.tutorId != "sarah" }.associateBy { it.tutorId }
 
     private fun shoot(name: String, night: Boolean, content: @Composable () -> Unit): ByteArray {
-        val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density)) {
             ChessTierTheme(night = night) { PaperBackground { content() } }
         }
         var image = scene.render(0)

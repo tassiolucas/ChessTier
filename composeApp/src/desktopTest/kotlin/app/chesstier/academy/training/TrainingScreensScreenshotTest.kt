@@ -49,7 +49,7 @@ class TrainingScreensScreenshotTest {
 
     private fun shoot(name: String, flow: TrainingFlow, ctx: TrainingContext = this.ctx) {
         listOf(false, true).forEach { night ->
-            val scene = ImageComposeScene(390 * 2, 844 * 2, Density(2f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+            val scene = ImageComposeScene(390 * 2, 844 * 2, Density(2f)) {
                 ChessTierTheme(night = night) {
                     PaperBackground {
                         TrainingScreen(flow.view(), ctx, BoardInteraction({ false }, { emptySet() }, { _, _ -> }), actions)

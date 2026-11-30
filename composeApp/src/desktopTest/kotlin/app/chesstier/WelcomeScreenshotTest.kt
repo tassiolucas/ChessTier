@@ -20,7 +20,7 @@ class WelcomeScreenshotTest {
 
     private fun shoot(name: String, night: Boolean): ByteArray {
         val preference = BoardPreference(InMemoryKeyValueStore())
-        val scene = ImageComposeScene((392 * density).toInt(), (846 * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene((392 * density).toInt(), (846 * density).toInt(), Density(density)) {
             ChessTierTheme(night = night) { PaperBackground { WelcomeRoute(preference, onDone = {}) } }
         }
         val image = scene.render(0)

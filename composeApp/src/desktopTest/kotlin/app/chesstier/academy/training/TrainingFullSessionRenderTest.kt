@@ -46,7 +46,7 @@ class TrainingFullSessionRenderTest {
         val flow = TrainingFlow(pack, checkNotNull(TrainingSession.of(pack)))
         var view by mutableStateOf(flow.view())
         val ctx = TrainingContext(pack.title, "", true, null, eloBefore = 600, eloAfter = 610, reviewDays = 1)
-        val scene = ImageComposeScene(390 * 2, 844 * 2, Density(2f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene(390 * 2, 844 * 2, Density(2f)) {
             ChessTierTheme(night = false) {
                 PaperBackground { TrainingScreen(view, ctx, BoardInteraction({ false }, { emptySet() }, { _, _ -> }), actions) }
             }

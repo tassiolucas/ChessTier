@@ -24,7 +24,7 @@ class LessonMatchScreenshotTest {
     )
 
     private fun shoot(name: String, night: Boolean, options: Boolean): ByteArray {
-        val scene = ImageComposeScene((392 * density).toInt(), (846 * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene((392 * density).toInt(), (846 * density).toInt(), Density(density)) {
             ChessTierTheme(night = night) {
                 PaperBackground { LessonMatchScreen(ui, options, {}, {}, {}, {}, {}, {}) }
             }

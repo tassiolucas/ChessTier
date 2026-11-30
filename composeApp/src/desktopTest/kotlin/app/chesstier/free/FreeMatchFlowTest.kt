@@ -38,7 +38,7 @@ class FreeMatchFlowTest {
     @Test
     fun startHandsOverTheChoice() {
         var started = 0
-        val setup = ImageComposeScene(width, height, Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val setup = ImageComposeScene(width, height, Density(density)) {
             ChessTierTheme {
                 PaperBackground {
                     FreeSetupContent(EngineKind.HUMAN_MAIA, 1500, FreeMatchColor.RANDOM, null, null, CommonBoardSet.CLASSICO, {}, {}, {}, {}, {}, {}, {}, { started++ })

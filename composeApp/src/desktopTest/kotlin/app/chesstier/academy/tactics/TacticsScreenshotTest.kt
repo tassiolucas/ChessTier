@@ -15,7 +15,7 @@ class TacticsScreenshotTest {
     private val out = File("build/screenshots").apply { mkdirs() }
 
     private fun shoot(name: String, night: Boolean, group: TacticsGroup): ByteArray {
-        val scene = ImageComposeScene(width = 392 * 2, height = 1297 * 2, density = Density(2f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene(width = 392 * 2, height = 1297 * 2, density = Density(2f)) {
             ChessTierTheme(night = night) {
                 PaperBackground {
                     TacticsHubContent(

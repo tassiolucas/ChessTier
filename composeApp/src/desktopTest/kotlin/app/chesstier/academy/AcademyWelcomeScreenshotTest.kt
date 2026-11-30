@@ -24,7 +24,7 @@ class AcademyWelcomeScreenshotTest {
         val state = AcademyCatalog(registeredAcademyAreas(kv)).home(1200, AcademyStore(kv))
         val ui = if (sheet) AcademyWelcome(kv).onEntry() else AcademyWelcomeUi()
         val density = 2f
-        val scene = ImageComposeScene(width = (360 * density).toInt(), height = (640 * density).toInt(), density = Density(density, fontScale), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene(width = (360 * density).toInt(), height = (640 * density).toInt(), density = Density(density, fontScale)) {
             ChessTierTheme(night = night) { PaperBackground { AcademyHomeScreen(state, onOpenArea = {}, onContinue = {}, welcome = ui) } }
         }
         var image = scene.render(0)
@@ -42,7 +42,7 @@ class AcademyWelcomeScreenshotTest {
         val ui = AcademyWelcome(kv).onEntry()
         val scroll = ScrollState(0)
         val density = 2f
-        val scene = ImageComposeScene(width = (360 * density).toInt(), height = (640 * density).toInt(), density = Density(density, fontScale), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene(width = (360 * density).toInt(), height = (640 * density).toInt(), density = Density(density, fontScale)) {
             ChessTierTheme(night = night) {
                 PaperBackground { Box { AcademyHomeScreen(state, onOpenArea = {}, onContinue = {}); AcademyWelcomeSheet(ui, {}, {}, scroll) } }
             }

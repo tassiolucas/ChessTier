@@ -38,7 +38,7 @@ class OpponentBoardScreenshotTest {
 
     private fun shoot(opponentId: String, night: Boolean, name: String? = null): Shot {
         val opponent = Roster.byId(opponentId) ?: error("unknown opponent $opponentId")
-        val scene = ImageComposeScene(size, size, Density(1f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene(size, size, Density(1f)) {
             ChessTierTheme(night = night) {
                 CompositionLocalProvider(LocalChessStyle provides rememberOpponentStyle(opponent, night)) {
                     PaperBackground {

@@ -30,7 +30,7 @@ class FreePlayTabScreenshotTest {
 
     private fun shoot(name: String, night: Boolean) {
         val state = MatchUiState.of(2, "Raffi", PlayerColor.WHITE, true, fen, whiteMs = 582_000, blackMs = 541_000, moves = moves)
-        val scene = ImageComposeScene((360 * density).toInt(), (640 * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene((360 * density).toInt(), (640 * density).toInt(), Density(density)) {
             ChessTierTheme(night = night) {
                 PaperBackground {
                     Column(Modifier.fillMaxWidth()) {

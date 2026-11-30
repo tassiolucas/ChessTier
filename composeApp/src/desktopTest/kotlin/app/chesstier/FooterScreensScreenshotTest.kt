@@ -39,7 +39,7 @@ class FooterScreensScreenshotTest {
 
     private fun <T> withScene(night: Boolean, content: @Composable () -> Unit, block: (ImageComposeScene) -> T): T {
         val bars = WindowInsets(top = statusBar.dp, bottom = gestureBar.dp)
-        val scene = ImageComposeScene((widthDp * density).toInt(), (heightDp * density).toInt(), Density(density, fontScale = fontScale), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene((widthDp * density).toInt(), (heightDp * density).toInt(), Density(density, fontScale = fontScale)) {
             ChessTierTheme(night = night) {
                 PaperBackground { ScreenInsetsFrame(immersive = false, showsBottomBar = false, insets = bars) { content() } }
             }

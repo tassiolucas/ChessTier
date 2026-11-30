@@ -45,13 +45,13 @@ class LessonEntryTest {
     }
 
     private fun mapScene(trail: LessonProgress, night: Boolean = false, onOpenLessons: () -> Unit = {}) =
-        ImageComposeScene(width, height, Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        ImageComposeScene(width, height, Density(density)) {
             ChessTierTheme(night = night) { PaperBackground { LessonsMapScreen(JourneyProgress(), onOpenLessons, trail = trail) } }
         }
 
     private fun homeScene(trail: LessonProgress, night: Boolean = false, onOpenLessons: () -> Unit = {}): ImageComposeScene {
         val state = HomeUiState.from(PlayerProfile(name = "Tássio", estimatedRating = 300), JourneyProgress(), null, trail)
-        return ImageComposeScene(width, height, Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        return ImageComposeScene(width, height, Density(density)) {
             ChessTierTheme(night = night) { PaperBackground { HomeHubContent(state, HomeHubActions({}, onOpenLessons, {}, {})) } }
         }
     }

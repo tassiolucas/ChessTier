@@ -28,7 +28,7 @@ class MatchExpressionsScreenshotTest {
     private fun shoot(name: String, night: Boolean, expression: Expression, line: String): ByteArray {
         val state = MatchUiState.of(1, "Sarah", PlayerColor.WHITE, true, fen, whiteMs = 582_000, blackMs = 541_000, moves = moves)
             .copy(expression = expression)
-        val scene = ImageComposeScene((360 * density).toInt(), (640 * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene((360 * density).toInt(), (640 * density).toInt(), Density(density)) {
             ChessTierTheme(night = night) {
                 PaperBackground {
                     MatchContent(state, listOf(line), HistoryCursor(moves.size), gameOver = false, onBack = {}, onMenu = {}, onNavigate = {}) {

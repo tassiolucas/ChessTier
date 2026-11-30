@@ -25,7 +25,7 @@ import kotlin.test.assertTrue
 /** #479: the orange accent is never a button colour; buttons only come in the design-system variants. */
 class NoOrangeButtonTest {
     private fun hasColor(night: Boolean, target: Color): Boolean {
-        val scene = ImageComposeScene(360, 400, Density(1f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene(360, 400, Density(1f)) {
             ChessTierTheme(night = night) {
                 Column(Modifier.padding(8.dp).width(300.dp)) {
                     DsButton("Próxima posição", {}, primary = true, modifier = Modifier.width(300.dp))

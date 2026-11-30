@@ -22,7 +22,7 @@ class SolveFeedbackScreenshotTest {
     private val placement = "1K1N4/1PP1N1P1/P6P/8/3p4/2b5/2q5/1k2Q3"
 
     private fun shoot(name: String, night: Boolean, scale: Float, phase: SolvePhase, reduce: Boolean = false): ByteArray {
-        val scene = ImageComposeScene(720, 1280, Density(2f, scale), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene(720, 1280, Density(2f, scale)) {
             ChessTierTheme(night = night) {
                 CompositionLocalProvider(LocalReduceMotion provides reduce) {
                     PaperBackground {

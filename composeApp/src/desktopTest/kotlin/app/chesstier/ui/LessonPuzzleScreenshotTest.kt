@@ -55,7 +55,7 @@ class LessonPuzzleScreenshotTest {
         return bytes
     }
 
-    private fun scene(facade: TrainingFacade, stop: Lesson, night: Boolean) = ImageComposeScene(720, 1280, Density(2f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+    private fun scene(facade: TrainingFacade, stop: Lesson, night: Boolean) = ImageComposeScene(720, 1280, Density(2f)) {
         ChessTierTheme(night = night) { PaperBackground { LessonPuzzleScreen(facade, trail, stop) {} } }
     }
 

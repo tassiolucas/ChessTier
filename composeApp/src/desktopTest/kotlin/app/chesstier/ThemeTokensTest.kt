@@ -73,14 +73,14 @@ class ThemeTokensTest {
 
     private fun readBackground(night: Boolean): Color {
         var seen = Color.Unspecified
-        val scene = ImageComposeScene(100, 100, coroutineContext = app.chesstier.cenaNaThreadDoTeste()) { ChessTierTheme(night = night) { seen = ChessTier.colors.background } }
+        val scene = ImageComposeScene(100, 100) { ChessTierTheme(night = night) { seen = ChessTier.colors.background } }
         scene.render(0)
         scene.close()
         return seen
     }
 
     private fun render(name: String, night: Boolean): ByteArray {
-        val scene = ImageComposeScene(width = 1030, height = 1000, density = Density(2.5f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene(width = 1030, height = 1000, density = Density(2.5f)) {
             ChessTierTheme(night = night) { PaperBackground { TokenBoard() } }
         }
         val image = scene.render(0)

@@ -33,7 +33,7 @@ class TrainingBoardSideScreenshotTest {
     private fun shoot(name: String, p: TrainingPack, view: TrainingView) {
         val ctx = TrainingContext(p.title, TrainingHeading.moves(""), p.side == PackSide.WHITE, TrainingHeading.levels(1, 3), null, null, null)
         listOf(false, true).forEach { night ->
-            val scene = ImageComposeScene(390 * 2, 844 * 2, Density(2f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+            val scene = ImageComposeScene(390 * 2, 844 * 2, Density(2f)) {
                 ChessTierTheme(night = night) { PaperBackground { TrainingScreen(view, ctx, null, actions) } }
             }
             scene.render(0)

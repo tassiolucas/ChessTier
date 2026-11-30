@@ -42,7 +42,7 @@ class CoachBubbleTest {
         assertEquals("centro", visibleTermSpans(parsed, parsed.plain.length).single().term)
     }
 
-    private fun scene(onTerm: (String) -> Unit, onFinished: () -> Unit) = ImageComposeScene(width, height, Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+    private fun scene(onTerm: (String) -> Unit, onFinished: () -> Unit) = ImageComposeScene(width, height, Density(density)) {
         ChessTierTheme(night = false) {
             PaperBackground {
                 Box(Modifier.fillMaxWidth().padding(16.dp)) {

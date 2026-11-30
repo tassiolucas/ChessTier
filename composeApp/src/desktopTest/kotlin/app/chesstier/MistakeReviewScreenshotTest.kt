@@ -44,7 +44,7 @@ class MistakeReviewScreenshotTest {
 
     private fun shoot(name: String, night: Boolean, fontScale: Float, content: @androidx.compose.runtime.Composable () -> Unit) {
         val density = 2f
-        val scene = ImageComposeScene((360 * density).toInt(), (640 * density).toInt(), Density(density, fontScale), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene((360 * density).toInt(), (640 * density).toInt(), Density(density, fontScale)) {
             ChessTierTheme(night = night) { PaperBackground { content() } }
         }
         repeat(10) { scene.render(it * 16_000_000L).close() }

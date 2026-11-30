@@ -19,7 +19,7 @@ import androidx.compose.ui.text.TextLayoutResult
 class AcademyHomeFooterScreenshotTest {
     private fun bounds(widthDp: Int, night: Boolean, recommended: String, status: String): Pair<Rect, Rect> {
         var result = Rect.Zero to Rect.Zero
-        val scene = ImageComposeScene(width = widthDp * 2, height = 400, density = Density(2f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene(width = widthDp * 2, height = 400, density = Density(2f)) {
             ChessTierTheme(night = night) {
                 PaperBackground { Box(Modifier.width(widthDp.dp)) { AreaFooter(recommended, status) { a, b -> result = a to b } } }
             }
@@ -42,7 +42,7 @@ class AcademyHomeFooterScreenshotTest {
     @Test fun bandRangeStaysOnOneLine() {
         for (widthDp in 120..300 step 5) {
             var broken: String? = null
-            val scene = ImageComposeScene(width = 400, height = 400, density = Density(2f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+            val scene = ImageComposeScene(width = 400, height = 400, density = Density(2f)) {
                 ChessTierTheme(night = false) {
                     val label = tutorBandLabel(TutorBands.all.first())
                     assertTrue(label.contains("0\u2060–\u2060400"), "dash must be glued to both numbers: $label")

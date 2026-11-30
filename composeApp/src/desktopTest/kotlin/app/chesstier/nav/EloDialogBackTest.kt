@@ -26,7 +26,7 @@ class EloDialogBackTest {
     fun backClosesTheEloDialog() {
         desktopBackHandler = null
         val facade = TrainingFacade(random = Random(1), board = SimulatedChessnutBoard(connected = false))
-        val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density)) {
             ChessTierApp(facade, introEnabled = false)
         }
         settle(scene)

@@ -31,7 +31,7 @@ class AcademyHomeScreenshotTest {
         val catalog = AcademyCatalog(areas)
         val state = catalog.home(1200, store)  // new player: recommended band is 0–400
         val density = 2f
-        val scene = ImageComposeScene(width = (392 * density).toInt(), height = (760 * density).toInt(), density = Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene(width = (392 * density).toInt(), height = (760 * density).toInt(), density = Density(density)) {
             ChessTierTheme(night = night) { PaperBackground { AcademyHomeScreen(state, onOpenArea = {}, onContinue = {}) } }
         }
         var image = scene.render(0)

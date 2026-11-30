@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 /** The 6e title takes its colour from the theme: chalk at night, ink by day (QA of #317). */
 class TacticsTitleColorTest {
     private fun hasColor(night: Boolean, want: Int): Boolean {
-        val scene = ImageComposeScene(width = 600, height = 200, density = Density(2f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene(width = 600, height = 200, density = Density(2f)) {
             ChessTierTheme(night = night) { PaperBackground { TacticsHubTitle() } }
         }
         var image = scene.render(0)

@@ -38,7 +38,7 @@ class MatchScreenshotTest {
         pages: List<String> = listOf("Cuidado com o [[centro]] do tabuleiro."),
         placement: String = ChessGame.fromFen(afterBb5).placement,
     ): ByteArray {
-        val scene = ImageComposeScene((392 * density).toInt(), (846 * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene((392 * density).toInt(), (846 * density).toInt(), Density(density)) {
             ChessTierTheme(night = night) {
                 PaperBackground {
                     MatchContent(state, pages, cursor, gameOver = false, onBack = {}, onMenu = {}, onNavigate = {}) {

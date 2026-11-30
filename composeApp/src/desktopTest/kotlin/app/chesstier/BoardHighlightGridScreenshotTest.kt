@@ -47,7 +47,7 @@ class BoardHighlightGridScreenshotTest {
     private fun render(night: Boolean): ByteArray {
         val cellDp = 150
         val rows = (boards.size + columns - 1) / columns
-        val scene = ImageComposeScene(columns * cellDp, rows * (cellDp + 22), Density(1f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene(columns * cellDp, rows * (cellDp + 22), Density(1f)) {
             ChessTierTheme(night = night) {
                 PaperBackground {
                     Column {

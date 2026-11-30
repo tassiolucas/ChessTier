@@ -38,7 +38,7 @@ class LessonPuzzleOpeningScreenshotTest {
         }
         assertNotNull(lead, "the lesson packs must carry the opponent's setup move")
 
-        val scene = ImageComposeScene(420, 760, Density(1f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene(420, 760, Density(1f)) {
             ChessTierTheme(night = false) { PaperBackground { LessonPuzzleScreen(facade, trail, stop, onBack = {}) } }
         }
         var clock = 0L

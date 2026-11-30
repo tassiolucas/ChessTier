@@ -34,7 +34,7 @@ class Floor2MapTest {
     private fun sweep(journey: JourneyProgress): Pair<Int, List<String>> {
         var sarah = 0
         val tutors = mutableListOf<String>()
-        val scene = ImageComposeScene(width, height, Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene(width, height, Density(density)) {
             ChessTierTheme { PaperBackground { LessonsMapScreen(journey, { sarah++ }, onOpenTutor = { tutors += it }) } }
         }
         try {

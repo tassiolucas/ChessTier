@@ -21,7 +21,7 @@ class LessonDoneReviewScreenshotTest {
     @Test
     fun reviewStateInDayAndNight() {
         for (night in listOf(false, true)) {
-            val scene = ImageComposeScene(720, 1280, Density(2f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+            val scene = ImageComposeScene(720, 1280, Density(2f)) {
                 ChessTierTheme(night = night) {
                     PaperBackground {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -21,7 +21,7 @@ class OpeningsScreenshotTest {
     private val book = assertNotNull(FichaBookReader.parse(File("src/commonMain/composeResources/files/academy/openings/fichas.json").readText()))
 
     private fun shoot(name: String, night: Boolean, height: Int = 1500, content: @androidx.compose.runtime.Composable () -> Unit): ByteArray {
-        val scene = ImageComposeScene((392 * density).toInt(), (height * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene((392 * density).toInt(), (height * density).toInt(), Density(density)) {
             ChessTierTheme(night = night) { PaperBackground { content() } }
         }
         val image = scene.render(0)
@@ -56,7 +56,7 @@ class OpeningsScreenshotTest {
     }
 
     @Test fun tappingWhatIsThisShowsTheExplanationAndTappingAgainHidesIt() {
-        val scene = ImageComposeScene((392 * density).toInt(), (1500 * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene((392 * density).toInt(), (1500 * density).toInt(), Density(density)) {
             ChessTierTheme(night = false) { PaperBackground { OpeningsListContent(book, onOpen = {}, initiallyOpen = "B") } }
         }
         try {

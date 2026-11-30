@@ -29,7 +29,7 @@ class TrainingScreenshotTest {
         TrainingUiState.from(raffi, floor, LessonPositions(mapOf("raffi_3" to done)))!!
 
     private fun shoot(name: String, state: TrainingUiState, night: Boolean): ByteArray {
-        val scene = ImageComposeScene((392 * density).toInt(), (846 * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene((392 * density).toInt(), (846 * density).toInt(), Density(density)) {
             ChessTierTheme(night = night) { PaperBackground { TrainingContent(state, actions) } }
         }
         val bytes = try {

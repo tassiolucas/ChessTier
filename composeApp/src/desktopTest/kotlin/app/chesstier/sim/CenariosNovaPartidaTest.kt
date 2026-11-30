@@ -56,7 +56,7 @@ class CenariosNovaPartidaTest {
         val anterior = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { _, erro -> erros += erro }
         val density = 2.5f
-        val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density)) {
             ChessTierApp(facade, initialStack = MatchStack, introEnabled = false)
         }
         try {
@@ -90,7 +90,7 @@ class CenariosNovaPartidaTest {
         val anterior = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { _, erro -> erros += erro }
         val density = 2.5f
-        val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene((412 * density).toInt(), (892 * density).toInt(), Density(density)) {
             ChessTierApp(facade, initialStack = MatchStack, introEnabled = false)
         }
         try {

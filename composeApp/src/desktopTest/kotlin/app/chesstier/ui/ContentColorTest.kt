@@ -11,7 +11,7 @@ import kotlin.test.assertEquals
 class ContentColorTest {
     private fun defaultContentColor(night: Boolean): Color {
         var seen = Color.Unspecified
-        val scene = ImageComposeScene(100, 100, Density(1f), coroutineContext = app.chesstier.cenaNaThreadDoTeste()) {
+        val scene = ImageComposeScene(100, 100, Density(1f)) {
             ChessTierTheme(night = night) { seen = LocalContentColor.current }
         }
         scene.render()
