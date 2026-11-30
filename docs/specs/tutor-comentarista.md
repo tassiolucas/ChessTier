@@ -148,7 +148,7 @@ Prioridade 0–100 (o app já usa 90+ como fala de prioridade alta na `SpeechQue
 | P2 | **Peão passado avança / coroação** | Peão passado chega à 6ª ou 7ª fileira; coroação. Só lance do jogador (promoção do tutor sai pelos alertas). | 60 / 85 | 10 / 4 plies | `PLANO.avanca`, `PLANO.coroa` |
 | P4 | **Roque** | Primeiro roque de cada lado. | 45 (jogador) / 40 (tutor) | 1 por lado | `ROQUE.*` |
 | P5 | **Troca** | Captura seguida de recaptura (2 plies) com material igual e ≥ 8 peças maiores e menores. Damas trocadas valem mais. A fala depende de quem está na frente (chance ≥ 65, ≤ 35, ou igual). | 40 / damas 60 | 10 plies | `TROCA.*` |
-| P6 | **Nome da abertura** | Família nova pelo livro (`BOOK_OPENING`). Uma fala por família (36 do `ideas.json` mais Londres, Peão da Dama e Rei Cavalo). | 60 | 1 por família | `NOME.*` |
+| P6 | **Nome da abertura** | Família nova pelo livro (`BOOK_OPENING`). Uma fala por família (36 do `ideas.json` mais Londres, Peão da Dama e Rei Cavalo). **O nome sai no lance em que a partida entra na família** (ex.: Rei Cavalo no 2.Cf3, Italiana no 3.Bc4, Ruy Lopez no 3.Bb5), mesmo logo depois do nome da família anterior; não espera a janela de rotina e não se repete enquanto a partida segue dentro da família (#740, AC-TUT-06). Classe L. | 60 | 1 por família | `NOME.*` |
 | P7 | **Saiu do livro** | Primeiro lance do jogador depois que o livro acaba. | 45 | 1 por partida | `ABERTURA.saiu` |
 | F1 | **Fase nova** | Muda a fase (regra da seção 2). | 50 | 1 por fase | `FASE.meio`, `FASE.final` |
 | F2 | **Estado da partida** | A chance do jogador cruza 70% ou 30% pela primeira vez; histerese (reseta entre 40% e 60%). Se continua ≤ 15%, avisa de novo a cada 22 plies, com outra frase. | 55 / 50 | 16 / 22 plies | `ESTADO.melhor/pior` |
@@ -167,9 +167,9 @@ Cada evento tem uma **classe**. Vale o evento de maior prioridade entre os que p
 | Classe | Eventos | Regra para falar |
 |---|---|---|
 | **A** (sempre) | E1, A1, T1-mate, T2-mate, G1 | Fala; só espera que a fala anterior termine (`SpeechPriority.HIGH` interrompe). |
-| **L** (alerta) | A2 | ≥ 2 plies desde a última fala e limitador próprio de 6 plies. |
+| **L** (alerta, e nome da abertura) | A2, P6, P7 | ≥ 2 plies desde a última fala (só o intervalo mínimo, sem a janela de rotina). A2 tem ainda o limitador próprio de 6 plies; P6 tem o limite de uma fala por família (`namedFamilies`). **Por que P6 é L e não C (#740):** na rotina o nome do Rei Cavalo (ply 3) travava a Italiana (ply 5) por 4 plies e o jogador nunca ouvia o nome da abertura que de fato escolheu. Entrar na família é o único momento em que o nome faz sentido; atrasá-lo o torna falso. Se outro evento de maior prioridade falar no mesmo lance, P6 perde a vez e **não** é reenfileirado (a família continua sem nome até o próximo lance dela em que a regra passar). **P7 também é L (#742):** com o P6 no lance certo, o T2 do ply 8 passou a falar e a janela de rotina engolia o "saiu do livro" do ply 11 (e o F2 "difícil" do ply 23 por tabela); o P7 é uma vez por partida e só faz sentido logo depois da saída. |
 | **B** (tático) | T1, T2, T3, E2, F3, P2-coroação | ≥ 2 plies desde a última fala (1 se T1 vem logo depois da dica T2 ou da lição T4) e **no máximo 3 em 12 plies**. |
-| **C** (rotina) | T4, P1, P2, P4, P5, P6, P7, F1, F2, F5 | ≥ **janela** plies desde a última fala. Janela = 4 plies × frequência (**Pouco 8 · Normal 4 · Muito 2**; `CoachFrequency` já existe e o modo Automático continua decidindo pelos erros). |
+| **C** (rotina) | T4, P1, P2, P4, P5, F1, F2, F5 | ≥ **janela** plies desde a última fala. Janela = 4 plies × frequência (**Pouco 8 · Normal 4 · Muito 2**; `CoachFrequency` já existe e o modo Automático continua decidindo pelos erros). |
 | **F** (silêncio longo) | F6 | Só depois de ≥ 14 plies sem fala. |
 
 Modos de ensino (`TeachMode`): **Sempre** = tudo; **Só erros graves** = classe A mais A2; **Nunca** = G1, A1, A2 e E1 (a D2 manda que "alertas e erros graves sempre falam"; o erro grave sempre falou, então nenhum modo cala A1, A2 e E1). A dica T2 só existe em "Sempre" (D4).
