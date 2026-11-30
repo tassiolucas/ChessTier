@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -41,7 +42,12 @@ class LessonPuzzleCaptureTouchTest {
         lessonPacks = { f -> pack.takeIf { f == floor }?.let { LessonPack(it.floor, it.ratingBand, it.positions.filter { p -> p.id in ids }) } },
     ).also { runBlocking { it.initialize(); it.completeFirstSteps() } }
 
+    /** Espera (relógio do teste, sem sleep) o nó com [tag] existir: sob carga a UI chega depois do gesto, e a leitura imediata flaka. */
+    private fun ComposeUiTest.awaitTag(tag: String) =
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
+
     private fun ComposeUiTest.center(square: String, flip: Boolean): Offset {
+        awaitTag(PUZZLE_BOARD_TAG)
         val cell = onNodeWithTag(PUZZLE_BOARD_TAG).fetchSemanticsNode().size.width / 8f
         val col = if (flip) 7 - (square[0] - 'a') else square[0] - 'a'
         val row = if (flip) square[1] - '1' else 8 - (square[1] - '0')
@@ -61,6 +67,7 @@ class LessonPuzzleCaptureTouchTest {
             waitForIdle()
             val a = center(uci.substring(0, 2), !run.userWhite)
             val b = center(uci.substring(2, 4), !run.userWhite)
+            awaitTag(PUZZLE_BOARD_TAG)
             val board = onNodeWithTag(PUZZLE_BOARD_TAG)
             if (drag) {
                 board.performTouchInput { down(a) }; mainClock.advanceTimeBy(16)
@@ -74,7 +81,7 @@ class LessonPuzzleCaptureTouchTest {
             mainClock.advanceTimeBy(100)
             waitForIdle()
             // A pawn on the last rank asks for the piece: the answer's own piece is picked on the picker.
-            uci.getOrNull(4)?.let { onNodeWithTag("promotion-$it").performClick() }
+            uci.getOrNull(4)?.let { awaitTag("promotion-$it"); onNodeWithTag("promotion-$it").performClick() }
             mainClock.advanceTimeBy(500)
             waitForIdle()
             if (facade.puzzleRun.value?.solved != true) failure = "$id $uci white=${run.userWhite} fen=${run.fen} (${if (drag) "arrasto" else "toque"})"

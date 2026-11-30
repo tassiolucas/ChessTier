@@ -1,5 +1,6 @@
 package app.chesstier.ui
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.asSkiaBitmap
@@ -15,6 +16,7 @@ import app.chesstier.engine.EngineKind
 import app.chesstier.game.FreeClockCategory
 import app.chesstier.game.FreeMatchColor
 import app.chesstier.journey.CommonBoardSet
+import app.chesstier.navigation.Destination
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -34,14 +36,20 @@ class FreeSetupClockLandscapeTest {
 
     private fun SemanticsNode.unclipped() = Rect(positionInRoot, Size(size.width.toFloat(), size.height.toFloat()))
 
-    private fun check(w: Int, h: Int, font: Float, category: FreeClockCategory?): List<String> {
+    private fun check(w: Int, h: Int, font: Float, category: FreeClockCategory?, withBar: Boolean = false): List<String> {
         val problems = mutableListOf<String>()
         runSkikoComposeUiTest(size = Size(w * dpr, h * dpr), density = Density(dpr, font)) {
             mainClock.autoAdvance = false
             setContent {
                 ChessTierTheme(night = false) {
                     PaperBackground {
-                        FreeSetupContent(EngineKind.HUMAN_MAIA, 1100, FreeMatchColor.WHITE, category, category?.rhythms?.get(0), CommonBoardSet.CLASSICO, {}, {}, {}, {}, {}, {}, {}, {})
+                        // withBar: the "Jogo livre" tab body, which sits above the real bottom navigation bar and gets only what is left of the height.
+                        androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize()) {
+                            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.weight(1f)) {
+                                FreeSetupContent(EngineKind.HUMAN_MAIA, 1100, FreeMatchColor.WHITE, category, category?.rhythms?.get(0), CommonBoardSet.CLASSICO, {}, {}, {}, {}, {}, {}, {}, {})
+                            }
+                            if (withBar) BottomBar(Destination.FreePlay, onSelect = {})
+                        }
                     }
                 }
             }
@@ -51,7 +59,7 @@ class FreeSetupClockLandscapeTest {
             val viewport = sem?.let { n -> generateSequence(n.parent) { it.parent }.firstOrNull { it.config.contains(SemanticsProperties.VerticalScrollAxisRange) }?.boundsInRoot }
             if (viewport == null) problems += "\"Sem relógio\" is not inside a scroll"
             else {
-                if (viewport.height < h * dpr * 0.95f) problems += "scroll area of the clock column is only ${viewport.height / dpr} dp of $h dp"
+                if (!withBar && viewport.height < h * dpr * 0.95f) problems += "scroll area of the clock column is only ${viewport.height / dpr} dp of $h dp"
                 for (label in listOf("Bullet", "Blitz")) {
                     val node = onAllNodesWithText(label).fetchSemanticsNodes().firstOrNull()
                     if (node == null) { problems += "\"$label\" not found"; continue }
@@ -60,9 +68,9 @@ class FreeSetupClockLandscapeTest {
                 }
             }
             val image = Image.makeFromBitmap(onRoot().captureToImage().asSkiaBitmap())
-            File(out, "relogio-${w}x$h-fonte$font-${category ?: "sem"}.png").writeBytes(image.encodeToData(EncodedImageFormat.PNG)!!.bytes)
+            File(out, "relogio-${w}x$h-fonte$font-${category ?: "sem"}${if (withBar) "-aba" else ""}.png").writeBytes(image.encodeToData(EncodedImageFormat.PNG)!!.bytes)
         }
-        return problems.map { "${w}x$h font $font ${category ?: "no clock"}: $it" }
+        return problems.map { "${w}x$h font $font ${category ?: "no clock"}${if (withBar) " tab" else ""}: $it" }
     }
 
     @Test
@@ -74,6 +82,12 @@ class FreeSetupClockLandscapeTest {
     @Test
     fun `AC-LAY-01 landscape 640x360 font 1,0 clock buttons are whole`() {
         val problems = listOf<FreeClockCategory?>(null, FreeClockCategory.RAPID).flatMap { check(640, 360, 1f, it) }
+        assertTrue(problems.isEmpty(), problems.joinToString("\n"))
+    }
+
+    @Test
+    fun `AC-LAY-01 landscape 640x360 tab body above the navigation bar shows Bullet and Blitz whole without scrolling`() {
+        val problems = listOf(1f, 1.3f).flatMap { f -> listOf<FreeClockCategory?>(null, FreeClockCategory.RAPID).flatMap { check(640, 360, f, it, withBar = true) } }
         assertTrue(problems.isEmpty(), problems.joinToString("\n"))
     }
 }
