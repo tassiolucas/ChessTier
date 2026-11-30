@@ -25,4 +25,27 @@ class CenariosAberturaPadraoTest {
         conferir("a coach nomeia a Italiana") { disse("Italiana") }
         conferir("a coach diz a ideia da abertura") { disse("mirar o ponto fraco do rei") }
     }
+
+    // AC-TUT-06 (#740), lances forçados (o oponente é roteirizado, não depende do human_maia): o nome sai no lance
+    // que ENTRA na família, nem antes nem depois. O Ruy Lopez (3.Bb5 logo após o Rei Cavalo) fica no teste unitário
+    // CommentaryDirectorTest.ac_tut_06_*: no sim ele não falou o nome em 3 tentativas (causa não achada, ver o PR).
+    @Test
+    fun silicianaEhNomeadaNoLanceQueEntraNaFamilia() =
+        simular("abertura-siciliana", coach = "phael", momentoDeEnsino = true, oponente = listOf("c7c5", "d7d6")) {
+            abrirJogar(); novaPartida(PlayerColor.WHITE); pausa(2_000)
+            tocar("e2e4"); esperar("c5") { lances.size == 2 }
+            conferir("antes do 2.Cf3 não nomeia a Siciliana") { !disse("Siciliana") }
+            tocar("g1f3"); esperar("d6") { lances.size == 4 }
+            esperar("a fala da Siciliana", timeoutMs = 10_000) { disse("Siciliana") }
+        }
+
+    @Test
+    fun francesaEhNomeadaNoLanceQueEntraNaFamilia() =
+        simular("abertura-francesa", coach = "phael", momentoDeEnsino = true, oponente = listOf("e7e6", "d7d5")) {
+            abrirJogar(); novaPartida(PlayerColor.WHITE); pausa(2_000)
+            tocar("e2e4"); esperar("e6") { lances.size == 2 }
+            conferir("antes do 2.d4 não nomeia a Francesa") { !disse("Francesa") }
+            tocar("d2d4"); esperar("d5") { lances.size == 4 }
+            esperar("a fala da Francesa", timeoutMs = 10_000) { disse("Francesa") }
+        }
 }
