@@ -54,6 +54,38 @@ class LessonPuzzleVoiceQueueTest {
 
     @Test fun everyBalloonGoesThroughTheQueueWhenTheAudioNeverComes() = lessonRun(SlowPackEngine(delayMs = 100, arrives = false))
 
+    /** Motor que anota o instante (relógio real) de cada fala pedida ao áudio. */
+    private class RecordingEngine : SpeechEngine {
+        override val available = true
+        val said = CopyOnWriteArrayList<String>()
+        override fun speak(text: String, voice: VoiceSpec, onDone: () -> Unit) { said += text; onDone() }
+        override fun stop() {}
+    }
+
+    /**
+     * AC-VOZ-14.2 / AC-VOZ-05 (#754, QA 30/11): a posição nova com lance do adversário começa a falar na hora (até 300 ms),
+     * sem esperar a animação do lance do adversário (450 ms + deslize + 350 ms), e sem narrar o lance (AC-TRE-17).
+     * O relógio da tela fica parado em 100 ms: a abertura ainda não terminou, e a Sarah já tem de estar falando.
+     */
+    @Test fun acVoz14_theNextPositionSpeaksBeforeTheOpponentMoveAnimationEnds() = runComposeUiTest {
+        val engine = RecordingEngine()
+        val facade = TrainingFacade(
+            board = MockChessnutBoard(), random = Random(1),
+            speech = SpeechQueue(engine),
+            puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = { readLessonPack(it) },
+        )
+        runBlocking { facade.initialize(); facade.completeFirstSteps() }
+        check(runBlocking { facade.startTrailPuzzle(stop, trail) })
+        check(facade.puzzleRun.value?.lead != null) { "a posição precisa ter lance do adversário para provar a abertura" }
+        mainClock.autoAdvance = false
+        setContent { ChessTierTheme(night = false) { PaperBackground { LessonPuzzleScreen(facade, trail, stop) {} } } }
+        mainClock.advanceTimeBy(100)
+        val deadline = System.nanoTime() + 3_000_000_000L
+        while (engine.said.isEmpty() && System.nanoTime() < deadline) { mainClock.advanceTimeBy(0); Thread.sleep(20) }
+        assertTrue(engine.said.isNotEmpty(), "com a abertura do adversário ainda rodando (100 ms de relógio), a Sarah não falou nada")
+        assertTrue(engine.said.none { it.contains("O adversário jogou") }, "o treino narrou o lance do adversário: ${engine.said}")
+    }
+
     private fun lessonRun(engine: SpeechEngine) = runComposeUiTest {
         val log = CopyOnWriteArrayList<String>()
         val facade = TrainingFacade(

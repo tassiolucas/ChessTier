@@ -1,0 +1,65 @@
+package app.chesstier.sim
+
+import app.chesstier.board.SimulatedChessnutBoard
+import app.chesstier.game.PlayerColor
+import app.chesstier.sim.Posicoes.INICIAL
+import app.chesstier.speech.ReadPacing
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.test.Test
+
+/**
+ * AC-VOZ-13.2 (#754, QA 30/11): a partida livre fala. Com a fila real do app (ritmo de legenda ligado), a Sarah comenta o lance
+ * da pessoa e a narração do adversário entra depois, inteira, sem corte; e na tela (sem tabuleiro físico) a Sarah também fala.
+ */
+class CenariosPartidaLivreVozTest {
+
+    @Test
+    fun acVoz13_aNarracaoDoAdversarioEntraDepoisDaFalaDaTreinadoraSemCortar() {
+        val voz = VozSimulada(duracaoMs = 600)
+        val log = CopyOnWriteArrayList<String>()
+        simular(
+            "voz-partida-livre-chessnut",
+            chessnut = SimulatedChessnutBoard(placement = INICIAL),
+            oponente = listOf("e7e5", "a7a6"),
+            voz = voz, ritmo = ReadPacing.READING, logVoz = { log += it },
+        ) {
+            comecarNoChessnut()
+            jogar("e2e4")
+            esperar("o adversário joga e5", timeoutMs = 15_000) { lances.size >= 2 }
+            gestos("executa e7→e5 no tabuleiro", "e7" to "", "e5" to "p")
+            jogar("d1h5")
+            esperar("o adversário joga a6", timeoutMs = 15_000) { lances.size >= 4 }
+            esperar("a narração do lance do adversário foi falada", timeoutMs = 30_000) { voz.ditas.any { "Joguei" in it } }
+            pausa(500)
+            nota("faladas: ${voz.ditas.joinToString(" | ")}")
+            nota("log: ${log.joinToString(" | ")}")
+            conferir("a partida livre falou (não ficou muda)") { voz.ditas.size >= 2 }
+            conferir("nenhuma fala foi cortada por outra fala") { voz.cortes == 0 && log.none { it.contains("cortada") } }
+        }
+    }
+
+    @Test
+    fun acVoz13_naTelaAPartidaLivreTambemFala() {
+        val voz = VozSimulada(duracaoMs = 600)
+        val log = CopyOnWriteArrayList<String>()
+        simular(
+            "voz-partida-livre-tela",
+            oponente = listOf("e7e6", "a7a6", "h8h7"),
+            voz = voz, ritmo = ReadPacing.READING, logVoz = { log += it },
+        ) {
+            abrirJogar()
+            novaPartida(PlayerColor.WHITE)
+            tocar("e2e3")
+            esperar("e6") { lances.size == 2 }
+            tocar("d1h5")
+            esperar("a6") { lances.size == 4 }
+            tocar("h5h7")
+            esperar("a Sarah avisa do erro grave", timeoutMs = 30_000) { voz.ditas.any { "peça sua de graça" in it } }
+            pausa(500)
+            nota("faladas: ${voz.ditas.joinToString(" | ")}")
+            nota("log: ${log.joinToString(" | ")}")
+            conferir("o log de voz registra o balão com áudio ou sem áudio da partida") { log.any { it.startsWith("balão") } }
+            conferir("só o erro grave corta fala (a exceção do AC-VOZ-13)") { log.filter { it.contains("cortada") }.all { it.contains("erro grave") } }
+        }
+    }
+}
