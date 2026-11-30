@@ -635,6 +635,12 @@
     "status": "pendente",
     "ultima_evidencia": "entregue (PR)."
   },
+  "AC-REV-04": {
+    "issue": "#737",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "ArrowColourInSpeechTest; fala nova REV.cena.custou.4 aguarda o lote 5 de voz (#759)."
+  },
   "AC-TAB-01": {
     "issue": "#346 (PR #350), #475 (aberta: \"não rola; botão Começar fica fora da tela\")",
     "roteiro": "desktop-print e maestro",
