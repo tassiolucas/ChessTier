@@ -14,7 +14,7 @@
 - **Status conhecido:** **parcial.**
   - O walk de 27/11 viu cortes com fonte 1,3: "…cada casa." em Primeiros passos, e Elo, Bullet e Blitz no Jogo livre.
   - A aprovação dele do #521 está pendente.
-  - #749: em 640×360 com fonte 1,3, o Jogo livre e a configuração de partida mostravam o Relógio como uma faixa fina acima do "Começar a partida" fixo. Agora a coluna direita rola inteira (o Começar fica no fim dela) e Bullet/Blitz aparecem inteiros sem rolar. Teste: `FreeSetupClockLandscapeTest` (prints em `docs/design/749-relogio-paisagem/`).
+  - #749: em 640×360 com fonte 1,3, o Jogo livre e a configuração de partida mostravam o Relógio como uma faixa fina acima do "Começar a partida" fixo. Agora a coluna direita rola inteira (o Começar fica no fim dela) e Bullet/Blitz aparecem inteiros sem rolar. Re-QA do #751 (fonte 1,3): o corpo da aba é 360 − status − barra, não 360 − barra; título menor, Tabuleiro em uma linha e espaços de 8 dp em paisagem, e o teste simula status 24 dp e insets da barra. Teste: `FreeSetupClockLandscapeTest` (prints em `docs/design/749-relogio-paisagem/`).
   - #715: o gate de prints agora reprova qualquer palavra quebrada no meio (antes só texto de uma palavra). Corrigido: "Seguir jogando" com fonte 1,3. Aceitos em known-issues: faixas de Elo "1600–2000" ("160/0") em area-middlegame e tactics-hub, retrato.
 
 ### AC-LAY-02: a Academia em paisagem não corta elementos

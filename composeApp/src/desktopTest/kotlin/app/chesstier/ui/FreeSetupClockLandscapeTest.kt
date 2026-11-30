@@ -1,6 +1,9 @@
 package app.chesstier.ui
 
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.asSkiaBitmap
@@ -34,6 +37,9 @@ class FreeSetupClockLandscapeTest {
     private val out = File("build/screenshots/free-setup-clock").apply { mkdirs() }
     private val dpr = 2f
 
+    /** Status bar ~24 dp on top (the emulator showed ~19). Bottom system inset 0: in the #751 re-QA landscape run the tab bar was 61,5 dp, i.e. its own height with no gesture inset; the bar itself is real. */
+    private val bars = WindowInsets(top = 24.dp, bottom = 0.dp)
+
     private fun SemanticsNode.unclipped() = Rect(positionInRoot, Size(size.width.toFloat(), size.height.toFloat()))
 
     private fun check(w: Int, h: Int, font: Float, category: FreeClockCategory?, withBar: Boolean = false): List<String> {
@@ -43,12 +49,14 @@ class FreeSetupClockLandscapeTest {
             setContent {
                 ChessTierTheme(night = false) {
                     PaperBackground {
-                        // withBar: the "Jogo livre" tab body, which sits above the real bottom navigation bar and gets only what is left of the height.
+                        // withBar: the "Jogo livre" tab body exactly as App hosts it: ScreenInsetsFrame (status bar on top) above the real BottomBar
+                        // (navigation bar below). Both insets are simulated, because on desktop the real ones are zero (#751 re-QA: the body is
+                        // 360 - status - bar, not 360 - bar).
                         androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize()) {
-                            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.weight(1f)) {
+                            ScreenInsetsFrame(immersive = false, showsBottomBar = withBar, modifier = androidx.compose.ui.Modifier.weight(1f).fillMaxWidth(), insets = if (withBar) bars else WindowInsets(0)) {
                                 FreeSetupContent(EngineKind.HUMAN_MAIA, 1100, FreeMatchColor.WHITE, category, category?.rhythms?.get(0), CommonBoardSet.CLASSICO, {}, {}, {}, {}, {}, {}, {}, {})
                             }
-                            if (withBar) BottomBar(Destination.FreePlay, onSelect = {})
+                            if (withBar) BottomBar(Destination.FreePlay, onSelect = {}, insets = bars)
                         }
                     }
                 }
@@ -60,7 +68,7 @@ class FreeSetupClockLandscapeTest {
             if (viewport == null) problems += "\"Sem relógio\" is not inside a scroll"
             else {
                 if (!withBar && viewport.height < h * dpr * 0.95f) problems += "scroll area of the clock column is only ${viewport.height / dpr} dp of $h dp"
-                for (label in listOf("Bullet", "Blitz")) {
+                for (label in if (withBar) listOf("Bullet", "Blitz", "Um pouco mais fácil") else listOf("Bullet", "Blitz")) {
                     val node = onAllNodesWithText(label).fetchSemanticsNodes().firstOrNull()
                     if (node == null) { problems += "\"$label\" not found"; continue }
                     val r = node.unclipped()
