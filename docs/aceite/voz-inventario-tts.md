@@ -72,3 +72,7 @@ A lista completa fica em `shared/build/voice-inventory/familias-abertura-sem-nom
 - Cada fala: `fala owner=... ids=... motor=pack|tts|texto pacote=true|false ...` (`ChessTier/Voice`).
 - Fim da sessão (partida, lição): `motores da sessão (partida): pack=N tts=N texto=N tts_com_pacote=N`. `tts_com_pacote` conta falas que foram ao TTS embora o dono tivesse pacote; para a Sarah tem de ser 0.
 - Testes: toda fala do catálogo da Sarah tem id e clipe em `sarah/1`; o banco antigo sem clipe só encolhe; as famílias sem `NOME` não crescem (110).
+
+## Momento de ensino (#631)
+
+A frase do momento de ensino (`TeachingMoments.build`) já sai do catálogo da Sarah: `ENSINO.captura`, `ENSINO.ganho`, `ENSINO.mate` e `ENSINO.resposta`, duas variantes cada (`.1`, `.2`), todas com tag e expressão e com clipe no pacote `sarah/1`. **Nada novo para o lote 5** (nem para a fala do #737 ou do #759). O texto de código em `TeachingMoment.explanation` é só o reserva quando o catálogo não responde. `SarahVoiceCoverageTest.everyTeachingMomentKeyIsInTheCatalogWithTagAndExpression` trava a cobertura.

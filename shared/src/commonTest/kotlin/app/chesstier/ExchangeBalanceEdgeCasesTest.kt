@@ -67,4 +67,34 @@ class ExchangeBalanceEdgeCasesTest {
         assertFalse(Concept.HANGS_PIECE in concepts("$trade g7f6", MoveQuality.INACCURACY), "gxf6")
         assertFalse(Concept.HANGS_PIECE in concepts("$trade g7f6", MoveQuality.MISTAKE), "gxf6 como erro")
     }
+
+    /**
+     * #631 / AC-TUT-01 (falso "deixa uma peça sua de graça" numa troca de damas igual): dama por dama, com e sem recaptura,
+     * nunca é [Concept.HANGS_PIECE] quando há recaptura igual; sem recaptura (dama solta de verdade) continua sendo.
+     */
+    @Test fun equalQueenTradesNeverReadAsAFreePiece() {
+        val trades = mapOf(
+            // Dxf6 recapturada por peão (g7xf6) e por cavalo (Nxf6)
+            "dama toma, peão recaptura" to "e2e4 e7e5 d1f3 d8f6 f3f6 g7f6",
+            "dama toma, cavalo recaptura" to "e2e4 e7e5 d1f3 d8f6 f3f6 g8f6",
+            // dama toma dama em e7, recapturada pelo bispo
+            "dama toma, bispo recaptura" to "e2e4 e7e5 d1h5 g8f6 h5e5 d8e7 e5e7 f8e7",
+        )
+        for ((name, line) in trades) {
+            val moves = line.split(' ')
+            // A captura da dama (penúltimo lance) e a recaptura (último), cada uma como erro leve e como erro.
+            for (n in listOf(moves.size - 1, moves.size)) {
+                val prefix = moves.take(n).joinToString(" ")
+                for (q in listOf(MoveQuality.INACCURACY, MoveQuality.MISTAKE)) {
+                    assertFalse(Concept.HANGS_PIECE in concepts(prefix, q), "$name: ${moves[n - 1]} ($q) lido como peça de graça")
+                }
+            }
+        }
+    }
+
+    /** O mesmo lance sem recaptura possível (a dama tomada não está defendida) continua sendo peça solta: o teste de cima não é cego. */
+    @Test fun aQueenLeftHangingWithoutRecaptureIsStillAFreePiece() {
+        // 1.e4 e5 2.Dh5 Dh4??: a dama das pretas fica diante da dama branca sem defesa.
+        assertTrue(Concept.HANGS_PIECE in concepts("e2e4 e7e5 d1h5 d8h4", MoveQuality.BLUNDER))
+    }
 }

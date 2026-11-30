@@ -789,7 +789,7 @@
     "issue": "#561 (épico, aberto): PR #567, #587, #591, #595, #600, #606, #615, #636, #660. Abertas: #573, #576, #581, #583, #585, #631.",
     "roteiro": "unit e maestro",
     "status": "vermelho",
-    "ultima_evidencia": "parcial. - Entregues: o diretor, a leitura de posição, o catálogo e o chip. - Faltam: a tradução de abertura (#581), as personalidades dos outros tutores (#583) e o \"peça de graça\" falso numa troca igual (#631)."
+    "ultima_evidencia": "parcial. - Entregues: o diretor, a leitura de posição, o catálogo e o chip. - Faltam: a tradução de abertura (#581) e as personalidades dos outros tutores (#583). #631: frase do momento de ensino já no catálogo (ENSINO.*, sem clipe novo); o falso \"peça de graça\" não reproduziu e ficou guarda em ExchangeBalanceEdgeCasesTest."
   },
   "AC-TUT-02": {
     "issue": "#241 (aberta; PR #339), #183 (aberta)",
