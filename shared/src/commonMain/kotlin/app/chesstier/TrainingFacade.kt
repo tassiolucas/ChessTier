@@ -352,10 +352,8 @@ class TrainingFacade(
         // A expressão troca no instante em que a fala começa (#622).
         reactions.onUtterance(spec, line)
         val detail = line?.detail?.takeIf { it.isNotBlank() }
-        val chip = app.chesstier.academy.AcademyLinks.chipFor(spec)
         say(text, aloud, line?.ids.orEmpty(), follow = follow, keep = keepsTurn(spec), reason = if (aloud) SpeechQueue.TEXT_ONLY else SpeechQueue.OPINION_TEXT_ONLY) {
-            // Chip e casa/peça pertencem a este balão: entram junto com ele, com o áudio pronto (#650).
-            _coachChip.value = chip
+            // A casa e a peça pertencem a este balão: entram junto com ele, com o áudio pronto (#650). Sem botão de lição na partida (#771).
             _coachDetail.value = detail
         }
         return text
@@ -391,25 +389,6 @@ class TrainingFacade(
         coach = CoachPersonas.byId(speakerId()),
         recent = _coachFeed.value.take(10),
     )
-
-    /** O chip "Ver aula" da fala que está no balão (#579); null quando a fala não tem destino real. */
-    private val _coachChip = MutableStateFlow<app.chesstier.academy.AcademyChip?>(null)
-    val coachChip: StateFlow<app.chesstier.academy.AcademyChip?> = _coachChip
-
-    private var pausedForLesson = false
-
-    /** A pessoa tocou no chip: a partida fica em pausa enquanto ela estuda (o relógio para). */
-    suspend fun pauseForLesson() {
-        pausedForLesson = true
-        pauseGame()
-    }
-
-    /** De volta da aula: o relógio anda de novo, se foi o chip que o parou. */
-    suspend fun resumeFromLesson() {
-        if (!pausedForLesson) return
-        pausedForLesson = false
-        resumeGame()
-    }
 
     /** O texto que o redator escreve para a intenção; null se falhar ou vier vazio. */
     private suspend fun writeText(spec: UtteranceSpec): String? = writeVoice(spec)?.first
@@ -499,7 +478,19 @@ class TrainingFacade(
         speakReview(current.review.moments[next])
     }
 
+    /** A pessoa abriu uma lição a partir da revisão (#771): a fala para, mas a revisão fica aberta no mesmo momento para a volta. */
+    private var reviewHeldForLesson = false
+
+    fun openLessonFromReview() {
+        if (_review.value == null) return
+        reviewHeldForLesson = true
+        reviewJob?.cancel()
+        speech.discard(SpeechQueue.CAUSE_LEAVE)
+    }
+
     fun closeReview() {
+        // Sair da tela para a lição não encerra a revisão: só a próxima saída (Voltar, Fechar) a encerra.
+        if (reviewHeldForLesson) { reviewHeldForLesson = false; return }
         reviewJob?.cancel()
         if (_review.value != null) speech.discard(SpeechQueue.CAUSE_LEAVE) // fechar ou sair da tela: a fala atual para e a sequência pendente nunca toca
         _reviewScript.value = emptyList()
@@ -1867,7 +1858,6 @@ class TrainingFacade(
         if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
         // O balão entra quando o áudio dele está pronto (ou já, sem voz); o balão novo corta a fala anterior (#650).
         val show = {
-            _coachChip.value = null
             _coachText.value = text
             _coachDetail.value = null
             _coachFeed.value = (listOf(text) + _coachFeed.value).take(MAX_FEED)

@@ -155,17 +155,13 @@ fun PlayScreen(
     initialBadge: BadgeEvent? = null,
     /** Opens the board picker ("Tabuleiro" in the options menu). */
     onOpenBoardPicker: () -> Unit = {},
-    /** Opens an Academia item from the "Ver aula" chip (#579); the match is paused meanwhile. */
+    /** Opens an Academia item from the review's "Ver lição" button (#771). */
     onOpenAcademy: (app.chesstier.navigation.Destination.FullScreen) -> Unit = {},
 ) {
     val feed by facade.coachFeed.collectAsState()
     val speechCue by facade.speechCue.collectAsState()
     val speechWaiting by facade.speechWaiting.collectAsState()
     val showAllAtOnce = facade.profile.collectAsState().value.showFullTextAtOnce
-    val chip by facade.coachChip.collectAsState()
-    val chipScope = androidx.compose.runtime.rememberCoroutineScope()
-    // Back from the lesson: the clock the chip stopped runs again.
-    LaunchedEffect(Unit) { facade.resumeFromLesson() }
     // Leaving the screen (Voltar) ends the review: the current line stops and the pending scene → why → lesson never plays over another screen.
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { facade.closeReview() } }
     val coachDetail by facade.coachDetail.collectAsState()
@@ -331,14 +327,10 @@ fun PlayScreen(
             MatchPlate.Kind.Floor -> null
         },
         underBubble = {
-            // All that comes with the speech lives in the fixed Sarah area, never above the board (#647): the silent detail (square and piece, #627) and the chip.
+            // All that comes with the speech lives in the fixed Sarah area, never above the board (#647): the silent detail (square and piece, #627). No lesson button during the match (#771).
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 engineNotice?.let { Text(it, style = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support), modifier = Modifier.testTag("engine-notice")) }
                 if (cursor.isLive) coachDetail?.let { Text(it, style = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support), modifier = Modifier.testTag("coach-detail")) }
-                val c = chip
-                if (c != null && cursor.isLive && spoken != null) {
-                    DsButton(c.label, { chipScope.launch { facade.pauseForLesson(); onOpenAcademy(c.destination) } })
-                }
             }
         },
         aboveBoard = {
@@ -353,6 +345,10 @@ fun PlayScreen(
                 // Detalhe silencioso (#578): nunca é falado; as setas âmbar e verde estão no tabuleiro.
                 val detail = rv.detail
                 ReviewDetailCard(detail)
+                // "Ver lição: <tema>" dos motivos e erros do momento (AC-REV-04, #771); a revisão fica aberta para a volta.
+                for (lesson in app.chesstier.review.ReviewLessons.chipsFor(rv.moment)) {
+                    DsButton(lesson.label, { facade.openLessonFromReview(); onOpenAcademy(lesson.destination) }, Modifier.fillMaxWidth().testTag("review-lesson"))
+                }
                 ReviewButtons(rv.hasPrevious, rv.hasNext, onPrevious = { facade.reviewStep(-1) }, onNext = { facade.reviewStep(1) }, onClose = { facade.closeReview() })
             } else if (!gameActive && teaching == null && lastReview?.moments?.isNotEmpty() == true) {
                 DsButton(stringResource(Res.string.match_review_open, LocalCoach.current.withArticle), { facade.openReview() }, Modifier.fillMaxWidth())

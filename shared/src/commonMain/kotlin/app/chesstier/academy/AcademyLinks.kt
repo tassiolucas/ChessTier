@@ -3,13 +3,10 @@ package app.chesstier.academy
 import app.chesstier.academy.endgames.EndgameCatalog
 import app.chesstier.academy.middlegame.MiddlegameCatalog
 import app.chesstier.academy.tactics.TacticsCatalog
-import app.chesstier.coach.director.CommentaryEvent
-import app.chesstier.coach.director.UtteranceSpec
-import app.chesstier.coach.explain.MoveExplanation
 import app.chesstier.insight.Concept
 import app.chesstier.navigation.Destination
 
-/** O chip "Ver lição: Garfo" sob o balão: o texto e para onde ele leva. */
+/** O botão "Ver lição: Garfo" da revisão: o texto e para onde ele leva. */
 data class AcademyChip(val label: String, val destination: Destination.FullScreen)
 
 /**
@@ -48,12 +45,6 @@ object AcademyLinks {
         Concept.HANGS_PIECE to "peça pendurada",
     )
 
-    /** Falas de motivo (T1, T3, T4, erro) e de plano (P1, P2, P6) levam chip; as outras não. */
-    private val EVENTS = setOf(
-        CommentaryEvent.T1, CommentaryEvent.T3, CommentaryEvent.T4, CommentaryEvent.E1, CommentaryEvent.E2,
-        CommentaryEvent.P1, CommentaryEvent.P2, CommentaryEvent.P6,
-    )
-
     /** O destino tem conteúdo de verdade? */
     fun exists(d: Destination): Boolean = when (d) {
         is Destination.AcademyTacticsPlay -> d.mode.startsWith("theme:") && TacticsCatalog.byKey(d.mode.removePrefix("theme:")) != null
@@ -65,30 +56,10 @@ object AcademyLinks {
         else -> false
     }
 
-    /**
-     * O chip da fala, ou null. [fichaIdFor] acha a ficha de abertura pelo nome do livro (P6); sem ela, a abertura não gera chip.
-     */
-    fun chipFor(spec: UtteranceSpec, fichaIdFor: (String) -> String? = { null }): AcademyChip? {
-        if (spec.event !in EVENTS) return null
-        if (spec.event == CommentaryEvent.P6) return openingChip(spec, fichaIdFor)
-        val concept = conceptOf(spec) ?: return null
+    /** O chip "Ver lição: <tema>" do conceito, ou null quando ele não tem destino real. Quem oferece é a revisão da partida (#771), nunca a partida. */
+    fun chipFor(concept: Concept): AcademyChip? {
         val destination = table[concept]?.takeIf(::exists) ?: return null
         val name = LESSON_NAMES[concept] ?: concept.term
         return AcademyChip("Ver lição: " + name.replaceFirstChar { it.uppercase() }, destination)
-    }
-
-    private fun conceptOf(spec: UtteranceSpec): Concept? {
-        val why = spec.why
-        if (spec.event == CommentaryEvent.E1 || spec.event == CommentaryEvent.E2) {
-            // Erro: só o que a resposta do adversário ensina (garfo); captura e posição não têm aula própria.
-            return (why as? MoveExplanation.AllowsReply)?.reason?.takeIf { it == Concept.FORK }
-        }
-        return spec.focus?.concept
-    }
-
-    private fun openingChip(spec: UtteranceSpec, fichaIdFor: (String) -> String?): AcademyChip? {
-        val name = spec.focus?.detail ?: return null
-        val id = fichaIdFor(name) ?: return null
-        return AcademyChip("Ver lição: " + name.substringBefore(',').substringBefore(':').trim(), Destination.OpeningFicha(id))
     }
 }

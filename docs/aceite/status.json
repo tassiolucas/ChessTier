@@ -446,8 +446,8 @@
   "AC-JOG-12": {
     "issue": "#771",
     "roteiro": "unit",
-    "status": "vermelho",
-    "ultima_evidencia": "pedido novo de 30/11, ainda não feito."
+    "status": "pendente",
+    "ultima_evidencia": "entregue no PR do #771: chip removido da partida; falta o Tássio ver no aparelho."
   },
   "AC-LAY-01": {
     "issue": "#521 (aberta), #570 (PR #590), #670 (PR #673, #676)",
@@ -650,8 +650,8 @@
   "AC-REV-04": {
     "issue": "#771",
     "roteiro": "unit",
-    "status": "vermelho",
-    "ultima_evidencia": "pedido novo de 30/11, ainda não feito."
+    "status": "pendente",
+    "ultima_evidencia": "entregue no PR do #771 (ReviewLessonsTest, ReviewLessonButtonTest, print free-match/revisao-com-licao)."
   },
   "AC-TAB-01": {
     "issue": "#346 (PR #350), #475 (aberta: \"não rola; botão Começar fica fora da tela\")",
@@ -800,8 +800,8 @@
   "AC-TRE-17": {
     "issue": "#771",
     "roteiro": "desktop-print",
-    "status": "vermelho",
-    "ultima_evidencia": "pedido novo de 30/11, ainda não feito."
+    "status": "pendente",
+    "ultima_evidencia": "entregue no PR do #771 (TacticsPlayTest, goldens tactics-theme); orientação do tabuleiro corrigida."
   },
   "AC-TUT-01": {
     "issue": "#561 (épico, aberto): PR #567, #587, #591, #595, #600, #606, #615, #636, #660. Abertas: #573, #576, #581, #583, #585, #631.",

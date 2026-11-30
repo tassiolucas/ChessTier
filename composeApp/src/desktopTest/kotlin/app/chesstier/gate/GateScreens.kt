@@ -85,6 +85,14 @@ private fun LongBubbleMatch() {
 private const val START_PLACEMENT_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 
 /** Three mistakes in two themes, for the Treino livre theme list (AC-TRE-16). */
+private fun TrainingFacade.openHangingReview() {
+    val moment = app.chesstier.review.KeyMoment(
+        ply = 5, san = "Bb5", uci = "f1b5", byPlayer = true, fenBefore = "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+        bestUci = "f1c4", bestSan = "Bc4", quality = "MISTAKE", playerWinBefore = 55.0, playerWinAfter = 38.0, conceptIds = listOf("hangs_piece"),
+    )
+    openReview(app.chesstier.data.GameRecord(id = "gate", result = "0-1", keyMoments = listOf(moment)))
+}
+
 private fun TrainingFacade.seedThemedMistakes() {
     reportMistake(MistakeOrigin.PUZZLE, SCHOLAR_MATE_IN_ONE, "h5f7", "", "Mate em 1")
     reportMistake(MistakeOrigin.PUZZLE, START_PLACEMENT_FEN, "e2e4", "", "Garfo")
@@ -142,6 +150,8 @@ internal object GateScreens {
         add(
             GateScreen("free-match", "com-lances", full(Destination.Match()), board = true, setup = scholarOpening, awaitsOpponent = true, reaches = SCHOLAR_REACH),
             GateScreen("free-match", "balao-longo", full(Destination.Match()), board = true, direct = { LongBubbleMatch() }),
+            // AC-REV-04 (#771): the review of a key moment offers "Ver lição: <tema>" next to the reasons that showed up.
+            GateScreen("free-match", "revisao-com-licao", full(Destination.Match()), board = true, setup = { it.openHangingReview() }),
         )
         add(
             GateScreen("mistake-review", "vazio", link("free-play/review")),

@@ -22,7 +22,7 @@ Aprovação: pendente: fabrica/reports/aprovacoes.json não existe neste reposit
 |---|---|---|---|---|
 | Jogo livre (`free-play`) | `free-play` | - | a anexar | #35 |
 | Preparar a partida (motor, Elo, cor, tabuleiro, relógio) (`free-setup`) | `free-play/setup` | Elo no slider, fonte 1.3x | docs/design/544-elo-slider/free-setup-544-360-day.png | #544 |
-| Partida (lance e resposta do motor) (`free-match`) | `free-play` + Tocar 'Começar a partida'; Se aparecer 'Primeira partida', tocar 'Começar'; Jogar e2-e4 e esperar a resposta | - | docs/design/board-highlights/board-highlights-day.png | #35 |
+| Partida (lance e resposta do motor) (`free-match`) | `free-play` + Tocar 'Começar a partida'; Se aparecer 'Primeira partida', tocar 'Começar'; Jogar e2-e4 e esperar a resposta | - | docs/design/board-highlights/board-highlights-day.png | #35, #771 |
 | Treino livre (revisão dos erros) (`mistake-review`) | `free-play/review` | vazio, por tema, com posição, revisão de hoje concluída | docs/screenshots/569-treino-livre/posicao-360x640-dia.png | #569 |
 
 ## Lições
@@ -45,7 +45,7 @@ Aprovação: pendente: fabrica/reports/aprovacoes.json não existe neste reposit
 | Academia (`academy`) | `academy` | boas-vindas, continuar de onde parou | docs/screenshots/412/academy-home-day.png | #301, #412 |
 | Aberturas (lista) (`openings-list`) | `academy/openings` | - | docs/screenshots/412/openings-6c-day.png | #303 |
 | Táticas (temas, desafio do dia, ciclo) (`tactics-hub`) | `academy/tactics` | - | a anexar | #304 |
-| Tática por tema (fork) (`tactics-theme`) | `academy/fork` | - | a anexar | #304, #547 |
+| Tática por tema (fork) (`tactics-theme`) | `academy/fork` | - | composeApp/src/desktopTest/goldens/prints/tactics-theme/tema-fork-retrato.png | #304, #547, #771 |
 | Desafio do dia (`tactics-daily`) | `academy/daily` | - | a anexar | #304 |
 | Ciclo Woodpecker (`tactics-cycle`) | `academy/cycle` | - | a anexar | #304 |
 | Meio de jogo (`area-middlegame`) | `academy/area/middlegame` | Em breve | a anexar | #301 |

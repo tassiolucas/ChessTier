@@ -79,7 +79,7 @@ object ReviewExplainer {
     }
 
     /** O motivo do melhor lance, confirmado nos 2 primeiros lances da PV. Do escorregão do tutor não sai porquê (o melhor lance era dele). */
-    private fun confirmedMotif(m: KeyMoment): MotifHit? {
+    internal fun confirmedMotif(m: KeyMoment): MotifHit? {
         if (!m.byPlayer && m.delta > 0) return null
         val pv = m.bestPv.ifEmpty { return null }
         val whiteToMove = runCatching { ChessGame.fromFen(m.fenBefore).sideToMove }.getOrNull()?.let { it.toString().startsWith("W", true) } ?: true

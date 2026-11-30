@@ -28,7 +28,7 @@
 
 ### AC-REV-04: a revisão da partida oferece "Ver lição: <tema>" dos erros e motivos que apareceram
 - **Pedido:** "na revisão da partida, oferecer 'Ver lição: <tema>' junto dos erros e motivos que apareceram na partida" (Tássio, 2026-11-30, #771)
-- **Critério:** na revisão de uma partida, cada tema com lição na Academia (peça pendurada, garfo, cravada, etc.) que apareceu nos momentos revisados ganha um botão "Ver lição: <tema>", uma vez por tema; tocar abre a lição. Tema sem lição não gera botão. Voltar da lição devolve à revisão, no mesmo ponto.
+- **Critério:** na revisão de uma partida, no lance-chave mostrado, cada tema com lição na Academia (peça pendurada, garfo, cravada, etc.) que apareceu como erro ou motivo daquele lance ganha um botão "Ver lição: <tema>", uma vez por tema; tocar abre a lição. Tema sem lição não gera botão. Voltar da lição devolve à revisão, no mesmo ponto.
 - **Prova:** unit (os temas da revisão viram as lições, sem repetir) e print (revisão com o botão, retrato, paisagem e fonte 1,3).
 - **Roteiro:** unit
 - **Issue/PR:** #771
