@@ -93,6 +93,8 @@ fun MatchContent(
     state: MatchUiState,
     bubblePages: List<String>,
     cursor: HistoryCursor,
+    /** The ply the move bar highlights: it walks toward [cursor] while a jump through the history animates (#773). */
+    barPly: Int = cursor.shownPly,
     gameOver: Boolean,
     onBack: () -> Unit,
     onMenu: () -> Unit,
@@ -130,7 +132,7 @@ fun MatchContent(
             aboveBoard()
             board()
             PlayerRow(state, gameOver)
-            if (state.showMoveBar) MoveBar(state.moves, cursor.shownPly, onNavigate)
+            if (state.showMoveBar) MoveBar(state.moves, barPly, onNavigate, anchorPly = cursor.shownPly)
             Spacer(Modifier.height(8.dp))
     }
     if (inPlaceOfMoveBar != null) {
