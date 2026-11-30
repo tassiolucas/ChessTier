@@ -963,7 +963,7 @@
     "issue": "#753",
     "roteiro": "unit (SpeechQueuePacingTest) e maestro",
     "status": "pendente",
-    "ultima_evidencia": "entregue (PR do #753); falta o vídeo no aparelho."
+    "ultima_evidencia": "entregue (PR do #753); exceção de 30/11: erro grave corta a fala de rotina (SpeechQueuePacingTest); falta o vídeo no aparelho."
   },
   "AC-VOZ-14": {
     "issue": "#753",

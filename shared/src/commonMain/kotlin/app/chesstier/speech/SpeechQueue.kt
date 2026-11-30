@@ -23,6 +23,8 @@ import kotlinx.coroutines.launch
  *   → primeira pergunta) entra atrás da que toca e vai uma depois da outra, sem cortar (#674).
  * - Só uma AÇÃO da pessoa (avançar, próxima posição, novo lance, sair) corta: [speak] sem `follow` ou [discard] cortam a fala
  *   atual na hora e descartam o que esperava.
+ * - Única exceção (AC-VOZ-13, decisão de 30/11): [speak] com `alert` (erro grave) entra na hora e corta a fala de rotina que toca
+ *   (log `cortada ... por: erro grave`). O que esperava na fila segue depois dele, sem corte; um alerta nunca corta outro alerta.
  * - A fila não cresce sem fim: com mais de [MAX_PENDING] falas esperando, as mais antigas de baixa prioridade são descartadas;
  *   as marcadas `keep` (fim de partida, xeque-mate, erro) ficam.
  * - A cobertura separa "com áudio" (tocou até o fim) de "cortada" (começou e foi cortada); fala descartada da fila sem tocar
@@ -72,6 +74,8 @@ class SpeechQueue(
             val reason: String = TEXT_ONLY,
             /** Descrição do lance do adversário (AC-VOZ-13): nunca corta, tem menos prioridade que a ideia e sai da fila se ficar velha. */
             val narration: Boolean = false,
+            /** Erro grave (AC-VOZ-13, exceção): entra na hora e corta a fala de rotina em curso; o resto da fila segue sem corte. */
+            val alert: Boolean = false,
         ) : Command
 
         /** O áudio de uma fala que esperava ficou pronto (ou o prazo acabou): só vale se ela ainda é a última. */
@@ -127,6 +131,9 @@ class SpeechQueue(
 
     /** A sequência (cena → porquê → lição) que espera a fala em curso acabar. */
     private val backlog = ArrayDeque<Command.Say>()
+
+    /** A fala que toca (ou espera o áudio) é um alerta de erro grave: outro alerta não a corta. */
+    private var alertNow = false
 
     /** A fala com áudio gravado que toca agora e ainda não entrou na cobertura. */
     private var playing: Command.Say? = null
@@ -190,7 +197,7 @@ class SpeechQueue(
      * [onPresent] mostra o balão e é chamado quando a fala começa: já, se o áudio está pronto ou não vai existir; depois do
      * áudio chegar (até [waitMs]), se está a caminho. Sem voz (mudo, segundo plano) ou sem áudio, o balão aparece na hora. Não bloqueia.
      */
-    fun speak(text: String, ids: List<String> = emptyList(), owner: String? = null, follow: Boolean = false, keep: Boolean = false, narration: Boolean = false, onPresent: () -> Unit = {}) {
+    fun speak(text: String, ids: List<String> = emptyList(), owner: String? = null, follow: Boolean = false, keep: Boolean = false, narration: Boolean = false, alert: Boolean = false, onPresent: () -> Unit = {}) {
         val clean = cleanForSpeech(text)
         if (clean.isEmpty()) {
             onPresent()
@@ -200,14 +207,16 @@ class SpeechQueue(
         val voiced = willBeVoiced()
         val idle = claimIdle(voiced)
         val ids = ids.ifEmpty { if (voiced) engine.resolveIds(clean, owner) else emptyList() } // fala sem id: o do catálogo vem pelo texto (log e cobertura)
-        val follow = follow || narration // a descrição do lance nunca corta quem fala (AC-VOZ-13)
+        // A descrição do lance nunca corta quem fala (AC-VOZ-13). O alerta de erro grave decide na fila (onSay) se corta ou espera:
+        // só a corrotina sabe se o que toca é rotina, então ele chega como continuação e o balão só aparece na vez dele.
+        val follow = follow || narration || alert
         if (follow && !idle) {
-            commands.trySend(Command.Say(clean, ids, owner, shown = false, onPresent = onPresent, follow = true, keep = keep, counted = voiced, narration = narration))
+            commands.trySend(Command.Say(clean, ids, owner, shown = false, onPresent = onPresent, follow = true, keep = keep, counted = voiced, narration = narration, alert = alert))
             return
         }
         val waits = voiced && engine.audioState(clean, ids, owner) == AudioState.PENDING
         if (!waits) onPresent()
-        commands.trySend(Command.Say(clean, ids, owner, shown = !waits, onPresent = onPresent, follow = narration, keep = keep, counted = voiced, narration = narration))
+        commands.trySend(Command.Say(clean, ids, owner, shown = !waits, onPresent = onPresent, follow = narration, keep = keep, counted = voiced, narration = narration, alert = alert))
     }
 
     /**
@@ -386,7 +395,9 @@ class SpeechQueue(
     }
 
     private fun onSay(say: Command.Say) {
-        if (say.follow && busy()) {
+        // Exceção do AC-VOZ-13: o erro grave corta a fala de rotina que toca, mas nunca outro erro grave (esse espera a vez).
+        val cutsRoutine = say.alert && busy() && !alertNow
+        if (say.follow && busy() && !cutsRoutine) {
             // Ideia tem prioridade sobre a descrição do lance: a descrição que esperava ficou velha e sai da fila (AC-VOZ-13).
             // Uma descrição nova também substitui a anterior que ainda esperava.
             dropStaleNarration()
@@ -394,8 +405,10 @@ class SpeechQueue(
             trimBacklog()
             return
         }
+        alertNow = say.alert
+        if (cutsRoutine) dropStaleNarration() // a ideia tem prioridade sobre a descrição velha; o resto da fila fica e toca depois do alerta
         if (!say.follow) dropBacklog(flush = false) // balão novo: o que esperava na sequência nunca toca
-        silence(flush = false, cause = if (say.follow) CAUSE_SEQUENCE else CAUSE_NEW_BALLOON) // o balão mudou: o áudio velho para agora e nenhum outro dele toca depois
+        silence(flush = false, cause = if (cutsRoutine) CAUSE_ALERT else if (say.follow) CAUSE_SEQUENCE else CAUSE_NEW_BALLOON) // o balão mudou: o áudio velho para agora e nenhum outro dele toca depois
         val mine = ++ticket
         if (say.textOnly || mutedNow || !foregroundNow || !engine.available) {
             if (!say.shown) say.onPresent()
@@ -585,6 +598,9 @@ class SpeechQueue(
         const val CAUSE_BACKGROUND = "segundo plano"
         const val CAUSE_NEW_BALLOON = "balão novo"
         const val CAUSE_SEQUENCE = "fala em sequência sem espera"
+
+        /** Única exceção de corte por evento do jogo (AC-VOZ-13): o erro grave corta a fala de rotina. */
+        const val CAUSE_ALERT = "erro grave"
 
         /** Motivo do balão sem voz quando o download falhou e não há clipe em disco. */
         const val NO_CLIP_NO_NETWORK = "sem rede e sem clipe em disco"

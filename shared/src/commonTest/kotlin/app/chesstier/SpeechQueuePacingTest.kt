@@ -109,6 +109,73 @@ class SpeechQueuePacingTest {
         assertTrue(r.cuts.single().contains("por: ${SpeechQueue.CAUSE_USER}"), r.cuts.single())
     }
 
+    // ---- AC-VOZ-13, exceção (decisão do Tássio, 30/11): o erro grave corta a fala de rotina ----
+
+    @Test
+    fun acVoz13_aSevereMistakeAlertCutsTheRoutineSpeechAtOnce() = runTest {
+        val r = rig()
+        r.queue.speak("Ideia de rotina.", owner = "sarah")
+        runCurrent()
+        advanceTimeBy(1_000)
+        r.queue.speak("Você deixou a dama de graça.", owner = "sarah", keep = true, alert = true)
+        runCurrent()
+        assertEquals(listOf("Ideia de rotina.@0", "Você deixou a dama de graça.@1000"), r.engine.played, "o alerta entra na hora")
+        assertEquals(1, r.cuts.size, "só a fala de rotina foi cortada: ${r.cuts}")
+        assertTrue(r.cuts.single().contains("por: ${SpeechQueue.CAUSE_ALERT}"), r.cuts.single())
+        assertTrue(r.cuts.single().contains("erro grave"), r.cuts.single())
+    }
+
+    @Test
+    fun acVoz13_theAlertCutsOnlyTheCurrentSpeechAndTheRestOfTheQueueStillPlaysInOrder() = runTest {
+        val r = rig()
+        r.queue.speak("Ideia de rotina.", owner = "sarah")
+        r.queue.speak("Segunda ideia.", owner = "sarah", follow = true)
+        runCurrent()
+        advanceTimeBy(1_000)
+        r.queue.speak("Erro grave.", owner = "sarah", keep = true, alert = true)
+        runCurrent()
+        advanceTimeBy(3_000); runCurrent()
+        advanceTimeBy(3_000); runCurrent()
+        assertEquals(listOf("Ideia de rotina.@0", "Erro grave.@1000", "Segunda ideia.@4000"), r.engine.played, "o que esperava segue na fila, sem corte")
+        assertEquals(1, r.cuts.size, "um corte só, o da fala de rotina: ${r.cuts}")
+    }
+
+    @Test
+    fun acVoz13_aSevereMistakeAlertNeverCutsAnotherAlert() = runTest {
+        val r = rig()
+        r.queue.speak("Erro grave um.", owner = "sarah", keep = true, alert = true)
+        runCurrent()
+        advanceTimeBy(1_000)
+        r.queue.speak("Erro grave dois.", owner = "sarah", keep = true, alert = true)
+        runCurrent()
+        assertEquals(listOf("Erro grave um.@0"), r.engine.played, "o segundo alerta espera a vez")
+        advanceTimeBy(2_000); runCurrent()
+        assertEquals(listOf("Erro grave um.@0", "Erro grave dois.@3000"), r.engine.played)
+        assertTrue(r.cuts.isEmpty(), "${r.cuts}")
+    }
+
+    @Test
+    fun acVoz13_aSevereMistakeAlertOnAnIdleQueueJustPlays() = runTest {
+        val r = rig()
+        r.queue.speak("Erro grave.", owner = "sarah", keep = true, alert = true)
+        runCurrent()
+        assertEquals(listOf("Erro grave.@0"), r.engine.played)
+        advanceTimeBy(3_000); runCurrent()
+        assertTrue(r.cuts.isEmpty(), "${r.cuts}")
+    }
+
+    @Test
+    fun acVoz13_theAlertDoesNotTurnTheOpponentNarrationIntoACutter() = runTest {
+        val r = rig()
+        r.queue.speak("Erro grave.", owner = "sarah", keep = true, alert = true)
+        runCurrent()
+        advanceTimeBy(1_000)
+        r.queue.speak("O adversário jogou e5.", owner = "sarah", narration = true)
+        runCurrent()
+        assertEquals(listOf("Erro grave.@0"), r.engine.played, "a narração continua sem cortar, nem o alerta")
+        assertTrue(r.cuts.isEmpty(), "${r.cuts}")
+    }
+
     // ---- AC-VOZ-14 ----
 
     @Test

@@ -123,13 +123,13 @@
 ### AC-VOZ-13: fila de fala sem corte entre falas
 - **Pedido:** "a Sarah descreve a primeira ação e, antes de terminar, já entra o comentário seguinte; o 'o adversário jogou…' atropela a fala de ideias" (2026-11-29, #753)
 - **Critério:**
-  1. Nenhuma fala interrompe outra. Só o toque da pessoa (avançar, próxima posição, lance, dica, sair) corta ou pula.
+  1. Nenhuma fala interrompe outra. Só o toque da pessoa (avançar, próxima posição, lance, dica, sair) corta ou pula. **Exceção (decisão do Tássio na Mesa, 30/11): o erro grave corta a fala de rotina.** Quando a pessoa comete um erro grave, o alerta entra na hora e corta a fala de rotina que estiver tocando (log `cortada [...] por: erro grave`). Todo o resto continua na fila sem corte: a fala que esperava toca depois do alerta, a narração do adversário nunca corta, e um erro grave não corta outro erro grave.
   2. Na partida, a narração do lance do adversário é curta e entra na fila depois da fala da treinadora que já toca.
   3. O comentário de ideia tem prioridade sobre a descrição do lance: uma descrição que ficou velha (já veio outra fala ou outro lance) pode ser descartada, e sai da fila como `trocado antes de aparecer`, nunca como `cortada`.
-- **Prova:** log. Na tag `ChessTier/Voice`, zero linhas `cortada [...] por:` com motivo diferente de `ação da pessoa`, `saiu da tela`, `parada`, `mudo` ou `segundo plano` (nunca `balão novo` nem `fala em sequência sem espera`), numa partida e numa sessão de treino. Junto, um vídeo.
+- **Prova:** log. Na tag `ChessTier/Voice`, zero linhas `cortada [...] por:` com motivo diferente de `ação da pessoa`, `erro grave` (a exceção do critério 1), `saiu da tela`, `parada`, `mudo` ou `segundo plano` (nunca `balão novo` nem `fala em sequência sem espera`), numa partida e numa sessão de treino. Junto, um vídeo.
 - **Roteiro:** unit (`SpeechQueuePacingTest`) e maestro
 - **Issue/PR:** #753
-- **Status conhecido:** entregue (PR do #753), falta o vídeo no aparelho. `SpeechQueue` ganhou `narration` (a descrição do lance espera a vez, nunca corta e sai da fila se ficar velha). Complementa o AC-VOZ-05.
+- **Status conhecido:** entregue (PR do #753), falta o vídeo no aparelho. `SpeechQueue` ganhou `narration` (a descrição do lance espera a vez, nunca corta e sai da fila se ficar velha) e `alert` (erro grave: corta a fala de rotina, exceção de 30/11; teste `acVoz13_aSevereMistakeAlert*` e o simulador `CenariosVozTest.erroGraveInterrompeAFalaDeRotina`). Complementa o AC-VOZ-05.
 
 ### AC-VOZ-14: tempo mínimo de legenda
 - **Pedido:** "a legenda passa rápido demais para ler" (2026-11-29, #753)
