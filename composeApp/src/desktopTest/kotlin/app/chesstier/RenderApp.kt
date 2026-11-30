@@ -14,10 +14,7 @@ import app.chesstier.navigation.BackStack
 import app.chesstier.navigation.Destination
 import app.chesstier.ui.ChessTierApp
 import org.jetbrains.skia.EncodedImageFormat
-import kotlinx.coroutines.CoroutineDispatcher
 import java.io.File
-import java.util.concurrent.ConcurrentLinkedQueue
-import kotlin.coroutines.CoroutineContext
 
 /**
  * Renderiza o app real (Compose) para [facade] no tamanho de um celular (412×892 dp, densidade 2,5) e grava o PNG.
@@ -27,8 +24,7 @@ import kotlin.coroutines.CoroutineContext
 fun renderApp(facade: TrainingFacade, stack: BackStack, file: File, intro: Boolean = false, chessnut: SimulatedChessnutBoard? = null, selo: app.chesstier.badge.BadgeEvent? = null) {
     val density = 2.5f
     val largura = 412 + if (chessnut != null) LARGURA_PAINEL_CHESSNUT.value.toInt() else 0
-    val despacho = DespachoNaThreadDoRender()
-    val scene = ImageComposeScene(width = (largura * density).toInt(), height = (892 * density).toInt(), density = Density(density), coroutineContext = despacho) {
+    val scene = ImageComposeScene(width = (largura * density).toInt(), height = (892 * density).toInt(), density = Density(density)) {
         if (chessnut == null) {
             ChessTierApp(facade, initialStack = stack, introEnabled = intro, initialBadge = selo)
         } else {
@@ -46,7 +42,6 @@ fun renderApp(facade: TrainingFacade, stack: BackStack, file: File, intro: Boole
         // então o print pegava o selo já apagado.
         for (frame in 1..(if (selo != null) QUADROS_COM_SELO else 40)) {
             Thread.sleep(50)
-            despacho.drenar()
             val next = scene.render(frame * 50_000_000L)
             image.close()
             image = next
@@ -61,19 +56,6 @@ fun renderApp(facade: TrainingFacade, stack: BackStack, file: File, intro: Boole
     } finally {
         scene.close()
     }
-}
-
-/**
- * Despachante da cena de print que NUNCA executa nada na thread de quem acorda a corrotina. Com o `Dispatchers.Unconfined` padrão do
- * `ImageComposeScene`, o `delay` do selo (tempo real) retomava a animação na thread `kotlinx.coroutines.DefaultExecutor`, em paralelo
- * com o `scene.render` da thread de teste: as duas travavam os monitores do relógio de quadros e do `FlushCoroutineDispatcher` em
- * ordem inversa (deadlock; AC-REL-09, regressivo 46317321408, CenariosOponenteTest.jogaOSeuAntesDeExecutarODele, 1500 s). Aqui os
- * despertares só entram numa fila e quem os executa é a própria thread que chama [drenar] / `render`.
- */
-class DespachoNaThreadDoRender : CoroutineDispatcher() {
-    private val fila = ConcurrentLinkedQueue<Runnable>()
-    override fun dispatch(context: CoroutineContext, block: Runnable) { fila.add(block) }
-    fun drenar() { while (true) (fila.poll() ?: return).run() }
 }
 
 /** 16 quadros de 50 ms (~0,8 s reais): o selo de primeira vez fica 2,2 s e está opaco a partir de 0,14 s. */
