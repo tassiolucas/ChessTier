@@ -24,7 +24,7 @@ class MaestroScriptsTest {
         assertEquals(
             listOf(
                 "ac-jog-01", "ac-jog-07", "ac-rev-02", "ac-voz-01", "ac-voz-03", "ac-voz-04", "ac-voz-05-sem-corte", "ac-voz-05",
-                "ac-voz-06", "ac-voz-07", "ac-voz-08", "ac-voz-11", "ac-voz-12",
+                "ac-voz-06", "ac-voz-07", "ac-voz-08", "ac-voz-11", "ac-voz-12", "ac-voz-13-erro-grave", "ac-voz-13-sequencia",
                 "jogo-livre-revisao", "licao-11-partida", "paisagem-fonte13", "paisagem-jogo-livre", "primeiros-passos", "puzzle-1",
             ),
             scripts.map { it.nameWithoutExtension },
@@ -163,13 +163,22 @@ class MaestroScriptsTest {
     @Test
     fun `ac scripts cite their id, name prints after the id and voice scripts declare the log check`() {
         scripts.filter { it.name.startsWith("ac-") }.forEach { f ->
-            val id = f.nameWithoutExtension.removeSuffix("-sem-corte").uppercase()
+            val id = f.nameWithoutExtension.replace(Regex("^(ac-[a-z]+-\\d+).*"), "$1").uppercase()
             assertTrue(f.readLines().first().startsWith("# $id"), "${f.name}: a primeira linha tem de citar $id")
             steps(f).mapNotNull { Regex("""takeScreenshot:\s*(\S+)""").find(it)?.groupValues?.get(1) }
                 .forEach { assertTrue(it.startsWith(f.nameWithoutExtension + "-"), "${f.name}: print fora do padrão <id>-NN: $it") }
             val voice = f.readLines().any { Regex("""^#\s*voz:\s*\S""").containsMatchIn(it) }
             assertEquals(f.name.startsWith("ac-voz") || f.name.startsWith("ac-rev"), voice, "${f.name}: roteiro de voz sem '# voz:' (ou o contrário)")
         }
+    }
+
+    // AC-VOZ-13 (QA de 30/11, #754): os dois roteiros de lances injetados (`fala=sequencia|erro-grave`) provam a ordem sem corte e o corte do erro grave pelo log.
+    @Test
+    fun `ac-voz-13 injected scripts check the order and the alert cut in the voice log`() {
+        val seq = File("../.maestro/ac-voz-13-sequencia.yaml").readText()
+        assertTrue("fala=sequencia" in seq && "sem-cortada" in seq && "ordem-balao=OPINIAO.queen_early_poor,PARTIDA.mova" in seq)
+        val alert = File("../.maestro/ac-voz-13-erro-grave.yaml").readText()
+        assertTrue("fala=erro-grave" in alert && "cortada-por=erro-grave" in alert && "cortadas-so-por=erro-grave" in alert)
     }
 
     private fun body(name: String) = steps(File("../.maestro/$name.yaml")).map { it.trim() }

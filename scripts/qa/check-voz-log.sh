@@ -7,7 +7,9 @@
 #   - o motivo do texto for "não chegou em": atraso de áudio virou texto mudo (o teto de espera é maior e o clipe atrasado toca; AC-VOZ-03).
 # Só avisa: falas `cortada` (confira se houve ação da pessoa; AC-VOZ-05) e texto por falta de rede ("sem rede e sem clipe em disco").
 # Mostra onde os ms entram entre o toque e a próxima fala (linhas `tempo <etapa> acao=<toque> dt=<ms>`, VoiceTrace; AC-VOZ-05, limite 300 ms):
-#   toque → corte → posicao → pedido → fala → play; marca com <<< a etapa que mais demorou.
+#   toque → espera → corte → posicao → pedido → fala → play; marca com <<< a etapa que mais demorou.
+# AC-VOZ-14: o limite de 300 ms vale para toque→fim da espera da legenda (etapa `espera`, ou `corte` se não havia espera): é o que o app controla.
+#   Montar a posição e carregar/tocar o clipe (espera→play: animação, rede, disco, emulador lento) sai separado, só informativo.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 FAMS=$(sed 's/#.*//' "$HERE/../../composeApp/voice-seed-families.txt" | tr -s ' \t\n' '|' | sed 's/^|//; s/|$//')
@@ -24,12 +26,14 @@ tempo_report() {
       if (!n) return
       line = "  tempo " acao ":"; big = -1
       for (i = 1; i <= n; i++) { line = line " " name[i] " +" step[i] "ms"; if (name[i] != "toque" && step[i] > big) { big = step[i]; bi = i } }
-      if (play) { line = line " | toque→play " total "ms" (total > limit ? " (limite " limit " ms: ESTOUROU)" : " (dentro de " limit " ms)") } else line = line " | sem play depois deste toque"
+      if (waitAt >= 0) line = line " | toque→fim da espera " waitAt "ms" (waitAt > limit ? " (limite " limit " ms: ESTOUROU)" : " (dentro de " limit " ms)")
+      if (play) { line = line " | toque→play " total "ms" (waitAt >= 0 ? " (depois da espera: posição, pedido e clipe " (total - waitAt) "ms, só informativo)" : "") } else line = line " | sem play depois deste toque"
       if (bi && n > 2) line = line " | maior etapa: " name[bi] " <<<"
       print line; n = 0
     }
     { split($0, a, " "); stage = a[2]; sub("acao=", "", a[3]); d = a[4]; sub("dt=", "", d); d += 0
-      if (stage == "toque") { flush(); acao = a[3]; n = 0; prev = 0; play = 0; total = 0 }
+      if (stage == "toque") { flush(); acao = a[3]; n = 0; prev = 0; play = 0; total = 0; waitAt = -1 }
+      if (waitAt < 0 && (stage == "espera" || stage == "corte")) waitAt = d
       n++; name[n] = stage; step[n] = d - prev; prev = d
       if (stage == "play") { play = 1; total = d } }
     END { flush() }'

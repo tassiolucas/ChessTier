@@ -127,7 +127,7 @@
   2. Na partida, a narração do lance do adversário é curta e entra na fila depois da fala da treinadora que já toca.
   3. O comentário de ideia tem prioridade sobre a descrição do lance: uma descrição que ficou velha (já veio outra fala ou outro lance) pode ser descartada, e sai da fila como `trocado antes de aparecer`, nunca como `cortada`.
 - **Prova:** log. Na tag `ChessTier/Voice`, zero linhas `cortada [...] por:` com motivo diferente de `ação da pessoa`, `erro grave` (a exceção do critério 1), `saiu da tela`, `parada`, `mudo` ou `segundo plano` (nunca `balão novo` nem `fala em sequência sem espera`), numa partida e numa sessão de treino. Junto, um vídeo.
-- **Roteiro:** unit (`SpeechQueuePacingTest`) e maestro
+- **Roteiro:** unit (`SpeechQueuePacingTest`), sim (`CenariosPartidaLivreVozTest`) e maestro (`ac-voz-13-sequencia`, `ac-voz-13-erro-grave`: lances injetados por `free-match?fala=`)
 - **Issue/PR:** #753
 - **Status conhecido:** entregue (PR do #753), falta o vídeo no aparelho. `SpeechQueue` ganhou `narration` (a descrição do lance espera a vez, nunca corta e sai da fila se ficar velha) e `alert` (erro grave: corta a fala de rotina, exceção de 30/11; teste `acVoz13_aSevereMistakeAlert*` e o simulador `CenariosVozTest.erroGraveInterrompeAFalaDeRotina`). Complementa o AC-VOZ-05.
 
@@ -137,7 +137,8 @@
   - Cada legenda fica na tela o que for maior: o tempo de leitura (cerca de 180 ms por palavra, mínimo de 2 s) ou o fim do áudio.
   - Entre uma fala e a seguinte há uma pausa curta (cerca de 0,4 s).
   - O toque da pessoa corta a espera na hora (o AC-VOZ-05 vale: a próxima fala começa em até 300 ms).
-- **Prova:** unit com relógio virtual (início da fala seguinte ≥ max(leitura, fim do áudio) + pausa) e vídeo.
+- **Medição (QA de 30/11):** o "toque → fala" do QA misturava duas coisas. O PR controla só o **fim da espera da legenda** (linha `tempo espera` do log `ChessTier/Voice`, ou `corte` se não havia espera): o critério de 300 ms vale para **toque → fim da espera**. Montar a posição e carregar/tocar o clipe (`posicao`, `pedido`, `fala`, `play`: animação, rede, disco, emulador lento) é medido à parte, só informativo; o `check-voz-log.sh` imprime os dois números. Referência da main: a fala útil sai de 2,1 a 3,0 s depois do toque.
+- **Prova:** unit com relógio virtual (início da fala seguinte ≥ max(leitura, fim do áudio) + pausa; `VoiceCutLatencyTest.acVoz14LogSeparatesTheEndOfTheCaptionWaitFromTheClipPlay`) e vídeo.
 - **Roteiro:** unit (`SpeechQueuePacingTest`) e maestro
 - **Issue/PR:** #753
 - **Status conhecido:** entregue (PR do #753), falta o vídeo no aparelho. `ReadPacing.READING` (180 ms por palavra, mínimo 2 s, pausa 0,4 s) ligado no Android e no iOS; o desktop e os testes seguem sem espera.

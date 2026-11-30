@@ -1,0 +1,27 @@
+# AC-VOZ-13: na partida livre, a fala da Sarah e a narração do adversário saem nessa ordem, sem corte (lances injetados, sem depender do motor).
+# `free-match?fala=sequencia` faz a Sarah dizer uma fala de rotina e, logo depois, a narração `PARTIDA.mova` (narration = true), pelo mesmo caminho do lance do adversário.
+# O QA de 30/11 não conseguiu provar isto com o Maia (emulador lento) nem em modo tela (PARTIDA.mova não é falada em modo tela).
+# Atalhos de debug: docs/qa/atalhos.md. A semente só vale na partida do processo. Prints: <roteiro>-NN-<passo>.
+# voz: sem-cortada min-fala-sarah=2 ordem-balao=OPINIAO.queen_early_poor,PARTIDA.mova
+appId: chesstier.app
+---
+- clearState
+- openLink: chesstier-debug://open/free-match?name=Teste&coach=sarah&firstSteps=1&games=4&floor=1&oelo=800&color=white&anim=fast&fala=sequencia
+- extendedWaitUntil:
+    visible: "JOGO LIVRE"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "Primeira partida"
+    commands:
+      - tapOn: "Começar"
+- assertNotVisible: "Primeira partida"
+- extendedWaitUntil:
+    visible: "Dama cedo vira alvo.*"
+    timeout: 30000
+- takeScreenshot: ac-voz-13-sequencia-01-fala-da-sarah
+# Sem toque: a narração espera a fala e a legenda mínima (AC-VOZ-14) e só então entra.
+- extendedWaitUntil:
+    visible: "Joguei.*|Meu lance está.*"
+    timeout: 40000
+- takeScreenshot: ac-voz-13-sequencia-02-narracao

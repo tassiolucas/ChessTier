@@ -532,6 +532,21 @@ class TrainingFacade(
                 val clip = (writer as? LineWriter)?.clipById(speakerId(), app.chesstier.qa.DebugFreeSpeech.LONG_LINE_ID) ?: return
                 say(clip.text, true, listOf(clip.id))
             }
+            app.chesstier.qa.DebugFreeSpeech.SEQUENCE -> {
+                val clip = (writer as? LineWriter)?.clipById(speakerId(), app.chesstier.qa.DebugFreeSpeech.LONG_LINE_ID) ?: return
+                say(clip.text, true, listOf(clip.id))
+                // O mesmo caminho do lance do adversário (engine_move): a narração entra atrás da fala em curso, sem cortá-la (AC-VOZ-13).
+                sayFixed("PARTIDA", "mova", "Joguei. Mova a peça no tabuleiro, nas casas acesas.", narration = true)
+            }
+            app.chesstier.qa.DebugFreeSpeech.SEVERE_MISTAKE -> {
+                val routine = (writer as? LineWriter)?.clipById(speakerId(), app.chesstier.qa.DebugFreeSpeech.LONG_LINE_ID) ?: return
+                val severe = (writer as? LineWriter)?.clipById(speakerId(), app.chesstier.qa.DebugFreeSpeech.SEVERE_LINE_ID) ?: return
+                say(routine.text, true, listOf(routine.id))
+                // A fala de rotina espera atrás da saudação: o alerta só chega depois que ela está no ar (senão cortaria uma fala que nem começou).
+                withTimeoutOrNull(30_000) { coachFeed.first { it.firstOrNull() == routine.text } }
+                kotlinx.coroutines.delay(app.chesstier.qa.DebugFreeSpeech.ALERT_AFTER_MS)
+                say(severe.text, true, listOf(severe.id), keep = true, alert = true) // o mesmo `alert` do E1 + BLUNDER (isSevereMistake)
+            }
             app.chesstier.qa.DebugFreeSpeech.TEACHING -> {
                 if (_teaching.value != null) return
                 val moment = TeachingMoment(

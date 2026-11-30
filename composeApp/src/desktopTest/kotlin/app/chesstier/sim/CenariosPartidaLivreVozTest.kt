@@ -62,4 +62,44 @@ class CenariosPartidaLivreVozTest {
             conferir("só o erro grave corta fala (a exceção do AC-VOZ-13)") { log.filter { it.contains("cortada") }.all { it.contains("erro grave") } }
         }
     }
+
+    /** AC-VOZ-13 (atalho `free-match?fala=sequencia`, o mesmo do roteiro Maestro): fala de rotina, depois a narração do adversário, nessa ordem e sem corte. */
+    @Test
+    fun acVoz13_oAtalhoSequenciaFalaARotinaEDepoisANarracaoSemCortar() {
+        val voz = VozSimulada(duracaoMs = 600)
+        val log = CopyOnWriteArrayList<String>()
+        simular("voz-atalho-sequencia", coach = "sarah", voz = voz, ritmo = ReadPacing.READING, logVoz = { log += it }) {
+            abrirJogar()
+            novaPartida(PlayerColor.WHITE)
+            facade.playDebugSpeech(app.chesstier.qa.DebugFreeSpeech.SEQUENCE)
+            esperar("a narração do adversário foi falada", timeoutMs = 30_000) { voz.ditas.any { "Joguei" in it || "Meu lance" in it } }
+            pausa(300)
+            nota("log: ${log.joinToString(" | ")}")
+            val balao = log.filter { it.startsWith("balão") && "cortada" !in it }.mapNotNull { Regex("\\[([^\\]]*)\\]").find(it)?.groupValues?.get(1) }
+            conferir("a fala de rotina vem antes da narração: $balao") {
+                val a = balao.indexOfFirst { it.startsWith("OPINIAO.queen_early_poor") }
+                val b = balao.indexOfFirst { it.startsWith("PARTIDA.mova") }
+                a >= 0 && b > a
+            }
+            conferir("nenhuma fala foi cortada") { voz.cortes == 0 && log.none { it.contains("cortada") } }
+        }
+    }
+
+    /** AC-VOZ-13 (atalho `free-match?fala=erro-grave`): o alerta chega no meio da fala de rotina e a corta (`por: erro grave`); nenhum outro corte. */
+    @Test
+    fun acVoz13_oAtalhoErroGraveCortaAFalaDeRotinaNaHora() {
+        val voz = VozSimulada(duracaoMs = 8_000)
+        val log = CopyOnWriteArrayList<String>()
+        simular("voz-atalho-erro-grave", coach = "sarah", voz = voz, ritmo = ReadPacing.READING, logVoz = { log += it }) {
+            abrirJogar()
+            novaPartida(PlayerColor.WHITE)
+            facade.playDebugSpeech(app.chesstier.qa.DebugFreeSpeech.SEVERE_MISTAKE)
+            esperar("o alerta foi falado", timeoutMs = 30_000) { voz.ditas.any { "peça sua de graça" in it } }
+            pausa(300)
+            nota("log: ${log.joinToString(" | ")}")
+            // O simulador fala por TTS (sem clipe do pacote): o corte aparece como parada do motor; a linha `cortada ... por: erro grave` só existe com clipe e é conferida no roteiro Maestro.
+            conferir("a fala de rotina foi cortada pelo erro grave (o motor parou uma vez)") { voz.cortes == 1 }
+            conferir("só o erro grave cortou") { log.filter { it.contains("cortada") }.all { it.endsWith("por: erro grave") } }
+        }
+    }
 }
