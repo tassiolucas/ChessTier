@@ -641,6 +641,30 @@
     "status": "pendente",
     "ultima_evidencia": "entregue (PR)."
   },
+  "AC-REV-04": {
+    "issue": "#773",
+    "roteiro": "unit e maestro",
+    "status": "pendente",
+    "ultima_evidencia": "em desenvolvimento (PR da #773)."
+  },
+  "AC-REV-05": {
+    "issue": "#773",
+    "roteiro": "unit e maestro",
+    "status": "pendente",
+    "ultima_evidencia": "em desenvolvimento (PR da #773)."
+  },
+  "AC-REV-06": {
+    "issue": "#773",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "em desenvolvimento (PR da #773)."
+  },
+  "AC-REV-07": {
+    "issue": "#773",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "em desenvolvimento (PR da #773)."
+  },
   "AC-TAB-01": {
     "issue": "#346 (PR #350), #475 (aberta: \"não rola; botão Começar fica fora da tela\")",
     "roteiro": "desktop-print e maestro",
