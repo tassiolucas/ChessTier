@@ -14,12 +14,19 @@ import kotlinx.serialization.json.jsonObject
 class EventCatalog private constructor(
     private val lines: Map<String, VoiceClip>,
     private val flourishes: Map<String, List<VoiceClip>>,
+    private val shortNames: Map<String, VoiceClip> = emptyMap(),
 ) {
     /** As variações da fala `FAMILIA.chave`, na ordem do arquivo. */
     fun variants(family: String, key: String): List<VoiceClip> = lines.values.filter { it.id.substringBeforeLast('.') == "$family.$key" }
 
     /** Todas as falas de uma família sem chave (`NOME`). */
     fun family(family: String): List<VoiceClip> = lines.values.filter { it.id.substringBefore('.') == family }
+
+    /**
+     * A fala curta com o nome da família de abertura ("Essa é a Defesa Caro-Kann.", seção `nomes`, #759), pelo nome em português.
+     * Só devolve a que já tem áudio no pacote (`"pronto": true`); sem áudio, null e o redator cai na frase pronta `ABERTURA.livro`.
+     */
+    fun shortName(familyPt: String): VoiceClip? = shortNames[familyPt.lowercase()]
 
     /** Os bordões de um tipo: `acerto`, `alerta` ou `calma`. */
     fun flourishes(kind: String): List<VoiceClip> = flourishes[kind].orEmpty()
@@ -43,7 +50,24 @@ class EventCatalog private constructor(
             require(lines.size == eventos.size + ((root["falas"] as? JsonArray)?.size ?: 0)) { "Catálogo de falas inválido: id repetido entre eventos e falas" }
             val flourishes = ((root["bordoes"] as? JsonArray)?.let { clips("bordoes", it) } ?: emptyMap()).values
                 .groupBy { it.id.split('.').getOrNull(1) ?: bad("bordão sem tipo: ${it.id}") }
-            return EventCatalog(lines, flourishes)
+            val names = (root["nomes"] as? JsonArray)?.let { shortNames(it, lines.keys) } ?: emptyMap()
+            return EventCatalog(lines, flourishes, names)
+        }
+
+        /** Seção `nomes`: `{id, familia, texto, pronto}`. Entra no mapa só quem tem `pronto` (áudio publicado); o resto espera. Id repetido quebra. */
+        private fun shortNames(array: JsonArray, taken: Set<String>): Map<String, VoiceClip> {
+            val ids = HashSet(taken)
+            val out = HashMap<String, VoiceClip>()
+            for (element in array) {
+                val o = element.jsonObject
+                val id = (o["id"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() } ?: bad("nomes: item sem id")
+                val family = (o["familia"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() } ?: bad("nomes/$id: falta a família")
+                val text = (o["texto"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() } ?: bad("nomes/$id: texto vazio")
+                if (!ids.add(id)) bad("nomes: id repetido $id")
+                val ready = (o["pronto"] as? JsonPrimitive)?.content == "true"
+                if (ready) out[family.lowercase()] = VoiceClip(id, text, (o["tag"] as? JsonPrimitive)?.takeIf { it.isString }?.content)
+            }
+            return out
         }
 
         private fun clips(section: String, array: JsonArray): Map<String, VoiceClip> {

@@ -354,13 +354,14 @@ def read_events(bank_path: Path, coach_id: str) -> list[tuple]:
         pairs = [(e["id"], e["texto"]) for e in data["eventos"]]
         pairs += [(e["id"], e["texto"]) for e in data.get("licoes", [])]
         pairs += [(e["id"], e["texto"], e["tag"]) for e in data.get("falas", [])]  # #651: a tag vem do catálogo
+        pairs += [(e["id"], e["texto"], e["tag"]) for e in data.get("nomes", [])]  # #759: nome falado das aberturas (lote 5)
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         raise SpikeError(f"{bank_path.name} não tem as seções 'eventos'/'licoes' no formato esperado.") from None
     if coach != coach_id:
         raise SpikeError(f"O banco {bank_path.name} é da coach '{coach}', não de '{coach_id}'.")
     ids = [p[0] for p in pairs]
     if len(set(ids)) != len(ids):
-        raise SpikeError("Há ids repetidos nas seções 'eventos', 'licoes' e 'falas'.")
+        raise SpikeError("Há ids repetidos nas seções 'eventos', 'licoes', 'falas' e 'nomes'.")
     return pairs
 
 

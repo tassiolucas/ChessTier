@@ -93,6 +93,31 @@ class VoiceGateInvariantsTest {
         assertTrue(missing.size <= KNOWN_FAMILIES_WITHOUT_NAME, "mais famílias de abertura sem clipe NOME (${missing.size} > $KNOWN_FAMILIES_WITHOUT_NAME): ${missing.keys}")
     }
 
+    /** Lote 5 (#759, AC-VOZ-07): a seção `nomes` cobre exatamente as famílias do livro sem `NOME.NN` longo, e só marca `pronto` o que tem clipe no pacote. */
+    @Test
+    fun openingShortNamesCoverTheBookAndOnlyReadyOnesHaveAClip() {
+        val nome = EventCatalog.parse(File(root, "coach/sarah/pt-BR.json").readText()).family("NOME")
+        val book = OpeningCatalog.parse(File(root, "openings/openings.tsv").readText()).entries
+            .map { OpeningNames.translate(it.englishName).substringBefore(',').substringBefore(':').trim() }.toSet()
+        val withoutLong = book.filterNot { f -> nome.any { it.text.contains(f, ignoreCase = true) } }.toSet()
+        val names = section("nomes")
+        assertEquals(withoutLong, names.map { it.getValue("familia").jsonPrimitive.content }.toSet(), "seção nomes fora de sincronia com o livro: rode tools/voice-gen/nomes_aberturas.py --write")
+        val noClip = names.filter { it.getValue("pronto").jsonPrimitive.content == "true" && it.getValue("id").jsonPrimitive.content !in manifestIds }
+        assertTrue(noClip.isEmpty(), "marcado pronto sem clipe no pacote sarah/1: ${noClip.map { it["id"] }}")
+    }
+
+    /** Com todos os áudios no pacote (`pronto` ligado), toda linha do livro cai num `NOME.*` (longo ou curto) e nenhuma na frase pronta. */
+    @Test
+    fun withAllAudioReadyEveryBookOpeningHasASpokenName() {
+        val ready = File(root, "coach/sarah/pt-BR.json").readText().replace("\"pronto\": false", "\"pronto\": true")
+        val catalog = EventCatalog.parse(ready)
+        val unnamed = OpeningCatalog.parse(File(root, "openings/openings.tsv").readText()).entries.map { it.englishName }.filter { name ->
+            val spec = app.chesstier.coach.director.UtteranceSpec(app.chesstier.coach.director.Intent.NAME_OPENING, focus = app.chesstier.insight.ConceptHit(app.chesstier.insight.Concept.BOOK_OPENING, detail = name))
+            app.chesstier.coach.writer.CatalogKeys.openingName(spec, catalog) == null
+        }
+        assertTrue(unnamed.isEmpty(), "aberturas do livro sem fala com o nome: ${unnamed.take(10)}")
+    }
+
     private class Net : VoicePackSource {
         override suspend fun fetchText(url: String): String? = if (url.endsWith("/sarah/1/manifest.json")) PACK else null
         override suspend fun fetchBytes(url: String): ByteArray? = if (url.endsWith(".mp3")) ByteArray(10) { 1 } else null

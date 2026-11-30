@@ -72,3 +72,10 @@ A lista completa fica em `shared/build/voice-inventory/familias-abertura-sem-nom
 - Cada fala: `fala owner=... ids=... motor=pack|tts|texto pacote=true|false ...` (`ChessTier/Voice`).
 - Fim da sessão (partida, lição): `motores da sessão (partida): pack=N tts=N texto=N tts_com_pacote=N`. `tts_com_pacote` conta falas que foram ao TTS embora o dono tivesse pacote; para a Sarah tem de ser 0.
 - Testes: toda fala do catálogo da Sarah tem id e clipe em `sarah/1`; o banco antigo sem clipe só encolhe; as famílias sem `NOME` não crescem (110).
+
+## Lote 5, caso 1: nome falado das aberturas (#759, fase 1, sem áudio)
+
+- As 110 falas ("Essa é a Defesa Caro-Kann.", "Esse é o Gambito Letão.") estão na seção `nomes` do `pt-BR.json` da Sarah, ids `NOME.040` a `NOME.149`, todas com `"pronto": false`. Quem gera a seção é `tools/voice-gen/nomes_aberturas.py` (`--write`); a lista de famílias vem de `tools/voice-gen/data/familias-aberturas-sem-nome.tsv`, e o `VoiceGateInvariantsTest` falha se ela sair de sincronia com o livro.
+- Custo: **3.002 caracteres** de texto falado (4.432 se a tag `[thoughtful]` de cada fala contar), de 1.501 a 4.432 créditos conforme o fator do modelo; cerca de 0,03 a 0,04 do mês do Creator.
+- No app: `CatalogKeys.openingName` usa o `NOME.NN` longo se existir; senão, a fala curta **só se `pronto` for verdadeiro**; senão, a frase pronta `ABERTURA.livro.N` com o nome no texto menor (como hoje).
+- Para ligar a voz depois do OK do Tássio: gerar com `generate_pack.py --eventos` (já lê a seção `nomes`), publicar o pacote, trocar `"pronto": false` por `true` no `pt-BR.json` (o teste confere que cada `pronto` tem clipe no pacote `sarah/1`).
