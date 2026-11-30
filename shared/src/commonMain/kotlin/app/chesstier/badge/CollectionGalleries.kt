@@ -11,7 +11,17 @@ val TUTORS_WITH_VIDEO: List<String> = listOf("sarah")
  * One card of Colecionáveis > Vídeos (#532, AC-TAB-07): the tutor's presentation film. [unlocked] films play;
  * the others show a padlock and "Libere vencendo X".
  */
-data class VideoEntry(val tutorId: String, val floor: Int, val unlocked: Boolean)
+data class VideoEntry(val tutorId: String, val floor: Int, val unlocked: Boolean, val beaten: Boolean = false) {
+    /** Text rule of the locked card (#732): a beaten tutor whose film does not exist yet must not say "Libere vencendo". */
+    val lockHint: VideoLockHint
+        get() = when {
+            unlocked -> VideoLockHint.None
+            beaten -> VideoLockHint.ComingSoon
+            else -> VideoLockHint.BeatTutor
+        }
+}
+
+enum class VideoLockHint { None, BeatTutor, ComingSoon }
 
 /**
  * The 12 tutors in floor order. A film is released once its tutor was beaten or the player already watched it
@@ -19,7 +29,7 @@ data class VideoEntry(val tutorId: String, val floor: Int, val unlocked: Boolean
  */
 fun tutorVideoEntries(journey: JourneyProgress, seen: Set<String>, withVideo: List<String> = TUTORS_WITH_VIDEO): List<VideoEntry> {
     val beaten = unlockedTutorBoards(journey).toSet()
-    return Roster.all.map { VideoEntry(it.id, it.floor, unlocked = it.id in withVideo && (it.id in seen || it.id in beaten)) }
+    return Roster.all.map { VideoEntry(it.id, it.floor, unlocked = it.id in withVideo && (it.id in seen || it.id in beaten), beaten = it.id in beaten) }
 }
 
 /** Opponent ids whose floor was won: their board is unlocked for the player. */
