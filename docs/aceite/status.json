@@ -659,6 +659,30 @@
     "status": "pendente",
     "ultima_evidencia": "SyncedBubbleIdleTest (vermelho 7328 B/quadro sem a correção; verde 440 B/quadro); confirmar GC e rotação no aparelho."
   },
+  "AC-REV-06": {
+    "issue": "#773",
+    "roteiro": "unit e maestro",
+    "status": "pendente",
+    "ultima_evidencia": "em desenvolvimento (PR da #773)."
+  },
+  "AC-REV-07": {
+    "issue": "#773",
+    "roteiro": "unit e maestro",
+    "status": "pendente",
+    "ultima_evidencia": "em desenvolvimento (PR da #773)."
+  },
+  "AC-REV-08": {
+    "issue": "#773",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "em desenvolvimento (PR da #773)."
+  },
+  "AC-REV-09": {
+    "issue": "#773",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "em desenvolvimento (PR da #773)."
+  },
   "AC-TAB-01": {
     "issue": "#346 (PR #350), #475 (aberta: \"não rola; botão Começar fica fora da tela\")",
     "roteiro": "desktop-print e maestro",

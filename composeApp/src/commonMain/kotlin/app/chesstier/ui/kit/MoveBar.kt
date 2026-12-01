@@ -67,8 +67,10 @@ fun MoveBar(
     currentPly: Int,
     onNavigate: (ply: Int) -> Unit,
     modifier: Modifier = Modifier,
+    /** Where the arrows go from: the destination of a jump in progress (#773), so fast taps add up; [currentPly] only lags behind it while the board walks. */
+    anchorPly: Int = currentPly,
 ) {
-    val nav = MoveBarNavigation(moves.size, currentPly)
+    val nav = MoveBarNavigation(moves.size, anchorPly)
     val colors = ChessTier.colors
     Row(
         modifier.fillMaxWidth().height(MIN_TOUCH_TARGET + 4.dp).hairline(colors.ink).testTag("move-bar"),

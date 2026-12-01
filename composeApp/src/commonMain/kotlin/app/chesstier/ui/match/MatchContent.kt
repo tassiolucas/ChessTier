@@ -103,6 +103,8 @@ fun MatchContent(
     state: MatchUiState,
     bubblePages: List<String>,
     cursor: HistoryCursor,
+    /** The ply the move bar highlights: it walks toward [cursor] while a jump through the history animates (#773). */
+    barPly: Int = cursor.shownPly,
     gameOver: Boolean,
     onBack: () -> Unit,
     onMenu: () -> Unit,
@@ -138,12 +140,12 @@ fun MatchContent(
         top = { if (plate != null) GameHeader(plate, onBack, onMenu) else MatchHeader(state.floor, state.opponentName, onBack, onMenu) },
     ) {
             // Landscape: the panel scrolls and is taller than the screen, so the move bar at its foot was cut or behind the buttons: it goes first, always in view (#734).
-            if (landscape && state.showMoveBar) MoveBar(state.moves, cursor.shownPly, onNavigate)
+            if (landscape && state.showMoveBar) MoveBar(state.moves, barPly, onNavigate, anchorPly = cursor.shownPly)
             OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap, speechCue, showAllAtOnce, underBubble)
             aboveBoard()
             board()
             PlayerRow(state, gameOver)
-            if (state.showMoveBar && !landscape) MoveBar(state.moves, cursor.shownPly, onNavigate)
+            if (state.showMoveBar && !landscape) MoveBar(state.moves, barPly, onNavigate, anchorPly = cursor.shownPly)
             Spacer(Modifier.height(8.dp))
     }
     if (inPlaceOfMoveBar != null) {

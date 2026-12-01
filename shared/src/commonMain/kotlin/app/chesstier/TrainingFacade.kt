@@ -110,6 +110,7 @@ import app.chesstier.platform.currentTimeMillis
 import app.chesstier.speech.SpeechQueue
 import app.chesstier.speech.VoiceSpec
 import app.chesstier.platform.isoTimestamp
+import app.chesstier.match.PgnMoves
 import app.chesstier.platform.pgnDate
 import app.chesstier.platform.logError
 import app.chesstier.platform.logInfo
@@ -440,8 +441,24 @@ class TrainingFacade(
     val lastReview: StateFlow<GameReview?> = _lastReview
 
     /** Revisão aberta: lances-chave e o índice do momento mostrado. */
-    data class ReviewState(val review: GameReview, val index: Int, val userColor: PlayerColor) {
+    data class ReviewState(
+        val review: GameReview,
+        val index: Int,
+        val userColor: PlayerColor,
+        /** Os lances da partida revista (SAN), para animar o caminho entre dois lances-chave (#773); vazio = sem animação. */
+        val sans: List<String> = emptyList(),
+    ) {
         val moment: KeyMoment get() = review.moments[index]
+
+        /** Posição de cada lance da partida (índice = lances jogados); null se os lances não batem com os lances-chave. */
+        val positions: List<String>? by lazy {
+            app.chesstier.match.placementsAlong(sans)?.takeIf { all ->
+                review.moments.all { m -> all.getOrNull(m.ply - 1) == ChessGame.fromFen(m.fenBefore).placement }
+            }
+        }
+
+        /** Lances jogados antes do momento mostrado: o ponto do histórico em que o tabuleiro da revisão está. */
+        val shownPly: Int get() = moment.ply - 1
         val hasPrevious: Boolean get() = index > 0
         val hasNext: Boolean get() = index < review.moments.lastIndex
 
@@ -462,7 +479,8 @@ class TrainingFacade(
         if (review == null || review.moments.isEmpty() || _gameActive.value) return false
         val color = record?.let { if (it.userColor == "black") PlayerColor.BLACK else PlayerColor.WHITE }
             ?: _userColor.value ?: PlayerColor.WHITE
-        _review.value = ReviewState(review, 0, color)
+        val sans = record?.let { PgnMoves.sans(it.pgn) } ?: _moves.value
+        _review.value = ReviewState(review, 0, color, sans)
         voiceOwners().forEach { speech.preloadFamilies(it, REVIEW_FAMILIES) } // as falas da revisão baixam enquanto o primeiro lance abre
         // Partida do histórico: o feed começa limpo, sem as falas da sessão misturadas à revisão.
         if (record != null) {

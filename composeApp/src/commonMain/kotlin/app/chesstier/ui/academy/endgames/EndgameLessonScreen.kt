@@ -1,5 +1,7 @@
 package app.chesstier.ui.academy.endgames
 
+import app.chesstier.ui.LocalSlideMs
+import app.chesstier.ui.rememberHistoryWalk
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.Saver
 import app.chesstier.ui.BoardColumn
@@ -97,6 +99,8 @@ fun EndgameLessonScreen(lesson: EndgameLesson, env: EndgamesEnvironment, onCompl
     // Aligned with the move list in the same composition (a new move or a restart returns to the live position).
     val cursor = storedCursor.withMoveCount(session.sans.size)
     LaunchedEffect(session.sans.size) { storedCursor = cursor }
+    // #773: a jump through the history animates every ply in between.
+    val walk = rememberHistoryWalk(cursor.shownPly, session.sans.size)
 
     LaunchedEffect(lesson.id) {
         runCatching { engine.start(EngineSettings(kind = EngineKind.STOCKFISH, elo = 3190, skillLevel = 20, movetimeMs = 300)) }
@@ -116,12 +120,13 @@ fun EndgameLessonScreen(lesson: EndgameLesson, env: EndgamesEnvironment, onCompl
         val goal = if (lesson.goal == EndgameGoal.WIN) Res.string.academy_endgames_goal_win else Res.string.academy_endgames_goal_draw
         Text("${eloSpanText(TutorBands.eloSpan(lesson.level.number..lesson.level.number))} · ${stringResource(goal)}", style = ChessTier.type.plate.copy(color = colors.support))
         Box(Modifier.board()) {
+            androidx.compose.runtime.CompositionLocalProvider(LocalSlideMs provides walk.slideMs) {
             ChessBoardView(
-                placement = if (cursor.isLive) session.game.placement else session.placementAt(cursor.shownPly),
+                placement = if (cursor.isLive && walk.atRest) session.game.placement else session.placementAt(walk.shown),
                 userColor = if (playerWhite) PlayerColor.WHITE else PlayerColor.BLACK,
                 orientation = null,
                 highlight = null,
-                interaction = if (!cursor.isLive) null else BoardInteraction(
+                interaction = if (!cursor.isLive || !walk.atRest) null else BoardInteraction(
                     canPick = { sq -> session.playerToMove && session.game.pieceAt(sq)?.isUpperCase() == playerWhite },
                     targetsFrom = { from -> session.game.legalMoves().filter { it.from == from }.map { it.to }.toSet() },
                     onMove = { from, to ->
@@ -136,8 +141,9 @@ fun EndgameLessonScreen(lesson: EndgameLesson, env: EndgamesEnvironment, onCompl
                 ),
                 modifier = Modifier.fillMaxWidth(),
             )
+            }
         }
-        MoveBar(session.sans, cursor.shownPly, onNavigate = { ply -> storedCursor = cursor.navigateTo(ply) })
+        MoveBar(session.sans, walk.shown, onNavigate = { ply -> storedCursor = cursor.navigateTo(ply) }, anchorPly = cursor.shownPly)
         StatusLine(session, lesson.goal)
         worsened?.let { w ->
             judgementText(w)?.let { text ->
