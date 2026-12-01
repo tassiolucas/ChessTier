@@ -87,4 +87,15 @@ class CollectionGalleriesTest {
         pref.select(CommonBoardSet.FIRI)
         assertEquals(null, pref.tutorChanges.value)
     }
+
+    // AC-TAB-07 / #732: tutor already beaten but with no film -> "Vídeo em breve"; not beaten -> "Libere vencendo".
+    @Test
+    fun `AC-TAB-07 beaten tutor without film shows coming soon and an unbeaten one still asks to beat the tutor`() {
+        val entries = tutorVideoEntries(journeyWon(3), emptySet(), withVideo = listOf("sarah")).associateBy { it.tutorId }
+        val raffi = Roster.all[1].id
+        val unbeaten = Roster.all[5].id
+        assertEquals(VideoLockHint.ComingSoon, entries.getValue(raffi).lockHint)
+        assertEquals(VideoLockHint.BeatTutor, entries.getValue(unbeaten).lockHint)
+        assertEquals(VideoLockHint.None, entries.getValue("sarah").lockHint)
+    }
 }

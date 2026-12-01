@@ -6,6 +6,9 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.unit.Density
 import app.chesstier.chess.ChessGame
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
 import app.chesstier.lessons.firststeps.CaptureOutcome
 import app.chesstier.lessons.firststeps.FirstPiece
 import app.chesstier.lessons.firststeps.FirstStepsFlow
@@ -31,10 +34,11 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * #519: the board never changes place or size between the states of one screen. The header and the instruction keep their
+ * AC-TRE-13 (#519): the board never changes place or size between the states of one screen. The header and the instruction keep their
  * room while the board moves (hidden, not removed), and lição 1 sizes the board for its tallest speech.
  * Each test lists every state of a screen, measures the board in the root, and wants one single rectangle.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 class StableBoardLayoutScreenshotTest {
     private val pack = TrainingPackReader.parse(File("src/commonMain/composeResources/files/training/openings/italiana.json").readText())!!
     private val answers = TrainingCards.of(pack).associate { it.fen to it.answerSan }
@@ -62,14 +66,19 @@ class StableBoardLayoutScreenshotTest {
     private fun boardAt(times: List<Long> = listOf(0, 300, 900, 1500), restOnly: Boolean = false, content: @androidx.compose.runtime.Composable () -> Unit): Set<Rect> {
         val seen = mutableSetOf<Rect>()
         val boards = mutableSetOf<LayoutCoordinates>()
-        val scene = ImageComposeScene(390 * 2, 844 * 2, Density(2f)) {
+        // The screen's own delay()s (hold of each settle frame) run on this virtual clock, moved only together with the frames below:
+        // on the real clock a slow runner let the card start leaving before the shot, a race (AC-TRE-13, #519).
+        val clock = TestCoroutineScheduler()
+        val scene = ImageComposeScene(390 * 2, 844 * 2, Density(2f), coroutineContext = StandardTestDispatcher(clock)) {
             ChessTierTheme(night = false) {
                 PaperBackground { CompositionLocalProvider(LocalBoardProbe provides { boards += it }) { content() } }
             }
         }
         // Read where each board is AFTER each frame, not when it laid out: a card sliding in moves by graphicsLayer, with no new layout (#570).
+        var now = 0L
         times.forEachIndexed { i, t ->
             if (restOnly && i == times.lastIndex) seen.clear()
+            clock.advanceTimeBy(t - now); clock.runCurrent(); now = t
             scene.render(t * 1_000_000L)
             boards.removeAll { !it.isAttached }
             boards.forEach { seen += it.boardRect() }

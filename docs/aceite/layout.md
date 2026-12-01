@@ -10,10 +10,11 @@
 - **Critério:** em 640×360 e em tablet, o tabuleiro fica à esquerda, dimensionado pela altura, e o conteúdo fica à direita. Nada é cortado em nenhuma tela do mapa de telas.
 - **Prova:** print de todas as telas em paisagem, com fonte 1,0 e 1,3.
 - **Roteiro:** desktop-print
-- **Issue/PR:** #521 (aberta), #570 (PR #590), #670 (PR #673, #676)
+- **Issue/PR:** #521 (aberta), #570 (PR #590), #670 (PR #673, #676), #749 (botões do Relógio espremidos)
 - **Status conhecido:** **parcial.**
   - O walk de 27/11 viu cortes com fonte 1,3: "…cada casa." em Primeiros passos, e Elo, Bullet e Blitz no Jogo livre.
   - A aprovação dele do #521 está pendente.
+  - #749: em 640×360 com fonte 1,3, o Jogo livre e a configuração de partida mostravam o Relógio como uma faixa fina acima do "Começar a partida" fixo. Agora a coluna direita rola inteira (o Começar fica no fim dela) e Bullet/Blitz aparecem inteiros sem rolar. Re-QA do #751 (fonte 1,3): o corpo da aba é 360 − status − barra, não 360 − barra; título menor, Tabuleiro em uma linha e espaços de 8 dp em paisagem, e o teste simula status 24 dp e insets da barra. Teste: `FreeSetupClockLandscapeTest` (prints em `docs/design/749-relogio-paisagem/`).
   - #715: o gate de prints agora reprova qualquer palavra quebrada no meio (antes só texto de uma palavra). Corrigido: "Seguir jogando" com fonte 1,3. Aceitos em known-issues: faixas de Elo "1600–2000" ("160/0") em area-middlegame e tactics-hub, retrato.
   - #734 (achados do QA do #714): a janela do balão longo da partida agora mostra 4 linhas em retrato, com fonte 1,0 e 1,3 (a área da Sarah cresce com a fonte, nunca com o texto); em paisagem a barra de lances vai para o topo do painel, sempre à vista (antes ficava no fim do painel, cortada com 1,0 e sob os botões ou sob a navegação inferior com 1,3). Teste: `LongBubbleLayoutTest`. Prints: goldens `free-match`, `free-play`, `play-lesson`, `mistake-review`, `first-steps` regravadas.
 

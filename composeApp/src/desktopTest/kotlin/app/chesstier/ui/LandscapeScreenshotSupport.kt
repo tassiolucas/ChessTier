@@ -54,7 +54,6 @@ import app.chesstier.navigation.Destination
 import app.chesstier.gate.LayoutChecks
 import java.io.File
 import kotlin.random.Random
-import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.skia.EncodedImageFormat
@@ -62,14 +61,19 @@ import org.jetbrains.skia.Image
 
 private const val BUBBLE_START = "Essa dama saiu cedo"
 
+/** #763: how long a screen may take to load before it counts as "no board" / "button missing" (a loaded CI runner, not a defect). */
+private const val LOAD_DEADLINE_MS = 120_000L
+
 /**
  * #570: every screen with a board and every setup screen in landscape (640×360 and 800×360 dp), font 1× and 1.3×, day and night.
  * The test FAILS when a board is taller than the screen (or does not use its height) or when any text is cut: its layout
  * overflows (width, height or ellipsis), it crosses the screen edge, or a button covers it. The prints go to
  * `docs/design/570-paisagem/` for the review.
+ *
+ * AC-LAY-01. Split by area into `Landscape*ScreenshotTest` (one @Test per screen: the watchdog times each screen, and the classes spread over the CI shards).
  */
 @OptIn(ExperimentalTestApi::class)
-class LandscapeScreenshotTest {
+abstract class LandscapeScreenshotSupport {
     private val out = File("../docs/design/570-paisagem").apply { mkdirs() }
 
     private class Screen(
@@ -145,7 +149,9 @@ class LandscapeScreenshotTest {
         })
     } + listOf(
         // #570, achados das qaboxes: o Treino livre (revisão dos erros), a partida da aba Jogo livre e a barra inferior com fonte 1,3x.
-        Screen("treino-livre", full(Destination.LessonReview), board = true) { it.reportMistake(MistakeOrigin.GAME, SCHOLAR_MATE_IN_ONE, "h5f7", "Sarah", "Erro grave na partida") },
+        // AC-TRE-01 / AC-LAY-01: Treino livre abre na lista de erros por tema (#694, sem tabuleiro); tocar em "Revisar tudo" abre a posição, com o tabuleiro pela altura.
+        Screen("treino-livre-lista", full(Destination.LessonReview), board = false) { it.reportMistake(MistakeOrigin.GAME, SCHOLAR_MATE_IN_ONE, "h5f7", "Sarah", "Erro grave na partida") },
+        Screen("treino-livre", full(Destination.LessonReview), board = true, taps = listOf("Revisar tudo (1)")) { it.reportMistake(MistakeOrigin.GAME, SCHOLAR_MATE_IN_ONE, "h5f7", "Sarah", "Erro grave na partida") },
         Screen("jogo-livre-aba", BackStack(tab = Destination.FreePlay), board = true) { it.startGame(PlayerColor.WHITE); it.simulateUci("e2e4"); it.simulateUci("g1f3") },
         Screen("aba-inicio", BackStack(tab = Destination.Home), board = false),
         Screen("aba-jogo-livre", BackStack(tab = Destination.FreePlay), board = false, endTexts = listOf("Elo 1" to 0.25f, "Clássico" to 0.75f)),
@@ -199,12 +205,15 @@ class LandscapeScreenshotTest {
         theirClock = "10:00", yourClock = "10:00", footer = "LIÇÃO 5 DE 15",
     )
 
+    /** #763: prova por injeção de atraso: LANDSCAPE_INJECT_LOAD_DELAY_MS atrasa o carregamento de puzzles e pacotes, como uma CI carregada. */
+    private val injectedLoadDelayMs = System.getenv("LANDSCAPE_INJECT_LOAD_DELAY_MS")?.toLong() ?: 0L
+
     private fun facade(lessonsDone: Int = 0) = TrainingFacade(
         board = MockChessnutBoard(), random = Random(1),
         progress = InMemoryProgressRepository().also { repo ->
             if (lessonsDone > 0) runBlocking { repo.saveLessonProgress(TutorLessons.SARAH.tutorId, LessonProgress(completed = lessonsDone, firstSteps = true)) }
         },
-        puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = { readLessonPack(it) },
+        puzzleBankLoader = if (injectedLoadDelayMs > 0) app.chesstier.puzzle.PuzzleBankLoader(read = { kotlinx.coroutines.delay(injectedLoadDelayMs); createPuzzleBankLoaderRead() }, dispatcher = kotlinx.coroutines.Dispatchers.Default) else createPuzzleBankLoader(), lessonPacks = { if (injectedLoadDelayMs > 0) kotlinx.coroutines.delay(injectedLoadDelayMs); readLessonPack(it) },
     ).also { runBlocking { it.initialize(); it.completeFirstSteps() } }
 
     private fun intersect(a: Rect, b: Rect) = LayoutChecks.intersect(a, b)
@@ -229,11 +238,15 @@ class LandscapeScreenshotTest {
                 }
             }
             // Resources, puzzles and fichas load off the main thread: step frames until the board shows (at most ~20 s: the tactics bank is big).
-            var step = 0
-            while (step < 8 || (screen.board && boards.isEmpty() && step < 200)) { mainClock.advanceTimeBy(250); Thread.sleep(100); step++ }
+            // #763: waits on the STATE (board reported, button composed) with a generous deadline, never on a fixed number of frames:
+            // a loaded CI runner took longer than the old 20 s / zero wait and the screen was judged "without board" / "button missing".
+            repeat(8) { mainClock.advanceTimeBy(250) }
+            if (screen.board) awaitState(LOAD_DEADLINE_MS) { boards.isNotEmpty() }
             for (label in screen.taps) {
-                // A button that is not there is a defect of the screen (it cannot be reached in landscape), not a crash of the test.
-                if (onAllNodesWithText(label).fetchSemanticsNodes().isEmpty()) { problems += "botão \"$label\" não encontrado"; continue }
+                // A button that is not there (after the screen had time to load) is a defect of the screen, not a crash of the test.
+                if (!awaitState(LOAD_DEADLINE_MS) { onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty() }) { problems += "botão \"$label\" não encontrado"; continue }
+                // A button under the fold of a scrolling panel is reached the way a person does: scroll to it, then tap.
+                repeat(3) { onRoot().performTouchInput { swipe(start = androidx.compose.ui.geometry.Offset(width * 0.5f, height * 0.7f), end = androidx.compose.ui.geometry.Offset(width * 0.5f, height * 0.1f)) }; repeat(3) { mainClock.advanceTimeBy(250); Thread.sleep(30) } }
                 onNodeWithText(label).performClick()
                 repeat(10) { mainClock.advanceTimeBy(250); Thread.sleep(40) }
             }
@@ -241,12 +254,16 @@ class LandscapeScreenshotTest {
             for ((text, atX) in screen.endTexts) {
                 repeat(6) { onRoot().performTouchInput { swipe(start = androidx.compose.ui.geometry.Offset(width * atX, height * 0.6f), end = androidx.compose.ui.geometry.Offset(width * atX, height * 0.15f)) }; repeat(4) { mainClock.advanceTimeBy(250); Thread.sleep(30) } }
                 val rootNow = onRoot().fetchSemanticsNode().boundsInRoot
-                val node = onAllNodes(SemanticsMatcher("text $text") { n -> n.config.getOrNull(SemanticsProperties.Text)?.any { it.text.contains(text) } == true }).fetchSemanticsNodes().firstOrNull()
-                if (node == null) { problems += "texto \"$text\" não encontrado"; continue }
-                val real = Rect(node.positionInRoot, Size(node.size.width.toFloat(), node.size.height.toFloat()))
-                var area = rootNow
-                for (sc in ancestors(node).filter { it.config.contains(SemanticsProperties.VerticalScrollAxisRange) }) area = intersect(area, sc.boundsInRoot) ?: area
-                if (real.bottom > area.bottom + 1f || real.top < area.top - 1f) problems += "texto \"$text\" cortado no fim da rolagem (texto $real, área visível $area)"
+                // The same word can sit twice on a screen (a summary row above, the real button below): it is enough that one of them is whole and visible at the end.
+                val matches = onAllNodes(SemanticsMatcher("text $text") { n -> n.config.getOrNull(SemanticsProperties.Text)?.any { it.text.contains(text) } == true }).fetchSemanticsNodes()
+                if (matches.isEmpty()) { problems += "texto \"$text\" não encontrado"; continue }
+                val cut = matches.map { node ->
+                    val real = Rect(node.positionInRoot, Size(node.size.width.toFloat(), node.size.height.toFloat()))
+                    var area = rootNow
+                    for (sc in ancestors(node).filter { it.config.contains(SemanticsProperties.VerticalScrollAxisRange) }) area = intersect(area, sc.boundsInRoot) ?: area
+                    if (real.bottom > area.bottom + 1f || real.top < area.top - 1f) "texto \"$text\" cortado no fim da rolagem (texto $real, área visível $area)" else null
+                }
+                if (cut.all { it != null }) problems += cut.first()!!
             }
             val root = onRoot().fetchSemanticsNode().boundsInRoot
             if (screen.lastButton != null) {
@@ -295,15 +312,32 @@ class LandscapeScreenshotTest {
         return problems.map { "$tag: $it" }
     }
 
-    @Test
-    fun noBoardTallerThanTheScreenAndNoTextCut() {
+    /** Steps the virtual clock until [cond] holds (loads run off the main thread, in real time) or [deadlineMs] passes; false = deadline. */
+    private fun androidx.compose.ui.test.SkikoComposeUiTest.awaitState(deadlineMs: Long, cond: () -> Boolean): Boolean {
+        val end = System.nanoTime() + deadlineMs * 1_000_000
+        while (!cond()) {
+            if (System.nanoTime() > end) return false
+            mainClock.advanceTimeBy(50)
+            java.util.concurrent.locks.LockSupport.parkNanos(5_000_000)
+        }
+        return true
+    }
+
+    /** Every screen of the list, by name: [LandscapeScreenListTest] checks that the area classes cover all of them, once. */
+    internal fun allScreenNames() = screens.map { it.name }
+
+    /** One screen in every width, font and day/night. LANDSCAPE_W / LANDSCAPE_H narrow a local run; CI runs all. */
+    protected fun verify(name: String) {
+        val screen = screens.single { it.name == name }
         val failures = buildList {
-            // LANDSCAPE_ONLY=a,b limits the run to screens whose name contains one of them (quick local checks, mutations); CI runs all.
-            val only = System.getenv("LANDSCAPE_ONLY")?.split(',')?.filter { it.isNotBlank() }
-            for (screen in screens.filter { only == null || only.any { o -> o in it.name } }) for (w in (System.getenv("LANDSCAPE_W")?.split(',')?.map { it.toInt() } ?: listOf(640, 800))) for (font in listOf(1f, 1.3f)) for (night in listOf(false, true)) {
+            for (w in (System.getenv("LANDSCAPE_W")?.split(',')?.map { it.toInt() } ?: listOf(640, 800))) for (font in listOf(1f, 1.3f)) for (night in listOf(false, true)) {
                 addAll(check(screen, w, System.getenv("LANDSCAPE_H")?.toInt() ?: 360, font, night))
             }
         }
         assertTrue(failures.isEmpty(), "paisagem com defeito (${failures.size}):\n" + failures.joinToString("\n"))
     }
 }
+
+/** The real puzzle-bank read, for the delay injection (#763). */
+@OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
+private suspend fun createPuzzleBankLoaderRead(): String = app.chesstier.resources.Res.readBytes(PUZZLES_PATH).decodeToString()

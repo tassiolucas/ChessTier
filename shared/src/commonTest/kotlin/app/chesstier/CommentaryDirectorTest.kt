@@ -401,6 +401,44 @@ class CommentaryDirectorTest {
         assertNull(d.onMove(mv(9, Concept.BOOK_OPENING, details = mapOf(Concept.BOOK_OPENING to "Defesa Italiana: Giuoco Piano"), read = read(phase = CoachPhase.OPENING))))
     }
 
+    // AC-TUT-06 (#740): ao entrar na família Italiana (3.Bc4, ply 5) o nome sai mesmo logo após o nome da família anterior (2.Cf3, ply 3);
+    // dentro da mesma família o nome não se repete a cada lance.
+    @Test fun ac_tut_06_p6NamesTheNewFamilyRightAfterThePreviousFamilyName() {
+        val d = director()
+        val opening = read(phase = CoachPhase.OPENING)
+        fun book(ply: Int, name: String) = mv(ply, Concept.BOOK_OPENING, details = mapOf(Concept.BOOK_OPENING to name), read = opening)
+        assertEvent(d.onMove(book(3, "Abertura do Cavalo do Rei")), P6, Intent.NAME_OPENING)
+        val italian = d.onMove(book(5, "Abertura Italiana"))
+        assertEvent(italian, P6, Intent.NAME_OPENING)
+        assertEquals("Abertura Italiana", italian?.focus?.detail)
+        assertNull(d.onMove(book(7, "Abertura Italiana: Giuoco Piano")))
+        assertNull(d.onMove(book(9, "Abertura Italiana: Giuoco Piano")))
+    }
+
+    // AC-TUT-06 (#740), lances injetados: cada família é nomeada no lance que entra nela, mesmo logo após o nome da anterior.
+    @Test fun ac_tut_06_ruyLopezIsNamedAtBb5RightAfterKingsKnight() {
+        val d = director()
+        val opening = read(phase = CoachPhase.OPENING)
+        fun book(ply: Int, name: String) = mv(ply, Concept.BOOK_OPENING, details = mapOf(Concept.BOOK_OPENING to name), read = opening)
+        assertEvent(d.onMove(book(3, "Abertura do Cavalo do Rei")), P6, Intent.NAME_OPENING)
+        assertNull(d.onMove(book(4, "Abertura do Cavalo do Rei")))
+        val ruy = d.onMove(book(5, "Ruy Lopez: Defesa Morphy"))
+        assertEvent(ruy, P6, Intent.NAME_OPENING)
+        assertEquals("Ruy Lopez: Defesa Morphy", ruy?.focus?.detail)
+        assertNull(d.onMove(book(7, "Ruy Lopez: Defesa Morphy, Fechada")))
+    }
+
+    @Test fun ac_tut_06_sicilianAndFrenchAreNamedWhenEnteredNotBefore() {
+        val sicilian = director()
+        val opening = read(phase = CoachPhase.OPENING)
+        fun book(ply: Int, name: String) = mv(ply, Concept.BOOK_OPENING, details = mapOf(Concept.BOOK_OPENING to name), read = opening)
+        assertEvent(sicilian.onMove(book(3, "Defesa Siciliana")), P6, Intent.NAME_OPENING)
+        assertNull(sicilian.onMove(book(5, "Defesa Siciliana: Najdorf")))
+        val french = director()
+        assertEvent(french.onMove(book(3, "Defesa Francesa")), P6, Intent.NAME_OPENING)
+        assertNull(french.onMove(book(5, "Defesa Francesa: Winawer")))
+    }
+
     @Test fun p7NeedsTwoMovesOutOfTheBookInARow() {
         // O livro do app pode pular um lance e voltar (1...d5 fora, 2...Dxd5 dentro): um lance fora do livro ainda não é "saiu".
         val d = director()
@@ -417,6 +455,15 @@ class CommentaryDirectorTest {
         assertNull(d.onMove(mv(8, read = opening)))
         assertEvent(d.onMove(mv(9, read = opening)), P7, Intent.OUT_OF_BOOK, 45)
         assertNull(d.onMove(mv(13, read = opening)))
+    }
+
+    // AC-TUT-06 (#740): P7 é classe L como o P6; uma fala 3 plies antes (aqui o nome da família) não pode engolir o "saiu do livro".
+    @Test fun ac_tut_06_p7LeavingTheBookIsNotSwallowedByASpeechThreePliesEarlier() {
+        val d = director()
+        val opening = read(phase = CoachPhase.OPENING)
+        assertEvent(d.onMove(mv(5, Concept.BOOK_OPENING, details = mapOf(Concept.BOOK_OPENING to "Abertura Italiana"), read = opening)), P6, Intent.NAME_OPENING)
+        assertNull(d.onMove(mv(6, read = opening)))
+        assertEvent(d.onMove(mv(7, read = opening)), P7, Intent.OUT_OF_BOOK, 45)
     }
 
     // ---------- F1..F6 estado ----------
