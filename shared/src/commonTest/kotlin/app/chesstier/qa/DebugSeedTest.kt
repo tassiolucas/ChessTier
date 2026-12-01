@@ -91,6 +91,37 @@ class DebugSeedTest {
         assertNull(debugFreeMatch(mapOf("elo" to "-5")))
     }
 
+    /** Lote 5 (#759), QA do PR #766: `moves=` prova uma abertura sem a Maia (AC-JOG-07: o atalho entra na partida livre). */
+    @Test
+    fun `free match moves list takes san or uci, and any illegal move refuses the launch`() {
+        assertEquals(listOf("d2d4", "d7d5", "c1f4"), debugFreeMatch(mapOf("moves" to "d4,d5,Bf4"))!!.script)
+        assertEquals(listOf("e2e4", "e7e5", "g1f3"), debugFreeMatch(mapOf("moves" to "e2e4,e5,Nf3"))!!.script)
+        assertEquals(emptyList(), debugFreeMatch(emptyMap())!!.script)
+        assertNull(debugFreeMatch(mapOf("moves" to "d4,d5,Bf5"))) // c1 bishop cannot reach f5
+        assertNull(debugFreeMatch(mapOf("moves" to "")))
+        assertNull(debugFreeMatch(mapOf("moves" to "d4,zz")))
+    }
+
+    @Test
+    fun `scripted engine answers from the script and only then wakes the real engine`() = runTest {
+        val real = object : app.chesstier.engine.ChessEngine {
+            var started = 0
+            override suspend fun start(settings: app.chesstier.engine.EngineSettings) { started++ }
+            override suspend fun stop() {}
+            override suspend fun bestMove(game: app.chesstier.chess.ChessGame) = app.chesstier.chess.Move("a2", "a3")
+            override suspend fun analyse(game: app.chesstier.chess.ChessGame, depth: Int) = app.chesstier.engine.EngineAnalysis(null, emptyList())
+        }
+        val engine = ScriptedEngine(real, listOf("d2d4", "d7d5", "c1f4"), null)
+        engine.start(app.chesstier.engine.EngineSettings())
+        val g = app.chesstier.chess.ChessGame()
+        g.applyMove(app.chesstier.chess.Move("d2", "d4"))
+        assertEquals("d7d5", engine.bestMove(g).uci())
+        assertEquals(0, real.started)
+        g.applyMove(app.chesstier.chess.Move("d7", "d5")); g.applyMove(app.chesstier.chess.Move("c1", "f4")); g.applyMove(app.chesstier.chess.Move("a7", "a6"))
+        assertEquals("a2a3", engine.bestMove(g).uci()) // fora do roteiro: a engine de verdade assume
+        assertEquals(1, real.started)
+    }
+
     /** QA #678: `elo=1500` showed 400 (clamped to Sarah's band) and `coach=lia` showed Sarah (the floor character). */
     @Test
     fun `an elo seed shows that elo on the home meter, on the floor whose band holds it`() = runTest {

@@ -86,7 +86,8 @@ class VoiceGateInvariantsTest {
             val family = OpeningNames.translate(e.englishName).substringBefore(',').substringBefore(':').trim()
             counts[family] = (counts[family] ?: 0) + 1
         }
-        val missing = counts.filterKeys { f -> nome.none { it.text.contains(f, ignoreCase = true) } }
+        val catalog = EventCatalog.parse(File(root, "coach/sarah/pt-BR.json").readText())
+        val missing = counts.filterKeys { f -> nome.none { it.text.contains(f, ignoreCase = true) } && catalog.alias(f) == null }
         File("build/voice-inventory").mkdirs()
         File("build/voice-inventory/familias-abertura-sem-nome.tsv").writeText(missing.entries.sortedByDescending { it.value }.joinToString("\n") { "${it.key}\t${it.value}" })
         println("FAMILIAS total=${counts.size} sem NOME=${missing.size} chars=${missing.keys.sumOf { ("Essa é a $it.").length }}")
@@ -99,7 +100,8 @@ class VoiceGateInvariantsTest {
         val nome = EventCatalog.parse(File(root, "coach/sarah/pt-BR.json").readText()).family("NOME")
         val book = OpeningCatalog.parse(File(root, "openings/openings.tsv").readText()).entries
             .map { OpeningNames.translate(it.englishName).substringBefore(',').substringBefore(':').trim() }.toSet()
-        val withoutLong = book.filterNot { f -> nome.any { it.text.contains(f, ignoreCase = true) } }.toSet()
+        val catalog = EventCatalog.parse(File(root, "coach/sarah/pt-BR.json").readText())
+        val withoutLong = book.filterNot { f -> nome.any { it.text.contains(f, ignoreCase = true) } || catalog.alias(f) != null }.toSet()
         val names = section("nomes")
         assertEquals(withoutLong, names.map { it.getValue("familia").jsonPrimitive.content }.toSet(), "seção nomes fora de sincronia com o livro: rode tools/voice-gen/nomes_aberturas.py --write")
         val noClip = names.filter { it.getValue("pronto").jsonPrimitive.content == "true" && it.getValue("id").jsonPrimitive.content !in manifestIds }
@@ -208,7 +210,7 @@ class VoiceGateInvariantsTest {
     }
 
     private companion object {
-        const val KNOWN_FAMILIES_WITHOUT_NAME = 110 // dívida conhecida (lote 5 / docs/aceite/voz-inventario-tts.md); só pode cair
+        const val KNOWN_FAMILIES_WITHOUT_NAME = 98 // dívida conhecida (lote 5 / docs/aceite/voz-inventario-tts.md); só pode cair
         val PACK: String = """{"schema":1,"coachId":"sarah","voiceVersion":1,"lines":{
 "859d8bb3fdac2f077bb4200a0ecb3eccd4261473658fbf09a0b357dc7e106c01":{"id":"BORDAO.acerto.2","text":"Pulo certeiro.","pack":"base","durationMs":1584,"bytes":10}}}"""
     }

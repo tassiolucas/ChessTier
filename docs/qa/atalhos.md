@@ -46,6 +46,13 @@ Essa partida semeada não conta para o Elo nem para `games`.
 | `collectibles`, `collectibles/boards` | colecionáveis e tabuleiros dos tutores |
 | `help` | Ajuda e documentação (fontes, créditos, como os tutores ensinam), sobre o Início (#695) |
 
+**Abertura por lista de lances (`moves=`, só `free-match`, #759).** Para o QA provar o nome falado de uma abertura sem depender da Maia: `moves` é a partida inteira, **os dois lados, na ordem**, em SAN ou UCI separados por vírgula (`moves=d4,d5,Bf4`). O app joga os lances do jogador por ele e o oponente responde do roteiro (a Maia só acorda se a partida sair da lista). Lance ilegal, lista vazia ou `fen` ruim não abre nada. Com `color=black` o primeiro lance da lista é do oponente.
+
+- `chesstier-debug://open/free-match?floor=1&oelo=800&color=white&moves=d4,d5,Bf4`: Sistema de Londres (a Sarah diz `NOME.37`, "Sistema de Londres" no texto menor).
+- Com `fen=` a lista parte dessa posição. **O `fen` exige `%2F` no lugar de cada `/`** (e `%20` nos espaços): `fen=7k%2F8%2F5K2%2F8%2F8%2F8%2F8%2F6Q1%20w%20-%20-%200%201`. Com `/` solta a URI quebra no meio do valor e o atalho é recusado.
+- Para ver a abertura sair do livro completo e do embutido, rode o mesmo `moves=` antes e depois do livro carregar; o nome falado tem de ser o mesmo (`OpeningNameReachTest`).
+- Cobertura: `DebugSeedTest` (`free match moves list…`, `scripted engine…`).
+
 **Falas forçadas na partida (`fala=`, só `free-match`, AC-LAY-01, #714).** Para o QA provar o balão longo e o painel de ensino sem esperar a partida render:
 
 | Atalho | Efeito |

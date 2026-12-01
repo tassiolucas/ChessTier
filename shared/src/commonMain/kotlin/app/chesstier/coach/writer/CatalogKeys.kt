@@ -74,14 +74,14 @@ internal object CatalogKeys {
     private fun plainKey(d: String?) = when (d) { "CAPTURE" -> "captura"; "CHECK" -> "xeque"; "CASTLE" -> "roque"; else -> "anotado" }
 
     /**
-     * A fala da abertura (`NOME.NN`): a família pelo nome em português no texto; sem ela, a fala curta só com o nome (`NOME.040` em diante, #759)
-     * quando o áudio já está no pacote. Null se nenhuma existe, e o redator cai na frase pronta `ABERTURA.livro` com o nome no texto menor.
+     * A fala da abertura (`NOME.NN`): a família pelo nome em português no texto; senão o clipe longo que a seção `apelidos` aponta; senão a fala
+     * curta só com o nome (`NOME.040` em diante, #759) quando o áudio já está no pacote. Null se nenhuma existe, e o redator cai na frase pronta `ABERTURA.livro` com o nome no texto menor.
      */
     fun openingName(spec: UtteranceSpec, catalog: EventCatalog): VoiceClip? {
         if (spec.intent != Intent.NAME_OPENING) return null
         val family = spec.focus?.detail?.substringBefore(',')?.substringBefore(':')?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         val pt = OpeningNames.translate(family)
-        return catalog.family("NOME").firstOrNull { it.text.contains(pt, ignoreCase = true) } ?: catalog.shortName(pt)
+        return catalog.family("NOME").firstOrNull { it.text.contains(pt, ignoreCase = true) } ?: catalog.alias(pt) ?: catalog.shortName(pt)
     }
 
     /** O bordão que combina com o evento (seção 7.2); null = esta fala não leva bordão. Alerta de mate nunca leva (A1 interrompe). */

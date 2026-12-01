@@ -74,6 +74,7 @@ object OpeningNames {
         "Queen's Indian Defense" to "Defesa Índia da Dama", "King's Indian Attack" to "Ataque Índia do Rei",
         "King's Indian" to "Índia do Rei", "Queen's Indian" to "Índia da Dama",
         "Queen's Pawn Game" to "Abertura do Peão da Dama", "King's Pawn Game" to "Abertura do Peão do Rei",
+        "Queen's Pawn Opening" to "Abertura do Peão da Dama", "King's Pawn Opening" to "Abertura do Peão do Rei",
         "Queen's Pawn" to "Peão da Dama", "King's Pawn" to "Peão do Rei",
         "Bishop's Opening" to "Abertura do Bispo", "Ruy Lopez" to "Ruy Lopez",
         "Four Knights Game" to "Abertura dos Quatro Cavalos", "Three Knights Opening" to "Abertura dos Três Cavalos",

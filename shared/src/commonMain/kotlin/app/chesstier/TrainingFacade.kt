@@ -2480,10 +2480,13 @@ class TrainingFacade(
         resetAnalyses()
         gameStartFen = trailFen
         movesUci.value = emptyList()
+        // Debug `free-match?moves=`: the bot answers from the script and Maia only starts if the game leaves it.
+        val script = freeMatch?.script.orEmpty()
+        val scripted = script.takeIf { it.isNotEmpty() }?.let { app.chesstier.qa.ScriptedEngine(engine, it, trailFen) }
         listenToEngine()
         try {
             logInfo("Iniciando oponente: ${spec.kind} elo=${spec.elo} maia=${spec.maiaBin}")
-            engine.start(engineSettings())
+            (scripted ?: engine).start(engineSettings())
             logInfo("Oponente pronto")
         } catch (error: Exception) {
             logError("Falha ao iniciar oponente", error)
@@ -2499,7 +2502,7 @@ class TrainingFacade(
         _moves.value = emptyList()
         _gameActive.value = true
         loop = GameLoop(
-            activeBoard, freeMatch?.book?.let { app.chesstier.openings.book.BookEngine(engine, it.tree, it.studiedLine) } ?: engine,
+            activeBoard, scripted ?: freeMatch?.book?.let { app.chesstier.openings.book.BookEngine(engine, it.tree, it.studiedLine) } ?: engine,
             userColor, opponentName = opponentName, startFen = trailFen, timeSource = gameTime,
             timeControl = if (freeMatch != null) freeMatch?.clock
                 else ClockPolicy.timeControlFor(currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.floor }),
@@ -2516,6 +2519,20 @@ class TrainingFacade(
             _orientation.value = gl.orientation
         }
         openGame()
+        if (scripted != null) playScriptedMoves(script, trailFen, userColor)
+    }
+
+    /** Debug `free-match?moves=`: plays the player's moves of the script, each one once the bot's answer to the last is on the board. */
+    private fun playScriptedMoves(script: List<String>, startFen: String?, userColor: PlayerColor) {
+        val userIsWhite = (startFen?.let { ChessGame.fromFen(it).fen().split(' ')[1] == "w" } ?: true) == (userColor == PlayerColor.WHITE)
+        scope.launch {
+            for ((ply, uci) in script.withIndex()) {
+                if ((ply % 2 == 0) != userIsWhite) continue
+                val ready = kotlinx.coroutines.withTimeoutOrNull(30_000) { movesUci.first { it.size == ply } }
+                if (ready == null) { logError("moves=: parou no lance ${ply + 1} ($uci)", IllegalStateException("sem resposta")); return@launch }
+                simulateUci(uci)
+            }
+        }
     }
 
     /**

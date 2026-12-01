@@ -26,6 +26,8 @@ data class FreeMatchSetup(
     val startFen: String? = null,
     /** Opening book the bot answers from while it has a move (#522); null = the engine plays from move one. */
     val book: BookPlan? = null,
+    /** Debug `moves=` (QA): the whole game as UCI, from [startFen]. The player's moves are played for them and the bot answers from it; empty = a normal match. */
+    val script: List<String> = emptyList(),
 )
 
 /** Elo range [kind] can be offered at in the free match picker. */

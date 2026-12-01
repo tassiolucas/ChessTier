@@ -8,7 +8,7 @@ Não usa rede, chave nem API: não gasta crédito. Gerar o áudio é outra etapa
 Uso:
     python nomes_aberturas.py                 # imprime a lista e a estimativa
     python nomes_aberturas.py --write         # atualiza a seção `nomes` do pt-BR.json (mantém `pronto` já marcado)
-    python nomes_aberturas.py --report DIR    # grava lista-110.tsv, lista-110.md e estimativa.md em DIR
+    python nomes_aberturas.py --report DIR    # grava lista.tsv, lista.md e estimativa.md em DIR
 """
 from __future__ import annotations
 
@@ -99,7 +99,7 @@ O áudio só é gerado depois do OK do Tássio; até lá a Sarah fala a frase pr
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--write", action="store_true", help="atualiza a seção `nomes` do pt-BR.json da Sarah")
-    ap.add_argument("--report", type=Path, help="pasta onde gravar lista-110.tsv, lista-110.md e estimativa.md")
+    ap.add_argument("--report", type=Path, help="pasta onde gravar lista.tsv, lista.md e estimativa.md")
     args = ap.parse_args(argv)
     families = read_families()
     entries = build(families)
@@ -108,10 +108,10 @@ def main(argv=None) -> int:
         write_bank(entries)
     if args.report:
         args.report.mkdir(parents=True, exist_ok=True)
-        (args.report / "lista-110.tsv").write_text(render_tsv(entries, lines), encoding="utf-8")
+        (args.report / "lista.tsv").write_text(render_tsv(entries, lines), encoding="utf-8")
         md = ["# Lote 5 (#759): as falas com o nome das aberturas\n", "| id | texto | caracteres | linhas no livro |", "|---|---|---:|---:|"]
         md += [f"| {e['id']} | {e['texto']} | {len(vt.clean_for_speech(e['texto']))} | {lines[e['familia']]} |" for e in entries]
-        (args.report / "lista-110.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+        (args.report / "lista.md").write_text("\n".join(md) + "\n", encoding="utf-8")
         (args.report / "estimativa.md").write_text(render_estimate(entries), encoding="utf-8")
     print(render_estimate(entries))
     return 0

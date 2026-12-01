@@ -15,6 +15,7 @@ class EventCatalog private constructor(
     private val lines: Map<String, VoiceClip>,
     private val flourishes: Map<String, List<VoiceClip>>,
     private val shortNames: Map<String, VoiceClip> = emptyMap(),
+    private val aliases: Map<String, VoiceClip> = emptyMap(),
 ) {
     /** As variações da fala `FAMILIA.chave`, na ordem do arquivo. */
     fun variants(family: String, key: String): List<VoiceClip> = lines.values.filter { it.id.substringBeforeLast('.') == "$family.$key" }
@@ -27,6 +28,12 @@ class EventCatalog private constructor(
      * Só devolve a que já tem áudio no pacote (`"pronto": true`); sem áudio, null e o redator cai na frase pronta `ABERTURA.livro`.
      */
     fun shortName(familyPt: String): VoiceClip? = shortNames[familyPt.lowercase()]
+
+    /**
+     * O clipe longo (`NOME.01` a `NOME.39`) que já nomeia a família de abertura com outras palavras (seção `apelidos`, #759): "Defesa Caro-Kann"
+     * é o `NOME.09` ("Essa é a Caro-Kann"). Existe para o nome do livro completo achar o clipe que já está gravado, sem gastar crédito numa fala repetida.
+     */
+    fun alias(familyPt: String): VoiceClip? = aliases[familyPt.lowercase()]
 
     /** Os bordões de um tipo: `acerto`, `alerta` ou `calma`. */
     fun flourishes(kind: String): List<VoiceClip> = flourishes[kind].orEmpty()
@@ -51,8 +58,16 @@ class EventCatalog private constructor(
             val flourishes = ((root["bordoes"] as? JsonArray)?.let { clips("bordoes", it) } ?: emptyMap()).values
                 .groupBy { it.id.split('.').getOrNull(1) ?: bad("bordão sem tipo: ${it.id}") }
             val names = (root["nomes"] as? JsonArray)?.let { shortNames(it, lines.keys) } ?: emptyMap()
-            return EventCatalog(lines, flourishes, names)
+            val aliases = (root["apelidos"] as? JsonObject)?.let { aliasesOf(it, lines) } ?: emptyMap()
+            return EventCatalog(lines, flourishes, names, aliases)
         }
+
+        /** Seção `apelidos`: `{"Defesa Caro-Kann": "NOME.09"}`. O id tem de ser de uma fala que existe (um apelido solto quebra o catálogo). */
+        private fun aliasesOf(section: JsonObject, lines: Map<String, VoiceClip>): Map<String, VoiceClip> =
+            section.entries.associate { (family, value) ->
+                val id = (value as? JsonPrimitive)?.takeIf { it.isString }?.content ?: bad("apelidos/$family: o valor deve ser o id de uma fala")
+                family.lowercase() to (lines[id] ?: bad("apelidos/$family: a fala $id não existe"))
+            }
 
         /** Seção `nomes`: `{id, familia, texto, pronto}`. Entra no mapa só quem tem `pronto` (áudio publicado); o resto espera. Id repetido quebra. */
         private fun shortNames(array: JsonArray, taken: Set<String>): Map<String, VoiceClip> {
