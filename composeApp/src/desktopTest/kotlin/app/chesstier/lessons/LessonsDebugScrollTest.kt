@@ -23,7 +23,7 @@ class LessonsDebugScrollTest {
     private val header = "ANDAR 1 · ELO 0–400"
     private val progress = LessonProgress(completed = 3, firstSteps = true)
 
-    private fun open(startAt: DebugListScroll?, check: androidx.compose.ui.test.ComposeUiTest.() -> Unit) = runComposeUiTest {
+    private fun open(startAt: DebugListScroll?, progress: LessonProgress = this.progress, check: androidx.compose.ui.test.ComposeUiTest.() -> Unit) = runComposeUiTest {
         setContent {
             ChessTierTheme(night = false) {
                 PaperBackground { LessonsContent(TutorLessons.SARAH, progress, {}, {}, onOpenFirstSteps = {}, startAt = startAt) }
@@ -44,7 +44,12 @@ class LessonsDebugScrollTest {
     }
 
     @Test
-    fun scrollBottomOpensTheListWithTheFirstStepsCardOnScreen() = open(DebugListScroll.BOTTOM) {
+    fun scrollBottomOpensTheListWithTheFirstStepsCardOnScreen() = open(DebugListScroll.BOTTOM, LessonProgress(completed = 14, firstSteps = true)) {
         onNodeWithTag(FIRST_STEPS_CARD_TAG).assertIsDisplayed()
+    }
+
+    @Test
+    fun withoutTheShortcutTheListOpensOnTheLastLessonAndTheFirstStepsCardIsOffScreen() = open(null, LessonProgress(completed = 14, firstSteps = true)) {
+        assertFailsWith<AssertionError> { onNodeWithTag(FIRST_STEPS_CARD_TAG).assertIsDisplayed() }
     }
 }
