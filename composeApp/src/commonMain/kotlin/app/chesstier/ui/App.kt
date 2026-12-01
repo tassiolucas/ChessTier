@@ -131,6 +131,8 @@ fun ChessTierApp(
                 if (facade.openReview(facade.recentGames.value.firstOrNull())) stack = stack.push(Destination.Match())
             // The puzzle screen reads it (autoSolve below): nothing to start here.
             app.chesstier.navigation.LaunchAction.SolvePuzzle -> Unit
+            // The list screen reads it (startAt below): nothing to start here.
+            is app.chesstier.navigation.LaunchAction.ScrollLessons -> Unit
             app.chesstier.navigation.LaunchAction.SolvePuzzleLongSpeech -> launch { facade.playDebugPuzzleLongSpeech() } // debug `solve=1&fala=longa` (AC-VOZ-05)
         }
     }
@@ -289,6 +291,7 @@ fun ChessTierApp(
                                     notice = if (firstStepsNotice) stringResource(Res.string.lesson_first_steps_passed) else null,
                                     // Only the boss, and only once every stop is done (bossIntro is null before that).
                                     onOpenBoss = { trailProgress.intro(TutorLessons.SARAH)?.let { stack = stack.push(it) } },
+                                    startAt = (launchAction as? app.chesstier.navigation.LaunchAction.ScrollLessons)?.end, // debug `scroll=`
                                 )
                             }
                             is Destination.PlayLesson -> {

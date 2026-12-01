@@ -79,7 +79,8 @@ class MaestroScriptsTest {
     @Test
     fun `the landscape script scrolls each key element in whole`() {
         val text = File("../.maestro/paisagem-fonte13.yaml").readText()
-        assertTrue(Regex("visibilityPercentage: 100").findAll(text).count() >= 3, "paisagem-fonte13 deve rolar até o elemento inteiro")
+        // A lista de lições não rola mais por swipes: abre numa ponta com `scroll=top|bottom` (ver o teste AC-LAY-01 abaixo); as demais telas rolam até o elemento inteiro.
+        assertTrue(Regex("visibilityPercentage: 100").findAll(text).count() >= 2, "paisagem-fonte13 deve rolar até o elemento inteiro")
     }
 
     @Test
@@ -106,10 +107,15 @@ class MaestroScriptsTest {
             val listStart = lines.indexOfFirst { "ANDAR 1 · ELO 0–400" in it }
             assertTrue(listStart >= 0, "$n: espera o cabeçalho da lista de 15 lições (TutorLessons) antes de procurar o cartão")
             val after = lines.drop(listStart + 1)
+            // `scroll=bottom` (QA #782) abre a lista já no fim, onde o cartão está: dispensa o scrollUntilVisible.
+            val atBottom = after.indexOfFirst { it.contains("open/lessons/trail") && "scroll=bottom" in it }
             val scroll = after.indexOfFirst { "scrollUntilVisible" in it }
-            val firstSteps = after.indexOfFirst { it.contains("\"Primeiros passos\"") && "text:" in it }
-            assertTrue(scroll in 0 until firstSteps, "$n: 'Primeiros passos' na lista exige scrollUntilVisible antes")
-            assertTrue(after.none { it.trim() == "- assertVisible: \"Primeiros passos\"" }, "$n: assertVisible direto na lista (fora da tela)")
+            val firstSteps = after.indexOfFirst { it.contains("\"Primeiros passos\"") && ("text:" in it || "visible:" in it) }
+            if (atBottom >= 0) assertTrue(atBottom in 0 until firstSteps, "$n: 'Primeiros passos' só depois de abrir a lista com scroll=bottom")
+            else {
+                assertTrue(scroll in 0 until firstSteps, "$n: 'Primeiros passos' na lista exige scrollUntilVisible antes")
+                assertTrue(after.none { it.trim() == "- assertVisible: \"Primeiros passos\"" }, "$n: assertVisible direto na lista (fora da tela)")
+            }
         }
     }
 
@@ -146,6 +152,8 @@ class MaestroScriptsTest {
                 val m = Regex("""openLink:\s*chesstier-debug://open/lessons/trail\?(\S*)""").find(line) ?: return@forEachIndexed
                 val completed = Regex("""completed=(\d+)""").find(m.groupValues[1])?.groupValues?.get(1)?.toInt() ?: 0
                 if (completed == 0) return@forEachIndexed
+                // `scroll=top|bottom` (QA #782) abre a lista já numa ponta: nada a subir; o teste da paisagem-fonte13 cobre essa forma.
+                if ("scroll=" in m.groupValues[1]) return@forEachIndexed
                 val next = lines.drop(i + 1).takeWhile { !it.startsWith("- openLink:") && it != "- stopApp" }
                 val header = next.indexOfFirst { "ANDAR 1 · ELO 0–400" in it && ("visible" in it || "text:" in it) }
                 assertTrue(header >= 0, "${f.name}: lista com completed=$completed sem referência ao cabeçalho")
@@ -162,6 +170,23 @@ class MaestroScriptsTest {
                 assertTrue(next.take(header).none { it.startsWith("- extendedWaitUntil") || it.startsWith("- assertVisible") } || up < header, "${f.name}: cabeçalho esperado antes de rolar")
             }
         }
+    }
+
+    // AC-LAY-01 (QA #782, paisagem-fonte13 1/3): rolar a lista de 15 lições em paisagem com fonte 1,3 sob carga era a origem da falha. O roteiro abre a lista
+    // JÁ no topo (`scroll=top`) para o cabeçalho e JÁ no fim (`scroll=bottom`) para "Primeiros passos", sem swipe nem scrollUntilVisible nessa tela.
+    @Test
+    fun `ac-lay-01 landscape script opens the lessons list at an end instead of scrolling it`() {
+        val lines = body("paisagem-fonte13").map { it.trim() }
+        val list = lines.indices.filter { lines[it].startsWith("- openLink:") && "open/lessons/trail" in lines[it] }
+        assertEquals(2, list.size, "uma abertura da lista para o cabeçalho e outra para o cartão")
+        val top = list.first { "scroll=top" in lines[it] }
+        val bottom = list.first { "scroll=bottom" in lines[it] }
+        val header = lines.indexOfFirst { it == "visible: \"ANDAR 1 · ELO 0–400\"" }
+        val card = lines.indexOfFirst { it == "visible: \"Primeiros passos\"" }
+        assertTrue(header > top && card > bottom && header < bottom, "cada espera vem depois da abertura certa")
+        val stop = lines.indices.first { it > bottom && lines[it] == "- stopApp" }
+        val onList = lines.subList(top, stop)
+        assertTrue(onList.none { it.startsWith("- swipe") || it.startsWith("- repeat:") || it.startsWith("- scrollUntilVisible") }, "sem rolagem na lista de lições: $onList")
     }
 
     // AC-VOZ-01..12, AC-REV-02, AC-JOG-01/07: cada roteiro `ac-*` cita o id no cabeçalho, nomeia os prints com o id e, se for de voz,
@@ -232,21 +257,6 @@ class MaestroScriptsTest {
         assertTrue("Date.now()" in lines.joinToString("\n"), "o roteiro mede o tempo de parede")
         assertTrue("output.t0" in check && "output.t1" in check, "a asserção usa o tempo de parede das duas leituras")
         assertTrue("< 12" !in check, "sem o limite fixo de 12 s")
-    }
-
-    // AC-LAY-01 (paisagem, fonte 1,3x): sob carga o scrollUntilVisible de 30 s e uma contagem fixa de swipes falharam (cabeçalho não apareceu com 8 swipes + 120 s).
-    // A subida é um loop de swipes `while notVisible` com limite de tentativas, e só depois a espera folgada e o assert.
-    @Test
-    fun `paisagem-fonte13 swipes up until the lesson list header is visible, with an attempt cap`() {
-        val text = body("paisagem-fonte13").joinToString("\n")
-        val head = text.substringBefore("assertVisible: \"ANDAR 1 · ELO 0–400\"").substringAfter("open/lessons/trail")
-        assertTrue("scrollUntilVisible" !in head, "a subida até o cabeçalho não usa scrollUntilVisible")
-        assertTrue(Regex("""repeat:\s*while:\s*notVisible:\s*text: "ANDAR 1 · ELO 0–400"\s*times: (\d+)""").containsMatchIn(head), "repeat while notVisible do cabeçalho, com times")
-        val times = Regex("""times: (\d+)""").find(head)!!.groupValues[1].toInt()
-        val (y0, y1) = Regex("""start:\s*50%,\s*(\d+)%\s*end:\s*50%,\s*(\d+)%""").find(head)!!.destructured
-        assertTrue(times * (y1.toInt() - y0.toInt()) / 100.0 * 1080 >= 3300, "o limite de swipes cobre menos de 3.300 px")
-        val wait = Regex("""visible: "ANDAR 1 · ELO 0–400"\s*timeout: (\d+)""").find(head)?.groupValues?.get(1)?.toInt() ?: 0
-        assertTrue(wait >= 120000, "espera folgada pelo cabeçalho")
     }
 
     // AC-JOG-07 (QA #782): a leitura 'antes' levou 17 s sob carga; t0 tem de ser gravado ANTES dela, senão o tempo de parede não cobre a leitura.

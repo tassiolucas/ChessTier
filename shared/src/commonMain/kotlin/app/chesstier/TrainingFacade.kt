@@ -533,7 +533,15 @@ class TrainingFacade(
         withTimeoutOrNull(120_000) { puzzleRun.first { it?.solved == true } } ?: return
         kotlinx.coroutines.delay(1_500) // the "acerto" line goes first; this one replaces it as the current balloon
         val clip = (writer as? LineWriter)?.clipById(speakerId(), app.chesstier.qa.DebugFreeSpeech.LONG_LINE_ID) ?: return
-        say(clip.text, true, List(PUZZLE_LONG_CLIPS) { clip.id })
+        speakDebugPuzzleLongClip(clip)
+    }
+
+    /**
+     * The puzzle screen shows the balloon of [lessonShown] (fed by [speakLesson]), not the match coach's [coachText] (fed by [say]): the debug long line has to
+     * go through the lesson channel, or its text never reaches the screen and the script waits for a balloon that does not exist (QA #782, ac-voz-05).
+     */
+    internal fun speakDebugPuzzleLongClip(clip: app.chesstier.coach.writer.VoiceClip) {
+        speakLesson(clip.text, true, List(PUZZLE_LONG_CLIPS) { clip.id })
     }
 
     suspend fun playDebugSpeech(speech: app.chesstier.qa.DebugFreeSpeech) {

@@ -194,3 +194,22 @@ enum class DebugFreeSpeech(val param: String) {
         }
     }
 }
+
+/**
+ * Debug `lessons/trail?scroll=top|bottom` (QA, #782): the list of the 15 lessons opens already at that end, so a script in landscape and font 1.3x
+ * needs no swipe to reach the header ("ANDAR 1 · ELO 0–400") or the "Primeiros passos" card (the list normally opens scrolled to the next lesson).
+ */
+enum class DebugListScroll(val param: String) {
+    TOP("top"),
+    BOTTOM("bottom"),
+    ;
+
+    companion object {
+        /** Null = no `scroll`; an unknown value fails so the launch is refused instead of silently ignored. */
+        fun parse(params: Map<String, String>): Result<DebugListScroll?> {
+            val raw = params["scroll"] ?: return Result.success(null)
+            return entries.firstOrNull { it.param == raw }?.let { Result.success(it) }
+                ?: Result.failure(IllegalArgumentException("scroll inválido: $raw"))
+        }
+    }
+}
