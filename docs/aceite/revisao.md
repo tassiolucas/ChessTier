@@ -25,3 +25,12 @@
 - **Roteiro:** desktop-print
 - **Issue/PR:** #355 (PR #370, #389, #429)
 - **Status conhecido:** entregue (PR).
+
+### AC-REV-04: nenhuma fala da Sarah cita cor de seta que não existe
+- **Pedido:** a seta tem uma cor só, a que mais contrasta com o tabuleiro (2026-11-23, AC-ANI-03); a fala gravada da revisão dizia "A seta verde mostra o que era melhor."
+- **Critério:** nenhuma fala do catálogo, e nenhum clipe gravado achado por um id do catálogo, cita cor de seta.
+- **Prova:** unit `ArrowColourInSpeechTest` (vermelho com a fala antiga, verde sem ela).
+- **Roteiro:** unit
+- **Issue/PR:** #737
+- **Status conhecido:** texto corrigido; a fala nova `REV.cena.custou.4` espera o lote 5 (#759). Até lá a cena "custou caro" usa `REV.cena.custou.2` e `.3`, já gravadas e sem cor.
+
