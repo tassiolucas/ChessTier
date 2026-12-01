@@ -28,13 +28,19 @@ appId: chesstier.app
 - setOrientation: LANDSCAPE_LEFT
 - waitForAnimationToEnd:
     timeout: 5000
-# Com completed=3 a lista abre rolada até a lição 4 (#531) e o cabeçalho sai da tela: rola para CIMA até ele aparecer inteiro.
-- scrollUntilVisible:
-    element:
-      text: "ANDAR 1 · ELO 0–400"
-    direction: UP
-    visibilityPercentage: 100
-    timeout: 30000
+# Com completed=3 a lista abre rolada até a lição 4 (#531) e o cabeçalho sai da tela, ~3.300 px acima (15 lições em fonte 1,3x).
+# Rolagem determinística em vez de scrollUntilVisible (que estourava o timeout de 30 s sob carga): 8 swipes de 70% da altura (~6.000 px
+# em 1080 px de altura; passar do topo é inofensivo), depois espera folgada pelo cabeçalho e assertVisible.
+- repeat:
+    times: 8
+    commands:
+      - swipe:
+          start: 50%, 20%
+          end: 50%, 90%
+          duration: 300
+- extendedWaitUntil:
+    visible: "ANDAR 1 · ELO 0–400"
+    timeout: 120000
 - assertVisible: "ANDAR 1 · ELO 0–400"
 - takeScreenshot: paisagem-fonte13-02-licoes
 # O cartão "Primeiros passos" é o último da lista (depois das 15 lições): só aparece depois de rolar.

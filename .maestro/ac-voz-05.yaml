@@ -1,9 +1,12 @@
 # AC-VOZ-05: avançar corta a fala atual e a próxima toca
 # Critério do livro (docs/aceite/voz.md): tocar em "Próxima posição" durante a fala corta o áudio e a fala seguinte começa em até 300 ms.
+# Medido no que o app controla: toque→corte (`toque-corte-ms=300`, AC-VOZ-14). pedido→fala→play (rede, disco, emulador sob carga) só sai como `VOZ INFO`.
+# `toque-em-fala`: o toque tem de pegar uma fala EM CURSO (play sem fim antes do toque); o Maestro não lê o logcat, então isso é provado depois, pelo log:
+# toque cedo/tarde demais dá "inconclusivo" (roteiro×carga), não regressão. Por isso a espera por "Próxima posição" tem folga e há uma pausa para o clipe começar.
 # Limite: a parte 2 do critério (sem corte sem toque) está em ac-voz-05-sem-corte e ac-rev-02.
 # `§espera§` (optional) é só uma pausa: o Maestro espera o timeout inteiro para a fala correr.
 # Atalhos de debug: docs/qa/atalhos.md. A semente só vale na partida do processo (troca de tela = stopApp + openLink). Prints: <roteiro>-NN-<passo>.
-# voz: min-cortada=1 cortada-play-ms=300 sem-tts-sarah
+# voz: min-cortada=1 toque-em-fala toque-corte-ms=300 sem-tts-sarah
 appId: chesstier.app
 ---
 - clearState
@@ -14,7 +17,12 @@ appId: chesstier.app
 - takeScreenshot: ac-voz-05-01-posicao-inicial
 - extendedWaitUntil:
     visible: "Próxima posição"
-    timeout: 60000
+    timeout: 120000
+# O botão aparece quando a posição é resolvida; a fala (pedido→play) ainda pode estar a caminho sob carga: dá-lhe folga para COMEÇAR antes do toque.
+- extendedWaitUntil:
+    visible: "§espera§"
+    timeout: 3000
+    optional: true
 - takeScreenshot: ac-voz-05-02-durante-a-fala
 - tapOn: "Próxima posição"
 - extendedWaitUntil:

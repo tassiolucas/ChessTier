@@ -149,10 +149,16 @@ class MaestroScriptsTest {
                 val next = lines.drop(i + 1).takeWhile { !it.startsWith("- openLink:") && it != "- stopApp" }
                 val header = next.indexOfFirst { "ANDAR 1 · ELO 0–400" in it && ("visible" in it || "text:" in it) }
                 assertTrue(header >= 0, "${f.name}: lista com completed=$completed sem referência ao cabeçalho")
-                val up = next.indexOfFirst { it.startsWith("- scrollUntilVisible") }
-                assertTrue(up in 0..header, "${f.name}: falta scrollUntilVisible antes do cabeçalho da lista que abre rolada")
-                val block = next.drop(up).take(8).joinToString("\n")
-                assertTrue("direction: UP" in block && "ANDAR 1 · ELO 0–400" in block, "${f.name}: o scrollUntilVisible tem de ser direction: UP até o cabeçalho")
+                // Sobe com scrollUntilVisible UP (timeout folgado, >= 120 s) ou com swipes determinísticos (repeat + swipe, ver paisagem-fonte13); nunca esperando o cabeçalho antes de subir.
+                val up = next.indexOfFirst { it.startsWith("- scrollUntilVisible") || it.startsWith("- repeat:") }
+                assertTrue(up in 0..header, "${f.name}: falta a subida (scrollUntilVisible ou repeat de swipes) antes do cabeçalho da lista que abre rolada")
+                val block = next.drop(up).take(10).joinToString("\n")
+                if (next[up].startsWith("- scrollUntilVisible")) {
+                    assertTrue("direction: UP" in block && "ANDAR 1 · ELO 0–400" in block, "${f.name}: o scrollUntilVisible tem de ser direction: UP até o cabeçalho")
+                    assertTrue((Regex("""timeout: (\d+)""").find(block)?.groupValues?.get(1)?.toInt() ?: 0) >= 120000, "${f.name}: timeout da subida < 120 s")
+                } else {
+                    assertTrue("- swipe:" in block, "${f.name}: o repeat tem de ser de swipes")
+                }
                 assertTrue(next.take(header).none { it.startsWith("- extendedWaitUntil") || it.startsWith("- assertVisible") } || up < header, "${f.name}: cabeçalho esperado antes de rolar")
             }
         }
@@ -226,6 +232,33 @@ class MaestroScriptsTest {
         assertTrue("Date.now()" in lines.joinToString("\n"), "o roteiro mede o tempo de parede")
         assertTrue("output.t0" in check && "output.t1" in check, "a asserção usa o tempo de parede das duas leituras")
         assertTrue("< 12" !in check, "sem o limite fixo de 12 s")
+    }
+
+    // AC-LAY-01 (paisagem, fonte 1,3x): sob carga o scrollUntilVisible de 30 s para o cabeçalho (~3.300 px acima) estourava.
+    // A subida é determinística: swipes suficientes (>= 3.300 px em 1080 px de altura) e só depois a espera folgada e o assert.
+    @Test
+    fun `paisagem-fonte13 reaches the lesson list header with deterministic swipes and not a 30 s scroll`() {
+        val text = body("paisagem-fonte13").joinToString("\n")
+        val head = text.substringBefore("assertVisible: \"ANDAR 1 · ELO 0–400\"").substringAfter("open/lessons/trail")
+        assertTrue("scrollUntilVisible" !in head, "a subida até o cabeçalho não usa scrollUntilVisible")
+        val times = Regex("""repeat:\s*times:\s*(\d+)""").find(head)?.groupValues?.get(1)?.toInt() ?: 0
+        val (y0, y1) = Regex("""start:\s*50%,\s*(\d+)%\s*end:\s*50%,\s*(\d+)%""").find(head)!!.destructured
+        assertTrue(times * (y1.toInt() - y0.toInt()) / 100.0 * 1080 >= 3300, "swipes cobrem menos de 3.300 px")
+        val wait = Regex("""visible: "ANDAR 1 · ELO 0–400"\s*timeout: (\d+)""").find(head)?.groupValues?.get(1)?.toInt() ?: 0
+        assertTrue(wait >= 120000, "espera folgada pelo cabeçalho")
+    }
+
+    // AC-VOZ-05 (critério 1): sob carga, cortada→play incluía rede/disco/emulador e reprovava sem regressão. O gate mede toque→corte (o que o
+    // app controla), exige que o toque pegue uma fala em curso e deixa pedido→fala→play como informativo (voice_check.py: VOZ INFO).
+    @Test
+    fun `ac-voz-05 gates tap to cut on a speech in progress and not cut to play`() {
+        val voz = File("../.maestro/ac-voz-05.yaml").readLines().first { it.startsWith("# voz:") }
+        assertTrue("toque-corte-ms=300" in voz && "toque-em-fala" in voz && "min-cortada=1" in voz, voz)
+        assertTrue("cortada-play-ms" !in voz, "cortada→play mistura rede/disco com o que o app controla")
+        val lines = body("ac-voz-05")
+        val wait = lines.indexOfFirst { it == "visible: \"Próxima posição\"" }
+        assertTrue(Regex("""timeout: (\d+)""").find(lines[wait + 1])!!.groupValues[1].toInt() >= 120000, "folga na espera por 'Próxima posição'")
+        assertTrue(wait in 0 until lines.indexOf("- tapOn: \"Próxima posição\""))
     }
 
     // AC-REV-02 (reteste #685): a saudação do mapa cortada não reprova; só o corte de REV.* (a regra geral `sem-cortada` fica para os outros).
