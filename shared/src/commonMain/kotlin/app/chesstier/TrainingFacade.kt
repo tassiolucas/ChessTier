@@ -551,8 +551,17 @@ class TrainingFacade(
         withTimeoutOrNull(120_000) { puzzleRun.first { it?.solved == true } } ?: return
         kotlinx.coroutines.delay(1_500) // the "acerto" line goes first; this one replaces it as the current balloon
         val clip = (writer as? LineWriter)?.clipById(speakerId(), app.chesstier.qa.DebugFreeSpeech.LONG_LINE_ID) ?: return
-        say(clip.text, true, List(PUZZLE_LONG_CLIPS) { clip.id })
+        // A tela da lição só mostra o balão do texto que ELA pede (`lessonShown == texto da tela`): a fala longa entra pelo mesmo caminho da
+        // lição (a tela troca o balão para este texto e fala por [speakLesson]), senão o áudio tocava com o balão de outra fala (AC-VOZ-05, gate v6).
+        debugLongIds = List(PUZZLE_LONG_CLIPS) { clip.id }
+        _debugPuzzleLine.value = clip.text
     }
+
+    private var debugLongIds: List<String> = emptyList()
+    private val _debugPuzzleLine = MutableStateFlow<String?>(null)
+
+    /** Texto da fala longa de debug (`solve=1&fala=longa`) que a tela de quebra-cabeça da lição mostra no lugar do acerto; null fora do atalho. */
+    val debugPuzzleLine: StateFlow<String?> = _debugPuzzleLine
 
     suspend fun playDebugSpeech(speech: app.chesstier.qa.DebugFreeSpeech) {
         withTimeoutOrNull(60_000) { gameActive.first { it } } ?: return
@@ -1147,6 +1156,7 @@ class TrainingFacade(
 
     /** Leaves the puzzle; one not yet solved counts as failed (rating down, back in the review queue). */
     suspend fun endPuzzle() {
+        _debugPuzzleLine.value = null
         val session = puzzleSession ?: return
         puzzleSession = null
         trailPuzzle = null
@@ -1986,7 +1996,8 @@ class TrainingFacade(
         // A lição é da Sarah: voz e pacote dela, qualquer que seja o coach ativo; sem áudio fica só em texto, nunca no TTS (#643).
         voicePack?.prefetch(app.chesstier.lessons.TutorLessons.SARAH.tutorId)
         app.chesstier.speech.VoiceTrace.stage(app.chesstier.speech.VoiceTrace.PEDIDO)
-        speech.speak(text, ids, owner = SARAH_ID, follow = true) { _lessonShown.value = text }
+        val spoken = if (ids.isEmpty() && text == _debugPuzzleLine.value) debugLongIds else ids
+        speech.speak(text, spoken, owner = SARAH_ID, follow = true) { _lessonShown.value = text }
     }
 
     /**
@@ -2030,6 +2041,7 @@ class TrainingFacade(
         lessonOpeningPending = false
         speech.discard(SpeechQueue.CAUSE_LEAVE) // sair: corta e descarta a sequência pendente sem mostrar o texto dela
         _lessonShown.value = null
+        _debugPuzzleLine.value = null
         speech.endSession("lição")
     }
 

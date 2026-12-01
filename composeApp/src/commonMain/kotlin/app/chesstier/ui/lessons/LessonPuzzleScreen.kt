@@ -189,11 +189,13 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
         val hint = current.hint
         val phase = rememberSolvePhase(current.solved, current.fen)
         val tableNotice by facade.puzzleTableNotice.collectAsState()
+        val debugLine by facade.debugPuzzleLine.collectAsState()
         // Sarah fala a abertura, o acerto e a ajuda (catálogo, #623); o resto é estado da tela e só aparece no balão.
         val first = redoIndex == null && progress.positionsSolved == 0
         val solvedSeed = progress.positionsSolved + (redoIndex ?: 0)
         val hintLine = lessonPuzzleHint(current.hint)
         val (message, mood, aloud, detail) = when {
+            current.solved && debugLine != null -> Bubble(requireNotNull(debugLine), Expression.CELEBRATING, true) // atalho de debug `fala=longa` (AC-VOZ-05)
             current.solved -> Bubble(
                 lines.pick(stop.number, LessonMoment.RIGHT, solvedSeed)
                     ?: stringResource(if (phase == SolvePhase.CELEBRATING) Res.string.solve_bubble else Res.string.lesson_puzzle_right),
