@@ -69,7 +69,7 @@ class VoiceFacadeTest {
             writer = Writer(),
             speech = SpeechQueue(engine, CoroutineScope(Dispatchers.Unconfined)),
             voicePack = repo,
-        )
+        ).also { it.assumePresented("sarah") } // AC-VOZ-15: Sarah já apresentada nas Lições
         return Triple(facade, net, engine)
     }
 
