@@ -217,6 +217,17 @@ class MaestroScriptsTest {
         assertTrue(after.any { it.startsWith("- assertTrue:") && "antes" in it && "depois" in it }, "compara as duas leituras")
     }
 
+    // AC-JOG-07 (estabilidade sob carga): o limite fixo de 12 s quebrava quando o emulador sobrecarregado alongava os toques.
+    // A asserção compara a diferença do relógio com o tempo de parede entre as duas leituras: parado fora da aba, ela fica ~20 s abaixo dele.
+    @Test
+    fun `ac-jog-07 compares the clock with the wall time between readings instead of a fixed limit`() {
+        val lines = body("ac-jog-07")
+        val check = lines.single { it.startsWith("- assertTrue:") }
+        assertTrue("Date.now()" in lines.joinToString("\n"), "o roteiro mede o tempo de parede")
+        assertTrue("output.t0" in check && "output.t1" in check, "a asserção usa o tempo de parede das duas leituras")
+        assertTrue("< 12" !in check, "sem o limite fixo de 12 s")
+    }
+
     // AC-REV-02 (reteste #685): a saudação do mapa cortada não reprova; só o corte de REV.* (a regra geral `sem-cortada` fica para os outros).
     @Test
     fun `ac-rev-02 checks cuts only for the review lines`() {
