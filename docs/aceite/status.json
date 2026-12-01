@@ -971,6 +971,12 @@
     "status": "pendente",
     "ultima_evidencia": "entregue (PR do #753); falta o vídeo no aparelho."
   },
+  "AC-VOZ-15": {
+    "issue": "#779",
+    "roteiro": "unit (TutorOnlySpeaksAfterPresentedTest, TutorPresentationTest)",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR do #779); falta o vídeo no aparelho."
+  },
   "AC-TRE-17": {
     "issue": "#753",
     "roteiro": "unit e maestro",

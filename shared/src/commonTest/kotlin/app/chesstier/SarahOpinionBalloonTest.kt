@@ -57,6 +57,7 @@ class SarahOpinionBalloonTest {
         val writer = RecordingWriter()
         val progress = LocalProgressRepository(InMemoryKeyValueStore())
         progress.saveProfile(PlayerProfile(name = "Ana", coachId = coachId))
+        progress.markIntroVideoSeen("sarah") // AC-VOZ-15: apresentada nas Lições
         val facade = TrainingFacade(
             random = Random(1), board = MockChessnutBoard(), engine = TeachEngine(*black.toTypedArray()), progress = progress, writer = writer,
             analyst = MaterialAnalysisEngine(), sessions = SessionRepository(InMemoryKeyValueStore()),

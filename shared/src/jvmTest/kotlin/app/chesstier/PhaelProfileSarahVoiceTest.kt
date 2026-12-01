@@ -94,6 +94,7 @@ class PhaelProfileSarahVoiceTest {
             kotlinx.coroutines.runBlocking {
                 progress.saveProfile(PlayerProfile().copy(coachId = "phael", gamesPlayed = if (greeted) 3 else 0))
                 if (greeted) progress.markTutorGreeted("phael")
+                progress.markIntroVideoSeen("sarah") // AC-VOZ-15: apresentada nas Lições
             }
         }
     }

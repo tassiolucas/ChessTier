@@ -1674,7 +1674,23 @@ class TrainingFacade(
     /** What to play now (the cached file, else Pending until the pack downloads). */
     fun introVideoSourceNow(tutorId: String): app.chesstier.lessons.IntroVideoSource = assets.introVideoSourceNow(tutorId)
 
-    suspend fun markIntroVideoSeen(tutorId: String) = progress.markIntroVideoSeen(tutorId)
+    suspend fun markIntroVideoSeen(tutorId: String) {
+        progress.markIntroVideoSeen(tutorId)
+        presentedIntros = presentedIntros + tutorId
+    }
+
+    /** Só na memória, sem gravar: lançamentos roteirizados (debug) pulam direto para a partida e tratam o tutor como apresentado. */
+    fun assumePresented(tutorId: String) { presentedIntros = presentedIntros + tutorId }
+
+    /** Tutores cuja apresentação nas Lições já aconteceu (vídeo ou cartão visto); carregado no [initialize]. */
+    private var presentedIntros: Set<String> = emptySet()
+
+    /**
+     * AC-VOZ-15 (#779): [tutorId] já foi apresentado no modo Lições? Só então ele fala com a pessoa (saudação, convite, voz no Início,
+     * no Mapa e no Jogo livre). Dentro de uma lição (partida da trilha) a apresentação já aconteceu: a pessoa só chega lá pelo cartão do tutor.
+     */
+    fun isPresented(tutorId: String): Boolean =
+        trailMatch != null || app.chesstier.lessons.TutorPresentation.presented(tutorId, presentedIntros, _lessons.value)
 
     /** lição 1 "Primeiros passos" finished, or skipped by the "Já sei jogar" test (#477): completes Sarah's stop 1 once. */
     suspend fun completeFirstSteps() {
@@ -1886,6 +1902,8 @@ class TrainingFacade(
         onShown: () -> Unit = {},
     ) {
         if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
+        // AC-VOZ-15: tutor ainda não apresentado nas Lições não tem voz; o balão de texto segue (a legenda do que ele já diria no jogo).
+        val aloud = aloud && isPresented(owner)
         // O balão entra quando o áudio dele está pronto (ou já, sem voz); o balão novo corta a fala anterior (#650).
         val show = {
             _coachChip.value = null
@@ -2319,7 +2337,9 @@ class TrainingFacade(
         // Players from before #438 already know their coach: no introduction for them.
         if (p.gamesPlayed > 0 && !progress.tutorGreeted(p.coachId)) progress.markTutorGreeted(p.coachId)
         // Com partida salva para retomar, a fala de abertura é a de retomada; a saudação brigaria com ela.
-        if (!hasGameToResume()) {
+        presentedIntros = presentedIntros + app.chesstier.lessons.TutorLessons.all.map { it.tutorId }.filter { progress.introVideoSeen(it) }
+        // AC-VOZ-15: quem ainda não foi apresentado nas Lições não saúda nem convida na abertura (a saudação volta depois da apresentação).
+        if (!hasGameToResume() && isPresented(speakerId())) {
             if (progress.tutorGreeted(p.coachId)) {
                 sayFixed("MAPA", "volta", "Bom te ver de volta. Pronto para mais uma?", fallbackAloud = false) // #265: text only, except for a tutor with a voice catalog (#651)
             } else {
@@ -2343,6 +2363,7 @@ class TrainingFacade(
     /** #438: at the start of a game, the introduction (first game with this tutor) or a drawn line, never the previous one. */
     private suspend fun openGame() {
         if (inOpeningBookMatch) return // #522: the Academy opening game has no tutor greeting
+        if (!isPresented(speakerId())) return // AC-VOZ-15: sem convite de abertura antes da apresentação
         val tutorId = _profile.value.coachId
         when {
             !progress.tutorGreeted(tutorId) -> introduceCoach(tutorId)

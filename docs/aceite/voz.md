@@ -142,3 +142,18 @@
 - **Roteiro:** unit (`SpeechQueuePacingTest`) e maestro
 - **Issue/PR:** #753
 - **Status conhecido:** entregue (PR do #753), falta o vídeo no aparelho. `ReadPacing.READING` (180 ms por palavra, mínimo 2 s, pausa 0,4 s) ligado no Android e no iOS; o desktop e os testes seguem sem espera.
+
+### AC-VOZ-15: nenhum tutor fala antes de ser apresentado nas Lições
+- **Pedido:** "ao abrir o app, a voz da Sarah, como primeira tutora, já convida para jogar, antes de a pessoa conhecê-la. Os tutores são sempre adversários, liberados um depois do outro; um tutor só fala com a pessoa (saudação, convite, voz na tela inicial) depois de ter sido apresentado no modo Lições" (2026-12-01, #779)
+- **Critério:**
+  1. Regra por tutor, ligada ao estado "apresentado" (`TutorPresentation.presented`: a pessoa passou pelo vídeo/cartão do tutor nas Lições, ou já começou as lições dele).
+  2. Instalação nova: na abertura do app nenhum tutor fala (sem voz e sem balão de saudação/"Bom te ver de volta"/"Prazer em te conhecer").
+  3. Tutor não apresentado não tem voz no Início, no Mapa nem no Jogo livre, e a partida não abre com a fala-convite de abertura. O balão de comentário do jogo segue em texto.
+  4. Depois da apresentação da Sarah nas Lições, a saudação da abertura volta como era. O mesmo vale para cada tutor seguinte, com a apresentação dele.
+  5. Dentro das Lições (a apresentação, o cartão e as partidas da trilha) o tutor fala normalmente.
+  - Notificações: o app ainda não tem notificações; quando tiver, passam pela mesma regra.
+- **Prova:** log. Instalação nova na tag `ChessTier/Voice`: nenhuma linha `fala owner=<tutor>` com `motor` de áudio antes da apresentação; depois da apresentação, `play MAPA.…` na abertura. Junto, um vídeo.
+- **Roteiro:** unit (`TutorOnlySpeaksAfterPresentedTest`, `TutorPresentationTest`)
+- **Issue/PR:** #779
+- **Status conhecido:** entregue (PR do #779). Em lançamento roteirizado de debug (`skipWelcome`) a Sarah conta como apresentada só na memória, para os roteiros maestro de voz seguirem valendo. Texto fixo "Vamos jogar? Escolha a cor…" da tela de começar partida não é fala e ficou.
+

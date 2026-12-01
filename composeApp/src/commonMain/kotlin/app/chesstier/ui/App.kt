@@ -100,6 +100,8 @@ fun ChessTierApp(
     var seenIntros by rememberSaveable { mutableStateOf("") }
     // Without the welcome the default board counts as chosen, so it does not come back.
     LaunchedEffect(skipWelcome) { if (skipWelcome) facade.boardPreference.select(facade.boardPreference.selected) }
+    // Scripted launches (debug) land straight in a game: Sarah counts as presented in memory only, or her voice (AC-VOZ-15) would be mute in every script.
+    LaunchedEffect(skipWelcome) { if (skipWelcome) facade.assumePresented(TutorLessons.SARAH.tutorId) }
     val journey by facade.journey.collectAsState()
     val profile by facade.profile.collectAsState()
     val recentGames by facade.recentGames.collectAsState()
@@ -438,6 +440,7 @@ fun ChessTierApp(
                                             onChallenge = {
                                                 if (destination.startsLessons) {
                                                     // Lesson 1 follows the presentation (the board was chosen in the welcome, #346).
+                                                    scope.launch { facade.markIntroVideoSeen(opponent.id) } // AC-VOZ-15: from here on the tutor may speak
                                                     stack = stack.pop()
                                                     val tutor = TutorLessons.all.firstOrNull { it.tutorId == opponent.id && it.lessons.isNotEmpty() }
                                                         ?: return@IntroScreen
