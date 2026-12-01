@@ -185,11 +185,23 @@ enum class DebugFreeSpeech(val param: String) {
 
     /** Opens the teaching moment (question, explanation and the "Seguir jogando" / "Tentar de novo" / "Voltar meu lance" buttons). */
     TEACHING("ensino"),
+
+    /** AC-VOZ-13: a fala de rotina da Sarah e, logo atrás, a narração `PARTIDA.mova` do adversário (lance injetado, sem motor): têm de sair nessa ordem, sem corte. */
+    SEQUENCE("sequencia"),
+
+    /** AC-VOZ-13: a fala de rotina longa e, no meio dela, o alerta de erro grave: o alerta corta a fala (`por: erro grave`). */
+    SEVERE_MISTAKE("erro-grave"),
     ;
 
     companion object {
         /** Catalog id of the line [LONG] speaks. */
         const val LONG_LINE_ID = "OPINIAO.queen_early_poor.1"
+
+        /** Catalog id of the severe-mistake line [SEVERE_MISTAKE] speaks (`ERRO.captura.1`). */
+        const val SEVERE_LINE_ID = "ERRO.captura.1"
+
+        /** How long after the routine line is on the air the [SEVERE_MISTAKE] alert arrives. */
+        const val ALERT_AFTER_MS = 1_500L
 
         /** Null = no `fala`; an unknown value is [Invalid] so the launch is refused instead of silently ignored. */
         fun parse(params: Map<String, String>): Result<DebugFreeSpeech?> {

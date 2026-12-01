@@ -191,6 +191,8 @@ class DebugSeedTest {
         assertEquals(null, DebugFreeSpeech.parse(emptyMap()).getOrThrow())
         assertEquals(DebugFreeSpeech.LONG, DebugFreeSpeech.parse(mapOf("fala" to "longa")).getOrThrow())
         assertEquals(DebugFreeSpeech.TEACHING, DebugFreeSpeech.parse(mapOf("fala" to "ensino")).getOrThrow())
+        assertEquals(DebugFreeSpeech.SEQUENCE, DebugFreeSpeech.parse(mapOf("fala" to "sequencia")).getOrThrow()) // AC-VOZ-13
+        assertEquals(DebugFreeSpeech.SEVERE_MISTAKE, DebugFreeSpeech.parse(mapOf("fala" to "erro-grave")).getOrThrow()) // AC-VOZ-13
         assertTrue(DebugFreeSpeech.parse(mapOf("fala" to "curta")).isFailure)
     }
 }

@@ -27,10 +27,11 @@ Há **uma única saída** para o TTS: `PackSpeechEngine.fallback`, que só chama
 | Item | Textos | Caracteres |
 |---|---|---:|
 | Caso 2 | "Sua vez." | 8 |
+| Revisão (#737) | `REV.cena.custou.4` "Esse lance custou caro. A seta mostra o que era melhor." | 55 |
 | Caso 1, 30 famílias mais frequentes | "Essa é a <Família>." | 837 |
 | Caso 1, as 110 famílias | idem | 3002 |
 
-**Total estimado do lote 5: 3010 caracteres** (todas as famílias + "Sua vez."); a versão enxuta (30 famílias) é 845. Texto curto de propósito (sem a explicação das `NOME.NN` longas, que já existem para 31 famílias). As 30 famílias mais frequentes:
+**Total estimado do lote 5: 3065 caracteres** (todas as famílias + "Sua vez." + a fala da revisão #737); a versão enxuta (30 famílias) é 900. Texto curto de propósito (sem a explicação das `NOME.NN` longas, que já existem para 31 famílias). As 30 famílias mais frequentes:
 
 | Família | Linhas no livro | Caracteres |
 |---|---:|---:|

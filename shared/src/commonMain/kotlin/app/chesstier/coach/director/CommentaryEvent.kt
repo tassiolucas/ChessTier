@@ -33,7 +33,7 @@ enum class CommentaryEvent(val eventClass: EventClass, val priority: Int) {
     /** Troca. */
     P5(EventClass.C, 40),
     /** Nome da abertura. */
-    P6(EventClass.C, 60),
+    P6(EventClass.L, 60), // nomear a família ao entrar nela (AC-TUT-06, #740): só o intervalo mínimo, não a janela de rotina
     /** Saiu do livro. */
     P7(EventClass.C, 45),
     /** Fase nova. */

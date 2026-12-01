@@ -52,7 +52,7 @@
 - **Critério:** ao jogar 1.e4 e5 2.Cf3 Cc6 3.Bc4, o tutor diz o nome (Italiana) e a ideia, na voz da Sarah.
 - **Prova:** log com a fala de NOME com `motor=pack`. Junto, um vídeo.
 - **Roteiro:** maestro
-- **Issue/PR:** #228 (fechada), #637 (aberta), #581 (aberta)
+- **Issue/PR:** #228 (fechada), #637 (aberta), #581 (aberta), #740
 - **Status conhecido:** **não confirmado.**
   - Ele nunca ouviu no aparelho em 14/11.
   - Hoje os nomes de abertura estão fora do catálogo de voz.

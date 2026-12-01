@@ -120,9 +120,12 @@ class LessonVoiceRealManifestTest {
 
     private companion object { const val WAIT_LIMIT_MS = 20_000L }
 
+    /** Clipes que seguem no pacote publicado mas saíram do catálogo (o áudio diz algo que não vale mais). */
+    private val retiredIds = setOf("REV.cena.custou.1") // #737: dizia "seta verde"; a seta tem cor única
+
     private fun idsOf(prefix: String): List<String> =
         Json.parseToJsonElement(manifest).jsonObject.getValue("lines").jsonObject.values
-            .map { it.jsonObject.getValue("id").jsonPrimitive.content }.filter { it.startsWith(prefix) }.sorted()
+            .map { it.jsonObject.getValue("id").jsonPrimitive.content }.filter { it.startsWith(prefix) && it !in retiredIds }.sorted()
 
     @Test fun firstStepsLinesPlayWithTheirIds() = speakAll("PASSOS", idsOf("PASSOS."))
 

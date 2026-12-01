@@ -26,6 +26,9 @@ class MainActivity : ComponentActivity() {
     /** Null while [app.chesstier.startup.AppStartup] runs off Main (#601); the window is blank until then. */
     private var facade by mutableStateOf<app.chesstier.TrainingFacade?>(null)
 
+    /** #728: estado de primeiro plano DESTA Activity, reaplicado ao publicar o facade (o onStart pode vir antes dele). */
+    private val foreground = app.chesstier.speech.ForegroundSync()
+
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { result ->
@@ -75,6 +78,7 @@ class MainActivity : ComponentActivity() {
                 createFacade = { debugSeedFrom(applicationContext, intent); AndroidBoardRegistry.facade() },
             ).run()
             facade = started.facade
+            foreground.attach(started.facade::setAppForeground)
             trace.mark("facade-published")
             if (started.firebaseActive) {
                 launch(Dispatchers.Default) { app.chesstier.config.platformAppConfig().refresh() }
@@ -94,11 +98,11 @@ class MainActivity : ComponentActivity() {
     // Em segundo plano o coach não fala (#612): o áudio é cortado e o texto continua no balão.
     override fun onStart() {
         super.onStart()
-        facade?.onAppForeground()
+        foreground.onStart()
     }
 
     override fun onStop() {
-        facade?.onAppBackground()
+        foreground.onStop()
         super.onStop()
     }
 
