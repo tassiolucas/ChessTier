@@ -34,6 +34,6 @@ appId: chesstier.app
     optional: true
 - takeScreenshot: ac-voz-13-sequencia-02-narracao
 - extendedWaitUntil:
-    visible: "§fim-da-narracao§"
+    visible: "§espera§"
     timeout: 8000
     optional: true
