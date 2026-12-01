@@ -26,6 +26,8 @@ appId: chesstier.app
     visible: "§espera§"
     timeout: 3000
     optional: true
+# t0 ANTES da leitura 'antes': sob carga a leitura levou 17 s e o tempo de parede entre as leituras tem de cobri-la.
+- evalScript: ${output.t0 = Date.now()}
 - copyTextFrom:
     text: "[0-9]+:[0-9]{2}"
     index: 1
@@ -45,6 +47,7 @@ appId: chesstier.app
 - copyTextFrom:
     text: "[0-9]+:[0-9]{2}"
     index: 1
-- evalScript: ${output.depois = maestro.copiedText}
-# m:ss em segundos; contagem progressiva ou regressiva, só importa a distância. Os toques e a leitura levam poucos segundos; 20 s correndo passariam do limite de 12 s.
-- assertTrue: ${Math.abs((parseInt(output.depois.split(':')[0]) * 60 + parseInt(output.depois.split(':')[1])) - (parseInt(output.antes.split(':')[0]) * 60 + parseInt(output.antes.split(':')[1]))) < 12}
+- evalScript: ${output.depois = maestro.copiedText; output.t1 = Date.now()}
+# m:ss em segundos; contagem progressiva ou regressiva, só importa a distância. Sob carga (emulador lento) os toques alongam e um limite fixo reprova à toa:
+# compara-se com o tempo de parede entre as duas leituras (t0, t1, em ms). Relógio correndo fora da aba andaria ~o tempo de parede; parado, anda ~20 s a menos. Exige >= 10 s de folga.
+- assertTrue: ${Math.abs((parseInt(output.depois.split(':')[0]) * 60 + parseInt(output.depois.split(':')[1])) - (parseInt(output.antes.split(':')[0]) * 60 + parseInt(output.antes.split(':')[1]))) < (output.t1 - output.t0) / 1000 - 10}

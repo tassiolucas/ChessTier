@@ -63,6 +63,36 @@ class VoiceCheckTest(unittest.TestCase):
         self.assertTrue(run(good, "sem-cortada"))
         self.assertFalse(run([L("12:00:00.000", "play A 1")], "sem-cortada"))
 
+    # AC-VOZ-05 (critério 1), medido no que o app controla: toque→corte em até 300 ms; a demora de pedido→fala→play sob carga é só informativa.
+    def test_ac_voz_05_tap_to_cut_is_the_gated_number_and_the_clip_load_is_informative(self):
+        def tap(cut_dt, play_dt):
+            return [fala("12:00:00.000", "A"), L("12:00:00.100", "play A 1"),
+                    L("12:00:02.000", "tempo toque acao=proxima-posicao dt=0"),
+                    L("12:00:02.050", f"tempo corte acao=proxima-posicao dt={cut_dt}"),
+                    L("12:00:02.900", "tempo posicao acao=proxima-posicao dt=900"),
+                    L("12:00:03.200", "tempo pedido acao=proxima-posicao dt=1200"),
+                    L("12:00:03.300", "tempo fala acao=proxima-posicao dt=1300"),
+                    L("12:00:04.000", f"tempo play acao=proxima-posicao dt={play_dt}")]
+        info = []
+        # Emulador sobrecarregado: o clipe só toca 2,0 s depois do toque, mas o corte foi em 50 ms: passa (antes reprovava por cortada→play).
+        self.assertFalse(vc.check("\n".join(tap(50, 2000)), ["toque-corte-ms=300"], info))
+        self.assertTrue(any("toque→corte 50 ms" in i and "play=2000ms" in i for i in info))
+        # O app demorando para cortar (defeito que o critério pega): reprova.
+        self.assertTrue(run(tap(450, 2000), "toque-corte-ms=300"))
+        self.assertTrue(run([fala("12:00:00.000", "A")], "toque-corte-ms=300"))  # o app nem registrou o toque
+        # Com `espera` da legenda (AC-VOZ-14) é o fim da espera que conta.
+        waited = tap(50, 900)
+        waited.insert(3, L("12:00:02.100", "tempo espera acao=proxima-posicao dt=100"))
+        self.assertFalse(run(waited, "toque-corte-ms=300"))
+
+    # AC-VOZ-05: o toque tem de pegar uma fala EM CURSO; senão o roteiro é inconclusivo (carga), não regressão.
+    def test_ac_voz_05_tap_must_hit_a_speech_in_progress(self):
+        toque = L("12:00:02.000", "tempo toque acao=proxima-posicao dt=0")
+        self.assertFalse(run([L("12:00:00.100", "play A 1"), toque], "toque-em-fala"))
+        self.assertTrue(run([toque], "toque-em-fala"))  # a fala ainda nem tinha tocado
+        done = [L("12:00:00.100", "play A 1"), L("12:00:01.500", "balão sarah com áudio [A] 1/1"), toque]
+        self.assertTrue(run(done, "toque-em-fala"))  # a fala já tinha acabado: nada a cortar
+
     # AC-VOZ-13: o erro grave corta a fala de rotina (`por: erro grave`); qualquer outro corte sem toque reprova.
     def test_ac_voz_13_alert_cut_is_the_only_cut(self):
         alert = [L("12:00:00.000", "balão sarah cortada [OPINIAO.x.1] 0/1 (cortadas 1) por: erro grave")]
