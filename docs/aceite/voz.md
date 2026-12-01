@@ -88,11 +88,11 @@
 
 ### AC-VOZ-09: voz menos estridente, "aveludada"
 - **Pedido:** "a voz da Sara está muito estridente … mais aveludada, como se fosse um diálogo mesmo para um celular" (2026-11-26)
-- **Critério:** o Tássio escolhe um tratamento no A/B (A, B, C ou D). As 659 falas são reprocessadas com um novo `voiceVersion`, e o app usa esse pacote.
-- **Prova:** o manifest do pacote com o novo `voiceVersion`, a escolha registrada em `aprovacoes.json` e a escuta dele.
-- **Roteiro:** unit (manifest) e escuta do Dono
-- **Issue/PR:** #652 (aberta; PR #658 parcial)
-- **Status conhecido:** não feito. Espera a escolha dele no A/B (artifact `VQZcLrYXYotSxzFa5ZtBmZ`).
+- **Critério:** o Tássio escolheu o tratamento **B** (Mesa, 2026-11-30): `highpass=f=70,equalizer=f=250:t=q:w=1.0:g=2,equalizer=f=3500:t=q:w=1.2:g=-3,deesser=i=0.7,highshelf=f=5000:g=-7,lowpass=f=7000,loudnorm=I=-19:TP=-3:LRA=11`. As 659 falas são reprocessadas do áudio bruto já gerado (sem créditos) como `sarah/2`, e o app (e o pacote inicial do APK) usa esse pacote.
+- **Prova:** o manifest `sarah/2` (659 falas, hashes da versão 2), a cadeia exata travada em teste (`TreatmentBTest`), o app pedindo `sarah/2` (`SarahVoiceVersionTest`) e a escuta do Dono no aparelho. Medição de loudness antes/depois em 5 falas no PR.
+- **Roteiro:** unit (cadeia e manifest) e escuta do Dono
+- **Issue/PR:** #652 (PR #658 parcial; PR do tratamento B: ver #652)
+- **Status conhecido:** pacote `sarah/2` gerado local; **a publicação na R2 é do Gestor** (`publish_pack.py`). O build do APK baixa o pacote inicial de `sarah/2`: enquanto não for publicado, o job `apk` do CI não fecha. Falta a escuta do Dono.
 
 ### AC-VOZ-10: frases de conceito podem citar o tipo de peça
 - **Pedido:** "Pode manter não tem problema." (2026-11-24), sobre frases como "torre na sétima"
