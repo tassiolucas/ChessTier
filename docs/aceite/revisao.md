@@ -42,3 +42,35 @@
 - **Roteiro:** unit
 - **Issue/PR:** #778
 - **Status conhecido:** corrigido o loop de quadros do balão sincronizado com a voz; confirmar no aparelho (GC e rotação) no QA.
+
+### AC-REV-06: ao pular para longe no histórico, o tabuleiro anima todos os lances do caminho, rápido e desacelerando
+- **Pedido:** "ao ir ou voltar no histórico para um ponto distante (Anterior e Próximo dos lances-chave, as setas e os toques na barra de lances, o início e o fim), o tabuleiro anima todos os lances intermediários; começa rápida e vai desacelerando, até o último lance tocar na velocidade normal do jogo" (Tássio, 2026-11-30, issue #773)
+- **Critério:** nos dois históricos (a partida com a barra de lances e a revisão com os lances-chave), cada salto de mais de um lance mostra os lances do caminho em sequência, e cada lance faz a peça deslizar. A velocidade começa alta e cai a cada lance; o último lance dura o mesmo que um lance normal do jogo (`AnimationSpeed.slideMs`). Um salto de N lances termina em no máximo cerca de 1,5 s, qualquer que seja N (acima de ~90 lances, vários lances dividem um quadro). Voltar anima de trás para frente.
+- **Prova:** vídeo (`adb screenrecord`) de um salto longo para a frente e para trás, e unit com relógio virtual (duração total, ordem dos lances, velocidade decrescente).
+- **Roteiro:** unit e maestro
+- **Issue/PR:** #773
+- **Status conhecido:** em desenvolvimento (PR da #773).
+
+### AC-REV-07: toques repetidos seguem para o destino mais recente, sem recomeçar nem empilhar
+- **Pedido:** "com debounce: se a pessoa tocar várias vezes seguidas, a animação segue para o destino mais recente sem recomeçar nem empilhar; quando os toques param, ela termina desacelerando até lá" (Tássio, 2026-11-30, issue #773)
+- **Critério:** há uma única animação por vez; um toque novo só troca o destino. Depois de qualquer sequência de toques, o tabuleiro e a barra de lances mostram o mesmo lance e é o do último toque. Enquanto a animação anda, o tabuleiro não aceita lance novo.
+- **Prova:** unit com relógio virtual (toques em sequência e invertendo o sentido) e vídeo de toques rápidos em "Próximo" e na barra.
+- **Roteiro:** unit e maestro
+- **Issue/PR:** #773
+- **Status conhecido:** em desenvolvimento (PR da #773).
+
+### AC-REV-08: captura, roque e promoção ficam certos durante a animação rápida
+- **Pedido:** critério da issue #773: "capturas, roque e promoção ficam corretos na animação rápida" (Tássio, 2026-11-30)
+- **Critério:** em cada lance do caminho a posição mostrada é exatamente a da partida naquele lance (peça capturada some, roque move torre e rei, promoção troca o peão pela peça) e, ao fim, é a do destino.
+- **Prova:** unit sobre uma partida com captura, roque curto e longo, en passant e promoção, comparando cada posição da animação com a da partida.
+- **Roteiro:** unit
+- **Issue/PR:** #773
+- **Status conhecido:** em desenvolvimento (PR da #773).
+
+### AC-REV-09: com "reduzir animações" do sistema, o salto é direto
+- **Pedido:** critério da issue #773: "'reduzir animações' do sistema desliga a animação, e o salto volta a ser direto" (Tássio, 2026-11-30)
+- **Critério:** com "reduzir animações" ligado, qualquer salto no histórico mostra a posição do destino de uma vez, sem lances intermediários.
+- **Prova:** unit (o andador vai direto ao destino) e log.
+- **Roteiro:** unit
+- **Issue/PR:** #773
+- **Status conhecido:** em desenvolvimento (PR da #773).

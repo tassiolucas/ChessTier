@@ -15,7 +15,7 @@ class CenariosPartidaLivreVozTest {
 
     @Test
     fun acVoz13_aNarracaoDoAdversarioEntraDepoisDaFalaDaTreinadoraSemCortar() {
-        val voz = VozSimulada(duracaoMs = 600)
+        val voz = VozSimulada(duracaoMs = 2_000) // longa de propósito: o lance da pessoa cai no meio da fala, como num runner lento
         val log = CopyOnWriteArrayList<String>()
         simular(
             "voz-partida-livre-chessnut",
@@ -24,9 +24,13 @@ class CenariosPartidaLivreVozTest {
             voz = voz, ritmo = ReadPacing.READING, logVoz = { log += it },
         ) {
             comecarNoChessnut()
+            // AC-VOZ-05/13: o lance da pessoa É o toque que corta a fala (só ele, fora o erro grave). Para provar "uma fala não corta a outra",
+            // a pessoa joga depois da boas-vindas terminar; sem isto o teste dependia de a fala acabar antes do lance (flaky em runner lento).
+            esperar("a fala de boas-vindas terminou", timeoutMs = 15_000) { !voz.falando }
             jogar("e2e4")
             esperar("o adversário joga e5", timeoutMs = 15_000) { lances.size >= 2 }
             gestos("executa e7→e5 no tabuleiro", "e7" to "", "e5" to "p")
+            esperar("a narração do e5 foi falada até o fim", timeoutMs = 30_000) { voz.ditas.any { "Joguei" in it } && !voz.falando }
             jogar("d1h5")
             esperar("o adversário joga a6", timeoutMs = 15_000) { lances.size >= 4 }
             esperar("a narração do lance do adversário foi falada", timeoutMs = 30_000) { voz.ditas.any { "Joguei" in it } }

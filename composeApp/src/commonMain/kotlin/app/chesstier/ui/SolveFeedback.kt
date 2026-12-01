@@ -35,6 +35,15 @@ val LocalReduceMotion = staticCompositionLocalOf { false }
 @Composable
 expect fun rememberSystemReduceMotion(): Boolean
 
+/**
+ * Reads the system "reduce motion" preference at the moment it is called (#773, AC-REV-09), so a change made while the
+ * app is open (Android "remove animations") counts from the next use, not only after a restart. Provided at the app root.
+ */
+val LocalReduceMotionNow = staticCompositionLocalOf<() -> Boolean> { { false } }
+
+@Composable
+expect fun rememberSystemReduceMotionNow(): () -> Boolean
+
 /** Phase of the current puzzle: restarts the pause whenever [solved] flips or [key] (the position) changes. */
 @Composable
 fun rememberSolvePhase(solved: Boolean, key: Any?): SolvePhase {

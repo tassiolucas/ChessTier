@@ -110,6 +110,7 @@ import app.chesstier.platform.currentTimeMillis
 import app.chesstier.speech.SpeechQueue
 import app.chesstier.speech.VoiceSpec
 import app.chesstier.platform.isoTimestamp
+import app.chesstier.match.PgnMoves
 import app.chesstier.platform.pgnDate
 import app.chesstier.platform.logError
 import app.chesstier.platform.logInfo
@@ -440,8 +441,24 @@ class TrainingFacade(
     val lastReview: StateFlow<GameReview?> = _lastReview
 
     /** Revisão aberta: lances-chave e o índice do momento mostrado. */
-    data class ReviewState(val review: GameReview, val index: Int, val userColor: PlayerColor) {
+    data class ReviewState(
+        val review: GameReview,
+        val index: Int,
+        val userColor: PlayerColor,
+        /** Os lances da partida revista (SAN), para animar o caminho entre dois lances-chave (#773); vazio = sem animação. */
+        val sans: List<String> = emptyList(),
+    ) {
         val moment: KeyMoment get() = review.moments[index]
+
+        /** Posição de cada lance da partida (índice = lances jogados); null se os lances não batem com os lances-chave. */
+        val positions: List<String>? by lazy {
+            app.chesstier.match.placementsAlong(sans)?.takeIf { all ->
+                review.moments.all { m -> all.getOrNull(m.ply - 1) == ChessGame.fromFen(m.fenBefore).placement }
+            }
+        }
+
+        /** Lances jogados antes do momento mostrado: o ponto do histórico em que o tabuleiro da revisão está. */
+        val shownPly: Int get() = moment.ply - 1
         val hasPrevious: Boolean get() = index > 0
         val hasNext: Boolean get() = index < review.moments.lastIndex
 
@@ -462,7 +479,8 @@ class TrainingFacade(
         if (review == null || review.moments.isEmpty() || _gameActive.value) return false
         val color = record?.let { if (it.userColor == "black") PlayerColor.BLACK else PlayerColor.WHITE }
             ?: _userColor.value ?: PlayerColor.WHITE
-        _review.value = ReviewState(review, 0, color)
+        val sans = record?.let { PgnMoves.sans(it.pgn) } ?: _moves.value
+        _review.value = ReviewState(review, 0, color, sans)
         voiceOwners().forEach { speech.preloadFamilies(it, REVIEW_FAMILIES) } // as falas da revisão baixam enquanto o primeiro lance abre
         // Partida do histórico: o feed começa limpo, sem as falas da sessão misturadas à revisão.
         if (record != null) {
@@ -533,16 +551,17 @@ class TrainingFacade(
         withTimeoutOrNull(120_000) { puzzleRun.first { it?.solved == true } } ?: return
         kotlinx.coroutines.delay(1_500) // the "acerto" line goes first; this one replaces it as the current balloon
         val clip = (writer as? LineWriter)?.clipById(speakerId(), app.chesstier.qa.DebugFreeSpeech.LONG_LINE_ID) ?: return
-        speakDebugPuzzleLongClip(clip)
+        // A tela da lição só mostra o balão do texto que ELA pede (`lessonShown == texto da tela`): a fala longa entra pelo mesmo caminho da
+        // lição (a tela troca o balão para este texto e fala por [speakLesson]), senão o áudio tocava com o balão de outra fala (AC-VOZ-05, gate v6).
+        debugLongIds = List(PUZZLE_LONG_CLIPS) { clip.id }
+        _debugPuzzleLine.value = clip.text
     }
 
-    /**
-     * The puzzle screen shows the balloon of [lessonShown] (fed by [speakLesson]), not the match coach's [coachText] (fed by [say]): the debug long line has to
-     * go through the lesson channel, or its text never reaches the screen and the script waits for a balloon that does not exist (QA #782, ac-voz-05).
-     */
-    internal fun speakDebugPuzzleLongClip(clip: app.chesstier.coach.writer.VoiceClip) {
-        speakLesson(clip.text, true, List(PUZZLE_LONG_CLIPS) { clip.id })
-    }
+    private var debugLongIds: List<String> = emptyList()
+    private val _debugPuzzleLine = MutableStateFlow<String?>(null)
+
+    /** Texto da fala longa de debug (`solve=1&fala=longa`) que a tela de quebra-cabeça da lição mostra no lugar do acerto; null fora do atalho. */
+    val debugPuzzleLine: StateFlow<String?> = _debugPuzzleLine
 
     suspend fun playDebugSpeech(speech: app.chesstier.qa.DebugFreeSpeech) {
         withTimeoutOrNull(60_000) { gameActive.first { it } } ?: return
@@ -1137,6 +1156,7 @@ class TrainingFacade(
 
     /** Leaves the puzzle; one not yet solved counts as failed (rating down, back in the review queue). */
     suspend fun endPuzzle() {
+        _debugPuzzleLine.value = null
         val session = puzzleSession ?: return
         puzzleSession = null
         trailPuzzle = null
@@ -1976,7 +1996,8 @@ class TrainingFacade(
         // A lição é da Sarah: voz e pacote dela, qualquer que seja o coach ativo; sem áudio fica só em texto, nunca no TTS (#643).
         voicePack?.prefetch(app.chesstier.lessons.TutorLessons.SARAH.tutorId)
         app.chesstier.speech.VoiceTrace.stage(app.chesstier.speech.VoiceTrace.PEDIDO)
-        speech.speak(text, ids, owner = SARAH_ID, follow = true) { _lessonShown.value = text }
+        val spoken = if (ids.isEmpty() && text == _debugPuzzleLine.value) debugLongIds else ids
+        speech.speak(text, spoken, owner = SARAH_ID, follow = true) { _lessonShown.value = text }
     }
 
     /**
@@ -2020,6 +2041,7 @@ class TrainingFacade(
         lessonOpeningPending = false
         speech.discard(SpeechQueue.CAUSE_LEAVE) // sair: corta e descarta a sequência pendente sem mostrar o texto dela
         _lessonShown.value = null
+        _debugPuzzleLine.value = null
         speech.endSession("lição")
     }
 
