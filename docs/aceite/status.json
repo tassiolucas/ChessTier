@@ -653,6 +653,12 @@
     "status": "pendente",
     "ultima_evidencia": "ArrowColourInSpeechTest; fala nova REV.cena.custou.4 aguarda o lote 5 de voz (#759)."
   },
+  "AC-REV-05": {
+    "issue": "#778",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "SyncedBubbleIdleTest (vermelho 7328 B/quadro sem a correção; verde 440 B/quadro); confirmar GC e rotação no aparelho."
+  },
   "AC-TAB-01": {
     "issue": "#346 (PR #350), #475 (aberta: \"não rola; botão Começar fica fora da tela\")",
     "roteiro": "desktop-print e maestro",
