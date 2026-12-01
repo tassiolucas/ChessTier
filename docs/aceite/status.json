@@ -1001,6 +1001,12 @@
     "status": "pendente",
     "ultima_evidencia": "entregue (PR do #753); falta o vídeo no aparelho."
   },
+  "AC-VOZ-15": {
+    "issue": "#756",
+    "roteiro": "unit (TextOnlyOpinionTest, VoiceGateInvariantsTest, SpeechQueuePacingTest, SarahOpinionBalloonTest) e maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR do #756, depende do #754); falta o vídeo no aparelho."
+  },
   "AC-TRE-17": {
     "issue": "#753",
     "roteiro": "unit e maestro",

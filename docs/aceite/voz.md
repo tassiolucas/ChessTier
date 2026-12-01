@@ -143,3 +143,16 @@
 - **Roteiro:** unit (`SpeechQueuePacingTest`) e maestro
 - **Issue/PR:** #753
 - **Status conhecido:** entregue (PR do #753), falta o vídeo no aparelho. `ReadPacing.READING` (180 ms por palavra, mínimo 2 s, pausa 0,4 s) ligado no Android e no iOS; o desktop e os testes seguem sem espera.
+
+### AC-VOZ-15: a Sarah fala as opiniões durante a partida
+- **Pedido:** decisão do Tássio na Mesa (2026-11-30, #756): "sim, falar as opiniões". Revoga o só-texto do #259.
+- **Critério:**
+  1. As opiniões da Sarah ("boa jogada", "peça solta", "a minha resposta leva material", correções e lembretes) saem com voz, além do balão.
+  2. Entram na fila de fala do AC-VOZ-13: nenhuma corta outra fala (só o erro grave corta a rotina) e nenhuma é cortada sem ação da pessoa.
+  3. Respeitam o tempo mínimo de legenda e a pausa do AC-VOZ-14.
+  4. Com clipe no pacote, toca o clipe. Opinião **sem clipe** sai pelo TTS (única exceção ao AC-VOZ-01, só para as intenções de opinião) e fica no log com `motor=tts` e `motivo=opiniao-sem-clipe`. As frases que faltam estão em [voz-inventario-tts.md](voz-inventario-tts.md) para o próximo lote.
+- **Prova:** log. Na partida, nenhuma linha `owner=sarah` de opinião com `motor=texto`; `grep motivo=opiniao-sem-clipe` lista o que falta gravar. Junto, um vídeo.
+- **Roteiro:** unit (`TextOnlyOpinionTest`, `VoiceGateInvariantsTest`, `SpeechQueuePacingTest`, `SarahOpinionBalloonTest`) e maestro
+- **Issue/PR:** #756 (depende do #753/#754)
+- **Status conhecido:** entregue (PR do #756), falta o vídeo no aparelho. `CoachPersona.speaksAloud` vale para todas as intenções; `ttsWhenNoClip` marca as de opinião; `PackSpeechEngine` usa o TTS só com esse aval.
+

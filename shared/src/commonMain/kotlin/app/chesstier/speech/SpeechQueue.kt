@@ -76,6 +76,8 @@ class SpeechQueue(
             val narration: Boolean = false,
             /** Erro grave (AC-VOZ-13, exceção): entra na hora e corta a fala de rotina em curso; o resto da fila segue sem corte. */
             val alert: Boolean = false,
+            /** Opinião sem clipe pode sair pelo TTS (AC-VOZ-15). */
+            val ttsFallback: Boolean = false,
         ) : Command
 
         /** O áudio de uma fala que esperava ficou pronto (ou o prazo acabou): só vale se ela ainda é a última. */
@@ -197,7 +199,7 @@ class SpeechQueue(
      * [onPresent] mostra o balão e é chamado quando a fala começa: já, se o áudio está pronto ou não vai existir; depois do
      * áudio chegar (até [waitMs]), se está a caminho. Sem voz (mudo, segundo plano) ou sem áudio, o balão aparece na hora. Não bloqueia.
      */
-    fun speak(text: String, ids: List<String> = emptyList(), owner: String? = null, follow: Boolean = false, keep: Boolean = false, narration: Boolean = false, alert: Boolean = false, onPresent: () -> Unit = {}) {
+    fun speak(text: String, ids: List<String> = emptyList(), owner: String? = null, follow: Boolean = false, keep: Boolean = false, narration: Boolean = false, alert: Boolean = false, ttsFallback: Boolean = false, onPresent: () -> Unit = {}) {
         val clean = cleanForSpeech(text)
         if (clean.isEmpty()) {
             onPresent()
@@ -211,12 +213,12 @@ class SpeechQueue(
         // só a corrotina sabe se o que toca é rotina, então ele chega como continuação e o balão só aparece na vez dele.
         val follow = follow || narration || alert
         if (follow && !idle) {
-            commands.trySend(Command.Say(clean, ids, owner, shown = false, onPresent = onPresent, follow = true, keep = keep, counted = voiced, narration = narration, alert = alert))
+            commands.trySend(Command.Say(clean, ids, owner, shown = false, onPresent = onPresent, follow = true, keep = keep, counted = voiced, narration = narration, alert = alert, ttsFallback = ttsFallback))
             return
         }
         val waits = voiced && engine.audioState(clean, ids, owner) == AudioState.PENDING
         if (!waits) onPresent()
-        commands.trySend(Command.Say(clean, ids, owner, shown = !waits, onPresent = onPresent, follow = narration, keep = keep, counted = voiced, narration = narration, alert = alert))
+        commands.trySend(Command.Say(clean, ids, owner, shown = !waits, onPresent = onPresent, follow = narration, keep = keep, counted = voiced, narration = narration, alert = alert, ttsFallback = ttsFallback))
     }
 
     /**
@@ -549,7 +551,7 @@ class SpeechQueue(
         val token = ++currentToken
         _speaking.value = true
         startHold(say, hasAudio = true)
-        engine.speak(say.text, voice, say.ids, say.owner) { commands.trySend(Command.Done(token)) }
+        engine.speak(say.text, voice, say.ids, say.owner, say.ttsFallback) { commands.trySend(Command.Done(token)) }
     }
 
     /** Corta o que toca e cancela o que esperava áudio. */
@@ -583,7 +585,6 @@ class SpeechQueue(
     companion object {
         /** Motivos de `motivo=` no log de um balão sem voz. */
         const val TEXT_ONLY = "so-texto"
-        const val OPINION_TEXT_ONLY = "opiniao-so-texto-259"
 
         /**
          * Teto da espera do balão pelo áudio a caminho. O balão espera o clipe (a tela mostra o indicador de espera) em vez de

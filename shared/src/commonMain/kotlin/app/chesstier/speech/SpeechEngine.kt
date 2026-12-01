@@ -45,6 +45,9 @@ interface SpeechEngine {
      */
     fun speak(text: String, voice: VoiceSpec, ids: List<String>, owner: String?, onDone: () -> Unit) = speak(text, voice, ids, onDone)
 
+    /** Como [speak] com [owner]; [ttsFallback] deixa uma fala sem clipe de um coach "sem TTS" (a Sarah) sair pelo TTS (AC-VOZ-15). */
+    fun speak(text: String, voice: VoiceSpec, ids: List<String>, owner: String?, ttsFallback: Boolean, onDone: () -> Unit) = speak(text, voice, ids, owner, onDone)
+
     /** Corta a fala atual, se houver. */
     fun stop()
 
