@@ -1,0 +1,30 @@
+# AC-VOZ-13 (exceção, decisão de 30/11): o erro grave corta a fala de rotina na hora; o resto segue sem corte (lance injetado, sem depender do motor).
+# `free-match?fala=erro-grave`: a Sarah diz uma fala de rotina longa e, no meio dela, chega o alerta de erro grave (`say(alert = true)`, o mesmo do E1+BLUNDER).
+# Esperado no log: `balão sarah cortada [OPINIAO...] ... por: erro grave`, e nenhum outro corte (sem toque no roteiro).
+# Atalhos de debug: docs/qa/atalhos.md. A semente só vale na partida do processo. Prints: <roteiro>-NN-<passo>.
+# voz: min-fala-sarah=2 cortada-por=erro-grave cortadas-so-por=erro-grave
+appId: chesstier.app
+---
+- clearState
+- openLink: chesstier-debug://open/free-match?name=Teste&coach=sarah&firstSteps=1&games=4&floor=1&oelo=800&color=white&anim=fast&fala=erro-grave
+- extendedWaitUntil:
+    visible: "JOGO LIVRE"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "Primeira partida"
+    commands:
+      - tapOn: "Começar"
+- assertNotVisible: "Primeira partida"
+# A fala de rotina é passageira: no emulador lento (QA #754, loadavg ~35) ela já tinha acabado quando a espera começou (os passos de antes levam ~35 s),
+# e o 1º passo reprovava com o texto já trocado. Por isso as esperas de texto são `optional` (só garantem o print, se der): quem prova a ordem e o corte é o log de voz (`# voz:` acima).
+- extendedWaitUntil:
+    visible: "Dama cedo vira alvo.*"
+    timeout: 15000
+    optional: true
+- takeScreenshot: ac-voz-13-erro-grave-01-fala-de-rotina
+- extendedWaitUntil:
+    visible: "Esse lance deixa uma peça sua de graça.*"
+    timeout: 15000
+    optional: true
+- takeScreenshot: ac-voz-13-erro-grave-02-alerta

@@ -1,5 +1,6 @@
 package app.chesstier
 
+import app.chesstier.speech.ReadPacing
 import app.chesstier.speech.SpeechEngine
 import app.chesstier.speech.SpeechQueue
 import app.chesstier.speech.VoiceCoverage
@@ -148,6 +149,41 @@ class VoiceCutLatencyTest {
             assertEquals(0L, dt[1], "o corte é imediato no relógio virtual: $stamps")
             assertEquals(40L, dt[2], "a fala sai depois da recomposição de 40 ms: $stamps")
             assertTrue(dt[3] in 40L..300L, "o play começa em até 300 ms do toque (AC-VOZ-05): $stamps")
+        } finally {
+            VoiceTrace.reset()
+        }
+    }
+
+    /**
+     * AC-VOZ-14: com a espera de leitura ligada, o toque que a encerra deixa uma linha `tempo espera` (fim da espera da legenda, o que o
+     * PR controla: limite 300 ms), separada de `play` (carregar e tocar o clipe). Sem a linha `espera` o QA mede as duas coisas juntas.
+     */
+    @Test
+    fun acVoz14LogSeparatesTheEndOfTheCaptionWaitFromTheClipPlay() = runTest {
+        val stamps = mutableListOf<String>()
+        VoiceTrace.clock = { testScheduler.currentTime }
+        VoiceTrace.sink = { stamps += it }
+        try {
+            val scope = CoroutineScope(StandardTestDispatcher(testScheduler))
+            val seed = MemSeed(mapOf("sarah/1/manifest.json" to manifest.encodeToByteArray()) + ids.associate { "sarah/1/${hash(it)}.mp3" to byteArrayOf(1, 2, 3) })
+            val repo = VoicePackRepository(VoicePackConfig("https://x.test", 1, setOf("sarah"), maxParallelDownloads = 1), SlowNet(manifest, latency = 200), SeededVoicePackStore(MemStore(), seed), scope)
+            val player = TimedPlayer(this, clipMs = 500)
+            val queue = SpeechQueue(PackSpeechEngine(Silent, repo, player, scope) {}, scope, pacing = ReadPacing.READING, coverage = VoiceCoverage {}, log = {})
+            repo.select("sarah")
+            runCurrent()
+            queue.speak(texts.getValue("LICAO.l01_abertura.1"), listOf("LICAO.l01_abertura.1"), "sarah", follow = true) {}
+            runCurrent(); advanceTimeBy(1_000); runCurrent() // o clipe (0,5 s) acabou, a legenda ainda está no mínimo de 2 s
+
+            VoiceTrace.tap("proxima-posicao")
+            queue.discard()
+            advanceTimeBy(40)
+            queue.speak(texts.getValue("PUZZLE.adversario.1"), listOf("PUZZLE.adversario.1"), "sarah", follow = true) {}
+            runCurrent(); advanceTimeBy(300); runCurrent()
+
+            val stages = stamps.map { it.substringAfter("tempo ").substringBefore(' ') }
+            assertEquals(listOf("toque", "espera", "corte", "fala", "play"), stages, "o fim da espera tem a própria linha: $stamps")
+            val dt = stamps.map { it.substringAfter("dt=").toLong() }
+            assertTrue(dt[1] <= 300, "a espera da legenda acaba em até 300 ms do toque (AC-VOZ-14): $stamps")
         } finally {
             VoiceTrace.reset()
         }
