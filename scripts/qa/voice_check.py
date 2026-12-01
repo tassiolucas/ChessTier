@@ -27,8 +27,11 @@ Tokens:
   primeira-fala-haspack         a primeira fala da Sarah já saiu com hasPack=true (AC-VOZ-06)
   fala-play-ms=N                cada fala da Sarah com motor=pack tem `play` em até N ms (4000 ms na primeira) (AC-VOZ-03)
   cortada-play-ms=N             todo `balão ... cortada` é seguido de um `play` em até N ms (avançar corta e a próxima toca; AC-VOZ-05)
+  cortada-por=CAUSA             ao menos uma `balão ... cortada ... por: CAUSA` (hífen vale por espaço: erro-grave; AC-VOZ-13, o alerta cortou a fala de rotina)
+  cortadas-so-por=CAUSA         toda `cortada` é por CAUSA e nenhuma por outra (sem toque no roteiro; AC-VOZ-13: só o erro grave corta)
   min-cortada=N                 ao menos N cortadas (o toque do usuário de fato cortou a fala)
   ordem=a,b,c                   os `play` cujo id começa por a, b e c aparecem nessa ordem, um de cada, em sequência (AC-REV-02)
+  ordem-balao=a,b               os balões concluídos (`balão sarah com áudio|sem áudio [ids]`) de a e b saem nessa ordem, sem balão cortado entre eles; vale sem clipe em disco (AC-VOZ-13)
   mudo-sem-play                 há `motivo=mudo` e nenhum `play` depois da primeira dessas linhas (AC-VOZ-12)
 """
 import re
@@ -125,6 +128,13 @@ def check(text, tokens):
         elif name == "min-cortada":
             if len(cortadas) < int(val):
                 fails.append(f"{tok}: só {len(cortadas)} cortada(s): o toque não cortou a fala")
+        elif name == "cortada-por":
+            cause = val.replace("-", " ")
+            if not any(m.endswith(" por: " + cause) for _, _, m in cortadas):
+                fails.append(f"{tok}: nenhuma cortada por '{cause}' (o alerta não cortou a fala de rotina)")
+        elif name == "cortadas-so-por":
+            cause = val.replace("-", " ")
+            fails += [f"{tok}: cortada por outro motivo: {m[:140]}" for _, _, m in cortadas if not m.endswith(" por: " + cause)]
         elif name == "ordem":
             want = val.split(",")
             ids = [m.split()[1] for _, _, m in plays if len(m.split()) > 1]
@@ -133,6 +143,13 @@ def check(text, tokens):
             ok = any(seq[s:s + len(want)] == want for s in range(len(seq) - len(want) + 1))
             if not ok:
                 fails.append(f"{tok}: plays na ordem {seq or 'nenhum dessas falas'}; esperado {want} em sequência")
+        elif name == "ordem-balao":
+            want = val.split(",")
+            done = [(re.search(r"\[([^\]]*)\]", m) or [None, ""])[1] for _, m in ev if re.match(r"balão \S+ (com|sem) áudio ", m)]
+            heads = [next((w for w in want if any(i.startswith(w) for i in re.split(r"[,\s+]+", ids))), None) for ids in done]
+            seq = [h for h in heads if h]
+            if not any(seq[s:s + len(want)] == want for s in range(len(seq) - len(want) + 1)):
+                fails.append(f"{tok}: balões concluídos na ordem {seq or 'nenhum dessas falas'}; esperado {want} em sequência")
         elif name == "mudo-sem-play":
             first = next((i for i, (_, m) in enumerate(ev) if m.startswith("fala ") and "motivo=mudo" in m), None)
             if first is None:

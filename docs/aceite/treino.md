@@ -145,3 +145,11 @@
 - **Roteiro:** unit e desktop-print
 - **Issue/PR:** #694 (reaproveita a ideia do #337, PR fechado sem merge)
 - **Status conhecido:** entregue (PR da #694, 3ª rodada após o QA: tema tático nas lições da trilha, revisão com partida aberta, tema certo depois do Voltar). Erros já gravados antes desta versão mantêm o tema antigo até serem errados de novo.
+
+### AC-TRE-17: treino e puzzles sem narração do lance do adversário
+- **Pedido:** "no treino 'Pegue a peça sem defesa' a Sarah descreve a primeira ação e o comentário seguinte entra antes de terminar" (2026-11-29, #753)
+- **Critério:** no treino e nos puzzles (lição de quebra-cabeça e revisão de erros) o balão não diz "O adversário jogou…", nem em texto nem em voz, enquanto o lance do adversário é jogado: o tabuleiro já mostra o lance. Fica só a fala da treinadora (pergunta, dica, ajuda, acerto).
+- **Prova:** log e print. Sem linha `fala … ids=PUZZLE.adversario.1` no `ChessTier/Voice` durante o treino; o balão fica vazio (só o retrato da Sarah) até a vez da pessoa.
+- **Roteiro:** unit e maestro
+- **Issue/PR:** #753
+- **Status conhecido:** entregue (PR do #753). Enquanto o adversário joga, o balão fica vazio. Substitui a fala `PUZZLE.adversario.1` do #623/#650 (mantida no catálogo, sem uso).

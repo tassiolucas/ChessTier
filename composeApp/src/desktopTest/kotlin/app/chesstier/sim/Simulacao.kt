@@ -70,6 +70,10 @@ fun simular(
     coach: String = "lia",
     /** Banco de quebra-cabeças do Treinar (#66); vazio por padrão. */
     bancoDePuzzles: app.chesstier.puzzle.PuzzleBank = app.chesstier.puzzle.PuzzleBank(emptyList()),
+    /** Ritmo de legenda da fila de voz (AC-VOZ-14); o app liga [app.chesstier.speech.ReadPacing.READING]. */
+    ritmo: app.chesstier.speech.ReadPacing = app.chesstier.speech.ReadPacing.OFF,
+    /** Recebe o log `ChessTier/Voice` da fila (null = o log do sistema). */
+    logVoz: ((String) -> Unit)? = null,
     roteiro: suspend Simulacao.() -> Unit,
 ): Unit = runBlocking {
     val pasta = File("build/simulador/$nome").apply {
@@ -87,7 +91,7 @@ fun simular(
         puzzleBank = bancoDePuzzles,
         // O redator do app (bancos de frases dos recursos), como no Android e no desktop.
         writer = app.chesstier.ui.createDefaultCoachWriter(Random(semente + 1000)),
-        speech = voz?.let { app.chesstier.speech.SpeechQueue(it) } ?: app.chesstier.speech.SpeechQueue(),
+        speech = voz?.let { v -> logVoz?.let { l -> app.chesstier.speech.SpeechQueue(v, coverage = app.chesstier.speech.VoiceCoverage(l), log = l, pacing = ritmo) } ?: app.chesstier.speech.SpeechQueue(v, pacing = ritmo) } ?: app.chesstier.speech.SpeechQueue(),
     )
     // Carrega o perfil salvo antes: mudar o modo antes de abrir sobrescreveria o perfil com o padrão.
     facade.initialize()

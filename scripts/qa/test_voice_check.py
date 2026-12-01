@@ -63,6 +63,22 @@ class VoiceCheckTest(unittest.TestCase):
         self.assertTrue(run(good, "sem-cortada"))
         self.assertFalse(run([L("12:00:00.000", "play A 1")], "sem-cortada"))
 
+    # AC-VOZ-13: o erro grave corta a fala de rotina (`por: erro grave`); qualquer outro corte sem toque reprova.
+    def test_ac_voz_13_alert_cut_is_the_only_cut(self):
+        alert = [L("12:00:00.000", "balão sarah cortada [OPINIAO.x.1] 0/1 (cortadas 1) por: erro grave")]
+        other = [L("12:00:00.000", "balão sarah cortada [OPINIAO.x.1] 0/1 (cortadas 1) por: balão novo")]
+        self.assertFalse(run(alert, "cortada-por=erro-grave", "cortadas-so-por=erro-grave"))
+        self.assertTrue(run([L("12:00:00.000", "play A 1")], "cortada-por=erro-grave"))  # o alerta não cortou
+        self.assertTrue(run(other, "cortada-por=erro-grave"))
+        self.assertTrue(run(other, "cortadas-so-por=erro-grave"))
+
+    # AC-VOZ-13: a fala da treinadora e a narração do adversário saem nessa ordem (balão concluído de cada uma), mesmo sem clipe em disco.
+    def test_ac_voz_13_balloon_order(self):
+        ok = [L("12:00:00.000", "balão sarah sem áudio [OPINIAO.queen_early_poor.1] 1/1"), L("12:00:03.000", "balão sarah com áudio [PARTIDA.mova.1] 2/2")]
+        self.assertFalse(run(ok, "ordem-balao=OPINIAO,PARTIDA.mova"))
+        self.assertTrue(run(ok[::-1], "ordem-balao=OPINIAO,PARTIDA.mova"))
+        self.assertTrue(run(ok[:1], "ordem-balao=OPINIAO,PARTIDA.mova"))  # a narração nunca saiu
+
     # AC-REV-02: cena, porquê e lição em sequência, sem corte (o defeito do walk de 27/11: só a lição tocava).
     # AC-REV-02 (reteste #685): MAPA.volta.1 cortada ao abrir a revisão não reprova; cortada de REV.* reprova; sem prefixo o rigor é geral.
     def test_ac_rev_02_cut_check_scoped_to_review_prefix(self):
@@ -113,7 +129,7 @@ class AcScriptsTest(unittest.TestCase):
     book = {k: v for k, v in json.load(open(os.path.join(ROOT, "docs", "aceite", "status.json"))).items()}
 
     def test_scripts_exist_and_each_voice_token_is_known(self):
-        self.assertEqual(len(self.ac), 13)
+        self.assertEqual(len(self.ac), 15)
         for f in self.ac:
             toks = vc.tokens_of_script(os.path.join(ROOT, ".maestro", f))
             for t in toks:  # token desconhecido reprova com a mensagem "token desconhecido"

@@ -194,7 +194,6 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
         val solvedSeed = progress.positionsSolved + (redoIndex ?: 0)
         val hintLine = lessonPuzzleHint(current.hint)
         val (message, mood, aloud, detail) = when {
-            !opening.ready -> Bubble(stringResource(Res.string.lesson_puzzle_opponent_move), Expression.NEUTRAL, true)
             current.solved -> Bubble(
                 lines.pick(stop.number, LessonMoment.RIGHT, solvedSeed)
                     ?: stringResource(if (phase == SolvePhase.CELEBRATING) Res.string.solve_bubble else Res.string.lesson_puzzle_right),
