@@ -32,6 +32,13 @@ class SpeechQueuePacingTest {
 
         override fun audioState(text: String, ids: List<String>, owner: String?) = AudioState.READY
 
+        val ttsFlags = mutableListOf<Boolean>()
+
+        override fun speak(text: String, voice: VoiceSpec, ids: List<String>, owner: String?, ttsFallback: Boolean, onDone: () -> Unit) {
+            ttsFlags += ttsFallback
+            speak(text, voice, onDone)
+        }
+
         override fun speak(text: String, voice: VoiceSpec, onDone: () -> Unit) {
             played += "$text@${scope.testScheduler.currentTime}"
             job = scope.backgroundScope.launch { delay(durationOf(text)); onDone() }
@@ -67,6 +74,24 @@ class SpeechQueuePacingTest {
         advanceTimeBy(3_000); runCurrent()
         assertTrue(r.cuts.isEmpty(), "nenhuma fala cortada sem toque da pessoa: ${r.cuts}")
         assertEquals(2, r.log.count { it.contains("com áudio") })
+    }
+
+    /** AC-VOZ-15: a opinião falada entra na fila como qualquer fala (sem cortar, com o tempo de legenda) e leva o aval do TTS ao motor. */
+    @Test
+    fun acVoz15_anOpinionWaitsItsTurnAndCarriesTheTtsFlagToTheEngine() = runTest {
+        val r = rig(ReadPacing.READING)
+        r.queue.speak("Ideia da abertura.", owner = "sarah")
+        runCurrent()
+        advanceTimeBy(1_000)
+        r.queue.speak("Peça solta.", owner = "sarah", follow = true, ttsFallback = true)
+        runCurrent()
+        assertEquals(1, r.engine.played.size, "a opinião não corta a fala em curso")
+        advanceTimeBy(10_000); runCurrent()
+        assertEquals(2, r.engine.played.size)
+        assertEquals(listOf(false, true), r.engine.ttsFlags)
+        assertTrue(r.cuts.isEmpty(), "${r.cuts}")
+        val gap = r.engine.played[1].substringAfter('@').toLong() - 3_000
+        assertTrue(gap >= 2_000 - 3_000 + 400, "a pausa e o tempo de legenda valem para a opinião ($gap)")
     }
 
     @Test

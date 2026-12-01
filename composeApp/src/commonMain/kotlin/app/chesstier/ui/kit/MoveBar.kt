@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
@@ -70,7 +71,7 @@ fun MoveBar(
     val nav = MoveBarNavigation(moves.size, currentPly)
     val colors = ChessTier.colors
     Row(
-        modifier.fillMaxWidth().height(MIN_TOUCH_TARGET + 4.dp).hairline(colors.ink),
+        modifier.fillMaxWidth().height(MIN_TOUCH_TARGET + 4.dp).hairline(colors.ink).testTag("move-bar"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         NavArrow(LineIconKind.First, nav.canGoBack) { onNavigate(nav.first) }

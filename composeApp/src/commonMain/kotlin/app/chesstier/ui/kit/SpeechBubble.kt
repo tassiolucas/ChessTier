@@ -188,11 +188,15 @@ fun TypingSpeechBubble(
         if (state.isPageComplete && tapped) return@LaunchedEffect
         // Voice that arrives after the text was typed: the words follow it again from the start.
         var startMs = -1L
-        while (true) {
+        // The loop ends when the page is fully written (#778): the cue stays on after the audio ends, and a loop that never
+        // ends re-tokenizes the text every frame, forever, on a bubble nobody is touching.
+        var done = false
+        while (!done) {
             withFrameMillis { now ->
                 if (startMs < 0) startMs = now
                 // A tap that completed the page wins over the clock.
                 if (!tapped) state = state.revealTo(alignment.revealedChars(state.currentText, now - startMs))
+                done = tapped || state.isPageComplete
             }
         }
     }

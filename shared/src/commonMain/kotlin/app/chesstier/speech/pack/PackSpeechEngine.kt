@@ -67,7 +67,10 @@ class PackSpeechEngine(
 
     override fun speak(text: String, voice: VoiceSpec, ids: List<String>, onDone: () -> Unit) = speak(text, voice, ids, null, onDone)
 
-    override fun speak(text: String, voice: VoiceSpec, ids: List<String>, owner: String?, onDone: () -> Unit) {
+    override fun speak(text: String, voice: VoiceSpec, ids: List<String>, owner: String?, onDone: () -> Unit) =
+        speak(text, voice, ids, owner, false, onDone)
+
+    override fun speak(text: String, voice: VoiceSpec, ids: List<String>, owner: String?, ttsFallback: Boolean, onDone: () -> Unit) {
         val mine = ++generation
         val clipIds = ids.ifEmpty { repository.idsOf(text, owner) } // a fala sem id (saudação, abertura de lição) acha o do catálogo pelo texto
         player.stop()
@@ -77,7 +80,7 @@ class PackSpeechEngine(
         when {
             clips != null -> {
                 logChoice(owner, clipIds, MOTOR_PACK, "ok")
-                play(mine, clips, text, clipIds, owner, voice, onDone)
+                play(mine, clips, text, clipIds, owner, voice, ttsFallback, onDone)
             }
             scope != null && repository.hasPendingClips(clipIds, text, owner) -> scope.launch {
                 var timedOut = true
@@ -86,17 +89,18 @@ class PackSpeechEngine(
                     mine != generation -> onDone() // cortada enquanto baixava; o SpeechQueue ignora o aviso
                     fetched != null -> {
                         logChoice(owner, clipIds, MOTOR_PACK, "baixou sob demanda")
-                        play(mine, fetched, text, clipIds, owner, voice, onDone)
+                        play(mine, fetched, text, clipIds, owner, voice, ttsFallback, onDone)
                     }
                     else -> {
-                        logChoice(owner, clipIds, fallbackEngine(owner), if (timedOut) "sob demanda não chegou em ${ON_DEMAND_WAIT_MS}ms" else NO_CLIP_NO_NETWORK)
-                        fallback(text, voice, owner, onDone)
+                        logChoice(owner, clipIds, fallbackEngine(owner, ttsFallback), if (timedOut) "sob demanda não chegou em ${ON_DEMAND_WAIT_MS}ms" else NO_CLIP_NO_NETWORK)
+                        fallback(text, voice, owner, ttsFallback, onDone)
                     }
                 }
             }
             else -> {
-                logChoice(owner, clipIds, fallbackEngine(owner), if (repository.hasPack || repository.loadingPack) "sem clipe no pacote do owner" else "sem pacote")
-                fallback(text, voice, owner, onDone)
+                val why = if (repository.hasPack || repository.loadingPack) "sem clipe no pacote do owner" else "sem pacote"
+                logChoice(owner, clipIds, fallbackEngine(owner, ttsFallback), if (ttsFallback && repository.isTtsFree(owner)) OPINION_NO_CLIP else why)
+                fallback(text, voice, owner, ttsFallback, onDone)
             }
         }
     }
@@ -106,7 +110,7 @@ class PackSpeechEngine(
         return true
     }
 
-    private fun fallbackEngine(owner: String?) = if (repository.isTtsFree(owner)) MOTOR_TEXT else MOTOR_TTS
+    private fun fallbackEngine(owner: String?, ttsFallback: Boolean) = if (repository.isTtsFree(owner) && !ttsFallback) MOTOR_TEXT else MOTOR_TTS
 
     /** Uma linha por fala: quem fala, os ids, o motor escolhido e o estado que decidiu (permanente, `ChessTier/Voice`). */
     private fun logChoice(owner: String?, ids: List<String>, engine: String, why: String) {
@@ -121,20 +125,20 @@ class PackSpeechEngine(
     }
 
     /** Toca as [clips] da fala em sequência (bordão e frase); o balão acompanha o alinhamento das duas juntas. */
-    private fun play(mine: Int, clips: List<ResolvedClip>, text: String, ids: List<String>, owner: String?, voice: VoiceSpec, onDone: () -> Unit) {
+    private fun play(mine: Int, clips: List<ResolvedClip>, text: String, ids: List<String>, owner: String?, voice: VoiceSpec, ttsFallback: Boolean, onDone: () -> Unit) {
         delegate.stop()
         cueListener(SpeechCue(text, joinedAlignment(clips)))
-        playFrom(mine, clips, 0, text, ids, owner, voice, onDone)
+        playFrom(mine, clips, 0, text, ids, owner, voice, ttsFallback, onDone)
     }
 
-    private fun playFrom(mine: Int, clips: List<ResolvedClip>, index: Int, text: String, ids: List<String>, owner: String?, voice: VoiceSpec, onDone: () -> Unit) {
+    private fun playFrom(mine: Int, clips: List<ResolvedClip>, index: Int, text: String, ids: List<String>, owner: String?, voice: VoiceSpec, ttsFallback: Boolean, onDone: () -> Unit) {
         val clip = clips[index]
         VoiceTrace.stage(VoiceTrace.PLAY, fim = true)
         log("play ${clip.id.ifBlank { "-" }} ${clip.hash.take(HASH_IN_LOG)}")
         player.play(clip.audio) { played ->
             when {
                 mine != generation -> onDone() // cortada por outra fala; o SpeechQueue ignora o aviso
-                played && index < clips.lastIndex -> playFrom(mine, clips, index + 1, text, ids, owner, voice, onDone)
+                played && index < clips.lastIndex -> playFrom(mine, clips, index + 1, text, ids, owner, voice, ttsFallback, onDone)
                 played -> {
                     cueListener(null)
                     onDone()
@@ -142,7 +146,7 @@ class PackSpeechEngine(
                 else -> {
                     cueListener(null)
                     repository.discardClips(ids, text, owner)
-                    fallback(text, voice, owner, onDone)
+                    fallback(text, voice, owner, ttsFallback, onDone)
                 }
             }
         }
@@ -161,8 +165,8 @@ class PackSpeechEngine(
     }
 
     /** Sem áudio: TTS da plataforma, ou só o texto do balão para quem nunca usa TTS. */
-    private fun fallback(text: String, voice: VoiceSpec, owner: String?, onDone: () -> Unit) {
-        if (repository.isTtsFree(owner)) {
+    private fun fallback(text: String, voice: VoiceSpec, owner: String?, ttsFallback: Boolean, onDone: () -> Unit) {
+        if (repository.isTtsFree(owner) && !ttsFallback) {
             log("miss ${text.take(MISS_IN_LOG)}")
             onDone()
         } else {
@@ -198,6 +202,9 @@ class PackSpeechEngine(
         const val MOTOR_PACK = "pack"
         const val MOTOR_TTS = "tts"
         const val MOTOR_TEXT = "texto"
+
+        /** Motivo no log da opinião da Sarah que foi para o TTS por não ter clipe (AC-VOZ-15): `grep` disso lista o que falta gravar. */
+        const val OPINION_NO_CLIP = "opiniao-sem-clipe"
         private const val HASH_IN_LOG = 8
         private const val MISS_IN_LOG = 40
     }

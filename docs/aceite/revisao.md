@@ -34,3 +34,11 @@
 - **Issue/PR:** #737
 - **Status conhecido:** texto corrigido; a fala nova `REV.cena.custou.4` espera o lote 5 (#759). Até lá a cena "custou caro" usa `REV.cena.custou.2` e `.3`, já gravadas e sem cor.
 
+
+### AC-REV-05: a revisão parada não aloca nem recompõe em loop
+- **Pedido:** QA do #769 e do #777 (2026-12-01): na revisão parada o app alocava ~25 MB a cada 1,5 s e houve ANR ao girar para paisagem.
+- **Critério:** com a fala da revisão já dita por inteiro (o cue com alinhamento continua no balão), o balão parado não pede quadro nem aloca sem parar: menos de 4 KiB por quadro.
+- **Prova:** unit de tela `SyncedBubbleIdleTest` (vermelho: 7328 B/quadro; verde: 440 B/quadro).
+- **Roteiro:** unit
+- **Issue/PR:** #778
+- **Status conhecido:** corrigido o loop de quadros do balão sincronizado com a voz; confirmar no aparelho (GC e rotação) no QA.

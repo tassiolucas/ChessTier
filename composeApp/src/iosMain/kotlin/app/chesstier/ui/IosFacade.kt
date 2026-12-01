@@ -12,6 +12,7 @@ import app.chesstier.speech.SpeechQueue
 import app.chesstier.speech.pack.IosAudioPlayer
 import app.chesstier.speech.pack.IosVoicePackStore
 import app.chesstier.speech.pack.PackSpeechEngine
+import app.chesstier.speech.pack.SARAH_VOICE_VERSION
 import app.chesstier.speech.pack.VoicePackConfig
 import app.chesstier.speech.pack.VoicePackRepository
 import app.chesstier.speech.pack.defaultVoicePackSource
@@ -22,7 +23,7 @@ import kotlinx.coroutines.SupervisorJob
 actual fun createDefaultFacade(): TrainingFacade {
     // baseUrl vazio até a #93 publicar o pacote: nada muda, o coach fala só pelo TTS.
     val voicePack = VoicePackRepository(
-        config = VoicePackConfig(ttsFreeCoaches = setOf("sarah")), // a Sarah nunca usa o TTS (#643)
+        config = VoicePackConfig(voiceVersions = mapOf("sarah" to SARAH_VOICE_VERSION), ttsFreeCoaches = setOf("sarah")), // a Sarah nunca usa o TTS (#643)
         source = defaultVoicePackSource(),
         store = IosVoicePackStore(),
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),

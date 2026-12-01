@@ -88,11 +88,11 @@
 
 ### AC-VOZ-09: voz menos estridente, "aveludada"
 - **Pedido:** "a voz da Sara está muito estridente … mais aveludada, como se fosse um diálogo mesmo para um celular" (2026-11-26)
-- **Critério:** o Tássio escolhe um tratamento no A/B (A, B, C ou D). As 659 falas são reprocessadas com um novo `voiceVersion`, e o app usa esse pacote.
-- **Prova:** o manifest do pacote com o novo `voiceVersion`, a escolha registrada em `aprovacoes.json` e a escuta dele.
-- **Roteiro:** unit (manifest) e escuta do Dono
-- **Issue/PR:** #652 (aberta; PR #658 parcial)
-- **Status conhecido:** não feito. Espera a escolha dele no A/B (artifact `VQZcLrYXYotSxzFa5ZtBmZ`).
+- **Critério:** o Tássio escolheu o tratamento **B** (Mesa, 2026-11-30): `highpass=f=70,equalizer=f=250:t=q:w=1.0:g=2,equalizer=f=3500:t=q:w=1.2:g=-3,deesser=i=0.7,highshelf=f=5000:g=-7,lowpass=f=7000,loudnorm=I=-19:TP=-3:LRA=11`. As 659 falas são reprocessadas do áudio bruto já gerado (sem créditos) como `sarah/2`, e o app (e o pacote inicial do APK) usa esse pacote.
+- **Prova:** o manifest `sarah/2` (659 falas, hashes da versão 2), a cadeia exata travada em teste (`TreatmentBTest`), o app pedindo `sarah/2` (`SarahVoiceVersionTest`) e a escuta do Dono no aparelho. Medição de loudness antes/depois em 5 falas no PR.
+- **Roteiro:** unit (cadeia e manifest) e escuta do Dono
+- **Issue/PR:** #652 (PR #658 parcial; PR do tratamento B: ver #652)
+- **Status conhecido:** pacote `sarah/2` gerado local; **a publicação na R2 é do Gestor** (`publish_pack.py`). O build do APK baixa o pacote inicial de `sarah/2`: enquanto não for publicado, o job `apk` do CI não fecha. Falta a escuta do Dono.
 
 ### AC-VOZ-10: frases de conceito podem citar o tipo de peça
 - **Pedido:** "Pode manter não tem problema." (2026-11-24), sobre frases como "torre na sétima"
@@ -143,3 +143,16 @@
 - **Roteiro:** unit (`SpeechQueuePacingTest`) e maestro
 - **Issue/PR:** #753
 - **Status conhecido:** entregue (PR do #753), falta o vídeo no aparelho. `ReadPacing.READING` (180 ms por palavra, mínimo 2 s, pausa 0,4 s) ligado no Android e no iOS; o desktop e os testes seguem sem espera.
+
+### AC-VOZ-15: a Sarah fala as opiniões durante a partida
+- **Pedido:** decisão do Tássio na Mesa (2026-11-30, #756): "sim, falar as opiniões". Revoga o só-texto do #259.
+- **Critério:**
+  1. As opiniões da Sarah ("boa jogada", "peça solta", "a minha resposta leva material", correções e lembretes) saem com voz, além do balão.
+  2. Entram na fila de fala do AC-VOZ-13: nenhuma corta outra fala (só o erro grave corta a rotina) e nenhuma é cortada sem ação da pessoa.
+  3. Respeitam o tempo mínimo de legenda e a pausa do AC-VOZ-14.
+  4. Com clipe no pacote, toca o clipe. Opinião **sem clipe** sai pelo TTS (única exceção ao AC-VOZ-01, só para as intenções de opinião) e fica no log com `motor=tts` e `motivo=opiniao-sem-clipe`. As frases que faltam estão em [voz-inventario-tts.md](voz-inventario-tts.md) para o próximo lote.
+- **Prova:** log. Na partida, nenhuma linha `owner=sarah` de opinião com `motor=texto`; `grep motivo=opiniao-sem-clipe` lista o que falta gravar. Junto, um vídeo.
+- **Roteiro:** unit (`TextOnlyOpinionTest`, `VoiceGateInvariantsTest`, `SpeechQueuePacingTest`, `SarahOpinionBalloonTest`) e maestro
+- **Issue/PR:** #756 (depende do #753/#754)
+- **Status conhecido:** entregue (PR do #756), falta o vídeo no aparelho. `CoachPersona.speaksAloud` vale para todas as intenções; `ttsWhenNoClip` marca as de opinião; `PackSpeechEngine` usa o TTS só com esse aval.
+
