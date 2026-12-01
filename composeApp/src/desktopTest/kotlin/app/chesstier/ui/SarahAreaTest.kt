@@ -108,8 +108,9 @@ class SarahAreaTest {
             val asking = boardAt(long, chip = false, fontScale = font, choice = true)
             assertEquals(rest.top, asking.top, "font $font: the board moved ${asking.top - rest.top} dp with the choice panel")
             // #648: the panel is a bar under the column (no overlay), so the board only loses the scroll edge the bar takes: never more than 8 dp.
-            // #734: at font 1,3 on 640 dp the area grows to give the bubble its 4 lines, so the board starts lower and the scroll viewport (smaller with the
-            // panel) clips more of it: the board is reached by scrolling (it never moves, asserted above). At 1,0 it still fits whole.
+            // DECISÃO DO DONO (Mesa de 01/12, #734, AC-LAY-01): o balão longo mostra 4 linhas TAMBÉM na fonte 1,3, e o tabuleiro pode descer: no 1,3 em 640 dp a área
+            // cresce para dar as 4 linhas ao balão, o tabuleiro começa mais abaixo e o fim dele aparece rolando (ele não se mexe, asserido acima).
+            // Só no 1,0 o tabuleiro ainda cabe inteiro. A prova das 4 linhas está em LongBubbleLayoutTest (360 e 411 dp, com barra de status e de navegação).
             if (font == 1f) assertTrue(rest.bottom - asking.bottom in 0f..8f, "font $font: the board changed size with the choice panel (${rest.bottom} -> ${asking.bottom})")
             if (font == 1f) assertTrue(asking.bottom <= 640f - 2f, "board cut off (bottom ${asking.bottom} of 640)")
         }

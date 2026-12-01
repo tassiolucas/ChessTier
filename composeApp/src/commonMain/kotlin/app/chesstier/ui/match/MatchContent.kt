@@ -35,6 +35,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.runtime.remember
+import kotlin.math.ceil
 import androidx.compose.ui.platform.testTag
 import app.chesstier.ui.kit.LocalBubbleLines
 import androidx.compose.ui.unit.Dp
@@ -64,6 +67,7 @@ import app.chesstier.ui.LineIcon
 import app.chesstier.ui.LineIconKind
 import app.chesstier.ui.hairline
 import app.chesstier.ui.kit.GameClock
+import app.chesstier.ui.kit.gameClockHeightPx
 import app.chesstier.ui.kit.MoveBar
 import app.chesstier.ui.kit.TailSide
 import app.chesstier.ui.kit.TypingSpeechBubble
@@ -214,9 +218,21 @@ fun CoachRow(
     val nameHeight = with(LocalDensity.current) { nameStyle.lineHeight.toDp() }
     // Fixed height: bust + name. A long line or the chip scroll/share this room; the board below never moves (#647).
     // It also holds the bubble window (4 whole lines + its padding) and the row under it (chip/clock), so a long line really shows BUBBLE_LINES lines
-    // at any font scale (#734). The height depends on the font, never on the text, so the board still never moves with the line.
-    val speechLine = with(LocalDensity.current) { ChessTier.type.speech.lineHeight.toDp() }
-    val height = maxOf(PORTRAIT_HEIGHT + NAME_GAP + nameHeight, speechLine * BUBBLE_LINES + BUBBLE_PADDING + BUBBLE_GAP + UNDER_BUBBLE_ROW)
+    // at any font scale (#734, decisão do Dono em 01/12: 4 linhas também na fonte 1,3). The 4 lines are MEASURED with the same text engine that draws the
+    // bubble (not `lineHeight.toDp() × 4`, which can differ from the drawn line on a device with non-linear font scaling), in whole pixels like the
+    // bubble's own window. The height depends on the font, never on the text, so the board still never moves with the line.
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    val speech = ChessTier.type.speech
+    val fourLinesPx = remember(measurer, speech, density) {
+        // The larger of the drawn lines and the nominal ones: a line with a notation or a tall glyph can be taller than `lineHeight`.
+        maxOf(ceil(measurer.measure("Ágç\nÁgç\nÁgç\nÁgç", speech).getLineBottom(BUBBLE_LINES - 1)), ceil(with(density) { speech.lineHeight.toPx() }) * BUBBLE_LINES)
+    }
+    val baseHeight = PORTRAIT_HEIGHT + NAME_GAP + nameHeight
+    // The row under the bubble is as tall as its tallest item: the 48 dp chip or the clock, which grows with the font.
+    val underRowPx = maxOf(ceil(with(density) { UNDER_BUBBLE_ROW.toPx() }), gameClockHeightPx())
+    val bubbleHeight = with(density) { (fourLinesPx + ceil((BUBBLE_PADDING + BUBBLE_GAP).toPx()) + underRowPx).toDp() }
+    val height = maxOf(baseHeight, bubbleHeight)
     val portrait: @Composable () -> Unit = { Portrait(name, pose, expression) }
     val label: @Composable () -> Unit = { Text(name, style = nameStyle, color = ChessTier.colors.ink) }
     val below: @Composable () -> Unit = {
@@ -240,7 +256,7 @@ fun CoachRow(
                 Box { underBubble() }
             }
         } else {
-            Row(Modifier.fillMaxWidth().let { if (free) it.defaultMinSize(minHeight = height) else it.height(height) }, verticalAlignment = Alignment.Top) {
+            Row(Modifier.fillMaxWidth().let { if (free) it.defaultMinSize(minHeight = baseHeight) else it.height(height) }, verticalAlignment = Alignment.Top) {
                 Column(Modifier.width(PORTRAIT_WIDTH), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(NAME_GAP)) {
                     portrait()
                     label()

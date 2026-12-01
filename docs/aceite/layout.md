@@ -9,8 +9,9 @@
   - "Layout de lado esta com alguns problemas de responsividade." (2026-11-23)
 - **Critério:** em 640×360 e em tablet, o tabuleiro fica à esquerda, dimensionado pela altura, e o conteúdo fica à direita. Nada é cortado em nenhuma tela do mapa de telas.
 - **Prova:** print de todas as telas em paisagem, com fonte 1,0 e 1,3.
+- **Decisão do Dono (Mesa de 01/12, #734):** o balão longo da Sarah mostra **4 linhas também na fonte grande (1,3x)**, em retrato. O tabuleiro pode descer e o fim dele aparece rolando. A prova roda em 360x800 e em 411x914 dp (aparelho do QA) com barra de status e de navegação (`LongBubbleLayoutTest`, `SarahAreaTest`).
 - **Roteiro:** desktop-print
-- **Issue/PR:** #521 (aberta), #570 (PR #590), #670 (PR #673, #676), #749 (botões do Relógio espremidos)
+- **Issue/PR:** #521 (aberta), #570 (PR #590), #670 (PR #673, #676), #734 (PR #750), #749 (botões do Relógio espremidos)
 - **Status conhecido:** **parcial.**
   - O walk de 27/11 viu cortes com fonte 1,3: "…cada casa." em Primeiros passos, e Elo, Bullet e Blitz no Jogo livre.
   - A aprovação dele do #521 está pendente.

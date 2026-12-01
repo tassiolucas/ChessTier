@@ -4,7 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
@@ -41,7 +43,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * #734 (achados do QA do #714), AC-LAY-01 (nada é cortado), partida com balão longo e momento de ensino:
+ * #734 (achados do QA do #714), AC-LAY-01 (nada é cortado), partida com balão longo e momento de ensino.
+ * Decisão do Dono (Mesa de 01/12): o balão longo mostra 4 linhas TAMBÉM na fonte grande (1,3x); o tabuleiro pode descer e o fim dele
+ * aparece rolando. A prova roda em duas telas: 360x800 dp (densidade 2) e a do aparelho do QA, 411x914 dp (densidade 2,625), ambas com a
+ * barra de status em cima e a de navegação embaixo (insets simulados como no aparelho).
  * (1) retrato: a janela do balão mostra 4 linhas, em fonte 1,0 e 1,3;
  * (2) paisagem, momento de ensino: a barra de lances fica inteira e visível, acima dos botões;
  * (3) paisagem com fala longa: a barra de lances não fica sob a navegação inferior.
@@ -54,12 +59,20 @@ class LongBubbleLayoutTest {
     private val long = "Essa dama saiu cedo demais e o peão de f7 estava protegido pelo rei. Antes de capturar, pergunte: quem defende a casa? " +
         "Quer voltar o lance e procurar outro plano, ou seguir jogando para ver a resposta? Depois de Qxf7+ o rei responde Kxf7 e a dama fica perdida."
 
+    /** Tela em dp e densidade. [STATUS_BAR] e [NAV_BAR] são os insets que o aparelho reserva (no desktop os WindowInsets são zero). */
+    private data class Screen(val w: Int, val h: Int, val density: Float)
+    private val phones = listOf(Screen(360, 800, 2f), Screen(411, 914, 2.625f))
+    private companion object {
+        val STATUS_BAR = 28.dp
+        val NAV_BAR = 24.dp
+    }
+
     private fun SkikoComposeUiTest.screen(choice: Boolean, nav: Boolean) = setContent {
         ChessTierTheme(night = false) {
             PaperBackground {
-                Column {
+                Column(Modifier.padding(top = STATUS_BAR)) {
                     Box(Modifier.weight(1f)) { match(choice) }
-                    if (nav) BottomBar(Destination.FreePlay, onSelect = {}, modifier = Modifier.testTag("nav"))
+                    if (nav) BottomBar(Destination.FreePlay, onSelect = {}, modifier = Modifier.testTag("nav"), insets = WindowInsets(bottom = NAV_BAR))
                 }
             }
         }
@@ -84,9 +97,9 @@ class LongBubbleLayoutTest {
 
     private fun SkikoComposeUiTest.settle() { repeat(6) { mainClock.advanceTimeBy(250) }; waitForIdle() }
 
-    private fun run(w: Int, h: Int, font: Float, choice: Boolean, nav: Boolean, block: SkikoComposeUiTest.(Float) -> Unit) {
-        val d = 2f
-        runSkikoComposeUiTest(size = Size(w * d, h * d), density = Density(d, font)) {
+    private fun run(screen: Screen, font: Float, choice: Boolean, nav: Boolean, block: SkikoComposeUiTest.(Float) -> Unit) {
+        val d = screen.density
+        runSkikoComposeUiTest(size = Size(screen.w * d, screen.h * d), density = Density(d, font)) {
             mainClock.autoAdvance = false
             screen(choice, nav)
             settle()
@@ -102,21 +115,21 @@ class LongBubbleLayoutTest {
 
     @Test
     fun `AC-LAY-01 retrato, a janela do balao longo mostra 4 linhas em fonte 1,0 e 1,3`() {
-        for (font in listOf(1f, 1.3f)) run(360, 640, font, choice = false, nav = false) {
+        for (phone in phones) for (font in listOf(1f, 1.3f)) run(phone, font, choice = false, nav = true) {
             val window = onNodeWithTag("bubble-text", useUnmergedTree = true).fetchSemanticsNode()
             val out = mutableListOf<TextLayoutResult>()
             onNodeWithTag("sarah-area", useUnmergedTree = true) // the area exists
             val text = onNodeWithText("Essa dama", substring = true, useUnmergedTree = true).fetchSemanticsNode()
             text.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(out)
             val layout = out.first()
-            assertTrue(layout.lineCount > 4, "fonte $font: a fala de teste tem de passar de 4 linhas")
-            assertEquals(layout.getLineBottom(3), window.size.height.toFloat(), 1f, "fonte $font: a janela do balão não mostra 4 linhas")
+            assertTrue(layout.lineCount > 4, "$phone fonte $font: a fala de teste tem de passar de 4 linhas")
+            assertEquals(layout.getLineBottom(3), window.size.height.toFloat(), 1f, "$phone fonte $font: a janela do balão não mostra 4 linhas")
         }
     }
 
     @Test
     fun `AC-LAY-01 paisagem, no momento de ensino a barra de lances fica inteira e acima dos botoes`() {
-        for (font in listOf(1f, 1.3f)) run(640, 360, font, choice = true, nav = false) { d ->
+        for (font in listOf(1f, 1.3f)) run(Screen(640, 360, 2f), font, choice = true, nav = false) { d ->
             val (bar, full) = moveBarAtRest(d)
             val choiceBar = bounds("teaching-choice", d)
             assertTrue(bar.height >= full - 0.5f, "fonte $font: barra de lances cortada (${bar.height} de $full dp)")
@@ -126,11 +139,14 @@ class LongBubbleLayoutTest {
 
     @Test
     fun `AC-LAY-01 paisagem 1,3 com fala longa, a barra de lances nao fica sob a navegacao inferior`() {
-        run(640, 360, 1.3f, choice = false, nav = true) { d ->
+        for (phone in listOf(Screen(640, 360, 2f), Screen(914, 411, 2.625f))) run(phone, 1.3f, choice = false, nav = true) { d ->
             val (bar, full) = moveBarAtRest(d)
             val nav = bounds("nav", d)
             assertTrue(bar.bottom <= nav.top + 0.5f, "barra de lances $bar sob a navegação $nav")
             assertTrue(bar.height >= full - 0.5f, "barra de lances cortada (${bar.height} de $full dp)")
+            // Achado baixo do QA: o 'Você' e o relógio do jogador ficavam sob a navegação até rolar; a área da Sarah não reserva as 4 linhas em paisagem (o painel rola).
+            val you = onNodeWithText("Você", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.let { it.bottom / d }
+            assertTrue(you <= nav.top + 0.5f, "'Você' (fundo em $you dp) sob a navegação $nav")
         }
     }
 
