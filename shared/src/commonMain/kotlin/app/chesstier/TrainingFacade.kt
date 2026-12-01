@@ -2565,6 +2565,7 @@ class TrainingFacade(
     private fun playScriptedMoves(script: List<String>, startFen: String?, userColor: PlayerColor) {
         val userIsWhite = (startFen?.let { ChessGame.fromFen(it).fen().split(' ')[1] == "w" } ?: true) == (userColor == PlayerColor.WHITE)
         scope.launch {
+            app.chesstier.analysis.OpeningBook.awaitFullBook() // sem o livro completo a Vienense (e outras) não é lida como teoria (#766)
             for ((ply, uci) in script.withIndex()) {
                 if ((ply % 2 == 0) != userIsWhite) continue
                 val ready = kotlinx.coroutines.withTimeoutOrNull(30_000) { movesUci.first { it.size == ply } }
