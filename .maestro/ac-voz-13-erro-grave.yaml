@@ -16,11 +16,15 @@ appId: chesstier.app
     commands:
       - tapOn: "Começar"
 - assertNotVisible: "Primeira partida"
+# A fala de rotina é passageira: no emulador lento (QA #754, loadavg ~35) ela já tinha acabado quando a espera começou (os passos de antes levam ~35 s),
+# e o 1º passo reprovava com o texto já trocado. Por isso as esperas de texto são `optional` (só garantem o print, se der): quem prova a ordem e o corte é o log de voz (`# voz:` acima).
 - extendedWaitUntil:
     visible: "Dama cedo vira alvo.*"
-    timeout: 30000
+    timeout: 15000
+    optional: true
 - takeScreenshot: ac-voz-13-erro-grave-01-fala-de-rotina
 - extendedWaitUntil:
     visible: "Esse lance deixa uma peça sua de graça.*"
-    timeout: 30000
+    timeout: 15000
+    optional: true
 - takeScreenshot: ac-voz-13-erro-grave-02-alerta

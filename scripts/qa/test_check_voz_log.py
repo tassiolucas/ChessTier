@@ -63,5 +63,38 @@ class CheckVozLogTempoTest(unittest.TestCase):
         self.assertEqual(0, r.returncode)
 
 
+class CheckVozLogFalaDescartadaTest(unittest.TestCase):
+    """AC-VOZ-13: fala descartada da fila nunca foi dita nem mostrada: não conta como texto mudo (QA #754, 'MEMORIA.novo.1 motor=texto')."""
+
+    DESCARTADA = ("fala owner=sarah ids=MEMORIA.novo.1 motor=texto available=true "
+                  "motivo=fila com mais de 3 falas: a mais antiga de baixa prioridade foi descartada")
+
+    def test_ac_voz_13_discarded_from_the_queue_is_not_mute_text(self):
+        r = run([self.DESCARTADA, "balão sarah trocado antes de aparecer [MEMORIA.novo.1]"])
+        self.assertNotIn("REPROVADO", r.stdout)
+        self.assertEqual(0, r.returncode)
+
+    def test_ac_voz_13_discarded_reason_alone_is_enough(self):
+        r = run([self.DESCARTADA])
+        self.assertEqual(0, r.returncode, r.stdout)
+
+    def test_ac_voz_13_swapped_before_showing_is_not_mute_text(self):
+        r = run(["fala owner=sarah ids=MEMORIA.novo.1 motor=texto available=true motivo=sem pacote",
+                 "balão sarah trocado antes de aparecer [MEMORIA.novo.1]"])
+        self.assertEqual(0, r.returncode, r.stdout)
+
+    def test_real_mute_text_still_fails(self):
+        r = run(["fala owner=sarah ids=MEMORIA.novo.1 motor=texto available=true motivo=sem pacote"])
+        self.assertIn("REPROVADO: fala do pacote inicial em texto mudo", r.stdout)
+        self.assertEqual(1, r.returncode)
+
+    def test_discarded_one_does_not_hide_another_mute_text(self):
+        r = run([self.DESCARTADA, "balão sarah trocado antes de aparecer [MEMORIA.novo.1]",
+                 "fala owner=sarah ids=MEMORIA.velho.2 motor=texto available=true motivo=sem pacote"])
+        self.assertIn("MEMORIA.velho.2", r.stdout)
+        self.assertNotIn("MEMORIA.novo.1 motor", r.stdout)
+        self.assertEqual(1, r.returncode)
+
+
 if __name__ == "__main__":
     unittest.main()

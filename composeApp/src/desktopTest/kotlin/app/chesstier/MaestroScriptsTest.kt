@@ -181,6 +181,22 @@ class MaestroScriptsTest {
         assertTrue("fala=erro-grave" in alert && "cortada-por=erro-grave" in alert && "cortadas-so-por=erro-grave" in alert)
     }
 
+    // AC-VOZ-13 (reprovação do QA #754): a fala de rotina é passageira e no emulador lento já tinha passado quando a espera começava (0/2 prints).
+    // Nos roteiros injetados, só "JOGO LIVRE" (a tela) é espera obrigatória; as esperas de texto da fala são `optional` e quem prova é o log de voz.
+    @Test
+    fun `ac-voz-13 injected scripts do not fail on the transient bubble text`() {
+        listOf("ac-voz-13-sequencia", "ac-voz-13-erro-grave").forEach { name ->
+            val lines = File("../.maestro/$name.yaml").readLines()
+            val waits = lines.indices.filter { lines[it].startsWith("- extendedWaitUntil") }
+            assertTrue(waits.size >= 2, "$name: espera da tela e da fala")
+            waits.forEach { i ->
+                val block = lines.drop(i + 1).takeWhile { it.startsWith(" ") }
+                val screen = block.any { "JOGO LIVRE" in it }
+                assertEquals(!screen, block.any { it.trim() == "optional: true" }, "$name: só a espera da tela é obrigatória: $block")
+            }
+        }
+    }
+
     private fun body(name: String) = steps(File("../.maestro/$name.yaml")).map { it.trim() }
 
     // AC-JOG-07 (reteste #685): desde o #677 o cabeçalho da partida livre é "JOGO LIVRE" (match_plate_free), não "ANDAR 1 · SARAH";
