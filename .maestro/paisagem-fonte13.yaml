@@ -29,10 +29,14 @@ appId: chesstier.app
 - waitForAnimationToEnd:
     timeout: 5000
 # Com completed=3 a lista abre rolada até a lição 4 (#531) e o cabeçalho sai da tela, ~3.300 px acima (15 lições em fonte 1,3x).
-# Rolagem determinística em vez de scrollUntilVisible (que estourava o timeout de 30 s sob carga): 8 swipes de 70% da altura (~6.000 px
-# em 1080 px de altura; passar do topo é inofensivo), depois espera folgada pelo cabeçalho e assertVisible.
+# Subida garantida, sem tempo fixo: enquanto o cabeçalho não aparece INTEIRO, mais um swipe de 70% da altura (limite de 40 tentativas, ~24.000 px,
+# muito além dos ~3.300 px a subir; passar do topo é inofensivo). O `while` reavalia a tela a cada volta, então não depende de quanto cada swipe rendeu sob carga.
+# A paisagem é confirmada pelo layout: o runner reprova o roteiro se algum print tiver largura <= altura, e a espera abaixo só passa com o cabeçalho na tela.
 - repeat:
-    times: 8
+    while:
+      notVisible:
+        text: "ANDAR 1 · ELO 0–400"
+    times: 40
     commands:
       - swipe:
           start: 50%, 20%

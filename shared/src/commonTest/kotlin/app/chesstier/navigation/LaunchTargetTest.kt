@@ -172,6 +172,8 @@ class LaunchTargetTest {
     fun `solve asks to play the puzzle only on puzzle stops`() {
         assertEquals(LaunchAction.SolvePuzzle, LaunchTarget.action("puzzle/1", solve = true))
         assertEquals(LaunchAction.SolvePuzzle, LaunchTarget.action("lesson/3", solve = true))
+        // AC-VOZ-05: `solve=1&fala=longa` também diz uma fala longa conhecida depois de resolver.
+        assertEquals(LaunchAction.SolvePuzzleLongSpeech, LaunchTarget.action("puzzle/1", solve = true, speech = app.chesstier.qa.DebugFreeSpeech.LONG))
         assertNull(LaunchTarget.action("puzzle/1"))
         assertNull(LaunchTarget.action("puzzle/9", solve = true))
         assertNull(LaunchTarget.action("lessons", solve = true))

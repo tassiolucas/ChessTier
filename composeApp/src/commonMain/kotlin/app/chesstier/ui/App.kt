@@ -131,6 +131,7 @@ fun ChessTierApp(
                 if (facade.openReview(facade.recentGames.value.firstOrNull())) stack = stack.push(Destination.Match())
             // The puzzle screen reads it (autoSolve below): nothing to start here.
             app.chesstier.navigation.LaunchAction.SolvePuzzle -> Unit
+            app.chesstier.navigation.LaunchAction.SolvePuzzleLongSpeech -> launch { facade.playDebugPuzzleLongSpeech() } // debug `solve=1&fala=longa` (AC-VOZ-05)
         }
     }
     val coach = CoachCharacters.byId(profile.coachId)
@@ -297,7 +298,7 @@ fun ChessTierApp(
                                     LaunchedEffect(Unit) { stack = stack.pop() }
                                 } else {
                                     // Puzzles wear the player's board, the ambient one (ProvidePlayerBoard).
-                                    LessonPuzzleScreen(facade, tutor, stop, onBack = goBack, autoSolve = launchAction == app.chesstier.navigation.LaunchAction.SolvePuzzle)
+                                    LessonPuzzleScreen(facade, tutor, stop, onBack = goBack, autoSolve = launchAction == app.chesstier.navigation.LaunchAction.SolvePuzzle || launchAction == app.chesstier.navigation.LaunchAction.SolvePuzzleLongSpeech)
                                 }
                             }
                             Destination.FirstSteps -> FirstStepsScreen(

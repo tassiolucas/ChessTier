@@ -524,6 +524,18 @@ class TrainingFacade(
      * Atalho de debug `free-match?fala=` (QA do balão longo e do painel de ensino, docs/qa/atalhos.md): com a partida no ar e a
      * saudação já no balão, força uma fala longa real da Sarah (com clipe de voz) ou abre o momento de ensino com os botões.
      */
+    /**
+     * Debug `puzzle/<N>?solve=1&fala=longa` (AC-VOZ-05): with the position solved and the "acerto" line already on, the coach says the LONG line
+     * with its clip repeated [PUZZLE_LONG_CLIPS] times (~30 s of audio, the text once), so a script that taps "Próxima posição" after the text
+     * shows up always cuts a speech in progress, however loaded the emulator is.
+     */
+    suspend fun playDebugPuzzleLongSpeech() {
+        withTimeoutOrNull(120_000) { puzzleRun.first { it?.solved == true } } ?: return
+        kotlinx.coroutines.delay(1_500) // the "acerto" line goes first; this one replaces it as the current balloon
+        val clip = (writer as? LineWriter)?.clipById(speakerId(), app.chesstier.qa.DebugFreeSpeech.LONG_LINE_ID) ?: return
+        say(clip.text, true, List(PUZZLE_LONG_CLIPS) { clip.id })
+    }
+
     suspend fun playDebugSpeech(speech: app.chesstier.qa.DebugFreeSpeech) {
         withTimeoutOrNull(60_000) { gameActive.first { it } } ?: return
         withTimeoutOrNull(8_000) { coachFeed.first { it.isNotEmpty() } }
@@ -2856,6 +2868,7 @@ class TrainingFacade(
         const val MAX_FEED = 100
         /** A puzzle line is a few moves long; the cap only keeps a corrupt one from looping. */
         const val MAX_QA_SOLVE_STEPS = 30
+        const val PUZZLE_LONG_CLIPS = 4
         const val DEFAULT_SETUP_INTRO = "Tabuleiro conectado."
         val MATCH_ENTRY_FAMILIES = setOf("MEMORIA", "NOME", "REV") // a revisão baixa já na entrada da partida, não só quando abre (AC-REV-02)
         val APP_OPEN_FAMILIES = setOf("SAUDA", "MAPA", "MEMORIA", "NOME", "PASSOS")

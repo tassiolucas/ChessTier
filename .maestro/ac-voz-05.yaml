@@ -4,13 +4,12 @@
 # `toque-em-fala`: o toque tem de pegar uma fala EM CURSO (play sem fim antes do toque); o Maestro não lê o logcat, então isso é provado depois, pelo log:
 # toque cedo/tarde demais dá "inconclusivo" (roteiro×carga), não regressão. Por isso a espera por "Próxima posição" tem folga e há uma pausa para o clipe começar.
 # Limite: a parte 2 do critério (sem corte sem toque) está em ac-voz-05-sem-corte e ac-rev-02.
-# `§espera§` (optional) é só uma pausa: o Maestro espera o timeout inteiro para a fala correr.
 # Atalhos de debug: docs/qa/atalhos.md. A semente só vale na partida do processo (troca de tela = stopApp + openLink). Prints: <roteiro>-NN-<passo>.
 # voz: min-cortada=1 toque-em-fala toque-corte-ms=300 sem-tts-sarah
 appId: chesstier.app
 ---
 - clearState
-- openLink: chesstier-debug://open/puzzle/1?name=Teste&coach=sarah&firstSteps=1&games=4&completed=0&solve=1
+- openLink: chesstier-debug://open/puzzle/1?name=Teste&coach=sarah&firstSteps=1&games=4&completed=0&solve=1&fala=longa
 - extendedWaitUntil:
     visible: "Posição 1 de .*"
     timeout: 60000
@@ -18,11 +17,11 @@ appId: chesstier.app
 - extendedWaitUntil:
     visible: "Próxima posição"
     timeout: 120000
-# O botão aparece quando a posição é resolvida; a fala (pedido→play) ainda pode estar a caminho sob carga: dá-lhe folga para COMEÇAR antes do toque.
+# `fala=longa`: com a posição resolvida a Sarah diz uma fala LONGA conhecida (OPINIAO.queen_early_poor.1, clipe repetido 4x, ~30 s de áudio). O balão com o texto dela
+# é o sinal de que a fala é a atual; o toque vem logo depois, sem pausa fixa, e cai no meio do áudio mesmo com o emulador lento (load ~60).
 - extendedWaitUntil:
-    visible: "§espera§"
-    timeout: 3000
-    optional: true
+    visible: "Dama cedo vira alvo.*"
+    timeout: 60000
 - takeScreenshot: ac-voz-05-02-durante-a-fala
 - tapOn: "Próxima posição"
 - extendedWaitUntil:

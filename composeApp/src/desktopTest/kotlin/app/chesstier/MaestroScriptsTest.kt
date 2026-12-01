@@ -234,18 +234,40 @@ class MaestroScriptsTest {
         assertTrue("< 12" !in check, "sem o limite fixo de 12 s")
     }
 
-    // AC-LAY-01 (paisagem, fonte 1,3x): sob carga o scrollUntilVisible de 30 s para o cabeçalho (~3.300 px acima) estourava.
-    // A subida é determinística: swipes suficientes (>= 3.300 px em 1080 px de altura) e só depois a espera folgada e o assert.
+    // AC-LAY-01 (paisagem, fonte 1,3x): sob carga o scrollUntilVisible de 30 s e uma contagem fixa de swipes falharam (cabeçalho não apareceu com 8 swipes + 120 s).
+    // A subida é um loop de swipes `while notVisible` com limite de tentativas, e só depois a espera folgada e o assert.
     @Test
-    fun `paisagem-fonte13 reaches the lesson list header with deterministic swipes and not a 30 s scroll`() {
+    fun `paisagem-fonte13 swipes up until the lesson list header is visible, with an attempt cap`() {
         val text = body("paisagem-fonte13").joinToString("\n")
         val head = text.substringBefore("assertVisible: \"ANDAR 1 · ELO 0–400\"").substringAfter("open/lessons/trail")
         assertTrue("scrollUntilVisible" !in head, "a subida até o cabeçalho não usa scrollUntilVisible")
-        val times = Regex("""repeat:\s*times:\s*(\d+)""").find(head)?.groupValues?.get(1)?.toInt() ?: 0
+        assertTrue(Regex("""repeat:\s*while:\s*notVisible:\s*text: "ANDAR 1 · ELO 0–400"\s*times: (\d+)""").containsMatchIn(head), "repeat while notVisible do cabeçalho, com times")
+        val times = Regex("""times: (\d+)""").find(head)!!.groupValues[1].toInt()
         val (y0, y1) = Regex("""start:\s*50%,\s*(\d+)%\s*end:\s*50%,\s*(\d+)%""").find(head)!!.destructured
-        assertTrue(times * (y1.toInt() - y0.toInt()) / 100.0 * 1080 >= 3300, "swipes cobrem menos de 3.300 px")
+        assertTrue(times * (y1.toInt() - y0.toInt()) / 100.0 * 1080 >= 3300, "o limite de swipes cobre menos de 3.300 px")
         val wait = Regex("""visible: "ANDAR 1 · ELO 0–400"\s*timeout: (\d+)""").find(head)?.groupValues?.get(1)?.toInt() ?: 0
         assertTrue(wait >= 120000, "espera folgada pelo cabeçalho")
+    }
+
+    // AC-JOG-07 (QA #782): a leitura 'antes' levou 17 s sob carga; t0 tem de ser gravado ANTES dela, senão o tempo de parede não cobre a leitura.
+    @Test
+    fun `ac-jog-07 records t0 before reading the clock before Voltar`() {
+        val lines = body("ac-jog-07")
+        val t0 = lines.indexOfFirst { it.startsWith("- evalScript:") && "output.t0" in it }
+        val read = lines.indexOfFirst { it.startsWith("- copyTextFrom") }
+        assertTrue(t0 in 0 until read, "t0 antes da primeira leitura do relógio")
+    }
+
+    // AC-VOZ-05 (QA #782): o toque caía depois do fim da fala. O atalho `fala=longa` põe uma fala longa conhecida e o roteiro toca logo depois do balão dela.
+    @Test
+    fun `ac-voz-05 taps right after the known long speech shows up, with no fixed pause`() {
+        val text = File("../.maestro/ac-voz-05.yaml").readText()
+        assertTrue("solve=1&fala=longa" in text)
+        val lines = body("ac-voz-05")
+        val long = lines.indexOfFirst { it.startsWith("visible: \"Dama cedo vira alvo") }
+        val tap = lines.indexOf("- tapOn: \"Próxima posição\"")
+        assertTrue(long in 0 until tap, "espera o balão da fala longa antes de tocar")
+        assertTrue(lines.subList(long, tap).none { it.contains("§espera§") }, "sem pausa fixa entre o balão e o toque")
     }
 
     // AC-VOZ-05 (critério 1): sob carga, cortada→play incluía rede/disco/emulador e reprovava sem regressão. O gate mede toque→corte (o que o
