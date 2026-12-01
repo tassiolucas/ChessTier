@@ -23,9 +23,17 @@ appId: chesstier.app
     timeout: 15000
     optional: true
 - takeScreenshot: ac-voz-13-sequencia-01-fala-da-sarah
-# Sem toque: a narração espera a fala e a legenda mínima (AC-VOZ-14) e só então entra.
+# Sem toque: a narração espera a fala acabar (clipe de ~8 s da opinião) + a pausa de 0,4 s (AC-VOZ-14) e só então entra. Medido no gate v6 (rc-20261201b):
+# opinião toca 40,587→48,823 s, `PARTIDA.mova` toca em 49,244 s (+0,42 s) = ~9 s depois do início da opinião. É o desenho (AC-VOZ-13), não atraso: o roteiro é que
+# terminava antes. Por isso a espera pela narração tem folga para o emulador lento, e depois ela ainda toca até o fim (~4 s de clipe) para o
+# log ter o balão `PARTIDA.mova` concluído (`ordem-balao`).
+# (optional: o texto é passageiro, regra do #754; quem prova a ordem é o log de voz. Aqui só se segura o roteiro até a narração aparecer.)
 - extendedWaitUntil:
     visible: "Joguei.*|Meu lance está.*"
-    timeout: 15000
+    timeout: 45000
     optional: true
 - takeScreenshot: ac-voz-13-sequencia-02-narracao
+- extendedWaitUntil:
+    visible: "§fim-da-narracao§"
+    timeout: 8000
+    optional: true

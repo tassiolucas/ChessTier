@@ -1,6 +1,7 @@
 package app.chesstier.lessons
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.runComposeUiTest
 import app.chesstier.TrainingFacade
 import app.chesstier.board.MockChessnutBoard
@@ -125,5 +126,48 @@ class LessonPuzzleVoiceQueueTest {
         assertTrue(log.none { it.contains("O adversário jogou") }, "o rastreio ChessTier/Voice tem a narração do adversário no treino: $log")
         val missing = balloons.filter { b -> log.none { it.startsWith("balão sarah") && it.contains("[" + b.take(40).trim()) } }
         assertTrue(missing.isEmpty(), "balões sem passar pela fila: $missing\nlog: $log")
+    }
+
+    /** Motor que, a cada fala pedida ao áudio, anota o texto e o balão que a tela da lição mostra (ou vai mostrar) naquele instante. */
+    private class SyncEngine : SpeechEngine {
+        lateinit var facade: TrainingFacade
+        val pairs = CopyOnWriteArrayList<Pair<String, String?>>()
+        override val available = true
+        override fun speak(text: String, voice: VoiceSpec, onDone: () -> Unit) { pairs += text to facade.lessonShown.value; onDone() }
+        override fun stop() {}
+    }
+
+    /**
+     * AC-VOZ-05 (gate v6, rc-20261201b): o atalho `puzzle/<N>?solve=1&fala=longa` tocava a fala longa com o balão de OUTRA fala na tela
+     * ("Muito bem…", o acerto), porque a tela da lição só mostra o texto que ela mesma pede. Regra: em toda transição, o balão é o texto
+     * da fala em reprodução (legenda == áudio) e o texto da fala longa chega à tela.
+     */
+    @Test fun acVoz05_theLongDebugSpeechShowsItsOwnBalloonWhileItPlays() = runComposeUiTest {
+        val engine = SyncEngine()
+        val facade = TrainingFacade(
+            board = MockChessnutBoard(), random = Random(1), writer = app.chesstier.ui.createDefaultCoachWriter(Random(1000)),
+            speech = SpeechQueue(engine),
+            puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = { readLessonPack(it) },
+        )
+        engine.facade = facade
+        runBlocking { facade.initialize(); facade.completeFirstSteps() }
+        val pack = runBlocking { readLessonPack(Roster.all.first { it.id == trail.tutorId }.floor) }!!
+        check(runBlocking { facade.startTrailPuzzle(stop, trail) })
+        setContent { ChessTierTheme(night = false) { PaperBackground { LessonPuzzleScreen(facade, trail, stop) {} } } }
+        val scope = CoroutineScope(Dispatchers.Default)
+        scope.launch { facade.playDebugPuzzleLongSpeech() }
+        val sol = pack.positions.first { it.id == facade.puzzleRun.value!!.puzzleId }.solution
+        var ply = 0
+        while (facade.puzzleRun.value?.solved == false) { runBlocking { facade.puzzleMove(sol[ply]) }; ply += 2 }
+        // Relógio real (o de parede): se o defeito voltar, o teste reprova em vez de ficar esperando a tela que nunca vem.
+        val deadline = System.nanoTime() + 30_000_000_000L
+        fun onScreen() = onAllNodesWithText("Dama cedo vira alvo", substring = true).fetchSemanticsNodes().isNotEmpty()
+        while (!(engine.pairs.any { it.first.startsWith("Dama cedo vira alvo") } && onScreen()) && System.nanoTime() < deadline) { waitForIdle(); Thread.sleep(50) }
+        assertTrue(engine.pairs.any { it.first.startsWith("Dama cedo vira alvo") }, "a fala longa não foi pedida ao áudio: ${engine.pairs}")
+        assertTrue(onScreen(), "a fala longa tocou (${engine.pairs.map { it.first.take(20) to it.second?.take(20) }}) mas o balão dela nunca apareceu na tela")
+        scope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
+        // balão null = fala do coach da partida (boas-vindas do perfil novo), anterior ao balão da lição: fora desta regra.
+        val out = engine.pairs.filter { it.second != null && it.first != it.second }
+        assertTrue(out.isEmpty(), "balão diferente da fala em reprodução (fala to balão): $out")
     }
 }
