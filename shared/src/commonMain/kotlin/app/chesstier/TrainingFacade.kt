@@ -343,6 +343,7 @@ class TrainingFacade(
     /** Fala a decisão e devolve o texto dito (null = silêncio ou redator sem texto). `internal` para o teste do chip (#579) dirigir a fala sem montar uma partida tática. */
     internal suspend fun speak(spec: UtteranceSpec?, follow: Boolean = true): String? {
         spec ?: return null
+        if (tutorlessGame) return null // AC-JOG-12: o Jogo livre não tem tutor: nenhuma fala, balão ou reação
         (utterances as MutableSharedFlow).emit(spec)
         if (spec.intent == app.chesstier.coach.director.Intent.INTRODUCE_KNOWLEDGE && trailMatch == null) {
             offeredNodeId?.let { presentedThisGame += it }
@@ -447,6 +448,8 @@ class TrainingFacade(
         val userColor: PlayerColor,
         /** Os lances da partida revista (SAN), para animar o caminho entre dois lances-chave (#773); vazio = sem animação. */
         val sans: List<String> = emptyList(),
+        /** AC-JOG-12: revisão de partida livre, sem tutor (sem voz, balão nem rosto; só as setas e o detalhe). */
+        val tutorless: Boolean = false,
     ) {
         val moment: KeyMoment get() = review.moments[index]
 
@@ -470,6 +473,10 @@ class TrainingFacade(
         val arrows: List<BoardArrow> get() = detail.arrows
     }
 
+    /** AC-JOG-12: a última partida terminada foi livre; a revisão dela também é sem tutor. */
+    private val _lastReviewTutorless = MutableStateFlow(false)
+    val lastReviewTutorless: StateFlow<Boolean> = _lastReviewTutorless
+
     private val _review = MutableStateFlow<ReviewState?>(null)
     val review: StateFlow<ReviewState?> = _review
 
@@ -480,7 +487,9 @@ class TrainingFacade(
         val color = record?.let { if (it.userColor == "black") PlayerColor.BLACK else PlayerColor.WHITE }
             ?: _userColor.value ?: PlayerColor.WHITE
         val sans = record?.let { PgnMoves.sans(it.pgn) } ?: _moves.value
-        _review.value = ReviewState(review, 0, color, sans)
+        val tutorless = record?.free ?: _lastReviewTutorless.value
+        _review.value = ReviewState(review, 0, color, sans, tutorless)
+        if (tutorless) return true // AC-JOG-12: revisão de partida livre não fala nem baixa vozes
         voiceOwners().forEach { speech.preloadFamilies(it, REVIEW_FAMILIES) } // as falas da revisão baixam enquanto o primeiro lance abre
         // Partida do histórico: o feed começa limpo, sem as falas da sessão misturadas à revisão.
         if (record != null) {
@@ -501,6 +510,7 @@ class TrainingFacade(
     /** O momento fala cena, porquê e lição, nessa ordem, pelo redator; um momento novo substitui o que ainda estava sendo dito. */
     private fun speakReview(moment: KeyMoment) {
         reviewJob?.cancel()
+        if (_review.value?.tutorless == true) return // AC-JOG-12
         _reviewScript.value = emptyList()
         reviewJob = scope.launch {
             // Cena, porquê e lição são um só balão em três tempos: entram na fila e tocam uma depois da outra (só a cena corta o que veio antes).
@@ -1647,7 +1657,8 @@ class TrainingFacade(
     }
 
     /** Marks the next game as a free match (#269): chosen strength, engine, colour, board and clock; never rates the player. */
-    fun beginFreeMatch(setup: app.chesstier.game.FreeMatchSetup) {
+    fun beginFreeMatch(setup: app.chesstier.game.FreeMatchSetup, debugTutor: Boolean = false) {
+        debugTutorInFreeMatch = debugTutor
         endedFreeMatch = false
         challengeFloor = null
         proofOpponentId = null
@@ -1663,6 +1674,12 @@ class TrainingFacade(
     }
 
     private var freeMatch: app.chesstier.game.FreeMatchSetup? = null
+
+    /** Só o atalho de debug `free-match?fala=` (QA de voz e balão): devolve o tutor ao Jogo livre; nunca vale no uso normal (AC-JOG-12). */
+    private var debugTutorInFreeMatch = false
+
+    /** AC-JOG-12: a partida em curso não tem tutor (Jogo livre), salvo o atalho de debug. */
+    val tutorlessGame: Boolean get() = freeMode && !debugTutorInFreeMatch
 
     /** The marked game is an Academy opening game played against the book (#522): Academy header, no tutor greeting. */
     val inOpeningBookMatch: Boolean get() = freeMatch?.book != null
@@ -1959,6 +1976,7 @@ class TrainingFacade(
         onShown: () -> Unit = {},
     ) {
         if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
+        if (tutorlessGame) return // AC-JOG-12: sem tutor no Jogo livre, nem voz nem balão
         // AC-VOZ-16: tutor ainda não apresentado nas Lições não tem voz; o balão de texto segue (a legenda do que ele já diria no jogo).
         val aloud = aloud && isPresented(owner)
         // O balão entra quando o áudio dele está pronto (ou já, sem voz); o balão novo corta a fala anterior (#650).
@@ -2421,6 +2439,7 @@ class TrainingFacade(
 
     /** #438: at the start of a game, the introduction (first game with this tutor) or a drawn line, never the previous one. */
     private suspend fun openGame() {
+        if (tutorlessGame) return // AC-JOG-12: o Jogo livre não abre com saudação nem convite de tutor
         if (inOpeningBookMatch) return // #522: the Academy opening game has no tutor greeting
         if (!isPresented(speakerId())) return // AC-VOZ-16: sem convite de abertura antes da apresentação
         val tutorId = _profile.value.coachId
@@ -2852,6 +2871,7 @@ class TrainingFacade(
                 val reviewIds = if (reviewVoices.isNotEmpty() && reviewVoices.all { it.second != null }) reviewVoices.flatMap { it.second!!.ids } else emptyList()
                 val reviewDetail = reviewVoices.mapNotNull { it.second?.detail }.joinToString(" · ").ifEmpty { null }
                 _lastReview.value = GameReview(review, moments)
+                _lastReviewTutorless.value = freeSettled
                 val gameAnalysis = runCatching {
                     kotlinx.serialization.json.Json.encodeToString(
                         kotlinx.serialization.builtins.ListSerializer(MoveSummary.serializer()),
@@ -2875,10 +2895,11 @@ class TrainingFacade(
                         summary = review,
                         keyMoments = moments,
                         opponentId = currentOpponentId,
+                        free = freeSettled,
                     ),
                     countsForRating = proofOpponent == null && trailSettled == null && !freeSettled,
                 )
-                progress.addCoachNote("post_game", review)
+                if (!freeSettled) progress.addCoachNote("post_game", review) // AC-JOG-12: o tutor não comenta a partida livre
                 // A partida livre não muda as lições: sem estatísticas por conceito, conhecimento nem erros recorrentes (#677).
                 if (freeSettled) presentedThisGame.clear() else {
                     // Memória do coach: estatísticas por conceito, erros recorrentes e evolução.

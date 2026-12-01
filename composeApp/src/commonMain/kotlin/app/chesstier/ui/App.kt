@@ -118,7 +118,7 @@ fun ChessTierApp(
         launchActionDone = true
         when (launchAction) {
             is app.chesstier.navigation.LaunchAction.StartFreeMatch -> {
-                facade.beginFreeMatch(launchAction.setup)
+                facade.beginFreeMatch(launchAction.setup, debugTutor = launchAction.speech != null) // debug `fala=` mantém o tutor (QA de voz)
                 freeTab = freeTab.start()
                 stack = stack.showFreeMatchOnTab() // AC-JOG-07: on the tab, with the bar; Voltar pauses
                 launchAction.speech?.let { launch { facade.playDebugSpeech(it) } } // debug `fala=`: a long line or the teaching panel

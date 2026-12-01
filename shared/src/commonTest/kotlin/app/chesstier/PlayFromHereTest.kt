@@ -79,7 +79,7 @@ class PlayFromHereTest {
     @Test
     fun theBookGameHasNoTutorGreeting() = runTest {
         val tree = OpeningBookTree.build(listOf(BookLine(LineKind.CATALOG, "C20", "King's Pawn Game", listOf("e4", "e5")))).tree
-        assertEquals(true, feedAfterStarting(null).any { "Prazer em te conhecer" in it }, "control: a plain free game greets")
+        assertEquals(false, feedAfterStarting(null).any { "Prazer em te conhecer" in it }, "AC-JOG-12: nem a partida livre comum tem saudação de tutor")
         assertEquals(false, feedAfterStarting(BookPlan(tree)).any { "Prazer em te conhecer" in it })
     }
 }

@@ -61,6 +61,8 @@ import app.chesstier.resources.match_review_engine
 import app.chesstier.resources.match_review_punish
 import app.chesstier.resources.match_review_win
 import app.chesstier.resources.match_review_open
+import app.chesstier.resources.match_review_open_free
+import app.chesstier.resources.match_engine_name
 import app.chesstier.resources.allStringResources
 import androidx.compose.foundation.background
 import app.chesstier.resources.match_tier_up_title
@@ -292,7 +294,10 @@ fun PlayScreen(
         ?: Roster.all.first()
     val color = userColor ?: PlayerColor.WHITE
     val rv = review
-    val shownName = opponent.name
+    // AC-JOG-12: o Jogo livre (e a revisão dele) não tem tutor: só o tabuleiro e o motor.
+    val lastReviewTutorless by facade.lastReviewTutorless.collectAsState()
+    val tutorless = facade.tutorlessGame || rv?.tutorless == true || (!gameActive && lastReview != null && lastReviewTutorless)
+    val shownName = if (tutorless) stringResource(Res.string.match_engine_name) else opponent.name
     val playedUci by facade.playedUci.collectAsState()
     val bookTrail = remember(playedUci, facade.inOpeningBookMatch) { facade.bookTrail(playedUci) }
     val face by facade.expression.collectAsState()
@@ -329,6 +334,7 @@ fun PlayScreen(
         cursor = cursor,
         barPly = walk.shown,
         gameOver = gameOver != null,
+        withTutor = !tutorless,
         onBack = onBack,
         onMenu = { menuOpen = true },
         onNavigate = { ply -> storedCursor = cursor.navigateTo(ply) },
@@ -365,7 +371,7 @@ fun PlayScreen(
                 ReviewDetailCard(detail)
                 ReviewButtons(rv.hasPrevious, rv.hasNext, onPrevious = { facade.reviewStep(-1) }, onNext = { facade.reviewStep(1) }, onClose = { facade.closeReview() })
             } else if (!gameActive && teaching == null && lastReview?.moments?.isNotEmpty() == true) {
-                DsButton(stringResource(Res.string.match_review_open, LocalCoach.current.withArticle), { facade.openReview() }, Modifier.fillMaxWidth())
+                DsButton(if (tutorless) stringResource(Res.string.match_review_open_free) else stringResource(Res.string.match_review_open, LocalCoach.current.withArticle), { facade.openReview() }, Modifier.fillMaxWidth())
             }
             swap?.let {
                 SwapBanner(

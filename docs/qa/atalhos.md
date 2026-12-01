@@ -55,7 +55,7 @@ Essa partida semeada não conta para o Elo nem para `games`.
 - Para ver a abertura sair do livro completo e do embutido, rode o mesmo `moves=` antes e depois do livro carregar; o nome falado tem de ser o mesmo (`OpeningNameReachTest`).
 - Cobertura: `DebugSeedTest` (`free match moves list…`, `scripted engine…`).
 
-**Falas forçadas na partida (`fala=`, só `free-match`, AC-LAY-01, #714).** Para o QA provar o balão longo e o painel de ensino sem esperar a partida render:
+**Falas forçadas na partida (`fala=`, só `free-match`, AC-LAY-01, #714).** Para o QA provar o balão longo e o painel de ensino sem esperar a partida render: (AC-JOG-12: o Jogo livre normal não tem tutor; o `fala=` é o único caminho que o devolve, só em debug.)
 
 | Atalho | Efeito |
 |---|---|
