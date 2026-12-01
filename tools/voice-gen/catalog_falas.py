@@ -326,6 +326,10 @@ def kotlin_lines():
         for text in re.findall(rx, (KT / rel).read_text(encoding="utf-8")):
             out.append(make("all", "all", f"shared/.../{rel}", "Partida", "trecho que preenche {motivo}/{peca_art} de outra fala", text,
                             kind="fragment", pack_kind="no_slot", dynamic=True, frequency="média", group="fragment"))
+    # Lote 5 (#759): a fala curta com o nome de cada abertura sem `NOME.NN` longo (seção `nomes` do banco da Sarah, sem áudio ainda).
+    for item in json.loads((RES / "files/coach/sarah/pt-BR.json").read_text(encoding="utf-8")).get("nomes", []):
+        out.append(make("sarah", "sarah", "files/coach/sarah/pt-BR.json (nomes)", "Partida", f"nome da abertura, fala curta ({item['familia']})",
+                        item["texto"], pack_kind="no_slot", spoken_today=False, frequency="baixa", group="opening-names"))
     ideas = json.loads((RES / "files/openings/ideas.json").read_text(encoding="utf-8"))
     for fam in ideas["families"]:
         for side in ("white", "black"):

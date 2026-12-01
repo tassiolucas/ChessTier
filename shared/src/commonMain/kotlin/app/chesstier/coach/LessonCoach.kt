@@ -102,7 +102,7 @@ class LessonCoach : CoachProvider {
             "e2e4 e7e6" to "Francesa. As pretas preparam d5 e aceitam um centro um pouco mais fechado.",
             "e2e4 c7c6" to "Caro-Kann. As pretas querem d5 com o bispo da dama ainda livre.",
             "d2d4 d7d5 c2c4" to "Gambito da Dama. As brancas pressionam d5 para dominar o centro.",
-            "d2d4 d7d5 c1f4" to "Sistema London. O bispo sai cedo e as brancas montam um triângulo sólido.",
+            "d2d4 d7d5 c1f4" to "Sistema de Londres. O bispo sai cedo e as brancas montam um triângulo sólido.",
             "d2d4 g8f6 c1f4" to "London contra o cavalo em f6. Ideia: e3, c3 e um centro estável.",
             "d2d4 d7d5" to "Peões de dama no centro. O próximo passo costuma ser c4 ou o bispo em f4.",
             "d2d4 g8f6" to "As pretas controlam e4 com o cavalo. Cuidado para não trancar o bispo.",

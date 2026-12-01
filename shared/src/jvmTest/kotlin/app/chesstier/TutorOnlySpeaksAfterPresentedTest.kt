@@ -23,7 +23,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * AC-VOZ-15 (#779): um tutor só fala (saudação, convite, voz no Início, no Mapa e no Jogo livre) depois de ter sido
+ * AC-VOZ-16 (#779): um tutor só fala (saudação, convite, voz no Início, no Mapa e no Jogo livre) depois de ter sido
  * apresentado no modo Lições. Instalação nova: a Sarah não diz nada na abertura; depois da apresentação a saudação volta.
  */
 class TutorOnlySpeaksAfterPresentedTest {
@@ -52,7 +52,7 @@ class TutorOnlySpeaksAfterPresentedTest {
         InMemoryProgressRepository().also { it.saveProfile(PlayerProfile(coachId = coach)) }
 
     @Test
-    fun freshInstallNoTutorSpeaksOnOpen() = runTest { // AC-VOZ-15
+    fun freshInstallNoTutorSpeaksOnOpen() = runTest { // AC-VOZ-16
         val rig = open(fresh())
         val placeholder = rig.facade.coachFeed.value // texto fixo da tela de escolher a cor, não é fala
         rig.facade.initialize()
@@ -62,7 +62,7 @@ class TutorOnlySpeaksAfterPresentedTest {
     }
 
     @Test
-    fun returningPlayerNotYetPresentedStillGetsNoGreeting() = runTest { // AC-VOZ-15: quem já abriu o app, mas nunca entrou nas Lições
+    fun returningPlayerNotYetPresentedStillGetsNoGreeting() = runTest { // AC-VOZ-16: quem já abriu o app, mas nunca entrou nas Lições
         val repo = fresh().also { it.markTutorGreeted("sarah") }
         val rig = open(repo)
         val placeholder = rig.facade.coachFeed.value
@@ -73,7 +73,7 @@ class TutorOnlySpeaksAfterPresentedTest {
     }
 
     @Test
-    fun afterSarahIsPresentedInTheLessonsTheGreetingComesBack() = runTest { // AC-VOZ-15
+    fun afterSarahIsPresentedInTheLessonsTheGreetingComesBack() = runTest { // AC-VOZ-16
         val repo = fresh().also { it.markIntroVideoSeen("sarah") }
         val rig = open(repo)
         rig.facade.initialize()
@@ -83,7 +83,7 @@ class TutorOnlySpeaksAfterPresentedTest {
     }
 
     @Test
-    fun presentingHerDuringTheSessionLiftsTheSilenceOnTheNextOpen() = runTest { // AC-VOZ-15
+    fun presentingHerDuringTheSessionLiftsTheSilenceOnTheNextOpen() = runTest { // AC-VOZ-16
         val repo = fresh()
         val first = open(repo)
         first.facade.initialize(); runCurrent()
@@ -95,7 +95,7 @@ class TutorOnlySpeaksAfterPresentedTest {
     }
 
     @Test
-    fun freeGameBeforeThePresentationHasNoInvitationAndNoVoice() = runTest { // AC-VOZ-15: Jogo livre
+    fun freeGameBeforeThePresentationHasNoInvitationAndNoVoice() = runTest { // AC-VOZ-16: Jogo livre
         val rig = open(fresh().also { it.markTutorGreeted("sarah") })
         rig.facade.initialize()
         rig.facade.startGame(PlayerColor.WHITE)
@@ -105,7 +105,7 @@ class TutorOnlySpeaksAfterPresentedTest {
     }
 
     @Test
-    fun freeGameAfterThePresentationOpensWithTheTutorVoice() = runTest { // AC-VOZ-15
+    fun freeGameAfterThePresentationOpensWithTheTutorVoice() = runTest { // AC-VOZ-16
         val repo = fresh().also { it.markTutorGreeted("sarah"); it.markIntroVideoSeen("sarah") }
         val rig = open(repo)
         rig.facade.initialize()

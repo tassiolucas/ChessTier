@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** Sarah's opinion phrases show in the balloon only, no TTS for now (#259). */
+/** AC-VOZ-15 (#756): the opinion phrases of Sarah are spoken (revokes the text-only decision of #259). */
 class TextOnlyOpinionTest {
     private val opinionIntents = listOf(Intent.OPINION, Intent.CORRECT_FIRST, Intent.CORRECT_AGAIN, Intent.CORRECT_ACK, Intent.HANGING)
 
@@ -18,8 +18,15 @@ class TextOnlyOpinionTest {
     }
 
     @Test
-    fun sarahOpinionPhrasesAreNotSpoken() {
-        opinionIntents.forEach { assertFalse(CoachPersonas.Sarah.speaksAloud(it), "$it must be text only") }
+    fun acVoz15_sarahOpinionPhrasesAreSpoken() {
+        opinionIntents.forEach { assertTrue(CoachPersonas.Sarah.speaksAloud(it), "$it must be spoken") }
+    }
+
+    @Test
+    fun acVoz15_anOpinionWithoutAClipFallsBackToTtsButTheRestStaysClipOnly() {
+        opinionIntents.forEach { assertTrue(CoachPersonas.Sarah.ttsWhenNoClip(it), "$it may use TTS without a clip") }
+        assertFalse(CoachPersonas.Sarah.ttsWhenNoClip(Intent.TEACH))
+        assertFalse(CoachPersonas.Sarah.ttsWhenNoClip(Intent.PRAISE))
     }
 
     @Test

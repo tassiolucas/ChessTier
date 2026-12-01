@@ -20,6 +20,7 @@ import app.chesstier.speech.pack.AssetVoicePackSeed
 import app.chesstier.speech.pack.FileVoicePackStore
 import app.chesstier.speech.pack.SeededVoicePackStore
 import app.chesstier.speech.pack.PackSpeechEngine
+import app.chesstier.speech.pack.SARAH_VOICE_VERSION
 import app.chesstier.speech.pack.VoicePackConfig
 import app.chesstier.speech.pack.VoicePackRepository
 import app.chesstier.speech.pack.defaultVoicePackSource
@@ -55,7 +56,7 @@ actual fun createDefaultFacade(): TrainingFacade {
     val voiceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val heavyGate = androidHeavyGate(app)
     val voicePack = VoicePackRepository(
-        config = VoicePackConfig(baseUrl = BuildConfig.VOICE_BASE_URL, ttsFreeCoaches = setOf("sarah")),
+        config = VoicePackConfig(baseUrl = BuildConfig.VOICE_BASE_URL, voiceVersions = mapOf("sarah" to SARAH_VOICE_VERSION), ttsFreeCoaches = setOf("sarah")),
         source = defaultVoicePackSource(),
         store = SeededVoicePackStore(FileVoicePackStore(File(app.filesDir, "voicepack")), AssetVoicePackSeed(app.assets)), // pacote inicial no APK: as primeiras falas nunca dependem de rede
         scope = voiceScope,

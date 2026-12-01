@@ -100,7 +100,7 @@ fun ChessTierApp(
     var seenIntros by rememberSaveable { mutableStateOf("") }
     // Without the welcome the default board counts as chosen, so it does not come back.
     LaunchedEffect(skipWelcome) { if (skipWelcome) facade.boardPreference.select(facade.boardPreference.selected) }
-    // Scripted launches (debug) land straight in a game: Sarah counts as presented in memory only, or her voice (AC-VOZ-15) would be mute in every script.
+    // Scripted launches (debug) land straight in a game: Sarah counts as presented in memory only, or her voice (AC-VOZ-16) would be mute in every script.
     LaunchedEffect(skipWelcome) { if (skipWelcome) facade.assumePresented(TutorLessons.SARAH.tutorId) }
     val journey by facade.journey.collectAsState()
     val profile by facade.profile.collectAsState()
@@ -133,6 +133,7 @@ fun ChessTierApp(
                 if (facade.openReview(facade.recentGames.value.firstOrNull())) stack = stack.push(Destination.Match())
             // The puzzle screen reads it (autoSolve below): nothing to start here.
             app.chesstier.navigation.LaunchAction.SolvePuzzle -> Unit
+            app.chesstier.navigation.LaunchAction.SolvePuzzleLongSpeech -> launch { facade.playDebugPuzzleLongSpeech() } // debug `solve=1&fala=longa` (AC-VOZ-05)
         }
     }
     val coach = CoachCharacters.byId(profile.coachId)
@@ -235,7 +236,7 @@ fun ChessTierApp(
     ChessTierTheme(night) {
       val animationSpeed by facade.animationSpeed.speed.collectAsState()
       var homeMenuOpen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-      androidx.compose.runtime.CompositionLocalProvider(LocalReduceMotion provides reduceMotion, LocalAppMuted provides facade.voiceMuted.collectAsState().value, LocalSlideMs provides animationSpeed.slideMs, app.chesstier.academy.LocalJourney provides journey) {
+      androidx.compose.runtime.CompositionLocalProvider(LocalReduceMotion provides reduceMotion, LocalReduceMotionNow provides rememberSystemReduceMotionNow(), LocalAppMuted provides facade.voiceMuted.collectAsState().value, LocalSlideMs provides animationSpeed.slideMs, app.chesstier.academy.LocalJourney provides journey) {
       ProvidePlayerBoard(facade.boardPreference, app.chesstier.badge.unlockedTutorBoards(journey)) {
       androidx.compose.runtime.CompositionLocalProvider(
         LocalCoach provides CoachCharacters.byId(profile.coachId),
@@ -299,7 +300,7 @@ fun ChessTierApp(
                                     LaunchedEffect(Unit) { stack = stack.pop() }
                                 } else {
                                     // Puzzles wear the player's board, the ambient one (ProvidePlayerBoard).
-                                    LessonPuzzleScreen(facade, tutor, stop, onBack = goBack, autoSolve = launchAction == app.chesstier.navigation.LaunchAction.SolvePuzzle)
+                                    LessonPuzzleScreen(facade, tutor, stop, onBack = goBack, autoSolve = launchAction == app.chesstier.navigation.LaunchAction.SolvePuzzle || launchAction == app.chesstier.navigation.LaunchAction.SolvePuzzleLongSpeech)
                                 }
                             }
                             Destination.FirstSteps -> FirstStepsScreen(
@@ -440,7 +441,7 @@ fun ChessTierApp(
                                             onChallenge = {
                                                 if (destination.startsLessons) {
                                                     // Lesson 1 follows the presentation (the board was chosen in the welcome, #346).
-                                                    scope.launch { facade.markIntroVideoSeen(opponent.id) } // AC-VOZ-15: from here on the tutor may speak
+                                                    scope.launch { facade.markIntroVideoSeen(opponent.id) } // AC-VOZ-16: from here on the tutor may speak
                                                     stack = stack.pop()
                                                     val tutor = TutorLessons.all.firstOrNull { it.tutorId == opponent.id && it.lessons.isNotEmpty() }
                                                         ?: return@IntroScreen

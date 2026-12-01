@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** AC-VOZ-15 (#779): a regra por tutor, ligada ao estado "apresentado". */
+/** AC-VOZ-16 (#779): a regra por tutor, ligada ao estado "apresentado". */
 class TutorPresentationTest {
     private val none = LessonsProgress()
 

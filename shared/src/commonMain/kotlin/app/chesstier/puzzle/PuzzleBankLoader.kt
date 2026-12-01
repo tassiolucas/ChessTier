@@ -31,5 +31,14 @@ class PuzzleBankLoader(
         }
     }
 
-    fun start() { job }
+    fun start() { started = true; job }
+
+    /** True from [start] until the read ends (loaded or failed): an empty bank in this window means "not yet", not "none". */
+    val isLoading: Boolean get() = started && !job.isCompleted
+
+    @Volatile
+    private var started = false
+
+    /** Waits for the load to end; returns at once if it never started or already ended. */
+    suspend fun awaitLoaded() { if (started) job.join() }
 }

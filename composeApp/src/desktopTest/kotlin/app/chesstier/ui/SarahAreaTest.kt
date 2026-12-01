@@ -26,6 +26,7 @@ import app.chesstier.match.MatchPose
 import app.chesstier.match.MatchUiState
 import app.chesstier.TrainingFacade
 import app.chesstier.board.MockChessnutBoard
+import app.chesstier.coach.director.CoachWriter
 import app.chesstier.coach.director.TeachMode
 import app.chesstier.coach.reaction.Expression as Face
 import app.chesstier.data.InMemoryKeyValueStore
@@ -107,7 +108,10 @@ class SarahAreaTest {
             val asking = boardAt(long, chip = false, fontScale = font, choice = true)
             assertEquals(rest.top, asking.top, "font $font: the board moved ${asking.top - rest.top} dp with the choice panel")
             // #648: the panel is a bar under the column (no overlay), so the board only loses the scroll edge the bar takes: never more than 8 dp.
-            assertTrue(rest.bottom - asking.bottom in 0f..8f, "font $font: the board changed size with the choice panel (${rest.bottom} -> ${asking.bottom})")
+            // DECISÃO DO DONO (Mesa de 01/12, #734, AC-LAY-01): o balão longo mostra 4 linhas TAMBÉM na fonte 1,3, e o tabuleiro pode descer: no 1,3 em 640 dp a área
+            // cresce para dar as 4 linhas ao balão, o tabuleiro começa mais abaixo e o fim dele aparece rolando (ele não se mexe, asserido acima).
+            // Só no 1,0 o tabuleiro ainda cabe inteiro. A prova das 4 linhas está em LongBubbleLayoutTest (360 e 411 dp, com barra de status e de navegação).
+            if (font == 1f) assertTrue(rest.bottom - asking.bottom in 0f..8f, "font $font: the board changed size with the choice panel (${rest.bottom} -> ${asking.bottom})")
             if (font == 1f) assertTrue(asking.bottom <= 640f - 2f, "board cut off (bottom ${asking.bottom} of 640)")
         }
     }
@@ -207,13 +211,16 @@ class SarahAreaTest {
                 random = Random(1), board = MockChessnutBoard(),
                 engine = OponenteRoteirizado(listOf("e7e6", "a7a6", "b7b6")),
                 sessions = SessionRepository(InMemoryKeyValueStore()),
-                writer = createDefaultCoachWriter(Random(1001)),
+                writer = createDefaultCoachWriter(Random(1001)).let { real -> CoachWriter { spec, ctx -> if (INJECTED_WRITER_DELAY_MS > 0) kotlinx.coroutines.delay(INJECTED_WRITER_DELAY_MS); real.write(spec, ctx) } },
+                // #763 (AC-LAY-12): the opponent waits the director's decision up to this; production keeps 3 s, but a loaded CI runner
+                // took longer, the gate let the opponent answer without the teaching moment (teaching=false). Same cure as the print gate (#741).
+                decisionTimeoutMs = 120_000,
             )
             runBlocking { facade.initialize(); facade.setTeachMode(TeachMode.ALWAYS); facade.startGame(PlayerColor.WHITE) }
             var restBoard: Rect? = null
             runSkikoComposeUiTest(size = Size(360 * density, 640 * density), density = Density(density, font)) {
                 mainClock.autoAdvance = false // the screen has endless animations: the test drives the clock itself
-                fun until(what: String, ms: Long = 20_000, cond: () -> Boolean) {
+                fun until(what: String, ms: Long = 120_000, cond: () -> Boolean) {
                     val end = System.currentTimeMillis() + ms
                     while (!cond()) {
                         check(System.currentTimeMillis() < end) { "timeout: $what; moves=${facade.moves.value} teaching=${facade.teaching.value != null}" }
@@ -266,8 +273,13 @@ class SarahAreaTest {
         }
     }
 
+    private companion object {
+        /** #763: proof by injected delay: SARAH_INJECT_WRITER_DELAY_MS slows the coach's writing past the production 3 s decision window. */
+        val INJECTED_WRITER_DELAY_MS = System.getenv("SARAH_INJECT_WRITER_DELAY_MS")?.toLong() ?: 0L
+    }
+
     private suspend fun waitUntilMoves(facade: TrainingFacade, n: Int) {
-        val end = System.currentTimeMillis() + 15_000
+        val end = System.currentTimeMillis() + 120_000
         while (facade.moves.value.size < n && System.currentTimeMillis() < end) kotlinx.coroutines.delay(20)
         check(facade.moves.value.size >= n) { "moves ${facade.moves.value}" }
     }

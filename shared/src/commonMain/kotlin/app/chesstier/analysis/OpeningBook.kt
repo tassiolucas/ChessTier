@@ -37,8 +37,8 @@ object OpeningBook {
         "e2e4 e7e6" to "Francesa",
         "e2e4 c7c6" to "Caro-Kann",
         "d2d4 d7d5 c2c4" to "Gambito da Dama",
-        "d2d4 d7d5 c1f4" to "Sistema London",
-        "d2d4 g8f6 c1f4" to "Sistema London",
+        "d2d4 d7d5 c1f4" to "Sistema de Londres",
+        "d2d4 g8f6 c1f4" to "Sistema de Londres",
         "d2d4 g8f6 c2c4 g7g6" to "Índia do Rei",
         "d2d4 g8f6 c2c4" to "Defesa Índia",
         "c2c4" to "Inglesa",
@@ -62,11 +62,29 @@ object OpeningBook {
     @Volatile
     private var installed: OpeningIndex? = null
 
+    /**
+     * Espera a carga do livro completo; o app liga isto ao carregador. O `moves=` de debug joga os lances na hora e, sem esperar,
+     * a abertura é lida no livro embutido (a Vienense 1.e4 e5 2.Nc3 nem é teoria nele, #766). Padrão: não espera.
+     */
+    @Volatile
+    var awaitFullBook: suspend () -> Unit = {}
+
     /** Troca o livro embutido pelo catálogo. Idempotente: instalar de novo só substitui. */
     fun install(index: OpeningIndex) { installed = index }
 
     /** Volta ao livro embutido (testes). */
     internal fun uninstall() { installed = null }
+
+    /**
+     * Roda [block] com o livro embutido e devolve o que estava instalado ao sair. O livro completo é estado do processo: quem
+     * carregou antes (o app, ou um teste que monta o redator padrão) muda nome e "saiu da teoria" de quem vier depois. O gate de
+     * prints usa isto para que o balão do print não dependa de quais testes rodaram antes na mesma JVM (#741).
+     */
+    fun <T> withEmbeddedBook(block: () -> T): T {
+        val previous = installed
+        installed = null
+        try { return block() } finally { installed = previous }
+    }
 
     /** Nome do caminho: o mais específico conhecido (veja [mostSpecificName]). */
     fun name(movesUci: List<String>): String? = mostSpecificName(movesUci)?.name

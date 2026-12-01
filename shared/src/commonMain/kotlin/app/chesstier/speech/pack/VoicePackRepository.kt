@@ -45,9 +45,7 @@ class VoicePackRepository(
 
     // Um manifest por coach: a Sarah fala com o pacote dela mesmo quando o coach ativo é outro (#643).
     private val manifestsFlow = MutableStateFlow<Map<String, VoicePackManifest>>(emptyMap())
-    private var manifests: Map<String, VoicePackManifest>
-        get() = manifestsFlow.value
-        set(value) { manifestsFlow.value = value }
+    private val manifests: Map<String, VoicePackManifest> get() = manifestsFlow.value
 
     // Coaches cujo manifest ainda está sendo carregado (cache + rede): a fala deles espera um pouco em vez de ir muda (#650).
     private val loading = MutableStateFlow<Map<String, Int>>(emptyMap())
@@ -131,7 +129,7 @@ class VoicePackRepository(
 
     /** Lê o manifest do cache, tenta atualizá-lo pela rede e o devolve (null = coach sem pacote). */
     private suspend fun loadManifest(coachId: String): VoicePackManifest? {
-        val version = config.voiceVersion
+        val version = config.versionOf(coachId)
         val cached = store.read(manifestName(coachId))?.decodeToString()
             ?.let { VoicePackManifest.parse(it, coachId, version) }
         if (cached != null) setManifest(coachId, cached)
@@ -152,7 +150,8 @@ class VoicePackRepository(
     }
 
     private fun setManifest(coachId: String, value: VoicePackManifest?) {
-        manifests = if (value == null) manifests - coachId else manifests + (coachId to value)
+        // Atômico: o manifest do coach escolhido e o da Sarah carregam em paralelo, e ler-e-gravar o mapa perdia um deles (#768).
+        manifestsFlow.update { m -> if (value == null) m - coachId else m + (coachId to value) }
     }
 
     /** O pacote que fala: o de [owner] (a voz dona da fala) ou, sem dono, o do coach escolhido. */
@@ -376,10 +375,10 @@ class VoicePackRepository(
     }
 
     private fun urlOf(coachId: String, file: String) =
-        "${config.baseUrl.trimEnd('/')}/$coachId/${config.voiceVersion}/$file"
+        "${config.baseUrl.trimEnd('/')}/$coachId/${config.versionOf(coachId)}/$file"
 
     private fun alignName(pack: VoicePackManifest, file: String) = "${pack.coachId}/${pack.voiceVersion}/$file"
-    private fun manifestName(coachId: String) = "$coachId/${config.voiceVersion}/manifest.json"
+    private fun manifestName(coachId: String) = "$coachId/${config.versionOf(coachId)}/manifest.json"
     private fun lineName(coachId: String, version: Int, hash: String) = "$coachId/$version/$hash.mp3"
 
     private companion object {

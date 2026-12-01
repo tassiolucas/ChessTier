@@ -1,7 +1,7 @@
 package app.chesstier.lessons
 
 /**
- * Regra do produto (#779, AC-VOZ-15): os tutores são adversários liberados um depois do outro, e um tutor só fala com a pessoa
+ * Regra do produto (#779, AC-VOZ-16): os tutores são adversários liberados um depois do outro, e um tutor só fala com a pessoa
  * (saudação, convite, voz no Início, no Mapa e no Jogo livre) depois de ter sido apresentado no modo Lições.
  */
 object TutorPresentation {

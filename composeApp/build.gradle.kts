@@ -63,6 +63,7 @@ kotlin {
                 implementation(kotlin("test"))
                 @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
                 implementation(compose.uiTest)
+                implementation(libs.kotlinx.coroutines.test)
             }
         }
         androidMain.dependencies {
@@ -197,7 +198,7 @@ android {
 val voiceBaseUrl = (project.findProperty("voiceBaseUrl") as String? ?: System.getenv("VOICE_BASE_URL") ?: "https://pub-5c1f24bd7127460f93ad539d4927bad2.r2.dev").trim().trimEnd('/')
 require(voiceBaseUrl.isEmpty() || Regex("https://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~/-]*)?").matches(voiceBaseUrl)) { "voiceBaseUrl must be an https URL" }
 val voiceSeedCoach = "sarah"
-val voiceSeedVersion = 1
+val voiceSeedVersion = 2 // = SARAH_VOICE_VERSION (shared/.../VoicePack.kt); SarahVoiceVersionTest confere
 val voiceSeedCache = File(gradle.gradleUserHomeDir, "chesstier-voice-seed")
 val voiceSeedOut = layout.buildDirectory.dir("voice-seed")
 val voiceSeedFamilies = file("voice-seed-families.txt").readLines().map { it.substringBefore('#').trim() }.filter { it.isNotEmpty() }.toSet()
@@ -372,7 +373,7 @@ tasks.matching { it.name == "desktopTest" }.configureEach {
     // Timeout por teste (regressivo rc-20261129c: um teste do shard 2 não terminou em 2 h e o job só caiu no cancelamento).
     // JUnit4 + kotlin.test não tem timeout global, então o build vigia: se UM teste passa de -PperTestTimeoutSec (padrão 1500 s;
     // 0 desliga), imprime o nome dele e um jstack do executor e mata o executor. O Gradle reprova a tarefa nomeando o teste
-    // em vez de esperar o limite do job. Os testes que já rodavam inteiros têm folga (o maior, LandscapeScreenshotTest, leva ~15 min).
+    // em vez de esperar o limite do job. Os testes que já rodavam inteiros têm folga (o maior, o antigo LandscapeScreenshotTest de ~15 min, agora é uma classe por área com um teste por tela).
     val perTestTimeoutSec = providers.gradleProperty("perTestTimeoutSec").map(String::toLong).getOrElse(1500L)
     test.inputs.property("perTestTimeoutSec", perTestTimeoutSec)
     test.inputs.property("watchdogSelfTest", providers.environmentVariable("WATCHDOG_SELFTEST").orElse(""))

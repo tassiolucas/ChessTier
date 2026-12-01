@@ -19,9 +19,12 @@ data class CoachPersona(
     /** O banco de frases tem opinião, correção e peça pendurada (#241); sem ele o diretor não as pede. */
     val opinionBank: Boolean = false,
 ) {
-    /** Se a fala dessa intenção vai para o TTS; as frases do banco de opinião são só texto no balão por enquanto (#259). */
-    fun speaksAloud(intent: app.chesstier.coach.director.Intent): Boolean =
-        !(opinionBank && intent in OPINION_BANK_INTENTS)
+    /** Toda intenção é falada. As opiniões da Sarah voltaram a ter voz (AC-VOZ-15, #756; revoga o só-texto do #259). */
+    @Suppress("UNUSED_PARAMETER")
+    fun speaksAloud(intent: app.chesstier.coach.director.Intent): Boolean = true
+
+    /** A opinião que não tem clipe no pacote sai pelo TTS em vez de ficar muda (AC-VOZ-15); o resto da Sarah nunca usa o TTS (AC-VOZ-01). */
+    fun ttsWhenNoClip(intent: app.chesstier.coach.director.Intent): Boolean = opinionBank && intent in OPINION_BANK_INTENTS
 }
 
 private val OPINION_BANK_INTENTS = setOf(

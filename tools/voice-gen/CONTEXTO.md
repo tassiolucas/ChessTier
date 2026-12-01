@@ -13,7 +13,10 @@ Regra do Tássio: tudo que for pesado de processamento roda aqui no PC local, n�
   Conta e bucket já criados; alerta de uso por bytes de storage configurado (~9 GB).
   Não usar a URL `r2.dev` em produção (rate limited); usar Worker em `*.workers.dev` ou domínio próprio.
 - Formato final: **MP3 mono, 24 kHz, 96 kbps** (64 kbps gerava estridência), com tratamento suave:
-  `highpass=f=70,equalizer=f=3500:t=q:w=1.2:g=-3,deesser=i=0.4,highshelf=f=7000:g=-5,lowpass=f=10000,loudnorm=I=-19:TP=-3:LRA=11`
+  `highpass=f=70,equalizer=f=250:t=q:w=1.0:g=2,equalizer=f=3500:t=q:w=1.2:g=-3,deesser=i=0.7,highshelf=f=5000:g=-7,lowpass=f=7000,loudnorm=I=-19:TP=-3:LRA=11`
+  (**tratamento B**, escolha do Tássio em 30/11/2026, issue #652, AC-VOZ-09; fonte: `MP3_FILTER` em `generate_pack.py`, travado por teste.
+  O filtro antigo, `highpass=f=70,equalizer=f=3500:t=q:w=1.2:g=-3,deesser=i=0.4,highshelf=f=7000:g=-5,lowpass=f=10000,loudnorm=...`, gerou o pacote `sarah/1`.
+  Trocar o filtro muda os hashes (o hash leva a versão): sempre uma `voiceVersion` nova; a `sarah/2` é a da B.)
 - Nome do arquivo = hash do conteúdo (coachId|voiceVersion|texto) + `manifest.json` versionado (ver issues).
 - `coachId` só aceita `^[a-z0-9-]+$` (mesma regra do Worker e do `publish_pack.py`; `generate_pack.py` rejeita o resto).
 - **Voz desejada**: garoto de ~19 anos, **masculino**, mineiro de BH, confiante, simpático, calmo e paciente,

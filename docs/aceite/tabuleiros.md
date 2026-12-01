@@ -67,10 +67,10 @@
 - **Pedido:**
   - "Tela de videos deveria ter Uma outra tela como as de tabuleiros mas com os videos que vão sendo liberados" (2026-11-20)
   - "galeria de vídeos que a pessoa já viu" (2026-11-16, Code Review)
-- **Critério:** a tela lista os vídeos. Os vistos tocam; os não vistos aparecem ocultos.
+- **Critério:** a tela lista os vídeos. Os vistos tocam; os não vistos aparecem ocultos. Bloqueado com tutor ainda não vencido mostra "Libere vencendo X"; tutor já vencido sem filme mostra "Vídeo em breve" (#732; semente floor=3: Raffi e o 3º tutor).
 - **Prova:** print.
 - **Roteiro:** desktop-print
-- **Issue/PR:** #532, #369 (PR #382)
+- **Issue/PR:** #532, #369 (PR #382), #732
 - **Status conhecido:** pendente de prova. Tela própria "Vídeos" (12 cards, "N de M liberados", cadeado e "Libere vencendo X"), card de entrada em "Coleções"; o card solto saiu. #369 entregou a galeria genérica, substituída.
 
 ### AC-TAB-08: insígnia da Sarah com a arte real, liberada no Dev Mode

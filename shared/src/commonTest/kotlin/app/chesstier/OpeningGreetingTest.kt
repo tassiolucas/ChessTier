@@ -12,7 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** #438: the introduction happens once per tutor; later games open with a drawn line. Sarah is already presented in the lessons here (AC-VOZ-15). */
+/** #438: the introduction happens once per tutor; later games open with a drawn line. Sarah is already presented in the lessons here (AC-VOZ-16). */
 class OpeningGreetingTest {
     private suspend fun facade(repo: InMemoryProgressRepository, seed: Int) =
         TrainingFacade(random = Random(seed), board = MockChessnutBoard(), analyst = MaterialAnalysisEngine(1), progress = repo)

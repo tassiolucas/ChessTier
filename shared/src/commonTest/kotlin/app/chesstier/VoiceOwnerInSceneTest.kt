@@ -94,7 +94,7 @@ class VoiceOwnerInSceneTest {
             random = Random(1), board = MockChessnutBoard(), analyst = MaterialAnalysisEngine(1), progress = progress,
             speech = SpeechQueue(engine, CoroutineScope(Dispatchers.Unconfined)), voicePack = repo,
             engine = StubEngine(), writer = FixedWriter("Pulo certeiro."),
-        ).also { it.assumePresented("sarah") } // AC-VOZ-15: Sarah já apresentada nas Lições
+        ).also { it.assumePresented("sarah") } // AC-VOZ-16: Sarah já apresentada nas Lições
         facade.initialize()
         repo.prepare("sarah")
         facade.startGame(PlayerColor.WHITE)

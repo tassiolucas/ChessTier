@@ -359,6 +359,12 @@
     "status": "pendente",
     "ultima_evidencia": "em desenvolvimento."
   },
+  "AC-AUL-36": {
+    "issue": "#704",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "em desenvolvimento."
+  },
   "AC-DEV-01": {
     "issue": "#231 (aberta)",
     "roteiro": "maestro",
@@ -390,7 +396,7 @@
     "ultima_evidencia": "fechada s/ PR (provavelmente entrou por integração)."
   },
   "AC-JOG-03": {
-    "issue": "#308, #670 (PR #673, #676)",
+    "issue": "#308, #670 (PR #673, #676), #749 (botões do Relógio espremidos)",
     "roteiro": "desktop-print",
     "status": "vermelho",
     "ultima_evidencia": "parcial. O walk de 27/11 viu Bullet e Blitz e o \"Elo 1100\" cortados em paisagem com fonte 1,3."
@@ -432,10 +438,10 @@
     "ultima_evidencia": "desconhecido."
   },
   "AC-JOG-10": {
-    "issue": "#626 (fechada s/ PR)",
+    "issue": "#626 (fechada s/ PR), #757",
     "roteiro": "unit",
-    "status": "desconhecido",
-    "ultima_evidencia": "desconhecido. Aguarda a decisão."
+    "status": "verde",
+    "ultima_evidencia": "FreeMatchTest.winningAFreeMatchNeitherChangesEloNorShowsEloGained (vermelho sem a correção: Elo 0 -> 48; verde com ela)."
   },
   "AC-JOG-11": {
     "issue": "#677 (aberta)",
@@ -447,7 +453,7 @@
     "issue": "#521 (aberta), #570 (PR #590), #670 (PR #673, #676)",
     "roteiro": "desktop-print",
     "status": "vermelho",
-    "ultima_evidencia": "**parcial.** - O walk de 27/11 viu cortes com fonte 1,3: \"…cada casa.\" em Primeiros passos, e Elo, Bullet e Blitz no Jogo livre. - A aprovação dele do #521 está pendente."
+    "ultima_evidencia": "**parcial.** - O walk de 27/11 viu cortes com fonte 1,3: \"…cada casa.\" em Primeiros passos, e Elo, Bullet e Blitz no Jogo livre. - A aprovação dele do #521 está pendente. - #734: janela do balão com 4 linhas em retrato e barra de lances sempre à vista em paisagem (teste LongBubbleLayoutTest)."
   },
   "AC-LAY-02": {
     "issue": "#521",
@@ -551,6 +557,12 @@
     "status": "verde",
     "ultima_evidencia": "entregue (aprovado no aparelho em 14/11)."
   },
+  "AC-PAR-04": {
+    "issue": "#632 (PR #633)",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "teste de recriação da tela no PR do #632."
+  },
   "AC-REL-01": {
     "issue": "PR #225 e #258 (integração)",
     "roteiro": "unit (script)",
@@ -634,6 +646,42 @@
     "roteiro": "desktop-print",
     "status": "pendente",
     "ultima_evidencia": "entregue (PR)."
+  },
+  "AC-REV-04": {
+    "issue": "#737",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "ArrowColourInSpeechTest; fala nova REV.cena.custou.4 aguarda o lote 5 de voz (#759)."
+  },
+  "AC-REV-05": {
+    "issue": "#778",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "SyncedBubbleIdleTest (vermelho 7328 B/quadro sem a correção; verde 440 B/quadro); confirmar GC e rotação no aparelho."
+  },
+  "AC-REV-06": {
+    "issue": "#773",
+    "roteiro": "unit e maestro",
+    "status": "pendente",
+    "ultima_evidencia": "em desenvolvimento (PR da #773)."
+  },
+  "AC-REV-07": {
+    "issue": "#773",
+    "roteiro": "unit e maestro",
+    "status": "pendente",
+    "ultima_evidencia": "em desenvolvimento (PR da #773)."
+  },
+  "AC-REV-08": {
+    "issue": "#773",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "em desenvolvimento (PR da #773)."
+  },
+  "AC-REV-09": {
+    "issue": "#773",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "em desenvolvimento (PR da #773)."
   },
   "AC-TAB-01": {
     "issue": "#346 (PR #350), #475 (aberta: \"não rola; botão Começar fica fora da tela\")",
@@ -810,7 +858,7 @@
     "ultima_evidencia": "entregue (PR). #178 segue aberta e é provavelmente duplicada."
   },
   "AC-TUT-06": {
-    "issue": "#228 (fechada), #637 (aberta), #581 (aberta)",
+    "issue": "#228 (fechada), #637 (aberta), #581 (aberta), #740",
     "roteiro": "maestro",
     "status": "desconhecido",
     "ultima_evidencia": "**não confirmado.** - Ele nunca ouviu no aparelho em 14/11. - Hoje os nomes de abertura estão fora do catálogo de voz."
@@ -838,6 +886,12 @@
     "roteiro": "unit",
     "status": "vermelho",
     "ultima_evidencia": "não feito."
+  },
+  "AC-TUT-11": {
+    "issue": "#758",
+    "roteiro": "unit e simulador (regressão)",
+    "status": "pendente",
+    "ultima_evidencia": "em PR: KingPawnCommentaryOrderTest (vermelho sem a correção, verde com ela)."
   },
   "AC-VID-01": {
     "issue": "#283, #282 (aberta, duplicada?), #397 (PR #414, #499)",
@@ -936,10 +990,10 @@
     "ultima_evidencia": "parcial. Lotes 1 a 4 gerados (659 falas). Os nomes de abertura (\"Barnes\" sem fala de NOME) e o `PARTIDA.encerrada` ficaram de fora. Fala sem id (saudação, abertura de lição) agora acha o id do catálogo pelo texto, no log e na cobertura; `intro_greeting_exam_sarah` ainda não tem clipe no pacote."
   },
   "AC-VOZ-09": {
-    "issue": "#652 (aberta; PR #658 parcial)",
-    "roteiro": "unit (manifest) e escuta do Dono",
-    "status": "vermelho",
-    "ultima_evidencia": "não feito. Espera a escolha dele no A/B (artifact `VQZcLrYXYotSxzFa5ZtBmZ`)."
+    "issue": "#652 (PR #658 parcial; PR do tratamento B em revisão)",
+    "roteiro": "unit (cadeia e manifest) e escuta do Dono",
+    "status": "pendente",
+    "ultima_evidencia": "tratamento B escolhido pelo Tássio em 30/11. Pacote `sarah/2` gerado local do áudio bruto (sem créditos); app e pacote inicial do APK apontam para `sarah/2`. Falta o Gestor publicar na R2 e a escuta do Dono."
   },
   "AC-VOZ-10": {
     "issue": "#576 (PR #595)",
@@ -972,6 +1026,12 @@
     "ultima_evidencia": "entregue (PR do #753); falta o vídeo no aparelho."
   },
   "AC-VOZ-15": {
+    "issue": "#756",
+    "roteiro": "unit (TextOnlyOpinionTest, VoiceGateInvariantsTest, SpeechQueuePacingTest, SarahOpinionBalloonTest) e maestro",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR do #756, depende do #754); falta o vídeo no aparelho."
+  },
+  "AC-VOZ-16": {
     "issue": "#779",
     "roteiro": "unit (TutorOnlySpeaksAfterPresentedTest, TutorPresentationTest)",
     "status": "pendente",

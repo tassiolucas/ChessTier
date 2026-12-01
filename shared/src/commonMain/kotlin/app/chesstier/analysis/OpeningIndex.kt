@@ -12,8 +12,27 @@ class OpeningIndex(catalog: OpeningCatalog) {
     private val named = HashMap<String, OpeningBook.OpeningName>()
 
     init {
+        // O catálogo lista as linhas em ordem e quase todas continuam a anterior: reaproveita a posição do prefixo comum em vez de
+        // jogar cada linha desde o início (no aparelho a carga do livro levava mais de um minuto e o `moves=` de debug esperava por ela, #766).
+        var previous = emptyList<String>()
+        val games = ArrayList<ChessGame>() // games[i] = posição depois do lance i+1 da linha anterior
+        val trail = ArrayList<String>()
         for (entry in catalog.entries) {
-            val keys = positionKeys(entry.movesUci) ?: continue
+            val moves = entry.movesUci
+            var shared = 0
+            while (shared < previous.size && shared < moves.size && previous[shared] == moves[shared]) shared++
+            while (games.size > shared) { games.removeAt(games.size - 1); trail.removeAt(trail.size - 1) }
+            var legal = true
+            for (i in shared until moves.size) {
+                val game = if (i == 0) ChessGame.fromFen(ChessGame.STARTING_FEN) else games[i - 1].copy()
+                val move = Move.fromUci(moves[i])
+                if (move == null || !game.applyMove(move)) { legal = false; break }
+                games += game
+                trail += "${i + 1}|${game.positionKey()}"
+            }
+            if (!legal) { games.clear(); trail.clear(); previous = emptyList(); continue }
+            previous = moves
+            val keys: List<String> = trail
             bookKeys += keys
             // Duas linhas na mesma posição: vale a primeira (o catálogo lista a mais conhecida antes).
             named.getOrPut(keys.last()) { OpeningBook.OpeningName(OpeningNames.translate(entry.englishName), keys.size) }

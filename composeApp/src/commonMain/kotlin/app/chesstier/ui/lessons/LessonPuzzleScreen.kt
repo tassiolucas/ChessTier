@@ -68,19 +68,36 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
     val run by facade.puzzleRun.collectAsState()
     val scope = rememberCoroutineScope()
     var unavailable by remember { mutableStateOf(false) }
+    var retry by remember { mutableStateOf(0) }
     // Everything the screen remembers is keyed by the stop: nothing of one lesson survives into another (#493).
     var wrong by rememberSaveable(trail.tutorId, stop.number) { mutableStateOf(false) }
     var solvedTo by rememberSaveable(trail.tutorId, stop.number) { mutableStateOf<String?>(null) }
     // Until this stop's own position is mounted, a run left by the previous lesson must not be drawn.
     var mounted by remember(stop) { mutableStateOf(false) }
     val finished = progress.completed >= stop.number
+    /** #704: a locked stop says so; "unavailable" is only for a stop that is open but whose pack or bank did not deliver. */
+    var locked by remember(stop) { mutableStateOf(false) }
+    /** Cold open: the puzzle bank is still loading, so "none available" would be premature. */
+    var loading by remember(stop) { mutableStateOf(false) }
     // Opened already done = review (#512); finished while here = the completion screen (#531).
     val openedDone = remember { progress.completed >= stop.number }
     val completion by facade.lessonCompletion.collectAsState()
     /** Index of the position being redone (#512); null = not redoing. Redo is free practice: nothing is counted. */
     var redoIndex by rememberSaveable(trail.tutorId, stop.number) { mutableStateOf<Int?>(null) }
-    LaunchedEffect(stop, progress.completed, progress.positionsSolved) {
-        if (!finished) unavailable = !facade.ensureTrailPuzzle(stop, trail)
+    LaunchedEffect(stop, progress.completed, progress.positionsSolved, retry) {
+        locked = !finished && facade.isTrailStopLocked(stop, trail)
+        if (!finished) {
+            unavailable = false
+            var ok = facade.ensureTrailPuzzle(stop, trail)
+            // Cold open: the bank may still be loading; "no puzzle" only counts once the load has really ended.
+            if (!ok && !locked && facade.puzzleBankLoading) {
+                loading = true
+                facade.awaitPuzzleBank()
+                loading = false
+                ok = facade.ensureTrailPuzzle(stop, trail)
+            }
+            unavailable = !ok
+        }
         mounted = true
     }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { scope.launch { facade.endPuzzle() } } }
@@ -116,9 +133,20 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
             return@BoardColumn
         }
         if (redoIndex != null) Text(stringResource(Res.string.lesson_redo_notice), color = ChessTier.colors.support)
+        if (locked) {
+            TitleLine()
+            Text(stringResource(Res.string.lesson_puzzle_locked), Modifier.testTag("lesson-puzzle-locked"), color = ChessTier.colors.support)
+            return@BoardColumn
+        }
+        if (loading) {
+            TitleLine()
+            Text(stringResource(Res.string.lesson_puzzle_loading), Modifier.testTag("lesson-puzzle-loading"), color = ChessTier.colors.support)
+            return@BoardColumn
+        }
         if (unavailable) {
             TitleLine()
-            Text(stringResource(Res.string.lesson_puzzle_unavailable), color = ChessTier.colors.support)
+            Text(stringResource(Res.string.lesson_puzzle_unavailable), Modifier.testTag("lesson-puzzle-unavailable"), color = ChessTier.colors.support)
+            DsButton(stringResource(Res.string.lesson_puzzle_retry), { retry++ }, Modifier.testTag("lesson-puzzle-retry"))
             return@BoardColumn
         }
         val shown = redoIndex?.plus(1) ?: (progress.positionsSolved + if (run?.solved == true && mounted) 0 else 1)
@@ -161,11 +189,13 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
         val hint = current.hint
         val phase = rememberSolvePhase(current.solved, current.fen)
         val tableNotice by facade.puzzleTableNotice.collectAsState()
+        val debugLine by facade.debugPuzzleLine.collectAsState()
         // Sarah fala a abertura, o acerto e a ajuda (catálogo, #623); o resto é estado da tela e só aparece no balão.
         val first = redoIndex == null && progress.positionsSolved == 0
         val solvedSeed = progress.positionsSolved + (redoIndex ?: 0)
         val hintLine = lessonPuzzleHint(current.hint)
         val (message, mood, aloud, detail) = when {
+            current.solved && debugLine != null -> Bubble(requireNotNull(debugLine), Expression.CELEBRATING, true) // atalho de debug `fala=longa` (AC-VOZ-05)
             current.solved -> Bubble(
                 lines.pick(stop.number, LessonMoment.RIGHT, solvedSeed)
                     ?: stringResource(if (phase == SolvePhase.CELEBRATING) Res.string.solve_bubble else Res.string.lesson_puzzle_right),

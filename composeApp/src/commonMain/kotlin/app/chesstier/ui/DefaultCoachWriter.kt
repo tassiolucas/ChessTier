@@ -45,6 +45,9 @@ val openingBookSources = app.chesstier.openings.book.OpeningBookSources(
 /** Dispara a carga do livro em segundo plano (idempotente). */
 fun installOpeningBook() = openingBookLoader.start()
 
+/** Espera o livro completo terminar de carregar (testes que precisam de um livro estável, ver `PrintGate`). */
+suspend fun awaitOpeningBook() = openingBookLoader.join()
+
 /** Quem já tem catálogo de falas (`eventos` + `bordoes` no mesmo JSON do banco): só a Sarah (#577); os outros tutores seguem pelo banco. */
 val CATALOG_COACHES = setOf("sarah")
 
@@ -56,6 +59,7 @@ val CATALOG_COACHES = setOf("sarah")
 @OptIn(ExperimentalResourceApi::class)
 fun createDefaultCoachWriter(random: Random, useCatalog: Boolean = true): CoachWriter {
     installOpeningBook()
+    app.chesstier.analysis.OpeningBook.awaitFullBook = ::awaitOpeningBook
     openingIdeasLoader.start()
     val bankWriter = BankLoadingWriter(
         random,

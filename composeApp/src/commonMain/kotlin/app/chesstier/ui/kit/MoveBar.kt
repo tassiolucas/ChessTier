@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
@@ -66,11 +67,13 @@ fun MoveBar(
     currentPly: Int,
     onNavigate: (ply: Int) -> Unit,
     modifier: Modifier = Modifier,
+    /** Where the arrows go from: the destination of a jump in progress (#773), so fast taps add up; [currentPly] only lags behind it while the board walks. */
+    anchorPly: Int = currentPly,
 ) {
-    val nav = MoveBarNavigation(moves.size, currentPly)
+    val nav = MoveBarNavigation(moves.size, anchorPly)
     val colors = ChessTier.colors
     Row(
-        modifier.fillMaxWidth().height(MIN_TOUCH_TARGET + 4.dp).hairline(colors.ink),
+        modifier.fillMaxWidth().height(MIN_TOUCH_TARGET + 4.dp).hairline(colors.ink).testTag("move-bar"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         NavArrow(LineIconKind.First, nav.canGoBack) { onNavigate(nav.first) }

@@ -46,6 +46,15 @@ Essa partida semeada não conta para o Elo nem para `games`.
 | `collectibles`, `collectibles/boards` | colecionáveis e tabuleiros dos tutores |
 | `help` | Ajuda e documentação (fontes, créditos, como os tutores ensinam), sobre o Início (#695) |
 
+**Abertura por lista de lances (`moves=`, só `free-match`, #759).** Para o QA provar o nome falado de uma abertura sem depender da Maia: `moves` é a partida inteira, **os dois lados, na ordem**, em SAN ou UCI separados por vírgula (`moves=d4,d5,Bf4`). O app joga os lances do jogador por ele e o oponente responde do roteiro (a Maia só acorda se a partida sair da lista). Lance ilegal, lista vazia ou `fen` ruim não abre nada. Com `color=black` o primeiro lance da lista é do oponente.
+
+- `chesstier-debug://open/free-match?floor=1&oelo=800&color=white&moves=d4,d5,Bf4`: Sistema de Londres (a Sarah diz `NOME.37`, "Sistema de Londres" no texto menor).
+- **Lista que termina em lance do oponente** (ex. `e4,c6`): o anúncio da abertura só sai depois do lance do **jogador** (P6 é evento do jogador); o QA joga um lance a mais à mão (é o caso do Caro-Kann `NOME.09`). Termine a lista num lance do jogador para ver o nome sem mexer.
+- O app espera o livro completo carregar (~1 s no PC; no emulador alguns segundos) antes de jogar a lista, e **não se joga à mão enquanto isso**: um lance seu antes do primeiro da lista faz o atalho desistir (`moves=: parou no lance N` no log); com o embutido a Vienense (`e4,e5,Nc3`) não é teoria e a Sarah dizia "A teoria acabou" (#766).
+- Com `fen=` a lista parte dessa posição. **O `fen` exige `%2F` no lugar de cada `/`** (e `%20` nos espaços): `fen=7k%2F8%2F5K2%2F8%2F8%2F8%2F8%2F6Q1%20w%20-%20-%200%201`. Com `/` solta a URI quebra no meio do valor e o atalho é recusado.
+- Para ver a abertura sair do livro completo e do embutido, rode o mesmo `moves=` antes e depois do livro carregar; o nome falado tem de ser o mesmo (`OpeningNameReachTest`).
+- Cobertura: `DebugSeedTest` (`free match moves list…`, `scripted engine…`).
+
 **Falas forçadas na partida (`fala=`, só `free-match`, AC-LAY-01, #714).** Para o QA provar o balão longo e o painel de ensino sem esperar a partida render:
 
 | Atalho | Efeito |
@@ -55,6 +64,8 @@ Essa partida semeada não conta para o Elo nem para `games`.
 
 | `free-match?floor=1&oelo=800&fala=sequencia` | AC-VOZ-13, lances injetados (não depende do motor nem do modo tela): a Sarah diz a fala de rotina `OPINIAO.queen_early_poor.1` e, atrás dela, a narração `PARTIDA.mova` (`narration = true`, o mesmo caminho do lance do adversário). Esperado no log: os dois balões nessa ordem e zero `cortada`. Roteiro `ac-voz-13-sequencia`. |
 | `free-match?floor=1&oelo=800&fala=erro-grave` | AC-VOZ-13: a fala de rotina longa e, 1,5 s depois de ela entrar no ar, o alerta `ERRO.captura.1` com `alert = true` (o mesmo do E1+BLUNDER). Esperado no log: `balão sarah cortada [OPINIAO.queen_early_poor.1] ... por: erro grave` e nenhum outro corte. Roteiro `ac-voz-13-erro-grave`. |
+
+**`puzzle/<N>?solve=1&fala=longa` (AC-VOZ-05, #782).** Resolvida a posição, a Sarah diz a fala longa conhecida `OPINIAO.queen_early_poor.1` com o clipe repetido 4x (~30 s de áudio, o texto uma vez). O roteiro espera o balão "Dama cedo vira alvo…" e toca em "Próxima posição" logo depois: o toque sempre pega uma fala em curso, mesmo com o emulador sob carga. Sem `solve=1`, `fala` é ignorado fora do `free-match`.
 
 `fala` com outro valor recusa a abertura (como `fen` inválido). Nos dois casos use `am force-stop` antes (a semente e a ação só valem na partida do processo). Os dois valem só no debug: `DebugFreeSpeech` é tipo inerte em `shared`, o parâmetro é lido só em `androidDebug/DebugLaunch.kt` e o stub de release não o conhece (`DebugLaunchReleaseGuardTest`). Cobertos por `FreeMatchLaunchScreenshotTest`, `LaunchTargetTest` e `DebugSeedTest`.
 

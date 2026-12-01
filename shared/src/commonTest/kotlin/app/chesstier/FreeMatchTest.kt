@@ -171,6 +171,30 @@ class FreeMatchTest {
         }
     }
 
+    /**
+     * AC-JOG-10 / #757: a partida livre NÃO dá Elo (decisão do Dono, 30/11). Vencer não muda o Elo
+     * e a tela de fim não recebe a celebração "ELO GANHO +N" (eloChange fica nulo).
+     */
+    @Test
+    fun winningAFreeMatchNeitherChangesEloNorShowsEloGained() = runTest {
+        val progress = LocalProgressRepository(InMemoryKeyValueStore())
+        val facade = freshFacade(FoolsMateEngine(), progress)
+        val before = progress.getProfile().estimatedRating
+        facade.beginFreeMatch(blackSetup)
+        facade.startMarkedGame(null)
+        real { withTimeout(15_000) { facade.moves.first { it.isNotEmpty() } } }
+        facade.simulateUci("e7e5")
+        real { withTimeout(15_000) { facade.moves.first { it.size >= 3 } } }
+        facade.simulateUci("d8h4")
+        real { withTimeout(15_000) { facade.gameOver.first { it != null } } }
+        assertEquals("0-1", facade.gameOver.value?.result)
+        real { withTimeout(20_000) { facade.recentGames.first { it.isNotEmpty() } } }
+        real { delay(300) }
+        assertEquals(before, progress.getProfile().estimatedRating, "o Elo salvo mudou na partida livre")
+        assertEquals(before, facade.profile.value.estimatedRating, "o Elo do perfil mudou na partida livre")
+        assertEquals(null, facade.eloChange.value, "a tela final mostra ganho de Elo na partida livre")
+    }
+
     /** O controle: fora da livre, a partida terminada não vira livre. */
     @Test
     fun storyGameIsNeverFree() = runTest {

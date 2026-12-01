@@ -6,7 +6,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Text
@@ -74,11 +78,16 @@ private fun FitLabel(text: String, color: Color) {
 
 /** V2 bottom bar (board 2a, five equal columns since #286): 2px rule on top, line icon + uppercase label, ink stroke over the active tab. */
 @Composable
-fun BottomBar(current: Destination.Tab, onSelect: (Destination.Tab) -> Unit, modifier: Modifier = Modifier) {
+fun BottomBar(
+    current: Destination.Tab,
+    onSelect: (Destination.Tab) -> Unit,
+    modifier: Modifier = Modifier,
+    insets: WindowInsets = WindowInsets.navigationBars,
+) {
     val colors = ChessTier.colors
     Column(modifier.fillMaxWidth().background(colors.background)) {
         Box(Modifier.fillMaxWidth().height(2.dp).background(colors.ink))
-        Row(Modifier.fillMaxWidth().navigationBarsPadding()) {
+        Row(Modifier.fillMaxWidth().windowInsetsPadding(insets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))) {
             for (item in TabItems) {
                 val active = item.tab == current
                 val color = if (active) colors.ink else colors.support

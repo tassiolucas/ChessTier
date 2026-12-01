@@ -323,3 +323,16 @@
 - **Roteiro:** unit
 - **Issue/PR:** #705
 - **Status conhecido:** em desenvolvimento. O início a frio de ~70 s após `pm clear` com semente (item 3 da issue) é investigação no aparelho, fora deste critério.
+
+### AC-AUL-36: a trilha nunca fica sem saída: parada bloqueada diz que está bloqueada, falha de carga oferece "Tentar de novo"
+- **Pedido:** issue #704 (2ª ocorrência, QA do #713): "Não há quebra-cabeças disponíveis agora" nos puzzles 2 e 3 da trilha com instalação limpa no emulador.
+- **Critério:**
+  - Os quebra-cabeças da trilha vêm de arquivos embutidos no app (`files/lessons`), sem download nem filtro por Elo: rede e Wi-Fi não interferem.
+  - Puzzle 2 ou 3 aberto numa instalação limpa (por atalho de debug ou tela antiga) sem ter feito a lição anterior está **bloqueado**: a tela mostra "Esta lição ainda está bloqueada. Termine a anterior para abri-la." e o botão Voltar. Nunca "Não há quebra-cabeças disponíveis".
+  - Parada liberada cujo pacote de posições não carregou (leitura falhou, primeira abertura) mostra "Não há quebra-cabeças disponíveis agora…" **com o botão "Tentar de novo"**; ao tocar, a posição abre assim que o pacote carrega. Pacote ausente não fica guardado: a nova tentativa lê de novo.
+  - Parada liberada com pacote ok abre a posição como antes.
+  - Abertura a frio com o banco de puzzles ainda carregando em segundo plano (sem pacote da lição): a tela mostra "Carregando os quebra-cabeças…", nunca "Não há quebra-cabeças disponíveis"; ao terminar o carregamento a posição abre sozinha. A mensagem de vazio (com "Tentar de novo") só aparece depois que o carregamento terminou de verdade. (Pista do QA do #754.)
+- **Prova:** unit (`TrailPuzzleLockedTest`, `LessonPuzzleUnavailableTest`).
+- **Roteiro:** unit
+- **Issue/PR:** #704
+- **Status conhecido:** em desenvolvimento. Não há fallback para outro tema: sem pacote e sem banco, a saída é a mensagem com nova tentativa.
