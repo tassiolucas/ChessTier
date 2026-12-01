@@ -96,3 +96,11 @@
 - **Roteiro:** desktop-print
 - **Issue/PR:** #677
 - **Status conhecido:** corrigido no PR (cabeçalho "JOGO LIVRE", sem aviso de primeira partida; a livre também não altera knowledge/stats/concepts). Falta print.
+
+### AC-JOG-12: sem lição no meio da partida
+- **Pedido:** "um tutorial no meio da partida não faz sentido; ele deve ficar para a revisão" (Tássio, 2026-11-30, #771)
+- **Critério:** durante o Jogo livre e a partida da história não aparece o botão "Ver lição: …" (nem outro atalho para a Academia); a Sarah continua comentando (balão e fala) como antes, inclusive nas falas que antes traziam o botão.
+- **Prova:** unit (a partida não expõe destino de lição) e print (Jogo livre com a fala "peça sem defesa" sem botão, retrato, paisagem e fonte 1,3).
+- **Roteiro:** unit
+- **Issue/PR:** #771
+- **Status conhecido:** pedido novo; o botão era o chip do #579.

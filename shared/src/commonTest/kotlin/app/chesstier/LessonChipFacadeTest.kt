@@ -54,75 +54,37 @@ class LessonChipFacadeTest {
     private suspend fun realTime(ms: Long = 80) = withContext(Dispatchers.Default) { delay(ms) }
     private fun TrainingFacade.white() = remainingMs(PlayerColor.WHITE)!!
 
-    @Test fun thereIsNoChipBeforeAnyReasonSpeech() = runTest {
-        assertNull(facade().coachChip.value)
-    }
-
-    @Test fun pausingAndResumingForALessonIsSafeWithoutAGame() = runTest {
-        val f = facade()
-        f.resumeFromLesson()
-        f.pauseForLesson()
-        f.resumeFromLesson()
-        assertNull(f.coachChip.value)
-    }
-
-    @Test fun theClockStopsWhenTheChipIsTappedAndRunsAgainOnReturn() = runTest {
+    /** AC-JOG-12 (#771): a Sarah segue comentando a jogada de garfo; o balão não traz botão de lição (a facade nem tem mais o destino). */
+    @Test fun theMatchSpeechKeepsCommentingWithoutALessonButton() = runTest {
         val f = facade()
         f.startGame(PlayerColor.WHITE)
-        val t0 = f.white()
-        realTime()
-        assertNotEquals(t0, f.white(), "o relógio da partida deveria andar")
-
-        f.pauseForLesson()
-        val frozen = f.white()
-        realTime()
-        assertEquals(frozen, f.white(), "o relógio devia parar no chip")
-
-        f.resumeFromLesson()
-        realTime()
-        assertNotEquals(frozen, f.white(), "o relógio devia voltar ao retornar da lição")
-    }
-
-    @Test fun returningFromALessonDoesNotResumeAClockSomeoneElsePaused() = runTest {
-        val f = facade()
-        f.startGame(PlayerColor.WHITE)
-        f.pauseGame() // a pessoa saiu da aba; o chip não foi tocado
-        val frozen = f.white()
-        f.resumeFromLesson()
-        realTime()
-        assertEquals(frozen, f.white(), "só o chip desfaz a pausa do chip")
-        f.pauseForLesson()
-        f.resumeFromLesson()
-        f.resumeFromLesson() // a segunda volta não faz nada
-        realTime()
-        assertNotEquals(frozen, f.white())
-    }
-
-    @Test fun theChipAppearsWithTheSpeechAndGoesAwayWithTheNextOne() = runTest {
-        val f = facade()
-        f.startGame(PlayerColor.WHITE)
-        assertNull(f.coachChip.value, "a partida começa sem chip")
-
         val said = f.speak(forkPraise)
+        assertNotNull(said, "AC-JOG-12: a Sarah continua comentando")
         assertEquals(said, f.coachText.value)
-        assertEquals("Ver lição: Garfo", f.coachChip.value?.label)
-
-        f.speak(plainPraise) // fala nova, sem destino
-        assertNull(f.coachChip.value, "o chip da fala anterior não fica no balão da seguinte")
-
-        f.speak(forkPraise)
-        assertEquals("Ver lição: Garfo", f.coachChip.value?.label)
-        f.takeBack() // uma fala que não passa pelo diretor (aviso) também troca o balão
-        assertNull(f.coachChip.value)
+        f.speak(plainPraise)
+        assertEquals(f.coachText.value.isNotBlank(), true)
     }
 
-    @Test fun noChipWithoutALiveSpeech() = runTest {
+    @Test fun noSpeechWithoutALiveWriter() = runTest {
         val f = facade(LessonChipSilentWriter())
         f.startGame(PlayerColor.WHITE)
-        assertNull(f.speak(forkPraise))
-        assertNull(f.coachChip.value, "redator mudo: nada no balão, nenhum chip")
+        assertNull(f.speak(forkPraise), "redator mudo: nada no balão")
         assertNull(f.speak(null))
-        assertNull(f.coachChip.value)
+    }
+
+    /** AC-REV-04 (#771): abrir uma lição pela revisão e voltar mantém a revisão no mesmo momento; a saída seguinte a fecha. */
+    @Test fun openingALessonFromTheReviewKeepsItOpenForTheReturn() = runTest {
+        val f = facade()
+        val moment = app.chesstier.review.KeyMoment(
+            9, "Qg4", "d1g4", true, "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", quality = "BLUNDER",
+            playerWinBefore = 80.0, playerWinAfter = 30.0, conceptIds = listOf("hangs_piece"),
+        )
+        assertTrue(f.openReview(app.chesstier.data.GameRecord(id = "g", result = "0-1", keyMoments = listOf(moment))))
+        f.openLessonFromReview()
+        f.closeReview() // a tela de jogo sai de cena ao abrir a lição
+        assertNotNull(f.review.value, "a revisão tem que estar lá na volta")
+        f.closeReview() // Fechar / Voltar de verdade
+        assertNull(f.review.value)
     }
 }
 

@@ -8,9 +8,11 @@ import app.chesstier.coach.director.ArrowStyle
 import app.chesstier.coach.director.BoardArrow
 import app.chesstier.coach.director.Intent
 import app.chesstier.coach.director.UtteranceSpec
+import app.chesstier.coach.writer.Pecas
 import app.chesstier.insight.Motif
 import app.chesstier.insight.MotifClassifier
 import app.chesstier.insight.MotifHit
+import app.chesstier.insight.PieceType
 
 /** O detalhe silencioso de um lance-chave (spec #561, seção 5): fica no card, nunca é falado, e pode ter casa e lance. */
 data class ReviewDetail(
@@ -22,7 +24,12 @@ data class ReviewDetail(
     val punishLine: List<String>,
     val winBefore: Double,
     val winAfter: Double,
+    /** A chance perdida (AC-REV-05): o que o adversário deixou e o lance que ganhava; null se o jogador aproveitou ou não houve erro. */
+    val missedChance: MissedChanceNote? = null,
 )
+
+/** "Aqui [o bispo] dele ficou solto; dava para ganhar com [Bxd5]". [piece] é a peça solta com artigo ("o bispo", "a dama"), se foi isso. */
+data class MissedChanceNote(val piece: String?, val bestSan: String?)
 
 /** As falas do lance-chave, na ordem (cena, porquê quando há, lição), e o [detail] silencioso. */
 data class ReviewExplanation(val specs: List<UtteranceSpec>, val detail: ReviewDetail)
@@ -79,7 +86,7 @@ object ReviewExplainer {
     }
 
     /** O motivo do melhor lance, confirmado nos 2 primeiros lances da PV. Do escorregão do tutor não sai porquê (o melhor lance era dele). */
-    private fun confirmedMotif(m: KeyMoment): MotifHit? {
+    internal fun confirmedMotif(m: KeyMoment): MotifHit? {
         if (!m.byPlayer && m.delta > 0) return null
         val pv = m.bestPv.ifEmpty { return null }
         val whiteToMove = runCatching { ChessGame.fromFen(m.fenBefore).sideToMove }.getOrNull()?.let { it.toString().startsWith("W", true) } ?: true
@@ -99,6 +106,10 @@ object ReviewExplainer {
             punishLine = if (after != null && m.byPlayer) sanLine(after, m.punishPv, PUNISH_LINE_PLIES) else emptyList(),
             winBefore = m.playerWinBefore,
             winAfter = m.playerWinAfter,
+            missedChance = m.missedChance?.takeIf { m.byPlayer }?.let { chance ->
+                val piece = PieceType.entries.firstOrNull { it.name == chance.loosePiece }
+                MissedChanceNote(piece?.let(Pecas::artigo), m.bestSan)
+            },
         )
     }
 

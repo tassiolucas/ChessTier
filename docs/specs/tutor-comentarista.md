@@ -34,7 +34,7 @@ Nada aqui foi implementado nem gerou crédito de voz. Os exemplos vêm do códig
 
 1. **Ler a posição** (fase, material, chance de vitória, ameaça, motivo tático, abertura) uma vez por lance, num objeto só (`PositionRead`). Quase tudo já existe no código; falta juntar e duas regras novas (seção 2).
 2. **Comentar por evento, não por lance.** 21 eventos com regra de detecção, prioridade e cooldown (seção 3). Alertas e erros graves sempre falam. O resto disputa uma janela. Meta: **~1 fala a cada 4 meios-lances (23% nas 3 partidas, hoje 67%)**, zero fala genérica.
-3. **Citar o conceito e abrir a aula.** Toda fala de motivo ou plano ganha um botão "Ver aula" para a Academia (seção 4). Hoje só o garfo tem aula com conteúdo.
+3. **Citar o conceito e abrir a aula.** A revisão da partida ganha botões "Ver lição" para a Academia (seção 4; na partida não há botão, #771). Hoje só o garfo tem aula com conteúdo.
 4. **Revisão que explica.** Em cada lance-chave: cena, porquê (o que o melhor lance fazia) e lição, mais um detalhe silencioso com setas e a linha do motor (seção 5).
 5. **Voz: catálogo fechado de frases inteiras**, sem nome, peça nem casa no áudio (seção 6). **336 falas, 25.118 caracteres por voz.** Segmentos encadeados ficam de fora: é o que soa robótico.
 6. **Personalidade:** o mesmo núcleo de frases para todos, mais **12 bordões por tutor** (clipes curtos de 2 a 4 palavras, com o tema do andar) tocados antes de 1 em cada 3 falas (seção 7).
@@ -210,7 +210,9 @@ Eventos que dizem respeito à mesma ideia (mesmo motivo, mesmo conceito) respeit
 
 ## 4. Ligação com a Academia (ponto 3)
 
-**Como funciona.** Toda fala de motivo (T1, T3, T4, ERRO de garfo/mate) e de plano (P1, P2, P6) leva um **chip abaixo do balão**: "Ver aula: Garfo". O áudio diz só o conceito pelo nome (já marcado `[[garfo]]`, que abre o glossário). O chip abre a Academia no item certo. Nenhuma frase de áudio cita "a aula 3 do andar 2": o número da aula muda, o chip não.
+**Como funciona (revisado em 30/11, #771).** A partida não tem botão de lição: a Sarah comenta, e nada abre a Academia no meio do jogo. O "Ver lição: Garfo" mora na **revisão da partida**: em cada lance-chave, junto do porquê, um botão por tema que apareceu naquele lance (motivo do melhor lance confirmado na linha do motor, conceitos do lance e conceitos que ele deixou passar), sem repetir tema e só com destino real (`ReviewLessons`). O áudio continua dizendo só o conceito pelo nome (`[[garfo]]`, que abre o glossário). O botão abre a Academia no item certo; voltar da lição devolve à revisão no mesmo momento. Nenhuma frase de áudio cita "a aula 3 do andar 2": o número da aula muda, o botão não.
+
+A lição de puzzles por tema (`AcademyTacticsPlay("theme:<key>")`) usa o layout do desafio com o tutor: título e "Posição N de 10" na mesma linha, busto e fala da Sarah, tabuleiro, "Dica" (e "Ver a solução"). O tabuleiro fica do lado de quem joga o puzzle durante toda a posição; antes ele virava para as pretas depois do lance certo, porque o lado vinha do FEN vivo.
 
 **De onde sai o destino.** Cadeia que o código já tem:
 
@@ -230,7 +232,7 @@ Eventos que dizem respeito à mesma ideia (mesmo motivo, mesmo conceito) respeit
 | Família de abertura (P6) | Ficha da abertura | `OpeningFicha(id)` (id pelo livro) |
 | Sem item na Academia (roque, troca, rei ativo, peão passado…) | Aula de conceito do `Knowledge`, se existir | `Lesson` |
 
-O botão "Treinar" que a #456 já põe nos temas continua sendo o passo seguinte dentro da Academia. O chip **nunca interrompe a partida**: abre só quando a pessoa toca, e a partida fica em pausa.
+O botão "Treinar" que a #456 já põe nos temas continua sendo o passo seguinte dentro da Academia. O botão **nunca aparece durante a partida** (AC-JOG-12).
 
 ---
 
@@ -533,7 +535,7 @@ Cada issue segue o processo da fábrica (plano com fases, teste antes do código
 | I4 | **Catálogo v1 da Sarah + guia de tom** | As 336 falas do Anexo A revisadas pelo UX Writer, em JSON (nova seção `eventos` no `pt-BR.json`), `docs/coach/sarah-guia-de-tom.md`, teste de lint das regras 6.1 (tamanho, sem casa/algarismo/gênero, termos no glossário, ids únicos). | — | M |
 | I5 | **Redator por catálogo e `VoiceLine`** | `CatalogWriter` (frase + bordão + detalhe silencioso), variação sem repetição em 30 plies, sem slots; integra com `BankLoadingWriter`; fala = uma ou duas entradas do pacote; texto do balão = texto falado. | I2, I4 | M |
 | I6 | **Revisão explicada** | `ReviewExplainer`: cena, porquê (via `MotifClassifier` na PV), lição, detalhe silencioso com setas âmbar/verde, linha do motor e linha de punição. Substitui `REVIEW_MOMENT` do banco antigo. | I1, I4, I5 | M |
-| I7 | **Chip "Ver aula" (Academia)** | Tabela motivo → `Destination` da seção 4, chip sob o balão, só aparece com destino real, partida pausada ao abrir, teste de que todo destino existe. | I2 | P |
+| I7 | **"Ver lição" (Academia)** | Tabela motivo → `Destination` da seção 4, botão na revisão (não na partida, #771), só aparece com destino real, teste de que todo destino existe. | I2 | P |
 | I8 | **Voz: gerar o catálogo da Sarah** | `generate_pack.py` lê o novo formato, família por família, `--dry-run` com custo; amostra de 10 falas para o Tássio; geração em dois pacotes (base e sob demanda) e publicação no R2. **Gasta crédito: só com OK do Tássio.** Integra a #562. | I4 | M |
 | I9 | **Tradução de abertura** | Corrigir "Scandinavian" e "London" em `OpeningNames`; conferir as 36 famílias do `ideas.json` e os 3 nomes extras. | — | P |
 | I10 | **Catálogo do Phael** | Reaproveitar as 388 falas sem slot, escrever só as lacunas no registro do guia dele, 12 bordões. | I4 | M |

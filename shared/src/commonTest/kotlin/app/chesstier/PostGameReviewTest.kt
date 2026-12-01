@@ -22,6 +22,11 @@ import app.chesstier.engine.EngineSettings
 import app.chesstier.game.GameLoop
 import app.chesstier.game.GameOutcome
 import app.chesstier.game.PlayerColor
+import app.chesstier.coach.CoachPhase
+import app.chesstier.insight.Concept
+import app.chesstier.insight.ConceptHit
+import app.chesstier.insight.MoveInsight
+import app.chesstier.insight.PieceType
 import app.chesstier.review.KeyMomentPicker
 import app.chesstier.review.PostGameSummary
 import kotlinx.coroutines.Dispatchers
@@ -70,11 +75,69 @@ class KeyMomentPickerTest {
     )
 
     @Test
-    fun picksBiggestSwingsWithoutNeighboursInOrder() {
+    fun picksOnlyThePlayersBiggestSwingsInOrder() {
+        // AC-REV-05: o erro do adversário (ply 6, que subiu ~43 para o jogador) não é lance-chave; só o lance do jogador entra.
         val moments = KeyMomentPicker.pick(game, emptyList(), Side.WHITE, n = 3)
-        assertEquals(listOf(6, 9), moments.map { it.ply }, "só os lances com variação ≥ 8 p.p., sem vizinhos")
-        assertTrue(moments.first { it.ply == 6 }.delta > 40)
+        assertEquals(listOf(9), moments.map { it.ply }, "só lance do jogador com variação ≥ 8 p.p.")
         assertTrue(moments.first { it.ply == 9 }.delta < -40)
+    }
+
+    @Test
+    fun opponentMistakeIsNeverAKeyMomentOfTheirs() {
+        // AC-REV-05: com o jogador de brancas ou de pretas, nenhum lance-chave é do adversário.
+        for (side in listOf(Side.WHITE, Side.BLACK)) {
+            val moments = KeyMomentPicker.pick(game, emptyList(), side)
+            assertTrue(moments.isNotEmpty(), "$side: partida com variação grande tem lance-chave")
+            assertTrue(moments.all { it.byPlayer }, "$side: lance do adversário virou lance-chave: ${moments.filterNot { it.byPlayer }.map { it.ply }}")
+        }
+    }
+
+    private fun opponentSlipInsight() = MoveInsight(
+        ply = 2, mover = Side.BLACK, isPlayer = false, piece = PieceType.BISHOP, from = "c8", to = "g4", san = "Bg4",
+        quality = MoveQuality.BLUNDER, concepts = listOf(ConceptHit(Concept.HANGS_PIECE, listOf("g4"), listOf(PieceType.BISHOP))),
+        missed = emptyList(), refutation = null, phase = CoachPhase.OPENING,
+    )
+
+    @Test
+    fun missedChanceLandsOnThePlayersNextMoveNotOnTheOpponents() {
+        // AC-REV-05: o adversário solta o bispo (ply 2); o jogador não aproveita (ply 3 perde chance e não joga o melhor).
+        val played = listOf(
+            ma(1, "e4", 50.0, 50.0),
+            ma(2, "Bg4", 50.0, 10.0, uci = "c8g4"),                       // adversário erra: +40 para o jogador
+            ma(3, "a3", 90.0, 55.0, best = "Nxg4", uci = "a2a3", bestUci = "f3g4"), // jogador deixa passar
+        )
+        val moments = KeyMomentPicker.pick(played, listOf(opponentSlipInsight()), Side.WHITE)
+        assertEquals(listOf(3), moments.map { it.ply }, "só o lance do jogador; o erro do adversário não é lance-chave")
+        val chance = assertNotNull(moments.single().missedChance, "o lance seguinte do jogador carrega a chance perdida")
+        assertEquals("Bg4", chance.oppSan)
+        assertEquals("c8g4", chance.oppUci)
+        assertEquals("BISHOP", chance.loosePiece)
+    }
+
+    @Test
+    fun takenChanceIsNotMissed() {
+        // AC-REV-05: se o jogador aproveita o erro (joga o melhor), não há chance perdida.
+        val played = listOf(
+            ma(1, "e4", 50.0, 50.0),
+            ma(2, "Bg4", 50.0, 10.0, uci = "c8g4"),
+            ma(3, "Nxg4", 90.0, 97.0, uci = "f3g4"),
+        )
+        val moments = KeyMomentPicker.pick(played, listOf(opponentSlipInsight()), Side.WHITE)
+        assertTrue(moments.all { it.byPlayer })
+        assertTrue(moments.all { it.missedChance == null }, "aproveitou o erro: ${moments.map { it.missedChance }}")
+    }
+
+    @Test
+    fun opponentSlipFollowedByAMissedChanceStillCountsWhenSmall() {
+        // AC-REV-05: o lance perdido pode ser pequeno (< 8 p.p.): a chance perdida entra mesmo assim, é a lição do pedido.
+        val played = listOf(
+            ma(1, "e4", 50.0, 50.0),
+            ma(2, "Bg4", 50.0, 20.0, uci = "c8g4"),
+            ma(3, "a3", 80.0, 74.0, best = "Nxg4", uci = "a2a3", bestUci = "f3g4"),
+        )
+        val moment = KeyMomentPicker.pick(played, listOf(opponentSlipInsight()), Side.WHITE).single()
+        assertEquals(3, moment.ply)
+        assertNotNull(moment.missedChance)
     }
 
     @Test
@@ -107,8 +170,8 @@ class KeyMomentPickerTest {
     }
 
     @Test
-    fun shortGameKeepsTheDecisiveMoveOfBothSidesBelowTheThreshold() {
-        // Mate do louco: nenhum lance chega a 8 p.p. de variação, mas cada lado tem o seu lance decisivo.
+    fun shortGameKeepsThePlayersDecisiveMoveBelowTheThreshold() {
+        // Mate do louco: nenhum lance chega a 8 p.p. de variação; o lance decisivo do jogador entra, o do adversário (Qh4#) não (AC-REV-05).
         val short = listOf(
             ma(1, "f3", 50.0, 47.0),
             ma(2, "e5", 53.0, 51.0),
@@ -116,15 +179,11 @@ class KeyMomentPickerTest {
             ma(4, "Qh4#", 56.0, 100.0, fen = AFTER_G4, uci = "d8h4"),
         )
         val moments = KeyMomentPicker.pick(short, emptyList(), Side.WHITE)
-        assertTrue(moments.any { it.byPlayer }, "falta lance do jogador: ${moments.map { it.ply }}")
-        assertTrue(moments.any { !it.byPlayer }, "falta lance do oponente: ${moments.map { it.ply }}")
-        assertEquals(listOf(3, 4), moments.map { it.ply }, "o maior lance de cada lado, em ordem de jogo")
+        assertEquals(listOf(3), moments.map { it.ply }, "só o lance decisivo do jogador")
         // Mesmo formatador do diretor e da linha do tempo: número do lance, não do meio-lance.
-        assertEquals(listOf("2. g4", "2...Qh4#"), moments.map { it.label })
+        assertEquals(listOf("2. g4"), moments.map { it.label })
         assertEquals("o lance do peão para g4", KeyMomentPicker.specFor(moments[0]).facts["lance"])
         assertEquals("no seu segundo lance", KeyMomentPicker.specFor(moments[0]).facts["numero"])
-        assertEquals("o lance da dama para h4", KeyMomentPicker.specFor(moments[1]).facts["lance"])
-        assertEquals("no meu segundo lance", KeyMomentPicker.specFor(moments[1]).facts["numero"])
         assertTrue(short[2].summary().startsWith("2. g4 "), short[2].summary())
         assertTrue(short[3].summary().startsWith("2...Qh4# "), short[3].summary())
     }
@@ -184,6 +243,14 @@ class FacadeReviewTest {
         facade.reviewStep(+1)
         facade.closeReview()
         assertEquals(null, facade.review.value)
+
+        // AC-REV-05: lance-chave do adversário que veio salvo de uma versão antiga não abre na revisão.
+        assertTrue(review.moments.all { it.byPlayer }, "lance-chave do adversário na partida nova: ${review.moments.filterNot { it.byPlayer }.map { it.ply }}")
+        val legacyOpponent = review.moments.first().copy(ply = 4, byPlayer = false)
+        assertTrue(facade.openReview(record.copy(keyMoments = review.moments + legacyOpponent)))
+        assertTrue(assertNotNull(facade.review.value).review.moments.all { it.byPlayer })
+        facade.closeReview()
+        assertFalse(facade.openReview(record.copy(keyMoments = listOf(legacyOpponent))), "só lance do adversário: nada para rever")
 
     }
 
