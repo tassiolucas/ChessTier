@@ -63,6 +63,7 @@ import app.chesstier.resources.match_turn_white
 import app.chesstier.resources.match_waiting
 import app.chesstier.resources.match_you
 import app.chesstier.ui.ChessTier
+import app.chesstier.ui.HAIRLINE_WIDTH
 import app.chesstier.ui.LineIcon
 import app.chesstier.ui.LineIconKind
 import app.chesstier.ui.hairline
@@ -84,7 +85,8 @@ private val NAME_GAP = 6.dp
 /** The bubble shows at most this many lines and scrolls inside (#647). */
 private const val BUBBLE_LINES = 4
 /** Vertical padding of the bubble box (12 dp top and bottom), the gap to the row under it and that row (chip, 48 dp touch target). */
-private val BUBBLE_PADDING = 24.dp
+// Vertical padding (12 dp x 2) + the bubble border (2 x HAIRLINE_WIDTH): all of it is part of the room the 4 lines need.
+private val BUBBLE_PADDING = 24.dp + HAIRLINE_WIDTH * 2
 private val BUBBLE_GAP = 6.dp
 private val UNDER_BUBBLE_ROW = 48.dp
 /** Below this width (landscape panel, #647) the bubble goes under the bust, with the whole width. */
@@ -264,7 +266,9 @@ fun CoachRow(
                 Column(Modifier.weight(1f).let { if (free) it else it.fillMaxHeight() }.padding(start = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     // The bubble takes what the chip and the clock leave, up to 4 lines, and scrolls inside.
                     // Landscape (free): the panel scrolls, so the height is unbounded and a weight would collapse the bubble to 0 (#649): no weight.
-                    Box(if (free) Modifier else Modifier.weight(1f, fill = false)) { if (free) bubble() else CompositionLocalProvider(LocalBubbleLines provides BUBBLE_LINES) { bubble() } }
+                    // Portrait: no weight. The bubble is measured first with the whole column, so its window is 4 whole lines whatever the row below measures;
+                    // a weight made it fight the chip/clock for the leftover height and drop to 3 lines when the reserve was a few px short (#750).
+                    Box { if (free) bubble() else CompositionLocalProvider(LocalBubbleLines provides BUBBLE_LINES) { bubble() } }
                     below()
                 }
             }

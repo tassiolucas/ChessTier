@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -124,6 +126,37 @@ class LongBubbleLayoutTest {
             val layout = out.first()
             assertTrue(layout.lineCount > 4, "$phone fonte $font: a fala de teste tem de passar de 4 linhas")
             assertEquals(layout.getLineBottom(3), window.size.height.toFloat(), 1f, "$phone fonte $font: a janela do balão não mostra 4 linhas")
+        }
+    }
+
+    /**
+     * AC-LAY-01, reprova #750: a JANELA DE TEXTO do balão (não a reserva da área) tem 4 linhas reais mesmo quando a linha de baixo (chip/relógio) é mais alta
+     * do que a conta da reserva previu (no aparelho a linha desenhada e o relógio diferem do nominal). Antes da correção o balão disputava a altura que
+     * sobrava e caía para 3 linhas (a janela ficava com ~2,8 linhas visíveis).
+     */
+    @Test
+    fun `AC-LAY-01 retrato, a janela do balao mantem 4 linhas mesmo com a linha de baixo mais alta que o previsto`() {
+        for (phone in phones) for (font in listOf(1f, 1.3f)) {
+            val d = phone.density
+            runSkikoComposeUiTest(size = Size(phone.w * d, phone.h * d), density = Density(d, font)) {
+                mainClock.autoAdvance = false
+                setContent {
+                    ChessTierTheme(night = false) {
+                        PaperBackground {
+                            Column(Modifier.padding(top = STATUS_BAR)) {
+                                app.chesstier.ui.match.CoachRow("Sarah", app.chesstier.match.MatchPose.Idle, underBubble = { Box(Modifier.height(64.dp).width(10.dp)) }) {
+                                    app.chesstier.ui.kit.SpeechBubble(long, hasMore = false)
+                                }
+                            }
+                        }
+                    }
+                }
+                settle()
+                val window = onNodeWithTag("bubble-text", useUnmergedTree = true).fetchSemanticsNode()
+                val out = mutableListOf<TextLayoutResult>()
+                onNodeWithText("Essa dama", substring = true, useUnmergedTree = true).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!.invoke(out)
+                assertEquals(out.first().getLineBottom(3), window.size.height.toFloat(), 1f, "$phone fonte $font: janela do balão com menos de 4 linhas (${window.size.height} px)")
+            }
         }
     }
 
