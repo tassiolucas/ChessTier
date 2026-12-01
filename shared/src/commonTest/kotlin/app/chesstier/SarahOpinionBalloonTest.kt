@@ -33,7 +33,7 @@ private class SpokenLog : SpeechEngine {
     override fun stop() {}
 }
 
-/** #259, end to end through the facade: with Sarah the opinion phrases reach the balloon but never the TTS. */
+/** AC-VOZ-15 (#756), end to end through the facade: with Sarah the opinion phrases reach the balloon and the voice. */
 class SarahOpinionBalloonTest {
     // 1.e4 d5 2.Dh5 Cc6 3.Df3 Cf6 ...: dama cedo e a mesma peça duas vezes, num lance que ainda é bom (perde só o exd5) e numa posição aberta:
     // a Sarah corrige com a correção gradual (CORRECT_*), uma opinião que fica no balão e não vai para o TTS.
@@ -79,24 +79,19 @@ class SarahOpinionBalloonTest {
         return Run(facade, speech, specs.toList(), writer)
     }
 
+    /** AC-VOZ-15 (#756): the opinion lines are shown in the balloon AND spoken (no clip in this rig: they reach the engine). */
     @Test
-    fun sarahOpinionsShowInTheBalloonAndSkipTheTts() = runTest {
+    fun acVoz15_sarahOpinionsShowInTheBalloonAndAreSpoken() = runTest {
         val run = play("sarah")
         assertTrue(run.specs.any { it.intent in opinionIntents }, "Sarah gave no opinion: ${run.specs.map { it.intent }}")
         val feed = run.facade.coachFeed.value
         val aloud = run.speech.spoken
-        // Direct: no line written for an opinion intent reaches the TTS, and each one is in the balloon.
         val opinionLines = run.writer.written.filter { it.first in opinionIntents }.map { it.second }
         assertTrue(opinionLines.isNotEmpty(), "writer never produced an opinion line")
         opinionLines.forEach { line ->
-            assertFalse(line in aloud, "opinion line was spoken: '$line' spoken=$aloud")
+            assertTrue(line in aloud, "opinion line was not spoken: '$line' spoken=$aloud")
             assertTrue(line in feed, "opinion line missing from the balloon: '$line'")
         }
-        // Every line in the balloon that is not in the TTS is an opinion-bank line, and there is at least one.
-        val textOnly = feed.filter { it !in aloud }
-        assertTrue(textOnly.any { it.isNotBlank() && !it.startsWith("Prazer") }, "no text-only line in the balloon: $feed")
-        // The TTS never carries more lines than the balloon minus the opinions.
-        assertTrue(aloud.size < feed.size, "spoken=$aloud feed=$feed")
     }
 
     @Test

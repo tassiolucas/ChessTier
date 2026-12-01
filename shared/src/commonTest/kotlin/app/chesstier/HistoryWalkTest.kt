@@ -16,9 +16,9 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 
 /**
- * #773: pular para longe no histórico anima todos os lances do caminho (AC-REV-04), toques repetidos seguem
- * para o destino mais recente (AC-REV-05), capturas, roques e promoções ficam certos (AC-REV-06) e
- * "reduzir animações" salta direto (AC-REV-07). Todo o tempo é virtual (runTest), sem sleep.
+ * #773: pular para longe no histórico anima todos os lances do caminho (AC-REV-06), toques repetidos seguem
+ * para o destino mais recente (AC-REV-07), capturas, roques e promoções ficam certos (AC-REV-08) e
+ * "reduzir animações" salta direto (AC-REV-09). Todo o tempo é virtual (runTest), sem sleep.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class HistoryWalkTest {
@@ -36,7 +36,7 @@ class HistoryWalkTest {
     }
 
     @Test
-    fun `AC-REV-04 um salto de N lances termina em ate 1,5 s qualquer que seja N`() = runTest {
+    fun `AC-REV-06 um salto de N lances termina em ate 1,5 s qualquer que seja N`() = runTest {
         for (n in listOf(2, 3, 10, 40, 90, 150, 1_000, 20_000)) {
             val (w, log) = walker()
             val t0 = currentTime
@@ -51,7 +51,7 @@ class HistoryWalkTest {
     }
 
     @Test
-    fun `AC-REV-04 mostra todos os lances do caminho, na ordem, e o ultimo na velocidade normal`() = runTest {
+    fun `AC-REV-06 mostra todos os lances do caminho, na ordem, e o ultimo na velocidade normal`() = runTest {
         for (n in listOf(2, 5, 30, 40)) {
             val (w, log) = walker()
             w.goTo(n)
@@ -62,7 +62,7 @@ class HistoryWalkTest {
     }
 
     @Test
-    fun `AC-REV-04 comeca rapido e desacelera, nunca acelera`() = runTest {
+    fun `AC-REV-06 comeca rapido e desacelera, nunca acelera`() = runTest {
         val (w, log) = walker()
         w.goTo(60)
         advanceTimeBy(10_000)
@@ -72,7 +72,7 @@ class HistoryWalkTest {
     }
 
     @Test
-    fun `AC-REV-04 voltar anima de tras para frente`() = runTest {
+    fun `AC-REV-06 voltar anima de tras para frente`() = runTest {
         val (w, log) = walker(start = 40)
         w.goTo(10)
         advanceTimeBy(10_000)
@@ -81,7 +81,7 @@ class HistoryWalkTest {
     }
 
     @Test
-    fun `AC-REV-04 um lance so anda na velocidade normal`() = runTest {
+    fun `AC-REV-06 um lance so anda na velocidade normal`() = runTest {
         val (w, log) = walker(start = 4)
         w.goTo(5)
         advanceTimeBy(1_000)
@@ -90,7 +90,7 @@ class HistoryWalkTest {
     }
 
     @Test
-    fun `AC-REV-04 salto muito longo mostra no maximo um lance por quadro e termina no destino`() = runTest {
+    fun `AC-REV-06 salto muito longo mostra no maximo um lance por quadro e termina no destino`() = runTest {
         val (w, log) = walker()
         w.goTo(20_000)
         advanceTimeBy(10_000)
@@ -100,7 +100,7 @@ class HistoryWalkTest {
     }
 
     @Test
-    fun `AC-REV-05 toques repetidos so trocam o destino, sem recomecar nem empilhar`() = runTest {
+    fun `AC-REV-07 toques repetidos so trocam o destino, sem recomecar nem empilhar`() = runTest {
         val (w, log) = walker()
         w.goTo(20)
         advanceTimeBy(100)
@@ -121,7 +121,7 @@ class HistoryWalkTest {
     }
 
     @Test
-    fun `AC-REV-05 inverter o sentido no meio do caminho volta animando e para no ultimo toque`() = runTest {
+    fun `AC-REV-07 inverter o sentido no meio do caminho volta animando e para no ultimo toque`() = runTest {
         val (w, log) = walker()
         w.goTo(30)
         advanceTimeBy(150)
@@ -136,7 +136,7 @@ class HistoryWalkTest {
     }
 
     @Test
-    fun `AC-REV-05 rajada de toques termina sincronizada no ultimo destino e dentro do prazo`() = runTest {
+    fun `AC-REV-07 rajada de toques termina sincronizada no ultimo destino e dentro do prazo`() = runTest {
         val (w, log) = walker()
         val targets = listOf(10, 25, 12, 40, 3, 60, 59, 61, 20)
         val t0 = currentTime
@@ -152,7 +152,7 @@ class HistoryWalkTest {
     }
 
     @Test
-    fun `AC-REV-05 snapTo cancela a caminhada e mostra a posicao na hora`() = runTest {
+    fun `AC-REV-07 snapTo cancela a caminhada e mostra a posicao na hora`() = runTest {
         val (w, log) = walker()
         w.goTo(50)
         advanceTimeBy(100)
@@ -164,7 +164,7 @@ class HistoryWalkTest {
     }
 
     @Test
-    fun `AC-REV-07 com reduzir animacoes o salto e direto`() = runTest {
+    fun `AC-REV-09 com reduzir animacoes o salto e direto`() = runTest {
         val (w, log) = walker(reduce = { true })
         w.goTo(80)
         runCurrent()
@@ -173,7 +173,7 @@ class HistoryWalkTest {
         assertEquals(0L, currentTime)
     }
 
-    // --- AC-REV-06: as posições do caminho são exatamente as da partida -------------------------------------
+    // --- AC-REV-08: as posições do caminho são exatamente as da partida -------------------------------------
 
     /** Casa -> peça de uma posição ("rnbq.../8/..."): linha 8 primeiro, dígitos são casas vazias. */
     private fun squares(placement: String): Map<String, Char> = buildMap {
@@ -195,7 +195,7 @@ class HistoryWalkTest {
     }
 
     @Test
-    fun `AC-REV-06 captura e promocao ficam certas em cada passo`() = runTest {
+    fun `AC-REV-08 captura e promocao ficam certas em cada passo`() = runTest {
         val sans = listOf("e4", "d5", "exd5", "c6", "dxc6", "Nf6", "cxb7", "Bd7", "bxa8=Q")
         val at = shownAlong(sans)
         assertEquals(32, at[0].size)
@@ -210,7 +210,7 @@ class HistoryWalkTest {
     }
 
     @Test
-    fun `AC-REV-06 roque curto e longo movem rei e torre`() = runTest {
+    fun `AC-REV-08 roque curto e longo movem rei e torre`() = runTest {
         val at = shownAlong(listOf("d4", "d5", "Nc3", "Nc6", "Bf4", "Bf5", "Qd2", "Qd7", "O-O-O", "O-O-O"))
         val white = at[9]
         assertEquals('K', white["c1"]); assertEquals('R', white["d1"])
@@ -226,7 +226,7 @@ class HistoryWalkTest {
     }
 
     @Test
-    fun `AC-REV-06 en passant remove o peao capturado e voltar restaura`() = runTest {
+    fun `AC-REV-08 en passant remove o peao capturado e voltar restaura`() = runTest {
         val sans = listOf("e4", "a6", "e5", "d5", "exd6")
         val at = shownAlong(sans)
         assertEquals('p', at[4]["d5"])
@@ -242,7 +242,7 @@ class HistoryWalkTest {
     }
 
     @Test
-    fun `AC-REV-06 PgnMoves le os lances do PGN exportado`() {
+    fun `AC-REV-08 PgnMoves le os lances do PGN exportado`() {
         val pgn = """
             [Event "ChessTier"]
             [Result "1-0"]

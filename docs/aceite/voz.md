@@ -88,11 +88,11 @@
 
 ### AC-VOZ-09: voz menos estridente, "aveludada"
 - **Pedido:** "a voz da Sara está muito estridente … mais aveludada, como se fosse um diálogo mesmo para um celular" (2026-11-26)
-- **Critério:** o Tássio escolhe um tratamento no A/B (A, B, C ou D). As 659 falas são reprocessadas com um novo `voiceVersion`, e o app usa esse pacote.
-- **Prova:** o manifest do pacote com o novo `voiceVersion`, a escolha registrada em `aprovacoes.json` e a escuta dele.
-- **Roteiro:** unit (manifest) e escuta do Dono
-- **Issue/PR:** #652 (aberta; PR #658 parcial)
-- **Status conhecido:** não feito. Espera a escolha dele no A/B (artifact `VQZcLrYXYotSxzFa5ZtBmZ`).
+- **Critério:** o Tássio escolheu o tratamento **B** (Mesa, 2026-11-30): `highpass=f=70,equalizer=f=250:t=q:w=1.0:g=2,equalizer=f=3500:t=q:w=1.2:g=-3,deesser=i=0.7,highshelf=f=5000:g=-7,lowpass=f=7000,loudnorm=I=-19:TP=-3:LRA=11`. As 659 falas são reprocessadas do áudio bruto já gerado (sem créditos) como `sarah/2`, e o app (e o pacote inicial do APK) usa esse pacote.
+- **Prova:** o manifest `sarah/2` (659 falas, hashes da versão 2), a cadeia exata travada em teste (`TreatmentBTest`), o app pedindo `sarah/2` (`SarahVoiceVersionTest`) e a escuta do Dono no aparelho. Medição de loudness antes/depois em 5 falas no PR.
+- **Roteiro:** unit (cadeia e manifest) e escuta do Dono
+- **Issue/PR:** #652 (PR #658 parcial; PR do tratamento B: ver #652)
+- **Status conhecido:** pacote `sarah/2` gerado local; **a publicação na R2 é do Gestor** (`publish_pack.py`). O build do APK baixa o pacote inicial de `sarah/2`: enquanto não for publicado, o job `apk` do CI não fecha. Falta a escuta do Dono.
 
 ### AC-VOZ-10: frases de conceito podem citar o tipo de peça
 - **Pedido:** "Pode manter não tem problema." (2026-11-24), sobre frases como "torre na sétima"
@@ -120,3 +120,39 @@
 - **Recriação da Activity (#724):** girar a tela e mudar a fonte não podem mudar "Voz ligada: desligar". `VoiceRecreationTest` trava isso no facade (AC-VOZ-12). Em 28/11 o QA do #716 viu o botão virar "Voz desligada: ligar" sem toque; **não reproduzido** no facade (só `setMuted` grava `voiceMuted=true`, e só o clique no botão o chama). Se voltar, anexar o logcat com a tag `ChessTier/Voice`.
 - **Voltar lance em primeiro plano (#728):** as falas `PARTIDA.desfeito.*` saíam `motor=texto motivo='segundo plano'` com o app na frente. Causa raiz: na recriação da Activity (font_scale) o `onStop` da velha marcava segundo plano no facade (que sobrevive), e o `onStart` da nova chegava com `facade` ainda nulo (publicado depois, fora da main), então o `onAppForeground` se perdia. Correção: `ForegroundSync` guarda o estado da Activity e o reaplica ao publicar o facade. Teste: `ForegroundSyncTest` (AC-VOZ-12). O `logcat.txt` anexado ao #724 estava vazio na checagem; a causa vem do código, não do log.
 - **Manifest e "Só no Wi-Fi" (#724, intencional):** com "Só no Wi-Fi" em dados móveis o app ainda busca `manifest.json` da voz (texto pequeno, necessário para saber quais falas existem). O que o portão do AC-REL-11 segura são os MP3 e o alinhamento (pesados): a fala fica só em texto.
+
+### AC-VOZ-13: fila de fala sem corte entre falas
+- **Pedido:** "a Sarah descreve a primeira ação e, antes de terminar, já entra o comentário seguinte; o 'o adversário jogou…' atropela a fala de ideias" (2026-11-29, #753)
+- **Critério:**
+  1. Nenhuma fala interrompe outra. Só o toque da pessoa (avançar, próxima posição, lance, dica, sair) corta ou pula. **Exceção (decisão do Tássio na Mesa, 30/11): o erro grave corta a fala de rotina.** Quando a pessoa comete um erro grave, o alerta entra na hora e corta a fala de rotina que estiver tocando (log `cortada [...] por: erro grave`). Todo o resto continua na fila sem corte: a fala que esperava toca depois do alerta, a narração do adversário nunca corta, e um erro grave não corta outro erro grave.
+  2. Na partida, a narração do lance do adversário é curta e entra na fila depois da fala da treinadora que já toca.
+  3. O comentário de ideia tem prioridade sobre a descrição do lance: uma descrição que ficou velha (já veio outra fala ou outro lance) pode ser descartada, e sai da fila como `trocado antes de aparecer`, nunca como `cortada`.
+- **Prova:** log. Na tag `ChessTier/Voice`, zero linhas `cortada [...] por:` com motivo diferente de `ação da pessoa`, `erro grave` (a exceção do critério 1), `saiu da tela`, `parada`, `mudo` ou `segundo plano` (nunca `balão novo` nem `fala em sequência sem espera`), numa partida e numa sessão de treino. Junto, um vídeo.
+- **Roteiro:** unit (`SpeechQueuePacingTest`), sim (`CenariosPartidaLivreVozTest`) e maestro (`ac-voz-13-sequencia`, `ac-voz-13-erro-grave`: lances injetados por `free-match?fala=`)
+- **Issue/PR:** #753
+- **Status conhecido:** entregue (PR do #753), falta o vídeo no aparelho. `SpeechQueue` ganhou `narration` (a descrição do lance espera a vez, nunca corta e sai da fila se ficar velha) e `alert` (erro grave: corta a fala de rotina, exceção de 30/11; teste `acVoz13_aSevereMistakeAlert*` e o simulador `CenariosVozTest.erroGraveInterrompeAFalaDeRotina`). Complementa o AC-VOZ-05.
+
+### AC-VOZ-14: tempo mínimo de legenda
+- **Pedido:** "a legenda passa rápido demais para ler" (2026-11-29, #753)
+- **Critério:**
+  - Cada legenda fica na tela o que for maior: o tempo de leitura (cerca de 180 ms por palavra, mínimo de 2 s) ou o fim do áudio.
+  - Entre uma fala e a seguinte há uma pausa curta (cerca de 0,4 s).
+  - O toque da pessoa corta a espera na hora (o AC-VOZ-05 vale: a próxima fala começa em até 300 ms).
+- **Medição (QA de 30/11):** o "toque → fala" do QA misturava duas coisas. O PR controla só o **fim da espera da legenda** (linha `tempo espera` do log `ChessTier/Voice`, ou `corte` se não havia espera): o critério de 300 ms vale para **toque → fim da espera**. Montar a posição e carregar/tocar o clipe (`posicao`, `pedido`, `fala`, `play`: animação, rede, disco, emulador lento) é medido à parte, só informativo; o `check-voz-log.sh` imprime os dois números. Referência da main: a fala útil sai de 2,1 a 3,0 s depois do toque.
+- **Prova:** unit com relógio virtual (início da fala seguinte ≥ max(leitura, fim do áudio) + pausa; `VoiceCutLatencyTest.acVoz14LogSeparatesTheEndOfTheCaptionWaitFromTheClipPlay`) e vídeo.
+- **Roteiro:** unit (`SpeechQueuePacingTest`) e maestro
+- **Issue/PR:** #753
+- **Status conhecido:** entregue (PR do #753), falta o vídeo no aparelho. `ReadPacing.READING` (180 ms por palavra, mínimo 2 s, pausa 0,4 s) ligado no Android e no iOS; o desktop e os testes seguem sem espera.
+
+### AC-VOZ-15: a Sarah fala as opiniões durante a partida
+- **Pedido:** decisão do Tássio na Mesa (2026-11-30, #756): "sim, falar as opiniões". Revoga o só-texto do #259.
+- **Critério:**
+  1. As opiniões da Sarah ("boa jogada", "peça solta", "a minha resposta leva material", correções e lembretes) saem com voz, além do balão.
+  2. Entram na fila de fala do AC-VOZ-13: nenhuma corta outra fala (só o erro grave corta a rotina) e nenhuma é cortada sem ação da pessoa.
+  3. Respeitam o tempo mínimo de legenda e a pausa do AC-VOZ-14.
+  4. Com clipe no pacote, toca o clipe. Opinião **sem clipe** sai pelo TTS (única exceção ao AC-VOZ-01, só para as intenções de opinião) e fica no log com `motor=tts` e `motivo=opiniao-sem-clipe`. As frases que faltam estão em [voz-inventario-tts.md](voz-inventario-tts.md) para o próximo lote.
+- **Prova:** log. Na partida, nenhuma linha `owner=sarah` de opinião com `motor=texto`; `grep motivo=opiniao-sem-clipe` lista o que falta gravar. Junto, um vídeo.
+- **Roteiro:** unit (`TextOnlyOpinionTest`, `VoiceGateInvariantsTest`, `SpeechQueuePacingTest`, `SarahOpinionBalloonTest`) e maestro
+- **Issue/PR:** #756 (depende do #753/#754)
+- **Status conhecido:** entregue (PR do #756), falta o vídeo no aparelho. `CoachPersona.speaksAloud` vale para todas as intenções; `ttsWhenNoClip` marca as de opinião; `PackSpeechEngine` usa o TTS só com esse aval.
+

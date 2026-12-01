@@ -13,7 +13,7 @@ import app.chesstier.match.HistoryWalker
 import app.chesstier.match.JumpPacing
 
 /**
- * The ply the board shows while a jump through the history animates (#773, AC-REV-04..07).
+ * The ply the board shows while a jump through the history animates (#773, AC-REV-06..09).
  * [shown] walks toward [target] one ply at a time, fast at first and slowing down; it equals [target] at rest.
  */
 class HistoryWalk(val shown: Int, val target: Int, private val stepMs: Long, private val normalMs: Int) {
@@ -32,11 +32,13 @@ class HistoryWalk(val shown: Int, val target: Int, private val stepMs: Long, pri
 fun rememberHistoryWalk(target: Int, resetKey: Any?): HistoryWalk {
     val normalMs = LocalSlideMs.current
     val reduceMotion by rememberUpdatedState(LocalReduceMotion.current)
+    // The system setting is read at the start of each jump, not once at app start (AC-REV-09).
+    val systemReduceMotionNow by rememberUpdatedState(LocalReduceMotionNow.current)
     val scope = rememberCoroutineScope()
     var shown by remember(resetKey, normalMs) { mutableIntStateOf(target) }
     var stepMs by remember(resetKey, normalMs) { mutableLongStateOf(normalMs.toLong()) }
     val walker = remember(resetKey, normalMs) {
-        HistoryWalker(scope, JumpPacing(normalMs.toLong().coerceAtLeast(1L)), target, { reduceMotion }) { ply, ms ->
+        HistoryWalker(scope, JumpPacing(normalMs.toLong().coerceAtLeast(1L)), target, { reduceMotion || systemReduceMotionNow() }) { ply, ms ->
             shown = ply
             stepMs = ms
         }

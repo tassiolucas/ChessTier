@@ -508,11 +508,22 @@ class CommentaryDirector(
             return Candidate(CommentaryEvent.P2, EventClass.B, built) { lastByKey["P2:promote"] = i.ply }
         }
         val hit = i.concepts.firstOrNull { it.concept == Concept.PASSED_PAWN_PUSH } ?: return null
+        // AC-TUT-11 (#758): no final de rei e peão, o lance que cria a regra do quadrado fala o quadrado (P1) primeiro;
+        // o aviso do peão na 7ª fica para um lance seguinte, se ainda fizer sentido.
+        if (squareRuleFirst(i)) return null
         val rank = i.to.getOrNull(1)?.digitToIntOrNull() ?: return null
         val deep = if (i.mover == Side.WHITE) rank >= 6 else rank <= 3
         if (!deep || !keyReady("P2:advance", i.ply, PASSED_COOLDOWN)) return null
         val built = spec(Intent.PASSED_PAWN, i, hit, Tone.NEUTRAL, CommentaryEvent.P2.priority).copy(detail = "advance", event = CommentaryEvent.P2)
         return Candidate(CommentaryEvent.P2, EventClass.C, built) { lastByKey["P2:advance"] = i.ply }
+    }
+
+    /** O lance traz a regra do quadrado e o P1 ainda pode falar dela (qualidade, cooldown e limite por partida). */
+    private fun squareRuleFirst(i: MoveInsight): Boolean {
+        val key = "P1:${Concept.SQUARE_RULE.name}"
+        return i.quality < MoveQuality.INACCURACY &&
+            i.concepts.any { it.concept == Concept.SQUARE_RULE && it.rewardable } &&
+            (countByKey[key] ?: 0) < MAX_PLAN_PER_CONCEPT && keyReady(key, i.ply, PLAN_COOLDOWN)
     }
 
     /** P4: o primeiro roque de cada lado. */
@@ -549,7 +560,7 @@ class CommentaryDirector(
         val family = hit.detail!!.substringBefore(',').substringBefore(':')
         if (family in namedFamilies) return null
         val built = spec(Intent.NAME_OPENING, i, hit, Tone.NEUTRAL, CommentaryEvent.P6.priority).copy(event = CommentaryEvent.P6)
-        return Candidate(CommentaryEvent.P6, EventClass.C, built) { namedFamilies += family }
+        return Candidate(CommentaryEvent.P6, EventClass.L, built) { namedFamilies += family }
     }
 
     private fun isBook(i: MoveInsight) = i.has(Concept.BOOK_OPENING) || i.quality == MoveQuality.BOOK
@@ -558,7 +569,7 @@ class CommentaryDirector(
     private fun leftBook(i: MoveInsight): Candidate? {
         if (!bookSeen || leftBookSaid || previousWasBook || isBook(i) || (i.read?.phase ?: i.phase) != CoachPhase.OPENING) return null
         val built = spec(Intent.OUT_OF_BOOK, i, null, Tone.NEUTRAL, CommentaryEvent.P7.priority).copy(event = CommentaryEvent.P7)
-        return Candidate(CommentaryEvent.P7, EventClass.C, built) { leftBookSaid = true }
+        return Candidate(CommentaryEvent.P7, EventClass.L, built) { leftBookSaid = true }
     }
 
     // ---------- Estado da partida (F1–F6) ----------

@@ -12,6 +12,7 @@ import app.chesstier.data.SharedPreferencesStore
 import app.chesstier.engine.Lc0Runtime
 import app.chesstier.engine.NativeChessEngine
 import app.chesstier.speech.AndroidSpeechEngine
+import app.chesstier.speech.ReadPacing
 import app.chesstier.speech.SpeechQueue
 import app.chesstier.speech.pack.AndroidAudioPlayer
 import app.chesstier.BuildConfig
@@ -19,6 +20,7 @@ import app.chesstier.speech.pack.AssetVoicePackSeed
 import app.chesstier.speech.pack.FileVoicePackStore
 import app.chesstier.speech.pack.SeededVoicePackStore
 import app.chesstier.speech.pack.PackSpeechEngine
+import app.chesstier.speech.pack.SARAH_VOICE_VERSION
 import app.chesstier.speech.pack.VoicePackConfig
 import app.chesstier.speech.pack.VoicePackRepository
 import app.chesstier.speech.pack.defaultVoicePackSource
@@ -54,7 +56,7 @@ actual fun createDefaultFacade(): TrainingFacade {
     val voiceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val heavyGate = androidHeavyGate(app)
     val voicePack = VoicePackRepository(
-        config = VoicePackConfig(baseUrl = BuildConfig.VOICE_BASE_URL, ttsFreeCoaches = setOf("sarah")),
+        config = VoicePackConfig(baseUrl = BuildConfig.VOICE_BASE_URL, voiceVersions = mapOf("sarah" to SARAH_VOICE_VERSION), ttsFreeCoaches = setOf("sarah")),
         source = defaultVoicePackSource(),
         store = SeededVoicePackStore(FileVoicePackStore(File(app.filesDir, "voicepack")), AssetVoicePackSeed(app.assets)), // pacote inicial no APK: as primeiras falas nunca dependem de rede
         scope = voiceScope,
@@ -64,7 +66,7 @@ actual fun createDefaultFacade(): TrainingFacade {
         board = AndroidChessnutBoard(app),
         engine = NativeChessEngine(),
         progress = LocalProgressRepository(SharedPreferencesStore(app)),
-        speech = SpeechQueue(PackSpeechEngine(AndroidSpeechEngine(app), voicePack, AndroidAudioPlayer(app), voiceScope)),
+        speech = SpeechQueue(PackSpeechEngine(AndroidSpeechEngine(app), voicePack, AndroidAudioPlayer(app), voiceScope), pacing = ReadPacing.READING),
         voicePack = voicePack,
         sessions = SessionRepository(SharedPreferencesStore(app)),
         writer = createDefaultCoachWriter(Random.Default),

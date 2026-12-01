@@ -27,3 +27,12 @@
 - **Roteiro:** unit
 - **Issue/PR:** #191, #177 (aberta)
 - **Status conhecido:** entregue (aprovado no aparelho em 14/11).
+
+### AC-PAR-04: o momento de ensino sobrevive a mudar fonte ou tema
+- **Pedido:** QA no emulador (issue #632, 2026-11-24): "com o momento de ensino pendente, mudar a fonte do sistema recria a Activity: os botões somem, o relógio da Sarah continua correndo e ela não joga"
+- **Critério:** com o momento de ensino aberto, mudar fonte ou tema mantém os botões de escolha, o relógio parado e a vez; ao escolher, a Sarah joga.
+- **Prova:** unit (`TeachingSurvivesRecreationTest`, `TeachingSurvivesRecreationScreenTest`) e emulador.
+- **Roteiro:** unit
+- **Issue/PR:** #632 (PR #633)
+- **Status conhecido:** o facade foi corrigido no PR #633; o teste de tela da recriação é novo.
+

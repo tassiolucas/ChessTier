@@ -10,7 +10,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * How fast a jump through the history walks the board (#773, AC-REV-04).
+ * How fast a jump through the history walks the board (#773, AC-REV-06).
  *
  * The pace depends only on how many plies are still to go ([remaining]): the step that lands on the last ply
  * takes [normalMs] (the game's normal slide), the one before it a quarter of that, then a ninth and so on
@@ -53,7 +53,7 @@ class JumpPacing(val normalMs: Long, val budgetMs: Long = BUDGET_MS, val frameMs
 }
 
 /**
- * Walks the board through the plies between what is shown and where the person asked to go (#773, AC-REV-04).
+ * Walks the board through the plies between what is shown and where the person asked to go (#773, AC-REV-06).
  * One walk at a time: [goTo] only moves [target]; a walk already running keeps going toward the newest target
  * (forward or backward) at the pace [JumpPacing] gives for the distance left.
  * With "reduce motion" the board jumps straight to the target.

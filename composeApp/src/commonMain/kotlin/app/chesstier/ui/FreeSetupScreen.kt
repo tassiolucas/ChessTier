@@ -18,6 +18,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.chesstier.engine.EngineKind
 import app.chesstier.game.FreeClockCategory
 import app.chesstier.game.FreeLevel
@@ -115,9 +116,12 @@ fun FreeSetupContent(
     val start: @Composable (Modifier) -> Unit = { m ->
         DsButton(stringResource(Res.string.free_start), onStart, m.fillMaxWidth().padding(top = 12.dp, bottom = 16.dp, end = 3.dp), primary = true)
     }
-    val heading: @Composable () -> Unit = {
-        Text(stringResource(Res.string.free_title), style = ChessTier.type.characterName.copy(color = colors.ink))
-        Text(stringResource(Res.string.free_subtitle), style = ChessTier.type.speech.copy(color = colors.support))
+    val heading: @Composable (compact: Boolean) -> Unit = { compact ->
+        // Landscape (#749): the tab body is only ~275 dp tall once the status bar and the bottom bar are discounted, so the title is smaller and fits one line.
+        val title = if (compact) ChessTier.type.characterName.copy(fontSize = 30.sp, lineHeight = 34.sp) else ChessTier.type.characterName
+        val subtitle = if (compact) ChessTier.type.speech.copy(fontSize = 14.sp, lineHeight = 18.sp) else ChessTier.type.speech
+        Text(stringResource(Res.string.free_title), style = title.copy(color = colors.ink))
+        Text(stringResource(Res.string.free_subtitle), style = subtitle.copy(color = colors.support))
     }
     val opponent: @Composable () -> Unit = {
         Section(Res.string.free_engine) {
@@ -144,13 +148,24 @@ fun FreeSetupContent(
             maxText = engineRange.last.toString(),
         )
     }
-    val game: @Composable (perRow: Int) -> Unit = { perRow ->
+    val game: @Composable (perRow: Int, compact: Boolean) -> Unit = { perRow, compact ->
         Section(Res.string.free_color) {
             FREE_COLOR_CHOICES.forEach { option -> Choice(colorLabel(option), color == option) { onColor(option) } }
         }
-        Section(Res.string.free_board) {
-            Text(board.displayName, style = ChessTier.type.action.copy(color = colors.ink), modifier = Modifier.weight(1f))
-            DsButton(stringResource(Res.string.free_board_change), onPickBoard, Modifier.weight(1f))
+        if (compact) {
+            // Label above the name, beside the button: one row (~47 dp) instead of label + row (~70 dp).
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(Res.string.free_board), style = ChessTier.type.plate.copy(color = ChessTier.colors.support))
+                    Text(board.displayName, style = ChessTier.type.action.copy(color = colors.ink))
+                }
+                DsButton(stringResource(Res.string.free_board_change), onPickBoard, Modifier.weight(1f))
+            }
+        } else {
+            Section(Res.string.free_board) {
+                Text(board.displayName, style = ChessTier.type.action.copy(color = colors.ink), modifier = Modifier.weight(1f))
+                DsButton(stringResource(Res.string.free_board_change), onPickBoard, Modifier.weight(1f))
+            }
         }
         Section(Res.string.free_clock) {
             Choice(stringResource(Res.string.free_clock_none), category == null) { onCategory(null) }
@@ -173,19 +188,21 @@ fun FreeSetupContent(
     }
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 17.dp)) {
         if (maxWidth > maxHeight) {
-            // Landscape (#570): the opponent on the left, the game on the right with "Começar" pinned under it; nothing hides the Elo.
+            // Landscape (#570): the opponent on the left, the game on the right with "Começar" at the end of it; nothing hides the Elo.
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    heading(); opponent()
+                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    heading(true); opponent()
                 }
-                Column(Modifier.weight(1f).fillMaxHeight()) {
-                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) { game(2) }
+                // #749: "Começar" scrolls with the game column (not pinned), so on 640x360 the clock buttons get the whole height instead of a sliver above a fixed bar.
+                // 8 dp between sections (not 12): above the bottom bar at font 1,3 the tab body is only ~299 dp, and Bullet/Blitz must end inside it before any scroll.
+                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    game(2, true)
                     start(Modifier)
                 }
             }
         } else {
             Column(Modifier.fillMaxSize()) {
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) { heading(); opponent(); game(2) }
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) { heading(false); opponent(); game(2, false) }
                 start(Modifier)
             }
         }
