@@ -31,4 +31,7 @@ class OpeningBookLoader(
     }
 
     fun start() { job }
+
+    /** Espera a carga acabar (inicia se preciso): depois disso o livro não muda mais por conta do carregador. */
+    suspend fun join() { job.join() }
 }

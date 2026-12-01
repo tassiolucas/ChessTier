@@ -8,7 +8,8 @@ import kotlin.test.Test
 
 /**
  * Detectores de final da #69 numa partida que chega a um final de rei e peão contra rei: com o rei adversário
- * fora do quadrado, o lance f7 é detectado como regra do quadrado e o diretor comenta o avanço do peão passado (P2). A partida é uma sequência de capturas
+ * fora do quadrado, o lance f7 é detectado como regra do quadrado e o diretor fala primeiro a regra do quadrado (P1),
+ * e não o aviso do peão passado (P2) (AC-TUT-11, #758). A partida é uma sequência de capturas
  * legais até sobrar o peão f das brancas (o simulador retoma partidas a partir da posição inicial). As três
  * ideias de final (quadrado, rei na frente do peão, oposição) são provadas sem a UI em KingPawnGameInsightTest
  * (shared/commonTest), com posições clássicas em EndgameDetectorsTest.
@@ -37,15 +38,18 @@ class CenariosFinalTest {
         tocar("f6f7")
         esperar("lance f6f7 feito", timeoutMs = 10_000) { lances.size > total }
         esperar("análise de f7", timeoutMs = 15_000) { facade.insights.value.any { it.isPlayer && it.san == "f7" } }
-        // Spec #561: no mesmo lance P2 (peão passado chega à 7ª, prioridade 60) e P1 (regra do quadrado, 55) disputam a
-        // única fala, e vence a de maior prioridade. A regra do quadrado segue detectada (abaixo) e provada sem a UI.
-        esperar("fala sobre o avanço do peão passado", timeoutMs = 15_000) { falas.any { it.intent == Intent.PASSED_PAWN } }
+        // AC-TUT-11 (#758, decisão do Tássio 30/11): no mesmo lance P2 (peão passado chega à 7ª, 60) e P1 (regra do
+        // quadrado, 55) disputam a única fala e o quadrado vem primeiro; o aviso do peão fica para um lance seguinte.
+        esperar("fala sobre a regra do quadrado", timeoutMs = 15_000) {
+            falas.any { it.focus?.concept == Concept.SQUARE_RULE }
+        }
         val insights = facade.insights.value
         for (i in insights) nota("${i.san}: ${i.concepts.joinToString { it.concept.id }}")
         nota("falas: ${falas.joinToString { "${it.intent}/${it.focus?.concept}" }}")
         conferir("f7 é regra do quadrado") { insights.first { it.isPlayer && it.san == "f7" }.concepts.any { it.concept == Concept.SQUARE_RULE } }
-        conferir("o diretor fala o avanço do peão uma vez, sem segunda fala no lance") {
-            falas.count { it.intent == Intent.PASSED_PAWN } == 1 && falas.count { it.insight?.san == "f7" } == 1
+        conferir("AC-TUT-11: o diretor fala o quadrado em f7, uma fala só e sem o aviso do peão passado nesse lance") {
+            val emF7 = falas.filter { it.insight?.san == "f7" }
+            emF7.size == 1 && emF7.single().focus?.concept == Concept.SQUARE_RULE && falas.none { it.intent == Intent.PASSED_PAWN && it.insight?.san == "f7" }
         }
         print("fim")
     }

@@ -68,6 +68,17 @@ object OpeningBook {
     /** Volta ao livro embutido (testes). */
     internal fun uninstall() { installed = null }
 
+    /**
+     * Roda [block] com o livro embutido e devolve o que estava instalado ao sair. O livro completo é estado do processo: quem
+     * carregou antes (o app, ou um teste que monta o redator padrão) muda nome e "saiu da teoria" de quem vier depois. O gate de
+     * prints usa isto para que o balão do print não dependa de quais testes rodaram antes na mesma JVM (#741).
+     */
+    fun <T> withEmbeddedBook(block: () -> T): T {
+        val previous = installed
+        installed = null
+        try { return block() } finally { installed = previous }
+    }
+
     /** Nome do caminho: o mais específico conhecido (veja [mostSpecificName]). */
     fun name(movesUci: List<String>): String? = mostSpecificName(movesUci)?.name
 

@@ -52,7 +52,7 @@
 - **Critério:** ao jogar 1.e4 e5 2.Cf3 Cc6 3.Bc4, o tutor diz o nome (Italiana) e a ideia, na voz da Sarah.
 - **Prova:** log com a fala de NOME com `motor=pack`. Junto, um vídeo.
 - **Roteiro:** maestro
-- **Issue/PR:** #228 (fechada), #637 (aberta), #581 (aberta)
+- **Issue/PR:** #228 (fechada), #637 (aberta), #581 (aberta), #740
 - **Status conhecido:** **não confirmado.**
   - Ele nunca ouviu no aparelho em 14/11.
   - Hoje os nomes de abertura estão fora do catálogo de voz.
@@ -90,3 +90,14 @@
 - **Roteiro:** unit
 - **Issue/PR:** #583 (aberta), #127 (aberta)
 - **Status conhecido:** não feito.
+
+### AC-TUT-11: nos finais de rei e peão, a regra do quadrado vem antes do peão passado
+- **Pedido:** decisão do Tássio na Mesa de 30/11/2026 (issue #758): nos finais de rei e peão, o tutor fala a regra do quadrado primeiro e só depois, se ainda fizer sentido, o aviso do peão passado na 7ª. Antes só falava do peão.
+- **Critério:**
+  - No lance que cria a regra do quadrado (rei adversário fora do quadrado) e também avança o peão passado, a fala é a do quadrado (P1), não a do peão (P2).
+  - Nos lances seguintes, o aviso do peão passado na 7ª volta a falar (P2), depois do quadrado.
+  - Sem regra do quadrado no lance, o aviso do peão passado fala como antes.
+- **Prova:** unit (`KingPawnCommentaryOrderTest`, posições de rei e peão) e cenário do simulador `final-rei-e-peao` (`CenariosFinalTest`).
+- **Roteiro:** unit e simulador (regressão)
+- **Issue/PR:** #758
+- **Status conhecido:** em PR.

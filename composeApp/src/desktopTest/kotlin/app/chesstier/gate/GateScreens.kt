@@ -24,6 +24,10 @@ import app.chesstier.navigation.LaunchTarget
 import app.chesstier.ui.badge.CollectibleDetail
 import app.chesstier.ui.intro.IntroFrame
 import app.chesstier.ui.lessons.LessonCompleteScreen
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
 
 /** One print of the gate: a screen of the QA map in one state. */
 internal class GateScreen(
@@ -41,8 +45,21 @@ internal class GateScreen(
     val modal: Boolean = false,
     /** The opponent answers off the main thread (game in progress): the print waits until it and the coach's face are stable (#682). */
     val awaitsOpponent: Boolean = false,
+    /** The state the print must show before it is taken (AC-REL-09): the gate waits for it, never for a time. */
+    val reaches: Reach? = null,
     val setup: suspend (TrainingFacade) -> Unit = {},
 )
+
+private const val REPLY_TIMEOUT_MS = 120_000L
+
+/** Final state of a game print: moves played (both sides), the board placement (FEN field 1) and the coach's balloon. */
+internal class Reach(val moves: Int, val placement: String, val bubble: String) {
+    fun reachedBy(f: TrainingFacade) = f.moves.value.size == moves && f.placement.value == placement && f.coachText.value.contains(bubble)
+    fun describe(f: TrainingFacade) = "lances=${f.moves.value.size}/$moves placement=${f.placement.value} (esperado $placement) balão=\"${f.coachText.value}\" (esperado conter \"$bubble\")"
+}
+
+/** 1.e4 d6 2.Nf3 Nf6 with the embedded book: the opponent's replies are stable (#741) and the coach leaves the theory. */
+internal val SCHOLAR_REACH = Reach(4, "rnbqkb1r/ppp1pppp/3p1n2/8/4P3/5N2/PPPP1PPP/RNBQKB1R", "Saímos da teoria")
 
 internal val PROGRESS_JOURNEY = JourneyProgress(
     listOf(FloorProgress.Won, FloorProgress.Unlocked) + List(Roster.FLOORS - 2) { FloorProgress.Locked },
@@ -78,7 +95,27 @@ private fun TrainingFacade.seedThemedMistakes() {
 internal object GateScreens {
     private fun link(target: String) = checkNotNull(LaunchTarget.resolve(target)) { "deeplink $target não resolve" }
     private fun full(d: Destination.FullScreen) = BackStack(screens = listOf(d))
-    private val scholarOpening: suspend (TrainingFacade) -> Unit = { it.startGame(PlayerColor.WHITE); it.simulateUci("e2e4"); it.simulateUci("g1f3") }
+    /** Each move waits for the opponent's reply (the move list grows by two) before the next one: no move is played over a pending reply. */
+    private suspend fun TrainingFacade.playAndAwaitReply(uci: String, plies: Int) {
+        simulateUci(uci)
+        withTimeout(REPLY_TIMEOUT_MS) { moves.first { it.size >= plies } }
+    }
+    private val scholarOpening: suspend (TrainingFacade) -> Unit = {
+        it.startGame(PlayerColor.WHITE); it.playAndAwaitReply("e2e4", 2); it.playAndAwaitReply("g1f3", 4)
+    }
+
+    /**
+     * Same print as free-play/com-partida, but the moves arrive [lateMs] after the screen is up, off the main thread, as on a loaded
+     * runner (AC-REL-09). The print must still be the one with the moves applied: it is the regression test of the wait.
+     */
+    fun lateScholarOpening(lateMs: Long) = GateScreen(
+        "free-play", "com-partida", link("free-play"), awaitsOpponent = true, reaches = SCHOLAR_REACH,
+        setup = { f ->
+            f.startGame(PlayerColor.WHITE)
+            @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
+            kotlinx.coroutines.GlobalScope.launch { delay(lateMs); f.playAndAwaitReply("e2e4", 2); f.playAndAwaitReply("g1f3", 4) }
+        },
+    )
 
     /** id -> prints (the first one is the default state). */
     val byId: Map<String, List<GateScreen>> = buildMap {
@@ -100,10 +137,10 @@ internal object GateScreens {
             GateScreen("progress", "com-progresso", link("progress"), lessonsDone = 3, journey = PROGRESS_JOURNEY),
         )
 
-        deep("free-play", "free-play", extra = listOf(GateScreen("free-play", "com-partida", link("free-play"), setup = scholarOpening, awaitsOpponent = true)))
+        deep("free-play", "free-play", extra = listOf(GateScreen("free-play", "com-partida", link("free-play"), setup = scholarOpening, awaitsOpponent = true, reaches = SCHOLAR_REACH)))
         deep("free-setup", "free-play/setup")
         add(
-            GateScreen("free-match", "com-lances", full(Destination.Match()), board = true, setup = scholarOpening, awaitsOpponent = true),
+            GateScreen("free-match", "com-lances", full(Destination.Match()), board = true, setup = scholarOpening, awaitsOpponent = true, reaches = SCHOLAR_REACH),
             GateScreen("free-match", "balao-longo", full(Destination.Match()), board = true, direct = { LongBubbleMatch() }),
         )
         add(

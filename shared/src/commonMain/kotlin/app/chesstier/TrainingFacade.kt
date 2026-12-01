@@ -532,6 +532,21 @@ class TrainingFacade(
                 val clip = (writer as? LineWriter)?.clipById(speakerId(), app.chesstier.qa.DebugFreeSpeech.LONG_LINE_ID) ?: return
                 say(clip.text, true, listOf(clip.id))
             }
+            app.chesstier.qa.DebugFreeSpeech.SEQUENCE -> {
+                val clip = (writer as? LineWriter)?.clipById(speakerId(), app.chesstier.qa.DebugFreeSpeech.LONG_LINE_ID) ?: return
+                say(clip.text, true, listOf(clip.id))
+                // O mesmo caminho do lance do adversário (engine_move): a narração entra atrás da fala em curso, sem cortá-la (AC-VOZ-13).
+                sayFixed("PARTIDA", "mova", "Joguei. Mova a peça no tabuleiro, nas casas acesas.", narration = true)
+            }
+            app.chesstier.qa.DebugFreeSpeech.SEVERE_MISTAKE -> {
+                val routine = (writer as? LineWriter)?.clipById(speakerId(), app.chesstier.qa.DebugFreeSpeech.LONG_LINE_ID) ?: return
+                val severe = (writer as? LineWriter)?.clipById(speakerId(), app.chesstier.qa.DebugFreeSpeech.SEVERE_LINE_ID) ?: return
+                say(routine.text, true, listOf(routine.id))
+                // A fala de rotina espera atrás da saudação: o alerta só chega depois que ela está no ar (senão cortaria uma fala que nem começou).
+                withTimeoutOrNull(30_000) { coachFeed.first { it.firstOrNull() == routine.text } }
+                kotlinx.coroutines.delay(app.chesstier.qa.DebugFreeSpeech.ALERT_AFTER_MS)
+                say(severe.text, true, listOf(severe.id), keep = true, alert = true) // o mesmo `alert` do E1 + BLUNDER (isSevereMistake)
+            }
             app.chesstier.qa.DebugFreeSpeech.TEACHING -> {
                 if (_teaching.value != null) return
                 val moment = TeachingMoment(
@@ -836,7 +851,7 @@ class TrainingFacade(
      */
     suspend fun startTrailPuzzle(stop: app.chesstier.lessons.Lesson, trail: app.chesstier.lessons.TutorLessons = app.chesstier.lessons.TutorLessons.SARAH): Boolean {
         val kind = stop.kind as? app.chesstier.lessons.LessonFormat.Puzzles ?: return false
-        if (!_devMode.value && (!canEnterTutor(trail.tutorId) || progress.getLessonProgress(trail.tutorId).stateOf(trail, stop.number) == app.chesstier.lessons.LessonState.LOCKED)) return false
+        if (isTrailStopLocked(stop, trail)) return false
         // An unfinished game (restored at launch, left with Back) must not block the lesson: same as startGame, it is replaced.
         discardUnfinishedGame()
         val concept = kind.theme.concept
@@ -845,6 +860,19 @@ class TrainingFacade(
         if (started) app.chesstier.speech.VoiceTrace.stage(app.chesstier.speech.VoiceTrace.POSICAO)
         return started
     }
+
+    /**
+     * True when [stop] cannot be opened yet (locked outside Dev Mode): the screen then explains it instead of claiming
+     * the bank is empty (#704: a deeplink or a stale screen into stop 2 or 3 of a clean install is locked, not "unavailable").
+     */
+    suspend fun isTrailStopLocked(stop: app.chesstier.lessons.Lesson, trail: app.chesstier.lessons.TutorLessons = app.chesstier.lessons.TutorLessons.SARAH): Boolean =
+        !_devMode.value && (!canEnterTutor(trail.tutorId) || progress.getLessonProgress(trail.tutorId).stateOf(trail, stop.number) == app.chesstier.lessons.LessonState.LOCKED)
+
+    /** True while the puzzle bank is still loading in the background (#704, cold open): "no puzzle" is then provisional. */
+    val puzzleBankLoading: Boolean get() = puzzleBankLoader?.isLoading == true
+
+    /** Suspends until the background puzzle bank load ends (loaded or failed). */
+    suspend fun awaitPuzzleBank() { puzzleBankLoader?.awaitLoaded() }
 
     /** Screen entry: keeps the run of this very stop, but a run left by another lesson is replaced, never shown (#493). */
     suspend fun ensureTrailPuzzle(stop: app.chesstier.lessons.Lesson, trail: app.chesstier.lessons.TutorLessons): Boolean {
@@ -1847,6 +1875,8 @@ class TrainingFacade(
 
     fun onAppForeground() = speech.setForeground(true)
 
+    fun setAppForeground(foreground: Boolean) = speech.setForeground(foreground)
+
     /** Acessibilidade: mostra a fala inteira de uma vez no balão e guarda a escolha no perfil. */
     suspend fun setShowFullTextAtOnce(value: Boolean) {
         val updated = _profile.value.copy(showFullTextAtOnce = value)
@@ -2799,9 +2829,8 @@ class TrainingFacade(
                 _profile.value = progress.getProfile()
                 _recentGames.value = progress.recentGames(20)
                 settleChallenge(settledFloor, score, ratingBeforeGame)
-                if (freeSetup != null && score != null && !_devMode.value) {
-                    applyElo { elo -> app.chesstier.journey.EloRules.afterGame(elo, currentOpponentElo, score, freeSetup.clock, _journey.value) }
-                } else if (proofOpponent == null && trailSettled == null) applyElo { it } // plain games keep the old rule, still held inside the tutor's band
+                // A partida livre não dá nem tira Elo (AC-JOG-10, decisão do Dono em 30/11, #757): nada de applyElo nem celebração.
+                if (!freeSettled && proofOpponent == null && trailSettled == null) applyElo { it } // plain games keep the old rule, still held inside the tutor's band
                 // Any finished game completes the proof (a result, not a win, is what the lesson asks for).
                 if (proofOpponent != null && score != null) completeLessonPosition(proofOpponent)
                 trailSettled?.let { settleTrailMatch(it, score) }

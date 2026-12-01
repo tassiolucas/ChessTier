@@ -557,6 +557,7 @@ class SpeechQueue(
     /** Corta o que toca e cancela o que esperava áudio. */
     private fun silence(flush: Boolean, cause: String) {
         if (flush) dropBacklog(flush = true)
+        if (holding || pausing) VoiceTrace.stage(VoiceTrace.ESPERA) // AC-VOZ-14: o fim da espera da legenda é o que o PR controla (300 ms); clipe e rede vêm depois
         endHold()
         closeLate()
         // Mudo, segundo plano ou parada: o balão que esperava o áudio aparece como texto em vez de sumir.

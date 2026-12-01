@@ -1,0 +1,87 @@
+package app.chesstier.lessons
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.TrainingFacade
+import app.chesstier.board.MockChessnutBoard
+import app.chesstier.puzzle.LessonPack
+import app.chesstier.ui.ChessTierTheme
+import app.chesstier.ui.PaperBackground
+import app.chesstier.ui.createPuzzleBankLoader
+import app.chesstier.ui.lessons.LessonPuzzleScreen
+import app.chesstier.ui.lessons.PUZZLE_BOARD_TAG
+import app.chesstier.ui.readLessonPack
+import kotlinx.coroutines.runBlocking
+import kotlin.random.Random
+import kotlin.test.Test
+
+/**
+ * AC-AUL-36 (#704): a trilha nunca fica num beco sem saída. Parada bloqueada explica que está bloqueada;
+ * pack que não carregou (primeira abertura, falha de leitura) oferece "Tentar de novo" e abre ao conseguir.
+ */
+@OptIn(ExperimentalTestApi::class)
+class LessonPuzzleUnavailableTest {
+    private val trail = TutorLessons.SARAH
+    private val stops = trail.lessons.filter { it.kind is LessonFormat.Puzzles }
+
+    @Test fun lockedStopSaysLockedNotNoPuzzles() = runComposeUiTest {
+        val facade = TrainingFacade(board = MockChessnutBoard(), random = Random(1), lessonPacks = { readLessonPack(it) }, puzzleBankLoader = createPuzzleBankLoader())
+        runBlocking { facade.initialize() }
+        setContent { ChessTierTheme(night = false) { PaperBackground { LessonPuzzleScreen(facade, trail, stops[1]) {} } } }
+        check(await(5_000) { count("lesson-puzzle-locked") == 1 }) { "locked stop must say it is locked" }
+        check(count("lesson-puzzle-unavailable") == 0) { "locked stop must not claim the bank is empty" }
+    }
+
+    @Test fun packThatFailedOnFirstOpenOffersRetryAndOpensOnTheSecondTry() = runComposeUiTest {
+        var calls = 0
+        val facade = TrainingFacade(
+            board = MockChessnutBoard(), random = Random(1), puzzleBankLoader = createPuzzleBankLoader(),
+            lessonPacks = { floor -> if (calls++ == 0) null else readLessonPack(floor) },
+        )
+        runBlocking { facade.initialize(); facade.completeFirstSteps() }
+        setContent { ChessTierTheme(night = false) { PaperBackground { LessonPuzzleScreen(facade, trail, stops[0]) {} } } }
+        // Pack missing and bank may still be loading: the screen must show a way out, never only a dead end.
+        check(await(90_000) { count(PUZZLE_BOARD_TAG) == 1 || count("lesson-puzzle-retry") == 1 }) { "neither the board nor a retry button" }
+        if (count(PUZZLE_BOARD_TAG) == 0) {
+            onNodeWithTag("lesson-puzzle-retry").performClick()
+            check(await(90_000) { count(PUZZLE_BOARD_TAG) == 1 }) { "the board must open after the retry" }
+        }
+    }
+
+    /**
+     * AC-AUL-36 (pista do QA do #754): abertura a frio, sem pacote da lição e com o banco de puzzles ainda carregando.
+     * Enquanto carrega a tela mostra "carregando" (nunca "não há quebra-cabeças"); ao terminar, a posição abre sozinha.
+     */
+    @OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
+    @Test fun coldOpenWhileBankLoadsShowsLoadingNotEmptyThenOpens() = runComposeUiTest {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val loader = app.chesstier.puzzle.PuzzleBankLoader(
+            read = { gate.await(); app.chesstier.resources.Res.readBytes(app.chesstier.ui.PUZZLES_PATH).decodeToString() },
+            dispatcher = kotlinx.coroutines.Dispatchers.Default,
+        )
+        val facade = TrainingFacade(board = MockChessnutBoard(), random = Random(1), puzzleBankLoader = loader, lessonPacks = { null })
+        runBlocking { facade.initialize(); facade.completeFirstSteps() }
+        setContent { ChessTierTheme(night = false) { PaperBackground { LessonPuzzleScreen(facade, trail, stops[0]) {} } } }
+        check(await(5_000) { count("lesson-puzzle-loading") == 1 }) { "cold open must show the loading state while the bank loads" }
+        check(count("lesson-puzzle-unavailable") == 0) { "must not claim there are no puzzles while the bank is still loading" }
+        gate.complete(Unit)
+        check(await(90_000) { count(PUZZLE_BOARD_TAG) == 1 }) { "the board must open by itself once the bank has loaded" }
+        check(count("lesson-puzzle-unavailable") == 0 && count("lesson-puzzle-loading") == 0)
+    }
+
+    /** Wall-clock deadline: the desktop `waitUntil` never times out when the condition cannot hold, so the test would hang instead of failing. */
+    private fun androidx.compose.ui.test.ComposeUiTest.await(ms: Long, cond: () -> Boolean): Boolean {
+        val end = System.currentTimeMillis() + ms
+        while (System.currentTimeMillis() < end) {
+            mainClock.advanceTimeBy(50)
+            if (cond()) return true
+            Thread.sleep(50)
+        }
+        return cond()
+    }
+
+    private fun androidx.compose.ui.test.ComposeUiTest.count(tag: String) =
+        onAllNodes(androidx.compose.ui.test.hasTestTag(tag)).fetchSemanticsNodes().size
+}
