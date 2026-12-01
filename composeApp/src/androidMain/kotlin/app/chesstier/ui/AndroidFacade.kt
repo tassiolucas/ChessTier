@@ -12,6 +12,7 @@ import app.chesstier.data.SharedPreferencesStore
 import app.chesstier.engine.Lc0Runtime
 import app.chesstier.engine.NativeChessEngine
 import app.chesstier.speech.AndroidSpeechEngine
+import app.chesstier.speech.ReadPacing
 import app.chesstier.speech.SpeechQueue
 import app.chesstier.speech.pack.AndroidAudioPlayer
 import app.chesstier.BuildConfig
@@ -64,7 +65,7 @@ actual fun createDefaultFacade(): TrainingFacade {
         board = AndroidChessnutBoard(app),
         engine = NativeChessEngine(),
         progress = LocalProgressRepository(SharedPreferencesStore(app)),
-        speech = SpeechQueue(PackSpeechEngine(AndroidSpeechEngine(app), voicePack, AndroidAudioPlayer(app), voiceScope)),
+        speech = SpeechQueue(PackSpeechEngine(AndroidSpeechEngine(app), voicePack, AndroidAudioPlayer(app), voiceScope), pacing = ReadPacing.READING),
         voicePack = voicePack,
         sessions = SessionRepository(SharedPreferencesStore(app)),
         writer = createDefaultCoachWriter(Random.Default),

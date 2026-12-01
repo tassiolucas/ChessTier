@@ -353,13 +353,17 @@ class TrainingFacade(
         reactions.onUtterance(spec, line)
         val detail = line?.detail?.takeIf { it.isNotBlank() }
         val chip = app.chesstier.academy.AcademyLinks.chipFor(spec)
-        say(text, aloud, line?.ids.orEmpty(), follow = follow, keep = keepsTurn(spec), reason = if (aloud) SpeechQueue.TEXT_ONLY else SpeechQueue.OPINION_TEXT_ONLY) {
+        say(text, aloud, line?.ids.orEmpty(), follow = follow, keep = keepsTurn(spec), alert = isSevereMistake(spec), reason = if (aloud) SpeechQueue.TEXT_ONLY else SpeechQueue.OPINION_TEXT_ONLY) {
             // Chip e casa/peça pertencem a este balão: entram junto com ele, com o áudio pronto (#650).
             _coachChip.value = chip
             _coachDetail.value = detail
         }
         return text
     }
+
+    /** Erro grave (E1 com lance BLUNDER): única fala de evento que corta a fala de rotina em curso (AC-VOZ-13, decisão de 30/11). */
+    private fun isSevereMistake(spec: UtteranceSpec) =
+        spec.event == app.chesstier.coach.director.CommentaryEvent.E1 && spec.insight?.quality == MoveQuality.BLUNDER
 
     /** Fim de partida, xeque-mate e erro grave nunca saem da fila de voz quando ela enche (#674). */
     private fun keepsTurn(spec: UtteranceSpec) =
@@ -527,6 +531,21 @@ class TrainingFacade(
             app.chesstier.qa.DebugFreeSpeech.LONG -> {
                 val clip = (writer as? LineWriter)?.clipById(speakerId(), app.chesstier.qa.DebugFreeSpeech.LONG_LINE_ID) ?: return
                 say(clip.text, true, listOf(clip.id))
+            }
+            app.chesstier.qa.DebugFreeSpeech.SEQUENCE -> {
+                val clip = (writer as? LineWriter)?.clipById(speakerId(), app.chesstier.qa.DebugFreeSpeech.LONG_LINE_ID) ?: return
+                say(clip.text, true, listOf(clip.id))
+                // O mesmo caminho do lance do adversário (engine_move): a narração entra atrás da fala em curso, sem cortá-la (AC-VOZ-13).
+                sayFixed("PARTIDA", "mova", "Joguei. Mova a peça no tabuleiro, nas casas acesas.", narration = true)
+            }
+            app.chesstier.qa.DebugFreeSpeech.SEVERE_MISTAKE -> {
+                val routine = (writer as? LineWriter)?.clipById(speakerId(), app.chesstier.qa.DebugFreeSpeech.LONG_LINE_ID) ?: return
+                val severe = (writer as? LineWriter)?.clipById(speakerId(), app.chesstier.qa.DebugFreeSpeech.SEVERE_LINE_ID) ?: return
+                say(routine.text, true, listOf(routine.id))
+                // A fala de rotina espera atrás da saudação: o alerta só chega depois que ela está no ar (senão cortaria uma fala que nem começou).
+                withTimeoutOrNull(30_000) { coachFeed.first { it.firstOrNull() == routine.text } }
+                kotlinx.coroutines.delay(app.chesstier.qa.DebugFreeSpeech.ALERT_AFTER_MS)
+                say(severe.text, true, listOf(severe.id), keep = true, alert = true) // o mesmo `alert` do E1 + BLUNDER (isSevereMistake)
             }
             app.chesstier.qa.DebugFreeSpeech.TEACHING -> {
                 if (_teaching.value != null) return
@@ -1875,6 +1894,10 @@ class TrainingFacade(
         keep: Boolean = false,
         /** Motivo do balão sem voz, para o log `fala` (`motivo=`). */
         reason: String = SpeechQueue.TEXT_ONLY,
+        /** Descrição do lance do adversário: espera a vez, nunca corta e perde para a ideia (AC-VOZ-13, #753). */
+        narration: Boolean = false,
+        /** Erro grave: corta a fala de rotina que toca, as demais esperam a vez (AC-VOZ-13). */
+        alert: Boolean = false,
         onShown: () -> Unit = {},
     ) {
         if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
@@ -1888,7 +1911,7 @@ class TrainingFacade(
         }
         if (aloud) {
             voicePack?.prefetch(owner) // o pacote do tutor exibido pode não ser o do coach escolhido (#654)
-            speech.speak(text, ids, owner, follow, keep, show)
+            speech.speak(text, ids, owner, follow, keep, narration, alert, onPresent = show)
         } else {
             speech.showText(text, owner, follow, keep, reason, show) // texto sem voz também passa pela fila: corta o áudio velho e entra na cobertura
         }
@@ -1902,16 +1925,17 @@ class TrainingFacade(
     private suspend fun sayFixed(
         family: String, key: String, fallback: String, detail: String? = null,
         fallbackAloud: Boolean = true, skipWhenCatalog: Boolean = false, avoid: String? = null, fixedDetail: String? = null,
+        narration: Boolean = false,
     ): Boolean {
         val clip = (writer as? LineWriter)?.fixedClip(speakerId(), family, key, avoid) // o catálogo é da voz que fala (a Sarah no Jogo livre), não do coach do perfil (#654)
         if (clip == null) {
-            say(fallback, fallbackAloud)
+            say(fallback, fallbackAloud, narration = narration)
             return false
         }
         if (skipWhenCatalog) return true
         // O detalhe entra junto com o balão: se a fala espera a vez na fila de voz, o balão (que zera o detalhe) vem depois da escrita daqui (#674).
         val shownDetail = (fixedDetail ?: detail)?.takeIf { it.isNotBlank() }
-        say(clip.text, true, listOf(clip.id)) { _coachDetail.value = shownDetail }
+        say(clip.text, true, listOf(clip.id), narration = narration) { _coachDetail.value = shownDetail }
         _coachDetail.value = shownDetail
         return true
     }
@@ -2705,7 +2729,7 @@ class TrainingFacade(
                 }
                 _prompt.value = event.detail["message"] ?: "Mova a peça indicada."
                 enterPhase(phase)
-                if (!_screenMode.value) sayFixed("PARTIDA", "mova", _prompt.value, detail = _prompt.value)
+                if (!_screenMode.value) sayFixed("PARTIDA", "mova", _prompt.value, detail = _prompt.value, narration = true) // AC-VOZ-13: o lance do adversário espera a fala da treinadora
                 // Na tela o lance do oponente não avisava a vez: na lição a Sarah diz "Sua vez" (#639), com o id do catálogo.
                 else if (trailMatch != null && snap.phase != app.chesstier.game.GamePhase.GAME_OVER) speakLesson(LESSON_YOUR_TURN, ids = listOf(LESSON_YOUR_TURN_ID))
             }
