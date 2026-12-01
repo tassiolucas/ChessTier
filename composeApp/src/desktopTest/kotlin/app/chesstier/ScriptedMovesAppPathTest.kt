@@ -27,7 +27,7 @@ import kotlin.test.assertEquals
  * Nenhum livro de teste: o que `moves=` joga é lido do mesmo livro que o app usa.
  */
 class ScriptedMovesAppPathTest {
-    /** A engine de verdade nunca é chamada dentro do roteiro; se for, o roteiro acabou antes do esperado. */
+    /** Só responde depois do fim do roteiro (a lista termina num lance do jogador): por isso a conferência olha o prefixo, não a partida toda. */
     private class NoEngine : ChessEngine {
         override suspend fun start(settings: EngineSettings) {}
         override suspend fun stop() {}
@@ -47,7 +47,7 @@ class ScriptedMovesAppPathTest {
         facade.beginFreeMatch(setup)
         facade.startMarkedGame(null)
         withTimeout(120_000) { facade.playedUci.first { it.size == setup.script.size } }
-        assertEquals(setup.script, facade.playedUci.value, "o atalho moves= tem de jogar a lista inteira, os dois lados")
+        assertEquals(setup.script, facade.playedUci.value.take(setup.script.size), "o atalho moves= tem de jogar a lista inteira, os dois lados")
         withTimeout(60_000) { facade.analyses.first { list -> list.any { it.ply == setup.script.size } } }
         facade
     }
