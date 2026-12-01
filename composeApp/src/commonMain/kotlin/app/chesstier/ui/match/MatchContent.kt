@@ -35,6 +35,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.runtime.remember
+import kotlin.math.ceil
 import androidx.compose.ui.platform.testTag
 import app.chesstier.ui.kit.LocalBubbleLines
 import androidx.compose.ui.unit.Dp
@@ -60,10 +63,12 @@ import app.chesstier.resources.match_turn_white
 import app.chesstier.resources.match_waiting
 import app.chesstier.resources.match_you
 import app.chesstier.ui.ChessTier
+import app.chesstier.ui.HAIRLINE_WIDTH
 import app.chesstier.ui.LineIcon
 import app.chesstier.ui.LineIconKind
 import app.chesstier.ui.hairline
 import app.chesstier.ui.kit.GameClock
+import app.chesstier.ui.kit.gameClockHeightPx
 import app.chesstier.ui.kit.MoveBar
 import app.chesstier.ui.kit.TailSide
 import app.chesstier.ui.kit.TypingSpeechBubble
@@ -79,6 +84,11 @@ private val NAME_SIZE = 18.sp
 private val NAME_GAP = 6.dp
 /** The bubble shows at most this many lines and scrolls inside (#647). */
 private const val BUBBLE_LINES = 4
+/** Vertical padding of the bubble box (12 dp top and bottom), the gap to the row under it and that row (chip, 48 dp touch target). */
+// Vertical padding (12 dp x 2) + the bubble border (2 x HAIRLINE_WIDTH): all of it is part of the room the 4 lines need.
+private val BUBBLE_PADDING = 24.dp + HAIRLINE_WIDTH * 2
+private val BUBBLE_GAP = 6.dp
+private val UNDER_BUBBLE_ROW = 48.dp
 /** Below this width (landscape panel, #647) the bubble goes under the bust, with the whole width. */
 private val NARROW_PANEL = 300.dp
 private const val FACE_FADE_MS = 160
@@ -120,6 +130,7 @@ fun MatchContent(
     board: @Composable BoardColumnScope.() -> Unit,
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {
+    val landscape = maxWidth > maxHeight
     // The teaching choice (#647, #648) never covers the board: it is a bar under the column, which ends where the bar starts. Portrait, the
     // column scrolls above it; landscape, the board is a little smaller while the choice is open (the square of the height left).
     Column(Modifier.fillMaxSize()) {
@@ -128,11 +139,13 @@ fun MatchContent(
         spacing = 10.dp,
         top = { if (plate != null) GameHeader(plate, onBack, onMenu) else MatchHeader(state.floor, state.opponentName, onBack, onMenu) },
     ) {
+            // Landscape: the panel scrolls and is taller than the screen, so the move bar at its foot was cut or behind the buttons: it goes first, always in view (#734).
+            if (landscape && state.showMoveBar) MoveBar(state.moves, cursor.shownPly, onNavigate)
             OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap, speechCue, showAllAtOnce, underBubble)
             aboveBoard()
             board()
             PlayerRow(state, gameOver)
-            if (state.showMoveBar) MoveBar(state.moves, barPly, onNavigate, anchorPly = cursor.shownPly)
+            if (state.showMoveBar && !landscape) MoveBar(state.moves, barPly, onNavigate, anchorPly = cursor.shownPly)
             Spacer(Modifier.height(8.dp))
     }
     if (inPlaceOfMoveBar != null) {
@@ -208,7 +221,22 @@ fun CoachRow(
     val nameStyle = ChessTier.type.speech.copy(fontSize = NAME_SIZE, lineHeight = NAME_SIZE * 1.2f)
     val nameHeight = with(LocalDensity.current) { nameStyle.lineHeight.toDp() }
     // Fixed height: bust + name. A long line or the chip scroll/share this room; the board below never moves (#647).
-    val height = PORTRAIT_HEIGHT + NAME_GAP + nameHeight
+    // It also holds the bubble window (4 whole lines + its padding) and the row under it (chip/clock), so a long line really shows BUBBLE_LINES lines
+    // at any font scale (#734, decisão do Dono em 01/12: 4 linhas também na fonte 1,3). The 4 lines are MEASURED with the same text engine that draws the
+    // bubble (not `lineHeight.toDp() × 4`, which can differ from the drawn line on a device with non-linear font scaling), in whole pixels like the
+    // bubble's own window. The height depends on the font, never on the text, so the board still never moves with the line.
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    val speech = ChessTier.type.speech
+    val fourLinesPx = remember(measurer, speech, density) {
+        // The larger of the drawn lines and the nominal ones: a line with a notation or a tall glyph can be taller than `lineHeight`.
+        maxOf(ceil(measurer.measure("Ágç\nÁgç\nÁgç\nÁgç", speech).getLineBottom(BUBBLE_LINES - 1)), ceil(with(density) { speech.lineHeight.toPx() }) * BUBBLE_LINES)
+    }
+    val baseHeight = PORTRAIT_HEIGHT + NAME_GAP + nameHeight
+    // The row under the bubble is as tall as its tallest item: the 48 dp chip or the clock, which grows with the font.
+    val underRowPx = maxOf(ceil(with(density) { UNDER_BUBBLE_ROW.toPx() }), gameClockHeightPx())
+    val bubbleHeight = with(density) { (fourLinesPx + ceil((BUBBLE_PADDING + BUBBLE_GAP).toPx()) + underRowPx).toDp() }
+    val height = maxOf(baseHeight, bubbleHeight)
     val portrait: @Composable () -> Unit = { Portrait(name, pose, expression) }
     val label: @Composable () -> Unit = { Text(name, style = nameStyle, color = ChessTier.colors.ink) }
     val below: @Composable () -> Unit = {
@@ -232,7 +260,7 @@ fun CoachRow(
                 Box { underBubble() }
             }
         } else {
-            Row(Modifier.fillMaxWidth().let { if (free) it.defaultMinSize(minHeight = height) else it.height(height) }, verticalAlignment = Alignment.Top) {
+            Row(Modifier.fillMaxWidth().let { if (free) it.defaultMinSize(minHeight = baseHeight) else it.height(height) }, verticalAlignment = Alignment.Top) {
                 Column(Modifier.width(PORTRAIT_WIDTH), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(NAME_GAP)) {
                     portrait()
                     label()
@@ -240,7 +268,9 @@ fun CoachRow(
                 Column(Modifier.weight(1f).let { if (free) it else it.fillMaxHeight() }.padding(start = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     // The bubble takes what the chip and the clock leave, up to 4 lines, and scrolls inside.
                     // Landscape (free): the panel scrolls, so the height is unbounded and a weight would collapse the bubble to 0 (#649): no weight.
-                    Box(if (free) Modifier else Modifier.weight(1f, fill = false)) { if (free) bubble() else CompositionLocalProvider(LocalBubbleLines provides BUBBLE_LINES) { bubble() } }
+                    // Portrait: no weight. The bubble is measured first with the whole column, so its window is 4 whole lines whatever the row below measures;
+                    // a weight made it fight the chip/clock for the leftover height and drop to 3 lines when the reserve was a few px short (#750).
+                    Box { if (free) bubble() else CompositionLocalProvider(LocalBubbleLines provides BUBBLE_LINES) { bubble() } }
                     below()
                 }
             }

@@ -453,7 +453,7 @@
     "issue": "#521 (aberta), #570 (PR #590), #670 (PR #673, #676)",
     "roteiro": "desktop-print",
     "status": "vermelho",
-    "ultima_evidencia": "**parcial.** - O walk de 27/11 viu cortes com fonte 1,3: \"…cada casa.\" em Primeiros passos, e Elo, Bullet e Blitz no Jogo livre. - A aprovação dele do #521 está pendente."
+    "ultima_evidencia": "**parcial.** - O walk de 27/11 viu cortes com fonte 1,3: \"…cada casa.\" em Primeiros passos, e Elo, Bullet e Blitz no Jogo livre. - A aprovação dele do #521 está pendente. - #734: janela do balão com 4 linhas em retrato e barra de lances sempre à vista em paisagem (teste LongBubbleLayoutTest)."
   },
   "AC-LAY-02": {
     "issue": "#521",
