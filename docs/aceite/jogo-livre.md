@@ -97,6 +97,19 @@
 - **Issue/PR:** #677
 - **Status conhecido:** corrigido no PR (cabeçalho "JOGO LIVRE", sem aviso de primeira partida; a livre também não altera knowledge/stats/concepts). Falta print.
 
+### AC-JOG-12: o Jogo livre não tem tutor, só o tabuleiro e o motor
+- **Pedido:** decisão do Tássio na Mesa (2026-12-01, #790, fase 1): "o Jogo livre fica sem tutor. Só o tabuleiro e o motor de xadrez como adversário, sem busto, sem balão, sem voz e sem comentários de tutor. Vale desde a primeira instalação." Na revisão de partida livre também sem tutor, até a fase 2.
+- **Critério:**
+  1. Na partida livre não há busto, nome de tutor nem balão; o adversário aparece como "Motor de xadrez", com o relógio dele e os avisos do motor.
+  2. Nenhuma fala (voz ou texto) de tutor na partida livre: sem convite de abertura, sem comentário de lance, sem fala de fim de partida. Vale com a Sarah já apresentada ou não.
+  3. A revisão de uma partida livre (logo ao terminar ou pelo histórico) segue funcionando com as setas e o detalhe do lance, mas sem voz, balão ou rosto; o botão diz "Rever a partida".
+  4. A partida livre fica marcada no histórico (`GameRecord.free`); partidas salvas antes valem como não livres.
+  5. As partidas das Lições, do mapa e dos desafios não mudam.
+- **Prova:** unit e print (retrato, paisagem e fonte 1,3).
+- **Roteiro:** unit (`FreeGameHasNoTutorTest`) e desktop-print
+- **Issue/PR:** #790 (PR #780)
+- **Status conhecido:** entregue (PR do #780), falta o vídeo no aparelho. Fase 2 (#790): bottom sheet com a escolha do adversário (motor ou tutor liberado) e da dificuldade, em PR separado.
+
 ### AC-JOG-13: antes do Jogo livre, escolher o adversário (motor ou tutor liberado) e a dificuldade
 - **Pedido:** decisão do Tássio na Mesa (2026-12-01, #790, fase 2): "antes de começar o Jogo livre, abre uma bottom sheet de seleção de adversário: a opção sem tutor, só o motor; cada tutor JÁ liberado (apresentado nas Lições), com o Elo fixo daquele tutor; a dificuldade Fácil / Médio / Difícil, escolhida antes do jogo." Substitui a escolha de "Elo do adversário" ("Um pouco mais fácil / No meu nível / Um pouco mais difícil", AC-JOG-05).
 - **Critério:**

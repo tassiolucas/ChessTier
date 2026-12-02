@@ -60,4 +60,6 @@ data class GameRecord(
     val keyMoments: List<app.chesstier.review.KeyMoment> = emptyList(),
     /** Journey opponent (Roster id) of the game; null in games saved before #143 or played outside the journey. */
     val opponentId: String? = null,
+    /** AC-JOG-12: partida livre (sem tutor); a revisão dela também é sem tutor. Partidas salvas antes valem false. */
+    val free: Boolean = false,
 )

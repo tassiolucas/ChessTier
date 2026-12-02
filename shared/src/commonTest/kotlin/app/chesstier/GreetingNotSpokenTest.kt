@@ -28,7 +28,8 @@ class GreetingNotSpokenTest {
     fun firstOpenShowsGreetingButDoesNotSpeakIt() = runTest {
         val engine = RecordingSpeech()
         val queue = SpeechQueue(engine, CoroutineScope(SupervisorJob() + Dispatchers.Unconfined))
-        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), speech = queue)
+        val progress = app.chesstier.data.InMemoryProgressRepository().also { it.markIntroVideoSeen("sarah") } // AC-VOZ-16: já apresentada nas Lições
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), speech = queue, progress = progress)
         facade.initialize()
         assertTrue(facade.coachFeed.value.any { "Prazer em te conhecer" in it }, "greeting still in the bubble")
         assertTrue(engine.spoken.none { "Prazer em te conhecer" in it }, "spoken: ${engine.spoken}")

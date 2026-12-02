@@ -127,6 +127,8 @@ fun MatchContent(
     inPlaceOfMoveBar: (@Composable () -> Unit)? = null,
     /** Header text replacing the floor plate (the Academy opening game has no floor). */
     plate: String? = null,
+    /** AC-JOG-12: false = Jogo livre sem tutor: sem busto, nome nem balão; só o relógio do adversário e os avisos do motor. */
+    withTutor: Boolean = true,
     board: @Composable BoardColumnScope.() -> Unit,
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {
@@ -141,7 +143,8 @@ fun MatchContent(
     ) {
             // Landscape: the panel scrolls and is taller than the screen, so the move bar at its foot was cut or behind the buttons: it goes first, always in view (#734).
             if (landscape && state.showMoveBar) MoveBar(state.moves, barPly, onNavigate, anchorPly = cursor.shownPly)
-            OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap, speechCue, showAllAtOnce, underBubble)
+            if (withTutor) OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap, speechCue, showAllAtOnce, underBubble)
+            else EngineRow(state, underBubble)
             aboveBoard()
             board()
             PlayerRow(state, gameOver)
@@ -198,6 +201,18 @@ private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermCl
         underBubble = underBubble,
     ) {
         TypingSpeechBubble(bubblePages, tailSide = TailSide.Start, onTermClick = onTermClick, onFinishedTap = onBubbleTap, onMove = onNotationTap, cue = speechCue, showAllAtOnce = showAllAtOnce)
+    }
+}
+
+/** AC-JOG-12: o adversário do Jogo livre é só o motor: nome, relógio dele e os avisos do motor; nada de tutor. */
+@Composable
+private fun EngineRow(state: MatchUiState, underBubble: @Composable () -> Unit) {
+    Row(Modifier.fillMaxWidth().testTag("engine-row"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(state.opponentName, style = ChessTier.type.speech.copy(fontSize = 20.sp), color = ChessTier.colors.ink)
+            underBubble()
+        }
+        if (state.showClocks) GameClock(state.opponentClockSeconds, state.opponentClockRunning)
     }
 }
 

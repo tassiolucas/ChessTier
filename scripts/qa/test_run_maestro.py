@@ -15,7 +15,9 @@ case "$1 $2" in
   "get-state "*) echo device;;
   "shell pm") echo "Scheme: chesstier-debug";;
   "shell settings") [ "$3" = get ] && echo 1;;
-  "shell dumpsys") echo "    mRotation=${FAKE_ROT:-1}";;  # Android 14: sem SurfaceOrientation no dumpsys input
+  "shell monkey") touch "$FAKE_LOG.fg";;  # o app foi para a frente
+  # FAKE_LAUNCHER_LOCK: o launcher (retrato travado) está na frente até o runner abrir o app
+  "shell dumpsys") if [ -n "${FAKE_LAUNCHER_LOCK:-}" ] && [ ! -e "$FAKE_LOG.fg" ]; then echo "    mRotation=0"; else echo "    mRotation=${FAKE_ROT:-1}"; fi;;  # Android 14: sem SurfaceOrientation no dumpsys input
   "logcat -d") [ -n "${FAKE_LOGCAT:-}" ] && cat "$FAKE_LOGCAT";;
   "pull -q") cp "${FAKE_UI}" "$4";;
 esac
@@ -132,6 +134,13 @@ class RunMaestroTest(unittest.TestCase):
         p, out, _ = self.run_runner(flow="paisagem-demo", FAKE_ROT="0", FAKE_W="2400", FAKE_H="1080")
         self.assertEqual(p.returncode, 1)
         self.assertIn("rotação em paisagem não aplicou", open(os.path.join(out, "paisagem-demo", "maestro.log")).read())
+
+    # AC-LAY-01 (QA #784): sozinho, o roteiro começa no launcher (mRotation=0 apesar de user_rotation=1); o runner tem de pôr o app na frente antes de conferir.
+    def test_ac_lay_01_landscape_check_brings_the_app_to_the_front_first(self):
+        p, out, log = self.run_runner(flow="paisagem-demo", FAKE_LAUNCHER_LOCK="1", FAKE_W="2400", FAKE_H="1080")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("shell monkey -p chesstier.app", log)
+        self.assertNotIn("rotação em paisagem não aplicou", open(os.path.join(out, "paisagem-demo", "maestro.log")).read())
 
     def test_portrait_flow_does_not_require_wide_prints(self):
         p, _, log = self.run_runner()

@@ -12,7 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** #438: the introduction happens once per tutor; later games open with a drawn line. */
+/** #438: the introduction happens once per tutor; later games open with a drawn line. Sarah is already presented in the lessons here (AC-VOZ-16). */
 class OpeningGreetingTest {
     private suspend fun facade(repo: InMemoryProgressRepository, seed: Int) =
         TrainingFacade(random = Random(seed), board = MockChessnutBoard(), analyst = MaterialAnalysisEngine(1), progress = repo)
@@ -22,7 +22,7 @@ class OpeningGreetingTest {
 
     @Test
     fun introOnlyOnceThenOpeningLinesAndNeverTheSameTwice() = runTest {
-        val repo = InMemoryProgressRepository().also { it.saveProfile(PlayerProfile(coachId = "sarah")) }
+        val repo = InMemoryProgressRepository().also { it.saveProfile(PlayerProfile(coachId = "sarah")); it.markIntroVideoSeen("sarah") }
         val first = facade(repo, 1)
         assertTrue(first.said("Prazer em te conhecer"))
         first.startGame(PlayerColor.WHITE)
@@ -41,14 +41,14 @@ class OpeningGreetingTest {
 
     @Test
     fun existingPlayersAreNotIntroducedAgain() = runTest {
-        val repo = InMemoryProgressRepository().also { it.saveProfile(PlayerProfile(coachId = "sarah", gamesPlayed = 5)) }
+        val repo = InMemoryProgressRepository().also { it.saveProfile(PlayerProfile(coachId = "sarah", gamesPlayed = 5)); it.markIntroVideoSeen("sarah") }
         assertTrue(!facade(repo, 1).said("Prazer em te conhecer"))
         assertEquals(true, repo.tutorGreeted("sarah"))
     }
 
     @Test
     fun openingLineLeavesTheBubbleAfterTheFirstMove() = runTest {
-        val repo = InMemoryProgressRepository().also { it.saveProfile(PlayerProfile(coachId = "sarah", gamesPlayed = 5)); it.markTutorGreeted("sarah") }
+        val repo = InMemoryProgressRepository().also { it.saveProfile(PlayerProfile(coachId = "sarah", gamesPlayed = 5)); it.markTutorGreeted("sarah"); it.markIntroVideoSeen("sarah") }
         val board = MockChessnutBoard()
         val f = TrainingFacade(random = Random(3), board = board, analyst = MaterialAnalysisEngine(1), progress = repo).also { it.initialize() }
         f.startGame(PlayerColor.WHITE)

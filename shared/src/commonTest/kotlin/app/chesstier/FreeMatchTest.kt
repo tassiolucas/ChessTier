@@ -30,6 +30,7 @@ import kotlinx.coroutines.withTimeout
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -73,6 +74,18 @@ class FreeMatchTest {
         assertEquals("carol", facade.freeTutorId)
         facade.startMarkedGame("carol")
         assertEquals(900, engine.started.last().elo)
+    }
+
+    /** AC-JOG-12 x AC-JOG-13 critério 5: motor = sem tutor; tutor escolhido = partida contra ele (busto/nome), e a próxima partida com o motor volta a ser sem tutor. */
+    @Test
+    fun tutorlessOnlyWhenTheEngineIsTheOpponent() = runTest {
+        val facade = facade(FreeMatchEngine())
+        facade.beginFreeMatch(setup.copy(tutorId = "carol"))
+        facade.startMarkedGame("carol")
+        assertFalse(facade.tutorlessGame)
+        facade.beginFreeMatch(setup)
+        facade.startMarkedGame(null)
+        assertTrue(facade.tutorlessGame)
     }
 
     /** AC-JOG-13 critério 2: o facade só lista o tutor depois que a pessoa o viu apresentado nas Lições. */

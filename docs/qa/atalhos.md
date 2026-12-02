@@ -55,7 +55,7 @@ Essa partida semeada não conta para o Elo nem para `games`.
 - Para ver a abertura sair do livro completo e do embutido, rode o mesmo `moves=` antes e depois do livro carregar; o nome falado tem de ser o mesmo (`OpeningNameReachTest`).
 - Cobertura: `DebugSeedTest` (`free match moves list…`, `scripted engine…`).
 
-**Falas forçadas na partida (`fala=`, só `free-match`, AC-LAY-01, #714).** Para o QA provar o balão longo e o painel de ensino sem esperar a partida render:
+**Falas forçadas na partida (`fala=`, só `free-match`, AC-LAY-01, #714).** Para o QA provar o balão longo e o painel de ensino sem esperar a partida render: (AC-JOG-12: o Jogo livre normal não tem tutor; o `fala=` é o único caminho que o devolve, só em debug.)
 
 | Atalho | Efeito |
 |---|---|
@@ -65,7 +65,9 @@ Essa partida semeada não conta para o Elo nem para `games`.
 | `free-match?floor=1&oelo=800&fala=sequencia` | AC-VOZ-13, lances injetados (não depende do motor nem do modo tela): a Sarah diz a fala de rotina `OPINIAO.queen_early_poor.1` e, atrás dela, a narração `PARTIDA.mova` (`narration = true`, o mesmo caminho do lance do adversário). Esperado no log: os dois balões nessa ordem e zero `cortada`. Roteiro `ac-voz-13-sequencia`. |
 | `free-match?floor=1&oelo=800&fala=erro-grave` | AC-VOZ-13: a fala de rotina longa e, 1,5 s depois de ela entrar no ar, o alerta `ERRO.captura.1` com `alert = true` (o mesmo do E1+BLUNDER). Esperado no log: `balão sarah cortada [OPINIAO.queen_early_poor.1] ... por: erro grave` e nenhum outro corte. Roteiro `ac-voz-13-erro-grave`. |
 
-**`puzzle/<N>?solve=1&fala=longa` (AC-VOZ-05, #782).** Resolvida a posição, a Sarah diz a fala longa conhecida `OPINIAO.queen_early_poor.1` com o clipe repetido 4x (~30 s de áudio, o texto uma vez). O roteiro espera o balão "Dama cedo vira alvo…" e toca em "Próxima posição" logo depois: o toque sempre pega uma fala em curso, mesmo com o emulador sob carga. Sem `solve=1`, `fala` é ignorado fora do `free-match`.
+**`puzzle/<N>?solve=1&fala=longa` (AC-VOZ-05, #782).** Resolvida a posição, a Sarah diz a fala longa conhecida `OPINIAO.queen_early_poor.1` com o clipe repetido 4x (~30 s de áudio, o texto uma vez). A tela do puzzle troca o balão do acerto por essa fala (`debugPuzzleLine`, #787) e fala por `speakLesson`; o texto aparece quando a fala começa (`AC-VOZ-05`, `LessonPuzzleVoiceQueueTest`). O roteiro espera o balão "Dama cedo vira alvo…" e toca em "Próxima posição" logo depois: o toque sempre pega uma fala em curso, mesmo com o emulador sob carga. Sem `solve=1`, `fala` é ignorado fora do `free-match`.
+
+**`lessons/trail?scroll=top|bottom` (AC-LAY-01, QA #782).** A lista das 15 lições abre rolada até a próxima lição (`completed=3` esconde o cabeçalho ~3.300 px acima em paisagem com fonte 1,3). `scroll=top` abre a lista já no topo (cabeçalho "ANDAR 1 · ELO 0–400") e `scroll=bottom` já no fim (cartão "Primeiros passos"), sem swipe nem `scrollUntilVisible`. Só vale em `lessons/trail`; outro valor, ou o parâmetro em outro alvo, recusa a abertura. Coberto por `LessonsDebugScrollTest` e `LaunchTargetTest`.
 
 `fala` com outro valor recusa a abertura (como `fen` inválido). Nos dois casos use `am force-stop` antes (a semente e a ação só valem na partida do processo). Os dois valem só no debug: `DebugFreeSpeech` é tipo inerte em `shared`, o parâmetro é lido só em `androidDebug/DebugLaunch.kt` e o stub de release não o conhece (`DebugLaunchReleaseGuardTest`). Cobertos por `FreeMatchLaunchScreenshotTest`, `LaunchTargetTest` e `DebugSeedTest`.
 

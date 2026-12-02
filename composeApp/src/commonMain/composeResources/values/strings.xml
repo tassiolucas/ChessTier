@@ -532,6 +532,8 @@
     <string name="npc_f12_d_challenge">Aqui cada peça tem seu lugar. Mostre o seu.</string>
     <string name="npc_f12_d_win">Portões abertos. O Fabiano espera você.</string>
     <string name="npc_f12_d_lose">A fortaleza resistiu. Volte quando estiver pronto.</string>
+    <string name="match_engine_name">Motor de xadrez</string>
+    <string name="match_review_open_free">Rever a partida</string>
     <string name="match_review_open">Rever com %1$s</string>
     <string name="match_tier_up_title">Novo nível!</string>
     <string name="match_tier_up_body">Seus conhecimentos dominados levaram você ao nível %1$s. Veja a árvore em Treinar.</string>
