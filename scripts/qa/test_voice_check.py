@@ -109,6 +109,15 @@ class VoiceCheckTest(unittest.TestCase):
         self.assertTrue(run(ok[::-1], "ordem-balao=OPINIAO,PARTIDA.mova"))
         self.assertTrue(run(ok[:1], "ordem-balao=OPINIAO,PARTIDA.mova"))  # a narração nunca saiu
 
+    # AC-VOZ-07 (aberturas): a Sarah diz o nome de cada abertura (NOME.27 Vienense, NOME.37 Londres, NOME.09 Caro-Kann), nessa ordem; id exato, sem prefixo (NOME.09 != NOME.090).
+    def test_ac_voz_07_opening_names_spoken_in_order(self):
+        ok = [fala("12:00:00.000", "NOME.27"), fala("12:00:30.000", "PARTIDA.mova.1"), fala("12:01:00.000", "NOME.37"), fala("12:02:00.000", "NOME.09")]
+        self.assertFalse(run(ok, "fala-id=NOME.27,NOME.37,NOME.09"))
+        self.assertTrue(run(ok[:2] + ok[3:], "fala-id=NOME.27,NOME.37,NOME.09"))  # Londres sem nome
+        self.assertTrue(run([fala("12:00:00.000", "NOME.090")], "fala-id=NOME.09"))  # prefixo não vale
+        self.assertTrue(run([fala("12:00:00.000", "NOME.37", owner="phael")], "fala-id=NOME.37"))  # só a Sarah conta
+        self.assertTrue(run(ok[::-1], "fala-id=NOME.27,NOME.37,NOME.09"))  # fora de ordem
+
     # AC-REV-02: cena, porquê e lição em sequência, sem corte (o defeito do walk de 27/11: só a lição tocava).
     # AC-REV-02 (reteste #685): MAPA.volta.1 cortada ao abrir a revisão não reprova; cortada de REV.* reprova; sem prefixo o rigor é geral.
     def test_ac_rev_02_cut_check_scoped_to_review_prefix(self):
@@ -159,7 +168,7 @@ class AcScriptsTest(unittest.TestCase):
     book = {k: v for k, v in json.load(open(os.path.join(ROOT, "docs", "aceite", "status.json"))).items()}
 
     def test_scripts_exist_and_each_voice_token_is_known(self):
-        self.assertEqual(len(self.ac), 15)
+        self.assertEqual(len(self.ac), 16)
         for f in self.ac:
             toks = vc.tokens_of_script(os.path.join(ROOT, ".maestro", f))
             for t in toks:  # token desconhecido reprova com a mensagem "token desconhecido"

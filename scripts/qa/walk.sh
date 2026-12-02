@@ -105,7 +105,10 @@ launch() { # launch <alvo|launcher>
 }
 # Fluxos com passos além de abrir a tela (funções flow_<id>); o resto só abre, espera e fotografa.
 flow_welcome() { wait_text "Boas-vindas" 60; }
+# #792: "Começar a partida" abre a sheet "Contra quem você joga?" (motor já escolhido); "Jogar" começa a partida.
 flow_free_match() { wait_tap "Começar a partida" "${FLOW_S:-60}" || { echo "sem 'Começar a partida'" >&2; return 1; }
+  wait_text "Contra quem você joga?" 30 || { echo "a sheet 'Contra quem você joga?' não abriu" >&2; return 1; }
+  tap_exact "Jogar" || { echo "sem o botão 'Jogar' da sheet" >&2; return 1; }
   wait_any 30 "Primeira partida" "Sem lances ainda" || { echo "a partida não abriu" >&2; return 1; }
   has_text "Primeira partida" && { tap_exact "Começar"; wait_text "Sem lances ainda" 30 || { echo "a partida não abriu" >&2; return 1; }; }
   board_move e2 e4 || return 1

@@ -40,7 +40,7 @@ Essa partida semeada não conta para o Elo nem para `games`.
 | `puzzle/<N>` ou `lesson/<N>` | a lição de **quebra-cabeças** N da Sarah, direto na tela de resolver (N = 1..8). Libere antes: `completed`/`firstSteps`. Com `solve=1` o app joga os lances certos da primeira posição (contam como solução de verdade) e o botão "Próxima posição" aparece com a fala ainda correndo |
 | `lesson-match/<N>` | a **partida da lição** N (N = 9..15), já começada com a fala de abertura. Com `fen=<FEN>` (URL-encoded) a partida começa nessa posição, ex. uma troca em vantagem; `fen=startpos` começa **desde a posição inicial** (partida normal, lance 1; vale também nas partidas 9–12, que normalmente nascem de uma posição montada; é o atalho para provar "Desenvolver as peças" avançando numa partida comum, #706). `fen` inválido (ou `startpos` com lixo) não abre nada, e a partida com `fen` não avança a trilha real (AC-DEV-03). Ex.: `chesstier-debug://open/lesson-match/11?fen=startpos&firstSteps=1&games=4` |
 | `free-play`, `free-play/setup`, `free-play/review`, `review` | jogo livre, preparar a partida, treino livre |
-| `free-match` | **jogo livre com setup**, já em partida. Parâmetros: `oelo` (Elo do oponente; sem ele vale `elo`; padrão 1200), `elo` (também é o Elo da semente, que escolhe o andar: ver abaixo), `color` (`white`/`black`/`random`), `engine` (`human_maia`/`stockfish`), `board` (id do tabuleiro, padrão `classico`), `fen` (posição inicial, URL-encoded) |
+| `free-match` | **jogo livre com setup**, já em partida. Parâmetros: `oelo` (Elo do oponente; sem ele vale `elo`; padrão 1200), `elo` (também é o Elo da semente, que escolhe o andar: ver abaixo), `color` (`white`/`black`/`random`), `engine` (`human_maia`/`stockfish`), `board` (id do tabuleiro, padrão `classico`), `tutor` (id do tutor já escolhido como adversário, ex. `sarah`: o mesmo que escolhê-lo na sheet "Contra quem você joga?" (#792); motor Stockfish e Elo fixo do tutor, salvo `oelo`; sem `tutor` o Jogo livre fica sem tutor, AC-JOG-12; id desconhecido recusa a abertura), `fen` (posição inicial, URL-encoded) |
 | `review/last` | **revisão da última partida** salva (use `lastGame=1` para ter uma) |
 | `academy`, `academy/tactics`, `academy/openings`, `academy/area/<middlegame\|endgames>`, `academy/daily`, `academy/cycle`, `academy/<tema>` | academia e áreas |
 | `collectibles`, `collectibles/boards` | colecionáveis e tabuleiros dos tutores |
@@ -48,7 +48,7 @@ Essa partida semeada não conta para o Elo nem para `games`.
 
 **Abertura por lista de lances (`moves=`, só `free-match`, #759).** Para o QA provar o nome falado de uma abertura sem depender da Maia: `moves` é a partida inteira, **os dois lados, na ordem**, em SAN ou UCI separados por vírgula (`moves=d4,d5,Bf4`). O app joga os lances do jogador por ele e o oponente responde do roteiro (a Maia só acorda se a partida sair da lista). Lance ilegal, lista vazia ou `fen` ruim não abre nada. Com `color=black` o primeiro lance da lista é do oponente.
 
-- `chesstier-debug://open/free-match?floor=1&oelo=800&color=white&moves=d4,d5,Bf4`: Sistema de Londres (a Sarah diz `NOME.37`, "Sistema de Londres" no texto menor).
+- `chesstier-debug://open/free-match?floor=1&tutor=sarah&oelo=800&color=white&moves=d4,d5,Bf4`: Sistema de Londres (a Sarah diz `NOME.37`, "Sistema de Londres" no texto menor).
 - **Lista que termina em lance do oponente** (ex. `e4,c6`): o anúncio da abertura só sai depois do lance do **jogador** (P6 é evento do jogador); o QA joga um lance a mais à mão (é o caso do Caro-Kann `NOME.09`). Termine a lista num lance do jogador para ver o nome sem mexer.
 - O app espera o livro completo carregar (~1 s no PC; no emulador alguns segundos) antes de jogar a lista, e **não se joga à mão enquanto isso**: um lance seu antes do primeiro da lista faz o atalho desistir (`moves=: parou no lance N` no log); com o embutido a Vienense (`e4,e5,Nc3`) não é teoria e a Sarah dizia "A teoria acabou" (#766).
 - Com `fen=` a lista parte dessa posição. **O `fen` exige `%2F` no lugar de cada `/`** (e `%20` nos espaços): `fen=7k%2F8%2F5K2%2F8%2F8%2F8%2F8%2F6Q1%20w%20-%20-%200%201`. Com `/` solta a URI quebra no meio do valor e o atalho é recusado.
@@ -91,6 +91,8 @@ Alvo com parâmetros inválidos (`free-match` com `fen` ruim, `puzzle/9`, `lesso
 (`welcome`, `board-picker` e as telas de fim de lição continuam manuais, como no mapa.)
 
 ## Roteiros Maestro
+
+**Partida livre pelos roteiros (#780/#792/#779):** o Jogo livre não tem tutor; "Começar a partida" abre a sheet "Contra quem você joga?". Os roteiros de voz da Sarah abrem `free-play/setup?...` (qualquer parâmetro marca a Sarah como apresentada), tocam "Começar a partida", escolhem "Sarah" e tocam "Jogar"; os demais tocam só "Jogar" (motor). `ac-voz-07-aberturas` usa `free-match?tutor=sarah&moves=` e prova no log os nomes `NOME.27/37/09` (`fala-id`).
 
 `.maestro/`: `primeiros-passos`, `puzzle-1`, `licao-11-partida`, `jogo-livre-revisao`, `paisagem-fonte13`. Cada um começa com `clearState` + `openLink` do atalho, tira prints com nome estável (`takeScreenshot: <roteiro>-NN-<passo>`) e, pelo runner, tem o logcat `ChessTier`/`ChessTier/Voice` gravado.
 

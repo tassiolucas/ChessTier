@@ -11,6 +11,7 @@ import app.chesstier.game.AnimationSpeedPreference
 import app.chesstier.game.AnimationSpeed
 import app.chesstier.game.FreeMatchColor
 import app.chesstier.game.FreeMatchSetup
+import app.chesstier.game.freeTutorElo
 import app.chesstier.journey.CommonBoardSet
 import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.JourneyProgress
@@ -150,17 +151,19 @@ data class DebugSeed(
 
 /**
  * The free match a `free-match` launch sets up: [params] `oelo` (opponent Elo, falls back to `elo`), `color`, `engine`, `board`, `fen`, `moves` (scripted game);
+ * `tutor` (Roster id, AC-JOG-13: o adversário já escolhido na sheet "Contra quem você joga?", com o Elo fixo dele, salvo `oelo`; motor Stockfish, como a sheet);
  * null if one is invalid. `elo` is also the seed's Elo, which picks the tower floor and so the character on scene: to play a
  * 800 Elo opponent with Sarah on scene use `floor=1&oelo=800` (`floor=1&elo=800` is a seed that lies, refused).
  */
 fun debugFreeMatch(params: Map<String, String>): FreeMatchSetup? {
-    val elo = (params["oelo"] ?: params["elo"])?.let { it.toIntOrNull()?.takeIf { v -> v in 0..3000 } ?: return null } ?: 1200
+    val tutorId = params["tutor"]?.also { if (Roster.byId(it) == null) return null }
+    val elo = (params["oelo"] ?: params["elo"])?.let { it.toIntOrNull()?.takeIf { v -> v in 0..3000 } ?: return null } ?: tutorId?.let(::freeTutorElo) ?: 1200
     val color = params["color"]?.let { c -> FreeMatchColor.entries.firstOrNull { it.name.equals(c, true) } ?: return null } ?: FreeMatchColor.WHITE
-    val engine = params["engine"]?.let { e -> EngineKind.entries.firstOrNull { it.name.equals(e, true) } ?: return null } ?: EngineKind.HUMAN_MAIA
+    val engine = params["engine"]?.let { e -> EngineKind.entries.firstOrNull { it.name.equals(e, true) } ?: return null } ?: if (tutorId != null) EngineKind.STOCKFISH else EngineKind.HUMAN_MAIA
     val board = params["board"]?.let { b -> CommonBoardSet.entries.firstOrNull { it.id == b } ?: return null } ?: CommonBoardSet.CLASSICO
     val fen = params["fen"]?.also { f -> if (runCatching { ChessGame.fromFen(f) }.isFailure) return null }
     val script = params["moves"]?.let { parseDebugMoves(it, fen) ?: return null }.orEmpty()
-    return FreeMatchSetup(engine = engine, elo = elo, color = color, board = board, startFen = fen, script = script)
+    return FreeMatchSetup(engine = engine, elo = elo, color = color, board = board, startFen = fen, script = script, tutorId = tutorId)
 }
 
 /**

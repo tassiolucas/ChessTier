@@ -20,6 +20,11 @@ appId: chesstier.app
       text: "Começar a partida"
     timeout: 20000
 - tapOn: "Começar a partida"
+# #792: "Começar a partida" abre a sheet "Contra quem você joga?"; o motor já vem escolhido e "Jogar" começa a partida com a configuração acima.
+- extendedWaitUntil:
+    visible: "Contra quem você joga?"
+    timeout: 15000
+- tapOn: "Jogar"
 - extendedWaitUntil:
     visible: "Sem lances ainda"
     timeout: 60000

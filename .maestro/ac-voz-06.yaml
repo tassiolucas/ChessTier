@@ -4,6 +4,8 @@
 # `§espera§` (optional) é só uma pausa: o Maestro espera o timeout inteiro para a fala correr.
 # Atalhos de debug: docs/qa/atalhos.md. A semente só vale na partida do processo (troca de tela = stopApp + openLink). Prints: <roteiro>-NN-<passo>.
 # voz: primeira-fala-haspack min-fala-sarah=1
+# Desde #780/#792 o Jogo livre não tem tutor: a Sarah só fala se for escolhida na sheet "Contra quem você joga?" (AC-JOG-12/13). Qualquer parâmetro do atalho
+# marca a Sarah como apresentada (AC-VOZ-16, #779), então ela aparece na sheet: o roteiro abre o preparo, toca "Começar a partida", escolhe "Sarah" e toca "Jogar".
 appId: chesstier.app
 ---
 - clearState
@@ -17,7 +19,23 @@ appId: chesstier.app
     timeout: 15000
     optional: true
 - stopApp
-- openLink: chesstier-debug://open/free-match?name=Teste&coach=sarah&firstSteps=1&games=4&floor=1&oelo=800&color=white&anim=fast
+- openLink: chesstier-debug://open/free-play/setup?name=Teste&coach=sarah&firstSteps=1&games=4&elo=800&anim=fast
+- extendedWaitUntil:
+    visible: "Relógio"
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      text: "Começar a partida"
+    timeout: 20000
+- tapOn: "Começar a partida"
+- extendedWaitUntil:
+    visible: "Contra quem você joga?"
+    timeout: 15000
+- tapOn: "Sarah.*"
+- tapOn: "Jogar"
+- extendedWaitUntil:
+    notVisible: "Contra quem você joga?"
+    timeout: 15000
 - extendedWaitUntil:
     visible: "Sem lances ainda"
     timeout: 60000
