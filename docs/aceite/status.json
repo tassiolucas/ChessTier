@@ -449,6 +449,12 @@
     "status": "vermelho",
     "ultima_evidencia": "não feito."
   },
+  "AC-JOG-13": {
+    "issue": "#790 (fase 2)",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "FreeOpponentChoiceTest, FreeMatchTest, FreeOpponentSheetTest, FreeSetupEloTest e prints free-setup/escolher-adversario (PR da fase 2 do #790); falta o vídeo no aparelho."
+  },
   "AC-LAY-01": {
     "issue": "#521 (aberta), #570 (PR #590), #670 (PR #673, #676)",
     "roteiro": "desktop-print",

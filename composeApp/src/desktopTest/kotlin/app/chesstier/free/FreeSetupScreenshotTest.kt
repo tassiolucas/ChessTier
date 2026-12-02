@@ -23,7 +23,7 @@ class FreeSetupScreenshotTest {
                 PaperBackground {
                     FreeSetupContent(
                         EngineKind.STOCKFISH, 1500, FreeMatchColor.RANDOM, FreeClockCategory.BLITZ, FreeClockCategory.BLITZ.rhythms[1],
-                        CommonBoardSet.CLASSICO, {}, {}, {}, {}, {}, {}, {}, {},
+                        CommonBoardSet.CLASSICO, {}, {}, {}, {}, {}, {}, {},
                     )
                 }
             }

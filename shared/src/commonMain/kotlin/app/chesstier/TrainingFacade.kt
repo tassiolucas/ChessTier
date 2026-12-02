@@ -1664,6 +1664,15 @@ class TrainingFacade(
 
     private var freeMatch: app.chesstier.game.FreeMatchSetup? = null
 
+    /** AC-JOG-13: tutor escolhido para a partida livre marcada ou em curso; null = o motor, sem tutor. */
+    val freeTutorId: String? get() = freeMatch?.tutorId
+
+    /** AC-JOG-13: tutores já apresentados nas Lições (cartão/vídeo visto ou lições começadas), na ordem do Roster; a bottom sheet só mostra esses. */
+    suspend fun presentedTutors(): List<String> = app.chesstier.game.presentedTutorIds(
+        seen = app.chesstier.journey.Roster.all.map { it.id }.filter { progress.introVideoSeen(it) }.toSet(),
+        lessons = _lessons.value,
+    )
+
     /** The marked game is an Academy opening game played against the book (#522): Academy header, no tutor greeting. */
     val inOpeningBookMatch: Boolean get() = freeMatch?.book != null
 
@@ -2547,7 +2556,8 @@ class TrainingFacade(
         activeBoard.lastPlacement.value?.let { detectStartingOrientation(it) }?.let {
             _orientation.value = it
         }
-        adaptiveBand = if (hasPendingMatchMark) opponentId?.let(app.chesstier.journey.Roster::byId) else null
+        // AC-JOG-13: o tutor do Jogo livre tem Elo fixo; só a trilha adapta a força durante a partida.
+        adaptiveBand = if (hasPendingMatchMark && freeMatch == null) opponentId?.let(app.chesstier.journey.Roster::byId) else null
         adaptiveBand?.let { adaptiveElo = AdaptiveStrength.start(it); appliedElo = adaptiveElo }
         val spec = currentSpec()
         _prompt.value = if (spec.kind == EngineKind.HUMAN_MAIA) {

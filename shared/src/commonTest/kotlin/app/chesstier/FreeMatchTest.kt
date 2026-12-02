@@ -64,6 +64,26 @@ class FreeMatchTest {
         assertTrue((facade.remainingMs(PlayerColor.WHITE) ?: 0) > 200_000)
     }
 
+    /** AC-JOG-13 critério 5: com tutor escolhido a partida usa o Elo do setup e não é reajustada pela faixa do tutor. */
+    @Test
+    fun chosenTutorKeepsTheFixedEloOfTheSetup() = runTest {
+        val engine = FreeMatchEngine()
+        val facade = facade(engine)
+        facade.beginFreeMatch(setup.copy(elo = 900, tutorId = "carol"))
+        assertEquals("carol", facade.freeTutorId)
+        facade.startMarkedGame("carol")
+        assertEquals(900, engine.started.last().elo)
+    }
+
+    /** AC-JOG-13 critério 2: o facade só lista o tutor depois que a pessoa o viu apresentado nas Lições. */
+    @Test
+    fun onlyAPresentedTutorIsOffered() = runTest {
+        val facade = facade(FreeMatchEngine())
+        assertEquals(emptyList(), facade.presentedTutors())
+        facade.markIntroVideoSeen("sarah")
+        assertEquals(listOf("sarah"), facade.presentedTutors())
+    }
+
     @Test
     fun resultKeepsStoryRatingJourneyAndTrail() = runTest {
         val facade = facade(FreeMatchEngine())

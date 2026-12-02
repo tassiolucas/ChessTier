@@ -206,6 +206,9 @@ fun ChessTierApp(
         freeWasShown = freeTabShown
     }
 
+    // AC-JOG-13: tutors the opponent sheet offers; recomputed whenever the screen changes, so a tutor presented a moment ago shows up.
+    val presentedTutors by produceState(emptyList<String>(), stack.current) { value = facade.presentedTutors() }
+
     val MatchRoute: @Composable (String?) -> Unit = { opponentId ->
         // Every match belongs to a journey floor; its character coaches here.
         val floorOpponent = Roster.byId(opponentId.orEmpty()) ?: Roster.forFloor(journey.currentFloor)
@@ -367,8 +370,9 @@ fun ChessTierApp(
                                 )
                             }
                             Destination.FreePlay -> when (FreePlayEntry.of(freeGameActive, freeTab.matchOpen)) {
-                                FreePlayEntry.Match -> MatchRoute(null)
+                                FreePlayEntry.Match -> MatchRoute(facade.freeTutorId)
                                 FreePlayEntry.Setup -> FreeSetupRoute(
+                                    presentedTutors = presentedTutors,
                                     boardPreference = facade.boardPreference,
                                     playerElo = EloRules.clamp(facade.profile.value.estimatedRating, journey),
                                     onBack = null,
@@ -394,6 +398,7 @@ fun ChessTierApp(
                                 onFinished = { facade.awardAcademyTraining() },
                                 onMistake = { fen, uci, name -> facade.reportMistake(app.chesstier.mistakes.MistakeOrigin.OPENING, fen, uci, name, openingThemeLabel) })
                             Destination.FreeSetup -> FreeSetupRoute(
+                                presentedTutors = presentedTutors,
                                 boardPreference = facade.boardPreference,
                                 playerElo = EloRules.clamp(facade.profile.value.estimatedRating, journey),
                                 onBack = goBack,
