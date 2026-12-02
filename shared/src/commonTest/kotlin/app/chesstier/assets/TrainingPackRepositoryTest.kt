@@ -42,7 +42,7 @@ class TrainingPackRepositoryTest {
         val src = TrainingSource(manifest(V1, 1), V1)
         repo(src).load("openings", "italian")
         assertEquals(listOf("https://x.test/v1/training/openings/italian.json"), src.urls)
-        assertEquals("https://pub-5c1f24bd7127460f93ad539d4927bad2.r2.dev/assets.json", KtorAssetSource.MANIFEST_URL)
+        assertEquals("https://pub-8c0c94397695464aaca3878ae54a5c04.r2.dev/assets.json", KtorAssetSource.MANIFEST_URL)
     }
 
     @Test fun noNetworkFallsBackToEmbedded() = runTest {

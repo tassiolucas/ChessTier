@@ -195,7 +195,7 @@ android {
 // Base URL of the coach voice pack (public R2 host, same as KtorAssetSource.MANIFEST_URL; no trailing slash).
 // Default = the public host, so no -P is needed. -PvoiceBaseUrl=... / VOICE_BASE_URL override it; an explicit
 // empty value turns the voice off (text only). Nothing secret goes here.
-val voiceBaseUrl = (project.findProperty("voiceBaseUrl") as String? ?: System.getenv("VOICE_BASE_URL") ?: "https://pub-5c1f24bd7127460f93ad539d4927bad2.r2.dev").trim().trimEnd('/')
+val voiceBaseUrl = (project.findProperty("voiceBaseUrl") as String? ?: System.getenv("VOICE_BASE_URL") ?: "https://pub-8c0c94397695464aaca3878ae54a5c04.r2.dev").trim().trimEnd('/')
 require(voiceBaseUrl.isEmpty() || Regex("https://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~/-]*)?").matches(voiceBaseUrl)) { "voiceBaseUrl must be an https URL" }
 val voiceSeedCoach = "sarah"
 val voiceSeedVersion = 2 // = SARAH_VOICE_VERSION (shared/.../VoicePack.kt); SarahVoiceVersionTest confere

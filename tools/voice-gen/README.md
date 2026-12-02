@@ -105,7 +105,7 @@ No painel da Cloudflare: **R2 > Manage R2 API Tokens > Create API token**.
 setx R2_ACCOUNT_ID "cole-o-account-id"
 setx R2_ACCESS_KEY_ID "cole-o-access-key-id"
 setx R2_SECRET_ACCESS_KEY "cole-o-segredo"
-setx R2_BUCKET "nome-do-bucket"
+setx R2_BUCKET_CONTENT "chesstier-content"   # bucket do conteúdo (era chesstier-videos; mesmas chaves)
 ```
 Feche e abra o terminal depois. Nada disso entra no repositório; o script nunca imprime nem grava os valores.
 
@@ -123,7 +123,7 @@ a assinatura SigV4 do cliente S3 do R2 está no próprio script (só biblioteca 
 ```powershell
 cd tools/voice-gen/worker
 npx wrangler login
-# em wrangler.toml, confira bucket_name (o bucket criado no painel)
+# em wrangler.toml, confira bucket_name (o bucket criado no painel; o de conteúdo é chesstier-content)
 npx wrangler deploy
 ```
 O Worker responde `GET`/`HEAD` em `/<coachId>/<voiceVersion>/manifest.json` (cache de 5 min) e
