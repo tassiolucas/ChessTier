@@ -132,7 +132,7 @@ class CenariosJogarTest {
     }
 
     @Test
-    fun semPartidaSalvaSaudaComoDePrimeiraVez() = simular("saudacao-sem-partida-salva", oponente = emptyList()) {
+    fun semPartidaSalvaSaudaComoDePrimeiraVez() = simular("saudacao-sem-partida-salva", oponente = emptyList(), apresentados = setOf("sarah")) {
         abrirJogar()
         conferir("sem partida salva, a tutora dá as boas-vindas de primeira vez (AC-TUT-04)") { disseSaudacaoDePrimeiraVez() }
         conferir("e não é o 'bom te ver de volta' de quem já foi saudado") { !disse("Bom te ver de volta") && !disse("Que bom que voltou") }
@@ -144,6 +144,7 @@ class CenariosJogarTest {
     @Test
     fun partidaTerminadaNaoRetomaESaudaNormalmente() = simular(
         "saudacao-partida-terminada",
+        apresentados = setOf("sarah"), // AC-VOZ-16: a saudação normal é da Sarah já apresentada
         sessaoSalva = ActiveGameSession(movesUci = listOf("f2f3", "e7e5", "g2g4", "d8h4"), finished = true, result = "0-1"),
     ) {
         abrirJogar()

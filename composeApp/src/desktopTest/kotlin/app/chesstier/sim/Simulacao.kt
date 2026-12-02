@@ -74,6 +74,11 @@ fun simular(
     ritmo: app.chesstier.speech.ReadPacing = app.chesstier.speech.ReadPacing.OFF,
     /** Recebe o log `ChessTier/Voice` da fila (null = o log do sistema). */
     logVoz: ((String) -> Unit)? = null,
+    /**
+     * Tutores já apresentados nas Lições (AC-VOZ-16, #779): só um tutor apresentado fala com a pessoa (saudação, voz, balão da partida).
+     * Vazio por padrão, como num perfil novo; o cenário que testa a fala de um tutor apresenta o tutor aqui.
+     */
+    apresentados: Set<String> = emptySet(),
     roteiro: suspend Simulacao.() -> Unit,
 ): Unit = runBlocking {
     val pasta = File("build/simulador/$nome").apply {
@@ -93,6 +98,7 @@ fun simular(
         writer = app.chesstier.ui.createDefaultCoachWriter(Random(semente + 1000)),
         speech = voz?.let { v -> logVoz?.let { l -> app.chesstier.speech.SpeechQueue(v, coverage = app.chesstier.speech.VoiceCoverage(l), log = l, pacing = ritmo) } ?: app.chesstier.speech.SpeechQueue(v, pacing = ritmo) } ?: app.chesstier.speech.SpeechQueue(),
     )
+    apresentados.forEach { progresso.markIntroVideoSeen(it) } // antes do initialize: ele carrega os tutores apresentados
     // Carrega o perfil salvo antes: mudar o modo antes de abrir sobrescreveria o perfil com o padrão.
     facade.initialize()
     facade.setCoach(coach)
@@ -187,6 +193,24 @@ class Simulacao internal constructor(
 
     suspend fun novaPartida(cor: PlayerColor) {
         passo("nova partida de ${if (cor == PlayerColor.WHITE) "brancas" else "pretas"}")
+        facade.startGame(cor)
+    }
+
+    /**
+     * Partida livre contra o tutor [tutorId] escolhido na bottom sheet de adversário (AC-JOG-13, #790 fase 2): o mesmo
+     * `beginFreeMatch` que a tela de preparo chama, e então a partida começa. Sem tutor escolhido o Jogo livre é mudo (AC-JOG-12).
+     * A força é a Maia 1500 dos demais cenários, não o Stockfish de Elo baixo da sheet: o Stockfish fraco do facade troca o lance do
+     * oponente roteirizado por outro de propósito, e o roteiro deixaria de valer.
+     */
+    suspend fun novaPartidaLivreContra(tutorId: String, cor: PlayerColor) {
+        passo("Jogo livre contra ${tutorId}, escolhido na sheet: ${if (cor == PlayerColor.WHITE) "brancas" else "pretas"}")
+        facade.beginFreeMatch(
+            app.chesstier.game.FreeMatchSetup(
+                app.chesstier.engine.EngineKind.HUMAN_MAIA, 1500,
+                if (cor == PlayerColor.WHITE) app.chesstier.game.FreeMatchColor.WHITE else app.chesstier.game.FreeMatchColor.BLACK,
+                facade.boardPreference.selected, tutorId = tutorId,
+            ),
+        )
         facade.startGame(cor)
     }
 

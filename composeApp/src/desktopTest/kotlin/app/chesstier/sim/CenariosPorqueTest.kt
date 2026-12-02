@@ -10,7 +10,7 @@ import kotlin.test.Test
  */
 class CenariosPorqueTest {
     @Test
-    fun partidaComentada() = simular("porque-partida-comentada", oponente = listOf("e7e6", "a7a6", "h8h7")) {
+    fun partidaComentada() = simular("porque-partida-comentada", oponente = listOf("e7e6", "a7a6", "h8h7"), apresentados = setOf("sarah")) { // AC-VOZ-16: só a Sarah apresentada comenta
         abrirJogar()
         novaPartida(PlayerColor.WHITE)
         tocar("e2e3")
