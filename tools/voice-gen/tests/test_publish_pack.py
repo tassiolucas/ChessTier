@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import publish_pack as pp  # noqa: E402
 
-ENV = {"R2_ACCOUNT_ID": "acct", "R2_ACCESS_KEY_ID": "AKID", "R2_SECRET_ACCESS_KEY": "TOP-SECRET-VALUE", "R2_BUCKET": "bkt"}
+ENV = {"R2_ACCOUNT_ID": "acct", "R2_ACCESS_KEY_ID": "AKID", "R2_SECRET_ACCESS_KEY": "TOP-SECRET-VALUE", "R2_BUCKET_CONTENT": "bkt"}
 
 
 class FakeStore:
@@ -116,11 +116,20 @@ class PublishTest(unittest.TestCase):
 
     def test_missing_env_names_the_variables_without_traceback(self):
         make_pack(self.root, H)
-        code, _, err = self.run_main("--yes", env={"R2_BUCKET": "b"})
+        code, _, err = self.run_main("--yes", env={"R2_BUCKET_CONTENT": "b"})
         self.assertEqual(code, 1)
         for name in ("R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY"):
             self.assertIn(name, err)
         self.assertNotIn("Traceback", err)
+
+    def test_bucket_comes_from_r2_bucket_content_and_never_from_the_old_r2_bucket(self):
+        # Migration chesstier-videos -> chesstier-content: the old R2_BUCKET must not receive a publish.
+        creds = pp.read_credentials({**ENV, "R2_BUCKET_CONTENT": "chesstier-content", "R2_BUCKET": "chesstier-videos"})
+        self.assertEqual(creds.bucket, "chesstier-content")
+        only_old = {k: v for k, v in ENV.items() if k != "R2_BUCKET_CONTENT"} | {"R2_BUCKET": "chesstier-videos"}
+        with self.assertRaises(pp.PublishError) as ctx:
+            pp.read_credentials(only_old)
+        self.assertIn("R2_BUCKET_CONTENT", str(ctx.exception))
 
     def test_secret_never_appears_in_output(self):
         make_pack(self.root, H)

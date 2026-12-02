@@ -26,7 +26,9 @@ from typing import Callable, Optional, Protocol
 HERE = Path(__file__).resolve().parent
 SCHEMA = 1
 EXIT_OK, EXIT_ERROR = 0, 1
-ENV_ACCOUNT, ENV_KEY_ID, ENV_SECRET, ENV_BUCKET = "R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET"
+# The pack lives in bucket chesstier-content (moved from chesstier-videos; same keys). The variable is R2_BUCKET_CONTENT, with
+# no fallback to R2_BUCKET, so a stale R2_BUCKET pointing at the old bucket can never receive a publish.
+ENV_ACCOUNT, ENV_KEY_ID, ENV_SECRET, ENV_BUCKET = "R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET_CONTENT"
 REQUIRED_ENV = (ENV_ACCOUNT, ENV_KEY_ID, ENV_SECRET, ENV_BUCKET)
 COACH_PATTERN = re.compile(r"^[a-z0-9-]+$")  # same alphabet the Worker accepts
 HASH_PATTERN = re.compile(r"^[0-9a-f]{64}$")
