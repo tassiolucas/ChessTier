@@ -93,7 +93,7 @@ class SarahNeverTtsTest {
             random = Random(1), board = MockChessnutBoard(), analyst = MaterialAnalysisEngine(1), progress = progress,
             speech = SpeechQueue(engine, CoroutineScope(Dispatchers.Unconfined)), voicePack = repo,
             engine = StubEngine(), writer = writer ?: app.chesstier.coach.director.BasicCoachWriter(),
-        )
+        ).also { it.assumePresented("sarah") } // AC-VOZ-16: Sarah já apresentada nas Lições
         facade.initialize()
         repo.prepare("sarah")
         return Rig(facade, repo, tts, logs)

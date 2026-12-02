@@ -1031,10 +1031,22 @@
     "status": "pendente",
     "ultima_evidencia": "entregue (PR do #756, depende do #754); falta o vídeo no aparelho."
   },
+  "AC-VOZ-16": {
+    "issue": "#779",
+    "roteiro": "unit (TutorOnlySpeaksAfterPresentedTest, TutorPresentationTest)",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR do #779); falta o vídeo no aparelho."
+  },
   "AC-TRE-17": {
     "issue": "#753",
     "roteiro": "unit e maestro",
     "status": "pendente",
     "ultima_evidencia": "entregue (PR do #753); falta o vídeo no aparelho."
+  },
+  "AC-JOG-12": {
+    "issue": "#790",
+    "roteiro": "unit (FreeGameHasNoTutorTest) e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR do #780); falta o vídeo no aparelho."
   }
 }

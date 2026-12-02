@@ -100,6 +100,8 @@ fun ChessTierApp(
     var seenIntros by rememberSaveable { mutableStateOf("") }
     // Without the welcome the default board counts as chosen, so it does not come back.
     LaunchedEffect(skipWelcome) { if (skipWelcome) facade.boardPreference.select(facade.boardPreference.selected) }
+    // Scripted launches (debug) land straight in a game: Sarah counts as presented in memory only, or her voice (AC-VOZ-16) would be mute in every script.
+    LaunchedEffect(skipWelcome) { if (skipWelcome) facade.assumePresented(TutorLessons.SARAH.tutorId) }
     val journey by facade.journey.collectAsState()
     val profile by facade.profile.collectAsState()
     val recentGames by facade.recentGames.collectAsState()
@@ -116,7 +118,7 @@ fun ChessTierApp(
         launchActionDone = true
         when (launchAction) {
             is app.chesstier.navigation.LaunchAction.StartFreeMatch -> {
-                facade.beginFreeMatch(launchAction.setup)
+                facade.beginFreeMatch(launchAction.setup, debugTutor = launchAction.speech != null) // debug `fala=` mantém o tutor (QA de voz)
                 freeTab = freeTab.start()
                 stack = stack.showFreeMatchOnTab() // AC-JOG-07: on the tab, with the bar; Voltar pauses
                 launchAction.speech?.let { launch { facade.playDebugSpeech(it) } } // debug `fala=`: a long line or the teaching panel
@@ -439,6 +441,7 @@ fun ChessTierApp(
                                             onChallenge = {
                                                 if (destination.startsLessons) {
                                                     // Lesson 1 follows the presentation (the board was chosen in the welcome, #346).
+                                                    scope.launch { facade.markIntroVideoSeen(opponent.id) } // AC-VOZ-16: from here on the tutor may speak
                                                     stack = stack.pop()
                                                     val tutor = TutorLessons.all.firstOrNull { it.tutorId == opponent.id && it.lessons.isNotEmpty() }
                                                         ?: return@IntroScreen

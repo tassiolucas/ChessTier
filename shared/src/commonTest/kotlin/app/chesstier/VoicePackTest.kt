@@ -307,7 +307,7 @@ class VoicePackBalloonTest {
             writer = NameAwareWriter(),
             speech = SpeechQueue(PackSpeechEngine(tts, repo, player)),
             voicePack = repo,
-        )
+        ).also { it.assumePresented("sarah") } // AC-VOZ-16: Sarah já apresentada nas Lições
         facade.initialize()
         facade.startGame(PlayerColor.WHITE)
         real {
