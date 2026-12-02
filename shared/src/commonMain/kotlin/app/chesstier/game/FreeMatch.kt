@@ -104,9 +104,21 @@ fun freeTutorElo(tutorId: String): Int {
  * contra um tutor parte do Elo fixo dele; ±100 e sempre dentro do que [kind] toca.
  */
 fun freeOpponentElo(opponent: FreeOpponent, kind: EngineKind, playerElo: Int, level: FreeLevel): Int = when (opponent) {
-    FreeOpponent.Engine -> levelFreeElo(kind, playerElo, level)
+    FreeOpponent.Engine -> if (engineBelowMaiaFloor(kind, playerElo, level)) (playerElo + level.offset).coerceAtLeast(0) else levelFreeElo(kind, playerElo, level)
     is FreeOpponent.Tutor -> levelFreeElo(kind, freeTutorElo(opponent.id), level)
 }
+
+/**
+ * Motor do adversário "Motor de xadrez" para [level]: o escolhido ([kind]), salvo quando base ± 100 cai abaixo do piso do Maia (1100):
+ * aí vale o Stockfish iniciante (o caminho de nível abaixo do piso, como no resto do app), para o Fácil ser de fato mais fácil que o Médio.
+ */
+fun freeOpponentKind(opponent: FreeOpponent, kind: EngineKind, playerElo: Int, level: FreeLevel): EngineKind = when (opponent) {
+    FreeOpponent.Engine -> if (engineBelowMaiaFloor(kind, playerElo, level)) EngineKind.STOCKFISH else kind
+    is FreeOpponent.Tutor -> EngineKind.STOCKFISH
+}
+
+private fun engineBelowMaiaFloor(kind: EngineKind, playerElo: Int, level: FreeLevel): Boolean =
+    kind == EngineKind.HUMAN_MAIA && playerElo + level.offset < MAIA_BINS.first()
 
 /** Tutores que a bottom sheet oferece, na ordem do Roster: só os já apresentados nas Lições ([seen] = cartão/vídeo visto). */
 fun presentedTutorIds(seen: Set<String>, lessons: app.chesstier.lessons.LessonsProgress): List<String> =

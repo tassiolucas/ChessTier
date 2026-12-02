@@ -119,6 +119,7 @@ import app.chesstier.resources.match_new_black
 import app.chesstier.resources.match_new_white
 import app.chesstier.resources.match_viewing_history
 import app.chesstier.resources.match_challenge_notice
+import app.chesstier.resources.match_free_notice
 import app.chesstier.ui.match.MatchContent
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -140,6 +141,17 @@ object MatchPlate {
     }
 
     fun introShown(requested: Boolean, free: Boolean): Boolean = requested && !free
+}
+
+/** Notice shown before the first move: the journey challenge text, or the Jogo livre one (fixed Elo, no floor to win) when the opponent was picked in the free-play sheet (AC-JOG-13). */
+object MatchNotice {
+    enum class Kind { None, Challenge, Free }
+
+    fun of(opponentId: String?, free: Boolean, gameActive: Boolean, noMoves: Boolean): Kind = when {
+        opponentId == null || !gameActive || !noMoves -> Kind.None
+        free -> Kind.Free
+        else -> Kind.Challenge
+    }
 }
 
 private const val DEFAULT_CLOCK_MS = 600_000L
@@ -314,12 +326,14 @@ fun PlayScreen(
     val boardSlideMs = if (rv != null) reviewWalk.slideMs else walk.slideMs
     // Marked terms ([[term]]) stay in the text: the bubble underlines them and opens the glossary.
     val spoken = feed.firstOrNull()
+    val noticeKind = MatchNotice.of(opponentId, facade.inFreeMatch, gameActive, moves.isEmpty())
     val bubble = when {
         !cursor.isLive -> stringResource(Res.string.match_viewing_history)
         // The first speech waits up to 4 s for a cold voice pack: show "thinking" instead of a stale balloon (#657).
         speechWaiting -> stringResource(Res.string.match_bubble_thinking)
         // Before the first move of a challenge or proof game: who, which level, and that the strength adapts.
-        opponentId != null && gameActive && moves.isEmpty() ->
+        noticeKind == MatchNotice.Kind.Free -> stringResource(Res.string.match_free_notice, opponent.name, facade.freeElo ?: opponent.eloMin)
+        noticeKind == MatchNotice.Kind.Challenge ->
             stringResource(Res.string.match_challenge_notice, opponent.name, opponent.eloMin, opponent.eloMax)
         spoken != null -> spoken
         state.pose == MatchPose.Thinking -> stringResource(Res.string.match_bubble_thinking)

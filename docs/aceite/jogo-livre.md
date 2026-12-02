@@ -117,7 +117,8 @@
   2. O adversário "Motor de xadrez" (sem tutor) é o padrão. Cada tutor apresentado nas Lições aparece com nome, rosto e Elo; tutor não apresentado não aparece (nem bloqueado, sem rosto e sem voz).
   3. Dificuldade Fácil / Médio / Difícil, Médio como padrão. Motor: Elo = base −100 / 0 / +100, e a base é o Elo do jogador (o que os três botões faziam) até a pessoa mexer no slider, que continua na configuração como ajuste fino da base. Tutor: Elo = Elo fixo do tutor (meio da faixa dele no Roster) −100 / 0 / +100; o slider não vale.
   4. Os três botões "Um pouco mais fácil / No meu nível / Um pouco mais difícil" saem da configuração (substituído por Fácil/Médio/Difícil).
-  5. Com um tutor escolhido, a partida é contra ele (busto, nome e Elo calculado); com o motor, vale o AC-JOG-12 (sem tutor). O Elo do tutor escolhido não é reajustado durante a partida e a partida continua não dando Elo (AC-JOG-10).
+  6. O Voltar do sistema fecha a bottom sheet primeiro (também na aba, onde não há tela anterior). A linha de cada adversário mostra o Elo efetivo da dificuldade escolhida. No motor, se base −100 cair abaixo do piso do Maia (1100), vale o Stockfish iniciante, para o Fácil ser mais fácil que o Médio.
+  5. Com um tutor escolhido, a partida é contra ele (busto, nome e Elo calculado; o aviso antes do primeiro lance é o do Jogo livre, Elo fixo e sem andar a conquistar); com o motor, vale o AC-JOG-12 (sem tutor). O Elo do tutor escolhido não é reajustado durante a partida e a partida continua não dando Elo (AC-JOG-10).
 - **Prova:** unit (`FreeOpponentChoiceTest`) e print da bottom sheet (retrato, paisagem e fonte 1,3).
 - **Roteiro:** unit e desktop-print
 - **Issue/PR:** #790 (fase 2)

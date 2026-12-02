@@ -1679,6 +1679,9 @@ class TrainingFacade(
     /** AC-JOG-13: tutor escolhido para a partida livre marcada ou em curso; null = o motor, sem tutor. */
     val freeTutorId: String? get() = freeMatch?.tutorId
 
+    /** AC-JOG-13: Elo (já com a dificuldade) da partida livre marcada; é o que o aviso da partida mostra. */
+    val freeElo: Int? get() = freeMatch?.elo
+
     /** AC-JOG-13: tutores já apresentados nas Lições (cartão/vídeo visto ou lições começadas), na ordem do Roster; a bottom sheet só mostra esses. */
     suspend fun presentedTutors(): List<String> = app.chesstier.game.presentedTutorIds(
         seen = app.chesstier.journey.Roster.all.map { it.id }.filter { progress.introVideoSeen(it) }.toSet(),

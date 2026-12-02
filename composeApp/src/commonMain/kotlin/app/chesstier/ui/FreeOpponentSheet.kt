@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.game.FreeLevel
 import app.chesstier.game.FreeOpponent
-import app.chesstier.game.freeTutorElo
 import app.chesstier.journey.Opponent
 import app.chesstier.journey.Roster
 import app.chesstier.resources.Res
@@ -47,14 +46,14 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * Bottom sheet shown by "Começar a partida" (AC-JOG-13, #790 fase 2): who the player faces (the engine without a tutor, or a tutor already presented
  * in the Lições, with that tutor's fixed Elo) and the difficulty. [tutors] holds only presented tutors (an absent tutor is not drawn, not even locked).
- * [engineElo] is the Elo the engine would play at for the selected [level]; the tutors' Elo is fixed ([freeTutorElo]).
+ * [eloOf] is the effective Elo each row would play at for the selected [level] (engine: the player's base; tutor: the fixed Elo of the tutor, both ±100).
  */
 @Composable
 fun FreeOpponentSheet(
     tutors: List<Opponent>,
     selected: FreeOpponent,
     level: FreeLevel,
-    engineElo: Int,
+    eloOf: (FreeOpponent) -> Int,
     onSelect: (FreeOpponent) -> Unit,
     onLevel: (FreeLevel) -> Unit,
     onPlay: () -> Unit,
@@ -65,13 +64,13 @@ fun FreeOpponentSheet(
         val opponents: @Composable () -> Unit = {
             OpponentRow(
                 name = stringResource(Res.string.free_opp_engine), detail = stringResource(Res.string.free_opp_engine_hint),
-                elo = engineElo, bust = null, initial = null, selected = selected == FreeOpponent.Engine,
+                elo = eloOf(FreeOpponent.Engine), bust = null, initial = null, selected = selected == FreeOpponent.Engine,
             ) { onSelect(FreeOpponent.Engine) }
             if (tutors.isNotEmpty()) {
                 Text(stringResource(Res.string.free_opp_tutors_hint), style = ChessTier.type.plate.copy(color = colors.support))
                 tutors.forEach { tutor ->
                     OpponentRow(
-                        name = tutor.name, detail = null, elo = freeTutorElo(tutor.id), bust = lessonBust(tutor.name), initial = tutor.name.first(),
+                        name = tutor.name, detail = null, elo = eloOf(FreeOpponent.Tutor(tutor.id)), bust = lessonBust(tutor.name), initial = tutor.name.first(),
                         selected = selected == FreeOpponent.Tutor(tutor.id),
                     ) { onSelect(FreeOpponent.Tutor(tutor.id)) }
                 }

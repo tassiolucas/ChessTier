@@ -26,6 +26,7 @@ import app.chesstier.game.FREE_COLOR_CHOICES
 import app.chesstier.game.FREE_COLOR_DEFAULT
 import app.chesstier.game.FreeOpponent
 import app.chesstier.game.freeOpponentElo
+import app.chesstier.game.freeOpponentKind
 import app.chesstier.game.levelFreeElo
 import app.chesstier.journey.Roster
 import app.chesstier.game.FreeMatchColor
@@ -83,6 +84,8 @@ fun FreeSetupRoute(
     var sheetOpen by rememberSaveable { mutableStateOf(false) }
     var tutorId by rememberSaveable { mutableStateOf<String?>(null) }
     var level by rememberSaveable { mutableStateOf(FreeLevel.SAME) }
+    // Back closes the sheet first, also on the tab (no onBack there): otherwise it would leave the app.
+    PlatformBackHandler(enabled = sheetOpen, onBack = { sheetOpen = false })
     val board = boardPreference.selected
     val clock = category?.rhythms?.get(rhythmIndex)
     val content: @Composable () -> Unit = {
@@ -103,14 +106,14 @@ fun FreeSetupRoute(
             val chosen = tutorId?.takeIf { id -> tutors.any { it.id == id } }?.let { FreeOpponent.Tutor(it) } ?: FreeOpponent.Engine
             FreeOpponentSheet(
                 tutors = tutors, selected = chosen, level = level,
-                engineElo = freeOpponentElo(FreeOpponent.Engine, engine, elo, level),
+                eloOf = { o -> freeOpponentElo(o, freeOpponentKind(o, engine, elo, level), elo, level) },
                 onSelect = { tutorId = (it as? FreeOpponent.Tutor)?.id },
                 onLevel = { level = it },
                 onPlay = {
                     sheetOpen = false
                     onStart(
                         when (chosen) {
-                            FreeOpponent.Engine -> FreeMatchSetup(engine, freeOpponentElo(chosen, engine, elo, level), color, board, clock)
+                            FreeOpponent.Engine -> freeOpponentKind(chosen, engine, elo, level).let { kind -> FreeMatchSetup(kind, freeOpponentElo(chosen, kind, elo, level), color, board, clock) }
                             is FreeOpponent.Tutor -> FreeMatchSetup(EngineKind.STOCKFISH, freeOpponentElo(chosen, EngineKind.STOCKFISH, elo, level), color, board, clock, tutorId = chosen.id)
                         },
                     )
