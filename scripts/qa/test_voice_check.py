@@ -186,9 +186,17 @@ class AcScriptsTest(unittest.TestCase):
         for f in self.ac:
             for m in re.finditer(r'visible:\s*"([^"]*\.\*[^"]*)"', open(os.path.join(ROOT, ".maestro", f), encoding="utf-8").read()):
                 alts = m.group(1).split("|")
-                if not any(a.startswith(("Posição", "Lance-chave", "Lição")) for a in alts):
+                # "Jogo livre contra Sarah.*" é o aviso de abertura (match_free_notice, strings.xml), não fala do catálogo (#792, gate v9).
+                if not any(a.startswith(("Posição", "Lance-chave", "Lição", "Jogo livre contra")) for a in alts):
                     for a in alts:
                         self.assertTrue(any(re.fullmatch(a, t, re.S) for t in texts), f"{f}: nenhuma fala do catálogo casa com {a!r}")
+
+    def test_free_match_opening_notice_asserted_by_scripts_is_the_app_string(self):
+        # AC-VOZ-01/03/04/06/07/11/12 (gate v9): os roteiros esperam "Jogo livre contra Sarah.*"; o texto vem de match_free_notice.
+        xml = open(os.path.join(ROOT, "composeApp/src/commonMain/composeResources/values/strings.xml"), encoding="utf-8").read()
+        self.assertRegex(xml, r'name="match_free_notice">Jogo livre contra %1\$s ')
+        for n in ("01", "03", "04", "06", "07", "11", "12"):
+            self.assertIn('visible: "Jogo livre contra Sarah.*"', open(os.path.join(ROOT, ".maestro", f"ac-voz-{n}.yaml"), encoding="utf-8").read())
 
     def test_asserted_ui_texts_exist_in_strings_xml(self):
         xml = open(os.path.join(ROOT, "composeApp/src/commonMain/composeResources/values/strings.xml"), encoding="utf-8").read()
