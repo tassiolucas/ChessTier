@@ -180,6 +180,22 @@ class LaunchTargetTest {
         assertEquals(LaunchAction.StartTrailMatch(11), LaunchTarget.action("lesson-match/11", solve = true))
     }
 
+    // AC-LAY-01 (QA #782): `lessons/trail?scroll=top|bottom` abre a lista de 15 lições numa ponta; só vale em `lessons/trail`.
+    @Test
+    fun `scroll asks the lessons list to open at an end, only on lessons trail`() {
+        val top = app.chesstier.qa.DebugListScroll.TOP
+        val bottom = app.chesstier.qa.DebugListScroll.BOTTOM
+        assertEquals(LaunchAction.ScrollLessons(top), LaunchTarget.action("lessons/trail", scroll = top))
+        assertEquals(LaunchAction.ScrollLessons(bottom), LaunchTarget.action("lessons/trail", scroll = bottom))
+        assertNull(LaunchTarget.action("lessons/trail"))
+        assertNull(LaunchTarget.action("lessons", scroll = top))
+        assertNull(LaunchTarget.action("home", scroll = top))
+        assertEquals(top, app.chesstier.qa.DebugListScroll.parse(mapOf("scroll" to "top")).getOrThrow())
+        assertEquals(bottom, app.chesstier.qa.DebugListScroll.parse(mapOf("scroll" to "bottom")).getOrThrow())
+        assertNull(app.chesstier.qa.DebugListScroll.parse(emptyMap()).getOrThrow())
+        assertEquals(true, app.chesstier.qa.DebugListScroll.parse(mapOf("scroll" to "meio")).isFailure)
+    }
+
     /** AC-DEV-03: `lesson-match/<N>?fen=` joga a partida da lição a partir da posição pedida (QA prova a troca em vantagem). */
     @Test
     fun `lesson match carries an optional start fen and refuses a bad one`() {

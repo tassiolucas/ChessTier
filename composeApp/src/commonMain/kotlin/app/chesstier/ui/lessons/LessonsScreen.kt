@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
@@ -192,6 +193,8 @@ fun LessonsContent(
     onOpenFirstSteps: (() -> Unit)? = null,
     /** A short line on top of the list (passing the "Já sei jogar" test lands here). */
     notice: String? = null,
+    /** Debug `lessons/trail?scroll=top|bottom` (QA): opens the list at that end, with no auto-scroll to the next lesson and nothing for a script to swipe. */
+    startAt: app.chesstier.qa.DebugListScroll? = null,
 ) {
     val colors = ChessTier.colors
     val play = stringResource(Res.string.lesson_play)
@@ -205,11 +208,16 @@ fun LessonsContent(
     // must not be an effect key (that re-ran scrollTo and pinned the list to the highlight).
     var autoScrolledFor by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(next, listTop != null, nextTop != null) {
+        if (startAt != null) return@LaunchedEffect // the debug start decides where the list sits
         val top = listTop ?: return@LaunchedEffect
         val row = nextTop ?: return@LaunchedEffect
         if (autoScrolledFor == next) return@LaunchedEffect
         autoScrolledFor = next
         scroll.scrollTo((scroll.value + row - top - margin).toInt().coerceAtLeast(0))
+    }
+    if (startAt == app.chesstier.qa.DebugListScroll.BOTTOM) {
+        // maxValue grows while the rows are measured (and with the font scale): follow it until it settles.
+        LaunchedEffect(Unit) { snapshotFlow { scroll.maxValue }.collect { if (it > 0) scroll.scrollTo(it) } }
     }
     Column(Modifier.fillMaxWidth().onGloballyPositioned { listTop = it.positionInRoot().y }.verticalScroll(scroll)) {
         LessonHeader(trail, progress, onBack)

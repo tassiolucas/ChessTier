@@ -1,7 +1,7 @@
 # Paisagem com fonte 1.3x: o runner põe font_scale 1.3 e trava a rotação antes do roteiro, mas o Maestro zera user_rotation no clearState/stopApp;
 # por isso o roteiro pede `setOrientation: LANDSCAPE_LEFT` logo depois de CADA openLink.
 # Prova de paisagem: o runner reprova o roteiro se algum print tiver largura <= altura (o Maestro não expõe o tamanho da tela ao roteiro).
-# Em cada tela o roteiro rola até o elemento-chave aparecer INTEIRO (visibilityPercentage 100), não só existir na hierarquia.
+# Nas telas que abrem do jeito normal o roteiro rola até o elemento-chave aparecer INTEIRO (visibilityPercentage 100); na lista de lições o atalho `scroll=` já abre na ponta.
 # Atalhos de debug: docs/qa/atalhos.md (a semente só vale na partida do processo: troca de tela = stopApp + openLink). Roda pelo scripts/qa/run-maestro.sh,
 # que limpa o logcat antes, grava ChessTier/Voice (e ChessTier) em logcat.txt da pasta do roteiro e copia os prints com o nome do takeScreenshot.
 # Cada passo afirma texto concreto da tela esperada (título, botão, balão): tela vazia ou errada FALHA o roteiro (nada de assertVisible ".*").
@@ -24,35 +24,28 @@ appId: chesstier.app
     timeout: 20000
 - takeScreenshot: paisagem-fonte13-01b-inicio-rolado
 - stopApp
-- openLink: chesstier-debug://open/lessons/trail?name=Teste&coach=sarah&firstSteps=1&completed=3&games=4
+- openLink: chesstier-debug://open/lessons/trail?name=Teste&coach=sarah&firstSteps=1&completed=3&games=4&scroll=top
 - setOrientation: LANDSCAPE_LEFT
 - waitForAnimationToEnd:
     timeout: 5000
-# Com completed=3 a lista abre rolada até a lição 4 (#531) e o cabeçalho sai da tela, ~3.300 px acima (15 lições em fonte 1,3x).
-# Subida garantida, sem tempo fixo: enquanto o cabeçalho não aparece INTEIRO, mais um swipe de 70% da altura (limite de 40 tentativas, ~24.000 px,
-# muito além dos ~3.300 px a subir; passar do topo é inofensivo). O `while` reavalia a tela a cada volta, então não depende de quanto cada swipe rendeu sob carga.
-# A paisagem é confirmada pelo layout: o runner reprova o roteiro se algum print tiver largura <= altura, e a espera abaixo só passa com o cabeçalho na tela.
-- repeat:
-    while:
-      notVisible:
-        text: "ANDAR 1 · ELO 0–400"
-    times: 40
-    commands:
-      - swipe:
-          start: 50%, 20%
-          end: 50%, 90%
-          duration: 300
+# Com completed=3 a lista abre rolada até a lição 4 (#531), com o cabeçalho ~3.300 px acima (15 lições em fonte 1,3x); rolar isso em paisagem sob carga
+# falhou (QA #782: swipes e scrollUntilVisible não chegaram). `scroll=top` (docs/qa/atalhos.md) abre a lista JÁ no topo: sem swipe, sem tempo fixo.
+# A paisagem é confirmada pelo layout: o runner reprova o roteiro se algum print tiver largura <= altura.
 - extendedWaitUntil:
     visible: "ANDAR 1 · ELO 0–400"
-    timeout: 120000
+    timeout: 60000
 - assertVisible: "ANDAR 1 · ELO 0–400"
 - takeScreenshot: paisagem-fonte13-02-licoes
-# O cartão "Primeiros passos" é o último da lista (depois das 15 lições): só aparece depois de rolar.
-- scrollUntilVisible:
-    element:
-      text: "Primeiros passos"
-    visibilityPercentage: 100
+- stopApp
+# O cartão "Primeiros passos" é o último da lista (depois das 15 lições): `scroll=bottom` abre a lista já no fim, onde ele está inteiro.
+- openLink: chesstier-debug://open/lessons/trail?name=Teste&coach=sarah&firstSteps=1&completed=3&games=4&scroll=bottom
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: "Primeiros passos"
     timeout: 60000
+- assertVisible: "Primeiros passos"
 - takeScreenshot: paisagem-fonte13-02b-licoes-rolada
 - stopApp
 - openLink: chesstier-debug://open/free-play/setup?name=Teste&coach=sarah&firstSteps=1&games=4

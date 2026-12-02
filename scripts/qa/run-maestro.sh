@@ -65,9 +65,14 @@ set_display() { # set_display <paisagem|retrato> <font_scale>
   if [ "$1" = paisagem ]; then adb shell settings put system user_rotation 1; else adb shell settings put system user_rotation 0; fi
   adb shell settings put system font_scale "$2"
   [ "$1" = paisagem ] || return 0
+  # O mRotation do dumpsys window é a rotação da janela em primeiro plano: o launcher fica travado em retrato (mRotation=0 mesmo com user_rotation=1),
+  # e um roteiro rodado sozinho começa nele (QA #784: paisagem-fonte13 reprovava aqui com o Maestro 7/7 em paisagem; na suíte o app do roteiro anterior
+  # ainda estava na frente e a mesma checagem passava). Por isso o app vai para a frente antes de conferir.
+  adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true
   # Confere que a rotação pegou (mRotation 1 ou 3 no dumpsys window; o dumpsys input do Android 14 não tem SurfaceOrientation).
+  # Espera até 30 s: com o emulador sob carga (load ~17) a rotação leva mais que os 10 s de antes.
   local i
-  for i in 1 2 3 4 5 6 7 8 9 10; do
+  for i in $(seq 1 30); do
     adb shell dumpsys window 2>/dev/null | grep -Eq 'mRotation=[13]' && return 0
     sleep 1
   done
