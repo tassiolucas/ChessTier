@@ -131,7 +131,15 @@ internal object GateScreens {
         )
 
         deep("free-play", "free-play", extra = listOf(GateScreen("free-play", "com-partida", link("free-play"), setup = scholarOpening, awaitsOpponent = true, reaches = SCHOLAR_REACH)))
-        deep("free-setup", "free-play/setup")
+        // AC-JOG-13 (#790 fase 2): "Começar a partida" abre a bottom sheet; Sarah (vídeo visto) e Raffi (vídeo visto) já foram apresentados.
+        deep(
+            "free-setup", "free-play/setup",
+            extra = listOf(
+                GateScreen("free-setup", "escolher-adversario", link("free-play/setup"), taps = listOf("Começar a partida"), modal = true) {
+                    it.markIntroVideoSeen("sarah"); it.markIntroVideoSeen("raffi")
+                },
+            ),
+        )
         add(
             // AC-JOG-12: partida livre de verdade (script fixo), sem tutor: sem busto nem balão; o balão longo deixou de existir aqui.
             GateScreen("free-match", "com-lances", full(Destination.Match()), board = true, setup = { it.beginFreeMatch(FREE_SCRIPTED) }, awaitsOpponent = true, reaches = FREE_REACH),

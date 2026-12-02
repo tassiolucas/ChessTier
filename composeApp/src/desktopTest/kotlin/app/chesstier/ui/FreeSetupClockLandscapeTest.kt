@@ -54,7 +54,7 @@ class FreeSetupClockLandscapeTest {
                         // 360 - status - bar, not 360 - bar).
                         androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize()) {
                             ScreenInsetsFrame(immersive = false, showsBottomBar = withBar, modifier = androidx.compose.ui.Modifier.weight(1f).fillMaxWidth(), insets = if (withBar) bars else WindowInsets(0)) {
-                                FreeSetupContent(EngineKind.HUMAN_MAIA, 1100, FreeMatchColor.WHITE, category, category?.rhythms?.get(0), CommonBoardSet.CLASSICO, {}, {}, {}, {}, {}, {}, {}, {})
+                                FreeSetupContent(EngineKind.HUMAN_MAIA, 1100, FreeMatchColor.WHITE, category, category?.rhythms?.get(0), CommonBoardSet.CLASSICO, {}, {}, {}, {}, {}, {}, {})
                             }
                             if (withBar) BottomBar(Destination.FreePlay, onSelect = {}, insets = bars)
                         }
@@ -68,7 +68,7 @@ class FreeSetupClockLandscapeTest {
             if (viewport == null) problems += "\"Sem relógio\" is not inside a scroll"
             else {
                 if (!withBar && viewport.height < h * dpr * 0.95f) problems += "scroll area of the clock column is only ${viewport.height / dpr} dp of $h dp"
-                for (label in if (withBar) listOf("Bullet", "Blitz", "Um pouco mais fácil") else listOf("Bullet", "Blitz")) {
+                for (label in if (withBar) listOf("Bullet", "Blitz", "Stockfish") else listOf("Bullet", "Blitz")) {
                     val node = onAllNodesWithText(label).fetchSemanticsNodes().firstOrNull()
                     if (node == null) { problems += "\"$label\" not found"; continue }
                     val r = node.unclipped()

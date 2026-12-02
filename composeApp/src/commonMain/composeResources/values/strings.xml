@@ -227,6 +227,7 @@
     <string name="match_portrait_placeholder">%1$s</string>
     <string name="match_pose_thinking">pensando</string>
     <string name="match_bubble_idle">Sua vez.</string>
+    <string name="match_free_notice">Jogo livre contra %1$s · Elo %2$d fixo, a força não muda. Não vale Elo nem andar.</string>
     <string name="match_challenge_notice">Desafio contra %1$s · nível %2$d–%3$d · a força se ajusta conforme a partida. Vença para conquistar o andar.</string>
     <string name="match_bubble_thinking">Hmm…</string>
     <string name="match_viewing_history">Revendo a partida. Volte ao último lance para jogar.</string>
@@ -909,9 +910,16 @@
     <string name="elo_celebration_now">Agora você tem %1$d.</string>
     <string name="elo_celebration_ceiling">Tanque cheio. Vença o tutor para passar do teto.</string>
     <string name="elo_celebration_continue">Continuar</string>
-    <string name="free_level_easier">Um pouco mais fácil</string>
-    <string name="free_level_same">No meu nível</string>
-    <string name="free_level_harder">Um pouco mais difícil</string>
+    <string name="free_level_easier">Fácil</string>
+    <string name="free_level_same">Médio</string>
+    <string name="free_level_harder">Difícil</string>
+    <string name="free_opp_title">Contra quem você joga?</string>
+    <string name="free_opp_engine">Motor de xadrez</string>
+    <string name="free_opp_engine_hint">Sem tutor, só o tabuleiro</string>
+    <string name="free_opp_tutors_hint">Tutores que você já conheceu nas Lições</string>
+    <string name="free_opp_level">Dificuldade</string>
+    <string name="free_opp_elo">Elo %1$d</string>
+    <string name="free_opp_play">Jogar</string>
     <string name="collectibles_videos_title">Vídeos</string>
     <string name="collectibles_videos_desc">A apresentação de cada tutor.</string>
     <string name="collectibles_videos_open">Abrir vídeos dos tutores</string>

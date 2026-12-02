@@ -1659,6 +1659,7 @@ class TrainingFacade(
     /** Marks the next game as a free match (#269): chosen strength, engine, colour, board and clock; never rates the player. */
     fun beginFreeMatch(setup: app.chesstier.game.FreeMatchSetup, debugTutor: Boolean = false) {
         debugTutorInFreeMatch = debugTutor
+        freeTutorChosen = setup.tutorId != null
         endedFreeMatch = false
         challengeFloor = null
         proofOpponentId = null
@@ -1675,11 +1676,26 @@ class TrainingFacade(
 
     private var freeMatch: app.chesstier.game.FreeMatchSetup? = null
 
+    /** AC-JOG-13: tutor escolhido para a partida livre marcada ou em curso; null = o motor, sem tutor. */
+    val freeTutorId: String? get() = freeMatch?.tutorId
+
+    /** AC-JOG-13: Elo (já com a dificuldade) da partida livre marcada; é o que o aviso da partida mostra. */
+    val freeElo: Int? get() = freeMatch?.elo
+
+    /** AC-JOG-13: tutores já apresentados nas Lições (cartão/vídeo visto ou lições começadas), na ordem do Roster; a bottom sheet só mostra esses. */
+    suspend fun presentedTutors(): List<String> = app.chesstier.game.presentedTutorIds(
+        seen = app.chesstier.journey.Roster.all.map { it.id }.filter { progress.introVideoSeen(it) }.toSet(),
+        lessons = _lessons.value,
+    )
+
     /** Só o atalho de debug `free-match?fala=` (QA de voz e balão): devolve o tutor ao Jogo livre; nunca vale no uso normal (AC-JOG-12). */
     private var debugTutorInFreeMatch = false
 
-    /** AC-JOG-12: a partida em curso não tem tutor (Jogo livre), salvo o atalho de debug. */
-    val tutorlessGame: Boolean get() = freeMode && !debugTutorInFreeMatch
+    /** AC-JOG-13: a partida livre marcada por último foi contra um tutor escolhido na bottom sheet (vale também na tela de fim). */
+    private var freeTutorChosen = false
+
+    /** AC-JOG-12: a partida livre em curso não tem tutor (só o motor), salvo o atalho de debug ou o tutor escolhido (AC-JOG-13). */
+    val tutorlessGame: Boolean get() = freeMode && !debugTutorInFreeMatch && !freeTutorChosen
 
     /** The marked game is an Academy opening game played against the book (#522): Academy header, no tutor greeting. */
     val inOpeningBookMatch: Boolean get() = freeMatch?.book != null
@@ -2587,7 +2603,8 @@ class TrainingFacade(
         activeBoard.lastPlacement.value?.let { detectStartingOrientation(it) }?.let {
             _orientation.value = it
         }
-        adaptiveBand = if (hasPendingMatchMark) opponentId?.let(app.chesstier.journey.Roster::byId) else null
+        // AC-JOG-13: o tutor do Jogo livre tem Elo fixo; só a trilha adapta a força durante a partida.
+        adaptiveBand = if (hasPendingMatchMark && freeMatch == null) opponentId?.let(app.chesstier.journey.Roster::byId) else null
         adaptiveBand?.let { adaptiveElo = AdaptiveStrength.start(it); appliedElo = adaptiveElo }
         val spec = currentSpec()
         _prompt.value = if (spec.kind == EngineKind.HUMAN_MAIA) {
@@ -2871,7 +2888,7 @@ class TrainingFacade(
                 val reviewIds = if (reviewVoices.isNotEmpty() && reviewVoices.all { it.second != null }) reviewVoices.flatMap { it.second!!.ids } else emptyList()
                 val reviewDetail = reviewVoices.mapNotNull { it.second?.detail }.joinToString(" · ").ifEmpty { null }
                 _lastReview.value = GameReview(review, moments)
-                _lastReviewTutorless.value = freeSettled
+                _lastReviewTutorless.value = freeSettled && !freeTutorChosen
                 val gameAnalysis = runCatching {
                     kotlinx.serialization.json.Json.encodeToString(
                         kotlinx.serialization.builtins.ListSerializer(MoveSummary.serializer()),

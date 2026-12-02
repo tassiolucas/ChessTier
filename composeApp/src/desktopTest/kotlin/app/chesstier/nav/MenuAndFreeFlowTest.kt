@@ -71,6 +71,10 @@ class MenuAndFreeFlowTest {
         }
         settle(scene, "free-tab.png")
         tap(scene, 206f, START_Y)
+        settle(scene, "free-sheet.png")
+        // AC-JOG-13 critério 1: "Começar" só abre a bottom sheet; a partida começa ao confirmar em "Jogar" (mesma posição do botão).
+        assertTrue(!facade.hasPendingMatchMark && !facade.gameActive.value, "a partida não pode começar antes de confirmar a sheet")
+        tap(scene, 206f, START_Y)
         settle(scene, "free-after-start.png")
         scene.close()
         assertTrue(facade.hasPendingMatchMark || facade.gameActive.value, "start did not enter the match")

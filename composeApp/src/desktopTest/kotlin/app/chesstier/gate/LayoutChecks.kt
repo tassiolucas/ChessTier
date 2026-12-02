@@ -127,7 +127,9 @@ object LayoutChecks {
                 if (r.height > 1f && r.bottom > area.bottom + 1f && range.value() >= range.maxValue() - 1f && range.maxValue() > 0f)
                     problems += "no fim da rolagem \"$lbl\" fica abaixo da área visível (${r.bottom.toInt()} > ${area.bottom.toInt()}px)"
                 val shown = intersect(r, area) ?: continue
+                // A modal (dialog, bottom sheet #790) covers the screen behind it on purpose: only what stays under a fixed bar outside the modal counts.
                 for (t in tappables) {
+                    if (modal) break
                     if (related(t, n)) continue
                     if (ancestors(t).any { it.id == scroll.id }) continue // a sibling inside the same list, not a fixed element
                     val covered = intersect(shown, t.boundsInRoot) ?: continue

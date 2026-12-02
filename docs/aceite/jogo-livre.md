@@ -42,7 +42,7 @@
 - **Prova:** unit e print.
 - **Roteiro:** unit
 - **Issue/PR:** #545 (PR #551)
-- **Status conhecido:** entregue (1106).
+- **Status conhecido:** entregue (1106). Desde o #790 fase 2 o "No meu nível" é o "Médio" da bottom sheet (AC-JOG-13).
 
 ### AC-JOG-06: a aba Jogo livre é a própria partida, no design system, retomando a partida em andamento
 - **Pedido:** "Quando a pessoa clica em jogo livre … retomar a partida que ela tava jogando" (2026-11-16, Code Review)
@@ -109,3 +109,18 @@
 - **Roteiro:** unit (`FreeGameHasNoTutorTest`) e desktop-print
 - **Issue/PR:** #790 (PR #780)
 - **Status conhecido:** entregue (PR do #780), falta o vídeo no aparelho. Fase 2 (#790): bottom sheet com a escolha do adversário (motor ou tutor liberado) e da dificuldade, em PR separado.
+
+### AC-JOG-13: antes do Jogo livre, escolher o adversário (motor ou tutor liberado) e a dificuldade
+- **Pedido:** decisão do Tássio na Mesa (2026-12-01, #790, fase 2): "antes de começar o Jogo livre, abre uma bottom sheet de seleção de adversário: a opção sem tutor, só o motor; cada tutor JÁ liberado (apresentado nas Lições), com o Elo fixo daquele tutor; a dificuldade Fácil / Médio / Difícil, escolhida antes do jogo." Substitui a escolha de "Elo do adversário" ("Um pouco mais fácil / No meu nível / Um pouco mais difícil", AC-JOG-05).
+- **Critério:**
+  1. "Começar" na configuração do Jogo livre abre uma bottom sheet com o adversário e a dificuldade; a partida só começa ao confirmar.
+  2. O adversário "Motor de xadrez" (sem tutor) é o padrão. Cada tutor apresentado nas Lições aparece com nome, rosto e Elo; tutor não apresentado não aparece (nem bloqueado, sem rosto e sem voz).
+  3. Dificuldade Fácil / Médio / Difícil, Médio como padrão. Motor: Elo = base −100 / 0 / +100, e a base é o Elo do jogador (o que os três botões faziam) até a pessoa mexer no slider, que continua na configuração como ajuste fino da base. Tutor: Elo = Elo fixo do tutor (meio da faixa dele no Roster) −100 / 0 / +100; o slider não vale.
+  4. Os três botões "Um pouco mais fácil / No meu nível / Um pouco mais difícil" saem da configuração (substituído por Fácil/Médio/Difícil).
+  6. O Voltar do sistema fecha a bottom sheet primeiro (também na aba, onde não há tela anterior). A linha de cada adversário mostra o Elo efetivo da dificuldade escolhida. No motor, se base −100 cair abaixo do piso do Maia (1100), vale o Stockfish iniciante, para o Fácil ser mais fácil que o Médio.
+  5. Com um tutor escolhido, a partida é contra ele (busto, nome e Elo calculado; o aviso antes do primeiro lance é o do Jogo livre, Elo fixo e sem andar a conquistar); com o motor, vale o AC-JOG-12 (sem tutor). O Elo do tutor escolhido não é reajustado durante a partida e a partida continua não dando Elo (AC-JOG-10).
+- **Prova:** unit (`FreeOpponentChoiceTest`) e print da bottom sheet (retrato, paisagem e fonte 1,3).
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #790 (fase 2)
+- **Status conhecido:** entregue no PR da fase 2 (unit, UI e prints verdes), falta o vídeo no aparelho. Depende do #780 (`TutorPresentation`, `GameRecord.free`) só pela fala do tutor escolhido: a fala do tutor na partida livre fica para o merge dos dois.
+

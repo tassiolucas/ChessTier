@@ -28,6 +28,8 @@ data class FreeMatchSetup(
     val book: BookPlan? = null,
     /** Debug `moves=` (QA): the whole game as UCI, from [startFen]. The player's moves are played for them and the bot answers from it; empty = a normal match. */
     val script: List<String> = emptyList(),
+    /** AC-JOG-13: tutor (Roster id) escolhido como adversário; null = o motor, sem tutor (AC-JOG-12). Com tutor o Elo é fixo e não se reajusta na partida. */
+    val tutorId: String? = null,
 )
 
 /** Elo range [kind] can be offered at in the free match picker. */
@@ -84,6 +86,43 @@ enum class FreeLevel(val offset: Int) { EASIER(-100), SAME(0), HARDER(100) }
 
 /** Elo the free-match picker offers for [level]: the player's Elo plus the offset, kept inside what [kind] can play. */
 fun levelFreeElo(kind: EngineKind, playerElo: Int, level: FreeLevel): Int = (playerElo + level.offset).coerceIn(freeEloRange(kind))
+
+/** Adversário escolhido antes do Jogo livre (AC-JOG-13): o motor sem tutor, ou um tutor já apresentado nas Lições. */
+sealed interface FreeOpponent {
+    data object Engine : FreeOpponent
+    data class Tutor(val id: String) : FreeOpponent
+}
+
+/** Elo fixo de um tutor no Jogo livre: o meio da faixa dele no Roster (Carol 800–1000 = 900). */
+fun freeTutorElo(tutorId: String): Int {
+    val tutor = requireNotNull(app.chesstier.journey.Roster.byId(tutorId)) { "unknown tutor: $tutorId" }
+    return (tutor.eloMin + tutor.eloMax) / 2
+}
+
+/**
+ * Elo do adversário para a dificuldade [level] (Fácil/Médio/Difícil = [FreeLevel]): contra o motor parte do Elo do jogador,
+ * contra um tutor parte do Elo fixo dele; ±100 e sempre dentro do que [kind] toca.
+ */
+fun freeOpponentElo(opponent: FreeOpponent, kind: EngineKind, playerElo: Int, level: FreeLevel): Int = when (opponent) {
+    FreeOpponent.Engine -> if (engineBelowMaiaFloor(kind, playerElo, level)) (playerElo + level.offset).coerceAtLeast(0) else levelFreeElo(kind, playerElo, level)
+    is FreeOpponent.Tutor -> levelFreeElo(kind, freeTutorElo(opponent.id), level)
+}
+
+/**
+ * Motor do adversário "Motor de xadrez" para [level]: o escolhido ([kind]), salvo quando base ± 100 cai abaixo do piso do Maia (1100):
+ * aí vale o Stockfish iniciante (o caminho de nível abaixo do piso, como no resto do app), para o Fácil ser de fato mais fácil que o Médio.
+ */
+fun freeOpponentKind(opponent: FreeOpponent, kind: EngineKind, playerElo: Int, level: FreeLevel): EngineKind = when (opponent) {
+    FreeOpponent.Engine -> if (engineBelowMaiaFloor(kind, playerElo, level)) EngineKind.STOCKFISH else kind
+    is FreeOpponent.Tutor -> EngineKind.STOCKFISH
+}
+
+private fun engineBelowMaiaFloor(kind: EngineKind, playerElo: Int, level: FreeLevel): Boolean =
+    kind == EngineKind.HUMAN_MAIA && playerElo + level.offset < MAIA_BINS.first()
+
+/** Tutores que a bottom sheet oferece, na ordem do Roster: só os já apresentados nas Lições ([seen] = cartão/vídeo visto). */
+fun presentedTutorIds(seen: Set<String>, lessons: app.chesstier.lessons.LessonsProgress): List<String> =
+    app.chesstier.journey.Roster.all.map { it.id }.filter { app.chesstier.lessons.TutorPresentation.presented(it, seen, lessons) }
 
 /** What the "Jogo livre" tab shows (#356, #494): the match itself, or the setup of a new one. No intermediate screen. */
 enum class FreePlayEntry {

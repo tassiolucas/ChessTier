@@ -24,7 +24,11 @@ import app.chesstier.game.FreeClockCategory
 import app.chesstier.game.FreeLevel
 import app.chesstier.game.FREE_COLOR_CHOICES
 import app.chesstier.game.FREE_COLOR_DEFAULT
+import app.chesstier.game.FreeOpponent
+import app.chesstier.game.freeOpponentElo
+import app.chesstier.game.freeOpponentKind
 import app.chesstier.game.levelFreeElo
+import app.chesstier.journey.Roster
 import app.chesstier.game.FreeMatchColor
 import app.chesstier.game.FreeMatchSetup
 import app.chesstier.game.TimeControl
@@ -45,9 +49,6 @@ import app.chesstier.resources.free_color
 import app.chesstier.resources.free_color_black
 import app.chesstier.resources.free_color_white
 import app.chesstier.resources.free_elo
-import app.chesstier.resources.free_level_easier
-import app.chesstier.resources.free_level_harder
-import app.chesstier.resources.free_level_same
 import app.chesstier.resources.free_elo_value
 import app.chesstier.resources.free_clock_bullet
 import app.chesstier.resources.free_clock_blitz
@@ -70,26 +71,57 @@ fun FreeSetupRoute(
     onStart: (FreeMatchSetup) -> Unit,
     /** The profile's current Elo: the bot starts there and the three levels are relative to it (#367, #545). Required, so no entry point can forget it. */
     playerElo: Int,
+    /** Tutors already presented in the Lições (AC-JOG-13): the only ones the opponent sheet offers. */
+    presentedTutors: List<String> = emptyList(),
 ) {
     var engine by rememberSaveable { mutableStateOf(EngineKind.HUMAN_MAIA) }
     var elo by rememberSaveable { mutableStateOf(levelFreeElo(EngineKind.HUMAN_MAIA, playerElo, FreeLevel.SAME)) }
     var color by rememberSaveable { mutableStateOf(FREE_COLOR_DEFAULT) }
     var category by rememberSaveable { mutableStateOf<FreeClockCategory?>(null) }
     var rhythmIndex by rememberSaveable { mutableStateOf(0) }
+    // Until the slider is touched the base Elo follows the profile (AC-JOG-05): switching the engine must not leave Maia's 1100 floor behind.
+    var eloTouched by rememberSaveable { mutableStateOf(false) }
+    var sheetOpen by rememberSaveable { mutableStateOf(false) }
+    var tutorId by rememberSaveable { mutableStateOf<String?>(null) }
+    var level by rememberSaveable { mutableStateOf(FreeLevel.SAME) }
+    // Back closes the sheet first, also on the tab (no onBack there): otherwise it would leave the app.
+    PlatformBackHandler(enabled = sheetOpen, onBack = { sheetOpen = false })
     val board = boardPreference.selected
     val clock = category?.rhythms?.get(rhythmIndex)
     val content: @Composable () -> Unit = {
+      androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
         FreeSetupContent(
             engine = engine, elo = elo, color = color, category = category, clock = clock, board = board,
-            onEngine = { engine = it; elo = elo.coerceIn(freeEloRange(it)) },
-            onLevel = { elo = levelFreeElo(engine, playerElo, it) },
-            onElo = { elo = snapFreeElo(engine, it) },
+            onEngine = { engine = it; elo = if (eloTouched) elo.coerceIn(freeEloRange(it)) else levelFreeElo(it, playerElo, FreeLevel.SAME) },
+            onElo = { eloTouched = true; elo = snapFreeElo(engine, it) },
             onColor = { color = it },
             onCategory = { category = it; rhythmIndex = 0 },
             onRhythm = { rhythmIndex = it },
             onPickBoard = onPickBoard,
-            onStart = { onStart(FreeMatchSetup(engine, elo, color, board, clock)) },
+            onStart = { sheetOpen = true },
         )
+        if (sheetOpen) {
+            val tutors = presentedTutors.mapNotNull(Roster::byId)
+            // A tutor that stopped being offered (state restored) falls back to the engine.
+            val chosen = tutorId?.takeIf { id -> tutors.any { it.id == id } }?.let { FreeOpponent.Tutor(it) } ?: FreeOpponent.Engine
+            FreeOpponentSheet(
+                tutors = tutors, selected = chosen, level = level,
+                eloOf = { o -> freeOpponentElo(o, freeOpponentKind(o, engine, elo, level), elo, level) },
+                onSelect = { tutorId = (it as? FreeOpponent.Tutor)?.id },
+                onLevel = { level = it },
+                onPlay = {
+                    sheetOpen = false
+                    onStart(
+                        when (chosen) {
+                            FreeOpponent.Engine -> freeOpponentKind(chosen, engine, elo, level).let { kind -> FreeMatchSetup(kind, freeOpponentElo(chosen, kind, elo, level), color, board, clock) }
+                            is FreeOpponent.Tutor -> FreeMatchSetup(EngineKind.STOCKFISH, freeOpponentElo(chosen, EngineKind.STOCKFISH, elo, level), color, board, clock, tutorId = chosen.id)
+                        },
+                    )
+                },
+                onDismiss = { sheetOpen = false },
+            )
+        }
+      }
     }
     if (onBack != null) FullScreenFrame(onBack, content) else content()
 }
@@ -103,7 +135,6 @@ fun FreeSetupContent(
     clock: TimeControl?,
     board: CommonBoardSet,
     onEngine: (EngineKind) -> Unit,
-    onLevel: (FreeLevel) -> Unit,
     onElo: (Float) -> Unit,
     onColor: (FreeMatchColor) -> Unit,
     onCategory: (FreeClockCategory?) -> Unit,
@@ -127,16 +158,6 @@ fun FreeSetupContent(
         Section(Res.string.free_engine) {
             Choice(stringResource(Res.string.free_engine_maia), engine == EngineKind.HUMAN_MAIA) { onEngine(EngineKind.HUMAN_MAIA) }
             Choice(stringResource(Res.string.free_engine_stockfish), engine == EngineKind.STOCKFISH) { onEngine(EngineKind.STOCKFISH) }
-        }
-        // Two per row, like the clock: three in a row broke "pouco" in the middle at 640x360 with font 1.3 (AC-LAY-01).
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(Res.string.free_elo), style = ChessTier.type.plate.copy(color = ChessTier.colors.support))
-            FreeLevel.entries.chunked(2).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    row.forEach { level -> Choice(levelLabel(level), false) { onLevel(level) } }
-                    repeat(2 - row.size) { Spacer(Modifier.weight(1f)) }
-                }
-            }
         }
         DsSlider(
             value = elo.toFloat(),
@@ -221,15 +242,6 @@ private fun Section(title: org.jetbrains.compose.resources.StringResource, conte
 private fun androidx.compose.foundation.layout.RowScope.Choice(label: String, selected: Boolean, onClick: () -> Unit) {
     DsButton(label, onClick, Modifier.weight(1f), primary = selected)
 }
-
-@Composable
-private fun levelLabel(level: FreeLevel): String = stringResource(
-    when (level) {
-        FreeLevel.EASIER -> Res.string.free_level_easier
-        FreeLevel.SAME -> Res.string.free_level_same
-        FreeLevel.HARDER -> Res.string.free_level_harder
-    },
-)
 
 @Composable
 private fun colorLabel(color: FreeMatchColor): String = stringResource(

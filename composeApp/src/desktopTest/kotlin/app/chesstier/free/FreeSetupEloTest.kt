@@ -16,10 +16,10 @@ import app.chesstier.ui.PaperBackground
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** #545: "No meu nível" is the profile's Elo for every profile; #544: the slider is the way to pick another one. */
+/** AC-JOG-05 / AC-JOG-13: "Médio" is the profile's Elo for every profile, Fácil/Difícil ±100 (sheet); #544: the slider is the way to pick another base. */
 @OptIn(ExperimentalTestApi::class)
 class FreeSetupEloTest {
-    private fun startedFrom(playerElo: Int, act: androidx.compose.ui.test.ComposeUiTest.() -> Unit): FreeMatchSetup? {
+    private fun startedFrom(playerElo: Int, level: String? = null, act: androidx.compose.ui.test.ComposeUiTest.() -> Unit): FreeMatchSetup? {
         var started: FreeMatchSetup? = null
         runComposeUiTest {
 
@@ -29,28 +29,28 @@ class FreeSetupEloTest {
                 }
             }
             act()
-            onNodeWithText("Começar a partida").performClick()
+            onNodeWithText("Começar a partida").performClick() // AC-JOG-13: opens the opponent sheet
+            level?.let { onNodeWithText(it).performClick() }
+            onNodeWithText("Jogar").performClick()
         }
         return started
     }
 
     @Test
-    fun noMeuNivelUsesTheProfileEloOfEveryPlayer() {
+    fun mediumUsesTheProfileEloOfEveryPlayer() {
         // Stockfish reaches the whole scale, so 0 and 600 are not hidden by Maia's 1100 floor.
         for (rating in listOf(0, 600, 1500)) {
             val started = startedFrom(rating) {
                 onNodeWithText("Stockfish").performClick()
-                onNodeWithText("Um pouco mais fácil").performClick()
-                onNodeWithText("No meu nível").performClick()
             }
-            assertEquals(rating, started?.elo, "No meu nível must be the profile Elo ($rating)")
+            assertEquals(rating, started?.elo, "Médio must be the profile Elo ($rating)")
         }
     }
 
     @Test
     fun otherLevelsAreOneHundredAwayFromTheProfileElo() {
-        assertEquals(500, startedFrom(600) { onNodeWithText("Stockfish").performClick(); onNodeWithText("Um pouco mais fácil").performClick() }?.elo)
-        assertEquals(700, startedFrom(600) { onNodeWithText("Stockfish").performClick(); onNodeWithText("Um pouco mais difícil").performClick() }?.elo)
+        assertEquals(500, startedFrom(600, "Fácil") { onNodeWithText("Stockfish").performClick() }?.elo)
+        assertEquals(700, startedFrom(600, "Difícil") { onNodeWithText("Stockfish").performClick() }?.elo)
     }
 
     @Test
