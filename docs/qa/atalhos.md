@@ -26,6 +26,7 @@ adb shell am start -n chesstier.app/app.chesstier.MainActivity -e target puzzle/
 | `games` | `gamesPlayed`. Com `> 0` o diálogo "Primeira partida" não aparece (só `gamesPlayed == 0` o mostra) | 0..100000 |
 | `firstSteps` | "Primeiros passos" feito (lição 1 abre) | `1`/`0` |
 | `completed` | lições da trilha da Sarah concluídas; `>0` implica `firstSteps` | 0..15 |
+| `presented` | tutores **apresentados** (AC-VOZ-16, marca o vídeo de apresentação como visto). `coach`, `firstSteps` e `games` **não** apresentam: a regra do produto exige vídeo visto, `completed > 0` ou posição resolvida. Para a Sarah aparecer na sheet "Contra quem você joga?" use `presented=sarah` (gate v8). `completed>0` também a apresenta | ids separados por vírgula (`sarah`) |
 | `anim` | velocidade das animações (a preferência do menu da partida) | `slow` (450 ms), `normal` (260), `fast` (130) |
 | `mastered` | conceitos da árvore já **dominados** (aparecem "Dominado" em Meu progresso; quem depende deles vira "Disponível"). Ids separados por vírgula, de `KnowledgeTree` (ex.: `pecas-soltas,garfo`); id inexistente recusa a semente inteira. Não semeia pré-requisitos sozinho: liste-os. Só no debug (`DebugLaunchReleaseGuardTest`, AC-DEV-03) | ids (`pecas-soltas,garfo`) |
 | `lastGame` | grava uma partida perdida (mate do louco, 1 lance-chave) para a revisão | `1`/`0` |
@@ -92,7 +93,7 @@ Alvo com parâmetros inválidos (`free-match` com `fen` ruim, `puzzle/9`, `lesso
 
 ## Roteiros Maestro
 
-**Partida livre pelos roteiros (#780/#792/#779):** o Jogo livre não tem tutor; "Começar a partida" abre a sheet "Contra quem você joga?". Os roteiros de voz da Sarah abrem `free-play/setup?...` (qualquer parâmetro marca a Sarah como apresentada), tocam "Começar a partida", escolhem "Sarah" e tocam "Jogar"; os demais tocam só "Jogar" (motor). `ac-voz-07-aberturas` usa `free-match?tutor=sarah&moves=` e prova no log os nomes `NOME.27/37/09` (`fala-id`).
+**Partida livre pelos roteiros (#780/#792/#779):** o Jogo livre não tem tutor; "Começar a partida" abre a sheet "Contra quem você joga?". Os roteiros de voz da Sarah abrem `free-play/setup?...` (`presented=sarah` marca a Sarah como apresentada; `coach`/`firstSteps`/`games` não, gate v8), tocam "Começar a partida", escolhem "Sarah" e tocam "Jogar"; os demais tocam só "Jogar" (motor). `ac-voz-07-aberturas` usa `free-match?tutor=sarah&moves=` e prova no log os nomes `NOME.27/37/09` (`fala-id`).
 
 `.maestro/`: `primeiros-passos`, `puzzle-1`, `licao-11-partida`, `jogo-livre-revisao`, `paisagem-fonte13`. Cada um começa com `clearState` + `openLink` do atalho, tira prints com nome estável (`takeScreenshot: <roteiro>-NN-<passo>`) e, pelo runner, tem o logcat `ChessTier`/`ChessTier/Voice` gravado.
 

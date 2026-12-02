@@ -370,7 +370,7 @@ class MaestroScriptsTest {
             val viaLink = lines.any { it.startsWith("- openLink:") && "open/free-match" in it }
             assertTrue(viaSheet || viaLink, "$n: não começa nenhuma partida livre")
             // A Sarah só aparece na sheet se estiver apresentada (AC-VOZ-16): o link do preparo traz parâmetros, que pulam as boas-vindas e a marcam.
-            if (viaSheet) assertTrue(lines.any { it.startsWith("- openLink:") && "open/free-play/setup?" in it && "coach=sarah" in it && "firstSteps=1" in it }, "$n: abre o preparo sem a Sarah apresentada")
+            if (viaSheet) assertTrue(lines.any { it.startsWith("- openLink:") && "open/free-play/setup?" in it && "coach=sarah" in it && "presented=sarah" in it }, "$n: abre o preparo sem a Sarah apresentada (gate v8: firstSteps não apresenta; use presented=sarah)")
         }
     }
 

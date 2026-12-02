@@ -48,7 +48,7 @@ appId: chesstier.app
 - assertVisible: "Primeiros passos"
 - takeScreenshot: paisagem-fonte13-02b-licoes-rolada
 - stopApp
-- openLink: chesstier-debug://open/free-play/setup?name=Teste&coach=sarah&firstSteps=1&games=4
+- openLink: chesstier-debug://open/free-play/setup?name=Teste&coach=sarah&firstSteps=1&presented=sarah&games=4
 - setOrientation: LANDSCAPE_LEFT
 - extendedWaitUntil:
     visible: "Partida livre"

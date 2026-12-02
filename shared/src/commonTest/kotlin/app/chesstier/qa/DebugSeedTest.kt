@@ -53,6 +53,25 @@ class DebugSeedTest {
         assertEquals(7, profile.gamesPlayed) // the sample game does not count for the rating
     }
 
+    // Gate v8 (AC-VOZ-16): o atalho free-play/setup?coach=sarah&firstSteps=1&games=4 não apresentava a Sarah (completed=0, vídeo não visto),
+    // então a sheet "Contra quem você joga?" não a oferecia. `presented=sarah` marca o vídeo visto, sem mexer na regra de produto.
+    @Test
+    fun `presented marks the tutor as presented while firstSteps and coach alone do not_ACVOZ16`() = runTest {
+        suspend fun presentedAfter(params: Map<String, String>): Boolean {
+            val store = InMemoryKeyValueStore()
+            DebugSeed.parse(params)!!.apply(store)
+            val repo = LocalProgressRepository(store)
+            return app.chesstier.lessons.TutorPresentation.presented(
+                "sarah", setOf("sarah").filter { repo.introVideoSeen(it) }.toSet(),
+                app.chesstier.lessons.LessonsProgress(mapOf("sarah" to repo.getLessonProgress("sarah"))),
+            )
+        }
+        val base = mapOf("coach" to "sarah", "firstSteps" to "1", "games" to "4", "elo" to "800")
+        assertFalse(presentedAfter(base))
+        assertTrue(presentedAfter(base + ("presented" to "sarah")))
+        assertNull(DebugSeed.parse(base + ("presented" to "Sarah Lia")))
+    }
+
     @Test
     fun `first steps alone unlocks lesson 1 and leaves the rest`() = runTest {
         val store = InMemoryKeyValueStore()
