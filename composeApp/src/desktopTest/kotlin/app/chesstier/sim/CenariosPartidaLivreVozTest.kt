@@ -21,9 +21,9 @@ class CenariosPartidaLivreVozTest {
             "voz-partida-livre-chessnut",
             chessnut = SimulatedChessnutBoard(placement = INICIAL),
             oponente = listOf("e7e5", "a7a6"),
-            voz = voz, ritmo = ReadPacing.READING, logVoz = { log += it },
+            voz = voz, ritmo = ReadPacing.READING, logVoz = { log += it }, apresentados = setOf("sarah"),
         ) {
-            comecarNoChessnut()
+            comecarNoChessnut(livreContra = "sarah") // AC-JOG-13: a Sarah escolhida na sheet de adversário
             // AC-VOZ-05/13: o lance da pessoa É o toque que corta a fala (só ele, fora o erro grave). Para provar "uma fala não corta a outra",
             // a pessoa joga depois da boas-vindas terminar; sem isto o teste dependia de a fala acabar antes do lance (flaky em runner lento).
             esperar("a fala de boas-vindas terminou", timeoutMs = 15_000) { !voz.falando }
@@ -49,10 +49,10 @@ class CenariosPartidaLivreVozTest {
         simular(
             "voz-partida-livre-tela",
             oponente = listOf("e7e6", "a7a6", "h8h7"),
-            voz = voz, ritmo = ReadPacing.READING, logVoz = { log += it },
+            voz = voz, ritmo = ReadPacing.READING, logVoz = { log += it }, apresentados = setOf("sarah"),
         ) {
             abrirJogar()
-            novaPartida(PlayerColor.WHITE)
+            novaPartidaLivreContra("sarah", PlayerColor.WHITE)
             tocar("e2e3")
             esperar("e6") { lances.size == 2 }
             tocar("d1h5")
@@ -72,9 +72,9 @@ class CenariosPartidaLivreVozTest {
     fun acVoz13_oAtalhoSequenciaFalaARotinaEDepoisANarracaoSemCortar() {
         val voz = VozSimulada(duracaoMs = 600)
         val log = CopyOnWriteArrayList<String>()
-        simular("voz-atalho-sequencia", coach = "sarah", voz = voz, ritmo = ReadPacing.READING, logVoz = { log += it }) {
+        simular("voz-atalho-sequencia", coach = "sarah", voz = voz, ritmo = ReadPacing.READING, logVoz = { log += it }, apresentados = setOf("sarah")) {
             abrirJogar()
-            novaPartida(PlayerColor.WHITE)
+            novaPartidaLivreContra("sarah", PlayerColor.WHITE)
             facade.playDebugSpeech(app.chesstier.qa.DebugFreeSpeech.SEQUENCE)
             esperar("a narração do adversário foi falada", timeoutMs = 30_000) { voz.ditas.any { "Joguei" in it || "Meu lance" in it } }
             pausa(300)
@@ -94,9 +94,9 @@ class CenariosPartidaLivreVozTest {
     fun acVoz13_oAtalhoErroGraveCortaAFalaDeRotinaNaHora() {
         val voz = VozSimulada(duracaoMs = 8_000)
         val log = CopyOnWriteArrayList<String>()
-        simular("voz-atalho-erro-grave", coach = "sarah", voz = voz, ritmo = ReadPacing.READING, logVoz = { log += it }) {
+        simular("voz-atalho-erro-grave", coach = "sarah", voz = voz, ritmo = ReadPacing.READING, logVoz = { log += it }, apresentados = setOf("sarah")) {
             abrirJogar()
-            novaPartida(PlayerColor.WHITE)
+            novaPartidaLivreContra("sarah", PlayerColor.WHITE)
             facade.playDebugSpeech(app.chesstier.qa.DebugFreeSpeech.SEVERE_MISTAKE)
             esperar("o alerta foi falado", timeoutMs = 30_000) { voz.ditas.any { "peça sua de graça" in it } }
             pausa(300)
@@ -104,6 +104,41 @@ class CenariosPartidaLivreVozTest {
             // O simulador fala por TTS (sem clipe do pacote): o corte aparece como parada do motor; a linha `cortada ... por: erro grave` só existe com clipe e é conferida no roteiro Maestro.
             conferir("a fala de rotina foi cortada pelo erro grave (o motor parou uma vez)") { voz.cortes == 1 }
             conferir("só o erro grave cortou") { log.filter { it.contains("cortada") }.all { it.endsWith("por: erro grave") } }
+        }
+    }
+
+    /**
+     * AC-JOG-12 (#790 fase 1): o Jogo livre contra o motor (nenhum tutor escolhido na sheet) é mudo, mesmo com a Sarah apresentada:
+     * nem voz, nem balão, nem narração do adversário. É o contraponto dos cenários acima, que escolhem a Sarah (AC-JOG-13).
+     */
+    @Test
+    fun acJog12_jogoLivreContraOMotorNaoFalaNemComASarahApresentada() {
+        val voz = VozSimulada(duracaoMs = 600)
+        simular(
+            "voz-partida-livre-sem-tutor",
+            oponente = listOf("e7e6", "a7a6", "h8h7"),
+            voz = voz, ritmo = ReadPacing.READING, apresentados = setOf("sarah"),
+        ) {
+            abrirJogar()
+            pausa(300)
+            val antesDaPartida = voz.ditas.toList() // a saudação da abertura (Sarah apresentada) vem antes da partida e não conta
+            facade.beginFreeMatch(
+                app.chesstier.game.FreeMatchSetup(
+                    app.chesstier.engine.EngineKind.HUMAN_MAIA, 1500, app.chesstier.game.FreeMatchColor.WHITE, facade.boardPreference.selected,
+                ),
+            )
+            novaPartida(PlayerColor.WHITE)
+            tocar("e2e3")
+            esperar("e6") { lances.size == 2 }
+            tocar("d1h5")
+            esperar("a6") { lances.size == 4 }
+            tocar("h5h7") // o erro grave que a Sarah avisaria numa partida com tutor
+            esperar("o motor responde Txh7") { lances.size == 6 }
+            pausa(1_500)
+            val daPartida = voz.ditas.toList().drop(antesDaPartida.size)
+            nota("faladas na partida: ${daPartida.joinToString(" | ")}")
+            conferir("a partida livre sem tutor não falou nada") { daPartida.isEmpty() }
+            conferir("nem escreveu balão de tutor") { facade.coachFeed.value.none { "peça sua de graça" in it } }
         }
     }
 }

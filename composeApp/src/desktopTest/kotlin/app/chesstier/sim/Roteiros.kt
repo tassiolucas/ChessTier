@@ -8,10 +8,10 @@ import app.chesstier.game.PlayerColor
  */
 
 /** Abre Jogar com o Chessnut na posição inicial e começa a partida nele. */
-suspend fun Simulacao.comecarNoChessnut(cor: PlayerColor = PlayerColor.WHITE) {
+suspend fun Simulacao.comecarNoChessnut(cor: PlayerColor = PlayerColor.WHITE, livreContra: String? = null) {
     abrirJogar()
     esperar("o app vê o Chessnut na posição inicial") { disse("Já está na posição inicial") }
-    novaPartida(cor)
+    if (livreContra != null) novaPartidaLivreContra(livreContra, cor) else novaPartida(cor)
     esperar("a partida começa no Chessnut") { partidaAtiva && !naTela }
 }
 

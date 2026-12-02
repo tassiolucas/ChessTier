@@ -44,7 +44,7 @@ class CenariosVozTest {
 
     @Test
     fun erroGraveInterrompeAFalaDeRotina() = VozSimulada().let { voz ->
-        simular("voz-erro-grave-interrompe", oponente = listOf("e7e6", "a7a6", "h8h7"), voz = voz) {
+        simular("voz-erro-grave-interrompe", oponente = listOf("e7e6", "a7a6", "h8h7"), voz = voz, apresentados = setOf("sarah")) { // AC-VOZ-16: só a Sarah apresentada fala
             abrirJogar()
             novaPartida(PlayerColor.WHITE)
             tocar("e2e3")
