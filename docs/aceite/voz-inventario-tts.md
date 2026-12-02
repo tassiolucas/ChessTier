@@ -74,6 +74,15 @@ A lista completa fica em `shared/build/voice-inventory/familias-abertura-sem-nom
 - Fim da sessão (partida, lição): `motores da sessão (partida): pack=N tts=N texto=N tts_com_pacote=N`. `tts_com_pacote` conta falas que foram ao TTS embora o dono tivesse pacote; para a Sarah tem de ser 0.
 - Testes: toda fala do catálogo da Sarah tem id e clipe em `sarah/1`; o banco antigo sem clipe só encolhe; as famílias sem `NOME` não crescem (110).
 
+## Lote 5, caso 1: nome falado das aberturas (#759, fase 1, sem áudio)
+
+- As 98 falas ("Essa é a Defesa Caro-Kann.", "Esse é o Gambito Letão.") estão na seção `nomes` do `pt-BR.json` da Sarah, ids `NOME.040` a `NOME.137`, todas com `"pronto": false`. Quem gera a seção é `tools/voice-gen/nomes_aberturas.py` (`--write`); a lista de famílias vem de `tools/voice-gen/data/familias-aberturas-sem-nome.tsv`, e o `VoiceGateInvariantsTest` falha se ela sair de sincronia com o livro.
+- Custo: **2.668 caracteres** de texto falado (3.942 se a tag `[thoughtful]` de cada fala contar), de 1.334 a 3.942 créditos conforme o fator do modelo; cerca de 0,02 a 0,04 do mês do Creator.
+- No app: `CatalogKeys.openingName` usa o `NOME.NN` longo se existir; senão, a fala curta **só se `pronto` for verdadeiro**; senão, a frase pronta `ABERTURA.livro.N` com o nome no texto menor (como hoje).
+- Para ligar a voz depois do OK do Tássio: gerar com `generate_pack.py --eventos` (já lê a seção `nomes`), publicar o pacote, trocar `"pronto": false` por `true` no `pt-BR.json` (o teste confere que cada `pronto` tem clipe no pacote `sarah/1`).
+- QA do PR #766: eram 110 falas; 12 saíram por repetir clipe que já existe (`NOME.09` Caro-Kann, `10` Nimzo-Índia, `11` Semi-Eslava, `13` Benoni, `15` Grünfeld, `16` Índia da Dama, `22` Quatro Cavalos, `27` Viena, `34` Torre, `36` Centro, `37` Londres) ou por ser o mesmo nome escrito de outro jeito ("King's Pawn Opening"). O nome do livro completo chega ao clipe longo pela seção `apelidos` do `pt-BR.json`. `OpeningNameReachTest` falha se alguma fala `NOME.*` ficar sem linha do livro que chegue nela.
+- Um nome, uma fonte: o livro embutido dizia "Sistema London" e o completo "Sistema de Londres"; agora os dois dizem "Sistema de Londres" e falam o mesmo clipe.
+
 ## Opiniões sem clipe (AC-VOZ-15, #756)
 
 Desde o #756 a opinião da Sarah sem clipe sai pelo TTS (`motivo=opiniao-sem-clipe` no log `ChessTier/Voice`). Hoje o catálogo (OPINIAO, CORRIGE, LEMBRA, SOLTA) responde a todas as opiniões, então o TTS só entra quando o catálogo devolve nulo e o banco antigo `frases` assume. Essas são as frases que então sairiam em TTS e que precisam de clipe no **próximo lote de voz** (fonte: `shared/src/jvmTest/resources/fixtures/sarah-frases-sem-clipe.txt`; o teste do gate só deixa a lista encolher). Total: 24 frases, 1407 caracteres.

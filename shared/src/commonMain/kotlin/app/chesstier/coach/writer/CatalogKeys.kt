@@ -1,5 +1,6 @@
 package app.chesstier.coach.writer
 
+import app.chesstier.analysis.OpeningBook
 import app.chesstier.analysis.OpeningNames
 import app.chesstier.coach.director.CommentaryEvent
 import app.chesstier.coach.director.Intent
@@ -73,12 +74,29 @@ internal object CatalogKeys {
     private val RESULTS = setOf("vitoria", "derrota", "empate")
     private fun plainKey(d: String?) = when (d) { "CAPTURE" -> "captura"; "CHECK" -> "xeque"; "CASTLE" -> "roque"; else -> "anotado" }
 
-    /** A fala da abertura (`NOME.NN`): a família pelo nome em português no texto. Null se o catálogo não tem a família. */
+    /**
+     * A fala da abertura (`NOME.NN`): a família pelo nome em português no texto; senão o clipe longo que a seção `apelidos` aponta; senão a fala
+     * curta só com o nome (`NOME.040` em diante, #759) quando o áudio já está no pacote. Null se nenhuma existe, e o redator cai na frase pronta `ABERTURA.livro` com o nome no texto menor.
+     */
     fun openingName(spec: UtteranceSpec, catalog: EventCatalog): VoiceClip? {
         if (spec.intent != Intent.NAME_OPENING) return null
-        val family = spec.focus?.detail?.substringBefore(',')?.substringBefore(':')?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val detail = spec.focus?.detail ?: return null
+        val family = detail.substringBefore(',').substringBefore(':').trim().takeIf { it.isNotEmpty() } ?: return null
         val pt = OpeningNames.translate(family)
-        return catalog.family("NOME").firstOrNull { it.text.contains(pt, ignoreCase = true) }
+        val byFamily = familyClip(pt, catalog)
+        // "Queen's Pawn Game: Accelerated London System" é Londres, não "Abertura do Peão da Dama": quando a família é só o rótulo genérico
+        // do primeiro lance, a variante que o livro completo nomeia é que diz qual abertura é (#766).
+        if (OpeningBook.OpeningName(pt, 0).isGeneric) variantClip(detail, catalog)?.let { return it }
+        return byFamily
+    }
+
+    private fun familyClip(pt: String, catalog: EventCatalog): VoiceClip? =
+        catalog.family("NOME").firstOrNull { it.text.contains(pt, ignoreCase = true) } ?: catalog.alias(pt) ?: catalog.shortName(pt)
+
+    /** O clipe da variante ("Sistema Acelerado de Londres" contém "Sistema de Londres"); a variante vem em pt-BR, já traduzida pelo livro. */
+    private fun variantClip(detail: String, catalog: EventCatalog): VoiceClip? {
+        val variant = OpeningNames.translate(detail).substringAfter(", ", "").substringBefore(',').trim().takeIf { it.isNotEmpty() } ?: return null
+        return catalog.nameWithin(variant)
     }
 
     /** O bordão que combina com o evento (seção 7.2); null = esta fala não leva bordão. Alerta de mate nunca leva (A1 interrompe). */

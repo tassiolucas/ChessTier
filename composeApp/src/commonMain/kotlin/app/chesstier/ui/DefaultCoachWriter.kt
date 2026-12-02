@@ -59,6 +59,7 @@ val CATALOG_COACHES = setOf("sarah")
 @OptIn(ExperimentalResourceApi::class)
 fun createDefaultCoachWriter(random: Random, useCatalog: Boolean = true): CoachWriter {
     installOpeningBook()
+    app.chesstier.analysis.OpeningBook.awaitFullBook = ::awaitOpeningBook
     openingIdeasLoader.start()
     val bankWriter = BankLoadingWriter(
         random,

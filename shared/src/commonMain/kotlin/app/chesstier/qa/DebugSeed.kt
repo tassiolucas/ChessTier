@@ -1,6 +1,7 @@
 package app.chesstier.qa
 
 import app.chesstier.chess.ChessGame
+import app.chesstier.chess.Move
 import app.chesstier.data.GameRecord
 import app.chesstier.data.KeyValueStore
 import app.chesstier.data.LocalProgressRepository
@@ -148,7 +149,7 @@ data class DebugSeed(
 }
 
 /**
- * The free match a `free-match` launch sets up: [params] `oelo` (opponent Elo, falls back to `elo`), `color`, `engine`, `board`, `fen`;
+ * The free match a `free-match` launch sets up: [params] `oelo` (opponent Elo, falls back to `elo`), `color`, `engine`, `board`, `fen`, `moves` (scripted game);
  * null if one is invalid. `elo` is also the seed's Elo, which picks the tower floor and so the character on scene: to play a
  * 800 Elo opponent with Sarah on scene use `floor=1&oelo=800` (`floor=1&elo=800` is a seed that lies, refused).
  */
@@ -158,7 +159,23 @@ fun debugFreeMatch(params: Map<String, String>): FreeMatchSetup? {
     val engine = params["engine"]?.let { e -> EngineKind.entries.firstOrNull { it.name.equals(e, true) } ?: return null } ?: EngineKind.HUMAN_MAIA
     val board = params["board"]?.let { b -> CommonBoardSet.entries.firstOrNull { it.id == b } ?: return null } ?: CommonBoardSet.CLASSICO
     val fen = params["fen"]?.also { f -> if (runCatching { ChessGame.fromFen(f) }.isFailure) return null }
-    return FreeMatchSetup(engine = engine, elo = elo, color = color, board = board, startFen = fen)
+    val script = params["moves"]?.let { parseDebugMoves(it, fen) ?: return null }.orEmpty()
+    return FreeMatchSetup(engine = engine, elo = elo, color = color, board = board, startFen = fen, script = script)
+}
+
+/**
+ * The `moves=` list of a `free-match` launch (`d4,d5,Bf4`; SAN or UCI, separated by commas or spaces) as UCI, replayed from [startFen]
+ * (null = the initial position). null when empty or when any move is illegal, so a typo refuses the launch instead of playing half a line.
+ */
+fun parseDebugMoves(raw: String, startFen: String?): List<String>? {
+    val tokens = raw.split(',', ' ').map { it.trim() }.filter { it.isNotEmpty() }
+    if (tokens.isEmpty()) return null
+    val game = runCatching { ChessGame.fromFen(startFen ?: ChessGame.STARTING_FEN) }.getOrNull() ?: return null
+    return tokens.map { token ->
+        val move = Move.fromUci(token)?.takeIf { game.isLegal(it) } ?: game.parseMove(token) ?: return null
+        if (!game.applyMove(move)) return null
+        move.uci()
+    }
 }
 
 /** What a `free-match?fala=<x>` launch makes the coach do once the match is up (debug, QA of the long bubble and the teaching panel). */

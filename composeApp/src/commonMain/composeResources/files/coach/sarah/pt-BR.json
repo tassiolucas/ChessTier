@@ -3751,5 +3751,706 @@
    "tag": "thoughtful",
    "expressao": "thinking"
   }
- ]
+ ],
+ "nomes": [
+  {
+   "id": "NOME.040",
+   "familia": "Defesa Indiana",
+   "texto": "Essa é a Defesa Indiana.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.041",
+   "familia": "Defesa Nimzowitsch",
+   "texto": "Essa é a Defesa Nimzowitsch.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.042",
+   "familia": "Defesa Moderna",
+   "texto": "Essa é a Defesa Moderna.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.043",
+   "familia": "Abertura do Peão do Rei",
+   "texto": "Essa é a Abertura do Peão do Rei.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.044",
+   "familia": "Abertura Van Geet",
+   "texto": "Essa é a Abertura Van Geet.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.045",
+   "familia": "Defesa Pterodactyl",
+   "texto": "Essa é a Defesa Pterodactyl.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.046",
+   "familia": "Abertura Polonesa",
+   "texto": "Essa é a Abertura Polonesa.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.047",
+   "familia": "Ataque Índia do Rei",
+   "texto": "Esse é o Ataque Índia do Rei.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.048",
+   "familia": "Defesa Neo-Grünfeld",
+   "texto": "Essa é a Defesa Neo-Grünfeld.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.049",
+   "familia": "Gambito Blackmar-Diemer Aceito",
+   "texto": "Esse é o Gambito Blackmar-Diemer Aceito.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.050",
+   "familia": "Defesa Bogo-Indiana",
+   "texto": "Essa é a Defesa Bogo-Indiana.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.051",
+   "familia": "Abertura Grob",
+   "texto": "Essa é a Abertura Grob.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.052",
+   "familia": "Abertura Húngara",
+   "texto": "Essa é a Abertura Húngara.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.053",
+   "familia": "Ataque Nimzo-Larsen",
+   "texto": "Esse é o Ataque Nimzo-Larsen.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.054",
+   "familia": "Gambito Blackmar-Diemer",
+   "texto": "Esse é o Gambito Blackmar-Diemer.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.055",
+   "familia": "Gambito Letão",
+   "texto": "Esse é o Gambito Letão.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.056",
+   "familia": "Gambito Vienense",
+   "texto": "Esse é o Gambito Vienense.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.057",
+   "familia": "Defesa Antiga Indiana",
+   "texto": "Essa é a Defesa Antiga Indiana.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.058",
+   "familia": "Defesa Rat",
+   "texto": "Essa é a Defesa Rat.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.059",
+   "familia": "Gambito Benko Aceito",
+   "texto": "Esse é o Gambito Benko Aceito.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.060",
+   "familia": "Abertura Kádas",
+   "texto": "Essa é a Abertura Kádas.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.061",
+   "familia": "Gambito Englund",
+   "texto": "Esse é o Gambito Englund.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.062",
+   "familia": "Gambito Letão Aceito",
+   "texto": "Esse é o Gambito Letão Aceito.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.063",
+   "familia": "Gambito Blackmar-Diemer Recusado",
+   "texto": "Esse é o Gambito Blackmar-Diemer Recusado.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.064",
+   "familia": "Gambito Benko",
+   "texto": "Esse é o Gambito Benko.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.065",
+   "familia": "Defesa Owen",
+   "texto": "Essa é a Defesa Owen.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.066",
+   "familia": "Ataque Richter-Veresov",
+   "texto": "Esse é o Ataque Richter-Veresov.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.067",
+   "familia": "Abertura Ware",
+   "texto": "Essa é a Abertura Ware.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.068",
+   "familia": "Defesa Inglesa",
+   "texto": "Essa é a Defesa Inglesa.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.069",
+   "familia": "Gambito Englund Recusado",
+   "texto": "Esse é o Gambito Englund Recusado.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.070",
+   "familia": "Abertura Barnes",
+   "texto": "Essa é a Abertura Barnes.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.071",
+   "familia": "Gambito Benko Recusado",
+   "texto": "Esse é o Gambito Benko Recusado.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.072",
+   "familia": "Defesa Lion",
+   "texto": "Essa é a Defesa Lion.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.073",
+   "familia": "Gambito Dinamarquês Aceito",
+   "texto": "Esse é o Gambito Dinamarquês Aceito.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.074",
+   "familia": "Abertura dos Três Cavalos",
+   "texto": "Essa é a Abertura dos Três Cavalos.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.075",
+   "familia": "Abertura Rubinstein",
+   "texto": "Essa é a Abertura Rubinstein.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.076",
+   "familia": "Abertura Van't Kruijs",
+   "texto": "Essa é a Abertura Van't Kruijs.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.077",
+   "familia": "Defesa Borg",
+   "texto": "Essa é a Defesa Borg.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.078",
+   "familia": "Abertura Mieses",
+   "texto": "Essa é a Abertura Mieses.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.079",
+   "familia": "Ataque Sodium",
+   "texto": "Esse é o Ataque Sodium.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.080",
+   "familia": "Defesa Mikenas",
+   "texto": "Essa é a Defesa Mikenas.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.081",
+   "familia": "Defesa St. George",
+   "texto": "Essa é a Defesa St. George.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.082",
+   "familia": "Gambito Elephant",
+   "texto": "Esse é o Gambito Elephant.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.083",
+   "familia": "Sistema Rapport-Jobava",
+   "texto": "Esse é o Sistema Rapport-Jobava.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.084",
+   "familia": "Abertura Amar",
+   "texto": "Essa é a Abertura Amar.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.085",
+   "familia": "Sistema Colle",
+   "texto": "Esse é o Sistema Colle.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.086",
+   "familia": "Abertura Portuguesa",
+   "texto": "Essa é a Abertura Portuguesa.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.087",
+   "familia": "Contragambito Blumenfeld",
+   "texto": "Esse é o Contragambito Blumenfeld.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.088",
+   "familia": "Abertura Anderssen",
+   "texto": "Essa é a Abertura Anderssen.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.089",
+   "familia": "Abertura Clemenz",
+   "texto": "Essa é a Abertura Clemenz.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.090",
+   "familia": "Formação",
+   "texto": "Essa é a Formação.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.091",
+   "familia": "Defesa Zukertort",
+   "texto": "Essa é a Defesa Zukertort.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.092",
+   "familia": "Inglês Orangutan",
+   "texto": "Esse é o Inglês Orangutan.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.093",
+   "familia": "Defesa Horwitz",
+   "texto": "Essa é a Defesa Horwitz.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.094",
+   "familia": "Defesa Kangaroo",
+   "texto": "Essa é a Defesa Kangaroo.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.095",
+   "familia": "Defesa Polonesa",
+   "texto": "Essa é a Defesa Polonesa.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.096",
+   "familia": "Eslavo Indiano",
+   "texto": "Esse é o Eslavo Indiano.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.097",
+   "familia": "Ataque Amazon",
+   "texto": "Esse é o Ataque Amazon.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.098",
+   "familia": "Sistema Marienbad",
+   "texto": "Esse é o Sistema Marienbad.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.099",
+   "familia": "Pseudo Defesa Índia da Dama",
+   "texto": "Essa é a Pseudo Defesa Índia da Dama.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.100",
+   "familia": "Defesa Mexican",
+   "texto": "Essa é a Defesa Mexican.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.101",
+   "familia": "Defesa Carr",
+   "texto": "Essa é a Defesa Carr.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.102",
+   "familia": "Defesa Goldsmith",
+   "texto": "Essa é a Defesa Goldsmith.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.103",
+   "familia": "Defesa Hippopotamus",
+   "texto": "Essa é a Defesa Hippopotamus.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.104",
+   "familia": "Defesa Ware",
+   "texto": "Essa é a Defesa Ware.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.105",
+   "familia": "Ataque Amsterdam",
+   "texto": "Esse é o Ataque Amsterdam.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.106",
+   "familia": "Formação Creepy Crawly",
+   "texto": "Essa é a Formação Creepy Crawly.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.107",
+   "familia": "Abertura Global",
+   "texto": "Essa é a Abertura Global.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.108",
+   "familia": "Lasker Simul Special",
+   "texto": "Esse é o Lasker Simul Special.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.109",
+   "familia": "Abertura Saragossa",
+   "texto": "Essa é a Abertura Saragossa.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.110",
+   "familia": "Abertura Valencia",
+   "texto": "Essa é a Abertura Valencia.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.111",
+   "familia": "Defesa Australian",
+   "texto": "Essa é a Defesa Australian.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.112",
+   "familia": "Defesa Montevideo",
+   "texto": "Essa é a Defesa Montevideo.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.113",
+   "familia": "Defesa Zaire",
+   "texto": "Essa é a Defesa Zaire.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.114",
+   "familia": "Defesa Robatsch",
+   "texto": "Essa é a Defesa Robatsch.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.115",
+   "familia": "Defesa Wade",
+   "texto": "Essa é a Defesa Wade.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.116",
+   "familia": "Abertura Basque",
+   "texto": "Essa é a Abertura Basque.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.117",
+   "familia": "Abertura Canard",
+   "texto": "Essa é a Abertura Canard.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.118",
+   "familia": "Ataque Paleface",
+   "texto": "Esse é o Ataque Paleface.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.119",
+   "familia": "Defesa Döry",
+   "texto": "Essa é a Defesa Döry.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.120",
+   "familia": "Sistema Yusupov-Rubinstein",
+   "texto": "Esse é o Sistema Yusupov-Rubinstein.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.121",
+   "familia": "Defesa East Indiana",
+   "texto": "Essa é a Defesa East Indiana.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.122",
+   "familia": "Índia da Dama Acelerado",
+   "texto": "Esse é o Índia da Dama Acelerado.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.123",
+   "familia": "Defesa Vulture",
+   "texto": "Essa é a Defesa Vulture.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.124",
+   "familia": "Defesa Barnes",
+   "texto": "Essa é a Defesa Barnes.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.125",
+   "familia": "Gambito Duras",
+   "texto": "Esse é o Gambito Duras.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.126",
+   "familia": "Defesa Fried Fox",
+   "texto": "Essa é a Defesa Fried Fox.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.127",
+   "familia": "Defesa Lemming",
+   "texto": "Essa é a Defesa Lemming.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.128",
+   "familia": "Defesa Tcheca",
+   "texto": "Essa é a Defesa Tcheca.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.129",
+   "familia": "Ataque Bongcloud",
+   "texto": "Esse é o Ataque Bongcloud.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.130",
+   "familia": "Abertura do Centro Aceita",
+   "texto": "Essa é a Abertura do Centro Aceita.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.131",
+   "familia": "Gambito Dinamarquês",
+   "texto": "Esse é o Gambito Dinamarquês.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.132",
+   "familia": "Gambito Dinamarquês Recusado",
+   "texto": "Esse é o Gambito Dinamarquês Recusado.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.133",
+   "familia": "Defesa Gunderam",
+   "texto": "Essa é a Defesa Gunderam.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.134",
+   "familia": "Abertura Dresden",
+   "texto": "Essa é a Abertura Dresden.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.135",
+   "familia": "Gambito Irish",
+   "texto": "Esse é o Gambito Irish.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.136",
+   "familia": "Defesa Semi-Eslava Aceita",
+   "texto": "Essa é a Defesa Semi-Eslava Aceita.",
+   "tag": "thoughtful",
+   "pronto": false
+  },
+  {
+   "id": "NOME.137",
+   "familia": "Contragambito Blumenfeld Aceito",
+   "texto": "Esse é o Contragambito Blumenfeld Aceito.",
+   "tag": "thoughtful",
+   "pronto": false
+  }
+ ],
+ "apelidos": {
+  "Defesa Caro-Kann": "NOME.09",
+  "Defesa Nimzo-Indiana": "NOME.10",
+  "Defesa Índia da Dama": "NOME.16",
+  "Defesa Semi-Eslava": "NOME.11",
+  "Defesa Benoni": "NOME.13",
+  "Defesa Grünfeld": "NOME.15",
+  "Abertura dos Quatro Cavalos": "NOME.22",
+  "Abertura Vienense": "NOME.27",
+  "Abertura do Centro": "NOME.36",
+  "Sistema de Londres": "NOME.37",
+  "Ataque Torre": "NOME.34"
+ }
 }
