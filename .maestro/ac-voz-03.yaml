@@ -3,6 +3,8 @@
 # Limite: o log `balão ... com áudio` sai quando o áudio ACABA, então a sincronia é medida de `fala` a `play`; o alinhamento texto-voz é conferido no vídeo.
 # `§espera§` (optional) é só uma pausa: o Maestro espera o timeout inteiro para a fala correr.
 # Entre as telas é `clearState`, não `stopApp`: o app guarda a partida livre e o openLink seguinte a reabria (QA #685).
+# Gate v9 (#792): contra a Sarah escolhida na sheet o balão de abertura é o aviso "Jogo livre contra Sarah · Elo N fixo…" até o 1º lance; a fala de abertura
+# (PARTIDA.inicio.*, motor=pack) fica no log `fala owner=sarah`, que é a prova de voz (`# voz:`), não o texto da saudação antiga.
 # Atalhos de debug: docs/qa/atalhos.md. A semente só vale na partida do processo (troca de tela = stopApp + openLink). Prints: <roteiro>-NN-<passo>.
 # voz: min-fala-sarah=2 fala-play-ms=1200
 # Desde #780/#792 o Jogo livre não tem tutor: a Sarah só fala se for escolhida na sheet "Contra quem você joga?" (AC-JOG-12/13). Qualquer parâmetro do atalho
@@ -38,9 +40,13 @@ appId: chesstier.app
 - assertNotVisible: "Primeira partida"
 - assertVisible: "Sem lances ainda"
 - extendedWaitUntil:
-    visible: "Peças no lugar.*|Respira fundo.*|Sem pressa.*|Hoje vale.*|Estou aqui.*|Centro, desenvolvimento.*|Vamos treinar.*|Mais uma partida.*|Confio no seu jogo.*"
+    visible: "Jogo livre contra Sarah.*"
     timeout: 30000
-- takeScreenshot: ac-voz-03-01-jogo-livre-saudacao
+- takeScreenshot: ac-voz-03-01-jogo-livre-abertura
+- extendedWaitUntil:
+    visible: "§espera§"
+    timeout: 6000
+    optional: true
 - clearState
 - openLink: chesstier-debug://open/lesson-match/11?name=Teste&coach=sarah&firstSteps=1&games=4&completed=10&anim=fast
 - extendedWaitUntil:
