@@ -406,4 +406,19 @@ class MaestroScriptsTest {
         assertTrue("sem-tts-sarah" in text && "sem-miss" in text)
         assertEquals(3, lines.count { it == "- clearState" }, "um clearState antes de cada partida")
     }
+
+    // AC-VOZ-01/03/04/06/07/11/12, gate v9 (#797/#792): contra a Sarah escolhida na sheet o balão de abertura do Jogo livre é "Jogo livre contra Sarah · Elo N fixo…"
+    // (MatchNotice.Free, até o 1º lance). A saudação antiga ("Peças no lugar…") não aparece mais ali; esperá-la reprovava os 7 roteiros por 30 s.
+    @Test
+    fun `ac-voz scripts that open the free match wait for the Sarah opening bubble and not the old greeting`() {
+        val old = listOf("Peças no lugar", "Respira fundo", "Sem pressa", "Hoje vale", "Estou aqui", "Vamos treinar", "Mais uma partida", "Confio no seu jogo")
+        listOf("01", "03", "04", "06", "07", "11", "12").forEach { n ->
+            val text = File("../.maestro/ac-voz-$n.yaml").readText()
+            val lines = body("ac-voz-$n")
+            assertTrue(old.none { it in text.lines().filter { l -> !l.trimStart().startsWith("#") }.joinToString("\n") }, "ac-voz-$n: ainda espera a saudação antiga")
+            val starts = lines.count { it == "- tapOn: \"Jogar\"" }
+            val waits = lines.count { it == "visible: \"Jogo livre contra Sarah.*\"" }
+            assertTrue(starts >= 1 && waits == starts, "ac-voz-$n: cada partida livre começada pela sheet espera o balão 'Jogo livre contra Sarah' ($starts partidas, $waits esperas)")
+        }
+    }
 }

@@ -2,6 +2,8 @@
 # Critério do livro (docs/aceite/voz.md): a saudação toca áudio do pacote (`motor=pack` e `play`, sem `miss`).
 # Limite: o roteiro não joga lances, então só a saudação é medida (o critério pede também os 3 primeiros balões); rode com o app recém-instalado (run-maestro.sh instala o APK e o clearState limpa o cache).
 # `§espera§` (optional) é só uma pausa: o Maestro espera o timeout inteiro para a fala correr.
+# Gate v9 (#792): contra a Sarah escolhida na sheet o balão de abertura é o aviso "Jogo livre contra Sarah · Elo N fixo…" até o 1º lance; a fala de abertura
+# (PARTIDA.inicio.*, motor=pack) fica no log `fala owner=sarah`, que é a prova de voz (`# voz:`), não o texto da saudação antiga.
 # Atalhos de debug: docs/qa/atalhos.md. A semente só vale na partida do processo (troca de tela = stopApp + openLink). Prints: <roteiro>-NN-<passo>.
 # voz: primeiras-pack=1 sem-miss sem-tts-sarah
 # Desde #780/#792 o Jogo livre não tem tutor: a Sarah só fala se for escolhida na sheet "Contra quem você joga?" (AC-JOG-12/13). Qualquer parâmetro do atalho
@@ -37,11 +39,11 @@ appId: chesstier.app
 - assertNotVisible: "Primeira partida"
 - assertVisible: "Sem lances ainda"
 - extendedWaitUntil:
-    visible: "Peças no lugar.*|Respira fundo.*|Sem pressa.*|Hoje vale.*|Estou aqui.*|Centro, desenvolvimento.*|Vamos treinar.*|Mais uma partida.*|Confio no seu jogo.*"
+    visible: "Jogo livre contra Sarah.*"
     timeout: 30000
-- takeScreenshot: ac-voz-04-01-saudacao
+- takeScreenshot: ac-voz-04-01-abertura
 - extendedWaitUntil:
     visible: "§espera§"
     timeout: 10000
     optional: true
-- takeScreenshot: ac-voz-04-02-apos-saudacao
+- takeScreenshot: ac-voz-04-02-apos-abertura
