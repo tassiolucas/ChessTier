@@ -35,6 +35,7 @@ Tokens:
   toque-em-fala                 cada `tempo toque` pegou uma fala EM CURSO (um `play` sem fim/corte do balão antes do toque). Sem isso o roteiro é inconclusivo, não regressão
   ordem=a,b,c                   os `play` cujo id começa por a, b e c aparecem nessa ordem, um de cada, em sequência (AC-REV-02)
   ordem-balao=a,b               os balões concluídos (`balão sarah com áudio|sem áudio [ids]`) de a e b saem nessa ordem, sem balão cortado entre eles; vale sem clipe em disco (AC-VOZ-13)
+  fala-id=a,b,c                 cada id (exato, ex.: NOME.27) aparece em alguma `fala owner=sarah ids=...`, um após o outro nessa ordem no log: a Sarah disse o nome de cada abertura (AC-VOZ-07)
   mudo-sem-play                 há `motivo=mudo` e nenhum `play` depois da primeira dessas linhas (AC-VOZ-12)
 """
 import re
@@ -182,6 +183,15 @@ def check(text, tokens, info=None):
             seq = [h for h in heads if h]
             if not any(seq[s:s + len(want)] == want for s in range(len(seq) - len(want) + 1)):
                 fails.append(f"{tok}: balões concluídos na ordem {seq or 'nenhum dessas falas'}; esperado {want} em sequência")
+        elif name == "fala-id":
+            said = [i for _, _, m in sarah for i in (field(m, "ids") or "").split("+")]
+            pos = 0
+            for want in val.split(","):
+                nxt = next((k for k in range(pos, len(said)) if said[k] == want), None)
+                if nxt is None:
+                    fails.append(f"{tok}: a Sarah não disse {want} (depois das anteriores); falas dela: {said or 'nenhuma'}")
+                    break
+                pos = nxt + 1
         elif name == "mudo-sem-play":
             first = next((i for i, (_, m) in enumerate(ev) if m.startswith("fala ") and "motivo=mudo" in m), None)
             if first is None:

@@ -1,11 +1,27 @@
 # Partida livre em paisagem com fonte 1.3x (DoD-paisagem do QA #685). O runner (paisagem-*) trava a rotação e põe font_scale 1.3, mas o Maestro zera user_rotation no clearState/stopApp;
 # por isso o roteiro pede `setOrientation: LANDSCAPE_LEFT` logo depois de CADA openLink, como o paisagem-fonte13. O runner reprova se algum print tiver largura <= altura.
+# #792: a partida nasce da sheet "Contra quem você joga?" (motor, sem tutor): o roteiro toca "Começar a partida" e "Jogar".
 # Atalhos de debug: docs/qa/atalhos.md. Prints: <roteiro>-NN-<passo>.
 appId: chesstier.app
 ---
 - clearState
-- openLink: chesstier-debug://open/free-match?name=Teste&coach=sarah&firstSteps=1&games=4&floor=1&oelo=800&color=white&anim=fast
+- openLink: chesstier-debug://open/free-play/setup?name=Teste&coach=sarah&firstSteps=1&games=4&elo=800&anim=fast
 - setOrientation: LANDSCAPE_LEFT
+- extendedWaitUntil:
+    visible: "Partida livre"
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      text: "Começar a partida"
+    timeout: 20000
+- tapOn: "Começar a partida"
+- extendedWaitUntil:
+    visible: "Contra quem você joga?"
+    timeout: 15000
+- tapOn: "Jogar"
+- extendedWaitUntil:
+    notVisible: "Contra quem você joga?"
+    timeout: 15000
 - extendedWaitUntil:
     visible: "JOGO LIVRE"
     timeout: 60000

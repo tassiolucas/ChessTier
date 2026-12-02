@@ -2,6 +2,7 @@ package app.chesstier
 
 import app.chesstier.navigation.LaunchTarget
 import app.chesstier.qa.DebugSeed
+import app.chesstier.qa.debugFreeMatch
 import java.io.File
 import java.net.URLDecoder
 import kotlin.test.Test
@@ -24,7 +25,7 @@ class MaestroScriptsTest {
         assertEquals(
             listOf(
                 "ac-jog-01", "ac-jog-07", "ac-rev-02", "ac-voz-01", "ac-voz-03", "ac-voz-04", "ac-voz-05-sem-corte", "ac-voz-05",
-                "ac-voz-06", "ac-voz-07", "ac-voz-08", "ac-voz-11", "ac-voz-12", "ac-voz-13-erro-grave", "ac-voz-13-sequencia",
+                "ac-voz-06", "ac-voz-07-aberturas", "ac-voz-07", "ac-voz-08", "ac-voz-11", "ac-voz-12", "ac-voz-13-erro-grave", "ac-voz-13-sequencia",
                 "jogo-livre-revisao", "licao-11-partida", "paisagem-fonte13", "paisagem-jogo-livre", "primeiros-passos", "puzzle-1",
             ),
             scripts.map { it.nameWithoutExtension },
@@ -332,6 +333,7 @@ class MaestroScriptsTest {
     }
 
     // A Sarah em cena na partida livre (achado QA #685): o Elo 800 é do oponente (oelo) e o andar vem de floor=1.
+    // Desde o #780/#792 a Sarah só está na partida livre se for escolhida (`tutor=sarah` no atalho) ou forçada (`fala=`, debug).
     @Test
     fun `free match links put sarah on scene with floor and take the opponent elo from oelo`() {
         scripts.filter { it.name.startsWith("ac-") }.forEach { f ->
@@ -339,5 +341,69 @@ class MaestroScriptsTest {
                 assertTrue("floor=1" in it && "oelo=800" in it && "&elo=" !in it, "${f.name}: free-match sem floor=1&oelo=800: $it")
             }
         }
+    }
+
+    private fun freeMatchParams(line: String) = line.substringAfter("open/free-match?").split('&')
+        .associate { kv -> kv.substringBefore('=') to URLDecoder.decode(kv.substringAfter('=', ""), "UTF-8") }
+
+    // AC-JOG-12/13 (#780/#792), gate v7: o Jogo livre não tem tutor. Os roteiros de VOZ DA SARAH na partida livre só provam alguma coisa se a Sarah
+    // estiver na partida: ou o atalho a escolhe (`tutor=sarah`, `fala=` força o tutor no debug), ou o roteiro a escolhe na sheet "Contra quem você joga?".
+    @Test
+    fun `ac-jog-13 voice scripts that play the free match have the sarah chosen as the opponent`() {
+        val voice = listOf("ac-voz-01", "ac-voz-03", "ac-voz-04", "ac-voz-06", "ac-voz-07", "ac-voz-07-aberturas", "ac-voz-11", "ac-voz-12", "ac-voz-13-sequencia", "ac-voz-13-erro-grave")
+        voice.forEach { n ->
+            val lines = body(n)
+            lines.filter { it.startsWith("- openLink:") && "open/free-match" in it }.forEach {
+                val p = freeMatchParams(it)
+                assertTrue(p["tutor"] == "sarah" || p["fala"] != null, "$n: free-match sem a Sarah (tutor=sarah ou fala=): $it")
+                assertNotNull(debugFreeMatch(p.filterKeys { k -> k !in seedKeys }), "$n: atalho free-match recusado: $it")
+            }
+            // Pela sheet: cada "Começar a partida" é seguido da sheet, da escolha da Sarah e de "Jogar", nessa ordem.
+            lines.indices.filter { lines[it] == "- tapOn: \"Começar a partida\"" }.forEach { i ->
+                val rest = lines.drop(i + 1)
+                val sheet = rest.indexOf("visible: \"Contra quem você joga?\"")
+                val sarah = rest.indexOf("- tapOn: \"Sarah.*\"")
+                val play = rest.indexOf("- tapOn: \"Jogar\"")
+                assertTrue(sheet in 0 until sarah && sarah in 0 until play, "$n: depois de 'Começar a partida' falta a sheet, a escolha 'Sarah' e 'Jogar' nessa ordem")
+            }
+            val viaSheet = lines.any { it == "- tapOn: \"Começar a partida\"" }
+            val viaLink = lines.any { it.startsWith("- openLink:") && "open/free-match" in it }
+            assertTrue(viaSheet || viaLink, "$n: não começa nenhuma partida livre")
+            // A Sarah só aparece na sheet se estiver apresentada (AC-VOZ-16): o link do preparo traz parâmetros, que pulam as boas-vindas e a marcam.
+            if (viaSheet) assertTrue(lines.any { it.startsWith("- openLink:") && "open/free-play/setup?" in it && "coach=sarah" in it && "firstSteps=1" in it }, "$n: abre o preparo sem a Sarah apresentada")
+        }
+    }
+
+    // AC-JOG-13 (#792), gate v7: "Começar a partida" abre a sheet; sem tocar "Jogar" a partida não começa. Vale para todo roteiro e para o walk.
+    @Test
+    fun `every script that taps Começar a partida taps Jogar on the opponent sheet before waiting for the match`() {
+        scripts.forEach { f ->
+            val lines = steps(f).map { it.trim() }
+            lines.indices.filter { lines[it] == "- tapOn: \"Começar a partida\"" }.forEach { i ->
+                val rest = lines.drop(i + 1)
+                val play = rest.indexOf("- tapOn: \"Jogar\"")
+                val match = rest.indexOfFirst { it.contains("Sem lances ainda") || it == "visible: \"JOGO LIVRE\"" }
+                assertTrue(play >= 0 && (match < 0 || play < match), "${f.name}: depois de 'Começar a partida' falta tocar 'Jogar' na sheet antes de esperar a partida")
+            }
+        }
+        val walk = File("../scripts/qa/walk.sh").readText()
+        val flow = walk.substringAfter("flow_free_match()").substringBefore("board_move")
+        assertTrue(flow.indexOf("Contra quem você joga?") in 0 until flow.indexOf("tap_exact \"Jogar\""), "walk.sh: flow_free_match não passa pela sheet")
+        assertTrue(flow.indexOf("tap_exact \"Jogar\"") in 0 until flow.indexOf("Sem lances ainda"), "walk.sh: 'Jogar' vem antes de esperar a partida")
+    }
+
+    // AC-VOZ-07 (lote 5, #759/#766), gate v7: um roteiro de aberturas prova no log a Vienense, o Londres e o Caro-Kann nomeados pela Sarah.
+    @Test
+    fun `ac-voz-07 openings script plays the three lines against the chosen sarah and checks the spoken names in the log`() {
+        val text = File("../.maestro/ac-voz-07-aberturas.yaml").readText()
+        val lines = body("ac-voz-07-aberturas")
+        val moves = lines.filter { it.startsWith("- openLink:") }.map { freeMatchParams(it)["moves"] }
+        assertEquals(listOf("e4,e5,Nc3", "d4,d5,Bf4", "e4,c6,d4"), moves)
+        lines.filter { it.startsWith("- openLink:") }.forEach { assertEquals("sarah", freeMatchParams(it)["tutor"], it) }
+        // O anúncio é evento do jogador: nenhuma lista termina no lance do oponente (o Caro-Kann `e4,c6` ficaria mudo).
+        assertTrue(moves.all { it!!.split(',').size % 2 == 1 }, "a lista tem de terminar num lance do jogador: $moves")
+        assertTrue("fala-id=NOME.27,NOME.37,NOME.09" in text, "o log tem de provar Vienense (NOME.27), Londres (NOME.37) e Caro-Kann (NOME.09), nessa ordem")
+        assertTrue("sem-tts-sarah" in text && "sem-miss" in text)
+        assertEquals(3, lines.count { it == "- clearState" }, "um clearState antes de cada partida")
     }
 }

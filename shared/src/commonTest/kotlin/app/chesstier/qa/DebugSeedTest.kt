@@ -102,6 +102,18 @@ class DebugSeedTest {
         assertNull(debugFreeMatch(mapOf("moves" to "d4,zz")))
     }
 
+    // AC-JOG-13 (#792), gate v7: `tutor=` põe o tutor já escolhido na partida livre (o mesmo FreeMatchSetup da sheet): Stockfish e o Elo fixo dele.
+    @Test
+    fun `free match tutor param picks the opponent like the sheet does, and an unknown tutor refuses the launch`() {
+        val sarah = debugFreeMatch(mapOf("tutor" to "sarah", "moves" to "e4,e5,Nc3"))!!
+        assertEquals("sarah", sarah.tutorId)
+        assertEquals(app.chesstier.engine.EngineKind.STOCKFISH, sarah.engine)
+        assertEquals(app.chesstier.game.freeTutorElo("sarah"), sarah.elo)
+        assertEquals(800, debugFreeMatch(mapOf("tutor" to "sarah", "oelo" to "800"))!!.elo)
+        assertNull(debugFreeMatch(emptyMap())!!.tutorId) // sem `tutor`, o motor sem tutor (AC-JOG-12)
+        assertNull(debugFreeMatch(mapOf("tutor" to "ninguem")))
+    }
+
     @Test
     fun `scripted engine answers from the script and only then wakes the real engine`() = runTest {
         val real = object : app.chesstier.engine.ChessEngine {
