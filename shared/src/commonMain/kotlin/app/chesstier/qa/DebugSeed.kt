@@ -49,6 +49,11 @@ data class DebugSeed(
     val floor: Int? = null,
     /** Ids da árvore de conhecimento semeados como dominados (AC-DEV-03); a semente não semeia pré-requisitos por conta própria. */
     val mastered: List<String>? = null,
+    /**
+     * Tutores já apresentados (AC-VOZ-16, `markIntroVideoSeen`), ex. `presented=sarah`. `completed`/`firstSteps` não bastam: a regra do
+     * produto (`TutorPresentation.presented`) exige o vídeo visto, `completed > 0` ou posição resolvida, e `firstSteps` sozinho não é nenhum deles.
+     */
+    val presented: List<String>? = null,
 ) {
     val isEmpty: Boolean get() = this == DebugSeed()
 
@@ -78,12 +83,13 @@ data class DebugSeed(
             }
             repo.saveKnowledge(book.copy(progress = book.progress + seeded))
         }
+        presented?.forEach { repo.markIntroVideoSeen(it) }
         animation?.let { AnimationSpeedPreference(store).select(it) }
         if (lastGame) repo.addGame(SAMPLE_GAME, countsForRating = false)
     }
 
     companion object {
-        /** Parses `name`, `coach`, `elo`, `games`, `floor`, `firstSteps`, `completed`, `anim`, `lastGame`, `mastered`; null if one is invalid. */
+        /** Parses `name`, `coach`, `elo`, `games`, `floor`, `firstSteps`, `completed`, `anim`, `lastGame`, `mastered`, `presented`; null if one is invalid. */
         fun parse(params: Map<String, String>): DebugSeed? {
             val elo = optional(params, "elo") { it.toIntOrNull()?.takeIf { v -> v in 0..3000 } } ?: return null
             val games = optional(params, "games") { it.toIntOrNull()?.takeIf { v -> v in 0..100_000 } } ?: return null
@@ -97,11 +103,12 @@ data class DebugSeed(
                 raw.split(',').map { it.trim() }.takeIf { ids -> ids.all { id -> KnowledgeTree.byId(id) != null } }
             } ?: return null
             val coach = optional(params, "coach") { it.takeIf(COACH_ID::matches) } ?: return null
+            val presented = optional(params, "presented") { raw -> raw.split(',').takeIf { ids -> ids.all(COACH_ID::matches) } } ?: return null
             val anim = optional(params, "anim") { id -> AnimationSpeed.entries.firstOrNull { it.id == id } } ?: return null
             return DebugSeed(
                 name = params["name"], coachId = coach.value, elo = elo.value, gamesPlayed = games.value,
                 firstSteps = firstSteps.value, completed = completed.value, animation = anim.value,
-                lastGame = lastGame.value ?: false, floor = floor.value, mastered = mastered.value,
+                lastGame = lastGame.value ?: false, floor = floor.value, mastered = mastered.value, presented = presented.value,
             )
         }
 
@@ -124,7 +131,7 @@ data class DebugSeed(
         private fun flag(v: String): Boolean? = when (v.lowercase()) { "1", "true" -> true; "0", "false" -> false; else -> null }
 
         /** Parameters that make up a seed; any of them in a launch means "seed before starting". */
-        val KEYS = setOf("name", "coach", "elo", "games", "firstSteps", "completed", "anim", "lastGame", "floor", "mastered")
+        val KEYS = setOf("name", "coach", "elo", "games", "firstSteps", "completed", "anim", "lastGame", "floor", "mastered", "presented")
 
         private val COACH_ID = Regex("[a-z0-9-]+")
 
