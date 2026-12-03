@@ -1,0 +1,39 @@
+# AC-VOZ-13: na partida livre, a fala da Sarah e a narração do adversário saem nessa ordem, sem corte (lances injetados, sem depender do motor).
+# `free-match?fala=sequencia` faz a Sarah dizer uma fala de rotina e, logo depois, a narração `PARTIDA.mova` (narration = true), pelo mesmo caminho do lance do adversário.
+# O QA de 30/11 não conseguiu provar isto com o Maia (emulador lento) nem em modo tela (PARTIDA.mova não é falada em modo tela).
+# Atalhos de debug: docs/qa/atalhos.md. A semente só vale na partida do processo. Prints: <roteiro>-NN-<passo>.
+# voz: sem-cortada min-fala-sarah=2 ordem-balao=OPINIAO.queen_early_poor,PARTIDA.mova
+appId: chesstier.app
+---
+- clearState
+- openLink: chesstier-debug://open/free-match?name=Teste&coach=sarah&firstSteps=1&games=4&floor=1&oelo=800&color=white&anim=fast&fala=sequencia
+- extendedWaitUntil:
+    visible: "JOGO LIVRE"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "Primeira partida"
+    commands:
+      - tapOn: "Começar"
+- assertNotVisible: "Primeira partida"
+# A fala de rotina é passageira: no emulador lento (QA #754, loadavg ~35) ela já tinha acabado quando a espera começou (os passos de antes levam ~35 s),
+# e o 1º passo reprovava com o texto já trocado. Por isso as esperas de texto são `optional` (só garantem o print, se der): quem prova a ordem e o corte é o log de voz (`# voz:` acima).
+- extendedWaitUntil:
+    visible: "Dama cedo vira alvo.*"
+    timeout: 15000
+    optional: true
+- takeScreenshot: ac-voz-13-sequencia-01-fala-da-sarah
+# Sem toque: a narração espera a fala acabar (clipe de ~8 s da opinião) + a pausa de 0,4 s (AC-VOZ-14) e só então entra. Medido no gate v6 (rc-20261201b):
+# opinião toca 40,587→48,823 s, `PARTIDA.mova` toca em 49,244 s (+0,42 s) = ~9 s depois do início da opinião. É o desenho (AC-VOZ-13), não atraso: o roteiro é que
+# terminava antes. Por isso a espera pela narração tem folga para o emulador lento, e depois ela ainda toca até o fim (~4 s de clipe) para o
+# log ter o balão `PARTIDA.mova` concluído (`ordem-balao`).
+# (optional: o texto é passageiro, regra do #754; quem prova a ordem é o log de voz. Aqui só se segura o roteiro até a narração aparecer.)
+- extendedWaitUntil:
+    visible: "Joguei.*|Meu lance está.*"
+    timeout: 45000
+    optional: true
+- takeScreenshot: ac-voz-13-sequencia-02-narracao
+- extendedWaitUntil:
+    visible: "§espera§"
+    timeout: 8000
+    optional: true

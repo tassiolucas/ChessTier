@@ -4,6 +4,7 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
+import app.chesstier.DespachoNaThreadDoRender
 import app.chesstier.TrainingFacade
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.coach.director.TeachMode
@@ -29,10 +30,16 @@ class PlayBoardAcceptsTapTest {
     private val h = 1280
 
     private var frame = 0L
+
+    // AC-REL-09: sem isto, o `delay` do selo/animação acorda o Compose na DefaultExecutor em paralelo com o `render` desta thread
+    // (BroadcastFrameClock x FlushCoroutineDispatcher, deadlock). Os despertares só rodam em [renderiza], na thread do teste.
+    private val despacho = DespachoNaThreadDoRender()
+    private fun ImageComposeScene.renderiza() = run { despacho.drenar(); render(frame) }
+
     private fun ImageComposeScene.pump(ms: Int = 30) {
         Thread.sleep(ms.toLong())
         frame += ms * 1_000_000L
-        render(frame).close()
+        renderiza().close()
     }
 
     private fun ImageComposeScene.until(what: String, state: () -> String, timeoutMs: Int = 15_000, cond: () -> Boolean) {
@@ -46,7 +53,7 @@ class PlayBoardAcceptsTapTest {
     /** Board rectangle in px: the frame is the only pair of long dark horizontal lines under the header (no test tags needed). */
     private fun ImageComposeScene.boardTopAndCell(): Pair<Int, Float> {
         frame += 30_000_000L
-        val image = render(frame)
+        val image = renderiza()
         val bmp = Bitmap.makeFromImage(image)
         image.close()
         fun dark(c: Int) = ((c shr 16 and 255) + (c shr 8 and 255) + (c and 255)) / 3 < 90
@@ -81,7 +88,7 @@ class PlayBoardAcceptsTapTest {
             sessions = SessionRepository(InMemoryKeyValueStore()),
         )
         runBlocking { facade.initialize(); facade.setTeachMode(TeachMode.NEVER); facade.startGame(PlayerColor.WHITE) }
-        val scene = ImageComposeScene(w, h, Density(2f)) {
+        val scene = ImageComposeScene(w, h, Density(2f), coroutineContext = despacho) {
             ChessTierTheme { PaperBackground { PlayScreen(facade, {}, false, {}, {}) } }
         }
         try {

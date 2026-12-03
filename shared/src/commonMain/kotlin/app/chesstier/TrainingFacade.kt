@@ -110,6 +110,7 @@ import app.chesstier.platform.currentTimeMillis
 import app.chesstier.speech.SpeechQueue
 import app.chesstier.speech.VoiceSpec
 import app.chesstier.platform.isoTimestamp
+import app.chesstier.match.PgnMoves
 import app.chesstier.platform.pgnDate
 import app.chesstier.platform.logError
 import app.chesstier.platform.logInfo
@@ -342,6 +343,7 @@ class TrainingFacade(
     /** Fala a decisão e devolve o texto dito (null = silêncio ou redator sem texto). `internal` para o teste do chip (#579) dirigir a fala sem montar uma partida tática. */
     internal suspend fun speak(spec: UtteranceSpec?, follow: Boolean = true): String? {
         spec ?: return null
+        if (tutorlessGame) return null // AC-JOG-12: o Jogo livre não tem tutor: nenhuma fala, balão ou reação
         (utterances as MutableSharedFlow).emit(spec)
         if (spec.intent == app.chesstier.coach.director.Intent.INTRODUCE_KNOWLEDGE && trailMatch == null) {
             offeredNodeId?.let { presentedThisGame += it }
@@ -353,13 +355,17 @@ class TrainingFacade(
         reactions.onUtterance(spec, line)
         val detail = line?.detail?.takeIf { it.isNotBlank() }
         val chip = app.chesstier.academy.AcademyLinks.chipFor(spec)
-        say(text, aloud, line?.ids.orEmpty(), follow = follow, keep = keepsTurn(spec), reason = if (aloud) SpeechQueue.TEXT_ONLY else SpeechQueue.OPINION_TEXT_ONLY) {
+        say(text, aloud, line?.ids.orEmpty(), follow = follow, keep = keepsTurn(spec), alert = isSevereMistake(spec), ttsFallback = CoachPersonas.byId(speakerId()).ttsWhenNoClip(spec.intent)) {
             // Chip e casa/peça pertencem a este balão: entram junto com ele, com o áudio pronto (#650).
             _coachChip.value = chip
             _coachDetail.value = detail
         }
         return text
     }
+
+    /** Erro grave (E1 com lance BLUNDER): única fala de evento que corta a fala de rotina em curso (AC-VOZ-13, decisão de 30/11). */
+    private fun isSevereMistake(spec: UtteranceSpec) =
+        spec.event == app.chesstier.coach.director.CommentaryEvent.E1 && spec.insight?.quality == MoveQuality.BLUNDER
 
     /** Fim de partida, xeque-mate e erro grave nunca saem da fila de voz quando ela enche (#674). */
     private fun keepsTurn(spec: UtteranceSpec) =
@@ -436,8 +442,26 @@ class TrainingFacade(
     val lastReview: StateFlow<GameReview?> = _lastReview
 
     /** Revisão aberta: lances-chave e o índice do momento mostrado. */
-    data class ReviewState(val review: GameReview, val index: Int, val userColor: PlayerColor) {
+    data class ReviewState(
+        val review: GameReview,
+        val index: Int,
+        val userColor: PlayerColor,
+        /** Os lances da partida revista (SAN), para animar o caminho entre dois lances-chave (#773); vazio = sem animação. */
+        val sans: List<String> = emptyList(),
+        /** AC-JOG-12: revisão de partida livre, sem tutor (sem voz, balão nem rosto; só as setas e o detalhe). */
+        val tutorless: Boolean = false,
+    ) {
         val moment: KeyMoment get() = review.moments[index]
+
+        /** Posição de cada lance da partida (índice = lances jogados); null se os lances não batem com os lances-chave. */
+        val positions: List<String>? by lazy {
+            app.chesstier.match.placementsAlong(sans)?.takeIf { all ->
+                review.moments.all { m -> all.getOrNull(m.ply - 1) == ChessGame.fromFen(m.fenBefore).placement }
+            }
+        }
+
+        /** Lances jogados antes do momento mostrado: o ponto do histórico em que o tabuleiro da revisão está. */
+        val shownPly: Int get() = moment.ply - 1
         val hasPrevious: Boolean get() = index > 0
         val hasNext: Boolean get() = index < review.moments.lastIndex
 
@@ -449,6 +473,10 @@ class TrainingFacade(
         val arrows: List<BoardArrow> get() = detail.arrows
     }
 
+    /** AC-JOG-12: a última partida terminada foi livre; a revisão dela também é sem tutor. */
+    private val _lastReviewTutorless = MutableStateFlow(false)
+    val lastReviewTutorless: StateFlow<Boolean> = _lastReviewTutorless
+
     private val _review = MutableStateFlow<ReviewState?>(null)
     val review: StateFlow<ReviewState?> = _review
 
@@ -458,7 +486,10 @@ class TrainingFacade(
         if (review == null || review.moments.isEmpty() || _gameActive.value) return false
         val color = record?.let { if (it.userColor == "black") PlayerColor.BLACK else PlayerColor.WHITE }
             ?: _userColor.value ?: PlayerColor.WHITE
-        _review.value = ReviewState(review, 0, color)
+        val sans = record?.let { PgnMoves.sans(it.pgn) } ?: _moves.value
+        val tutorless = record?.free ?: _lastReviewTutorless.value
+        _review.value = ReviewState(review, 0, color, sans, tutorless)
+        if (tutorless) return true // AC-JOG-12: revisão de partida livre não fala nem baixa vozes
         voiceOwners().forEach { speech.preloadFamilies(it, REVIEW_FAMILIES) } // as falas da revisão baixam enquanto o primeiro lance abre
         // Partida do histórico: o feed começa limpo, sem as falas da sessão misturadas à revisão.
         if (record != null) {
@@ -479,6 +510,7 @@ class TrainingFacade(
     /** O momento fala cena, porquê e lição, nessa ordem, pelo redator; um momento novo substitui o que ainda estava sendo dito. */
     private fun speakReview(moment: KeyMoment) {
         reviewJob?.cancel()
+        if (_review.value?.tutorless == true) return // AC-JOG-12
         _reviewScript.value = emptyList()
         reviewJob = scope.launch {
             // Cena, porquê e lição são um só balão em três tempos: entram na fila e tocam uma depois da outra (só a cena corta o que veio antes).
@@ -520,6 +552,27 @@ class TrainingFacade(
      * Atalho de debug `free-match?fala=` (QA do balão longo e do painel de ensino, docs/qa/atalhos.md): com a partida no ar e a
      * saudação já no balão, força uma fala longa real da Sarah (com clipe de voz) ou abre o momento de ensino com os botões.
      */
+    /**
+     * Debug `puzzle/<N>?solve=1&fala=longa` (AC-VOZ-05): with the position solved and the "acerto" line already on, the coach says the LONG line
+     * with its clip repeated [PUZZLE_LONG_CLIPS] times (~30 s of audio, the text once), so a script that taps "Próxima posição" after the text
+     * shows up always cuts a speech in progress, however loaded the emulator is.
+     */
+    suspend fun playDebugPuzzleLongSpeech() {
+        withTimeoutOrNull(120_000) { puzzleRun.first { it?.solved == true } } ?: return
+        kotlinx.coroutines.delay(1_500) // the "acerto" line goes first; this one replaces it as the current balloon
+        val clip = (writer as? LineWriter)?.clipById(speakerId(), app.chesstier.qa.DebugFreeSpeech.LONG_LINE_ID) ?: return
+        // A tela da lição só mostra o balão do texto que ELA pede (`lessonShown == texto da tela`): a fala longa entra pelo mesmo caminho da
+        // lição (a tela troca o balão para este texto e fala por [speakLesson]), senão o áudio tocava com o balão de outra fala (AC-VOZ-05, gate v6).
+        debugLongIds = List(PUZZLE_LONG_CLIPS) { clip.id }
+        _debugPuzzleLine.value = clip.text
+    }
+
+    private var debugLongIds: List<String> = emptyList()
+    private val _debugPuzzleLine = MutableStateFlow<String?>(null)
+
+    /** Texto da fala longa de debug (`solve=1&fala=longa`) que a tela de quebra-cabeça da lição mostra no lugar do acerto; null fora do atalho. */
+    val debugPuzzleLine: StateFlow<String?> = _debugPuzzleLine
+
     suspend fun playDebugSpeech(speech: app.chesstier.qa.DebugFreeSpeech) {
         withTimeoutOrNull(60_000) { gameActive.first { it } } ?: return
         withTimeoutOrNull(8_000) { coachFeed.first { it.isNotEmpty() } }
@@ -527,6 +580,21 @@ class TrainingFacade(
             app.chesstier.qa.DebugFreeSpeech.LONG -> {
                 val clip = (writer as? LineWriter)?.clipById(speakerId(), app.chesstier.qa.DebugFreeSpeech.LONG_LINE_ID) ?: return
                 say(clip.text, true, listOf(clip.id))
+            }
+            app.chesstier.qa.DebugFreeSpeech.SEQUENCE -> {
+                val clip = (writer as? LineWriter)?.clipById(speakerId(), app.chesstier.qa.DebugFreeSpeech.LONG_LINE_ID) ?: return
+                say(clip.text, true, listOf(clip.id))
+                // O mesmo caminho do lance do adversário (engine_move): a narração entra atrás da fala em curso, sem cortá-la (AC-VOZ-13).
+                sayFixed("PARTIDA", "mova", "Joguei. Mova a peça no tabuleiro, nas casas acesas.", narration = true)
+            }
+            app.chesstier.qa.DebugFreeSpeech.SEVERE_MISTAKE -> {
+                val routine = (writer as? LineWriter)?.clipById(speakerId(), app.chesstier.qa.DebugFreeSpeech.LONG_LINE_ID) ?: return
+                val severe = (writer as? LineWriter)?.clipById(speakerId(), app.chesstier.qa.DebugFreeSpeech.SEVERE_LINE_ID) ?: return
+                say(routine.text, true, listOf(routine.id))
+                // A fala de rotina espera atrás da saudação: o alerta só chega depois que ela está no ar (senão cortaria uma fala que nem começou).
+                withTimeoutOrNull(30_000) { coachFeed.first { it.firstOrNull() == routine.text } }
+                kotlinx.coroutines.delay(app.chesstier.qa.DebugFreeSpeech.ALERT_AFTER_MS)
+                say(severe.text, true, listOf(severe.id), keep = true, alert = true) // o mesmo `alert` do E1 + BLUNDER (isSevereMistake)
             }
             app.chesstier.qa.DebugFreeSpeech.TEACHING -> {
                 if (_teaching.value != null) return
@@ -1098,6 +1166,7 @@ class TrainingFacade(
 
     /** Leaves the puzzle; one not yet solved counts as failed (rating down, back in the review queue). */
     suspend fun endPuzzle() {
+        _debugPuzzleLine.value = null
         val session = puzzleSession ?: return
         puzzleSession = null
         trailPuzzle = null
@@ -1588,7 +1657,9 @@ class TrainingFacade(
     }
 
     /** Marks the next game as a free match (#269): chosen strength, engine, colour, board and clock; never rates the player. */
-    fun beginFreeMatch(setup: app.chesstier.game.FreeMatchSetup) {
+    fun beginFreeMatch(setup: app.chesstier.game.FreeMatchSetup, debugTutor: Boolean = false) {
+        debugTutorInFreeMatch = debugTutor
+        freeTutorChosen = setup.tutorId != null
         endedFreeMatch = false
         challengeFloor = null
         proofOpponentId = null
@@ -1604,6 +1675,27 @@ class TrainingFacade(
     }
 
     private var freeMatch: app.chesstier.game.FreeMatchSetup? = null
+
+    /** AC-JOG-13: tutor escolhido para a partida livre marcada ou em curso; null = o motor, sem tutor. */
+    val freeTutorId: String? get() = freeMatch?.tutorId
+
+    /** AC-JOG-13: Elo (já com a dificuldade) da partida livre marcada; é o que o aviso da partida mostra. */
+    val freeElo: Int? get() = freeMatch?.elo
+
+    /** AC-JOG-13: tutores já apresentados nas Lições (cartão/vídeo visto ou lições começadas), na ordem do Roster; a bottom sheet só mostra esses. */
+    suspend fun presentedTutors(): List<String> = app.chesstier.game.presentedTutorIds(
+        seen = app.chesstier.journey.Roster.all.map { it.id }.filter { progress.introVideoSeen(it) }.toSet(),
+        lessons = _lessons.value,
+    )
+
+    /** Só o atalho de debug `free-match?fala=` (QA de voz e balão): devolve o tutor ao Jogo livre; nunca vale no uso normal (AC-JOG-12). */
+    private var debugTutorInFreeMatch = false
+
+    /** AC-JOG-13: a partida livre marcada por último foi contra um tutor escolhido na bottom sheet (vale também na tela de fim). */
+    private var freeTutorChosen = false
+
+    /** AC-JOG-12: a partida livre em curso não tem tutor (só o motor), salvo o atalho de debug ou o tutor escolhido (AC-JOG-13). */
+    val tutorlessGame: Boolean get() = freeMode && !debugTutorInFreeMatch && !freeTutorChosen
 
     /** The marked game is an Academy opening game played against the book (#522): Academy header, no tutor greeting. */
     val inOpeningBookMatch: Boolean get() = freeMatch?.book != null
@@ -1668,7 +1760,23 @@ class TrainingFacade(
     /** What to play now (the cached file, else Pending until the pack downloads). */
     fun introVideoSourceNow(tutorId: String): app.chesstier.lessons.IntroVideoSource = assets.introVideoSourceNow(tutorId)
 
-    suspend fun markIntroVideoSeen(tutorId: String) = progress.markIntroVideoSeen(tutorId)
+    suspend fun markIntroVideoSeen(tutorId: String) {
+        progress.markIntroVideoSeen(tutorId)
+        presentedIntros = presentedIntros + tutorId
+    }
+
+    /** Só na memória, sem gravar: lançamentos roteirizados (debug) pulam direto para a partida e tratam o tutor como apresentado. */
+    fun assumePresented(tutorId: String) { presentedIntros = presentedIntros + tutorId }
+
+    /** Tutores cuja apresentação nas Lições já aconteceu (vídeo ou cartão visto); carregado no [initialize]. */
+    private var presentedIntros: Set<String> = emptySet()
+
+    /**
+     * AC-VOZ-16 (#779): [tutorId] já foi apresentado no modo Lições? Só então ele fala com a pessoa (saudação, convite, voz no Início,
+     * no Mapa e no Jogo livre). Dentro de uma lição (partida da trilha) a apresentação já aconteceu: a pessoa só chega lá pelo cartão do tutor.
+     */
+    fun isPresented(tutorId: String): Boolean =
+        trailMatch != null || app.chesstier.lessons.TutorPresentation.presented(tutorId, presentedIntros, _lessons.value)
 
     /** lição 1 "Primeiros passos" finished, or skipped by the "Já sei jogar" test (#477): completes Sarah's stop 1 once. */
     suspend fun completeFirstSteps() {
@@ -1875,9 +1983,18 @@ class TrainingFacade(
         keep: Boolean = false,
         /** Motivo do balão sem voz, para o log `fala` (`motivo=`). */
         reason: String = SpeechQueue.TEXT_ONLY,
+        /** Descrição do lance do adversário: espera a vez, nunca corta e perde para a ideia (AC-VOZ-13, #753). */
+        narration: Boolean = false,
+        /** Erro grave: corta a fala de rotina que toca, as demais esperam a vez (AC-VOZ-13). */
+        alert: Boolean = false,
+        /** Opinião da Sarah sem clipe: cai no TTS (AC-VOZ-15). */
+        ttsFallback: Boolean = false,
         onShown: () -> Unit = {},
     ) {
         if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
+        if (tutorlessGame) return // AC-JOG-12: sem tutor no Jogo livre, nem voz nem balão
+        // AC-VOZ-16: tutor ainda não apresentado nas Lições não tem voz; o balão de texto segue (a legenda do que ele já diria no jogo).
+        val aloud = aloud && isPresented(owner)
         // O balão entra quando o áudio dele está pronto (ou já, sem voz); o balão novo corta a fala anterior (#650).
         val show = {
             _coachChip.value = null
@@ -1888,7 +2005,7 @@ class TrainingFacade(
         }
         if (aloud) {
             voicePack?.prefetch(owner) // o pacote do tutor exibido pode não ser o do coach escolhido (#654)
-            speech.speak(text, ids, owner, follow, keep, show)
+            speech.speak(text, ids, owner, follow, keep, narration, alert, ttsFallback, onPresent = show)
         } else {
             speech.showText(text, owner, follow, keep, reason, show) // texto sem voz também passa pela fila: corta o áudio velho e entra na cobertura
         }
@@ -1902,16 +2019,17 @@ class TrainingFacade(
     private suspend fun sayFixed(
         family: String, key: String, fallback: String, detail: String? = null,
         fallbackAloud: Boolean = true, skipWhenCatalog: Boolean = false, avoid: String? = null, fixedDetail: String? = null,
+        narration: Boolean = false,
     ): Boolean {
         val clip = (writer as? LineWriter)?.fixedClip(speakerId(), family, key, avoid) // o catálogo é da voz que fala (a Sarah no Jogo livre), não do coach do perfil (#654)
         if (clip == null) {
-            say(fallback, fallbackAloud)
+            say(fallback, fallbackAloud, narration = narration)
             return false
         }
         if (skipWhenCatalog) return true
         // O detalhe entra junto com o balão: se a fala espera a vez na fila de voz, o balão (que zera o detalhe) vem depois da escrita daqui (#674).
         val shownDetail = (fixedDetail ?: detail)?.takeIf { it.isNotBlank() }
-        say(clip.text, true, listOf(clip.id)) { _coachDetail.value = shownDetail }
+        say(clip.text, true, listOf(clip.id), narration = narration) { _coachDetail.value = shownDetail }
         _coachDetail.value = shownDetail
         return true
     }
@@ -1930,7 +2048,8 @@ class TrainingFacade(
         // A lição é da Sarah: voz e pacote dela, qualquer que seja o coach ativo; sem áudio fica só em texto, nunca no TTS (#643).
         voicePack?.prefetch(app.chesstier.lessons.TutorLessons.SARAH.tutorId)
         app.chesstier.speech.VoiceTrace.stage(app.chesstier.speech.VoiceTrace.PEDIDO)
-        speech.speak(text, ids, owner = SARAH_ID, follow = true) { _lessonShown.value = text }
+        val spoken = if (ids.isEmpty() && text == _debugPuzzleLine.value) debugLongIds else ids
+        speech.speak(text, spoken, owner = SARAH_ID, follow = true) { _lessonShown.value = text }
     }
 
     /**
@@ -1974,6 +2093,7 @@ class TrainingFacade(
         lessonOpeningPending = false
         speech.discard(SpeechQueue.CAUSE_LEAVE) // sair: corta e descarta a sequência pendente sem mostrar o texto dela
         _lessonShown.value = null
+        _debugPuzzleLine.value = null
         speech.endSession("lição")
     }
 
@@ -2310,7 +2430,9 @@ class TrainingFacade(
         // Players from before #438 already know their coach: no introduction for them.
         if (p.gamesPlayed > 0 && !progress.tutorGreeted(p.coachId)) progress.markTutorGreeted(p.coachId)
         // Com partida salva para retomar, a fala de abertura é a de retomada; a saudação brigaria com ela.
-        if (!hasGameToResume()) {
+        presentedIntros = presentedIntros + app.chesstier.lessons.TutorLessons.all.map { it.tutorId }.filter { progress.introVideoSeen(it) }
+        // AC-VOZ-16: quem ainda não foi apresentado nas Lições não saúda nem convida na abertura (a saudação volta depois da apresentação).
+        if (!hasGameToResume() && isPresented(speakerId())) {
             if (progress.tutorGreeted(p.coachId)) {
                 sayFixed("MAPA", "volta", "Bom te ver de volta. Pronto para mais uma?", fallbackAloud = false) // #265: text only, except for a tutor with a voice catalog (#651)
             } else {
@@ -2333,7 +2455,9 @@ class TrainingFacade(
 
     /** #438: at the start of a game, the introduction (first game with this tutor) or a drawn line, never the previous one. */
     private suspend fun openGame() {
+        if (tutorlessGame) return // AC-JOG-12: o Jogo livre não abre com saudação nem convite de tutor
         if (inOpeningBookMatch) return // #522: the Academy opening game has no tutor greeting
+        if (!isPresented(speakerId())) return // AC-VOZ-16: sem convite de abertura antes da apresentação
         val tutorId = _profile.value.coachId
         when {
             !progress.tutorGreeted(tutorId) -> introduceCoach(tutorId)
@@ -2479,7 +2603,8 @@ class TrainingFacade(
         activeBoard.lastPlacement.value?.let { detectStartingOrientation(it) }?.let {
             _orientation.value = it
         }
-        adaptiveBand = if (hasPendingMatchMark) opponentId?.let(app.chesstier.journey.Roster::byId) else null
+        // AC-JOG-13: o tutor do Jogo livre tem Elo fixo; só a trilha adapta a força durante a partida.
+        adaptiveBand = if (hasPendingMatchMark && freeMatch == null) opponentId?.let(app.chesstier.journey.Roster::byId) else null
         adaptiveBand?.let { adaptiveElo = AdaptiveStrength.start(it); appliedElo = adaptiveElo }
         val spec = currentSpec()
         _prompt.value = if (spec.kind == EngineKind.HUMAN_MAIA) {
@@ -2495,10 +2620,13 @@ class TrainingFacade(
         resetAnalyses()
         gameStartFen = trailFen
         movesUci.value = emptyList()
+        // Debug `free-match?moves=`: the bot answers from the script and Maia only starts if the game leaves it.
+        val script = freeMatch?.script.orEmpty()
+        val scripted = script.takeIf { it.isNotEmpty() }?.let { app.chesstier.qa.ScriptedEngine(engine, it, trailFen) }
         listenToEngine()
         try {
             logInfo("Iniciando oponente: ${spec.kind} elo=${spec.elo} maia=${spec.maiaBin}")
-            engine.start(engineSettings())
+            (scripted ?: engine).start(engineSettings())
             logInfo("Oponente pronto")
         } catch (error: Exception) {
             logError("Falha ao iniciar oponente", error)
@@ -2514,7 +2642,7 @@ class TrainingFacade(
         _moves.value = emptyList()
         _gameActive.value = true
         loop = GameLoop(
-            activeBoard, freeMatch?.book?.let { app.chesstier.openings.book.BookEngine(engine, it.tree, it.studiedLine) } ?: engine,
+            activeBoard, scripted ?: freeMatch?.book?.let { app.chesstier.openings.book.BookEngine(engine, it.tree, it.studiedLine) } ?: engine,
             userColor, opponentName = opponentName, startFen = trailFen, timeSource = gameTime,
             timeControl = if (freeMatch != null) freeMatch?.clock
                 else ClockPolicy.timeControlFor(currentOpponentId?.let { app.chesstier.journey.Roster.byId(it)?.floor }),
@@ -2531,6 +2659,21 @@ class TrainingFacade(
             _orientation.value = gl.orientation
         }
         openGame()
+        if (scripted != null) playScriptedMoves(script, trailFen, userColor)
+    }
+
+    /** Debug `free-match?moves=`: plays the player's moves of the script, each one once the bot's answer to the last is on the board. */
+    private fun playScriptedMoves(script: List<String>, startFen: String?, userColor: PlayerColor) {
+        val userIsWhite = (startFen?.let { ChessGame.fromFen(it).fen().split(' ')[1] == "w" } ?: true) == (userColor == PlayerColor.WHITE)
+        scope.launch {
+            app.chesstier.analysis.OpeningBook.awaitFullBook() // sem o livro completo a Vienense (e outras) não é lida como teoria (#766)
+            for ((ply, uci) in script.withIndex()) {
+                if ((ply % 2 == 0) != userIsWhite) continue
+                val ready = kotlinx.coroutines.withTimeoutOrNull(30_000) { movesUci.first { it.size == ply } }
+                if (ready == null) { logError("moves=: parou no lance ${ply + 1} ($uci)", IllegalStateException("sem resposta")); return@launch }
+                simulateUci(uci)
+            }
+        }
     }
 
     /**
@@ -2705,7 +2848,7 @@ class TrainingFacade(
                 }
                 _prompt.value = event.detail["message"] ?: "Mova a peça indicada."
                 enterPhase(phase)
-                if (!_screenMode.value) sayFixed("PARTIDA", "mova", _prompt.value, detail = _prompt.value)
+                if (!_screenMode.value) sayFixed("PARTIDA", "mova", _prompt.value, detail = _prompt.value, narration = true) // AC-VOZ-13: o lance do adversário espera a fala da treinadora
                 // Na tela o lance do oponente não avisava a vez: na lição a Sarah diz "Sua vez" (#639), com o id do catálogo.
                 else if (trailMatch != null && snap.phase != app.chesstier.game.GamePhase.GAME_OVER) speakLesson(LESSON_YOUR_TURN, ids = listOf(LESSON_YOUR_TURN_ID))
             }
@@ -2745,6 +2888,7 @@ class TrainingFacade(
                 val reviewIds = if (reviewVoices.isNotEmpty() && reviewVoices.all { it.second != null }) reviewVoices.flatMap { it.second!!.ids } else emptyList()
                 val reviewDetail = reviewVoices.mapNotNull { it.second?.detail }.joinToString(" · ").ifEmpty { null }
                 _lastReview.value = GameReview(review, moments)
+                _lastReviewTutorless.value = freeSettled && !freeTutorChosen
                 val gameAnalysis = runCatching {
                     kotlinx.serialization.json.Json.encodeToString(
                         kotlinx.serialization.builtins.ListSerializer(MoveSummary.serializer()),
@@ -2768,10 +2912,11 @@ class TrainingFacade(
                         summary = review,
                         keyMoments = moments,
                         opponentId = currentOpponentId,
+                        free = freeSettled,
                     ),
                     countsForRating = proofOpponent == null && trailSettled == null && !freeSettled,
                 )
-                progress.addCoachNote("post_game", review)
+                if (!freeSettled) progress.addCoachNote("post_game", review) // AC-JOG-12: o tutor não comenta a partida livre
                 // A partida livre não muda as lições: sem estatísticas por conceito, conhecimento nem erros recorrentes (#677).
                 if (freeSettled) presentedThisGame.clear() else {
                     // Memória do coach: estatísticas por conceito, erros recorrentes e evolução.
@@ -2832,6 +2977,7 @@ class TrainingFacade(
         const val MAX_FEED = 100
         /** A puzzle line is a few moves long; the cap only keeps a corrupt one from looping. */
         const val MAX_QA_SOLVE_STEPS = 30
+        const val PUZZLE_LONG_CLIPS = 4
         const val DEFAULT_SETUP_INTRO = "Tabuleiro conectado."
         val MATCH_ENTRY_FAMILIES = setOf("MEMORIA", "NOME", "REV") // a revisão baixa já na entrada da partida, não só quando abre (AC-REV-02)
         val APP_OPEN_FAMILIES = setOf("SAUDA", "MAPA", "MEMORIA", "NOME", "PASSOS")

@@ -105,7 +105,7 @@ No painel da Cloudflare: **R2 > Manage R2 API Tokens > Create API token**.
 setx R2_ACCOUNT_ID "cole-o-account-id"
 setx R2_ACCESS_KEY_ID "cole-o-access-key-id"
 setx R2_SECRET_ACCESS_KEY "cole-o-segredo"
-setx R2_BUCKET "nome-do-bucket"
+setx R2_BUCKET_CONTENT "chesstier-content"   # bucket do conteúdo (era chesstier-videos; mesmas chaves)
 ```
 Feche e abra o terminal depois. Nada disso entra no repositório; o script nunca imprime nem grava os valores.
 
@@ -123,7 +123,7 @@ a assinatura SigV4 do cliente S3 do R2 está no próprio script (só biblioteca 
 ```powershell
 cd tools/voice-gen/worker
 npx wrangler login
-# em wrangler.toml, confira bucket_name (o bucket criado no painel)
+# em wrangler.toml, confira bucket_name (o bucket criado no painel; o de conteúdo é chesstier-content)
 npx wrangler deploy
 ```
 O Worker responde `GET`/`HEAD` em `/<coachId>/<voiceVersion>/manifest.json` (cache de 5 min) e
@@ -185,3 +185,13 @@ python tools/voice-gen/publish_pack.py sarah --dry-run --out /caminho
 O catálogo `coach/sarah/pt-BR.json` tem a seção `falas` (id `FAMILIA.chave.N`, `texto`, `tag`, `expressao`) com toda fala da Sarah fora de `eventos`/`licoes`/`bordoes`:
 mapa e primeiros passos (`MAPA`, `PASSOS`), partida (`PARTIDA`), tentar de novo (`TENTE`), momento de ensino (`ENSINO`), revisão (`REVISAO`), memória (`MEMORIA`), comentário simples (`COMENTA`) e o banco antigo reescrito (`OPINIAO`, `CORRIGE`, `LEMBRA`, `SOLTA`). Sem casa, lance, peça nem espaço: o que era dinâmico vai no texto menor (`coachDetail`).
 O gerador (`--eventos`) lê a seção e usa a `tag` do próprio catálogo. O teste `SarahVoiceCoverageTest` falha se uma fala da fachada ou uma string falada não tiver id.
+
+## Reprocessar o áudio bruto com outro filtro, sem créditos (#652)
+
+O cache da API (`out_pack/<coachId>/.api-cache`) guarda a resposta bruta de cada fala. O filtro de acabamento (`MP3_FILTER`,
+tratamento B) e a `voiceVersion` são independentes dele, então trocar o som não custa créditos:
+
+    python generate_pack.py sarah --eventos --yes --offline --voice-version 2 --out <saida> --cache-dir <.api-cache>
+
+`--offline` nunca chama a ElevenLabs nem precisa de chave: se alguma fala não estiver no cache, para antes de gerar e diz quais.
+O `ffmpeg` pode ser o binário estático do pip `imageio-ffmpeg` (o `ffprobe` do PATH só mede a duração).

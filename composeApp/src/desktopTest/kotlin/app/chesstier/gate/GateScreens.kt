@@ -67,20 +67,13 @@ internal val PROGRESS_JOURNEY = JourneyProgress(
 )
 
 private const val SCHOLAR_MATE_IN_ONE = "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4"
-private val LONG_BUBBLE = "Essa dama saiu cedo demais e o peão de f7 estava protegido pelo rei. Antes de capturar, pergunte: quem defende a casa? Quer voltar o lance e procurar outro plano, ou seguir jogando para ver a resposta?"
-
-@Composable
-private fun LongBubbleMatch() {
-    val moves = listOf("e4", "e5", "Qh5", "Nc6", "Qxf7")
-    app.chesstier.ui.match.MatchContent(
-        app.chesstier.match.MatchUiState.of(2, "Sarah", PlayerColor.WHITE, true, "r1bqkbnr/pppp1Qpp/2n5/4p3/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 0 3", 582_000, 541_000, moves),
-        listOf(LONG_BUBBLE),
-        app.chesstier.match.HistoryCursor(moves.size), gameOver = false, onBack = {}, onMenu = {}, onNavigate = {},
-        inPlaceOfMoveBar = {
-            app.chesstier.ui.TeachingChoiceRow(app.chesstier.coach.director.TeachingMoment(0, "", "", emptyList()).options) {}
-        },
-    ) { app.chesstier.ui.ChessBoardView(app.chesstier.chess.ChessGame.STARTING_PLACEMENT, PlayerColor.WHITE, null, null, Modifier.board()) }
-}
+/** 1.e4 d6 2.Nf3 Nf6 jogado por script (o motor responde do script): a partida livre do gate, sem depender do motor. */
+private val FREE_SCRIPTED = app.chesstier.game.FreeMatchSetup(
+    app.chesstier.engine.EngineKind.STOCKFISH, 1500, app.chesstier.game.FreeMatchColor.WHITE, app.chesstier.journey.CommonBoardSet.CLASSICO,
+    script = listOf("e2e4", "d7d6", "g1f3", "g8f6"),
+)
+/** Sem balão esperado: o Jogo livre não tem tutor (AC-JOG-12), só os lances e o tabuleiro. */
+private val FREE_REACH = Reach(4, "rnbqkb1r/ppp1pppp/3p1n2/8/4P3/5N2/PPPP1PPP/RNBQKB1R", "")
 
 private const val START_PLACEMENT_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 
@@ -138,10 +131,18 @@ internal object GateScreens {
         )
 
         deep("free-play", "free-play", extra = listOf(GateScreen("free-play", "com-partida", link("free-play"), setup = scholarOpening, awaitsOpponent = true, reaches = SCHOLAR_REACH)))
-        deep("free-setup", "free-play/setup")
+        // AC-JOG-13 (#790 fase 2): "Começar a partida" abre a bottom sheet; Sarah (vídeo visto) e Raffi (vídeo visto) já foram apresentados.
+        deep(
+            "free-setup", "free-play/setup",
+            extra = listOf(
+                GateScreen("free-setup", "escolher-adversario", link("free-play/setup"), taps = listOf("Começar a partida"), modal = true) {
+                    it.markIntroVideoSeen("sarah"); it.markIntroVideoSeen("raffi")
+                },
+            ),
+        )
         add(
-            GateScreen("free-match", "com-lances", full(Destination.Match()), board = true, setup = scholarOpening, awaitsOpponent = true, reaches = SCHOLAR_REACH),
-            GateScreen("free-match", "balao-longo", full(Destination.Match()), board = true, direct = { LongBubbleMatch() }),
+            // AC-JOG-12: partida livre de verdade (script fixo), sem tutor: sem busto nem balão; o balão longo deixou de existir aqui.
+            GateScreen("free-match", "com-lances", full(Destination.Match()), board = true, setup = { it.beginFreeMatch(FREE_SCRIPTED) }, awaitsOpponent = true, reaches = FREE_REACH),
         )
         add(
             GateScreen("mistake-review", "vazio", link("free-play/review")),

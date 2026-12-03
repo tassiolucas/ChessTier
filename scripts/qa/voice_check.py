@@ -27,8 +27,15 @@ Tokens:
   primeira-fala-haspack         a primeira fala da Sarah já saiu com hasPack=true (AC-VOZ-06)
   fala-play-ms=N                cada fala da Sarah com motor=pack tem `play` em até N ms (4000 ms na primeira) (AC-VOZ-03)
   cortada-play-ms=N             todo `balão ... cortada` é seguido de um `play` em até N ms (avançar corta e a próxima toca; AC-VOZ-05)
+  cortada-por=CAUSA             ao menos uma `balão ... cortada ... por: CAUSA` (hífen vale por espaço: erro-grave; AC-VOZ-13, o alerta cortou a fala de rotina)
+  cortadas-so-por=CAUSA         toda `cortada` é por CAUSA e nenhuma por outra (sem toque no roteiro; AC-VOZ-13: só o erro grave corta)
   min-cortada=N                 ao menos N cortadas (o toque do usuário de fato cortou a fala)
+  toque-corte-ms=N              todo `tempo toque` é seguido de `tempo espera` (ou `corte`, se não havia espera) em até N ms: o que o app controla (AC-VOZ-05/14).
+                                posicao/pedido/fala/play (animação, rede, disco, emulador lento) saem só como `VOZ INFO`, nunca reprovam
+  toque-em-fala                 cada `tempo toque` pegou uma fala EM CURSO (um `play` sem fim/corte do balão antes do toque). Sem isso o roteiro é inconclusivo, não regressão
   ordem=a,b,c                   os `play` cujo id começa por a, b e c aparecem nessa ordem, um de cada, em sequência (AC-REV-02)
+  ordem-balao=a,b               os balões concluídos (`balão sarah com áudio|sem áudio [ids]`) de a e b saem nessa ordem, sem balão cortado entre eles; vale sem clipe em disco (AC-VOZ-13)
+  fala-id=a,b,c                 cada id (exato, ex.: NOME.27) aparece em alguma `fala owner=sarah ids=...`, um após o outro nessa ordem no log: a Sarah disse o nome de cada abertura (AC-VOZ-07)
   mudo-sem-play                 há `motivo=mudo` e nenhum `play` depois da primeira dessas linhas (AC-VOZ-12)
 """
 import re
@@ -54,7 +61,8 @@ def field(msg, key):
     return m.group(1) if m else None
 
 
-def check(text, tokens):
+def check(text, tokens, info=None):
+    info = [] if info is None else info
     ev = parse(text)
     falas = [(i, t, m) for i, (t, m) in enumerate(ev) if m.startswith("fala ")]
     sarah = [(i, t, m) for i, t, m in falas if field(m, "owner") == "sarah"]
@@ -125,6 +133,41 @@ def check(text, tokens):
         elif name == "min-cortada":
             if len(cortadas) < int(val):
                 fails.append(f"{tok}: só {len(cortadas)} cortada(s): o toque não cortou a fala")
+        elif name == "toque-corte-ms":
+            limit = int(val)
+            toques = [i for i, (_, m) in enumerate(ev) if m.startswith("tempo toque ")]
+            if not toques:
+                fails.append(f"{tok}: nenhum `tempo toque` no log (o app não registrou o toque)")
+            for k, i in enumerate(toques):
+                end = toques[k + 1] if k + 1 < len(toques) else len(ev)
+                stages = {}
+                for _, m in ev[i + 1:end]:
+                    mm = re.match(r"tempo (\w+) acao=\S+ dt=(-?\d+)", m)
+                    if mm:
+                        stages.setdefault(mm.group(1), int(mm.group(2)))
+                wait = stages.get("espera", stages.get("corte"))
+                if wait is None:
+                    fails.append(f"{tok}: toque {k + 1} sem fim da espera/corte no log")
+                elif wait > limit:
+                    fails.append(f"{tok}: toque {k + 1}: {wait} ms até o corte (limite {limit} ms)")
+                rest = " ".join(f"{n}={stages[n]}ms" for n in ("posicao", "pedido", "fala", "play") if n in stages)
+                info.append(f"toque {k + 1}: toque→corte {wait} ms (controlado pelo app); depois, só informativo: {rest or 'sem etapas'}")
+        elif name == "toque-em-fala":
+            for k, i in enumerate(j for j, (_, m) in enumerate(ev) if m.startswith("tempo toque ")):
+                prev = [j for j in range(i) if ev[j][1].startswith("play ")]
+                if not prev:
+                    fails.append(f"{tok}: toque {k + 1} sem nenhum play antes: a fala ainda não tinha começado (roteiro inconclusivo)")
+                    continue
+                ended = [j for j in range(prev[-1], i) if re.match(r"balão \S+ (com áudio|sem áudio|cortada) ", ev[j][1])]
+                if ended:
+                    fails.append(f"{tok}: toque {k + 1} depois do fim da fala ({ev[ended[0]][1][:80]}): nada para cortar (roteiro inconclusivo)")
+        elif name == "cortada-por":
+            cause = val.replace("-", " ")
+            if not any(m.endswith(" por: " + cause) for _, _, m in cortadas):
+                fails.append(f"{tok}: nenhuma cortada por '{cause}' (o alerta não cortou a fala de rotina)")
+        elif name == "cortadas-so-por":
+            cause = val.replace("-", " ")
+            fails += [f"{tok}: cortada por outro motivo: {m[:140]}" for _, _, m in cortadas if not m.endswith(" por: " + cause)]
         elif name == "ordem":
             want = val.split(",")
             ids = [m.split()[1] for _, _, m in plays if len(m.split()) > 1]
@@ -133,6 +176,22 @@ def check(text, tokens):
             ok = any(seq[s:s + len(want)] == want for s in range(len(seq) - len(want) + 1))
             if not ok:
                 fails.append(f"{tok}: plays na ordem {seq or 'nenhum dessas falas'}; esperado {want} em sequência")
+        elif name == "ordem-balao":
+            want = val.split(",")
+            done = [(re.search(r"\[([^\]]*)\]", m) or [None, ""])[1] for _, m in ev if re.match(r"balão \S+ (com|sem) áudio ", m)]
+            heads = [next((w for w in want if any(i.startswith(w) for i in re.split(r"[,\s+]+", ids))), None) for ids in done]
+            seq = [h for h in heads if h]
+            if not any(seq[s:s + len(want)] == want for s in range(len(seq) - len(want) + 1)):
+                fails.append(f"{tok}: balões concluídos na ordem {seq or 'nenhum dessas falas'}; esperado {want} em sequência")
+        elif name == "fala-id":
+            said = [i for _, _, m in sarah for i in (field(m, "ids") or "").split("+")]
+            pos = 0
+            for want in val.split(","):
+                nxt = next((k for k in range(pos, len(said)) if said[k] == want), None)
+                if nxt is None:
+                    fails.append(f"{tok}: a Sarah não disse {want} (depois das anteriores); falas dela: {said or 'nenhuma'}")
+                    break
+                pos = nxt + 1
         elif name == "mudo-sem-play":
             first = next((i for i, (_, m) in enumerate(ev) if m.startswith("fala ") and "motivo=mudo" in m), None)
             if first is None:
@@ -157,7 +216,10 @@ def main(argv):
     if len(argv) != 3:
         print(__doc__)
         return 2
-    fails = check(open(argv[1], encoding="utf-8", errors="replace").read(), argv[2].split())
+    info = []
+    fails = check(open(argv[1], encoding="utf-8", errors="replace").read(), argv[2].split(), info)
+    for i in info:
+        print("VOZ INFO: " + i)
     for f in fails:
         print("VOZ FALHOU: " + f)
     return 1 if fails else 0

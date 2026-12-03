@@ -86,11 +86,38 @@ class VoiceGateInvariantsTest {
             val family = OpeningNames.translate(e.englishName).substringBefore(',').substringBefore(':').trim()
             counts[family] = (counts[family] ?: 0) + 1
         }
-        val missing = counts.filterKeys { f -> nome.none { it.text.contains(f, ignoreCase = true) } }
+        val catalog = EventCatalog.parse(File(root, "coach/sarah/pt-BR.json").readText())
+        val missing = counts.filterKeys { f -> nome.none { it.text.contains(f, ignoreCase = true) } && catalog.alias(f) == null }
         File("build/voice-inventory").mkdirs()
         File("build/voice-inventory/familias-abertura-sem-nome.tsv").writeText(missing.entries.sortedByDescending { it.value }.joinToString("\n") { "${it.key}\t${it.value}" })
         println("FAMILIAS total=${counts.size} sem NOME=${missing.size} chars=${missing.keys.sumOf { ("Essa é a $it.").length }}")
         assertTrue(missing.size <= KNOWN_FAMILIES_WITHOUT_NAME, "mais famílias de abertura sem clipe NOME (${missing.size} > $KNOWN_FAMILIES_WITHOUT_NAME): ${missing.keys}")
+    }
+
+    /** Lote 5 (#759, AC-VOZ-07): a seção `nomes` cobre exatamente as famílias do livro sem `NOME.NN` longo, e só marca `pronto` o que tem clipe no pacote. */
+    @Test
+    fun openingShortNamesCoverTheBookAndOnlyReadyOnesHaveAClip() {
+        val nome = EventCatalog.parse(File(root, "coach/sarah/pt-BR.json").readText()).family("NOME")
+        val book = OpeningCatalog.parse(File(root, "openings/openings.tsv").readText()).entries
+            .map { OpeningNames.translate(it.englishName).substringBefore(',').substringBefore(':').trim() }.toSet()
+        val catalog = EventCatalog.parse(File(root, "coach/sarah/pt-BR.json").readText())
+        val withoutLong = book.filterNot { f -> nome.any { it.text.contains(f, ignoreCase = true) } || catalog.alias(f) != null }.toSet()
+        val names = section("nomes")
+        assertEquals(withoutLong, names.map { it.getValue("familia").jsonPrimitive.content }.toSet(), "seção nomes fora de sincronia com o livro: rode tools/voice-gen/nomes_aberturas.py --write")
+        val noClip = names.filter { it.getValue("pronto").jsonPrimitive.content == "true" && it.getValue("id").jsonPrimitive.content !in manifestIds }
+        assertTrue(noClip.isEmpty(), "marcado pronto sem clipe no pacote sarah/1: ${noClip.map { it["id"] }}")
+    }
+
+    /** Com todos os áudios no pacote (`pronto` ligado), toda linha do livro cai num `NOME.*` (longo ou curto) e nenhuma na frase pronta. */
+    @Test
+    fun withAllAudioReadyEveryBookOpeningHasASpokenName() {
+        val ready = File(root, "coach/sarah/pt-BR.json").readText().replace("\"pronto\": false", "\"pronto\": true")
+        val catalog = EventCatalog.parse(ready)
+        val unnamed = OpeningCatalog.parse(File(root, "openings/openings.tsv").readText()).entries.map { it.englishName }.filter { name ->
+            val spec = app.chesstier.coach.director.UtteranceSpec(app.chesstier.coach.director.Intent.NAME_OPENING, focus = app.chesstier.insight.ConceptHit(app.chesstier.insight.Concept.BOOK_OPENING, detail = name))
+            app.chesstier.coach.writer.CatalogKeys.openingName(spec, catalog) == null
+        }
+        assertTrue(unnamed.isEmpty(), "aberturas do livro sem fala com o nome: ${unnamed.take(10)}")
     }
 
     private class Net : VoicePackSource {
@@ -158,19 +185,17 @@ class VoiceGateInvariantsTest {
         assertTrue(logs.any { it.startsWith("motores da sessão (lição): pack=1") }, "$logs")
     }
 
-    /** AC voz-gate: bolha de opinião só-texto (#259) também gera a linha "fala" (motor=texto + motivo) e conta no resumo. */
+    /** AC-VOZ-15 (#756): opinião da Sarah sem clipe vai para o TTS (e o log diz); a fala comum sem clipe segue só em texto (AC-VOZ-01). */
     @Test
-    fun textOnlyOpinionBubbleLogsAFalaLineAndCountsInTheSummary() {
+    fun acVoz15_anOpinionWithoutAClipUsesTtsAndOtherSarahLinesStayText() {
         val logs = mutableListOf<String>()
         val e = engine(ttsFree = setOf("sarah"), logs)
-        val queue = SpeechQueue(e, CoroutineScope(Dispatchers.Unconfined), log = { logs += it })
-        queue.showText("A minha resposta leva material.", "sarah", reason = SpeechQueue.OPINION_TEXT_ONLY)
-        queue.endSession("partida")
-        runBlocking { queue.awaitIdle() }
-        val falas = logs.filter { it.startsWith("fala ") && "motor=texto" in it }
-        assertEquals(1, falas.size, "$logs")
-        assertTrue("owner=sarah" in falas[0] && "motivo=opiniao-so-texto-259" in falas[0], falas[0])
-        assertTrue(logs.any { it == "motores da sessão (partida): pack=0 tts=0 texto=1 tts_com_pacote=0" }, "$logs")
+        e.speak("Peça solta.", VoiceSpec(), emptyList(), "sarah", true) {}
+        e.speak("Frase comum sem clipe.", VoiceSpec(), emptyList(), "sarah", false) {}
+        e.speak("Pulo certeiro.", VoiceSpec(), listOf("BORDAO.acerto.2"), "sarah", true) {}
+        assertTrue(logs.any { "owner=sarah" in it && "motor=tts" in it && "motivo=opiniao-sem-clipe" in it }, "$logs")
+        assertTrue(logs.any { "owner=sarah" in it && "motor=texto" in it }, "$logs")
+        assertEquals(1, logs.count { "motor=pack" in it }, "com clipe, o clipe vence o TTS: $logs")
     }
 
     /** AC voz-gate: sem pacote baixado, a fala da Sarah que cai em texto aparece no log e no resumo (sem-clipe / pacote-baixando). */
@@ -183,7 +208,7 @@ class VoiceGateInvariantsTest {
     }
 
     private companion object {
-        const val KNOWN_FAMILIES_WITHOUT_NAME = 110 // dívida conhecida (lote 5 / docs/aceite/voz-inventario-tts.md); só pode cair
+        const val KNOWN_FAMILIES_WITHOUT_NAME = 98 // dívida conhecida (lote 5 / docs/aceite/voz-inventario-tts.md); só pode cair
         val PACK: String = """{"schema":1,"coachId":"sarah","voiceVersion":1,"lines":{
 "859d8bb3fdac2f077bb4200a0ecb3eccd4261473658fbf09a0b357dc7e106c01":{"id":"BORDAO.acerto.2","text":"Pulo certeiro.","pack":"base","durationMs":1584,"bytes":10}}}"""
     }

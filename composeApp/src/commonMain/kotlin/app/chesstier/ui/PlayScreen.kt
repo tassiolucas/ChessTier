@@ -48,6 +48,7 @@ import app.chesstier.match.HistoryCursor
 import app.chesstier.match.MatchPose
 import app.chesstier.match.MatchUiState
 import app.chesstier.match.placementAtPly
+import app.chesstier.match.placementsAlong
 import app.chesstier.resources.Res
 import app.chesstier.resources.match_plate_academy
 import app.chesstier.resources.match_plate_free
@@ -60,6 +61,8 @@ import app.chesstier.resources.match_review_engine
 import app.chesstier.resources.match_review_punish
 import app.chesstier.resources.match_review_win
 import app.chesstier.resources.match_review_open
+import app.chesstier.resources.match_review_open_free
+import app.chesstier.resources.match_engine_name
 import app.chesstier.resources.allStringResources
 import androidx.compose.foundation.background
 import app.chesstier.resources.match_tier_up_title
@@ -116,6 +119,7 @@ import app.chesstier.resources.match_new_black
 import app.chesstier.resources.match_new_white
 import app.chesstier.resources.match_viewing_history
 import app.chesstier.resources.match_challenge_notice
+import app.chesstier.resources.match_free_notice
 import app.chesstier.ui.match.MatchContent
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -137,6 +141,17 @@ object MatchPlate {
     }
 
     fun introShown(requested: Boolean, free: Boolean): Boolean = requested && !free
+}
+
+/** Notice shown before the first move: the journey challenge text, or the Jogo livre one (fixed Elo, no floor to win) when the opponent was picked in the free-play sheet (AC-JOG-13). */
+object MatchNotice {
+    enum class Kind { None, Challenge, Free }
+
+    fun of(opponentId: String?, free: Boolean, gameActive: Boolean, noMoves: Boolean): Kind = when {
+        opponentId == null || !gameActive || !noMoves -> Kind.None
+        free -> Kind.Free
+        else -> Kind.Challenge
+    }
 }
 
 private const val DEFAULT_CLOCK_MS = 600_000L
@@ -206,6 +221,10 @@ fun PlayScreen(
     var blackMs by remember { mutableStateOf(DEFAULT_CLOCK_MS) }
     LaunchedEffect(facade) { facade.badges.collect { badge = it } }
     LaunchedEffect(moves.size) { storedCursor = cursor }
+    // #773: a jump through the history walks every ply in between (fast, then slowing down); the board follows [walk], the move bar too.
+    val positions = remember(moves) { placementsAlong(moves) }
+    val walk = rememberHistoryWalk(cursor.shownPly, if (positions != null) moves.size else cursor.shownPly)
+    val reviewWalk = rememberHistoryWalk(review?.shownPly ?: 0, review?.let { if (it.positions != null) it.review else it.index to it.review })
     LaunchedEffect(facade) {
         while (true) {
             facade.checkFlag()
@@ -243,11 +262,11 @@ fun PlayScreen(
     LaunchedEffect(fen) { promotion.cancel() }
 
     // Board interaction: only on the live position, on the player's turn (drag, or tap piece then target).
-    val interaction = remember(game, screenMode, gameActive, userColor, cursor.isLive) {
+    val interaction = remember(game, screenMode, gameActive, userColor, cursor.isLive, walk.atRest) {
         val g = game
         val myTurn = g != null && userColor != null &&
             (g.sideToMove == 'w') == (userColor == PlayerColor.WHITE)
-        if (!cursor.isLive || !screenMode || !gameActive || g == null || !myTurn) {
+        if (!cursor.isLive || !walk.atRest || !screenMode || !gameActive || g == null || !myTurn) {
             null
         } else {
             val legal = g.legalMoves()
@@ -287,25 +306,34 @@ fun PlayScreen(
         ?: Roster.all.first()
     val color = userColor ?: PlayerColor.WHITE
     val rv = review
-    val shownName = opponent.name
+    // AC-JOG-12: o Jogo livre (e a revisão dele) não tem tutor: só o tabuleiro e o motor.
+    val lastReviewTutorless by facade.lastReviewTutorless.collectAsState()
+    val tutorless = facade.tutorlessGame || rv?.tutorless == true || (!gameActive && lastReview != null && lastReviewTutorless)
+    val shownName = if (tutorless) stringResource(Res.string.match_engine_name) else opponent.name
     val playedUci by facade.playedUci.collectAsState()
     val bookTrail = remember(playedUci, facade.inOpeningBookMatch) { facade.bookTrail(playedUci) }
     val face by facade.expression.collectAsState()
     val state = MatchUiState.of(opponent.floor, shownName, color, gameActive, fen, whiteMs, blackMs, moves, reviewing = rv != null).copy(expression = face)
     // The engine thinking is the base face of the tutor (#622).
     LaunchedEffect(state.pose) { facade.onOpponentThinking(state.pose == MatchPose.Thinking) }
-    val history = remember(moves, cursor.viewed) {
-        cursor.viewed?.let { ply -> placementAtPly(moves, ply) }
-            ?.let { if (orientation == BoardOrientation.Rotated) rotatePlacement180(it) else it }
-    }
+    val history = remember(moves, positions, walk.shown, cursor.isLive, cursor.viewed) {
+        val ply = if (positions != null) walk.shown else cursor.shownPly
+        val past = !(cursor.isLive && ply == moves.size)
+        if (past) (positions?.getOrNull(ply) ?: cursor.viewed?.let { placementAtPly(moves, it) }) else null
+    }?.let { if (orientation == BoardOrientation.Rotated) rotatePlacement180(it) else it }
+    // The review walks from one key moment to the next through the moves of the game; without them (or if they do not match) it jumps.
+    val reviewPlacement = rv?.let { r -> r.positions?.getOrNull(reviewWalk.shown) ?: r.placement }
+    val boardSlideMs = if (rv != null) reviewWalk.slideMs else walk.slideMs
     // Marked terms ([[term]]) stay in the text: the bubble underlines them and opens the glossary.
     val spoken = feed.firstOrNull()
+    val noticeKind = MatchNotice.of(opponentId, facade.inFreeMatch, gameActive, moves.isEmpty())
     val bubble = when {
         !cursor.isLive -> stringResource(Res.string.match_viewing_history)
         // The first speech waits up to 4 s for a cold voice pack: show "thinking" instead of a stale balloon (#657).
         speechWaiting -> stringResource(Res.string.match_bubble_thinking)
         // Before the first move of a challenge or proof game: who, which level, and that the strength adapts.
-        opponentId != null && gameActive && moves.isEmpty() ->
+        noticeKind == MatchNotice.Kind.Free -> stringResource(Res.string.match_free_notice, opponent.name, facade.freeElo ?: opponent.eloMin)
+        noticeKind == MatchNotice.Kind.Challenge ->
             stringResource(Res.string.match_challenge_notice, opponent.name, opponent.eloMin, opponent.eloMax)
         spoken != null -> spoken
         state.pose == MatchPose.Thinking -> stringResource(Res.string.match_bubble_thinking)
@@ -318,7 +346,9 @@ fun PlayScreen(
         speechCue = speechCue,
         showAllAtOnce = showAllAtOnce,
         cursor = cursor,
+        barPly = walk.shown,
         gameOver = gameOver != null,
+        withTutor = !tutorless,
         onBack = onBack,
         onMenu = { menuOpen = true },
         onNavigate = { ply -> storedCursor = cursor.navigateTo(ply) },
@@ -355,7 +385,7 @@ fun PlayScreen(
                 ReviewDetailCard(detail)
                 ReviewButtons(rv.hasPrevious, rv.hasNext, onPrevious = { facade.reviewStep(-1) }, onNext = { facade.reviewStep(1) }, onClose = { facade.closeReview() })
             } else if (!gameActive && teaching == null && lastReview?.moments?.isNotEmpty() == true) {
-                DsButton(stringResource(Res.string.match_review_open, LocalCoach.current.withArticle), { facade.openReview() }, Modifier.fillMaxWidth())
+                DsButton(if (tutorless) stringResource(Res.string.match_review_open_free) else stringResource(Res.string.match_review_open, LocalCoach.current.withArticle), { facade.openReview() }, Modifier.fillMaxWidth())
             }
             swap?.let {
                 SwapBanner(
@@ -373,19 +403,21 @@ fun PlayScreen(
         },
     ) {
         Box(Modifier.board().testTag("play-board")) {
+            androidx.compose.runtime.CompositionLocalProvider(LocalSlideMs provides boardSlideMs) {
             ChessBoardView(
-                placement = rv?.placement?.let { p -> if (orientation == BoardOrientation.Rotated) rotatePlacement180(p) else p }
+                placement = reviewPlacement?.let { p -> if (orientation == BoardOrientation.Rotated) rotatePlacement180(p) else p }
                     ?: history ?: placement,
                 userColor = rv?.userColor ?: swap?.challenge?.solver?.let { if (it == app.chesstier.analysis.Side.BLACK) PlayerColor.BLACK else PlayerColor.WHITE } ?: userColor,
                 orientation = orientation,
-                highlight = if (rv != null || !cursor.isLive) null else highlight,
-                checkSquare = if (cursor.isLive) checkSquare else null,
+                highlight = if (rv != null || !cursor.isLive || !walk.atRest) null else highlight,
+                checkSquare = if (cursor.isLive && walk.atRest) checkSquare else null,
                 interaction = boardInput(interaction, swapInput, swapOpen = swap != null, teaching = teaching != null, reviewing = rv != null),
-                arrows = rv?.arrows ?: teaching?.arrows ?: notationArrow,
+                arrows = rv?.let { if (reviewWalk.atRest) it.arrows else emptyList() } ?: teaching?.arrows ?: notationArrow,
                 flashSquares = (notationFocus as? NotationFocus.Square)?.let { setOf(it.square) }.orEmpty(),
                 arrangeMarks = if (rv == null) arrangeMarks else emptySet(),
                 modifier = Modifier.fillMaxWidth(),
             )
+            }
             promotion.pending?.let { request ->
                 // Matches the board's size: the scrim fills the Box that wraps it.
                 PromotionPicker(

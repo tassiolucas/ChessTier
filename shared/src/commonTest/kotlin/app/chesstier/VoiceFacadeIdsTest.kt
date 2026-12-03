@@ -97,7 +97,7 @@ class VoiceFacadeIdsTest {
         val facade = TrainingFacade(
             random = Random(1), board = MockChessnutBoard(), analyst = MaterialAnalysisEngine(1), progress = progress,
             writer = writer, speech = SpeechQueue(engine, CoroutineScope(Dispatchers.Unconfined)), voicePack = repo,
-        )
+        ).also { it.assumePresented("sarah") } // AC-VOZ-16: Sarah já apresentada nas Lições
         facade.initialize()
         repo.prepare("sarah")
         // Bordão (1 em 3) + frase: o texto inteiro não está no manifest, só os ids dos dois.

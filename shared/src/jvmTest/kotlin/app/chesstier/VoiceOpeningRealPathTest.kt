@@ -85,6 +85,7 @@ class VoiceOpeningRealPathTest {
         val queue = SpeechQueue(engine, scope, coverage = VoiceCoverage { summaries += "@${testScheduler.currentTime} $it" })
         val progress = LocalProgressRepository(InMemoryKeyValueStore())
         progress.saveProfile(PlayerProfile().copy(coachId = "sarah"))
+        progress.markIntroVideoSeen("sarah") // AC-VOZ-16: ela só fala depois de apresentada nas Lições
         val facade = TrainingFacade(
             random = Random(seed), board = MockChessnutBoard(), analyst = MaterialAnalysisEngine(1), progress = progress,
             speech = queue, voicePack = repo, writer = BankLoadingWriter(Random(seed), loadCatalog = { catalog }, loadBank = { null }, warn = {}),

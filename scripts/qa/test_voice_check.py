@@ -63,6 +63,61 @@ class VoiceCheckTest(unittest.TestCase):
         self.assertTrue(run(good, "sem-cortada"))
         self.assertFalse(run([L("12:00:00.000", "play A 1")], "sem-cortada"))
 
+    # AC-VOZ-05 (critério 1), medido no que o app controla: toque→corte em até 300 ms; a demora de pedido→fala→play sob carga é só informativa.
+    def test_ac_voz_05_tap_to_cut_is_the_gated_number_and_the_clip_load_is_informative(self):
+        def tap(cut_dt, play_dt):
+            return [fala("12:00:00.000", "A"), L("12:00:00.100", "play A 1"),
+                    L("12:00:02.000", "tempo toque acao=proxima-posicao dt=0"),
+                    L("12:00:02.050", f"tempo corte acao=proxima-posicao dt={cut_dt}"),
+                    L("12:00:02.900", "tempo posicao acao=proxima-posicao dt=900"),
+                    L("12:00:03.200", "tempo pedido acao=proxima-posicao dt=1200"),
+                    L("12:00:03.300", "tempo fala acao=proxima-posicao dt=1300"),
+                    L("12:00:04.000", f"tempo play acao=proxima-posicao dt={play_dt}")]
+        info = []
+        # Emulador sobrecarregado: o clipe só toca 2,0 s depois do toque, mas o corte foi em 50 ms: passa (antes reprovava por cortada→play).
+        self.assertFalse(vc.check("\n".join(tap(50, 2000)), ["toque-corte-ms=300"], info))
+        self.assertTrue(any("toque→corte 50 ms" in i and "play=2000ms" in i for i in info))
+        # O app demorando para cortar (defeito que o critério pega): reprova.
+        self.assertTrue(run(tap(450, 2000), "toque-corte-ms=300"))
+        self.assertTrue(run([fala("12:00:00.000", "A")], "toque-corte-ms=300"))  # o app nem registrou o toque
+        # Com `espera` da legenda (AC-VOZ-14) é o fim da espera que conta.
+        waited = tap(50, 900)
+        waited.insert(3, L("12:00:02.100", "tempo espera acao=proxima-posicao dt=100"))
+        self.assertFalse(run(waited, "toque-corte-ms=300"))
+
+    # AC-VOZ-05: o toque tem de pegar uma fala EM CURSO; senão o roteiro é inconclusivo (carga), não regressão.
+    def test_ac_voz_05_tap_must_hit_a_speech_in_progress(self):
+        toque = L("12:00:02.000", "tempo toque acao=proxima-posicao dt=0")
+        self.assertFalse(run([L("12:00:00.100", "play A 1"), toque], "toque-em-fala"))
+        self.assertTrue(run([toque], "toque-em-fala"))  # a fala ainda nem tinha tocado
+        done = [L("12:00:00.100", "play A 1"), L("12:00:01.500", "balão sarah com áudio [A] 1/1"), toque]
+        self.assertTrue(run(done, "toque-em-fala"))  # a fala já tinha acabado: nada a cortar
+
+    # AC-VOZ-13: o erro grave corta a fala de rotina (`por: erro grave`); qualquer outro corte sem toque reprova.
+    def test_ac_voz_13_alert_cut_is_the_only_cut(self):
+        alert = [L("12:00:00.000", "balão sarah cortada [OPINIAO.x.1] 0/1 (cortadas 1) por: erro grave")]
+        other = [L("12:00:00.000", "balão sarah cortada [OPINIAO.x.1] 0/1 (cortadas 1) por: balão novo")]
+        self.assertFalse(run(alert, "cortada-por=erro-grave", "cortadas-so-por=erro-grave"))
+        self.assertTrue(run([L("12:00:00.000", "play A 1")], "cortada-por=erro-grave"))  # o alerta não cortou
+        self.assertTrue(run(other, "cortada-por=erro-grave"))
+        self.assertTrue(run(other, "cortadas-so-por=erro-grave"))
+
+    # AC-VOZ-13: a fala da treinadora e a narração do adversário saem nessa ordem (balão concluído de cada uma), mesmo sem clipe em disco.
+    def test_ac_voz_13_balloon_order(self):
+        ok = [L("12:00:00.000", "balão sarah sem áudio [OPINIAO.queen_early_poor.1] 1/1"), L("12:00:03.000", "balão sarah com áudio [PARTIDA.mova.1] 2/2")]
+        self.assertFalse(run(ok, "ordem-balao=OPINIAO,PARTIDA.mova"))
+        self.assertTrue(run(ok[::-1], "ordem-balao=OPINIAO,PARTIDA.mova"))
+        self.assertTrue(run(ok[:1], "ordem-balao=OPINIAO,PARTIDA.mova"))  # a narração nunca saiu
+
+    # AC-VOZ-07 (aberturas): a Sarah diz o nome de cada abertura (NOME.27 Vienense, NOME.37 Londres, NOME.09 Caro-Kann), nessa ordem; id exato, sem prefixo (NOME.09 != NOME.090).
+    def test_ac_voz_07_opening_names_spoken_in_order(self):
+        ok = [fala("12:00:00.000", "NOME.27"), fala("12:00:30.000", "PARTIDA.mova.1"), fala("12:01:00.000", "NOME.37"), fala("12:02:00.000", "NOME.09")]
+        self.assertFalse(run(ok, "fala-id=NOME.27,NOME.37,NOME.09"))
+        self.assertTrue(run(ok[:2] + ok[3:], "fala-id=NOME.27,NOME.37,NOME.09"))  # Londres sem nome
+        self.assertTrue(run([fala("12:00:00.000", "NOME.090")], "fala-id=NOME.09"))  # prefixo não vale
+        self.assertTrue(run([fala("12:00:00.000", "NOME.37", owner="phael")], "fala-id=NOME.37"))  # só a Sarah conta
+        self.assertTrue(run(ok[::-1], "fala-id=NOME.27,NOME.37,NOME.09"))  # fora de ordem
+
     # AC-REV-02: cena, porquê e lição em sequência, sem corte (o defeito do walk de 27/11: só a lição tocava).
     # AC-REV-02 (reteste #685): MAPA.volta.1 cortada ao abrir a revisão não reprova; cortada de REV.* reprova; sem prefixo o rigor é geral.
     def test_ac_rev_02_cut_check_scoped_to_review_prefix(self):
@@ -113,7 +168,7 @@ class AcScriptsTest(unittest.TestCase):
     book = {k: v for k, v in json.load(open(os.path.join(ROOT, "docs", "aceite", "status.json"))).items()}
 
     def test_scripts_exist_and_each_voice_token_is_known(self):
-        self.assertEqual(len(self.ac), 13)
+        self.assertEqual(len(self.ac), 16)
         for f in self.ac:
             toks = vc.tokens_of_script(os.path.join(ROOT, ".maestro", f))
             for t in toks:  # token desconhecido reprova com a mensagem "token desconhecido"
@@ -131,9 +186,17 @@ class AcScriptsTest(unittest.TestCase):
         for f in self.ac:
             for m in re.finditer(r'visible:\s*"([^"]*\.\*[^"]*)"', open(os.path.join(ROOT, ".maestro", f), encoding="utf-8").read()):
                 alts = m.group(1).split("|")
-                if not any(a.startswith(("Posição", "Lance-chave", "Lição")) for a in alts):
+                # "Jogo livre contra Sarah.*" é o aviso de abertura (match_free_notice, strings.xml), não fala do catálogo (#792, gate v9).
+                if not any(a.startswith(("Posição", "Lance-chave", "Lição", "Jogo livre contra")) for a in alts):
                     for a in alts:
                         self.assertTrue(any(re.fullmatch(a, t, re.S) for t in texts), f"{f}: nenhuma fala do catálogo casa com {a!r}")
+
+    def test_free_match_opening_notice_asserted_by_scripts_is_the_app_string(self):
+        # AC-VOZ-01/03/04/06/07/11/12 (gate v9): os roteiros esperam "Jogo livre contra Sarah.*"; o texto vem de match_free_notice.
+        xml = open(os.path.join(ROOT, "composeApp/src/commonMain/composeResources/values/strings.xml"), encoding="utf-8").read()
+        self.assertRegex(xml, r'name="match_free_notice">Jogo livre contra %1\$s ')
+        for n in ("01", "03", "04", "06", "07", "11", "12"):
+            self.assertIn('visible: "Jogo livre contra Sarah.*"', open(os.path.join(ROOT, ".maestro", f"ac-voz-{n}.yaml"), encoding="utf-8").read())
 
     def test_asserted_ui_texts_exist_in_strings_xml(self):
         xml = open(os.path.join(ROOT, "composeApp/src/commonMain/composeResources/values/strings.xml"), encoding="utf-8").read()

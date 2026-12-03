@@ -53,6 +53,25 @@ class DebugSeedTest {
         assertEquals(7, profile.gamesPlayed) // the sample game does not count for the rating
     }
 
+    // Gate v8 (AC-VOZ-16): o atalho free-play/setup?coach=sarah&firstSteps=1&games=4 não apresentava a Sarah (completed=0, vídeo não visto),
+    // então a sheet "Contra quem você joga?" não a oferecia. `presented=sarah` marca o vídeo visto, sem mexer na regra de produto.
+    @Test
+    fun `presented marks the tutor as presented while firstSteps and coach alone do not_ACVOZ16`() = runTest {
+        suspend fun presentedAfter(params: Map<String, String>): Boolean {
+            val store = InMemoryKeyValueStore()
+            DebugSeed.parse(params)!!.apply(store)
+            val repo = LocalProgressRepository(store)
+            return app.chesstier.lessons.TutorPresentation.presented(
+                "sarah", setOf("sarah").filter { repo.introVideoSeen(it) }.toSet(),
+                app.chesstier.lessons.LessonsProgress(mapOf("sarah" to repo.getLessonProgress("sarah"))),
+            )
+        }
+        val base = mapOf("coach" to "sarah", "firstSteps" to "1", "games" to "4", "elo" to "800")
+        assertFalse(presentedAfter(base))
+        assertTrue(presentedAfter(base + ("presented" to "sarah")))
+        assertNull(DebugSeed.parse(base + ("presented" to "Sarah Lia")))
+    }
+
     @Test
     fun `first steps alone unlocks lesson 1 and leaves the rest`() = runTest {
         val store = InMemoryKeyValueStore()
@@ -89,6 +108,49 @@ class DebugSeedTest {
         assertNull(debugFreeMatch(mapOf("fen" to "not a fen")))
         assertNull(debugFreeMatch(mapOf("color" to "green")))
         assertNull(debugFreeMatch(mapOf("elo" to "-5")))
+    }
+
+    /** Lote 5 (#759), QA do PR #766: `moves=` prova uma abertura sem a Maia (AC-JOG-07: o atalho entra na partida livre). */
+    @Test
+    fun `free match moves list takes san or uci, and any illegal move refuses the launch`() {
+        assertEquals(listOf("d2d4", "d7d5", "c1f4"), debugFreeMatch(mapOf("moves" to "d4,d5,Bf4"))!!.script)
+        assertEquals(listOf("e2e4", "e7e5", "g1f3"), debugFreeMatch(mapOf("moves" to "e2e4,e5,Nf3"))!!.script)
+        assertEquals(emptyList(), debugFreeMatch(emptyMap())!!.script)
+        assertNull(debugFreeMatch(mapOf("moves" to "d4,d5,Bf5"))) // c1 bishop cannot reach f5
+        assertNull(debugFreeMatch(mapOf("moves" to "")))
+        assertNull(debugFreeMatch(mapOf("moves" to "d4,zz")))
+    }
+
+    // AC-JOG-13 (#792), gate v7: `tutor=` põe o tutor já escolhido na partida livre (o mesmo FreeMatchSetup da sheet): Stockfish e o Elo fixo dele.
+    @Test
+    fun `free match tutor param picks the opponent like the sheet does, and an unknown tutor refuses the launch`() {
+        val sarah = debugFreeMatch(mapOf("tutor" to "sarah", "moves" to "e4,e5,Nc3"))!!
+        assertEquals("sarah", sarah.tutorId)
+        assertEquals(app.chesstier.engine.EngineKind.STOCKFISH, sarah.engine)
+        assertEquals(app.chesstier.game.freeTutorElo("sarah"), sarah.elo)
+        assertEquals(800, debugFreeMatch(mapOf("tutor" to "sarah", "oelo" to "800"))!!.elo)
+        assertNull(debugFreeMatch(emptyMap())!!.tutorId) // sem `tutor`, o motor sem tutor (AC-JOG-12)
+        assertNull(debugFreeMatch(mapOf("tutor" to "ninguem")))
+    }
+
+    @Test
+    fun `scripted engine answers from the script and only then wakes the real engine`() = runTest {
+        val real = object : app.chesstier.engine.ChessEngine {
+            var started = 0
+            override suspend fun start(settings: app.chesstier.engine.EngineSettings) { started++ }
+            override suspend fun stop() {}
+            override suspend fun bestMove(game: app.chesstier.chess.ChessGame) = app.chesstier.chess.Move("a2", "a3")
+            override suspend fun analyse(game: app.chesstier.chess.ChessGame, depth: Int) = app.chesstier.engine.EngineAnalysis(null, emptyList())
+        }
+        val engine = ScriptedEngine(real, listOf("d2d4", "d7d5", "c1f4"), null)
+        engine.start(app.chesstier.engine.EngineSettings())
+        val g = app.chesstier.chess.ChessGame()
+        g.applyMove(app.chesstier.chess.Move("d2", "d4"))
+        assertEquals("d7d5", engine.bestMove(g).uci())
+        assertEquals(0, real.started)
+        g.applyMove(app.chesstier.chess.Move("d7", "d5")); g.applyMove(app.chesstier.chess.Move("c1", "f4")); g.applyMove(app.chesstier.chess.Move("a7", "a6"))
+        assertEquals("a2a3", engine.bestMove(g).uci()) // fora do roteiro: a engine de verdade assume
+        assertEquals(1, real.started)
     }
 
     /** QA #678: `elo=1500` showed 400 (clamped to Sarah's band) and `coach=lia` showed Sarah (the floor character). */
@@ -160,6 +222,8 @@ class DebugSeedTest {
         assertEquals(null, DebugFreeSpeech.parse(emptyMap()).getOrThrow())
         assertEquals(DebugFreeSpeech.LONG, DebugFreeSpeech.parse(mapOf("fala" to "longa")).getOrThrow())
         assertEquals(DebugFreeSpeech.TEACHING, DebugFreeSpeech.parse(mapOf("fala" to "ensino")).getOrThrow())
+        assertEquals(DebugFreeSpeech.SEQUENCE, DebugFreeSpeech.parse(mapOf("fala" to "sequencia")).getOrThrow()) // AC-VOZ-13
+        assertEquals(DebugFreeSpeech.SEVERE_MISTAKE, DebugFreeSpeech.parse(mapOf("fala" to "erro-grave")).getOrThrow()) // AC-VOZ-13
         assertTrue(DebugFreeSpeech.parse(mapOf("fala" to "curta")).isFailure)
     }
 }

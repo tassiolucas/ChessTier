@@ -116,7 +116,7 @@ class DryRunTest(unittest.TestCase):
         code = gp.main(["lia", "--dry-run", "--out", tempfile.gettempdir() + "/never_created_pack",
                         "--voice-file", "nope.json"], env={}, out=out, err=err)
         self.assertEqual(code, 0, err.getvalue())
-        self.assertIn("Falas no banco: 624", out.getvalue())
+        self.assertRegex(out.getvalue(), r"Falas no banco: \d{3,}")  # o banco da Lia cresce; a contagem exata não é o que o teste prova
         self.assertNotIn("Traceback", err.getvalue())
 
 
@@ -345,6 +345,44 @@ class RealFfmpegTest(unittest.TestCase):
             self.assertAlmostEqual(media.duration_ms(final), 2000, delta=400)
 
 
+# ------------------------------------------- treatment B (#652, AC-VOZ-09)
+
+TREATMENT_B = ("highpass=f=70,equalizer=f=250:t=q:w=1.0:g=2,equalizer=f=3500:t=q:w=1.2:g=-3,deesser=i=0.7,"
+               "highshelf=f=5000:g=-7,lowpass=f=7000,loudnorm=I=-19:TP=-3:LRA=11")
+
+
+class TreatmentBTest(unittest.TestCase):
+    def test_ac_voz_09_pack_filter_is_exactly_treatment_b(self):
+        self.assertEqual(gp.MP3_FILTER, TREATMENT_B)
+
+    def test_ac_voz_09_pack_media_sends_treatment_b_to_ffmpeg(self):
+        calls = []
+        media = gp.PackMedia()
+        media._run = lambda *args: calls.append(args)
+        media.finish(b"raw", Path("out.mp3"))
+        args = calls[0]
+        self.assertEqual(args[args.index("-af") + 1], TREATMENT_B)
+        self.assertEqual(args[args.index("-ar") + 1], "24000")
+        self.assertEqual(args[args.index("-b:a") + 1], "96k")
+
+    def test_offline_reprocesses_the_cache_without_any_api_call_or_key(self):
+        env = EventsEnv(self)
+        env.run_events("--yes", client=TimedClient())          # fills the API cache
+        shutil.rmtree(env.folder)                              # new version = new folder, same raw audio
+        code, out, err = env.run_events("--yes", "--offline", client=None, env={})
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual(len(env.manifest()["lines"]), 19)
+
+    def test_offline_with_a_line_missing_from_the_cache_fails_before_generating_anything(self):
+        env = EventsEnv(self)
+        env.run_events("--yes", "--limit", "3", client=TimedClient())
+        shutil.rmtree(env.folder)
+        code, out, err = env.run_events("--yes", "--offline", client=None, env={})
+        self.assertEqual(code, gp.EXIT_ERROR)
+        self.assertIn("sem áudio bruto", err)
+        self.assertFalse(env.folder.exists() and any(env.folder.glob("*.mp3")))
+
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -559,7 +597,7 @@ class EventsTest(unittest.TestCase):
         pairs += [(gp.GREETING_ID, gp.GREETING)]
         pairs += [(f"BORDAO.{g}.{n}", t) for g in gp.BORDAO_GROUPS for n, t in enumerate(groups[g], 1)]
         plan = gp.build_events_plan(pairs, "sarah", 1)
-        self.assertEqual(len(plan.utterances), 349 + 53 + 212 + 45)  # lote 1 (#580) + the 53 lessons (#625/#637/#639) + 212 fixed lines (#651) + 45 of lote 4 (lesson puzzles, opening ideas)
+        self.assertEqual(len(plan.utterances), 348 + 53 + 212 + 45 + 98)  # lote 1 (#580, 348 depois que a main tirou REV.cena.custou.1) + the 53 lessons (#625/#637/#639) + 212 fixed lines (#651) + 45 of lote 4 (lesson puzzles, opening ideas) + 98 opening names of lote 5 (#759, still without audio)
         self.assertEqual(plan.duplicates, 0)
         lessons = [u for u in plan.utterances if u.line_id.startswith("LICAO.")]
         self.assertEqual(len(lessons), 53)

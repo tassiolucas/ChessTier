@@ -162,7 +162,7 @@ class FacadeReviewTest {
     }
 
     private suspend fun finishedGameScenario() {
-        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine())
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine()).also { it.assumePresented("sarah") } // AC-VOZ-16: Sarah já apresentada nas Lições
         facade.setTeachMode(TeachMode.NEVER)
         facade.startGame(PlayerColor.WHITE)
         facade.simulateUci("f2f3")
@@ -198,7 +198,7 @@ class FacadeReviewTest {
             val facade = TrainingFacade(
                 random = Random(1), board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine(),
                 sessions = app.chesstier.data.SessionRepository(store),
-            )
+            ).also { it.assumePresented("sarah") } // AC-VOZ-16: Sarah já apresentada nas Lições
             facade.setTeachMode(TeachMode.NEVER)
             facade.restoreLastSession()
             assertTrue(facade.gameActive.value)
@@ -225,7 +225,7 @@ class FacadeReviewTest {
             val facade = TrainingFacade(
                 random = Random(1), board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine(),
                 writer = app.chesstier.coach.writer.CatalogWriter(catalog, Random(1)),
-            )
+            ).also { it.assumePresented("sarah") } // AC-VOZ-16: Sarah já apresentada nas Lições
             val moment = KeyMoment(9, "Qg4", "d1g4", true, AFTER_E3_E5, bestUci = "g1f3", bestSan = "Nf3", quality = "BLUNDER", playerWinBefore = 80.0, playerWinAfter = 30.0)
             val record = app.chesstier.data.GameRecord(id = "g", result = "0-1", keyMoments = listOf(moment))
             assertTrue(facade.openReview(record))
@@ -241,7 +241,7 @@ class FacadeReviewTest {
     @Test
     fun tutorWithoutCatalogReviewsInSilenceAndKeepsTheDetail() = runTest {
         withContext(Dispatchers.Default) {
-            val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine())
+            val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine()).also { it.assumePresented("sarah") } // AC-VOZ-16: Sarah já apresentada nas Lições
             val moment = KeyMoment(9, "Qg4", "d1g4", true, AFTER_E3_E5, bestUci = "g1f3", bestSan = "Nf3", quality = "BLUNDER", playerWinBefore = 80.0, playerWinAfter = 30.0, bestPv = listOf("g1f3", "b8c6"))
             assertTrue(facade.openReview(app.chesstier.data.GameRecord(id = "g", result = "0-1", keyMoments = listOf(moment))))
             assertEquals(emptyList(), facade.reviewScript.value)
@@ -251,7 +251,7 @@ class FacadeReviewTest {
 
     @Test
     fun oldGameWithoutKeyMomentsHasNoReviewAndLeavesTheFeedAlone() = runTest {
-        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine())
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine()).also { it.assumePresented("sarah") } // AC-VOZ-16: Sarah já apresentada nas Lições
         val feedBefore = facade.coachFeed.value
         val old = app.chesstier.data.GameRecord(id = "old", playedAt = "2026-01-01T00:00:00Z", result = "0-1", pgn = "1. f3 e5 2. g4 Qh4#", userColor = "white", engineElo = 1200)
         assertFalse(facade.openReview(old))
@@ -279,7 +279,7 @@ class FacadeGameOverMemoryTest {
         withContext(Dispatchers.Default) {
             val repo = app.chesstier.data.LocalProgressRepository(app.chesstier.data.InMemoryKeyValueStore())
             repeat(2) {
-                val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = Pastor(), analyst = MaterialAnalysisEngine(), progress = repo)
+                val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = Pastor(), analyst = MaterialAnalysisEngine(), progress = repo).also { it.assumePresented("sarah") } // AC-VOZ-16: Sarah já apresentada nas Lições
                 facade.setTeachMode(TeachMode.NEVER)
                 playPastor(facade)
                 assertFalse(facade.gameActive.value)
@@ -302,7 +302,7 @@ class FacadeGameOverMemoryTest {
             repeat(2) { stats = app.chesstier.memory.StatsUpdater.apply(stats, listOf(hit(app.chesstier.insight.Concept.EARLY_QUEEN)), null, 0.0).stats }
             repeat(2) { stats = app.chesstier.memory.StatsUpdater.apply(stats, listOf(hit(app.chesstier.insight.Concept.CASTLES)), null, 0.0).stats }
             repo.saveStats(stats)
-            val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine(), progress = repo)
+            val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine(), progress = repo).also { it.assumePresented("sarah") } // AC-VOZ-16: Sarah já apresentada nas Lições
             facade.setTeachMode(TeachMode.NEVER)
             val spoken = kotlinx.coroutines.channels.Channel<app.chesstier.coach.director.UtteranceSpec>(kotlinx.coroutines.channels.Channel.UNLIMITED)
             // UNDISPATCHED: a inscrição no fluxo já está ativa antes de qualquer lance ou game_over.
@@ -350,7 +350,7 @@ class FacadeReviewSpeechStopTest {
         val facade = TrainingFacade(
             random = Random(1), board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine(), speech = speech,
             writer = app.chesstier.coach.writer.CatalogWriter(catalog, Random(1)),
-        )
+        ).also { it.assumePresented("sarah") } // AC-VOZ-16: Sarah já apresentada nas Lições
         val moment = KeyMoment(9, "Qg4", "d1g4", true, AFTER_E3_E5, bestUci = "g1f3", bestSan = "Nf3", quality = "BLUNDER", playerWinBefore = 80.0, playerWinAfter = 30.0)
         withContext(Dispatchers.Default) {
             assertTrue(facade.openReview(app.chesstier.data.GameRecord(id = "g", result = "0-1", keyMoments = listOf(moment))))

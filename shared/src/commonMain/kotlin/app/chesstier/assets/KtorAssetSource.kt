@@ -13,15 +13,26 @@ import kotlinx.coroutines.CancellationException
 
 /** Read-only public URLs only: no credentials of any kind live in the app. */
 class KtorAssetSource(private val http: HttpClient, private val manifestUrl: String = MANIFEST_URL) : AssetSource {
-    override suspend fun manifest(): String? = try {
-        val r = http.get(manifestUrl)
+    override suspend fun manifest(): String? = manifestFrom(manifestUrl) ?: R2Hosts.legacyOf(manifestUrl)?.let { manifestFrom(it) }
+
+    private suspend fun manifestFrom(url: String): String? = try {
+        val r = http.get(url)
         if (r.status == HttpStatusCode.OK) r.bodyAsText() else null
     } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
 
-    override suspend fun fetch(url: String, from: Long, sink: AssetSink): Boolean = try {
+    /** Tries [url]; if it is on the current R2 host and failed before delivering any byte, tries the same object on the legacy host. */
+    override suspend fun fetch(url: String, from: Long, sink: AssetSink): Boolean {
+        val started = BooleanArray(1)
+        if (fetchFrom(url, from, sink, started)) return true
+        val legacy = R2Hosts.legacyOf(url)
+        return legacy != null && !started[0] && fetchFrom(legacy, from, sink, started)
+    }
+
+    private suspend fun fetchFrom(url: String, from: Long, sink: AssetSink, started: BooleanArray): Boolean = try {
         http.prepareGet(url) { if (from > 0) header(HttpHeaders.Range, "bytes=$from-") }.execute { r ->
             val partial = r.status == HttpStatusCode.PartialContent
             if (!partial && r.status != HttpStatusCode.OK) return@execute false
+            started[0] = true
             sink.begin(resumed = partial) // a plain 200 ignored our Range: start over
             val channel = r.bodyAsChannel()
             val buffer = ByteArray(64 * 1024)
@@ -35,6 +46,6 @@ class KtorAssetSource(private val http: HttpClient, private val manifestUrl: Str
     } catch (e: CancellationException) { throw e } catch (_: Exception) { false }
 
     companion object {
-        const val MANIFEST_URL = "https://pub-5c1f24bd7127460f93ad539d4927bad2.r2.dev/assets.json"
+        const val MANIFEST_URL = "${R2Hosts.CURRENT}/assets.json"
     }
 }

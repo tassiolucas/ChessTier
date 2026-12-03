@@ -108,7 +108,7 @@ class AppFacadeVoiceWalkTest {
             voicePack = repo,
             writer = createDefaultCoachWriter(Random.Default),
             random = Random(1),
-        )
+        ).also { it.assumePresented("sarah") } // AC-VOZ-16: Sarah já apresentada nas Lições
         return App(facade, repo, logs, tts)
     }
 

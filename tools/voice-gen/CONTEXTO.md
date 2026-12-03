@@ -11,9 +11,17 @@ Regra do Tássio: tudo que for pesado de processamento roda aqui no PC local, n�
 ## Decisões já tomadas
 - Hospedagem: **Cloudflare R2**, free tier (10 GB, 1M escritas, 10M leituras/mês, egress grátis).
   Conta e bucket já criados; alerta de uso por bytes de storage configurado (~9 GB).
+  **Migração (02/12/2026, pedido do Tássio)**: todo o conteúdo do bucket `chesstier-videos` (2755 objetos, tamanho+ETag conferidos)
+  foi copiado para o bucket **`chesstier-content`**, com as mesmas chaves (`assets.json`, `sarah/1`, `sarah/2`, `v1/...`).
+  URL pública nova: `https://pub-8c0c94397695464aaca3878ae54a5c04.r2.dev` (a antiga, `https://pub-5c1f24bd7127460f93ad539d4927bad2.r2.dev`,
+  fica só como fallback por UMA versão do app: `R2Hosts.LEGACY`). `publish_pack.py` publica em `chesstier-content` pela variável
+  **`R2_BUCKET_CONTENT`** (não lê mais `R2_BUCKET`).
   Não usar a URL `r2.dev` em produção (rate limited); usar Worker em `*.workers.dev` ou domínio próprio.
 - Formato final: **MP3 mono, 24 kHz, 96 kbps** (64 kbps gerava estridência), com tratamento suave:
-  `highpass=f=70,equalizer=f=3500:t=q:w=1.2:g=-3,deesser=i=0.4,highshelf=f=7000:g=-5,lowpass=f=10000,loudnorm=I=-19:TP=-3:LRA=11`
+  `highpass=f=70,equalizer=f=250:t=q:w=1.0:g=2,equalizer=f=3500:t=q:w=1.2:g=-3,deesser=i=0.7,highshelf=f=5000:g=-7,lowpass=f=7000,loudnorm=I=-19:TP=-3:LRA=11`
+  (**tratamento B**, escolha do Tássio em 30/11/2026, issue #652, AC-VOZ-09; fonte: `MP3_FILTER` em `generate_pack.py`, travado por teste.
+  O filtro antigo, `highpass=f=70,equalizer=f=3500:t=q:w=1.2:g=-3,deesser=i=0.4,highshelf=f=7000:g=-5,lowpass=f=10000,loudnorm=...`, gerou o pacote `sarah/1`.
+  Trocar o filtro muda os hashes (o hash leva a versão): sempre uma `voiceVersion` nova; a `sarah/2` é a da B.)
 - Nome do arquivo = hash do conteúdo (coachId|voiceVersion|texto) + `manifest.json` versionado (ver issues).
 - `coachId` só aceita `^[a-z0-9-]+$` (mesma regra do Worker e do `publish_pack.py`; `generate_pack.py` rejeita o resto).
 - **Voz desejada**: garoto de ~19 anos, **masculino**, mineiro de BH, confiante, simpático, calmo e paciente,

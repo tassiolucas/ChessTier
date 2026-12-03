@@ -44,7 +44,8 @@ data class AssetManifest(
 
         /** Boundary: anything malformed (JSON, hash shape, path escaping the cache, non-https base) is rejected as a whole. */
         fun parse(text: String): AssetManifest? {
-            val m = runCatching { json.decodeFromString(serializer(), text) }.getOrNull() ?: return null
+            val parsed = runCatching { json.decodeFromString(serializer(), text) }.getOrNull() ?: return null
+            val m = parsed.copy(base = R2Hosts.migrate(parsed.base))
             val ok = m.version >= 1 && m.base.startsWith("https://") && m.base.endsWith("/") &&
                 m.packs.values.all { p -> p.files.all { it.size > 0 && hex.matches(it.sha256) && safe(it.path) } } &&
                 m.training.all { (key, e) -> key.substringBefore('/') in TRAINING_TRACKS && key.count { it == '/' } == 1 &&

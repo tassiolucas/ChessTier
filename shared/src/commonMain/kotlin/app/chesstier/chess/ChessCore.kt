@@ -147,6 +147,17 @@ class ChessGame private constructor(private val board: CharArray) {
 
     /** Notação algébrica padrão (SAN) de um lance legal nesta posição. */
     fun san(move: Move): String {
+        val after = copy().also { it.applyUnchecked(move) }
+        val suffix = when {
+            after.isCheckmate() -> "#"
+            after.inCheck() -> "+"
+            else -> ""
+        }
+        return sanWithoutSuffix(move, legalMoves()) + suffix
+    }
+
+    /** SAN sem o "+"/"#": não precisa testar xeque-mate, que é o custo de [san]. [legal] são os lances legais de agora (a desambiguação olha os rivais). */
+    private fun sanWithoutSuffix(move: Move, legal: List<Move>): String {
         val from = squareIndex(move.from)
         val to = squareIndex(move.to)
         val piece = board[from]
@@ -162,7 +173,7 @@ class ChessGame private constructor(private val board: CharArray) {
             }
             else -> buildString {
                 append(kind.uppercaseChar())
-                val rivals = legalMoves().filter {
+                val rivals = legal.filter {
                     it.to == move.to && it.from != move.from && board[squareIndex(it.from)] == piece
                 }
                 if (rivals.isNotEmpty()) {
@@ -178,13 +189,7 @@ class ChessGame private constructor(private val board: CharArray) {
                 append(move.to)
             }
         }
-        val after = copy().also { it.applyUnchecked(move) }
-        val suffix = when {
-            after.isCheckmate() -> "#"
-            after.inCheck() -> "+"
-            else -> ""
-        }
-        return base + suffix
+        return base
     }
 
     /** Converte SAN ("Nf3", "exd5", "O-O", "e8=Q+") ou UCI em lance legal. */
@@ -193,7 +198,7 @@ class ChessGame private constructor(private val board: CharArray) {
         if (clean.isEmpty()) return null
         val legal = legalMoves()
         Move.fromUci(clean)?.let { uci -> legal.firstOrNull { it == uci }?.let { return it } }
-        return legal.firstOrNull { san(it).trimEnd('+', '#') == clean }
+        return legal.firstOrNull { sanWithoutSuffix(it, legal) == clean }
     }
 
     // ---------------------------------------------------------------- internos

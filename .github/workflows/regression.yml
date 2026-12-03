@@ -2,7 +2,8 @@ name: Regressivo
 
 # Suíte completa, incluindo testes de tela (screenshots), tour e cenários do simulador.
 # Disparo manual: Actions > Regressivo > Run workflow (ou `gh workflow run regression.yml`).
-# Agendado: só roda se a repository variable REGRESSION_SCHEDULE for "on".
+# Agendado: TODA NOITE na main, 06:17 UTC (03:17 BRT). Cada shard roda todos os testes e coleta todas as falhas
+# (gradle --continue, matrix sem fail-fast); o job "regressivo" publica no Step Summary a lista completa de falhas de todos os shards.
 on:
   workflow_dispatch:
     inputs:
@@ -10,7 +11,9 @@ on:
         description: "Number of parallel shards for the desktop suite (JSON array of indexes)"
         default: "[0,1,2]"
   schedule:
-    - cron: "0 5 * * 1" # Mondays 05:00 UTC
+    # todo dia 06:17 UTC = 03:17 BRT. Minuto :17 de propósito: o GitHub atrasa/descarta schedules no :00 sob carga
+    # (em 02/12 o '0 6 * * *' não disparou). Schedule sempre roda no branch padrão, a main.
+    - cron: "17 6 * * *"
 
 permissions:
   contents: read
@@ -21,7 +24,6 @@ concurrency:
 
 jobs:
   shared:
-    if: github.event_name != 'schedule' || vars.REGRESSION_SCHEDULE == 'on'
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 120
     steps:
@@ -37,7 +39,6 @@ jobs:
           always-upload: "true"
 
   desktop:
-    if: github.event_name != 'schedule' || vars.REGRESSION_SCHEDULE == 'on'
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 120
     strategy:
@@ -51,8 +52,9 @@ jobs:
           google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
       # screenTests=all: logic + screens + tour + simulator, split in shards by test class.
       - name: desktopTest completo (shard ${{ matrix.shard }})
-        # Teto do passo (o shard leva ~30 min): estourou, o report e os uploads abaixo ainda rodam (if: always()). Por teste: -PperTestTimeoutSec.
-        timeout-minutes: 50
+        # Teto do passo folgado (110) dentro do teto do job (120): só serve de rede de segurança. Teste travado é morto pelo watchdog
+        # por teste (-PperTestTimeoutSec, padrão 1500 s). Estourou o passo: o report e os uploads abaixo ainda rodam (if: always()).
+        timeout-minutes: 110
         run: >
           ./gradlew :composeApp:desktopTest -PscreenTests=all
           -PshardIndex=${{ matrix.shard }} -PshardCount=${{ strategy.job-total }}
@@ -99,11 +101,23 @@ jobs:
           what: screenshots/tour/simulador (shard ${{ matrix.shard }})
 
   regressivo:
-    if: always() && (github.event_name != 'schedule' || vars.REGRESSION_SCHEDULE == 'on')
+    if: always()
     needs: [shared, desktop]
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v5
+      # Relatórios JUnit de todos os shards (um diretório por artefato: relatorios-regression-shared, relatorios-regression-desktop-N).
+      - name: Baixar relatórios de todos os shards
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@v5
+        with:
+          pattern: relatorios-regression-*
+          path: resultados
+      - name: Resumo único das falhas (todos os shards)
+        if: always()
+        run: python3 -I .github/scripts/test-summary.py --por-grupo resultados >> "$GITHUB_STEP_SUMMARY"
       - name: Verificar jobs
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}

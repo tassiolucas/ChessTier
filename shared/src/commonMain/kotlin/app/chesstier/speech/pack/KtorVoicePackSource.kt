@@ -1,5 +1,6 @@
 package app.chesstier.speech.pack
 
+import app.chesstier.assets.R2Hosts
 import app.chesstier.platform.logError
 import app.chesstier.platform.logInfo
 import io.ktor.client.HttpClient
@@ -61,7 +62,11 @@ class KtorVoicePackSource(
 ) : VoicePackSource {
     override suspend fun fetchText(url: String): String? = fetchBytes(url)?.decodeToString()
 
-    override suspend fun fetchBytes(url: String): ByteArray? {
+    /** Falhou na R2 atual: tenta o mesmo objeto no host antigo (só por uma versão do app; ver [R2Hosts]). */
+    override suspend fun fetchBytes(url: String): ByteArray? =
+        fetchOnce(url) ?: R2Hosts.legacyOf(url)?.let { fetchOnce(it) }
+
+    private suspend fun fetchOnce(url: String): ByteArray? {
         val name = shortName(url)
         var wait = policy.backoffMs
         for (attempt in 1..policy.maxAttempts) {

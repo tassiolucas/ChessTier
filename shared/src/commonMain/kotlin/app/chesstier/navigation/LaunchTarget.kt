@@ -27,6 +27,12 @@ sealed interface LaunchAction {
 
     /** Solves the first position of the puzzle stop on screen (`puzzle/<N>?solve=1`), so the script reaches "Próxima posição". */
     data object SolvePuzzle : LaunchAction
+
+    /** Like [SolvePuzzle] (`puzzle/<N>?solve=1&fala=longa`), and once solved the coach says a known LONG line (several clips) so a tap on "Próxima posição" always lands on a speech in progress (AC-VOZ-05). */
+    data object SolvePuzzleLongSpeech : LaunchAction
+
+    /** `lessons/trail?scroll=top|bottom` (debug): the list of 15 lessons opens at that [end] instead of at the next lesson. */
+    data class ScrollLessons(val end: app.chesstier.qa.DebugListScroll) : LaunchAction
 }
 
 /**
@@ -81,10 +87,12 @@ object LaunchTarget {
     }
 
     /** The action [target] needs once the app is up, built from [freeMatch] for `free-match`; null when it only needs the stack. */
-    fun action(target: String?, freeMatch: app.chesstier.game.FreeMatchSetup? = null, solve: Boolean = false, fen: String? = null, speech: app.chesstier.qa.DebugFreeSpeech? = null): LaunchAction? {
+    fun action(target: String?, freeMatch: app.chesstier.game.FreeMatchSetup? = null, solve: Boolean = false, fen: String? = null, speech: app.chesstier.qa.DebugFreeSpeech? = null, scroll: app.chesstier.qa.DebugListScroll? = null): LaunchAction? {
         val parts = target?.split('/') ?: return null
         return when {
-            solve && parts.first() in setOf("puzzle", "lesson") && stop(parts, puzzle = true) != null -> LaunchAction.SolvePuzzle
+            solve && parts.first() in setOf("puzzle", "lesson") && stop(parts, puzzle = true) != null ->
+                if (speech == app.chesstier.qa.DebugFreeSpeech.LONG) LaunchAction.SolvePuzzleLongSpeech else LaunchAction.SolvePuzzle
+            scroll != null && parts == listOf("lessons", "trail") -> LaunchAction.ScrollLessons(scroll)
             parts == listOf("review", "last") -> LaunchAction.OpenLastReview
             parts == listOf("free-match") -> freeMatch?.let { LaunchAction.StartFreeMatch(it, speech) }
             parts.first() == "lesson-match" -> {

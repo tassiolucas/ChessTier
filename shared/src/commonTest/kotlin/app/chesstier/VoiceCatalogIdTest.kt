@@ -40,7 +40,7 @@ private const val GARFO = "4aa7ae550a911a655d621e404c8b4788ae9e99e25fcd09b00a31b
 private const val PULO = "859d8bb3fdac2f077bb4200a0ecb3eccd4261473658fbf09a0b357dc7e106c01"
 private const val MATE = "7874872dfdb4783b73aaa713ac7fce0c226a1add6e62f0b0774dfa7bdb545144"
 
-/** Três entradas do manifest real da Sarah (https://pub-5c1f24bd7127460f93ad539d4927bad2.r2.dev/sarah/1/manifest.json): ids, textos, hashes, durações e tamanhos como publicados. */
+/** Três entradas do manifest real da Sarah (https://pub-8c0c94397695464aaca3878ae54a5c04.r2.dev/sarah/1/manifest.json): ids, textos, hashes, durações e tamanhos como publicados. */
 private const val REAL_MANIFEST = """{"schema":1,"coachId":"sarah","voiceVersion":1,"generatedAt":"2026-11-24T02:44:47Z","lines":{
 "$MATE":{"id":"ALERTA.mate1.1","text":"Cuidado: eu tenho xeque-mate no próximo lance se você deixar. Defenda o rei agora.","pack":"base","tag":"concerned","durationMs":5736,"bytes":69164,"alignment":"$MATE.json"},
 "$GARFO":{"id":"TATICA.garfo.1","text":"Isso é um garfo: uma peça só ataca duas. Eu salvo uma e você leva a outra.","pack":"base","tag":"excited","durationMs":5736,"bytes":69164,"alignment":"$GARFO.json"},

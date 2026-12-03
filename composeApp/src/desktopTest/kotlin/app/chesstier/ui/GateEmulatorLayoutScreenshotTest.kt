@@ -159,7 +159,7 @@ class GateEmulatorLayoutScreenshotTest {
                 ChessTierTheme(night = false) {
                     PaperBackground {
                         // The Rápido rhythms are open, as the Dono saw the screen, so every clock button is on screen.
-                        FreeSetupContent(EngineKind.HUMAN_MAIA, 1100, FreeMatchColor.WHITE, FreeClockCategory.RAPID, FreeClockCategory.RAPID.rhythms[0], CommonBoardSet.CLASSICO, {}, {}, {}, {}, {}, {}, {}, {})
+                        FreeSetupContent(EngineKind.HUMAN_MAIA, 1100, FreeMatchColor.WHITE, FreeClockCategory.RAPID, FreeClockCategory.RAPID.rhythms[0], CommonBoardSet.CLASSICO, {}, {}, {}, {}, {}, {}, {})
                     }
                 }
             }

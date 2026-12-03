@@ -30,6 +30,7 @@ import kotlinx.coroutines.withTimeout
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -62,6 +63,38 @@ class FreeMatchTest {
         assertEquals(PlayerColor.BLACK, facade.userColor.value)
         assertEquals(CommonBoardSet.FIRI, facade.boardPreference.selected)
         assertTrue((facade.remainingMs(PlayerColor.WHITE) ?: 0) > 200_000)
+    }
+
+    /** AC-JOG-13 critério 5: com tutor escolhido a partida usa o Elo do setup e não é reajustada pela faixa do tutor. */
+    @Test
+    fun chosenTutorKeepsTheFixedEloOfTheSetup() = runTest {
+        val engine = FreeMatchEngine()
+        val facade = facade(engine)
+        facade.beginFreeMatch(setup.copy(elo = 900, tutorId = "carol"))
+        assertEquals("carol", facade.freeTutorId)
+        facade.startMarkedGame("carol")
+        assertEquals(900, engine.started.last().elo)
+    }
+
+    /** AC-JOG-12 x AC-JOG-13 critério 5: motor = sem tutor; tutor escolhido = partida contra ele (busto/nome), e a próxima partida com o motor volta a ser sem tutor. */
+    @Test
+    fun tutorlessOnlyWhenTheEngineIsTheOpponent() = runTest {
+        val facade = facade(FreeMatchEngine())
+        facade.beginFreeMatch(setup.copy(tutorId = "carol"))
+        facade.startMarkedGame("carol")
+        assertFalse(facade.tutorlessGame)
+        facade.beginFreeMatch(setup)
+        facade.startMarkedGame(null)
+        assertTrue(facade.tutorlessGame)
+    }
+
+    /** AC-JOG-13 critério 2: o facade só lista o tutor depois que a pessoa o viu apresentado nas Lições. */
+    @Test
+    fun onlyAPresentedTutorIsOffered() = runTest {
+        val facade = facade(FreeMatchEngine())
+        assertEquals(emptyList(), facade.presentedTutors())
+        facade.markIntroVideoSeen("sarah")
+        assertEquals(listOf("sarah"), facade.presentedTutors())
     }
 
     @Test

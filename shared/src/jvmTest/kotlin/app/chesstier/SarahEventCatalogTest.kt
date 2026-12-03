@@ -27,15 +27,15 @@ class SarahEventCatalogTest {
             Line(o.getValue("id").jsonPrimitive.content, o.getValue("texto").jsonPrimitive.content)
         }
 
-    @Test fun loadsAll336LinesFromTheJson() {
-        assertEquals(336, catalog().size)
+    @Test fun loadsAll335LinesFromTheJson() {
+        assertEquals(335, catalog().size) // 336 menos REV.cena.custou.1 (#737)
     }
 
     /** Eventos e bordões: toda fala do catálogo leva a tag de voz do pacote publicado (#622). */
     @Test fun everyLineAndFlourishHasAVoiceTag() {
         val root = Json.parseToJsonElement(file.readText()).jsonObject
         val items = listOf("eventos", "bordoes").flatMap { section -> (root.getValue(section) as JsonArray).map { section to it.jsonObject } }
-        assertEquals(336 + 12, items.size, "eventos + bordões")
+        assertEquals(335 + 12, items.size, "eventos + bordões")
         val untagged = items.filter { (_, o) -> o["tag"]?.jsonPrimitive?.content.isNullOrBlank() }.map { (s, o) -> "$s/${o.getValue("id").jsonPrimitive.content}" }
         assertTrue(untagged.isEmpty(), "falas sem tag: $untagged")
         val unknown = items.map { (_, o) -> o.getValue("tag").jsonPrimitive.content }.toSet() - KNOWN_TAGS
@@ -45,7 +45,7 @@ class SarahEventCatalogTest {
     @Test fun theCatalogParserExposesTagsAndExpressions() {
         val catalog = EventCatalog.parse(file.readText())
         val falas = (Json.parseToJsonElement(file.readText()).jsonObject["falas"] as JsonArray).size
-        assertEquals(336 + falas, catalog.size, "eventos + falas fixas (#651)")
+        assertEquals(335 + falas, catalog.size, "eventos + falas fixas (#651)")
         assertEquals(0, catalog.family("ESTADO").count { it.tag == null })
         assertEquals(listOf("confident"), catalog.variants("ESTADO", "virada_ruim").map { it.expression }.distinct())
         assertEquals(setOf("playful", "concerned", "calm"), listOf("acerto", "alerta", "calma").flatMap { catalog.flourishes(it) }.map { it.tag }.toSet())

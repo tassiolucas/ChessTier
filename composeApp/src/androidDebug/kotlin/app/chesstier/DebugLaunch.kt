@@ -5,6 +5,7 @@ import android.content.Intent
 import app.chesstier.data.SharedPreferencesStore
 import app.chesstier.qa.DebugSeed
 import app.chesstier.qa.DebugFreeSpeech
+import app.chesstier.qa.DebugListScroll
 import app.chesstier.qa.debugFreeMatch
 import app.chesstier.navigation.LaunchRequest
 import app.chesstier.navigation.LaunchTarget
@@ -16,7 +17,7 @@ private const val EXTRA_SKIP_WELCOME = "skipWelcome"
 
 /** Launch parameters: the URI query (`?elo=900&completed=10`) over the intent extras of the same name (`-e elo 900`). */
 private fun paramsOf(intent: Intent): Map<String, String> {
-    val keys = DebugSeed.KEYS + setOf("fen", "color", "engine", "board", "solve", "oelo", "fala")
+    val keys = DebugSeed.KEYS + setOf("fen", "color", "engine", "board", "solve", "oelo", "fala", "scroll", "moves", "tutor")
     val fromExtras = keys.mapNotNull { k -> intent.extras?.get(k)?.toString()?.let { k to it } }.toMap()
     val uri = intent.data?.takeIf { it.scheme == SCHEME }
     val fromUri = uri?.queryParameterNames?.associateWith { uri.getQueryParameter(it).orEmpty() }.orEmpty()
@@ -37,7 +38,10 @@ internal fun debugLaunchFrom(intent: Intent?): LaunchRequest? {
     val params = paramsOf(intent)
     // `fala=` is only for free-match; an unknown value refuses the launch like any other bad parameter.
     val speech = DebugFreeSpeech.parse(params).getOrElse { return null }
-    val action = LaunchTarget.action(target, debugFreeMatch(params), solve = params["solve"] == "1", fen = params["fen"], speech = speech)
+    // `scroll=` is only for `lessons/trail`; an unknown value, or the param on another target, refuses the launch.
+    val scroll = DebugListScroll.parse(params).getOrElse { return null }
+    val action = LaunchTarget.action(target, debugFreeMatch(params), solve = params["solve"] == "1", fen = params["fen"], speech = speech, scroll = scroll)
+    if (scroll != null && action == null) return null
     // A `free-match` with an invalid setup (or a `lesson-match` with a bad `fen`) is no launch at all, rather than an empty screen.
     if ((target == "free-match" || target?.startsWith("lesson-match/") == true) && action == null) return null
     return LaunchRequest(stack, intent.getBooleanExtra(EXTRA_SKIP_WELCOME, false) || uri?.host == "seed" || params.isNotEmpty(), action)

@@ -1,6 +1,7 @@
 package app.chesstier.lessons
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.runComposeUiTest
 import app.chesstier.TrainingFacade
 import app.chesstier.board.MockChessnutBoard
@@ -54,6 +55,38 @@ class LessonPuzzleVoiceQueueTest {
 
     @Test fun everyBalloonGoesThroughTheQueueWhenTheAudioNeverComes() = lessonRun(SlowPackEngine(delayMs = 100, arrives = false))
 
+    /** Motor que anota o instante (relógio real) de cada fala pedida ao áudio. */
+    private class RecordingEngine : SpeechEngine {
+        override val available = true
+        val said = CopyOnWriteArrayList<String>()
+        override fun speak(text: String, voice: VoiceSpec, onDone: () -> Unit) { said += text; onDone() }
+        override fun stop() {}
+    }
+
+    /**
+     * AC-VOZ-14.2 / AC-VOZ-05 (#754, QA 30/11): a posição nova com lance do adversário começa a falar na hora (até 300 ms),
+     * sem esperar a animação do lance do adversário (450 ms + deslize + 350 ms), e sem narrar o lance (AC-TRE-17).
+     * O relógio da tela fica parado em 100 ms: a abertura ainda não terminou, e a Sarah já tem de estar falando.
+     */
+    @Test fun acVoz14_theNextPositionSpeaksBeforeTheOpponentMoveAnimationEnds() = runComposeUiTest {
+        val engine = RecordingEngine()
+        val facade = TrainingFacade(
+            board = MockChessnutBoard(), random = Random(1),
+            speech = SpeechQueue(engine),
+            puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = { readLessonPack(it) },
+        )
+        runBlocking { facade.initialize(); facade.completeFirstSteps() }
+        check(runBlocking { facade.startTrailPuzzle(stop, trail) })
+        check(facade.puzzleRun.value?.lead != null) { "a posição precisa ter lance do adversário para provar a abertura" }
+        mainClock.autoAdvance = false
+        setContent { ChessTierTheme(night = false) { PaperBackground { LessonPuzzleScreen(facade, trail, stop) {} } } }
+        mainClock.advanceTimeBy(100)
+        val deadline = System.nanoTime() + 3_000_000_000L
+        while (engine.said.isEmpty() && System.nanoTime() < deadline) { mainClock.advanceTimeBy(0); Thread.sleep(20) }
+        assertTrue(engine.said.isNotEmpty(), "com a abertura do adversário ainda rodando (100 ms de relógio), a Sarah não falou nada")
+        assertTrue(engine.said.none { it.contains("O adversário jogou") }, "o treino narrou o lance do adversário: ${engine.said}")
+    }
+
     private fun lessonRun(engine: SpeechEngine) = runComposeUiTest {
         val log = CopyOnWriteArrayList<String>()
         val facade = TrainingFacade(
@@ -87,8 +120,54 @@ class LessonPuzzleVoiceQueueTest {
         scope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
 
         val balloons = shown.distinct()
-        assertTrue(balloons.size >= 3 && balloons.any { it.startsWith("O adversário jogou") }, "a lição mostrou balões (inclusive o de estado): $balloons")
+        assertTrue(balloons.size >= 2, "a lição mostrou balões (inclusive o de estado): $balloons")
+        // AC-TRE-17 (#753): no treino o balão nunca narra o lance do adversário, nem em texto nem em voz.
+        assertTrue(balloons.none { it.startsWith("O adversário jogou") }, "o treino narrou o lance do adversário: $balloons")
+        assertTrue(log.none { it.contains("O adversário jogou") }, "o rastreio ChessTier/Voice tem a narração do adversário no treino: $log")
         val missing = balloons.filter { b -> log.none { it.startsWith("balão sarah") && it.contains("[" + b.take(40).trim()) } }
         assertTrue(missing.isEmpty(), "balões sem passar pela fila: $missing\nlog: $log")
+    }
+
+    /** Motor que, a cada fala pedida ao áudio, anota o texto e o balão que a tela da lição mostra (ou vai mostrar) naquele instante. */
+    private class SyncEngine : SpeechEngine {
+        lateinit var facade: TrainingFacade
+        val pairs = CopyOnWriteArrayList<Pair<String, String?>>()
+        override val available = true
+        override fun speak(text: String, voice: VoiceSpec, onDone: () -> Unit) { pairs += text to facade.lessonShown.value; onDone() }
+        override fun stop() {}
+    }
+
+    /**
+     * AC-VOZ-05 (gate v6, rc-20261201b): o atalho `puzzle/<N>?solve=1&fala=longa` tocava a fala longa com o balão de OUTRA fala na tela
+     * ("Muito bem…", o acerto), porque a tela da lição só mostra o texto que ela mesma pede. Regra: em toda transição, o balão é o texto
+     * da fala em reprodução (legenda == áudio) e o texto da fala longa chega à tela.
+     */
+    @Test fun acVoz05_theLongDebugSpeechShowsItsOwnBalloonWhileItPlays() = runComposeUiTest {
+        val engine = SyncEngine()
+        val facade = TrainingFacade(
+            board = MockChessnutBoard(), random = Random(1), writer = app.chesstier.ui.createDefaultCoachWriter(Random(1000)),
+            speech = SpeechQueue(engine),
+            puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = { readLessonPack(it) },
+        )
+        engine.facade = facade
+        runBlocking { facade.initialize(); facade.completeFirstSteps() }
+        val pack = runBlocking { readLessonPack(Roster.all.first { it.id == trail.tutorId }.floor) }!!
+        check(runBlocking { facade.startTrailPuzzle(stop, trail) })
+        setContent { ChessTierTheme(night = false) { PaperBackground { LessonPuzzleScreen(facade, trail, stop) {} } } }
+        val scope = CoroutineScope(Dispatchers.Default)
+        scope.launch { facade.playDebugPuzzleLongSpeech() }
+        val sol = pack.positions.first { it.id == facade.puzzleRun.value!!.puzzleId }.solution
+        var ply = 0
+        while (facade.puzzleRun.value?.solved == false) { runBlocking { facade.puzzleMove(sol[ply]) }; ply += 2 }
+        // Relógio real (o de parede): se o defeito voltar, o teste reprova em vez de ficar esperando a tela que nunca vem.
+        val deadline = System.nanoTime() + 30_000_000_000L
+        fun onScreen() = onAllNodesWithText("Dama cedo vira alvo", substring = true).fetchSemanticsNodes().isNotEmpty()
+        while (!(engine.pairs.any { it.first.startsWith("Dama cedo vira alvo") } && onScreen()) && System.nanoTime() < deadline) { waitForIdle(); Thread.sleep(50) }
+        assertTrue(engine.pairs.any { it.first.startsWith("Dama cedo vira alvo") }, "a fala longa não foi pedida ao áudio: ${engine.pairs}")
+        assertTrue(onScreen(), "a fala longa tocou (${engine.pairs.map { it.first.take(20) to it.second?.take(20) }}) mas o balão dela nunca apareceu na tela")
+        scope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
+        // balão null = fala do coach da partida (boas-vindas do perfil novo), anterior ao balão da lição: fora desta regra.
+        val out = engine.pairs.filter { it.second != null && it.first != it.second }
+        assertTrue(out.isEmpty(), "balão diferente da fala em reprodução (fala to balão): $out")
     }
 }

@@ -29,7 +29,7 @@ class PlayFromHereTest {
 
     private suspend fun facade() = TrainingFacade(
         random = Random(1), board = MockChessnutBoard(), engine = TeachEngine("d8h4", "g8f6"),
-        analyst = MaterialAnalysisEngine(), progress = LocalProgressRepository(InMemoryKeyValueStore()),
+        analyst = MaterialAnalysisEngine(), progress = LocalProgressRepository(InMemoryKeyValueStore()).also { it.markIntroVideoSeen("sarah") }, // AC-VOZ-16
     ).also { it.setTeachMode(TeachMode.NEVER); it.initialize() }
 
     @Test
@@ -67,8 +67,9 @@ class PlayFromHereTest {
     private suspend fun feedAfterStarting(book: BookPlan?): List<String> {
         val f = TrainingFacade(
             random = Random(1), board = MockChessnutBoard(), engine = TeachEngine("d8h4"),
-            analyst = MaterialAnalysisEngine(), progress = LocalProgressRepository(InMemoryKeyValueStore()),
+            analyst = MaterialAnalysisEngine(), progress = LocalProgressRepository(InMemoryKeyValueStore()).also { it.markIntroVideoSeen("sarah") }, // AC-VOZ-16
         )
+        f.markIntroVideoSeen("sarah") // AC-VOZ-16: apresentada nas Lições (sem initialize, o estado vem daqui)
         f.setTeachMode(TeachMode.NEVER)
         f.beginFreeMatch(FreeMatchSetup(EngineKind.STOCKFISH, 1500, FreeMatchColor.WHITE, CommonBoardSet.CLASSICO, book = book))
         f.startMarkedGame(null)
@@ -78,7 +79,7 @@ class PlayFromHereTest {
     @Test
     fun theBookGameHasNoTutorGreeting() = runTest {
         val tree = OpeningBookTree.build(listOf(BookLine(LineKind.CATALOG, "C20", "King's Pawn Game", listOf("e4", "e5")))).tree
-        assertEquals(true, feedAfterStarting(null).any { "Prazer em te conhecer" in it }, "control: a plain free game greets")
+        assertEquals(false, feedAfterStarting(null).any { "Prazer em te conhecer" in it }, "AC-JOG-12: nem a partida livre comum tem saudação de tutor")
         assertEquals(false, feedAfterStarting(BookPlan(tree)).any { "Prazer em te conhecer" in it })
     }
 }

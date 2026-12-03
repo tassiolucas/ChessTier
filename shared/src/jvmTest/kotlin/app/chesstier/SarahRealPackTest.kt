@@ -62,7 +62,7 @@ class SarahRealPackTest {
         assumeTrue(dir != null)
         val m = manifest()
         val events = (Json.parseToJsonElement(catalogFile.readText()).jsonObject["eventos"] as JsonArray).map { it as JsonObject }
-        assertEquals(336, events.size)
+        assertEquals(335, events.size)
         for (e in events) {
             val id = e.getValue("id").jsonPrimitive.content
             val clean = cleanForSpeech(e.getValue("texto").jsonPrimitive.content)

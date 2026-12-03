@@ -20,7 +20,8 @@ class VozSimulada(private val duracaoMs: Long = 1_200) : SpeechEngine {
     @Volatile private var atual: Int = 0
     private val relogio = Timer(true)
 
-    @Volatile private var falando = false
+    @Volatile var falando = false
+        private set
 
     /** Como o TTS de verdade: falar com outra fala em andamento corta a anterior. */
     override fun speak(text: String, voice: VoiceSpec, onDone: () -> Unit) {
@@ -43,7 +44,7 @@ class CenariosVozTest {
 
     @Test
     fun erroGraveInterrompeAFalaDeRotina() = VozSimulada().let { voz ->
-        simular("voz-erro-grave-interrompe", oponente = listOf("e7e6", "a7a6", "h8h7"), voz = voz) {
+        simular("voz-erro-grave-interrompe", oponente = listOf("e7e6", "a7a6", "h8h7"), voz = voz, apresentados = setOf("sarah")) { // AC-VOZ-16: só a Sarah apresentada fala
             abrirJogar()
             novaPartida(PlayerColor.WHITE)
             tocar("e2e3")

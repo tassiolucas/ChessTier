@@ -19,6 +19,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -38,6 +39,12 @@ BACKOFF_SECONDS = (2.0, 5.0)
 STOP_STATUSES = frozenset({401, 402, 429})
 EXIT_OK, EXIT_ERROR, EXIT_STOPPED = 0, 2, 3
 PACKS = ("base", "sob-demanda")
+# Finishing of every pack MP3: treatment B (#652, AC-VOZ-09), chosen by the owner on 2026-11-30. Changing it
+# changes the sound of the whole pack: it needs a new voiceVersion (the old files are immutable on R2).
+MP3_FILTER = (
+    "highpass=f=70,equalizer=f=250:t=q:w=1.0:g=2,equalizer=f=3500:t=q:w=1.2:g=-3,deesser=i=0.7,"
+    "highshelf=f=5000:g=-7,lowpass=f=7000,loudnorm=I=-19:TP=-3:LRA=11"
+)
 
 
 # ------------------------------------------------------------------ the plan
@@ -183,7 +190,13 @@ def resolve_voice(record: dict, voice_id: Optional[str], model: Optional[str]) -
 # ----------------------------------------------------------------- media (ffmpeg)
 
 class PackMedia(spike.FfmpegMedia):
-    """The spike's finishing filter plus a duration probe."""
+    """The pack's finishing filter ([MP3_FILTER], treatment B) plus a duration probe."""
+
+    def finish(self, raw_mp3: bytes, dest: Path) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "raw.mp3"
+            src.write_bytes(raw_mp3)
+            self._run("-i", str(src), "-af", MP3_FILTER, "-ac", "1", "-ar", "24000", "-b:a", "96k", str(dest))
 
     def duration_ms(self, path: Path) -> int:
         try:
@@ -354,13 +367,14 @@ def read_events(bank_path: Path, coach_id: str) -> list[tuple]:
         pairs = [(e["id"], e["texto"]) for e in data["eventos"]]
         pairs += [(e["id"], e["texto"]) for e in data.get("licoes", [])]
         pairs += [(e["id"], e["texto"], e["tag"]) for e in data.get("falas", [])]  # #651: a tag vem do catálogo
+        pairs += [(e["id"], e["texto"], e["tag"]) for e in data.get("nomes", [])]  # #759: nome falado das aberturas (lote 5)
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         raise SpikeError(f"{bank_path.name} não tem as seções 'eventos'/'licoes' no formato esperado.") from None
     if coach != coach_id:
         raise SpikeError(f"O banco {bank_path.name} é da coach '{coach}', não de '{coach_id}'.")
     ids = [p[0] for p in pairs]
     if len(set(ids)) != len(ids):
-        raise SpikeError("Há ids repetidos nas seções 'eventos', 'licoes' e 'falas'.")
+        raise SpikeError("Há ids repetidos nas seções 'eventos', 'licoes', 'falas' e 'nomes'.")
     return pairs
 
 
@@ -554,6 +568,9 @@ def parse_args(argv: Optional[list[str]]) -> argparse.Namespace:
                         help="modo catálogo: seção 'eventos' do banco + bordões da spec + saudação, via /with-timestamps")
     parser.add_argument("--spec", type=Path, default=SPEC_PATH, help="spec com o Anexo B dos bordões (modo --eventos)")
     parser.add_argument("--tutor-label", default=None, help="nome da linha de bordões na spec (padrão: coachId capitalizado)")
+    parser.add_argument("--offline", action="store_true",
+                        help="modo --eventos: só reprocessa o áudio bruto do cache da API; nunca chama a ElevenLabs "
+                             "(falha antes de tudo se alguma fala não estiver no cache)")
     parser.add_argument("--cache-dir", type=Path, help="cache das respostas da API (padrão: <out>/<coach>/.api-cache)")
     return parser.parse_args(argv)
 
@@ -628,6 +645,15 @@ def main(argv: Optional[list[str]] = None, env: Optional[dict] = None,
         return EXIT_ERROR
 
 
+class OfflineClient:
+    """--offline: any API call is a bug (the cache must cover everything), so it fails instead of spending credits."""
+
+    def tts_with_timestamps(self, *args, **kwargs):
+        raise SpikeError("--offline: uma chamada à API foi pedida; abortado sem gastar créditos.")
+
+    tts = tts_with_timestamps
+
+
 def main_events(args, bank_path, env, services, out, err, say) -> int:
     pairs = read_events(bank_path, args.coach_id)
     try:
@@ -655,14 +681,22 @@ def main_events(args, bank_path, env, services, out, err, say) -> int:
         return EXIT_OK
     if voice is None:
         raise SpikeError(f"Voz não definida: informe {' e '.join(missing)} ou registre a voz em {args.voice_file.name}.")
-    key = env.get(spike.ENV_KEY, "").strip()
-    if not key:
-        raise SpikeError(f"A variável de ambiente {spike.ENV_KEY} não está definida.")
+    if args.offline:
+        missing_audio = [u.line_id for u in pending if u not in cached]
+        if missing_audio:
+            raise SpikeError(f"--offline: {len(missing_audio)} fala(s) sem áudio bruto no cache {cache_dir} "
+                             f"(ex.: {', '.join(missing_audio[:3])}). Nada foi gerado e nenhum crédito foi gasto.")
+        key = ""
+    else:
+        key = env.get(spike.ENV_KEY, "").strip()
+        if not key:
+            raise SpikeError(f"A variável de ambiente {spike.ENV_KEY} não está definida.")
     if not pending:
         say("\nNada a gerar: o pacote já está completo.")
         return EXIT_OK
     services = services or Services()
-    result = run_timed_pack(pending, services.make_client(key), services.media, voice, folder, manifest,
+    client = OfflineClient() if args.offline else services.make_client(key)
+    result = run_timed_pack(pending, client, services.media, voice, folder, manifest,
                             cache_dir, say, services.sleep)
     if result.stopped:
         print(f"Erro: a API recusou a chamada e a geração parou ({result.stopped}). "
