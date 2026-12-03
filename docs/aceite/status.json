@@ -1054,5 +1054,17 @@
     "roteiro": "unit (FreeGameHasNoTutorTest) e desktop-print",
     "status": "pendente",
     "ultima_evidencia": "entregue (PR do #780); falta o vídeo no aparelho."
+  },
+  "AC-AUL-37": {
+    "issue": "#800",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "em desenvolvimento."
+  },
+  "AC-AUL-38": {
+    "issue": "#800",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "em desenvolvimento."
   }
 }
