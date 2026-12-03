@@ -905,6 +905,12 @@
     "status": "pendente",
     "ultima_evidencia": "em PR: KingPawnCommentaryOrderTest (vermelho sem a correção, verde com ela)."
   },
+  "AC-TUT-12": {
+    "issue": "Refs #527, #779",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "em PR: SarahApresentaUmaVezTest (vermelho na main, verde com a correção); falta o vídeo no aparelho."
+  },
   "AC-VID-01": {
     "issue": "#283, #282 (aberta, duplicada?), #397 (PR #414, #499)",
     "roteiro": "maestro",

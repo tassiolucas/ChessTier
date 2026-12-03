@@ -274,10 +274,16 @@ class WalkScriptTest(unittest.TestCase):
         self.assertNotIn("play-lesson\tOK", self.results(out))  # a tela não muda no fake: não pode dar falso-OK
 
     def test_play_lesson_passes_only_when_the_intro_vamos_do_zero_opens(self):
-        p, out, log = self.run_walk("--only", "play-lesson", ui=UI_TRAIL_FIRST_STEPS, ui2=UI_INTRO, FAKE_UI_AFTER_TAPS="1")
+        p, out, log = self.run_walk("--only", "play-lesson", ui=UI_TRAIL_FIRST_STEPS, ui2=UI_INTRO, FAKE_UI_AFTER_TAPS="1", WALK_LESSON1_AFTER_SKIP="0")
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertIn("input tap 900 500", log)
         self.assertIn("play-lesson\tOK", self.results(out))
+
+    def test_play_lesson_fails_when_the_intro_repeats_sarahs_presentation(self):
+        # AC-TUT-12: a intro "Vamos do zero." não pode trazer o banner "Oi! Eu sou a Sarah…"
+        banner = UI_INTRO.replace("</hierarchy>", '<node text="Oi! Eu sou a Sarah. Aqui a gente começa devagar" content-desc="" bounds="[0,700][1080,800]" /></hierarchy>')
+        p, out, log = self.run_walk("--only", "play-lesson", ui=UI_TRAIL_FIRST_STEPS, ui2=banner, FAKE_UI_AFTER_TAPS="1")
+        self.assertNotIn("play-lesson\tOK", self.results(out))
 
     def test_play_lesson_keeps_scrolling_while_first_steps_is_only_peeking_at_the_edge(self):
         # r4 do #594: a linha aparecia cortada na borda; o toque no centro (y>2400) caía fora da tela
