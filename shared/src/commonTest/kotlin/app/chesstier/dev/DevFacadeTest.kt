@@ -8,6 +8,7 @@ import app.chesstier.insight.Concept
 import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.JourneyProgress
 import app.chesstier.puzzle.Puzzle
+import app.chesstier.asSarahPack
 import app.chesstier.puzzle.PuzzleBank
 import app.chesstier.lessons.LessonState
 import app.chesstier.lessons.TutorLessons
@@ -28,7 +29,7 @@ class DevFacadeTest {
 
     private suspend fun facade(repo: LocalProgressRepository = LocalProgressRepository(InMemoryKeyValueStore())): TrainingFacade {
         repo.saveLessonProgress("sarah", LessonProgress(completed = 2))
-        return TrainingFacade(board = MockChessnutBoard(), progress = repo, random = Random(1), puzzleBank = bank).also { it.initialize() }
+        return TrainingFacade(board = MockChessnutBoard(), progress = repo, random = Random(1), lessonPacks = { bank.asSarahPack() }).also { it.initialize() }
     }
 
     @Test fun shakeOnlyAsksAndConfirmationTurnsItOn() = runTest {
