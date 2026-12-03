@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # AC-REL-10 (docs/aceite/release.md): o AAB que vai à Play leva o Stockfish enxuto (sem NNUE embutida).
 # Confere a fiação do CI, sem rede e sem Gradle:
-#  - play-internal.yml (bundleRelease) e tests.yml (job apk, medição) passam -PengineNetsOnDemand=true;
+#  - play-internal.yml (bundleRelease) e android.yml (job tamanho, medição no push da main) passam -PengineNetsOnDemand=true;
 #  - NDK com versão fixa e `make` existem nos runners (setup-ci para o GitHub-hosted, Dockerfile para o self-hosted);
 #  - prepareEngines religa quando a flag muda (senão um cache de build entrega o Stockfish cheio).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 fail() { echo "FAIL: $*" >&2; exit 1; }
 play=.github/workflows/play-internal.yml
-tests=.github/workflows/tests.yml
+tests=.github/workflows/android.yml
 setup=.github/actions/setup-ci/action.yml
 docker=infra/spacecloud/runner/Dockerfile
 gradle=composeApp/build.gradle.kts
@@ -19,7 +19,7 @@ grep -E 'gradlew .*bundleRelease' "$tests" | grep -q -- '-PengineNetsOnDemand=tr
   || fail "$tests: medição do AAB sem -PengineNetsOnDemand=true"
 
 grep -q 'ndk: "true"' "$play" || fail "$play: setup-ci sem ndk: \"true\""
-awk '/^  apk:/{f=1;next} /^  [a-z]/{f=0} f' "$tests" | grep -q 'ndk: "true"' || fail "$tests: job apk sem ndk: \"true\""
+awk '/^  tamanho:/{f=1;next} /^  [a-z]/{f=0} f' "$tests" | grep -q 'ndk: "true"' || fail "$tests: job tamanho sem ndk: \"true\""
 ver='[0-9]+\.[0-9]+\.[0-9]+'
 sv=$(grep -Eo "NDK_VERSION: $ver" "$setup" | grep -Eo "$ver" | sed -n 1p)
 dv=$(grep -Eo "ANDROID_NDK=ndk;$ver" "$docker" | grep -Eo "$ver" | sed -n 1p)

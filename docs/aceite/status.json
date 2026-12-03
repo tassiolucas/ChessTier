@@ -363,13 +363,13 @@
     "issue": "#705",
     "roteiro": "unit",
     "status": "pendente",
-    "ultima_evidencia": "em desenvolvimento."
+    "ultima_evidencia": "entregue (PR do #800); falta o vídeo no aparelho."
   },
   "AC-AUL-36": {
     "issue": "#704",
     "roteiro": "unit",
     "status": "pendente",
-    "ultima_evidencia": "em desenvolvimento."
+    "ultima_evidencia": "entregue (PR do #800); falta o vídeo no aparelho."
   },
   "AC-DEV-01": {
     "issue": "#231 (aberta)",
@@ -1066,5 +1066,17 @@
     "roteiro": "unit (FreeGameHasNoTutorTest) e desktop-print",
     "status": "pendente",
     "ultima_evidencia": "entregue (PR do #780); falta o vídeo no aparelho."
+  },
+  "AC-AUL-37": {
+    "issue": "#800",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR do #800); falta o vídeo no aparelho."
+  },
+  "AC-AUL-38": {
+    "issue": "#800",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR do #800); falta o vídeo no aparelho."
   }
 }

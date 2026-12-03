@@ -4,13 +4,13 @@ name: Qualidade
 # Fora dos PRs de proposito: a mutacao (PIT) roda sobre os pacotes alterados e levava
 # ate 45 min por PR, ocupando runner. Agora:
 #  - push na main: CRAP + duplicacao (rapido; mutacao se pula sozinha, sem diff contra main);
-#  - agendamento noturno: inclui mutacao do modulo todo (-PmutationAll=true);
+#  - agendamento SEMANAL (domingo 05:00 UTC): inclui mutacao do modulo todo (-PmutationAll=true);
 #  - manual: workflow_dispatch, com a opcao de ligar a mutacao completa.
 on:
   push:
     branches: [main]
   schedule:
-    - cron: "0 5 * * *"
+    - cron: "0 5 * * 0"
   workflow_dispatch:
     inputs:
       mutation_all:
