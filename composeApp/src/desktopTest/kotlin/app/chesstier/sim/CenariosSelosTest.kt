@@ -5,6 +5,10 @@ import kotlin.test.Test
 
 /** Selos de conceito da #10 na partida real: peça solta capturada, primeira vez × comum (limitado a 1 a cada 3 lances), nada para o oponente nem para erro. */
 class CenariosSelosTest {
+    private companion object {
+        /** Os selos saem da análise assíncrona do lance; no regressivo (runners disputando o mesmo host) a partida roda ~6x mais lenta, e 15 s estourava (shard 4, run 47167573082). */
+        const val ESPERA_SELO_MS = 60_000L
+    }
 
     private suspend fun Simulacao.capturaADamaSolta() {
         novaPartida(PlayerColor.WHITE)
@@ -24,14 +28,14 @@ class CenariosSelosTest {
     ) {
         abrirJogar()
         capturaADamaSolta()
-        esperar("selo de peça solta em g5, primeira vez", timeoutMs = 15_000) {
+        esperar("selo de peça solta em g5, primeira vez", timeoutMs = ESPERA_SELO_MS) {
             selos.any { it.conceptId == "captures_hanging" && it.square == "g5" && it.firstTime && it.ply == 5 }
         }
         print("selo-primeira-vez")
         conferir("nenhum selo em lance do oponente") { selos.none { it.ply % 2 == 0 } }
         val antes = selos.size
         capturaADamaSolta()
-        esperar("na segunda partida, só selos sem 'primeira vez'", timeoutMs = 15_000) {
+        esperar("na segunda partida, só selos sem 'primeira vez'", timeoutMs = ESPERA_SELO_MS) {
             selos.size > antes && selos.drop(antes).none { it.firstTime }
         }
         pausa(300)
@@ -53,7 +57,7 @@ class CenariosSelosTest {
         esperar("a6") { lances.size == 4 }
         tocar("h5h7")
         esperar("Txh7") { lances.size == 6 }
-        esperar("análises", timeoutMs = 15_000) { analises.size == 6 }
+        esperar("análises", timeoutMs = ESPERA_SELO_MS) { analises.size == 6 }
         pausa(300)
         conferir("Dxh7?? (captura de peão defendido) não ganha selo") { selos.none { it.ply == 5 } }
         conferir("nenhum selo para o oponente") { selos.none { it.ply % 2 == 0 } }
