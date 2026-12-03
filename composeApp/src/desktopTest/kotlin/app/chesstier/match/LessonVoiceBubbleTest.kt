@@ -25,7 +25,7 @@ import kotlin.test.assertTrue
 /** A fala da Sarah na lição 1 (#612): vai para a fila de voz e o balão segue o áudio, em quadros do relógio do Compose. */
 @OptIn(ExperimentalTestApi::class)
 class LessonVoiceBubbleTest {
-    private val intro = "Oi, eu sou a Sarah! Você não precisa saber nada de xadrez. Eu mostro tudo, um passo de cada vez."
+    private val intro = "Aqui eu te ensino xadrez do zero, um passo de cada vez. Se você já sabe jogar, é só pular: faça um teste rápido e comece o jogo."
 
     private fun alignment(): VoiceAlignment {
         val words = intro.split(" ").mapIndexed { i, w -> """{"w":"$w","start":${i * 0.3},"end":${i * 0.3 + 0.25}}""" }
