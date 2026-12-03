@@ -347,7 +347,7 @@
 - **Prova:** unit (`LessonPuzzlesFollowThemeTest`, `LessonThemeCoverageTest`).
 - **Roteiro:** unit e desktop-print
 - **Issue/PR:** #800
-- **Status conhecido:** em desenvolvimento.
+- **Status conhecido:** entregue; falta o vídeo no aparelho.
 
 ### AC-AUL-38: as partidas curtas e inteiras do submapa estão de acordo com os temas daquele tutor
 - **Pedido:** issue #800 (mesmo pedido: "o jogo de acordo com os temas que aparecem nessas fases").
@@ -357,4 +357,4 @@
 - **Prova:** unit (`LessonShortGamesFollowThemeTest`).
 - **Roteiro:** unit
 - **Issue/PR:** #800
-- **Status conhecido:** em desenvolvimento.
+- **Status conhecido:** entregue; falta o vídeo no aparelho.
