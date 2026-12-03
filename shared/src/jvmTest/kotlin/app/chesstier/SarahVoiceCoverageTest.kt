@@ -83,6 +83,30 @@ class SarahVoiceCoverageTest {
         assertTrue(wrong.isEmpty(), "string diferente do texto do catálogo (a voz acha o MP3 pelo texto): $wrong")
     }
 
+    /**
+     * #631 / AC-TUT-01: a frase do momento de ensino vem do catálogo (o regex acima não vê `moment.key`, que é variável).
+     * Toda chave que `TeachingMoments.build` pode devolver tem fala `ENSINO.<chave>.N` com tag e expressão válidas.
+     */
+    @Test fun everyTeachingMomentKeyIsInTheCatalogWithTagAndExpression() {
+        val catalog = EventCatalog.parse(bankFile.readText())
+        val falas = section("falas").associateBy(::id)
+        val problems = buildList {
+            for (key in app.chesstier.coach.director.TeachingMoments.KEYS) {
+                val clips = catalog.variants("ENSINO", key)
+                if (clips.isEmpty()) add("ENSINO.$key: sem fala no catálogo")
+                for (c in clips) {
+                    val o = falas[c.id]
+                    if (o == null) { add("${c.id}: fora da seção falas"); continue }
+                    if (o["tag"]?.jsonPrimitive?.content !in TAGS) add("${c.id}: tag ${o["tag"]}")
+                    if (o["expressao"]?.jsonPrimitive?.content?.let(Expression::byId) == null) add("${c.id}: expressão ${o["expressao"]}")
+                }
+            }
+        }
+        assertTrue(problems.isEmpty(), problems.joinToString("\n"))
+        val extra = catalog.family("ENSINO").map { it.id.split('.')[1] }.toSet() - app.chesstier.coach.director.TeachingMoments.KEYS
+        assertTrue(extra.isEmpty(), "fala ENSINO sem chave em TeachingMoments.KEYS: $extra")
+    }
+
     @Test fun theOldPhraseBankIsCoveredByCatalogFamilies() {
         val catalog = EventCatalog.parse(bankFile.readText())
         val frases = root.getValue("frases").jsonObject

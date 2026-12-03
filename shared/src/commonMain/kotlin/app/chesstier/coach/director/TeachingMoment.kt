@@ -62,6 +62,9 @@ data class TeachingMoment(
 )
 
 object TeachingMoments {
+    /** As chaves `ENSINO.<chave>` que [build] pode devolver em [TeachingMoment.key]; cada uma tem de existir no catálogo da Sarah (id, tag e expressão), #631. */
+    val KEYS: Set<String> = setOf("captura", "ganho", "mate", "resposta")
+
     /**
      * Monta o momento a partir do lance errado. [fenAfter] é a posição depois do erro
      * (vez do oponente), de onde sai a refutação. null se não houver refutação jogável.

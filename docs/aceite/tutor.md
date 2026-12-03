@@ -10,7 +10,8 @@
 - **Issue/PR:** #561 (épico, aberto): PR #567, #587, #591, #595, #600, #606, #615, #636, #660. Abertas: #573, #576, #581, #583, #585, #631.
 - **Status conhecido:** parcial.
   - Entregues: o diretor, a leitura de posição, o catálogo e o chip.
-  - Faltam: a tradução de abertura (#581), as personalidades dos outros tutores (#583) e o "peça de graça" falso numa troca igual (#631).
+  - Faltam: a tradução de abertura (#581) e as personalidades dos outros tutores (#583).
+  - #631: a frase do momento de ensino já é do catálogo da Sarah (`ENSINO.captura|ganho|mate|resposta.1-2`, com tag e expressão, 8 clipes no pacote `sarah/1`; nada novo para o lote 5). `SarahVoiceCoverageTest` agora trava que toda chave de `TeachingMoments.KEYS` exista no catálogo. O falso "peça de graça" numa troca de damas igual **não reproduziu**: `ExchangeBalanceEdgeCasesTest` (dama por dama com recaptura de peão, cavalo e bispo) fica como guarda. Se aparecer de novo, o QA anexa o PGN da partida.
 
 ### AC-TUT-02: opinião a cada 3 lances, com correção gradual
 - **Pedido:** comentário de opinião a cada 3 lances; "se por volta de 5 lances o desenvolvimento estiver errado, a primeira correção aparece … se pendurar uma peça, comenta na hora" (2026-11-14, roteiro anotado)

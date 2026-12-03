@@ -74,6 +74,10 @@ A lista completa fica em `shared/build/voice-inventory/familias-abertura-sem-nom
 - Fim da sessão (partida, lição): `motores da sessão (partida): pack=N tts=N texto=N tts_com_pacote=N`. `tts_com_pacote` conta falas que foram ao TTS embora o dono tivesse pacote; para a Sarah tem de ser 0.
 - Testes: toda fala do catálogo da Sarah tem id e clipe em `sarah/1`; o banco antigo sem clipe só encolhe; as famílias sem `NOME` não crescem (110).
 
+## Momento de ensino (#631)
+
+A frase do momento de ensino (`TeachingMoments.build`) já sai do catálogo da Sarah: `ENSINO.captura`, `ENSINO.ganho`, `ENSINO.mate` e `ENSINO.resposta`, duas variantes cada (`.1`, `.2`), todas com tag e expressão e com clipe no pacote `sarah/1`. **Nada novo para o lote 5** (nem para a fala do #737 ou do #759). O texto de código em `TeachingMoment.explanation` é só o reserva quando o catálogo não responde. `SarahVoiceCoverageTest.everyTeachingMomentKeyIsInTheCatalogWithTagAndExpression` trava a cobertura.
+
 ## Lote 5, caso 1: nome falado das aberturas (#759, fase 1, sem áudio)
 
 - As 98 falas ("Essa é a Defesa Caro-Kann.", "Esse é o Gambito Letão.") estão na seção `nomes` do `pt-BR.json` da Sarah, ids `NOME.040` a `NOME.137`, todas com `"pronto": false`. Quem gera a seção é `tools/voice-gen/nomes_aberturas.py` (`--write`); a lista de famílias vem de `tools/voice-gen/data/familias-aberturas-sem-nome.tsv`, e o `VoiceGateInvariantsTest` falha se ela sair de sincronia com o livro.
