@@ -69,6 +69,8 @@ import org.jetbrains.compose.resources.stringResource
  * "Como funciona" bottom sheet (#481). Header and footer stay put and only the middle scrolls, so the buttons are always
  * reachable at 360×640 and with large fonts. Shows nothing when [ui] is not visible; all rules live in `AcademyWelcome`.
  */
+private val COMPACT_HEIGHT = 480.dp
+
 @Composable
 fun AcademyWelcomeSheet(
     ui: AcademyWelcomeUi,
@@ -79,18 +81,21 @@ fun AcademyWelcomeSheet(
     if (!ui.visible) return
     val colors = ChessTier.colors
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).clickable(enabled = true, onClick = onConfirm), contentAlignment = Alignment.BottomCenter) {
+        // Short screens (landscape): the fixed parts shrink so the scroll area keeps room for several lines, also at font 1.3 (#809).
+        val compact = maxHeight < COMPACT_HEIGHT
         // Leaves a strip of the Academia visible above the sheet, as in the approved board.
         Column(
-            Modifier.fillMaxWidth().widthIn(max = 560.dp).heightIn(max = maxHeight * 0.88f)
+            Modifier.fillMaxWidth().widthIn(max = 560.dp).heightIn(max = maxHeight * (if (compact) 0.96f else 0.88f))
                 .background(colors.bubble).hairline(colors.ink).clickable(enabled = false) {},
         ) {
-            Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().padding(top = if (compact) 4.dp else 8.dp), contentAlignment = Alignment.Center) {
                 Box(Modifier.size(width = 40.dp, height = 4.dp).background(colors.ink))
             }
-            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.Top) {
+            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = if (compact) 0.dp else 8.dp), verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(Res.string.academy_welcome_eyebrow), style = ChessTier.type.plate.copy(color = colors.support))
-                    Text(stringResource(Res.string.academy_welcome_title), style = ChessTier.type.characterName.copy(color = colors.ink, fontSize = 32.sp, lineHeight = 36.sp))
+                    val titleSize = if (compact) 24.sp else 32.sp
+                    Text(stringResource(Res.string.academy_welcome_title), style = ChessTier.type.characterName.copy(color = colors.ink, fontSize = titleSize, lineHeight = titleSize * 1.125f))
                 }
                 val closeCd = stringResource(Res.string.academy_welcome_close_cd)
                 Box(
@@ -118,10 +123,10 @@ fun AcademyWelcomeSheet(
                 Header(Res.string.academy_welcome_elo_header)
                 Text(stringResource(Res.string.academy_welcome_elo_body), style = ChessTier.type.speech.copy(color = colors.support))
             }
-            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val label = stringResource(Res.string.academy_welcome_dont_show)
+            val label = stringResource(Res.string.academy_welcome_dont_show)
+            val checkbox: @Composable (Modifier) -> Unit = { modifier ->
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    modifier.heightIn(min = 48.dp)
                         .clickable(role = Role.Checkbox, onClick = onToggle)
                         .semantics { toggleableState = if (ui.dontShowAgain) ToggleableState.On else ToggleableState.Off },
                     verticalAlignment = Alignment.CenterVertically,
@@ -132,10 +137,24 @@ fun AcademyWelcomeSheet(
                     }
                     Text(label, style = ChessTier.type.speech.copy(color = colors.ink, fontSize = 17.sp))
                 }
+            }
+            val confirm: @Composable (Modifier) -> Unit = { modifier ->
                 Box(
-                    Modifier.fillMaxWidth().heightIn(min = 52.dp).background(colors.ink).clickable(role = Role.Button, onClick = onConfirm),
+                    modifier.heightIn(min = 52.dp).background(colors.ink).clickable(role = Role.Button, onClick = onConfirm),
                     contentAlignment = Alignment.Center,
                 ) { Text(stringResource(Res.string.academy_welcome_confirm), style = ChessTier.type.action.copy(color = colors.background, textAlign = TextAlign.Center)) }
+            }
+            if (compact) {
+                // Checkbox and button side by side: one row of fixed height instead of two.
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    checkbox(Modifier.weight(1f))
+                    confirm(Modifier.weight(1f))
+                }
+            } else {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    checkbox(Modifier.fillMaxWidth())
+                    confirm(Modifier.fillMaxWidth())
+                }
             }
         }
     }
