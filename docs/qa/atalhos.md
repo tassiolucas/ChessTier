@@ -91,17 +91,18 @@ Alvo com parâmetros inválidos (`free-match` com `fen` ruim, `puzzle/9`, `lesso
 
 (`welcome`, `board-picker` e as telas de fim de lição continuam manuais, como no mapa.)
 
-## APK debug pronto do PR (#815)
+## APK debug pronto do SHA (#815, #816)
 
-O job `apk` do `tests.yml` publica o APK debug de cada PR como artefato `apk-debug` (só o `.apk`, assinado com a chave de debug, retenção de 3 dias). A qabox **baixa em vez de compilar**:
+**Um build por SHA.** O job `build` de `tests.yml` (PR) e o de `regression.yml` (Regressivo, inclusive o de uma tag) compilam uma vez e publicam o artefato `apk-debug`: `ChessTier-debug-<sha8>.apk` (assinado com a chave de debug, sem segredos) e um arquivo `SHA` com o commit completo. A qabox e o gate **baixam em vez de compilar**:
 
 ```
-gh run list -R tassiolucas/ChessTier --branch <branch-do-pr> -w Testes -L 1   # pega o <run>
-gh run download <run> -n apk-debug -D apk-pr-<n>
-scripts/qa/run-maestro.sh -a apk-pr-<n>/composeApp-debug.apk
+scripts/work/qa/apk-do-sha.sh <sha|pr|tag> [pasta]      # imprime o caminho do .apk
+scripts/work/qa/apk-do-sha.sh 816                        # ponta do PR #816
+scripts/work/qa/apk-do-sha.sh v1.2.0                     # APK do run do Regressivo daquela tag (o mesmo do gate)
+scripts/qa/run-maestro.sh -a "$(scripts/work/qa/apk-do-sha.sh 816)"
 ```
 
-Só compile local se o job `apk` ainda não terminou ou o artefato expirou (3 dias). O artefato é do commit que o job testou: confira que é o último do PR.
+O script resolve o commit, procura o run em `tests.yml` e depois em `regression.yml` (`gh run list --commit <sha> -w <workflow>`), baixa com `gh run download <run> -n apk-debug` e **confere o `SHA` do artefato**: se for de outro commit, falha. Retenção: 3 dias no PR, 7 no Regressivo. Só compile local se o build ainda não terminou, o artefato expirou ou o PR não rodou o CI; o APK testado tem de ser o do último commit do PR.
 
 ## Roteiros Maestro
 

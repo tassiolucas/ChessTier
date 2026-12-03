@@ -408,13 +408,32 @@ tasks.matching { it.name == "desktopTest" }.configureEach {
         }
         test.doLast { watchdog?.interrupt() }
     }
-    // A shard of the suite: -PshardIndex=0 -PshardCount=3 (regression workflow), split by test class file.
+    // A shard of the suite: -PshardIndex=0 -PshardCount=3 (regression workflow), split by test class file, balanced by time.
     val shardCount = providers.gradleProperty("shardCount").map(String::toInt).getOrElse(1)
     val shardIndex = providers.gradleProperty("shardIndex").map(String::toInt).getOrElse(0)
     if (shardCount > 1) {
         test.filter.isFailOnNoMatchingTests = false
+        // Por tempo: classes com tempo conhecido (src/desktopTest/shard-tempos.txt) vão para o shard mais vazio, das maiores
+        // para as menores (LPT guloso, determinístico: todos os shards chegam ao mesmo mapa). Classe nova, fora da lista,
+        // cai no shard por hash do caminho, como antes. Os tempos antigos eram um hash cego: o shard 0 passava de 110 min.
+        val temposFile = layout.projectDirectory.file("src/desktopTest/shard-tempos.txt").asFile
+        val shardDaClasse = HashMap<String, Int>()
+        if (temposFile.exists()) {
+            val carga = LongArray(shardCount)
+            temposFile.readLines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
+                .map { it.substringBeforeLast(' ') to it.substringAfterLast(' ').toLong() }
+                .sortedWith(compareBy({ -it.second }, { it.first }))
+                .forEach { (classe, seg) ->
+                    val destino = carga.indices.minBy { carga[it] }
+                    carga[destino] += seg
+                    shardDaClasse[classe] = destino
+                }
+        }
         test.exclude { details ->
-            !details.isDirectory && Math.floorMod(details.path.hashCode(), shardCount) != shardIndex
+            if (details.isDirectory) return@exclude false
+            val classe = details.path.removeSuffix(".class").replace('/', '.').substringBefore('$')
+            val dono = shardDaClasse[classe] ?: Math.floorMod(details.path.hashCode(), shardCount)
+            dono != shardIndex
         }
     }
 }

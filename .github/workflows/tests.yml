@@ -1,8 +1,10 @@
 name: Testes
 
-# Roda em todo PR, em jobs paralelos: regras/coach (shared), testes de UI sem telas
-# (compose-unit) e compilação do APK (apk). O job agregador `testes` é o check exigido
-# no merge: depende dos três e falha se algum falhar.
+# UM build por SHA. O job `build` é o único que compila (shared, desktop e APK debug) e publica o resultado como artefato
+# do run (`build-cache`, ver .github/actions/build-compartilhado) e o `apk-debug`. Os jobs `shared`, `compose-unit` e
+# `prints` dependem dele, restauram o build e só rodam testes: as tarefas compile* têm de sair FROM-CACHE
+# (scripts/ci/sem-recompilar.sh reprova o job se alguma executar). O agregador `testes` é o check exigido no merge.
+# O cache remoto do Gradle não serve para isso no PR: só a main grava (ambiente gradle-cache-writer, restrito à main).
 # Gate de prints (jobs `prints` e `galeria`): só roda quando o PR muda UI ou recurso visual, e só nos grupos das
 # áreas tocadas (decisão em scripts/ci/prints-scope.py, job `changes`). O regressivo (regression.yml) roda o gate
 # inteiro antes de cada versão. Tour e simulador NÃO rodam aqui: ver regression.yml.
@@ -16,12 +18,18 @@ permissions:
   pull-requests: read
 
 # Um push novo no mesmo PR cancela a execução anterior.
+# `shell: bash` explícito liga o pipefail: sem ele `gradlew | tee` esconderia a falha do Gradle (o tee sai 0).
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: testes-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   shared:
+    needs: build
     # Runner: repository variable CI_RUNNER, e.g. ["self-hosted","chesstier"].
     # Unset or deleted = GitHub-hosted (rollback without a commit).
     # Jobs are independent: N runners pick them up in parallel.
@@ -32,8 +40,13 @@ jobs:
       - uses: ./.github/actions/setup-ci
         with:
           google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      - uses: ./.github/actions/build-compartilhado
+        with:
+          modo: restaurar
       - name: shared jvmTest
-        run: ./gradlew :shared:jvmTest --no-daemon --continue
+        run: ./gradlew :shared:jvmTest --no-daemon --continue --console=plain | tee gradle.log
+      - name: Sem recompilação
+        run: scripts/ci/sem-recompilar.sh gradle.log
       # Mapa de telas e walk do regressivo (#593): sintaxe do script e testes com adb falso, sem emulador.
       - name: QA walk (bash -n e unittest)
         run: |
@@ -43,14 +56,17 @@ jobs:
       - name: Fiação do Stockfish enxuto (AC-REL-10)
         run: scripts/ci/test-lean-engine-ci.sh
       # Escopo do gate de prints (qual diff roda quais grupos).
-      - name: Escopo dos prints (unittest)
-        run: python3 -I -m unittest discover -s scripts/ci
+      - name: Escopo dos prints, build único e apk-do-sha (unittest)
+        run: |
+          python3 -I -m unittest discover -s scripts/ci
+          python3 -I -m unittest discover -s scripts/work/qa
       - uses: ./.github/actions/report
         if: always()
         with:
           name: shared
 
   compose-unit:
+    needs: build
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 120
     steps:
@@ -59,14 +75,22 @@ jobs:
         with:
           google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
       # -PscreenTests=exclude drops screenshots, tour and simulator scenarios (see composeApp/build.gradle.kts).
+      - uses: ./.github/actions/build-compartilhado
+        with:
+          modo: restaurar
       - name: desktopTest sem telas
-        run: ./gradlew :composeApp:desktopTest -PscreenTests=exclude --no-daemon --continue
+        run: ./gradlew :composeApp:desktopTest -PscreenTests=exclude --no-daemon --continue --console=plain | tee gradle.log
+      - name: Sem recompilação
+        run: scripts/ci/sem-recompilar.sh gradle.log
       - uses: ./.github/actions/report
         if: always()
         with:
           name: compose-unit
 
-  apk:
+  # O único job que compila. Publica `build-cache` (para os jobs de teste do mesmo run) e `apk-debug` (para o QA e o gate nas
+  # qaboxes: scripts/work/qa/apk-do-sha.sh <sha|pr>, ver docs/qa/atalhos.md). A medida de tamanho release saiu daqui: roda no
+  # push da main (android.yml) e a Play gera o AAB assinado no play-internal.yml.
+  build:
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 120
     steps:
@@ -74,24 +98,36 @@ jobs:
       - uses: ./.github/actions/setup-ci
         with:
           google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
-          ndk: "true"
-      - name: assembleDebug
-        run: ./gradlew :composeApp:assembleDebug --no-daemon
-      # #815: o QA (qaboxes) baixa este APK em vez de recompilar (`gh run download <run> -n apk-debug`).
-      # Só o APK debug, assinado com a chave de debug do AGP (sem segredos); o AAB/APK release abaixo não sobe.
+      - uses: ./.github/actions/build-compartilhado
+        with:
+          modo: preparar
+      - name: Compilar tudo uma vez
+        run: >
+          ./gradlew :shared:jvmTestClasses :composeApp:desktopTestClasses :composeApp:assembleDebug
+          --no-daemon --console=plain | tee build.log
+      - name: Tarefas compile* deste build
+        if: always()
+        run: grep -E '^> Task :[^ ]*compile' build.log >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: ./.github/actions/build-compartilhado
+        with:
+          modo: publicar
+      # #815: o QA (qaboxes) baixa este APK em vez de recompilar. Só o APK debug, assinado com a chave de debug do AGP
+      # (sem segredos). O nome do arquivo leva o SHA curto, para quem baixa conferir de que commit é.
+      - name: APK debug com o SHA no nome
+        env:
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          mkdir -p apk-debug
+          cp composeApp/build/outputs/apk/debug/*.apk "apk-debug/ChessTier-debug-${SHA::8}.apk"
+          echo "$SHA" > apk-debug/SHA
+          ls -l apk-debug
       - name: Publicar APK debug
         uses: actions/upload-artifact@v4
         with:
           name: apk-debug
-          path: composeApp/build/outputs/apk/debug/*.apk
+          path: apk-debug/
           retention-days: 3
           if-no-files-found: error
-      # Size of what ships (#509): the release AAB and the arm64 APK (the only ABI packaged), in the job summary and the log.
-      # Same flag as play-internal.yml: this is the Stockfish (no embedded NNUE, nets from R2) that goes to the Play.
-      - name: Measure AAB and APK
-        run: |
-          ./gradlew :composeApp:bundleRelease :composeApp:assembleRelease -PengineNetsOnDemand=true --no-daemon
-          scripts/ci/measure-size.sh composeApp/build/outputs | tee -a "$GITHUB_STEP_SUMMARY"
 
   # Decide pelo diff do PR se o gate de prints roda e em quais grupos (sem ação de terceiros: só checkout e o script do repo).
   # O checkout de PR é o commit de merge: HEAD^1 é a main de agora e HEAD o resultado, então o diff é o do PR. Sem diff
@@ -126,7 +162,7 @@ jobs:
   # comparação com as goldens versionadas. Uma matriz de até 4 jobs em paralelo, cada um com um grupo de abas (meta: < 6 min);
   # só os grupos das áreas tocadas, e nenhum se o PR não muda UI nem recurso visual.
   prints:
-    needs: [changes]
+    needs: [changes, build]
     if: needs.changes.outputs.run == 'true'
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 120
@@ -139,8 +175,13 @@ jobs:
       - uses: ./.github/actions/setup-ci
         with:
           google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      - uses: ./.github/actions/build-compartilhado
+        with:
+          modo: restaurar
       - name: Gate de prints (${{ matrix.group }})
-        run: ./gradlew :composeApp:desktopTest -PscreenTests=all --tests '*PrintGate${{ matrix.group }}ScreenshotTest' --no-daemon --continue
+        run: ./gradlew :composeApp:desktopTest -PscreenTests=all --tests '*PrintGate${{ matrix.group }}ScreenshotTest' --no-daemon --continue --console=plain | tee gradle.log
+      - name: Sem recompilação
+        run: scripts/ci/sem-recompilar.sh gradle.log
       - uses: ./.github/actions/report
         if: always()
         with:
@@ -197,7 +238,7 @@ jobs:
   # Required check used by the manager for merge. Keep the name `testes`.
   testes:
     if: always()
-    needs: [shared, compose-unit, apk, changes, prints, galeria]
+    needs: [build, shared, compose-unit, changes, prints, galeria]
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 5
     steps:
