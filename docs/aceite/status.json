@@ -384,7 +384,7 @@
     "ultima_evidencia": "em desenvolvimento (PR #702, correção pós-QA)."
   },
   "AC-DEV-04": {
-    "issue": "nova (Dev Mode no teste interno)",
+    "issue": "#807",
     "roteiro": "unit",
     "status": "pendente",
     "ultima_evidencia": "em desenvolvimento."

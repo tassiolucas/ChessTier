@@ -113,3 +113,14 @@ Prints: o runner procura cada `takeScreenshot: <nome>` em `--test-output-dir`, e
 - `debugLaunchFrom` e `debugSeedFrom` têm implementação em `androidDebug` e um stub em `androidRelease` (`null` / `Unit`, sem referência a semente nem alvos).
 - `DebugSeed` e `debugFreeMatch` (`shared/.../qa/DebugSeed.kt`) são dados inertes, testados em `DebugSeedTest`; nenhum código de produção os chama fora do `androidDebug`.
 - `DebugLaunchReleaseGuardTest` (desktopTest) confere tudo isso nos fontes; ao criar atalho novo, mantenha o ponto de entrada em `androidDebug`.
+
+## Dev Mode no teste interno da Play (AC-DEV-04)
+
+O gesto de balançar o celular abre o Dev Mode (todas as fases, fases feitas jogáveis) em dois tipos de build:
+
+- **debug** (`FLAG_DEBUGGABLE`), como sempre;
+- **release gerado com `-Pchesstier.devMode=true`**: vira `BuildConfig.DEV_MODE`. O padrão é `false`. Só o `.github/workflows/play-internal.yml` passa a chave, para o Tássio testar o Dev Mode pelo app de teste interno da Play. O build continua não-debuggable.
+
+O que a chave **não** liga: as sementes e os atalhos de debug (`chesstier-debug://`, `DebugSeed`, `skipWelcome`) continuam só no debug (`DebugLaunchReleaseGuardTest`). Nada de dados é exposto por intent/adb.
+
+**Produção:** o AAB de produção deve ser gerado **sem** a chave. Hoje não existe workflow de produção; o único envio é o `play-internal.yml`. Por isso, **não promova o AAB da faixa interna para a produção**: ele tem o Dev Mode. Quando houver um workflow de produção, ele não pode conter `chesstier.devMode`. O `DevModeWorkflowGuardTest` falha se qualquer outro workflow passar a chave, ou se um workflow de produção (nome com "prod" ou `track: production|beta|alpha`) a tiver.

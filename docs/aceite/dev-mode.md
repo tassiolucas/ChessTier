@@ -42,5 +42,5 @@
   - O AAB de produção deve ser gerado sem a chave (ver `docs/qa/atalhos.md`, seção Dev Mode no teste interno).
 - **Prova:** unit (gesto liga com a chave num build não-debuggable e não liga sem ela; só o `play-internal.yml` passa a chave); vídeo do balanço na versão da Play pelo Tássio.
 - **Roteiro:** unit
-- **Issue/PR:** (nova issue, "Refs" no PR)
+- **Issue/PR:** #807
 - **Status conhecido:** em desenvolvimento.

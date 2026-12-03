@@ -5,7 +5,7 @@ package app.chesstier.dev
  */
 object DevModeGate {
     /** [debuggable]: the build has the debuggable flag. [devModeBuild]: `chesstier.devMode` was on when it was built. */
-    fun gestureEnabled(debuggable: Boolean, devModeBuild: Boolean): Boolean = debuggable
+    fun gestureEnabled(debuggable: Boolean, devModeBuild: Boolean): Boolean = debuggable || devModeBuild
 }
 
 /** The shake gesture wired to [onShake]; does nothing when the build is not allowed to have it ([DevModeGate]). */
