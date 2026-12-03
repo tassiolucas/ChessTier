@@ -6,6 +6,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import org.jetbrains.compose.resources.StringResource
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -332,6 +337,28 @@ internal fun moveArrowAt(replay: LineReplay, ply: Int): Pair<String, String>? {
 
 private const val STEP_MS = 320L
 
+/** The "PLANO DAS BRANCAS" and "PLANO DAS PRETAS" boxes (AC-ACA-19): side by side when wide, stacked when narrow so the longer, explained text keeps a readable line. */
+@Composable
+private fun PlanBoxes(ficha: Ficha, onMove: (String) -> Unit) {
+    @Composable fun plans(title: StringResource, items: List<String>, modifier: Modifier) = InkBox(modifier) {
+        Caption(stringResource(title))
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { items.forEach { NotationText(it, onMove = onMove) } }
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (maxWidth < 560.dp) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                plans(Res.string.academy_openings_white_plans, ficha.whitePlans, Modifier)
+                plans(Res.string.academy_openings_black_plans, ficha.blackPlans, Modifier)
+            }
+        } else {
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                plans(Res.string.academy_openings_white_plans, ficha.whitePlans, Modifier.weight(1f).fillMaxHeight())
+                plans(Res.string.academy_openings_black_plans, ficha.blackPlans, Modifier.weight(1f).fillMaxHeight())
+            }
+        }
+    }
+}
+
 /** Board 6d: board on the line, move bar, why, plans, traps and the two actions. */
 @Composable
 fun FichaContent(
@@ -428,16 +455,7 @@ fun FichaContent(
             Caption(stringResource(Res.string.academy_openings_why))
             NotationText(ficha.why, style = MaterialTheme.typography.bodyLarge, onMove = onMove)
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            InkBox(Modifier.weight(1f)) {
-                Caption(stringResource(Res.string.academy_openings_white_plans))
-                ficha.whitePlans.forEach { NotationText(it, onMove = onMove) }
-            }
-            InkBox(Modifier.weight(1f)) {
-                Caption(stringResource(Res.string.academy_openings_black_plans))
-                ficha.blackPlans.forEach { NotationText(it, onMove = onMove) }
-            }
-        }
+        PlanBoxes(ficha, onMove)
         InkBox {
             Caption(stringResource(Res.string.academy_openings_structure))
             NotationText(ficha.structure, onMove = onMove)

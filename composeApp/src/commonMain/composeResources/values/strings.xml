@@ -701,9 +701,11 @@
     <string name="academy_welcome_title">Como funciona</string>
     <string name="academy_welcome_close_cd">Fechar</string>
     <string name="academy_welcome_what_header">O QUE TEM AQUI</string>
-    <string name="academy_welcome_openings_body">Linhas de jogo agrupadas pelo código ECO, de A a E. A: flanco e irregulares. B: 1.e4 semiabertas. C: 1.e4 e5 e Francesa. D: 1.d4 d5. E: Índias.</string>
+    <string name="academy_welcome_openings_body">Cada abertura tem uma ficha com o tabuleiro e o porquê de cada lance, para você entender a ideia em vez de decorar. As fichas ficam agrupadas pelo código ECO, de A a E: A, flanco e irregulares; B, 1.e4 semiabertas; C, 1.e4 e5 e Francesa; D, 1.d4 d5; E, Índias.</string>
+    <string name="academy_welcome_plans_title">Como ler uma ficha</string>
+    <string name="academy_welcome_plans_body">POR QUE EXISTE diz a ideia da abertura. PLANO DAS BRANCAS e PLANO DAS PRETAS mostram o que cada lado quer e por quê: cada lance mira uma casa ou uma peça, prepara o próximo e, se o adversário ignorar, ele paga um preço. As Pretas veem o que responder a cada lance das Brancas. ESTRUTURA mostra os peões que decidem o jogo. VARIANTES e ARMADILHAS mostram desvios comuns; toque num lance para vê-lo no tabuleiro.</string>
     <string name="academy_welcome_how_header">COMO ESTUDAR</string>
-    <string name="academy_welcome_how_body">Abra uma ficha e toque em Treinar. Cada lance vem com o porquê. São 4 fases:</string>
+    <string name="academy_welcome_how_body">Abra uma ficha e toque em Treinar. Cada lance vem com o porquê, para você jogar por entender e não só por decorar. São 4 fases:</string>
     <string name="academy_welcome_phase_guided">Guiado · você vê o lance e o porquê</string>
     <string name="academy_welcome_phase_solo">Sozinho · você joga de memória</string>
     <string name="academy_welcome_phase_hard">Os difíceis · o que você mais erra</string>
