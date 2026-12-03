@@ -78,16 +78,20 @@ enum class LessonTheme(val concept: Concept?, val lichess: Set<String>) {
     OPENING_TRAPS(null, setOf("opening")),
     // Floor 4 (Roberto)
     ATTRACTION(null, setOf("attraction")),
-    OVERLOADED_PIECE(null, setOf("deflection")),
+    OVERLOADED_PIECE(null, setOf("overloadedPiece")),
+    // Curated from rows of the floor pack by chess rules (PackCuratorTool derives these tags): Lichess has no such theme.
+    DESPERADO(null, setOf("desperado")),
+    ANSWER_WITH_CHECK(null, setOf("answerCheck")),
+    ROOK_PAWN_SEVENTH(null, setOf("rookPawnSeventh")),
     HOOK_BODEN_MATE(null, setOf("hookMate", "bodenMate")),
-    OPPOSITION(null, setOf("pawnEndgame", "zugzwang")),
-    KEY_SQUARES(null, setOf("pawnEndgame")),
+    OPPOSITION(null, setOf("opposition")),
+    KEY_SQUARES(null, setOf("keySquares")),
     MATE_IN_THREE(null, setOf("mateIn3")),
     // Floor 5 (Lygia)
     X_RAY(null, setOf("xRayAttack")),
     CLEARANCE(null, setOf("clearance")),
-    // floor-05.tsv has no pawnEndgame puzzle in the band: the closest rows are the advanced-pawn ones.
-    DISTANT_OPPOSITION(null, setOf("pawnEndgame", "advancedPawn")),
+    // Built king-and-pawn positions proved by an exact solver (floor-04-built.tsv, floor-05-built.tsv): the bank has none inside the band.
+    DISTANT_OPPOSITION(null, setOf("distantOpposition")),
     MORPHY_OPERA_MATE(null, setOf("morphysMate", "operaMate")),
     DOUBLE_BISHOP_MATE(null, setOf("doubleBishopMate")),
 }
@@ -230,8 +234,8 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
             listOf(
                 Triple("O lance quieto", LessonTheme.QUIET_MOVE, 10),
                 Triple("Zugzwang", LessonTheme.ZUGZWANG, 10),
-                Triple("A peça desesperada", LessonTheme.SACRIFICE, 10),
-                Triple("Responda com xeque", LessonTheme.DEFENSIVE_MOVE, 10),
+                Triple("A peça desesperada", LessonTheme.DESPERADO, 10),
+                Triple("Responda com xeque", LessonTheme.ANSWER_WITH_CHECK, 10),
                 Triple("Lance de defesa preciso", LessonTheme.DEFENSIVE_MOVE, 10),
                 Triple("Triangulação", LessonTheme.PAWN_ENDGAME, 10),
                 Triple("Mate de Vukovic e mate da cauda de andorinha", LessonTheme.VUKOVIC_SWALLOWSTAIL_MATE, 10),
@@ -258,7 +262,7 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
                 Triple("Xeque descoberto", LessonTheme.DISCOVERED_CHECK, 10),
                 Triple("Combinação muito longa", LessonTheme.VERY_LONG, 10),
                 Triple("Ataque e defesa no mesmo lance", LessonTheme.INTERMEZZO, 10),
-                Triple("Peão de torre na 7ª", LessonTheme.ROOK_ENDGAME, 10),
+                Triple("Peão de torre na 7ª", LessonTheme.ROOK_PAWN_SEVENTH, 10),
                 Triple("Final de dama", LessonTheme.QUEEN_ENDGAME, 10),
                 Triple("Rompimento de peões", LessonTheme.ADVANCED_PAWN, 10),
                 Triple("Peça presa no meio de jogo", LessonTheme.TRAPPED_PIECE, 10),
