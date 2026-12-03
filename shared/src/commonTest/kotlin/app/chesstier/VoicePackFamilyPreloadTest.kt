@@ -58,7 +58,7 @@ class VoicePackFamilyPreloadTest {
 
     @Test
     fun startFamiliesFromTheAppOpeningAreDownloadedFirstInTheBase() = runTest {
-        val startIds = listOf("SAUDA.oi.1", "MAPA.volta.1", "PASSOS.intro.1", "ERRO.captura.1")
+        val startIds = listOf("SAUDA.oi.1", "MAPA.volta.1", "PASSOS.tabuleiro.1", "ERRO.captura.1")
         val lines = startIds.joinToString(",") { id ->
             """"${voiceLineHash("sarah", 1, text(id))}":{"id":"$id","text":"${text(id)}","pack":"base","durationMs":1000,"bytes":3}"""
         }
