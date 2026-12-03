@@ -133,7 +133,20 @@ flow_play_lesson() { wait_text "Rua dos Gatos" "${FLOW_S:-30}" || return 1
   wait_text "Vamos do zero" 30 \
     || { echo "a intro 'Vamos do zero.' não abriu (ui.xml guardado em lesson-open.ui.xml)" >&2; cp "$OUT/ui.xml" "$OUT/lesson-open.ui.xml" 2>/dev/null; return 1; }
   # AC-TUT-12: a abertura do tutorial do zero não repete a apresentação da Sarah (só o banner do submapa se apresenta).
-  dump; has_text "Oi, eu sou a Sarah" && { echo "AC-TUT-12: a intro do tutorial repete a apresentação da Sarah" >&2; cp "$OUT/ui.xml" "$OUT/lesson-open.ui.xml" 2>/dev/null; return 1; }
+  dump; has_text "Eu sou a Sarah" && { echo "AC-TUT-12: a intro do tutorial repete a apresentação da Sarah" >&2; cp "$OUT/ui.xml" "$OUT/lesson-open.ui.xml" 2>/dev/null; return 1; }
+  [ "${WALK_LESSON1_AFTER_SKIP:-1}" = 0 ] || flow_lesson1_after_skip; }
+# AC-TUT-12 (QA do #802): pulados os Primeiros passos, abrir a Lição 1 não mostra o banner "Oi! Eu sou a Sarah…": pular → Lição 1 → voltar → Lição 1.
+# O estado "pulou" vem da semente firstSteps=1 (mesmo LessonProgress de "Já sei jogar"; a semente só vale na partida do processo, por isso relança).
+flow_lesson1_after_skip() { local vez
+  launch "lessons/trail?firstSteps=1"
+  for vez in 1 2; do
+    wait_text "Rua dos Gatos" "${FLOW_S:-30}" || { echo "AC-TUT-12: a trilha não abriu (abertura $vez da Lição 1)" >&2; return 1; }
+    tap_exact "Jogar" || { echo "AC-TUT-12: sem o botão 'Jogar' da Lição 1 (abertura $vez)" >&2; return 1; }
+    sleep 3; dump
+    has_text "Eu sou a Sarah" && { echo "AC-TUT-12: a Lição 1 mostrou a apresentação da Sarah na abertura $vez (ui.xml guardado em lesson1-$vez.ui.xml)" >&2; cp "$OUT/ui.xml" "$OUT/lesson1-$vez.ui.xml" 2>/dev/null; return 1; }
+    has_text "Rua dos Gatos" && { echo "AC-TUT-12: tocar 'Jogar' não abriu a Lição 1 (abertura $vez)" >&2; return 1; }
+    adb shell input keyevent KEYCODE_BACK; sleep 1
+  done
   return 0; }
 # crash/ANR do chesstier.app desde o logcat -c do início da tela. Só conta o nosso processo: o "FATAL EXCEPTION" de
 # outro (ex.: o próprio uiautomator dump) e o "ANR in" de outro app não reprovam a tela.

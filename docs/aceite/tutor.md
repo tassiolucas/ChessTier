@@ -107,8 +107,9 @@
 - **Critério:**
   - A apresentação da Sarah ("Oi! Eu sou a Sarah...") aparece uma única vez: no banner do submapa.
   - Tocar no primeiro desafio (Primeiros passos / tutorial do zero) não mostra um segundo banner nem repete a apresentação, nem depois de pular o tutorial.
+  - Abrir qualquer lição (a Lição 1 depois de pular os Primeiros passos incluída), uma ou várias vezes, nunca mostra o banner de apresentação (reprovação do QA no #802).
   - O tutorial do zero abre com uma fala só: ela vai ensinar do zero e quem já sabe pode pular. Pular leva direto à primeira lição ou jogo.
-- **Prova:** unit (`SarahApresentaUmaVezTest`) e print da abertura do tutorial (retrato, paisagem e fonte 1,3).
+- **Prova:** unit (`SarahApresentaUmaVezTest`; `SarahApresentaAoAbrirLicaoTest`: pular os Primeiros passos e abrir a Lição 1 duas vezes, nenhuma apresentação) e print da abertura do tutorial (retrato, paisagem e fonte 1,3).
 - **Roteiro:** unit e desktop-print
 - **Issue/PR:** PR desta entrega (Refs #527, #779)
 - **Status conhecido:** em PR.

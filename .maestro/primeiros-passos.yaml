@@ -15,7 +15,7 @@ appId: chesstier.app
     timeout: 5000
 - assertVisible: "Vamos do zero."
 - assertVisible: ".*ensino xadrez do zero.*"
-- assertNotVisible: ".*Oi, eu sou a Sarah.*"
+- assertNotVisible: ".*[Ee]u sou a Sarah.*"
 - assertVisible: "Primeiros passos"
 - takeScreenshot: primeiros-passos-02-depois-da-fala
 - pressKey: back
@@ -28,3 +28,26 @@ appId: chesstier.app
       text: "Primeiros passos"
     timeout: 30000
 - takeScreenshot: primeiros-passos-03-lista-de-licoes
+# AC-TUT-12 (QA do #802): Primeiros passos pulados ("Já sei jogar" = firstSteps=1) → Lição 1 → voltar → Lição 1: nenhuma das aberturas mostra "Oi! Eu sou a Sarah…".
+- stopApp
+- clearState
+- openLink: chesstier-debug://open/lessons/trail?firstSteps=1&name=Teste&coach=sarah
+- extendedWaitUntil:
+    visible: "ANDAR 1 · ELO 0–400"
+    timeout: 60000
+- tapOn:
+    text: "Jogar"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible: ".*[Ee]u sou a Sarah.*"
+- takeScreenshot: primeiros-passos-04-licao-1-apos-pular
+- pressKey: back
+- extendedWaitUntil:
+    visible: "ANDAR 1 · ELO 0–400"
+    timeout: 15000
+- tapOn:
+    text: "Jogar"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible: ".*[Ee]u sou a Sarah.*"
+- takeScreenshot: primeiros-passos-05-licao-1-de-novo
