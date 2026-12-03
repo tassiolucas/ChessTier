@@ -121,7 +121,10 @@ class LessonVoiceRealManifestTest {
     private companion object { const val WAIT_LIMIT_MS = 20_000L }
 
     /** Clipes que seguem no pacote publicado mas saíram do catálogo (o áudio diz algo que não vale mais). */
-    private val retiredIds = setOf("REV.cena.custou.1") // #737: dizia "seta verde"; a seta tem cor única
+    private val retiredIds = setOf(
+        "REV.cena.custou.1", // #737: dizia "seta verde"; a seta tem cor única
+        "PASSOS.intro.1", // AC-TUT-12: dizia "Oi, eu sou a Sarah!"; a abertura do tutorial não se apresenta de novo (fala nova PASSOS.intro_zero.1, a gravar)
+    )
 
     private fun idsOf(prefix: String): List<String> =
         Json.parseToJsonElement(manifest).jsonObject.getValue("lines").jsonObject.values

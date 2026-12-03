@@ -102,3 +102,15 @@
 - **Roteiro:** unit e simulador (regressão)
 - **Issue/PR:** #758
 - **Status conhecido:** em PR.
+
+### AC-TUT-12: a Sarah se apresenta uma vez só (submapa); o tutorial do zero não repete
+- **Pedido:** "O banner está aparecendo 2 vezes quando entra na tela de submapa e quando clica no primeiro desafio. Ainda mais depois que a pessoa pula o tutorial do zero, está aparecendo 2 vezes. Vamos tirar esse segundo banner, deixar ela aparecendo só uma vez e esse olá, eu sou a Sara só nesse banner. Quando for o tutorial do zero, não precisa de se apresentar de novo. Ela pode só explicar de uma vez que ela vai ensinar ali do zero e que se a pessoa não quiser, ela pode pular. Só fazer o teste ali e pular para ela começar o jogo." (2026-12-03)
+- **Critério:**
+  - A apresentação da Sarah ("Oi! Eu sou a Sarah...") aparece uma única vez: no banner do submapa.
+  - Tocar no primeiro desafio (Primeiros passos / tutorial do zero) não mostra um segundo banner nem repete a apresentação, nem depois de pular o tutorial.
+  - Abrir qualquer lição (a Lição 1 depois de pular os Primeiros passos incluída), uma ou várias vezes, nunca mostra o banner de apresentação (reprovação do QA no #802).
+  - O tutorial do zero abre com uma fala só: ela vai ensinar do zero e quem já sabe pode pular. Pular leva direto à primeira lição ou jogo.
+- **Prova:** unit (`SarahApresentaUmaVezTest`; `SarahApresentaAoAbrirLicaoTest`: pular os Primeiros passos e abrir a Lição 1 duas vezes, nenhuma apresentação) e print da abertura do tutorial (retrato, paisagem e fonte 1,3).
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** PR desta entrega (Refs #527, #779)
+- **Status conhecido:** em PR.

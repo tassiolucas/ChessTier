@@ -4,7 +4,6 @@ import shutil
 import stat
 import subprocess
 import tempfile
-import time
 import unittest
 
 import walkmap
@@ -95,8 +94,10 @@ class ReportTest(unittest.TestCase):
 
 FAKE_ADB = r"""#!/usr/bin/env bash
 # Fake adb: logs every call; serves canned screens. Knobs (env): FAKE_CRASH=app|other, FAKE_ANR=always|once|other,
-# FAKE_NOPID=1 (processo morto), FAKE_UI2/FAKE_UI_AFTER_SWIPES (a 2ª tela aparece depois de N swipes).
+# FAKE_NOPID=1 (processo morto), FAKE_UI2/FAKE_UI_AFTER_SWIPES (a 2ª tela aparece depois de N swipes),
+# FAKE_LAG=s (dorme s segundos em cada chamada: simula host carregado).
 echo "$*" >> "$FAKE_LOG"
+[ -n "${FAKE_LAG:-}" ] && sleep "$FAKE_LAG"
 case "$1 $2" in
   "pull -q")
     if [ -n "${FAKE_EMPTY_FIRST:-}" ] && [ ! -e "$FAKE_LOG.empty" ]; then : > "$4"; touch "$FAKE_LOG.empty"
@@ -247,11 +248,14 @@ class WalkScriptTest(unittest.TestCase):
         self.assertIn("ANR no cold start recuperado na 2ª tentativa: 1 (home)", open(os.path.join(out, "report.md"), encoding="utf-8").read())
 
     def test_screen_timeout_cuts_a_stuck_screen(self):
-        t0 = time.time()
-        p, out, _ = self.run_walk("--only", "intro-video", "--screen-timeout", "1", WALK_EXPECT_S="60")
-        self.assertLess(time.time() - t0, 20)
+        # Prova que o limite da TELA corta antes do limite global de espera (WALK_EXPECT_S), sem relógio de parede:
+        # host carregado deixa cada chamada lenta (o teste já falhou com 27 s e 24 s), mas não aumenta QUANTAS
+        # voltas de dump o walk dá. Cortado em 1 s: poucas voltas (a carga só as reduz). Sem corte, o walk
+        # insistiria até WALK_EXPECT_S e daria dezenas de voltas.
+        p, out, log = self.run_walk("--only", "intro-video", "--screen-timeout", "1", WALK_EXPECT_S="120")
         self.assertNotEqual(p.returncode, 0)
         self.assertIn("limite de 1s da tela", self.results(out))
+        self.assertLessEqual(log.count("uiautomator dump"), 5, "a tela não foi cortada pelo limite de tela\n" + log)
 
     def test_total_timeout_leaves_the_rest_not_run_and_fails(self):
         p, out, _ = self.run_walk("--total-timeout", "2", WALK_SETTLE="3")
@@ -274,10 +278,16 @@ class WalkScriptTest(unittest.TestCase):
         self.assertNotIn("play-lesson\tOK", self.results(out))  # a tela não muda no fake: não pode dar falso-OK
 
     def test_play_lesson_passes_only_when_the_intro_vamos_do_zero_opens(self):
-        p, out, log = self.run_walk("--only", "play-lesson", ui=UI_TRAIL_FIRST_STEPS, ui2=UI_INTRO, FAKE_UI_AFTER_TAPS="1")
+        p, out, log = self.run_walk("--only", "play-lesson", ui=UI_TRAIL_FIRST_STEPS, ui2=UI_INTRO, FAKE_UI_AFTER_TAPS="1", WALK_LESSON1_AFTER_SKIP="0")
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertIn("input tap 900 500", log)
         self.assertIn("play-lesson\tOK", self.results(out))
+
+    def test_play_lesson_fails_when_the_intro_repeats_sarahs_presentation(self):
+        # AC-TUT-12: a intro "Vamos do zero." não pode trazer o banner "Oi! Eu sou a Sarah…"
+        banner = UI_INTRO.replace("</hierarchy>", '<node text="Oi! Eu sou a Sarah. Aqui a gente começa devagar" content-desc="" bounds="[0,700][1080,800]" /></hierarchy>')
+        p, out, log = self.run_walk("--only", "play-lesson", ui=UI_TRAIL_FIRST_STEPS, ui2=banner, FAKE_UI_AFTER_TAPS="1")
+        self.assertNotIn("play-lesson\tOK", self.results(out))
 
     def test_play_lesson_keeps_scrolling_while_first_steps_is_only_peeking_at_the_edge(self):
         # r4 do #594: a linha aparecia cortada na borda; o toque no centro (y>2400) caía fora da tela

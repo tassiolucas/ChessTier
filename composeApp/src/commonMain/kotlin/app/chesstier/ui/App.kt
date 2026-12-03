@@ -37,6 +37,7 @@ import app.chesstier.lessons.TutorLessons
 import app.chesstier.lessons.Lesson
 import app.chesstier.lessons.intro
 import app.chesstier.lessons.afterIntroVideo
+import app.chesstier.lessons.presentationBeforeStop
 import app.chesstier.navigation.immersive
 import app.chesstier.lessons.introVideoVolume
 import app.chesstier.lessons.tutorCardEntry
@@ -185,10 +186,10 @@ fun ChessTierApp(
             }
         }
     }
-    // Opens a stop of [tutor]: presentation first, then the stop itself.
+    // Opens a stop of [tutor] (AC-TUT-12: never re-presents the tutor; see presentationBeforeStop).
     val openStop: (TutorLessons, LessonProgress, Lesson) -> Unit = { tutor, progress, stop ->
-        val presentation = progress.intro(tutor)
-        if (presentation != null && presentation.startsLessons) {
+        val presentation = progress.presentationBeforeStop(tutor)
+        if (presentation != null) {
             stack = stack.push(presentation)
         } else {
             enterStop(stop, tutor)

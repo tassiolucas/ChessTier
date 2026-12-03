@@ -1037,7 +1037,7 @@
     <string name="fs_step_challenge">PASSO %1$d DE 10 · DESAFIO</string>
     <string name="fs_piece_counter">%1$s %2$d DE 6 PEÇAS</string>
     <string name="fs_intro_title">Vamos do zero.</string>
-    <string name="fs_intro_speech">Oi, eu sou a Sarah! Você não precisa saber nada de xadrez. Eu mostro tudo, um passo de cada vez.</string>
+    <string name="fs_intro_zero_text">Aqui eu te ensino xadrez do zero, um passo de cada vez. Se você já sabe jogar, é só pular: faça um teste rápido e comece o jogo.</string>
     <string name="fs_intro_see">O QUE VAMOS VER</string>
     <string name="fs_intro_1">O tabuleiro e as casas</string>
     <string name="fs_intro_2">Como cada peça anda</string>

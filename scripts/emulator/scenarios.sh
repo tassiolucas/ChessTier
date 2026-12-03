@@ -73,6 +73,11 @@ wait_text() {
   done
   echo "text not on screen: $1"; return 1
 }
+# assert_no_text <label>: fails when the label is on screen (a repeated Sarah presentation, AC-TUT-12).
+assert_no_text() {
+  dump
+  if python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "$1" >/dev/null; then echo "text should not be on screen: $1"; return 1; fi
+}
 # tap_until <label> <expected>: a tap can be lost on a loaded runner (run 44946640887: the presentation stayed
 # on screen), so tap again, up to 3 times, until the expected text shows.
 tap_until() {
@@ -412,6 +417,8 @@ body_lessons() {
   step presentation wait_text "Começar as lições" 60
   # Lição 1 is "Primeiros passos" (#477): intro, then the first lesson screen.
   step first-steps-intro tap_until "Começar as lições" "Vamos do zero"
+  # AC-TUT-12: the tutorial intro does not introduce Sarah again (only the presentation above does).
+  step first-steps-no-second-intro assert_no_text "Oi, eu sou a Sarah"
   step first-steps-start wait_tap "Começar do zero" 20
   step first-steps-board wait_text "O tabuleiro" 20
 }
