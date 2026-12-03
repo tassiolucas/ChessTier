@@ -344,6 +344,26 @@ val printsGallery = tasks.register<Exec>("printsGallery") {
     commandLine("python3", "-I", rootProject.file("scripts/qa/prints-gallery.py").path, layout.buildDirectory.dir("reports/prints").get().asFile.path)
 }
 
+// O gerador de recursos do Compose emite as chamadas `_collectCommonMainString{0,1,2}Resources(map)` numa ordem que muda de uma
+// execução para outra (medido: duas execuções limpas, duas ordens). Essa ordem entra na chave de cache de compileKotlinDesktop,
+// então cada job recompilava mesmo com o build do SHA restaurado. Ordenar a saída deixa o arquivo (e a chave) determinísticos.
+tasks.matching { it.name.startsWith("generateActualResourceCollectorsFor") }.configureEach {
+    doLast {
+        outputs.files.asFileTree.matching { include("**/*.kt") }.forEach { f ->
+            val linhas = f.readLines()
+            val saida = ArrayList<String>(linhas.size)
+            val grupo = ArrayList<String>()
+            fun fecha() { saida.addAll(grupo.sorted()); grupo.clear() }
+            for (l in linhas) {
+                if (l.trim().startsWith("_collect") && l.trim().endsWith("(map)")) grupo.add(l) else { fecha(); saida.add(l) }
+            }
+            fecha()
+            val novo = saida.joinToString("\n") + "\n"
+            if (novo != f.readText()) f.writeText(novo)
+        }
+    }
+}
+
 tasks.matching { it.name == "desktopTest" }.configureEach {
     val test = this as Test
     test.maxHeapSize = "1g"
