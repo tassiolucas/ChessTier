@@ -107,6 +107,12 @@
     "status": "pendente",
     "ultima_evidencia": "entregue (PR)."
   },
+  "AC-ACA-19": {
+    "issue": "#801",
+    "roteiro": "unit (FichaPlansDidacticTest) e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-03: 47 fichas reescritas (#801); FichaPlansDidacticTest vermelho antes (880 problemas) e verde depois; prints em docs/screenshots/aca-19-planos. Falta o Tássio aprovar o texto."
+  },
   "AC-ANI-01": {
     "issue": "#347 (PR #349, #387), #358 (PR #377, #387)",
     "roteiro": "maestro",

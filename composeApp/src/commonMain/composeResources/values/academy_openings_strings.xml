@@ -28,8 +28,8 @@
     <string name="academy_openings_ficha_meta">%1$s · %2$s · %3$s</string>
     <string name="academy_openings_why">POR QUE EXISTE</string>
     <string name="academy_openings_structure">ESTRUTURA</string>
-    <string name="academy_openings_white_plans">BRANCAS</string>
-    <string name="academy_openings_black_plans">PRETAS</string>
+    <string name="academy_openings_white_plans">PLANO DAS BRANCAS</string>
+    <string name="academy_openings_black_plans">PLANO DAS PRETAS</string>
     <string name="academy_openings_variations">VARIANTES</string>
     <string name="academy_openings_traps">ARMADILHAS</string>
     <string name="academy_openings_prev">Lance anterior</string>
