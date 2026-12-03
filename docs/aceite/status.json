@@ -1059,12 +1059,12 @@
     "issue": "#800",
     "roteiro": "unit e desktop-print",
     "status": "pendente",
-    "ultima_evidencia": "entregue (PR do #800); falta o vídeo no aparelho."
+    "ultima_evidencia": "entregue (PR do #800 e continuação): regra de xadrez por tema nos andares 2-12, pacotes curados; falta o vídeo no aparelho."
   },
   "AC-AUL-38": {
     "issue": "#800",
     "roteiro": "unit",
     "status": "pendente",
-    "ultima_evidencia": "entregue (PR do #800); falta o vídeo no aparelho."
+    "ultima_evidencia": "entregue (PR do #800 e continuação): um teste por tutor; posições iniciais e falas conferidas; falta o vídeo no aparelho."
   }
 }

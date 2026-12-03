@@ -22,7 +22,7 @@ class LessonThemeCoverageTest {
     /** floor to stop number -> the exact curriculum theme(s) of the title. */
     private val titleThemes = mapOf(
         (6 to 1) to setOf("sacrifice"), (6 to 8) to setOf("mateIn4"),
-        (7 to 3) to setOf("sacrifice"), (7 to 6) to setOf("pawnEndgame"), (7 to 8) to setOf("long"),
+        (7 to 3) to setOf("desperado"), (7 to 4) to setOf("answerCheck"), (4 to 3) to setOf("overloadedPiece"), (8 to 5) to setOf("rookPawnSeventh"), (4 to 5) to setOf("opposition"), (4 to 6) to setOf("keySquares"), (5 to 6) to setOf("distantOpposition"), (7 to 6) to setOf("pawnEndgame"), (7 to 8) to setOf("long"),
         (3 to 7) to setOf("exposedKing"),
         (9 to 7) to setOf("rookEndgame"),
         (10 to 7) to setOf("pawnEndgame"),

@@ -8,8 +8,7 @@ import kotlin.test.assertTrue
 
 /**
  * AC-AUL-37 (issue #800, follow-up): the floor packs 2-12 only carry a theme tag on a position whose solution shows the
- * theme by chess rule ([ThemeRules]), so a stop never draws a position that merely has the label. A position that no
- * longer serves any stop of its floor does not stay in the pack. [PackCuratorTool] applies exactly this rule to the files.
+ * theme by chess rule ([ThemeRules]), so a stop never draws a position that merely has the label. A position whose every stop tag fails leaves the pack. [PackCuratorTool] applies exactly this rule to the files.
  */
 class LessonPacksFollowThemeTest {
     private val dir = File("../composeApp/src/commonMain/composeResources/files/lessons")
@@ -28,12 +27,12 @@ class LessonPacksFollowThemeTest {
             val themes = stopThemes(floor)
             for (pos in rows(floor)) {
                 val served = pos.themes.filter { tag -> themes.any { tag in it.lichess } }
-                if (served.isEmpty()) { bad += "floor $floor ${pos.id}: serves no stop of the floor"; continue }
+                if (served.isEmpty()) continue // rows of other themes stay for the Academy (daily puzzle, Woodpecker)
                 val cache = HashMap<LessonTheme, String?>()
                 fun why(t: LessonTheme) = cache.getOrPut(t) { ThemeRules.violation(t, pos.fen, pos.solution, pos.lead) }
                 for (tag in served) {
                     val users = themes.filter { tag in it.lichess }
-                    if (users.none { why(it) == null }) bad += "floor $floor ${pos.id} [$tag]: " + users.joinToString { "${it.name}: ${why(it)}" }
+                    if (users.any { why(it) != null }) bad += "floor $floor ${pos.id} [$tag]: " + users.filter { why(it) != null }.joinToString { "${it.name}: ${why(it)}" }
                 }
             }
         }

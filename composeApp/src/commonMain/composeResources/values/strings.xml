@@ -579,8 +579,8 @@
     <string name="lesson_sarah_stop_11">partida curta · dama a mais: vença sem afogar o rei</string>
     <string name="lesson_sarah_stop_12">partida curta · dama e rei contra rei: o método da caixa</string>
     <string name="lesson_sarah_stop_13">partida completa · centro, cavalos e bispos para fora, roque</string>
-    <string name="lesson_sarah_stop_14">partida completa · a tutora deixa peças soltas de propósito: ache todas</string>
-    <string name="lesson_sarah_stop_15">partida completa · muita vantagem: converta em mate sem afogar</string>
+    <string name="lesson_sarah_stop_14">partida completa · olhe qual peça do adversário está sem defesa e capture</string>
+    <string name="lesson_sarah_stop_15">partida completa · junte as peças perto do rei e termine com mate, sem afogar</string>
     <string name="board_picker_title">Tabuleiro</string>
     <string name="board_picker_subtitle">Os 11 conjuntos comuns, usados nas lições, nos desafiantes e no treino livre. Só no desafio contra um tutor o tabuleiro é o dele.</string>
     <string name="welcome_title">Boas-vindas ao ChessTier</string>

@@ -166,7 +166,7 @@ object ThemeRules {
             LessonTheme.MATE_IN_THREE -> mateIn(line, 3, exact = true)
             LessonTheme.MATE_IN_FOUR -> mateIn(line, 4, exact = true)
             LessonTheme.MATE_IN_FIVE -> mateIn(line, 5, exact = false)
-            LessonTheme.BACK_RANK_MATE_IN_TWO -> mateIn(line, 2, exact = true) ?: backRank(line, line.steps.last())
+            LessonTheme.BACK_RANK_MATE_IN_TWO -> mateIn(line, 2, exact = true) ?: backRank(line, line.steps.last()) ?: ok(adjacentOwn(line.end, line.enemyKing(line.end)!!, !line.white) > 0, "no own piece blocks the king's escape")
             LessonTheme.SACRIFICE -> ok(sacrifice(line), "no piece is given up for a later gain")
             LessonTheme.CAPTURING_DEFENDER -> ok(capturingDefender(line), "no capture of a defender followed by the capture of what it defended")
             LessonTheme.EXPOSED_KING -> ok(exposedKing(line), "the king has its pawn cover and is not checked")
@@ -261,7 +261,6 @@ object ThemeRules {
             !mating.after.isCheckmate() -> "not a checkmate"
             k.r != home -> "the mated king is not on its back rank"
             mating.kind !in "rq" || mating.to.r != k.r -> "the mate is not given by a rook or queen along the back rank"
-            adjacentOwn(mating.after, k, !line.white) == 0 -> "no own piece blocks the king's escape"
             else -> null
         }
     }

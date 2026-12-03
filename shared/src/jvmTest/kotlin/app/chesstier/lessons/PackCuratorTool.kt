@@ -48,7 +48,7 @@ class PackCuratorTool {
                     val tags = pos.themes.toMutableSet()
                     for ((t, src) in derived) if (t in themes && tags.any { it in src } && passes(t)) tags += t.lichess
                     val served = tags.filter { tag -> themes.any { tag in it.lichess } }
-                    val survivors = served.filter { tag -> themes.filter { tag in it.lichess }.any { passes(it) } }
+                    val survivors = served.filter { tag -> themes.filter { tag in it.lichess }.all { passes(it) } }
                     for (t in themes) if (t.lichess.any { it in tags } && derived[t] == null || derived[t] != null && tags.any { it in derived.getValue(t) }) { stat.getValue(t)[0]++; if (passes(t)) stat.getValue(t)[1]++ }
                     if (served.isNotEmpty() && survivors.isEmpty()) { dropped++; continue }
                     cols[4] = tags.filter { it !in served || it in survivors }.joinToString(" ")
