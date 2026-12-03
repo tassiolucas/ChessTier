@@ -25,7 +25,8 @@ import kotlin.test.assertTrue
 /** A fala da Sarah na lição 1 (#612): vai para a fila de voz e o balão segue o áudio, em quadros do relógio do Compose. */
 @OptIn(ExperimentalTestApi::class)
 class LessonVoiceBubbleTest {
-    private val intro = "Aqui eu te ensino xadrez do zero, um passo de cada vez. Se você já sabe jogar, é só pular: faça um teste rápido e comece o jogo."
+    // A abertura do tutorial (AC-TUT-12) é só texto, sem clipe; a fala com voz que o teste acompanha é a do passo do tabuleiro.
+    private val intro = "Ele tem sessenta e quatro casas, em oito colunas e oito fileiras. Cada casa tem um nome."
 
     private fun alignment(): VoiceAlignment {
         val words = intro.split(" ").mapIndexed { i, w -> """{"w":"$w","start":${i * 0.3},"end":${i * 0.3 + 0.25}}""" }
@@ -48,7 +49,7 @@ class LessonVoiceBubbleTest {
                 PaperBackground {
                     // O áudio está pronto: a fila já liberou o balão desta fala (#650).
                     CompositionLocalProvider(LocalLessonVoice provides LessonVoice({ text, _ -> spoken += text }, cue, false, shown = intro)) {
-                        FirstStepsContent(FirstStepsFlow(), {}, {}, {})
+                        FirstStepsContent(FirstStepsFlow().start(), {}, {}, {})
                     }
                 }
             }
@@ -77,7 +78,7 @@ class LessonVoiceBubbleTest {
             ChessTierTheme(night = false) {
                 PaperBackground {
                     CompositionLocalProvider(LocalLessonVoice provides LessonVoice({ _, _ -> }, null, true, shown = shown)) {
-                        FirstStepsContent(FirstStepsFlow(), {}, {}, {})
+                        FirstStepsContent(FirstStepsFlow().start(), {}, {}, {})
                     }
                 }
             }

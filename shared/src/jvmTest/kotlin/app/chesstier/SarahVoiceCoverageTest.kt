@@ -137,7 +137,6 @@ class SarahVoiceCoverageTest {
         /** Strings que a Sarah fala (nome do recurso → id da fala no catálogo); o texto das duas tem de ser igual. */
         val SPOKEN_STRINGS: Map<String, String> = mapOf(
             "intro_greeting_sarah" to "MAPA.intro.1",
-            "fs_intro_speech" to "PASSOS.intro.1",
             "fs_board_speech" to "PASSOS.tabuleiro.1",
             "fs_challenge_hint_speech" to "PASSOS.desafio_dica.1",
             "fs_challenge_done_speech" to "PASSOS.desafio_fim.1",

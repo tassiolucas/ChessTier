@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 
 /**
  * AC-TUT-12 (pedido do Tássio em 2026-12-03): a Sarah se apresenta ("Oi! Eu sou a Sarah...") uma única vez, no banner do submapa
- * (`intro_greeting_sarah`). O tutorial do zero ("Primeiros passos", `fs_intro_speech`) abre com uma fala só: ela ensina do zero e quem já sabe pode pular.
+ * (`intro_greeting_sarah`). O tutorial do zero ("Primeiros passos", `fs_intro_zero_text`) abre com uma fala só: ela ensina do zero e quem já sabe pode pular.
  */
 class SarahApresentaUmaVezTest {
     private val strings = File("../composeApp/src/commonMain/composeResources/values/strings.xml").readText()
@@ -35,9 +35,9 @@ class SarahApresentaUmaVezTest {
     }
 
     @Test fun `AC-TUT-12 o tutorial do zero abre com uma fala so, que ensina do zero e diz que pode pular`() {
-        val fala = string("fs_intro_speech")
+        val fala = string("fs_intro_zero_text")
         assertTrue(Regex("(?i)do zero").containsMatchIn(fala), "diz que ensina do zero: $fala")
         assertTrue(Regex("(?i)pul").containsMatchIn(fala), "diz que quem já sabe pode pular: $fala")
-        assertEquals(fala, bankLines().getValue("PASSOS.intro.1"), "a fala do catálogo (voz) é a mesma da tela")
+        assertTrue(bankLines().values.none { it == fala }, "sem clipe gravado a fala não entra no catálogo da voz (VoiceGateInvariantsTest); ver docs/voz/lote6-pendentes.md")
     }
 }
