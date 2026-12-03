@@ -11,9 +11,8 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
 import app.chesstier.TrainingFacade
 import app.chesstier.board.MockChessnutBoard
+import app.chesstier.data.InMemoryProgressRepository
 import app.chesstier.journey.Roster
-import app.chesstier.lessons.LessonFormat
-import app.chesstier.lessons.TutorLessons
 import app.chesstier.puzzle.LessonPack
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.PaperBackground
@@ -26,25 +25,38 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/** Lição 1 pelo toque, na tela real: toda posição avança com a solução, em captura ou não, arrastando ou tocando. */
+/**
+ * AC-AUL-37 (#800): as posições do tema "Pegue a peça sem defesa" (lição 3, `loosePiece` do floor-01-built.tsv) e as do
+ * "O peão vira dama" (lição 8, com a captura que promove) pelo toque, na tela real: toda posição avança com a solução,
+ * em captura ou não, arrastando ou tocando.
+ */
 @OptIn(ExperimentalTestApi::class)
 class LessonPuzzleCaptureTouchTest {
     private val trail = TutorLessons.SARAH
-    private val stop = trail.lessons.first()
+    private fun stopOf(number: Int) = trail.lessons.first { it.number == number }
 
     private val floor = Roster.all.first { it.id == trail.tutorId }.floor
     private val pack by lazy { runBlocking { readLessonPack(floor) }!! }
 
-    /** An app whose lesson floor holds only [ids]: the lesson opens exactly on that position. */
-    private fun facade(ids: Set<String>) = TrainingFacade(
+    /** An app whose lesson floor holds only [ids] and whose player has done the lessons before [lesson]: the lesson opens exactly on that position. */
+    private fun facade(lesson: Int, ids: Set<String>) = TrainingFacade(
         board = MockChessnutBoard(), random = Random(1),
+        progress = InMemoryProgressRepository().also { runBlocking { it.saveLessonProgress(trail.tutorId, LessonProgress(completed = lesson - 1, firstSteps = true)) } },
         puzzleBankLoader = createPuzzleBankLoader(),
         lessonPacks = { f -> pack.takeIf { f == floor }?.let { LessonPack(it.floor, it.ratingBand, it.positions.filter { p -> p.id in ids }) } },
-    ).also { runBlocking { it.initialize(); it.completeFirstSteps() } }
+    ).also { runBlocking { it.initialize() } }
 
-    /** Espera (relógio do teste, sem sleep) o nó com [tag] existir: sob carga a UI chega depois do gesto, e a leitura imediata flaka. */
-    private fun ComposeUiTest.awaitTag(tag: String) =
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
+    private fun ComposeUiTest.has(tag: String) = onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+
+    /**
+     * Espera o nó com [tag] existir: sob carga a UI chega depois do gesto, e a leitura imediata flaka. Prazo em relógio real:
+     * o `waitUntil` do desktop não estoura quando a condição não vale, e o teste ficaria pendurado em vez de reprovar.
+     */
+    private fun ComposeUiTest.awaitTag(tag: String) {
+        val end = System.currentTimeMillis() + 10_000
+        while (!has(tag) && System.currentTimeMillis() < end) { mainClock.advanceTimeBy(50); waitForIdle(); Thread.sleep(20) }
+        check(has(tag)) { "a tela não mostrou '$tag'; marcas presentes: " + listOf("lesson-puzzle-locked", "lesson-puzzle-unavailable", "lesson-puzzle-loading", "lesson-puzzle-retry").filter { has(it) } }
+    }
 
     private fun ComposeUiTest.center(square: String, flip: Boolean): Offset {
         awaitTag(PUZZLE_BOARD_TAG)
@@ -54,9 +66,10 @@ class LessonPuzzleCaptureTouchTest {
         return Offset((col + 0.5f) * cell, (row + 0.5f) * cell)
     }
 
-    /** Position [id] as lesson 1's only one, played by one finger gesture on the real screen; null = it advanced. */
-    private fun solvedByTouch(id: String, drag: Boolean): String? {
-        val facade = facade(setOf(id))
+    /** Position [id] as the only one of the lesson [lesson], played by one finger gesture on the real screen; null = it advanced. */
+    private fun solvedByTouch(lesson: Int, id: String, drag: Boolean): String? {
+        val stop = stopOf(lesson)
+        val facade = facade(lesson, setOf(id))
         check(runBlocking { facade.startTrailPuzzle(stop, trail) }) { "$id did not open" }
         val run = facade.puzzleRun.value!!
         val uci = pack.positions.first { it.id == id }.solution.first()
@@ -89,10 +102,14 @@ class LessonPuzzleCaptureTouchTest {
         return failure
     }
 
-    /** Lesson 1's own positions plus the ones whose answer takes a piece that only the opponent's opening move brought there (Dxd8#) and the underpromotions (f1=N). */
-    private val ids = listOf("7kMmo", "WWvDi", "Oc9FM", "6nuGP", "pftp1", "ndLtK", "Yb5Fq", "7Tk8l", "pTlfj")
+    /** Tema de captura (lição 3), do pacote curado: torre, bispo, cavalo e dama pegando a peça sem defesa (inclui o peão que pega na diagonal). Seis das dez: cada posição custa ~1 min de tela real. */
+    private val captureIds = listOf("loose-R-2", "loose-B-2", "loose-B-3", "loose-N-1", "loose-Q-1", "loose-Q-2")
 
-    private fun all(drag: Boolean) = ids.mapNotNull { solvedByTouch(it, drag) }
+    /** Lição 8: promoção simples e a captura que promove (hxg8), que pedem a escolha da peça no seletor. */
+    private val promotionIds = listOf("promo-c-promote", "promo-z4EL7", "promo-xTkI3")
+
+    private fun all(drag: Boolean) =
+        captureIds.mapNotNull { solvedByTouch(3, it, drag) } + promotionIds.mapNotNull { solvedByTouch(8, it, drag) }
 
     @Test fun capturesAdvanceByDrag() { val f = all(drag = true); assertTrue(f.isEmpty(), "não avançou: ${f.joinToString("\n")}") }
     @Test fun capturesAdvanceByTap() { val f = all(drag = false); assertTrue(f.isEmpty(), "não avançou: ${f.joinToString("\n")}") }
