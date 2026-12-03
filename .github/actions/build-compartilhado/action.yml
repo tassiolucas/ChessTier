@@ -1,0 +1,53 @@
+name: Build compartilhado
+description: >
+  Um build por SHA. `modo: preparar` (só o job `build`, antes do Gradle): aponta o Gradle para uma pasta limpa de cache local.
+  `modo: publicar` (só o job `build`, depois do Gradle): empacota a pasta e sobe como artefato do run. `modo: restaurar` (jobs que só testam): baixa o artefato do job `build` e aponta o Gradle
+  para ele, então as tarefas compile* saem FROM-CACHE em vez de compilar de novo.
+  Escolhido em vez do cache remoto porque o ambiente que guarda as credenciais de escrita é restrito à main (de propósito).
+inputs:
+  modo:
+    description: preparar | publicar | restaurar
+    required: true
+  nome:
+    description: Nome do artefato (um por run; o regression.yml e o tests.yml são runs diferentes)
+    default: build-cache
+runs:
+  using: composite
+  steps:
+    - name: Pasta de cache do build
+      if: inputs.modo != 'publicar'
+      shell: bash
+      run: |
+        dir="$RUNNER_TEMP/gradle-build-compartilhado"
+        rm -rf "$dir"; mkdir -p "$dir"
+        echo "GRADLE_LOCAL_CACHE_DIR=$dir" >> "$GITHUB_ENV"
+
+    - name: Baixar o build do SHA
+      if: inputs.modo == 'restaurar'
+      uses: actions/download-artifact@v6
+      with:
+        name: ${{ inputs.nome }}
+        path: ${{ runner.temp }}/build-compartilhado-pacote
+
+    - name: Restaurar o build do SHA
+      if: inputs.modo == 'restaurar'
+      shell: bash
+      run: |
+        tar -xzf "$RUNNER_TEMP/build-compartilhado-pacote/cache.tgz" -C "$GRADLE_LOCAL_CACHE_DIR"
+        rm -rf "$RUNNER_TEMP/build-compartilhado-pacote"
+        echo "Restaurado: $(ls "$GRADLE_LOCAL_CACHE_DIR" | wc -l) entradas, $(du -sh "$GRADLE_LOCAL_CACHE_DIR" | cut -f1)"
+
+    - name: Empacotar o build
+      if: inputs.modo == 'publicar'
+      shell: bash
+      run: ${{ github.action_path }}/publicar.sh "$RUNNER_TEMP/build-compartilhado-saida"
+
+    - name: Publicar o build do SHA
+      if: inputs.modo == 'publicar'
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.nome }}
+        path: ${{ runner.temp }}/build-compartilhado-saida/cache.tgz
+        compression-level: 0
+        retention-days: 1
+        if-no-files-found: error

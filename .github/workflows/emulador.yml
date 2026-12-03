@@ -1,7 +1,7 @@
 name: Emulador
 
 # Android emulator on the self-hosted runner with KVM (no GitHub-minutes cost).
-# Output goes to the server folder /qa (see docs/EMULADOR.md). Triggers: manual, PR label "emulador", nightly on main.
+# Output goes to the server folder /qa (see docs/EMULADOR.md). Triggers: manual and PR label "emulador" (no nightly schedule: the factory is heavy).
 on:
   workflow_dispatch:
     inputs:
@@ -15,8 +15,6 @@ on:
         required: false
   pull_request:
     types: [labeled, synchronize]
-  schedule:
-    - cron: "0 5 * * *" # 05:00 UTC, default branch
 
 permissions:
   contents: read

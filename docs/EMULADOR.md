@@ -5,7 +5,7 @@ Workflow `.github/workflows/emulador.yml`, runner `[self-hosted, kvm]` (chesstie
 ## Gatilhos
 - manual: `gh workflow run emulador.yml` (Actions > Emulador);
 - label `emulador` no PR (roda ao rotular e a cada push enquanto a label estiver);
-- noturno na `main`, 05:00 UTC.
+- ~~noturno na `main`~~ removido em 03/12 (a fábrica estava pesada); só manual e label.
 
 ## O que faz
 APK de debug → AVD API 34 x86_64 google_apis (`-no-window`, cache em `$RUNNER_TOOL_CACHE/avd`) → `scripts/emulator/scenarios.sh`.
