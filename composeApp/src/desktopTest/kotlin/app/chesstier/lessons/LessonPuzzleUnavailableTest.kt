@@ -53,6 +53,8 @@ class LessonPuzzleUnavailableTest {
     /**
      * AC-AUL-36 (pista do QA do #754): abertura a frio, sem pacote da lição e com o banco de puzzles ainda carregando.
      * Enquanto carrega a tela mostra "carregando" (nunca "não há quebra-cabeças"); ao terminar, a posição abre sozinha.
+     * A posição vem do banco novo da lição (floor-01-built.tsv, AC-AUL-37), que só fica legível quando a carga termina
+     * ([gate]): não há mais sorteio no banco geral, então o pacote lido é que abre a tela.
      */
     @OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
     @Test fun coldOpenWhileBankLoadsShowsLoadingNotEmptyThenOpens() = runComposeUiTest {
@@ -61,13 +63,18 @@ class LessonPuzzleUnavailableTest {
             read = { gate.await(); app.chesstier.resources.Res.readBytes(app.chesstier.ui.PUZZLES_PATH).decodeToString() },
             dispatcher = kotlinx.coroutines.Dispatchers.Default,
         )
-        val facade = TrainingFacade(board = MockChessnutBoard(), random = Random(1), puzzleBankLoader = loader, lessonPacks = { null })
+        val facade = TrainingFacade(
+            board = MockChessnutBoard(), random = Random(1), puzzleBankLoader = loader,
+            lessonPacks = { floor -> if (gate.isCompleted) readLessonPack(floor) else null },
+        )
         runBlocking { facade.initialize(); facade.completeFirstSteps() }
         setContent { ChessTierTheme(night = false) { PaperBackground { LessonPuzzleScreen(facade, trail, stops[0]) {} } } }
         check(await(5_000) { count("lesson-puzzle-loading") == 1 }) { "cold open must show the loading state while the bank loads" }
         check(count("lesson-puzzle-unavailable") == 0) { "must not claim there are no puzzles while the bank is still loading" }
         gate.complete(Unit)
         check(await(90_000) { count(PUZZLE_BOARD_TAG) == 1 }) { "the board must open by itself once the bank has loaded" }
+        val opened = facade.puzzleRun.value!!.puzzleId
+        check(runBlocking { readLessonPack(1) }!!.positions.any { it.id == opened && "pieceLines" in it.themes }) { "the position must come from the lesson's own theme in floor-01-built.tsv" }
         check(count("lesson-puzzle-unavailable") == 0 && count("lesson-puzzle-loading") == 0)
     }
 
