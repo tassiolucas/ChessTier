@@ -91,6 +91,18 @@ Alvo com parâmetros inválidos (`free-match` com `fen` ruim, `puzzle/9`, `lesso
 
 (`welcome`, `board-picker` e as telas de fim de lição continuam manuais, como no mapa.)
 
+## APK debug pronto do PR (#815)
+
+O job `apk` do `tests.yml` publica o APK debug de cada PR como artefato `apk-debug` (só o `.apk`, assinado com a chave de debug, retenção de 3 dias). A qabox **baixa em vez de compilar**:
+
+```
+gh run list -R tassiolucas/ChessTier --branch <branch-do-pr> -w Testes -L 1   # pega o <run>
+gh run download <run> -n apk-debug -D apk-pr-<n>
+scripts/qa/run-maestro.sh -a apk-pr-<n>/composeApp-debug.apk
+```
+
+Só compile local se o job `apk` ainda não terminou ou o artefato expirou (3 dias). O artefato é do commit que o job testou: confira que é o último do PR.
+
 ## Roteiros Maestro
 
 **Partida livre pelos roteiros (#780/#792/#779):** o Jogo livre não tem tutor; "Começar a partida" abre a sheet "Contra quem você joga?". Os roteiros de voz da Sarah abrem `free-play/setup?...` (`presented=sarah` marca a Sarah como apresentada; `coach`/`firstSteps`/`games` não, gate v8), tocam "Começar a partida", escolhem "Sarah" e tocam "Jogar"; os demais tocam só "Jogar" (motor). `ac-voz-07-aberturas` usa `free-match?tutor=sarah&moves=` e prova no log os nomes `NOME.27/37/09` (`fala-id`).

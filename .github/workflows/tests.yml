@@ -77,6 +77,15 @@ jobs:
           ndk: "true"
       - name: assembleDebug
         run: ./gradlew :composeApp:assembleDebug --no-daemon
+      # #815: o QA (qaboxes) baixa este APK em vez de recompilar (`gh run download <run> -n apk-debug`).
+      # Só o APK debug, assinado com a chave de debug do AGP (sem segredos); o AAB/APK release abaixo não sobe.
+      - name: Publicar APK debug
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-debug
+          path: composeApp/build/outputs/apk/debug/*.apk
+          retention-days: 3
+          if-no-files-found: error
       # Size of what ships (#509): the release AAB and the arm64 APK (the only ABI packaged), in the job summary and the log.
       # Same flag as play-internal.yml: this is the Stockfish (no embedded NNUE, nets from R2) that goes to the Play.
       - name: Measure AAB and APK
