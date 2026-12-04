@@ -124,3 +124,10 @@
 - **Issue/PR:** #790 (fase 2)
 - **Status conhecido:** entregue no PR da fase 2 (unit, UI e prints verdes), falta o vídeo no aparelho. Depende do #780 (`TutorPresentation`, `GameRecord.free`) só pela fala do tutor escolhido: a fala do tutor na partida livre fica para o merge dos dois.
 
+### AC-JOG-14: sem lição no meio da partida
+- **Pedido:** "um tutorial no meio da partida não faz sentido; ele deve ficar para a revisão" (Tássio, 2026-11-30, #771)
+- **Critério:** durante o Jogo livre e a partida da história não aparece o botão "Ver lição: …" (nem outro atalho para a Academia); a Sarah continua comentando (balão e fala) como antes, inclusive nas falas que antes traziam o botão.
+- **Prova:** unit (a partida não expõe destino de lição) e print (Jogo livre com a fala "peça sem defesa" sem botão, retrato, paisagem e fonte 1,3).
+- **Roteiro:** unit
+- **Issue/PR:** #771
+- **Status conhecido:** pedido novo; o botão era o chip do #579.

@@ -44,3 +44,8 @@ Every puzzle stop draws the Lichess theme of its title (`LessonThemeCoverageTest
 band is the union. Widened: floor 2 enPassant 600–1400; floor 3 exposedKing 800–1400; floor 6 mateIn4 (veryLong); floor 11 superGM/defensiveMove 2200–3100;
 floor 12 mateIn5/underPromotion/superGM 2500–3500. Lichess has no `desperado`, rook-vs-minor, triangulation or stalemate-refuge theme:
 `sacrifice`, `rookEndgame`, `pawnEndgame` and `defensiveMove` stand in. Built ladder mates (6, floor 2) are in `constructed.tsv`.
+
+### Curadoria por regra de xadrez (AC-AUL-37)
+Depois de `build_floors.py`, rode o curador: `CURATE_PACKS=write ./gradlew :shared:jvmTest --tests '*PackCuratorTool'` (`audit` só relata em `$CURATE_OUT`).
+Ele aplica `ThemeRules` (jvmTest) a cada posição e a cada tema de parada que a etiqueta atende: etiqueta que a regra não confirma sai da linha; linha que não serve a nenhuma parada do andar sai do pacote. Também deriva as etiquetas `overloadedPiece`, `desperado`, `answerCheck` e `rookPawnSeventh`.
+`CURATE_PACKS=kpk` gera `floor-04-built.tsv` (`opposition`, `keySquares`) e `floor-05-built.tsv` (`distantOpposition`) com o solver exato `KpkSolver` (rei e peão contra rei). Depois rode `build_tactics_index.py`. `LessonPacksFollowThemeTest` reprova pacote fora da regra.

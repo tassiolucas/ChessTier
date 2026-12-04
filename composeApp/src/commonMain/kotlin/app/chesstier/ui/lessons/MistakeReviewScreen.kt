@@ -96,7 +96,7 @@ private fun MistakeThemesScreen(facade: TrainingFacade, log: MistakeLog, onBack:
             MistakeReviewEmpty(hasPending = log.pending.isNotEmpty(), onPlay = onPlay)
         } else {
             // Fala do catálogo da Sarah (sarah.opening-lines.07); sem áudio gravado, o balão mostra só o texto.
-            SarahSays(stringResource(Res.string.mistake_themes_bubble), speak = false)
+            TutorSays(stringResource(Res.string.mistake_themes_bubble), speak = false)
             MistakeThemeList(groups, onPick)
             if (groups.sumOf { it.due } == 0) MistakeReviewEmpty(hasPending = true, onPlay = onPlay)
         }
@@ -206,7 +206,7 @@ private fun MistakeReviewBody(facade: TrainingFacade, theme: String?, onBack: ()
             hintLine != null -> Bubble(hintLine.spoken, Expression.NEUTRAL, true, hintLine.detail)
             else -> Bubble(stringResource(Res.string.lesson_puzzle_prompt), Expression.NEUTRAL, true)
         }
-        SarahSays(message, mood = mood, speak = aloud, replay = attempts, detail = detail)
+        TutorSays(message, mood = mood, speak = aloud, replay = attempts, detail = detail)
         if (phase == SolvePhase.READY) {
             DsButton(
                 stringResource(Res.string.lesson_puzzle_next),

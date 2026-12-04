@@ -3,6 +3,7 @@ package app.chesstier.ui.lessons
 import app.chesstier.resources.*
 import app.chesstier.lessons.LessonFormat
 import app.chesstier.lessons.Lesson
+import app.chesstier.lessons.TutorLessons
 import app.chesstier.insight.PieceType
 import app.chesstier.puzzle.PuzzleHint
 import app.chesstier.puzzle.PuzzleObjective
@@ -21,9 +22,24 @@ private val sarahStops: List<StringResource> = listOf(
 /** Hint line of a Sarah lesson (provisional design copy, one string per lesson). */
 fun sarahStopHint(stop: Lesson): StringResource = sarahStops[stop.number - 1]
 
-/** Hint line of a lesson. */
+private val raffiStops: List<StringResource> = listOf(
+    Res.string.lesson_raffi_stop_1, Res.string.lesson_raffi_stop_2, Res.string.lesson_raffi_stop_3,
+    Res.string.lesson_raffi_stop_4, Res.string.lesson_raffi_stop_5, Res.string.lesson_raffi_stop_6,
+    Res.string.lesson_raffi_stop_7, Res.string.lesson_raffi_stop_8, Res.string.lesson_raffi_stop_9,
+    Res.string.lesson_raffi_stop_10, Res.string.lesson_raffi_stop_11, Res.string.lesson_raffi_stop_12,
+    Res.string.lesson_raffi_stop_13, Res.string.lesson_raffi_stop_14, Res.string.lesson_raffi_stop_15,
+)
+
+/**
+ * Hint line of a lesson of [trail] (#820). Each text is written for the title of its own tutor; a tutor without hints yet
+ * has an empty line, never another tutor's (Raffi's "A cravada" used to show Sarah's knight-and-pawn line).
+ */
 @Composable
-fun stopSubtitle(stop: Lesson): String = stringResource(sarahStopHint(stop))
+fun stopSubtitle(trail: TutorLessons, stop: Lesson): String = when (trail.tutorId) {
+    TutorLessons.SARAH.tutorId -> stringResource(sarahStopHint(stop))
+    TutorLessons.RAFFI.tutorId -> stringResource(raffiStops[stop.number - 1])
+    else -> ""
+}
 
 /** Upper-case kind line of the lesson row ("PARTIDA PELO MEIO · FEITA" once done). */
 @Composable
