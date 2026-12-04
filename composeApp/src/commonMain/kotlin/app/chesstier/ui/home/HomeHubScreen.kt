@@ -63,6 +63,7 @@ import app.chesstier.resources.home_review_last_one
 import app.chesstier.resources.home_review_last_vs
 import app.chesstier.resources.home_review_last_vs_one
 import app.chesstier.resources.home_review_title
+import app.chesstier.resources.review_clean_game
 import app.chesstier.resources.home_tier_elo
 import app.chesstier.resources.home_hidden_name
 import app.chesstier.resources.home_hidden_portrait
@@ -106,11 +107,19 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
     val state = remember(profile, journey, games, trail, lessonsEntered, mistakes) {
         HomeUiState.from(profile, journey, games.firstOrNull(), trail, lessonsEntered, mistakes.pending.size)
     }
-    HomeHubContent(state, actions, modifier)
+    // #831: "Revisar partidas" nunca é um toque sem efeito; partida sem lance-chave mostra o aviso em vez de abrir.
+    var cleanNotice by rememberSaveable { mutableStateOf(false) }
+    val checked = remember(actions, facade, games) {
+        HomeHubActions(
+            actions.onMenu, actions.onOpenLessons, actions.onTrainings,
+            { if (facade.hasReviewMoments(games.firstOrNull())) actions.onReviewGames() else cleanNotice = true },
+        )
+    }
+    HomeHubContent(state, checked, modifier, reviewNotice = cleanNotice)
 }
 
 @Composable
-fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifier = Modifier) {
+fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifier = Modifier, reviewNotice: Boolean = false) {
     Column(
         modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
@@ -119,7 +128,7 @@ fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifi
         EloTank(state.meter)
         if (state.showTutorCard) ChapterCard(state, actions)
         BadgesStrip(state)
-        if (state.showTraining || state.showReview) LinkList(state, actions)
+        if (state.showTraining || state.showReview) LinkList(state, actions, reviewNotice)
     }
 }
 
@@ -234,7 +243,7 @@ private fun badgeState(slot: BadgeSlot, night: Boolean): BadgeState = when (slot
 }
 
 @Composable
-private fun LinkList(state: HomeUiState, actions: HomeHubActions) {
+private fun LinkList(state: HomeUiState, actions: HomeHubActions, reviewNotice: Boolean) {
     val colors = ChessTier.colors
     Column {
         Box(Modifier.fillMaxWidth().height(HAIRLINE_WIDTH).background(colors.ink))
@@ -243,6 +252,13 @@ private fun LinkList(state: HomeUiState, actions: HomeHubActions) {
         }
         state.lastGame?.let { last ->
             LinkRow(stringResource(Res.string.home_review_title), reviewSubtitle(last), actions.onReviewGames)
+            if (reviewNotice) {
+                Text(
+                    stringResource(Res.string.review_clean_game),
+                    style = ChessTier.type.plate.copy(color = colors.support),
+                    modifier = Modifier.padding(top = 8.dp).testTag("review-clean-game"),
+                )
+            }
         }
         // Missions row stays hidden: there is no missions domain yet.
     }

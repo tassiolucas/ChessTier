@@ -291,6 +291,14 @@
     <string name="match_review_chance_piece">Chance perdida: aqui %1$s dele ficou solto.</string>
     <string name="match_review_chance_best">Chance perdida: o lance dele deixou uma chance; dava para ganhar com %1$s.</string>
     <string name="match_review_chance">Chance perdida: o lance dele deixou uma chance.</string>
+    <string name="match_review_chance_mate">Chance perdida: o lance dele deixou o rei sem saída; dava para dar mate com %1$s.</string>
+    <string name="match_review_chance_material">Chance perdida: o lance dele deixou material de graça; dava para ganhar com %1$s.</string>
+    <string name="match_review_seized_mate">Chance aproveitada: o lance dele deixou o rei sem saída, e você deu mate com %1$s.</string>
+    <string name="match_review_seized_piece">Chance aproveitada: aqui %1$s dele ficou solto, e você ganhou com %2$s.</string>
+    <string name="match_review_seized_material">Chance aproveitada: o lance dele deixou material de graça, e você ganhou com %1$s.</string>
+    <string name="match_review_seized_best">Chance aproveitada: você puniu o erro dele com %1$s.</string>
+    <string name="match_review_seized">Chance aproveitada: você puniu o erro dele.</string>
+    <string name="review_clean_game">Partida limpa, nada a revisar.</string>
     <string name="promotion_title">Promover o peão para</string>
     <string name="promotion_cancel">Cancelar</string>
     <string name="promotion_queen">Dama</string>

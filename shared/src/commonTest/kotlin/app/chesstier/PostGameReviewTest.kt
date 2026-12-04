@@ -128,6 +128,31 @@ class KeyMomentPickerTest {
     }
 
     @Test
+    fun gameWithOnlyOpponentMistakesStillHasSeizedChanceMoments() {
+        // AC-REV-12 (#831): 1.e4 f6 2.d4 g5 3.Dh5#: o jogador nunca erra nem muda a chance, mas puniu os erros do adversário.
+        val played = listOf(
+            ma(1, "e4", 50.0, 50.0),
+            ma(2, "f6", 50.0, 20.0, uci = "f7f6"),                        // adversário erra: +30 para o jogador
+            ma(3, "d4", 80.0, 80.0, uci = "d2d4"),                        // jogador mantém, sem perder chance
+            ma(4, "g5", 80.0, 5.0, uci = "g7g5"),                         // adversário erra de novo
+            ma(5, "Qh5#", 95.0, 100.0, uci = "d1h5"),
+        )
+        val moments = KeyMomentPicker.pick(played, emptyList(), Side.WHITE)
+        assertTrue(moments.isNotEmpty(), "partida só com erro do adversário precisa de revisão")
+        assertTrue(moments.all { it.byPlayer })
+        val seized = moments.filter { it.seizedChance != null }
+        assertEquals(listOf(3, 5), seized.map { it.ply })
+        assertEquals("f6", seized.first().seizedChance!!.oppSan)
+        assertTrue(moments.all { it.missedChance == null })
+    }
+
+    @Test
+    fun cleanGameWithNothingHappeningStaysWithoutMoments() {
+        val played = listOf(ma(1, "e4", 50.0, 50.0), ma(2, "e5", 50.0, 50.0), ma(3, "Nf3", 50.0, 50.0))
+        assertTrue(KeyMomentPicker.pick(played, emptyList(), Side.WHITE).isEmpty())
+    }
+
+    @Test
     fun opponentSlipFollowedByAMissedChanceStillCountsWhenSmall() {
         // AC-REV-11: o lance perdido pode ser pequeno (< 8 p.p.): a chance perdida entra mesmo assim, é a lição do pedido.
         val played = listOf(
@@ -251,6 +276,10 @@ class FacadeReviewTest {
         assertTrue(assertNotNull(facade.review.value).review.moments.all { it.byPlayer })
         facade.closeReview()
         assertFalse(facade.openReview(record.copy(keyMoments = listOf(legacyOpponent))), "só lance do adversário: nada para rever")
+        // AC-REV-12 (#831): a tela usa isto para avisar "partida limpa" em vez de um toque sem efeito.
+        assertTrue(facade.hasReviewMoments(record))
+        assertFalse(facade.hasReviewMoments(record.copy(keyMoments = emptyList())))
+        assertFalse(facade.hasReviewMoments(record.copy(keyMoments = listOf(legacyOpponent))))
 
     }
 

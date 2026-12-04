@@ -719,6 +719,12 @@
     "status": "pendente",
     "ultima_evidencia": "KeyMomentPickerTest, ReviewExplainerTest, FacadeReviewTest e ReviewDetailCardTest: vermelho sem a correção (9 falhas), verde com ela; prints free-match/revisao-chance-perdida no gate."
   },
+  "AC-REV-12": {
+    "issue": "#831",
+    "roteiro": "unit, desktop-print e maestro",
+    "status": "pendente",
+    "ultima_evidencia": "KeyMomentPickerTest e ReviewExplainerTest: vermelho sem a correção, verde com ela; print free-match/revisao-chance-aproveitada no gate."
+  },
   "AC-TAB-01": {
     "issue": "#346 (PR #350), #475 (aberta: \"não rola; botão Começar fica fora da tela\")",
     "roteiro": "desktop-print e maestro",

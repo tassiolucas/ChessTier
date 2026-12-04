@@ -38,6 +38,8 @@ data class KeyMoment(
     val punishPv: List<String> = emptyList(),
     /** O erro do adversário no lance anterior que este lance do jogador não aproveitou (AC-REV-11, #772); null se não houve. */
     val missedChance: MissedChance? = null,
+    /** O erro do adversário no lance anterior que este lance do jogador aproveitou (#831); null se não houve erro ou não aproveitou. */
+    val seizedChance: MissedChance? = null,
 ) {
     val delta: Double get() = playerWinAfter - playerWinBefore
     val label: String get() = app.chesstier.chess.MoveNotation.label(ply, san)
@@ -81,6 +83,7 @@ object KeyMomentPicker {
         val candidates = analyses.filter { it.mover == playerSide }.map { a ->
             val (before, after) = playerWin(a, playerSide)
             val ins = byPly[a.ply]
+            val missed = missedChanceOf(a, analysisByPly[a.ply - 1], byPly[a.ply - 1], playerSide, minSwing)
             KeyMoment(
                 ply = a.ply,
                 san = a.san,
@@ -101,7 +104,8 @@ object KeyMomentPicker {
                 } else {
                     emptyList()
                 },
-                missedChance = missedChanceOf(a, analysisByPly[a.ply - 1], byPly[a.ply - 1], playerSide, minSwing),
+                missedChance = missed,
+                seizedChance = if (missed == null) seizedChanceOf(a, analysisByPly[a.ply - 1], byPly[a.ply - 1], playerSide, minSwing) else null,
             )
         }.sortedByDescending { abs(it.delta) }
         val chosen = mutableListOf<KeyMoment>()
@@ -111,6 +115,10 @@ object KeyMomentPicker {
             if (chosen.any { it.ply == c.ply }) continue
             if (abs(c.delta) < minSwing && c.missedChance == null) continue
             chosen += c
+        }
+        // #831: sem nenhum lance-chave do jogador (só o adversário errou), as chances que ele aproveitou são a revisão.
+        if (chosen.none { abs(it.delta) >= minSwing || it.missedChance != null }) {
+            chosen += candidates.filter { c -> c.seizedChance != null && chosen.none { it.ply == c.ply } }.take(n - chosen.size)
         }
         return chosen.sortedBy { it.ply }
     }
@@ -130,13 +138,28 @@ object KeyMomentPicker {
         return MissedChance(oppSan = prev.san.trimEnd('?', '!'), oppUci = prev.uci, loosePiece = loose?.name)
     }
 
+    /**
+     * O erro do adversário no lance anterior que o lance [a] do jogador aproveitou (#831): o erro subiu a chance do jogador em
+     * pelo menos [minGain] p.p. e o jogador não perdeu chance de vitória relevante. Partida só com erro do adversário fica com
+     * essas chances aproveitadas como lances-chave, em vez de ficar sem revisão.
+     */
+    private fun seizedChanceOf(a: MoveAnalysis, prev: MoveAnalysis?, prevInsight: MoveInsight?, playerSide: Side, minGain: Double): MissedChance? {
+        if (prev == null || prev.mover == playerSide || prev.winPctLoss < minGain || a.winPctLoss >= MIN_REPLY_LOSS) return null
+        return chanceOf(prev, prevInsight)
+    }
+
+    private fun chanceOf(prev: MoveAnalysis, prevInsight: MoveInsight?): MissedChance {
+        val loose = prevInsight?.concepts?.firstOrNull { it.concept == Concept.HANGS_PIECE }?.pieces?.firstOrNull()
+        return MissedChance(oppSan = prev.san.trimEnd('?', '!'), oppUci = prev.uci, loosePiece = loose?.name)
+    }
+
     /** A fala do momento é intenção + fatos; quem escreve o texto é o redator (banco de frases da coach). */
     fun specFor(m: KeyMoment): UtteranceSpec {
         val concept = m.conceptIds.firstNotNullOfOrNull { Concept.byId(it) }
         val missed = m.missedIds.firstNotNullOfOrNull { Concept.byId(it) }
         val best = m.bestUci?.takeIf { it.take(4) != m.uci.take(4) }?.let { SpokenMove.parse(m.fenBefore, it) }
         val (key, slotConcept) = when {
-            m.byPlayer && m.delta > 0 -> "player_gain" to concept
+            m.byPlayer && (m.delta > 0 || m.seizedChance != null) -> "player_gain" to concept
             m.byPlayer && missed != null && best != null -> "player_missed" to missed
             m.byPlayer && best != null -> "player_costly" to null
             m.byPlayer -> "player_worse" to null

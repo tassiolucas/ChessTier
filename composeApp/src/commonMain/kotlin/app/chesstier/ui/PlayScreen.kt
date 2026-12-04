@@ -1,5 +1,6 @@
 package app.chesstier.ui
 
+import app.chesstier.review.ChanceGain
 import app.chesstier.ui.kit.DsButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,6 +63,14 @@ import app.chesstier.resources.match_review_chance
 import app.chesstier.resources.match_review_chance_best
 import app.chesstier.resources.match_review_chance_piece
 import app.chesstier.resources.match_review_chance_piece_best
+import app.chesstier.resources.match_review_chance_mate
+import app.chesstier.resources.match_review_chance_material
+import app.chesstier.resources.match_review_seized_mate
+import app.chesstier.resources.match_review_seized_piece
+import app.chesstier.resources.match_review_seized_material
+import app.chesstier.resources.match_review_seized_best
+import app.chesstier.resources.match_review_seized
+import app.chesstier.resources.review_clean_game
 import app.chesstier.resources.match_review_punish
 import app.chesstier.resources.match_review_win
 import app.chesstier.resources.match_review_open
@@ -386,6 +395,9 @@ fun PlayScreen(
                 ReviewButtons(rv.hasPrevious, rv.hasNext, onPrevious = { facade.reviewStep(-1) }, onNext = { facade.reviewStep(1) }, onClose = { facade.closeReview() })
             } else if (!gameActive && teaching == null && lastReview?.moments?.isNotEmpty() == true) {
                 DsButton(if (tutorless) stringResource(Res.string.match_review_open_free) else stringResource(Res.string.match_review_open, LocalCoach.current.withArticle), { facade.openReview() }, Modifier.fillMaxWidth())
+            } else if (!gameActive && teaching == null && lastReview != null) {
+                // #831: partida limpa, nada a revisar: diz isso em vez de omitir o botão sem explicação.
+                Text(stringResource(Res.string.review_clean_game), style = MaterialTheme.typography.bodyMedium.copy(color = ChessTier.colors.support), modifier = Modifier.testTag("review-clean-game"))
             }
             swap?.let {
                 SwapBanner(
@@ -659,12 +671,26 @@ internal fun ReviewDetailCard(detail: app.chesstier.review.ReviewDetail) {
             val piece = chance.piece
             val best = chance.bestSan
             val text = when {
+                chance.gain == ChanceGain.MATE && best != null -> stringResource(Res.string.match_review_chance_mate, best)
                 piece != null && best != null -> stringResource(Res.string.match_review_chance_piece_best, piece, best)
                 piece != null -> stringResource(Res.string.match_review_chance_piece, piece)
+                chance.gain == ChanceGain.MATERIAL && best != null -> stringResource(Res.string.match_review_chance_material, best)
                 best != null -> stringResource(Res.string.match_review_chance_best, best)
                 else -> stringResource(Res.string.match_review_chance)
             }
             Text(text, style = small, modifier = Modifier.testTag("review-missed-chance"))
+        }
+        detail.seizedChance?.let { chance ->
+            val piece = chance.piece
+            val played = chance.bestSan
+            val text = when {
+                chance.gain == ChanceGain.MATE && played != null -> stringResource(Res.string.match_review_seized_mate, played)
+                piece != null && played != null -> stringResource(Res.string.match_review_seized_piece, piece, played)
+                chance.gain == ChanceGain.MATERIAL && played != null -> stringResource(Res.string.match_review_seized_material, played)
+                played != null -> stringResource(Res.string.match_review_seized_best, played)
+                else -> stringResource(Res.string.match_review_seized)
+            }
+            Text(text, style = small, modifier = Modifier.testTag("review-seized-chance"))
         }
         if (detail.engineLine.isNotEmpty()) Text(stringResource(Res.string.match_review_engine, detail.engineLine.joinToString(" ")), style = small)
         if (detail.punishLine.isNotEmpty()) Text(stringResource(Res.string.match_review_punish, detail.punishLine.joinToString(" ")), style = small)
