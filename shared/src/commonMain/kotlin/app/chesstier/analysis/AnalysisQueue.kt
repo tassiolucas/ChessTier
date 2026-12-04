@@ -4,7 +4,10 @@ import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
 import app.chesstier.chess.replayMoves
 import app.chesstier.platform.logError
+import app.chesstier.platform.logInfo
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -28,6 +31,10 @@ class AnalysisQueue(
         private set
 
     val engineName: String get() = engine.name
+
+    /** Pronto, ou indisponível por [AnalysisUnavailableReason] (rede do motor baixando); motores sem rede estão sempre prontos. */
+    val availability: StateFlow<AnalysisAvailability> =
+        (engine as? NetBackedAnalysisEngine)?.availability ?: MutableStateFlow(AnalysisAvailability.Ready)
 
     /** Descarta análises pendentes (posição mudou por takeback ou nova partida). */
     fun invalidate() {
@@ -86,6 +93,9 @@ class AnalysisQueue(
             engine.analyse(fen, multiPv, movetimeMs)
         } catch (e: CancellationException) {
             throw e
+        } catch (e: AnalysisUnavailableException) {
+            logInfo("Análise indisponível (${e.reason}): rede do motor a caminho", "ChessTier/Engine")
+            null
         } catch (e: Exception) {
             logError("O motor de análise falhou", e)
             null

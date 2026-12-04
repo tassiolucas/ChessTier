@@ -173,5 +173,317 @@
     "Bom hábito de mestre: depois de escolher o lance, conte quem ainda tem proteção."
    ]
   }
- }
+ },
+ "licoes": [
+  {
+   "id": "LICAO.l01_abertura.1",
+   "texto": "Missão de resgate: a posição está pior, mas há um lance que salva. Ache a saída antes de a trilha fechar."
+  },
+  {
+   "id": "LICAO.l01_acerto.1",
+   "texto": "Saída encontrada. A defesa certa fechou a porta, e a partida segue viva."
+  },
+  {
+   "id": "LICAO.l01_acerto.2",
+   "texto": "Isso é defender com precisão. O escudo subiu no ponto exato e o ataque parou."
+  },
+  {
+   "id": "LICAO.l01_ajuda.1",
+   "texto": "Esse caminho não leva a salvo. Procure o lance que desarma a ameaça, não o que só a adia."
+  },
+  {
+   "id": "LICAO.l01_dica.1",
+   "texto": "Veja qual ameaça pesa mais e que lance a desarma de vez. O mapa da defesa começa por ela."
+  },
+  {
+   "id": "LICAO.l01_fechamento.1",
+   "texto": "Partida salva. Quem defende com calma sai da floresta com a relíquia inteira."
+  },
+  {
+   "id": "LICAO.l02_abertura.1",
+   "texto": "Aqui só uma passagem está aberta: um único lance salva. Confira cada trilha antes de escolher."
+  },
+  {
+   "id": "LICAO.l02_acerto.1",
+   "texto": "Passagem certa. Era a única, e você a achou sem atalho."
+  },
+  {
+   "id": "LICAO.l02_acerto.2",
+   "texto": "Escolha exata. As outras trilhas acabavam em armadilha, e você desviou delas."
+  },
+  {
+   "id": "LICAO.l02_ajuda.1",
+   "texto": "Armadilha. O lance que salva é um só: volte ao mapa e confira cada resposta do adversário."
+  },
+  {
+   "id": "LICAO.l02_dica.1",
+   "texto": "Teste cada resposta do adversário. A trilha que sobrevive a todas é a única que serve."
+  },
+  {
+   "id": "LICAO.l02_fechamento.1",
+   "texto": "Lance único, achado. Quem confere todas as saídas não cai em armadilha."
+  },
+  {
+   "id": "LICAO.l03_abertura.1",
+   "texto": "Esta posição saiu de uma partida entre mestres. Leia o mapa como eles leram e ache o lance da lenda."
+  },
+  {
+   "id": "LICAO.l03_acerto.1",
+   "texto": "Foi o lance que os mestres jogaram. Você leu o mesmo mapa que eles."
+  },
+  {
+   "id": "LICAO.l03_acerto.2",
+   "texto": "Lance de mestre. A ideia estava na posição, e você a tirou de lá."
+  },
+  {
+   "id": "LICAO.l03_ajuda.1",
+   "texto": "Os mestres seguiram outra trilha. Releia a posição e procure o plano que ela pede."
+  },
+  {
+   "id": "LICAO.l03_dica.1",
+   "texto": "Pergunte o que a posição pede: ataque, defesa ou troca. O lance de mestre responde a isso."
+  },
+  {
+   "id": "LICAO.l03_fechamento.1",
+   "texto": "Você andou pela trilha dos mestres. Cada partida lida é um trecho a mais no mapa."
+  },
+  {
+   "id": "LICAO.l04_abertura.1",
+   "texto": "Raio X: a peça mira através de outra e alcança o que está escondido atrás. Ache o alinhamento."
+  },
+  {
+   "id": "LICAO.l04_acerto.1",
+   "texto": "Alinhamento achado. A ameaça atravessou a peça da frente e chegou ao alvo."
+  },
+  {
+   "id": "LICAO.l04_acerto.2",
+   "texto": "Isso. O raio X abriu a porta que parecia trancada."
+  },
+  {
+   "id": "LICAO.l04_ajuda.1",
+   "texto": "Ainda não. Procure a linha em que uma peça mira outra e há um alvo escondido atrás."
+  },
+  {
+   "id": "LICAO.l04_dica.1",
+   "texto": "Siga a linha com os olhos: se ela passa por uma peça e termina em outra, o raio X está ali."
+  },
+  {
+   "id": "LICAO.l04_fechamento.1",
+   "texto": "Raio X concluído. Quem enxerga através da peça vê o que o adversário julgava escondido."
+  },
+  {
+   "id": "LICAO.l05_abertura.1",
+   "texto": "Interferência: uma peça cruza a linha e corta a ligação entre duas defensoras. Ache onde cortar."
+  },
+  {
+   "id": "LICAO.l05_acerto.1",
+   "texto": "Ligação cortada. A defesa perdeu a rota, e a peça no meio decidiu."
+  },
+  {
+   "id": "LICAO.l05_acerto.2",
+   "texto": "Isso. A interferência fechou a passagem e deixou o alvo sem apoio."
+  },
+  {
+   "id": "LICAO.l05_ajuda.1",
+   "texto": "Esse lance não corta nada. Procure a casa entre as duas defensoras e rompa a ligação."
+  },
+  {
+   "id": "LICAO.l05_dica.1",
+   "texto": "Veja quais peças se protegem pela mesma linha. Pôr uma peça entre elas desfaz a defesa."
+  },
+  {
+   "id": "LICAO.l05_fechamento.1",
+   "texto": "Interferência dominada. Quem corta a rota certa derruba a defesa inteira."
+  },
+  {
+   "id": "LICAO.l06_abertura.1",
+   "texto": "Movimento colinear: duas peças longas na mesma linha, uma atrás da outra. Monte essa formação."
+  },
+  {
+   "id": "LICAO.l06_acerto.1",
+   "texto": "Formação montada. As duas peças agora empurram juntas pela mesma trilha."
+  },
+  {
+   "id": "LICAO.l06_acerto.2",
+   "texto": "Isso. A peça de trás reforça a da frente, e a força dobrou."
+  },
+  {
+   "id": "LICAO.l06_ajuda.1",
+   "texto": "Ainda não. Procure o lance que põe uma peça longa atrás da outra, na mesma linha."
+  },
+  {
+   "id": "LICAO.l06_dica.1",
+   "texto": "Escolha a linha aberta e ponha as duas peças longas nela, em fila. A de trás empurra a da frente."
+  },
+  {
+   "id": "LICAO.l06_fechamento.1",
+   "texto": "Formação dominada. Duas peças na mesma trilha pesam mais do que cada uma sozinha."
+  },
+  {
+   "id": "LICAO.l07_abertura.1",
+   "texto": "No final, o rei vira explorador: leve-o à frente e conquiste as casas decisivas. Rei ativo vence."
+  },
+  {
+   "id": "LICAO.l07_acerto.1",
+   "texto": "Rei na frente, como manda a regra. Ele abriu caminho para o peão passar."
+  },
+  {
+   "id": "LICAO.l07_acerto.2",
+   "texto": "Isso. O rei ocupou a casa-chave e a trilha do peão ficou livre."
+  },
+  {
+   "id": "LICAO.l07_ajuda.1",
+   "texto": "Ainda não. Nesse final o rei não fica de guarda: leve-o até a casa que decide a trilha."
+  },
+  {
+   "id": "LICAO.l07_dica.1",
+   "texto": "Conte os passos do seu rei e do rei adversário até a casa-chave. Quem chega primeiro manda."
+  },
+  {
+   "id": "LICAO.l07_fechamento.1",
+   "texto": "Final vencido. No fim da trilha, o rei é a peça que mais anda e mais decide."
+  },
+  {
+   "id": "LICAO.l08_abertura.1",
+   "texto": "Fortaleza simples: no final de bispos, o lado pior ergue uma muralha que não cai. Ache onde ela fica."
+  },
+  {
+   "id": "LICAO.l08_acerto.1",
+   "texto": "Muralha de pé. O adversário não tem por onde entrar, e a partida está salva."
+  },
+  {
+   "id": "LICAO.l08_acerto.2",
+   "texto": "Isso. O bispo guardou a diagonal certa e a fortaleza aguentou."
+  },
+  {
+   "id": "LICAO.l08_ajuda.1",
+   "texto": "Ainda não. A muralha pede bispo e rei nas casas certas: procure a diagonal que a fecha."
+  },
+  {
+   "id": "LICAO.l08_dica.1",
+   "texto": "Identifique a diagonal por onde o adversário entraria. Fechada ela, a fortaleza se sustenta."
+  },
+  {
+   "id": "LICAO.l08_fechamento.1",
+   "texto": "Fortaleza firme. Saber quando uma posição não cai vale tanto quanto saber vencer."
+  },
+  {
+   "id": "LICAO.l09_abertura.1",
+   "texto": "Nesta partida, suas peças menores enfrentam os peões do adversário. Use a mobilidade para abrir um caminho."
+  },
+  {
+   "id": "LICAO.l10_abertura.1",
+   "texto": "Nesta partida, entregue um peão por uma vantagem que dura. Sacrifício posicional é tesouro de longo prazo."
+  },
+  {
+   "id": "LICAO.l11_abertura.1",
+   "texto": "Nesta partida, o final de torre está um peão abaixo. Mantenha a torre ativa e busque o empate."
+  },
+  {
+   "id": "LICAO.l12_abertura.1",
+   "texto": "Nesta partida, a posição é pior, mas tem saída. Defenda com paciência e espere o erro do adversário."
+  },
+  {
+   "id": "LICAO.l13_abertura.1",
+   "texto": "Nesta partida, ponha em prática a abertura que você preparou. Quem estuda o mapa chega mais longe."
+  },
+  {
+   "id": "LICAO.l14_abertura.1",
+   "texto": "Nesta partida, tome a iniciativa a qualquer custo. Quem dita o ritmo escolhe a trilha por onde passa."
+  },
+  {
+   "id": "LICAO.l15_abertura.1",
+   "texto": "Missão final: uma partida longa, em que o plano pesa mais que o lance. Leia o mapa e não se perca."
+  },
+  {
+   "id": "LICAO.geral_abertura.1",
+   "texto": "Hora de rever as posições em que você errou. Uma por vez, com a bússola na mão."
+  },
+  {
+   "id": "LICAO.geral_acerto.1",
+   "texto": "Certo. Você leu o mapa e escolheu o lance que a posição pedia."
+  },
+  {
+   "id": "LICAO.geral_acerto.2",
+   "texto": "Isso. O caminho estava aberto, e você o seguiu sem hesitar."
+  },
+  {
+   "id": "LICAO.geral_ajuda.1",
+   "texto": "Ainda não. Reveja o mapa: o que está ameaçado, o que está protegido e que trilha o adversário quer?"
+  },
+  {
+   "id": "LICAO.geral_dica.1",
+   "texto": "Percorra o tabuleiro inteiro: peças soltas, ameaças e casas livres. A rota certa costuma estar ali."
+  },
+  {
+   "id": "LICAO.geral_fechamento.1",
+   "texto": "Lição concluída. Todo herói precisa de descanso: volte à floresta quando quiser seguir."
+  },
+  {
+   "id": "LICAO.geral_revisao.1",
+   "texto": "Esta lição já está feita. Volte à floresta e treine de novo quando quiser."
+  }
+ ],
+ "bordoes": [
+  {
+   "id": "BORDAO.acerto.1",
+   "texto": "Tesouro encontrado.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.2",
+   "texto": "Missão cumprida.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.3",
+   "texto": "Chave certa.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.4",
+   "texto": "Caminho aberto.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.alerta.1",
+   "texto": "Cuidado, armadilha.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.2",
+   "texto": "Escudo erguido.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.3",
+   "texto": "Porta suspeita.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.4",
+   "texto": "Monstro à vista.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.calma.1",
+   "texto": "Todo herói recomeça.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.2",
+   "texto": "Salvo no último checkpoint.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.3",
+   "texto": "Respire, o mapa ainda guia.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.4",
+   "texto": "Ainda tem vida para gastar.",
+   "tag": "calm"
+  }
+ ]
 }

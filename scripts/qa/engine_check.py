@@ -20,6 +20,9 @@ def check(text):
     lines = [l for l in text.splitlines() if "ChessTier/Engine" in l]
     ready = [l for l in lines if re.search(r"analista pronto redes=(\d+)", l) and int(re.search(r"redes=(\d+)", l).group(1)) >= 2]
     if ready:
+        # Subir não basta (AC-REV-01): a partida tem de ter sido analisada (`Análise d=<prof> ...`, StockfishAnalyst.analyse).
+        if not any(re.search(r"Análise d=\d+", l) for l in text.splitlines()):
+            return False, "analista pronto, mas nenhum lance analisado (sem 'Análise d=' no logcat)"
         return True, ready[-1].split(": ", 1)[-1].strip()
     for pat, why in ((r"analista sem rede", None), (r"rede falhou", None), (r"rede aguardando wifi", "modo só Wi-Fi e o emulador não conta como Wi-Fi sem tarifa"),
                      (r"rede ausente", "rede ainda não baixada")):

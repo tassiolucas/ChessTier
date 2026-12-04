@@ -1,6 +1,7 @@
 package app.chesstier
 
 import app.chesstier.analysis.OpeningBookLoader
+import app.chesstier.analysis.OpeningCatalog
 import app.chesstier.analysis.OpeningIndex
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -16,7 +17,7 @@ import kotlin.test.assertTrue
 /** A carga do livro (leitura + parse + índice) não pode rodar no dispatcher de quem chama (a Main). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class OpeningBookLoaderTest {
-    private val tsv = "# fonte\nC20\tKing's Pawn Game\t1. e4 e5\n"
+    private val tsv = OpeningIndex(OpeningCatalog.parse("# fonte\nC20\tKing's Pawn Game\t1. e4 e5\n")).toPrecomputed()
 
     /** Dispatcher que só conta quanto trabalho recebeu e o deixa na fila do scheduler de teste. */
     private class CountingDispatcher(private val inner: CoroutineDispatcher) : CoroutineDispatcher() {
