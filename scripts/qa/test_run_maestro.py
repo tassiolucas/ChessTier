@@ -118,7 +118,6 @@ class RunMaestroTest(unittest.TestCase):
         p, _, log = self.run_runner(flow="paisagem-demo", FAKE_W="2400", FAKE_H="1080")
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertIn("shell settings put system accelerometer_rotation 0", log)
-        self.assertIn("shell settings put system user_rotation 1", log)
 
     def test_landscape_flow_fails_on_portrait_prints(self):
         p, out, _ = self.run_runner(flow="paisagem-demo", FAKE_W="1080", FAKE_H="2400")
@@ -145,7 +144,22 @@ class RunMaestroTest(unittest.TestCase):
     def test_portrait_flow_does_not_require_wide_prints(self):
         p, _, log = self.run_runner()
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        self.assertIn("shell settings put system user_rotation 0", log)
+        self.assertIn("shell wm user-rotation lock 0", log)
+
+    # #791: a rotação vai por `wm user-rotation lock/free` (como o gate-android.sh, #823), nunca por `settings put system user_rotation`.
+    def test_791_landscape_uses_wm_user_rotation_lock_and_frees_it_at_the_end(self):
+        p, _, log = self.run_runner(flow="paisagem-demo", FAKE_W="2400", FAKE_H="1080")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        lines = log.splitlines()
+        self.assertIn("shell wm user-rotation lock 1", lines)
+        self.assertNotIn("shell settings put system user_rotation 1", lines)
+        self.assertIn("shell wm user-rotation free", lines)
+        self.assertGreater(len(lines) - 1 - lines[::-1].index("shell wm user-rotation free"), lines.index("shell wm user-rotation lock 1"), "o free vem depois do lock")
+
+    def test_791_the_rotation_check_accepts_mrotation_1_or_3_only_as_a_whole_value(self):
+        # mRotation=10 (lixo) não vale como paisagem: o gate-android.sh usa o mesmo `( |$)`.
+        p, out, _ = self.run_runner(flow="paisagem-demo", FAKE_ROT="10", FAKE_W="2400", FAKE_H="1080")
+        self.assertEqual(p.returncode, 1)
 
     # AC-VOZ-01 / AC-VOZ-07: a linha `# voz:` do roteiro liga a checagem do logcat; fala da Sarah pelo TTS reprova o roteiro.
     VOZ_YAML = "# voz: sem-tts-sarah min-fala-sarah=1\n" + YAML
