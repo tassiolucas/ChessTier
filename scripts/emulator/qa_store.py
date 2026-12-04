@@ -85,6 +85,17 @@ def clean_pr(n):
     return existed
 
 
+def _videos_dir(runs):
+    """Videos folder of the newest main run that has one (`videos/` from gate-android.sh, `video/` from the emulator
+    walk). A newer run without videos (e.g. an old gate) does not block the promo (#826)."""
+    for run in runs:
+        for name in ("videos", "video"):
+            d = os.path.join(run, name)
+            if os.path.isdir(d) and any(f.lower().endswith((".mp4", ".webm", ".mkv")) for f in os.listdir(d)):
+                return d
+    return None
+
+
 def promo(version):
     """Copies the videos of the newest main run to the promo folder (never deleted by cleanups)."""
     if not re.fullmatch(r"[0-9A-Za-z._-]+", version):
@@ -93,8 +104,8 @@ def promo(version):
     runs = _newest_first(os.path.join(r, "main"))
     if not runs:
         raise QaError("no main run in %s/main to take videos from" % r)
-    vids = os.path.join(runs[0], "video")
-    if not os.path.isdir(vids) or not os.listdir(vids):
+    vids = _videos_dir(runs)
+    if not vids:
         raise QaError("newest main run %s has no videos" % runs[0])
     # The "Vídeos promo" folder sits next to the QA folder on the server; use it only when it is mounted.
     outer = os.environ.get("QA_PROMO_DIR", os.path.join(os.path.dirname(r.rstrip("/")) or "/", "Vídeos promo"))

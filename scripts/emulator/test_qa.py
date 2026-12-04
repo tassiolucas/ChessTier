@@ -139,6 +139,20 @@ class StoreTest(unittest.TestCase):
             dest = qa_store.promo("1.0")
         self.assertEqual(dest, os.path.join(outer, "1.0"))
 
+    def test_promo_finds_the_gate_videos_folder_and_skips_newer_runs_without_video_826(self):
+        # #826: o gate curto grava em videos/telas.mp4; um run mais novo sem vídeo não derruba o promo.
+        gate_out = os.path.join(self.tmp.name, "gate-out")
+        os.makedirs(os.path.join(gate_out, "videos"))
+        open(os.path.join(gate_out, "videos", "telas.mp4"), "wb").write(b"MP4")
+        old = qa_store.publish(gate_out, "main", "2026-11-19", "1")
+        os.utime(old, (1000, 1000))
+        empty = os.path.join(self.tmp.name, "sem-video"); os.makedirs(empty)
+        new = qa_store.publish(empty, "main", "2026-11-20", "2")
+        os.utime(new, (2000, 2000))
+        with mock.patch.dict(os.environ, {"QA_PROMO_DIR": os.path.join(self.tmp.name, "absent")}):
+            dest = qa_store.promo("2.0")
+        self.assertTrue(os.path.exists(os.path.join(dest, "telas.mp4")))
+
     def test_promo_without_main_run(self):
         with self.assertRaisesRegex(qa_store.QaError, "no main run"):
             qa_store.promo("1.0")

@@ -1,0 +1,15 @@
+# AC-REV-12 (docs/aceite/revisao.md): "Revisar partidas" nunca é um toque sem efeito. Partida sem lance-chave responde "Partida limpa, nada a revisar."
+# Atalhos de debug: docs/qa/atalhos.md (semente `cleanGame=1`). A semente só vale na partida do processo.
+appId: chesstier.app
+---
+- clearState
+- openLink: chesstier-debug://open/home?name=Teste&coach=sarah&firstSteps=1&games=4&cleanGame=1
+- extendedWaitUntil:
+    visible: "Revisar partidas"
+    timeout: 60000
+- takeScreenshot: revisao-01-inicio
+- tapOn: "Revisar partidas"
+- extendedWaitUntil:
+    visible: "Partida limpa, nada a revisar."
+    timeout: 10000
+- takeScreenshot: revisao-02-partida-limpa

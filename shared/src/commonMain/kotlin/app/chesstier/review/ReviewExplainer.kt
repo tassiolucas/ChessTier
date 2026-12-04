@@ -26,10 +26,15 @@ data class ReviewDetail(
     val winAfter: Double,
     /** A chance perdida (AC-REV-11): o que o adversário deixou e o lance que ganhava; null se o jogador aproveitou ou não houve erro. */
     val missedChance: MissedChanceNote? = null,
+    /** A chance aproveitada (#831): o que o adversário deixou e o lance do jogador que o puniu; null se não houve. */
+    val seizedChance: MissedChanceNote? = null,
 )
 
 /** "Aqui [o bispo] dele ficou solto; dava para ganhar com [Bxd5]". [piece] é a peça solta com artigo ("o bispo", "a dama"), se foi isso. */
-data class MissedChanceNote(val piece: String?, val bestSan: String?)
+data class MissedChanceNote(val piece: String?, val bestSan: String?, val gain: ChanceGain = ChanceGain.NONE)
+
+/** O que o lance certo ganhava (#831): o mate, material numa captura, ou nada que a análise distinga. */
+enum class ChanceGain { MATE, MATERIAL, NONE }
 
 /** As falas do lance-chave, na ordem (cena, porquê quando há, lição), e o [detail] silencioso. */
 data class ReviewExplanation(val specs: List<UtteranceSpec>, val detail: ReviewDetail)
@@ -106,11 +111,20 @@ object ReviewExplainer {
             punishLine = if (after != null && m.byPlayer) sanLine(after, m.punishPv, PUNISH_LINE_PLIES) else emptyList(),
             winBefore = m.playerWinBefore,
             winAfter = m.playerWinAfter,
-            missedChance = m.missedChance?.takeIf { m.byPlayer }?.let { chance ->
-                val piece = PieceType.entries.firstOrNull { it.name == chance.loosePiece }
-                MissedChanceNote(piece?.let(Pecas::artigo), m.bestSan)
-            },
+            missedChance = m.missedChance?.takeIf { m.byPlayer }?.let { noteOf(it, m.bestSan, m.bestMate != null) },
+            seizedChance = m.seizedChance?.takeIf { m.byPlayer }?.let { noteOf(it, m.san, m.san.endsWith("#")) },
         )
+    }
+
+    /** O que o adversário deixou ([chance]) e o lance [san] que ganhava ou ganhou: mate, depois peça solta, depois captura. */
+    private fun noteOf(chance: MissedChance, san: String?, mate: Boolean): MissedChanceNote {
+        val piece = PieceType.entries.firstOrNull { it.name == chance.loosePiece }
+        val gain = when {
+            mate -> ChanceGain.MATE
+            san?.contains('x') == true -> ChanceGain.MATERIAL
+            else -> ChanceGain.NONE
+        }
+        return MissedChanceNote(piece?.let(Pecas::artigo), san, gain)
     }
 
     /** A linha em SAN, parando no limite ou no primeiro lance ilegal. */

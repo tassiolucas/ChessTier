@@ -27,6 +27,11 @@ free-match/revisao-com-licao-paisagem: alvo de toque pequeno: "Sua vez." 277x42d
 free-match/revisao-com-licao-retrato-fonte13: "Próximo": palavra quebrada no meio: "Próxim/o"
 free-match/revisao-com-licao-retrato-fonte13: alvo de toque pequeno: "Sua vez." 213x47dp (mínimo 48dp)
 free-match/revisao-com-licao-retrato: alvo de toque pequeno: "Sua vez." 213x42dp (mínimo 48dp)
+free-match/revisao-chance-aproveitada-paisagem-fonte13: alvo de toque pequeno: "Sua vez." 277x47dp (mínimo 48dp)
+free-match/revisao-chance-aproveitada-paisagem: alvo de toque pequeno: "Sua vez." 277x42dp (mínimo 48dp)
+free-match/revisao-chance-aproveitada-retrato-fonte13: "Próximo": palavra quebrada no meio: "Próxim/o"
+free-match/revisao-chance-aproveitada-retrato-fonte13: alvo de toque pequeno: "Sua vez." 213x47dp (mínimo 48dp)
+free-match/revisao-chance-aproveitada-retrato: alvo de toque pequeno: "Sua vez." 213x42dp (mínimo 48dp)
 intro-video/vazio-paisagem: alvo de toque pequeno: "Pular" 73x41dp (mínimo 48dp)
 intro-video/vazio-retrato: alvo de toque pequeno: "Pular" 73x41dp (mínimo 48dp)
 lesson-complete/conclusao-paisagem-fonte13: alvo de toque pequeno: "Voltar às lições" 768x46dp (mínimo 48dp)
