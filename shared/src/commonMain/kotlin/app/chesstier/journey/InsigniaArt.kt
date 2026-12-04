@@ -8,5 +8,5 @@ object InsigniaArt {
     /** Reward art (insignia earned screen), or null while the opponent has none. */
     fun rewardKey(opponentId: String): String? = if (opponentId in WITH_ART) "badge_${opponentId}_reward" else null
 
-    private val WITH_ART = setOf("sarah")
+    private val WITH_ART = setOf("sarah", "raffi")
 }

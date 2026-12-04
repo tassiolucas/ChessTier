@@ -206,32 +206,192 @@
    "texto": "Garfo do cavalo: um lance, duas peças atacadas. O mar traz uma, a maré leva a outra."
   },
   {
+   "id": "LICAO.l01_acerto.1",
+   "texto": "Garfo à vista: um lance de cavalo e duas peças na mira. Boa pescaria."
+  },
+  {
+   "id": "LICAO.l01_acerto.2",
+   "texto": "Isso. O cavalo chegou de lado e atacou as duas de uma vez."
+  },
+  {
+   "id": "LICAO.l01_ajuda.1",
+   "texto": "Ainda não. Procure a casa de onde o cavalo mira duas peças ao mesmo tempo."
+  },
+  {
+   "id": "LICAO.l01_dica.1",
+   "texto": "Olhe o salto do cavalo: de onde ele alcança duas peças?"
+  },
+  {
+   "id": "LICAO.l01_fechamento.1",
+   "texto": "Você já pesca com o cavalo. Antes de saltar, conte quantas peças ele alcança."
+  },
+  {
    "id": "LICAO.l02_abertura.1",
    "texto": "A cravada: a peça atacada não pode sair, porque atrás dela há outra de mais valor."
+  },
+  {
+   "id": "LICAO.l02_acerto.1",
+   "texto": "Cravada certa. A peça de frente não sai, porque a de trás vale mais."
+  },
+  {
+   "id": "LICAO.l02_acerto.2",
+   "texto": "Isso. Você prendeu a peça contra outra de mais valor, com mira firme."
+  },
+  {
+   "id": "LICAO.l02_ajuda.1",
+   "texto": "Quase. Procure a peça que, se andar, deixa outra mais valiosa exposta."
+  },
+  {
+   "id": "LICAO.l02_dica.1",
+   "texto": "Siga a linha do bispo, da torre ou da dama: o que há atrás da peça atacada?"
+  },
+  {
+   "id": "LICAO.l02_fechamento.1",
+   "texto": "Você já sabe prender uma peça. Procure sempre quem está escondido atrás dela."
   },
   {
    "id": "LICAO.l03_abertura.1",
    "texto": "O espeto é o contrário da cravada: a peça valiosa sai da frente e a de trás fica exposta."
   },
   {
+   "id": "LICAO.l03_acerto.1",
+   "texto": "Espeto armado. A peça valiosa saiu da frente e a de trás ficou na mira."
+  },
+  {
+   "id": "LICAO.l03_acerto.2",
+   "texto": "Certo. Você atacou a peça maior, e ela teve de deixar a de trás sem guarda."
+  },
+  {
+   "id": "LICAO.l03_ajuda.1",
+   "texto": "Ainda não. Ataque a peça mais valiosa e veja o que fica atrás dela."
+  },
+  {
+   "id": "LICAO.l03_dica.1",
+   "texto": "Pense ao contrário da cravada: quem sai da frente deixa quem exposto?"
+  },
+  {
+   "id": "LICAO.l03_fechamento.1",
+   "texto": "Você viu o espeto. Quando a peça grande é atacada, olhe o que ela deixa para trás."
+  },
+  {
    "id": "LICAO.l04_abertura.1",
-   "texto": "O ponto fraco f7 só tem o rei de guarda. Veja quem mira essa casa."
+   "texto": "O ponto fraco do rei é a casa onde só ele guarda. Veja quem mira essa casa."
+  },
+  {
+   "id": "LICAO.l04_acerto.1",
+   "texto": "Isso. O ponto fraco do rei cedeu, e a maré entrou por ali."
+  },
+  {
+   "id": "LICAO.l04_acerto.2",
+   "texto": "Certo. Você mirou a casa que só o rei guardava: alvo acertado."
+  },
+  {
+   "id": "LICAO.l04_ajuda.1",
+   "texto": "Quase. Veja quantas peças miram a casa do rei e quantas a guardam."
+  },
+  {
+   "id": "LICAO.l04_dica.1",
+   "texto": "Procure a casa ao lado do rei adversário que só ele defende."
+  },
+  {
+   "id": "LICAO.l04_fechamento.1",
+   "texto": "Você achou o ponto fraco. Nas aberturas, olhe cedo para essa casa dos dois lados."
   },
   {
    "id": "LICAO.l05_abertura.1",
-   "texto": "Mate em 2: primeiro o lance que prepara, depois o que fecha. Sem pressa, mas sem sono."
+   "texto": "Mate em dois: primeiro o lance que prepara, depois o que fecha. Sem pressa, mas sem sono."
+  },
+  {
+   "id": "LICAO.l05_acerto.1",
+   "texto": "Mate em dois, certinho. O lance que prepara abriu espaço para o que fecha."
+  },
+  {
+   "id": "LICAO.l05_acerto.2",
+   "texto": "Isso. Primeiro o golpe que prepara, depois o que fecha: alvo acertado."
+  },
+  {
+   "id": "LICAO.l05_ajuda.1",
+   "texto": "Ainda não. Procure o lance que tira as fugas do rei, e só então o mate."
+  },
+  {
+   "id": "LICAO.l05_dica.1",
+   "texto": "Conte as casas livres do rei. O primeiro lance fecha uma, o segundo as outras."
+  },
+  {
+   "id": "LICAO.l05_fechamento.1",
+   "texto": "Você já enxerga mate em dois. Antes de jogar, conte as fugas do rei."
   },
   {
    "id": "LICAO.l06_abertura.1",
    "texto": "Mate da escadinha: duas peças de linha, uma fileira de cada vez, até o rei não ter para onde ir."
   },
   {
+   "id": "LICAO.l06_acerto.1",
+   "texto": "Escadinha completa. Duas peças, uma fileira por vez, e o rei sem saída."
+  },
+  {
+   "id": "LICAO.l06_acerto.2",
+   "texto": "Isso. Cada peça cobre uma fileira, e o rei foi empurrado até a borda."
+  },
+  {
+   "id": "LICAO.l06_ajuda.1",
+   "texto": "Quase. Use as duas peças de linha, uma de cada vez, sempre na fileira vizinha."
+  },
+  {
+   "id": "LICAO.l06_dica.1",
+   "texto": "Comece pela fileira mais perto do rei: uma peça corta, a outra avança."
+  },
+  {
+   "id": "LICAO.l06_fechamento.1",
+   "texto": "Você montou a escadinha. Duas peças de linha cortam qualquer fuga do rei."
+  },
+  {
    "id": "LICAO.l07_abertura.1",
    "texto": "En passant: o peão captura de lado, só no lance seguinte. Se não fizer na hora, a chance vai embora."
   },
   {
+   "id": "LICAO.l07_acerto.1",
+   "texto": "En passant na hora certa. A chance passou rápido, e você a pegou."
+  },
+  {
+   "id": "LICAO.l07_acerto.2",
+   "texto": "Certo. O peão capturou de lado, no lance seguinte ao do avanço."
+  },
+  {
+   "id": "LICAO.l07_ajuda.1",
+   "texto": "Ainda não. O en passant só vale logo depois do peão adversário avançar duas casas."
+  },
+  {
+   "id": "LICAO.l07_dica.1",
+   "texto": "Olhe o peão que acabou de andar duas casas ao lado do seu. Dá para capturá-lo de lado."
+  },
+  {
+   "id": "LICAO.l07_fechamento.1",
+   "texto": "Você viu o en passant. Ele só existe por um lance, então repare nele cedo."
+  },
+  {
    "id": "LICAO.l08_abertura.1",
-   "texto": "Mate do corredor em 2: o rei preso atrás dos próprios peões. Prepare o golpe e depois feche."
+   "texto": "Mate do corredor em dois: o rei preso atrás dos próprios peões. Prepare o golpe e depois feche."
+  },
+  {
+   "id": "LICAO.l08_acerto.1",
+   "texto": "Mate do corredor. O rei ficou preso atrás dos próprios peões, sem para onde ir."
+  },
+  {
+   "id": "LICAO.l08_acerto.2",
+   "texto": "Isso. Você preparou o golpe e fechou o corredor, com mira firme."
+  },
+  {
+   "id": "LICAO.l08_ajuda.1",
+   "texto": "Quase. Olhe a última fileira: quem a guarda e que lance prepara o golpe?"
+  },
+  {
+   "id": "LICAO.l08_dica.1",
+   "texto": "O rei não tem fuga atrás dos peões. Leve uma torre ou dama até a última fileira."
+  },
+  {
+   "id": "LICAO.l08_fechamento.1",
+   "texto": "Você fechou o corredor. No seu jogo, abra uma saída para o seu rei."
   },
   {
    "id": "LICAO.l09_abertura.1",
@@ -251,15 +411,19 @@
   },
   {
    "id": "LICAO.l13_abertura.1",
-   "texto": "Nesta partida jogamos a Abertura Italiana: centro, bispo em c4 e cavalo fora."
+   "texto": "Nesta partida jogamos a Abertura Italiana: centro, bispo na diagonal e cavalo fora."
   },
   {
    "id": "LICAO.l14_abertura.1",
-   "texto": "Nesta partida, cuidado com o mate do pastor. Defenda f7 e não caia na armadilha."
+   "texto": "Nesta partida, cuidado com o mate do pastor. Defenda o ponto fraco e não caia na armadilha."
   },
   {
    "id": "LICAO.l15_abertura.1",
    "texto": "Nesta partida jogamos o peão da dama: centro firme, peças atrás dele e sem pressa."
+  },
+  {
+   "id": "LICAO.geral_abertura.1",
+   "texto": "Vamos rever posições em que você errou antes. Uma de cada vez, sem pressa."
   },
   {
    "id": "LICAO.geral_acerto.1",
@@ -267,11 +431,15 @@
   },
   {
    "id": "LICAO.geral_acerto.2",
-   "texto": "Certo. Sem pressa e sem erro."
+   "texto": "Certo. Sem pressa e sem erro, do jeito que a maré gosta."
   },
   {
    "id": "LICAO.geral_ajuda.1",
    "texto": "Ainda não. Olhe de novo a posição: quem ataca quem?"
+  },
+  {
+   "id": "LICAO.geral_dica.1",
+   "texto": "Olhe a posição de lado. Quem ataca, quem defende e onde há espaço?"
   },
   {
    "id": "LICAO.geral_fechamento.1",
@@ -280,6 +448,68 @@
   {
    "id": "LICAO.geral_revisao.1",
    "texto": "Esta lição já está feita. Treine de novo quando quiser."
+  }
+ ],
+ "bordoes": [
+  {
+   "id": "BORDAO.acerto.1",
+   "texto": "Flecha certeira.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.2",
+   "texto": "Alvo acertado.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.3",
+   "texto": "Boa pescaria.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.4",
+   "texto": "Mira firme.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.alerta.1",
+   "texto": "Olha a onda chegando.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.2",
+   "texto": "Pinça pronta.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.3",
+   "texto": "Alvo à vista, cuidado.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.4",
+   "texto": "Maré mudou.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.calma.1",
+   "texto": "Maré baixa, respire.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.2",
+   "texto": "Passo de lado também chega.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.3",
+   "texto": "Areia fofa, passo firme.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.4",
+   "texto": "A onda volta.",
+   "tag": "calm"
   }
  ]
 }

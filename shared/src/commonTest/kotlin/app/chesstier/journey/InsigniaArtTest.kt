@@ -14,9 +14,15 @@ class InsigniaArtTest {
         assertEquals("badge_sarah_reward", InsigniaArt.rewardKey("sarah"))
     }
 
+    /** #583: a insígnia do caranguejo-arqueiro do Raffi. */
+    @Test fun raffiHasSmallAndRewardArt() {
+        assertEquals("badge_raffi_small", InsigniaArt.smallKey("raffi"))
+        assertEquals("badge_raffi_reward", InsigniaArt.rewardKey("raffi"))
+    }
+
     @Test fun opponentsWithoutArtKeepThePlaceholder() {
-        assertNull(InsigniaArt.smallKey("raffi"))
-        assertNull(InsigniaArt.rewardKey("raffi"))
+        assertNull(InsigniaArt.smallKey("carol"))
+        assertNull(InsigniaArt.rewardKey("carol"))
     }
 
     private fun sarahSlot(journey: JourneyProgress) =

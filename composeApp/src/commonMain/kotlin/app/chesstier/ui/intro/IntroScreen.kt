@@ -50,6 +50,8 @@ import app.chesstier.resources.intro_greeting_generic
 import app.chesstier.resources.intro_greeting_exam_sarah
 import app.chesstier.resources.intro_greeting_sarah
 import app.chesstier.resources.intro_portrait_placeholder
+import app.chesstier.resources.raffi_bust_hd
+import app.chesstier.resources.raffi_full_body
 import app.chesstier.resources.sarah_bust_hd
 import app.chesstier.resources.sarah_full_body
 import app.chesstier.resources.intro_challenge
@@ -69,6 +71,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val SARAH_ID = "sarah"
+private const val RAFFI_ID = "raffi"
 private const val PLATE_TILT_DEGREES = -2f
 private const val PLATE_DROP_TILT_DEGREES = -8f
 private const val PLATE_SHAKE_DP = 4f
@@ -255,11 +258,11 @@ private fun Character(opponent: Opponent, progress: Float, modifier: Modifier) {
 
 /** Art shown in the tutor presentation; null = no art yet (dashed placeholder). */
 internal fun introArt(opponentId: String): DrawableResource? =
-    if (opponentId == SARAH_ID) Res.drawable.sarah_full_body else null
+    when (opponentId) { SARAH_ID -> Res.drawable.sarah_full_body; RAFFI_ID -> Res.drawable.raffi_full_body; else -> null }
 
 /** High-resolution bust used by the Tela das Interações; null = character without bust art yet (falls back to the scene). */
 internal fun interactionPortrait(opponentId: String): DrawableResource? =
-    if (opponentId == SARAH_ID) Res.drawable.sarah_bust_hd else null
+    when (opponentId) { SARAH_ID -> Res.drawable.sarah_bust_hd; RAFFI_ID -> Res.drawable.raffi_bust_hd; else -> null }
 
 /** Tinted panel with the bust cropped to fill it, anchored on the face (top); fades in with [progress]. */
 @Composable
@@ -325,7 +328,9 @@ private fun Greeting(opponent: Opponent, progress: Float, examDay: Boolean, modi
         // Exam day (5h): the presentation that follows the 15 lessons, not the first-day greeting.
         stringResource(if (examDay) Res.string.intro_greeting_exam_sarah else Res.string.intro_greeting_sarah)
     } else {
-        stringResource(Res.string.intro_greeting_generic, opponent.name, opponent.floor)
+        // #583: o tutor com persona própria (CoachPersonas.tutors) se apresenta com a fala de tutor_lines.xml; os demais seguem no texto genérico até a vez do andar deles.
+        val own = opponentString(if (examDay) "intro_greeting_exam_${opponent.id}" else "intro_greeting_${opponent.id}")
+        if (app.chesstier.coach.CoachPersonas.tutors.any { it.id == opponent.id }) own else stringResource(Res.string.intro_greeting_generic, opponent.name, opponent.floor)
     }
     val label = "${opponentString("opponent_${opponent.id}_theme")} · ${opponentString("opponent_${opponent.id}_neighborhood")}"
     val visible = full.take((full.length * progress).toInt())

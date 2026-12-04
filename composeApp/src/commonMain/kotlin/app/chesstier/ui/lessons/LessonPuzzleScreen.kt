@@ -205,7 +205,7 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
             tableNotice == PuzzleTableNotice.UNDO -> Bubble(stringResource(Res.string.lesson_puzzle_table_undo), Expression.NEUTRAL, false)
             tableNotice == PuzzleTableNotice.PLAY_REPLY -> Bubble(stringResource(Res.string.lesson_puzzle_table_reply), Expression.NEUTRAL, false)
             wrong -> Bubble(lines.pick(stop.number, LessonMoment.HELP) ?: stringResource(Res.string.lesson_puzzle_wrong), Expression.WORRIED, true)
-            hintLine != null -> Bubble(hintLine.spoken, Expression.NEUTRAL, true, hintLine.detail)
+            hintLine != null -> Bubble(lines.pick(stop.number, LessonMoment.HINT) ?: hintLine.spoken, Expression.NEUTRAL, true, hintLine.detail) // a dica na voz do tutor, se o catálogo tem; o detalhe silencioso segue sendo da tela
             first -> lines.pick(stop.number, LessonMoment.OPEN)
                 ?.let { Bubble(it, Expression.WELCOMING, true) }
                 ?: Bubble(stringResource(Res.string.lesson_puzzle_prompt), Expression.NEUTRAL, true)

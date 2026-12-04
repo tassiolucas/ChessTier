@@ -1,0 +1,93 @@
+package app.chesstier.lessons
+
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.printToString
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.unit.Density
+import app.chesstier.TrainingFacade
+import app.chesstier.data.InMemoryKeyValueStore
+import app.chesstier.data.LocalProgressRepository
+import app.chesstier.qa.DebugSeed
+import app.chesstier.lessons.LessonLines
+import app.chesstier.board.MockChessnutBoard
+import app.chesstier.journey.Roster
+import app.chesstier.ui.ChessTierTheme
+import app.chesstier.ui.PaperBackground
+import app.chesstier.ui.createPuzzleBankLoader
+import app.chesstier.ui.intro.IntroFrame
+import app.chesstier.intro.IntroTimeline
+import app.chesstier.ui.lessons.LessonPuzzleScreen
+import app.chesstier.ui.lessons.LocalLessonLines
+import app.chesstier.ui.lessons.LocalLessonTutor
+import androidx.compose.runtime.CompositionLocalProvider
+import app.chesstier.ui.readLessonPack
+import androidx.compose.ui.graphics.asSkiaBitmap
+import java.io.File
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.skia.EncodedImageFormat
+import org.jetbrains.skia.Image
+import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertTrue
+
+/**
+ * #583, andar 2 (AC-AUL-23, AC-TUT-12): prints do Raffi na lição (abertura e dica, com as falas do catálogo dele) e no banner de apresentação.
+ * A prova é o texto na tela: a fala do catálogo do Raffi aparece e a Sarah não.
+ */
+@OptIn(ExperimentalTestApi::class, ExperimentalComposeUiApi::class)
+class RaffiLessonScreenshotTest {
+    // Sem a fila de voz (o Raffi é só texto): o balão estático mostra a fala do catálogo dele.
+    private val raffiLines = LessonLines.parse(File("src/commonMain/composeResources/files/coach/raffi/pt-BR.json").readText())
+    private val out = File("build/screenshots").apply { mkdirs() }
+
+    private fun waitFor(timeoutMs: Long = 20_000, cond: () -> Boolean) {
+        val end = System.currentTimeMillis() + timeoutMs
+        while (!cond() && System.currentTimeMillis() < end) Thread.sleep(50)
+    }
+
+    @Test fun lessonOpeningAndHintCarryRaffisLines() = runComposeUiTest {
+        // Perfil real no andar 2 (sem Dev Mode): Sarah vencida, a lição 1 do Raffi aberta e ainda não feita.
+        val store = InMemoryKeyValueStore()
+        runBlocking { DebugSeed(floor = 2, firstSteps = true).apply(store) }
+        val facade = TrainingFacade(board = MockChessnutBoard(), random = Random(1), progress = LocalProgressRepository(store), lessonPacks = { readLessonPack(it) }, puzzleBankLoader = createPuzzleBankLoader())
+        runBlocking { facade.initialize() }
+        val trail = TutorLessons.RAFFI
+        val stop = trail.lessons.first()
+        check(runBlocking { facade.startTrailPuzzle(stop, trail) })
+        setContent { ChessTierTheme(night = false) { PaperBackground { CompositionLocalProvider(LocalLessonLines provides raffiLines, LocalLessonTutor provides trail) { LessonPuzzleScreen(facade, trail, stop) {} } } } }
+        val opening = "Garfo do cavalo"
+        waitFor { mainClock.advanceTimeBy(50); onAllNodesWithTextSafe(opening) }
+        check(onAllNodesWithTextSafe(opening)) { "a abertura do Raffi (lição 1) deve aparecer no balão; na tela: " + onRoot().printToString().take(1500) }
+        File(out, "raffi-licao-1-abertura.png").writeBytes(onRoot().captureToImage().toPng())
+        onNodeWithText("Dica").performClick()
+        val hint = "Olhe o salto do cavalo"
+        waitFor { mainClock.advanceTimeBy(50); onAllNodesWithTextSafe(hint) }
+        check(onAllNodesWithTextSafe(hint)) { "a dica do Raffi (lição 1) deve aparecer no balão" }
+        File(out, "raffi-licao-1-dica.png").writeBytes(onRoot().captureToImage().toPng())
+        assertTrue(!onAllNodesWithTextSafe("Sarah"), "a Sarah não aparece no andar 2")
+    }
+
+    private fun androidx.compose.ui.test.ComposeUiTest.onAllNodesWithTextSafe(t: String) =
+        onAllNodesWithText(t, substring = true).fetchSemanticsNodes().isNotEmpty()
+
+    private fun androidx.compose.ui.graphics.ImageBitmap.toPng(): ByteArray =
+        Image.makeFromBitmap(asSkiaBitmap()).encodeToData(EncodedImageFormat.PNG)!!.bytes
+
+    @Test fun presentationBannerIsRaffis() {
+        val raffi = checkNotNull(Roster.byId("raffi"))
+        val scene = ImageComposeScene(1030, 2230, Density(2.5f)) {
+            ChessTierTheme(night = false) { PaperBackground { IntroFrame(raffi, IntroTimeline(false).stateAt(4000), false, {}, startsLessons = true) } }
+        }
+        var image = scene.render(0)
+        for (f in 1..30) { Thread.sleep(50); image.close(); image = scene.render(f * 50_000_000L) }
+        File(out, "raffi-banner-apresentacao.png").writeBytes(image.encodeToData(EncodedImageFormat.PNG)!!.bytes)
+        scene.close()
+    }
+}

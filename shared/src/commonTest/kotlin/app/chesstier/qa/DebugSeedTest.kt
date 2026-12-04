@@ -6,6 +6,7 @@ import app.chesstier.engine.EngineKind
 import app.chesstier.game.AnimationSpeed
 import app.chesstier.game.AnimationSpeedPreference
 import app.chesstier.game.FreeMatchColor
+import app.chesstier.journey.FloorProgress
 import app.chesstier.knowledge.KnowledgeState
 import app.chesstier.knowledge.KnowledgeTree
 import kotlinx.coroutines.test.runTest
@@ -226,5 +227,18 @@ class DebugSeedTest {
         assertEquals(DebugFreeSpeech.SEVERE_MISTAKE, DebugFreeSpeech.parse(mapOf("fala" to "erro-grave")).getOrThrow()) // AC-VOZ-13
         assertTrue(DebugFreeSpeech.parse(mapOf("fala" to "curta")).isFailure)
     }
-}
 
+    /** #844 (QA do Raffi, AC-TUT-12): a semente `floor=2` abre o andar 2 sem apresentar o Raffi: é o estado da 1ª visita (banner). */
+    @Test
+    fun `floor 2 seed is the first visit of Raffi, not presented`() = runTest {
+        val store = InMemoryKeyValueStore()
+        DebugSeed.parse(mapOf("floor" to "2", "elo" to "500", "completed" to "15", "games" to "4"))!!.apply(store)
+        val repo = LocalProgressRepository(store)
+        assertEquals(listOf(FloorProgress.Won, FloorProgress.Unlocked), repo.getJourney().floors.take(2))
+        assertEquals(500, repo.getProfile().estimatedRating)
+        assertFalse(repo.introVideoSeen("raffi"))
+        assertEquals(0, repo.getLessonProgress("raffi").completed)
+        DebugSeed.parse(mapOf("floor" to "2", "presented" to "raffi"))!!.apply(store)
+        assertTrue(LocalProgressRepository(store).introVideoSeen("raffi"))
+    }
+}

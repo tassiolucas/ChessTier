@@ -31,6 +31,8 @@ import app.chesstier.review.KeyMoment
 import app.chesstier.review.KeyMomentPicker
 import app.chesstier.review.ReviewAvailability
 import app.chesstier.review.ReviewDetail
+import app.chesstier.review.ReviewOutcome
+import app.chesstier.review.ReviewResume
 import app.chesstier.review.ReviewExplainer
 import app.chesstier.review.MoveSummary
 import app.chesstier.review.PostGameSummary
@@ -429,6 +431,10 @@ class TrainingFacade(
         val sans: List<String> = emptyList(),
         /** AC-JOG-12: revisão de partida livre, sem tutor (sem voz, balão nem rosto; só as setas e o detalhe). */
         val tutorless: Boolean = false,
+        /** A partida do histórico que está sendo revista (null = a última, ainda na sessão). */
+        val recordId: String? = null,
+        /** AC-REV-13: o placar da partida revista; null = o da própria sessão ([gameOver]). */
+        val outcome: GameOutcome? = null,
     ) {
         val moment: KeyMoment get() = review.moments[index]
 
@@ -528,15 +534,17 @@ class TrainingFacade(
     }
 
     /** Abre a revisão da última partida ou de uma partida do histórico. false se não houver lances-chave. */
-    fun openReview(record: GameRecord? = null): Boolean {
+    fun openReview(record: GameRecord? = null): Boolean = openReview(record, speak = true)
+
+    private fun openReview(record: GameRecord?, speak: Boolean): Boolean {
         val review = reviewOf(record)
         if (review == null || review.moments.isEmpty() || _gameActive.value) return false
         val color = record?.let { if (it.userColor == "black") PlayerColor.BLACK else PlayerColor.WHITE }
             ?: _userColor.value ?: PlayerColor.WHITE
         val sans = record?.let { PgnMoves.sans(it.pgn) } ?: _moves.value
         val tutorless = record?.free ?: _lastReviewTutorless.value
-        _review.value = ReviewState(review, 0, color, sans, tutorless)
-        if (tutorless) return true // AC-JOG-12: revisão de partida livre não fala nem baixa vozes
+        _review.value = ReviewState(review, 0, color, sans, tutorless, record?.id, record?.let(ReviewOutcome::of))
+        if (tutorless || !speak) return true // AC-JOG-12: revisão de partida livre não fala nem baixa vozes
         voiceOwners().forEach { speech.preloadFamilies(it, REVIEW_FAMILIES) } // as falas da revisão baixam enquanto o primeiro lance abre
         // Partida do histórico: o feed começa limpo, sem as falas da sessão misturadas à revisão.
         if (record != null) {
@@ -545,6 +553,22 @@ class TrainingFacade(
             _coachDetail.value = null
         }
         speakReview(review.moments.first())
+        return true
+    }
+
+    /** AC-REV-14: onde a revisão aberta está, para a tela guardar no saved state; null = nenhuma aberta. */
+    fun reviewResume(): ReviewResume? = _review.value?.let { ReviewResume(it.recordId, it.index) }
+
+    /**
+     * AC-REV-14 (#831): reabre a revisão onde estava depois de a Activity ser recriada (mudança da escala da fonte; a rotação não recria).
+     * Sem fala: a pessoa já ouviu o momento; o texto fica no card. false se a partida ou o momento não existem mais.
+     */
+    fun restoreReview(resume: ReviewResume): Boolean {
+        val record = resume.recordId?.let { id -> _recentGames.value.firstOrNull { it.id == id } ?: return false }
+        if (!openReview(record, speak = false)) return false
+        val current = _review.value ?: return false
+        if (resume.index > current.review.moments.lastIndex) return true
+        _review.value = current.copy(index = resume.index)
         return true
     }
 
@@ -1817,6 +1841,13 @@ class TrainingFacade(
 
     /** What to play now (the cached file, else Pending until the pack downloads). */
     fun introVideoSourceNow(tutorId: String): app.chesstier.lessons.IntroVideoSource = assets.introVideoSourceNow(tutorId)
+
+    /**
+     * Where a tap on the card of floor tutor [tutorId] goes (#844, AC-TUT-12): the presentation banner on the first visit, the lessons after.
+     * "Presented" is its own state (the banner seen, or lessons really started), never the progress Dev Mode shows as released.
+     */
+    suspend fun floorTutorEntry(tutorId: String): app.chesstier.navigation.Destination.FullScreen =
+        app.chesstier.lessons.floorTutorEntry(tutorId, app.chesstier.lessons.TutorPresentation.presented(tutorId, if (progress.introVideoSeen(tutorId)) setOf(tutorId) else emptySet(), _lessons.value))
 
     suspend fun markIntroVideoSeen(tutorId: String) {
         progress.markIntroVideoSeen(tutorId)

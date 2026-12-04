@@ -383,6 +383,98 @@ class TreatmentBTest(unittest.TestCase):
         self.assertFalse(env.folder.exists() and any(env.folder.glob("*.mp3")))
 
 
+# Banco de tutor (#583, orçamento em docs/voz/tutores-orcamento.md): só 'licoes' + 'bordoes', sem 'eventos', sem spec.
+# Não há id AC-… no livro de aceite para a ferramenta de voz (é infraestrutura de geração); o critério é o do Dono no pedido:
+# 74 falas por tutor (62 lições + 12 bordões), mesmo plano/cache/--ids/--max-chars do lote 5, voice_id "pendente" só barra a geração real.
+def tutor_bank(coach="raffi"):
+    licoes = [{"id": f"LICAO.l01_{m}.1", "texto": t} for m, t in (
+        ("abertura", "Hoje vamos ver o garfo."), ("acerto", "Isso mesmo."), ("ajuda", "Quase. Olhe com calma."),
+        ("dica", "Olhe o salto do cavalo."), ("fechamento", "Bom trabalho."))]
+    licoes.append({"id": "LICAO.geral_dica.1", "texto": "Procure a peça solta."})
+    licoes.append({"id": "LICAO.geral_revisao.1", "texto": "Vamos rever."})
+    bordoes = [{"id": f"BORDAO.{g}.{n}", "texto": f"{g} {n}.", "tag": tag}
+               for g, tag in (("acerto", "playful"), ("alerta", "concerned"), ("calma", "calm")) for n in range(1, 5)]
+    return {"coach": coach, "frases": {}, "licoes": licoes, "bordoes": bordoes}
+
+
+class TutorBankTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.bank = self.root / "raffi.json"
+        self.bank.write_text(json.dumps(tutor_bank(), ensure_ascii=False), encoding="utf-8")
+
+    def run_cli(self, *args, voice=None, client=None, env=ENV):
+        voice_file = self.root / "raffi-voice.json"
+        if voice is not None:
+            voice_file.write_text(json.dumps(voice), encoding="utf-8")
+        out, err = io.StringIO(), io.StringIO()
+        services = gp.Services(make_client=lambda key: client, media=FakeMedia(), sleep=lambda s: None)
+        argv = ["raffi", "--eventos", "--bank", str(self.bank), "--out", str(self.root / "out"),
+                "--voice-file", str(voice_file), *args]
+        return gp.main(argv, env=env, services=services, out=out, err=err), out.getvalue(), err.getvalue()
+
+    def test_tutor_plan_has_lessons_and_bordoes_with_the_bank_tags(self):
+        plan = gp.build_events_plan(gp.read_events(self.bank, "raffi"), "raffi", 1)
+        self.assertEqual(len(plan.utterances), 7 + 12)
+        tags = {u.line_id: u.tag for u in plan.utterances}
+        self.assertEqual(tags["BORDAO.acerto.1"], "playful")
+        self.assertEqual(tags["LICAO.l01_dica.1"], "thoughtful")
+        self.assertEqual(tags["LICAO.geral_dica.1"], "thoughtful")
+        self.assertEqual({u.pack for u in plan.utterances}, {"base"})
+
+    def test_dica_has_a_lesson_tag(self):
+        self.assertEqual(gp.LESSON_TAGS["dica"], "thoughtful")
+
+    def test_dry_run_reports_the_tutor_budget_with_pending_voice(self):
+        code, out, err = self.run_cli("--dry-run", voice={"coach": "raffi", "voice_id": "pendente", "model_id": "eleven_v4"},
+                                      client=None, env={})
+        self.assertEqual(code, 0, err)
+        plan = gp.build_events_plan(gp.read_events(self.bank, "raffi"), "raffi", 1)
+        spoken = sum(len(u.text) for u in plan.utterances)
+        self.assertIn(f"Orçamento do tutor raffi: 19 falas, {spoken} caracteres falados, "
+                      f"{sum(len(gp.sent_text(u)) for u in plan.utterances)} enviados (com tag)", out)
+        self.assertIn("pendente", out)
+        self.assertIn("Nada foi gasto.", out)
+
+    def test_pending_voice_blocks_the_real_generation_before_any_call(self):
+        client = TimedClient()
+        code, out, err = self.run_cli("--yes", voice={"coach": "raffi", "voice_id": "pendente", "model_id": "eleven_v4"}, client=client)
+        self.assertEqual(code, gp.EXIT_ERROR)
+        self.assertIn("pendente", err)
+        self.assertEqual(client.sent, [])
+        self.assertFalse((self.root / "out" / "raffi" / "1" / "manifest.json").exists())
+
+    def test_ids_and_max_chars_work_on_a_tutor_bank(self):
+        code, out, _ = self.run_cli("--dry-run", "--ids", "BORDAO.acerto.1-BORDAO.acerto.4", client=None, env={})
+        self.assertEqual(code, 0)
+        self.assertIn("MP3 únicos: 4", out)
+        code, _, err = self.run_cli("--dry-run", "--max-chars", "10", client=None, env={})
+        self.assertEqual(code, gp.EXIT_ERROR)
+        self.assertIn("--max-chars 10", err)
+
+    def test_real_generation_with_a_real_voice_uses_cache_and_tags(self):
+        client = TimedClient()
+        voice = {"coach": "raffi", "voice_id": "v1", "model_id": "m1"}
+        code, _, err = self.run_cli("--yes", voice=voice, client=client)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(len(client.sent), 19)
+        self.assertIn("[thoughtful] Olhe o salto do cavalo.", client.sent)
+        self.assertIn("[playful] acerto 1.", client.sent)
+
+    def test_bank_without_eventos_licoes_or_bordoes_still_fails(self):
+        self.bank.write_text(json.dumps({"coach": "raffi", "frases": {}}), encoding="utf-8")
+        code, _, err = self.run_cli("--dry-run", client=None, env={})
+        self.assertEqual(code, gp.EXIT_ERROR)
+
+    def test_real_tutor_banks_have_74_lines_each(self):
+        for coach in ("raffi", "carol", "roberto"):
+            bank = gp.default_bank_path(coach)
+            plan = gp.build_events_plan(gp.read_events(bank, coach), coach, 1)
+            self.assertEqual(len(plan.utterances), 74, coach)
+
+
 if __name__ == "__main__":
     unittest.main()
 

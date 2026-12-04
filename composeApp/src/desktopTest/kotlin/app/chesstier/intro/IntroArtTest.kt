@@ -1,6 +1,8 @@
 package app.chesstier.intro
 
 import app.chesstier.resources.Res
+import app.chesstier.resources.raffi_bust_hd
+import app.chesstier.resources.raffi_full_body
 import app.chesstier.resources.sarah_full_body
 import app.chesstier.resources.sarah_bust_hd
 import app.chesstier.ui.intro.interactionPortrait
@@ -32,5 +34,12 @@ class IntroArtTest {
     fun acVid05InteractionPortraitIsTheBustNotTheFullBody() {
         assertNotEquals(introArt("sarah"), interactionPortrait("sarah"))
         assertEquals(Res.drawable.sarah_bust_hd, interactionPortrait("sarah"))
+    }
+
+    /** #583, AC-VID-05: a apresentação e a Tela das Interações do andar 2 usam o corpo inteiro e o busto HD do Raffi. */
+    @Test
+    fun raffiHasPresentationAndInteractionArt() {
+        assertEquals(Res.drawable.raffi_full_body, introArt("raffi"))
+        assertEquals(Res.drawable.raffi_bust_hd, interactionPortrait("raffi"))
     }
 }

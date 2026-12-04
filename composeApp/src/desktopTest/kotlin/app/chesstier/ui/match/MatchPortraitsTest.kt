@@ -30,7 +30,7 @@ class MatchPortraitsTest {
 
     @Test
     fun tutorsWithoutFacesKeepThePlaceholderEvenWithAnExpression() {
-        assertNull(matchPortrait("Raffi", MatchPose.Idle, Expression.CELEBRATING))
+        assertNull(matchPortrait("Carol", MatchPose.Idle, Expression.CELEBRATING))
     }
 
     /** #622, #644: the ten HD WebP faces (about 75 KB each, 745 KB in all) stay within 800 KB (the #622 budget of 640 KB was for the 128×193 PNGs). */
@@ -44,13 +44,13 @@ class MatchPortraitsTest {
     @Test
     fun sarahHasABustForTheLessonMatchAndOthersDoNot() {
         assertNotNull(lessonBust("Sarah"), "no bust for Sarah")
-        assertNull(lessonBust("Raffi"))
+        assertNull(lessonBust("Carol"))
     }
 
     @Test
     fun opponentsWithoutArtKeepThePlaceholder() {
-        assertNull(matchPortrait("Raffi", MatchPose.Idle))
-        assertNull(matchPortrait("Raffi", MatchPose.Thinking))
+        assertNull(matchPortrait("Carol", MatchPose.Idle))
+        assertNull(matchPortrait("Carol", MatchPose.Thinking))
     }
 
     /** Issue #243: each pose at most 300 KB (the drawable folder is the app's resource set). */
@@ -65,5 +65,29 @@ class MatchPortraitsTest {
         }
         // the ten faces (#622) plus these poses
         assertEquals(poses.size + Expression.entries.size, dir.listFiles { f -> f.name.startsWith("sarah_") }!!.size)
+    }
+
+    /** AC-AUL-23 (o tutor do andar aparece nas lições), #583: o Raffi tem as mesmas dez faces e o mesmo busto da Sarah, nenhuma repetida. */
+    @Test
+    fun raffiHasADistinctFaceForEachExpressionAndABust() {
+        val faces = Expression.entries.map { assertNotNull(raffiFace(it)) }
+        assertEquals(10, faces.toSet().size)
+        assertEquals(raffiFace(Expression.NEUTRAL), matchPortrait("Raffi", MatchPose.Idle))
+        assertEquals(raffiFace(Expression.THINKING), matchPortrait("Raffi", MatchPose.Thinking))
+        assertEquals(raffiFace(Expression.ANGRY), matchPortrait("Raffi", MatchPose.Thinking, Expression.ANGRY))
+        assertNotNull(lessonBust("Raffi"), "no bust for Raffi")
+        assertNotEquals(sarahFace(Expression.NEUTRAL), matchPortrait("Raffi", MatchPose.Idle))
+    }
+
+    /** #583: o conjunto do Raffi espelha o da Sarah (mesmos nomes), em WebP, com o mesmo teto de peso. */
+    @Test
+    fun raffiSetMirrorsSarahsNamesAndBudget() {
+        val dir = File("src/commonMain/composeResources/drawable")
+        fun names(prefix: String) = dir.listFiles { f -> f.name.startsWith(prefix) }!!.map { it.name.removePrefix(prefix) }.toSet()
+        assertEquals(names("sarah_").map { it.substringBefore('.') }.toSet(), names("raffi_").map { it.substringBefore('.') }.toSet())
+        assertTrue(names("raffi_").all { it.endsWith(".webp") }, "Raffi art must be WebP")
+        val total = Expression.entries.sumOf { File(dir, "raffi_${it.id}.webp").length() }
+        assertTrue(total <= 800 * 1024, "faces weigh ${total / 1024} KB")
+        for (pose in listOf("profile", "full_body", "bust", "bust_hd")) assertTrue(File(dir, "raffi_$pose.webp").length() <= 300 * 1024, pose)
     }
 }

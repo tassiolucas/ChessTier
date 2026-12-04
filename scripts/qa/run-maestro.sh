@@ -43,6 +43,11 @@ OUT=$(cd "$OUT" && pwd)
 if [ "$INSTALL" = 1 ]; then
   adb install -r -g "$APK" >/dev/null || { echo "install falhou" >&2; exit 2; }
 fi
+# Rede do Stockfish pronta antes do roteiro (#839): sem ela a análise/revisão ao vivo falha e a prova fica sem evidência.
+# Não derruba o roteiro (nem todo roteiro usa o motor): o aviso fica em prepara-motor.txt e no stderr. PREP_MOTOR=0 pula.
+if [ "${PREP_MOTOR:-1}" != 0 ]; then
+  bash "$HERE/prepara-motor.sh" > "$OUT/prepara-motor.txt" 2>&1 || echo "AVISO: prepara-motor.sh falhou (ver $OUT/prepara-motor.txt); análise ao vivo pode ficar sem rede do motor" >&2
+fi
 # Os atalhos só existem no build debug: sem o filtro do deeplink, o roteiro não chega a lugar nenhum.
 adb shell pm dump $PKG 2>/dev/null | grep -q "chesstier-debug" || { echo "este APK não tem o deeplink chesstier-debug (é release?)" >&2; exit 2; }
 

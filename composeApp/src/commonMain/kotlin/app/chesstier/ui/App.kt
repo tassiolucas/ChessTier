@@ -114,6 +114,15 @@ fun ChessTierApp(
     // Free play tab (#494): holds whether the match is on display.
     var freeTab by rememberSaveable(stateSaver = FreePlayTabSaver) { mutableStateOf(FreePlayTab()) }
     var launchActionDone by rememberSaveable { mutableStateOf(false) }
+    // AC-REV-14 (#831): a revisão aberta sobrevive à recriação da Activity (escala da fonte); a rotação já não recria. Fica no saved state.
+    var reviewResume by rememberSaveable { mutableStateOf<String?>(null) }
+    val openReview by facade.review.collectAsState()
+    val onMatchScreen = stack.current is Destination.Match
+    val savedResume = remember { reviewResume } // lido na 1ª composição: o efeito abaixo zera o campo antes de a revisão voltar
+    LaunchedEffect(Unit) { savedResume?.let(app.chesstier.review.ReviewResume::decode)?.let { if (facade.review.value == null) facade.restoreReview(it) } }
+    LaunchedEffect(openReview, onMatchScreen) {
+        reviewResume = if (onMatchScreen) facade.reviewResume()?.encode() else null
+    }
     LaunchedEffect(launchAction) {
         if (launchAction == null || launchActionDone) return@LaunchedEffect
         launchActionDone = true
@@ -269,7 +278,9 @@ fun ChessTierApp(
                             Destination.LessonsMap -> LessonsMapTab(
                                 facade = facade,
                                 onOpenLessons = openTutorCard,
-                                onOpenTutor = { id -> stack = stack.push(Destination.TutorTrail(id)) },
+                                onOpenTutor = { id ->
+                                    scope.launch { stack = stack.push(facade.floorTutorEntry(id)) } // #844: banner na 1ª visita; Dev Mode não conta como apresentado
+                                },
                             )
                             is Destination.TutorTrail -> {
                                 val tutor = TutorLessons.all.firstOrNull { it.tutorId == destination.tutorId }
@@ -444,16 +455,17 @@ fun ChessTierApp(
                                             opponent = opponent,
                                             rematch = destination.rematch,
                                             startsLessons = destination.startsLessons,
-                                            onSpeak = { facade.speakLesson(it) },
+                                            onSpeak = { facade.speakLesson(it, tutorId = opponent.id) }, // a fala do banner é do tutor apresentado, nunca a voz da Sarah no andar 2
                                             onLeave = facade::stopLessonSpeech,
-                                            onReplayVideo = if (destination.startsLessons) {
+                                            onReplayVideo = if (destination.startsLessons && app.chesstier.lessons.hasIntroFilm(opponent.id)) {
                                                 { stack = stack.push(Destination.IntroVideo(TutorLessons.SARAH.tutorId, replay = true)) }
-                                            } else null,
+                                            } else null, // só a Sarah tem o filme de apresentação
                                             onChallenge = {
                                                 if (destination.startsLessons) {
                                                     // Lesson 1 follows the presentation (the board was chosen in the welcome, #346).
                                                     scope.launch { facade.markIntroVideoSeen(opponent.id) } // AC-VOZ-16: from here on the tutor may speak
-                                                    stack = stack.pop()
+                                                    // A floor tutor's banner replaces itself with the trail, so Back from Lesson 1 lands on the list.
+                                                    stack = if (opponent.id == TutorLessons.SARAH.tutorId) stack.pop() else stack.replaceTop(Destination.TutorTrail(opponent.id))
                                                     val tutor = TutorLessons.all.firstOrNull { it.tutorId == opponent.id && it.lessons.isNotEmpty() }
                                                         ?: return@IntroScreen
                                                     val first = tutor.lessons.first()

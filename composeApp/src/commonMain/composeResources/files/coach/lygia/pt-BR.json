@@ -170,5 +170,317 @@
     "Perdeu a peça por falta de cobertura. A rotina que ajuda: olhar, antes de mover, quem fica sozinho."
    ]
   }
- }
+ },
+ "licoes": [
+  {
+   "id": "LICAO.l01_abertura.1",
+   "texto": "Lance intermediário: antes de recapturar, um lance no meio da jogada. É a finta que desmonta a marcação."
+  },
+  {
+   "id": "LICAO.l01_acerto.1",
+   "texto": "Finta aplicada. Você encaixou o lance no meio do caminho, e o adversário perdeu o tempo."
+  },
+  {
+   "id": "LICAO.l01_acerto.2",
+   "texto": "Isso. Antes de recapturar, um lance de efeito: o adversário ficou olhando a bola passar."
+  },
+  {
+   "id": "LICAO.l01_ajuda.1",
+   "texto": "Ainda não. Antes de recapturar, procure um lance que obrigue o adversário a responder."
+  },
+  {
+   "id": "LICAO.l01_dica.1",
+   "texto": "Há um xeque ou uma ameaça que vale mais do que a captura óbvia. Procure esse lance primeiro."
+  },
+  {
+   "id": "LICAO.l01_fechamento.1",
+   "texto": "Você já faz a finta no meio da jogada. Antes de recapturar, pergunte se cabe um lance melhor."
+  },
+  {
+   "id": "LICAO.l02_abertura.1",
+   "texto": "Raio X: a peça ataca por trás de outra, como o passe que atravessa a defesa. A linha continua valendo."
+  },
+  {
+   "id": "LICAO.l02_acerto.1",
+   "texto": "Raio X certo. A peça enxergou através da outra, e o passe chegou onde devia."
+  },
+  {
+   "id": "LICAO.l02_acerto.2",
+   "texto": "Isso. A linha estava ali o tempo todo, só faltava olhar atrás da peça do meio."
+  },
+  {
+   "id": "LICAO.l02_ajuda.1",
+   "texto": "Quase. Siga a linha da torre, do bispo ou da dama: o que existe atrás da peça que está no caminho?"
+  },
+  {
+   "id": "LICAO.l02_dica.1",
+   "texto": "Trace a linha da peça por trás da outra. O que ela alcança do outro lado?"
+  },
+  {
+   "id": "LICAO.l02_fechamento.1",
+   "texto": "Você enxerga através das peças. Antes de desistir de uma linha, olhe o que há atrás do bloqueio."
+  },
+  {
+   "id": "LICAO.l03_abertura.1",
+   "texto": "Abra caminho: tire uma peça da frente para liberar a linha, como quem abre espaço para o passe."
+  },
+  {
+   "id": "LICAO.l03_acerto.1",
+   "texto": "Caminho aberto. A peça saiu da frente e a jogada correu livre até o fim."
+  },
+  {
+   "id": "LICAO.l03_acerto.2",
+   "texto": "Certo. Você liberou a linha na hora, e a outra peça entrou em campo."
+  },
+  {
+   "id": "LICAO.l03_ajuda.1",
+   "texto": "Ainda não. Veja qual peça sua está no caminho e tire-a com um lance que ainda dê trabalho."
+  },
+  {
+   "id": "LICAO.l03_dica.1",
+   "texto": "Olhe qual peça bloqueia a sua melhor linha. Se ela sair com ameaça, o espaço aparece."
+  },
+  {
+   "id": "LICAO.l03_fechamento.1",
+   "texto": "Você abriu espaço no meio da marcação. Quando a linha estiver fechada, pergunte quem pode sair."
+  },
+  {
+   "id": "LICAO.l04_abertura.1",
+   "texto": "Corte a defesa: ponha uma peça entre o defensor e o que ele guarda. É o corte na linha de passe."
+  },
+  {
+   "id": "LICAO.l04_acerto.1",
+   "texto": "Passe interceptado. Você cortou a ligação entre as peças da defesa, e a jogada desabou."
+  },
+  {
+   "id": "LICAO.l04_acerto.2",
+   "texto": "Isso. Uma peça no meio da linha, e a defesa ficou partida ao meio."
+  },
+  {
+   "id": "LICAO.l04_ajuda.1",
+   "texto": "Quase. Veja quem protege quem e procure a casa onde uma peça sua corta essa ligação."
+  },
+  {
+   "id": "LICAO.l04_dica.1",
+   "texto": "Ache a linha que liga o defensor à peça guardada. Uma peça sua no meio dela resolve."
+  },
+  {
+   "id": "LICAO.l04_fechamento.1",
+   "texto": "Você corta a linha de passe. Defesa que depende de outra peça sempre pode ser interrompida."
+  },
+  {
+   "id": "LICAO.l05_abertura.1",
+   "texto": "O peão passado não tem marcador pela frente. Cada casa que ele avança pesa mais na jogada."
+  },
+  {
+   "id": "LICAO.l05_acerto.1",
+   "texto": "Peão livre e caminho limpo. Ele correu sozinho até a área, e ninguém o alcançou."
+  },
+  {
+   "id": "LICAO.l05_acerto.2",
+   "texto": "Isso. O peão passado decidiu a jogada, e a defesa já não tinha quem o marcasse."
+  },
+  {
+   "id": "LICAO.l05_ajuda.1",
+   "texto": "Ainda não. Conte as casas até a promoção e veja quem consegue alcançar o peão a tempo."
+  },
+  {
+   "id": "LICAO.l05_dica.1",
+   "texto": "Procure o peão sem peão adversário pela frente nem ao lado. É ele quem pode decidir."
+  },
+  {
+   "id": "LICAO.l05_fechamento.1",
+   "texto": "Você achou o peão que decide. Em jogo parelho, ele costuma ser quem desempata."
+  },
+  {
+   "id": "LICAO.l06_abertura.1",
+   "texto": "Oposição a distância: os reis se encaram de longe, e quem precisa mover cede o espaço."
+  },
+  {
+   "id": "LICAO.l06_acerto.1",
+   "texto": "Oposição conquistada. O seu rei ficou na frente, e o adversário teve de ceder o caminho."
+  },
+  {
+   "id": "LICAO.l06_acerto.2",
+   "texto": "Isso. Você chegou na casa certa, e o rei adversário foi obrigado a recuar."
+  },
+  {
+   "id": "LICAO.l06_ajuda.1",
+   "texto": "Quase. Conte as casas entre os reis: com número ímpar e a vez do adversário, a oposição é sua."
+  },
+  {
+   "id": "LICAO.l06_dica.1",
+   "texto": "Os reis na mesma linha, com um número ímpar de casas entre eles. Quem move cede o espaço."
+  },
+  {
+   "id": "LICAO.l06_fechamento.1",
+   "texto": "Você ganha a disputa dos reis de longe. No final, quem domina o espaço domina o jogo."
+  },
+  {
+   "id": "LICAO.l07_abertura.1",
+   "texto": "Mate de Morphy e mate da Ópera: o bispo fecha a fuga e a torre dá o xeque final. É jogada de prancheta."
+  },
+  {
+   "id": "LICAO.l07_acerto.1",
+   "texto": "Mate de bispo e torre. Uma peça cobriu a fuga, a outra deu o xeque, e o rei ficou sem jogo."
+  },
+  {
+   "id": "LICAO.l07_acerto.2",
+   "texto": "Isso. Jogada de prancheta: o bispo fechou a saída e a torre fez o xeque final."
+  },
+  {
+   "id": "LICAO.l07_ajuda.1",
+   "texto": "Quase. Veja quem fecha a fuga do rei e quem dá o xeque final, cada peça na sua função."
+  },
+  {
+   "id": "LICAO.l07_dica.1",
+   "texto": "Procure a peça que corta a fuga do rei e a que pode dar o xeque final."
+  },
+  {
+   "id": "LICAO.l07_fechamento.1",
+   "texto": "Você leu o mate de bispo e torre. Quando o rei estiver preso, pergunte quem fecha a última casa."
+  },
+  {
+   "id": "LICAO.l08_abertura.1",
+   "texto": "Mate de dois bispos: cada um cobre uma diagonal, e o rei fica encurralado entre eles. Dupla bem armada."
+  },
+  {
+   "id": "LICAO.l08_acerto.1",
+   "texto": "Dois bispos, duas diagonais e o rei sem saída. Dupla afinada."
+  },
+  {
+   "id": "LICAO.l08_acerto.2",
+   "texto": "Isso. Um bispo cortou a fuga, o outro deu o xeque, e o rei não tinha mais para onde ir."
+  },
+  {
+   "id": "LICAO.l08_ajuda.1",
+   "texto": "Ainda não. Cada bispo cuida de uma cor de casas: procure o lance em que as diagonais se completam."
+  },
+  {
+   "id": "LICAO.l08_dica.1",
+   "texto": "Cada bispo cobre casas de uma cor. Veja onde as duas diagonais fecham o rei."
+  },
+  {
+   "id": "LICAO.l08_fechamento.1",
+   "texto": "Você fez os dois bispos jogarem em dupla. Em finais abertos, eles se completam como bons parceiros."
+  },
+  {
+   "id": "LICAO.l09_abertura.1",
+   "texto": "Nesta partida o adversário tem um peão isolado. Bloqueie a casa à frente dele e depois cerque."
+  },
+  {
+   "id": "LICAO.l10_abertura.1",
+   "texto": "Nesta partida, bispo bom contra bispo ruim. Mantenha os seus peões fora da cor do seu bispo."
+  },
+  {
+   "id": "LICAO.l11_abertura.1",
+   "texto": "Nesta partida, o peão passado de fora puxa o rei adversário. Use-o como isca e vá para o outro lado."
+  },
+  {
+   "id": "LICAO.l12_abertura.1",
+   "texto": "Nesta partida, um cavalo tenta segurar dois peões sozinho. Conte os lances: ele chega a tempo?"
+  },
+  {
+   "id": "LICAO.l13_abertura.1",
+   "texto": "Nesta partida jogamos o Gambito da Dama Recusado: centro firme, peças bem postas e jogo sem pressa."
+  },
+  {
+   "id": "LICAO.l14_abertura.1",
+   "texto": "Nesta partida jogamos a Ruy Lopez, a Espanhola: o bispo pressiona o cavalo que guarda o centro."
+  },
+  {
+   "id": "LICAO.l15_abertura.1",
+   "texto": "Nesta partida, jogue com plano. Escolha onde atacar, mande as peças para lá e só então avance."
+  },
+  {
+   "id": "LICAO.geral_abertura.1",
+   "texto": "Hora de treinar as posições em que você errou. Uma por vez, com a cabeça fria."
+  },
+  {
+   "id": "LICAO.geral_acerto.1",
+   "texto": "Isso. Lance de quem leu o jogo antes da torcida perceber."
+  },
+  {
+   "id": "LICAO.geral_acerto.2",
+   "texto": "Certo. Posição lida, jogada feita, sem correria."
+  },
+  {
+   "id": "LICAO.geral_ajuda.1",
+   "texto": "Ainda não. Volte à posição e pergunte: quem ataca, quem defende e quem está livre?"
+  },
+  {
+   "id": "LICAO.geral_dica.1",
+   "texto": "Olhe o campo todo: quem ataca, quem defende e onde há espaço para jogar?"
+  },
+  {
+   "id": "LICAO.geral_fechamento.1",
+   "texto": "Lição concluída. Respire, tome uma água e volte a campo quando quiser."
+  },
+  {
+   "id": "LICAO.geral_revisao.1",
+   "texto": "Esta lição já está feita. Pode voltar a campo e treinar de novo quando quiser."
+  }
+ ],
+ "bordoes": [
+  {
+   "id": "BORDAO.acerto.1",
+   "texto": "Lance de craque.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.2",
+   "texto": "Passe certeiro.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.3",
+   "texto": "Gol à vista.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.4",
+   "texto": "Jogada ensaiada.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.alerta.1",
+   "texto": "Marcação cerrada.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.2",
+   "texto": "Olha o contra-ataque.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.3",
+   "texto": "Cuidado com a linha.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.4",
+   "texto": "Defesa atenta.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.calma.1",
+   "texto": "Segundo tempo é longo.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.2",
+   "texto": "Recupere a posse, calma.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.3",
+   "texto": "Respire, dá para virar.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.4",
+   "texto": "Jogo é jogo.",
+   "tag": "calm"
+  }
+ ]
 }
