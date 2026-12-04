@@ -246,6 +246,8 @@ fun ChessTierApp(
       ProvidePlayerBoard(facade.boardPreference, app.chesstier.badge.unlockedTutorBoards(journey)) {
       androidx.compose.runtime.CompositionLocalProvider(
         LocalCoach provides CoachCharacters.byId(profile.coachId),
+        // AC-AUL-39: outside the lesson screens (Treino livre, Desafio de tema) the tutor is the current floor's, not the Sarah.
+        app.chesstier.ui.lessons.LocalLessonTutor provides TutorLessons.forFloor(journey.currentFloor),
       ) {
         PaperBackground {
             Column(Modifier.fillMaxSize().then(if (celebrating != null) Modifier.clearAndSetSemantics {} else Modifier)) {
