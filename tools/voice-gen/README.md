@@ -195,3 +195,13 @@ tratamento B) e a `voiceVersion` são independentes dele, então trocar o som n�
 
 `--offline` nunca chama a ElevenLabs nem precisa de chave: se alguma fala não estiver no cache, para antes de gerar e diz quais.
 O `ffmpeg` pode ser o binário estático do pip `imageio-ffmpeg` (o `ffprobe` do PATH só mede a duração).
+
+## Tutores (11, #583): `licoes` + `bordoes`
+
+O `--eventos` também aceita o banco de um tutor (sem `eventos`): lê `licoes` (62) e `bordoes` (12, com a `tag` do banco), 74 falas,
+sem spec nem saudação. Mesmo plano, cache e `--ids`/`--max-chars` do modo da Sarah. A tag do momento `dica` é `thoughtful`.
+
+    python generate_pack.py raffi --eventos --dry-run    # "Orçamento do tutor raffi: 74 falas, N falados, M enviados (com tag)"
+
+Enquanto a voz não foi escolhida, `<tutor>-voice.json` pode ter `"voice_id": "pendente"`: o `--dry-run` conta tudo e avisa; a geração real
+(`--yes`) recusa antes de qualquer chamada. Orçamento: `docs/voz/tutores-orcamento.md`.

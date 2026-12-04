@@ -165,6 +165,11 @@ health() {
   echo "OK	"
 }
 [ -n "$APK" ] && { adb install -r -g "$APK" >/dev/null || { echo "install falhou" >&2; exit 2; }; }
+# Rede do Stockfish pronta antes do roteiro (#839): sem ela a análise/revisão ao vivo falha e a prova fica sem evidência.
+# Não derruba o roteiro (nem todo roteiro usa o motor): o aviso fica em prepara-motor.txt e no stderr. PREP_MOTOR=0 pula.
+if [ "${PREP_MOTOR:-1}" != 0 ]; then
+  bash "$HERE/prepara-motor.sh" > "$OUT/prepara-motor.txt" 2>&1 || echo "AVISO: prepara-motor.sh falhou (ver $OUT/prepara-motor.txt); análise ao vivo pode ficar sem rede do motor" >&2
+fi
 # Restaura no fim (trap): animações e hide_error_dialogs voltam ao valor de antes, mesmo com erro ou Ctrl-C.
 SAVED=
 save_setting() { SAVED="$SAVED$1 $2 $(adb shell settings get "$1" "$2" 2>/dev/null | tr -d '\r')"$'\n'; }

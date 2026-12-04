@@ -32,6 +32,7 @@ import app.chesstier.game.PlayerColor
 import app.chesstier.resources.*
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
+import app.chesstier.ui.TutorPlaceholder
 import app.chesstier.ui.kit.DsButton
 import app.chesstier.ui.match.lessonBust
 import org.jetbrains.compose.resources.painterResource
@@ -92,7 +93,7 @@ fun LessonMatchScreen(
 }
 
 @Composable
-private fun ResidentHeader(ui: LessonMatchUi) {
+internal fun ResidentHeader(ui: LessonMatchUi) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         val bust = lessonBust(ui.name)
         Box(
@@ -100,6 +101,7 @@ private fun ResidentHeader(ui: LessonMatchUi) {
                 .border(1.dp, ChessTier.colors.line, RoundedCornerShape(10.dp)),
         ) {
             if (bust != null) Image(painterResource(bust), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
+            else TutorPlaceholder(ui.name, Modifier.fillMaxSize())
         }
         Column(Modifier.weight(1f)) {
             Text(ui.name, style = MaterialTheme.typography.titleMedium)

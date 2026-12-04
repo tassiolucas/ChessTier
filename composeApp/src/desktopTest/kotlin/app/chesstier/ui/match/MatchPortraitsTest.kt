@@ -11,6 +11,10 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class MatchPortraitsTest {
+    private fun sarahFace(e: Expression) = assertNotNull(matchPortrait("Sarah", MatchPose.Idle, e))
+    private fun raffiFace(e: Expression) = assertNotNull(matchPortrait("Raffi", MatchPose.Idle, e))
+
+
     @Test
     fun sarahHasADistinctPortraitForEachPose() {
         val idle = assertNotNull(matchPortrait("Sarah", MatchPose.Idle), "no idle portrait for Sarah")

@@ -6,7 +6,6 @@ import app.chesstier.home.BadgeSlot
 import app.chesstier.home.HomeUiState
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 class InsigniaArtTest {
     @Test fun sarahHasSmallAndRewardArt() {
@@ -20,9 +19,12 @@ class InsigniaArtTest {
         assertEquals("badge_raffi_reward", InsigniaArt.rewardKey("raffi"))
     }
 
-    @Test fun opponentsWithoutArtKeepThePlaceholder() {
-        assertNull(InsigniaArt.smallKey("carol"))
-        assertNull(InsigniaArt.rewardKey("carol"))
+    /** #583: the keys follow the file-name convention for every tutor; whether the file exists is the UI's lookup (TutorArtTest). */
+    @Test fun keysFollowTheFileNameConventionForEveryTutor() {
+        for (o in Roster.all) {
+            assertEquals("badge_${o.id}_small", InsigniaArt.smallKey(o.id))
+            assertEquals("badge_${o.id}_reward", InsigniaArt.rewardKey(o.id))
+        }
     }
 
     private fun sarahSlot(journey: JourneyProgress) =

@@ -100,7 +100,7 @@
   1. Partida em que só o adversário errou abre a revisão com as chances aproveitadas (o lance do jogador que puniu o erro, com "Chance aproveitada: ..."). Partida sem nada a revisar mostra "Partida limpa, nada a revisar." no Início e no fim da partida; nunca um toque sem efeito.
   2. O texto da "chance perdida" diz o que o adversário deixou: peça solta, mate ou material de graça, usando a análise existente.
   3. Sem análise (motor falhou, rede do Stockfish ainda baixando ou sem conexão), a revisão diz que a análise ainda não está disponível, com o motivo, oferece "Tentar de novo" e nunca declara "Partida limpa" (QA do #834).
-- **Prova:** unit `KeyMomentPickerTest`, `ReviewExplainerTest`, `FacadeReviewTest`, `ReviewWithoutAnalysisTest`, desktop `ReviewDetailCardTest`; print `free-match/revisao-chance-aproveitada` no gate; roteiro Maestro `ac-rev-12`.
+- **Prova:** unit `KeyMomentPickerTest`, `ReviewExplainerTest`, `FacadeReviewTest`, `ReviewWithoutAnalysisTest`, `ReviewAutoRefreshTest` (a revisão analisa sozinha quando a rede chega, #861), desktop `ReviewDetailCardTest`; print `free-match/revisao-chance-aproveitada` no gate; roteiro Maestro `ac-rev-12`.
 - **Roteiro:** unit, desktop-print e maestro
 - **Issue/PR:** #831
 - **Status conhecido:** em revisão (PR da #831).
