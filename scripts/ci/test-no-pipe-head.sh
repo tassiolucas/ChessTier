@@ -14,7 +14,7 @@ bash -c 'set -o pipefail; seq 1 3000000 | sed -n 1p >/dev/null' || fail "seq | s
 echo "comportamento ok: head falha (141), sed -n 1p passa"
 
 bad=$( { grep -rnE '\|[[:space:]]*head\b' .github --include='*.yml' --include='*.yaml'
-         for f in $(grep -rlE 'set (-[a-z]*e[a-z]*u?o|-o) pipefail|set -[a-z]*o pipefail' scripts --include='*.sh'); do
+         for f in $(grep -rlE 'set (-[a-z]*e[a-z]*u?o|-o) pipefail|set -[a-z]*o pipefail' scripts infra --include='*.sh'); do
            [ "$f" = scripts/ci/test-no-pipe-head.sh ] || grep -nHE '\|[[:space:]]*head\b' "$f"
          done; } || true)
 [ -z "$bad" ] || fail "'| head' sob pipefail (troque por '| sed -n 1p'):

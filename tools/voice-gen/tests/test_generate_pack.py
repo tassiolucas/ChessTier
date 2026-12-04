@@ -596,8 +596,14 @@ class EventsTest(unittest.TestCase):
         self.assertEqual({k: len(v) for k, v in groups.items()}, {"acerto": 4, "alerta": 4, "calma": 4})
         pairs += [(gp.GREETING_ID, gp.GREETING)]
         pairs += [(f"BORDAO.{g}.{n}", t) for g in gp.BORDAO_GROUPS for n, t in enumerate(groups[g], 1)]
+        # A conta vem do catálogo, não de um número fixo (o fixo ficou velho duas vezes: #580, #802).
+        catalog = json.loads(gp.default_bank_path("sarah").read_text(encoding="utf-8"))
+        in_catalog = sum(len(catalog.get(sec, [])) for sec in ("eventos", "licoes", "falas", "nomes"))
         plan = gp.build_events_plan(pairs, "sarah", 1)
-        self.assertEqual(len(plan.utterances), 348 + 53 + 212 + 45 + 98)  # lote 1 (#580, 348 depois que a main tirou REV.cena.custou.1) + the 53 lessons (#625/#637/#639) + 212 fixed lines (#651) + 45 of lote 4 (lesson puzzles, opening ideas) + 98 opening names of lote 5 (#759, still without audio)
+        self.assertEqual(len(plan.utterances), in_catalog + 1 + len(gp.BORDAO_GROUPS) * 4)  # + saudação + 3 grupos x 4 bordões, sem duplicata
+        # AC-TUT-12: a abertura do tutorial do zero é só texto; nem a apresentação aposentada nem a fala nova sem clipe entram no catálogo
+        ids = {p[0] for p in pairs}
+        self.assertFalse({"PASSOS.intro.1", "PASSOS.intro_zero.1"} & ids)
         self.assertEqual(plan.duplicates, 0)
         lessons = [u for u in plan.utterances if u.line_id.startswith("LICAO.")]
         self.assertEqual(len(lessons), 53)
