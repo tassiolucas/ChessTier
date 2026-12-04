@@ -3,6 +3,7 @@ package app.chesstier.academy.openings
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
@@ -44,7 +45,7 @@ class FichaPlansPrintScreenshotTest {
             val root = onRoot().fetchSemanticsNode().boundsInRoot
             val nodes = onAllNodes(SemanticsMatcher("any") { true }, useUnmergedTree = true).fetchSemanticsNodes()
             // Só o texto dos planos é desta entrega; outros trechos da ficha têm os seus próprios portões.
-            val plans = (f.whitePlans + f.blackPlans).map { it.take(25) }
+            val plans = (f.whitePlans + f.blackPlans + f.structure + f.traps.map { it.idea } + listOfNotNull(f.noTrapsNote)).map { it.take(25) }
             problems = LayoutChecks.cutTexts(nodes, root, false).filter { p -> plans.any { p.contains(it) } }
             if (save) {
                 val top = onNodeWithText("PLANO DAS BRANCAS").fetchSemanticsNode().boundsInRoot.top.toInt() - 24
@@ -53,16 +54,31 @@ class FichaPlansPrintScreenshotTest {
                 val crop = Bitmap().also { bmp -> check(full.extractSubset(bmp, IRect.makeXYWH(0, top, vp.w, bottom - top))) }
                 val bytes = Image.makeFromBitmap(crop).encodeToData(EncodedImageFormat.PNG) ?: error("PNG vazio")
                 File(out, "ficha-${f.id}-${vp.slug}.png").writeBytes(bytes.bytes)
+                // #809: ESTRUTURA e ARMADILHAS (ou a nota de ficha sem armadilha), do título da estrutura ao fim do último texto.
+                val tail = (f.traps.map { it.idea } + listOfNotNull(f.noTrapsNote)).map { it.take(20) }
+                val tailBottom = onAllNodes(SemanticsMatcher("any") { true }, useUnmergedTree = true).fetchSemanticsNodes()
+                    .filter { n -> n.config.getOrNull(SemanticsProperties.Text)?.any { t -> tail.any { it in t.text } } == true }
+                    .maxOf { it.boundsInRoot.bottom.toInt() } + 12
+                val sTop = onNodeWithText("ESTRUTURA").fetchSemanticsNode().boundsInRoot.top.toInt() - 8
+                val crop2 = Bitmap().also { bmp -> check(full.extractSubset(bmp, IRect.makeXYWH(0, sTop, vp.w, tailBottom - sTop))) }
+                val bytes2 = Image.makeFromBitmap(crop2).encodeToData(EncodedImageFormat.PNG) ?: error("PNG vazio")
+                File(out, "ficha-${f.id}-estrutura-armadilhas-${vp.slug}.png").writeBytes(bytes2.bytes)
             }
         }
         return problems
     }
 
     @Test fun `AC-ACA-19 prints dos planos em retrato, paisagem e fonte 1_3`() {
-        for (id in listOf("london", "siciliana-najdorf", "gambito-dama-recusado")) {
+        for (id in listOf("london", "siciliana-najdorf", "gambito-dama-recusado", "nimzo-india", "italiana")) {
             val f = book.fichas.first { it.id == id }
             for (vp in viewports) assertEquals(emptyList(), shoot(f, vp, save = true), "$id ${vp.slug}")
         }
+    }
+
+    /** #809: as fichas de estrutura e armadilha mais longas também não cortam texto. */
+    @Test fun `AC-ACA-19 estrutura e armadilhas mais longas nao cortam texto em nenhum tamanho`() {
+        val longest = book.fichas.sortedByDescending { f -> f.structure.length + f.traps.sumOf { it.idea.length } + (f.noTrapsNote?.length ?: 0) }.take(6)
+        for (f in longest) for (vp in viewports) assertEquals(emptyList(), shoot(f, vp, save = false), "${f.id} ${vp.slug}")
     }
 
     @Test fun `AC-ACA-19 as fichas de plano mais longo nao cortam texto em nenhum tamanho`() {

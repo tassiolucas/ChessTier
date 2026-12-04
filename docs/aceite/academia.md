@@ -170,7 +170,9 @@
   - Termos técnicos (fianqueto, roque, coluna aberta…) são explicados ou ligados ao módulo de notação ou conceitos.
   - Os lances citados são legais, do lado certo e típicos da linha da ficha.
   - O texto novo não corta nem estoura a caixa (retrato, paisagem e fonte 1,3).
+  - (#809) ESTRUTURA diz que peões nascem e o que a estrutura pede; ARMADILHAS dizem porque funcionam e o que acontece com quem cai; ficha sem armadilha diz porque e o que vigiar; termos (diagonal grande, ala da dama, fianqueto, coluna aberta…) vêm explicados entre parênteses.
+  - (#809) A introdução "Como funciona" em paisagem com fonte 1,3 deixa pelo menos 6 linhas visíveis na área de rolagem.
 - **Prova:** print (ficha em retrato, paisagem e fonte 1,3) e unit.
 - **Roteiro:** unit (FichaPlansDidacticTest) e desktop-print
-- **Issue/PR:** #801
-- **Status conhecido:** entregue (PR do #801), falta a aprovação do Tássio sobre o texto.
+- **Issue/PR:** #801, #809
+- **Status conhecido:** entregue (PRs do #801 e do #809), falta a aprovação do Tássio sobre o texto.

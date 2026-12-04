@@ -108,10 +108,10 @@
     "ultima_evidencia": "entregue (PR)."
   },
   "AC-ACA-19": {
-    "issue": "#801",
-    "roteiro": "unit (FichaPlansDidacticTest) e desktop-print",
+    "issue": "#801, #809",
+    "roteiro": "unit (FichaPlansDidacticTest), desktop (AcademyWelcomeFixedBarTest) e desktop-print",
     "status": "pendente",
-    "ultima_evidencia": "2026-12-03: 47 fichas reescritas (#801); FichaPlansDidacticTest vermelho antes (880 problemas) e verde depois; prints em docs/screenshots/aca-19-planos. Falta o Tássio aprovar o texto."
+    "ultima_evidencia": "2026-12-03: 47 fichas reescritas (#801); FichaPlansDidacticTest vermelho antes (880 problemas) e verde depois; prints em docs/screenshots/aca-19-planos. Falta o Tássio aprovar o texto. #809: estrutura e armadilhas das 47 fichas explicadas; teste vermelho antes (157 e 131 problemas), verde depois; introdução em paisagem com fonte 1,3 passa de 114,5dp para o mínimo de 180dp de rolagem; prints em docs/screenshots/aca-809-estrutura-armadilhas."
   },
   "AC-ANI-01": {
     "issue": "#347 (PR #349, #387), #358 (PR #377, #387)",
