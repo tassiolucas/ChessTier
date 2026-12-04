@@ -20,6 +20,11 @@ import kotlin.test.assertTrue
  *  6. termo técnico vem explicado entre parênteses;
  *  7. os lances citados são legais e do lado certo, jogados na posição da linha da ficha;
  *  8. o tamanho na tela fica parecido com o de antes (planos curtos).
+ *
+ * Continuação (#809, mesmo id AC-ACA-19): ESTRUTURA e ARMADILHAS seguem o mesmo critério ([PlanRules.structure],
+ * [PlanRules.trap], [PlanRules.noTrap]): frases curtas; a estrutura diz que peões nascem e o que ela pede; a armadilha diz
+ * porque funciona e o que acontece com quem cai; a ficha sem armadilha diz porque e o que vigiar; termo técnico (diagonal
+ * grande, ala da dama, fianqueto, coluna aberta…) vem explicado entre parênteses.
  */
 class FichaPlansDidacticTest {
     private val root = File("../composeApp/src/commonMain/composeResources")
@@ -67,6 +72,60 @@ class FichaPlansDidacticTest {
         assertEquals(emptyList(), problems, "${problems.size} problema(s) nos planos:\n" + problems.take(400).joinToString("\n"))
     }
 
+
+    // ----- #809: estrutura e armadilhas (regras de exemplo) -----
+    @Test fun `AC-ACA-19 estrutura generica do print do Dono e reprovada`() {
+        val v = PlanRules.structure("Defesa de manobra; os erros típicos são estruturais.")
+        assertTrue(v.any { it.contains("pede") }, "$v")
+        assertTrue(v.any { it.contains("peões") }, "$v")
+        val j = PlanRules.structure("As Pretas têm uma maioria na ala da dama e a coluna c semiaberta. Isso pede que você avance os peões para abrir linhas, porque assim as torres entram.")
+        assertTrue(j.any { it.contains("ala da dama") }, "$j")
+        assertTrue(j.any { it.contains("coluna c semiaberta") }, "$j")
+    }
+
+    @Test fun `AC-ACA-19 estrutura que explica o que nasce e o que pede passa`() {
+        val ok = "Os peões brancos em d4 e e3 formam uma cadeia (fila de peões em diagonal, um protegendo o outro). Isso pede que o bispo jogue fora dela, porque senão ele fica preso atrás dos próprios peões."
+        assertEquals(emptyList(), PlanRules.structure(ok))
+    }
+
+    @Test fun `AC-ACA-19 armadilha sem dizer o que acontece com quem cai e reprovada`() {
+        val v = PlanRules.trap("Um sacrifício de cavalo cheio de ameaças; o resultado é caótico e muito tático.")
+        assertTrue(v.any { it.contains("quem cai") }, "$v")
+        assertTrue(v.any { it.contains("porque") }, "$v")
+    }
+
+    @Test fun `AC-ACA-19 armadilha que explica porque e consequencia passa`() {
+        val ok = "As Pretas caem se pegam o peão de e4, porque a dama branca cria uma cravada (peça presa contra o rei) na coluna e. Quem cai perde um cavalo sem receber nada em troca."
+        assertEquals(emptyList(), PlanRules.trap(ok))
+    }
+
+    @Test fun `AC-ACA-19 ficha sem armadilha precisa dizer porque e o que vigiar`() {
+        val v = PlanRules.noTrap("Defesa de manobra, sem armadilha famosa.")
+        assertTrue(v.any { it.contains("porque") }, "$v")
+        assertTrue(v.any { it.contains("vigiar") }, "$v")
+        val ok = "Não há armadilha curta porque o jogo é lento e de plano. Vigie o centro: se você demorar, as Brancas ocupam o espaço."
+        assertEquals(emptyList(), PlanRules.noTrap(ok))
+    }
+
+    @Test fun `AC-ACA-19 termos novos diagonal grande coluna aberta e fianqueto exigem explicacao`() {
+        val v = PlanRules.structure("Os bispos ficam na diagonal grande depois do fianqueto. Isso pede uma coluna aberta, porque as torres precisam dela.")
+        listOf("diagonal grande", "fianqueto", "coluna aberta").forEach { t -> assertTrue(v.any { it.contains(t) }, "$t em $v") }
+    }
+
+    // ----- #809: o conteúdo real -----
+    @Test fun `AC-ACA-19 as 47 estruturas explicam que peoes nascem e o que pedem`() {
+        val problems = book.fichas.flatMap { f -> PlanRules.structure(f.structure).map { "${f.id}: $it" } }
+        assertEquals(emptyList(), problems, "${problems.size} problema(s) nas estruturas:\n" + problems.take(400).joinToString("\n"))
+    }
+
+    @Test fun `AC-ACA-19 as armadilhas das 47 fichas explicam o porque e o que acontece com quem cai`() {
+        val problems = book.fichas.flatMap { f ->
+            f.traps.flatMap { t -> PlanRules.trap(t.idea).map { "${f.id} «${t.name}»: $it" } } +
+                (if (f.traps.isEmpty()) PlanRules.noTrap(f.noTrapsNote.orEmpty()).map { "${f.id} (sem armadilha): $it" } else emptyList())
+        }
+        assertEquals(emptyList(), problems, "${problems.size} problema(s) nas armadilhas:\n" + problems.take(400).joinToString("\n"))
+    }
+
     @Test fun `AC-ACA-19 a introducao da Academia explica o porque de cada parte da ficha`() {
         val text = File(root, "values/strings.xml").readText()
         fun s(name: String) = Regex("""<string name="$name">(.*?)</string>""", RegexOption.DOT_MATCHES_ALL).find(text)?.groupValues?.get(1)
@@ -101,6 +160,67 @@ object PlanRules {
         "peão passado", "trocar peças", "desenvolver", "desenvolvimento",
     )
     private val JARGON_RE = JARGON.sortedByDescending { it.length }.map { it to Regex("""(?<![\p{L}])${Regex.escape(it)}(?![\p{L}])""", RegexOption.IGNORE_CASE) }
+
+
+    // ----- #809: estrutura e armadilhas -----
+    private const val MAX_FIELD_SENTENCE = 140
+    private const val MAX_STRUCTURE = 340
+    private const val MAX_TRAP = 340
+    private const val MAX_NOTRAP = 300
+    private val FIELD_SENTENCE = Regex("""(?<=[.!?])\s+""")
+    private val ASKS = Regex("""\b(pede|pedem|exige|exigem|precisa|precisam)\b""", RegexOption.IGNORE_CASE)
+    private val WHY = Regex("""\b(porque|pois|por isso|para que|assim)\b""", RegexOption.IGNORE_CASE)
+    private val FALLS = Regex("""\b(cai|caem|cair|caiu|caiem)\b""", RegexOption.IGNORE_CASE)
+    private val RESULT = Regex("""\b(perde|perdem|perdendo|leva|levam|sofre|sofrem|toma|tomam|recupera|recuperam|ganha|ganham|fica|ficam|mate|prende|prendem|paga|pagam|perda|sai)\b""", RegexOption.IGNORE_CASE)
+    private val WATCH = Regex("""\b(vigie|vigiar|cuidado|cuide|evite|atenção|fique de olho|não deixe|não demore)\b""", RegexOption.IGNORE_CASE)
+
+    /** Termos que o texto novo explica entre parênteses (além de [JARGON]). */
+    private val JARGON_NEW = listOf(
+        "diagonal grande", "coluna [a-h] semiaberta", "coluna [a-h] aberta", "fianchettados", "fianchettado", "maioria", "bispo ruim",
+        "tática", "posicional", "centro aberto", "centro fechado", "hipermoderna", "stonewall", "leningrado", "siciliana invertida",
+        "compensação", "transposição", "cadeia", "ruptura", "simétrica", "assimétrica", "manobra",
+    ).map { it to Regex("""(?<![\p{L}])$it(?![\p{L}])""", RegexOption.IGNORE_CASE) }
+
+    private fun fieldJargon(text: String): List<String> = buildList {
+        (JARGON_RE + JARGON_NEW).filter { (_, re) -> re.containsMatchIn(text) }.forEach { (term, re) ->
+            val m = re.find(text)!!
+            val after = text.substring(m.range.last + 1, minOf(text.length, m.range.last + 46))
+            if (!after.contains('(')) add("termo técnico '${m.value.lowercase().ifBlank { term }}' sem explicação entre parênteses")
+        }
+    }
+
+    private fun shortSentences(text: String, max: Int, maxTotal: Int, maxCount: Int): List<String> = buildList {
+        val sentences = text.split(FIELD_SENTENCE).filter { it.isNotBlank() }
+        if (sentences.size !in 1..maxCount) add("deveria ter até $maxCount frases, tem ${sentences.size}")
+        sentences.filter { it.length > max }.forEach { add("frase longa demais (${it.length} letras): «${it.take(30)}…»") }
+        if (text.length > maxTotal) add("texto longo demais (${text.length} letras; máximo $maxTotal)")
+    }
+
+    /** ESTRUTURA: diz quais peões nascem, o que a estrutura pede e para quê; frases curtas; termos explicados. */
+    fun structure(text: String): List<String> = buildList {
+        addAll(shortSentences(text, MAX_FIELD_SENTENCE, MAX_STRUCTURE, 3))
+        if (!Regex("""\bpe(ão|ões|oes)\b""", RegexOption.IGNORE_CASE).containsMatchIn(text)) add("não diz quais peões formam a estrutura (falta a palavra peões)")
+        if (!ASKS.containsMatchIn(text)) add("não diz o que a estrutura pede (falta pede, exige, precisa…)")
+        if (!WHY.containsMatchIn(text)) add("não diz para que serve (falta porque, para que, assim…)")
+        addAll(fieldJargon(text))
+    }
+
+    /** Armadilha: diz porque funciona, o que acontece com quem cai; frases curtas; termos explicados. */
+    fun trap(text: String): List<String> = buildList {
+        addAll(shortSentences(text, MAX_FIELD_SENTENCE, MAX_TRAP, 3))
+        if (!FALLS.containsMatchIn(text) || !RESULT.containsMatchIn(text)) add("não diz o que acontece com quem cai (falta «quem cai perde…»)")
+        if (!Regex("""\b(porque|pois)\b""", RegexOption.IGNORE_CASE).containsMatchIn(text)) add("não explica porque a armadilha funciona (falta porque ou pois)")
+        addAll(fieldJargon(text))
+    }
+
+    /** Ficha sem armadilha: diz porque não há e o que vigiar no lugar. */
+    fun noTrap(text: String): List<String> = buildList {
+        if (text.isBlank()) { add("nota vazia"); return@buildList }
+        addAll(shortSentences(text, MAX_FIELD_SENTENCE, MAX_NOTRAP, 3))
+        if (!Regex("""\b(porque|pois)\b""", RegexOption.IGNORE_CASE).containsMatchIn(text)) add("não explica porque não há armadilha (falta porque ou pois)")
+        if (!WATCH.containsMatchIn(text)) add("não diz o que vigiar no lugar da armadilha (falta vigie, cuidado, evite…)")
+        addAll(fieldJargon(text))
+    }
 
     fun white(f: Ficha, item: String) = item(f, item, white = true)
     fun black(f: Ficha, item: String) = item(f, item, white = false)

@@ -26,6 +26,11 @@ done
 case $TOTAL_S in ''|*[!0-9]*) echo "total-timeout inválido: $TOTAL_S" >&2; exit 2;; esac
 [ -n "$APK" ] && [ -f "$APK" ] || { echo "informe o APK debug com -a" >&2; exit 2; }
 adb get-state >/dev/null 2>&1 || { echo "nenhum emulador/aparelho no adb" >&2; exit 2; }
+# Um gate por emulador: dois clientes adb no mesmo aparelho brigam por tela, rotação e logcat. O lock vale até o processo sair (fd 9).
+# GATE_LOCK muda o arquivo (padrão /tmp/gate-emulador.lock); GATE_LOCK_WAIT_S é quanto esperar o outro terminar (padrão 600 s).
+LOCK=${GATE_LOCK:-/tmp/gate-emulador.lock}; LOCK_WAIT_S=${GATE_LOCK_WAIT_S:-600}
+exec 9>"$LOCK" || { echo "não consegui abrir o lock $LOCK" >&2; exit 2; }
+flock -w "$LOCK_WAIT_S" 9 || { echo "outro gate está usando o emulador (lock $LOCK, esperei ${LOCK_WAIT_S} s)" >&2; exit 2; }
 OUT=${OUT:-$ROOT/build/qa-gate-android/$(date +%Y%m%d-%H%M%S)}
 mkdir -p "$OUT/shots" "$OUT/voz"; OUT=$(cd "$OUT" && pwd)
 CASOS=$OUT/casos.tsv; : > "$CASOS"; SESSAO=$OUT/logcat-sessao.txt; : > "$SESSAO"
@@ -52,16 +57,16 @@ shoot() { adb exec-out screencap -p > "$OUT/shots/$1.png" 2>/dev/null; echo "sho
 pid() { adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' | awk '{print $1}'; }
 launcher() { adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; }
 deeplink() { adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE \
-  -n $PKG/app.chesstier.MainActivity -d "chesstier-debug://open/$1" --ez skipWelcome true >/dev/null 2>&1; }
+  -n $PKG/app.chesstier.MainActivity -d "'chesstier-debug://open/$1'" --ez skipWelcome true >/dev/null 2>&1; }
 snap() { # guarda o logcat desde o último snap na sessão e limpa; copia para $1 se pedido
-  adb logcat -b all -d -v time > "$OUT/.snap" 2>/dev/null; adb logcat -c >/dev/null 2>&1; cat "$OUT/.snap" >> "$SESSAO"; [ -n "${1:-}" ] && cp "$OUT/.snap" "$1"; true; }
+  adb logcat -b all -d -v time > "$OUT/.snap" 2>/dev/null; adb logcat -b all -c >/dev/null 2>&1; cat "$OUT/.snap" >> "$SESSAO"; [ -n "${1:-}" ] && cp "$OUT/.snap" "$1"; true; }
 app_crash() { # FATAL EXCEPTION do nosso processo no log da sessão (o de outro processo não conta)
   awk -v p="Process: $PKG," '/FATAL EXCEPTION/ { f = 4; next } f > 0 { f--; if (index($0, p)) { print "FATAL EXCEPTION (" p ")"; exit } }' "$SESSAO"; }
 app_anr() { grep -E "ANR in ${PKG//./\\.}([^.A-Za-z0-9_]|$)" "$SESSAO" | head -1; }
 
 SAVED=
 save() { SAVED="$SAVED$1 $2 $(adb shell settings get "$1" "$2" 2>/dev/null | tr -d '\r')"$'\n'; }
-cleanup() { local ns key val
+cleanup() { local ns key val; adb shell wm user-rotation free >/dev/null 2>&1
   while read -r ns key val; do [ -n "$key" ] || continue
     if [ -z "$val" ] || [ "$val" = null ]; then adb shell settings delete "$ns" "$key" >/dev/null 2>&1
     else adb shell settings put "$ns" "$key" "$val" >/dev/null 2>&1; fi
@@ -74,7 +79,7 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell settings put global hide_error_dialogs 0
 for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s 0; done
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 0
-adb logcat -c >/dev/null 2>&1
+adb logcat -b all -c >/dev/null 2>&1
 
 PARADO=   # motivo que impede os passos seguintes (instalação falhou, app não abriu)
 passo() { # passo <id> <descrição>: devolve 1 (e registra nao_testado) se não dá para rodar
@@ -123,7 +128,9 @@ if ! passo AC-VOZ-01 "Fala gravada da Sarah sem TTS"; then
   for id in AC-VOZ-04 AC-VOZ-06 AC-VOZ-11; do passo $id "Fala gravada da Sarah (log)" >/dev/null; done
 else
   sleep "$PACK_WAIT_S"; snap
-  deeplink "free-match?name=Teste&coach=sarah&firstSteps=1&games=4&floor=1&oelo=800&color=white&anim=fast"
+  # Processo novo: o deeplink empilha uma Activity nova e o onStop tardio da antiga deixa a fila de voz em "segundo plano" (1ª fala motor=texto).
+  adb shell am force-stop $PKG >/dev/null 2>&1; sleep 1
+  deeplink "free-match?name=Teste&coach=sarah&tutor=sarah&firstSteps=1&games=4&floor=1&oelo=800&color=white&anim=fast"
   wait_any "$EXPECT_S" "Primeira partida" "Sem lances ainda" && { has_text "Primeira partida" && { tap_exact "Começar"; dump; }; }
   e=$(( $(now) + VOZ_WAIT_S )); : > "$OUT/voz/logcat.txt"
   while [ "$(now)" -lt "$e" ]; do
@@ -140,6 +147,12 @@ else
     if [ -z "$r" ]; then caso "$id" ok "$desc" "voz/logcat.txt; shots/03-voz-partida.png" "$(grep -c 'fala owner=sarah' "$OUT/voz/logcat.txt") falas da Sarah"
     else caso "$id" falha "$desc" "voz/logcat.txt; shots/03-voz-partida.png" "$r"; fi
   done
+  # Volta ao estado dos passos de ciclo de vida: raiz da tarefa pelo ícone (como a pessoa abre) e a partida na tela. Com a raiz em VIEW (deeplink) o ícone empilha
+  # uma Activity nova no Início e "mesma tela" falha por artefato do gate, não do app. A fala já foi provada acima.
+  adb shell am force-stop $PKG >/dev/null 2>&1; sleep 1; launcher; wait_any 60 "Início" "Boas-vindas"
+  deeplink "free-match?name=Teste&coach=sarah&tutor=sarah&firstSteps=1&games=4&floor=1&oelo=800&color=white&anim=fast"
+  wait_any "$EXPECT_S" "Primeira partida" "Sem lances ainda" && { has_text "Primeira partida" && { tap_exact "Começar"; dump; }; }
+  snap
 fi
 
 # 5. sair e voltar (segundo plano): mesmo processo, mesma tela
@@ -151,14 +164,16 @@ if passo GATE-sair-e-voltar "Sai para o Início do sistema e volta: mesma tela, 
   snap
 fi
 
-# 6. girar a tela (recria a Activity): paisagem e volta ao retrato com a partida intacta
+# 6. girar a tela (NÃO recria a Activity: configChanges=orientation|screenSize; só a fonte recria): paisagem e volta ao retrato com a partida intacta
 if passo GATE-girar "Gira para paisagem e volta: a partida segue na tela, sem queda"; then
   p0=$(pid); ok=1; nota=
-  adb shell settings put system user_rotation 1; sleep 3
-  adb shell dumpsys window 2>/dev/null | grep -Eq 'mRotation=[13]' || { ok=0; nota="a rotação não aplicou (mRotation); "; }
+  adb shell wm user-rotation lock 1 >/dev/null 2>&1   # trava a rotação (accelerometer_rotation voltava a 1 durante o gate e user_rotation era ignorado)
+  rot=0; for _ in $(seq 1 15); do sleep 1; adb shell dumpsys window 2>/dev/null | grep -Eq 'mRotation=[13]( |$)' && { rot=1; break; }; done
+  [ "$rot" = 1 ] || { ok=0; nota="a rotação não aplicou em 15 s (mRotation); "
+    { for k in accelerometer_rotation user_rotation; do echo "$k=$(adb shell settings get system $k)"; done; adb shell dumpsys window 2>/dev/null | grep -E 'mUserRotation|mRotation=|mCurrentFocus|mFocusedApp|mSupportAutoRotation|mLockedRotation|isKeyguardShowing|mSensorRotation' | cut -c1-200; } > "$OUT/rot-debug.txt" 2>&1; }
   wait_any 20 "Sem lances ainda" || { ok=0; nota="${nota}partida sumiu em paisagem; "; }
   e1=$(shoot 06-paisagem)
-  adb shell settings put system user_rotation 0; sleep 3
+  adb shell wm user-rotation lock 0 >/dev/null 2>&1; sleep 3
   wait_any 20 "Sem lances ainda" || { ok=0; nota="${nota}partida sumiu ao voltar ao retrato; "; }
   [ "$(pid)" = "$p0" ] || { ok=0; nota="${nota}o processo morreu ao girar; "; }
   [ "$ok" = 1 ] && caso GATE-girar ok "Gira para paisagem e volta: a partida segue na tela, sem queda" "$e1; $(shoot 06-retrato)" "" \
@@ -187,8 +202,9 @@ if passo AC-DEV-01 "$D"; then
     adb emu sensor set acceleration 0:9.77622:0.813417 >/dev/null 2>&1
     if wait_any 10 "Ligar o Dev Mode?"; then
       e1=$(shoot 08-dev-pergunta); tap_exact "Ligar"
-      if wait_any 10 "DEV MODE"; then caso AC-DEV-01 ok "$D" "$e1; $(shoot 08-dev-ligado)" ""; tap_exact "Desligar" || true
-      else caso AC-DEV-01 falha "$D" "$e1" "ligou mas o selo DEV MODE não apareceu"; fi
+      wait_any 10 "DEV MODE" "Primeira partida" && has_text "Primeira partida" && { tap_exact "Começar"; sleep 1; dump; }   # o Dev Mode abre o andar 12 (Fabiano) e o modal cobre o selo
+      if has_text "DEV MODE"; then caso AC-DEV-01 ok "$D" "$e1; $(shoot 08-dev-ligado)" ""; tap_exact "Desligar" || true
+      else caso AC-DEV-01 falha "$D" "$e1; $(shoot 08-dev-ligar-falhou)" "ligou mas o selo DEV MODE não apareceu"; tap_exact "Desligar" || true; fi
     else caso AC-DEV-01 falha "$D" "$(shoot 08-dev-pergunta)" "o shake não abriu 'Ligar o Dev Mode?'"; fi
   fi
   snap

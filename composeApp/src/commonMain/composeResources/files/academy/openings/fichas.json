@@ -44,7 +44,7 @@
     "Quando as Brancas jogam c3 e d4, responda ...exd4 e depois ...Cf6 porque assim o peão central branco some e suas peças ganham espaço.",
     "Quando as Brancas jogam d3, responda ...Cf6 e ...d6 para guardar o peão de e5 e liberar o bispo de c8. Senão, o centro preto fica fraco."
    ],
-   "structure": "Centro aberto depois de c3 e d4, com peças ativas; no Pianissimo a estrutura fica fechada, com peões em e4 e e5 e jogo de manobras.",
+   "structure": "Depois de c3 e d4, os peões brancos de d4 e e4 ocupam o centro e deixam a posição aberta. Isso pede peças ativas e rei seguro, porque linhas abertas favorecem quem ataca primeiro. No Pianissimo (plano lento, com d3), os peões em e4 e e5 travam o centro e o jogo vira de paciência.",
    "variations": [
     {
      "name": "Pianissimo",
@@ -61,7 +61,7 @@
     {
      "name": "Mate de Légal",
      "pgn": "e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#",
-     "idea": "Se as Pretas capturam a dama com o bispo de g4, as Brancas dão mate com três peças menores."
+     "idea": "As Pretas caem se pegam a dama com o bispo de g4. Elas levam mate com três peças menores, porque o cavalo de e5 abre o caminho e o rei preto fica preso no centro."
     }
    ]
   },
@@ -82,10 +82,10 @@
     "Quando as Brancas jogam b4, responda ...Bxb4 porque ganha um peão. Depois de c3, recue com ...Ba5 para o bispo não ser capturado.",
     "Quando as Brancas jogam d4, responda ...d6 para firmar o peão de e5 e ...Cf6 para pôr o cavalo em jogo. Senão, o centro branco avança e destrói o seu."
    ],
-   "structure": "Centro com peões em d4 e e4 contra um peão a menos, compensado por desenvolvimento e iniciativa.",
+   "structure": "Com b4 as Brancas dão um peão para ter peões fortes em d4 e e4 no centro. Isso pede ataque rápido e peças ativas, porque o jogo depende do ataque. Se o ataque parar, as Pretas ficam com o peão extra.",
    "variations": [],
    "traps": [],
-   "noTrapsNote": "O gambito vive de desenvolvimento e iniciativa; aqui o tema é tático e depende das variantes, e não de uma armadilha curta."
+   "noTrapsNote": "Não há armadilha curta fixa, porque o peão dado vale pelo ataque e não por um truque. Cuidado: se você parar de atacar, as Pretas ficam com o peão a mais e se defendem."
   },
   {
    "id": "dois-cavalos",
@@ -104,7 +104,7 @@
     "Quando as Brancas jogam Cg5, responda ...d5 para bloquear o bispo de c4. Depois de exd5, jogue ...Ca5 para expulsar o bispo e evite ...Cxd5, que abre a porta para Cxf7.",
     "Quando as Brancas jogam d3, responda ...Be7 e ...O-O para guardar o rei e deixar as peças prontas. Sem isso, o rei preto fica no centro e sob ataque."
    ],
-   "structure": "Centro aberto; as peças se movem rápido e o rei de f7 e o de e1 são os alvos.",
+   "structure": "Os peões de e4 e e5 ficam frente a frente e o centro abre cedo. Isso pede que você tire as peças depressa, porque os dois reis ainda estão no meio e f7 é um ponto fraco.",
    "variations": [
     {
      "name": "Linha principal",
@@ -116,12 +116,12 @@
     {
      "name": "Fígado Frito",
      "pgn": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6",
-     "idea": "O sacrifício do cavalo em f7 expõe o rei preto no centro; é perigoso para quem joga ...Cxd5."
+     "idea": "As Pretas caem se tomam d5 com o cavalo, em vez de recuar o outro cavalo para a5. Elas ficam com o rei exposto, porque o sacrifício em f7 e o xeque da dama o puxam para o centro."
     },
     {
      "name": "Armadilha Traxler",
      "pgn": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5 Nxf7 Bxf2+ Kf1 Qe7",
-     "idea": "Depois de Cxf7, as Pretas sacrificam o bispo em f2 para atrair o rei; o jogo é muito agudo e arriscado para as duas partes."
+     "idea": "Depois de Cxf7, as Pretas sacrificam o bispo em f2 para atrair o rei. Quem cai e não conhece a linha perde, porque os dois reis ficam expostos e o jogo é muito agudo."
     }
    ]
   },
@@ -142,7 +142,7 @@
     "Quando as Brancas jogam Te1, responda ...b5 para expulsar o bispo e ...d6 para firmar e5. Senão, o bispo continua pressionando o cavalo de c6.",
     "Quando as Brancas jogam c3 e d4, responda ...O-O para guardar o rei e ...d6 para segurar o peão de e5. Sem isso, o rei fica no centro quando o jogo abrir."
    ],
-   "structure": "Estrutura fechada com peões em e4 e e5; a luta é pelo centro e pelo cavalo de c6.",
+   "structure": "Os peões de e4 e e5 travam o centro (ficam frente a frente, sem poder avançar). Isso pede paciência e planos, porque a luta é pelo cavalo de c6, que protege o peão de e5.",
    "variations": [
     {
      "name": "Troca",
@@ -159,12 +159,12 @@
     {
      "name": "Arca de Noé",
      "pgn": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 d6 d4 b5 Bb3 Nxd4 Nxd4 exd4 Qxd4 c5 Qd5 Be6 Qc6+ Bd7 Qd5 c4",
-     "idea": "O bispo b3 fica preso pelos peões pretos (...c5–c4) se as Brancas forem descuidadas."
+     "idea": "As Brancas caem se jogam sem cuidado: o bispo de b3 fica preso pelos peões pretos em c5 e c4. Quem cai perde esse bispo por peões, porque ele não tem casa para fugir."
     },
     {
      "name": "Armadilha do peão e5",
      "pgn": "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5 Qd4",
-     "idea": "Tomar o peão de e5 cedo parece ganhar material, mas ...Dd4 ataca o cavalo e e4 e recupera a peça."
+     "idea": "As Brancas caem se tomam o peão de e5 cedo, depois de trocar em c6. Elas perdem a peça, porque a dama preta em d4 ataca o cavalo e o peão de e4 de uma vez."
     }
    ]
   },
@@ -185,7 +185,7 @@
     "Quando as Brancas jogam Cc3, responda ...Bc5 para atacar o cavalo de d4 e ...Cf6 para atacar e4. Senão, as Brancas ocupam o centro em paz.",
     "Quando as Brancas jogam Cxc6, responda ...bxc6 para guardar o centro com peões. Depois de e5, responda ...De7 para atacar o peão avançado. Senão, ele ganha espaço."
    ],
-   "structure": "Centro aberto e simétrico, sem peões fixos; vence quem desenvolve melhor.",
+   "structure": "Depois da troca em d4, as Pretas ficam sem peão central e o centro fica aberto. Isso pede peças ativas, pois quem tira as peças mais rápido ganha espaço.",
    "variations": [
     {
      "name": "Escocesa com 4...Bc5",
@@ -194,7 +194,7 @@
     }
    ],
    "traps": [],
-   "noTrapsNote": "É uma abertura de centro aberto e desenvolvimento livre; o perigo está em perder tempo, não numa armadilha curta."
+   "noTrapsNote": "Não há armadilha curta famosa, porque as peças se abrem logo e o jogo é simples. Cuidado com perder lances: se você mexer a mesma peça duas vezes, as Pretas tiram as peças primeiro."
   },
   {
    "id": "ponziani",
@@ -213,10 +213,10 @@
     "Quando as Brancas jogam d5, responda ...Ce7 para salvar o cavalo de c6, que o peão de d5 ataca. Senão, as Brancas ganham uma peça.",
     "Quando as Brancas jogam Cxe5, responda ...d6 para atacar o cavalo avançado e obrigá-lo a recuar. Sem isso, ele ataca f7."
    ],
-   "structure": "Centro aberto; o peão de c3 tira a boa casa do cavalo da dama das Brancas.",
+   "structure": "O peão em c3 prepara d4, mas tira de c3 a melhor casa do cavalo da dama. Isso pede que você jogue d4 logo, porque as Pretas atacam o centro de imediato.",
    "variations": [],
    "traps": [],
-   "noTrapsNote": "Abertura de plano simples; a armadilha mais comum é perder tempo e deixar as Pretas igualarem, não uma sequência curta."
+   "noTrapsNote": "Não há armadilha curta famosa, porque o plano é simples: c3 e d4. Cuidado: se você demorar com d4, as Pretas igualam o centro e a vantagem some."
   },
   {
    "id": "quatro-cavalos",
@@ -235,7 +235,7 @@
     "Quando as Brancas jogam O-O, responda ...Bb4 e ...O-O para prender o cavalo de c3 e guardar o rei. Senão, as Brancas ficam com a vantagem de espaço.",
     "Quando as Brancas jogam d3, responda ...d6 para firmar e5 e abrir o bispo de c8. Senão, as Brancas ocupam a casa d5 com um cavalo."
    ],
-   "structure": "Simétrica, centro fechado em e4/e5; a diferença vem de quem usa melhor as peças menores.",
+   "structure": "Os peões de e4 e e5 se enfrentam e os quatro cavalos guardam o centro. Isso pede lances simples, porque quem tira melhor os bispos ganha espaço.",
    "variations": [
     {
      "name": "Escocesa de Quatro Cavalos",
@@ -244,7 +244,7 @@
     }
    ],
    "traps": [],
-   "noTrapsNote": "É uma abertura simples e simétrica, sem armadilha famosa; o aprendizado está em usar cada tempo para desenvolver."
+   "noTrapsNote": "Não há armadilha famosa, porque os dois lados jogam igual e com calma. Cuidado: se você mexer a mesma peça duas vezes, as Pretas tiram as peças primeiro."
   },
   {
    "id": "petrov",
@@ -263,13 +263,13 @@
     "Quando as Brancas jogam Bd3, responda ...Be7 e ...Cc6 para pôr as peças em jogo e atacar d4. Senão, as Brancas ganham pressão.",
     "Quando as Brancas jogam Cc3, responda ...Cxc3 para trocar o cavalo que ataca o seu. Depois de bxc3, jogue ...Be7 e ...O-O para guardar o rei. Sem isso, perde-se o controle do centro."
    ],
-   "structure": "Estrutura simétrica depois das trocas; o cavalo de e4 e o bispo de d6 são as peças-chave.",
+   "structure": "Depois das trocas, os peões de d4 e d5 ficam frente a frente, quase iguais dos dois lados. Isso pede apoiar o cavalo de e4 com o peão de d5 e o bispo de d6, porque assim ele não é expulso.",
    "variations": [],
    "traps": [
     {
      "name": "Armadilha 3...Cxe4?",
      "pgn": "e4 e5 Nf3 Nf6 Nxe5 Nxe4 Qe2 Qe7 Qxe4 d6 d4 dxe5 dxe5",
-     "idea": "Se as Pretas capturam e4 logo, a dama de e2 ganha uma peça por causa da cravada na coluna e."
+     "idea": "As Pretas caem se tomam o peão de e4 antes de jogar d6. Elas perdem uma peça, porque a dama de e2 cria uma cravada (peça presa contra o rei) na coluna e."
     }
    ]
   },
@@ -290,13 +290,13 @@
     "Quando as Brancas jogam Bc4, responda ...Be7 e ...O-O para guardar o rei. Sem isso, o rei preto fica no centro e sofre ataques.",
     "Quando as Brancas jogam De2, responda ...c6 e ...Dc7 para segurar e5 com peças. Senão, o centro se abre contra você."
    ],
-   "structure": "Peões em d6 e e5 contra e4 e d4; as Pretas ficam atrás no espaço, mas sem pontos fracos.",
+   "structure": "Os peões pretos de d6 e e5 seguram o centro contra e4 e d4. Isso pede paciência, porque as Pretas têm menos espaço, mas sem pontos fracos para atacar.",
    "variations": [],
    "traps": [
     {
      "name": "Mate de Légal",
      "pgn": "e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#",
-     "idea": "As Pretas pegam a dama com o bispo, mas as peças menores brancas dão mate."
+     "idea": "As Pretas caem se pegam a dama com o bispo de g4. Elas levam mate, porque o cavalo e o bispo brancos atacam o rei preso no centro."
     }
    ]
   },
@@ -317,13 +317,13 @@
     "Quando as Brancas jogam Cf3, responda ...d5 para atacar e4. Depois de exd5, jogue ...Cxd5 para recuperar o peão e abrir o centro.",
     "Quando as Brancas jogam Bc4, responda ...Cxe4 para ganhar um peão e atacar o cavalo de c3. Senão, o centro branco cresce."
    ],
-   "structure": "Estrutura aberta no flanco do rei se f4 sair; o centro decide quem tem a iniciativa.",
+   "structure": "Com f4 as Brancas querem peões fortes em e4 e f4 e atacar na ala do rei (lado das colunas f, g e h). Isso pede cuidado com o rei, porque f4 abre a diagonal dele.",
    "variations": [],
    "traps": [
     {
      "name": "Frankenstein-Drácula",
      "pgn": "e4 e5 Nc3 Nf6 Bc4 Nxe4 Qh5 Nd6 Bb3 Nc6 Nb5 g6 Qf3 f5 Qd5 Qe7 Nxc7+ Kd8 Nxa8 b6",
-     "idea": "Um sacrifício de cavalo cheio de ameaças; o resultado é caótico e muito tático."
+     "idea": "Quem cai entra num jogo caótico: depois do sacrifício do cavalo, há muitas ameaças dos dois lados. Perde quem calcular pior, porque os dois reis ficam expostos."
     }
    ]
   },
@@ -344,7 +344,7 @@
     "Quando as Brancas jogam d4, responda ...g5 para guardar o peão de f4. Depois ...Bg7 para pressionar d4. Senão, o peão cai.",
     "Quando as Brancas jogam Bc4, responda ...Cf6 para atacar e4 e pôr uma peça em jogo. Sem isso, as Brancas ocupam o centro com calma."
    ],
-   "structure": "Centro branco móvel contra peão a mais das Pretas; a segurança do rei decide.",
+   "structure": "As Brancas trocam o peão de f4 por um centro forte, com peões em e4 e d4. Isso pede rei seguro, porque a coluna f aberta (sem peões) também aponta para ele.",
    "variations": [
     {
      "name": "Recusado: Falkbeer",
@@ -353,7 +353,7 @@
     }
    ],
    "traps": [],
-   "noTrapsNote": "Gambito de jogo agudo; os perigos estão em segurar o peão a qualquer custo, não numa armadilha curta fixa."
+   "noTrapsNote": "Não há armadilha curta fixa, porque o perigo vem de tentar segurar o peão de f4 a qualquer custo. Cuidado com o rei: se as Pretas seguram o peão, f4 abre a diagonal do rei branco."
   },
   {
    "id": "gambito-danes",
@@ -372,10 +372,10 @@
     "Quando as Brancas jogam Cf3, responda ...d5 para atacar o bispo de c4 e frear o centro. Senão, as Brancas atacam f7.",
     "Quando as Brancas jogam Cc3, responda ...Cf6 e ...Bb4 para pôr as peças em jogo e incomodar o cavalo. Sem isso, o ataque branco fica forte."
    ],
-   "structure": "Centro aberto; as Brancas têm dois bispos ativos contra dois peões a menos.",
+   "structure": "As Brancas dão dois peões, mas os dois bispos miram o rei preto. Isso pede ataque direto, porque sem ele os dois peões a mais das Pretas decidem o jogo.",
    "variations": [],
    "traps": [],
-   "noTrapsNote": "Gambito de ataque rápido; o tema é o valor do tempo, sem uma armadilha curta fixa."
+   "noTrapsNote": "Não há armadilha curta fixa, porque as Brancas dão dois peões por um ataque rápido. Cuidado: se o ataque demorar, as Pretas devolvem um peão, fecham a posição e ficam em vantagem."
   },
   {
    "id": "siciliana-najdorf",
@@ -394,7 +394,7 @@
     "Quando as Brancas jogam Be3 e Dd2, responda ...e5 para expulsar o cavalo de d4 e ...Be7 para pôr o bispo em jogo. Senão, o cavalo domina o centro.",
     "Quando as Brancas jogam Be2, responda ...b5 e ...Bb7 para ganhar espaço do lado da dama e vigiar a diagonal grande. Sem isso, as Brancas atacam sem resistência."
    ],
-   "structure": "Assimetria: as Pretas têm uma maioria na ala da dama e a coluna c semiaberta; as Brancas têm espaço no centro.",
+   "structure": "As Pretas têm mais peões na ala da dama (lado das colunas a, b e c) e a coluna c semiaberta (sem peão preto, boa para a torre). Isso pede que elas ataquem por ali, porque as Brancas têm mais espaço no centro.",
    "variations": [
     {
      "name": "Ataque Inglês",
@@ -408,7 +408,7 @@
     }
    ],
    "traps": [],
-   "noTrapsNote": "A teoria dessa abertura é tática, mas o tema não é uma armadilha curta; os golpes táticos aparecem nas variantes e nos planos descritos."
+   "noTrapsNote": "Não há armadilha curta, porque os golpes vêm em linhas longas e não num truque só. Vigie o rei e o centro: se você demorar, as Brancas atacam antes das Pretas."
   },
   {
    "id": "siciliana-dragao",
@@ -427,7 +427,7 @@
     "Quando as Brancas jogam Be3, responda ...Bg7 e ...O-O para guardar o rei e usar a grande diagonal do bispo. Senão, o rei fica exposto.",
     "Quando as Brancas jogam Be3, Dd2 e O-O-O, responda ...Cc6, ...Bd7 e ...Tc8 para atacar pela coluna c, onde o rei branco mora. Sem isso, o ataque branco chega primeiro."
    ],
-   "structure": "Peões das Pretas em d6, e7, f7, g6 e h7; o bispo g7 é a peça-chave, e o rei roqueado fica exposto à investida h4.",
+   "structure": "Os peões pretos em d6, e7, f7, g6 e h7 deixam o bispo de g7 livre na diagonal grande (de h8 até a1). Isso pede cuidado com o rei, porque as Brancas atacam com h4 e abrem a coluna h (sem peões) contra ele.",
    "variations": [
     {
      "name": "Ataque Iugoslavo",
@@ -436,7 +436,7 @@
     }
    ],
    "traps": [],
-   "noTrapsNote": "A teoria dessa abertura é tática, mas o tema não é uma armadilha curta; os golpes táticos aparecem nas variantes e nos planos descritos."
+   "noTrapsNote": "Não há armadilha curta, porque o perigo é uma corrida de ataques. Cuidado com h4 e a coluna h aberta (sem peões): se você demorar, o seu rei sofre antes do rei branco."
   },
   {
    "id": "siciliana-scheveningen",
@@ -455,7 +455,7 @@
     "Quando as Brancas jogam g4, responda ...a6 e ...Cc6 para ter lances úteis e atacar o cavalo de d4 antes de reagir a g5. Senão, g5 vem com força.",
     "Quando as Brancas jogam Be2 e O-O, responda ...Cc6 e ...Dc7 para guardar o centro e preparar ...d5. Sem isso, os peões pretos ficam travados."
    ],
-   "structure": "Peões em d6 e e6 formam um bloco sólido; a ruptura ...d5 é o grande objetivo.",
+   "structure": "Os peões pretos em d6 e e6 formam um bloco sólido, difícil de atacar. Isso pede esperar o momento certo de jogar d5, porque esse avanço do peão libera as peças pretas.",
    "variations": [
     {
      "name": "Ataque Keres",
@@ -464,7 +464,7 @@
     }
    ],
    "traps": [],
-   "noTrapsNote": "A teoria dessa abertura é tática, mas o tema não é uma armadilha curta; os golpes táticos aparecem nas variantes e nos planos descritos."
+   "noTrapsNote": "Não há armadilha curta, porque o bloco de peões em d6 e e6 é muito sólido. Cuidado: se você jogar d5 no momento errado, o centro se abre e o rei fica exposto."
   },
   {
    "id": "siciliana-sveshnikov",
@@ -483,7 +483,7 @@
     "Quando as Brancas jogam Cdb5, responda ...d6 para fechar a casa c7 e tirar o cavalo da ameaça. Senão, o cavalo branco ganha a torre em c7.",
     "Quando as Brancas jogam Cdb5 e Bg5, responda ...d6, ...a6 e ...b5 para chutar o cavalo de b5 e ganhar espaço. Senão, o cavalo fica firme em b5."
    ],
-   "structure": "Peões das Pretas em d6 e e5 contra e4; a casa d5 é um posto avançado para as Brancas.",
+   "structure": "Os peões pretos em d6 e e5 seguram o centro, mas deixam d5 como posto avançado (casa avançada onde um cavalo branco fica forte). Isso pede que as Pretas vigiem d5, porque um cavalo ali é difícil de tirar.",
    "variations": [
     {
      "name": "Linha principal",
@@ -492,7 +492,7 @@
     }
    ],
    "traps": [],
-   "noTrapsNote": "A teoria dessa abertura é tática, mas o tema não é uma armadilha curta; os golpes táticos aparecem nas variantes e nos planos descritos."
+   "noTrapsNote": "Não há armadilha curta, porque o jogo gira em torno de d5. Cuidado com essa casa: se você deixar o cavalo branco se firmar ali, ele fica difícil de tirar."
   },
   {
    "id": "siciliana-alapin",
@@ -511,7 +511,7 @@
     "Quando as Brancas jogam cxd4, responda ...d6 para atacar o peão de e5 e ...Cc6 para pressionar d4. Senão, o peão de e5 ganha espaço.",
     "Quando as Brancas jogam Cf3, responda ...Cc6 e ...e6 para pressionar d4 e proteger o cavalo de d5. Sem isso, o cavalo de d5 fica atacado."
    ],
-   "structure": "As Brancas têm um peão extra no centro (d4 e e4); as Pretas contam com a coluna c e a ruptura ...d5.",
+   "structure": "As Brancas têm peões em d4 e e4 no centro, apoiados por c3. Isso pede que as Pretas ataquem esse centro com o avanço de d5, porque ele não se defende sozinho.",
    "variations": [
     {
      "name": "Desenvolvimento típico",
@@ -520,7 +520,7 @@
     }
    ],
    "traps": [],
-   "noTrapsNote": "Linha de baixa teoria; os cuidados são posicionais, por isso não há armadilha clássica registrada."
+   "noTrapsNote": "Não há armadilha clássica, porque a linha é simples e o jogo é de centro. Vigie d5: se as Pretas jogarem d5 com preparo, o centro das Brancas perde força."
   },
   {
    "id": "siciliana-rossolimo",
@@ -539,7 +539,7 @@
     "Quando as Brancas jogam Bxc6, responda ...dxc6 porque abre o bispo de c8 e dá um centro móvel. Senão, a estrutura preta fica pior.",
     "Quando as Brancas jogam O-O, responda ...Bg7 e ...Cf6 para guardar o rei e atacar e4. Sem isso, o rei preto fica no centro."
    ],
-   "structure": "Estrutura das Pretas com peões dobrados em c6 e c5, compensada pelos bispos.",
+   "structure": "Se as Brancas trocam em c6, as Pretas ficam com peões dobrados (dois na mesma coluna), em c6 e c5. Isso pede que as Pretas usem os bispos, porque eles compensam a estrutura feia.",
    "variations": [
     {
      "name": "Desenvolvimento típico",
@@ -548,7 +548,7 @@
     }
    ],
    "traps": [],
-   "noTrapsNote": "É uma abertura de manobra e de estrutura; as posições são sólidas e sem armadilha curta conhecida."
+   "noTrapsNote": "Não há armadilha curta, porque as posições são calmas. Vigie os peões dobrados (dois na mesma coluna): se as Brancas trocam em c6, as Pretas ficam com a estrutura feia, mas com peças ativas."
   },
   {
    "id": "smith-morra",
@@ -567,10 +567,10 @@
     "Quando as Brancas jogam Bc4, responda ...e6 para fechar a diagonal do bispo e proteger o rei, e ...Cf6 para pôr o cavalo em jogo. Senão, f7 sofre.",
     "Quando as Brancas jogam Bf4, responda ...e5 para expulsar o bispo e fechar a diagonal. Senão, o bispo ataca d6."
    ],
-   "structure": "Estruturas abertas; as Brancas têm uma peça a mais desenvolvida em troca do peão.",
+   "structure": "As Brancas dão um peão e abrem as colunas c e d (sem peões) para as torres. Isso pede ataque rápido, porque, sem o ataque, o peão a menos pesa.",
    "variations": [],
    "traps": [],
-   "noTrapsNote": "O jogo é de iniciativa; as armadilhas dependem de lances precisos, sem uma sequência curta típica."
+   "noTrapsNote": "Não há armadilha curta fixa, porque o ataque depende de lances precisos. Cuidado: se você jogar sem preparo, as Pretas devolvem o peão e ficam em vantagem."
   },
   {
    "id": "francesa",
@@ -589,7 +589,7 @@
     "Quando as Brancas jogam f4, responda ...c5 para atacar o peão de d4, que sustenta e5. Senão, as Brancas ficam com muito espaço.",
     "Quando as Brancas jogam Cf3, responda ...c5 para atacar d4, depois ...Cc6 e ...Db6 para pressionar d4 e o peão de b2. Sem isso, d4 fica tranquilo."
    ],
-   "structure": "Cadeia branca d4–e5 contra a cadeia preta d5–e6; as Pretas atacam a base, as Brancas atacam o rei.",
+   "structure": "Os peões brancos d4 e e5 e os pretos d5 e e6 se travam (ficam frente a frente). Isso pede que as Pretas ataquem d4 com c5 e as Brancas ataquem o rei, porque cada lado joga num lado do tabuleiro. O bispo preto de c8 é o bispo ruim (preso atrás dos próprios peões) e precisa sair.",
    "variations": [
     {
      "name": "Winawer",
@@ -603,7 +603,7 @@
     }
    ],
    "traps": [],
-   "noTrapsNote": "Os perigos da Francesa são estruturais (bispo ruim, ataque na ala do rei); as armadilhas curtas são raras."
+   "noTrapsNote": "Não há armadilha curta, porque os perigos são de longo prazo. Vigie o bispo de c8 e o ataque contra o rei: se o bispo ficar preso, as Pretas ficam sem jogo."
   },
   {
    "id": "caro-kann",
@@ -622,7 +622,7 @@
     "Quando as Brancas jogam Cg3, responda ...Bf5 para tirar o bispo de c8 para fora dos peões antes de fechá-lo com ...e6. Sem isso, ele fica preso.",
     "Quando as Brancas jogam h4, responda ...h6 para guardar g5 e ...Cd7 para pôr o cavalo em jogo. Senão, o ataque h5 ganha espaço."
    ],
-   "structure": "Cadeia de peões das Pretas em c6/d5 sem bispo ruim; as Brancas ficam com mais espaço.",
+   "structure": "Os peões pretos em c6 e d5 protegem o centro e deixam o bispo de c8 livre. Isso pede que você tire esse bispo antes de jogar e6, porque senão ele fica preso.",
    "variations": [
     {
      "name": "Desenvolvimento típico",
@@ -639,7 +639,7 @@
     {
      "name": "Mate sufocado",
      "pgn": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6 Nd6#",
-     "idea": "Depois de ...Cd7, a jogada ...Cgf6?? permite a Dama e2 dar mate com o cavalo em d6."
+     "idea": "As Pretas caem se jogam o outro cavalo para f6 depois de ...Cd7. Elas levam mate, porque a dama de e2 e o cavalo em d6 prendem o rei, que não tem casa livre."
     }
    ]
   },
@@ -660,10 +660,10 @@
     "Quando as Brancas jogam f4, responda ...Bg7 e ...O-O para guardar o rei, e depois ...c5 para atacar o centro. Senão, as Brancas ganham espaço.",
     "Quando as Brancas jogam Be3 e Dd2, responda ...Bg7 e ...c6 para guardar o rei e preparar ...b5. Sem isso, o ataque com h4 chega ao rei."
    ],
-   "structure": "As Brancas têm peões em e4 e d4; as Pretas contra-atacam com peças e o bispo g7.",
+   "structure": "As Brancas têm peões em e4 e d4 e muito espaço no centro. Isso pede que as Pretas ataquem esse centro com peças e com o bispo de g7, porque um centro grande é difícil de segurar.",
    "variations": [],
    "traps": [],
-   "noTrapsNote": "Defesa de manobra, sem armadilha famosa; o risco está em deixar o centro grande sem plano."
+   "noTrapsNote": "Não há armadilha famosa, porque a abertura dá o centro às Brancas de propósito. Cuidado: se você ficar sem plano, as Brancas avançam os peões e esmagam as Pretas."
   },
   {
    "id": "moderna",
@@ -682,10 +682,10 @@
     "Quando as Brancas jogam Cf3, responda ...Cf6 e ...O-O para pôr as peças em jogo e guardar o rei. Senão, o rei preto fica no centro.",
     "Quando as Brancas jogam Cf3, Be2 e O-O, responda ...c5 ou ...e5 para atacar o centro. Sem isso, as Brancas ocupam espaço sem resistência."
    ],
-   "structure": "Estrutura flexível; as Pretas só definem o centro mais tarde.",
+   "structure": "As Pretas jogam g6 e põem o bispo em g7, sem ocupar o centro com peões no começo. Isso pede paciência, porque elas só decidem a estrutura depois de ver o que as Brancas fazem.",
    "variations": [],
    "traps": [],
-   "noTrapsNote": "É uma defesa de flexibilidade, sem armadilha curta conhecida."
+   "noTrapsNote": "Não há armadilha curta, porque a abertura espera para decidir. Cuidado: se você esperar demais, as Brancas ocupam o centro e as Pretas ficam sem espaço."
   },
   {
    "id": "escandinava",
@@ -704,7 +704,7 @@
     "Quando as Brancas jogam d4, responda ...c6 para dar saída à dama e ...Cf6 para pôr o cavalo em jogo. Senão, a dama fica sem casas.",
     "Quando as Brancas jogam Cf3, responda ...Bf5 e ...e6 para pôr o bispo fora dos peões e guardar o centro. Sem isso, o bispo de c8 fica preso."
    ],
-   "structure": "Estrutura simples, sem peões fixos no centro; vence quem desenvolve melhor.",
+   "structure": "Quase não há peões travados no centro, porque as Pretas trocam o peão de d5 cedo. Isso pede que você tire as peças depressa, pois a dama preta sai cedo e pode ser atacada.",
    "variations": [
     {
      "name": "2...Cf6",
@@ -713,7 +713,7 @@
     }
    ],
    "traps": [],
-   "noTrapsNote": "A dama sai cedo, mas o perigo é só perder tempo com ela; não há uma armadilha curta famosa nessa linha."
+   "noTrapsNote": "Não há armadilha curta famosa, pois a dama sai cedo e o perigo é perder lances com ela. Cuidado: se as Brancas atacam a dama com peças, você perde lances e fica atrás."
   },
   {
    "id": "alekhine",
@@ -732,10 +732,10 @@
     "Quando as Brancas jogam c4, responda ...Cb6 para atacar o peão de c4 e deixar o cavalo a salvo. Senão, c4 ganha espaço e o cavalo é perseguido.",
     "Quando as Brancas jogam Be2, responda ...dxe5 para abrir o jogo e ...Bg4 para atacar o cavalo de f3. Sem isso, o peão de e5 estraga seu espaço."
    ],
-   "structure": "As Brancas têm um centro grande; as Pretas jogam para desmontá-lo.",
+   "structure": "As Brancas avançam peões em e5 e d4 e ganham um centro grande. Isso pede que as Pretas ataquem esses peões com peças, porque eles avançaram e ficam difíceis de proteger.",
    "variations": [],
    "traps": [],
-   "noTrapsNote": "O risco é posicional (centro grande contra ataque às peças); armadilhas curtas são raras."
+   "noTrapsNote": "Não há armadilha curta, porque o risco está no centro grande. Cuidado: se você não atacar os peões avançados, as Brancas ganham espaço e atacam as suas peças."
   },
   {
    "id": "gambito-dama-aceito",
@@ -754,13 +754,13 @@
     "Quando as Brancas jogam O-O, responda ...a6 e ...b5 para expulsar o bispo de c4 e ganhar espaço. Senão, o bispo continua mirando f7.",
     "Quando as Brancas jogam De2, responda ...Cc6 e ...Be7 para atacar o centro e guardar o rei. Sem isso, o rei preto fica no centro."
    ],
-   "structure": "Peão isolado de dama possível; as peças ativas compensam.",
+   "structure": "Depois das trocas em d4, um lado pode ficar com um peão isolado (sem peões amigos nas colunas vizinhas). Isso pede peças ativas, porque o peão isolado precisa de ajuda para ser defendido.",
    "variations": [],
    "traps": [
     {
      "name": "Segurar o peão",
      "pgn": "d4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5 Qf3",
-     "idea": "Segurar o peão com ...b5 enfraquece a ala da dama: a4 e Df3 criam ameaças imediatas, como atacar a torre de a8."
+     "idea": "As Pretas caem se seguram o peão com b5. Elas perdem material, porque, depois de a4 e da dama em f3, a torre de a8 fica atacada e sem defesa."
     }
    ]
   },
@@ -781,7 +781,7 @@
     "Quando as Brancas jogam cxd5, responda ...exd5 para manter o centro e abrir a diagonal do bispo de c8. Depois jogue ...c6 e ...Te8 para segurar e4. Senão, as peças pretas ficam sem espaço.",
     "Quando as Brancas jogam Tc1, responda ...c6 para guardar d5, depois ...dxc4 e ...b5 para libertar o bispo de c8. Senão, o bispo continua preso."
    ],
-   "structure": "Estrutura sólida com peões d5 e e6; as Brancas têm espaço, as Pretas igualam por solidez.",
+   "structure": "Os peões pretos em d5 e e6 formam um bloco sólido e as Brancas têm mais espaço. Isso pede paciência, porque o bloco é firme, mas o bispo de c8 fica preso atrás dele.",
    "variations": [
     {
      "name": "Troca",
@@ -793,7 +793,7 @@
     {
      "name": "Armadilha do Elefante",
      "pgn": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5 Nxd5 Nxd5 Bxd8 Bb4+ Qd2 Bxd2+ Kxd2 Kxd8",
-     "idea": "Se as Brancas pegam o peão de d5, ...Cxd5 e ...Bb4+ recuperam a dama com uma peça a mais."
+     "idea": "As Brancas caem se tomam o peão de d5 e depois a dama em d8. Elas perdem peças, porque o xeque do bispo em b4 recupera a dama e as Pretas ficam com uma peça a mais."
     }
    ]
   },
@@ -814,10 +814,10 @@
     "Quando as Brancas jogam e3, responda ...e6 para guardar o bispo de f5 e abrir o bispo de f8. Sem isso, o bispo de f5 perde a proteção.",
     "Quando as Brancas jogam Ce5, responda ...Cbd7 para trocar o cavalo avançado. Senão, ele fica forte no centro e ataca f7."
    ],
-   "structure": "Estrutura sólida com peões c6–d5; a diagonal do bispo de f5 é o grande trunfo.",
+   "structure": "Os peões pretos em c6 e d5 formam um bloco firme e deixam o bispo de c8 livre para sair. Isso pede que você tire esse bispo antes de jogar e6, porque depois ele fica preso.",
    "variations": [],
    "traps": [],
-   "noTrapsNote": "Defesa sólida; os erros dela são lentidão e perda do bispo de c8, não uma armadilha curta."
+   "noTrapsNote": "Não há armadilha curta, porque a defesa é sólida e os erros são lentos. Cuidado com o bispo de c8: se você não o tirar antes de jogar e6, ele fica preso."
   },
   {
    "id": "semi-eslava",
@@ -836,10 +836,10 @@
     "Quando as Brancas jogam Bd3, responda ...a6 e ...c5 para atacar o centro e abrir o bispo de c8. Senão, o centro branco fica firme.",
     "Quando as Brancas jogam e4, responda ...Bb7 e ...c5 para atacar d4 e pôr o bispo na grande diagonal. Sem isso, e5 expulsa o cavalo."
    ],
-   "structure": "Cadeia c6/e6/d5; a ruptura ...c5 libera o bispo.",
+   "structure": "Os peões pretos em c6, d5 e e6 formam um triângulo sólido. Isso pede esperar o momento certo de jogar c5 (avançar o peão) ou e5, porque esse avanço libera o bispo de c8.",
    "variations": [],
    "traps": [],
-   "noTrapsNote": "Muito teórica; as armadilhas estão em variantes profundas e não numa sequência curta."
+   "noTrapsNote": "Não há armadilha curta, porque as variantes são longas e cheias de teoria. Cuidado com o momento de jogar c5 ou e5: se você jogar cedo demais, o centro se desfaz."
   },
   {
    "id": "grunfeld",
@@ -858,10 +858,10 @@
     "Quando as Brancas jogam Cf3, responda ...c5 e ...Cc6 para atacar d4, a base do centro branco. Senão, o centro branco cresce sem oposição.",
     "Quando as Brancas jogam Tb1, responda ...O-O para guardar o rei, depois ...c5 e ...Da5 para atacar o peão de c3. Sem isso, o centro branco fica firme."
    ],
-   "structure": "Centro branco com peões em c3, d4 e e4 contra as peças pretas ativas.",
+   "structure": "As Brancas têm peões em c3, d4 e e4, um centro enorme. Isso pede que as Pretas ataquem esse centro com peças, porque ele fica forte se for deixado em paz. O bispo de g7 mira d4 pela diagonal grande (a diagonal de h8 até a1).",
    "variations": [],
    "traps": [],
-   "noTrapsNote": "É hipermoderna e de contra-ataque; os erros clássicos são posicionais (centro grande vs. ataque)."
+   "noTrapsNote": "Não há armadilha curta, porque o risco é o centro grande das Brancas. Cuidado: se você não atacar o centro com peças, ele vira uma massa de peões que avança."
   },
   {
    "id": "india-rei",
@@ -880,7 +880,7 @@
     "Quando as Brancas jogam d5, responda ...Ce8, ...f5 e ...f4 para atacar o rei branco com os peões. Senão, as Brancas atacam primeiro do outro lado com c5.",
     "Quando as Brancas jogam O-O, responda ...Cbd7 e ...c6 para guardar o centro e abrir o jogo. Senão, d5 trava suas peças."
    ],
-   "structure": "Centro branco com d5 e e4; as Pretas têm o bispo g7 forte e o rei roqueado atacado só depois.",
+   "structure": "As Brancas têm peões em c4, d4 e e4 e muito espaço no centro. Isso pede que as Pretas ataquem o lado do rei com f5, porque o centro travado faz o jogo se decidir pelos lados.",
    "variations": [
     {
      "name": "Sämisch",
@@ -889,7 +889,7 @@
     }
    ],
    "traps": [],
-   "noTrapsNote": "O perigo é posicional (corrida de ataques); armadilhas curtas são raras nas linhas principais."
+   "noTrapsNote": "Não há armadilha curta nas linhas principais, porque o jogo é uma corrida de ataques. Cuidado: se o seu ataque no lado do rei demorar, as Brancas chegam primeiro com c5."
   },
   {
    "id": "nimzo-india",
@@ -908,7 +908,7 @@
     "Quando as Brancas jogam a3, responda ...Bxc3+ para deixar as Brancas com peões dobrados (dois na mesma coluna), mais fracos. Sem isso, o bispo de b4 é encurralado.",
     "Quando as Brancas jogam Cf3, responda ...c5 para atacar d4 e ...Cc6 para vigiar o centro. Senão, as Brancas ficam com o centro."
    ],
-   "structure": "Peões brancos dobrados em c se a troca ocorrer; as Pretas apostam na estrutura contra o par de bispos.",
+   "structure": "Se as Pretas trocam o bispo pelo cavalo de c3, as Brancas ficam com peões dobrados (dois na mesma coluna). Em troca, ganham o par de bispos (os dois bispos juntos). Isso pede que as Pretas ataquem os peões fracos, porque sem isso o par de bispos decide.",
    "variations": [
     {
      "name": "Clássica",
@@ -917,7 +917,7 @@
     }
    ],
    "traps": [],
-   "noTrapsNote": "Defesa de manobra; os erros típicos são estruturais."
+   "noTrapsNote": "Não há armadilha curta, porque os erros são de estrutura. Cuidado: se você der o bispo cedo demais, as Brancas ficam com o par de bispos (os dois bispos) sem custo."
   },
   {
    "id": "india-dama",
@@ -936,10 +936,10 @@
     "Quando as Brancas jogam O-O, responda ...O-O para guardar o rei antes da luta pelo centro. Senão, o rei fica no centro quando o jogo abrir.",
     "Quando as Brancas jogam Cc3, responda ...Ce4 para ocupar a casa e4 e trocar o cavalo de c3. Depois jogue ...c5 para atacar o centro. Sem isso, as Brancas dominam e4."
    ],
-   "structure": "Estrutura flexível; os bispos fianchettados controlam o centro.",
+   "structure": "As Pretas jogam b6 e fazem o fianqueto (bispo na casa b7, atrás do peão b6). Isso pede segurar e4 com peões e cavalos, porque assim o bispo mira a diagonal grande (de a8 até h1).",
    "variations": [],
    "traps": [],
-   "noTrapsNote": "Defesa sólida, sem armadilha famosa."
+   "noTrapsNote": "Não há armadilha famosa, porque a defesa é sólida e flexível. Cuidado com e4: se você deixar as Brancas ocuparem e4, o bispo de b7 perde a diagonal grande (de a8 até h1)."
   },
   {
    "id": "bogo-india",
@@ -958,10 +958,10 @@
     "Quando as Brancas jogam Cc3, responda ...Cc6 para pressionar d4 e ...Bxc3 para trocar o bispo pelo cavalo. Senão, o bispo fica sob ataque.",
     "Quando as Brancas jogam g3, responda ...Cc6 para pressionar d4 e ...O-O para guardar o rei. Senão, o peão de d4 avança e ocupa espaço."
    ],
-   "structure": "Estrutura sólida; as Pretas cedem uma casa mas têm solidez.",
+   "structure": "As Pretas jogam e6 e o bispo dá xeque em b4, mas os peões ficam firmes. Isso pede paciência, porque as Pretas cedem espaço no centro e esperam a hora de jogar d5.",
    "variations": [],
    "traps": [],
-   "noTrapsNote": "Linha sólida; sem armadilha curta."
+   "noTrapsNote": "Não há armadilha curta, porque a linha é sólida e simples. Cuidado: se o bispo de b4 ficar sem plano, as Brancas ganham espaço no centro."
   },
   {
    "id": "catala",
@@ -980,10 +980,10 @@
     "Quando as Brancas jogam O-O, responda ...dxc4 para ficar com um peão a mais por enquanto, e ...Cc6 para pôr as peças em jogo. Sem isso, a pressão em d5 continua.",
     "Quando as Brancas jogam Dc2, responda ...c6 para firmar d5 e ...Cbd7 para pôr o cavalo em jogo. Senão, o peão de d5 sofre com o bispo de g2."
    ],
-   "structure": "As Brancas têm o par de bispos na longa diagonal; o centro é flexível.",
+   "structure": "As Brancas jogam os peões d4, c4 e g3, e o bispo em g2 mira a diagonal grande (de h1 até a8). Isso pede manter o bispo livre, porque a pressão dele sobre b7 e a8 é a força da abertura.",
    "variations": [],
    "traps": [],
-   "noTrapsNote": "Abertura posicional; não há armadilha curta registrada."
+   "noTrapsNote": "Não há armadilha curta, porque a abertura é de pressão lenta. Cuidado com o bispo de g2: se o tabuleiro fechar e ele ficar sem diagonal, a vantagem some."
   },
   {
    "id": "benoni-moderna",
@@ -1002,10 +1002,10 @@
     "Quando as Brancas jogam e4, responda ...g6 e ...Bg7 para atacar d5 e pôr o bispo na grande diagonal. Senão, o centro branco cresce.",
     "Quando as Brancas jogam e4, Cf3 e Be2, responda ...Be7 e ...O-O para guardar o rei, depois ...Te8 para pressionar e4. Sem isso, o rei preto fica no centro."
    ],
-   "structure": "Peões brancos em d5 e e4 contra a maioria preta na ala da dama.",
+   "structure": "As Brancas têm peões em d5 e e4 no centro. As Pretas têm mais peões na ala da dama (lado das colunas a, b e c). Isso pede que as Pretas avancem esses peões e abram colunas, porque assim as torres entram em jogo.",
    "variations": [],
    "traps": [],
-   "noTrapsNote": "O jogo é tático e agudo, mas sem armadilha curta conhecida."
+   "noTrapsNote": "Não há armadilha curta conhecida, porque o jogo é agudo e de planos. Cuidado: se as Brancas conseguem jogar e5 sem resposta, as Pretas ficam sem espaço."
   },
   {
    "id": "gambito-benko",
@@ -1024,10 +1024,10 @@
     "Quando as Brancas jogam e3 e Cc3, responda ...axb5 para abrir a coluna a para a torre, e ...g6 e ...Bg7 para pôr o bispo na grande diagonal. Senão, as Brancas ficam com o peão extra de graça.",
     "Quando as Brancas jogam bxa6, responda ...Bxa6 para atacar o bispo de f1 e deixar o rei branco no centro. Senão, as Brancas ficam com mais um peão."
    ],
-   "structure": "Estrutura aberta na ala da dama; as Pretas têm peças ativas e as Brancas, um peão a mais.",
+   "structure": "Com b5 as Pretas dão um peão e abrem as colunas a e b para as torres. Isso pede torres ativas na ala da dama (lado das colunas a, b e c), porque a pressão compensa o peão dado.",
    "variations": [],
    "traps": [],
-   "noTrapsNote": "O gambito é posicional; os erros são lentos e sem armadilha curta."
+   "noTrapsNote": "Não há armadilha curta, porque o peão dado vale pelo ataque lento. Cuidado: se você não pressionar as colunas a e b, as Brancas ficam com o peão a mais e sem risco."
   },
   {
    "id": "holandesa",
@@ -1046,10 +1046,10 @@
     "Quando as Brancas jogam c4 e Cc3, responda ...d6 para firmar e5 e ...e5 para tomar o centro. Senão, o bispo de g2 domina o tabuleiro.",
     "Quando as Brancas jogam b3 e Bb2, responda ...Ce4 para pôr o cavalo na casa que o peão de f5 vigia e ...d6 para apoiá-lo. Senão, as Brancas tomam e4."
    ],
-   "structure": "Stonewall: peões em c6, d5, e6 e f5; Leningrado: g6 e d6 com ruptura ...e5.",
+   "structure": "As Pretas jogam f5 para controlar e4 e atacar o centro das Brancas. No Stonewall (muro de peões em c6, d5, e6 e f5) o centro fica travado; no Leningrado (peões em g6 e d6, e depois e5) o jogo abre. Isso pede cuidado com o rei, porque f5 deixa a diagonal dele fraca.",
    "variations": [],
    "traps": [],
-   "noTrapsNote": "Linha estruturada; o cuidado é com o enfraquecimento do rei, não uma armadilha curta."
+   "noTrapsNote": "Não há armadilha curta, porque o ponto fraco é o rei. Cuidado: depois de f5, a diagonal do seu rei fica fraca e as Brancas podem atacar por ali."
   },
   {
    "id": "budapeste",
@@ -1068,7 +1068,7 @@
     "Quando as Brancas jogam Cf3, responda ...Cc6 para atacar e5 e ...Bb4+ para pôr o bispo em jogo com xeque. Senão, o peão extra fica seguro.",
     "Quando as Brancas jogam Cc3, responda ...Cxe5 para recuperar o peão. Depois jogue ...Bb4 para prender o cavalo de c3. Senão, as Brancas ficam com um peão a mais."
    ],
-   "structure": "Estrutura aberta, com as Pretas ativas e as Brancas com um peão a mais.",
+   "structure": "As Brancas ficam com um peão a mais em e5, mas as Pretas atacam esse peão com peças. Isso pede jogar rápido, porque as Pretas pegam o peão de volta e ficam com as peças ativas.",
    "variations": [
     {
      "name": "Desenvolvimento típico",
@@ -1080,7 +1080,7 @@
     {
      "name": "Mate do cavalo em d3",
      "pgn": "d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3 Ngxe5 axb4 Nd3#",
-     "idea": "Depois de ...Dde7, as Brancas que tomam o bispo com axb4 sofrem mate com o cavalo em d3."
+     "idea": "As Brancas caem se tomam o bispo com o peão em b4. Elas levam mate, porque o cavalo preto chega a d3 e o rei branco não tem casa livre."
     }
    ]
   },
@@ -1101,7 +1101,7 @@
     "Quando as Brancas jogam e3 e c3, responda ...c5 e ...Cc6 para atacar o peão de d4, que segura o esquema. Senão, as Brancas montam o sistema com calma.",
     "Quando as Brancas jogam e3, responda ...Ch5 para atacar o bispo de f4 e ...e6 para guardar d5. Senão, o bispo fica firme e as Pretas, sem espaço."
    ],
-   "structure": "Cadeia branca d4–e3–c3; as Pretas disputam o centro e a diagonal do bispo.",
+   "structure": "Os peões brancos de d4, e3 e c3 formam uma base sólida, e o bispo de f4 fica fora deles. Isso pede que o bispo saia antes de e3, porque assim ele não fica preso atrás dos peões.",
    "variations": [
     {
      "name": "Desenvolvimento típico",
@@ -1115,7 +1115,7 @@
     }
    ],
    "traps": [],
-   "noTrapsNote": "Sistema posicional, sem armadilha curta famosa."
+   "noTrapsNote": "Não há armadilha curta famosa, porque o sistema é de plano. Cuidado com o bispo de f4: se você o deixar sem casa de recuo, as Pretas o atacam e ganham lances."
   },
   {
    "id": "colle",
@@ -1134,7 +1134,7 @@
     "Quando as Brancas jogam c3, responda ...c5 e ...Cc6 para atacar d4. Senão, as Brancas jogam e4 sem resistência.",
     "Quando as Brancas jogam Cbd2, responda ...Bd6 e ...O-O para guardar o rei e vigiar e5, casa do avanço branco. Senão, e4 vem e as Brancas atacam o rei."
    ],
-   "structure": "Estrutura sólida de peões e3, d4, c3; a ruptura e4 é o grande plano.",
+   "structure": "Os peões brancos em e3, d4 e c3 formam um bloco sólido. Isso pede preparar o avanço de e4, porque esse avanço abre o centro e libera os bispos para o ataque.",
    "variations": [
     {
      "name": "Desenvolvimento típico",
@@ -1143,7 +1143,7 @@
     }
    ],
    "traps": [],
-   "noTrapsNote": "É um sistema de plano; a tática do bispo em h7 aparece como tema, mas não como armadilha curta fixa."
+   "noTrapsNote": "Não há armadilha curta fixa, porque o plano gira em torno de e4. Cuidado: se você jogar e4 sem preparo, as Pretas trocam os peões e o seu ataque ao rei some."
   },
   {
    "id": "trompowsky",
@@ -1162,7 +1162,7 @@
     "Quando as Brancas jogam e3, responda ...c5 para atacar d4 e ...Db6 para pressionar b2. Senão, as Brancas arrumam as peças com o bispo bem posto.",
     "Quando as Brancas jogam Cd2, responda ...Cxd2 para trocar o cavalo que ataca o seu. Depois de Dxd2, jogue ...d5 para ocupar o centro. Senão, o cavalo branco ataca e4."
    ],
-   "structure": "Estruturas flexíveis; o bispo branco pode ser atacado e precisa de cuidado.",
+   "structure": "As Brancas põem o bispo fora dos peões, em g5 ou f4, e os peões de d4 e e3 ficam livres. Isso pede cuidado com o bispo, porque o cavalo de e4 e os peões pretos podem atacá-lo.",
    "variations": [
     {
      "name": "Desenvolvimento típico",
@@ -1171,7 +1171,7 @@
     }
    ],
    "traps": [],
-   "noTrapsNote": "Boa para surpreender, mas sem armadilha curta fixa; os cuidados são com o bispo."
+   "noTrapsNote": "Não há armadilha curta fixa, porque a abertura é de surpresa. Cuidado com o bispo de g5: se você o deixar sem retirada, as Pretas o atacam e ganham lances."
   },
   {
    "id": "inglesa",
@@ -1190,10 +1190,10 @@
     "Quando as Brancas jogam Bg2, responda ...Cb6 para tirar o cavalo da mira do cavalo de c3 e do bispo de g2. Senão, ele é trocado e as Pretas perdem espaço.",
     "Quando as Brancas jogam d3, responda ...Be7 e ...O-O para guardar o rei antes que o centro abra. Senão, o rei preto fica exposto."
    ],
-   "structure": "As Brancas têm um tempo a mais; as estruturas variam entre Siciliana invertida e outras.",
+   "structure": "As Brancas jogam c4 sem avançar peões no centro. Isso pede escolher o plano depois de ver a resposta, porque a mesma abertura muda de forma. Ela pode virar uma Siciliana invertida (a Siciliana com as cores trocadas).",
    "variations": [],
    "traps": [],
-   "noTrapsNote": "É posicional e de transposições; não há armadilha curta conhecida."
+   "noTrapsNote": "Não há armadilha curta conhecida, porque a ordem dos lances muda o jogo. Cuidado com a ordem: se você confundir os lances, entra numa estrutura que não conhece."
   },
   {
    "id": "reti",
@@ -1212,10 +1212,10 @@
     "Quando as Brancas jogam b3 e Bb2, responda ...c5 e ...Cc6 para disputar o centro e deixar o bispo de b2 sem alvo. Senão, o bispo mira o rei e as Brancas dominam.",
     "Quando as Brancas jogam Cc3, responda ...c6 e ...Cbd7 para firmar d5 e pôr as peças em jogo. Senão, as Brancas pressionam d5."
    ],
-   "structure": "As Brancas têm a longa diagonal; as Pretas ocupam o centro e respondem na hora certa.",
+   "structure": "As Brancas jogam c4 e g3 sem ocupar o centro com peões. O bispo em g2 mira a diagonal grande (de h1 até a8). Isso pede paciência, porque elas atacam o centro preto de longe, com peças.",
    "variations": [],
    "traps": [],
-   "noTrapsNote": "Abertura de manobra, sem armadilha curta conhecida."
+   "noTrapsNote": "Não há armadilha curta, porque o jogo é de pressão lenta. Cuidado: se você ficar sem plano no centro, as Pretas ocupam tudo e as suas peças ficam presas."
   },
   {
    "id": "bird",
@@ -1234,7 +1234,7 @@
     "Quando as Brancas jogam Be2, responda ...e6 e ...c5 para atacar o centro e abrir o bispo de f8. Senão, as Brancas fecham o centro e ficam com e5.",
     "Quando as Brancas jogam Ce5, responda ...Cbd7 para atacar o cavalo de e5 e trocá-lo. Senão, ele ataca f7."
    ],
-   "structure": "As Brancas controlam e5; as Pretas contam com a coluna f.",
+   "structure": "O peão de f4 controla e5, mas deixa a diagonal do rei branco aberta. Isso pede cuidado com o rei, porque as Pretas atacam essa diagonal com a dama e o bispo.",
    "variations": [
     {
      "name": "Desenvolvimento típico",
@@ -1243,7 +1243,7 @@
     }
    ],
    "traps": [],
-   "noTrapsNote": "Abertura de plano; sem armadilha curta famosa."
+   "noTrapsNote": "Não há armadilha famosa, porque o plano é simples. Cuidado com a diagonal do rei: depois de f4, as Pretas podem atacá-la com a dama."
   },
   {
    "id": "larsen",
@@ -1262,7 +1262,7 @@
     "Quando as Brancas jogam Cf3, responda ...d6 para firmar e5 e ...Cf6 para pôr o cavalo em jogo. Senão, o peão de e5 cai sob o ataque do cavalo e do bispo.",
     "Quando as Brancas jogam Bb5, responda ...Bd6 e ...Cge7 para guardar o cavalo de c6 e pôr o bispo em jogo. Senão, o bispo de b5 pressiona o cavalo."
    ],
-   "structure": "As Brancas têm o bispo longo; as Pretas ocupam o centro de imediato.",
+   "structure": "As Brancas fazem o fianqueto (bispo em b2, atrás do peão b3) e miram a diagonal grande (de h8 até a1). Isso pede esperar as Pretas ocuparem o centro, porque assim o bispo ataca os peões deles.",
    "variations": [
     {
      "name": "Desenvolvimento típico",
@@ -1271,7 +1271,7 @@
     }
    ],
    "traps": [],
-   "noTrapsNote": "Abertura flexível, sem armadilha curta conhecida."
+   "noTrapsNote": "Não há armadilha curta conhecida, porque a abertura é flexível. Cuidado com o centro: se você deixar as Pretas ocuparem e avançarem, elas ficam com mais espaço."
   },
   {
    "id": "ataque-indio-rei",
@@ -1290,7 +1290,7 @@
     "Quando as Brancas jogam O-O, responda ...c5 e ...Cc6 para ocupar o centro e atacar d4 antes que as Brancas montem o plano. Senão, as Brancas jogam e4 sem esforço.",
     "Quando as Brancas jogam d3, responda ...e5 e ...Cc6 para tomar o centro e travar e4. Sem isso, e4 vem com força."
    ],
-   "structure": "Sistema flexível; as Brancas escolhem a estrutura depois de ver a resposta.",
+   "structure": "As Brancas fazem o fianqueto (bispo em g2, atrás do peão g3) e deixam os peões do centro para depois. Isso pede olhar a resposta das Pretas, porque assim elas escolhem o plano que combina.",
    "variations": [
     {
      "name": "Desenvolvimento típico",
@@ -1299,7 +1299,7 @@
     }
    ],
    "traps": [],
-   "noTrapsNote": "É um sistema de plano, sem armadilha famosa."
+   "noTrapsNote": "Não há armadilha famosa, porque você escolhe o plano depois da resposta das Pretas. Cuidado: se você ficar sem plano, as Pretas ocupam o centro e você só reage."
   }
  ]
 }

@@ -17,7 +17,7 @@ import kotlin.test.assertNotNull
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.skia.EncodedImageFormat
 
-/** #480: a position from the real lesson packs plays the opponent's move first; "Sua vez" comes only after it. */
+/** #480 (AC-VOZ-14): a position from the real lesson packs plays the opponent's move first; "Sua vez" comes only after it. */
 class LessonPuzzleOpeningScreenshotTest {
     private val out = File("build/screenshots").apply { mkdirs() }
 
@@ -25,8 +25,9 @@ class LessonPuzzleOpeningScreenshotTest {
         val facade = TrainingFacade(
             board = MockChessnutBoard(), random = Random(1),
             puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = ::readLessonPack,
-        ).also { it.initialize(); it.completeFirstSteps() } // #527: lesson 1 stays locked until Primeiros passos is done
-        val trail = TutorLessons.SARAH
+        ).also { it.initialize(); it.completeFirstSteps(); it.confirmDevMode() } // #527: lesson 1 stays locked until Primeiros passos is done; Dev Mode opens floor 2
+        // As posições curadas do andar 1 (AC-AUL-37) não têm lance do adversário; a prova usa a lição 1 do Raffi (andar 2, Lichess).
+        val trail = TutorLessons.RAFFI
         val stop = trail.lessons.first { it.kind is LessonFormat.Puzzles }
         var lead: app.chesstier.puzzle.PuzzleLead? = null
         repeat(40) {

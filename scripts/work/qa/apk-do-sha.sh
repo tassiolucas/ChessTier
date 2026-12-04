@@ -29,6 +29,6 @@ done
 
 baixado=$(tr -d '[:space:]' < "$saida/SHA" 2>/dev/null || true)
 [ "$baixado" = "$sha" ] || { echo "o apk-debug do run $run é de outro commit (${baixado:0:8}, esperado ${sha:0:8})" >&2; rm -rf "$saida"; exit 1; }
-apk=$(ls "$saida"/*.apk | head -1)
+apk=$(ls "$saida"/*.apk | sed -n 1p)
 echo "run $run, commit ${sha:0:8}" >&2
 echo "$apk"
