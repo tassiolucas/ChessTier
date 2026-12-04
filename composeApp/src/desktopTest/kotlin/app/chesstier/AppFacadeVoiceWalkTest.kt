@@ -203,4 +203,28 @@ class AppFacadeVoiceWalkTest {
         assertTrue(played, "a revisão ficou muda:\n$report")
         assertEquals(emptyList(), app.tts.spoken.toList(), "a Sarah caiu no TTS do aparelho:\n$report")
     }
+
+    /**
+     * AC-VOZ-04 (primeira fala e primeiros balões com voz, cache frio), AC-VOZ-11 (nenhuma saudação pelo TTS) e AC-VOZ-01
+     * (zero fala da Sarah por TTS): é o equivalente desktop dos roteiros `.maestro/ac-voz-04|11|01.yaml`, que o gate do
+     * Android deixou de rodar (docs/qa/gate-android.md). Critério do livro: nas 4 primeiras linhas `fala owner=sarah` há
+     * `motor=pack` e `play`, sem `miss`, e a primeira fala do log não usa `motor=tts`.
+     * O que só o aparelho prova (o MP3 saindo do alto-falante) fica com o gate-android: uma fala gravada da Sarah.
+     */
+    @Test
+    fun theFirstFourSarahSpeechesOnAColdCacheArePackAudioNeverTtsAndNeverAMiss() = walk { scope, st ->
+        val app = buildApp(scope, latencyMs = 40).also { st.app = it }
+        st.now = "initialize"; app.facade.initialize()
+        st.now = "manifest"; app.waitFor("fala owner=sarah ids=MAPA.volta")
+        app.playFoolsMate(scope, st)
+        val report = app.logs.joinToString("\n")
+        val sarah = app.logs.filter { it.startsWith("fala owner=sarah") }
+        assertTrue(sarah.size >= 4, "menos de 4 falas da Sarah no log:\n$report")
+        sarah.take(4).forEach { assertTrue("motor=pack" in it, "AC-VOZ-04: fala sem o pacote: $it\n$report") }
+        assertTrue(app.logs.count { it.startsWith("play ") } >= 4, "AC-VOZ-04: menos de 4 play no log:\n$report")
+        assertEquals(emptyList(), app.logs.filter { it.startsWith("miss ") }, "AC-VOZ-04: fala caiu em miss:\n$report")
+        assertTrue("motor=tts" !in app.logs.first { it.startsWith("fala ") }, "AC-VOZ-11: a primeira fala saiu pelo TTS:\n$report")
+        assertEquals(emptyList(), sarah.filter { "motor=tts" in it }, "AC-VOZ-01: fala da Sarah pelo TTS:\n$report")
+        assertEquals(emptyList(), app.tts.spoken.toList(), "AC-VOZ-01: o TTS do aparelho falou:\n$report")
+    }
 }

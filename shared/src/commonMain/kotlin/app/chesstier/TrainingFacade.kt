@@ -896,15 +896,14 @@ class TrainingFacade(
 
     /**
      * Starts the next puzzle of the current or an already done puzzle [stop] of [trail]; a done stop is a replay and
-     * never changes the progress. false = locked stop (outside Dev Mode), a game is on, or no puzzle available. Themes the bank has no concept for yet (provisional) draw from any puzzle.
+     * never changes the progress. false = locked stop (outside Dev Mode), a game is on, or no puzzle available. A theme without positions in the floor pack opens nothing: there is no draw from other themes (AC-AUL-37).
      */
     suspend fun startTrailPuzzle(stop: app.chesstier.lessons.Lesson, trail: app.chesstier.lessons.TutorLessons = app.chesstier.lessons.TutorLessons.SARAH): Boolean {
         val kind = stop.kind as? app.chesstier.lessons.LessonFormat.Puzzles ?: return false
         if (isTrailStopLocked(stop, trail)) return false
         // An unfinished game (restored at launch, left with Back) must not block the lesson: same as startGame, it is replaced.
         discardUnfinishedGame()
-        val concept = kind.theme.concept
-        val started = startFromPack(trail, stop, kind) || (if (concept != null) startPuzzle(concept) else startAnyPuzzle())
+        val started = startFromPack(trail, stop, kind)
         if (started) trailPuzzle = trail to stop
         if (started) app.chesstier.speech.VoiceTrace.stage(app.chesstier.speech.VoiceTrace.POSICAO)
         return started
@@ -1051,17 +1050,6 @@ class TrainingFacade(
                 ?.let { reviewMissed = true; saveMistakes(log.recordMiss(it, today())) }
             else -> Unit
         }
-    }
-
-    private suspend fun startAnyPuzzle(): Boolean {
-        if (_gameActive.value) return false
-        val training = _puzzleTraining.value
-        val puzzle = currentPuzzleBank().nextAny(training.rating.rating.roundToInt(), training.solved) ?: return false
-        val session = app.chesstier.puzzle.PuzzleSession.of(puzzle) ?: return false
-        puzzleSession = session
-        publishPuzzle(session)
-        attachTable(session)
-        return true
     }
 
     /** TutorLessons whose puzzle stop the open puzzle belongs to; null = free training. */

@@ -34,6 +34,7 @@ class MistakeReviewFacadeTest {
     private val dir = "../composeApp/src/commonMain/composeResources/files/lessons/"
     private fun pack(floor: Int): LessonPack? =
         File(dir + "floor-${floor.toString().padStart(2, '0')}.tsv").takeIf { it.exists() }?.let { LessonPack.parse(it.readText()) }
+            ?.let { main -> File(dir + "floor-${floor.toString().padStart(2, '0')}-built.tsv").takeIf { it.exists() }?.let { b -> LessonPack.parse(b.readText())?.let { main + it } } ?: main }
 
     private val askLesson = Lesson("t1", "O mate do pastor", listOf(LessonStep.Ask(scholar, "Qual lance?", setOf(Move.fromUci("h5f7")!!), listOf("Olhe f7"), "Isso")))
 

@@ -336,3 +336,25 @@
 - **Roteiro:** unit
 - **Issue/PR:** #704
 - **Status conhecido:** em desenvolvimento. Não há fallback para outro tema: sem pacote e sem banco, a saída é a mensagem com nova tentativa.
+
+### AC-AUL-37: todo quebra-cabeça de uma lição exercita o tema do título, em todos os tutores
+- **Pedido:** issue #800 (Tássio, 03/12): "o tutorial comanda a torre e o bispo e a dama [...] não estão de acordo com o quebra-cabeça correspondente [...] o submapa deve ter os quebra-cabeças de acordo com os temas".
+- **Critério:**
+  - Cada posição aberta por uma parada de quebra-cabeça tem uma solução que usa o tema do título, conferida com a regra de xadrez (não pelo rótulo da posição). Sarah: Como andam torre, bispo e dama = o lance é de torre, bispo ou dama andando na linha; Como andam cavalo, rei e peão = o lance é de cavalo, rei ou peão (inclui o peão que captura na diagonal); Pegue a peça sem defesa = captura de peça sem defesa; Proteja sua peça = uma peça sua está atacada e a solução a tira do ataque ou a defende; Saia do xeque = quem joga está em xeque e a solução sai dele; Mate em 1 com a dama = a dama dá o mate; Mate na última fileira = mate com o rei adversário na última fileira; O peão vira dama = a solução promove.
+  - **Não existe sorteio fora do tema:** tema sem posições no banco do andar não abre "qualquer quebra-cabeça"; a parada mostra a mensagem de indisponível (AC-AUL-36) e um teste reprova o tema sem banco suficiente (posições pedidas pela parada).
+  - Toda parada tem posições de tema em número igual ou maior que o `positions` dela, sem contar as de outras paradas do mesmo andar.
+  - Na Sarah, o jogador joga de brancas e o tabuleiro fica do lado dele (as posições com as pretas à jogar só entram quando o tema exige).
+- **Prova:** unit (`LessonPuzzlesFollowThemeTest`, `LessonThemeCoverageTest`).
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #800
+- **Status conhecido:** entregue; falta o vídeo no aparelho.
+
+### AC-AUL-38: as partidas curtas e inteiras do submapa estão de acordo com os temas daquele tutor
+- **Pedido:** issue #800 (mesmo pedido: "o jogo de acordo com os temas que aparecem nessas fases").
+- **Critério:**
+  - Cada partida curta começa de uma posição legal, fora de xeque, em que o tema do título está em jogo (valor das peças: material desigual com troca possível; roque: os dois reis no centro com direito a roque; afogado: dama contra rei só; e assim por tutor), e o jogador joga de brancas.
+  - Cada partida inteira tem comentário e abertura coerentes com o título; a tabela lição × tema do PR registra o que foi conferido e o que mudou.
+- **Prova:** unit (`LessonShortGamesFollowThemeTest`).
+- **Roteiro:** unit
+- **Issue/PR:** #800
+- **Status conhecido:** entregue; falta o vídeo no aparelho.

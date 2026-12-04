@@ -160,3 +160,17 @@
 - **Roteiro:** maestro
 - **Issue/PR:** #487 (PR #517, #537, #564)
 - **Status conhecido:** entregue (PR).
+
+### AC-ACA-19: planos de Brancas e Pretas das fichas explicam o porquê
+- **Pedido:** "Essa parte aqui do Academia que aparece as intenções … de cada cor de peça, eu tô achando bem confuso. … Talvez valha a pena escrever um texto mais didático aqui, ensinando para a pessoa por que essas movimentações dessa abertura estão sendo feitas dessa maneira. E assim para com todas as aberturas do Academia … Vamos deixar o Academia mais mastigado, apesar de ser mais resumido." (2026-12-03)
+- **Critério:**
+  - Em cada ficha de abertura, os planos de Brancas e Pretas explicam o PORQUÊ de cada ideia em linguagem de iniciante: qual casa ou peça o lance mira, o que ele prepara e o que acontece se o adversário ignorar.
+  - Nenhum plano é só uma lista de lances.
+  - Cada lance citado vem com o objetivo dele na mesma frase.
+  - Termos técnicos (fianqueto, roque, coluna aberta…) são explicados ou ligados ao módulo de notação ou conceitos.
+  - Os lances citados são legais, do lado certo e típicos da linha da ficha.
+  - O texto novo não corta nem estoura a caixa (retrato, paisagem e fonte 1,3).
+- **Prova:** print (ficha em retrato, paisagem e fonte 1,3) e unit.
+- **Roteiro:** unit (FichaPlansDidacticTest) e desktop-print
+- **Issue/PR:** #801
+- **Status conhecido:** entregue (PR do #801), falta a aprovação do Tássio sobre o texto.

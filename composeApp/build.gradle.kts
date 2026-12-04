@@ -352,6 +352,26 @@ val printsGallery = tasks.register<Exec>("printsGallery") {
     commandLine("python3", "-I", rootProject.file("scripts/qa/prints-gallery.py").path, layout.buildDirectory.dir("reports/prints").get().asFile.path)
 }
 
+// O gerador de recursos do Compose emite as chamadas `_collectCommonMainString{0,1,2}Resources(map)` numa ordem que muda de uma
+// execução para outra (medido: duas execuções limpas, duas ordens). Essa ordem entra na chave de cache de compileKotlinDesktop,
+// então cada job recompilava mesmo com o build do SHA restaurado. Ordenar a saída deixa o arquivo (e a chave) determinísticos.
+tasks.matching { it.name.startsWith("generateActualResourceCollectorsFor") }.configureEach {
+    doLast {
+        outputs.files.asFileTree.matching { include("**/*.kt") }.forEach { f ->
+            val linhas = f.readLines()
+            val saida = ArrayList<String>(linhas.size)
+            val grupo = ArrayList<String>()
+            fun fecha() { saida.addAll(grupo.sorted()); grupo.clear() }
+            for (l in linhas) {
+                if (l.trim().startsWith("_collect") && l.trim().endsWith("(map)")) grupo.add(l) else { fecha(); saida.add(l) }
+            }
+            fecha()
+            val novo = saida.joinToString("\n") + "\n"
+            if (novo != f.readText()) f.writeText(novo)
+        }
+    }
+}
+
 tasks.matching { it.name == "desktopTest" }.configureEach {
     val test = this as Test
     test.maxHeapSize = "1g"
@@ -416,13 +436,32 @@ tasks.matching { it.name == "desktopTest" }.configureEach {
         }
         test.doLast { watchdog?.interrupt() }
     }
-    // A shard of the suite: -PshardIndex=0 -PshardCount=3 (regression workflow), split by test class file.
+    // A shard of the suite: -PshardIndex=0 -PshardCount=3 (regression workflow), split by test class file, balanced by time.
     val shardCount = providers.gradleProperty("shardCount").map(String::toInt).getOrElse(1)
     val shardIndex = providers.gradleProperty("shardIndex").map(String::toInt).getOrElse(0)
     if (shardCount > 1) {
         test.filter.isFailOnNoMatchingTests = false
+        // Por tempo: classes com tempo conhecido (src/desktopTest/shard-tempos.txt) vão para o shard mais vazio, das maiores
+        // para as menores (LPT guloso, determinístico: todos os shards chegam ao mesmo mapa). Classe nova, fora da lista,
+        // cai no shard por hash do caminho, como antes. Os tempos antigos eram um hash cego: o shard 0 passava de 110 min.
+        val temposFile = layout.projectDirectory.file("src/desktopTest/shard-tempos.txt").asFile
+        val shardDaClasse = HashMap<String, Int>()
+        if (temposFile.exists()) {
+            val carga = LongArray(shardCount)
+            temposFile.readLines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
+                .map { it.substringBeforeLast(' ') to it.substringAfterLast(' ').toLong() }
+                .sortedWith(compareBy({ -it.second }, { it.first }))
+                .forEach { (classe, seg) ->
+                    val destino = carga.indices.minBy { carga[it] }
+                    carga[destino] += seg
+                    shardDaClasse[classe] = destino
+                }
+        }
         test.exclude { details ->
-            !details.isDirectory && Math.floorMod(details.path.hashCode(), shardCount) != shardIndex
+            if (details.isDirectory) return@exclude false
+            val classe = details.path.removeSuffix(".class").replace('/', '.').substringBefore('$')
+            val dono = shardDaClasse[classe] ?: Math.floorMod(details.path.hashCode(), shardCount)
+            dono != shardIndex
         }
     }
 }

@@ -17,6 +17,7 @@ class LessonRedoTest {
     private val dir = "../composeApp/src/commonMain/composeResources/files/lessons/"
     private fun pack(floor: Int): LessonPack? =
         File(dir + "floor-${floor.toString().padStart(2, '0')}.tsv").takeIf { it.exists() }?.let { LessonPack.parse(it.readText()) }
+            ?.let { main -> File(dir + "floor-${floor.toString().padStart(2, '0')}-built.tsv").takeIf { it.exists() }?.let { b -> LessonPack.parse(b.readText())?.let { main + it } } ?: main }
 
     private suspend fun newFacade() = TrainingFacade(board = MockChessnutBoard(), random = Random(7), lessonPacks = { pack(it) })
         .also { it.initialize(); it.onDevShake(); it.confirmDevMode() }

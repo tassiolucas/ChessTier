@@ -66,24 +66,28 @@ class LessonPuzzleVoiceQueueTest {
     /**
      * AC-VOZ-14.2 / AC-VOZ-05 (#754, QA 30/11): a posição nova com lance do adversário começa a falar na hora (até 300 ms),
      * sem esperar a animação do lance do adversário (450 ms + deslize + 350 ms), e sem narrar o lance (AC-TRE-17).
-     * O relógio da tela fica parado em 100 ms: a abertura ainda não terminou, e a Sarah já tem de estar falando.
+     * O relógio da tela fica parado em 100 ms: a abertura ainda não terminou, e o tutor já tem de estar falando.
+     * As posições curadas do andar 1 (AC-AUL-37) são só do jogador, sem lance do adversário; a prova usa a lição 1 do Raffi
+     * (andar 2, "O garfo do cavalo"), cujas posições vêm do Lichess e começam com o lance do adversário.
      */
     @Test fun acVoz14_theNextPositionSpeaksBeforeTheOpponentMoveAnimationEnds() = runComposeUiTest {
+        val raffi = TutorLessons.RAFFI
+        val raffiStop = raffi.lessons.first { it.kind is LessonFormat.Puzzles }
         val engine = RecordingEngine()
         val facade = TrainingFacade(
             board = MockChessnutBoard(), random = Random(1),
             speech = SpeechQueue(engine),
             puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = { readLessonPack(it) },
         )
-        runBlocking { facade.initialize(); facade.completeFirstSteps() }
-        check(runBlocking { facade.startTrailPuzzle(stop, trail) })
+        runBlocking { facade.initialize(); facade.completeFirstSteps(); facade.confirmDevMode() } // Dev Mode só abre o andar 2
+        check(runBlocking { facade.startTrailPuzzle(raffiStop, raffi) })
         check(facade.puzzleRun.value?.lead != null) { "a posição precisa ter lance do adversário para provar a abertura" }
         mainClock.autoAdvance = false
-        setContent { ChessTierTheme(night = false) { PaperBackground { LessonPuzzleScreen(facade, trail, stop) {} } } }
+        setContent { ChessTierTheme(night = false) { PaperBackground { LessonPuzzleScreen(facade, raffi, raffiStop) {} } } }
         mainClock.advanceTimeBy(100)
         val deadline = System.nanoTime() + 3_000_000_000L
         while (engine.said.isEmpty() && System.nanoTime() < deadline) { mainClock.advanceTimeBy(0); Thread.sleep(20) }
-        assertTrue(engine.said.isNotEmpty(), "com a abertura do adversário ainda rodando (100 ms de relógio), a Sarah não falou nada")
+        assertTrue(engine.said.isNotEmpty(), "com a abertura do adversário ainda rodando (100 ms de relógio), o tutor não falou nada")
         assertTrue(engine.said.none { it.contains("O adversário jogou") }, "o treino narrou o lance do adversário: ${engine.said}")
     }
 

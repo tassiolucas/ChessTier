@@ -107,6 +107,12 @@
     "status": "pendente",
     "ultima_evidencia": "entregue (PR)."
   },
+  "AC-ACA-19": {
+    "issue": "#801",
+    "roteiro": "unit (FichaPlansDidacticTest) e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-03: 47 fichas reescritas (#801); FichaPlansDidacticTest vermelho antes (880 problemas) e verde depois; prints em docs/screenshots/aca-19-planos. Falta o Tássio aprovar o texto."
+  },
   "AC-ANI-01": {
     "issue": "#347 (PR #349, #387), #358 (PR #377, #387)",
     "roteiro": "maestro",
@@ -357,13 +363,13 @@
     "issue": "#705",
     "roteiro": "unit",
     "status": "pendente",
-    "ultima_evidencia": "em desenvolvimento."
+    "ultima_evidencia": "entregue (PR do #800); falta o vídeo no aparelho."
   },
   "AC-AUL-36": {
     "issue": "#704",
     "roteiro": "unit",
     "status": "pendente",
-    "ultima_evidencia": "em desenvolvimento."
+    "ultima_evidencia": "entregue (PR do #800); falta o vídeo no aparelho."
   },
   "AC-DEV-01": {
     "issue": "#231 (aberta)",
@@ -843,7 +849,7 @@
     "issue": "#561 (épico, aberto): PR #567, #587, #591, #595, #600, #606, #615, #636, #660. Abertas: #573, #576, #581, #583, #585, #631.",
     "roteiro": "unit e maestro",
     "status": "vermelho",
-    "ultima_evidencia": "parcial. - Entregues: o diretor, a leitura de posição, o catálogo e o chip. - Faltam: a tradução de abertura (#581), as personalidades dos outros tutores (#583) e o \"peça de graça\" falso numa troca igual (#631)."
+    "ultima_evidencia": "parcial. - Entregues: o diretor, a leitura de posição, o catálogo e o chip. - Faltam: a tradução de abertura (#581) e as personalidades dos outros tutores (#583). #631: frase do momento de ensino já no catálogo (ENSINO.*, sem clipe novo); o falso \"peça de graça\" não reproduziu e ficou guarda em ExchangeBalanceEdgeCasesTest."
   },
   "AC-TUT-02": {
     "issue": "#241 (aberta; PR #339), #183 (aberta)",
@@ -904,6 +910,12 @@
     "roteiro": "unit e simulador (regressão)",
     "status": "pendente",
     "ultima_evidencia": "em PR: KingPawnCommentaryOrderTest (vermelho sem a correção, verde com ela)."
+  },
+  "AC-TUT-12": {
+    "issue": "Refs #527, #779",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "em PR: SarahApresentaUmaVezTest (vermelho na main, verde com a correção); falta o vídeo no aparelho."
   },
   "AC-VID-01": {
     "issue": "#283, #282 (aberta, duplicada?), #397 (PR #414, #499)",
@@ -1060,5 +1072,17 @@
     "roteiro": "unit (FreeGameHasNoTutorTest) e desktop-print",
     "status": "pendente",
     "ultima_evidencia": "entregue (PR do #780); falta o vídeo no aparelho."
+  },
+  "AC-AUL-37": {
+    "issue": "#800",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR do #800); falta o vídeo no aparelho."
+  },
+  "AC-AUL-38": {
+    "issue": "#800",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR do #800); falta o vídeo no aparelho."
   }
 }

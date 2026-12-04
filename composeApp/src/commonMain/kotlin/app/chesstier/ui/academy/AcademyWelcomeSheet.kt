@@ -47,6 +47,8 @@ import app.chesstier.resources.academy_welcome_how_body
 import app.chesstier.resources.academy_welcome_how_header
 import app.chesstier.resources.academy_welcome_openings_body
 import app.chesstier.resources.academy_welcome_phase_guided
+import app.chesstier.resources.academy_welcome_plans_body
+import app.chesstier.resources.academy_welcome_plans_title
 import app.chesstier.resources.academy_welcome_phase_hard
 import app.chesstier.resources.academy_welcome_phase_pile
 import app.chesstier.resources.academy_welcome_phase_solo
@@ -103,6 +105,7 @@ fun AcademyWelcomeSheet(
             ) {
                 Header(Res.string.academy_welcome_what_header)
                 Entry(stringResource(Res.string.academy_home_card_openings_title), stringResource(Res.string.academy_welcome_openings_body))
+                Entry(stringResource(Res.string.academy_welcome_plans_title), stringResource(Res.string.academy_welcome_plans_body))
                 Entry(stringResource(Res.string.academy_home_card_middlegame_title), stringResource(Res.string.academy_home_card_middlegame_body))
                 Entry(stringResource(Res.string.academy_home_card_tactics_title), stringResource(Res.string.academy_home_card_tactics_body))
                 Entry(stringResource(Res.string.academy_home_card_endgames_title), stringResource(Res.string.academy_home_card_endgames_body))
