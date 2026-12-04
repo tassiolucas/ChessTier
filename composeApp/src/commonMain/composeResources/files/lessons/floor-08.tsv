@@ -2,9 +2,7 @@
 PsGhj	2k1r3/1pp1r3/1q4b1/1Pb2p2/3B1P2/P1N2BPp/3Q3P/R2R2K1 w - - 3 32	a1c1 c5d4 d2d4 e7e1 g1f2 b6d4 d1d4 e1c1	1800	veryLong	1
 OvOVG	6k1/5p1p/1Qp1q1p1/P2p4/3P2P1/5P1K/7P/8 b - - 0 34	e6e3 b6b8 g8g7 b8e5 e3e5 d4e5	1801	queenEndgame	1
 xG7oR	5b2/7k/5p1p/8/PP6/2B2K2/7P/2n5 b - - 0 53	h7g6 a4a5 c1a2 a5a6 a2c3 a6a7	1801	advancedPawn	1
-ADhmp	r1b2rk1/ppp2ppp/3p4/8/2B1P2q/7P/PP3bP1/RNBQR2K w - - 2 16	e1f1 c8h3 f1f2 h3g4 h1g1 g4d1	1802	discoveredCheck	1
 Mk7Oc	5r1k/pp1P2p1/4P2p/8/2qP4/4RN2/2rB1P1P/3K3R b - - 0 31	f8f3 d7d8q h8h7 e3f3 c2b2 f3c3	1802	intermezzo advancedPawn	1
-n7YYM	8/8/2R5/pp3r2/6kP/6P1/6K1/8 b - - 2 59	b5b4 c6c4 g4h5 g3g4 h5h4 g4f5	1802	discoveredCheck rookEndgame	1
 T4JTB	8/1p2kp2/1bn1bp1p/p1N1p3/1P6/2P1P3/1P1RB2P/6K1 w - - 0 26	e2b5 a5b4 c3b4 c6b4 c5e6 b6e3 g1g2 e3d2	1803	veryLong	1
 sjZP8	8/R4P2/6k1/4K2p/8/2PP4/6pr/8 b - - 0 40	g2g1q f7f8n g6h6 a7h7 h6g5 h7g7	1803	underPromotion advancedPawn	1
 6ZFpa	8/p7/6p1/1P5p/P3K3/5P1k/8/8 b - - 0 46	h3g3 a4a5 h5h4 b5b6 a7b6 a5b6 h4h3 b6b7 g3g2 b7b8q h3h2 b8b2	1804	veryLong advancedPawn	1
@@ -15,7 +13,6 @@ t1kPD	r2q3r/pppb1k1p/3bppp1/3p3Q/1n1P3N/2NBP1P1/PPP2PP1/R3K2R w KQ - 0 13	h4g6 b
 HWTZO	8/8/8/5nKP/4kP2/8/8/8 b - - 6 52	f5g7 h5h6 g7e6 g5f6 e6f4 h6h7	1805	advancedPawn	1
 Lxgoe	8/8/8/4p1R1/3k1rp1/6K1/6PP/8 w - - 2 46	g5g4 f4g4 g3g4 e5e4 h2h4 e4e3 g4f3 d4d3 h4h5 e3e2 f3f2 d3d2	1805	veryLong rookEndgame advancedPawn	1
 SK8Sj	8/6K1/p6P/k3N3/4bP1P/1p6/8/8 w - - 0 59	e5g6 e4g6 g7g6 b3b2 h6h7 b2b1q	1805	advancedPawn	1
-WW8XV	r4r2/1pp2p1k/p1n2R1p/6pN/2P3b1/P1B5/1P4K1/7R b - - 1 30	c6e7 f6h6 h7h6 h5f4 g4h3 h1h3	1805	discoveredCheck	1
 ouMdq	8/8/8/1P1pk1p1/5pP1/1K3P2/8/8 b - - 0 43	e5d6 b3b4 d5d4 b4c4 d4d3 c4d3 d6d5 b5b6	1806	veryLong	1
 qYKRJ	2kr3r/1ppn2p1/P3p2p/2qp4/5P2/P1N5/2P1QRPP/R5K1 w - - 1 22	c3a4 c5d4 a6b7 c8b8 a1b1 d4a4	1806	trappedPiece	1
 tyeF7	r6k/pp4p1/2b1B2p/P3R3/2p2P2/2Pp1P2/2P4P/6RK w - - 1 31	e6c4 c6f3 g1g2 d3d2 c4e2 f3e2 g2e2 d2d1q	1806	veryLong advancedPawn	1
@@ -63,16 +60,14 @@ Q03Ht	8/6k1/2P2p2/3PQ1pp/2q5/5KP1/8/8 w - - 0 52	e5f5 c4f1 f3e4 f1b1 e4d4 b1f5	1
 WtHxi	8/8/5k1P/8/pppPK3/5P2/PPP5/8 w - - 1 39	e4d5 b4b3 h6h7 f6g7 a2b3 c4c3 b2c3 a4a3	1819	veryLong	1
 dTWPU	8/Qb3pk1/1p2p1p1/6rp/2n5/2P3qP/2PRR1P1/5BK1 w - - 4 35	a7b7 c4d2 e2d2 g3e3 d2f2 g5f5 b7f3 f5f3	1819	veryLong	1
 h2lBr	6k1/6pp/4Np2/5P2/p2B4/1p6/r5PP/5RK1 w - - 0 38	f1a1 a2a1 d4a1 a4a3 e6f4 b3b2 a1b2 a3b2	1819	veryLong advancedPawn	1
-rikzx	r1b1k2r/p1pp1ppp/2pb1n2/4N3/3Pq3/4BP2/PPP1Q2P/RN2KR2 b Qkq - 0 10	e4h4 e3f2 h4h3 e5g6 h3e6 e2e6 f7e6 g6h8	1819	discoveredCheck veryLong	1
+rikzx	r1b1k2r/p1pp1ppp/2pb1n2/4N3/3Pq3/4BP2/PPP1Q2P/RN2KR2 b Qkq - 0 10	e4h4 e3f2 h4h3 e5g6 h3e6 e2e6 f7e6 g6h8	1819	veryLong	1
 JSqKQ	rnbq1rk1/pp3ppp/5b2/3pp3/2B5/3P1Q1P/PPP1NPP1/RN2K2R w KQ - 0 10	c4d5 e5e4 d3e4 f6b2 b1d2 b2a1	1820	trappedPiece	1
 WBRZG	8/6p1/1p6/5k2/P2P3r/5K2/3R4/8 w - - 8 53	f3e3 h4h3 e3e2 h3h2 e2d1 h2d2	1820	rookEndgame	1
 brcmb	1k6/pp6/3Pq2p/1P3pp1/PQ6/3p2P1/5P1P/6K1 w - - 0 33	b4d4 e6e1 g1g2 e1e4 d4e4 f5e4	1820	queenEndgame	1
-iqOgc	4kr2/pp5R/1q1p4/3PpNp1/4P3/4bP2/PP4RP/5K2 b - - 3 46	b6c5 f5g7 e8d7 g7e6 d7c8 e6c5	1820	discoveredCheck	1
 caIxW	4b3/p6p/6P1/7P/3kpK2/2pp4/P1P4R/8 b - - 0 38	h7g6 h5h6 d3d2 h2h1 e4e3 h6h7 e3e2 h7h8q	1821	veryLong advancedPawn	1
 e2tkz	5k2/1q3ppp/rP2p3/1Q1pP3/pRpP4/2P4P/5PP1/6K1 b - - 3 26	a4a3 b5a6 b7a6 b6b7 a6b7 b4b7	1821	advancedPawn	1
 4dUzq	8/2k1Q3/5K2/p4P2/1p6/1q6/8/8 b - - 1 70	c7c6 e7e6 b3e6 f5e6 b4b3 e6e7 c6d7 f6f7 b3b2 e7e8q	1822	veryLong queenEndgame advancedPawn	1
 f2AR0	1r4k1/2qnbppp/2p1b3/1B2p3/1P2P3/r1N1BP2/2PQ2PP/1R1R3K w - - 1 23	b5c4 e6c4 d2d7 c7d7 d1d7 a3c3 d7e7 c3e3	1822	veryLong trappedPiece	1
-fXU7k	8/p3b3/1p2p1k1/1P1r2P1/P2PK3/2R1B2r/8/6R1 b - - 6 46	e7g5 e3g5 h3c3 g5d2 g6f7 d2c3	1822	discoveredCheck	1
 gZ8N6	2Q5/1K4p1/4q1k1/5p2/P4Pp1/6P1/8/8 b - - 0 50	e6c8 b7c8 g6f7 a4a5 g7g5 a5a6 g5f4 a6a7 f4g3 a7a8q	1822	veryLong advancedPawn	1
 Ul7hV	8/6pk/p1Q1p1rp/3p2qb/P3p3/1P2P3/2R2PPP/5R1K w - - 1 32	f1g1 h5f3 h2h3 f3g2 h1h2 g5e5 f2f4 e4f3	1823	veryLong	1
 WSmx5	rn3Q2/p3kpP1/1p2p3/6p1/1P6/2qb4/5PPP/3K2NR b - - 7 23	e7f6 g7g8n f6e5 f8g7 e5d6 g7c3	1823	underPromotion advancedPawn	1
@@ -82,13 +77,11 @@ qMY83	r7/6pk/p2q3p/1p1b1r2/2p1p3/4P2P/PPB1QP2/3R1RK1 w - - 0 24	c2e4 d6g6 e2g4 d
 Pp1Uu	8/8/4pk2/6p1/p2q2P1/7P/6P1/4Q2K w - - 6 53	e1a5 d4a1 h1h2 a1e5 a5e5 f6e5	1824	queenEndgame	1
 evnne	8/2p5/1p2N3/pP6/P1kp3K/8/7P/8 w - - 2 44	h4g5 d4d3 e6g7 d3d2 g7f5 c4d3	1824	advancedPawn	1
 syv5Y	1k4rr/pb3p2/5q2/QB2p1p1/1PR5/4P2p/P4PPP/3R2K1 w - - 0 31	g2g3 f6f3 a5c7 b8a8 c7b7 a8b7 b5c6 f3c6 c4c6 b7c6	1825	veryLong	1
-GwA3O	8/p5p1/1p2pp2/3q3b/3P1Pk1/4P3/4Q1P1/7K b - - 2 35	g4f5 e2h5 f5e4 h5f3 e4d3 e3e4	1826	discoveredCheck	1
 4DiiB	8/5pk1/p2p2p1/2p1p3/P4q2/1PP4Q/2K5/8 b - - 1 35	f4f5 h3f5 g6f5 b3b4 c5b4 c3b4 g7f6 b4b5 a6b5 a4a5	1827	veryLong queenEndgame	1
 XsZkg	1k1r3r/ppp1Bp2/6p1/q1n4p/1Q2P3/P7/2P2PPP/2KR3R b - - 2 22	a5b4 d1d8 h8d8 a3b4 d8e8 e7c5	1827	intermezzo	1
 esvFk	8/6k1/p2pr1pp/1P1Q1p2/2P5/P2R3P/4q1P1/7K w - - 1 41	b5b6 e2f1 h1h2 f1f4 d3g3 e6e3 d5f3 e3f3	1827	veryLong	1
 oDYDK	1rb3k1/1p3p1p/pq2p1p1/2r5/3RQ3/2P2B2/6PP/3R3K b - - 7 28	c5d5 d4d5 e6d5 e4e8 g8g7 e8e5 b6f6 e5b8	1827	veryLong	1
 77PsU	8/6p1/7p/1prkp3/1R6/2PK4/6PP/8 w - - 2 37	b4b5 e5e4 d3e3 c5b5 c3c4 d5c4	1828	intermezzo rookEndgame	1
-LwY3b	3q1rk1/p4pp1/1p1p3p/3P4/3pbPQN/P6P/BPr5/1R3RK1 w - - 0 23	f4f5 d8h4 g4h4 c2g2 g1h1 g2g4	1828	discoveredCheck	1
 KyKTj	6k1/2R2p1p/1r3p2/3B4/1p2P3/3nq1N1/PP4PP/5R1K w - - 0 30	d5f7 g8f8 f7b3 d3f2 f1f2 e3f2 c7c8 f8e7	1829	veryLong	1
 RcIbG	1R1r4/4q3/1Q1p1bpk/3P2p1/2N1ppb1/4P1PP/5PK1/8 w - - 0 40	b8d8 g4f3 g2f1 e7d8 b6d8 f6d8	1829	intermezzo	1
 cZPlL	5Q2/2kq4/pRn1p2p/6p1/8/4p2P/P1P3P1/7K w - - 3 36	b6a6 e3e2 f8f2 d7d1 h1h2 e2e1q	1829	advancedPawn	1
@@ -105,10 +98,8 @@ aT27Y	8/6pk/2p3p1/8/8/1P4Q1/P4PK1/3q4 b - - 5 37	d1c2 g3h4 h7g8 h4c4 c2c4 b3c4	1
 C0uft	6k1/5pqp/6p1/4Q1K1/5P2/6P1/7P/8 w - - 14 70	h2h4 f7f6 e5f6 h7h6 g5g4 g7f6	1835	queenEndgame	1
 Owc8w	6k1/2p2p2/7p/3P2p1/1P2Q3/6q1/8/5K2 b - - 3 40	g3f4 e4f4 g5f4 d5d6 c7d6 b4b5	1835	queenEndgame	1
 mUW6O	7k/p7/7p/R3prrP/3p4/3K4/PPP5/7R w - - 8 34	d3e4 f5f4 e4d3 e5e4 d3d4 g5a5	1835	rookEndgame	1
-q5EIr	rn3rk1/1p1q1ppp/p3p3/2Pp4/3Q1PB1/8/PPP2P1P/1K1R2R1 b - - 0 19	b8c6 d4g7 g8g7 g4e6 g7f6 e6d7	1835	discoveredCheck	1
 1Am7p	1r3rk1/R4ppp/4p3/3pQ3/7q/2P2R1P/5PP1/6K1 w - - 6 32	a7f7 b8b1 g1h2 f8f7 e5e6 h4e7 e6e7 f7e7	1836	veryLong intermezzo	1
 7k0Y3	4r3/8/5n2/p5k1/1pNKP3/1P4p1/P7/4R3 w - - 0 37	c4a5 e8e4 e1e4 f6e4 d4e4 g3g2	1836	advancedPawn	1
-9VCkU	r4rk1/pp1b1pp1/7p/2pP4/2P2P1q/3B3P/PP3bP1/R1BQR2K w - - 0 20	e1f1 d7h3 f1f2 h3g4 h1g1 g4d1	1836	discoveredCheck	1
 VE1Ug	r1b1rk2/6qR/1p1p2P1/p1p2p2/P2n1P2/4N1Q1/8/4BKN1 b - - 1 33	c8a6 f1f2 g7g8 h7f7 g8f7 g6f7	1836	advancedPawn	1
 iDoZe	8/1p4pk/5p2/P2q4/6QP/3rp1P1/5PK1/4R3 w - - 0 51	g4f3 e3f2 f3d5 f2e1n g2f1 d3d5	1837	underPromotion advancedPawn	1
 WUHLD	8/8/2p5/p4K1k/7r/8/5PR1/8 b - - 3 42	a5a4 g2g8 h5h6 g8h8 h6g7 h8h4	1838	rookEndgame	1
@@ -119,7 +110,6 @@ PJeH4	8/6pk/5p1p/6q1/8/3pQP1P/P4K2/8 b - - 3 40	g5d5 e3e4 d5e4 f3e4 h7g6 a2a4	18
 vifUX	R7/8/P7/6pp/r4p1k/5K1P/6P1/8 w - - 0 60	a6a7 g5g4 h3g4 h5g4 f3f2 a4a2	1839	rookEndgame	1
 IP8QF	1r1qk2r/p4ppp/2pbbn2/n3Q1N1/8/8/PPPPBPPP/RNB1K2R w KQk - 3 11	e5e3 f6d5 g5e6 d5e3 e6d8 e3c2 e1d1 c2a1 d8f7 e8f7	1840	veryLong trappedPiece	1
 jzbIT	2r3k1/1p1qppbp/p2p1np1/3P4/3BP3/1P4P1/P2Q1PBP/2R3K1 b - - 2 19	f6e4 c1c8 d7c8 g2e4 g7d4 d2d4	1840	intermezzo	1
-u6GIM	3rkb1r/pQpn1ppp/4p3/7b/3q4/5P2/PPPB2PP/2KR1BNR w k - 1 13	d2a5 d4d1 c1d1 d7c5 d1c1 c5b7	1840	discoveredCheck	1
 DnEDG	r3r1k1/pppb2pp/3q1n2/4N3/Q4B2/7P/PP3PP1/RN2R1K1 w - - 3 17	e5d7 e8e1 g1h2 d6d7 a4d7 f6d7	1841	intermezzo	1
 QR46E	6Q1/8/8/1p6/1k6/2q2K1P/8/8 w - - 1 45	f3g4 c3c4 g8c4 b5c4 h3h4 c4c3 h4h5 c3c2 h5h6 c2c1q	1841	veryLong queenEndgame advancedPawn	1
 koezL	8/4R1pk/2r5/5RpK/7P/7r/8/8 w - - 0 45	f5g5 c6h6 h5g4 h6h4 g4f5 h3f3	1841	rookEndgame	1
@@ -134,7 +124,6 @@ EDk0n	8/6p1/4pp2/3k3p/3P4/3K1PPP/8/8 w - - 0 43	h3h4 g7g5 h4g5 f6g5 d3e3 h5h4 g3
 7urkO	5Q2/p7/q5pk/7p/4P3/7P/6P1/7K b - - 3 45	h6g5 h3h4 g5g4 f8f3 g4h4 f3f4	1846	queenEndgame	1
 DCb0x	8/2p5/8/8/8/4K1p1/4Qp2/6k1 w - - 2 55	e3f3 f2f1q e2f1 g1f1 f3g3 f1e2 g3f4 e2d3	1846	veryLong queenEndgame advancedPawn	1
 POqNb	8/R4pk1/4P3/6p1/6Kp/1P2R3/P6r/7r b - - 1 44	h1g1 g4h5 h2f2 e6e7 f2f6 e7e8n	1846	underPromotion rookEndgame advancedPawn	1
-6HlDX	2Q5/1p3pk1/p2p2p1/2pP2N1/P1P2P2/5KnP/1r6/4b3 w - - 15 38	c8e8 b2f2 f3g3 f2e2 g3f3 e2e8	1847	discoveredCheck	1
 SFVPy	8/6p1/4P1p1/2k3Pp/2p1KP1P/8/4R3/3r4 b - - 2 46	c4c3 e6e7 c3c2 e2c2 c5d6 e7e8n	1847	underPromotion rookEndgame advancedPawn	1
 5eseu	8/p3r3/R3P3/6kp/5Rp1/1P1r1PK1/P7/8 w - - 2 39	f4f7 e7f7 e6f7 d3f3 g3g2 f3f7	1848	rookEndgame	1
 CGEEd	r1bqr1k1/ppp2ppp/8/5n2/N2P4/3PpQ2/PP4PP/R1B1NRK1 w - - 1 17	e1c2 e3e2 f1e1 f5d4 c2d4 d8d4 f3f2 d4a4	1848	veryLong advancedPawn	1
@@ -144,13 +133,12 @@ Qn3Zu	r2qkb1r/ppp2ppp/2b5/4N3/4n3/8/PPP2PPP/RNBQR1K1 b kq - 1 9	f8c5 d1d8 a8d8 e
 4CCm6	r4rk1/pp2p3/1npp2p1/6P1/3Pq1b1/4B3/PPPKB1PR/R2Q4 w - - 4 19	e2g4 b6c4 d2c3 c4e3 d1d3 e4d3 c2d3 e3g4	1850	veryLong	1
 DnI1F	7k/p4q2/1p2p1p1/1Pp1P1Pp/2P3PQ/4P3/4K3/8 b - - 6 39	h8g7 g4h5 g6h5 h4f4 f7f4 e3f4	1850	queenEndgame	1
 pARrp	8/8/2p3p1/p7/P1P3q1/1P5k/5Q1P/6K1 w - - 7 49	g1h1 g4d1 f2g1 d1f3 g1g2 f3g2	1850	queenEndgame	1
-Ndaub	8/6pk/7p/8/P3bp2/7P/r5PK/5Q2 w - - 2 48	f1f4 a2g2 h2h1 g2g4 f4e4 g4e4	1851	discoveredCheck	1
 YsYXS	3r2k1/1pp2ppp/1pn1n3/4PN2/4qPQP/N1P5/PP4P1/5R1K b - - 0 21	c6e5 f5h6 g8f8 f4e5 e4g4 h6g4	1851	intermezzo	1
 F5TrQ	8/q6p/p4Qpk/1p3p2/4pP2/3nP3/PP4PP/5RK1 w - - 3 30	f6d4 a7d4 e3d4 e4e3 f1a1 e3e2	1852	advancedPawn	1
-P4air	r3k1B1/p2n1pPQ/4pq2/1pp5/3P4/2N1Pb2/PP3b2/R1B2K2 b q - 1 17	f2e3 g8f7 e8e7 g7g8n a8g8 f7g8	1852	underPromotion discoveredCheck advancedPawn	1
+P4air	r3k1B1/p2n1pPQ/4pq2/1pp5/3P4/2N1Pb2/PP3b2/R1B2K2 b q - 1 17	f2e3 g8f7 e8e7 g7g8n a8g8 f7g8	1852	underPromotion advancedPawn	1
 UOQIn	8/2k5/8/2Pp1p1p/1KnPp3/4P1P1/8/2B5 w - - 10 58	b4b5 f5f4 e3f4 e4e3 f4f5 e3e2	1852	advancedPawn	1
 UpZWa	6rk/1b4p1/5P1p/8/4qP2/P1Qp3P/1P1R3K/5R2 w - - 1 41	f1g1 e4f4 g1g3 g7f6 c3d3 g8g3 d3g3 f4d2	1852	veryLong	1
-VU79v	r2q1rk1/ppp2pp1/3p3p/3Pp2n/4P3/P1BBQP2/1PP2P1P/6RK b - - 2 17	h5f4 e3f4 e5f4 g1g7 g8h8 g7f7 h8g8 f7g7	1852	discoveredCheck veryLong	1
+VU79v	r2q1rk1/ppp2pp1/3p3p/3Pp2n/4P3/P1BBQP2/1PP2P1P/6RK b - - 2 17	h5f4 e3f4 e5f4 g1g7 g8h8 g7f7 h8g8 f7g7	1852	veryLong	1
 eylr0	4r3/4q1k1/3P2p1/2p2p2/5Q2/7P/6P1/5R1K b - - 0 39	e7e5 d6d7 e5f4 d7e8n g7f7 f1f4	1852	underPromotion advancedPawn	1
 SoioJ	8/pp2r3/6p1/4r2p/P2p2P1/1PkP3P/2P2R2/1R3K2 b - - 0 36	h5g4 b3b4 e5e1 b1e1 e7e1 f1e1	1853	rookEndgame	1
 o5TfN	8/R4pk1/8/5rp1/6KP/8/8/8 b - - 1 50	g7g6 h4h5 g6f6 a7a6 f6e5 a6a5	1853	rookEndgame	1
@@ -162,10 +150,8 @@ uK4wm	8/p7/1p6/8/2P5/1P1K4/Pk6/8 b - - 6 42	b2a2 b3b4 a2a3 c4c5 a3b4 c5c6 b4c5 c
 TSz6h	2r2qk1/1ppb1rp1/p2p3p/P2P4/4R2N/2B3QP/1P3PP1/6K1 b - - 3 34	c8e8 h4g6 e8e4 g6f8 g8f8 c3g7 f7g7 g3f3 f8g8 f3e4	1855	veryLong trappedPiece	1
 intH2	8/3P1k1p/1q2ppp1/8/1nQ1P3/1P3KP1/5P2/8 b - - 0 47	b4c6 c4c6 b6c6 d7d8n f7e8 d8c6	1855	underPromotion advancedPawn	1
 ocYga	r3k2r/1b1pnp2/4p2p/pp1pP1p1/3P2Bq/PP2BP1P/2P3P1/R2Q1RK1 w kq - 3 19	g2g3 h4g3 g1h1 h6h5 f1g1 g3h4 d1f1 h5g4	1855	veryLong trappedPiece	1
-FKFSI	rnbq1kr1/1p2p1b1/p6p/2NPNpnB/1P3B2/2P2P1P/6P1/R2Q1RK1 w - - 5 24	c3c4 g5h3 g2h3 g7e5 g1h1 e5f4	1856	discoveredCheck	1
 VRN7u	8/8/6k1/8/P1p5/2P1r2p/1PK4R/8 w - - 4 70	b2b3 e3g3 b3c4 g3g2 h2g2 h3g2	1856	rookEndgame advancedPawn	1
 b826y	2r5/p2k4/3b3p/1Ppr1pp1/2R1p3/PN2P1PP/2R2PK1/8 w - - 9 37	b3d4 c5d4 c4c8 d4d3 c2c1 d3d2	1856	advancedPawn	1
-v8DqR	r1bq1r1k/ppp2Bp1/3p3p/2b1p2Q/4P3/3P1N2/PPn2PPP/R1BK3R b - - 1 12	c2a1 c1h6 f8f7 h6g5 h8g8 g5d8	1856	discoveredCheck	1
 hJBnu	3Q4/1p6/p2b4/3pk2p/8/P6P/1P4PK/5r2 w - - 3 35	h2g3 e5e6 g3h4 d6e7 d8e7 e6e7	1857	discoveredCheck	1
 PYebW	2Q5/8/1K6/1p3p2/7P/6q1/2k5/8 b - - 3 57	g3c3 c8c3 c2c3 h4h5 f5f4 h5h6 c3d2 h6h7 f4f3 h7h8q	1858	veryLong queenEndgame advancedPawn	1
 A2bNz	Q7/3k1p1p/5Pp1/2q3P1/2P2P2/3p3P/P7/7K w - - 2 45	a8e4 c5c6 e4c6 d7c6 h1g2 d3d2	1859	queenEndgame advancedPawn	1
@@ -206,7 +192,7 @@ lXFq2	1r5k/6bp/6p1/p1B1P3/3P4/2p1q1P1/P1Q2RKP/8 w - - 2 36	c2e2 e3e2 f2e2 b8b2 g
 pPZnq	2Q5/3P1rk1/2P4p/q5p1/5p2/3nP3/6PP/5RK1 b - - 0 37	f4e3 f1f7 g7f7 d7d8n f7g6 c8e6	1872	underPromotion advancedPawn	1
 atwsZ	r2q1rk1/1ppn1ppp/1p1p4/3Pp3/4Pn2/3P2PP/PP1QBP1N/R4RK1 b - - 0 15	f4h3 g1g2 h3g5 f2f4 e5f4 g3f4 g5e4 d3e4	1873	veryLong	1
 lxXeQ	8/3k4/3p4/1P1pp3/8/2Q5/q1PK1P2/8 b - - 0 42	a2c4 c3c4 d5c4 d2c3 d6d5 c3b4	1873	queenEndgame	1
-tVGXw	2r3k1/1p3ppn/p5q1/3PR2p/2P2Pn1/6PB/PP6/2RQ2K1 w - - 2 27	e5e7 g6b6 c4c5 c8c5 e7b7 c5c1 b7b6 c1d1	1873	discoveredCheck veryLong	1
+tVGXw	2r3k1/1p3ppn/p5q1/3PR2p/2P2Pn1/6PB/PP6/2RQ2K1 w - - 2 27	e5e7 g6b6 c4c5 c8c5 e7b7 c5c1 b7b6 c1d1	1873	veryLong	1
 tqTT2	4R3/7p/3BP1k1/P3r1p1/5bK1/3p4/7P/8 b - - 3 48	e5d5 e8g8 g6f6 e6e7 f4d6 e7e8q	1873	advancedPawn	1
 H2Qfw	8/2Q1kp2/7p/P7/8/1P5K/5q2/8 b - - 12 55	e7f6 c7b6 f2b6 a5b6 f6e5 b6b7	1874	queenEndgame advancedPawn	1
 61qeA	8/8/2k1p1p1/1p2Pp1p/1Pr2P1P/2RK2P1/8/8 b - - 9 55	c6d5 c3c4 b5c4 d3c3 d5e4 c3c4	1875	rookEndgame	1
@@ -224,14 +210,13 @@ tydIZ	6k1/p4p1p/1p3Pp1/4P3/1R5P/P1p3P1/6K1/2r5 b - - 1 34	c3c2 b4c4 h7h5 c4c8 g8
 m2EXA	8/3R4/8/5p1P/8/3p2P1/2k3K1/4r3 w - - 0 42	h5h6 d3d2 h6h7 e1e8 h7h8q e8h8	1878	rookEndgame advancedPawn	1
 2Lr4G	8/2r1k3/3R1pp1/1KP4p/8/6P1/7P/8 b - - 0 43	c7d7 d6d7 e7d7 b5b6 h5h4 b6b7	1879	rookEndgame	1
 8SxOC	rnb5/1p1p1kb1/p3qpr1/8/3p4/3Q4/2PB1PPP/1N2R1K1 b - - 1 19	e6d6 d3c4 d6e6 e1e6 d7e6 c4c8	1879	trappedPiece	1
-ksy9M	rnbqk2r/ppp1bppp/5n2/3PN3/2B5/8/P4PPP/RNBQ1RK1 b kq - 0 11	b8d7 e5f7 e8f7 d5d6 f7f8 d6e7	1880	discoveredCheck advancedPawn	1
+ksy9M	rnbqk2r/ppp1bppp/5n2/3PN3/2B5/8/P4PPP/RNBQ1RK1 b kq - 0 11	b8d7 e5f7 e8f7 d5d6 f7f8 d6e7	1880	advancedPawn	1
 8U67I	7Q/8/7k/8/1P4q1/4K3/P4pp1/8 b - - 3 73	h6g5 h8g7 g5f5 g7g4 f5g4 e3f2	1881	queenEndgame	1
 EsinQ	1r4k1/5p1p/5PpQ/q1p1P3/p2pB3/P2Pn3/1Kp1N2P/6RR w - - 3 26	b2a2 c2c1n g1c1 a5d2 c1c2 d2c2 a2a1 c2b2	1881	underPromotion veryLong advancedPawn	1
 Vzva4	8/6pk/7p/4QK2/3pP1PP/8/5qP1/8 w - - 5 46	f5e6 f2f6 e5f6 g7f6 e4e5 f6e5	1881	queenEndgame	1
 hKfiv	1r5k/5p1p/4b1N1/bB2R2P/Pp5q/2r2p2/3Q1P2/4K1R1 b - - 0 34	h7g6 d2h6 h8g8 g1g6 f7g6 h6g6 g8f8 g6h6	1881	veryLong intermezzo	1
 hvZUU	7Q/8/8/8/1q6/3k4/PK6/8 w - - 5 55	b2c1 b4d2 c1b1 d2c2 b1a1 c2c1	1881	queenEndgame	1
 kq09h	4r2k/1pp2qp1/pn3b1p/8/1P2Bn2/P5P1/2Q2P1P/3RR1K1 b - - 0 27	f4d5 e4g6 e8e1 d1e1 f7g8 e1e8 g8e8 g6e8	1881	veryLong	1
-2Dijz	8/1b3p1p/6pk/4Q3/1pP1P3/1P2q1P1/r5BK/7R b - - 6 42	b7e4 e5e4 e3e4 h2g1 h6g7 g2e4	1882	discoveredCheck	1
 hXWQp	3b3Q/4q3/p5kP/Ppp1B1p1/2p5/5K1P/1P6/8 b - - 4 32	d8c7 h8g7 e7g7 h6g7 c7e5 g7g8q	1882	advancedPawn	1
 rSWZb	3k1r2/3qb1pp/1P1p4/8/PQ6/8/6PP/2R4K b - - 0 36	d6d5 b6b7 e7b4 b7b8q d8e7 b8b4	1882	advancedPawn	1
 2bXTO	8/ppp3pk/1b6/3P2R1/4PN2/2N3K1/PPn2r1r/2B5 b - - 8 28	b6e3 c1e3 c2e3 g5h5 h2h5 g3f2 h5h6 f2e3	1883	veryLong	1
@@ -260,10 +245,8 @@ NFyJG	8/8/6R1/8/3b4/4p3/4K1p1/6k1 w - - 0 61	g6g4 g1h2 e2f3 g2g1n f3e4 e3e2	1895
 Z86G5	r4k1r/p3ppbp/b1Bp2p1/q7/4nP2/2N1B3/PPP3PP/R2QK2R w KQ - 1 14	c6a8 g7c3 b2c3 a5c3 e3d2 e4d2 d1d2 c3a1	1895	veryLong	1
 kRDpc	r3qr1k/pbp1n2p/1p2Q1p1/3pP2P/8/2PB4/PP1N1PP1/R4RK1 w - - 1 18	h5g6 b7c8 g6g7 h8g7 e6f6 f8f6 e5f6 g7f6	1895	veryLong	1
 rLCwz	k3K3/3PP1p1/6p1/1q2P3/8/8/8/8 b - - 0 43	a8b8 e8f8 b5d7 e7e8q d7e8 f8e8	1895	queenEndgame advancedPawn	1
-HNVJt	8/Rp1k4/1qpnp3/2Np1p2/3PnPp1/Q3P1Pp/7P/6K1 b - - 5 35	d7e7 a7b7 d6b7 c5a4 c6c5 a4b6	1896	discoveredCheck	1
 IXVnJ	6k1/5p1p/6p1/8/1P6/2RK1PPr/8/8 w - - 1 35	f3f4 h3g3 d3d4 g3c3 d4c3 g8f8	1896	rookEndgame	1
 N9YfJ	5r2/1P6/8/3RB1p1/1P4kp/6b1/3K4/8 w - - 6 52	e5g3 h4g3 d2e2 g3g2 b7b8q g2g1n e2d3 f8b8	1897	underPromotion veryLong advancedPawn	1
-lhEkk	r1q5/1n1b1pkp/rP4p1/P2B4/2pP4/2Q3PP/1R3P2/R5K1 b - - 2 31	d7e6 d5b7 c8b7 d4d5 g7g8 d5e6	1897	discoveredCheck	1
 E3dRx	2r1r1k1/pp5p/8/3N1p2/1PPnp1n1/P2p1P2/B2P2P1/4RRK1 b - - 0 27	e4f3 e1e8 c8e8 g2f3 e8e2 f3g4	1898	intermezzo	1
 FBr6t	8/R3p3/3p1pp1/1k1P3p/1r4PP/5PK1/8/8 b - - 1 44	h5g4 a7b7 b5c4 b7b4 c4b4 f3g4 g6g5 h4h5	1898	veryLong rookEndgame	1
 FCnZg	3r1rk1/1p2qpp1/pP1b3p/2N5/3Pn3/Q2nPN2/1Bb1BPPP/R4RK1 b - - 7 22	e4c5 d4c5 d6c5 a3c3 d3b2 c3c2	1898	trappedPiece	1
@@ -314,13 +297,12 @@ mEIDT	8/5R1P/8/p6r/1k4K1/8/8/8 b - - 1 55	h5h1 f7f4 b4c5 f4f5 c5c4 f5h5	1910	roo
 nef2Z	8/4pQ2/4Pppk/3q4/5P2/p5P1/7K/8 b - - 2 43	h6h5 f7h7 h5g4 h7h3 g4f3 h3g2 f3e3 g2d5	1910	veryLong queenEndgame	1
 vZ33t	8/1P3R2/k1p5/8/Kp6/3r4/P7/8 b - - 0 46	c6c5 b7b8n a6b6 b8d7 b6c6 d7e5	1910	underPromotion advancedPawn	1
 woupO	r4rk1/p1b2ppp/3q1n2/N2pn3/P1P5/1P2B1PP/3Q1PB1/R4RK1 w - - 1 22	g2d5 f6d5 d2d5 d6d5 c4d5 c7a5	1910	trappedPiece	1
-zSo8O	2r3k1/p2b1ppp/4p3/3pP3/1R6/1P2N1P1/P2R1PKP/r7 w - - 7 33	b4b7 d7c6 b7a7 d5d4 g2h3 d4e3	1910	discoveredCheck	1
 9wOXd	5r2/4kBp1/4P1Pr/2pPK3/2P4p/8/5PP1/5q2 b - - 0 38	f1c4 d5d6 e7d8 e6e7 d8d7 e7f8n d7d8 f7c4	1911	underPromotion veryLong advancedPawn	1
 CGHbY	1k2rr2/1pp4p/p7/7Q/4q3/P2R3P/1P3P2/K2R4 b - - 7 28	f8f2 d3d8 e8d8 d1d8 b8a7 h5c5 b7b6 c5f2	1911	veryLong	1
-NSIUh	3r2Q1/3k1r2/p4qp1/1p1pBbR1/8/P1P2P2/1P6/4R2K b - - 0 40	f6g5 g8f7 g5e7 f7e7 d7e7 e5c7 e7d7 c7d8	1911	discoveredCheck veryLong	1
+NSIUh	3r2Q1/3k1r2/p4qp1/1p1pBbR1/8/P1P2P2/1P6/4R2K b - - 0 40	f6g5 g8f7 g5e7 f7e7 d7e7 e5c7 e7d7 c7d8	1911	veryLong	1
 cNmBb	8/5p2/6p1/1pk2PPp/1R2K2P/1Pr5/8/8 w - - 1 61	b4d4 g6f5 e4e5 c3e3 e5f5 c5d4	1911	rookEndgame	1
 hHBX7	r1bq3Q/1pp1kp2/3p1N1p/p1b5/2Pn4/P2p3P/1P1P1PP1/R1B2RK1 w - - 3 16	f1e1 d4e2 e1e2 d3e2 f6d5 e7d7 h8d8 d7d8	1911	veryLong advancedPawn	1
-8C5qV	8/3q2p1/2R2pk1/p2Pp2p/4P2P/PB3P2/1P4K1/8 b - - 0 43	g6f7 c6c7 d7c7 d5d6 f7e8 d6c7	1912	discoveredCheck advancedPawn	1
+8C5qV	8/3q2p1/2R2pk1/p2Pp2p/4P2P/PB3P2/1P4K1/8 b - - 0 43	g6f7 c6c7 d7c7 d5d6 f7e8 d6c7	1912	advancedPawn	1
 ByocO	5k2/8/5PK1/7R/8/p6P/6r1/8 w - - 6 57	g6f5 a3a2 h5h8 g2g8 h8g8 f8g8	1912	rookEndgame advancedPawn rookPawnSeventh	1
 TrmRi	3q4/6p1/2Q1pk2/p1P2p1p/P3p3/4P3/1P3PP1/6K1 w - - 1 28	c6d6 d8d6 c5d6 e6e5 d6d7 f6e7 d7d8b e7d8	1912	veryLong queenEndgame	1
 ZQ00F	q7/5pk1/6p1/7p/5K1P/4Q1P1/5P2/8 b - - 28 73	a8b8 e3e5 b8e5 f4e5 f7f5 e5e6	1912	queenEndgame	1
@@ -347,21 +329,20 @@ m35mO	8/1p4rp/1k3R2/1P1rp3/1K1p3P/3R4/5P2/8 b - - 0 39	b6a7 b5b6 a7a6 d3a3 d5a5 
 3rl4Q	8/1K6/1P3pk1/8/3Q2P1/4PP2/p1q5/8 w - - 0 55	b7a7 c2b1 b6b7 a2a1q d4a1 b1a1	1920	queenEndgame advancedPawn	1
 GMmJq	4k3/R7/1P6/5p1p/4pP1P/6r1/3RK3/2r5 w - - 0 53	b6b7 g3g2 e2e3 c1e1 e3d4 g2d2	1920	rookEndgame	1
 Gq2i1	6k1/6pp/1pp5/1b2Pp2/2rP3P/4PB2/5P2/1R4K1 w - - 0 27	b1b5 c4c1 g1g2 c6b5 f3d5 g8f8	1920	intermezzo	1
-WvjoY	r4rk1/p2nqbpp/1ppbpp2/8/2pP1NPN/4P3/PPQ1BPP1/R3K2R b KQ - 1 17	b6b5 c2h7 g8h7 h4g6 h7g8 h1h8	1920	discoveredCheck	1
 c2WfI	4Q3/pp6/2p1P1pk/7p/3PKP2/P5q1/8/8 b - - 2 41	g3g2 e4e5 g2d5 e5f6 d5d4 f6e7	1920	queenEndgame	1
 x0KJd	7k/6p1/7p/5Q2/4P1K1/4q1PP/8/8 w - - 9 50	e4e5 e3e2 f5f3 h6h5 g4f4 g7g5 f4f5 e2f3	1920	veryLong queenEndgame	1
 7N1EJ	8/8/8/1Qp4p/5ppP/6P1/5k1K/1q6 w - - 0 59	b5b1 f4g3 h2h1 g3g2 h1h2 g4g3 h2h3 g2g1n b1g1 f2g1	1921	underPromotion veryLong queenEndgame advancedPawn	1
 AGnhs	4r1k1/1p3p2/4r2p/p1Q1n3/4q1p1/2P3P1/PP1RBP1P/3R2K1 w - - 2 27	c5d4 e4e2 d2e2 e5f3 g1f1 f3d4 e2e6 d4e6	1921	veryLong	1
 UtcSt	2k3r1/p4p1p/2p1p3/7q/1P5r/P5b1/1BQ3RN/6RK w - - 10 32	g2g3 h5d5 c2g2 g8g3 g2d5 g3g1	1921	intermezzo	1
 7pZ91	5rk1/p2r2p1/1p5p/8/2PpR3/3B1pPq/PP1Q1K1P/3R4 w - - 4 28	d3f1 h3h2 f2e1 f3f2 e1e2 d4d3 d2d3 d7d3	1922	veryLong advancedPawn	1
-WinI5	5rk1/1b1q1ppp/pp6/3nP1Q1/3BB3/1P6/P5PP/2R4K b - - 3 26	h7h6 g5g7 g8g7 e5e6 f7f6 e6d7	1922	discoveredCheck advancedPawn	1
+WinI5	5rk1/1b1q1ppp/pp6/3nP1Q1/3BB3/1P6/P5PP/2R4K b - - 3 26	h7h6 g5g7 g8g7 e5e6 f7f6 e6d7	1922	advancedPawn	1
 f1OdJ	1kq1r3/pp1n1p2/5P2/1Q1pP2p/P2P1b2/3N1N1K/8/6R1 w - - 2 34	d3f4 d7e5 h3g2 c8g4 g2h1 g4f3	1922	discoveredCheck	1
 sFnaw	5rk1/1p3q2/2b1p2Q/4P2p/7R/3B3P/PP3p1K/8 w - - 0 43	h4h5 f2f1n d3f1 f7f2 f1g2 f2g2	1922	underPromotion advancedPawn	1
 ADdOX	8/1r2kp2/5p1R/8/pp2PK1P/2P2P2/1P4P1/8 w - - 0 33	h6h5 a4a3 b2a3 b4b3 h5d5 b3b2	1923	rookEndgame advancedPawn	1
-Qs6M8	6R1/r7/4nk1R/2b5/2K5/1BP2r2/1P6/8 b - - 0 44	f6e5 h6e6 e5e6 c4c5 e6e5 g8e8 e5f4 e8f8	1923	discoveredCheck veryLong	1
+Qs6M8	6R1/r7/4nk1R/2b5/2K5/1BP2r2/1P6/8 b - - 0 44	f6e5 h6e6 e5e6 c4c5 e6e5 g8e8 e5f4 e8f8	1923	veryLong	1
 1vt1W	8/P7/4pk2/1R6/2p1K1p1/6p1/1P5r/8 b - - 0 48	h2e2 e4f4 g3g2 a7a8q e6e5 b5e5	1924	rookEndgame advancedPawn rookPawnSeventh	1
 BXZ5g	8/8/2p5/2Pp2k1/3Pp3/4P3/2Q3K1/4q3 w - - 2 51	c2f2 e1f2 g2f2 g5h4 f2g2 h4g4	1924	queenEndgame	1
-KPD3M	6r1/1b3p1k/p6p/1p1p4/8/P1P3QP/1P4PK/8 w - - 3 40	g3e3 g8g2 h2g2 d5d4 e3f3 b7f3 g2f3 d4c3	1924	discoveredCheck veryLong	1
+KPD3M	6r1/1b3p1k/p6p/1p1p4/8/P1P3QP/1P4PK/8 w - - 3 40	g3e3 g8g2 h2g2 d5d4 e3f3 b7f3 g2f3 d4c3	1924	veryLong	1
 hND9z	8/R5P1/5k2/7K/P2p4/3r4/1P2p1P1/8 b - - 0 39	e2e1q g7g8n f6f5 a7f7 f5e6 f7e7 e6d6 e7e1	1924	underPromotion veryLong advancedPawn	1
 3IOK4	5r2/2p1q3/p1Q1Ppkp/1p4p1/3r1p2/7P/PP2R1P1/2R4K b - - 1 33	e7d6 e6e7 d6c6 e7f8n g6f7 c1c6	1925	underPromotion advancedPawn	1
 BExRr	8/5p2/p7/1p2p1k1/1Pb1P2p/2P1K3/5PP1/3B4 w - - 0 32	d1e2 c4e2 e3e2 g5f4 e2d3 f7f6 c3c4 b5c4 d3c4 f4e4	1925	veryLong	1
@@ -370,7 +351,6 @@ pX0TQ	rr4k1/5p2/3Rb1PP/5p1P/1pP5/8/2P5/1K4R1 b - - 0 31	b4b3 g6f7 g8f7 g1g7 f7f6
 Eh6Vf	8/4kpp1/P3p2p/7R/K1B5/2b4P/6r1/8 b - - 0 35	g2b2 a6a7 b2b4 a4a3 b4c4 a7a8q	1926	advancedPawn	1
 MMQ0q	r1bk2r1/pppp2pp/8/2b3q1/3nP3/2NN4/PPPP2PP/R1BQK2R w KQ - 2 10	e1g1 d4e2 g1h1 e2g3 h2g3 g5h6 d1h5 h6h5	1926	veryLong	1
 T2NAZ	8/8/8/3B2bP/5p2/1pkP4/4K3/8 w - - 0 54	e2f3 b3b2 d5a2 c3d3 f3g4 g5h6	1927	advancedPawn	1
-VMUuf	7r/1b3k2/p1p1p3/5pP1/2Nb2n1/1P5P/P5P1/R4R1K w - - 1 31	a1d1 h8h3 g2h3 c6c5 f1f3 b7f3	1927	discoveredCheck	1
 VWKmA	1k4r1/p1bR1p2/7q/8/8/5Qp1/PP3PK1/2R5 w - - 0 30	c1c7 h6h2 g2f1 g3g2 f1e2 g2g1n	1927	underPromotion advancedPawn	1
 LFWm7	8/R2Q1pkp/5bp1/p2P4/1p1qP3/7P/P2BnPP1/5K2 b - - 2 34	d4d2 d7f7 g7h6 f7h7 h6g5 h3h4 g5f4 h7h6 g6g5 h6f6	1928	veryLong	1
 Lx2YU	8/7p/p1r1k3/R3p3/1P2Pp2/3K1P2/7P/8 w - - 1 35	a5c5 c6c5 b4c5 e6d7 d3c4 d7c6	1928	rookEndgame	1
@@ -384,7 +364,6 @@ mYr5T	8/8/5p1k/5qp1/7P/6K1/8/2Q5 w - - 0 61	h4g5 f5g5 c1g5 h6g5 g3f3 g5f5	1929	q
 rdRCY	4r3/P1k4p/K2p1p2/5Pp1/2P3P1/1P5P/8/8 b - - 4 39	c7c6 b3b4 h7h6 b4b5 c6c5 b5b6 c5c6 b6b7 e8e2 b7b8n	1929	underPromotion veryLong rookEndgame advancedPawn rookPawnSeventh	1
 AxcBM	3rr3/p6k/2p1Pp1p/1pp2P2/2Pn4/1P1P2R1/P5RP/6K1 b - - 5 27	e8g8 e6e7 d4e2 g2e2 g8g3 h2g3	1930	advancedPawn	1
 Cv8z5	5R2/7p/8/P7/4k3/KP3p1r/8/8 w - - 2 54	a5a6 h3h6 a6a7 h6a6 a3b4 a6a7	1930	rookEndgame	1
-ILLQ7	r4rk1/1p2bppp/p3p2B/2p1qP2/3pP1Q1/8/PPP3PP/R4RK1 b - - 1 17	e7f6 h6g7 h7h5 g7f6 h5g4 f6e5	1930	discoveredCheck	1
 YxTXC	4r1k1/r4pbp/p4qp1/2BPp3/N3Pn2/3B3b/1P3PP1/R2Q1RK1 w - - 0 21	g2h3 f6g5 d1g4 f4h3 g1h2 g5g4	1930	intermezzo	1
 hzGMo	r7/5ppp/2Pkp3/1P1p4/p7/4P1P1/4KP1P/R7 b - - 2 31	a8a5 a1c1 d6c7 b5b6 c7b6 c6c7	1930	rookEndgame advancedPawn	1
 lYlfG	3Q4/6pk/7p/8/5P2/6Pq/3K4/8 w - - 2 62	d8h4 h3h4 g3h4 h7g6 d2e3 g6h5	1930	queenEndgame	1
@@ -402,17 +381,15 @@ DKpwD	8/2n4p/p2k2p1/1PP2p2/PK3P2/6P1/7P/8 b - - 0 36	d6d5 b5b6 c7e6 b6b7 e6d4 b7
 3IQAg	1k5r/pb4q1/5p2/1QR1r3/5B1p/3P2Pp/PP3P2/5RK1 w - - 0 28	c5e5 h3h2 g1h2 h4g3 h2g1 h8h1	1934	advancedPawn	1
 D6ohz	8/8/p1p5/2p1K3/2P2Q2/1P1k4/P7/7q w - - 6 45	f4f2 h1e4 e5d6 e4d4 f2d4 c5d4	1934	queenEndgame	1
 N7HEo	8/2r3pk/7p/p2pR3/P1pp1P2/1P4P1/2P4P/6K1 w - - 0 35	e5d5 d4d3 c2d3 c4c3 d5e5 c3c2	1934	rookEndgame advancedPawn	1
-RePXO	5R2/8/3p1k2/2bq1B2/1p4P1/8/5P2/5KB1 b - - 1 59	f6e5 f2f4 e5f4 f5e6 f4e5 e6d5	1934	discoveredCheck	1
 SVLPi	8/5pk1/6pp/p1P5/3P4/3n1B2/6PP/6K1 b - - 2 42	a5a4 c5c6 a4a3 f3d5 d3b4 c6c7 b4d5 c7c8q	1934	veryLong advancedPawn	1
 e4EhK	r2q1r1k/pp3pp1/2p2n1p/2b5/3N4/1PPQ1R1P/P1B2PP1/R4K2 b - - 4 21	c5d4 f3f6 g7g6 d3d4 d8d4 c3d4	1934	intermezzo	1
 fUz9f	k1n5/3Qq1p1/4Pp2/p4P1p/Pp5P/1B6/1PP3b1/2K5 b - - 1 36	g2b7 b3d5 b7d5 d7c8 a8a7 c8d7 e7d7 e6d7	1934	veryLong advancedPawn	1
-wmVpr	2kr1Q2/8/p1q1p2p/1pp2p2/3pNP1n/2PP4/PP5P/R1B2R1K w - - 3 31	f8f6 f5e4 f6h4 e4e3 h1g1 d8g8 h4g3 g8g3 h2g3 e3e2	1934	discoveredCheck veryLong advancedPawn	1
+wmVpr	2kr1Q2/8/p1q1p2p/1pp2p2/3pNP1n/2PP4/PP5P/R1B2R1K w - - 3 31	f8f6 f5e4 f6h4 e4e3 h1g1 d8g8 h4g3 g8g3 h2g3 e3e2	1934	veryLong advancedPawn	1
 2nNFF	5Q2/pp3Ppk/4R2p/3q4/3n4/P2P2PP/7K/8 b - - 0 29	d5e6 f8g8 h7g6 f7f8n g6f6 f8e6	1935	underPromotion advancedPawn	1
 KPWKb	r1bqr1k1/pppnppbp/6p1/4P1N1/2B3n1/2N5/PPP2PPP/1RBQ1RK1 b - - 2 10	g4e5 c4f7 e5f7 g5e6 d7f6 e6d8	1935	trappedPiece	1
 Rjnqi	6R1/P3k1p1/5p1p/4p3/r3K3/7P/5PP1/8 w - - 11 47	e4f5 e7f7 g8f8 f7f8 a7a8r a4a8	1935	rookEndgame	1
 ZvCdN	r7/8/8/2k5/2P1pp2/1K6/p1P2PPP/R7 w - - 0 46	a1a2 a8a2 b3a2 e4e3 f2e3 f4e3	1935	rookEndgame	1
 ew22u	8/5pk1/6pp/3pR1r1/2pP4/5P1K/PP3P2/8 b - - 6 38	g7f6 e5g5 f6g5 a2a4 g5f5 a4a5	1935	rookEndgame	1
-Al9Yx	5rk1/6r1/p7/1p6/2pPBqnQ/P5N1/1P2R2P/4R1K1 w - - 2 36	e1f1 f4f1 g3f1 g4e3 f1g3 f8f1	1936	discoveredCheck	1
 UcvLa	6k1/p5p1/2p2p1p/2Pp4/1P6/P3QP2/5KPq/8 b - - 1 29	h2e5 e3e5 f6e5 b4b5 g8f7 b5b6 a7b6 c5b6	1936	veryLong queenEndgame	1
 AfU5m	4Q3/5ppk/4p3/8/7P/3KP1q1/8/8 w - - 0 45	e8f7 g3g6 f7g6 h7g6 d3e4 g6h5 e4e5 h5h4	1937	veryLong queenEndgame	1
 Y1NLd	1r6/5p1p/4k1p1/p1K5/1p6/PR3PP1/7P/8 b - - 0 38	b4a3 b3b8 a3a2 b8e8 e6f6 e8e1	1937	rookEndgame	1
@@ -429,25 +406,22 @@ mtqcP	8/1p5P/r7/1p2p1R1/1P1b4/2k1p3/8/1K5R b - - 2 43	c3d2 g5g2 e3e2 g2e2 d2e2 h
 yV9EA	8/2q3k1/4p2p/pQp1P3/P1Pp1PK1/3P4/8/8 b - - 0 42	g7h7 b5e8 c7b7 e8e6 b7g2 g4f5 g2h3 f5f6	1940	veryLong queenEndgame	1
 Joz4H	5k2/R7/6P1/4rp1K/8/8/8/8 b - - 0 53	e5e7 a7e7 f8e7 h5h6 e7f8 h6h7	1941	rookEndgame	1
 YHkES	1r4k1/pp4bp/2p5/5pp1/2P2N2/1Q4PK/PP3q2/3R3R w - - 0 29	h1f1 g5g4 h3h4 g7f6 h4h5 f2h2 f4h3 h2h3	1941	veryLong	1
-aP2iy	r1bk3r/ppp1nBpp/8/2b3B1/8/1PqP4/P5PP/R2Q1R1K b - - 0 15	c3e5 d3d4 e5g5 d4c5 c8d7 f7e6	1941	discoveredCheck	1
 3tXVv	8/4qk2/2QP4/4p2p/1p4p1/1P2K1P1/8/8 b - - 0 50	e7f6 d6d7 f6c6 d7d8n f7f6 d8c6	1942	underPromotion queenEndgame advancedPawn	1
-9UkBe	r4rk1/1p1Rbpp1/1q2p2p/8/p1P1b3/P1Q3B1/1P2BP1P/2K3R1 b - - 0 23	e7f6 c3f6 g7f6 g3c7 g8h8 c7b6	1942	discoveredCheck	1
 aSBaH	8/R3P3/5k2/3K4/7p/P6r/1P4p1/8 b - - 0 53	g2g1q e7e8n f6f5 a7f7 f5g4 f7g7 g4f4 g7g1	1942	underPromotion veryLong advancedPawn	1
 l2sXp	6r1/7p/2p1k3/1qPp1p1n/1B1PpP1b/P1Q1P2P/4N1RK/8 w - - 10 36	g2g8 b5e2 g8g2 h4g3 h2g1 e2d1 c3e1 g3e1	1942	veryLong	1
-lurpj	3r4/1p4r1/2p5/5bpk/P1P4p/1P1pB3/5KR1/6R1 b - - 5 41	d3d2 g2g5 g7g5 g1g5 h5h6 g5g8 h6h7 g8d8	1942	discoveredCheck veryLong	1
+lurpj	3r4/1p4r1/2p5/5bpk/P1P4p/1P1pB3/5KR1/6R1 b - - 5 41	d3d2 g2g5 g7g5 g1g5 h5h6 g5g8 h6h7 g8d8	1942	veryLong	1
 5opE8	2br1rk1/p4pp1/Qnpb1p1p/8/Pq1P4/2NBPN2/1P3PPP/R2R2K1 w - - 5 17	a6a7 d8d7 c3a2 d7a7 a2b4 d6b4	1943	trappedPiece	1
-RZMPa	r6k/pp1n1p2/2p1r2Q/3p1B2/NP6/P5P1/5PKP/q7 b - - 5 24	h8g8 f5h7 g8h8 h7g6 h8g8 h6h7 g8f8 h7f7	1943	discoveredCheck veryLong	1
+RZMPa	r6k/pp1n1p2/2p1r2Q/3p1B2/NP6/P5P1/5PKP/q7 b - - 5 24	h8g8 f5h7 g8h8 h7g6 h8g8 h6h7 g8f8 h7f7	1943	veryLong	1
 VcUWf	8/8/5kP1/1p3P2/5p2/6rp/PPPKN3/8 b - - 1 44	f6f5 e2g3 f4g3 g6g7 h3h2 g7g8q h2h1q g8g3	1943	veryLong advancedPawn	1
 cqr8M	8/8/8/1k2K1pp/pp3P2/1P5P/P7/8 b - - 0 48	g5g4 h3g4 h5g4 e5e4 a4b3 a2b3 b5c5 f4f5	1943	veryLong	1
 laprp	r1b1k2r/2pp1ppp/1p2pnq1/1P6/3bPPP1/2NP3P/1Q1B4/2KR1B1R b k - 0 17	e8g8 f4f5 e6f5 e4f5 d4c3 b2c3 f6d5 f5g6	1943	veryLong trappedPiece	1
-neVEE	5r2/1B2R2p/p5pk/1b6/1pp3n1/1P4P1/P1P3P1/R5K1 w - - 5 29	a1f1 f8f1 g1f1 c4b3 f1g1 b3a2	1943	discoveredCheck advancedPawn	1
+neVEE	5r2/1B2R2p/p5pk/1b6/1pp3n1/1P4P1/P1P3P1/R5K1 w - - 5 29	a1f1 f8f1 g1f1 c4b3 f1g1 b3a2	1943	advancedPawn	1
 otSz8	8/1p4k1/4q1P1/p4p1P/P1pQ4/2P1p2K/1P6/8 b - - 1 61	g7h6 d4h8 h6g5 g6g7 f5f4 h3h2	1943	queenEndgame advancedPawn	1
 rp3BL	2rr2k1/8/3B1p1p/p5P1/N3P3/6R1/1PP2q2/2KQ4 b - - 0 30	f2g3 d1d5 g8h8 d6g3 d8d5 e4d5	1943	intermezzo	1
 zQnQ4	8/5p2/6k1/4P3/5K2/8/8/8 b - - 2 102	f7f6 e5e6 f6f5 f4e5 f5f4 e5d6 f4f3 e6e7 g6f7 d6d7 f3f2 e7e8q	1943	veryLong advancedPawn	1
 BWXN4	8/5pk1/p5p1/1p2Pq1p/1P5P/P5Q1/6P1/6K1 w - - 0 43	g3g5 f5g5 h4g5 g7f8 g1f2 f8e7 f2e3 e7e6 e3d4 e6f5	1945	veryLong queenEndgame	1
 BrJPM	4q3/2Q3k1/1p1P1npp/p5b1/3Pp3/4P2P/2bNB1P1/6K1 b - - 2 30	e8f7 e2c4 g5e3 g1h1 f7c7 d6c7	1945	advancedPawn	1
 SjAGb	r4rk1/3b1pb1/3p1nn1/p1p2Nq1/1p3R1R/2PP3Q/PP1BB1PP/6K1 b - - 0 25	g6h4 f5e7 g8h8 f4h4 g5h4 h3h4	1945	intermezzo	1
-Xig2Q	1k6/7R/1p2R3/p7/5p2/4n2P/PP4PK/2r5 w - - 6 43	e6f6 e3f1 h2g1 f1g3 g1f2 c1f1	1945	discoveredCheck	1
 y8P8a	r4r1k/ppp3bB/4b3/2P4Q/3q4/8/PP3PPP/R4RK1 b - - 2 21	d4f4 h7f5 f4h6 h5h6 g7h6 f5e6	1945	discoveredCheck	1
 V1VhW	1k1r1b1r/1p4pp/PPp2p2/3p4/3P1B1n/2P2q2/3Q1P1P/R3R1K1 b - - 6 24	b8c8 a6b7 c8d7 b7b8n d8b8 a1a7	1946	underPromotion advancedPawn	1
 dM0TD	2r2rk1/1b1q1pbp/p1n1pnp1/1p2N3/3P4/P3Q2P/BP1N1PPB/2R1R1K1 b - - 0 22	d7d4 e5c6 d4e3 c6e7 g8h8 f2e3	1946	intermezzo	1
@@ -458,14 +432,13 @@ iiyZl	r2qkb1r/ppp3pp/2n5/3pp3/4bB2/2PBPN2/PP3PPP/R2QK2R w KQkq - 0 10	f4e5 e4f3 
 vANmO	6k1/pb2Qpb1/1p1Bp2p/1B2Pp2/P2P4/5P1P/3q1KP1/8 w - - 4 34	f2g3 f5f4 g3h2 b7f3 e7e8 g8h7 b5d3 d2d3	1947	veryLong	1
 7ESuR	4r2k/1R4pp/p5q1/4b3/4Q2P/2P3p1/PP3P1K/4R3 w - - 0 30	h2g2 g3f2 e4g6 f2e1n g2f1 h7g6	1948	underPromotion discoveredCheck advancedPawn	1
 GOi8u	2r1r3/1p1q4/1QnBb1kp/3pP3/8/4R3/PP3PP1/2R3K1 b - - 1 28	c6e5 c1c8 e8c8 d6e5 c8c1 g1h2	1948	intermezzo	1
-PFVwQ	2kq3r/Qp4p1/2p2p1p/4P2P/8/2P5/PKP3PB/8 b - - 0 26	d8c7 a7a8 c7b8 a8b8 c8b8 e5f6 b8c8 f6g7	1948	discoveredCheck veryLong advancedPawn	1
-pb8JE	r1bq2kr/pp5p/3P1ppP/3pN3/5Q2/8/P4P2/4RKR1 b - - 0 25	d8d6 e5g6 c8h3 f1e2 d6f4 g6f4 g8f8 f4h3	1948	discoveredCheck veryLong	1
+PFVwQ	2kq3r/Qp4p1/2p2p1p/4P2P/8/2P5/PKP3PB/8 b - - 0 26	d8c7 a7a8 c7b8 a8b8 c8b8 e5f6 b8c8 f6g7	1948	veryLong advancedPawn	1
+pb8JE	r1bq2kr/pp5p/3P1ppP/3pN3/5Q2/8/P4P2/4RKR1 b - - 0 25	d8d6 e5g6 c8h3 f1e2 d6f4 g6f4 g8f8 f4h3	1948	veryLong	1
 pgZxb	6k1/B3r3/PK3p2/1p6/1P5p/4P3/5P2/8 b - - 2 50	e7a7 b6a7 h4h3 a7b8 h3h2 a6a7 h2h1q a7a8q	1948	veryLong advancedPawn	1
 t0TAC	8/6kp/8/3B1p2/8/5RPP/1r3n1K/8 w - - 0 40	f3f5 f2g4 h2h1 b2b1 h1g2 g4e3 g2f3 e3f5	1948	veryLong	1
 RxV1L	8/8/4P3/2R5/1rp5/5k2/8/4K3 b - - 0 59	f3e3 c5e5 e3d4 e6e7 d4e5 e7e8q	1949	rookEndgame advancedPawn	1
 bmyEu	1r6/p5pk/2Q2np1/2PB4/3P4/4p1pP/P7/7K w - - 0 35	h1g2 e3e2 c6e6 b8e8 e6e2 e8e2	1949	advancedPawn	1
-fVm7r	2k1r3/pp5p/4N1p1/3p4/8/1PQ1P1qP/PBP5/3K2b1 b - - 7 30	c8d7 e6c5 d7c8 c5e4 g3c7 e4d6	1949	discoveredCheck	1
-UrEsN	1k6/1p6/p7/6Q1/3Pb2P/P1P2pP1/4r3/6K1 w - - 0 41	h4h5 e2g2 g1h1 f3f2 g5f4 b8a7 f4f2 g2f2	1950	discoveredCheck veryLong advancedPawn	1
+UrEsN	1k6/1p6/p7/6Q1/3Pb2P/P1P2pP1/4r3/6K1 w - - 0 41	h4h5 e2g2 g1h1 f3f2 g5f4 b8a7 f4f2 g2f2	1950	veryLong advancedPawn	1
 dmgOi	6k1/5q2/6pQ/4K1PP/p7/8/8/8 b - - 5 72	f7g7 h6g7 g8g7 h5h6 g7h8 e5d4 a4a3 d4c3 a3a2 c3b2 a2a1q b2a1	1950	veryLong queenEndgame	1
 iGbYK	2kr4/ppp3p1/7p/5p2/qPP2QP1/3r1P2/3pR1PP/3R2K1 w - - 1 26	f4f5 c8b8 e2d2 d3d2 d1d2 a4a1 g1f2 d8d2	1950	veryLong	1
 jn5Dl	8/pp2P1kp/2p2rb1/2b1Q1p1/8/5qP1/PPP3NP/R6K b - - 2 31	g6e4 e7e8n g7f7 e5f6 f3f6 e8f6	1950	underPromotion advancedPawn	1
@@ -480,16 +453,14 @@ mGObs	5R2/r5rp/5p1k/4pPp1/4P3/5P2/5K2/2R5 b - - 6 46	g7f7 f8g8 a7a2 f2g3 a2h2 g3
 17RMO	8/8/8/P1p4r/2R5/1P5p/4k2K/8 b - - 0 46	e2d3 a5a6 h5h7 c4c5 h7a7 c5c6	1953	rookEndgame	1
 A4qIv	2b2b1r/1p1k3p/3N4/4QP2/1P6/3p4/1PpP1KPP/6Nr b - - 0 26	c2c1q e5e6 d7d8 e6e8 d8c7 e8c8 c7d6 c8c1	1954	veryLong	1
 ezghS	8/3P4/2N2k2/8/4P1r1/1P4pr/P4bP1/5R1K w - - 0 42	g2h3 g3g2 h1h2 g2f1n h2h1 g4g1	1954	underPromotion advancedPawn	1
-hSz9o	rn1qk2r/pp3pp1/3bp3/3p3p/2P3n1/3P1B2/PP1N1PPP/R1BQ1RK1 w kq - 1 11	f3g4 d6h2 g1h2 h5g4 h2g3 d8h4	1954	discoveredCheck intermezzo	1
+hSz9o	rn1qk2r/pp3pp1/3bp3/3p3p/2P3n1/3P1B2/PP1N1PPP/R1BQ1RK1 w kq - 1 11	f3g4 d6h2 g1h2 h5g4 h2g3 d8h4	1954	intermezzo	1
 vZ7Mv	8/2Q3kp/4qpp1/2p5/6PP/5PK1/8/8 b - - 2 44	g7h6 g4g5 f6g5 h4g5 h6h5 c7h7 h5g5 h7h4 g5f5 h4f4	1954	veryLong queenEndgame	1
 GDis0	6k1/1p2R2p/3p1Qp1/2q5/8/1b3P2/rB1R2P1/3K4 w - - 9 37	d1e1 c5g1 e1e2 b3c4 d2d3 a2b2 f6b2 g1g2 e2e3 g2b2	1955	veryLong	1
 GqYKs	r3r1k1/pp4pp/2n2P2/8/8/NPp2P2/P1KQ2PP/R2n1qNR w - - 0 23	a1d1 c3d2 d1f1 e8e1 c2d2 e1f1	1955	advancedPawn	1
 H9IgO	5r1k/1Q4p1/p1r4p/7n/B4P2/2B1q2P/PP2p1P1/4R2K w - - 4 34	b7c6 h5g3 h1h2 g3f1 e1f1 e2f1n	1955	underPromotion advancedPawn	1
-PKSxt	5rk1/1b3rpp/2p1p3/pp4PP/3P4/P1P1KB2/2P5/R6R w - - 1 28	a1f1 f7f3 f1f3 f8f3 e3f3 c6c5	1955	discoveredCheck	1
 dnmyi	r4rk1/4qpp1/pNppb1np/N3p3/1P1PP3/P1p1Q3/2R2PPP/5RK1 b - - 1 22	a8b8 a5c6 e7c7 c6b8 c7b6 d4d5 b6b8 d5e6	1955	veryLong	1
 AzdTO	2r2rk1/pp1b1ppp/1nNbp3/3q4/P4P2/1PQ2N2/1B1P3P/2KR2R1 b - - 2 24	c8c6 g1g7 g8h8 g7g8 h8g8 d1g1 d5g5 g1g5	1956	veryLong	1
 UwjL9	8/p5p1/3p3p/r1PPk3/7P/6P1/2KR1P2/8 w - - 1 44	c5d6 a5a2 c2c1 a2d2 c1d2 e5d6	1957	rookEndgame	1
-Ns5Vo	r3k2r/p4pp1/2p2q1p/n1b1pb2/B7/2P5/PP1P1PPP/RNBQK2R w KQkq - 1 12	b2b4 c5f2 e1f2 f5g4 f2g1 g4d1	1958	discoveredCheck	1
 QuMHp	4rnk1/1p3pb1/p1np2p1/q2N3p/2P2P2/1P3N1P/PB1Q2P1/3R2K1 b - - 1 21	a5a2 b2g7 a2d2 d5f6 g8g7 f6e8	1958	intermezzo	1
 txV9n	5rk1/Q4ppp/2B5/4P1q1/3P4/2R1P3/Pr2b1PP/5RK1 w - - 1 28	f1f7 b2b1 g1f2 f8f7 a7f7 g8f7	1958	intermezzo	1
 uuqvc	1r3rk1/3n2p1/4Q1Pn/p2p4/2pP4/P1q5/1P6/1K1R3R b - - 0 30	g8h8 h1h6 g7h6 g6g7 h8h7 g7f8n	1958	underPromotion advancedPawn	1
@@ -500,7 +471,6 @@ iwT1q	r1r3k1/p4R1p/1p4p1/8/2P1n3/2P1R3/q5PP/5QK1 b - - 5 24	a2c4 f7f8 g8g7 f1c4 
 OYQCw	8/8/8/PR6/5p2/8/r3k2K/8 w - - 7 61	h2g2 f4f3 g2g3 f3f2 b5e5 e2f1	1960	rookEndgame advancedPawn	1
 gvimf	2r1k3/1pN1npp1/pB2q3/4Q3/5p1r/8/PPP5/2KR4 b - - 2 24	c8c7 d1d8 e8d8 e5c7 d8e8 c7d8	1960	intermezzo	1
 rHzyb	3r1r2/ppp2kpp/3p1n2/2b3P1/3nPB2/2NP4/PP1K3P/3R1R2 b - - 0 16	f6h5 f4d6 f7g6 d6c5 f8f1 d1f1	1960	discoveredCheck	1
-HBdNg	r6r/p1Qnkpp1/1p2p2p/3qPP2/3P2P1/5N1P/8/2R2RK1 b - - 0 28	h8c8 f5f6 g7f6 e5f6 e7f6 f3e5	1961	discoveredCheck	1
 8dBdH	8/p7/8/6p1/8/1k5P/3K2P1/8 b - - 2 49	b3b2 g2g3 a7a5 h3h4 a5a4 h4h5 b2b1 h5h6 a4a3 h6h7	1962	veryLong advancedPawn	1
 KL3td	r3k2r/1pp1nppp/2nq4/1B1p4/p2P4/P3P3/1PQ2PPP/1R1K2NR w kq - 0 13	b5a4 a8a4 c2a4 d6g6 a4c2 g6g2 d1e2 g2h1 g1f3 h1g2 b1g1 g2h3	1962	veryLong trappedPiece	1
 vN0qG	8/6pp/6k1/5p2/1P6/PK1Q4/6q1/8 b - - 2 38	g2e4 d3e4 f5e4 b4b5 g6f6 b5b6	1962	queenEndgame	1
@@ -509,7 +479,7 @@ wq21I	rn2r1k1/p2q3p/5p1P/3pbRp1/1pp3Q1/1B3NP1/PPP3P1/R5K1 w - - 0 24	f3e5 e8e5 a
 AYToP	8/1kp5/2p5/p7/1b6/PQ4qP/2P5/7K w - - 0 33	a3b4 g3b3 c2b3 a5b4 h3h4 c6c5	1964	intermezzo queenEndgame	1
 WWc8X	1k6/ppp2Bpp/8/2b1q3/3r1P2/1Q6/PP4PP/5RK1 w - - 1 21	f4e5 d4d1 b3e3 c5e3 g1h1 d1f1	1964	discoveredCheck	1
 8Pfag	2r2r2/pp3p1k/1b4p1/4qNQp/1P6/P7/2P3PP/3R1R1K b - - 0 26	g6f5 g5h5 h7g8 f1f5 e5f5 h5f5	1965	intermezzo	1
-db7h8	rn1qk2r/ppp1bppp/6n1/6N1/2BPbB2/8/PPP3PP/R2Q1RK1 b kq - 1 10	e7g5 c4f7 e8f7 f4g5 f7e8 g5d8	1965	discoveredCheck intermezzo	1
+db7h8	rn1qk2r/ppp1bppp/6n1/6N1/2BPbB2/8/PPP3PP/R2Q1RK1 b kq - 1 10	e7g5 c4f7 e8f7 f4g5 f7e8 g5d8	1965	intermezzo	1
 YmLVU	r3qr1k/3b2n1/2p2b1B/pp2pP2/3pN1Q1/P2P3P/1P4P1/R4RK1 b - - 11 27	d7f5 h6g7 f6g7 f1f5 f8f5 g4f5	1966	intermezzo	1
 jhZm9	8/P4RRp/8/4k1p1/6P1/3K3P/1qp5/8 w - - 0 53	a7a8q c2c1n d3c4 b2b3 c4c5 c1d3 c5c6 b3d5 c6c7 d5a8	1966	underPromotion veryLong advancedPawn	1
 QGvJ5	8/8/8/5p2/PKQq1k2/8/8/8 b - - 8 61	f4e4 a4a5 f5f4 a5a6 f4f3 a6a7 d4c4 b4c4	1967	veryLong queenEndgame advancedPawn	1
@@ -518,7 +488,6 @@ ajdL7	8/5p1p/8/2pk1PP1/6K1/1P6/8/8 b - - 1 46	d5e4 f5f6 e4d4 g4h5 d4c3 h5h6 c3b3
 uaR5g	8/p1r1k1p1/7p/5p1P/3R2P1/3K1P2/P7/8 w - - 0 36	d4c4 c7c4 d3c4 f5g4 f3g4 e7f6 c4b5 f6g5 a2a4 g5g4 a4a5 g4h5 b5a6 g7g5 a6a7 g5g4 a7b7 g4g3 a5a6 g3g2 a6a7 g2g1q	1967	veryLong rookEndgame advancedPawn	1
 K5n1a	6k1/5pp1/1Q2p3/P3q3/8/3p2P1/1P3PK1/8 w - - 0 31	a5a6 e5d5 f2f3 d3d2 b6b8 g8h7	1968	queenEndgame advancedPawn	1
 Sjio4	8/P4p2/2q2k2/5Ppp/8/2p4K/2Q5/8 b - - 0 61	c6b7 c2c3 f6f5 c3a5 f5g6 a7a8q	1968	queenEndgame advancedPawn	1
-jFdfk	r2q2k1/pb2b1pp/1p2B3/3pN2P/2pPn3/2P1P3/PPQ2r2/RN2K2R b KQ - 0 16	g8h8 c2f2 e4f2 e5f7 h8g8 f7d8	1968	discoveredCheck	1
 1QNqK	8/1N5p/5pp1/8/1P2P1k1/q4p1b/7P/2RQ2K1 w - - 0 42	d1e1 f3f2 e1f2 a3c1 f2e1 c1e1	1969	advancedPawn	1
 DuHbA	rn1qkb1r/pp3ppp/2p1p3/5b2/3PN3/8/PPP3PP/RNBQKB1R w KQkq - 0 8	e4c5 f8c5 d4c5 d8h4 g2g3 h4e4 d1e2 e4h1	1969	veryLong	1
 YsHQf	8/p5pk/1p4Q1/1P3P1p/7P/6PK/4q3/8 b - - 4 48	h7g8 g6e6 e2e6 f5e6 g8f8 g3g4	1969	queenEndgame	1
@@ -537,11 +506,9 @@ MjsKc	2r2rk1/1pq3pp/p4p2/2p1n3/5B2/3P3P/P4PP1/2RQR1K1 b - - 1 23	b7b6 d3d4 f8d8 
 NlQnr	r4r1k/p3R1p1/2q2pP1/1pp1p1n1/8/P3Q2P/1PP2P2/2K3R1 b - - 0 27	c6d6 g1g5 f6g5 e3g5 h8g8 g5h5 d6d2 c1d2	1972	veryLong	1
 S0Lod	6Q1/8/8/P7/3kq3/5p2/KP5P/8 w - - 0 45	g8d8 e4d5 d8d5 d4d5 a5a6 d5c6 a6a7 c6b7 a7a8q b7a8	1972	veryLong queenEndgame	1
 Xxb1Y	8/4p2p/1pQ1qkp1/1P6/p1P1p3/P5P1/5P1P/6K1 b - - 1 33	e6d6 c4c5 d6c6 b5c6 b6c5 c6c7	1972	queenEndgame advancedPawn	1
-wEDlg	3r2k1/p1q2ppp/1ppN2b1/8/8/BB4Q1/PP3PPP/6K1 b - - 1 23	c6c5 d6f7 c7g3 f7d8 g3b3 a2b3	1972	discoveredCheck	1
 yL18C	5rk1/3q1ppp/1b2p3/pP1pP3/3PbP2/4B1QP/2rN2P1/2R2RK1 b - - 4 25	d7b5 d2e4 c2c1 e4f6 g8h8 f1c1	1972	intermezzo	1
-BCTxI	2r2rk1/pp2bppp/3p1n2/3P3b/1q3P2/2NB2RP/1BPQ1K2/1R6 b - - 0 20	f6d5 g3g7 g8g7 c3d5 b4b2 b1b2	1973	discoveredCheck intermezzo	1
+BCTxI	2r2rk1/pp2bppp/3p1n2/3P3b/1q3P2/2NB2RP/1BPQ1K2/1R6 b - - 0 20	f6d5 g3g7 g8g7 c3d5 b4b2 b1b2	1973	intermezzo	1
 mD6bJ	8/8/8/6p1/5RP1/6K1/3kp3/8 w - - 1 82	f4d4 d2e3 d4e4 e3e4 g3f2 e4f4 f2e2 f4g4	1973	veryLong rookEndgame	1
-4q956	rn2k2r/ppp2pp1/3bpn2/7p/5PB1/2N3q1/PPPP3N/R1BQ1R1K w kq - 0 13	d1f3 g3h2 h1h2 h5g4 h2g2 g4f3	1974	discoveredCheck	1
 l7bKt	8/8/8/6p1/3k2P1/2p2P2/1r6/3RK3 b - - 1 45	b2d2 d1d2 c3d2 e1d2 d4d5 d2d3 d5e5 d3e3	1974	veryLong rookEndgame	1
 mrEq9	6r1/p3p3/p2p1P2/2P4k/N5R1/1P4rP/P6K/8 b - - 4 41	g8g4 h3g4 h5g4 f6e7 g3e3 c5d6	1974	advancedPawn	1
 At2Q7	8/6kp/6p1/2Q5/2Pp1q2/7P/6PK/8 w - - 1 38	h2h1 d4d3 h1g1 d3d2 c5d5 f4e3	1975	queenEndgame advancedPawn	1
@@ -559,8 +526,6 @@ PE1v3	8/8/8/1pp4R/Pr2k3/2K5/1P6/8 b - - 8 46	b5a4 h5h4 e4d5 h4b4 c5b4 c3b4 a4a3 
 Sg79l	8/2p5/4QK2/5p2/8/5Pq1/P4k2/8 b - - 5 62	g3f3 e6f5 c7c5 f5f3 f2f3 f6e5 c5c4 e5d4 c4c3 d4c3	1977	veryLong queenEndgame	1
 VEdrs	2kr3r/1pqN2pp/p4n2/3pb3/1P2p3/P3B3/4BPPP/R2Q1RK1 b - - 0 18	e5a1 d7b6 c8b8 d1a1 d5d4 e3d4	1977	intermezzo	1
 xaNho	5Q2/8/6pk/2p4p/3p4/8/Pq4PP/6K1 b - - 3 35	h6g5 h2h4 g5g4 f8f3 g4h4 f3f4	1977	queenEndgame	1
-884sa	r2k1b1r/p3pppp/2B1b3/q7/3Pn3/1QN5/PP3PPP/R1B1K2R w KQ - 1 14	c6d5 e4c3 d5e6 c3e4 e1f1 f7e6	1978	discoveredCheck	1
-DIeyJ	4r1k1/p2n1ppp/b4n2/3p4/8/1P4PP/P2NPP2/R3K1NR w KQ - 1 17	g1f3 a6e2 f3d4 e2f3 e1f1 f3h1	1978	discoveredCheck	1
 O0SxQ	7r/1p2bk2/2p1p3/p2pPp1p/3P1P1q/2P2QRP/PP1K3B/8 b - - 0 26	h8g8 g3g8 f7g8 f3g2 g8h8 h2g3 h4g3 g2g3	1978	veryLong	1
 2D66J	5rk1/p4ppp/4p3/1p2Q3/1q6/2p2PR1/P2r1P1P/R6K b - - 3 25	b4d4 g3g7 g8h8 g7g8 h8g8 a1g1 d4g4 g1g4	1979	veryLong	1
 NI6Y0	8/8/3k4/5p2/2pp4/8/P2p1K2/5R2 w - - 0 51	f1d1 c4c3 f2e2 c3c2 d1d2 c2c1q	1979	rookEndgame advancedPawn	1
@@ -583,11 +548,11 @@ XDCkK	7k/8/6Q1/5P2/8/p5PK/8/q7 w - - 3 54	f5f6 a1h1 h3g4 h1h7 g6f5 h7f5	1986	que
 Ytoui	8/5r2/1pk2P1r/2p1p3/2P5/R2P4/1P4K1/5R2 w - - 3 42	a3a8 h6g6 g2f2 g6f6 f2e3 f6f1	1987	rookEndgame	1
 5O9mw	6k1/p7/2P2Q2/4P1n1/6q1/8/P4Pp1/4NRK1 w - - 0 31	c6c7 g5h3 g1h2 g2f1n h2h1 g4g1	1988	underPromotion advancedPawn	1
 61uyp	8/5pk1/4p3/2ppP3/5PP1/r3P1K1/8/1R6 w - - 16 44	b1c1 a3e3 g3f2 e3e4 f2f3 c5c4	1988	rookEndgame	1
-wIZL5	rn2k1r1/1b1p1pqp/p2bp3/1p2P2p/8/1P1R1B2/P1P2PPP/R2Q1NK1 w q - 0 22	d3d6 g7g2 f3g2 g8g2 g1h1 g2f2 d6d5 b7d5	1988	discoveredCheck veryLong	1
+wIZL5	rn2k1r1/1b1p1pqp/p2bp3/1p2P2p/8/1P1R1B2/P1P2PPP/R2Q1NK1 w q - 0 22	d3d6 g7g2 f3g2 g8g2 g1h1 g2f2 d6d5 b7d5	1988	veryLong	1
 ERMk2	q5k1/6p1/6r1/4p1P1/3Pp1R1/2P1Pp2/7P/1Q5K w - - 0 44	b1e4 a8e4 g4e4 g6g5 e4e5 f3f2 e5g5 f2f1q	1989	veryLong advancedPawn	1
 K3KoQ	8/1R5p/5kp1/2P5/5K2/1pr4P/6P1/8 w - - 4 49	b7h7 c3c4 f4e3 c4b4 h7d7 b3b2	1989	rookEndgame advancedPawn	1
-8gwzj	6k1/1pq1rpb1/2p3p1/p7/3P4/1B2P2Q/PP4P1/5RK1 b - - 1 26	c7d7 f1f7 d7h3 f7e7 g8f8 e7f7 f8e8 g2h3	1990	discoveredCheck veryLong	1
-Kkh5c	8/pk2P2q/1pp2P2/3p4/8/P5R1/1PP5/6K1 b - - 0 37	h7f7 g3g7 f7f6 e7e8n f6g7 e8g7	1990	underPromotion discoveredCheck advancedPawn	1
+8gwzj	6k1/1pq1rpb1/2p3p1/p7/3P4/1B2P2Q/PP4P1/5RK1 b - - 1 26	c7d7 f1f7 d7h3 f7e7 g8f8 e7f7 f8e8 g2h3	1990	veryLong	1
+Kkh5c	8/pk2P2q/1pp2P2/3p4/8/P5R1/1PP5/6K1 b - - 0 37	h7f7 g3g7 f7f6 e7e8n f6g7 e8g7	1990	underPromotion advancedPawn	1
 NhbOl	2Q5/4p2p/7k/5p2/6Q1/5KP1/7P/3q4 w - - 1 56	f3f4 d1g4 f4e3 f5f4 g3f4 g4c8	1990	queenEndgame	1
 WT0GI	8/pk3p2/r3pP2/3pP3/1p1P4/2P5/3K4/R7 w - - 0 47	a1a6 b4c3 d2c3 b7a6 c3b4 a6b6	1990	intermezzo rookEndgame	1
 Y1iWb	r3k2r/1pp2ppp/p4q2/3p1n2/1P1PpR2/2P1PPP1/P1QN2P1/1R2K3 b kq - 2 17	g7g5 d2e4 d5e4 c2e4 f6e6 f4f5 e6e4 f3e4	1990	veryLong	1
@@ -601,9 +566,8 @@ iMqWP	8/R4pk1/6P1/5P2/8/8/p5K1/r7 b - - 0 39	g7f8 a7f7 f8g8 f7a7 a1c1 a7a2	1992	
 jIwvf	3r1rk1/4bppp/p1N5/1pp5/8/P1n1P3/1P3PPP/R4RK1 w - - 0 19	c6d8 c3e2 g1h1 f8d8 a1d1 d8d1	1992	intermezzo	1
 qZkfR	8/8/5n1P/8/2pK1P2/8/kp6/1N6 w - - 1 70	b1d2 c4c3 d4c3 f6e4 d2e4 b2b1q	1992	advancedPawn	1
 vl5Gu	8/R5pk/6r1/2Pq1p2/PP6/2P1QPPp/7P/6K1 w - - 1 38	e3f2 d5d1 f2f1 g6g3 h2g3 h3h2 g1g2 d1f1 g2f1 h2h1q	1992	veryLong advancedPawn	1
-NECTL	7r/p4rkP/Q4qp1/2N1p3/3p4/1P3b2/P1P2P1R/R3K3 b Q - 5 25	h8h7 c5e6 g7g8 a6c8 f7f8 e6f8 h7h2 f8d7 g8g7 d7f6	1993	discoveredCheck veryLong	1
+NECTL	7r/p4rkP/Q4qp1/2N1p3/3p4/1P3b2/P1P2P1R/R3K3 b Q - 5 25	h8h7 c5e6 g7g8 a6c8 f7f8 e6f8 h7h2 f8d7 g8g7 d7f6	1993	veryLong	1
 YQI28	6k1/7p/8/5QP1/p4P1K/1q6/7P/8 w - - 1 43	h4h5 b3f7 f5f7 g8f7 h5h6 f7g8	1993	queenEndgame	1
-s1mtb	rn1q1br1/1bppk3/pp2pn2/5PBB/3P4/2N5/PPP2PPP/R2Q1RK1 w - - 3 12	g5h4 g8g2 g1h1 g2g4 d4d5 g4h4	1993	discoveredCheck	1
 ubmFn	8/R7/3rkp2/5p1p/8/6KP/6P1/8 b - - 0 43	d6d7 a7d7 e6d7 g3h4 f5f4 h4h5	1993	rookEndgame	1
 UjeCU	Q7/6pk/4p1r1/5p2/2pP3p/2PqP1P1/5P1P/1R4K1 w - - 5 32	b1b8 d3d1 g1g2 h4h3 g2h3 d1f1 h3h4 g6g4 h4h5 f1h3	1994	veryLong	1
 j1rjX	r5r1/p1q2b2/2p1kB1Q/P3p3/3p4/5PP1/1P6/2KR4 b - - 2 32	g8g3 f6d8 g3g6 h6h3 e6d6 d8c7	1994	discoveredCheck	1
@@ -620,10 +584,8 @@ xquK4	3r1rk1/pq3p1p/4pQp1/1p3P2/4P3/1B6/2P3PP/5RK1 b - - 2 30	b7e4 f5e6 e4d4 f6d
 R7AAA	3r4/p5kp/P4p2/2pr2p1/8/1Q4P1/3bqPNP/R2R2K1 b - - 1 39	e2e4 b3b7 d8d7 d1d2 d7b7 a6b7 d5d2 b7b8q	1999	veryLong advancedPawn	1
 3F43p	8/8/P3b1p1/1P1k1pP1/1K2pP2/4P3/8/8 b - - 0 53	e6c8 b4a5 d5c5 b5b6 c5c6 b6b7 c8b7 a6b7 c6b7 a5b5	2000	veryLong advancedPawn	1
 Gn5QX	r7/1p3P1k/p3Bnpb/P5p1/1q6/7Q/5PPP/2R3K1 b - - 0 38	b4d2 f7f8n a8f8 c1c7 f6d7 c7d7	2000	underPromotion advancedPawn	1
-W0NUu	4k3/p2R2pp/1p2prp1/2b1N3/8/2P5/PP3PPP/6K1 w - - 6 23	d7g7 f6f2 e5d3 f2f7 d3c5 f7g7	2000	discoveredCheck	1
 dFjQn	r3r1k1/pppb2pp/8/3P1p2/2Pqn3/B2B4/P1Q2PPP/3RR1K1 b - - 4 17	e4f2 e1e8 a8e8 c2f2 d4f2 g1f2	2000	intermezzo	1
 eq9zB	7Q/5p2/7P/6k1/8/8/p5PK/1q6 w - - 0 38	h8g7 b1g6 g7e5 g5h6 e5h8 g6h7	2000	queenEndgame	1
-mw049	r3r1k1/1RR2p2/3B2q1/p1Pp1b1p/P2Pp1n1/2N1Pp2/5P2/3Q1BK1 w - - 6 36	d6g3 h5h4 g3f4 g4e3 g1h1 e3d1	2000	discoveredCheck	1
 NbP1X	2r1k2r/pp3p1p/3P1p2/7p/2q5/1Q2BP2/PP3P2/1K1R4 b k - 0 23	c4b3 d6d7 e8e7 d7c8n h8c8 a2b3	2001	underPromotion advancedPawn	1
 X2fPr	R4k2/5P2/p5pp/1p1B1r2/8/7K/PPP5/6r1 b - - 9 48	f8g7 a8g8 g7h7 f7f8n f5f8 g8f8	2001	underPromotion advancedPawn	1
 KIyry	8/8/6p1/2k3Pp/1pP4P/1K3P2/8/8 w - - 2 55	b3b2 c5c4 f3f4 c4d5 b2b3 d5e4 b3b4 e4f4	2002	veryLong	1
@@ -636,17 +598,15 @@ iQtZV	6k1/5r2/6R1/5p1p/7K/4P3/8/8 b - - 9 62	f7g7 h4h5 g8f8 g6g7 f8g7 h5g5 g7f7 
 t1Ni2	5k2/1R6/5P2/2p5/2PpPp2/1p1P4/7K/1r6 w - - 3 44	h2g2 b3b2 b7b8 f8f7 e4e5 f4f3 g2f3 b1f1	2005	veryLong rookEndgame advancedPawn	1
 09yuj	4r1k1/2p3p1/1p1p4/pq1r1PPQ/4p2P/8/8/4RRK1 b - - 0 44	b5c5 g1h1 e8f8 g5g6 f8f5 h5h7 g8f8 h7h8	2006	veryLong	1
 6Sp32	8/6k1/5pP1/2n1PK2/8/8/7P/8 b - - 0 52	c5d7 e5e6 d7b6 e6e7 b6c8 e7e8n	2006	underPromotion advancedPawn	1
-8YT4R	2r1k2r/pp3pp1/7p/4pbP1/1n1p3P/1N3P2/PPPQP3/2KR3R w k - 0 19	e2e4 d4e3 d2b4 c8c2 c1b1 c2c4 b1a1 c4b4	2006	discoveredCheck veryLong	1
+8YT4R	2r1k2r/pp3pp1/7p/4pbP1/1n1p3P/1N3P2/PPPQP3/2KR3R w k - 0 19	e2e4 d4e3 d2b4 c8c2 c1b1 c2c4 b1a1 c4b4	2006	veryLong	1
 BAWkO	8/6k1/p4pp1/3Pp2p/6q1/3Q2P1/1P3P1P/6K1 b - - 1 32	g4d4 d3d4 e5d4 g1f1 d4d3 f1e1	2006	queenEndgame	1
 orw1R	4r2r/p6p/N1pk1P1p/3p1Q2/2q2bP1/P6P/5P2/RR4K1 b - - 3 28	c4e4 f6f7 e4f5 f7e8n h8e8 g4f5	2006	underPromotion advancedPawn	1
 Mo0ts	8/p5pk/1qQ4p/1P5P/5p2/5P2/6PK/8 b - - 0 40	h7g8 c6b6 a7b6 h2h3 g8f7 h3g4 f7e6 g4f4	2007	veryLong queenEndgame	1
-Y2FfC	r7/1ppk4/p2bpp2/2P5/P2Pp1pP/1P3q1p/3B1P1P/RN2RQK1 w - - 0 26	e1e3 d6h2 g1h2 g4g3 h2h3 g3g2 e3f3 g2f1q	2007	discoveredCheck veryLong advancedPawn	1
+Y2FfC	r7/1ppk4/p2bpp2/2P5/P2Pp1pP/1P3q1p/3B1P1P/RN2RQK1 w - - 0 26	e1e3 d6h2 g1h2 g4g3 h2h3 g3g2 e3f3 g2f1q	2007	veryLong advancedPawn	1
 cXKck	5k2/p4pp1/1p1P3p/3Q4/2P2P2/7P/P6K/4q3 b - - 7 33	f8e8 d5c6 e8f8 c6c8 e1e8 d6d7	2007	queenEndgame advancedPawn	1
 hX7HR	8/R7/6pk/1p3P2/p3K1P1/1r1p4/8/8 b - - 0 51	g6f5 e4f5 d3d2 g4g5 h6h5 a7h7	2007	rookEndgame	1
-uMTV7	r1bqk2r/2pp2pp/p1pb1pn1/4P3/3Q4/2N2N2/PPP2PPP/R1B1R1K1 b kq - 0 10	f6e5 c1g5 d8e7 g5e7 e5d4 e7d6	2007	discoveredCheck	1
-LFZ7T	3r2k1/p3bppp/6q1/2pP1b2/2P1pBn1/1PNn2PP/P3QPK1/R4RN1 w - - 3 22	h3g4 d3f4 g3f4 f5g4 e2e4 g4f5	2008	discoveredCheck intermezzo	1
+LFZ7T	3r2k1/p3bppp/6q1/2pP1b2/2P1pBn1/1PNn2PP/P3QPK1/R4RN1 w - - 3 22	h3g4 d3f4 g3f4 f5g4 e2e4 g4f5	2008	intermezzo	1
 CzqOO	8/2p5/1p1p4/p2P2k1/P1P1q1p1/4P1P1/4Q2K/8 b - - 3 45	e4f3 e2f3 g4f3 h2g1 b6b5 c4b5	2009	queenEndgame	1
-a8Qjq	r1b1B3/ppp3pk/3p3p/6q1/8/5Q1P/PPP3P1/5RK1 b - - 3 23	c8e6 f3e4 e6f5 f1f5 a8e8 f5e5	2009	discoveredCheck	1
 IdXxu	8/8/8/5pK1/5Q2/6P1/5k2/3q4 b - - 3 61	d1f3 g5f5 f2g2 f4f3 g2f3 g3g4	2010	queenEndgame	1
 P1jpi	8/5pk1/2p1p3/2Pp4/q7/P5PK/1Q6/8 b - - 11 58	g7f8 b2h8 f8e7 h8h4 a4h4 g3h4	2010	queenEndgame	1
 Sbkzi	8/R4p1p/8/5KP1/5P1k/8/p7/r7 b - - 23 56	h4h5 a7f7 h5h4 f7h7 h4g3 h7a7	2010	rookEndgame	1
@@ -667,8 +627,8 @@ m1VrU	5r2/4p1bk/3p1p2/qp4Qp/1p2P1bP/1B1P1P2/2P3P1/2R2RK1 w - - 0 25	g5d5 a5b6 g1
 fCy5U	4rb2/pp3rkp/1q1p1np1/3P4/RP1pPB2/1N3P1Q/6PP/5RK1 b - - 2 24	f6d5 f4h6 g7g8 e4d5 d4d3 g1h1	2016	intermezzo	1
 3X2sV	8/8/4pk1Q/8/2q4p/6P1/5PK1/8 b - - 1 46	f6f5 h6h5 f5f6 h5h4 c4h4 g3h4	2017	queenEndgame	1
 DfHlU	6k1/p1pr1pp1/1p3nb1/2P4p/1B5P/P5N1/1P3PP1/4R1K1 b - - 0 25	f6d5 e1e8 g8h7 c5c6 d5f6 c6d7	2017	advancedPawn trappedPiece	1
-K3aZQ	5k2/1b4bp/1p3n2/p1p1pN2/2P4Q/P3P2P/1P3r1B/2R2R1K w - - 0 25	h1g1 f2g2 g1h1 g2g4 e3e4 b7e4 f1f3 e4f3	2017	discoveredCheck veryLong	1
-OYTOQ	r1bq2k1/ppp3pp/3p4/5r2/4QB2/8/PPP3PP/R4RK1 b - - 0 15	d8h4 e4e8 f5f8 e8f8 g8f8 f4g5 f8e8 g5h4	2017	discoveredCheck veryLong	1
+K3aZQ	5k2/1b4bp/1p3n2/p1p1pN2/2P4Q/P3P2P/1P3r1B/2R2R1K w - - 0 25	h1g1 f2g2 g1h1 g2g4 e3e4 b7e4 f1f3 e4f3	2017	veryLong	1
+OYTOQ	r1bq2k1/ppp3pp/3p4/5r2/4QB2/8/PPP3PP/R4RK1 b - - 0 15	d8h4 e4e8 f5f8 e8f8 g8f8 f4g5 f8e8 g5h4	2017	veryLong	1
 ZGR07	4R3/6pk/P4p1p/5K2/6PP/1P3n2/4p1r1/4R3 w - - 1 43	e1e2 f3d4 f5e4 g2e2 e4d4 e2e8	2017	intermezzo	1
 cmkxc	8/5pk1/6p1/4P3/5qPK/7Q/8/8 w - - 0 49	h3c3 f4h2 c3h3 g6g5 h4g5 h2h3	2017	queenEndgame	1
 owR4t	8/2QP1npk/7p/2p2pq1/8/8/P4P2/5K2 b - - 6 46	g5d8 c7d8 f7d8 a2a4 h7g6 a4a5 d8e6 a5a6	2017	veryLong	1
@@ -695,13 +655,11 @@ IHOpx	8/1q3k2/1p4pp/2p1Q3/2P4P/1P4PK/5P2/8 w - - 5 43	e5d5 b7d5 c4d5 b6b5 h3g4 c
 72eu7	r2qr1k1/1bp2pp1/pbn4p/1p4N1/4Np2/1BPP3P/PP3PP1/R2QR1K1 b - - 3 17	h6g5 d1h5 c6e5 e4g5 b7d5 h5h7 g8f8 h7h8	2028	veryLong	1
 TOcVO	2r4r/kp3R1Q/P1bqp3/2bp4/8/8/6PP/R6K b - - 0 32	h8h7 a6b7 c5a3 b7c8n a7b8 c8d6 h7f7 d6f7	2029	underPromotion discoveredCheck veryLong advancedPawn	1
 l81BR	5r1k/7p/3P4/p3Q3/2P5/3P3P/1P4PK/5q2 b - - 8 46	f1f6 e5f6 f8f6 c4c5 h8g7 d6d7 f6f8 c5c6	2029	veryLong advancedPawn	1
-p3lIQ	7Q/4kpQ1/pqr3p1/Kp6/8/1P1p4/1P3P2/8 w - - 7 53	a5b4 b6c5 b4a5 b5b4 a5a4 c5b5	2029	discoveredCheck	1
 wM115	3r2k1/pp3pp1/2p5/3p1qP1/3Prb2/N1P2Q2/PP1B3R/R5K1 w - - 0 24	a1f1 f4h2 g1h2 f5f3 f1f3 e4e2 h2g3 e2d2	2029	veryLong	1
 1vQqI	r5k1/2p4p/5pp1/3R4/3P4/2P1P3/5PPP/r1R3K1 w - - 3 28	d5d8 g8f7 c1f1 a1f1 g1f1 a8d8	2030	rookEndgame	1
 KOZbe	8/8/8/PK5p/1Q4qP/7k/8/8 b - - 3 57	h3h4 a5a6 h4h3 b4g4 h5g4 a6a7 g4g3 a7a8q	2030	veryLong queenEndgame advancedPawn	1
 baTII	8/5p2/7p/2K3P1/5P2/5k2/8/8 b - - 0 55	h6h5 f4f5 h5h4 g5g6 f7g6 f5f6 h4h3 f6f7 f3g2 f7f8q h3h2 f8a8 g2g1 a8a1	2030	veryLong advancedPawn	1
 tU19f	2kr4/1bp4p/8/2p3b1/p4N2/P2P1pP1/1PP1rB1P/3KR2R w - - 2 24	f4e2 f3e2 d1e2 d8e8 e2f1 e8e1 f1e1 b7h1	2031	veryLong advancedPawn	1
-QAW9b	5r2/bp5k/p5pP/2nP1pP1/P1N1rP2/4B3/5K2/R6R w - - 3 38	c4e5 c5d3 e5d3 e4e3 a1d1 e3d3	2032	discoveredCheck	1
 YEos8	8/6pk/4Q2p/4P3/7K/2P2P1P/1P6/6q1 w - - 2 40	e6g4 g1e1 g4g3 g7g5 h4g4 h6h5 g4g5 e1g3	2032	veryLong queenEndgame	1
 s7O6Q	3r1qk1/Q5b1/P6p/6p1/2bN1pP1/7P/5P2/2NR2K1 b - - 0 35	c4a6 a7a6 g7d4 a6c4 f8f7 d1d4 f7c4 d4c4	2033	veryLong	1
 RGFFD	8/7p/2p5/2Pp2p1/3P2k1/4pqP1/2Q2P1P/5K2 w - - 2 49	c2e2 f3e2 f1e2 e3f2 e2f2 g4h3	2034	queenEndgame advancedPawn	1
@@ -713,14 +671,12 @@ FOo9J	Q7/P3P2k/6pp/8/5P2/7P/6PK/q1q5 w - - 0 54	e7e8q c1f4 g2g3 f4f2 a8g2 a1g1	2
 Llg3O	3r1rk1/2p2ppp/p4q2/1p6/7P/P1B2B2/1PP2P2/2KR2R1 b - - 1 24	f6f3 g1g7 g8h8 g7g8 h8g8 d1g1 f3g2 g1g2	2036	veryLong	1
 6ggFW	4rrk1/6pp/pp4q1/8/4p3/PPQ2P2/1P3R1P/4R1K1 w - - 3 33	f2g2 e4f3 g2g6 f3f2 g1g2 f2e1n	2037	underPromotion advancedPawn	1
 rGn0b	3r2k1/1p3p2/p2rpbpp/q7/2PP4/1P1Q1N1P/P1R2PP1/5RK1 w - - 4 23	f1d1 f6d4 f3d4 d6d4 d3d4 d8d4 d1d4 a5e1 g1h2 e1e5	2037	veryLong	1
-yyB7F	r7/p1p4k/1p1p3R/3Pp1P1/4n2N/2P5/PP4K1/8 b - - 2 36	h7g7 h4f5 g7f7 g5g6 f7f6 g6g7	2037	discoveredCheck advancedPawn	1
+yyB7F	r7/p1p4k/1p1p3R/3Pp1P1/4n2N/2P5/PP4K1/8 b - - 2 36	h7g7 h4f5 g7f7 g5g6 f7f6 g6g7	2037	advancedPawn	1
 6RcON	5rk1/pp3q1p/6p1/2p5/3b3Q/1PNP4/1PP3PP/R6K w - - 2 22	h2h3 f7f1 a1f1 f8f1 h1h2 d4g1 h2g3 g1f2	2039	veryLong	1
 AXDre	r2qk2r/p1p1pp1p/3pbnpQ/1p6/4P3/3P4/PPP1NPPP/R3K1NR w KQkq - 0 12	h6g7 h8g8 g7h6 g6g5 h2h4 g8g6 h6g5 g6g5	2039	veryLong	1
-Pe6Vc	r4kr1/pp2pn2/1np5/6BQ/4q2P/5P2/PPP5/3R1R1K b - - 0 23	g8g5 h5f7 f8f7 f3e4 f7e6 h4g5	2039	discoveredCheck	1
 lpM9E	6rk/5Rp1/p6p/3n1N2/2pP4/P3P3/5PPP/6K1 w - - 1 33	f7d7 c4c3 d7d5 g8c8 h2h3 c3c2	2039	advancedPawn	1
 35vUu	r1bqrnk1/pp3pp1/2pb3p/3pN2n/3P1B2/2PB3P/PPQN1PP1/R3R1K1 w - - 5 14	e5f7 e8e1 a1e1 g8f7 f4d6 d8d6	2040	intermezzo	1
 WvbjB	3q4/7k/2P3p1/1p5p/1Q2pP2/P1Kp2P1/7P/8 w - - 7 45	b4b5 d3d2 c6c7 d2d1n c3b3 d8c7	2040	underPromotion queenEndgame advancedPawn	1
-qZfgM	rnbq1r1k/ppp2Bp1/4p2B/4p2Q/4P3/2NP4/PPP2bPP/R4K1n b - - 0 12	h1g3 h2g3 f8f7 h6g5 h8g8 g5d8	2040	discoveredCheck	1
 ObVn4	5rk1/Q4ppp/8/8/5nq1/1B6/PPP1r1PP/R5RK w - - 2 24	a1f1 e2g2 b3f7 g8h8 f1f4 g2g1 a7g1 g4f4	2041	veryLong	1
 Pt31b	r4r1k/4bpp1/p1p5/3qpQ2/3P4/P1P2P2/3BKP1P/6RR b - - 3 22	e5d4 f5h3 h8g8 g1g7 g8g7 h3h6 g7g8 h1g1	2042	veryLong	1
 duZKo	8/8/8/1R1r1k2/P3p2p/4K2P/8/8 b - - 4 46	f5e6 b5d5 e6d5 a4a5 d5c6 e3e4	2042	rookEndgame	1
@@ -730,13 +686,12 @@ YFLF8	8/6R1/3r3p/6p1/5p2/5P1P/6PK/5k2 w - - 35 57	h3h4 d6d2 h4g5 d2g2 h2h3 h6g5	
 KzaPy	3r4/1kp2p2/1P5p/P1N3p1/Q1P3q1/8/5PPP/3rR1K1 b - - 1 28	b7b8 b6c7 b8a7 c7c8n g4c8 e1d1	2044	underPromotion advancedPawn	1
 V5Mue	r5k1/1bq3pp/2p2p2/p3rP2/4R1P1/5Q1P/PP6/R1B4K w - - 2 26	c1f4 c6c5 f4e5 c7e5 e4e5 b7f3 h1g1 f6e5	2044	veryLong	1
 akJD7	8/5p2/4p1k1/2KpP1p1/5PP1/1r2P3/R7/8 w - - 1 47	c5d4 b3b4 d4c5 b4c4 c5d6 g5f4 e3f4 c4f4	2044	veryLong rookEndgame	1
-iXnIh	8/7p/6p1/5p2/1P3P2/6Pk/5KQP/qq6 b - - 3 62	h3g4 g2f3 g4h3 g3g4 h3h4 f3g3	2044	discoveredCheck queenEndgame	1
+iXnIh	8/7p/6p1/5p2/1P3P2/6Pk/5KQP/qq6 b - - 3 62	h3g4 g2f3 g4h3 g3g4 h3h4 f3g3	2044	queenEndgame	1
 5YuXl	8/2p2k2/1p1p3P/1P5K/8/8/8/8 b - - 2 39	f7g8 h5g6 g8h8 h6h7 d6d5 g6f5 d5d4 f5e4 d4d3 e4d3	2045	veryLong advancedPawn	1
-H7TVe	r4rk1/1b4pp/2n1p3/p2qNp2/1ppP4/2P5/PPB1QPPP/R3R1K1 w - - 2 18	e2c4 d5g2 g1g2 c6e5 c2e4 b7e4 e1e4 e5c4	2045	discoveredCheck veryLong	1
+H7TVe	r4rk1/1b4pp/2n1p3/p2qNp2/1ppP4/2P5/PPB1QPPP/R3R1K1 w - - 2 18	e2c4 d5g2 g1g2 c6e5 c2e4 b7e4 e1e4 e5c4	2045	veryLong	1
 QnRgn	2r4k/6p1/7p/8/P3Q3/4p2P/2P2qP1/3R3K w - - 1 48	e4f3 e3e2 d1d8 c8d8 f3f2 d8d1 h1h2 e2e1q	2045	veryLong advancedPawn	1
 ZBNZG	8/5R2/1k1K1P2/8/8/pr6/8/8 w - - 0 59	f7h7 a3a2 h7h1 b3b1 f6f7 a2a1q	2045	rookEndgame advancedPawn rookPawnSeventh	1
 6Nh1m	r1r3k1/pp1bppbp/6p1/1B6/3NP3/4BP2/P5PP/1RR3K1 b - - 0 17	g7d4 c1c8 a8c8 e3d4 d7b5 b1b5	2046	intermezzo	1
-FLaBO	2R2b1r/pB3Rpp/3k1n2/4p3/8/8/r4P1P/6K1 b - - 0 25	a2b2 c8c6 d6d5 c6b6 d5d4 b6b2	2046	discoveredCheck	1
 OjbSy	B6r/4k3/p3ppbp/1pN1b1p1/6K1/P4P2/1P2R1P1/3R4 w - - 1 31	a8b7 h6h5 g4h3 g6f5 g2g4 h5g4 h3g2 h8h2 g2f1 h2h1	2046	veryLong	1
 YXYy8	4r1k1/5B2/3p1Ppp/2P5/p2Q4/Pp4Pq/1P2r3/3R1RK1 b - - 0 38	g8f7 d4d5 f7f8 d5d6 f8g8 f6f7 g8h7 f7f8n	2046	underPromotion veryLong advancedPawn	1
 wcFd5	8/4kpp1/7p/p2pPP2/P1pP2PP/2K5/8/8 w - - 1 41	g4g5 h6g5 h4g5 g7g6 f5g6 f7g6 c3d2 e7e6 d2e3 e6f5 e5e6 f5e6	2046	veryLong	1
@@ -764,10 +719,10 @@ bxiFJ	8/4k3/1pp1P1PP/p4P1r/2P5/8/P4K2/8 b - - 0 44	h5f5 f2e3 f5f6 h6h7 f6g6 h7h8
 QMKHL	8/pk6/8/2p3BP/1p3P2/2P1PKNr/8/8 w - - 0 39	h5h6 b4b3 f3g2 h3h6 g5h6 b3b2	2052	advancedPawn	1
 Y5Bzz	4rRk1/3qP2p/1pp1p1p1/4p3/1P2P2Q/8/P5PP/7K b - - 0 28	e8f8 h4h7 g8h7 e7f8n h7h6 f8d7	2052	underPromotion advancedPawn	1
 eVcI5	8/7p/pK4p1/2P3P1/bk6/4B3/8/8 b - - 0 45	a4b5 c5c6 b4c4 c6c7 b5d7 b6a6 h7h5 g5h6	2052	veryLong advancedPawn	1
-qcU0L	7k/6p1/2p4p/3b4/P2q2PP/3BpP2/2P1Q3/6K1 w - - 1 38	a4a5 d5f3 e2f3 e3e2 g1g2 e2e1n	2052	underPromotion discoveredCheck advancedPawn	1
+qcU0L	7k/6p1/2p4p/3b4/P2q2PP/3BpP2/2P1Q3/6K1 w - - 1 38	a4a5 d5f3 e2f3 e3e2 g1g2 e2e1n	2052	underPromotion advancedPawn	1
 z7s9J	2r5/pp2bN1Q/4k1pP/8/1K2P3/p2n2P1/7R/8 w - - 1 41	b4b3 d3c1 b3a4 c8c4 a4b5 c4b4 b5a5 c1b3	2052	veryLong	1
 2Pvz4	8/4r2p/3k4/5p2/4p3/2R1K3/2P3PP/8 b - - 1 37	e7c7 c3c7 d6c7 g2g4 f5g4 e3e4 g4g3 h2g3	2053	veryLong rookEndgame	1
-JIXqN	rn4nr/pbp2kp1/1p5p/4pP2/2B4q/2P1B3/P1P3PP/R2Q1RK1 b - - 1 14	f7f8 f5f6 h4c4 d1d8 f8f7 f6g7 f7g7 d8f8	2053	discoveredCheck veryLong advancedPawn	1
+JIXqN	rn4nr/pbp2kp1/1p5p/4pP2/2B4q/2P1B3/P1P3PP/R2Q1RK1 b - - 1 14	f7f8 f5f6 h4c4 d1d8 f8f7 f6g7 f7g7 d8f8	2053	veryLong advancedPawn	1
 P1hBa	6k1/p5b1/1pq2P2/4p1B1/6Q1/2Pr1R2/PP2p1K1/8 w - - 0 38	g5e3 e2e1n g2f2 c6f3 g4f3 e1f3	2053	underPromotion advancedPawn	1
 oeH6F	8/8/1r2k1p1/2R5/1pP5/4KP2/8/8 w - - 1 45	c5b5 b6b5 c4b5 e6d5 b5b6 d5c6 b6b7 c6b7	2053	veryLong rookEndgame	1
 u9tQu	Nk1r4/pp3ppp/5n2/6q1/Q7/5BK1/PB4PP/2R4R w - - 3 24	f3g4 d8d3 g3f2 f6g4 a4g4 g5g4 b2e5 b8a8	2054	veryLong	1
@@ -776,7 +731,6 @@ HTfa1	r2qk2r/1bp1n1b1/pp3p1p/3p2pP/3P2N1/1PN1B3/1PPQ1PP1/2KRR3 b kq - 1 17	f6f5 
 qEljv	8/4kp2/4q1p1/7p/3Q3P/5KP1/5P2/8 b - - 9 45	e6f6 d4f6 e7f6 f3f4 f6g7 f4e5	2055	queenEndgame	1
 9B7Pc	8/8/4p1p1/5qk1/8/7P/4Q1PK/8 w - - 4 35	e2d2 f5f4 d2f4 g5f4 h2g1 f4g3	2056	queenEndgame	1
 4VbBX	4k3/6p1/7P/p4BP1/3b4/2p2K2/PrP5/8 b - - 0 52	b2a2 f5g6 e8d7 h6h7 a2c2 h7h8q	2057	advancedPawn	1
-Afj3g	5rk1/pp3p2/2pb2rp/3p1N1q/4p3/P6R/1PPQ1RP1/6K1 b - - 1 26	h5g5 f5h6 g8g7 h6f5 g7f6 f5d6	2057	discoveredCheck	1
 p1pfS	r7/8/2n2kpp/ppnp4/6BP/2p1pP2/PP4P1/1K1RR3 w - - 0 31	d1d5 c3c2 b1c1 c6b4 d5c5 b4d3 c1c2 d3e1	2058	veryLong advancedPawn	1
 qJI1w	8/8/1r6/7P/6P1/2k2K2/p1P5/3R4 w - - 1 45	d1d3 c3c2 d3a3 b6b3 a3b3 c2b3	2058	rookEndgame rookPawnSeventh	1
 vfqCS	6k1/3qbpp1/ppb1p2p/2p5/2P1N3/PPQ1PP1P/1B4P1/6K1 b - - 2 25	e7f8 e4f6 g7f6 c3f6 d7d1 g1h2 d1d6 b2e5 d6e5 f6e5	2058	veryLong	1
@@ -792,7 +746,7 @@ bNppR	Qn2k2r/p4ppp/1q1bpn2/5b2/2p5/1P1NP3/P2B1PPP/RN2KB1R w KQk - 0 12	b3c4 f5e4
 7foll	1r4r1/pp2k1pR/2P3P1/3pP3/5p2/2P2K2/6P1/1R6 b - - 0 34	b7c6 b1b8 g8b8 h7g7 e7e6 f3f4	2062	rookEndgame	1
 BkBnj	r3r1k1/p4p1p/2n1pBp1/q1p1P3/1n1p1PP1/1PN1P2Q/1KP4P/3R3R w - - 0 24	h3h6 d4c3 b2c3 b4d5 c3b2 a5c3 b2b1 d5f6 e5f6 c3f6	2062	veryLong	1
 zzQaV	r4rk1/5ppp/bp6/p1bpPP2/3N1R1q/1PP1Q2P/1P4P1/R6K b - - 5 22	h4e7 f5f6 g7f6 e3g3 g8h8 e5f6 f8g8 g3g8	2062	veryLong	1
-6PTzo	7k/1p1r2p1/p3q2p/5B2/5Qn1/P4N2/1PP2bPP/5RK1 w - - 0 25	f1f2 d7d1 f2f1 e6b6 f3d4 d1d4 f4b8 d4d8	2063	discoveredCheck veryLong	1
+6PTzo	7k/1p1r2p1/p3q2p/5B2/5Qn1/P4N2/1PP2bPP/5RK1 w - - 0 25	f1f2 d7d1 f2f1 e6b6 f3d4 d1d4 f4b8 d4d8	2063	veryLong	1
 iMLhe	8/p3P1R1/8/2q2P1p/7k/8/3p1RKP/8 b - - 3 44	d2d1q f2f4 d1g4 g7g4 h5g4 e7e8q	2063	advancedPawn	1
 JY2xT	rnb1r1k1/pppp1pp1/5q1p/4n3/2B5/2Q2N2/PB3PPP/R3R1K1 b - - 1 14	e5f3 c3f3 e8e1 a1e1 f6f3 e1e8 g8h7 g2f3	2064	veryLong	1
 JcKfh	8/5Q1p/kp6/3P4/8/6P1/6P1/2q3K1 w - - 5 36	f7f1 c1f1 g1f1 a6b5 f1e2 b5c5 e2e3 c5d5	2064	veryLong queenEndgame	1
@@ -811,7 +765,6 @@ oN7F0	4QQ2/1k1K4/1p6/8/8/8/3r2r1/8 w - - 11 60	f8d6 d2d6 d7d6 g2d2 d6e7 d2e2 e7f
 yhoqO	8/7k/1pn3pp/p1p2p2/P4P2/1B1P1P2/2PK3P/8 b - - 2 29	c6d4 b3d5 b6b5 c2c3 b5a4 c3d4	2066	trappedPiece	1
 1nTWZ	1k3r2/pp4p1/2qp4/2pR2P1/7P/3Q1r2/PPP5/1K2R3 w - - 5 29	d5d6 f3d3 d6c6 d3e3 e1d1 b7c6	2067	intermezzo	1
 GxWsG	2r4k/6p1/7p/p7/1q6/2pRP1P1/P1Q2P1P/5K2 w - - 2 34	d3d7 b4b5 d7d3 b5d3 c2d3 c3c2	2067	advancedPawn	1
-SicHC	5rk1/p2Q1pbp/1p4p1/8/2B5/1P5P/P4qP1/5R1K b - - 1 31	f2a2 f1f7 a2a1 f7f1 g8h8 f1a1	2067	discoveredCheck	1
 EvyWr	8/pp4pp/4p3/Pk1pPp2/1Pr2PP1/1R3K1P/8/8 b - - 0 34	c4b4 b3b4 b5b4 g4f5 b4c5 f5e6	2068	rookEndgame	1
 G0G77	6k1/8/P3p2p/1n4p1/2NP1p2/6PP/8/K7 w - - 0 46	c4d6 f4g3 d6b5 g3g2 a6a7 g2g1q	2068	advancedPawn	1
 R6sby	r2qr1k1/1pp2ppp/2n5/p2p4/3Pn3/BBPQ3P/P1P2PP1/R4RK1 w - - 0 16	c3c4 a5a4 c4d5 a4b3 d5c6 a8a3	2068	trappedPiece	1
@@ -825,13 +778,12 @@ J8LNZ	2q5/2P1k1p1/R1R1P3/3pK3/8/7r/8/8 b - - 1 46	c8f8 c7c8n e7d8 e6e7 f8e7 c8e7
 OIrli	5rk1/2p1n3/p5qp/1p3rp1/3PBPQ1/1P2P2P/P6K/R4R2 w - - 0 25	f4g5 g6d6 h2g2 f5g5 f1f8 g8f8	2070	intermezzo	1
 Pcai0	6k1/6p1/8/1pQ3K1/1P5P/P5q1/8/8 w - - 11 51	g5h5 g8h7 c5f5 g7g6 f5g6 g3g6	2070	queenEndgame	1
 Qa7xW	7k/8/4K3/2p5/2N1P3/3R4/2r5/8 b - - 0 61	c2c4 e6f7 c4e4 d3h3 e4h4 h3h4	2070	rookEndgame	1
-WfLtH	8/pp3kb1/3p2p1/1q1Pr3/8/4p1Q1/PPPB2P1/2K4R w - - 0 30	d2e3 b5b2 c1b2 e5e3 b2b1 e3g3	2070	discoveredCheck intermezzo	1
+WfLtH	8/pp3kb1/3p2p1/1q1Pr3/8/4p1Q1/PPPB2P1/2K4R w - - 0 30	d2e3 b5b2 c1b2 e5e3 b2b1 e3g3	2070	intermezzo	1
 s6SMe	8/2p5/1p6/4k2p/4rp2/1PPK4/P4R1P/8 b - - 0 49	e4e1 f2e2 e1e2 d3e2 e5e4 a2a4	2070	rookEndgame	1
 S0kuu	2r2rk1/1p4p1/pb2p1Qp/1q1pP3/8/1P5R/PB4P1/5R1K w - - 2 25	f1f8 c8f8 g6e6 g8h7 h3h6 g7h6 e6e7 h7g8	2071	veryLong	1
 u2E7C	8/6pp/r7/3k4/4RKP1/4p1P1/8/8 w - - 6 56	f4e3 a6a3 e3f4 g7g5 f4f5 a3f3 e4f4 g5f4	2071	veryLong rookEndgame	1
 zTJ7i	r1b2r2/5kb1/pp1P4/5pq1/2P1pN2/1P4P1/1P3PK1/1R1QR3 b - - 0 28	g7e5 d1d5 f7f6 d5a8 e5f4 d6d7	2071	advancedPawn	1
 10q1p	5r1k/pp1qn1pp/2p1RP2/3p4/8/2BQ2P1/PP5P/7K b - - 0 26	d7e6 f6g7 h8g8 d3h7 g8h7 g7f8n h7g8 f8e6	2072	underPromotion veryLong advancedPawn	1
-AFkqG	4r3/pp1nrp2/2p2qpk/3p2Np/3P3P/1PP3Q1/P4R2/1K4R1 b - - 7 36	f6g7 g3f4 f7f6 g5e6 h6h7 e6g7	2072	discoveredCheck	1
 evfJa	3Q4/8/5qp1/1p4k1/8/1P5P/7K/8 w - - 11 48	d8d2 f6f4 d2f4 g5f4 b3b4 f4f3	2072	queenEndgame	1
 Adi13	r1bq1rk1/2p2pbp/p1p1p1p1/3p1n2/3P1BQ1/2PBP2P/PP1N1PP1/R4RK1 w - - 0 13	d2f3 h7h5 g4g5 g7f6 f4c7 f6g5 c7d8 g5d8	2073	veryLong trappedPiece	1
 HPaZL	r7/ppq1P1k1/2p2p2/5Qp1/2P2pP1/5P1r/PP6/3R1RK1 b - - 1 33	a8h8 e7e8n h8e8 d1d7 c7d7 f5d7	2073	underPromotion advancedPawn	1
@@ -839,7 +791,6 @@ Wmqwz	r1bq1rk1/3n1ppp/p2p4/2p3b1/1p2P3/1P4Q1/PBPNBP1P/2K3RR b - - 1 15	g5f6 g3g7
 jTKsL	5rk1/1pp2p1p/3p4/p3n3/2P4r/1P2b2b/PB2B2K/R2QR3 w - - 0 21	b2e5 h3f1 h2g3 h4h3 g3g4 f7f5	2073	discoveredCheck	1
 VElgI	5k2/P6p/1n4p1/8/2N4P/2p5/7r/1K6 b - - 3 46	h2h4 c4b6 h4h1 b1a2 f8f7 a7a8q	2074	advancedPawn	1
 aukyS	3r3r/pp2nk2/5Pp1/2p1P3/2Bp4/2P3K1/PPQ5/R1B4q b - - 2 30	e7d5 e5e6 f7f8 e6e7 f8f7 e7d8n	2074	underPromotion advancedPawn	1
-KEIQh	r1b2rk1/pp1p1ppp/2n5/3Qp1N1/2B5/4q3/P1P3PP/R4R1K b - - 1 13	e3g5 f1f7 c6d8 f7f5 d8e6 f5g5	2075	discoveredCheck	1
 PYVnK	6r1/pb1pkp2/1p2p3/2b5/8/3B2p1/PPP2P1P/R1B2RK1 w - - 0 18	c1e3 g3f2 g1f2 g8g2 f2e1 c5e3	2075	advancedPawn	1
 d2qtj	1r3r2/p1pbqkbQ/2p1p1p1/8/5B2/2P5/PPP3P1/2KR3R b - - 0 19	f8h8 h7g7 f7g7 f4e5 g7f7 d1f1 e7f6 f1f6	2075	veryLong	1
 zHnWt	7Q/1pp5/6p1/2P5/2P3P1/8/1k1K4/q7 b - - 0 43	b2a2 h8a8 a2b1 a8b7 a1b2 b7b2	2075	queenEndgame	1
@@ -852,7 +803,6 @@ F5N8G	3r1r1k/p4pp1/b1B1p1q1/4P3/4Nn2/1P3P2/P4QPP/3R1RK1 b - - 4 23	a6f1 d1d8 f4h
 Y4pfO	8/2P2p2/1k4p1/5rP1/6K1/8/p7/2R5 b - - 0 53	a2a1q c7c8n b6b7 c8d6 b7b8 c1a1	2077	underPromotion advancedPawn	1
 aqIoB	8/8/4N3/5p2/4p1k1/3pK3/5P2/8 w - - 2 58	e6f4 d3d2 f2f3 e4f3 f4d3 d2d1n e3d2 f3f2	2077	underPromotion veryLong advancedPawn	1
 nhcqx	8/p7/P1p4p/2PP1k1P/4p3/4K1p1/8/8 w - - 0 44	d5c6 f5e6 e3e2 e6e7 c6c7 e7d7 c7c8q d7c8	2077	veryLong	1
-bYkaG	r1b2rk1/pp2ppbp/5np1/3P4/2B5/1P2Q2P/qBP1NPP1/2KR3R w - - 0 14	e3e7 a2b2 c1b2 f6d5 c2c3 d5e7	2078	discoveredCheck	1
 56Buq	4r3/pp1RPkpp/8/1Pr5/P7/8/2p2PPP/2R3K1 w - - 2 34	d7b7 c5d5 g1f1 d5d1 f1e2 d1c1	2079	rookEndgame	1
 OgJCO	8/8/2p4p/1p1rk1p1/3R4/2P3KP/1P3P2/8 w - - 0 38	f2f4 g5f4 d4f4 d5d3 f4f3 e5e4 f3d3 e4d3	2079	veryLong rookEndgame	1
 eBdtJ	2B5/p3b3/8/pK3P2/1n3kP1/1P6/8/8 b - - 1 45	f4g4 f5f6 g4f4 f6e7 b4d5 e7e8n a5a4 b3a4	2079	underPromotion discoveredCheck veryLong advancedPawn	1
@@ -874,7 +824,6 @@ AgngL	4rrk1/2b3pp/6p1/8/p1NP4/P4p2/2P1Q1PP/4R1K1 w - - 0 26	e2e8 f3f2 g1h1 f8e8 
 NO8GW	2k2b1r/ppp3p1/2p2n1p/4P1Q1/4p1b1/2Pr4/PP1P2PP/RNB1R1K1 w - - 0 15	g5h4 f8c5 g1h1 g7g5 h4g3 d3g3	2084	trappedPiece	1
 WwZDm	2r1r1k1/p2b1pp1/2p2n1q/Pp1pN2P/3P2PQ/4P3/5PK1/2R4R b - - 0 29	g7g5 h5g6 h6h4 g6f7 g8g7 f7e8n d7e8 h1h4	2084	underPromotion veryLong advancedPawn	1
 aUfJU	4r2k/6qp/8/p3r3/R1Q3p1/1P3pP1/P6P/5R1K w - - 4 32	c4g4 g7g4 a4g4 e5e1 f1g1 f3f2	2084	advancedPawn	1
-acArr	4rrk1/1R4pp/2p5/3b4/3PP3/3B2b1/1P6/2B1R2K w - - 1 24	e1g1 e8e4 b7g7 g8g7 g1g3 e4g4	2084	discoveredCheck	1
 2JxUI	6k1/6p1/p3N2p/Pb1pPp2/2p4N/1r4P1/1P1RK1PP/8 w - - 1 41	e6c5 c4c3 e2d1 c3b2 d2b2 b3b2	2085	discoveredCheck advancedPawn	1
 7mTtz	5r1k/p4rb1/3p2q1/2PQ1b2/3P1pP1/1P2pP1p/PB2B2P/3R1RK1 w - - 5 29	c5c6 f5g4 f3g4 f4f3 f1f3 g6g4 f3g3 g4e2	2086	veryLong	1
 L52ND	2k1rr2/1p1P4/p3pQ2/2P5/3R4/P7/5KP1/1q6 b - - 0 34	c8c7 d7e8n f8e8 f6f7 c7b8 f7e8	2086	underPromotion advancedPawn	1
@@ -891,7 +840,7 @@ icPzs	8/1kr5/p5R1/1p4Pp/1P3p1P/3R1P1K/2r5/8 w - - 2 48	d3d6 c7c3 g6g7 b7c8 d6c6 
 4II9A	2r2rk1/1q1p1ppp/p3pB2/7N/bb2P3/1P1PQP2/6PP/1KR4R b - - 3 21	b4a3 e3g5 g7g6 g5h6 b7b3 b1a1 a3b2 f6b2	2089	veryLong	1
 F73I2	5r2/ppp4p/3pP1k1/5p2/2Pb3B/8/PP4PP/1K2R3 b - - 2 27	d4f6 e6e7 f8e8 e1e6 g6g7 e6f6	2089	advancedPawn	1
 aIGxI	8/P7/1K3k2/5P2/8/8/r3p2p/4R3 w - - 16 54	e1e2 h2h1q e2a2 h1b1 a2b2 b1b2	2089	advancedPawn	1
-hQOu1	2r5/5pk1/p1rqp1p1/1pRp3p/1P1P1P1P/PQ2K1P1/8/2R5 b - - 1 32	f7f5 b3c3 c6c5 d4c5 d5d4 c3d4 d6d4 e3d4	2089	discoveredCheck veryLong	1
+hQOu1	2r5/5pk1/p1rqp1p1/1pRp3p/1P1P1P1P/PQ2K1P1/8/2R5 b - - 1 32	f7f5 b3c3 c6c5 d4c5 d5d4 c3d4 d6d4 e3d4	2089	veryLong	1
 DoMNo	8/p2Q4/4P1pk/1pp4p/3p4/3P2P1/PPq3KP/8 w - - 0 33	g2h3 g6g5 e6e7 g5g4 d7g4 h5g4	2090	queenEndgame	1
 jxTsZ	8/8/Pp1k4/4p3/1P1pr3/8/5R2/1K6 b - - 0 48	e4e3 a6a7 e3a3 f2a2 a3a7 a2a7	2090	rookEndgame advancedPawn rookPawnSeventh	1
 qzjZw	8/1pp5/3k3p/p2P1p1P/P2K1P2/1P6/8/8 b - - 0 41	c7c5 d5c6 b7c6 d4c4 c6c5 c4b5 d6d5 b5a5	2090	veryLong	1
@@ -900,8 +849,7 @@ QC7fT	1r3rk1/1Q6/p2q3p/2pP1pp1/2Pnp3/P1N1N3/5PPP/3RR1K1 w - - 1 27	b7a7 f8f7 e3f
 hwXFb	8/1p6/p4P2/4p1p1/P4kq1/3Q4/2P4K/8 b - - 0 48	e5e4 d3d6 f4e3 d6g3 g4g3 h2g3	2091	queenEndgame	1
 ockca	8/p2p1p2/5k2/r1PP1p1p/2RK4/1R3PP1/7r/8 b - - 1 31	a5a2 c5c6 d7c6 d5c6 h2d2 b3d3	2091	rookEndgame	1
 gOmj6	1r4k1/3r1ppp/b1p1p3/8/n1pBP1Pb/P4P1P/1PP1N3/1R1N1K1R w - - 5 21	f1g2 c4c3 d1c3 a4c3 b2c3 b8b1 h1b1 a6e2	2092	veryLong	1
-ovRa6	5R2/pk2r3/2p1n2p/1p1p2pQ/1P5P/P1q5/8/4RK2 w - - 2 32	h4g5 c3e1 f1e1 e6f4 e1f2 f4h5	2092	discoveredCheck	1
-9wjqI	5rrk/4q3/3pPp1p/p1nB1PP1/1p1Q2RP/1P6/P1P5/1K6 b - - 1 34	h8h7 g5f6 f8f6 g4g8 h7g8 d4f6 e7f6 e6e7 g8h7 e7e8q	2093	discoveredCheck veryLong advancedPawn	1
+9wjqI	5rrk/4q3/3pPp1p/p1nB1PP1/1p1Q2RP/1P6/P1P5/1K6 b - - 1 34	h8h7 g5f6 f8f6 g4g8 h7g8 d4f6 e7f6 e6e7 g8h7 e7e8q	2093	veryLong advancedPawn	1
 gQ4Id	3R4/8/7P/8/8/8/4prK1/4k3 w - - 1 57	g2g1 f2f6 h6h7 f6g6 g1h2 g6h6 h2g3 h6h7	2093	veryLong rookEndgame	1
 qHHDu	3q3k/p5pp/4P3/2p5/8/P4QP1/3p1KBP/8 w - - 0 33	e6e7 d8d4 f3e3 d2d1n f2e2 d4e3	2093	underPromotion advancedPawn	1
 j0hbQ	5nrk/1pp2rpp/2p2pQR/4p2P/4P3/pP1P4/P1P2qR1/1KB5 b - - 1 29	f8g6 h6h7 h8h7 h5g6 h7h8 g2f2	2094	intermezzo	1
@@ -914,7 +862,7 @@ UOwgk	2bqr1k1/rp6/pb2Pn1p/5Qp1/3p1B2/6P1/PP3PBP/1R2R1K1 b - - 2 22	g5f4 f5g6 g8h
 zYwYb	r4rk1/1pp2pp1/p1p3qp/3nP3/3P3N/1QN4b/PP3PP1/R4RK1 b - - 1 16	g6g4 c3d5 g4h4 b3h3 h4h3 d5e7 g8h7 g2h3	2096	veryLong	1
 1DXzr	2r5/2q1P1kp/4Q3/2p2p2/1P6/p2R3P/Pb4P1/1K6 b - - 2 33	c5b4 e7e8n c8e8 d3d7 c7d7 e6d7	2097	underPromotion advancedPawn	1
 LLHNE	8/8/1R1p1k2/4pn2/1P2K1pp/8/8/2B5 w - - 1 41	c1e3 h4h3 e3g1 g4g3 b6b8 h3h2 g1h2 g3h2	2097	veryLong advancedPawn	1
-kitka	6k1/5pp1/2p2q1p/1p1p1P2/2n2QPP/1PP2P2/8/1B4K1 b - - 0 31	f6c3 f4b8 g8h7 f5f6 g7g6 b1g6 h7g6 b8g8 g6f6 g8h8 f6e7 h8c3	2097	discoveredCheck veryLong	1
+kitka	6k1/5pp1/2p2q1p/1p1p1P2/2n2QPP/1PP2P2/8/1B4K1 b - - 0 31	f6c3 f4b8 g8h7 f5f6 g7g6 b1g6 h7g6 b8g8 g6f6 g8h8 f6e7 h8c3	2097	veryLong	1
 SLdRj	8/1pk2Q2/2p4p/2Pp4/3P4/4PK2/7q/8 b - - 7 59	c7b8 f7f4 h2f4 e3f4 b8c8 f3g4	2098	queenEndgame	1
 SW8ef	8/1p3p2/p1r4k/P1PR2pP/6P1/8/8/7K b - - 0 51	c6f6 d5d6 h6g7 d6f6 g7f6 h1g2	2098	rookEndgame	1
 k4DaF	8/2R2Bkp/8/6P1/2b5/6K1/2r5/8 b - - 2 38	c4d3 f7c4 g7f8 c7f7 f8g8 c4d3	2098	discoveredCheck	1
@@ -932,19 +880,16 @@ jIFRw	8/5r1k/4p3/4P3/3K4/8/8/6R1 b - - 17 53	f7g7 g1g7 h7g7 d4c5 g7g6 c5c6 g6g5 
 ALWyN	8/p4p1k/1p1ppPqp/7p/4P3/3Q4/P1P5/1K6 b - - 2 38	g6f6 e4e5 f6g6 e5d6 g6d3 c2d3 h7g6 d6d7	2102	discoveredCheck veryLong queenEndgame advancedPawn	1
 JMACn	8/3N2p1/4p2p/8/8/pp2P3/2k2PPP/4R1K1 w - - 0 35	e1e2 c2d1 g1f1 b3b2 e2e1 d1c2	2102	advancedPawn	1
 y2Vyw	6r1/2pn4/p2bb3/3pp2p/1P6/P1PPR1Pk/5P1N/6RK b - - 6 40	d5d4 g3g4 d4e3 g1g3 h3h4 h2f3	2103	discoveredCheck	1
-7nscu	6k1/p6p/8/4b3/P1R5/1P5P/2r1n1BK/6R1 w - - 9 36	h2h1 e2g3 h1h2 g3e4 h2h1 e4f2	2104	discoveredCheck	1
 LqAH2	N7/pp4kp/6p1/2p5/5P1q/3P3b/PPP2pBP/2Q4K w - - 2 31	c1e3 h3g2 h1g2 h4h2 g2h2 f2f1n h2h3 f1e3	2105	underPromotion veryLong advancedPawn	1
 QKh56	rnb1k2r/ppp1nppp/8/b2pP1q1/2BP2RN/2P5/PP4PP/RNBQ2K1 b kq - 1 11	g5h5 c4e2 c8g4 e2g4 h5h4 g2g3 h4g4 d1g4	2105	veryLong	1
 FstgV	r3r1k1/2p2pp1/1nN4p/1P1pP3/p1p2B1P/Rn3PP1/1P2P1K1/3R4 w - - 0 25	f4e3 c4c3 e3b6 c3c2 d1h1 c7b6	2106	advancedPawn	1
 0uMLP	4k3/1b4Br/p1q2P2/1p1p4/1Qpp1pp1/PP6/2PN1PK1/8 b - - 1 37	e8f7 b4e7 f7g6 f6f7 h7g7 f7f8n g6f5 e7g7	2107	underPromotion veryLong advancedPawn	1
 vSczb	r3k2r/p1pn1pb1/Pp1p1q2/1B2p3/3PP1b1/2P1PN1p/1P2Q1PB/R3K2R w KQkq - 2 20	d4e5 h3g2 e2g2 f6f3 g2f3 g4f3	2107	advancedPawn	1
-1Mjtu	r3r3/p1qk3p/bp2p1p1/2p5/3P4/2P2Q2/PP3PPP/3RR1K1 b - - 0 24	a6b7 f3f7 e8e7 d4c5 b7d5 d1d5	2108	discoveredCheck	1
 Z9es2	8/7r/p7/4N3/5p2/1P3Kpk/P6p/7R w - - 4 59	e5g6 h7f7 h1e1 g3g2 e1e8 g2g1n	2108	underPromotion advancedPawn	1
 ZDcHz	8/8/5p2/5P2/8/kpK5/p7/4R3 w - - 0 53	e1d1 b3b2 d1d5 b2b1n c3c2 b1c3 c2c3 a2a1q	2109	underPromotion veryLong rookEndgame advancedPawn rookPawnSeventh	1
 bJSo0	2Rr2k1/1r3bp1/p4p1p/P2PpP2/4Q1P1/q4BK1/7P/2R5 b - - 7 35	d8c8 c1c8 g8h7 d5d6 a3d6 e4b7 e5e4 g3h3	2109	veryLong	1
 dWjBZ	5k2/1R6/4P3/pp6/2p5/1P1r4/P1K5/8 b - - 2 47	c4b3 c2d3 b3a2 b7f7 f8e8 f7f1	2109	rookEndgame	1
 khS38	3q1rk1/R6p/Q1b2br1/1p6/1PpPpR2/2P1N1P1/2B4P/6K1 b - - 0 42	f6d4 f4f8 g8f8 c3d4 d8d4 a6c8	2109	intermezzo	1
-1Bvro	1kr4r/1p5p/pBp1R1p1/Pq1npp2/8/6Q1/1P3PPP/3R2K1 b - - 5 27	d5b6 e6e5 b5c4 e5e4 b8a8 e4c4	2110	discoveredCheck	1
 55aOl	4r1r1/pp6/6k1/6p1/3P1pK1/2P2P2/PP3P2/R5R1 w - - 4 35	a1e1 g8h8 g1h1 e8e1 h1h8 e1g1 g4h3 g1h1 h3g2 h1h8	2110	veryLong rookEndgame	1
 LlQSG	r3r3/1b1qpkBQ/p2p1pp1/1p1n4/8/1P6/1PP2PPP/R4RK1 b - - 3 22	e7e5 g7f6 f7e6 h7h3 e6f6 h3d7	2110	discoveredCheck	1
 QbTG9	6k1/5p1p/1Pq3p1/8/5P1P/4QKP1/8/8 w - - 9 56	f3g4 h7h5 g4g5 g8g7 e3d4 f7f6 d4f6 c6f6	2110	veryLong queenEndgame	1
@@ -955,7 +900,7 @@ b3KGL	7k/8/2Q4p/1p4p1/5p2/P2q1P1P/5PK1/8 b - - 5 41	h8h7 c6e4 d3e4 f3e4 h7g6 g2f
 lY7Ci	8/1p6/8/Pp1k1pp1/1P1p3P/3K2P1/8/8 b - - 0 35	g5h4 g3h4 d5e5 h4h5 e5f6 d3d4 f6g5 d4e5 f5f4 h5h6 f4f3 h6h7 f3f2 h7h8q	2112	veryLong advancedPawn	1
 vX0Tm	8/6p1/P4p1k/1R6/8/1K5p/7r/8 b - - 1 42	h2b2 b3b2 h3h2 b5b8 h6h7 a6a7 h2h1q a7a8q	2112	veryLong rookEndgame advancedPawn	1
 4Ynnp	1rrq1nk1/4np2/4pQ1P/2p1P1N1/p1p5/P2P2P1/5Pb1/R3R1K1 b - - 0 27	e7f5 h6h7 f8h7 f6f7 g8h8 f7h7	2113	advancedPawn	1
-XNxGQ	r3k1r1/8/p4p2/1p1p4/1P1Pb3/P3P1q1/Q2NB1P1/2R2RK1 w q - 0 26	e2f3 g3g2 f3g2 g8g2 g1h1 g2d2 h1g1 d2a2	2113	discoveredCheck veryLong	1
+XNxGQ	r3k1r1/8/p4p2/1p1p4/1P1Pb3/P3P1q1/Q2NB1P1/2R2RK1 w q - 0 26	e2f3 g3g2 f3g2 g8g2 g1h1 g2d2 h1g1 d2a2	2113	veryLong	1
 lNpej	5r1k/p5pp/8/3Qn3/2P2N1q/1P2P3/P3N1B1/R3K3 w - - 7 27	e1f1 e5g4 d5f3 g4h2 f1g1 h2f3 g2f3 g7g5	2113	veryLong	1
 Oq8Yk	8/pp3Qpk/2p4p/2Pp3P/1P4q1/P7/5P2/5K2 b - - 1 35	b7b6 f7g6 g4g6 h5g6 h7g6 c5b6 a7b6 a3a4 g6f6 a4a5 f6e5 a5a6	2114	veryLong queenEndgame	1
 b21Gk	r1bq1k1r/pppnbBRp/3p3B/4p3/3PP3/2N2N2/PPP4P/R2nK3 b Q - 2 10	e7f6 g7h7 f6g7 h7h8 f8f7 h8d8	2114	discoveredCheck	1
@@ -1005,7 +950,7 @@ VPJls	3r4/1b2b1kp/p2R2p1/1p2pp2/8/P1B3NP/1PN2nPK/3R4 b - - 0 36	d8d6 c3e5 g7f7 d
 Go03d	8/8/ppp5/3k2p1/PP1P1pP1/2K2P2/8/8 w - - 0 36	c3d3 a6a5 b4a5 b6a5 d3c3 c6c5 d4c5 d5c5	2129	veryLong	1
 L1VfI	8/8/1K6/2p5/Pp1k4/1P6/8/8 w - - 1 54	b6b5 c5c4 a4a5 c4b3 a5a6 b3b2 a6a7 b2b1q	2129	veryLong advancedPawn	1
 LjBpC	2r3k1/2P2ppp/8/B2p4/8/8/1P3PPP/6K1 b - - 0 31	f7f6 b2b4 g8f8 b4b5 f8e8 b5b6 e8d7 b6b7 c8c7 b7b8n d7c8 a5c7 c8c7 b8a6	2129	underPromotion veryLong advancedPawn	1
-VG0nj	5r1k/1p3Pp1/1p4b1/2n3Pp/7P/2q2P2/2PR2B1/1KBR4 b - - 1 31	f8a8 d2d8 h8h7 f7f8n h7g8 f8g6 a8d8 d1d8	2129	underPromotion discoveredCheck veryLong advancedPawn	1
+VG0nj	5r1k/1p3Pp1/1p4b1/2n3Pp/7P/2q2P2/2PR2B1/1KBR4 b - - 1 31	f8a8 d2d8 h8h7 f7f8n h7g8 f8g6 a8d8 d1d8	2129	underPromotion veryLong advancedPawn	1
 fGf7h	6k1/6b1/2Np3p/2nP2q1/3N2b1/2P3Q1/2B2P2/6K1 w - - 3 40	g3d6 g4f3 d6g3 g5c1 c2d1 c1d1 g1h2 d1h1	2129	discoveredCheck veryLong	1
 Ph1yW	8/1p3k2/6p1/p3K1P1/3Q1P2/2P5/P3q3/8 w - - 9 43	e5d6 e2e7 d6d5 e7e6 d5c5 e6c6	2130	queenEndgame	1
 T0e2U	3k4/1R6/1KP3p1/7p/2P2p2/7P/6r1/8 b - - 3 42	g2b2 b6a7 b2c2 a7b8 c2c4 c6c7	2130	rookEndgame advancedPawn	1
@@ -1019,7 +964,7 @@ cj69n	rn2k3/ppp1np1r/1b2b2p/4q3/2B1P3/1QP1B3/PP1N2PN/R4RK1 w q - 0 16	c4e6 b6e3 
 s4Gbh	8/3r4/8/5R2/2pkp1Pp/5p1P/1PK2P2/8 b - - 1 59	d7d5 f5d5 d4d5 c2d2 d5d4 g4g5	2133	rookEndgame	1
 u36ua	5k2/1N3p2/3Pn2p/PBp3b1/2P1p1P1/8/3K4/8 w - - 3 49	d2c3 e4e3 c3d3 e6d4 b7c5 e3e2	2133	advancedPawn	1
 xY7Jh	4Q3/6pk/4pp1p/3p4/3P4/2P1PKPr/1R3P2/6q1 w - - 2 40	e8e6 g1d1 b2e2 d1h1 f3f4 g7g5 f4g4 h6h5 g4f5 h1f3	2133	veryLong	1
-PO05t	2R5/4rRpk/rB2P2p/p2P4/P3n3/2P3nP/2P3P1/6K1 b - - 4 35	e7f7 e6f7 a6b6 f7f8n h7g8 f8d7 g8f7 d7b6	2134	underPromotion discoveredCheck veryLong advancedPawn	1
+PO05t	2R5/4rRpk/rB2P2p/p2P4/P3n3/2P3nP/2P3P1/6K1 b - - 4 35	e7f7 e6f7 a6b6 f7f8n h7g8 f8d7 g8f7 d7b6	2134	underPromotion veryLong advancedPawn	1
 2ugjE	8/8/7p/6p1/Ppk3P1/4K3/P7/8 w - - 4 47	e3f3 c4c5 f3e2 c5b6 e2d3 b6a5 d3c2 a5a4	2135	veryLong	1
 UE1U6	k3r2r/n3N1p1/1Q1p4/5p2/5P2/P5KP/1Bq5/R4R2 w - - 1 30	b2d4 h8h3 g3h3 e8h8 h3g3 c2h2 g3f3 h8h3	2135	veryLong	1
 nufsM	8/2p4p/2p5/pp4PP/P7/1k4K1/8/8 b - - 0 39	b5a4 g5g6 h7g6 h5h6 a4a3 h6h7	2135	advancedPawn	1
@@ -1051,22 +996,20 @@ UjqNK	2rqr3/pb3pk1/1p2p1Pp/4R3/3p4/2PQ4/PPB3PP/4R1K1 b - - 0 20	d4c3 g6f7 d8d3 f
 X7vxM	1r3rk1/pp2ppbp/5np1/nq6/8/P4NP1/1B3PBP/1R1Q1RK1 b - - 1 17	b5d5 d1d5 f6d5 b2g7 g8g7 b1b5 d5e3 f2e3	2143	veryLong	1
 m6Nhy	2k2b1r/pp6/2pr1p2/4qP2/4B3/1QP1p1PP/PP2P1K1/3R1R2 w - - 2 23	d1d6 e5e4 f1f3 f8d6 b3e6 e4e6	2143	intermezzo	1
 8ko0O	8/pp5p/8/2Q5/k2P4/P1p4P/6PK/3q4 b - - 4 44	d1b3 c5a7 a4b5 a7b7 b5c4 b7f7 c4d4 f7b3	2144	veryLong queenEndgame	1
-dnCYO	3k4/7R/p3pqp1/3pN1p1/1p1P4/4P3/1P4PP/6K1 b - - 0 29	f6f5 e5f7 d8d7 f7h6 d7c6 h6f5	2144	discoveredCheck	1
 tv86C	2r2k2/p4p2/4p1p1/q2pP2r/3P4/1Q5P/PR6/1K3R2 b - - 3 28	c8c3 b3b8 f8g7 f1f7 g7f7 b2b7 c3c7 b7c7 a5c7 b8c7	2144	veryLong	1
 NXJiL	r1bqkb1r/pp1ppp1p/2n2np1/1P6/5B2/2Q5/P1P1PPPP/RN2KBNR b KQkq - 0 6	c6a5 f4c7 f6d5 c7d8 d5c3 d8a5	2145	trappedPiece	1
-fFouR	r7/p2R3R/1p2p1p1/2b5/2B3kP/1P6/P1P2rP1/6K1 w - - 1 27	c4e6 g4g3 d7d3 f2f3 g1h1 f3d3 c2d3 a8e8 h7f7 e8e6	2145	discoveredCheck veryLong	1
-O6mCk	2Q2rk1/1R1P4/p6p/3b4/8/4prK1/P7/8 w - - 3 44	g3g2 f8c8 d7c8q f3f8 g2g3 f8c8	2146	discoveredCheck	1
+fFouR	r7/p2R3R/1p2p1p1/2b5/2B3kP/1P6/P1P2rP1/6K1 w - - 1 27	c4e6 g4g3 d7d3 f2f3 g1h1 f3d3 c2d3 a8e8 h7f7 e8e6	2145	veryLong	1
 TkqYU	8/2p1kp1p/1p4p1/pP1K2P1/2P5/1r5P/2R5/8 b - - 1 39	b3h3 d5c6 e7d8 c2d2 d8c8 d2d7	2146	rookEndgame	1
 GkIEi	8/k2q4/8/p1p2P2/P6Q/1P1p4/5KP1/8 w - - 0 49	f2e1 d7e8 e1f2 e8e2 f2g1 d3d2	2147	queenEndgame advancedPawn	1
 HFfpI	5rk1/2q2p2/5pbp/2n5/6Q1/4R3/P4PPP/RN4K1 w - - 0 26	g4d4 c5b3 d4c3 c7c3 b1c3 b3a1	2148	trappedPiece	1
-Jmw8Y	3kr1r1/1qp1bR2/pp2pNnp/4P3/2PP4/3QB3/PP4PP/R5K1 w - - 3 24	f6e8 g6f4 d3f1 g8g2 g1h1 g2f2 d4d5 f2f1	2148	discoveredCheck veryLong	1
+Jmw8Y	3kr1r1/1qp1bR2/pp2pNnp/4P3/2PP4/3QB3/PP4PP/R5K1 w - - 3 24	f6e8 g6f4 d3f1 g8g2 g1h1 g2f2 d4d5 f2f1	2148	veryLong	1
 NTHVJ	3bb1k1/ppn3q1/2p5/5Q2/2P1BN2/6P1/PP3P1P/6K1 b - - 1 26	g7g5 f5h7 g8f8 h7c7 d8c7 f4e6 f8e7 e6g5	2148	veryLong	1
 P83S7	8/1k6/1pR5/4P3/3P4/Pr5r/3R4/3K4 w - - 1 39	c6c2 h3h1 d1e2 h1h2 e2e1 b3b1 d2d1 h2h1	2148	veryLong rookEndgame	1
 TGjcQ	8/6kp/8/P3q3/3p4/3Qp1PP/5rRK/8 w - - 3 49	a5a6 f2g2 h2g2 e3e2 a6a7 e2e1n g2f1 e1d3	2148	underPromotion veryLong advancedPawn	1
 jHPKE	8/1ppk1Q2/p7/q4p2/2P4p/1P3P1K/8/8 b - - 3 38	d7c6 f7e6 c6c5 e6f5 c5b6 f5a5	2148	queenEndgame	1
 8yuZL	8/R4p2/6pk/4K3/5P2/p6r/7P/8 w - - 11 52	a7f7 h3h5 f4f5 h5f5 f7f5 g6f5	2149	rookEndgame	1
 uI1kO	r2q1rk1/1b1n2bp/4pnp1/p1p1p3/PpP5/1P3NP1/1BQ2PBP/RN3RK1 w - - 0 15	f3e5 b7g2 g1g2 d7e5 b2e5 f6g4 e5g7 f8f2 c2f2 g4f2	2149	veryLong intermezzo	1
-3TRc9	r2qkbnr/ppp1pppp/6N1/3P4/3P4/2N5/PP1Q1PPP/n1BK1B1R b kq - 0 9	h7g6 f1b5 c7c6 d5c6 a7a6 c6c7	2151	discoveredCheck advancedPawn	1
+3TRc9	r2qkbnr/ppp1pppp/6N1/3P4/3P4/2N5/PP1Q1PPP/n1BK1B1R b kq - 0 9	h7g6 f1b5 c7c6 d5c6 a7a6 c6c7	2151	advancedPawn	1
 UjW9S	r5k1/1p3pp1/rpp1P2p/2q5/3pQ3/1P1P3P/1P1K2P1/4RR2 b - - 2 25	a6a2 e6f7 g8h8 e4e8 h8h7 f7f8n	2151	underPromotion advancedPawn	1
 UxkRN	2rr2k1/1p4bp/p1n3p1/5p2/QP2b3/P3BNP1/q3PPBP/3R1RK1 w - - 1 22	f3g5 e4c2 d1d8 c8d8 g2c6 c2a4	2151	trappedPiece	1
 qimKa	8/p2R4/1b6/2k5/8/4p3/4K3/8 w - - 69 93	e2e3 c5c6 d7d4 c6b5 e3e4 b6d4 e4d4 b5b4 d4d3 b4b3 d3d2 b3b2	2151	discoveredCheck veryLong	1
@@ -1075,7 +1018,7 @@ rdbLe	r5rk/p6p/2Pb1p1p/2pPp3/4P1bP/P4N2/4BP2/R2Q1RK1 w - - 2 23	f3e5 g4f3 g1h2 d
 LL3W6	6k1/5p2/2p3pp/p1P5/4p1P1/P3PP1P/6K1/8 b - - 0 31	f7f5 g4f5 g6f5 f3e4 f5e4 g2g3 g8f7 g3f4	2153	veryLong	1
 NwgsU	r3R1k1/3P3p/2P3p1/1P1b2P1/7P/8/5p1K/8 b - - 1 44	g8f7 e8a8 f2f1q a8f8 f7f8 d7d8q f8g7 d8d5	2153	veryLong advancedPawn	1
 sdmY3	8/3Q2k1/p6p/1p4q1/6P1/P4PK1/8/8 b - - 0 50	g7g6 f3f4 g5c5 f4f5 g6f6 d7e6 f6g7 e6g6	2153	veryLong queenEndgame	1
-8nPOP	5rk1/p2RR2p/1q4pb/3p4/1p3Pp1/1P6/PBP3KP/8 b - - 1 32	b6c6 e7g7 h6g7 d7g7 g8h8 g7g6 c6c3 b2c3	2155	discoveredCheck veryLong	1
+8nPOP	5rk1/p2RR2p/1q4pb/3p4/1p3Pp1/1P6/PBP3KP/8 b - - 1 32	b6c6 e7g7 h6g7 d7g7 g8h8 g7g6 c6c3 b2c3	2155	veryLong	1
 JstFY	3r1k2/6p1/1pB1RPKp/8/Pr6/2p3P1/7P/8 b - - 0 45	c3c2 f6g7 f8g8 e6e8 d8e8 c6d5 e8e6 d5e6	2155	veryLong advancedPawn	1
 BskIL	6k1/5p1p/6p1/8/3R1P2/1r4P1/2p4P/3R2K1 w - - 0 34	d1e1 b3b1 d4e4 b1d1 g1f2 c2c1q	2156	rookEndgame advancedPawn	1
 LLRBU	8/4k3/1p1P4/p1p1P3/P7/1PKR4/3N2rr/8 b - - 0 61	e7d7 e5e6 d7e6 d6d7 g2d2 d7d8n	2156	underPromotion advancedPawn	1
@@ -1090,11 +1033,9 @@ MAcHA	8/pp5R/2p1R3/2qp2kp/8/2P4P/PP3pPK/8 w - - 0 40	h7g7 g5f5 g7g6 f2f1n h2h1 f
 fxIRb	8/5p1p/3P4/2R1Pkp1/pp1K4/1r5P/6P1/8 b - - 0 44	f5e6 c5c7 b3b1 c7e7 e6f5 e7f7	2157	rookEndgame	1
 lUD5b	4Q3/2k5/p7/1p2P3/3p4/2q3P1/5PKP/8 w - - 0 43	e5e6 c3c6 e8c6 c7c6 g2f3 b5b4	2157	queenEndgame	1
 rT5ao	6k1/3R4/P7/8/7p/6pP/1K6/6r1 b - - 3 47	g1g2 b2b3 g2f2 d7d8 g8f7 a6a7	2157	rookEndgame advancedPawn	1
-zl7jU	r4b1r/ppkb2pp/2p1q3/4P3/5P2/6Q1/PPPB2PP/1K1R3R b - - 0 17	a8d8 f4f5 e6f5 e5e6 f8d6 d2a5	2157	discoveredCheck	1
 A2QL1	2r2rk1/3b3p/4pRp1/3pP1P1/1p1Q4/pP1P3P/1qP1R1BK/8 w - - 1 36	d4a7 a3a2 a7d7 a2a1q d7e6 g8h8	2158	advancedPawn	1
-JfCkq	r3k2r/6p1/p1p5/1p1pP3/8/1BP3Pb/PP1N1q1P/R2QR2K w kq - 6 22	e1g1 f2h2 h1h2 h3f1 d1h5 h8h5	2158	discoveredCheck	1
-QtzoM	r2q1rk1/pppb1pp1/2n1p2p/3nP1N1/2QP3P/2PB4/P4PP1/R1B1K2R b KQ - 1 12	h6g5 d3h7 g8h7 h4g5 h7g8 c4d3	2158	discoveredCheck intermezzo	1
-qFgsQ	1r3r1k/3RN1P1/p6p/1pp2P2/2n1P3/1Pq2N2/P1P5/1K6 b - - 0 28	h8h7 g7f8n b8f8 e7d5 c3g7 d7g7	2158	underPromotion discoveredCheck advancedPawn	1
+QtzoM	r2q1rk1/pppb1pp1/2n1p2p/3nP1N1/2QP3P/2PB4/P4PP1/R1B1K2R b KQ - 1 12	h6g5 d3h7 g8h7 h4g5 h7g8 c4d3	2158	intermezzo	1
+qFgsQ	1r3r1k/3RN1P1/p6p/1pp2P2/2n1P3/1Pq2N2/P1P5/1K6 b - - 0 28	h8h7 g7f8n b8f8 e7d5 c3g7 d7g7	2158	underPromotion advancedPawn	1
 Kp5Ai	6r1/3p1p2/2n1p3/p1PbP3/Pp3Pkp/1P2R1P1/4B3/6K1 b - - 3 44	g4h3 g3g4 d5f3 e2f3 h3g3 f3c6	2159	discoveredCheck	1
 SjCvU	6k1/5pp1/8/2p5/2P1KP2/2QP4/2P5/7q w - - 4 49	e4e5 h1c6 f4f5 c6f6 e5d5 f6c3	2159	queenEndgame	1
 UeIlz	8/8/1p1k4/p2P4/1K1Pp3/PP2P3/4Q3/1q6 w - - 0 40	b4c4 b6b5 c4b5 b1d3 e2d3 e4d3	2159	queenEndgame	1
@@ -1122,13 +1063,12 @@ FC6ET	4rq2/p2Rb1pk/2Q1Prp1/8/8/P5p1/1P3PBP/4R1K1 w - - 0 28	f2g3 e7c5 g1h1 e8e6 
 Go2mi	1r3rk1/2p3p1/p1bp1pPp/4nN1P/4P3/2q2P2/2P1B3/2QK2RR b - - 5 27	b8b2 f5e7 g8h8 c1h6 g7h6 g6g7 h8h7 g7f8n h7h8 g1g8	2167	underPromotion veryLong advancedPawn	1
 imb4x	6r1/8/4R1P1/3k3P/2p5/8/1P1p2r1/1K2R3 w - - 0 49	e6e5 d5d6 e5e6 d6d7 e6e7 d7d8	2167	rookEndgame	1
 xXMAY	r1b2k2/ppQ4p/7P/4p3/3p4/4P3/P2P1Pq1/BN1K3R w - - 0 24	h1e1 c8g4 f2f3 g2f3 d1c1 a8c8 c7c8 g4c8	2167	veryLong	1
-zIDr1	Qn5r/p2k1Bp1/3p4/4pn1p/6K1/3qP3/P4PPP/R1B3NR w - - 0 21	g4f3 f5d4 f3g3 h5h4 g3h3 d3f5 g2g4 h4g3 h3g2 f5f2	2167	discoveredCheck veryLong	1
+zIDr1	Qn5r/p2k1Bp1/3p4/4pn1p/6K1/3qP3/P4PPP/R1B3NR w - - 0 21	g4f3 f5d4 f3g3 h5h4 g3h3 d3f5 g2g4 h4g3 h3g2 f5f2	2167	veryLong	1
 CVd1E	8/1R6/p5P1/4k3/r5PK/8/1p6/8 b - - 0 44	e5f6 g6g7 b2b1r g7g8n f6g6 b7b1	2168	underPromotion rookEndgame advancedPawn	1
 Jkwkh	6Q1/pp6/4krR1/3p4/2qP4/b1r1P2P/1P6/4K3 b - - 3 34	e6f5 g6g5 f5e4 g5e5 e4d3 g8h7 f6g6 h7g6	2168	veryLong	1
 MDlLd	8/8/4KP2/2k5/3p4/3Q4/8/6q1 b - - 3 54	g1g4 d3f5 g4f5 e6f5 c5d6 f5g6 d6d7 f6f7 d7e7 g6g7	2168	veryLong queenEndgame advancedPawn	1
 QuaNh	8/7p/4R3/pr5k/1b6/3p1N2/6PK/8 b - - 0 48	b5d5 h2h3 d5g5 g2g4 g5g4 e6e5 h5g6 h3g4	2168	veryLong	1
 hNE2K	8/2R5/5Kpk/8/P3r3/2p5/8/8 w - - 1 44	c7c3 e4f4 f6e5 f4a4 c3h3 h6g5	2169	rookEndgame	1
-GahZf	4k3/5Rp1/p5P1/2Np4/4p3/BKp5/P2q3P/8 b - - 3 45	c3c2 f7f8 e8f8 c5e4 f8e8 e4d2	2170	discoveredCheck	1
 leIQQ	8/6p1/5pk1/4p3/1r2P2P/1P2R1K1/1P6/8 w - - 1 36	g3g4 f6f5 g4f3 f5f4 e3d3 g6h5	2170	rookEndgame	1
 9O1op	r5k1/p1pq1ppp/2nb4/5b2/2P5/1QBP1B2/PP3PPP/4R1K1 b - - 0 18	a8e8 e1e8 d7e8 f3c6 e8c6 b3b8 d6f8 c3b4	2171	veryLong	1
 go3kJ	8/3P1k2/2P3q1/p4p1p/5p2/1P6/P2r2PP/3R2RK b - - 2 36	d2d1 g1d1 f4f3 g2f3 g6c6 d7d8n f7f6 d8c6	2171	underPromotion veryLong advancedPawn	1
@@ -1139,7 +1079,7 @@ VYYUZ	8/2Q5/4q1k1/3pPp2/2p2P1P/7K/8/8 b - - 0 47	d5d4 h4h5 g6h6 c7d6 e6d6 e5d6 c
 ogkhw	8/8/8/Pk1p1ppp/1P1K4/7P/6P1/8 b - - 1 37	g5g4 h3g4 f5g4 d4d5 h5h4 d5e4 h4h3 g2h3 g4h3 e4f3	2172	veryLong	1
 HFOY2	r3r1k1/2q2p1p/2b2Rp1/2ppP3/8/P1pP2Q1/P3B1PP/5RK1 b - - 1 23	d5d4 e5e6 c7g3 e6f7 g8g7 f7e8n a8e8 h2g3	2173	underPromotion veryLong advancedPawn	1
 Iwo3x	1k1r3r/pp3pp1/2pb4/2P1Pb2/QPq2Pp1/P5P1/6B1/R1B1R1K1 w - - 0 21	c5d6 f5c2 a4a5 b7b6 b4b5 b6a5	2173	trappedPiece	1
-K50Xu	7k/1p3r2/pb5p/4pq2/2Q1p3/2P1P1PK/1P2N1B1/3R4 w - - 1 41	h3h2 f5h5 g2h3 f7f2 h2g1 b6e3 d1d8 f2f8 g1h2 f8d8	2173	discoveredCheck veryLong	1
+K50Xu	7k/1p3r2/pb5p/4pq2/2Q1p3/2P1P1PK/1P2N1B1/3R4 w - - 1 41	h3h2 f5h5 g2h3 f7f2 h2g1 b6e3 d1d8 f2f8 g1h2 f8d8	2173	veryLong	1
 Vmexl	r2qr3/1b2bp1k/3p1npB/pp6/2p1P2Q/P2P3P/BPP3P1/R4RK1 b - - 3 22	e8h8 h6f8 h7g8 f8e7 h8h4 e7d8 a8d8 f1f6	2173	discoveredCheck veryLong	1
 zBiwd	2rq1r2/1p1b1ppk/p2p3p/3NpP1Q/4P3/1N1P3R/PP4PP/7K b - - 4 24	d7c6 f5f6 c6d5 f6g7 d8f6 g7f8n	2173	underPromotion advancedPawn	1
 1jXPy	1r1qkb1r/pp1bppp1/2n2n2/1B1pN2p/3P4/1QN1P3/PP3PPP/R1B1K2R w KQk - 3 10	c3d5 c6e5 d4e5 f6d5 b5d7 d8d7	2174	intermezzo	1
@@ -1163,16 +1103,13 @@ jBlEo	2r1r1k1/pp1b3p/3Bp1p1/q1Pnb3/8/1PN4P/P2Q1PP1/2RR2K1 w - - 0 24	c3d5 a5d2 d
 4ruKP	8/8/1P6/p6P/P1p2R2/3k4/7r/3K4 w - - 7 61	d1c1 h2h1 c1b2 c4c3 b2b3 h1b1 b3a2 c3c2	2181	veryLong rookEndgame advancedPawn	1
 7iEhE	7n/8/8/4kPK1/7P/8/8/8 b - - 2 59	e5d6 g5f6 d6d7 f6g7 d7e7 g7h8	2181	trappedPiece	1
 CWYvh	8/8/p1P5/1p1nk3/5pK1/1P2pB1P/8/8 w - - 4 45	f3d5 e3e2 c6c7 e2e1q c7c8q e1g3 g4h5 e5d5	2181	veryLong advancedPawn	1
-mt3R2	3b4/8/kpK5/6p1/1pP3P1/3B4/8/8 b - - 9 50	b4b3 c6d7 d8f6 c4c5 a6a5 c5c6 f6e5 c6c7 e5c7 d7c7	2181	discoveredCheck veryLong advancedPawn	1
-pZOdt	2rr1k2/ppq2pp1/4R2p/3n3P/8/P4Q2/1P3PP1/2BR2K1 b - - 0 28	d5f4 d1d8 c7d8 c1f4 f7e6 f4g5 f8e8 g5d8	2181	discoveredCheck veryLong	1
-sRODR	2k1r2r/p4p2/1p1p2pp/1Np5/7P/P7/1PP2Pb1/2KRR3 b - - 1 25	g2f3 b5d6 c8d7 d6e8 f3d1 e8f6	2181	discoveredCheck	1
-Uf63H	r1bq3r/8/p4k2/1p1p3Q/8/6R1/PP4P1/5R1K b - - 1 30	f6e6 g3g6 e6e7 f1f7 e7f7 g6h6	2182	discoveredCheck	1
+mt3R2	3b4/8/kpK5/6p1/1pP3P1/3B4/8/8 b - - 9 50	b4b3 c6d7 d8f6 c4c5 a6a5 c5c6 f6e5 c6c7 e5c7 d7c7	2181	veryLong advancedPawn	1
+pZOdt	2rr1k2/ppq2pp1/4R2p/3n3P/8/P4Q2/1P3PP1/2BR2K1 b - - 0 28	d5f4 d1d8 c7d8 c1f4 f7e6 f4g5 f8e8 g5d8	2181	veryLong	1
 tKUlE	r6r/pp2Ppk1/2pP4/6p1/2B2n2/8/PP3PbN/2R1R1K1 b - - 4 30	h8h2 g1h2 a8h8 h2g3 h8h3 g3g4 g7f6 e7e8n f6g6 c4f7	2182	underPromotion veryLong advancedPawn	1
 j4kxM	8/8/8/p4R2/kp1K4/2p5/8/8 w - - 2 48	d4c4 c3c2 f5f1 a4a3 c4d3 a3b2 f1f2 b4b3	2183	veryLong rookEndgame advancedPawn	1
 S1cJm	4r1k1/5ppp/4r3/Q7/1R6/2PqP3/P4PPP/1R3K2 w - - 6 27	f1e1 e6e3 f2e3 e8e3 e1f2 e3e2 f2g1 d3e3 g1h1 e2e1 b1e1 e3e1	2184	veryLong	1
 ZxrQW	1k4rr/1p4q1/p3Q3/3PP3/P1P1pp1p/8/1P3RPP/R5K1 w - - 0 27	e6f6 e4e3 f6g7 e3f2 g1f2 g8g7	2184	advancedPawn	1
 fY3QO	5rk1/R5p1/8/1P6/P1P2p2/7P/R4nPK/3r4 w - - 0 35	g2g3 d1h1 h2g2 f4f3 g2f2 h1h2 f2e3 h2a2	2184	veryLong	1
-jwUQH	2r5/2r2pk1/1q1p1Rp1/pp1Pn1Pp/4BQ1P/P1P5/1P2R3/K7 b - - 1 36	b5b4 f4e5 b6g1 f6f1 d6e5 f1g1	2184	discoveredCheck	1
 qpTCM	7k/p1p3b1/2p5/2P4p/PP2pp2/5P2/1BK3PP/8 b - - 1 33	e4e3 b2g7 h8g7 g2g3 e3e2 c2d2 e2e1r d2e1 f4g3 h2g3	2184	veryLong	1
 zQ4gL	8/2R5/1p1Pk3/2r1p3/2p5/4PKP1/8/8 w - - 3 55	c7b7 c4c3 d6d7 e6e7 d7d8r e7d8	2184	rookEndgame	1
 ilKTa	2Q5/2Ppkp2/1q2p3/p2p2P1/8/r7/5P2/6K1 b - - 0 35	a3c3 c8d8 e7d6 c7c8n c3c8 d8b6	2185	underPromotion advancedPawn	1
@@ -1180,7 +1117,6 @@ nUjRb	5q2/p4pkp/6p1/4Pp2/3Q3P/6P1/6K1/8 b - - 2 43	f7f6 d4d7 g7h6 e5e6 f8b4 e6e7
 ne3Rh	r2q1rk1/pp3ppp/2nb4/4p3/3P4/2PB1Q1P/P4PP1/R1B1R1K1 w - - 0 14	d4e5 c6e5 e1e5 d6e5 f3f5 g7g6 f5e5 d8d3 c1h6 f7f6 e5e6 f8f7	2185	veryLong	1
 q7CE6	8/8/P1N5/2b2k2/P4p1p/2p1pP1P/4K3/8 w - - 0 41	c6b4 c5b4 a6a7 c3c2 a7a8q c2c1n e2d1 e3e2 d1c2 e2e1q	2185	underPromotion veryLong advancedPawn	1
 0J3Fi	8/p5pk/1p5p/3Q4/3P4/8/P4PK1/2q5 b - - 3 30	c1g5 d5g5 h6g5 g2f3 h7g6 f3e4	2186	queenEndgame	1
-VVKrV	B6k/p1b3p1/1p5p/2p1Pb2/1P2nP2/1Q2P3/1P3q2/2KR2R1 w - - 1 24	b3f7 f2e3 c1b1 e4d6 f7f5 d6f5	2186	discoveredCheck	1
 WNpeW	1kr5/4Rppp/PP1n4/2B5/8/6P1/3p2KP/8 b - - 0 35	d2d1q c5d6 d1d6 a6a7 b8a8 b6b7 a8a7 b7c8n	2186	underPromotion veryLong advancedPawn	1
 uavg9	8/5pk1/4p1p1/3pP2p/1pqQ3P/2P3P1/1P3P2/6K1 b - - 1 41	b4c3 d4c4 d5c4 b2c3 g6g5 h4g5 g7g6 f2f4	2186	veryLong intermezzo queenEndgame	1
 LT9K2	2rq1rk1/6b1/2np2p1/R5Pp/1PBnNN2/8/1P1B3P/3Q2K1 b - - 2 25	g8h7 d1h5 g6h5 g5g6 h7h8 a5h5 g7h6 h5h6 h8g7 h6h7	2187	veryLong	1
@@ -1200,7 +1136,6 @@ k4ywI	8/k3p3/8/5Qp1/7p/5P2/6PK/2q5 b - - 2 58	c1f4 f5f4 g5f4 h2h3 a7b6 h3g4	2192
 0t8cJ	4r3/pR1b2pp/1bp1k3/8/P7/2P3B1/4rPPP/3R2K1 b - - 2 22	d7c8 d1d6 e6f5 b7f7 f5g5 f7g7 g5f5 g7f7	2193	veryLong	1
 QAI6L	8/5q2/1p1Q4/6pk/p2P3p/2P2P1K/1P4P1/8 w - - 8 47	d6b6 f7f4 g2g4 h4g3 h3g2 f4h4	2193	queenEndgame	1
 jG7Tx	r1b2r2/1p4k1/pq6/3Pp1Q1/2B2pP1/P4Pb1/1P6/3R1K2 b - - 0 30	g7f7 d5d6 c8e6 c4e6 f7e6 g5e7	2193	discoveredCheck	1
-y8CLu	2r2rk1/2b2ppp/p5q1/3p3n/1P6/P1B1PPN1/2R2P1P/2Q2RK1 w - - 9 23	c3d4 c7g3 c2c8 g3c7 g1h1 f8c8	2193	discoveredCheck	1
 xVn7h	r2qrbk1/pp3p1p/4bp1Q/3pn3/N2N4/1P4P1/P3PPBP/R4RK1 w - - 3 18	h6h5 e6g4 h5h4 h7h5 h2h3 e5g6 h3g4 g6h4	2194	veryLong trappedPiece	1
 ggYes	8/p4pkp/2q3p1/8/1P6/P3Q1PK/7P/8 b - - 11 37	c6e6 e3e6 f7e6 h3g4 g7f6 g4f4	2195	queenEndgame	1
 KNJhb	8/p5p1/4kpp1/8/5P1P/1P3P2/r3pK2/4R3 w - - 2 36	e1e2 a2e2 f2e2 e6f5 e2e3 a7a5 e3d3 f5f4	2196	veryLong rookEndgame	1
@@ -1218,7 +1153,7 @@ mVTWR	6k1/6pp/3N4/2B5/1P1p4/P3p3/3rr1PP/6RK w - - 0 32	d6c4 e2g2 g1g2 d2d1 g2g1 
 vVlEr	8/8/6p1/6kp/8/5prP/1NK3P1/6R1 w - - 0 46	b2d3 g3g2 g1g2 f3g2 d3e1 g2g1n	2198	underPromotion advancedPawn	1
 MJcRm	4k3/1p6/3QP1p1/p1P1K2p/P6q/8/8/8 b - - 1 50	h4e7 d6b8 e7d8 b8b7 d8g5 e5d6 g5f4 d6c6	2199	veryLong queenEndgame	1
 Y7GFT	2r2rk1/1Q3ppp/1p6/3R4/8/7P/Pq4P1/5RK1 w - - 3 25	f1f7 b2c1 g1h2 f8f7 b7c8 c1c8	2199	intermezzo	1
-ZMDxu	r1q2r1k/1pp2Npp/3P4/p4bB1/1nB5/NQ6/PP3bPP/2K4R b - - 2 18	h8g8 d6d7 c8d7 f7e5 g8h8 e5d7	2199	discoveredCheck advancedPawn	1
+ZMDxu	r1q2r1k/1pp2Npp/3P4/p4bB1/1nB5/NQ6/PP3bPP/2K4R b - - 2 18	h8g8 d6d7 c8d7 f7e5 g8h8 e5d7	2199	advancedPawn	1
 bl4L6	1rbq2k1/1p2p1bp/p4np1/2pn2N1/2BpN2Q/2P5/PP4PP/R1B3K1 b - - 4 18	b7b5 e4f6 e7f6 h4h7 g8f8 h7g6 d8e8 g5h7	2199	veryLong	1
 e21xx	3r4/P1k2p1p/1R4p1/2K1p1P1/PP2P2P/3p1P2/8/8 w - - 0 47	b6c6 c7b7 a7a8q b7a8 c5b6 d3d2 b6c7 d8d7 c7d7 d2d1q d7c7 d1a4	2199	veryLong rookEndgame advancedPawn	1
 gHFLT	8/8/2P2pp1/1q4k1/8/8/6Q1/6K1 b - - 1 42	g5f5 c6c7 b5b6 g2f2 b6f2 g1f2	2199	queenEndgame advancedPawn	1
