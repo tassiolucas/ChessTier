@@ -31,6 +31,7 @@ class LessonPackOffMainTest {
         lessonPacks = { floor ->
             synchronized(reads) { reads += floor to Thread.currentThread().name }
             File(dir + "floor-${floor.toString().padStart(2, '0')}.tsv").takeIf { it.exists() }?.let { LessonPack.parse(it.readText()) }
+                ?.let { main -> File(dir + "floor-${floor.toString().padStart(2, '0')}-built.tsv").takeIf { it.exists() }?.let { b -> LessonPack.parse(b.readText())?.let { main + it } } ?: main }
         },
     ).also { it.initialize(); it.onDevShake(); it.confirmDevMode() }
 

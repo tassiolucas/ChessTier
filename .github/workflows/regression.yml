@@ -4,12 +4,16 @@ name: Regressivo
 # Disparo manual: Actions > Regressivo > Run workflow (ou `gh workflow run regression.yml`).
 # Agendado: TODA NOITE na main, 06:17 UTC (03:17 BRT). Cada shard roda todos os testes e coleta todas as falhas
 # (gradle --continue, matrix sem fail-fast); o job "regressivo" publica no Step Summary a lista completa de falhas de todos os shards.
+# UM build por run: o job `build` compila (shared, desktop e APK debug) e publica `build-cache` e `apk-debug`; `shared` e os
+# shards restauram o build e só rodam testes (scripts/ci/sem-recompilar.sh reprova se algum compile* executar). O run de uma
+# tag/SHA publica o mesmo `apk-debug` que o gate nas qaboxes usa (scripts/work/qa/apk-do-sha.sh, docs/qa/atalhos.md).
+# Os shards são repartidos por tempo (composeApp/src/desktopTest/shard-tempos.txt).
 on:
   workflow_dispatch:
     inputs:
       shards:
         description: "Number of parallel shards for the desktop suite (JSON array of indexes)"
-        default: "[0,1,2]"
+        default: "[0,1,2,3,4]"
   schedule:
     # todo dia 06:17 UTC = 03:17 BRT. Minuto :17 de propósito: o GitHub atrasa/descarta schedules no :00 sob carga
     # (em 02/12 o '0 6 * * *' não disparou). Schedule sempre roda no branch padrão, a main.
@@ -18,12 +22,17 @@ on:
 permissions:
   contents: read
 
+# `shell: bash` explícito liga o pipefail: sem ele `gradlew | tee` esconderia a falha do Gradle (o tee sai 0).
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: regressivo-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  shared:
+  build:
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 120
     steps:
@@ -31,7 +40,47 @@ jobs:
       - uses: ./.github/actions/setup-ci
         with:
           google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
-      - run: ./gradlew :shared:jvmTest --no-daemon --continue
+      - uses: ./.github/actions/build-compartilhado
+        with:
+          modo: preparar
+      - name: Compilar tudo uma vez
+        run: >
+          ./gradlew :shared:jvmTestClasses :composeApp:desktopTestClasses :composeApp:assembleDebug
+          --no-daemon --console=plain | tee build.log
+      - name: Tarefas compile* deste build
+        if: always()
+        run: grep -E '^> Task :[^ ]*compile' build.log >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: ./.github/actions/build-compartilhado
+        with:
+          modo: publicar
+      - name: APK debug com o SHA no nome
+        run: |
+          mkdir -p apk-debug
+          cp composeApp/build/outputs/apk/debug/*.apk "apk-debug/ChessTier-debug-${GITHUB_SHA::8}.apk"
+          echo "$GITHUB_SHA" > apk-debug/SHA
+      - name: Publicar APK debug
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-debug
+          path: apk-debug/
+          retention-days: 7
+          if-no-files-found: error
+
+  shared:
+    needs: build
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-ci
+        with:
+          google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      - uses: ./.github/actions/build-compartilhado
+        with:
+          modo: restaurar
+      - run: ./gradlew :shared:jvmTest --no-daemon --continue --console=plain | tee gradle.log
+      - name: Sem recompilação
+        run: scripts/ci/sem-recompilar.sh gradle.log
       - uses: ./.github/actions/report
         if: always()
         with:
@@ -39,17 +88,21 @@ jobs:
           always-upload: "true"
 
   desktop:
+    needs: build
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(inputs.shards || '[0,1,2]') }}
+        shard: ${{ fromJSON(inputs.shards || '[0,1,2,3,4]') }}
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-ci
         with:
           google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      - uses: ./.github/actions/build-compartilhado
+        with:
+          modo: restaurar
       # screenTests=all: logic + screens + tour + simulator, split in shards by test class.
       - name: desktopTest completo (shard ${{ matrix.shard }})
         # Teto do passo folgado (110) dentro do teto do job (120): só serve de rede de segurança. Teste travado é morto pelo watchdog
@@ -58,7 +111,9 @@ jobs:
         run: >
           ./gradlew :composeApp:desktopTest -PscreenTests=all
           -PshardIndex=${{ matrix.shard }} -PshardCount=${{ strategy.job-total }}
-          --no-daemon --continue
+          --no-daemon --continue --console=plain | tee gradle.log
+      - name: Sem recompilação
+        run: scripts/ci/sem-recompilar.sh gradle.log
       - uses: ./.github/actions/report
         if: always()
         with:
@@ -102,7 +157,7 @@ jobs:
 
   regressivo:
     if: always()
-    needs: [shared, desktop]
+    needs: [build, shared, desktop]
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 10
     steps:
