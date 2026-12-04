@@ -54,7 +54,7 @@ Teste do script (sem emulador, com adb de mentira): `python3 -I -m unittest disc
 | `ac-voz-11` | AC-VOZ-11: sem saudação pelo TTS | A (uma fala real) + D | gate `AC-VOZ-11`; desktop `AppFacadeVoiceWalkTest` (novo) |
 | `ac-voz-12` | AC-VOZ-12: voz desligada, balões seguem | D | `VoiceRecreationTest`, `ForegroundSyncTest` |
 | `jogo-livre-revisao` | fluxo: partida a partir de FEN e revisão da última partida | D | `FreeMatchLaunchScreenshotTest`, `MistakeReviewScreenshotTest` |
-| `licao-11-partida` | cabeçalho "ANDAR 1 · SARAH" da partida da lição | D | `LessonMatchScreenshotTest` |
+| `licao-11-partida` | partida da lição na `PlayScreen` (a tela órfã `LessonMatchScreen` foi removida com o conceito de moradores, #398) | D | `LessonMatchTest` (força e posição); sem print próprio |
 | `paisagem-fonte13` | layout paisagem + fonte 1,3 (home, trilha, setup, academia) | D (layout) | gate de prints (`PrintGate*`: 800x360 e fonte 1,3). A rotação real é do gate (`GATE-girar`) |
 | `paisagem-jogo-livre` | partida livre em paisagem + fonte 1,3 | D (layout) | `PrintGateJogoLivreScreenshotTest`; rotação real em `GATE-girar` |
 | `primeiros-passos` | lição 1 bloqueada até concluir os Primeiros passos; voltar | D | `PrintGateLicoesScreenshotTest` (mapa: first-steps), `LessonPuzzlesRealResourcesTest` |
@@ -67,7 +67,7 @@ Todas as telas do mapa abrem por deeplink e conferem texto: é fluxo/texto/layou
 | Etapa / tela | Classe | Onde fica |
 |---|---|---|
 | `home`, `progress`, `help`, `free-play`, `free-setup`, `mistake-review`, `lessons-map`, `first-steps`, `trail-sarah`, `trail-raffi`, `academy`, `openings-list`, `tactics-*`, `area-*`, `collectibles`, `tutor-boards`, `tutor-videos` | D | gate de prints (texto, layout, retrato/paisagem/fonte 1,3). `home`, `lessons-map`, `trail-sarah`, `academy`, `free-play`, `collectibles` e `progress` ainda são abertas **uma vez** no aparelho pelo `GATE-telas` |
-| `free-match`, `play-lesson` (fluxos com toque no tabuleiro/botão) | D | `FreeMatchFlowTest`, `LessonMatchScreenshotTest` |
+| `free-match`, `play-lesson` (fluxos com toque no tabuleiro/botão) | D | `FreeMatchFlowTest`, `LessonMatchTest` |
 | `welcome` (abre pelo ícone) | A | `GATE-abrir` |
 | `intro-video` ("Pular" do vídeo; pacote do vídeo baixado do R2) | A (download real do R2 e mídia) | **fora do gate**: baixa por minutos e não cabe nos 30 min; segue no `walk.sh --only intro-video` para investigação. Lacuna declarada |
 | `tactics-daily`, `tactics-cycle` (espera 120 s: banco de puzzles) | D | `PuzzleBankResourceTest`, `LessonPuzzlesRealResourcesTest` |

@@ -1,5 +1,7 @@
 # 368 · Moradores dos 12 lugares (NPCs das aulas 9 a 15)
 
+> **RETIRADO (Mesa de 30/11, cartão d-andar1-516, decisão do Tássio):** "não temos mais esse conceito de moradores, só o mapa de dentro, que agora são as lições com o tutor". Os nomes, papéis, falas e retratos abaixo não vão ao app (#398–#411 fechadas como not planned). **Só a escada de Elo das lições 9 a 15 segue em vigor**, em `LessonMatchStrength`.
+
 Autor: UX Writer. Issue #368. Público inclui crianças. Voz do app: "você", imperativo, sem "pra/cê/né", nunca humilhar quem perde. Tom leve, com o tema do lugar sem forçar.
 
 ## 1. Regras do sistema

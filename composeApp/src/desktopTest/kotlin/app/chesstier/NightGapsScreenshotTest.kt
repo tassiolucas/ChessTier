@@ -9,20 +9,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import app.chesstier.board.MockChessnutBoard
-import app.chesstier.lessons.Resident
-import app.chesstier.lessons.ResidentRoster
 import app.chesstier.ui.CardPanel
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.HomeSettingsContent
 import app.chesstier.ui.PaperBackground
-import app.chesstier.ui.ResidentBadge
 import java.io.File
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import org.jetbrains.skia.EncodedImageFormat
 
-/** #419: night screenshots of the screens the regression did not cover yet: Ajustes sheet and the resident badge. */
+/** #419: night screenshots of the screens the regression did not cover yet: Ajustes sheet. */
 class NightGapsScreenshotTest {
     private val out = File("build/screenshots").apply { mkdirs() }
     private val density = 2.5f
@@ -48,18 +45,4 @@ class NightGapsScreenshotTest {
         assertTrue(File(out, "settings-sheet-night.png").length() > 0)
     }
 
-    @Test
-    fun residentBadgeInDayAndNight() {
-        val profile = ResidentRoster.all.first()
-        val resident = Resident(profile, profile.stops.first())
-        for (night in listOf(false, true)) {
-            shoot("resident-badge", 412, 320, night) {
-                Column {
-                    ResidentBadge(resident, playerScore = null, finished = false)
-                    ResidentBadge(resident, playerScore = 1.0, finished = true)
-                }
-            }
-        }
-        assertTrue(File(out, "resident-badge-night.png").length() > 0)
-    }
 }

@@ -187,26 +187,6 @@ class FooterScreensScreenshotTest {
         }
     }
 
-    /** The lesson match scrolls; none of its children depends on the viewport height, so Options is reachable. */
-    @Test
-    fun lessonMatchOptionsButtonIsReachableOnATinyScreenWithHugeFont() {
-        widthDp = 320
-        heightDp = 560
-        fontScale = 1.6f
-        val ui = app.chesstier.ui.lessons.LessonMatchUi(
-            name = "Sarah", elo = 125, kicker = "AULA 5 · PARTIDA PELO MEIO",
-            speech = "Parou no meu carrinho? Pegamos a partida no meio, você tá na frente, mas não relaxa.",
-            turn = "SUA VEZ · BRANCAS", placement = "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R",
-            theirClock = "10:00", yourClock = "10:00", footer = "AULA 5 DE 15",
-        )
-        listOf(false, true).forEach { night ->
-            val y = lowestTapThatConfirms(night, "lesson-match-tiny-${if (night) "night" else "day"}", scrollFirst = true) { onOptions ->
-                { app.chesstier.ui.lessons.LessonMatchScreen(ui, false, onOptions, {}, {}, {}, {}, {}) }
-            }
-            assertInsideVisibleArea(y)
-        }
-    }
-
     @Test
     fun sidesFollowTheBars() {
         assertEquals(null, app.chesstier.ui.screenInsetSides(immersive = true, showsBottomBar = false))

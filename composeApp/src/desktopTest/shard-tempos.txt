@@ -135,7 +135,6 @@ app.chesstier.lessons.FirstStepsScreenshotTest 31
 app.chesstier.lessons.Floor2MapTest 1
 app.chesstier.lessons.LessonCompleteScreenshotTest 2
 app.chesstier.lessons.LessonEntryTest 12
-app.chesstier.lessons.LessonMatchScreenshotTest 5
 app.chesstier.lessons.LessonPuzzleCaptureTouchTest 138
 app.chesstier.lessons.LessonPuzzleUnavailableTest 12
 app.chesstier.lessons.LessonPuzzleVoiceQueueTest 81
@@ -147,7 +146,6 @@ app.chesstier.lessons.LessonsNextHighlightTest 0
 app.chesstier.lessons.LessonsScreenTest 64
 app.chesstier.lessons.LessonsTabLabelTest 0
 app.chesstier.lessons.NavLabelsTest 0
-app.chesstier.lessons.ResidentStringsTest 0
 app.chesstier.lessons.SarahSaysTest 0
 app.chesstier.match.CoachBubbleTest 1
 app.chesstier.match.GameMenuTabsTest 0
