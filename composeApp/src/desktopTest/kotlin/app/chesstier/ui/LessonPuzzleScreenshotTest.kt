@@ -4,6 +4,9 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import app.chesstier.TrainingFacade
 import app.chesstier.board.MockChessnutBoard
+import app.chesstier.data.InMemoryProgressRepository
+import app.chesstier.journey.FloorProgress
+import app.chesstier.journey.JourneyProgress
 import app.chesstier.journey.Roster
 import app.chesstier.lessons.Lesson
 import app.chesstier.lessons.LessonFormat
@@ -28,19 +31,27 @@ class LessonPuzzleScreenshotTest {
     private val trail = TutorLessons.SARAH
     private val stops = trail.lessons.filter { it.kind is LessonFormat.Puzzles }
 
-    private fun facade() = TrainingFacade(
+    // As posições curadas do andar 1 (AC-AUL-37, decisão do Tássio) são só de brancas; a prova de perspectiva (pretas e brancas) usa a lição 1 do Raffi (andar 2).
+    private val raffi = TutorLessons.RAFFI
+    private val raffiStop = raffi.lessons.first { it.kind is LessonFormat.Puzzles }
+
+    private fun facade(floor2: Boolean = false) = TrainingFacade(
         board = MockChessnutBoard(), random = Random(1),
+        // Andar 2 liberado de verdade (andar 1 vencido), sem Dev Mode: no Dev Mode a tela trata toda lição como concluída (revisão).
+        progress = InMemoryProgressRepository().also {
+            if (floor2) runBlocking { it.saveJourney(JourneyProgress(listOf(FloorProgress.Won, FloorProgress.Unlocked) + List(10) { FloorProgress.Locked })) }
+        },
         puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = { readLessonPack(it) },
     ).also { runBlocking { it.initialize(); it.completeFirstSteps() } } // #527: Aula 1 stays locked until Primeiros passos is done
 
-    private fun solution(facade: TrainingFacade): List<String> {
+    private fun solution(facade: TrainingFacade, trail: TutorLessons = this.trail): List<String> {
         val run = facade.puzzleRun.value!!
         val pack = runBlocking { readLessonPack(Roster.all.first { it.id == trail.tutorId }.floor) }!!
         return pack.positions.first { it.id == run.puzzleId }.solution
     }
 
-    private fun solve(facade: TrainingFacade) = runBlocking {
-        val sol = solution(facade)
+    private fun solve(facade: TrainingFacade, trail: TutorLessons = this.trail) = runBlocking {
+        val sol = solution(facade, trail)
         var ply = 0
         while (facade.puzzleRun.value?.solved == false) { facade.puzzleMove(sol[ply]); ply += 2 }
     }
@@ -55,20 +66,20 @@ class LessonPuzzleScreenshotTest {
         return bytes
     }
 
-    private fun scene(facade: TrainingFacade, stop: Lesson, night: Boolean) = ImageComposeScene(720, 1280, Density(2f)) {
+    private fun scene(facade: TrainingFacade, stop: Lesson, night: Boolean, trail: TutorLessons = this.trail) = ImageComposeScene(720, 1280, Density(2f)) {
         ChessTierTheme(night = night) { PaperBackground { LessonPuzzleScreen(facade, trail, stop) {} } }
     }
 
-    /** Plays lesson 1 forward (solving each position) until the next position starts with [white] to move. */
+    /** Plays Raffi's lesson 1 forward (solving each position) until the next position starts with [white] to move. */
     private fun facadeAt(white: Boolean): TrainingFacade {
-        val f = facade()
-        val kind = stops[0].kind as LessonFormat.Puzzles
+        val f = facade(floor2 = true)
+        val kind = raffiStop.kind as LessonFormat.Puzzles
         repeat(kind.positions) {
-            check(runBlocking { f.startTrailPuzzle(stops[0], trail) })
+            check(runBlocking { f.startTrailPuzzle(raffiStop, raffi) })
             if (f.puzzleRun.value!!.userWhite == white) return f
-            solve(f)
+            solve(f, raffi)
         }
-        error("no lesson-1 position with white=$white")
+        error("no Raffi lesson-1 position with white=$white")
     }
 
     @Test fun solvingKeepsTheBoardInThePlayersPerspective() {
@@ -76,11 +87,11 @@ class LessonPuzzleScreenshotTest {
             val side = if (white) "brancas" else "pretas"
             val tag = "$side-${if (night) "noite" else "dia"}"
             val facade = facadeAt(white)
-            val scene = scene(facade, stops[0], night)
+            val scene = scene(facade, raffiStop, night, raffi)
             val before = shoot(scene, "antes-$tag", 0, 40)
             val start = facade.puzzleRun.value!!
             assertEquals(white, start.userWhite)
-            solve(facade)
+            solve(facade, raffi)
             val end = facade.puzzleRun.value!!
             assertTrue(end.solved)
             assertEquals(white, end.userWhite, "$tag: orientation must not change when solving")
