@@ -83,6 +83,7 @@ import app.chesstier.engine.PLAYER_ELO_MAX
 import app.chesstier.engine.settingsFor
 import app.chesstier.engine.opponentFor
 import app.chesstier.lessons.startFen
+import app.chesstier.lessons.startSpec
 import app.chesstier.lessons.LessonCompletion
 import app.chesstier.engine.opponentSettings
 import app.chesstier.chess.BoardOrientation
@@ -294,9 +295,7 @@ class TrainingFacade(
     }
 
     /** O assunto de uma partida de lição é o tema da própria lição, não o próximo conhecimento da árvore (#625). */
-    private fun lessonStartSpec(stop: app.chesstier.lessons.Lesson) = UtteranceSpec(
-        Intent.INTRODUCE_KNOWLEDGE, tone = app.chesstier.coach.director.Tone.WARM, priority = 45, detail = stop.name,
-    )
+    private fun lessonStartSpec(stop: app.chesstier.lessons.Lesson) = stop.startSpec()
 
     private fun newDirector() {
         reactions.reset()

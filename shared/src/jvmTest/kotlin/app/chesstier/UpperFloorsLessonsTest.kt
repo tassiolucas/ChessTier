@@ -38,7 +38,7 @@ class UpperFloorsLessonsTest {
                 "Mate de Vukovic e mate da cauda de andorinha", "Combinação longa", "Ataque à base da cadeia", "Ataque de minoria",
                 "Bispos de cores opostas", "Final de torre ativo", "Defesa Índia do Rei", "Gambito da Dama com ataque de minoria", "Jogue com profilaxia",
             ),
-            listOf("QUIET_MOVE", "ZUGZWANG", "SACRIFICE", "DEFENSIVE_MOVE", "DEFENSIVE_MOVE", "PAWN_ENDGAME", "VUKOVIC_SWALLOWSTAIL_MATE", "LONG"),
+            listOf("QUIET_MOVE", "ZUGZWANG", "DESPERADO", "ANSWER_WITH_CHECK", "DEFENSIVE_MOVE", "PAWN_ENDGAME", "VUKOVIC_SWALLOWSTAIL_MATE", "LONG"),
         ),
         Floor(
             8, TutorLessons.LAURA, "laura", "Salão da Praça Vermelha",
@@ -47,7 +47,7 @@ class UpperFloorsLessonsTest {
                 "Rompimento de peões", "Peça presa no meio de jogo", "Jogar com o peão isolado", "Jogar contra o peão isolado", "Final de dama e peão",
                 "Torre e peões dos dois lados", "Meu repertório de brancas", "Meu repertório contra 1.e4", "Meu repertório contra 1.d4",
             ),
-            listOf("UNDER_PROMOTION", "DISCOVERED_CHECK", "VERY_LONG", "INTERMEZZO", "ROOK_ENDGAME", "QUEEN_ENDGAME", "ADVANCED_PAWN", "TRAPPED_PIECE"),
+            listOf("UNDER_PROMOTION", "DISCOVERED_CHECK", "VERY_LONG", "INTERMEZZO", "ROOK_PAWN_SEVENTH", "QUEEN_ENDGAME", "ADVANCED_PAWN", "TRAPPED_PIECE"),
         ),
     )
 
