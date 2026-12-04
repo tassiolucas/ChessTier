@@ -54,9 +54,11 @@ object CoachPersonas {
     val Thiele = CoachPersona("thiele", "Thiele", feminine = true, voice = CoachVoice(warmth = 0.65f, humor = 0.50f, strictness = 0.60f))
     /** Igor (andar 10, #583; spec 9, I11): traços da tabela da spec (0,50 / 0,40 / 0,70), masculino. Só texto: sem voz gravada (AC-VOZ-16). */
     val Igor = CoachPersona("igor", "Igor", feminine = false, voice = CoachVoice(warmth = 0.50f, humor = 0.40f, strictness = 0.70f))
+    /** Raphael (andar 11, #583; spec 9, I11): traços da tabela da spec (0,40 / 0,30 / 0,75), masculino. Só texto: sem voz gravada (AC-VOZ-16). */
+    val Raphael = CoachPersona("raphael", "Raphael", feminine = false, voice = CoachVoice(warmth = 0.40f, humor = 0.30f, strictness = 0.75f))
     /** Coaches escolhíveis; a Sarah e os tutores dos andares ficam fora (não são escolhíveis na UI). */
     val all = listOf(Phael, Lia)
     /** Tutores dos andares com persona própria (#583, um andar por PR); os demais ainda caem na Lia em [byId]. */
-    val tutors = listOf(Sarah, Raffi, Carol, Lygia, Vitor, Kamila, Laura, Thiele, Igor)
+    val tutors = listOf(Sarah, Raffi, Carol, Lygia, Vitor, Kamila, Laura, Thiele, Igor, Raphael)
     fun byId(id: String?): CoachPersona = (all + tutors).firstOrNull { it.id == id } ?: Lia
 }
