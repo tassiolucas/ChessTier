@@ -42,6 +42,7 @@ exit 0
 """
 GOOD_LOG = """11-30 10:00:00.000 I/ChessTier/Voice(1): fala owner=sarah ids=PARTIDA.inicio.3 motor=pack pacote=true available=true hasPack=true loadingPack=false motivo=ok
 11-30 10:00:00.100 I/ChessTier/Voice(1): play PARTIDA.inicio.3 abc12345
+11-30 10:00:01.000 I/ChessTier/Engine(1): analista pronto redes=2
 """
 TEXTS = ["Boas-vindas", "Início", "Lições", "Rua dos Gatos", "Lição 1 de 15", "Academia", "Começar a partida", "Colecionáveis", "Meu progresso",
          "Sem lances ainda", "Ligar o Dev Mode?", "Ligar", "DEV MODE", "Desligar"]
@@ -60,7 +61,7 @@ class GateAndroidTest(unittest.TestCase):
         apk = os.path.join(d, "app.apk"); open(apk, "wb").write(b"apk")
         out = os.path.join(d, "out")
         env = dict(os.environ, PATH=bindir + os.pathsep + os.environ["PATH"], FAKE_DIR=fake, GATE_PACK_WAIT_S="0", GATE_VOZ_WAIT_S="4",
-                   GATE_EXPECT_S="4",
+                   GATE_EXPECT_S="4", GATE_ANALISE_WAIT_S="2", GATE_PREP_MOTOR="0",
                    **{"GATE_LOCK": os.path.join(d, "emulador.lock"), "GATE_LOCK_WAIT_S": "1", **(env_extra or {})})
         r = subprocess.run(["bash", os.path.join(HERE, "gate-android.sh"), "-a", apk, "-o", out, "--sha", "abc123", *extra],
                            env=env, capture_output=True, text=True, timeout=240)
@@ -80,7 +81,7 @@ class GateAndroidTest(unittest.TestCase):
         self.assertEqual(res["veredito"], "aprovado")
         self.assertEqual(res["sha"], "abc123")
         for i in ("GATE-instalar", "GATE-abrir", "GATE-telas", "AC-VOZ-01", "AC-VOZ-04", "AC-VOZ-11", "GATE-sair-e-voltar", "GATE-girar",
-                  "GATE-processo-morto", "AC-DEV-01", "GATE-logcat"):
+                  "GATE-processo-morto", "AC-DEV-01", "GATE-analise", "GATE-logcat"):
             self.assertEqual(c[i]["resultado"], "ok", f"{i}: {c[i]}")
 
     def test_sarah_by_tts_fails_voice_cases_not_the_rest(self):
@@ -90,6 +91,16 @@ class GateAndroidTest(unittest.TestCase):
         self.assertEqual(c["AC-VOZ-01"]["resultado"], "falha")
         self.assertEqual(c["AC-VOZ-11"]["resultado"], "falha")
         self.assertEqual(c["GATE-girar"]["resultado"], "ok")
+
+    def test_gate_fails_when_analysis_is_not_available_AC_REV_01(self):
+        # #839: sem o analista pronto no logcat o gate reprova e diz o motivo (rede não baixada / sem Wi-Fi / sem sinal)
+        no_engine = GOOD_LOG.replace("analista pronto redes=2", "rede aguardando wifi stockfish/nn-b1a57edbea57 (Opções)").replace("ChessTier/Engine(1): ", "ChessTier/Engine(1): ")
+        r, res, c = self.run_gate(logcat=no_engine)
+        self.assertEqual(c["GATE-analise"]["resultado"], "falha"); self.assertIn("wifi", c["GATE-analise"]["nota"])
+        self.assertEqual(r.returncode, 1); self.assertEqual(c["GATE-girar"]["resultado"], "ok")
+        r, res, c = self.run_gate(logcat=GOOD_LOG.replace("I/ChessTier/Engine(1): analista pronto redes=2\n", ""))
+        self.assertEqual(c["GATE-analise"]["resultado"], "falha"); self.assertIn("nenhum sinal", c["GATE-analise"]["nota"])
+        self.assertIn("review/last", " ".join(self.calls))
 
     def test_silent_sarah_fails(self):
         r, res, c = self.run_gate(logcat="")
