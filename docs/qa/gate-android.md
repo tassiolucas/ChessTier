@@ -20,12 +20,13 @@ Código de saída: 0 tudo ok; 1 alguma falha; 3 só `nao_testado`; 2 uso/ambient
 | telas principais uma vez | `GATE-telas` | home, lessons-map, trail-sarah, academy, free-play, collectibles, progress: texto esperado do `mapa-de-telas.json` (sem lista duplicada). Lista alterável por `GATE_TELAS` |
 | fala gravada da Sarah | `AC-VOZ-01`, `AC-VOZ-04`, `AC-VOZ-06`, `AC-VOZ-11` | no log `ChessTier/Voice`: `owner=sarah`, `motor=pack` (nunca `tts`), `play`, sem `miss`, `hasPack=true` (pacote baixado do R2). Reusa `voice_check.py` |
 | sai e volta | `GATE-sair-e-voltar` | HOME e ícone: mesma tela, mesmo processo |
-| gira | `GATE-girar` | paisagem (mRotation) e retrato: partida segue na tela, sem queda |
+| gira | `GATE-girar` | `wm user-rotation lock 1/0` (espera até 15 s o `mRotation`): paisagem e retrato com a partida na tela, mesmo processo. A rotação **não recria** a Activity (`configChanges=orientation\|screenSize`); só mudar a fonte recria |
 | mata o processo e reabre | `GATE-processo-morto` | `am kill` (cai para `force-stop`, registrado na nota): abre, com pid novo |
 | shake do Dev Mode | `AC-DEV-01` | `adb emu sensor`: aparece "Ligar o Dev Mode?", ligar mostra "DEV MODE". Sem `adb emu` (aparelho): `nao_testado` |
 | logcat da sessão | `GATE-logcat` | zero `FATAL EXCEPTION` com `Process: chesstier.app,` e zero `ANR in chesstier.app` (de outro processo não conta) |
 
 Investigação manual continua com `scripts/qa/walk.sh` (mapa de telas completo) e `scripts/qa/run-maestro.sh` (roteiros `.maestro/`): não mudaram, só deixaram de ser o gate.
+Um gate por emulador: o script toma `flock` em `/tmp/gate-emulador.lock` (`GATE_LOCK`; espera `GATE_LOCK_WAIT_S`, padrão 600 s, e sai com 2 se o outro não terminar).
 Teste do script (sem emulador, com adb de mentira): `python3 -I -m unittest discover -s scripts/qa` (`test_gate_android.py`).
 
 ## Classificação

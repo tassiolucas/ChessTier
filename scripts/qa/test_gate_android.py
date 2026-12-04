@@ -35,6 +35,7 @@ open(sys.argv[2],"w").write("<hierarchy>"+n+"</hierarchy>")' "$D/texts" "$4";;
       pidof) [ -e "$D/pid" ] && cat "$D/pid";;
       settings) [ "$2" = put ] && [ "$4" = user_rotation ] && echo "$5" > "$D/rot"; [ "$2" = get ] && echo null;;
       dumpsys) echo "    mRotation=$(cat "$D/rot" 2>/dev/null || echo 0)";;
+      wm) [ "$2" = user-rotation ] && [ "$3" = lock ] && echo "$4" > "$D/rot";;
     esac;;
 esac
 exit 0
@@ -47,7 +48,7 @@ TEXTS = ["Boas-vindas", "Início", "Lições", "Rua dos Gatos", "Lição 1 de 15
 
 
 class GateAndroidTest(unittest.TestCase):
-    def run_gate(self, logcat=GOOD_LOG, texts=TEXTS, noemu=False, unkillable=False, extra=()):
+    def run_gate(self, logcat=GOOD_LOG, texts=TEXTS, noemu=False, unkillable=False, extra=(), env_extra=None):
         d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d)
         fake = os.path.join(d, "fake"); os.makedirs(fake)
         open(os.path.join(fake, "logcat"), "w").write(logcat)
@@ -59,9 +60,12 @@ class GateAndroidTest(unittest.TestCase):
         apk = os.path.join(d, "app.apk"); open(apk, "wb").write(b"apk")
         out = os.path.join(d, "out")
         env = dict(os.environ, PATH=bindir + os.pathsep + os.environ["PATH"], FAKE_DIR=fake, GATE_PACK_WAIT_S="0", GATE_VOZ_WAIT_S="4",
-                   GATE_EXPECT_S="4")
+                   GATE_EXPECT_S="4",
+                   **{"GATE_LOCK": os.path.join(d, "emulador.lock"), "GATE_LOCK_WAIT_S": "1", **(env_extra or {})})
         r = subprocess.run(["bash", os.path.join(HERE, "gate-android.sh"), "-a", apk, "-o", out, "--sha", "abc123", *extra],
                            env=env, capture_output=True, text=True, timeout=240)
+        self.calls = open(os.path.join(fake, "calls")).read().splitlines() if os.path.exists(os.path.join(fake, "calls")) else []
+        if not os.path.exists(os.path.join(out, "resultado.json")): return r, None, {}
         res = json.load(open(os.path.join(out, "resultado.json")))
         return r, res, {c["id"]: c for c in res["casos"]}
 
@@ -132,6 +136,49 @@ class GateAndroidTest(unittest.TestCase):
         r, res, c = self.run_gate(extra=("--total-timeout", "0"))
         self.assertTrue(all(x["resultado"] == "nao_testado" for x in res["casos"] if x["id"] != "GATE-logcat"), res["casos"])
         self.assertEqual(res["veredito"], "reprovado")
+
+    # Correções da 1ª execução real na qabox-reg (gate v12). Rastreio: AC-VOZ-01 (fala gravada da Sarah), AC-DEV-01 (shake), GATE-girar.
+    def test_deeplink_is_quoted_and_free_match_has_tutor_sarah_AC_VOZ_01(self):
+        # sem aspas o shell do aparelho corta a URL no primeiro & (coach/tutor/games... se perdem)
+        self.run_gate()
+        links = [c for c in self.calls if "-d " in c and "free-match" in c]
+        self.assertTrue(links, self.calls)
+        for c in links:
+            self.assertIn("-d 'chesstier-debug://open/free-match?", c)
+            self.assertIn("&tutor=sarah&", c)
+
+    def test_app_is_force_stopped_before_the_voice_deeplink_and_reopened_by_icon_AC_VOZ_01(self):
+        self.run_gate()
+        idx = [i for i, c in enumerate(self.calls) if "free-match" in c]
+        self.assertEqual(len(idx), 2, self.calls)  # um para a fala, outro para voltar à partida
+        fs = "shell am force-stop chesstier.app"
+        self.assertEqual(self.calls[idx[0] - 1], fs, "force-stop logo antes do deeplink da fala")
+        entre = self.calls[idx[0] + 1:idx[1]]  # depois da fala: força parada e reabre pelo ícone antes de voltar à partida
+        self.assertIn(fs, entre)
+        self.assertTrue(any(c.startswith("shell monkey") for c in entre[entre.index(fs):]), "reabrir pelo ícone antes do 2º deeplink")
+
+    def test_rotation_uses_wm_user_rotation_and_frees_it_at_exit_GATE_girar(self):
+        r, res, c = self.run_gate()
+        wm = [x for x in self.calls if x.startswith("shell wm user-rotation")]
+        self.assertEqual(wm[:2], ["shell wm user-rotation lock 1", "shell wm user-rotation lock 0"], wm)
+        self.assertEqual(wm[-1], "shell wm user-rotation free")
+        self.assertEqual(c["GATE-girar"]["resultado"], "ok")
+
+    def test_logcat_clear_covers_all_buffers(self):
+        self.run_gate()
+        clears = [x for x in self.calls if x.startswith("logcat") and " -c" in x]
+        self.assertTrue(clears and all("-b all" in x for x in clears), clears)
+
+    def test_second_gate_on_the_same_emulator_waits_and_gives_up_with_2(self):
+        import fcntl
+        lock = tempfile.mktemp(suffix=".lock")
+        with open(lock, "w") as f:
+            fcntl.flock(f, fcntl.LOCK_EX)  # outro cliente adb segurando o emulador
+            r, res, c = self.run_gate(env_extra={"GATE_LOCK": lock, "GATE_LOCK_WAIT_S": "1"})
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn("outro gate está usando o emulador", r.stderr)
+        self.assertEqual(self.calls.count("shell am force-stop chesstier.app"), 0, "não mexeu no aparelho")
+        os.unlink(lock)
 
 
 class ReportTest(unittest.TestCase):
