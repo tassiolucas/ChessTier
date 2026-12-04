@@ -14,7 +14,7 @@
 # Diálogo "System UI isn't responding": o runner liga global hide_error_dialogs durante a suíte (nenhum diálogo de ANR/crash cobre a tela) e
 # NÃO usa uiautomator (o dump colidia com o UiAutomation do Maestro e gerava um FATAL falso do processo uiautomator). A vigilância é por logcat:
 # só "FATAL EXCEPTION" com "Process: chesstier.app," e "ANR in chesstier.app" reprovam; ANR do System UI é só contado.
-# O roteiro paisagem-fonte13 roda com rotação TRAVADA em paisagem (accelerometer_rotation 0 + user_rotation 1, conferida por mRotation do dumpsys window; o roteiro repete a paisagem com setOrientation, pois o Maestro zera user_rotation) e
+# O roteiro paisagem-fonte13 roda com rotação TRAVADA em paisagem (accelerometer_rotation 0 + `wm user-rotation lock 1`, conferida por mRotation do dumpsys window; o roteiro repete a paisagem com setOrientation, pois o Maestro zera user_rotation) e
 # font_scale 1.3; o runner exige prints mais largos que altos e restaura tudo ao fim.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -53,7 +53,7 @@ restore() {
   if [ "$ORIG_HIDE" = null ] || [ -z "$ORIG_HIDE" ]; then adb shell settings delete global hide_error_dialogs >/dev/null 2>&1 || true
   else adb shell settings put global hide_error_dialogs "$ORIG_HIDE" >/dev/null 2>&1 || true; fi
   [ "$ORIG_ROT" != null ] && adb shell settings put system accelerometer_rotation "$ORIG_ROT" >/dev/null 2>&1 || true
-  adb shell settings put system user_rotation 0 >/dev/null 2>&1 || true
+  adb shell wm user-rotation free >/dev/null 2>&1 || true # destrava a rotação travada pelo roteiro (#791)
   if [ "$ORIG_FONT" = null ]; then adb shell settings delete system font_scale >/dev/null 2>&1 || true
   else adb shell settings put system font_scale "$ORIG_FONT" >/dev/null 2>&1 || true; fi
 }
@@ -62,7 +62,8 @@ trap restore EXIT
 # paisagem-fonte13: rotação travada em paisagem e fonte 1.3x; os demais: retrato e fonte padrão.
 set_display() { # set_display <paisagem|retrato> <font_scale>
   adb shell settings put system accelerometer_rotation 0
-  if [ "$1" = paisagem ]; then adb shell settings put system user_rotation 1; else adb shell settings put system user_rotation 0; fi
+  # `wm user-rotation lock N` trava a rotação de verdade (como no gate-android.sh, #823): `settings put system user_rotation` era ignorado às vezes (#791).
+  if [ "$1" = paisagem ]; then adb shell wm user-rotation lock 1 >/dev/null 2>&1; else adb shell wm user-rotation lock 0 >/dev/null 2>&1; fi
   adb shell settings put system font_scale "$2"
   [ "$1" = paisagem ] || return 0
   # O mRotation do dumpsys window é a rotação da janela em primeiro plano: o launcher fica travado em retrato (mRotation=0 mesmo com user_rotation=1),
@@ -73,7 +74,7 @@ set_display() { # set_display <paisagem|retrato> <font_scale>
   # Espera até 30 s: com o emulador sob carga (load ~17) a rotação leva mais que os 10 s de antes.
   local i
   for i in $(seq 1 30); do
-    adb shell dumpsys window 2>/dev/null | grep -Eq 'mRotation=[13]' && return 0
+    adb shell dumpsys window 2>/dev/null | grep -Eq 'mRotation=[13]( |$)' && return 0
     sleep 1
   done
   return 1
