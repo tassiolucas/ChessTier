@@ -117,7 +117,7 @@ fun LessonRow(
         Column(Modifier.weight(1f)) {
             if (!labelsOnTop && kindLabel.isNotEmpty()) Text(kindLabel, style = ChessTier.type.plate.copy(fontSize = 11.sp), color = colors.support)
             Text(title, style = ChessTier.type.speech.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = ink)
-            Text(subtitle, style = ChessTier.type.speech.copy(fontSize = 12.sp), color = colors.support)
+            if (subtitle.isNotBlank()) Text(subtitle, style = ChessTier.type.speech.copy(fontSize = 12.sp), color = colors.support)
         }
         Column(horizontalAlignment = Alignment.End) {
             if (state == LessonRowState.Current) {
@@ -148,7 +148,10 @@ private fun LessonHeader(trail: TutorLessons, progress: LessonProgress, onBack: 
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("‹", Modifier.clickable(onClick = onBack).padding(end = 8.dp), style = ChessTier.type.plate.copy(fontSize = 28.sp), color = colors.ink)
-            Text(stringResource(Res.string.lesson_kicker), style = ChessTier.type.plate.copy(fontSize = 12.sp), color = colors.support)
+            // The floor and Elo band of the trail's own tutor (#820), not Sarah's fixed "ANDAR 1 · ELO 0–400".
+            val floorOf = Roster.byId(trail.tutorId)
+            val kicker = floorOf?.let { stringResource(Res.string.intro_floor_elo, it.floor, it.eloMin, it.eloMax) } ?: stringResource(Res.string.lesson_kicker)
+            Text(kicker, style = ChessTier.type.plate.copy(fontSize = 12.sp), color = colors.support)
         }
         Text(trail.theme, style = ChessTier.type.characterName.copy(fontSize = 32.sp), color = colors.ink)
         Text(
@@ -230,7 +233,7 @@ fun LessonsContent(
                 LessonRow(
                     number = stop.number,
                     title = stop.name,
-                    subtitle = stopSubtitle(stop),
+                    subtitle = stopSubtitle(trail, stop),
                     level = stop.level,
                     state = state,
                     kind = stop.kind.toRow(),

@@ -164,6 +164,7 @@
   3. Tutor não apresentado não tem voz no Início, no Mapa nem no Jogo livre, e a partida não abre com a fala-convite de abertura. O balão de comentário do jogo segue em texto.
   4. Depois da apresentação da Sarah nas Lições, a saudação da abertura volta como era. O mesmo vale para cada tutor seguinte, com a apresentação dele.
   5. Dentro das Lições (a apresentação, o cartão e as partidas da trilha) o tutor fala normalmente.
+     - Quem fala é sempre o tutor do andar da lição (rosto, nome e falas), nunca a Sarah no andar de outro; tutor sem voz gravada (todos menos a Sarah) aparece só em texto, nunca por TTS (#820, `LessonTutorOfFloorTest`, `LessonVoiceOfTutorTest`).
   - Notificações: o app ainda não tem notificações; quando tiver, passam pela mesma regra.
 - **Prova:** log. Instalação nova na tag `ChessTier/Voice`: nenhuma linha `fala owner=<tutor>` com `motor` de áudio antes da apresentação; depois da apresentação, `play MAPA.…` na abertura. Junto, um vídeo.
 - **Roteiro:** unit (`TutorOnlySpeaksAfterPresentedTest`, `TutorPresentationTest`)

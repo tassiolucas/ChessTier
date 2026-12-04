@@ -2025,19 +2025,22 @@ class TrainingFacade(
      * Fala da tutora numa lição (#612): vai para a mesma fila de voz do coach (mudo, volume, segundo plano, corte da fala
      * anterior e o [speechCue] do balão valem igual), mas não entra no feed do coach da partida.
      */
-    fun speakLesson(text: String, aloud: Boolean = true, ids: List<String> = emptyList()) {
+    fun speakLesson(text: String, aloud: Boolean = true, ids: List<String> = emptyList(), tutorId: String = SARAH_ID) {
         if (text.isBlank()) return
-        if (!aloud) {
-            // Estado da tela, dica, aviso: só texto, mas pela mesma fila (corta o áudio velho e entra na cobertura como "sem áudio").
-            speech.showText(text, SARAH_ID, follow = true) { _lessonShown.value = text }
+        if (!aloud || !lessonSpeaksAloud(tutorId)) {
+            // Estado da tela, dica, aviso, ou tutor sem voz gravada (#820): só texto, mas pela mesma fila (corta o áudio velho e entra na cobertura como "sem áudio").
+            speech.showText(text, tutorId, follow = true) { _lessonShown.value = text }
             return
         }
-        // A lição é da Sarah: voz e pacote dela, qualquer que seja o coach ativo; sem áudio fica só em texto, nunca no TTS (#643).
-        voicePack?.prefetch(app.chesstier.lessons.TutorLessons.SARAH.tutorId)
+        // A voz e o pacote são do tutor da lição, qualquer que seja o coach ativo; sem áudio fica só em texto, nunca no TTS (#643).
+        voicePack?.prefetch(tutorId)
         app.chesstier.speech.VoiceTrace.stage(app.chesstier.speech.VoiceTrace.PEDIDO)
         val spoken = if (ids.isEmpty() && text == _debugPuzzleLine.value) debugLongIds else ids
-        speech.speak(text, spoken, owner = SARAH_ID, follow = true) { _lessonShown.value = text }
+        speech.speak(text, spoken, owner = tutorId, follow = true) { _lessonShown.value = text }
     }
+
+    /** #820 (AC-VOZ-16): só quem tem voz gravada fala nas lições (a Sarah); os demais tutores aparecem só em texto, nunca por TTS. */
+    fun lessonSpeaksAloud(tutorId: String): Boolean = tutorId == SARAH_ID || voicePack?.isTtsFree(tutorId) == true
 
     /**
      * Ação da pessoa (avançar, próxima posição, novo lance): corta a fala que toca e descarta o que esperava na fila (#674).
@@ -2054,7 +2057,9 @@ class TrainingFacade(
     val lessonShown: StateFlow<String?> = _lessonShown
 
     /** Pré-carrega o áudio das [texts] da Sarah (a próxima fala da lição enquanto a atual toca). */
-    fun preloadLessonSpeech(texts: List<String>) = speech.preload(texts.map { app.chesstier.speech.SpeechLine(it) }, SARAH_ID)
+    fun preloadLessonSpeech(texts: List<String>, tutorId: String = SARAH_ID) {
+        if (lessonSpeaksAloud(tutorId)) speech.preload(texts.map { app.chesstier.speech.SpeechLine(it) }, tutorId)
+    }
 
     /** Entrou numa lição ou partida: baixa antes as falas do começo (boas-vindas, abertura, primeiras falas) da voz de [owner]. */
     fun warmUpVoice(owner: String = SARAH_ID) {
