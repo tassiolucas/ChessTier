@@ -182,7 +182,12 @@ def read_voice_record(path: Path, coach_id: str) -> tuple[dict, Optional[str]]:
 def resolve_voice(record: dict, voice_id: Optional[str], model: Optional[str]) -> tuple[Optional[Voice], list[str]]:
     """Explicit flags win over the record. Returns (voice or None, what is missing)."""
     vid, mdl = voice_id or record.get("voice_id"), model or record.get("model_id")
-    missing = [flag for flag, value in (("--voice-id", vid), ("--model", mdl)) if not value]
+    if isinstance(vid, str) and vid.strip().lower() == PENDING_VOICE:
+        vid = None  # voz ainda não escolhida (#583): conta no dry-run, barra a geração real
+        pending_note = f"--voice-id (o voice_id está '{PENDING_VOICE}': a voz do tutor ainda não foi escolhida)"
+    else:
+        pending_note = "--voice-id"
+    missing = [flag for flag, value in ((pending_note, vid), ("--model", mdl)) if not value]
     settings = record.get("voice_settings") if isinstance(record.get("voice_settings"), dict) else None
     return (None, missing) if missing else (Voice(vid, mdl, settings), [])
 
@@ -317,7 +322,9 @@ TAG_MAX_SECONDS = 0.4  # a spoken tag takes >0.5 s; the silent ones in the sampl
 
 
 # Lesson ids look like LICAO.l01_abertura.1 or LICAO.geral_acerto.1; the tag follows the moment of the lesson (#637).
-LESSON_TAGS = {"abertura": "warm", "acerto": "happy", "ajuda": "calm", "fechamento": "warm", "revisao": "thoughtful"}
+# "dica" (#583): thoughtful, a mesma tag de DICA.* e DICA_FASE.* da Sarah (TAG_BY_PREFIX) e da revisão.
+LESSON_TAGS = {"abertura": "warm", "acerto": "happy", "ajuda": "calm", "dica": "thoughtful", "fechamento": "warm", "revisao": "thoughtful"}
+PENDING_VOICE = "pendente"  # voice_id placeholder (#583): dry-run reports the budget, real generation refuses
 LESSON_ID = re.compile(r"LICAO\.(?:l\d+|geral)_([a-z]+)\.\d+")
 
 
@@ -364,17 +371,26 @@ def read_events(bank_path: Path, coach_id: str) -> list[tuple]:
     try:
         data = json.loads(bank_path.read_text(encoding="utf-8"))
         coach = data["coach"]
+        if "eventos" not in data and ("licoes" in data or "bordoes" in data):
+            # Banco de tutor (#583): só 'licoes' + 'bordoes' (a tag do bordão vem do banco); sem spec nem saudação.
+            pairs = [(e["id"], e["texto"]) for e in data.get("licoes", [])]
+            pairs += [(e["id"], e["texto"], e["tag"]) for e in data.get("bordoes", [])]
+            return _checked_pairs(pairs, coach, coach_id, bank_path)
         pairs = [(e["id"], e["texto"]) for e in data["eventos"]]
         pairs += [(e["id"], e["texto"]) for e in data.get("licoes", [])]
         pairs += [(e["id"], e["texto"], e["tag"]) for e in data.get("falas", [])]  # #651: a tag vem do catálogo
         pairs += [(e["id"], e["texto"], e["tag"]) for e in data.get("nomes", [])]  # #759: nome falado das aberturas (lote 5)
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         raise SpikeError(f"{bank_path.name} não tem as seções 'eventos'/'licoes' no formato esperado.") from None
+    return _checked_pairs(pairs, coach, coach_id, bank_path)
+
+
+def _checked_pairs(pairs: list[tuple], coach: str, coach_id: str, bank_path: Path) -> list[tuple]:
     if coach != coach_id:
         raise SpikeError(f"O banco {bank_path.name} é da coach '{coach}', não de '{coach_id}'.")
     ids = [p[0] for p in pairs]
     if len(set(ids)) != len(ids):
-        raise SpikeError("Há ids repetidos nas seções 'eventos', 'licoes', 'falas' e 'nomes'.")
+        raise SpikeError("Há ids repetidos nas seções 'eventos', 'licoes', 'bordoes', 'falas' e 'nomes'.")
     return pairs
 
 
@@ -555,7 +571,7 @@ def is_timed_done(manifest: Manifest, utterance: Utterance, folder: Path) -> boo
     return is_done(manifest, utterance, folder) and (folder / f"{utterance.hash}.json").is_file() and bool(entry.get("alignment"))
 
 
-def format_events_report(plan: Plan, done: list[Utterance], pending: list[Utterance], cached: list[Utterance]) -> str:
+def format_events_report(plan: Plan, done: list[Utterance], pending: list[Utterance], cached: list[Utterance], coach_id: str = "") -> str:
     sent = lambda items: sum(len(sent_text(u)) for u in items)  # noqa: E731
     spoken = lambda items: sum(len(u.text) for u in items)  # noqa: E731
     by_pack = lambda items, name: [u for u in items if u.pack == name]  # noqa: E731
@@ -565,6 +581,8 @@ def format_events_report(plan: Plan, done: list[Utterance], pending: list[Uttera
     for name in PACKS:
         items = by_pack(plan.utterances, name)
         lines.append(f"  pacote {name}: {len(items)} falas, {spoken(items)} caracteres falados, {sent(items)} enviados (com tag)")
+    lines.append(f"Orçamento do tutor {coach_id}: {len(plan.utterances)} falas, {spoken(plan.utterances)} caracteres falados, "
+                 f"{sent(plan.utterances)} enviados (com tag)")
     lines += [f"Já existentes na saída: {len(done)}",
               f"Novas a gerar: {len(pending)} ({len(cached)} já no cache da API, sem custo)",
               f"Caracteres a gastar (enviados, com tag, só o que não está no cache): {sent(uncached)}",
@@ -704,13 +722,14 @@ class OfflineClient:
 
 def main_events(args, bank_path, env, services, out, err, say) -> int:
     pairs = read_events(bank_path, args.coach_id)
-    try:
-        spec = args.spec.read_text(encoding="utf-8")
-    except OSError:
-        raise SpikeError(f"Não consegui ler a spec {args.spec}.") from None
-    groups = parse_spec_bordoes(spec, args.tutor_label or args.coach_id.capitalize())
-    pairs += [(GREETING_ID, GREETING)]
-    pairs += [(f"BORDAO.{group}.{n}", text) for group in BORDAO_GROUPS for n, text in enumerate(groups[group], 1)]
+    if not any(p[0].startswith("BORDAO.") for p in pairs):  # banco de tutor já traz os bordões (#583)
+        try:
+            spec = args.spec.read_text(encoding="utf-8")
+        except OSError:
+            raise SpikeError(f"Não consegui ler a spec {args.spec}.") from None
+        groups = parse_spec_bordoes(spec, args.tutor_label or args.coach_id.capitalize())
+        pairs += [(GREETING_ID, GREETING)]
+        pairs += [(f"BORDAO.{group}.{n}", text) for group in BORDAO_GROUPS for n, text in enumerate(groups[group], 1)]
     plan = build_events_plan(pairs, args.coach_id, args.voice_version)
     tokens = list(args.ids) + (read_ids_file(args.ids_file) if args.ids_file else [])
     if args.ids or args.ids_file:
@@ -724,7 +743,7 @@ def main_events(args, bank_path, env, services, out, err, say) -> int:
     done = [u for u in plan.utterances if u not in todo]
     pending = todo[:args.limit] if args.limit else todo
     cached = [u for u in pending if voice and read_cached(cache_dir, voice, u) is not None]
-    say(format_events_report(plan, done, pending, cached))
+    say(format_events_report(plan, done, pending, cached, args.coach_id))
     to_spend = sum(len(sent_text(u)) for u in pending if u not in cached)
     if args.max_chars is not None and to_spend > args.max_chars:
         raise SpikeError(f"--max-chars {args.max_chars}: o plano gastaria {to_spend} caracteres. Nada foi gerado e nenhum crédito foi gasto.")
