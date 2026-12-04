@@ -1451,6 +1451,14 @@ class TrainingFacade(
     @Volatile private var lastSpokenPly = 0
 
     init {
+        // A rede do motor de análise chegou (#842): refaz as análises que ficaram faltando e a revisão se atualiza.
+        scope.launch {
+            var wasUnavailable = false
+            analysis.availability.collect { state ->
+                if (state is app.chesstier.analysis.AnalysisAvailability.Ready && wasUnavailable) syncAnalyses()
+                wasUnavailable = state is app.chesstier.analysis.AnalysisAvailability.Unavailable
+            }
+        }
         scope.launch {
             for (ignored in analysisTrigger) {
                 val ticket = analysisRequested.value

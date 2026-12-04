@@ -2,6 +2,7 @@ package app.chesstier.analysis
 
 import app.chesstier.chess.ChessGame
 import app.chesstier.engine.EnginePack
+import app.chesstier.engine.STOCKFISH_NET_KEYS
 import app.chesstier.engine.Lc0Runtime
 import app.chesstier.platform.logError
 import app.chesstier.platform.logInfo
@@ -15,7 +16,15 @@ import java.util.concurrent.TimeUnit
 private const val ENGINE_TAG = "ChessTier/Engine"
 
 actual fun platformAnalysisEngine(): AnalysisEngine? =
-    Lc0Runtime.context?.let { StockfishAnalyst(it) }
+    Lc0Runtime.context?.let { context ->
+        // O analista pede as redes ao mesmo EngineNets do adversário (#842): mesma opção de Wi-Fi, um download por vez.
+        NetBackedAnalysisEngine(
+            delegate = StockfishAnalyst(context),
+            nets = Lc0Runtime.nets,
+            keys = { if (EnginePack.isLeanStockfish(context)) STOCKFISH_NET_KEYS else emptyList() },
+            scope = Lc0Runtime.scope,
+        )
+    }
 
 /**
  * Stockfish num processo só para análise, separado do oponente (que pode ser a Maia).
