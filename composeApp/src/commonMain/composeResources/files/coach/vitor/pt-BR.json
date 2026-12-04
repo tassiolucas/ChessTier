@@ -170,5 +170,317 @@
     "Perdeu a peça solta. O hábito que previne: olhar o que fica sem proteção depois do lance."
    ]
   }
- }
+ },
+ "licoes": [
+  {
+   "id": "LICAO.l01_abertura.1",
+   "texto": "Sacrifício grego: o bispo entrega a peça junto ao rei e o ataque decola. Confira o checklist antes de soltar."
+  },
+  {
+   "id": "LICAO.l01_acerto.1",
+   "texto": "Sacrifício confirmado. O bispo abriu a rota e o rei ficou sem cobertura."
+  },
+  {
+   "id": "LICAO.l01_acerto.2",
+   "texto": "Isso. O checklist fechou: cavalo e dama prontos, e o sacrifício deixou de ser risco."
+  },
+  {
+   "id": "LICAO.l01_ajuda.1",
+   "texto": "Ainda não. Antes de sacrificar, confirme que há peça pronta para entrar logo depois."
+  },
+  {
+   "id": "LICAO.l01_dica.1",
+   "texto": "Veja o bispo e o peão diante do rei. Se a captura abre a rota para o cavalo e a dama, o plano fecha."
+  },
+  {
+   "id": "LICAO.l01_fechamento.1",
+   "texto": "Você soltou o sacrifício com o checklist em dia. Sem a segunda onda de peças, ele não decola."
+  },
+  {
+   "id": "LICAO.l02_abertura.1",
+   "texto": "Mine a defesa: capture a peça que guarda a outra, e o alvo fica sem proteção. Corte o sinal da defesa."
+  },
+  {
+   "id": "LICAO.l02_acerto.1",
+   "texto": "Defensor removido. O alvo ficou sem sinal, e a captura seguinte não custou nada."
+  },
+  {
+   "id": "LICAO.l02_acerto.2",
+   "texto": "Isso. Você cortou o apoio do alvo primeiro e só depois recolheu a peça."
+  },
+  {
+   "id": "LICAO.l02_ajuda.1",
+   "texto": "Quase. Ache quem protege a peça visada e veja se dá para tirar esse defensor da jogada."
+  },
+  {
+   "id": "LICAO.l02_dica.1",
+   "texto": "Pergunte quem guarda o alvo. A peça que carrega essa defesa é o seu próximo lance."
+  },
+  {
+   "id": "LICAO.l02_fechamento.1",
+   "texto": "Você derruba a defesa pela raiz. Peça protegida sempre tem um defensor que dá para tirar."
+  },
+  {
+   "id": "LICAO.l03_abertura.1",
+   "texto": "Sacrifique para abrir o rei: uma peça a menos deixa o rei à vista, sem abrigo, no alcance do radar."
+  },
+  {
+   "id": "LICAO.l03_acerto.1",
+   "texto": "Rei exposto. A peça entregue tirou o abrigo, e o ataque entrou direto."
+  },
+  {
+   "id": "LICAO.l03_acerto.2",
+   "texto": "Isso. Valeu pagar a peça: o rei ficou à vista e sem rota de fuga."
+  },
+  {
+   "id": "LICAO.l03_ajuda.1",
+   "texto": "Ainda não. Procure o lance que arranca o abrigo do rei, mesmo que custe uma peça."
+  },
+  {
+   "id": "LICAO.l03_dica.1",
+   "texto": "Veja os peões e peças que cobrem o rei. Remover um deles deixa o ataque com visão livre."
+  },
+  {
+   "id": "LICAO.l03_fechamento.1",
+   "texto": "Você abriu o rei com precisão. Sacrifício só vale a peça quando o ataque chega até o fim."
+  },
+  {
+   "id": "LICAO.l04_abertura.1",
+   "texto": "Ataque no roque grande: o rei está do lado da dama, então os peões avançam e abrem as colunas para as torres."
+  },
+  {
+   "id": "LICAO.l04_acerto.1",
+   "texto": "Coluna aberta no roque grande. As torres entraram em formação, e o rei ficou na mira."
+  },
+  {
+   "id": "LICAO.l04_acerto.2",
+   "texto": "Isso. Os peões abriram a rota, e as peças pesadas passaram sem turbulência."
+  },
+  {
+   "id": "LICAO.l04_ajuda.1",
+   "texto": "Quase. Procure o lance que abre uma coluna ou diagonal diante do rei, com apoio das peças atrás."
+  },
+  {
+   "id": "LICAO.l04_dica.1",
+   "texto": "Peão avançando diante do rei abre linhas. Veja qual deles deixa a torre ou a dama entrar."
+  },
+  {
+   "id": "LICAO.l04_fechamento.1",
+   "texto": "Você leu o roque grande. Rei do lado da dama pede peão na frente e peça pesada atrás."
+  },
+  {
+   "id": "LICAO.l05_abertura.1",
+   "texto": "Posição de Lucena: construa a ponte com a torre para o peão passar. Rota curta, execução paciente."
+  },
+  {
+   "id": "LICAO.l05_acerto.1",
+   "texto": "Ponte construída. A torre protegeu o rei dos xeques, e o peão decolou até a promoção."
+  },
+  {
+   "id": "LICAO.l05_acerto.2",
+   "texto": "Isso. Um passo de cada vez, e a Lucena foi resolvida sem turbulência."
+  },
+  {
+   "id": "LICAO.l05_ajuda.1",
+   "texto": "Ainda não. Leve a torre para uma casa que sirva de ponte entre o rei e os xeques do adversário."
+  },
+  {
+   "id": "LICAO.l05_dica.1",
+   "texto": "Corte o rei adversário pela coluna e use a torre como ponte contra os xeques. A ponte vem primeiro."
+  },
+  {
+   "id": "LICAO.l05_fechamento.1",
+   "texto": "Você montou a ponte da Lucena. Com peão na penúltima fila, o checklist é sempre o mesmo."
+  },
+  {
+   "id": "LICAO.l06_abertura.1",
+   "texto": "Defesa Philidor de torre: segure a rota do rei adversário e, quando o peão avançar, dê xeques por trás."
+  },
+  {
+   "id": "LICAO.l06_acerto.1",
+   "texto": "Defesa montada. A torre barrou a rota e depois deu xeques pelas costas, sem pânico."
+  },
+  {
+   "id": "LICAO.l06_acerto.2",
+   "texto": "Isso. Resistir também é pilotar: a torre ficou no lugar certo, e a posição se sustentou."
+  },
+  {
+   "id": "LICAO.l06_ajuda.1",
+   "texto": "Ainda não. Defender é manter a rota fechada: posicione a torre antes de pensar em xeque."
+  },
+  {
+   "id": "LICAO.l06_dica.1",
+   "texto": "Mantenha a torre cortando o rei adversário. Só quando o peão avançar é hora dos xeques por trás."
+  },
+  {
+   "id": "LICAO.l06_fechamento.1",
+   "texto": "Você defendeu com calma. Em final de torre, rota fechada primeiro e xeques por trás depois."
+  },
+  {
+   "id": "LICAO.l07_abertura.1",
+   "texto": "Mate de Pillsbury e mate do canto: torre com bispo, ou torre com cavalo, prendem o rei na borda."
+  },
+  {
+   "id": "LICAO.l07_acerto.1",
+   "texto": "Mate de precisão. A torre fechou a fuga, e a outra peça deu o xeque final."
+  },
+  {
+   "id": "LICAO.l07_acerto.2",
+   "texto": "Isso. O rei ficou preso na borda, e o pouso foi sem solavanco."
+  },
+  {
+   "id": "LICAO.l07_ajuda.1",
+   "texto": "Quase. Veja quem fecha a última casa de fuga e quem pode dar o xeque final."
+  },
+  {
+   "id": "LICAO.l07_dica.1",
+   "texto": "Com o rei no canto, uma peça corta a fuga e a outra dá o xeque. Ache a dupla."
+  },
+  {
+   "id": "LICAO.l07_fechamento.1",
+   "texto": "Você pousou o mate do canto. Rei na borda e fuga cortada pedem uma conferida em cada casa."
+  },
+  {
+   "id": "LICAO.l08_abertura.1",
+   "texto": "Mate em quatro: o plano é longo, então calcule a rota inteira antes de decolar, lance por lance."
+  },
+  {
+   "id": "LICAO.l08_acerto.1",
+   "texto": "Rota completa. Quatro lances calculados, e o mate chegou sem desvio."
+  },
+  {
+   "id": "LICAO.l08_acerto.2",
+   "texto": "Isso. Você planejou a rota até o fim, e o rei não teve como escapar."
+  },
+  {
+   "id": "LICAO.l08_ajuda.1",
+   "texto": "Ainda não. Comece pelos xeques e respostas forçadas: calcule só o que o adversário é obrigado a fazer."
+  },
+  {
+   "id": "LICAO.l08_dica.1",
+   "texto": "Liste os xeques e as capturas forçadas. A rota certa costuma ser a que não dá folga ao rei."
+  },
+  {
+   "id": "LICAO.l08_fechamento.1",
+   "texto": "Você calculou a rota até o mate. Em lance longo, o que ajuda é conferir cada resposta forçada."
+  },
+  {
+   "id": "LICAO.l09_abertura.1",
+   "texto": "Nesta partida, o cavalo ocupa um posto avançado que nenhum peão alcança. Leve-o para lá e mantenha a altitude."
+  },
+  {
+   "id": "LICAO.l10_abertura.1",
+   "texto": "Nesta partida, os reis estão em lados opostos. É corrida: quem abrir o rei adversário primeiro vence."
+  },
+  {
+   "id": "LICAO.l11_abertura.1",
+   "texto": "Nesta partida, a posição é a de Lucena. Construa a ponte com a torre e leve o peão até a promoção."
+  },
+  {
+   "id": "LICAO.l12_abertura.1",
+   "texto": "Nesta partida, bispo contra cavalo em posição aberta. O bispo ganha alcance: use o espaço livre."
+  },
+  {
+   "id": "LICAO.l13_abertura.1",
+   "texto": "Nesta partida jogamos a Defesa Siciliana: assimetria, contra-ataque e colunas abertas. Mantenha o rumo."
+  },
+  {
+   "id": "LICAO.l14_abertura.1",
+   "texto": "Nesta partida jogamos a Abertura Inglesa: o peão do bispo da dama controla o centro de longe. Visão ampla."
+  },
+  {
+   "id": "LICAO.l15_abertura.1",
+   "texto": "Nesta partida, ataque o rei de verdade. Reúna as peças perto dele antes de abrir a rota, em formação."
+  },
+  {
+   "id": "LICAO.geral_abertura.1",
+   "texto": "Hora de treinar as posições em que você errou. Uma por vez, com o checklist em mãos."
+  },
+  {
+   "id": "LICAO.geral_acerto.1",
+   "texto": "Isso. Posição lida e lance executado, sem turbulência."
+  },
+  {
+   "id": "LICAO.geral_acerto.2",
+   "texto": "Certo. Rota conferida e lance limpo, sem desvio."
+  },
+  {
+   "id": "LICAO.geral_ajuda.1",
+   "texto": "Ainda não. Volte à posição e confira: quem ataca, quem defende e que rota está livre?"
+  },
+  {
+   "id": "LICAO.geral_dica.1",
+   "texto": "Faça o checklist da posição: peças soltas, ameaças e rotas livres. A resposta costuma estar aí."
+  },
+  {
+   "id": "LICAO.geral_fechamento.1",
+   "texto": "Lição concluída. Pouso feito: descanse um pouco e volte ao mirante quando quiser."
+  },
+  {
+   "id": "LICAO.geral_revisao.1",
+   "texto": "Esta lição já está feita. Pode voltar ao mirante e treinar de novo quando quiser."
+  }
+ ],
+ "bordoes": [
+  {
+   "id": "BORDAO.acerto.1",
+   "texto": "Voo estável.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.2",
+   "texto": "Rota perfeita.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.3",
+   "texto": "Pouso suave.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.4",
+   "texto": "Câmera na posição.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.alerta.1",
+   "texto": "Radar apitando.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.2",
+   "texto": "Cuidado com o vento.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.3",
+   "texto": "Obstáculo à frente.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.4",
+   "texto": "Sinal fraco, atenção.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.calma.1",
+   "texto": "Reestabilizando.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.2",
+   "texto": "Ajuste de rota.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.3",
+   "texto": "Calma, sem pânico no controle.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.4",
+   "texto": "Bateria ainda tem carga.",
+   "tag": "calm"
+  }
+ ]
 }

@@ -183,5 +183,317 @@
     "Erro comum. A rotina que evita: depois de escolher o lance, revisar a segurança das peças."
    ]
   }
- }
+ },
+ "licoes": [
+  {
+   "id": "LICAO.l01_abertura.1",
+   "texto": "O problema mais duro do andar. Calcule a linha inteira antes de mover: aqui não há lance de reserva."
+  },
+  {
+   "id": "LICAO.l01_acerto.1",
+   "texto": "Linha correta. Foi calculada até o fim, e por isso sustentou a posição."
+  },
+  {
+   "id": "LICAO.l01_acerto.2",
+   "texto": "Certo. Quem calcula até o fim não precisa corrigir a manobra no meio."
+  },
+  {
+   "id": "LICAO.l01_ajuda.1",
+   "texto": "Não sustenta. Volte à posição e confira a resposta mais forte do adversário antes de insistir."
+  },
+  {
+   "id": "LICAO.l01_dica.1",
+   "texto": "Liste os lances forçados: xeques, capturas e ameaças. A linha certa nasce do mais forçado deles."
+  },
+  {
+   "id": "LICAO.l01_fechamento.1",
+   "texto": "Problema vencido. Em posição difícil, o plano se decide no cálculo e não na pressa."
+  },
+  {
+   "id": "LICAO.l02_abertura.1",
+   "texto": "Mate longo: a ofensiva é uma campanha, não um golpe. Planeje cada avanço até o rei cercado."
+  },
+  {
+   "id": "LICAO.l02_acerto.1",
+   "texto": "Campanha concluída. Cada lance fechou uma saída do rei até o cerco estar completo."
+  },
+  {
+   "id": "LICAO.l02_acerto.2",
+   "texto": "Correto. O mate longo é a soma de avanços forçados, e você somou todos."
+  },
+  {
+   "id": "LICAO.l02_ajuda.1",
+   "texto": "A ofensiva parou no meio. Procure o lance que não deixa o rei respirar nem escapar."
+  },
+  {
+   "id": "LICAO.l02_dica.1",
+   "texto": "Conte as casas de fuga do rei. O lance certo fecha uma delas e mantém a ameaça viva."
+  },
+  {
+   "id": "LICAO.l02_fechamento.1",
+   "texto": "Cerco fechado. Mate longo se vence com paciência e ordem, lance após lance."
+  },
+  {
+   "id": "LICAO.l03_abertura.1",
+   "texto": "Zugzwang: o adversário tem de mover e todo lance o enfraquece. Ache o lance que mantém a posição."
+  },
+  {
+   "id": "LICAO.l03_acerto.1",
+   "texto": "Posição tomada. O adversário tem de mover e todo lance o piora: é a vantagem do terreno."
+  },
+  {
+   "id": "LICAO.l03_acerto.2",
+   "texto": "Certo. Você não atacou: esperou no lugar exato e deixou o tempo trabalhar contra ele."
+  },
+  {
+   "id": "LICAO.l03_ajuda.1",
+   "texto": "Esse lance cede o terreno que você precisava guardar. Procure o que mantém tudo no lugar."
+  },
+  {
+   "id": "LICAO.l03_dica.1",
+   "texto": "Pergunte quais lances o adversário ainda tem. Escolha o seu de modo que todos o prejudiquem."
+  },
+  {
+   "id": "LICAO.l03_fechamento.1",
+   "texto": "Zugzwang dominado. Às vezes a melhor ofensiva é o lance que não muda nada."
+  },
+  {
+   "id": "LICAO.l04_abertura.1",
+   "texto": "A posição parece perdida, mas a fortaleza aguenta. Ache a defesa que o adversário não esperava."
+  },
+  {
+   "id": "LICAO.l04_acerto.1",
+   "texto": "Defesa mantida. A muralha ficou de pé onde o adversário julgava ter rompido a linha."
+  },
+  {
+   "id": "LICAO.l04_acerto.2",
+   "texto": "Certo. Defender com precisão também é vencer a batalha, e você a venceu."
+  },
+  {
+   "id": "LICAO.l04_ajuda.1",
+   "texto": "A linha cedeu. Revise a ameaça mais forte e procure o lance que a contém sem abrir outra."
+  },
+  {
+   "id": "LICAO.l04_dica.1",
+   "texto": "Identifique a ameaça principal e quem a sustenta. Reforce esse ponto antes de pensar em contra-ataque."
+  },
+  {
+   "id": "LICAO.l04_fechamento.1",
+   "texto": "Defesa concluída. Retirada e reforço também são estratégia, quando feitos no momento certo."
+  },
+  {
+   "id": "LICAO.l05_abertura.1",
+   "texto": "Subpromoção: o peão chega ao fim e vira cavalo, torre ou bispo, não dama. Ache a peça que decide."
+  },
+  {
+   "id": "LICAO.l05_acerto.1",
+   "texto": "Promoção certa. A dama não servia aqui, e a peça escolhida resolveu a posição."
+  },
+  {
+   "id": "LICAO.l05_acerto.2",
+   "texto": "Certo. Escolher a peça é parte do plano: você olhou além da dama e viu o que a posição pedia."
+  },
+  {
+   "id": "LICAO.l05_ajuda.1",
+   "texto": "Essa promoção falha. Teste cada peça possível e veja qual não deixa o rei adversário escapar."
+  },
+  {
+   "id": "LICAO.l05_dica.1",
+   "texto": "Pergunte o que a dama causaria aqui: afogamento, por exemplo. Outra peça faz o serviço."
+  },
+  {
+   "id": "LICAO.l05_fechamento.1",
+   "texto": "Subpromoção dominada. Quem conhece todas as promoções tem uma arma a mais na reserva."
+  },
+  {
+   "id": "LICAO.l06_abertura.1",
+   "texto": "Interferência e desvio juntos: corte a linha de uma defensora e afaste a outra do posto."
+  },
+  {
+   "id": "LICAO.l06_acerto.1",
+   "texto": "Linha cortada e defensora afastada. A defesa perdeu a coordenação, e a posição caiu."
+  },
+  {
+   "id": "LICAO.l06_acerto.2",
+   "texto": "Isso. Dois golpes combinados: o primeiro abriu o flanco, o segundo tomou o terreno."
+  },
+  {
+   "id": "LICAO.l06_ajuda.1",
+   "texto": "Ainda sem efeito. Procure a peça que sustenta a defesa e o lance que a tira do posto ou da linha."
+  },
+  {
+   "id": "LICAO.l06_dica.1",
+   "texto": "Ache a peça de que a defesa depende. Corte a linha dela ou force-a a sair de onde está."
+  },
+  {
+   "id": "LICAO.l06_fechamento.1",
+   "texto": "Combinação concluída. Desfazer a coordenação do adversário vale mais que um ataque frontal."
+  },
+  {
+   "id": "LICAO.l07_abertura.1",
+   "texto": "Final de torre de elite: cada tempo conta. Ative a torre, corte o rei adversário e conte os lances."
+  },
+  {
+   "id": "LICAO.l07_acerto.1",
+   "texto": "Torre ativa e rei cortado. No final, o tempo ganho vale mais que o material."
+  },
+  {
+   "id": "LICAO.l07_acerto.2",
+   "texto": "Certo. O adversário ficou sem espaço, e a torre decidiu sem precisar de reforço."
+  },
+  {
+   "id": "LICAO.l07_ajuda.1",
+   "texto": "Torre passiva perde final. Procure o lance que a ponha em ação e limite o rei adversário."
+  },
+  {
+   "id": "LICAO.l07_dica.1",
+   "texto": "Conte os lances até o peão promover e as casas que a torre adversária controla. Quem chega antes manda."
+  },
+  {
+   "id": "LICAO.l07_fechamento.1",
+   "texto": "Final decidido. Torre ativa e rei bem posto resolvem o que o material não resolve."
+  },
+  {
+   "id": "LICAO.l08_abertura.1",
+   "texto": "Lance quieto: sem xeque e sem captura, mas decisivo. Ache o reforço que prepara a ofensiva."
+  },
+  {
+   "id": "LICAO.l08_acerto.1",
+   "texto": "Lance quieto, efeito total. Nada foi atacado, e o adversário já não tem defesa."
+  },
+  {
+   "id": "LICAO.l08_acerto.2",
+   "texto": "Certo. Posição tomada em silêncio: o golpe seguinte não pode mais ser parado."
+  },
+  {
+   "id": "LICAO.l08_ajuda.1",
+   "texto": "Esse lance é forçado demais. Procure o que melhora a posição e deixa a ameaça sem resposta."
+  },
+  {
+   "id": "LICAO.l08_dica.1",
+   "texto": "Deixe xeques e capturas de lado por um instante. Que peça está mal posta, e para onde ela devia ir?"
+  },
+  {
+   "id": "LICAO.l08_fechamento.1",
+   "texto": "Lance quieto dominado. O avanço mais forte nem sempre faz barulho."
+  },
+  {
+   "id": "LICAO.l09_abertura.1",
+   "texto": "Nesta partida, a vantagem é mínima. Converta com técnica: troque o que ajuda e avance sem pressa."
+  },
+  {
+   "id": "LICAO.l10_abertura.1",
+   "texto": "Nesta partida, troque uma vantagem por outra. Cada concessão precisa render terreno equivalente ou maior."
+  },
+  {
+   "id": "LICAO.l11_abertura.1",
+   "texto": "Nesta partida, o final está perdido no papel. Erga a fortaleza e force o adversário a aceitar o empate."
+  },
+  {
+   "id": "LICAO.l12_abertura.1",
+   "texto": "Nesta partida, o ataque não tem volta. Cada sacrifício abre caminho para o próximo, até o rei."
+  },
+  {
+   "id": "LICAO.l13_abertura.1",
+   "texto": "Nesta partida, jogue o repertório de brancas que você preparou. Quem planeja a campanha escolhe o terreno."
+  },
+  {
+   "id": "LICAO.l14_abertura.1",
+   "texto": "Nesta partida, as pretas respondem com o repertório estudado. Defender bem também é estratégia."
+  },
+  {
+   "id": "LICAO.l15_abertura.1",
+   "texto": "Ensaio do desafio: partida completa, sem lance de reserva. Plano, terreno e tempo decidem o resultado."
+  },
+  {
+   "id": "LICAO.geral_abertura.1",
+   "texto": "Hora de rever as posições em que você errou. Uma por vez, com o plano à frente do lance."
+  },
+  {
+   "id": "LICAO.geral_acerto.1",
+   "texto": "Correto. Você conferiu a posição e escolheu o lance que ela pedia."
+  },
+  {
+   "id": "LICAO.geral_acerto.2",
+   "texto": "Certo. Plano claro e execução limpa: mantenha esse padrão até o fim da revisão."
+  },
+  {
+   "id": "LICAO.geral_ajuda.1",
+   "texto": "Ainda não. Reveja a posição: que ameaça existe, o que está protegido e que plano o adversário tem?"
+  },
+  {
+   "id": "LICAO.geral_dica.1",
+   "texto": "Percorra o tabuleiro inteiro: peças soltas, ameaças e casas livres. O lance certo costuma estar entre elas."
+  },
+  {
+   "id": "LICAO.geral_fechamento.1",
+   "texto": "Lição concluída. Reagrupe, descanse e volte à fortaleza quando quiser seguir."
+  },
+  {
+   "id": "LICAO.geral_revisao.1",
+   "texto": "Esta lição já está feita. Volte à fortaleza e reveja o que quiser, quando quiser."
+  }
+ ],
+ "bordoes": [
+  {
+   "id": "BORDAO.acerto.1",
+   "texto": "Manobra limpa.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.2",
+   "texto": "Posição tomada.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.3",
+   "texto": "Avanço seguro.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.4",
+   "texto": "Vitória tática.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.alerta.1",
+   "texto": "Flanco desguarnecido.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.2",
+   "texto": "Atenção ao cerco.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.3",
+   "texto": "Linha de frente em risco.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.4",
+   "texto": "Reforço necessário.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.calma.1",
+   "texto": "Retirada também é estratégia.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.2",
+   "texto": "Reagrupar e seguir.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.3",
+   "texto": "A guerra não acaba num lance.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.4",
+   "texto": "Respire e reorganize.",
+   "tag": "calm"
+  }
+ ]
 }

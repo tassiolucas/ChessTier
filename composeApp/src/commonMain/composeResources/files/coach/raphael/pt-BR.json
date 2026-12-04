@@ -183,5 +183,317 @@
     "Acontece. O hábito que evita isso: depois de escolher o lance, conferir quem fica sem defesa."
    ]
   }
- }
+ },
+ "licoes": [
+  {
+   "id": "LICAO.l01_abertura.1",
+   "texto": "Puzzle de Super GM: a combinação é longa e exata. Calcule a sequência inteira antes do primeiro lance."
+  },
+  {
+   "id": "LICAO.l01_acerto.1",
+   "texto": "Sequência validada. Você calculou até o fim, e cada lance respondeu ao anterior."
+  },
+  {
+   "id": "LICAO.l01_acerto.2",
+   "texto": "Resultado correto. A combinação funcionou porque cada resposta do adversário foi prevista."
+  },
+  {
+   "id": "LICAO.l01_ajuda.1",
+   "texto": "Erro detectado: uma resposta do adversário ficou sem verificação. Refaça o cálculo desde o início."
+  },
+  {
+   "id": "LICAO.l01_dica.1",
+   "texto": "Comece pelos lances forçados: xeques, capturas e ameaças. Calcule o que o adversário é obrigado a fazer."
+  },
+  {
+   "id": "LICAO.l01_fechamento.1",
+   "texto": "Combinação concluída. Quem calcula a sequência inteira não depende de sorte."
+  },
+  {
+   "id": "LICAO.l02_abertura.1",
+   "texto": "Final de peões: para cada casa do rei adversário existe uma casa correspondente para o seu. Encontre o par."
+  },
+  {
+   "id": "LICAO.l02_acerto.1",
+   "texto": "Par correto. Você ocupou a casa correspondente, e o adversário ficou sem lance útil."
+  },
+  {
+   "id": "LICAO.l02_acerto.2",
+   "texto": "Cálculo concluído. O rei foi à casa exata, e a invasão do rei dele foi barrada."
+  },
+  {
+   "id": "LICAO.l02_ajuda.1",
+   "texto": "Essa casa não corresponde à dele. Confira por onde o rei adversário pode entrar e escolha a que responde."
+  },
+  {
+   "id": "LICAO.l02_dica.1",
+   "texto": "Pergunte onde o rei dele quer chegar. O seu deve ir à casa que corresponde àquela, não à mais próxima."
+  },
+  {
+   "id": "LICAO.l02_fechamento.1",
+   "texto": "Casas correspondentes dominadas. Em final de peões, cada posição do rei tem uma resposta exata."
+  },
+  {
+   "id": "LICAO.l03_abertura.1",
+   "texto": "Tempos de reserva: lances de peão que você guarda para passar a vez na hora certa. Conte-os antes de mover."
+  },
+  {
+   "id": "LICAO.l03_acerto.1",
+   "texto": "Contagem correta. Você tinha um lance de reserva a mais, e o adversário ficou sem."
+  },
+  {
+   "id": "LICAO.l03_acerto.2",
+   "texto": "Resultado exato. Passar a vez no momento certo decidiu o final."
+  },
+  {
+   "id": "LICAO.l03_ajuda.1",
+   "texto": "Você gastou o lance de reserva cedo demais. Conte quantos tem cada lado antes de usar um."
+  },
+  {
+   "id": "LICAO.l03_dica.1",
+   "texto": "Conte os lances de peão livres de cada lado. Quem ficar sem lance útil primeiro cede a oposição."
+  },
+  {
+   "id": "LICAO.l03_fechamento.1",
+   "texto": "Reservas bem contadas. Em final de peões, quem controla os tempos controla a oposição."
+  },
+  {
+   "id": "LICAO.l04_abertura.1",
+   "texto": "A posição está perdida, mas o adversário pode ficar sem lance. Procure o refúgio: o afogamento."
+  },
+  {
+   "id": "LICAO.l04_acerto.1",
+   "texto": "Afogamento forçado. Sem lance legal e sem xeque, a partida termina empatada."
+  },
+  {
+   "id": "LICAO.l04_acerto.2",
+   "texto": "Defesa executada. Uma posição perdida virou empate por um recurso exato."
+  },
+  {
+   "id": "LICAO.l04_ajuda.1",
+   "texto": "O adversário ainda tem lance legal. Procure a sequência que deixa o rei dele sem casa e sem peça para mover."
+  },
+  {
+   "id": "LICAO.l04_dica.1",
+   "texto": "Conte os lances legais do adversário. Para afogar, cada peça e cada casa do rei dele precisam estar travadas."
+  },
+  {
+   "id": "LICAO.l04_fechamento.1",
+   "texto": "Refúgio encontrado. Mesmo em posição perdida, quem enxerga o afogamento salva meio ponto."
+  },
+  {
+   "id": "LICAO.l05_abertura.1",
+   "texto": "Um cavalo contra peões: ele para o peão passado se chegar a tempo. Calcule a distância em lances."
+  },
+  {
+   "id": "LICAO.l05_acerto.1",
+   "texto": "Distância certa. O cavalo chegou a tempo, e o peão perdeu o caminho."
+  },
+  {
+   "id": "LICAO.l05_acerto.2",
+   "texto": "Cálculo concluído. O cavalo fechou a casa de promoção antes de o peão alcançá-la."
+  },
+  {
+   "id": "LICAO.l05_ajuda.1",
+   "texto": "O cavalo chega tarde por esse caminho. Conte os lances do peão e os do cavalo antes de mover."
+  },
+  {
+   "id": "LICAO.l05_dica.1",
+   "texto": "O cavalo anda em L, então a rota mais curta nem sempre é a mais reta. Conte lance a lance."
+  },
+  {
+   "id": "LICAO.l05_fechamento.1",
+   "texto": "Cavalo contra peões resolvido. Quem mede a distância em lances não erra a chegada."
+  },
+  {
+   "id": "LICAO.l06_abertura.1",
+   "texto": "Combinação longa de Super GM: o motivo só aparece no fim da linha. Calcule até o último lance."
+  },
+  {
+   "id": "LICAO.l06_acerto.1",
+   "texto": "Linha validada do início ao fim. O primeiro lance só fazia sentido no último."
+  },
+  {
+   "id": "LICAO.l06_acerto.2",
+   "texto": "Sequência executada sem falha. Cada lance forçado preparou o seguinte."
+  },
+  {
+   "id": "LICAO.l06_ajuda.1",
+   "texto": "A linha falhou antes do fim. Procure a resposta do adversário que você não calculou."
+  },
+  {
+   "id": "LICAO.l06_dica.1",
+   "texto": "Siga só os lances forçados, um a um, até acabarem. Se uma resposta quebra a linha, descarte-a."
+  },
+  {
+   "id": "LICAO.l06_fechamento.1",
+   "texto": "Combinação longa concluída. Cálculo paciente vence o que a intuição apenas adivinha."
+  },
+  {
+   "id": "LICAO.l07_abertura.1",
+   "texto": "Posição de elite, e você defende. Identifique a ameaça mais forte e procure o lance que a desarma."
+  },
+  {
+   "id": "LICAO.l07_acerto.1",
+   "texto": "Ameaça neutralizada. Você achou a defesa exata, sem ceder nada além do necessário."
+  },
+  {
+   "id": "LICAO.l07_acerto.2",
+   "texto": "Defesa precisa. O ataque perdeu a força, e a posição se estabilizou."
+  },
+  {
+   "id": "LICAO.l07_ajuda.1",
+   "texto": "Essa defesa deixa uma brecha. Teste cada resposta dele antes de confirmar o lance."
+  },
+  {
+   "id": "LICAO.l07_dica.1",
+   "texto": "Liste as ameaças do adversário e ordene pela força. A defesa certa trata a mais grave primeiro."
+  },
+  {
+   "id": "LICAO.l07_fechamento.1",
+   "texto": "Defesa concluída. Em posição de elite, só o lance exato segura a estrutura."
+  },
+  {
+   "id": "LICAO.l08_abertura.1",
+   "texto": "Zugzwang: o adversário tem de mover, e todo lance piora a posição. Ache o lance que tira as saídas."
+  },
+  {
+   "id": "LICAO.l08_acerto.1",
+   "texto": "Zugzwang aplicado. Toda jogada que restou ao adversário enfraqueceu a posição dele."
+  },
+  {
+   "id": "LICAO.l08_acerto.2",
+   "texto": "Lance quieto, efeito total. Ele tem de mover e não tem nenhum lance bom."
+  },
+  {
+   "id": "LICAO.l08_ajuda.1",
+   "texto": "Ele ainda tem um lance seguro. Procure o lance que também tire essa última opção."
+  },
+  {
+   "id": "LICAO.l08_dica.1",
+   "texto": "Liste os lances legais do adversário e veja o que cada um custa. O seu deve deixar todos caros."
+  },
+  {
+   "id": "LICAO.l08_fechamento.1",
+   "texto": "Zugzwang concluído. Às vezes o lance mais forte é o que não ameaça nada e tira as opções dele."
+  },
+  {
+   "id": "LICAO.l09_abertura.1",
+   "texto": "Nesta partida, os bispos têm a mesma cor: vence quem tiver rei e bispo mais ativos. Verifique antes de trocar."
+  },
+  {
+   "id": "LICAO.l10_abertura.1",
+   "texto": "Nesta partida, você está atrás no material. Feche as entradas do rei e construa uma fortaleza."
+  },
+  {
+   "id": "LICAO.l11_abertura.1",
+   "texto": "Nesta partida, a compensação não está no material. Use a atividade das peças antes que ele se organize."
+  },
+  {
+   "id": "LICAO.l12_abertura.1",
+   "texto": "Nesta partida, final de dama: rei ativo e peão passado valem mais que material. Verifique cada xeque."
+  },
+  {
+   "id": "LICAO.l13_abertura.1",
+   "texto": "Nesta partida, jogue a abertura que você preparou. Quem verificou as linhas antes joga com menos risco."
+  },
+  {
+   "id": "LICAO.l14_abertura.1",
+   "texto": "Nesta partida, a posição é fechada e sem lance forçado. Reposicione as peças com paciência e espere a brecha."
+  },
+  {
+   "id": "LICAO.l15_abertura.1",
+   "texto": "Desafio final: posição aberta e aguda, com cálculo em cada lance. Verifique as respostas antes de executar."
+  },
+  {
+   "id": "LICAO.geral_abertura.1",
+   "texto": "Revisão iniciada. Vamos reprocessar as posições em que houve erro, uma por vez."
+  },
+  {
+   "id": "LICAO.geral_acerto.1",
+   "texto": "Correto: o lance escolhido é o que a posição exige. Registro confirmado."
+  },
+  {
+   "id": "LICAO.geral_acerto.2",
+   "texto": "Resultado confirmado. A verificação mostra que esse lance resiste a todas as respostas."
+  },
+  {
+   "id": "LICAO.geral_ajuda.1",
+   "texto": "Resultado incorreto. Reveja a posição: o que está ameaçado, o que está protegido e o que o adversário quer?"
+  },
+  {
+   "id": "LICAO.geral_dica.1",
+   "texto": "Faça a varredura completa: peças sem defesa, ameaças e casas livres. A resposta costuma estar numa delas."
+  },
+  {
+   "id": "LICAO.geral_fechamento.1",
+   "texto": "Lição processada. Salve o que aprendeu e volte à Oficina quando quiser continuar."
+  },
+  {
+   "id": "LICAO.geral_revisao.1",
+   "texto": "Esta lição já está registrada como feita. Volte à Oficina e treine de novo quando quiser."
+  }
+ ],
+ "bordoes": [
+  {
+   "id": "BORDAO.acerto.1",
+   "texto": "Cálculo concluído.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.2",
+   "texto": "Sequência validada.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.3",
+   "texto": "Resultado exato.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.4",
+   "texto": "Lógica limpa.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.alerta.1",
+   "texto": "Alerta do sistema.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.2",
+   "texto": "Erro detectado.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.3",
+   "texto": "Ameaça identificada.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.4",
+   "texto": "Sistema sob pressão.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.calma.1",
+   "texto": "Reiniciando com calma.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.2",
+   "texto": "Atualizando a estratégia.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.3",
+   "texto": "Falha corrigida, siga em frente.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.4",
+   "texto": "Processando alternativas.",
+   "tag": "calm"
+  }
+ ]
 }
