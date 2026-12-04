@@ -511,6 +511,22 @@ class TrainingFacade(
         return if (moments.isEmpty()) ReviewAvailability.CLEAN else ReviewAvailability.MOMENTS
     }
 
+    private val _reviewRefreshed = MutableStateFlow(0)
+
+    /** Sobe a cada vez que a revisão foi refeita sozinha porque a rede do motor chegou (#861); a tela relê o estado dela. */
+    val reviewRefreshed: StateFlow<Int> = _reviewRefreshed
+
+    /**
+     * A rede do motor terminou de baixar (#861): analisa sem esperar o "Tentar de novo" a última partida e a mais recente do histórico
+     * que ficaram sem análise. Se o motor falhar de novo, elas seguem indisponíveis e o botão continua valendo.
+     */
+    private suspend fun refreshReviewsWithoutAnalysis() {
+        if (_gameActive.value) return
+        if (_lastReview.value?.analysisAvailable == false) retryReviewAnalysis()
+        recentGames.value.firstOrNull()?.takeIf { !it.analysisAvailable && it.id !in retriedMoments }?.let { retryReviewAnalysis(it) }
+        _reviewRefreshed.update { it + 1 }
+    }
+
     /** Abre a revisão da última partida ou de uma partida do histórico. false se não houver lances-chave. */
     fun openReview(record: GameRecord? = null): Boolean {
         val review = reviewOf(record)
@@ -1431,7 +1447,10 @@ class TrainingFacade(
         scope.launch {
             var wasUnavailable = false
             analysis.availability.collect { state ->
-                if (state is app.chesstier.analysis.AnalysisAvailability.Ready && wasUnavailable) syncAnalyses()
+                if (state is app.chesstier.analysis.AnalysisAvailability.Ready && wasUnavailable) {
+                    syncAnalyses()
+                    refreshReviewsWithoutAnalysis()
+                }
                 wasUnavailable = state is app.chesstier.analysis.AnalysisAvailability.Unavailable
             }
         }
