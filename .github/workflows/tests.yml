@@ -116,7 +116,11 @@ jobs:
           modo: publicar
       # #815: o QA (qaboxes) baixa este APK em vez de recompilar. Só o APK debug, assinado com a chave de debug do AGP
       # (sem segredos). O nome do arquivo leva o SHA curto, para quem baixa conferir de que commit é.
+      # #833: em todo pull_request, qualquer que seja a base (PR empilhado inclusive), e mesmo que um passo posterior do
+      # job falhe: se o assembleDebug gerou o APK, ele sobe. (O workflow de um PR vem do merge com a base: base com um
+      # tests.yml antigo, sem este passo, não publica; apk-do-sha.sh avisa isso. Atualize a branch com a base.)
       - name: APK debug com o SHA no nome
+        if: ${{ !cancelled() && hashFiles('composeApp/build/outputs/apk/debug/*.apk') != '' }}
         env:
           SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
@@ -125,6 +129,7 @@ jobs:
           echo "$SHA" > apk-debug/SHA
           ls -l apk-debug
       - name: Publicar APK debug
+        if: ${{ !cancelled() && hashFiles('composeApp/build/outputs/apk/debug/*.apk') != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: apk-debug
