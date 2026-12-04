@@ -120,7 +120,7 @@ fun MatchContent(
     speechCue: app.chesstier.speech.SpeechCue? = null,
     /** Accessibility: show the whole line at once instead of following the voice. */
     showAllAtOnce: Boolean = false,
-    /** Slot under the coach bubble, inside the Sarah area (the "Ver lição" chip, #579): it never pushes the board (#647). */
+    /** Slot under the coach bubble, inside the Sarah area (engine notice and silent detail): it never pushes the board (#647). */
     underBubble: @Composable () -> Unit = {},
     aboveBoard: @Composable () -> Unit = {},
     /** Overlay fixed at the foot of the viewport, over the move bar (the teaching-moment choice, #647): the board never moves and the buttons are always visible. */
@@ -229,7 +229,7 @@ fun CoachRow(
     expression: Expression? = null,
     /** Slot to the right of the bust, under the bubble (her clock in the match). */
     beside: @Composable () -> Unit = {},
-    /** Slot under the bubble, before [beside] (the "Ver lição" chip). */
+    /** Slot under the bubble, before [beside] (engine notice and silent detail). */
     underBubble: @Composable () -> Unit = {},
     bubble: @Composable () -> Unit,
 ) {
