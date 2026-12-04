@@ -170,5 +170,317 @@
     "Foi a peça isolada. O hábito que ajuda: depois de escolher o lance, veja quem fica sem apoio."
    ]
   }
- }
+ },
+ "licoes": [
+  {
+   "id": "LICAO.l01_abertura.1",
+   "texto": "O lance quieto: sem xeque nem captura, ele muda o terreno. Observe o que o adversário quer fazer."
+  },
+  {
+   "id": "LICAO.l01_acerto.1",
+   "texto": "Lance quieto confirmado. Nada foi capturado, e a posição cresceu a seu favor."
+  },
+  {
+   "id": "LICAO.l01_acerto.2",
+   "texto": "Isso. O lance discreto preparou o terreno, e a ameaça apareceu sozinha."
+  },
+  {
+   "id": "LICAO.l01_ajuda.1",
+   "texto": "Ainda não. Procure o lance calmo que melhora a peça e deixa o adversário sem boa resposta."
+  },
+  {
+   "id": "LICAO.l01_dica.1",
+   "texto": "Observe o que o adversário quer fazer. O lance quieto costuma impedir isso sem alarde."
+  },
+  {
+   "id": "LICAO.l01_fechamento.1",
+   "texto": "Você achou o lance quieto. Em posição que cresce devagar, paciência é uma jogada."
+  },
+  {
+   "id": "LICAO.l02_abertura.1",
+   "texto": "Zugzwang: qualquer lance do adversário piora a posição. Deixe o terreno apertar até ele ter de ceder."
+  },
+  {
+   "id": "LICAO.l02_acerto.1",
+   "texto": "Zugzwang. Cada lance dele estragava algo, e você só esperou o terreno fechar."
+  },
+  {
+   "id": "LICAO.l02_acerto.2",
+   "texto": "Isso. A posição apertou até o adversário ficar sem lance bom."
+  },
+  {
+   "id": "LICAO.l02_ajuda.1",
+   "texto": "Quase. Veja se existe um lance de espera que mantém tudo no lugar e obriga o outro a mexer."
+  },
+  {
+   "id": "LICAO.l02_dica.1",
+   "texto": "Conte os lances úteis do adversário. Se todos pioram a posição dele, falta só esperar."
+  },
+  {
+   "id": "LICAO.l02_fechamento.1",
+   "texto": "Você apertou até ele ceder. No zugzwang, quem espera bem é quem cresce."
+  },
+  {
+   "id": "LICAO.l03_abertura.1",
+   "texto": "A peça desesperada: se vai ser capturada, ela leva o que puder antes. Observe o último lance dela."
+  },
+  {
+   "id": "LICAO.l03_acerto.1",
+   "texto": "Peça desesperada bem usada. Antes de cair, ela ainda tirou algo do adversário."
+  },
+  {
+   "id": "LICAO.l03_acerto.2",
+   "texto": "Isso. A peça condenada rendeu o máximo, como quem sobrevive até o fim."
+  },
+  {
+   "id": "LICAO.l03_ajuda.1",
+   "texto": "Ainda não. Veja o que a peça ameaçada ainda alcança antes de ser capturada."
+  },
+  {
+   "id": "LICAO.l03_dica.1",
+   "texto": "A peça está perdida de qualquer jeito. Procure a captura que ela faz antes de sair."
+  },
+  {
+   "id": "LICAO.l03_fechamento.1",
+   "texto": "Você aproveitou a peça até o fim. Nada se perde se ainda dá para capturar."
+  },
+  {
+   "id": "LICAO.l04_abertura.1",
+   "texto": "Responda com xeque: quando o rei é atacado, um xeque pode resolver duas coisas de uma vez."
+  },
+  {
+   "id": "LICAO.l04_acerto.1",
+   "texto": "Xeque de resposta. A ameaça dele sumiu, e a iniciativa voltou para você."
+  },
+  {
+   "id": "LICAO.l04_acerto.2",
+   "texto": "Isso. O xeque forçou o adversário e protegeu a sua posição ao mesmo tempo."
+  },
+  {
+   "id": "LICAO.l04_ajuda.1",
+   "texto": "Quase. Antes de recuar, veja se algum xeque tira a ameaça do caminho."
+  },
+  {
+   "id": "LICAO.l04_dica.1",
+   "texto": "Liste os xeques que você tem. Um deles costuma responder ao ataque sem custo."
+  },
+  {
+   "id": "LICAO.l04_fechamento.1",
+   "texto": "Você respondeu com xeque. Observe sempre se a defesa pode virar ataque."
+  },
+  {
+   "id": "LICAO.l05_abertura.1",
+   "texto": "Lance de defesa preciso: só um lance segura a posição. Observe a ameaça antes de se adaptar."
+  },
+  {
+   "id": "LICAO.l05_acerto.1",
+   "texto": "Defesa precisa. Havia um único lance que segurava, e você o encontrou."
+  },
+  {
+   "id": "LICAO.l05_acerto.2",
+   "texto": "Isso. A posição resistiu porque você defendeu o ponto exato."
+  },
+  {
+   "id": "LICAO.l05_ajuda.1",
+   "texto": "Ainda não. Descubra o que o adversário ameaça e procure o lance que cobre só isso."
+  },
+  {
+   "id": "LICAO.l05_dica.1",
+   "texto": "Defenda o ponto fraco, não a peça mais bonita. Só um lance cobre a ameaça."
+  },
+  {
+   "id": "LICAO.l05_fechamento.1",
+   "texto": "Você defendeu com precisão. Sobrevive quem se adapta à ameaça real."
+  },
+  {
+   "id": "LICAO.l06_abertura.1",
+   "texto": "Triangulação: o rei perde um tempo de propósito para passar a vez ao adversário. Pense em três casas."
+  },
+  {
+   "id": "LICAO.l06_acerto.1",
+   "texto": "Triangulação feita. O rei deu a volta e entregou a vez ao adversário."
+  },
+  {
+   "id": "LICAO.l06_acerto.2",
+   "texto": "Isso. Você perdeu um tempo de propósito, e a oposição mudou de lado."
+  },
+  {
+   "id": "LICAO.l06_ajuda.1",
+   "texto": "Quase. Procure um caminho de três casas para o rei que devolva a vez ao outro lado."
+  },
+  {
+   "id": "LICAO.l06_dica.1",
+   "texto": "O rei precisa gastar um tempo sem mudar a posição. Ache o triângulo que faz isso."
+  },
+  {
+   "id": "LICAO.l06_fechamento.1",
+   "texto": "Você triangulou com calma. Em final de peões, o tempo vale mais que o espaço."
+  },
+  {
+   "id": "LICAO.l07_abertura.1",
+   "texto": "Mate de Vukovic e mate da cauda de andorinha: a torre, a dama e o cavalo fecham o rei no canto."
+  },
+  {
+   "id": "LICAO.l07_acerto.1",
+   "texto": "Mate encontrado. As peças fecharam todas as saídas do rei, sem deixar fresta."
+  },
+  {
+   "id": "LICAO.l07_acerto.2",
+   "texto": "Isso. A dama e a torre cercaram o rei, e a fuga ficou sem casa livre."
+  },
+  {
+   "id": "LICAO.l07_ajuda.1",
+   "texto": "Ainda não. Veja quais casas ainda deixam o rei respirar e que peça pode fechá-las."
+  },
+  {
+   "id": "LICAO.l07_dica.1",
+   "texto": "O rei está cercado pelas próprias peças. Ache o lance que fecha a última saída."
+  },
+  {
+   "id": "LICAO.l07_fechamento.1",
+   "texto": "Você fechou o cerco. Em mate no canto, cada saída do rei precisa estar coberta."
+  },
+  {
+   "id": "LICAO.l08_abertura.1",
+   "texto": "Combinação longa: vários lances forçados até o ganho. Observe a cadeia inteira antes de começar."
+  },
+  {
+   "id": "LICAO.l08_acerto.1",
+   "texto": "Combinação completa. Cada lance forçado levou ao seguinte, como uma cadeia bem ligada."
+  },
+  {
+   "id": "LICAO.l08_acerto.2",
+   "texto": "Isso. Você calculou a sequência até o fim, e o ganho veio sozinho."
+  },
+  {
+   "id": "LICAO.l08_ajuda.1",
+   "texto": "Ainda não. Comece pelos lances forçados e veja onde a cadeia de respostas termina."
+  },
+  {
+   "id": "LICAO.l08_dica.1",
+   "texto": "Siga só os xeques e capturas. A combinação certa deixa o adversário sem escolha."
+  },
+  {
+   "id": "LICAO.l08_fechamento.1",
+   "texto": "Você calculou a cadeia inteira. Combinação longa é paciência e observação, lance a lance."
+  },
+  {
+   "id": "LICAO.l09_abertura.1",
+   "texto": "Nesta partida, a cadeia de peões do adversário tem uma base fraca. Observe-a e ataque ali."
+  },
+  {
+   "id": "LICAO.l10_abertura.1",
+   "texto": "Nesta partida, ataque de minoria: poucos peões avançam para criar uma fraqueza no outro lado."
+  },
+  {
+   "id": "LICAO.l11_abertura.1",
+   "texto": "Nesta partida, os bispos têm cores opostas. Observe quando o terreno é de empate e quando não é."
+  },
+  {
+   "id": "LICAO.l12_abertura.1",
+   "texto": "Nesta partida, a torre ativa vale mais que um peão. Leve-a para onde ela cresce melhor."
+  },
+  {
+   "id": "LICAO.l13_abertura.1",
+   "texto": "Nesta partida jogamos a Defesa Índia do Rei: o centro fica livre, e o contra-ataque cresce depois."
+  },
+  {
+   "id": "LICAO.l14_abertura.1",
+   "texto": "Nesta partida, o Gambito da Dama com ataque de minoria. Avance os peões com paciência, sem pressa."
+  },
+  {
+   "id": "LICAO.l15_abertura.1",
+   "texto": "Nesta partida, jogue com profilaxia: observe o que o adversário quer e impeça antes de agir."
+  },
+  {
+   "id": "LICAO.geral_abertura.1",
+   "texto": "Hora de treinar as posições em que você errou. Uma por vez, observando com calma."
+  },
+  {
+   "id": "LICAO.geral_acerto.1",
+   "texto": "Isso. Você observou a posição e escolheu o lance que cabia nela."
+  },
+  {
+   "id": "LICAO.geral_acerto.2",
+   "texto": "Certo. O terreno pedia esse lance, e você o enxergou a tempo."
+  },
+  {
+   "id": "LICAO.geral_ajuda.1",
+   "texto": "Ainda não. Observe a posição de novo: quem está solto, quem protege e o que o adversário quer?"
+  },
+  {
+   "id": "LICAO.geral_dica.1",
+   "texto": "Observe o terreno inteiro: peças soltas, ameaças e espaço livre. A resposta costuma estar aí."
+  },
+  {
+   "id": "LICAO.geral_fechamento.1",
+   "texto": "Lição concluída. O que cresce devagar fica firme: descanse e volte ao jardim quando quiser."
+  },
+  {
+   "id": "LICAO.geral_revisao.1",
+   "texto": "Esta lição já está feita. Volte ao jardim e treine de novo quando quiser."
+  }
+ ],
+ "bordoes": [
+  {
+   "id": "BORDAO.acerto.1",
+   "texto": "Adaptou bem.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.2",
+   "texto": "Boa seleção natural.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.3",
+   "texto": "Simbiose perfeita.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.4",
+   "texto": "Instinto aguçado.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.alerta.1",
+   "texto": "Predador à vista.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.2",
+   "texto": "Cadeia alimentar em risco.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.3",
+   "texto": "Cuidado, camuflagem.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.4",
+   "texto": "Ecossistema instável.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.calma.1",
+   "texto": "Todo organismo se adapta.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.2",
+   "texto": "Evolução leva tempo.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.3",
+   "texto": "Respire, o ambiente muda.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.4",
+   "texto": "Sobrevive quem se adapta.",
+   "tag": "calm"
+  }
+ ]
 }
