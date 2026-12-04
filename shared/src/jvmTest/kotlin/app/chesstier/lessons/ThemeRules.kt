@@ -273,6 +273,12 @@ object ThemeRules {
         return s.after.attackedFrom(s.to).filter { t -> s.after.at(t)?.let { it.isWhitePiece() != white && (it.lowercaseChar() == 'k' || v(it) >= 3) } == true }
     }
 
+    /** True when [uci] from [fen] attacks two pieces of value (or king and piece): the fork half of the rule, without the payoff in the line. */
+    fun attacksTwo(fen: String, uci: String): Boolean {
+        val line = Line(fen, listOf(uci))
+        return line.broken == null && forkSquares(first(line)).size >= 2
+    }
+
     /** #849: a fork is judged on the key move (the player's first): it attacks two pieces of value (or king and piece) and the line then wins one of them. */
     private fun forkViolation(line: Line): String? {
         val key = first(line)
