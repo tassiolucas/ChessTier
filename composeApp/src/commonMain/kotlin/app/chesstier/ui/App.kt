@@ -267,7 +267,12 @@ fun ChessTierApp(
                             Destination.LessonsMap -> LessonsMapTab(
                                 facade = facade,
                                 onOpenLessons = openTutorCard,
-                                onOpenTutor = { id -> stack = stack.push(Destination.TutorTrail(id)) },
+                                onOpenTutor = { id ->
+                                    scope.launch {
+                                        val seen = if (facade.introVideoSeen(id)) setOf(id) else emptySet()
+                                        stack = stack.push(app.chesstier.lessons.floorTutorEntry(id, app.chesstier.lessons.TutorPresentation.presented(id, seen, facade.tutorLessons.value)))
+                                    }
+                                },
                             )
                             is Destination.TutorTrail -> {
                                 val tutor = TutorLessons.all.firstOrNull { it.tutorId == destination.tutorId }
@@ -444,14 +449,15 @@ fun ChessTierApp(
                                             startsLessons = destination.startsLessons,
                                             onSpeak = { facade.speakLesson(it) },
                                             onLeave = facade::stopLessonSpeech,
-                                            onReplayVideo = if (destination.startsLessons) {
+                                            onReplayVideo = if (destination.startsLessons && opponent.id == TutorLessons.SARAH.tutorId) {
                                                 { stack = stack.push(Destination.IntroVideo(TutorLessons.SARAH.tutorId, replay = true)) }
-                                            } else null,
+                                            } else null, // só a Sarah tem o filme de apresentação
                                             onChallenge = {
                                                 if (destination.startsLessons) {
                                                     // Lesson 1 follows the presentation (the board was chosen in the welcome, #346).
                                                     scope.launch { facade.markIntroVideoSeen(opponent.id) } // AC-VOZ-16: from here on the tutor may speak
-                                                    stack = stack.pop()
+                                                    // A floor tutor's banner replaces itself with the trail, so Back from Lesson 1 lands on the list.
+                                                    stack = if (opponent.id == TutorLessons.SARAH.tutorId) stack.pop() else stack.replaceTop(Destination.TutorTrail(opponent.id))
                                                     val tutor = TutorLessons.all.firstOrNull { it.tutorId == opponent.id && it.lessons.isNotEmpty() }
                                                         ?: return@IntroScreen
                                                     val first = tutor.lessons.first()

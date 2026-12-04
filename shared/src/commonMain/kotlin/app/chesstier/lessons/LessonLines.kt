@@ -7,7 +7,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /** Os momentos de uma lição em que a tutora fala (#623). Cada um tem a chave que o catálogo usa no id. */
-enum class LessonMoment(val key: String) { OPEN("abertura"), RIGHT("acerto"), HELP("ajuda"), CLOSE("fechamento"), REVIEW("revisao") }
+enum class LessonMoment(val key: String) { OPEN("abertura"), RIGHT("acerto"), HELP("ajuda"), HINT("dica"), CLOSE("fechamento"), REVIEW("revisao") }
 
 /**
  * As falas da tutora nas lições, lidas da seção `licoes` do catálogo (`LICAO.l<NN>_<momento>.<N>`; `LICAO.geral_<momento>.<N>`
