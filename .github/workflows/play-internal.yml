@@ -56,7 +56,10 @@ jobs:
           echo "name=$(scripts/ci/play-version.sh "$GITHUB_RUN_NUMBER" "$(git rev-parse HEAD)" "$(git describe --tags --exact-match 2>/dev/null || true)" | sed -n 's/^ANDROID_VERSION_NAME=//p')" >> "$GITHUB_OUTPUT"
       - name: Bundle release
         # Stockfish enxuto (#509): sem NNUE embutida, as redes baixam do R2; compila com o NDK (setup-ci).
-        run: ./gradlew :composeApp:bundleRelease -PengineNetsOnDemand=true --no-daemon
+        # AC-DEV-04: só este workflow liga o Dev Mode (gesto de balançar) no AAB, para o Tássio testar pelo app de teste interno.
+        # O AAB de PRODUÇÃO deve ser gerado SEM -Pchesstier.devMode (não promova este AAB da faixa interna para a produção).
+        # DevModeWorkflowGuardTest falha se outro workflow passar a chave.
+        run: ./gradlew :composeApp:bundleRelease -PengineNetsOnDemand=true -Pchesstier.devMode=true --no-daemon
       - name: Locate AAB
         run: |
           aab=$(ls composeApp/build/outputs/bundle/release/*.aab)

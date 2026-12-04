@@ -6,7 +6,7 @@
 - **Pedido:** "um Dev Mode que a gente balança o celular e liga o Dev mode com um botão que habilita todos os botões pra poder jogar todos as fases do jogo" (2026-11-14)
 - **Critério:**
   - Balançar o celular abre a opção, e ligá-la libera todas as fases.
-  - Em release, o Dev Mode fica desligado, ou o Tássio decide o contrário.
+  - Em release, o Dev Mode fica desligado, ou o Tássio decide o contrário. (Decidido em 2026-12-03 para o teste interno da Play: ver AC-DEV-04; a produção segue sem Dev Mode.)
 - **Prova:** vídeo.
 - **Roteiro:** maestro
 - **Issue/PR:** #231 (aberta)
@@ -31,4 +31,16 @@
 - **Prova:** unit.
 - **Roteiro:** unit
 - **Issue/PR:** #699
+- **Status conhecido:** em desenvolvimento.
+
+### AC-DEV-04: o Dev Mode também vale no app instalado pela faixa de teste interno da Play, e só nela
+- **Pedido:** "adiciona o Developer Mode ao Test App para que eu consiga também testar o Developer Mode mesmo não subindo pelo USB e sim pelo app de teste aqui da Google Play." (2026-12-03). Substitui o "em release, o Dev Mode fica desligado" do AC-DEV-01 só para o teste interno.
+- **Critério:**
+  - Na versão instalada pela faixa de teste interno da Play, balançar o celular abre o Dev Mode com tudo o que ele libera hoje no debug (todas as fases, fases feitas jogáveis).
+  - A versão de produção continua sem Dev Mode.
+  - A chave é a propriedade Gradle `chesstier.devMode` (padrão `false`), ligada só por `.github/workflows/play-internal.yml`. O build segue não-debuggable, e as sementes e atalhos de debug (intent/adb) continuam só no debug.
+  - O AAB de produção deve ser gerado sem a chave (ver `docs/qa/atalhos.md`, seção Dev Mode no teste interno).
+- **Prova:** unit (gesto liga com a chave num build não-debuggable e não liga sem ela; só o `play-internal.yml` passa a chave); vídeo do balanço na versão da Play pelo Tássio.
+- **Roteiro:** unit
+- **Issue/PR:** #807
 - **Status conhecido:** em desenvolvimento.

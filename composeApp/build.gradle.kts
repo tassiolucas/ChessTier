@@ -278,6 +278,13 @@ val releaseSigning: ReleaseSigning? = run {
     )
 }
 
+// Dev Mode no teste interno da Play (AC-DEV-04): `-Pchesstier.devMode=true` deixa o gesto de balançar abrir o Dev Mode num build
+// NÃO debuggable. Padrão false; só .github/workflows/play-internal.yml liga. O AAB de produção deve ser gerado sem a chave.
+val devModeBuild: Boolean = (project.findProperty("chesstier.devMode") as String?)?.trim().let {
+    require(it == null || it == "true" || it == "false") { "chesstier.devMode must be true or false, was '$it'" }
+    it == "true"
+}
+
 // Prints the resolved release config (never the secrets); used by scripts/ci/test-release-config.sh.
 tasks.register("printReleaseConfig") {
     val code = android.defaultConfig.versionCode
@@ -300,6 +307,7 @@ android {
         // Os motores embutidos são só arm64 (praticamente todos os celulares atuais).
         ndk { abiFilters += "arm64-v8a" }
         buildConfigField("String", "VOICE_BASE_URL", "\"$voiceBaseUrl\"")
+        buildConfigField("boolean", "DEV_MODE", "$devModeBuild")
     }
     buildFeatures { buildConfig = true }
     if (releaseSigning != null) {
