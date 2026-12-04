@@ -43,30 +43,36 @@ val LocalMeasureOnly = compositionLocalOf { false }
 /** As falas das lições da Sarah (#623); vazio até o catálogo carregar ou em teste de tela. */
 val LocalLessonLines = compositionLocalOf { LessonLines.EMPTY }
 
-/** Carrega a seção `licoes` do catálogo da Sarah (fora da Main não é preciso: o arquivo é pequeno); [LessonLines.EMPTY] até chegar ou se falhar. */
+/** O tutor cujas lições estão na tela (#820): rosto, nome e falas do [TutorSays]. A Sarah onde nenhuma trilha foi dada (Primeiros passos, revisão de erros). */
+val LocalLessonTutor = compositionLocalOf { TutorLessons.SARAH }
+
+/** Carrega a seção `licoes` do catálogo de [tutorId] (o arquivo é pequeno); [LessonLines.EMPTY] até chegar, se falhar ou se o tutor não tem a seção. */
 @OptIn(ExperimentalResourceApi::class)
 @Composable
-fun rememberSarahLessonLines(): LessonLines {
-    var lines by remember { mutableStateOf(LessonLines.EMPTY) }
-    LaunchedEffect(Unit) {
-        lines = runCatching { LessonLines.parse(Res.readBytes(phraseBankPath(TutorLessons.SARAH.tutorId)).decodeToString()) }.getOrDefault(LessonLines.EMPTY)
+fun rememberLessonLines(tutorId: String): LessonLines {
+    var lines by remember(tutorId) { mutableStateOf(LessonLines.EMPTY) }
+    LaunchedEffect(tutorId) {
+        lines = runCatching { LessonLines.parse(Res.readBytes(phraseBankPath(tutorId)).decodeToString()) }.getOrDefault(LessonLines.EMPTY)
     }
     return lines
 }
+
+@Composable
+fun rememberSarahLessonLines(): LessonLines = rememberLessonLines(TutorLessons.SARAH.tutorId)
 
 /**
  * Liga a voz da tutora às telas de [content] (lição, revisão, conclusão): fila de voz do coach, balão sincronizado e as
  * falas do catálogo. Sair corta a fala que ainda toca.
  */
 @Composable
-fun ProvideLessonVoice(facade: TrainingFacade, content: @Composable () -> Unit) {
+fun ProvideLessonVoice(facade: TrainingFacade, tutor: TutorLessons = TutorLessons.SARAH, content: @Composable () -> Unit) {
     val cue by facade.speechCue.collectAsState()
     val showAllAtOnce = facade.profile.collectAsState().value.showFullTextAtOnce
     val shown by facade.lessonShown.collectAsState()
-    val voice = remember(cue, showAllAtOnce, shown) { LessonVoice({ text, aloud -> facade.speakLesson(text, aloud) }, cue, showAllAtOnce, shown, facade::preloadLessonSpeech, facade::cutSpeech) }
-    val lines = rememberSarahLessonLines()
+    val voice = remember(cue, showAllAtOnce, shown, tutor) { LessonVoice({ text, aloud -> facade.speakLesson(text, aloud, tutorId = tutor.tutorId) }, cue, showAllAtOnce, shown, { facade.preloadLessonSpeech(it, tutor.tutorId) }, facade::cutSpeech) }
+    val lines = rememberLessonLines(tutor.tutorId)
     DisposableEffect(Unit) { onDispose { facade.stopLessonSpeech() } }
-    CompositionLocalProvider(LocalLessonVoice provides voice, LocalLessonLines provides lines, content = content)
+    CompositionLocalProvider(LocalLessonVoice provides voice, LocalLessonLines provides lines, LocalLessonTutor provides tutor, content = content)
 }
 
 /**
@@ -99,11 +105,11 @@ fun LessonSpeechBubble(text: String, speak: Boolean = true, replay: Any? = null)
 }
 
 /**
- * A Sarah numa tela de lição: retrato com a expressão [mood] (#622) e o [LessonSpeechBubble]. [speak] false = o balão mostra o texto sem
+ * O tutor da lição ([LocalLessonTutor]; a Sarah no andar 1) numa tela de lição: rosto e nome dele, com a expressão [mood] (#622), e o [LessonSpeechBubble]. [speak] false = o balão mostra o texto sem
  * tocar nada (estado da tela, dica); fala vazia = só o retrato.
  */
 @Composable
-fun SarahSays(
+fun TutorSays(
     text: String,
     modifier: Modifier = Modifier,
     mood: Expression = Expression.NEUTRAL,
@@ -111,7 +117,7 @@ fun SarahSays(
     replay: Any? = null,
     detail: String? = null,
 ) = CoachRow(
-    TutorLessons.SARAH.tutorName, MatchPose.Idle, modifier, expression = mood,
+    LocalLessonTutor.current.tutorName, MatchPose.Idle, modifier, expression = mood,
     underBubble = { detail?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support), modifier = Modifier.testTag("coach-detail")) } },
 ) { LessonSpeechBubble(text, speak, replay) }
 
