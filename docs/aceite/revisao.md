@@ -93,3 +93,14 @@
 - **Roteiro:** unit
 - **Issue/PR:** #772 (junto do PR #775, #771)
 - **Status conhecido:** pedido novo; sai no mesmo PR da lição na revisão. Substitui, para a revisão, a regra antiga de sempre mostrar o lance decisivo dos dois lados (`KeyMomentPicker`, #578).
+
+### AC-REV-12: a revisão abre também na partida sem lance-chave do jogador; o texto da chance diz o que o adversário deixou
+- **Pedido:** QA do #825 (#831): na vitória rápida 1.e4 f6 2.d4 g5 3.Dh5#, "Revisar partidas" não fazia nada e o fim da partida não oferecia "Rever com a Sarah".
+- **Critério:**
+  1. Partida em que só o adversário errou abre a revisão com as chances aproveitadas (o lance do jogador que puniu o erro, com "Chance aproveitada: ..."). Partida sem nada a revisar mostra "Partida limpa, nada a revisar." no Início e no fim da partida; nunca um toque sem efeito.
+  2. O texto da "chance perdida" diz o que o adversário deixou: peça solta, mate ou material de graça, usando a análise existente.
+  3. Sem análise (motor falhou, rede do Stockfish ainda baixando ou sem conexão), a revisão diz que a análise ainda não está disponível, com o motivo, oferece "Tentar de novo" e nunca declara "Partida limpa" (QA do #834).
+- **Prova:** unit `KeyMomentPickerTest`, `ReviewExplainerTest`, `FacadeReviewTest`, `ReviewWithoutAnalysisTest`, desktop `ReviewDetailCardTest`; print `free-match/revisao-chance-aproveitada` no gate; roteiro Maestro `ac-rev-12`.
+- **Roteiro:** unit, desktop-print e maestro
+- **Issue/PR:** #831
+- **Status conhecido:** em revisão (PR da #831).

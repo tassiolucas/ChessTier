@@ -17,7 +17,8 @@ newpid() { [ -e "$D/pid" ] || echo $((1000 + RANDOM)) > "$D/pid"; }
 case "$1" in
   get-state) echo device;;
   uninstall|install) echo Success;;
-  pull) python3 -I -c '
+  pull) case "$3" in *.mp4) [ -e "$D/semvideo" ] && exit 1; printf MP4 > "$4"; exit 0;; esac
+        python3 -I -c '
 import sys
 t=[l.rstrip("\n") for l in open(sys.argv[1])]
 n="".join(f"<node text=\"{x}\" content-desc=\"\" bounds=\"[0,{100+i*50}][400,{140+i*50}]\"/>" for i,x in enumerate(t))
@@ -32,7 +33,7 @@ open(sys.argv[2],"w").write("<hierarchy>"+n+"</hierarchy>")' "$D/texts" "$4";;
       pm) echo package:/data/app/x/base.apk;;
       getprop) echo 34;;
       monkey|am) case "$2" in force-stop) rm -f "$D/pid";; kill) [ -e "$D/unkillable" ] || rm -f "$D/pid";; *) newpid;; esac;;
-      pidof) [ -e "$D/pid" ] && cat "$D/pid";;
+      pidof) [ "$2" = chesstier.app ] && [ -e "$D/pid" ] && cat "$D/pid";;
       settings) [ "$2" = put ] && [ "$4" = user_rotation ] && echo "$5" > "$D/rot"; [ "$2" = get ] && echo null;;
       dumpsys) echo "    mRotation=$(cat "$D/rot" 2>/dev/null || echo 0)";;
       wm) [ "$2" = user-rotation ] && [ "$3" = lock ] && echo "$4" > "$D/rot";;
@@ -49,12 +50,12 @@ TEXTS = ["Boas-vindas", "Início", "Lições", "Rua dos Gatos", "Lição 1 de 15
 
 
 class GateAndroidTest(unittest.TestCase):
-    def run_gate(self, logcat=GOOD_LOG, texts=TEXTS, noemu=False, unkillable=False, extra=(), env_extra=None):
+    def run_gate(self, logcat=GOOD_LOG, texts=TEXTS, noemu=False, unkillable=False, semvideo=False, extra=(), env_extra=None):
         d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d)
         fake = os.path.join(d, "fake"); os.makedirs(fake)
         open(os.path.join(fake, "logcat"), "w").write(logcat)
         open(os.path.join(fake, "texts"), "w").write("\n".join(texts) + "\n")
-        for flag, on in (("noemu", noemu), ("unkillable", unkillable)):
+        for flag, on in (("noemu", noemu), ("unkillable", unkillable), ("semvideo", semvideo)):
             if on: open(os.path.join(fake, flag), "w").close()
         bindir = os.path.join(d, "bin"); os.makedirs(bindir)
         p = os.path.join(bindir, "adb"); open(p, "w").write(FAKE_ADB); os.chmod(p, os.stat(p).st_mode | stat.S_IEXEC)
@@ -66,9 +67,26 @@ class GateAndroidTest(unittest.TestCase):
         r = subprocess.run(["bash", os.path.join(HERE, "gate-android.sh"), "-a", apk, "-o", out, "--sha", "abc123", *extra],
                            env=env, capture_output=True, text=True, timeout=240)
         self.calls = open(os.path.join(fake, "calls")).read().splitlines() if os.path.exists(os.path.join(fake, "calls")) else []
+        vp = os.path.join(out, "videos", "telas.mp4")
+        self.video_bytes = open(vp, "rb").read() if os.path.exists(vp) else None
         if not os.path.exists(os.path.join(out, "resultado.json")): return r, None, {}
         res = json.load(open(os.path.join(out, "resultado.json")))
         return r, res, {c["id"]: c for c in res["casos"]}
+
+    def test_gate_records_a_short_video_of_the_main_screens_into_videos_826(self):
+        # #826 (infra de release, promo da Play; sem id AC- no livro, o critério é o do issue): o gate curto grava
+        # ~30 s das telas principais e deixa em videos/telas.mp4.
+        r, res, casos = self.run_gate()
+        self.assertTrue(any(c.startswith("shell screenrecord --time-limit 30 ") for c in self.calls), self.calls)
+        self.assertTrue(any(c.startswith("shell pkill -2 screenrecord") for c in self.calls), self.calls)
+        self.assertIn("videos/telas.mp4", casos["GATE-telas"]["evidencia"])
+        self.assertEqual(self.video_bytes, b"MP4")
+
+    def test_video_failure_does_not_fail_the_gate_826(self):
+        r, res, casos = self.run_gate(semvideo=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("sem vídeo das telas", r.stderr)
+        self.assertFalse(self.video_bytes)
 
     def test_syntax_and_help(self):
         subprocess.run(["bash", "-n", os.path.join(HERE, "gate-android.sh")], check=True)

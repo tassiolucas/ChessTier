@@ -7,6 +7,8 @@
 #   --sha SHA           SHA do APK, gravado no resultado.json
 #   --total-timeout s   limite do gate inteiro (env GATE_TOTAL_S, padrão 1800 = 30 min); o que sobrar vira nao_testado
 #   --no-clean          não desinstala antes (testa atualização por cima)
+# Vídeo (#826): a passagem pelas telas principais é gravada (adb screenrecord, ~30 s) em <out>/videos/telas.mp4; o `qa_store.py promo`
+# da Play copia essa pasta. Falha ao gravar não reprova o gate (só avisa): o vídeo é material de divulgação, não prova do app.
 # Passos: instalar, abrir, telas principais (uma vez), fala gravada da Sarah (log), sair e voltar, girar, processo morto,
 # shake do Dev Mode, análise disponível (rede do Stockfish pronta antes de abrir; falha se o analista não sobe), logcat sem FATAL do app e sem ANR. Saída: 0 tudo ok; 1 alguma falha; 3 só nao_testado; 2 uso/ambiente.
 set -u
@@ -20,7 +22,7 @@ while [ $# -gt 0 ]; do
   case $1 in
     -a) APK=$2; shift 2;; -o) OUT=$2; shift 2;; --sha) SHA=$2; shift 2;; --box) BOX=$2; shift 2;;
     --total-timeout) TOTAL_S=$2; shift 2;; --no-clean) CLEAN=0; shift;;
-    -h|--help) sed -n 2,11p "$0"; exit 0;; *) echo "argumento desconhecido: $1" >&2; exit 2;;
+    -h|--help) sed -n 2,13p "$0"; exit 0;; *) echo "argumento desconhecido: $1" >&2; exit 2;;
   esac
 done
 case $TOTAL_S in ''|*[!0-9]*) echo "total-timeout inválido: $TOTAL_S" >&2; exit 2;; esac
@@ -32,7 +34,7 @@ LOCK=${GATE_LOCK:-/tmp/gate-emulador.lock}; LOCK_WAIT_S=${GATE_LOCK_WAIT_S:-600}
 exec 9>"$LOCK" || { echo "não consegui abrir o lock $LOCK" >&2; exit 2; }
 flock -w "$LOCK_WAIT_S" 9 || { echo "outro gate está usando o emulador (lock $LOCK, esperei ${LOCK_WAIT_S} s)" >&2; exit 2; }
 OUT=${OUT:-$ROOT/build/qa-gate-android/$(date +%Y%m%d-%H%M%S)}
-mkdir -p "$OUT/shots" "$OUT/voz"; OUT=$(cd "$OUT" && pwd)
+mkdir -p "$OUT/shots" "$OUT/voz" "$OUT/videos"; OUT=$(cd "$OUT" && pwd)
 CASOS=$OUT/casos.tsv; : > "$CASOS"; SESSAO=$OUT/logcat-sessao.txt; : > "$SESSAO"
 UI() { python3 -I "$ROOT/scripts/emulator/uidump.py" "$@"; }
 now() { date +%s; }
@@ -53,6 +55,18 @@ wait_any() { # wait_any <s> <texto>... : espera qualquer um dos textos
   local e=$(( $(now) + $1 )) t; shift
   while [ "$(now)" -lt "$e" ] && ! sem_tempo; do dump; for t in "$@"; do has_text "$t" && return 0; done; sleep 1; done; return 1; }
 tap_exact() { local xy; xy=$(UI exact "$OUT/ui.xml" "$1") && adb shell input tap $xy; }
+VIDEO_S=${GATE_VIDEO_S:-30}; VIDEO_REMOTO=/sdcard/gate-telas.mp4
+video_inicio() { # grava a tela em segundo plano (limite VIDEO_S); video_fim para e puxa o arquivo
+  adb shell rm -f $VIDEO_REMOTO >/dev/null 2>&1
+  adb shell screenrecord --time-limit "$VIDEO_S" $VIDEO_REMOTO >/dev/null 2>&1 & VIDEO_PID=$!; }
+video_fim() { local i
+  [ -n "${VIDEO_PID:-}" ] || return 0
+  adb shell pkill -2 screenrecord >/dev/null 2>&1   # SIGINT: o screenrecord fecha o mp4 direito
+  for i in 1 2 3 4 5 6 7 8 9 10; do [ -n "$(adb shell pidof screenrecord 2>/dev/null | tr -d '\r ')" ] || break; sleep 1; done
+  kill "$VIDEO_PID" 2>/dev/null; wait "$VIDEO_PID" 2>/dev/null; VIDEO_PID=
+  if adb pull -q $VIDEO_REMOTO "$OUT/videos/telas.mp4" 2>/dev/null && [ -s "$OUT/videos/telas.mp4" ]; then echo "videos/telas.mp4"
+  else rm -f "$OUT/videos/telas.mp4"; echo "AVISO: sem vídeo das telas (screenrecord falhou); o promo da Play vai reclamar" >&2; fi
+  adb shell rm -f $VIDEO_REMOTO >/dev/null 2>&1; }
 shoot() { adb exec-out screencap -p > "$OUT/shots/$1.png" 2>/dev/null; echo "shots/$1.png"; }
 pid() { adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' | awk '{print $1}'; }
 launcher() { adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; }
@@ -113,7 +127,7 @@ fi
 
 # 3. telas principais, uma vez cada (texto esperado vem do mapa de telas: sem lista duplicada)
 if passo GATE-telas "Percorre as telas principais uma vez: $TELAS"; then
-  falhas=; n=0; evid=
+  falhas=; n=0; evid=; video_inicio
   for t in $TELAS; do
     sem_tempo && { falhas="$falhas $t(sem tempo)"; continue; }
     row=$(python3 -I "$HERE/walkmap.py" list "$MAP" "$t" | head -1)
@@ -124,6 +138,7 @@ if passo GATE-telas "Percorre as telas principais uma vez: $TELAS"; then
     else falhas="$falhas $t(texto ausente: $expect)"; evid="$evid$(shoot "02-tela-$t") "; fi
     viva || falhas="$falhas $t(processo morreu)"
   done
+  v=$(video_fim); [ -n "$v" ] && evid="$evid$v "
   total=$(wc -w <<< "$TELAS" | tr -d ' ')
   if [ -z "$falhas" ]; then caso GATE-telas ok "Percorre as telas principais uma vez" "$evid" "$n/$total telas"
   else caso GATE-telas falha "Percorre as telas principais uma vez" "$evid" "$n/$total OK; falhou:$falhas"; fi

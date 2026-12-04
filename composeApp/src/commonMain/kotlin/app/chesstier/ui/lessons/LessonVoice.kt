@@ -43,7 +43,10 @@ val LocalMeasureOnly = compositionLocalOf { false }
 /** As falas das lições da Sarah (#623); vazio até o catálogo carregar ou em teste de tela. */
 val LocalLessonLines = compositionLocalOf { LessonLines.EMPTY }
 
-/** O tutor cujas lições estão na tela (#820): rosto, nome e falas do [TutorSays]. A Sarah onde nenhuma trilha foi dada (Primeiros passos, revisão de erros). */
+/**
+ * O tutor cujas lições estão na tela (#820): rosto, nome e falas do [TutorSays]. O app fornece o tutor do andar atual (AC-AUL-39), então a
+ * revisão de erros e o desafio de tema falam com ele; a Sarah só onde nada foi fornecido (testes) e em Primeiros passos, que é dela.
+ */
 val LocalLessonTutor = compositionLocalOf { TutorLessons.SARAH }
 
 /** Carrega a seção `licoes` do catálogo de [tutorId] (o arquivo é pequeno); [LessonLines.EMPTY] até chegar, se falhar ou se o tutor não tem a seção. */
@@ -65,7 +68,7 @@ fun rememberSarahLessonLines(): LessonLines = rememberLessonLines(TutorLessons.S
  * falas do catálogo. Sair corta a fala que ainda toca.
  */
 @Composable
-fun ProvideLessonVoice(facade: TrainingFacade, tutor: TutorLessons = TutorLessons.SARAH, content: @Composable () -> Unit) {
+fun ProvideLessonVoice(facade: TrainingFacade, tutor: TutorLessons = LocalLessonTutor.current, content: @Composable () -> Unit) {
     val cue by facade.speechCue.collectAsState()
     val showAllAtOnce = facade.profile.collectAsState().value.showFullTextAtOnce
     val shown by facade.lessonShown.collectAsState()
