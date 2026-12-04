@@ -26,7 +26,7 @@
 - **Issue/PR:** #355 (PR #370, #389, #429)
 - **Status conhecido:** entregue (PR).
 
-### AC-REV-04: a revisão da partida oferece "Ver lição: <tema>" dos erros e motivos que apareceram
+### AC-REV-10: a revisão da partida oferece "Ver lição: <tema>" dos erros e motivos que apareceram
 - **Pedido:** "na revisão da partida, oferecer 'Ver lição: <tema>' junto dos erros e motivos que apareceram na partida" (Tássio, 2026-11-30, #771)
 - **Critério:** na revisão de uma partida, no lance-chave mostrado, cada tema com lição na Academia (peça pendurada, garfo, cravada, etc.) que apareceu como erro ou motivo daquele lance ganha um botão "Ver lição: <tema>", uma vez por tema; tocar abre a lição. Tema sem lição não gera botão. Voltar da lição devolve à revisão, no mesmo ponto.
 - **Prova:** unit (os temas da revisão viram as lições, sem repetir) e print (revisão com o botão, retrato, paisagem e fonte 1,3).
@@ -34,7 +34,7 @@
 - **Issue/PR:** #771
 - **Status conhecido:** pedido novo; reaproveita a tabela motivo → lição do #579 (`AcademyLinks`).
 
-### AC-REV-05: os lances-chave da revisão são só do jogador; erro do adversário vira "chance perdida"
+### AC-REV-11: os lances-chave da revisão são só do jogador; erro do adversário vira "chance perdida"
 - **Pedido:** "na revisão da partida, os lances-chave passam a ser SÓ do jogador (erros, acertos importantes, viradas). Erro do adversário só aparece como 'chance perdida' no lance seguinte do jogador (ex.: 'aqui o bispo dele ficou solto; dava para ganhar com …'), nunca como lance dele com sugestão para ele. Setas: só o lance do jogador e o melhor para o jogador." (Tássio, 2026-11-30, #772, print `4-revisao-lance-do-adversario`)
 - **Critério:**
   1. Todo lance-chave da revisão é lance do jogador. Lance do adversário nunca é lance-chave, nem o erro dele, e a revisão nunca sugere lance para ele. Partida já salva com lance-chave do adversário abre a revisão sem ele.

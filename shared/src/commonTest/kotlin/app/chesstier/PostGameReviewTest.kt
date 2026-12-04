@@ -76,7 +76,7 @@ class KeyMomentPickerTest {
 
     @Test
     fun picksOnlyThePlayersBiggestSwingsInOrder() {
-        // AC-REV-05: o erro do adversário (ply 6, que subiu ~43 para o jogador) não é lance-chave; só o lance do jogador entra.
+        // AC-REV-11: o erro do adversário (ply 6, que subiu ~43 para o jogador) não é lance-chave; só o lance do jogador entra.
         val moments = KeyMomentPicker.pick(game, emptyList(), Side.WHITE, n = 3)
         assertEquals(listOf(9), moments.map { it.ply }, "só lance do jogador com variação ≥ 8 p.p.")
         assertTrue(moments.first { it.ply == 9 }.delta < -40)
@@ -84,7 +84,7 @@ class KeyMomentPickerTest {
 
     @Test
     fun opponentMistakeIsNeverAKeyMomentOfTheirs() {
-        // AC-REV-05: com o jogador de brancas ou de pretas, nenhum lance-chave é do adversário.
+        // AC-REV-11: com o jogador de brancas ou de pretas, nenhum lance-chave é do adversário.
         for (side in listOf(Side.WHITE, Side.BLACK)) {
             val moments = KeyMomentPicker.pick(game, emptyList(), side)
             assertTrue(moments.isNotEmpty(), "$side: partida com variação grande tem lance-chave")
@@ -100,7 +100,7 @@ class KeyMomentPickerTest {
 
     @Test
     fun missedChanceLandsOnThePlayersNextMoveNotOnTheOpponents() {
-        // AC-REV-05: o adversário solta o bispo (ply 2); o jogador não aproveita (ply 3 perde chance e não joga o melhor).
+        // AC-REV-11: o adversário solta o bispo (ply 2); o jogador não aproveita (ply 3 perde chance e não joga o melhor).
         val played = listOf(
             ma(1, "e4", 50.0, 50.0),
             ma(2, "Bg4", 50.0, 10.0, uci = "c8g4"),                       // adversário erra: +40 para o jogador
@@ -116,7 +116,7 @@ class KeyMomentPickerTest {
 
     @Test
     fun takenChanceIsNotMissed() {
-        // AC-REV-05: se o jogador aproveita o erro (joga o melhor), não há chance perdida.
+        // AC-REV-11: se o jogador aproveita o erro (joga o melhor), não há chance perdida.
         val played = listOf(
             ma(1, "e4", 50.0, 50.0),
             ma(2, "Bg4", 50.0, 10.0, uci = "c8g4"),
@@ -129,7 +129,7 @@ class KeyMomentPickerTest {
 
     @Test
     fun opponentSlipFollowedByAMissedChanceStillCountsWhenSmall() {
-        // AC-REV-05: o lance perdido pode ser pequeno (< 8 p.p.): a chance perdida entra mesmo assim, é a lição do pedido.
+        // AC-REV-11: o lance perdido pode ser pequeno (< 8 p.p.): a chance perdida entra mesmo assim, é a lição do pedido.
         val played = listOf(
             ma(1, "e4", 50.0, 50.0),
             ma(2, "Bg4", 50.0, 20.0, uci = "c8g4"),
@@ -171,7 +171,7 @@ class KeyMomentPickerTest {
 
     @Test
     fun shortGameKeepsThePlayersDecisiveMoveBelowTheThreshold() {
-        // Mate do louco: nenhum lance chega a 8 p.p. de variação; o lance decisivo do jogador entra, o do adversário (Qh4#) não (AC-REV-05).
+        // Mate do louco: nenhum lance chega a 8 p.p. de variação; o lance decisivo do jogador entra, o do adversário (Qh4#) não (AC-REV-11).
         val short = listOf(
             ma(1, "f3", 50.0, 47.0),
             ma(2, "e5", 53.0, 51.0),
@@ -244,7 +244,7 @@ class FacadeReviewTest {
         facade.closeReview()
         assertEquals(null, facade.review.value)
 
-        // AC-REV-05: lance-chave do adversário que veio salvo de uma versão antiga não abre na revisão.
+        // AC-REV-11: lance-chave do adversário que veio salvo de uma versão antiga não abre na revisão.
         assertTrue(review.moments.all { it.byPlayer }, "lance-chave do adversário na partida nova: ${review.moments.filterNot { it.byPlayer }.map { it.ply }}")
         val legacyOpponent = review.moments.first().copy(ply = 4, byPlayer = false)
         assertTrue(facade.openReview(record.copy(keyMoments = review.moments + legacyOpponent)))

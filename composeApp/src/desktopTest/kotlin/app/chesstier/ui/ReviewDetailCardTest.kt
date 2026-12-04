@@ -28,7 +28,7 @@ class ReviewDetailCardTest {
 
     @Test
     fun missedChanceLineNamesTheLoosePieceAndTheWinningMove() = runComposeUiTest {
-        // AC-REV-05 (#772): "aqui o bispo dele ficou solto; dava para ganhar com ..." no lance seguinte do jogador.
+        // AC-REV-11 (#772): "aqui o bispo dele ficou solto; dava para ganhar com ..." no lance seguinte do jogador.
         val chance = detail.copy(missedChance = MissedChanceNote("o bispo", "Bxd5"))
         setContent { ChessTierTheme(night = false) { ReviewDetailCard(chance) } }
         onNodeWithText("Chance perdida: aqui o bispo dele ficou solto; dava para ganhar com Bxd5.").assertExists()

@@ -36,7 +36,7 @@ data class KeyMoment(
     val bestMate: Int? = null,
     /** O que o tutor joga depois de um lance do jogador (UCI, até 3 lances). */
     val punishPv: List<String> = emptyList(),
-    /** O erro do adversário no lance anterior que este lance do jogador não aproveitou (AC-REV-05, #772); null se não houve. */
+    /** O erro do adversário no lance anterior que este lance do jogador não aproveitou (AC-REV-11, #772); null se não houve. */
     val missedChance: MissedChance? = null,
 ) {
     val delta: Double get() = playerWinAfter - playerWinBefore
@@ -64,7 +64,7 @@ object KeyMomentPicker {
 
     /**
      * Os [n] lances do JOGADOR com maior variação da chance de vitória dele (positiva ou negativa), em ordem de jogo
-     * (AC-REV-05, #772). Lance do adversário nunca entra: o erro dele só aparece como [MissedChance] no lance seguinte do
+     * (AC-REV-11, #772). Lance do adversário nunca entra: o erro dele só aparece como [MissedChance] no lance seguinte do
      * jogador, quando este não aproveitou. Partida curta nunca fica sem lance: o de maior variação (a partir de
      * [minGuaranteedSwing]) entra sempre, e o lance que deixou passar o erro do adversário entra mesmo abaixo de [minSwing].
      */

@@ -22,7 +22,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-/** AC-REV-04 (#771): the review of a key moment offers "Ver lição: <tema>"; tapping it opens the lesson and keeps the review for the return. */
+/** AC-REV-10 (#771): the review of a key moment offers "Ver lição: <tema>"; tapping it opens the lesson and keeps the review for the return. */
 @OptIn(ExperimentalTestApi::class)
 class ReviewLessonButtonTest {
     private val label = "Ver lição: Peça pendurada"
@@ -49,7 +49,7 @@ class ReviewLessonButtonTest {
             onNodeWithText(label).performClick()
             assertEquals(Destination.AcademyTacticsPlay("theme:hangingPiece"), opened)
         }
-        assertNotNull(facade.review.value, "AC-REV-04: the review stays for the return from the lesson")
+        assertNotNull(facade.review.value, "AC-REV-10: the review stays for the return from the lesson")
     }
 
     @Test fun aMomentWithoutALessonThemeShowsNoButton() {

@@ -349,7 +349,7 @@ fun PlayScreen(
                 // Detalhe silencioso (#578): nunca é falado; as setas âmbar e verde estão no tabuleiro.
                 val detail = rv.detail
                 ReviewDetailCard(detail)
-                // "Ver lição: <tema>" dos motivos e erros do momento (AC-REV-04, #771); a revisão fica aberta para a volta.
+                // "Ver lição: <tema>" dos motivos e erros do momento (AC-REV-10, #771); a revisão fica aberta para a volta.
                 for (lesson in app.chesstier.review.ReviewLessons.chipsFor(rv.moment)) {
                     DsButton(lesson.label, { facade.openLessonFromReview(); onOpenAcademy(lesson.destination) }, Modifier.fillMaxWidth().testTag("review-lesson"))
                 }

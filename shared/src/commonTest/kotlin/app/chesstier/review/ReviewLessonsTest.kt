@@ -4,7 +4,7 @@ import app.chesstier.navigation.Destination
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** AC-REV-04: a revisão da partida oferece "Ver lição: <tema>" dos erros e motivos que apareceram no lance mostrado. */
+/** AC-REV-10: a revisão da partida oferece "Ver lição: <tema>" dos erros e motivos que apareceram no lance mostrado. */
 class ReviewLessonsTest {
     private val start = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 

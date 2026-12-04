@@ -117,7 +117,7 @@ class ReviewExplainerTest {
     }
 
     @Test fun missedChanceShowsWhatTheOpponentLeftAndTheMoveThatWon() {
-        // AC-REV-05: "aqui o bispo dele ficou solto; dava para ganhar com Nxe4", e as setas continuam só as do jogador.
+        // AC-REV-11: "aqui o bispo dele ficou solto; dava para ganhar com Nxe4", e as setas continuam só as do jogador.
         val m = moment(HANG_FEN, "e1d1", true, 90.0, 55.0, "c3e4", listOf("c3e4", "e8d7"))
             .copy(bestSan = "Nxe4", missedChance = MissedChance("Bg4", "c8g4", "BISHOP"))
         val d = ReviewExplainer.explain(m).detail

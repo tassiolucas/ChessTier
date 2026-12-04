@@ -24,7 +24,7 @@ data class ReviewDetail(
     val punishLine: List<String>,
     val winBefore: Double,
     val winAfter: Double,
-    /** A chance perdida (AC-REV-05): o que o adversário deixou e o lance que ganhava; null se o jogador aproveitou ou não houve erro. */
+    /** A chance perdida (AC-REV-11): o que o adversário deixou e o lance que ganhava; null se o jogador aproveitou ou não houve erro. */
     val missedChance: MissedChanceNote? = null,
 )
 

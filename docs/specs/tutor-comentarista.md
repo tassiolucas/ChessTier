@@ -232,7 +232,7 @@ A lição de puzzles por tema (`AcademyTacticsPlay("theme:<key>")`) usa o layout
 | Família de abertura (P6) | Ficha da abertura | `OpeningFicha(id)` (id pelo livro) |
 | Sem item na Academia (roque, troca, rei ativo, peão passado…) | Aula de conceito do `Knowledge`, se existir | `Lesson` |
 
-O botão "Treinar" que a #456 já põe nos temas continua sendo o passo seguinte dentro da Academia. O botão **nunca aparece durante a partida** (AC-JOG-12).
+O botão "Treinar" que a #456 já põe nos temas continua sendo o passo seguinte dentro da Academia. O botão **nunca aparece durante a partida** (AC-JOG-14).
 
 ---
 

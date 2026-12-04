@@ -54,12 +54,12 @@ class LessonChipFacadeTest {
     private suspend fun realTime(ms: Long = 80) = withContext(Dispatchers.Default) { delay(ms) }
     private fun TrainingFacade.white() = remainingMs(PlayerColor.WHITE)!!
 
-    /** AC-JOG-12 (#771): a Sarah segue comentando a jogada de garfo; o balão não traz botão de lição (a facade nem tem mais o destino). */
+    /** AC-JOG-14 (#771): a Sarah segue comentando a jogada de garfo; o balão não traz botão de lição (a facade nem tem mais o destino). */
     @Test fun theMatchSpeechKeepsCommentingWithoutALessonButton() = runTest {
         val f = facade()
         f.startGame(PlayerColor.WHITE)
         val said = f.speak(forkPraise)
-        assertNotNull(said, "AC-JOG-12: a Sarah continua comentando")
+        assertNotNull(said, "AC-JOG-14: a Sarah continua comentando")
         assertEquals(said, f.coachText.value)
         f.speak(plainPraise)
         assertEquals(f.coachText.value.isNotBlank(), true)
@@ -72,7 +72,7 @@ class LessonChipFacadeTest {
         assertNull(f.speak(null))
     }
 
-    /** AC-REV-04 (#771): abrir uma lição pela revisão e voltar mantém a revisão no mesmo momento; a saída seguinte a fecha. */
+    /** AC-REV-10 (#771): abrir uma lição pela revisão e voltar mantém a revisão no mesmo momento; a saída seguinte a fecha. */
     @Test fun openingALessonFromTheReviewKeepsItOpenForTheReturn() = runTest {
         val f = facade()
         val moment = app.chesstier.review.KeyMoment(

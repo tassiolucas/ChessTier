@@ -39,7 +39,7 @@
 - **Prova:** prints de todas as telas da Academia.
 - **Roteiro:** desktop-print
 - **Issue/PR:** #447 e #456 (abertas)
-- **Status conhecido:** parcial / desconhecido. Exceção por pedido do Dono (30/11, #771, AC-TRE-17): a lição de puzzles por tema mostra a Sarah no layout do desafio com o tutor.
+- **Status conhecido:** parcial / desconhecido. Exceção por pedido do Dono (30/11, #771, AC-TRE-18): a lição de puzzles por tema mostra a Sarah no layout do desafio com o tutor.
 
 ### AC-ACA-05: pop-up de boas-vindas da Academia com "Não exibir mais"
 - **Pedido:** "Isso poderia ser um pop inicial explicando como funciona a Academia … ter um Ok e Não exibir mais" (2026-11-19)

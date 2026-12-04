@@ -6,7 +6,7 @@ import app.chesstier.insight.Concept
 import app.chesstier.insight.Motif
 
 /**
- * As lições da Academia que um lance-chave da revisão oferece, "Ver lição: <tema>" (AC-REV-04, #771): o motivo do melhor lance
+ * As lições da Academia que um lance-chave da revisão oferece, "Ver lição: <tema>" (AC-REV-10, #771): o motivo do melhor lance
  * confirmado na linha do motor, os conceitos do lance e os que ele deixou passar. Um botão por tema; tema sem lição não gera botão.
  */
 object ReviewLessons {

@@ -146,7 +146,7 @@
 - **Issue/PR:** #694 (reaproveita a ideia do #337, PR fechado sem merge)
 - **Status conhecido:** entregue (PR da #694, 3ª rodada após o QA: tema tático nas lições da trilha, revisão com partida aberta, tema certo depois do Voltar). Erros já gravados antes desta versão mantêm o tema antigo até serem errados de novo.
 
-### AC-TRE-17: a lição de puzzles por tema usa o layout do desafio com o tutor
+### AC-TRE-18: a lição de puzzles por tema usa o layout do desafio com o tutor
 - **Pedido:** "o layout desse tutorial é antigo; não segue as telas revisadas do desafio com o tutor, que têm o busto da Sarah, a fala dela, 'Posição N de 10' e 'Dica'" (Tássio, 2026-11-30, #771)
 - **Critério:** a lição por tema ("Peça pendurada" etc.) tem o mesmo layout do treino "Pegue a peça sem defesa": título e "Posição N de 10" na mesma linha, busto da Sarah com a fala dela, tabuleiro e botão "Dica". O tabuleiro fica sempre do lado de quem joga o puzzle, antes e depois do lance certo.
 - **Prova:** print (lição por tema, antes do lance, acerto e erro, retrato, paisagem e fonte 1,3).

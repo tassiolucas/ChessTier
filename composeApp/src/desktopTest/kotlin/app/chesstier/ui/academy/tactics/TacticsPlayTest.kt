@@ -72,7 +72,7 @@ class TacticsPlayTest {
     private fun str(res: org.jetbrains.compose.resources.StringResource, vararg args: Any) = runBlocking { getString(res, *args) }
     private val progress1 get() = str(Res.string.academy_tactics_play_progress, 1, 2)
     private val progress2 get() = str(Res.string.academy_tactics_play_progress, 2, 2)
-    // The theme lesson uses the tutor's layout, whose counter reads "Posição N de M" (AC-TRE-17).
+    // The theme lesson uses the tutor's layout, whose counter reads "Posição N de M" (AC-TRE-18).
     private val counter1 get() = str(Res.string.lesson_puzzle_counter, 1, 2)
     private val counter2 get() = str(Res.string.lesson_puzzle_counter, 2, 2)
 
@@ -298,13 +298,13 @@ class TacticsPlayTest {
         assertTrue(has(counter2), "turning to landscape went back to puzzle 1")
     }
 
-    // ---- AC-TRE-17 (#771): the theme lesson uses the tutor's challenge layout, and the board keeps the solver's side ----
+    // ---- AC-TRE-18 (#771): the theme lesson uses the tutor's challenge layout, and the board keeps the solver's side ----
 
     @Test fun theThemeLessonUsesTheTutorLayout() = runScreen { r, _, _ ->
-        assertTrue(has(counter1), "AC-TRE-17: 'Posição N de M' in the title line")
-        assertFalse(has(progress1), "AC-TRE-17: the old 'Puzzle N de M' line is gone")
-        assertTrue(has("Sarah"), "AC-TRE-17: the bust and name of Sarah")
-        assertTrue(has(str(Res.string.academy_tactics_play_hint)), "AC-TRE-17: the Dica button")
+        assertTrue(has(counter1), "AC-TRE-18: 'Posição N de M' in the title line")
+        assertFalse(has(progress1), "AC-TRE-18: the old 'Puzzle N de M' line is gone")
+        assertTrue(has("Sarah"), "AC-TRE-18: the bust and name of Sarah")
+        assertTrue(has(str(Res.string.academy_tactics_play_hint)), "AC-TRE-18: the Dica button")
     }
 
     /** Pieces are drawn with a black outline, squares are mid-tones: the black pixels say which half of the board holds the pieces. */
@@ -331,6 +331,6 @@ class TacticsPlayTest {
         tapSquare(0, 1); tapSquare(0, 8) // a1 -> a8
         settle(3_000)
         val (top, bottom) = blackPixelsTopAndBottom(r)
-        assertTrue(top > bottom * 2, "AC-TRE-17: after the right move the board turned to Black's side (top=$top bottom=$bottom)")
+        assertTrue(top > bottom * 2, "AC-TRE-18: after the right move the board turned to Black's side (top=$top bottom=$bottom)")
     }
 }

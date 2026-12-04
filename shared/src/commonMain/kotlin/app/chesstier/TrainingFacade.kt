@@ -433,7 +433,7 @@ class TrainingFacade(
 
     /** Abre a revisão da última partida ou de uma partida do histórico. false se não houver lances-chave. */
     fun openReview(record: GameRecord? = null): Boolean {
-        // Só lance do jogador (AC-REV-05): partida salva por versão antiga pode trazer lance-chave do adversário, que não abre.
+        // Só lance do jogador (AC-REV-11): partida salva por versão antiga pode trazer lance-chave do adversário, que não abre.
         val review = (record?.let { GameReview(it.summary, it.keyMoments) } ?: _lastReview.value)?.let { r -> r.copy(moments = r.moments.filter { it.byPlayer }) }
         if (review == null || review.moments.isEmpty() || _gameActive.value) return false
         val color = record?.let { if (it.userColor == "black") PlayerColor.BLACK else PlayerColor.WHITE }

@@ -443,7 +443,7 @@
     "status": "vermelho",
     "ultima_evidencia": "não feito."
   },
-  "AC-JOG-12": {
+  "AC-JOG-14": {
     "issue": "#771",
     "roteiro": "unit",
     "status": "pendente",
@@ -647,13 +647,13 @@
     "status": "pendente",
     "ultima_evidencia": "entregue (PR)."
   },
-  "AC-REV-04": {
+  "AC-REV-10": {
     "issue": "#771",
     "roteiro": "unit",
     "status": "pendente",
     "ultima_evidencia": "entregue no PR do #771 (ReviewLessonsTest, ReviewLessonButtonTest, print free-match/revisao-com-licao)."
   },
-  "AC-REV-05": {
+  "AC-REV-11": {
     "issue": "#772",
     "roteiro": "unit",
     "status": "pendente",
@@ -803,7 +803,7 @@
     "status": "pendente",
     "ultima_evidencia": "entregue (PR da #694, 3ª rodada após QA: tema tático nas lições da trilha, revisão com partida aberta, tema certo depois do Voltar); prints mistake-review/por-tema no gate."
   },
-  "AC-TRE-17": {
+  "AC-TRE-18": {
     "issue": "#771",
     "roteiro": "desktop-print",
     "status": "pendente",

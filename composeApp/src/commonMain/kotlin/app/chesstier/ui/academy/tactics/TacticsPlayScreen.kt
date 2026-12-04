@@ -242,10 +242,10 @@ private fun BoardColumnScope.Session(facade: TrainingFacade, mode: String, run: 
         return
     }
     val game = remember(current.fen(), version) { ChessGame.fromFen(current.fen()) }
-    // The side comes from the puzzle, fixed for the whole run: the live FEN flips once the solving move is played (#493, AC-TRE-17).
+    // The side comes from the puzzle, fixed for the whole run: the live FEN flips once the solving move is played (#493, AC-TRE-18).
     val white = current.playerIsWhite
     if (isTheme) {
-        // Theme lesson = the tutor's challenge layout (AC-TRE-17): title and "Posição N de M" on one line, then Sarah, board, "Dica".
+        // Theme lesson = the tutor's challenge layout (AC-TRE-18): title and "Posição N de M" on one line, then Sarah, board, "Dica".
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(themeName, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium.copy(color = ChessTier.colors.ink))
             Text(stringResource(Res.string.lesson_puzzle_counter, run.results.size + 1, positions.size), Modifier.padding(start = 8.dp), color = ChessTier.colors.support)
