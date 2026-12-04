@@ -113,14 +113,35 @@ class SpeechBubbleScrollTest {
         assertEquals(layout.getLineBottom(0), window.fetchSemanticsNode().size.height.toFloat(), 1f)
     }
 
+    /** #805: a fala longa em retrato com fonte 1,3 não rola enquanto é digitada; o começo da frase fica à vista. */
     @Test
-    fun `AC-LAY-01 enquanto a fala e digitada o balao acompanha a ultima linha`() = ui(1.3f) {
-        mainClock.autoAdvance = false
-        show { TypingSpeechBubble(listOf(long)) }
-        val window = onNodeWithTag("bubble-text", useUnmergedTree = true)
-        repeat(400) { mainClock.advanceTimeBy(100) }
-        assertTrue(scrollMax(window) > 0f)
-        assertEquals(scrollMax(window), scrollValue(window), "a última linha digitada fica à vista")
+    fun `AC-LAY-01 enquanto a fala e digitada o balao nao rola e o comeco fica a vista (805)`() {
+        for (font in listOf(1f, 1.3f)) ui(font) {
+            mainClock.autoAdvance = false
+            show { TypingSpeechBubble(listOf(long)) }
+            val window = onNodeWithTag("bubble-text", useUnmergedTree = true)
+            repeat(400) {
+                mainClock.advanceTimeBy(100)
+                assertEquals(0f, scrollValue(window), "fonte $font: a digitação não pode rolar o balão (perde o começo da frase)")
+            }
+            assertTrue(scrollMax(window) > 0f, "fonte $font: depois de digitada, a fala longa ainda rola à mão")
+        }
+    }
+
+    /** #805: a altura do balão é a final desde o primeiro caractere (medida da fala inteira), não cresce com a digitação. */
+    @Test
+    fun `AC-LAY-01 balao reserva a altura final da fala antes de digitar (805)`() {
+        val medium = "Antes de capturar, pergunte: quem defende a casa? Se ninguém defende, pode pegar; se alguém defende, veja a troca."
+        for (font in listOf(1f, 1.3f)) ui(font) {
+            mainClock.autoAdvance = false
+            show { TypingSpeechBubble(listOf(medium)) }
+            val window = onNodeWithTag("bubble-text", useUnmergedTree = true)
+            mainClock.advanceTimeBy(100)
+            val first = window.fetchSemanticsNode().size.height
+            repeat(400) { mainClock.advanceTimeBy(100) }
+            val last = window.fetchSemanticsNode().size.height
+            assertEquals(last, first, "fonte $font: a altura do balão mudou durante a digitação ($first -> $last)")
+        }
     }
 
     @Test
