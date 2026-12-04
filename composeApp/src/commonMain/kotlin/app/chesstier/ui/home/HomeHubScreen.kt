@@ -77,6 +77,7 @@ import app.chesstier.resources.home_stop_progress
 import app.chesstier.resources.home_trainings_subtitle
 import app.chesstier.resources.home_trainings_title
 import app.chesstier.ui.ChessTier
+import app.chesstier.ui.TutorPlaceholder
 import app.chesstier.lessons.TutorLessons
 import app.chesstier.ui.HAIRLINE_WIDTH
 import app.chesstier.ui.LineIcon
@@ -209,10 +210,11 @@ private fun ChapterCard(state: HomeUiState, actions: HomeHubActions) {
             val art = if (state.chapterRevealed) matchPortrait(opponent.name, MatchPose.Idle) else null
             if (art != null) {
                 Image(painterResource(art), contentDescription = null, modifier = Modifier.size(width = 100.dp, height = 124.dp).testTag("home-portrait"), contentScale = ContentScale.Fit)
+            } else if (state.chapterRevealed) {
+                TutorPlaceholder(opponent.name, Modifier.size(width = 100.dp, height = 124.dp))
             } else {
                 Box(Modifier.size(width = 100.dp, height = 124.dp).dashedBorder(colors.ink), contentAlignment = Alignment.Center) {
-                    val shown = if (state.chapterRevealed) opponent.name else stringResource(Res.string.home_hidden_portrait)
-                    Text(shown, style = ChessTier.type.plate.copy(color = colors.ink))
+                    Text(stringResource(Res.string.home_hidden_portrait), style = ChessTier.type.plate.copy(color = colors.ink))
                 }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
