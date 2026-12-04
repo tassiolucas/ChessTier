@@ -11,6 +11,7 @@ import app.chesstier.coach.director.Intent
 import app.chesstier.review.KeyMoment
 import app.chesstier.review.KeyMomentPicker
 import app.chesstier.review.MissedChance
+import app.chesstier.review.ChanceGain
 import app.chesstier.review.MissedChanceNote
 import app.chesstier.review.ReviewExplainer
 import kotlinx.serialization.json.Json
@@ -121,7 +122,7 @@ class ReviewExplainerTest {
         val m = moment(HANG_FEN, "e1d1", true, 90.0, 55.0, "c3e4", listOf("c3e4", "e8d7"))
             .copy(bestSan = "Nxe4", missedChance = MissedChance("Bg4", "c8g4", "BISHOP"))
         val d = ReviewExplainer.explain(m).detail
-        assertEquals(MissedChanceNote("o bispo", "Nxe4"), d.missedChance)
+        assertEquals(MissedChanceNote("o bispo", "Nxe4", ChanceGain.MATERIAL), d.missedChance)
         assertEquals(listOf("e1" to "d1", "c3" to "e4"), d.arrows.map { it.from to it.to }, "só o lance do jogador e o melhor para ele")
         assertEquals(listOf(ArrowStyle.PLAYED, ArrowStyle.BEST), d.arrows.map { it.style })
         assertTrue(d.arrows.none { it.from == "c8" || it.to == "g4" }, "nenhuma seta do lance do adversário")
@@ -135,7 +136,33 @@ class ReviewExplainerTest {
     @Test fun missedChanceWithoutALoosePieceStillNamesTheWinningMove() {
         val m = moment(HANG_FEN, "e1d1", true, 90.0, 55.0, "c3e4", listOf("c3e4"))
             .copy(bestSan = "Nxe4", missedChance = MissedChance("Bg4", "c8g4"))
-        assertEquals(MissedChanceNote(null, "Nxe4"), ReviewExplainer.explain(m).detail.missedChance)
+        assertEquals(MissedChanceNote(null, "Nxe4", ChanceGain.MATERIAL), ReviewExplainer.explain(m).detail.missedChance)
+    }
+
+    @Test fun missedChanceSaysTheOpponentLeftAMateWhenTheBestMoveMated() {
+        // AC-REV-12 (#831): a análise já sabe do mate (bestMate); o texto diz isso em vez do genérico.
+        val m = moment(HANG_FEN, "e1d1", true, 90.0, 55.0, "c3e4", listOf("c3e4"))
+            .copy(bestSan = "Qh5#", bestMate = 1, missedChance = MissedChance("g5", "g7g5"))
+        assertEquals(MissedChanceNote(null, "Qh5#", ChanceGain.MATE), ReviewExplainer.explain(m).detail.missedChance)
+    }
+
+    @Test fun seizedChanceNamesWhatTheOpponentLeftAndTheMoveThatPunishedIt() {
+        val m = moment(HANG_FEN, "c3e4", true, 90.0, 97.0, "c3e4", listOf("c3e4"))
+            .copy(san = "Nxe4", seizedChance = MissedChance("Bg4", "c8g4", "BISHOP"))
+        val d = ReviewExplainer.explain(m).detail
+        assertEquals(MissedChanceNote("o bispo", "Nxe4", ChanceGain.MATERIAL), d.seizedChance)
+        assertNull(d.missedChance)
+    }
+
+    @Test fun seizedMateIsNamedAsMate() {
+        val m = moment(HANG_FEN, "c3e4", true, 95.0, 100.0, "c3e4", listOf("c3e4"))
+            .copy(san = "Qh5#", seizedChance = MissedChance("g5", "g7g5"))
+        assertEquals(MissedChanceNote(null, "Qh5#", ChanceGain.MATE), ReviewExplainer.explain(m).detail.seizedChance)
+    }
+
+    @Test fun seizedMomentUsesTheGainSceneEvenWhenTheWinChanceDidNotMove() {
+        val m = moment(HANG_FEN, "c3e4", true, 80.0, 80.0, "c3e4", listOf("c3e4")).copy(seizedChance = MissedChance("f6", "f7f6"))
+        assertEquals("player_gain", KeyMomentPicker.specFor(m).detail)
     }
 
     @Test fun oldSavedMomentsWithoutTheNewFieldsStillLoad() {

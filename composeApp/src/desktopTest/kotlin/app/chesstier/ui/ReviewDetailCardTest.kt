@@ -6,6 +6,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.review.ChanceGain
 import app.chesstier.review.MissedChanceNote
 import app.chesstier.review.ReviewDetail
 import java.io.File
@@ -32,6 +33,28 @@ class ReviewDetailCardTest {
         val chance = detail.copy(missedChance = MissedChanceNote("o bispo", "Bxd5"))
         setContent { ChessTierTheme(night = false) { ReviewDetailCard(chance) } }
         onNodeWithText("Chance perdida: aqui o bispo dele ficou solto; dava para ganhar com Bxd5.").assertExists()
+    }
+
+    @Test
+    fun missedChanceLineSaysMateAndMaterialInsteadOfTheGenericText() = runComposeUiTest {
+        // AC-REV-12 (#831): o texto diz o que o adversário deixou.
+        val mate = detail.copy(missedChance = MissedChanceNote(null, "Dh5#", ChanceGain.MATE))
+        setContent { ChessTierTheme(night = false) { ReviewDetailCard(mate) } }
+        onNodeWithText("Chance perdida: o lance dele deixou o rei sem saída; dava para dar mate com Dh5#.").assertExists()
+    }
+
+    @Test
+    fun missedChanceLineSaysFreeMaterial() = runComposeUiTest {
+        val material = detail.copy(missedChance = MissedChanceNote(null, "Cxe4", ChanceGain.MATERIAL))
+        setContent { ChessTierTheme(night = false) { ReviewDetailCard(material) } }
+        onNodeWithText("Chance perdida: o lance dele deixou material de graça; dava para ganhar com Cxe4.").assertExists()
+    }
+
+    @Test
+    fun seizedChanceLineNamesWhatTheOpponentLeftAndTheMovePlayed() = runComposeUiTest {
+        val seized = detail.copy(seizedChance = MissedChanceNote("o bispo", "Cxg4", ChanceGain.MATERIAL))
+        setContent { ChessTierTheme(night = false) { ReviewDetailCard(seized) } }
+        onNodeWithText("Chance aproveitada: aqui o bispo dele ficou solto, e você ganhou com Cxg4.").assertExists()
     }
 
     @Test

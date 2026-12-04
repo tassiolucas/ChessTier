@@ -719,6 +719,12 @@
     "status": "pendente",
     "ultima_evidencia": "KeyMomentPickerTest, ReviewExplainerTest, FacadeReviewTest e ReviewDetailCardTest: vermelho sem a correção (9 falhas), verde com ela; prints free-match/revisao-chance-perdida no gate."
   },
+  "AC-REV-12": {
+    "issue": "#831",
+    "roteiro": "unit, desktop-print e maestro",
+    "status": "pendente",
+    "ultima_evidencia": "KeyMomentPickerTest e ReviewExplainerTest: vermelho sem a correção, verde com ela; print free-match/revisao-chance-aproveitada no gate."
+  },
   "AC-TAB-01": {
     "issue": "#346 (PR #350), #475 (aberta: \"não rola; botão Começar fica fora da tela\")",
     "roteiro": "desktop-print e maestro",
@@ -1028,14 +1034,14 @@
   "AC-VOZ-07": {
     "issue": "#654 (PR #655), #651 (PR #658, #660, #662), #637 (aberto: falas fora do catálogo, aberturas e frases compostas)",
     "roteiro": "maestro (.maestro/ac-voz-07.yaml, .maestro/ac-voz-07-aberturas.yaml)",
-    "status": "vermelho",
-    "ultima_evidencia": "**regrediu / parcial.** - #654 foi fechada. - O Tássio relatou o problema de novo em 27/11. - Os nomes de abertura e as frases compostas continuam fora do catálogo (#637 aberta)."
+    "status": "pendente",
+    "ultima_evidencia": "Lote 5 (#637, 04/12): as 98 falas de nome de abertura (NOME.040-NOME.137) geradas, conferidas (check-pack OK) e publicadas em `sarah/2` (757 falas no manifest); `pronto=true` nas 98 e `OpeningNamesAudioReadyTest` verde. Falta o walk: partida livre de 20 lances com abertura com nome, log sem `owner=sarah motor=tts` e vídeo. Frases compostas e `PARTIDA.encerrada` seguem na #637."
   },
   "AC-VOZ-08": {
     "issue": "#651 (PR #658, #660, #662), #637 (aberta)",
     "roteiro": "unit e maestro (.maestro/ac-voz-08.yaml)",
-    "status": "vermelho",
-    "ultima_evidencia": "parcial. Lotes 1 a 4 gerados (659 falas). Os nomes de abertura (\"Barnes\" sem fala de NOME) e o `PARTIDA.encerrada` ficaram de fora. Fala sem id (saudação, abertura de lição) agora acha o id do catálogo pelo texto, no log e na cobertura; `intro_greeting_exam_sarah` ainda não tem clipe no pacote."
+    "status": "pendente",
+    "ultima_evidencia": "Lote 5 (#637, 04/12): 757 falas no pacote `sarah/2` (659 + 98 nomes de abertura), todas as de abertura com `pronto=true` e teste de prontidão verde. Falta o log de cobertura por fluxo no aparelho. `PARTIDA.encerrada` e `intro_greeting_exam_sarah` ainda sem clipe."
   },
   "AC-VOZ-09": {
     "issue": "#652 (PR #658 parcial; PR do tratamento B em revisão)",

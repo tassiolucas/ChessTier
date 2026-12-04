@@ -71,7 +71,7 @@ class SarahVoiceVersionTest {
     }
 
     @Test
-    fun manifestV2HasTheSameLinesAsV1WithV2Hashes() {
+    fun manifestV2HasTheSameLinesAsV1PlusTheOpeningNamesWithV2Hashes() {
         val v1 = fixture("sarah-manifest-1.json")
         val v2 = fixture("sarah-manifest-2.json")
         assertEquals(1, v2.getValue("schema").jsonPrimitive.content.toInt())
@@ -79,10 +79,13 @@ class SarahVoiceVersionTest {
         assertEquals(2, text(v2, "voiceVersion").toInt())
         val old = lines(v1).values.associateBy { text(it, "id") }
         val new = lines(v2)
-        assertEquals(old.size, new.size, "a v2 tem de ter as mesmas falas da v1")
+        // Lote 5 (#637, AC-VOZ-07/08): a v2 = as 659 da v1 + as 98 falas de nome de abertura NOME.040-NOME.137.
+        val added = new.values.map { text(it, "id") }.toSet() - old.keys
+        assertEquals((40..137).map { "NOME.%03d".format(it) }.toSet(), added, "a v2 só pode acrescentar à v1 as 98 falas NOME.040-NOME.137")
+        assertEquals(old.size + 98, new.size, "a v2 tem de ter as falas da v1 mais as 98 dos nomes de abertura")
         for ((hash, entry) in new) {
             val id = text(entry, "id")
-            assertEquals(text(old.getValue(id), "text"), text(entry, "text"), "$id: texto mudou entre v1 e v2")
+            old[id]?.let { assertEquals(text(it, "text"), text(entry, "text"), "$id: texto mudou entre v1 e v2") }
             assertEquals(voiceLineHash("sarah", 2, text(entry, "text")), hash, "$id: o hash não é o da versão 2")
             assertTrue(text(entry, "bytes").toLong() > 0 && text(entry, "durationMs").toLong() > 0, "$id: sem tamanho ou duração")
         }
