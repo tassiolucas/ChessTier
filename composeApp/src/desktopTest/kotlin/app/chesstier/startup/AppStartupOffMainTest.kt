@@ -63,6 +63,14 @@ class AppStartupOffMainTest {
         assertTrue(run.contains("launch(Dispatchers.Default) { app.chesstier.config.platformAppConfig().refresh() }"), "Remote Config refresh must stay off Main")
     }
 
+    /** #707: o "first-frame" é a janela em branco; o que o Tássio e o QA medem é o 1º quadro COM o app, que fecha com reportFullyDrawn. */
+    @Test fun theFirstContentFrameIsMarkedAndReportedAsFullyDrawn() {
+        val afterPublish = activity.substringAfter("facade = started.facade").substringBefore("if (started.firebaseActive)")
+        assertTrue(afterPublish.contains("first-content-frame"), "no trace mark for the first frame with content")
+        assertTrue(afterPublish.contains("reportFullyDrawn()"), "reportFullyDrawn missing: 'Fully drawn' never reaches logcat")
+        assertTrue(afterPublish.indexOf("OnPreDrawListener") in 0 until afterPublish.indexOf("reportFullyDrawn()"), "must report from a draw, not right after publishing")
+    }
+
     @Test fun theApplicationIsDeclaredSoTheTraceStartsAtTheProcess() {
         assertTrue(File("src/androidMain/AndroidManifest.xml").readText().contains("android:name=\".ChessTierApplication\""))
     }
