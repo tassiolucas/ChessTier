@@ -99,7 +99,7 @@ class TacticsPlayTest {
                 LocalBoardProbe provides { boards += it.boardRect() },
             ) {
                 ChessTierTheme(night = false) {
-                    Box(Modifier.size(if (landscape) 640.dp else 360.dp, if (landscape) 360.dp else if (framed) 780.dp else 640.dp)) {
+                    Box(Modifier.size(if (landscape) 640.dp else 360.dp, if (landscape) 360.dp else 780.dp)) {
                         val s = screen
                         if (s == null) TacticsPlayContent(facade, "cycle", pool, onBack = {})
                         else if (framed) FullScreenFrame(onBack = {}) {
