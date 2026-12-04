@@ -9,6 +9,9 @@ import kotlinx.serialization.json.Json
 fun tutorCardEntry(tutorId: String, videoSeen: Boolean): Destination.FullScreen =
     if (videoSeen) Destination.TutorLessons else Destination.IntroVideo(tutorId)
 
+/** Só a Sarah tem o filme de apresentação (#844): o banner dos outros tutores não oferece "Rever apresentação". */
+fun hasIntroFilm(tutorId: String): Boolean = tutorId == TutorLessons.SARAH.tutorId
+
 /** Tutors whose presentation video was watched (the saved shape of "intro-videos.v1"). */
 object SeenIntroVideos {
     private val serializer = SetSerializer(String.serializer())

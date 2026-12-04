@@ -1739,6 +1739,13 @@ class TrainingFacade(
     /** What to play now (the cached file, else Pending until the pack downloads). */
     fun introVideoSourceNow(tutorId: String): app.chesstier.lessons.IntroVideoSource = assets.introVideoSourceNow(tutorId)
 
+    /**
+     * Where a tap on the card of floor tutor [tutorId] goes (#844, AC-TUT-12): the presentation banner on the first visit, the lessons after.
+     * "Presented" is its own state (the banner seen, or lessons really started), never the progress Dev Mode shows as released.
+     */
+    suspend fun floorTutorEntry(tutorId: String): app.chesstier.navigation.Destination.FullScreen =
+        app.chesstier.lessons.floorTutorEntry(tutorId, app.chesstier.lessons.TutorPresentation.presented(tutorId, if (progress.introVideoSeen(tutorId)) setOf(tutorId) else emptySet(), _lessons.value))
+
     suspend fun markIntroVideoSeen(tutorId: String) {
         progress.markIntroVideoSeen(tutorId)
         presentedIntros = presentedIntros + tutorId

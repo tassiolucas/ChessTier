@@ -268,10 +268,7 @@ fun ChessTierApp(
                                 facade = facade,
                                 onOpenLessons = openTutorCard,
                                 onOpenTutor = { id ->
-                                    scope.launch {
-                                        val seen = if (facade.introVideoSeen(id)) setOf(id) else emptySet()
-                                        stack = stack.push(app.chesstier.lessons.floorTutorEntry(id, app.chesstier.lessons.TutorPresentation.presented(id, seen, facade.tutorLessons.value)))
-                                    }
+                                    scope.launch { stack = stack.push(facade.floorTutorEntry(id)) } // #844: banner na 1ª visita; Dev Mode não conta como apresentado
                                 },
                             )
                             is Destination.TutorTrail -> {
@@ -447,9 +444,9 @@ fun ChessTierApp(
                                             opponent = opponent,
                                             rematch = destination.rematch,
                                             startsLessons = destination.startsLessons,
-                                            onSpeak = { facade.speakLesson(it) },
+                                            onSpeak = { facade.speakLesson(it, tutorId = opponent.id) }, // a fala do banner é do tutor apresentado, nunca a voz da Sarah no andar 2
                                             onLeave = facade::stopLessonSpeech,
-                                            onReplayVideo = if (destination.startsLessons && opponent.id == TutorLessons.SARAH.tutorId) {
+                                            onReplayVideo = if (destination.startsLessons && app.chesstier.lessons.hasIntroFilm(opponent.id)) {
                                                 { stack = stack.push(Destination.IntroVideo(TutorLessons.SARAH.tutorId, replay = true)) }
                                             } else null, // só a Sarah tem o filme de apresentação
                                             onChallenge = {
