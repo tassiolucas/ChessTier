@@ -118,6 +118,17 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
     // #834: sem análise do motor a revisão não diz "limpa": avisa que a análise não está disponível e deixa tentar de novo.
     var unavailableNotice by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    // #861: a rede do motor chegou e a revisão se refez sozinha: o aviso "análise indisponível" cede ao resultado.
+    val refreshed by facade.reviewRefreshed.collectAsState()
+    LaunchedEffect(refreshed) {
+        if (refreshed > 0 && unavailableNotice) {
+            when (facade.reviewAvailability(games.firstOrNull())) {
+                ReviewAvailability.MOMENTS -> unavailableNotice = false
+                ReviewAvailability.CLEAN -> { unavailableNotice = false; cleanNotice = true }
+                ReviewAvailability.UNAVAILABLE -> Unit
+            }
+        }
+    }
     val checked = remember(actions, facade, games) {
         HomeHubActions(
             actions.onMenu, actions.onOpenLessons, actions.onTrainings,

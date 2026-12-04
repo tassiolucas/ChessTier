@@ -32,6 +32,11 @@ sealed interface AnalysisAvailability {
     data class Unavailable(val reason: AnalysisUnavailableReason) : AnalysisAvailability
 }
 
+/** Motor de análise que pode estar indisponível por um tempo (rede baixando); a [AnalysisQueue] repassa o estado a quem observa. */
+interface AvailabilityAwareEngine {
+    val availability: StateFlow<AnalysisAvailability>
+}
+
 /**
  * Garante as redes de [keys] antes de deixar [delegate] analisar. Sem elas no cache, pede o download ao mesmo [EngineNets]
  * do motor adversário (mesma opção Wi-Fi ou dados móveis, e a trava de lá impede baixar duas vezes ao mesmo tempo)
@@ -43,10 +48,10 @@ class NetBackedAnalysisEngine(
     private val keys: () -> List<String>,
     private val scope: CoroutineScope,
     private val log: (String) -> Unit = { logInfo(it, OnDemandNetEngine.ENGINE_LOG_TAG) },
-) : AnalysisEngine {
+) : AnalysisEngine, AvailabilityAwareEngine {
     override val name: String get() = delegate.name
     private val _availability = MutableStateFlow<AnalysisAvailability>(AnalysisAvailability.Ready)
-    val availability: StateFlow<AnalysisAvailability> = _availability
+    override val availability: StateFlow<AnalysisAvailability> = _availability
     private var download: Job? = null
 
     override suspend fun stop() = delegate.stop()
