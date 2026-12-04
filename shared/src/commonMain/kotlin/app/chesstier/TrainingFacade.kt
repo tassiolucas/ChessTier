@@ -2871,9 +2871,11 @@ class TrainingFacade(
                 val moments = KeyMomentPicker.pick(analyses, insights, playerSide)
                 val score = app.chesstier.data.playerScore(result, userColor.name.lowercase())
                 val reviewVoices = PostGameSummary.specs(score, reason, moments, insights).mapNotNull { writeVoice(it) }
-                val review = reviewVoices.joinToString(" ") { it.first }
+                // #177 critério 3: a revisão diz que foi por tempo. Frase só de texto (sem clipe gravado, a Sarah não cai no TTS), antes das falas do catálogo.
+                val timeNote = PostGameSummary.timeNote(score, reason)
+                val review = (listOfNotNull(timeNote) + reviewVoices.map { it.first }).joinToString(" ")
                 // Todas as frases da revisão vindas do catálogo: toca cada id em sequência e a casa/lance fica no texto menor (#651).
-                val reviewIds = if (reviewVoices.isNotEmpty() && reviewVoices.all { it.second != null }) reviewVoices.flatMap { it.second!!.ids } else emptyList()
+                val reviewIds = if (timeNote == null && reviewVoices.isNotEmpty() && reviewVoices.all { it.second != null }) reviewVoices.flatMap { it.second!!.ids } else emptyList()
                 val reviewDetail = reviewVoices.mapNotNull { it.second?.detail }.joinToString(" · ").ifEmpty { null }
                 _lastReview.value = GameReview(review, moments)
                 _lastReviewTutorless.value = freeSettled && !freeTutorChosen
