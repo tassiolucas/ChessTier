@@ -277,6 +277,36 @@ class FacadeReviewTest {
         }
     }
 
+    /** #177 critério 3 (sem AC no livro de aceite): o TEXTO da revisão de uma partida perdida por tempo diz que foi por tempo. */
+    @Test
+    fun reviewTextOfAGameLostOnTimeSaysItWasOnTime() = runTest {
+        withContext(Dispatchers.Default) {
+            val store = app.chesstier.data.InMemoryKeyValueStore()
+            app.chesstier.data.SessionRepository(store).save(
+                app.chesstier.data.ActiveGameSession(movesUci = listOf("e2e4", "e7e5"), clockWhiteMs = 300, clockBlackMs = 500_000),
+            )
+            val facade = TrainingFacade(
+                random = Random(1), board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine(),
+                sessions = app.chesstier.data.SessionRepository(store),
+            ).also { it.assumePresented("sarah") }
+            facade.setTeachMode(TeachMode.NEVER)
+            facade.restoreLastSession()
+            withTimeout(10_000) { while (!facade.checkFlag()) kotlinx.coroutines.delay(5) }
+            val review = withTimeout(10_000) { facade.lastReview.first { it != null } }!!
+            assertTrue(Regex("tempo", RegexOption.IGNORE_CASE).containsMatchIn(review.summary), review.summary)
+            val saved = withTimeout(10_000) { facade.recentGames.first { it.isNotEmpty() } }.first()
+            assertTrue("tempo" in saved.summary.lowercase(), saved.summary)
+        }
+    }
+
+    @Test
+    fun timeNoteCoversLossWinAndInsufficientMaterialAndIgnoresOtherReasons() {
+        assertTrue("perdeu por tempo" in PostGameSummary.timeNote(0.0, GameLoop.TIME_REASON)!!)
+        assertTrue("venceu por tempo" in PostGameSummary.timeNote(1.0, GameLoop.TIME_REASON)!!)
+        assertTrue("empate" in PostGameSummary.timeNote(0.5, GameLoop.TIME_REASON + ", material insuficiente")!!)
+        assertEquals(null, PostGameSummary.timeNote(0.0, "xeque-mate"))
+    }
+
     @Test
     fun summarySpecCarriesTheTimeReasonAsAFact() {
         val specs = PostGameSummary.specs(0.0, GameLoop.TIME_REASON, emptyList(), emptyList())
