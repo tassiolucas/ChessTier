@@ -90,6 +90,9 @@ class TacticsPlayTest {
         /** Wraps the screen in the app's FullScreenFrame, which swaps its own Row/Column trees with the window shape. */
         var framed by mutableStateOf(false)
 
+        /** AC-AUL-39: the floor tutor the app provides (null = nothing provided, the Sarah). */
+        var floorTutor by mutableStateOf<app.chesstier.lessons.TutorLessons?>(null)
+
         @Composable fun Host(facade: TrainingFacade, pool: List<LessonPosition>) {
             if (!alive) return
             val d = LocalDensity.current
@@ -97,6 +100,7 @@ class TacticsPlayTest {
                 LocalSaveableStateRegistry provides registry,
                 LocalDensity provides Density(d.density, fontScale),
                 LocalBoardProbe provides { boards += it.boardRect() },
+                *listOfNotNull(floorTutor?.let { app.chesstier.ui.lessons.LocalLessonTutor provides it }).toTypedArray(),
             ) {
                 ChessTierTheme(night = false) {
                     Box(Modifier.size(if (landscape) 640.dp else 360.dp, if (landscape) 360.dp else 780.dp)) {
@@ -305,6 +309,14 @@ class TacticsPlayTest {
         assertFalse(has(progress1), "AC-TRE-18: the old 'Puzzle N de M' line is gone")
         assertTrue(has("Sarah"), "AC-TRE-18: the bust and name of Sarah")
         assertTrue(has(str(Res.string.academy_tactics_play_hint)), "AC-TRE-18: the Dica button")
+    }
+
+    /** AC-AUL-39: on floor 2 the challenge of the theme shows Raffi, never the Sarah. */
+    @Test fun ac_aul_39_themeChallengeOnFloor2ShowsRaffi() = runScreen { r, _, _ ->
+        r.floorTutor = app.chesstier.lessons.TutorLessons.RAFFI
+        settle()
+        assertTrue(has("Raffi"), "AC-AUL-39: the floor 2 tutor on the challenge")
+        assertFalse(has("Sarah"), "AC-AUL-39: the Sarah must not coach floor 2")
     }
 
     /** Pieces are drawn with a black outline, squares are mid-tones: the black pixels say which half of the board holds the pieces. */

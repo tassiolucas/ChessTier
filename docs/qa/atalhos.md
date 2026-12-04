@@ -32,6 +32,8 @@ adb shell am start -n chesstier.app/app.chesstier.MainActivity -e target puzzle/
 | `anim` | velocidade das animações (a preferência do menu da partida) | `slow` (450 ms), `normal` (260), `fast` (130) |
 | `mastered` | conceitos da árvore já **dominados** (aparecem "Dominado" em Meu progresso; quem depende deles vira "Disponível"). Ids separados por vírgula, de `KnowledgeTree` (ex.: `pecas-soltas,garfo`); id inexistente recusa a semente inteira. Não semeia pré-requisitos sozinho: liste-os. Só no debug (`DebugLaunchReleaseGuardTest`, AC-DEV-03) | ids (`pecas-soltas,garfo`) |
 | `lastGame` | grava uma partida perdida (mate do louco, 1 lance-chave) para a revisão | `1`/`0` |
+| `cleanGame` | grava uma vitória sem lance-chave: "Revisar partidas" responde "Partida limpa, nada a revisar." (AC-REV-12) | `1`/`0` |
+| `quickWin` | grava a vitória rápida 1.e4 f6 2.d4 g5 3.Dh5#: a revisão mostra as 2 chances aproveitadas (AC-REV-12) | `1`/`0` |
 
 Essa partida semeada não conta para o Elo nem para `games`.
 

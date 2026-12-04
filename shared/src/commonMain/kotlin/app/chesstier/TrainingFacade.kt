@@ -29,6 +29,7 @@ import app.chesstier.coach.director.BoardArrow
 import app.chesstier.review.GameReview
 import app.chesstier.review.KeyMoment
 import app.chesstier.review.KeyMomentPicker
+import app.chesstier.review.ReviewAvailability
 import app.chesstier.review.ReviewDetail
 import app.chesstier.review.ReviewExplainer
 import app.chesstier.review.MoveSummary
@@ -458,10 +459,61 @@ class TrainingFacade(
     private val _review = MutableStateFlow<ReviewState?>(null)
     val review: StateFlow<ReviewState?> = _review
 
+    /** Só lance do jogador (AC-REV-11): partida salva por versão antiga pode trazer lance-chave do adversário, que não abre. */
+    private fun reviewOf(record: GameRecord?): GameReview? =
+        (record?.let { withRetried(it) }?.let { GameReview(it.summary, it.keyMoments, it.analysisAvailable) } ?: _lastReview.value)
+            ?.let { r -> r.copy(moments = r.moments.filter { it.byPlayer }) }
+
+    /** Partidas salvas sem análise que o "tentar de novo" analisou nesta sessão (#834): id da partida -> lances-chave. */
+    private val retriedMoments = mutableMapOf<String, List<KeyMoment>>()
+
+    private fun withRetried(record: GameRecord): GameRecord =
+        if (record.analysisAvailable) record else retriedMoments[record.id]?.let { record.copy(keyMoments = it, analysisAvailable = true) } ?: record
+
+    /** A partida tem o que revisar (#831)? false = "partida limpa": a tela avisa em vez de ficar sem resposta ao toque. */
+    fun hasReviewMoments(record: GameRecord? = null): Boolean = reviewOf(record)?.moments?.isNotEmpty() == true
+
+    /** O que a revisão tem a dizer da partida (AC-REV-12, #834): lances, "limpa" de verdade ou sem análise. */
+    fun reviewAvailability(record: GameRecord? = null): ReviewAvailability = when {
+        hasReviewMoments(record) -> ReviewAvailability.MOMENTS
+        // Sem análise não há como saber se a partida foi limpa: nunca declara "limpa" (QA do #834).
+        !(record?.let { withRetried(it) }?.analysisAvailable ?: _lastReview.value?.analysisAvailable ?: true) -> ReviewAvailability.UNAVAILABLE
+        else -> ReviewAvailability.CLEAN
+    }
+
+    /**
+     * Tenta de novo a análise de uma partida que ficou sem ela (#834): rede do motor que acabou de baixar, conexão que voltou.
+     * Com lances-chave a revisão passa a abrir ([ReviewAvailability.MOMENTS]); analisada e sem nada a rever é [ReviewAvailability.CLEAN];
+     * o motor ainda sem resposta devolve [ReviewAvailability.UNAVAILABLE]. O resultado vale nesta sessão e não regrava a partida salva.
+     */
+    suspend fun retryReviewAnalysis(record: GameRecord? = null): ReviewAvailability {
+        if (_gameActive.value) return reviewAvailability(record)
+        val sans = record?.let { PgnMoves.sans(it.pgn) } ?: _moves.value
+        val ucis = ChessGame().let { g -> sans.map { san -> (g.parseMove(san) ?: return ReviewAvailability.UNAVAILABLE).also { g.applyMove(it) }.uci() } }
+        if (ucis.isEmpty()) return reviewAvailability(record)
+        val color = record?.let { if (it.userColor == "black") PlayerColor.BLACK else PlayerColor.WHITE } ?: _userColor.value ?: PlayerColor.WHITE
+        val side = if (color == PlayerColor.WHITE) app.chesstier.analysis.Side.WHITE else app.chesstier.analysis.Side.BLACK
+        val analysed = ArrayList<MoveAnalysis>()
+        val insights = ArrayList<MoveInsight>()
+        for (ply in 1..ucis.size) {
+            val result = analysis.analyseLastMove(ucis.take(ply)) ?: return ReviewAvailability.UNAVAILABLE
+            val mine = (color == PlayerColor.WHITE) == (result.mover == app.chesstier.analysis.Side.WHITE)
+            val history = analysed.map { a -> if ((color == PlayerColor.WHITE) == (a.mover == app.chesstier.analysis.Side.WHITE)) a.winPctAfter else 100.0 - a.winPctAfter }
+            analysed += result
+            runCatching { InsightBuilder.build(result, mine, ucis.take(ply), history, null, null) }.getOrNull()?.let { insights += it }
+        }
+        val moments = KeyMomentPicker.pick(analysed, insights, side).filter { it.byPlayer }
+        if (record == null) {
+            _lastReview.value = _lastReview.value?.copy(moments = moments, analysisAvailable = true) ?: GameReview("", moments)
+        } else {
+            retriedMoments[record.id] = moments
+        }
+        return if (moments.isEmpty()) ReviewAvailability.CLEAN else ReviewAvailability.MOMENTS
+    }
+
     /** Abre a revisão da última partida ou de uma partida do histórico. false se não houver lances-chave. */
     fun openReview(record: GameRecord? = null): Boolean {
-        // Só lance do jogador (AC-REV-11): partida salva por versão antiga pode trazer lance-chave do adversário, que não abre.
-        val review = (record?.let { GameReview(it.summary, it.keyMoments) } ?: _lastReview.value)?.let { r -> r.copy(moments = r.moments.filter { it.byPlayer }) }
+        val review = reviewOf(record)
         if (review == null || review.moments.isEmpty() || _gameActive.value) return false
         val color = record?.let { if (it.userColor == "black") PlayerColor.BLACK else PlayerColor.WHITE }
             ?: _userColor.value ?: PlayerColor.WHITE
@@ -2873,11 +2925,15 @@ class TrainingFacade(
                 val moments = KeyMomentPicker.pick(analyses, insights, playerSide)
                 val score = app.chesstier.data.playerScore(result, userColor.name.lowercase())
                 val reviewVoices = PostGameSummary.specs(score, reason, moments, insights).mapNotNull { writeVoice(it) }
-                val review = reviewVoices.joinToString(" ") { it.first }
+                // #177 critério 3: a revisão diz que foi por tempo. Frase só de texto (sem clipe gravado, a Sarah não cai no TTS), antes das falas do catálogo.
+                val timeNote = PostGameSummary.timeNote(score, reason)
+                val review = (listOfNotNull(timeNote) + reviewVoices.map { it.first }).joinToString(" ")
                 // Todas as frases da revisão vindas do catálogo: toca cada id em sequência e a casa/lance fica no texto menor (#651).
-                val reviewIds = if (reviewVoices.isNotEmpty() && reviewVoices.all { it.second != null }) reviewVoices.flatMap { it.second!!.ids } else emptyList()
+                val reviewIds = if (timeNote == null && reviewVoices.isNotEmpty() && reviewVoices.all { it.second != null }) reviewVoices.flatMap { it.second!!.ids } else emptyList()
                 val reviewDetail = reviewVoices.mapNotNull { it.second?.detail }.joinToString(" · ").ifEmpty { null }
-                _lastReview.value = GameReview(review, moments)
+                // Motor sem resposta em todos os lances: a revisão diz "análise indisponível" em vez de "limpa" (#834).
+                val analysisAvailable = analyses.isNotEmpty() || movesUci.value.isEmpty()
+                _lastReview.value = GameReview(review, moments, analysisAvailable)
                 _lastReviewTutorless.value = freeSettled && !freeTutorChosen
                 val gameAnalysis = runCatching {
                     kotlinx.serialization.json.Json.encodeToString(
@@ -2903,6 +2959,7 @@ class TrainingFacade(
                         keyMoments = moments,
                         opponentId = currentOpponentId,
                         free = freeSettled,
+                        analysisAvailable = analysisAvailable,
                     ),
                     countsForRating = proofOpponent == null && trailSettled == null && !freeSettled,
                 )
