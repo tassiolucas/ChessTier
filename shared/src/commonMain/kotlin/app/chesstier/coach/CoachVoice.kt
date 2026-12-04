@@ -50,6 +50,9 @@ object CoachPersonas {
     /** Kamila (andar 7, #583; spec 9, I11): traços da tabela da spec (0,60 / 0,35 / 0,60), feminina. Só texto: sem voz gravada (AC-VOZ-16). */
     val Kamila = CoachPersona("kamila", "Kamila", feminine = true, voice = CoachVoice(warmth = 0.60f, humor = 0.35f, strictness = 0.60f))
 
-    val tutors = listOf(Sarah, Raffi, Lygia, Vitor, Kamila)
+    /** Igor (andar 10, #583; spec 9, I11): traços da tabela da spec (0,50 / 0,40 / 0,70), masculino. Só texto: sem voz gravada (AC-VOZ-16). */
+    val Igor = CoachPersona("igor", "Igor", feminine = false, voice = CoachVoice(warmth = 0.50f, humor = 0.40f, strictness = 0.70f))
+
+    val tutors = listOf(Sarah, Raffi, Lygia, Vitor, Kamila, Igor)
     fun byId(id: String?): CoachPersona = (all + tutors).firstOrNull { it.id == id } ?: Lia
 }
