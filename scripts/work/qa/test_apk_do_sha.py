@@ -13,18 +13,22 @@ GH_FALSO = r'''#!/usr/bin/env bash
 echo "$*" >> "$GH_LOG"
 case "$1 $2" in
   "pr view") echo "$GH_PR_SHA" ;;
+  "api repos/"*"/actions/runs/"*)
+    # GH_APK_NA_TENTATIVA=N: o artefato só existe a partir da N-ésima consulta (build ainda rodando antes disso).
+    # GH_SEM_ARTEFATO="id ...": runs sem apk-debug válido (nunca subiu, ou expired=true). A saída é a do --jq: a contagem.
+    id=$(echo "$2" | sed -E 's#.*/runs/([0-9]+)/.*#\1#')
+    n=$(( $(cat "$GH_LOG.n" 2>/dev/null || echo 0) + 1 )); echo $n > "$GH_LOG.n"
+    case " ${GH_SEM_ARTEFATO:-} " in *" $id "*) echo 0 ;; *) [ "$n" -ge "${GH_APK_NA_TENTATIVA:-1}" ] && echo 1 || echo 0 ;; esac ;;
   "api repos/"*) echo "$GH_SHA" ;;
   "run list")
     wf=""; while [ $# -gt 0 ]; do [ "$1" = "-w" ] && wf="$2"; shift; done
     case "$wf" in
-      tests.yml) [ -n "${GH_RUNS_TESTS:-}" ] && echo "$GH_RUNS_TESTS ${GH_STATUS:-completed}" ;;
-      regression.yml) [ -n "${GH_RUNS_REGRESSION:-}" ] && echo "$GH_RUNS_REGRESSION completed" ;;
+      # GH_RUNS_TESTS: "id" ou várias linhas "id status conclusão", do mais novo ao mais antigo.
+      tests.yml) [ -n "${GH_RUNS_TESTS:-}" ] && printf '%s\n' "$GH_RUNS_TESTS" | awk -v s="${GH_STATUS:-completed}" 'NF==1{print $1, s, "success"; next}{print}' ;;
+      regression.yml) [ -n "${GH_RUNS_REGRESSION:-}" ] && echo "$GH_RUNS_REGRESSION completed success" ;;
     esac ;;
   "run download")
     d=""; while [ $# -gt 0 ]; do [ "$1" = "-D" ] && d="$2"; shift; done
-    # GH_APK_NA_TENTATIVA=N: o artefato só existe a partir da N-ésima tentativa (build ainda rodando antes disso).
-    n=$(( $(cat "$GH_LOG.n" 2>/dev/null || echo 0) + 1 )); echo $n > "$GH_LOG.n"
-    [ "$n" -ge "${GH_APK_NA_TENTATIVA:-1}" ] || exit 1
     mkdir -p "$d"; echo apk > "$d/ChessTier-debug-${GH_SHA:0:8}.apk"; echo "${GH_ARTEFATO_SHA:-$GH_SHA}" > "$d/SHA" ;;
 esac
 '''
@@ -86,8 +90,29 @@ class ApkDoShaTest(unittest.TestCase):
         r, _ = self.roda("827", GH_RUNS_TESTS="666", GH_APK_NA_TENTATIVA="99", APK_ESPERA_S="5")
         self.assertNotEqual(r.returncode, 0)
         self.assertNotIn("aguardando", r.stderr)
-        self.assertIn("tests.yml#666(completed)", r.stderr)
+        self.assertIn("tests.yml#666(completed/success)", r.stderr)
         self.assertIn("base do PR", r.stderr)
+
+    def test_pega_o_run_mais_antigo_com_artefato_quando_o_mais_novo_nao_tem(self):
+        # #852 (infra de QA, sem id AC-): 2 runs do mesmo SHA, o mais novo sem apk-debug válido; deve baixar o mais antigo.
+        r, calls = self.roda("848", GH_RUNS_TESTS="900 completed failure\n800 completed success", GH_SEM_ARTEFATO="900")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("run download 800", calls)
+        self.assertNotIn("run download 900", calls)
+
+    def test_ignora_run_cancelado_mais_novo(self):
+        # #852: run cancelado (mesmo que o artefato exista) não é escolhido; vale o run concluído anterior.
+        r, calls = self.roda("848", GH_RUNS_TESTS="900 completed cancelled\n800 completed success")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("run download 800", calls)
+        self.assertNotIn("run download 900", calls)
+
+    def test_tests_yml_vem_antes_do_regression_mesmo_com_run_antigo(self):
+        # #852: só cai no regression.yml se nenhum run de Testes do SHA tiver o artefato.
+        r, calls = self.roda("848", GH_RUNS_TESTS="900 completed failure\n800 completed success",
+                             GH_RUNS_REGRESSION="700", GH_SEM_ARTEFATO="900")
+        self.assertIn("run download 800", calls)
+        self.assertNotIn("run download 700", calls)
 
     def test_falha_se_nao_ha_run_com_build_do_sha(self):
         r, _ = self.roda(SHA[:8])

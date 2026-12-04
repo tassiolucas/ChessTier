@@ -110,6 +110,7 @@ import app.chesstier.resources.match_teach_always
 import app.chesstier.resources.match_teach_blunders
 import app.chesstier.resources.match_teach_never
 import app.chesstier.resources.match_bubble_idle
+import app.chesstier.resources.match_bubble_review
 import app.chesstier.game.OpponentPace
 import app.chesstier.resources.match_bubble_thinking
 import app.chesstier.resources.match_menu_pace
@@ -210,6 +211,7 @@ fun PlayScreen(
     val teaching by facade.teaching.collectAsState()
     val swap by facade.swap.collectAsState()
     val review by facade.review.collectAsState()
+    val reviewScript by facade.reviewScript.collectAsState()
     val lastReview by facade.lastReview.collectAsState()
     val journey by facade.journey.collectAsState()
     val orientation = gameOrientation ?: placement?.let(::detectStartingOrientation)
@@ -317,6 +319,8 @@ fun PlayScreen(
         ?: Roster.all.first()
     val color = userColor ?: PlayerColor.WHITE
     val rv = review
+    // AC-REV-13: na revisão de uma partida do histórico o placar é o dela, não o da partida que ficou na sessão.
+    val shownOutcome = gameOver?.let { rv?.outcome ?: it }
     // AC-JOG-12: o Jogo livre (e a revisão dele) não tem tutor: só o tabuleiro e o motor.
     val lastReviewTutorless by facade.lastReviewTutorless.collectAsState()
     val tutorless = facade.tutorlessGame || rv?.tutorless == true || (!gameActive && lastReview != null && lastReviewTutorless)
@@ -340,6 +344,8 @@ fun PlayScreen(
     val noticeKind = MatchNotice.of(opponentId, facade.inFreeMatch, gameActive, moves.isEmpty())
     val bubble = when {
         !cursor.isLive -> stringResource(Res.string.match_viewing_history)
+        // AC-REV-13: na revisão o balão é só o que a revisão diz; nunca o "Sua vez." de partida em andamento.
+        rv != null -> app.chesstier.review.ReviewBubble.text(reviewScript, stringResource(Res.string.match_bubble_review))
         // The first speech waits up to 4 s for a cold voice pack: show "thinking" instead of a stale balloon (#657).
         speechWaiting -> stringResource(Res.string.match_bubble_thinking)
         // Before the first move of a challenge or proof game: who, which level, and that the strength adapts.
@@ -380,7 +386,7 @@ fun PlayScreen(
         },
         aboveBoard = {
             if (facade.inOpeningBookMatch) OpeningStrip(bookTrail)
-            resident?.let { ResidentBadge(it, playerScore = gameOver?.let { o -> app.chesstier.data.playerScore(o.result, (userColor ?: app.chesstier.game.PlayerColor.WHITE).name.lowercase()) }, finished = gameOver != null) }
+            resident?.let { ResidentBadge(it, playerScore = shownOutcome?.let { o -> app.chesstier.data.playerScore(o.result, (userColor ?: app.chesstier.game.PlayerColor.WHITE).name.lowercase()) }, finished = shownOutcome != null) }
             if (rv != null) {
                 // Review: walks the key moments (read only).
                 Text(
@@ -413,7 +419,7 @@ fun PlayScreen(
                     onContinue = { facade.leaveSwap(app.chesstier.coach.director.TeachingChoice.CONTINUE) },
                 )
             }
-            gameOver?.let { outcome -> GameOverBar(outcome, onNewGame = { c -> scope.launch { facade.startGame(c, opponentId) } }) }
+            shownOutcome?.let { outcome -> GameOverBar(outcome, onNewGame = { c -> scope.launch { facade.startGame(c, opponentId) } }) }
         },
         inPlaceOfMoveBar = teaching.takeIf { swap == null }?.let { moment ->
             {

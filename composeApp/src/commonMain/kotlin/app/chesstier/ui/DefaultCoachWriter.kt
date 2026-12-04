@@ -15,8 +15,11 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
 /** Caminho do banco de frases de uma coach, em `composeResources/files`. */
 fun phraseBankPath(coachId: String) = "files/coach/$coachId/pt-BR.json"
 
-/** Livro de aberturas (Lichess, CC0) em `composeResources/files`; gerado por `tools/openings/fetch.sh`. */
-const val OPENINGS_PATH = "files/openings/openings.tsv"
+/**
+ * Índice pré-processado do livro de aberturas (Lichess, CC0): gerado de `openings.tsv` (`tools/openings/fetch.sh`) pelo
+ * `OpeningIdxFileTest` (`UPDATE_OPENING_IDX=1`). O app não lê o `.tsv`.
+ */
+const val OPENINGS_PATH = "files/openings/openings.idx"
 
 /** Carregador do livro completo: roda em `Dispatchers.Default`, nunca na Main; a fala não espera por ele. */
 @OptIn(ExperimentalResourceApi::class)
