@@ -55,6 +55,9 @@ jobs:
       # AC-REL-10: o AAB da Play leva o Stockfish enxuto (flag, NDK e make nos runners).
       - name: Fiação do Stockfish enxuto (AC-REL-10)
         run: scripts/ci/test-lean-engine-ci.sh
+      # CI instável: nenhum head em pipe sob pipefail (SIGPIPE derruba o passo à toa).
+      - name: Sem pipe para head (pipefail)
+        run: scripts/ci/test-no-pipe-head.sh
       # Escopo do gate de prints (qual diff roda quais grupos).
       - name: Escopo dos prints, build único e apk-do-sha (unittest)
         run: |

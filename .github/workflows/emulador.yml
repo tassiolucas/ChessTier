@@ -91,7 +91,7 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot-save -noaudio -no-boot-anim
           disable-animations: true
-          script: bash scripts/emulator/scenarios.sh "$(ls composeApp/build/outputs/apk/${{ inputs.variant || 'debug' }}/*.apk | grep -v unsigned | head -1)" emulator-out
+          script: bash scripts/emulator/scenarios.sh "$(ls composeApp/build/outputs/apk/${{ inputs.variant || 'debug' }}/*.apk | grep -v unsigned | sed -n 1p)" emulator-out
       - name: Round time
         if: always()
         run: |
