@@ -41,7 +41,7 @@ class RaffiPersonalidadeTest {
         assertFalse(p.feminine)
         assertEquals(0.70f, p.voice.warmth); assertEquals(0.50f, p.voice.humor); assertEquals(0.45f, p.voice.strictness)
         assertEquals("sarah", CoachPersonas.byId("sarah").id)
-        assertEquals(listOf("sarah", "raffi"), CoachPersonas.tutors.map { it.id })
+        assertEquals(listOf("sarah", "raffi"), CoachPersonas.tutors.take(2).map { it.id }) // os andares seguintes entram um por PR
         assertTrue(CoachPersonas.tutors.all { t -> Roster.byId(t.id) != null })
     }
 
