@@ -17,15 +17,31 @@ fi
 [ -n "$sha" ] || { echo "não achei o commit de '$alvo'" >&2; exit 1; }
 saida="${2:-apk-${sha:0:8}}"
 
-run=""
-for wf in tests.yml regression.yml; do
-  # Run mais recente do commit que ainda tem o artefato (o job build pode ter passado mesmo com teste vermelho).
-  for id in $(gh run list -R "$repo" --commit "$sha" -w "$wf" -L 10 --json databaseId --jq '.[].databaseId'); do
-    if gh run download "$id" -R "$repo" -n apk-debug -D "$saida" >/dev/null 2>&1; then run="$id"; break 2; fi
-    rm -rf "$saida"
+# Acha o run pelo head SHA, qualquer que seja o evento, a base do PR ou o workflow (#833): um PR empilhado (base != main)
+# tem o mesmo run de PR e o mesmo `--commit`. Tenta tests.yml e regression.yml; se o run do commit ainda está rodando
+# (o apk-debug só sobe no fim do job build), espera até APK_ESPERA_S (padrão 45 min) em vez de mandar compilar.
+espera="${APK_ESPERA_S:-2700}"; passo="${APK_PASSO_S:-30}"
+run=""; t=0
+while :; do
+  rodando=0; vistos=""
+  for wf in tests.yml regression.yml; do
+    # Runs do commit, do mais recente ao mais antigo (o job build pode ter passado mesmo com teste vermelho).
+    while read -r id status; do
+      [ -n "$id" ] || continue
+      vistos="$vistos $wf#$id($status)"
+      if gh run download "$id" -R "$repo" -n apk-debug -D "$saida" >/dev/null 2>&1; then run="$id"; break 2; fi
+      rm -rf "$saida"
+      case "$status" in queued|in_progress|waiting|pending|requested) rodando=1 ;; esac
+    done < <(gh run list -R "$repo" --commit "$sha" -w "$wf" -L 10 --json databaseId,status --jq '.[]|"\(.databaseId) \(.status)"')
   done
+  [ -z "$run" ] || break
+  if [ "$rodando" = 1 ] && awk "BEGIN{exit !($t < $espera)}"; then
+    echo "build do commit ${sha:0:8} ainda rodando; aguardando o apk-debug (${t}s de ${espera}s)" >&2
+    sleep "$passo"; t=$(awk "BEGIN{print $t + $passo}"); continue
+  fi
+  break
 done
-[ -n "$run" ] || { echo "nenhum run de tests.yml ou regression.yml com o apk-debug do commit ${sha:0:8} (build ainda rodando, expirou em 3 dias ou o PR não rodou). Compile local só nesse caso." >&2; exit 1; }
+[ -n "$run" ] || { echo "nenhum run de tests.yml ou regression.yml com o apk-debug do commit ${sha:0:8} (runs vistos:${vistos:- nenhum}; expirou em 3 dias, o PR não rodou ou a base do PR tem um tests.yml antigo sem o passo apk-debug: atualize a branch com a base). Compile local só nesse caso." >&2; exit 1; }
 
 baixado=$(tr -d '[:space:]' < "$saida/SHA" 2>/dev/null || true)
 [ "$baixado" = "$sha" ] || { echo "o apk-debug do run $run é de outro commit (${baixado:0:8}, esperado ${sha:0:8})" >&2; rm -rf "$saida"; exit 1; }

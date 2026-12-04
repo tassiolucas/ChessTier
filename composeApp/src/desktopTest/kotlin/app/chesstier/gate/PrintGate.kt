@@ -204,6 +204,8 @@ internal object PrintGate {
                 val merged = onAllNodes(SemanticsMatcher("any") { true }).fetchSemanticsNodes()
                 problems += LayoutChecks.cutTexts(unmerged, root, screen.modal)
                 problems += LayoutChecks.touchTargets(merged, root, DENSITY)
+                // #832: the landscape board is as tall as the screen and never taller (portrait may scroll to it, by the Dono's decision #734).
+                if (vp.w > vp.h && !scrolledToEnd) problems += LayoutChecks.boardFits(boards, root)
                 if (scrolledToEnd) problems += LayoutChecks.endOfScroll(merged, root, screen.modal)
             }
             inspect(scrolledToEnd = false)
