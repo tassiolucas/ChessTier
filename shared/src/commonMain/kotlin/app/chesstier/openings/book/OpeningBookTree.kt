@@ -63,32 +63,35 @@ class OpeningBookTree private constructor(private val nodes: Map<String, Node>) 
             val start = ChessGame.fromFen(ChessGame.STARTING_FEN)
             val path = ArrayList<String>()
             val games = ArrayList<ChessGame>().apply { add(start) }
+            // Chave da posição e UCI de cada lance do caminho, calculados uma vez por lance novo (não por linha): era o custo dominante (#789).
+            val keys = ArrayList<String>().apply { add(start.positionKey()) }
+            val ucis = ArrayList<String>()
             var rejected = 0
             for (line in lines.sortedWith(BookLine.ORDER)) {
                 var common = 0
                 while (common < path.size && common < line.san.size && path[common] == line.san[common]) common++
-                while (path.size > common) { path.removeAt(path.lastIndex); games.removeAt(games.lastIndex) }
+                while (path.size > common) { path.removeAt(path.lastIndex); games.removeAt(games.lastIndex); keys.removeAt(keys.lastIndex); ucis.removeAt(ucis.lastIndex) }
                 var legal = true
                 for (i in common until line.san.size) {
                     val next = games.last().copy()
                     val move = next.parseMove(line.san[i])
                     if (move == null || !next.applyMove(move)) { legal = false; break }
-                    path += line.san[i]; games += next
+                    path += line.san[i]; games += next; keys += next.positionKey(); ucis += move.uci()
                 }
                 if (!legal) { rejected++; continue }
-                learn(nodes, line, games)
+                learn(nodes, line, keys, ucis)
             }
             return Built(OpeningBookTree(nodes), rejected)
         }
 
-        private fun learn(nodes: MutableMap<String, Node>, line: BookLine, games: List<ChessGame>) {
+        private fun learn(nodes: MutableMap<String, Node>, line: BookLine, keys: List<String>, ucis: List<String>) {
             val name = if (line.kind == LineKind.CATALOG) OpeningNames.translate(line.name) else line.name
             var current: Info? = null
-            for (ply in 1 until games.size) {
-                val parent = nodes.getOrPut(games[ply - 1].positionKey()) { Node() }
-                val node = nodes.getOrPut(games[ply].positionKey()) { Node() }
+            for (ply in 1 until keys.size) {
+                val parent = nodes.getOrPut(keys[ply - 1]) { Node() }
+                val node = nodes.getOrPut(keys[ply]) { Node() }
                 if (line.kind.replyable) {
-                    val uci = games[ply - 1].parseMove(line.san[ply - 1])!!.uci()
+                    val uci = ucis[ply - 1]
                     val edge = parent.edges.getOrPut(uci) { Edge(uci) }
                     edge.count++
                     line.studyId?.let { id ->
@@ -100,7 +103,7 @@ class OpeningBookTree private constructor(private val nodes: Map<String, Node>) 
                 if (own != null) current = own
                 else current?.let { node.info = Info(INHERITED, it.recognition) }
             }
-            val last = nodes.getValue(games.last().positionKey())
+            val last = nodes.getValue(keys.last())
             val inherited = current?.recognition
             val recognition = Recognition(line.eco, name, line.studyId ?: inherited?.studyId, line.kind)
             if ((last.info?.rank ?: Int.MIN_VALUE) < line.kind.rank) last.info = Info(line.kind.rank, recognition)
