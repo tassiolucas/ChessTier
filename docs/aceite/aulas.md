@@ -361,3 +361,12 @@
 - **Roteiro:** unit
 - **Issue/PR:** #800
 - **Status conhecido:** entregue; falta o vídeo no aparelho. A partida inteira ainda começa da posição inicial: nada obriga o tutor a jogar a abertura do título (decisão de produto pendente, ver o PR).
+
+### AC-AUL-39: fora da lição, o nome e o retrato são do tutor do andar, não da Sarah
+- **Pedido:** issue #170 ("o treinador do momento é o personagem do andar"), critério 4 e demais telas da jornada.
+- **Critério:** nas telas da jornada fora da lição (Treino livre/revisão de erros, Desafio de tema, partida e "Rever com <tutor>"), o nome e o rosto são do tutor do andar atual; a Sarah só no andar 1 e em Primeiros passos. Andar sem arte cai no retrato padrão, nunca na Sarah.
+- **Prova:** unit (`TutorForFloorTest`, `MistakeReviewScreenshotTest`, `TacticsPlayTest`, nomes `ac_aul_39_*`) e print do andar 2.
+- **Roteiro:** unit
+- **Issue/PR:** #170
+- **Status conhecido:** entregue; a arte do Raffi e dos outros tutores depende do #127 (hoje só a Sarah tem retrato).
+

@@ -1108,5 +1108,11 @@
     "roteiro": "unit",
     "status": "pendente",
     "ultima_evidencia": "entregue (PR do #800 e continuação): um teste por tutor; posições iniciais e falas conferidas; falta o vídeo no aparelho."
+  },
+  "AC-AUL-39": {
+    "issue": "#170",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR do #170): Treino livre e Desafio de tema usam o tutor do andar; falta conferir no aparelho."
   }
 }
