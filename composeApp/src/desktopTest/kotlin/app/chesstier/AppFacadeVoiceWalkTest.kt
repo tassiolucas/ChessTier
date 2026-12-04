@@ -18,6 +18,7 @@ import app.chesstier.speech.VoiceSpec
 import app.chesstier.speech.pack.AudioPlayer
 import app.chesstier.speech.pack.AudioRef
 import app.chesstier.speech.pack.PackSpeechEngine
+import app.chesstier.speech.pack.SARAH_VOICE_VERSION
 import app.chesstier.speech.pack.VoicePackConfig
 import app.chesstier.speech.pack.VoicePackRepository
 import app.chesstier.speech.pack.VoicePackSource
@@ -44,11 +45,11 @@ import kotlin.test.assertTrue
  * Rede como a do app: phael/1 em 404. Todas as falas passam pelo diretor (`speak`/`say`), sem atalho de teste.
  */
 class AppFacadeVoiceWalkTest {
-    private val manifest = File("../shared/src/jvmTest/resources/fixtures/sarah-manifest-1.json").readText()
+    private val manifest = File("../shared/src/jvmTest/resources/fixtures/sarah-manifest-2.json").readText()
     private val sizes = Regex(""""([0-9a-f]{8,})"\s*:\s*\{[^}]*?"bytes"\s*:\s*(\d+)""").findAll(manifest).associate { it.groupValues[1] to it.groupValues[2].toInt() }
 
     private class Net(val manifest: String, val sizes: Map<String, Int>, val latencyMs: Long = 0) : VoicePackSource {
-        override suspend fun fetchText(url: String): String? = if (url.endsWith("/sarah/1/manifest.json")) manifest else null
+        override suspend fun fetchText(url: String): String? = if (url.endsWith("/sarah/$SARAH_VOICE_VERSION/manifest.json")) manifest else null
         override suspend fun fetchBytes(url: String): ByteArray? = when {
             true.also { if (latencyMs > 0) delay(latencyMs) } && "/phael/" in url -> null
             url.endsWith(".mp3") -> ByteArray(sizes[url.substringAfterLast('/').removeSuffix(".mp3")] ?: 10) { 1 }
@@ -93,7 +94,7 @@ class AppFacadeVoiceWalkTest {
     private fun buildApp(scope: CoroutineScope, greeted: Boolean = true, latencyMs: Long = 0): App {
         val logs = CopyOnWriteArrayList<String>()
         val tts = DeviceTts()
-        val repo = VoicePackRepository(VoicePackConfig(baseUrl = "https://v.test", ttsFreeCoaches = setOf("sarah")), Net(manifest, sizes, latencyMs), Disk(), scope)
+        val repo = VoicePackRepository(VoicePackConfig(baseUrl = "https://v.test", ttsFreeCoaches = setOf("sarah"), voiceVersions = mapOf("sarah" to SARAH_VOICE_VERSION)), Net(manifest, sizes, latencyMs), Disk(), scope)
         val speech = SpeechQueue(PackSpeechEngine(tts, repo, Player(), scope) { logs += it }, scope, log = { logs += it })
         val progress = LocalProgressRepository(InMemoryKeyValueStore())
         runBlocking {

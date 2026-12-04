@@ -7,20 +7,22 @@
 #   --sha SHA           SHA do APK, gravado no resultado.json
 #   --total-timeout s   limite do gate inteiro (env GATE_TOTAL_S, padrão 1800 = 30 min); o que sobrar vira nao_testado
 #   --no-clean          não desinstala antes (testa atualização por cima)
+# Vídeo (#826): a passagem pelas telas principais é gravada (adb screenrecord, ~30 s) em <out>/videos/telas.mp4; o `qa_store.py promo`
+# da Play copia essa pasta. Falha ao gravar não reprova o gate (só avisa): o vídeo é material de divulgação, não prova do app.
 # Passos: instalar, abrir, telas principais (uma vez), fala gravada da Sarah (log), sair e voltar, girar, processo morto,
-# shake do Dev Mode, logcat sem FATAL do app e sem ANR. Saída: 0 tudo ok; 1 alguma falha; 3 só nao_testado; 2 uso/ambiente.
+# shake do Dev Mode, análise disponível (rede do Stockfish pronta antes de abrir; falha se o analista não sobe), logcat sem FATAL do app e sem ANR. Saída: 0 tudo ok; 1 alguma falha; 3 só nao_testado; 2 uso/ambiente.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
 PKG=chesstier.app; MAP=$ROOT/docs/qa/mapa-de-telas.json
 APK=; OUT=; SHA=; BOX=$(hostname 2>/dev/null || echo ?); CLEAN=1; TOTAL_S=${GATE_TOTAL_S:-1800}
-EXPECT_S=${GATE_EXPECT_S:-30}; PACK_WAIT_S=${GATE_PACK_WAIT_S:-20}; VOZ_WAIT_S=${GATE_VOZ_WAIT_S:-60}
+EXPECT_S=${GATE_EXPECT_S:-30}; PACK_WAIT_S=${GATE_PACK_WAIT_S:-20}; VOZ_WAIT_S=${GATE_VOZ_WAIT_S:-60}; ANALISE_WAIT_S=${GATE_ANALISE_WAIT_S:-60}
 TELAS=${GATE_TELAS:-"home lessons-map trail-sarah academy free-play collectibles progress"}
 while [ $# -gt 0 ]; do
   case $1 in
     -a) APK=$2; shift 2;; -o) OUT=$2; shift 2;; --sha) SHA=$2; shift 2;; --box) BOX=$2; shift 2;;
     --total-timeout) TOTAL_S=$2; shift 2;; --no-clean) CLEAN=0; shift;;
-    -h|--help) sed -n 2,11p "$0"; exit 0;; *) echo "argumento desconhecido: $1" >&2; exit 2;;
+    -h|--help) sed -n 2,13p "$0"; exit 0;; *) echo "argumento desconhecido: $1" >&2; exit 2;;
   esac
 done
 case $TOTAL_S in ''|*[!0-9]*) echo "total-timeout inválido: $TOTAL_S" >&2; exit 2;; esac
@@ -32,7 +34,7 @@ LOCK=${GATE_LOCK:-/tmp/gate-emulador.lock}; LOCK_WAIT_S=${GATE_LOCK_WAIT_S:-600}
 exec 9>"$LOCK" || { echo "não consegui abrir o lock $LOCK" >&2; exit 2; }
 flock -w "$LOCK_WAIT_S" 9 || { echo "outro gate está usando o emulador (lock $LOCK, esperei ${LOCK_WAIT_S} s)" >&2; exit 2; }
 OUT=${OUT:-$ROOT/build/qa-gate-android/$(date +%Y%m%d-%H%M%S)}
-mkdir -p "$OUT/shots" "$OUT/voz"; OUT=$(cd "$OUT" && pwd)
+mkdir -p "$OUT/shots" "$OUT/voz" "$OUT/videos"; OUT=$(cd "$OUT" && pwd)
 CASOS=$OUT/casos.tsv; : > "$CASOS"; SESSAO=$OUT/logcat-sessao.txt; : > "$SESSAO"
 UI() { python3 -I "$ROOT/scripts/emulator/uidump.py" "$@"; }
 now() { date +%s; }
@@ -53,6 +55,18 @@ wait_any() { # wait_any <s> <texto>... : espera qualquer um dos textos
   local e=$(( $(now) + $1 )) t; shift
   while [ "$(now)" -lt "$e" ] && ! sem_tempo; do dump; for t in "$@"; do has_text "$t" && return 0; done; sleep 1; done; return 1; }
 tap_exact() { local xy; xy=$(UI exact "$OUT/ui.xml" "$1") && adb shell input tap $xy; }
+VIDEO_S=${GATE_VIDEO_S:-30}; VIDEO_REMOTO=/sdcard/gate-telas.mp4
+video_inicio() { # grava a tela em segundo plano (limite VIDEO_S); video_fim para e puxa o arquivo
+  adb shell rm -f $VIDEO_REMOTO >/dev/null 2>&1
+  adb shell screenrecord --time-limit "$VIDEO_S" $VIDEO_REMOTO >/dev/null 2>&1 & VIDEO_PID=$!; }
+video_fim() { local i
+  [ -n "${VIDEO_PID:-}" ] || return 0
+  adb shell pkill -2 screenrecord >/dev/null 2>&1   # SIGINT: o screenrecord fecha o mp4 direito
+  for i in 1 2 3 4 5 6 7 8 9 10; do [ -n "$(adb shell pidof screenrecord 2>/dev/null | tr -d '\r ')" ] || break; sleep 1; done
+  kill "$VIDEO_PID" 2>/dev/null; wait "$VIDEO_PID" 2>/dev/null; VIDEO_PID=
+  if adb pull -q $VIDEO_REMOTO "$OUT/videos/telas.mp4" 2>/dev/null && [ -s "$OUT/videos/telas.mp4" ]; then echo "videos/telas.mp4"
+  else rm -f "$OUT/videos/telas.mp4"; echo "AVISO: sem vídeo das telas (screenrecord falhou); o promo da Play vai reclamar" >&2; fi
+  adb shell rm -f $VIDEO_REMOTO >/dev/null 2>&1; }
 shoot() { adb exec-out screencap -p > "$OUT/shots/$1.png" 2>/dev/null; echo "shots/$1.png"; }
 pid() { adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' | awk '{print $1}'; }
 launcher() { adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; }
@@ -97,6 +111,13 @@ elif adb install -r -g "$APK" >"$OUT/install.txt" 2>&1 && adb shell pm path $PKG
   caso GATE-instalar ok "$D" "install.txt" "API $(adb shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r')"
 else caso GATE-instalar falha "$D" "install.txt" "$(tail -1 "$OUT/install.txt" 2>/dev/null)"; PARADO="instalação falhou"; fi
 
+# 1b. rede do motor pronta ANTES de abrir (#839): copia as redes do Stockfish para o app e marca "Wi-Fi e dados móveis" (GATE_PREP_MOTOR=0 pula)
+if [ -z "$PARADO" ] && [ "${GATE_PREP_MOTOR:-1}" = 1 ]; then
+  D="Rede do Stockfish copiada para o app e 'Wi-Fi e dados móveis' marcado (prepara-motor.sh)"
+  if bash "$HERE/prepara-motor.sh" > "$OUT/prepara-motor.txt" 2>&1; then caso GATE-motor-rede ok "$D" "prepara-motor.txt" ""
+  else caso GATE-motor-rede falha "$D" "prepara-motor.txt" "$(grep -E 'PREPARO FALHOU|SEM alcance' "$OUT/prepara-motor.txt" | tail -1)"; fi
+fi
+
 # 2. abrir (pelo ícone, como a pessoa abre)
 if passo GATE-abrir "Abre pelo ícone e mostra as Boas-vindas"; then
   launcher
@@ -106,7 +127,7 @@ fi
 
 # 3. telas principais, uma vez cada (texto esperado vem do mapa de telas: sem lista duplicada)
 if passo GATE-telas "Percorre as telas principais uma vez: $TELAS"; then
-  falhas=; n=0; evid=
+  falhas=; n=0; evid=; video_inicio
   for t in $TELAS; do
     sem_tempo && { falhas="$falhas $t(sem tempo)"; continue; }
     row=$(python3 -I "$HERE/walkmap.py" list "$MAP" "$t" | head -1)
@@ -117,6 +138,7 @@ if passo GATE-telas "Percorre as telas principais uma vez: $TELAS"; then
     else falhas="$falhas $t(texto ausente: $expect)"; evid="$evid$(shoot "02-tela-$t") "; fi
     viva || falhas="$falhas $t(processo morreu)"
   done
+  v=$(video_fim); [ -n "$v" ] && evid="$evid$v "
   total=$(wc -w <<< "$TELAS" | tr -d ' ')
   if [ -z "$falhas" ]; then caso GATE-telas ok "Percorre as telas principais uma vez" "$evid" "$n/$total telas"
   else caso GATE-telas falha "Percorre as telas principais uma vez" "$evid" "$n/$total OK; falhou:$falhas"; fi
@@ -208,6 +230,22 @@ if passo AC-DEV-01 "$D"; then
     else caso AC-DEV-01 falha "$D" "$(shoot 08-dev-pergunta)" "o shake não abriu 'Ligar o Dev Mode?'"; fi
   fi
   snap
+fi
+
+# 8b. análise disponível (#839, AC-REV-01): abre a revisão da última partida e exige o analista Stockfish pronto com as 2 redes no logcat
+#     (tag ChessTier/Engine). Sem rede baixada, sem Wi-Fi permitido ou motor que não sobe: falha com o motivo do log.
+D="Análise disponível: revisão abre o Stockfish de análise com as 2 redes (logcat ChessTier/Engine)"
+if passo GATE-analise "$D"; then
+  adb shell am force-stop $PKG >/dev/null 2>&1; sleep 1; launcher; wait_any 60 "Início" "Boas-vindas"
+  deeplink "review/last?lastGame=1"
+  e=$(( $(now) + ANALISE_WAIT_S )); mkdir -p "$OUT/analise"
+  while [ "$(now)" -lt "$e" ]; do
+    adb logcat -b all -d -v time > "$OUT/analise/logcat.txt" 2>/dev/null
+    grep -qE 'analista pronto|analista sem rede|rede falhou|O motor de análise falhou' "$OUT/analise/logcat.txt" && break; sleep 2; done
+  adb logcat -b all -d -v time > "$OUT/analise/logcat.txt" 2>/dev/null; snap
+  r=$(python3 -I "$HERE/engine_check.py" check "$OUT/analise/logcat.txt")
+  if [ $? = 0 ]; then caso GATE-analise ok "$D" "analise/logcat.txt; $(shoot 09-analise)" "$r"
+  else caso GATE-analise falha "$D" "analise/logcat.txt; $(shoot 09-analise)" "$r"; fi
 fi
 
 # 9. logcat da sessão inteira: sem FATAL do app, sem ANR do app

@@ -473,5 +473,8 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
         val all: List<TutorLessons> = Roster.all.map { tutor ->
             withLessons[tutor.id] ?: TutorLessons(tutor.id, "", tutor.name, emptyList())
         }
+
+        /** The tutor of [floor] (AC-AUL-39): who names and shows up on the journey screens outside the lesson; the Sarah when the floor is unknown. */
+        fun forFloor(floor: Int): TutorLessons = Roster.forFloor(floor)?.let { floorTutor -> all.firstOrNull { it.tutorId == floorTutor.id } } ?: SARAH
     }
 }

@@ -22,6 +22,8 @@ Código de saída: 0 tudo ok; 1 alguma falha; 3 só `nao_testado`; 2 uso/ambient
 | sai e volta | `GATE-sair-e-voltar` | HOME e ícone: mesma tela, mesmo processo |
 | gira | `GATE-girar` | `wm user-rotation lock 1/0` (espera até 15 s o `mRotation`): paisagem e retrato com a partida na tela, mesmo processo. A rotação **não recria** a Activity (`configChanges=orientation\|screenSize`); só mudar a fonte recria |
 | mata o processo e reabre | `GATE-processo-morto` | `am kill` (cai para `force-stop`, registrado na nota): abre, com pid novo |
+| rede do motor pronta antes de abrir | `GATE-motor-rede` | `scripts/qa/prepara-motor.sh` (#839): baixa as 2 redes do Stockfish no host (sha256), copia por `adb`/`run-as` para `files/engine-nets/`, grava `assets.heavyMode.v1=wifi+mobile` ("Wi-Fi e dados móveis") e imprime o alcance do R2 (host e emulador). `GATE_PREP_MOTOR=0` pula |
+| análise disponível | `GATE-analise` | abre `review/last?lastGame=1` e exige no logcat `ChessTier/Engine: analista pronto redes=2` (`engine_check.py`); falha com o motivo (`rede aguardando wifi`, `rede falhou ...`, `analista sem rede`, sem sinal). `GATE_ANALISE_WAIT_S` (60) |
 | shake do Dev Mode | `AC-DEV-01` | `adb emu sensor`: aparece "Ligar o Dev Mode?", ligar mostra "DEV MODE". Sem `adb emu` (aparelho): `nao_testado` |
 | logcat da sessão | `GATE-logcat` | zero `FATAL EXCEPTION` com `Process: chesstier.app,` e zero `ANR in chesstier.app` (de outro processo não conta) |
 

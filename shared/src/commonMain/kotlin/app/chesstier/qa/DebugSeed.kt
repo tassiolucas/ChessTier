@@ -22,6 +22,7 @@ import app.chesstier.knowledge.KnowledgeTree
 import app.chesstier.lessons.LessonProgress
 import app.chesstier.lessons.TutorLessons
 import app.chesstier.review.KeyMoment
+import app.chesstier.review.MissedChance
 
 /**
  * QA seed (#maestro): the state a script wants to start from, parsed from the debug launch parameters.
@@ -41,6 +42,10 @@ data class DebugSeed(
     val animation: AnimationSpeed? = null,
     /** Saves a short lost game with one key moment, so "revisão da última partida" has something to open. */
     val lastGame: Boolean = false,
+    /** AC-REV-12 (#831): saves a won game with no key moment, so "Revisar partidas" answers "Partida limpa, nada a revisar". */
+    val cleanGame: Boolean = false,
+    /** AC-REV-12 (#831): saves the quick win 1.e4 f6 2.d4 g5 3.Qh5#, whose review is the chances the player seized. */
+    val quickWin: Boolean = false,
     /**
      * Tower floor the player is on (1..12): floors below it are won, so the tutor and the Elo band are that floor's.
      * The Elo shown is clamped to the band of the current floor, so when [elo] is set and this is not, the floor is the one
@@ -86,6 +91,8 @@ data class DebugSeed(
         presented?.forEach { repo.markIntroVideoSeen(it) }
         animation?.let { AnimationSpeedPreference(store).select(it) }
         if (lastGame) repo.addGame(SAMPLE_GAME, countsForRating = false)
+        if (cleanGame) repo.addGame(CLEAN_GAME, countsForRating = false)
+        if (quickWin) repo.addGame(QUICK_WIN_GAME, countsForRating = false)
     }
 
     companion object {
@@ -96,6 +103,8 @@ data class DebugSeed(
             val completed = optional(params, "completed") { it.toIntOrNull()?.takeIf { v -> v in 0..TutorLessons.STOPS } } ?: return null
             val firstSteps = optional(params, "firstSteps", ::flag) ?: return null
             val lastGame = optional(params, "lastGame", ::flag) ?: return null
+            val cleanGame = optional(params, "cleanGame", ::flag) ?: return null
+            val quickWin = optional(params, "quickWin", ::flag) ?: return null
             val floor = optional(params, "floor") { it.toIntOrNull()?.takeIf { v -> v in 1..Roster.FLOORS } } ?: return null
             // An Elo outside the band of the asked floor would be clamped on screen: a seed that lies is rejected instead.
             floor.value?.let { f -> elo.value?.let { e -> if (e !in Roster.forFloor(f)!!.let { o -> o.eloMin..o.eloMax }) return null } }
@@ -108,7 +117,7 @@ data class DebugSeed(
             return DebugSeed(
                 name = params["name"], coachId = coach.value, elo = elo.value, gamesPlayed = games.value,
                 firstSteps = firstSteps.value, completed = completed.value, animation = anim.value,
-                lastGame = lastGame.value ?: false, floor = floor.value, mastered = mastered.value, presented = presented.value,
+                lastGame = lastGame.value ?: false, cleanGame = cleanGame.value ?: false, quickWin = quickWin.value ?: false, floor = floor.value, mastered = mastered.value, presented = presented.value,
             )
         }
 
@@ -131,11 +140,34 @@ data class DebugSeed(
         private fun flag(v: String): Boolean? = when (v.lowercase()) { "1", "true" -> true; "0", "false" -> false; else -> null }
 
         /** Parameters that make up a seed; any of them in a launch means "seed before starting". */
-        val KEYS = setOf("name", "coach", "elo", "games", "firstSteps", "completed", "anim", "lastGame", "floor", "mastered", "presented")
+        val KEYS = setOf("name", "coach", "elo", "games", "firstSteps", "completed", "anim", "lastGame", "cleanGame", "quickWin", "floor", "mastered", "presented")
 
         private val COACH_ID = Regex("[a-z0-9-]+")
 
         private val AFTER_F3_E5 = "rnbqkbnr/pppp1ppp/8/4p3/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2"
+
+        /** A won game where nothing happened worth reviewing: no key moment. */
+        val CLEAN_GAME = GameRecord(
+            id = "debug-seed-clean", playedAt = "2026-01-02T12:00:00Z", result = "1-0", pgn = "1. e4 e5 2. Nf3 Nc6", userColor = "white",
+            engineElo = 1500, summary = "Partida limpa semeada para QA.", keyMoments = emptyList(),
+        )
+
+        /** 1.e4 f6 2.d4 g5 3.Qh5#: the player never errs, the opponent does twice; the key moments are the chances seized. */
+        val QUICK_WIN_GAME = GameRecord(
+            id = "debug-seed-quick-win", playedAt = "2026-01-03T12:00:00Z", result = "1-0", pgn = "1. e4 f6 2. d4 g5 3. Qh5#", userColor = "white",
+            engineElo = 1500, summary = "Vitória rápida semeada para QA.",
+            keyMoments = listOf(
+                KeyMoment(
+                    ply = 3, san = "d4", uci = "d2d4", byPlayer = true, fenBefore = "rnbqkbnr/ppppp1pp/5p2/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+                    quality = "GOOD", playerWinBefore = 75.0, playerWinAfter = 76.0, seizedChance = MissedChance("f6", "f7f6"),
+                ),
+                KeyMoment(
+                    ply = 5, san = "Qh5#", uci = "d1h5", byPlayer = true, fenBefore = "rnbqkbnr/ppppp2p/5p2/6p1/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
+                    bestUci = "d1h5", bestSan = "Qh5#", bestMate = 1, quality = "BEST", playerWinBefore = 95.0, playerWinAfter = 100.0,
+                    seizedChance = MissedChance("g5", "g7g5"),
+                ),
+            ),
+        )
 
         /** Fool's mate: 1.f3 e5 2.g4 Qh4#, lost by the player (white) on the second move. */
         val SAMPLE_GAME = GameRecord(

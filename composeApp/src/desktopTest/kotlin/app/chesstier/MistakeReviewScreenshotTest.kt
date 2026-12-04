@@ -22,6 +22,7 @@ import app.chesstier.ui.desktopBackHandler
 import app.chesstier.ui.lessons.themeRowTag
 import app.chesstier.mistakes.ThemeGroup
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -107,6 +108,29 @@ class MistakeReviewScreenshotTest {
             it.initialize()
             it.reportMistake(MistakeOrigin.PUZZLE, scholar, "h5f7", "", "Garfo")
         }
+    }
+
+    /** AC-AUL-39: print do Treino livre no andar 2 (Raffi), dia e noite. */
+    @Test fun ac_aul_39_floor2Screenshots() {
+        val facade = facadeWithGarfo()
+        for (night in listOf(false, true)) shoot("treino-livre-andar2", night, 1f) {
+            androidx.compose.runtime.CompositionLocalProvider(app.chesstier.ui.lessons.LocalLessonTutor provides app.chesstier.lessons.TutorLessons.RAFFI) {
+                MistakeReviewScreen(facade, onBack = {}, onPlay = {})
+            }
+        }
+    }
+
+    /** AC-AUL-39: com o tutor do andar 2 fornecido pelo app, o Treino livre fala com o Raffi, não com a Sarah. */
+    @Test fun ac_aul_39_mistakeReviewOnFloor2ShowsRaffi() = runComposeUiTest {
+        val facade = facadeWithGarfo()
+        setContent {
+            androidx.compose.runtime.CompositionLocalProvider(app.chesstier.ui.lessons.LocalLessonTutor provides app.chesstier.lessons.TutorLessons.RAFFI) {
+                ChessTierTheme(night = false) { PaperBackground { MistakeReviewScreen(facade, onBack = {}, onPlay = {}) } }
+            }
+        }
+        waitForIdle()
+        assertTrue(onAllNodesWithText("Raffi").fetchSemanticsNodes().isNotEmpty(), "AC-AUL-39: Raffi on the Treino livre")
+        assertEquals(0, onAllNodesWithText("Sarah").fetchSemanticsNodes().size, "AC-AUL-39: no Sarah on floor 2")
     }
 
     /** AC-TRE-16: "Voltar" da tela, no meio da revisão de um tema, volta à LISTA de temas e não sai do Treino livre. */

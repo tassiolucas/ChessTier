@@ -1,5 +1,6 @@
 package app.chesstier.ui
 
+import app.chesstier.review.ChanceGain
 import app.chesstier.ui.kit.DsButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,6 +63,16 @@ import app.chesstier.resources.match_review_chance
 import app.chesstier.resources.match_review_chance_best
 import app.chesstier.resources.match_review_chance_piece
 import app.chesstier.resources.match_review_chance_piece_best
+import app.chesstier.resources.match_review_chance_mate
+import app.chesstier.resources.match_review_chance_material
+import app.chesstier.resources.match_review_seized_mate
+import app.chesstier.resources.match_review_seized_piece
+import app.chesstier.resources.match_review_seized_material
+import app.chesstier.resources.match_review_seized_best
+import app.chesstier.resources.match_review_seized
+import app.chesstier.resources.review_analysis_retry
+import app.chesstier.resources.review_analysis_unavailable
+import app.chesstier.resources.review_clean_game
 import app.chesstier.resources.match_review_punish
 import app.chesstier.resources.match_review_win
 import app.chesstier.resources.match_review_open
@@ -99,6 +110,7 @@ import app.chesstier.resources.match_teach_always
 import app.chesstier.resources.match_teach_blunders
 import app.chesstier.resources.match_teach_never
 import app.chesstier.resources.match_bubble_idle
+import app.chesstier.resources.match_bubble_review
 import app.chesstier.game.OpponentPace
 import app.chesstier.resources.match_bubble_thinking
 import app.chesstier.resources.match_menu_pace
@@ -199,6 +211,7 @@ fun PlayScreen(
     val teaching by facade.teaching.collectAsState()
     val swap by facade.swap.collectAsState()
     val review by facade.review.collectAsState()
+    val reviewScript by facade.reviewScript.collectAsState()
     val lastReview by facade.lastReview.collectAsState()
     val journey by facade.journey.collectAsState()
     val orientation = gameOrientation ?: placement?.let(::detectStartingOrientation)
@@ -306,6 +319,8 @@ fun PlayScreen(
         ?: Roster.all.first()
     val color = userColor ?: PlayerColor.WHITE
     val rv = review
+    // AC-REV-13: na revisão de uma partida do histórico o placar é o dela, não o da partida que ficou na sessão.
+    val shownOutcome = gameOver?.let { rv?.outcome ?: it }
     // AC-JOG-12: o Jogo livre (e a revisão dele) não tem tutor: só o tabuleiro e o motor.
     val lastReviewTutorless by facade.lastReviewTutorless.collectAsState()
     val tutorless = facade.tutorlessGame || rv?.tutorless == true || (!gameActive && lastReview != null && lastReviewTutorless)
@@ -329,6 +344,8 @@ fun PlayScreen(
     val noticeKind = MatchNotice.of(opponentId, facade.inFreeMatch, gameActive, moves.isEmpty())
     val bubble = when {
         !cursor.isLive -> stringResource(Res.string.match_viewing_history)
+        // AC-REV-13: na revisão o balão é só o que a revisão diz; nunca o "Sua vez." de partida em andamento.
+        rv != null -> app.chesstier.review.ReviewBubble.text(reviewScript, stringResource(Res.string.match_bubble_review))
         // The first speech waits up to 4 s for a cold voice pack: show "thinking" instead of a stale balloon (#657).
         speechWaiting -> stringResource(Res.string.match_bubble_thinking)
         // Before the first move of a challenge or proof game: who, which level, and that the strength adapts.
@@ -369,7 +386,7 @@ fun PlayScreen(
         },
         aboveBoard = {
             if (facade.inOpeningBookMatch) OpeningStrip(bookTrail)
-            resident?.let { ResidentBadge(it, playerScore = gameOver?.let { o -> app.chesstier.data.playerScore(o.result, (userColor ?: app.chesstier.game.PlayerColor.WHITE).name.lowercase()) }, finished = gameOver != null) }
+            resident?.let { ResidentBadge(it, playerScore = shownOutcome?.let { o -> app.chesstier.data.playerScore(o.result, (userColor ?: app.chesstier.game.PlayerColor.WHITE).name.lowercase()) }, finished = shownOutcome != null) }
             if (rv != null) {
                 // Review: walks the key moments (read only).
                 Text(
@@ -386,6 +403,15 @@ fun PlayScreen(
                 ReviewButtons(rv.hasPrevious, rv.hasNext, onPrevious = { facade.reviewStep(-1) }, onNext = { facade.reviewStep(1) }, onClose = { facade.closeReview() })
             } else if (!gameActive && teaching == null && lastReview?.moments?.isNotEmpty() == true) {
                 DsButton(if (tutorless) stringResource(Res.string.match_review_open_free) else stringResource(Res.string.match_review_open, LocalCoach.current.withArticle), { facade.openReview() }, Modifier.fillMaxWidth())
+            } else if (!gameActive && teaching == null && lastReview != null) {
+                if (lastReview?.analysisAvailable == false) {
+                    // #834: sem análise do motor não dá para dizer que a partida foi limpa: avisa e oferece tentar de novo.
+                    Text(stringResource(Res.string.review_analysis_unavailable), style = MaterialTheme.typography.bodyMedium.copy(color = ChessTier.colors.support), modifier = Modifier.testTag("review-analysis-unavailable"))
+                    DsButton(stringResource(Res.string.review_analysis_retry), { scope.launch { facade.retryReviewAnalysis() } }, Modifier.fillMaxWidth().testTag("review-analysis-retry"))
+                } else {
+                    // #831: partida limpa, nada a revisar: diz isso em vez de omitir o botão sem explicação.
+                    Text(stringResource(Res.string.review_clean_game), style = MaterialTheme.typography.bodyMedium.copy(color = ChessTier.colors.support), modifier = Modifier.testTag("review-clean-game"))
+                }
             }
             swap?.let {
                 SwapBanner(
@@ -393,7 +419,7 @@ fun PlayScreen(
                     onContinue = { facade.leaveSwap(app.chesstier.coach.director.TeachingChoice.CONTINUE) },
                 )
             }
-            gameOver?.let { outcome -> GameOverBar(outcome, onNewGame = { c -> scope.launch { facade.startGame(c, opponentId) } }) }
+            shownOutcome?.let { outcome -> GameOverBar(outcome, onNewGame = { c -> scope.launch { facade.startGame(c, opponentId) } }) }
         },
         inPlaceOfMoveBar = teaching.takeIf { swap == null }?.let { moment ->
             {
@@ -659,12 +685,26 @@ internal fun ReviewDetailCard(detail: app.chesstier.review.ReviewDetail) {
             val piece = chance.piece
             val best = chance.bestSan
             val text = when {
+                chance.gain == ChanceGain.MATE && best != null -> stringResource(Res.string.match_review_chance_mate, best)
                 piece != null && best != null -> stringResource(Res.string.match_review_chance_piece_best, piece, best)
                 piece != null -> stringResource(Res.string.match_review_chance_piece, piece)
+                chance.gain == ChanceGain.MATERIAL && best != null -> stringResource(Res.string.match_review_chance_material, best)
                 best != null -> stringResource(Res.string.match_review_chance_best, best)
                 else -> stringResource(Res.string.match_review_chance)
             }
             Text(text, style = small, modifier = Modifier.testTag("review-missed-chance"))
+        }
+        detail.seizedChance?.let { chance ->
+            val piece = chance.piece
+            val played = chance.bestSan
+            val text = when {
+                chance.gain == ChanceGain.MATE && played != null -> stringResource(Res.string.match_review_seized_mate, played)
+                piece != null && played != null -> stringResource(Res.string.match_review_seized_piece, piece, played)
+                chance.gain == ChanceGain.MATERIAL && played != null -> stringResource(Res.string.match_review_seized_material, played)
+                played != null -> stringResource(Res.string.match_review_seized_best, played)
+                else -> stringResource(Res.string.match_review_seized)
+            }
+            Text(text, style = small, modifier = Modifier.testTag("review-seized-chance"))
         }
         if (detail.engineLine.isNotEmpty()) Text(stringResource(Res.string.match_review_engine, detail.engineLine.joinToString(" ")), style = small)
         if (detail.punishLine.isNotEmpty()) Text(stringResource(Res.string.match_review_punish, detail.punishLine.joinToString(" ")), style = small)

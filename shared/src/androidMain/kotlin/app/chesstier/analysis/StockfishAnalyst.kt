@@ -12,6 +12,8 @@ import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.util.concurrent.TimeUnit
 
+private const val ENGINE_TAG = "ChessTier/Engine"
+
 actual fun platformAnalysisEngine(): AnalysisEngine? =
     Lc0Runtime.context?.let { StockfishAnalyst(it) }
 
@@ -74,11 +76,18 @@ class StockfishAnalyst(private val context: android.content.Context) : AnalysisE
         writer = OutputStreamWriter(proc.outputStream)
         reader = BufferedReader(InputStreamReader(proc.inputStream))
         send("uci"); waitFor("uciok")
-        EnginePack(context) {}.stockfishNetOptions().forEach(::send)
+        val netOptions = try {
+            EnginePack(context) {}.stockfishNetOptions()
+        } catch (error: Exception) {
+            logError("analista sem rede: ${error.message}", error, ENGINE_TAG)
+            throw error
+        }
+        netOptions.forEach(::send)
         send("setoption name Threads value 1")
         send("setoption name Hash value 16")
         send("isready"); waitFor("readyok")
         multiPvSet = 0
+        logInfo("analista pronto redes=${netOptions.size}", ENGINE_TAG)
     }
 
     private fun send(cmd: String) {

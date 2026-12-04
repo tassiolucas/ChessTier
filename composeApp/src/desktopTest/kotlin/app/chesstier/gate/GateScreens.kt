@@ -87,6 +87,16 @@ private fun TrainingFacade.openMissedChanceReview() {
     openReview(app.chesstier.data.GameRecord(id = "gate-chance", result = "0-1", keyMoments = listOf(moment)))
 }
 
+/** AC-REV-12 (#831): the player's reply that punished the opponent's loose bishop, with the "chance aproveitada" line. */
+private fun TrainingFacade.openSeizedChanceReview() {
+    val moment = app.chesstier.review.KeyMoment(
+        ply = 5, san = "Nxe5", uci = "f3e5", byPlayer = true, fenBefore = "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+        bestUci = "f3e5", bestSan = "Nxe5", quality = "GOOD", playerWinBefore = 70.0, playerWinAfter = 72.0,
+        seizedChance = app.chesstier.review.MissedChance("Bc5", "f8c5", "BISHOP"),
+    )
+    openReview(app.chesstier.data.GameRecord(id = "gate-seized", result = "1-0", keyMoments = listOf(moment)))
+}
+
 /** Three mistakes in two themes, for the Treino livre theme list (AC-TRE-16). */
 private fun TrainingFacade.openHangingReview() {
     val moment = app.chesstier.review.KeyMoment(
@@ -165,6 +175,8 @@ internal object GateScreens {
             GateScreen("free-match", "revisao-com-licao", full(Destination.Match()), board = true, setup = { it.openHangingReview() }),
             // AC-REV-11 (#772): key moments are the player's only; the opponent's slip shows as "chance perdida" on the player's next move.
             GateScreen("free-match", "revisao-chance-perdida", full(Destination.Match()), board = true, setup = { it.openMissedChanceReview() }),
+            // AC-REV-12 (#831): a game with only the opponent's mistakes reviews the chances the player seized.
+            GateScreen("free-match", "revisao-chance-aproveitada", full(Destination.Match()), board = true, setup = { it.openSeizedChanceReview() }),
         )
         add(
             GateScreen("mistake-review", "vazio", link("free-play/review")),

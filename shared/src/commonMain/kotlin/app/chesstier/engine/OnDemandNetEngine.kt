@@ -2,6 +2,7 @@ package app.chesstier.engine
 
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
+import app.chesstier.platform.logInfo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -16,6 +17,8 @@ class OnDemandNetEngine(
     private val nets: EngineNets,
     private val scope: CoroutineScope,
     private val keysFor: (EngineSettings) -> List<String> = ::netKeysFor,
+    /** Estado da rede no logcat (tag [ENGINE_LOG_TAG]): o QA lê aqui por que a análise não veio (#839). */
+    private val log: (String) -> Unit = { logInfo(it, ENGINE_LOG_TAG) },
 ) : ChessEngine {
     private var status: (String) -> Unit = {}
     private var settings = EngineSettings()
@@ -31,7 +34,11 @@ class OnDemandNetEngine(
     override suspend fun start(settings: EngineSettings) {
         this.settings = settings
         val keys = keysFor(settings)
-        if (nets.allCached(keys)) return switchToReal()
+        if (nets.allCached(keys)) {
+            log("rede em cache ${keys.joinToString()}")
+            return switchToReal()
+        }
+        log("rede ausente ${keys.filter { nets.cachedPath(it) == null }.joinToString()}: baixando")
         active = light
         light.start(settings)
         status(DOWNLOADING)
@@ -60,14 +67,16 @@ class OnDemandNetEngine(
     }
 
     private suspend fun fetch(keys: List<String>) {
+        val names = keys.joinToString()
         when (val r = nets.ensure(keys)) {
-            NetResult.Ready -> status(READY)
-            NetResult.WaitingForWifi -> status(WAITING_WIFI)
-            is NetResult.Failed -> status(OFFLINE)
+            NetResult.Ready -> { log("rede pronta $names"); status(READY) }
+            NetResult.WaitingForWifi -> { log("rede aguardando wifi $names (Opções: Wi-Fi e dados móveis)"); status(WAITING_WIFI) }
+            is NetResult.Failed -> { log("rede falhou $names: ${r.reason}"); status(OFFLINE) }
         }
     }
 
     companion object {
+        const val ENGINE_LOG_TAG = "ChessTier/Engine"
         const val DOWNLOADING = "Baixando a rede do nível… você já pode jogar."
         const val READY = "Rede pronta."
         const val WAITING_WIFI = "Sem Wi-Fi: jogando com o motor básico. Para baixar a rede do nível em dados móveis, mude em Opções."

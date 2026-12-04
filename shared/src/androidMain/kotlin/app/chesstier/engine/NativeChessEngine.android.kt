@@ -95,6 +95,7 @@ internal class ProcessChessEngine : ChessEngine {
         send("isready")
         waitFor("readyok")
         loadedKey = key
+        logInfo("motor pronto $key", OnDemandNetEngine.ENGINE_LOG_TAG)
         statusListener("$key pronta.")
     }
 

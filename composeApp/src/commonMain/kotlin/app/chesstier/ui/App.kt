@@ -114,6 +114,15 @@ fun ChessTierApp(
     // Free play tab (#494): holds whether the match is on display.
     var freeTab by rememberSaveable(stateSaver = FreePlayTabSaver) { mutableStateOf(FreePlayTab()) }
     var launchActionDone by rememberSaveable { mutableStateOf(false) }
+    // AC-REV-14 (#831): a revisão aberta sobrevive à recriação da Activity (escala da fonte); a rotação já não recria. Fica no saved state.
+    var reviewResume by rememberSaveable { mutableStateOf<String?>(null) }
+    val openReview by facade.review.collectAsState()
+    val onMatchScreen = stack.current is Destination.Match
+    val savedResume = remember { reviewResume } // lido na 1ª composição: o efeito abaixo zera o campo antes de a revisão voltar
+    LaunchedEffect(Unit) { savedResume?.let(app.chesstier.review.ReviewResume::decode)?.let { if (facade.review.value == null) facade.restoreReview(it) } }
+    LaunchedEffect(openReview, onMatchScreen) {
+        reviewResume = if (onMatchScreen) facade.reviewResume()?.encode() else null
+    }
     LaunchedEffect(launchAction) {
         if (launchAction == null || launchActionDone) return@LaunchedEffect
         launchActionDone = true
@@ -246,6 +255,8 @@ fun ChessTierApp(
       ProvidePlayerBoard(facade.boardPreference, app.chesstier.badge.unlockedTutorBoards(journey)) {
       androidx.compose.runtime.CompositionLocalProvider(
         LocalCoach provides CoachCharacters.byId(profile.coachId),
+        // AC-AUL-39: outside the lesson screens (Treino livre, Desafio de tema) the tutor is the current floor's, not the Sarah.
+        app.chesstier.ui.lessons.LocalLessonTutor provides TutorLessons.forFloor(journey.currentFloor),
       ) {
         PaperBackground {
             Column(Modifier.fillMaxSize().then(if (celebrating != null) Modifier.clearAndSetSemantics {} else Modifier)) {
