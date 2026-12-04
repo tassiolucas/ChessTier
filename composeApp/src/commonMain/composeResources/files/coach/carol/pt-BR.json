@@ -198,5 +198,317 @@
     "@funny Derramou uma peça. Limpa a bancada, anota, tenta de novo."
    ]
   }
- }
+ },
+ "licoes": [
+  {
+   "id": "LICAO.l01_abertura.1",
+   "texto": "Ataque descoberto: uma peça sai da frente e a de trás entra na reação. Dois efeitos, um só lance."
+  },
+  {
+   "id": "LICAO.l01_acerto.1",
+   "texto": "Reação em cadeia. A peça saiu da frente e a de trás atacou, tudo no mesmo lance."
+  },
+  {
+   "id": "LICAO.l01_acerto.2",
+   "texto": "Isso. Você destampou a linha, e a peça de trás fez o resto do experimento."
+  },
+  {
+   "id": "LICAO.l01_ajuda.1",
+   "texto": "Ainda não. Procure a peça que, ao sair da linha, deixa outra atacando, e confira antes de mexer."
+  },
+  {
+   "id": "LICAO.l01_dica.1",
+   "texto": "Olhe atrás da sua peça: quem passa a atacar quando ela sai do caminho?"
+  },
+  {
+   "id": "LICAO.l01_fechamento.1",
+   "texto": "Experimento concluído: você abre a linha e o ataque aparece. Anote isso para as próximas."
+  },
+  {
+   "id": "LICAO.l02_abertura.1",
+   "texto": "Xeque duplo: dois ataques ao rei no mesmo lance. Não dá para bloquear os dois, então o rei tem de andar."
+  },
+  {
+   "id": "LICAO.l02_acerto.1",
+   "texto": "Xeque duplo certeiro. Duas peças miraram o rei ao mesmo tempo, e só o rei podia responder."
+  },
+  {
+   "id": "LICAO.l02_acerto.2",
+   "texto": "Isso. O lance abriu uma linha e atacou o rei com duas peças, sem bloqueio possível."
+  },
+  {
+   "id": "LICAO.l02_ajuda.1",
+   "texto": "Quase. Procure o lance que dá xeque com a peça movida e abre outro xeque atrás dela."
+  },
+  {
+   "id": "LICAO.l02_dica.1",
+   "texto": "Busque um lance em que a peça dá xeque e, ao sair, deixa outra peça dando xeque também."
+  },
+  {
+   "id": "LICAO.l02_fechamento.1",
+   "texto": "Você dominou o xeque duplo. Quando duas peças atacam o rei, só ele pode responder."
+  },
+  {
+   "id": "LICAO.l03_abertura.1",
+   "texto": "Tire o defensor: se a peça que guarda sai de cena, a que ela guardava fica sem proteção."
+  },
+  {
+   "id": "LICAO.l03_acerto.1",
+   "texto": "Defensor removido. Sem a guarda, a peça caiu, e a conta fechou a seu favor."
+  },
+  {
+   "id": "LICAO.l03_acerto.2",
+   "texto": "Certo. Você tirou quem protegia, e o que estava protegido ficou à mostra."
+  },
+  {
+   "id": "LICAO.l03_ajuda.1",
+   "texto": "Ainda não. Descubra qual peça guarda o alvo e veja como tirá-la do caminho."
+  },
+  {
+   "id": "LICAO.l03_dica.1",
+   "texto": "Pergunte: quem protege a peça que eu quero? Capturar esse defensor muda o resultado."
+  },
+  {
+   "id": "LICAO.l03_fechamento.1",
+   "texto": "Você tirou o defensor. Antes de atacar uma peça, confira sempre quem a protege."
+  },
+  {
+   "id": "LICAO.l04_abertura.1",
+   "texto": "Peça presa: está viva, mas não tem casa segura para ir. Ataque-a e o experimento termina."
+  },
+  {
+   "id": "LICAO.l04_acerto.1",
+   "texto": "Peça presa e capturada. Sem saída segura, a reação só podia acabar assim."
+  },
+  {
+   "id": "LICAO.l04_acerto.2",
+   "texto": "Isso. Você olhou as casas de fuga, viu todas guardadas e foi atrás da peça certa."
+  },
+  {
+   "id": "LICAO.l04_ajuda.1",
+   "texto": "Quase. Conte as casas para onde a peça pode fugir e veja quais já estão guardadas."
+  },
+  {
+   "id": "LICAO.l04_dica.1",
+   "texto": "Procure uma peça adversária sem casa livre. Ataque essa e ela dificilmente escapa."
+  },
+  {
+   "id": "LICAO.l04_fechamento.1",
+   "texto": "Você achou a peça presa. Antes de jogar, confira se a sua tem uma saída segura."
+  },
+  {
+   "id": "LICAO.l05_abertura.1",
+   "texto": "Mate sufocado: o rei cercado pelas próprias peças e o cavalo dá o golpe. Pouco ar, muita reação."
+  },
+  {
+   "id": "LICAO.l05_acerto.1",
+   "texto": "Mate sufocado. O rei ficou cercado pelas próprias peças, e o cavalo fechou a conta."
+  },
+  {
+   "id": "LICAO.l05_acerto.2",
+   "texto": "Certo. Cada peça do rei fechou uma saída, e o cavalo deu o xeque final."
+  },
+  {
+   "id": "LICAO.l05_ajuda.1",
+   "texto": "Ainda não. Veja o rei cercado pelas próprias peças e procure o cavalo que dá xeque."
+  },
+  {
+   "id": "LICAO.l05_dica.1",
+   "texto": "Todas as casas do rei estão ocupadas. Qual cavalo dá o xeque que fecha o cerco?"
+  },
+  {
+   "id": "LICAO.l05_fechamento.1",
+   "texto": "Você sufocou o rei. Quando as peças dele lhe tiram o ar, procure o cavalo."
+  },
+  {
+   "id": "LICAO.l06_abertura.1",
+   "texto": "Anastasia e árabe: dois mates com cavalo e torre, com o rei preso na borda. Veja o padrão antes do lance."
+  },
+  {
+   "id": "LICAO.l06_acerto.1",
+   "texto": "Padrão reconhecido. Cavalo e torre trabalharam juntos, e o rei não tinha por onde sair."
+  },
+  {
+   "id": "LICAO.l06_acerto.2",
+   "texto": "Certo. O cavalo cortou as fugas, e a torre deu o xeque final na borda."
+  },
+  {
+   "id": "LICAO.l06_ajuda.1",
+   "texto": "Quase. Procure a borda do tabuleiro: a torre dá o xeque e o cavalo fecha as fugas."
+  },
+  {
+   "id": "LICAO.l06_dica.1",
+   "texto": "Rei na borda, cavalo por perto: onde a torre dá o xeque final e o cavalo guarda as fugas?"
+  },
+  {
+   "id": "LICAO.l06_fechamento.1",
+   "texto": "Você reconheceu os dois mates. Cavalo e torre, com o rei na borda, formam a receita."
+  },
+  {
+   "id": "LICAO.l07_abertura.1",
+   "texto": "Rei exposto: sem peões nem peças em volta, ele fica no ar. Use todas as suas peças para atacá-lo."
+  },
+  {
+   "id": "LICAO.l07_acerto.1",
+   "texto": "Rei exposto, ataque certo. Cada xeque o empurrou mais para o meio, longe de qualquer abrigo."
+  },
+  {
+   "id": "LICAO.l07_acerto.2",
+   "texto": "Isso. Sem o escudo de peões, o rei não aguenta a pressão, e você a manteve."
+  },
+  {
+   "id": "LICAO.l07_ajuda.1",
+   "texto": "Ainda não. Procure o xeque que mantém o rei longe de qualquer abrigo e siga pressionando."
+  },
+  {
+   "id": "LICAO.l07_dica.1",
+   "texto": "Olhe os peões e as peças em volta do rei. Onde ele fica mais exposto ao seu próximo xeque?"
+  },
+  {
+   "id": "LICAO.l07_fechamento.1",
+   "texto": "Você explorou o rei exposto. No seu jogo, mantenha os peões de escudo perto do rei."
+  },
+  {
+   "id": "LICAO.l08_abertura.1",
+   "texto": "Armadilhas da abertura: um lance tentador custa material a quem cai. Hoje a gente testa a reação."
+  },
+  {
+   "id": "LICAO.l08_acerto.1",
+   "texto": "Armadilha ativada. O adversário mordeu a isca, e você ficou com o material."
+  },
+  {
+   "id": "LICAO.l08_acerto.2",
+   "texto": "Certo. O lance tentador era a isca, e você cobrou o preço."
+  },
+  {
+   "id": "LICAO.l08_ajuda.1",
+   "texto": "Quase. Pergunte o que o lance anterior deixou desprotegido e procure como aproveitar."
+  },
+  {
+   "id": "LICAO.l08_dica.1",
+   "texto": "O último lance dele parece bom, mas deixou algo sem guarda. O que está à mostra?"
+  },
+  {
+   "id": "LICAO.l08_fechamento.1",
+   "texto": "Você pegou a armadilha. Na abertura, toda isca merece uma conferida antes de morder."
+  },
+  {
+   "id": "LICAO.l09_abertura.1",
+   "texto": "Nesta partida, rei e peão contra rei. O rei vai à frente do peão, e a oposição decide o resultado."
+  },
+  {
+   "id": "LICAO.l10_abertura.1",
+   "texto": "Nesta partida, há mate forçado em três lances. Calcule cada resposta do rei antes de jogar."
+  },
+  {
+   "id": "LICAO.l11_abertura.1",
+   "texto": "Nesta partida, suas peças ainda estão em casa. Desenvolva primeiro; o ataque vem depois."
+  },
+  {
+   "id": "LICAO.l12_abertura.1",
+   "texto": "Nesta partida você tem material a mais. Troque peças, mantenha a conta e converta sem pressa."
+  },
+  {
+   "id": "LICAO.l13_abertura.1",
+   "texto": "Nesta partida jogamos a Abertura Escocesa: o centro se abre cedo e as peças saem ativas."
+  },
+  {
+   "id": "LICAO.l14_abertura.1",
+   "texto": "Nesta partida jogamos a Defesa Escandinava: desafie o peão do rei logo no começo e proteja a dama."
+  },
+  {
+   "id": "LICAO.l15_abertura.1",
+   "texto": "Nesta partida jogamos a Defesa Philidor: um peão firme no centro e as peças reagindo por trás."
+  },
+  {
+   "id": "LICAO.geral_abertura.1",
+   "texto": "Hora de refazer experimentos que não deram certo. Uma posição por vez, anotando o que mudou."
+  },
+  {
+   "id": "LICAO.geral_acerto.1",
+   "texto": "Isso. Resultado confirmado: a receita estava certa e você a seguiu até o fim."
+  },
+  {
+   "id": "LICAO.geral_acerto.2",
+   "texto": "Certo. Boa observação, do tipo que vira resultado no tabuleiro."
+  },
+  {
+   "id": "LICAO.geral_ajuda.1",
+   "texto": "Ainda não. Reveja a posição: o que ataca, o que defende e o que ficou solto?"
+  },
+  {
+   "id": "LICAO.geral_dica.1",
+   "texto": "Observe a posição com calma. Quem ataca, quem defende e que peça está sem guarda?"
+  },
+  {
+   "id": "LICAO.geral_fechamento.1",
+   "texto": "Experimento concluído. Anote o que aprendeu: a próxima bancada já está pronta."
+  },
+  {
+   "id": "LICAO.geral_revisao.1",
+   "texto": "Esta lição já está feita. Repita o experimento quando quiser, sem prazo."
+  }
+ ],
+ "bordoes": [
+  {
+   "id": "BORDAO.acerto.1",
+   "texto": "Reação perfeita.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.2",
+   "texto": "Mistura certa.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.3",
+   "texto": "Resultado ótimo.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.4",
+   "texto": "Hipótese confirmada.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.alerta.1",
+   "texto": "Cuidado com a mistura.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.2",
+   "texto": "Reação instável.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.3",
+   "texto": "Atenção ao experimento.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.4",
+   "texto": "Perigo de explosão.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.calma.1",
+   "texto": "Equilíbrio químico, calma.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.2",
+   "texto": "Refaça o experimento.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.3",
+   "texto": "Todo erro vira dado.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.4",
+   "texto": "Respire, anote e tente de novo.",
+   "tag": "calm"
+  }
+ ]
 }
