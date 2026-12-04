@@ -53,7 +53,7 @@ class LessonGamesFollowThemeTest {
         b.pawns(white).any { it.first == file } && b.pawns(white).none { abs(it.first - file) == 1 }
 
     private fun queenFork(b: B) = b.g.legalMoves().any { m ->
-        b.g.pieceAt(m.from)!!.lowercaseChar() == 'q' && ThemeRules.violation(LessonTheme.FORK, b.fen, listOf(m.uci())) == null
+        b.g.pieceAt(m.from)!!.lowercaseChar() == 'q' && ThemeRules.attacksTwo(b.fen, m.uci())
     }
 
     private fun lonePassed(b: B, white: Boolean): Boolean = b.pawns(white).any { p ->
