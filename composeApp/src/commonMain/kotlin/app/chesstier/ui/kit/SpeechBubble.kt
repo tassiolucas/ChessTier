@@ -18,6 +18,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import kotlin.math.ceil
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
@@ -68,7 +70,11 @@ fun SpeechBubble(
     onTap: () -> Unit = {},
 ) = SpeechBubble(rememberNotation(text), hasMore, modifier, tailSide, onTap)
 
-/** Same bubble with styled text (clickable glossary terms). */
+/**
+ * Same bubble with styled text (clickable glossary terms).
+ * [reserve] (#805): the whole line being typed. The bubble measures it (invisible) and takes its final height from the first frame,
+ * so the typing never grows the bubble and never scrolls it: the start of the phrase stays in view.
+ */
 @Composable
 fun SpeechBubble(
     text: AnnotatedString,
@@ -76,6 +82,7 @@ fun SpeechBubble(
     modifier: Modifier = Modifier,
     tailSide: TailSide = TailSide.Start,
     onTap: () -> Unit = {},
+    reserve: AnnotatedString? = null,
 ) {
     val colors = ChessTier.colors
     val start = if (tailSide == TailSide.Start) TAIL_WIDTH else 0.dp
@@ -108,7 +115,7 @@ fun SpeechBubble(
             // The text grows while it is typed (and the voice speaks): keep the last line in view. A text that appears whole starts at its first line.
             var shown by remember { mutableStateOf(text.length) }
             LaunchedEffect(text.length, scroll.maxValue) {
-                if (lines != null && text.length > shown) scroll.scrollTo(scroll.maxValue)
+                if (lines != null && reserve == null && text.length > shown) scroll.scrollTo(scroll.maxValue)
                 shown = text.length
             }
             // The scroll lives on the wrapper: the Text inside keeps its whole height, so no line of it is cut by its own box.
@@ -116,10 +123,17 @@ fun SpeechBubble(
                 (if (lines != null) Modifier.wholeLines(bottoms, lines).verticalScroll(scroll).testTag("bubble-text") else Modifier)
                     .padding(end = if (hasMore) 20.dp else 0.dp),
             ) {
-                Text(
-                    text, style = style, color = colors.ink,
-                    onTextLayout = { r -> if (lines != null) bottoms = (0 until minOf(r.lineCount, lines + 1)).map { ceil(r.getLineBottom(it)).toInt() }.takeIf { r.lineCount > lines } ?: emptyList() },
-                )
+                // The window is measured on the whole phrase when it is known (#805); the typed text sits on top of it, from the first line.
+                val measured = reserve ?: text
+                val measure: (androidx.compose.ui.text.TextLayoutResult) -> Unit = { r ->
+                    if (lines != null) bottoms = (0 until minOf(r.lineCount, lines + 1)).map { ceil(r.getLineBottom(it)).toInt() }.takeIf { r.lineCount > lines } ?: emptyList()
+                }
+                if (reserve != null) {
+                    Text(reserve, style = style, color = colors.ink, modifier = Modifier.alpha(0f).clearAndSetSemantics { }, onTextLayout = measure)
+                    Text(text, style = style, color = colors.ink)
+                } else {
+                    Text(measured, style = style, color = colors.ink, onTextLayout = measure)
+                }
             }
             if (hasMore) {
                 Text("▼", style = style, color = colors.ink, modifier = Modifier.align(Alignment.BottomEnd))
@@ -206,25 +220,28 @@ fun TypingSpeechBubble(
     val handler by rememberUpdatedState(onTermClick)
     val moveHandler by rememberUpdatedState(onMove)
     val notationStyle = notationSpanStyle()
-    val text = buildAnnotatedString {
-        append(state.visibleText)
+    // [full] true: the whole page, styled but with no links (it is only measured, never touched).
+    fun styled(full: Boolean) = buildAnnotatedString {
+        val revealed = if (full) state.currentText.length else state.revealedChars
+        append(if (full) state.currentText else state.visibleText)
         // Notation is found on the whole page so a half-typed "Cf" is not styled and then restyled.
-        for (n in visibleNotationSpans(parsed[state.page].plain, state.revealedChars)) {
-            if (n.kind == NotationKind.Move && moveHandler != null) {
+        for (n in visibleNotationSpans(parsed[state.page].plain, revealed)) {
+            if (!full && n.kind == NotationKind.Move && moveHandler != null) {
                 addLink(LinkAnnotation.Clickable(n.text, TextLinkStyles(notationStyle)) { moveHandler?.invoke(n.text) }, n.start, n.end)
             } else {
                 addStyle(notationStyle, n.start, n.end)
             }
         }
-        for (span in visibleTermSpans(parsed[state.page], state.revealedChars)) {
-            if (handler != null) {
+        for (span in visibleTermSpans(parsed[state.page], revealed)) {
+            if (!full && handler != null) {
                 addLink(LinkAnnotation.Clickable(span.term, linkStyle) { handler?.invoke(span.term) }, span.start, span.end)
             } else {
                 addStyle(linkStyle.style!!, span.start, span.end)
             }
         }
     }
-    SpeechBubble(text, state.hasMore, modifier, tailSide, onTap = { if (state.isFinished) onFinishedTap() else { if (!state.isPageComplete) tapped = true; state = state.tap() } })
+    val text = styled(full = false)
+    SpeechBubble(text, state.hasMore, modifier, tailSide, reserve = styled(full = true), onTap = { if (state.isFinished) onFinishedTap() else { if (!state.isPageComplete) tapped = true; state = state.tap() } })
 }
 
 /** Caps the height at the bottom of line [lines] and, if the parent allows less, at the last whole line that fits ([bottoms] = bottom of each line). */
