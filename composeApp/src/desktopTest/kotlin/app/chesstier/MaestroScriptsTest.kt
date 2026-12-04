@@ -26,7 +26,7 @@ class MaestroScriptsTest {
             listOf(
                 "ac-jog-01", "ac-jog-07", "ac-rev-02", "ac-voz-01", "ac-voz-03", "ac-voz-04", "ac-voz-05-sem-corte", "ac-voz-05",
                 "ac-voz-06", "ac-voz-07-aberturas", "ac-voz-07", "ac-voz-08", "ac-voz-11", "ac-voz-12", "ac-voz-13-erro-grave", "ac-voz-13-sequencia",
-                "jogo-livre-revisao", "licao-11-partida", "paisagem-fonte13", "paisagem-jogo-livre", "primeiros-passos", "puzzle-1",
+                "jogo-livre-revisao", "licao-11-partida", "paisagem-fonte13", "paisagem-jogo-livre", "primeiros-passos", "puzzle-1", "revisao-partida-limpa", "revisao-vitoria-rapida",
             ),
             scripts.map { it.nameWithoutExtension },
         )

@@ -62,4 +62,6 @@ data class GameRecord(
     val opponentId: String? = null,
     /** AC-JOG-12: partida livre (sem tutor); a revisão dela também é sem tutor. Partidas salvas antes valem false. */
     val free: Boolean = false,
+    /** #834: false = o motor não analisou a partida; sem lances-chave isso é "análise indisponível", nunca "partida limpa". Salvas antes valem true. */
+    val analysisAvailable: Boolean = true,
 )
