@@ -6,16 +6,20 @@ import app.chesstier.journey.Roster
 /** Difficulty dots of a stop in the design: 1 easy, 2 medium, 3 hard. */
 enum class LessonLevel { EASY, MEDIUM, HARD }
 
-/** Puzzle subjects of floors 1-5. [concept] is the bank theme; null while the bank has no such theme (any puzzle is drawn). */
-enum class LessonTheme(val concept: Concept?, val lichess: Set<String> = emptySet()) {
-    PIECE_LINES(null),
-    KNIGHT_MOVES(null),
-    LOOSE_PIECE(Concept.CAPTURES_HANGING, setOf("hangingPiece")),
-    PROTECT_PIECE(null),
-    ESCAPE_CHECK(null),
-    MATE_IN_ONE(Concept.CHECKMATE, setOf("mateIn1")),
-    BACK_RANK_MATE(Concept.CHECKMATE, setOf("backRankMate")),
-    PROMOTION(null, setOf("promotion")),
+/**
+ * Puzzle subjects of floors 1-5. [lichess] are the tags of the floor pack a stop draws from, never empty: a theme without
+ * positions opens nothing, it does not draw "any puzzle" (AC-AUL-37). [concept] is only the name shown for the theme.
+ * Floor 1 tags (`pieceLines`, `loosePiece`...) are curated rows of floor-01-built.tsv, checked by chess rules in the tests.
+ */
+enum class LessonTheme(val concept: Concept?, val lichess: Set<String>) {
+    PIECE_LINES(null, setOf("pieceLines")),
+    KNIGHT_MOVES(null, setOf("knightMoves")),
+    LOOSE_PIECE(Concept.CAPTURES_HANGING, setOf("loosePiece")),
+    PROTECT_PIECE(null, setOf("protectPiece")),
+    ESCAPE_CHECK(null, setOf("escapeCheck")),
+    MATE_IN_ONE(Concept.CHECKMATE, setOf("queenMate")),
+    BACK_RANK_MATE(Concept.CHECKMATE, setOf("backRankMate1")),
+    PROMOTION(null, setOf("promote")),
     FORK(null, setOf("fork")),
     PIN(null, setOf("pin")),
     SKEWER(null, setOf("skewer")),
@@ -135,7 +139,7 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
                 puzzles(7, "Mate na última fileira", LessonLevel.MEDIUM, LessonTheme.BACK_RANK_MATE, 14),
                 puzzles(8, "O peão vira dama", LessonLevel.MEDIUM, LessonTheme.PROMOTION, 13),
                 // Piece values: player a knight up in a quiet middlegame, so the good trade is on the board.
-                short(9, "Quanto vale cada peça", LessonLevel.MEDIUM, "r2q1rk1/ppp2ppp/2n1bn2/3p4/3P4/2N1PN2/PP3PPP/R1BQ1RK1 w - - 0 9"),
+                short(9, "Quanto vale cada peça", LessonLevel.MEDIUM, "r2q1rk1/ppp2ppp/2n1b3/3p4/3P4/2N1PN2/PP3PPP/R1BQ1RK1 w - - 0 9"),
                 // Both kings still in the centre and castling rights intact: castle, then play on.
                 short(10, "Roque: o rei em segurança", LessonLevel.MEDIUM, "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5"),
                 // Queen up against a lone king: win without stalemating.

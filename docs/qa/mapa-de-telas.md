@@ -71,6 +71,8 @@ Toda issue de UI aprovada acrescenta ou atualiza a entrada da tela em `mapa-de-t
 
 ## Rodar o walk
 
+Investigação manual. O gate da versão é o `scripts/qa/gate-android.sh` (ver `gate-android.md`).
+
 ```bash
 scripts/qa/walk.sh -a composeApp/build/outputs/apk/debug/composeApp-debug.apk -o /tmp/walk   # emulador ligado, adb no PATH
 scripts/qa/walk.sh --only collectibles                                                          # uma tela

@@ -91,6 +91,19 @@ Alvo com parâmetros inválidos (`free-match` com `fen` ruim, `puzzle/9`, `lesso
 
 (`welcome`, `board-picker` e as telas de fim de lição continuam manuais, como no mapa.)
 
+## APK debug pronto do SHA (#815, #816)
+
+**Um build por SHA.** O job `build` de `tests.yml` (PR) e o de `regression.yml` (Regressivo, inclusive o de uma tag) compilam uma vez e publicam o artefato `apk-debug`: `ChessTier-debug-<sha8>.apk` (assinado com a chave de debug, sem segredos) e um arquivo `SHA` com o commit completo. A qabox e o gate **baixam em vez de compilar**:
+
+```
+scripts/work/qa/apk-do-sha.sh <sha|pr|tag> [pasta]      # imprime o caminho do .apk
+scripts/work/qa/apk-do-sha.sh 816                        # ponta do PR #816
+scripts/work/qa/apk-do-sha.sh v1.2.0                     # APK do run do Regressivo daquela tag (o mesmo do gate)
+scripts/qa/run-maestro.sh -a "$(scripts/work/qa/apk-do-sha.sh 816)"
+```
+
+O script resolve o commit, procura o run em `tests.yml` e depois em `regression.yml` (`gh run list --commit <sha> -w <workflow>`), baixa com `gh run download <run> -n apk-debug` e **confere o `SHA` do artefato**: se for de outro commit, falha. Retenção: 3 dias no PR, 7 no Regressivo. Só compile local se o build ainda não terminou, o artefato expirou ou o PR não rodou o CI; o APK testado tem de ser o do último commit do PR.
+
 ## Roteiros Maestro
 
 **Partida livre pelos roteiros (#780/#792/#779):** o Jogo livre não tem tutor; "Começar a partida" abre a sheet "Contra quem você joga?". Os roteiros de voz da Sarah abrem `free-play/setup?...` (`presented=sarah` marca a Sarah como apresentada; `coach`/`firstSteps`/`games` não, gate v8), tocam "Começar a partida", escolhem "Sarah" e tocam "Jogar"; os demais tocam só "Jogar" (motor). `ac-voz-07-aberturas` usa `free-match?tutor=sarah&moves=` e prova no log os nomes `NOME.27/37/09` (`fala-id`).

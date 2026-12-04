@@ -1,0 +1,150 @@
+"""gate-android.sh e gate_android.py com adb de mentira (sem emulador): o gate só aprova com tudo provado."""
+import json
+import os
+import shutil
+import stat
+import subprocess
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+
+# O estado do aparelho de mentira fica em $FAKE_DIR: pid do app (some no force-stop/kill), rotação, log.
+FAKE_ADB = r"""#!/usr/bin/env bash
+D=$FAKE_DIR; echo "$*" >> "$D/calls"
+newpid() { [ -e "$D/pid" ] || echo $((1000 + RANDOM)) > "$D/pid"; }
+case "$1" in
+  get-state) echo device;;
+  uninstall|install) echo Success;;
+  pull) python3 -I -c '
+import sys
+t=[l.rstrip("\n") for l in open(sys.argv[1])]
+n="".join(f"<node text=\"{x}\" content-desc=\"\" bounds=\"[0,{100+i*50}][400,{140+i*50}]\"/>" for i,x in enumerate(t))
+open(sys.argv[2],"w").write("<hierarchy>"+n+"</hierarchy>")' "$D/texts" "$4";;
+  exec-out) printf 'PNG';;
+  logcat) [ "$2" = -c ] || cat "$D/logcat";;
+  emu) [ -e "$D/noemu" ] && { echo KO; exit 1; }
+       [ "$2 $3" = "sensor status" ] && echo "acceleration: enabled"
+       [ "$3" = set ] && [ -e "$D/shake" ] && touch "$D/shaken";;
+  shell) shift
+    case "$1" in
+      pm) echo package:/data/app/x/base.apk;;
+      getprop) echo 34;;
+      monkey|am) case "$2" in force-stop) rm -f "$D/pid";; kill) [ -e "$D/unkillable" ] || rm -f "$D/pid";; *) newpid;; esac;;
+      pidof) [ -e "$D/pid" ] && cat "$D/pid";;
+      settings) [ "$2" = put ] && [ "$4" = user_rotation ] && echo "$5" > "$D/rot"; [ "$2" = get ] && echo null;;
+      dumpsys) echo "    mRotation=$(cat "$D/rot" 2>/dev/null || echo 0)";;
+    esac;;
+esac
+exit 0
+"""
+GOOD_LOG = """11-30 10:00:00.000 I/ChessTier/Voice(1): fala owner=sarah ids=PARTIDA.inicio.3 motor=pack pacote=true available=true hasPack=true loadingPack=false motivo=ok
+11-30 10:00:00.100 I/ChessTier/Voice(1): play PARTIDA.inicio.3 abc12345
+"""
+TEXTS = ["Boas-vindas", "Início", "Lições", "Rua dos Gatos", "Lição 1 de 15", "Academia", "Começar a partida", "Colecionáveis", "Meu progresso",
+         "Sem lances ainda", "Ligar o Dev Mode?", "Ligar", "DEV MODE", "Desligar"]
+
+
+class GateAndroidTest(unittest.TestCase):
+    def run_gate(self, logcat=GOOD_LOG, texts=TEXTS, noemu=False, unkillable=False, extra=()):
+        d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d)
+        fake = os.path.join(d, "fake"); os.makedirs(fake)
+        open(os.path.join(fake, "logcat"), "w").write(logcat)
+        open(os.path.join(fake, "texts"), "w").write("\n".join(texts) + "\n")
+        for flag, on in (("noemu", noemu), ("unkillable", unkillable)):
+            if on: open(os.path.join(fake, flag), "w").close()
+        bindir = os.path.join(d, "bin"); os.makedirs(bindir)
+        p = os.path.join(bindir, "adb"); open(p, "w").write(FAKE_ADB); os.chmod(p, os.stat(p).st_mode | stat.S_IEXEC)
+        apk = os.path.join(d, "app.apk"); open(apk, "wb").write(b"apk")
+        out = os.path.join(d, "out")
+        env = dict(os.environ, PATH=bindir + os.pathsep + os.environ["PATH"], FAKE_DIR=fake, GATE_PACK_WAIT_S="0", GATE_VOZ_WAIT_S="4",
+                   GATE_EXPECT_S="4")
+        r = subprocess.run(["bash", os.path.join(HERE, "gate-android.sh"), "-a", apk, "-o", out, "--sha", "abc123", *extra],
+                           env=env, capture_output=True, text=True, timeout=240)
+        res = json.load(open(os.path.join(out, "resultado.json")))
+        return r, res, {c["id"]: c for c in res["casos"]}
+
+    def test_syntax_and_help(self):
+        subprocess.run(["bash", "-n", os.path.join(HERE, "gate-android.sh")], check=True)
+        self.assertEqual(subprocess.run(["bash", os.path.join(HERE, "gate-android.sh"), "-h"], capture_output=True).returncode, 0)
+
+    def test_everything_proved_is_approved(self):
+        r, res, c = self.run_gate(extra=())
+        # sem 'shake' no fake o sensor não dispara nada, mas o texto da pergunta está na tela falsa: o caso passa pela UI
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(res["veredito"], "aprovado")
+        self.assertEqual(res["sha"], "abc123")
+        for i in ("GATE-instalar", "GATE-abrir", "GATE-telas", "AC-VOZ-01", "AC-VOZ-04", "AC-VOZ-11", "GATE-sair-e-voltar", "GATE-girar",
+                  "GATE-processo-morto", "AC-DEV-01", "GATE-logcat"):
+            self.assertEqual(c[i]["resultado"], "ok", f"{i}: {c[i]}")
+
+    def test_sarah_by_tts_fails_voice_cases_not_the_rest(self):
+        # AC-VOZ-01: 'fala owner=sarah ... motor=tts' reprova o gate
+        r, res, c = self.run_gate(logcat=GOOD_LOG.replace("motor=pack", "motor=tts"))
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual(c["AC-VOZ-01"]["resultado"], "falha")
+        self.assertEqual(c["AC-VOZ-11"]["resultado"], "falha")
+        self.assertEqual(c["GATE-girar"]["resultado"], "ok")
+
+    def test_silent_sarah_fails(self):
+        r, res, c = self.run_gate(logcat="")
+        self.assertEqual(c["AC-VOZ-01"]["resultado"], "falha")
+        self.assertIn("min-fala-sarah", c["AC-VOZ-01"]["nota"])
+
+    def test_fatal_of_the_app_fails_but_other_process_does_not(self):
+        fatal = lambda proc: ("E/AndroidRuntime(9): FATAL EXCEPTION: main\nE/AndroidRuntime(9): Process: %s, PID: 9\n"
+                              "E/AndroidRuntime(9): java.lang.NullPointerException\n" % proc)
+        r, res, c = self.run_gate(logcat=GOOD_LOG + fatal("chesstier.app"))
+        self.assertEqual(c["GATE-logcat"]["resultado"], "falha")
+        self.assertEqual(r.returncode, 1)
+        r, res, c = self.run_gate(logcat=GOOD_LOG + fatal("com.android.uiautomator"))
+        self.assertEqual(c["GATE-logcat"]["resultado"], "ok")
+
+    def test_anr_of_the_app_fails(self):
+        r, res, c = self.run_gate(logcat=GOOD_LOG + "E/ActivityManager(1): ANR in chesstier.app (chesstier.app/.MainActivity)\n")
+        self.assertEqual(c["GATE-logcat"]["resultado"], "falha")
+        r, res, c = self.run_gate(logcat=GOOD_LOG + "E/ActivityManager(1): ANR in com.android.phone\n")
+        self.assertEqual(c["GATE-logcat"]["resultado"], "ok")
+
+    def test_shake_without_emulator_console_is_not_tested_and_blocks(self):
+        r, res, c = self.run_gate(noemu=True)
+        self.assertEqual(c["AC-DEV-01"]["resultado"], "nao_testado")
+        self.assertEqual(r.returncode, 3)
+        self.assertEqual(res["veredito"], "reprovado")
+
+    def test_shake_that_does_not_open_the_prompt_fails(self):
+        r, res, c = self.run_gate(texts=[t for t in TEXTS if t != "Ligar o Dev Mode?"])
+        self.assertEqual(c["AC-DEV-01"]["resultado"], "falha")
+
+    def test_missing_welcome_fails_and_stops_the_rest(self):
+        r, res, c = self.run_gate(texts=["Início"])
+        self.assertEqual(c["GATE-abrir"]["resultado"], "falha")
+        self.assertEqual(c["GATE-telas"]["resultado"], "nao_testado")
+        self.assertEqual(r.returncode, 1)
+
+    def test_force_stop_fallback_is_recorded(self):
+        r, res, c = self.run_gate(unkillable=True)
+        self.assertEqual(c["GATE-processo-morto"]["resultado"], "ok")
+        self.assertIn("force-stop", c["GATE-processo-morto"]["nota"])
+
+    def test_total_timeout_leaves_the_rest_not_tested(self):
+        r, res, c = self.run_gate(extra=("--total-timeout", "0"))
+        self.assertTrue(all(x["resultado"] == "nao_testado" for x in res["casos"] if x["id"] != "GATE-logcat"), res["casos"])
+        self.assertEqual(res["veredito"], "reprovado")
+
+
+class ReportTest(unittest.TestCase):
+    def test_verdict_rules(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("gate_android", os.path.join(HERE, "gate_android.py"))
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+        mk = lambda *rs: [{"id": f"c{i}", "resultado": r} for i, r in enumerate(rs)]
+        self.assertEqual(m.veredito(mk("ok", "ok"))[::2], ("aprovado", 0))
+        self.assertEqual(m.veredito(mk("ok", "nao_testado"))[::2], ("reprovado", 3))
+        self.assertEqual(m.veredito(mk("falha", "nao_testado"))[::2], ("reprovado", 1))
+        self.assertEqual(m.veredito([])[::2], ("reprovado", 1))
+
+
+if __name__ == "__main__":
+    unittest.main()

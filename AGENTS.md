@@ -17,7 +17,7 @@
 
 ## Mapa de telas (QA)
 
-- Toda issue de UI aprovada acrescenta ou atualiza a entrada da tela em `docs/qa/mapa-de-telas.json` (e o `.md`) no mesmo PR: deeplink de dev (`LaunchTarget`), texto esperado, print aprovado e issue de origem. O `scripts/qa/walk.sh` (qabox-reg) percorre esse mapa antes de cada versão.
+- Toda issue de UI aprovada acrescenta ou atualiza a entrada da tela em `docs/qa/mapa-de-telas.json` (e o `.md`) no mesmo PR: deeplink de dev (`LaunchTarget`), texto esperado, print aprovado e issue de origem. O `scripts/qa/walk.sh` (qabox-reg) percorre esse mapa para investigação manual; o gate da versão é o `scripts/qa/gate-android.sh` (só o próprio do Android, ~30 min; `docs/qa/gate-android.md`), e o resto é coberto no desktop (gate de prints, Regressivo).
 
 ## Testes e CI
 

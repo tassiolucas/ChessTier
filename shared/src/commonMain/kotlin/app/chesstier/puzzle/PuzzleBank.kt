@@ -47,10 +47,6 @@ class PuzzleBank(val puzzles: List<Puzzle>) {
         puzzles.filter { concept in it.concepts && it.id !in solved }
             .minWithOrNull(compareBy<Puzzle> { abs(it.rating - rating) }.thenBy { it.id })
 
-    /** Closest-rated unsolved puzzle of any theme. */
-    fun nextAny(rating: Int, solved: Set<String>): Puzzle? =
-        puzzles.filter { it.id !in solved }.minWithOrNull(compareBy<Puzzle> { abs(it.rating - rating) }.thenBy { it.id })
-
     companion object {
         /**
          * Boundary: rows are `id<TAB>fen<TAB>moves<TAB>rating<TAB>themes` (Lichess layout, moves[0] is the

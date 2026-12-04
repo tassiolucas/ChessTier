@@ -27,7 +27,7 @@ class LessonPuzzleTest {
     private suspend fun facade(completed: Int = 7, bank: PuzzleBank = this.bank): TrainingFacade {
         val repo = LocalProgressRepository(InMemoryKeyValueStore())
         repo.saveLessonProgress("sarah", LessonProgress(completed, firstSteps = true))
-        return TrainingFacade(board = MockChessnutBoard(), progress = repo, random = Random(1), puzzleBank = bank)
+        return TrainingFacade(board = MockChessnutBoard(), progress = repo, random = Random(1), lessonPacks = { bank.asSarahPack() })
             .also { it.initialize() }
     }
 
@@ -89,7 +89,7 @@ class LessonPuzzleTest {
     }
 
     @Test
-    fun aThemeWithoutBankConceptStillGetsPuzzles() = runTest {
+    fun aThemeWithItsOwnPositionsGetsPuzzles() = runTest {
         val knights = trail.lessons[0]
         val f = facade(completed = 0)
         assertTrue(f.startTrailPuzzle(knights, trail))
@@ -134,7 +134,7 @@ class LessonPuzzleWithGameOnTest {
 
     @Test
     fun lessonOpensEvenWithAnUnfinishedGameOnTheBoard() = runTest {
-        val f = TrainingFacade(board = MockChessnutBoard(), random = Random(1), puzzleBank = bank).also { it.initialize(); it.completeFirstSteps() }
+        val f = TrainingFacade(board = MockChessnutBoard(), random = Random(1), lessonPacks = { bank.asSarahPack() }).also { it.initialize(); it.completeFirstSteps() }
         f.startGame(app.chesstier.game.PlayerColor.WHITE)
         assertTrue(f.gameActive.value, "precondition: a game is on")
         assertTrue(f.startTrailPuzzle(stop, trail), "lesson 1 must open with a game left open")
