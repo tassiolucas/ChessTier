@@ -155,9 +155,9 @@ object ThemeRules {
                 val last = line.steps.last()
                 if (line.matedAtEnd && last.kind in "rq") null else "the line does not end in a rook or queen mate"
             }
-            LessonTheme.FORK -> ok(line.mySteps.any { forkTargets(it) >= 2 }, "no move attacks two pieces of value")
-            LessonTheme.PIN -> ok(line.positions.indices.any { i -> (i == 0 || line.steps[i - 1].mine) && alignments(line, line.positions[i]).any { (x, y) -> x != 'k' && (y == 'k' || v(y) > v(x)) } }, "no pin: nothing is lined up in front of a more valuable piece")
-            LessonTheme.SKEWER -> ok(line.positions.indices.any { i -> (i == 0 || line.steps[i - 1].mine) && alignments(line, line.positions[i]).any { (x, y) -> y != 'k' && v(y) >= 3 && v(x) > v(y) } }, "no skewer: no valuable piece lined up behind a more valuable one")
+            LessonTheme.FORK -> forkViolation(line)
+            LessonTheme.PIN -> ok(alignments(line, first(line).after).any { (x, y) -> x != 'k' && (y == 'k' || v(y) > v(x)) }, "no pin after the key move: nothing is lined up in front of a more valuable piece")
+            LessonTheme.SKEWER -> ok(alignments(line, first(line).after).any { (x, y) -> y != 'k' && v(y) >= 3 && v(x) > v(y) }, "no skewer after the key move: no valuable piece lined up behind a more valuable one")
             LessonTheme.WEAK_F7 -> {
                 val target = Sq(5, if (line.white) 6 else 1)
                 ok(line.mySteps.any { it.to == target || target in it.after.attackedFrom(it.to) && it.after.at(target)?.isWhitePiece() == !line.white }, "no move hits ${target.name}")
@@ -194,7 +194,7 @@ object ThemeRules {
                 val blockers = adjacentOwn(line.end, line.enemyKing(line.end)!!, !line.white)
                 ok(last.kind in "rq" && (blockers >= 2 || (last.kind == 'r' && line.end.of(line.white).any { it.second.lowercaseChar() in "np" && it.first != last.to })), "no rook or queen mate with the king boxed by its own pieces")
             }
-            LessonTheme.DISCOVERED_CHECK -> ok(line.mySteps.any { discoveredCheck(it, line) }, "no check uncovered by another piece's move")
+            LessonTheme.DISCOVERED_CHECK -> ok(discoveredCheck(first(line), line), "the key move (the player's first) uncovers no check")
             LessonTheme.DISCOVERED_ATTACK -> ok(line.mySteps.any { discoveredAttack(it, line) }, "no attack uncovered by another piece's move")
             LessonTheme.DOUBLE_CHECK -> ok(line.mySteps.any { it.after.inCheck() && line.enemyKing(it.after)?.let { k -> it.after.attackersOf(k, line.white).size >= 2 } == true }, "no move checks with two pieces")
             LessonTheme.INTERMEZZO -> intermezzo(line)
@@ -268,9 +268,24 @@ object ThemeRules {
     private fun adjacentOwn(g: ChessGame, k: Sq, white: Boolean) =
         KING.map { Sq(k.f + it.first, k.r + it.second) }.count { it.ok() && g.at(it)?.isWhitePiece() == white }
 
-    private fun forkTargets(s: Step): Int {
+    private fun forkSquares(s: Step): List<Sq> {
         val white = s.piece.isWhitePiece()
-        return s.after.attackedFrom(s.to).count { t -> s.after.at(t)?.let { it.isWhitePiece() != white && (it.lowercaseChar() == 'k' || v(it) >= 3) } == true }
+        return s.after.attackedFrom(s.to).filter { t -> s.after.at(t)?.let { it.isWhitePiece() != white && (it.lowercaseChar() == 'k' || v(it) >= 3) } == true }
+    }
+
+    /** True when [uci] from [fen] attacks two pieces of value (or king and piece): the fork half of the rule, without the payoff in the line. */
+    fun attacksTwo(fen: String, uci: String): Boolean {
+        val line = Line(fen, listOf(uci))
+        return line.broken == null && forkSquares(first(line)).size >= 2
+    }
+
+    /** #849: a fork is judged on the key move (the player's first): it attacks two pieces of value (or king and piece) and the line then wins one of them. */
+    private fun forkViolation(line: Line): String? {
+        val key = first(line)
+        val targets = forkSquares(key)
+        if (targets.size < 2) return "the key move (the player's first) does not attack two pieces of value, or king and piece"
+        val wins = line.steps.drop(1).any { it.mine && it.captured != null && it.to in targets }
+        return if (wins) null else "the key move attacks two pieces but the line never captures one of them"
     }
 
     /** (front, behind) piece kinds of every slider of the player lined up with two enemy pieces. */

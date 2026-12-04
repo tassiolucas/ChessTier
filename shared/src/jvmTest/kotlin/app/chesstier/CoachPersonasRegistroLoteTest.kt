@@ -6,12 +6,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertSame
 
 /**
- * Lote de tutores (#583): o registro comum reúne os tutores dos andares 5 a 12 na ordem dos andares, sem perder
+ * Lote de tutores (#583): o registro comum reúne os tutores dos andares 4 a 12 na ordem dos andares, sem perder
  * Raffi e Carol nem duplicar entrada. Roberto (andar 4, #848) entra com o lote #867 e ganha a vaga entre Carol e Lygia.
  * Rastreio: AC-VOZ-16 (tutor só com texto até ser apresentado), cada tutor resolvido por id em [CoachPersonas.byId].
  */
 class CoachPersonasRegistroLoteTest {
-    private val ordemDosAndares = listOf("sarah", "raffi", "carol", "lygia", "vitor", "kamila", "laura", "thiele", "igor", "raphael", "fabiano")
+    private val ordemDosAndares = listOf("sarah", "raffi", "carol", "roberto", "lygia", "vitor", "kamila", "laura", "thiele", "igor", "raphael", "fabiano")
 
     @Test
     fun registroTemTodosOsTutoresNaOrdemDosAndares() {

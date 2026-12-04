@@ -199,5 +199,317 @@
     "@stern Peça sem cobertura. Treine o olhar para isso."
    ]
   }
- }
+ },
+ "licoes": [
+  {
+   "id": "LICAO.l01_abertura.1",
+   "texto": "Desvio: um golpe tira o defensor do posto, e o que ele guardava fica aberto. Guarda alta, olho no alvo."
+  },
+  {
+   "id": "LICAO.l01_acerto.1",
+   "texto": "Golpe limpo. O defensor saiu do posto e o alvo ficou sem guarda."
+  },
+  {
+   "id": "LICAO.l01_acerto.2",
+   "texto": "Certo. Você desviou quem guardava, e a defesa não fechou a tempo."
+  },
+  {
+   "id": "LICAO.l01_ajuda.1",
+   "texto": "Ainda não. Descubra quem guarda o alvo e veja que lance obriga essa peça a sair do posto."
+  },
+  {
+   "id": "LICAO.l01_dica.1",
+   "texto": "Quem protege a peça que você quer? Force essa defensora a largar o posto."
+  },
+  {
+   "id": "LICAO.l01_fechamento.1",
+   "texto": "Round bem trabalhado: você desviou o defensor e o alvo caiu. Guarde esse golpe."
+  },
+  {
+   "id": "LICAO.l02_abertura.1",
+   "texto": "Atração: ofereça uma isca, o rei vem buscar, e o golpe espera na casa onde ele para. Paciência e mira."
+  },
+  {
+   "id": "LICAO.l02_acerto.1",
+   "texto": "Combo bonito. O rei aceitou a isca e foi parar na casa do golpe."
+  },
+  {
+   "id": "LICAO.l02_acerto.2",
+   "texto": "Isso. A peça foi sacrificada, o rei veio atrás, e a rede se fechou."
+  },
+  {
+   "id": "LICAO.l02_ajuda.1",
+   "texto": "Quase. Procure o lance que obriga o rei a capturar e confira onde ele vai parar."
+  },
+  {
+   "id": "LICAO.l02_dica.1",
+   "texto": "Que sacrifício leva o rei para uma casa onde ele fica exposto ao seu próximo lance?"
+  },
+  {
+   "id": "LICAO.l02_fechamento.1",
+   "texto": "Você atraiu o rei e fechou o golpe. Antes de oferecer a isca, sempre confira onde ele cai."
+  },
+  {
+   "id": "LICAO.l03_abertura.1",
+   "texto": "Peça sobrecarregada: uma defensora com dois serviços só cumpre um. Ataque os dois e ela perde o round."
+  },
+  {
+   "id": "LICAO.l03_acerto.1",
+   "texto": "Ponto para você. A peça tinha dois serviços, e você cobrou os dois de uma vez."
+  },
+  {
+   "id": "LICAO.l03_acerto.2",
+   "texto": "Certo. A defensora não deu conta das duas tarefas, e o alvo ficou livre."
+  },
+  {
+   "id": "LICAO.l03_ajuda.1",
+   "texto": "Ainda não. Conte as tarefas da defensora: se ela tem duas, ataque uma e cobre a outra."
+  },
+  {
+   "id": "LICAO.l03_dica.1",
+   "texto": "Qual peça adversária guarda duas coisas ao mesmo tempo? Pressione uma delas."
+  },
+  {
+   "id": "LICAO.l03_fechamento.1",
+   "texto": "Você achou a peça sobrecarregada. Na sua defesa, não deixe uma só peça com dois serviços."
+  },
+  {
+   "id": "LICAO.l04_abertura.1",
+   "texto": "Gancho e Boden: um mate com torre, cavalo e peão, outro com dois bispos cruzados. Estude o desenho."
+  },
+  {
+   "id": "LICAO.l04_acerto.1",
+   "texto": "Mate de gancho. A peça fechou a última fuga e o rei ficou sem saída."
+  },
+  {
+   "id": "LICAO.l04_acerto.2",
+   "texto": "Isso. Os dois bispos cruzaram as diagonais, e o rei caiu na própria guarda."
+  },
+  {
+   "id": "LICAO.l04_ajuda.1",
+   "texto": "Quase. Veja as casas ao redor do rei e procure o lance que fecha a última fuga."
+  },
+  {
+   "id": "LICAO.l04_dica.1",
+   "texto": "Olhe as fugas do rei, uma por uma. Qual peça fecha as que sobraram com o xeque?"
+  },
+  {
+   "id": "LICAO.l04_fechamento.1",
+   "texto": "Você reconheceu os dois mates. Repita o desenho no treino até a mão fazer sozinha."
+  },
+  {
+   "id": "LICAO.l05_abertura.1",
+   "texto": "Oposição: os dois reis frente a frente, e quem tem o lance perde terreno. Ganhe a base e avance o peão."
+  },
+  {
+   "id": "LICAO.l05_acerto.1",
+   "texto": "Boa base. Você tomou a oposição, e o rei adversário teve de ceder o caminho."
+  },
+  {
+   "id": "LICAO.l05_acerto.2",
+   "texto": "Certo. Rei na frente do peão, oposição firme, e a coroação ficou garantida."
+  },
+  {
+   "id": "LICAO.l05_ajuda.1",
+   "texto": "Ainda não. Coloque o seu rei de frente para o outro, com uma casa livre no meio."
+  },
+  {
+   "id": "LICAO.l05_dica.1",
+   "texto": "Quem tem o lance, perde a oposição. Pense em qual casa deixa os reis frente a frente."
+  },
+  {
+   "id": "LICAO.l05_fechamento.1",
+   "texto": "Você dominou a oposição. Rei à frente do peão e base firme: assim se ganha o final."
+  },
+  {
+   "id": "LICAO.l06_abertura.1",
+   "texto": "Casas-chave: com o rei sobre elas, o peão passa. Tome essas casas antes de empurrar qualquer coisa."
+  },
+  {
+   "id": "LICAO.l06_acerto.1",
+   "texto": "Casa-chave ocupada. Com o rei ali, o peão avançou sem ninguém para barrar."
+  },
+  {
+   "id": "LICAO.l06_acerto.2",
+   "texto": "Isso. Você foi primeiro às casas certas, e o adversário chegou tarde."
+  },
+  {
+   "id": "LICAO.l06_ajuda.1",
+   "texto": "Quase. Antes de empurrar o peão, leve o rei até as casas que abrem o caminho."
+  },
+  {
+   "id": "LICAO.l06_dica.1",
+   "texto": "Em que casa o seu rei precisa estar para o peão passar? Vá até lá primeiro."
+  },
+  {
+   "id": "LICAO.l06_fechamento.1",
+   "texto": "Você achou as casas-chave. No final de peões, chegar primeiro ao lugar certo vale o round."
+  },
+  {
+   "id": "LICAO.l07_abertura.1",
+   "texto": "Ataque ao rei que rocou pequeno: a guarda tem pontos fracos. Suba os peões e as peças juntos, sem pressa."
+  },
+  {
+   "id": "LICAO.l07_acerto.1",
+   "texto": "Combo bonito. A guarda do rei rocado cedeu, e todas as suas peças entraram juntas."
+  },
+  {
+   "id": "LICAO.l07_acerto.2",
+   "texto": "Certo. Você achou o ponto fraco do roque e bateu ali, sem recuar."
+  },
+  {
+   "id": "LICAO.l07_ajuda.1",
+   "texto": "Ainda não. Veja o que protege o rei adversário e procure a casa onde a guarda é fraca."
+  },
+  {
+   "id": "LICAO.l07_dica.1",
+   "texto": "Olhe os peões na frente do rei que rocou. Qual casa fica sem proteção?"
+  },
+  {
+   "id": "LICAO.l07_fechamento.1",
+   "texto": "Você quebrou a guarda do roque. Atacar em grupo, peça por peça, é o treino que paga."
+  },
+  {
+   "id": "LICAO.l08_abertura.1",
+   "texto": "Mate em três: calcule cada resposta do rei antes do primeiro golpe. Sem pressa, um lance por vez."
+  },
+  {
+   "id": "LICAO.l08_acerto.1",
+   "texto": "Mate em três limpo. Cada resposta do rei já estava na sua conta desde o começo."
+  },
+  {
+   "id": "LICAO.l08_acerto.2",
+   "texto": "Isso. Você calculou até o fim, e o rei não teve para onde fugir."
+  },
+  {
+   "id": "LICAO.l08_ajuda.1",
+   "texto": "Quase. Teste o xeque e veja as respostas do rei: o terceiro lance precisa estar pronto."
+  },
+  {
+   "id": "LICAO.l08_dica.1",
+   "texto": "Comece pelos xeques. Para cada resposta do rei, procure o próximo lance que fecha a conta."
+  },
+  {
+   "id": "LICAO.l08_fechamento.1",
+   "texto": "Você cravou o mate em três. Calcular até o fim, antes de jogar, é o seu melhor golpe."
+  },
+  {
+   "id": "LICAO.l09_abertura.1",
+   "texto": "Nesta partida, a coluna está aberta. Leve a torre até lá e invada, com base firme."
+  },
+  {
+   "id": "LICAO.l10_abertura.1",
+   "texto": "Nesta partida, a torre vai à sétima fileira, onde estão os peões. Entre e pressione o adversário."
+  },
+  {
+   "id": "LICAO.l11_abertura.1",
+   "texto": "Nesta partida, rei e peão contra rei. Ganhe a oposição, avance com calma e coroe o peão."
+  },
+  {
+   "id": "LICAO.l12_abertura.1",
+   "texto": "Nesta partida, sua dama enfrenta um cavalo. Separe as peças, cerque e capture, sem pressa."
+  },
+  {
+   "id": "LICAO.l13_abertura.1",
+   "texto": "Nesta partida, a Defesa Francesa. Segure o centro, mantenha a base e espere o momento do golpe."
+  },
+  {
+   "id": "LICAO.l14_abertura.1",
+   "texto": "Nesta partida, a Defesa Caro-Kann. É uma guarda sólida: respeite o centro e jogue sem afobação."
+  },
+  {
+   "id": "LICAO.l15_abertura.1",
+   "texto": "Nesta partida, ganhe a coluna e invada. Último round do treino: use tudo o que aprendeu."
+  },
+  {
+   "id": "LICAO.geral_abertura.1",
+   "texto": "Hora de repetir os treinos. Uma posição por vez, guarda alta e base firme."
+  },
+  {
+   "id": "LICAO.geral_acerto.1",
+   "texto": "Certo. Golpe limpo, do jeito que se treina: com calma e sem desperdício."
+  },
+  {
+   "id": "LICAO.geral_acerto.2",
+   "texto": "Isso. Boa leitura do tabuleiro, e o round continua com você."
+  },
+  {
+   "id": "LICAO.geral_ajuda.1",
+   "texto": "Ainda não. Respire, volte à base e olhe de novo: o que ataca, o que guarda e o que está solto?"
+  },
+  {
+   "id": "LICAO.geral_dica.1",
+   "texto": "Calma. Veja a posição inteira: onde está a guarda aberta do adversário neste round?"
+  },
+  {
+   "id": "LICAO.geral_fechamento.1",
+   "texto": "Treino concluído. Descanse a mão e volte quando quiser: o tatame está sempre aberto."
+  },
+  {
+   "id": "LICAO.geral_revisao.1",
+   "texto": "Esta lição já está feita. Repita o treino quando quiser, sem prazo e sem cobrança."
+  }
+ ],
+ "bordoes": [
+  {
+   "id": "BORDAO.acerto.1",
+   "texto": "Golpe limpo.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.2",
+   "texto": "Ponto para você.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.3",
+   "texto": "Combo bonito.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.4",
+   "texto": "Esquiva perfeita.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.alerta.1",
+   "texto": "Guarda alta.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.2",
+   "texto": "Atenção ao contra-ataque.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.3",
+   "texto": "Olha o gancho.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.4",
+   "texto": "Cuidado com o canto do ringue.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.calma.1",
+   "texto": "Respire, próximo round.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.2",
+   "texto": "Levantou, tá valendo.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.3",
+   "texto": "Volte para o centro do ringue.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.4",
+   "texto": "Gongo, recomece.",
+   "tag": "calm"
+  }
+ ]
 }
