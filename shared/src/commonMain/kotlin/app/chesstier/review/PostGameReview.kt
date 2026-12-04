@@ -53,10 +53,15 @@ data class MissedChance(val oppSan: String, val oppUci: String, val loosePiece: 
 @Serializable
 data class MoveSummary(val ply: Int, val san: String, val quality: String, val evalCp: Int?, val bestSan: String?, val loss: Double)
 
+/** O estado da revisão de uma partida: tem lances, está limpa (analisada, nada a revisar) ou a análise não existe (#834). */
+enum class ReviewAvailability { MOMENTS, CLEAN, UNAVAILABLE }
+
 @Serializable
 data class GameReview(
     val summary: String,
     val moments: List<KeyMoment>,
+    /** #834: false = o motor não analisou a partida; revisão sem lances aí é "análise indisponível", não "partida limpa". */
+    val analysisAvailable: Boolean = true,
 )
 
 object KeyMomentPicker {

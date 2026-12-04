@@ -63,7 +63,13 @@ import app.chesstier.resources.home_review_last_one
 import app.chesstier.resources.home_review_last_vs
 import app.chesstier.resources.home_review_last_vs_one
 import app.chesstier.resources.home_review_title
+import app.chesstier.ui.kit.DsButton
+import app.chesstier.resources.review_analysis_retry
+import app.chesstier.resources.review_analysis_unavailable
 import app.chesstier.resources.review_clean_game
+import app.chesstier.review.ReviewAvailability
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import app.chesstier.resources.home_tier_elo
 import app.chesstier.resources.home_hidden_name
 import app.chesstier.resources.home_hidden_portrait
@@ -109,17 +115,37 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
     }
     // #831: "Revisar partidas" nunca é um toque sem efeito; partida sem lance-chave mostra o aviso em vez de abrir.
     var cleanNotice by rememberSaveable { mutableStateOf(false) }
+    // #834: sem análise do motor a revisão não diz "limpa": avisa que a análise não está disponível e deixa tentar de novo.
+    var unavailableNotice by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     val checked = remember(actions, facade, games) {
         HomeHubActions(
             actions.onMenu, actions.onOpenLessons, actions.onTrainings,
-            { if (facade.hasReviewMoments(games.firstOrNull())) actions.onReviewGames() else cleanNotice = true },
+            {
+                val last = games.firstOrNull()
+                when (facade.reviewAvailability(last)) {
+                    ReviewAvailability.MOMENTS -> actions.onReviewGames()
+                    ReviewAvailability.CLEAN -> { unavailableNotice = false; cleanNotice = true }
+                    ReviewAvailability.UNAVAILABLE -> { cleanNotice = false; unavailableNotice = true }
+                }
+            },
         )
     }
-    HomeHubContent(state, checked, modifier, reviewNotice = cleanNotice)
+    val onRetry: () -> Unit = {
+        scope.launch {
+            val last = games.firstOrNull()
+            when (facade.retryReviewAnalysis(last)) {
+                ReviewAvailability.MOMENTS -> { unavailableNotice = false; actions.onReviewGames() }
+                ReviewAvailability.CLEAN -> { unavailableNotice = false; cleanNotice = true }
+                ReviewAvailability.UNAVAILABLE -> unavailableNotice = true
+            }
+        }
+    }
+    HomeHubContent(state, checked, modifier, reviewNotice = cleanNotice, analysisUnavailable = unavailableNotice, onRetryAnalysis = onRetry)
 }
 
 @Composable
-fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifier = Modifier, reviewNotice: Boolean = false) {
+fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifier = Modifier, reviewNotice: Boolean = false, analysisUnavailable: Boolean = false, onRetryAnalysis: () -> Unit = {}) {
     Column(
         modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
@@ -128,7 +154,7 @@ fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifi
         EloTank(state.meter)
         if (state.showTutorCard) ChapterCard(state, actions)
         BadgesStrip(state)
-        if (state.showTraining || state.showReview) LinkList(state, actions, reviewNotice)
+        if (state.showTraining || state.showReview) LinkList(state, actions, reviewNotice, analysisUnavailable, onRetryAnalysis)
     }
 }
 
@@ -243,7 +269,7 @@ private fun badgeState(slot: BadgeSlot, night: Boolean): BadgeState = when (slot
 }
 
 @Composable
-private fun LinkList(state: HomeUiState, actions: HomeHubActions, reviewNotice: Boolean) {
+private fun LinkList(state: HomeUiState, actions: HomeHubActions, reviewNotice: Boolean, analysisUnavailable: Boolean, onRetryAnalysis: () -> Unit) {
     val colors = ChessTier.colors
     Column {
         Box(Modifier.fillMaxWidth().height(HAIRLINE_WIDTH).background(colors.ink))
@@ -252,7 +278,14 @@ private fun LinkList(state: HomeUiState, actions: HomeHubActions, reviewNotice: 
         }
         state.lastGame?.let { last ->
             LinkRow(stringResource(Res.string.home_review_title), reviewSubtitle(last), actions.onReviewGames)
-            if (reviewNotice) {
+            if (analysisUnavailable) {
+                Text(
+                    stringResource(Res.string.review_analysis_unavailable),
+                    style = ChessTier.type.plate.copy(color = colors.support),
+                    modifier = Modifier.padding(top = 8.dp).testTag("review-analysis-unavailable"),
+                )
+                DsButton(stringResource(Res.string.review_analysis_retry), onRetryAnalysis, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("review-analysis-retry"))
+            } else if (reviewNotice) {
                 Text(
                     stringResource(Res.string.review_clean_game),
                     style = ChessTier.type.plate.copy(color = colors.support),

@@ -299,6 +299,8 @@
     <string name="match_review_seized_best">Chance aproveitada: você puniu o erro dele com %1$s.</string>
     <string name="match_review_seized">Chance aproveitada: você puniu o erro dele.</string>
     <string name="review_clean_game">Partida limpa, nada a revisar.</string>
+    <string name="review_analysis_unavailable">A análise ainda não está disponível: o motor está baixando a rede de análise ou falta conexão.</string>
+    <string name="review_analysis_retry">Tentar de novo</string>
     <string name="promotion_title">Promover o peão para</string>
     <string name="promotion_cancel">Cancelar</string>
     <string name="promotion_queen">Dama</string>

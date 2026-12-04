@@ -70,6 +70,8 @@ import app.chesstier.resources.match_review_seized_piece
 import app.chesstier.resources.match_review_seized_material
 import app.chesstier.resources.match_review_seized_best
 import app.chesstier.resources.match_review_seized
+import app.chesstier.resources.review_analysis_retry
+import app.chesstier.resources.review_analysis_unavailable
 import app.chesstier.resources.review_clean_game
 import app.chesstier.resources.match_review_punish
 import app.chesstier.resources.match_review_win
@@ -396,8 +398,14 @@ fun PlayScreen(
             } else if (!gameActive && teaching == null && lastReview?.moments?.isNotEmpty() == true) {
                 DsButton(if (tutorless) stringResource(Res.string.match_review_open_free) else stringResource(Res.string.match_review_open, LocalCoach.current.withArticle), { facade.openReview() }, Modifier.fillMaxWidth())
             } else if (!gameActive && teaching == null && lastReview != null) {
-                // #831: partida limpa, nada a revisar: diz isso em vez de omitir o botão sem explicação.
-                Text(stringResource(Res.string.review_clean_game), style = MaterialTheme.typography.bodyMedium.copy(color = ChessTier.colors.support), modifier = Modifier.testTag("review-clean-game"))
+                if (lastReview?.analysisAvailable == false) {
+                    // #834: sem análise do motor não dá para dizer que a partida foi limpa: avisa e oferece tentar de novo.
+                    Text(stringResource(Res.string.review_analysis_unavailable), style = MaterialTheme.typography.bodyMedium.copy(color = ChessTier.colors.support), modifier = Modifier.testTag("review-analysis-unavailable"))
+                    DsButton(stringResource(Res.string.review_analysis_retry), { scope.launch { facade.retryReviewAnalysis() } }, Modifier.fillMaxWidth().testTag("review-analysis-retry"))
+                } else {
+                    // #831: partida limpa, nada a revisar: diz isso em vez de omitir o botão sem explicação.
+                    Text(stringResource(Res.string.review_clean_game), style = MaterialTheme.typography.bodyMedium.copy(color = ChessTier.colors.support), modifier = Modifier.testTag("review-clean-game"))
+                }
             }
             swap?.let {
                 SwapBanner(
