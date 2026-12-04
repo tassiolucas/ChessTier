@@ -4,6 +4,7 @@
 #  - PR (só dígitos): usa o commit da ponta do PR;
 #  - senão resolve o commit (SHA curto, tag, branch) pelo GitHub.
 # Procura o run desse commit em tests.yml (PR) e, se não houver, em regression.yml (tag/gate), e baixa o artefato `apk-debug`.
+# Escolhe o run mais recente do SHA que tenha o artefato apk-debug não expirado (ignora cancelados e sem artefato).
 # Confere o arquivo SHA do artefato: se for de outro commit, falha (nunca testar APK de outro build).
 set -euo pipefail
 alvo="${1:?uso: apk-do-sha.sh <sha|pr|tag|branch> [pasta]}"
@@ -26,13 +27,18 @@ while :; do
   rodando=0; vistos=""
   for wf in tests.yml regression.yml; do
     # Runs do commit, do mais recente ao mais antigo (o job build pode ter passado mesmo com teste vermelho).
-    while read -r id status; do
+    # Pula run cancelado e run sem apk-debug válido (#852): olha os metadados do artefato (nome e expired=false)
+    # em vez de tentar baixar às cegas, e segue para o run anterior do mesmo SHA.
+    while read -r id status conclusao; do
       [ -n "$id" ] || continue
-      vistos="$vistos $wf#$id($status)"
+      vistos="$vistos $wf#$id($status${conclusao:+/$conclusao})"
+      [ "$conclusao" != cancelled ] || continue
+      case "$status" in queued|in_progress|waiting|pending|requested) rodando=1 ;; esac
+      n=$(gh api "repos/$repo/actions/runs/$id/artifacts?per_page=100" --jq '[.artifacts[]|select(.name=="apk-debug" and .expired==false)]|length' 2>/dev/null || echo 0)
+      [ "${n:-0}" -gt 0 ] || continue
       if gh run download "$id" -R "$repo" -n apk-debug -D "$saida" >/dev/null 2>&1; then run="$id"; break 2; fi
       rm -rf "$saida"
-      case "$status" in queued|in_progress|waiting|pending|requested) rodando=1 ;; esac
-    done < <(gh run list -R "$repo" --commit "$sha" -w "$wf" -L 10 --json databaseId,status --jq '.[]|"\(.databaseId) \(.status)"')
+    done < <(gh run list -R "$repo" --commit "$sha" -w "$wf" -L 30 --json databaseId,status,conclusion --jq '.[]|"\(.databaseId) \(.status) \(.conclusion)"')
   done
   [ -z "$run" ] || break
   if [ "$rodando" = 1 ] && awk "BEGIN{exit !($t < $espera)}"; then
