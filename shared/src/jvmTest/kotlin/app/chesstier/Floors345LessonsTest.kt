@@ -31,7 +31,7 @@ class Floors345LessonsTest {
                 "Converta a peça a mais", "Abertura Escocesa", "Defesa Escandinava", "Defesa Philidor",
             ),
             listOf("DISCOVERED_ATTACK", "DOUBLE_CHECK", "CAPTURING_DEFENDER", "TRAPPED_PIECE", "SMOTHERED_MATE", "ANASTASIA_ARABIAN_MATE", "EXPOSED_KING", "OPENING_TRAPS"),
-            listOf(10, 10, 10, 10, 6, 10, 8, 10), listOf("floor-03-built.tsv"),
+            listOf(10, 10, 10, 9, 6, 10, 8, 10), listOf("floor-03-built.tsv"),
         ),
         Floor(
             4, TutorLessons.ROBERTO, "Ginásio do Último Round",
@@ -41,7 +41,7 @@ class Floors345LessonsTest {
                 "Ganhe o final de peões", "Dama contra peça menor", "Defesa Francesa", "Defesa Caro-Kann", "Ganhe a coluna e invada",
             ),
             listOf("DEFLECTION", "ATTRACTION", "OVERLOADED_PIECE", "HOOK_BODEN_MATE", "OPPOSITION", "KEY_SQUARES", "KINGSIDE_ATTACK", "MATE_IN_THREE"),
-            List(8) { 10 },
+            listOf(10, 10, 9, 10, 10, 10, 10, 10), listOf("floor-04-built.tsv"),
         ),
         Floor(
             5, TutorLessons.LYGIA, "Estádio da Colina",
@@ -51,7 +51,7 @@ class Floors345LessonsTest {
                 "Peão passado de fora", "Cavalo ou bispo contra peões", "Gambito da Dama Recusado", "Ruy Lopez (Espanhola)", "Partida com plano",
             ),
             listOf("INTERMEZZO", "X_RAY", "CLEARANCE", "INTERFERENCE", "ADVANCED_PAWN", "DISTANT_OPPOSITION", "MORPHY_OPERA_MATE", "DOUBLE_BISHOP_MATE"),
-            List(8) { 10 },
+            List(8) { 10 }, listOf("floor-05-built.tsv"),
         ),
     )
 

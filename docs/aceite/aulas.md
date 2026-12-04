@@ -340,21 +340,24 @@
 ### AC-AUL-37: todo quebra-cabeça de uma lição exercita o tema do título, em todos os tutores
 - **Pedido:** issue #800 (Tássio, 03/12): "o tutorial comanda a torre e o bispo e a dama [...] não estão de acordo com o quebra-cabeça correspondente [...] o submapa deve ter os quebra-cabeças de acordo com os temas".
 - **Critério:**
-  - Cada posição aberta por uma parada de quebra-cabeça tem uma solução que usa o tema do título, conferida com a regra de xadrez (não pelo rótulo da posição). Sarah: Como andam torre, bispo e dama = o lance é de torre, bispo ou dama andando na linha; Como andam cavalo, rei e peão = o lance é de cavalo, rei ou peão (inclui o peão que captura na diagonal); Pegue a peça sem defesa = captura de peça sem defesa; Proteja sua peça = uma peça sua está atacada e a solução a tira do ataque ou a defende; Saia do xeque = quem joga está em xeque e a solução sai dele; Mate em 1 com a dama = a dama dá o mate; Mate na última fileira = mate com o rei adversário na última fileira; O peão vira dama = a solução promove.
+  - Cada posição aberta por uma parada de quebra-cabeça tem uma solução que usa o tema do título, conferida com a regra de xadrez (não pelo rótulo da posição). Andar 1 (Sarah): torre/bispo/dama andando na linha; cavalo/rei/peão (inclui a captura em diagonal do peão); captura de peça sem defesa; peça atacada que a solução protege; saída do xeque; mate da dama; mate na última fileira; promoção.
+  - Andares 2 a 12: o pacote só carrega a etiqueta de um tema numa posição cuja solução mostra o tema pela regra de xadrez (garfo ataca 2 peças de valor; cravada e espeto com a peça de trás alinhada; mate em 2/3/4/5 se confirma; mate do corredor na última fileira; promoção para peça menor; en passant; xeque descoberto e duplo; peça solta; os finais só com as peças daquele final; etc.). Posição que não passa perde a etiqueta, e a que não serve a nenhuma parada do andar sai do pacote. Temas de procedência (partida de mestres, Super GM) não têm regra de tabuleiro: só a etiqueta, e o PR lista quais.
+  - Títulos sem etiqueta do Lichess têm etiqueta própria derivada por regra (desesperada, xeque como resposta, peão de torre na 7ª, peça sobrecarregada) ou posições geradas e provadas por solver exato (oposição, casas-chave e oposição a distância: rei e peão contra rei).
   - **Não existe sorteio fora do tema:** tema sem posições no banco do andar não abre "qualquer quebra-cabeça"; a parada mostra a mensagem de indisponível (AC-AUL-36) e um teste reprova o tema sem banco suficiente (posições pedidas pela parada).
   - Toda parada tem posições de tema em número igual ou maior que o `positions` dela, sem contar as de outras paradas do mesmo andar.
-  - Na Sarah, o jogador joga de brancas e o tabuleiro fica do lado dele (as posições com as pretas à jogar só entram quando o tema exige).
-- **Prova:** unit (`LessonPuzzlesFollowThemeTest`, `LessonThemeCoverageTest`).
+  - Na Sarah, o jogador joga de brancas e o tabuleiro fica do lado dele.
+- **Prova:** unit (`LessonPuzzlesFollowThemeTest`, `LessonPacksFollowThemeTest`, `LessonThemeCoverageTest`); ferramenta de manutenção `PackCuratorTool`.
 - **Roteiro:** unit e desktop-print
 - **Issue/PR:** #800
-- **Status conhecido:** entregue; falta o vídeo no aparelho.
+- **Status conhecido:** entregue; falta o vídeo no aparelho. Sem regra de xadrez por falta de fonte: Lucena, Philidor, triangulação, casas correspondentes, tempos de reserva e "torre contra bispo ou cavalo" (ver tabela do PR).
 
 ### AC-AUL-38: as partidas curtas e inteiras do submapa estão de acordo com os temas daquele tutor
 - **Pedido:** issue #800 (mesmo pedido: "o jogo de acordo com os temas que aparecem nessas fases").
 - **Critério:**
-  - Cada partida curta começa de uma posição legal, fora de xeque, em que o tema do título está em jogo (valor das peças: material desigual com troca possível; roque: os dois reis no centro com direito a roque; afogado: dama contra rei só; e assim por tutor), e o jogador joga de brancas.
-  - Cada partida inteira tem comentário e abertura coerentes com o título; a tabela lição × tema do PR registra o que foi conferido e o que mudou.
-- **Prova:** unit (`LessonShortGamesFollowThemeTest`).
+  - Cada partida curta começa de uma posição legal, fora de xeque, em que o tema do título está em jogo, conferido no tabuleiro (valor das peças: cavalo a mais com captura a pesar; roque: os dois reis com direito a roque; afogado: dama contra rei só com lance que afoga; peão isolado, bispos de cores iguais ou opostas, final de torre, rei e peão vencido, e assim por tutor), e o jogador joga de brancas.
+  - O que o tutor fala ao abrir cada partida (curta ou inteira) cita o título; as falas da Sarah (abertura e subtítulo de cada partida) falam do tema e não prometem o que a partida não faz.
+  - Cada partida inteira que leva o nome de uma abertura tem essa abertura no catálogo de treino do app. As de repertório do jogador (Laura) e as de estratégia não nomeiam uma abertura.
+- **Prova:** unit, um teste por tutor (`LessonGamesFollowThemeTest`, nomes `AC-AUL-38 <tutor>`).
 - **Roteiro:** unit
 - **Issue/PR:** #800
-- **Status conhecido:** entregue; falta o vídeo no aparelho.
+- **Status conhecido:** entregue; falta o vídeo no aparelho. A partida inteira ainda começa da posição inicial: nada obriga o tutor a jogar a abertura do título (decisão de produto pendente, ver o PR).

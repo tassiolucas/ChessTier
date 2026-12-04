@@ -78,16 +78,20 @@ enum class LessonTheme(val concept: Concept?, val lichess: Set<String>) {
     OPENING_TRAPS(null, setOf("opening")),
     // Floor 4 (Roberto)
     ATTRACTION(null, setOf("attraction")),
-    OVERLOADED_PIECE(null, setOf("deflection")),
+    OVERLOADED_PIECE(null, setOf("overloadedPiece")),
+    // Curated from rows of the floor pack by chess rules (PackCuratorTool derives these tags): Lichess has no such theme.
+    DESPERADO(null, setOf("desperado")),
+    ANSWER_WITH_CHECK(null, setOf("answerCheck")),
+    ROOK_PAWN_SEVENTH(null, setOf("rookPawnSeventh")),
     HOOK_BODEN_MATE(null, setOf("hookMate", "bodenMate")),
-    OPPOSITION(null, setOf("pawnEndgame", "zugzwang")),
-    KEY_SQUARES(null, setOf("pawnEndgame")),
+    OPPOSITION(null, setOf("opposition")),
+    KEY_SQUARES(null, setOf("keySquares")),
     MATE_IN_THREE(null, setOf("mateIn3")),
     // Floor 5 (Lygia)
     X_RAY(null, setOf("xRayAttack")),
     CLEARANCE(null, setOf("clearance")),
-    // floor-05.tsv has no pawnEndgame puzzle in the band: the closest rows are the advanced-pawn ones.
-    DISTANT_OPPOSITION(null, setOf("pawnEndgame", "advancedPawn")),
+    // Built king-and-pawn positions proved by an exact solver (floor-04-built.tsv, floor-05-built.tsv): the bank has none inside the band.
+    DISTANT_OPPOSITION(null, setOf("distantOpposition")),
     MORPHY_OPERA_MATE(null, setOf("morphysMate", "operaMate")),
     DOUBLE_BISHOP_MATE(null, setOf("doubleBishopMate")),
 }
@@ -174,7 +178,7 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
                 // Quiet middlegame with queens on: look for the double attack.
                 short(11, "Ataque duplo com a dama", LessonLevel.HARD, "r3k2r/ppp2ppp/2n1bn2/3q4/3P4/2N1BN2/PPP1QPPP/R3K2R w KQkq - 0 1"),
                 // A piece up (knight): trade down and simplify.
-                short(12, "Com vantagem, troque peças", LessonLevel.HARD, "r2q1rk1/ppp2ppp/2n1b3/3pp3/3P4/2N1PN2/PPPQBPPP/R3K2R w KQ - 0 1"),
+                short(12, "Com vantagem, troque peças", LessonLevel.HARD, "r2q1rk1/ppp2ppp/4b3/3p4/3Pn3/2N1PN2/PPPQBPPP/R3K2R w KQ - 0 1"),
                 full(13, "Abertura Italiana", LessonLevel.HARD),
                 full(14, "Não caia no mate do pastor", LessonLevel.HARD),
                 full(15, "Jogo do peão da dama", LessonLevel.HARD),
@@ -210,7 +214,7 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
             ),
             listOf(
                 // Knight already on d5 with no black pawn able to kick it.
-                "O cavalo no posto avançado" to "r1bq1rk1/pp2bppp/2n1pn2/3N4/4P3/2N1B3/PPP1BPPP/R2Q1RK1 w - - 0 1",
+                "O cavalo no posto avançado" to "r1bq1rk1/pp2bppp/2np1n2/3N4/4P3/2N1B3/PPP1BPPP/R2Q1RK1 w - - 0 1",
                 // Kings on opposite wings: whoever opens the enemy king first wins the race.
                 "Roques opostos: corrida de ataques" to "r4rk1/pp2bppp/2n1pn2/q2p4/3P4/P1NBBN2/1PQ2PPP/2KR3R w - - 0 1",
                 // Lucena position: rook and pawn on the 7th against rook; build the bridge.
@@ -230,8 +234,8 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
             listOf(
                 Triple("O lance quieto", LessonTheme.QUIET_MOVE, 10),
                 Triple("Zugzwang", LessonTheme.ZUGZWANG, 10),
-                Triple("A peça desesperada", LessonTheme.SACRIFICE, 10),
-                Triple("Responda com xeque", LessonTheme.DEFENSIVE_MOVE, 10),
+                Triple("A peça desesperada", LessonTheme.DESPERADO, 10),
+                Triple("Responda com xeque", LessonTheme.ANSWER_WITH_CHECK, 10),
                 Triple("Lance de defesa preciso", LessonTheme.DEFENSIVE_MOVE, 10),
                 Triple("Triangulação", LessonTheme.PAWN_ENDGAME, 10),
                 Triple("Mate de Vukovic e mate da cauda de andorinha", LessonTheme.VUKOVIC_SWALLOWSTAIL_MATE, 10),
@@ -258,7 +262,7 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
                 Triple("Xeque descoberto", LessonTheme.DISCOVERED_CHECK, 10),
                 Triple("Combinação muito longa", LessonTheme.VERY_LONG, 10),
                 Triple("Ataque e defesa no mesmo lance", LessonTheme.INTERMEZZO, 10),
-                Triple("Peão de torre na 7ª", LessonTheme.ROOK_ENDGAME, 10),
+                Triple("Peão de torre na 7ª", LessonTheme.ROOK_PAWN_SEVENTH, 9),
                 Triple("Final de dama", LessonTheme.QUEEN_ENDGAME, 10),
                 Triple("Rompimento de peões", LessonTheme.ADVANCED_PAWN, 10),
                 Triple("Peça presa no meio de jogo", LessonTheme.TRAPPED_PIECE, 10),
@@ -290,11 +294,11 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
                 puzzles(7, "Torre contra bispo ou cavalo", LessonLevel.MEDIUM, LessonTheme.ROOK_ENDGAME, 8),
                 puzzles(8, "Ataque com peças de mestres", LessonLevel.MEDIUM, LessonTheme.MASTER, 8),
                 // Rook ending: attack one weakness, then open a second.
-                short(9, "Dois pontos fracos", LessonLevel.MEDIUM, "2r5/pp3kp1/2p2p1p/8/PP3P2/2P2KP1/7P/2R5 w - - 0 1"),
+                short(9, "Dois pontos fracos", LessonLevel.MEDIUM, "2r5/p1p2kp1/5p1p/8/P4P2/5KP1/7P/2R5 w - - 0 1"),
                 // Knight in front of the passed pawn (Nimzowitsch).
                 short(10, "Bloqueie o peão passado", LessonLevel.MEDIUM, "8/5kp1/5p1p/8/3p4/2N2P2/5KPP/8 w - - 0 1"),
                 // Quiet middlegame: rook for a minor piece to own the squares.
-                short(11, "Sacrifício de qualidade", LessonLevel.HARD, "r1bq1rk1/ppp1bppp/2n1pn2/3p4/3P4/2N1PN2/PP3PPP/R1BQ1RK1 w - - 0 1"),
+                short(11, "Sacrifício de qualidade", LessonLevel.HARD, "r1bq1rk1/pp2bppp/2n1pn2/3p4/3P4/4PN2/PP1NBPPP/2RQ1RK1 w - - 0 1"),
                 // Queen against rook: win against the tutor's defence.
                 short(12, "Dama contra torre na prática", LessonLevel.HARD, "8/8/8/8/3k4/8/r7/2Q1K3 w - - 0 1"),
                 full(13, "Estrutura Maroczy", LessonLevel.HARD),
@@ -318,7 +322,7 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
                 // Minor pieces against pawns.
                 short(9, "Peças contra peões", LessonLevel.MEDIUM, "8/5pk1/6p1/3B4/p1p5/P1P2K2/1P6/4N3 w - - 0 1"),
                 // Lasting domination for a pawn or the exchange.
-                short(10, "Sacrifício posicional", LessonLevel.MEDIUM, "r2qr1k1/1b1n1ppp/p2pbn2/1pp1p3/4P3/1BNPBN1P/PPP2PP1/R2QR1K1 w - - 0 1"),
+                short(10, "Sacrifício posicional", LessonLevel.MEDIUM, "r2q1rk1/pp2bppp/4bn2/4p3/3nP3/2N1BN1P/PPP1QPP1/3R1RK1 w - - 0 1"),
                 // Rook ending a pawn down: active rook.
                 short(11, "Final de torre prático", LessonLevel.HARD, "8/5pk1/6p1/p6p/P4P2/1r4P1/6K1/3R4 w - - 0 1"),
                 // A pawn down: resist and draw.
@@ -344,7 +348,7 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
                 // Same-coloured bishops: when does it win.
                 short(9, "Bispos de mesma cor", LessonLevel.MEDIUM, "2b5/5k2/4p1p1/1p2P1P1/1P2B3/8/5K2/8 w - - 0 1"),
                 // Material down but no way in.
-                short(10, "Construa uma fortaleza", LessonLevel.MEDIUM, "8/8/8/8/8/5k2/p7/K1B5 w - - 0 1"),
+                short(10, "Construa uma fortaleza", LessonLevel.MEDIUM, "8/8/8/8/3b4/7p/5k2/7K w - - 0 1"),
                 // Pawn down for the initiative: play to the end.
                 short(11, "Compensação pelo material", LessonLevel.HARD, "r1bq1rk1/ppp1bppp/2n1pn2/3p4/3P4/2N1PN2/PP3PPP/R1BQ1RK1 w - - 0 1"),
                 // Queen ending: active king and passed pawn against checks.
@@ -370,11 +374,11 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
                 // Pure technique with a minimal edge.
                 short(9, "Converta a vantagem mínima", LessonLevel.MEDIUM, "8/5pk1/4p1p1/3pP2p/P2P1P1P/6P1/5K2/8 w - - 0 1"),
                 // Trade one advantage for another.
-                short(10, "Troque uma vantagem por outra", LessonLevel.MEDIUM, "2rq1rk1/1b2bppp/p2ppn2/1p6/3NP3/1BN1BP2/PPPQ2PP/2KR3R w - - 0 1"),
+                short(10, "Troque uma vantagem por outra", LessonLevel.MEDIUM, "r2q1rk1/pp2bpp1/4bn2/4p3/3nP3/2N1BN1P/PPP1QPP1/3R1RK1 w - - 0 1"),
                 // Fortress or stalemate against the tutor.
-                short(11, "Salve o final perdido", LessonLevel.HARD, "8/8/8/3k4/8/1p6/1K1B4/8 w - - 0 1"),
+                short(11, "Salve o final perdido", LessonLevel.HARD, "8/8/8/3k4/8/1p6/1K6/8 w - - 0 1"),
                 // Sacrifices in sequence towards mate.
-                short(12, "Ataque sem volta", LessonLevel.HARD, "r1b2rk1/pp1nqppp/2pbpn2/3p4/2PP4/1PN1PN1P/PB1Q1PP1/R3KB1R w KQ - 0 1"),
+                short(12, "Ataque sem volta", LessonLevel.HARD, "r1bq1rk1/pppnbppp/4p3/3pP3/3P4/2NB1N2/PPP2PPP/R1BQ1RK1 w - - 0 1"),
                 full(13, "Repertório completo de brancas", LessonLevel.HARD),
                 full(14, "Repertório completo de pretas", LessonLevel.HARD),
                 full(15, "O ensaio do desafio", LessonLevel.HARD),
@@ -390,7 +394,8 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
                 puzzles(1, "Ataque descoberto", LessonLevel.EASY, LessonTheme.DISCOVERED_ATTACK, 10),
                 puzzles(2, "Xeque duplo", LessonLevel.EASY, LessonTheme.DOUBLE_CHECK, 10),
                 puzzles(3, "Tire o defensor", LessonLevel.EASY, LessonTheme.CAPTURING_DEFENDER, 10),
-                puzzles(4, "Peça presa", LessonLevel.EASY, LessonTheme.TRAPPED_PIECE, 10),
+                // Only 9 trapped pieces inside the band pass the chess rule (no safe square, won by the line), hence 9.
+                puzzles(4, "Peça presa", LessonLevel.EASY, LessonTheme.TRAPPED_PIECE, 9),
                 // Only 7 smothered mates sit inside the band, hence 6.
                 puzzles(5, "Mate sufocado", LessonLevel.EASY, LessonTheme.SMOTHERED_MATE, 6),
                 puzzles(6, "Mate de Anastasia e mate árabe", LessonLevel.MEDIUM, LessonTheme.ANASTASIA_ARABIAN_MATE, 10),
@@ -416,7 +421,7 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
             listOf(
                 puzzles(1, "Desvie o defensor", LessonLevel.EASY, LessonTheme.DEFLECTION, 10),
                 puzzles(2, "Atraia o rei para a armadilha", LessonLevel.EASY, LessonTheme.ATTRACTION, 10),
-                puzzles(3, "Peça sobrecarregada", LessonLevel.EASY, LessonTheme.OVERLOADED_PIECE, 10),
+                puzzles(3, "Peça sobrecarregada", LessonLevel.EASY, LessonTheme.OVERLOADED_PIECE, 9),
                 puzzles(4, "Mate do gancho e mate de Boden", LessonLevel.EASY, LessonTheme.HOOK_BODEN_MATE, 10),
                 puzzles(5, "Oposição", LessonLevel.EASY, LessonTheme.OPPOSITION, 10),
                 puzzles(6, "Casas-chave", LessonLevel.MEDIUM, LessonTheme.KEY_SQUARES, 10),
@@ -427,7 +432,7 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
                 // Rook to the seventh rank, where the pawns are.
                 short(10, "Torre na sétima fileira", LessonLevel.MEDIUM, "r5k1/pp3ppp/8/8/8/8/PP3PPP/3R2K1 w - - 0 1"),
                 // King and pawn against king: use the opposition to promote.
-                short(11, "Ganhe o final de peões", LessonLevel.HARD, "8/8/3k4/8/3PK3/8/8/8 w - - 0 1"),
+                short(11, "Ganhe o final de peões", LessonLevel.HARD, "8/3k4/8/8/1P1K4/8/8/8 w - - 0 1"),
                 // Queen against a lone knight: separate and capture.
                 short(12, "Dama contra peça menor", LessonLevel.HARD, "8/8/4k3/8/6n1/8/3Q4/4K3 w - - 0 1"),
                 full(13, "Defesa Francesa", LessonLevel.HARD),
@@ -449,7 +454,7 @@ class TutorLessons(val tutorId: String, val theme: String, val tutorName: String
                 puzzles(7, "Mate de Morphy e mate da Ópera", LessonLevel.MEDIUM, LessonTheme.MORPHY_OPERA_MATE, 10),
                 puzzles(8, "Mate de dois bispos", LessonLevel.MEDIUM, LessonTheme.DOUBLE_BISHOP_MATE, 10),
                 // Black has an isolated d-pawn: block it and surround it.
-                short(9, "Peão isolado: ataque e bloqueie", LessonLevel.MEDIUM, "r1bq1rk1/pp2bppp/2n2n2/3p4/3P4/2N1BN2/PP2BPPP/R2Q1RK1 w - - 0 1"),
+                short(9, "Peão isolado: ataque e bloqueie", LessonLevel.MEDIUM, "r1bq1rk1/pp2bppp/2n2n2/3p4/8/2N1BN2/PP2BPPP/R2Q1RK1 w - - 0 1"),
                 // Bishop against bishop with pawns on the colour of the bad one.
                 short(10, "Bispo bom, bispo ruim", LessonLevel.MEDIUM, "8/1p3k2/p1p1p3/2P1P3/P2P4/1B3K2/8/5b2 w - - 0 1"),
                 // The a-pawn is far from the kings: use it to pull the king away.

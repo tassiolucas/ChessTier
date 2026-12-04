@@ -10,6 +10,8 @@ import app.chesstier.coach.director.ArrowStyle
 import app.chesstier.coach.director.Intent
 import app.chesstier.review.KeyMoment
 import app.chesstier.review.KeyMomentPicker
+import app.chesstier.review.MissedChance
+import app.chesstier.review.MissedChanceNote
 import app.chesstier.review.ReviewExplainer
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
@@ -114,11 +116,34 @@ class ReviewExplainerTest {
         assertEquals(listOf("a8a1", "d1c2", "a1a2"), m.punishPv)
     }
 
+    @Test fun missedChanceShowsWhatTheOpponentLeftAndTheMoveThatWon() {
+        // AC-REV-11: "aqui o bispo dele ficou solto; dava para ganhar com Nxe4", e as setas continuam só as do jogador.
+        val m = moment(HANG_FEN, "e1d1", true, 90.0, 55.0, "c3e4", listOf("c3e4", "e8d7"))
+            .copy(bestSan = "Nxe4", missedChance = MissedChance("Bg4", "c8g4", "BISHOP"))
+        val d = ReviewExplainer.explain(m).detail
+        assertEquals(MissedChanceNote("o bispo", "Nxe4"), d.missedChance)
+        assertEquals(listOf("e1" to "d1", "c3" to "e4"), d.arrows.map { it.from to it.to }, "só o lance do jogador e o melhor para ele")
+        assertEquals(listOf(ArrowStyle.PLAYED, ArrowStyle.BEST), d.arrows.map { it.style })
+        assertTrue(d.arrows.none { it.from == "c8" || it.to == "g4" }, "nenhuma seta do lance do adversário")
+    }
+
+    @Test fun noMissedChanceNoteWhenThePlayerTookTheChance() {
+        val m = moment(HANG_FEN, "c3e4", true, 90.0, 97.0, "c3e4", listOf("c3e4"))
+        assertNull(ReviewExplainer.explain(m).detail.missedChance)
+    }
+
+    @Test fun missedChanceWithoutALoosePieceStillNamesTheWinningMove() {
+        val m = moment(HANG_FEN, "e1d1", true, 90.0, 55.0, "c3e4", listOf("c3e4"))
+            .copy(bestSan = "Nxe4", missedChance = MissedChance("Bg4", "c8g4"))
+        assertEquals(MissedChanceNote(null, "Nxe4"), ReviewExplainer.explain(m).detail.missedChance)
+    }
+
     @Test fun oldSavedMomentsWithoutTheNewFieldsStillLoad() {
         val old = """{"ply":3,"san":"Qh5","uci":"d1h5","byPlayer":true,"fenBefore":"${ChessGameStart.FEN}","quality":"GOOD","playerWinBefore":50.0,"playerWinAfter":40.0}"""
         val m = Json.decodeFromString(KeyMoment.serializer(), old)
         assertEquals(emptyList(), m.bestPv)
         assertNull(m.bestMate)
+        assertNull(m.missedChance)
         assertTrue(ReviewExplainer.explain(m).specs.isNotEmpty())
     }
 }

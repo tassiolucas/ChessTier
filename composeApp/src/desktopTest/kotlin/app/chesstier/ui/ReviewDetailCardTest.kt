@@ -6,6 +6,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.review.MissedChanceNote
 import app.chesstier.review.ReviewDetail
 import java.io.File
 import kotlin.test.Test
@@ -23,6 +24,20 @@ class ReviewDetailCardTest {
         onNodeWithText("Chance de vitória: 41% → 58%").assertExists()
         val texts = onAllNodesWithAnyText().flatMap { it }
         assertTrue(texts.none { "%%" in it }, "'%%' na tela: $texts")
+    }
+
+    @Test
+    fun missedChanceLineNamesTheLoosePieceAndTheWinningMove() = runComposeUiTest {
+        // AC-REV-11 (#772): "aqui o bispo dele ficou solto; dava para ganhar com ..." no lance seguinte do jogador.
+        val chance = detail.copy(missedChance = MissedChanceNote("o bispo", "Bxd5"))
+        setContent { ChessTierTheme(night = false) { ReviewDetailCard(chance) } }
+        onNodeWithText("Chance perdida: aqui o bispo dele ficou solto; dava para ganhar com Bxd5.").assertExists()
+    }
+
+    @Test
+    fun noMissedChanceLineWhenThePlayerTookTheChance() = runComposeUiTest {
+        setContent { ChessTierTheme(night = false) { ReviewDetailCard(detail) } }
+        assertTrue(onAllNodesWithAnyText().flatMap { it }.none { "Chance perdida" in it })
     }
 
     @Test

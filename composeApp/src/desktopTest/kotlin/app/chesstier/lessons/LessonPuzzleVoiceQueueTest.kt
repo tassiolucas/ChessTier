@@ -86,9 +86,11 @@ class LessonPuzzleVoiceQueueTest {
         setContent { ChessTierTheme(night = false) { PaperBackground { LessonPuzzleScreen(facade, raffi, raffiStop) {} } } }
         mainClock.advanceTimeBy(100)
         val deadline = System.nanoTime() + 3_000_000_000L
-        while (engine.said.isEmpty() && System.nanoTime() < deadline) { mainClock.advanceTimeBy(0); Thread.sleep(20) }
-        assertTrue(engine.said.isNotEmpty(), "com a abertura do adversário ainda rodando (100 ms de relógio), o tutor não falou nada")
-        assertTrue(engine.said.none { it.contains("O adversário jogou") }, "o treino narrou o lance do adversário: ${engine.said}")
+        // #820: o Raffi não tem voz gravada, então fala só em texto (nunca TTS): o que prova a abertura é o balão dele na tela.
+        while (facade.lessonShown.value == null && System.nanoTime() < deadline) { mainClock.advanceTimeBy(0); Thread.sleep(20) }
+        assertTrue(facade.lessonShown.value != null, "com a abertura do adversário ainda rodando (100 ms de relógio), o tutor não mostrou nada")
+        assertTrue(engine.said.isEmpty(), "tutor sem voz gravada não fala por TTS (#820): ${engine.said}")
+        assertTrue(facade.lessonShown.value?.contains("O adversário jogou") != true, "o treino narrou o lance do adversário: ${facade.lessonShown.value}")
     }
 
     private fun lessonRun(engine: SpeechEngine) = runComposeUiTest {

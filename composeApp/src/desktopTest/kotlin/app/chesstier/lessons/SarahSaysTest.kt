@@ -6,7 +6,7 @@ import androidx.compose.ui.test.runComposeUiTest
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.lessons.LessonVoice
 import app.chesstier.ui.lessons.LocalLessonVoice
-import app.chesstier.ui.lessons.SarahSays
+import app.chesstier.ui.lessons.TutorSays
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -19,7 +19,7 @@ class SarahSaysTest {
             setContent {
                 ChessTierTheme(night = false) {
                     CompositionLocalProvider(LocalLessonVoice provides LessonVoice({ text, aloud -> said += text to aloud }, cue = null, showAllAtOnce = true)) {
-                        texts.forEach { (text, speak) -> SarahSays(text, speak = speak) }
+                        texts.forEach { (text, speak) -> TutorSays(text, speak = speak) }
                     }
                 }
             }
@@ -36,7 +36,7 @@ class SarahSaysTest {
 
     @Test fun withoutVoiceTheBubbleIsStaticAndNothingIsSpoken() {
         runComposeUiTest {
-            setContent { ChessTierTheme(night = false) { SarahSays("Sem voz aqui.") } }
+            setContent { ChessTierTheme(night = false) { TutorSays("Sem voz aqui.") } }
             waitForIdle()
         }
     }
