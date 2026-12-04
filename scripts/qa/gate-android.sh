@@ -10,13 +10,13 @@
 # Vídeo (#826): a passagem pelas telas principais é gravada (adb screenrecord, ~30 s) em <out>/videos/telas.mp4; o `qa_store.py promo`
 # da Play copia essa pasta. Falha ao gravar não reprova o gate (só avisa): o vídeo é material de divulgação, não prova do app.
 # Passos: instalar, abrir, telas principais (uma vez), fala gravada da Sarah (log), sair e voltar, girar, processo morto,
-# shake do Dev Mode, logcat sem FATAL do app e sem ANR. Saída: 0 tudo ok; 1 alguma falha; 3 só nao_testado; 2 uso/ambiente.
+# shake do Dev Mode, análise disponível (rede do Stockfish pronta antes de abrir; falha se o analista não sobe), logcat sem FATAL do app e sem ANR. Saída: 0 tudo ok; 1 alguma falha; 3 só nao_testado; 2 uso/ambiente.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
 PKG=chesstier.app; MAP=$ROOT/docs/qa/mapa-de-telas.json
 APK=; OUT=; SHA=; BOX=$(hostname 2>/dev/null || echo ?); CLEAN=1; TOTAL_S=${GATE_TOTAL_S:-1800}
-EXPECT_S=${GATE_EXPECT_S:-30}; PACK_WAIT_S=${GATE_PACK_WAIT_S:-20}; VOZ_WAIT_S=${GATE_VOZ_WAIT_S:-60}
+EXPECT_S=${GATE_EXPECT_S:-30}; PACK_WAIT_S=${GATE_PACK_WAIT_S:-20}; VOZ_WAIT_S=${GATE_VOZ_WAIT_S:-60}; ANALISE_WAIT_S=${GATE_ANALISE_WAIT_S:-60}
 TELAS=${GATE_TELAS:-"home lessons-map trail-sarah academy free-play collectibles progress"}
 while [ $# -gt 0 ]; do
   case $1 in
@@ -110,6 +110,13 @@ if sem_tempo; then caso GATE-instalar nao_testado "$D" "" "limite de ${TOTAL_S}s
 elif adb install -r -g "$APK" >"$OUT/install.txt" 2>&1 && adb shell pm path $PKG 2>/dev/null | grep -q package:; then
   caso GATE-instalar ok "$D" "install.txt" "API $(adb shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r')"
 else caso GATE-instalar falha "$D" "install.txt" "$(tail -1 "$OUT/install.txt" 2>/dev/null)"; PARADO="instalação falhou"; fi
+
+# 1b. rede do motor pronta ANTES de abrir (#839): copia as redes do Stockfish para o app e marca "Wi-Fi e dados móveis" (GATE_PREP_MOTOR=0 pula)
+if [ -z "$PARADO" ] && [ "${GATE_PREP_MOTOR:-1}" = 1 ]; then
+  D="Rede do Stockfish copiada para o app e 'Wi-Fi e dados móveis' marcado (prepara-motor.sh)"
+  if bash "$HERE/prepara-motor.sh" > "$OUT/prepara-motor.txt" 2>&1; then caso GATE-motor-rede ok "$D" "prepara-motor.txt" ""
+  else caso GATE-motor-rede falha "$D" "prepara-motor.txt" "$(grep -E 'PREPARO FALHOU|SEM alcance' "$OUT/prepara-motor.txt" | tail -1)"; fi
+fi
 
 # 2. abrir (pelo ícone, como a pessoa abre)
 if passo GATE-abrir "Abre pelo ícone e mostra as Boas-vindas"; then
@@ -223,6 +230,22 @@ if passo AC-DEV-01 "$D"; then
     else caso AC-DEV-01 falha "$D" "$(shoot 08-dev-pergunta)" "o shake não abriu 'Ligar o Dev Mode?'"; fi
   fi
   snap
+fi
+
+# 8b. análise disponível (#839, AC-REV-01): abre a revisão da última partida e exige o analista Stockfish pronto com as 2 redes no logcat
+#     (tag ChessTier/Engine). Sem rede baixada, sem Wi-Fi permitido ou motor que não sobe: falha com o motivo do log.
+D="Análise disponível: revisão abre o Stockfish de análise com as 2 redes (logcat ChessTier/Engine)"
+if passo GATE-analise "$D"; then
+  adb shell am force-stop $PKG >/dev/null 2>&1; sleep 1; launcher; wait_any 60 "Início" "Boas-vindas"
+  deeplink "review/last?lastGame=1"
+  e=$(( $(now) + ANALISE_WAIT_S )); mkdir -p "$OUT/analise"
+  while [ "$(now)" -lt "$e" ]; do
+    adb logcat -b all -d -v time > "$OUT/analise/logcat.txt" 2>/dev/null
+    grep -qE 'analista pronto|analista sem rede|rede falhou|O motor de análise falhou' "$OUT/analise/logcat.txt" && break; sleep 2; done
+  adb logcat -b all -d -v time > "$OUT/analise/logcat.txt" 2>/dev/null; snap
+  r=$(python3 -I "$HERE/engine_check.py" check "$OUT/analise/logcat.txt")
+  if [ $? = 0 ]; then caso GATE-analise ok "$D" "analise/logcat.txt; $(shoot 09-analise)" "$r"
+  else caso GATE-analise falha "$D" "analise/logcat.txt; $(shoot 09-analise)" "$r"; fi
 fi
 
 # 9. logcat da sessão inteira: sem FATAL do app, sem ANR do app
