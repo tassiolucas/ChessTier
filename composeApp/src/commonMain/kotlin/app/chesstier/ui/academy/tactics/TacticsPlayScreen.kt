@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Alignment
 import app.chesstier.coach.reaction.Expression
-import app.chesstier.ui.lessons.SarahSays
+import app.chesstier.ui.lessons.TutorSays
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -293,7 +293,7 @@ private fun BoardColumnScope.Session(facade: TrainingFacade, mode: String, run: 
         run.missed -> Expression.WORRIED
         else -> Expression.NEUTRAL
     }
-    if (isTheme) SarahSays(message, mood = mood, speak = false)
+    if (isTheme) TutorSays(message, mood = mood, speak = false)
     Box(Modifier.board()) {
         ChessBoardView(
             placement = board.placement,
