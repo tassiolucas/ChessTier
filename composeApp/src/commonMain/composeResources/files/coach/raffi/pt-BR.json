@@ -199,5 +199,87 @@
     "@dry Uma peça foi com a onda. Da próxima vez, prenda ela antes."
    ]
   }
- }
+ },
+ "licoes": [
+  {
+   "id": "LICAO.l01_abertura.1",
+   "texto": "Garfo do cavalo: um lance, duas peças atacadas. O mar traz uma, a maré leva a outra."
+  },
+  {
+   "id": "LICAO.l02_abertura.1",
+   "texto": "A cravada: a peça atacada não pode sair, porque atrás dela há outra de mais valor."
+  },
+  {
+   "id": "LICAO.l03_abertura.1",
+   "texto": "O espeto é o contrário da cravada: a peça valiosa sai da frente e a de trás fica exposta."
+  },
+  {
+   "id": "LICAO.l04_abertura.1",
+   "texto": "O ponto fraco f7 só tem o rei de guarda. Veja quem mira essa casa."
+  },
+  {
+   "id": "LICAO.l05_abertura.1",
+   "texto": "Mate em 2: primeiro o lance que prepara, depois o que fecha. Sem pressa, mas sem sono."
+  },
+  {
+   "id": "LICAO.l06_abertura.1",
+   "texto": "Mate da escadinha: duas peças de linha, uma fileira de cada vez, até o rei não ter para onde ir."
+  },
+  {
+   "id": "LICAO.l07_abertura.1",
+   "texto": "En passant: o peão captura de lado, só no lance seguinte. Se não fizer na hora, a chance vai embora."
+  },
+  {
+   "id": "LICAO.l08_abertura.1",
+   "texto": "Mate do corredor em 2: o rei preso atrás dos próprios peões. Prepare o golpe e depois feche."
+  },
+  {
+   "id": "LICAO.l09_abertura.1",
+   "texto": "Nesta partida, torre e rei contra rei. Corte o rei adversário fileira por fileira, como a maré sobe."
+  },
+  {
+   "id": "LICAO.l10_abertura.1",
+   "texto": "Nesta partida, o peão corre. Conte as casas: o rei adversário alcança ou não?"
+  },
+  {
+   "id": "LICAO.l11_abertura.1",
+   "texto": "Nesta partida, a dama ataca duas coisas de uma vez. Procure o lance que dá trabalho em dois lados."
+  },
+  {
+   "id": "LICAO.l12_abertura.1",
+   "texto": "Nesta partida você está com uma peça a mais. Com vantagem, troque peças e simplifique."
+  },
+  {
+   "id": "LICAO.l13_abertura.1",
+   "texto": "Nesta partida jogamos a Abertura Italiana: centro, bispo em c4 e cavalo fora."
+  },
+  {
+   "id": "LICAO.l14_abertura.1",
+   "texto": "Nesta partida, cuidado com o mate do pastor. Defenda f7 e não caia na armadilha."
+  },
+  {
+   "id": "LICAO.l15_abertura.1",
+   "texto": "Nesta partida jogamos o peão da dama: centro firme, peças atrás dele e sem pressa."
+  },
+  {
+   "id": "LICAO.geral_acerto.1",
+   "texto": "Isso. Viu o lance de lado, que é o que quase ninguém vê."
+  },
+  {
+   "id": "LICAO.geral_acerto.2",
+   "texto": "Certo. Sem pressa e sem erro."
+  },
+  {
+   "id": "LICAO.geral_ajuda.1",
+   "texto": "Ainda não. Olhe de novo a posição: quem ataca quem?"
+  },
+  {
+   "id": "LICAO.geral_fechamento.1",
+   "texto": "Lição feita. A próxima já está esperando, e a maré não vai embora."
+  },
+  {
+   "id": "LICAO.geral_revisao.1",
+   "texto": "Esta lição já está feita. Treine de novo quando quiser."
+  }
+ ]
 }

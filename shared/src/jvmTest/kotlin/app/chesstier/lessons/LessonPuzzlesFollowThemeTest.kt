@@ -41,21 +41,22 @@ class LessonPuzzlesFollowThemeTest {
         t.lessons.mapNotNull { l -> (l.kind as? LessonFormat.Puzzles)?.let { Triple(t, l, it) } }
     }
 
-    private class Drawn(val label: String, val theme: LessonTheme, val fen: String, val solution: List<String>, val tags: Set<String>, val userWhite: Boolean)
+    private class Drawn(val label: String, val theme: LessonTheme, val fen: String, val solution: List<String>, val tags: Set<String>, val userWhite: Boolean, val lead: app.chesstier.puzzle.PuzzleLead?)
 
     /** Draws every position of every puzzle stop the way the lesson screen does, once per stop. */
     private val drawn: List<Drawn> by lazy {
         runBlocking {
+            val facades = HashMap<String, TrainingFacade>() // one per tutor: building a facade is the slow part
             puzzleStops.flatMap { (trail, stop, kind) ->
                 val full = assertNotNull(pack(floorOf(trail)), "${trail.tutorId}: no pack")
-                val facade = facade()
+                val facade = facades.getOrPut(trail.tutorId) { facade() }
                 (1..kind.positions).map { n ->
                     val label = "${trail.tutorId}/${stop.number} '${stop.name}' position $n"
                     assertTrue(facade.startTrailPuzzle(stop, trail), "$label: nothing to draw (the stop must not borrow from other themes)")
                     val run = assertNotNull(facade.puzzleRun.value, label)
                     val position = assertNotNull(full.positions.firstOrNull { it.id == run.puzzleId }, "$label: ${run.puzzleId} is not a position of the floor pack")
                     facade.endPuzzle()
-                    Drawn(label, kind.theme, run.fen, position.solution, position.themes, run.userWhite)
+                    Drawn(label, kind.theme, run.fen, position.solution, position.themes, run.userWhite, position.lead)
                 }
             }
         }
@@ -63,7 +64,7 @@ class LessonPuzzlesFollowThemeTest {
 
     @Test fun everyDrawnPositionSatisfiesTheThemeOfItsTitle() {
         val wrong = drawn.mapNotNull { d ->
-            val why = if (d.theme in ThemeRules.ruled) ThemeRules.violation(d.theme, d.fen, d.solution)
+            val why = if (d.theme in ThemeRules.ruled) ThemeRules.violation(d.theme, d.fen, d.solution, d.lead)
             else if (d.tags.none { it in d.theme.lichess }) "tags ${d.tags} do not carry ${d.theme.lichess}" else null
             why?.let { "${d.label} [${d.theme}] ${d.fen} ${d.solution.first()}: $it" }
         }

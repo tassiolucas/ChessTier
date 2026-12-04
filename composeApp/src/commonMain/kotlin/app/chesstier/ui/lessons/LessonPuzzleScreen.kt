@@ -56,7 +56,7 @@ internal const val PUZZLE_BOARD_TAG = "lesson-puzzle-board"
 /** Plays the positions of one puzzle stop; the facade owns the progress, this screen only shows it. */
 @Composable
 fun LessonPuzzleScreen(facade: TrainingFacade, trail: TutorLessons, stop: Lesson, autoSolve: Boolean = false, onBack: () -> Unit) =
-    ProvideLessonVoice(facade) { LessonPuzzleBody(facade, trail, stop, onBack, autoSolve) }
+    ProvideLessonVoice(facade, trail) { LessonPuzzleBody(facade, trail, stop, onBack, autoSolve) }
 
 @Composable
 private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: Lesson, onBack: () -> Unit, autoSolve: Boolean) {
@@ -125,7 +125,7 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
         }
         if (finished && redoIndex == null) {
             TitleLine()
-            SarahSays(lines.pick(stop.number, LessonMoment.REVIEW).orEmpty(), mood = Expression.WELCOMING)
+            TutorSays(lines.pick(stop.number, LessonMoment.REVIEW).orEmpty(), mood = Expression.WELCOMING)
             LessonDoneReview(
                 onRedo = { scope.launch { unavailable = !facade.startLessonRedo(stop, trail, restart = true); wrong = false; solvedTo = null; redoIndex = 0 } },
                 onBack = onBack,
@@ -222,7 +222,7 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
                 ),
             )
         }
-                SarahSays(message, mood = mood, speak = aloud, replay = attempts, detail = detail)
+                TutorSays(message, mood = mood, speak = aloud, replay = attempts, detail = detail)
         Box(Modifier.board()) {
         ChessBoardView(
             placement = shownGame.placement,
