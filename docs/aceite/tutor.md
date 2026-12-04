@@ -10,7 +10,8 @@
 - **Issue/PR:** #561 (épico, aberto): PR #567, #587, #591, #595, #600, #606, #615, #636, #660. Abertas: #573, #576, #581, #583, #585, #631.
 - **Status conhecido:** parcial.
   - Entregues: o diretor, a leitura de posição, o catálogo e o chip.
-  - Faltam: a tradução de abertura (#581), as personalidades dos outros tutores (#583) e o "peça de graça" falso numa troca igual (#631).
+  - Faltam: a tradução de abertura (#581) e as personalidades dos outros tutores (#583).
+  - #631: a frase do momento de ensino já é do catálogo da Sarah (`ENSINO.captura|ganho|mate|resposta.1-2`, com tag e expressão, 8 clipes no pacote `sarah/1`; nada novo para o lote 5). `SarahVoiceCoverageTest` agora trava que toda chave de `TeachingMoments.KEYS` exista no catálogo. O falso "peça de graça" numa troca de damas igual **não reproduziu**: `ExchangeBalanceEdgeCasesTest` (dama por dama com recaptura de peão, cavalo e bispo) fica como guarda. Se aparecer de novo, o QA anexa o PGN da partida.
 
 ### AC-TUT-02: opinião a cada 3 lances, com correção gradual
 - **Pedido:** comentário de opinião a cada 3 lances; "se por volta de 5 lances o desenvolvimento estiver errado, a primeira correção aparece … se pendurar uma peça, comenta na hora" (2026-11-14, roteiro anotado)
@@ -100,4 +101,16 @@
 - **Prova:** unit (`KingPawnCommentaryOrderTest`, posições de rei e peão) e cenário do simulador `final-rei-e-peao` (`CenariosFinalTest`).
 - **Roteiro:** unit e simulador (regressão)
 - **Issue/PR:** #758
+- **Status conhecido:** em PR.
+
+### AC-TUT-12: a Sarah se apresenta uma vez só (submapa); o tutorial do zero não repete
+- **Pedido:** "O banner está aparecendo 2 vezes quando entra na tela de submapa e quando clica no primeiro desafio. Ainda mais depois que a pessoa pula o tutorial do zero, está aparecendo 2 vezes. Vamos tirar esse segundo banner, deixar ela aparecendo só uma vez e esse olá, eu sou a Sara só nesse banner. Quando for o tutorial do zero, não precisa de se apresentar de novo. Ela pode só explicar de uma vez que ela vai ensinar ali do zero e que se a pessoa não quiser, ela pode pular. Só fazer o teste ali e pular para ela começar o jogo." (2026-12-03)
+- **Critério:**
+  - A apresentação da Sarah ("Oi! Eu sou a Sarah...") aparece uma única vez: no banner do submapa.
+  - Tocar no primeiro desafio (Primeiros passos / tutorial do zero) não mostra um segundo banner nem repete a apresentação, nem depois de pular o tutorial.
+  - Abrir qualquer lição (a Lição 1 depois de pular os Primeiros passos incluída), uma ou várias vezes, nunca mostra o banner de apresentação (reprovação do QA no #802).
+  - O tutorial do zero abre com uma fala só: ela vai ensinar do zero e quem já sabe pode pular. Pular leva direto à primeira lição ou jogo.
+- **Prova:** unit (`SarahApresentaUmaVezTest`; `SarahApresentaAoAbrirLicaoTest`: pular os Primeiros passos e abrir a Lição 1 duas vezes, nenhuma apresentação) e print da abertura do tutorial (retrato, paisagem e fonte 1,3).
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** PR desta entrega (Refs #527, #779)
 - **Status conhecido:** em PR.

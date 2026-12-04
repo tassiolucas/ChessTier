@@ -35,14 +35,14 @@
    "levelMin": 1,
    "levelMax": 3,
    "pgn": "e4 e5 Nf3 Nc6 Bc4 Bc5",
-   "why": "Desenvolve rápido e coloca o bispo em c4, de olho em f7, o ponto mais frágil das Pretas no começo. É a forma mais direta de pôr em prática os princípios: peças fora, centro e roque.",
+   "why": "O bispo em c4 mira f7, o peão mais frágil das Pretas no início, porque só o rei o protege. As peças saem rápido e o rei logo fica a salvo: é o jeito mais direto de seguir os princípios.",
    "whitePlans": [
-    "Montar o centro com c3 e d4, abrindo a diagonal do bispo.",
-    "Ou jogar devagar com d3, Cbd2 e h3 (Giuoco Pianissimo), guardando o bispo de c4 e preparando um ataque no rei."
+    "Jogue c3 e depois d4 para ocupar o centro e abrir a diagonal do bispo de c4. Senão, as Pretas tomam o centro primeiro e você fica apertado.",
+    "Ou jogue d3 e Cbd2 para proteger e4 sem pressa, e h3 para tirar de g4 a casa do bispo preto. Sem isso, o bispo preto em g4 prende o cavalo de f3."
    ],
    "blackPlans": [
-    "Desenvolver com ...Cf6 e ...d6 e roquear cedo.",
-    "Responder à ruptura d4 com ...exd4 e ...d5 no momento certo, ou manter o bispo com ...a6 e ...Ba7."
+    "Quando as Brancas jogam c3 e d4, responda ...exd4 e depois ...Cf6 porque assim o peão central branco some e suas peças ganham espaço.",
+    "Quando as Brancas jogam d3, responda ...Cf6 e ...d6 para guardar o peão de e5 e liberar o bispo de c8. Senão, o centro preto fica fraco."
    ],
    "structure": "Centro aberto depois de c3 e d4, com peças ativas; no Pianissimo a estrutura fica fechada, com peões em e4 e e5 e jogo de manobras.",
    "variations": [
@@ -73,14 +73,14 @@
    "levelMin": 2,
    "levelMax": 3,
    "pgn": "e4 e5 Nf3 Nc6 Bc4 Bc5 b4",
-   "why": "Sacrifica o peão b para ganhar tempo: depois de ...Bxb4, c3 e d4 constroem um grande centro com ataque rápido.",
+   "why": "As Brancas oferecem o peão b para ganhar lances úteis: se o bispo preto o captura, c3 e d4 montam um grande centro e as peças brancas ficam muito ativas.",
    "whitePlans": [
-    "Jogar c3 e d4 com o tempo ganho e mirar f7 e o rei.",
-    "Manter as peças ativas em vez de recuperar o peão logo."
+    "Se as Pretas capturarem em b4, jogue c3 para atacar o bispo e d4 para ocupar o centro. Sem isso, o peão a menos não vale a pena.",
+    "Jogue O-O e Ba3 para guardar seu rei e prender o rei preto no centro, sem casa segura. Sem isso, as Pretas devolvem o peão e escapam."
    ],
    "blackPlans": [
-    "Aceitar o peão, devolver material no momento certo (...d6, ...Bb6) e roquear.",
-    "Neutralizar o centro com ...d5 quando for seguro."
+    "Quando as Brancas jogam b4, responda ...Bxb4 porque ganha um peão. Depois de c3, recue com ...Ba5 para o bispo não ser capturado.",
+    "Quando as Brancas jogam d4, responda ...d6 para firmar o peão de e5 e ...Cf6 para pôr o cavalo em jogo. Senão, o centro branco avança e destrói o seu."
    ],
    "structure": "Centro com peões em d4 e e4 contra um peão a menos, compensado por desenvolvimento e iniciativa.",
    "variations": [],
@@ -95,14 +95,14 @@
    "levelMin": 1,
    "levelMax": 3,
    "pgn": "e4 e5 Nf3 Nc6 Bc4 Nf6",
-   "why": "As Pretas contra-atacam e4 em vez de defender passivamente; a posição fica tática desde cedo.",
+   "why": "Em vez de só defender e5, as Pretas atacam o peão de e4 com o cavalo de f6. A partida fica aguda cedo, e quem conhece as ideias leva vantagem.",
    "whitePlans": [
-    "Atacar f7 com Cg5, ou jogar com calma com d3.",
-    "Aproveitar o tempo ganho se as Pretas errarem com ...Cxd5."
+    "Jogue Cg5 para atacar f7 com o cavalo e o bispo juntos. Senão, a ameaça some e as Pretas jogam em paz.",
+    "Ou jogue d3 e O-O para proteger e4 e guardar o rei antes da luta. Sem isso, o peão de e4 cai e o rei fica no centro."
    ],
    "blackPlans": [
-    "Responder a Cg5 com ...d5 e, depois de exd5, jogar ...Ca5, devolvendo o peão por iniciativa.",
-    "Evitar ...Cxd5, que abre caminho para o Fígado Frito."
+    "Quando as Brancas jogam Cg5, responda ...d5 para bloquear o bispo de c4. Depois de exd5, jogue ...Ca5 para expulsar o bispo e evite ...Cxd5, que abre a porta para Cxf7.",
+    "Quando as Brancas jogam d3, responda ...Be7 e ...O-O para guardar o rei e deixar as peças prontas. Sem isso, o rei preto fica no centro e sob ataque."
    ],
    "structure": "Centro aberto; as peças se movem rápido e o rei de f7 e o de e1 são os alvos.",
    "variations": [
@@ -133,14 +133,14 @@
    "levelMin": 2,
    "levelMax": 4,
    "pgn": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7",
-   "why": "O bispo ataca o cavalo que defende e5. Não há ameaça imediata, mas a pressão de longo prazo faz da Espanhola a abertura mais estudada do xadrez.",
+   "why": "O bispo de b5 ataca o cavalo de c6, que protege o peão de e5. Não há ameaça imediata, mas a pressão dura a partida toda; por isso é a abertura mais estudada.",
    "whitePlans": [
-    "Jogar c3 e d4 para formar o centro e Te1 para apoiar e4.",
-    "Manobrar o cavalo (Cbd2–f1–g3) e atacar no flanco do rei ou ampliar o espaço na ala da dama."
+    "Jogue Te1 para proteger o peão de e4. Sem isso, ele fica fraco diante do ataque do cavalo de f6.",
+    "Jogue c3 e d4 para ocupar o centro com peões e dar espaço ao bispo de c1. Senão, as Pretas jogam d5 e igualam o centro."
    ],
    "blackPlans": [
-    "Expulsar o bispo com ...a6 e ...b5, desenvolver ...Be7 e roquear.",
-    "Preparar ...d6 e a ruptura ...d5, ou a manobra ...Ca5–c4."
+    "Quando as Brancas jogam Te1, responda ...b5 para expulsar o bispo e ...d6 para firmar e5. Senão, o bispo continua pressionando o cavalo de c6.",
+    "Quando as Brancas jogam c3 e d4, responda ...O-O para guardar o rei e ...d6 para segurar o peão de e5. Sem isso, o rei fica no centro quando o jogo abrir."
    ],
    "structure": "Estrutura fechada com peões em e4 e e5; a luta é pelo centro e pelo cavalo de c6.",
    "variations": [
@@ -176,14 +176,14 @@
    "levelMin": 2,
    "levelMax": 3,
    "pgn": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4",
-   "why": "Abre o centro já no 3º lance: as Brancas trocam o peão d por e5 e ganham desenvolvimento livre, fugindo da teoria densa da Espanhola.",
+   "why": "As Brancas abrem o centro já no 3º lance: trocam o peão de d4 e ficam com um cavalo muito ativo no meio do tabuleiro. É jogo livre, com menos teoria que a Espanhola.",
    "whitePlans": [
-    "Desenvolver rápido com Be3, Cc3 e Bc4 ou Be2.",
-    "Trocar o cavalo por c6 e jogar e5 para atacar."
+    "Jogue Bc4 e Cc3 para pôr as peças em jogo e mirar f7. Senão, o centro aberto favorece quem sair primeiro.",
+    "Jogue Cxc6 para estragar os peões pretos e e5 para ganhar espaço e atacar. Sem isso, o cavalo de d4 vira alvo do bispo preto."
    ],
    "blackPlans": [
-    "Pressionar e4 com ...Cf6 ou ...Bc5.",
-    "Equilibrar com ...d5 no momento certo."
+    "Quando as Brancas jogam Cc3, responda ...Bc5 para atacar o cavalo de d4 e ...Cf6 para atacar e4. Senão, as Brancas ocupam o centro em paz.",
+    "Quando as Brancas jogam Cxc6, responda ...bxc6 para guardar o centro com peões. Depois de e5, responda ...De7 para atacar o peão avançado. Senão, ele ganha espaço."
    ],
    "structure": "Centro aberto e simétrico, sem peões fixos; vence quem desenvolve melhor.",
    "variations": [
@@ -204,14 +204,14 @@
    "levelMin": 2,
    "levelMax": 2,
    "pgn": "e4 e5 Nf3 Nc6 c3 Nf6 d4 Nxe4",
-   "why": "Prepara o centro d4 com c3 antes de abrir o jogo; é uma ideia simples e lógica, embora as Pretas tenham boas respostas.",
+   "why": "O peão de c3 prepara d4 para ocupar o centro sem trocas cedo. A ideia é simples, mas tira a melhor casa do cavalo de b1.",
    "whitePlans": [
-    "Jogar d4 e ocupar o centro, depois desenvolver Bb5 ou Bd3.",
-    "Aproveitar a coluna e se as Pretas trocarem cedo."
+    "Jogue d5 para atacar o cavalo de c6 e ganhar espaço. Sem isso, o peão de e5 captura em d4 e as Pretas ficam com um peão a mais.",
+    "Jogue Cxe5 para recuperar o peão perdido e pôr o cavalo no centro. Senão, as Brancas ficam um peão atrás sem compensação."
    ],
    "blackPlans": [
-    "Responder com ...d5 ou ...Cf6 e atacar e4 de imediato.",
-    "Manter o equilíbrio e roquear."
+    "Quando as Brancas jogam d5, responda ...Ce7 para salvar o cavalo de c6, que o peão de d5 ataca. Senão, as Brancas ganham uma peça.",
+    "Quando as Brancas jogam Cxe5, responda ...d6 para atacar o cavalo avançado e obrigá-lo a recuar. Sem isso, ele ataca f7."
    ],
    "structure": "Centro aberto; o peão de c3 tira a boa casa do cavalo da dama das Brancas.",
    "variations": [],
@@ -226,14 +226,14 @@
    "levelMin": 1,
    "levelMax": 2,
    "pgn": "e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5",
-   "why": "Desenvolvimento puro e simétrico: cada lado põe os dois cavalos. Ensina o valor de cada tempo.",
+   "why": "Cada lado põe os dois cavalos em jogo e protege o centro. É a abertura ideal para ver o valor de cada lance: quem aproveita melhor o próximo ganha vantagem.",
    "whitePlans": [
-    "Cravar o cavalo de c6 com Bb5 (Espanhola de Quatro Cavalos) e roquear.",
-    "Ou abrir com d4 (Escocesa de Quatro Cavalos)."
+    "Jogue O-O e d3 para guardar o rei e firmar o peão de e4. Senão, as Pretas atacam e4 e o rei branco fica no centro.",
+    "Jogue Bg5 depois de d3 para prender o cavalo de f6 e aumentar a pressão sobre o centro. Sem isso, as Pretas jogam em paz."
    ],
    "blackPlans": [
-    "Responder com ...Bb4 e simetria, ou ...Cd4 para trocar peças.",
-    "Roquear cedo e igualar."
+    "Quando as Brancas jogam O-O, responda ...Bb4 e ...O-O para prender o cavalo de c3 e guardar o rei. Senão, as Brancas ficam com a vantagem de espaço.",
+    "Quando as Brancas jogam d3, responda ...d6 para firmar e5 e abrir o bispo de c8. Senão, as Brancas ocupam a casa d5 com um cavalo."
    ],
    "structure": "Simétrica, centro fechado em e4/e5; a diferença vem de quem usa melhor as peças menores.",
    "variations": [
@@ -254,14 +254,14 @@
    "levelMin": 2,
    "levelMax": 3,
    "pgn": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5",
-   "why": "As Pretas devolvem a cortesia e contra-atacam o peão de e4; o resultado é uma posição simétrica e muito sólida.",
+   "why": "As Pretas copiam o plano das Brancas e atacam e4, em vez de defender e5. O jogo fica simétrico e muito sólido, difícil de atacar.",
    "whitePlans": [
-    "Manter a pequena vantagem de espaço com d4, Bd3 e Cc3, depois roquear.",
-    "Trocar peças e evitar que as Pretas igualem sem dificuldade."
+    "Jogue Cc3 para atacar o cavalo de e4 e forçar a troca. Senão, ele fica forte no centro.",
+    "Jogue Bd3 e O-O para pôr o bispo em jogo e guardar o rei. Sem isso, as Pretas igualam sem dificuldade."
    ],
    "blackPlans": [
-    "Responder 3.Cxe5 com ...d6! (não ...Cxe4) e só então capturar e4.",
-    "Igualar com ...d5, ...Bd6 e roque."
+    "Quando as Brancas jogam Bd3, responda ...Be7 e ...Cc6 para pôr as peças em jogo e atacar d4. Senão, as Brancas ganham pressão.",
+    "Quando as Brancas jogam Cc3, responda ...Cxc3 para trocar o cavalo que ataca o seu. Depois de bxc3, jogue ...Be7 e ...O-O para guardar o rei. Sem isso, perde-se o controle do centro."
    ],
    "structure": "Estrutura simétrica depois das trocas; o cavalo de e4 e o bispo de d6 são as peças-chave.",
    "variations": [],
@@ -281,14 +281,14 @@
    "levelMin": 1,
    "levelMax": 2,
    "pgn": "e4 e5 Nf3 d6 d4 Nf6 Nc3 Nbd7",
-   "why": "Defende e5 com um peão, como pregava Philidor: sólida e simples, mas passiva — as Brancas ficam com mais espaço.",
+   "why": "As Pretas defendem e5 com um peão em d6, como pregava Philidor. É simples e sólido, mas as Brancas ficam com mais espaço.",
    "whitePlans": [
-    "Jogar d4, desenvolver Bc4 (olhando f7) e ampliar o espaço.",
-    "Roquear e, se possível, atacar com f4 e Dd3."
+    "Jogue Bc4 para mirar f7 e ganhar pressão sobre o rei preto. Senão, as Pretas ficam sem problemas.",
+    "Jogue O-O e De2 para guardar o rei e proteger e4. Sem isso, e4 fica fraco contra os cavalos pretos."
    ],
    "blackPlans": [
-    "Manter e5 com ...Cbd7 e ...c6 e desenvolver sem pressa.",
-    "Cuidar do bispo e evitar a armadilha de Légal."
+    "Quando as Brancas jogam Bc4, responda ...Be7 e ...O-O para guardar o rei. Sem isso, o rei preto fica no centro e sofre ataques.",
+    "Quando as Brancas jogam De2, responda ...c6 e ...Dc7 para segurar e5 com peças. Senão, o centro se abre contra você."
    ],
    "structure": "Peões em d6 e e5 contra e4 e d4; as Pretas ficam atrás no espaço, mas sem pontos fracos.",
    "variations": [],
@@ -308,14 +308,14 @@
    "levelMin": 2,
    "levelMax": 2,
    "pgn": "e4 e5 Nc3 Nf6 f4",
-   "why": "O cavalo em c3 prepara f4 sem bloquear o peão f, uma versão \"segura\" do Gambito do Rei.",
+   "why": "O cavalo de c3 prepara f4 sem fechar a casa do cavalo de g1. É uma versão segura do Gambito do Rei: as Brancas ficam prontas para atacar.",
    "whitePlans": [
-    "Jogar f4 e d3, ou Bc4 com ataque a f7.",
-    "Abrir a coluna f e roquear curto."
+    "Jogue Cf3 para guardar o centro e ajudar a guardar o rei. Senão, as Pretas pegam o peão de f4 e ficam melhor.",
+    "Jogue d4 e Bd3 para ocupar o centro e mirar o rei preto. Sem isso, o peão preto de d5 iguala o centro."
    ],
    "blackPlans": [
-    "Reagir ao centro com ...d5 central e ...Cc6.",
-    "Capturar e4 só quando seguro, e responder à f4 com ...exf4."
+    "Quando as Brancas jogam Cf3, responda ...d5 para atacar e4. Depois de exd5, jogue ...Cxd5 para recuperar o peão e abrir o centro.",
+    "Quando as Brancas jogam Bc4, responda ...Cxe4 para ganhar um peão e atacar o cavalo de c3. Senão, o centro branco cresce."
    ],
    "structure": "Estrutura aberta no flanco do rei se f4 sair; o centro decide quem tem a iniciativa.",
    "variations": [],
@@ -335,14 +335,14 @@
    "levelMin": 2,
    "levelMax": 3,
    "pgn": "e4 e5 f4 exf4 Nf3 d6",
-   "why": "Um gambito romântico: as Brancas oferecem o peão f para desviar e5 e ocupar o centro com d4, abrindo a coluna f para atacar.",
+   "why": "As Brancas oferecem o peão de f4 para ganhar o centro com d4 e abrir a coluna f, onde a torre atacará o rei preto. É um jogo de ataque desde o primeiro lance.",
    "whitePlans": [
-    "Construir o centro com d4 e Bc4, recuperando o peão de f4 depois.",
-    "Atacar f7 e o rei com a coluna f aberta."
+    "Jogue d4 e Bxf4 para ocupar o centro e recuperar o peão de f4. Sem isso, as Pretas ficam com um peão extra.",
+    "Jogue Bc4 e O-O para a torre ir à coluna f e atacar f7. Senão, o ataque perde força."
    ],
    "blackPlans": [
-    "Segurar o peão com ...g5 ou devolvê-lo com ...d5 para neutralizar o ataque.",
-    "Roquear cedo ou manter o rei no centro com cuidado."
+    "Quando as Brancas jogam d4, responda ...g5 para guardar o peão de f4. Depois ...Bg7 para pressionar d4. Senão, o peão cai.",
+    "Quando as Brancas jogam Bc4, responda ...Cf6 para atacar e4 e pôr uma peça em jogo. Sem isso, as Brancas ocupam o centro com calma."
    ],
    "structure": "Centro branco móvel contra peão a mais das Pretas; a segurança do rei decide.",
    "variations": [
@@ -363,14 +363,14 @@
    "levelMin": 1,
    "levelMax": 2,
    "pgn": "e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2",
-   "why": "Dá dois peões por desenvolvimento e ataque: boa lição sobre o valor do tempo.",
+   "why": "As Brancas dão dois peões para colocar os bispos em diagonais longas contra o rei preto. É uma lição sobre o valor de cada lance na abertura.",
    "whitePlans": [
-    "Desenvolver com Bc4 e Bb2 e atacar f7 e g7.",
-    "Ocupar o centro e usar as colunas abertas."
+    "Jogue Cf3 e O-O para pôr as peças em jogo e atacar logo. Senão, as Pretas devolvem os peões e ficam melhor.",
+    "Jogue Cc3 para juntar o cavalo aos dois bispos e atacar o centro. Sem isso, os bispos sozinhos não bastam."
    ],
    "blackPlans": [
-    "Aceitar o material, devolver peões no momento certo e trocar peças.",
-    "Defender com ...d5 e ...Cf6 para neutralizar as diagonais."
+    "Quando as Brancas jogam Cf3, responda ...d5 para atacar o bispo de c4 e frear o centro. Senão, as Brancas atacam f7.",
+    "Quando as Brancas jogam Cc3, responda ...Cf6 e ...Bb4 para pôr as peças em jogo e incomodar o cavalo. Sem isso, o ataque branco fica forte."
    ],
    "structure": "Centro aberto; as Brancas têm dois bispos ativos contra dois peões a menos.",
    "variations": [],
@@ -385,14 +385,14 @@
    "levelMin": 3,
    "levelMax": 4,
    "pgn": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6",
-   "why": "O lance ...a6 impede Cb5 e Bb5, prepara ...e5 ou ...b5 e deixa as Pretas flexíveis para lutar por vitória com as peças pretas.",
+   "why": "O lance ...a6 impede Cb5 e Bb5, que atrapalhariam as Pretas, e prepara ...e5 ou ...b5. Deixa as Pretas flexíveis para lutar pela vitória.",
    "whitePlans": [
-    "Atacar o flanco do rei com Be3, f3, Dd2 e roque longo, ou com Bg5 e f4.",
-    "Ou jogar Be2 e O-O com plano posicional."
+    "Jogue Be3, f3 e Dd2, depois O-O-O (rei para c1 e torre para d1) para atacar o rei preto com g4 e h4. Senão, as Pretas contra-atacam primeiro.",
+    "Ou jogue Be2 e O-O para guardar o rei e jogar sem pressa. Sem isso, o rei fica no centro durante o ataque preto."
    ],
    "blackPlans": [
-    "Contra-atacar na ala da dama com ...b5, ...Bb7 e a coluna c.",
-    "Jogar ...e5 para fixar o centro ou ...e6 para a estrutura de Scheveningen."
+    "Quando as Brancas jogam Be3 e Dd2, responda ...e5 para expulsar o cavalo de d4 e ...Be7 para pôr o bispo em jogo. Senão, o cavalo domina o centro.",
+    "Quando as Brancas jogam Be2, responda ...b5 e ...Bb7 para ganhar espaço do lado da dama e vigiar a diagonal grande. Sem isso, as Brancas atacam sem resistência."
    ],
    "structure": "Assimetria: as Pretas têm uma maioria na ala da dama e a coluna c semiaberta; as Brancas têm espaço no centro.",
    "variations": [
@@ -418,14 +418,14 @@
    "levelMin": 3,
    "levelMax": 3,
    "pgn": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6",
-   "why": "O fianchetto do bispo de g7 cria uma longa diagonal contra d4 e b2; a posição leva a uma corrida de ataques.",
+   "why": "O bispo de g7 fica numa diagonal longa que mira d4 e b2. As Pretas aceitam uma corrida: cada lado ataca o rei do outro.",
    "whitePlans": [
-    "Ataque Iugoslavo: Be3, f3, Dd2, O-O-O e h4–h5 contra o rei.",
-    "Ou o Maroczy com c4 para controlar d5 e b5."
+    "Jogue Be3, f3 e Dd2, depois O-O-O (rei para c1 e torre para d1) para atacar com h4 e h5 contra o rei preto. Senão, o bispo de g7 pressiona sua posição.",
+    "Jogue Bc4 para mirar f7 e ajudar o ataque. Sem isso, o bispo preto em g7 ganha a corrida de ataques."
    ],
    "blackPlans": [
-    "Contra-atacar na coluna c e no flanco da dama (...Tc8, ...Ca5, sacrifício de qualidade em c3).",
-    "Usar a diagonal do bispo de g7 e trocar as peças atacantes."
+    "Quando as Brancas jogam Be3, responda ...Bg7 e ...O-O para guardar o rei e usar a grande diagonal do bispo. Senão, o rei fica exposto.",
+    "Quando as Brancas jogam Be3, Dd2 e O-O-O, responda ...Cc6, ...Bd7 e ...Tc8 para atacar pela coluna c, onde o rei branco mora. Sem isso, o ataque branco chega primeiro."
    ],
    "structure": "Peões das Pretas em d6, e7, f7, g6 e h7; o bispo g7 é a peça-chave, e o rei roqueado fica exposto à investida h4.",
    "variations": [
@@ -446,14 +446,14 @@
    "levelMin": 3,
    "levelMax": 3,
    "pgn": "e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nf6 Nc3 d6",
-   "why": "Monta o \"pequeno centro\" ...d6/...e6, uma estrutura sólida que deixa as Pretas esperarem o ataque e contra-atacarem depois.",
+   "why": "Os peões em d6 e e6 formam um bloco sólido: as Pretas esperam o ataque e contra-atacam no centro com ...d5 na hora certa.",
    "whitePlans": [
-    "Ataque Keres (g4) ou o plano clássico com Be2, f4 e O-O.",
-    "Ocupar o espaço e atacar o flanco do rei."
+    "Jogue g4 e g5 para expulsar o cavalo de f6, que protege o rei preto. Senão, as Pretas liberam seu jogo sem dificuldade.",
+    "Jogue Be2, O-O e f4 para ganhar espaço e atacar do lado do rei. Sem isso, o centro preto se solta."
    ],
    "blackPlans": [
-    "Segurar o centro com ...Cc6, ...a6 e ...Dc7 e romper com ...d5 na hora certa.",
-    "Aguentar a fase de ataque e trocar peças."
+    "Quando as Brancas jogam g4, responda ...a6 e ...Cc6 para ter lances úteis e atacar o cavalo de d4 antes de reagir a g5. Senão, g5 vem com força.",
+    "Quando as Brancas jogam Be2 e O-O, responda ...Cc6 e ...Dc7 para guardar o centro e preparar ...d5. Sem isso, os peões pretos ficam travados."
    ],
    "structure": "Peões em d6 e e6 formam um bloco sólido; a ruptura ...d5 é o grande objetivo.",
    "variations": [
@@ -474,14 +474,14 @@
    "levelMin": 3,
    "levelMax": 4,
    "pgn": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5",
-   "why": "As Pretas aceitam uma casa fraca em d5 e um peão atrasado em d6 em troca de atividade e do par de bispos.",
+   "why": "As Pretas aceitam uma casa fraca em d5 e um peão atrasado em d6 em troca de peças ativas e dos dois bispos.",
    "whitePlans": [
-    "Instalar um cavalo em d5 e atacar o peão d6 com a dama e a torre.",
-    "Jogar com cuidado para não perder a iniciativa."
+    "Jogue Cdb5 para ameaçar Cc7+ e forçar as Pretas a defender a casa c7. Senão, o cavalo branco ganha a torre.",
+    "Jogue Cd5 para instalar o cavalo em d5, onde nenhum peão preto o expulsa. Sem isso, a casa d5 fica sob controle preto."
    ],
    "blackPlans": [
-    "Usar a coluna f, a ruptura ...f5 e as peças ativas para compensar a fraqueza em d5.",
-    "Trocar o cavalo de d5 quando possível."
+    "Quando as Brancas jogam Cdb5, responda ...d6 para fechar a casa c7 e tirar o cavalo da ameaça. Senão, o cavalo branco ganha a torre em c7.",
+    "Quando as Brancas jogam Cdb5 e Bg5, responda ...d6, ...a6 e ...b5 para chutar o cavalo de b5 e ganhar espaço. Senão, o cavalo fica firme em b5."
    ],
    "structure": "Peões das Pretas em d6 e e5 contra e4; a casa d5 é um posto avançado para as Brancas.",
    "variations": [
@@ -502,14 +502,14 @@
    "levelMin": 2,
    "levelMax": 3,
    "pgn": "e4 c5 c3 Nf6 e5 Nd5 d4 cxd4",
-   "why": "Prepara d4 já no segundo lance, para ocupar o centro com peões sem entrar na teoria da Siciliana Aberta.",
+   "why": "O peão de c3 prepara d4 já no 2º lance, para ocupar o centro com peões sem entrar na teoria da Siciliana Aberta.",
    "whitePlans": [
-    "Construir o centro com d4, desenvolver Cf3, Bc4 e roquear.",
-    "Avançar o peão e5 quando for útil e atacar o rei."
+    "Jogue cxd4 para recuperar o peão e ficar com dois peões no centro. Senão, as Brancas ficam um peão atrás.",
+    "Jogue Cf3 e Bc4 para atacar o cavalo de d5, a peça preta mais avançada. Sem isso, ele fica forte no centro."
    ],
    "blackPlans": [
-    "Responder com ...Cf6 e ...d5, ou capturar com ...cxd4 e atacar o centro com ...Cc6.",
-    "Equilibrar com o peão d6 e ...Cb6."
+    "Quando as Brancas jogam cxd4, responda ...d6 para atacar o peão de e5 e ...Cc6 para pressionar d4. Senão, o peão de e5 ganha espaço.",
+    "Quando as Brancas jogam Cf3, responda ...Cc6 e ...e6 para pressionar d4 e proteger o cavalo de d5. Sem isso, o cavalo de d5 fica atacado."
    ],
    "structure": "As Brancas têm um peão extra no centro (d4 e e4); as Pretas contam com a coluna c e a ruptura ...d5.",
    "variations": [
@@ -530,14 +530,14 @@
    "levelMin": 2,
    "levelMax": 3,
    "pgn": "e4 c5 Nf3 Nc6 Bb5 g6",
-   "why": "As Brancas trocam o bispo pelo cavalo e deixam as Pretas com peões dobrados, jogando uma luta posicional em vez de teoria.",
+   "why": "As Brancas trocam o bispo pelo cavalo de c6 e deixam as Pretas com peões dobrados (dois na mesma coluna): luta de posição em vez de teoria.",
    "whitePlans": [
-    "Trocar o bispo em c6 e jogar d3, Cc3, h3 com plano tranquilo.",
-    "Aproveitar os peões dobrados das Pretas na ala da dama."
+    "Jogue Bxc6 para deixar as Pretas com peões dobrados (dois na mesma coluna), mais difíceis de defender. Senão, as Pretas ficam com a estrutura intacta.",
+    "Jogue O-O e Te1 para guardar o rei, e c3 e d4 para ocupar o centro. Sem isso, as Pretas controlam a casa d4."
    ],
    "blackPlans": [
-    "Pegar com ...dxc6 e obter o par de bispos e um centro móvel.",
-    "Atacar com ...Bg7 e ...Cf6 e responder com ...e5."
+    "Quando as Brancas jogam Bxc6, responda ...dxc6 porque abre o bispo de c8 e dá um centro móvel. Senão, a estrutura preta fica pior.",
+    "Quando as Brancas jogam O-O, responda ...Bg7 e ...Cf6 para guardar o rei e atacar e4. Sem isso, o rei preto fica no centro."
    ],
    "structure": "Estrutura das Pretas com peões dobrados em c6 e c5, compensada pelos bispos.",
    "variations": [
@@ -558,14 +558,14 @@
    "levelMin": 2,
    "levelMax": 3,
    "pgn": "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 d6",
-   "why": "As Brancas dão o peão de c para ter peças ativas e rápido desenvolvimento contra um rei ainda sem roque.",
+   "why": "As Brancas dão o peão de c para ter peças ativas e saída rápida contra um rei preto ainda no centro.",
    "whitePlans": [
-    "Desenvolver Bc4, O-O e Dd3, ocupando as colunas d e e.",
-    "Atacar f7 e jogar e5 no momento certo."
+    "Jogue Bc4 e O-O para pôr o bispo em jogo e guardar o rei. Sem isso, o peão sacrificado não vale a pena.",
+    "Jogue Bf4 e De2 para atacar o peão de d6 e abrir caminho para a torre. Senão, as Pretas ficam em paz."
    ],
    "blackPlans": [
-    "Aceitar o peão, trocar peças e roquear depressa.",
-    "Devolver o peão para neutralizar o ataque."
+    "Quando as Brancas jogam Bc4, responda ...e6 para fechar a diagonal do bispo e proteger o rei, e ...Cf6 para pôr o cavalo em jogo. Senão, f7 sofre.",
+    "Quando as Brancas jogam Bf4, responda ...e5 para expulsar o bispo e fechar a diagonal. Senão, o bispo ataca d6."
    ],
    "structure": "Estruturas abertas; as Brancas têm uma peça a mais desenvolvida em troca do peão.",
    "variations": [],
@@ -580,14 +580,14 @@
    "levelMin": 2,
    "levelMax": 4,
    "pgn": "e4 e6 d4 d5 Nc3 Nf6 e5 Nfd7",
-   "why": "As Pretas contestam o centro com uma estrutura sólida; o preço é o bispo de c8 preso atrás da cadeia e6/d5.",
+   "why": "As Pretas disputam o centro com o peão d5 e seguram e6; o preço é o bispo de c8, preso atrás dos peões.",
    "whitePlans": [
-    "Avançar e5 para ganhar espaço e atacar com f4, Cf3 e Dg4.",
-    "Ou trocar em d5 e jogar com calma."
+    "Jogue f4 e Cf3 para sustentar o peão de e5 e ganhar espaço. Senão, as Pretas atacam e5 e o centro cai.",
+    "Jogue Be3 e Cf3 para guardar d4, o peão que sustenta e5. Sem isso, o ataque preto a d4 derruba o centro."
    ],
    "blackPlans": [
-    "Atacar a base da cadeia de peões (d4) com ...c5 e ...Cc6, depois a ponta (e5) com ...f6.",
-    "Ativar o bispo de c8 com ...b6 e ...Ba6 ou ...Bd7."
+    "Quando as Brancas jogam f4, responda ...c5 para atacar o peão de d4, que sustenta e5. Senão, as Brancas ficam com muito espaço.",
+    "Quando as Brancas jogam Cf3, responda ...c5 para atacar d4, depois ...Cc6 e ...Db6 para pressionar d4 e o peão de b2. Sem isso, d4 fica tranquilo."
    ],
    "structure": "Cadeia branca d4–e5 contra a cadeia preta d5–e6; as Pretas atacam a base, as Brancas atacam o rei.",
    "variations": [
@@ -613,14 +613,14 @@
    "levelMin": 2,
    "levelMax": 3,
    "pgn": "e4 c6 d4 d5 Nc3 dxe4 Nxe4",
-   "why": "Como a Francesa, mas o bispo de c8 sai antes de ...e6; a estrutura é muito sólida e o final costuma ser bom para as Pretas.",
+   "why": "Como a Francesa, mas o bispo de c8 sai antes de fechar com ...e6. A estrutura é sólida e o final costuma ser bom para as Pretas.",
    "whitePlans": [
-    "Linha Clássica: Cg3 e h4–h5 para ganhar espaço contra o bispo.",
-    "Avanço com e5 ou Panov com c4 e peão isolado."
+    "Jogue Cg3 para vigiar f5 e h4 para ameaçar o bispo preto que sair para f5. Senão, o bispo preto joga livre.",
+    "Jogue Bd3 e Cf3 para pôr as peças em jogo e guardar o centro. Senão, as Pretas igualam o espaço."
    ],
    "blackPlans": [
-    "Desenvolver ...Bf5 e ...e6 e depois ...Cd7 ou ...Cf6.",
-    "Romper com ...c5 quando conveniente."
+    "Quando as Brancas jogam Cg3, responda ...Bf5 para tirar o bispo de c8 para fora dos peões antes de fechá-lo com ...e6. Sem isso, ele fica preso.",
+    "Quando as Brancas jogam h4, responda ...h6 para guardar g5 e ...Cd7 para pôr o cavalo em jogo. Senão, o ataque h5 ganha espaço."
    ],
    "structure": "Cadeia de peões das Pretas em c6/d5 sem bispo ruim; as Brancas ficam com mais espaço.",
    "variations": [
@@ -651,14 +651,14 @@
    "levelMin": 3,
    "levelMax": 3,
    "pgn": "e4 d6 d4 Nf6 Nc3 g6",
-   "why": "Defesa hipermoderna: as Pretas deixam o centro com as Brancas para atacá-lo depois com peças e peões.",
+   "why": "As Pretas deixam o centro com as Brancas e o atacam depois com peças e peões: é uma defesa moderna, que espera o erro de quem ocupa o centro demais.",
    "whitePlans": [
-    "Ocupar o centro com f4 (Austríaco) ou Be3, Dd2 e ataque ao rei.",
-    "Jogar Cf3 e Be2 se preferir calma."
+    "Jogue f4 e Cf3 para ocupar o centro com muitos peões (Ataque Austríaco). Senão, as Pretas atacam o centro depois.",
+    "Jogue Be3, Dd2 e O-O-O (rei para c1 e torre para d1) para atacar com h4 e h5. Senão, o bispo preto ganha a grande diagonal em paz."
    ],
    "blackPlans": [
-    "Fianchetto com ...Bg7, roque e ruptura ...c5 ou ...e5.",
-    "Pressionar o centro e esperar o erro de ocupação."
+    "Quando as Brancas jogam f4, responda ...Bg7 e ...O-O para guardar o rei, e depois ...c5 para atacar o centro. Senão, as Brancas ganham espaço.",
+    "Quando as Brancas jogam Be3 e Dd2, responda ...Bg7 e ...c6 para guardar o rei e preparar ...b5. Sem isso, o ataque com h4 chega ao rei."
    ],
    "structure": "As Brancas têm peões em e4 e d4; as Pretas contra-atacam com peças e o bispo g7.",
    "variations": [],
@@ -673,14 +673,14 @@
    "levelMin": 3,
    "levelMax": 3,
    "pgn": "e4 g6 d4 Bg7 Nc3 d6",
-   "why": "Parecida com a Pirc, mas ainda mais flexível: o cavalo de g8 pode ir para vários lugares.",
+   "why": "Parecida com a Pirc, mas mais flexível: o cavalo de g8 pode ir a vários lugares e as Pretas escolhem a estrutura só depois de ver o que as Brancas fazem.",
    "whitePlans": [
-    "Ocupar o centro com Cf3, Be2 ou Be3 e jogar com tranquilidade.",
-    "Atacar o flanco do rei com f4 e Cf3."
+    "Jogue Cf3 e Be2, depois O-O, para guardar o centro e o rei. Sem isso, as Pretas atacam o centro por todos os lados.",
+    "Jogue f4 e Cf3 para ganhar espaço e atacar o rei. Senão, o bispo de g7 pressiona o centro sozinho."
    ],
    "blackPlans": [
-    "Aproveitar o bispo g7 e atacar o centro com ...c5 ou ...e5.",
-    "Escolher a estrutura só depois de ver o que as Brancas fazem."
+    "Quando as Brancas jogam Cf3, responda ...Cf6 e ...O-O para pôr as peças em jogo e guardar o rei. Senão, o rei preto fica no centro.",
+    "Quando as Brancas jogam Cf3, Be2 e O-O, responda ...c5 ou ...e5 para atacar o centro. Sem isso, as Brancas ocupam espaço sem resistência."
    ],
    "structure": "Estrutura flexível; as Pretas só definem o centro mais tarde.",
    "variations": [],
@@ -695,14 +695,14 @@
    "levelMin": 1,
    "levelMax": 2,
    "pgn": "e4 d5 exd5 Qxd5 Nc3 Qa5",
-   "why": "As Pretas capturam o peão de e4 de imediato; a dama sai cedo, mas a estrutura que se segue é sólida.",
+   "why": "As Pretas capturam o peão de e4 logo e põem a dama em jogo cedo. A dama é atacada, mas a estrutura que sobra é sólida.",
    "whitePlans": [
-    "Ganhar tempo atacando a dama com Cc3 e jogar d4 e Cf3.",
-    "Desenvolver Bc4 e roquear."
+    "Jogue d4 e Cf3 para ocupar o centro e pôr as peças em jogo enquanto a dama preta está longe. Senão, as Pretas organizam o jogo.",
+    "Jogue Bc4 e Cf3, depois O-O, para mirar f7 e guardar o rei. Sem isso, o bispo e a dama pretos ficam livres."
    ],
    "blackPlans": [
-    "Retirar a dama para a5 e jogar ...c6, ...Bf5 e ...e6.",
-    "Desenvolver sem pressa e não perder o controle de d5."
+    "Quando as Brancas jogam d4, responda ...c6 para dar saída à dama e ...Cf6 para pôr o cavalo em jogo. Senão, a dama fica sem casas.",
+    "Quando as Brancas jogam Cf3, responda ...Bf5 e ...e6 para pôr o bispo fora dos peões e guardar o centro. Sem isso, o bispo de c8 fica preso."
    ],
    "structure": "Estrutura simples, sem peões fixos no centro; vence quem desenvolve melhor.",
    "variations": [
@@ -723,14 +723,14 @@
    "levelMin": 3,
    "levelMax": 3,
    "pgn": "e4 Nf6 e5 Nd5 d4 d6 Nf3",
-   "why": "As Pretas provocam o avanço dos peões brancos para depois atacá-los como alvos.",
+   "why": "As Pretas provocam o avanço dos peões brancos para depois atacá-los como alvos. Quanto mais as Brancas avançam, mais ficam expostas.",
    "whitePlans": [
-    "Quatro Peões (c4, f4) para ganhar o máximo de espaço, ou o plano moderno com Cf3.",
-    "Cuidar do avanço do peão e5."
+    "Jogue c4 para expulsar o cavalo de d5 e ganhar espaço. Senão, o cavalo preto fica no meio do tabuleiro e atrapalha.",
+    "Jogue Be2 e O-O para guardar o rei antes de qualquer ataque. Sem isso, o centro avançado vira alvo e o rei fica exposto."
    ],
    "blackPlans": [
-    "Pressionar os peões centrais com ...dxe5, ...Bg4 ou ...g6.",
-    "Quebrar a base d4 e explorar o espaço cedido."
+    "Quando as Brancas jogam c4, responda ...Cb6 para atacar o peão de c4 e deixar o cavalo a salvo. Senão, c4 ganha espaço e o cavalo é perseguido.",
+    "Quando as Brancas jogam Be2, responda ...dxe5 para abrir o jogo e ...Bg4 para atacar o cavalo de f3. Sem isso, o peão de e5 estraga seu espaço."
    ],
    "structure": "As Brancas têm um centro grande; as Pretas jogam para desmontá-lo.",
    "variations": [],
@@ -745,14 +745,14 @@
    "levelMin": 2,
    "levelMax": 3,
    "pgn": "d4 d5 c4 dxc4 Nf3 Nf6 e3 e6 Bxc4 c5",
-   "why": "As Pretas aceitam o peão sem tentar mantê-lo; o objetivo é atacar o centro com ...c5 e ...e6 e igualar.",
+   "why": "As Pretas pegam o peão de c4 sem tentar guardá-lo: devolvem-no na hora certa e usam o tempo para atacar o centro com ...c5 e ...e6.",
    "whitePlans": [
-    "Recuperar o peão com e3 e Bxc4 e ocupar o centro com e4.",
-    "Ou jogar com o peão isolado na coluna d."
+    "Jogue O-O e De2 para guardar o rei e deixar a dama pronta para o centro. Senão, o rei fica no meio quando o jogo abrir.",
+    "Jogue a4 para impedir o avanço do peão preto de b e manter o bispo em c4. Senão, o bispo é expulso e o plano e4 perde força."
    ],
    "blackPlans": [
-    "Devolver o peão no momento certo, jogando ...c5 e ...a6 e ...b5.",
-    "Roquear e desenvolver as peças menores."
+    "Quando as Brancas jogam O-O, responda ...a6 e ...b5 para expulsar o bispo de c4 e ganhar espaço. Senão, o bispo continua mirando f7.",
+    "Quando as Brancas jogam De2, responda ...Cc6 e ...Be7 para atacar o centro e guardar o rei. Sem isso, o rei preto fica no centro."
    ],
    "structure": "Peão isolado de dama possível; as peças ativas compensam.",
    "variations": [],
@@ -772,14 +772,14 @@
    "levelMin": 2,
    "levelMax": 4,
    "pgn": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 Nbd7",
-   "why": "As Pretas mantêm o peão de d5; o problema é o bispo de c8, que fica preso atrás da cadeia.",
+   "why": "As Pretas mantêm o peão de d5 firme com e6. O problema é o bispo de c8, preso atrás dos peões: o plano das Pretas é libertá-lo aos poucos.",
    "whitePlans": [
-    "Variante da Troca (cxd5) com estrutura Carlsbad e minoria b4–b5.",
-    "Ou manter a tensão com Bg5, Cf3 e Tc1."
+    "Jogue Tc1 e Bd3 para pôr a torre perto do lado da dama e o bispo contra o rei preto. Sem isso, as Pretas igualam o jogo.",
+    "Jogue cxd5 para fixar o centro e abrir a coluna c para a torre. Senão, as Pretas liberam o bispo de c8 e o jogo."
    ],
    "blackPlans": [
-    "Equilibrar com ...Cbd7, ...c6 e ...dxc4, ou liberar o jogo com ...c5 (Tarrasch).",
-    "Libertar o bispo de c8 com ...b6 ou ...dxc4 e ...Bb7."
+    "Quando as Brancas jogam cxd5, responda ...exd5 para manter o centro e abrir a diagonal do bispo de c8. Depois jogue ...c6 e ...Te8 para segurar e4. Senão, as peças pretas ficam sem espaço.",
+    "Quando as Brancas jogam Tc1, responda ...c6 para guardar d5, depois ...dxc4 e ...b5 para libertar o bispo de c8. Senão, o bispo continua preso."
    ],
    "structure": "Estrutura sólida com peões d5 e e6; as Brancas têm espaço, as Pretas igualam por solidez.",
    "variations": [
@@ -805,14 +805,14 @@
    "levelMin": 2,
    "levelMax": 3,
    "pgn": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5",
-   "why": "Defende d5 sem trancar o bispo de c8, que sai para f5 ou g4.",
+   "why": "O peão de c6 defende d5 sem trancar o bispo de c8, que sai para f5 antes de fechar com e6. As Pretas ficam sólidas e flexíveis.",
    "whitePlans": [
-    "Impedir ...b5 com a4 e ocupar e4 com o cavalo.",
-    "Recuperar c4 com e3 e Bxc4."
+    "Jogue e3 e Bxc4 para recuperar o peão de c4 e pôr o bispo numa boa diagonal. Senão, as Pretas ficam com um peão extra.",
+    "Jogue Ce5 para atacar o peão de c4 e ajudar a recuperá-lo. Senão, as Pretas ficam com o peão extra."
    ],
    "blackPlans": [
-    "Capturar em c4 e levar o bispo para f5 antes de jogar ...e6.",
-    "Equilibrar com ...Cbd7 e ...e5."
+    "Quando as Brancas jogam e3, responda ...e6 para guardar o bispo de f5 e abrir o bispo de f8. Sem isso, o bispo de f5 perde a proteção.",
+    "Quando as Brancas jogam Ce5, responda ...Cbd7 para trocar o cavalo avançado. Senão, ele fica forte no centro e ataca f7."
    ],
    "structure": "Estrutura sólida com peões c6–d5; a diagonal do bispo de f5 é o grande trunfo.",
    "variations": [],
@@ -827,14 +827,14 @@
    "levelMin": 3,
    "levelMax": 4,
    "pgn": "d4 d5 c4 c6 Nf3 Nf6 Nc3 e6 e3 Nbd7 Bd3 dxc4 Bxc4 b5",
-   "why": "Junta a solidez da Eslava com a de e6; as Pretas aceitam o bispo de c8 fechado em troca de contra-jogo com ...dxc4 e ...b5.",
+   "why": "Junta a solidez da Eslava com a de e6. As Pretas aceitam o bispo de c8 fechado por um tempo, em troca de contra-ataque com ...dxc4 e ...b5.",
    "whitePlans": [
-    "Variante de Merano: e4–e5 e ataque no centro.",
-    "Jogar com Bd3 e e4 para romper."
+    "Jogue Bd3 para tirar o bispo do ataque do peão de b5 e mirar o rei preto. Senão, o bispo é capturado.",
+    "Jogue e4 para atacar o centro: o peão avança até e5 e expulsa o cavalo de f6. Senão, as Pretas igualam com c5."
    ],
    "blackPlans": [
-    "Capturar em c4 e jogar ...b5, ...Bb7 e ...c5.",
-    "Equilibrar a abertura com ...a6."
+    "Quando as Brancas jogam Bd3, responda ...a6 e ...c5 para atacar o centro e abrir o bispo de c8. Senão, o centro branco fica firme.",
+    "Quando as Brancas jogam e4, responda ...Bb7 e ...c5 para atacar d4 e pôr o bispo na grande diagonal. Sem isso, e5 expulsa o cavalo."
    ],
    "structure": "Cadeia c6/e6/d5; a ruptura ...c5 libera o bispo.",
    "variations": [],
@@ -849,14 +849,14 @@
    "levelMin": 3,
    "levelMax": 4,
    "pgn": "d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7",
-   "why": "As Pretas deixam as Brancas formarem um grande centro e o atacam com ...c5, ...Bg7, ...Cc6 e ...Da5.",
+   "why": "As Pretas deixam as Brancas montarem um grande centro de peões e depois o atacam com as peças e com ...c5, ...Cc6 e ...Da5.",
    "whitePlans": [
-    "Trocar com Be3, Tc1 e Cf3 para manter o centro.",
-    "Ou jogar Dd2 e o ataque na ala do rei."
+    "Jogue Cf3 e Tb1 para proteger o centro e usar a coluna b, aberta pela captura. Senão, as Pretas atacam d4 sem resposta.",
+    "Jogue Be3 e Dd2 para proteger d4 e preparar o ataque ao rei. Sem isso, o peão de d4 cai sob o ataque do bispo de g7."
    ],
    "blackPlans": [
-    "Pressionar d4 com ...c5, ...Cc6 e ...Da5 e atacar a base do centro.",
-    "Recuperar o peão se o centro cair."
+    "Quando as Brancas jogam Cf3, responda ...c5 e ...Cc6 para atacar d4, a base do centro branco. Senão, o centro branco cresce sem oposição.",
+    "Quando as Brancas jogam Tb1, responda ...O-O para guardar o rei, depois ...c5 e ...Da5 para atacar o peão de c3. Sem isso, o centro branco fica firme."
    ],
    "structure": "Centro branco com peões em c3, d4 e e4 contra as peças pretas ativas.",
    "variations": [],
@@ -871,14 +871,14 @@
    "levelMin": 3,
    "levelMax": 4,
    "pgn": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5",
-   "why": "As Pretas aceitam um centro branco grande e depois o atacam com ...e5 ou ...c5; o resultado é uma luta tática de ataques em alas opostas.",
+   "why": "As Pretas aceitam um grande centro branco e o atacam depois com ...e5 ou ...c5. O jogo vira uma corrida: cada lado ataca em um canto do tabuleiro.",
    "whitePlans": [
-    "Fechar o centro com d5 e atacar na ala da dama com c5 e b4.",
-    "Manter a pressão com Be3 e Dd2."
+    "Jogue d5 para fechar o centro e travar o bispo de g7, depois c5 para atacar do lado da dama. Senão, as Pretas abrem o centro e o bispo ganha vida.",
+    "Jogue O-O e Te1 para guardar o rei e proteger e4. Sem isso, o rei fica no centro durante a luta."
    ],
    "blackPlans": [
-    "Atacar na ala do rei com ...Ce8, ...f5, ...f4 e ...g5.",
-    "Responder à d5 com ...Ca6 e ...c6 ou ...Cbd7."
+    "Quando as Brancas jogam d5, responda ...Ce8, ...f5 e ...f4 para atacar o rei branco com os peões. Senão, as Brancas atacam primeiro do outro lado com c5.",
+    "Quando as Brancas jogam O-O, responda ...Cbd7 e ...c6 para guardar o centro e abrir o jogo. Senão, d5 trava suas peças."
    ],
    "structure": "Centro branco com d5 e e4; as Pretas têm o bispo g7 forte e o rei roqueado atacado só depois.",
    "variations": [
@@ -899,14 +899,14 @@
    "levelMin": 3,
    "levelMax": 4,
    "pgn": "d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5",
-   "why": "O bispo crava o cavalo de c3 e as Pretas controlam e4 com peças; a ideia é dobrar os peões c brancos.",
+   "why": "O bispo de b4 prende o cavalo de c3 e as Pretas controlam e4 com peças. A ideia é estragar os peões brancos se o bispo trocar por cavalo.",
    "whitePlans": [
-    "Jogar com e3 e Bd3 (Rubinstein) e ocupar o centro.",
-    "Ou evitar peões dobrados com Dc2."
+    "Jogue Cf3 e O-O para pôr o cavalo em jogo e guardar o rei. Senão, as Pretas atacam o centro e igualam.",
+    "Jogue a3 para obrigar o bispo de b4 a trocar ou recuar. Senão, ele continua prendendo o cavalo de c3."
    ],
    "blackPlans": [
-    "Trocar o bispo por cavalo e atacar os peões fracos com ...c5 e ...d6.",
-    "Manter o centro com ...d5 ou ...b6."
+    "Quando as Brancas jogam a3, responda ...Bxc3+ para deixar as Brancas com peões dobrados (dois na mesma coluna), mais fracos. Sem isso, o bispo de b4 é encurralado.",
+    "Quando as Brancas jogam Cf3, responda ...c5 para atacar d4 e ...Cc6 para vigiar o centro. Senão, as Brancas ficam com o centro."
    ],
    "structure": "Peões brancos dobrados em c se a troca ocorrer; as Pretas apostam na estrutura contra o par de bispos.",
    "variations": [
@@ -927,14 +927,14 @@
    "levelMin": 3,
    "levelMax": 3,
    "pgn": "d4 Nf6 c4 e6 Nf3 b6 g3 Bb7 Bg2 Be7",
-   "why": "Controla e4 com o bispo de b7 e o cavalo de f6 sem mexer em d5; é uma defesa sólida contra 3.Cf3.",
+   "why": "O bispo de b7 e o cavalo de f6 controlam e4 sem mexer em d5. É uma defesa sólida contra 3.Cf3 e deixa as Pretas flexíveis.",
    "whitePlans": [
-    "Fianchetto com g3 e Bg2 e jogar no centro.",
-    "Ou a3 e Dc2 (Petrosian)."
+    "Jogue O-O e Cc3 para guardar o rei e levar o cavalo ao centro. Senão, as Pretas ganham o controle de e4.",
+    "Jogue Dc2 para apoiar a casa e4: a dama e o cavalo disputam a casa que as Pretas querem dominar. Sem isso, e4 fica nas mãos das Pretas."
    ],
    "blackPlans": [
-    "Pressionar e4 com ...Bb7 e ...Ce4 e roquear.",
-    "Jogar ...d5 ou ...c5 no momento certo."
+    "Quando as Brancas jogam O-O, responda ...O-O para guardar o rei antes da luta pelo centro. Senão, o rei fica no centro quando o jogo abrir.",
+    "Quando as Brancas jogam Cc3, responda ...Ce4 para ocupar a casa e4 e trocar o cavalo de c3. Depois jogue ...c5 para atacar o centro. Sem isso, as Brancas dominam e4."
    ],
    "structure": "Estrutura flexível; os bispos fianchettados controlam o centro.",
    "variations": [],
@@ -949,14 +949,14 @@
    "levelMin": 3,
    "levelMax": 3,
    "pgn": "d4 Nf6 c4 e6 Nf3 Bb4+ Bd2 Qe7",
-   "why": "O xeque em b4 força uma decisão das Brancas e evita a Nimzo; é uma defesa segura.",
+   "why": "O xeque em b4 obriga as Brancas a decidir já e evita a Nimzo-Índia. É uma defesa segura, em que as Pretas trocam o bispo no momento certo.",
    "whitePlans": [
-    "Trocar o bispo e desenvolver com e3 e Cc3.",
-    "Ocupar o centro com d5 se a oportunidade surgir."
+    "Jogue Cc3 para pôr o cavalo em jogo e perguntar ao bispo de b4. Senão, as Pretas ficam sem problemas.",
+    "Jogue g3 e Bg2 para pôr o bispo na grande diagonal e pressionar o centro. Sem isso, as Pretas ocupam o centro livremente."
    ],
    "blackPlans": [
-    "Trocar o bispo e jogar ...O-O e ...d5.",
-    "Atacar d4 com ...c5."
+    "Quando as Brancas jogam Cc3, responda ...Cc6 para pressionar d4 e ...Bxc3 para trocar o bispo pelo cavalo. Senão, o bispo fica sob ataque.",
+    "Quando as Brancas jogam g3, responda ...Cc6 para pressionar d4 e ...O-O para guardar o rei. Senão, o peão de d4 avança e ocupa espaço."
    ],
    "structure": "Estrutura sólida; as Pretas cedem uma casa mas têm solidez.",
    "variations": [],
@@ -971,14 +971,14 @@
    "levelMin": 3,
    "levelMax": 4,
    "pgn": "d4 Nf6 c4 e6 g3 d5 Bg2 Be7 Nf3 O-O",
-   "why": "O bispo em g2 pressiona d5 e a ala da dama; as Brancas aceitam sacrificar o peão de c4 em troca de pressão de longo prazo.",
+   "why": "O bispo em g2 pressiona d5 e o lado da dama. As Brancas aceitam jogar sem o peão de c4 por um tempo em troca de pressão duradoura.",
    "whitePlans": [
-    "Recuperar o peão de c4 e jogar na ala da dama.",
-    "Manter a pressão com Dc2 e Cc3."
+    "Jogue O-O e Dc2 para guardar o rei e recuperar c4 se as Pretas capturarem. Sem isso, as Pretas pegam c4 e mantêm o peão.",
+    "Jogue Cc3 e Dc2 para pressionar d5 com peças. Sem isso, o bispo de g2 perde força."
    ],
    "blackPlans": [
-    "Responder com ...dxc4 (Catalã Aberta) e devolver o peão.",
-    "Ou manter ...c6 (Fechada) e jogar com calma."
+    "Quando as Brancas jogam O-O, responda ...dxc4 para ficar com um peão a mais por enquanto, e ...Cc6 para pôr as peças em jogo. Sem isso, a pressão em d5 continua.",
+    "Quando as Brancas jogam Dc2, responda ...c6 para firmar d5 e ...Cbd7 para pôr o cavalo em jogo. Senão, o peão de d5 sofre com o bispo de g2."
    ],
    "structure": "As Brancas têm o par de bispos na longa diagonal; o centro é flexível.",
    "variations": [],
@@ -993,14 +993,14 @@
    "levelMin": 3,
    "levelMax": 4,
    "pgn": "d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6",
-   "why": "Posição desequilibrada: as Pretas têm uma maioria na ala da dama e o bispo de g7; as Brancas têm o centro.",
+   "why": "Posição desequilibrada: as Brancas têm o centro, as Pretas têm mais peões do lado da dama e o bispo de g7 pode ficar muito forte.",
    "whitePlans": [
-    "Avançar e4–e5 no centro para pressionar.",
-    "Jogar Cf3, Be2 e O-O."
+    "Jogue e4 e Cf3 para ganhar espaço e ocupar o centro. Sem isso, o peão de d5 fica sem apoio.",
+    "Jogue e4, Cf3, Be2 e O-O para ocupar o centro, pôr as peças em jogo e guardar o rei. Sem isso, as Pretas atacam com o avanço do peão b."
    ],
    "blackPlans": [
-    "Atacar na ala da dama com ...b5 e as colunas semiabertas.",
-    "Usar o bispo de g7 e jogar ...Cbd7 e ...Te8."
+    "Quando as Brancas jogam e4, responda ...g6 e ...Bg7 para atacar d5 e pôr o bispo na grande diagonal. Senão, o centro branco cresce.",
+    "Quando as Brancas jogam e4, Cf3 e Be2, responda ...Be7 e ...O-O para guardar o rei, depois ...Te8 para pressionar e4. Sem isso, o rei preto fica no centro."
    ],
    "structure": "Peões brancos em d5 e e4 contra a maioria preta na ala da dama.",
    "variations": [],
@@ -1015,14 +1015,14 @@
    "levelMin": 3,
    "levelMax": 3,
    "pgn": "d4 Nf6 c4 c5 d5 b5 cxb5 a6",
-   "why": "As Pretas dão um peão em troca de colunas abertas e pressão duradoura na ala da dama.",
+   "why": "As Pretas dão um peão em troca de colunas abertas para as torres e pressão duradoura do lado da dama, sem pressa de recuperá-lo.",
    "whitePlans": [
-    "Aceitar o peão e consolidar com e3 e Cc3, devolvendo-o depois.",
-    "Manter o peão extra com cuidado."
+    "Jogue Cc3 e e3 para firmar o centro e o peão extra. Sem isso, as torres pretas pressionam sem freio.",
+    "Jogue g3 e Bg2 para pôr o bispo na grande diagonal e proteger o rei. Senão, o bispo preto de g7 domina a diagonal."
    ],
    "blackPlans": [
-    "Pressionar com as torres nas colunas a e b e o bispo em g7.",
-    "Trocar as peças e recuperar o peão no fim."
+    "Quando as Brancas jogam e3 e Cc3, responda ...axb5 para abrir a coluna a para a torre, e ...g6 e ...Bg7 para pôr o bispo na grande diagonal. Senão, as Brancas ficam com o peão extra de graça.",
+    "Quando as Brancas jogam bxa6, responda ...Bxa6 para atacar o bispo de f1 e deixar o rei branco no centro. Senão, as Brancas ficam com mais um peão."
    ],
    "structure": "Estrutura aberta na ala da dama; as Pretas têm peças ativas e as Brancas, um peão a mais.",
    "variations": [],
@@ -1037,14 +1037,14 @@
    "levelMin": 3,
    "levelMax": 3,
    "pgn": "d4 f5 g3 Nf6 Bg2 g6 Nf3 Bg7 O-O O-O",
-   "why": "O peão de f5 controla e4 e prepara o ataque na ala do rei, mas enfraquece a diagonal e1–h4.",
+   "why": "O peão de f5 controla e4 e prepara o ataque ao rei branco, mas enfraquece a diagonal do rei preto. Quem joga bem escolhe entre dois esquemas.",
    "whitePlans": [
-    "Jogar c4 e Cc3 e atacar o peão de e6 ou o enfraquecimento de e4.",
-    "Usar a longa diagonal do bispo de g2."
+    "Jogue c4 e Cc3 para ganhar espaço e atacar a casa e4, que o peão de f5 enfraqueceu. Senão, as Pretas ocupam e4 com um cavalo.",
+    "Jogue b3 e Bb2 para pôr o bispo na grande diagonal e mirar o rei preto. Sem isso, o bispo de g2 ataca sozinho."
    ],
    "blackPlans": [
-    "Fechar com ...d6 e preparar ...e5 (Leningrado) ou jogar ...d5 e ...c6 (Stonewall).",
-    "Atacar na ala do rei com ...Ce4."
+    "Quando as Brancas jogam c4 e Cc3, responda ...d6 para firmar e5 e ...e5 para tomar o centro. Senão, o bispo de g2 domina o tabuleiro.",
+    "Quando as Brancas jogam b3 e Bb2, responda ...Ce4 para pôr o cavalo na casa que o peão de f5 vigia e ...d6 para apoiá-lo. Senão, as Brancas tomam e4."
    ],
    "structure": "Stonewall: peões em c6, d5, e6 e f5; Leningrado: g6 e d6 com ruptura ...e5.",
    "variations": [],
@@ -1059,14 +1059,14 @@
    "levelMin": 2,
    "levelMax": 3,
    "pgn": "d4 Nf6 c4 e5 dxe5 Ng4 Bf4",
-   "why": "As Pretas oferecem um peão para ganhar tempo e atividade; a posição é surpreendente para quem não conhece.",
+   "why": "As Pretas dão um peão para ganhar lances ativos e pegar as Brancas de surpresa. Se as Brancas não conhecem o plano, o ataque preto pesa.",
    "whitePlans": [
-    "Aceitar o peão e consolidar com Cf3 e Cc3, devolvendo-o se necessário.",
-    "Evitar a armadilha clássica do cavalo em d3."
+    "Jogue Cf3 e Cc3 para guardar o peão extra e pôr as peças em jogo. Senão, as Pretas recuperam o peão e ficam ativas.",
+    "Jogue e3 e Be2 para atacar o cavalo de g4 com o bispo e guardar o rei. Sem isso, o cavalo de g4 incomoda o centro."
    ],
    "blackPlans": [
-    "Recuperar o peão com ...Cxe5 e usar o bispo de b4 e a dama.",
-    "Jogar rápido com ...Bb4+ e ...Dc7."
+    "Quando as Brancas jogam Cf3, responda ...Cc6 para atacar e5 e ...Bb4+ para pôr o bispo em jogo com xeque. Senão, o peão extra fica seguro.",
+    "Quando as Brancas jogam Cc3, responda ...Cxe5 para recuperar o peão. Depois jogue ...Bb4 para prender o cavalo de c3. Senão, as Brancas ficam com um peão a mais."
    ],
    "structure": "Estrutura aberta, com as Pretas ativas e as Brancas com um peão a mais.",
    "variations": [
@@ -1092,14 +1092,14 @@
    "levelMin": 1,
    "levelMax": 2,
    "pgn": "d4 d5 Nf3 Nf6 Bf4",
-   "why": "Sistema \"monte a mesma estrutura sempre\": poucos lances novos e bom para aprender as ideias.",
+   "why": "Sistema simples: as Brancas montam sempre o mesmo esquema de peões e peças, com pouca teoria nova. É ótimo para aprender as ideias da abertura.",
    "whitePlans": [
-    "Desenvolver Bf4, e3, c3, Cf3, Cbd2 e Bd3, depois jogar Ce5.",
-    "Atacar o rei com g4 e h4 se as Pretas roquearem."
+    "Jogue e3 e c3 para fechar uma caixa de peões atrás do bispo de f4. Assim o bispo fica protegido e o centro firme. Senão, as Pretas atacam o bispo e o peão de b2.",
+    "Depois de e3, jogue Cbd2 e Bd3 para pôr as peças em jogo e Ce5 para ocupar o centro. Senão, as Pretas dominam a casa e5."
    ],
    "blackPlans": [
-    "Responder com ...c5 e ...Cc6 e atacar d4.",
-    "Jogar ...Db6 para pressionar b2 e ...Ch5 para trocar o bispo."
+    "Quando as Brancas jogam e3 e c3, responda ...c5 e ...Cc6 para atacar o peão de d4, que segura o esquema. Senão, as Brancas montam o sistema com calma.",
+    "Quando as Brancas jogam e3, responda ...Ch5 para atacar o bispo de f4 e ...e6 para guardar d5. Senão, o bispo fica firme e as Pretas, sem espaço."
    ],
    "structure": "Cadeia branca d4–e3–c3; as Pretas disputam o centro e a diagonal do bispo.",
    "variations": [
@@ -1125,14 +1125,14 @@
    "levelMin": 1,
    "levelMax": 2,
    "pgn": "d4 d5 Nf3 Nf6 e3 e6 Bd3",
-   "why": "Outro sistema fácil de aprender: peões em d4, e3 e c3, bispo em d3 e preparação do avanço e4.",
+   "why": "Outro sistema fácil de aprender: peões em d4, e3 e c3, bispo em d3 e o avanço e4 como grande plano para abrir o jogo.",
    "whitePlans": [
-    "Jogar Cbd2 e O-O e depois e4.",
-    "Atacar o flanco do rei com Dc2 e o sacrifício do bispo em h7."
+    "Jogue c3, Cbd2 e O-O para guardar o rei e preparar o avanço e4. Senão, as Pretas atacam o centro e o plano se atrasa.",
+    "Jogue De2 e e4 para abrir o centro com as peças atrás do peão. Sem isso, o bispo de d3 fica sem alvo."
    ],
    "blackPlans": [
-    "Pressionar d4 com ...c5 e ...Cc6.",
-    "Evitar a ruptura e4 com ...Bd6 e ...dxc4."
+    "Quando as Brancas jogam c3, responda ...c5 e ...Cc6 para atacar d4. Senão, as Brancas jogam e4 sem resistência.",
+    "Quando as Brancas jogam Cbd2, responda ...Bd6 e ...O-O para guardar o rei e vigiar e5, casa do avanço branco. Senão, e4 vem e as Brancas atacam o rei."
    ],
    "structure": "Estrutura sólida de peões e3, d4, c3; a ruptura e4 é o grande plano.",
    "variations": [
@@ -1153,14 +1153,14 @@
    "levelMin": 2,
    "levelMax": 3,
    "pgn": "d4 Nf6 Bg5 Ne4 Bf4",
-   "why": "O bispo sai cedo, antes de e3, para fugir da estrutura e surpreender o adversário.",
+   "why": "O bispo sai cedo, antes de e3, para fugir do esquema comum e surpreender o adversário. A troca de cavalo por bispo logo aparece.",
    "whitePlans": [
-    "Ocupar o centro com e3 e Cd2 e usar os bispos.",
-    "Evitar o perigo do bispo preso em f4 ou g5."
+    "Jogue e3 e c3 para firmar o centro e dar segurança ao bispo de f4. Senão, as Pretas atacam o bispo e ganham espaço.",
+    "Jogue Cd2 para atacar o cavalo de e4 e Cxe4 para trocá-lo. Sem isso, o cavalo preto fica forte no centro."
    ],
    "blackPlans": [
-    "Responder com ...Ce4 e ...c5 e atacar d4.",
-    "Trocar o bispo por cavalo quando conveniente."
+    "Quando as Brancas jogam e3, responda ...c5 para atacar d4 e ...Db6 para pressionar b2. Senão, as Brancas arrumam as peças com o bispo bem posto.",
+    "Quando as Brancas jogam Cd2, responda ...Cxd2 para trocar o cavalo que ataca o seu. Depois de Dxd2, jogue ...d5 para ocupar o centro. Senão, o cavalo branco ataca e4."
    ],
    "structure": "Estruturas flexíveis; o bispo branco pode ser atacado e precisa de cuidado.",
    "variations": [
@@ -1181,14 +1181,14 @@
    "levelMin": 3,
    "levelMax": 3,
    "pgn": "c4 e5 Nc3 Nf6 Nf3 Nc6 g3 d5 cxd5 Nxd5",
-   "why": "Controla d5 pelo flanco; é uma Siciliana invertida com um tempo a mais para as Brancas.",
+   "why": "As Brancas controlam d5 pelo flanco. É como a Siciliana com as cores trocadas: as Brancas têm um lance a mais para usar na luta.",
    "whitePlans": [
-    "Fianchetto com g3 e Bg2 e jogar na ala da dama.",
-    "Montar d3 e e4 (Botvinnik)."
+    "Jogue Bg2 e O-O para pôr o bispo na grande diagonal e guardar o rei. Senão, o cavalo de d5 fica forte.",
+    "Jogue d3 para dar saída ao bispo de c1 e preparar e4. Sem isso, o centro branco fica sem apoio."
    ],
    "blackPlans": [
-    "Atacar com ...d5 ou ...c5 e responder à pressão.",
-    "Manter o centro com ...Bb4 e ...O-O."
+    "Quando as Brancas jogam Bg2, responda ...Cb6 para tirar o cavalo da mira do cavalo de c3 e do bispo de g2. Senão, ele é trocado e as Pretas perdem espaço.",
+    "Quando as Brancas jogam d3, responda ...Be7 e ...O-O para guardar o rei antes que o centro abra. Senão, o rei preto fica exposto."
    ],
    "structure": "As Brancas têm um tempo a mais; as estruturas variam entre Siciliana invertida e outras.",
    "variations": [],
@@ -1203,14 +1203,14 @@
    "levelMin": 3,
    "levelMax": 3,
    "pgn": "Nf3 d5 c4 e6 g3 Nf6 Bg2 Be7 O-O O-O",
-   "why": "Abertura hipermoderna: as Brancas atacam o centro preto a partir do flanco, com fianchetto.",
+   "why": "As Brancas atacam o centro preto de longe, com peões nas pontas e o bispo na grande diagonal, em vez de ocupar o meio com peões.",
    "whitePlans": [
-    "Fianchetto duplo com g3, Bg2 e b3, e depois jogar no centro.",
-    "Atacar d5 com c4."
+    "Jogue b3 e Bb2 para pôr o bispo na grande diagonal e vigiar o centro preto. Senão, as Pretas ocupam o centro e ganham espaço.",
+    "Jogue Cc3 e d4 para ocupar o centro depois que as peças estão em jogo. Sem isso, as Pretas jogam livres."
    ],
    "blackPlans": [
-    "Controlar o centro com ...d5 e ...e6 e roquear.",
-    "Evitar a pressão com ...c6 e ...Cbd7."
+    "Quando as Brancas jogam b3 e Bb2, responda ...c5 e ...Cc6 para disputar o centro e deixar o bispo de b2 sem alvo. Senão, o bispo mira o rei e as Brancas dominam.",
+    "Quando as Brancas jogam Cc3, responda ...c6 e ...Cbd7 para firmar d5 e pôr as peças em jogo. Senão, as Brancas pressionam d5."
    ],
    "structure": "As Brancas têm a longa diagonal; as Pretas ocupam o centro e respondem na hora certa.",
    "variations": [],
@@ -1225,14 +1225,14 @@
    "levelMin": 2,
    "levelMax": 3,
    "pgn": "f4 d5 Nf3 Nf6 e3",
-   "why": "O peão de f4 controla e5 e prepara um ataque no flanco do rei, mas enfraquece o rei branco.",
+   "why": "O peão de f4 controla e5 e prepara o ataque ao rei preto, mas enfraquece a diagonal do próprio rei branco. É um jogo para quem gosta de atacar.",
    "whitePlans": [
-    "Jogar Cf3, e3 e Be2 e controlar e5.",
-    "Atacar o flanco do rei com Ce5 e g4."
+    "Jogue Be2 e O-O para guardar o rei e pôr o bispo em jogo. Senão, o rei fica exposto na diagonal e1-h4, aberta por f4.",
+    "Jogue Ce5 para ocupar a casa e5, onde o cavalo mira f7 e c6. Senão, as Pretas tomam e5."
    ],
    "blackPlans": [
-    "Responder com ...d5 e ...g6 e usar o bispo.",
-    "Atacar com ...e5 (Gambito From) se aberto."
+    "Quando as Brancas jogam Be2, responda ...e6 e ...c5 para atacar o centro e abrir o bispo de f8. Senão, as Brancas fecham o centro e ficam com e5.",
+    "Quando as Brancas jogam Ce5, responda ...Cbd7 para atacar o cavalo de e5 e trocá-lo. Senão, ele ataca f7."
    ],
    "structure": "As Brancas controlam e5; as Pretas contam com a coluna f.",
    "variations": [
@@ -1253,14 +1253,14 @@
    "levelMin": 2,
    "levelMax": 3,
    "pgn": "b3 e5 Bb2 Nc6 e3",
-   "why": "O bispo de b2 domina a longa diagonal; é uma abertura flexível, de jogo posicional.",
+   "why": "O bispo de b2 domina a grande diagonal, de a1 até h8. É uma abertura flexível, de jogo de posição, em que as Brancas ajustam o plano ao jogo das Pretas.",
    "whitePlans": [
-    "Ocupar a longa diagonal e jogar e3 e Cf3.",
-    "Equilibrar com c4 e Cc3."
+    "Jogue Cf3 e Bb5 para pôr as peças em jogo e atacar e5 junto com o bispo de b2. Senão, as Pretas ficam firmes no centro.",
+    "Jogue c4 e Cc3 para ocupar o centro com peões e peças depois de pôr o bispo. Sem isso, as Pretas dominam o centro."
    ],
    "blackPlans": [
-    "Ocupar o centro com ...e5 e ...d5 e desenvolver o bispo.",
-    "Neutralizar a diagonal e roquear."
+    "Quando as Brancas jogam Cf3, responda ...d6 para firmar e5 e ...Cf6 para pôr o cavalo em jogo. Senão, o peão de e5 cai sob o ataque do cavalo e do bispo.",
+    "Quando as Brancas jogam Bb5, responda ...Bd6 e ...Cge7 para guardar o cavalo de c6 e pôr o bispo em jogo. Senão, o bispo de b5 pressiona o cavalo."
    ],
    "structure": "As Brancas têm o bispo longo; as Pretas ocupam o centro de imediato.",
    "variations": [
@@ -1281,14 +1281,14 @@
    "levelMin": 2,
    "levelMax": 2,
    "pgn": "Nf3 d5 g3 Nf6 Bg2",
-   "why": "Um sistema \"monte o mesmo esquema\": fianchetto, d3, Cbd2 e e4; boa para quem quer evitar teoria.",
+   "why": "Sistema fácil de montar: as Brancas repetem o esquema com g3, Bg2, d3 e e4, quase sem teoria, e escolhem o plano depois de ver a resposta preta.",
    "whitePlans": [
-    "Montar g3, Bg2, O-O, d3, Cbd2 e e4.",
-    "Atacar o flanco do rei com e5 e Ch4."
+    "Jogue O-O e d3 para guardar o rei e firmar o centro. Sem isso, o rei fica no meio.",
+    "Jogue d3, Cbd2 e e4 para ocupar o centro com um peão e as peças atrás. Senão, as Pretas ocupam o centro sozinhas."
    ],
    "blackPlans": [
-    "Ocupar o centro com ...d5 e ...c5 e desenvolver.",
-    "Evitar o avanço e4 com ...e5."
+    "Quando as Brancas jogam O-O, responda ...c5 e ...Cc6 para ocupar o centro e atacar d4 antes que as Brancas montem o plano. Senão, as Brancas jogam e4 sem esforço.",
+    "Quando as Brancas jogam d3, responda ...e5 e ...Cc6 para tomar o centro e travar e4. Sem isso, e4 vem com força."
    ],
    "structure": "Sistema flexível; as Brancas escolhem a estrutura depois de ver a resposta.",
    "variations": [

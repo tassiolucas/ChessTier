@@ -101,6 +101,8 @@ class TeachingMomentsTest {
         assertFalse(squareOrSan.containsMatchIn(moment.explanation), moment.explanation)
         assertTrue(squareOrSan.containsMatchIn(assertNotNull(moment.detail)), "o lance vai para o detalhe: ${moment.detail}")
         assertEquals(listOf(TeachingChoice.CONTINUE, TeachingChoice.RETRY, TeachingChoice.TAKEBACK), moment.options.map { it.first })
+        // #631: a chave da fala fixa é uma das que o catálogo da Sarah tem (SarahVoiceCoverageTest confere o catálogo).
+        assertTrue(moment.key in TeachingMoments.KEYS, moment.key)
     }
 
     @Test

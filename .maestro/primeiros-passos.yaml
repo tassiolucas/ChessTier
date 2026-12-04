@@ -1,6 +1,7 @@
 # Primeiros passos: instalação limpa, primeira lição bloqueada até concluir ou pular os Primeiros passos.
 # Atalhos de debug: docs/qa/atalhos.md (a semente só vale na partida do processo: troca de tela = stopApp + openLink). Roda pelo scripts/qa/run-maestro.sh,
 # que limpa o logcat antes, grava ChessTier/Voice (e ChessTier) em logcat.txt da pasta do roteiro e copia os prints com o nome do takeScreenshot.
+# AC-TUT-12: a abertura do tutorial do zero tem uma fala só (ensina do zero, quem já sabe pode pular) e não repete a apresentação da Sarah (só o banner do submapa se apresenta).
 # Cada passo afirma texto concreto da tela esperada (título, botão, balão): tela vazia ou errada FALHA o roteiro (nada de assertVisible ".*").
 appId: chesstier.app
 ---
@@ -12,6 +13,9 @@ appId: chesstier.app
 - takeScreenshot: primeiros-passos-01-abertura
 - waitForAnimationToEnd:
     timeout: 5000
+- assertVisible: "Vamos do zero."
+- assertVisible: ".*ensino xadrez do zero.*"
+- assertNotVisible: ".*[Ee]u sou a Sarah.*"
 - assertVisible: "Primeiros passos"
 - takeScreenshot: primeiros-passos-02-depois-da-fala
 - pressKey: back
@@ -24,3 +28,26 @@ appId: chesstier.app
       text: "Primeiros passos"
     timeout: 30000
 - takeScreenshot: primeiros-passos-03-lista-de-licoes
+# AC-TUT-12 (QA do #802): Primeiros passos pulados ("Já sei jogar" = firstSteps=1) → Lição 1 → voltar → Lição 1: nenhuma das aberturas mostra "Oi! Eu sou a Sarah…".
+- stopApp
+- clearState
+- openLink: chesstier-debug://open/lessons/trail?firstSteps=1&name=Teste&coach=sarah
+- extendedWaitUntil:
+    visible: "ANDAR 1 · ELO 0–400"
+    timeout: 60000
+- tapOn:
+    text: "Jogar"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible: ".*[Ee]u sou a Sarah.*"
+- takeScreenshot: primeiros-passos-04-licao-1-apos-pular
+- pressKey: back
+- extendedWaitUntil:
+    visible: "ANDAR 1 · ELO 0–400"
+    timeout: 15000
+- tapOn:
+    text: "Jogar"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible: ".*[Ee]u sou a Sarah.*"
+- takeScreenshot: primeiros-passos-05-licao-1-de-novo

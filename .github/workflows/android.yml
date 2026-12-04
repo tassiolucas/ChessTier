@@ -76,3 +76,20 @@ jobs:
           # Mantém o título atualizado mesmo se a release já existia com o nome antigo.
           gh release edit apk-latest --title "ChessTier (APK)"
           gh release upload apk-latest ChessTier-debug.apk --clobber
+
+  # Medida do que vai à loja (#509): AAB release e APK arm64 (única ABI empacotada), no resumo do job e no log.
+  # Saiu do PR (tests.yml): o PR compila uma vez só (job build). Aqui roda só no push da main.
+  # Mesma flag do play-internal.yml: é o Stockfish enxuto (sem NNUE embutida, redes no R2) que vai para a Play.
+  tamanho:
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-ci
+        with:
+          google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          ndk: "true"
+      - name: Medir AAB e APK
+        run: |
+          ./gradlew :composeApp:bundleRelease :composeApp:assembleRelease -PengineNetsOnDemand=true --no-daemon
+          scripts/ci/measure-size.sh composeApp/build/outputs | tee -a "$GITHUB_STEP_SUMMARY"

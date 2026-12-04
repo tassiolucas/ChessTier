@@ -5,7 +5,7 @@ Workflow `.github/workflows/emulador.yml`, runner `[self-hosted, kvm]` (chesstie
 ## Gatilhos
 - manual: `gh workflow run emulador.yml` (Actions > Emulador);
 - label `emulador` no PR (roda ao rotular e a cada push enquanto a label estiver);
-- noturno na `main`, 05:00 UTC.
+- ~~noturno na `main`~~ removido em 03/12 (a fábrica estava pesada); só manual e label.
 
 ## O que faz
 APK de debug → AVD API 34 x86_64 google_apis (`-no-window`, cache em `$RUNNER_TOOL_CACHE/avd`) → `scripts/emulator/scenarios.sh`.
@@ -41,4 +41,6 @@ A medir na primeira rodada (a tabela sai em `summary.md` e no resumo do job). Es
 - Os rótulos vêm de `strings.xml`; mudou o texto, ajuste `scenarios.sh`. A posição do tabuleiro é o maior nó quadrado do dump.
 
 ## Walk do regressivo (#593)
+> O gate da versão não roda mais o walk inteiro: é o `scripts/qa/gate-android.sh` (docs/qa/gate-android.md). O walk e os roteiros Maestro seguem para investigação manual.
+
 `scripts/qa/walk.sh` percorre o mapa `docs/qa/mapa-de-telas.json` (leitura humana em `mapa-de-telas.md`) num emulador local: print por tela, vídeo por fluxo, crash/ANR e relatório HTML/MD com a referência aprovada ao lado. Os deeplinks de dev são os do `LaunchTarget`. Toda issue de UI aprovada acrescenta ou atualiza a entrada do mapa.
