@@ -27,6 +27,9 @@ import app.chesstier.ui.kit.SpeechBubble
 import app.chesstier.ui.kit.TypingSpeechBubble
 import app.chesstier.ui.match.CoachRow
 import app.chesstier.ui.phraseBankPath
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 
 /**
@@ -55,9 +58,22 @@ val LocalLessonTutor = compositionLocalOf { TutorLessons.SARAH }
 fun rememberLessonLines(tutorId: String): LessonLines {
     var lines by remember(tutorId) { mutableStateOf(LessonLines.EMPTY) }
     LaunchedEffect(tutorId) {
-        lines = runCatching { LessonLines.parse(Res.readBytes(phraseBankPath(tutorId)).decodeToString()) }.getOrDefault(LessonLines.EMPTY)
+        lines = loadLessonLines(tutorId)
     }
     return lines
+}
+
+/**
+ * #707: lê e parseia o catálogo (a Sarah tem ~130 KB de JSON) fora da Main; o `LaunchedEffect` da primeira composição roda na Main
+ * e o parse a frio (JIT ainda sem aquecer) segurava o primeiro quadro com conteúdo. [dispatcher] e [read] entram para o teste.
+ */
+@OptIn(ExperimentalResourceApi::class)
+internal suspend fun loadLessonLines(
+    tutorId: String,
+    dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    read: suspend (String) -> ByteArray = { Res.readBytes(it) },
+): LessonLines = withContext(dispatcher) {
+    runCatching { LessonLines.parse(read(phraseBankPath(tutorId)).decodeToString()) }.getOrDefault(LessonLines.EMPTY)
 }
 
 @Composable
