@@ -395,6 +395,43 @@ def build_events_plan(pairs: list[tuple[str, str]], coach_id: str, voice_version
     return Plan(len(pairs), 0, duplicates, tuple(seen.values()))
 
 
+def parse_id_selection(tokens: list[str], catalog_ids: list[str]) -> list[str]:
+    """Expand "A", "A-B" (inclusive, in catalog order) and comma lists into catalog ids. Unknown ids fail (a typo must not spend credits)."""
+    position = {line_id: i for i, line_id in enumerate(catalog_ids)}
+    chosen: set[str] = set()
+    for token in (t.strip() for raw in tokens for t in raw.split(",")):
+        if not token:
+            continue
+        first, dash, last = token.partition("-")
+        for edge in (first, last) if dash else (first,):
+            if edge not in position:
+                raise SpikeError(f"--ids: a fala '{edge}' não está no catálogo.")
+        if dash:
+            if position[first] > position[last]:
+                raise SpikeError(f"--ids: intervalo invertido '{token}'.")
+            chosen.update(catalog_ids[position[first]:position[last] + 1])
+        else:
+            chosen.add(first)
+    if not chosen:
+        raise SpikeError("--ids: nenhuma fala selecionada.")
+    return [line_id for line_id in catalog_ids if line_id in chosen]
+
+
+def read_ids_file(path: Path) -> list[str]:
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        raise SpikeError(f"Não consegui ler o arquivo de ids {path}.") from None
+    return [line.split("#", 1)[0].strip() for line in lines]
+
+
+def select_ids(plan: Plan, tokens: list[str]) -> Plan:
+    """Keep only the utterances whose catalog id was asked for (--ids / --ids-file)."""
+    wanted = set(parse_id_selection(tokens, [u.line_id for u in plan.utterances]))
+    kept = tuple(u for u in plan.utterances if u.line_id in wanted)
+    return Plan(len(kept), plan.outside, 0, kept)
+
+
 def vt_clean(text: str) -> str:
     from voice_text import clean_for_speech
     return clean_for_speech(text)
@@ -568,6 +605,13 @@ def parse_args(argv: Optional[list[str]]) -> argparse.Namespace:
                         help="modo catálogo: seção 'eventos' do banco + bordões da spec + saudação, via /with-timestamps")
     parser.add_argument("--spec", type=Path, default=SPEC_PATH, help="spec com o Anexo B dos bordões (modo --eventos)")
     parser.add_argument("--tutor-label", default=None, help="nome da linha de bordões na spec (padrão: coachId capitalizado)")
+    parser.add_argument("--ids", action="append", default=[],
+                        help="modo --eventos: só estas falas do catálogo; ids e intervalos separados por vírgula "
+                             "(ex.: NOME.040-NOME.137). Id desconhecido aborta antes de qualquer chamada")
+    parser.add_argument("--ids-file", type=Path,
+                        help="modo --eventos: arquivo com um id ou intervalo por linha (# comenta); soma-se ao --ids")
+    parser.add_argument("--max-chars", type=int,
+                        help="modo --eventos: aborta antes de chamar a API se os caracteres a gastar (com tag, fora do cache) passarem de N")
     parser.add_argument("--offline", action="store_true",
                         help="modo --eventos: só reprocessa o áudio bruto do cache da API; nunca chama a ElevenLabs "
                              "(falha antes de tudo se alguma fala não estiver no cache)")
@@ -587,6 +631,10 @@ def validate_args(args: argparse.Namespace) -> None:
         raise SpikeError("--limit precisa ser maior que zero.")
     if args.voice_version < 1:
         raise SpikeError("--voice-version precisa ser maior que zero.")
+    if (args.ids or args.ids_file or args.max_chars is not None) and not args.eventos:
+        raise SpikeError("--ids, --ids-file e --max-chars só valem no modo --eventos.")
+    if args.max_chars is not None and args.max_chars < 1:
+        raise SpikeError("--max-chars precisa ser maior que zero.")
     if not COACH_ID_PATTERN.fullmatch(args.coach_id):
         raise SpikeError(f"coachId inválido: '{args.coach_id}'. Use só letras minúsculas, números e '-' "
                          "(mesma regra do Worker e do publish_pack.py).")
@@ -664,6 +712,9 @@ def main_events(args, bank_path, env, services, out, err, say) -> int:
     pairs += [(GREETING_ID, GREETING)]
     pairs += [(f"BORDAO.{group}.{n}", text) for group in BORDAO_GROUPS for n, text in enumerate(groups[group], 1)]
     plan = build_events_plan(pairs, args.coach_id, args.voice_version)
+    tokens = list(args.ids) + (read_ids_file(args.ids_file) if args.ids_file else [])
+    if args.ids or args.ids_file:
+        plan = select_ids(plan, tokens)
     folder = args.out / args.coach_id / str(args.voice_version)
     cache_dir = args.cache_dir or args.out / args.coach_id / ".api-cache"
     manifest = load_manifest(folder / "manifest.json", args.coach_id, args.voice_version)
@@ -674,6 +725,9 @@ def main_events(args, bank_path, env, services, out, err, say) -> int:
     pending = todo[:args.limit] if args.limit else todo
     cached = [u for u in pending if voice and read_cached(cache_dir, voice, u) is not None]
     say(format_events_report(plan, done, pending, cached))
+    to_spend = sum(len(sent_text(u)) for u in pending if u not in cached)
+    if args.max_chars is not None and to_spend > args.max_chars:
+        raise SpikeError(f"--max-chars {args.max_chars}: o plano gastaria {to_spend} caracteres. Nada foi gerado e nenhum crédito foi gasto.")
     if args.dry_run or not args.yes:
         if warning or missing:
             say(f"Aviso: {warning or ''} Faltam {', '.join(missing)} para gerar de verdade.".replace("  ", " "))

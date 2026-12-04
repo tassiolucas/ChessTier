@@ -216,6 +216,17 @@ object PostGameSummary {
         return listOfNotNull(result, best, turning, focus)
     }
 
+    /** Frase de texto da revisão quando a partida acabou por tempo (#177); null nos demais motivos. */
+    fun timeNote(playerScore: Double?, reason: String): String? {
+        if (!reason.startsWith(app.chesstier.game.GameLoop.TIME_REASON)) return null
+        return when {
+            reason.contains("material insuficiente") -> "O tempo acabou, mas o adversário não tinha material para dar mate: empate."
+            playerScore == 0.0 -> "Você perdeu por tempo: o seu relógio zerou."
+            playerScore == 1.0 -> "Você venceu por tempo: o relógio do adversário zerou."
+            else -> "A partida acabou por tempo."
+        }
+    }
+
     /** Conceito negativo mais frequente nos lances ruins do jogador. */
     fun focusFor(insights: List<MoveInsight>): Concept? {
         val bad = insights.filter {
