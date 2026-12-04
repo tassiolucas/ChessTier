@@ -102,6 +102,39 @@ class OnDemandNetEngineTest {
         assertEquals(0, light.started)
     }
 
+    // #839 / AC-REV-01 (a revisão depende da rede do motor): o QA só distingue "sem Wi-Fi", "sem rede" e "baixou" pelo logcat ChessTier/Engine.
+    private suspend fun kotlinx.coroutines.test.TestScope.logsOf(source: FakeSource, wifiOnly: Boolean = false, onWifi: Boolean = true): List<String> {
+        val logs = mutableListOf<String>()
+        val engine = OnDemandNetEngine(RecordingEngine("real"), RecordingEngine("light"), nets(source, wifiOnly = wifiOnly, onWifi = onWifi), this, log = { logs += it })
+        engine.start(MAIA_1500)
+        advanceUntilIdle()
+        return logs
+    }
+
+    @Test fun logsTheNetDownloadFromStartToReady() = runTest {
+        val logs = logsOf(FakeSource(manifest = manifest()))
+        assertTrue(logs.any { it.startsWith("rede ausente maia/1500") }, logs.toString())
+        assertTrue(logs.any { it == "rede pronta maia/1500" }, logs.toString())
+    }
+
+    @Test fun logsWhyTheNetDidNotComeWhenThereIsNoWifi() = runTest {
+        val logs = logsOf(FakeSource(manifest = manifest()), wifiOnly = true, onWifi = false)
+        assertTrue(logs.any { it.startsWith("rede aguardando wifi") && "maia/1500" in it }, logs.toString())
+        assertTrue(logs.none { it.startsWith("rede pronta") }, logs.toString())
+    }
+
+    @Test fun logsTheFailureReasonWhenTheManifestIsUnreachable() = runTest {
+        val logs = logsOf(FakeSource(manifest = null))
+        assertTrue(logs.any { it == "rede falhou maia/1500: manifest unavailable" }, logs.toString())
+    }
+
+    @Test fun logsTheCachedNetWithoutDownloading() = runTest {
+        val disk = FakeDisk().also { it.done[MAIA_PATH] = "0123456789".encodeToByteArray() }
+        val logs = mutableListOf<String>()
+        OnDemandNetEngine(RecordingEngine("real"), RecordingEngine("light"), nets(FakeSource(manifest = null), disk), this, log = { logs += it }).start(MAIA_1500)
+        assertEquals(listOf("rede em cache maia/1500"), logs)
+    }
+
     @Test fun lightEngineTakesAFreeQueenAndAlwaysAnswers() = runTest {
         val game = ChessGame.fromFen("4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1")
         assertEquals("d1d5", LightEngine().bestMove(game).uci())

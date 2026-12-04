@@ -17,7 +17,8 @@ newpid() { [ -e "$D/pid" ] || echo $((1000 + RANDOM)) > "$D/pid"; }
 case "$1" in
   get-state) echo device;;
   uninstall|install) echo Success;;
-  pull) python3 -I -c '
+  pull) case "$3" in *.mp4) [ -e "$D/semvideo" ] && exit 1; printf MP4 > "$4"; exit 0;; esac
+        python3 -I -c '
 import sys
 t=[l.rstrip("\n") for l in open(sys.argv[1])]
 n="".join(f"<node text=\"{x}\" content-desc=\"\" bounds=\"[0,{100+i*50}][400,{140+i*50}]\"/>" for i,x in enumerate(t))
@@ -32,7 +33,7 @@ open(sys.argv[2],"w").write("<hierarchy>"+n+"</hierarchy>")' "$D/texts" "$4";;
       pm) echo package:/data/app/x/base.apk;;
       getprop) echo 34;;
       monkey|am) case "$2" in force-stop) rm -f "$D/pid";; kill) [ -e "$D/unkillable" ] || rm -f "$D/pid";; *) newpid;; esac;;
-      pidof) [ -e "$D/pid" ] && cat "$D/pid";;
+      pidof) [ "$2" = chesstier.app ] && [ -e "$D/pid" ] && cat "$D/pid";;
       settings) [ "$2" = put ] && [ "$4" = user_rotation ] && echo "$5" > "$D/rot"; [ "$2" = get ] && echo null;;
       dumpsys) echo "    mRotation=$(cat "$D/rot" 2>/dev/null || echo 0)";;
       wm) [ "$2" = user-rotation ] && [ "$3" = lock ] && echo "$4" > "$D/rot";;
@@ -42,32 +43,50 @@ exit 0
 """
 GOOD_LOG = """11-30 10:00:00.000 I/ChessTier/Voice(1): fala owner=sarah ids=PARTIDA.inicio.3 motor=pack pacote=true available=true hasPack=true loadingPack=false motivo=ok
 11-30 10:00:00.100 I/ChessTier/Voice(1): play PARTIDA.inicio.3 abc12345
+11-30 10:00:01.000 I/ChessTier/Engine(1): analista pronto redes=2
 """
 TEXTS = ["Boas-vindas", "Início", "Lições", "Rua dos Gatos", "Lição 1 de 15", "Academia", "Começar a partida", "Colecionáveis", "Meu progresso",
          "Sem lances ainda", "Ligar o Dev Mode?", "Ligar", "DEV MODE", "Desligar"]
 
 
 class GateAndroidTest(unittest.TestCase):
-    def run_gate(self, logcat=GOOD_LOG, texts=TEXTS, noemu=False, unkillable=False, extra=(), env_extra=None):
+    def run_gate(self, logcat=GOOD_LOG, texts=TEXTS, noemu=False, unkillable=False, semvideo=False, extra=(), env_extra=None):
         d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d)
         fake = os.path.join(d, "fake"); os.makedirs(fake)
         open(os.path.join(fake, "logcat"), "w").write(logcat)
         open(os.path.join(fake, "texts"), "w").write("\n".join(texts) + "\n")
-        for flag, on in (("noemu", noemu), ("unkillable", unkillable)):
+        for flag, on in (("noemu", noemu), ("unkillable", unkillable), ("semvideo", semvideo)):
             if on: open(os.path.join(fake, flag), "w").close()
         bindir = os.path.join(d, "bin"); os.makedirs(bindir)
         p = os.path.join(bindir, "adb"); open(p, "w").write(FAKE_ADB); os.chmod(p, os.stat(p).st_mode | stat.S_IEXEC)
         apk = os.path.join(d, "app.apk"); open(apk, "wb").write(b"apk")
         out = os.path.join(d, "out")
         env = dict(os.environ, PATH=bindir + os.pathsep + os.environ["PATH"], FAKE_DIR=fake, GATE_PACK_WAIT_S="0", GATE_VOZ_WAIT_S="4",
-                   GATE_EXPECT_S="4",
+                   GATE_EXPECT_S="4", GATE_ANALISE_WAIT_S="2", GATE_PREP_MOTOR="0",
                    **{"GATE_LOCK": os.path.join(d, "emulador.lock"), "GATE_LOCK_WAIT_S": "1", **(env_extra or {})})
         r = subprocess.run(["bash", os.path.join(HERE, "gate-android.sh"), "-a", apk, "-o", out, "--sha", "abc123", *extra],
                            env=env, capture_output=True, text=True, timeout=240)
         self.calls = open(os.path.join(fake, "calls")).read().splitlines() if os.path.exists(os.path.join(fake, "calls")) else []
+        vp = os.path.join(out, "videos", "telas.mp4")
+        self.video_bytes = open(vp, "rb").read() if os.path.exists(vp) else None
         if not os.path.exists(os.path.join(out, "resultado.json")): return r, None, {}
         res = json.load(open(os.path.join(out, "resultado.json")))
         return r, res, {c["id"]: c for c in res["casos"]}
+
+    def test_gate_records_a_short_video_of_the_main_screens_into_videos_826(self):
+        # #826 (infra de release, promo da Play; sem id AC- no livro, o critério é o do issue): o gate curto grava
+        # ~30 s das telas principais e deixa em videos/telas.mp4.
+        r, res, casos = self.run_gate()
+        self.assertTrue(any(c.startswith("shell screenrecord --time-limit 30 ") for c in self.calls), self.calls)
+        self.assertTrue(any(c.startswith("shell pkill -2 screenrecord") for c in self.calls), self.calls)
+        self.assertIn("videos/telas.mp4", casos["GATE-telas"]["evidencia"])
+        self.assertEqual(self.video_bytes, b"MP4")
+
+    def test_video_failure_does_not_fail_the_gate_826(self):
+        r, res, casos = self.run_gate(semvideo=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("sem vídeo das telas", r.stderr)
+        self.assertFalse(self.video_bytes)
 
     def test_syntax_and_help(self):
         subprocess.run(["bash", "-n", os.path.join(HERE, "gate-android.sh")], check=True)
@@ -80,7 +99,7 @@ class GateAndroidTest(unittest.TestCase):
         self.assertEqual(res["veredito"], "aprovado")
         self.assertEqual(res["sha"], "abc123")
         for i in ("GATE-instalar", "GATE-abrir", "GATE-telas", "AC-VOZ-01", "AC-VOZ-04", "AC-VOZ-11", "GATE-sair-e-voltar", "GATE-girar",
-                  "GATE-processo-morto", "AC-DEV-01", "GATE-logcat"):
+                  "GATE-processo-morto", "AC-DEV-01", "GATE-analise", "GATE-logcat"):
             self.assertEqual(c[i]["resultado"], "ok", f"{i}: {c[i]}")
 
     def test_sarah_by_tts_fails_voice_cases_not_the_rest(self):
@@ -90,6 +109,16 @@ class GateAndroidTest(unittest.TestCase):
         self.assertEqual(c["AC-VOZ-01"]["resultado"], "falha")
         self.assertEqual(c["AC-VOZ-11"]["resultado"], "falha")
         self.assertEqual(c["GATE-girar"]["resultado"], "ok")
+
+    def test_gate_fails_when_analysis_is_not_available_AC_REV_01(self):
+        # #839: sem o analista pronto no logcat o gate reprova e diz o motivo (rede não baixada / sem Wi-Fi / sem sinal)
+        no_engine = GOOD_LOG.replace("analista pronto redes=2", "rede aguardando wifi stockfish/nn-b1a57edbea57 (Opções)").replace("ChessTier/Engine(1): ", "ChessTier/Engine(1): ")
+        r, res, c = self.run_gate(logcat=no_engine)
+        self.assertEqual(c["GATE-analise"]["resultado"], "falha"); self.assertIn("wifi", c["GATE-analise"]["nota"])
+        self.assertEqual(r.returncode, 1); self.assertEqual(c["GATE-girar"]["resultado"], "ok")
+        r, res, c = self.run_gate(logcat=GOOD_LOG.replace("I/ChessTier/Engine(1): analista pronto redes=2\n", ""))
+        self.assertEqual(c["GATE-analise"]["resultado"], "falha"); self.assertIn("nenhum sinal", c["GATE-analise"]["nota"])
+        self.assertIn("review/last", " ".join(self.calls))
 
     def test_silent_sarah_fails(self):
         r, res, c = self.run_gate(logcat="")

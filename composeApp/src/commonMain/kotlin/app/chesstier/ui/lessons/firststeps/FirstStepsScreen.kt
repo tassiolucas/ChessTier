@@ -120,7 +120,7 @@ fun FirstStepsScreen(facade: TrainingFacade, onBack: () -> Unit, onNextLesson: (
         facade.completeFirstSteps()
         if (flow.testPassed) onTestPassed()
     }
-    ProvideLessonVoice(facade) {
+    ProvideLessonVoice(facade, TutorLessons.SARAH) { // Primeiros passos é da Sarah, em qualquer andar
         FirstStepsContent(flow, { flow = it }, onBack, onNextLesson)
     }
 }

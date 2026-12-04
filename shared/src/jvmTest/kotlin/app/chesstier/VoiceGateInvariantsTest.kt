@@ -40,6 +40,9 @@ class VoiceGateInvariantsTest {
         .jsonObject.getValue("lines").jsonObject
     private val manifestIds = manifest.values.map { it.jsonObject.getValue("id").jsonPrimitive.content }.toSet()
     private val manifestHashes = manifest.keys
+    /** O app pede `sarah/2` (SarahVoiceVersionTest); as 98 falas NOME.040-137 (lote 5, #637) só existem nele. */
+    private val manifestV2Ids = Json.parseToJsonElement(this::class.java.getResource("/fixtures/sarah-manifest-2.json")!!.readText())
+        .jsonObject.getValue("lines").jsonObject.values.map { it.jsonObject.getValue("id").jsonPrimitive.content }.toSet()
 
     private fun section(name: String): List<JsonObject> = (sarahJson[name] as? JsonArray)?.map { it.jsonObject }.orEmpty()
 
@@ -104,8 +107,8 @@ class VoiceGateInvariantsTest {
         val withoutLong = book.filterNot { f -> nome.any { it.text.contains(f, ignoreCase = true) } || catalog.alias(f) != null }.toSet()
         val names = section("nomes")
         assertEquals(withoutLong, names.map { it.getValue("familia").jsonPrimitive.content }.toSet(), "seção nomes fora de sincronia com o livro: rode tools/voice-gen/nomes_aberturas.py --write")
-        val noClip = names.filter { it.getValue("pronto").jsonPrimitive.content == "true" && it.getValue("id").jsonPrimitive.content !in manifestIds }
-        assertTrue(noClip.isEmpty(), "marcado pronto sem clipe no pacote sarah/1: ${noClip.map { it["id"] }}")
+        val noClip = names.filter { it.getValue("pronto").jsonPrimitive.content == "true" && it.getValue("id").jsonPrimitive.content !in manifestV2Ids }
+        assertTrue(noClip.isEmpty(), "marcado pronto sem clipe no pacote sarah/2: ${noClip.map { it["id"] }}")
     }
 
     /** Com todos os áudios no pacote (`pronto` ligado), toda linha do livro cai num `NOME.*` (longo ou curto) e nenhuma na frase pronta. */

@@ -325,7 +325,9 @@ private fun Greeting(opponent: Opponent, progress: Float, examDay: Boolean, modi
         // Exam day (5h): the presentation that follows the 15 lessons, not the first-day greeting.
         stringResource(if (examDay) Res.string.intro_greeting_exam_sarah else Res.string.intro_greeting_sarah)
     } else {
-        stringResource(Res.string.intro_greeting_generic, opponent.name, opponent.floor)
+        // #583: o tutor com persona própria (CoachPersonas.tutors) se apresenta com a fala de tutor_lines.xml; os demais seguem no texto genérico até a vez do andar deles.
+        val own = opponentString(if (examDay) "intro_greeting_exam_${opponent.id}" else "intro_greeting_${opponent.id}")
+        if (app.chesstier.coach.CoachPersonas.tutors.any { it.id == opponent.id }) own else stringResource(Res.string.intro_greeting_generic, opponent.name, opponent.floor)
     }
     val label = "${opponentString("opponent_${opponent.id}_theme")} · ${opponentString("opponent_${opponent.id}_neighborhood")}"
     val visible = full.take((full.length * progress).toInt())

@@ -16,3 +16,10 @@ fun LessonProgress.intro(plan: TutorLessons): Destination.Intro? = when {
  */
 @Suppress("UnusedReceiverParameter", "UNUSED_PARAMETER")
 fun LessonProgress.presentationBeforeStop(plan: TutorLessons): Destination.Intro? = null
+
+/**
+ * Where a tap on a floor tutor's card goes (#583, AC-VOZ-16): the presentation banner until the tutor was presented, then the lessons.
+ * The banner is the only presentation; its button marks the tutor as presented and opens Lesson 1. Sarah has her own entry ([tutorCardEntry]).
+ */
+fun floorTutorEntry(tutorId: String, presented: Boolean): Destination.FullScreen =
+    if (presented) Destination.TutorTrail(tutorId) else Destination.Intro(tutorId, startsLessons = true)

@@ -73,10 +73,11 @@
 - **Prova:** log. Zero `owner=sarah motor=tts` e nenhum `miss`. Junto, um vídeo.
 - **Roteiro:** maestro
 - **Issue/PR:** #654 (PR #655), #651 (PR #658, #660, #662), #637 (aberto: falas fora do catálogo, aberturas e frases compostas)
-- **Status conhecido:** **regrediu / parcial.**
+- **Status conhecido:** **parcial, aguardando walk.**
   - #654 foi fechada.
   - O Tássio relatou o problema de novo em 27/11.
-  - Os nomes de abertura e as frases compostas continuam fora do catálogo (#637 aberta).
+  - Lote 5 (04/12): os 98 nomes de abertura têm áudio publicado em `sarah/2` e `pronto=true`. Falta o walk no aparelho.
+  - As frases compostas continuam fora do catálogo (#637 aberta).
 
 ### AC-VOZ-08: todas as falas da Sarah no mapa dela com voz pronta
 - **Pedido:** "revisar todas as falas da tutora atual no jogo, quando tiver no mapa dela … modificar essas falas para as falas do Eleven Labs" (2026-11-26)
@@ -84,7 +85,7 @@
 - **Prova:** log com a cobertura por fluxo (sem descartadas) e o teste `unit` de cobertura do catálogo.
 - **Roteiro:** unit e maestro
 - **Issue/PR:** #651 (PR #658, #660, #662), #637 (aberta)
-- **Status conhecido:** parcial. Lotes 1 a 4 gerados (659 falas). Os nomes de abertura ("Barnes" sem fala de NOME) e o `PARTIDA.encerrada` ficaram de fora.
+- **Status conhecido:** parcial. Lotes 1 a 5 gerados (757 falas em `sarah/2`: 659 + 98 nomes de abertura). O `PARTIDA.encerrada` ficou de fora.
 
 ### AC-VOZ-09: voz menos estridente, "aveludada"
 - **Pedido:** "a voz da Sara está muito estridente … mais aveludada, como se fosse um diálogo mesmo para um celular" (2026-11-26)
