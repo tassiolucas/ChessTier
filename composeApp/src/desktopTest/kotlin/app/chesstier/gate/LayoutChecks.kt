@@ -139,4 +139,16 @@ object LayoutChecks {
         }
         return problems.distinct()
     }
+
+    /**
+     * #832 / AC-LAY-01: in landscape the board must fit the useful height, at any font scale. [boards] are the board rects
+     * (root coordinates) of the screen at the top of its scroll; one under the bottom, over the top or past a side is cut.
+     */
+    fun boardFits(boards: List<Rect>, root: Rect, tolerancePx: Float = 1f): List<String> = boards.lastOrNull()?.let { b ->
+        buildList {
+            if (b.bottom > root.bottom + tolerancePx || b.top < root.top - tolerancePx)
+                add("o tabuleiro passa da altura da tela (${b.top.toInt()}..${b.bottom.toInt()}px de ${root.height.toInt()}px)")
+            if (b.right > root.right + tolerancePx || b.left < root.left - tolerancePx) add("o tabuleiro passa da largura da tela")
+        }
+    }.orEmpty()
 }
