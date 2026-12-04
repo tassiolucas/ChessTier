@@ -1,6 +1,8 @@
 package app.chesstier.ui
 
 import app.chesstier.journey.Roster
+import app.chesstier.resources.Res
+import app.chesstier.resources.coach_raffi
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -29,6 +31,12 @@ class MomentCoachTest {
 
     @Test
     fun floorWithoutArtFallsBackToChosenPortrait() {
-        assertEquals(chosen.portrait, momentCoach(chosen, Roster.byId("raffi")).portrait)
+        assertEquals(chosen.portrait, momentCoach(chosen, Roster.byId("carol")).portrait)
+    }
+
+    /** #583, AC-AUL-23: a lição do andar 2 mostra a foto do Raffi, não a da coach escolhida. */
+    @Test
+    fun floorTwoShowsRaffisPhoto() {
+        assertEquals(Res.drawable.coach_raffi, momentCoach(chosen, Roster.byId("raffi")).portrait)
     }
 }

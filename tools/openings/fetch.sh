@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Rebuilds composeResources/files/openings/openings.tsv from lichess-org/chess-openings (CC0).
+# Depois de regerar o .tsv, regere o índice que o app lê: UPDATE_OPENING_IDX=1 ./gradlew :shared:jvmTest --tests app.chesstier.OpeningIdxFileTest (#789).
 # Usage: tools/openings/fetch.sh   (version pinned below; bump COMMIT to update)
 set -euo pipefail
 COMMIT=3ba6b20d31b2e6125cb0e6a2e792f400717d9d39
