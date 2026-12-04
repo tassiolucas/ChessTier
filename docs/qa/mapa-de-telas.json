@@ -159,11 +159,11 @@
    "expect": [
     "Começar a partida"
    ],
-   "estados": [],
+   "estados": ["revisao-com-licao", "revisao-chance-perdida"],
    "ref": [
     "docs/design/board-highlights/board-highlights-day.png"
    ],
-   "origem": "#35",
+   "origem": "#35, #771, #772",
    "fluxo": true,
    "manual": false
   },
@@ -408,8 +408,8 @@
     "Puzzle 1 de"
    ],
    "estados": [],
-   "ref": [],
-   "origem": "#304, #547",
+   "ref": ["composeApp/src/desktopTest/goldens/prints/tactics-theme/tema-fork-retrato.png"],
+   "origem": "#304, #547, #771",
    "fluxo": true,
    "manual": false
   },

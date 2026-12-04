@@ -8,6 +8,11 @@ import app.chesstier.resources.solve_bubble
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Alignment
+import app.chesstier.coach.reaction.Expression
+import app.chesstier.ui.lessons.SarahSays
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -208,10 +213,8 @@ private fun BoardColumnScope.Session(facade: TrainingFacade, mode: String, run: 
         facade.tacticsStore.save(state)
     }
 
-    if (isTheme) {
-        Text(tacticsThemeText(mode.removePrefix("theme:"), "name"), style = ChessTier.type.speech.copy(color = ChessTier.colors.ink, fontSize = 24.sp))
-        Text(tacticsThemeText(mode.removePrefix("theme:"), "def"), color = ChessTier.colors.support)
-    }
+    val themeName = if (isTheme) tacticsThemeText(mode.removePrefix("theme:"), "name") else ""
+    val themeDef = if (isTheme) tacticsThemeText(mode.removePrefix("theme:"), "def") else ""
     val current = run.current
     val version = ui.tick
     if (current == null) {
@@ -230,6 +233,7 @@ private fun BoardColumnScope.Session(facade: TrainingFacade, mode: String, run: 
                 stringResource(Res.string.academy_tactics_cycle_done_ok, run.cycleNumber, clockText(already?.seconds ?: seconds), clockText(after.targetSeconds ?: 0))
             else stringResource(Res.string.academy_tactics_cycle_done_retry)
         } else null
+        if (isTheme) Text(themeName, style = ChessTier.type.speech.copy(color = ChessTier.colors.ink, fontSize = 24.sp))
         Text(doneText, style = ChessTier.type.speech.copy(color = ChessTier.colors.ink, fontSize = 24.sp))
         Text(stringResource(Res.string.academy_tactics_play_done_clean, clean, positions.size), color = ChessTier.colors.ink)
         Text(stringResource(Res.string.academy_tactics_play_done_rating, run.rating.rating.roundToInt()), color = ChessTier.colors.ink)
@@ -238,8 +242,17 @@ private fun BoardColumnScope.Session(facade: TrainingFacade, mode: String, run: 
         return
     }
     val game = remember(current.fen(), version) { ChessGame.fromFen(current.fen()) }
-    val white = game.fen().split(' ').getOrNull(1) != "b"
-    Text(stringResource(Res.string.academy_tactics_play_progress, run.results.size + 1, positions.size), color = ChessTier.colors.support)
+    // The side comes from the puzzle, fixed for the whole run: the live FEN flips once the solving move is played (#493, AC-TRE-18).
+    val white = current.playerIsWhite
+    if (isTheme) {
+        // Theme lesson = the tutor's challenge layout (AC-TRE-18): title and "Posição N de M" on one line, then Sarah, board, "Dica".
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(themeName, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium.copy(color = ChessTier.colors.ink))
+            Text(stringResource(Res.string.lesson_puzzle_counter, run.results.size + 1, positions.size), Modifier.padding(start = 8.dp), color = ChessTier.colors.support)
+        }
+    } else {
+        Text(stringResource(Res.string.academy_tactics_play_progress, run.results.size + 1, positions.size), color = ChessTier.colors.support)
+    }
     val hint = run.shownHint
     val revealed = run.revealed
     // "Ver a solução": the line plays on the board, one move at a time, and waits for Next (#619).
@@ -264,6 +277,23 @@ private fun BoardColumnScope.Session(facade: TrainingFacade, mode: String, run: 
             onPromotion = { from, to, choices -> promotion.begin(PromotionRequest(from, to, choices, white)) },
         ) { uci, _ -> app.chesstier.chess.Move.fromUci(uci)?.let(::play) }
     }
+    val message = when {
+        current.isSolved && phase == SolvePhase.CELEBRATING -> stringResource(Res.string.solve_bubble)
+        current.isSolved -> stringResource(Res.string.academy_tactics_play_right)
+        revealed -> stringResource(if (lineShown) Res.string.academy_tactics_play_solution_done else Res.string.academy_tactics_play_solution_showing)
+        run.missed -> stringResource(Res.string.academy_tactics_play_wrong)
+        hint is PuzzleHint.FullMove -> stringResource(Res.string.academy_tactics_play_hint_move, hint.move.from, hint.move.to)
+        hint is PuzzleHint.FromSquare -> stringResource(Res.string.academy_tactics_play_hint_piece, hint.square)
+        isTheme && run.results.isEmpty() -> themeDef
+        else -> stringResource(Res.string.academy_tactics_play_prompt)
+    }
+    val mood = when {
+        current.isSolved && phase == SolvePhase.CELEBRATING -> Expression.CELEBRATING
+        current.isSolved -> Expression.CELEBRATING
+        run.missed -> Expression.WORRIED
+        else -> Expression.NEUTRAL
+    }
+    if (isTheme) SarahSays(message, mood = mood, speak = false)
     Box(Modifier.board()) {
         ChessBoardView(
             placement = board.placement,
@@ -289,16 +319,7 @@ private fun BoardColumnScope.Session(facade: TrainingFacade, mode: String, run: 
             )
         }
     }
-    val message = when {
-        current.isSolved && phase == SolvePhase.CELEBRATING -> stringResource(Res.string.solve_bubble)
-        current.isSolved -> stringResource(Res.string.academy_tactics_play_right)
-        revealed -> stringResource(if (lineShown) Res.string.academy_tactics_play_solution_done else Res.string.academy_tactics_play_solution_showing)
-        run.missed -> stringResource(Res.string.academy_tactics_play_wrong)
-        hint is PuzzleHint.FullMove -> stringResource(Res.string.academy_tactics_play_hint_move, hint.move.from, hint.move.to)
-        hint is PuzzleHint.FromSquare -> stringResource(Res.string.academy_tactics_play_hint_piece, hint.square)
-        else -> stringResource(Res.string.academy_tactics_play_prompt)
-    }
-    Text(message, color = ChessTier.colors.ink)
+    if (!isTheme) Text(message, color = ChessTier.colors.ink)
     if (phase == SolvePhase.READY || lineShown) {
         DsButton(stringResource(Res.string.academy_tactics_play_next), { run.advance(); persist(); ui.tick++ }, Modifier.fillMaxWidth(), primary = true)
     } else if (!current.isSolved && !revealed) {

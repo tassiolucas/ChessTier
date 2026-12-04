@@ -39,6 +39,10 @@ import app.chesstier.resources.academy_tactics_play_hint_move
 import app.chesstier.resources.academy_tactics_play_hint_piece
 import app.chesstier.resources.academy_tactics_play_next
 import app.chesstier.resources.academy_tactics_play_progress
+import app.chesstier.resources.lesson_puzzle_counter
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
 import app.chesstier.resources.academy_tactics_play_solution_done
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.FullScreenFrame
@@ -68,6 +72,9 @@ class TacticsPlayTest {
     private fun str(res: org.jetbrains.compose.resources.StringResource, vararg args: Any) = runBlocking { getString(res, *args) }
     private val progress1 get() = str(Res.string.academy_tactics_play_progress, 1, 2)
     private val progress2 get() = str(Res.string.academy_tactics_play_progress, 2, 2)
+    // The theme lesson uses the tutor's layout, whose counter reads "Posição N de M" (AC-TRE-18).
+    private val counter1 get() = str(Res.string.lesson_puzzle_counter, 1, 2)
+    private val counter2 get() = str(Res.string.lesson_puzzle_counter, 2, 2)
 
     /** Same as StateRestorationTester, whose registry desktop lacks: saves, drops the whole composition and composes again from the saved map. */
     private class Recreation {
@@ -242,11 +249,11 @@ class TacticsPlayTest {
 
     @Test fun recreatingTheScreenKeepsTheStepAndTheSetWithoutLoadingAgain() = runScreen { r, bank, sessions ->
         solveByShowing()
-        assertTrue(has(progress2), "puzzle 2 after the first")
+        assertTrue(has(counter2), "puzzle 2 after the first")
         r.screen = bank.pool() to sessions // the bank is read afresh if anything asks for it
         recreate(r)
         assertFalse(has(str(Res.string.academy_tactics_play_loading)), "it went back to loading")
-        assertTrue(has(progress2), "the recreation went back to puzzle 1 or drew another set")
+        assertTrue(has(counter2), "the recreation went back to puzzle 1 or drew another set")
         assertEquals(1, bank.reads, "the bank was read again after the recreation")
     }
 
@@ -258,7 +265,7 @@ class TacticsPlayTest {
         r.fontScale = 1.3f
         recreate(r)
         settle(3_000)
-        assertTrue(has(progress1))
+        assertTrue(has(counter1))
         assertTrue(has(str(Res.string.academy_tactics_play_solution_done)), "the open solution was lost")
         assertEquals(1, bank.reads)
     }
@@ -267,7 +274,7 @@ class TacticsPlayTest {
 
     @Test fun turningTheWindowInsideTheFrameKeepsTheStepAndTheOpenSolution() = runScreen(framed = true) { r, bank, _ ->
         solveByShowing()
-        assertTrue(has(progress2), "puzzle 2 after the first")
+        assertTrue(has(counter2), "puzzle 2 after the first")
         tap(str(Res.string.academy_tactics_play_give_up))
         settle(3_000)
         assertTrue(has(str(Res.string.academy_tactics_play_solution_done)))
@@ -275,8 +282,8 @@ class TacticsPlayTest {
             r.landscape = landscape // wider than tall, the Activity is not recreated: only the frame and the column swap trees
             settle(3_000)
             val shape = if (landscape) "landscape" else "portrait"
-            assertTrue(has(progress2), "turning to $shape went back to puzzle 1")
-            assertFalse(has(progress1))
+            assertTrue(has(counter2), "turning to $shape went back to puzzle 1")
+            assertFalse(has(counter1))
             assertTrue(has(str(Res.string.academy_tactics_play_solution_done)), "turning to $shape lost the open solution")
             assertFalse(has(str(Res.string.academy_tactics_play_loading)))
         }
@@ -285,9 +292,45 @@ class TacticsPlayTest {
 
     @Test fun turningTheWindowWithoutTheFrameKeepsTheStepOfTheScreen() = runScreen { r, _, _ ->
         solveByShowing()
-        assertTrue(has(progress2), "puzzle 2 after the first")
+        assertTrue(has(counter2), "puzzle 2 after the first")
         r.landscape = true
         settle()
-        assertTrue(has(progress2), "turning to landscape went back to puzzle 1")
+        assertTrue(has(counter2), "turning to landscape went back to puzzle 1")
+    }
+
+    // ---- AC-TRE-18 (#771): the theme lesson uses the tutor's challenge layout, and the board keeps the solver's side ----
+
+    @Test fun theThemeLessonUsesTheTutorLayout() = runScreen { r, _, _ ->
+        assertTrue(has(counter1), "AC-TRE-18: 'Posição N de M' in the title line")
+        assertFalse(has(progress1), "AC-TRE-18: the old 'Puzzle N de M' line is gone")
+        assertTrue(has("Sarah"), "AC-TRE-18: the bust and name of Sarah")
+        assertTrue(has(str(Res.string.academy_tactics_play_hint)), "AC-TRE-18: the Dica button")
+    }
+
+    /** Pieces are drawn with a black outline, squares are mid-tones: the black pixels say which half of the board holds the pieces. */
+    private fun SkikoComposeUiTest.blackPixelsTopAndBottom(r: Recreation): Pair<Int, Int> {
+        val b = r.boards.last()
+        val map = onRoot().captureToImage().toPixelMap(b.left.toInt(), b.top.toInt(), b.width.toInt(), b.height.toInt())
+        var top = 0; var bottom = 0
+        for (y in 0 until map.height) for (x in 0 until map.width) {
+            val c = map[x, y]
+            if (c.red < 0.2f && c.green < 0.2f && c.blue < 0.25f) { if (y < map.height / 2) top++ else bottom++ }
+        }
+        return top to bottom
+    }
+
+    @Test fun theBoardStaysOnTheSolversSideAfterTheRightMove() = runScreen { r, _, _ ->
+        // White to solve (Ra8#): before the move the white pieces are at the bottom; after it (the live FEN now has black to move) they must stay there.
+        val (topBefore, bottomBefore) = blackPixelsTopAndBottom(r)
+        assertTrue(bottomBefore > 0 && topBefore > 0, "no piece pixels found: top=$topBefore bottom=$bottomBefore board=${r.boards.last()}")
+        val b = r.boards.last()
+        fun tapSquare(file: Int, rank: Int) {
+            onRoot().performTouchInput { click(Offset(b.left + (file + 0.5f) * b.width / 8, b.top + (8 - rank + 0.5f) * b.height / 8)) }
+            settle(500)
+        }
+        tapSquare(0, 1); tapSquare(0, 8) // a1 -> a8
+        settle(3_000)
+        val (top, bottom) = blackPixelsTopAndBottom(r)
+        assertTrue(top > bottom * 2, "AC-TRE-18: after the right move the board turned to Black's side (top=$top bottom=$bottom)")
     }
 }

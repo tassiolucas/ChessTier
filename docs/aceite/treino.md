@@ -153,3 +153,11 @@
 - **Roteiro:** unit e maestro
 - **Issue/PR:** #753
 - **Status conhecido:** entregue (PR do #753). Enquanto o adversário joga, o balão fica vazio. Substitui a fala `PUZZLE.adversario.1` do #623/#650 (mantida no catálogo, sem uso).
+
+### AC-TRE-18: a lição de puzzles por tema usa o layout do desafio com o tutor
+- **Pedido:** "o layout desse tutorial é antigo; não segue as telas revisadas do desafio com o tutor, que têm o busto da Sarah, a fala dela, 'Posição N de 10' e 'Dica'" (Tássio, 2026-11-30, #771)
+- **Critério:** a lição por tema ("Peça pendurada" etc.) tem o mesmo layout do treino "Pegue a peça sem defesa": título e "Posição N de 10" na mesma linha, busto da Sarah com a fala dela, tabuleiro e botão "Dica". O tabuleiro fica sempre do lado de quem joga o puzzle, antes e depois do lance certo.
+- **Prova:** print (lição por tema, antes do lance, acerto e erro, retrato, paisagem e fonte 1,3).
+- **Roteiro:** desktop-print
+- **Issue/PR:** #771
+- **Status conhecido:** pedido novo. Exceção declarada ao AC-ACA-04 (Academia sem personagem): esta tela passa a ter a Sarah por pedido do Dono. O desafio diário e o ciclo mantêm o layout antigo.

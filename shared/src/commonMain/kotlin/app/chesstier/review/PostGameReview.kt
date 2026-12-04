@@ -36,10 +36,16 @@ data class KeyMoment(
     val bestMate: Int? = null,
     /** O que o tutor joga depois de um lance do jogador (UCI, até 3 lances). */
     val punishPv: List<String> = emptyList(),
+    /** O erro do adversário no lance anterior que este lance do jogador não aproveitou (AC-REV-11, #772); null se não houve. */
+    val missedChance: MissedChance? = null,
 ) {
     val delta: Double get() = playerWinAfter - playerWinBefore
     val label: String get() = app.chesstier.chess.MoveNotation.label(ply, san)
 }
+
+/** O erro do adversário que o jogador deixou passar: o lance dele e, se foi peça solta, qual peça (nome do [app.chesstier.insight.PieceType]). */
+@Serializable
+data class MissedChance(val oppSan: String, val oppUci: String, val loosePiece: String? = null)
 
 /** Resumo salvo da análise de cada lance (vai para GameRecord.analysisJson). */
 @Serializable
@@ -57,10 +63,10 @@ object KeyMomentPicker {
         if (a.mover == playerSide) a.winPctBefore to a.winPctAfter else (100 - a.winPctBefore) to (100 - a.winPctAfter)
 
     /**
-     * Os [n] lances com maior variação da chance de vitória do jogador (positiva ou
-     * negativa), sem dois lances seguidos, em ordem de jogo. Partida curta nunca fica de fora de
-     * um lado: o lance de maior variação de cada lado (a partir de [minGuaranteedSwing]) entra
-     * sempre, mesmo abaixo de [minSwing] ou ao lado de outro momento.
+     * Os [n] lances do JOGADOR com maior variação da chance de vitória dele (positiva ou negativa), em ordem de jogo
+     * (AC-REV-11, #772). Lance do adversário nunca entra: o erro dele só aparece como [MissedChance] no lance seguinte do
+     * jogador, quando este não aproveitou. Partida curta nunca fica sem lance: o de maior variação (a partir de
+     * [minGuaranteedSwing]) entra sempre, e o lance que deixou passar o erro do adversário entra mesmo abaixo de [minSwing].
      */
     fun pick(
         analyses: List<MoveAnalysis>,
@@ -71,14 +77,15 @@ object KeyMomentPicker {
         minGuaranteedSwing: Double = 1.0,
     ): List<KeyMoment> {
         val byPly = insights.associateBy { it.ply }
-        val candidates = analyses.map { a ->
+        val analysisByPly = analyses.associateBy { it.ply }
+        val candidates = analyses.filter { it.mover == playerSide }.map { a ->
             val (before, after) = playerWin(a, playerSide)
             val ins = byPly[a.ply]
             KeyMoment(
                 ply = a.ply,
                 san = a.san,
                 uci = a.uci,
-                byPlayer = a.mover == playerSide,
+                byPlayer = true,
                 fenBefore = a.fenBefore,
                 bestUci = a.bestUci,
                 bestSan = a.bestSan,
@@ -89,24 +96,38 @@ object KeyMomentPicker {
                 missedIds = ins?.missed?.map { it.concept.id }.orEmpty(),
                 bestPv = a.before.best?.pvUci.orEmpty().take(ReviewExplainer.ENGINE_LINE_PLIES),
                 bestMate = a.before.best?.eval?.forSide(a.mover)?.mate?.takeIf { it > 0 },
-                punishPv = if (a.mover == playerSide && after < before) {
+                punishPv = if (after < before) {
                     (ins?.refutation ?: a.after.best?.pvUci).orEmpty().take(ReviewExplainer.PUNISH_LINE_PLIES)
                 } else {
                     emptyList()
                 },
+                missedChance = missedChanceOf(a, analysisByPly[a.ply - 1], byPly[a.ply - 1], playerSide, minSwing),
             )
         }.sortedByDescending { abs(it.delta) }
-        // Os lances decisivos dos dois lados, mesmo em partida curta.
         val chosen = mutableListOf<KeyMoment>()
-        for (byPlayer in listOf(true, false)) {
-            candidates.firstOrNull { it.byPlayer == byPlayer && abs(it.delta) >= minGuaranteedSwing }?.let { chosen += it }
-        }
+        candidates.firstOrNull { abs(it.delta) >= minGuaranteedSwing }?.let { chosen += it }
         for (c in candidates) {
             if (chosen.size >= n) break
-            if (abs(c.delta) < minSwing || chosen.any { abs(it.ply - c.ply) <= 1 }) continue
+            if (chosen.any { it.ply == c.ply }) continue
+            if (abs(c.delta) < minSwing && c.missedChance == null) continue
             chosen += c
         }
         return chosen.sortedBy { it.ply }
+    }
+
+    /** Perda mínima (p.p.) do lance do jogador para valer como "não aproveitou" o erro do adversário. */
+    private const val MIN_REPLY_LOSS = 3.0
+
+    /**
+     * O erro do adversário no lance anterior ([prev], que subiu a chance do jogador em pelo menos [minGain] p.p.) que o lance [a]
+     * do jogador não aproveitou: não é o melhor lance do motor e perdeu chance de vitória. Null se aproveitou ou se não houve erro.
+     */
+    private fun missedChanceOf(a: MoveAnalysis, prev: MoveAnalysis?, prevInsight: MoveInsight?, playerSide: Side, minGain: Double): MissedChance? {
+        if (prev == null || prev.mover == playerSide || prev.winPctLoss < minGain) return null
+        val best = a.bestUci ?: return null
+        if (best.take(4) == a.uci.take(4) || a.winPctLoss < MIN_REPLY_LOSS) return null
+        val loose = prevInsight?.concepts?.firstOrNull { it.concept == Concept.HANGS_PIECE }?.pieces?.firstOrNull()
+        return MissedChance(oppSan = prev.san.trimEnd('?', '!'), oppUci = prev.uci, loosePiece = loose?.name)
     }
 
     /** A fala do momento é intenção + fatos; quem escreve o texto é o redator (banco de frases da coach). */
