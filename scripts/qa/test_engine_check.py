@@ -14,7 +14,11 @@ def L(msg, tag="ChessTier/Engine"):
 
 class CheckTest(unittest.TestCase):
     def test_analyst_ready_with_both_nets_is_ok_AC_REV_01(self):
-        self.assertTrue(e.check(L("rede pronta stockfish/nn-b1a57edbea57") + L("analista pronto redes=2"))[0])
+        self.assertTrue(e.check(L("rede pronta stockfish/nn-b1a57edbea57") + L("analista pronto redes=2") + L("Análise d=12 +0.3 e2e4", "ChessTier"))[0])
+
+    def test_analyst_ready_but_no_move_analysed_is_not_ok_AC_REV_01(self):
+        ok, why = e.check(L("analista pronto redes=2"))
+        self.assertFalse(ok); self.assertIn("Análise d=", why)
 
     def test_analyst_with_fewer_nets_is_not_ok(self):
         self.assertFalse(e.check(L("analista pronto redes=0"))[0])

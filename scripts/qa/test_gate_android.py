@@ -44,6 +44,7 @@ exit 0
 GOOD_LOG = """11-30 10:00:00.000 I/ChessTier/Voice(1): fala owner=sarah ids=PARTIDA.inicio.3 motor=pack pacote=true available=true hasPack=true loadingPack=false motivo=ok
 11-30 10:00:00.100 I/ChessTier/Voice(1): play PARTIDA.inicio.3 abc12345
 11-30 10:00:01.000 I/ChessTier/Engine(1): analista pronto redes=2
+11-30 10:00:02.000 I/ChessTier(1): Análise d=12 +0.30 e2e4 e7e5 g1f3
 """
 TEXTS = ["Boas-vindas", "Início", "Lições", "Rua dos Gatos", "Lição 1 de 15", "Academia", "Começar a partida", "Colecionáveis", "Meu progresso",
          "Sem lances ainda", "Ligar o Dev Mode?", "Ligar", "DEV MODE", "Desligar"]
@@ -120,6 +121,19 @@ class GateAndroidTest(unittest.TestCase):
         self.assertEqual(c["GATE-analise"]["resultado"], "falha"); self.assertIn("nenhum sinal", c["GATE-analise"]["nota"])
         self.assertIn("review/last", " ".join(self.calls))
 
+    def test_gate_analise_plays_a_real_game_instead_of_the_lastGame_seed_AC_REV_01(self):
+        # AC-REV-01 (achado do gate v15, rc-20261204c): `review/last?lastGame=1` grava a partida pronta e abre a revisão sem acionar o analista
+        # (ele roda durante a partida). O GATE-analise tem de provocar a análise de verdade: partida pelo atalho `moves=`, em processo novo.
+        r, res, c = self.run_gate()
+        urls = [x for x in self.calls if "chesstier-debug://" in x]
+        self.assertFalse(any("lastGame" in u for u in urls), urls)
+        self.assertTrue(any("free-match" in u and "moves=" in u and "d8h4" in u for u in urls), urls)
+        self.assertEqual(c["GATE-analise"]["resultado"], "ok")
+
+    def test_gate_analise_fails_when_engine_is_ready_but_nothing_was_analysed_AC_REV_01(self):
+        r, res, c = self.run_gate(logcat=GOOD_LOG.replace("Análise d=12", "x"))
+        self.assertEqual(c["GATE-analise"]["resultado"], "falha"); self.assertIn("Análise d=", c["GATE-analise"]["nota"])
+
     def test_silent_sarah_fails(self):
         r, res, c = self.run_gate(logcat="")
         self.assertEqual(c["AC-VOZ-01"]["resultado"], "falha")
@@ -178,7 +192,7 @@ class GateAndroidTest(unittest.TestCase):
 
     def test_app_is_force_stopped_before_the_voice_deeplink_and_reopened_by_icon_AC_VOZ_01(self):
         self.run_gate()
-        idx = [i for i, c in enumerate(self.calls) if "free-match" in c]
+        idx = [i for i, c in enumerate(self.calls) if "free-match" in c and "moves=" not in c]  # o do GATE-analise (moves=) é outro passo
         self.assertEqual(len(idx), 2, self.calls)  # um para a fala, outro para voltar à partida
         fs = "shell am force-stop chesstier.app"
         self.assertEqual(self.calls[idx[0] - 1], fs, "force-stop logo antes do deeplink da fala")
