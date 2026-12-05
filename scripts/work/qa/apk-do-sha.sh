@@ -3,6 +3,9 @@
 # Uso: apk-do-sha.sh <sha|pr|tag|branch> [pasta-de-saida]     (imprime o caminho do .apk)
 #  - PR (só dígitos): usa o commit da ponta do PR;
 #  - senão resolve o commit (SHA curto, tag, branch) pelo GitHub.
+# Aceita também `origin/main`, `refs/heads/<branch>` e nomes de branch (com barra): resolve para o SHA da ponta (#885).
+# Primeiro olha /ci-share/apk/<sha>/ (CI_SHARE; o job build publica ali o APK de cada SHA por 3 dias, sem depender da cota de
+# artefatos do GitHub); se não houver, segue para o artefato.
 # Procura o run desse commit em tests.yml (PR) e, se não houver, em regression.yml (tag/gate), e baixa o artefato `apk-debug`.
 # Escolhe o run mais recente do SHA que tenha o artefato apk-debug não expirado (ignora cancelados e sem artefato).
 # Confere o arquivo SHA do artefato: se for de outro commit, falha (nunca testar APK de outro build).
@@ -17,10 +20,21 @@ GH=$(command -v gh); gh() { timeout "${GH_LIMITE_S:-120}" "$GH" "$@"; }
 if [[ "$alvo" =~ ^[0-9]+$ ]]; then
   sha=$(gh pr view "$alvo" -R "$repo" --json headRefOid --jq .headRefOid)
 else
-  sha=$(gh api "repos/$repo/commits/$alvo" --jq .sha)
+  ref="${alvo#refs/heads/}"; ref="${ref#refs/remotes/}"; ref="${ref#origin/}"
+  sha=$(gh api "repos/$repo/commits/$ref" --jq .sha)
 fi
 [ -n "$sha" ] || { echo "não achei o commit de '$alvo'" >&2; exit 1; }
 saida="${2:-apk-${sha:0:8}}"
+
+# APK do SHA já publicado em /ci-share (o job build o grava lá mesmo com a cota de artefatos estourada).
+share="${CI_SHARE:-/ci-share}/apk/$sha"
+if [ -f "$share/DONE" ] && [ "$(tr -d '[:space:]' < "$share/SHA" 2>/dev/null)" = "$sha" ] && compgen -G "$share/*.apk" >/dev/null; then
+  mkdir -p "$saida"; cp "$share"/*.apk "$share/SHA" "$saida/"
+  apk=$(ls "$saida"/*.apk | sed -n 1p)
+  echo "/ci-share, commit ${sha:0:8}" >&2
+  echo "$apk"
+  exit 0
+fi
 
 # Acha o run pelo head SHA, qualquer que seja o evento, a base do PR ou o workflow (#833): um PR empilhado (base != main)
 # tem o mesmo run de PR e o mesmo `--commit`. Tenta tests.yml e regression.yml; se o run do commit ainda está rodando
