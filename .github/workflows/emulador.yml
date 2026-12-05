@@ -125,4 +125,4 @@ jobs:
             emulator-out/resumo.txt
             emulator-out/index.html
             emulator-out/contact-*.png
-          retention-days: 7
+          retention-days: 3

@@ -3,6 +3,8 @@ description: >
   Um build por SHA. `modo: preparar` (só o job `build`, antes do Gradle): aponta o Gradle para uma pasta limpa de cache local.
   `modo: publicar` (só o job `build`, depois do Gradle): empacota a pasta e sobe como artefato do run. `modo: restaurar` (jobs que só testam): baixa o artefato do job `build` e aponta o Gradle
   para ele, então as tarefas compile* saem FROM-CACHE em vez de compilar de novo.
+  Com /ci-share (pasta do host montada nos runners) o pacote vai para /ci-share/<run>-<tentativa>/ com um arquivo DONE no fim, e
+  não usa a cota de artefatos; sem /ci-share, usa o artefato do GitHub.
   Escolhido em vez do cache remoto porque o ambiente que guarda as credenciais de escrita é restrito à main (de propósito).
 inputs:
   modo:
@@ -22,8 +24,15 @@ runs:
         rm -rf "$dir"; mkdir -p "$dir"
         echo "GRADLE_LOCAL_CACHE_DIR=$dir" >> "$GITHUB_ENV"
 
-    - name: Baixar o build do SHA
+    # /ci-share (pasta do host, em todos os runners) evita a cota de artefatos do GitHub; sem ela, cai no artefato.
+    - name: Localizar o build do SHA
+      id: local
       if: inputs.modo == 'restaurar'
+      shell: bash
+      run: ${{ github.action_path }}/../../../scripts/ci/ci-share.sh localizar >> "$GITHUB_OUTPUT"
+
+    - name: Baixar o build do SHA
+      if: inputs.modo == 'restaurar' && steps.local.outputs.dir == ''
       uses: actions/download-artifact@v6
       with:
         name: ${{ inputs.nome }}
@@ -32,9 +41,16 @@ runs:
     - name: Restaurar o build do SHA
       if: inputs.modo == 'restaurar'
       shell: bash
+      env:
+        PASTA_LOCAL: ${{ steps.local.outputs.dir }}
       run: |
-        tar -xzf "$RUNNER_TEMP/build-compartilhado-pacote/cache.tgz" -C "$GRADLE_LOCAL_CACHE_DIR"
-        rm -rf "$RUNNER_TEMP/build-compartilhado-pacote"
+        pacote="${PASTA_LOCAL:-$RUNNER_TEMP/build-compartilhado-pacote}"
+        if [ -f "$pacote/cache.tar.zst" ]; then
+          zstd -d -T0 -q -c "$pacote/cache.tar.zst" | tar -x -C "$GRADLE_LOCAL_CACHE_DIR"
+        else
+          tar -xzf "$pacote/cache.tgz" -C "$GRADLE_LOCAL_CACHE_DIR"
+        fi
+        [ -n "$PASTA_LOCAL" ] || rm -rf "$pacote"  # a pasta de /ci-share é do run: o agregador a apaga no fim
         echo "Restaurado: $(ls "$GRADLE_LOCAL_CACHE_DIR" | wc -l) entradas, $(du -sh "$GRADLE_LOCAL_CACHE_DIR" | cut -f1)"
 
     - name: Empacotar o build
@@ -42,12 +58,20 @@ runs:
       shell: bash
       run: ${{ github.action_path }}/publicar.sh "$RUNNER_TEMP/build-compartilhado-saida"
 
-    - name: Publicar o build do SHA
+    - name: Publicar o build em /ci-share
+      id: share
       if: inputs.modo == 'publicar'
+      shell: bash
+      run: |
+        ${{ github.action_path }}/../../../scripts/ci/ci-share.sh podar
+        ${{ github.action_path }}/../../../scripts/ci/ci-share.sh publicar "$RUNNER_TEMP/build-compartilhado-saida" >> "$GITHUB_OUTPUT"
+
+    - name: Publicar o build do SHA (artefato, só sem /ci-share)
+      if: inputs.modo == 'publicar' && steps.share.outputs.local != 'true'
       uses: actions/upload-artifact@v4
       with:
         name: ${{ inputs.nome }}
-        path: ${{ runner.temp }}/build-compartilhado-saida/cache.tgz
+        path: ${{ runner.temp }}/build-compartilhado-saida/
         compression-level: 0
-        retention-days: 1
+        retention-days: 1  # só serve dentro do run; o agregador o apaga no fim (scripts/ci/apagar-artefato.sh)
         if-no-files-found: error
