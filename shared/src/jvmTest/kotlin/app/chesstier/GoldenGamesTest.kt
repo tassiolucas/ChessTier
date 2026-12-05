@@ -9,6 +9,7 @@ import app.chesstier.analysis.OpeningCatalog
 import app.chesstier.analysis.OpeningIndex
 import app.chesstier.analysis.PositionAnalysis
 import app.chesstier.analysis.Side
+import app.chesstier.coach.CoachPersona
 import app.chesstier.coach.CoachPersonas
 import app.chesstier.coach.director.CommentaryDirector
 import app.chesstier.coach.director.CommentaryEvent
@@ -84,27 +85,37 @@ internal object Golden {
         }
     }
 
+    /** O motor que devolve as análises gravadas (laboratório #585: partidas de ouro sem Stockfish). */
+    fun recordedEngine(): AnalysisEngine = RecordedEngine(positions)
+
     /** Reproduz o que o `TrainingFacade` faz a cada lance (análise, histórico, ameaça, insight, diretor), sem o motor. */
-    suspend fun replay(id: String): GoldenReplay {
+    suspend fun replay(id: String, persona: CoachPersona = CoachPersonas.Sarah): GoldenReplay {
         val game = game(id)
-        val engine = RecordedEngine(positions)
-        val queue = AnalysisQueue(engine)
-        val threats = ThreatFinder(engine)
-        val director = CommentaryDirector(CoachPersonas.Sarah.voice, random = Random(1)).also { it.opinions = CoachPersonas.Sarah.opinionBank }
-        val me = if (game.playerWhite) Side.WHITE else Side.BLACK
-        val history = mutableListOf<Double>()
-        val spoken = mutableListOf<Spoken>()
-        for (ply in 1..game.moves.size) {
-            val analysis = queue.analyseLastMove(game.moves.take(ply)) ?: error("sem análise do lance $ply de $id")
-            val isPlayer = analysis.mover == me
-            val mine = if (isPlayer) analysis.winPctAfter else 100.0 - analysis.winPctAfter
-            val threat = if (!isPlayer) threats.threatAfter(analysis.fenAfter) else null
-            val insight = InsightBuilder.build(analysis, isPlayer, game.moves.take(ply), history.toList(), threat)
-            history += mine
-            director.onMove(insight)?.let { spoken += Spoken(ply, it, mine, insight.read?.swing ?: 0.0) }
-        }
-        return GoldenReplay(game, spoken)
+        return GoldenReplay(game, replayMoves(game, RecordedEngine(positions), persona))
     }
+}
+
+/**
+ * O pipeline do app a cada lance (análise, histórico, ameaça, insight, diretor) sobre [game] com o [engine] dado
+ * (gravado nos testes de ouro, Stockfish no laboratório #585). Quem fala é o [persona]; o jogador é o lado de `playerWhite`.
+ */
+internal suspend fun replayMoves(game: GoldenGame, engine: AnalysisEngine, persona: CoachPersona): List<Spoken> {
+    val queue = AnalysisQueue(engine)
+    val threats = ThreatFinder(engine)
+    val director = CommentaryDirector(persona.voice, random = Random(1)).also { it.opinions = persona.opinionBank }
+    val me = if (game.playerWhite) Side.WHITE else Side.BLACK
+    val history = mutableListOf<Double>()
+    val spoken = mutableListOf<Spoken>()
+    for (ply in 1..game.moves.size) {
+        val analysis = queue.analyseLastMove(game.moves.take(ply)) ?: error("sem análise do lance $ply de ${game.id}")
+        val isPlayer = analysis.mover == me
+        val mine = if (isPlayer) analysis.winPctAfter else 100.0 - analysis.winPctAfter
+        val threat = if (!isPlayer) threats.threatAfter(analysis.fenAfter) else null
+        val insight = InsightBuilder.build(analysis, isPlayer, game.moves.take(ply), history.toList(), threat)
+        history += mine
+        director.onMove(insight)?.let { spoken += Spoken(ply, it, mine, insight.read?.swing ?: 0.0) }
+    }
+    return spoken
 }
 
 /** As metas da seção 3.6 da spec, medidas no nível do diretor (o texto final vem do catálogo, I4/I5). */
