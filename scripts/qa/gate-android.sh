@@ -235,7 +235,7 @@ fi
 # 8b. análise disponível (#839, AC-REV-01): o analista Stockfish roda DURANTE a partida (um lance por vez) e a revisão só espera por ele no fim; abrir a revisão
 #     não o dispara (TrainingFacade.catchUpAnalyses / game_over; só o "tentar de novo" da análise indisponível chama o motor depois). A semente `lastGame=1` grava a
 #     partida pronta, com lance-chave, e nunca aciona o analista. Por isso o gate joga uma partida de verdade (mate do louco pelo atalho `moves=`, processo novo
-#     com a semente na própria URL) e exige no logcat o analista pronto com as 2 redes E ao menos uma `Análise d=`. Depois abre a revisão dessa partida.
+#     com a semente na própria URL) e exige no logcat o analista pronto (com as 2 redes só no APK lean, MINR) E ao menos uma `Análise d=`. Depois abre a revisão dessa partida.
 D="Análise disponível: partida jogada aciona o Stockfish de análise com as 2 redes e analisa lances (logcat ChessTier/Engine)"
 if passo GATE-analise "$D"; then
   adb shell am force-stop $PKG >/dev/null 2>&1; sleep 1
@@ -251,7 +251,9 @@ if passo GATE-analise "$D"; then
   # a revisão da partida que acabou de ser salva (processo novo, sem semente: a partida já está no disco)
   adb shell am force-stop $PKG >/dev/null 2>&1; sleep 1
   deeplink "review/last"; wait_any "$EXPECT_S" "Chance de vitória" "Revisão"; snap
-  r=$(python3 -I "$HERE/engine_check.py" check "$OUT/analise/logcat.txt")
+  # redes>=2 só vale no Stockfish 'lean' (rede baixada sob demanda); o APK debug com Stockfish completo loga redes=0 e analisa
+  if unzip -l "$APK" 2>/dev/null | grep -q 'engines/lean-stockfish'; then MINR=2; else MINR=0; fi
+  r=$(python3 -I "$HERE/engine_check.py" check "$OUT/analise/logcat.txt" --min-redes "$MINR")
   if [ $? = 0 ]; then caso GATE-analise ok "$D" "analise/logcat.txt; $(shoot 09-analise)" "$r"
   else caso GATE-analise falha "$D" "analise/logcat.txt; $(shoot 09-analise)" "$r"; fi
 fi

@@ -23,6 +23,25 @@ class CheckTest(unittest.TestCase):
     def test_analyst_with_fewer_nets_is_not_ok(self):
         self.assertFalse(e.check(L("analista pronto redes=0"))[0])
 
+    def test_below_minimum_says_so_instead_of_no_signal_AC_REV_01(self):
+        ok, why = e.check(L("analista pronto redes=0"))
+        self.assertFalse(ok); self.assertIn("redes=0", why); self.assertIn("mínimo 2", why); self.assertNotIn("nenhum sinal", why)
+
+    def test_full_stockfish_apk_ready_with_zero_nets_is_ok_when_min_is_zero_AC_REV_01(self):
+        log = L("analista pronto redes=0") + L("Análise d=12 +0.3 e2e4", "ChessTier")
+        self.assertTrue(e.check(log, min_nets=0)[0])
+        self.assertFalse(e.check(log)[0])
+        self.assertFalse(e.check(L("analista pronto redes=0"), min_nets=0)[0])  # sem lance analisado continua falhando
+
+    def test_cli_min_redes(self):
+        import subprocess, tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".txt") as f:
+            f.write(L("analista pronto redes=0") + L("Análise d=12 +0.3 e2e4", "ChessTier")); f.flush()
+            run = lambda *a: subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "engine_check.py"), "check", f.name, *a],
+                                            capture_output=True, text=True, timeout=30)
+            self.assertEqual(run().returncode, 1)
+            self.assertEqual(run("--min-redes", "0").returncode, 0)
+
     def test_wifi_only_waiting_is_reported(self):
         ok, why = e.check(L("rede aguardando wifi stockfish/nn-b1a57edbea57 (Opções)"))
         self.assertFalse(ok); self.assertIn("Wi-Fi", why)

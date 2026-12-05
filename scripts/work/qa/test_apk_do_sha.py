@@ -21,6 +21,7 @@ case "$1 $2" in
     case " ${GH_SEM_ARTEFATO:-} " in *" $id "*) echo 0 ;; *) [ "$n" -ge "${GH_APK_NA_TENTATIVA:-1}" ] && echo 1 || echo 0 ;; esac ;;
   "api repos/"*) echo "$GH_SHA" ;;
   "run list")
+    [ -z "${GH_TRAVA:-}" ] || sleep 30   # gh travado (rede): o script precisa cortar sozinho
     wf=""; while [ $# -gt 0 ]; do [ "$1" = "-w" ] && wf="$2"; shift; done
     case "$wf" in
       # GH_RUNS_TESTS: "id" ou várias linhas "id status conclusão", do mais novo ao mais antigo.
@@ -92,6 +93,30 @@ class ApkDoShaTest(unittest.TestCase):
         self.assertNotIn("aguardando", r.stderr)
         self.assertIn("tests.yml#666(completed/success)", r.stderr)
         self.assertIn("base do PR", r.stderr)
+
+    def test_espera_esgotada_sai_com_3_para_o_chamador_compilar(self):
+        # Gate v16 item 2 (infra de QA, sem id AC-): run sem artefato e ainda rodando não pode esperar sem limite.
+        import time
+        t = time.time()
+        r, _ = self.roda("827", GH_RUNS_TESTS="777", GH_STATUS="in_progress", GH_APK_NA_TENTATIVA="999", APK_ESPERA_S="2")
+        self.assertEqual(r.returncode, 3, r.stderr)
+        self.assertIn("COMPILE", r.stderr)
+        self.assertLess(time.time() - t, 20)
+
+    def test_sem_artefato_em_run_concluido_tambem_sai_com_3(self):
+        r, _ = self.roda("827", GH_RUNS_TESTS="666", GH_APK_NA_TENTATIVA="99", APK_ESPERA_S="5")
+        self.assertEqual(r.returncode, 3, r.stderr)
+
+    def test_gh_travado_e_cortado_pelo_limite_proprio(self):
+        import time
+        t = time.time()
+        r, _ = self.roda(SHA[:8], GH_RUNS_TESTS="111", GH_TRAVA="1", GH_LIMITE_S="1", APK_ESPERA_S="2")
+        self.assertEqual(r.returncode, 3, r.stderr)
+        self.assertLess(time.time() - t, 20)
+
+    def test_outro_sha_continua_exit_1(self):
+        r, _ = self.roda(SHA[:8], GH_RUNS_TESTS="111", GH_ARTEFATO_SHA="b" * 40)
+        self.assertEqual(r.returncode, 1)
 
     def test_pega_o_run_mais_antigo_com_artefato_quando_o_mais_novo_nao_tem(self):
         # #852 (infra de QA, sem id AC-): 2 runs do mesmo SHA, o mais novo sem apk-debug válido; deve baixar o mais antigo.

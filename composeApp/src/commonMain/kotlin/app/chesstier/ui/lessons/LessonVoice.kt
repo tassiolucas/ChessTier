@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -52,13 +53,21 @@ val LocalLessonLines = compositionLocalOf { LessonLines.EMPTY }
  */
 val LocalLessonTutor = compositionLocalOf { TutorLessons.SARAH }
 
+/**
+ * false enquanto o catálogo do tutor ainda carrega (#707 o tirou da Main): a tela não mostra o "Sua vez" genérico no lugar da abertura
+ * do tutor para trocá-lo depois (AC-VOZ-16, AC-TUT-12). true por padrão: testes de tela injetam as falas já prontas.
+ */
+val LocalLessonLinesLoaded = compositionLocalOf { true }
+
 /** Carrega a seção `licoes` do catálogo de [tutorId] (o arquivo é pequeno); [LessonLines.EMPTY] até chegar, se falhar ou se o tutor não tem a seção. */
 @OptIn(ExperimentalResourceApi::class)
 @Composable
-fun rememberLessonLines(tutorId: String): LessonLines {
+fun rememberLessonLines(tutorId: String, loaded: MutableState<Boolean>? = null): LessonLines {
     var lines by remember(tutorId) { mutableStateOf(LessonLines.EMPTY) }
     LaunchedEffect(tutorId) {
+        loaded?.value = false
         lines = loadLessonLines(tutorId)
+        loaded?.value = true // também quando falha ou o tutor não tem a seção: o fallback só vale depois de a carga acabar
     }
     return lines
 }
@@ -89,9 +98,10 @@ fun ProvideLessonVoice(facade: TrainingFacade, tutor: TutorLessons = LocalLesson
     val showAllAtOnce = facade.profile.collectAsState().value.showFullTextAtOnce
     val shown by facade.lessonShown.collectAsState()
     val voice = remember(cue, showAllAtOnce, shown, tutor) { LessonVoice({ text, aloud -> facade.speakLesson(text, aloud, tutorId = tutor.tutorId) }, cue, showAllAtOnce, shown, { facade.preloadLessonSpeech(it, tutor.tutorId) }, facade::cutSpeech) }
-    val lines = rememberLessonLines(tutor.tutorId)
+    val linesLoaded = remember(tutor.tutorId) { mutableStateOf(false) }
+    val lines = rememberLessonLines(tutor.tutorId, linesLoaded)
     DisposableEffect(Unit) { onDispose { facade.stopLessonSpeech() } }
-    CompositionLocalProvider(LocalLessonVoice provides voice, LocalLessonLines provides lines, LocalLessonTutor provides tutor, content = content)
+    CompositionLocalProvider(LocalLessonVoice provides voice, LocalLessonLines provides lines, LocalLessonLinesLoaded provides linesLoaded.value, LocalLessonTutor provides tutor, content = content)
 }
 
 /**
