@@ -11,6 +11,7 @@ import app.chesstier.engine.EngineSettings
 import app.chesstier.game.PlayerColor
 import app.chesstier.review.ReviewAvailability
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlin.random.Random
@@ -71,6 +72,59 @@ class ReviewWithoutAnalysisTest {
             // Motor ainda fora do ar: segue indisponível, não vira "limpa".
             val down = TrainingFacade(random = Random(1), board = MockChessnutBoard(), analyst = UnavailableAnalyst())
             assertEquals(ReviewAvailability.UNAVAILABLE, down.retryReviewAnalysis(record))
+        }
+    }
+}
+
+/** Motor que começa indisponível (rede baixando) e passa a analisar quando [availability] vira Ready, como o NetBackedAnalysisEngine (#842). */
+private class GatedAnalyst : AnalysisEngine, app.chesstier.analysis.AvailabilityAwareEngine {
+    override val name = "gated"
+    override val availability = kotlinx.coroutines.flow.MutableStateFlow<app.chesstier.analysis.AnalysisAvailability>(
+        app.chesstier.analysis.AnalysisAvailability.Unavailable(app.chesstier.analysis.AnalysisUnavailableReason.DOWNLOADING_ENGINE),
+    )
+    private val real = app.chesstier.analysis.MaterialAnalysisEngine()
+    override suspend fun analyse(fen: String, multiPv: Int, movetimeMs: Long): PositionAnalysis {
+        val state = availability.value
+        if (state is app.chesstier.analysis.AnalysisAvailability.Unavailable) throw app.chesstier.analysis.AnalysisUnavailableException(state.reason)
+        return real.analyse(fen, multiPv, movetimeMs)
+    }
+}
+
+/** AC-REV-12 critério 3 (#861): quando a rede do motor termina de baixar, a revisão analisa sozinha, sem o "Tentar de novo". */
+class ReviewAutoRefreshTest {
+    @Test
+    fun AC_REV_12_availabilityTurningReadyAnalysesTheReviewWithoutAnyAction() = runTest {
+        withContext(Dispatchers.Default) {
+            val analyst = GatedAnalyst()
+            val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = MaterEngine(), analyst = analyst)
+            facade.startGame(PlayerColor.WHITE)
+            facade.simulateUci("f2f3")
+            facade.simulateUci("g2g4") // ...Qh4#, partida acabou com a rede ainda baixando
+            val record = facade.recentGames.value.first()
+            assertEquals(ReviewAvailability.UNAVAILABLE, facade.reviewAvailability(record))
+            assertEquals(ReviewAvailability.UNAVAILABLE, facade.reviewAvailability())
+
+            analyst.availability.value = app.chesstier.analysis.AnalysisAvailability.Ready // a rede chegou; ninguém toca em nada
+
+            kotlinx.coroutines.withTimeout(10_000) { facade.reviewRefreshed.first { it > 0 } }
+            assertNotEquals(ReviewAvailability.UNAVAILABLE, facade.reviewAvailability(record))
+            assertNotEquals(ReviewAvailability.UNAVAILABLE, facade.reviewAvailability())
+        }
+    }
+
+    @Test
+    fun AC_REV_12_stillUnavailableKeepsTheRetryPath() = runTest {
+        withContext(Dispatchers.Default) {
+            val analyst = GatedAnalyst()
+            val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = MaterEngine(), analyst = analyst)
+            facade.startGame(PlayerColor.WHITE)
+            facade.simulateUci("f2f3")
+            facade.simulateUci("g2g4")
+            val record = facade.recentGames.value.first()
+            // Offline: sem transição para Ready, nada muda e "Tentar de novo" segue devolvendo indisponível.
+            assertEquals(ReviewAvailability.UNAVAILABLE, facade.retryReviewAnalysis(record))
+            assertEquals(ReviewAvailability.UNAVAILABLE, facade.reviewAvailability(record))
+            assertEquals(0, facade.reviewRefreshed.value)
         }
     }
 }

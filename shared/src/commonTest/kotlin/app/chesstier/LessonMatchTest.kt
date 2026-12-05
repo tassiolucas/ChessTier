@@ -29,7 +29,7 @@ private class ElosEngine(private vararg val replies: String) : ChessEngine {
     override suspend fun analyse(game: ChessGame, depth: Int) = EngineAnalysis(null, emptyList())
 }
 
-/** Match against a trail resident (#235): stop start position, strength, and completion without touching the Elo. */
+/** Match of a tutor lesson (#235): stop start position, strength, and completion without touching the Elo. */
 class LessonMatchTest {
     private val mateInOne = "6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1"
     private val mateInOneAgainstUs = "r6k/8/8/8/8/8/5PPP/6K1 w - - 0 1"
@@ -60,7 +60,8 @@ class LessonMatchTest {
     /** #625: 11 → voltar → 12 abria a 12 com a posição da 11 (o jogo aberto da outra lição era mantido). */
     @Test
     fun enteringAnotherLessonMatchStartsFromItsOwnPosition() = runTest {
-        val facade = facade(ElosEngine())
+        val engine = ElosEngine()
+        val facade = facade(engine)
         val trail = TutorLessons.SARAH
         val eleven = trail.lessons.first { it.number == 11 }
         val twelve = trail.lessons.first { it.number == 12 }
@@ -71,7 +72,7 @@ class LessonMatchTest {
         facade.beginTrailMatch(twelve, trail)
         facade.startMarkedGame(null)
         assertEquals((twelve.kind as LessonFormat.ShortGame).startFen, facade.fen.value)
-        assertEquals(app.chesstier.lessons.ResidentRoster.forStop(trail, twelve), facade.resident.value, "o oponente é o da 12")
+        assertEquals(app.chesstier.lessons.LessonMatchStrength.forStop(trail, twelve), engine.elos.lastOrNull(), "o oponente é o da 12")
     }
 
     /** #625: o "Assunto novo" é o tema da lição, não o próximo conhecimento da árvore; a abertura aparece no balão. */
@@ -91,16 +92,6 @@ class LessonMatchTest {
             }
         }
         assertEquals("Assunto novo para hoje: ${stop.name}.", said)
-    }
-
-    @Test
-    fun theMarkedMatchNamesItsResidentUntilAnotherMatchIsMarked() = runTest {
-        val facade = facade(ElosEngine())
-        val trail = TutorLessons.SARAH
-        facade.beginTrailMatch(trail.lessons.first { it.number == 9 }, trail)
-        assertEquals("sarah_a", facade.resident.value?.id)
-        facade.beginProof("sarah")
-        assertEquals(null, facade.resident.value)
     }
 
     @Test
@@ -132,38 +123,28 @@ class LessonMatchTest {
     }
 
     @Test
-    fun botPlaysAtTheResidentsStrengthOfTheRealStop() = runTest {
+    fun botPlaysAtTheLessonStrengthOfTheRealStop() = runTest {
         val engine = ElosEngine()
         facade(engine).startRealStop(10)
         assertEquals(100, engine.elos.lastOrNull())
     }
 
     @Test
-    fun residentStaysForTheClosingLineThenAnUnmarkedGameDropsIt() = runTest {
-        val facade = facade(ElosEngine())
-        facade.startRealStop(9)
-        assertEquals("sarah_a", facade.resident.value?.id)
-        facade.resign()
-        assertEquals("sarah_a", facade.resident.value?.id)
-        facade.startGame(app.chesstier.game.PlayerColor.WHITE)
-        assertEquals(null, facade.resident.value)
-    }
-
-    @Test
-    fun anUnmarkedGameAfterAWonResidentGameHasNoResident() = runTest {
-        val facade = facade(ElosEngine())
-        // Real stop 9 (resident sarah_a) with a mate-in-one start, so the win is reachable in one move.
+    fun anUnmarkedGameAfterAWonLessonGameDoesNotKeepTheLessonStrength() = runTest {
+        val engine = ElosEngine()
+        val facade = facade(engine)
+        // Real stop 9 (lesson strength 40) with a mate-in-one start, so the win is reachable in one move.
         val real = TutorLessons.SARAH
         val stop = real.lessons.first { it.number == 9 }
         val mating = stop.copy(kind = LessonFormat.ShortGame(mateInOne))
         val trail = TutorLessons(real.tutorId, real.theme, real.tutorName, real.lessons.map { if (it.number == 9) mating else it })
         facade.beginTrailMatch(mating, trail)
         facade.startMarkedGame(null)
-        assertEquals("sarah_a", facade.resident.value?.id)
+        assertEquals(40, engine.elos.lastOrNull())
         facade.simulateUci("a1a8")
         assertEquals("1-0", facade.gameOver.value?.result)
         facade.startGame(app.chesstier.game.PlayerColor.WHITE)
-        assertEquals(null, facade.resident.value, "stale resident in an unmarked game")
+        assertTrue(engine.elos.last() != 40, "the lesson strength leaked into an unmarked game")
     }
 
     @Test

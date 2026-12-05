@@ -34,6 +34,7 @@ for s in $(sed -n 's/^[[:space:]]*-[[:space:]]*takeScreenshot:[[:space:]]*\([^[:
 done
 exit ${FAKE_RC:-0}
 """
+FAKE_PREP = "#!/usr/bin/env bash\necho chamado >> \"$FAKE_LOG.prep\"\n[ -n \"${PREP_RC:-}\" ] && echo 'PREPARO FALHOU: teste' && exit \"$PREP_RC\"\nexit 0\n"
 YAML = "appId: chesstier.app\n---\n- clearState\n- takeScreenshot: demo-01-abertura\n- takeScreenshot: demo-02-fim\n"
 
 
@@ -43,6 +44,7 @@ class RunMaestroTest(unittest.TestCase):
         repo = os.path.join(d, "repo"); os.makedirs(os.path.join(repo, "scripts", "qa")); os.makedirs(os.path.join(repo, "scripts", "emulator")); os.makedirs(os.path.join(repo, ".maestro"))
         shutil.copy(os.path.join(HERE, "run-maestro.sh"), os.path.join(repo, "scripts", "qa"))
         shutil.copy(os.path.join(HERE, "voice_check.py"), os.path.join(repo, "scripts", "qa"))
+        with open(os.path.join(repo, "scripts", "qa", "prepara-motor.sh"), "w") as f: f.write(FAKE_PREP)
         open(os.path.join(repo, ".maestro", flow + ".yaml"), "w").write(env_extra.pop("YAML_TEXT", YAML))
         bindir = os.path.join(d, "bin"); os.makedirs(bindir)
         for name, body in (("adb", FAKE_ADB), ("maestro", FAKE_MAESTRO)):
@@ -56,6 +58,23 @@ class RunMaestroTest(unittest.TestCase):
         p = subprocess.run(["bash", os.path.join(repo, "scripts", "qa", "run-maestro.sh"), "--no-install", "-o", out], env=env, capture_output=True, text=True)
         log = open(env["FAKE_LOG"]).read() if os.path.exists(env["FAKE_LOG"]) else ""
         return p, out, log
+
+    def test_engine_net_is_prepared_before_the_flow_AC_REV_01_839(self):
+        # AC-REV-01 / #839: a revisão ao vivo precisa da rede do Stockfish; o runner a prepara antes dos roteiros.
+        p, out, _ = self.run_runner()
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertTrue(os.path.exists(os.path.join(os.path.dirname(out), "adb.log.prep")), "prepara-motor.sh não foi chamado")
+
+    def test_engine_prep_failure_only_warns_AC_REV_01_839(self):
+        p, out, _ = self.run_runner(PREP_RC="1")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("AVISO: prepara-motor.sh falhou", p.stderr)
+        self.assertIn("PREPARO FALHOU", open(os.path.join(out, "prepara-motor.txt")).read())
+
+    def test_engine_prep_can_be_skipped_839(self):
+        p, out, _ = self.run_runner(PREP_MOTOR="0")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertFalse(os.path.exists(os.path.join(os.path.dirname(out), "adb.log.prep")))
 
     def test_syntax(self):
         self.assertEqual(subprocess.run(["bash", "-n", os.path.join(HERE, "run-maestro.sh")]).returncode, 0)

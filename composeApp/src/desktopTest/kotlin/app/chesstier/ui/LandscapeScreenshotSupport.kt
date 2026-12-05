@@ -31,8 +31,6 @@ import app.chesstier.lessons.firststeps.FirstStepsFlow
 import app.chesstier.lessons.firststeps.FirstStepsStage
 import app.chesstier.lessons.firststeps.StarRun
 import app.chesstier.ui.lessons.firststeps.FirstStepsContent
-import app.chesstier.ui.lessons.LessonMatchScreen
-import app.chesstier.ui.lessons.LessonMatchUi
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runSkikoComposeUiTest
@@ -134,8 +132,6 @@ abstract class LandscapeScreenshotSupport {
         Screen("partida-livre-configurar", full(Destination.FreeSetup), board = false, lastButton = "Rápido", scrollAtX = 0.75f, endTexts = listOf("Elo 1" to 0.25f)),
         // #570, QA round 2: screens whose code changed and had no print or test.
         Screen("licao-exercicio", full(Destination.Lesson("sarah", "sarah_1")), board = true),
-        Screen("licao-partida", full(Destination.Match()), board = true, direct = { LessonMatchScreen(lessonMatchUi, false, {}, {}, {}, {}, {}, {}) }),
-        Screen("licao-partida-opcoes", full(Destination.Match()), board = true, modal = true, direct = { LessonMatchScreen(lessonMatchUi, true, {}, {}, {}, {}, {}, {}) }),
         Screen("notacao-lista", full(Destination.Match()), board = false, direct = { FullScreenFrame({}) { NotationCourseScreen(NotationProgressStore(InMemoryKeyValueStore()), onOpen = {}) } }),
     ) + listOf("mv-knight", "pick-knight", "gm-reply", "gm-seq-open").map { id ->
         Screen("notacao-$id", full(Destination.Match()), board = id != "gm-reply", // gm-reply is answered from a list: no board
@@ -197,13 +193,6 @@ abstract class LandscapeScreenshotSupport {
     }
 
     private val SCHOLAR_MATE_IN_ONE = "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4"
-
-    private val lessonMatchUi = LessonMatchUi(
-        name = "Sarah", elo = 125, kicker = "LIÇÃO 5 · PARTIDA PELO MEIO",
-        speech = "Parou no meu carrinho? Pegamos a partida no meio, você tá na frente, mas não relaxa.",
-        turn = "SUA VEZ · BRANCAS", placement = "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R",
-        theirClock = "10:00", yourClock = "10:00", footer = "LIÇÃO 5 DE 15",
-    )
 
     /** #763: prova por injeção de atraso: LANDSCAPE_INJECT_LOAD_DELAY_MS atrasa o carregamento de puzzles e pacotes, como uma CI carregada. */
     private val injectedLoadDelayMs = System.getenv("LANDSCAPE_INJECT_LOAD_DELAY_MS")?.toLong() ?: 0L

@@ -80,6 +80,16 @@ class MainActivity : ComponentActivity() {
             facade = started.facade
             foreground.attach(started.facade::setAppForeground)
             trace.mark("facade-published")
+            // #707: o "first-frame" acima é a janela em branco. O primeiro quadro com o app é o próximo desenho depois de publicar o facade:
+            // marca no trace e chama reportFullyDrawn (logcat "Fully drawn app.chesstier/.MainActivity: +Nms"; `am start -W` só vê a janela em branco).
+            window.decorView.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
+                override fun onPreDraw(): Boolean {
+                    window.decorView.viewTreeObserver.removeOnPreDrawListener(this)
+                    trace.mark("first-content-frame")
+                    reportFullyDrawn()
+                    return true
+                }
+            })
             if (started.firebaseActive) {
                 launch(Dispatchers.Default) { app.chesstier.config.platformAppConfig().refresh() }
             }

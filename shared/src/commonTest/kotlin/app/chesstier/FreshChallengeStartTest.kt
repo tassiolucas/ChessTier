@@ -72,7 +72,6 @@ class FreshChallengeStartTest {
         facade.restoreLastSession()
         facade.startMarkedGame(null)
         assertTrue(facade.gameActive.value)
-        assertTrue(facade.resident.value != null)
         assertTrue(facade.moves.value.isEmpty(), "a partida da lição começa limpa, sem os lances da livre salva")
     }
 

@@ -173,5 +173,317 @@
     "Tudo bem. Um hábito que ajuda: depois de escolher, confira quem ficou sem proteção."
    ]
   }
- }
+ },
+ "licoes": [
+  {
+   "id": "LICAO.l01_abertura.1",
+   "texto": "Mate em cinco ou mais: fareje o rastro até o fim e confira cada resposta forçada do adversário."
+  },
+  {
+   "id": "LICAO.l01_acerto.1",
+   "texto": "Rastro seguido até o fim. Cada lance forçado levou o rei adversário para onde você queria."
+  },
+  {
+   "id": "LICAO.l01_acerto.2",
+   "texto": "Isso. O mate longo se conta lance a lance, e você segurou a guia sem perder o fio."
+  },
+  {
+   "id": "LICAO.l01_ajuda.1",
+   "texto": "Ainda não. Volte ao primeiro lance e veja o que o rei pode fazer: mate longo só vale se tudo é forçado."
+  },
+  {
+   "id": "LICAO.l01_dica.1",
+   "texto": "Comece pelos xeques e pelas ameaças de mate. Cada resposta do rei dá a pista do próximo lance."
+  },
+  {
+   "id": "LICAO.l01_fechamento.1",
+   "texto": "Você seguiu o rastro sem soltar a guia. Mate longo é paciência e uma resposta conferida de cada vez."
+  },
+  {
+   "id": "LICAO.l02_abertura.1",
+   "texto": "Mate em quatro com sacrifício: às vezes é preciso largar o osso para pegar o rei. Pense antes de soltar."
+  },
+  {
+   "id": "LICAO.l02_acerto.1",
+   "texto": "Osso largado de propósito, e o rei ficou sem saída. Sacrifício com mate no fim vale ouro."
+  },
+  {
+   "id": "LICAO.l02_acerto.2",
+   "texto": "Boa. A peça foi embora, e o mate chegou logo depois, como bola na rede."
+  },
+  {
+   "id": "LICAO.l02_ajuda.1",
+   "texto": "Quase. Antes de largar o osso, veja se a resposta dele leva ao mate, porque sem mate é só perda."
+  },
+  {
+   "id": "LICAO.l02_dica.1",
+   "texto": "Procure a peça que, ao sair do tabuleiro, abre o caminho do rei. O mate precisa vir em seguida."
+  },
+  {
+   "id": "LICAO.l02_fechamento.1",
+   "texto": "Você largou o osso na hora certa. Sacrifício bom se confere até o mate, e você conferiu."
+  },
+  {
+   "id": "LICAO.l03_abertura.1",
+   "texto": "Do bom para o esmagador: o primeiro lance bom está à vista, mas procure o que decide a partida."
+  },
+  {
+   "id": "LICAO.l03_acerto.1",
+   "texto": "Esse lance esmagou. Não foi só bom: o adversário ficou sem defesa para tudo."
+  },
+  {
+   "id": "LICAO.l03_acerto.2",
+   "texto": "Isso. Você não parou no primeiro osso e foi farejar o melhor lance do tabuleiro."
+  },
+  {
+   "id": "LICAO.l03_ajuda.1",
+   "texto": "Ainda não. É um bom lance, mas deixa o adversário respirar: procure o que não lhe dá resposta."
+  },
+  {
+   "id": "LICAO.l03_dica.1",
+   "texto": "Compare dois lances bons e pergunte qual deles tira mais opções do adversário. É esse que esmaga."
+  },
+  {
+   "id": "LICAO.l03_fechamento.1",
+   "texto": "Você largou o bom e pegou o melhor. Hábito de campeão: olhe mais uma vez antes de soltar o lance."
+  },
+  {
+   "id": "LICAO.l04_abertura.1",
+   "texto": "O lance quieto no ataque: sem xeque e sem captura, fique quieto e prepare uma ameaça sem defesa."
+  },
+  {
+   "id": "LICAO.l04_acerto.1",
+   "texto": "Lance calado, ameaça enorme. O adversário nem viu de onde veio o golpe."
+  },
+  {
+   "id": "LICAO.l04_acerto.2",
+   "texto": "Isso. Você não latiu, só se posicionou: o ataque ficou sem resposta."
+  },
+  {
+   "id": "LICAO.l04_ajuda.1",
+   "texto": "Quase. O xeque e a captura estão à mão, mas calma: procure o lance tranquilo que ameaça mais forte."
+  },
+  {
+   "id": "LICAO.l04_dica.1",
+   "texto": "Deixe os xeques de lado por um instante. Qual peça pode mudar de casa e criar duas ameaças ao mesmo tempo?"
+  },
+  {
+   "id": "LICAO.l04_fechamento.1",
+   "texto": "Você teve sangue frio para o lance quieto. No ataque, quem espera o momento certo ganha o jogo."
+  },
+  {
+   "id": "LICAO.l05_abertura.1",
+   "texto": "Mate com bispo e cavalo: dupla de guia, o rei é levado ao canto da cor do bispo. Passo curto e firme."
+  },
+  {
+   "id": "LICAO.l05_acerto.1",
+   "texto": "Rei no canto certo. O bispo e o cavalo trabalharam em dupla, sem deixar a saída aberta."
+  },
+  {
+   "id": "LICAO.l05_acerto.2",
+   "texto": "Isso. Cada lance fechou uma casa, como cerca de parque, até o rei não ter para onde ir."
+  },
+  {
+   "id": "LICAO.l05_ajuda.1",
+   "texto": "Ainda não. Confira o canto da cor do bispo: se o rei foge para o outro, traga-o de volta."
+  },
+  {
+   "id": "LICAO.l05_dica.1",
+   "texto": "Leve o rei adversário para o canto da cor do seu bispo. O cavalo fecha as casas que o bispo não alcança."
+  },
+  {
+   "id": "LICAO.l05_fechamento.1",
+   "texto": "Você conduziu o rei até o canto e fechou a porta. Esse mate é longo, e quem o domina vale em qualquer final."
+  },
+  {
+   "id": "LICAO.l06_abertura.1",
+   "texto": "Dama contra torre: a dama é mais forte, mas a torre se defende bem. Procure os garfos e prenda a torre."
+  },
+  {
+   "id": "LICAO.l06_acerto.1",
+   "texto": "Torre perdida. A dama a alcançou com o garfo, e o final virou vitória."
+  },
+  {
+   "id": "LICAO.l06_acerto.2",
+   "texto": "Isso. Você afastou a torre do rei e deixou a dama buscar a bola, e o resto foi técnica."
+  },
+  {
+   "id": "LICAO.l06_ajuda.1",
+   "texto": "Quase. Com a torre grudada no rei, a dama só dá xeque: procure o lance que separa as duas peças."
+  },
+  {
+   "id": "LICAO.l06_dica.1",
+   "texto": "A torre se salva grudada no rei. Procure o xeque ou o garfo que a afasta e deixa a dama capturar."
+  },
+  {
+   "id": "LICAO.l06_fechamento.1",
+   "texto": "Você separou a torre do rei e ganhou o final. Dama contra torre é técnica, e você a aplicou."
+  },
+  {
+   "id": "LICAO.l07_abertura.1",
+   "texto": "Torre contra bispo ou cavalo: o final costuma empatar, mas a precisão decide quem faz a ponte do lado certo."
+  },
+  {
+   "id": "LICAO.l07_acerto.1",
+   "texto": "Boa. A torre achou o alvo certo, e a peça menor ficou sem casa segura."
+  },
+  {
+   "id": "LICAO.l07_acerto.2",
+   "texto": "Isso. No final de torre contra peça menor, o rei ativo fez toda a diferença."
+  },
+  {
+   "id": "LICAO.l07_ajuda.1",
+   "texto": "Ainda não. Veja onde a peça menor se defende e qual casa está livre para o seu rei avançar."
+  },
+  {
+   "id": "LICAO.l07_dica.1",
+   "texto": "Procure a casa onde a peça menor está presa ao rei. Se a torre ataca com apoio, a defesa cai."
+  },
+  {
+   "id": "LICAO.l07_fechamento.1",
+   "texto": "Final difícil, e você manteve a precisão. A diferença entre empatar e ganhar é um lance exato."
+  },
+  {
+   "id": "LICAO.l08_abertura.1",
+   "texto": "Ataque com peças de mestres: leia como se fosse uma jogada guardada. Pergunte o que cada lance ameaça."
+  },
+  {
+   "id": "LICAO.l08_acerto.1",
+   "texto": "Ataque de mestre reproduzido. Você viu a ideia por trás do lance, e o rei não resistiu."
+  },
+  {
+   "id": "LICAO.l08_acerto.2",
+   "texto": "Isso. As peças entraram na ordem certa, uma atrás da outra, como cães numa fila bem treinada."
+  },
+  {
+   "id": "LICAO.l08_ajuda.1",
+   "texto": "Quase. Antes de mover, veja qual peça ainda não está no ataque e como ela pode entrar sem custo."
+  },
+  {
+   "id": "LICAO.l08_dica.1",
+   "texto": "Mestres reúnem as peças perto do rei antes do golpe. Veja quem ainda está longe e leve para o ataque."
+  },
+  {
+   "id": "LICAO.l08_fechamento.1",
+   "texto": "Você leu a partida do mestre e a repetiu. Estudar jogos assim é treino de verdade."
+  },
+  {
+   "id": "LICAO.l09_abertura.1",
+   "texto": "Nesta partida, o adversário tem dois peões isolados. Ataque um, e abra um segundo ponto fraco."
+  },
+  {
+   "id": "LICAO.l10_abertura.1",
+   "texto": "Nesta partida, o cavalo bloqueia o peão passado. Coloque-o na frente e deixe o peão preso ali."
+  },
+  {
+   "id": "LICAO.l11_abertura.1",
+   "texto": "Nesta partida, vale dar a torre por uma peça menor. Fique com as casas boas, e o resto vem."
+  },
+  {
+   "id": "LICAO.l12_abertura.1",
+   "texto": "Nesta partida, a dama enfrenta a torre. Prenda a torre com garfos e ganhe contra a defesa dela."
+  },
+  {
+   "id": "LICAO.l13_abertura.1",
+   "texto": "Nesta partida, jogamos a estrutura Maroczy: dois peões na quarta fila seguram o centro. Tenha paciência."
+  },
+  {
+   "id": "LICAO.l14_abertura.1",
+   "texto": "Nesta partida, jogamos Benoni e Índia do Rei: o jogo é de contra-ataque e peças ativas. Corra atrás."
+  },
+  {
+   "id": "LICAO.l15_abertura.1",
+   "texto": "Nesta partida, o cálculo manda. Sente, olhe cada lance forçado até o fim e só então solte a peça."
+  },
+  {
+   "id": "LICAO.geral_abertura.1",
+   "texto": "Hora de rever as posições em que você tropeçou. Uma de cada vez, com calma e faro bom."
+  },
+  {
+   "id": "LICAO.geral_acerto.1",
+   "texto": "Isso. Posição lida, lance certo, e petisco merecido."
+  },
+  {
+   "id": "LICAO.geral_acerto.2",
+   "texto": "Certo. Lance limpo, sem pressa e sem bagunça, como se faz no parque."
+  },
+  {
+   "id": "LICAO.geral_ajuda.1",
+   "texto": "Ainda não. Volte à posição e fareje: o que está ameaçado, quem defende e qual lance falta?"
+  },
+  {
+   "id": "LICAO.geral_dica.1",
+   "texto": "Releia a posição devagar: peças soltas, ameaças e quem protege quem. O lance aparece no rastro."
+  },
+  {
+   "id": "LICAO.geral_fechamento.1",
+   "texto": "Treino concluído. Respire, beba uma água e volte ao parque quando quiser."
+  },
+  {
+   "id": "LICAO.geral_revisao.1",
+   "texto": "Esta lição já está feita. Pode voltar ao parque e treinar de novo quando quiser."
+  }
+ ],
+ "bordoes": [
+  {
+   "id": "BORDAO.acerto.1",
+   "texto": "Bom garoto.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.2",
+   "texto": "Faro apurado.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.3",
+   "texto": "Osso garantido.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.4",
+   "texto": "Rabo abanando.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.alerta.1",
+   "texto": "Alerta de latido.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.2",
+   "texto": "Olha o rastro.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.3",
+   "texto": "Cuidado com o portão.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.4",
+   "texto": "Orelha erguida.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.calma.1",
+   "texto": "Respire, passeio tranquilo.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.2",
+   "texto": "Quem cai levanta e sacode.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.3",
+   "texto": "Calma, a gente volta ao rastro.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.4",
+   "texto": "Todo cão tem seu dia.",
+   "tag": "calm"
+  }
+ ]
 }

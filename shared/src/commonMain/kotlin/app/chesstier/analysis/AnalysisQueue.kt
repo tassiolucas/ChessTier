@@ -34,7 +34,7 @@ class AnalysisQueue(
 
     /** Pronto, ou indisponível por [AnalysisUnavailableReason] (rede do motor baixando); motores sem rede estão sempre prontos. */
     val availability: StateFlow<AnalysisAvailability> =
-        (engine as? NetBackedAnalysisEngine)?.availability ?: MutableStateFlow(AnalysisAvailability.Ready)
+        (engine as? AvailabilityAwareEngine)?.availability ?: MutableStateFlow(AnalysisAvailability.Ready)
 
     /** Descarta análises pendentes (posição mudou por takeback ou nova partida). */
     fun invalidate() {

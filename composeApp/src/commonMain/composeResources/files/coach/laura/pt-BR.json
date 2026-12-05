@@ -173,5 +173,317 @@
     "Um bom hábito: depois de escolher o lance, conte quem ainda está protegido."
    ]
   }
- }
+ },
+ "licoes": [
+  {
+   "id": "LICAO.l01_abertura.1",
+   "texto": "Promova para cavalo: a dama nem sempre dança melhor, e o cavalo dá o passo que ninguém esperava."
+  },
+  {
+   "id": "LICAO.l01_acerto.1",
+   "texto": "Cavalo no lugar da dama. Passo inesperado, e o par adversário perdeu o compasso."
+  },
+  {
+   "id": "LICAO.l01_acerto.2",
+   "texto": "Isso. O peão chegou ao fim do salão e escolheu o passo certo, não o mais óbvio."
+  },
+  {
+   "id": "LICAO.l01_ajuda.1",
+   "texto": "Ainda não. Antes de pedir a dama, confira o que o cavalo alcança e o que ela deixaria passar."
+  },
+  {
+   "id": "LICAO.l01_dica.1",
+   "texto": "Olhe o que o cavalo atacaria da casa de promoção. Se a dama não faz isso, é o passo do cavalo."
+  },
+  {
+   "id": "LICAO.l01_fechamento.1",
+   "texto": "Você escolheu o passo certo na hora certa. Promover é escolher, e nem sempre é dama."
+  },
+  {
+   "id": "LICAO.l02_abertura.1",
+   "texto": "Xeque descoberto: a peça da frente sai de cena e a de trás aparece, como cortina que se abre."
+  },
+  {
+   "id": "LICAO.l02_acerto.1",
+   "texto": "Cortina aberta. A peça saiu do caminho, o xeque entrou em cena, e o lance ainda foi de bônus."
+  },
+  {
+   "id": "LICAO.l02_acerto.2",
+   "texto": "Isso. Você moveu a peça da frente e deixou a de trás falar: dois recados num só passo."
+  },
+  {
+   "id": "LICAO.l02_ajuda.1",
+   "texto": "Quase. Ache a peça que esconde o xeque e veja aonde ela pode ir, de preferência com ameaça."
+  },
+  {
+   "id": "LICAO.l02_dica.1",
+   "texto": "Procure quem esconde o xeque. Leve essa peça a um lugar onde ela também ataque alguma coisa."
+  },
+  {
+   "id": "LICAO.l02_fechamento.1",
+   "texto": "Você abriu a cortina no momento exato. Quem se move com ameaça tira o tempo do adversário."
+  },
+  {
+   "id": "LICAO.l03_abertura.1",
+   "texto": "Combinação longa é coreografia inteira: ensaie cada passo na cabeça antes de entrar no salão."
+  },
+  {
+   "id": "LICAO.l03_acerto.1",
+   "texto": "Coreografia completa. Cada passo encaixou no seguinte, do primeiro lance até o final."
+  },
+  {
+   "id": "LICAO.l03_acerto.2",
+   "texto": "Isso. Você ensaiou a sequência inteira antes de entrar, e o final saiu limpo."
+  },
+  {
+   "id": "LICAO.l03_ajuda.1",
+   "texto": "Ainda não. Pare no primeiro passo e veja a resposta forçada: a combinação só vale se o par segue."
+  },
+  {
+   "id": "LICAO.l03_dica.1",
+   "texto": "Comece pelos lances forçados: xeques, capturas e ameaças. A sequência longa se escreve a partir deles."
+  },
+  {
+   "id": "LICAO.l03_fechamento.1",
+   "texto": "Você dançou a sequência até o fim. Em lance longo, o ensaio é conferir cada resposta forçada."
+  },
+  {
+   "id": "LICAO.l04_abertura.1",
+   "texto": "Lance intermediário: um passo de improviso, no meio da música, que ataca e defende de uma vez."
+  },
+  {
+   "id": "LICAO.l04_acerto.1",
+   "texto": "Improviso certo. O lance entrou no meio da sequência e ganhou tempo sem soltar nada."
+  },
+  {
+   "id": "LICAO.l04_acerto.2",
+   "texto": "Isso. Você saiu do roteiro e fez o passo que ameaça e protege no mesmo compasso."
+  },
+  {
+   "id": "LICAO.l04_ajuda.1",
+   "texto": "Quase. Antes da resposta óbvia, procure um lance com ameaça que também resolva o seu problema."
+  },
+  {
+   "id": "LICAO.l04_dica.1",
+   "texto": "Pergunte o que está em risco e o que dá para atacar. O passo certo costuma fazer as duas coisas."
+  },
+  {
+   "id": "LICAO.l04_fechamento.1",
+   "texto": "Você improvisou na hora certa. Antes de responder no automático, vale olhar o que atacar."
+  },
+  {
+   "id": "LICAO.l05_abertura.1",
+   "texto": "Peão de torre na sétima: perto da coroa, ele sozinho prende o rei e a torre do adversário."
+  },
+  {
+   "id": "LICAO.l05_acerto.1",
+   "texto": "Peão da borda decidiu. A torre deu o apoio, e o rei adversário ficou sem espaço para dançar."
+  },
+  {
+   "id": "LICAO.l05_acerto.2",
+   "texto": "Isso. A torre cuidou do peão, e o peão cuidou do resto: dupla bem afinada."
+  },
+  {
+   "id": "LICAO.l05_ajuda.1",
+   "texto": "Ainda não. Veja o que a casa de promoção ainda guarda e como a torre pode apoiar o peão."
+  },
+  {
+   "id": "LICAO.l05_dica.1",
+   "texto": "O peão da borda tem pouca saída, então a torre é a parceira. Veja onde ela fica mais útil."
+  },
+  {
+   "id": "LICAO.l05_fechamento.1",
+   "texto": "Você conduziu o peão da borda até o fim. Com a torre por perto, ele dança muito bem."
+  },
+  {
+   "id": "LICAO.l06_abertura.1",
+   "texto": "Final de dama: poucas peças e muito espaço, como um solo no salão vazio. Cada xeque conta."
+  },
+  {
+   "id": "LICAO.l06_acerto.1",
+   "texto": "Solo bem dançado. A dama fez os xeques certos, e o rei adversário não achou abrigo."
+  },
+  {
+   "id": "LICAO.l06_acerto.2",
+   "texto": "Isso. Com tanto espaço, você escolheu o xeque que ajudava e deixou os outros no ensaio."
+  },
+  {
+   "id": "LICAO.l06_ajuda.1",
+   "texto": "Ainda não. No final de dama, xeque sem plano é só barulho: procure o que ele realmente consegue."
+  },
+  {
+   "id": "LICAO.l06_dica.1",
+   "texto": "Procure o xeque que leva o rei adversário para longe do peão. É a dama que dita o passo."
+  },
+  {
+   "id": "LICAO.l06_fechamento.1",
+   "texto": "Você segurou o solo até o fim. No final de dama, o xeque certo vale mais que muitos xeques."
+  },
+  {
+   "id": "LICAO.l07_abertura.1",
+   "texto": "Rompimento de peões: um peão avança e abre caminho para o resto da formação entrar junto."
+  },
+  {
+   "id": "LICAO.l07_acerto.1",
+   "texto": "Rompimento feito. O peão abriu a fila, e as peças entraram atrás dele, em grupo."
+  },
+  {
+   "id": "LICAO.l07_acerto.2",
+   "texto": "Isso. O avanço do peão deu espaço para as outras peças dançarem juntas."
+  },
+  {
+   "id": "LICAO.l07_ajuda.1",
+   "texto": "Quase. Veja qual peão, ao avançar, desmonta a fila adversária e abre passagem para o grupo."
+  },
+  {
+   "id": "LICAO.l07_dica.1",
+   "texto": "Procure o peão que pode avançar com apoio. O rompimento certo abre colunas para o resto do conjunto."
+  },
+  {
+   "id": "LICAO.l07_fechamento.1",
+   "texto": "Você abriu a fila no momento certo. Peão que rompe leva o conjunto inteiro junto."
+  },
+  {
+   "id": "LICAO.l08_abertura.1",
+   "texto": "Peça presa: no salão cheio, a peça sem saída vira alvo fácil. Feche as portas, uma por uma."
+  },
+  {
+   "id": "LICAO.l08_acerto.1",
+   "texto": "Peça sem saída. O salão fechou em volta, e ela ficou sem casa para dançar."
+  },
+  {
+   "id": "LICAO.l08_acerto.2",
+   "texto": "Isso. Você tirou as saídas uma a uma, e a peça ficou presa em pleno salão."
+  },
+  {
+   "id": "LICAO.l08_ajuda.1",
+   "texto": "Ainda não. Conte as saídas da peça visada e procure o lance que fecha a última delas."
+  },
+  {
+   "id": "LICAO.l08_dica.1",
+   "texto": "Veja para onde a peça visada pode ir. Se cada saída é atacada, o cerco está pronto."
+  },
+  {
+   "id": "LICAO.l08_fechamento.1",
+   "texto": "Você fechou todas as saídas. Peça presa não escapa de quem cuida de cada passo dela."
+  },
+  {
+   "id": "LICAO.l09_abertura.1",
+   "texto": "Nesta partida, o peão isolado é seu: sem par ao lado, ele pede peças ativas. Dance com o conjunto."
+  },
+  {
+   "id": "LICAO.l10_abertura.1",
+   "texto": "Nesta partida, o isolado é do adversário. Bloqueie a casa à frente dele e troque as peças, com calma."
+  },
+  {
+   "id": "LICAO.l11_abertura.1",
+   "texto": "Nesta partida, é final de dama com um peão a mais. Ensaie os xeques antes de avançar o peão."
+  },
+  {
+   "id": "LICAO.l12_abertura.1",
+   "texto": "Nesta partida, torre e peões dos dois lados. Escolha a ala do rompimento e leve a torre junto."
+  },
+  {
+   "id": "LICAO.l13_abertura.1",
+   "texto": "Nesta partida, você conduz as brancas com o seu repertório. Dance o roteiro que ensaiou, sem pressa."
+  },
+  {
+   "id": "LICAO.l14_abertura.1",
+   "texto": "Nesta partida, o adversário abre com o peão do rei. Responda com o seu repertório, no mesmo compasso."
+  },
+  {
+   "id": "LICAO.l15_abertura.1",
+   "texto": "Nesta partida, ele abre com o peão da dama. Responda com o repertório que você ensaiou, passo a passo."
+  },
+  {
+   "id": "LICAO.geral_abertura.1",
+   "texto": "Hora de ensaiar as posições em que você errou. Uma de cada vez, no compasso certo."
+  },
+  {
+   "id": "LICAO.geral_acerto.1",
+   "texto": "Isso. Posição lida e passo certo, no compasso."
+  },
+  {
+   "id": "LICAO.geral_acerto.2",
+   "texto": "Certo. Bem ensaiado, o lance sai limpo e sem tropeço."
+  },
+  {
+   "id": "LICAO.geral_ajuda.1",
+   "texto": "Ainda não. Volte à posição e escute: quem se move, quem se defende e que passo falta?"
+  },
+  {
+   "id": "LICAO.geral_dica.1",
+   "texto": "Releia a posição com calma: peças soltas, ameaças e pares de peças que se ajudam."
+  },
+  {
+   "id": "LICAO.geral_fechamento.1",
+   "texto": "Ensaio concluído. Respire, descanse um pouco e volte ao salão quando quiser."
+  },
+  {
+   "id": "LICAO.geral_revisao.1",
+   "texto": "Esta lição já está feita. Pode voltar ao salão e ensaiar de novo quando quiser."
+  }
+ ],
+ "bordoes": [
+  {
+   "id": "BORDAO.acerto.1",
+   "texto": "No ritmo.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.2",
+   "texto": "Passo bonito.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.3",
+   "texto": "Coreografia certa.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.acerto.4",
+   "texto": "Bis.",
+   "tag": "playful"
+  },
+  {
+   "id": "BORDAO.alerta.1",
+   "texto": "Cuidado com o compasso.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.2",
+   "texto": "Olha o tropeço.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.3",
+   "texto": "Atenção ao par.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.alerta.4",
+   "texto": "Fora do tempo.",
+   "tag": "concerned"
+  },
+  {
+   "id": "BORDAO.calma.1",
+   "texto": "Respire e retome o ritmo.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.2",
+   "texto": "Ensaio também é dança.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.3",
+   "texto": "Um passo atrás, dois à frente.",
+   "tag": "calm"
+  },
+  {
+   "id": "BORDAO.calma.4",
+   "texto": "Recomeçamos no compasso.",
+   "tag": "calm"
+  }
+ ]
 }

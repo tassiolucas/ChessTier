@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -110,7 +111,7 @@ private fun OpponentRow(name: String, detail: String?, elo: Int, bust: org.jetbr
         Box(Modifier.size(MIN_TOUCH_TARGET).clipToBounds().background(colors.support.copy(alpha = 0.18f)), Alignment.Center) {
             when {
                 bust != null -> Image(painterResource(bust), null, Modifier.size(MIN_TOUCH_TARGET), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
-                initial != null -> Text(initial.toString(), style = ChessTier.type.characterName.copy(color = colors.ink, fontSize = 24.sp))
+                initial != null -> TutorPlaceholder(name, Modifier.fillMaxSize())
                 else -> Text("♞", style = ChessTier.type.characterName.copy(color = colors.ink, fontSize = 24.sp))
             }
         }
