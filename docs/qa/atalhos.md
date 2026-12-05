@@ -104,6 +104,7 @@ scripts/work/qa/apk-do-sha.sh <sha|pr|tag> [pasta]      # imprime o caminho do .
 scripts/work/qa/apk-do-sha.sh 816                        # ponta do PR #816
 scripts/work/qa/apk-do-sha.sh v1.2.0                     # APK do run do Regressivo daquela tag (o mesmo do gate)
 scripts/qa/run-maestro.sh -a "$(scripts/work/qa/apk-do-sha.sh 816)"
+# saída 3 = sem apk-debug utilizável (nenhum run com artefato ou espera de APK_ESPERA_S, padrão 1200 s, esgotada): compile local; 1 = erro (APK de outro commit)
 ```
 
 O script resolve o commit, procura o run em `tests.yml` e depois em `regression.yml` (`gh run list --commit <sha> -w <workflow>`), baixa com `gh run download <run> -n apk-debug` e **confere o `SHA` do artefato**: se for de outro commit, falha. Retenção: 3 dias no PR, 7 no Regressivo. Só compile local se o build ainda não terminou, o artefato expirou ou o PR não rodou o CI; o APK testado tem de ser o do último commit do PR.
