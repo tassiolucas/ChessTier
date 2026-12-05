@@ -2,7 +2,8 @@
 """Motor/rede do Stockfish no logcat (#839, AC-REV-01: a revisão depende da análise).
 
 Uso:
-  engine_check.py check <logcat.txt>          0 e `MOTOR OK: ...` se o analista subiu com as 2 redes; senão 1 e `MOTOR FALHOU: <motivo>`
+  engine_check.py check <logcat.txt> [--min-redes N]  0 e `MOTOR OK: ...` se o analista subiu com ao menos N redes (padrão 2, só vale no Stockfish
+                                              'lean'; o APK debug com Stockfish completo loga redes=0 e analisa: use 0); senão 1 e `MOTOR FALHOU: <motivo>`
   engine_check.py manifest <assets.json> <key>  imprime `<path> <size> <sha256>` da rede (engines) ou sai com 1
   engine_check.py pref <shared_prefs.xml|-> <wifi+mobile|wifi>  imprime o XML com assets.heavyMode.v1 ajustado
 
@@ -16,9 +17,10 @@ import sys
 PREF_KEY = "assets.heavyMode.v1"
 
 
-def check(text):
+def check(text, min_nets=2):
     lines = [l for l in text.splitlines() if "ChessTier/Engine" in l]
-    ready = [l for l in lines if re.search(r"analista pronto redes=(\d+)", l) and int(re.search(r"redes=(\d+)", l).group(1)) >= 2]
+    up = [(l, int(m.group(1))) for l in lines if (m := re.search(r"analista pronto redes=(\d+)", l))]
+    ready = [l for l, n in up if n >= min_nets]
     if ready:
         # Subir não basta (AC-REV-01): a partida tem de ter sido analisada (`Análise d=<prof> ...`, StockfishAnalyst.analyse).
         if not any(re.search(r"Análise d=\d+", l) for l in text.splitlines()):
@@ -31,6 +33,8 @@ def check(text):
             return False, (hit[-1].split(": ", 1)[-1].strip() + (f" ({why})" if why else ""))
     if any("O motor de análise falhou" in l for l in text.splitlines()):
         return False, "O motor de análise falhou (ver logcat)"
+    if up:
+        return False, f"analista pronto com redes={up[-1][1]}, abaixo do mínimo {min_nets} (Stockfish lean precisa das redes baixadas)"
     return False, "nenhum sinal do analista no logcat (a análise não foi pedida ou o app não chegou ao motor)"
 
 
@@ -55,7 +59,13 @@ def pref(xml, value):
 
 def main(argv):
     if len(argv) >= 3 and argv[1] == "check":
-        ok, msg = check(open(argv[2], errors="replace").read())
+        n = 2
+        if len(argv) == 5 and argv[3] == "--min-redes" and argv[4].isdigit():
+            n = int(argv[4])
+        elif len(argv) != 3:
+            print(__doc__, file=sys.stderr)
+            return 2
+        ok, msg = check(open(argv[2], errors="replace").read(), n)
         print(("MOTOR OK: " if ok else "MOTOR FALHOU: ") + msg)
         return 0 if ok else 1
     if len(argv) == 4 and argv[1] == "manifest":
