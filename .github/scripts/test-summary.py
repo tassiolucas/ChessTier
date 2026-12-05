@@ -47,6 +47,27 @@ def coletar(raiz):
     return tot, falhas
 
 
+def render_lentos(raiz, limite=15):
+    """Tabela das classes de teste mais lentas (atributo time do TEST-*.xml); "" se não há relatório (#554)."""
+    classes = []
+    for f in glob.glob(os.path.join(raiz, "**", "TEST-*.xml"), recursive=True):
+        if "/build/test-results/" not in f.replace(os.sep, "/"):
+            continue
+        try:
+            suite = ET.parse(f).getroot()
+            classes.append((float(suite.get("time", 0)), suite.get("name") or os.path.basename(f), int(suite.get("tests", 0))))
+        except (ET.ParseError, ValueError):
+            continue
+    if not classes:
+        return ""
+    classes.sort(reverse=True)
+    total = sum(c[0] for c in classes)
+    out = [f"### {min(limite, len(classes))} classes mais lentas (total {total / 60:.1f} min em {len(classes)} classes)\n",
+           "| Classe | Testes | Segundos |\n|---|---|---|"]
+    out += [f"| `{n}` | {t} | {s:.1f} |" for s, n, t in classes[:limite]]
+    return "\n".join(out)
+
+
 def render(raiz, titulo="Testes"):
     tot, falhas = coletar(raiz)
     out = [f"### {titulo}: {tot[0]} executados, {tot[1]} falharam, {tot[2]} ignorados\n"]
@@ -62,6 +83,9 @@ def main(argv):
     raiz = args[0] if args else "."
     if not por_grupo:
         print(render(raiz)[0])
+        lentos = render_lentos(raiz)
+        if lentos:
+            print("\n" + lentos)
         return 0
     grupos = sorted(d for d in os.listdir(raiz) if os.path.isdir(os.path.join(raiz, d))) if os.path.isdir(raiz) else []
     total_falhas, blocos, linhas = 0, [], []
