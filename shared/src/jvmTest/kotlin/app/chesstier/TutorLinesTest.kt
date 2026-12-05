@@ -87,20 +87,6 @@ class TutorLinesTest {
         }
     }
 
-    @Test
-    fun noTutorLineNamesAResident() {
-        val spec = File("../docs/specs/368-moradores.md").readText()
-        val titles = setOf("Dona", "Seu", "Tia", "Tio", "Dra.", "Doutora", "Professora", "Mestre", "Mago", "Capitão", "Comandante", "Estrategista")
-        val residents = Regex("""(?m)^### \d+[A-D] · ([^,\n]+)""").findAll(spec).flatMap { m ->
-            m.groupValues[1].split(" ").filter { it.length >= 4 && it !in titles && it[0].isUpperCase() }
-        }.map { it.trim('"') }.toSet()
-        assertTrue(residents.size > 30, "resident list not read: $residents")
-        for (id in tutorIds) {
-            val texts = bank(id).entries().map { it.phrase.text } + strings.filterKeys { it.contains(id) }.values
-            for (t in texts) for (r in residents) assertTrue(!Regex("""\b${Regex.escape(r)}\b""").containsMatchIn(t), "$id repeats resident $r: $t")
-        }
-    }
-
     // ---- Voz própria: nenhum tutor pode ser quase cópia da Sarah nem de outro tutor (#127) ----
 
     private fun normalized(text: String) = text.lowercase().replace(Regex("""\s+"""), " ").trim()

@@ -18,8 +18,6 @@ import app.chesstier.ui.ConceptBadgeOverlay
 import app.chesstier.ui.PaperBackground
 import app.chesstier.ui.ScreenInsetsFrame
 import app.chesstier.ui.badge.BadgeEarnedScreen
-import app.chesstier.ui.lessons.LessonMatchScreen
-import app.chesstier.ui.lessons.LessonMatchUi
 import java.io.File
 import kotlin.random.Random
 import kotlin.test.Test
@@ -87,15 +85,6 @@ class SmallScreensScreenshotTest {
             }
             val f = facade()
             shoot("ajustes", night, content = framed(night) { app.chesstier.ui.HomeSettingsMenu(f, {}, {}) })
-            val ui = LessonMatchUi(
-                name = "Sarah", elo = 125, kicker = "AULA 5 · PARTIDA PELO MEIO",
-                speech = "Parou no meu carrinho? Pegamos a partida no meio, você tá na frente, mas não relaxa.",
-                turn = "SUA VEZ · BRANCAS", placement = "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R",
-                theirClock = "10:00", yourClock = "10:00", footer = "AULA 5 DE 15",
-            )
-            shoot("partida-aula", night, content = framed(night) { LessonMatchScreen(ui, false, {}, {}, {}, {}, {}, {}) })
-            shoot("partida-aula-fim", night, scrollDown = true, content = framed(night) { LessonMatchScreen(ui, false, {}, {}, {}, {}, {}, {}) })
-            shoot("partida-aula-opcoes", night, content = framed(night) { LessonMatchScreen(ui, true, {}, {}, {}, {}, {}, {}) })
             shoot("conquista-selo", night, frames = 120, content = framed(night) { BadgeEarnedScreen(sarahBadge, onContinue = {}) })
             shoot("conquista-selo-fim", night, frames = 120, scrollDown = true, content = framed(night) { BadgeEarnedScreen(sarahBadge, onContinue = {}) })
             shoot("selo", night, frames = 40, content = framed(night) {
