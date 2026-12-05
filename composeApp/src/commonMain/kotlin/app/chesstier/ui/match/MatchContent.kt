@@ -63,6 +63,7 @@ import app.chesstier.resources.match_turn_white
 import app.chesstier.resources.match_waiting
 import app.chesstier.resources.match_you
 import app.chesstier.ui.ChessTier
+import app.chesstier.ui.TutorPlaceholder
 import app.chesstier.ui.HAIRLINE_WIDTH
 import app.chesstier.ui.LineIcon
 import app.chesstier.ui.LineIconKind
@@ -293,7 +294,7 @@ fun CoachRow(
     }
 }
 
-/** Pose art when the opponent has it (issue #243); otherwise a dashed placeholder carries the name and the pose (#127). */
+/** Pose art when the opponent has it (issue #243); otherwise the tutor placeholder (#583) in the same box, with the pose as caption. */
 @Composable
 private fun Portrait(name: String, pose: MatchPose, expression: Expression?) {
     val width = PORTRAIT_WIDTH
@@ -307,16 +308,7 @@ private fun Portrait(name: String, pose: MatchPose, expression: Expression?) {
         }
         return
     }
-    Column(
-        Modifier.size(width, height).dashedBorder(colors.ink),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(name, style = ChessTier.type.action.copy(fontSize = 14.sp), color = colors.ink)
-        if (pose == MatchPose.Thinking) {
-            Text(stringResource(Res.string.match_pose_thinking), style = ChessTier.type.speech.copy(fontSize = 14.sp), color = colors.support)
-        }
-    }
+    TutorPlaceholder(name, Modifier.size(width, height), caption = if (pose == MatchPose.Thinking) stringResource(Res.string.match_pose_thinking) else null)
 }
 
 @Composable
