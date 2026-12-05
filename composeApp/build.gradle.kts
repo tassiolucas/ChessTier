@@ -375,6 +375,11 @@ tasks.matching { it.name.startsWith("generateActualResourceCollectorsFor") }.con
 tasks.matching { it.name == "desktopTest" }.configureEach {
     val test = this as Test
     test.maxHeapSize = "1g"
+    // #554: forks da JVM em paralelo (antes: um só, ~10 min sequenciais no CI). Padrão = metade dos núcleos, entre 1 e 4
+    // (cada fork tem 1 GB de heap; runner de 2 núcleos continua com 1). -PtestForks=N força; 1 desliga. Os testes que gravam em
+    // disco usam nomes de arquivo próprios em build/screenshots e o resto só lê, então forks separados não colidem.
+    test.maxParallelForks = providers.gradleProperty("testForks").map(String::toInt)
+        .getOrElse((Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)).coerceAtLeast(1)
     // Print gate (app.chesstier.gate): -PupdateGoldens regrava as goldens de propósito, -PbaselineKnown regrava os defeitos aceitos.
     test.systemProperty("prints.update", providers.gradleProperty("updateGoldens").isPresent.toString())
     test.systemProperty("prints.baseline", providers.gradleProperty("baselineKnown").isPresent.toString())
