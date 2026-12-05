@@ -115,6 +115,15 @@ class VitorPersonalidadeTest {
         assertTrue(lines.all.values.none { apresenta.containsMatchIn(it) }, "lição não apresenta o Vitor de novo")
     }
 
+    @Test fun `AC-TUT-12 nenhuma apresentacao de tutor abre com Nome falando (tom dos outros tutores)`() {
+        val xml = File("../composeApp/src/commonMain/composeResources/values/tutor_lines.xml").readText()
+        val saudacoes = Regex("""<string name="(intro_greeting_(?!exam_)[a-z]+)">(.*?)</string>""", RegexOption.DOT_MATCHES_ALL).findAll(xml).map { it.groupValues[1] to it.groupValues[2] }.toList()
+        assertTrue(saudacoes.size >= 10, "achou só ${saudacoes.size} apresentações")
+        val radio = Regex("""^\s*\p{L}+ falando\b""")
+        assertEquals(emptyList(), saudacoes.filter { radio.containsMatchIn(it.second) }.map { it.first })
+        assertTrue(saudacoes.single { it.first == "intro_greeting_vitor" }.second.startsWith("Eu sou o Vitor."))
+    }
+
     @Test fun `AC-VOZ-16 o Vitor so entra nas licoes depois de apresentado pelo banner`() {
         assertEquals(Destination.Intro("vitor", startsLessons = true), floorTutorEntry("vitor", presented = false))
         assertEquals(Destination.TutorTrail("vitor"), floorTutorEntry("vitor", presented = true))
