@@ -53,4 +53,52 @@ class TeachingSurvivesRecreationTest {
             assertTrue(f.moves.value.size >= 4)
         }
     }
+
+    /**
+     * AC-PAR-04 (#632, QA no emulador): after the recreation (screen scope cancelled, onStop/onStart on the facade) and the
+     * choice, the opponent answers and the PLAYER's clock must run again on his turn (it froze at 0:37).
+     */
+    @Test
+    fun acPar04PlayerClockRunsAgainAfterARecreationAndTheChoice() = runTest {
+        val f = facade()
+        coroutineScope {
+            f.startGame(PlayerColor.WHITE)
+            f.simulateUci("e2e4")
+            val screenScope = async(Dispatchers.Default, start = CoroutineStart.UNDISPATCHED) { f.simulateUci("d1g4") }
+            real { f.teaching.first { it != null } }
+            screenScope.cancel()
+            f.pauseForBackground(); f.resumeFromBackground() // onStop/onStart of the recreation
+            f.pauseGame(); f.resumeGame() // the screen's lifecycle observer (ON_PAUSE/ON_RESUME)
+            assertNotNull(f.teaching.value, "the teaching moment was lost")
+            f.resolveTeaching(TeachingChoice.CONTINUE)
+            real { f.moves.first { it.size >= 4 } }
+            val before = assertNotNull(f.remainingMs(PlayerColor.WHITE))
+            real { delay(600) }
+            val after = assertNotNull(f.remainingMs(PlayerColor.WHITE))
+            assertTrue(before != after, "AC-PAR-04: the player's clock is frozen on his turn ($before == $after)")
+        }
+    }
+
+    /**
+     * AC-PAR-04 (#632, QA no emulador, atalho `fala=ensino`): the panel opens while the PLAYER's clock runs. The recreation
+     * (onPause/onResume) used to stop it for good: resume skipped (panel open) but the "paused by background" mark was cleared.
+     */
+    @Test
+    fun acPar04ClockHeldByBackgroundResumesWhenTheTeachingPanelCloses() = runTest {
+        val f = facade()
+        coroutineScope {
+            f.startGame(PlayerColor.WHITE)
+            f.simulateUci("e2e4"); real { f.moves.first { it.size >= 2 } } // 1.e4 d5: the player's turn, his clock runs
+            real { f.playDebugSpeech(app.chesstier.qa.DebugFreeSpeech.TEACHING) }
+            assertNotNull(f.teaching.value)
+            f.pauseForBackground(); f.resumeFromBackground() // onPause/onResume of the recreation, panel still open
+            f.resolveTeaching(TeachingChoice.CONTINUE)
+            real { f.teaching.first { it == null } }
+            real { delay(300) }
+            val before = assertNotNull(f.remainingMs(PlayerColor.WHITE))
+            real { delay(600) }
+            val after = assertNotNull(f.remainingMs(PlayerColor.WHITE))
+            assertTrue(before != after, "AC-PAR-04: the player's clock is frozen on his turn ($before == $after)")
+        }
+    }
 }

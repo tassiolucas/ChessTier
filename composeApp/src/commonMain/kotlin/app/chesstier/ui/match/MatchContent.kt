@@ -319,7 +319,7 @@ private fun PlayerRow(state: MatchUiState, gameOver: Boolean) {
         state.yourTurn -> stringResource(if (state.userColor == PlayerColor.WHITE) Res.string.match_turn_white else Res.string.match_turn_black)
         else -> stringResource(Res.string.match_waiting, state.opponentName.uppercase())
     }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().testTag("player-row"), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(Res.string.match_you), style = ChessTier.type.speech.copy(fontSize = 20.sp), color = colors.ink)
             Text(label, style = ChessTier.type.plate, color = colors.ink, modifier = Modifier.hairline(colors.ink).padding(horizontal = 8.dp, vertical = 4.dp))
