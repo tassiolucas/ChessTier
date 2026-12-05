@@ -14,7 +14,7 @@
 # Diálogo "System UI isn't responding": o runner liga global hide_error_dialogs durante a suíte (nenhum diálogo de ANR/crash cobre a tela) e
 # NÃO usa uiautomator (o dump colidia com o UiAutomation do Maestro e gerava um FATAL falso do processo uiautomator). A vigilância é por logcat:
 # só "FATAL EXCEPTION" com "Process: chesstier.app," e "ANR in chesstier.app" reprovam; ANR do System UI é só contado.
-# O roteiro paisagem-fonte13 roda com rotação TRAVADA em paisagem (accelerometer_rotation 0 + `wm user-rotation lock 1`, conferida por mRotation do dumpsys window; o roteiro repete a paisagem com setOrientation, pois o Maestro zera user_rotation) e
+# O roteiro paisagem-fonte13 roda com rotação TRAVADA em paisagem (accelerometer_rotation 0 + `wm user-rotation lock 1`, conferida esperando a rotação aplicada (dumpsys display ou mRotation do dumpsys window, prazo ROT_WAIT_S=60); o roteiro repete a paisagem com setOrientation, pois o Maestro zera user_rotation) e
 # font_scale 1.3; o runner exige prints mais largos que altos e restaura tudo ao fim.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -75,14 +75,23 @@ set_display() { # set_display <paisagem|retrato> <font_scale>
   # e um roteiro rodado sozinho começa nele (QA #784: paisagem-fonte13 reprovava aqui com o Maestro 7/7 em paisagem; na suíte o app do roteiro anterior
   # ainda estava na frente e a mesma checagem passava). Por isso o app vai para a frente antes de conferir.
   adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true
-  # Confere que a rotação pegou (mRotation 1 ou 3 no dumpsys window; o dumpsys input do Android 14 não tem SurfaceOrientation).
-  # Espera até 30 s: com o emulador sob carga (load ~17) a rotação leva mais que os 10 s de antes.
-  local i
-  for i in $(seq 1 30); do
-    adb shell dumpsys window 2>/dev/null | grep -Eq 'mRotation=[13]( |$)' && return 0
-    sleep 1
+  # Espera a rotação APLICADA (não um tempo fixo): sai na primeira consulta que a vê, e só desiste após o prazo ROT_WAIT_S (padrão 60 s, emulador sob carga).
+  # Vale a rotação da TELA (dumpsys display: DisplayInfo `rotation 1|3`) ou a da janela em foco (dumpsys window: mRotation 1|3): a janela em foco
+  # às vezes ainda mostra 0 (launcher, diálogo) com a tela já em paisagem e o Maestro 7/7 em paisagem (#791, 2 de 3). O dumpsys input do Android 14 não tem SurfaceOrientation.
+  # A trava é reafirmada a cada 5 consultas sem sucesso (o `wm user-rotation lock` pode ser engolido logo após o `settings put`).
+  local wait=${ROT_WAIT_S:-60} poll=${ROT_POLL_S:-1} t0=$SECONDS i=0
+  while :; do
+    rotation_applied && return 0
+    [ $((SECONDS - t0)) -ge "$wait" ] && break
+    i=$((i + 1)); [ $((i % 5)) -eq 0 ] && adb shell wm user-rotation lock 1 >/dev/null 2>&1
+    sleep "$poll"
   done
   return 1
+}
+# A tela (ou a janela em foco) está em paisagem (rotação 1 ou 3)?
+rotation_applied() {
+  adb shell dumpsys window 2>/dev/null | grep -Eq 'mRotation=[13]( |$)' && return 0
+  adb shell dumpsys display 2>/dev/null | grep -Eq 'DisplayInfo\{[^}]*rotation [13],'
 }
 
 # Largura > altura de um PNG (cabeçalho IHDR, sem depender de ferramenta externa).
