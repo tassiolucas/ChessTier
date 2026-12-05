@@ -76,6 +76,60 @@ class CiShareScriptTest(unittest.TestCase):
             self.assertEqual(["101-1"], os.listdir(raiz))
 
 
+class ApkPorShaTest(unittest.TestCase):
+    """#885 (infra de CI, sem id AC- no livro docs/aceite): o APK de cada SHA fica em /ci-share/apk/<sha> por 3 dias,
+    mesmo com a cota de artefatos estourada (run 47546014895 não deixou o apk-debug em lugar nenhum)."""
+    SHA = "c" * 40
+
+    def roda(self, raiz, *args):
+        env = {**os.environ, "CI_SHARE": raiz, "GITHUB_RUN_ID": "100", "GITHUB_RUN_ATTEMPT": "1"}
+        return subprocess.run(["bash", SCRIPT, *args], capture_output=True, text=True, env=env)
+
+    def pasta_apk(self, d):
+        p = os.path.join(d, "apk-debug"); os.makedirs(p)
+        open(os.path.join(p, "ChessTier-debug-cccccccc.apk"), "w").write("apk")
+        open(os.path.join(p, "SHA"), "w").write(self.SHA + "\n")
+        return p
+
+    def test_publica_o_apk_por_sha_com_done(self):
+        with tempfile.TemporaryDirectory() as d:
+            raiz = os.path.join(d, "share"); os.makedirs(raiz)
+            r = self.roda(raiz, "publicar-apk", self.pasta_apk(d))
+            self.assertEqual("local=true", r.stdout.strip(), r.stderr)
+            dest = os.path.join(raiz, "apk", self.SHA)
+            self.assertTrue(os.path.isfile(dest + "/ChessTier-debug-cccccccc.apk"))
+            self.assertTrue(os.path.isfile(dest + "/DONE"))
+
+    def test_sem_ci_share_publicar_apk_diz_local_false(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = self.roda(os.path.join(d, "nao-existe"), "publicar-apk", self.pasta_apk(d))
+            self.assertEqual("local=false", r.stdout.strip(), r.stderr)
+
+    def test_apagar_do_run_nao_leva_o_apk(self):
+        with tempfile.TemporaryDirectory() as d:
+            raiz = os.path.join(d, "share"); os.makedirs(raiz)
+            self.roda(raiz, "publicar-apk", self.pasta_apk(d))
+            self.roda(raiz, "apagar")
+            self.assertTrue(os.path.isdir(os.path.join(raiz, "apk", self.SHA)))
+
+    def test_podar_guarda_o_apk_por_3_dias_e_tira_depois(self):
+        import time
+        with tempfile.TemporaryDirectory() as d:
+            raiz = os.path.join(d, "share"); os.makedirs(raiz)
+            self.roda(raiz, "publicar-apk", self.pasta_apk(d))
+            dest = os.path.join(raiz, "apk", self.SHA)
+            self.roda(raiz, "podar")
+            self.assertTrue(os.path.isdir(dest), "a poda de 2 dias dos runs não pode levar a pasta apk")
+            dois_dias = time.time() - 2.5 * 86400
+            os.utime(dest, (dois_dias, dois_dias)); os.utime(raiz + "/apk", (dois_dias, dois_dias))
+            self.roda(raiz, "podar")
+            self.assertTrue(os.path.isdir(dest), "com 2,5 dias o APK ainda tem de estar lá")
+            quatro_dias = time.time() - 4 * 86400
+            os.utime(dest, (quatro_dias, quatro_dias))
+            self.roda(raiz, "podar")
+            self.assertFalse(os.path.exists(dest))
+
+
 class FiacaoDoWorkflowTest(unittest.TestCase):
     def test_build_nao_sobe_artefato_quando_publica_em_ci_share(self):
         acao = le(".github/actions/build-compartilhado/action.yml")
@@ -102,6 +156,13 @@ class FiacaoDoWorkflowTest(unittest.TestCase):
             self.assertIn("retention-days: 3", apk, wf)
             # nenhum outro passo do job build é continue-on-error (o build em si não pode ser engolido)
             self.assertEqual(1, build.count("continue-on-error: true"), wf)
+
+    def test_job_build_publica_o_apk_em_ci_share_antes_do_artefato(self):
+        for wf in ("tests.yml", "regression.yml"):
+            t = le(".github/workflows/" + wf)
+            build = re.search(r"^  build:\n(.*?)(?=^  \S|\Z)", t, re.S | re.M).group(1)
+            self.assertIn("ci-share.sh publicar-apk apk-debug", build, wf)
+            self.assertLess(build.index("publicar-apk"), build.index("actions/upload-artifact"), wf)
 
     def test_agregadores_liberam_o_ci_share(self):
         for wf in ("tests.yml", "regression.yml"):
