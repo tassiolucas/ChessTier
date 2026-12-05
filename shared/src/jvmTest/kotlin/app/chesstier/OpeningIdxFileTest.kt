@@ -44,6 +44,16 @@ class OpeningIdxFileTest {
         assertNotNull(OpeningIndex.parse(OpeningIndex.HEADER + "\nzz\n\n"))
     }
 
+    /** Linhas de borda do `parse` (varredura manual, sem split; gate v16 item 3): CRLF, comentário, chave inválida, 2 ou 4 colunas, sem \n final. */
+    @Test
+    fun parseHandlesEdgeRows() {
+        val text = listOf(OpeningIndex.HEADER, "# nota", "", "ff", "8000000000000001\t3\tAbertura X", "zz", "ab\t4", "cd\t2\tN\textra",
+            "ef\tx\tNome", "12345678901234567", "1A").joinToString("\r\n")
+        val idx = assertNotNull(OpeningIndex.parse(text))
+        val out = idx.toPrecomputed().lines().filter { it.isNotEmpty() && !it.startsWith("#") }.toSet()
+        assertEquals(setOf("8000000000000001\t3\tAbertura X", "ff", "1a"), out)
+    }
+
     /** Limite generoso (a meta é < 1 s; CI sob carga e JVM fria folgam): pega a volta ao caminho de dezenas de segundos, não oscilação. */
     @Test
     fun loadingTheBooksIsFast() {
