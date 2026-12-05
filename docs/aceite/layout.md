@@ -139,3 +139,12 @@
 - **Roteiro:** desktop-print e unit
 - **Issue/PR:** #695
 - **Status conhecido:** entregue no PR do #695; prints em `docs/design/695-ajuda/`.
+
+### AC-LAY-16: em paisagem com fonte 1,3 a linha "Você" com o relógio do jogador fica à vista
+- **Pedido:** QA no emulador (issue #632, 2026-12-05): "em paisagem com fonte 1,3 a linha 'Você' com o relógio e a lista de lances ficam cortadas no fim da tela"
+- **Critério:** em paisagem com painel largo (800 dp ou mais), fonte 1,3, dia e noite, com o painel de ensino aberto, a linha "Você" (vez e relógio do jogador) aparece inteira sem rolar, acima dos botões de escolha, logo abaixo da lista de lances. Com painel estreito (640 dp) a ordem não muda: o balão da Sarah continua à vista (AC-LAY-12).
+- **Prova:** print (`docs/design/570-paisagem/partida-ensino-painel-914x411-fonte1,3x-dia.png`) e desktop-print (`LandscapeMatchScreenshotTest`, checagem `wholeTags = player-row`), mais emulador (QA).
+- **Roteiro:** desktop-print
+- **Issue/PR:** #632
+- **Status conhecido:** corrigido no PR do #632 (precisa de QA no emulador, paisagem com fonte 1,3).
+
