@@ -43,7 +43,7 @@ runs:
           **/build/reports/tests/
           **/build/test-results/
         if-no-files-found: ignore
-        retention-days: 3
+        retention-days: 7
     - uses: ./.github/actions/upload-warning
       if: always()
       with:

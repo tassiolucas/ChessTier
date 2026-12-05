@@ -90,7 +90,7 @@ jobs:
         with:
           name: compose-unit
 
-  # O único job que compila. Publica `build-cache` (para os jobs de teste do mesmo run) e `apk-debug` (para o QA e o gate nas
+  # O único job que compila. Publica `build-cache` (em /ci-share, ou artefato sem ela) (para os jobs de teste do mesmo run) e `apk-debug` (para o QA e o gate nas
   # qaboxes: scripts/work/qa/apk-do-sha.sh <sha|pr>, ver docs/qa/atalhos.md). A medida de tamanho release saiu daqui: roda no
   # push da main (android.yml) e a Play gera o AAB assinado no play-internal.yml.
   build:
@@ -128,14 +128,23 @@ jobs:
           cp composeApp/build/outputs/apk/debug/*.apk "apk-debug/ChessTier-debug-${SHA::8}.apk"
           echo "$SHA" > apk-debug/SHA
           ls -l apk-debug
+      # Com a cota de artefatos estourada o upload falha: só ESTE passo é continue-on-error (o build compartilhado vai por
+      # /ci-share e não depende de upload). O aviso deixa a falha visível.
       - name: Publicar APK debug
+        id: apk
         if: ${{ !cancelled() && hashFiles('composeApp/build/outputs/apk/debug/*.apk') != '' }}
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: apk-debug
           path: apk-debug/
           retention-days: 3
           if-no-files-found: error
+      - uses: ./.github/actions/upload-warning
+        if: ${{ !cancelled() && steps.apk.outcome == 'failure' }}
+        with:
+          outcome: ${{ steps.apk.outcome }}
+          what: apk-debug
 
   # Decide pelo diff do PR se o gate de prints roda e em quais grupos (sem ação de terceiros: só checkout e o script do repo).
   # O checkout de PR é o commit de merge: HEAD^1 é a main de agora e HEAD o resultado, então o diff é o do PR. Sem diff
@@ -203,7 +212,7 @@ jobs:
           name: prints-${{ matrix.group }}
           path: composeApp/build/reports/prints/
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 3
       - uses: ./.github/actions/upload-warning
         if: always()
         with:
@@ -236,7 +245,7 @@ jobs:
           name: galeria-prints
           path: galeria/
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 3
       - uses: ./.github/actions/upload-warning
         if: always()
         with:
@@ -249,6 +258,9 @@ jobs:
     needs: [build, shared, compose-unit, changes, prints, galeria]
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write # só para apagar o build-cache no fim (abaixo)
     steps:
       - name: Verificar jobs
         env:
@@ -259,3 +271,14 @@ jobs:
           for r in $RESULTS; do
             [ "$r" = "success" ] || [ "$r" = "skipped" ] || { echo "Algum job não passou"; exit 1; }
           done
+      # Run verde: ninguém mais precisa do build-cache (só serve dentro do próprio run). Apaga já, sem esperar o retention-days: 1.
+      # Run vermelho: fica (o re-run de um job que falhou o restaura) e expira em 1 dia.
+      - uses: actions/checkout@v5
+        continue-on-error: true
+      - name: Apagar build-cache (run verde)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          scripts/ci/ci-share.sh apagar
+          scripts/ci/apagar-artefato.sh build-cache
