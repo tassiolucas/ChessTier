@@ -17,7 +17,9 @@ import org.jetbrains.skia.Image
  * and no glyph may be empty or broken. Writes a screenshot grid per set to build/screenshots.
  */
 class PieceSetContrastTest {
-    init { System.setProperty("java.awt.headless", "true") }
+    // Sem System.setProperty("java.awt.headless"): o AWT guarda o valor na 1ª chamada e a JVM inteira ficava headless, o que
+    // quebrava getString() (ResourceEnvironment lê a resolução da tela) em qualquer classe que rodasse depois no mesmo fork (#554).
+    // createGraphics() sobre BufferedImage funciona com ou sem display.
 
     private val drawables = File("src/commonMain/composeResources/drawable")
     private val out = File("build/screenshots").apply { mkdirs() }
