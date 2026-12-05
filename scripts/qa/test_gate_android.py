@@ -2,6 +2,7 @@
 import json
 import os
 import shutil
+import signal
 import stat
 import subprocess
 import tempfile
@@ -51,7 +52,7 @@ TEXTS = ["Boas-vindas", "Início", "Lições", "Rua dos Gatos", "Lição 1 de 15
 
 
 class GateAndroidTest(unittest.TestCase):
-    def run_gate(self, logcat=GOOD_LOG, texts=TEXTS, noemu=False, unkillable=False, semvideo=False, extra=(), env_extra=None):
+    def run_gate(self, logcat=GOOD_LOG, lean=False, texts=TEXTS, noemu=False, unkillable=False, semvideo=False, extra=(), env_extra=None):
         d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d)
         fake = os.path.join(d, "fake"); os.makedirs(fake)
         open(os.path.join(fake, "logcat"), "w").write(logcat)
@@ -60,13 +61,27 @@ class GateAndroidTest(unittest.TestCase):
             if on: open(os.path.join(fake, flag), "w").close()
         bindir = os.path.join(d, "bin"); os.makedirs(bindir)
         p = os.path.join(bindir, "adb"); open(p, "w").write(FAKE_ADB); os.chmod(p, os.stat(p).st_mode | stat.S_IEXEC)
-        apk = os.path.join(d, "app.apk"); open(apk, "wb").write(b"apk")
+        apk = os.path.join(d, "app.apk")
+        if lean:
+            import zipfile
+            with zipfile.ZipFile(apk, "w") as z: z.writestr("assets/engines/lean-stockfish", "lean")
+        else: open(apk, "wb").write(b"apk")
         out = os.path.join(d, "out")
         env = dict(os.environ, PATH=bindir + os.pathsep + os.environ["PATH"], FAKE_DIR=fake, GATE_PACK_WAIT_S="0", GATE_VOZ_WAIT_S="4",
                    GATE_EXPECT_S="4", GATE_ANALISE_WAIT_S="2", GATE_PREP_MOTOR="0",
                    **{"GATE_LOCK": os.path.join(d, "emulador.lock"), "GATE_LOCK_WAIT_S": "1", **(env_extra or {})})
-        r = subprocess.run(["bash", os.path.join(HERE, "gate-android.sh"), "-a", apk, "-o", out, "--sha", "abc123", *extra],
-                           env=env, capture_output=True, text=True, timeout=240)
+        # Sem capture_output/pipe: um filho em segundo plano (screenrecord, sleep) herdando o pipe fazia o communicate() esperar para sempre
+        # na qabox, mesmo depois do timeout. Saída em arquivo e grupo de processos morto inteiro no timeout.
+        cmd = ["bash", os.path.join(HERE, "gate-android.sh"), "-a", apk, "-o", out, "--sha", "abc123", *extra]
+        with open(os.path.join(d, "stdout"), "w") as fo, open(os.path.join(d, "stderr"), "w") as fe:
+            proc = subprocess.Popen(cmd, env=env, stdout=fo, stderr=fe, stdin=subprocess.DEVNULL, start_new_session=True)
+            try:
+                proc.wait(timeout=240)
+            except subprocess.TimeoutExpired:
+                os.killpg(proc.pid, signal.SIGKILL); proc.wait()
+                self.fail("gate-android.sh passou de 240 s (grupo de processos morto)")
+        with open(os.path.join(d, "stdout")) as fo, open(os.path.join(d, "stderr")) as fe:
+            r = subprocess.CompletedProcess(cmd, proc.returncode, fo.read(), fe.read())
         self.calls = open(os.path.join(fake, "calls")).read().splitlines() if os.path.exists(os.path.join(fake, "calls")) else []
         vp = os.path.join(out, "videos", "telas.mp4")
         self.video_bytes = open(vp, "rb").read() if os.path.exists(vp) else None
@@ -128,6 +143,20 @@ class GateAndroidTest(unittest.TestCase):
         urls = [x for x in self.calls if "chesstier-debug://" in x]
         self.assertFalse(any("lastGame" in u for u in urls), urls)
         self.assertTrue(any("free-match" in u and "moves=" in u and "d8h4" in u for u in urls), urls)
+        self.assertEqual(c["GATE-analise"]["resultado"], "ok")
+
+    def test_gate_analise_full_stockfish_apk_accepts_redes_0_AC_REV_01(self):
+        # APK debug com Stockfish completo: 'analista pronto redes=0' com análise funcionando é aprovado (MINR=0)
+        log = GOOD_LOG.replace("redes=2", "redes=0")
+        r, res, c = self.run_gate(logcat=log)
+        self.assertEqual(c["GATE-analise"]["resultado"], "ok", c["GATE-analise"])
+
+    def test_gate_analise_lean_apk_requires_2_nets_and_says_why_AC_REV_01(self):
+        log = GOOD_LOG.replace("redes=2", "redes=0")
+        r, res, c = self.run_gate(logcat=log, lean=True)
+        self.assertEqual(c["GATE-analise"]["resultado"], "falha")
+        self.assertIn("redes=0", c["GATE-analise"]["nota"]); self.assertIn("mínimo 2", c["GATE-analise"]["nota"])
+        r, res, c = self.run_gate(lean=True)  # redes=2 no lean passa
         self.assertEqual(c["GATE-analise"]["resultado"], "ok")
 
     def test_gate_analise_fails_when_engine_is_ready_but_nothing_was_analysed_AC_REV_01(self):
