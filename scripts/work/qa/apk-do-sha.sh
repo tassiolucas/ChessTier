@@ -6,9 +6,13 @@
 # Procura o run desse commit em tests.yml (PR) e, se não houver, em regression.yml (tag/gate), e baixa o artefato `apk-debug`.
 # Escolhe o run mais recente do SHA que tenha o artefato apk-debug não expirado (ignora cancelados e sem artefato).
 # Confere o arquivo SHA do artefato: se for de outro commit, falha (nunca testar APK de outro build).
+# Códigos de saída: 0 imprimiu o .apk; 3 sem apk-debug utilizável (nenhum run com artefato, ou a espera de APK_ESPERA_S, padrão 20 min,
+# esgotou com o build ainda rodando): o chamador compila; 1 erro (commit não achado, APK de outro commit); 2 uso.
+# Relógio de parede: cada chamada ao gh tem limite próprio (GH_LIMITE_S, padrão 120 s) e conta na espera, então um gh travado não segura o script.
 set -euo pipefail
-alvo="${1:?uso: apk-do-sha.sh <sha|pr|tag|branch> [pasta]}"
+alvo="${1:-}"; [ -n "$alvo" ] || { echo "uso: apk-do-sha.sh <sha|pr|tag|branch> [pasta]" >&2; exit 2; }
 repo="${CHESSTIER_REPO:-tassiolucas/ChessTier}"
+GH=$(command -v gh); gh() { timeout "${GH_LIMITE_S:-120}" "$GH" "$@"; }
 
 if [[ "$alvo" =~ ^[0-9]+$ ]]; then
   sha=$(gh pr view "$alvo" -R "$repo" --json headRefOid --jq .headRefOid)
@@ -20,9 +24,9 @@ saida="${2:-apk-${sha:0:8}}"
 
 # Acha o run pelo head SHA, qualquer que seja o evento, a base do PR ou o workflow (#833): um PR empilhado (base != main)
 # tem o mesmo run de PR e o mesmo `--commit`. Tenta tests.yml e regression.yml; se o run do commit ainda está rodando
-# (o apk-debug só sobe no fim do job build), espera até APK_ESPERA_S (padrão 45 min) em vez de mandar compilar.
-espera="${APK_ESPERA_S:-2700}"; passo="${APK_PASSO_S:-30}"
-run=""; t=0
+# (o apk-debug só sobe no fim do job build), espera até APK_ESPERA_S (padrão 20 min) em vez de mandar compilar.
+espera="${APK_ESPERA_S:-1200}"; passo="${APK_PASSO_S:-30}"
+run=""; esgotou=0; t0=$SECONDS
 while :; do
   rodando=0; vistos=""
   for wf in tests.yml regression.yml; do
@@ -41,13 +45,16 @@ while :; do
     done < <(gh run list -R "$repo" --commit "$sha" -w "$wf" -L 30 --json databaseId,status,conclusion --jq '.[]|"\(.databaseId) \(.status) \(.conclusion)"')
   done
   [ -z "$run" ] || break
-  if [ "$rodando" = 1 ] && awk "BEGIN{exit !($t < $espera)}"; then
+  t=$((SECONDS - t0))
+  if [ "$rodando" = 1 ] && [ "$t" -lt "$espera" ]; then
     echo "build do commit ${sha:0:8} ainda rodando; aguardando o apk-debug (${t}s de ${espera}s)" >&2
-    sleep "$passo"; t=$(awk "BEGIN{print $t + $passo}"); continue
+    sleep "$passo"; continue
   fi
+  [ "$rodando" != 1 ] || esgotou=1
   break
 done
-[ -n "$run" ] || { echo "nenhum run de tests.yml ou regression.yml com o apk-debug do commit ${sha:0:8} (runs vistos:${vistos:- nenhum}; expirou em 3 dias, o PR não rodou ou a base do PR tem um tests.yml antigo sem o passo apk-debug: atualize a branch com a base). Compile local só nesse caso." >&2; exit 1; }
+[ -n "$run" ] || { [ "$esgotou" = 0 ] || echo "espera de ${espera}s esgotada com o build do commit ${sha:0:8} ainda rodando; COMPILE local (exit 3)" >&2
+  echo "nenhum run de tests.yml ou regression.yml com o apk-debug do commit ${sha:0:8} (runs vistos:${vistos:- nenhum}; expirou em 3 dias, o PR não rodou ou a base do PR tem um tests.yml antigo sem o passo apk-debug: atualize a branch com a base). Compile local só nesse caso." >&2; exit 3; }
 
 baixado=$(tr -d '[:space:]' < "$saida/SHA" 2>/dev/null || true)
 [ "$baixado" = "$sha" ] || { echo "o apk-debug do run $run é de outro commit (${baixado:0:8}, esperado ${sha:0:8})" >&2; rm -rf "$saida"; exit 1; }
