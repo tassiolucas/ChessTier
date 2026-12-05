@@ -64,22 +64,48 @@ class OpeningIndex private constructor(
          * devolve null; linha malformada é pulada.
          */
         fun parse(text: String): OpeningIndex? {
-            val rows = text.lineSequence().iterator()
-            if (!rows.hasNext() || rows.next() != HEADER) return null
+            // Varre o texto uma vez, sem `split`/`lineSequence`: no Android (ART, APK debug) as ~30 mil linhas com listas e
+            // substrings por linha custavam ~2,4 s a frio contra 56 ms no desktop; aqui só a chave e o nome alocam.
+            val end = text.length
+            val headerEnd = text.indexOf('\n').let { if (it < 0) end else it }
+            if (text.substring(0, headerEnd).trimEnd('\r') != HEADER) return null
             val keys = HashSet<Long>(32768)
             val names = HashMap<Long, OpeningBook.OpeningName>(8192)
-            while (rows.hasNext()) {
-                val row = rows.next()
-                if (row.isEmpty() || row.startsWith("#")) continue
-                val cols = row.split('\t')
-                val key = cols[0].toULongOrNull(16)?.toLong() ?: continue
-                if (cols.size == 3) {
-                    val plies = cols[1].toIntOrNull() ?: continue
-                    names[key] = OpeningBook.OpeningName(cols[2], plies)
-                } else if (cols.size != 1) continue
-                keys += key
+            var pos = headerEnd + 1
+            while (pos < end) {
+                var eol = text.indexOf('\n', pos)
+                if (eol < 0) eol = end
+                parseRow(text, pos, if (eol > pos && text[eol - 1] == '\r') eol - 1 else eol, keys, names)
+                pos = eol + 1
             }
             return OpeningIndex(keys, names)
+        }
+
+        /** Uma linha `hex` ou `hex TAB meios-lances TAB nome` em [from, to); vazia, comentário ou malformada é pulada. */
+        private fun parseRow(text: String, from: Int, to: Int, keys: MutableSet<Long>, names: MutableMap<Long, OpeningBook.OpeningName>) {
+            if (from >= to || text[from] == '#') return
+            val tab1 = text.indexOf('\t', from).let { if (it < 0 || it >= to) -1 else it }
+            val keyEnd = if (tab1 < 0) to else tab1
+            val key = hexKey(text, from, keyEnd) ?: return
+            if (tab1 >= 0) {
+                val tab2 = text.indexOf('\t', tab1 + 1).let { if (it < 0 || it >= to) -1 else it }
+                if (tab2 < 0) return // 2 colunas: malformada
+                if (text.indexOf('\t', tab2 + 1).let { it in 0 until to }) return // mais de 3 colunas
+                val plies = text.substring(tab1 + 1, tab2).toIntOrNull() ?: return
+                names[key] = OpeningBook.OpeningName(text.substring(tab2 + 1, to), plies)
+            }
+            keys += key
+        }
+
+        /** Hex de até 16 dígitos sem sinal (como `toULongOrNull(16)`); null se vazio, longo demais ou com dígito inválido. */
+        private fun hexKey(text: String, from: Int, to: Int): Long? {
+            if (from >= to || to - from > 16) return null
+            var v = 0L
+            for (i in from until to) {
+                val d = when (val c = text[i]) { in '0'..'9' -> c - '0'; in 'a'..'f' -> c - 'a' + 10; in 'A'..'F' -> c - 'A' + 10; else -> return null }
+                v = (v shl 4) or d.toLong()
+            }
+            return v
         }
 
         private fun buildFrom(catalog: OpeningCatalog): Pair<Set<Long>, Map<Long, OpeningBook.OpeningName>> {
