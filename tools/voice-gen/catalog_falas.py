@@ -7,7 +7,7 @@ Reaproveita as regras de texto do app em ``voice_text.py`` (mesmo texto limpo do
     python tools/voice-gen/catalog_falas.py            # grava docs/voz/catalogo-falas.{json,md}
     python tools/voice-gen/catalog_falas.py --check    # falha se os arquivos gravados estão velhos
 
-Fontes: bancos de frases (files/coach/<id>/pt-BR.json), tutor_lines.xml, strings.xml (falas de tutor e de NPC)
+Fontes: bancos de frases (files/coach/<id>/pt-BR.json), tutor_lines.xml, strings.xml (falas de tutor)
 e as falas escritas em Kotlin (CoachLines, OpeningLines, TrainingFacade, TeachingMoment, razões, ideias de abertura).
 A frequência é uma ESTIMATIVA pelo ritmo do diretor (não há telemetria): veja ``EVENTS_PER_GAME`` e o .md.
 """
@@ -222,13 +222,6 @@ def string_lines(strings):
             tutor = m[1] if m[1] in FLOOR_TUTORS else "all"
             add(key, tutor, tutor, "Insígnia", "despedida ao vencer o tutor", frequency="baixa", group="badge")
     add("elo_celebration_ceiling", "all", "all", "Partida", "teto de Elo (precisa vencer o tutor)", frequency="baixa", once=False, group="elo")
-    # NPCs: moradores de cada andar (challenge/win/lose). Falam como o NPC, não como o tutor.
-    for floor, tutor in enumerate(FLOOR_TUTORS, start=1):
-        for slot in "abcd":
-            name = strings.get(f"npc_f{floor}_{slot}_name", slot)
-            for ev, k in (("início da partida do NPC", "challenge"), ("jogador venceu o NPC", "win"), ("jogador perdeu para o NPC", "lose")):
-                key = f"npc_f{floor}_{slot}_{k}"
-                add(key, tutor, f"{tutor}_{slot}", f"Lições: partida com NPC ({name})", ev, frequency="baixa", group="npc", role="npc")
     return out
 
 
@@ -428,17 +421,13 @@ def summarize(lines):
 
     per = {}
     for t in ["all"] + FLOOR_TUTORS + PICKABLE:
-        tl = [l for l in real if l["tutor"] == t and l["role"] != "npc"]
+        tl = [l for l in real if l["tutor"] == t]
         if tl:
             per[t] = agg(tl)
-    npcs = {}
-    for t in FLOOR_TUTORS:
-        nl = [l for l in real if l["tutor"] == t and l["role"] == "npc"]
-        npcs[t] = agg(nl)
-    sarah_plus_common = agg([l for l in real if l["tutor"] in ("sarah", "all") and l["role"] != "npc"])
+    sarah_plus_common = agg([l for l in real if l["tutor"] in ("sarah", "all")])
     return {
-        "total": agg(real), "por_tutor": per, "npcs_por_andar": npcs,
-        "npcs_total": agg([l for l in real if l["role"] == "npc"]), "sarah_mais_comuns": sarah_plus_common,
+        "total": agg(real), "por_tutor": per,
+        "sarah_mais_comuns": sarah_plus_common,
         "fragmentos": {"total": len(frags), "caracteres": sum(l["chars"] for l in frags)},
         "frequencia": dict(Counter(l["frequency"] for l in real)),
         "por_fonte": {g: {"falas": len(ls), "caracteres": sum(l["chars"] for l in ls)}
@@ -490,18 +479,8 @@ def render_md(data):
         label = "comuns (todos os tutores)" if name == "all" else name.capitalize() + (" (coach)" if name in PICKABLE else "")
         w(f"| {label} | {a['falas']} | {a['caracteres']} | {a['dinamicas']} | {a['caracteres_dinamicas']} | {a['estaticas']} | "
           f"{a['base']} | {a['caracteres_base']} | {a['sob_demanda']} | {a['caracteres_sob_demanda']} |")
-    npc_all = s["npcs_total"]
-    w(f"| NPCs (12 andares, voz do NPC) | {npc_all['falas']} | {npc_all['caracteres']} | {npc_all['dinamicas']} | {npc_all['caracteres_dinamicas']} | {npc_all['estaticas']} | "
-      f"{npc_all['base']} | {npc_all['caracteres_base']} | {npc_all['sob_demanda']} | {npc_all['caracteres_sob_demanda']} |")
     w(f"| **Total** | **{t['falas']}** | **{t['caracteres']}** | **{t['dinamicas']}** | **{t['caracteres_dinamicas']}** | **{t['estaticas']}** | "
       f"**{t['base']}** | **{t['caracteres_base']}** | **{t['sob_demanda']}** | **{t['caracteres_sob_demanda']}** |\n")
-    w("A linha NPCs entra no total da tabela. Detalhe por andar (moradores, 4 por andar; `challenge`/`win`/`lose` cada um; falam com a voz do NPC, não a do tutor):\n")
-    w("| Andar (tutor) | Falas de NPC | Caracteres |")
-    w("|---|---:|---:|")
-    for tname, a in s["npcs_por_andar"].items():
-        w(f"| {tname.capitalize()} | {a['falas']} | {a['caracteres']} |")
-    npc_total = (sum(a["falas"] for a in s["npcs_por_andar"].values()), sum(a["caracteres"] for a in s["npcs_por_andar"].values()))
-    w(f"| **Total** | **{npc_total[0]}** | **{npc_total[1]}** |\n")
     w("## Proposta de pacotes\n")
     w("Regras (aplicadas por tutor, em `assign_packs`):\n")
     w("1. **Dinâmicas** (peça, casa, lance, número, motivo, gênero, nome no meio da frase): não dá para pré-gerar uma por uma; ficam em texto até decidirmos como falar (veja \"Decisões em aberto\").")
@@ -535,13 +514,13 @@ def render_md(data):
     w("5. Quem decide **o que** falar: `TrainingFacade.speak(spec)` (diretor + redator) e `say(...)` com textos fixos; `CoachPersona.speaksAloud(intent)` (`coach/CoachVoice.kt`) "
       "deixa o banco de opinião só em texto (#259). Fala em voz alta hoje: Lia e Phael (pacote do Phael no R2) e as falas fixas acima marcadas `spoken_today`.")
     w("6. Fora do `say()` (só texto, sem TTS): apresentação do tutor (`IntroScreen`), tutorial Primeiros passos (`Sarah(...)` em `FirstStepsScreen`), "
-      "falas de treino/lições e de NPC. Elas entram no catálogo porque o épico quer a voz da Sarah nelas também.\n")
+      "falas de treino/lições. Elas entram no catálogo porque o épico quer a voz da Sarah nelas também.\n")
     w("Para remover o TTS (etapa 6): `AndroidSpeechEngine`, `IosSpeechEngine`, `NoopSpeechEngine` como fallback, `VoiceSpec`/`CoachVoice.toVoiceSpec` (tom e velocidade só existem para o TTS) e o `delegate` do `PackSpeechEngine`.\n")
     w("## Decisões em aberto (para o Tássio, etapa 2)\n")
     w(f"- **Falas dinâmicas** ({t['dinamicas']} falas, {pct(t['dinamicas'], t['falas'])}): ficam em texto, ou geramos em tempo real pela API (custo recorrente), "
       "ou montamos a fala por segmentos (frase + peça + casa pré-gerados)? Hoje 64 casas × 6 peças cobrem peça e casa, mas lance, número e motivo não.")
     w("- **Voz**: o `voice_id` RGymW84CSmfVugnA5tvA do épico é provável, não confirmado. Não foi usado.")
-    w("- **Tutores além da Sarah**: o épico fala em pacote por tutor; a voz dos outros 11 e dos NPCs é a mesma da Sarah ou outra? Muda o custo (tabela acima).")
+    w("- **Tutores além da Sarah**: o épico fala em pacote por tutor; a voz dos outros 11 é a mesma da Sarah ou outra? Muda o custo (tabela acima).")
     w("- **Lia e Phael** têm bancos grandes (~700 falas, mais de 80% dos caracteres de tutores) e hoje são os únicos com TTS em partida. Entram na voz da Sarah?")
     w("- `tools/voice-gen/CONTEXTO.md` diz que o ElevenLabs foi descartado e o `README.md` documenta o fluxo ElevenLabs; o épico #562 reverte isso. Vale alinhar a documentação.\n")
     w("## Como a frequência foi estimada\n")

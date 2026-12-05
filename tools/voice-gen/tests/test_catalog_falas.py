@@ -22,10 +22,10 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(s["falas"], len(real))
         self.assertEqual(s["caracteres"], sum(l["chars"] for l in real))
 
-    def test_tutor_table_plus_npcs_closes_total(self):
+    def test_tutor_table_closes_total(self):
         s = c.summarize(self.lines)
-        self.assertEqual(sum(a["falas"] for a in s["por_tutor"].values()) + s["npcs_total"]["falas"], s["total"]["falas"])
-        self.assertEqual(sum(a["caracteres"] for a in s["por_tutor"].values()) + s["npcs_total"]["caracteres"], s["total"]["caracteres"])
+        self.assertEqual(sum(a["falas"] for a in s["por_tutor"].values()), s["total"]["falas"])
+        self.assertEqual(sum(a["caracteres"] for a in s["por_tutor"].values()), s["total"]["caracteres"])
 
     def test_game_over_resume_line_is_cataloged(self):
         self.assertTrue(any("Última partida terminada" in l["text"] for l in self.lines))

@@ -1663,7 +1663,6 @@ class TrainingFacade(
         challengeFloor = floor
         proofOpponentId = null
         trailMatch = null
-        _resident.value = null
     }
 
     /** True when an unfinished game is saved, so the free-play tab can open on it (#494). */
@@ -1720,7 +1719,6 @@ class TrainingFacade(
         challengeFloor = null
         proofOpponentId = opponentId
         trailMatch = null
-        _resident.value = null
     }
 
     /** True while a challenge or proof is marked and its game has not been settled yet. */
@@ -1746,7 +1744,6 @@ class TrainingFacade(
         challengeFloor = null
         proofOpponentId = null
         trailMatch = null
-        _resident.value = null
         freeMatch = setup
         freeColor = when (setup.color) {
             app.chesstier.game.FreeMatchColor.WHITE -> PlayerColor.WHITE
@@ -1799,7 +1796,7 @@ class TrainingFacade(
             ?: app.chesstier.openings.book.BookTrail.EMPTY
     private var freeColor: PlayerColor? = null
 
-    /** Marks the next game as the match against the resident of [stop] on [trail]. */
+    /** Marks the next game as the match of lesson [stop] with the tutor of [trail]. */
     fun beginTrailMatch(stop: app.chesstier.lessons.Lesson, trail: app.chesstier.lessons.TutorLessons = app.chesstier.lessons.TutorLessons.SARAH) {
         require(stop.kind !is app.chesstier.lessons.LessonFormat.Puzzles) { "stop ${stop.number} is a puzzle stop, not a match" }
         freeMatch = null
@@ -1807,18 +1804,12 @@ class TrainingFacade(
         challengeFloor = null
         proofOpponentId = null
         trailMatch = trail to stop
-        _resident.value = app.chesstier.lessons.ResidentRoster.forStop(trail, stop)
     }
 
     /** A parada da trilha (tutor, número) a que pertence a partida em curso; null fora de partida de lição. */
     private var activeTrailStop: Pair<String, Int>? = null
 
-    private val _resident = MutableStateFlow<app.chesstier.lessons.Resident?>(null)
-
-    /** The resident the marked trail match is played against (#368); null outside trail matches. */
-    val resident: StateFlow<app.chesstier.lessons.Resident?> = _resident
-
-    /** Resident match marked for the next game; consumed when that game ends. Never rates the player. */
+    /** Lesson match marked for the next game; consumed when that game ends. Never rates the player. */
     private var trailMatch: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>? = null
 
     /** Wins the current stop of the trail when it is still the one the player is on; a defeat changes nothing. */
@@ -2580,7 +2571,7 @@ class TrainingFacade(
     private var adaptiveElo: Int = 0
     private var appliedElo: Int = 0
 
-    private fun gameElo(): Int = trailMatch?.let { (trail, stop) -> app.chesstier.lessons.ResidentRoster.forStop(trail, stop)?.elo } ?: if (adaptiveBand != null) adaptiveElo else _profile.value.engineElo
+    private fun gameElo(): Int = trailMatch?.let { (trail, stop) -> app.chesstier.lessons.LessonMatchStrength.forStop(trail, stop) } ?: if (adaptiveBand != null) adaptiveElo else _profile.value.engineElo
 
     private fun currentSpec(): OpponentSpec =
         freeMatch?.let { app.chesstier.game.freeOpponentSpec(it.engine, it.elo) } ?: opponentFor(gameElo())
@@ -2664,8 +2655,6 @@ class TrainingFacade(
         puzzleTable.close()
         val raw = board.lastPlacement.value
         val trailFen = trailMatch?.second?.startFen() ?: freeMatch?.startFen
-        // The resident belongs to the marked match only: an unmarked game after one must not keep their card (#368).
-        _resident.value = trailMatch?.let { (trail, stop) -> app.chesstier.lessons.ResidentRoster.forStop(trail, stop) }
         // A midgame start cannot be set up on the Chessnut: those games are played on the screen.
         val usePhysical = physicalReady && trailFen == null
         if (usePhysical && raw != null && detectStartingOrientation(raw) == null) {

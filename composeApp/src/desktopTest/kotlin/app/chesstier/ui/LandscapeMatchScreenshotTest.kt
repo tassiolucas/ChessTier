@@ -8,10 +8,8 @@ class LandscapeMatchScreenshotTest : LandscapeScreenshotSupport() {
     @Test fun partidaBalaoLongo() = verify("partida-balao-longo")
     @Test fun partidaEnsinoPainel() = verify("partida-ensino-painel")
     @Test fun partidaRevisaoFim() = verify("partida-revisao-fim")
-    @Test fun licaoPartida() = verify("licao-partida")
-    @Test fun licaoPartidaOpcoes() = verify("licao-partida-opcoes")
 
     companion object {
-        val SCREENS = listOf("partida-livre", "partida-balao-longo", "partida-ensino-painel", "partida-revisao-fim", "licao-partida", "licao-partida-opcoes")
+        val SCREENS = listOf("partida-livre", "partida-balao-longo", "partida-ensino-painel", "partida-revisao-fim")
     }
 }
