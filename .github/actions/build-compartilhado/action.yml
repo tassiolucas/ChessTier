@@ -33,7 +33,12 @@ runs:
       if: inputs.modo == 'restaurar'
       shell: bash
       run: |
-        tar -xzf "$RUNNER_TEMP/build-compartilhado-pacote/cache.tgz" -C "$GRADLE_LOCAL_CACHE_DIR"
+        pacote="$RUNNER_TEMP/build-compartilhado-pacote"
+        if [ -f "$pacote/cache.tar.zst" ]; then
+          zstd -d -T0 -q -c "$pacote/cache.tar.zst" | tar -x -C "$GRADLE_LOCAL_CACHE_DIR"
+        else
+          tar -xzf "$pacote/cache.tgz" -C "$GRADLE_LOCAL_CACHE_DIR"
+        fi
         rm -rf "$RUNNER_TEMP/build-compartilhado-pacote"
         echo "Restaurado: $(ls "$GRADLE_LOCAL_CACHE_DIR" | wc -l) entradas, $(du -sh "$GRADLE_LOCAL_CACHE_DIR" | cut -f1)"
 
@@ -47,7 +52,7 @@ runs:
       uses: actions/upload-artifact@v4
       with:
         name: ${{ inputs.nome }}
-        path: ${{ runner.temp }}/build-compartilhado-saida/cache.tgz
+        path: ${{ runner.temp }}/build-compartilhado-saida/
         compression-level: 0
-        retention-days: 1
+        retention-days: 1  # só serve dentro do run; o agregador o apaga no fim (scripts/ci/apagar-artefato.sh)
         if-no-files-found: error

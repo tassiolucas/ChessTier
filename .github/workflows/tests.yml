@@ -203,7 +203,7 @@ jobs:
           name: prints-${{ matrix.group }}
           path: composeApp/build/reports/prints/
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 3
       - uses: ./.github/actions/upload-warning
         if: always()
         with:
@@ -236,7 +236,7 @@ jobs:
           name: galeria-prints
           path: galeria/
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 3
       - uses: ./.github/actions/upload-warning
         if: always()
         with:
@@ -249,6 +249,9 @@ jobs:
     needs: [build, shared, compose-unit, changes, prints, galeria]
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write # só para apagar o build-cache no fim (abaixo)
     steps:
       - name: Verificar jobs
         env:
@@ -259,3 +262,12 @@ jobs:
           for r in $RESULTS; do
             [ "$r" = "success" ] || [ "$r" = "skipped" ] || { echo "Algum job não passou"; exit 1; }
           done
+      # Run verde: ninguém mais precisa do build-cache (só serve dentro do próprio run). Apaga já, sem esperar o retention-days: 1.
+      # Run vermelho: fica (o re-run de um job que falhou o restaura) e expira em 1 dia.
+      - uses: actions/checkout@v5
+        continue-on-error: true
+      - name: Apagar build-cache (run verde)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/ci/apagar-artefato.sh build-cache
