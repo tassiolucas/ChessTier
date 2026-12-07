@@ -11,7 +11,6 @@ import app.chesstier.data.LocalProgressRepository
 import app.chesstier.data.SharedPreferencesStore
 import app.chesstier.engine.Lc0Runtime
 import app.chesstier.engine.NativeChessEngine
-import app.chesstier.speech.AndroidSpeechEngine
 import app.chesstier.speech.ReadPacing
 import app.chesstier.speech.SpeechQueue
 import app.chesstier.speech.pack.AndroidAudioPlayer
@@ -52,11 +51,11 @@ actual fun createDefaultFacade(): TrainingFacade {
     val app = context.applicationContext
     Lc0Runtime.context = app
     // VOICE_BASE_URL vazio (build sem -PvoiceBaseUrl): sem pacote. A Sarah nunca usa o TTS do sistema (#612):
-    // sem áudio ou sem rede, ela fica só em texto; os outros coaches seguem com o TTS como antes.
+    // sem áudio ou sem rede, ela fica só em texto; os outros tutores também (AC-VOZ-17: não há TTS).
     val voiceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val heavyGate = androidHeavyGate(app)
     val voicePack = VoicePackRepository(
-        config = VoicePackConfig(baseUrl = BuildConfig.VOICE_BASE_URL, voiceVersions = mapOf("sarah" to SARAH_VOICE_VERSION), ttsFreeCoaches = setOf("sarah")),
+        config = VoicePackConfig(baseUrl = BuildConfig.VOICE_BASE_URL, voiceVersions = mapOf("sarah" to SARAH_VOICE_VERSION), packCoaches = setOf("sarah")),
         source = defaultVoicePackSource(),
         store = SeededVoicePackStore(FileVoicePackStore(File(app.filesDir, "voicepack")), AssetVoicePackSeed(app.assets)), // pacote inicial no APK: as primeiras falas nunca dependem de rede
         scope = voiceScope,
@@ -66,7 +65,7 @@ actual fun createDefaultFacade(): TrainingFacade {
         board = AndroidChessnutBoard(app),
         engine = NativeChessEngine(),
         progress = LocalProgressRepository(SharedPreferencesStore(app)),
-        speech = SpeechQueue(PackSpeechEngine(AndroidSpeechEngine(app), voicePack, AndroidAudioPlayer(app), voiceScope), pacing = ReadPacing.READING),
+        speech = SpeechQueue(PackSpeechEngine(voicePack, AndroidAudioPlayer(app), voiceScope), pacing = ReadPacing.READING),
         voicePack = voicePack,
         sessions = SessionRepository(SharedPreferencesStore(app)),
         writer = createDefaultCoachWriter(Random.Default),

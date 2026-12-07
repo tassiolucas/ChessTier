@@ -92,7 +92,7 @@ class VoiceCutLatencyTest {
         val repo = VoicePackRepository(VoicePackConfig("https://x.test", 1, setOf("sarah"), maxParallelDownloads = 1), SlowNet(manifest, latency = 200), SeededVoicePackStore(MemStore(), seed), scope)
         val player = TimedPlayer(this, clipMs = 3_000)
         val log = mutableListOf<String>()
-        val queue = SpeechQueue(PackSpeechEngine(Silent, repo, player, scope) { log += it }, scope, coverage = VoiceCoverage { log += it }, log = { log += it })
+        val queue = SpeechQueue(PackSpeechEngine(repo, player, scope) { log += it }, scope, coverage = VoiceCoverage { log += it }, log = { log += it })
         repo.select("sarah")
         runCurrent()
         repo.warmUp("sarah") // o lote base segue baixando durante toda a lição
@@ -128,7 +128,7 @@ class VoiceCutLatencyTest {
             val seed = MemSeed(mapOf("sarah/1/manifest.json" to manifest.encodeToByteArray()) + ids.associate { "sarah/1/${hash(it)}.mp3" to byteArrayOf(1, 2, 3) })
             val repo = VoicePackRepository(VoicePackConfig("https://x.test", 1, setOf("sarah"), maxParallelDownloads = 1), SlowNet(manifest, latency = 200), SeededVoicePackStore(MemStore(), seed), scope)
             val player = TimedPlayer(this, clipMs = 3_000)
-            val queue = SpeechQueue(PackSpeechEngine(Silent, repo, player, scope) {}, scope, coverage = VoiceCoverage {}, log = {})
+            val queue = SpeechQueue(PackSpeechEngine(repo, player, scope) {}, scope, coverage = VoiceCoverage {}, log = {})
             repo.select("sarah")
             runCurrent()
             queue.speak(texts.getValue("LICAO.l01_abertura.1"), listOf("LICAO.l01_abertura.1"), "sarah", follow = true) {}
@@ -168,7 +168,7 @@ class VoiceCutLatencyTest {
             val seed = MemSeed(mapOf("sarah/1/manifest.json" to manifest.encodeToByteArray()) + ids.associate { "sarah/1/${hash(it)}.mp3" to byteArrayOf(1, 2, 3) })
             val repo = VoicePackRepository(VoicePackConfig("https://x.test", 1, setOf("sarah"), maxParallelDownloads = 1), SlowNet(manifest, latency = 200), SeededVoicePackStore(MemStore(), seed), scope)
             val player = TimedPlayer(this, clipMs = 500)
-            val queue = SpeechQueue(PackSpeechEngine(Silent, repo, player, scope) {}, scope, pacing = ReadPacing.READING, coverage = VoiceCoverage {}, log = {})
+            val queue = SpeechQueue(PackSpeechEngine(repo, player, scope) {}, scope, pacing = ReadPacing.READING, coverage = VoiceCoverage {}, log = {})
             repo.select("sarah")
             runCurrent()
             queue.speak(texts.getValue("LICAO.l01_abertura.1"), listOf("LICAO.l01_abertura.1"), "sarah", follow = true) {}

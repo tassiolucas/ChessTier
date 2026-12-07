@@ -77,10 +77,10 @@ class VoiceOpeningRealPathTest {
     private fun round(seed: Int, beforeMatchMs: Long = 1_000) = runTest {
         val scope = CoroutineScope(StandardTestDispatcher(testScheduler))
         val net = SlowNet(latency = 300)
-        val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, ttsFreeCoaches = setOf("sarah")), net, Disk(), scope)
+        val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, packCoaches = setOf("sarah")), net, Disk(), scope)
         val logs = mutableListOf<String>()
         val played = mutableListOf<String>()
-        val engine = PackSpeechEngine(NoTts, repo, Player(played), scope) { logs += "@${testScheduler.currentTime} $it" }
+        val engine = PackSpeechEngine(repo, Player(played), scope) { logs += "@${testScheduler.currentTime} $it" }
         val summaries = mutableListOf<String>()
         val queue = SpeechQueue(engine, scope, coverage = VoiceCoverage { summaries += "@${testScheduler.currentTime} $it" })
         val progress = LocalProgressRepository(InMemoryKeyValueStore())

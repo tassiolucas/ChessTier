@@ -6,7 +6,6 @@ import app.chesstier.TrainingFacade
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.data.LocalProgressRepository
 import app.chesstier.data.UserDefaultsStore
-import app.chesstier.speech.IosSpeechEngine
 import app.chesstier.speech.ReadPacing
 import app.chesstier.speech.SpeechQueue
 import app.chesstier.speech.pack.IosAudioPlayer
@@ -21,9 +20,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
 actual fun createDefaultFacade(): TrainingFacade {
-    // baseUrl vazio até a #93 publicar o pacote: nada muda, o coach fala só pelo TTS.
+    // baseUrl vazio até a #93 publicar o pacote: as falas ficam só em texto (não há TTS).
     val voicePack = VoicePackRepository(
-        config = VoicePackConfig(voiceVersions = mapOf("sarah" to SARAH_VOICE_VERSION), ttsFreeCoaches = setOf("sarah")), // a Sarah nunca usa o TTS (#643)
+        config = VoicePackConfig(voiceVersions = mapOf("sarah" to SARAH_VOICE_VERSION), packCoaches = setOf("sarah")), // nenhum tutor usa o TTS (#643, AC-VOZ-17)
         source = defaultVoicePackSource(),
         store = IosVoicePackStore(),
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
@@ -31,7 +30,7 @@ actual fun createDefaultFacade(): TrainingFacade {
     return TrainingFacade(
         board = MockChessnutBoard(),
         progress = LocalProgressRepository(UserDefaultsStore()),
-        speech = SpeechQueue(PackSpeechEngine(IosSpeechEngine(), voicePack, IosAudioPlayer()), pacing = ReadPacing.READING),
+        speech = SpeechQueue(PackSpeechEngine(voicePack, IosAudioPlayer()), pacing = ReadPacing.READING),
         voicePack = voicePack,
         sessions = SessionRepository(UserDefaultsStore()),
         writer = createDefaultCoachWriter(Random.Default),

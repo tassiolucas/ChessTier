@@ -133,7 +133,7 @@ class VoiceManifestV2Test {
 
 class VoiceRepositorySarahTest {
     private fun repo(net: Net, disk: Disk, scope: CoroutineScope = TestScope(UnconfinedTestDispatcher())) =
-        VoicePackRepository(VoicePackConfig("https://v.test", 1, ttsFreeCoaches = setOf(SARAH)), net, disk, scope)
+        VoicePackRepository(VoicePackConfig("https://v.test", 1, packCoaches = setOf(SARAH)), net, disk, scope)
 
     @Test
     fun prefetchDownloadsOnlyTheBasePackWithItsAlignment() = runTest {
@@ -214,8 +214,8 @@ class SarahSpeechEngineTest {
         val net = net(base, demand).also { it.online = withPack }
         val disk = Disk()
         val player = Speaker()
-        val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, ttsFreeCoaches = setOf(SARAH)), net, disk, CoroutineScope(Dispatchers.Unconfined))
-        val engine = PackSpeechEngine(tts, repo, player, CoroutineScope(Dispatchers.Unconfined))
+        val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, packCoaches = setOf(SARAH)), net, disk, CoroutineScope(Dispatchers.Unconfined))
+        val engine = PackSpeechEngine(repo, player, CoroutineScope(Dispatchers.Unconfined))
         val cues = mutableListOf<app.chesstier.speech.SpeechCue?>()
         init {
             engine.setCueListener { cues += it }
@@ -285,14 +285,14 @@ class SarahSpeechEngineTest {
     }
 
     @Test
-    fun otherCoachesKeepTheTtsFallback() {
-        val tts = Tts()
-        val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, ttsFreeCoaches = setOf(SARAH)), Net(), Disk(), CoroutineScope(Dispatchers.Unconfined))
+    fun otherCoachesWithoutAClipStayTextOnlyWithoutSound() { // AC-VOZ-17
+        val player = Speaker()
+        val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, packCoaches = setOf(SARAH)), Net(), Disk(), CoroutineScope(Dispatchers.Unconfined))
         repo.select("phael")
-        val engine = PackSpeechEngine(tts, repo, Speaker(), CoroutineScope(Dispatchers.Unconfined))
+        val engine = PackSpeechEngine(repo, player, CoroutineScope(Dispatchers.Unconfined))
         var done = 0
         engine.speak("Oi.", VoiceSpec()) { done++ }
-        assertEquals(listOf("Oi."), tts.spoken)
+        assertTrue(player.played.isEmpty())
         assertEquals(1, done)
     }
 

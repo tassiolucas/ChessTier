@@ -70,14 +70,6 @@ class AppFacadeVoiceWalkTest {
         override fun stop() {}
     }
 
-    /** O TTS do aparelho existe (available = true) e conta o que foi falado por ele: a Sarah nunca pode cair aqui. */
-    private class DeviceTts : SpeechEngine {
-        val spoken = CopyOnWriteArrayList<String>()
-        override val available = true
-        override fun speak(text: String, voice: VoiceSpec, onDone: () -> Unit) { spoken += text; onDone() }
-        override fun stop() {}
-    }
-
     private class Replies(vararg moves: String) : ChessEngine {
         private val q = ArrayDeque(moves.toList())
         override suspend fun start(settings: EngineSettings) {}
@@ -86,16 +78,15 @@ class AppFacadeVoiceWalkTest {
         override suspend fun analyse(game: ChessGame, depth: Int) = EngineAnalysis(null, emptyList())
     }
 
-    private class App(val facade: TrainingFacade, val repo: VoicePackRepository, val logs: CopyOnWriteArrayList<String>, val tts: DeviceTts) {
+    private class App(val facade: TrainingFacade, val repo: VoicePackRepository, val logs: CopyOnWriteArrayList<String>) {
         val teachingContinue = app.chesstier.coach.director.TeachingChoice.CONTINUE
     }
 
     /** Monta como o AndroidFacade: mesmo repositório, mesma cadeia de motores, mesmo redator; só rede, disco e player são falsos. */
     private fun buildApp(scope: CoroutineScope, greeted: Boolean = true, latencyMs: Long = 0): App {
         val logs = CopyOnWriteArrayList<String>()
-        val tts = DeviceTts()
-        val repo = VoicePackRepository(VoicePackConfig(baseUrl = "https://v.test", ttsFreeCoaches = setOf("sarah"), voiceVersions = mapOf("sarah" to SARAH_VOICE_VERSION)), Net(manifest, sizes, latencyMs), Disk(), scope)
-        val speech = SpeechQueue(PackSpeechEngine(tts, repo, Player(), scope) { logs += it }, scope, log = { logs += it })
+        val repo = VoicePackRepository(VoicePackConfig(baseUrl = "https://v.test", packCoaches = setOf("sarah"), voiceVersions = mapOf("sarah" to SARAH_VOICE_VERSION)), Net(manifest, sizes, latencyMs), Disk(), scope)
+        val speech = SpeechQueue(PackSpeechEngine(repo, Player(), scope) { logs += it }, scope, log = { logs += it })
         val progress = LocalProgressRepository(InMemoryKeyValueStore())
         runBlocking {
             progress.saveProfile(PlayerProfile().copy(coachId = "phael", gamesPlayed = if (greeted) 3 else 0))
@@ -110,7 +101,7 @@ class AppFacadeVoiceWalkTest {
             writer = createDefaultCoachWriter(Random.Default),
             random = Random(1),
         ).also { it.assumePresented("sarah") } // AC-VOZ-16: Sarah já apresentada nas Lições
-        return App(facade, repo, logs, tts)
+        return App(facade, repo, logs)
     }
 
     /** Prazo duro: se o facade travar, o teste falha mostrando o log de voz e o passo em que parou. */
@@ -168,7 +159,7 @@ class AppFacadeVoiceWalkTest {
         val speeches = logs.filter { it.startsWith("fala ") && " ids=- " !in it }
         assertTrue(speeches.isNotEmpty(), "nenhuma linha de fala no log:\n$report")
         speeches.forEach { assertTrue("motor=pack" in it, "fala com id sem o pacote da Sarah: $it\n$report") }
-        assertEquals(emptyList(), tts.spoken.toList(), "a Sarah caiu no TTS do aparelho:\n$report")
+        assertEquals(emptyList(), logs.filter { "motor=tts" in it }, "a Sarah caiu no TTS do aparelho:\n$report")
     }
 
     @Test
@@ -202,7 +193,7 @@ class AppFacadeVoiceWalkTest {
         val played = app.waitFor("play REV.")
         val report = app.logs.joinToString("\n")
         assertTrue(played, "a revisão ficou muda:\n$report")
-        assertEquals(emptyList(), app.tts.spoken.toList(), "a Sarah caiu no TTS do aparelho:\n$report")
+        assertEquals(emptyList(), app.logs.filter { "motor=tts" in it }, "a Sarah caiu no TTS do aparelho:\n$report")
     }
 
     /**
@@ -226,6 +217,5 @@ class AppFacadeVoiceWalkTest {
         assertEquals(emptyList(), app.logs.filter { it.startsWith("miss ") }, "AC-VOZ-04: fala caiu em miss:\n$report")
         assertTrue("motor=tts" !in app.logs.first { it.startsWith("fala ") }, "AC-VOZ-11: a primeira fala saiu pelo TTS:\n$report")
         assertEquals(emptyList(), sarah.filter { "motor=tts" in it }, "AC-VOZ-01: fala da Sarah pelo TTS:\n$report")
-        assertEquals(emptyList(), app.tts.spoken.toList(), "AC-VOZ-01: o TTS do aparelho falou:\n$report")
     }
 }

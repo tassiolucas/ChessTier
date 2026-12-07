@@ -31,7 +31,7 @@ import kotlin.test.assertTrue
 
 /**
  * Invariantes de voz no gate (docs/aceite/voz-inventario-tts.md): (1) toda fala do catálogo da Sarah tem id e clipe no pacote sarah/1;
- * (2) cada fala loga `motor=pack|tts|texto` e a sessão fecha com `tts_com_pacote`, que a Sarah mantém em 0.
+ * (2) cada fala loga `motor=pack|texto` (não existe `tts`, AC-VOZ-17) e a sessão fecha com a contagem por motor.
  */
 class VoiceGateInvariantsTest {
     private val root = File("../composeApp/src/commonMain/composeResources/files")
@@ -141,46 +141,31 @@ class VoiceGateInvariantsTest {
         override fun stop() {}
     }
 
-    private class Tts : SpeechEngine {
-        override val available = true
-        override fun speak(text: String, voice: VoiceSpec, onDone: () -> Unit) = onDone()
-        override fun stop() {}
-    }
-
-    private fun engine(ttsFree: Set<String>, logs: MutableList<String>): PackSpeechEngine = runBlocking {
-        val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, ttsFreeCoaches = ttsFree), Net(), Disk(), CoroutineScope(Dispatchers.Unconfined))
+    private fun engine(packCoaches: Set<String>, logs: MutableList<String>): PackSpeechEngine = runBlocking {
+        val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, packCoaches = packCoaches), Net(), Disk(), CoroutineScope(Dispatchers.Unconfined))
         repo.prepare("sarah")
-        PackSpeechEngine(Tts(), repo, Player, null) { logs += it }
+        PackSpeechEngine(repo, Player, null) { logs += it }
     }
 
     @Test
-    fun everySpeechLogsItsEngineAndTheSessionCountsTtsForACoachWithAPack() {
+    fun everySpeechLogsItsEngineAndTheSessionCountsPackAndText() {
         val logs = mutableListOf<String>()
-        val e = engine(ttsFree = setOf("sarah"), logs)
+        val e = engine(packCoaches = setOf("sarah"), logs)
         e.speak("Pulo certeiro.", VoiceSpec(), listOf("BORDAO.acerto.2"), "sarah") {}
         e.speak("Frase sem clipe.", VoiceSpec(), emptyList(), "sarah") {}
         e.speak("Fala do Phael.", VoiceSpec(), emptyList(), "phael") {}
         e.endSession("partida")
         assertTrue(logs.any { "motor=pack" in it && "owner=sarah" in it }, "$logs")
         assertTrue(logs.any { "motor=texto" in it && "owner=sarah" in it }, "$logs")
-        assertTrue(logs.any { "motor=tts" in it && "owner=phael" in it && "pacote=false" in it }, "$logs")
-        assertEquals("motores da sessão (partida): pack=1 tts=1 texto=1 tts_com_pacote=0", logs.last())
-    }
-
-    /** Coach com pacote que cai no TTS (a Sarah sem a regra de nunca usar TTS): o gate enxerga em `tts_com_pacote`. */
-    @Test
-    fun ttsFromACoachWithAPackShowsUpInTheSessionSummary() {
-        val logs = mutableListOf<String>()
-        val e = engine(ttsFree = emptySet(), logs)
-        e.speak("Frase sem clipe.", VoiceSpec(), emptyList(), "sarah") {}
-        e.endSession("partida")
-        assertEquals("motores da sessão (partida): pack=0 tts=1 texto=0 tts_com_pacote=1", logs.last())
+        assertTrue(logs.any { "motor=texto" in it && "owner=phael" in it && "pacote=false" in it }, "AC-VOZ-17: o Phael sem clipe fica só em texto: $logs")
+        assertTrue(logs.none { "motor=tts" in it }, "não existe motor de TTS: $logs")
+        assertEquals("motores da sessão (partida): pack=1 texto=2", logs.last())
     }
 
     @Test
     fun theQueueClosesTheEngineSummaryTogetherWithTheCoverage() {
         val logs = mutableListOf<String>()
-        val e = engine(ttsFree = setOf("sarah"), logs)
+        val e = engine(packCoaches = setOf("sarah"), logs)
         val queue = SpeechQueue(e, CoroutineScope(Dispatchers.Unconfined))
         queue.speak("Pulo certeiro.", listOf("BORDAO.acerto.2"), "sarah")
         queue.endSession("lição")
@@ -188,24 +173,23 @@ class VoiceGateInvariantsTest {
         assertTrue(logs.any { it.startsWith("motores da sessão (lição): pack=1") }, "$logs")
     }
 
-    /** AC-VOZ-15 (#756): opinião da Sarah sem clipe vai para o TTS (e o log diz); a fala comum sem clipe segue só em texto (AC-VOZ-01). */
+    /** AC-VOZ-15 (#756) e AC-VOZ-17 (#889): a opinião da Sarah sem clipe fica só em texto, como qualquer fala sem clipe; com clipe, o clipe toca. */
     @Test
-    fun acVoz15_anOpinionWithoutAClipUsesTtsAndOtherSarahLinesStayText() {
+    fun acVoz17_anOpinionWithoutAClipStaysTextLikeAnyOtherLine() {
         val logs = mutableListOf<String>()
-        val e = engine(ttsFree = setOf("sarah"), logs)
-        e.speak("Peça solta.", VoiceSpec(), emptyList(), "sarah", true) {}
-        e.speak("Frase comum sem clipe.", VoiceSpec(), emptyList(), "sarah", false) {}
-        e.speak("Pulo certeiro.", VoiceSpec(), listOf("BORDAO.acerto.2"), "sarah", true) {}
-        assertTrue(logs.any { "owner=sarah" in it && "motor=tts" in it && "motivo=opiniao-sem-clipe" in it }, "$logs")
+        val e = engine(packCoaches = setOf("sarah"), logs)
+        e.speak("Peça solta.", VoiceSpec(), emptyList(), "sarah") {}
+        e.speak("Pulo certeiro.", VoiceSpec(), listOf("BORDAO.acerto.2"), "sarah") {}
+        assertTrue(logs.none { "motor=tts" in it || "opiniao-sem-clipe" in it }, "$logs")
         assertTrue(logs.any { "owner=sarah" in it && "motor=texto" in it }, "$logs")
-        assertEquals(1, logs.count { "motor=pack" in it }, "com clipe, o clipe vence o TTS: $logs")
+        assertEquals(1, logs.count { "motor=pack" in it }, "$logs")
     }
 
     /** AC voz-gate: sem pacote baixado, a fala da Sarah que cai em texto aparece no log e no resumo (sem-clipe / pacote-baixando). */
     @Test
     fun textFallbackReasonsAreLogged() {
         val logs = mutableListOf<String>()
-        val e = engine(ttsFree = setOf("sarah"), logs)
+        val e = engine(packCoaches = setOf("sarah"), logs)
         e.speak("Frase sem clipe.", VoiceSpec(), emptyList(), "sarah") {}
         assertTrue(logs.any { "motor=texto" in it && "motivo=sem clipe" in it }, "$logs")
     }
