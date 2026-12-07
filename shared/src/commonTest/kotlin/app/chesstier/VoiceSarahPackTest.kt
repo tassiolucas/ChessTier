@@ -285,14 +285,14 @@ class SarahSpeechEngineTest {
     }
 
     @Test
-    fun otherCoachesKeepTheTtsFallback() {
-        val tts = Tts()
+    fun otherCoachesWithoutAClipStayTextOnlyWithoutSound() { // AC-VOZ-17
+        val player = Speaker()
         val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, packCoaches = setOf(SARAH)), Net(), Disk(), CoroutineScope(Dispatchers.Unconfined))
         repo.select("phael")
-        val engine = PackSpeechEngine(repo, Speaker(), CoroutineScope(Dispatchers.Unconfined))
+        val engine = PackSpeechEngine(repo, player, CoroutineScope(Dispatchers.Unconfined))
         var done = 0
         engine.speak("Oi.", VoiceSpec()) { done++ }
-        assertEquals(listOf("Oi."), tts.spoken)
+        assertTrue(player.played.isEmpty())
         assertEquals(1, done)
     }
 
