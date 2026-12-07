@@ -131,19 +131,20 @@ jobs:
       # #885: o APK de cada SHA também vai para /ci-share/apk/<sha> (3 dias), que não usa a cota de artefatos. Foi o que faltou
       # no run 47546014895: a cota estourou, o upload abaixo falhou e o APK não ficou em lugar nenhum.
       - name: Guardar APK do SHA em /ci-share
+        id: apkshare
         if: ${{ !cancelled() && hashFiles('composeApp/build/outputs/apk/debug/*.apk') != '' }}
-        run: scripts/ci/ci-share.sh publicar-apk apk-debug
-      # Com a cota de artefatos estourada o upload falha: só ESTE passo é continue-on-error (o build compartilhado vai por
+        run: scripts/ci/ci-share.sh publicar-apk apk-debug >> "$GITHUB_OUTPUT"
+      # O APK só sobe como artefato (39 MB por push) quando não há /ci-share (07/12: era o maior consumo da cota). Com ela estourada o upload falha: só ESTE passo é continue-on-error (o build compartilhado vai por
       # /ci-share e não depende de upload). O aviso deixa a falha visível.
       - name: Publicar APK debug
         id: apk
-        if: ${{ !cancelled() && hashFiles('composeApp/build/outputs/apk/debug/*.apk') != '' }}
+        if: ${{ !cancelled() && hashFiles('composeApp/build/outputs/apk/debug/*.apk') != '' && steps.apkshare.outputs.local != 'true' }}
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: apk-debug
           path: apk-debug/
-          retention-days: 3
+          retention-days: 1
           if-no-files-found: error
       - uses: ./.github/actions/upload-warning
         if: ${{ !cancelled() && steps.apk.outcome == 'failure' }}
@@ -217,7 +218,7 @@ jobs:
           name: prints-${{ matrix.group }}
           path: composeApp/build/reports/prints/
           if-no-files-found: ignore
-          retention-days: 3
+          retention-days: 1
       - uses: ./.github/actions/upload-warning
         if: always()
         with:
@@ -250,7 +251,7 @@ jobs:
           name: galeria-prints
           path: galeria/
           if-no-files-found: warn
-          retention-days: 3
+          retention-days: 1
       - uses: ./.github/actions/upload-warning
         if: always()
         with:

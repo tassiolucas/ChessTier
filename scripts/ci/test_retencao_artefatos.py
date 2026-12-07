@@ -10,13 +10,15 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 GH = os.path.join(ROOT, ".github")
 PUBLICAR = os.path.join(GH, "actions/build-compartilhado/publicar.sh")
 
-# Pedido do Dono (05/12, run 47490105079: "Artifact storage quota has been hit"; infra de CI, sem id AC- no livro de aceite).
-# Retenção por tipo de artefato: build-cache 1 dia; APK e prints/telas/simulador 3; relatórios 7.
+# Pedido do Dono (05/12, run 47490105079: "Artifact storage quota has been hit"; infra de CI, sem id AC- no livro de aceite),
+# reforçado em 07/12 (a cota encheu de novo mesmo com o /ci-share). Retenção mínima: 1 dia para tudo que um PR sobe
+# (build-cache, APK, prints, telas, simulador, relatórios, emulador); só o relatório semanal (33 KB) fica 7.
 POLITICA = [
     (r"build-cache", 1),
-    (r"apk-debug|ChessTier-debug", 3),
-    (r"prints-.*|galeria-prints|screenshots-.*|tour-screenshots-.*|simulador-.*|emulador-.*", 3),
-    (r"relatorios-.*|portoes-de-qualidade", 7),
+    (r"apk-debug|ChessTier-debug", 1),
+    (r"prints-.*|galeria-prints|screenshots-.*|tour-screenshots-.*|simulador-.*|emulador-.*", 1),
+    (r"relatorios-.*", 1),
+    (r"portoes-de-qualidade", 7),
 ]
 
 

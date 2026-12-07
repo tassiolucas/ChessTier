@@ -443,7 +443,13 @@ video_not_black() {
   # with the file already downloaded from R2): the player's own log of a first frame counts too.
   adb logcat -d -s IntroVideo:V | grep -q "first frame at" && best=0
   echo "::group::player log"; adb logcat -d -s IntroVideo:V | tail -30; echo "::endgroup::"
-  [ "$failed_video" = 0 ] || { echo "the video could not be opened (download/verification failed)"; return 1; }
+  # Download/verification failures say why only in logcat (run 146433327936: the player log was empty): print the pack, network and player lines.
+  [ "$failed_video" = 0 ] || {
+    echo "::group::why the video failed (pack/network lines)"
+    adb logcat -d | grep -iE "IntroVideo|VoicePack|pack|UnknownHost|SSLHandshake|SocketTimeout|okhttp|r2\." | tail -40
+    echo "::endgroup::"
+    echo "the video could not be opened (download/verification failed)"; return 1
+  }
   [ "$best" = 0 ] || { echo "screen stayed black for 20 s"; return 1; }
 }
 body_video_first_open() {
@@ -452,12 +458,12 @@ body_video_first_open() {
 }
 body_free_play() {
   step free-start wait_tap "Começar a partida" 90 # slow runner: am start can time out (13 s) and one dump takes up to 30 s
-  step free-intro wait_tap "Começar" 10 # first-game dialog ("Primeira partida")
+  step free-intro wait_tap "Jogar" 10 # bottom sheet "Contra quem você joga?" (AC-JOG-13); sem o aviso de primeira partida (AC-JOG-11)
   step free-move move e2 e4
   step free-reply reply_after_move
 }
 body_academy() {
-  step academy-exercise wait_text "Puzzle 1 de" 240 # cold start: the pool of 12 lesson packs is parsed on the first open (GC churn), over 90 s on the runner
+  step academy-exercise wait_text "Posição 1 de" 240 # cold start: the pool of 12 lesson packs is parsed on the first open (GC churn), over 90 s on the runner
   step academy-move academy_move_by_hint
 }
 
@@ -556,7 +562,7 @@ resume_game() {
 # Free play: start a game, move, go back, resume.
 body_free_resume() {
   step free-start wait_tap "Começar a partida" 20
-  step free-intro wait_tap "Começar" 10
+  step free-intro wait_tap "Jogar" 10 # sheet do adversário (AC-JOG-13)
   step free-move move e2 e4
   step free-back back_once
   step free-resumed resume_game
@@ -576,7 +582,7 @@ body_bird() {
   step bird-home env_confirm0 wait_tap "Início" 30
   step bird-ficha bird_to_ficha
   step bird-intro bird_intro
-  step bird-guided bird_run "Siga a seta verde"
+  step bird-guided bird_run "Siga a seta"
   step bird-alone bird_alone_with_error
   step bird-hardest bird_hardest
   step bird-repeat bird_run "Sua vez"
@@ -609,7 +615,7 @@ open_motive() { # open_motive <key> <cold 1|0>
     -n chesstier.app/app.chesstier.MainActivity -d "chesstier-debug://open/academy/$key" --ez skipWelcome true >/dev/null
   [ "$cold" = 1 ] && main_thread_dump "$key, 3 s after launch" # best effort, never fails the step
   local limit=$MOTIVE_OPEN_S; [ "$cold" = 1 ] && limit=$MOTIVE_COLD_S
-  wait_text "Puzzle 1 de" "$limit" || { echo "motive $key: first position not shown in ${limit} s"; main_thread_dump "$key, stuck"; return 1; }
+  wait_text "Posição 1 de" "$limit" || { echo "motive $key: first position not shown in ${limit} s"; main_thread_dump "$key, stuck"; return 1; }
   took=$(( $(date +%s) - s )); echo "motive $key opened in ${took} s (cold=$cold)"
   # #601: cold-start marks of the app (ms since the process began), to compare runs.
   [ "$cold" = 1 ] && { echo "::group::startup marks"; adb logcat -d -s ChessTier | grep "Startup " | cut -c1-160; echo "::endgroup::"; }
@@ -680,13 +686,13 @@ review_next() { # review_next <n>: tap "Próxima posição"; the next board must
   fi
 }
 body_free_review() {
-  step review-seed 1 seed_review
-  step review-open 1 wait_text "Dica" 240
+  step review-seed seed_review
+  step review-open wait_text "Dica" 240
   local i
   for i in 1 2 3 4 5; do
-    step "review-play-$i" 1 review_play_one
+    step "review-play-$i" review_play_one
     # The fifth answer empties today's queue: it has no next position, only the empty state.
-    [ "$i" = 5 ] || step "review-next-$i" 1 review_next "$i"
+    [ "$i" = 5 ] || step "review-next-$i" review_next "$i"
   done
 }
 
