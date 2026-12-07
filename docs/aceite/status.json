@@ -1126,5 +1126,17 @@
     "roteiro": "unit",
     "status": "pendente",
     "ultima_evidencia": "entregue (PR do #170): Treino livre e Desafio de tema usam o tutor do andar; falta conferir no aparelho."
+  },
+  "AC-AUL-40": {
+    "issue": "#890",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR do #890): conjunto novo do Raffi; TutorArtFramingTest ac_aul_40_*; falta conferir no aparelho."
+  },
+  "AC-AUL-41": {
+    "issue": "#890",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "entregue (PR do #890): Raffi e silhueta no enquadramento da Sarah; TutorArtFramingTest ac_aul_41_*; prints em docs/design/890-tutores-lado-a-lado."
   }
 }
