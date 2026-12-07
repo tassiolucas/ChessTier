@@ -208,7 +208,7 @@ academy_move_by_hint() {
   [ -n "$rect" ] || { echo "no board on screen (20 s)"; return 1; }
   for i in 1 2 3; do
     wait_tap "Dica" 10 || return 1
-    sq=$(UI texts "$OUT/ui.xml" | grep -oE 'casa [a-h][1-8]' | head -1 | cut -d' ' -f2); [ -n "$sq" ] && break
+    sq=$(UI texts "$OUT/ui.xml" | grep -oE '^De [a-h][1-8] para' | head -1 | cut -d' ' -f2) # the last hint level: "De e2 para e4."; [ -n "$sq" ] && break
   done
   [ -n "$sq" ] || { echo "hint never named a square"; return 1; }
   before=$(board_digest $rect) || return 1
@@ -241,12 +241,15 @@ academy_move_by_hint() {
 reply_after_move() {
   [ -n "${BOARD_RECT:-}" ] || { echo "no board region (move failed)"; return 1; }
   # Compare with the board right after our own move (MOVE_DIGEST): on a slow runner the reply can land before this runs.
+  # The Stockfish net downloads on first use ("A rede ... ainda não foi baixada"): up to 90 s for the reply.
   local base="${MOVE_DIGEST:-}" now i; [ -n "$base" ] || { base=$(board_digest $BOARD_RECT) || return 1; }
   now=$(board_digest $BOARD_RECT) || return 1; [ "$now" != "$base" ] && return 0
-  for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+  for i in $(seq 1 45); do
     sleep 2; now=$(board_digest $BOARD_RECT) || return 1
     [ "$now" != "$base" ] && return 0
-  done; return 1
+  done
+  dump; UI texts "$OUT/ui.xml" | grep -i "rede" | head -3
+  return 1
 }
 
 # One video per scenario. Screenrecord is capped at 180 s per file: record in segments until stopped.
@@ -352,7 +355,7 @@ bird_hardest() { # the position that caught the student: "Ver dica", then the li
 }
 bird_card() { # bird_card <uci> [help]: waits for the card on the table, optionally turns it over, plays its move
   wait_text "E agora, o que você joga" 30 || return 1
-  if [ "${2:-}" = help ]; then wait_tap "Pedir ajuda" 10 || return 1; wait_text "Agora jogue esse lance" 10 || return 1; fi
+  if [ "${2:-}" = help ]; then wait_tap "Pedir ajuda" 10 || return 1; wait_text "Por que" 10 || return 1; fi # the flipped card; its "Agora jogue esse lance" strip is below the fold, out of the dump
   move "${1:0:2}" "${1:2:2}"; sleep 1
 }
 bird_pile() {
@@ -659,7 +662,7 @@ review_play_one() { # play the position on screen with its seeded move; ends on 
   [ -n "$rect" ] || { echo "no board on screen (20 s)"; return 1; }
   for i in 1 2 3; do
     wait_tap "Dica" 15 || return 1
-    sq=$(UI texts "$OUT/ui.xml" | grep -oE 'casa [a-h][1-8]' | head -1 | cut -d' ' -f2); [ -n "$sq" ] && break
+    sq=$(UI texts "$OUT/ui.xml" | grep -oE '^De [a-h][1-8] para' | head -1 | cut -d' ' -f2) # the last hint level: "De e2 para e4."; [ -n "$sq" ] && break
   done
   [ -n "$sq" ] || { echo "hint never named a square"; return 1; }
   dst=$(echo "$REVIEW_MOVES" | awk -v f="$sq" '$1 == f { print $2 }')

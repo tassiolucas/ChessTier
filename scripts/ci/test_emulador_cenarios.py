@@ -73,6 +73,28 @@ class RoteiroEmuladorTest(unittest.TestCase):
         self.assertIn("posição voltou", corpo)
 
 
+    def test_dica_da_revisao_e_o_caminho_do_lance(self):
+        # A dica final da revisão é "De e2 para e4." (lesson_puzzle_detail_path), não mais "casa e2".
+        self.assertEqual("De %1$s para %2$s.", string("lesson_puzzle_detail_path"))
+        corpo = corpo_do_body("review_play_one")
+        self.assertIn("De [a-h][1-8] para", corpo)
+        self.assertNotIn("casa [a-h][1-8]", corpo)
+
+    def test_carta_virada_espera_o_porque_e_nao_a_faixa_abaixo_da_dobra(self):
+        # Com a carta virada o porquê ocupa a tela e a faixa "Agora jogue esse lance no tabuleiro" fica fora da vista, onde o
+        # uiautomator não a lista (bird-pile, run 47780284787). O que prova a carta virada é o título "Por que".
+        corpo = corpo_do_body("bird_card")
+        self.assertNotIn('wait_text "Agora jogue esse lance', corpo)
+        self.assertIn('wait_text "%s"' % string("academy_training_why_title"), corpo)
+
+    def test_resposta_do_motor_espera_o_download_da_rede(self):
+        # A rede do Stockfish baixa no primeiro uso ("A rede ... ainda não foi baixada"): 30 s não bastam num runner lento.
+        corpo = corpo_do_body("reply_after_move")
+        self.assertIn("ainda não foi baixada", corpo)
+        self.assertRegex(corpo, r"for i in \$\(seq 1 (\d+)\)")
+        self.assertGreaterEqual(int(re.search(r"seq 1 (\d+)", corpo).group(1)) * 2, 90)
+
+
 class CotaDeArtefatosTest(unittest.TestCase):
     def wf(self, nome):
         return open(os.path.join(GH, "workflows", nome), encoding="utf-8").read()
