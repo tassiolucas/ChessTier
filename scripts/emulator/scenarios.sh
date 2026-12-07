@@ -208,7 +208,7 @@ academy_move_by_hint() {
   [ -n "$rect" ] || { echo "no board on screen (20 s)"; return 1; }
   for i in 1 2 3; do
     wait_tap "Dica" 10 || return 1
-    sq=$(UI texts "$OUT/ui.xml" | grep -oE '^De [a-h][1-8] para' | head -1 | cut -d' ' -f2) # the last hint level: "De e2 para e4."; [ -n "$sq" ] && break
+    sq=$(UI texts "$OUT/ui.xml" | grep -oE 'casa [a-h][1-8]' | head -1 | cut -d' ' -f2); [ -n "$sq" ] && break
   done
   [ -n "$sq" ] || { echo "hint never named a square"; return 1; }
   before=$(board_digest $rect) || return 1
@@ -653,6 +653,19 @@ seed_review() {
   adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE \
     -n chesstier.app/app.chesstier.MainActivity -d "chesstier-debug://open/review" --ez skipWelcome true >/dev/null
 }
+# The line after a right answer is a Sarah voice line picked from a pool (or "Isso! Posição resolvida."), so it is not a stable
+# text. What is stable: the "Próxima posição" button, or the empty state when that was the last position of the queue.
+review_solved() {
+  local end=$(( $(date +%s) + 20 )) t
+  while [ "$(date +%s)" -lt "$end" ]; do
+    dump
+    for t in "Próxima posição" "Posição resolvida" "Nenhum erro por aqui ainda" "Em dia"; do
+      python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "$t" >/dev/null && return 0
+    done
+    sleep 1
+  done
+  echo "position not solved: no \"Próxima posição\" or empty state in 20 s"; return 1
+}
 review_play_one() { # play the position on screen with its seeded move; ends on "Isso! Posição resolvida."
   local rect sq dst a b i flip before sel
   for i in 1 2 3 4 5 6 7 8 9 10; do
@@ -662,7 +675,8 @@ review_play_one() { # play the position on screen with its seeded move; ends on 
   [ -n "$rect" ] || { echo "no board on screen (20 s)"; return 1; }
   for i in 1 2 3; do
     wait_tap "Dica" 15 || return 1
-    sq=$(UI texts "$OUT/ui.xml" | grep -oE '^De [a-h][1-8] para' | head -1 | cut -d' ' -f2) # the last hint level: "De e2 para e4."; [ -n "$sq" ] && break
+    # The hint ends on "De e2 para e4." (lesson_puzzle_detail_path)
+    sq=$(UI texts "$OUT/ui.xml" | grep -oE '^De [a-h][1-8] para' | head -1 | cut -d' ' -f2); [ -n "$sq" ] && break
   done
   [ -n "$sq" ] || { echo "hint never named a square"; return 1; }
   dst=$(echo "$REVIEW_MOVES" | awk -v f="$sq" '$1 == f { print $2 }')
@@ -676,7 +690,7 @@ review_play_one() { # play the position on screen with its seeded move; ends on 
     [ "$sel" != "$before" ] || { echo "orientation '${flip}': nothing selected on $sq"; continue; }
     echo "playing $sq-$dst (board $rect, flip='${flip}')"
     tap $b
-    wait_text "Posição resolvida" 20 && return 0
+    review_solved && return 0
     tap $a; sleep 1 # wrong orientation moved something else: deselect and try the other
   done
   return 1

@@ -80,6 +80,24 @@ class RoteiroEmuladorTest(unittest.TestCase):
         self.assertIn("De [a-h][1-8] para", corpo)
         self.assertNotIn("casa [a-h][1-8]", corpo)
 
+    def test_comentario_nao_engole_o_break_da_dica(self):
+        # Um comentário no fim da linha `sq=$(...); [ -n "$sq" ] && break` comentava o break (run 47787341594, academy-move).
+        for nome in ("academy_move_by_hint", "review_play_one"):
+            linha = [l for l in corpo_do_body(nome).splitlines() if "sq=$(UI texts" in l]
+            self.assertEqual(1, len(linha), nome)
+            self.assertNotIn(" #", linha[0], nome)
+            self.assertIn('[ -n "$sq" ] && break', linha[0], nome)
+
+    def test_dica_da_academia_segue_com_casa(self):
+        self.assertIn("casa [a-h][1-8]", corpo_do_body("academy_move_by_hint"))
+
+    def test_resposta_certa_da_revisao_nao_depende_da_fala_sorteada(self):
+        # A fala depois do acerto sai de um sorteio da Sarah ("Muito bem. Errar faz parte..."): o sinal estável é o botão.
+        self.assertEqual("Próxima posição", string("lesson_puzzle_next"))
+        corpo = corpo_do_body("review_play_one")
+        self.assertIn("review_solved", corpo)
+        self.assertIn('"Próxima posição"', corpo_do_body("review_solved"))
+
     def test_carta_virada_espera_o_porque_e_nao_a_faixa_abaixo_da_dobra(self):
         # Com a carta virada o porquê ocupa a tela e a faixa "Agora jogue esse lance no tabuleiro" fica fora da vista, onde o
         # uiautomator não a lista (bird-pile, run 47780284787). O que prova a carta virada é o título "Por que".
