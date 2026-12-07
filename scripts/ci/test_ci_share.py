@@ -153,7 +153,7 @@ class FiacaoDoWorkflowTest(unittest.TestCase):
             build = re.search(r"^  build:\n(.*?)(?=^  \S|\Z)", t, re.S | re.M).group(1)
             apk = passo(build, r"Publicar APK debug")
             self.assertIn("continue-on-error: true", apk, wf)
-            self.assertIn("retention-days: 3", apk, wf)
+            self.assertIn("retention-days: 1", apk, wf)
             # nenhum outro passo do job build é continue-on-error (o build em si não pode ser engolido)
             self.assertEqual(1, build.count("continue-on-error: true"), wf)
 

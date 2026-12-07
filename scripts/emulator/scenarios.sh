@@ -241,12 +241,15 @@ academy_move_by_hint() {
 reply_after_move() {
   [ -n "${BOARD_RECT:-}" ] || { echo "no board region (move failed)"; return 1; }
   # Compare with the board right after our own move (MOVE_DIGEST): on a slow runner the reply can land before this runs.
+  # The Stockfish net downloads on first use ("A rede ... ainda não foi baixada"): up to 90 s for the reply.
   local base="${MOVE_DIGEST:-}" now i; [ -n "$base" ] || { base=$(board_digest $BOARD_RECT) || return 1; }
   now=$(board_digest $BOARD_RECT) || return 1; [ "$now" != "$base" ] && return 0
-  for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+  for i in $(seq 1 45); do
     sleep 2; now=$(board_digest $BOARD_RECT) || return 1
     [ "$now" != "$base" ] && return 0
-  done; return 1
+  done
+  dump; UI texts "$OUT/ui.xml" | grep -i "rede" | head -3
+  return 1
 }
 
 # One video per scenario. Screenrecord is capped at 180 s per file: record in segments until stopped.
@@ -336,7 +339,11 @@ bird_alone_with_error() { # first move wrong: "Jogar de novo" puts the line back
     if [ "$first" = 1 ]; then
       first=0
       bird_play "Sua vez" "$BIRD_WRONG" || return 1
-      wait_tap "Jogar de novo" 20 || return 1
+      # #589: the explanation sends the position back by itself after a few seconds, and a slow dump can miss the button:
+      # tap it when it is still there, otherwise the posição voltou on its own. Either way the line must be at move 1 again
+      # (the right moves below only work from the start position, so a position that did not come back fails them).
+      wait_tap "Jogar de novo" 8 || true
+      wait_text "LANCE 1 DE 3" 40 || return 1
     fi
     bird_play "Sua vez" "$m" || return 1
   done
@@ -348,7 +355,7 @@ bird_hardest() { # the position that caught the student: "Ver dica", then the li
 }
 bird_card() { # bird_card <uci> [help]: waits for the card on the table, optionally turns it over, plays its move
   wait_text "E agora, o que você joga" 30 || return 1
-  if [ "${2:-}" = help ]; then wait_tap "Pedir ajuda" 10 || return 1; wait_text "Agora jogue esse lance" 10 || return 1; fi
+  if [ "${2:-}" = help ]; then wait_tap "Pedir ajuda" 10 || return 1; wait_text "Por que" 10 || return 1; fi # the flipped card; its "Agora jogue esse lance" strip is below the fold, out of the dump
   move "${1:0:2}" "${1:2:2}"; sleep 1
 }
 bird_pile() {
@@ -443,7 +450,13 @@ video_not_black() {
   # with the file already downloaded from R2): the player's own log of a first frame counts too.
   adb logcat -d -s IntroVideo:V | grep -q "first frame at" && best=0
   echo "::group::player log"; adb logcat -d -s IntroVideo:V | tail -30; echo "::endgroup::"
-  [ "$failed_video" = 0 ] || { echo "the video could not be opened (download/verification failed)"; return 1; }
+  # Download/verification failures say why only in logcat (run 146433327936: the player log was empty): print the pack, network and player lines.
+  [ "$failed_video" = 0 ] || {
+    echo "::group::why the video failed (pack/network lines)"
+    adb logcat -d | grep -iE "IntroVideo|VoicePack|pack|UnknownHost|SSLHandshake|SocketTimeout|okhttp|r2\." | tail -40
+    echo "::endgroup::"
+    echo "the video could not be opened (download/verification failed)"; return 1
+  }
   [ "$best" = 0 ] || { echo "screen stayed black for 20 s"; return 1; }
 }
 body_video_first_open() {
@@ -452,12 +465,12 @@ body_video_first_open() {
 }
 body_free_play() {
   step free-start wait_tap "Começar a partida" 90 # slow runner: am start can time out (13 s) and one dump takes up to 30 s
-  step free-intro wait_tap "Começar" 10 # first-game dialog ("Primeira partida")
+  step free-intro wait_tap "Jogar" 10 # bottom sheet "Contra quem você joga?" (AC-JOG-13); sem o aviso de primeira partida (AC-JOG-11)
   step free-move move e2 e4
   step free-reply reply_after_move
 }
 body_academy() {
-  step academy-exercise wait_text "Puzzle 1 de" 240 # cold start: the pool of 12 lesson packs is parsed on the first open (GC churn), over 90 s on the runner
+  step academy-exercise wait_text "Posição 1 de" 240 # cold start: the pool of 12 lesson packs is parsed on the first open (GC churn), over 90 s on the runner
   step academy-move academy_move_by_hint
 }
 
@@ -556,7 +569,7 @@ resume_game() {
 # Free play: start a game, move, go back, resume.
 body_free_resume() {
   step free-start wait_tap "Começar a partida" 20
-  step free-intro wait_tap "Começar" 10
+  step free-intro wait_tap "Jogar" 10 # sheet do adversário (AC-JOG-13)
   step free-move move e2 e4
   step free-back back_once
   step free-resumed resume_game
@@ -576,7 +589,7 @@ body_bird() {
   step bird-home env_confirm0 wait_tap "Início" 30
   step bird-ficha bird_to_ficha
   step bird-intro bird_intro
-  step bird-guided bird_run "Siga a seta verde"
+  step bird-guided bird_run "Siga a seta"
   step bird-alone bird_alone_with_error
   step bird-hardest bird_hardest
   step bird-repeat bird_run "Sua vez"
@@ -609,7 +622,7 @@ open_motive() { # open_motive <key> <cold 1|0>
     -n chesstier.app/app.chesstier.MainActivity -d "chesstier-debug://open/academy/$key" --ez skipWelcome true >/dev/null
   [ "$cold" = 1 ] && main_thread_dump "$key, 3 s after launch" # best effort, never fails the step
   local limit=$MOTIVE_OPEN_S; [ "$cold" = 1 ] && limit=$MOTIVE_COLD_S
-  wait_text "Puzzle 1 de" "$limit" || { echo "motive $key: first position not shown in ${limit} s"; main_thread_dump "$key, stuck"; return 1; }
+  wait_text "Posição 1 de" "$limit" || { echo "motive $key: first position not shown in ${limit} s"; main_thread_dump "$key, stuck"; return 1; }
   took=$(( $(date +%s) - s )); echo "motive $key opened in ${took} s (cold=$cold)"
   # #601: cold-start marks of the app (ms since the process began), to compare runs.
   [ "$cold" = 1 ] && { echo "::group::startup marks"; adb logcat -d -s ChessTier | grep "Startup " | cut -c1-160; echo "::endgroup::"; }
@@ -640,6 +653,19 @@ seed_review() {
   adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE \
     -n chesstier.app/app.chesstier.MainActivity -d "chesstier-debug://open/review" --ez skipWelcome true >/dev/null
 }
+# The line after a right answer is a Sarah voice line picked from a pool (or "Isso! Posição resolvida."), so it is not a stable
+# text. What is stable: the "Próxima posição" button, or the empty state when that was the last position of the queue.
+review_solved() {
+  local end=$(( $(date +%s) + 20 )) t
+  while [ "$(date +%s)" -lt "$end" ]; do
+    dump
+    for t in "Próxima posição" "Posição resolvida" "Nenhum erro por aqui ainda" "Em dia"; do
+      python3 -I "$HERE/uidump.py" text "$OUT/ui.xml" "$t" >/dev/null && return 0
+    done
+    sleep 1
+  done
+  echo "position not solved: no \"Próxima posição\" or empty state in 20 s"; return 1
+}
 review_play_one() { # play the position on screen with its seeded move; ends on "Isso! Posição resolvida."
   local rect sq dst a b i flip before sel
   for i in 1 2 3 4 5 6 7 8 9 10; do
@@ -649,7 +675,8 @@ review_play_one() { # play the position on screen with its seeded move; ends on 
   [ -n "$rect" ] || { echo "no board on screen (20 s)"; return 1; }
   for i in 1 2 3; do
     wait_tap "Dica" 15 || return 1
-    sq=$(UI texts "$OUT/ui.xml" | grep -oE 'casa [a-h][1-8]' | head -1 | cut -d' ' -f2); [ -n "$sq" ] && break
+    # The hint ends on "De e2 para e4." (lesson_puzzle_detail_path)
+    sq=$(UI texts "$OUT/ui.xml" | grep -oE '^De [a-h][1-8] para' | head -1 | cut -d' ' -f2); [ -n "$sq" ] && break
   done
   [ -n "$sq" ] || { echo "hint never named a square"; return 1; }
   dst=$(echo "$REVIEW_MOVES" | awk -v f="$sq" '$1 == f { print $2 }')
@@ -663,7 +690,7 @@ review_play_one() { # play the position on screen with its seeded move; ends on 
     [ "$sel" != "$before" ] || { echo "orientation '${flip}': nothing selected on $sq"; continue; }
     echo "playing $sq-$dst (board $rect, flip='${flip}')"
     tap $b
-    wait_text "Posição resolvida" 20 && return 0
+    review_solved && return 0
     tap $a; sleep 1 # wrong orientation moved something else: deselect and try the other
   done
   return 1
@@ -680,13 +707,15 @@ review_next() { # review_next <n>: tap "Próxima posição"; the next board must
   fi
 }
 body_free_review() {
-  step review-seed 1 seed_review
-  step review-open 1 wait_text "Dica" 240
+  step review-seed seed_review
+  # #694: Treino livre opens on "Seus erros por tema"; the first position comes after "Revisar tudo (n)".
+  step review-all wait_tap "Revisar tudo" 240
+  step review-open wait_text "Dica" 60
   local i
   for i in 1 2 3 4 5; do
-    step "review-play-$i" 1 review_play_one
+    step "review-play-$i" review_play_one
     # The fifth answer empties today's queue: it has no next position, only the empty state.
-    [ "$i" = 5 ] || step "review-next-$i" 1 review_next "$i"
+    [ "$i" = 5 ] || step "review-next-$i" review_next "$i"
   done
 }
 

@@ -64,7 +64,7 @@ class BuildUnicoPrTest(unittest.TestCase):
     def test_apk_debug_publicado_com_sha_e_sem_segredos(self):
         b = sem_comentarios(job(self.t, "build"))
         self.assertRegex(b, r"name:\s*apk-debug\b")
-        self.assertRegex(b, r"retention-days:\s*3\b")
+        self.assertRegex(b, r"retention-days:\s*1\b")
         self.assertIn("ChessTier-debug-${SHA::8}.apk", b)
         passo = b[b.index("Publicar APK debug"):]
         self.assertNotIn("secrets.", passo)
