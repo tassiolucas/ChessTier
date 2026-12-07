@@ -30,9 +30,9 @@
 
 ### AC-PAR-04: o momento de ensino sobrevive a mudar fonte ou tema
 - **Pedido:** QA no emulador (issue #632, 2026-11-24): "com o momento de ensino pendente, mudar a fonte do sistema recria a Activity: os botões somem, o relógio da Sarah continua correndo e ela não joga"
-- **Critério:** com o momento de ensino aberto, mudar fonte ou tema mantém os botões de escolha, o relógio parado e a vez; ao escolher, a Sarah joga.
+- **Critério:** com o momento de ensino aberto, mudar fonte ou tema mantém os botões de escolha, o relógio parado e a vez; ao escolher, a Sarah joga e o relógio de quem joga volta a correr na vez dele (QA de 05/12: congelava).
 - **Prova:** unit (`TeachingSurvivesRecreationTest`, `TeachingSurvivesRecreationScreenTest`) e emulador.
 - **Roteiro:** unit
 - **Issue/PR:** #632 (PR #633)
-- **Status conhecido:** o facade foi corrigido no PR #633; o teste de tela da recriação é novo.
+- **Status conhecido:** o facade foi corrigido no PR #633; o teste de tela da recriação é novo. QA de 05/12 (main 96e47701): o relógio do jogador congelava após a recriação com o painel aberto (a marca de segundo plano era limpa sem devolver o relógio); corrigido no PR do #632, testes `acPar04*` em `TeachingSurvivesRecreationTest`. Precisa de QA no emulador.
 

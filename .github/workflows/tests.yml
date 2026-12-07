@@ -128,6 +128,11 @@ jobs:
           cp composeApp/build/outputs/apk/debug/*.apk "apk-debug/ChessTier-debug-${SHA::8}.apk"
           echo "$SHA" > apk-debug/SHA
           ls -l apk-debug
+      # #885: o APK de cada SHA também vai para /ci-share/apk/<sha> (3 dias), que não usa a cota de artefatos. Foi o que faltou
+      # no run 47546014895: a cota estourou, o upload abaixo falhou e o APK não ficou em lugar nenhum.
+      - name: Guardar APK do SHA em /ci-share
+        if: ${{ !cancelled() && hashFiles('composeApp/build/outputs/apk/debug/*.apk') != '' }}
+        run: scripts/ci/ci-share.sh publicar-apk apk-debug
       # Com a cota de artefatos estourada o upload falha: só ESTE passo é continue-on-error (o build compartilhado vai por
       # /ci-share e não depende de upload). O aviso deixa a falha visível.
       - name: Publicar APK debug

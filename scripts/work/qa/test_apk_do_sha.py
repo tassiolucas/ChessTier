@@ -114,6 +114,37 @@ class ApkDoShaTest(unittest.TestCase):
         self.assertEqual(r.returncode, 3, r.stderr)
         self.assertLess(time.time() - t, 20)
 
+    def test_origin_main_e_branch_resolvem_para_o_sha(self):
+        # #885: `origin/main` e nomes de branch (também com barra) têm de virar o SHA, sem mandar `origin/` para a API.
+        for alvo, ref in (("origin/main", "main"), ("main", "main"), ("origin/feat/x", "feat/x"),
+                          ("refs/heads/feat/x", "feat/x")):
+            r, calls = self.roda(alvo, GH_RUNS_TESTS="111")
+            self.assertEqual(r.returncode, 0, alvo + r.stderr)
+            self.assertIn("api repos/tassiolucas/ChessTier/commits/" + ref + " ", calls + " ", alvo)
+            self.assertIn("--commit " + SHA, calls, alvo)
+
+    def test_usa_o_apk_do_ci_share_sem_consultar_o_github(self):
+        # #885: com a cota de artefatos estourada o APK do SHA está em /ci-share/apk/<sha>; não precisa de run nem de artefato.
+        with tempfile.TemporaryDirectory() as share:
+            dest = os.path.join(share, "apk", SHA); os.makedirs(dest)
+            open(os.path.join(dest, "ChessTier-debug-aaaaaaaa.apk"), "w").write("apk")
+            open(os.path.join(dest, "SHA"), "w").write(SHA + "\n")
+            open(os.path.join(dest, "DONE"), "w").close()
+            r, calls = self.roda(SHA[:8], CI_SHARE=share)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertTrue(r.stdout.strip().endswith(".apk"), r.stdout)
+            self.assertNotIn("run list", calls)
+            self.assertNotIn("run download", calls)
+
+    def test_ci_share_sem_done_ou_de_outro_sha_cai_no_artefato(self):
+        with tempfile.TemporaryDirectory() as share:
+            dest = os.path.join(share, "apk", SHA); os.makedirs(dest)
+            open(os.path.join(dest, "x.apk"), "w").write("apk")   # publicação interrompida: sem DONE
+            open(os.path.join(dest, "SHA"), "w").write("b" * 40)
+            r, calls = self.roda(SHA[:8], CI_SHARE=share, GH_RUNS_TESTS="111")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("run download 111", calls)
+
     def test_outro_sha_continua_exit_1(self):
         r, _ = self.roda(SHA[:8], GH_RUNS_TESTS="111", GH_ARTEFATO_SHA="b" * 40)
         self.assertEqual(r.returncode, 1)

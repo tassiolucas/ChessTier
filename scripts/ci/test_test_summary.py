@@ -14,11 +14,11 @@ ts = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ts)
 
 
-def escreve(raiz, shard, classe, casos):
-    """casos: lista de (nome, None | ('failure'|'error', mensagem))."""
+def escreve(raiz, shard, classe, casos, tempo=0.0):
+    """casos: lista de (nome, None | ('failure'|'error', mensagem)); tempo: segundos da classe."""
     d = os.path.join(raiz, shard, "composeApp", "build", "test-results", "desktopTest")
     os.makedirs(d, exist_ok=True)
-    xml = [f'<testsuite name="{classe}" tests="{len(casos)}" skipped="0" failures="0" errors="0">']
+    xml = [f'<testsuite name="{classe}" tests="{len(casos)}" skipped="0" failures="0" errors="0" time="{tempo}">']
     for nome, falha in casos:
         if falha:
             xml.append(f'<testcase name="{nome}" classname="{classe}"><{falha[0]} message="{falha[1]}">stack</{falha[0]}></testcase>')
@@ -62,6 +62,36 @@ class ResumoDeFalhas(unittest.TestCase):
             with contextlib.redirect_stdout(buf):
                 ts.main(["--por-grupo", raiz])
         self.assertIn("Nenhum relatório", buf.getvalue())
+
+
+class ClassesMaisLentas(unittest.TestCase):
+    """#554: o Step Summary do compose-unit mostra as classes mais lentas, para achar onde estão os minutos."""
+
+    def test_lista_as_classes_mais_lentas_em_ordem_decrescente(self):
+        with tempfile.TemporaryDirectory() as raiz:
+            escreve(raiz, "g", "a.Rapida", [("t", None)], tempo=1.5)
+            escreve(raiz, "g", "b.Lenta", [("t", None)], tempo=125.0)
+            escreve(raiz, "g", "c.Media", [("t", None)], tempo=30.2)
+            texto = ts.render_lentos(raiz, limite=2)
+        self.assertIn("`b.Lenta`", texto)
+        self.assertIn("`c.Media`", texto)
+        self.assertNotIn("`a.Rapida`", texto)
+        self.assertLess(texto.index("b.Lenta"), texto.index("c.Media"))
+        self.assertIn("125.0", texto)
+
+    def test_resumo_simples_inclui_a_secao_de_lentas(self):
+        with tempfile.TemporaryDirectory() as raiz:
+            escreve(raiz, "g", "x.X", [("t", None)], tempo=7.0)
+            import io, contextlib
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                ts.main([raiz])
+        self.assertIn("mais lentas", buf.getvalue())
+        self.assertIn("`x.X`", buf.getvalue())
+
+    def test_sem_relatorio_nao_quebra(self):
+        with tempfile.TemporaryDirectory() as raiz:
+            self.assertEqual(ts.render_lentos(raiz), "")
 
 
 if __name__ == "__main__":

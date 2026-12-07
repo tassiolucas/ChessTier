@@ -563,6 +563,12 @@
     "status": "pendente",
     "ultima_evidencia": "entregue no PR do #695; prints em docs/design/695-ajuda/."
   },
+  "AC-LAY-16": {
+    "issue": "#632",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "linha Você com o relógio à vista em paisagem 1,3 (PR do #632); falta QA no emulador."
+  },
   "AC-PAR-01": {
     "issue": "#226 (PR #227), #230",
     "roteiro": "unit",
@@ -585,7 +591,7 @@
     "issue": "#632 (PR #633)",
     "roteiro": "unit",
     "status": "pendente",
-    "ultima_evidencia": "teste de recriação da tela no PR do #632."
+    "ultima_evidencia": "QA 05/12: relógio do jogador congelava após a recriação; corrigido no PR do #632 (acPar04*), falta QA no emulador."
   },
   "AC-REL-01": {
     "issue": "PR #225 e #258 (integração)",

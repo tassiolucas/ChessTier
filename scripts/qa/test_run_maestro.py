@@ -4,6 +4,7 @@ import shutil
 import stat
 import subprocess
 import tempfile
+import time
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -17,7 +18,12 @@ case "$1 $2" in
   "shell settings") [ "$3" = get ] && echo 1;;
   "shell monkey") touch "$FAKE_LOG.fg";;  # o app foi para a frente
   # FAKE_LAUNCHER_LOCK: o launcher (retrato travado) está na frente até o runner abrir o app
-  "shell dumpsys") if [ -n "${FAKE_LAUNCHER_LOCK:-}" ] && [ ! -e "$FAKE_LOG.fg" ]; then echo "    mRotation=0"; else echo "    mRotation=${FAKE_ROT:-1}"; fi;;  # Android 14: sem SurfaceOrientation no dumpsys input
+  # FAKE_WIN_ROT / FAKE_DISP_ROT: rotação vista pelo dumpsys window (janela em foco) e pelo dumpsys display (tela); ambos caem em FAKE_ROT.
+  # FAKE_ROT_AFTER=N: a rotação só "pega" a partir da N-ésima consulta (emulador lento); antes disso tudo mostra retrato.
+  "shell dumpsys") n=$(( $(cat "$FAKE_LOG.polls" 2>/dev/null || echo 0) + 1 )); echo $n > "$FAKE_LOG.polls"
+    rot=${FAKE_ROT:-1}; [ "$n" -le "${FAKE_ROT_AFTER:-0}" ] && rot=0
+    if [ "$3" = display ]; then echo "    mBaseDisplayInfo=DisplayInfo{\"Built-in Screen\", real 1080 x 2400, rotation ${FAKE_DISP_ROT:-$rot}, density 420}"
+    elif [ -n "${FAKE_LAUNCHER_LOCK:-}" ] && [ ! -e "$FAKE_LOG.fg" ]; then echo "    mRotation=0"; else echo "    mRotation=${FAKE_WIN_ROT:-$rot}"; fi;;  # Android 14: sem SurfaceOrientation no dumpsys input
   "logcat -d") [ -n "${FAKE_LOGCAT:-}" ] && cat "$FAKE_LOGCAT";;
   "pull -q") cp "${FAKE_UI}" "$4";;
 esac
@@ -149,7 +155,7 @@ class RunMaestroTest(unittest.TestCase):
         self.assertNotIn("dumpsys input", log)
 
     def test_landscape_flow_fails_when_rotation_does_not_apply(self):
-        p, out, _ = self.run_runner(flow="paisagem-demo", FAKE_ROT="0", FAKE_W="2400", FAKE_H="1080")
+        p, out, _ = self.run_runner(flow="paisagem-demo", FAKE_ROT="0", FAKE_W="2400", FAKE_H="1080", ROT_WAIT_S="1", ROT_POLL_S="0.2")
         self.assertEqual(p.returncode, 1)
         self.assertIn("rotação em paisagem não aplicou", open(os.path.join(out, "paisagem-demo", "maestro.log")).read())
 
@@ -177,8 +183,28 @@ class RunMaestroTest(unittest.TestCase):
 
     def test_791_the_rotation_check_accepts_mrotation_1_or_3_only_as_a_whole_value(self):
         # mRotation=10 (lixo) não vale como paisagem: o gate-android.sh usa o mesmo `( |$)`.
-        p, out, _ = self.run_runner(flow="paisagem-demo", FAKE_ROT="10", FAKE_W="2400", FAKE_H="1080")
+        p, out, _ = self.run_runner(flow="paisagem-demo", FAKE_ROT="10", FAKE_W="2400", FAKE_H="1080", ROT_WAIT_S="1", ROT_POLL_S="0.2")
         self.assertEqual(p.returncode, 1)
+
+    # AC-LAY-01 / #791: a pré-checagem esperava só o mRotation da JANELA em foco (às vezes 0 com a tela já em paisagem e o Maestro 7/7 em paisagem).
+    # A rotação aplicada é a da TELA: o dumpsys display também vale.
+    def test_791_ac_lay_01_display_rotation_counts_when_the_focused_window_still_says_portrait(self):
+        p, out, _ = self.run_runner(flow="paisagem-demo", FAKE_WIN_ROT="0", FAKE_DISP_ROT="1", FAKE_W="2400", FAKE_H="1080", ROT_WAIT_S="3")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertNotIn("rotação em paisagem não aplicou", open(os.path.join(out, "paisagem-demo", "maestro.log")).read())
+
+    # AC-LAY-01 / #791: espera pela rotação aplicada, não por tempo fixo: pega na 4ª consulta, o runner segue assim que vê e não desiste antes do prazo.
+    def test_791_ac_lay_01_waits_for_the_applied_rotation_and_proceeds_as_soon_as_it_is_seen(self):
+        p, out, log = self.run_runner(flow="paisagem-demo", FAKE_ROT_AFTER="6", FAKE_W="2400", FAKE_H="1080", ROT_WAIT_S="30", ROT_POLL_S="0.1")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertNotIn("rotação em paisagem não aplicou", open(os.path.join(out, "paisagem-demo", "maestro.log")).read())
+
+    def test_791_ac_lay_01_gives_up_only_after_the_deadline(self):
+        t0 = time.monotonic()
+        p, out, _ = self.run_runner(flow="paisagem-demo", FAKE_ROT="0", FAKE_W="2400", FAKE_H="1080", ROT_WAIT_S="1", ROT_POLL_S="0.2")
+        self.assertEqual(p.returncode, 1)
+        self.assertLess(time.monotonic() - t0, 15, "o prazo da espera é ROT_WAIT_S, não 30 s fixos")
+        self.assertIn("rotação em paisagem não aplicou", open(os.path.join(out, "paisagem-demo", "maestro.log")).read())
 
     # AC-VOZ-01 / AC-VOZ-07: a linha `# voz:` do roteiro liga a checagem do logcat; fala da Sarah pelo TTS reprova o roteiro.
     VOZ_YAML = "# voz: sem-tts-sarah min-fala-sarah=1\n" + YAML

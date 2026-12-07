@@ -100,9 +100,11 @@ Alvo com parâmetros inválidos (`free-match` com `fen` ruim, `puzzle/9`, `lesso
 **Um build por SHA.** O job `build` de `tests.yml` (PR) e o de `regression.yml` (Regressivo, inclusive o de uma tag) compilam uma vez e publicam o artefato `apk-debug`: `ChessTier-debug-<sha8>.apk` (assinado com a chave de debug, sem segredos) e um arquivo `SHA` com o commit completo. A qabox e o gate **baixam em vez de compilar**:
 
 ```
-scripts/work/qa/apk-do-sha.sh <sha|pr|tag> [pasta]      # imprime o caminho do .apk
+scripts/work/qa/apk-do-sha.sh <sha|pr|tag|branch> [pasta] # imprime o caminho do .apk (aceita origin/main e nomes de branch)
 scripts/work/qa/apk-do-sha.sh 816                        # ponta do PR #816
 scripts/work/qa/apk-do-sha.sh v1.2.0                     # APK do run do Regressivo daquela tag (o mesmo do gate)
+scripts/work/qa/apk-do-sha.sh origin/main                # APK da ponta da main
+# O build guarda o APK de cada SHA em /ci-share/apk/<sha> por 3 dias (vale mesmo com a cota de artefatos estourada, #885); o script olha lá primeiro e cai no artefato `apk-debug`.
 scripts/qa/run-maestro.sh -a "$(scripts/work/qa/apk-do-sha.sh 816)"
 # saída 3 = sem apk-debug utilizável (nenhum run com artefato ou espera de APK_ESPERA_S, padrão 1200 s, esgotada): compile local; 1 = erro (APK de outro commit)
 ```

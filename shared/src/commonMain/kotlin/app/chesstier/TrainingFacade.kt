@@ -692,10 +692,13 @@ class TrainingFacade(
                 teachingAnswer = answer
                 sayFixed("ENSINO", moment.key, moment.explanation, fixedDetail = moment.detail)
                 _teaching.value = moment
+                loop?.pauseClock() // #632: como no painel real (gateEngineReply), ninguém pensa enquanto a escolha está aberta
                 scope.launch {
                     answer.await()
                     _teaching.value = null
                     teachingAnswer = null
+                    pausedForBackground = false
+                    loop?.takeIf { it.phase != GamePhase.GAME_OVER }?.resumeClock()
                 }
             }
         }
@@ -766,6 +769,7 @@ class TrainingFacade(
             teachingAnswer = null
             withContext(NonCancellable) { reactions.onTeaching(false) }
         }
+        pausedForBackground = false // #632: o painel que segurava o relógio fechou; a marca do segundo plano acaba junto
         if (choice == TeachingChoice.CONTINUE) gl.resumeClock() // take-back restarts it in GameLoop.undo
         return choice == TeachingChoice.CONTINUE
     }
@@ -1693,6 +1697,8 @@ class TrainingFacade(
     /** De volta ao primeiro plano: o relógio anda de novo, se foi o segundo plano que o parou. */
     suspend fun resumeFromBackground() {
         if (!pausedForBackground) return
+        // #632: com o painel de ensino aberto ele segura o relógio; a marca fica e quem fecha o painel devolve o relógio.
+        if (_teaching.value != null) return
         pausedForBackground = false
         resumeGame()
     }

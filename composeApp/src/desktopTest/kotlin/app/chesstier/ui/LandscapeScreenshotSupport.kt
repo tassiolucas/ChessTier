@@ -97,6 +97,8 @@ abstract class LandscapeScreenshotSupport {
         val scrollAtX: Float = 0.5f,
         /** #667: buttons that must be whole on screen WITHOUT scrolling (a row under the panel edge reads as cut). */
         val wholeButtons: List<String> = emptyList(),
+        /** #632 (AC-LAY-13): tags that must be whole on screen WITHOUT scrolling, in the visible area of every scroll parent and clear of the choice bar (the player's line with his clock). */
+        val wholeTags: List<String> = emptyList(),
         /** #670: (text, fraction of the width) pairs: the panel at that x is scrolled to the end and the text must then be whole inside every scroll area and the screen. */
         val endTexts: List<Pair<String, Float>> = emptyList(),
         val setup: suspend (TrainingFacade) -> Unit = {},
@@ -107,9 +109,9 @@ abstract class LandscapeScreenshotSupport {
     private val screens = listOf(
         Screen("partida-livre", full(Destination.Match()), board = true) { it.startGame(PlayerColor.WHITE); it.simulateUci("e2e4"); it.simulateUci("g1f3") },
         // #632: the coach explaining a teaching moment is a long bubble; in landscape at 1.3x it must show whole (the panel scrolls).
-        Screen("partida-balao-longo", full(Destination.Match()), board = true, direct = { LongBubbleMatch(withChoice = false) }),
+        Screen("partida-balao-longo", full(Destination.Match()), board = true, wholeTags = listOf("player-row"), direct = { LongBubbleMatch(withChoice = false) }),
         // #648: the same match with the teaching-moment panel open: the three buttons must not cover the board.
-        Screen("partida-ensino-painel", full(Destination.Match()), board = true, choiceTag = "teaching-choice", bubbleStart = BUBBLE_START, direct = { LongBubbleMatch(withChoice = true) }),
+        Screen("partida-ensino-painel", full(Destination.Match()), board = true, choiceTag = "teaching-choice", bubbleStart = BUBBLE_START, wholeTags = listOf("player-row"), direct = { LongBubbleMatch(withChoice = true) }),
 
         // #660: the post-game review with the "Brancas / Pretas" new-game buttons under it: the last button must not be cut at the foot.
         Screen("partida-revisao-fim", full(Destination.Match()), board = true, lastButton = "Pretas", direct = { ReviewEndMatch() }),
@@ -269,6 +271,15 @@ abstract class LandscapeScreenshotSupport {
                 if (btn == null) { problems += "botão \"$label\" não encontrado"; continue }
                 val real = Rect(btn.positionInRoot, Size(btn.size.width.toFloat(), btn.size.height.toFloat()))
                 if (btn.boundsInRoot.height < real.height - 1f || real.bottom > root.bottom + 1f) problems += "botão \"$label\" cortado sem rolar (visível ${btn.boundsInRoot.height.toInt()} de ${real.height.toInt()}px)"
+            }
+            for (wanted in if (wDp >= 800) screen.wholeTags else emptyList()) { // 640 dp: narrow panel, the bust stacks over the bubble (#649)
+                val node = onAllNodesWithTag(wanted, useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()
+                if (node == null) { problems += "\"$wanted\" não apareceu"; continue }
+                val real = Rect(node.positionInRoot, Size(node.size.width.toFloat(), node.size.height.toFloat()))
+                var area = root
+                for (sc in ancestors(node).filter { it.config.contains(SemanticsProperties.VerticalScrollAxisRange) }) area = intersect(area, sc.boundsInRoot) ?: area
+                val bar = screen.choiceTag?.let { t -> onAllNodesWithTag(t, useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()?.boundsInRoot }
+                if (real.top < area.top - 1f || real.bottom > area.bottom + 1f || (bar != null && real.bottom > bar.top + 1f)) problems += "\"$wanted\" cortado sem rolar (linha $real, área visível $area, painel de ensino ${bar})"
             }
             val board = boards.lastOrNull()
             if (screen.board) {

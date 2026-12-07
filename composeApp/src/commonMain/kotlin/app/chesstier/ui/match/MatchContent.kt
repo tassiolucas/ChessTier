@@ -134,6 +134,8 @@ fun MatchContent(
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {
     val landscape = maxWidth > maxHeight
+    // The landscape panel is what the board leaves (62 % of the width at most, a square of the height) minus the paddings; narrow, the bust stacks over the bubble and has no room to spare.
+    val widePanel = landscape && maxWidth - 32.dp - minOf(maxHeight, maxWidth * 0.62f) - 16.dp >= NARROW_PANEL
     // The teaching choice (#647, #648) never covers the board: it is a bar under the column, which ends where the bar starts. Portrait, the
     // column scrolls above it; landscape, the board is a little smaller while the choice is open (the square of the height left).
     Column(Modifier.fillMaxSize()) {
@@ -144,11 +146,13 @@ fun MatchContent(
     ) {
             // Landscape: the panel scrolls and is taller than the screen, so the move bar at its foot was cut or behind the buttons: it goes first, always in view (#734).
             if (landscape && state.showMoveBar) MoveBar(state.moves, barPly, onNavigate, anchorPly = cursor.shownPly)
+            // #632: same for the player's line (turn and his clock): at font 1,3 it sat under the fold, behind the choice bar; with a wide panel it stays in view next to the move bar.
+            if (widePanel) PlayerRow(state, gameOver)
             if (withTutor) OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap, speechCue, showAllAtOnce, underBubble)
             else EngineRow(state, underBubble)
             aboveBoard()
             board()
-            PlayerRow(state, gameOver)
+            if (!widePanel) PlayerRow(state, gameOver)
             if (state.showMoveBar && !landscape) MoveBar(state.moves, barPly, onNavigate, anchorPly = cursor.shownPly)
             Spacer(Modifier.height(8.dp))
     }
@@ -319,7 +323,7 @@ private fun PlayerRow(state: MatchUiState, gameOver: Boolean) {
         state.yourTurn -> stringResource(if (state.userColor == PlayerColor.WHITE) Res.string.match_turn_white else Res.string.match_turn_black)
         else -> stringResource(Res.string.match_waiting, state.opponentName.uppercase())
     }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().testTag("player-row"), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(Res.string.match_you), style = ChessTier.type.speech.copy(fontSize = 20.sp), color = colors.ink)
             Text(label, style = ChessTier.type.plate, color = colors.ink, modifier = Modifier.hairline(colors.ink).padding(horizontal = 8.dp, vertical = 4.dp))
