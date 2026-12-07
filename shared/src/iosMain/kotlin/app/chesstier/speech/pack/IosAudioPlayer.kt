@@ -15,7 +15,7 @@ import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
 
 /**
- * Toca o MP3 do pacote com `AVAudioPlayer`, na mesma sessão de áudio (playback + duckOthers) do `IosSpeechEngine`.
+ * Toca o MP3 do pacote com `AVAudioPlayer`, numa sessão de áudio playback + duckOthers.
  * Arquivo ilegível ou erro de decodificação viram `onFinished(false)`: o motor cai no TTS.
  */
 @OptIn(ExperimentalForeignApi::class)

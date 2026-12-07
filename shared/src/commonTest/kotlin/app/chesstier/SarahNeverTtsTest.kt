@@ -60,14 +60,7 @@ class SarahNeverTtsTest {
         override fun stop() {}
     }
 
-    private class Tts : SpeechEngine {
-        val spoken = mutableListOf<String>()
-        override val available = true
-        override fun speak(text: String, voice: VoiceSpec, onDone: () -> Unit) { spoken += text; onDone() }
-        override fun stop() {}
-    }
-
-    private class Rig(val facade: TrainingFacade, val repo: VoicePackRepository, val tts: Tts, val logs: List<String>)
+    private class Rig(val facade: TrainingFacade, val repo: VoicePackRepository, val logs: List<String>)
 
     private class StubEngine : ChessEngine {
         override suspend fun start(settings: EngineSettings) {}
@@ -84,9 +77,8 @@ class SarahNeverTtsTest {
     private suspend fun rig(coach: String, writer: CoachWriter? = null): Rig {
         val logs = mutableListOf<String>()
         val scope = CoroutineScope(Dispatchers.Unconfined)
-        val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, ttsFreeCoaches = setOf("sarah")), Net(), Disk(), scope)
-        val tts = Tts()
-        val engine = PackSpeechEngine(tts, repo, Player(), scope) { logs += it }
+        val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, packCoaches = setOf("sarah")), Net(), Disk(), scope)
+        val engine = PackSpeechEngine(repo, Player(), scope) { logs += it }
         val progress = LocalProgressRepository(InMemoryKeyValueStore())
         progress.saveProfile(PlayerProfile().copy(coachId = coach))
         val facade = TrainingFacade(
@@ -96,7 +88,7 @@ class SarahNeverTtsTest {
         ).also { it.assumePresented("sarah") } // AC-VOZ-16: Sarah já apresentada nas Lições
         facade.initialize()
         repo.prepare("sarah")
-        return Rig(facade, repo, tts, logs)
+        return Rig(facade, repo, logs)
     }
 
     private suspend fun settle() = withContext(Dispatchers.Default) { delay(200) }
@@ -107,7 +99,7 @@ class SarahNeverTtsTest {
         r.facade.speakLesson("Pulo certeiro.")
         settle()
         assertTrue(r.logs.any { it.startsWith("play BORDAO.acerto.2") }, "não tocou o MP3 da Sarah: ${r.logs}")
-        assertTrue(r.tts.spoken.isEmpty(), "foi para o TTS: ${r.tts.spoken}")
+        assertTrue(r.logs.none { "motor=tts" in it }, "foi para o TTS: ${r.logs}")
     }
 
     @Test
@@ -115,25 +107,27 @@ class SarahNeverTtsTest {
         val r = rig("phael")
         r.facade.speakLesson("Essa fala ainda não tem áudio.")
         settle()
-        assertTrue(r.tts.spoken.isEmpty(), "foi para o TTS: ${r.tts.spoken}")
+        assertTrue(r.logs.none { "motor=tts" in it }, "foi para o TTS: ${r.logs}")
         assertTrue(r.logs.any { it.startsWith("miss") }, "sem log de miss: ${r.logs}")
     }
 
     @Test
-    fun phaelOwnLinesWithoutAudioStillUseTheTts() = runBlocking {
+    fun phaelOwnLinesWithoutAudioStayTextOnly() = runBlocking {
         val r = rig("phael")
         r.facade.speak(null) // sem efeito; garante o facade vivo
-        val engine = PackSpeechEngine(r.tts, r.repo, Player(), null) {}
+        val logs = mutableListOf<String>()
+        val engine = PackSpeechEngine(r.repo, Player(), null) { logs += it }
         engine.speak("Fala do Phael.", VoiceSpec(), emptyList(), "phael") {}
-        assertEquals(listOf("Fala do Phael."), r.tts.spoken)
+        assertTrue(logs.any { "owner=phael" in it && "motor=texto" in it }, "AC-VOZ-17: sem clipe, só texto: $logs")
+        assertTrue(logs.none { "motor=tts" in it }, "$logs")
     }
 
     @Test
     fun aSarahLineIsNeverTtsWhateverTheActiveCoachIs() = runBlocking {
         val r = rig("lia")
-        val engine = PackSpeechEngine(r.tts, r.repo, Player(), null) {}
+        val engine = PackSpeechEngine(r.repo, Player(), null) {}
         engine.speak("Sem áudio.", VoiceSpec(), emptyList(), "sarah") {}
-        assertTrue(r.tts.spoken.isEmpty(), "foi para o TTS: ${r.tts.spoken}")
+        assertTrue(r.logs.none { "motor=tts" in it }, "foi para o TTS: ${r.logs}")
     }
 
     /** #654: o Jogo livre mostra a Sarah (andar 1) e quem fala é ela, mesmo com o Phael no perfil: pacote dela, nunca o TTS. */
@@ -148,7 +142,7 @@ class SarahNeverTtsTest {
             r.facade.startGame(PlayerColor.WHITE) // Jogo livre: sem oponente da jornada, o cabeçalho mostra a Sarah
             r.facade.speak(UtteranceSpec(intent, event = CommentaryEvent.T1))
             settle()
-            assertTrue(r.tts.spoken.isEmpty(), "$intent foi para o TTS: ${r.tts.spoken}")
+            assertTrue(r.logs.none { "motor=tts" in it }, "$intent foi para o TTS: ${r.logs}")
             assertTrue(r.logs.any { it.startsWith("play BORDAO.acerto.2") }, "$intent não tocou o MP3 da Sarah: ${r.logs}")
         }
     }
@@ -159,6 +153,6 @@ class SarahNeverTtsTest {
         r.facade.startGame(PlayerColor.WHITE)
         r.facade.speak(UtteranceSpec(Intent.PRAISE, event = CommentaryEvent.T1))
         settle()
-        assertTrue(r.tts.spoken.isEmpty(), "foi para o TTS: ${r.tts.spoken}")
+        assertTrue(r.logs.none { "motor=tts" in it }, "foi para o TTS: ${r.logs}")
     }
 }

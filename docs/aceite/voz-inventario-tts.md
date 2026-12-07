@@ -1,5 +1,7 @@
 # Inventário de fala por TTS e fala sem clipe (Sarah)
 
+> **Atualização de 07/12/2026 (AC-VOZ-17, #889):** o caminho de TTS foi removido do app. O `PackSpeechEngine` não tem mais `delegate`, e fala sem clipe (de qualquer tutor, inclusive a opinião da Sarah) fica só em texto, com `motor=texto`. As seções abaixo descrevem o estado de 27/11 e servem de histórico; a lista de frases sem clipe continua valendo para as gravações.
+
 Gerado em 27/11/2026 a partir do código da `main` (`add199cd`) e do pacote `sarah/1` (659 clipes). O gate que impede a volta da regressão está em `VoiceGateInvariantsTest`.
 
 ## Como a fala chega ao TTS hoje

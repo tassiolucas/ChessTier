@@ -47,7 +47,7 @@ class VoicePackManifestRaceTest {
         repeat(ROUNDS) { round ->
             val job = Job()
             val scope = CoroutineScope(Dispatchers.Default + job)
-            val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, ttsFreeCoaches = setOf("sarah")), MeetingNet(), Disk(), scope)
+            val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, packCoaches = setOf("sarah")), MeetingNet(), Disk(), scope)
             repo.select("phael")
             runBlocking { job.children.toList().joinAll() }
             if (!repo.hasPackFor("sarah")) lost += round

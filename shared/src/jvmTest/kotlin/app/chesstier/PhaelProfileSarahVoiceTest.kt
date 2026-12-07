@@ -81,9 +81,9 @@ class PhaelProfileSarahVoiceTest {
     private fun TestScope.rig(greeted: Boolean = true): Rig {
         val scope = CoroutineScope(StandardTestDispatcher(testScheduler))
         val net = Net()
-        val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, ttsFreeCoaches = setOf("sarah")), net, Disk(), scope)
+        val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, packCoaches = setOf("sarah")), net, Disk(), scope)
         val logs = mutableListOf<String>()
-        val engine = PackSpeechEngine(NoTts, repo, Player(), scope) { logs += it }
+        val engine = PackSpeechEngine(repo, Player(), scope) { logs += it }
         val progress = LocalProgressRepository(InMemoryKeyValueStore())
         val facade = TrainingFacade(
             random = Random(1), board = MockChessnutBoard(), analyst = MaterialAnalysisEngine(1), progress = progress,

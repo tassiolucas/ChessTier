@@ -53,7 +53,7 @@ class SarahVoiceVersionTest {
     fun theRepositoryAsksForSarahV2ManifestAndCachesItUnderV2() = runBlocking {
         val net = Net(this::class.java.getResource("/fixtures/sarah-manifest-2.json")!!.readText())
         val disk = Disk()
-        val config = VoicePackConfig("https://v.test", voiceVersions = mapOf("sarah" to SARAH_VOICE_VERSION), ttsFreeCoaches = setOf("sarah"))
+        val config = VoicePackConfig("https://v.test", voiceVersions = mapOf("sarah" to SARAH_VOICE_VERSION), packCoaches = setOf("sarah"))
         val repo = VoicePackRepository(config, net, disk, CoroutineScope(Dispatchers.Unconfined))
         repo.prepare("sarah")
         assertEquals(listOf("https://v.test/sarah/2/manifest.json"), net.urls)

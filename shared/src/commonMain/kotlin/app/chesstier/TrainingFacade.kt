@@ -148,7 +148,7 @@ class TrainingFacade(
     private val writer: CoachWriter = BasicCoachWriter(),
     /** Voz do coach; o padrão (motor mudo) não fala nada. */
     private val speech: SpeechQueue = SpeechQueue(),
-    /** Pacote de voz gravada do coach (#94); null = só TTS e o nome continua nas falas. */
+    /** Pacote de voz gravada do coach (#94); null = as falas ficam só em texto e o nome continua nelas. */
     private val voicePack: app.chesstier.speech.pack.VoicePackRepository? = null,
     /** Fonte de sorteio do diretor e dos ids; `Random.Default` só na composição do app, testes passam semente fixa. */
     private val random: Random,
@@ -326,21 +326,10 @@ class TrainingFacade(
             ?: app.chesstier.journey.Roster.all.first()).id
 
     /**
-     * Quem fala na partida é o tutor exibido (#654): se ele nunca usa o TTS (a Sarah), a voz, o pacote e a persona são os dele,
-     * qualquer que seja o coach do perfil. Nos demais, a voz é sempre a do tutor em cena, qualquer que seja o coach do perfil (#686, #690).
+     * Quem fala na partida é o tutor exibido (#654): a voz, o pacote e a persona são os dele, qualquer que seja o coach do perfil
+     * (#686, #690). Sem clipe no pacote dele a fala fica só em texto; não há TTS (AC-VOZ-17).
      */
-    private fun speakerId(): String {
-        val shown = displayedTutorId()
-        val coach = _profile.value.coachId
-        return when {
-            voicePack?.isTtsFree(shown) == true -> shown
-            // Coach do perfil que é um personagem com pacote próprio (a Sarah, perfil migrado #643) só fala quando está em cena (#686):
-            // com a Carol ou a Lygia no cabeçalho a voz é a delas (sem pacote: TTS ou texto), nunca o clipe da Sarah.
-            voicePack?.isTtsFree(coach) == true -> shown
-            // Perfil antigo (phael, lia): o balão e o rosto são do tutor em cena, então a voz também (#690); sem pacote, TTS ou texto.
-            else -> shown
-        }
-    }
+    private fun speakerId(): String = displayedTutorId() // a voz é a do tutor em cena (#686, #690); sem clipe dele, só texto (AC-VOZ-17)
 
     /** Fala a decisão e devolve o texto dito (null = silêncio ou redator sem texto). `internal` para o teste do chip (#579) dirigir a fala sem montar uma partida tática. */
     internal suspend fun speak(spec: UtteranceSpec?, follow: Boolean = true): String? {
@@ -356,7 +345,7 @@ class TrainingFacade(
         // A expressão troca no instante em que a fala começa (#622).
         reactions.onUtterance(spec, line)
         val detail = line?.detail?.takeIf { it.isNotBlank() }
-        say(text, aloud, line?.ids.orEmpty(), follow = follow, keep = keepsTurn(spec), alert = isSevereMistake(spec), ttsFallback = CoachPersonas.byId(speakerId()).ttsWhenNoClip(spec.intent)) {
+        say(text, aloud, line?.ids.orEmpty(), follow = follow, keep = keepsTurn(spec), alert = isSevereMistake(spec)) {
             // A casa e a peça pertencem a este balão: entram junto com ele, com o áudio pronto (#650). Sem botão de lição na partida (#771).
             _coachDetail.value = detail
         }
@@ -2067,8 +2056,6 @@ class TrainingFacade(
         narration: Boolean = false,
         /** Erro grave: corta a fala de rotina que toca, as demais esperam a vez (AC-VOZ-13). */
         alert: Boolean = false,
-        /** Opinião da Sarah sem clipe: cai no TTS (AC-VOZ-15). */
-        ttsFallback: Boolean = false,
         onShown: () -> Unit = {},
     ) {
         if (text.isBlank() || _coachFeed.value.firstOrNull() == text) return
@@ -2084,7 +2071,7 @@ class TrainingFacade(
         }
         if (aloud) {
             voicePack?.prefetch(owner) // o pacote do tutor exibido pode não ser o do coach escolhido (#654)
-            speech.speak(text, ids, owner, follow, keep, narration, alert, ttsFallback, onPresent = show)
+            speech.speak(text, ids, owner, follow, keep, narration, alert, onPresent = show)
         } else {
             speech.showText(text, owner, follow, keep, reason, show) // texto sem voz também passa pela fila: corta o áudio velho e entra na cobertura
         }
@@ -2132,7 +2119,7 @@ class TrainingFacade(
     }
 
     /** #820 (AC-VOZ-16): só quem tem voz gravada fala nas lições (a Sarah); os demais tutores aparecem só em texto, nunca por TTS. */
-    fun lessonSpeaksAloud(tutorId: String): Boolean = tutorId == SARAH_ID || voicePack?.isTtsFree(tutorId) == true
+    fun lessonSpeaksAloud(tutorId: String): Boolean = tutorId == SARAH_ID || voicePack?.isPackCoach(tutorId) == true
 
     /**
      * Ação da pessoa (avançar, próxima posição, novo lance): corta a fala que toca e descarta o que esperava na fila (#674).
@@ -2183,7 +2170,7 @@ class TrainingFacade(
 
     /** Entrar no andar ou na trilha de [tutorId] refaz o prefetch do pacote base dele, se é a voz escolhida (só baixa o que falta). */
     fun prefetchTutorVoice(tutorId: String) {
-        if (_profile.value.coachId == tutorId) voicePack?.prefetch() else voicePack?.takeIf { it.isTtsFree(tutorId) }?.prefetch(tutorId)
+        if (_profile.value.coachId == tutorId) voicePack?.prefetch() else voicePack?.takeIf { it.isPackCoach(tutorId) }?.prefetch(tutorId)
     }
 
     /** Jeito de falar da personagem atual (velocidade e tom). */
@@ -2965,7 +2952,7 @@ class TrainingFacade(
                 val moments = KeyMomentPicker.pick(analyses, insights, playerSide)
                 val score = app.chesstier.data.playerScore(result, userColor.name.lowercase())
                 val reviewVoices = PostGameSummary.specs(score, reason, moments, insights).mapNotNull { writeVoice(it) }
-                // #177 critério 3: a revisão diz que foi por tempo. Frase só de texto (sem clipe gravado, a Sarah não cai no TTS), antes das falas do catálogo.
+                // #177 critério 3: a revisão diz que foi por tempo. Frase só de texto (sem clipe gravado, nenhum tutor cai no TTS), antes das falas do catálogo.
                 val timeNote = PostGameSummary.timeNote(score, reason)
                 val review = (listOfNotNull(timeNote) + reviewVoices.map { it.first }).joinToString(" ")
                 // Todas as frases da revisão vindas do catálogo: toca cada id em sequência e a casa/lance fica no texto menor (#651).

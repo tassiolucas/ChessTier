@@ -151,7 +151,7 @@
   1. As opiniões da Sarah ("boa jogada", "peça solta", "a minha resposta leva material", correções e lembretes) saem com voz, além do balão.
   2. Entram na fila de fala do AC-VOZ-13: nenhuma corta outra fala (só o erro grave corta a rotina) e nenhuma é cortada sem ação da pessoa.
   3. Respeitam o tempo mínimo de legenda e a pausa do AC-VOZ-14.
-  4. Com clipe no pacote, toca o clipe. Opinião **sem clipe** sai pelo TTS (única exceção ao AC-VOZ-01, só para as intenções de opinião) e fica no log com `motor=tts` e `motivo=opiniao-sem-clipe`. As frases que faltam estão em [voz-inventario-tts.md](voz-inventario-tts.md) para o próximo lote.
+  4. Com clipe no pacote, toca o clipe. Opinião **sem clipe** ~~sai pelo TTS~~ (substituído em 2026-12-07 pelo AC-VOZ-17: sem clipe, só texto, sem som). As frases que faltam gravar estão em [voz-inventario-tts.md](voz-inventario-tts.md) para o próximo lote.
 - **Prova:** log. Na partida, nenhuma linha `owner=sarah` de opinião com `motor=texto`; `grep motivo=opiniao-sem-clipe` lista o que falta gravar. Junto, um vídeo.
 - **Roteiro:** unit (`TextOnlyOpinionTest`, `VoiceGateInvariantsTest`, `SpeechQueuePacingTest`, `SarahOpinionBalloonTest`) e maestro
 - **Issue/PR:** #756 (depende do #753/#754)
@@ -172,3 +172,13 @@
 - **Issue/PR:** #779
 - **Status conhecido:** entregue (PR do #779). Em lançamento roteirizado de debug (`skipWelcome`) a Sarah conta como apresentada só na memória, para os roteiros maestro de voz seguirem valendo. Texto fixo "Vamos jogar? Escolha a cor…" da tela de começar partida não é fala e ficou.
 
+### AC-VOZ-17: nenhum tutor fala por TTS; só o áudio do ElevenLabs (pacote do R2)
+- **Pedido:** "o Raffi está falando com a voz TTS do aparelho. Desligue o TTS de todos os tutores e de todas as falas: só toca áudio do ElevenLabs (pacote do R2). Fala sem clipe gravado aparece só em texto, sem som. Remova ou desative o caminho de TTS como fallback (deixe o código morto fora do app), e garanta por teste que nenhum tutor (Sarah e andares 2-12) chama o TTS" (2026-12-07)
+- **Critério:**
+  1. Nenhum tutor (a Sarah e os dos andares 2 a 12) nem nenhuma fala usa o TTS do aparelho: nem em partida, nem em lição, nem em Jogo livre, nem em revisão.
+  2. Só toca o clipe do pacote (ElevenLabs, R2). Fala sem clipe (sem pacote, sem clipe no pacote, sem rede, clipe que não toca, opinião) aparece só em texto, sem som.
+  3. O caminho de TTS não existe no app: sem `AndroidSpeechEngine`, `IosSpeechEngine`, `ttsFallback` nem motor `tts` no log. Revoga o item 4 do AC-VOZ-15 e a exceção dele ao AC-VOZ-01.
+- **Prova:** log. Na tag `ChessTier/Voice`, nenhuma linha `fala … motor=tts` (o motor não existe mais): toda fala é `motor=pack` ou `motor=texto`. Junto, um vídeo no emulador com o Raffi (andar 2) falando só em texto.
+- **Roteiro:** unit (`NoTtsForAnyTutorTest`, `VoiceGateInvariantsTest`, `SarahNeverTtsTest`, `PackSpeechEngineTest`) e maestro
+- **Issue/PR:** #889
+- **Status conhecido:** corrigido no PR do #889; falta o QA no emulador. Antes, só a Sarah era "sem TTS"; os demais tutores (e a opinião da Sarah sem clipe) caíam no `delegate.speak` do `PackSpeechEngine`. O código morto foi removido (`AndroidSpeechEngine`, `IosSpeechEngine`, `BackgroundVoicePicker`). Os tutores dos andares 2 a 12 não têm pacote no R2 ainda: ficam só em texto até gravarem.

@@ -104,7 +104,7 @@ class SarahNetworkPackTest {
                 override fun speak(text: String, voice: VoiceSpec, onDone: () -> Unit) = error("a Sarah nunca cai no TTS")
                 override fun stop() {}
             }
-            val engine = PackSpeechEngine(noTts, repo, player, CoroutineScope(Dispatchers.Unconfined))
+            val engine = PackSpeechEngine(repo, player, CoroutineScope(Dispatchers.Unconfined))
             engine.setCueListener { cues += it }
             var done = 0
             for ((hash, _) in chosen) engine.speak(textByHash.getValue(hash), VoiceSpec()) { done++ }

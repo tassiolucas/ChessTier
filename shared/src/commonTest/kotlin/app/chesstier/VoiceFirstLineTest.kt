@@ -69,7 +69,7 @@ class VoiceFirstLineTest {
         val net = SlowNet(manifest(), latency = 200)
         val repo = VoicePackRepository(VoicePackConfig("https://x.test", 1, setOf("sarah")), net, MemStore(), scope)
         val played = mutableListOf<String>()
-        val engine = PackSpeechEngine(Silent, repo, Player(played) { testScheduler.currentTime }, scope)
+        val engine = PackSpeechEngine(repo, Player(played) { testScheduler.currentTime }, scope)
         val log = mutableListOf<String>()
         val queue = SpeechQueue(engine, scope, coverage = VoiceCoverage { log += it })
         val greeting = texts.getValue("SAUDA.1")

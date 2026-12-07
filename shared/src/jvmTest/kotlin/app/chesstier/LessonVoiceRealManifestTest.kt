@@ -96,8 +96,8 @@ class LessonVoiceRealManifestTest {
     private fun speakAll(prefix: String, ids: List<String>, coach: String = "sarah", prepared: Boolean = true, slowNet: Boolean = false) = runBlocking {
         val logs = PlayLog()
         val scope = CoroutineScope(if (slowNet) Dispatchers.Default else Dispatchers.Unconfined)
-        val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, ttsFreeCoaches = setOf("sarah")), Net(if (slowNet) 200 else 0), Disk(), scope)
-        val engine = PackSpeechEngine(NoTts, repo, Player(), scope) { logs.add(it) }
+        val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, packCoaches = setOf("sarah")), Net(if (slowNet) 200 else 0), Disk(), scope)
+        val engine = PackSpeechEngine(repo, Player(), scope) { logs.add(it) }
         val progress = LocalProgressRepository(InMemoryKeyValueStore())
         progress.saveProfile(app.chesstier.data.PlayerProfile().copy(coachId = coach))
         val facade = TrainingFacade(
@@ -144,7 +144,7 @@ class LessonVoiceRealManifestTest {
 
     /** O "Assunto novo…" é sob demanda, mas MEMORIA é abertura (#663): o prefetch já o deixa em disco, e o aquecimento da partida o mantém. */
     @Test fun warmUpPutsTheNewSubjectLineOnDisk() = runBlocking {
-        val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, ttsFreeCoaches = setOf("sarah")), Net(), Disk(), CoroutineScope(Dispatchers.Default))
+        val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, packCoaches = setOf("sarah")), Net(), Disk(), CoroutineScope(Dispatchers.Default))
         repo.prepare("sarah")
         val text = app.chesstier.speech.cleanForSpeech(catalog().getValue("MEMORIA.novo.1"))
         assertEquals(app.chesstier.speech.AudioState.READY, repo.audioState(emptyList(), text, "sarah"))

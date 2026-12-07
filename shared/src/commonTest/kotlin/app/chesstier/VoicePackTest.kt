@@ -85,19 +85,6 @@ private class FakePlayer(var succeeds: Boolean = true) : AudioPlayer {
     fun end() = finish?.invoke(true)
 }
 
-private class FakeTts(override var available: Boolean = true) : SpeechEngine {
-    val spoken = mutableListOf<String>()
-    var stops = 0
-    override fun speak(text: String, voice: VoiceSpec, onDone: () -> Unit) {
-        spoken += text
-        onDone()
-    }
-
-    override fun stop() {
-        stops++
-    }
-}
-
 private fun manifestJson(coachId: String, version: Int, vararg texts: String, schema: Int = 1): String {
     val lines = texts.joinToString(",") { """"${voiceLineHash(coachId, version, it)}":{"text":"$it","durationMs":1200,"future":1}""" }
     return """{"schema":$schema,"coachId":"$coachId","voiceVersion":$version,"lines":{$lines}}"""
@@ -213,7 +200,7 @@ class VoicePackRepositoryTest {
 class PackSpeechEngineTest {
     private val text = "Boa partida!"
 
-    private suspend fun ready(player: FakePlayer = FakePlayer(), tts: FakeTts = FakeTts()): Triple<PackSpeechEngine, FakePlayer, FakeTts> {
+    private suspend fun ready(player: FakePlayer = FakePlayer()): Pair<PackSpeechEngine, FakePlayer> {
         val repo = VoicePackRepository(
             VoicePackConfig("https://cdn.test"),
             FakeSource(manifestJson("phael", 1, text), mutableMapOf(mp3Of("phael", 1, text))),
@@ -221,58 +208,52 @@ class PackSpeechEngineTest {
             CoroutineScope(Dispatchers.Unconfined),
         )
         repo.prepare("phael")
-        return Triple(PackSpeechEngine(tts, repo, player), player, tts)
+        return PackSpeechEngine(repo, player) to player
     }
 
     @Test
     fun lineInThePackPlaysTheMp3AndSignalsDone() = runTest {
-        val (engine, player, tts) = ready()
+        val (engine, player) = ready()
         var done = 0
         engine.speak(text, VoiceSpec()) { done++ }
         assertEquals(1, player.played.size)
-        assertTrue(tts.spoken.isEmpty())
         player.end()
         assertEquals(1, done)
     }
 
     @Test
-    fun lineMissingFromThePackFallsBackToTts() = runTest {
-        val (engine, player, tts) = ready()
+    fun lineMissingFromThePackStaysTextOnlyWithoutSound() = runTest {
+        val (engine, player) = ready()
         var done = 0
         engine.speak("Mova o cavalo para f3.", VoiceSpec()) { done++ }
-        assertTrue(player.played.isEmpty())
-        assertEquals(listOf("Mova o cavalo para f3."), tts.spoken)
+        assertTrue(player.played.isEmpty(), "AC-VOZ-17: sem clipe, nenhum som")
         assertEquals(1, done)
     }
 
     @Test
-    fun corruptMp3FallsBackToTtsAndIsDiscarded() = runTest {
-        val (engine, player, tts) = ready(FakePlayer(succeeds = false))
+    fun corruptMp3StaysTextOnlyAndIsDiscarded() = runTest {
+        val (engine, player) = ready(FakePlayer(succeeds = false))
         var done = 0
         engine.speak(text, VoiceSpec()) { done++ }
-        assertEquals(listOf(text), tts.spoken)
         assertEquals(1, done)
-        // O arquivo ruim saiu do cache: a próxima vez vai direto ao TTS.
+        // O arquivo ruim saiu do cache: a próxima vez nem tenta tocar (só texto).
         engine.speak(text, VoiceSpec()) { }
         assertEquals(1, player.played.size)
-        assertEquals(2, tts.spoken.size)
     }
 
     @Test
-    fun cutPlaybackDoesNotFallBackToTts() = runTest {
-        val (engine, player, tts) = ready()
+    fun cutPlaybackDoesNotRepeatTheLine() = runTest {
+        val (engine, player) = ready()
         engine.speak(text, VoiceSpec()) { }
         engine.stop()
-        assertTrue(tts.spoken.isEmpty())
         assertTrue(player.stops >= 1)
     }
 
     @Test
-    fun withoutAnyPackItBehavesAsTheDelegate() = runTest {
+    fun withoutAnyPackTheEngineIsNotAvailable() = runTest {
         val repo = VoicePackRepository(VoicePackConfig(""), FakeSource(), FakeStore(), CoroutineScope(Dispatchers.Unconfined))
-        val engine = PackSpeechEngine(FakeTts(available = false), repo, FakePlayer())
-        assertFalse(engine.available)
-        assertTrue(PackSpeechEngine(FakeTts(), repo, FakePlayer()).available)
+        val engine = PackSpeechEngine(repo, FakePlayer())
+        assertFalse(engine.available, "sem pacote não há voz: não existe TTS de reserva (AC-VOZ-17)")
     }
 }
 
@@ -286,8 +267,6 @@ class VoicePackBalloonTest {
     }
 
     private suspend fun <T> real(block: suspend () -> T): T = withContext(Dispatchers.Default) { withTimeout(15_000) { block() } }
-
-    private val tts = FakeTts()
 
     private suspend fun play(coachId: String, muted: Boolean, withPack: Boolean, online: Boolean = true): Pair<List<String>, FakePlayer> {
         val progress = LocalProgressRepository(InMemoryKeyValueStore())
@@ -305,7 +284,7 @@ class VoicePackBalloonTest {
             analyst = MaterialAnalysisEngine(1),
             progress = progress,
             writer = NameAwareWriter(),
-            speech = SpeechQueue(PackSpeechEngine(tts, repo, player)),
+            speech = SpeechQueue(PackSpeechEngine(repo, player)),
             voicePack = repo,
         ).also { it.assumePresented("sarah") } // AC-VOZ-16: Sarah já apresentada nas Lições
         facade.initialize()
@@ -339,14 +318,11 @@ class VoicePackBalloonTest {
     }
 
     @Test
-    fun packConfiguredButManifestNotLoadedKeepsTheNameAndSpeaksWithTts() = runTest {
+    fun packConfiguredButManifestNotLoadedKeepsTheNameAndStaysSilent() = runTest {
         val (feed, player) = play("phael", muted = false, withPack = true, online = false)
         assertTrue("Boa partida, Ana!" in feed, "$feed")
         assertTrue(player.played.isEmpty())
-        val heard = real {
-            repeat(100) { if (tts.spoken.none { it == "Boa partida, Ana!" }) delay(20) }
-            tts.spoken.toList()
-        }
-        assertTrue("Boa partida, Ana!" in heard, "TTS ouviu: $heard")
+        real { delay(300) }
+        assertTrue(player.played.isEmpty(), "AC-VOZ-17: sem clipe, nenhum som")
     }
 }

@@ -7,7 +7,7 @@ import app.chesstier.speech.pack.VoiceAlignment
  *
  * @param rate velocidade relativa (1.0 = normal; faixa útil 0.7 a 1.3).
  * @param pitch tom relativo (1.0 = normal; faixa útil 0.8 a 1.2).
- * @param volume volume da voz gravada, de 0 a 1 (o TTS do sistema usa o volume do aparelho).
+ * @param volume volume da voz gravada, de 0 a 1.
  */
 data class VoiceSpec(
     val rate: Float = 1f,
@@ -24,9 +24,9 @@ class SpeechLine(val text: String, val ids: List<String> = emptyList())
 /** Estado do áudio gravado de uma fala (#650): pronto em disco, a caminho (pacote ainda carregando ou sob demanda) ou sem áudio. */
 enum class AudioState { READY, PENDING, NONE }
 
-/** Motor de fala da plataforma (TextToSpeech, AVSpeechSynthesizer…). Quem decide o que falar é o [SpeechQueue]. */
+/** Motor de fala: toca o clipe gravado (ElevenLabs, pacote do R2); não há TTS da plataforma (AC-VOZ-17). Quem decide o que falar é o [SpeechQueue]. */
 interface SpeechEngine {
-    /** false se a plataforma não consegue falar em pt-BR (sem voz instalada, sem suporte). */
+    /** false se o motor não tem como falar agora (sem pacote de voz nem manifest a caminho). */
     val available: Boolean
 
     /**
@@ -40,13 +40,10 @@ interface SpeechEngine {
     fun speak(text: String, voice: VoiceSpec, ids: List<String>, onDone: () -> Unit) = speak(text, voice, onDone)
 
     /**
-     * Como [speak], dizendo também de quem é a fala ([owner], o id do coach; nulo = o coach ativo). A Sarah fala sempre com o
-     * pacote dela e nunca pelo TTS, qualquer que seja o coach ativo (#643); só o motor de pacote usa o [owner].
+     * Como [speak], dizendo também de quem é a fala ([owner], o id do coach; nulo = o coach ativo). Cada fala usa o pacote
+     * de quem fala, qualquer que seja o coach ativo (#643); só o motor de pacote usa o [owner].
      */
     fun speak(text: String, voice: VoiceSpec, ids: List<String>, owner: String?, onDone: () -> Unit) = speak(text, voice, ids, onDone)
-
-    /** Como [speak] com [owner]; [ttsFallback] deixa uma fala sem clipe de um coach "sem TTS" (a Sarah) sair pelo TTS (AC-VOZ-15). */
-    fun speak(text: String, voice: VoiceSpec, ids: List<String>, owner: String?, ttsFallback: Boolean, onDone: () -> Unit) = speak(text, voice, ids, owner, onDone)
 
     /** Corta a fala atual, se houver. */
     fun stop()
