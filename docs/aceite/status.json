@@ -1125,12 +1125,12 @@
     "issue": "#890",
     "roteiro": "unit",
     "status": "pendente",
-    "ultima_evidencia": "em andamento: conjunto novo do Raffi (mesma cor) em integração."
+    "ultima_evidencia": "entregue (PR do #890): conjunto novo do Raffi; TutorArtFramingTest ac_aul_40_*; falta conferir no aparelho."
   },
   "AC-AUL-41": {
     "issue": "#890",
     "roteiro": "unit",
     "status": "pendente",
-    "ultima_evidencia": "em andamento: Raffi e silhuetas no enquadramento da Sarah, em integração."
+    "ultima_evidencia": "entregue (PR do #890): Raffi e silhueta no enquadramento da Sarah; TutorArtFramingTest ac_aul_41_*; prints em docs/design/890-tutores-lado-a-lado."
   }
 }

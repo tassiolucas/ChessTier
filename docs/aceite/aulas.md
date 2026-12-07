@@ -377,7 +377,7 @@
 - **Prova:** unit (`TutorArtFramingTest`, nome `ac_aul_40_*`) e print do Raffi na partida, na lição e no desafio.
 - **Roteiro:** unit
 - **Issue/PR:** #890
-- **Status conhecido:** em andamento.
+- **Status conhecido:** entregue (PR do #890); falta conferir no aparelho.
 
 ### AC-AUL-41: todos os tutores têm o tamanho e o enquadramento da Sarah
 - **Pedido:** Tássio, 07/12/2026: "as reações do Raffi aparecem num tamanho diferente das da Sarah na partida e na lição. Todos os tutores têm de ficar iguais à Sarah: mesmo tamanho na tela, mesmo enquadramento (cabeça e ombros na mesma escala e posição) em busto, reações e perfil".
@@ -385,4 +385,4 @@
 - **Prova:** unit (`TutorArtFramingTest`, nomes `ac_aul_41_*`) e print desktop lado a lado Sarah x Raffi na partida, na lição e no desafio.
 - **Roteiro:** unit
 - **Issue/PR:** #890
-- **Status conhecido:** em andamento.
+- **Status conhecido:** entregue (PR do #890); falta conferir no aparelho.
