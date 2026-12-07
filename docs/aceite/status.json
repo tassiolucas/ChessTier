@@ -779,6 +779,12 @@
     "status": "pendente",
     "ultima_evidencia": "entregue (PR)."
   },
+  "AC-TAB-09": {
+    "issue": "#888",
+    "roteiro": "unit (ExamBoardLookTest) e desktop-print (TutorBoardEndScreenshotTest)",
+    "status": "pendente",
+    "ultima_evidencia": "corrigido no PR do #888; falta o QA no emulador."
+  },
   "AC-TRE-01": {
     "issue": "#569 (PR #588, #592)",
     "roteiro": "unit e maestro",

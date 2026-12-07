@@ -260,7 +260,7 @@ class TrainingFacade(
 
     /** Board that dresses the next or current match against [opponent]: the boss keeps its own, everyone else follows the choice. */
     fun boardLookFor(opponent: app.chesstier.journey.Opponent): app.chesstier.journey.BoardLook =
-        if (challengeFloor != null) app.chesstier.journey.BoardLooks.resolve(opponent, boss = true, chosen = boardPreference.selected)
+        if (challengeFloor != null || endedChallengeFloor != null) app.chesstier.journey.BoardLooks.resolve(opponent, boss = true, chosen = boardPreference.selected)
         else boardPreference.look(app.chesstier.badge.unlockedTutorBoards(journey.value))
 
     /** Gives up the game in progress: a defeat for the player. Does nothing without a game running. */
@@ -1655,6 +1655,9 @@ class TrainingFacade(
     /** Floor whose challenge the next finished game settles; null for free games and rematches of the UI's choosing. */
     private var challengeFloor: Int? = null
 
+    /** Floor of the challenge that just ended: its tutor's board stays on the end screen, the move navigation and the review (AC-TAB-09). */
+    private var endedChallengeFloor: Int? = null
+
     private val _badgeEarned = MutableStateFlow<app.chesstier.badge.BadgeEarnedUiState?>(null)
 
     /** Set when a game just conquered a floor for the first time; cleared by [dismissBadgeEarned]. */
@@ -1664,6 +1667,7 @@ class TrainingFacade(
     fun beginChallenge(floor: Int?) {
         freeMatch = null
         endedFreeMatch = false
+        endedChallengeFloor = null
         challengeFloor = floor
         proofOpponentId = null
         trailMatch = null
@@ -1712,7 +1716,7 @@ class TrainingFacade(
     /** The player left the match screen: without a game in progress, a pending challenge or proof mark is dropped. */
     fun leaveMatch() {
         speech.endSession("partida") // o resumo de cobertura sai ao sair da tela, não só ao começar outra partida
-        if (!_gameActive.value) beginChallenge(null)
+        if (!_gameActive.value) beginChallenge(null) // also drops the ended challenge's board
     }
 
     /** Opponent whose proof (the fifth lesson) the next finished game completes; that game never rates the player. */
@@ -1722,6 +1726,7 @@ class TrainingFacade(
     fun beginProof(opponentId: String) {
         freeMatch = null
         endedFreeMatch = false
+        endedChallengeFloor = null
         challengeFloor = null
         proofOpponentId = opponentId
         trailMatch = null
@@ -1747,6 +1752,7 @@ class TrainingFacade(
         debugTutorInFreeMatch = debugTutor
         freeTutorChosen = setup.tutorId != null
         endedFreeMatch = false
+        endedChallengeFloor = null
         challengeFloor = null
         proofOpponentId = null
         trailMatch = null
@@ -1807,6 +1813,7 @@ class TrainingFacade(
         require(stop.kind !is app.chesstier.lessons.LessonFormat.Puzzles) { "stop ${stop.number} is a puzzle stop, not a match" }
         freeMatch = null
         endedFreeMatch = false
+        endedChallengeFloor = null
         challengeFloor = null
         proofOpponentId = null
         trailMatch = trail to stop
@@ -2672,6 +2679,7 @@ class TrainingFacade(
         pendingBoardSwitch = false
         _gameOver.value = null
         endedFreeMatch = false
+        endedChallengeFloor = null
         presentedThisGame.clear()
         badgeThrottle.reset()
         _review.value = null
@@ -2960,6 +2968,7 @@ class TrainingFacade(
                 endedFreeMatch = freeSettled // antes de zerar o modo vivo: a tela de fim e os selos da análise seguem livres
                 trailMatch = null
                 freeMatch = null
+                endedChallengeFloor = settledFloor // the tutor's board stays until the player leaves the match (AC-TAB-09)
                 challengeFloor = null
                 proofOpponentId = null
                 _gameActive.value = false

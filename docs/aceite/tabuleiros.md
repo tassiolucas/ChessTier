@@ -80,3 +80,14 @@
 - **Roteiro:** maestro
 - **Issue/PR:** #267 (PR #429), #310 (PR #336)
 - **Status conhecido:** entregue (PR).
+
+### AC-TAB-09: o tabuleiro do tutor fica até sair da partida (fim de jogo, lances e revisão)
+- **Pedido:** "na partida contra um tutor, o tabuleiro e as peças são os do tutor (o Raffi usa o tabuleiro azul/creme com peças de estrela). Ao terminar a partida (xeque-mate, vitória do jogador), o tabuleiro trocou sozinho para o tema de preferência do jogador (cinza, peças padrão) na tela de fim e na navegação dos lances. Tem de manter o tema do tutor até sair da partida … Valha para todos os tutores" (2026-12-07, prints da partida contra o Raffi, andar 2)
+- **Critério:**
+  1. Do começo da partida contra um tutor até o jogador sair dela, o tabuleiro e as peças são os do tutor: durante o jogo, na tela de fim, na navegação dos lances e na revisão aberta a partir do fim.
+  2. Vale para os 12 tutores.
+  3. Ao sair da partida, ou ao começar outra que não seja o desafio do tutor, volta o tabuleiro escolhido pelo jogador (continua valendo o AC-TAB-02).
+- **Prova:** print desktop antes/depois (`docs/evidence/tab-09/`), mais o fim de jogo no emulador.
+- **Roteiro:** unit (`ExamBoardLookTest`) e desktop-print (`TutorBoardEndScreenshotTest`)
+- **Issue/PR:** #888
+- **Status conhecido:** corrigido no PR do #888; falta o QA no emulador. Causa: `TrainingFacade` zerava a marca do desafio ao fim da partida e `boardLookFor` voltava ao tabuleiro do jogador.

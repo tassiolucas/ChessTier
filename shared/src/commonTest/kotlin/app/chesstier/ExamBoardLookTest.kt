@@ -13,7 +13,7 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** #288: the exam match (challenge mark) wears the tutor's board; lessons, proof and free play wear the player's. */
+/** #288 and AC-TAB-09 (#888): the exam match (challenge mark) wears the tutor's board; lessons, proof and free play wear the player's. */
 class ExamBoardLookTest {
     private val sarah = Roster.byId("sarah")!!
     private val tutor = BoardLook.OfOpponent(OpponentBoards.forOpponent(sarah))
@@ -69,5 +69,36 @@ class ExamBoardLookTest {
         facade.beginChallenge(sarah.floor)
         facade.startMarkedGame("sarah")
         assertEquals(tutor, facade.boardLookFor(sarah))
+    }
+    // AC-TAB-09: the tutor's board stays through the end screen, the move navigation and the review, until the player leaves the match.
+    @Test
+    fun everyTutorsBoardSurvivesTheEndOfTheGame() = runTest {
+        Roster.all.forEach { opponent ->
+            val facade = facade()
+            facade.beginChallenge(opponent.floor)
+            facade.startMarkedGame(opponent.id)
+            facade.resign()
+            assertEquals(BoardLook.OfOpponent(OpponentBoards.forOpponent(opponent)), facade.boardLookFor(opponent), "end of game vs ${opponent.id}")
+        }
+    }
+
+    @Test
+    fun leavingTheMatchAfterTheEndGivesTheBoardBack() = runTest {
+        val facade = facade()
+        facade.beginChallenge(sarah.floor)
+        facade.startMarkedGame("sarah")
+        facade.resign()
+        facade.leaveMatch()
+        assertEquals(players, facade.boardLookFor(sarah))
+    }
+
+    @Test
+    fun aNewGameAfterTheEndStartsWithThePlayersBoard() = runTest {
+        val facade = facade()
+        facade.beginChallenge(sarah.floor)
+        facade.startMarkedGame("sarah")
+        facade.resign()
+        facade.beginProof("sarah")
+        assertEquals(players, facade.boardLookFor(sarah))
     }
 }
