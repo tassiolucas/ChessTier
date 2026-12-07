@@ -1120,5 +1120,17 @@
     "roteiro": "unit",
     "status": "pendente",
     "ultima_evidencia": "entregue (PR do #170): Treino livre e Desafio de tema usam o tutor do andar; falta conferir no aparelho."
+  },
+  "AC-AUL-40": {
+    "issue": "#890",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "em andamento: conjunto novo do Raffi (mesma cor) em integração."
+  },
+  "AC-AUL-41": {
+    "issue": "#890",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "em andamento: Raffi e silhuetas no enquadramento da Sarah, em integração."
   }
 }

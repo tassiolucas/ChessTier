@@ -370,3 +370,19 @@
 - **Issue/PR:** #170
 - **Status conhecido:** entregue; a arte do Raffi e dos outros tutores depende do #127 (hoje só a Sarah tem retrato).
 
+
+### AC-AUL-40: o Raffi tem a mesma cor em todas as imagens
+- **Pedido:** Tássio, 07/12/2026: "o retrato de perfil (tela Desafiar Raffi) tem a pele laranja/morena e o busto e as reações têm outra cor"; trocar o conjunto inteiro pelo conjunto novo, gerado de uma vez (pele clara, roupa de arqueiro e pescador).
+- **Critério:** busto, busto HD, corpo inteiro, perfil, as 10 reações e as duas insígnias do Raffi vêm do mesmo conjunto: a cor média da pele (rosto) é a mesma em todas, dentro de uma tolerância pequena, e é a pele clara do conjunto novo, não a laranja do antigo. Os nomes dos arquivos e o registro não mudam.
+- **Prova:** unit (`TutorArtFramingTest`, nome `ac_aul_40_*`) e print do Raffi na partida, na lição e no desafio.
+- **Roteiro:** unit
+- **Issue/PR:** #890
+- **Status conhecido:** em andamento.
+
+### AC-AUL-41: todos os tutores têm o tamanho e o enquadramento da Sarah
+- **Pedido:** Tássio, 07/12/2026: "as reações do Raffi aparecem num tamanho diferente das da Sarah na partida e na lição. Todos os tutores têm de ficar iguais à Sarah: mesmo tamanho na tela, mesmo enquadramento (cabeça e ombros na mesma escala e posição) em busto, reações e perfil".
+- **Critério:** cada tutor com arte tem busto, busto HD, perfil e as 10 reações com a mesma dimensão em pixels da Sarah e o personagem no mesmo enquadramento (margens, posição e escala da cabeça e dos ombros dentro de uma tolerância medida na Sarah); as silhuetas dos tutores sem arte seguem o mesmo enquadramento e ocupam a mesma caixa na tela. Tutor novo que não bate com a Sarah reprova o teste.
+- **Prova:** unit (`TutorArtFramingTest`, nomes `ac_aul_41_*`) e print desktop lado a lado Sarah x Raffi na partida, na lição e no desafio.
+- **Roteiro:** unit
+- **Issue/PR:** #890
+- **Status conhecido:** em andamento.
