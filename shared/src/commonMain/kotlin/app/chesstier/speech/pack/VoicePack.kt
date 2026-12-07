@@ -4,14 +4,14 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /**
- * Onde o pacote de voz mora. [baseUrl] vazio = sem pacote (só TTS da plataforma).
+ * Onde o pacote de voz mora. [baseUrl] vazio = sem pacote (as falas ficam só em texto).
  * Arquivos: `<baseUrl>/<coachId>/<voiceVersion>/manifest.json` e `.../<hash>.mp3`.
  */
 data class VoicePackConfig(
     val baseUrl: String = "",
     val voiceVersion: Int = 1,
-    /** Coaches que nunca usam o TTS da plataforma: sem áudio (ou sem rede), a fala fica só em texto. */
-    val ttsFreeCoaches: Set<String> = emptySet(),
+    /** Coaches com voz gravada própria: o pacote deles é baixado sempre (fala em qualquer tela). Sem clipe ou sem rede, a fala fica só em texto. */
+    val packCoaches: Set<String> = emptySet(),
     /** Downloads simultâneos do prefetch/sob demanda. */
     val maxParallelDownloads: Int = 4,
     /** Versão do pacote por coach, quando difere de [voiceVersion] (a Sarah está em [SARAH_VOICE_VERSION]: tratamento B, #652). */

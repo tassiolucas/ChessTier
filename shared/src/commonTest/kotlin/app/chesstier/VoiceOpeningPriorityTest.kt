@@ -90,7 +90,7 @@ class VoiceOpeningPriorityTest {
         val scope = CoroutineScope(StandardTestDispatcher(testScheduler))
         val net = SlowNet(manifest(), latency = 300)
         val repo = VoicePackRepository(VoicePackConfig("https://x.test", 1, setOf("sarah")), net, MemStore(), scope)
-        val engine = PackSpeechEngine(Silent, repo, Player(), scope)
+        val engine = PackSpeechEngine(repo, Player(), scope)
         val log = mutableListOf<String>()
         val queue = SpeechQueue(engine, scope, coverage = VoiceCoverage { log += it })
 

@@ -114,14 +114,14 @@ private fun forkPraise() = UtteranceSpec(
 class VoiceCatalogIdTest {
     private val scope = TestScope(UnconfinedTestDispatcher())
     private val disk = RealDisk()
-    private val repo = VoicePackRepository(VoicePackConfig(baseUrl = "https://x/sarah", ttsFreeCoaches = setOf("sarah")), RealNet(), disk, scope)
+    private val repo = VoicePackRepository(VoicePackConfig(baseUrl = "https://x/sarah", packCoaches = setOf("sarah")), RealNet(), disk, scope)
     private val logs = mutableListOf<String>()
 
     /** As linhas `play`/`miss`; a linha `fala …` (uma por fala, #665) tem os testes dela abaixo. */
     private val playLogs get() = logs.filterNot { it.startsWith("fala ") }
     private val player = Recorder()
     private val platform = Platform()
-    private val engine = PackSpeechEngine(platform, repo, player, scope) { logs += it }
+    private val engine = PackSpeechEngine(repo, player, scope) { logs += it }
 
     /** Uma fala do CatalogWriter com bordão (1 em 1) e frase, como o app a monta. */
     private suspend fun sarahLine() = assertNotNull(

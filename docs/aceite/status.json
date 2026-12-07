@@ -1095,13 +1095,19 @@
     "issue": "#756",
     "roteiro": "unit (TextOnlyOpinionTest, VoiceGateInvariantsTest, SpeechQueuePacingTest, SarahOpinionBalloonTest) e maestro",
     "status": "pendente",
-    "ultima_evidencia": "entregue (PR do #756, depende do #754); falta o vídeo no aparelho."
+    "ultima_evidencia": "entregue (PR do #756, depende do #754); falta o vídeo no aparelho. Item 4 (opinião sem clipe pelo TTS) substituído pelo AC-VOZ-17."
   },
   "AC-VOZ-16": {
     "issue": "#779",
     "roteiro": "unit (TutorOnlySpeaksAfterPresentedTest, TutorPresentationTest)",
     "status": "pendente",
     "ultima_evidencia": "entregue (PR do #779); falta o vídeo no aparelho."
+  },
+  "AC-VOZ-17": {
+    "issue": "#889",
+    "roteiro": "unit (NoTtsForAnyTutorTest, VoiceGateInvariantsTest, SarahNeverTtsTest, PackSpeechEngineTest) e maestro",
+    "status": "pendente",
+    "ultima_evidencia": "corrigido no PR do #889; falta o QA no emulador."
   },
   "AC-TRE-17": {
     "issue": "#753",

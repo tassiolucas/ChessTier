@@ -8,7 +8,7 @@ import android.media.MediaPlayer
 import app.chesstier.platform.logError
 
 /**
- * Toca o MP3 do pacote com `MediaPlayer`, com o mesmo foco de áudio com ducking do `AndroidSpeechEngine`.
+ * Toca o MP3 do pacote com `MediaPlayer`, com foco de áudio com ducking.
  * Um arquivo ruim ou ilegível não lança: devolve `onFinished(false)` e o motor cai no TTS.
  */
 class AndroidAudioPlayer(context: Context) : AudioPlayer {

@@ -114,7 +114,7 @@ class VoiceInitialPackTest {
         val repo = VoicePackRepository(VoicePackConfig("https://x.test", 1, setOf("sarah")), Offline, SeededVoicePackStore(MemStore(), seed()), scope)
         val player = Player()
         val log = mutableListOf<String>()
-        val engine = PackSpeechEngine(Silent, repo, player, scope) { log += it }
+        val engine = PackSpeechEngine(repo, player, scope) { log += it }
         val queue = SpeechQueue(engine, scope, coverage = VoiceCoverage { log += it }, log = { log += it })
         repo.select("sarah")
         runCurrent()
@@ -132,7 +132,7 @@ class VoiceInitialPackTest {
         val scope = CoroutineScope(StandardTestDispatcher(testScheduler))
         val repo = VoicePackRepository(VoicePackConfig("https://x.test", 1, setOf("sarah")), Offline, MemStore(), scope)
         val log = mutableListOf<String>()
-        val queue = SpeechQueue(PackSpeechEngine(Silent, repo, Player(), scope) { log += it }, scope, coverage = VoiceCoverage { log += it }, log = { log += it })
+        val queue = SpeechQueue(PackSpeechEngine(repo, Player(), scope) { log += it }, scope, coverage = VoiceCoverage { log += it }, log = { log += it })
         repo.select("sarah")
         runCurrent()
         for (id in ids) { queue.speak(texts.getValue(id), listOf(id), "sarah") {}; runCurrent(); queue.awaitIdle() }
@@ -220,7 +220,7 @@ class VoiceInitialPackTest {
         val scope = CoroutineScope(StandardTestDispatcher(testScheduler))
         val repo = VoicePackRepository(VoicePackConfig("https://x.test", 1, setOf("sarah")), Offline, SeededVoicePackStore(MemStore(), seed()), scope)
         val log = mutableListOf<String>()
-        val engine = PackSpeechEngine(Silent, repo, Player(), scope) { log += it }
+        val engine = PackSpeechEngine(repo, Player(), scope) { log += it }
         val queue = SpeechQueue(engine, scope, coverage = VoiceCoverage { log += it }, log = { log += it })
         repo.select("sarah")
         runCurrent()

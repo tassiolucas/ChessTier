@@ -25,7 +25,7 @@ import kotlinx.coroutines.sync.withPermit
  * - [select] prepara o pacote em segundo plano: usa o manifest em cache na hora (funciona offline),
  *   tenta atualizá-lo pela rede e baixa os MP3 que faltam.
  * - [lookup] nunca toca a rede nem bloqueia: só responde com o que já está em disco.
- * - Qualquer falha (rede, JSON ruim, schema desconhecido) deixa o coach sem pacote: quem fala é o TTS. Toda falha
+ * - Qualquer falha (rede, JSON ruim, schema desconhecido) deixa o coach sem pacote: a fala fica só em texto. Toda falha
  *   vai para o log `ChessTier/Voice` (sem dados sensíveis); o prefetch registra início e fim com a contagem baixada.
  * - Os MP3 baixam em paralelo (até [VoicePackConfig.maxParallelDownloads]); cada arquivo é gravado de forma atômica
  *   pelo [VoicePackStore] (temporário + rename) e conferido contra o tamanho do manifest.
@@ -69,28 +69,25 @@ class VoicePackRepository(
     /** true se há pacote carregado para [coachId]; é a regra de renderizar as falas "para voz". */
     fun isActive(coachId: String): Boolean = manifests[coachId]?.lines?.isNotEmpty() == true
 
-    /** true se a voz [owner] (nulo = o coach escolhido) tem pacote carregado: o TTS não deveria falar por ela. */
+    /** true se a voz [owner] (nulo = o coach escolhido) tem pacote carregado. */
     fun hasPackFor(owner: String?): Boolean = packFor(owner)?.lines?.isNotEmpty() == true
 
-    /** true se algum pacote está carregado (o motor de pacote pode falar mesmo sem TTS). */
+    /** true se algum pacote está carregado (o motor de pacote pode falar). */
     val hasPack: Boolean get() = manifests.values.any { it.lines.isNotEmpty() }
 
     /** true enquanto algum manifest ainda está carregando (cache + rede). */
     val loadingPack: Boolean get() = loading.value.isNotEmpty()
 
-    /** true se o coach escolhido nunca usa o TTS do sistema: sem áudio, a fala fica só em texto. */
-    val ttsFree: Boolean get() = isTtsFree(selected)
+    /** true se [coachId] (a voz que fala; nulo = o coach escolhido) tem voz gravada própria, qualquer que seja o coach ativo. */
+    fun isPackCoach(coachId: String?): Boolean = (coachId ?: selected)?.let { it in config.packCoaches } == true
 
-    /** true se [coachId] (a voz que fala; nulo = o coach escolhido) nunca usa o TTS do sistema, qualquer que seja o coach ativo. */
-    fun isTtsFree(coachId: String?): Boolean = (coachId ?: selected)?.let { it in config.ttsFreeCoaches } == true
-
-    /** Escolhe o coach atual e prepara o pacote dele em segundo plano (os coaches sem TTS também, para falarem em qualquer tela). */
+    /** Escolhe o coach atual e prepara o pacote dele em segundo plano (os coaches com voz própria também, para falarem em qualquer tela). */
     fun select(coachId: String) {
         job?.cancel()
         selected = coachId
         if (!config.enabled) return
         job = launchPrepare(coachId)
-        config.ttsFreeCoaches.filter { it != coachId }.forEach(::prefetch)
+        config.packCoaches.filter { it != coachId }.forEach(::prefetch)
     }
 
     /** Prepara em segundo plano o pacote de [coachId] (a voz de uma lição, por exemplo), sem mexer no coach escolhido. */
@@ -104,7 +101,7 @@ class VoicePackRepository(
     fun prefetch() {
         val coach = selected ?: return
         if (!config.enabled) return
-        config.ttsFreeCoaches.forEach(::prefetch)
+        config.packCoaches.forEach(::prefetch)
         if (job?.isActive == true) return
         job = launchPrepare(coach)
     }

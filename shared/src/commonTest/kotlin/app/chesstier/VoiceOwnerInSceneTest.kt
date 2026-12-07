@@ -85,8 +85,8 @@ class VoiceOwnerInSceneTest {
     private fun logFor(coach: String, floor: Int): List<String> = runBlocking {
         val logs = mutableListOf<String>()
         val scope = CoroutineScope(Dispatchers.Unconfined)
-        val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, ttsFreeCoaches = setOf("sarah")), Net(), Disk(), scope)
-        val engine = PackSpeechEngine(Tts(), repo, Player(), scope) { logs += it }
+        val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, packCoaches = setOf("sarah")), Net(), Disk(), scope)
+        val engine = PackSpeechEngine(repo, Player(), scope) { logs += it }
         val progress = LocalProgressRepository(InMemoryKeyValueStore())
         progress.saveProfile(PlayerProfile().copy(coachId = coach))
         progress.saveJourney(DebugSeed.journeyAt(floor))
