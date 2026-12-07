@@ -65,6 +65,21 @@ internal object PrintGate {
     private const val STABLE_FRAMES = 6
     private const val MAX_SETTLE_STEPS = 60
     private const val REACH_TIMEOUT_MS = 120_000L
+    const val BOARD_MAX_STEPS = 600 // ~60 s de relógio real a 100 ms por quadro (era 200, ~20 s, estourado sob carga)
+
+    /**
+     * AC-REL-09 (#898): espera, por condição, o tabuleiro da tela aparecer (puzzles e fichas carregam fora da thread principal).
+     * [step] avança um quadro. Se [loaded] não ficar verdadeira em [maxSteps] passos, FALHA com mensagem clara: tirar o print assim
+     * geraria uma imagem sem tabuleiro (~49% dos pixels diferentes da golden) que só apareceria como diferença de golden.
+     */
+    fun awaitBoard(maxSteps: Int, step: () -> Unit, loaded: () -> Boolean): Int {
+        var n = 0
+        while (!loaded()) {
+            check(n < maxSteps) { "tabuleiro não carregou em $maxSteps passos" }
+            step(); n++
+        }
+        return n
+    }
 
     /** Game clock frozen: the print never shows a tick (clock and avatar are fixed in the gate, #682). */
     private const val FROZEN_NOW_MS = 1_800_000_000_000L
@@ -185,15 +200,16 @@ internal object PrintGate {
                 }
             }
             // Resources, puzzles and fichas load off the main thread: step frames until the board shows (at most ~20 s).
-            var n = 0
-            while (n < 8 || (screen.board && screen.taps.isEmpty() && boards.isEmpty() && n < 200)) { mainClock.advanceTimeBy(250); Thread.sleep(100); n++ }
+            val frame = { mainClock.advanceTimeBy(250); Thread.sleep(100) }
+            repeat(8) { frame() }
+            if (screen.board && screen.taps.isEmpty()) awaitBoard(BOARD_MAX_STEPS, frame) { boards.isNotEmpty() }
             for (label in screen.taps) {
                 if (onAllNodesWithText(label).fetchSemanticsNodes().isEmpty()) { problems += "botão \"$label\" não encontrado"; continue }
                 // Other screens keep the pointer click (their goldens carry its hover state); "Revisar tudo" sits below the fold in landscape, where only the semantic click action reaches it.
                 if (screen.id == "mistake-review") onNodeWithText(label).performSemanticsAction(SemanticsActions.OnClick) else onNodeWithText(label).performClick()
                 step(10)
             }
-            if (screen.taps.isNotEmpty()) while (screen.board && boards.isEmpty() && n < 200) { mainClock.advanceTimeBy(250); Thread.sleep(100); n++ }
+            if (screen.taps.isNotEmpty() && screen.board) awaitBoard(BOARD_MAX_STEPS, frame) { boards.isNotEmpty() }
             if (screen.awaitsOpponent) {
                 screen.reaches?.let { awaitReached(facade, it) }
                 settle(facade)
