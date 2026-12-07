@@ -26,7 +26,7 @@ def string(nome):
 
 
 def corpo_do_body(nome):
-    m = re.search(r"^%s\(\) \{\n(.*?)^\}" % nome, SCEN, re.S | re.M)
+    m = re.search(r"^%s\(\) \{[^\n]*\n(.*?)^\}" % nome, SCEN, re.S | re.M)
     assert m, nome
     return m.group(1)
 
@@ -56,6 +56,21 @@ class RoteiroEmuladorTest(unittest.TestCase):
         for body in ("body_free_play", "body_free_resume"):
             self.assertRegex(corpo_do_body(body), r'step free-intro wait_tap "%s"' % re.escape(jogar), body)
             self.assertNotRegex(corpo_do_body(body), r'wait_tap "Começar"', body)
+
+
+    def test_revisao_abre_pela_lista_de_temas(self):
+        # #694: o Treino livre abre na lista "Seus erros por tema"; a primeira posição ("Dica") só vem depois de "Revisar tudo (n)".
+        revisar = string("mistake_review_all").split("(")[0].strip()
+        self.assertEqual("Revisar tudo", revisar)
+        corpo = corpo_do_body("body_free_review")
+        self.assertRegex(corpo, r'step review-all wait_tap "%s"' % revisar)
+        self.assertLess(corpo.index("review-all"), corpo.index("review-open"))
+
+    def test_erro_no_treino_bird_nao_depende_de_tocar_a_tempo(self):
+        # #589: depois do erro a posição volta sozinha (AUTO_RETRY_MS); "Jogar de novo" só some a tempo de quem corre.
+        corpo = corpo_do_body("bird_alone_with_error")
+        self.assertNotRegex(corpo, r'wait_tap "Jogar de novo" 20 \|\| return 1')
+        self.assertIn("posição voltou", corpo)
 
 
 class CotaDeArtefatosTest(unittest.TestCase):

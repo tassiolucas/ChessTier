@@ -336,7 +336,11 @@ bird_alone_with_error() { # first move wrong: "Jogar de novo" puts the line back
     if [ "$first" = 1 ]; then
       first=0
       bird_play "Sua vez" "$BIRD_WRONG" || return 1
-      wait_tap "Jogar de novo" 20 || return 1
+      # #589: the explanation sends the position back by itself after a few seconds, and a slow dump can miss the button:
+      # tap it when it is still there, otherwise the posição voltou on its own. Either way the line must be at move 1 again
+      # (the right moves below only work from the start position, so a position that did not come back fails them).
+      wait_tap "Jogar de novo" 8 || true
+      wait_text "LANCE 1 DE 3" 40 || return 1
     fi
     bird_play "Sua vez" "$m" || return 1
   done
@@ -687,7 +691,9 @@ review_next() { # review_next <n>: tap "Próxima posição"; the next board must
 }
 body_free_review() {
   step review-seed seed_review
-  step review-open wait_text "Dica" 240
+  # #694: Treino livre opens on "Seus erros por tema"; the first position comes after "Revisar tudo (n)".
+  step review-all wait_tap "Revisar tudo" 240
+  step review-open wait_text "Dica" 60
   local i
   for i in 1 2 3 4 5; do
     step "review-play-$i" review_play_one
