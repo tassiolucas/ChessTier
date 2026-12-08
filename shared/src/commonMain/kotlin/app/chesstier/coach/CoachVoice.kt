@@ -29,8 +29,8 @@ object CoachPersonas {
     val Phael = CoachPersona("phael", "Phael", feminine = false, voice = CoachVoice(warmth = 0.70f, humor = 0.55f, strictness = 0.50f))
     /** Sarah (#259): só o banco de opinião e o texto no balão; ainda não é escolhível na UI. */
     val Sarah = CoachPersona("sarah", "Sarah", feminine = true, voice = CoachVoice(warmth = 0.75f, humor = 0.4f, strictness = 0.5f), opinionBank = true)
-    /** Raffi (andar 2, #583; spec 9, I11): traços da tabela da spec (0,70 / 0,50 / 0,45), masculino. Só texto: sem voz gravada (AC-VOZ-16). */
-    val Raffi = CoachPersona("raffi", "Raffi", feminine = false, voice = CoachVoice(warmth = 0.70f, humor = 0.50f, strictness = 0.45f))
+    /** Raffi (andar 2, #583; tom enérgico, falante e divertido desde o #900): traços 0,85 / 0,80 / 0,35, masculino. Só texto: sem voz gravada (AC-VOZ-16). */
+    val Raffi = CoachPersona("raffi", "Raffi", feminine = false, voice = CoachVoice(warmth = 0.85f, humor = 0.80f, strictness = 0.35f))
     /** Carol (andar 3, #583; spec 9, I11): traços da tabela da spec (0,70 / 0,45 / 0,55), feminina. Só texto: sem voz gravada (AC-VOZ-16). */
     val Carol = CoachPersona("carol", "Carol", feminine = true, voice = CoachVoice(warmth = 0.70f, humor = 0.45f, strictness = 0.55f))
     /** Roberto (andar 4, #583; spec 9, I11): traços da tabela da spec (0,60 / 0,40 / 0,65), masculino. Só texto: sem voz gravada (AC-VOZ-16). */
