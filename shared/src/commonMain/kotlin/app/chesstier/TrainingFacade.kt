@@ -1402,7 +1402,7 @@ class TrainingFacade(
 
     /** Ends the game on time the moment a clock runs out, without waiting for a move. Called on every clock tick. */
     suspend fun checkFlag(): Boolean = loop?.checkFlag() ?: false
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope = app.chesstier.platform.backgroundScope(Dispatchers.Default)
 
     private val badgeThrottle = app.chesstier.badge.BadgeThrottle()
 

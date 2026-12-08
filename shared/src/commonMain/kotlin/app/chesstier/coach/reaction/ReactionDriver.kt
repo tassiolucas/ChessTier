@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
  */
 class ReactionDriver @OptIn(ExperimentalCoroutinesApi::class) constructor(
     private val time: TimeSource,
-    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1)),
+    private val scope: CoroutineScope = app.chesstier.platform.backgroundScope(Dispatchers.Default.limitedParallelism(1)),
     private val tickMs: Long = 100,
     private val publish: (Expression) -> Unit,
 ) {

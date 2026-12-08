@@ -40,7 +40,7 @@ import kotlinx.coroutines.launch
  */
 class SpeechQueue(
     private val engine: SpeechEngine = NoopSpeechEngine,
-    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+    private val scope: CoroutineScope = app.chesstier.platform.backgroundScope(Dispatchers.Default),
     /** Quanto o balão espera pelo áudio a caminho antes de aparecer sem voz. */
     private val waitMs: Long = READY_WAIT_MS,
     /** Cobertura de voz da sessão; por padrão vai para o log `ChessTier/Voice`. */
