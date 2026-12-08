@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -259,8 +261,17 @@ fun ChessTierApp(
         app.chesstier.ui.lessons.LocalLessonTutor provides TutorLessons.forFloor(journey.currentFloor),
       ) {
         PaperBackground {
+            val devOn by facade.devMode.collectAsState()
             Column(Modifier.fillMaxSize().then(if (celebrating != null) Modifier.clearAndSetSemantics {} else Modifier)) {
-                ScreenInsetsFrame(stack.current.immersive, stack.showsBottomBar, Modifier.weight(1f).fillMaxWidth(), insets) {
+                // #894: the DEV MODE band is a row, not an overlay; it pays the top inset and the content below does not pay it twice.
+                app.chesstier.ui.dev.DevBand(facade, insets)
+                ScreenInsetsFrame(
+                    stack.current.immersive, stack.showsBottomBar,
+                    Modifier.weight(1f).fillMaxWidth().then(
+                        if (devOn) Modifier.consumeWindowInsets(insets.only(androidx.compose.foundation.layout.WindowInsetsSides.Top)) else Modifier,
+                    ),
+                    insets,
+                ) {
                     // Each destination keeps its own saved state while it is off screen.
                     stateHolder.SaveableStateProvider(stack.current.key) {
                         when (val destination = stack.current) {
