@@ -4,7 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,22 +31,28 @@ import app.chesstier.ui.kit.ButtonKind
 import app.chesstier.ui.kit.ChessButton
 import org.jetbrains.compose.resources.stringResource
 
-/** Fixed "DEV MODE" band over every screen while the mode is on, with the off button; the confirmation after a shake. */
+/** The confirmation after a shake. The "DEV MODE" band is not here: it is a row of the main column ([DevBand], #894), so it reserves its own space. */
 @Composable
 fun DevOverlay(facade: TrainingFacade) {
-    val on by facade.devMode.collectAsState()
     val asking by facade.devPrompt.collectAsState()
-    if (!on && !asking) return
-    Box(Modifier.fillMaxSize()) {
-        if (on) DevBanner(onOff = { facade.disableDevMode() }, Modifier.align(Alignment.TopCenter))
-        if (asking) DevConfirm(onYes = { facade.confirmDevMode() }, onNo = { facade.declineDevMode() })
-    }
+    if (!asking) return
+    DevConfirm(onYes = { facade.confirmDevMode() }, onNo = { facade.declineDevMode() })
+}
+
+/**
+ * The "DEV MODE" band with the off button, as the first row of the main column while the mode is on (#894): the content starts below it,
+ * in portrait and landscape. It pays the top system inset ([insets]) itself; the caller consumes that inset for the content under it.
+ */
+@Composable
+fun DevBand(facade: TrainingFacade, insets: WindowInsets = WindowInsets.statusBars) {
+    val on by facade.devMode.collectAsState()
+    if (on) DevBanner(onOff = { facade.disableDevMode() }, insets = insets)
 }
 
 @Composable
-internal fun DevBanner(onOff: () -> Unit, modifier: Modifier = Modifier) {
+internal fun DevBanner(onOff: () -> Unit, modifier: Modifier = Modifier, insets: WindowInsets = WindowInsets.statusBars) {
     Row(
-        modifier.fillMaxWidth().background(Color(0xFFC62828)).statusBarsPadding().padding(horizontal = 12.dp, vertical = 4.dp),
+        modifier.fillMaxWidth().background(Color(0xFFC62828)).windowInsetsPadding(insets.only(WindowInsetsSides.Top)).padding(horizontal = 12.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
