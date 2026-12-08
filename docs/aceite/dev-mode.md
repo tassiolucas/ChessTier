@@ -44,3 +44,15 @@
 - **Roteiro:** unit
 - **Issue/PR:** #807
 - **Status conhecido:** em desenvolvimento.
+
+### AC-DEV-05: deeplink de debug que libera e abre o desafio do tutor de um andar, e só no debug
+- **Pedido:** achado do QA do #891/#892: "lessons?floor=2 deixa o cartão do desafio do Raffi travado; só se chega nele balançando o Dev Mode ou jogando as lições" (issue #895). Pedido de `chesstier-debug://challenge?floor=2`.
+- **Critério:**
+  - `chesstier-debug://challenge?floor=N`, com N de 1 a 12, libera o desafio do andar N (andares abaixo vencidos, desafio aberto) e abre direto a partida contra o tutor desse andar.
+  - `floor` ausente ou fora de 1..12 não abre nada.
+  - O release não contém o link (nem o host no manifesto), só o `androidDebug`.
+  - Documentado em `docs/qa/atalhos.md`.
+- **Prova:** unit (`DebugChallengeLaunchTest`, `DebugLaunchReleaseGuardTest`).
+- **Roteiro:** unit
+- **Issue/PR:** #895
+- **Status conhecido:** em desenvolvimento. Critério redigido a partir do texto da issue; o Dono deve confirmar.

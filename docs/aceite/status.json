@@ -395,6 +395,12 @@
     "status": "pendente",
     "ultima_evidencia": "em desenvolvimento."
   },
+  "AC-DEV-05": {
+    "issue": "#895",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "em desenvolvimento: DebugChallengeLaunchTest e DebugLaunchReleaseGuardTest."
+  },
   "AC-JOG-01": {
     "issue": "#269 (PR #429)",
     "roteiro": "desktop-print e maestro (.maestro/ac-jog-01.yaml)",
