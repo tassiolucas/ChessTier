@@ -114,3 +114,14 @@
 - **Roteiro:** unit e desktop-print
 - **Issue/PR:** PR desta entrega (Refs #527, #779)
 - **Status conhecido:** em PR.
+
+### AC-TUT-13: o Raffi é enérgico, falante e divertido
+- **Pedido:** Tássio, 08/12/2026: "o Raffi passa a ser enérgico, falante e divertido" (issue #900).
+- **Critério:**
+  - O guia (`docs/coach/raffi-guia-de-tom.md`), os traços de `CoachPersonas.Raffi` (calor 0,85, humor 0,80, exigência 0,35) e a spec dizem a mesma coisa.
+  - As falas do catálogo do Raffi (lições, eventos de partida, bordões e as cinco strings dele em `tutor_lines.xml`) têm energia: exclamação com moderação (no máximo uma por fala), falas mais longas e imagens do andar (arco e flecha, caranguejos arqueiros, maré, praia), nos limites que o guia declara.
+  - O conteúdo didático de cada lição não muda; as regras de catálogo do guia da Sarah seguem valendo; nada de gato ou rua (é da Sarah); a apresentação continua só no banner (AC-TUT-12).
+- **Prova:** unit (`RaffiTomEnergicoTest`, catálogo conferido contra o guia; vermelho sem a correção, verde com ela) e print desktop das falas novas (banner, lição, desafio) em `docs/design/900-raffi-tom`.
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #900
+- **Status conhecido:** em PR.

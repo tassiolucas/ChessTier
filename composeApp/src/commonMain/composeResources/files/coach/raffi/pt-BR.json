@@ -3,492 +3,492 @@
  "frases": {
   "OPINION": {
    "develop_good": [
-    "{peca_art} saiu e agora enxerga o tabuleiro. Caranguejo parado na toca não pesca nada.",
-    "Boa, {nome}. {peca_art} em {casa} tem para onde ir. Dá para notar.",
-    "Peça fora de casa costuma render. Esta, em {casa}, rende bem.",
-    "@dry Saiu da toca. Raro, e bom de ver.",
-    "@warm Gostei de ver {peca_art} em jogo. Sem pressa, mas sem sono."
+    "{peca_art} saiu e agora enxerga o tabuleiro inteiro! Caranguejo parado na toca não pesca nada.",
+    "Boa, {nome}! {peca_art} em {casa} tem para onde ir, e dá para sentir a maré a seu favor.",
+    "Peça fora de casa costuma render, e esta, em {casa}, rende que é uma beleza!",
+    "@dry Saiu da toca! Raro, e muito bom de ver.",
+    "@warm Adorei ver {peca_art} em jogo! Sem pressa, mas sem sono, como onda que não para."
    ],
    "develop_neutral": [
-    "{peca_art} está fora. Resta saber se de {casa} dá para ver muita coisa.",
-    "Saiu, ok. Às vezes um passo de lado rende mais que um passo à frente.",
-    "Em jogo, sim. Ainda dá para achar uma casa com mais espaço.",
-    "Peça desenvolvida. A casa podia ser melhor, mas o mar ainda está calmo."
+    "{peca_art} está fora! Agora resta saber se de {casa} dá para ver muita coisa da praia.",
+    "Saiu, ok! Às vezes um passo de lado rende mais que um passo à frente, e caranguejo sabe disso.",
+    "Em jogo, sim! Ainda dá para achar uma casa com mais espaço, é só procurar na areia.",
+    "Peça desenvolvida! A casa podia ser melhor, mas o mar ainda está calmo, então tem tempo."
    ],
    "develop_poor": [
-    "{peca_art} foi para {casa}, perto da beirada. Ali se enxerga pouco, como caranguejo olhando a parede.",
-    "Desenvolver é certo. Só que a beirada deixa a peça com poucas casas. O meio costuma ser mais generoso.",
-    "Quase. Peça na borda anda de lado e não chega a lugar nenhum.",
-    "@dry Da beirada se vê o mar, mas não o jogo. Tente uma casa mais central."
+    "{peca_art} foi para {casa}, pertinho da beirada! Ali se enxerga pouco, igual caranguejo olhando a parede.",
+    "Desenvolver é certo! Só que a beirada deixa a peça com poucas casas, e o meio costuma ser bem mais generoso.",
+    "Quase! Peça na borda anda de lado e não chega a lugar nenhum, só faz cócegas no mar.",
+    "@dry Da beirada se vê o mar, mas não o jogo! Tente uma casa mais central."
    ],
    "center_good": [
-    "Boa, {nome}. Do centro a peça alcança os dois lados sem esforço.",
-    "O meio do tabuleiro é a faixa de areia firme. Você pisou nela.",
-    "{peca_art} no centro. Daí dá para mirar em qualquer direção.",
-    "@dry Centro ocupado. O adversário vai ter de dar a volta.",
-    "@warm Bom lance. Quem tem o meio escolhe para onde olhar."
+    "Boa, {nome}! Do centro a peça alcança os dois lados sem esforço, feito flecha bem mirada.",
+    "O meio do tabuleiro é a faixa de areia firme, e você pisou nela com estilo!",
+    "{peca_art} no centro! Daí dá para mirar em qualquer direção, que arqueiro feliz.",
+    "@dry Centro ocupado! O adversário vai ter de dar a volta pela praia inteira.",
+    "@warm Que lance bonito! Quem tem o meio escolhe para onde olhar, e você escolheu bem."
    ],
    "center_neutral": [
-    "Chegou perto do centro, mas de lado. Ainda dá para entrar de verdade.",
-    "O lance toca o meio sem ocupar. Metade do caminho, é o que se vê.",
-    "Direção boa. Falta pisar firme nas casas do meio.",
-    "Tem algo de centro aí, mas pouco. Vale insistir."
+    "Chegou perto do centro, mas de lado. Ainda dá para entrar de verdade, é só dar o passo certo!",
+    "O lance toca o meio sem ocupar. Metade do caminho andada, falta só molhar o pé na água!",
+    "Direção boa! Falta pisar firme nas casas do meio, como quem testa a areia.",
+    "Tem algo de centro aí, mas pouco. Vale insistir, que maré forte começa devagar!"
    ],
    "center_poor": [
-    "{peca_art} em {casa} deixa o meio livre. O adversário agradece e ocupa.",
-    "O centro ficou com o outro lado. Dá para chegar de lado e disputar, sem pressa.",
-    "Olhe o meio: ele ficou sem dono. Alguém vai pegar, e não precisa ser o adversário.",
-    "Quase. Um peão no centro teria dado mais maré a seu favor."
+    "{peca_art} em {casa} deixa o meio livre, e o adversário agradece e ocupa. Cuidado com a maré do adversário!",
+    "O centro ficou com o outro lado! Dá para chegar de lado e disputar, igual caranguejo, sem alarde.",
+    "Olhe o meio: ele ficou sem dono! Alguém vai pegar, e não precisa ser o adversário.",
+    "Quase! Um peão no centro teria dado muito mais maré a seu favor, fica a dica."
    ],
    "castle_done": [
-    "Roque feito. Rei no canto e torre solta, as duas coisas de uma vez.",
-    "Bom, {nome}. O rei saiu do meio da maré. Agora ele dorme melhor.",
-    "O rei foi para trás da fila de peões. Abrigo é isso.",
-    "@dry Rei guardado. Menos um assunto para se preocupar."
+    "Roque feito! Rei no canto e torre solta, as duas coisas de uma vez, que jogada.",
+    "Bom, {nome}! O rei saiu do meio da maré e agora ele dorme igual rei de praia, tranquilo.",
+    "O rei foi para trás da fila de peões. Abrigo é isso, um guarda-sol de peões!",
+    "@dry Rei guardado! Menos um assunto para se preocupar na areia."
    ],
    "attack_good": [
-    "{peca_art} mira {alvos}. O adversário vai ter de responder, e quem responde não ataca.",
-    "Boa, {nome}. Ameaça com paciência rende mais que ameaça com pressa.",
-    "De {casa}, {peca_art} pega {alvos} no alcance. Mira boa.",
-    "@dry Flecha armada. O adversário já percebeu.",
-    "@warm Bonito. Você esperou a hora e mirou."
+    "{peca_art} mira {alvos}! O adversário vai ter de responder, e quem responde não ataca.",
+    "Boa, {nome}! Ameaça com paciência rende mais que ameaça com pressa, e você esperou a hora.",
+    "De {casa}, {peca_art} pega {alvos} no alcance! Mira de arqueiro profissional.",
+    "@dry Flecha armada! O adversário já percebeu e está suando na praia.",
+    "@warm Que beleza! Você esperou a hora e mirou, e o alvo nem viu a flecha chegar."
    ],
    "attack_neutral": [
-    "{peca_art} mira {alvos}. O adversário defende com um lance. Veja se há segunda flecha.",
-    "Ameaça pequena. Serve para incomodar, não para decidir.",
-    "Atacou, e deu para ver. Falta uma peça de apoio para a coisa pesar.",
-    "Uma flecha só costuma errar o alvo. Pense em trazer outra."
+    "{peca_art} mira {alvos}! O adversário defende com um lance, então veja se há segunda flecha.",
+    "Ameaça pequena! Serve para incomodar o caranguejo, não para decidir a partida.",
+    "Atacou, e deu para ver! Falta uma peça de apoio para a coisa pesar de verdade.",
+    "Uma flecha só costuma errar o alvo. Pense em trazer outra, que arqueiro bom leva aljava cheia!"
    ],
    "attack_poor": [
-    "{peca_art} foi até {casa} sem o bando. Caranguejo que anda assim vira jantar.",
-    "Ataque com uma peça só é fácil de parar. Convém chegar de lado com reforço.",
-    "A mira estava boa, mas o adversário tapa o alvo com um lance. Esperar a maré teria rendido mais.",
-    "Antes de atacar, {nome}, vale contar quantas peças participam. Aqui era uma."
+    "{peca_art} foi até {casa} sem o bando! Caranguejo que anda assim vira jantar.",
+    "Ataque com uma peça só é fácil de parar. Convém chegar de lado com reforço, em bando!",
+    "A mira estava boa, mas o adversário tapa o alvo com um lance. Esperar a maré teria rendido mais!",
+    "Antes de atacar, {nome}, vale contar quantas peças participam. Aqui era uma só, e flecha sozinha cansa!"
    ],
    "capture_free": [
-    "Peça solta, captura limpa. Você viu o que estava na areia.",
-    "Bom, {nome}. Ninguém protegia aquela peça, e você aproveitou.",
-    "De graça. A maré trouxe, você pegou.",
-    "@dry Material sem custo. O adversário vai anotar para a próxima.",
-    "@warm Olho bom. Capturar o que está sem defesa é um hábito que vale manter."
+    "Peça solta, captura limpa! Você viu o que estava jogado na areia.",
+    "Bom, {nome}! Ninguém protegia aquela peça, e você pescou sem esforço.",
+    "De graça! A maré trouxe, você pegou, e o adversário ficou olhando.",
+    "@dry Material sem custo! O adversário vai anotar para a próxima.",
+    "@warm Olho bom! Capturar o que está sem defesa é um hábito que vale manter."
    ],
    "repeat_poor": [
-    "{peca_art} de novo. Caranguejo anda de lado, mas não fica no mesmo buraco.",
-    "Mesma peça outra vez dá tempo para o adversário se ajeitar. Outra peça pode entrar agora.",
-    "Já tinha mexido nela, {nome}. Quem ainda dorme em casa está esperando a vez.",
-    "@dry Essa peça já conhece o caminho. As outras, nem tanto."
+    "{peca_art} de novo! Caranguejo anda de lado, mas não fica no mesmo buraco.",
+    "Mesma peça outra vez dá tempo para o adversário se ajeitar. Chame outra para a festa na praia!",
+    "Já tinha mexido nela, {nome}! Tem peça em casa esperando a vez, de espreguiçadeira.",
+    "@dry Essa peça já conhece o caminho de cor! As outras, nem tanto."
    ],
    "queen_early_neutral": [
-    "A dama saiu cedo. Segue segura, mas qualquer peça menor vai querer persegui-la.",
-    "Dama em jogo. Fique atento aos cavalos e bispos do outro lado.",
-    "Ela está bem por ora. Cavalos e bispos ainda precisam sair.",
-    "Dama fora cedo costuma gastar lances correndo. Dá para evitar."
+    "A dama saiu cedo! Segue segura, mas qualquer peça menor vai querer persegui-la pela praia.",
+    "Dama em jogo! Fique de olho nos cavalos e bispos do outro lado, sempre à espreita.",
+    "Ela está bem por ora. Cavalos e bispos ainda precisam sair, e a festa só começa com eles!",
+    "Dama fora cedo costuma gastar lances correndo da maré. Dá para evitar, é só ter calma!"
    ],
    "queen_early_poor": [
-    "Dama cedo vira alvo. Uma peça menor ataca, ela foge, e o adversário ganha tempo de graça.",
-    "Cuidado, {nome}. A dama é a peça mais valiosa. Mostrá-la cedo é mostrar a isca.",
-    "Quase. Cavalos e bispos primeiro, dama quando a maré estiver a favor.",
-    "@dry A dama chegou antes de todo mundo. A festa ainda nem começou."
+    "Dama cedo vira alvo! Uma peça menor ataca, ela foge, e o adversário ganha tempo de graça.",
+    "Cuidado, {nome}! A dama é a peça mais valiosa, e mostrá-la cedo é mostrar a isca ao caranguejo.",
+    "Quase! Cavalos e bispos primeiro, e a dama entra quando a maré estiver a favor.",
+    "@dry A dama chegou antes de todo mundo! A festa na praia ainda nem começou."
    ],
    "check_good": [
-    "Xeque que leva a algo. O rei foi obrigado a mexer, e o resto da posição ficou do seu lado.",
-    "Bom, {nome}. O xeque tinha destino, não foi só barulho.",
-    "Xeque com plano. Raro e certo.",
-    "@dry O rei teve de responder. O resto foi consequência."
+    "Xeque que leva a algo! O rei foi obrigado a mexer, e o resto da posição ficou do seu lado.",
+    "Bom, {nome}! O xeque tinha destino, não foi só barulho de onda.",
+    "Xeque com plano! Raro e certo, igual flecha no centro do alvo.",
+    "@dry O rei teve de responder! O resto foi consequência."
    ],
    "check_neutral": [
-    "Xeque. O rei escapa sem muito esforço. Resta ver o que você ganhou com isso.",
-    "Deu xeque, e nada mudou muito. Às vezes só serve para mostrar a mira.",
-    "O xeque não perdeu nada, mas também não ganhou. Confira o que vem depois.",
-    "Xeque dado. Esperar um lance melhor às vezes vale mais."
+    "Xeque! O rei escapa sem muito esforço, e agora resta ver o que você ganhou com isso.",
+    "Deu xeque, e nada mudou muito. Às vezes só serve para mostrar a mira, e mira se afina!",
+    "O xeque não perdeu nada, mas também não ganhou. Confira o que vem depois da onda!",
+    "Xeque dado! Esperar um lance melhor às vezes vale mais, e o arco agradece."
    ],
    "check_poor": [
-    "O xeque foi, mas deixou {peca_art} sem defesa. Flecha que sai deixa o arco vazio.",
-    "Xeque sem plano só empurra o rei para um lugar melhor. Convém pensar no depois.",
-    "Pense no que vem depois do xeque, {nome}. Aqui, a sua peça pagou a conta.",
-    "@dry Xeque por xeque é som sem música."
+    "O xeque foi, mas deixou {peca_art} sem defesa! Flecha que sai deixa o arco vazio.",
+    "Xeque sem plano só empurra o rei para um lugar melhor. Convém pensar no depois, que a maré volta!",
+    "Pense no que vem depois do xeque, {nome}! Aqui, a sua peça pagou a conta do caranguejo.",
+    "@dry Xeque por xeque é som sem música, e a praia pede um bom samba!"
    ],
    "generic_good": [
-    "Lance sólido, {nome}. Dá para ver que houve paciência.",
-    "Bom. A posição segue arrumada.",
-    "Calmo e certo. Prefiro assim.",
-    "@dry Nada de espetacular, e é exatamente isso que funciona.",
-    "@warm Gostei. Cada peça no seu lugar."
+    "Lance sólido, {nome}! Dá para ver que houve paciência, e a maré agradece.",
+    "Bom! A posição segue arrumada como toalha na areia.",
+    "Calmo e certo! Assim se joga na praia.",
+    "@dry Nada de espetacular, e é exatamente isso que funciona!",
+    "@warm Gostei demais! Cada peça no seu lugar, que arrumação bonita."
    ],
    "generic_neutral": [
-    "Lance razoável. Olhe o que o adversário vai querer fazer em seguida.",
-    "O jogo corre devagar. Vigie as peças sem defesa, as suas e as do adversário.",
-    "Tudo certo por enquanto. A maré ainda não decidiu para que lado vai.",
-    "Nem bom, nem ruim. Dá para apertar mais na próxima."
+    "Lance razoável. Olhe o que o adversário vai querer fazer em seguida, de olho na pinça!",
+    "O jogo corre devagar! Vigie as peças sem defesa, as suas e as do adversário.",
+    "Tudo certo por enquanto! A maré ainda não decidiu para que lado vai.",
+    "Nem bom, nem ruim. Dá para apertar mais na próxima, é só afinar a mira!"
    ],
    "generic_poor": [
-    "Tinha lance melhor, {nome}. Olhe o que o adversário está mirando antes de mexer.",
-    "Esse lance rendeu pouco. Tente outro que deixe uma peça melhor ou arme uma ameaça.",
-    "Pergunte ao tabuleiro o que o lance faz de bom. Aqui, ele respondeu pouco.",
-    "Quase. Vale parar um segundo e olhar as casas que o adversário alcança."
+    "Tinha lance melhor, {nome}! Olhe o que o adversário está mirando antes de mexer.",
+    "Esse lance rendeu pouco. Tente outro que deixe uma peça melhor ou arme uma ameaça, que a maré espera!",
+    "Pergunte ao tabuleiro o que o lance faz de bom! Aqui, ele respondeu baixinho, quase um sussurro de onda.",
+    "Quase! Vale parar um segundo e olhar as casas que o adversário alcança, como arqueiro que confere o vento."
    ]
   },
   "CORRECT_FIRST": {
    "dev": [
-    "{nome}, uma observação: ainda tem cavalo e bispo em casa. Dá para sair de lado, sem alarde.",
-    "Cavalos e bispos seguem parados. Peça na toca não alcança nenhum alvo.",
-    "Falta gente em jogo. Traga uma peça para fora quando puder.",
-    "@dry Tem peça na toca com cara de quem pensa em ficar."
+    "{nome}, uma observação: ainda tem cavalo e bispo em casa! Dá para sair de lado, feito caranguejo, sem alarde.",
+    "Cavalos e bispos seguem parados na toca! Peça na toca não alcança nenhum alvo.",
+    "Falta gente em jogo! Traga uma peça para fora quando puder, que a praia está livre.",
+    "@dry Tem peça na toca com cara de quem pensa em ficar!"
    ],
    "king": [
-    "O rei continua no meio, {nome}. O roque o leva para o canto e traz a torre junto.",
-    "Rei no centro é rei exposto. Dá para rocar assim que o caminho abrir.",
-    "Repare no rei: ele está onde as linhas se abrem primeiro. O roque resolve isso.",
-    "@dry Rei no meio da areia, sem abrigo. O roque está ali de graça."
+    "O rei continua no meio, {nome}! O roque o leva para o canto e traz a torre junto, dois por um.",
+    "Rei no centro é rei exposto, igual guarda-sol sem areia. Dá para rocar assim que o caminho abrir!",
+    "Repare no rei: ele está onde as linhas se abrem primeiro. O roque resolve isso, é só rocar!",
+    "@dry Rei no meio da areia, sem abrigo! O roque está ali de graça."
    ],
    "queen": [
-    "{nome}, uma observação: dama cedo gasta lances fugindo. Cavalos e bispos primeiro.",
-    "A dama pode esperar a maré. Quando as peças menores saírem, ela tem mais espaço.",
-    "Dama sozinha na frente vira alvo. Convém trazer outras peças antes.",
-    "@dry A dama mais esperta é a que chega depois."
+    "{nome}, uma observação: dama cedo gasta lances fugindo! Cavalos e bispos primeiro.",
+    "A dama pode esperar a maré! Quando as peças menores saírem, ela tem muito mais espaço.",
+    "Dama sozinha na frente vira alvo. Convém trazer outras peças antes, que arqueiro nunca vai só!",
+    "@dry A dama mais esperta é a que chega depois, com a maré cheia!"
    ],
    "repeat": [
-    "{nome}, uma observação: mexer a mesma peça de novo dá tempo ao adversário. Outra peça espera a vez.",
-    "Essa peça já andou bastante. O resto do time ainda está na areia.",
-    "Dá para trocar de peça agora. O adversário não vai reclamar de um lance a menos.",
-    "@dry Mesma peça outra vez. Ela já conhece a paisagem."
+    "{nome}, uma observação: mexer a mesma peça de novo dá tempo ao adversário! Outra peça espera a vez.",
+    "Essa peça já andou bastante! O resto do time ainda está tomando sol na areia.",
+    "Dá para trocar de peça agora! O adversário não vai reclamar de um lance a menos.",
+    "@dry Mesma peça outra vez! Ela já conhece a paisagem de cor."
    ]
   },
   "CORRECT_AGAIN": {
    "dev": [
-    "Ainda tem peça em casa. Comento uma vez e deixo a maré com você, {nome}.",
-    "A observação segue de pé: mais peças em jogo. Mas a partida é sua.",
-    "@dry Não vou repetir. As peças em casa, por sua vez, vão."
+    "Ainda tem peça em casa! Comento uma vez e deixo a maré com você, {nome}.",
+    "A observação segue de pé: mais peças em jogo! Mas a partida é sua.",
+    "@dry Não vou repetir, prometo! As peças em casa é que não saem mesmo."
    ],
    "king": [
-    "O rei ainda está no meio. Roque ainda cabe. A decisão é sua.",
-    "Roque, {nome}, e só. Depois disso, falo só quando o mar mudar.",
-    "@dry O rei no meio continua lá. Eu também."
+    "O rei ainda está no meio! O roque ainda cabe, mas a decisão é sua.",
+    "Roque, {nome}, e só! Depois disso, falo só quando o mar mudar.",
+    "@dry O rei no meio continua lá! Eu também, na beira da praia."
    ],
    "queen": [
-    "A dama segue na frente. Deixo o assunto com você.",
-    "Só de olho na dama, que vale muito e anda cedo."
+    "A dama segue na frente! Deixo o assunto com você, que o arco é seu.",
+    "Só de olho na dama, que vale muito e anda cedo! Boa sorte na praia."
    ],
    "repeat": [
-    "Mesma peça outra vez. Tudo bem, o jogo é seu.",
-    "Já falei da repetição, {nome}. Fico quieto, observando."
+    "Mesma peça outra vez! Tudo bem, o jogo é seu e a praia é de todos.",
+    "Já falei da repetição, {nome}! Fico quieto, observando as ondas."
    ]
   },
   "CORRECT_ACK": {
    "_": [
-    "Ficou melhor. Deu para ver pela posição.",
-    "Isso, {nome}. A maré virou um pouco a seu favor.",
-    "@dry O ajuste funcionou. Um alívio discreto.",
-    "@warm Bom. Pequeno lance, boa diferença.",
-    "Assim. Sem barulho, mas dá resultado."
+    "Ficou melhor! Deu para ver pela posição, até o caranguejo aplaudiu.",
+    "Isso, {nome}! A maré virou um pouco a seu favor.",
+    "@dry O ajuste funcionou! Um alívio, e discreto.",
+    "@warm Bom! Pequeno lance, grande diferença, igual passo de lado.",
+    "Assim! Sem barulho, mas dá resultado, como onda mansa."
    ]
   },
   "HANGING": {
    "_": [
-    "@stern Maré subindo, {nome}: {peca_art} está sem defesa e na mira. Proteja ou recue.",
-    "Veja a pinça do adversário: dá para capturar {peca_art} agora, e ninguém protege.",
-    "{peca_art} está sem o bando, e o adversário já viu. Convém resolver já.",
-    "@warm Sem pressa, de lado: {peca_art} está sem defesa. Defender ou tirar de lá resolve.",
-    "@dry {peca_art} na areia, sem proteção. A gaivota adversária já avistou."
+    "@stern Maré subindo, {nome}: {peca_art} está sem defesa e na mira! Proteja ou recue.",
+    "Olha a pinça do adversário! Dá para capturar {peca_art} agora, e ninguém protege.",
+    "{peca_art} está sem o bando, e o adversário já viu! Convém resolver já.",
+    "@warm Sem pressa, de lado: {peca_art} está sem defesa! Defender ou tirar de lá resolve.",
+    "@dry {peca_art} na areia, sem proteção! A gaivota adversária já avistou."
    ],
    "lost": [
-    "Foi a peça sem defesa. Acontece. Antes de mexer, vale olhar o que fica sozinho.",
-    "Peça solta é presente. Conferir as duas pontas antes de jogar evita isso.",
-    "@warm Sem drama, {nome}. Quase todo mundo perde uma assim no começo. O hábito de conferir ajuda.",
-    "Tudo bem. A maré leva o que está solto. O que ficou, vale cuidar melhor.",
-    "@dry Uma peça foi com a onda. Da próxima vez, prenda ela antes."
+    "Foi a peça sem defesa. Acontece! Antes de mexer, vale olhar o que fica sozinho.",
+    "Peça solta é presente! Conferir as duas pontas antes de jogar evita isso.",
+    "@warm Sem drama, {nome}! Quase todo mundo perde uma assim no começo, e o hábito de conferir ajuda.",
+    "Tudo bem! A maré leva o que está solto, então da próxima cuide melhor do que ficou.",
+    "@dry Uma peça foi com a onda! Da próxima vez, prenda ela antes."
    ]
   }
  },
  "licoes": [
   {
    "id": "LICAO.l01_abertura.1",
-   "texto": "Garfo do cavalo: um lance, duas peças atacadas. O mar traz uma, a maré leva a outra."
+   "texto": "Garfo do cavalo! Um salto, duas peças na mira: o caranguejo arqueiro adora um tiro duplo."
   },
   {
    "id": "LICAO.l01_acerto.1",
-   "texto": "Garfo à vista: um lance de cavalo e duas peças na mira. Boa pescaria."
+   "texto": "Garfo à vista! Um lance de cavalo e duas peças na mira: isso é pescaria das boas."
   },
   {
    "id": "LICAO.l01_acerto.2",
-   "texto": "Isso. O cavalo chegou de lado e atacou as duas de uma vez."
+   "texto": "Isso! O cavalo chegou de lado, feito caranguejo, e atacou as duas de uma vez."
   },
   {
    "id": "LICAO.l01_ajuda.1",
-   "texto": "Ainda não. Procure a casa de onde o cavalo mira duas peças ao mesmo tempo."
+   "texto": "Ainda não, mas a maré dá outra chance! Procure a casa de onde o cavalo mira duas peças juntas."
   },
   {
    "id": "LICAO.l01_dica.1",
-   "texto": "Olhe o salto do cavalo: de onde ele alcança duas peças?"
+   "texto": "Dica na mão! Olhe o salto do cavalo: de qual casa ele alcança duas peças ao mesmo tempo?"
   },
   {
    "id": "LICAO.l01_fechamento.1",
-   "texto": "Você já pesca com o cavalo. Antes de saltar, conte quantas peças ele alcança."
+   "texto": "Você já pesca com o cavalo, que beleza! Antes de saltar, conte quantas peças ele alcança."
   },
   {
    "id": "LICAO.l02_abertura.1",
-   "texto": "A cravada: a peça atacada não pode sair, porque atrás dela há outra de mais valor."
+   "texto": "A cravada: a peça atacada não sai do lugar, porque atrás dela há outra de mais valor. Pinça firme!"
   },
   {
    "id": "LICAO.l02_acerto.1",
-   "texto": "Cravada certa. A peça de frente não sai, porque a de trás vale mais."
+   "texto": "Cravada certa! A peça da frente não sai, porque a de trás vale mais, e a pinça não solta."
   },
   {
    "id": "LICAO.l02_acerto.2",
-   "texto": "Isso. Você prendeu a peça contra outra de mais valor, com mira firme."
+   "texto": "Isso! Você prendeu a peça contra outra de mais valor, com uma mira de arqueiro de dar inveja."
   },
   {
    "id": "LICAO.l02_ajuda.1",
-   "texto": "Quase. Procure a peça que, se andar, deixa outra mais valiosa exposta."
+   "texto": "Quase, vamos de novo! Procure a peça que, se andar, deixa outra mais valiosa exposta."
   },
   {
    "id": "LICAO.l02_dica.1",
-   "texto": "Siga a linha do bispo, da torre ou da dama: o que há atrás da peça atacada?"
+   "texto": "Siga a linha do bispo, da torre ou da dama e pergunte: o que se esconde atrás da peça atacada?"
   },
   {
    "id": "LICAO.l02_fechamento.1",
-   "texto": "Você já sabe prender uma peça. Procure sempre quem está escondido atrás dela."
+   "texto": "Agora você sabe prender peça, hein! Procure sempre quem está escondido atrás dela."
   },
   {
    "id": "LICAO.l03_abertura.1",
-   "texto": "O espeto é o contrário da cravada: a peça valiosa sai da frente e a de trás fica exposta."
+   "texto": "O espeto é o contrário da cravada: a peça valiosa sai da frente e a de trás fica exposta. Tiro certeiro!"
   },
   {
    "id": "LICAO.l03_acerto.1",
-   "texto": "Espeto armado. A peça valiosa saiu da frente e a de trás ficou na mira."
+   "texto": "Espeto armado! A peça valiosa saiu da frente e a de trás ficou bem na mira da flecha."
   },
   {
    "id": "LICAO.l03_acerto.2",
-   "texto": "Certo. Você atacou a peça maior, e ela teve de deixar a de trás sem guarda."
+   "texto": "Certo! Você atacou a peça maior, e ela teve de deixar a de trás sem guarda: jogada de arqueiro."
   },
   {
    "id": "LICAO.l03_ajuda.1",
-   "texto": "Ainda não. Ataque a peça mais valiosa e veja o que fica atrás dela."
+   "texto": "Ainda não, sem drama! Ataque a peça mais valiosa e veja o que fica escondido atrás dela."
   },
   {
    "id": "LICAO.l03_dica.1",
-   "texto": "Pense ao contrário da cravada: quem sai da frente deixa quem exposto?"
+   "texto": "Pense ao contrário da cravada: quem sai da frente deixa quem exposto na areia?"
   },
   {
    "id": "LICAO.l03_fechamento.1",
-   "texto": "Você viu o espeto. Quando a peça grande é atacada, olhe o que ela deixa para trás."
+   "texto": "Espeto aprendido, que festa! Quando a peça grande for atacada, olhe o que ela deixa para trás."
   },
   {
    "id": "LICAO.l04_abertura.1",
-   "texto": "O ponto fraco do rei é a casa onde só ele guarda. Veja quem mira essa casa."
+   "texto": "O ponto fraco do rei é a casa que só ele guarda. Olhe bem e veja quem consegue mirar aquela casa!"
   },
   {
    "id": "LICAO.l04_acerto.1",
-   "texto": "Isso. O ponto fraco do rei cedeu, e a maré entrou por ali."
+   "texto": "Isso! O ponto fraco do rei cedeu e a maré entrou por ali com tudo."
   },
   {
    "id": "LICAO.l04_acerto.2",
-   "texto": "Certo. Você mirou a casa que só o rei guardava: alvo acertado."
+   "texto": "Certo! Você mirou a casa que só o rei guardava: bem no alvo, arqueiro."
   },
   {
    "id": "LICAO.l04_ajuda.1",
-   "texto": "Quase. Veja quantas peças miram a casa do rei e quantas a guardam."
+   "texto": "Quase! Conte quantas peças miram a casa do rei e quantas a guardam, e a pinça aparece."
   },
   {
    "id": "LICAO.l04_dica.1",
-   "texto": "Procure a casa ao lado do rei adversário que só ele defende."
+   "texto": "Procure a casa ao lado do rei adversário que só ele defende. É por ali que a onda entra."
   },
   {
    "id": "LICAO.l04_fechamento.1",
-   "texto": "Você achou o ponto fraco. Nas aberturas, olhe cedo para essa casa dos dois lados."
+   "texto": "Você achou o ponto fraco, que olho! Nas aberturas, vigie cedo essa casa nos dois lados."
   },
   {
    "id": "LICAO.l05_abertura.1",
-   "texto": "Mate em dois: primeiro o lance que prepara, depois o que fecha. Sem pressa, mas sem sono."
+   "texto": "Mate em dois: primeiro o lance que prepara, depois o que fecha. Dois tiros, e a flecha chega ao alvo!"
   },
   {
    "id": "LICAO.l05_acerto.1",
-   "texto": "Mate em dois, certinho. O lance que prepara abriu espaço para o que fecha."
+   "texto": "Mate em dois, certinho! O lance que prepara abriu espaço para o que fecha."
   },
   {
    "id": "LICAO.l05_acerto.2",
-   "texto": "Isso. Primeiro o golpe que prepara, depois o que fecha: alvo acertado."
+   "texto": "Isso! Primeiro o golpe que prepara, depois o que fecha: dois tiros, um alvo acertado."
   },
   {
    "id": "LICAO.l05_ajuda.1",
-   "texto": "Ainda não. Procure o lance que tira as fugas do rei, e só então o mate."
+   "texto": "Ainda não, mas está perto! Procure o lance que tira as fugas do rei, e só então o mate."
   },
   {
    "id": "LICAO.l05_dica.1",
-   "texto": "Conte as casas livres do rei. O primeiro lance fecha uma, o segundo as outras."
+   "texto": "Conte as casas livres do rei. O primeiro lance fecha uma, e o segundo fecha as outras, como maré subindo."
   },
   {
    "id": "LICAO.l05_fechamento.1",
-   "texto": "Você já enxerga mate em dois. Antes de jogar, conte as fugas do rei."
+   "texto": "Agora você enxerga mate em dois, que máximo! Antes de jogar, conte as fugas do rei."
   },
   {
    "id": "LICAO.l06_abertura.1",
-   "texto": "Mate da escadinha: duas peças de linha, uma fileira de cada vez, até o rei não ter para onde ir."
+   "texto": "Mate da escadinha: duas peças de linha, uma fileira de cada vez, subindo como a maré até o fim!"
   },
   {
    "id": "LICAO.l06_acerto.1",
-   "texto": "Escadinha completa. Duas peças, uma fileira por vez, e o rei sem saída."
+   "texto": "Escadinha completa! Duas peças, uma fileira por vez, e o rei ficou sem saída na areia."
   },
   {
    "id": "LICAO.l06_acerto.2",
-   "texto": "Isso. Cada peça cobre uma fileira, e o rei foi empurrado até a borda."
+   "texto": "Isso! Cada peça cobre uma fileira, e o rei foi empurrado até a borda como onda na praia."
   },
   {
    "id": "LICAO.l06_ajuda.1",
-   "texto": "Quase. Use as duas peças de linha, uma de cada vez, sempre na fileira vizinha."
+   "texto": "Quase, sobe mais um degrau! Use as duas peças de linha, uma de cada vez, na fileira vizinha."
   },
   {
    "id": "LICAO.l06_dica.1",
-   "texto": "Comece pela fileira mais perto do rei: uma peça corta, a outra avança."
+   "texto": "Comece pela fileira mais perto do rei: uma peça corta a fuga e a outra avança, degrau por degrau."
   },
   {
    "id": "LICAO.l06_fechamento.1",
-   "texto": "Você montou a escadinha. Duas peças de linha cortam qualquer fuga do rei."
+   "texto": "Escadinha montada, que subida! Duas peças de linha cortam qualquer fuga do rei."
   },
   {
    "id": "LICAO.l07_abertura.1",
-   "texto": "En passant: o peão captura de lado, só no lance seguinte. Se não fizer na hora, a chance vai embora."
+   "texto": "En passant: o peão captura de lado, só no lance seguinte. Se não fizer na hora, a onda leva a chance!"
   },
   {
    "id": "LICAO.l07_acerto.1",
-   "texto": "En passant na hora certa. A chance passou rápido, e você a pegou."
+   "texto": "En passant na hora certa! A chance passou rápido e você a pegou, igual caranguejo."
   },
   {
    "id": "LICAO.l07_acerto.2",
-   "texto": "Certo. O peão capturou de lado, no lance seguinte ao do avanço."
+   "texto": "Certo! O peão capturou de lado, no lance seguinte ao do avanço: um passo de lado perfeito."
   },
   {
    "id": "LICAO.l07_ajuda.1",
-   "texto": "Ainda não. O en passant só vale logo depois do peão adversário avançar duas casas."
+   "texto": "Ainda não! O en passant só vale logo depois que o peão adversário avança duas casas."
   },
   {
    "id": "LICAO.l07_dica.1",
-   "texto": "Olhe o peão que acabou de andar duas casas ao lado do seu. Dá para capturá-lo de lado."
+   "texto": "Olhe o peão que acabou de andar duas casas ao lado do seu. Dá para capturá-lo de lado, feito caranguejo!"
   },
   {
    "id": "LICAO.l07_fechamento.1",
-   "texto": "Você viu o en passant. Ele só existe por um lance, então repare nele cedo."
+   "texto": "Você pegou o en passant, que reflexo! Ele só existe por um lance, então repare cedo."
   },
   {
    "id": "LICAO.l08_abertura.1",
-   "texto": "Mate do corredor em dois: o rei preso atrás dos próprios peões. Prepare o golpe e depois feche."
+   "texto": "Mate do corredor em dois: o rei preso atrás dos próprios peões. Prepare o golpe e depois feche a porta!"
   },
   {
    "id": "LICAO.l08_acerto.1",
-   "texto": "Mate do corredor. O rei ficou preso atrás dos próprios peões, sem para onde ir."
+   "texto": "Mate do corredor! O rei ficou preso atrás dos próprios peões, sem ter para onde correr."
   },
   {
    "id": "LICAO.l08_acerto.2",
-   "texto": "Isso. Você preparou o golpe e fechou o corredor, com mira firme."
+   "texto": "Isso! Você preparou o golpe e fechou o corredor, com mira firme de arqueiro."
   },
   {
    "id": "LICAO.l08_ajuda.1",
-   "texto": "Quase. Olhe a última fileira: quem a guarda e que lance prepara o golpe?"
+   "texto": "Quase! Olhe a última fileira: quem a guarda e que lance prepara o golpe?"
   },
   {
    "id": "LICAO.l08_dica.1",
-   "texto": "O rei não tem fuga atrás dos peões. Leve uma torre ou dama até a última fileira."
+   "texto": "O rei não tem fuga atrás dos peões. Leve uma torre ou a dama até a última fileira e arme a flecha!"
   },
   {
    "id": "LICAO.l08_fechamento.1",
-   "texto": "Você fechou o corredor. No seu jogo, abra uma saída para o seu rei."
+   "texto": "Corredor fechado, que mira! No seu jogo, abra uma saída para o seu rei."
   },
   {
    "id": "LICAO.l09_abertura.1",
-   "texto": "Nesta partida, torre e rei contra rei. Corte o rei adversário fileira por fileira, como a maré sobe."
+   "texto": "Nesta partida, torre e rei contra rei! Corte o rei adversário fileira por fileira, como a maré sobe."
   },
   {
    "id": "LICAO.l10_abertura.1",
-   "texto": "Nesta partida, o peão corre. Conte as casas: o rei adversário alcança ou não?"
+   "texto": "Nesta partida o peão corre! Conte as casas: o rei adversário alcança ou não?"
   },
   {
    "id": "LICAO.l11_abertura.1",
-   "texto": "Nesta partida, a dama ataca duas coisas de uma vez. Procure o lance que dá trabalho em dois lados."
+   "texto": "Nesta partida, a dama ataca duas coisas de uma vez! Procure o lance que dá trabalho nos dois lados."
   },
   {
    "id": "LICAO.l12_abertura.1",
-   "texto": "Nesta partida você está com uma peça a mais. Com vantagem, troque peças e simplifique."
+   "texto": "Nesta partida você está com uma peça a mais! Com vantagem, troque peças e simplifique, sem medo."
   },
   {
    "id": "LICAO.l13_abertura.1",
-   "texto": "Nesta partida jogamos a Abertura Italiana: centro, bispo na diagonal e cavalo fora."
+   "texto": "Nesta partida jogamos a Abertura Italiana: centro, bispo na diagonal e cavalo fora. Vamos nessa!"
   },
   {
    "id": "LICAO.l14_abertura.1",
-   "texto": "Nesta partida, cuidado com o mate do pastor. Defenda o ponto fraco e não caia na armadilha."
+   "texto": "Nesta partida, cuidado com o mate do pastor! Defenda o ponto fraco e não caia na armadilha da pinça."
   },
   {
    "id": "LICAO.l15_abertura.1",
-   "texto": "Nesta partida jogamos o peão da dama: centro firme, peças atrás dele e sem pressa."
+   "texto": "Nesta partida jogamos o peão da dama: centro firme, peças atrás dele e calma de maré. Vamos!"
   },
   {
    "id": "LICAO.geral_abertura.1",
-   "texto": "Vamos rever posições em que você errou antes. Uma de cada vez, sem pressa."
+   "texto": "Vamos rever posições em que você errou antes! Uma de cada vez, sem pressa, que a maré espera."
   },
   {
    "id": "LICAO.geral_acerto.1",
-   "texto": "Isso. Viu o lance de lado, que é o que quase ninguém vê."
+   "texto": "Isso! Viu o lance de lado, que quase ninguém vê, com mira de caranguejo arqueiro."
   },
   {
    "id": "LICAO.geral_acerto.2",
-   "texto": "Certo. Sem pressa e sem erro, do jeito que a maré gosta."
+   "texto": "Certo, sem pressa e sem erro, do jeito que a maré gosta! Flecha no alvo."
   },
   {
    "id": "LICAO.geral_ajuda.1",
-   "texto": "Ainda não. Olhe de novo a posição: quem ataca quem?"
+   "texto": "Ainda não, respire e olhe de novo! Quem ataca quem nessa posição?"
   },
   {
    "id": "LICAO.geral_dica.1",
-   "texto": "Olhe a posição de lado. Quem ataca, quem defende e onde há espaço?"
+   "texto": "Dica quentinha! Olhe a posição de lado: quem ataca, quem defende e onde há espaço?"
   },
   {
    "id": "LICAO.geral_fechamento.1",
-   "texto": "Lição feita. A próxima já está esperando, e a maré não vai embora."
+   "texto": "Lição feita, parabéns! A próxima já está esperando, e a maré não vai embora."
   },
   {
    "id": "LICAO.geral_revisao.1",
-   "texto": "Esta lição já está feita. Treine de novo quando quiser."
+   "texto": "Esta lição já está feita, mas pode vir de novo! Treine quando quiser, que a praia é sua."
   }
  ],
  "bordoes": [
   {
    "id": "BORDAO.acerto.1",
-   "texto": "Flecha certeira.",
+   "texto": "Flecha certeira!",
    "tag": "playful"
   },
   {
    "id": "BORDAO.acerto.2",
-   "texto": "Alvo acertado.",
+   "texto": "Alvo acertado!",
    "tag": "playful"
   },
   {
    "id": "BORDAO.acerto.3",
-   "texto": "Boa pescaria.",
+   "texto": "Boa pescaria!",
    "tag": "playful"
   },
   {
    "id": "BORDAO.acerto.4",
-   "texto": "Mira firme.",
+   "texto": "Mira firme!",
    "tag": "playful"
   },
   {
    "id": "BORDAO.alerta.1",
-   "texto": "Olha a onda chegando.",
+   "texto": "Olha a onda chegando!",
    "tag": "concerned"
   },
   {
    "id": "BORDAO.alerta.2",
-   "texto": "Pinça pronta.",
+   "texto": "Pinça pronta!",
    "tag": "concerned"
   },
   {
    "id": "BORDAO.alerta.3",
-   "texto": "Alvo à vista, cuidado.",
+   "texto": "Alvo à vista, cuidado!",
    "tag": "concerned"
   },
   {
    "id": "BORDAO.alerta.4",
-   "texto": "Maré mudou.",
+   "texto": "Maré mudou!",
    "tag": "concerned"
   },
   {

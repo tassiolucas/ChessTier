@@ -361,7 +361,7 @@ Traços de Sarah, Phael e Lia vêm do código (`CoachPersonas`). Os outros 10 s�
 | Tutor | Andar / Elo | Tema (mapa) | Calor | Humor | Exigência | Registro |
 |---|---|---|---:|---:|---:|---|
 | Sarah | 1 · 0–400 | Gatos, Rua dos Gatos | 0,75 | 0,40 | 0,50 | voz do app |
-| Raffi | 2 · 400–800 | Praia, caranguejos arqueiros | 0,70 | 0,50 | 0,45 | voz do app |
+| Raffi | 2 · 400–800 | Praia, caranguejos arqueiros | 0,85 | 0,80 | 0,35 | voz do app |
 | Carol | 3 · 800–1000 | Laboratório, química | 0,70 | 0,45 | 0,55 | voz do app |
 | Roberto | 4 · 1000–1200 | Ginásio, jogos de luta | 0,60 | 0,40 | 0,65 | voz do app |
 | Lygia | 5 · 1200–1400 | Estádio, futebol | 0,65 | 0,55 | 0,55 | voz do app |
@@ -983,7 +983,7 @@ Clipes curtos tocados antes de 1 em cada 3 falas, combinando com o evento (seç�
 | Tutor | Tema | Acerto | Alerta | Calma | Car. |
 |---|---|---|---|---|---:|
 | Sarah (andar 1) | Gatos, rua, sol | Miau, olha só. · Pulo certeiro. · Ronrom de aprovação. · Esse foi de gata esperta. | Orelha em pé. · Bigode atento. · Cuidado com a pata. · Gato no telhado, olha. | Calma, um passo de cada vez. · Sem pressa, a gente pensa. · Respire fundo, a gente resolve. · Gato cai de pé, você também. | 254 |
-| Raffi (2) | Praia, caranguejos arqueiros | Flecha certeira. · Alvo acertado. · Boa pescaria. · Mira firme. | Olha a onda chegando. · Pinça pronta. · Alvo à vista, cuidado. · Maré mudou. | Maré baixa, respire. · Passo de lado também chega. · Areia fofa, passo firme. · A onda volta. | 205 |
+| Raffi (2) | Praia, caranguejos arqueiros | Flecha certeira! · Alvo acertado! · Boa pescaria! · Mira firme! | Olha a onda chegando! · Pinça pronta! · Alvo à vista, cuidado! · Maré mudou! | Maré baixa, respire. · Passo de lado também chega. · Areia fofa, passo firme. · A onda volta. | 205 |
 | Carol (3) | Laboratório, química | Reação perfeita. · Mistura certa. · Resultado ótimo. · Hipótese confirmada. | Cuidado com a mistura. · Reação instável. · Atenção ao experimento. · Perigo de explosão. | Equilíbrio químico, calma. · Refaça o experimento. · Todo erro vira dado. · Respire, anote e tente de novo. | 244 |
 | Roberto (4) | Ginásio, jogos de luta | Golpe limpo. · Ponto para você. · Combo bonito. · Esquiva perfeita. | Guarda alta. · Atenção ao contra-ataque. · Olha o gancho. · Cuidado com o canto do ringue. | Respire, próximo round. · Levantou, tá valendo. · Volte para o centro do ringue. · Gongo, recomece. | 229 |
 | Lygia (5) | Estádio, futebol | Lance de craque. · Passe certeiro. · Gol à vista. · Jogada ensaiada. | Marcação cerrada. · Olha o contra-ataque. · Cuidado com a linha. · Defesa atenta. | Segundo tempo é longo. · Recupere a posse, calma. · Respire, dá para virar. · Jogo é jogo. | 212 |

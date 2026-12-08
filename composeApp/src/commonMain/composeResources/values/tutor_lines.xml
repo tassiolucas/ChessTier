@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Tutor lines for floors 2-12 (#127): intro, challenge, win, lose, exam day. Move comments live in files/coach/<id>/pt-BR.json -->
-    <string name="intro_greeting_raffi">Oi. Eu sou o Raffi. Aqui na Praia dos Mil Passos tudo anda de lado e ninguém tem pressa. A gente aprende a mirar: ataque duplo, cravada, espeto e mate de torre.</string>
-    <string name="tutor_raffi_challenge">A maré está boa. Vamos ver como você mira.</string>
-    <string name="tutor_raffi_win">Você chegou de lado e eu nem vi. Leve a insígnia. A Carol espera no Laboratório das Cores, com perguntas.</string>
-    <string name="tutor_raffi_lose">A maré virou para o meu lado. Ela volta. Quando quiser, jogamos de novo.</string>
-    <string name="intro_greeting_exam_raffi">Chegou o seu desafio. Respire, escolha o alvo e mire sem pressa.</string>
+    <string name="intro_greeting_raffi">Oi, eu sou o Raffi! Aqui na Praia dos Mil Passos a gente anda de lado, ri alto e acerta o alvo. Vem aprender a mirar: ataque duplo, cravada, espeto e mate de torre!</string>
+    <string name="tutor_raffi_challenge">A maré está ótima para o seu desafio! Prepare o arco e mostre como você mira.</string>
+    <string name="tutor_raffi_win">Você chegou de lado e eu nem vi, que golpe! Leve a insígnia. A Carol espera no Laboratório das Cores, com perguntas.</string>
+    <string name="tutor_raffi_lose">A maré virou para o meu lado! Mas ela sempre volta, e eu adoro uma revanche. Quando quiser, jogamos de novo.</string>
+    <string name="intro_greeting_exam_raffi">Chegou o seu desafio! Respire, escolha o alvo e mire sem pressa, que eu vibro daqui.</string>
     <string name="intro_greeting_carol">Oi! Eu sou a Carol, e este é o Laboratório das Cores. Aqui a gente mistura peças e vê o que acontece: padrões de mate, ataque descoberto, xeque duplo e como tirar o defensor.</string>
     <string name="tutor_carol_challenge">Hora do experimento! O que acontece se jogarmos?</string>
     <string name="tutor_carol_win">Que reação! Você acertou a proporção. Aqui está a insígnia. O Roberto espera no Ginásio do Último Round, e ele não faz perguntas.</string>

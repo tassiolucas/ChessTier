@@ -959,6 +959,12 @@
     "status": "pendente",
     "ultima_evidencia": "em PR: SarahApresentaUmaVezTest (vermelho na main, verde com a correção); falta o vídeo no aparelho."
   },
+  "AC-TUT-13": {
+    "issue": "#900",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "em PR: RaffiTomEnergicoTest (vermelho sem a correção, verde com ela); prints em docs/design/900-raffi-tom."
+  },
   "AC-VID-01": {
     "issue": "#283, #282 (aberta, duplicada?), #397 (PR #414, #499)",
     "roteiro": "maestro",
