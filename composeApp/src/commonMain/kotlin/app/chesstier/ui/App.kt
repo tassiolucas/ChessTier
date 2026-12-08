@@ -141,6 +141,11 @@ fun ChessTierApp(
                 facade.beginTrailMatch(trail.lessons[launchAction.number - 1], trail)
                 stack = stack.push(Destination.Match())
             }
+            is app.chesstier.navigation.LaunchAction.OpenChallenge -> {
+                // Same two steps as the challenge card (TrainingActions.onChallenge): mark the challenge, then the match with the floor's tutor.
+                facade.beginChallenge(launchAction.floor)
+                stack = stack.push(Destination.Match(launchAction.opponent.id))
+            }
             app.chesstier.navigation.LaunchAction.OpenLastReview ->
                 if (facade.openReview(facade.recentGames.value.firstOrNull())) stack = stack.push(Destination.Match())
             // The puzzle screen reads it (autoSolve below): nothing to start here.

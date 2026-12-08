@@ -12,7 +12,7 @@ adb shell am start -n chesstier.app/app.chesstier.MainActivity -e target puzzle/
 
 - Os parâmetros vêm da query do URI ou dos extras do intent (mesmo nome; a query vence). Qualquer parâmetro já pula as boas-vindas.
 - **A semente é gravada na partida do processo**, antes de o app ler o disco. Para trocar de estado: `am force-stop chesstier.app` (ou `stopApp` no Maestro) e abrir de novo. Intent para app já aberto não semeia.
-- **Hosts**: `open/<alvo>` (abre a tela) e `seed` (só semeia e abre o início); os dois estão no manifest do APK debug do CI (conferido no `apk-debug` do #844 com `apkanalyzer manifest print`: `chesstier-debug` com hosts `open` e `seed`, `debuggable=true`, pacote `chesstier.app`). Com o app já aberto o intent chega sem semear (só a partida do processo semeia): `am force-stop chesstier.app` antes, ou `clearState`/`stopApp` no Maestro. Se o filtro "não resolve", o APK não é o do SHA do PR (use `scripts/work/qa/apk-do-sha.sh <PR>`, que confere o `SHA` do artefato).
+- **Hosts**: `open/<alvo>` (abre a tela), `seed` (só semeia e abre o início) e `challenge?floor=N` (abre o desafio do andar, seção abaixo); os dois estão no manifest do APK debug do CI (conferido no `apk-debug` do #844 com `apkanalyzer manifest print`: `chesstier-debug` com hosts `open` e `seed`, `debuggable=true`, pacote `chesstier.app`). Com o app já aberto o intent chega sem semear (só a partida do processo semeia): `am force-stop chesstier.app` antes, ou `clearState`/`stopApp` no Maestro. Se o filtro "não resolve", o APK não é o do SHA do PR (use `scripts/work/qa/apk-do-sha.sh <PR>`, que confere o `SHA` do artefato).
 - **1ª visita ao andar 2 (Raffi, #844):** `floor=2` (com `elo` opcional entre 400 e 799) vence o andar 1 e **não apresenta o Raffi** (só `presented=raffi` ou lições começadas apresentam; o Dev Mode não conta). Receita: `force-stop`, `open/lessons?floor=2&elo=500&firstSteps=1&games=4`, tocar o cartão do Raffi: abre o **banner de apresentação** (sem "Rever apresentação": o filme é só da Sarah); "Começar as lições" abre a lição 1 com a fala de abertura dele; voltar cai na lista, cabeçalho "ANDAR 2 · ELO 400–800". Segunda visita ao cartão: a lista. Para pular o banner: `presented=raffi`.
 - Valor inválido de semente derruba a abertura com `chesstier-debug: parâmetro de semente inválido` no logcat (nada é semeado pela metade). Alvo inválido abre o início normal.
 - A semente **sobrescreve** só o que foi pedido; o resto do estado fica. Para partir do zero: `pm clear` / `clearState`.
@@ -94,6 +94,22 @@ Alvo com parâmetros inválidos (`free-match` com `fen` ruim, `puzzle/9`, `lesso
 | `help` | `help` |
 
 (`welcome`, `board-picker` e as telas de fim de lição continuam manuais, como no mapa.)
+
+## Desafio do tutor de um andar (AC-DEV-05, #895)
+
+```
+adb shell am force-stop chesstier.app
+adb shell am start -a android.intent.action.VIEW -d 'chesstier-debug://challenge?floor=2' chesstier.app
+```
+
+Libera e abre **direto a partida do desafio** do tutor do andar `N` (1..12), sem jogar as lições nem balançar o Dev Mode. Antes, `lessons?floor=2` deixava o cartão do desafio do Raffi travado.
+
+- **Semente**: andares abaixo de `N` vencidos, andar `N` com o desafio aberto (4 lições feitas, como no jogo real), acima de `N` travados. Como toda semente, é gravada na partida do processo: faça `force-stop` antes.
+- **Ação**: marca o desafio do andar (`beginChallenge`, a vitória dá a insígnia) e abre a partida contra o tutor do andar (1 Sarah, 2 Raffi, ...). Voltar cai na lista de Aulas.
+- `floor` é obrigatório e vai de 1 a 12; ausente ou fora disso **não abre nada** (e a semente é recusada), em vez de abrir o tutor errado.
+- Para só deixar o cartão aberto e tocar nele na lista, use a semente comum e o Dev Mode; este link é o caminho curto.
+- **Só no debug**: o host `challenge` está só no `src/debug/AndroidManifest.xml`, e o release tem o stub que ignora qualquer intent (`DebugLaunchReleaseGuardTest`, `the challenge deep link exists only in the debug source set_ACDEV05`). O app do teste interno da Play (Dev Mode ligado, mas não debuggable) também **não** tem o link.
+- Cobertura: `DebugChallengeLaunchTest` (andares 1 a 12 abrem o desafio certo, semente abre o cartão, `floor` inválido não abre nada).
 
 ## APK debug pronto do SHA (#815, #816)
 

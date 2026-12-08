@@ -112,5 +112,26 @@ class DebugLaunchReleaseGuardTest {
         assertTrue("fala" !in stub && "DebugFreeSpeech" !in stub, "release stub must not know the forced speech")
         assertTrue("\"fala\"" in File(src, "androidDebug/kotlin/app/chesstier/DebugLaunch.kt").readText())
     }
-}
 
+    /** AC-DEV-05 (#895): o link `chesstier-debug://challenge` existe só no manifesto e no código debug; o release não o declara nem o resolve. */
+    @Test
+    fun `the challenge deep link exists only in the debug source set_ACDEV05`() {
+        assertTrue("android:host=\"challenge\"" in File(src, "debug/AndroidManifest.xml").readText())
+        listOf("androidMain", "release").map { File(src, "$it/AndroidManifest.xml") }.filter { it.exists() }
+            .forEach { assertTrue("challenge" !in it.readText(), "${it.path} must not declare the challenge host") }
+        val stub = File(src, "androidRelease/kotlin/app/chesstier/DebugLaunch.kt").readText()
+        assertTrue("challenge" !in stub.lowercase() && "CHALLENGE_HOST" !in stub, "release stub must not know the challenge link")
+        // Só o código debug lê o host; o resto de produção só conhece o tipo inerte (LaunchTarget/ação/semente).
+        assertEquals(listOf("composeApp/src/androidDebug/kotlin/app/chesstier/DebugLaunch.kt"), allMentions("CHALLENGE_HOST").filter { "/androidDebug/" in it })
+        assertEquals(
+            listOf("shared/src/commonMain/kotlin/app/chesstier/navigation/LaunchTarget.kt"),
+            mentions("CHALLENGE_HOST"),
+        )
+        assertEquals(listOf("shared/src/commonMain/kotlin/app/chesstier/qa/DebugSeed.kt"), mentions("forChallenge").filter { it.endsWith("DebugSeed.kt") })
+    }
+
+    private fun allMentions(marker: String): List<String> =
+        File("..").walkTopDown().onEnter { it.name != "build" && it.name != ".git" && it.name != ".gradle" }
+            .filter { it.isFile && it.extension == "kt" && it.readText().contains(marker) }
+            .map { it.invariantSeparatorsPath.removePrefix("../").let { p -> if (p.startsWith("src/")) "composeApp/$p" else p } }.sorted().toList()
+}

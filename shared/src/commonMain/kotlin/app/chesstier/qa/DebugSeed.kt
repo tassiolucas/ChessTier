@@ -15,6 +15,7 @@ import app.chesstier.game.freeTutorElo
 import app.chesstier.journey.CommonBoardSet
 import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.JourneyProgress
+import app.chesstier.journey.LESSONS_TO_OPEN_CHALLENGE
 import app.chesstier.journey.Roster
 import app.chesstier.knowledge.KnowledgeProgress
 import app.chesstier.knowledge.KnowledgeState
@@ -59,6 +60,8 @@ data class DebugSeed(
      * produto (`TutorPresentation.presented`) exige o vídeo visto, `completed > 0` ou posição resolvida, e `firstSteps` sozinho não é nenhum deles.
      */
     val presented: List<String>? = null,
+    /** AC-DEV-05: with [floor], that floor's challenge card is open (4 lessons done) instead of the floor just unlocked. */
+    val challengeOpen: Boolean = false,
 ) {
     val isEmpty: Boolean get() = this == DebugSeed()
 
@@ -72,7 +75,7 @@ data class DebugSeed(
         elo?.let { profile = profile.copy(estimatedRating = it) }
         gamesPlayed?.let { profile = profile.copy(gamesPlayed = it) }
         repo.saveProfile(profile)
-        atFloor?.let { repo.saveJourney(journeyAt(it)) }
+        atFloor?.let { repo.saveJourney(journeyAt(it, challengeOpen)) }
         if (completed != null || firstSteps != null) {
             val done = completed ?: 0
             repo.saveLessonProgress(
@@ -125,9 +128,21 @@ data class DebugSeed(
         fun floorForElo(elo: Int): Int = Roster.all.firstOrNull { elo < it.eloMax }?.floor ?: Roster.FLOORS
 
         /** Journey standing on [floor]: every floor below it won, [floor] open, the rest locked. */
-        fun journeyAt(floor: Int): JourneyProgress = JourneyProgress(
-            List(Roster.FLOORS) { i -> if (i + 1 < floor) FloorProgress.Won else if (i + 1 == floor) FloorProgress.Unlocked else FloorProgress.Locked },
+        fun journeyAt(floor: Int, challengeOpen: Boolean = false): JourneyProgress = JourneyProgress(
+            List(Roster.FLOORS) { i ->
+                when {
+                    i + 1 < floor -> FloorProgress.Won
+                    i + 1 == floor -> if (challengeOpen) FloorProgress.ChallengeOpen(LESSONS_TO_OPEN_CHALLENGE) else FloorProgress.Unlocked
+                    else -> FloorProgress.Locked
+                }
+            },
         )
+
+        /** The seed of `challenge?floor=N` (AC-DEV-05): floor N standing with its challenge open; null when `floor` is missing or invalid. */
+        fun forChallenge(params: Map<String, String>): DebugSeed? {
+            val floor = params["floor"]?.toIntOrNull()?.takeIf { it in 1..Roster.FLOORS } ?: return null
+            return DebugSeed(floor = floor, challengeOpen = true)
+        }
 
         private class Opt<T>(val value: T?)
 
