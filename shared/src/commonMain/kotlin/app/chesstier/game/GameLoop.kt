@@ -68,7 +68,7 @@ class GameLoop(
     private val settleMs: Long = if (board is MockChessnutBoard) 0 else DEFAULT_SETTLE_MS,
     private val ambiguityGraceMs: Long = if (board is MockChessnutBoard) 0 else DEFAULT_GRACE_MS,
     private val opponentName: String = "Oponente",
-    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+    private val scope: CoroutineScope = app.chesstier.platform.backgroundScope(Dispatchers.Default),
     val timeControl: TimeControl? = TimeControl.DEFAULT,
     private val timeSource: TimeSource = SystemTimeSource,
     /** Position the game starts from; null = the initial one. A custom one is only played on the screen board. */

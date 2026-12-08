@@ -83,7 +83,7 @@ fun clockText(seconds: Int): String = stringResource(Res.string.academy_tactics_
  * An Activity recreation (font scale, theme, language, a rotation the manifest does not absorb) drops the composition, not this.
  * One entry only, keyed by the token the screen saves: opening another session replaces it, so a new entry never resumes an old run.
  */
-class TacticsPlaySessions(private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)) {
+class TacticsPlaySessions(private val scope: CoroutineScope = app.chesstier.platform.backgroundScope(Dispatchers.Default)) {
     class Entry internal constructor(val token: String) {
         // Flows, not snapshot state: the load runs off Main and the screen collects inside its own composition, so the
         // result reaches it even when no global snapshot notification does (it did not in the landscape screenshot run).
