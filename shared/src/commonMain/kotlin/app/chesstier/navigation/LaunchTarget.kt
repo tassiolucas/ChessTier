@@ -31,6 +31,14 @@ sealed interface LaunchAction {
     /** Like [SolvePuzzle] (`puzzle/<N>?solve=1&fala=longa`), and once solved the coach says a known LONG line (several clips) so a tap on "Próxima posição" always lands on a speech in progress (AC-VOZ-05). */
     data object SolvePuzzleLongSpeech : LaunchAction
 
+    /** `challenge?floor=N` (debug, AC-DEV-05): goes straight to the tutor challenge match of [floor], whose card the seed left open. */
+    data class OpenChallenge(val floor: Int) : LaunchAction {
+        init { require(floor in 1..app.chesstier.journey.Roster.FLOORS) { "invalid challenge floor: $floor" } }
+
+        /** The tutor of that floor: the opponent of the match. */
+        val opponent: app.chesstier.journey.Opponent get() = app.chesstier.journey.Roster.forFloor(floor)!!
+    }
+
     /** `lessons/trail?scroll=top|bottom` (debug): the list of 15 lessons opens at that [end] instead of at the next lesson. */
     data class ScrollLessons(val end: app.chesstier.qa.DebugListScroll) : LaunchAction
 }
@@ -53,6 +61,19 @@ object LaunchTarget {
 
     /** Debug `fen=` value standing for the initial position. */
     private const val START_POSITION = "startpos"
+
+    /** Host of the debug deep link `challenge?floor=N` (AC-DEV-05). */
+    const val CHALLENGE_HOST = "challenge"
+
+    /**
+     * The scripted start of `challenge?floor=N`: the Aulas tab under the tutor challenge match of floor N (1..12).
+     * Null when `floor` is missing or not a floor, so a typo opens nothing instead of the wrong tutor.
+     * The seed that opens the card is the debug seed's `forChallenge`.
+     */
+    fun challenge(params: Map<String, String>): LaunchRequest? {
+        val floor = params["floor"]?.toIntOrNull()?.takeIf { it in 1..app.chesstier.journey.Roster.FLOORS } ?: return null
+        return LaunchRequest(BackStack(Destination.LessonsMap), skipWelcome = true, action = LaunchAction.OpenChallenge(floor))
+    }
 
     fun resolve(target: String?): BackStack? {
         val parts = target?.split('/') ?: return null

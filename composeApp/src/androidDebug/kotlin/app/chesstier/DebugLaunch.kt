@@ -32,6 +32,8 @@ private fun paramsOf(intent: Intent): Map<String, String> {
  */
 internal fun debugLaunchFrom(intent: Intent?): LaunchRequest? {
     intent ?: return null
+    // `chesstier-debug://challenge?floor=N` (AC-DEV-05): the challenge of floor N, card open, straight into the match.
+    if (intent.data?.let { it.scheme == SCHEME && it.host == LaunchTarget.CHALLENGE_HOST } == true) return LaunchTarget.challenge(paramsOf(intent))
     val uri = intent.data?.takeIf { it.scheme == SCHEME && (it.host == "open" || it.host == "seed") }
     val target = if (uri?.host == "seed") "home" else uri?.path?.trim('/') ?: intent.getStringExtra(EXTRA_TARGET)
     val stack = LaunchTarget.resolve(target) ?: return null
@@ -53,6 +55,11 @@ internal fun debugLaunchFrom(intent: Intent?): LaunchRequest? {
  */
 internal fun debugSeedFrom(context: Context, intent: Intent?) {
     intent ?: return
+    if (intent.data?.let { it.scheme == SCHEME && it.host == LaunchTarget.CHALLENGE_HOST } == true) {
+        val seed = DebugSeed.forChallenge(paramsOf(intent)) ?: error("chesstier-debug: challenge exige floor=1..12: ${paramsOf(intent)}")
+        runBlocking { seed.apply(SharedPreferencesStore(context)) }
+        return
+    }
     val params = paramsOf(intent).filterKeys { it in DebugSeed.KEYS }
     if (params.isEmpty()) return
     val seed = DebugSeed.parse(params) ?: error("chesstier-debug: parâmetro de semente inválido: $params")
