@@ -120,14 +120,14 @@ internal suspend fun replayMoves(game: GoldenGame, engine: AnalysisEngine, perso
 
 /** As metas da seção 3.6 da spec, medidas no nível do diretor (o texto final vem do catálogo, I4/I5). */
 internal class Section36(val replays: List<GoldenReplay>) {
-    private val generic = setOf(Intent.OPINION, Intent.OPPONENT_INTENT, Intent.OPPONENT_SLIP)
+    private val generic = setOf(Intent.OPPONENT_INTENT, Intent.OPPONENT_SLIP)
     val plies = replays.sumOf { it.plies }
     val spoken = replays.flatMap { r -> r.spoken.map { r.game.id to it } }
 
     /** Falas por meio-lance (meta 20% a 30%). */
     val rate: Double get() = spoken.size.toDouble() / plies
 
-    /** Elogio sem conceito, opinião solta e outras falas de relógio (meta 0). F6 é evento da spec e fica de fora. */
+    /** Elogio sem conceito e outras falas de relógio (meta 0). F6 é evento da spec e fica de fora. A opinião (#241, AC-TUT-02) é pedido do Dono e fica de fora. */
     val genericCount get() = spoken.count { (_, s) -> s.spec.intent in generic || (s.spec.intent == Intent.PRAISE && s.spec.focus == null) }
 
     /** Elogio com o jogador ≤ 15% e sem melhora de pelo menos 6 pontos (meta 0). */

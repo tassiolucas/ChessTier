@@ -139,6 +139,7 @@ class CommentaryDirector(
     private var lastTeachPly = NEVER
     private var lastPlainCommentPly = NEVER
     private var playerMoves = 0
+    private var lastOpinionMove = 0
     private var previous: MoveInsight? = null
     private val winByPly = mutableMapOf<Int, Double>()
     private val materialByPly = mutableMapOf<Int, Int>()
@@ -178,6 +179,7 @@ class CommentaryDirector(
         lastTeachPly = NEVER
         lastPlainCommentPly = NEVER
         playerMoves = 0
+        lastOpinionMove = 0
         previous = null
         winByPly.clear()
         materialByPly.clear()
@@ -265,8 +267,11 @@ class CommentaryDirector(
         track(insight)
         val chosen = winner ?: return null
         chosen.commit()
-        lastSpeakPly = insight.ply
-        lastSpokenEvent = chosen.event
+        // A opinião é comentário de fundo (#241): não ocupa a janela das falas da spec (a próxima fala de evento não espera por ela).
+        if (chosen.spec.intent != Intent.OPINION) {
+            lastSpeakPly = insight.ply
+            lastSpokenEvent = chosen.event
+        }
         chosen.event?.let { lastByEvent[it] = insight.ply }
         if (chosen.eventClass == EventClass.B) burst.addLast(insight.ply)
         return remember(chosen.spec)
@@ -342,6 +347,7 @@ class CommentaryDirector(
         correct?.let { (intent, theme) ->
             add(Candidate(null, EventClass.C, spec(intent, i, null, Tone.WARM, 65).copy(detail = theme)))
         }
+        if (carried == null && !severe) opinion(i)?.let(::add)
         if (!analysed) plainComment(i)?.let(::add)
         openingName(i)?.let(::add)
         leftBook(i)?.let(::add)
@@ -639,6 +645,19 @@ class CommentaryDirector(
         return Candidate(CommentaryEvent.F6, EventClass.F, built)
     }
 
+    /**
+     * Opinião sobre a intenção e a qualidade do lance (#241, AC-TUT-02): a cada ~3 lances do jogador (a frequência escala o
+     * intervalo), só para coach com banco `OPINIAO` e quando não houve erro. Só conta o intervalo se a fala vencer a arbitragem.
+     */
+    private fun opinion(i: MoveInsight): Candidate? {
+        if (!opinions || playerMoves - lastOpinionMove < OPINION_EVERY_MOVES * effectiveFrequency.percent / 100) return null
+        val (key, hit) = Opinion.pick(i)
+        val tone = if (i.quality in Opinion.GOOD) Tone.WARM else Tone.NEUTRAL
+        return Candidate(null, EventClass.C, spec(Intent.OPINION, i, hit, tone, OPINION_PRIORITY).copy(detail = key)) {
+            lastOpinionMove = playerMoves
+        }
+    }
+
     /** Sem análise do motor o coach ainda diz algo simples sobre o lance (captura, xeque, roque). */
     private fun plainComment(i: MoveInsight): Candidate? {
         if (i.ply - lastPlainCommentPly < rules.plainCommentCooldownPlies) return null
@@ -695,6 +714,8 @@ class CommentaryDirector(
 
     private companion object {
         const val NEVER = -100
+        const val OPINION_EVERY_MOVES = 3
+        const val OPINION_PRIORITY = 15 // abaixo de qualquer evento da spec: a opinião só fala em lance sem outro assunto
         val ALWAYS_SPEAK = setOf(CommentaryEvent.A1, CommentaryEvent.A2, CommentaryEvent.E1)
         const val DEFAULT_WIN = 50.0
         const val LOW_WIN = 25.0
