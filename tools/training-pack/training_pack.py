@@ -22,6 +22,8 @@ from typing import Callable, Optional
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "voice-gen"))
+import chess_rules  # noqa: E402
+import ptbr_check  # noqa: E402
 import publish_pack as r2  # noqa: E402  (reuses the SigV4 client; same env variables)
 
 SCHEMA = 1
@@ -29,6 +31,8 @@ PREFIX = "v1/"
 ASSETS_KEY = "assets.json"  # bucket root: KtorAssetSource.MANIFEST_URL = <base>/assets.json
 TRACKS = {"opening": "openings", "middlegame": "middlegame", "endgame": "endgames"}
 SIDES = ("white", "black")
+ECO_PATTERN = re.compile(r"^[A-E][0-9]{2}$")
+MIN_TEXT = 20  # same minimum as TrainingPackCheck.MIN_TEXT
 ID_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 HASH_PATTERN = re.compile(r"^[0-9a-f]{64}$")
 JSON_TYPE = "application/json"
@@ -40,10 +44,10 @@ PublishError = r2.PublishError
 # ------------------------------------------------------------------ validation
 
 def validate_pack(pack: object) -> list[str]:
-    """Problems found in a decoded pack; empty means valid.
+    """Problems found in a decoded pack; empty means valid. Mirrors the Kotlin gate `TrainingPackCheck` (#443).
 
-    TODO(#443): once TrainingPackCheck (PR #449) is on main, a test must cross-check this against it
-    (legal SAN, `why` on every student move, pt-BR rules). Until then only structure and required fields.
+    Structure and required fields, FEN and legality of every line, `why`/`plan`/`tags` on every student move and the
+    pt-BR checks of `ptbr_check` over all the texts the student reads.
     """
     if not isinstance(pack, dict):
         return ["the pack must be a JSON object"]
@@ -70,30 +74,85 @@ def validate_pack(pack: object) -> list[str]:
     if pack.get("side") not in SIDES:
         problems.append(f"side must be one of {', '.join(SIDES)}")
     if pack.get("phase") == "opening":
-        need(pack, "eco", str)
+        eco = need(pack, "eco", str)
+        if eco is not None and not ECO_PATTERN.match(eco):
+            problems.append("eco must be A00..E99")
     intro = pack.get("intro")
     if not isinstance(intro, dict):
         problems.append("intro is missing")
     else:
-        need(intro, "why", str, "intro.")
+        why = need(intro, "why", str, "intro.")
+        if why is not None and len(why.strip()) < MIN_TEXT:
+            problems.append("intro.why is too short")
+        problems += texts_problems("intro.why", why) + texts_problems("intro.plan", intro.get("plan"))
+    problems += texts_problems("title", pack.get("title"), sentence=False)
     lines = pack.get("lines")
     if not isinstance(lines, list) or not lines:
         problems.append("lines must be a non-empty list")
         return problems
+    seen: set = set()
     for i, line in enumerate(lines):
         where = f"lines[{i}]."
         if not isinstance(line, dict):
             problems.append(f"lines[{i}] must be an object")
             continue
-        need(line, "id", str, where)
-        need(line, "name", str, where)
+        line_id = need(line, "id", str, where)
+        if line_id in seen:
+            problems.append(f"duplicate line id {line_id}")
+        seen.add(line_id)
+        name = need(line, "name", str, where)
+        problems += texts_problems(f"{line_id}: name", name, sentence=False)
         moves = line.get("moves")
         if not isinstance(moves, list) or not moves:
             problems.append(f"{where}moves must be a non-empty list")
             continue
+        structural = len(problems)
         for j, move in enumerate(moves):
             if not isinstance(move, dict) or not isinstance(move.get("san"), str) or not move["san"].strip():
                 problems.append(f"{where}moves[{j}].san is missing")
+        if len(problems) == structural:
+            problems += line_problems(pack, line, str(line_id))
+    return problems
+
+
+def texts_problems(label: str, text: object, sentence: bool = True) -> list[str]:
+    if not isinstance(text, str) or not text.strip():
+        return []
+    return [f"{label}: {p}" for p in ptbr_check.text_problems(text, sentence)]
+
+
+def is_sentence(text: object) -> bool:
+    return isinstance(text, str) and len(text.strip()) >= MIN_TEXT and text.strip()[-1] in ".!?"
+
+
+def line_problems(pack: dict, line: dict, line_id: str) -> list[str]:
+    """Legality of the line from its start position, and the why/plan/tags every student move must carry."""
+    problems: list[str] = []
+    start = line.get("startFen")
+    if start is not None:
+        fen_issues = chess_rules.fen_problems(start)
+        if fen_issues:
+            return [f"{line_id}: startFen '{start}' is invalid ({'; '.join(fen_issues)})"]
+    board = chess_rules.Board.from_fen(start or chess_rules.START_FEN)
+    student = "w" if pack.get("side") == "white" else "b"
+    for ply, move in enumerate(line["moves"], start=1):
+        mover = board.turn
+        if not board.play_san(move["san"]):
+            return problems + [f"{line_id}: illegal move {move['san']} at ply {ply}"]
+        at = f"{line_id}: ply {ply} ({move['san']})"
+        for field in ("why", "plan", "reply"):
+            problems += texts_problems(f"{at} {field}", move.get(field), sentence=True)
+        tags = move.get("tags")
+        for tag in tags if isinstance(tags, list) else []:
+            problems += texts_problems(f"{at} tags", tag, sentence=False)
+        if mover != student:
+            continue
+        if not is_sentence(move.get("why")):
+            problems.append(f"{at}: why missing or not a sentence")
+        if not (isinstance(move.get("plan"), str) and move["plan"].strip()):
+            problems.append(f"{at}: plan missing")
+        if not (isinstance(tags, list) and any(isinstance(t, str) and t.strip() for t in tags)):
+            problems.append(f"{at}: tags missing")
     return problems
 
 
