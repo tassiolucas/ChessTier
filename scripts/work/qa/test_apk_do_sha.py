@@ -26,6 +26,7 @@ case "$1 $2" in
     case "$wf" in
       # GH_RUNS_TESTS: "id" ou várias linhas "id status conclusão", do mais novo ao mais antigo.
       tests.yml) [ -n "${GH_RUNS_TESTS:-}" ] && printf '%s\n' "$GH_RUNS_TESTS" | awk -v s="${GH_STATUS:-completed}" 'NF==1{print $1, s, "success"; next}{print}' ;;
+      release-smoke.yml) [ -n "${GH_RUNS_SMOKE:-}" ] && echo "$GH_RUNS_SMOKE completed success" ;;
       regression.yml) [ -n "${GH_RUNS_REGRESSION:-}" ] && echo "$GH_RUNS_REGRESSION completed success" ;;
     esac ;;
   "run download")
@@ -38,7 +39,7 @@ esac
 class ApkDoShaTest(unittest.TestCase):
     """Pedido do Dono (03/12; infra de QA, sem id AC-): dado SHA ou PR, achar o run com o build daquele SHA e baixar `apk-debug`."""
 
-    def roda(self, arg, **env):
+    def roda(self, arg, *flags, **env):
         with tempfile.TemporaryDirectory() as d:
             gh = os.path.join(d, "bin", "gh")
             os.makedirs(os.path.dirname(gh))
@@ -48,7 +49,7 @@ class ApkDoShaTest(unittest.TestCase):
             e = {**os.environ, "PATH": os.path.dirname(gh) + ":" + os.environ["PATH"], "GH_LOG": log, "GH_SHA": SHA,
                  "GH_PR_SHA": SHA, **env}
             e.setdefault("APK_PASSO_S", "0.01")
-            r = subprocess.run(["bash", SCRIPT, arg, os.path.join(d, "saida")], capture_output=True, text=True, env=e)
+            r = subprocess.run(["bash", SCRIPT, *flags, arg, os.path.join(d, "saida")], capture_output=True, text=True, env=e)
             calls = open(log).read() if os.path.exists(log) else ""
             return r, calls
 
@@ -144,6 +145,35 @@ class ApkDoShaTest(unittest.TestCase):
             r, calls = self.roda(SHA[:8], CI_SHARE=share, GH_RUNS_TESTS="111")
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn("run download 111", calls)
+
+    # AC-REL-10 (#509, PR #906): o QA instala o APK release (R8) do SHA no emulador; --release o busca em /ci-share/apk-release
+    # ou no artefato `apk-release` do release-smoke.yml, e nunca confunde com o apk-debug.
+    def test_release_usa_o_ci_share_apk_release_sem_consultar_o_github(self):
+        with tempfile.TemporaryDirectory() as share:
+            dest = os.path.join(share, "apk-release", SHA); os.makedirs(dest)
+            open(os.path.join(dest, "ChessTier-release-aaaaaaaa.apk"), "w").write("apk")
+            open(os.path.join(dest, "SHA"), "w").write(SHA + "\n")
+            open(os.path.join(dest, "DONE"), "w").close()
+            r, calls = self.roda(SHA[:8], "--release", CI_SHARE=share)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("release", r.stdout.strip())
+            self.assertNotIn("run download", calls)
+
+    def test_release_nao_pega_o_apk_debug_do_ci_share(self):
+        with tempfile.TemporaryDirectory() as share:
+            dest = os.path.join(share, "apk", SHA); os.makedirs(dest)
+            open(os.path.join(dest, "d.apk"), "w").write("apk")
+            open(os.path.join(dest, "SHA"), "w").write(SHA + "\n")
+            open(os.path.join(dest, "DONE"), "w").close()
+            r, calls = self.roda(SHA[:8], "--release", CI_SHARE=share)
+            self.assertEqual(r.returncode, 3, r.stderr)
+            self.assertNotIn("tests.yml", calls)
+
+    def test_release_baixa_o_artefato_apk_release_do_release_smoke(self):
+        r, calls = self.roda(SHA[:8], "--release", GH_RUNS_SMOKE="333")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("-w release-smoke.yml", calls)
+        self.assertRegex(calls, r"run download 333 .*-n apk-release")
 
     def test_outro_sha_continua_exit_1(self):
         r, _ = self.roda(SHA[:8], GH_RUNS_TESTS="111", GH_ARTEFATO_SHA="b" * 40)

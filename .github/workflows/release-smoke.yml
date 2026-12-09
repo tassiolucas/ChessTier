@@ -42,6 +42,24 @@ jobs:
         run: scripts/ci/smoke-release.sh composeApp/build/outputs | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Tamanho
         run: scripts/ci/measure-size.sh composeApp/build/outputs | tee -a "$GITHUB_STEP_SUMMARY"
+      # APK release do SHA para o QA (emulador): /ci-share/apk-release/<sha> (3 dias, sem cota de artefatos); sem /ci-share, artefato
+      # `apk-release` de 1 dia. Assinado com chave debug descartável, sem segredo. Baixe com `apk-do-sha.sh --release <sha|pr>`.
+      - name: APK release com o SHA no nome (chave debug)
+        env:
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: scripts/ci/assina-release-debug.sh composeApp/build/outputs "$SHA" apk-release
+      - name: Guardar APK release do SHA em /ci-share
+        id: apkshare
+        run: scripts/ci/ci-share.sh publicar-apk-release apk-release >> "$GITHUB_OUTPUT"
+      - name: Publicar APK release
+        if: ${{ steps.apkshare.outputs.local != 'true' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-release
+          path: apk-release/
+          retention-days: 1
+          if-no-files-found: error
       - name: Mapping do R8
         continue-on-error: true
         uses: actions/upload-artifact@v4

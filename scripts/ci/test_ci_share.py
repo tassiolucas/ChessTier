@@ -130,6 +130,62 @@ class ApkPorShaTest(unittest.TestCase):
             self.assertFalse(os.path.exists(dest))
 
 
+class ApkReleaseTest(unittest.TestCase):
+    """AC-REL-10 (#509, PR #906): o APK release (R8) do smoke fica em /ci-share/apk-release/<sha> (DONE por último, 3 dias)
+    para o QA instalar no emulador; sem /ci-share, artefato `apk-release` de 1 dia."""
+    SHA = "d" * 40
+
+    def roda(self, raiz, *args):
+        env = {**os.environ, "CI_SHARE": raiz, "GITHUB_RUN_ID": "100", "GITHUB_RUN_ATTEMPT": "1"}
+        return subprocess.run(["bash", SCRIPT, *args], capture_output=True, text=True, env=env)
+
+    def pasta(self, d):
+        p = os.path.join(d, "apk-release"); os.makedirs(p)
+        open(os.path.join(p, "ChessTier-release-dddddddd.apk"), "w").write("apk")
+        open(os.path.join(p, "SHA"), "w").write(self.SHA + "\n")
+        return p
+
+    def test_publica_em_apk_release_com_done_e_sem_tocar_em_apk(self):
+        with tempfile.TemporaryDirectory() as d:
+            raiz = os.path.join(d, "share"); os.makedirs(raiz)
+            r = self.roda(raiz, "publicar-apk-release", self.pasta(d))
+            self.assertEqual("local=true", r.stdout.strip(), r.stderr)
+            dest = os.path.join(raiz, "apk-release", self.SHA)
+            self.assertTrue(os.path.isfile(dest + "/ChessTier-release-dddddddd.apk"))
+            self.assertTrue(os.path.isfile(dest + "/DONE"))
+            self.assertFalse(os.path.exists(os.path.join(raiz, "apk")))
+
+    def test_sem_ci_share_diz_local_false(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = self.roda(os.path.join(d, "nao-existe"), "publicar-apk-release", self.pasta(d))
+            self.assertEqual("local=false", r.stdout.strip(), r.stderr)
+
+    def test_podar_guarda_3_dias_e_a_poda_dos_runs_nao_leva(self):
+        import time
+        with tempfile.TemporaryDirectory() as d:
+            raiz = os.path.join(d, "share"); os.makedirs(raiz)
+            self.roda(raiz, "publicar-apk-release", self.pasta(d))
+            dest = os.path.join(raiz, "apk-release", self.SHA)
+            velho = time.time() - 2.5 * 86400
+            os.utime(dest, (velho, velho)); os.utime(raiz + "/apk-release", (velho, velho))
+            self.roda(raiz, "podar")
+            self.assertTrue(os.path.isdir(dest))
+            velho = time.time() - 4 * 86400
+            os.utime(dest, (velho, velho))
+            self.roda(raiz, "podar")
+            self.assertFalse(os.path.exists(dest))
+
+    def test_release_smoke_publica_em_ci_share_e_so_sem_ela_sobe_artefato_de_1_dia(self):
+        t = le(".github/workflows/release-smoke.yml")
+        self.assertIn("ci-share.sh publicar-apk-release apk-release", t)
+        up = passo(t, r"Publicar APK release")
+        self.assertIn("steps.apkshare.outputs.local != 'true'", up)
+        self.assertIn("name: apk-release", up)
+        self.assertIn("retention-days: 1", up)
+        self.assertLess(t.index("publicar-apk-release"), t.index("name: apk-release"))
+        self.assertIn("assina-release-debug.sh", t)
+
+
 class FiacaoDoWorkflowTest(unittest.TestCase):
     def test_build_nao_sobe_artefato_quando_publica_em_ci_share(self):
         acao = le(".github/actions/build-compartilhado/action.yml")

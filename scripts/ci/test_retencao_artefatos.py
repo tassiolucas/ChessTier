@@ -15,7 +15,7 @@ PUBLICAR = os.path.join(GH, "actions/build-compartilhado/publicar.sh")
 # (build-cache, APK, prints, telas, simulador, relatórios, emulador); só o relatório semanal (33 KB) fica 7.
 POLITICA = [
     (r"build-cache|r8-mapping", 1),
-    (r"apk-debug|ChessTier-debug", 1),
+    (r"apk-debug|apk-release|ChessTier-debug", 1),
     (r"prints-.*|galeria-prints|screenshots-.*|tour-screenshots-.*|simulador-.*|emulador-.*", 1),
     (r"relatorios-.*", 1),
     (r"portoes-de-qualidade", 7),
