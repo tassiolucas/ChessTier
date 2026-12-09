@@ -59,6 +59,10 @@ Os construtores de `EngineNets` e `TrainingPackRepository` **não têm mais valo
 2. **Stockfish leve por padrão**: `composeApp/build.gradle.kts` liga `engineNetsOnDemand` sozinho quando há NDK (o GitHub-hosted tem); `-PengineNetsOnDemand=false` volta ao binário completo. Tira ~69 MB do APK/AAB (a NNUE já estava no R2). Sem NDK (máquina local sem NDK), a build segue completa e avisa.
 3. **Fallback sem travar**: em dados móveis com "Só no Wi-Fi", o motor joga com o motor básico e mostra "Sem Wi-Fi: jogando com o motor básico…"; a voz fica só em texto com aviso nas Opções; o vídeo é pulado.
 
+## R8 (AC-REL-10)
+
+`release` roda com `isMinifyEnabled` e `isShrinkResources` (regras em `composeApp/proguard-rules.pro`: serialização, `Res` do Compose, avisos do Ktor). Medido sem NDK (Stockfish completo): APK 96,5 → 84,7 MB, dex 41 → 8 MB. Smoke: `scripts/ci/smoke-release.sh` (workflow `release-smoke.yml`). Mudou regra de keep: rodar o workflow Emulador com `variant=release`.
+
 ## Candidatos que ficaram no APK (decisão e custo)
 
 - `lessons/floor-02..10.tsv` (~2,4 MB, ~0,9 MB comprimido): não é essencial na primeira abertura, mas mover exige um carregador de conteúdo novo (manifesto, cache, estado "baixando" na trilha) e quem abre a trilha offline fica sem aula. O ganho (~1 MB no AAB) não paga o risco agora; **issue de acompanhamento sugerida**.
