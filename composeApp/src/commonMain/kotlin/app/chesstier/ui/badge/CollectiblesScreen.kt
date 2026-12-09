@@ -259,8 +259,9 @@ internal fun CollectibleDetail(item: Collectible, total: Int, onBack: () -> Unit
                 withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(tutor.name) }
             },
             style = ChessTier.type.speech.copy(fontStyle = FontStyle.Italic), color = colors.support,
-            modifier = Modifier.padding(top = 6.dp, bottom = 20.dp),
+            modifier = Modifier.padding(top = 6.dp, bottom = 12.dp),
         )
+        InsigniaTutorPortrait(item.opponentId, tutor.name, Modifier.padding(bottom = 12.dp)) // AC-AUL-39 (#170)
         SpeechBubble(text = BadgeEarnedTexts.farewell(item.opponentId, nextName), hasMore = false, tailSide = TailSide.Start)
         item.conquest?.let { c ->
             Text(
