@@ -1149,7 +1149,7 @@
     "issue": "#170",
     "roteiro": "unit",
     "status": "pendente",
-    "ultima_evidencia": "entregue (PR do #170): Treino livre e Desafio de tema usam o tutor do andar; falta conferir no aparelho."
+    "ultima_evidencia": "InsigniaTutorPortraitTest ac_aul_39_*: vermelho sem a correção, verde com ela (retrato do tutor nas duas telas da Insígnia); falta QA no emulador."
   },
   "AC-AUL-40": {
     "issue": "#890",

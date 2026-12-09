@@ -10,15 +10,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import training_pack as tp  # noqa: E402
 
-ENV = {"R2_ACCOUNT_ID": "acct", "R2_ACCESS_KEY_ID": "AKID", "R2_SECRET_ACCESS_KEY": "TOP-SECRET-VALUE", "R2_BUCKET": "bkt"}
+ENV = {"R2_ACCOUNT_ID": "acct", "R2_ACCESS_KEY_ID": "AKID", "R2_SECRET_ACCESS_KEY": "TOP-SECRET-VALUE", "R2_BUCKET_CONTENT": "bkt"}
 SHA = "a" * 64
 REAL_MANIFEST = Path(__file__).resolve().parent / "fixtures" / "assets.real.json"
 
 
 def sample(**over):
     pack = {"schema": 1, "id": "nimzo", "title": "Nimzo", "phase": "opening", "eloMin": 1200, "eloMax": 1800,
-            "side": "black", "eco": "E46", "intro": {"why": "porque"},
-            "lines": [{"id": "main", "name": "Main", "moves": [{"san": "d4"}, {"san": "Nf6", "why": "x"}]}]}
+            "side": "black", "eco": "E46", "intro": {"why": "A Nimzo-Índia crava o cavalo de c3 e briga pelo centro."},
+            "lines": [{"id": "main", "name": "Linha principal", "moves": [
+                {"san": "d4"}, {"san": "Nf6", "why": "O cavalo ataca o peão de e4 e controla o centro.", "plan": "Controlar o centro.", "tags": ["centro"]}]}]}
     pack.update(over)
     return pack
 
