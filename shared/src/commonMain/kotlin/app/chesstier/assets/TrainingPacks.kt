@@ -1,5 +1,9 @@
 package app.chesstier.assets
 
+import app.chesstier.training.pack.TrainingPack
+import app.chesstier.training.pack.TrainingPackCheck
+import app.chesstier.training.pack.TrainingPackReader
+
 /** Where the content of a training pack came from. */
 enum class TrainingOrigin { Downloaded, Cached, Embedded }
 
@@ -8,7 +12,7 @@ data class TrainingPackContent(val json: String, val origin: TrainingOrigin)
 
 /** Minimal packs shipped inside the app so training works offline. */
 fun interface EmbeddedTrainingPacks {
-    fun json(track: String, id: String): String?
+    suspend fun json(track: String, id: String): String?
 }
 
 /**
@@ -42,4 +46,21 @@ class TrainingPackRepository(
     }
 
     private fun ByteArray.content(origin: TrainingOrigin) = TrainingPackContent(decodeToString(), origin)
+}
+
+/**
+ * What the Academy training screens use for the three tracks (openings, middlegame, endgames), AC-ACA-03: the pack comes
+ * from [repository] (R2 by assets.json, sha256, cache, older cache) and, when that content is unreadable or fails the
+ * content check, from the embedded pack. [repository] null = platform without a disk cache: embedded only.
+ */
+class TrainingPackLibrary(
+    private val repository: TrainingPackRepository?,
+    private val embedded: EmbeddedTrainingPacks,
+) {
+    /** A trainable pack, or null when neither the downloaded/cached nor the embedded content is playable. */
+    suspend fun pack(track: String, id: String): TrainingPack? =
+        repository?.load(track, id)?.json?.let(::playable) ?: embedded.json(track, id)?.let(::playable)
+
+    private fun playable(json: String): TrainingPack? =
+        TrainingPackReader.parse(json)?.takeIf { TrainingPackCheck.problems(it).isEmpty() }
 }

@@ -180,6 +180,8 @@ class TrainingFacade(
     boardStore: app.chesstier.data.KeyValueStore = app.chesstier.data.InMemoryKeyValueStore(),
     /** Heavy tutor assets downloaded on demand (#311); the default never downloads, so videos are skipped. */
     val assets: app.chesstier.assets.AssetStore = app.chesstier.assets.NoAssetStore,
+    /** Academy training packs of the three tracks, from R2 with cache and embedded fallback (AC-ACA-03); null = the screens use the embedded ones only. */
+    val trainingPacks: app.chesstier.assets.TrainingPackLibrary? = null,
     /** Visual pause before the opponent's move (#347). Off for tests and the simulator; the app entry points turn it on. */
     private val visualPause: Boolean = false,
 ) {

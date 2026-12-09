@@ -14,8 +14,8 @@
   "AC-ACA-03": {
     "issue": "#442 (épico aberto; PR #450, #451, #453, #466), #443, #444, #445 (aberta), #446 (aberta), #456 (aberta)",
     "roteiro": "unit e maestro",
-    "status": "vermelho",
-    "ultima_evidencia": "parcial: esquema, download/cache com sha e fallback embutido, motor de sessão, ferramenta e pacotes (47 fichas, 11 de meio de jogo, 10 de finais) na main, com testes unit; falta o roteiro maestro e o log do download no aparelho."
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-09: TrainingPackRepository ligado ao app nas 3 trilhas (TrainingPackLibrary via fachada, Android: R2 por assets.json, sha256, cache, cache antigo, fallback embutido). Unit TrainingPackLibraryTest (7), vermelho/verde em docs/evidence/ac-aca-03. Falta QA no emulador (log do download no aparelho) e o roteiro maestro; #445/#446/#456 seguem abertas."
   },
   "AC-ACA-04": {
     "issue": "#447 e #456 (abertas)",

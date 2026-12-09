@@ -22,6 +22,8 @@ import app.chesstier.academy.openings.ReviewBook
 import app.chesstier.journey.EloChange
 import app.chesstier.platform.currentTimeMillis
 import app.chesstier.resources.*
+import app.chesstier.assets.EmbeddedTrainingPacks
+import app.chesstier.assets.TrainingPackLibrary
 import app.chesstier.training.pack.TrainingPack
 import app.chesstier.training.pack.TrainingPackCheck
 import app.chesstier.training.pack.TrainingPackReader
@@ -40,18 +42,21 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val DAY_MS = 86_400_000L
 
-/** Pack of the training track bundled with the app (offline); null when there is none for [id] or it is not trainable. */
+/** The packs bundled with the app (offline), read from the resources; null when there is none for [track]/[id]. */
 @OptIn(ExperimentalResourceApi::class)
-internal suspend fun loadBundledPack(track: String, id: String): TrainingPack? = withContext(Dispatchers.Default) {
-    runCatching { Res.readBytes("files/training/$track/$id.json").decodeToString() }.getOrNull()
-        ?.let(TrainingPackReader::parse)?.takeIf { TrainingPackCheck.problems(it).isEmpty() }
+val BundledTrainingPacks = EmbeddedTrainingPacks { track, id ->
+    withContext(Dispatchers.Default) { runCatching { Res.readBytes("files/training/$track/$id.json").decodeToString() }.getOrNull() }
 }
 
-/** True once [loadBundledPack] finds a trainable pack for [id]; false while loading or when there is none. */
+/** Where the training screens get their packs; App provides the facade's (R2 + cache), previews and tests get the bundled ones only. */
+val LocalTrainingPacks = staticCompositionLocalOf { TrainingPackLibrary(null, BundledTrainingPacks) }
+
+/** True once the library finds a trainable pack for [id]; false while loading or when there is none. */
 @Composable
 fun rememberHasTrainingPack(track: String, id: String): Boolean {
-    var has by remember(id) { mutableStateOf(false) }
-    LaunchedEffect(id) { has = loadBundledPack(track, id) != null }
+    val packs = LocalTrainingPacks.current
+    var has by remember(id, packs) { mutableStateOf(false) }
+    LaunchedEffect(id, packs) { has = withContext(Dispatchers.Default) { packs.pack(track, id) } != null }
     return has
 }
 
@@ -84,8 +89,9 @@ fun TrainingRoute(
     var round by rememberSaveable { mutableStateOf(0) }
     var pack by remember(round) { mutableStateOf<TrainingPack?>(null) }
     var missing by remember(round) { mutableStateOf(false) }
+    val packs = LocalTrainingPacks.current
     LaunchedEffect(round) {
-        val loaded = loadBundledPack(track, subject.id)
+        val loaded = withContext(Dispatchers.Default) { packs.pack(track, subject.id) }
         pack = loaded
         missing = loaded == null
     }

@@ -1,0 +1,7 @@
+FAIL AC-ACA-03 downloads the pack from R2 in each of the three tracks()[jvm] :: org.opentest4j.AssertionFailedError: faixa openings ==> expected: <Bird do R2 openings> but was: <Bird embutid
+FAIL AC-ACA-03 offline with an older cached copy plays the cached copy, not the embedded()[jvm] :: org.opentest4j.AssertionFailedError: expected: <Bird em cache> but was: <Bird embutida>
+ok   AC-ACA-03 a pack that exists nowhere is null, never a crash()[jvm]
+FAIL AC-ACA-03 second open reads the verified cache without downloading again()[jvm] :: org.opentest4j.AssertionFailedError: expected: <1> but was: <0>
+ok   AC-ACA-03 a downloaded pack that fails the content check falls back to the embedded pack()[jvm]
+ok   AC-ACA-03 a download with the wrong sha256 is rejected and the embedded pack is used()[jvm]
+ok   AC-ACA-03 offline with no cache falls back to the embedded pack()[jvm]

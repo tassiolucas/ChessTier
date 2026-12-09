@@ -31,7 +31,7 @@
 - **Prova:** log do download e da leitura do pacote, e unit.
 - **Roteiro:** unit e maestro
 - **Issue/PR:** #442 (épico aberto; PR #450, #451, #453, #466), #443, #444, #445 (aberta), #446 (aberta), #456 (aberta)
-- **Status conhecido:** parcial.
+- **Status conhecido:** parcial; ligação do download R2, cache e fallback embutido nas 3 trilhas feita (aguarda QA no emulador). Evidência: `docs/evidence/ac-aca-03/`.
 
 ### AC-ACA-04: a Academia não tem personagem; os flashcards são uma conversa com o jogo, em balões
 - **Pedido:** "vamos tirar a personagem Sarah dessa parte da academia … os flashcards ficam como uma conversa mesmo com o próprio jogo … Só as explicações mesmo com os balões" (2026-11-18)
