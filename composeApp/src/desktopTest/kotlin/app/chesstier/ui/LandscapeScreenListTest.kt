@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 class LandscapeScreenListTest : LandscapeScreenshotSupport() {
     @Test
     fun everyScreenBelongsToExactlyOneAreaClass() {
-        val covered = LandscapeMatchScreenshotTest.SCREENS + LandscapeLessonsScreenshotTest.SCREENS + LandscapeAcademyScreenshotTest.SCREENS + LandscapeTabsScreenshotTest.SCREENS
+        val covered = LandscapeMatchScreenshotTest.SCREENS + LandscapeLessonsScreenshotTest.SCREENS + LandscapeAcademyScreenshotTest.SCREENS + LandscapeTabsScreenshotTest.SCREENS + LandscapeChallengeScreenshotTest.SCREENS
         assertEquals(allScreenNames().sorted(), covered.sorted())
     }
 }
