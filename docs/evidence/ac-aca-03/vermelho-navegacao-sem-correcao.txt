@@ -1,0 +1,9 @@
+TrainingPacksNavigationTest[desktop] > AC-ACA-03 openings training entered from the ficha uses the facade pack[desktop] FAILED
+    java.lang.IllegalStateException: "Esta é a ótima aula servida pelo repositório, não a do pacote embutido." never showed
+        at app.chesstier.academy.training.TrainingPacksNavigationTest.shows$lambda$1$until(TrainingPacksNavigationTest.kt:48)
+        at app.chesstier.academy.training.TrainingPacksNavigationTest.shows$lambda$1(TrainingPacksNavigationTest.kt:51)
+        at app.chesstier.academy.training.TrainingPacksNavigationTest.shows(TrainingPacksNavigationTest.kt:41)
+        at app.chesstier.academy.training.TrainingPacksNavigationTest.shows$default(TrainingPacksNavigationTest.kt:41)
+        at app.chesstier.academy.training.TrainingPacksNavigationTest.AC-ACA-03 openings training entered from the ficha uses the facade pack(TrainingPacksNavigationTest.kt:55)
+3 tests completed, 1 failed
+BUILD FAILED in 1m 21s

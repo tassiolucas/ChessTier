@@ -1,0 +1,1 @@
+TrainingPacksNavigationTest: 3 testes, 0 falhas; :composeApp:desktopTest --tests 'app.chesstier.academy.training.*': 14 suítes, 0 falhas (BUILD SUCCESSFUL)
