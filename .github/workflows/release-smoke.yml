@@ -43,6 +43,7 @@ jobs:
       - name: Tamanho
         run: scripts/ci/measure-size.sh composeApp/build/outputs | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Mapping do R8
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: r8-mapping
