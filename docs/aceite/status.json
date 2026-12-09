@@ -1162,5 +1162,11 @@
     "roteiro": "unit",
     "status": "pendente",
     "ultima_evidencia": "entregue (PR do #890): Raffi e silhueta no enquadramento da Sarah; TutorArtFramingTest ac_aul_41_*; prints em docs/design/890-tutores-lado-a-lado."
+  },
+  "AC-TAB-10": {
+    "issue": "#913",
+    "roteiro": "unit e maestro",
+    "status": "pendente",
+    "ultima_evidencia": "corrigido no PR do #913; falta o QA no emulador."
   }
 }

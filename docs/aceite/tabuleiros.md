@@ -91,3 +91,14 @@
 - **Roteiro:** unit (`ExamBoardLookTest`) e desktop-print (`TutorBoardEndScreenshotTest`)
 - **Issue/PR:** #888
 - **Status conhecido:** corrigido no PR do #888; falta o QA no emulador. Causa: `TrainingFacade` zerava a marca do desafio ao fim da partida e `boardLookFor` voltava ao tabuleiro do jogador.
+
+### AC-TAB-10: o Voltar do sistema no detalhe da insígnia volta à grade de Colecionáveis (não fecha o app)
+- **Pedido:** "na tela de detalhe da insígnia a seta da UI volta certo, mas o Voltar do sistema fecha o app. Esperado: voltar para a tela anterior, como a seta" (achado do QA do #910, issue #913)
+- **Critério:**
+  1. Com o detalhe de uma insígnia aberto, o Voltar do sistema faz o mesmo que a seta: fecha o detalhe e mostra a grade de Colecionáveis, sem sair do app.
+  2. Na grade (nada aberto por cima), o Voltar volta a ser do app (sem tela anterior, o sistema decide).
+  3. Vale para toda tela aberta por cima de uma aba ou de outra tela (detalhe de tutor, ficha de abertura, revisão): o Voltar do sistema e a seta da tela fazem a mesma coisa. O mecanismo é um só, `PlatformBackHandler` ligado enquanto a sobreposição está aberta.
+- **Prova:** unit de tela (`CollectibleDetailBackTest`, vermelho sem a correção e verde com ela) e o Voltar no emulador.
+- **Roteiro:** unit e maestro
+- **Issue/PR:** #913
+- **Status conhecido:** corrigido no PR do #913; falta o QA no emulador. Causa: o detalhe é estado local da aba (`selected` em `CollectiblesScreen`), a pilha de navegação ficava vazia e nenhum `PlatformBackHandler` estava ligado.
