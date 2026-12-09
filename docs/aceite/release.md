@@ -91,7 +91,7 @@
   - O tamanho é informado no relatório da versão.
 - **Prova:** log (tamanho do AAB).
 - **Roteiro:** unit
-- **Issue/PR:** #509 (aberta; PR #514, #542), #311 (aberta); PR #540 (motor sob demanda, 112 → 82 MB) aguarda o OK dele
+- **Issue/PR:** #509 (aberta; PR #514, #542; R8 no PR desta entrega), #311 (aberta); PR #540 (motor sob demanda, 112 → 82 MB) aguarda o OK dele
 - **Status conhecido:** parcial.
 
 ### AC-REL-11: download pesado só no Wi-Fi por padrão; o usuário escolhe Wi-Fi ou Wi-Fi e dados móveis
