@@ -468,6 +468,11 @@ class TrainingFacade(
     /** A partida tem o que revisar (#831)? false = "partida limpa": a tela avisa em vez de ficar sem resposta ao toque. */
     fun hasReviewMoments(record: GameRecord? = null): Boolean = reviewOf(record)?.moments?.isNotEmpty() == true
 
+    /** AC-PAR-05 (#177): a frase "perdeu/venceu por tempo" da partida sem lance a revisar; null se não acabou por tempo. */
+    fun reviewTimeNote(record: GameRecord? = null): String? =
+        if (record != null) record.endReason?.let { PostGameSummary.timeNote(app.chesstier.data.playerScore(record.result, record.userColor), it) }
+        else _lastReview.value?.timeNote
+
     /** O que a revisão tem a dizer da partida (AC-REV-12, #834): lances, "limpa" de verdade ou sem análise. */
     fun reviewAvailability(record: GameRecord? = null): ReviewAvailability = when {
         hasReviewMoments(record) -> ReviewAvailability.MOMENTS
@@ -2975,7 +2980,7 @@ class TrainingFacade(
                 val reviewDetail = reviewVoices.mapNotNull { it.second?.detail }.joinToString(" · ").ifEmpty { null }
                 // Motor sem resposta em todos os lances: a revisão diz "análise indisponível" em vez de "limpa" (#834).
                 val analysisAvailable = analyses.isNotEmpty() || movesUci.value.isEmpty()
-                _lastReview.value = GameReview(review, moments, analysisAvailable)
+                _lastReview.value = GameReview(review, moments, analysisAvailable, timeNote)
                 _lastReviewTutorless.value = freeSettled && !freeTutorChosen
                 val gameAnalysis = runCatching {
                     kotlinx.serialization.json.Json.encodeToString(
@@ -3002,6 +3007,7 @@ class TrainingFacade(
                         opponentId = currentOpponentId,
                         free = freeSettled,
                         analysisAvailable = analysisAvailable,
+                        endReason = reason.ifEmpty { null },
                     ),
                     countsForRating = proofOpponent == null && trailSettled == null && !freeSettled,
                 )

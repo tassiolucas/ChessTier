@@ -36,3 +36,10 @@
 - **Issue/PR:** #632 (PR #633)
 - **Status conhecido:** o facade foi corrigido no PR #633; o teste de tela da recriação é novo. QA de 05/12 (main 96e47701): o relógio do jogador congelava após a recriação com o painel aberto (a marca de segundo plano era limpa sem devolver o relógio); corrigido no PR do #632, testes `acPar04*` em `TeachingSurvivesRecreationTest`. Precisa de QA no emulador.
 
+### AC-PAR-05: partida perdida (ou ganha) por tempo diz que foi por tempo na revisão, nunca "Partida limpa"
+- **Pedido:** critério 3 da issue #177: "Resultado por tempo aparece no fim de partida e na revisão". QA no emulador (main 4321930b): no andar 4 o relógio zerou, a partida acabou ("0-1 · tempo esgotado"), mas "Revisar partidas" respondeu "Partida limpa, nada a revisar."
+- **Critério:** partida encerrada pelo relógio, mesmo sem lance a revisar, mostra "Você perdeu por tempo..." / "Você venceu por tempo..." / empate por material insuficiente no Início ("Revisar partidas") e no fim da partida. "Partida limpa" fica só para partida que não acabou por tempo.
+- **Prova:** unit `FacadeReviewTest.acPar05AGameLostOnTimeWithNothingToReviewSaysTimeNotClean` (vermelho sem a correção, verde com ela) e emulador (andar 4, deixar zerar, Início > Revisar partidas).
+- **Roteiro:** unit
+- **Issue/PR:** #177
+- **Status conhecido:** em revisão; falta o QA no emulador.

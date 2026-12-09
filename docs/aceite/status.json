@@ -599,6 +599,12 @@
     "status": "pendente",
     "ultima_evidencia": "QA 05/12: relógio do jogador congelava após a recriação; corrigido no PR do #632 (acPar04*), falta QA no emulador."
   },
+  "AC-PAR-05": {
+    "issue": "#177",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "FacadeReviewTest.acPar05AGameLostOnTimeWithNothingToReviewSaysTimeNotClean: vermelho sem a correção, verde com ela; falta QA no emulador."
+  },
   "AC-REL-01": {
     "issue": "PR #225 e #258 (integração)",
     "roteiro": "unit (script)",

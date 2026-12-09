@@ -62,6 +62,8 @@ data class GameReview(
     val moments: List<KeyMoment>,
     /** #834: false = o motor não analisou a partida; revisão sem lances aí é "análise indisponível", não "partida limpa". */
     val analysisAvailable: Boolean = true,
+    /** AC-PAR-05 (#177): "perdeu/venceu por tempo" quando a partida acabou no relógio; null nos demais fins. */
+    val timeNote: String? = null,
 )
 
 object KeyMomentPicker {

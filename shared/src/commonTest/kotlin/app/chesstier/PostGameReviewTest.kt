@@ -328,6 +328,43 @@ class FacadeReviewTest {
         }
     }
 
+    /**
+     * AC-PAR-05 (#177, QA do emulador em 4321930b): partida perdida por tempo sem nenhum lance do jogador não tem o que revisar,
+     * mas a revisão (Início e fim de partida) nunca a chama de "limpa": diz que foi por tempo.
+     */
+    @Test
+    fun acPar05AGameLostOnTimeWithNothingToReviewSaysTimeNotClean() = runTest {
+        withContext(Dispatchers.Default) {
+            val store = app.chesstier.data.InMemoryKeyValueStore()
+            app.chesstier.data.SessionRepository(store).save(
+                app.chesstier.data.ActiveGameSession(movesUci = emptyList(), clockWhiteMs = 300, clockBlackMs = 500_000),
+            )
+            val facade = TrainingFacade(
+                random = Random(1), board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine(),
+                sessions = app.chesstier.data.SessionRepository(store),
+            ).also { it.assumePresented("sarah") }
+            facade.setTeachMode(TeachMode.NEVER)
+            facade.restoreLastSession()
+            withTimeout(10_000) { while (!facade.checkFlag()) kotlinx.coroutines.delay(5) }
+            withTimeout(10_000) { facade.lastReview.first { it != null } }
+            val saved = withTimeout(10_000) { facade.recentGames.first { it.isNotEmpty() } }.first()
+            assertEquals("0-1", saved.result)
+            assertFalse(facade.hasReviewMoments(saved))
+            val fromSaved = facade.reviewTimeNote(saved)
+            assertTrue(fromSaved != null && "tempo" in fromSaved, "partida salva: $fromSaved")
+            val fromLast = facade.reviewTimeNote()
+            assertTrue(fromLast != null && "tempo" in fromLast, "última partida: $fromLast")
+        }
+    }
+
+    /** AC-PAR-05: partida que acabou de outro jeito e não tem lance a revisar continua "limpa" (sem nota de tempo). */
+    @Test
+    fun acPar05AGameNotEndedOnTimeHasNoTimeNote() {
+        val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine())
+        assertEquals(null, facade.reviewTimeNote(app.chesstier.data.GameRecord(id = "x", result = "1-0")))
+        assertEquals(null, facade.reviewTimeNote())
+    }
+
     @Test
     fun timeNoteCoversLossWinAndInsufficientMaterialAndIgnoresOtherReasons() {
         assertTrue("perdeu por tempo" in PostGameSummary.timeNote(0.0, GameLoop.TIME_REASON)!!)
