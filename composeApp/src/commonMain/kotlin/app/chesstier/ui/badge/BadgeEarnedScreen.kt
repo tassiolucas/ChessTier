@@ -109,7 +109,9 @@ fun BadgeEarnedScreen(state: BadgeEarnedUiState, onContinue: () -> Unit, modifie
             style = ChessTier.type.speech.copy(fontStyle = FontStyle.Italic),
             color = colors.support,
         )
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(12.dp))
+        InsigniaTutorPortrait(state.opponentId, state.deliveredBy) // AC-AUL-39 (#170)
+        Spacer(Modifier.height(12.dp))
         SpeechBubble(
             text = texts.farewell(state.opponentId, nextName),
             hasMore = false,

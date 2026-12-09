@@ -70,4 +70,32 @@ class OpinionCommentsTest {
         assertEquals(2 * 14 - 1, spoken[14]?.insight?.ply)
     }
 
+    // AC-TUT-02, critério 1 (#241): 15 lances sem erro grave têm de 4 a 6 comentários de opinião.
+    @Test
+    fun acTut02_opinionComesAboutEveryThreePlayerMoves() {
+        val opinions = play().moves(Intent.OPINION)
+        assertTrue(opinions.size in 4..6, "15 lances, uma opinião a cada ~3: $opinions")
+        assertTrue(opinions.zipWithNext().all { (a, b) -> b - a >= 2 }, "sem opiniões coladas: $opinions")
+    }
+
+    @Test
+    fun acTut02_opinionCarriesAnExistingCatalogGroup() {
+        val details = play().filterValues { it.intent == Intent.OPINION }.values.map { it.detail }
+        assertTrue(details.isNotEmpty() && details.all { it in app.chesstier.coach.director.Opinion.GROUPS }, "grupos: $details")
+    }
+
+    @Test
+    fun acTut02_frequencyOptionScalesTheOpinions() {
+        val few = play(CoachFrequency.FEW).moves(Intent.OPINION).size
+        val normal = play(CoachFrequency.NORMAL).moves(Intent.OPINION).size
+        val many = play(CoachFrequency.MANY).moves(Intent.OPINION).size
+        assertTrue(few < normal && normal < many, "pouco < normal < muito: $few $normal $many")
+    }
+
+    @Test
+    fun acTut02_coachWithoutTheBankNeverGivesOpinion() {
+        val d = CommentaryDirector(CoachVoice(), random = Random(7)).also { it.opinions = false }
+        val spoken = (1..15).mapNotNull { d.onMove(scenario(it)) }
+        assertTrue(spoken.none { it.intent == Intent.OPINION })
+    }
 }

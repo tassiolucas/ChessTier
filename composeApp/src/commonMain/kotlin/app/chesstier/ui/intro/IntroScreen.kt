@@ -174,19 +174,31 @@ fun InteractionScreen(
                 }
             }
         }
+        val greeting: @Composable () -> Unit = {
+            Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 16.dp)) {
+                Greeting(opponent, state.bubble, examDay = !startsLessons && !rematch, Modifier.padding(top = 84.dp * LocalDensity.current.fontScale))
+                Plate(opponent, state, Modifier.align(Alignment.TopStart))
+            }
+        }
+        val actions: @Composable () -> Unit = {
+            Choice(opponent, rematch, startsLessons, state.choices, onChallenge)
+            if (startsLessons && onReplayVideo != null) {
+                ChessButton(
+                    stringResource(Res.string.intro_replay_video), ButtonKind.Text, onReplayVideo,
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp).graphicsLayer { alpha = state.choices.eased() },
+                )
+            }
+        }
+        // Portrait: the speech and the actions scroll together under the bust (#475).
         val body: @Composable (Modifier) -> Unit = { mod ->
-            Column(mod.verticalScroll(rememberScrollState())) {
-                Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 16.dp)) {
-                    Greeting(opponent, state.bubble, examDay = !startsLessons && !rematch, Modifier.padding(top = 84.dp * LocalDensity.current.fontScale))
-                    Plate(opponent, state, Modifier.align(Alignment.TopStart))
-                }
-                Choice(opponent, rematch, startsLessons, state.choices, onChallenge)
-                if (startsLessons && onReplayVideo != null) {
-                    ChessButton(
-                        stringResource(Res.string.intro_replay_video), ButtonKind.Text, onReplayVideo,
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp).graphicsLayer { alpha = state.choices.eased() },
-                    )
-                }
+            Column(mod.verticalScroll(rememberScrollState())) { greeting(); actions() }
+        }
+        // Landscape (#521): the speech scrolls on its own and the actions stay pinned at the foot of the column, so a long speech
+        // (the tutor's own lines, font 1.3) never pushes "Desafiar" under the fold.
+        val pinnedBody: @Composable (Modifier) -> Unit = { mod ->
+            Column(mod) {
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) { greeting() }
+                actions()
             }
         }
         if (landscape) {
@@ -194,7 +206,7 @@ fun InteractionScreen(
             Row(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(LANDSCAPE_HERO_WEIGHT).fillMaxHeight().testTag(HERO_TAG)) { hero() }
                 Box(Modifier.width(2.dp).fillMaxHeight().background(colors.ink))
-                body(Modifier.weight(1f - LANDSCAPE_HERO_WEIGHT).fillMaxHeight())
+                pinnedBody(Modifier.weight(1f - LANDSCAPE_HERO_WEIGHT).fillMaxHeight())
             }
         } else {
             Column(Modifier.fillMaxSize()) {

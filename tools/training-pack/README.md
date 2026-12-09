@@ -10,6 +10,6 @@ python3 tools/training-pack/training_pack.py publish pack.json --execute        
 ```
 
 - Tracks: `opening` -> `openings`, `middlegame` -> `middlegame`, `endgame` -> `endgames`. Version = the pack's `schema`.
-- `--execute` needs `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` (never printed). It uploads the pack first and `assets.json` (bucket root) last, and sends nothing if R2 is already up to date.
-- `validate` checks structure and required fields only. TODO(#443): add the `TrainingPackCheck` rules (legal SAN, `why` on student moves, pt-BR) when PR #449 is on main.
+- `--execute` needs `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_CONTENT` (never printed; same as the voice publisher). It uploads the pack first and `assets.json` (bucket root) last, and sends nothing if R2 is already up to date.
+- `validate` checks structure, FEN and legality of every move (`chess_rules.py`), `why`/`plan`/`tags` on every student move and pt-BR (`ptbr_check.py`: neutral voice, app register, tone, English notation, basic spelling). Details and the host publishing steps: `docs/conteudo/PACOTES-DE-TREINO.md`.
 - Tests: `python3 -m unittest discover -s tools/training-pack/tests`
