@@ -151,6 +151,9 @@ abstract class LandscapeScreenshotSupport {
         Screen("treino-livre-lista", full(Destination.LessonReview), board = false) { it.reportMistake(MistakeOrigin.GAME, SCHOLAR_MATE_IN_ONE, "h5f7", "Sarah", "Erro grave na partida") },
         Screen("treino-livre", full(Destination.LessonReview), board = true, taps = listOf("Revisar tudo (1)")) { it.reportMistake(MistakeOrigin.GAME, SCHOLAR_MATE_IN_ONE, "h5f7", "Sarah", "Erro grave na partida") },
         Screen("jogo-livre-aba", BackStack(tab = Destination.FreePlay), board = true) { it.startGame(PlayerColor.WHITE); it.simulateUci("e2e4"); it.simulateUci("g1f3") },
+        // #521 (AC-LAY-01): o desafio do tutor do andar (Raffi, falas do #900): a partida com o tabuleiro pela altura e a tela "Desafiar Raffi" (rematch = quadro final).
+        Screen("desafio-tutor-partida", full(Destination.Match("raffi")), board = true, wholeTags = listOf("player-row")) { it.beginChallenge(2); it.startGame(PlayerColor.WHITE, "raffi"); it.simulateUci("e2e4"); it.simulateUci("g1f3") },
+        Screen("desafio-tutor-abertura", full(Destination.Match()), board = false, wholeButtons = listOf("Desafiar Raffi"), direct = { FullScreenFrame({}) { app.chesstier.intro.IntroTimeline().let { t -> app.chesstier.ui.intro.IntroFrame(app.chesstier.journey.Roster.byId("raffi")!!, t.stateAt(t.durationMs), rematch = false, onChallenge = {}) } } }),
         Screen("aba-inicio", BackStack(tab = Destination.Home), board = false),
         Screen("aba-jogo-livre", BackStack(tab = Destination.FreePlay), board = false, endTexts = listOf("Elo 1" to 0.25f, "Clássico" to 0.75f)),
         // #670: preparação do Jogo livre; Elo e Bullet/Blitz/Rápido/Clássico têm de aparecer inteiros ao rolar o painel até o fim.
@@ -327,11 +330,13 @@ abstract class LandscapeScreenshotSupport {
     internal fun allScreenNames() = screens.map { it.name }
 
     /** One screen in every width, font and day/night. LANDSCAPE_W / LANDSCAPE_H narrow a local run; CI runs all. */
-    protected fun verify(name: String) {
+    protected fun verify(name: String, sizes: List<Pair<Int, Int>> = listOf(640 to 360, 800 to 360)) {
         val screen = screens.single { it.name == name }
+        val envW = System.getenv("LANDSCAPE_W")?.split(',')?.map { it.toInt() }
+        val envH = System.getenv("LANDSCAPE_H")?.toInt()
         val failures = buildList {
-            for (w in (System.getenv("LANDSCAPE_W")?.split(',')?.map { it.toInt() } ?: listOf(640, 800))) for (font in listOf(1f, 1.3f)) for (night in listOf(false, true)) {
-                addAll(check(screen, w, System.getenv("LANDSCAPE_H")?.toInt() ?: 360, font, night))
+            for ((w, h) in if (envW != null || envH != null) (envW ?: sizes.map { it.first }).map { it to (envH ?: 360) } else sizes) for (font in listOf(1f, 1.3f)) for (night in listOf(false, true)) {
+                addAll(check(screen, w, h, font, night))
             }
         }
         assertTrue(failures.isEmpty(), "paisagem com defeito (${failures.size}):\n" + failures.joinToString("\n"))
