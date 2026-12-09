@@ -153,11 +153,11 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
             }
         }
     }
-    HomeHubContent(state, checked, modifier, reviewNotice = cleanNotice, analysisUnavailable = unavailableNotice, onRetryAnalysis = onRetry)
+    HomeHubContent(state, checked, modifier, reviewNotice = cleanNotice, reviewTimeNote = facade.reviewTimeNote(games.firstOrNull()), analysisUnavailable = unavailableNotice, onRetryAnalysis = onRetry)
 }
 
 @Composable
-fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifier = Modifier, reviewNotice: Boolean = false, analysisUnavailable: Boolean = false, onRetryAnalysis: () -> Unit = {}) {
+fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifier = Modifier, reviewNotice: Boolean = false, reviewTimeNote: String? = null, analysisUnavailable: Boolean = false, onRetryAnalysis: () -> Unit = {}) {
     Column(
         modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
@@ -166,7 +166,7 @@ fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifi
         EloTank(state.meter)
         if (state.showTutorCard) ChapterCard(state, actions)
         BadgesStrip(state)
-        if (state.showTraining || state.showReview) LinkList(state, actions, reviewNotice, analysisUnavailable, onRetryAnalysis)
+        if (state.showTraining || state.showReview) LinkList(state, actions, reviewNotice, reviewTimeNote, analysisUnavailable, onRetryAnalysis)
     }
 }
 
@@ -282,7 +282,7 @@ private fun badgeState(slot: BadgeSlot, night: Boolean): BadgeState = when (slot
 }
 
 @Composable
-private fun LinkList(state: HomeUiState, actions: HomeHubActions, reviewNotice: Boolean, analysisUnavailable: Boolean, onRetryAnalysis: () -> Unit) {
+private fun LinkList(state: HomeUiState, actions: HomeHubActions, reviewNotice: Boolean, reviewTimeNote: String?, analysisUnavailable: Boolean, onRetryAnalysis: () -> Unit) {
     val colors = ChessTier.colors
     Column {
         Box(Modifier.fillMaxWidth().height(HAIRLINE_WIDTH).background(colors.ink))
@@ -298,6 +298,13 @@ private fun LinkList(state: HomeUiState, actions: HomeHubActions, reviewNotice: 
                     modifier = Modifier.padding(top = 8.dp).testTag("review-analysis-unavailable"),
                 )
                 DsButton(stringResource(Res.string.review_analysis_retry), onRetryAnalysis, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("review-analysis-retry"))
+            } else if (reviewTimeNote != null) {
+                // AC-PAR-05 (#177): partida que acabou por tempo avisa no card do Início, com ou sem lance a revisar (nunca "limpa").
+                Text(
+                    reviewTimeNote,
+                    style = ChessTier.type.plate.copy(color = colors.support),
+                    modifier = Modifier.padding(top = 8.dp).testTag(if (reviewNotice) "review-clean-game" else "review-time-note"),
+                )
             } else if (reviewNotice) {
                 Text(
                     stringResource(Res.string.review_clean_game),
