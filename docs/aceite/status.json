@@ -603,7 +603,7 @@
     "issue": "#177",
     "roteiro": "unit",
     "status": "pendente",
-    "ultima_evidencia": "FacadeReviewTest.acPar05AGameLostOnTimeWithNothingToReviewSaysTimeNotClean: vermelho sem a correção, verde com ela; falta QA no emulador."
+    "ultima_evidencia": "FacadeReviewTest.acPar05AGameLostOnTimeWithNothingToReviewSaysTimeNotClean e ...WithKeyMomentSaysTimeInTheOpenReviewAndOnHome, HomeTimeNoteTest.acPar05HomeCardSaysLostOnTimeEvenWithKeyMoments: vermelho sem a correção, verde com ela; QA qabox-1 reprovou a revisão com lance-chave (383ae697), corrigido; falta novo QA no emulador."
   },
   "AC-REL-01": {
     "issue": "PR #225 e #258 (integração)",

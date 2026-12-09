@@ -357,6 +357,39 @@ class FacadeReviewTest {
         }
     }
 
+    /**
+     * AC-PAR-05 (#177, QA qabox-1 em 383ae697): partida perdida por tempo COM lance-chave. A revisão aberta do histórico
+     * (a tela de revisão) mostra "Partida encerrada · 0-1 · tempo esgotado", e o Início também avisa que foi por tempo.
+     */
+    @Test
+    fun acPar05AGameLostOnTimeWithKeyMomentSaysTimeInTheOpenReviewAndOnHome() = runTest {
+        withContext(Dispatchers.Default) {
+            val store = app.chesstier.data.InMemoryKeyValueStore()
+            app.chesstier.data.SessionRepository(store).save(
+                app.chesstier.data.ActiveGameSession(movesUci = listOf("e2e4", "e7e5"), clockWhiteMs = 300, clockBlackMs = 500_000),
+            )
+            val facade = TrainingFacade(
+                random = Random(1), board = MockChessnutBoard(), engine = Mater(), analyst = MaterialAnalysisEngine(),
+                sessions = app.chesstier.data.SessionRepository(store),
+            ).also { it.assumePresented("sarah") }
+            facade.setTeachMode(TeachMode.NEVER)
+            facade.restoreLastSession()
+            withTimeout(10_000) { while (!facade.checkFlag()) kotlinx.coroutines.delay(5) }
+            val saved = withTimeout(10_000) { facade.recentGames.first { it.isNotEmpty() } }.first()
+            assertEquals("0-1", saved.result)
+            // O caminho do QA: a partida salva tem lance-chave do jogador; "Revisar partidas" abre a revisão dela.
+            val moment = app.chesstier.review.KeyMoment(
+                ply = 1, san = "e4", uci = "e2e4", byPlayer = true, fenBefore = ChessGame.STARTING_FEN, bestUci = "d2d4", bestSan = "d4",
+                quality = "MISTAKE", playerWinBefore = 50.0, playerWinAfter = 30.0,
+            )
+            val withMoment = saved.copy(keyMoments = listOf(moment))
+            assertTrue(facade.openReview(withMoment))
+            assertEquals(GameOutcome("0-1", GameLoop.TIME_REASON), facade.review.value?.outcome)
+            val note = facade.reviewTimeNote(withMoment)
+            assertTrue(note != null && "perdeu por tempo" in note, "Início: $note")
+        }
+    }
+
     /** AC-PAR-05: partida que acabou de outro jeito e não tem lance a revisar continua "limpa" (sem nota de tempo). */
     @Test
     fun acPar05AGameNotEndedOnTimeHasNoTimeNote() {

@@ -298,9 +298,16 @@ private fun LinkList(state: HomeUiState, actions: HomeHubActions, reviewNotice: 
                     modifier = Modifier.padding(top = 8.dp).testTag("review-analysis-unavailable"),
                 )
                 DsButton(stringResource(Res.string.review_analysis_retry), onRetryAnalysis, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("review-analysis-retry"))
+            } else if (reviewTimeNote != null) {
+                // AC-PAR-05 (#177): partida que acabou por tempo avisa no card do Início, com ou sem lance a revisar (nunca "limpa").
+                Text(
+                    reviewTimeNote,
+                    style = ChessTier.type.plate.copy(color = colors.support),
+                    modifier = Modifier.padding(top = 8.dp).testTag(if (reviewNotice) "review-clean-game" else "review-time-note"),
+                )
             } else if (reviewNotice) {
                 Text(
-                    reviewTimeNote ?: stringResource(Res.string.review_clean_game), // AC-PAR-05 (#177): por tempo, não "limpa"
+                    stringResource(Res.string.review_clean_game),
                     style = ChessTier.type.plate.copy(color = colors.support),
                     modifier = Modifier.padding(top = 8.dp).testTag("review-clean-game"),
                 )

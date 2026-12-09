@@ -38,8 +38,8 @@
 
 ### AC-PAR-05: partida perdida (ou ganha) por tempo diz que foi por tempo na revisão, nunca "Partida limpa"
 - **Pedido:** critério 3 da issue #177: "Resultado por tempo aparece no fim de partida e na revisão". QA no emulador (main 4321930b): no andar 4 o relógio zerou, a partida acabou ("0-1 · tempo esgotado"), mas "Revisar partidas" respondeu "Partida limpa, nada a revisar."
-- **Critério:** partida encerrada pelo relógio, mesmo sem lance a revisar, mostra "Você perdeu por tempo..." / "Você venceu por tempo..." / empate por material insuficiente no Início ("Revisar partidas") e no fim da partida. "Partida limpa" fica só para partida que não acabou por tempo.
-- **Prova:** unit `FacadeReviewTest.acPar05AGameLostOnTimeWithNothingToReviewSaysTimeNotClean` (vermelho sem a correção, verde com ela) e emulador (andar 4, deixar zerar, Início > Revisar partidas).
+- **Critério:** partida encerrada pelo relógio, mesmo sem lance a revisar, mostra "Você perdeu por tempo..." / "Você venceu por tempo..." / empate por material insuficiente no Início ("Revisar partidas") e no fim da partida; com lance a revisar, a tela de revisão diz "tempo esgotado" no placar e o card do Início traz a frase de tempo. "Partida limpa" fica só para partida que não acabou por tempo.
+- **Prova:** unit `FacadeReviewTest.acPar05AGameLostOnTimeWithNothingToReviewSaysTimeNotClean` e `...WithKeyMomentSaysTimeInTheOpenReviewAndOnHome`, tela `HomeTimeNoteTest` (vermelho sem a correção, verde com ela) e emulador (andar 4, deixar zerar, Início > Revisar partidas).
 - **Roteiro:** unit
 - **Issue/PR:** #177
 - **Status conhecido:** em revisão; falta o QA no emulador.
