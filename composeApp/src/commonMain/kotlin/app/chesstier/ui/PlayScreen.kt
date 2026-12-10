@@ -408,7 +408,8 @@ fun PlayScreen(
                     DsButton(stringResource(Res.string.review_analysis_retry), { scope.launch { facade.retryReviewAnalysis() } }, Modifier.fillMaxWidth().testTag("review-analysis-retry"))
                 } else {
                     // #831: partida limpa, nada a revisar: diz isso em vez de omitir o botão sem explicação.
-                    Text(stringResource(Res.string.review_clean_game), style = MaterialTheme.typography.bodyMedium.copy(color = ChessTier.colors.support), modifier = Modifier.testTag("review-clean-game"))
+                    // AC-PAR-05 (#177): derrota ou vitória por tempo sem lance a revisar diz que foi por tempo, nunca "limpa".
+                    Text(lastReview?.timeNote ?: stringResource(Res.string.review_clean_game), style = MaterialTheme.typography.bodyMedium.copy(color = ChessTier.colors.support), modifier = Modifier.testTag("review-clean-game"))
                 }
             }
             swap?.let {

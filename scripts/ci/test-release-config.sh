@@ -20,6 +20,10 @@ r=$(ANDROID_KEYSTORE_BASE64=$(base64 -w0 "$tmp/t.jks") ANDROID_KEYSTORE_PASSWORD
   ANDROID_KEY_ALIAS=test ANDROID_KEY_PASSWORD=testpass gradle)
 [[ "$r" == *"versionCode=1007 versionName=9.9.9 signed=true" ]] || fail "signed: $r"
 if ANDROID_KEYSTORE_BASE64=x ./gradlew -q --offline :composeApp:printReleaseConfig >/dev/null 2>&1; then fail "partial env accepted"; fi
+# AC-REL-10 (#509): o release sai com R8 (minify) e shrinkResources ligados e com o arquivo de regras de keep.
+r8=$(./gradlew -q --offline :composeApp:printReleaseConfig 2>&1 | grep RELEASE_R8 || true)
+[[ "$r8" == *"minify=true shrinkResources=true" ]] || fail "AC-REL-10: R8 desligado no release: '$r8'"
+grep -q "keep class kotlinx.serialization\|kotlinx.serialization" composeApp/proguard-rules.pro || fail "AC-REL-10: regras de serialização ausentes"
 # bundleRelease sem segredos (valida dependências de tasks, ex.: lintVital x prepareEngines)
 ./gradlew -q :composeApp:bundleRelease >/dev/null 2>&1 || fail "bundleRelease sem segredos"
 ls composeApp/build/outputs/bundle/release/*.aab >/dev/null || fail "aab ausente"

@@ -20,9 +20,9 @@
   - Peça pendurada é comentada no mesmo lance.
   - A correção não se repete por 3 lances seguidos.
 - **Prova:** unit (cenário do diretor) e log das falas por lance.
-- **Roteiro:** unit
-- **Issue/PR:** #241 (aberta; PR #339), #183 (aberta)
-- **Status conhecido:** parcial. A issue continua aberta.
+- **Roteiro:** unit (`OpinionCommentsTest`, ids `acTut02_*`); no emulador, `adb logcat` com `OPINIAO.*` numa Italiana (coach=sarah, "Muito").
+- **Issue/PR:** #241 (aberta; PR #339, #252, correção do QA de 09/12), #183 (aberta)
+- **Status conhecido:** corrigido, falta o QA no emulador. O QA de 09/12 (main 4321930b) não viu nenhum `OPINIAO.*`: a reescrita do diretor (#574) deixou de emitir `Intent.OPINION` (só a correção gradual e a peça pendurada sobraram). Volta como candidato de baixa prioridade (15, abaixo de qualquer evento da spec), a cada 3 lances do jogador (frequência escala: pouco 6, normal 3, muito 1), sem ocupar a janela das falas de evento e só em lance sem erro grave. A correção gradual já estava ok no emulador. Limite: com erro grave no lance (ex.: 2.Qh5 = `ERRO.posicional`), a opinião não fala; o erro tem prioridade.
 
 ### AC-TUT-03: seletor de frequência do coach no menu, com modo automático pelos erros
 - **Pedido:** "A frequência do coach pode ser colocada de acordo com o que o usuário pediu ou a quantidade de erros. A gente pode fazer um seletor no menu" (2026-11-15)

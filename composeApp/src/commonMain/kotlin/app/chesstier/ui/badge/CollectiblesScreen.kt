@@ -60,6 +60,7 @@ import app.chesstier.resources.badge_unlocked_training
 import app.chesstier.resources.collectibles_conquest
 import app.chesstier.resources.collectibles_count
 import app.chesstier.resources.collectibles_detail_plate
+import app.chesstier.ui.PlatformBackHandler
 import app.chesstier.resources.collectibles_eyebrow
 import app.chesstier.resources.collectibles_floor_earned
 import app.chesstier.resources.collectibles_floor_in_play
@@ -107,6 +108,8 @@ fun CollectiblesScreen(
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     val items = collectibles(journey).released(devMode)
     val open = items.firstOrNull { it.opponentId == selected && it.earned }
+    // AC-TAB-10 (#913): the detail is local to the tab (nothing on the back stack), so the system Back closes it like the arrow does.
+    PlatformBackHandler(enabled = open != null) { selected = null }
     when {
         open != null -> CollectibleDetail(open, items.size, onBack = { selected = null }, modifier)
         else -> CollectiblesGrid(
@@ -259,8 +262,9 @@ internal fun CollectibleDetail(item: Collectible, total: Int, onBack: () -> Unit
                 withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(tutor.name) }
             },
             style = ChessTier.type.speech.copy(fontStyle = FontStyle.Italic), color = colors.support,
-            modifier = Modifier.padding(top = 6.dp, bottom = 20.dp),
+            modifier = Modifier.padding(top = 6.dp, bottom = 12.dp),
         )
+        InsigniaTutorPortrait(item.opponentId, tutor.name, Modifier.padding(bottom = 12.dp)) // AC-AUL-39 (#170)
         SpeechBubble(text = BadgeEarnedTexts.farewell(item.opponentId, nextName), hasMore = false, tailSide = TailSide.Start)
         item.conquest?.let { c ->
             Text(

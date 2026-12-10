@@ -118,6 +118,7 @@ Libera e abre **direto a partida do desafio** do tutor do andar `N` (1..12), sem
 ```
 scripts/work/qa/apk-do-sha.sh <sha|pr|tag|branch> [pasta] # imprime o caminho do .apk (aceita origin/main e nomes de branch)
 scripts/work/qa/apk-do-sha.sh 816                        # ponta do PR #816
+scripts/work/qa/apk-do-sha.sh --release 906               # APK release (R8, chave debug) do workflow Release smoke: /ci-share/apk-release/<sha> ou artefato apk-release
 scripts/work/qa/apk-do-sha.sh v1.2.0                     # APK do run do Regressivo daquela tag (o mesmo do gate)
 scripts/work/qa/apk-do-sha.sh origin/main                # APK da ponta da main
 # O build guarda o APK de cada SHA em /ci-share/apk/<sha> por 3 dias (vale mesmo com a cota de artefatos estourada, #885); o script olha lá primeiro e cai no artefato `apk-debug`.

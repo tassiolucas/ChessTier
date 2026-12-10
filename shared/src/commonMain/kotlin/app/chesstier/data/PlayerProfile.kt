@@ -64,4 +64,6 @@ data class GameRecord(
     val free: Boolean = false,
     /** #834: false = o motor não analisou a partida; sem lances-chave isso é "análise indisponível", nunca "partida limpa". Salvas antes valem true. */
     val analysisAvailable: Boolean = true,
+    /** AC-PAR-05 (#177): motivo do fim ("tempo esgotado", "xeque-mate"...); null em partidas salvas antes ou sem motivo. */
+    val endReason: String? = null,
 )

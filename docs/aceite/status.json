@@ -599,6 +599,12 @@
     "status": "pendente",
     "ultima_evidencia": "QA 05/12: relógio do jogador congelava após a recriação; corrigido no PR do #632 (acPar04*), falta QA no emulador."
   },
+  "AC-PAR-05": {
+    "issue": "#177",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "FacadeReviewTest.acPar05AGameLostOnTimeWithNothingToReviewSaysTimeNotClean e ...WithKeyMomentSaysTimeInTheOpenReviewAndOnHome, HomeTimeNoteTest.acPar05HomeCardSaysLostOnTimeEvenWithKeyMoments: vermelho sem a correção, verde com ela; QA qabox-1 reprovou a revisão com lance-chave (383ae697), corrigido; falta novo QA no emulador."
+  },
   "AC-REL-01": {
     "issue": "PR #225 e #258 (integração)",
     "roteiro": "unit (script)",
@@ -1149,7 +1155,7 @@
     "issue": "#170",
     "roteiro": "unit",
     "status": "pendente",
-    "ultima_evidencia": "entregue (PR do #170): Treino livre e Desafio de tema usam o tutor do andar; falta conferir no aparelho."
+    "ultima_evidencia": "InsigniaTutorPortraitTest ac_aul_39_*: vermelho sem a correção, verde com ela (retrato do tutor nas duas telas da Insígnia); falta QA no emulador."
   },
   "AC-AUL-40": {
     "issue": "#890",
@@ -1162,5 +1168,11 @@
     "roteiro": "unit",
     "status": "pendente",
     "ultima_evidencia": "entregue (PR do #890): Raffi e silhueta no enquadramento da Sarah; TutorArtFramingTest ac_aul_41_*; prints em docs/design/890-tutores-lado-a-lado."
+  },
+  "AC-TAB-10": {
+    "issue": "#913",
+    "roteiro": "unit e maestro",
+    "status": "pendente",
+    "ultima_evidencia": "corrigido no PR do #913; falta o QA no emulador."
   }
 }

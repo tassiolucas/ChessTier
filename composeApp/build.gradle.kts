@@ -290,7 +290,11 @@ tasks.register("printReleaseConfig") {
     val code = android.defaultConfig.versionCode
     val name = android.defaultConfig.versionName
     val signed = releaseSigning != null
-    doLast { println("RELEASE_CONFIG versionCode=$code versionName=$name signed=$signed") }
+    val release = android.buildTypes.getByName("release")
+    doLast {
+        println("RELEASE_CONFIG versionCode=$code versionName=$name signed=$signed")
+        println("RELEASE_R8 minify=${release.isMinifyEnabled} shrinkResources=${release.isShrinkResources}")
+    }
 }
 
 android {
@@ -310,6 +314,14 @@ android {
         buildConfigField("boolean", "DEV_MODE", "$devModeBuild")
     }
     buildFeatures { buildConfig = true }
+    buildTypes {
+        // R8 e shrinkResources só no release (#509): o debug segue rápido e legível. Regras em proguard-rules.pro.
+        getByName("release") {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
     if (releaseSigning != null) {
         signingConfigs.create("release") {
             storeFile = releaseSigning.storeFile

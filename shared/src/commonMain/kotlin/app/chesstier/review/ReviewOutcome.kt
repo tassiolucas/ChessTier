@@ -14,7 +14,9 @@ object ReviewOutcome {
 
     fun of(record: GameRecord): GameOutcome? {
         if (record.result !in RESULTS) return null
-        return GameOutcome(record.result, endReason(PgnMoves.sans(record.pgn)))
+        // AC-PAR-05 (#177): o fim por tempo não está nos lances, vem gravado na partida; "tempo esgotado" tem de aparecer na revisão.
+        val byClock = record.endReason?.takeIf { it.startsWith(app.chesstier.game.GameLoop.TIME_REASON) }
+        return GameOutcome(record.result, byClock ?: endReason(PgnMoves.sans(record.pgn)))
     }
 
     private fun endReason(sans: List<String>): String? {
