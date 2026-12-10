@@ -258,7 +258,9 @@ fun ChessTierApp(
     ChessTierTheme(night) {
       val animationSpeed by facade.animationSpeed.speed.collectAsState()
       var homeMenuOpen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-      androidx.compose.runtime.CompositionLocalProvider(LocalReduceMotion provides reduceMotion, LocalReduceMotionNow provides rememberSystemReduceMotionNow(), LocalAppMuted provides facade.voiceMuted.collectAsState().value, LocalSlideMs provides animationSpeed.slideMs, app.chesstier.academy.LocalJourney provides journey) {
+      androidx.compose.runtime.CompositionLocalProvider(LocalReduceMotion provides reduceMotion, LocalReduceMotionNow provides rememberSystemReduceMotionNow(), LocalAppMuted provides facade.voiceMuted.collectAsState().value, LocalSlideMs provides animationSpeed.slideMs, app.chesstier.academy.LocalJourney provides journey,
+        // AC-ACA-03: one library for every destination that trains (ficha/treino das aberturas, meio-jogo, finais), not only AcademyArea.
+        app.chesstier.academy.training.LocalTrainingPacks provides androidx.compose.runtime.remember(facade) { facade.trainingPacks ?: app.chesstier.assets.TrainingPackLibrary(null, app.chesstier.academy.training.BundledTrainingPacks) }) {
       ProvidePlayerBoard(facade.boardPreference, app.chesstier.badge.unlockedTutorBoards(journey)) {
       androidx.compose.runtime.CompositionLocalProvider(
         LocalCoach provides CoachCharacters.byId(profile.coachId),

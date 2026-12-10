@@ -43,3 +43,15 @@ fun androidEngineNets(context: Context): EngineNets {
         onWifi = androidOnWifi(context),
     )
 }
+
+/** Academy training packs (AC-ACA-03): R2 by assets.json, sha256 checked; in filesDir so a good copy survives offline. */
+fun androidTrainingPackRepository(context: Context, embedded: EmbeddedTrainingPacks): TrainingPackRepository {
+    val settings = AssetSettings(SharedPreferencesStore(context))
+    return TrainingPackRepository(
+        source = KtorAssetSource(HttpClient()),
+        disk = FileAssetDisk(File(context.filesDir, "training-packs")),
+        embedded = embedded,
+        wifiOnly = { settings.wifiOnly },
+        onWifi = androidOnWifi(context),
+    )
+}

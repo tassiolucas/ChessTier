@@ -1,0 +1,15 @@
+app.chesstier.assets.AssetManifestTest: 2 testes, 0 falhas
+app.chesstier.assets.AssetStoreTest: 9 testes, 0 falhas
+app.chesstier.assets.FileAssetDiskTest: 3 testes, 0 falhas
+app.chesstier.assets.HeavyDownloadGateTest: 5 testes, 0 falhas
+app.chesstier.assets.IntroVideoStartTest: 2 testes, 0 falhas
+app.chesstier.assets.PackAssetStoreLiveR2Test: 1 testes, 0 falhas
+app.chesstier.assets.TrainingPackLibraryTest: 7 testes, 0 falhas
+  ok AC-ACA-03 downloads the pack from R2 in each of the three tracks()[jvm]
+  ok AC-ACA-03 offline with an older cached copy plays the cached copy, not the embedded()[jvm]
+  ok AC-ACA-03 a pack that exists nowhere is null, never a crash()[jvm]
+  ok AC-ACA-03 second open reads the verified cache without downloading again()[jvm]
+  ok AC-ACA-03 a downloaded pack that fails the content check falls back to the embedded pack()[jvm]
+  ok AC-ACA-03 a download with the wrong sha256 is rejected and the embedded pack is used()[jvm]
+  ok AC-ACA-03 offline with no cache falls back to the embedded pack()[jvm]
+app.chesstier.assets.TrainingPackRepositoryTest: 10 testes, 0 falhas

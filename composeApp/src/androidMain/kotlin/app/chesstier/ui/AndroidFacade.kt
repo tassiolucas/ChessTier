@@ -1,6 +1,9 @@
 package app.chesstier.ui
 
+import app.chesstier.assets.TrainingPackLibrary
 import app.chesstier.assets.androidAssetStore
+import app.chesstier.assets.androidTrainingPackRepository
+import app.chesstier.academy.training.BundledTrainingPacks
 import app.chesstier.assets.androidHeavyGate
 import kotlin.random.Random
 import app.chesstier.data.SessionRepository
@@ -74,6 +77,7 @@ actual fun createDefaultFacade(): TrainingFacade {
         lessonPacks = ::readLessonPack,
         boardStore = SharedPreferencesStore(app),
         assets = androidAssetStore(app),
+        trainingPacks = TrainingPackLibrary(androidTrainingPackRepository(app, BundledTrainingPacks), BundledTrainingPacks),
         visualPause = true,
     )
 }
