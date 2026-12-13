@@ -1174,5 +1174,11 @@
     "roteiro": "unit e maestro",
     "status": "pendente",
     "ultima_evidencia": "corrigido no PR do #913; falta o QA no emulador."
+  },
+  "AC-REL-12": {
+    "issue": "#915",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "PR do #915: workflow, script e testes; falta o run no GitHub e o teste no iPhone."
   }
 }

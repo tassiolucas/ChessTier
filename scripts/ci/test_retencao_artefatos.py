@@ -18,6 +18,7 @@ POLITICA = [
     (r"apk-debug|apk-release|ChessTier-debug", 1),
     (r"prints-.*|galeria-prints|screenshots-.*|tour-screenshots-.*|simulador-.*|emulador-.*", 1),
     (r"relatorios-.*", 1),
+    (r"ios-ipa(-.*)?", 3),  # AC-REL-12: .ipa para sideload, 3 dias
     (r"portoes-de-qualidade", 7),
 ]
 

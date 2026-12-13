@@ -106,3 +106,15 @@
 - **Roteiro:** unit e desktop-print
 - **Issue/PR:** PR desta entrega
 - **Status conhecido:** entregue no PR (aguarda CI e o Dono no aparelho); iOS sem detector de rede (ver `docs/specs/peso-do-app.md`).
+
+### AC-REL-12: .ipa do iOS não assinado, gerado no GitHub, para instalar no iPhone sem pagar
+- **Pedido:** "gerar no GitHub o pacote .ipa do iOS para eu instalar manualmente no iPhone e testar o jogo, sem pagar nada" (2026-12-12)
+- **Critério:**
+  - O workflow `ios-ipa.yml` só roda por `workflow_dispatch` (nunca por push/PR/agenda), em macOS hospedado, em fila (sem cancelar), sem segredos e sem Firebase.
+  - Publica o artefato `ios-ipa-<sha curto>` com o `.ipa` não assinado, retenção de 3 dias.
+  - `docs/work/qa/ios-ipa.md` diz como disparar, onde baixar, como instalar com Apple ID grátis e quantos minutos cada build gasta.
+  - `scripts/ci/ios-ipa.sh <tag|branch>` dispara e baixa o artefato.
+- **Prova:** log (link do run, duração e tamanho do `.ipa` no PR).
+- **Roteiro:** unit (workflow, script e política de retenção)
+- **Issue/PR:** #915
+- **Status conhecido:** em andamento.
