@@ -55,9 +55,101 @@ class WorkflowIosIpaTest(unittest.TestCase):
         self.assertRegex(m.group(1), r"(?m)retention-days:\s*3\s*$")
 
     def test_tem_cache_e_timeout(self):
-        self.assertIn("timeout-minutes", self.t)
-        for c in (".konan", "gradle"):
-            self.assertIn(c, self.t)
+        self.assertRegex(self.t, r"(?m)^    timeout-minutes:\s*40\s*$")
+        self.assertRegex(self.t, r"path:\s*~/\.konan")
+        self.assertRegex(self.t, r"gradle/actions/setup-gradle@")
+        self.assertNotRegex(self.t, r"cache-read-only:\s*true")  # o primeiro run precisa gravar o cache
+
+    def test_gasta_o_minimo_de_macos(self):
+        # O Android SDK (~1 GB) não é necessário para compilar o alvo iOS: a configuração do Gradle passa sem ele.
+        self.assertNotIn("setup-android", self.t)
+        self.assertNotIn("android-actions", self.t)
+        # Sem testes no job (o CI de PR é quem testa) e só o aparelho (iosArm64), nunca o simulador.
+        self.assertNotRegex(self.t, r"jvmTest|desktopTest|connectedCheck|testDebug|\btest\b.*gradlew")
+        self.assertNotIn("SimulatorArm64", self.t)
+        self.assertNotIn("iosX64", self.t)
+
+    def test_um_unico_build_do_framework_pelo_xcode(self):
+        # O Gradle roda uma vez, dentro do xcodebuild (preBuildScript); um passo separado de link compilaria duas vezes.
+        self.assertNotRegex(self.t, r"gradlew")
+        self.assertNotIn("linkReleaseFramework", self.t)
+        self.assertEqual(1, len(re.findall(r"xcodebuild archive", self.t)))
+
+    def test_yaml_sem_tabs_e_passos_com_nome_ou_uses(self):
+        self.assertNotIn("\t", self.t)
+        passos = re.search(r"^    steps:\n(.*)\Z", self.t, re.S | re.M).group(1)
+        for bloco in re.split(r"(?m)^      - ", passos)[1:]:
+            self.assertRegex(bloco, r"^(uses:|name:|id:|run:)")
+
+
+class ProjetoXcodeIosTest(unittest.TestCase):
+    """AC-REL-12: framework e recursos do Compose entram no .app pela integração padrão do KMP."""
+
+    def setUp(self):
+        self.y = ler(os.path.join(ROOT, "iosApp/project.yml"))
+
+    def test_prebuild_chama_embed_and_sign(self):
+        self.assertRegex(self.y, r"(?m)^    preBuildScripts:")
+        self.assertIn(":composeApp:embedAndSignAppleFrameworkForXcode", self.y)
+        self.assertRegex(self.y, r"(?m)^\s+ENABLE_USER_SCRIPT_SANDBOXING:\s*\"?NO\"?")  # senão o Xcode bloqueia o Gradle
+
+    def test_framework_vem_da_pasta_do_xcode_e_nao_do_link_manual(self):
+        self.assertIn("composeApp/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)", self.y)
+        self.assertNotIn("releaseFramework", self.y)
+
+    def test_nome_do_framework_bate_com_o_gradle(self):
+        g = ler(os.path.join(ROOT, "composeApp/build.gradle.kts"))
+        nome = re.search(r'baseName = "(\w+)"', g).group(1)
+        self.assertIn("-framework " + nome, self.y)
+        self.assertIn("import " + nome, ler(os.path.join(ROOT, "iosApp/iosApp/iOSApp.swift")))
+
+    def test_swift_chama_o_main_view_controller_que_existe_no_ios_main(self):
+        kt = ler(os.path.join(ROOT, "composeApp/src/iosMain/kotlin/app/chesstier/MainViewController.kt"))
+        self.assertRegex(kt, r"(?m)^fun MainViewController\(\)")
+        # Função de topo em MainViewController.kt vira MainViewControllerKt no Objective-C/Swift.
+        self.assertIn("MainViewControllerKt.MainViewController()", ler(os.path.join(ROOT, "iosApp/iosApp/iOSApp.swift")))
+
+
+class CommonMainSemJvmTest(unittest.TestCase):
+    """AC-REL-12: o app nunca compilou para iOS porque commonMain usava API só da JVM (Kotlin/Native não tem)."""
+
+    PROIBIDO = [
+        (r"\bsortedMapOf\(", "sortedMapOf é java.util"),
+        (r"\.toSortedMap\(", "toSortedMap é JVM"),
+        (r"\.putIfAbsent\(", "putIfAbsent é java.util.Map"),
+        (r"\"\.format\(|\)\.format\(", "String.format é JVM; use padStart/formatação própria"),
+    ]
+
+    def arquivos(self):
+        for modulo in ("shared", "composeApp"):
+            base = os.path.join(ROOT, modulo, "src/commonMain/kotlin")
+            for dp, _, fs in os.walk(base):
+                for f in fs:
+                    if f.endswith(".kt"):
+                        yield os.path.join(dp, f)
+
+    def test_sem_api_so_da_jvm(self):
+        erros = []
+        for p in self.arquivos():
+            for n, linha in enumerate(ler(p).splitlines(), 1):
+                cod = linha.split("//")[0]
+                for rx, porque in self.PROIBIDO:
+                    if re.search(rx, cod):
+                        erros.append("%s:%d %s" % (os.path.relpath(p, ROOT), n, porque))
+        self.assertEqual([], erros)
+
+    def test_volatile_importa_kotlin_concurrent(self):
+        erros = []
+        for p in self.arquivos():
+            t = ler(p)
+            if re.search(r"(?m)^\s*@Volatile\b|\s@Volatile\s", t) and "import kotlin.concurrent.Volatile" not in t:
+                erros.append(os.path.relpath(p, ROOT))
+        self.assertEqual([], erros)
+
+    def test_ios_sem_dependencia_do_firebase(self):
+        g = ler(os.path.join(ROOT, "shared/build.gradle.kts"))
+        bloco = re.search(r"iosMain\.dependencies \{(.*?)\n        \}", g, re.S).group(1)
+        self.assertNotIn("firebase", bloco)
 
 
 class PoliticaRetencaoIosTest(unittest.TestCase):

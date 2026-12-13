@@ -50,6 +50,7 @@ import app.chesstier.coach.director.TeachingChoice
 import app.chesstier.coach.director.TeachingMoment
 import app.chesstier.coach.director.TeachingMoments
 import app.chesstier.analysis.MoveQuality
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull

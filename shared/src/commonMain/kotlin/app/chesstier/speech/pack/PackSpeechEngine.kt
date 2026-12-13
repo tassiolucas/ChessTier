@@ -7,6 +7,7 @@ import app.chesstier.speech.SpeechEngine
 import app.chesstier.speech.SpeechLine
 import app.chesstier.speech.VoiceTrace
 import app.chesstier.speech.VoiceSpec
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull

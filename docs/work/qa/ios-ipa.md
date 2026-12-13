@@ -25,4 +25,6 @@ Limites da conta grátis: o app **expira em 7 dias** e precisa ser reassinado (S
 
 ## Custo em minutos
 
-Plano grátis: ~2000 min/mês, e macOS conta 10x, ou seja, ~200 min de macOS por mês (cerca de MINUTOS_BUILD min por build: TBD builds/mês). Por isso não há gatilho automático: enfileire um build por versão quando houver minutos. Medido no PR do #915: MEDIDA.
+Plano grátis: ~2000 min/mês, e macOS conta 10x, ou seja, ~200 min de macOS por mês. Estimativa (macOS 15, 3 núcleos; **não medida**, o workflow ainda não rodou): 1º build ~30 a 40 min com o cache frio (download do Kotlin/Native + compilação do Kotlin/Native em Release), builds seguintes ~15 a 25 min com `~/.konan` e cache do Gradle quentes. Ou seja, **o 1º build pode consumir quase todo o mês**. O limite do job é 40 min (`timeout-minutes`). Por isso não há gatilho automático: enfileire um build por versão quando houver minutos. A medida real entra no PR do #915 depois do 1º disparo.
+
+O Gradle roda uma vez só, dentro do `xcodebuild` (`preBuildScripts` de `iosApp/project.yml` chama `:composeApp:embedAndSignAppleFrameworkForXcode`, que também copia os `composeResources` para o `.app`). A compilação Kotlin do iOS é provada antes, no Linux, sem gastar macOS: `./gradlew :shared:compileKotlinIosArm64 :composeApp:compileKotlinIosArm64 -Pkotlin.native.enableKlibsCrossCompilation=true`.

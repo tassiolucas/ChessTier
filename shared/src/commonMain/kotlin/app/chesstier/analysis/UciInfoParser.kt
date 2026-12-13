@@ -49,9 +49,10 @@ object UciInfoParser {
 
     /** Guarda a última linha completa (sem bound) de cada multipv e monta a análise. */
     fun collect(fen: String, infos: List<UciInfo>): PositionAnalysis {
-        val byPv = sortedMapOf<Int, UciInfo>()
+        val byPv = mutableMapOf<Int, UciInfo>()
         for (info in infos) if (!info.bound) byPv[info.multipv] = info
-        val lines = byPv.values.map { Line(it.eval, it.pvUci) }
-        return PositionAnalysis(fen, lines, byPv.values.maxOfOrNull { it.depth } ?: 0)
+        val ordered = byPv.entries.sortedBy { it.key }.map { it.value }
+        val lines = ordered.map { Line(it.eval, it.pvUci) }
+        return PositionAnalysis(fen, lines, ordered.maxOfOrNull { it.depth } ?: 0)
     }
 }

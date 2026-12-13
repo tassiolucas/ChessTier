@@ -21,7 +21,7 @@ fun createPuzzleBankLoader() = PuzzleBankLoader(
 /** Lesson position pack of one floor (`tools/puzzles/build_floors.py`) plus its built endgames (`floor-NN-built.tsv`, optional); null if the floor has no pack or it is invalid. */
 @OptIn(ExperimentalResourceApi::class)
 suspend fun readLessonPack(floor: Int, onlyTheme: String? = null): LessonPack? {
-    val tag = "files/lessons/floor-%02d".format(floor)
+    val tag = "files/lessons/floor-${floor.toString().padStart(2, '0')}"
     val main = readPack("$tag.tsv", onlyTheme) ?: return null
     return readPack("$tag-built.tsv", onlyTheme)?.let { main + it } ?: main
 }
