@@ -85,7 +85,7 @@ jobs:
       # Sem esta chave o Compose iOS derruba o app ao abrir (AC-REL-12): falha aqui, antes de gastar release e cota.
       - name: Conferir Info.plist do app
         run: |
-          plist=$(ls -d "$RUNNER_TEMP"/iosApp.xcarchive/Products/Applications/*.app | head -n1)/Info.plist
+          plist=$(ls -d "$RUNNER_TEMP"/iosApp.xcarchive/Products/Applications/*.app | sed -n 1p)/Info.plist
           v=$(/usr/libexec/PlistBuddy -c "Print :CADisableMinimumFrameDurationOnPhone" "$plist")
           echo "CADisableMinimumFrameDurationOnPhone=$v"
           test "$v" = "true"
