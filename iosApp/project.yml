@@ -14,6 +14,13 @@ targets:
     platform: iOS
     sources:
       - path: iosApp
+    # INFOPLIST_KEY_* (abaixo) não tem a chave de frame rate; ela só entra por `info`. O XcodeGen escreve iosApp/Info.plist
+    # (não versionado) e o Xcode junta com as INFOPLIST_KEY_ geradas. Sem ela o Compose iOS 1.7 derruba o app ao abrir
+    # em iPhone com ProMotion (checagem estrita do plist). AC-REL-12.
+    info:
+      path: iosApp/Info.plist
+      properties:
+        CADisableMinimumFrameDurationOnPhone: true
     preBuildScripts:
       - name: Compilar framework KMP e recursos do Compose (Gradle)
         basedOnDependencyAnalysis: false

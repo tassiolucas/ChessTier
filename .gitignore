@@ -20,6 +20,7 @@ build/
 # Firebase: configs do projeto ficam fora do Git (CI usa secrets)
 composeApp/google-services.json
 iosApp/**/GoogleService-Info.plist
+iosApp/iosApp/Info.plist
 # Worktrees temporárias de agentes
 .claude/worktrees/
 

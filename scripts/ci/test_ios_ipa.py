@@ -9,6 +9,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 WF = os.path.join(ROOT, ".github/workflows/ios-ipa.yml")
 SH = os.path.join(ROOT, "scripts/ci/ios-ipa.sh")
 DOC = os.path.join(ROOT, "docs/work/qa/ios-ipa.md")
+PROJECT_YML = os.path.join(ROOT, "iosApp/project.yml")
 
 
 def ler(p):
@@ -265,6 +266,39 @@ class DocIosIpaTest(unittest.TestCase):
         for k in ("gh workflow run ios-ipa.yml --ref", "Releases", "pré-lançamento", "ios-<sha curto>", "3 últimos", "Sideloadly", "AltStore", "7 dias", "3 apps", "minutos",
                   "configuracao", "Debug"):
             self.assertIn(k, t)
+
+
+class InfoPlistIosTest(unittest.TestCase):
+    """AC-REL-12 (o app abre no iPhone): o Compose Multiplatform iOS derruba o app ao abrir se o Info.plist
+    não tiver CADisableMinimumFrameDurationOnPhone = true (checagem estrita em iPhone com ProMotion).
+    INFOPLIST_KEY_* não cobre essa chave: ela vai em `info.properties` do XcodeGen."""
+
+    def setUp(self):
+        self.t = ler(PROJECT_YML)
+
+    def test_chave_de_frame_rate_no_info_plist(self):
+        m = re.search(r"(?m)^    info:\n((?:      .*\n|\n)+)", self.t)
+        self.assertIsNotNone(m, "falta `info:` no target iosApp (sem ele o plist não recebe a chave)")
+        info = m.group(1)
+        self.assertRegex(info, r"(?m)^      path:\s*\S*Info\.plist\s*$")
+        self.assertRegex(info, r"(?m)^      properties:\s*$")
+        self.assertRegex(info, r"(?m)^        CADisableMinimumFrameDurationOnPhone:\s*true\s*$")
+
+    def test_mantem_nome_orientacoes_launch_screen_e_icone(self):
+        for k in (
+            "INFOPLIST_KEY_CFBundleDisplayName: ChessTier",
+            "INFOPLIST_KEY_UILaunchScreen_Generation: YES",
+            "INFOPLIST_KEY_UISupportedInterfaceOrientations:",
+            "UIInterfaceOrientationLandscapeLeft",
+            "ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon",
+            "GENERATE_INFOPLIST_FILE: YES",
+        ):
+            self.assertIn(k, self.t)
+
+    def test_workflow_confere_a_chave_no_app_gerado(self):
+        # Rede de segurança no macOS: se o plist final perder a chave, o build falha antes de empacotar o .ipa.
+        t = ler(WF)
+        self.assertIn("CADisableMinimumFrameDurationOnPhone", t)
 
 
 class LivroDeAceiteTest(unittest.TestCase):

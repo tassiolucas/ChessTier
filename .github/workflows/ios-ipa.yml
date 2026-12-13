@@ -82,6 +82,13 @@ jobs:
             -archivePath "$RUNNER_TEMP/iosApp.xcarchive" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             ARCHS=arm64 ONLY_ACTIVE_ARCH=NO ENABLE_DEBUG_DYLIB=NO
+      # Sem esta chave o Compose iOS derruba o app ao abrir (AC-REL-12): falha aqui, antes de gastar release e cota.
+      - name: Conferir Info.plist do app
+        run: |
+          plist=$(ls -d "$RUNNER_TEMP"/iosApp.xcarchive/Products/Applications/*.app | sed -n 1p)/Info.plist
+          v=$(/usr/libexec/PlistBuddy -c "Print :CADisableMinimumFrameDurationOnPhone" "$plist")
+          echo "CADisableMinimumFrameDurationOnPhone=$v"
+          test "$v" = "true"
       - name: Konan (gravar cache)
         if: always() && steps.konan.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
