@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Reads and parses the puzzle asset off the caller's thread. [start] returns at once and is idempotent;
- * until the load ends [bank] is null. A read failure leaves it null.
+ * until the load ends [bank] is null. A read failure leaves it null and is kept in [failure].
  */
 class PuzzleBankLoader(
     private val read: suspend () -> String?,
@@ -27,6 +27,7 @@ class PuzzleBankLoader(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                failure = e
                 logError("Banco de quebra-cabeças indisponível; o Treinar fica sem puzzles", e)
             }
         }
@@ -42,4 +43,22 @@ class PuzzleBankLoader(
 
     /** Waits for the load to end; returns at once if it never started or already ended. */
     suspend fun awaitLoaded() { if (started) job.join() }
+
+    /** Why the read failed (the real exception), or null if it has not failed. Kept for whoever waits; [bank] stays null. */
+    @Volatile
+    var failure: Throwable? = null
+        private set
+
+    /**
+     * Waits for the load and returns the bank. If the read threw, fails at once with that exception as the cause;
+     * if the asset was absent, fails with a message saying so. For tests and diagnostics: [awaitLoaded] never throws.
+     */
+    suspend fun awaitBank(): PuzzleBank {
+        awaitLoaded()
+        bank?.let { return it }
+        throw IllegalStateException(
+            if (failure != null) "Banco de quebra-cabeças não carregou: ${failure?.message}" else "Banco de quebra-cabeças não carregou (asset ausente ou load não iniciado)",
+            failure,
+        )
+    }
 }
