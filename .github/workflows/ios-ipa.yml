@@ -37,6 +37,9 @@ jobs:
     # Runner hospedado (nossos runners são Linux).
     runs-on: macos-15
     timeout-minutes: 40
+    # Só este job escreve (cria/apaga releases ios-*); o padrão do workflow continua só leitura.
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v5
         with:
@@ -91,9 +94,27 @@ jobs:
           cp -R "$RUNNER_TEMP"/iosApp.xcarchive/Products/Applications/*.app "$RUNNER_TEMP/ipa/Payload/"
           (cd "$RUNNER_TEMP/ipa" && zip -qry "$GITHUB_WORKSPACE/ChessTier-${{ steps.v.outputs.sha }}.ipa" Payload)
           ls -l ChessTier-*.ipa
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ios-ipa-${{ steps.v.outputs.sha }}
-          path: ChessTier-*.ipa
-          retention-days: 3
-          if-no-files-found: error
+      # O .ipa vai como asset de um release pré-lançamento (ios-<sha>), não como artefato: a cota de artefatos da conta é
+      # mensal e estourou ("Artifact storage quota has been hit"); asset de release não conta nela.
+      - name: Publicar .ipa no release ios-<sha>
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.v.outputs.sha }}
+          CONFIGURACAO: ${{ inputs.configuracao || 'Debug' }}
+        run: |
+          if gh release view "ios-${SHA}" >/dev/null 2>&1; then
+            gh release upload "ios-${SHA}" "ChessTier-${SHA}.ipa" --clobber
+          else
+            gh release create "ios-${SHA}" "ChessTier-${SHA}.ipa" --prerelease --target "$(git rev-parse HEAD)" \
+              --title "iOS ${SHA} (${CONFIGURACAO})" \
+              --notes "ipa NÃO assinado (${CONFIGURACAO}) do commit ${SHA}, para Sideloadly/AltStore. docs/work/qa/ios-ipa.md"
+          fi
+      # Retenção curta: ficam só os 3 releases ios-* mais novos (a tag some junto).
+      - name: Apagar releases ios-* antigos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --limit 100 --json tagName,createdAt \
+            --jq 'map(select(.tagName | startswith("ios-"))) | sort_by(.createdAt) | reverse | .[].tagName' \
+            | tail -n +4 \
+            | while read -r tag; do gh release delete "$tag" --yes --cleanup-tag; done
