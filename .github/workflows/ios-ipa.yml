@@ -5,6 +5,7 @@ name: iOS ipa
 # Dispara: gh workflow run ios-ipa.yml --ref <tag|branch>   (ou scripts/ci/ios-ipa.sh <tag|branch>)
 # Um único build do Kotlin/Native: o Gradle roda dentro do xcodebuild (preBuildScript de iosApp/project.yml chama
 # :composeApp:embedAndSignAppleFrameworkForXcode, que compila o framework e sincroniza os composeResources para o .app).
+# Debug por padrão (input 'configuracao'): o framework Kotlin/Native sai sem otimização e o link é bem mais curto.
 # Só iosArm64, sem testes (o CI de PR testa), sem Android SDK (a configuração do Gradle passa sem ele).
 # Sem segredos e sem GoogleService-Info.plist (sem Firebase, como o Android sem google-services.json).
 # AC-REL-12.
@@ -15,6 +16,13 @@ on:
         description: "Tag, branch ou SHA a compilar (vazio = a ref escolhida em 'Use workflow from')"
         required: false
         default: ""
+      configuracao:
+        description: "Debug (padrão): Kotlin/Native sem otimização, link bem mais curto, cabe na cota. Release: app otimizado, build bem mais longo"
+        type: choice
+        default: Debug
+        options:
+          - Debug
+          - Release
 
 permissions:
   contents: read
@@ -58,15 +66,19 @@ jobs:
       - name: Projeto Xcode
         working-directory: iosApp
         run: xcodegen generate
-      # O preBuildScript do projeto roda o Gradle (framework KMP Release, só iosArm64, + composeResources) uma única vez.
+      # O preBuildScript do projeto roda o Gradle (framework KMP na configuração escolhida, só iosArm64, + composeResources) uma única vez.
       - name: Archive sem assinatura
         working-directory: iosApp
+        env:
+          # Via env (não interpolado no script). O Xcode repassa como CONFIGURATION ao preBuildScript e ao embedAndSign.
+          CONFIGURACAO: ${{ inputs.configuracao || 'Debug' }}
         run: |
           xcodebuild archive \
-            -project iosApp.xcodeproj -scheme iosApp -configuration Release \
+            -project iosApp.xcodeproj -scheme iosApp -configuration "$CONFIGURACAO" \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/iosApp.xcarchive" \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO ENABLE_DEBUG_DYLIB=NO
       - name: Konan (gravar cache)
         if: always() && steps.konan.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4

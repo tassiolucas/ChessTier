@@ -19,6 +19,11 @@ targets:
         basedOnDependencyAnalysis: false
         script: |
           set -e
+          # O embedAndSign liga o framework Debug ou Release conforme CONFIGURATION (-configuration do xcodebuild).
+          case "$CONFIGURATION" in
+            Debug|Release) ;;
+            *) echo "CONFIGURATION deve ser Debug ou Release (veio: $CONFIGURATION)" >&2; exit 1 ;;
+          esac
           cd "$SRCROOT/.."
           ./gradlew :composeApp:embedAndSignAppleFrameworkForXcode --console=plain
     settings:

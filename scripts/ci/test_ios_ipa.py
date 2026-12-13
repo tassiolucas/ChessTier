@@ -75,6 +75,27 @@ class WorkflowIosIpaTest(unittest.TestCase):
         self.assertNotIn("linkReleaseFramework", self.t)
         self.assertEqual(1, len(re.findall(r"xcodebuild archive", self.t)))
 
+    def test_configuracao_debug_por_padrao_para_caber_na_cota(self):
+        # AC-REL-12: Debug (sem otimização do Kotlin/Native) liga o framework em bem menos minutos de macOS.
+        bloco = re.search(r"(?m)^      configuracao:\n((?:        .*\n)+)", self.t)
+        self.assertIsNotNone(bloco, "falta o input 'configuracao'")
+        b = bloco.group(1)
+        self.assertRegex(b, r"(?m)^        type:\s*choice\s*$")
+        self.assertRegex(b, r"(?m)^        default:\s*Debug\s*$")
+        self.assertRegex(b, r"(?ms)options:\s*\n\s+- Debug\s*\n\s+- Release\s*$")
+
+    def test_xcodebuild_usa_a_configuracao_escolhida(self):
+        # Nada de "-configuration Release" fixo: o valor vem do input, via env (sem interpolar no script).
+        self.assertNotRegex(self.t, r"-configuration\s+Release")
+        self.assertRegex(self.t, r"(?m)^\s+CONFIGURACAO:\s*\$\{\{\s*inputs\.configuracao\s*\|\|\s*'Debug'\s*\}\}\s*$")
+        self.assertRegex(self.t, r'-configuration "\$CONFIGURACAO"')
+        self.assertNotRegex(self.t, r"run:.*\$\{\{\s*inputs\.configuracao")
+
+    def test_cache_do_konan_e_gravado_mesmo_em_falha(self):
+        m = re.search(r"- name: Konan \(gravar cache\)\n(.*?)(?=\n      - |\Z)", self.t, re.S)
+        self.assertIsNotNone(m)
+        self.assertRegex(m.group(1), r"if:\s*always\(\)\s*&&\s*steps\.konan\.outputs\.cache-hit != 'true'")
+
     def test_yaml_sem_tabs_e_passos_com_nome_ou_uses(self):
         self.assertNotIn("\t", self.t)
         passos = re.search(r"^    steps:\n(.*)\Z", self.t, re.S | re.M).group(1)
@@ -96,6 +117,11 @@ class ProjetoXcodeIosTest(unittest.TestCase):
     def test_framework_vem_da_pasta_do_xcode_e_nao_do_link_manual(self):
         self.assertIn("composeApp/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)", self.y)
         self.assertNotIn("releaseFramework", self.y)
+
+    def test_prebuild_so_aceita_debug_ou_release(self):
+        # AC-REL-12: o embedAndSign deriva Debug/Release de CONFIGURATION (do -configuration do xcodebuild);
+        # qualquer outro valor falha cedo em vez de gastar minutos de macOS com o framework errado.
+        self.assertRegex(self.y, r"case \"\$CONFIGURATION\" in\s*\n\s*Debug\|Release\)")
 
     def test_nome_do_framework_bate_com_o_gradle(self):
         g = ler(os.path.join(ROOT, "composeApp/build.gradle.kts"))
@@ -187,6 +213,25 @@ class ScriptIosIpaTest(unittest.TestCase):
             self.assertIn("run download 4242", chamadas)
             self.assertTrue(os.path.exists(os.path.join(out, "app.ipa")))
 
+    def test_configuracao_opcional_vai_como_input(self):
+        # AC-REL-12: sem IOS_IPA_CONFIGURACAO o script não manda input (vale o padrão Debug do workflow).
+        with tempfile.TemporaryDirectory() as d:
+            bin_, log = os.path.join(d, "bin"), os.path.join(d, "gh.log")
+            os.makedirs(bin_)
+            gh = os.path.join(bin_, "gh")
+            with open(gh, "w") as f:
+                f.write('#!/usr/bin/env bash\necho "$*" >> "%s"\n[ "$1 $2" = "run list" ] && echo 7\n'
+                        '[ "$1 $2" = "run download" ] && mkdir -p "${@: -1}"\nexit 0\n' % log)
+            os.chmod(gh, 0o755)
+            base = {**os.environ, "PATH": bin_ + ":" + os.environ["PATH"], "IOS_IPA_POLL": "0"}
+            base.pop("IOS_IPA_CONFIGURACAO", None)
+            subprocess.run(["bash", SH, "v1", os.path.join(d, "o1")], capture_output=True, env=base)
+            self.assertNotIn("configuracao=", ler(log))
+            os.remove(log)
+            subprocess.run(["bash", SH, "v1", os.path.join(d, "o2")], capture_output=True,
+                           env={**base, "IOS_IPA_CONFIGURACAO": "Release"})
+            self.assertIn("-f configuracao=Release", ler(log))
+
     def test_sem_argumento_falha(self):
         r = subprocess.run(["bash", SH], capture_output=True, text=True)
         self.assertNotEqual(0, r.returncode)
@@ -195,7 +240,8 @@ class ScriptIosIpaTest(unittest.TestCase):
 class DocIosIpaTest(unittest.TestCase):
     def test_doc_cobre_o_essencial(self):
         t = ler(DOC)
-        for k in ("gh workflow run ios-ipa.yml --ref", "Sideloadly", "AltStore", "7 dias", "3 apps", "minutos"):
+        for k in ("gh workflow run ios-ipa.yml --ref", "Sideloadly", "AltStore", "7 dias", "3 apps", "minutos",
+                  "configuracao", "Debug"):
             self.assertIn(k, t)
 
 

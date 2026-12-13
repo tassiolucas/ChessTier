@@ -8,8 +8,12 @@ ref="${1:?uso: ios-ipa.sh <tag|branch> [pasta-de-saída]}"
 out="${2:-ios-ipa}"
 poll="${IOS_IPA_POLL:-10}"
 
+# IOS_IPA_CONFIGURACAO=Debug|Release (opcional; sem ela vale o padrão do workflow, Debug).
+extra=()
+[ -z "${IOS_IPA_CONFIGURACAO:-}" ] || extra=(-f "configuracao=$IOS_IPA_CONFIGURACAO")
+
 inicio="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-gh workflow run ios-ipa.yml --ref "$ref" -f "ref=$ref"
+gh workflow run ios-ipa.yml --ref "$ref" -f "ref=$ref" ${extra[@]+"${extra[@]}"}
 
 echo "Aguardando o run aparecer..."
 id=""
