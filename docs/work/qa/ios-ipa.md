@@ -14,7 +14,9 @@ Só manual (`workflow_dispatch`), em macOS hospedado do GitHub. Vários disparos
 
 ## Onde baixar
 
-Actions > iOS ipa > o run > Artifacts: `ios-ipa-<sha curto>` (zip com `ChessTier-<sha>.ipa`). Fica **3 dias**. Pela linha de comando: `gh run download <run-id> -n ios-ipa-<sha>`.
+Repositório > **Releases** (pré-lançamento `ios-<sha curto>`, título "iOS <sha> (Debug|Release)"): o asset é `ChessTier-<sha>.ipa`. Fica só nos **3 últimos** releases `ios-*`: o próprio job apaga os mais antigos (e a tag). Pela linha de comando: `gh release download ios-<sha> --pattern '*.ipa'` (o `scripts/ci/ios-ipa.sh` faz isso sozinho).
+
+Por que release e não artefato: a cota de artefatos da conta é mensal e já estourou ("Artifact storage quota has been hit", run 49068398510, que compilou e empacotou o `.ipa` mas não conseguiu guardá-lo). Asset de release não conta nessa cota. O job tem `permissions: contents: write` só para criar e apagar esses releases.
 
 ## Instalar com Apple ID grátis
 
@@ -25,7 +27,7 @@ Limites da conta grátis: o app **expira em 7 dias** e precisa ser reassinado (S
 
 ## Custo em minutos
 
-Plano grátis: ~2000 min/mês de cota, e cada minuto de macOS gasta 10 da cota, ou seja, ~200 min de macOS reais por mês. Estimativas (macOS 15, 3 núcleos; **não medidas**, o workflow ainda não rodou):
+Plano grátis: ~2000 min/mês de cota, e cada minuto de macOS gasta 10 da cota, ou seja, ~200 min de macOS reais por mês. Estimativas (macOS 15, 3 núcleos; **não medidas**, o workflow ainda não publicou):
 
 | Configuração (input `configuracao`) | 1º build, cache frio | Builds seguintes, `~/.konan` e Gradle quentes |
 |---|---|---|

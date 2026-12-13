@@ -111,9 +111,9 @@
 - **Pedido:** "gerar no GitHub o pacote .ipa do iOS para eu instalar manualmente no iPhone e testar o jogo, sem pagar nada" (2026-12-12)
 - **Critério:**
   - O workflow `ios-ipa.yml` só roda por `workflow_dispatch` (nunca por push/PR/agenda), em macOS hospedado, em fila (sem cancelar), sem segredos e sem Firebase.
-  - Publica o artefato `ios-ipa-<sha curto>` com o `.ipa` não assinado, retenção de 3 dias.
+  - Publica o `.ipa` não assinado como asset de um release pré-lançamento `ios-<sha curto>` (não como artefato, cuja cota mensal estourou); ficam só os 3 últimos releases `ios-*`.
   - `docs/work/qa/ios-ipa.md` diz como disparar, onde baixar, como instalar com Apple ID grátis e quantos minutos cada build gasta.
-  - `scripts/ci/ios-ipa.sh <tag|branch>` dispara e baixa o artefato.
+  - `scripts/ci/ios-ipa.sh <tag|branch>` dispara e baixa o .ipa do release.
 - **Prova:** log (link do run, duração e tamanho do `.ipa` no PR).
 - **Roteiro:** unit (workflow, script e política de retenção)
 - **Issue/PR:** #915

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Dispara o workflow ios-ipa.yml para uma tag/branch, espera terminar e baixa o .ipa não assinado. AC-REL-12.
+# Dispara o workflow ios-ipa.yml para uma tag/branch, espera terminar e baixa o .ipa não assinado do release ios-<sha>. AC-REL-12.
 # Uso: scripts/ci/ios-ipa.sh <tag|branch> [pasta-de-saída (padrão: ./ios-ipa)]
 # Exige `gh` autenticado (qualquer host: só fala com a API do GitHub). O macOS gasta 10x a cota: um build por vez,
 # o workflow enfileira sozinho (concurrency ios-ipa). Env: IOS_IPA_POLL = segundos entre consultas (padrão 10).
@@ -27,5 +27,6 @@ done
 
 echo "Run $id; esperando terminar (pode ficar na fila atrás de outro build)..."
 gh run watch "$id" --exit-status
-gh run download "$id" --pattern 'ios-ipa*' --dir "$out"
+sha="$(gh run view "$id" --json headSha --jq '.headSha[0:8]')"
+gh release download "ios-$sha" --pattern '*.ipa' --clobber --dir "$out"
 find "$out" -name '*.ipa' -exec ls -l {} +

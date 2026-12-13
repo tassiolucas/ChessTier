@@ -48,11 +48,28 @@ class WorkflowIosIpaTest(unittest.TestCase):
         self.assertIn("archive", self.t)
         self.assertRegex(self.t, r"Payload")
 
-    def test_artefato_ios_ipa_com_sha_e_tres_dias(self):
-        m = re.search(r"uses:\s*actions/upload-artifact@\S+\n(.*?)(?=\n\s*- |\n\S|\Z)", self.t, re.S)
-        self.assertIsNotNone(m, "falta upload-artifact")
-        self.assertRegex(m.group(1), r"name:\s*ios-ipa-\$\{\{\s*steps\.\w+\.outputs\.sha\s*\}\}")
-        self.assertRegex(m.group(1), r"(?m)retention-days:\s*3\s*$")
+    def test_ipa_vai_para_release_pre_lancamento_e_nao_para_artefato(self):
+        # AC-REL-12: a cota de artefatos da conta é mensal e estourou (run 49068398510: "Artifact storage quota has been hit");
+        # asset de release não conta nessa cota.
+        self.assertNotIn("upload-artifact", self.t)
+        self.assertRegex(self.t, r"(?m)^    permissions:\n      contents:\s*write\s*$")
+        self.assertRegex(self.t, r"(?m)^permissions:\n  contents:\s*read\s*$")  # o padrão do workflow continua só leitura
+        self.assertRegex(self.t, r'gh release create "ios-\$\{?SHA\}?" .*--prerelease')
+        self.assertRegex(self.t, r"--title ")
+        self.assertRegex(self.t, r"ChessTier-\$\{?SHA\}?\.ipa")
+        self.assertRegex(self.t, r"gh release upload .*--clobber")  # re-disparo do mesmo sha não falha
+        self.assertRegex(self.t, r"GH_TOKEN:\s*\$\{\{\s*github\.token\s*\}\}")
+        self.assertNotIn("secrets.", self.t)
+
+    def test_retencao_curta_mantem_so_os_3_ultimos_releases_ios(self):
+        m = re.search(r"- name: Apagar releases ios-\* antigos\n(.*?)(?=\n      - |\Z)", self.t, re.S)
+        self.assertIsNotNone(m, "falta o passo que apaga releases antigos")
+        b = m.group(1)
+        self.assertIn("gh release list", b)
+        self.assertIn("ios-", b)
+        self.assertRegex(b, r"tail -n \+4")  # pula os 3 mais novos
+        self.assertIn("gh release delete", b)
+        self.assertIn("--cleanup-tag", b)  # a tag ios-<sha> também some
 
     def test_tem_cache_e_timeout(self):
         self.assertRegex(self.t, r"(?m)^    timeout-minutes:\s*40\s*$")
@@ -179,10 +196,12 @@ class CommonMainSemJvmTest(unittest.TestCase):
 
 
 class PoliticaRetencaoIosTest(unittest.TestCase):
-    def test_politica_conhece_ios_ipa(self):
-        # O teste de retenção só aprova artefato listado; ios-ipa fica 3 dias.
+    def test_ios_ipa_fora_da_politica_de_artefatos(self):
+        # AC-REL-12: o .ipa é asset de release (retenção: 3 últimos), então a política de retenção de artefatos
+        # não lista ios-ipa e nenhum passo upload-artifact do workflow pode existir (seria reprovado lá).
         pol = ler(os.path.join(ROOT, "scripts/ci/test_retencao_artefatos.py"))
-        self.assertIn("ios-ipa", pol)
+        self.assertNotIn("ios-ipa", pol)
+        self.assertNotIn("upload-artifact", ler(WF))
 
 
 class ScriptIosIpaTest(unittest.TestCase):
@@ -200,7 +219,8 @@ class ScriptIosIpaTest(unittest.TestCase):
                     '#!/usr/bin/env bash\necho "$*" >> "%s"\n'
                     'case "$1 $2" in\n'
                     '  "run list") echo 4242;;\n'
-                    '  "run download") mkdir -p "${@: -1}"; echo ipa > "${@: -1}/app.ipa";;\n'
+                    '  "run view") echo abcd1234;;\n'
+                    '  "release download") mkdir -p "${@: -1}"; echo ipa > "${@: -1}/app.ipa";;\n'
                     "esac\n" % log
                 )
             os.chmod(gh, 0o755)
@@ -210,7 +230,9 @@ class ScriptIosIpaTest(unittest.TestCase):
             chamadas = ler(log)
             self.assertIn("workflow run ios-ipa.yml --ref v1.2.3", chamadas)
             self.assertIn("run watch 4242", chamadas)
-            self.assertIn("run download 4242", chamadas)
+            self.assertIn("run view 4242", chamadas)
+            self.assertIn("release download ios-abcd1234", chamadas)
+            self.assertNotIn("run download", chamadas)
             self.assertTrue(os.path.exists(os.path.join(out, "app.ipa")))
 
     def test_configuracao_opcional_vai_como_input(self):
@@ -221,7 +243,7 @@ class ScriptIosIpaTest(unittest.TestCase):
             gh = os.path.join(bin_, "gh")
             with open(gh, "w") as f:
                 f.write('#!/usr/bin/env bash\necho "$*" >> "%s"\n[ "$1 $2" = "run list" ] && echo 7\n'
-                        '[ "$1 $2" = "run download" ] && mkdir -p "${@: -1}"\nexit 0\n' % log)
+                        '[ "$1 $2" = "run view" ] && echo abcd1234\n[ "$1 $2" = "release download" ] && mkdir -p "${@: -1}"\nexit 0\n' % log)
             os.chmod(gh, 0o755)
             base = {**os.environ, "PATH": bin_ + ":" + os.environ["PATH"], "IOS_IPA_POLL": "0"}
             base.pop("IOS_IPA_CONFIGURACAO", None)
@@ -240,7 +262,7 @@ class ScriptIosIpaTest(unittest.TestCase):
 class DocIosIpaTest(unittest.TestCase):
     def test_doc_cobre_o_essencial(self):
         t = ler(DOC)
-        for k in ("gh workflow run ios-ipa.yml --ref", "Sideloadly", "AltStore", "7 dias", "3 apps", "minutos",
+        for k in ("gh workflow run ios-ipa.yml --ref", "Releases", "pré-lançamento", "ios-<sha curto>", "3 últimos", "Sideloadly", "AltStore", "7 dias", "3 apps", "minutos",
                   "configuracao", "Debug"):
             self.assertIn(k, t)
 

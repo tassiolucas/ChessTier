@@ -11,6 +11,7 @@ GH = os.path.join(ROOT, ".github")
 PUBLICAR = os.path.join(GH, "actions/build-compartilhado/publicar.sh")
 
 # Pedido do Dono (05/12, run 47490105079: "Artifact storage quota has been hit"; infra de CI, sem id AC- no livro de aceite),
+# (o .ipa do iOS, AC-REL-12, não é artefato: vai como asset de release, que não conta nesta cota)
 # reforçado em 07/12 (a cota encheu de novo mesmo com o /ci-share). Retenção mínima: 1 dia para tudo que um PR sobe
 # (build-cache, APK, prints, telas, simulador, relatórios, emulador); só o relatório semanal (33 KB) fica 7.
 POLITICA = [
@@ -18,7 +19,6 @@ POLITICA = [
     (r"apk-debug|apk-release|ChessTier-debug", 1),
     (r"prints-.*|galeria-prints|screenshots-.*|tour-screenshots-.*|simulador-.*|emulador-.*", 1),
     (r"relatorios-.*", 1),
-    (r"ios-ipa(-.*)?", 3),  # AC-REL-12: .ipa para sideload, 3 dias
     (r"portoes-de-qualidade", 7),
 ]
 
