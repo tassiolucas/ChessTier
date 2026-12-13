@@ -71,5 +71,5 @@ Os construtores de `EngineNets` e `TrainingPackRepository` **não têm mais valo
 
 ## Limites conhecidos
 
-- **iOS**: o app iOS não tem detector de rede nem baixa pacotes (usa `NoAssetStore`); só a voz baixa MP3 e ela segue sem portão (`heavyAllowed` padrão `true`). Falta ligar o `NWPathMonitor` num PR próprio, antes de publicar no iOS.
+- **iOS**: o app iOS não tem detector de rede; baixa o vídeo/pacote de assets (`iosAssetStore`, Caches/assets) e o MP3 da voz sem portão de Wi-Fi (`heavyAllowed` padrão `true`). Falta ligar o `NWPathMonitor` num PR próprio, antes de publicar no iOS (#921, #922).
 - O tamanho final do AAB só se confirma no resumo do job `apk` do CI (`measure-size.sh`); sem NDK aqui, não montei o APK leve localmente.
