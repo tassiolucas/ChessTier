@@ -1,7 +1,14 @@
 package app.chesstier.speech.pack
 
 import app.chesstier.platform.logError
+import app.chesstier.platform.logInfo
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.alloc
+import kotlinx.cinterop.memScoped
+import kotlinx.cinterop.ptr
+import kotlinx.cinterop.value
+import platform.Foundation.NSError
+import platform.Foundation.NSFileManager
 import platform.AVFAudio.AVAudioPlayer
 import platform.AVFAudio.AVAudioPlayerDelegateProtocol
 import platform.AVFAudio.AVAudioSession
@@ -10,6 +17,7 @@ import platform.AVFAudio.AVAudioSessionCategoryPlayback
 import platform.AVFAudio.AVAudioSessionSetActiveOptionNotifyOthersOnDeactivation
 import platform.AVFAudio.setActive
 import platform.Foundation.NSThread
+import app.chesstier.assets.IOS_TAG
 import platform.Foundation.NSURL
 import platform.darwin.NSObject
 import platform.darwin.dispatch_async
@@ -30,6 +38,7 @@ class IosAudioPlayer : AudioPlayer {
         }
 
         override fun audioPlayerDecodeErrorDidOccur(player: AVAudioPlayer, error: platform.Foundation.NSError?) {
+            logError("AVAudioPlayer erro de decodificação: ${error?.localizedDescription}", tag = IOS_TAG)
             finish(player, false)
         }
     }
@@ -40,9 +49,13 @@ class IosAudioPlayer : AudioPlayer {
             this.onFinished = null
             player?.stop()
             player = null
-            val next = AVAudioPlayer(contentsOfURL = NSURL.fileURLWithPath(ref.path), error = null)
+            val exists = NSFileManager.defaultManager.fileExistsAtPath(ref.path)
+            val next = memScoped {
+                val err = alloc<kotlinx.cinterop.ObjCObjectVar<NSError?>>()
+                AVAudioPlayer(contentsOfURL = NSURL.fileURLWithPath(ref.path), error = err.ptr)
+                    ?: null.also { logError("AVAudioPlayer não abriu (existe=$exists) ${ref.path.substringAfterLast('/')}: ${err.value?.localizedDescription}", tag = IOS_TAG) }
+            }
             if (next == null) {
-                logError("AVAudioPlayer não abriu ${ref.path}")
                 onFinished(false)
                 return@onMain
             }
@@ -50,7 +63,9 @@ class IosAudioPlayer : AudioPlayer {
             activateSession()
             player = next
             this.onFinished = onFinished
-            if (!next.play()) finish(next, false)
+            val started = next.play()
+            logInfo("AVAudioPlayer play=$started duração=${next.duration}s", IOS_TAG)
+            if (!started) finish(next, false)
         }
     }
 
@@ -74,8 +89,15 @@ class IosAudioPlayer : AudioPlayer {
 
     private fun activateSession() {
         val session = AVAudioSession.sharedInstance()
-        session.setCategory(AVAudioSessionCategoryPlayback, withOptions = AVAudioSessionCategoryOptionDuckOthers, error = null)
-        session.setActive(true, error = null)
+        memScoped {
+            val err = alloc<kotlinx.cinterop.ObjCObjectVar<NSError?>>()
+            if (!session.setCategory(AVAudioSessionCategoryPlayback, withOptions = AVAudioSessionCategoryOptionDuckOthers, error = err.ptr)) {
+                logError("AVAudioSession setCategory falhou: ${err.value?.localizedDescription}", tag = IOS_TAG)
+            }
+            if (!session.setActive(true, error = err.ptr)) {
+                logError("AVAudioSession setActive falhou: ${err.value?.localizedDescription}", tag = IOS_TAG)
+            }
+        }
     }
 
     private fun deactivateSession() {

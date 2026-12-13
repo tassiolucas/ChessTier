@@ -6,5 +6,5 @@ import app.chesstier.assets.R2Hosts
 fun sarahVoicePackConfig(baseUrl: String): VoicePackConfig =
     VoicePackConfig(baseUrl = baseUrl, voiceVersions = mapOf("sarah" to SARAH_VOICE_VERSION), packCoaches = setOf("sarah"))
 
-/** Configuração do iOS (#922). */
-fun iosVoicePackConfig(): VoicePackConfig = sarahVoicePackConfig(baseUrl = "")
+/** iOS (#922): o mesmo host público da R2 do Android (`BuildConfig.VOICE_BASE_URL`). Com baseUrl vazio o pacote nunca era baixado. */
+fun iosVoicePackConfig(): VoicePackConfig = sarahVoicePackConfig(baseUrl = R2Hosts.CURRENT)
