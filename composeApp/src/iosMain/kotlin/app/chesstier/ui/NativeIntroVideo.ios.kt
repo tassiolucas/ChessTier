@@ -22,7 +22,19 @@ import platform.AVFoundation.AVPlayer
 import platform.AVFoundation.AVPlayerItem
 import platform.AVFoundation.AVPlayerItemDidPlayToEndTimeNotification
 import platform.AVFoundation.AVPlayerLayer
+import platform.AVFAudio.AVAudioSession
+import platform.AVFAudio.AVAudioSessionCategoryPlayback
+import platform.AVFAudio.setActive
+import platform.AVFoundation.AVPlayerItemStatusFailed
 import platform.AVFoundation.pause
+import platform.AVFoundation.status
+import platform.AVFoundation.error
+import kotlinx.cinterop.ObjCObjectVar
+import kotlinx.cinterop.alloc
+import kotlinx.cinterop.memScoped
+import kotlinx.cinterop.ptr
+import kotlinx.cinterop.value
+import platform.Foundation.NSError
 import platform.AVFoundation.play
 import platform.AVFoundation.volume
 import platform.Foundation.NSBundle
@@ -38,12 +50,28 @@ private const val PROGRESS_POLL_MS = 250L
 private const val MS_PER_SECOND = 1000.0
 private const val PREFERRED_TIMESCALE = 600
 
+private const val TAG = "ChessTier/iOS"
+
 private fun IntroVideoSource.toUrl(): NSURL? {
     val path = when (this) {
         IntroVideoSource.Pending -> null
         is IntroVideoSource.LocalFile -> path
     }
-    return path?.takeIf { NSFileManager.defaultManager.fileExistsAtPath(it) }?.let { NSURL.fileURLWithPath(it) }
+    if (path == null) return null
+    val exists = NSFileManager.defaultManager.fileExistsAtPath(path)
+    if (!exists) logError("vídeo: arquivo não existe em $path")
+    return path.takeIf { exists }?.let { NSURL.fileURLWithPath(it) }
+}
+
+private fun logError(message: String) = println("[$TAG] ERRO $message")
+
+/** Sessão de áudio playback: sem ela o filme toca mudo com o botão de silêncio ligado e o erro da sessão passa batido. */
+@OptIn(ExperimentalForeignApi::class)
+private fun activatePlaybackSession() = memScoped {
+    val err = alloc<ObjCObjectVar<NSError?>>()
+    val session = AVAudioSession.sharedInstance()
+    if (!session.setCategory(AVAudioSessionCategoryPlayback, error = err.ptr)) logError("vídeo: setCategory falhou: ${err.value?.localizedDescription}")
+    if (!session.setActive(true, error = err.ptr)) logError("vídeo: setActive falhou: ${err.value?.localizedDescription}")
 }
 
 @OptIn(ExperimentalForeignApi::class)
@@ -68,7 +96,12 @@ actual fun NativeIntroVideo(
         LaunchedEffect(Unit) { unavailable.value() }
         return
     }
-    val player = remember(url) { AVPlayer(playerItem = AVPlayerItem(uRL = url)) }
+    val item = remember(url) { AVPlayerItem(uRL = url) }
+    val player = remember(item) {
+        println("[$TAG] vídeo: abrindo ${url.path}")
+        activatePlaybackSession()
+        AVPlayer(playerItem = item)
+    }
     val layer = remember(player) { AVPlayerLayer.playerLayerWithPlayer(player).apply { videoGravity = AVLayerVideoGravityResizeAspect } }
     DisposableEffect(player) {
         val token = NSNotificationCenter.defaultCenter.addObserverForName(
@@ -84,7 +117,14 @@ actual fun NativeIntroVideo(
     LaunchedEffect(volume) { player.volume = volume }
     LaunchedEffect(seek) { seek?.let { player.seekToTime(CMTimeMakeWithSeconds(it.positionMs / MS_PER_SECOND, PREFERRED_TIMESCALE)) } }
     LaunchedEffect(player) {
+        var failureReported = false
         while (true) {
+            // Arquivo que o AVPlayer não decodifica (webm/VP9, mp4 corrompido): sem isto ficava carregando para sempre.
+            if (!failureReported && item.status == AVPlayerItemStatusFailed) {
+                failureReported = true
+                logError("vídeo: AVPlayerItem falhou: ${item.error?.localizedDescription} (${item.error?.code})")
+                unavailable.value()
+            }
             val duration = player.currentItem?.duration?.let { CMTimeGetSeconds(it) }?.takeIf { it.isFinite() } ?: 0.0 // NaN until loaded
             val position = CMTimeGetSeconds(player.currentTime()).takeIf { it.isFinite() } ?: 0.0
             if (position > 0.0) firstFrame.value()
