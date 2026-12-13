@@ -1,6 +1,9 @@
 package app.chesstier.ui
 
 import androidx.compose.animation.core.Animatable
+import app.chesstier.game.SlideDiagnostics
+import app.chesstier.platform.logInfo
+import kotlin.time.TimeSource
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VectorConverter
@@ -173,6 +176,7 @@ fun ChessBoardView(
     val arrowsProgress = remember { Animatable(0f) }
     val flash = remember { Animatable(0f) }
     val reduceMotion = LocalReduceMotion.current
+    val reduceMotionNow = LocalReduceMotionNow.current
     val solvedStrength = remember { Animatable(0f) }
     LaunchedEffect(solvedSquare, reduceMotion) {
         solvedStrength.snapTo(0f)
@@ -222,7 +226,16 @@ fun ChessBoardView(
         slideProgress.snapTo(0f)
         started = plan
         slideProbe?.let { probe -> plan.slides.forEach { probe(it.from, it.to, it.piece) } }
-        slideProgress.animateTo(1f, tween(slideMs, easing = FastOutSlowInEasing))
+        if (slideDiagnosticsEnabled) {
+            val systemReduced = reduceMotionNow()
+            logInfo(SlideDiagnostics.startLine(slideMs, systemReduced, reduceMotion, plan.slides.size), SlideDiagnostics.TAG)
+            val began = TimeSource.Monotonic.markNow()
+            var frames = 0
+            slideProgress.animateTo(1f, tween(slideMs, easing = FastOutSlowInEasing)) { frames++ }
+            logInfo(SlideDiagnostics.line(slideMs, systemReduced, reduceMotion, plan.slides.size, began.elapsedNow().inWholeMilliseconds, frames), SlideDiagnostics.TAG)
+        } else {
+            slideProgress.animateTo(1f, tween(slideMs, easing = FastOutSlowInEasing))
+        }
         finished = plan
     }
     val activePlan = plan?.takeIf { it !== finished }
