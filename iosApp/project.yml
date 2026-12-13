@@ -1,0 +1,32 @@
+# Projeto Xcode do iOS, gerado pelo XcodeGen no CI (.github/workflows/ios-ipa.yml): `xcodegen generate` em iosApp/.
+# O .xcodeproj não é versionado. O framework ComposeApp (estático) vem do Gradle:
+#   ./gradlew :composeApp:linkReleaseFrameworkIosArm64
+# Sem assinatura: o .ipa sai não assinado e é assinado no aparelho (Sideloadly/AltStore).
+name: iosApp
+options:
+  bundleIdPrefix: app.chesstier
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  iosApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: iosApp
+    settings:
+      base:
+        PRODUCT_NAME: ChessTier
+        PRODUCT_BUNDLE_IDENTIFIER: app.chesstier.ios
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: ChessTier
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "5.0"
+        FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../composeApp/build/bin/iosArm64/releaseFramework"
+        OTHER_LDFLAGS: "$(inherited) -framework ComposeApp"
+        ENABLE_BITCODE: NO
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO

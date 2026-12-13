@@ -1,0 +1,77 @@
+name: iOS ipa
+
+# .ipa NÃO assinado do iOS para instalar no iPhone com Apple ID grátis (Sideloadly/AltStore). docs/work/qa/ios-ipa.md.
+# Só manual: o repositório é privado, o plano grátis dá ~2000 min/mês e o macOS conta 10x (~200 min de macOS por mês).
+# Dispara: gh workflow run ios-ipa.yml --ref <tag|branch>   (ou scripts/ci/ios-ipa.sh <tag|branch>)
+# Sem segredos e sem GoogleService-Info.plist (sem Firebase, como o Android sem google-services.json).
+# AC-REL-12.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Tag, branch ou SHA a compilar (vazio = a ref escolhida em 'Use workflow from')"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+# Fila: o macOS é caro, então um run novo espera o anterior em vez de cancelá-lo.
+concurrency:
+  group: ios-ipa
+  cancel-in-progress: false
+
+jobs:
+  ipa:
+    # Runner hospedado (nossos runners são Linux).
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - id: v
+        run: echo "sha=$(git rev-parse --short=8 HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v5
+      # O Gradle configura o módulo Android mesmo para o alvo iOS; o SDK precisa existir (o da imagem pode não ter a plataforma 36).
+      - name: Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platforms;android-36 build-tools;36.0.0
+      - name: Konan (cache)
+        uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-
+      - name: XcodeGen
+        run: brew install xcodegen
+      - name: Framework KMP (iosArm64, Release)
+        run: ./gradlew :composeApp:linkReleaseFrameworkIosArm64 --no-daemon
+      - name: Projeto Xcode
+        working-directory: iosApp
+        run: xcodegen generate
+      - name: Archive sem assinatura
+        working-directory: iosApp
+        run: |
+          xcodebuild archive \
+            -project iosApp.xcodeproj -scheme iosApp -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/iosApp.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+      - name: Empacotar .ipa
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP"/iosApp.xcarchive/Products/Applications/*.app "$RUNNER_TEMP/ipa/Payload/"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry "$GITHUB_WORKSPACE/ChessTier-${{ steps.v.outputs.sha }}.ipa" Payload)
+          ls -l ChessTier-*.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa-${{ steps.v.outputs.sha }}
+          path: ChessTier-*.ipa
+          retention-days: 3
+          if-no-files-found: error
