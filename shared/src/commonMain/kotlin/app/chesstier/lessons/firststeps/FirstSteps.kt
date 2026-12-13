@@ -71,7 +71,7 @@ data class FirstStepsFlow(
 
     /** Pieces of the group still in the tray, letter -> how many (white first). */
     val tray: Map<Char, Int> get() = group?.pieceMap.orEmpty().filterKeys { it !in groupPlaced }.values
-        .groupingBy { it }.eachCount().toSortedMap(compareBy({ it.isLowerCase() }, { it }))
+        .groupingBy { it }.eachCount().toList().sortedWith(compareBy({ it.first.isLowerCase() }, { it.first })).toMap()
 
     /** FEN placement of what is on the board in this stage. */
     val placement: String get() = when (stage) {

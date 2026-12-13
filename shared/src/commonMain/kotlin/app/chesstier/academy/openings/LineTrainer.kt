@@ -69,7 +69,7 @@ class LineTrainer private constructor(
                 val g = ChessGame.fromFen(ChessGame.STARTING_FEN)
                 line.forEachIndexed { p, move ->
                     known[p] += g.positionKey()
-                    next[p].putIfAbsent(g.positionKey(), move)
+                    next[p].getOrPut(g.positionKey()) { move }
                     g.applyMove(move)
                 }
                 known[line.size] += g.positionKey()

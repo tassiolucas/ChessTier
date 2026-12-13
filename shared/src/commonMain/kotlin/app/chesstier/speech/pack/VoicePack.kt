@@ -1,5 +1,6 @@
 package app.chesstier.speech.pack
 
+import kotlin.concurrent.Volatile
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 

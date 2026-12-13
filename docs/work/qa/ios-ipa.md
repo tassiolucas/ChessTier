@@ -25,4 +25,13 @@ Limites da conta grátis: o app **expira em 7 dias** e precisa ser reassinado (S
 
 ## Custo em minutos
 
-Plano grátis: ~2000 min/mês, e macOS conta 10x, ou seja, ~200 min de macOS por mês (cerca de MINUTOS_BUILD min por build: TBD builds/mês). Por isso não há gatilho automático: enfileire um build por versão quando houver minutos. Medido no PR do #915: MEDIDA.
+Plano grátis: ~2000 min/mês de cota, e cada minuto de macOS gasta 10 da cota, ou seja, ~200 min de macOS reais por mês. Estimativas (macOS 15, 3 núcleos; **não medidas**, o workflow ainda não rodou):
+
+| Configuração (input `configuracao`) | 1º build, cache frio | Builds seguintes, `~/.konan` e Gradle quentes |
+|---|---|---|
+| **Debug** (padrão): Kotlin/Native sem otimização, link bem mais curto | ~15 a 22 min (150 a 220 da cota) | ~8 a 14 min (80 a 140 da cota) |
+| Release: app otimizado, link longo | ~25 a 35 min (250 a 350 da cota) | ~12 a 20 min (120 a 200 da cota) |
+
+O padrão é Debug para caber no mês com folga (o 1º build frio é o mais caro: baixa ~1 GB de Kotlin/Native). O app Debug é mais lento e maior; serve para testar o jogo. Para Release: `gh workflow run ios-ipa.yml --ref <ref> -f configuracao=Release` (ou `IOS_IPA_CONFIGURACAO=Release scripts/ci/ios-ipa.sh <ref>`). O limite do job é 40 min (`timeout-minutes`) e o cache do `~/.konan` é gravado mesmo se o build falhar. Por isso não há gatilho automático: enfileire um build por versão. A medida real entra no PR do #915 depois do 1º disparo.
+
+O Gradle roda uma vez só, dentro do `xcodebuild` (`preBuildScripts` de `iosApp/project.yml` chama `:composeApp:embedAndSignAppleFrameworkForXcode`, que também copia os `composeResources` para o `.app`). A compilação Kotlin do iOS é provada antes, no Linux, sem gastar macOS: `./gradlew :shared:compileKotlinIosArm64 :composeApp:compileKotlinIosArm64 -Pkotlin.native.enableKlibsCrossCompilation=true`.

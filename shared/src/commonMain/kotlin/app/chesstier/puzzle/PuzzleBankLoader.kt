@@ -1,6 +1,7 @@
 package app.chesstier.puzzle
 
 import app.chesstier.platform.logError
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope

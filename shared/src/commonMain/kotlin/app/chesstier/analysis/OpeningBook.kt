@@ -2,6 +2,7 @@ package app.chesstier.analysis
 
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
+import kotlin.concurrent.Volatile
 
 /**
  * Linhas teóricas conhecidas (UCI). Um lance é "de livro" quando a posição até ele

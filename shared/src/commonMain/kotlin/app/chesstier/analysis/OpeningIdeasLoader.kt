@@ -1,6 +1,7 @@
 package app.chesstier.analysis
 
 import app.chesstier.platform.logError
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope

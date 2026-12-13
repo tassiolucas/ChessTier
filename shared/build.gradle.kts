@@ -54,11 +54,9 @@ kotlin {
             implementation(libs.firebase.firestore)
             implementation(libs.firebase.config)
         }
+        // iOS sem Firebase (o actual de progresso é em memória): o gitlive exigiria os pods do Firebase no link do app.
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
-            implementation(libs.firebase.app)
-            implementation(libs.firebase.auth)
-            implementation(libs.firebase.firestore)
         }
         // FileAssetDisk is plain java.io: one copy compiled into both JVM-based targets.
         androidMain { kotlin.srcDir("src/javaMain/kotlin") }

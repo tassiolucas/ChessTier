@@ -3,6 +3,7 @@ package app.chesstier.speech.pack
 import app.chesstier.speech.AudioState
 import app.chesstier.platform.logError
 import app.chesstier.platform.logInfo
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job

@@ -1,6 +1,7 @@
 # Projeto Xcode do iOS, gerado pelo XcodeGen no CI (.github/workflows/ios-ipa.yml): `xcodegen generate` em iosApp/.
-# O .xcodeproj não é versionado. O framework ComposeApp (estático) vem do Gradle:
-#   ./gradlew :composeApp:linkReleaseFrameworkIosArm64
+# O .xcodeproj não é versionado. O framework ComposeApp (estático) e os composeResources vêm do Gradle pela integração
+# padrão do KMP: o preBuildScript abaixo roda :composeApp:embedAndSignAppleFrameworkForXcode (usa CONFIGURATION, SDK_NAME e
+# ARCHS do Xcode, então compila só a arquitetura pedida) e deixa o framework em composeApp/build/xcode-frameworks/.
 # Sem assinatura: o .ipa sai não assinado e é assinado no aparelho (Sideloadly/AltStore).
 name: iosApp
 options:
@@ -13,6 +14,18 @@ targets:
     platform: iOS
     sources:
       - path: iosApp
+    preBuildScripts:
+      - name: Compilar framework KMP e recursos do Compose (Gradle)
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          # O embedAndSign liga o framework Debug ou Release conforme CONFIGURATION (-configuration do xcodebuild).
+          case "$CONFIGURATION" in
+            Debug|Release) ;;
+            *) echo "CONFIGURATION deve ser Debug ou Release (veio: $CONFIGURATION)" >&2; exit 1 ;;
+          esac
+          cd "$SRCROOT/.."
+          ./gradlew :composeApp:embedAndSignAppleFrameworkForXcode --console=plain
     settings:
       base:
         PRODUCT_NAME: ChessTier
@@ -25,8 +38,11 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_VERSION: "5.0"
-        FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../composeApp/build/bin/iosArm64/releaseFramework"
-        OTHER_LDFLAGS: "$(inherited) -framework ComposeApp"
+        FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../composeApp/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+        # Framework estático: as frameworks do sistema que o Kotlin/Native e o Skiko usam entram no link do app.
+        OTHER_LDFLAGS: "$(inherited) -framework ComposeApp -framework UIKit -framework Foundation -framework CoreGraphics -framework CoreText -framework Metal -framework MetalKit -framework QuartzCore -framework AVFoundation -framework AVFAudio -framework CoreMedia"
+        # O Xcode 15+ bloqueia scripts que leem/escrevem fora das entradas declaradas; o Gradle precisa do repositório todo.
+        ENABLE_USER_SCRIPT_SANDBOXING: "NO"
         ENABLE_BITCODE: NO
         CODE_SIGNING_ALLOWED: NO
         CODE_SIGNING_REQUIRED: NO

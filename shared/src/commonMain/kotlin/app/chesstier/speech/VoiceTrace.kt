@@ -2,6 +2,7 @@ package app.chesstier.speech
 
 import app.chesstier.platform.logInfo
 import app.chesstier.speech.pack.VOICE_TAG
+import kotlin.concurrent.Volatile
 import kotlin.time.TimeSource
 
 /**

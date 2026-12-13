@@ -3,6 +3,10 @@ name: iOS ipa
 # .ipa NÃO assinado do iOS para instalar no iPhone com Apple ID grátis (Sideloadly/AltStore). docs/work/qa/ios-ipa.md.
 # Só manual: o repositório é privado, o plano grátis dá ~2000 min/mês e o macOS conta 10x (~200 min de macOS por mês).
 # Dispara: gh workflow run ios-ipa.yml --ref <tag|branch>   (ou scripts/ci/ios-ipa.sh <tag|branch>)
+# Um único build do Kotlin/Native: o Gradle roda dentro do xcodebuild (preBuildScript de iosApp/project.yml chama
+# :composeApp:embedAndSignAppleFrameworkForXcode, que compila o framework e sincroniza os composeResources para o .app).
+# Debug por padrão (input 'configuracao'): o framework Kotlin/Native sai sem otimização e o link é bem mais curto.
+# Só iosArm64, sem testes (o CI de PR testa), sem Android SDK (a configuração do Gradle passa sem ele).
 # Sem segredos e sem GoogleService-Info.plist (sem Firebase, como o Android sem google-services.json).
 # AC-REL-12.
 on:
@@ -12,6 +16,13 @@ on:
         description: "Tag, branch ou SHA a compilar (vazio = a ref escolhida em 'Use workflow from')"
         required: false
         default: ""
+      configuracao:
+        description: "Debug (padrão): Kotlin/Native sem otimização, link bem mais curto, cabe na cota. Release: app otimizado, build bem mais longo"
+        type: choice
+        default: Debug
+        options:
+          - Debug
+          - Release
 
 permissions:
   contents: read
@@ -25,7 +36,7 @@ jobs:
   ipa:
     # Runner hospedado (nossos runners são Linux).
     runs-on: macos-15
-    timeout-minutes: 60
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
         with:
@@ -36,33 +47,44 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      # Cache de dependências do Gradle (~/.gradle/caches) e do build cache local, gravado só em run da branch padrão.
       - uses: gradle/actions/setup-gradle@v5
-      # O Gradle configura o módulo Android mesmo para o alvo iOS; o SDK precisa existir (o da imagem pode não ter a plataforma 36).
-      - name: Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          packages: platforms;android-36 build-tools;36.0.0
-      - name: Konan (cache)
-        uses: actions/cache@v4
+      # Toolchain do Kotlin/Native (LLVM + sysroot, ~1 GB): restaura aqui e grava no fim mesmo se o build falhar,
+      # para o run seguinte não pagar o download de novo (cada minuto de macOS conta 10x).
+      - name: Konan (restaurar cache)
+        id: konan
+        uses: actions/cache/restore@v4
         with:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: konan-${{ runner.os }}-
       - name: XcodeGen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
         run: brew install xcodegen
-      - name: Framework KMP (iosArm64, Release)
-        run: ./gradlew :composeApp:linkReleaseFrameworkIosArm64 --no-daemon
       - name: Projeto Xcode
         working-directory: iosApp
         run: xcodegen generate
+      # O preBuildScript do projeto roda o Gradle (framework KMP na configuração escolhida, só iosArm64, + composeResources) uma única vez.
       - name: Archive sem assinatura
         working-directory: iosApp
+        env:
+          # Via env (não interpolado no script). O Xcode repassa como CONFIGURATION ao preBuildScript e ao embedAndSign.
+          CONFIGURACAO: ${{ inputs.configuracao || 'Debug' }}
         run: |
           xcodebuild archive \
-            -project iosApp.xcodeproj -scheme iosApp -configuration Release \
+            -project iosApp.xcodeproj -scheme iosApp -configuration "$CONFIGURACAO" \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/iosApp.xcarchive" \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO ENABLE_DEBUG_DYLIB=NO
+      - name: Konan (gravar cache)
+        if: always() && steps.konan.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
       - name: Empacotar .ipa
         run: |
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
