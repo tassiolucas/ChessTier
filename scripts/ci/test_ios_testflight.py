@@ -1,0 +1,241 @@
+import os
+import plistlib
+import re
+import stat
+import struct
+import subprocess
+import unittest
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+WF = os.path.join(ROOT, ".github/workflows/ios-testflight.yml")
+VER = os.path.join(ROOT, "scripts/ci/ios-version.sh")
+DOC = os.path.join(ROOT, "docs/work/qa/ios-testflight.md")
+PROJECT_YML = os.path.join(ROOT, "iosApp/project.yml")
+EXPORT = os.path.join(ROOT, "iosApp/ExportOptions.plist")
+PRIVACY = os.path.join(ROOT, "iosApp/iosApp/PrivacyInfo.xcprivacy")
+ICON = os.path.join(ROOT, "iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/icon-1024.png")
+SEGREDOS = ("ASC_KEY_ID", "ASC_ISSUER_ID", "ASC_KEY_P8", "APPLE_TEAM_ID")
+
+
+def ler(p):
+    with open(p, encoding="utf-8") as f:
+        return f.read()
+
+
+class WorkflowTestFlightTest(unittest.TestCase):
+    """AC-REL-13: iOS Release assinado pela API do App Store Connect e enviado ao TestFlight, só sob demanda."""
+
+    def setUp(self):
+        self.t = ler(WF)
+        # sem as linhas de comentário: contagens e proibições valem para o que executa
+        self.code = "\n".join(l for l in self.t.splitlines() if not l.lstrip().startswith("#"))
+
+    def test_gatilho_so_manual_com_input_ref(self):
+        bloco = re.search(r"^on:\n(.*?)(?=^\S)", self.t, re.S | re.M).group(1)
+        self.assertRegex(bloco, r"^  workflow_dispatch:", "falta workflow_dispatch")
+        for g in ("push", "pull_request", "schedule", "workflow_run", "pull_request_target"):
+            self.assertNotRegex(bloco, r"^  %s:" % g, "gatilho automático proibido: " + g)
+        self.assertRegex(bloco, r"(?m)^    inputs:\n      ref:")
+
+    def test_ref_validada_antes_do_checkout_e_so_rc_ou_main(self):
+        # A ref vem do usuário: só 'main' ou tag rc-*, validada via env (nunca interpolada no script) antes de baixar o código.
+        i_val = self.t.index("- name: Validar a ref")
+        i_co = self.t.index("actions/checkout")
+        self.assertLess(i_val, i_co, "validar a ref antes do checkout")
+        self.assertRegex(self.t, r"(?m)^\s+REF:\s*\$\{\{\s*inputs\.ref\s*\}\}\s*$")
+        self.assertNotRegex(self.t, r"run:[^\n]*\$\{\{\s*inputs\.ref")
+        self.assertRegex(self.t, r"\^\(main\|rc-")
+
+    def test_runner_timeout_e_fila(self):
+        self.assertRegex(self.t, r"(?m)runs-on:\s*macos-15\s*$")
+        self.assertRegex(self.t, r"(?m)^    timeout-minutes:\s*40\s*$")
+        m = re.search(r"^concurrency:\n(.*?)(?=^\S)", self.t, re.S | re.M)
+        self.assertIsNotNone(m)
+        self.assertRegex(m.group(1), r"cancel-in-progress:\s*false")
+        self.assertNotIn("ios-ipa", m.group(1))  # grupo próprio: não enfileira atrás do .ipa de debug
+
+    def test_permissao_so_leitura(self):
+        self.assertRegex(self.t, r"(?m)^permissions:\n  contents:\s*read\s*$")
+        self.assertNotRegex(self.t, r"contents:\s*write")
+
+    def test_release_com_assinatura_automatica_pela_api(self):
+        self.assertRegex(self.t, r'-configuration Release')
+        self.assertEqual(1, len(re.findall(r"xcodebuild archive", self.code)))
+        self.assertEqual(1, len(re.findall(r"xcodebuild -exportArchive", self.code)))
+        self.assertEqual(2, len(re.findall(r"-allowProvisioningUpdates", self.code)))
+        for k in ("-authenticationKeyPath", "-authenticationKeyID", "-authenticationKeyIssuerID"):
+            self.assertEqual(2, len(re.findall(k, self.code)), k)  # archive e export
+        self.assertIn("CODE_SIGN_STYLE=Automatic", self.t)
+        self.assertIn("DEVELOPMENT_TEAM=", self.t)
+        self.assertIn("CODE_SIGNING_ALLOWED=YES", self.t)
+        self.assertNotIn("CODE_SIGNING_ALLOWED=NO", self.t)
+        # sem certificado/perfil manual
+        for proibido in ("security import", "security create-keychain", "mobileprovision", "p12", "fastlane match"):
+            self.assertNotIn(proibido, self.code)
+
+    def test_exporta_com_app_store_connect_e_upload_direto(self):
+        self.assertIn("-exportOptionsPlist", self.t)
+        p = plistlib.loads(open(EXPORT, "rb").read())
+        self.assertEqual("app-store-connect", p["method"])
+        self.assertEqual("upload", p["destination"])
+        self.assertEqual("automatic", p["signingStyle"])
+        self.assertIs(False, p["manageAppVersionAndBuildNumber"])  # o número é o nosso (run_number)
+        self.assertNotIn("teamID", p)  # o time vem do secret em tempo de execução, não do repositório
+        self.assertIn("teamID", self.t)
+
+    def test_segredos_exatos_e_nunca_impressos(self):
+        usados = set(re.findall(r"secrets\.(\w+)", self.t))
+        self.assertEqual(set(SEGREDOS), usados)
+        self.assertNotRegex(self.t, r"(?m)^\s*set -[a-z]*x")
+        for linha in self.t.splitlines():
+            if re.match(r"\s*(echo|printf|cat)\b", linha):
+                for s in SEGREDOS:
+                    self.assertNotRegex(linha.replace("printf '%s' \"$ASC_KEY_P8\" >", ""), r"\$\{?%s\b" % s, linha)
+        # segredo só por env de passo, nunca interpolado no script
+        self.assertNotRegex(self.t, r"run:[^\n]*\$\{\{\s*secrets")
+        self.assertNotRegex(self.t, r"(?m)^env:")  # nada no nível do workflow
+
+    def test_chave_p8_em_arquivo_temporario_apagado_sempre(self):
+        self.assertRegex(self.t, r'printf \'%s\' "\$ASC_KEY_P8" > "\$RUNNER_TEMP/')
+        self.assertIn("chmod 600", self.t)
+        m = re.search(r"- name: Apagar a chave.*?\n(.*?)(?=\n      - |\Z)", self.t, re.S)
+        self.assertIsNotNone(m, "falta o passo que apaga a chave")
+        self.assertRegex(m.group(0), r"if:\s*always\(\)")
+        self.assertRegex(m.group(1), r"rm -[rf]+ ")
+        # o passo de limpeza é o último: nada depois dele pode ler a chave
+        self.assertEqual(self.t.rindex("- name: Apagar a chave"), self.t.rindex("- name:"))
+
+    def test_confere_secrets_pelo_nome_sem_valor(self):
+        self.assertRegex(self.t, r'\$\{!n\}')
+        self.assertIn("::error::", self.t)
+
+    def test_build_number_unico_e_versao_do_android(self):
+        self.assertIn("scripts/ci/ios-version.sh", self.t)
+        self.assertRegex(self.code, r'ios-version\.sh "\$GITHUB_RUN_NUMBER"')  # = github.run_number
+        self.assertRegex(self.t, r"CURRENT_PROJECT_VERSION=")
+        self.assertRegex(self.t, r"MARKETING_VERSION=")
+
+    def test_confere_requisitos_da_app_store_antes_do_upload(self):
+        # Falha no archive (macOS conta 10x) em vez de uma rejeição só depois do upload.
+        i_ex = self.t.index("xcodebuild -exportArchive")
+        antes = self.t[:i_ex]
+        for k in ("ITSAppUsesNonExemptEncryption", "PrivacyInfo.xcprivacy", "CADisableMinimumFrameDurationOnPhone"):
+            self.assertIn(k, antes, k)
+
+    def test_cache_konan_e_sem_android(self):
+        self.assertRegex(self.t, r"path:\s*~/\.konan")
+        self.assertRegex(self.t, r"if:\s*always\(\)\s*&&\s*steps\.konan\.outputs\.cache-hit != 'true'")
+        self.assertNotIn("setup-android", self.t)
+        self.assertNotIn("upload-artifact", self.t)
+
+    def test_yaml_sem_tabs_e_passos_com_nome_ou_uses(self):
+        self.assertNotIn("\t", self.t)
+        passos = re.search(r"^    steps:\n(.*)\Z", self.t, re.S | re.M).group(1)
+        for bloco in re.split(r"(?m)^      - ", passos)[1:]:
+            self.assertRegex(bloco, r"^(uses:|name:|id:|run:)")
+
+    def test_ios_ipa_de_debug_continua_sem_assinatura_e_sem_segredos(self):
+        t = ler(os.path.join(ROOT, ".github/workflows/ios-ipa.yml"))
+        self.assertNotIn("secrets.", t)
+        self.assertIn("CODE_SIGNING_ALLOWED=NO", t)
+        self.assertNotIn("allowProvisioningUpdates", t)
+
+
+class VersaoIosTest(unittest.TestCase):
+    """AC-REL-13: build number nunca repete (base + run_number); MARKETING_VERSION parte da versão do Android."""
+
+    def roda(self, *args):
+        return subprocess.run(["bash", VER, *args], capture_output=True, text=True)
+
+    def kv(self, r):
+        return dict(l.split("=", 1) for l in r.stdout.splitlines() if "=" in l)
+
+    def test_executavel_e_sintaxe(self):
+        self.assertTrue(os.stat(VER).st_mode & stat.S_IXUSR)
+        subprocess.run(["bash", "-n", VER], check=True)
+
+    def test_build_number_cresce_com_o_run(self):
+        a, b = self.kv(self.roda("7")), self.kv(self.roda("8"))
+        self.assertEqual(int(a["IOS_BUILD_NUMBER"]) + 1, int(b["IOS_BUILD_NUMBER"]))
+        self.assertGreater(int(a["IOS_BUILD_NUMBER"]), 7)  # há base
+
+    def test_versao_de_marketing_e_a_do_android_e_so_numerica(self):
+        gradle = ler(os.path.join(ROOT, "composeApp/build.gradle.kts"))
+        android = re.search(r'ANDROID_VERSION_NAME"\)\?\.takeIf \{ it\.isNotBlank\(\) \} \?: "([\d.]+)"', gradle).group(1)
+        self.assertEqual(android, self.kv(self.roda("1"))["IOS_MARKETING_VERSION"])
+        # tag rc-* não é versão válida na Apple (só inteiros separados por ponto): cai na base
+        self.assertEqual(android, self.kv(self.roda("1", "rc-20261213a"))["IOS_MARKETING_VERSION"])
+        self.assertEqual("1.2.3", self.kv(self.roda("1", "v1.2.3"))["IOS_MARKETING_VERSION"])
+
+    def test_run_invalido_falha(self):
+        self.assertNotEqual(0, self.roda("abc").returncode)
+        self.assertNotEqual(0, self.roda().returncode)
+
+
+class RequisitosAppStoreTest(unittest.TestCase):
+    """AC-REL-13: o que a App Store exige e faltava no iosApp."""
+
+    def setUp(self):
+        self.y = ler(PROJECT_YML)
+
+    def test_criptografia_isenta_declarada(self):
+        self.assertRegex(self.y, r"(?m)^        ITSAppUsesNonExemptEncryption:\s*false\s*$")
+
+    def test_mantem_o_que_ja_existia(self):
+        for k in ("PRODUCT_BUNDLE_IDENTIFIER: app.chesstier.ios", "CADisableMinimumFrameDurationOnPhone: true",
+                  "INFOPLIST_KEY_UILaunchScreen_Generation: YES", "UIInterfaceOrientationLandscapeLeft",
+                  "ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon"):
+            self.assertIn(k, self.y)
+
+    def test_icone_1024_sem_alfa(self):
+        b = open(ICON, "rb").read()
+        self.assertEqual(b"\x89PNG\r\n\x1a\n", b[:8])
+        w, h, prof, tipo = struct.unpack(">IIBB", b[16:26])
+        self.assertEqual((1024, 1024), (w, h))
+        self.assertIn(tipo, (0, 2), "PNG com canal alfa (tipo %d) é rejeitado pela App Store" % tipo)
+        self.assertNotIn(b"tRNS", b)
+        self.assertIn("icon-1024.png", ler(os.path.dirname(ICON) + "/Contents.json"))
+
+    def test_privacy_manifest_com_os_required_reason_apis(self):
+        p = plistlib.loads(open(PRIVACY, "rb").read())
+        self.assertIs(False, p["NSPrivacyTracking"])
+        self.assertEqual([], p["NSPrivacyTrackingDomains"])
+        self.assertEqual([], p["NSPrivacyCollectedDataTypes"])
+        apis = {a["NSPrivacyAccessedAPIType"]: a["NSPrivacyAccessedAPITypeReasons"] for a in p["NSPrivacyAccessedAPITypes"]}
+        self.assertIn("CA92.1", apis["NSPrivacyAccessedAPICategoryUserDefaults"])  # UserDefaultsStore
+        self.assertIn("C617.1", apis["NSPrivacyAccessedAPICategoryFileTimestamp"])  # NSFileManager + stat/fstat do K/N
+        self.assertIn("35F9.1", apis["NSPrivacyAccessedAPICategorySystemBootTime"])  # mach_absolute_time (Compose/K/N)
+        self.assertEqual(3, len(apis))
+
+    def test_privacy_manifest_vai_no_bundle(self):
+        # XcodeGen põe em Resources todo arquivo não-código sob sources; precisa estar nessa pasta e não excluído.
+        self.assertTrue(PRIVACY.startswith(os.path.join(ROOT, "iosApp/iosApp")))
+        self.assertNotIn("excludes", self.y)
+
+
+class DocTestFlightTest(unittest.TestCase):
+    def test_doc_cobre_o_passo_a_passo_e_os_secrets(self):
+        t = ler(DOC)
+        for k in SEGREDOS + ("app.chesstier.ios", "App Manager", "Users and Access", "Integrations", "gh workflow run ios-testflight.yml",
+                             "rc-", "TestFlight", "Settings > Secrets", "gh secret set", "Team ID", "Issuer ID", "Key ID"):
+            self.assertIn(k, t)
+        self.assertNotRegex(t, r"BEGIN PRIVATE KEY")
+
+
+class LivroDeAceiteTest(unittest.TestCase):
+    def test_item_ac_rel_13_no_livro_e_no_status(self):
+        self.assertIn("### AC-REL-13", ler(os.path.join(ROOT, "docs/aceite/release.md")))
+        self.assertIn('"AC-REL-13"', ler(os.path.join(ROOT, "docs/aceite/status.json")))
+
+
+class SemSegredoNoRepositorioTest(unittest.TestCase):
+    def test_nenhum_p8_nem_chave_privada_versionados(self):
+        ls = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
+        self.assertEqual([], [f for f in ls if f.endswith((".p8", ".p12", ".mobileprovision"))])
+        for f in ("iosApp/ExportOptions.plist", ".github/workflows/ios-testflight.yml", "docs/work/qa/ios-testflight.md"):
+            if os.path.exists(os.path.join(ROOT, f)):
+                self.assertNotIn("PRIVATE KEY", ler(os.path.join(ROOT, f)))
+
+
+if __name__ == "__main__":
+    unittest.main()

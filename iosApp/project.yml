@@ -2,7 +2,9 @@
 # O .xcodeproj não é versionado. O framework ComposeApp (estático) e os composeResources vêm do Gradle pela integração
 # padrão do KMP: o preBuildScript abaixo roda :composeApp:embedAndSignAppleFrameworkForXcode (usa CONFIGURATION, SDK_NAME e
 # ARCHS do Xcode, então compila só a arquitetura pedida) e deixa o framework em composeApp/build/xcode-frameworks/.
-# Sem assinatura: o .ipa sai não assinado e é assinado no aparelho (Sideloadly/AltStore).
+# Sem assinatura por padrão (CODE_SIGNING_ALLOWED: NO): o .ipa sai não assinado e é assinado no aparelho (Sideloadly/AltStore).
+# O ios-testflight.yml liga a assinatura automática só na linha de comando do xcodebuild (AC-REL-13). PrivacyInfo.xcprivacy entra
+# no bundle por estar em iosApp/iosApp (sources).
 name: iosApp
 options:
   bundleIdPrefix: app.chesstier
@@ -21,6 +23,8 @@ targets:
       path: iosApp/Info.plist
       properties:
         CADisableMinimumFrameDurationOnPhone: true
+        # App Store Connect: só usa HTTPS/criptografia padrão do sistema (isenta); sem isto o TestFlight pergunta a cada build. AC-REL-13.
+        ITSAppUsesNonExemptEncryption: false
     preBuildScripts:
       - name: Compilar framework KMP e recursos do Compose (Gradle)
         basedOnDependencyAnalysis: false
