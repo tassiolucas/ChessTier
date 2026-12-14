@@ -147,8 +147,19 @@ jobs:
           old_dir="$HOME/Library/MobileDevice/Provisioning Profiles"
           mkdir -p "$dir" "$old_dir"
           base64 --decode <<<"$IOS_APPSTORE_PROFILE" > "$RUNNER_TEMP/perfil.mobileprovision"
-          uuid=$(security cms -D -i "$RUNNER_TEMP/perfil.mobileprovision" | /usr/libexec/PlistBuddy -c 'Print :UUID' /dev/stdin)
-          nome=$(security cms -D -i "$RUNNER_TEMP/perfil.mobileprovision" | /usr/libexec/PlistBuddy -c 'Print :Name' /dev/stdin)
+          # O PlistBuddy não lê de um pipe ("Could not parse a NULL or zero-length data", run 49211059318): o perfil decodificado vai para um arquivo.
+          if [ ! -s "$RUNNER_TEMP/perfil.mobileprovision" ]; then
+            echo "::error::o secret IOS_APPSTORE_PROFILE decodificou vazio"
+            exit 1
+          fi
+          security cms -D -i "$RUNNER_TEMP/perfil.mobileprovision" > "$RUNNER_TEMP/perfil.plist"
+          if [ ! -s "$RUNNER_TEMP/perfil.plist" ]; then
+            echo "::error::security cms não conseguiu ler o perfil (IOS_APPSTORE_PROFILE)"
+            exit 1
+          fi
+          uuid=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/perfil.plist")
+          nome=$(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/perfil.plist")
+          rm -f "$RUNNER_TEMP/perfil.plist"
           if [ "$nome" != "ChessTier App Store CI" ]; then
             echo "::error::o perfil instalado não é o 'ChessTier App Store CI' (veio: $nome)"
             exit 1

@@ -89,6 +89,9 @@ class WorkflowTestFlightTest(unittest.TestCase):
                   "security list-keychains", "security import", "-T /usr/bin/codesign", "security set-key-partition-list",
                   "apple-tool:,apple:,codesign:", "Library/MobileDevice/Provisioning Profiles", "Library/Developer/Xcode/UserData/Provisioning Profiles", ".mobileprovision", "base64 --decode"):
             self.assertIn(k, inst, k)
+        # AC-REL-13: o PlistBuddy não lê de /dev/stdin; o perfil decodificado vai para um arquivo (run 49211059318).
+        self.assertNotIn("/dev/stdin", inst)
+        self.assertIn("perfil.plist", inst)
         for s in SEGREDOS_ASSINATURA:
             self.assertIn("secrets." + s, inst)
         self.assertIn(PERFIL, inst)  # confere o nome do perfil instalado
