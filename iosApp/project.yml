@@ -2,7 +2,11 @@
 # O .xcodeproj não é versionado. O framework ComposeApp (estático) e os composeResources vêm do Gradle pela integração
 # padrão do KMP: o preBuildScript abaixo roda :composeApp:embedAndSignAppleFrameworkForXcode (usa CONFIGURATION, SDK_NAME e
 # ARCHS do Xcode, então compila só a arquitetura pedida) e deixa o framework em composeApp/build/xcode-frameworks/.
-# Sem assinatura: o .ipa sai não assinado e é assinado no aparelho (Sideloadly/AltStore).
+# As settings NÃO desligam a assinatura: com CODE_SIGNING_ALLOWED=NO aqui o archive do TestFlight saía com assinatura local/ad hoc e a
+# Apple recusava ("Invalid Signature"). O ios-ipa.yml passa CODE_SIGNING_ALLOWED=NO só na linha de comando (.ipa sem assinatura, assinado
+# no aparelho por Sideloadly/AltStore); o ios-testflight.yml assina (automática, 'Apple Development' no archive) também pela linha de comando (AC-REL-13).
+# O ComposeApp é framework estático (isStatic = true): vai no link do app, não é embutido em Frameworks/ e não precisa de assinatura própria. PrivacyInfo.xcprivacy entra
+# no bundle por estar em iosApp/iosApp (sources).
 name: iosApp
 options:
   bundleIdPrefix: app.chesstier
@@ -21,6 +25,8 @@ targets:
       path: iosApp/Info.plist
       properties:
         CADisableMinimumFrameDurationOnPhone: true
+        # App Store Connect: só usa HTTPS/criptografia padrão do sistema (isenta); sem isto o TestFlight pergunta a cada build. AC-REL-13.
+        ITSAppUsesNonExemptEncryption: false
     preBuildScripts:
       - name: Compilar framework KMP e recursos do Compose (Gradle)
         basedOnDependencyAnalysis: false
@@ -43,6 +49,8 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: ChessTier
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        # Com iPad em UIDeviceFamily a App Store exige as 4 orientações no iPad (ou UIRequiresFullScreen). iPhone fica com as 3 acima. AC-REL-13.
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_VERSION: "5.0"
         FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../composeApp/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
@@ -51,5 +59,3 @@ targets:
         # O Xcode 15+ bloqueia scripts que leem/escrevem fora das entradas declaradas; o Gradle precisa do repositório todo.
         ENABLE_USER_SCRIPT_SANDBOXING: "NO"
         ENABLE_BITCODE: NO
-        CODE_SIGNING_ALLOWED: NO
-        CODE_SIGNING_REQUIRED: NO

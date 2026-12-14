@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Exportação do ios-testflight.yml (AC-REL-13): só gera o .ipa assinado para distribuição (destination export); o envio é do
+     xcrun altool, depois de scripts/ci/ios-verifica-ipa.sh conferir a assinatura do .ipa.
+     Assinatura manual: certificado 'Apple Distribution' e perfil 'ChessTier App Store CI' (secrets IOS_*, ver o workflow).
+     O teamID NÃO fica aqui: o workflow acrescenta o secret APPLE_TEAM_ID numa cópia temporária. -->
+<plist version="1.0">
+<dict>
+	<key>method</key>
+	<string>app-store-connect</string>
+	<key>destination</key>
+	<string>export</string>
+	<key>signingStyle</key>
+	<string>manual</string>
+	<key>signingCertificate</key>
+	<string>Apple Distribution</string>
+	<key>provisioningProfiles</key>
+	<dict>
+		<key>app.chesstier.ios</key>
+		<string>ChessTier App Store CI</string>
+	</dict>
+	<key>uploadSymbols</key>
+	<true/>
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+</dict>
+</plist>

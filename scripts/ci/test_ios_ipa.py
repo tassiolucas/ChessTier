@@ -32,8 +32,21 @@ class WorkflowIosIpaTest(unittest.TestCase):
         self.assertRegex(bloco, r"(?m)^    inputs:\n      ref:", "input opcional 'ref'")
 
     def test_macos_hospedado(self):
-        self.assertRegex(self.t, r"runs-on:\s*macos-(15|26|latest)\b")
+        self.assertRegex(self.t, r"runs-on:\s*macos-26\s*$|runs-on:\s*macos-26\n")  # AC-REL-13: Xcode 26 também no .ipa
+        self.assertNotRegex(self.t, r"runs-on:\s*macos-(15|14|latest)\b")
         self.assertNotIn("vars.CI_RUNNER", self.t)  # nossos runners são Linux
+
+    def test_xcode_26_selecionado_antes_do_archive(self):
+        # AC-REL-13: mesmo Xcode 26 do TestFlight, para o .ipa de teste compilar com o mesmo SDK.
+        i = self.t.index("- name: Selecionar o Xcode 26")
+        self.assertLess(i, self.t.index("xcodebuild archive"))
+        self.assertIn("/Applications/Xcode_26", self.t[i:i + 900])
+
+    def test_assinatura_desligada_so_na_linha_de_comando(self):
+        # AC-REL-13: o project.yml não desliga a assinatura (quebrava o TestFlight); o .ipa sem assinatura a desliga aqui.
+        y = "\n".join(l for l in ler(PROJECT_YML).splitlines() if not l.lstrip().startswith("#"))
+        self.assertNotIn("CODE_SIGNING_ALLOWED", y)
+        self.assertRegex(self.t, r"xcodebuild archive[^\n]*\\\n(?:[^\n]*\\\n)*[^\n]*CODE_SIGNING_ALLOWED=NO")
 
     def test_fila_sem_cancelar(self):
         m = re.search(r"^concurrency:\n(.*?)(?=^\S)", self.t, re.S | re.M)

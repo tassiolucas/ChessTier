@@ -1186,5 +1186,11 @@
     "roteiro": "desktop-print",
     "status": "pendente",
     "ultima_evidencia": "PR do #933: remove a imagem grande repetida; FirstStepsFinishNoRepeatedPhotoTest ac_aul_42_*; falta o QA no emulador."
+  },
+  "AC-REL-13": {
+    "issue": "#927",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "PR do #927: workflow, script de versão, plist de privacidade e testes; falta o Tássio criar o app e a chave na Apple, pôr os secrets e disparar."
   }
 }
