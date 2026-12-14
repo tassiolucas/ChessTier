@@ -1180,5 +1180,11 @@
     "roteiro": "unit",
     "status": "pendente",
     "ultima_evidencia": "PR do #915: workflow, script e testes; falta o run no GitHub e o teste no iPhone."
+  },
+  "AC-AUL-42": {
+    "issue": "#933",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "PR do #933: remove a imagem grande repetida; FirstStepsFinishNoRepeatedPhotoTest ac_aul_42_*; falta o QA no emulador."
   }
 }

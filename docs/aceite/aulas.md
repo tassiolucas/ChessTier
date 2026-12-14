@@ -386,3 +386,11 @@
 - **Roteiro:** unit
 - **Issue/PR:** #890
 - **Status conhecido:** entregue (PR do #890); falta conferir no aparelho.
+
+### AC-AUL-42: na conclusão de Primeiros passos a foto da Sarah aparece uma vez só
+- **Pedido:** Tássio, 14/12/2026 (print no iPhone da tela "Primeiros passos completos!"): "Essa parte a foto ficou repetida, não precisa disso."
+- **Critério:** a tela "Primeiros passos completos!" mostra a Sarah só pelo retrato ao lado do balão de fala; não há imagem grande de destaque com a mesma foto entre o título e o balão. Vale para Android e iOS (código comum). Outras telas de conclusão (fim de lição, andar, insígnia) não repetem a foto do mesmo tutor.
+- **Prova:** unit (`FirstStepsFinishNoRepeatedPhotoTest`, nome `ac_aul_42_*`) e print antes/depois da tela (retrato, paisagem e fonte 1,3).
+- **Roteiro:** desktop-print
+- **Issue/PR:** #933
+- **Status conhecido:** corrigido no PR do #933; falta o QA no emulador e conferir no iPhone.
