@@ -1,3 +1,5 @@
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+
 package app.chesstier.platform
 
 import kotlin.experimental.ExperimentalNativeApi
