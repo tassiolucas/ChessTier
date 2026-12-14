@@ -1186,5 +1186,11 @@
     "roteiro": "unit",
     "status": "pendente",
     "ultima_evidencia": "PR do #927: workflow, script de versão, plist de privacidade e testes; falta o Tássio criar o app e a chave na Apple, pôr os secrets e disparar."
+  },
+  "AC-REL-14": {
+    "issue": "PR desta entrega",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "PR: captura de crash, vídeo com AVPlayerLayer como layer da view e testes; falta o Tássio abrir o app no iPhone."
   }
 }

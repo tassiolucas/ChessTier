@@ -1,17 +1,25 @@
 package app.chesstier
 
 import androidx.compose.ui.window.ComposeUIViewController
+import app.chesstier.platform.installCrashHandlers
+import app.chesstier.platform.logError
 import app.chesstier.ui.ChessTierApp
 import app.chesstier.ui.createDefaultFacade
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 
-private val facade = createDefaultFacade()
-private val scope = MainScope()
+private const val TAG = "ChessTier/iOS"
 
-fun MainViewController() = ComposeUIViewController {
-    ChessTierApp(facade = facade)
-}.also {
-    // Fora do composable: roda uma vez, não a cada recomposição.
-    scope.launch { facade.initialize() }
+// Exceção da inicialização em segundo plano: vai para o log em vez de derrubar o app inteiro (AC-REL-14).
+private val scope = MainScope() + CoroutineExceptionHandler { _, e -> logError("inicialização do facade falhou", e, TAG) }
+
+fun MainViewController() = run {
+    // Primeiro de tudo: um crash em qualquer coisa abaixo (facade, Compose) já sai registrado.
+    installCrashHandlers()
+    val facade = createDefaultFacade()
+    ComposeUIViewController { ChessTierApp(facade = facade) }.also {
+        // Fora do composable: roda uma vez, não a cada recomposição.
+        scope.launch { facade.initialize() }
+    }
 }
