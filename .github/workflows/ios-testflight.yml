@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   testflight:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 40
     steps:
       # Antes de baixar o código: a ref vem de quem dispara, então só entra main ou tag rc-* (via env, nunca interpolada no script).
@@ -62,6 +62,20 @@ jobs:
         run: |
           scripts/ci/ios-version.sh "$GITHUB_RUN_NUMBER" "$(git describe --tags --exact-match 2>/dev/null || true)" >> "$GITHUB_ENV"
           scripts/ci/ios-version.sh "$GITHUB_RUN_NUMBER" "$(git describe --tags --exact-match 2>/dev/null || true)" | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
+      # A App Store exige o SDK do iOS 26 (Xcode 26+); o macos-15 só tinha o 18.5 e a Apple recusou o upload. Pega o Xcode_26* mais novo
+      # da imagem e falha aqui, antes de gastar o build, se a major não for >= 26.
+      - name: Selecionar o Xcode 26
+        run: |
+          xc=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1)
+          if [ -z "$xc" ]; then
+            echo "::error::Xcode 26 não está na imagem do runner"
+            ls -d /Applications/Xcode*.app
+            exit 1
+          fi
+          sudo xcode-select -s "$xc/Contents/Developer"
+          xcodebuild -version
+          major=$(xcodebuild -version | sed -n 's/^Xcode \([0-9]*\).*/\1/p')
+          test "$major" -ge 26
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -112,11 +126,11 @@ jobs:
             -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey.p8" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Development" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=YES \
             CURRENT_PROJECT_VERSION="$IOS_BUILD_NUMBER" MARKETING_VERSION="$IOS_MARKETING_VERSION" \
             ARCHS=arm64 ONLY_ACTIVE_ARCH=NO ENABLE_DEBUG_DYLIB=NO
-      # O que a App Store exige: falha aqui, antes do upload, em vez de uma rejeição depois.
+      # O que a App Store exige (SDK 26, assinatura real, 4 orientações no iPad, privacidade): falha aqui, antes do upload, em vez de uma rejeição depois.
       - name: Conferir o app (Info.plist e privacidade)
         run: |
           app=$(ls -d "$RUNNER_TEMP"/iosApp.xcarchive/Products/Applications/*.app | sed -n 1p)
@@ -127,6 +141,21 @@ jobs:
           test "$($pb -c 'Print :CFBundleVersion' "$app/Info.plist")" = "$IOS_BUILD_NUMBER"
           test "$($pb -c 'Print :CFBundleShortVersionString' "$app/Info.plist")" = "$IOS_MARKETING_VERSION"
           test -f "$app/PrivacyInfo.xcprivacy"
+          # Erro 1 da Apple (SDK): o app tem de ter sido compilado com o iOS 26 ou mais novo.
+          sdk=$($pb -c 'Print :DTPlatformVersion' "$app/Info.plist")
+          test "${sdk%%.*}" -ge 26
+          # Erro 2 da Apple (assinatura): o archive sai com 'Apple Development' (a distribuição é feita na exportação), nunca ad hoc.
+          sig=$(codesign -dv "$app" 2>&1)
+          printf '%s\n' "$sig" | grep -E '^(Identifier|Authority|TeamIdentifier)='
+          if printf '%s' "$sig" | grep -q 'Signature=adhoc'; then
+            echo "::error::o app saiu com assinatura ad hoc"
+            exit 1
+          fi
+          # Erro 3 da Apple (orientações): com iPad na família são exigidas as 4 no iPad.
+          ipad=$($pb -c 'Print :UISupportedInterfaceOrientations~ipad' "$app/Info.plist")
+          for o in UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight; do
+            printf '%s' "$ipad" | grep -qw "$o"
+          done
           echo "versão $IOS_MARKETING_VERSION ($IOS_BUILD_NUMBER) com PrivacyInfo.xcprivacy"
       - name: Konan (gravar cache)
         if: always() && steps.konan.outputs.cache-hit != 'true'
