@@ -1,7 +1,14 @@
 package app.chesstier
 
 import androidx.compose.ui.window.ComposeUIViewController
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import app.chesstier.platform.FileCrashStore
+import app.chesstier.platform.PreviousCrash
 import app.chesstier.platform.installCrashHandlers
+import app.chesstier.ui.PreviousCrashScreen
 import app.chesstier.platform.logError
 import app.chesstier.ui.ChessTierApp
 import app.chesstier.ui.createDefaultFacade
@@ -18,8 +25,15 @@ private val scope = MainScope() + CoroutineExceptionHandler { _, e -> logError("
 fun MainViewController() = run {
     // Primeiro de tudo: um crash em qualquer coisa abaixo (facade, Compose) já sai registrado.
     installCrashHandlers()
+    // Lido antes de qualquer coisa nova poder gravar: o arquivo é do crash da abertura anterior.
+    val previous = PreviousCrash(FileCrashStore())
     val facade = createDefaultFacade()
-    ComposeUIViewController { ChessTierApp(facade = facade) }.also {
+    ComposeUIViewController {
+        var showCrash by remember { mutableStateOf(previous.report != null) }
+        val report = previous.report
+        if (showCrash && report != null) PreviousCrashScreen(report) { previous.dismiss(); showCrash = false }
+        else ChessTierApp(facade = facade)
+    }.also {
         // Fora do composable: roda uma vez, não a cada recomposição.
         scope.launch { facade.initialize() }
     }

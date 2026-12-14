@@ -52,6 +52,25 @@ class CapturaDeCrashIosTest(unittest.TestCase):
         self.assertRegex(y, r"(?m)^        LSSupportsOpeningDocumentsInPlace:\s*true\s*$")
 
 
+class TelaDoCrashAnteriorTest(unittest.TestCase):
+    """AC-REL-14: na abertura seguinte ao crash, tela com o texto (rolável), Copiar e Continuar; o arquivo fica em Library/Caches."""
+
+    def test_arquivo_em_library_caches_e_nao_em_documents(self):
+        t = ler(CRASH)
+        self.assertIn("NSCachesDirectory", t)
+        self.assertNotIn("NSDocumentDirectory", t)
+
+    def test_tela_tem_texto_rolavel_copiar_e_continuar(self):
+        t = ler("composeApp/src/iosMain/kotlin/app/chesstier/ui/PreviousCrashScreen.ios.kt")
+        for trecho in ("O app fechou na última vez", "verticalScroll", "UIPasteboard", '"Copiar"', '"Continuar"'):
+            self.assertIn(trecho, t)
+
+    def test_main_mostra_a_tela_e_continuar_apaga(self):
+        t = ler(MAIN)
+        self.assertIn("PreviousCrashScreen(", t)
+        self.assertIn("previous.dismiss()", t)
+
+
 class VideoIosTest(unittest.TestCase):
     """AC-REL-14: no iOS 26 o vídeo aparecia como tela branca (só o som). A layer do filme tem de ser a da própria view."""
 

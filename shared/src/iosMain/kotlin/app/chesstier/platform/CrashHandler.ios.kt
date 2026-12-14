@@ -6,7 +6,7 @@ import kotlin.experimental.ExperimentalNativeApi
 import kotlin.native.setUnhandledExceptionHook
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.staticCFunction
-import platform.Foundation.NSDocumentDirectory
+import platform.Foundation.NSCachesDirectory
 import platform.Foundation.NSException
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
@@ -22,9 +22,9 @@ private const val CRASH_TAG = "ChessTier/iOS"
 private const val CRASH_FILE = "crash-last.txt"
 
 private fun crashFilePath(): String? =
-    (NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, true).firstOrNull() as? String)?.let { "$it/$CRASH_FILE" }
+    (NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, true).firstOrNull() as? String)?.let { "$it/$CRASH_FILE" }
 
-/** Grava o relatório no log (uma linha por linha do texto) e em Documents/crash-last.txt (visível no app Arquivos). Nunca lança. */
+/** Grava o relatório no log (uma linha por linha do texto) e em Library/Caches/crash-last.txt. Nunca lança. */
 internal fun recordCrash(report: String) {
     runCatching { report.lineSequence().forEach { osLog("[$CRASH_TAG] $it") } }
     runCatching { crashFilePath()?.let { NSString.create(string = report).writeToFile(it, atomically = true, encoding = NSUTF8StringEncoding, error = null) } }
@@ -41,14 +41,17 @@ fun installCrashHandlers() {
     NSSetUncaughtExceptionHandler(staticCFunction { exception: NSException? ->
         recordCrash("CRASH [nsexception] ${exception?.name}: ${exception?.reason}\n${exception?.callStackSymbols?.joinToString("\n")}")
     })
-    reportPreviousCrash()
 }
 
-/** Na abertura seguinte a um crash, repete o relatório no log: quem só tem o Console do aparelho também o vê. */
-private fun reportPreviousCrash() {
-    val path = crashFilePath() ?: return
-    if (!NSFileManager.defaultManager.fileExistsAtPath(path)) return
-    val previous = NSString.stringWithContentsOfFile(path, encoding = NSUTF8StringEncoding, error = null) ?: return
-    logInfo("crash da abertura anterior:", CRASH_TAG)
-    previous.toString().lineSequence().forEach { osLog("[$CRASH_TAG] $it") }
+/** [CrashStore] em Library/Caches/crash-last.txt: lido pela tela "O app fechou na última vez" na abertura seguinte. */
+class FileCrashStore : CrashStore {
+    override fun read(): String? = runCatching {
+        val path = crashFilePath() ?: return null
+        if (!NSFileManager.defaultManager.fileExistsAtPath(path)) return null
+        NSString.stringWithContentsOfFile(path, encoding = NSUTF8StringEncoding, error = null)?.toString()
+    }.getOrNull()
+
+    override fun clear() {
+        runCatching { crashFilePath()?.let { NSFileManager.defaultManager.removeItemAtPath(it, error = null) } }
+    }
 }
