@@ -1180,5 +1180,11 @@
     "roteiro": "unit",
     "status": "pendente",
     "ultima_evidencia": "PR do #915: workflow, script e testes; falta o run no GitHub e o teste no iPhone."
+  },
+  "AC-REL-13": {
+    "issue": "#927",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "PR do #927: workflow, script de versão, plist de privacidade e testes; falta o Tássio criar o app e a chave na Apple, pôr os secrets e disparar."
   }
 }
