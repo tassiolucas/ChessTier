@@ -8,6 +8,7 @@ import app.chesstier.ui.createDefaultFacade
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.plus
 
 private const val TAG = "ChessTier/iOS"
 

@@ -44,7 +44,7 @@ import platform.Foundation.NSOperationQueue
 import platform.Foundation.NSURL
 import kotlinx.cinterop.ObjCClass
 import kotlinx.cinterop.readValue
-import kotlin.native.ExportObjCClass
+import kotlinx.cinterop.ExportObjCClass
 import platform.CoreGraphics.CGRectZero
 import platform.UIKit.UIColor
 import platform.UIKit.UIView
