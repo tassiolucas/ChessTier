@@ -124,12 +124,12 @@
 - **Pedido:** "a conta Apple Developer (paga) foi ativada; ligar o pipeline do GitHub às versões do TestFlight" (2026-12-13)
 - **Critério:**
   - O workflow `ios-testflight.yml` só roda por `workflow_dispatch` (input `ref`: `main` ou tag `rc-*`), em `macos-26` (Xcode 26, SDK do iOS 26 exigido pela App Store), 40 min, em fila sem cancelar, configuração Release.
-  - Assina de forma automática pela chave da API do App Store Connect (sem certificado nem perfil manual) e sobe direto ao TestFlight (`app-store-connect` + `upload`).
-  - Usa só os secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` e `APPLE_TEAM_ID`; nunca os imprime; a chave `.p8` fica em arquivo temporário apagado no fim; nada de segredo no repositório.
+  - Assina de forma manual (certificado `Apple Distribution` e perfil `ChessTier App Store CI` em keychain temporário, sem `-allowProvisioningUpdates`) e sobe ao TestFlight em três passos: `-exportArchive` (`app-store-connect` + `export`), conferência do `.ipa` (`Apple Distribution`, `get-task-allow` falso, `codesign --verify --strict`) e `xcrun altool --upload-app` com a chave da API.
+  - Usa só os secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `APPLE_TEAM_ID`, `IOS_DIST_P12`, `IOS_DIST_P12_PASSWORD` e `IOS_APPSTORE_PROFILE`; nunca os imprime; a chave `.p8`, o keychain e o perfil são apagados no fim (`if: always()`); nada de segredo no repositório.
   - O build number é `100 + run_number` (não repete); a versão de marketing é a do Android.
   - O `iosApp` tem `ITSAppUsesNonExemptEncryption=false`, ícone 1024 sem alfa e `PrivacyInfo.xcprivacy` com as required reason APIs.
   - `docs/work/qa/ios-testflight.md` traz o passo a passo do Tássio na Apple e dos secrets no GitHub.
-  - O archive sai assinado de verdade (`project.yml` não desliga a assinatura; `Apple Development` no archive, distribuição na exportação) e o iPad declara as 4 orientações; o workflow confere SDK, assinatura e orientações antes do upload.
+  - O archive sai assinado de verdade (`project.yml` não desliga a assinatura; `Apple Distribution` já no archive e na exportação) e o iPad declara as 4 orientações; o workflow confere SDK, assinatura e orientações antes do upload.
   - O `ios-ipa.yml` (Debug, sem assinatura pela linha de comando) usa o mesmo runner `macos-26`.
 - **Prova:** log (link do run, build visível no TestFlight).
 - **Roteiro:** unit (workflow, script de versão, plist e doc)

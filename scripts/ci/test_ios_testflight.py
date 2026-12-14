@@ -4,17 +4,23 @@ import re
 import stat
 import struct
 import subprocess
+import tempfile
 import unittest
+import zipfile
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 WF = os.path.join(ROOT, ".github/workflows/ios-testflight.yml")
 VER = os.path.join(ROOT, "scripts/ci/ios-version.sh")
+VERIFICA = os.path.join(ROOT, "scripts/ci/ios-verifica-ipa.sh")
 DOC = os.path.join(ROOT, "docs/work/qa/ios-testflight.md")
 PROJECT_YML = os.path.join(ROOT, "iosApp/project.yml")
 EXPORT = os.path.join(ROOT, "iosApp/ExportOptions.plist")
 PRIVACY = os.path.join(ROOT, "iosApp/iosApp/PrivacyInfo.xcprivacy")
 ICON = os.path.join(ROOT, "iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/icon-1024.png")
-SEGREDOS = ("ASC_KEY_ID", "ASC_ISSUER_ID", "ASC_KEY_P8", "APPLE_TEAM_ID")
+SEGREDOS_ASC = ("ASC_KEY_ID", "ASC_ISSUER_ID", "ASC_KEY_P8", "APPLE_TEAM_ID")
+SEGREDOS_ASSINATURA = ("IOS_DIST_P12", "IOS_DIST_P12_PASSWORD", "IOS_APPSTORE_PROFILE")
+SEGREDOS = SEGREDOS_ASC + SEGREDOS_ASSINATURA
+PERFIL = "ChessTier App Store CI"
 
 
 def ler(p):
@@ -23,7 +29,7 @@ def ler(p):
 
 
 class WorkflowTestFlightTest(unittest.TestCase):
-    """AC-REL-13: iOS Release assinado pela API do App Store Connect e enviado ao TestFlight, só sob demanda."""
+    """AC-REL-13: iOS Release assinado com certificado e perfil de distribuição (assinatura manual) e enviado ao TestFlight, só sob demanda."""
 
     def setUp(self):
         self.t = ler(WF)
@@ -58,34 +64,56 @@ class WorkflowTestFlightTest(unittest.TestCase):
         self.assertRegex(self.t, r"(?m)^permissions:\n  contents:\s*read\s*$")
         self.assertNotRegex(self.t, r"contents:\s*write")
 
-    def test_release_com_assinatura_automatica_pela_api(self):
+    def test_release_com_assinatura_manual_sem_criar_certificados(self):
+        # AC-REL-13: a conta não tinha certificado de distribuição e o export assinava com desenvolvimento. Agora a assinatura é
+        # manual (Apple Distribution + perfil 'ChessTier App Store CI') e o xcodebuild NÃO cria mais certificados na nuvem.
         self.assertRegex(self.t, r'-configuration Release')
         self.assertEqual(1, len(re.findall(r"xcodebuild archive", self.code)))
         self.assertEqual(1, len(re.findall(r"xcodebuild -exportArchive", self.code)))
-        self.assertEqual(2, len(re.findall(r"-allowProvisioningUpdates", self.code)))
-        for k in ("-authenticationKeyPath", "-authenticationKeyID", "-authenticationKeyIssuerID"):
-            self.assertEqual(2, len(re.findall(k, self.code)), k)  # archive e export
-        self.assertIn("CODE_SIGN_STYLE=Automatic", self.t)
-        self.assertIn("DEVELOPMENT_TEAM=", self.t)
+        self.assertNotIn("-allowProvisioningUpdates", self.code)
+        self.assertNotIn("-authenticationKey", self.code)
+        arch = self.passo("Archive assinado (Release)")
+        self.assertIn("CODE_SIGN_STYLE=Manual", arch)
+        self.assertIn('CODE_SIGN_IDENTITY="Apple Distribution"', arch)
+        self.assertIn('PROVISIONING_PROFILE_SPECIFIER="%s"' % PERFIL, arch)
+        self.assertIn('DEVELOPMENT_TEAM="$APPLE_TEAM_ID"', arch)
+        self.assertNotIn("CODE_SIGN_STYLE=Automatic", self.t)
+        self.assertNotIn("Apple Development", self.code)
         self.assertIn("CODE_SIGNING_ALLOWED=YES", self.t)
         self.assertNotIn("CODE_SIGNING_ALLOWED=NO", self.t)
-        # sem certificado/perfil manual
-        for proibido in ("security import", "security create-keychain", "mobileprovision", "p12", "fastlane match"):
-            self.assertNotIn(proibido, self.code)
 
-    def test_exporta_com_app_store_connect_e_upload_direto(self):
+    def test_keychain_temporario_com_p12_e_perfil_instalados_antes_do_archive(self):
+        # AC-REL-13: keychain só do job, p12 liberado ao codesign, perfil em ~/Library/Developer/Xcode/UserData/Provisioning Profiles (Xcode 16+) e cópia no caminho antigo.
+        inst = self.passo("Instalar certificado e perfil de distribuição")
+        for k in ("security create-keychain", "security unlock-keychain", "security set-keychain-settings",
+                  "security list-keychains", "security import", "-T /usr/bin/codesign", "security set-key-partition-list",
+                  "apple-tool:,apple:,codesign:", "Library/MobileDevice/Provisioning Profiles", "Library/Developer/Xcode/UserData/Provisioning Profiles", ".mobileprovision", "base64 --decode"):
+            self.assertIn(k, inst, k)
+        for s in SEGREDOS_ASSINATURA:
+            self.assertIn("secrets." + s, inst)
+        self.assertIn(PERFIL, inst)  # confere o nome do perfil instalado
+        self.assertLess(self.t.index("- name: Instalar certificado e perfil"), self.t.index("xcodebuild archive"))
+        # o keychain é o do job, não o login do runner: entra na frente da lista de busca
+        self.assertRegex(inst, r"security list-keychains -d user -s .*login\.keychain")
+
+    def test_exporta_com_app_store_connect_sem_enviar(self):
+        # AC-REL-13 (erro 4 da Apple, "Invalid Signature"): exportar e enviar são passos separados, para conferir o .ipa antes do envio.
         self.assertIn("-exportOptionsPlist", self.t)
         p = plistlib.loads(open(EXPORT, "rb").read())
         self.assertEqual("app-store-connect", p["method"])
-        self.assertEqual("upload", p["destination"])
-        self.assertEqual("automatic", p["signingStyle"])
+        self.assertEqual("export", p["destination"])
+        self.assertEqual("manual", p["signingStyle"])
+        self.assertEqual("Apple Distribution", p["signingCertificate"])
+        self.assertEqual({"app.chesstier.ios": PERFIL}, p["provisioningProfiles"])
         self.assertIs(False, p["manageAppVersionAndBuildNumber"])  # o número é o nosso (run_number)
         self.assertNotIn("teamID", p)  # o time vem do secret em tempo de execução, não do repositório
         self.assertIn("teamID", self.t)
+        exp = self.passo("Exportar o .ipa")
+        self.assertNotIn("-allowProvisioningUpdates", exp)
 
     def test_segredos_exatos_e_nunca_impressos(self):
         usados = set(re.findall(r"secrets\.(\w+)", self.t))
-        self.assertEqual(set(SEGREDOS), usados)
+        self.assertEqual(set(SEGREDOS), usados)  # os 4 da API do ASC + os 3 da assinatura manual
         self.assertNotRegex(self.t, r"(?m)^\s*set -[a-z]*x")
         for linha in self.t.splitlines():
             if re.match(r"\s*(echo|printf|cat)\b", linha):
@@ -98,12 +126,31 @@ class WorkflowTestFlightTest(unittest.TestCase):
     def test_chave_p8_em_arquivo_temporario_apagado_sempre(self):
         self.assertRegex(self.t, r'printf \'%s\' "\$ASC_KEY_P8" > "\$RUNNER_TEMP/')
         self.assertIn("chmod 600", self.t)
-        m = re.search(r"- name: Apagar a chave.*?\n(.*?)(?=\n      - |\Z)", self.t, re.S)
+        m = re.search(r"- name: Apagar .*?\n(.*?)(?=\n      - |\Z)", self.t, re.S)
         self.assertIsNotNone(m, "falta o passo que apaga a chave")
         self.assertRegex(m.group(0), r"if:\s*always\(\)")
         self.assertRegex(m.group(1), r"rm -[rf]+ ")
         # o passo de limpeza é o último: nada depois dele pode ler a chave
-        self.assertEqual(self.t.rindex("- name: Apagar a chave"), self.t.rindex("- name:"))
+        self.assertEqual(self.t.rindex("- name: Apagar "), self.t.rindex("- name:"))
+
+    def test_limpeza_sempre_apaga_keychain_perfil_p12_e_p8(self):
+        # AC-REL-13: if: always(), último passo; nada de certificado, perfil ou chave sobra no runner.
+        lim = self.passo("Apagar chave, perfil e keychain")
+        self.assertRegex(lim, r"if:\s*always\(\)")
+        self.assertIn("security delete-keychain", lim)
+        self.assertIn("$KEYCHAIN_PATH", lim)
+        self.assertIn("$PROFILE_PATH", lim)
+        self.assertIn("perfil.mobileprovision", lim)
+        self.assertIn("private_keys/AuthKey_", lim)
+        self.assertIn("$RUNNER_TEMP/asc", lim)
+        self.assertIn("dist.p12", lim)
+        self.assertEqual(self.t.rindex("- name: Apagar "), self.t.rindex("- name:"))
+
+    def test_verificacao_do_archive_antes_do_envio_e_sem_senha_no_log(self):
+        # senha do keychain mascarada; nenhum segredo de assinatura em echo/printf; sem set -x
+        inst = self.passo("Instalar certificado e perfil de distribuição")
+        self.assertIn("::add-mask::", inst)
+        self.assertNotRegex(self.t, r"(?m)^\s*set -[a-z]*x")
 
     def test_confere_secrets_pelo_nome_sem_valor(self):
         self.assertRegex(self.t, r'\$\{!n\}')
@@ -153,17 +200,117 @@ class WorkflowTestFlightTest(unittest.TestCase):
         self.assertIn("UISupportedInterfaceOrientations~ipad", antes)
         self.assertIn("UIInterfaceOrientationPortraitUpsideDown", antes)
 
-    def test_archive_assina_com_apple_development_e_nao_desliga_a_assinatura(self):
-        # AC-REL-13 (erro 2): archive com 'Apple Development'; a distribuição é feita na exportação.
-        self.assertIn('CODE_SIGN_IDENTITY="Apple Development"', self.t)
+    def test_archive_nao_desliga_a_assinatura(self):
+        # AC-REL-13 (erro 2): o archive é assinado de verdade (agora já com 'Apple Distribution').
         self.assertNotIn("CODE_SIGNING_REQUIRED=NO", self.t)
         self.assertNotRegex(self.t, r'CODE_SIGN_IDENTITY=""')
+
+    def passo(self, nome):
+        i = self.t.index("- name: " + nome)
+        j = self.t.find("\n      - ", i + 10)
+        return self.t[i:j if j > 0 else len(self.t)]
+
+    def test_envio_separado_com_altool_e_chave_da_api(self):
+        # AC-REL-13: o upload é do altool (--apiKey/--apiIssuer), com a .p8 em ~/private_keys, nunca pelo -exportArchive.
+        envio = self.passo("Enviar ao TestFlight")
+        self.assertRegex(envio, r"xcrun altool --upload-(app|package)")
+        self.assertNotIn("-allowProvisioningUpdates", envio)
+        self.assertRegex(envio, r"(--type|-t) ios")
+        self.assertIn('--apiKey "$ASC_KEY_ID"', envio)
+        self.assertIn('--apiIssuer "$ASC_ISSUER_ID"', envio)
+        self.assertIn("$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8", envio)
+        self.assertNotIn("-exportArchive", envio)
+        # ordem: exporta, confere a assinatura do .ipa, só então envia
+        i_ex = self.t.index("- name: Exportar o .ipa")
+        i_cf = self.t.index("- name: Conferir a assinatura do .ipa")
+        i_up = self.t.index("- name: Enviar ao TestFlight")
+        self.assertLess(i_ex, i_cf)
+        self.assertLess(i_cf, i_up)
+        self.assertIn("scripts/ci/ios-verifica-ipa.sh", self.passo("Conferir a assinatura do .ipa"))
+
+    def test_chave_do_altool_apagada_no_fim(self):
+        limpeza = self.passo("Apagar chave, perfil e keychain")
+        self.assertIn("private_keys/AuthKey_", limpeza)
+        self.assertRegex(limpeza, r"if:\s*always\(\)")
+
+    def test_falha_do_export_imprime_o_log_de_distribuicao(self):
+        # AC-REL-13: o erro da Apple vem num .xcdistributionlogs; sem ele o diagnóstico custa outro run de macOS.
+        i_ex = self.t.index("- name: Exportar o .ipa")
+        diag = self.passo("Log da exportação (só se falhou)")
+        self.assertRegex(diag, r"if:\s*failure\(\)")
+        self.assertIn("xcdistributionlogs", diag)
+        self.assertIn("IDEDistribution", diag)
+        self.assertRegex(diag, r"grep -[a-zA-Z]*i[a-zA-Z]*E? .*sign.*requirement.*error")
+        self.assertGreater(self.t.index("- name: Log da exportação"), i_ex)
+        self.assertIn("id: export", self.passo("Exportar o .ipa"))
 
     def test_ios_ipa_de_debug_continua_sem_assinatura_e_sem_segredos(self):
         t = ler(os.path.join(ROOT, ".github/workflows/ios-ipa.yml"))
         self.assertNotIn("secrets.", t)
         self.assertIn("CODE_SIGNING_ALLOWED=NO", t)
         self.assertNotIn("allowProvisioningUpdates", t)
+
+
+class VerificaIpaTest(unittest.TestCase):
+    """AC-REL-13 (erro 4 da Apple): o .ipa exportado tem de estar assinado com 'Apple Distribution' e verificar; senão o job falha antes do upload.
+    Roda o script real com codesign/security de mentira (no PATH) para os cenários."""
+
+    CODESIGN = """#!/usr/bin/env bash
+case "$*" in
+  *-dvvv*) echo "Executable=/x/ChessTier" >&2; echo "Authority=$STUB_AUTH" >&2; echo "Authority=Apple Worldwide Developer Relations Certification Authority" >&2; echo "TeamIdentifier=TEAM123456" >&2 ;;
+  *-r-*) echo "Executable=/x/ChessTier" >&2; echo "designated => anchor apple generic and certificate leaf[subject.CN] = \\"$STUB_AUTH\\"" ;;
+  *--entitlements*) echo '<plist><dict><key>application-identifier</key><string>TEAM123456.app.chesstier.ios</string><key>get-task-allow</key><'"$STUB_TASK_ALLOW"'/></dict></plist>' ;;
+  *--verify*) echo "--verify rodou" >&2; exit "${STUB_VERIFY_RC:-0}" ;;
+esac
+"""
+    SECURITY = """#!/usr/bin/env bash
+echo '<dict><key>Name</key><string>iOS Team Store Provisioning Profile: app.chesstier.ios</string><key>TeamIdentifier</key><array><string>TEAM123456</string></array><key>get-task-allow</key><false/><key>application-identifier</key><string>TEAM123456.app.chesstier.ios</string></dict>'
+"""
+
+    def roda(self, auth, verify_rc="0", task_allow="false"):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "bin"))
+            for nome, corpo in (("codesign", self.CODESIGN), ("security", self.SECURITY)):
+                f = os.path.join(d, "bin", nome)
+                open(f, "w").write(corpo)
+                os.chmod(f, 0o755)
+            ipa = os.path.join(d, "ChessTier.ipa")
+            with zipfile.ZipFile(ipa, "w") as z:
+                z.writestr("Payload/ChessTier.app/ChessTier", "bin")
+                z.writestr("Payload/ChessTier.app/embedded.mobileprovision", "perfil")
+            env = dict(os.environ, PATH=os.path.join(d, "bin") + os.pathsep + os.environ["PATH"], STUB_AUTH=auth, STUB_VERIFY_RC=verify_rc, STUB_TASK_ALLOW=task_allow)
+            return subprocess.run(["bash", VERIFICA, ipa], capture_output=True, text=True, env=env)
+
+    def test_script_executavel_e_sintaxe(self):
+        self.assertTrue(os.stat(VERIFICA).st_mode & stat.S_IXUSR)
+        subprocess.run(["bash", "-n", VERIFICA], check=True)
+
+    def test_apple_distribution_passa_e_imprime_o_diagnostico(self):
+        r = self.roda("Apple Distribution: Fulano (TEAM123456)")
+        self.assertEqual(0, r.returncode, r.stdout + r.stderr)
+        for k in ("Authority=Apple Distribution", "designated =>", "--verify rodou", "get-task-allow", "application-identifier", "TeamIdentifier", "Name"):
+            self.assertIn(k, r.stdout + r.stderr, k)
+
+    def test_apple_development_no_ipa_falha_com_mensagem_clara(self):
+        r = self.roda("Apple Development: Created via API (ABC)")
+        self.assertNotEqual(0, r.returncode)
+        self.assertIn("::error::", r.stdout + r.stderr)
+        self.assertIn("Apple Distribution", r.stdout + r.stderr)
+
+    def test_verify_que_falha_derruba_o_job(self):
+        r = self.roda("Apple Distribution: Fulano (TEAM123456)", verify_rc="1")
+        self.assertNotEqual(0, r.returncode)
+        self.assertIn("::error::", r.stdout + r.stderr)
+
+    def test_get_task_allow_verdadeiro_derruba_o_job(self):
+        # AC-REL-13: build de distribuição não pode ter get-task-allow=true (isso é assinatura de desenvolvimento).
+        r = self.roda("Apple Distribution: Fulano (TEAM123456)", task_allow="true")
+        self.assertNotEqual(0, r.returncode)
+        self.assertIn("::error::", r.stdout + r.stderr)
+        self.assertIn("get-task-allow", r.stdout + r.stderr)
+
+    def test_sem_ipa_falha(self):
+        self.assertNotEqual(0, subprocess.run(["bash", VERIFICA, "/nao/existe.ipa"], capture_output=True, text=True).returncode)
 
 
 class VersaoIosTest(unittest.TestCase):
@@ -213,6 +360,14 @@ class RequisitosAppStoreTest(unittest.TestCase):
         self.assertNotRegex(sem_comentarios, r"CODE_SIGNING_ALLOWED")
         self.assertNotRegex(sem_comentarios, r"CODE_SIGNING_REQUIRED")
         self.assertNotRegex(sem_comentarios, r"CODE_SIGN_IDENTITY")
+
+    def test_nenhum_script_escreve_no_app_depois_do_codesign(self):
+        # AC-REL-13 (erro 4 da Apple): causa descartada por leitura do projeto. O único script do target é o preBuildScript (roda antes de
+        # Compile/Link/CodeSign) e não há postBuildScripts; assim nada altera o .app depois de assinado.
+        self.assertIn("preBuildScripts:", self.y)
+        self.assertNotIn("postBuildScripts", self.y)
+        self.assertNotIn("postCompileScripts", self.y)
+        self.assertNotIn("OTHER_CODE_SIGN_FLAGS", self.y)
 
     def test_framework_kotlin_e_estatico_e_nao_precisa_de_assinatura_propria(self):
         # AC-REL-13: ComposeApp é estático e entra no link do app; nada é embutido em Frameworks/ para assinar à parte.
@@ -271,9 +426,11 @@ class DocTestFlightTest(unittest.TestCase):
     def test_doc_cobre_o_passo_a_passo_e_os_secrets(self):
         t = ler(DOC)
         for k in SEGREDOS + ("app.chesstier.ios", "App Manager", "Users and Access", "Integrations", "gh workflow run ios-testflight.yml",
-                             "rc-", "TestFlight", "Settings > Secrets", "gh secret set", "Team ID", "Issuer ID", "Key ID"):
+                             "rc-", "TestFlight", "Settings > Secrets", "gh secret set", "Team ID", "Issuer ID", "Key ID",
+                             PERFIL, "Apple Distribution", "c0f42741-dc5d-4181-b606-4159dd929e86", "assinatura manual", "base64"):
             self.assertIn(k, t)
         self.assertNotRegex(t, r"BEGIN PRIVATE KEY")
+        self.assertNotIn("macOS 15", t)  # o runner é o macos-26
 
 
 class LivroDeAceiteTest(unittest.TestCase):
