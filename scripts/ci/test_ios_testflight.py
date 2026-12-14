@@ -47,7 +47,7 @@ class WorkflowTestFlightTest(unittest.TestCase):
         self.assertRegex(self.t, r"\^\(main\|rc-")
 
     def test_runner_timeout_e_fila(self):
-        self.assertRegex(self.t, r"(?m)runs-on:\s*macos-15\s*$")
+        self.assertRegex(self.t, r"(?m)runs-on:\s*macos-26\s*$")  # AC-REL-13: SDK do iOS 26 (Xcode 26) exigido pela App Store
         self.assertRegex(self.t, r"(?m)^    timeout-minutes:\s*40\s*$")
         m = re.search(r"^concurrency:\n(.*?)(?=^\S)", self.t, re.S | re.M)
         self.assertIsNotNone(m)
@@ -134,6 +134,31 @@ class WorkflowTestFlightTest(unittest.TestCase):
         for bloco in re.split(r"(?m)^      - ", passos)[1:]:
             self.assertRegex(bloco, r"^(uses:|name:|id:|run:)")
 
+    def test_xcode_26_selecionado_e_conferido_antes_do_build(self):
+        # AC-REL-13 (erro 1 da Apple: "built with the iOS 18.5 SDK"): o Xcode 26 é escolhido e conferido antes do archive.
+        i_sel = self.t.index("- name: Selecionar o Xcode 26")
+        self.assertLess(i_sel, self.t.index("xcodebuild archive"))
+        passo = self.t[i_sel:self.t.index("      - ", i_sel + 10)]
+        self.assertRegex(passo, r"/Applications/Xcode_26")
+        self.assertIn("xcode-select", passo)
+        self.assertRegex(passo, r"-ge 26")
+
+    def test_confere_sdk_26_assinatura_real_e_orientacoes_do_ipad(self):
+        # AC-REL-13 (erros 1, 2 e 3 da Apple): falha no archive, antes do upload, se algum dos três voltar.
+        i_ex = self.t.index("xcodebuild -exportArchive")
+        antes = self.t[:i_ex]
+        self.assertIn("DTPlatformVersion", antes)  # SDK do iOS 26
+        self.assertRegex(antes, r"codesign -dv")  # existe assinatura e não é ad hoc
+        self.assertIn("adhoc", antes)
+        self.assertIn("UISupportedInterfaceOrientations~ipad", antes)
+        self.assertIn("UIInterfaceOrientationPortraitUpsideDown", antes)
+
+    def test_archive_assina_com_apple_development_e_nao_desliga_a_assinatura(self):
+        # AC-REL-13 (erro 2): archive com 'Apple Development'; a distribuição é feita na exportação.
+        self.assertIn('CODE_SIGN_IDENTITY="Apple Development"', self.t)
+        self.assertNotIn("CODE_SIGNING_REQUIRED=NO", self.t)
+        self.assertNotRegex(self.t, r'CODE_SIGN_IDENTITY=""')
+
     def test_ios_ipa_de_debug_continua_sem_assinatura_e_sem_segredos(self):
         t = ler(os.path.join(ROOT, ".github/workflows/ios-ipa.yml"))
         self.assertNotIn("secrets.", t)
@@ -180,6 +205,35 @@ class RequisitosAppStoreTest(unittest.TestCase):
 
     def test_criptografia_isenta_declarada(self):
         self.assertRegex(self.y, r"(?m)^        ITSAppUsesNonExemptEncryption:\s*false\s*$")
+
+    def test_project_yml_nao_desliga_a_assinatura(self):
+        # AC-REL-13 (erro 2 da Apple, "Invalid Signature"): CODE_SIGNING_ALLOWED/REQUIRED: NO nas settings base fazia o
+        # archive sair com assinatura local/ad hoc. Quem não quer assinar (ios-ipa.yml) passa NO na linha de comando.
+        sem_comentarios = "\n".join(l for l in self.y.splitlines() if not l.lstrip().startswith("#"))
+        self.assertNotRegex(sem_comentarios, r"CODE_SIGNING_ALLOWED")
+        self.assertNotRegex(sem_comentarios, r"CODE_SIGNING_REQUIRED")
+        self.assertNotRegex(sem_comentarios, r"CODE_SIGN_IDENTITY")
+
+    def test_framework_kotlin_e_estatico_e_nao_precisa_de_assinatura_propria(self):
+        # AC-REL-13: ComposeApp é estático e entra no link do app; nada é embutido em Frameworks/ para assinar à parte.
+        g = ler(os.path.join(ROOT, "composeApp/build.gradle.kts"))
+        self.assertRegex(g, r"isStatic\s*=\s*true")
+        self.assertNotIn("embed: true", self.y)
+        self.assertNotRegex(self.y, r"(?m)^    dependencies:")
+
+    def test_ipad_com_as_4_orientacoes_e_iphone_com_3(self):
+        # AC-REL-13 (erro 3 da Apple): com iPad na família, a App Store exige as 4 orientações no iPad (ou UIRequiresFullScreen).
+        ipad = re.search(r'(?m)^        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad:\s*"([^"]+)"', self.y)
+        self.assertIsNotNone(ipad, "falta INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad")
+        self.assertEqual({"UIInterfaceOrientationPortrait", "UIInterfaceOrientationPortraitUpsideDown",
+                          "UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight"}, set(ipad.group(1).split()))
+        iphone = re.search(r'(?m)^        INFOPLIST_KEY_UISupportedInterfaceOrientations:\s*"([^"]+)"', self.y)
+        self.assertEqual({"UIInterfaceOrientationPortrait", "UIInterfaceOrientationLandscapeLeft",
+                          "UIInterfaceOrientationLandscapeRight"}, set(iphone.group(1).split()))
+
+    def test_kotlin_native_nao_avisa_do_xcode_26(self):
+        # AC-REL-13: o Kotlin 2.1.0 não conhece o Xcode 26; o aviso de versão é silenciado (a compilação real é conferida no run).
+        self.assertRegex(ler(os.path.join(ROOT, "gradle.properties")), r"(?m)^kotlin\.apple\.xcodeCompatibility\.nowarn=true\s*$")
 
     def test_mantem_o_que_ja_existia(self):
         for k in ("PRODUCT_BUNDLE_IDENTIFIER: app.chesstier.ios", "CADisableMinimumFrameDurationOnPhone: true",

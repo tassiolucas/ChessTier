@@ -35,7 +35,7 @@ concurrency:
 jobs:
   ipa:
     # Runner hospedado (nossos runners são Linux).
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 40
     # Só este job escreve (cria/apaga releases ios-*); o padrão do workflow continua só leitura.
     permissions:
@@ -46,6 +46,20 @@ jobs:
           ref: ${{ inputs.ref || github.ref }}
       - id: v
         run: echo "sha=$(git rev-parse --short=8 HEAD)" >> "$GITHUB_OUTPUT"
+      # A App Store exige (mesmo SDK do TestFlight, AC-REL-13) o SDK do iOS 26 (Xcode 26+); o macos-15 só tinha o 18.5 e a Apple recusou o upload. Pega o Xcode_26* mais novo
+      # da imagem e falha aqui, antes de gastar o build, se a major não for >= 26.
+      - name: Selecionar o Xcode 26
+        run: |
+          xc=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1)
+          if [ -z "$xc" ]; then
+            echo "::error::Xcode 26 não está na imagem do runner"
+            ls -d /Applications/Xcode*.app
+            exit 1
+          fi
+          sudo xcode-select -s "$xc/Contents/Developer"
+          xcodebuild -version
+          major=$(xcodebuild -version | sed -n 's/^Xcode \([0-9]*\).*/\1/p')
+          test "$major" -ge 26
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
