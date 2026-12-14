@@ -2,13 +2,16 @@ name: iOS TestFlight
 
 # Envia o app iOS (Release, assinado) ao TestFlight. docs/work/qa/ios-testflight.md. AC-REL-13.
 # Só manual: o macOS conta 10x na cota. Dispara: gh workflow run ios-testflight.yml -f ref=rc-<data><letra>   (ou -f ref=main)
-# Assinatura 100% automática pela chave da API do App Store Connect: sem certificado, perfil nem keychain no repositório ou no
-# runner. O xcodebuild cria e usa o certificado de distribuição e o perfil na nuvem da Apple (-allowProvisioningUpdates).
+# Assinatura MANUAL com certificado 'Apple Distribution' e perfil 'ChessTier App Store CI' (IOS_APP_STORE, app.chesstier.ios): a assinatura
+# automática (-allowProvisioningUpdates) assinava a exportação com certificado de desenvolvimento e a Apple recusava (Invalid Signature).
+# O p12 e o perfil vêm de secrets, entram num keychain temporário do job e saem no último passo (if: always()). O xcodebuild não cria
+# mais certificados. A chave da API do App Store Connect só serve ao upload (altool).
 # Escolha: xcodebuild + altool direto em vez de fastlane. Mesma ferramenta do ios-ipa.yml, nenhuma dependência a instalar (gem/bundler
 # custam minutos de macOS e um ponto a mais para quebrar). Exportar e enviar são passos separados: o -exportArchive só gera o .ipa
 # (destination export), scripts/ci/ios-verifica-ipa.sh confere a assinatura de distribuição e só então o xcrun altool envia.
 # O fastlane só valeria se precisássemos de notas de versão ou grupos de testadores pelo pipeline; hoje não.
-# Segredos (Settings > Secrets and variables > Actions): ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, APPLE_TEAM_ID. Nunca impressos.
+# Segredos (Settings > Secrets and variables > Actions): ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, APPLE_TEAM_ID,
+# IOS_DIST_P12 (p12 em base64), IOS_DIST_P12_PASSWORD, IOS_APPSTORE_PROFILE (mobileprovision em base64). Nunca impressos.
 on:
   workflow_dispatch:
     inputs:
@@ -50,9 +53,12 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          IOS_DIST_P12: ${{ secrets.IOS_DIST_P12 }}
+          IOS_DIST_P12_PASSWORD: ${{ secrets.IOS_DIST_P12_PASSWORD }}
+          IOS_APPSTORE_PROFILE: ${{ secrets.IOS_APPSTORE_PROFILE }}
         run: |
           missing=""
-          for n in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
+          for n in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID IOS_DIST_P12 IOS_DIST_P12_PASSWORD IOS_APPSTORE_PROFILE; do
             [ -n "${!n}" ] || missing="$missing $n"
           done
           if [ -n "$missing" ]; then
@@ -98,7 +104,7 @@ jobs:
       - name: Projeto Xcode
         working-directory: iosApp
         run: xcodegen generate
-      # A chave .p8 vai para um arquivo temporário (600) e é apagada no último passo, mesmo se algo falhar.
+      # A chave .p8 (só para o upload) vai para um arquivo temporário (600) e é apagada no último passo, mesmo se algo falhar.
       - name: Gravar a chave da API
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
@@ -111,23 +117,55 @@ jobs:
           # ExportOptions do repositório + o time do secret, numa cópia fora do repositório.
           cp iosApp/ExportOptions.plist "$RUNNER_TEMP/asc/ExportOptions.plist"
           /usr/libexec/PlistBuddy -c "Add :teamID string $APPLE_TEAM_ID" "$RUNNER_TEMP/asc/ExportOptions.plist"
+      # Keychain temporário só deste job: o p12 entra liberado ao codesign (sem pedir senha) e o perfil vai para a pasta que o Xcode lê.
+      # O nome do arquivo do perfil é o UUID dele (lido do próprio perfil). Nada disso é impresso; a senha do keychain é mascarada.
+      - name: Instalar certificado e perfil de distribuição
+        env:
+          IOS_DIST_P12: ${{ secrets.IOS_DIST_P12 }}
+          IOS_DIST_P12_PASSWORD: ${{ secrets.IOS_DIST_P12_PASSWORD }}
+          IOS_APPSTORE_PROFILE: ${{ secrets.IOS_APPSTORE_PROFILE }}
+        run: |
+          umask 077
+          kc="$RUNNER_TEMP/ios-dist.keychain-db"
+          kcpass=$(openssl rand -hex 24)
+          echo "::add-mask::$kcpass"
+          security create-keychain -p "$kcpass" "$kc"
+          security set-keychain-settings -lut 21600 "$kc"
+          security unlock-keychain -p "$kcpass" "$kc"
+          security list-keychains -d user -s "$kc" "$HOME/Library/Keychains/login.keychain-db"
+          base64 --decode <<<"$IOS_DIST_P12" > "$RUNNER_TEMP/dist.p12"
+          security import "$RUNNER_TEMP/dist.p12" -k "$kc" -P "$IOS_DIST_P12_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$kcpass" "$kc" >/dev/null
+          rm -f "$RUNNER_TEMP/dist.p12"
+          if ! security find-identity -v -p codesigning "$kc" | grep -q 'Apple Distribution'; then
+            echo "::error::o p12 não trouxe um certificado 'Apple Distribution' válido"
+            exit 1
+          fi
+          dir="$HOME/Library/MobileDevice/Provisioning Profiles"
+          mkdir -p "$dir"
+          base64 --decode <<<"$IOS_APPSTORE_PROFILE" > "$RUNNER_TEMP/perfil.mobileprovision"
+          uuid=$(security cms -D -i "$RUNNER_TEMP/perfil.mobileprovision" | /usr/libexec/PlistBuddy -c 'Print :UUID' /dev/stdin)
+          nome=$(security cms -D -i "$RUNNER_TEMP/perfil.mobileprovision" | /usr/libexec/PlistBuddy -c 'Print :Name' /dev/stdin)
+          if [ "$nome" != "ChessTier App Store CI" ]; then
+            echo "::error::o perfil instalado não é o 'ChessTier App Store CI' (veio: $nome)"
+            exit 1
+          fi
+          mv "$RUNNER_TEMP/perfil.mobileprovision" "$dir/$uuid.mobileprovision"
+          echo "perfil $nome ($uuid)"
+          echo "KEYCHAIN_PATH=$kc" >> "$GITHUB_ENV"
+          echo "PROFILE_PATH=$dir/$uuid.mobileprovision" >> "$GITHUB_ENV"
       # O preBuildScript do projeto roda o Gradle (framework KMP Release, só iosArm64, + composeResources) uma única vez.
       - name: Archive assinado (Release)
         working-directory: iosApp
         env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           xcodebuild archive \
             -project iosApp.xcodeproj -scheme iosApp -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/iosApp.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Development" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" \
+            PROVISIONING_PROFILE_SPECIFIER="ChessTier App Store CI" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=YES \
             CURRENT_PROJECT_VERSION="$IOS_BUILD_NUMBER" MARKETING_VERSION="$IOS_MARKETING_VERSION" \
             ARCHS=arm64 ONLY_ACTIVE_ARCH=NO ENABLE_DEBUG_DYLIB=NO
@@ -145,7 +183,7 @@ jobs:
           # Erro 1 da Apple (SDK): o app tem de ter sido compilado com o iOS 26 ou mais novo.
           sdk=$($pb -c 'Print :DTPlatformVersion' "$app/Info.plist")
           test "${sdk%%.*}" -ge 26
-          # Erro 2 da Apple (assinatura): o archive sai com 'Apple Development' (a distribuição é feita na exportação), nunca ad hoc.
+          # Erro 2 da Apple (assinatura): o archive sai assinado de verdade (Apple Distribution, manual), nunca ad hoc.
           sig=$(codesign -dv "$app" 2>&1)
           printf '%s\n' "$sig" | grep -E '^(Identifier|Authority|TeamIdentifier)='
           if printf '%s' "$sig" | grep -q 'Signature=adhoc'; then
@@ -164,23 +202,16 @@ jobs:
         with:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
-      # destination=export no ExportOptions: só exporta e assina para distribuição (certificado e perfil na nuvem da Apple); não envia.
+      # destination=export no ExportOptions (manual, Apple Distribution + perfil): só exporta; não envia e não cria certificado na nuvem.
       # A saída vai para um arquivo para o passo seguinte achar o .xcdistributionlogs se der erro.
       - name: Exportar o .ipa (sem enviar)
         id: export
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set -o pipefail
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/iosApp.xcarchive" \
             -exportPath "$RUNNER_TEMP/export" \
-            -exportOptionsPlist "$RUNNER_TEMP/asc/ExportOptions.plist" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | tee "$RUNNER_TEMP/export.log"
+            -exportOptionsPlist "$RUNNER_TEMP/asc/ExportOptions.plist" 2>&1 | tee "$RUNNER_TEMP/export.log"
           ls -la "$RUNNER_TEMP/export"
       # Só se o export falhou: o motivo real está no IDEDistribution*.log do .xcdistributionlogs (o xcodebuild só diz "Export failed").
       - name: Log da exportação (só se falhou)
@@ -222,9 +253,13 @@ jobs:
           xcrun altool --upload-app -f "$ipa" --type ios \
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
           echo "- enviado ao TestFlight" >> "$GITHUB_STEP_SUMMARY"
-      # Sempre, e por último: nada depois deste passo lê a chave.
-      - name: Apagar a chave da API
+      # Sempre, e por último: nada depois deste passo lê a chave, o certificado nem o perfil.
+      - name: Apagar chave, perfil e keychain
         if: always()
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-        run: rm -rf "$RUNNER_TEMP/asc" "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+        run: |
+          [ -z "$KEYCHAIN_PATH" ] || security delete-keychain "$KEYCHAIN_PATH" || true
+          security list-keychains -d user -s "$HOME/Library/Keychains/login.keychain-db" || true
+          rm -f "$PROFILE_PATH" "$RUNNER_TEMP/dist.p12" "$RUNNER_TEMP/perfil.mobileprovision"
+          rm -rf "$RUNNER_TEMP/asc" "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Confere a assinatura do .ipa exportado ANTES do upload (AC-REL-13, erro 4 da Apple: "Invalid Signature ... Code failed to satisfy
 # specified code requirement(s)"). Imprime o diagnóstico (nada secreto) e falha se o binário principal não estiver assinado com
-# 'Apple Distribution' ou se `codesign --verify --deep --strict` não passar.
+# 'Apple Distribution', se tiver get-task-allow=true ou se `codesign --verify --deep --strict` não passar.
 # Uso: scripts/ci/ios-verifica-ipa.sh <arquivo.ipa>
 set -uo pipefail
 
@@ -39,8 +39,14 @@ fi
 echo "::endgroup::"
 
 echo "::group::Entitlements"
-codesign -d --entitlements :- "$bin" 2>&1
+ents=$(codesign -d --entitlements :- "$bin" 2>&1)
+printf '%s\n' "$ents"
 echo "::endgroup::"
+# Distribuição nunca tem get-task-allow=true (isso é assinatura de desenvolvimento).
+if printf '%s' "$ents" | tr -d '[:space:]' | grep -q '<key>get-task-allow</key><true/>'; then
+  echo "::error::get-task-allow=true nos entitlements do .ipa: a assinatura é de desenvolvimento, não de distribuição"
+  falhou=1
+fi
 
 echo "::group::Perfil embutido (Name, TeamIdentifier, application-identifier, get-task-allow)"
 if [ -f "$app/embedded.mobileprovision" ]; then
@@ -57,7 +63,7 @@ echo "Authority do binário: ${autoridade:-<nenhuma>}"
 case "$autoridade" in
   "Apple Distribution"*) ;;
   *)
-    echo "::error::o binário do .ipa não está assinado com 'Apple Distribution' (Authority: ${autoridade:-nenhuma}); a Apple recusaria com Invalid Signature. A chave da API precisa do papel Admin ou App Manager para a Apple criar o certificado de distribuição na nuvem."
+    echo "::error::o binário do .ipa não está assinado com 'Apple Distribution' (Authority: ${autoridade:-nenhuma}); a Apple recusaria com Invalid Signature. Confira o secret IOS_DIST_P12 (certificado Apple Distribution) e o perfil IOS_APPSTORE_PROFILE."
     falhou=1
     ;;
 esac
