@@ -141,8 +141,11 @@ jobs:
             echo "::error::o p12 não trouxe um certificado 'Apple Distribution' válido"
             exit 1
           fi
-          dir="$HOME/Library/MobileDevice/Provisioning Profiles"
-          mkdir -p "$dir"
+          # Xcode 16+ (inclusive o 26) lê os perfis de ~/Library/Developer/Xcode/UserData/Provisioning Profiles; o caminho antigo
+          # (~/Library/MobileDevice/Provisioning Profiles) fica como cópia para ferramentas mais velhas.
+          dir="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+          old_dir="$HOME/Library/MobileDevice/Provisioning Profiles"
+          mkdir -p "$dir" "$old_dir"
           base64 --decode <<<"$IOS_APPSTORE_PROFILE" > "$RUNNER_TEMP/perfil.mobileprovision"
           uuid=$(security cms -D -i "$RUNNER_TEMP/perfil.mobileprovision" | /usr/libexec/PlistBuddy -c 'Print :UUID' /dev/stdin)
           nome=$(security cms -D -i "$RUNNER_TEMP/perfil.mobileprovision" | /usr/libexec/PlistBuddy -c 'Print :Name' /dev/stdin)
@@ -150,10 +153,12 @@ jobs:
             echo "::error::o perfil instalado não é o 'ChessTier App Store CI' (veio: $nome)"
             exit 1
           fi
+          cp "$RUNNER_TEMP/perfil.mobileprovision" "$old_dir/$uuid.mobileprovision"
           mv "$RUNNER_TEMP/perfil.mobileprovision" "$dir/$uuid.mobileprovision"
           echo "perfil $nome ($uuid)"
           echo "KEYCHAIN_PATH=$kc" >> "$GITHUB_ENV"
           echo "PROFILE_PATH=$dir/$uuid.mobileprovision" >> "$GITHUB_ENV"
+          echo "PROFILE_PATH_OLD=$old_dir/$uuid.mobileprovision" >> "$GITHUB_ENV"
       # O preBuildScript do projeto roda o Gradle (framework KMP Release, só iosArm64, + composeResources) uma única vez.
       - name: Archive assinado (Release)
         working-directory: iosApp
@@ -261,5 +266,5 @@ jobs:
         run: |
           [ -z "$KEYCHAIN_PATH" ] || security delete-keychain "$KEYCHAIN_PATH" || true
           security list-keychains -d user -s "$HOME/Library/Keychains/login.keychain-db" || true
-          rm -f "$PROFILE_PATH" "$RUNNER_TEMP/dist.p12" "$RUNNER_TEMP/perfil.mobileprovision"
+          rm -f "$PROFILE_PATH" "$PROFILE_PATH_OLD" "$RUNNER_TEMP/dist.p12" "$RUNNER_TEMP/perfil.mobileprovision"
           rm -rf "$RUNNER_TEMP/asc" "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8"

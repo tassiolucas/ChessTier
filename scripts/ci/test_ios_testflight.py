@@ -83,11 +83,11 @@ class WorkflowTestFlightTest(unittest.TestCase):
         self.assertNotIn("CODE_SIGNING_ALLOWED=NO", self.t)
 
     def test_keychain_temporario_com_p12_e_perfil_instalados_antes_do_archive(self):
-        # AC-REL-13: keychain só do job, p12 liberado ao codesign, perfil em ~/Library/MobileDevice/Provisioning Profiles/<uuid>.mobileprovision.
+        # AC-REL-13: keychain só do job, p12 liberado ao codesign, perfil em ~/Library/Developer/Xcode/UserData/Provisioning Profiles (Xcode 16+) e cópia no caminho antigo.
         inst = self.passo("Instalar certificado e perfil de distribuição")
         for k in ("security create-keychain", "security unlock-keychain", "security set-keychain-settings",
                   "security list-keychains", "security import", "-T /usr/bin/codesign", "security set-key-partition-list",
-                  "apple-tool:,apple:,codesign:", "Library/MobileDevice/Provisioning Profiles", ".mobileprovision", "base64 --decode"):
+                  "apple-tool:,apple:,codesign:", "Library/MobileDevice/Provisioning Profiles", "Library/Developer/Xcode/UserData/Provisioning Profiles", ".mobileprovision", "base64 --decode"):
             self.assertIn(k, inst, k)
         for s in SEGREDOS_ASSINATURA:
             self.assertIn("secrets." + s, inst)
