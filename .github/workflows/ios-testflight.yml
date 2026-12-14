@@ -4,8 +4,9 @@ name: iOS TestFlight
 # Só manual: o macOS conta 10x na cota. Dispara: gh workflow run ios-testflight.yml -f ref=rc-<data><letra>   (ou -f ref=main)
 # Assinatura 100% automática pela chave da API do App Store Connect: sem certificado, perfil nem keychain no repositório ou no
 # runner. O xcodebuild cria e usa o certificado de distribuição e o perfil na nuvem da Apple (-allowProvisioningUpdates).
-# Escolha: xcodebuild direto em vez de fastlane. Mesma ferramenta do ios-ipa.yml, nenhuma dependência a instalar (gem/bundler
-# custam minutos de macOS e um ponto a mais para quebrar), e o upload sai do próprio -exportArchive (destination upload).
+# Escolha: xcodebuild + altool direto em vez de fastlane. Mesma ferramenta do ios-ipa.yml, nenhuma dependência a instalar (gem/bundler
+# custam minutos de macOS e um ponto a mais para quebrar). Exportar e enviar são passos separados: o -exportArchive só gera o .ipa
+# (destination export), scripts/ci/ios-verifica-ipa.sh confere a assinatura de distribuição e só então o xcrun altool envia.
 # O fastlane só valeria se precisássemos de notas de versão ou grupos de testadores pelo pipeline; hoje não.
 # Segredos (Settings > Secrets and variables > Actions): ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, APPLE_TEAM_ID. Nunca impressos.
 on:
@@ -163,12 +164,15 @@ jobs:
         with:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
-      # destination=upload no ExportOptions: exporta, assina para distribuição e envia ao TestFlight num só comando.
-      - name: Exportar e enviar ao TestFlight
+      # destination=export no ExportOptions: só exporta e assina para distribuição (certificado e perfil na nuvem da Apple); não envia.
+      # A saída vai para um arquivo para o passo seguinte achar o .xcdistributionlogs se der erro.
+      - name: Exportar o .ipa (sem enviar)
+        id: export
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
+          set -o pipefail
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/iosApp.xcarchive" \
             -exportPath "$RUNNER_TEMP/export" \
@@ -176,9 +180,51 @@ jobs:
             -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey.p8" \
             -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | tee "$RUNNER_TEMP/export.log"
+          ls -la "$RUNNER_TEMP/export"
+      # Só se o export falhou: o motivo real está no IDEDistribution*.log do .xcdistributionlogs (o xcodebuild só diz "Export failed").
+      - name: Log da exportação (só se falhou)
+        if: failure() && steps.export.outcome == 'failure'
+        run: |
+          {
+            grep -ho '[^ "]*\.xcdistributionlogs' "$RUNNER_TEMP/export.log" 2>/dev/null
+            find "$RUNNER_TEMP/export" "${TMPDIR:-/tmp}" -maxdepth 2 -name '*.xcdistributionlogs' 2>/dev/null
+          } | sort -u | while read -r d; do
+            [ -d "$d" ] || continue
+            echo "::group::$(basename "$d")"
+            for f in "$d"/IDEDistribution*.log "$d"/*.log; do
+              [ -f "$f" ] || continue
+              echo "--- $(basename "$f")"
+              grep -iE 'sign|requirement|error' "$f" | tail -n 80
+            done
+            echo "::endgroup::"
+          done
+          echo "::group::tail da saída do -exportArchive"
+          tail -n 40 "$RUNNER_TEMP/export.log" 2>/dev/null
+          echo "::endgroup::"
+      # Falha aqui, antes do upload, se o binário do .ipa não estiver assinado com 'Apple Distribution' ou o codesign não verificar.
+      - name: Conferir a assinatura do .ipa
+        run: |
+          ipa=$(ls "$RUNNER_TEMP"/export/*.ipa | sed -n 1p)
+          scripts/ci/ios-verifica-ipa.sh "$ipa"
+      # altool (Xcode 26): --upload-app com a chave da API; ele procura AuthKey_<id>.p8 em ~/private_keys (apagada no último passo).
+      # --upload-package pediria também --apple-id; --upload-app não. Se o --upload-app sumir do altool, o passo imprime a ajuda e falha.
+      - name: Enviar ao TestFlight (altool)
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          xcrun altool --help 2>&1 | grep -E -- '--upload-(app|package)' || true
+          mkdir -p "$HOME/private_keys"
+          umask 077
+          cp "$RUNNER_TEMP/asc/AuthKey.p8" "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          ipa=$(ls "$RUNNER_TEMP"/export/*.ipa | sed -n 1p)
+          xcrun altool --upload-app -f "$ipa" --type ios \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
           echo "- enviado ao TestFlight" >> "$GITHUB_STEP_SUMMARY"
       # Sempre, e por último: nada depois deste passo lê a chave.
       - name: Apagar a chave da API
         if: always()
-        run: rm -rf "$RUNNER_TEMP/asc"
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: rm -rf "$RUNNER_TEMP/asc" "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8"

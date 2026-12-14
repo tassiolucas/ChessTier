@@ -124,7 +124,7 @@
 - **Pedido:** "a conta Apple Developer (paga) foi ativada; ligar o pipeline do GitHub às versões do TestFlight" (2026-12-13)
 - **Critério:**
   - O workflow `ios-testflight.yml` só roda por `workflow_dispatch` (input `ref`: `main` ou tag `rc-*`), em `macos-26` (Xcode 26, SDK do iOS 26 exigido pela App Store), 40 min, em fila sem cancelar, configuração Release.
-  - Assina de forma automática pela chave da API do App Store Connect (sem certificado nem perfil manual) e sobe direto ao TestFlight (`app-store-connect` + `upload`).
+  - Assina de forma automática pela chave da API do App Store Connect (sem certificado nem perfil manual) e sobe ao TestFlight em três passos: `-exportArchive` (`app-store-connect` + `export`), conferência do `.ipa` (`Apple Distribution`, `codesign --verify`) e `xcrun altool --upload-app` com a chave da API.
   - Usa só os secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` e `APPLE_TEAM_ID`; nunca os imprime; a chave `.p8` fica em arquivo temporário apagado no fim; nada de segredo no repositório.
   - O build number é `100 + run_number` (não repete); a versão de marketing é a do Android.
   - O `iosApp` tem `ITSAppUsesNonExemptEncryption=false`, ícone 1024 sem alfa e `PrivacyInfo.xcprivacy` com as required reason APIs.
