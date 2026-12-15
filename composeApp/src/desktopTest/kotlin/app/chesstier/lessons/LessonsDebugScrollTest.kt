@@ -4,7 +4,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.qa.DebugListScroll
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.PaperBackground
@@ -23,7 +23,7 @@ class LessonsDebugScrollTest {
     private val header = "ANDAR 1 · ELO 0–400"
     private val progress = LessonProgress(completed = 3, firstSteps = true)
 
-    private fun open(startAt: DebugListScroll?, progress: LessonProgress = this.progress, check: androidx.compose.ui.test.ComposeUiTest.() -> Unit) = runComposeUiTest {
+    private fun open(startAt: DebugListScroll?, progress: LessonProgress = this.progress, check: androidx.compose.ui.test.ComposeUiTest.() -> Unit) = runScreenTest {
         setContent {
             ChessTierTheme(night = false) {
                 PaperBackground { LessonsContent(TutorLessons.SARAH, progress, {}, {}, onOpenFirstSteps = {}, startAt = startAt) }

@@ -2,7 +2,7 @@ package app.chesstier.lessons
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.TrainingFacade
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.journey.Roster
@@ -70,7 +70,7 @@ class LessonPuzzleVoiceQueueTest {
      * As posições curadas do andar 1 (AC-AUL-37) são só do jogador, sem lance do adversário; a prova usa a lição 1 do Raffi
      * (andar 2, "O garfo do cavalo"), cujas posições vêm do Lichess e começam com o lance do adversário.
      */
-    @Test fun acVoz14_theNextPositionSpeaksBeforeTheOpponentMoveAnimationEnds() = runComposeUiTest {
+    @Test fun acVoz14_theNextPositionSpeaksBeforeTheOpponentMoveAnimationEnds() = runScreenTest {
         val raffi = TutorLessons.RAFFI
         val raffiStop = raffi.lessons.first { it.kind is LessonFormat.Puzzles }
         val engine = RecordingEngine()
@@ -93,7 +93,7 @@ class LessonPuzzleVoiceQueueTest {
         assertTrue(facade.lessonShown.value?.contains("O adversário jogou") != true, "o treino narrou o lance do adversário: ${facade.lessonShown.value}")
     }
 
-    private fun lessonRun(engine: SpeechEngine) = runComposeUiTest {
+    private fun lessonRun(engine: SpeechEngine) = runScreenTest {
         val log = CopyOnWriteArrayList<String>()
         val facade = TrainingFacade(
             board = MockChessnutBoard(), random = Random(1),
@@ -148,7 +148,7 @@ class LessonPuzzleVoiceQueueTest {
      * ("Muito bem…", o acerto), porque a tela da lição só mostra o texto que ela mesma pede. Regra: em toda transição, o balão é o texto
      * da fala em reprodução (legenda == áudio) e o texto da fala longa chega à tela.
      */
-    @Test fun acVoz05_theLongDebugSpeechShowsItsOwnBalloonWhileItPlays() = runComposeUiTest {
+    @Test fun acVoz05_theLongDebugSpeechShowsItsOwnBalloonWhileItPlays() = runScreenTest {
         val engine = SyncEngine()
         val facade = TrainingFacade(
             board = MockChessnutBoard(), random = Random(1), writer = app.chesstier.ui.createDefaultCoachWriter(Random(1000)),

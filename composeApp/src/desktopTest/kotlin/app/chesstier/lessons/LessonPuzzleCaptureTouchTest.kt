@@ -8,7 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.TrainingFacade
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.data.InMemoryProgressRepository
@@ -74,7 +74,7 @@ class LessonPuzzleCaptureTouchTest {
         val run = facade.puzzleRun.value!!
         val uci = pack.positions.first { it.id == id }.solution.first()
         var failure: String? = null
-        runComposeUiTest {
+        runScreenTest {
             setContent { ChessTierTheme(night = false) { PaperBackground { LessonPuzzleScreen(facade, trail, stop) {} } } }
             mainClock.advanceTimeBy(2_000) // the opponent's move slides in first
             waitForIdle()

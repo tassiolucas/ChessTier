@@ -10,7 +10,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.SemanticsNode
@@ -28,7 +28,7 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class TacticsEloCardLayoutTest {
     @Test
-    fun eloTextDoesNotTouchTheLevelSquaresAtFont13() = runComposeUiTest {
+    fun eloTextDoesNotTouchTheLevelSquaresAtFont13() = runScreenTest {
         mainClock.autoAdvance = false
         setContent {
             CompositionLocalProvider(LocalDensity provides Density(2f, fontScale = 1.3f)) {

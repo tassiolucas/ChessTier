@@ -12,7 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.assertIsNotDisplayed
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import androidx.compose.ui.unit.dp
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.lessons.LessonsContent
@@ -26,7 +26,7 @@ import kotlin.test.Test
 @OptIn(ExperimentalTestApi::class)
 class LessonsNextHighlightTest {
     @Test
-    fun theUnlockedLessonIsLabelledAndScrolledIntoView() = runComposeUiTest {
+    fun theUnlockedLessonIsLabelledAndScrolledIntoView() = runScreenTest {
         setContent {
             ChessTierTheme(night = false) {
                 Box(Modifier.size(390.dp, 700.dp)) {
@@ -46,7 +46,7 @@ class LessonsNextHighlightTest {
     @Test
     fun manualScrollStaysFreeAtFontScale13() = manualScrollStaysPut(fontScale = 1.3f)
 
-    private fun manualScrollStaysPut(fontScale: Float) = runComposeUiTest {
+    private fun manualScrollStaysPut(fontScale: Float) = runScreenTest {
         setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {

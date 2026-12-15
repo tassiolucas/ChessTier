@@ -10,7 +10,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.lessons.firststeps.CapturePuzzle
 import app.chesstier.lessons.firststeps.FirstPiece
 import app.chesstier.lessons.firststeps.FirstStepsFlow
@@ -67,7 +67,7 @@ class FirstStepsInteractionTest {
     private fun setupFlow() = FirstStepsFlow(stage = FirstStepsStage.START_POSITION)
 
     @Test
-    fun draggingATrayPieceToItsSquareSnapsItIn() = runComposeUiTest {
+    fun draggingATrayPieceToItsSquareSnapsItIn() = runScreenTest {
         show(setupFlow())
         dragFromTray('P', "e2")
         assertEquals('P', flow.groupPlaced["e2"])
@@ -76,7 +76,7 @@ class FirstStepsInteractionTest {
     }
 
     @Test
-    fun aWrongSquareSendsItBackWithAHintAndTheStepStaysLocked() = runComposeUiTest {
+    fun aWrongSquareSendsItBackWithAHintAndTheStepStaysLocked() = runScreenTest {
         show(setupFlow())
         dragFromTray('P', "e4")
         assertEquals(SetupHint.PAWN, flow.setupHint)
@@ -88,7 +88,7 @@ class FirstStepsInteractionTest {
     }
 
     @Test
-    fun tappingThePieceThenTheSquareAlsoPlacesIt() = runComposeUiTest {
+    fun tappingThePieceThenTheSquareAlsoPlacesIt() = runScreenTest {
         show(setupFlow())
         onNodeWithTag(trayTag('P')).performTouchInput { click(center) }
         waitForIdle()
@@ -97,7 +97,7 @@ class FirstStepsInteractionTest {
     }
 
     @Test
-    fun theStepOnlyAdvancesWithTheWholeGroupInPlace() = runComposeUiTest {
+    fun theStepOnlyAdvancesWithTheWholeGroupInPlace() = runScreenTest {
         show(setupFlow())
         val pawns = SetupGroup.PAWNS.pieceMap.entries.toList()
         for ((sq, letter) in pawns.dropLast(1)) dragFromTray(letter, sq)
@@ -113,7 +113,7 @@ class FirstStepsInteractionTest {
     }
 
     @Test
-    fun aPieceCanBeDraggedOnTheTryOutBoard() = runComposeUiTest {
+    fun aPieceCanBeDraggedOnTheTryOutBoard() = runScreenTest {
         val run = StarRun.demo(FirstPiece.ROOK)
         show(FirstStepsFlow(stage = FirstStepsStage.PIECE, run = run))
         val target = run.reach.first()
@@ -126,7 +126,7 @@ class FirstStepsInteractionTest {
     }
 
     @Test
-    fun aPieceCanBeTappedThenTheSquareOnTheTryOutBoard() = runComposeUiTest {
+    fun aPieceCanBeTappedThenTheSquareOnTheTryOutBoard() = runScreenTest {
         val run = StarRun.demo(FirstPiece.ROOK)
         show(FirstStepsFlow(stage = FirstStepsStage.PIECE, run = run))
         val target = run.reach.first()
@@ -136,7 +136,7 @@ class FirstStepsInteractionTest {
     }
 
     @Test
-    fun theCapturePieceCanBeDragged() = runComposeUiTest {
+    fun theCapturePieceCanBeDragged() = runScreenTest {
         show(FirstStepsFlow(stage = FirstStepsStage.CAPTURE))
         val puzzle = CapturePuzzle.LESSON
         val from = squareCenter(puzzle.from)
@@ -147,7 +147,7 @@ class FirstStepsInteractionTest {
     }
 
     @Test
-    fun aPieceCanBeDraggedOnTheChallengeBoard() = runComposeUiTest {
+    fun aPieceCanBeDraggedOnTheChallengeBoard() = runScreenTest {
         val run = StarRun.challenge(FirstPiece.ROOK)
         show(FirstStepsFlow(stage = FirstStepsStage.CHALLENGE, run = run))
         val target = run.reach.first()

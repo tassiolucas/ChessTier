@@ -12,7 +12,7 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.TrainingFacade
 import app.chesstier.board.SimulatedChessnutBoard
 import app.chesstier.lessons.firststeps.CapturePuzzle
@@ -31,7 +31,7 @@ import kotlin.test.Test
 class FirstStepsNavigationTest {
     /** AC-AUL-43 (#935): hit all 3 -> completion screen (not the list) -> "Ir para a primeira lição" opens lição 1. */
     @Test
-    fun ac_aul_43_passingTheTestShowsTheCelebrationThenOpensLessonOne() = runComposeUiTest {
+    fun ac_aul_43_passingTheTestShowsTheCelebrationThenOpensLessonOne() = runScreenTest {
         val facade = TrainingFacade(random = Random(1), board = SimulatedChessnutBoard(connected = false))
         mainClock.autoAdvance = false // the app has endless animations: advance the clock by hand
         setContent { ChessTierApp(facade, initialStack = BackStack().push(Destination.TutorLessons), introEnabled = false) }

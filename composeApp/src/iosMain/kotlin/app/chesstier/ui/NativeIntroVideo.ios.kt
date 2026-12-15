@@ -42,9 +42,13 @@ import platform.Foundation.NSFileManager
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
 import platform.Foundation.NSURL
-import platform.QuartzCore.CATransaction
-import platform.QuartzCore.kCATransactionDisableActions
+import kotlinx.cinterop.ObjCClass
+import kotlinx.cinterop.readValue
+import kotlinx.cinterop.ExportObjCClass
+import platform.CoreGraphics.CGRectZero
+import platform.UIKit.UIColor
 import platform.UIKit.UIView
+import platform.UIKit.UIViewMeta
 
 private const val PROGRESS_POLL_MS = 250L
 private const val MS_PER_SECOND = 1000.0
@@ -102,7 +106,6 @@ actual fun NativeIntroVideo(
         activatePlaybackSession()
         AVPlayer(playerItem = item)
     }
-    val layer = remember(player) { AVPlayerLayer.playerLayerWithPlayer(player).apply { videoGravity = AVLayerVideoGravityResizeAspect } }
     DisposableEffect(player) {
         val token = NSNotificationCenter.defaultCenter.addObserverForName(
             name = AVPlayerItemDidPlayToEndTimeNotification,
@@ -134,13 +137,33 @@ actual fun NativeIntroVideo(
     }
     LaunchedEffect(paused) { if (paused) player.pause() else player.play() }
     UIKitView(
-        factory = { UIView().apply { this.layer.addSublayer(layer) } },
+        // O AVPlayerLayer é a própria layer da view (layerClass): ele acompanha o tamanho da view sozinho, sem depender de
+        // onResize (cujo rect vem na posição da tela, não em 0,0, e deixava o filme fora da área visível: tela branca, só o som).
+        factory = { PlayerView(player) },
         modifier = modifier,
-        onResize = { _, rect ->
-            CATransaction.begin()
-            CATransaction.setValue(true, forKey = kCATransactionDisableActions)
-            layer.frame = rect
-            CATransaction.commit()
-        },
+        update = { it.attach(player) },
     )
+}
+
+/** UIView cuja layer é um AVPlayerLayer, com fundo preto (nunca o branco do sistema atrás do filme). */
+@OptIn(ExperimentalForeignApi::class)
+@ExportObjCClass
+private class PlayerView(player: AVPlayer) : UIView(frame = CGRectZero.readValue()) {
+    init {
+        backgroundColor = UIColor.blackColor
+        opaque = true
+        clipsToBounds = true
+        attach(player)
+    }
+
+    fun attach(player: AVPlayer) {
+        val playerLayer = layer as AVPlayerLayer
+        playerLayer.player = player
+        playerLayer.videoGravity = AVLayerVideoGravityResizeAspect
+        playerLayer.backgroundColor = UIColor.blackColor.CGColor
+    }
+
+    companion object : UIViewMeta() {
+        override fun layerClass(): ObjCClass = AVPlayerLayer
+    }
 }

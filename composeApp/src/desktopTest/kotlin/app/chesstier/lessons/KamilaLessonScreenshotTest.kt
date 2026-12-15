@@ -9,7 +9,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import androidx.compose.ui.unit.Density
 import app.chesstier.TrainingFacade
 import app.chesstier.data.InMemoryKeyValueStore
@@ -52,7 +52,7 @@ class KamilaLessonScreenshotTest {
         while (!cond() && System.currentTimeMillis() < end) Thread.sleep(50)
     }
 
-    @Test fun lessonOpeningAndHintCarryKamilasLines() = runComposeUiTest {
+    @Test fun lessonOpeningAndHintCarryKamilasLines() = runScreenTest {
         // Perfil real no andar 7 (sem Dev Mode): Sarah ao Vitor vencidos, a lição 1 da Kamila aberta e ainda não feita.
         val store = InMemoryKeyValueStore()
         runBlocking { DebugSeed(floor = 7, firstSteps = true).apply(store) }
@@ -75,7 +75,7 @@ class KamilaLessonScreenshotTest {
     }
 
     /** As outras lições do andar 7 (mate de Vukovic e cauda de andorinha): a abertura da Kamila na tela, também sem Sarah, Raffi, Lygia nem Vitor. */
-    @Test fun otherFloor7LessonsOpenWithKamilasLine() = runComposeUiTest {
+    @Test fun otherFloor7LessonsOpenWithKamilasLine() = runScreenTest {
         val store = InMemoryKeyValueStore()
         runBlocking {
             DebugSeed(floor = 7, firstSteps = true).apply(store)

@@ -4,7 +4,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.journey.Conquest
 import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.JourneyProgress
@@ -31,7 +31,7 @@ class CollectibleDetailBackTest {
     private val plate = "COLECIONÁVEIS · INSÍGNIA 1 DE 12"
 
     @Test
-    fun `AC-TAB-10 system back on the insignia detail returns to the grid`() = runComposeUiTest {
+    fun `AC-TAB-10 system back on the insignia detail returns to the grid`() = runScreenTest {
         desktopBackHandler = null
         setContent { ChessTierTheme(night = false) { CollectiblesScreen(journey) } }
         waitForIdle()

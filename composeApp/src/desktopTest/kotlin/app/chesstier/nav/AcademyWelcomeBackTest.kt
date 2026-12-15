@@ -2,7 +2,7 @@ package app.chesstier.nav
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.TrainingFacade
 import app.chesstier.board.SimulatedChessnutBoard
 import app.chesstier.ui.ChessTierApp
@@ -22,7 +22,7 @@ import kotlin.test.assertNull
 @OptIn(ExperimentalTestApi::class)
 class AcademyWelcomeBackTest {
     @Test
-    fun backClosesTheWelcomePopupInsteadOfLeavingTheApp() = runComposeUiTest {
+    fun backClosesTheWelcomePopupInsteadOfLeavingTheApp() = runScreenTest {
         desktopBackHandler = null
         val facade = TrainingFacade(random = Random(1), board = SimulatedChessnutBoard(connected = false))
         setContent { ChessTierApp(facade, initialStack = BackStack().selectTab(Destination.Academy), introEnabled = false) }

@@ -13,7 +13,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import androidx.compose.ui.unit.dp
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.academy.AcademyWelcomeSheet
@@ -32,7 +32,7 @@ class AcademyWelcomeScrollTest {
     private val eloBody = "Cada treino concluído soma pontos ao seu Elo."
 
     @Test
-    fun scrollingTheSheetReachesTheEloSection() = runComposeUiTest {
+    fun scrollingTheSheetReachesTheEloSection() = runScreenTest {
         val scroll = ScrollState(0)
         setContent {
             CompositionLocalProvider(LocalDensity provides Density(1f, fontScale = 1.3f)) {

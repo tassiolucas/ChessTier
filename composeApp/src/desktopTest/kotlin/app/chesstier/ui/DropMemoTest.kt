@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.game.PlayerColor
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -27,7 +27,7 @@ class DropMemoTest {
     /** Plays [dropped] (as the drag gesture would) before swapping to a new board that enters from [start]; returns the glides it started. */
     private fun replacedBoardGlides(dropped: Pair<String, String>?, memo: DropMemo = DropMemo()): List<Triple<String, String, Char>> {
         val glides = mutableListOf<Triple<String, String, Char>>()
-        runComposeUiTest {
+        runScreenTest {
             mainClock.autoAdvance = false
             var screen by mutableStateOf(0)
             setContent {

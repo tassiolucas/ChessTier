@@ -9,7 +9,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import androidx.compose.ui.unit.Density
 import app.chesstier.TrainingFacade
 import app.chesstier.data.InMemoryKeyValueStore
@@ -52,7 +52,7 @@ class RaphaelLessonScreenshotTest {
         while (!cond() && System.currentTimeMillis() < end) Thread.sleep(50)
     }
 
-    @Test fun lessonOpeningAndHintCarryRaphaelsLines() = runComposeUiTest {
+    @Test fun lessonOpeningAndHintCarryRaphaelsLines() = runScreenTest {
         // Perfil real no andar 11 (sem Dev Mode): Sarah até o Igor vencidos, a lição 1 do Raphael aberta e ainda não feita.
         val store = InMemoryKeyValueStore()
         runBlocking { DebugSeed(floor = 11, firstSteps = true).apply(store) }
@@ -75,7 +75,7 @@ class RaphaelLessonScreenshotTest {
     }
 
     /** As outras lições do andar 11 (defesa de elite): a abertura do Raphael na tela, também sem Sarah, Raffi, Igor nem Fabiano. */
-    @Test fun otherFloor11LessonsOpenWithRaphaelsLine() = runComposeUiTest {
+    @Test fun otherFloor11LessonsOpenWithRaphaelsLine() = runScreenTest {
         val store = InMemoryKeyValueStore()
         runBlocking {
             DebugSeed(floor = 11, firstSteps = true).apply(store)

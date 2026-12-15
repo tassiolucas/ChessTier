@@ -9,7 +9,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import androidx.compose.ui.unit.Density
 import app.chesstier.TrainingFacade
 import app.chesstier.data.InMemoryKeyValueStore
@@ -52,7 +52,7 @@ class VitorLessonScreenshotTest {
         while (!cond() && System.currentTimeMillis() < end) Thread.sleep(50)
     }
 
-    @Test fun lessonOpeningAndHintCarryVitorsLines() = runComposeUiTest {
+    @Test fun lessonOpeningAndHintCarryVitorsLines() = runScreenTest {
         // Perfil real no andar 6 (sem Dev Mode): Sarah, Raffi, Carol, Roberto e Lygia vencidos, a lição 1 do Vitor aberta e ainda não feita.
         val store = InMemoryKeyValueStore()
         runBlocking { DebugSeed(floor = 6, firstSteps = true).apply(store) }
@@ -75,7 +75,7 @@ class VitorLessonScreenshotTest {
     }
 
     /** As outras lições do andar 6 (mate de Pillsbury e do canto): a abertura do Vitor na tela, também sem Sarah, Raffi nem Lygia. */
-    @Test fun otherFloor6LessonsOpenWithVitorsLine() = runComposeUiTest {
+    @Test fun otherFloor6LessonsOpenWithVitorsLine() = runScreenTest {
         val store = InMemoryKeyValueStore()
         runBlocking {
             DebugSeed(floor = 6, firstSteps = true).apply(store)

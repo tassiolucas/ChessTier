@@ -8,7 +8,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.JourneyProgress
 import app.chesstier.journey.Roster
@@ -29,7 +29,7 @@ class TutorVideosScreenTest {
     private val entries = tutorVideoEntries(journey, seen = setOf("sarah"))
 
     @Test
-    fun `AC-TAB-07 videos screen shows N of M released and Libere vencendo for the locked ones`() = runComposeUiTest {
+    fun `AC-TAB-07 videos screen shows N of M released and Libere vencendo for the locked ones`() = runScreenTest {
         setContent { ChessTierTheme(night = false) { TutorVideosContent(entries, onPlay = {}, onBack = {}) } }
         onNodeWithText("1 DE 12 LIBERADOS").assertExists()
         val second = Roster.all[1].name
@@ -39,7 +39,7 @@ class TutorVideosScreenTest {
     }
 
     @Test
-    fun `AC-TAB-07 beaten tutor without film shows Video em breve instead of Libere vencendo (#732)`() = runComposeUiTest {
+    fun `AC-TAB-07 beaten tutor without film shows Video em breve instead of Libere vencendo (#732)`() = runScreenTest {
         val won = JourneyProgress(List(3) { FloorProgress.Won } + List(Roster.FLOORS - 3) { FloorProgress.Locked })
         setContent { ChessTierTheme(night = false) { TutorVideosContent(tutorVideoEntries(won, seen = setOf("sarah")), onPlay = {}, onBack = {}) } }
         onAllNodesWithText("Vídeo em breve").assertCountEquals(2) // floors 2 and 3 beaten, no film
@@ -47,7 +47,7 @@ class TutorVideosScreenTest {
     }
 
     @Test
-    fun `AC-TAB-07 tapping a released video plays it and a locked one does nothing`() = runComposeUiTest {
+    fun `AC-TAB-07 tapping a released video plays it and a locked one does nothing`() = runScreenTest {
         val played = mutableListOf<String>()
         setContent { ChessTierTheme(night = false) { TutorVideosContent(entries, onPlay = { played += it }, onBack = {}) } }
         onNodeWithContentDescription("Vídeo de Sarah").performClick()
@@ -56,7 +56,7 @@ class TutorVideosScreenTest {
     }
 
     @Test
-    fun `AC-TAB-07 the loose Videos card left the main screen and Videos entered Colecoes`() = runComposeUiTest {
+    fun `AC-TAB-07 the loose Videos card left the main screen and Videos entered Colecoes`() = runScreenTest {
         var opened = 0
         setContent { ChessTierTheme(night = false) { CollectiblesScreen(journey, videosUnlocked = 1, onOpenVideos = { opened++ }) } }
         onAllNodesWithText("Toque para rever").assertCountEquals(0)
@@ -68,7 +68,7 @@ class TutorVideosScreenTest {
     }
 
     @Test
-    fun `AC-TAB-07 the back arrow of the videos screen calls onBack`() = runComposeUiTest {
+    fun `AC-TAB-07 the back arrow of the videos screen calls onBack`() = runScreenTest {
         var back = 0
         setContent { ChessTierTheme(night = false) { TutorVideosContent(entries, onPlay = {}, onBack = { back++ }) } }
         onNodeWithText("‹").performClick()

@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import androidx.compose.ui.unit.dp
 import app.chesstier.speech.SpeechCue
 import app.chesstier.speech.pack.VoiceAlignment
@@ -61,7 +61,7 @@ class SyncedBubbleScreenshotTest {
         }
 
     @Test
-    fun theBubbleRevealsWordByWordFollowingTheAudioClock() = runComposeUiTest {
+    fun theBubbleRevealsWordByWordFollowingTheAudioClock() = runScreenTest {
         mainClock.autoAdvance = false
         var cue by mutableStateOf<SpeechCue?>(SpeechCue(spoken, alignment))
         bubble({ cue })
@@ -86,7 +86,7 @@ class SyncedBubbleScreenshotTest {
     }
 
     @Test
-    fun theTypewriterDoesNotRaceAheadOfTheVoice() = runComposeUiTest {
+    fun theTypewriterDoesNotRaceAheadOfTheVoice() = runScreenTest {
         mainClock.autoAdvance = false
         bubble({ SpeechCue(spoken, alignment) })
         mainClock.advanceTimeByFrame()
@@ -96,7 +96,7 @@ class SyncedBubbleScreenshotTest {
     }
 
     @Test
-    fun theWholeTextAppearsWhenTheVoiceEndsEarly() = runComposeUiTest {
+    fun theWholeTextAppearsWhenTheVoiceEndsEarly() = runScreenTest {
         mainClock.autoAdvance = false
         var cue by mutableStateOf<SpeechCue?>(SpeechCue(spoken, alignment))
         bubble({ cue })
@@ -108,7 +108,7 @@ class SyncedBubbleScreenshotTest {
     }
 
     @Test
-    fun accessibilityOptionShowsEverythingAtOnceEvenWithVoice() = runComposeUiTest {
+    fun accessibilityOptionShowsEverythingAtOnceEvenWithVoice() = runScreenTest {
         mainClock.autoAdvance = false
         bubble({ SpeechCue(spoken, alignment) }, all = true)
         mainClock.advanceTimeByFrame()
@@ -118,7 +118,7 @@ class SyncedBubbleScreenshotTest {
     }
 
     @Test
-    fun aCueForAnotherTextDoesNotDriveTheBubble() = runComposeUiTest {
+    fun aCueForAnotherTextDoesNotDriveTheBubble() = runScreenTest {
         mainClock.autoAdvance = false
         bubble({ SpeechCue("Outra fala completamente diferente.", alignment) })
         mainClock.advanceTimeByFrame()
@@ -129,7 +129,7 @@ class SyncedBubbleScreenshotTest {
     }
 
     @Test
-    fun withoutAnAlignmentTheNormalTypewriterRuns() = runComposeUiTest {
+    fun withoutAnAlignmentTheNormalTypewriterRuns() = runScreenTest {
         mainClock.autoAdvance = false
         bubble({ SpeechCue(spoken, null) })
         mainClock.advanceTimeByFrame()
