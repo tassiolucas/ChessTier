@@ -35,7 +35,8 @@ concurrency:
 jobs:
   ipa:
     # Runner hospedado (nossos runners são Linux).
-    runs-on: macos-26
+    # macos-15 (imagem com o Xcode 26.x instalado; o passo seguinte o seleciona): o macos-26 ficou sem máquina livre em 15/12 (4 jobs cancelados sem começar).
+    runs-on: macos-15
     timeout-minutes: 40
     # Só este job escreve (cria/apaga releases ios-*); o padrão do workflow continua só leitura.
     permissions:

@@ -32,8 +32,9 @@ class WorkflowIosIpaTest(unittest.TestCase):
         self.assertRegex(bloco, r"(?m)^    inputs:\n      ref:", "input opcional 'ref'")
 
     def test_macos_hospedado(self):
-        self.assertRegex(self.t, r"runs-on:\s*macos-26\s*$|runs-on:\s*macos-26\n")  # AC-REL-13: Xcode 26 também no .ipa
-        self.assertNotRegex(self.t, r"runs-on:\s*macos-(15|14|latest)\b")
+        self.assertRegex(self.t, r"(?m)runs-on:\s*macos-15\s*$")  # AC-REL-13: macos-15 com o Xcode 26 selecionado também no .ipa
+        self.assertIn("Xcode_26", self.t)
+        self.assertNotRegex(self.t, r"runs-on:\s*macos-(14|latest)\b")
         self.assertNotIn("vars.CI_RUNNER", self.t)  # nossos runners são Linux
 
     def test_xcode_26_selecionado_antes_do_archive(self):
