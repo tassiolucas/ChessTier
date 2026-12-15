@@ -2,7 +2,7 @@ package app.chesstier.lessons
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.lessons.firststeps.FirstPiece
 import app.chesstier.lessons.firststeps.FirstStepsFlow
 import app.chesstier.lessons.firststeps.FirstStepsStage
@@ -38,22 +38,22 @@ class FirstStepsOnlyVisibleSpeechTest {
         return spoken.toList()
     }
 
-    @Test fun theRookChallengeSpeaksOnlyItsOwnLine() = runComposeUiTest {
+    @Test fun theRookChallengeSpeaksOnlyItsOwnLine() = runScreenTest {
         val spoken = spokenOn(FirstStepsFlow(stage = FirstStepsStage.CHALLENGE, run = StarRun.demo(FirstPiece.ROOK)))
         assertEquals(1, spoken.size, "só o balão visível fala: $spoken")
     }
 
-    @Test fun thePieceStepSpeaksOnlyItsOwnLine() = runComposeUiTest {
+    @Test fun thePieceStepSpeaksOnlyItsOwnLine() = runScreenTest {
         val spoken = spokenOn(FirstStepsFlow(stage = FirstStepsStage.PIECE, run = StarRun.demo(FirstPiece.ROOK)))
         assertEquals(1, spoken.size, "só o balão visível fala: $spoken")
     }
 
-    @Test fun theCaptureStepSpeaksOnlyItsOwnLine() = runComposeUiTest {
+    @Test fun theCaptureStepSpeaksOnlyItsOwnLine() = runScreenTest {
         val spoken = spokenOn(FirstStepsFlow(stage = FirstStepsStage.CAPTURE))
         assertEquals(1, spoken.size, "só o balão visível fala: $spoken")
     }
 
-    @Test fun theSetupStepSpeaksOnlyItsOwnLine() = runComposeUiTest {
+    @Test fun theSetupStepSpeaksOnlyItsOwnLine() = runScreenTest {
         val spoken = spokenOn(FirstStepsFlow(stage = FirstStepsStage.START_POSITION))
         assertEquals(1, spoken.size, "só o balão visível fala: $spoken")
     }

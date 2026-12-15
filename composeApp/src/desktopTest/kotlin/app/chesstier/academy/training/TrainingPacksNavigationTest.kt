@@ -4,7 +4,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.TrainingFacade
 import app.chesstier.assets.EmbeddedTrainingPacks
 import app.chesstier.assets.TrainingPackLibrary
@@ -38,7 +38,7 @@ class TrainingPacksNavigationTest {
         ),
     )
 
-    private fun shows(stack: BackStack, tap: String? = null) = runComposeUiTest {
+    private fun shows(stack: BackStack, tap: String? = null) = runScreenTest {
         mainClock.autoAdvance = false // the app has endless animations: waitForIdle never returns, advance the clock by hand
         setContent { ChessTierApp(facade(), initialStack = stack, introEnabled = false) }
         fun shown(text: String) = onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()

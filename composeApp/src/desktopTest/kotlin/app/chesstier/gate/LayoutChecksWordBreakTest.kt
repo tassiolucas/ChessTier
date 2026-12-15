@@ -7,7 +7,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -21,7 +21,7 @@ import kotlin.test.assertTrue
 class LayoutChecksWordBreakTest {
     private fun problemsFor(text: String, widthDp: Int): List<String> {
         var result = emptyList<String>()
-        runComposeUiTest {
+        runScreenTest {
             setContent { Text(text, Modifier.width(widthDp.dp)) }
             val root = onRoot().fetchSemanticsNode().boundsInRoot
             val nodes = onAllNodes(SemanticsMatcher("any") { true }).fetchSemanticsNodes()

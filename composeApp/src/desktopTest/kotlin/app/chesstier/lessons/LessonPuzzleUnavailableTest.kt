@@ -3,7 +3,7 @@ package app.chesstier.lessons
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.TrainingFacade
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.puzzle.LessonPack
@@ -26,7 +26,7 @@ class LessonPuzzleUnavailableTest {
     private val trail = TutorLessons.SARAH
     private val stops = trail.lessons.filter { it.kind is LessonFormat.Puzzles }
 
-    @Test fun lockedStopSaysLockedNotNoPuzzles() = runComposeUiTest {
+    @Test fun lockedStopSaysLockedNotNoPuzzles() = runScreenTest {
         val facade = TrainingFacade(board = MockChessnutBoard(), random = Random(1), lessonPacks = { readLessonPack(it) }, puzzleBankLoader = createPuzzleBankLoader())
         runBlocking { facade.initialize() }
         setContent { ChessTierTheme(night = false) { PaperBackground { LessonPuzzleScreen(facade, trail, stops[1]) {} } } }
@@ -34,7 +34,7 @@ class LessonPuzzleUnavailableTest {
         check(count("lesson-puzzle-unavailable") == 0) { "locked stop must not claim the bank is empty" }
     }
 
-    @Test fun packThatFailedOnFirstOpenOffersRetryAndOpensOnTheSecondTry() = runComposeUiTest {
+    @Test fun packThatFailedOnFirstOpenOffersRetryAndOpensOnTheSecondTry() = runScreenTest {
         var calls = 0
         val facade = TrainingFacade(
             board = MockChessnutBoard(), random = Random(1), puzzleBankLoader = createPuzzleBankLoader(),
@@ -57,7 +57,7 @@ class LessonPuzzleUnavailableTest {
      * ([gate]): não há mais sorteio no banco geral, então o pacote lido é que abre a tela.
      */
     @OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
-    @Test fun coldOpenWhileBankLoadsShowsLoadingNotEmptyThenOpens() = runComposeUiTest {
+    @Test fun coldOpenWhileBankLoadsShowsLoadingNotEmptyThenOpens() = runScreenTest {
         val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
         val loader = app.chesstier.puzzle.PuzzleBankLoader(
             read = { gate.await(); app.chesstier.resources.Res.readBytes(app.chesstier.ui.PUZZLES_PATH).decodeToString() },

@@ -3,7 +3,7 @@ package app.chesstier.nav
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.academy.endgames.EndgameCatalog
 import app.chesstier.academy.middlegame.MiddlegameCatalog
 import app.chesstier.academy.middlegame.MiddlegameProgressStore
@@ -31,7 +31,7 @@ import kotlin.test.assertNull
 @OptIn(ExperimentalTestApi::class)
 class AcademyAreaBackTest {
     @Test
-    fun endgamesBackGoesFromTheLessonToTheListBeforeLeaving() = runComposeUiTest {
+    fun endgamesBackGoesFromTheLessonToTheListBeforeLeaving() = runScreenTest {
         desktopBackHandler = null
         val listMarker = runBlocking { getString(Res.string.academy_endgames_play_title) }
         var left = 0
@@ -48,7 +48,7 @@ class AcademyAreaBackTest {
     }
 
     @Test
-    fun middlegameBackGoesFromTheLessonToTheListBeforeLeaving() = runComposeUiTest {
+    fun middlegameBackGoesFromTheLessonToTheListBeforeLeaving() = runScreenTest {
         desktopBackHandler = null
         val listMarker = runBlocking { getString(Res.string.academy_middlegame_subtitle) }
         val progress = MiddlegameProgressStore(InMemoryKeyValueStore())

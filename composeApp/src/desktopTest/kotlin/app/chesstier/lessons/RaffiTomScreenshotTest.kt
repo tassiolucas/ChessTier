@@ -9,7 +9,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import androidx.compose.ui.unit.Density
 import app.chesstier.TrainingFacade
 import app.chesstier.data.InMemoryKeyValueStore
@@ -59,7 +59,7 @@ class RaffiTomScreenshotTest {
     private fun androidx.compose.ui.graphics.ImageBitmap.toPng(): ByteArray =
         Image.makeFromBitmap(asSkiaBitmap()).encodeToData(EncodedImageFormat.PNG)!!.bytes
 
-    private fun openLesson(completed: Int, number: Int, block: (androidx.compose.ui.test.ComposeUiTest) -> Unit) = runComposeUiTest {
+    private fun openLesson(completed: Int, number: Int, block: (androidx.compose.ui.test.ComposeUiTest) -> Unit) = runScreenTest {
         val store = InMemoryKeyValueStore()
         runBlocking {
             DebugSeed(floor = 2, firstSteps = true).apply(store)

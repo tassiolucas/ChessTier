@@ -11,7 +11,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.assertTextEquals
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import kotlin.test.Test
 
 /**
@@ -32,7 +32,7 @@ class HistoryWalkSystemMotionTest {
     }
 
     @Test
-    fun AC_REV_09_system_setting_changed_while_open_makes_next_jump_direct() = runComposeUiTest {
+    fun AC_REV_09_system_setting_changed_while_open_makes_next_jump_direct() = runScreenTest {
         mainClock.autoAdvance = false
         var reduced = false
         var target by mutableIntStateOf(0)

@@ -8,7 +8,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import androidx.compose.ui.unit.Density
 import app.chesstier.data.InMemoryKeyValueStore
 import app.chesstier.gate.LayoutChecks
@@ -32,7 +32,7 @@ import app.chesstier.ui.academy.WELCOME_SCROLL_TAG
 class AcademyWelcomeFixedBarTest {
     private fun problems(widthDp: Int, heightDp: Int, font: Float): List<String> {
         var result = emptyList<String>()
-        runComposeUiTest {
+        runScreenTest {
             val kv = InMemoryKeyValueStore()
             val state = AcademyCatalog(registeredAcademyAreas(kv)).home(1200, AcademyStore(kv))
             val ui = AcademyWelcome(kv).onEntry()
@@ -61,7 +61,7 @@ class AcademyWelcomeFixedBarTest {
     /** Height in dp of the scroll area of the welcome sheet, at the top, for a given viewport and font scale. */
     private fun scrollAreaDp(widthDp: Int, heightDp: Int, font: Float): Float {
         var dp = 0f
-        runComposeUiTest {
+        runScreenTest {
             val kv = InMemoryKeyValueStore()
             val state = AcademyCatalog(registeredAcademyAreas(kv)).home(1200, AcademyStore(kv))
             val ui = AcademyWelcome(kv).onEntry()

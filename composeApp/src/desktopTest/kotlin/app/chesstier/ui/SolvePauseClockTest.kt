@@ -6,7 +6,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import androidx.compose.ui.platform.testTag
 import kotlin.test.Test
 
@@ -25,7 +25,7 @@ class SolvePauseClockTest {
     }
 
     @Test
-    fun nextButtonAppearsOnlyAfterThePause() = runComposeUiTest {
+    fun nextButtonAppearsOnlyAfterThePause() = runScreenTest {
         mainClock.autoAdvance = false
         setContent { Harness(solved = true) }
         onNodeWithTag("next").assertDoesNotExist()
@@ -37,7 +37,7 @@ class SolvePauseClockTest {
     }
 
     @Test
-    fun unsolvedNeverShowsNext() = runComposeUiTest {
+    fun unsolvedNeverShowsNext() = runScreenTest {
         mainClock.autoAdvance = false
         setContent { Harness(solved = false) }
         mainClock.advanceTimeBy(SolveTiming.PAUSE_MS * 3)
@@ -45,7 +45,7 @@ class SolvePauseClockTest {
     }
 
     @Test
-    fun reduceMotionShowsNextWithoutWaiting() = runComposeUiTest {
+    fun reduceMotionShowsNextWithoutWaiting() = runScreenTest {
         mainClock.autoAdvance = false
         setContent { Harness(solved = true, reduceMotion = true) }
         mainClock.advanceTimeBy(16)

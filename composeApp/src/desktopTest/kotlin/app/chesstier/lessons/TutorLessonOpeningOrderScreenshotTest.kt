@@ -2,7 +2,7 @@ package app.chesstier.lessons
 
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.TrainingFacade
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.data.InMemoryKeyValueStore
@@ -41,7 +41,7 @@ class TutorLessonOpeningOrderScreenshotTest {
         check(failures.isEmpty()) { failures.joinToString("\n") }
     }
 
-    private fun openingOrderOf(floor: Int, trail: TutorLessons) = runComposeUiTest {
+    private fun openingOrderOf(floor: Int, trail: TutorLessons) = runScreenTest {
         val catalog = LessonLines.parse(File("src/commonMain/composeResources/files/coach/${trail.tutorId}/pt-BR.json").readText())
         val stop = trail.lessons.first()
         val openings = catalog.lines(stop.number, LessonMoment.OPEN).ifEmpty { catalog.general(LessonMoment.OPEN) }
