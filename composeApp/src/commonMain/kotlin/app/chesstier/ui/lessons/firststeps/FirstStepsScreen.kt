@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.sp
 import app.chesstier.TrainingFacade
 import app.chesstier.game.PlayerColor
@@ -104,10 +105,10 @@ internal val FirstStepsFlowSaver: Saver<FirstStepsFlow, Any> = Saver(save = { it
 
 /**
  * "Primeiros passos" (#477, #527): holds the flow state; finishing (or passing the test) opens the first lesson.
- * Passing the test goes straight to the lessons through [onTestPassed], with no screen in between.
+ * Passing the test ends on a celebration screen (#935) whose main button opens lição 1.
  */
 @Composable
-fun FirstStepsScreen(facade: TrainingFacade, onBack: () -> Unit, onNextLesson: () -> Unit, onTestPassed: () -> Unit = onBack) {
+fun FirstStepsScreen(facade: TrainingFacade, onBack: () -> Unit, onNextLesson: () -> Unit) {
     // A font/theme/language change recreates the screen: the step is saved and read back (#609).
     var flow by rememberSaveable(stateSaver = FirstStepsFlowSaver) { mutableStateOf(FirstStepsFlow()) }
     LaunchedEffect(Unit) { facade.prefetchTutorVoice(TutorLessons.SARAH.tutorId) }
@@ -115,7 +116,6 @@ fun FirstStepsScreen(facade: TrainingFacade, onBack: () -> Unit, onNextLesson: (
     LaunchedEffect(finished) {
         if (!finished) return@LaunchedEffect
         facade.completeFirstSteps()
-        if (flow.testPassed) onTestPassed()
     }
     ProvideLessonVoice(facade, TutorLessons.SARAH) { // Primeiros passos é da Sarah, em qualquer andar
         FirstStepsContent(flow, { flow = it }, onBack, onNextLesson)
@@ -786,9 +786,32 @@ private fun FinishStage(onBack: () -> Unit, onNextLesson: () -> Unit) = Frame(
     Subtitle(stringResource(Res.string.fs_done_next))
 }
 
+/** AC-AUL-43 (#935): passed the "Já sei jogar" test: Sarah celebrates, light confetti (still with reduce motion), button to lição 1. */
+@Composable
+private fun TestPassedStage(onBack: () -> Unit, onNextLesson: () -> Unit) {
+    val kind = app.chesstier.celebration.CelebrationKind.LESSON
+    val frame = app.chesstier.ui.rememberCelebration(kind, cardCount = 1)
+    Frame(
+        footer = {
+            DsButton(stringResource(Res.string.fs_go_lesson_2), onNextLesson, Modifier.fillMaxWidth(), primary = true)
+            DsButton(stringResource(Res.string.fs_back_to_lessons), onBack, Modifier.fillMaxWidth())
+        },
+    ) {
+        app.chesstier.academy.training.DiamondConfetti(Modifier, frame.confetti, kind.intensity)
+        Text(
+            stringResource(Res.string.fs_test_done_title),
+            modifier = Modifier.graphicsLayer { scaleX = frame.titleScale; scaleY = frame.titleScale },
+            style = ChessTier.type.characterName.copy(fontSize = 28.sp), color = ChessTier.colors.ink,
+        )
+        // No big photo (AC-AUL-42): Sarah shows once, in the coach row. Text-only for now: the clip is pending (voice batch).
+        TutorSays(stringResource(Res.string.fs_test_done_text), mood = app.chesstier.coach.reaction.Expression.CELEBRATING, speak = false)
+        Subtitle(stringResource(Res.string.fs_done_next))
+    }
+}
+
 @Composable
 private fun TestStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit, onBack: () -> Unit, onNextLesson: () -> Unit) {
-    if (flow.testPassed) return Box(Modifier.fillMaxSize()) // the lessons list takes over (onTestPassed)
+    if (flow.testPassed) return TestPassedStage(onBack, onNextLesson)
     if (flow.testFailed) return Frame(
         footer = { DsButton(stringResource(Res.string.fs_start_from_zero), { onFlow(flow.restartFromBoard()) }, Modifier.fillMaxWidth(), primary = true) },
     ) {

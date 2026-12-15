@@ -1187,6 +1187,12 @@
     "status": "pendente",
     "ultima_evidencia": "PR do #933: remove a imagem grande repetida; FirstStepsFinishNoRepeatedPhotoTest ac_aul_42_*; falta o QA no emulador."
   },
+  "AC-AUL-43": {
+    "issue": "#935",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "PR do #935: tela de conclusão do Já sei jogar; FirstStepsNavigationTest ac_aul_43_*; falta o QA no emulador."
+  },
   "AC-REL-13": {
     "issue": "#927",
     "roteiro": "unit",

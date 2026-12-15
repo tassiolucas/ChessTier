@@ -338,7 +338,6 @@
     <string name="lesson_legend">Cada treinador tem 15 lições: 8 quebra-cabeças, 4 partidas do meio do jogo e 3 desde o início, e fecha com o desafio dele. Os Primeiros passos são o tutorial e não entram na conta. Nível: ●○○ fácil · ●●○ médio · ●●● difícil.</string>
     <string name="lesson_first_steps_title">Primeiros passos</string>
     <string name="lesson_first_steps_desc">Tabuleiro, como cada peça anda, valor das peças e captura.</string>
-    <string name="lesson_first_steps_passed">Acertou as 3! A primeira lição está liberada.</string>
     <string name="lesson_sarah_stop_1">pegue estrelas e peças só com peças de linha</string>
     <string name="lesson_sarah_stop_2">o salto em L do cavalo e o peão que captura na diagonal</string>
     <string name="lesson_sarah_stop_3">uma peça do adversário está solta: capture</string>
@@ -922,6 +921,8 @@
     <string name="fs_test_subtitle">Brancas jogam. Capture a peça mais valiosa ao alcance.</string>
     <string name="fs_test_no_hints">Sem dicas no teste.</string>
     <string name="fs_test_rule">Acertou as 3? Você pula os primeiros passos.</string>
+    <string name="fs_test_done_title">Primeiros passos concluídos pelo teste</string>
+    <string name="fs_test_done_text">Isso! Você acertou as 3 posições. Já sabe jogar, então vamos direto para a primeira lição.</string>
     <string name="fs_test_wrong_title">Não foi dessa vez</string>
     <string name="fs_test_wrong_speech">Tudo bem! Vamos começar do zero, um passo de cada vez. Eu estou com você.</string>
 </resources>

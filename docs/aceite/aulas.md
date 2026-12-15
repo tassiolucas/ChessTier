@@ -394,3 +394,11 @@
 - **Roteiro:** desktop-print
 - **Issue/PR:** #933
 - **Status conhecido:** corrigido no PR do #933; falta o QA no emulador e conferir no iPhone.
+
+### AC-AUL-43: ao acertar as 3 do "Já sei jogar", tela de conclusão com comemoração e ida à Lição 1
+- **Pedido:** Tássio, 14/12/2026 (folha de quadros no iPhone): "não aparece nenhuma comemoração, nada, e não vai depois vinculado à primeira aula da Sarah… tá meio abrupto"
+- **Critério:** ao acertar as 3 posições do teste aparece uma tela de conclusão no padrão de "Primeiros passos completos!" (sem foto grande repetida, AC-AUL-42): fala comemorativa da Sarah, confete leve (parado com Reduzir movimento), "Primeiros passos concluídos pelo teste", botão principal "Ir para a primeira lição" (abre a Lição 1 da Sarah, Rua dos Gatos) e "Voltar às lições" secundário. Errar uma posição mantém o fluxo atual ("Não foi dessa vez" → "Começar do zero"). Android e iOS (código comum).
+- **Prova:** unit (`FirstStepsNavigationTest`, nome `ac_aul_43_*`) e print antes/depois da tela.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #935
+- **Status conhecido:** em implementação (#935); falta o QA no emulador e conferir no iPhone.

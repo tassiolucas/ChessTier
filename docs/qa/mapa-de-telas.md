@@ -31,7 +31,7 @@ Aprovação: pendente: fabrica/reports/aprovacoes.json não existe neste reposit
 |---|---|---|---|---|
 | Lições (os 12 andares) (`lessons-map`) | `lessons` | - | docs/design/lessons-slice3/5b-aulas-day.png | #301 |
 | Vídeo de apresentação da Sarah (`intro-video`) | `lessons/1` | baixando, tocando, erro | a anexar | #283, #476, #509, #638 |
-| Primeiros passos (`first-steps`) | `lessons/first-steps` | nova, pulou | docs/design/527-primeiros-passos/lista-nova-dia.png | #527 |
+| Primeiros passos (`first-steps`) | `lessons/first-steps` | nova, pulou | docs/design/527-primeiros-passos/lista-nova-dia.png, docs/design/935-ja-sei-jogar/depois-conclusao.dia.png | #527, #935 |
 | Trilha da Sarah (15 lições) (`trail-sarah`) | `lessons/trail` | - | docs/design/lessons-slice2/trail-day.png | #301 |
 | Trilha do Raffi (andar 2) (`trail-raffi`) | `lessons/trail/raffi` | bloqueada, aberta | docs/design/548-desafio/exam-row-raffi-open-day.png | #548 |
 | Lição de quebra-cabeças (resolver) (`play-lesson`) | `lessons/trail` + Rolar a trilha até a primeira linha (Primeiros passos) e tocar no 'Jogar' dela; a Lição 1 fica bloqueada até concluir Primeiros passos; Confirmar a intro 'Vamos do zero.' | sem dica, dica 1..3, acerto, erro | docs/design/aula1-477/1-abertura.dia.png, docs/design/478-solve-feedback/celebrating-day-1x.png | #477, #478 |
