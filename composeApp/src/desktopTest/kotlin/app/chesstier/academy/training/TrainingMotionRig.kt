@@ -22,6 +22,7 @@ import app.chesstier.training.session.TrainingView
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.LocalSlideProbe
 import java.io.File
+import kotlin.time.Duration.Companion.minutes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -40,7 +41,7 @@ abstract class TrainingMotionRig {
 
     internal class Rig(val flow: TrainingFlow, val session: TrainingSession, val glides: MutableList<Glide>, val ticks: () -> Unit)
 
-    internal fun runRig(body: androidx.compose.ui.test.ComposeUiTest.(Rig) -> Unit) = runComposeUiTest {
+    internal fun runRig(body: androidx.compose.ui.test.ComposeUiTest.(Rig) -> Unit) = runComposeUiTest(testTimeout = 5.minutes) { // Compose 1.8+ impõe 60 s por teste; a linha inteira do treino leva mais que isso
         mainClock.autoAdvance = false
         val session = checkNotNull(TrainingSession.of(pack))
         val flow = TrainingFlow(pack, session).also { it.start() }

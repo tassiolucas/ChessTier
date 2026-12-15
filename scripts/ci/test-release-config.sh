@@ -12,6 +12,8 @@ scripts/ci/play-version.sh x abc 2>/dev/null && fail "non-numeric run accepted"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 keytool -genkeypair -keystore "$tmp/t.jks" -storepass testpass -keypass testpass -alias test \
   -keyalg RSA -keysize 2048 -validity 2 -dname "CN=test" >/dev/null 2>&1
+# Resolve as dependências online uma vez (PR que muda libs.versions.toml: o cache do runner ainda não tem as versões novas e o --offline falharia).
+./gradlew -q :composeApp:printReleaseConfig >/dev/null 2>&1 || true
 gradle() { ./gradlew -q --offline :composeApp:printReleaseConfig "$@" 2>&1 | grep RELEASE_CONFIG || true; }
 
 [[ "$(gradle)" == *"versionCode=1 "*"signed=false" ]] || fail "unsigned default"

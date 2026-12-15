@@ -135,3 +135,15 @@
 - **Roteiro:** unit (workflow, script de versão, plist e doc)
 - **Issue/PR:** #927
 - **Status conhecido:** em andamento. Preparado, **não disparado**: falta o Tássio criar o app e a chave na Apple e pôr os secrets.
+
+### AC-REL-14: o app do TestFlight abre sem fechar e o vídeo aparece (iOS 26, Release)
+- **Pedido:** "o build 0.1.0 (105) abre, mostra a Início por um instante e fecha; os vídeos mostram tela branca e só o som toca" (2026-12-14)
+- **Critério:**
+  - Um crash no iOS deixa a causa registrada: hook de exceção Kotlin não tratada e `NSSetUncaughtExceptionHandler` escrevem no log do sistema (tag `ChessTier/iOS`, via `NSLog`) e em `Library/Caches/crash-last.txt`; na abertura seguinte, se o arquivo existir, o app mostra a tela "O app fechou na última vez" com o texto rolável e os botões Copiar (área de transferência) e Continuar (apaga o arquivo). Só no iOS, sem rede. Os ganchos entram antes do facade; exceção da inicialização em segundo plano vai para o log e não derruba o app.
+  - O vídeo usa uma `UIView` cuja layer é o `AVPlayerLayer` (`layerClass`), com fundo preto; a layer não é posicionada à mão (`layer.frame = rect` em `onResize` deixava o filme fora da view).
+  - Versões de Kotlin, Compose Multiplatform e bibliotecas compatíveis com o Xcode 26 (ver o PR).
+- **Prova:** teste unitário (`scripts/ci/test_ios_crash.py`, `CrashReportTest`) e o Tássio no iPhone (abrir 3 vezes, ver o vídeo).
+- **Roteiro:** unit
+- **Issue/PR:** PR desta entrega
+- **Status conhecido:** em andamento. A causa exata do fechamento ainda não foi confirmada sem o log do aparelho; o relatório de crash existe para isso.
+
