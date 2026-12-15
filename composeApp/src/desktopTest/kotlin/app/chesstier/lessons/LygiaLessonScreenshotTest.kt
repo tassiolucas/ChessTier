@@ -9,7 +9,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import androidx.compose.ui.unit.Density
 import app.chesstier.TrainingFacade
 import app.chesstier.data.InMemoryKeyValueStore
@@ -52,7 +52,7 @@ class LygiaLessonScreenshotTest {
         while (!cond() && System.currentTimeMillis() < end) Thread.sleep(50)
     }
 
-    @Test fun lessonOpeningAndHintCarryLygiasLines() = runComposeUiTest {
+    @Test fun lessonOpeningAndHintCarryLygiasLines() = runScreenTest {
         // Perfil real no andar 5 (sem Dev Mode): Sarah, Raffi, Carol e Roberto vencidos, a lição 1 da Lygia aberta e ainda não feita.
         val store = InMemoryKeyValueStore()
         runBlocking { DebugSeed(floor = 5, firstSteps = true).apply(store) }
@@ -75,7 +75,7 @@ class LygiaLessonScreenshotTest {
     }
 
     /** As outras lições do andar 5 (mate de Morphy e da Ópera): a abertura da Lygia na tela, também sem Sarah nem Raffi. */
-    @Test fun otherFloor5LessonsOpenWithLygiasLine() = runComposeUiTest {
+    @Test fun otherFloor5LessonsOpenWithLygiasLine() = runScreenTest {
         val store = InMemoryKeyValueStore()
         runBlocking {
             DebugSeed(floor = 5, firstSteps = true).apply(store)

@@ -10,7 +10,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.createFontFamilyResolver
@@ -27,7 +27,7 @@ import kotlin.test.assertTrue
 class BottomBarFontScaleScreenshotTest {
     private val labels = listOf("INÍCIO", "JOGO LIVRE", "LIÇÕES", "ACADEMIA", "COLECIONÁVEIS")
 
-    private fun assertLabelsFit(fontScale: Float) = runComposeUiTest {
+    private fun assertLabelsFit(fontScale: Float) = runScreenTest {
         setContent {
             CompositionLocalProvider(LocalDensity provides Density(2f, fontScale)) {
                 ChessTierTheme(night = false) {

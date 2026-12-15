@@ -6,7 +6,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.data.InMemoryKeyValueStore
 import app.chesstier.engine.EngineKind
 import app.chesstier.game.FreeMatchSetup
@@ -28,7 +28,7 @@ import kotlin.test.assertNotNull
 @OptIn(ExperimentalTestApi::class)
 class FreeSetupAcJog01Test {
     @Test
-    fun setupScreenOffersEloEngineBoardAndClock() = runComposeUiTest {
+    fun setupScreenOffersEloEngineBoardAndClock() = runScreenTest {
         setContent { ChessTierTheme(night = false) { PaperBackground { FreeSetupRoute(BoardPreference(InMemoryKeyValueStore()), null, {}, {}, 800) } } }
         onNodeWithText("Motor").assertExists()
         onNodeWithText("Stockfish").assertExists()
@@ -42,7 +42,7 @@ class FreeSetupAcJog01Test {
     fun theMatchStartsWithTheChosenEngineEloAndBoard() {
         var started: FreeMatchSetup? = null
         val boards = BoardPreference(InMemoryKeyValueStore())
-        runComposeUiTest {
+        runScreenTest {
             setContent { ChessTierTheme(night = false) { PaperBackground { FreeSetupRoute(boards, null, {}, { started = it }, 800) } } }
             onNodeWithText("Stockfish").performClick()
             onNodeWithContentDescription("Elo do adversário").performSemanticsAction(SemanticsActions.SetProgress) { it(1200f) }

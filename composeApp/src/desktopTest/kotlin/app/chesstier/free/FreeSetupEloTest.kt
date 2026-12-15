@@ -6,7 +6,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.data.InMemoryKeyValueStore
 import app.chesstier.game.FreeMatchSetup
 import app.chesstier.journey.BoardPreference
@@ -21,7 +21,7 @@ import kotlin.test.assertEquals
 class FreeSetupEloTest {
     private fun startedFrom(playerElo: Int, level: String? = null, act: androidx.compose.ui.test.ComposeUiTest.() -> Unit): FreeMatchSetup? {
         var started: FreeMatchSetup? = null
-        runComposeUiTest {
+        runScreenTest {
 
             setContent {
                 ChessTierTheme(night = false) {

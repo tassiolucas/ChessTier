@@ -3,7 +3,7 @@ package app.chesstier.free
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.engine.EngineKind
 import app.chesstier.game.FreeMatchSetup
 import app.chesstier.journey.BoardPreference
@@ -27,7 +27,7 @@ class FreeOpponentSheetTest {
         onNodeWithText("Começar a partida").performClick()
     }
 
-    @Test fun startOnlyOpensTheSheetAndOffersTheEngineAndOnlyPresentedTutors() = runComposeUiTest {
+    @Test fun startOnlyOpensTheSheetAndOffersTheEngineAndOnlyPresentedTutors() = runScreenTest {
         val started = mutableListOf<FreeMatchSetup>()
         open(listOf("sarah"), started)
         assertEquals(0, started.size)
@@ -41,7 +41,7 @@ class FreeOpponentSheetTest {
         onNodeWithText("No meu nível").assertDoesNotExist()
     }
 
-    @Test fun engineIsTheDefaultAndMediumKeepsThePlayersElo() = runComposeUiTest {
+    @Test fun engineIsTheDefaultAndMediumKeepsThePlayersElo() = runScreenTest {
         val started = mutableListOf<FreeMatchSetup>()
         open(listOf("sarah"), started)
         onNodeWithText("Jogar").performClick()
@@ -50,7 +50,7 @@ class FreeOpponentSheetTest {
         assertEquals(1500, setup.elo)
     }
 
-    @Test fun tutorPlaysAtItsFixedEloPlusTheDifficulty() = runComposeUiTest {
+    @Test fun tutorPlaysAtItsFixedEloPlusTheDifficulty() = runScreenTest {
         val started = mutableListOf<FreeMatchSetup>()
         open(listOf("sarah"), started)
         onNodeWithText("Sarah").performClick()
@@ -63,7 +63,7 @@ class FreeOpponentSheetTest {
     }
 
     /** AC-JOG-13 (QA #792): na aba (sem onBack) o Voltar do sistema fecha a sheet primeiro, em vez de sair do app. */
-    @Test fun systemBackClosesTheSheetFirstEvenOnTheTab() = runComposeUiTest {
+    @Test fun systemBackClosesTheSheetFirstEvenOnTheTab() = runScreenTest {
         desktopBackHandler = null
         val started = mutableListOf<FreeMatchSetup>()
         open(listOf("sarah"), started)
@@ -78,7 +78,7 @@ class FreeOpponentSheetTest {
     }
 
     /** AC-JOG-13 (QA #792): a linha do tutor mostra o Elo efetivo da dificuldade, não o fixo. */
-    @Test fun tutorRowShowsTheEffectiveEloForTheDifficulty() = runComposeUiTest {
+    @Test fun tutorRowShowsTheEffectiveEloForTheDifficulty() = runScreenTest {
         val started = mutableListOf<FreeMatchSetup>()
         open(listOf("sarah"), started)
         onNodeWithText("Elo 200").assertExists() // Médio

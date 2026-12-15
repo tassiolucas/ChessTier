@@ -6,7 +6,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import androidx.compose.ui.graphics.asSkiaBitmap
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.LocalReduceMotion
@@ -33,6 +33,14 @@ class FichaReplayScreenshotTest {
         File(out, "$name.png").writeBytes(assertNotNull(Image.makeFromBitmap(bmp).encodeToData(EncodedImageFormat.PNG)).bytes)
     }
 
+    /**
+     * Com `mainClock.autoAdvance = false` (Compose 1.9) o clique só muda o estado; a recomposição que troca Pausar por Continuar
+     * acontece no próximo frame, que `waitForIdle` sozinho não gera. Por isso todo clique daqui avança um frame (era o "Continuar não encontrado" do regressivo 49481181370).
+     */
+    private fun androidx.compose.ui.test.ComposeUiTest.tap(text: String) {
+        onNodeWithText(text).performClick(); mainClock.advanceTimeByFrame(); waitForIdle()
+    }
+
     /** Each move needs a recomposition to schedule the next one, so the clock moves one move at a time. */
     private fun androidx.compose.ui.test.ComposeUiTest.playMoves(n: Int) = repeat(n) {
         mainClock.advanceTimeBy(FichaReplay.STEP_MS + 50); waitForIdle()
@@ -45,7 +53,7 @@ class FichaReplayScreenshotTest {
     }
 
     @Test fun playsFromTheStartToTheEndDayAndNight() {
-        for (night in listOf(false, true)) runComposeUiTest {
+        for (night in listOf(false, true)) runScreenTest {
             mainClock.autoAdvance = false
             content(night)
             val tag = if (night) "night" else "day"
@@ -61,35 +69,33 @@ class FichaReplayScreenshotTest {
         }
     }
 
-    @Test fun pauseStopsAndRestartPlaysAgain() = runComposeUiTest {
+    @Test fun pauseStopsAndRestartPlaysAgain() = runScreenTest {
         mainClock.autoAdvance = false
         content(night = false)
         playMoves(1)
-        onNodeWithText("Pausar").performClick()
-        waitForIdle()
+        tap("Pausar")
         onNodeWithText("Continuar").assertExists()
         playMoves(3)
         onNodeWithText("Continuar").assertExists()
-        onNodeWithText("Rever do início").performClick()
-        waitForIdle()
+        tap("Rever do início")
         onNodeWithText("Pausar").assertExists()
     }
 
-    @Test fun labelsFollowTheStateAndTheEndHasOneButton() = runComposeUiTest {
+    @Test fun labelsFollowTheStateAndTheEndHasOneButton() = runScreenTest {
         mainClock.autoAdvance = false
         content(night = false)
         playMoves(1)
         onNodeWithText("Pausar").assertExists(); onNodeWithText("Rever do início").assertExists()
-        onNodeWithText("Pausar").performClick(); waitForIdle()
+        tap("Pausar")
         onNodeWithText("Continuar").assertExists(); onNodeWithText("Pausar").assertDoesNotExist()
-        onNodeWithText("Continuar").performClick(); waitForIdle()
+        tap("Continuar")
         playMoves(replay.sans.size)
         onNodeWithText("Ver de novo").assertExists()
-        onNodeWithText("Ver de novo").performClick(); waitForIdle()
+        tap("Ver de novo")
         onNodeWithText("Pausar").assertExists()
     }
 
-    @Test fun reducedMotionOffersNoPlayback() = runComposeUiTest {
+    @Test fun reducedMotionOffersNoPlayback() = runScreenTest {
         mainClock.autoAdvance = false
         content(night = false, reduce = true)
         playMoves(3)

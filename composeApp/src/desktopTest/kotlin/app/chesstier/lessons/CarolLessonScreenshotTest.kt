@@ -9,7 +9,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import androidx.compose.ui.unit.Density
 import app.chesstier.TrainingFacade
 import app.chesstier.data.InMemoryKeyValueStore
@@ -52,7 +52,7 @@ class CarolLessonScreenshotTest {
         while (!cond() && System.currentTimeMillis() < end) Thread.sleep(50)
     }
 
-    @Test fun lessonOpeningAndHintCarryCarolsLines() = runComposeUiTest {
+    @Test fun lessonOpeningAndHintCarryCarolsLines() = runScreenTest {
         // Perfil real no andar 3 (sem Dev Mode): Sarah e Raffi vencidos, a lição 1 da Carol aberta e ainda não feita.
         val store = InMemoryKeyValueStore()
         runBlocking { DebugSeed(floor = 3, firstSteps = true).apply(store) }
@@ -75,7 +75,7 @@ class CarolLessonScreenshotTest {
     }
 
     /** As outras lições do andar 3 (mate sufocado e armadilhas da abertura): a abertura da Carol na tela, também sem Sarah nem Raffi. */
-    @Test fun otherFloor3LessonsOpenWithCarolsLine() = runComposeUiTest {
+    @Test fun otherFloor3LessonsOpenWithCarolsLine() = runScreenTest {
         val store = InMemoryKeyValueStore()
         runBlocking {
             DebugSeed(floor = 3, firstSteps = true).apply(store)

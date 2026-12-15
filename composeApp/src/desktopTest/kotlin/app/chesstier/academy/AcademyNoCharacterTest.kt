@@ -2,7 +2,7 @@ package app.chesstier.academy
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.academy.openings.FichaBookReader
 import app.chesstier.academy.openings.OpeningsListContent
 import app.chesstier.data.InMemoryKeyValueStore
@@ -30,7 +30,7 @@ class AcademyNoCharacterTest {
         }
     }
 
-    @Test fun homeShowsNoTutorName() = runComposeUiTest {
+    @Test fun homeShowsNoTutorName() = runScreenTest {
         val kv = InMemoryKeyValueStore()
         val state = AcademyCatalog(registeredAcademyAreas(kv)).home(1200, AcademyStore(kv))
         setContent { ChessTierTheme(night = false) { PaperBackground { AcademyHomeScreen(state, onOpenArea = {}, onContinue = {}) } } }
@@ -38,7 +38,7 @@ class AcademyNoCharacterTest {
         assertNoTutorNameOnScreen("Academia home")
     }
 
-    @Test fun openingsListShowsNoTutorName() = runComposeUiTest {
+    @Test fun openingsListShowsNoTutorName() = runScreenTest {
         val book = FichaBookReader.parse(File("src/commonMain/composeResources/files/academy/openings/fichas.json").readText())!!
         setContent {
             ChessTierTheme(night = false) {
@@ -49,7 +49,7 @@ class AcademyNoCharacterTest {
         assertNoTutorNameOnScreen("Aberturas (faixas abertas)")
     }
 
-    @Test fun tacticsHubShowsNoTutorName() = runComposeUiTest {
+    @Test fun tacticsHubShowsNoTutorName() = runScreenTest {
         setContent {
             ChessTierTheme(night = false) {
                 PaperBackground {

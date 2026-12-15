@@ -12,7 +12,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.academy.training.trainingFlowSaver
 import app.chesstier.resources.Res
 import app.chesstier.resources.academy_endgames_play_title
@@ -71,7 +71,7 @@ class ConfigChangeRestorationTest {
     )
 
     @Test
-    fun theOpenEndgameLessonSurvivesARecreation() = runComposeUiTest {
+    fun theOpenEndgameLessonSurvivesARecreation() = runScreenTest {
         val playTitle = runBlocking { getString(Res.string.academy_endgames_play_title) }
         val tester = RecreationTester(this)
         tester.setContent { ChessTierTheme(night = false) { EndgamesRoute(itemId = null, onBack = {}) } }
@@ -84,7 +84,7 @@ class ConfigChangeRestorationTest {
     }
 
     @Test
-    fun theTrainingSessionSurvivesARecreation() = runComposeUiTest {
+    fun theTrainingSessionSurvivesARecreation() = runScreenTest {
         var flow: TrainingFlow? = null
         @Composable fun Probe() {
             flow = rememberSaveable(pack, saver = trainingFlowSaver(pack) { _, _ -> }) {
@@ -106,7 +106,7 @@ class ConfigChangeRestorationTest {
     private fun TrainingFlow.rest() { while (settling != null) settled() }
 
     @Test
-    fun theMistakePanelSurvivesARecreation() = runComposeUiTest {
+    fun theMistakePanelSurvivesARecreation() = runScreenTest {
         var flow: TrainingFlow? = null
         val tester = RecreationTester(this)
         tester.setContent {
@@ -132,7 +132,7 @@ class ConfigChangeRestorationTest {
     }
 
     @Test
-    fun theEloCardSurvivesARecreation() = runComposeUiTest {
+    fun theEloCardSurvivesARecreation() = runScreenTest {
         var flow: TrainingFlow? = null
         val tester = RecreationTester(this)
         tester.setContent {
@@ -165,7 +165,7 @@ class ConfigChangeRestorationTest {
     }
 
     @Test
-    fun theFirstStepsLessonKeepsItsStepAfterARecreation() = runComposeUiTest {
+    fun theFirstStepsLessonKeepsItsStepAfterARecreation() = runScreenTest {
         val intro = runBlocking { getString(Res.string.fs_intro_title) }
         val fromZero = runBlocking { getString(Res.string.fs_start_from_zero) }
         val facade = app.chesstier.TrainingFacade(random = kotlin.random.Random(1), board = app.chesstier.board.MockChessnutBoard())

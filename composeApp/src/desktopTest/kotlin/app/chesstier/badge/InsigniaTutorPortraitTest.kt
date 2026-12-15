@@ -2,7 +2,7 @@ package app.chesstier.badge
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.journey.Conquest
 import app.chesstier.journey.FloorProgress
 import app.chesstier.journey.JourneyProgress
@@ -25,7 +25,7 @@ class InsigniaTutorPortraitTest {
         mapOf("sarah" to Conquest("2026-11-16T10:00:00Z", 1180), "raffi" to Conquest("2026-11-20T10:00:00Z", 1250)),
     )
 
-    @Test fun ac_aul_39_insigniaDetailShowsTheTutorPortrait() = runComposeUiTest {
+    @Test fun ac_aul_39_insigniaDetailShowsTheTutorPortrait() = runScreenTest {
         for (id in listOf("sarah", "raffi")) {
             val item = collectibles(journey).first { it.opponentId == id }
             setContent { ChessTierTheme(night = false) { PaperBackground { CollectibleDetail(item, 12, onBack = {}) } } }
@@ -33,7 +33,7 @@ class InsigniaTutorPortraitTest {
         }
     }
 
-    @Test fun ac_aul_39_badgeEarnedShowsTheTutorPortrait() = runComposeUiTest {
+    @Test fun ac_aul_39_badgeEarnedShowsTheTutorPortrait() = runScreenTest {
         val floorOne = JourneyProgress(listOf(FloorProgress.ChallengeOpen(4)) + List(Roster.FLOORS - 1) { FloorProgress.Locked })
         val state = assertNotNull(resolveChallenge(floorOne, 1, 1.0, 512)?.badge)
         setContent { ChessTierTheme(night = false) { PaperBackground { BadgeEarnedScreen(state, onContinue = {}) } } }

@@ -6,7 +6,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.Density
 import app.chesstier.data.InMemoryKeyValueStore
 import app.chesstier.journey.BoardPreference
@@ -51,7 +50,7 @@ class BoardPickerScreenshotTest {
     }
 
     @Test
-    fun tapAppliesAndPersistsWithNoticeAndNoUseButton() = runComposeUiTest {
+    fun tapAppliesAndPersistsWithNoticeAndNoUseButton() = runScreenTest {
         val store = InMemoryKeyValueStore()
         val preference = BoardPreference(store)
         setContent {
@@ -67,7 +66,7 @@ class BoardPickerScreenshotTest {
     }
 
     @Test
-    fun welcomeKeepsStartButtonAndOnlyMarksOnTap() = runComposeUiTest {
+    fun welcomeKeepsStartButtonAndOnlyMarksOnTap() = runScreenTest {
         val store = InMemoryKeyValueStore()
         val preference = BoardPreference(store)
         var done: CommonBoardSet? = null
@@ -88,7 +87,7 @@ class BoardPickerScreenshotTest {
     }
 
     @Test
-    fun tapClosesPickerAfterNotice() = runComposeUiTest {
+    fun tapClosesPickerAfterNotice() = runScreenTest {
         val preference = BoardPreference(InMemoryKeyValueStore())
         var closed = 0
         setContent {
