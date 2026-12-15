@@ -53,7 +53,7 @@ class WorkflowTestFlightTest(unittest.TestCase):
         self.assertRegex(self.t, r"\^\(main\|rc-")
 
     def test_runner_timeout_e_fila(self):
-        self.assertRegex(self.t, r"(?m)runs-on:\s*macos-26\s*$")  # AC-REL-13: SDK do iOS 26 (Xcode 26) exigido pela App Store
+        self.assertRegex(self.t, r"(?m)runs-on:\s*macos-15\s*$")  # AC-REL-13: macos-15 com o Xcode 26 selecionado; SDK do iOS 26 exigido pela App Store
         self.assertRegex(self.t, r"(?m)^    timeout-minutes:\s*40\s*$")
         m = re.search(r"^concurrency:\n(.*?)(?=^\S)", self.t, re.S | re.M)
         self.assertIsNotNone(m)
@@ -433,7 +433,7 @@ class DocTestFlightTest(unittest.TestCase):
                              PERFIL, "Apple Distribution", "c0f42741-dc5d-4181-b606-4159dd929e86", "assinatura manual", "base64"):
             self.assertIn(k, t)
         self.assertNotRegex(t, r"BEGIN PRIVATE KEY")
-        self.assertNotIn("macOS 15", t)  # o runner é o macos-26
+        self.assertIn("Xcode 26", t)  # o runner é o macos-15 com o Xcode 26 selecionado
 
 
 class LivroDeAceiteTest(unittest.TestCase):

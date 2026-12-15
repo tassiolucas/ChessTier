@@ -30,7 +30,8 @@ concurrency:
 
 jobs:
   testflight:
-    runs-on: macos-26
+    # macos-15 (imagem com o Xcode 26.x instalado; o passo seguinte o seleciona): o macos-26 ficou sem máquina livre em 15/12 (4 jobs cancelados sem começar).
+    runs-on: macos-15
     timeout-minutes: 40
     steps:
       # Antes de baixar o código: a ref vem de quem dispara, então só entra main ou tag rc-* (via env, nunca interpolada no script).
