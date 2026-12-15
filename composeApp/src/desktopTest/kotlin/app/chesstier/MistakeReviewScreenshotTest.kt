@@ -26,7 +26,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.runComposeUiTest
 import kotlin.test.assertEquals
 import java.io.File
 import kotlin.random.Random
@@ -92,7 +91,7 @@ class MistakeReviewScreenshotTest {
         everyShape("por-tema") { Column(Modifier.padding(16.dp)) { MistakeThemeList(groups, onPick = {}) } }
 
     /** AC-TRE-16: a theme with something due is tappable and picks that theme; "Revisar tudo" picks none; an up-to-date theme does nothing. */
-    @Test fun tappingRowsPicksTheTheme() = runComposeUiTest {
+    @Test fun tappingRowsPicksTheTheme() = runScreenTest {
         val picked = mutableListOf<String?>()
         setContent { ChessTierTheme(night = false) { PaperBackground { MistakeThemeList(groups, onPick = { picked += it }) } } }
         onNodeWithTag(themeRowTag("Garfo")).performClick()
@@ -121,7 +120,7 @@ class MistakeReviewScreenshotTest {
     }
 
     /** AC-AUL-39: com o tutor do andar 2 fornecido pelo app, o Treino livre fala com o Raffi, não com a Sarah. */
-    @Test fun ac_aul_39_mistakeReviewOnFloor2ShowsRaffi() = runComposeUiTest {
+    @Test fun ac_aul_39_mistakeReviewOnFloor2ShowsRaffi() = runScreenTest {
         val facade = facadeWithGarfo()
         setContent {
             androidx.compose.runtime.CompositionLocalProvider(app.chesstier.ui.lessons.LocalLessonTutor provides app.chesstier.lessons.TutorLessons.RAFFI) {
@@ -134,7 +133,7 @@ class MistakeReviewScreenshotTest {
     }
 
     /** AC-TRE-16: "Voltar" da tela, no meio da revisão de um tema, volta à LISTA de temas e não sai do Treino livre. */
-    @Test fun screenBackInTheMiddleOfAThemeReturnsToTheList() = runComposeUiTest {
+    @Test fun screenBackInTheMiddleOfAThemeReturnsToTheList() = runScreenTest {
         val facade = facadeWithGarfo()
         var left = false
         setContent { ChessTierTheme(night = false) { PaperBackground { MistakeReviewScreen(facade, onBack = { left = true }, onPlay = {}) } } }
@@ -150,7 +149,7 @@ class MistakeReviewScreenshotTest {
     }
 
     /** AC-TRE-16: o Voltar do sistema (Back) no meio da revisão também volta à lista, e na lista cai para o Back da navegação. */
-    @Test fun systemBackInTheMiddleOfAThemeReturnsToTheList() = runComposeUiTest {
+    @Test fun systemBackInTheMiddleOfAThemeReturnsToTheList() = runScreenTest {
         val facade = facadeWithGarfo()
         desktopBackHandler = null
         setContent { ChessTierTheme(night = false) { PaperBackground { MistakeReviewScreen(facade, onBack = {}, onPlay = {}) } } }
@@ -175,7 +174,7 @@ class MistakeReviewScreenshotTest {
     }
 
     /** AC-TRE-16 (#694): depois de Voltar, tocar noutro tema abre ESSE tema, não o que ficou aberto antes. */
-    @Test fun tappingAnotherThemeAfterBackOpensThatTheme() = runComposeUiTest {
+    @Test fun tappingAnotherThemeAfterBackOpensThatTheme() = runScreenTest {
         val facade = facadeWithTwoThemes()
         setContent { ChessTierTheme(night = false) { PaperBackground { MistakeReviewScreen(facade, onBack = {}, onPlay = {}) } } }
         onNodeWithTag(themeRowTag("Garfo")).performClick()
@@ -192,7 +191,7 @@ class MistakeReviewScreenshotTest {
     }
 
     /** AC-TRE-16: com uma partida livre aberta, tocar num tema abre a revisão mesmo assim e a partida continua salva. */
-    @Test fun tappingAThemeWithAFreeGameOpenStillOpensTheReview() = runComposeUiTest {
+    @Test fun tappingAThemeWithAFreeGameOpenStillOpensTheReview() = runScreenTest {
         val facade = facadeWithTwoThemes()
         runBlocking { facade.startGame(app.chesstier.game.PlayerColor.WHITE) }
         check(facade.gameActive.value) { "the free game has to be open for this test" }
@@ -205,7 +204,7 @@ class MistakeReviewScreenshotTest {
     }
 
     /** AC-TRE-16: "Revisar tudo" com partida aberta também abre. */
-    @Test fun reviewAllWithAFreeGameOpenStillOpensTheReview() = runComposeUiTest {
+    @Test fun reviewAllWithAFreeGameOpenStillOpensTheReview() = runScreenTest {
         val facade = facadeWithTwoThemes()
         runBlocking { facade.startGame(app.chesstier.game.PlayerColor.WHITE) }
         check(facade.gameActive.value)

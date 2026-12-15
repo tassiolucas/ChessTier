@@ -2,7 +2,7 @@ package app.chesstier.lessons
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.lessons.LessonVoice
 import app.chesstier.ui.lessons.LocalLessonVoice
@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 class SarahSaysTest {
     private fun spoken(vararg texts: Pair<String, Boolean>): List<Pair<String, Boolean>> {
         val said = mutableListOf<Pair<String, Boolean>>()
-        runComposeUiTest {
+        runScreenTest {
             setContent {
                 ChessTierTheme(night = false) {
                     CompositionLocalProvider(LocalLessonVoice provides LessonVoice({ text, aloud -> said += text to aloud }, cue = null, showAllAtOnce = true)) {
@@ -35,7 +35,7 @@ class SarahSaysTest {
         assertEquals(listOf("Sua vez: ache o lance." to false), spoken("Sua vez: ache o lance." to false))
 
     @Test fun withoutVoiceTheBubbleIsStaticAndNothingIsSpoken() {
-        runComposeUiTest {
+        runScreenTest {
             setContent { ChessTierTheme(night = false) { TutorSays("Sem voz aqui.") } }
             waitForIdle()
         }

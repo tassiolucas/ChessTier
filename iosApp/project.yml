@@ -27,6 +27,9 @@ targets:
         CADisableMinimumFrameDurationOnPhone: true
         # App Store Connect: só usa HTTPS/criptografia padrão do sistema (isenta); sem isto o TestFlight pergunta a cada build. AC-REL-13.
         ITSAppUsesNonExemptEncryption: false
+        # AC-REL-14: o app Arquivos mostra Documents/crash-last.txt (relatório do último crash), sem precisar de Mac.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
     preBuildScripts:
       - name: Compilar framework KMP e recursos do Compose (Gradle)
         basedOnDependencyAnalysis: false

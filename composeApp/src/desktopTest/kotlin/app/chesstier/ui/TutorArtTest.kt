@@ -7,7 +7,7 @@ import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import androidx.compose.ui.unit.dp
 import app.chesstier.coach.reaction.Expression
 import app.chesstier.journey.Roster
@@ -89,13 +89,13 @@ class TutorArtTest {
 
     /** The placeholder fills the box of the portrait it replaces and shows the initial, in every tutor of floors 3-12, day and night. */
     @Test fun ac_aul_39_placeholderFillsItsBoxAndShowsTheTutorEveryFloor() {
-        for (o in Roster.all.filter { it.floor in 3..12 }) for (night in listOf(false, true)) runComposeUiTest {
+        for (o in Roster.all.filter { it.floor in 3..12 }) for (night in listOf(false, true)) runScreenTest {
             setContent { ChessTierTheme(night = night) { TutorPlaceholder(o.name, Modifier.size(95.dp, 128.dp)) } }
             onNodeWithTag("tutor-placeholder-${o.id}").assertWidthIsEqualTo(95.dp).assertHeightIsEqualTo(128.dp)
         }
     }
 
-    @Test fun ac_aul_39_placeholderCaptionShowsThePose() = runComposeUiTest {
+    @Test fun ac_aul_39_placeholderCaptionShowsThePose() = runScreenTest {
         setContent { ChessTierTheme { TutorPlaceholder("Carol", Modifier.size(95.dp, 128.dp), caption = "pensando…") } }
         onNodeWithText("pensando…").assertExists()
     }

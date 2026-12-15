@@ -4,7 +4,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.PaperBackground
 import app.chesstier.ui.lessons.FIRST_STEPS_CARD_TAG
@@ -30,7 +30,7 @@ class FirstStepsEntryTest {
     }
 
     @Test
-    fun theCardShowsTheDoneMarkOnlyAfterFirstSteps() = runComposeUiTest {
+    fun theCardShowsTheDoneMarkOnlyAfterFirstSteps() = runScreenTest {
         var progress = LessonProgress()
         setContent { ChessTierTheme(night = false) { PaperBackground { LessonsContent(TutorLessons.SARAH, progress, {}, {}, onOpenFirstSteps = {}) } } }
         waitForIdle()
@@ -39,7 +39,7 @@ class FirstStepsEntryTest {
     }
 
     @Test
-    fun theCardShowsTheCheckWhenFirstStepsIsDone() = runComposeUiTest {
+    fun theCardShowsTheCheckWhenFirstStepsIsDone() = runScreenTest {
         val progress = LessonProgress(firstSteps = true)
         setContent { ChessTierTheme(night = false) { PaperBackground { LessonsContent(TutorLessons.SARAH, progress, {}, {}, onOpenFirstSteps = {}) } } }
         waitForIdle()

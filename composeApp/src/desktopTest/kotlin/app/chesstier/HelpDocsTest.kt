@@ -13,7 +13,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import app.chesstier.board.MockChessnutBoard
@@ -60,7 +59,7 @@ class HelpDocsTest {
     }
 
     @Test
-    fun `AC-LAY-15 settings menu has the Ajuda e documentacao row that opens help`() = runComposeUiTest {
+    fun `AC-LAY-15 settings menu has the Ajuda e documentacao row that opens help`() = runScreenTest {
         var opened = 0
         val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard())
         setContent {
@@ -73,7 +72,7 @@ class HelpDocsTest {
     }
 
     @Test
-    fun `AC-REL-11 AC-LAY-15 settings menu keeps both the heavy download option and the Ajuda row`() = runComposeUiTest {
+    fun `AC-REL-11 AC-LAY-15 settings menu keeps both the heavy download option and the Ajuda row`() = runScreenTest {
         val facade = TrainingFacade(random = Random(1), board = MockChessnutBoard())
         setContent {
             ChessTierTheme(night = false) {
@@ -85,7 +84,7 @@ class HelpDocsTest {
     }
 
     @Test
-    fun `AC-LAY-15 help scrolls to the last paragraph at 360x640 with font 1_3`() = runComposeUiTest {
+    fun `AC-LAY-15 help scrolls to the last paragraph at 360x640 with font 1_3`() = runScreenTest {
         setContent {
             CompositionLocalProvider(LocalDensity provides Density(1f, fontScale = 1.3f)) {
                 ChessTierTheme(night = true) { Box(Modifier.size(360.dp, 640.dp)) { HelpScreen(onBack = {}) } }

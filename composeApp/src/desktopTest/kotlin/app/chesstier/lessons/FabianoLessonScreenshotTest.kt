@@ -9,7 +9,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import androidx.compose.ui.unit.Density
 import app.chesstier.TrainingFacade
 import app.chesstier.data.InMemoryKeyValueStore
@@ -52,7 +52,7 @@ class FabianoLessonScreenshotTest {
         while (!cond() && System.currentTimeMillis() < end) Thread.sleep(50)
     }
 
-    @Test fun lessonOpeningAndHintCarryFabianosLines() = runComposeUiTest {
+    @Test fun lessonOpeningAndHintCarryFabianosLines() = runScreenTest {
         // Perfil real no andar 12 (sem Dev Mode): Sarah até a Raphael vencidos, a lição 1 do Fabiano aberta e ainda não feita.
         val store = InMemoryKeyValueStore()
         runBlocking { DebugSeed(floor = 12, firstSteps = true).apply(store) }
@@ -75,7 +75,7 @@ class FabianoLessonScreenshotTest {
     }
 
     /** As outras lições do andar 12 (final de torre de elite): a abertura do Fabiano na tela, também sem nenhum outro tutor. */
-    @Test fun otherFloor12LessonsOpenWithFabianosLine() = runComposeUiTest {
+    @Test fun otherFloor12LessonsOpenWithFabianosLine() = runScreenTest {
         val store = InMemoryKeyValueStore()
         runBlocking {
             DebugSeed(floor = 12, firstSteps = true).apply(store)

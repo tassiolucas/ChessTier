@@ -6,7 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import androidx.compose.ui.unit.dp
 import app.chesstier.TrainingFacade
 import app.chesstier.board.MockChessnutBoard
@@ -27,7 +27,7 @@ import kotlin.test.assertEquals
  */
 @OptIn(ExperimentalTestApi::class)
 class LessonTutorOfFloorTest {
-    @Test fun openingARaffiLessonShowsRaffiNotSarah() = runComposeUiTest {
+    @Test fun openingARaffiLessonShowsRaffiNotSarah() = runScreenTest {
         val facade = TrainingFacade(board = MockChessnutBoard(), random = Random(1), lessonPacks = { readLessonPack(it) }, puzzleBankLoader = createPuzzleBankLoader())
         runBlocking { facade.initialize(); facade.completeFirstSteps(); facade.confirmDevMode() } // Dev Mode só abre o andar 2
         val trail = TutorLessons.RAFFI
@@ -40,7 +40,7 @@ class LessonTutorOfFloorTest {
         assertEquals(0, onAllNodesWithText("Sarah").fetchSemanticsNodes().size, "Sarah must not tutor floor 2")
     }
 
-    @Test fun listHeaderAndDescriptionBelongToTheFloor() = runComposeUiTest {
+    @Test fun listHeaderAndDescriptionBelongToTheFloor() = runScreenTest {
         setContent { ChessTierTheme(night = false) { Box(Modifier.size(390.dp, 900.dp)) { LessonsContent(TutorLessons.RAFFI, LessonProgress(completed = 0), onOpenStop = {}, onBack = {}) } } }
         waitForIdle()
         onNodeWithText("ANDAR 2 · ELO 400–800").assertExists()

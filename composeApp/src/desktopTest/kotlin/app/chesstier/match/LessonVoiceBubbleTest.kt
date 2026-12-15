@@ -9,7 +9,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.lessons.firststeps.FirstStepsFlow
 import app.chesstier.speech.SpeechCue
 import app.chesstier.speech.pack.VoiceAlignment
@@ -40,7 +40,7 @@ class LessonVoiceBubbleTest {
     }
 
     @Test
-    fun theLessonLineIsSpokenAndTheBubbleFollowsTheAudio() = runComposeUiTest {
+    fun theLessonLineIsSpokenAndTheBubbleFollowsTheAudio() = runScreenTest {
         mainClock.autoAdvance = false
         val spoken = mutableListOf<String>()
         var cue by mutableStateOf<SpeechCue?>(null)
@@ -71,7 +71,7 @@ class LessonVoiceBubbleTest {
     }
 
     @Test
-    fun theBubbleOnlyAppearsOnceItsAudioIsReady() = runComposeUiTest {
+    fun theBubbleOnlyAppearsOnceItsAudioIsReady() = runScreenTest {
         mainClock.autoAdvance = false
         var shown by mutableStateOf<String?>(null)
         setContent {

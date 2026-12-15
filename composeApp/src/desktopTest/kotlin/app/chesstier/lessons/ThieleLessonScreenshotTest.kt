@@ -9,7 +9,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import androidx.compose.ui.unit.Density
 import app.chesstier.TrainingFacade
 import app.chesstier.data.InMemoryKeyValueStore
@@ -52,7 +52,7 @@ class ThieleLessonScreenshotTest {
         while (!cond() && System.currentTimeMillis() < end) Thread.sleep(50)
     }
 
-    @Test fun lessonOpeningAndHintCarryThieleLines() = runComposeUiTest {
+    @Test fun lessonOpeningAndHintCarryThieleLines() = runScreenTest {
         // Perfil real no andar 9 (sem Dev Mode): os tutores dos andares 1 a 7 vencidos, a lição 1 da Thiele aberta e ainda não feita.
         val store = InMemoryKeyValueStore()
         runBlocking { DebugSeed(floor = 9, firstSteps = true).apply(store) }
@@ -75,7 +75,7 @@ class ThieleLessonScreenshotTest {
     }
 
     /** Outra lição do andar 9 (torre contra bispo ou cavalo): a abertura da Thiele na tela, também sem Sarah, Raffi, Lygia, Vitor nem Laura. */
-    @Test fun otherFloor8LessonsOpenWithThieleLine() = runComposeUiTest {
+    @Test fun otherFloor8LessonsOpenWithThieleLine() = runScreenTest {
         val store = InMemoryKeyValueStore()
         runBlocking {
             DebugSeed(floor = 9, firstSteps = true).apply(store)

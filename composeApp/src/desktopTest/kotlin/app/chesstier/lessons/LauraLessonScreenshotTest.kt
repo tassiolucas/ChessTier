@@ -9,7 +9,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import androidx.compose.ui.unit.Density
 import app.chesstier.TrainingFacade
 import app.chesstier.data.InMemoryKeyValueStore
@@ -52,7 +52,7 @@ class LauraLessonScreenshotTest {
         while (!cond() && System.currentTimeMillis() < end) Thread.sleep(50)
     }
 
-    @Test fun lessonOpeningAndHintCarryLauraLines() = runComposeUiTest {
+    @Test fun lessonOpeningAndHintCarryLauraLines() = runScreenTest {
         // Perfil real no andar 8 (sem Dev Mode): os tutores dos andares 1 a 7 vencidos, a lição 1 da Laura aberta e ainda não feita.
         val store = InMemoryKeyValueStore()
         runBlocking { DebugSeed(floor = 8, firstSteps = true).apply(store) }
@@ -75,7 +75,7 @@ class LauraLessonScreenshotTest {
     }
 
     /** Outra lição do andar 8 (rompimento de peões): a abertura da Laura na tela, também sem Sarah, Raffi, Lygia nem Vitor. */
-    @Test fun otherFloor8LessonsOpenWithLauraLine() = runComposeUiTest {
+    @Test fun otherFloor8LessonsOpenWithLauraLine() = runScreenTest {
         val store = InMemoryKeyValueStore()
         runBlocking {
             DebugSeed(floor = 8, firstSteps = true).apply(store)

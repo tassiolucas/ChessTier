@@ -9,7 +9,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import androidx.compose.ui.unit.Density
 import app.chesstier.TrainingFacade
 import app.chesstier.data.InMemoryKeyValueStore
@@ -52,7 +52,7 @@ class IgorLessonScreenshotTest {
         while (!cond() && System.currentTimeMillis() < end) Thread.sleep(50)
     }
 
-    @Test fun lessonOpeningAndHintCarryIgorsLines() = runComposeUiTest {
+    @Test fun lessonOpeningAndHintCarryIgorsLines() = runScreenTest {
         // Perfil real no andar 10 (sem Dev Mode): Sarah até a Thiele vencidos, a lição 1 do Igor aberta e ainda não feita.
         val store = InMemoryKeyValueStore()
         runBlocking { DebugSeed(floor = 10, firstSteps = true).apply(store) }
@@ -75,7 +75,7 @@ class IgorLessonScreenshotTest {
     }
 
     /** As outras lições do andar 10 (rei ativo no final): a abertura do Igor na tela, também sem Sarah, Raffi, Lygia nem Vitor nem Kamila. */
-    @Test fun otherFloor10LessonsOpenWithIgorsLine() = runComposeUiTest {
+    @Test fun otherFloor10LessonsOpenWithIgorsLine() = runScreenTest {
         val store = InMemoryKeyValueStore()
         runBlocking {
             DebugSeed(floor = 10, firstSteps = true).apply(store)

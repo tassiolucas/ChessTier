@@ -12,7 +12,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.chess.ChessGame
 import app.chesstier.training.pack.TrainingPackReader
 import app.chesstier.training.session.SettleTiming
@@ -22,6 +22,7 @@ import app.chesstier.training.session.TrainingView
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.LocalSlideProbe
 import java.io.File
+import kotlin.time.Duration.Companion.minutes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -40,7 +41,7 @@ abstract class TrainingMotionRig {
 
     internal class Rig(val flow: TrainingFlow, val session: TrainingSession, val glides: MutableList<Glide>, val ticks: () -> Unit)
 
-    internal fun runRig(body: androidx.compose.ui.test.ComposeUiTest.(Rig) -> Unit) = runComposeUiTest {
+    internal fun runRig(body: androidx.compose.ui.test.ComposeUiTest.(Rig) -> Unit) = runScreenTest() { // Compose 1.8+ impõe 60 s por teste; a linha inteira do treino leva mais que isso
         mainClock.autoAdvance = false
         val session = checkNotNull(TrainingSession.of(pack))
         val flow = TrainingFlow(pack, session).also { it.start() }

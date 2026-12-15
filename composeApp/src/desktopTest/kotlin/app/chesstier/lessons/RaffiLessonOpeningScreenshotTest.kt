@@ -3,7 +3,7 @@ package app.chesstier.lessons
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.runComposeUiTest
+import app.chesstier.runScreenTest
 import app.chesstier.TrainingFacade
 import app.chesstier.board.MockChessnutBoard
 import app.chesstier.data.InMemoryKeyValueStore
@@ -25,7 +25,7 @@ import kotlin.test.Test
  */
 @OptIn(ExperimentalTestApi::class, ExperimentalComposeUiApi::class)
 class RaffiLessonOpeningScreenshotTest {
-    @Test fun afterThePresentationLesson1OpensWithRaffisOpeningLine() = runComposeUiTest {
+    @Test fun afterThePresentationLesson1OpensWithRaffisOpeningLine() = runScreenTest {
         val store = InMemoryKeyValueStore()
         runBlocking { DebugSeed(floor = 2, firstSteps = true).apply(store) }
         val facade = TrainingFacade(board = MockChessnutBoard(), random = Random(1), progress = LocalProgressRepository(store), lessonPacks = { readLessonPack(it) }, puzzleBankLoader = createPuzzleBankLoader())
