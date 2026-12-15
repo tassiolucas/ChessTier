@@ -1,12 +1,12 @@
 package app.chesstier.lessons
 
+import app.chesstier.runScreenTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import app.chesstier.lessons.firststeps.FirstStepsFlow
 import app.chesstier.lessons.firststeps.FirstStepsStage
@@ -23,7 +23,7 @@ import kotlin.test.assertTrue
  */
 @OptIn(ExperimentalTestApi::class)
 class FirstStepsFinishNoRepeatedPhotoTest {
-    @Test fun ac_aul_42_finishScreenShowsSarahOnlyOnce() = runComposeUiTest {
+    @Test fun ac_aul_42_finishScreenShowsSarahOnlyOnce() = runScreenTest {
         setContent {
             ChessTierTheme(night = true) {
                 PaperBackground { FirstStepsContent(FirstStepsFlow(stage = FirstStepsStage.FINISH), {}, {}, {}) }
