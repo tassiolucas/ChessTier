@@ -1,7 +1,6 @@
 package app.chesstier.ui.lessons.firststeps
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,7 +38,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -93,7 +91,6 @@ import app.chesstier.ui.lessons.SegmentBar
 import app.chesstier.ui.match.CoachRow
 import app.chesstier.ui.match.GameHeader
 import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -773,10 +770,7 @@ private fun FinishStage(onBack: () -> Unit, onNextLesson: () -> Unit) = Frame(
     },
 ) {
     Title(stringResource(Res.string.fs_done_title))
-    // Her profile photo, kept in the picture's own proportion (never stretched), on the Sarah floor colour.
-    Box(Modifier.fillMaxWidth().height(180.dp).background(sarahFloor()), contentAlignment = Alignment.Center) {
-        Image(painterResource(Res.drawable.sarah_profile), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
-    }
+    // AC-AUL-42 (#933): Sarah appears once, in the coach row below; no big photo of her here.
     Sarah(stringResource(Res.string.fs_done_speech))
     Card(strong = true) {
         SectionLabel(stringResource(Res.string.fs_done_learned))
@@ -791,9 +785,6 @@ private fun FinishStage(onBack: () -> Unit, onNextLesson: () -> Unit) = Frame(
     }
     Subtitle(stringResource(Res.string.fs_done_next))
 }
-
-@Composable
-private fun sarahFloor(): Color = if (ChessTier.colors.background.red < 0.5f) Color(0xFF8A9E94) else Color(0xFFB6C4B3)
 
 @Composable
 private fun TestStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit, onBack: () -> Unit, onNextLesson: () -> Unit) {
