@@ -50,7 +50,6 @@ import app.chesstier.journey.board
 import app.chesstier.ui.lessons.LessonPuzzleScreen
 import app.chesstier.ui.lessons.firststeps.FirstStepsScreen
 import app.chesstier.resources.Res
-import app.chesstier.resources.lesson_first_steps_passed
 import app.chesstier.resources.mistake_theme_opening
 import org.jetbrains.compose.resources.stringResource
 import app.chesstier.ui.home.HomeHubScreen
@@ -178,7 +177,6 @@ fun ChessTierApp(
       }
     }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    var firstStepsNotice by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     // The tutor's card: her video the first time, the lessons afterwards (#283).
     val openTutorCard: () -> Unit = {
         scope.launch {
@@ -322,10 +320,9 @@ fun ChessTierApp(
                                 val trailProgress by facade.trail.collectAsState()
                                 LessonsContent(
                                     TutorLessons.SARAH, trailProgress,
-                                    onOpenStop = { stop -> firstStepsNotice = false; openStop(TutorLessons.SARAH, trailProgress, stop) },
-                                    onBack = { firstStepsNotice = false; goBack() },
-                                    onOpenFirstSteps = { firstStepsNotice = false; stack = stack.push(Destination.FirstSteps) },
-                                    notice = if (firstStepsNotice) stringResource(Res.string.lesson_first_steps_passed) else null,
+                                    onOpenStop = { stop -> openStop(TutorLessons.SARAH, trailProgress, stop) },
+                                    onBack = goBack,
+                                    onOpenFirstSteps = { stack = stack.push(Destination.FirstSteps) },
                                     // Only the boss, and only once every stop is done (bossIntro is null before that).
                                     onOpenBoss = { trailProgress.intro(TutorLessons.SARAH)?.let { stack = stack.push(it) } },
                                     startAt = (launchAction as? app.chesstier.navigation.LaunchAction.ScrollLessons)?.end, // debug `scroll=`
@@ -347,11 +344,6 @@ fun ChessTierApp(
                                 onNextLesson = {
                                     goBack()
                                     TutorLessons.SARAH.lessons.firstOrNull()?.let { enterStop(it, TutorLessons.SARAH) }
-                                },
-                                // Passed the "Já sei jogar" test: straight to the list, lição 1 open, a short notice there.
-                                onTestPassed = {
-                                    firstStepsNotice = true
-                                    goBack()
                                 },
                             )
                             Destination.LessonReview -> app.chesstier.ui.lessons.MistakeReviewScreen(facade, onBack = goBack, onPlay = { stack = stack.selectTab(Destination.FreePlay) })

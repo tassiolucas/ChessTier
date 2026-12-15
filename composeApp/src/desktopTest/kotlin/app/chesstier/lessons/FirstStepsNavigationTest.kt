@@ -25,12 +25,13 @@ import kotlin.random.Random
 import kotlin.test.Test
 
 /**
- * #527: "Primeiros passos" is its own card on the list; passing the "Já sei jogar" test goes straight back to the list with lição 1 open.
+ * #527: "Primeiros passos" is its own card on the list; passing the "Já sei jogar" test ends on a celebration screen (#935).
  */
 @OptIn(ExperimentalTestApi::class)
 class FirstStepsNavigationTest {
+    /** AC-AUL-43 (#935): hit all 3 -> completion screen (not the list) -> "Ir para a primeira lição" opens lição 1. */
     @Test
-    fun theTestGoesStraightToTheListWithLessonOneOpen() = runComposeUiTest {
+    fun ac_aul_43_passingTheTestShowsTheCelebrationThenOpensLessonOne() = runComposeUiTest {
         val facade = TrainingFacade(random = Random(1), board = SimulatedChessnutBoard(connected = false))
         mainClock.autoAdvance = false // the app has endless animations: advance the clock by hand
         setContent { ChessTierApp(facade, initialStack = BackStack().push(Destination.TutorLessons), introEnabled = false) }
@@ -46,16 +47,20 @@ class FirstStepsNavigationTest {
         until("Posição 1 de 3")
 
         for ((i, puzzle) in CapturePuzzle.TEST.withIndex()) {
-            until("Posição ${i + 1} de 3", "Acertou as 3!")
+            until("Posição ${i + 1} de 3", "Primeiros passos concluídos pelo teste")
             tapSquare(puzzle.from)
             tapSquare(puzzle.target)
         }
-        // No "Você já sabe jogar!" screen: the list, with a short notice, and lesson one open.
-        until("Acertou as 3! A primeira lição está liberada.")
-        check(!shown("Você já sabe jogar!")) { "the intermediate screen is gone" }
-        check(!shown("Ir para a primeira lição"))
+        // The celebration screen, not the bare list: title, Sarah's line, both buttons.
+        until("Primeiros passos concluídos pelo teste")
+        check(!shown("Acertou as 3! A primeira lição está liberada.")) { "the bare notice on the list is gone" }
+        check(shown("Voltar às lições"))
         check(facade.trail.value.firstStepsDone)
         check(facade.trail.value.completed == 0)
+
+        onNodeWithText("Ir para a primeira lição").performClick()
+        until("Como andam torre, bispo e dama") // lição 1 of the Sarah (Rua dos Gatos), straight from the celebration
+        check(!shown("Primeiros passos concluídos pelo teste"))
     }
 
     /** Advances the test clock (and lets async resources load) until one of [texts] is on screen. */

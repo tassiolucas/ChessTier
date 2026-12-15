@@ -36,6 +36,7 @@ class FirstStepsScreenshotTest {
             "6b-captura-dica2" to FirstStepsFlow(stage = FirstStepsStage.CAPTURE, hints = 2),
             "7a-fim" to FirstStepsFlow(stage = FirstStepsStage.FINISH),
             "7b-teste" to FirstStepsFlow().startTest(),
+            "7c-teste-passou" to FirstStepsFlow(stage = FirstStepsStage.TEST, testIndex = 2, outcome = app.chesstier.lessons.firststeps.CaptureOutcome.RIGHT),
         )
     }
 
@@ -43,7 +44,10 @@ class FirstStepsScreenshotTest {
         val density = 2.5f
         val scene = ImageComposeScene((360 * density).toInt(), (640 * density).toInt(), Density(density, font)) {
             ChessTierTheme(night = night) {
-                PaperBackground { FirstStepsContent(flow, {}, {}, {}) }
+                // The celebration screen is shot with "Reduzir movimento" on: its final frame at once, not mid-entrance.
+                androidx.compose.runtime.CompositionLocalProvider(app.chesstier.ui.LocalReduceMotion provides name.startsWith("7c")) {
+                    PaperBackground { FirstStepsContent(flow, {}, {}, {}) }
+                }
             }
         }
         scene.render(0) // first frame lays out; the scroll state (fade) is only known from the second one
@@ -66,12 +70,12 @@ class FirstStepsScreenshotTest {
         }
     }
 
-    /** The lesson list with the "Primeiros passos" card (open, then done with the "Já sei jogar" notice) in day/night. */
+    /** The lesson list with the "Primeiros passos" card (open, then done) in day/night. */
     @Test
     fun theListShowsThePrimeirosPassosCardOutsideTheFifteen() {
         for ((name, progress, notice) in listOf(
             Triple("lista-nova", LessonProgress(), null),
-            Triple("lista-pulou", LessonProgress(firstSteps = true), "Acertou as 3! A primeira lição está liberada."),
+            Triple("lista-pulou", LessonProgress(firstSteps = true), null),
         )) for (night in listOf(false, true)) {
             val density = 1.5f
             // 360 dp wide and tall enough for the whole list: the card sits at the foot, under lesson 1
