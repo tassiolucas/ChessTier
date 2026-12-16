@@ -5,6 +5,7 @@ import app.chesstier.puzzle.LessonPack
 import app.chesstier.puzzle.LessonPosition
 import app.chesstier.puzzle.PuzzleBankLoader
 import app.chesstier.resources.Res
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 
@@ -13,9 +14,9 @@ const val PUZZLES_PATH = "files/puzzles/puzzles.tsv"
 
 /** Reads and parses the ~12k puzzles on `Dispatchers.Default`, never on Main; the facade starts it on `initialize()`. */
 @OptIn(ExperimentalResourceApi::class)
-fun createPuzzleBankLoader() = PuzzleBankLoader(
+fun createPuzzleBankLoader(dispatcher: CoroutineDispatcher = Dispatchers.Default) = PuzzleBankLoader(
     read = { Res.readBytes(PUZZLES_PATH).decodeToString() },
-    dispatcher = Dispatchers.Default,
+    dispatcher = dispatcher,
 )
 
 /** Lesson position pack of one floor (`tools/puzzles/build_floors.py`) plus its built endgames (`floor-NN-built.tsv`, optional); null if the floor has no pack or it is invalid. */
