@@ -430,7 +430,7 @@ class GameLoop(
             if (finished) {
                 announceGameOver()
             } else {
-                mutex.withLock { phase = GamePhase.WAITING_USER }
+                mutex.withLock { if (phase != GamePhase.GAME_OVER) phase = GamePhase.WAITING_USER }
                 emit("your_turn", mapOf("message" to "Sua vez. Mova uma peça."))
             }
             return
@@ -480,13 +480,15 @@ class GameLoop(
         val move = try {
             engine.bestMove(position)
         } catch (error: Exception) {
-            mutex.withLock { phase = GamePhase.WAITING_USER }
+            mutex.withLock { if (phase != GamePhase.GAME_OVER) phase = GamePhase.WAITING_USER }
             emit("engine_error", mapOf("message" to (error.message ?: "O oponente não respondeu.")))
             return
         }
-        if (closed || checkFlag()) return
+        // checkFlag() devolve false quando a partida já acabou (ex.: o tempo do motor zerou enquanto ele pensava);
+        // o lance tardio não pode reabrir a partida terminada (AC-JOG-15).
+        if (closed || checkFlag() || mutex.withLock { phase == GamePhase.GAME_OVER }) return
         if (!position.isLegal(move)) {
-            mutex.withLock { phase = GamePhase.WAITING_USER }
+            mutex.withLock { if (phase != GamePhase.GAME_OVER) phase = GamePhase.WAITING_USER }
             emit("engine_error", mapOf("message" to "O oponente devolveu um lance ilegal (${move.uci()})."))
             return
         }
