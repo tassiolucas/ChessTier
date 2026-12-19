@@ -3224,6 +3224,222 @@
    "expressao": "celebrating"
   },
   {
+   "id": "PASSOS.desafio_abre_torre.1",
+   "texto": "Agora a torre é sua. Ela corre reto, sem curva: ache o caminho das estrelas.",
+   "tag": "playful",
+   "expressao": "challenging"
+  },
+  {
+   "id": "PASSOS.desafio_dica_torre.1",
+   "texto": "Olhe a casa marcada: a torre chega nela em linha reta, pela coluna ou pela fileira.",
+   "tag": "calm",
+   "expressao": "thinking"
+  },
+  {
+   "id": "PASSOS.desafio_fim_torre.1",
+   "texto": "Isso! A torre varreu o tabuleiro em linha reta e pegou tudo.",
+   "tag": "happy",
+   "expressao": "celebrating"
+  },
+  {
+   "id": "PASSOS.desafio_fim_torre.2",
+   "texto": "Todas as estrelas com a torre. Reto e firme, do jeito dela.",
+   "tag": "happy",
+   "expressao": "celebrating"
+  },
+  {
+   "id": "PASSOS.desafio_erro_torre.1",
+   "texto": "A torre não faz curva. Ela só anda reto, na coluna ou na fileira.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "PASSOS.desafio_erro_torre.2",
+   "texto": "Daí a torre não chega. As casas acesas estão todas em linha reta.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "PASSOS.desafio_abre_bispo.1",
+   "texto": "O bispo entra em campo. Ele vive de diagonais, então pense em zigue-zague para alcançar tudo.",
+   "tag": "playful",
+   "expressao": "challenging"
+  },
+  {
+   "id": "PASSOS.desafio_dica_bispo.1",
+   "texto": "A casa marcada está numa diagonal do bispo. Siga a linha torta até onde der.",
+   "tag": "calm",
+   "expressao": "thinking"
+  },
+  {
+   "id": "PASSOS.desafio_fim_bispo.1",
+   "texto": "Muito bem! O bispo cortou as diagonais e nunca saiu da própria cor.",
+   "tag": "happy",
+   "expressao": "celebrating"
+  },
+  {
+   "id": "PASSOS.desafio_fim_bispo.2",
+   "texto": "Estrelas na diagonal, todas suas. Você já pensa como um bispo.",
+   "tag": "happy",
+   "expressao": "celebrating"
+  },
+  {
+   "id": "PASSOS.desafio_erro_bispo.1",
+   "texto": "O bispo não anda reto, só na diagonal. As casas acesas mostram o caminho.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "PASSOS.desafio_erro_bispo.2",
+   "texto": "Daí o bispo não passa: falta uma diagonal ligando as duas casas.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "PASSOS.desafio_abre_dama.1",
+   "texto": "Hora da dama. Com ela todos os caminhos estão abertos, só falta escolher o mais curto.",
+   "tag": "playful",
+   "expressao": "challenging"
+  },
+  {
+   "id": "PASSOS.desafio_dica_dama.1",
+   "texto": "A dama alcança a casa marcada reta ou na diagonal. Qual jeito gasta menos lances?",
+   "tag": "calm",
+   "expressao": "thinking"
+  },
+  {
+   "id": "PASSOS.desafio_fim_dama.1",
+   "texto": "A dama passeou pelo tabuleiro inteiro. Poder de sobra, e você usou bem!",
+   "tag": "happy",
+   "expressao": "celebrating"
+  },
+  {
+   "id": "PASSOS.desafio_fim_dama.2",
+   "texto": "Boa. Reta ou torta, a dama foi aonde você mandou.",
+   "tag": "happy",
+   "expressao": "celebrating"
+  },
+  {
+   "id": "PASSOS.desafio_erro_dama.1",
+   "texto": "Nem a dama chega aí! Ela anda reto ou na diagonal, nunca em L.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "PASSOS.desafio_erro_dama.2",
+   "texto": "Esse caminho não é de linha nem de diagonal. Tente uma casa acesa.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "PASSOS.desafio_abre_cavalo.1",
+   "texto": "Vez do cavalo. Nada de linha reta aqui: pense em saltos em L, um de cada vez.",
+   "tag": "playful",
+   "expressao": "challenging"
+  },
+  {
+   "id": "PASSOS.desafio_dica_cavalo.1",
+   "texto": "Conte em L até a casa marcada: duas casas para um lado e uma para o outro.",
+   "tag": "calm",
+   "expressao": "thinking"
+  },
+  {
+   "id": "PASSOS.desafio_fim_cavalo.1",
+   "texto": "Esses saltos em L deram trabalho, e você acertou todos. Bonito, esse cavalo!",
+   "tag": "happy",
+   "expressao": "celebrating"
+  },
+  {
+   "id": "PASSOS.desafio_fim_cavalo.2",
+   "texto": "O cavalo pulou até o fim e nada o atrapalhou no caminho.",
+   "tag": "happy",
+   "expressao": "celebrating"
+  },
+  {
+   "id": "PASSOS.desafio_erro_cavalo.1",
+   "texto": "O cavalo só salta em L: duas casas numa direção e uma para o lado.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "PASSOS.desafio_erro_cavalo.2",
+   "texto": "Esse salto não forma um L. Conte de novo: duas casas, depois uma de lado.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "PASSOS.desafio_abre_rei.1",
+   "texto": "É a vez do rei. Ele só dá um passo, então ande com calma e sem pressa de chegar.",
+   "tag": "playful",
+   "expressao": "challenging"
+  },
+  {
+   "id": "PASSOS.desafio_dica_rei.1",
+   "texto": "Olhe a casa marcada e vá se aproximando, uma casa por vez. O rei não tem pressa.",
+   "tag": "calm",
+   "expressao": "thinking"
+  },
+  {
+   "id": "PASSOS.desafio_fim_rei.1",
+   "texto": "O rei chegou lá, passo a passo. Devagar, mas sem deixar estrela nenhuma.",
+   "tag": "happy",
+   "expressao": "celebrating"
+  },
+  {
+   "id": "PASSOS.desafio_fim_rei.2",
+   "texto": "Missão cumprida, majestade. Um passo de cada vez resolve.",
+   "tag": "happy",
+   "expressao": "celebrating"
+  },
+  {
+   "id": "PASSOS.desafio_erro_rei.1",
+   "texto": "O rei só dá um passo por vez. Essa casa está longe demais para ele.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "PASSOS.desafio_erro_rei.2",
+   "texto": "Calma, o rei não corre. Uma casa vizinha de cada vez.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "PASSOS.desafio_abre_peao.1",
+   "texto": "Para o peão só existe um sentido: para a frente. Vamos ver até onde ele sobe.",
+   "tag": "playful",
+   "expressao": "challenging"
+  },
+  {
+   "id": "PASSOS.desafio_dica_peao.1",
+   "texto": "O peão só sobe: a casa marcada está bem na frente dele. Duas casas só no primeiro passo.",
+   "tag": "calm",
+   "expressao": "thinking"
+  },
+  {
+   "id": "PASSOS.desafio_fim_peao.1",
+   "texto": "O peão subiu até o fim da coluna. Pequeno, mas firme!",
+   "tag": "happy",
+   "expressao": "celebrating"
+  },
+  {
+   "id": "PASSOS.desafio_fim_peao.2",
+   "texto": "Sempre para a frente: foi assim que o peão pegou todas.",
+   "tag": "happy",
+   "expressao": "celebrating"
+  },
+  {
+   "id": "PASSOS.desafio_erro_peao.1",
+   "texto": "O peão não anda de lado nem para trás. Só para a frente.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
+   "id": "PASSOS.desafio_erro_peao.2",
+   "texto": "Esse caminho não existe para o peão: ele sobe, e nada mais.",
+   "tag": "calm",
+   "expressao": "worried"
+  },
+  {
    "id": "PASSOS.valores.1",
    "texto": "Cada peça vale pontos. Quem fica com mais pontos está na frente. Toque em duas peças para comparar.",
    "tag": "thoughtful",

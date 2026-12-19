@@ -394,3 +394,17 @@
 - **Roteiro:** desktop-print
 - **Issue/PR:** #933
 - **Status conhecido:** corrigido no PR do #933; falta o QA no emulador e conferir no iPhone.
+
+### AC-AUL-44: nos desafios de Primeiros passos a Sarah tem falas próprias para cada peça
+- **Pedido:** Tássio, 19/12/2026 (iPad, build 111, "Desafio do bispo"): "Essa parte é sempre repetitiva porque ela repete as mesmas frases para peças diferentes". Pedido de revisão: falas próprias para cada peça/desafio (torre, bispo, dama, cavalo, rei, peão), com variações para acerto e erro, sem repetir a mesma frase entre peças, na voz da Sarah.
+- **Critério:**
+  - Cada uma das 6 peças tem fala própria de abertura, de dica, de acerto (2 variantes) e de erro (2 variantes).
+  - Nenhuma frase se repete entre peças, nem trocando só o nome da peça.
+  - Tocar numa casa que a peça não alcança faz a Sarah dar a fala de erro daquela peça; terminar o desafio dá a de acerto.
+  - As falas seguem o guia de tom (`docs/coach/sarah-guia-de-tom.md`). Falas novas ficam só em texto até o Tássio revisar a lista (`docs/voz/pendentes-desafios-por-peca.md`); sem geração de áudio.
+  - Vale para Android e iOS (código comum).
+- **Prova:** unit (`ChallengeSpeechPerPieceTest` e `FirstStepsTest`, nomes `ac_aul_44_*`) e print antes/depois do desafio.
+- **Roteiro:** unit
+- **Issue/PR:** #956
+- **Status conhecido:** corrigido no PR do #956; o áudio novo espera a lista revisada pelo Tássio.
+

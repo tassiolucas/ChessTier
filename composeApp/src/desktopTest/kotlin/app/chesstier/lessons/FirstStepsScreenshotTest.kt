@@ -30,6 +30,8 @@ class FirstStepsScreenshotTest {
             "2b-posicao-inicial" to FirstStepsFlow(stage = FirstStepsStage.START_POSITION, placed = 2, groupPlaced = mapOf("b1" to 'N', "g8" to 'n')),
             "3-torre" to FirstStepsFlow(stage = FirstStepsStage.PIECE, run = rook),
             "4-desafio-torre" to FirstStepsFlow(stage = FirstStepsStage.CHALLENGE, run = challenge),
+            "4b-desafio-bispo" to FirstStepsFlow(stage = FirstStepsStage.CHALLENGE, pieceIndex = 1, run = StarRun.challenge(app.chesstier.lessons.firststeps.FirstPiece.BISHOP)),
+            "4c-desafio-torre-erro" to FirstStepsFlow(stage = FirstStepsStage.CHALLENGE, run = challenge, challengeMisses = 1),
             "5-valores" to FirstStepsFlow(stage = FirstStepsStage.VALUES, compared = listOf(
                 app.chesstier.lessons.firststeps.FirstPiece.ROOK, app.chesstier.lessons.firststeps.FirstPiece.KNIGHT)),
             "6-captura-dica1" to FirstStepsFlow(stage = FirstStepsStage.CAPTURE, hints = 1),

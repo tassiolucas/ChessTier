@@ -82,7 +82,10 @@ class BoardInteraction(
     val canPick: (String) -> Boolean,
     val targetsFrom: (String) -> Set<String>,
     val onMove: (from: String, to: String) -> Unit,
-)
+) {
+    /** Optional: toque ou soltura numa casa que a peça escolhida não alcança. */
+    var onMiss: ((to: String) -> Unit)? = null
+}
 
 private data class Drag(val from: String, val piece: Char, val pos: Offset, val moved: Boolean = false)
 internal data class Slide(val piece: Char, val from: String, val to: String)
@@ -343,6 +346,7 @@ fun ChessBoardView(
                                         ia.onMove(from, sq)
                                     } else {
                                         selected = null
+                                        if (up && from != null) ia.onMiss?.invoke(sq)
                                     }
                                     return@awaitEachGesture
                                 }
@@ -379,6 +383,7 @@ fun ChessBoardView(
                                         // Soltou fora: volta para a origem com mola.
                                         drag = null
                                         selected = null
+                                        if (dropSq != sq) ia.onMiss?.invoke(dropSq)
                                         returning = d.piece to sq
                                         scope.launch {
                                             val (col, row) = screenOf(sq, flip)

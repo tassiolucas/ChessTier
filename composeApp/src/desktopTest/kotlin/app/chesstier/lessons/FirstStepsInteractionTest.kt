@@ -157,4 +157,21 @@ class FirstStepsInteractionTest {
         waitForIdle()
         assertEquals(target, flow.run!!.at)
     }
+
+    /** AC-AUL-44 (#956): picking the rook and touching a square it cannot reach makes Sarah answer with the rook's own error line. */
+    @Test
+    fun ac_aul_44_aSquareThePieceCannotReachGetsThatPiecesOwnErrorLine() = runScreenTest {
+        val run = StarRun.challenge(FirstPiece.ROOK)
+        show(FirstStepsFlow(stage = FirstStepsStage.CHALLENGE, run = run))
+        assertTrue("b7" !in run.reach)
+        tapSquare(run.at)
+        tapSquare("b7")
+        assertEquals(1, flow.challengeMisses)
+        onNodeWithText("A torre não faz curva", substring = true).assertExists()
+        tapSquare(run.at)
+        tapSquare("c8")
+        assertEquals(2, flow.challengeMisses)
+        onNodeWithText("Daí a torre não chega", substring = true).assertExists()
+    }
 }
+
